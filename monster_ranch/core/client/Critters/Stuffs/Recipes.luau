@@ -273,6 +273,13 @@ Of.ink = {
 	end,
 	shade = function(k)
 		local palette = k.palette
+		-- Her face is an egg around her eyes and her mouth. (`still` runs along the triangles, and around a mouth those are a
+		-- fan: with it the light would stand there in rays.)
+		local low, high = v3(9, 9, 9), v3(-9, -9, -9)
+		for _, spot in k.body.spots do
+			low, high = low:Min(spot.at), high:Max(spot.at)
+		end
+		local middle, half = (low + high) / 2, (high - low):Max(v3(0.1, 0.1, 0.1)) / 2
 		return function(p, n, c, hollow, still, slope)
 			local one, two, near, next = palette[1], palette[1], math.huge, math.huge
 			for _, other in palette do
@@ -296,8 +303,12 @@ Of.ink = {
 				end
 			end
 			local tone = n:Dot(LIGHT) - max(0, hollow) * 0.5 + 0.06 * noise(p.X * 9, p.Y * 9, p.Z * 9)
-			if tone < 0.08 then -- a face is in the light; only under the chin it is dark
-				tone = min(0.09, tone + 0.5 * (1 - min(1, still * 1.5)))
+			if tone < 0.08 or tone > 0.955 then -- a face is in even light; only under the chin it is dark
+				local away = (p - middle) / half
+				local out = if p.Z > middle.Z + 0.4
+					then 1
+					else smooth(1.15, 1.6, sqrt(away.X * away.X + away.Y * away.Y))
+				tone = 0.09 + (tone - 0.09) * out
 			end
 			if tone < -0.12 then
 				return one * v3(0.6, 0.52, 0.74)

@@ -1009,6 +1009,11 @@ function Form.paint(
 						local inside = wa >= 0 and wb >= 0 and wc >= 0
 						if inside or readu8(covered, row + x) == 0 then
 							writeu8(covered, row + x, if inside then 2 else 1)
+							if not inside then -- its rim looks like its edge: beyond a sliver the shares would run far off the body
+								wa, wb, wc = max(0, wa), max(0, wb), max(0, wc)
+								local all = wa + wb + wc
+								wa, wb, wc = wa / all, wb / all, wc / all
+							end
 							local coat = ca * wa + cb * wb + cc * wc
 							local colour = shade(
 								pa * wa + pb * wb + pc * wc,

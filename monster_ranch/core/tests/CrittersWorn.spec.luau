@@ -386,7 +386,9 @@ return function(t)
 			local stats = Critters.Stats()
 			local writes, sizes = stats.writes / 120, stats.sizes / 120
 			expect(stats.full + stats.light).toBe(32)
-			expect(writes).toBeLessThan(260) -- 105 with the first bodies; 218 with 31 lines from the workshop: a paw, a wing and a tail bend at more places
+			-- 105 with the first bodies; 218 with 31 lines from the workshop: a paw, a wing and a tail bend at more places; 269 since
+			-- the two largest are posed in every frame.
+			expect(writes).toBeLessThan(285)
 			expect(sizes).toBeLessThan(14) -- 8
 		end)
 	end)

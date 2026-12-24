@@ -79,7 +79,8 @@ return function(t)
 					local stats = Critters.Stats()
 					local large, slow = 0, 99
 					for _, pet in pets do
-						if pet.pixels >= 260 and pet.level ~= "off" then
+						-- (the two largest are posed in every frame, whatever the limit says: World:_step)
+						if (pet.first or pet.pixels >= 260) and pet.level ~= "off" then
 							large += 1
 						end
 						if pet.level ~= "off" then
