@@ -243,6 +243,9 @@ local function begin(row: any)
 		Mount:Take("hold")
 	end
 	lap = Lap.new(ctx, now, where)
+	if Mount then
+		Mount:Stand(lap.base * CFrame.new(0, 0, 1.6)) -- on her own feet, behind the lens: she is there when it goes back
+	end
 	lap.Full = full
 	choice = Choice.new(ctx, now, {
 		Give = function(back: boolean)

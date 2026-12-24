@@ -263,6 +263,12 @@ local CARRIED = { lift = true, rock = true, hum = true } -- both hands stay unde
 function Lap:_hands(dt: number, seat: CFrame, spread: number)
 	local s = self.touch
 	local breathe = sin(self.t * 1.6) * 0.02
+	if (self.far or 0) > 0.08 then -- seen from behind she has hands of her own
+		for _, piece in { self.left, self.right, self.stroke } do
+			piece:PivotTo(AWAY)
+		end
+		return
+	end
 	local low = -0.02 + breathe
 	self.left:PivotTo(seat * C(-0.52 - spread, low, 0.1) * A(rad(8), rad(-24), rad(-10)))
 	-- The hand that strokes: under the finger, or by itself when she waits too long.
