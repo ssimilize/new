@@ -60,3 +60,20 @@ Newest last. A session that takes this lane over reads the tail first.
      horse (`build/shots/bond_seats1.png`); four of them are looked at again from the front.
   9. NOT green yet: `client_ride` (14:34: a system was half written in that minute, runs again). NOT run: `client_guests client_give client_ringside client_wheel client_around HeroRide`.
   10. Wait for others: Studio (bus: scenes `hero`, `heroes`), games (one line in `Work:Show`, #1908), ring (`show:Rival()`).
+- 2026-12-24T21:49:00Z OPEN WORLD, third stretch, ten true lines (everything but line 9 is committed; stopped for the battery, no run of mine is going):
+  1. On her own feet: off and on her monster in four sizes, the jump from a hill's brow, footsteps under its paws, entrances (`core/client/Hero/Feet`, `Paws`, `client/Enters`).
+     Specs `HeroFeet` 7 of 7, `client_feet` 3 of 3. Films of it are NOT all looked at.
+  2. Her two hands from near (`Hero.Near`, twelve poses, `ctx:Get("Hero"):Hands()`): cuff is one ring, no black sliver between the fingers (`build/shots/hands.png`). Hands.spec 5 of 5
+     before the cuff was made anew, not since. NOT yet in `hold`, treat and sewing: ring (#2263), home (#2264) are told how; ring may say "do it".
+  3. Mended: the rider of a galloping horse believed it stood still (a frame with no time in it wiped the speed). Her lean, hands and wind of the ride are back.
+  4. The wheel is the eight signs of NUMBERS 21.18: wave laugh dance sit cheer help thank hide. help = key 6, a tap on yourself in a fight, by itself when `fights[].help` is set.
+     hide = the faces of those within 90 studs, one tap, nobody is told. Whom one hides (`Hud:Hidden`) sends no sign, greeting or entrance. `client_wheel` 3 of 3.
+  5. Two noses touch (`Mount.Nosed`): both riders bend over and greet. The scarf of wins (`Hero/Hang`, `client/Rows`) hangs from two hands on. `HeroHang` 3 of 3.
+     wear is asked to read `hero.Ground` (#2335), else a long one hangs through the meadow while she rides. Never seen in a picture yet.
+  6. Green today: HeroRide 5, client_everybody, client_ringside 3, client_one 1, client_give 2, Wear 31, client_memory 6, client_hero 7, client_around 4, client_hands 1.
+  7. NOT green: `client_ride` 0 of 2 at 16:33 (one half asked for feelings that are gone: mended; the other: swims less than 0.9, its error now says why). NOT run: `client_guests` with
+     its two new tests (noses, scarf).
+  8. Pictures to make and look at: `shot hero/wheel --strip 2`, `shot hero/hands --strip 6`, `shot hero/tools --strip 2`, all `--size 1136x640`.
+  9. NOT committed, files of engine, changed by me: `scripts/lib/scene_dump.luau`, `tools/snapshot/viewer/materials.js`, `world.js` (painted Neon keeps its own colours in a picture).
+     Proof is the picture hero/hands; then engine takes them or I commit them.
+  10. Open: which system loads all pieces of the wardrobe on every client (5 MB; probe `build/tmp/who.luau all`, printed nothing yet); Studio: scenes `hero`, `heroes`, thirty measured.
