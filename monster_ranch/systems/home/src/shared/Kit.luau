@@ -127,6 +127,29 @@ local Kit: { [string]: any } = {
 			{ line = 0.08 }
 		)
 	end,
+	-- The letterbox at the gate, and its flag by itself, made around its hinge (World/Box).
+	["toon/home_box"] = function(make)
+		local Shape = make.Shape
+		local post = Shape.tube(
+			{ { 0, -1, 0 }, { 0.1, 2, 0 }, { 0, 3.6, 0 } },
+			0.38,
+			{ sides = 7, smooth = 1, cap = "round", colour = BARK }
+		)
+		local box = Shape.box(V(2.3, 1.9, 3.2), { round = 0.85, steps = 2, colour = RED }):Move(0, 4.4, 0)
+		local slot = Shape.box(V(1.5, 0.3, 0.2), { round = 0.08, steps = 1, colour = 0x4A2A3A })
+			:Move(0, 4.6, 1.58)
+		for _, side in { -1, 1 } do
+			slot:Add(Shape.ball(V(0.34, 0.42, 0.2), 2):Paint(0x2B2038):Move(side * 0.5, 5.02, 1.5))
+		end
+		post:Add(box)
+		return toon(make, post, slot, { line = 0.09 })
+	end,
+	["toon/home_box_flag"] = function(make)
+		local Shape = make.Shape
+		local flag = Shape.box(V(0.2, 2.2, 0.26), { round = 0.08, steps = 1, colour = CREAM }):Move(0, 1.1, 0)
+		flag:Add(Shape.box(V(0.22, 0.9, 1.2), { round = 0.1, steps = 1, colour = GOLD }):Move(0, 1.8, 0.6))
+		return toon(make, flag, nil, { line = 0.07 })
+	end,
 	-- Her washing line: two posts and a rope (Rules.ROPE); the nightcaps on it belong to caps.
 	["toon/home_line"] = function(make)
 		local Shape = make.Shape

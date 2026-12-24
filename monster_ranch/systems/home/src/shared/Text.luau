@@ -1,6 +1,10 @@
 -- Home: its words in Spanish and Portuguese. English is the key.
 return {
 	es = {
+		["One a day for each ranch."] = "Uno al día por rancho.",
+		["The letterbox is full."] = "El buzón está lleno.",
+		["From %s"] = "De %s",
+		["Your bag is empty."] = "Tu bolsa está vacía.",
 		["The gate is shut just now."] = "La puerta está cerrada ahora.",
 		["Who may come in?"] = "¿Quién puede entrar?",
 		["They build here with you:"] = "Construyen aquí contigo:",
@@ -33,6 +37,10 @@ return {
 		["Your basket is empty."] = "Tu cesta está vacía.",
 	},
 	pt = {
+		["One a day for each ranch."] = "Um por dia para cada rancho.",
+		["The letterbox is full."] = "A caixa de correio está cheia.",
+		["From %s"] = "De %s",
+		["Your bag is empty."] = "Sua bolsa está vazia.",
 		["The gate is shut just now."] = "O portão está fechado agora.",
 		["Who may come in?"] = "Quem pode entrar?",
 		["They build here with you:"] = "Constroem aqui com você:",

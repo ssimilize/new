@@ -54,6 +54,10 @@ return function(T, _Content)
 			Unwrap = { args = T.struct({}), rate = 2 },
 			-- Who may come in at my gate
 			Gate = { args = T.struct({ who = T.enum({ "all", "friends", "none" }) }), rate = 2 },
+			-- One thing out of my bag into the letterbox of a ranch (step 7), once a day for each
+			Post = { args = T.struct({ site = T.id, id = T.string(48, 3) }), rate = 2 },
+			-- All that lies in mine, as far as the bag has room -> { got = { { id, from } } }
+			Mail = { args = T.struct({}), rate = 2 },
 			-- A guest of mine is walked out of the gate
 			Out = { args = T.struct({ user = T.userId }), rate = 2 },
 			-- I have the hammer out: so long the toys here rest for my guests (global: sites[..].rests)

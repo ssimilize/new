@@ -6,7 +6,8 @@
 	          A recipe is "toon/cottage". Nothing at zero is kept.
 
 	API
-	  Bag:Add(player, kind, id, n, why) -> added       less than n when there is no room
+	  Bag:Add(player, kind, id, n, why) -> added       less than n when there is no room; what is too much of treat and dye
+	                                                   becomes stitches (Land:Stitch)
 	  Bag:Take(player, kind, id, n, why) -> boolean    all of it or nothing
 	  Bag:Count(player, kind, id?) -> n                without id: of all of this kind
 	  Bag:Room(player, kind) -> n
@@ -17,8 +18,11 @@ local Providers = require(game:GetService("ReplicatedStorage").Packages.Provider
 
 local KINDS = { star = math.huge, stuff = 9999, treat = 30, thing = 12, dream = 99, dye = 40 } -- how many of a kind fit
 
+local HEM = { treat = true, dye = true } -- what flies to the hem when it is full; a thing waits where it is
+
 local Bag = {
 	Name = "Bag",
+	OptionalDependencies = { "Land" }, -- asked only while the game runs
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -70,6 +74,13 @@ function Bag:Add(player: any, kind: string, id: string, n: number, why: string):
 		local got = { kind = kind, id = id, n = added, why = why }
 		ctx.Net:Fire(player, "Got", got)
 		ctx.Bus:Publish("Got", player, got)
+	end
+	-- Too much is a stitch (NUMBERS.md 21.27): treats and dye that find no room fly to the hem of the folded land.
+	if n > added and HEM[kind] then
+		local Land = ctx:GetSystem("Land")
+		if Land and Land.Stitch then
+			Land:Stitch(player, n - added, why)
+		end
 	end
 	return added
 end

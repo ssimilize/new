@@ -13,6 +13,7 @@
 	          2 = he has seen it (or dreamt of it) and gets up as soon as she is at home, 3 = he has got up (NUMBERS.md 17.6)
 	          bricks = false | { x, z }: a present lies there | true: given      spot = { x, z } | false: where she was, for a line that breaks
 	          gate = "all" | "friends" | "none": who may come in
+	          mail = { { id, from = name } }: lies in the letterbox      posted = { [u<id>] = day }: into whose she has put something today
 	Session   site = id | false, lights, free, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning)
 	Global    sites = { [s<n>] = false | { user, name, step, rev } }        rev grows with every change of pieces
 	Hears     Big.Sized, Friends.Team, Friends.Home, Hills.Up
@@ -78,6 +79,8 @@ local Home = {
 				bricks = false,
 				spot = false,
 				gate = "all",
+				mail = {},
+				posted = {},
 			}
 		end,
 	},
@@ -896,6 +899,71 @@ local function pocket(player: any, args: any)
 	return { recipe = recipe }
 end
 
+-- ─── The letterbox ───────────────────────────────────────────────────────────────────
+
+local function flag(owner: any)
+	local site = Home:Site(owner)
+	local row = site and ctx:Global().sites[site.id]
+	local full = #ctx:Section(owner).mail > 0
+	if row and (row.mail == true) ~= full then
+		row.mail = full or nil
+		ctx:DirtyGlobal("sites", site.id)
+	end
+end
+
+-- Something small out of my bag for whoever lives there; once a day for each ranch.
+local function post(player: any, args: any)
+	local site = ctx:Global().sites[args.site]
+	local owner = site and ctx:PlayerByUserId(site.user)
+	local save, today = ctx:Section(player), Calendar.day(ctx:Now())
+	if not owner or owner == player or Home:Step(owner) < Config.BOX.step then
+		ctx:Fail("Nobody lives there.")
+	end
+	local x, z = Home:Spot(owner, Config.GATE.x + Config.BOX.x, Config.GATE.z + Config.BOX.z)
+	local mail, name = ctx:Section(owner).mail, "u" .. owner.UserId
+	if not Mount:Near(player, x, z, Config.NEAR) then
+		ctx:Fail("It is too far away.")
+	elseif save.posted[name] == today then
+		ctx:Fail("One a day for each ranch.")
+	elseif #mail >= Config.BOX.most then
+		ctx:Fail("The letterbox is full.")
+	elseif not Things.get(args.id) or not Bag:Take(player, "thing", args.id, 1, "post") then
+		ctx:Fail("It is not in your bag.")
+	end
+	for user, day in save.posted do
+		if day ~= today then
+			save.posted[user] = nil
+		end
+	end
+	save.posted[name] = today
+	ctx:Dirty(player, "posted")
+	table.insert(mail, { id = args.id, from = player.DisplayName })
+	ctx:Dirty(owner, "mail")
+	flag(owner)
+	ctx:RequestSave(player)
+	ctx:RequestSave(owner)
+	return {}
+end
+
+local function mail(player: any)
+	local save, got = ctx:Section(player), {}
+	if #save.mail == 0 then
+		return { got = got } -- taken already, the answer got lost
+	elseif not near(player, player, Config.FENCE) then
+		ctx:Fail("It is too far away.")
+	elseif Bag:Room(player, "thing") < 1 then
+		ctx:Fail("The bag is full.") -- the rest waits
+	end
+	while save.mail[1] and Bag:Room(player, "thing") > 0 do
+		local one = table.remove(save.mail, 1)
+		Bag:Add(player, "thing", one.id, 1, "post")
+		table.insert(got, one)
+	end
+	ctx:Dirty(player, "mail")
+	flag(player)
+	return { got = got }
+end
+
 local function make(player: any, args: any)
 	local count = Bag:Count(player, "thing", args.id)
 	if count > args.have then
@@ -1265,7 +1333,7 @@ local function greet(player: any, args: any)
 		return { likes = save.likes[guest.line] or 0 } -- thanked already, the answer got lost
 	elseif not near(player, player, Config.FENCE) then
 		ctx:Fail("It is too far away.")
-	elseif Bag:Room(player, guest.gift.kind) < 1 then
+	elseif guest.gift.kind == "thing" and Bag:Room(player, "thing") < 1 then
 		ctx:Fail("The bag is full.") -- it waits with its present as long as it takes
 	end
 	local gift = guest.gift
@@ -1401,6 +1469,8 @@ function Home.Init(context)
 	ctx.Net:Handle("Visit", visit)
 	ctx.Net:Handle("Unwrap", unwrap)
 	ctx.Net:Handle("Gate", gate)
+	ctx.Net:Handle("Post", post)
+	ctx.Net:Handle("Mail", mail)
 	ctx.Net:Handle("Out", lead)
 	ctx.Net:Handle("Hammer", hammer)
 	Home:Morning("visitor", function(player)
@@ -1473,8 +1543,13 @@ function Home.PlayerAdded(player, info)
 	owners[player.UserId], wakes[player] = player, { left = 2, away = info.awaySeconds }
 	session.site = claim(player)
 	if session.site then
-		ctx:Global().sites[session.site] =
-			{ user = player.UserId, name = player.DisplayName, step = save.step, rev = 1 }
+		ctx:Global().sites[session.site] = {
+			user = player.UserId,
+			name = player.DisplayName,
+			step = save.step,
+			rev = 1,
+			mail = #save.mail > 0 or nil,
+		}
 		ctx:DirtyGlobal("sites", session.site)
 	end
 	if save.next == 1 then

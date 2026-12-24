@@ -441,6 +441,32 @@ return function(t)
 			expect(rests()).toBe(false)
 		end)
 
+		it("puts one thing a day into a letterbox, and the owner finds it", function()
+			local h, at = boot()
+			local a, b = h:Join(), h:Join()
+			local Home, Bag = h:System("Home"), h:System("Bag")
+			local site = Home:Site(a).id
+			local args = { site = site, id = "toon/cottage" }
+			Bag:Add(b, "thing", "toon/cottage", 2, "test")
+			local x, z = Home:Spot(a, Config.GATE.x + Config.BOX.x, Config.GATE.z + Config.BOX.z)
+			at[b.UserId] = { x = x, z = z }
+			h:Advance(2)
+			expect(h:Reject(b, "Home.Post", args)).toBe("Nobody lives there.") -- the box comes with step 7
+			h:Section(a, "Home").step = 7
+			h:Advance(2)
+			h:Call(b, "Home.Post", args)
+			h:Advance(2)
+			expect(h:Reject(b, "Home.Post", args)).toBe("One a day for each ranch.")
+			expect(Bag:Count(b, "thing", "toon/cottage")).toBe(1)
+			expect(h:Client(a).global.Home.sites[site].mail).toBe(true)
+			at[a.UserId] = { x = x, z = z }
+			h:Advance(1)
+			local got = h:Call(a, "Home.Mail", {}).got
+			expect(#got).toBe(1)
+			expect(Bag:Count(a, "thing", "toon/cottage")).toBe(1)
+			expect(h:Client(a).global.Home.sites[site].mail).toBeNil()
+		end)
+
 		it("wants to get up only with eight lights, and waits for a Hill", function()
 			local h, _, _, families, did = boot()
 			local p, Home = h:Join(), h:System("Home")

@@ -23,4 +23,22 @@ return function(t)
 		p = h:Rejoin(p, 100)
 		expect(Bag:Count(p, "thing", "toon/cottage")).toBe(9)
 	end)
+
+	it("sends what is too much of treats to the hem, and leaves a thing to who gives it", function()
+		local sewn = {}
+		local h = t.TestKernel.new({
+			systems = { "bag" },
+			stubs = {
+				Land = {
+					Stitch = function(_, _, n, why)
+						table.insert(sewn, why .. n)
+					end,
+				},
+			},
+		})
+		local Bag, p = h:System("Bag"), h:Join()
+		expect(Bag:Add(p, "treat", "berry", 32, "work")).toBe(30)
+		expect(Bag:Add(p, "thing", "toon/cottage", 20, "pocket")).toBe(12)
+		expect(sewn).toEqual({ "work2" })
+	end)
 end
