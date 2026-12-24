@@ -115,13 +115,12 @@ local SAID: { [string]: any } = {
 	snore = { sound = "snore", volume = 0.25, burst = "zzz", size = 0.6, at = "head" },
 	sneeze = { sound = "sneeze", volume = 0.6, burst = "dust", size = 0.6, at = "head" },
 	whoa = { sound = "wobble", volume = 0.4 },
-	-- Down from a hill (core/client/Hero/Feet): it opens, it beats, she is down
-	hopoff = { sound = "hop.off", volume = 0.8 },
-	hopon = { sound = "hop.on", volume = 0.8 },
-	hopcatch = { sound = "hop.catch", volume = 0.9 },
+	-- Off her monster, down from a hill (core/client/Hero/Feet): it opens, it beats, she is down. others: of my own hero and of whoever
+	-- gets on Mount says it (Feel:Hops, :Mounts, :Did).
+	hopoff = { sound = "hop.off", volume = 0.8, others = true },
 	open = { sound = "hop.open", volume = 0.9, burst = "impact", size = 0.9, at = "chest" },
 	beat = { sound = "hop.flap", volume = 0.5 },
-	down = { sound = "hop.down", volume = 0.8, burst = "dust", size = 1.3 },
+	down = { sound = "hop.down", volume = 0.8, burst = "dust", size = 1.3, others = true },
 }
 
 function Feels.world(ctx: any, system: any): () -> any
@@ -145,7 +144,7 @@ function Feels.said(ctx: any, walker: any, own: boolean): (string, any) -> ()
 	return function(word: string, more: any)
 		local row = SAID[word]
 		local hero = walker.Hero
-		if not row or not hero:Ready() or walker._lent then
+		if not row or not hero:Ready() or walker._lent or own and row.others then
 			return
 		end
 		local place = hero:Feet().Position
