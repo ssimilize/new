@@ -2,7 +2,7 @@
 1. `powers`, server: done, 14 specs green. Reach by size, chains, twelve wonders, nine stuffs, airs that hang.
 2. `powers`, client: bolt seen in four sizes: reads well. Mended: sparks climb a thing from its foot, three motes show where a cast still hangs, wonders without their second picture.
 3. `leap`, server and rules: 8 of 9 specs green, the ninth had a mistake of its own (mended, queued). Kitten 300, horse 460, house 760 studs, hill over two lands, 8 to 12 s.
-4. `leap`, client: first pictures seen (9.0 s, 45 stars, she catches up, pops under one). Mended after them: ring, stars, seat, tilt; second pictures queued.
+4. `leap`, client: seen twice in a scene (horse, Toon to Fluff Peaks: 9.0 s, 45 stars): ring, stars, seat and landing read well. Sparks made smaller since. `leap/leap_hill` queued.
 5. A friend on the same board: who leaps within 6 s flies as far as the larger one, through the same stars. On the server; not seen yet.
 6. Waiting in the queue: `client_powers`, `client_leap`, `leap.spec`, scenes `powers/power_bolt`, `leap/leap_flight`.
 7. Next: read `powers/sheet_a` and `_b` and `powers/wonders_all` (queued), then the leap again.

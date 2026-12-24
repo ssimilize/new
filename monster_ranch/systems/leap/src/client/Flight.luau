@@ -31,7 +31,7 @@ local UP = Vector3.yAxis
 local AWAY = CFrame.new(0, -5000, 0)
 local ICE, SKY, ROSE =
 	Color3.fromRGB(225, 250, 255), Color3.fromRGB(80, 200, 255), Color3.fromRGB(255, 120, 200)
-local STARS = { Color3.new(1, 1, 1), Color3.fromRGB(130, 255, 190), ROSE } -- on a blue sky
+local STARS = { Color3.fromRGB(185, 130, 255), Color3.fromRGB(130, 255, 190), ROSE } -- on a blue sky and on snow
 
 local Flight = {}
 Flight.__index = Flight
@@ -119,7 +119,7 @@ function Flight:_film(): (CFrame, number, Vector3)
 	local out = clamp((u - 0.8) / 0.2, 0, 1) * (6 + studs * 0.9) -- when she is large again there has to be room
 	local eye = self.at
 		- ahead * (15 + out)
-		+ UP * (5.5 + out * 0.45 - dive * 7)
+		+ UP * (5.5 + out * 0.75 - dive * 7)
 		- self.right * self.aside * 0.35
 	local look = self.at + ahead * 26 + UP * (dive * 16 + 1)
 	return CFrame.lookAt(eye, look) * CFrame.Angles(0, 0, -self.bank * 0.16), 74 + 10 * (1 - u) ^ 4, self.at
@@ -140,7 +140,7 @@ function Flight:Tap()
 		self.world.stage.Fx:Burst(
 			"sparkle",
 			self.at,
-			{ size = 2.4, colour = if self.tricks % 2 == 0 then ROSE else SKY }
+			{ size = 0.8, colour = if self.tricks % 2 == 0 then ROSE else SKY }
 		)
 		self.world.stage.Sound:Play("whoosh", { pitch = 1 + 0.12 * min(self.tricks, 6), volume = 0.7 })
 	end
@@ -196,7 +196,7 @@ function Flight:_throw()
 			self.board:Low().Position + UP * 3,
 			{ size = 1.4 + studs * 0.05, colour = ICE, normal = UP }
 		)
-		stage.Fx:Burst("sparkle", self.board:Low().Position + UP * 3, { size = 4, colour = ROSE })
+		stage.Fx:Burst("sparkle", self.board:Low().Position + UP * 3, { size = 1.4, colour = ROSE })
 	end
 	self.pet = self.top
 	world.host:Act("fly", {})
@@ -248,7 +248,7 @@ function Flight:_stars()
 				self.row = if self.line == star.line then self.row + 1 else 1
 				self.line = star.line
 				local colour = STARS[star.line % 3 + 1]
-				stage.Fx:Burst("sparkle", self.at + UP * 2, { size = 1.6, colour = colour })
+				stage.Fx:Burst("sparkle", self.at + UP * 2, { size = 0.5, colour = colour })
 				stage.Sound:Play(
 					"star",
 					{ pitch = 2 ^ (({ 0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26 })[min(self.row, 12)] / 12) }
