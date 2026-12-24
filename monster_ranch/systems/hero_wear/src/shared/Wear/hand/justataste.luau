@@ -26,7 +26,7 @@ return {
 		local held
 		held = Held.new(w, {
 			lean = 16,
-			bones = { { at = BOWL + V(0, -0.12, -0.12) } },
+			bones = { { at = BOWL + V(0, -0.12, 0.12) } },
 			move = function(_, s)
 				-- Rocks from side to side; thrown up it turns once around and comes down heavy.
 				local up = Held.swell(s, 0.9)
@@ -40,12 +40,12 @@ return {
 				)
 				local squash =
 					Move.spring(s.own, "y", math.clamp(-s.jolt.Y * 0.0012, -0.09, 0.09), 13, 0.13, s.dt)
-				return CFrame.new(0, 0.75 * up + squash, -0.25 * up)
+				return CFrame.new(0, 0.75 * up + squash, 0.25 * up)
 					* Move.turn(0, 0, rock + Held.round(s, 0.9, 1))
 			end,
 		})
 
-		-- ── The spoon: a stem that swells towards its end, a shallow bowl that looks ahead ──
+		-- ── The spoon: a stem that swells towards its end, a shallow bowl. She holds it tipped ahead, so it opens towards her ──
 		local silver, dusk = c.metal, mix(c.metal, c.main, 0.42)
 		held:Rod(silver, -1.32, 1.36, { 0.13, 0.12, 0.07, 0.062, 0.075, 0.1 }, {
 			name = "stem",
@@ -62,7 +62,7 @@ return {
 			finish = "satin",
 			line = 0.028,
 		})
-		-- One wall, turned like a cup: up the outside, over the rim, down into the hollow. (It looks up here and is laid over ahead.)
+		-- One wall, turned like a cup: up the outside, over the rim, down into the hollow. (It looks up here and is laid over towards her.)
 		local rows = {}
 		for i, row in
 			{
@@ -97,8 +97,7 @@ return {
 			end, 0xFFFFFF)
 		end
 		-- (-Z of the cup is the end of the bowl away from the stem.)
-		local ahead = CFrame.new(BOWL)
-			* CFrame.fromMatrix(Vector3.zero, V(-1, 0, 0), V(0, 0, -1), V(0, -1, 0))
+		local ahead = CFrame.new(BOWL) * CFrame.fromMatrix(Vector3.zero, V(1, 0, 0), V(0, 0, 1), V(0, -1, 0))
 		held:Put(
 			bowl,
 			{ name = "bowl", at = ahead, finish = "satin", far = true, line = 0.032, thin = false }
@@ -114,11 +113,11 @@ return {
 			{ 0.1, 0.3 },
 			{ 0.14, 0.04 },
 		}, { sides = if far then 6 else 14, crisp = 180, colour = c.main })
-		wet.at = CFrame.new(BOWL + V(0, -0.14, -0.02)) * CFrame.Angles(math.rad(-90), 0, 0)
+		wet.at = CFrame.new(BOWL + V(0, -0.14, 0.02)) * CFrame.Angles(math.rad(90), 0, 0)
 		held:Put(puddle, wet)
 
 		-- ── The jellyfish, asleep: a bell with a face, five stubby arms, its cheek on the puddle ──
-		local at = CFrame.new(BOWL + V(0.02, -0.03, -0.22)) * CFrame.Angles(math.rad(-10), 0, math.rad(24))
+		local at = CFrame.new(BOWL + V(0.02, 0.06, 0.24)) * CFrame.Angles(math.rad(14), math.pi, math.rad(18))
 		local R = 0.27
 		local body = w.Loft.make({
 			{ -R * 0.42, R * 0.55 },
@@ -153,7 +152,7 @@ return {
 		if not far then
 			for i = -2, 2 do
 				local x = i * 0.085
-				local long = 0.2 + 0.05 * cos(i * 2.2)
+				local long = 0.34 + 0.08 * cos(i * 2.2)
 				local arm = Jelly.bead(w, {
 					V(x, -R * 0.36, 0.02),
 					V(x * 1.2, -R * 0.4 - long * 0.5, -0.03 + 0.03 * sin(i * 2)),

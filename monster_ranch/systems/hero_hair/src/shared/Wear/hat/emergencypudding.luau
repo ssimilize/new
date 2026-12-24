@@ -13,7 +13,7 @@ local Jelly = require(Systems.HeroWear.Build.Jelly)
 local V = Vector3.new
 local rad, sin, abs, min, max, sqrt = math.rad, math.sin, math.abs, math.min, math.max, math.sqrt
 
-local SET = CFrame.new(0.16, 0.95, 0.04) * CFrame.Angles(rad(7), 0, 0) * CFrame.Angles(0, 0, rad(-11))
+local SET = CFrame.new(0.13, 1.09, 0.05) * CFrame.Angles(rad(7), 0, 0) * CFrame.Angles(0, 0, rad(-11))
 local HIGH = 0.58 -- of the pudding
 local CHERRY = V(-0.08, HIGH + 0.15, 0.06)
 

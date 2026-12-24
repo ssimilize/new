@@ -1,7 +1,8 @@
 --!native
 --[[
-	Late Again: a cape of clear grape jelly in five lobes, threads of light in it, a fringe of small arms along its hem. She stands
-	already; it is still arriving. In the air it opens to a bell and beats as a jellyfish swims: shut with a snap, open slowly.
+	Late Again: a cape of clear jelly in five lobes, of the same jellyfish as her hood, threads of light in it, a fringe of small arms
+	along its hem. She stands already; it is still arriving. In the air its lobes go all around her: a second bell about her hips, and it
+	beats as a jellyfish swims: shut with a snap, open slowly.
 	Page: design/hero/lands/jelly.md.
 ]]
 local HeroWear = game:GetService("ReplicatedStorage").Systems.HeroWear
@@ -13,6 +14,7 @@ local rad, sin, cos, min, max, clamp = math.rad, math.sin, math.cos, math.min, m
 local FROM, TO, LOBES = 114, 246, 5
 local WIDE = (TO - FROM) / LOBES
 local TOP, FOLD = 2.96, 2.02 -- where it hangs, and where every lobe bends once more
+local ROUND = 1.72 -- so much farther around her its lobes stand in the air
 
 -- One stroke: shut in the first quarter, open again in the rest.
 local function stroke(phase: number): number
@@ -26,7 +28,7 @@ return {
 	name = "Late Again",
 	set = "wobble",
 	tier = 4,
-	channels = { "second", "glow", "tip" },
+	channels = { "glow", "tip" },
 	make = function(w)
 		local c, mix, Move = w.colours, w.Colour.mix, w.Move
 		local far = w.far
@@ -85,13 +87,20 @@ return {
 			end
 			if flat > 0 then
 				local beat = stroke(s.phase / (2 * math.pi) - late) * clamp(s.beat / 24, 0.25, 1) * (1 - dive)
-				local open = if low then -26 + 62 * beat - 30 * dive else 66 - 44 * beat - 48 * dive
-				-- (Shut, the hem still stands out: the water is pressed out below.)
+				local open = if low then -12 + 17 * beat + 6 * dive else 30 - 13 * beat - 10 * dive
+				-- (Never flat: whoever flies behind her must see a bell and look into it, not on the edge of a plate.)
 				goal += (open - goal) * flat
 			end
 			local angle = Move.spring(own, "open" .. b, goal, if low then 7.5 else 10, 0.17 + 0.2 * flat, dt)
 			local twist = Move.spring(own, "twist" .. b, around * (1 - flat), 6.5, 0.14, dt)
-			return CFrame.fromAxisAngle(axis, rad(angle)) * CFrame.Angles(0, rad(twist), 0)
+			local swing = CFrame.fromAxisAngle(axis, rad(angle)) * CFrame.Angles(0, rad(twist), 0)
+			if low then
+				return swing
+			end
+			local on = Move.spring(own, "round", flat * (1 - 0.5 * dive), 6, 0.6, if i == 1 then dt else 0)
+			local yaw = CFrame.Angles(0, rad((FROM + (i - 0.5) * WIDE - 180) * (1 - ROUND) * on), 0)
+			local arm = points[b] - points[1]
+			return CFrame.new(yaw * arm - arm) * yaw * swing
 		end
 		local chain = w:Chain({
 			name = "bell",
@@ -128,14 +137,14 @@ return {
 
 		-- ── The jelly ──
 		local own: any = { name = "cape", bind = bind, far = true }
-		local grape = mix(c.second, c.tip, 0.28)
-		cape:Shell(own, { colour = grape, rows = 9, each = 6 })
+		local clear = c.glow
+		cape:Shell(own, { colour = clear, rows = 9, each = 6 })
 		own.name = "hem"
-		cape:Lip(own, { colour = grape, tone = mix(c.tip, 0xFFFFFF, 0.2), r = 0.045, each = 6, sides = 4 })
+		cape:Lip(own, { colour = clear, tone = mix(c.tip, 0xFFFFFF, 0.2), r = 0.045, each = 6, sides = 4 })
 		own.name = "collar"
 		cape:Lip(own, {
 			path = { { FROM, 1 }, { FROM, 0 }, { TO, 0 }, { TO, 1 } },
-			colour = grape,
+			colour = clear,
 			tone = mix(c.tip, 0xFFFFFF, 0.2),
 			r = 0.045,
 			step = 0.2,

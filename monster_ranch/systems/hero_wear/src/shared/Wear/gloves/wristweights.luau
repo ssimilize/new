@@ -106,7 +106,7 @@ return {
 
 		-- ── The stone ──
 		local arm = w.Figure.bind("rightshoulder")
-		local AT = arm * CFrame.new(0, W + 0.13, 0)
+		local AT = arm * CFrame.new(0, W + 0.17, 0)
 		local chains = {}
 		for side = 1, -1, -2 do
 			local function other(p: Vector3): Vector3
@@ -135,9 +135,9 @@ return {
 			})
 		end
 		local ring, drawn = Stone.ring(w, AT, {
-			r = 0.3,
-			high = 0.145,
-			thick = 0.115,
+			r = 0.345,
+			high = 0.27,
+			thick = 0.155,
 			chips = { { 2, 1, 0.03 }, { 7, -1, 0.026 }, { 12, 1, 0.026 } },
 			cracks = { 118, -40 },
 			tally = 48,

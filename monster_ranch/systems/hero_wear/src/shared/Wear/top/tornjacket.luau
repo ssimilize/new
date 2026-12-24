@@ -1,7 +1,7 @@
 --!native
 --[[
 	Tenth Year: the jacket of a training suit after ten years of it: crossed over the chest, her right side on top, both sleeves torn
-	off, mended with whatever was there. On the white patch at her heart a seesaw stands askew.
+	off, mended with whatever was there. Low on her left side somebody has sewn a square of cloth on, with a kettle weight on it: the sign of her school, one pupil.
 	Measures: design/hero/anime/limitbreaker.md and Build/Dojo (the trousers and the rope share it).
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -98,9 +98,14 @@ return {
 			u, v = u * math.cos(TURN) + v * sin(TURN), v * math.cos(TURN) - u * sin(TURN)
 			return 0.105 - max(abs(u), abs(v))
 		end
-		local BADGE = V(-0.27, 2.62, 0)
+		local BADGE, ASKEW = V(-0.285, 2.5, 0), rad(-8)
 		local function badge(x: number, y: number, z: number): number
-			return if z > 0 then -0.3 else 0.13 - sqrt((x - BADGE.X) ^ 2 * 1.12 + (y - BADGE.Y) ^ 2)
+			if z > 0 then
+				return -0.3
+			end
+			local u, v = (BADGE.X - x) * 1.05, y - BADGE.Y
+			u, v = u * math.cos(ASKEW) + v * sin(ASKEW), v * math.cos(ASKEW) - u * sin(ASKEW)
+			return 0.135 - max(abs(u), abs(v))
 		end
 		if not far then
 			Cut.split(coat, outer(fold), w.ink)
@@ -139,23 +144,21 @@ return {
 				w.ink
 			)
 		end
-		Lay.on(w, coat, outer(badge), mix(c.tip or cream, 0xFFFFFF, 0.6), 0.024)
+		Lay.on(w, coat, outer(badge), mix(cream, c.metal, 0.16), 0.024)
 		Lay.on(w, coat, outer(square), cream, 0.024)
-		-- The seesaw: a line on a triangle, one side down. Who sits on it is not there yet.
+		-- The weight: broad below, a handle on it.
 		local stone = mix(c.metal, w.ink, 0.25)
-		local seesaw = Cut.strokes({
-			{ { V(-0.09, 0.052, 0), V(0.09, -0.034, 0) }, { 0.013, 0.013 }, true },
-		})
-		local foot = Cut.poly({ { -0.05, -0.068 }, { 0.05, -0.068 }, { 0, 0.012 } })
+		local iron = Cut.poly({ { -0.088, -0.088 }, { 0.088, -0.088 }, { 0.062, 0.028 }, { -0.062, 0.028 } })
 		Cut.split(
 			coat,
 			outer(function(x, y, z)
 				if z > 0 then
 					return -0.3
 				end
-				-- (Seen from the front her left is on the right.)
 				local u, v = BADGE.X - x, y - BADGE.Y
-				return max(seesaw(u, v, 0), foot(u, v), 0.02 - sqrt((u + 0.072) ^ 2 + (v - 0.072) ^ 2))
+				u, v = u * math.cos(ASKEW) + v * sin(ASKEW), v * math.cos(ASKEW) - u * sin(ASKEW)
+				local handle = if v < 0.02 then -1 else 0.015 - abs(sqrt(u * u + (v - 0.036) ^ 2) - 0.042)
+				return max(iron(u, v), handle)
 			end),
 			stone
 		)

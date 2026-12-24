@@ -1,7 +1,7 @@
 --!native
 --[[
-	Never Dry: a dip pen that reaches from her knee to over her head, its holder rolled out of a sheet of paper. From the nib hangs a drop that has two
-	eyes and a great fear of falling. When she uses it, it stretches, looks down, and climbs back up.
+	Never Dry: a dip pen as tall as she is, its holder rolled out of a sheet of paper, its nib as large as her hand. From the nib hangs a drop
+	that has two eyes before and behind and a great fear of falling. When she uses it, it stretches, looks down, and climbs back up.
 	Page: design/hero/lands/toon.md.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,8 +10,8 @@ local Wet = require(script.Parent.Parent.Parent.Build.Wet)
 local V = Vector3.new
 local abs, min, max, sqrt = math.abs, math.min, math.max, math.sqrt
 
-local K = 0.78 -- all but the drop is that much smaller than it is drawn below
-local TIP = V(0, 2.66, -0.05) * K
+local K = 0.94 -- all but the drop is that much smaller than it is drawn below
+local TIP = V(0, 2.88, -0.05) * K
 local function sized(shape: any): any
 	for _, list in { shape.x, shape.y, shape.z } do
 		for i, value in list do
@@ -78,40 +78,40 @@ return {
 			{ 1.65, 0.14 },
 			{ 1.72, 0.13 },
 			{ 1.74, 0.09 },
-		}, { sides = if far then 7 else 14, crisp = 50, colour = c.accent })
+		}, { sides = if far then 7 else 14, crisp = 50, colour = mix(c.second, c.glow, 0.34) })
 		held:Put(sized(band), { name = "band", finish = "satin", far = true, line = 0.026 })
 
 		-- ── The nib: a bent leaf of metal with a hole, a slit, shoulders and a wet point ──
+		local gold = mix(c.metal, 0xFFE9A8, 0.3)
 		local nib = w.Loft.make({
-			{ 1.66, 0.105, 0.09, 0.07 },
-			{ 1.8, 0.16, 0.1, 0.05 },
-			{ 1.98, 0.215, 0.105, 0.035 },
-			{ 2.1, 0.215, 0.1, 0.03 },
-			{ 2.24, 0.15, 0.085, 0.03 },
-			{ 2.45, 0.075, 0.07, 0.03 },
-			{ 2.64, 0.03, 0.06, 0.02, 0, -0.02 },
-			{ 2.68, 0.012, 0.03, 0.01, 0, -0.045 },
-		}, { sides = if far then 8 else 18, crisp = 70, colour = c.metal })
+			{ 1.66, 0.12, 0.1, 0.08 },
+			{ 1.79, 0.2, 0.12, 0.06 },
+			{ 1.96, 0.3, 0.125, 0.045 },
+			{ 2.12, 0.315, 0.12, 0.04 },
+			{ 2.3, 0.215, 0.1, 0.035 },
+			{ 2.56, 0.1, 0.08, 0.03 },
+			{ 2.84, 0.034, 0.06, 0.02, 0, -0.02 },
+			{ 2.89, 0.012, 0.03, 0.01, 0, -0.045 },
+		}, { sides = if far then 8 else 18, crisp = 70, colour = gold })
 		if not far then
 			-- The shine first, then what is drawn over it.
 			Cut.split(nib, function(x, y)
-				return min(0.018 - abs(x + 0.1 + (y - 2) * 0.08), y - 1.84, 2.18 - y)
-			end, mix(c.metal, 0xFFFFFF, 0.75))
-			Cut.split(nib, function(x, y, z)
-				return if z > 0
-					then -0.1
-					else max(0.045 - sqrt(x * x + (y - 2.02) ^ 2), min(0.0095 - abs(x), y - 2.03))
+				return min(0.026 - abs(abs(x) - 0.17 + (y - 2) * 0.1), y - 1.86, 2.26 - y)
+			end, mix(c.metal, 0xFFFFFF, 0.8))
+			Cut.split(nib, function(x, y)
+				-- The hole and the slit, before and behind: it is a pen from every side.
+				return max(0.075 - sqrt(x * x + (y - 2.0) ^ 2), min(0.017 - abs(x), y - 2.03))
 			end, w.ink)
 		end
 		Cut.split(nib, function(x, y, z)
 			local a = math.atan2(x, -z)
-			return y - 2.2 - 0.06 * math.sin(a * 2 + 0.6) - 0.035 * math.sin(a * 5)
+			return y - 2.5 - 0.05 * math.sin(a * 2 + 0.6) - 0.03 * math.sin(a * 5)
 		end, ink)
 		if not far then
 			Cut.split(nib, function(x, y, z)
 				return if z > 0
 					then -0.1
-					else min(0.013 - abs(x - 0.045 + (y - 2.3) * 0.1), y - 2.28, 2.52 - y)
+					else min(0.014 - abs(x - 0.045 + (y - 2.6) * 0.1), y - 2.56, 2.76 - y)
 			end, light)
 		end
 		held:Put(
@@ -133,7 +133,7 @@ return {
 			neck,
 			3
 		)
-		local R, LOW = 0.185, TIP.Y - 0.74
+		local R, LOW = 0.25, TIP.Y - 0.88
 		local drop = w.Loft.make({
 			{ LOW, R * 0.02, nil, nil, 0, TIP.Z },
 			{ LOW + R * 0.08, R * 0.5, nil, nil, 0, TIP.Z },
@@ -148,21 +148,19 @@ return {
 			-- Two eyes that look down, brows that say so, a mouth as small as a pea.
 			local middle = LOW + R * 1.02
 			for side = -1, 1, 2 do
-				local ex = side * 0.068
+				local ex = side * 0.102
 				local function eye(wide: number, high: number, dx: number, dy: number): any
-					return function(x: number, y: number, z: number): number
-						if z > TIP.Z then
-							return -0.1
-						end
+					return function(x: number, y: number, _: number): number
+						-- (Before and behind: whoever follows her is looked at too.)
 						local p, q = (x - ex - dx) / wide, (y - middle - dy) / high
 						return (1 - sqrt(p * p + q * q)) * wide
 					end
 				end
-				Cut.split(drop, eye(0.056, 0.072, 0, 0), 0xFFFFFF)
-				Cut.split(drop, eye(0.027, 0.034, -side * 0.008, -0.026), ink)
+				Cut.split(drop, eye(0.1, 0.122, 0, 0), 0xFFFFFF)
+				Cut.split(drop, eye(0.05, 0.062, -side * 0.016, -0.036), ink)
 			end
-			Cut.split(drop, function(x, y, z)
-				return if z > TIP.Z then -0.1 else 0.017 - sqrt(x * x + ((y - middle + 0.105) * 0.8) ^ 2)
+			Cut.split(drop, function(x, y, _)
+				return 0.024 - sqrt(x * x + ((y - middle + 0.165) * 0.8) ^ 2)
 			end, mix(blue, 0xFFFFFF, 0.3))
 		end
 		local own = table.clone(wet)

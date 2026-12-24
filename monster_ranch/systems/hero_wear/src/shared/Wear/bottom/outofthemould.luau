@@ -1,7 +1,7 @@
 --!native
 --[[
 	Out of the Mould: a skirt that is a jelly turned out on a plate: a raspberry ring on a lemon one, both fluted, both clear, over
-	shorts and stockings of solid grape. When she lands it sags, and springs up again a beat later.
+	leggings of solid grape in stripes: one looks up there when she flies, so what is under it is clothes from hip to boot. When she lands it sags, and springs up again a beat later.
 	Page: design/hero/lands/jelly.md.
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -39,7 +39,12 @@ return {
 			{ 1.8, 0.2, 0.26, 0.26, X },
 		}, 0.04)
 		local half = Field.both(0.02, Field.join(0.08, hips, thigh), Field.plane(-1, 0, 0, 0.002))
-		local shorts = w.Skin.over(half, { -0.05, 1.3, -0.5, 0.8, 2.12, 0.5 }, 0.17, { colour = c.second })
+		local shorts = w.Skin.over(half, { -0.05, 1.3, -0.5, 0.8, 2.12, 0.5 }, 0.19, { colour = c.second })
+		local stripe = mix(c.second, c.main, 0.5)
+		local function stripes(_: number, y: number, _: number): number
+			return 0.052 - math.abs((y - 0.06) % 0.235 - 0.12)
+		end
+		Cut.split(shorts, stripes, stripe)
 		w:Put(shorts, {
 			name = "trousers",
 			pair = true,
@@ -53,6 +58,9 @@ return {
 			},
 		})
 		w:Cover(Field.grow(Field.join(0.08, hips, Field.pair(thigh)), 0.09))
+		w:Cover(
+			Field.pair(Field.column({ { 0.98, 0.42, 0.42, 0.42, X }, { 1.5, 0.42, 0.42, 0.42, X } }, 0.02))
+		)
 		local L = 0.3
 		local leg = Field.column({
 			{ 0.16, 0.2, 0.21, 0.215, L },
@@ -60,18 +68,21 @@ return {
 			{ 0.7, 0.238, 0.245, 0.27, L },
 			{ 0.95, 0.256, 0.264, 0.282, L },
 			{ 1.12, 0.268, 0.276, 0.284, L },
+			{ 1.4, 0.272, 0.286, 0.29, L },
 		}, 0.03)
 		local stocking = w.Skin.over(
 			leg,
-			{ L - 0.4, 0.1, -0.4, L + 0.4, 1.2, 0.4 },
+			{ L - 0.4, 0.1, -0.4, L + 0.4, 1.48, 0.4 },
 			0.16,
 			{ colour = c.second }
 		)
+		Cut.split(stocking, stripes, stripe)
+		-- A garter of light just above the boot.
 		Cut.split(stocking, function(_, y)
-			return y - 1.0
+			return 0.062 - math.abs(y - 1.055)
 		end, w.ink)
 		Cut.split(stocking, function(_, y)
-			return y - 1.028
+			return 0.04 - math.abs(y - 1.055)
 		end, mix(c.glow, c.main, 0.12))
 		if not far then
 			-- Two bubbles have wandered into the band.
@@ -81,7 +92,7 @@ return {
 				for i = -3, 3 do
 					best = math.max(
 						best,
-						0.026 - math.sqrt((a - i * 0.23) ^ 2 + (y - 1.075 - 0.012 * (i % 2)) ^ 2)
+						0.022 - math.sqrt((a - i * 0.23) ^ 2 + (y - 1.052 - 0.012 * (i % 2)) ^ 2)
 					)
 				end
 				return best
@@ -97,7 +108,7 @@ return {
 			tones = {
 				tint = Lay.tone,
 				drawn = function(x: number, y: number, _: number): number
-					return if y > 1.0 then -1 else 0.16 - x
+					return if y > 0.99 and y < 1.12 then -1 else 0.16 - x
 				end,
 			},
 		})
@@ -145,10 +156,10 @@ return {
 			loose = 0.75,
 			form = {
 				rows = {
-					{ 1.72, 0.66, 0.56, 0.6 },
-					{ 1.58, 0.86, 0.74, 0.79 },
-					{ 1.42, 0.96, 0.83, 0.89 },
-					{ 1.29, 0.93, 0.8, 0.86 },
+					{ 1.72, 0.6, 0.56, 0.62 },
+					{ 1.58, 0.72, 0.75, 0.83 },
+					{ 1.42, 0.77, 0.86, 0.95 },
+					{ 1.29, 0.75, 0.83, 0.92 },
 				},
 				flutes = { many = 14, deep = 0.12, from = 0, turn = 12.9 },
 			},
@@ -171,10 +182,10 @@ return {
 			form = {
 				rows = {
 					{ 2.05, 0.47, 0.4, 0.41 },
-					{ 1.99, 0.63, 0.53, 0.55 },
-					{ 1.82, 0.8, 0.68, 0.72 },
-					{ 1.66, 0.84, 0.72, 0.76 },
-					{ 1.56, 0.79, 0.67, 0.71 },
+					{ 1.99, 0.59, 0.53, 0.57 },
+					{ 1.82, 0.68, 0.69, 0.76 },
+					{ 1.66, 0.7, 0.73, 0.81 },
+					{ 1.56, 0.67, 0.68, 0.76 },
 				},
 				flutes = { many = 14, deep = 0.12, from = 0.1 },
 			},

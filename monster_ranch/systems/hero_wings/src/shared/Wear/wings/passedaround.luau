@@ -2,7 +2,8 @@
 --[[
 	Passed Around in Class: a paper dart as large as she is, folded out of a page of an exercise book, nose up on her back. Everybody
 	has drawn on it. At rest its wings stand folded behind her; in the air they snap open and are her wings, stiff and quick.
-	Both tips have been dipped in ink. Page: design/hero/lands/toon.md.
+	Both tips have been dipped in ink. In its crease sits a stowaway: a drop with two large eyes that looks back at whoever follows.
+	Page: design/hero/lands/toon.md.
 ]]
 local HeroWear = game:GetService("ReplicatedStorage").Systems.HeroWear
 local Fold = require(HeroWear.Build.Fold)
@@ -19,6 +20,8 @@ local function edge(t: number): Vector3 -- the leading edge
 	return NOSE:Lerp(TIP, t)
 end
 local ROOT = 0.045
+local R = 0.34 -- the stowaway: half as wide
+local SEAT = NOSE:Lerp(TAIL, 0.52) + V(0, 0, R * 0.92)
 local HINGE = (NOSE - TAIL).Unit -- the crease between keel and wing
 local BEND, NOTCH = edge(0.56), V(1.16, 0.86, 0.75) -- the crease that lets the outer part bend, and where it meets the trailing edge
 
@@ -128,6 +131,15 @@ return {
 				return CFrame.new(0, -0.06 * Move.beat(s.phase) * strong, off)
 					* Move.turn(tilt, 0, roll + 1.2 * math.sin(t * 1.1) * (1 - flat))
 			end
+			if i == 6 then
+				-- It sits where the two pages meet: folded they hold it farther out, open it lies in the crease. It looks to where she
+				-- turns, ducks when the wings beat, and shakes with laughter when she is happy.
+				local bob = Move.spring(own, "bob", math.clamp(-s.jolt.Y * 0.004, -0.1, 0.16), 15, 0.22, dt)
+				local look = Move.spring(own, "look", math.clamp(-s.turn * 0.3, -40, 40), 6, 0.6, dt)
+				look += (1 - flat) * 24 * math.clamp(math.sin(t * 0.5) * 2.4, -1, 1)
+				return CFrame.new(0, bob - 0.02 * strong * Move.beat(s.phase - 0.3), 0.42 * R * (1 - flat))
+					* Move.turn(8 * flat, look, 5 * math.sin(t * 1.7) * (1 - 0.5 * flat))
+			end
 			local k = if i < 4 then 1 else -1
 			if i == 2 or i == 4 then
 				-- 60 degrees: folded. It opens with a snap and swings over, as stiff paper does.
@@ -161,13 +173,14 @@ return {
 				(BEND + NOTCH) / 2,
 				V(-ROOT, 2.2, 1.05),
 				((BEND + NOTCH) / 2) * flip,
-				TIP * flip,
+				SEAT,
+				SEAT + V(0, 0.4, 0),
 			},
-			from = { 0, 1, 2, 1, 4 },
+			from = { 0, 1, 2, 1, 4, 1 },
 			move = move,
 		})
 		local bones = {}
-		for i = 1, 5 do
+		for i = 1, 6 do
 			bones[i] = w.Hair.pin(chain, i)
 		end
 		-- (The ink around the keel stands a little off it and has to stay with it, or it swings out with the wing as a black wedge.)
@@ -248,6 +261,57 @@ return {
 			)
 		end
 		dart:Put({ name = "dart", bind = bind, line = 0.036, far = true })
+
+		-- ── The stowaway ──
+		do
+			local ink, _, blue = Wet.colours(w)
+			local low, x, z = SEAT.Y - R, SEAT.X, SEAT.Z
+			local drop = w.Loft.make({
+				{ low, R * 0.02, nil, nil, x, z },
+				{ low + R * 0.08, R * 0.52, nil, nil, x, z },
+				{ low + R * 0.38, R * 0.9, nil, nil, x, z },
+				{ low + R * 0.88, R * 1.02, nil, nil, x, z },
+				{ low + R * 1.4, R * 0.86, nil, nil, x, z },
+				{ low + R * 1.86, R * 0.52, nil, nil, x + 0.01, z },
+				{ low + R * 2.3, R * 0.24, nil, nil, x + 0.045, z },
+				{ low + R * 2.62, R * 0.05, nil, nil, x + 0.13, z },
+			}, { sides = if far then 8 else 22, crisp = 180, colour = ink })
+			Wet.paint(w, drop)
+			local middle = low + R * 1.02
+			local function round(at: Vector3, wide: number, high: number): any
+				return function(px: number, py: number, pz: number): number
+					if pz < z then
+						return -0.1
+					end
+					local p, q = (px - at.X) / wide, (py - at.Y) / high
+					return (1 - sqrt(p * p + q * q)) * wide
+				end
+			end
+			for side = -1, 1, 2 do
+				local eye = V(x + side * 0.142, middle + 0.05, 0)
+				w.Cut.split(drop, round(eye, 0.135, 0.165), 0xFFFFFF)
+				w.Cut.split(drop, round(eye + V(-side * 0.02, -0.01, 0), 0.078, 0.1), w.ink)
+				w.Cut.split(drop, round(eye + V(-side * 0.02 + 0.03, 0.045, 0), 0.028, 0.034), 0xFFFFFF)
+			end
+			-- A grin with one tooth.
+			w.Cut.split(drop, function(px, py, pz)
+				local u, v = px - x, py - middle + 0.16
+				return if pz < z then -0.1 else min(0.074 - sqrt(u * u + v * v), -v)
+			end, mix(blue, 0xFFFFFF, 0.25))
+			w.Cut.split(drop, function(px, py, pz)
+				local u, v = px - x - 0.02, py - middle + 0.16
+				return if pz < z then -0.1 else min(0.02 - abs(u), -v, v + 0.032)
+			end, 0xFFFFFF)
+			w:Put(drop, {
+				name = "stowaway",
+				bind = bones[6],
+				line = 0.024,
+				tones = false,
+				thin = false,
+				finish = "satin",
+				far = true,
+			})
+		end
 
 		-- ── What gathers at the tips: thick ink round the corner, and a drop that does not fall in this lesson ──
 		for k = 1, -1, -2 do

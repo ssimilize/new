@@ -161,7 +161,7 @@ return {
 			{ 0.36, 2.55, 0.42, 0.036 },
 			{ -0.12, 2.38, 0.5, 0.03 },
 		})
-		-- Two slices in it, and the third holds it shut in front.
+		-- Two slices that float up out of it (deeper in, the cloth would take their colour), and the third holds it shut in front.
 		local function slice(name: string, r: number, at: CFrame, bind: any, line: number?)
 			local shape, base = Jelly.slice(w, r, { many = 7, thick = 0.05 })
 			w:Put(shape, {
@@ -188,14 +188,14 @@ return {
 		if not far then
 			slice(
 				"slice",
-				0.13,
-				CFrame.new(-0.36, 2.34, -0.41) * CFrame.Angles(0, rad(38), rad(30)),
+				0.19,
+				CFrame.new(-0.37, 2.36, -0.52) * CFrame.Angles(0, rad(33), rad(30)),
 				own.bind
 			)
 			slice(
 				"slice",
-				0.15,
-				CFrame.new(0.2, 2.52, 0.46) * CFrame.Angles(0, rad(-160), rad(-12)),
+				0.165,
+				CFrame.new(0.42, 2.24, -0.47) * CFrame.Angles(0, rad(-38), rad(-12)),
 				own.bind
 			)
 		end
@@ -246,9 +246,9 @@ return {
 			})
 			if not far then
 				local at = arm
-					* CFrame.new(0.27 * side, -0.34, -0.12)
-					* CFrame.Angles(0, rad(-62 * side), rad(20))
-				slice("slice", 0.135, at, put.bind)
+					* CFrame.new(0.415 * side, -0.3, -0.13)
+					* CFrame.Angles(0, rad(-72 * side), rad(20))
+				slice("slice", 0.18, at, put.bind)
 				put.name = "bubble"
 				local list = {}
 				for i, b in

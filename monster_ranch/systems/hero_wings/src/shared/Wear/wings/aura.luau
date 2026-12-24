@@ -1,14 +1,14 @@
 --!native
 --[[
 	Almost There: no wings, the fire of somebody who has nearly found the end of what she can do. Seven tongues rise from her back in
-	a fan, a wave runs through each of them from the foot to the tip, every one in its own time. While she stands they are low and
-	calm; they grow when she runs. In the flight they lie back like wings and every stroke makes them longer; in a dive they close to
+	a fan higher than her head, a wave runs through each of them from the foot to the tip, every one in its own time. While she stands
+	they are calm; they grow when she runs. In the flight they lie back like wings and every stroke makes them longer; in a dive they close to
 	one flame behind her. Sparks rise at her right side. Measures: design/hero/anime/limitbreaker.md.
 ]]
 local Blaze = require(script.Parent.Parent.Parent.Build.Blaze)
 
 local V = Vector3.new
-local clamp, sin, rad = math.clamp, math.sin, math.rad
+local clamp, sin = math.clamp, math.sin
 
 -- On paper: x = away from the middle, y = along the tongue. The first stroke is the tongue, the others are its side points.
 local INNER = {
@@ -53,32 +53,34 @@ local TONGUES = {
 	{
 		ink = LOW,
 		high = 1.7,
-		full = { V(0.42, 2.58, 0.52), V(1.35, 2.5, 0.66), V(1.95, 3.35, 0.92) },
+		full = { V(0.42, 2.5, 0.52), V(1.42, 2.4, 0.66), V(2.1, 3.5, 0.92) },
 		fly = { V(0.42, 2.5, 0.52), V(1.2, 2.2, 0.7), V(1.85, 1.35, 0.95) },
 		dive = { V(0.34, 2.4, 0.55), V(0.75, 1.75, 1.1), V(0.3, 0.75, 1.9) },
 	},
 	{
 		ink = OUTER,
 		high = 2.0,
-		full = { V(0.4, 2.62, 0.55), V(1.2, 2.95, 0.75), V(2.0, 3.95, 1.0) },
+		full = { V(0.4, 2.6, 0.55), V(1.5, 3.0, 0.75), V(2.05, 4.75, 1.0) },
 		fly = { V(0.42, 2.62, 0.55), V(1.45, 2.95, 0.68), V(2.5, 2.35, 0.95) },
 		dive = { V(0.36, 2.6, 0.58), V(0.85, 2.0, 1.2), V(0.25, 0.8, 2.2) },
 	},
 	{
 		ink = INNER,
 		high = 1.95,
-		full = { V(0.22, 2.7, 0.58), V(0.75, 3.35, 0.95), V(1.38, 4.15, 1.2) },
+		full = { V(0.22, 2.66, 0.58), V(1.2, 3.5, 1.05), V(1.36, 5.45, 1.25) },
 		fly = { V(0.24, 2.7, 0.58), V(1.15, 3.5, 1.05), V(2.2, 3.5, 1.45) },
 		dive = { V(0.2, 2.7, 0.6), V(0.5, 2.3, 1.3), V(0.12, 0.95, 2.5) },
 	},
 	{
 		ink = MIDDLE,
 		high = 2.1,
-		full = { V(0, 2.62, 0.64), V(0, 3.2, 1.35), V(0, 4.55, 1.75) },
+		full = { V(0, 2.6, 0.64), V(0, 3.6, 1.5), V(0.1, 5.75, 1.6) },
 		fly = { V(0, 2.62, 0.64), V(0, 2.75, 1.4), V(0, 3.3, 2.35) },
 		dive = { V(0, 2.7, 0.64), V(0, 2.35, 1.5), V(0, 0.9, 2.8) },
 	},
 }
+-- On its bow a tongue is longer than on paper: so it is that much broader too.
+local FAT = 1.26
 -- Where the bones stand on the bow.
 local STAND = { 0.02, 0.5, 0.97 }
 
@@ -150,9 +152,13 @@ return {
 						if side < 0 and n > 1 then
 							up += if n == 2 then -0.16 else 0.14
 						end
-						points[i] = { p[1] * side, up }
+						points[i] = { p[1] * side * FAT, up }
 					end
-					strokes[n] = { points, stroke[2] }
+					local wide = {}
+					for i, half in stroke[2] do
+						wide[i] = half * FAT
+					end
+					strokes[n] = { points, wide }
 				end
 				local full = flip(one.full, side)
 				local fly, dive = flip(one.fly, side), flip(one.dive, side)
@@ -182,7 +188,7 @@ return {
 								/ 24
 								* flat
 								* (1 - down)
-							local long = (0.68 + 0.32 * math.max(grow, flat))
+							local long = (0.86 + 0.18 * math.max(grow, flat))
 								* (1 + 0.15 * math.max(stroke, -0.4))
 								* (1 + 0.05 * Move.wave(time * 4.3, order))
 							local a: { Vector3 } = {}
@@ -272,7 +278,7 @@ return {
 				if i == 1 then
 					own.time = (own.time or 0) + s.dt * pace
 				end
-				local t = (own.time + (i - 1) / MANY + 0.07 * (i % 3)) % 1
+				local t = (own.time * (0.8 + 0.13 * (i % 4)) + i * 0.618) % 1
 				local high = 1.1 + 0.9 * grow + 0.12 * (i % 2)
 				local up = V(1.25 + 0.16 * (i % 3), high, 0.35)
 				local back = V(1.7 + 0.25 * (i % 3), -0.9, 1.6)
@@ -281,21 +287,24 @@ return {
 				-- First out of the fire, then up.
 				local along = V(way.X * math.sqrt(t), way.Y * t, way.Z * t)
 				local turn = t * 7 + i * 1.9
-				return CFrame.new(from + along + V(0.09 * sin(turn), 0, 0.05 * math.cos(turn)) - points[i])
+				-- (It lies in the way it flies; where it begins and where it burns out nobody sees it: it is inside the fire, then tiny.)
+				local place = from + along + V((0.1 + 0.05 * (i % 3)) * sin(turn), 0, 0.05 * math.cos(turn))
+				return CFrame.new(place) * Move.turn(0, 0, 28 * math.cos(turn)) * CFrame.new(-points[i])
 			end,
 		})
 		for i = 1, MANY do
 			if far and i % 2 == 0 then
 				continue
 			end
-			local r = 0.05 + 0.04 * ((i * 5) % MANY) / (MANY - 1)
-			local rows = {}
-			for _, degrees in if far then { -90, 0, 90 } else { -90, -50, 0, 50, 90 } do
-				local a = rad(degrees)
-				table.insert(rows, { r * sin(a), math.max(r * math.cos(a), 0.004) })
-			end
-			local ball = w.Loft.make(rows, {
-				sides = if far then 4 else 8,
+			-- A splinter of fire: pointed above and below, fat a little under its middle.
+			local r = 0.06 + 0.035 * ((i * 5) % MANY) / (MANY - 1)
+			local ball = w.Loft.make({
+				{ -1.5 * r, 0.004 },
+				{ -0.5 * r, r },
+				{ 0.4 * r, r * 0.72 },
+				{ 2.9 * r, 0.004 },
+			}, {
+				sides = if far then 4 else 6,
 				bottom = false,
 				top = false,
 				crisp = 180,
@@ -307,7 +316,7 @@ return {
 				finish = "shine",
 				tones = false,
 				far = true,
-				line = 0.026,
+				line = 0.02,
 				thin = false,
 				bind = function(_, _, _, out)
 					out[1], out[2] = bone, 1

@@ -11,7 +11,7 @@ local Plush = require(Build.Plush)
 local V = Vector3.new
 local sin, cos, clamp = math.sin, math.cos, math.clamp
 
-local LOW, TOP, APART = -0.92, 1.72, 0.42
+local LOW, TOP, APART = -0.92, 1.72, 0.5
 
 return {
 	id = "justincase",
@@ -49,16 +49,16 @@ return {
 			end
 			return put
 		end
-		local brass, shine = mix(c.metal, 0xFFF0B0, 0.42), mix(c.metal, 0xFFFFFF, 0.75)
+		local steel, shine = mix(c.main, 0xEEF2FF, 0.74), 0xFFFFFF
 		local function bright(t: number): number
-			return if (t > 0.5 and t < 0.64) or (t > 0.7 and t < 0.74) then shine else brass
+			return if (t > 0.5 and t < 0.64) or (t > 0.7 and t < 0.74) then shine else steel
 		end
 		-- The coil at the lower end, and the arm in her fist that goes up from it: one wire.
 		local wire = {}
 		local STEPS = if far then 5 else 13
 		for i = 0, STEPS do
 			local a = math.rad(-20 - 400 * i / STEPS)
-			wire[i + 1] = V(APART * 0.5 + cos(a) * 0.22, LOW + sin(a) * 0.22, 0.07 - 0.14 * i / STEPS)
+			wire[i + 1] = V(APART * 0.5 + cos(a) * 0.26, LOW + sin(a) * 0.26, 0.07 - 0.14 * i / STEPS)
 		end
 		table.insert(wire, V(0.01, LOW + 0.24, -0.04))
 		for i = 1, 4 do
@@ -71,7 +71,7 @@ return {
 		-- The other arm: thinner, with a point.
 		held:Put(
 			Clay.roll(w, {
-				V(APART * 0.5 + 0.17, LOW + 0.05, 0.05),
+				V(APART * 0.5 + 0.21, LOW + 0.05, 0.05),
 				V(APART - 0.02, LOW + 0.24, 0.03),
 				V(APART, LOW + 0.6, 0),
 				V(APART, TOP - 0.6, 0),
@@ -86,9 +86,9 @@ return {
 		-- The cap: of the colour of her wool, one face of light.
 		local cap = w.Loft.make({
 			{ TOP - 0.24, 0.17, 0.1, 0.1, APART * 0.5 },
-			{ TOP - 0.2, 0.325, 0.135, 0.135, APART * 0.5 },
-			{ TOP + 0.08, 0.35, 0.15, 0.15, APART * 0.5 },
-			{ TOP + 0.3, 0.29, 0.14, 0.14, APART * 0.5 },
+			{ TOP - 0.2, 0.365, 0.135, 0.135, APART * 0.5 },
+			{ TOP + 0.08, 0.39, 0.15, 0.15, APART * 0.5 },
+			{ TOP + 0.3, 0.33, 0.14, 0.14, APART * 0.5 },
 			{ TOP + 0.42, 0.12, 0.08, 0.08, APART * 0.5 },
 		}, { sides = if far then 7 else 14, crisp = 180, colour = c.hair })
 		if not far then

@@ -1,7 +1,8 @@
 --!native
 --[[
-	Knee-Deep: short trousers folded out of paper, their legs turned up to the printed side. Below them she has stepped into the
-	inkwell: her legs are wet ink from under the knee down, its edge where it splashed. Page: design/hero/lands/toon.md.
+	Knee-Deep: short trousers folded out of paper over leggings of blotting paper. She has stepped into the inkwell: from under the
+	knee down they are wet ink, above its uneven edge the paper has drunk it, blue and paler and paler, with splashes higher up.
+	Page: design/hero/lands/toon.md.
 ]]
 local Build = script.Parent.Parent.Parent.Build
 local Fold = require(Build.Fold)
@@ -17,7 +18,7 @@ return {
 	tier = 3,
 	channels = { "main", "second", "metal", "glow" },
 	make = function(w)
-		local Field, mix = w.Field, w.Colour.mix
+		local Field, mix, Cut = w.Field, w.Colour.mix, w.Cut
 		local c = w.colours
 		local far = w.far
 		local ink = Wet.colours(w)
@@ -58,9 +59,9 @@ return {
 			short:Strip(top, knee, own, true)
 			short:Strip(knee, low, { from = axis, cross = if side > 0 then 0 else 1 }, true)
 			-- Turned up, unevenly: the back of the sheet with its dots.
-			local up = ring(1.24, 0.375, side, 6)
+			local up = ring(1.185, 0.368, side, 6)
 			for i, p in up do
-				up[i] = p + V(0, (if i % 2 == 0 then 0.045 else -0.03) * (if side > 0 then 1 else -1), 0)
+				up[i] = p + V(0, (if i % 2 == 0 then 0.026 else -0.018) * (if side > 0 then 1 else -1), 0)
 			end
 			short:Strip(low, up, { from = axis, back = true }, true)
 		end
@@ -74,7 +75,7 @@ return {
 			Field.pair(Field.column({ { 1.12, 0.33, 0.33, 0.33, X }, { 1.5, 0.31, 0.31, 0.31, X } }, 0.02))
 		)
 
-		-- ── The legs of ink: it lies on her skin a finger thick, thicker at its upper edge, where it has splashed ──
+		-- ── The leggings, and on them the ink: a finger thick, thicker at its upper edge, where it has splashed ──
 		local L = 0.3
 		local leg = Field.column({
 			{ 0.2, 0.205, 0.215, 0.22, L },
@@ -84,17 +85,84 @@ return {
 			{ 1.3, 0.262, 0.27, 0.28, L },
 		}, 0.05)
 		-- Its edge: tongues that ran up, round between them.
-		local TONGUES =
-			{ { -20, 0.15, 24 }, { 62, 0.06, 20 }, { 118, 0.19, 22 }, { 200, 0.09, 26 }, { 268, 0.05, 18 } }
+		local TONGUES = {
+			{ -24, 0.27, 17 },
+			{ 40, 0.1, 13 },
+			{ 104, 0.33, 19 },
+			{ 168, 0.12, 14 },
+			{ 214, 0.25, 18 },
+			{ 282, 0.08, 14 },
+		}
 		local function edge(x: number, z: number): number
 			local a = math.deg(math.atan2(x - L, -z))
-			local high = 0.86
+			local high = 0.66
 			for _, one in TONGUES do
 				local off = math.abs((a - one[1] + 180) % 360 - 180) / one[3]
 				high += one[2] * math.exp(-off * off * 1.4)
 			end
 			return high
 		end
+		-- Splashes that flew higher: { turn, height, half as wide }
+		local SPOTS = {
+			{ 8, 1.02, 0.036 },
+			{ 66, 1.0, 0.05 },
+			{ 138, 1.06, 0.034 },
+			{ 190, 0.98, 0.03 },
+			{ 246, 1.04, 0.044 },
+			{ 318, 0.98, 0.03 },
+		}
+		local function splash(x: number, y: number, z: number, more: number): number
+			local a, best = math.deg(math.atan2(x - L, -z)), -1
+			for _, one in SPOTS do
+				local u = ((a - one[1] + 180) % 360 - 180) * 0.0047
+				-- (Drops that ran down a little: round below, thin above.)
+				local v = y - one[2]
+				best =
+					math.max(best, one[3] + more - math.sqrt(u * u + (v * (if v > 0 then 0.55 else 1)) ^ 2))
+			end
+			return best
+		end
+		local cloth = w.Skin.over(
+			Field.grow(leg, -0.012),
+			{ L - 0.36, 0.5, -0.36, L + 0.36, 1.5, 0.36 },
+			if far then 0.24 else 0.15,
+			{ colour = c.main }
+		)
+		local shade, wet = Fold.tone(c.main, 2), mix(c.second, c.glow, 0.42)
+		if not far then
+			-- Creases of the paper at the knee and up the side.
+			Cut.split(cloth, function(x, y, z)
+				local a = math.atan2(x - L, -z)
+				return 0.012 - math.abs(y - 1.04 - 0.05 * math.sin(a * 2 + 0.7))
+			end, shade)
+		end
+		-- (Three steps of the same blue: farther from the ink the paper has drunk less.)
+		for i, share in { 0.2, 0.46, 0.8 } do
+			local wide = ({ 0.17, 0.105, 0.05 })[i]
+			local more = ({ 0.042, 0.026, 0.012 })[i]
+			Cut.split(cloth, function(x, y, z)
+				local a = math.atan2(x - L, -z)
+				return math.max(
+					edge(x, z) + wide + 0.016 * math.sin(a * 7 + i) - y,
+					if far then -1 else splash(x, y, z, more)
+				)
+			end, mix(c.main, wet, share))
+		end
+		if not far then
+			Cut.split(cloth, function(x, y, z)
+				return splash(x, y, z, 0)
+			end, ink)
+		end
+		w:Put(cloth, {
+			name = "leggings",
+			pair = true,
+			on = "leg",
+			at = w.Figure.bind("righthip"):Inverse(),
+			bind = "limb",
+			line = 0.026,
+			tones = false,
+			far = true,
+		})
 		local rows = {}
 		for _, y in if far then { 0.2, 0.6, 1 } else { 0.2, 0.42, 0.62, 0.8, 0.93, 1 } do
 			table.insert(rows, y)
@@ -147,9 +215,9 @@ return {
 					)
 				end
 			end
-			w.Cut.split(shape, bow(34, 0.6, 0.86, 0.022), light)
-			w.Cut.split(shape, bow(36, 0.5, 0.555, 0.02), light)
-			w.Cut.split(shape, bow(-68, 0.36, 0.76, 0.017), blue)
+			w.Cut.split(shape, bow(34, 0.42, 0.66, 0.024), light)
+			w.Cut.split(shape, bow(36, 0.33, 0.385, 0.02), light)
+			w.Cut.split(shape, bow(-68, 0.3, 0.62, 0.02), blue)
 		end
 		w:Put(shape, {
 			name = "ink",
@@ -164,11 +232,11 @@ return {
 			far = true,
 		})
 		w:Cover(Field.pair(function(x: number, y: number, z: number): number
-			return math.max(leg(x, y, z) - 0.01, y - edge(x, z) + 0.03)
+			return math.max(leg(x, y, z) - 0.01, y - 1.46)
 		end))
 		-- A drop that has not made up its mind, out on the left calf.
 		if not far then
-			w:Put(Wet.drop(w, V(-L - 0.262, 1.0, 0.02), 0.2, 0.05), {
+			w:Put(Wet.drop(w, V(-L - 0.262, 0.93, 0.02), 0.2, 0.05), {
 				name = "drop",
 				bind = w.Bind.limb("leg", -1),
 				line = false,

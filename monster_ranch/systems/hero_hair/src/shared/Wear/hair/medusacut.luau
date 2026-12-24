@@ -192,10 +192,10 @@ return {
 				deep = 0.05,
 				glow = 0xFFFFFF,
 				bones = if far then 1 else 3,
-				stiff = 0.3,
-				damp = 0.28,
-				heavy = 0.35,
-				wind = 1.1,
+				stiff = 0.42,
+				damp = 0.3,
+				heavy = 0.4,
+				wind = 0.6,
 				rise = false,
 				far = i % 2 == 1,
 			})
@@ -221,14 +221,14 @@ return {
 					name = "ribbon",
 					above = "neck",
 					points = w.Lock.along(w.Lock.soft(spine, 6), 5),
-					stiff = 0.22,
-					damp = 0.26,
-					heavy = 0.3,
-					wind = 1.3,
+					stiff = 0.42,
+					damp = 0.3,
+					heavy = 0.42,
+					wind = 0.55,
 					kind = "tail",
 				})
 			end
-			local ROWS = if far then 5 else 17
+			local ROWS = if far then 5 else 26
 			local curve = w.Lock.along(w.Lock.soft(spine, 8), ROWS + 1)
 			local out = V(sin(rad(turn)), 0, -cos(rad(turn)))
 			local across = V(0, 1, 0):Cross(out)
@@ -244,8 +244,9 @@ return {
 					local t = i / ROWS
 					local wide = 0.23 * (0.12 + 0.88 * sin(min(t * 4, 1.57))) * (1 - max(0, t - 0.8) * 4.2)
 					for _, q in ACROSS do
-						local ruffle = 0.085
-							* sin(i * 2.1 + (if q > 0 then 0 else 1.6))
+						-- (Slow waves, about seven rows each: quicker ones came out as torn paper.)
+						local ruffle = 0.1
+							* sin(i * 0.92 + (if q > 0 then 0 else 2.2))
 							* q
 							* q
 							* min(1, t * 5)
@@ -263,7 +264,7 @@ return {
 						local tone = if far
 							then c.tip
 							elseif k == 2 then c.tip
-							elseif i % 4 < 2 then pale
+							elseif i % 7 < 4 then pale
 							else dark
 						if face == 1 then
 							shape:Quad(a, b, e, d, tone, 0.6, owner)

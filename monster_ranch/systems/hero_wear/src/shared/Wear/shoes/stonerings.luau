@@ -115,7 +115,7 @@ return {
 		})
 
 		-- ── The ring: it rests on the foot, so in front it stands a little higher ──
-		local MIDDLE = V(0.405, 0.335, 0.005)
+		local MIDDLE = V(0.412, 0.395, 0.005)
 		local chains = {}
 		for side = 1, -1, -2 do
 			local p = V(MIDDLE.X * side, MIDDLE.Y, MIDDLE.Z)
@@ -145,10 +145,10 @@ return {
 			})
 		end
 		local ring, drawn = Stone.ring(w, CFrame.new(MIDDLE) * CFrame.Angles(math.rad(7), 0, 0), {
-			r = 0.355,
-			deep = 0.385,
-			high = 0.16,
-			thick = 0.12,
+			r = 0.375,
+			deep = 0.42,
+			high = 0.29,
+			thick = 0.15,
 			chips = { { 0, 1, 0.035 }, { 6, -1, 0.03 }, { 13, 1, 0.03 } },
 			cracks = { 62, -118 },
 			tally = 22,

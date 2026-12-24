@@ -315,34 +315,41 @@ return {
 
 		-- ── The clip ──
 		local z = -0.6
+		-- (A real one: three bends, and between its wires one sees the coat. Tight, it was a red zero.)
 		local CLIP = {
-			{ -0.055, -0.13 },
-			{ -0.055, 0.1 },
-			{ 0, 0.155 },
-			{ 0.055, 0.1 },
-			{ 0.055, -0.17 },
-			{ -0.005, -0.235 },
-			{ -0.1, -0.17 },
-			{ -0.1, 0.14 },
-			{ 0, 0.235 },
-			{ 0.1, 0.14 },
-			{ 0.1, -0.1 },
+			{ -0.1, -0.12 },
+			{ -0.1, 0.17 },
+			{ -0.07, 0.25 },
+			{ 0, 0.285 },
+			{ 0.07, 0.25 },
+			{ 0.1, 0.17 },
+			{ 0.1, -0.26 },
+			{ 0.05, -0.375 },
+			{ -0.065, -0.42 },
+			{ -0.18, -0.375 },
+			{ -0.23, -0.26 },
+			{ -0.23, 0.22 },
+			{ -0.165, 0.37 },
+			{ 0, 0.435 },
+			{ 0.165, 0.37 },
+			{ 0.23, 0.22 },
+			{ 0.23, -0.2 },
 		}
 		local path = {}
-		local frame = CFrame.new(0.0, 2.2, z) * CFrame.Angles(rad(-4), 0, rad(-14))
+		local frame = CFrame.new(0.02, 2.24, z) * CFrame.Angles(rad(-4), 0, rad(-14))
 		for i, p in CLIP do
-			path[i] = frame * V(p[1] * 1.15, p[2] * 1.15, if i <= 5 then -0.012 else 0.012)
+			path[i] = frame * V(p[1], p[2], if i <= 6 then -0.014 else 0.014)
 		end
 		w:Put(
 			Sweep.make({
 				path = path,
-				wide = if far then 0.04 else 0.026,
-				sides = if far then 4 else 7,
-				rings = if far then 16 else 44,
+				wide = if far then 0.034 else 0.025,
+				sides = if far then 4 else 6,
+				rings = if far then 20 else 48,
 				ends = { 0.5, 0.5 },
 				colour = c.accent,
 			}),
-			{ name = "clip", bind = Torso.bind(w), line = 0.022, thin = false, far = true, finish = "satin" }
+			{ name = "clip", bind = Torso.bind(w), line = 0.017, thin = false, far = true, finish = "satin" }
 		)
 	end,
 }

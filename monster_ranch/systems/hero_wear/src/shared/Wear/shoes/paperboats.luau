@@ -108,10 +108,10 @@ return {
 			boat:Panel({ s2, g3, K2 }, own)
 			boat:Panel({ K2, g3, STERN }, own)
 			soles[side], walls[side] = { s1, s2 }, { g1, g2, g3 }
-			-- The sail: its two halves stand on either side of her leg and lean away from it.
-			local peak = at(0.33 * side, 0.68, -0.07)
+			-- The sail: its two halves stand on either side of her leg and lean away from it, broad enough to be seen from before.
+			local peak = if side > 0 then at(0.4, 0.62, -0.07) else at(-0.3, 0.42, -0.07)
 			local a, b = at(0.268 * side, 0.255, -0.31), at(0.268 * side, 0.255, 0.16)
-			local m = at(0.262 * side, 0.25, -0.075)
+			local m = at((if side > 0 then 0.33 else 0.262) * side, 0.25, -0.075)
 			boat:Panel({ a, m, peak }, { from = axis })
 			boat:Panel({ m, b, peak }, { from = axis })
 		end
