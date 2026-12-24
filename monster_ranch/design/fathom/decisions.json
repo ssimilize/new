@@ -1055,6 +1055,92 @@
       "at": "2026-12-24T17:16Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D57",
+      "question": "Where do lights 4 to 12 come from?",
+      "choice": "Lights 4 to 12 come from four kinds of play (nine called Hills; home steps 3, 7, 9; 12, 24, 36 families; 9, 18, 27 champions); one kind alone ends at six, any two are enough for a hill",
+      "why": "Fourth simulation: with 9/18/27 and 3/5/7 the regular player is a hill after 3.3 h and full after 7.6 h; with 12/24/36 and 3/7/9 after 5.6 and 12.2 h. A pure builder or finder stops at six",
+      "pillar": "body",
+      "options": [
+        "keep 9/18/27 and 3/5/7",
+        "friends cost twice the trust",
+        "12/24/36 and 3/7/9",
+        "five lights from the home alone"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-24T17:54Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D58",
+      "question": "Who are the guests while six lands are still closed?",
+      "choice": "All 18 guests are in the open lands and of the folded lands' families",
+      "why": "Fourth simulation: three lands with 12 families are played out on day 17 and the first three empty days come on day 24; every family is modelled already",
+      "pillar": "kind",
+      "options": [
+        "only the 12 families of the open lands",
+        "all 36 wild from the start",
+        "the 24 others as guests from under the cloud"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-24T17:54Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D59",
+      "question": "When does the giant under the home wake, walk and give his light?",
+      "choice": "Eye in the first evening, first walk after the first own Hill, his light only after that walk",
+      "why": "Fourth simulation: eye, walk and the light of step 3 fell into the same five minutes (39 to 43 min)",
+      "pillar": "toybox",
+      "options": [
+        "all three when the numbers allow",
+        "a price in stars",
+        "three steps of trust tied to what one has lived through"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-24T17:54Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D60",
+      "question": "What keeps a player from doing only the one thing that pays best?",
+      "choice": "Dew: the first go of each kind of thing on a real day counts twice in stars",
+      "why": "Fourth simulation: 59 percent of hours 8 to 12 went into the one thing that pays best",
+      "pillar": "toybox",
+      "options": [
+        "a list of daily tasks",
+        "falling pay for repeats",
+        "dew on the things themselves, first go twice"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-24T17:54Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D61",
+      "question": "In what rhythm do updates come?",
+      "choice": "Every third Saturday a land, in the middle between two lands one new thing to do: night day 14, land 21, dreams 35, land 42, cup 56 and so on to day 126",
+      "why": "Fourth simulation: a new land alone keeps the regular player busy for two to three days",
+      "pillar": "toybox",
+      "options": [
+        "a land every three weeks only",
+        "everything at release",
+        "a land every third Saturday with one new way to play between"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-24T17:54Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }
