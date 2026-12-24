@@ -6,6 +6,7 @@
 Not `yard msg lane:...`: our sessions are opened in the folder above the game, so the board files them under no game
 and a word to a lane finds nobody (167 were lost on 23 December 2026). A word to the id of a session arrives, at its
 next prompt or edit. A session that has finished its turn reads it only when something wakes it; the tool says so.
+Sessions that have ended (archived ones) are passed over, also when they were seen later than the one that took their lane.
 """
 
 import os
@@ -23,7 +24,7 @@ HOUR = 3600  # who has been still for longer is never woken (the owner's rule): 
 def lanes() -> dict[str, tuple[str, float, str]]:
     board = sqlite3.connect((YARD / "board.db").as_uri() + "?mode=ro", uri=True, timeout=5)
     rows = board.execute(
-        "SELECT lane, id, last_seen, title, cwd FROM sessions WHERE lane IS NOT NULL ORDER BY last_seen"
+        "SELECT lane, id, last_seen, title, cwd FROM sessions WHERE lane IS NOT NULL AND status != 'ended' ORDER BY last_seen"
     ).fetchall()
     found = {}
     for lane, sid, seen, title, cwd in rows:
