@@ -1,0 +1,72 @@
+# The living calendar: what is new, and when (lead, 24 Dec 2026)
+
+Why this page: thirty simulated days (`design/fathom/sim/REPORT.md`) say that a regular player meets a new kind of thing every few minutes in the first hours, but only every one and a half to two hours after hour 15. That is where games of this kind lose people. So the world itself has a rhythm, and it costs us almost nothing: everything here is made from things that exist.
+
+**Goal, checked in the simulation:** something never seen before on *every evening* until hour 60, and at least once a week after that.
+**Rule: nothing is ever missed.** No streak, no "last chance", no prize that exists only once. Every wonder comes back next week, every season next year, and what it gives can be had another way too. It is something to look forward to, not something to be afraid of.
+
+## 1. The clocks
+
+| Every | What is new | Made by | Owner |
+|---|---|---|---|
+| 20 s | something of every length and mood within sight | watcher (`ACTIVITIES.md` F) | games |
+| 20 min | the gong: one of 27 Hills | seed; never the same land twice in a row | hills |
+| 24 min, a game day | hours of each land (its page, section 9), weather, four ways awake in each land, routes of the races, where the herds are | seed | land, wild, games |
+| 72 min | a dusk giant out of a dream, on every third sunset | 15 giants, 12 wishes | hills |
+| a real day | **the wonder of the day**, the plan of the Lost Halls, which families are guests in which land, six pieces in the shops of the folk, one foreign stuff out in the world | table below, seed | hills, games, wild, folk |
+| your own day | what ripened at home: works, egg, slow seed, traveller's postcard, a visitor, the bowl at the gate, who lived in last night's dream | the player's save | home, nests, wild |
+| a week | one rule of the cups turned round, a new course for "Three lights, nine lands", what the Big Hands made, the picture of Varnishing Day | tables, players | folk, games, land |
+| about a month | the great patch: all servers sew one new piece of land together. It stays for ever, with the threads of everybody who helped | players | land |
+| three months | a season: coats, foods, hats, pieces for home, two dream places, one giant; the land changes its dress | `content/Seasons.luau`, `systems/season` | season |
+| half a year | **a new land sewn on:** the server pours its Big into one kitten, she grows higher than the clouds, lies down, and her back is the new land. Four families, a law of nature, a page like those in `lands/` | us | all |
+
+A day begins at 05:00 UTC.
+
+## 2. The wonder of the day
+
+Nine wonders, one for each land, on fixed days, so that friends can say "Saturday, the dog". It lasts 8 to 15 minutes.
+
+**A wonder waits for whoever has not seen it.** On its day it comes *on the hour*, so one can make a date. In between it comes to a server whenever somebody there has not seen it this week and has been playing for four minutes, but never two within half an hour. Fixed hours alone were my first idea and a bad one: whoever plays at the same time every evening would have seen none of them, ever. With this rule (simulated, 1 to 20 players on a server) a visit of 50 minutes sees it always, one of 25 minutes in four out of five.
+All day long the land shows its sign; five minutes before, one sees it on the horizon from everywhere. A gong or a dusk giant that would fall into it waits.
+
+| Day | Land | What happens | Sign, all day |
+|---|---|---|---|
+| Monday | Fluff Peaks | **The Great Sneeze:** all the fluff of the land in the air, below it the bare mattress with everything ever lost | the Mammoth's nose runs |
+| Tuesday | Jelly Lagoon | **The Long Breath:** the lagoon is empty for eight minutes, on its floor stands what nobody sees otherwise | Medusa yawns, the beach grows |
+| Wednesday | Clay Canyon | **The Big Hands** come down between the walls and knead what everybody brings | the wheel turns by itself |
+| Thursday | Film City | **The Colour Reel:** twelve minutes of far too much colour | a hand pastes a rainbow strip over the palace |
+| Friday | Painted Forest | **Varnishing Day:** everything is pencil again, twenty players ride it full | the fox hangs her beret on the Brush |
+| Friday too | Foil Fair | **Closing time:** every lamp off, stars, and all lost balloons come down | the organ plays slower |
+| Saturday | Toon Meadows | **The dog gets up** and turns round three times | his tail beats |
+| Saturday too | Plush Hills | **The game is over:** she sits up, everybody sledges, then *she* counts and the server hides | the giggle no longer stops |
+| Sunday | The Moon | **Old Moon's Night:** for a quarter of an hour nothing weighs anything | the old moons hum |
+
+Friday and Saturday have two, in turn. Where a land page says "hour from the week's seed" or "three times that day", this page wins.
+Every wonder has a job for a kitten, a horse, a house and a hill, a joke, something to take home, and a memory for the album: nine memories, nine pictures for the wall. Whoever is alone on a server sees all of it: the folk fill up.
+
+**First weeks:** whoever starts on any day sees a wonder never seen before on each of the next seven evenings, together with nine Baron chapters, fifteen dusk giants, twelve powers met for the first time, 30 ways. That closes the gap the simulation found.
+
+## 3. One rule turned round, every week
+
+For both cups, the same for everybody, shown as a picture on every ring of lanterns: 1 small beats big · 2 no horses · 3 powers only as duets · 4 you must *not* change · 5 everybody is jelly · 6 one monster for the whole fight · 7 the bodies stay hidden until the clash · 8 you play the team of the other one · 9 a tie counts for both · 10 who is behind gets a light · 11 two rings at once, one with each thumb · 12 friends side by side, two against two. Then from the beginning, a quarter of a year later: long enough to have forgotten the best answer.
+
+## 4. What the second hundred hours are made of
+
+Not new things but *own* things. Each grows only through what one has really done, and each is seen by others.
+
+| What grows | How far | Who sees it |
+|---|---|---|
+| **Albums:** 36 pictures for each friend, each from a real moment | 36 x 36 = 1,296 | whoever strokes your monster |
+| **The book:** 36 families in nine stuffs, and the dream-born | 324 pages and more | the wall at home; the page opens when the monster is near |
+| **The home:** visitors who move in, valleys composed for them, the walk to other lands | without end | everybody who walks past |
+| **Depth of dreams**, records in the Lost Halls, ghosts on nine race courses | without end | a gold line in the world where you were best |
+| **Hills as friends:** 27, each does one thing only it can do | 27 | you ride in on it |
+| **Your thread** in every great patch, your picture on the wall in Toon | for ever | everybody |
+| **People:** a big sister, those you ride the long walk with | | they do |
+
+## 5. How it is built
+
+- `content/Calendar.luau`: rows for the wonders (id, land, weekday, hours, minutes, sign, memory), the weekly rules, the guests. Pure function `Calendar.at(unix) -> { day, week, wonder?, sign?, rule, guests }` for server and client, with a spec that walks through a year.
+- One clock for everything the whole server does: gong, dusk giant, wonder, patch. It lives in `hills`, so nothing great happens twice at the same time, and there are at least two quiet minutes in between.
+- The scene of each wonder belongs to its land (`land` with the kit), its sign too. None of it is needed for the first evening. Order after that: the dog (Toon is first), then in the order in which the lands open.
+- Specs: no two great things overlap in a year; every land has its wonder in every week; whoever plays 25 minutes at any fixed hour each evening meets at least seven wonders in the first fortnight; the save knows only `wonders = { [id] = week }`.

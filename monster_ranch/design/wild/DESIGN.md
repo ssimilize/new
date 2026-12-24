@@ -121,6 +121,8 @@ After that, whenever a new land is sewn on, the whole server pours its Big into 
 | Around | 12 to 30 h | All nine lands, twelve Big, the Moon, Baron Most. The ranch gets up and walks. |
 | For ever | 30 to 200 h and on | Deeper dreams, 324 pages, albums, cups, calling Hills with friends, composing valleys of visitors, building in four sizes, seasons that come back every year, a new land sewn on. |
 
+**The world has a calendar** (`CALENDAR.md`): a gong every 20 minutes, a giant out of a dream at every third sunset, a wonder of its own on every day of the week (Saturday the dog of Toon gets up), one cup rule turned round each week, a new piece of land sewn together by all servers each month, four seasons, a new land every half year. Nothing is ever missed: everything comes back.
+
 Six engines carry the long run [research 05]: the living book, dreams with depth, eggs and stuffs, things that happen to the whole server, works at home, visits and building together. Never: levels, energy, streaks, daily lists, paid chance, paid power, stealing, duplicates as fodder, legendaries that retire a favourite.
 
 **Always something to do (sixty activities in `ACTIVITIES.md`, beside ring, champion, dream, Hill and leap), in five lengths:** half a minute (touch, ring, mouse hole), five minutes (a dream, a race, a wrong-size problem), a quarter of an hour (a Hill, a champion, building), something ripening (work, egg, visitor), something for days (a land's heart, an album, the walk). The world shows it: smoke, shaking horizon, footprints, a light in a window. No list on the screen, at most three marks on the map.

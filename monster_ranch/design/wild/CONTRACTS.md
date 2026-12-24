@@ -396,6 +396,8 @@ Startup order follows from the dependencies: big, bag | land, friends | mount | 
 
 ## 6b. Changes since the lanes started (newest last; lane named = please build it)
 
+- 15:20Z **`CALENDAR.md`:** the server has one clock for everything great: gong, dusk giant, wonder of the day, patch. It belongs to `hills`
+  (`Hills:Next` also answers for these); pure rules in `content/Calendar.luau` (hills). Not needed for the first evening.
 - 15:15Z after eight land pages. **Every seam lies at y 20**, Toon's too. **Where a road crosses a seam is written in the `gate` rows of the two
   pages**, not in `Lands.SEAMS` (Fluff to Moon at z -120, Moon to Painted at x 240) (land). **New rows in `spots`:** `place name x z r` (a name on
   the map, a spot for story and tasks) and `door name x z size` (a passage that wants a body) (land). **Story things have a look for each player
