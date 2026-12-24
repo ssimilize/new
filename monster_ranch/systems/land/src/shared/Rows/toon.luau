@@ -145,6 +145,17 @@ at grove 30,-478 x0.4 turn20
 at grove 226,236 x0.4 turn130
 at grove -400,214 x0.45 turn320
 at grove -112,478 x0.5 turn50
+at decor_sign 612,-20 kitten x1.6 turn-60
+at snail 600,-19 kitten x1.5 turn90
+at snail 588,-21 kitten x1.2 turn90
+at snail 578,-19 kitten x0.9 turn100
+at gnome 490,-22 kitten x1.5 turn20 breathe0.03
+at molehill 498,-26 kitten x0.8
+
+at sheep -418,-62 horse x0.9 turn70 breathe0.04
+at molehill -420,-44 kitten x0.7
+at gnome -420,-80 kitten x1.4 turn60 breathe0.03
+
 strew decor_tree 26 0,0 610 horse x1.2-2.4
 strew decor_berries 14 0,0 600 kitten x0.8-1.4
 strew flowers 26 0,0 610 kitten x0.4-0.8

@@ -245,9 +245,21 @@ local function build(id: string, rest: () -> (), other: string?): any
 		return count
 	end
 
-	for index, words in Words.rows(text) do
+	local said: { [string]: number } = {}
+	-- What has a place comes first; what is strewn looks for room between it.
+	local rows, strewn = {}, {}
+	for _, words in Words.rows(text) do
+		table.insert(if words[1] == "strew" then strewn else rows, words)
+	end
+	table.move(strewn, 1, #strewn, #rows + 1, rows)
+	for _, words in rows do
 		local verb, name = words[1], words[2]
-		local rng = Rng.new(Rng.seed("things", id, index))
+		-- What falls where depends on the words of the row alone, never on its number: so another row can come and go without
+		-- everything else in the land moving.
+		local own = table.concat(words, " ")
+		said[own] = (said[own] or 0) + 1
+		local seed = Rng.seed("things", id, own, said[own])
+		local rng = Rng.new(seed)
 		rest()
 		if verb == "at" then
 			local x, z = point(words[3])
@@ -321,7 +333,7 @@ local function build(id: string, rest: () -> (), other: string?): any
 			local x, z = point(words[4])
 			local o = options(words, 6)
 			for i = 1, many do
-				local own = Rng.new(Rng.seed("strew", id, index, i))
+				local own = Rng.new(Rng.seed(seed, i))
 				local pick = names[own:Int(1, #names)]
 				local n = number(o)
 				local scale, turn = own:Float(o.low, o.high), own:Float(0, 2 * math.pi)
