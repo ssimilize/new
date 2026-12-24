@@ -8,7 +8,8 @@
 		Marble.strokes({ { view, places, { half widths }, hard? }, ... }) -> field        above 0 on them; hard: its corners stay
 		Marble.crease(w, shape, vein, { { view, places }, ... })     creases, thick in the middle, points at both ends
 		Marble.shade({ { view, places, half width }, ... }) -> field               soft bands of shade beside them, for `drawn`
-		Marble.crack(w, shape, gold, { { view, places }, ... })      a crack with its corners, gold with a deeper rim
+		Marble.crack(w, shape, gold, { { view, places }, ... })      a crack with its corners, gold with a deeper rim (as others see
+		                                                             it broader and without the rim)
 ]]
 local Lay = require(script.Parent.Lay)
 local Lock = require(game:GetService("ReplicatedStorage").Packages.Wear).Lock
@@ -85,10 +86,10 @@ function Marble.shade(list: { any }): any
 end
 
 function Marble.crack(w: any, shape: any, gold: number, list: { any })
-	for turn = 1, 2 do
+	for turn = if w.far then 2 else 1, 2 do
 		local rows = {}
 		for i, one in list do
-			local more = if turn == 1 then 0.013 else 0
+			local more = if turn == 1 or w.far then 0.013 else 0
 			local wide = {}
 			for n = 1, #one[2] do
 				-- Uneven, as gold runs into a gap: thick where it turns.

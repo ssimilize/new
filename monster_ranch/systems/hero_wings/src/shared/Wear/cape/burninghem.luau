@@ -101,6 +101,7 @@ return {
 			edge = EDGE,
 			shade = false,
 			outer = c.main,
+			inner = w.Shape.Colour.mix(c.main, 0xFFFFFF, 0.16),
 			paint = { { orange, c.second, far = true }, { yellow, c.accent, far = true } },
 			line = 0.034,
 			fly = { lift = -7, low = -16, curl = 7, spread = 6, ripple = 11 },

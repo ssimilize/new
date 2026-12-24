@@ -1,7 +1,7 @@
 --!native
 --[[
 	Short Notice: the skirt of the tunic, short and stiff as marble, slanting folds and two cracks mended with gold; below it
-	dark blue shorts. All places are read off the sheet (tools/cells.py laurel grid 3.4 0).
+	shorts of the same cloth, in its shade. All places are read off the sheet (tools/cells.py laurel grid 3.4 0).
 ]]
 local Build = script.Parent.Parent.Parent.Build
 local Lay = require(Build.Lay)
@@ -24,7 +24,8 @@ return {
 		local c = w.colours
 		local stone, done = Lay.night(w, c.main)
 		local tint, vein = Marble.tone(w, stone)
-		local navy = w.Colour.mix(c.second, w.ink, 0.62)
+		-- The drawing has no shorts: they are the skirt's own shade, so that they show as little as can be when she runs.
+		local under = w.Colour.mix(tint(stone), c.second, 0.12)
 
 		-- ── The skirt ──
 		local HEM = 1.325
@@ -108,8 +109,8 @@ return {
 					{ 1, { { -0.5, 1.52 }, { -0.44, 1.44 }, { -0.42, 1.36 } } },
 				})
 			end
-			Marble.crack(w, skirt, c.metal, { { -1, FRONT }, { 1, BACK } })
 		end
+		Marble.crack(w, skirt, c.metal, { { -1, FRONT }, { 1, BACK } })
 		if not w.far then
 			-- The line under the bag of the tunic, which hangs over it.
 			Cut.split(skirt, function(x, y, z, a, _, k)
@@ -181,7 +182,7 @@ return {
 		local SHORTS = 1.315
 		Lay.on(w, shape, function(_, y)
 			return y - SHORTS
-		end, navy, 0.03)
+		end, under, 0.03)
 		local right, left = w.Bind.limb("leg", 1), w.Bind.limb("leg", -1)
 		w:Put(shape, {
 			name = "trousers",

@@ -30,28 +30,28 @@ local EAR, CROWN = V(0.72, 5.95, 0.42), V(0.4, 6.1, 0.3)
 local EYE = V(0.55, 5.8, -0.55)
 local PAW = V(0.92, 3.1, 0.6)
 -- Body and tail in one, from her neck to the last curl: a round back, as a full circle, that runs out below into a thin tail to her
--- right. With its rim the circle is 1.355 wide, and at the top it goes out so far itself: there the rim would hide behind the head.
-local BACK, RIM = V(0, 2.7, 0), 0.155
+-- right. With its rim the circle is 1.285 wide, and at the top it goes out so far itself: there the rim would hide behind the head.
+local BACK, WIDE, RIM = V(0, 2.7, 0), 1.285, 0.155
 local BODY = {
 	path = {
-		V(0, 4.055, 1.44),
-		V(0, 3.85, 1.33),
-		V(0, 3.45, 1.2),
-		V(0, 2.95, 1.1),
-		V(0.02, 2.42, 1.05),
-		V(0.1, 1.92, 1.04),
-		V(0.34, 1.46, 1.1),
-		V(0.78, 1.06, 1.28),
-		V(1.3, 0.86, 1.56),
-		V(1.84, 0.96, 1.84),
-		V(2.22, 1.26, 1.98),
-		V(2.38, 1.66, 2),
-		V(2.24, 2.04, 1.94),
-		V(1.88, 2.18, 1.9),
+		V(0, 3.985, 1.44),
+		V(0, 3.79, 1.33),
+		V(0, 3.41, 1.2),
+		V(0, 2.937, 1.1),
+		V(0.02, 2.435, 1.05),
+		V(0.08, 1.96, 1.04),
+		V(0.3, 1.52, 1.1),
+		V(0.72, 1.16, 1.28),
+		V(1.22, 1.02, 1.56),
+		V(1.7, 1.12, 1.82),
+		V(2.02, 1.42, 1.96),
+		V(2.08, 1.78, 1.98),
+		V(1.9, 2.08, 1.93),
+		V(1.58, 2.16, 1.9),
 	},
 	-- stylua: ignore
 	wide = {
-		0, 0.695, 0.88, 0.979, 1.086, 1.156, 1.191, 1.185, 1.136, 1.032, 0.885, 0.717, 0.542, 0.451, 0.386,
+		0, 0.659, 0.834, 0.928, 1.03, 1.096, 1.129, 1.123, 1.077, 0.978, 0.839, 0.7, 0.54, 0.451, 0.386,
 		0.321, 0.29, 0.259, 0.232, 0.22, 0.207, 0.196, 0.188, 0.178, 0.165, 0.15, 0.13, 0.11, 0.1,
 	},
 	-- stylua: ignore
@@ -66,9 +66,9 @@ local BODY = {
 }
 local TAIL = { BODY.path[6], BODY.path[7], BODY.path[8], BODY.path[9], BODY.path[11] }
 local WISPS = {
-	{ V(2.1, 2.6, 1.96), 0.13, 150 },
-	{ V(2.52, 2.5, 2.02), 0.08, 40 },
-	{ V(2.78, 2.14, 2.06), 0.12, 70 },
+	{ V(1.96, 2.56, 1.96), 0.13, 150 },
+	{ V(2.36, 2.48, 2.02), 0.08, 40 },
+	{ V(2.56, 2.14, 2.06), 0.12, 70 },
 }
 
 -- 0..1..0: a thing that happens every `every` seconds and lasts `long`.
@@ -138,7 +138,7 @@ return {
 				elseif i <= 4 + #TAIL then
 					local n = i - 4
 					local late = n * 0.62
-					local swing = math.sin(t * 1.25 - late) * (3 + 1.7 * n) * (1 - 0.6 * flat)
+					local swing = math.sin(t * 1.25 - late) * (2.4 + 1.3 * n) * (1 - 0.6 * flat)
 					local row = Move.beat(s.phase - 1 - late * 0.8)
 						* s.beat
 						/ 24
@@ -247,15 +247,21 @@ return {
 			after = function(shape)
 				-- Where its round back lies before its head no rim can shine through: it is painted there, at the same distance.
 				w.Cut.split(shape, function(x, y, z)
-					return math.min(math.sqrt(x * x + (y - BACK.Y) ^ 2) - 1.355 + RIM, y - 3.3, z - 0.9)
+					return math.min(math.sqrt(x * x + (y - BACK.Y) ^ 2) - WIDE + RIM, y - 3.3, z - 0.9)
 				end, c.accent)
+				-- Inside of the rim a second one, half as bright: it runs out where the tail begins.
+				w.Cut.split(shape, function(x, y, z)
+					local far = math.sqrt(x * x + (y - BACK.Y) ^ 2)
+					local thin = soft(2.5, 1.5, y + 0.45 * math.min(-x, 0))
+					return math.min(far - WIDE + RIM + 0.12 * (1 - thin), WIDE - RIM - far, z - 0.8)
+				end, mix(night, c.accent, 0.42))
 			end,
 			tones = false, -- one smooth shape of night, as the sheet has it
 			bind = w.Bind.mix(onBody, onTail, function(x, y)
 				-- (Its last curl stands as high as her waist: whatever lies outside of the round back is tail all the same.)
 				return math.max(
 					soft(2, 1.3, y - 0.25 * math.max(x, 0)) * soft(-0.5, 0.5, x),
-					soft(1.5, 1.75, x)
+					soft(1.34, 1.52, x)
 				)
 			end),
 		})
@@ -268,7 +274,7 @@ return {
 		end)
 		for i = 0, 8 do
 			local a = math.rad(-60 + 15 * i)
-			cord[i + 1] = V(1.275 * math.sin(a), BACK.Y + 1.275 * math.cos(a), 1.66 - 0.5 * math.sin(a) ^ 2)
+			cord[i + 1] = V(1.205 * math.sin(a), BACK.Y + 1.205 * math.cos(a), 1.66 - 0.5 * math.sin(a) ^ 2)
 		end
 		w:Put(
 			Sweep.make({
@@ -282,17 +288,17 @@ return {
 			{ name = "seam", finish = "ink", tones = false, line = false, far = true, bind = onCord }
 		)
 
-		-- ── Paws: they only lie on her shoulders ──
+		-- ── Paws: they only lie on her shoulders; from behind one sees the bow of each arm beside the round back ──
 		local arm, toes =
 			{
 				path = {
-					V(0.86, 3.24, 1.0),
-					V(0.94, 3.14, 0.66),
-					V(0.98, 3.0, 0.3),
+					V(1.16, 3.4, 1.0),
+					V(1.24, 3.3, 0.7),
+					V(1.12, 3.06, 0.32),
 					V(0.92, 2.88, -0.02),
 					V(0.76, 2.76, -0.26),
 				},
-				wide = { 0.22, 0.25, 0.28, 0.31, 0.31 },
+				wide = { 0.24, 0.28, 0.29, 0.31, 0.31 },
 				sides = 14,
 				rings = 12,
 				ends = { 0, 1 },
