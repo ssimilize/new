@@ -55,8 +55,8 @@ round one embarrassed kitten, give its Big back, and it lies down again.
 - When it sleeps again the music of the land is still for `Clock.QUIET`.
 - **The feast makes giants.** From the feast on, for `PHOTO` = 90 s, everybody who helped has eight equal lights in his hand (`Big:Play`, no loan). Whoever is in a
   ring or holds something when the time is over gives them back afterwards. The door of the Hollow stays a mouse hole: first in is who makes himself small.
-- **It rains after every gong** (`design/wild/CLOUDS.md`): 90 s after a Hill got up its own weather (`coat` in its row) lies over the land for 240 s. Until there is a
-  system `clouds` that is `Land:SetWeather`; a Hill that was called rains as well.
+- **It rains after every gong** (`design/wild/CLOUDS.md`): 90 s after a Hill got up its own weather (`coat` in its row) lies over the land for 240 s. It asks
+  `Clouds:Rain`; a weather a player has just made there stays. A Hill that was called rains as well.
 - **The chord is played with bodies, not with a button:** three stones, small, large, very large; each sounds under the body that fits it and shines for 40 s. Alone one changes twice.
 - **Nine Hills in the first release,** three a land; the plush ones shake themselves (`Event.shakes`): hold on, a neighbour holds you.
 - **How many hearts call it** is the story's word (`Story:Needed`); until that exists, `CHORD` = 10.

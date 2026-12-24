@@ -39,6 +39,7 @@ local Lie = require(Shared.Lie)
 local Hills = {
 	Name = "Hills",
 	Dependencies = { "Big", "Land", "Mount", "Friends", "Hold", "Bag", "Story", "Nests" },
+	OptionalDependencies = { "Clouds" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -419,12 +420,23 @@ local function plan(now: number)
 	ctx:DirtyGlobal("coming")
 end
 
--- Four minutes of its own weather for the whole land, awake still or asleep again. (Clouds:Rain, as soon as there is a system clouds.)
+-- Four minutes of its own weather for the whole land, awake still or asleep again. When a player has just
+-- made a weather there, hers stays and the Hill keeps its own.
 local function rain(now: number)
 	if wrings and now >= wrings.at then
 		local row = wrings.row
 		wrings = nil
-		Land:SetWeather(row.land, row.coat, Config.RAIN.long)
+		local Clouds, at = ctx:GetSystem("Clouds"), { x = row.x, z = row.z }
+		if event and event.row == row then
+			at.x, at.z = Event.at(event.see.leg, now)
+		end
+		if Clouds then
+			if not Clouds:Rain(row.land, row.coat, nil, Config.RAIN.long, at) then
+				return
+			end
+		else
+			Land:SetWeather(row.land, row.coat, Config.RAIN.long)
+		end
 		ctx.Net:FireAll("Fact", { what = "rain", key = row.key, coat = row.coat })
 	end
 end
