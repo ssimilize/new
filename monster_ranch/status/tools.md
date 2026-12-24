@@ -7,5 +7,5 @@
 6. `client_leap` green: from the prompt to the first step in Fluff Peaks on the real client and server, nobody held afterwards.
 7. Next: read `powers/sheet_a` and `_b` and `powers/wonders_all` (queued), then the leap again.
 8. Then Studio: lease, play Toon to Fluff Peaks, film it, count instances against 250 and 400.
-9. `Mount:Carry` is there and used. For ring: `Powers:Lend`, `Powers:Stage`. Both unrun.
+9. `Mount:Carry` is there and used; mount asks `Powers:Air`. For ring: `Powers:Lend` (spec green), `Powers:Stage` (unrun).
 10. Contracts of both are in `design/wild/CONTRACTS.md`; new in them: airs, `Met`, `Powers:Air`, `aim` in Jump.
