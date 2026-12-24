@@ -7,3 +7,4 @@
 - In my line: probe, plush server+client, four Plush scenes, dreams/rooms, night/pay + dreams/server, labs/plush/tour (bot, nine stops).
 - Asked: lead for `Trail:Clear` in RobloxMock (#1672): big's new Glow.luau turns client specs red without it.
 - Throwaway: `systems/dreams/tests/probe.spec.luau`, never commit.
+- 2026-12-24T18:39:03Z doing: plush written and committed, specs and tour wait in the queue; night's pure half plays (25/25)
