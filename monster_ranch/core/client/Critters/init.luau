@@ -82,6 +82,7 @@ local Rng = require(ReplicatedStorage.Packages.Rng)
 local Coats = require(ReplicatedStorage.Content.Coats)
 local Critter = require(script.Critter)
 local Pose = require(script.Pose)
+local Inside = require(script.Inside)
 local Picture = require(script.Picture)
 local Rig = require(script.Rig)
 local Limits = require(script.Limits)
@@ -743,6 +744,9 @@ function World:_step(dt: number)
 	if count > 0 then
 		Workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 	end
+	if Workspace.CurrentCamera then
+		self.inside:Step(list, Workspace.CurrentCamera.CFrame.Position, dt)
+	end
 	self.sparks:Step(dt)
 end
 
@@ -786,6 +790,7 @@ function Critters.Attach(kernel)
 		limits = Limits[Release.Set] or Limits.wild,
 		skins = Skins.new(),
 		sparks = Sparks.new(folder),
+		inside = Inside.new(), -- whoever has the camera in her body
 		rng = Rng.new(Rng.seed("critters")),
 		list = {},
 		byPart = setmetatable({}, { __mode = "k" }),
@@ -831,6 +836,7 @@ function Critters.Attach(kernel)
 		end,
 	})
 	bin:Add(function()
+		mine.inside:Clear()
 		for _, critter in table.clone(mine.list) do
 			critter:Destroy()
 		end
