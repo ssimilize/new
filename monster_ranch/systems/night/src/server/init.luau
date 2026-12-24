@@ -9,7 +9,8 @@
 	API
 	  Night:Of(player) -> row | nil            the night she is in
 	  Night:Best(player) -> n                  the last night she has won
-	Asks      Home: Site Pieces Lights Hush    Mount: Where Near Lead Busy    Big: Size    Bag: Add    Chain, shared Verbs: the act of a thing
+	Asks      content/Opening: from when on there is a bell (a day of the release, a step of her home); guests need neither
+	          Home: Step Site Pieces Lights Hush    Mount: Where Near Lead Busy    Big: Size    Bag: Add    Chain, shared Verbs: the act of a thing
 
 	It never writes into the ranch: sizes at night live in the book (shared/Light). A server that stops in the middle leaves the ranch as it was.
 
@@ -21,6 +22,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Table = require(ReplicatedStorage.Content.Big)
 local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Opening = require(ReplicatedStorage.Content.Opening)
 local Verbs = require(ReplicatedStorage.Systems.Chain.Verbs)
 local HomeRules = require(ReplicatedStorage.Systems.Home.Rules)
 local Shared = ReplicatedStorage.Systems.Night
@@ -332,6 +334,8 @@ local function ring(player: any, args: any): any
 	local save, session = ctx:Section(player), ctx:Session(player)
 	if not site then
 		ctx:Fail("You have no ranch yet.")
+	elseif not Opening.open("night", ctx:Now(), { step = Home:Step(player) }) then
+		ctx:Fail("There is no bell here yet.")
 	elseif live[player.UserId] or session.night then
 		ctx:Fail("It is night already.")
 	elseif Mount:Busy(player) then

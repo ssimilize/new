@@ -27,7 +27,7 @@ A new cord is a row. What it does at its end is a function of the name `does` in
 - The washer wets by `mount`'s own bath: she is put into the drum at height 0. If `mount` gets a call for it, that line changes.
 - The giggle is a top of `land` (`RegisterTop`), like a Hill that lies there: no `Land:Lift` is needed. Terrain cannot move, so a roll of quilt runs along.
 - The toe needs no button. Whoever rides about under it tickles.
-- Her whisker starts a small round of hide and seek at any time. The round of the week laughs first, and that wave carries everybody to her face.
+- Her whisker starts a small round of hide and seek at any time. The great round is the wonder of the land (`content/Wonders` says when) and pays once a real day; it laughs first, and that wave carries everybody to her face.
 - Sitting still behind a thing for 40 s makes one giggle once; after 65 s one is found anyway. So nobody wins by going to make tea.
 - Footprint and sewing belong to `story`. What this land once had of the footprint is gone.
 - The sheep of the tower goes by the clock, the same for everybody: she looks for 1.8 s, then shakes for 3. What is of plush sticks to her.

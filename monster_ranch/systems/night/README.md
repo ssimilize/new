@@ -83,5 +83,8 @@ Specs: `lune run labs/dreams/quick night/waves night/light night/yard night/acts
   a bump is not funny twice running. Not taken: who finds nothing at the bell crosses the grass to what still shines (there he turns round, his yard is two
   lanes), and "back door" opens two more ways instead of a cellar. Bots now: who looks wins 7 to 8 of 10 nights, who sits there none after night 15.
 
+- **The bell** hangs in the yard from step 3 of the home on and from the day `content/Opening` says (day 14). Until it has been rung once it trembles by itself
+  every five seconds (HOME.md, minute 50). By day only the owner sees it: nobody else can ring it.
+
 ## Not done
 Powers as posts, presents of the machine (toys, hats, beads), the endless bell, the doll's house, music that grows with the crowd.

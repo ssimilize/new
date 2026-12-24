@@ -61,6 +61,7 @@ return function(t)
 			local p = h:Join()
 			h:Advance(1)
 			at[p.UserId] = { x = 0, z = 0 }
+			h:Section(p, "Home").step = 3 -- from here on there is a bell
 			return p
 		end
 		-- She stands in the frame of that ranch.
@@ -92,6 +93,23 @@ return function(t)
 	end
 
 	describe("Night, server", function()
+		it("has a bell from the third step of the home on, once the release is so far", function()
+			local w = boot()
+			local p = w.join()
+			local Opening = t.Content("Opening")
+			w.h:Section(p, "Home").step = 2
+			w.bell(p)
+			expect(w.h:Reject(p, "Night.Ring", { bell = 1 })).toBe("There is no bell here yet.")
+			w.h:Section(p, "Home").step = 3
+			w.h:Advance(2)
+			Opening.pretend(13)
+			expect(w.h:Reject(p, "Night.Ring", { bell = 1 })).toBe("There is no bell here yet.")
+			w.h:Advance(2)
+			Opening.pretend(14)
+			expect(w.ring(p).night).toBe(1)
+			Opening.pretend(nil)
+		end)
+
 		it("the first one: rung, set, played by the yard alone, and it is morning again", function()
 			local w = boot()
 			local p = w.join()

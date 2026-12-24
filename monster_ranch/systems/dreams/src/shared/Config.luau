@@ -1,14 +1,8 @@
 --[[
 	Dreams: its numbers. Lengths are studs. BODY is indexed by size + 1 (content/Big) and must say what mount really lets a body do.
 ]]
-local FROM = 15 -- her own day (the day she first came is 1) from which her friends dream; as a guest she may come from the first (NUMBERS.md 20.3)
-
 return {
-	FROM = FROM,
-	-- When that day begins: at 05:00 UTC, as every day (content/Calendar).
-	opens = function(created: number): number
-		return ((created - 18000) // 86400 + FROM - 1) * 86400 + 18000
-	end,
+	SEWS = 4, -- quarters of a heart dreams may sew at the patch of one land, one a real day (NUMBERS.md 20.13)
 	SLOTS = 8,
 	-- The middle of a slot (design/wild/CONTRACTS.md 1); a floor begins in the south and goes north (-z).
 	slot = function(index: number): (number, number)

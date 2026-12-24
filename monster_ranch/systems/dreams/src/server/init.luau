@@ -3,7 +3,8 @@
 	done (shared/Judge), lets the trouble act on sizes, and pays when somebody wakes. The floors themselves come from the seed on every device.
 
 	Save      depth = deepest floor, seen = { [place] = true }, paid = { day, floors = { [f<n>] = true } }: a floor NUMBER pays once a real day
-	Session   opens = unix: from then on her own friends dream (Config.FROM). In somebody else's dream she may come before
+	          sewed = real day on which a dream last sewed a quarter of a heart
+	Session   came = the real day she first came: content/Opening says when her own friends dream. In somebody else's dream she may come before
 	Global    open = { [d<n>] = { id, slot, seed, place, trouble, wish, first, floor, door = false | 0..3, allows, began, ends, users = { user id },
 	              kit = { lights, team = { { hold, stuff } } },               what the floor was made for (Make.floor)
 	              sleepers = { { id, user, line, stuff, coat, size, calls, past = { { kind, land, size } } } }, power = false | { id, till },
@@ -18,6 +19,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Rules = require(ReplicatedStorage.Content.Big)
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Opening = require(ReplicatedStorage.Content.Opening)
 local Shared = ReplicatedStorage.Systems.Dreams
 local Config = require(Shared.Config)
 local Judge = require(Shared.Judge)
@@ -31,6 +34,7 @@ local Wishes = require(Shared.Wishes)
 local Dreams = {
 	Name = "Dreams",
 	Dependencies = { "Friends", "Big", "Mount", "Bag", "Hold", "Wild" },
+	OptionalDependencies = { "Story" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -197,6 +201,8 @@ end
 
 local close: (any) -> ()
 
+local sew: (any, any) -> ()
+
 -- She opens her eyes. Everything found stays hers.
 local function wake(player: any, gone: boolean?)
 	local row = Dreams:Of(player)
@@ -224,6 +230,9 @@ local function wake(player: any, gone: boolean?)
 		if Bag:Add(player, "dream", gift, 1, "dream") < 1 then
 			gift = false
 		end
+	end
+	if floors > 0 then
+		sew(player, at.home[player.UserId])
 	end
 	ctx.Bus:Publish("Woke", player, { dream = row.id, floors = floors, wish = row.wished })
 	Mount:Give(player, "dream")
@@ -665,15 +674,33 @@ local function mine(player: any, id: string): any
 	return row
 end
 
--- When the day begins on which her own friends start to dream.
-local function opens(player: any): number
-	return Config.opens(ctx:Meta(player).created)
+-- Do her own friends dream already? content/Opening knows: by the day of the release and by her own.
+local function mayDream(player: any): boolean
+	local now = ctx:Now()
+	return Opening.open("dreams", now, { day = Calendar.day(now) - ctx:Session(player).came })
+end
+
+-- The first dream of a real day that came to a door sews a quarter of a heart, at the patch of the land where she had lain down.
+sew = function(player: any, back: any)
+	local Story, save, today = ctx:GetSystem("Story"), ctx:Section(player), Calendar.day(ctx:Now())
+	local land = back and Lands.at(back.x, back.z)
+	if not Story or not land or not Lands.open(land) or save.sewed == today then
+		return
+	end
+	for n = 1, Config.SEWS do
+		if not Story:Sewn(player, land, "dream" .. n) then
+			save.sewed = today
+			ctx:Dirty(player, "sewed")
+			Story:Sew(player, land, "dream" .. n)
+			return
+		end
+	end
 end
 
 local function begin(player: any, args: any): any
 	if inside[player] then
 		ctx:Fail("You are dreaming already.")
-	elseif ctx:Now() < opens(player) then
+	elseif not mayDream(player) then
 		ctx:Fail("Your friends do not dream yet. Jump into the dream of somebody else!")
 	end
 	local sleepers, seen = {}, {}
@@ -920,7 +947,7 @@ function Dreams.Init(context)
 end
 
 function Dreams.PlayerAdded(player)
-	ctx:Session(player).opens = opens(player)
+	ctx:Session(player).came = Calendar.day(ctx:Meta(player).created)
 end
 
 function Dreams.PlayerRemoving(player)

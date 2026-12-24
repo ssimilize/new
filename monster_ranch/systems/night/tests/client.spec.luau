@@ -8,6 +8,8 @@ return function(t)
 			systems = { "big", "bag", "land", "friends", "mount", "home", "folk", "night" },
 		})
 		local p = h:Join()
+		h:Section(p, "Home").step = 3 -- from here on there is a bell
+		h.kernel.State:Dirty(p, { "profile", "Home" })
 		local w: any = { h = h, p = p }
 		local Home, Mount = h:System("Home"), h:System("Mount")
 		function w.harness(player)
@@ -49,6 +51,26 @@ return function(t)
 	end
 
 	describe("Night on the screen", function()
+		it("hangs a bell in the yard by day, and it trembles until it is rung for the first time", function()
+			local w = boot()
+			local x, z = Field.bell(w.h:System("Home"):Pieces(w.p))
+			w.stand(w.p, x, z + 5)
+			local bell
+			for _, thing in w.c.world.workspace:GetDescendants() do
+				bell = bell or thing.Name == "night/bell" and thing
+			end
+			assert(bell, "no bell")
+			local least = 1
+			for _ = 1, 60 do
+				w.c:Advance(0.1)
+				least = math.min(least, bell:GetPivot().UpVector.Y)
+			end
+			expect(least < 0.9999).toBe(true)
+			w.ring()
+			expect(bell.Parent).toBe(nil) -- now it is the one of the night
+			expect(#w.c:Problems()).toBe(0)
+		end)
+
 		it("rings, shows the ways and the table, and a finger pours light into a thing", function()
 			local w = boot()
 			w.ring()

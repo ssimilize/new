@@ -14,6 +14,8 @@ return function(s)
 	for _, land in { "friend", "toon", "jelly", "clay", "plush" } do
 		h:System("Big"):Grant(player, land)
 	end
+	h:Section(player, "Home").step = 3 -- from here on there is a bell
+	h.kernel.State:Dirty(player, { "profile", "Home" })
 	h:Section(player, "Night").best = 5 -- some of them are houses by now
 	s.Core.World.Kit:Ready(s.Core.World.Kit:Names("night"), 100)
 	local function stand(x, z)

@@ -15,26 +15,21 @@ return function(t)
 			expect((Seek.phase(week, 1070))).toBe("count")
 		end)
 
-		it("wakes her three times a week, on one day, and that day changes", function()
-			local days, began = {}, {}
-			for hour = 0, 24 * 7 * 7 * 30 do
-				local unix = 1830000000 + hour * 120
-				local at = Seek.weekly(unix)
-				if at and not began[at] then
-					began[at] = true
-					days[(at - 18000) // 86400 % 7] = true
-				end
+		it("begins with the wonder of the land, not before, and is as long as that", function()
+			local Wonders = t.Content("Wonders")
+			local at = 1830000000
+			Wonders.Force("plush", at)
+			expect(Seek.weekly(at - 100)).toBe(nil) -- it is only told
+			expect(Seek.weekly(at + 1)).toBe(at)
+			local long = 0
+			for _, seconds in SEEK.rounds.week do
+				long += seconds
 			end
-			local n, different = 0, 0
-			for _ in began do
-				n += 1
-			end
-			for _ in days do
-				different += 1
-			end
-			-- seven weeks, three times each; the first and the last may be cut
-			expect(n >= 18 and n <= 24).toBe(true)
-			expect(different >= 5).toBe(true)
+			expect(Wonders.ById.plush.long).toBe(long)
+			expect(Seek.weekly(at + long + 1)).toBe(nil)
+			Wonders.Force("toon", at)
+			expect(Seek.weekly(at + 1)).toBe(nil)
+			Wonders.Force(nil)
 		end)
 
 		it("takes a body only for something as large as itself, and only beside it", function()

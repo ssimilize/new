@@ -8,11 +8,12 @@
 		hunt:Gone(player)
 
 	Global    seek = false | { kind, began, n, x, z, found = { [u<id>] = true } }     n = which look, x z = where its light goes
-	Save      seek = { small = game day it paid last, week = the round it paid last }
+	Save      seek = { small = day of the world it paid last, week = real day it paid last }
 	Facts     giggle { user }     found { user }     sought { users }: who has not been found
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Config = require(ReplicatedStorage.Systems.Plush.Config)
@@ -172,7 +173,7 @@ function Hunt:_pay(folk: any)
 		if not me.found and me.survived > 0 then
 			table.insert(users, player.UserId)
 		end
-		local stamp = if round.kind == "week" then self.stamp else ctx:Now() // Lands.DAY
+		local stamp = if round.kind == "week" then Calendar.day(round.began) else ctx:Now() // Lands.DAY
 		local stars = 0
 		if save.seek[round.kind] ~= stamp then
 			stars = Seek.stars(round, me.survived, self.n, me.found == true)

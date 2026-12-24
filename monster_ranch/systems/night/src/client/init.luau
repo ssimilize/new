@@ -5,11 +5,12 @@
 	  Night:Ring(bell) -> boolean         0 the last one once more, 1 the next, 2 five further on
 	  Night:Draw(from, to, size)  Night:Shrink(id)       as the finger does it
 	Hears     global.Night.open, session.Night, profile.Night, News, Crowd, Dawn
-	Asks      Home: Yard Mine RegisterSizes Act     Hud: Offer Put Quiet     Mount: Place Size Eye     Big: Lights Glow Refuse, Fingers if it is there
+	Asks      Home: Yard Mine RegisterSizes Act     Hud: Offer Put Quiet     Mount: Place Size Eye     Big: Lights Glow Refuse Fingers     content/Opening
 ]]
 
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Opening = require(ReplicatedStorage.Content.Opening)
 local Live = require(ReplicatedStorage.Packages.Live)
 local HomeRules = require(ReplicatedStorage.Systems.Home.Rules)
 local Rules = require(ReplicatedStorage.Systems.Night.Rules)
@@ -19,6 +20,7 @@ local Crowd = require(Shared.Crowd)
 local Field = require(Shared.Field)
 local Glass = require(script.Glass)
 local Pull = require(script.Pull)
+local Bell = require(script.World.Bell)
 local Show = require(script.World.Show)
 
 local Night = { Name = "Night", Dependencies = { "Big", "Home", "Hud", "Mount", "Folk" } }
@@ -27,11 +29,13 @@ local V = Vector3.new
 local LOOK = 0.4 -- seconds between two looks around
 local REST = 0.7 -- seconds she stands still, and the picture rises
 local BUMP = 0.35 -- seconds between two bumps
+local SEES = 220 -- studs from which on the bell of my own ranch hangs there by day
 local AGAIN = 2 -- seconds until a ranch that did not answer is asked again
 
 local ctx: any
 local show: any = nil
 local pull: any
+local bell: any -- the one that hangs there by day
 local asking, look, still, bump, rise = 0, 0, 0, 0, nil :: any
 local last: Vector3? = nil
 local glass: { () -> () }? = nil
@@ -126,12 +130,27 @@ local function bells(at: Vector3?)
 	local Home, Hud = ctx:Get("Home"), ctx:Get("Hud")
 	local site = Home:Mine()
 	local yard = site and Home:Yard()
-	local near = site
-		and yard
-		and at
-		and not show
-		and (at - V(site.x, at.Y, site.z)).Magnitude < 90
-		and not Home:Placing()
+	local far = if site
+			and yard
+			and at
+			and not show
+		then (at - V(site.x, at.Y, site.z)).Magnitude
+		else math.huge
+	local own = { step = ctx.Store:Get("profile.Home.step") or 1 }
+	if far > SEES or not Opening.open("night", ctx:Now(), own) then
+		far = math.huge
+		bell:Set(false)
+	else
+		local bx, bz = Field.bell(yard.want)
+		local frame = HomeRules.frame(site)
+		local stand = frame:PointToWorldSpace(V(bx, 0, bz))
+		bell:Set(
+			V(stand.X, ctx:Get("Land"):Floor(stand.X, stand.Z), stand.Z),
+			select(2, frame:ToOrientation()),
+			(ctx.Store:Get("profile.Night.count") or 0) == 0
+		)
+	end
+	local near = far < 90 and not Home:Placing()
 	if not near then
 		for id, stop in offers do
 			stop()
@@ -362,6 +381,7 @@ local function step(dt: number)
 		choose(at)
 		bells(at)
 	end
+	bell:Step(dt)
 	local mine = Night:Mine()
 	if show then
 		local row = open()["u" .. show.user]
@@ -395,6 +415,7 @@ end
 function Night.Init(context)
 	ctx = context
 	pulled = false
+	bell = Bell.new(ctx)
 	pull = Pull.new(ctx, {
 		Show = function()
 			return if Night:Mine() and not show.done then show else nil
@@ -405,6 +426,7 @@ function Night.Init(context)
 	})
 	ctx.Bin:Add(function()
 		pull:Destroy()
+		bell:Destroy()
 		put(false)
 		if hint then
 			hint()
@@ -449,11 +471,12 @@ function Night.Start()
 		local user = HomeRules.of(key)
 		return show ~= nil and not show.done and user == show.user
 	end)
-	if Big.Fingers then
-		Big:Fingers("night", function(input)
-			return show ~= nil and Night:Mine() and (input == nil or pull:Mine(input))
-		end)
-	end
+	Big:Fingers("night", function(input)
+		return show ~= nil and Night:Mine() and (input == nil or pull:Takes(input))
+	end)
+	ctx.Bin:Add(function()
+		Big:Fingers("night", nil)
+	end)
 	ctx:OnStep(step, { name = "World" })
 end
 

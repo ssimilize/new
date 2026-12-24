@@ -7,7 +7,7 @@
 	  Seek.phase(round, now) -> phase, into it, left        round = { kind = "small" | "week", began = unix }
 	                                                        "laugh" | "count" | "seek" | "over" | "done"
 	  Seek.look(into) -> n, "moves" | "lies" | "lifts"      in "seek": which look it is, and whether the light lies there already
-	  Seek.weekly(unix) -> began | nil                      three times on one day of the week, another day every week
+	  Seek.weekly(unix) -> began | nil                      the wonder of this land (content/Wonders), once it has begun
 	  Seek.hides(rows, height) -> { { x, z, wide, tall } }  what of the land somebody can stand beside
 	  Seek.passes(size, x, z, hides) -> hide | nil          she is taken for this, or for something behind it
 	  Seek.sit(state, dt, x, z) -> "soon" | "giggle" | nil  too long in one place and one has to laugh; the second time (state.laughs) no
@@ -15,6 +15,8 @@
 	  Seek.stars(round, survived, looks, found) -> n
 ]]
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Wonders = require(ReplicatedStorage.Content.Wonders)
 local Config = require(script.Parent.Config)
 local SEEK = Config.SEEK
 
@@ -43,20 +45,10 @@ function Seek.look(into: number): (number, string)
 	return n + 1, if t < SEEK.moves then "moves" elseif t < SEEK.moves + SEEK.lies then "lies" else "lifts"
 end
 
-local DAY, WEEK = 86400, 604800
-local BEGIN = 18000 + 172800 -- a week begins on Saturday at 05:00 UTC (content/Calendar)
-
+-- The game of the week is the wonder of this land: when it comes is said in content/Wonders, for all lands at once.
 function Seek.weekly(unix: number): number?
-	local week = (unix - BEGIN) // WEEK
-	local day = (week * 3 + 1) % 7
-	local first = BEGIN + week * WEEK + day * DAY + 3600 * (2 + week % 5)
-	for i = 0, 2 do
-		local began = first + i * DAY / 3
-		if Seek.phase({ kind = "week", began = began }, unix) ~= "done" and unix >= began then
-			return began
-		end
-	end
-	return nil
+	local at = Wonders.at("plush", unix)
+	return if at and unix >= at then at else nil
 end
 
 function Seek.hides(rows: { any }, height: (any) -> number): { Hide }

@@ -7,6 +7,10 @@
 	  bed:Sync(open)              global.Dreams.open: a bubble for every dream near (row.bed = { x, y, z })
 ]]
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Calendar = require(ReplicatedStorage.Content.Calendar)
+local Opening = require(ReplicatedStorage.Content.Opening)
+
 local Bed = {}
 Bed.__index = Bed
 
@@ -128,7 +132,9 @@ function Bed:Step(dt: number, dreaming: boolean)
 	self._still += dt
 	if self._still < SLEEPY or self._offer or not Hud then
 		return
-	elseif ctx:Now() < (ctx.Store:Get("session.Dreams.opens") or math.huge) then
+	end
+	local now, came = ctx:Now(), ctx.Store:Get("session.Dreams.came")
+	if not came or not Opening.open("dreams", now, { day = Calendar.day(now) - came }) then
 		return -- hers do not dream yet; into a bubble she may jump all the same
 	end
 	local Friends = ctx:Get("Friends")

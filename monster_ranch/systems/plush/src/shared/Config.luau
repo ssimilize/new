@@ -262,7 +262,7 @@ Config.SEEK = {
 	eyes = 118, -- how high they are
 	--         laughs, counts, seeks, comes back
 	rounds = { small = { 0, 12, 90, 6 }, week = { 60, 20, 180, 10 } },
-	stars = { small = 135, week = 270 }, -- once a game day, and once for each round of the week
+	stars = { small = 135, week = 270 }, -- once a day of the world, and once a real day
 	rest = 120, -- after a round nobody wakes her for so long
 	laugh = 8, -- while she laughs a wave goes through the quilt so often
 	look = 7.5, -- one look: the light comes, lies there, goes on

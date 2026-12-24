@@ -15,7 +15,7 @@ return function(t)
 
 	local function world(team)
 		team = team or TEAM
-		local where, taken, notes = {}, {}, { memories = {}, offers = {}, trust = {}, joined = {} }
+		local where, taken, notes = {}, {}, { memories = {}, offers = {}, trust = {}, joined = {}, sewn = {} }
 		local out = {}
 		local h
 		local Friends = {}
@@ -83,6 +83,14 @@ return function(t)
 				Friends = Friends,
 				Mount = Mount,
 				Wild = {},
+				Story = {
+					Sewn = function(_, _, land, piece)
+						return notes.sewn[land .. " " .. piece] == true
+					end,
+					Sew = function(_, _, land, piece)
+						notes.sewn[land .. " " .. piece] = true
+					end,
+				},
 				Hold = {
 					Offer = function(_, _, row)
 						table.insert(notes.offers, row)
@@ -108,7 +116,8 @@ return function(t)
 		function w.join(lights)
 			local p = h:Join()
 			where[p] = { x = 5, y = 0, z = 5, r = 0 }
-			h.kernel.Data:Get(p)._meta.created -= 14 * 86400 -- it is her fifteenth day
+			h.kernel.Data:Get(p)._meta.created -= 15 * 86400 -- her own day 15
+			h:Session(p, "Dreams").came -= 15
 			for index, land in
 				{ "friend", "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon" }
 			do
@@ -255,9 +264,18 @@ return function(t)
 			expect(Bag:Count(p, "star", "all")).toBe(110)
 			expect(first()).toBe(one)
 			expect(Bag:Count(p, "star", "all")).toBe(110)
+			-- And the first dream of a day sews a quarter of a heart, where she had lain down.
+			local land = t.Content("Lands").at(5, 5)
+			expect(w.notes.sewn).toEqual({ [land .. " dream1"] = true })
 			w.h:Advance(86400)
 			first()
 			expect(Bag:Count(p, "star", "all")).toBe(220)
+			expect(w.notes.sewn).toEqual({ [land .. " dream1"] = true, [land .. " dream2"] = true })
+			-- Lain down and up again is no dream.
+			w.h:Advance(86400)
+			w.h:Call(p, "Dreams.Begin", IDS)
+			w.h:Call(p, "Dreams.Wake")
+			expect(w.notes.sewn[land .. " dream3"]).toBe(nil)
 		end)
 
 		it("does not open a door for the lazy", function()
@@ -325,21 +343,28 @@ return function(t)
 			end
 		)
 
-		it("opens on her own fifteenth day; as a guest she may dream from the first", function()
+		it("opens on her own day 15 and with the release; as a guest she may dream from the first", function()
 			local w = world()
 			local p, q = w.join(9), w.join(0)
-			local meta = w.h.kernel.Data:Get(q)._meta
-			meta.created += 14 * 86400
+			w.h:Session(q, "Dreams").came += 1 -- it is only her day 14
 			expect(w.h:Reject(q, "Dreams.Begin", IDS)).toBe(
 				"Your friends do not dream yet. Jump into the dream of somebody else!"
 			)
 			local id = w.h:Call(p, "Dreams.Begin", IDS).dream
 			w.h:Call(q, "Dreams.Enter", { dream = id })
 			expect(w.row(q)).toBe(w.row(p))
-			-- From 05:00 on, whatever the hour she first came.
-			local created = 20000 * 86400 + 18000
-			expect(Config.opens(created)).toBe(created + 14 * 86400)
-			expect(Config.opens(created + 86399)).toBe(created + 14 * 86400)
+			w.h:Session(q, "Dreams").came -= 1
+			w.h:Call(q, "Dreams.Wake")
+			w.h:Advance(2)
+			local Opening = t.Content("Opening")
+			Opening.pretend(34)
+			expect(w.h:Reject(q, "Dreams.Begin", IDS)).toBe(
+				"Your friends do not dream yet. Jump into the dream of somebody else!"
+			)
+			w.h:Advance(2)
+			Opening.pretend(35)
+			expect(w.h:Call(q, "Dreams.Begin", IDS).dream ~= nil).toBe(true)
+			Opening.pretend(nil)
 		end)
 
 		it("lets in only who stands at the bubble, and leaves the sleepers to their friend", function()

@@ -5,6 +5,7 @@
 
 		local pull = Pull.new(ctx, ask)        ask = { Show = fn() -> show | nil, Draw = fn(from, to, size), Shrink = fn(id) }
 		pull:Step(dt)      pull:Mine(input) -> boolean: this finger is at work here       pull:Busy() -> boolean
+		pull:Takes(input) -> boolean     the same for a finger that has just come down: whoever hears of it first
 		pull:Try(from, to) -> size | nil       the most it can become (specs, keys)        pull:Destroy()
 ]]
 
@@ -72,6 +73,14 @@ end
 
 function Pull:Mine(input: any): boolean
 	return self.hold ~= nil and (input == nil or self.hold.input == input)
+end
+
+-- Somebody else heard of this finger first and asks: if there is light under it, it is mine from now on.
+function Pull:Takes(input: any): boolean
+	if not self.hold then
+		self:_down(input)
+	end
+	return self:Mine(input)
 end
 
 function Pull:Busy(): boolean
