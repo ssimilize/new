@@ -94,11 +94,12 @@ return function(t)
 			c:Advance(3, FRAME)
 			expect(math.abs(piece.Scale / Things.scale(thing, 0) - 1) < 0.03).toBe(true)
 			off()
-			moved = frame * CFrame.new(0, 40, 100)
+			moved = frame * CFrame.new(0, 6, 12) -- near: what is far and small is not drawn at all
 			c:Advance(0.2, FRAME)
 			expect((piece.At.Position - (moved * CFrame.new(0, 0, 10)).Position).Magnitude < 0.1).toBe(true)
 			moved = nil
 			c:Advance(0.2, FRAME)
+			expect(not piece.gone and home:Root(Rules.key(p.UserId, slot)) == piece).toBe(true)
 			expect((piece.At.Position - (frame * CFrame.new(0, 0, 10)).Position).Magnitude < 0.1).toBe(true)
 			local seconds
 			c.world:Run(function()

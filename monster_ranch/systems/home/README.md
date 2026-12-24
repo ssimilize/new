@@ -32,6 +32,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 13. **Suitcases:** a furnished house goes into the bag as one card and comes out furnished.
 14. **Rooms** (`shared/Rooms`, `client/World/Inside`): whoever is a size smaller than a house walks in at its door. Only on this phone the shell goes and a lining stands
     there whose walls face inwards, so one looks in over the near one. Out through the door again, no button. While building, the house button opens it from above.
+    Two houses that stand closer than four studs are sewn together with a golden thread (`client/World/Seams`), and inside an arch leads on into the next one.
 15. **Three lanterns at the gate** (`client/World/Moods`), from the second step on: hold one and it keeps how large everything is; touch it and all is that large again, in a
     wave from the gate to the far edge.
 
