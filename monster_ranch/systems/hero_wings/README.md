@@ -31,6 +31,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 
 | part of `src/shared/Build` | what it makes |
 |---|---|
+| `Blaze` | a tongue of fire as one draws it: a fat S that ends in a point, with smaller points that split off at its sides |
 | `Bow` | a satin bow as cloth, large enough to fly with or small enough for a glove: loops like fat drops with folds that run out of the knot, one broad band of light across them, a slim opening in which one sees the dark inside; ends cut like the tail of a swallow; a knot like a pillow |
 | `Brush` | a fluffy tail with a painted end: fox, wolf, squirrel, a brush full of paint |
 | `Butterfly` | the four wings of one, drawn on flat ground (Panel); a pattern is a short list of rules |
@@ -60,6 +61,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | id | name | slot | set | tier | what it is |
 |---|---|---|---|---|---|
 | afterdark | After Dark | wings | free | 4 | A sign from a street that never sleeps, bent into two wings |
+| aura | Almost There | wings | limitbreaker | 4 | No wings, the fire of somebody who has nearly found the end of what she can do |
 | bluehour | Blue Hour | wings | free | 3 | A butterfly that shines like water after sunset |
 | branchoffice | Branch Office | wings | laurel | 4 | Two twigs of laurel that got tired of being a wreath |
 | butterside | Butter Side Out | wings | toasted | 3 | Two slices of golden toast as large as her back, a pat of butter melting on each; one has been tried already |

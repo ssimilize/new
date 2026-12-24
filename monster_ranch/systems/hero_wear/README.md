@@ -76,6 +76,8 @@ where there is armour or fur, which nobody has tried this way yet.
   shape is thinned to 30 % of its triangles. Near, double the lowest row of a flared skirt, or the ink of its hem vanishes at the sides.
 - **Layers that lie on each other** (coat, wide trousers, sash) take one shared bind (`HeroWings Build/Haori.hang`), or they come through each
   other in the walk. Two mirrored halves overlap a little above their split, both with the same ink line, or skin shows between them in a dive.
+- **An open front edge** needs a real strip with a hull of its own: a painted line there vanishes at a flat angle. If the far version has fewer
+  points along an edge, measure its borders from those same points, or they slip off the cloth.
 - **Level edges** (sleeve, bracer, band) get almost no ink from the hull: give the loft a lip of 0.025 in ink there. In the far version
   `line` must be a number, a function gives none.
 - **A thin painted line beside a shade** comes out dotted when their edges nearly meet: let the shade cover it by 0.01 or more.
@@ -211,6 +213,10 @@ where there is armour or fur, which nobody has tried this way yet.
 | quietpleats | bottom | moonpatrol | 3 | 1576 | with ink; pleated wide trousers |
 | strawsteps | shoes | moonpatrol | 2 | 3436 | with ink; straw sandals over white socks and wrapped shins |
 | whitebelt | neck | moonpatrol | 2 | 408 | with ink |
+| openshirt | top | grandvoyage | 3 | 4972 | with ink; anime set 3, sewn from words: an open shirt over a striped vest, shell buttons |
+| rolledup | bottom | grandvoyage | 2 | 3786 | with ink; trousers rolled to the knee, a small map in the pocket |
+| decksandals | shoes | grandvoyage | 2 | 2632 | with ink; a compass rose under each sole |
+| coralsash | neck | grandvoyage | 2 | 2026 | with ink; a sash with a hanging compass |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |
