@@ -412,6 +412,8 @@ def show():
 if __name__ == "__main__":
     if len(sys.argv) == 2 and sys.argv[1] == "--show":
         show()
+    elif len(sys.argv) == 2 and sys.argv[1] == "--free":  # for programs beside the queue that look before they start something (scripts/test)
+        print(f"{min(memory()):.2f}")
     elif len(sys.argv) == 2 and sys.argv[1] == "--sizes":
         for kind, peak, seconds, code, command in _sizes()[-40:]:
             print(f"{peak:5.2f} GB {seconds:5.0f} s  {code:>3} {kind:5s} {command[-120:]}")

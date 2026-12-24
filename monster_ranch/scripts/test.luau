@@ -3,7 +3,7 @@
 	Spec runner. From the game root:
 		lune run scripts/test                      every spec
 		lune run scripts/test -- seesaw pets core  these systems; core = packages/ and core/
-		lune run scripts/test -- --jobs 3          how many processes at once (default half the cores)
+		lune run scripts/test -- --jobs 3          how many processes at once (default half the cores; two beside the queue)
 		lune run scripts/test -- Laws flight/judge single spec files by name; their path does as well
 		lune run scripts/test -- seesaw --trace    failures with their full traceback
 		lune run scripts/test -- seesaw --limit 420   more seconds for a file, on a PC where many work at once
@@ -31,7 +31,11 @@ local TIMES = "build/test-times.json"
 -- ─── Arguments ──────────────────────────────────────────────────────────────────────
 
 local ids: { string } = {}
-local jobs = math.max(1, math.floor(Tools.cores() / 2))
+-- Beside the queue (tools/slot.py sets SLOT_HELD) a run stays small, and looks before each file whether the PC has room: on 24 Dec 2026
+-- the `yard check --system` of one team started eight at once past everybody who waited, and 0.9 GB of 31 were left.
+local alone = process.env.SLOT_HELD == nil
+local ROOM = 2.5 -- GB
+local jobs = if alone then math.min(2, Tools.cores()) else math.max(1, math.floor(Tools.cores() / 2))
 local trace = false
 do
 	local args = process.args
@@ -234,6 +238,17 @@ local function runFile(file: string)
 	return done
 end
 
+local function waitForRoom()
+	for _ = 1, 60 do
+		local ok, said = pcall(process.exec, "python", { "tools/slot.py", "--free" })
+		local free = if ok and said.ok then tonumber(string.match(said.stdout, "[%d%.]+")) else nil
+		if not free or free > ROOM then
+			return
+		end
+		task.wait(3)
+	end
+end
+
 local began = os.clock()
 local nextFile = 1
 local running = 0
@@ -243,6 +258,9 @@ for _ = 1, math.min(jobs, #files) do
 		while nextFile <= #files do
 			local file = files[nextFile]
 			nextFile += 1
+			if alone then
+				waitForRoom()
+			end
 			local ok, result = pcall(runFile, file)
 			if not ok then
 				fail(file, "(runner)", tostring(result))
