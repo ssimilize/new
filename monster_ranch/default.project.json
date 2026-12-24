@@ -393,7 +393,7 @@
 				"AutoJumpEnabled": false,
 				"EnableMouseLockOption": false,
 				"HealthDisplayDistance": 0,
-				"NameDisplayDistance": 60
+				"NameDisplayDistance": 0
 			},
 			"StarterPlayerScripts": {
 				"Core": {

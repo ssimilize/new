@@ -51,6 +51,9 @@ function T.string(maxLen: number?, minLen: number?): Validator
 		if #value < min then
 			return false, "string too short"
 		end
+		if not utf8.len(value) then
+			return false, "not a text" -- no save can hold it
+		end
 		return true
 	end
 end

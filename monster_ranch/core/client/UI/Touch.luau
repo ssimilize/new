@@ -333,7 +333,7 @@ local function buildHint(): any
 						Children = {
 							Label.Text({
 								Text = function()
-									return if Env.Pad() then "X" else "E"
+									return if Env.Pad() then "X" else Touch.Letter(Enum.KeyCode.E)
 								end,
 								Raw = true,
 								Style = "title",
@@ -426,6 +426,29 @@ end
 
 -- ─── What the devices say ───────────────────────────────────────────────────────────
 
+local keepers: { [string]: { () -> boolean } } = {}
+
+-- Somebody else answers this key ("E", "ButtonX") as long as busy() is true: a prompt that is shown, a power that is ready.
+function Touch.Keep(name: string, busy: () -> boolean): () -> ()
+	local list = keepers[name] or {}
+	keepers[name] = list
+	table.insert(list, busy)
+	return function()
+		local index = table.find(list, busy)
+		if index then
+			table.remove(list, index)
+		end
+	end
+end
+
+-- What stands on the key of this place on the keyboard of this player: on a French one the letter differs.
+function Touch.Letter(key: Enum.KeyCode): string
+	local ok, text = pcall(function()
+		return UserInputService:GetStringForKeyCode(key)
+	end)
+	return if ok and type(text) == "string" and text ~= "" then string.upper(text) else key.Name
+end
+
 local function heard(input: InputObject, used: boolean)
 	local name = input.KeyCode.Name
 	if name == "Unknown" or UserInputService:GetFocusedTextBox() then
@@ -437,6 +460,11 @@ local function heard(input: InputObject, used: boolean)
 			put(glass, name, Vector2.zero, name)
 		end
 	elseif not used and (name == "ButtonX" or name == "E") and target then
+		for _, busy in keepers[name] or {} do
+			if busy() then
+				return -- one press, one thing
+			end
+		end
 		press(target, name, Vector2.zero)
 	end
 end

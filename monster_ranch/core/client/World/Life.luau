@@ -109,8 +109,9 @@ end
 function Handle:Stretch(by: Vector3)
 	local row = self._row
 	row.stretch = by
-	-- The first time at once, or it would be seen for one frame as it was made.
-	if not row.stretched then
+	-- The first time at once, or it would be seen for one frame as it was made. And while nobody looks: Step passes over it then,
+	-- and whoever stretches may Stop before anybody looks again.
+	if not row.stretched or row.rate == 0 then
 		row.stretched = by
 		for i = 1, row.count do
 			local offset = row.offsets[i]

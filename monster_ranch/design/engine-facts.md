@@ -64,6 +64,9 @@ Played twice from the ranch to 2,068 m and home, through four worlds. Everything
 | Work of the server | One player: 5 ms a second in Studio, the longest step 97 ms (Big, once). Twenty, headless and without native code: 20 ms a second, of it Wild 12, Tasks 5, Mount 1.2; longest step 55 ms [M, H]. |
 | Work of our scripts on the client | About 5 ms a frame with ten pets near on a PC that was busy with other things: Critters.Pose 1.1 to 1.9, Story 1.1, Land.Stream 0.8 to 1.1, Hero.Walk 0.8, Tasks.Shelf 0.5 to 0.7, Hud.Loom 0.4 to 0.6. Budget 4 ms on a phone: open [M]. |
 | Lua memory | 817 to 856 MB for server, client and edit together. Budget 40 + 300: far over, see `lune run scripts/heap` [M]. |
+| The whole game, bus 2 (24 Dec 19:53Z, one client, quality 3, PC full of other work) | Moving 7.5 to 8.0 s after the start. Pictures a second / 95 of 100 frames under / longest: minute one 44 / 38 ms / 681, ride through four sizes 42 / 41 / 760, fight on the bridge 46 / 37 / 453, building at home 48 / 36 / 534. By size while riding: kitten 24, horse 37, house 55, hill 40 [M `labs/play` minute, ride, fight, home]. |
+| Lua memory by side, bus 2 | Client 98 to 155 MB, server 137 to 203 MB, both with garbage; alive on the server after the start 34 MB [M; H `scripts/heap`]. |
+| All loaders in one frame | Eight of them had a slice each, 17 ms together. One purse now, 4 ms, 2 while frames are longer than 25 ms, 24 behind the cover: `core/client/Cover`, `Cover.Work` [H `Purse`]. |
 | Streaming | Min 64, target 1,024 studs, one value for all devices, no script can set it (`scripts/lib/layout`). No paused frame in flights of 23 s [M `labs/openland`]. |
 
 ### Painted skies

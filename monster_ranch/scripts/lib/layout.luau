@@ -70,7 +70,7 @@ Layout.Settings = {
 		{ "AutoJumpEnabled", false },
 		{ "EnableMouseLockOption", false },
 		{ "HealthDisplayDistance", 0 },
-		{ "NameDisplayDistance", 60 },
+		{ "NameDisplayDistance", 0 },
 	},
 	Lighting = {
 		-- Only the place file can set the style, no script may. A file without the old Technology field and the mark
