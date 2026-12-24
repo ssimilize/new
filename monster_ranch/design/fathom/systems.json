@@ -1,959 +1,1059 @@
 {
   "systems": [
     {
-      "id": "pets",
-      "name": "Pets and their bowls",
+      "id": "big",
+      "name": "Big: lights and sizes",
       "moscow": "must",
       "points": 8,
-      "pillar": "bodies",
-      "purpose": "The player pours stars into pets and watches kilograms turn into a bigger body, a new form and a stronger trick.",
+      "pillar": "who",
+      "purpose": "The player taps a monster, or slides over a thing, into one of four sizes and pays for it with lights that never multiply.",
       "owns": [
-        "the star jar",
-        "each pet's stars eaten, star rank, family and name",
-        "which pets jump, in which order, and which fly along",
-        "bowl swaps",
-        "forms and evolutions"
+        "the own pool, 1 to 12, and why it grew",
+        "who holds how many lights right now",
+        "every loan and the second it ends",
+        "the size of every body and thing that differs from its natural one"
       ],
       "rules": [
         {
-          "when": "an egg hatches a line the player does not own",
-          "then": "one pet of that line moves in; there is never a second one of the same line",
-          "numbers": "36 lines, so 36 pets at most; every newborn weighs 20 kg, half as much as the player."
+          "when": "a body or a thing is to have a size",
+          "then": "it takes the lights of that size from the hand that asks, or gives them back",
+          "numbers": "kitten 0, horse 1, house 3, hill 8. Heights 2, 8, 26, 96 studs; speeds 20, 60, 36, 44 studs a second."
         },
         {
-          "when": "stars are poured into a pet",
-          "then": "her weight rises at once and for good",
-          "numbers": "kg = 20 x (1 + eaten x 4^rank / 160)^0.75. From 20 kg: 240 stars make 40 kg, 1,200 make 100 kg, 29,000 make 1 t, 635,000 make 10 t, 13.7 million make 100 t."
+          "when": "the player starts, wins the first new friend, or wakes a land's own Hill by its chord",
+          "then": "the own pool grows, once for each reason and for ever",
+          "numbers": "1 at the start, 3 with the first new friend (at 1:35: the bridge budling keeps one of the three drops it swallowed and pushes two to you), then +1 for each of nine lands: 4 to 12."
         },
         {
-          "when": "her weight passes 100 kg, 1,000 kg and 10,000 kg",
-          "then": "she evolves into Teen, Adult and Mega: a new body and her trick one strength higher",
-          "numbers": "three evolutions, strength 1 to 4; the show lasts 6 seconds the first time a line does it and 2 seconds after that."
+          "when": "a light comes from a thing, a beaten monster or a friend's hand",
+          "then": "it is on loan and flies home by itself; what stood on it pops down, the largest body first",
+          "numbers": "90 seconds; at most 8 borrowed in one hand. Ten seconds before the end the loaned lights flicker."
         },
         {
-          "when": "an egg holds a line that already lives here",
-          "then": "the twin joins her sister's family and trots behind her; each family rank adds the line's shine once more",
-          "numbers": "ranks at 1, 3, 7, 15 and 31 twins. Shine: common 2%, uncommon 5%, rare 12%, legendary 30%, times 1 + rank."
+          "when": "the player wants a size the monster has not lived enough for",
+          "then": "the silhouette shows how many pictures are missing in its album",
+          "numbers": "3 different memories: horse. 8: house. 20: hill. A wild one can at once hold the size it had when met; Big Mama holds a hill from minute one."
         },
         {
-          "when": "a flight starts",
-          "then": "the shine of every pet that jumps or flies along is added up and multiplies all stars of that flight",
-          "numbers": "a full team of 9 pets: +18% with nine plain commons, +1,620% with nine legendaries of rank 5."
+          "when": "two hills are wanted by one player",
+          "then": "the first one pops to a house and gives five lights back",
+          "numbers": "one hill for each player at a time, borrowed or own."
         },
         {
-          "when": "two pets swap bowls",
-          "then": "they trade everything they have eaten and their star ranks; each keeps her name, family, coats and look",
-          "numbers": "free, any time on the ranch, as often as wanted; a newborn legendary becomes the giant within one second."
-        },
-        {
-          "when": "a body is drawn",
-          "then": "its height follows its weight",
-          "numbers": "2 studs x (kg / 20)^(1/3) up to 100 t (34 studs, seven times the player), above that 34 x (kg / 100 t)^0.08."
+          "when": "a thing is touched that somebody stands on, that another player changed less than 90 seconds ago, or that stands at a home without invitation",
+          "then": "it shakes its head and keeps its size",
+          "numbers": "the same head-shake for all three cases."
         }
       ],
       "decisions": [
         {
-          "question": "Who eats?",
-          "frequency": "after every flight",
-          "options": [
-            {
-              "choice": "The lightest jumper",
-              "best_when": "The next world is a few metres away: the lightest body gives the most kilograms per star.",
-              "cost": "Her trick and form stay behind the others'."
-            },
-            {
-              "choice": "The one closest to her next form",
-              "best_when": "She flies along and her trick is at strength 2: one more strength is a longer trick on every flight.",
-              "cost": "Up to half the height the same stars would have bought."
-            }
-          ]
-        },
-        {
-          "question": "Which of the 36 stand on the plank?",
-          "frequency": "after a new line or a family rank",
-          "options": [
-            {
-              "choice": "The ones with the most shine",
-              "best_when": "Stars are what is missing: shine multiplies everything that is caught.",
-              "cost": "Their fall times may make a hard rhythm."
-            },
-            {
-              "choice": "The ones with the easiest rhythm",
-              "best_when": "Height is what is missing tonight: a full beat of Perfects is 15% more height.",
-              "cost": "A few percent of the stars."
-            }
-          ]
-        }
-      ],
-      "evolves": {
-        "early": "One kitten eats everything, and every flight she is visibly bigger.",
-        "mid": "Two to four jumpers and two crew pets share the jar; new lines take over bowls of old ones the moment they shine more.",
-        "late": "Pets with star ranks eat 4, 16 or 64 times as well; the player steers which giant is next to leave for the stars and keeps the others heavy enough."
-      },
-      "mastery": "Reads the ruler before pouring, keeps the bowls where shine and rhythm are best, and never has a star-ready giant waiting for the others.",
-      "fail_states": "Stars in the wrong pet cost nothing for long: the ruler shows the lower flag at once and a bowl swap moves every kilogram.",
-      "exploits": [
-        {
-          "abuse": "Feed a pet with a high star rank and swap the cheap kilograms to all the others.",
-          "counter": "A swap trades both bowls whole, rank included: there are never more kilograms or ranks than before, only elsewhere."
-        },
-        {
-          "abuse": "Pass kilograms to another account.",
-          "counter": "Nothing that was eaten can leave the ranch; a gift between players is always an egg."
-        }
-      ]
-    },
-    {
-      "id": "seesaw",
-      "name": "The Seesaw",
-      "moscow": "must",
-      "points": 8,
-      "pillar": "weight",
-      "purpose": "The player sends pets up the ramp and taps on every landing; the lighter end flies as many times 50 metres as the jumpers outweigh it.",
-      "owns": [
-        "places on the heavy end",
-        "crew seats on the light end",
-        "the beat and its grade",
-        "the launch height"
-      ],
-      "rules": [
-        {
-          "when": "the last jumper lands",
-          "then": "the light end flies",
-          "numbers": "height = 50 m x kilograms of all jumpers / kilograms in the air x beat. In the air: 40 kg for the player and 5 kg for each crew pet, whatever she weighs, because she wears a feather scarf. 39 kg against 40 kg: 48 m. 720 kg against 50 kg: 720 m."
-        },
-        {
-          "when": "a jumper lands and the player taps",
-          "then": "the landing is graded; the average over the team is the beat",
-          "numbers": "Perfect within 0.07 s: +15%. Great within 0.15 s: +8%. Anything else, or no tap: +0%. All Perfect is a Full Beat and starts the ring chain at 5."
-        },
-        {
-          "when": "a team jumps",
-          "then": "the pets leave the ramp one after another in the player's order and pile up on the plank",
-          "numbers": "falls last 0.5 to 0.9 s by body type; the next pet leaves 0.15 s before the last one lands, so six jumpers take about 3.5 seconds and two landings are at least 0.4 s apart."
-        },
-        {
-          "when": "a place or seat is bought with stars",
-          "then": "one more pet jumps or flies along, for good",
-          "numbers": "places: 2nd 300 stars at Jelly, 3rd 6,000 at Plush, 4th 225,000 at Painted, 5th 75 million at Deep Sky 1, 6th 7.5 billion at Deep Sky 3. Seats: 1st free with the second pet, 2nd 1,500 at Clay, 3rd 75,000 at Foil."
-        },
-        {
-          "when": "a pet is sent to one end",
-          "then": "she cannot be on the other end in the same launch",
-          "numbers": "1 to 6 jump, 0 to 3 fly along, out of up to 36."
-        },
-        {
-          "when": "nothing is changed",
-          "then": "Jump repeats the last team",
-          "numbers": "one tap from the ranch to the ramp, 4 to 5 seconds to the launch."
-        }
-      ],
-      "decisions": [
-        {
-          "question": "How many fly along?",
-          "frequency": "every launch, by habit every few minutes",
-          "options": [
-            {
-              "choice": "A full crew of three",
-              "best_when": "Stars or an egg are the goal: three tricks bring more than the lost height.",
-              "cost": "15 kg in the air: 27% less height than alone."
-            },
-            {
-              "choice": "Nobody",
-              "best_when": "The line of the next world is up to 37% away: alone you may cross it now.",
-              "cost": "No tricks, and the shine of three pets is missing."
-            }
-          ]
-        },
-        {
-          "question": "In which order do they jump?",
-          "frequency": "when the team changes",
-          "options": [
-            {
-              "choice": "Short falls first",
-              "best_when": "Learning the team: the taps come at even distances.",
-              "cost": "The heavy landing comes in the middle and the last tap is a light one that is easy to miss."
-            },
-            {
-              "choice": "The longest fall last",
-              "best_when": "Going for the Full Beat: the big landing is also the last tap and gives the clearest signal.",
-              "cost": "The first two taps come quickly after one another."
-            }
-          ]
-        }
-      ],
-      "evolves": {
-        "early": "One kitten, one tap, a hop of 50 metres.",
-        "mid": "Three or four jumpers with different fall times: the order is set for the rhythm, and the crew is chosen for the next world's hazard.",
-        "late": "Six giants stack up into a tower on the plank; friends add theirs; the height counts in thousands of kilometres."
-      },
-      "mastery": "Plays six different fall times as one rhythm for a Full Beat nine times in ten, and knows when to leave the crew at home.",
-      "fail_states": "A missed beat is a flight without the extra 15%. The grade is written in the sky and the ruler shows where a Full Beat would have carried.",
-      "exploits": [
-        {
-          "abuse": "A macro taps every landing perfectly.",
-          "counter": "The beat is worth 15% height and nothing else; stars and eggs come from the steered part, which is checked against the course."
-        },
-        {
-          "abuse": "Launch again and again without steering.",
-          "counter": "An unsteered flight catches the few stars on the middle line, a tenth of a good flight, and the nest needs a landed flight."
-        }
-      ]
-    },
-    {
-      "id": "flight",
-      "name": "The Flight",
-      "moscow": "must",
-      "points": 13,
-      "pillar": "sky",
-      "purpose": "The player steers one thumb through rings and stars on the way up and brings an egg home on the way down.",
-      "owns": [
-        "the running flight and its course",
-        "rings, chain and Fever",
-        "caught stars until landing",
-        "trick cooldowns",
-        "the dive and the landing"
-      ],
-      "rules": [
-        {
-          "when": "the climb starts",
-          "then": "a course is dealt from a seed the server chose: phrases of 2 to 3 seconds with stars, rings and hazards",
-          "numbers": "about 12 s + 1.5 s for each world of height, always whole bars of music: 12 to 26 s; 8 stars and 1.2 rings a second; the window is 28 x 16 studs and the body moves at most 60 studs a second."
-        },
-        {
-          "when": "a star is caught",
-          "then": "it is worth what the world it hangs in says",
-          "numbers": "1, 2, 4, 8, 19, 45, 110, 270 and 750 from Toon Meadows to the Moon, then 6 times as much for each zone of Deep Sky."
-        },
-        {
-          "when": "the flyer passes through a ring",
-          "then": "the ring hangs itself on the trail; at the top all caught rings fire one by one and push the flyer higher",
-          "numbers": "+1% height per ring, 25% at most; a climb holds 13 to 28 rings."
-        },
-        {
-          "when": "ten rings in a row are caught",
-          "then": "Fever: stars count twice and are caught from twice as far; the chain starts anew",
-          "numbers": "5 seconds; a missed ring or a hazard halves the chain and never touches what was caught."
-        },
-        {
-          "when": "a crew pet's button is tapped",
-          "then": "she does her line's trick, stronger with every form",
-          "numbers": "12 tricks, each 2.5 to 6 seconds long by strength; empty for 10, 9, 8 or 7 seconds; a second trick within 2 seconds is a duet and both last 50% longer."
-        },
-        {
-          "when": "the dive starts",
-          "then": "the way down holds 8 glow rings and sometimes a weather cell",
-          "numbers": "8 to 16 seconds; each glow ring adds 10% to the egg's odds for rare and legendary. From the 40th egg on every dive has a cell until the first coat is home."
-        },
-        {
-          "when": "the pad's ring closes and the player taps",
-          "then": "Bullseye: the egg cracks open at once",
-          "numbers": "within 0.12 s: +10% stars of the flight; without a tap the landing is soft and the egg takes three taps."
-        },
-        {
-          "when": "the flight lands",
-          "then": "the server compares the reported way with the course and pays",
-          "numbers": "stars count only if the reported body could have been within reach at that moment; a flight cannot pay more than its course holds."
-        }
-      ],
-      "decisions": [
-        {
-          "question": "Ring line or star line?",
+          "question": "Who gets the lights?",
           "frequency": "every few seconds",
           "options": [
             {
-              "choice": "The ring line",
-              "best_when": "The next world or a new record is less than a quarter away.",
-              "cost": "About a third of the stars in this stretch."
+              "choice": "One big body",
+              "best_when": "The place wants strength, a view or a wide reach: a lake, a wall, a waking Hill's back.",
+              "cost": "The other two are kittens, and a kitten catches any giant."
             },
             {
-              "choice": "The star line",
-              "best_when": "Tonight is for growing: every star is weight for the next flight.",
-              "cost": "The chain, and with it up to 25% height and the Fever."
+              "choice": "Three middle ones",
+              "best_when": "Several things have to happen at once: a gate held open, a flock turned, a cart pulled.",
+              "cost": "None of them can wade, carry a crowd or flatten a rival."
             }
           ]
         },
         {
-          "question": "When does the trick go off?",
-          "frequency": "two to nine times a flight",
+          "question": "Do I borrow or do I save?",
+          "frequency": "every few minutes",
           "options": [
             {
-              "choice": "At once, whenever it is full",
-              "best_when": "Short climbs in low worlds: every second a full button waits is lost.",
-              "cost": "It may hit an empty stretch."
+              "choice": "Borrow from the village",
+              "best_when": "I am one body short for the next 90 seconds: a hill in the first hour needs 8, and I have 3.",
+              "cost": "A minute of collecting, and the end comes in the middle of something."
             },
             {
-              "choice": "Saved for Fever, a fork or the last ring",
-              "best_when": "Long climbs above Foil Fair, where one black hole in Fever is worth three.",
-              "cost": "One use less per flight."
+              "choice": "Use my own",
+              "best_when": "The job takes longer than 90 seconds or the way back needs a size too.",
+              "cost": "It is a smaller body."
             }
           ]
         }
       ],
       "evolves": {
-        "early": "Fourteen seconds, one line of rings, friendly clouds.",
-        "mid": "Forks every few seconds, hazards of each world's own kind, two tricks to combine.",
-        "late": "Full climbs with three tricks, one Fever running into the next, and sky rules that bend the steering."
+        "early": "One to three lights: small, horse, and from 1:35 on a house. Each gap has one answer the player can afford.",
+        "mid": "Four to eight: one big and the others small, or three horses; from the fifth Hill on the own hill changes lakes and clouds into ground.",
+        "late": "Twelve: a hill, a house and a horse. Nothing grows any more; the question is only the sharing, and lending to newcomers."
       },
-      "mastery": "Keeps one ring chain from the first ring to the rocket, lays duets over forks and still picks up most stars.",
-      "fail_states": "A clumsy flight brings fewer stars and rings but always an egg. The result card shows what was caught out of what was there.",
+      "mastery": "Shares lights ahead of the place, lands loans so that the last light arrives when the hill is needed, and stands beside a newcomer pouring eight lights into her kitten.",
+      "fail_states": "A body pops down in the middle of a lake: the monster swims, the lights are home, nothing is lost. The flicker of ten seconds teaches it after one time.",
       "exploits": [
         {
-          "abuse": "Report every star as caught.",
-          "counter": "Each star needs a reported place within reach at its moment, and the reported way may not move faster than the body can."
+          "abuse": "A program sends forged sizes.",
+          "counter": "The server owns the ledger; the sum of all lights on a server is checked to stay the same. Gain: nothing."
         },
         {
-          "abuse": "Cut the connection to repeat a bad flight.",
-          "counter": "The flight pays what was reported so far when the player leaves; the course seed is spent."
+          "abuse": "Twenty players pass eight lights on in a ring to keep a loan alive.",
+          "counter": "A loan keeps the time of its first owner, however often it is handed on."
         }
       ]
     },
     {
-      "id": "eggs",
-      "name": "Eggs and hatching",
-      "moscow": "must",
-      "points": 5,
-      "pillar": "kind",
-      "purpose": "Every flight brings one egg home from a nest the player chose, with its odds written on the shell and improved by the way down.",
-      "owns": [
-        "nests",
-        "odds and egg sizes",
-        "Big Mama's promise",
-        "the book: lines found, twins and coats"
-      ],
-      "rules": [
-        {
-          "when": "the flyer turns at the top",
-          "then": "one nest of all worlds passed on this flight can be chosen",
-          "numbers": "one egg a flight; without a choice the highest nest passed where a common, uncommon or rare line is missing is taken after 4 seconds, then one where only the legendary is, else the highest."
-        },
-        {
-          "when": "the height reached is known",
-          "then": "it sets the size of the egg, in whatever nest it lies",
-          "numbers": "small up to Jelly, middle from Clay, big from Foil, giant from Film City. Odds common/uncommon/rare/legendary: 72/24/3.9/0.1, 64/29/6.7/0.3, 56/33/10.4/0.6, 48/36/15/1 in percent."
-        },
-        {
-          "when": "a glow ring is caught on the dive",
-          "then": "the chances for rare and legendary rise and the shell shows the new numbers",
-          "numbers": "+10% of their value each, 80% at most; the common share shrinks by the same amount."
-        },
-        {
-          "when": "an egg hatches a line the player has already",
-          "then": "the twin leaves a paw print on the nest of her world",
-          "numbers": "8 prints: the next egg from that nest is the lowest rarity still missing there out of common, uncommon and rare, and the prints are used up; legendaries stay with their odds and Big Mama's promise."
-        },
-        {
-          "when": "eight paw prints lie on a nest where no common, uncommon or rare is missing",
-          "then": "the next egg from that nest wears a coat its pet does not have yet",
-          "numbers": "the odds of the legendary and Big Mama's promise stay as they are. A storm that is new to her counts and the prints wait. Who has all ten coats gives way to a common, uncommon or rare of that nest who lacks one; when those three have all, the prints rest and the card says so. 40 simulated first hours, USUAL: nine of ten never go longer than 6:43 without a new pet or coat, the worst 7:03."
-        },
-        {
-          "when": "99 eggs in a row were no legendary",
-          "then": "the next one is",
-          "numbers": "Big Mama's promise: the counter stands on the nest at home, and a legendary found earlier sets it back to 0."
-        },
-        {
-          "when": "an egg is carried through a weather cell for 1.5 seconds",
-          "then": "it takes that charge and hatches the line in that coat",
-          "numbers": "10 coats for each of the 36 lines; every coat found adds 1% to all stars for good."
-        },
-        {
-          "when": "the egg cracks",
-          "then": "a new line gets a show of 6 seconds, a twin one of 2 seconds",
-          "numbers": "three taps or a Bullseye landing; tapping skips."
-        }
-      ],
-      "decisions": [
-        {
-          "question": "Which nest?",
-          "frequency": "once a flight",
-          "options": [
-            {
-              "choice": "A page with a missing line",
-              "best_when": "One or two lines of that world are still shadows in the book.",
-              "cost": "Twins for the pets that jump now."
-            },
-            {
-              "choice": "The world of the best jumpers",
-              "best_when": "A sister is one or two twins from her next family rank: her shine counts on every flight.",
-              "cost": "Nothing new in the book tonight."
-            }
-          ]
-        },
-        {
-          "question": "Glow rings or the storm?",
-          "frequency": "when weather is near the way down",
-          "options": [
-            {
-              "choice": "Glow rings",
-              "best_when": "A legendary line is missing: 80% better odds matter most on giant eggs.",
-              "cost": "The coat."
-            },
-            {
-              "choice": "The weather cell",
-              "best_when": "The commons of that nest are already here: a coat is sure and counts for good.",
-              "cost": "Two or three glow rings, so 20 to 30% of the bonus."
-            }
-          ]
-        }
-      ],
-      "evolves": {
-        "early": "Every third egg is a line nobody at home has seen.",
-        "mid": "Pages of four fill up world by world; twins raise families; the first storms bring coats.",
-        "late": "The last legendaries, families of 31 and 360 coats are hunted by weather forecast."
-      },
-      "mastery": "Knows from the forecast which nest pays most right now and brings the egg home with eight glow rings and a charge.",
-      "fail_states": "There is no bad egg: a twin is progress for a family, and the promise counts every miss.",
-      "exploits": [
-        {
-          "abuse": "Rejoin for a better egg.",
-          "counter": "The server draws the content when the flight lands and saves it in the same step; the seed cannot be drawn twice."
-        },
-        {
-          "abuse": "Collect the promise with hundreds of tiny hops.",
-          "counter": "The promise counts only eggs from flights that crossed the first ring group, and a hop takes 40 seconds like any other."
-        }
-      ]
-    },
-    {
-      "id": "worlds",
-      "name": "Nine worlds and the Deep Sky",
-      "moscow": "must",
-      "points": 13,
-      "pillar": "sky",
-      "purpose": "The player climbs through a stack of worlds in nine art styles, and above the Moon through zones that each bend one rule.",
-      "owns": [
-        "floors, star values and hazards",
-        "which worlds a player has opened",
-        "sky rules",
-        "landmarks, light and music of each world"
-      ],
-      "rules": [
-        {
-          "when": "the flyer crosses a world's floor on its own flight",
-          "then": "that world is open for good: its nest, its page and its music",
-          "numbers": "floors at 0, 100, 330, 1,000, 3,000, 9,000, 30,000, 100,000 and 400,000 m; rings fired at the top count, Big Mama's flights do not."
-        },
-        {
-          "when": "the flyer enters a world",
-          "then": "look, light, drum and hazard change within one second",
-          "numbers": "nine art styles; one landmark each around which the way spirals; hazards shove, bounce, tangle or hide, and never take anything."
-        },
-        {
-          "when": "a flight passes 4,000 km",
-          "then": "it enters the Deep Sky: one zone for every ten times the height",
-          "numbers": "zone n begins at 400 km x 10^n; stars are worth 6 times as much as in the zone below."
-        },
-        {
-          "when": "a zone of Deep Sky is entered",
-          "then": "one of eight sky rules holds there, in the art of a world nobody has seen that way",
-          "numbers": "rule = zone number modulo 8, art = zone number modulo 9 in new colours, so 72 zones pass before a pair repeats."
-        },
-        {
-          "when": "all four lines of a world live on the ranch",
-          "then": "its page is complete: a keepsake stands on the ranch and that world's stars are worth more",
-          "numbers": "+10% for stars in that world."
-        },
-        {
-          "when": "the flight is higher than eight worlds",
-          "then": "the lower worlds pass as one warp",
-          "numbers": "the first 3 seconds cover everything below the top four worlds."
-        }
-      ],
-      "decisions": [
-        {
-          "question": "Push up or stay?",
-          "frequency": "when a new world is near",
-          "options": [
-            {
-              "choice": "Push for the next floor",
-              "best_when": "Less than 40% is missing: solo flight, ring line, updraft at the end.",
-              "cost": "Two or three flights with fewer stars."
-            },
-            {
-              "choice": "Stay and grow",
-              "best_when": "More than half is missing: stars now make the next ten flights higher.",
-              "cost": "The new world comes a little later."
-            }
-          ]
-        },
-        {
-          "question": "Which rule tonight?",
-          "frequency": "in Deep Sky, each flight",
-          "options": [
-            {
-              "choice": "The highest zone",
-              "best_when": "Stars are the goal: each zone is worth 6 times the one below.",
-              "cost": "Its rule may be the one the player likes least."
-            },
-            {
-              "choice": "A lower zone with a favourite rule",
-              "best_when": "A wish, a coat or a rule medal is waiting there.",
-              "cost": "Most of the stars."
-            }
-          ]
-        }
-      ],
-      "evolves": {
-        "early": "A new world every ten minutes, each a new look, hazard and drum.",
-        "mid": "Half an hour to an hour per world; the player returns to lower nests by choice.",
-        "late": "A zone every few hours, each with a rule that changes how steering works."
-      },
-      "mastery": "Knows every hazard's rhythm, flies clean under all eight sky rules and holds their gold medals.",
-      "fail_states": "A flight that falls short of a floor shows by how many metres and what it would have taken: one Perfect, three rings or so many kilograms.",
-      "exploits": [
-        {
-          "abuse": "Be carried into high worlds by a stronger friend.",
-          "counter": "A guest jumper counts at most as much as the player's own heaviest pet."
-        },
-        {
-          "abuse": "Skip to the best zone by editing the height.",
-          "counter": "The server computes the height from its own weights and grades; the client only draws it."
-        }
-      ]
-    },
-    {
-      "id": "ranch",
-      "name": "The Ranch",
+      "id": "roam",
+      "name": "Roaming: nine lands, laws and tools",
       "moscow": "must",
       "points": 8,
-      "pillar": "bodies",
-      "purpose": "The player comes home to a field of giants who have gathered stars, made wishes and grown into the skyline.",
+      "pillar": "toybox",
+      "purpose": "The player rides through one map of nine lands and answers each place with a size, a material or a power.",
       "owns": [
-        "the plot and what stands on it",
-        "the pile of grazed stars",
-        "Big Mama's daily jump",
-        "wishes and hearts",
-        "the ruler and its flag"
+        "the nine lands and their four floors",
+        "which things are changed, pocketed or awake",
+        "the material a player rides on, own or from a bath",
+        "hearts of a land, 0 to 10",
+        "weather and hour",
+        "leaps over the seams"
       ],
       "rules": [
         {
-          "when": "time passes, online or away",
-          "then": "the pets graze stars onto one pile",
-          "numbers": "each second 0.009 x sqrt(points) x star value of the best world x shine, for up to 8 hours. Points: 1 to 4 for each jumper by weight and 1 for each line. A night is worth 7 to 12 flights up to the Moon and 20 to 40 in the Deep Sky."
+          "when": "the lead monster has a size",
+          "then": "that floor of the land opens to both of you",
+          "numbers": "kitten: burrows and mouse doors; horse: roads, herds, races; house: roofs, gates, rivers; hill: lakes, clouds, other giants. 9 lands x 4 floors = 36 homes of 36 families."
         },
         {
-          "when": "the player walks into the pile",
-          "then": "it bursts and flies into the jar",
-          "numbers": "the pile's size shows its worth: knee high after an hour, as tall as a house after eight."
+          "when": "the lead monster is made of one of nine materials (DESIGN.md calls it stuff)",
+          "then": "you both move by its law",
+          "numbers": "ink runs on 2 s over an edge; jelly bounces back 70% and never falls hard; clay fits through gaps of 15% of its height; plush climbs walls at 60% speed; foil falls 14 studs a second; paint slides at 150% on its trail; film jumps 5 s back every 10 s; fluff is noticed at a quarter of the distance; moon jumps three times as high."
         },
         {
-          "when": "a new day begins",
-          "then": "Big Mama is awake for one jump",
-          "numbers": "a flight one world above the player's best, with an egg one size bigger; it opens nothing."
+          "when": "a player walks into a bath",
+          "then": "the lead monster is that material for a while",
+          "numbers": "120 seconds; three baths in each land: its own and those of two neighbours, so nobody is locked out."
         },
         {
-          "when": "a new day begins",
-          "then": "the first six flights have morning wind",
-          "numbers": "double stars; for a 15-minute day that is a third more, for a three-hour day 5%."
+          "when": "something of the wrong size stands in the way",
+          "then": "it can be put right in at least three ways: by a size, by a material, by a power",
+          "numbers": "8 kinds: gap, wall, plate, plug, balance, flock, noise, light. 100 stars, half a heart; the same place is wrong again the next day, in another way."
         },
         {
-          "when": "a pet has a wish",
-          "then": "a bubble shows it: fly along, visit a world, a Full Beat, a chain of 15",
-          "numbers": "three wishes at a time, six paid a day; each pays the stars of one flight and one heart; hearts unlock scarves, hats and poses for that pet at 3, 8, 15 and 30."
+          "when": "a thing has been shrunk to kitten size and is touched once more",
+          "then": "it goes into the bag and the land grows a new one",
+          "numbers": "bag 12 things, 60 from home step 3 on; the new one stands after 60 seconds."
         },
         {
-          "when": "anything on the ranch changes weight, team or worlds",
-          "then": "the ruler shows the height of the next jump, the next goal and what is missing",
-          "numbers": "one flag, one goal, at most two ways to reach it in kilograms or stars."
+          "when": "the player sets one of the other two down, or whistles",
+          "then": "it stays where it stands in a size he pays for and holds its place; a whistle brings it and its lights back",
+          "numbers": "the two others run behind as kittens (0 lights). Farther than 260 studs away a set one comes by itself. Many places want two or three bodies at once."
+        },
+        {
+          "when": "somebody is in the air",
+          "then": "only the size may be changed, never which monster is ridden; nothing is thrown at a wild one",
+          "numbers": "0 exceptions."
+        },
+        {
+          "when": "something is done in a land",
+          "then": "its hearts fill and the land changes",
+          "numbers": "problem 1/2, champion 1, race 1/4, mouse hole 1/6, fight 1/12, Hill 1, first friend or photo of a family 1/3. At 2 a bed for giants, 4 the first champion, 6 weather and wanderers (1 in 15 instead of 1 in 40), 8 the footprint, 10 the chord."
+        },
+        {
+          "when": "a monster jumps on the high end of a seesaw at a seam",
+          "then": "the player flies to the next land and steers through star trails",
+          "numbers": "horse: over the seam; house: to the middle of the next land; hill: two lands far. 8 to 12 s, up to 30 stars; a trail that was caught grows again at the next sunrise (24 minutes)."
         }
       ],
       "decisions": [
         {
-          "question": "Which wish first?",
-          "frequency": "a few times a session",
+          "question": "How do we get over there?",
+          "frequency": "every half minute",
           "options": [
             {
-              "choice": "The one on the way",
-              "best_when": "Its world or trick fits tonight's plan anyway.",
-              "cost": "Nothing."
+              "choice": "Change size",
+              "best_when": "The lights are free and the way back wants the same size.",
+              "cost": "Lights that somebody else of the team is using."
             },
             {
-              "choice": "The one of a favourite pet",
-              "best_when": "She is a heart or two from her next scarf or pose.",
-              "cost": "A flight or two away from the best world."
+              "choice": "Change material",
+              "best_when": "The bath is near, or the third friend is made of the right one.",
+              "cost": "120 seconds only, or that friend must take the lead."
+            },
+            {
+              "choice": "Use the power",
+              "best_when": "Others want to come over too: a vine or a bridge of air stays for them.",
+              "cost": "8 seconds of rest and the place where the caster has to stand."
             }
           ]
         },
         {
-          "question": "When to use Big Mama?",
-          "frequency": "once a day",
-          "options": [
-            {
-              "choice": "First thing",
-              "best_when": "Morning wind doubles her stars too, and the next flights start heavier.",
-              "cost": "Her egg comes from a nest you may not need."
-            },
-            {
-              "choice": "After a new world",
-              "best_when": "She flies one world above the best: a new best makes her flight worth more.",
-              "cost": "The wind is used up by then."
-            }
-          ]
-        }
-      ],
-      "evolves": {
-        "early": "A pad, a pond, one kitten that follows you.",
-        "mid": "Families trot behind their sisters, keepsakes stand around, the pile after a night is a hill.",
-        "late": "Giants lie along the horizon, constellations of pets that went to the stars hang over the ranch, and visitors walk between legs."
-      },
-      "mastery": "Plans Big Mama, morning wind and wishes into the first ten minutes and has the ranch look like nobody else's.",
-      "fail_states": "Being away longer than eight hours only stops the pile. Nothing gets sick, sad or lost, and no text mentions the absence.",
-      "exploits": [
-        {
-          "abuse": "Stay connected for days without playing.",
-          "counter": "Online and offline grazing are the same amount and share the 8-hour cap, which only a landed flight resets."
-        },
-        {
-          "abuse": "Change the clock of the device.",
-          "counter": "Days and hours come from the server's clock."
-        }
-      ]
-    },
-    {
-      "id": "starbirth",
-      "name": "Star Birth",
-      "moscow": "must",
-      "points": 5,
-      "pillar": "weight",
-      "purpose": "The player launches a giant off the light end into the night sky; she becomes a constellation and comes back as a newborn who eats four times as well.",
-      "owns": [
-        "star ranks",
-        "constellations over the ranch",
-        "star coats"
-      ],
-      "rules": [
-        {
-          "when": "a jumper is star-ready and the other jumpers together weigh at least as much as she does",
-          "then": "Star Birth opens for her",
-          "numbers": "ready at 100 t x 16^rank: 100 t, 1,600 t, 25,600 t and so on. The seesaw rule itself is the condition: to lift her, the others must be heavier."
-        },
-        {
-          "when": "the player starts it",
-          "then": "the others jump, she flies, bursts into a constellation over the ranch and falls back as a star egg",
-          "numbers": "a show of 20 seconds; the player taps the landings and she waves."
-        },
-        {
-          "when": "the star egg hatches",
-          "then": "the same pet is 20 kg again with one more star rank",
-          "numbers": "every star she eats from now on counts 4 times per rank: back at her old weight after a quarter of the stars, then beyond it."
-        },
-        {
-          "when": "a rank is reached",
-          "then": "she wears that rank's star coat and her constellation gains a star",
-          "numbers": "ranks 1 to 9 have their own coat, later ranks add rings of light; name, family, coats and hearts stay."
-        },
-        {
-          "when": "a rank is gained",
-          "then": "all zones and places stay open, only the next jumps are lower",
-          "numbers": "the team loses at most half its weight, so at most a third of a zone; regular players are back in 10 to 20 minutes."
-        }
-      ],
-      "decisions": [
-        {
-          "question": "Now or later?",
-          "frequency": "about once an hour from hour 6",
-          "options": [
-            {
-              "choice": "Now",
-              "best_when": "A quiet half hour is ahead: the sooner she eats four times as well, the sooner everything grows.",
-              "cost": "The next ten flights are up to half as high."
-            },
-            {
-              "choice": "After the next world",
-              "best_when": "A new floor is less than 50% away or the Great Launch is about to start.",
-              "cost": "The better appetite starts later."
-            }
-          ]
-        },
-        {
-          "question": "Who goes first?",
-          "frequency": "when two are ready",
-          "options": [
-            {
-              "choice": "The heaviest",
-              "best_when": "The others outweigh her easily.",
-              "cost": "The biggest dip."
-            },
-            {
-              "choice": "The one with the lowest rank",
-              "best_when": "Low ranks need the fewest stars for their next birth.",
-              "cost": "Her own weight comes back later than the heaviest one's gain would."
-            }
-          ]
-        }
-      ],
-      "evolves": {
-        "early": "Shadows of constellations over other players' ranches raise the question.",
-        "mid": "The first birth at hour 6 or 7 costs a giant everybody knows by name and returns a baby that grows like mad.",
-        "late": "Births roll through the team, one every hour or two, and the sky over the ranch fills."
-      },
-      "mastery": "Keeps the team balanced so that a birth is always possible, and times it before breaks, when the pile will feed the newborn.",
-      "fail_states": "A birth at a bad moment costs a few low flights. The button shows the dip and the way back before it is pressed.",
-      "exploits": [
-        {
-          "abuse": "Swap bowls so that a newborn carries a ready bowl into the birth.",
-          "counter": "Allowed: the birth belongs to the bowl, the coat and constellation to the pet that flies; nothing is gained twice."
-        },
-        {
-          "abuse": "Give birth again at once.",
-          "counter": "Each rank needs 16 times the weight for four times the appetite."
-        }
-      ]
-    },
-    {
-      "id": "together",
-      "name": "Together",
-      "moscow": "should",
-      "points": 13,
-      "pillar": "kind",
-      "purpose": "The player throws friends into the sky, piles giants onto the plaza seesaw and races the same course as everybody that week.",
-      "owns": [
-        "guest jumps",
-        "the Great Launch",
-        "the weekly course and its medals",
-        "friends' marks in the sky",
-        "boards"
-      ],
-      "rules": [
-        {
-          "when": "another player on the ranch presses Help",
-          "then": "their heaviest pet joins the next jump as a guest",
-          "numbers": "she counts exactly as much as the owner's heaviest jumper; one guest per launch; the helper gets a quarter of the flight's stars in their own best world's value."
-        },
-        {
-          "when": "the server clock shows a quarter of an hour",
-          "then": "the Great Launch: every player's heaviest pet piles onto the plaza seesaw and all fly the same course side by side",
-          "numbers": "20 seconds to join; each flies half a world above their own best for double stars; a ring passed by two players within half a second counts 2% for both."
-        },
-        {
-          "when": "Saturday 15:00 UTC comes",
-          "then": "a new weekly course is dealt, the same for everybody",
-          "numbers": "24 seconds, equal weights, one fixed crew of tricks; bronze at 60% of its stars, silver at 75%, gold at 90%; best try counts, tries are free."
-        },
-        {
-          "when": "a friend's best height is passed",
-          "then": "their name hangs in the sky there and a small firework goes off",
-          "numbers": "up to 5 friends; nobody is told that they were passed."
-        },
-        {
-          "when": "a player visits another ranch",
-          "then": "they can pet, ride the seesaw as a guest flyer and leave a sticker",
-          "numbers": "one sticker a day per ranch; both sides get one heart for a pet of their choice."
-        }
-      ],
-      "decisions": [
-        {
-          "question": "Fly alone or wait for the Great Launch?",
+          "question": "Stay in this land or leave?",
           "frequency": "every quarter of an hour",
           "options": [
             {
-              "choice": "Join",
-              "best_when": "Double stars half a world higher: worth about three own flights.",
-              "cost": "Up to 20 seconds of waiting."
+              "choice": "Stay",
+              "best_when": "Less than three hearts are missing to its chord and the next light.",
+              "cost": "The egg on your back would hatch in the wrong material."
             },
             {
-              "choice": "Go on alone",
-              "best_when": "A wish, a weather cell or a Star Birth is running.",
-              "cost": "The next one comes in 15 minutes."
-            }
-          ]
-        },
-        {
-          "question": "Help or fly?",
-          "frequency": "when a friend is on the server",
-          "options": [
-            {
-              "choice": "Take turns helping",
-              "best_when": "The other one is about to reach a world: a guest is worth up to double the height.",
-              "cost": "A quarter of the stars instead of all for that minute."
-            },
-            {
-              "choice": "Fly side by side",
-              "best_when": "Both have a plan of their own.",
-              "cost": "No guest bonus."
+              "choice": "Leave",
+              "best_when": "The egg, the weather or a gong calls from another land.",
+              "cost": "The hearts stay, but the way back takes a leap."
             }
           ]
         }
       ],
       "evolves": {
-        "early": "A stranger's giant jumps along and the first own record doubles.",
-        "mid": "Friends take turns; the plaza pile grows with every player who comes back bigger.",
-        "late": "The weekly course is a duel of thumbs in which weight does not matter."
+        "early": "Toon Meadows only, roads and burrows, one obstacle at a time; every law comes from a bath.",
+        "mid": "Any land in any order; the team's three materials are chosen for the land; hill floors open at eight lights.",
+        "late": "Places are read as sentences: clay through the gap, jelly up the cliff, a hill's bolt for all; valleys are changed to call certain wanderers."
       },
-      "mastery": "Gold on every weekly course and a feeling for when a friend needs a guest.",
-      "fail_states": "Nobody can spoil another player's flight: flyers pass through each other and a sleepy guest still lands.",
+      "mastery": "Crosses three lands without a stop, changing size and material eight times, and knows which wall is a shortcut for whom.",
+      "fail_states": "Stuck means: wrong three friends along. Each land's two foreign baths and the 121 borrowable things nearby always hold one answer, and home is one leap away.",
       "exploits": [
         {
-          "abuse": "A second account helps all day.",
-          "counter": "A guest counts only as much as the own heaviest pet, once per launch, so an alt is worth less than one more place."
+          "abuse": "A script walks in circles all night.",
+          "counter": "Walking pays nothing: stars come only from things done, and only things done for the first time that day by this player."
         },
         {
-          "abuse": "Stand on the plaza and collect Great Launches without playing.",
-          "counter": "Unsteered flights pay only the middle line, and the pad asks for a tap to join each time."
+          "abuse": "Leap to and fro over one seam for stars.",
+          "counter": "Its star trail is empty until the next sunrise; a leap then pays 0."
+        }
+      ]
+    },
+    {
+      "id": "ring",
+      "name": "The ring: battles",
+      "moscow": "must",
+      "points": 8,
+      "pillar": "who",
+      "purpose": "The player reads the body the other one pops into and taps the size that beats it, on the beat of the song.",
+      "owns": [
+        "fights, sides, beats and stars on heads",
+        "whose power is ready",
+        "what each side may answer",
+        "belts and the weekly rule of the two cups"
+      ],
+      "rules": [
+        {
+          "when": "a beat begins",
+          "then": "the wild one pops into another body it can still hold; it may never stay what it was, and neither may you",
+          "numbers": "shown 0.5 s after the last clash in hour one, up to 1.4 s after it later; the smaller its largest body, the quicker: 2.4, 2.2, 2.0, 1.8 s."
+        },
+        {
+          "when": "the beat closes",
+          "then": "the bodies clash: the bigger wins, but a kitten beats house and hill, and only a horse catches a kitten",
+          "numbers": "hill beats house and horse, house beats horse, horse beats kitten, kitten beats house and hill. Same size: whoever tapped closer to the beat."
+        },
+        {
+          "when": "nobody tapped",
+          "then": "the monster stays as it is for this beat and loses ties",
+          "numbers": "it is still judged by its body, so a sleeping player wins one beat in four."
+        },
+        {
+          "when": "a side is hit",
+          "then": "it gets a star; a wild one with two stars pops one body smaller and its lights are yours on loan",
+          "numbers": "2 stars a body, old ones 3; house to horse 2 lights, horse to kitten 1, hill to house 5. As a kitten with two stars it sits down. Yours sits down after 3 stars and the next of three jumps in."
+        },
+        {
+          "when": "a side has few lights",
+          "then": "it has few bodies",
+          "numbers": "1 light: two bodies, so it can only alternate; 3 lights: three; 8: four. Largest body = what the lights allow and what this monster has lived for."
+        },
+        {
+          "when": "a monster has been in the ring for three beats",
+          "then": "its power may bend one beat",
+          "numbers": "once a fight for each monster, twice with all 36 memories. Two powers on the same beat make one of twelve duets."
+        },
+        {
+          "when": "a friend walks into the ring",
+          "then": "he answers too, and each right answer is a star",
+          "numbers": "up to four players; his lights may be poured into your monster."
+        },
+        {
+          "when": "people fight people or enter a cup",
+          "then": "both choose hidden and both open on the beat",
+          "numbers": "Small Cup with 3 lights each, Great Cup with 8, a rule of the week that turns something round, five wins are a belt. The game hands out equal lights and lifts the limit of what a monster can hold; own lights wait outside. Nothing can be lost."
+        }
+      ],
+      "decisions": [
+        {
+          "question": "Do I spend the power on this beat?",
+          "frequency": "once or twice a fight",
+          "options": [
+            {
+              "choice": "Now",
+              "best_when": "The right answer is forbidden because I already am it: float lets me stay, slam forbids the hill.",
+              "cost": "It is gone for the next trap."
+            },
+            {
+              "choice": "Later",
+              "best_when": "The other one still has four bodies: bolt or slow cloud are worth more when a mistake costs a hill.",
+              "cost": "I may be out before I use it."
+            }
+          ]
+        },
+        {
+          "question": "Who goes in first?",
+          "frequency": "each fight",
+          "options": [
+            {
+              "choice": "The one that lived most",
+              "best_when": "A hill or an old one: all four bodies are needed.",
+              "cost": "It is tired when the third body comes, and its three stars are gone."
+            },
+            {
+              "choice": "The kitten that needs memories",
+              "best_when": "A small wild one that can only alternate.",
+              "cost": "It has two bodies itself and has to be exact."
+            }
+          ]
+        }
+      ],
+      "evolves": {
+        "early": "Two bodies, one written fight, then wild horses that alternate; the answer is a look.",
+        "mid": "Three and four bodies, families with habits, material traits, the first powers and Muchlings with three.",
+        "late": "Hidden choice against people, a weekly rule, duets with friends, champions who learn from the last fight."
+      },
+      "mastery": "Counts what the other one still has, wastes its beats with a horse that cannot be beaten by what is left, and keeps the power for the forbidden answer.",
+      "fail_states": "Answering the old body instead of the new one loses three beats of four; the new body growls in its octave and flashes, and the third defeat by the same one ends with it moving in out of pity.",
+      "exploits": [
+        {
+          "abuse": "Beat one weak kitten again and again.",
+          "counter": "A monster remembers you for the day: it pays and trusts once, after that it only plays."
+        },
+        {
+          "abuse": "Late or forged answers.",
+          "counter": "One answer a beat, only bodies the side may have, closed by the server's clock with 150 ms of grace; the tap's own time only decides ties."
+        }
+      ]
+    },
+    {
+      "id": "friends",
+      "name": "Friends: trust, memories, the book",
+      "moscow": "must",
+      "points": 8,
+      "pillar": "kind",
+      "purpose": "The player wins a monster's trust with hands and deeds, lives first times with it, and sees both on its body and in its album.",
+      "owns": [
+        "who lives with the player, with name, material, coat",
+        "hearts of each family",
+        "the album of each friend, 36 pictures",
+        "the team of three",
+        "the book, 324 pages",
+        "which of the thirty ways has shown itself"
+      ],
+      "rules": [
+        {
+          "when": "a beaten wild one is held in its family's way, gets its Big back, or gets its favourite treat",
+          "then": "the whole family trusts the player more",
+          "numbers": "+1 heart each, so 1 to 3 at a meeting; once a day for each single monster."
+        },
+        {
+          "when": "a family's hearts are full",
+          "then": "this one comes along, certain, and every later one needs a single right holding",
+          "numbers": "by rarity: 18 families need 2 hearts, 9 shy ones 3, 9 legends 5."
+        },
+        {
+          "when": "the team does a kind of thing for the first time",
+          "then": "each of the three keeps a picture of it",
+          "numbers": "36 kinds, each counts once a monster. 3 pictures: horse, 8: house, 20: hill, about 80 minutes of doing different things."
+        },
+        {
+          "when": "a new day of the world begins",
+          "then": "signs wake in each land; one of them is a way a player there has never done",
+          "numbers": "4 signs a land every 24 minutes; three ways open in the first hour, two an hour up to hour 5, one an hour up to hour 20, the thirtieth after hour 60. A way that gave a friend rests for this player for 2 hours of play."
+        },
+        {
+          "when": "a way ends",
+          "then": "it brings a family of its row that is missing; then a known one in the material of the land one is in; then a foreign one; then a treat or a thing",
+          "numbers": "foreign ones at most 1 a real day from all ways together."
+        },
+        {
+          "when": "something is left out there: a print that fills, a bowl, a nest",
+          "then": "it is kept with the player, on any server he joins",
+          "numbers": "up to 3 marks."
+        },
+        {
+          "when": "a way has a condition that can fail",
+          "then": "it is certain at the latest after some tries",
+          "numbers": "never more than 3 tries or 3 days; the sign shows how many are left."
+        },
+        {
+          "when": "a friend of a family in a material is new",
+          "then": "its page is filled",
+          "numbers": "36 families x 9 materials = 324 pages. Twelve pages are a chapter: the player names the family and material of tomorrow's outbreak."
+        },
+        {
+          "when": "ten treats of one dish are laid out at a seam",
+          "then": "somebody of that family comes in a material the book still lacks",
+          "numbers": "certain, within 10 minutes; one lure at a time."
+        }
+      ],
+      "decisions": [
+        {
+          "question": "Keep its Big or give it back?",
+          "frequency": "after each fight",
+          "options": [
+            {
+              "choice": "Keep it",
+              "best_when": "A Hill is awake or a lake lies ahead: up to 8 lights for 90 seconds.",
+              "cost": "One heart, and that means one more meeting tomorrow."
+            },
+            {
+              "choice": "Give it back",
+              "best_when": "One heart is missing, or it is a legend you may not meet for days.",
+              "cost": "The lights you had planned with."
+            }
+          ]
+        },
+        {
+          "question": "Who are my three today?",
+          "frequency": "each session",
+          "options": [
+            {
+              "choice": "Three that need pictures",
+              "best_when": "A quiet day with new things: a dream, a race, a new land, all three get them.",
+              "cost": "They can hold little: no hill in the ring, no house at the gap."
+            },
+            {
+              "choice": "The strong old ones",
+              "best_when": "A champion, a called Hill or a dream below floor nine.",
+              "cost": "Their albums are nearly full: nobody grows today."
+            }
+          ]
+        }
+      ],
+      "evolves": {
+        "early": "Big Mama and one or two families of Toon; one picture after the other, a horse after three.",
+        "mid": "About three new families an hour, each land its four; the first legends; ways with footprints and shadows.",
+        "late": "The book: which pair, which land, which lure; albums of old friends complete, a star child."
+      },
+      "mastery": "Knows how 36 families want to be held, plans a day so that three kittens get six pictures each, and always knows the ten pages that are missing.",
+      "fail_states": "A legend that leaves is not lost: its hearts stay, its family is at home on one known floor, and the third try is certain.",
+      "exploits": [
+        {
+          "abuse": "Take the hearts of one monster all day.",
+          "counter": "Trust and pay count once a day for each single monster."
+        },
+        {
+          "abuse": "Second accounts hand over rare friends.",
+          "counter": "Gifts only of pages the giver has twice; a swap shows both bodies, takes five seconds and can be undone for a day if both agree."
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "name": "Home: the ranch on a giant's back",
+      "moscow": "must",
+      "points": 8,
+      "pillar": "toybox",
+      "purpose": "The player builds with pocketed things, shows friends their work and decides in the evening who is big while he is away.",
+      "owns": [
+        "steps 1 to 10",
+        "pieces, their places and sizes",
+        "the lights of the home",
+        "workplaces, who works there, the store",
+        "corners that visitors like",
+        "where the ranch lies today"
+      ],
+      "rules": [
+        {
+          "when": "a new family moves in or the home grows a step",
+          "then": "the home has more lights of its own",
+          "numbers": "1 for each family that lives here (36 at most, not for each friend) + 2 a step: 7 on the first evening, 56 at the end. Bodies and pieces at home cost 0, 1, 3 or 8 of them."
+        },
+        {
+          "when": "the player rides a friend to a workplace and does its work once",
+          "then": "the friend goes on doing it, online and away, at the same speed, until the store is full",
+          "numbers": "kitten 1, horse 2, house 5, hill 12 units an hour; 2 to 12 workplaces; store for 2 to 12 hours. Copier: neighbour x 2, dynamo: two neighbours x 1.5, rain: garden in half the time."
+        },
+        {
+          "when": "the store is emptied",
+          "then": "ten units are 6 pressed blocks and 0.6 treats",
+          "numbers": "chains of three at most: fetching, press, blocks; garden, oven, treats; fetching, dye tub, dyes."
+        },
+        {
+          "when": "a step is built",
+          "then": "it takes stars and units of as many lands as the step says; from step 5 on the units must be pressed blocks",
+          "numbers": "steps 2 to 10: 300, 900, 2,000, 4,000, 7,000, 11,000, 16,000, 24,000, 36,000 stars; 20 of 1, 30 of 2, 40 of 3, 50 of 4, 65 of 5, 80 of 6, 100 of 7, 125 of 8, 170 of 9 lands."
+        },
+        {
+          "when": "a pocketed thing finds its first place at home",
+          "then": "it pays once",
+          "numbers": "45 stars for each kind; standing about at home pays nothing."
+        },
+        {
+          "when": "six hours of real time have passed",
+          "then": "one to three visitors come, chosen by what stands there",
+          "numbers": "each tries one corner and leaves a gift of 10 units; whoever liked it three times stays: with eight corners about one new friend every nine hours, every second one a page the book lacks."
+        },
+        {
+          "when": "the home has step 7 and the player six land lights",
+          "then": "the hill gets up and carries the ranch to a land of the player's choice",
+          "numbers": "once a day of real time; there it can carry a piece of a server project: 3 plans a week, each 2,500 stars, 120 units and one old thing."
+        }
+      ],
+      "decisions": [
+        {
+          "question": "Who should be big tonight?",
+          "frequency": "at the end of each session",
+          "options": [
+            {
+              "choice": "The press worker as a hill",
+              "best_when": "The next step lacks blocks: 12 an hour, and the store will be full in the morning.",
+              "cost": "8 lights: the bath and the big house are small tonight, so no visitor will try them."
+            },
+            {
+              "choice": "Many small workers and a big bath",
+              "best_when": "Two visitors have liked the bath twice: tonight they may stay.",
+              "cost": "A third of the blocks."
+            }
+          ]
+        },
+        {
+          "question": "What are the stars for?",
+          "frequency": "each session",
+          "options": [
+            {
+              "choice": "The next step",
+              "best_when": "One more workplace and two lights for ever.",
+              "cost": "One to six days of stars at the later steps."
+            },
+            {
+              "choice": "A piece from a folk's shop",
+              "best_when": "The hero should look like the friends' picture; three pegs a step.",
+              "cost": "1,000 stars, a third of a server plan's price."
+            }
+          ]
+        }
+      ],
+      "evolves": {
+        "early": "Two workplaces and one house; the evening question has two answers.",
+        "mid": "Chains, corners, treats for lures; three to five things that all want to be big.",
+        "late": "56 lights for 12 workers, baths, stages and guests; the ranch lies where its eggs are needed."
+      },
+      "mastery": "Reads tomorrow's needs in the evening: blocks, treats or guests; has a layout for each; its corners bring exactly the visitors whose pages are missing.",
+      "fail_states": "A full store stops and waits, nothing spoils. A bad layout costs nothing: every piece can be put away at no loss.",
+      "exploits": [
+        {
+          "abuse": "Set the clock of the device forward.",
+          "counter": "Only the server's time counts, up to the store's hours."
+        },
+        {
+          "abuse": "Copy a neighbour's rare piece.",
+          "counter": "A piece is in the bag or in a place, never both, and only the server moves it."
+        }
+      ]
+    },
+    {
+      "id": "dreams",
+      "name": "Dreams: dungeons of three sleepers",
+      "moscow": "must",
+      "points": 8,
+      "pillar": "who",
+      "purpose": "The player lays three friends to sleep, jumps into what they dream together and goes down as far as fewer and fewer lights allow.",
+      "owns": [
+        "the open dream, its seed, floor and sleepers",
+        "the depth record",
+        "which places have been dreamt",
+        "dream things"
+      ],
+      "rules": [
+        {
+          "when": "three friends are laid to sleep",
+          "then": "the first brings the place, the second the trouble (its power gone wild), the third the wish",
+          "numbers": "24 places x 12 troubles x 12 wishes = 3,456. The nine lands at the start, one of the fifteen dream worlds with each three floors deeper."
+        },
+        {
+          "when": "a floor begins",
+          "then": "it lasts a short time, has doors in four sizes and allows only so many lights",
+          "numbers": "90 s a floor. Floors 1 and 2: 12, 3 and 4: 8, 5 and 6: 4, 7 and 8: 3, 9: 1. Floor 10 begins again with 12 and one trouble more."
+        },
+        {
+          "when": "a dream begins",
+          "then": "the player chooses any floor down to the deepest one finished, and goes on from there",
+          "numbers": "3 floors a dream, 5 from depth 6: at best 2, later 4 floors deeper each time."
+        },
+        {
+          "when": "a sleeper is called",
+          "then": "its power fills the whole dream for three seconds; when its calls are used up it wakes and is out",
+          "numbers": "8 calls as a kitten, 6 horse, 4 house, 2 hill; a hill's call reaches the whole floor."
+        },
+        {
+          "when": "nobody sleeps any more or the player wakes up",
+          "then": "the dream ends softly and everything found is kept",
+          "numbers": "one dream thing for each fulfilled wish, 110 stars a floor."
+        },
+        {
+          "when": "a dream reaches floor five",
+          "then": "who lived in it may lie at your feet in the morning, in a material you do not have",
+          "numbers": "in one dream of two while pages are missing; certain in the third. The original families (Onceling, Usling and those that follow) are dream-born and have places of their own; until they are in the game, these are the 36 families in foreign materials."
+        },
+        {
+          "when": "a sleeper has lived something",
+          "then": "it turns up in its dream",
+          "numbers": "up to three pictures from its album stand in the rooms."
+        }
+      ],
+      "decisions": [
+        {
+          "question": "In which order do they fall asleep?",
+          "frequency": "each dream",
+          "options": [
+            {
+              "choice": "The strong power second",
+              "best_when": "I know that trouble: a storm hunts tall things and I shall be small anyway.",
+              "cost": "I cannot call that power, it is the enemy."
+            },
+            {
+              "choice": "The strong power third",
+              "best_when": "I need it as a call on floor nine.",
+              "cost": "The trouble is one I do not know."
+            }
+          ]
+        },
+        {
+          "question": "How big do they sleep?",
+          "frequency": "each dream",
+          "options": [
+            {
+              "choice": "As kittens",
+              "best_when": "A deep floor: eight short calls and a dream like a toy box.",
+              "cost": "Everything in there is big for me, the ways are long."
+            },
+            {
+              "choice": "As a hill and two kittens",
+              "best_when": "One floor needs one enormous call.",
+              "cost": "Two calls and it is awake."
+            }
+          ]
+        }
+      ],
+      "evolves": {
+        "early": "Three floors, one trouble, the lights do not matter yet: the player has fewer than the floor allows.",
+        "mid": "Floor nine: one light. The rule of the first minute comes back in the dark.",
+        "late": "Two, three, four troubles at once, two sets of lights shared with a friend, places chosen for a wanted page."
+      },
+      "mastery": "Composes three sleepers for a floor it has seen: which power is worth more as a call than as a trouble; goes through floor nine with one light and two calls left.",
+      "fail_states": "A blocked door: no size left, no call left. The dream ends softly, the floor is known, and next time it begins there.",
+      "exploits": [
+        {
+          "abuse": "Jump over floors with forged messages.",
+          "counter": "20 s a floor at least, a door opens only for a body of its size, the server knows both."
+        },
+        {
+          "abuse": "One player waits at the door while three play.",
+          "counter": "Finds go to those who touched a wish or a call on that floor."
+        }
+      ]
+    },
+    {
+      "id": "hills",
+      "name": "Hills: the whole server against a mountain",
+      "moscow": "must",
+      "points": 8,
+      "pillar": "who",
+      "purpose": "Everybody rides to a waking mountain, each stands where his size is needed, and together they pull it small enough to hold.",
+      "owns": [
+        "the clock of the gong",
+        "the Hill that is awake, its phase and its lights",
+        "who helped",
+        "the Hollow",
+        "chords known",
+        "server projects"
+      ],
+      "rules": [
+        {
+          "when": "twenty minutes have passed since the last one",
+          "then": "one of 27 Hills wakes; the horizon shakes, birds rise and a pillar of light stands there for all",
+          "numbers": "5 minutes awake, then the Hollow is open for 10. Three Hills in each land."
+        },
+        {
+          "when": "it lies awake (phase 1)",
+          "then": "ear, back, belly and paw itch at the same time, each for another size",
+          "numbers": "each itch needs one body for every four players, one at least, for 10 s; alone, one after the other."
+        },
+        {
+          "when": "it laughs (phase 2, 3, 4)",
+          "then": "all pull ribbons of light out of it: it pops to a house that storms about, to a horse that must be ridden after, to a kitten that only horses catch",
+          "numbers": "60 to 75 s a phase; it holds 8 lights and 2 more for each helper; what is pulled is on loan for the Hill's time."
+        },
+        {
+          "when": "somebody helped once or more",
+          "then": "he may enter the Hollow, gets the Hill's cub with full hearts and an old thing",
+          "numbers": "500 stars, one heart of the land. The three Hills of a land have its common, its uncommon and its rare family as cubs; who has that page gets what the rule of the ways brings next."
+        },
+        {
+          "when": "a player has helped at a gong",
+          "then": "he knows how a Hill is called; with ten hearts of a land its own chord sounds",
+          "numbers": "called: 1 to 6 players, 6 to 8 minutes, 600 stars, the first time the land's light: +1 for the own pool. This is the only source of lights after the first friend."
+        },
+        {
+          "when": "everybody gives the Big back",
+          "then": "it grows, lies down and sleeps",
+          "numbers": "the lights return in ribbons within 10 s; nothing stays."
+        },
+        {
+          "when": "three plans of a week lie open",
+          "then": "players give stars, units and an old thing, and what they build stands in that land for a week",
+          "numbers": "3 plans a week on every server alike; a plan needs 60 gifts; names on the stone."
+        }
+      ],
+      "decisions": [
+        {
+          "question": "Where am I needed?",
+          "frequency": "every 10 seconds of a Hill",
+          "options": [
+            {
+              "choice": "The itch nobody stands at",
+              "best_when": "One spot is empty: no laughter before all four are held.",
+              "cost": "It may be the ear, and you came as a hill."
+            },
+            {
+              "choice": "Where my body is already right",
+              "best_when": "Seconds are left and my lights are all in the hill.",
+              "cost": "If the ear stays empty the minute is wasted for all."
+            }
+          ]
+        },
+        {
+          "question": "Go to the gong or go on?",
+          "frequency": "every 20 minutes",
+          "options": [
+            {
+              "choice": "Go",
+              "best_when": "Its cub is missing, or the land lacks one heart.",
+              "cost": "The dream or the egg waits five minutes and a leap."
+            },
+            {
+              "choice": "Stay",
+              "best_when": "This Hill's cub is home already.",
+              "cost": "No old thing for the plan of the week."
+            }
+          ]
+        }
+      ],
+      "evolves": {
+        "early": "Three lights: one keeps the ear as a kitten or rides after the horse; twenty strangers do the rest.",
+        "mid": "The chord: alone or with friends, one land after the other; four sizes are shared among few.",
+        "late": "27 characters are known, one is called for a friend's last light; the plans of the week need old things."
+      },
+      "mastery": "Sees from afar which itch will stay empty, arrives in that size, and passes eight lights to a newcomer for the last pull.",
+      "fail_states": "Too few for the four itches: the Hill waits, one itch after the other, and nobody fails; whoever comes in the last minute can still catch the kitten.",
+      "exploits": [
+        {
+          "abuse": "Stand there and wait for the prize.",
+          "counter": "Pay needs one itch held or five seconds pulled in time with the ribbon."
+        },
+        {
+          "abuse": "Pull with a program.",
+          "counter": "Pulled seconds count at most in real time, and one player at most a twentieth of the Hill."
+        }
+      ]
+    },
+    {
+      "id": "nests",
+      "name": "Nests: eggs that become what the land is made of",
+      "moscow": "must",
+      "points": 5,
+      "pillar": "body",
+      "purpose": "The player lets two friends make an egg and chooses the land in which it opens, and with it what the child is made of.",
+      "owns": [
+        "eggs, their parents and warmth",
+        "nests at home",
+        "the egg on the player's back"
+      ],
+      "rules": [
+        {
+          "when": "two friends who live here share three pictures",
+          "then": "they lay an egg",
+          "numbers": "one every 4 hours a nest, and it waits in the nest; nests: 1 at step 2, so before the second land opens; 2 at step 5, 3 at step 7, 4 at step 9."
+        },
+        {
+          "when": "an egg has been warmed",
+          "then": "it opens as a kitten of one parent's family with a coat of both",
+          "numbers": "10 minutes of play with the egg on your back in one land, or 2 hours at home in 40 units of a land."
+        },
+        {
+          "when": "it opens",
+          "then": "the land under it, or the units around it, decide the material",
+          "numbers": "one of nine; a family that is carried home to its own land gives its own page."
+        },
+        {
+          "when": "both parents' families are still missing in that material",
+          "then": "the egg knocks twice and the child is of the one the player wants",
+          "numbers": "otherwise one of the two, half and half."
+        },
+        {
+          "when": "the kitten is out",
+          "then": "it can hold nothing yet",
+          "numbers": "0 pictures: 3, 8 and 20 of them make a horse, a house, a hill; about 80 minutes at the side of old friends."
+        },
+        {
+          "when": "a lost egg hops after somebody",
+          "then": "it wants a sitter of the right size",
+          "numbers": "60 seconds of sitting; kitten eggs like a kitten, stone-heavy ones a house."
+        }
+      ],
+      "decisions": [
+        {
+          "question": "Carry it or lay it into a bed?",
+          "frequency": "each egg",
+          "options": [
+            {
+              "choice": "Carry it",
+              "best_when": "I want hearts of that land anyway; ten minutes pass by themselves.",
+              "cost": "I am bound to that land, and only one fits on my back."
+            },
+            {
+              "choice": "Lay it",
+              "best_when": "I play fifteen minutes a day or the land is far.",
+              "cost": "40 units of that land, which the next home step wants too."
+            }
+          ]
+        },
+        {
+          "question": "Which two?",
+          "frequency": "each egg",
+          "options": [
+            {
+              "choice": "A pair whose families both lack that material",
+              "best_when": "The page is certain either way.",
+              "cost": "They may not yet share three pictures: an evening together first."
+            },
+            {
+              "choice": "The rare one with a common one",
+              "best_when": "The legend's child in jelly is the wish.",
+              "cost": "Half of the eggs are the common one."
+            }
+          ]
+        }
+      ],
+      "evolves": {
+        "early": "One nest, one egg a day, and the surprise that the lagoon makes jelly.",
+        "mid": "Two nests: the land for the evening is chosen by the egg.",
+        "late": "Four nests, two eggs carried and two laid a day, the ranch itself stands in the land that is needed."
+      },
+      "mastery": "Has a pair and a land ready for each missing page and lets the walk of the ranch, the hearts and the egg fall on the same land.",
+      "fail_states": "The wrong land gives the wrong page and still a new friend; the parents lay again in four hours.",
+      "exploits": [
+        {
+          "abuse": "Fetch eggs with second accounts.",
+          "counter": "An egg can be carried by two, but it belongs to the nest it was laid in."
+        },
+        {
+          "abuse": "Leave an egg on the back overnight.",
+          "counter": "Only minutes with things done in that land count as warmth."
         }
       ]
     }
   ],
   "loops": [
     {
-      "id": "one_more_flight",
+      "id": "answer",
       "scale": "micro",
       "path": [
-        "seesaw",
-        "flight",
-        "eggs",
-        "pets"
+        "roam",
+        "big",
+        "ring",
+        "friends",
+        "big"
       ],
-      "period": "40 seconds in the first hour, 45 to 65 later",
-      "feedback": "positive",
-      "brake": "Ten times the weight costs 21 times the stars while stars of the next world are worth twice as much or a little more, so growth slows by itself; it cannot stall because every flight adds kilograms."
+      "period": "5 to 60 seconds",
+      "feedback": "negative",
+      "brake": "Whoever pours everything into one body has two kittens beside it, and a kitten or a gap stops every hill. It cannot stall: loans come home by themselves and one light is always there."
     },
     {
-      "id": "next_world",
+      "id": "land_heart",
       "scale": "session",
       "path": [
-        "pets",
-        "seesaw",
-        "worlds",
-        "flight"
+        "roam",
+        "ring",
+        "friends",
+        "hills",
+        "big"
       ],
-      "period": "10 minutes at first, 1 to 5 hours later",
+      "period": "60 to 90 minutes for a land, nine times",
       "feedback": "positive",
-      "brake": "Each floor is three to four times higher, from Deep Sky on ten times; places and seats come only at certain floors."
+      "brake": "Each land gives its light once: after the ninth there is no more. It cannot stall because everything done in a land counts for its hearts."
     },
     {
-      "id": "day",
+      "id": "evening",
       "scale": "day",
       "path": [
-        "ranch",
-        "seesaw",
-        "flight",
-        "ranch"
+        "friends",
+        "home",
+        "nests",
+        "roam"
       ],
-      "period": "one day",
-      "feedback": "negative",
-      "brake": "Morning wind, Big Mama, the pile and wishes are worth most to those who play least; the pile stops after 8 hours."
+      "period": "one day: store, visitors, eggs, walk",
+      "feedback": "positive",
+      "brake": "The home's lights grow by families, not by friends: 56 at most for 12 workplaces, baths and beds; the store stops after 2 to 12 hours."
     },
     {
-      "id": "to_the_stars",
+      "id": "deeper",
+      "scale": "session",
+      "path": [
+        "dreams",
+        "friends",
+        "home",
+        "dreams"
+      ],
+      "period": "5 to 9 minutes a dream",
+      "feedback": "negative",
+      "brake": "Every floor allows fewer lights and every ninth adds a trouble; dream things and pictures help only by giving more choice of sleepers."
+    },
+    {
+      "id": "book",
       "scale": "meta",
       "path": [
-        "pets",
-        "starbirth",
-        "seesaw",
-        "worlds"
+        "nests",
+        "friends",
+        "home",
+        "hills",
+        "nests"
       ],
-      "period": "1 to 2 hours per birth from hour 6",
+      "period": "24 chapters; the whole book after 60 to 100 hours",
       "feedback": "negative",
-      "brake": "A birth takes up to half the team's weight, and the others must outweigh the one who leaves; it cannot stall because she eats four times as well."
+      "brake": "The more pages are filled, the fewer missing ones walk past by themselves: the last ones need a chosen egg, lure or outbreak."
     }
   ],
   "interactions": [
     {
-      "a": "pets",
-      "b": "seesaw",
-      "effect": "Every star eaten moves the ruler's flag at once: ten times the team's weight is ten times the height; a pet with a new form also falls in a new rhythm, so evolving means learning the beat again."
+      "a": "big",
+      "b": "roam",
+      "effect": "A place is another place at each size: the same bridge is a roof for a kitten, a road for a horse, a step for a hill; and its things are where missing lights come from, so a player looks at a village and counts eight."
     },
     {
-      "a": "pets",
-      "b": "flight",
-      "effect": "A line's trick grows with her form, so feeding a crew pet to 1 t makes her black hole last 2 seconds longer; the shine of all pets on board multiplies the stars caught."
+      "a": "big",
+      "b": "ring",
+      "effect": "Lights are the life bar and the hand of cards at once: a hit body gives its lights to the winner, who gains a body for the next beat while the loser has one fewer to choose from."
     },
     {
-      "a": "pets",
-      "b": "eggs",
-      "effect": "A twin raises her sister's family rank, so an egg for a pet who jumps every flight is worth more than one for a pet at home; a newborn can take over the giant's bowl in the second she hatches."
+      "a": "big",
+      "b": "friends",
+      "effect": "What a friend can hold is its album: eight lights are useless without somebody who has lived 20 pictures, so a player with a full pool and a new kitten rides Big Mama and lets the kitten collect."
     },
     {
-      "a": "pets",
-      "b": "ranch",
-      "effect": "The heavier a jumper, the more she grazes, 1 to 4 points; hearts from wishes dress the pet that flies along most."
+      "a": "big",
+      "b": "home",
+      "effect": "The home has its own purse: a guest who pours one of his own lights into your sleeping monster leaves it one size bigger for the night, and it works at that size until morning."
     },
     {
-      "a": "pets",
-      "b": "starbirth",
-      "effect": "A bowl with star ranks can be swapped to another pet: the player chooses whose constellation is next and who grows up fastest."
+      "a": "big",
+      "b": "dreams",
+      "effect": "A floor takes lights away: whoever comes with a hill pops to a house at the door of floor five; loans are still possible inside, so a teacup in the dream is worth a body."
     },
     {
-      "a": "seesaw",
-      "b": "flight",
-      "effect": "A Full Beat starts the ring chain at 5, so Fever comes five rings sooner; the number of crew pets decides how many trick buttons the flight has."
+      "a": "big",
+      "b": "hills",
+      "effect": "A Hill is the one place where more than twelve lights are in the air: what is pulled out hangs over all heads, and for ten minutes every helper is a hill until all give it back together."
     },
     {
-      "a": "seesaw",
-      "b": "worlds",
-      "effect": "Places and seats are sold only where a new world opens, so every floor also changes the next launch, not only the view."
+      "a": "big",
+      "b": "nests",
+      "effect": "An egg is warmed by a sitter of its size: a hill warms all four nests of the home at once but costs eight of its lights, a kitten one egg at no cost."
     },
     {
-      "a": "seesaw",
-      "b": "starbirth",
-      "effect": "Star Birth uses the seesaw's own rule the other way round: the giant stands on the light end, and only a team that outweighs her can lift her."
+      "a": "roam",
+      "b": "ring",
+      "effect": "A fight takes place on the ground where you stand: by the river a hill splashes and hides its next body in the spray, on ice a horse's tie is lost, in high grass a kitten's pop is seen late."
     },
     {
-      "a": "seesaw",
-      "b": "together",
-      "effect": "A guest counts as much as the own heaviest pet: with one jumper that doubles the height, with six it adds a sixth."
+      "a": "roam",
+      "b": "friends",
+      "effect": "The hearts of a land decide who dares to come: at six hearts wanderers in foreign materials are at 1 in 15, and the fourth family of each land lives on the hill floor, so it is met only from the head of a hill, own or borrowed."
     },
     {
-      "a": "flight",
-      "b": "eggs",
-      "effect": "Eight glow rings on the dive raise the odds for rare and legendary by 80%, so a good pilot finds legendaries almost twice as often from the same nest."
+      "a": "roam",
+      "b": "home",
+      "effect": "Every prop out there is a building piece, and the ranch can lie down in the land: its beds then get that land's weather and its fetchers bring that land's units."
     },
     {
-      "a": "flight",
-      "b": "worlds",
-      "effect": "Rings fired at the top can push the flyer over a floor: the last ring of a climb has opened a world; each world's hazard asks for another trick."
+      "a": "roam",
+      "b": "dreams",
+      "effect": "A bolt cast by a hill in the evening makes the land's lamps burn in tonight's dream; and what is carried out of a dream (a waterfall that runs upward) opens a way in a land that has none."
     },
     {
-      "a": "flight",
-      "b": "ranch",
-      "effect": "Wishes ask for things that happen in the air, a chain of 15 or a visit to a world, so a full jar is not the only reason to steer well."
+      "a": "roam",
+      "b": "hills",
+      "effect": "The mountain you have ridden over for an hour gets up: its back was the path, and it lies down again with its head where its tail was, so the short cut over its back starts at the other end until its next gong."
     },
     {
-      "a": "flight",
-      "b": "together",
-      "effect": "In the Great Launch a ring passed by two flyers within half a second counts double, so strangers fall into formation."
+      "a": "roam",
+      "b": "nests",
+      "effect": "The ground under the egg is the answer: ten minutes in the lagoon make jelly. So the wish for a glider sends a player to Foil Fair, and the egg on the back forbids to leave it."
     },
     {
-      "a": "eggs",
-      "b": "worlds",
-      "effect": "Height sets the egg's size, the nest sets its lines: a Moon flight brings a giant egg out of the Toon nest, so low worlds stay worth a visit for the whole game."
+      "a": "ring",
+      "b": "friends",
+      "effect": "How it fought is how it wants to be held: whoever read its habit in the ring knows the touch, and losing three times to the same one makes it move in out of pity."
     },
     {
-      "a": "eggs",
-      "b": "ranch",
-      "effect": "A completed page puts that world's keepsake on the ranch, and Big Mama's daily egg is one size bigger than the player's own."
+      "a": "ring",
+      "b": "home",
+      "effect": "A stage at home is a ring: visitors watch, and the friend who won at the stage goes on teaching there, so kittens at home get the picture 'first fight' without the player."
     },
     {
-      "a": "eggs",
-      "b": "starbirth",
-      "effect": "A star egg keeps the pet's family and coats: the shine built from twins works for the newborn from her first gram."
+      "a": "ring",
+      "b": "dreams",
+      "effect": "A trouble is a power of the ring gone wild: whoever knows in the ring that slam forbids the hill knows which door of the dream will be shut."
     },
     {
-      "a": "worlds",
-      "b": "ranch",
-      "effect": "The best world sets the worth of every grazed star, so opening one shortly before a break makes the night's pile twice as high."
+      "a": "ring",
+      "b": "hills",
+      "effect": "The four phases are the circle of the ring as a landscape: the kitten in the ear beats the hill, horses catch the furious kitten; the first clash a child learned is what twenty players do together."
     },
     {
-      "a": "worlds",
-      "b": "starbirth",
-      "effect": "From the first birth on each new zone needs ten times the weight, which only ranks can feed: births and zones take turns."
+      "a": "ring",
+      "b": "nests",
+      "effect": "The land of the egg gives the trait of the fighter: a jelly Pebblet has one hit for nothing, a clay one wins every tie, so a champion that lives by ties is answered by a walk to Clay Canyon with an egg."
     },
     {
-      "a": "worlds",
-      "b": "together",
-      "effect": "The weekly course borrows a world and a sky rule, also ones the player has not reached yet: a look ahead for the price of a try."
+      "a": "friends",
+      "b": "home",
+      "effect": "Each family that moves in brings one light, so a player wins a shy beetle not for the ring but because the bath can then be a hill; and a corner that a family likes calls its relatives."
     },
     {
-      "a": "ranch",
-      "b": "starbirth",
-      "effect": "Constellations hang over the plot for all to see; the pile of a night feeds a newborn back to her old weight by breakfast."
+      "a": "friends",
+      "b": "dreams",
+      "effect": "The album is the scenery: a friend that has crossed the bridge with you dreams of that bridge, and a dream together is itself a picture for all three sleepers."
     },
     {
-      "a": "ranch",
-      "b": "together",
-      "effect": "Visitors walk between the giants, ride the seesaw and leave a sticker; the owner's skyline is the invitation."
+      "a": "friends",
+      "b": "hills",
+      "effect": "The cub knows its helper by size: pop to the body you helped with most and it climbs up, with all hearts of its family at once, so one gong can spare a shy family's three meetings."
+    },
+    {
+      "a": "friends",
+      "b": "nests",
+      "effect": "Two friends lay only when they share three pictures, so a pair is made on purpose by taking both along on a race, a leap and a swim."
+    },
+    {
+      "a": "home",
+      "b": "dreams",
+      "effect": "A bed stands somewhere: what is beside it slips into the dream (a bath makes the floor wet), and what comes out of dreams is what visitors come from far away to see."
+    },
+    {
+      "a": "home",
+      "b": "hills",
+      "effect": "The ranch lies on a Hill that is awake: when a gong sounds within its land it stands up and carries the beds, the neighbours and you there; and plans of the week are carried on its back."
+    },
+    {
+      "a": "home",
+      "b": "nests",
+      "effect": "Nests need the same lights and units as everything else: a hill in the nursery hatches for all beds in one hour instead of two, but the press stands still tonight."
+    },
+    {
+      "a": "dreams",
+      "b": "hills",
+      "effect": "A sleeping Hill dreams too: during the ten minutes of the Hollow its bubble hangs over the entrance, up to 20 players can jump into the same dream, and its trouble is as wide as the sky."
+    },
+    {
+      "a": "dreams",
+      "b": "nests",
+      "effect": "An egg laid between two sleepers hatches with the coat of the dream they had that night (looks only), and somebody who lived on floor five may be the parent of the next pair."
+    },
+    {
+      "a": "hills",
+      "b": "nests",
+      "effect": "In the Hollow lie eggs left behind by nobody knows whom; and an egg carried while the land's Hill wakes is warm at once, so carriers come to the gong too."
     }
   ]
 }

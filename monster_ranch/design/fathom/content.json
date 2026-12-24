@@ -1,770 +1,2370 @@
 {
   "sets": [
     {
-      "id": "set_worlds",
-      "what": "The nine worlds: floor, star worth, look, hazard",
-      "system": "worlds",
-      "count": 9,
-      "rule": "Each floor lies 3 to 4 times as high as the last, each star is worth 2 to 2.8 times the last; each world is one art style, one landmark, one hazard and four lines.",
+      "id": "set_sizes",
+      "what": "The four bodies",
+      "system": "big",
+      "count": 4,
+      "rule": "Cost 0, 1, 3, 8; each body about four times as tall as the last; bigger wins except that a kitten beats house and hill.",
       "rows": [
         {
           "n": 1,
-          "name": "Toon Meadows",
-          "floor_m": 0,
-          "star": 1,
-          "style": "flat colours, ink outlines, speech-bubble clouds",
-          "hazard": "Grumble clouds shove the body 6 studs aside"
+          "id": "kitten",
+          "lights": 0,
+          "studs": 2,
+          "speed": 20,
+          "beat": 1.8,
+          "beats": "house, hill"
         },
         {
           "n": 2,
-          "name": "Jelly Lagoon",
-          "floor_m": 100,
-          "star": 3,
-          "style": "clear wobbling jelly in candy colours, bubbles, light through everything",
-          "hazard": "Jelly walls bounce the body to the other side"
+          "id": "horse",
+          "lights": 1,
+          "studs": 8,
+          "speed": 60,
+          "beat": 2.0,
+          "beats": "kitten"
         },
         {
           "n": 3,
-          "name": "Clay Canyon",
-          "floor_m": 330,
-          "star": 7,
-          "style": "thumbprints, soft edges, warm studio light, 12 poses a second",
-          "hazard": "Clay lumps fall onto a shadow shown 1 second before"
+          "id": "house",
+          "lights": 3,
+          "studs": 26,
+          "speed": 36,
+          "beat": 2.2,
+          "beats": "horse"
         },
         {
           "n": 4,
-          "name": "Plush Hills",
-          "floor_m": 1000,
-          "star": 17,
-          "style": "felt, stitches, buttons, patchwork hills",
-          "hazard": "Yarn sweeps across; touched, steering is half as quick for 1 second"
-        },
-        {
-          "n": 5,
-          "name": "Foil Fair",
-          "floor_m": 3000,
-          "star": 42,
-          "style": "mirror foil, seams, confetti, fairground lamps",
-          "hazard": "Foil balloons pass a shock to the next within 6 studs"
-        },
-        {
-          "n": 6,
-          "name": "Painted Forest",
-          "floor_m": 9000,
-          "star": 108,
-          "style": "brush strokes, wet paint, paper grain",
-          "hazard": "Paint blots cover half of the picture for 2 seconds"
-        },
-        {
-          "n": 7,
-          "name": "Film City",
-          "floor_m": 30000,
-          "star": 275,
-          "style": "black and white, grain, spotlights, painted sets",
-          "hazard": "Frames go missing: things are seen 12 times a second"
-        },
-        {
-          "n": 8,
-          "name": "Fluff Peaks",
-          "floor_m": 100000,
-          "star": 701,
-          "style": "fur, wool, down, soft sun",
-          "hazard": "Fluff puffs stick on: each makes the body 20% wider, up to three"
-        },
-        {
-          "n": 9,
-          "name": "The Moon",
-          "floor_m": 400000,
-          "star": 1788,
-          "style": "grey dust, hard light, black sky, one blue ranch far below",
-          "hazard": "Meteors on straight lines, and the body drifts on"
+          "id": "hill",
+          "lights": 8,
+          "studs": 96,
+          "speed": 44,
+          "beat": 2.4,
+          "beats": "horse, house"
         }
       ]
     },
     {
-      "id": "set_lines",
-      "what": "The 36 lines: world, rarity, trick, fall time, forms",
-      "system": "pets",
-      "count": 36,
-      "rule": "Four lines per world, one of each rarity; each of the 12 tricks belongs to three lines and never twice in the same world; heavy, wide bodies fall longer.",
+      "id": "set_lands",
+      "what": "The nine lands of the Patchwork",
+      "system": "roam",
+      "count": 9,
+      "rule": "1,300 x 1,300 studs, one law of movement, four floors with one family each, three baths, three Hills, three champions, one thing Baron Most left in the wrong size, one footprint smaller than the last.",
       "rows": [
         {
           "n": 1,
-          "id": "staticat",
-          "name": "Staticat",
-          "world": "Toon Meadows",
-          "rarity": "common",
-          "trick": "bolt",
-          "fall_s": 0.55,
-          "forms": "staticat sparkitty voltpanther"
+          "id": "toon",
+          "name": "Toon Meadows",
+          "material": "ink",
+          "shape": "a dog as long as a village, curled round a lake shaped like a paw",
+          "the_hands": "change size",
+          "law": "runs on over an edge for 2 s",
+          "foreign_baths": "jelly, plush",
+          "wrong_size": "a village as small as crumbs: pour it up house by house",
+          "footprint": "a lake"
         },
         {
           "n": 2,
+          "id": "jelly",
+          "name": "Jelly Lagoon",
+          "material": "jelly",
+          "shape": "a ring with a face in it",
+          "the_hands": "the beat: who taps in time flies",
+          "law": "bounces back 70 %, never falls hard",
+          "foreign_baths": "paint, clay",
+          "wrong_size": "a teacup in the road as big as a lake: empty it, bounce on the spoon",
+          "footprint": "a tub"
+        },
+        {
+          "n": 3,
+          "id": "clay",
+          "name": "Clay Canyon",
+          "material": "clay",
+          "shape": "a snail shell winding in to a potter's wheel",
+          "the_hands": "think, then press: everything keeps the dent",
+          "law": "squeezes through 15 % of its height",
+          "foreign_baths": "jelly, film",
+          "wrong_size": "a bridge as thin as a thread that must carry a herd",
+          "footprint": "a pool"
+        },
+        {
+          "n": 4,
+          "id": "plush",
+          "name": "Plush Hills",
+          "material": "plush",
+          "shape": "a very large rabbit under a quilt",
+          "the_hands": "pull, and hold on",
+          "law": "climbs walls at 60 % speed",
+          "foreign_baths": "ink, foil",
+          "wrong_size": "a button as big as a hill plugs the valley: unscrew it as four bodies",
+          "footprint": "a puddle"
+        },
+        {
+          "n": 5,
+          "id": "foil",
+          "name": "Foil Fair",
+          "material": "foil",
+          "shape": "a fair at night",
+          "the_hands": "steer with a steady hand",
+          "law": "falls only 14 studs a second",
+          "foreign_baths": "plush, fluff",
+          "wrong_size": "a fair whose wheels are all of different size and jam",
+          "footprint": "a pond"
+        },
+        {
+          "n": 6,
+          "id": "painted",
+          "name": "Painted Forest",
+          "material": "paint",
+          "shape": "a painter's palette with a brush in the hole",
+          "the_hands": "draw: lines of paint are roads",
+          "law": "slides at 150 % on its own trail for 12 s",
+          "foreign_baths": "fluff, ink",
+          "wrong_size": "a brush as thick as a tree that a mouse painter needs back",
+          "footprint": "a plate"
+        },
+        {
+          "n": 7,
+          "id": "film",
+          "name": "Film City",
+          "material": "film",
+          "shape": "a face with a bowler hat",
+          "the_hands": "the right moment, and five seconds back",
+          "law": "jumps back 5 s every 10 s",
+          "foreign_baths": "clay, moon",
+          "wrong_size": "a film set for ants in which the main actor is a house",
+          "footprint": "a coin"
+        },
+        {
+          "n": 8,
+          "id": "fluff",
+          "name": "Fluff Peaks",
+          "material": "fluff",
+          "shape": "a bed with a cat asleep in the middle",
+          "the_hands": "be gentle: go when all breathe out",
+          "law": "is noticed at a quarter of the distance",
+          "foreign_baths": "moon, plush",
+          "wrong_size": "a snowflake as wide as a village lies on the roofs",
+          "footprint": "a pea"
+        },
+        {
+          "n": 9,
+          "id": "moon",
+          "name": "The Moon",
+          "material": "moon",
+          "shape": "a crescent with a biscuit in its arm",
+          "the_hands": "jump, and weigh",
+          "law": "jumps three times as high",
+          "foreign_baths": "film, foil",
+          "wrong_size": "an earth-rise the size of a coin: the night has no light",
+          "footprint": "a pinhead, under your own doorstep"
+        }
+      ]
+    },
+    {
+      "id": "set_materials",
+      "what": "The nine materials (STUFF in DESIGN.md)",
+      "system": "roam",
+      "count": 9,
+      "rule": "One law outdoors, one trait in the ring; nothing else differs.",
+      "rows": [
+        {
+          "n": 1,
+          "id": "ink",
+          "moves": "runs on over an edge 2 s",
+          "ring": "fights on one beat after it is out"
+        },
+        {
+          "n": 2,
+          "id": "jelly",
+          "moves": "bounces 70 %",
+          "ring": "the first hit bounces off"
+        },
+        {
+          "n": 3,
+          "id": "clay",
+          "moves": "through gaps of 15 % of its height",
+          "ring": "wins each tie"
+        },
+        {
+          "n": 4,
+          "id": "plush",
+          "moves": "climbs at 60 % speed",
+          "ring": "sticks: the other cannot swap"
+        },
+        {
+          "n": 5,
+          "id": "foil",
+          "moves": "falls 14 studs a second",
+          "ring": "is blown out of a hill's way"
+        },
+        {
+          "n": 6,
+          "id": "paint",
+          "moves": "slides at 150 % on its trail",
+          "ring": "the other slips and shows its body early"
+        },
+        {
+          "n": 7,
+          "id": "film",
+          "moves": "5 s back every 10 s",
+          "ring": "takes one beat back, once a fight"
+        },
+        {
+          "n": 8,
+          "id": "fluff",
+          "moves": "noticed at a quarter of the distance",
+          "ring": "hides its new body until late"
+        },
+        {
+          "n": 9,
+          "id": "moon",
+          "moves": "jumps three times as high",
+          "ring": "may change its mind once"
+        }
+      ]
+    },
+    {
+      "id": "set_powers",
+      "what": "The twelve powers at four sizes",
+      "system": "roam",
+      "count": 12,
+      "rule": "Kitten one thing within 20 studs, horse a line of 90, house a ring of 120, hill the whole land; one effect in the ring, one workplace, one trouble in dreams.",
+      "rows": [
+        {
+          "n": 1,
+          "id": "bolt",
+          "name": "Bolt",
+          "kitten": "Lights a lamp",
+          "horse": "Lights a row of lamps",
+          "house": "Wakes every machine around",
+          "hill": "Starts the fair",
+          "in_the_ring": "the other keeps its size for a beat",
+          "workplace": "dynamo: two neighbours x 1.5",
+          "trouble": "a storm that hunts whatever is tallest"
+        },
+        {
+          "n": 2,
+          "id": "updraft",
+          "name": "Updraft",
+          "kitten": "Lifts a leaf",
+          "horse": "Blows a path free",
+          "house": "Turns every mill around",
+          "hill": "Carries the clouds away",
+          "in_the_ring": "it comes down as a kitten",
+          "workplace": "mill: flour for the oven x 2",
+          "trouble": "wind from below: kittens fly off"
+        },
+        {
+          "n": 3,
+          "id": "copy",
+          "name": "Copycat",
+          "kitten": "Makes one thing twice",
+          "horse": "Makes a row of the same",
+          "house": "Doubles the harvest around",
+          "hill": "Repeats the last wonder of the land",
+          "in_the_ring": "the last power used is yours",
+          "workplace": "copier: neighbour x 2",
+          "trouble": "each door exists twice, one is a lie"
+        },
+        {
+          "n": 4,
+          "id": "comet",
+          "name": "Comet",
+          "kitten": "Lights a candle",
+          "horse": "Melts a way through ice",
+          "house": "Warms everything around",
+          "hill": "Turns night to day",
+          "in_the_ring": "falls in two beats on whoever is biggest",
+          "workplace": "oven: garden goods into treats",
+          "trouble": "something falls where you stood"
+        },
+        {
+          "n": 5,
+          "id": "bubble",
+          "name": "Bubble",
+          "kitten": "Carries a flower",
+          "horse": "Makes a row of steps",
+          "house": "Floats a house",
+          "hill": "Lifts the lake",
+          "in_the_ring": "one hit bounces off",
+          "workplace": "dye: units into dyes",
+          "trouble": "things float away when touched"
+        },
+        {
+          "n": 6,
+          "id": "float",
+          "name": "Float",
+          "kitten": "Lets one thing hover",
+          "horse": "Makes a bridge of air",
+          "house": "Lifts everybody around",
+          "hill": "The whole land is light",
+          "in_the_ring": "you may stay what you are",
+          "workplace": "post: gifts and swaps to friends",
+          "trouble": "nothing stays on the ground but hills"
+        },
+        {
+          "n": 7,
+          "id": "blackhole",
+          "name": "Black hole",
+          "kitten": "Pulls in a crumb",
+          "horse": "Pulls in a row of finds",
+          "house": "Gathers everything loose around",
+          "hill": "Gathers the land's lost things",
+          "in_the_ring": "loose lights come to you",
+          "workplace": "collector: brings lost things of the land",
+          "trouble": "a hole eats loose lights"
+        },
+        {
+          "n": 8,
+          "id": "slam",
+          "name": "Slam",
+          "kitten": "Rings a bell",
+          "horse": "Knocks a gate open",
+          "house": "Presses every plate around",
+          "hill": "Wakes what sleeps under the grass",
+          "in_the_ring": "next beat nobody of them is bigger than a horse",
+          "workplace": "press: units into blocks",
+          "trouble": "the ceiling comes down each ten seconds to horse height"
+        },
+        {
+          "n": 9,
+          "id": "lasso",
+          "name": "Lasso",
+          "kitten": "Fetches a hat",
+          "horse": "Pulls a cart",
+          "house": "Leads a herd",
+          "hill": "Pulls an island to the shore",
+          "in_the_ring": "another monster of the foe comes in",
+          "workplace": "fetch: brings units of the land",
+          "trouble": "a rope pulls the biggest back to the start"
+        },
+        {
+          "n": 10,
+          "id": "cloud",
+          "name": "Slow cloud",
+          "kitten": "Slows a beetle",
+          "horse": "Slows what crosses the way",
+          "house": "Rain on everything around",
+          "hill": "Weather for the whole land",
+          "in_the_ring": "a beat twice as long",
+          "workplace": "rain: garden in half the time",
+          "trouble": "everything big is slow"
+        },
+        {
+          "n": 11,
+          "id": "bloom",
+          "name": "Bloom",
+          "kitten": "Opens a flower",
+          "horse": "Grows a climbing vine",
+          "house": "Fills the garden",
+          "hill": "Spring in the whole land",
+          "in_the_ring": "one star less",
+          "workplace": "garden: grows the goods for treats",
+          "trouble": "the ways grow shut behind you"
+        },
+        {
+          "n": 12,
+          "id": "echo",
+          "name": "Echo",
+          "kitten": "Answers a cricket",
+          "horse": "Finds what is hidden ahead",
+          "house": "Calls everybody around",
+          "hill": "Every Hill of the land hums",
+          "in_the_ring": "your last hit once more",
+          "workplace": "tower: calls a family of your choice to the gate",
+          "trouble": "each noise comes back larger"
+        }
+      ]
+    },
+    {
+      "id": "set_families",
+      "what": "The 36 families",
+      "system": "friends",
+      "count": 36,
+      "rule": "Four a land, one on each floor; each power belongs to three; 18 common, 9 shy, 9 legends by hearts (2, 3, 5), never by strength; eight ways of being held, dealt in turn.",
+      "rows": [
+        {
+          "n": 1,
           "id": "budling",
           "name": "Budling",
-          "world": "Toon Meadows",
-          "rarity": "uncommon",
-          "trick": "updraft",
-          "fall_s": 0.6,
-          "forms": "budling petalhop bloomhare"
+          "bodies": "Budling / Petalhop / Bloomhare / Bloomhare as a hill",
+          "land": "Toon Meadows",
+          "home_floor": "kitten",
+          "trust": "common",
+          "hearts": 2,
+          "power": "updraft",
+          "hold": "rub"
+        },
+        {
+          "n": 2,
+          "id": "staticat",
+          "name": "Staticat",
+          "bodies": "Staticat / Sparkitty / Voltpanther / Voltpanther as a hill",
+          "land": "Toon Meadows",
+          "home_floor": "horse",
+          "trust": "common",
+          "hearts": 2,
+          "power": "bolt",
+          "hold": "lift"
         },
         {
           "n": 3,
           "id": "inklet",
           "name": "Inklet",
-          "world": "Toon Meadows",
-          "rarity": "rare",
-          "trick": "copy",
-          "fall_s": 0.7,
-          "forms": "inklet murkling inkraken"
+          "bodies": "Inklet / Murkling / Inkraken / Inkraken as a hill",
+          "land": "Toon Meadows",
+          "home_floor": "house",
+          "trust": "shy",
+          "hearts": 3,
+          "power": "copy",
+          "hold": "hum"
         },
         {
           "n": 4,
           "id": "cometkit",
           "name": "Cometkit",
-          "world": "Toon Meadows",
-          "rarity": "legendary",
-          "trick": "comet",
-          "fall_s": 0.55,
-          "forms": "cometkit meteorlynx supernova"
+          "bodies": "Cometkit / Meteorlynx / Supernova / Supernova as a hill",
+          "land": "Toon Meadows",
+          "home_floor": "hill",
+          "trust": "legend",
+          "hearts": 5,
+          "power": "comet",
+          "hold": "scratch"
         },
         {
           "n": 5,
           "id": "bubblin",
           "name": "Bubblin",
-          "world": "Jelly Lagoon",
-          "rarity": "common",
-          "trick": "bubble",
-          "fall_s": 0.65,
-          "forms": "bubblin brinelotl tsunamander"
+          "bodies": "Bubblin / Brinelotl / Tsunamander / Tsunamander as a hill",
+          "land": "Jelly Lagoon",
+          "home_floor": "kitten",
+          "trust": "common",
+          "hearts": 2,
+          "power": "bubble",
+          "hold": "tickle"
         },
         {
           "n": 6,
           "id": "jellow",
           "name": "Jellow",
-          "world": "Jelly Lagoon",
-          "rarity": "uncommon",
-          "trick": "float",
-          "fall_s": 0.75,
-          "forms": "jellow glimmerjel voltmedusa"
+          "bodies": "Jellow / Glimmerjel / Voltmedusa / Voltmedusa as a hill",
+          "land": "Jelly Lagoon",
+          "home_floor": "horse",
+          "trust": "common",
+          "hearts": 2,
+          "power": "float",
+          "hold": "rub"
         },
         {
           "n": 7,
-          "id": "tempestray",
-          "name": "Tempestray",
-          "world": "Jelly Lagoon",
-          "rarity": "rare",
-          "trick": "bolt",
-          "fall_s": 0.8,
-          "forms": "tempestray squallwing maelstromray"
+          "id": "gulperling",
+          "name": "Gulperling",
+          "bodies": "Gulperling / Lurefang / Trenchmaw / Trenchmaw as a hill",
+          "land": "Jelly Lagoon",
+          "home_floor": "house",
+          "trust": "legend",
+          "hearts": 5,
+          "power": "blackhole",
+          "hold": "lift"
         },
         {
           "n": 8,
-          "id": "gulperling",
-          "name": "Gulperling",
-          "world": "Jelly Lagoon",
-          "rarity": "legendary",
-          "trick": "blackhole",
-          "fall_s": 0.75,
-          "forms": "gulperling lurefang trenchmaw"
+          "id": "tempestray",
+          "name": "Tempestray",
+          "bodies": "Tempestray / Squallwing / Maelstrom Ray / Maelstrom Ray as a hill",
+          "land": "Jelly Lagoon",
+          "home_floor": "hill",
+          "trust": "shy",
+          "hearts": 3,
+          "power": "bolt",
+          "hold": "hum"
         },
         {
           "n": 9,
-          "id": "pebblet",
-          "name": "Pebblet",
-          "world": "Clay Canyon",
-          "rarity": "common",
-          "trick": "slam",
-          "fall_s": 0.85,
-          "forms": "pebblet cragrump boulderback"
+          "id": "scarabit",
+          "name": "Scarabit",
+          "bodies": "Scarabit / Sunscarab / Pharaoh Beetle / Pharaoh Beetle as a hill",
+          "land": "Clay Canyon",
+          "home_floor": "kitten",
+          "trust": "legend",
+          "hearts": 5,
+          "power": "comet",
+          "hold": "rock"
         },
         {
           "n": 10,
           "id": "mudpuff",
           "name": "Mudpuff",
-          "world": "Clay Canyon",
-          "rarity": "uncommon",
-          "trick": "lasso",
-          "fall_s": 0.65,
-          "forms": "mudpuff bogtoad mireback"
+          "bodies": "Mudpuff / Bogtoad / Mireback / Mireback as a hill",
+          "land": "Clay Canyon",
+          "home_floor": "horse",
+          "trust": "common",
+          "hearts": 2,
+          "power": "lasso",
+          "hold": "tickle"
         },
         {
           "n": 11,
           "id": "castlet",
           "name": "Castlet",
-          "world": "Clay Canyon",
-          "rarity": "rare",
-          "trick": "bubble",
-          "fall_s": 0.85,
-          "forms": "castlet turretsnail citadelsnail"
+          "bodies": "Castlet / Turretsnail / Citadelsnail / Citadelsnail as a hill",
+          "land": "Clay Canyon",
+          "home_floor": "house",
+          "trust": "shy",
+          "hearts": 3,
+          "power": "bubble",
+          "hold": "rub"
         },
         {
           "n": 12,
-          "id": "scarabit",
-          "name": "Scarabit",
-          "world": "Clay Canyon",
-          "rarity": "legendary",
-          "trick": "comet",
-          "fall_s": 0.7,
-          "forms": "scarabit sunscarab pharaohbeetle"
+          "id": "pebblet",
+          "name": "Pebblet",
+          "bodies": "Pebblet / Cragrump / Boulderback / Boulderback as a hill",
+          "land": "Clay Canyon",
+          "home_floor": "hill",
+          "trust": "common",
+          "hearts": 2,
+          "power": "slam",
+          "hold": "lift"
         },
         {
           "n": 13,
           "id": "mochibun",
           "name": "Mochibun",
-          "world": "Plush Hills",
-          "rarity": "common",
-          "trick": "cloud",
-          "fall_s": 0.6,
-          "forms": "mochibun mooncrest jadehare"
+          "bodies": "Mochibun / Mooncrest / Jadehare / Jadehare as a hill",
+          "land": "Plush Hills",
+          "home_floor": "kitten",
+          "trust": "common",
+          "hearts": 2,
+          "power": "cloud",
+          "hold": "look"
         },
         {
           "n": 14,
-          "id": "pengling",
-          "name": "Pengling",
-          "world": "Plush Hills",
-          "rarity": "uncommon",
-          "trick": "updraft",
-          "fall_s": 0.7,
-          "forms": "pengling floeglider emperorfloe"
+          "id": "tinselkit",
+          "name": "Tinselkit",
+          "bodies": "Tinselkit / Garlandfox / Yuletail / Yuletail as a hill",
+          "land": "Plush Hills",
+          "home_floor": "horse",
+          "trust": "legend",
+          "hearts": 5,
+          "power": "echo",
+          "hold": "rock"
         },
         {
           "n": 15,
-          "id": "drizzlet",
-          "name": "Drizzlet",
-          "world": "Plush Hills",
-          "rarity": "rare",
-          "trick": "bloom",
-          "fall_s": 0.8,
-          "forms": "drizzlet rainpuff nimbuff"
+          "id": "pengling",
+          "name": "Pengling",
+          "bodies": "Pengling / Floeglider / Emperor Floe / Emperor Floe as a hill",
+          "land": "Plush Hills",
+          "home_floor": "house",
+          "trust": "common",
+          "hearts": 2,
+          "power": "updraft",
+          "hold": "tickle"
         },
         {
           "n": 16,
-          "id": "tinselkit",
-          "name": "Tinselkit",
-          "world": "Plush Hills",
-          "rarity": "legendary",
-          "trick": "echo",
-          "fall_s": 0.55,
-          "forms": "tinselkit garlandfox yuletail"
+          "id": "drizzlet",
+          "name": "Drizzlet",
+          "bodies": "Drizzlet / Rainpuff / Nimbuff / Nimbuff as a hill",
+          "land": "Plush Hills",
+          "home_floor": "hill",
+          "trust": "shy",
+          "hearts": 3,
+          "power": "bloom",
+          "hold": "rub"
         },
         {
           "n": 17,
-          "id": "nullkit",
-          "name": "Nullkit",
-          "world": "Foil Fair",
-          "rarity": "common",
-          "trick": "blackhole",
-          "fall_s": 0.55,
-          "forms": "nullkit voidlynx eventidelynx"
+          "id": "lodebug",
+          "name": "Lodebug",
+          "bodies": "Lodebug / Ferrobeetle / Magnetitan / Magnetitan as a hill",
+          "land": "Foil Fair",
+          "home_floor": "kitten",
+          "trust": "common",
+          "hearts": 2,
+          "power": "lasso",
+          "hold": "still"
         },
         {
           "n": 18,
-          "id": "lodebug",
-          "name": "Lodebug",
-          "world": "Foil Fair",
-          "rarity": "uncommon",
-          "trick": "lasso",
-          "fall_s": 0.7,
-          "forms": "lodebug ferrobeetle magnetitan"
+          "id": "brassling",
+          "name": "Brassling",
+          "bodies": "Brassling / Clockfox / Brassrunner / Brassrunner as a hill",
+          "land": "Foil Fair",
+          "home_floor": "horse",
+          "trust": "shy",
+          "hearts": 3,
+          "power": "cloud",
+          "hold": "look"
         },
         {
           "n": 19,
-          "id": "brassling",
-          "name": "Brassling",
-          "world": "Foil Fair",
-          "rarity": "rare",
-          "trick": "cloud",
-          "fall_s": 0.6,
-          "forms": "brassling clockfox brassrunner"
+          "id": "nullkit",
+          "name": "Nullkit",
+          "bodies": "Nullkit / Voidlynx / Eventide Lynx / Eventide Lynx as a hill",
+          "land": "Foil Fair",
+          "home_floor": "house",
+          "trust": "common",
+          "hearts": 2,
+          "power": "blackhole",
+          "hold": "rock"
         },
         {
           "n": 20,
           "id": "lanternling",
           "name": "Lanternling",
-          "world": "Foil Fair",
-          "rarity": "legendary",
-          "trick": "comet",
-          "fall_s": 0.65,
-          "forms": "lanternling lanternwyrm lanterndragon"
+          "bodies": "Lanternling / Lanternwyrm / Lantern Dragon / Lantern Dragon as a hill",
+          "land": "Foil Fair",
+          "home_floor": "hill",
+          "trust": "legend",
+          "hearts": 5,
+          "power": "comet",
+          "hold": "tickle"
         },
         {
           "n": 21,
-          "id": "mossbun",
-          "name": "Mossbun",
-          "world": "Painted Forest",
-          "rarity": "common",
-          "trick": "bloom",
-          "fall_s": 0.6,
-          "forms": "mossbun clovermane thornbuck"
+          "id": "silklet",
+          "name": "Silklet",
+          "bodies": "Silklet / Silkwing / Jadelumen / Jadelumen as a hill",
+          "land": "Painted Forest",
+          "home_floor": "kitten",
+          "trust": "common",
+          "hearts": 2,
+          "power": "float",
+          "hold": "scratch"
         },
         {
           "n": 22,
-          "id": "silklet",
-          "name": "Silklet",
-          "world": "Painted Forest",
-          "rarity": "uncommon",
-          "trick": "float",
-          "fall_s": 0.9,
-          "forms": "silklet silkwing jadelumen"
+          "id": "mossbun",
+          "name": "Mossbun",
+          "bodies": "Mossbun / Clovermane / Thornbuck / Thornbuck as a hill",
+          "land": "Painted Forest",
+          "home_floor": "horse",
+          "trust": "common",
+          "hearts": 2,
+          "power": "bloom",
+          "hold": "still"
         },
         {
           "n": 23,
-          "id": "prismite",
-          "name": "Prismite",
-          "world": "Painted Forest",
-          "rarity": "rare",
-          "trick": "echo",
-          "fall_s": 0.85,
-          "forms": "prismite crystallum radiolith"
+          "id": "aurowl",
+          "name": "Aurowl",
+          "bodies": "Aurowl / Glimmerowl / Aurora Sage / Aurora Sage as a hill",
+          "land": "Painted Forest",
+          "home_floor": "house",
+          "trust": "legend",
+          "hearts": 5,
+          "power": "copy",
+          "hold": "look"
         },
         {
           "n": 24,
-          "id": "aurowl",
-          "name": "Aurowl",
-          "world": "Painted Forest",
-          "rarity": "legendary",
-          "trick": "copy",
-          "fall_s": 0.8,
-          "forms": "aurowl glimmerowl aurorasage"
+          "id": "prismite",
+          "name": "Prismite",
+          "bodies": "Prismite / Crystallum / Radiolith / Radiolith as a hill",
+          "land": "Painted Forest",
+          "home_floor": "hill",
+          "trust": "shy",
+          "hearts": 3,
+          "power": "echo",
+          "hold": "rock"
         },
         {
           "n": 25,
           "id": "batterfly",
           "name": "Batterfly",
-          "world": "Film City",
-          "rarity": "common",
-          "trick": "echo",
-          "fall_s": 0.75,
-          "forms": "batterfly duskflutter nightreaper"
+          "bodies": "Batterfly / Duskflutter / Nightreaper / Nightreaper as a hill",
+          "land": "Film City",
+          "home_floor": "kitten",
+          "trust": "common",
+          "hearts": 2,
+          "power": "echo",
+          "hold": "hum"
         },
         {
           "n": 26,
           "id": "boolet",
           "name": "Boolet",
-          "world": "Film City",
-          "rarity": "uncommon",
-          "trick": "bubble",
-          "fall_s": 0.9,
-          "forms": "boolet hauntlet moonhaunt"
+          "bodies": "Boolet / Hauntlet / Moonhaunt / Moonhaunt as a hill",
+          "land": "Film City",
+          "home_floor": "horse",
+          "trust": "common",
+          "hearts": 2,
+          "power": "bubble",
+          "hold": "scratch"
         },
         {
           "n": 27,
-          "id": "wyrmlet",
-          "name": "Wyrmlet",
-          "world": "Film City",
-          "rarity": "rare",
-          "trick": "slam",
-          "fall_s": 0.65,
-          "forms": "wyrmlet ashwyrm umbralwyrm"
+          "id": "eclipsette",
+          "name": "Eclipsette",
+          "bodies": "Eclipsette / Umbravolt / Eclipsior / Eclipsior as a hill",
+          "land": "Film City",
+          "home_floor": "house",
+          "trust": "legend",
+          "hearts": 5,
+          "power": "bolt",
+          "hold": "still"
         },
         {
           "n": 28,
-          "id": "eclipsette",
-          "name": "Eclipsette",
-          "world": "Film City",
-          "rarity": "legendary",
-          "trick": "bolt",
-          "fall_s": 0.8,
-          "forms": "eclipsette umbravolt eclipsior"
+          "id": "wyrmlet",
+          "name": "Wyrmlet",
+          "bodies": "Wyrmlet / Ashwyrm / Umbral Wyrm / Umbral Wyrm as a hill",
+          "land": "Film City",
+          "home_floor": "hill",
+          "trust": "shy",
+          "hearts": 3,
+          "power": "slam",
+          "hold": "look"
         },
         {
           "n": 29,
-          "id": "cindlet",
-          "name": "Cindlet",
-          "world": "Fluff Peaks",
-          "rarity": "common",
-          "trick": "updraft",
-          "fall_s": 0.55,
-          "forms": "cindlet kindlefox blazefang"
+          "id": "frostfly",
+          "name": "Frostfly",
+          "bodies": "Frostfly / Icewing / Aurorawing / Aurorawing as a hill",
+          "land": "Fluff Peaks",
+          "home_floor": "kitten",
+          "trust": "shy",
+          "hearts": 3,
+          "power": "cloud",
+          "hold": "lift"
         },
         {
           "n": 30,
-          "id": "yetikit",
-          "name": "Yetikit",
-          "world": "Fluff Peaks",
-          "rarity": "uncommon",
-          "trick": "slam",
-          "fall_s": 0.85,
-          "forms": "yetikit snowbrute avalancheyeti"
+          "id": "cindlet",
+          "name": "Cindlet",
+          "bodies": "Cindlet / Kindlefox / Blazefang / Blazefang as a hill",
+          "land": "Fluff Peaks",
+          "home_floor": "horse",
+          "trust": "common",
+          "hearts": 2,
+          "power": "updraft",
+          "hold": "hum"
         },
         {
           "n": 31,
-          "id": "frostfly",
-          "name": "Frostfly",
-          "world": "Fluff Peaks",
-          "rarity": "rare",
-          "trick": "cloud",
-          "fall_s": 0.8,
-          "forms": "frostfly icewing aurorawing"
+          "id": "yetikit",
+          "name": "Yetikit",
+          "bodies": "Yetikit / Snowbrute / Avalanche Yeti / Avalanche Yeti as a hill",
+          "land": "Fluff Peaks",
+          "home_floor": "house",
+          "trust": "common",
+          "hearts": 2,
+          "power": "slam",
+          "hold": "scratch"
         },
         {
           "n": 32,
           "id": "floelet",
           "name": "Floelet",
-          "world": "Fluff Peaks",
-          "rarity": "legendary",
-          "trick": "float",
-          "fall_s": 0.75,
-          "forms": "floelet rimecoil frostleviathan"
+          "bodies": "Floelet / Rimecoil / Frost Leviathan / Frost Leviathan as a hill",
+          "land": "Fluff Peaks",
+          "home_floor": "hill",
+          "trust": "legend",
+          "hearts": 5,
+          "power": "float",
+          "hold": "still"
         },
         {
           "n": 33,
-          "id": "gravitoad",
-          "name": "Gravitoad",
-          "world": "The Moon",
-          "rarity": "common",
-          "trick": "blackhole",
-          "fall_s": 0.65,
-          "forms": "gravitoad singulatoad eventhorizon"
+          "id": "twinklet",
+          "name": "Twinklet",
+          "bodies": "Twinklet / Starlop / Constellhare / Constellhare as a hill",
+          "land": "The Moon",
+          "home_floor": "kitten",
+          "trust": "common",
+          "hearts": 2,
+          "power": "bloom",
+          "hold": "rub"
         },
         {
           "n": 34,
-          "id": "twinklet",
-          "name": "Twinklet",
-          "world": "The Moon",
-          "rarity": "uncommon",
-          "trick": "bloom",
-          "fall_s": 0.6,
-          "forms": "twinklet starlop constellhare"
+          "id": "gravitoad",
+          "name": "Gravitoad",
+          "bodies": "Gravitoad / Singulatoad / Event Horizon / Event Horizon as a hill",
+          "land": "The Moon",
+          "home_floor": "horse",
+          "trust": "common",
+          "hearts": 2,
+          "power": "blackhole",
+          "hold": "lift"
         },
         {
           "n": 35,
-          "id": "orbiton",
-          "name": "Orbiton",
-          "world": "The Moon",
-          "rarity": "rare",
-          "trick": "lasso",
-          "fall_s": 0.85,
-          "forms": "orbiton asterock planetitan"
+          "id": "dawnling",
+          "name": "Dawnling",
+          "bodies": "Dawnling / Aurelle / Daybreak Seraph / Daybreak Seraph as a hill",
+          "land": "The Moon",
+          "home_floor": "house",
+          "trust": "legend",
+          "hearts": 5,
+          "power": "copy",
+          "hold": "hum"
         },
         {
           "n": 36,
-          "id": "dawnling",
-          "name": "Dawnling",
-          "world": "The Moon",
-          "rarity": "legendary",
-          "trick": "copy",
-          "fall_s": 0.8,
-          "forms": "dawnling aurelle daybreakseraph"
+          "id": "orbiton",
+          "name": "Orbiton",
+          "bodies": "Orbiton / Asterock / Planetitan / Planetitan as a hill",
+          "land": "The Moon",
+          "home_floor": "hill",
+          "trust": "shy",
+          "hearts": 3,
+          "power": "lasso",
+          "hold": "scratch"
         }
       ]
     },
     {
-      "id": "set_tricks",
-      "what": "The 12 tricks at strengths 1 to 4",
-      "system": "flight",
-      "count": 12,
-      "rule": "Each trick touches one thing of the climb: speed, stars, rings, hazards or another trick; strength n adds a fixed step.",
+      "id": "set_ways",
+      "what": "The thirty ways to a friend",
+      "system": "friends",
+      "count": 30,
+      "rule": "Sign, act, when it opens, who is big, and when it is certain. Worked out in design/wild/WAYS.md.",
       "rows": [
         {
           "n": 1,
-          "name": "Bolt",
-          "does": "The pet pulls you along the ring line for 1.2/1.6/2.0/2.4 s; every ring and star on it is caught, hazards burst"
+          "id": "giveBack",
+          "system_of_the_game": "hold",
+          "sign": "It sits in your hands after a fight",
+          "act": "Hold it right and give its Big back",
+          "opens": "0 h",
+          "who_is_big": "small, and you give",
+          "certain": "full hearts, 1 to 4 meetings"
         },
         {
           "n": 2,
-          "name": "Updraft",
-          "does": "Counts at once as 2/3/4/5 rings"
+          "id": "cub",
+          "system_of_the_game": "hills",
+          "sign": "A Hill has shrunk to a kitten",
+          "act": "Help while the server wakes a Hill",
+          "opens": "first gong",
+          "who_is_big": "the size you helped with",
+          "certain": "three right sizes or 10 s of pulling"
         },
         {
           "n": 3,
-          "name": "Copy",
-          "does": "Repeats the last other trick at its own strength; alone it gives 1.5/2/2.5/3 s of Echo"
+          "id": "visitor",
+          "system_of_the_game": "home",
+          "sign": "Somebody stands at the gate and looks",
+          "act": "Build what it likes; the third time it stays",
+          "opens": "step 3",
+          "who_is_big": "the corner it likes at its size",
+          "certain": "third liked thing"
         },
         {
           "n": 4,
-          "name": "Comet",
-          "does": "2/2.5/3/3.5 s of Fever at once"
+          "id": "nest",
+          "system_of_the_game": "nests",
+          "sign": "Two friends sleep side by side",
+          "act": "Hatch their egg: the land decides its stuff",
+          "opens": "first nest",
+          "who_is_big": "the sitter",
+          "certain": "always"
         },
         {
           "n": 5,
-          "name": "Bubble",
-          "does": "Swallows the next 1/2/3/4 hazards within 8 s; each leaves 3 stars"
+          "id": "lostEgg",
+          "system_of_the_game": "nests",
+          "sign": "An egg hops after you",
+          "act": "Sit on it in the right size",
+          "opens": "2 h",
+          "who_is_big": "the size the egg asks for",
+          "certain": "fourth right sitting"
         },
         {
           "n": 6,
-          "name": "Float",
-          "does": "Rings are 1.6/1.8/2/2.2 times as wide for 4 s"
+          "id": "stowaway",
+          "system_of_the_game": "home",
+          "sign": "Your giant scratches itself",
+          "act": "Bath day: look through its fur",
+          "opens": "8 lights",
+          "who_is_big": "giant big, you a kitten in her fur",
+          "certain": "three lands without a bath"
         },
         {
           "n": 7,
-          "name": "Black hole",
-          "does": "Pulls in all stars of the window for 2/2.6/3.2/3.8 s"
+          "id": "hiccups",
+          "system_of_the_game": "tasks",
+          "sign": "It hiccups and cannot stop",
+          "act": "Grow big behind it",
+          "opens": "0 h",
+          "who_is_big": "kitten behind it, then two sizes up",
+          "certain": "third fright"
         },
         {
           "n": 8,
-          "name": "Slam",
-          "does": "Bursts all hazards ahead for 2/2.6/3.2/3.8 s; each turns into 2 stars"
+          "id": "missingNote",
+          "system_of_the_game": "home",
+          "sign": "A chord of your band lacks a note",
+          "act": "Let it join in",
+          "opens": "6 h",
+          "who_is_big": "the size that sings the missing octave",
+          "certain": "after six tries it shows"
         },
         {
           "n": 9,
-          "name": "Lasso",
-          "does": "The next 2/3/4/5 rings are caught from anywhere"
+          "id": "shadow",
+          "system_of_the_game": "wild",
+          "sign": "A shadow at sunset without an owner",
+          "act": "Give it somebody to belong to",
+          "opens": "12 h, sunset",
+          "who_is_big": "friends set to fill the shadow",
+          "certain": "fourth try or third sunset"
         },
         {
           "n": 10,
-          "name": "Cloud",
-          "does": "The climb runs at half speed for 2/2.6/3.2/3.8 s"
+          "id": "pity",
+          "system_of_the_game": "ring",
+          "sign": "It has beaten you three times",
+          "act": "Lose to the same one three times",
+          "opens": "5 h",
+          "who_is_big": "the body that it beats: lose cleverly",
+          "certain": "three lost beats"
         },
         {
           "n": 11,
-          "name": "Bloom",
-          "does": "Stars of the next 2/2.6/3.2/3.8 s are worth twice as much"
+          "id": "carriedOff",
+          "system_of_the_game": "tasks",
+          "sign": "It picks you up as its pet",
+          "act": "Play along until it sleeps",
+          "opens": "13 h",
+          "who_is_big": "kitten; once big",
+          "certain": "five wishes"
         },
         {
           "n": 12,
-          "name": "Echo",
-          "does": "A mirrored twin catches on the other side for 3/3.7/4.4/5.1 s"
+          "id": "plank",
+          "system_of_the_game": "tasks",
+          "sign": "It sits on the other end of a plank",
+          "act": "Balance until it slides over",
+          "opens": "10 h",
+          "who_is_big": "equal weight on both ends",
+          "certain": "fourth try"
+        },
+        {
+          "n": 13,
+          "id": "breathingHouse",
+          "system_of_the_game": "land",
+          "sign": "A house that breathes",
+          "act": "Take its Big out and it stands there",
+          "opens": "1 h",
+          "who_is_big": "the house: take its lights",
+          "certain": "third row"
+        },
+        {
+          "n": 14,
+          "id": "extraLamp",
+          "system_of_the_game": "home",
+          "sign": "One lamp too many at home",
+          "act": "Find the one you did not build",
+          "opens": "14 h, 20 pieces",
+          "who_is_big": "the lamps: one giggles",
+          "certain": "third shake"
+        },
+        {
+          "n": 15,
+          "id": "hatThief",
+          "system_of_the_game": "tasks",
+          "sign": "Your hat is gone",
+          "act": "Follow it into its den, as a kitten",
+          "opens": "16 h",
+          "who_is_big": "kitten in the den",
+          "certain": "the hat that fits"
+        },
+        {
+          "n": 16,
+          "id": "extraPlayer",
+          "system_of_the_game": "folk",
+          "sign": "Somebody wears your clothes",
+          "act": "Find out who is one too many",
+          "opens": "15 h",
+          "who_is_big": "it copies your size a second late",
+          "certain": "third try"
+        },
+        {
+          "n": 17,
+          "id": "onYourBack",
+          "system_of_the_game": "wild",
+          "sign": "Others laugh behind your back",
+          "act": "Ask a friend what sits there",
+          "opens": "19 h",
+          "who_is_big": "two sizes down shake it off",
+          "certain": "always"
+        },
+        {
+          "n": 18,
+          "id": "puddle",
+          "system_of_the_game": "wild",
+          "sign": "A puddle of Big in the evening",
+          "act": "Leave it overnight: somebody drank it",
+          "opens": "end of the first evening",
+          "who_is_big": "one of your lights stays in the bowl while you are away",
+          "certain": "first time, then every third"
+        },
+        {
+          "n": 19,
+          "id": "dreamer",
+          "system_of_the_game": "dreams",
+          "sign": "Somebody lies at your feet in the morning",
+          "act": "Meet it in a dream and wake up kindly",
+          "opens": "first dream",
+          "who_is_big": "as small as the floor allowed",
+          "certain": "third time"
+        },
+        {
+          "n": 20,
+          "id": "exchange",
+          "system_of_the_game": "friends",
+          "sign": "Two monsters swap homes for a day",
+          "act": "Lend one; the guest may ask to stay",
+          "opens": "20 h",
+          "who_is_big": "the size of the one you lent",
+          "certain": "third day"
+        },
+        {
+          "n": 21,
+          "id": "twinEgg",
+          "system_of_the_game": "nests",
+          "sign": "An egg too heavy for one",
+          "act": "Carry it together",
+          "opens": "5 h",
+          "who_is_big": "both carriers equally tall",
+          "certain": "in the nest"
+        },
+        {
+          "n": 22,
+          "id": "lostBaby",
+          "system_of_the_game": "wild",
+          "sign": "A baby runs after your hill",
+          "act": "Be its mother until you find her",
+          "opens": "8 lights",
+          "who_is_big": "your hill: it takes you for its mother",
+          "certain": "at the herd"
+        },
+        {
+          "n": 23,
+          "id": "herd",
+          "system_of_the_game": "tasks",
+          "sign": "A herd stands at the water",
+          "act": "Lead it across as a bridge",
+          "opens": "4 h",
+          "who_is_big": "one size bigger than the herd",
+          "certain": "second herd"
+        },
+        {
+          "n": 24,
+          "id": "freed",
+          "system_of_the_game": "folk",
+          "sign": "A Muchling carries a bag that moves",
+          "act": "Beat him and open it",
+          "opens": "3 h",
+          "who_is_big": "team of three, then kitten, horse or house for the knot",
+          "certain": "ring won"
+        },
+        {
+          "n": 25,
+          "id": "cork",
+          "system_of_the_game": "tasks",
+          "sign": "A giant is stuck in a burrow",
+          "act": "Pull it out; look who sat behind it",
+          "opens": "9 h",
+          "who_is_big": "house pulls, a set kitten tickles",
+          "certain": "with the pop"
+        },
+        {
+          "n": 26,
+          "id": "race",
+          "system_of_the_game": "tasks",
+          "sign": "It scrapes its foot and looks at you",
+          "act": "Be faster",
+          "opens": "11 h",
+          "who_is_big": "one size for each short cut",
+          "certain": "fifth race"
+        },
+        {
+          "n": 27,
+          "id": "footprint",
+          "system_of_the_game": "story",
+          "sign": "A footprint full of rain",
+          "act": "Come back tomorrow",
+          "opens": "7 h, first own hill",
+          "who_is_big": "the print's size, then a kitten",
+          "certain": "first pond of each size"
+        },
+        {
+          "n": 28,
+          "id": "photo",
+          "system_of_the_game": "story",
+          "sign": "A stranger in your photo",
+          "act": "Go back to where you took it",
+          "opens": "18 h",
+          "who_is_big": "the size of the outline",
+          "certain": "third photo"
+        },
+        {
+          "n": 29,
+          "id": "yawn",
+          "system_of_the_game": "wild",
+          "sign": "One that never sleeps",
+          "act": "Pass a yawn along until it reaches it",
+          "opens": "17 h, night",
+          "who_is_big": "each sleeper wants the next size",
+          "certain": "when it arrives"
+        },
+        {
+          "n": 30,
+          "id": "starChild",
+          "system_of_the_game": "friends",
+          "sign": "An old giant of yours looks at the stars",
+          "act": "Let it go, and wait",
+          "opens": "after 60 h",
+          "who_is_big": "the launch: as big as you can make it",
+          "certain": "once for each full album"
         }
       ]
     },
     {
-      "id": "set_rules",
-      "what": "The eight sky rules of Deep Sky",
-      "system": "worlds",
-      "count": 8,
-      "rule": "Each rule changes exactly one thing the player has learned; medals for 50, 70 and 85% of a course's stars under it.",
+      "id": "set_activities",
+      "what": "Sixty things to do",
+      "system": "roam",
+      "count": 60,
+      "rule": "Each needs a size, a material or a power in its own way; eight shared behaviours and one table row; 90 stars an active minute, 40 a calm one at home, 100 and half a heart for a problem put right. The same place pays again after 24 minutes.",
       "rows": [
         {
           "n": 1,
-          "name": "Night Sky",
-          "does": "Dark except for a cone of light 60 studs ahead; stars glow faintly"
+          "name": "Boo",
+          "does": "Sneak up as a kitten, pop big behind a wild one: it jumps, giggles and drops its snack.",
+          "time": "15 s"
         },
         {
           "n": 2,
-          "name": "Upside Down",
-          "does": "The picture stands on its head and left is right"
+          "name": "Mouse hole",
+          "does": "Crawl in as a kitten; your lights are your lamps, and there are never enough.",
+          "time": "45 to 90 s"
         },
         {
           "n": 3,
-          "name": "Heavy Air",
-          "does": "The body answers twice as late, stars hang twice as close together"
+          "name": "Living bridge",
+          "does": "Lie down across the gap and let the others walk over you.",
+          "time": "60 s"
         },
         {
           "n": 4,
-          "name": "Storm Season",
-          "does": "Columns of lightning, shown 0.8 s before; every dive has a weather cell"
+          "name": "Steam cork",
+          "does": "Sit on the steaming hole: light ones fly, heavy ones plug it and the steam comes out next door.",
+          "time": "40 s"
         },
         {
           "n": 5,
-          "name": "No Ceiling",
-          "does": "Rings have no 25% limit; the climb goes on until the third missed ring, 60 s at most"
+          "name": "Snore organ",
+          "does": "Every sleeper snores one note: change their sizes until the tune is right.",
+          "time": "45 s"
         },
         {
           "n": 6,
-          "name": "Twin Planks",
-          "does": "Two flyers side by side follow one thumb, mirrored"
+          "name": "Look-out",
+          "does": "Borrow the Big of the village, stand up as a hill, find three moving things before the lights fly home.",
+          "time": "90 s"
         },
         {
           "n": 7,
-          "name": "Tiny Planet",
-          "does": "The window is a ring around a small planet: left out is right in"
+          "name": "Honest scales",
+          "does": "A customer, a crooked pair of scales: make it level with things and friends.",
+          "time": "60 s"
         },
         {
           "n": 8,
-          "name": "Tide",
-          "does": "Every 6 seconds the whole window swings 8 studs to one side"
-        }
-      ]
-    },
-    {
-      "id": "set_coats",
-      "what": "The ten charges of eggs and their coats",
-      "system": "eggs",
-      "count": 10,
-      "rule": "Each charge belongs to one weather; the forecast shows the next three; every line can wear every coat.",
-      "rows": [
-        {
-          "n": 1,
-          "name": "Thunder",
-          "weather": "thunderstorm"
-        },
-        {
-          "n": 2,
-          "name": "Frost",
-          "weather": "snowfall"
-        },
-        {
-          "n": 3,
-          "name": "Rainbow",
-          "weather": "sun after rain"
-        },
-        {
-          "n": 4,
-          "name": "Golden",
-          "weather": "golden hour"
-        },
-        {
-          "n": 5,
-          "name": "Shadow",
-          "weather": "eclipse"
-        },
-        {
-          "n": 6,
-          "name": "Candy",
-          "weather": "sugar drizzle"
-        },
-        {
-          "n": 7,
-          "name": "Comet",
-          "weather": "meteor shower"
-        },
-        {
-          "n": 8,
-          "name": "Aurora",
-          "weather": "northern lights"
+          "name": "Through the keyhole",
+          "does": "The sofa is too big for the door: take its Big out, carry both inside, put it back.",
+          "time": "75 s"
         },
         {
           "n": 9,
-          "name": "Ember",
-          "weather": "ash wind"
+          "name": "Downhill",
+          "does": "Start as a hill and roll; every bump knocks off a light, and at the bottom a kitten lies in your arms.",
+          "time": "90 s"
         },
         {
           "n": 10,
-          "name": "Prism",
-          "weather": "the last ten minutes of each day"
+          "name": "Wrong-size picture",
+          "does": "Make the kitten look bigger than the hill.",
+          "time": "60 s"
+        },
+        {
+          "n": 11,
+          "name": "Copy the rock",
+          "does": "The rock growls a row of sizes; give it back on the beat.",
+          "time": "40 s"
+        },
+        {
+          "n": 12,
+          "name": "Sneeze",
+          "does": "Tickle a sleeping hill's nose as a kitten; then stay small and fly, or be a house and stand.",
+          "time": "45 s"
+        },
+        {
+          "n": 13,
+          "name": "Lamp lighter",
+          "does": "The bigger you are, the further your power reaches: wake every lamp, but not the baby beside it.",
+          "time": "60 s"
+        },
+        {
+          "n": 14,
+          "name": "Wet run",
+          "does": "Jump into the bath and reach the place that needs this stuff before you are dry.",
+          "time": "2 min"
+        },
+        {
+          "n": 15,
+          "name": "Five seconds ago",
+          "does": "Film takes you back to where you were: be big over there, then be small over here.",
+          "time": "60 s"
+        },
+        {
+          "n": 16,
+          "name": "Muchling dash",
+          "does": "He runs with a full bag: horse on the road, kitten through the hole, house over the wall.",
+          "time": "90 s"
+        },
+        {
+          "n": 17,
+          "name": "Bedtime",
+          "does": "Somebody sleeps in the middle of the road: shrink it, carry it home, grow it back, and do not wake it.",
+          "time": "90 s"
+        },
+        {
+          "n": 18,
+          "name": "Parcel throw",
+          "does": "A parcel, a seesaw, a cross on a roof: who jumps, and how big is the parcel?",
+          "time": "45 s"
+        },
+        {
+          "n": 19,
+          "name": "Pancake sumo",
+          "does": "Two on a buttery pancake: big ones shove and slip, small ones dodge.",
+          "time": "60 s, best of three"
+        },
+        {
+          "n": 20,
+          "name": "Thin ice",
+          "does": "Ice carries a kitten for ever, a horse three seconds, a house one: get the things off the lake.",
+          "time": "90 s"
+        },
+        {
+          "n": 21,
+          "name": "Four-gate race",
+          "does": "Gates in four sizes: be the right body in time.",
+          "time": "3 min"
+        },
+        {
+          "n": 22,
+          "name": "Herd crossing",
+          "does": "A herd follows whoever is one size bigger, and runs from whoever is two sizes bigger.",
+          "time": "5 min"
+        },
+        {
+          "n": 23,
+          "name": "Any-size hide and seek",
+          "does": "Hide as a mushroom among mushrooms or as a hill among hills.",
+          "time": "4 min"
+        },
+        {
+          "n": 24,
+          "name": "Floor is soup",
+          "does": "The soup rises: put everybody's Big into one tower of friends and climb it.",
+          "time": "3 min"
+        },
+        {
+          "n": 25,
+          "name": "Hot Big",
+          "does": "Whoever holds the ball of light grows and scores, and whoever holds it at the sneeze flies away.",
+          "time": "3 min"
+        },
+        {
+          "n": 26,
+          "name": "Kaiju matinee",
+          "does": "One is the hill in the cardboard suit, the others save the tram as kittens; roles change every minute.",
+          "time": "5 min"
+        },
+        {
+          "n": 27,
+          "name": "Giant's bath",
+          "does": "Kittens are the sponges, a horse brings water, a house is the shower.",
+          "time": "4 min"
+        },
+        {
+          "n": 28,
+          "name": "The thorn",
+          "does": "A hill limps: climb from the toe to the thorn and pull.",
+          "time": "7 min"
+        },
+        {
+          "n": 29,
+          "name": "Wrong-size kitchen",
+          "does": "The guest shows a dish and a size: one pea as big as a house, please.",
+          "time": "3 min"
+        },
+        {
+          "n": 30,
+          "name": "Relay of lights",
+          "does": "Every lap needs another size, and the baton is the Big itself.",
+          "time": "4 min"
+        },
+        {
+          "n": 31,
+          "name": "Sock football",
+          "does": "Eight lights for each team: one hill in the goal, or everybody a horse?",
+          "time": "4 min"
+        },
+        {
+          "n": 32,
+          "name": "Night light",
+          "does": "Shy shadows want into the warm nest; they do not pass a light. Where do yours go?",
+          "time": "5 min"
+        },
+        {
+          "n": 33,
+          "name": "Storm kites",
+          "does": "Your foil friend flies on a rope: small means up and wild, big means down and steady.",
+          "time": "4 min"
+        },
+        {
+          "n": 34,
+          "name": "Grass safari",
+          "does": "Families do things they never do when somebody big is near.",
+          "time": "4 min"
+        },
+        {
+          "n": 35,
+          "name": "Octave band",
+          "does": "Every friend is an instrument, its size is the octave: change sizes while the song plays.",
+          "time": "3 min"
+        },
+        {
+          "n": 36,
+          "name": "Machine doctor",
+          "does": "The wheel stands still: it needs a kitten inside, a horse at the belt and a house at the lever, at once.",
+          "time": "5 min"
+        },
+        {
+          "n": 37,
+          "name": "Colouring in",
+          "does": "Wet with paint you slide, and your size is the brush.",
+          "time": "3 min"
+        },
+        {
+          "n": 38,
+          "name": "Moon bounce",
+          "does": "Go up small, come down big: the harder you land, the higher the next one.",
+          "time": "3 min"
+        },
+        {
+          "n": 39,
+          "name": "River works",
+          "does": "Bring the river back into the dry valley.",
+          "time": "12 min"
+        },
+        {
+          "n": 40,
+          "name": "Dusk giant",
+          "does": "A giant out of a dream comes over the horizon with its world on its back, and wants to play.",
+          "time": "15 min"
+        },
+        {
+          "n": 41,
+          "name": "Footprint trail",
+          "does": "Stand in the print with the same body, and the next one lights up.",
+          "time": "12 min"
+        },
+        {
+          "n": 42,
+          "name": "Night watch",
+          "does": "One walks in the dream, the other sits by the fire and changes the size of the sleepers.",
+          "time": "10 min"
+        },
+        {
+          "n": 43,
+          "name": "Hill raft",
+          "does": "A hill floats on its back, and you live on its belly for a while.",
+          "time": "15 min"
+        },
+        {
+          "n": 44,
+          "name": "The village under the doorstep",
+          "does": "Furnish a street for the smallest ones, with things you took the Big out of.",
+          "time": "10 to 20 min"
+        },
+        {
+          "n": 45,
+          "name": "The hill's breakfast",
+          "does": "It woke up hungry and wants a pancake as wide as a pond.",
+          "time": "10 min"
+        },
+        {
+          "n": 46,
+          "name": "The suction train",
+          "does": "Baron Most carries off the Big of a whole village: stop it, get in, pull the plug.",
+          "time": "12 min"
+        },
+        {
+          "n": 47,
+          "name": "Cup evening",
+          "does": "Everybody rings everybody once, with the same lights and nothing to lose.",
+          "time": "15 min"
+        },
+        {
+          "n": 48,
+          "name": "Lost Halls",
+          "does": "Every door keeps the lights it took until you are out again.",
+          "time": "15 min"
+        },
+        {
+          "n": 49,
+          "name": "The long walk",
+          "does": "Bring a sleepy giant through nine lands to the sea of stars.",
+          "time": "60 min, about 6 min a land"
+        },
+        {
+          "n": 50,
+          "name": "All for one",
+          "does": "Whoever passes warms the same kitten with a light; at the end she is taller than the clouds.",
+          "time": "60 min"
+        },
+        {
+          "n": 51,
+          "name": "Three lights, nine lands",
+          "does": "Cross the whole Patchwork with three lights and without borrowing.",
+          "time": "60 min, with rests"
+        },
+        {
+          "n": 52,
+          "name": "Raising the house",
+          "does": "With friends' lights you can lift what nobody lifts alone.",
+          "time": "60 min"
+        },
+        {
+          "n": 53,
+          "name": "Night shift",
+          "does": "Before you go: who shall be big at home tonight?",
+          "time": "20 s, then up to 12 h"
+        },
+        {
+          "n": 54,
+          "name": "One light left burning",
+          "does": "Put one of your lights into a friend's monster; it stays there until you are back.",
+          "time": "30 s"
+        },
+        {
+          "n": 55,
+          "name": "The traveller",
+          "does": "Pack a snack, choose a size, wave: postcards come.",
+          "time": "20 s, then 2 to 8 h"
+        },
+        {
+          "n": 56,
+          "name": "Slow seed",
+          "does": "Lend a seed one light of the home; it grows as long as the light shines.",
+          "time": "10 s, then 1 to 3 days"
+        },
+        {
+          "n": 57,
+          "name": "First times",
+          "does": "The album shows what you two have never done: go and do it.",
+          "time": "3 to 10 min each, for weeks"
+        },
+        {
+          "n": 58,
+          "name": "Big sister",
+          "does": "Lend one of your grown friends to somebody who is new.",
+          "time": "15 min together, then a day"
+        },
+        {
+          "n": 59,
+          "name": "The great patch",
+          "does": "A hole in the seam of the world, and all servers sew it together.",
+          "time": "a few minutes, for about a week"
+        },
+        {
+          "n": 60,
+          "name": "Moving day",
+          "does": "Your ranch gets up and walks to another land.",
+          "time": "30 s, then 4 h of walking"
+        }
+      ]
+    },
+    {
+      "id": "set_memories",
+      "what": "The 36 kinds of first times",
+      "system": "friends",
+      "count": 36,
+      "rule": "Each counts once a monster; 3 hold a horse, 8 a house, 20 a hill.",
+      "rows": [
+        {
+          "n": 1,
+          "id": "bridge",
+          "picture": "First bridge"
+        },
+        {
+          "n": 2,
+          "id": "jump",
+          "picture": "First leap over a gap"
+        },
+        {
+          "n": 3,
+          "id": "swim",
+          "picture": "First swim"
+        },
+        {
+          "n": 4,
+          "id": "view",
+          "picture": "First far view as a hill"
+        },
+        {
+          "n": 5,
+          "id": "grass",
+          "picture": "First walk under the grass"
+        },
+        {
+          "n": 6,
+          "id": "bath",
+          "picture": "First bath in another stuff"
+        },
+        {
+          "n": 7,
+          "id": "land",
+          "picture": "First new land"
+        },
+        {
+          "n": 8,
+          "id": "rain",
+          "picture": "First rain together"
+        },
+        {
+          "n": 9,
+          "id": "night",
+          "picture": "First night under the stars"
+        },
+        {
+          "n": 10,
+          "id": "pour",
+          "picture": "First Big for a thing"
+        },
+        {
+          "n": 11,
+          "id": "borrow",
+          "picture": "First borrowed lights"
+        },
+        {
+          "n": 12,
+          "id": "fight",
+          "picture": "First fight"
+        },
+        {
+          "n": 13,
+          "id": "giant",
+          "picture": "First tickled giant"
+        },
+        {
+          "n": 14,
+          "id": "duet",
+          "picture": "First duet"
+        },
+        {
+          "n": 15,
+          "id": "rescue",
+          "picture": "First time it saved a friend"
+        },
+        {
+          "n": 16,
+          "id": "friend",
+          "picture": "First friend it brought home"
+        },
+        {
+          "n": 17,
+          "id": "snack",
+          "picture": "Favourite snack"
+        },
+        {
+          "n": 18,
+          "id": "power",
+          "picture": "First trick out in the world"
+        },
+        {
+          "n": 19,
+          "id": "house",
+          "picture": "First thing you built"
+        },
+        {
+          "n": 20,
+          "id": "nap",
+          "picture": "First nap at home"
+        },
+        {
+          "n": 21,
+          "id": "visitor",
+          "picture": "First visitor"
+        },
+        {
+          "n": 22,
+          "id": "work",
+          "picture": "First work"
+        },
+        {
+          "n": 23,
+          "id": "hill",
+          "picture": "First Hill"
+        },
+        {
+          "n": 24,
+          "id": "hollow",
+          "picture": "First Hollow"
+        },
+        {
+          "n": 25,
+          "id": "dream",
+          "picture": "First dream"
+        },
+        {
+          "n": 26,
+          "id": "deep",
+          "picture": "First dream five floors deep"
+        },
+        {
+          "n": 27,
+          "id": "egg",
+          "picture": "First egg"
+        },
+        {
+          "n": 28,
+          "id": "race",
+          "picture": "First race"
+        },
+        {
+          "n": 29,
+          "id": "hole",
+          "picture": "First mouse hole"
+        },
+        {
+          "n": 30,
+          "id": "gap",
+          "picture": "First problem put right"
+        },
+        {
+          "n": 31,
+          "id": "herd",
+          "picture": "First herd led home"
+        },
+        {
+          "n": 32,
+          "id": "rival",
+          "picture": "First rival"
+        },
+        {
+          "n": 33,
+          "id": "cup",
+          "picture": "First cup"
+        },
+        {
+          "n": 34,
+          "id": "seesaw",
+          "picture": "First seesaw"
+        },
+        {
+          "n": 35,
+          "id": "print",
+          "picture": "First footprint"
+        },
+        {
+          "n": 36,
+          "id": "photo",
+          "picture": "First photo"
+        }
+      ]
+    },
+    {
+      "id": "set_holds",
+      "what": "The eight touch games",
+      "system": "friends",
+      "count": 8,
+      "rule": "One gesture of 3 to 8 seconds, shown by posture; the wrong one makes it look away for a second.",
+      "rows": [
+        {
+          "n": 1,
+          "id": "rub",
+          "shows": "lies on its back",
+          "hand": "slow circles on the belly"
+        },
+        {
+          "n": 2,
+          "id": "scratch",
+          "shows": "tilts one ear",
+          "hand": "short strokes behind it"
+        },
+        {
+          "n": 3,
+          "id": "rock",
+          "shows": "curls up",
+          "hand": "sway left and right on its breath"
+        },
+        {
+          "n": 4,
+          "id": "lift",
+          "shows": "stretches its paws up",
+          "hand": "slide up and hold for two seconds"
+        },
+        {
+          "n": 5,
+          "id": "still",
+          "shows": "freezes, big eyes",
+          "hand": "no touch for three seconds"
+        },
+        {
+          "n": 6,
+          "id": "tickle",
+          "shows": "hides its feet",
+          "hand": "quick taps where it hides them"
+        },
+        {
+          "n": 7,
+          "id": "hum",
+          "shows": "moves its throat",
+          "hand": "hold as long as its note"
+        },
+        {
+          "n": 8,
+          "id": "look",
+          "shows": "is shy, looks aside",
+          "hand": "turn the camera away until it comes"
+        }
+      ]
+    },
+    {
+      "id": "set_props",
+      "what": "Things that can be changed and pocketed",
+      "system": "roam",
+      "count": 600,
+      "rule": "A finished prop with one of four natural sizes; at each other size it is another thing; a new one stands after 60 seconds.",
+      "rows": [
+        {
+          "n": 1,
+          "thing": "teacup",
+          "kitten": "pocket",
+          "horse": "bath for a kitten",
+          "house": "pool",
+          "hill": "lake with a handle"
+        },
+        {
+          "n": 2,
+          "thing": "mushroom house",
+          "kitten": "pocket",
+          "horse": "stool",
+          "house": "home for you",
+          "hill": "look-out"
+        },
+        {
+          "n": 600,
+          "thing": "spoon",
+          "kitten": "pocket",
+          "horse": "bridge for kittens",
+          "house": "slide",
+          "hill": "ramp for leaps"
+        }
+      ]
+    },
+    {
+      "id": "set_problems",
+      "what": "Things of the wrong size",
+      "system": "roam",
+      "count": 8,
+      "rule": "Kind x size x material x power, dealt by the day's seed; a solver proves three answers before it is placed.",
+      "rows": [
+        {
+          "n": 1,
+          "kind": "gap",
+          "size": "house as a bridge",
+          "material": "foil glides, moon jumps",
+          "power": "float, bubble"
+        },
+        {
+          "n": 2,
+          "kind": "wall",
+          "size": "hill steps over",
+          "material": "plush climbs, jelly bounces",
+          "power": "bloom's vine, updraft"
+        },
+        {
+          "n": 3,
+          "kind": "plate",
+          "size": "the weight it shows",
+          "material": "clay flows over all of it",
+          "power": "slam"
+        },
+        {
+          "n": 4,
+          "kind": "plug",
+          "size": "shrink it, or be a kitten beside it",
+          "material": "clay squeezes past",
+          "power": "lasso, black hole"
+        },
+        {
+          "n": 5,
+          "kind": "balance",
+          "size": "equal bodies on both ends",
+          "material": "paint slides to the middle",
+          "power": "slow cloud"
+        },
+        {
+          "n": 6,
+          "kind": "flock",
+          "size": "horse drives, house blocks",
+          "material": "fluff comes close unnoticed",
+          "power": "echo calls"
+        },
+        {
+          "n": 7,
+          "kind": "noise",
+          "size": "kitten creeps in",
+          "material": "film goes back before the noise",
+          "power": "bubble round it"
+        },
+        {
+          "n": 8,
+          "kind": "light",
+          "size": "hill moves the cloud",
+          "material": "moon reaches the lamp",
+          "power": "bolt, comet"
+        }
+      ]
+    },
+    {
+      "id": "set_steps",
+      "what": "The ten steps of the home",
+      "system": "home",
+      "count": 10,
+      "rule": "Units grow by half, lands by one, stars follow the list; from step 5 on in pressed blocks.",
+      "rows": [
+        {
+          "n": 1,
+          "stars": 0,
+          "units": "-",
+          "paid_in": "raw units",
+          "workplaces": 2,
+          "store_hours": 2,
+          "pieces": 40,
+          "home_lights_with_all_36": "36 + 2",
+          "nests": ""
+        },
+        {
+          "n": 2,
+          "stars": 300,
+          "units": "20 of 1 lands",
+          "paid_in": "raw units",
+          "workplaces": 3,
+          "store_hours": 3,
+          "pieces": 60,
+          "home_lights_with_all_36": "36 + 4",
+          "nests": 1
+        },
+        {
+          "n": 3,
+          "stars": 900,
+          "units": "30 of 2 lands",
+          "paid_in": "raw units",
+          "workplaces": 4,
+          "store_hours": 4,
+          "pieces": 80,
+          "home_lights_with_all_36": "36 + 6",
+          "nests": ""
+        },
+        {
+          "n": 4,
+          "stars": 2000,
+          "units": "40 of 3 lands",
+          "paid_in": "raw units",
+          "workplaces": 5,
+          "store_hours": 5,
+          "pieces": 110,
+          "home_lights_with_all_36": "36 + 8",
+          "nests": ""
+        },
+        {
+          "n": 5,
+          "stars": 4000,
+          "units": "50 of 4 lands",
+          "paid_in": "pressed blocks",
+          "workplaces": 6,
+          "store_hours": 6,
+          "pieces": 140,
+          "home_lights_with_all_36": "36 + 10",
+          "nests": 2
+        },
+        {
+          "n": 6,
+          "stars": 7000,
+          "units": "65 of 5 lands",
+          "paid_in": "pressed blocks",
+          "workplaces": 7,
+          "store_hours": 7,
+          "pieces": 170,
+          "home_lights_with_all_36": "36 + 12",
+          "nests": ""
+        },
+        {
+          "n": 7,
+          "stars": 11000,
+          "units": "80 of 6 lands",
+          "paid_in": "pressed blocks",
+          "workplaces": 8,
+          "store_hours": 8,
+          "pieces": 200,
+          "home_lights_with_all_36": "36 + 14",
+          "nests": 3
+        },
+        {
+          "n": 8,
+          "stars": 16000,
+          "units": "100 of 7 lands",
+          "paid_in": "pressed blocks",
+          "workplaces": 9,
+          "store_hours": 9,
+          "pieces": 230,
+          "home_lights_with_all_36": "36 + 16",
+          "nests": ""
+        },
+        {
+          "n": 9,
+          "stars": 24000,
+          "units": "125 of 8 lands",
+          "paid_in": "pressed blocks",
+          "workplaces": 10,
+          "store_hours": 10,
+          "pieces": 260,
+          "home_lights_with_all_36": "36 + 18",
+          "nests": 4
+        },
+        {
+          "n": 10,
+          "stars": 36000,
+          "units": "170 of 9 lands",
+          "paid_in": "pressed blocks",
+          "workplaces": 12,
+          "store_hours": 12,
+          "pieces": 300,
+          "home_lights_with_all_36": "36 + 20",
+          "nests": ""
+        }
+      ]
+    },
+    {
+      "id": "set_corners",
+      "what": "Ranch toys and corners for visitors",
+      "system": "home",
+      "count": 12,
+      "rule": "Each is a toy at four sizes and calls the families whose way of playing it is; 5 placed things, 600 stars, from the third on one dream thing.",
+      "rows": [
+        {
+          "n": 1,
+          "id": "trampoline",
+          "calls": "jelly, moon"
+        },
+        {
+          "n": 2,
+          "id": "slide",
+          "calls": "paint, ink"
+        },
+        {
+          "n": 3,
+          "id": "mudbath",
+          "calls": "clay"
+        },
+        {
+          "n": 4,
+          "id": "racegate",
+          "calls": "families of the horse floor"
+        },
+        {
+          "n": 8,
+          "id": "stage",
+          "calls": "whoever likes to be seen, ring visitors"
+        },
+        {
+          "n": 12,
+          "id": "giantsbath",
+          "calls": "stowaways, families of the hill floor"
+        }
+      ]
+    },
+    {
+      "id": "set_places",
+      "what": "Places a dream can have",
+      "system": "dreams",
+      "count": 24,
+      "rule": "The first sleeper's family has a fixed list of three; the nine lands from the start, one dream world more with each three floors of depth.",
+      "rows": [
+        {
+          "n": 1,
+          "place": "Toon Meadows",
+          "opens": "start"
+        },
+        {
+          "n": 2,
+          "place": "Jelly Lagoon",
+          "opens": "start"
+        },
+        {
+          "n": 3,
+          "place": "Clay Canyon",
+          "opens": "start"
+        },
+        {
+          "n": 4,
+          "place": "Plush Hills",
+          "opens": "start"
+        },
+        {
+          "n": 5,
+          "place": "Foil Fair",
+          "opens": "start"
+        },
+        {
+          "n": 6,
+          "place": "Painted Forest",
+          "opens": "start"
+        },
+        {
+          "n": 7,
+          "place": "Film City",
+          "opens": "start"
+        },
+        {
+          "n": 8,
+          "place": "Fluff Peaks",
+          "opens": "start"
+        },
+        {
+          "n": 9,
+          "place": "The Moon",
+          "opens": "start"
+        },
+        {
+          "n": 10,
+          "place": "Blossom Shrine",
+          "opens": "floor 3"
+        },
+        {
+          "n": 11,
+          "place": "Kaiju Bay",
+          "opens": "floor 6"
+        },
+        {
+          "n": 12,
+          "place": "Neon Stage",
+          "opens": "floor 9"
+        },
+        {
+          "n": 13,
+          "place": "Comic City",
+          "opens": "floor 12"
+        },
+        {
+          "n": 14,
+          "place": "Temple of the Winds",
+          "opens": "floor 15"
+        },
+        {
+          "n": 15,
+          "place": "Lost Halls",
+          "opens": "floor 18"
+        },
+        {
+          "n": 16,
+          "place": "Sugar Kingdom",
+          "opens": "floor 21"
+        },
+        {
+          "n": 17,
+          "place": "Toy Room",
+          "opens": "floor 24"
+        },
+        {
+          "n": 18,
+          "place": "Dragon Castles",
+          "opens": "floor 27"
+        },
+        {
+          "n": 19,
+          "place": "Robot Hangar",
+          "opens": "floor 30"
+        },
+        {
+          "n": 20,
+          "place": "Pirate Sky",
+          "opens": "floor 33"
+        },
+        {
+          "n": 21,
+          "place": "Pixel Land",
+          "opens": "floor 36"
+        },
+        {
+          "n": 22,
+          "place": "Block Meadow",
+          "opens": "floor 39"
+        },
+        {
+          "n": 23,
+          "place": "Star Academy",
+          "opens": "floor 42"
+        },
+        {
+          "n": 24,
+          "place": "Midnight Sea",
+          "opens": "floor 45"
         }
       ]
     },
     {
       "id": "set_wishes",
-      "what": "Kinds of wishes",
-      "system": "ranch",
+      "what": "Wishes of the third sleeper",
+      "system": "dreams",
       "count": 12,
-      "rule": "A wish names one thing that happens within a single flight or on the ranch within a minute, and fits what the player has opened.",
+      "rule": "One for each power's three families; fulfilled on the last floor of a dream; each wants two sizes one after the other.",
       "rows": [
         {
           "n": 1,
-          "name": "Fly along"
+          "wish": "find my sock",
+          "sizes": "kitten in the drawer, house to lift the bed"
         },
         {
           "n": 2,
-          "name": "Visit my home world"
+          "wish": "make the king laugh",
+          "sizes": "kitten under his robe, hill for his echo"
         },
         {
           "n": 3,
-          "name": "A Full Beat"
+          "wish": "carry me to the moon",
+          "sizes": "hill, then horse on the rope"
         },
         {
           "n": 4,
-          "name": "A chain of 15"
+          "wish": "be louder than the storm",
+          "sizes": "hill"
         },
         {
           "n": 5,
-          "name": "Two Fevers in one climb"
+          "wish": "count the sheep",
+          "sizes": "horse, then kitten among them"
         },
         {
           "n": 6,
-          "name": "Seven glow rings"
+          "wish": "hold my hand",
+          "sizes": "the size of the hand, which shrinks"
         },
         {
           "n": 7,
-          "name": "A Bullseye landing"
+          "wish": "tidy up",
+          "sizes": "house to push, kitten for the corners"
         },
         {
           "n": 8,
-          "name": "A duet with my sister"
+          "wish": "hide me",
+          "sizes": "house, then kitten"
         },
         {
           "n": 9,
-          "name": "Pat me for a while"
+          "wish": "who is under my bed?",
+          "sizes": "kitten"
         },
         {
           "n": 10,
-          "name": "Jump first"
+          "wish": "be on time for the train",
+          "sizes": "horse"
         },
         {
           "n": 11,
-          "name": "An egg out of a storm"
+          "wish": "cook for a giant",
+          "sizes": "hill to stir, kitten to taste"
         },
         {
           "n": 12,
-          "name": "Fly alone and high"
+          "wish": "let me win",
+          "sizes": "one size smaller than it"
         }
       ]
     },
     {
-      "id": "set_keepsakes",
-      "what": "Keepsakes for complete pages",
-      "system": "ranch",
-      "count": 9,
-      "rule": "One toy per world that does something when tapped.",
+      "id": "set_hills",
+      "what": "The 27 Hills",
+      "system": "hills",
+      "count": 27,
+      "rule": "Three a land; same four phases, one thing only this one does, and as cubs the common, the uncommon and the rare family of the land.",
       "rows": [
         {
           "n": 1,
-          "name": "Speech-bubble machine",
-          "world": "Toon Meadows"
-        },
-        {
-          "n": 2,
-          "name": "Jelly trampoline",
-          "world": "Jelly Lagoon"
-        },
-        {
-          "n": 3,
-          "name": "Potter's wheel",
-          "world": "Clay Canyon"
+          "land": "Toon Meadows",
+          "hill": "the sausage dog",
+          "only": "so long that head and tail itch in two villages",
+          "cub": "one of Toon's three"
         },
         {
           "n": 4,
-          "name": "Patchwork tent",
-          "world": "Plush Hills"
+          "land": "Jelly Lagoon",
+          "hill": "the pudding that is an island",
+          "only": "everybody on its back bounces in one beat",
+          "cub": "one of the lagoon's three"
         },
         {
-          "n": 5,
-          "name": "Balloon carousel",
-          "world": "Foil Fair"
+          "n": 14,
+          "land": "Foil Fair",
+          "hill": "the balloon nobody tied up",
+          "only": "rises 60 studs while it laughs",
+          "cub": "one of the fair's three"
         },
         {
-          "n": 6,
-          "name": "Easel that paints the ranch",
-          "world": "Painted Forest"
-        },
-        {
-          "n": 7,
-          "name": "Drive-in screen",
-          "world": "Film City"
-        },
-        {
-          "n": 8,
-          "name": "Giant pillow",
-          "world": "Fluff Peaks"
-        },
-        {
-          "n": 9,
-          "name": "Moon buggy",
-          "world": "The Moon"
+          "n": 27,
+          "land": "The Moon",
+          "hill": "the crater with eyelids",
+          "only": "jumps out of its own hole",
+          "cub": "one of the Moon's three"
         }
       ]
     },
     {
-      "id": "set_phrases",
-      "what": "Course phrases of 2 to 3 seconds",
-      "system": "flight",
-      "count": 48,
-      "rule": "Phrase = a ring shape (line, wave, spiral, zigzag, split), a star shape beside or across it and 0 to 3 hazards by world; difficulty 1 to 6 sets the largest step between two rings (6 to 18 studs).",
+      "id": "set_phases",
+      "what": "Phases of a waking Hill",
+      "system": "hills",
+      "count": 4,
+      "rule": "The largest body it can hold drops by one each phase, and with it the size that is needed.",
       "rows": [
         {
           "n": 1,
-          "name": "Warm-up line",
-          "rings": "straight, 3",
-          "stars": "between them",
-          "difficulty": 1
+          "body": "hill",
+          "s": 75,
+          "needs": "kitten at the ear, horse at the paw, house at the back, hill at the belly"
         },
         {
           "n": 2,
-          "name": "Lazy wave",
-          "rings": "sine 8 studs, 3",
-          "stars": "on the inside of each bend",
-          "difficulty": 2
+          "body": "house",
+          "s": 75,
+          "needs": "kittens under it, a hill to stop it"
         },
         {
           "n": 3,
-          "name": "The fork",
-          "rings": "left, 3",
-          "stars": "right, 10",
-          "difficulty": 3
+          "body": "horse",
+          "s": 75,
+          "needs": "houses across its way, horses behind it"
+        },
+        {
+          "n": 4,
+          "body": "kitten",
+          "s": 75,
+          "needs": "horses"
+        }
+      ]
+    },
+    {
+      "id": "set_champions",
+      "what": "Champions",
+      "system": "ring",
+      "count": 27,
+      "rule": "Three a land at 4, 6 and 8 hearts: the first has a habit one can see, the second a material trait, the third remembers your last fight.",
+      "rows": [
+        {
+          "n": 1,
+          "land": "Toon Meadows",
+          "who": "the postman",
+          "habit": "always goes from house to kitten"
+        },
+        {
+          "n": 14,
+          "land": "Plush Hills",
+          "who": "the seamstress",
+          "habit": "plush: you cannot swap"
+        },
+        {
+          "n": 27,
+          "land": "The Moon",
+          "who": "the night guard",
+          "habit": "answers what you did last time"
+        }
+      ]
+    },
+    {
+      "id": "set_rules",
+      "what": "Weekly rules of the cups",
+      "system": "ring",
+      "count": 12,
+      "rule": "One line of the rules turned round for a week.",
+      "rows": [
+        {
+          "n": 1,
+          "rule": "a horse tickles the hill, too"
+        },
+        {
+          "n": 6,
+          "rule": "ties go to the smaller purse"
+        },
+        {
+          "n": 12,
+          "rule": "every third beat is dark: only the growl tells"
+        }
+      ]
+    },
+    {
+      "id": "set_chapters",
+      "what": "Chapters of the book",
+      "system": "nests",
+      "count": 24,
+      "rule": "12 pages each; a full one lets the player name tomorrow's outbreak (family and material).",
+      "rows": [
+        {
+          "n": 1,
+          "pages": "1 to 12",
+          "gives": "one named outbreak"
+        },
+        {
+          "n": 12,
+          "pages": "133 to 144",
+          "gives": "one named outbreak and the coat of both parents to choose"
+        },
+        {
+          "n": 24,
+          "pages": "277 to 288",
+          "gives": "the star page, with everybody on it"
+        }
+      ]
+    },
+    {
+      "id": "set_seasons",
+      "what": "Seasons that come back",
+      "system": "roam",
+      "count": 4,
+      "rule": "Three weeks each, the same every year, each turns one law of the lands and brings its coats back.",
+      "rows": [
+        {
+          "n": 1,
+          "season": "snow",
+          "turn": "water carries kittens and horses"
+        },
+        {
+          "n": 2,
+          "season": "blossom",
+          "turn": "wind from below at each seam"
+        },
+        {
+          "n": 3,
+          "season": "harvest",
+          "turn": "things regrow one size bigger"
+        },
+        {
+          "n": 4,
+          "season": "lanterns",
+          "turn": "nights are 18 minutes, days 6"
         }
       ]
     }

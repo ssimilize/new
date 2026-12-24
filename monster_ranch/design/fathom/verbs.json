@@ -1,161 +1,173 @@
 {
   "verbs": [
     {
-      "id": "launch",
-      "input": "Tap the big Jump button; then tap anywhere as each jumper's shadow ring closes on the plank (PC: space or click, gamepad: A).",
+      "id": "resize",
+      "input": "Tap one of four silhouettes at the right thumb (PC: wheel or keys 1 to 4, gamepad: the cross).",
       "response": {
-        "100ms": "The plank snaps down, the picture freezes for three frames, a ring of dust spreads and a drum hits in the pet's own pitch.",
-        "1s": "You are 60 m up with the wind in your ears and the word Perfect, Great or Good in the sky.",
-        "10s": "The first rings are behind you and the ruler shows how far the height will carry."
+        "100ms": "The old body squashes, pop, the new one stands there, its voice drops or rises an octave, lights fly in or out of your hand.",
+        "1s": "You stand higher or lower: grass closes over you as a kitten, roofs lie below you as a hill, and the speed is another one (20, 60, 36, 44 studs a second).",
+        "10s": "The place answers: the burrow swallows the kitten, the horse is over the next ridge, the hill has seen smoke two lands away."
       },
-      "decision": "Who jumps, who flies along, or nobody at all: three crew pets bring three tricks, but alone you fly 37% higher.",
-      "skill": "Perfect is within 0.07 seconds and gives 15% height, Great within 0.15 seconds and 8%. Each body falls in its own time (a cat 0.55 s, a golem 0.85 s), so six jumpers are a rhythm that has to be learned.",
+      "decision": "Who gets the lights now: my lead monster, one of the other two, or the thing in front of us. Twelve lights are a hill, a house and a horse, and earlier it is much less.",
+      "skill": "A good player changes before the obstacle, not at it: small two steps before the hedge, horse on the landing, hill for one look and small again. The run shows it: no stop and no bump.",
       "variation": [
-        "The team: one to six jumpers with different fall times, in an order the player sets",
-        "A friend's giant joins the beat",
-        "The height decides which world the flight ends in"
+        "What is around: 36 floors in nine lands",
+        "How many lights are free: from 1 to 12 and up to 8 borrowed",
+        "What the other two are doing with their share"
       ],
-      "fail": "No tap counts as Good: the flight always goes up, only without the extra 15%.",
-      "frequency": "Once every 40 seconds in the first hour, every 45 to 65 later; one tap at first, six in a row late.",
-      "system": "seesaw"
+      "fail": "The silhouette is grey when lights are missing, the thumb buzzes and the lights that are missing glow where they are now. It costs nothing.",
+      "frequency": "6 to 10 times a minute in the first hour, 10 to 20 later.",
+      "system": "big"
     },
     {
-      "id": "steer",
-      "input": "Drag a thumb anywhere: the flyer moves the same way inside a window 28 studs wide and 16 high (PC: mouse or WASD, gamepad: left stick).",
+      "id": "pour",
+      "input": "Touch a thing with a golden rim and slide: up gives it lights, down takes them (PC: hold and move the mouse, gamepad: hold the trigger and stick up or down).",
       "response": {
-        "100ms": "The body leans, the scarf swings, the trail bends.",
-        "1s": "Through a ring: a note one step higher than the last, and the ring hangs itself on your trail.",
-        "10s": "Ten rings in a row turn the sky gold for 5 seconds (Fever): stars count twice and come from twice as far."
+        "100ms": "The rim lights up, the thing leans towards your thumb and its next silhouette stands behind it.",
+        "1s": "Pop: the boulder is a pebble and three lights fly into your hand, or the mushroom is a roof.",
+        "10s": "The thing does its new work as bridge, lift, dam or lamp; after 90 seconds its lights fly home."
       },
-      "decision": "The ring line gives height, the star line gives food, and they fork every few seconds; on the dive the glow rings raise the egg's odds while a weather cell beside them would charge it.",
-      "skill": "A new player catches about 40% of the stars; a good one reads two groups ahead, crosses between the lines without breaking the chain and catches over 70%.",
+      "decision": "Take from this one or from that one, and what gets it: a bridge for everybody or a hill for me, for ninety seconds.",
+      "skill": "A good player counts: two houses and two horses make a hill (3 + 3 + 1 + 1), takes the farthest thing first and stands where the hill is wanted when the last light lands.",
       "variation": [
-        "Each world's own hazard: clouds that shove, walls that bounce, lumps that fall, yarn that tangles",
-        "Course phrases are dealt anew each flight from a seed",
-        "Sky rules above the Moon change how steering itself works"
+        "600 kinds of things in four sizes",
+        "Other players' monsters: pour into a friend's kitten",
+        "The home has its own lights"
       ],
-      "fail": "A missed ring halves the chain; a hazard halves it and makes you wobble for 0.6 seconds. Nothing already caught is lost.",
-      "frequency": "Constant for 20 to 40 seconds of each flight.",
-      "system": "flight"
+      "fail": "Too little free: the lights return with a sad note. Somebody stands on it or has just changed it: it shakes its head. Nothing is lost.",
+      "frequency": "4 times a minute in the first hour, 6 when building, 1 when racing.",
+      "system": "big"
     },
     {
-      "id": "trick",
-      "input": "Tap the crew pet's round button at the edge of the screen (PC: 1, 2, 3; gamepad: X, Y, B).",
+      "id": "clash",
+      "input": "The other one pops into a new body; tap your answer on the same ladder before the beat closes (0.9 to 1.9 seconds, by its size and age).",
       "response": {
-        "100ms": "The pet leaps off your back and starts its own move, the button empties like a glass.",
-        "1s": "Its effect is in the sky: a bolt upward, a black hole that bends stars, rings that swell.",
-        "10s": "The button is almost full again and the next fork is in view."
+        "100ms": "Your monster pops into the answer, the drum of the song hits with it.",
+        "1s": "The clash: a hill sits down on a horse, a kitten tickles a house until it falls over, and a star appears over somebody's head.",
+        "10s": "After two stars it pops one body smaller, its lights fly to you, and the next beat is quicker (2.4, 2.2, 2.0, 1.8 seconds)."
       },
-      "decision": "Which trick for which stretch, and which two within 2 seconds: a duet makes both last half as long again.",
-      "skill": "A black hole during Fever pays double for all it pulls in; a lasso saves a chain at a hard fork; an updraft one ring below a new world opens it.",
+      "decision": "Which of my bodies answers this one, given that I may not stay what I am, that my lights may not reach, and that my power is ready for one beat only.",
+      "skill": "A new player answers the body that was; a good one waits for the new one, knows this family's habit, and saves the power for the beat where the right answer is forbidden because he already is it. Reading nine beats of ten wins 98 to 100 of 100 fights against random taps.",
       "variation": [
-        "12 kinds of trick in four strengths, spread over 36 lines",
-        "Worlds answer: a bolt jumps between foil balloons, a slam rings on clay",
-        "Weather and sky rules change what is worth using"
+        "The number of bodies it still has: two, three or four",
+        "12 powers and 9 materials bend one beat each",
+        "Friends in the same ring, hidden choice against people"
       ],
-      "fail": "Used at the wrong moment it does little and is empty for 7 to 10 seconds.",
-      "frequency": "0 in the first two minutes, then 2 to 9 in each flight.",
-      "system": "flight"
+      "fail": "A star over your own head. After three yours sits down, giggles, and the next of your three jumps in. A lost fight costs nothing; losing three times to the same one makes it your friend.",
+      "frequency": "One tap every 1.8 to 2.4 seconds in a fight; about 25 fights in a day of 52 minutes at first, 10 later.",
+      "system": "ring"
     },
     {
-      "id": "pick",
-      "input": "At the top, tap one of the nests you flew past, on the ladder at the side; do nothing and the best nest is taken after 4 seconds.",
+      "id": "hold",
+      "input": "It sits in your hands. Do with your thumb what its body asks for: rub, scratch, rock, lift, keep still, tickle, hum with it, look away (PC: mouse, gamepad: sticks).",
       "response": {
-        "100ms": "The nest's picture jumps to the middle and the flyer tips over into the dive.",
-        "1s": "The way down leads to that world.",
-        "10s": "The egg is in your arms with its odds written on the shell."
+        "100ms": "It leans into the thumb, or turns its head away.",
+        "1s": "It purrs in its octave and the glow in its chest grows with each right move.",
+        "10s": "Two pictures: a light in your hand, a light in its chest. Give it back and a heart appears on its belly."
       },
-      "decision": "A page with a missing line, a twin for a sister who already shines, or the world where a storm is charging eggs right now.",
-      "skill": "Knowing that the egg's size comes from the height reached, not from the nest: a Moon flight brings a giant egg even out of the Toon nest.",
+      "decision": "Keep its Big for 90 seconds, because a mountain is waiting over there, or give it back for one heart of the whole family.",
+      "skill": "A good player reads the family's posture before touching and is done in 3 seconds instead of 8; whoever knows its snack skips a meeting.",
       "variation": [
-        "The ladder grows by a world each time",
-        "Weather moves between worlds every few minutes",
-        "Wishes ask for a certain world"
+        "Eight ways of being held, 36 families in moods",
+        "The same way at four body sizes: a house has a belly like a field",
+        "Tired, wet or proud ones ask for something else first"
       ],
-      "fail": "There is no wrong nest: every egg hatches into a new line, a twin or a coat.",
-      "frequency": "Once a flight, 1 to 4 seconds.",
-      "system": "eggs"
+      "fail": "The wrong touch makes it look away; keep still for a second and it turns back. It never leaves in anger. Without the right touch it still gives one heart if you give its Big back.",
+      "frequency": "After each won fight: 25 times a day at first, 10 later, 3 to 8 seconds.",
+      "system": "friends"
     },
     {
-      "id": "feed",
-      "input": "Hold a thumb on a pet, or on the big Feed button for the one the game suggests (PC: hold E or the mouse button): stars pour out of your jar into her for as long as you hold.",
+      "id": "cast",
+      "input": "Tap the power button above the ladder; it aims at what the monster looks at (PC: E, gamepad: X).",
       "response": {
-        "100ms": "The first star lands on her tongue, she chews, the kilograms start to climb.",
-        "1s": "A third of the jar is gone, her belly swells and the flag on the height ruler moves up.",
-        "10s": "The jar is empty or she has burst into her next form; the flag shows which world the next jump reaches."
+        "100ms": "The monster takes its breath, its family colour gathers in it.",
+        "1s": "Kitten: one thing. Horse: a line of 90 studs. House: everything within 120. Hill: the whole land, for everybody.",
+        "10s": "The thing it woke works: the mill turns, the vine has grown, the fair runs until sunset."
       },
-      "decision": "The lightest jumper gives the most height per star; one close to her next form gives a stronger trick; one waiting for the stars needs the others to outweigh her.",
-      "skill": "A good player splits by the ruler, not by habit, and swaps bowls so that the kilograms sit where they are needed.",
+      "decision": "As what do I cast it: precisely as a kitten, or for everybody as a hill, which takes eight lights and is slow to get there.",
+      "skill": "A good player reads the thing first: a row of lamps wants a line, so horse; and combines with the material: a clay cat squeezes through the gap and lights the lamp behind it.",
       "variation": [
-        "Each pet has its own hunger: the heavier, the more a kilogram costs",
-        "Evolutions at 100 kg, 1 t and 10 t",
-        "Pets with star ranks eat four times as well per rank"
+        "12 powers x 4 sizes = 48 tools",
+        "9 materials decide where the caster can stand",
+        "Weather and hour: bolt runs along wet ground"
       ],
-      "fail": "Nothing is lost: any two pets can swap bowls, all kilograms included, as often as the player likes.",
-      "frequency": "Once after each flight, 1 to 5 seconds.",
-      "system": "pets"
+      "fail": "A puff of colour and 8 seconds of rest. Nothing breaks.",
+      "frequency": "2 times a minute outdoors, once a fight for each monster.",
+      "system": "roam"
     }
   ],
   "minute_one": [
     {
       "t": 0,
-      "player": "Stands on the low end of a plank. The whole screen is a tail as thick as a tree.",
-      "game": "The camera tilts up along a panther as tall as a house: Big Mama, half asleep. The Jump button glows.",
-      "learns": "Something enormous lives here and it likes me."
+      "player": "Sees the land from the head of a panther as tall as a hill and drags a thumb.",
+      "game": "She gallops at 44 studs a second and leans towards the lake; from second 3 on she goes where the thumb points. Homes left and right like toys.",
+      "learns": "I steer a mountain."
     },
     {
-      "t": 3,
-      "player": "Taps the button.",
-      "game": "Big Mama yawns, stands up and jumps; her shadow covers the ranch.",
-      "learns": "My tap calls her."
+      "t": 8,
+      "player": "Runs past the mill and across a sleeping dog as long as a village.",
+      "game": "Her wind turns the mill, the dog opens an eye, geese and bales fly aside.",
+      "learns": "The world is big, and I am bigger."
     },
     {
-      "t": 6,
-      "player": "Taps again as the shadow ring closes (no tap also works).",
-      "game": "Bang. The plank snaps, the picture holds for three frames, you are gone. PERFECT.",
-      "learns": "Heavy down, light up."
+      "t": 14,
+      "player": "Rides through the lake.",
+      "game": "A splash as high as houses, a duck on her nose; on the grass beyond stands a small man on a large vacuum cleaner.",
+      "learns": "Water, houses, animals: all of it answers."
     },
     {
-      "t": 9,
-      "player": "Drags the thumb and swings through the first rings; a ghost thumb shows the gesture if nothing moves for 1.5 seconds.",
-      "game": "Toon grass, wobbling jelly, thumbprinted clay, stitched hills: each world a new art style and a new drum, two seconds each. Rings play a scale.",
-      "learns": "I steer. The sky is a stack of worlds."
-    },
-    {
-      "t": 27,
-      "player": "Steers to the light at the top.",
-      "game": "The Moon. Silence, a low hum, the ranch is a dot. One egg floats in the light and falls into your arms.",
-      "learns": "This is how high it goes, and this egg is mine."
+      "t": 24,
+      "player": "Can lean back against the pull.",
+      "game": "Baron Most: far behind, the mill goes pop, pop, pop, small. Then the nozzle turns to her and her fur is pulled forward.",
+      "learns": "Size can be taken out of things."
     },
     {
       "t": 31,
-      "player": "Dives home.",
-      "game": "All nine worlds rush past the other way in eight seconds; the ranch grows; the flight lands itself on the glowing pad.",
-      "learns": "It is safe up there."
+      "player": "Holds her: she falls into the hands by herself.",
+      "game": "House. Horse. Kitten. Each pop stamps a print. She sneezes, one light circles the player. He flies off over the bridge, his bag drips gold.",
+      "learns": "She carried me. Now I carry her."
     },
     {
-      "t": 41,
-      "player": "Taps the wobbling egg three times.",
-      "game": "Cracks with light in them, then a wet kitten of 20 kg sneezes a spark and falls over. Big Mama lies down on her hill and snores.",
-      "learns": "She is tiny. She is mine. Big Mama jumps again tomorrow."
+      "t": 45,
+      "player": "Taps the one silhouette that glows.",
+      "game": "Pop: a horse, and the player sits on her. Drops of gold lead down a road with a bale to jump.",
+      "learns": "One light is a horse, and I decide."
     },
     {
-      "t": 49,
-      "player": "Holds a thumb on her.",
-      "game": "240 stars pour out of the jar: 20 kg, 26, 33, 40. She is visibly bigger. The flag on the ruler climbs to 48 m.",
-      "learns": "Stars are food. Food is size. Size is height."
+      "t": 65,
+      "player": "Reaches the bridge and taps the small silhouette.",
+      "game": "A budling that swallowed three drops sits there as a house, stuck and hiccuping. The kitten runs under it and tickles. One star.",
+      "learns": "Small beats big."
     },
     {
-      "t": 56,
-      "player": "Taps Jump: she runs up the ramp, wriggles and leaps.",
-      "game": "Boing: 50 m instead of 400,000, over the fence, through three rings, past a nest with an egg in it.",
-      "learns": "It is a start. One day she will be as big as Big Mama."
+      "t": 72,
+      "player": "It has become a kitten: taps the horse.",
+      "game": "The horse catches it between its hooves. Two stars.",
+      "learns": "It changes, so I change."
     },
     {
-      "t": 75,
-      "player": "Lands with a second egg and a jar with stars in it.",
-      "game": "The ruler blinks: 100 m, Jelly Lagoon, is 40 kg away.",
-      "learns": "Two more flights and I am there."
+      "t": 78,
+      "player": "It is a house again: taps the kitten.",
+      "game": "Tickle. Three stars.",
+      "learns": "I read it before I tap."
+    },
+    {
+      "t": 84,
+      "player": "It is a kitten again: taps the horse.",
+      "game": "Four stars. It falls over laughing and the bridge bounces.",
+      "learns": "I won and nobody is hurt."
+    },
+    {
+      "t": 95,
+      "player": "It sits in the hands, belly up: rubs it and slides a light back.",
+      "game": "It keeps one light and pushes the other two over: the first new friend, three lights. The third silhouette lights up: a house.",
+      "learns": "Give back, and more comes."
+    },
+    {
+      "t": 130,
+      "player": "Slides a thumb over four mushrooms with golden rims.",
+      "game": "They grow, shrink and throw the player into the air, each with its own note.",
+      "learns": "Everything with a golden rim does what my kitten does."
     }
   ]
 }

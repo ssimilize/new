@@ -6,946 +6,768 @@
 
 | Beat | Designed | casual | regular | grinder |
 |---|---|---|---|---|
-| first_flight | 45s | 69s | 55s | 46s |
-| own_jump | 80s | 2m | 2m | 89s |
-| second_pet | 3m | 2m | 2m | 88s |
-| jelly | 7m | 7m | 5m | 6m |
-| two_jumpers | 9m | 13m | 11m | 5m |
-| teen | 11m | 10m | 8m | 8m |
-| clay | 17m | 15m | 16m | 14m |
-| duet | 22m | 27m | 28m | 20m |
-| first_coat | 36m | 54m | 41m | 33m |
-| plush | 42m | 31m | 31m | 32m |
-| adult | 60m | 66m | 64m | 66m |
-| foil | 65m | 60m | 60m | 61m |
-| three_tricks | 100m | 1.8h | 2.0h | 1.8h |
-| painted | 1.6h | 1.6h | 1.6h | 1.7h |
-| four_jumpers | 2.2h | 2.8h | 2.8h | 2.7h |
-| film | 2.7h | 2.8h | 3.0h | 3.0h |
-| mega | 3.0h | 3.3h | 3.2h | 3.1h |
-| fluff | 3.8h | 4.4h | 4.4h | 4.3h |
-| moon | 6.3h | 7.2h | 7.0h | 7.0h |
-| first_birth | 7h | 7.4h | 7.4h | 7.3h |
-| deep_one | 11.5h | never | 12.1h | 12.0h |
-| fifth_place | 13h | never | 13.0h | 13.3h |
-| deep_two | 16h | never | 18.1h | 18.5h |
-| deep_three | 20h | never | 23.3h | 23.9h |
-| sixth_place | 24h | never | 25.0h | 25.5h |
-| deep_four | 31h | never | never | 32.0h |
+| fall | 31s | 31s | 31s | 31s |
+| bridge | 65s | 65s | 65s | 65s |
+| friend | 95s | 2m | 2m | 2m |
+| slide | 2m | 2m | 2m | 2m |
+| pocket | 9m | 9m | 9m | 9m |
+| work | 12m | 12m | 12m | 12m |
+| gong | 20m | 20m | 20m | 20m |
+| giant_minute | 32m | 32m | 32m | 32m |
+| eye | 43m | 43m | 43m | 43m |
+| toon_hill | 75m | 74m | 65m | 55m |
+| dream | 2.3h | 1.6h | 1.6h | 7.6h |
+| jelly_cat | 3.8h | 3.8h | 2.8h | 3.1h |
+| mama_hill | 6.5h | 6.4h | 5.1h | 4.0h |
+| chains | 7.5h | never | 7.0h | 6.3h |
+| floor9 | 10h | never | 10.5h | 8.7h |
+| twelve | 11h | never | 10.0h | 7.5h |
+| baron | 13h | never | 10.0h | 7.5h |
+| walk | 19h | never | 18.7h | 18.1h |
+| hundred | 21h | never | 17.0h | 26.7h |
+| floor27 | 23h | never | 23.2h | 26.0h |
+| giants_bath | 50h | never | never | 39.1h |
+| book | 110h | never | never | 55.4h |
 
 ## Casual: 15 min a day
 
-- Played 7.5h over 30 days; saw 110 of 322 new things; the last at 7.5h.
-- First new thing at 69s; 10 new things in session one.
-- Not reached: deep1, deep2, deep3, deep4, deep5, deep6, deep7, deep8, deep9, deep10, deep11, deep12, deep13, deep14, deep15, deep16, deep17, deep18, deep19, deep20, deep21, deep22, deep23, deep24, deep25, deep26, deep27, deep28, deep29, deep30, deep31, deep32, deep33, deep34, deep35, deep36, deep37, deep38, deep39, deep40, place5, place6, line28, line29, line30, line31, line32, line33, line34, line35, line36, page7, page8, page9, coat17, coat18, coat19, coat20, coat21, coat22, coat23, coat24, coat25, coat26, coat27, coat28, coat29, coat30, coat31, coat32, coat33, coat34, coat35, coat36, coat37, coat38, coat39, coat40, coat41, coat42, coat43, coat44, coat45, coat46, coat47, coat48, coat49, coat50, coat51, coat52, coat53, coat54, coat55, coat56, coat57, coat58, coat59, coat60, coat61, coat62, coat63, coat64, coat65, coat66, coat67, coat68, coat69, coat70, coat71, coat72, coat73, coat74, coat75, coat76, coat77, coat78, coat79, birth2, birth3, birth4, birth5, birth6, birth7, birth8, birth9, birth10, birth11, birth12, birth13, birth14, birth15, birth16, birth17, birth18, birth19, birth20, birth21, birth22, birth23, birth24, birth25, birth26, birth27, birth28, birth29, birth30, birth31, birth32, birth33, birth34, birth35, birth36, birth37, birth38, birth39, birth40, birth41, birth42, birth43, birth44, birth45, birth46, birth47, birth48, birth49, birth50, birth51, birth52, birth53, birth54, birth55, birth56, birth57, birth58, birth59, birth60, family24, family25, family26, family27, family28, family29, family30, family31, family32, family33, family34, family35, family36, family37, family38, family39, family40, family41, family42, family43, family44, family45, family46, family47, family48, family49, family50, family51, family52, family53, family54, family55, family56, family57, family58, family59.
-- Longest stretches with nothing new: 7.0h to 7.2h (17 min); 5.6h to 5.9h (16 min); 6.1h to 6.4h (15 min); 4.1h to 4.3h (15 min).
-- Waits past the wall limit: 0s to 70s for 'outfit'; 22m to 22m for 'outfit'; 46m to 46m for 'outfit'; 51m to 51m for 'outfit'.
-- Bought over the whole run (times): feed x88, outfit x16, place2 x1, seat2 x1, place3 x1, seat3 x1, place4 x1.
-- Sold but never bought: place5, place6.
-- Holding at the end: stars 3.01315e+06, eggs 305.19, hearts 1.48, births 1; levels: feed 85, outfit 16.
-- star_birth: 1 times, at 7.4h; laps of 7.4h to 7.4h.
-- Time spent: graze 247.5h, flight 3.4h, great_launch 31m, mama_jump 29m, wish 5m, first_flight 41s.
+- Played 7.5h over 30 days; saw 61 of 73 new things; the last at 7.4h.
+- First new thing at 31s; 14 new things in session one.
+- Not reached: walk, baron, all_families, depth9, depth18, depth27, depth36, page100, page200, page324, lure, project.
+- Longest stretches with nothing new: 6.0h to 6.4h (22 min); 2.1h to 2.5h (22 min); 3.0h to 3.3h (16 min); 7.1h to 7.4h (15 min).
+- Waits past the wall limit: 0s to 2m for 'light'; 2.1h to 2.2h for 'chapter'; 2.3h to 2.3h for 'chapter'; 2.9h to 2.9h for 'chapter'.
+- Bought over the whole run (times): bond x30, family x25, way x15, wardrobe x12, grown x9, light x5, landfall x5, home x3, corner x2, chord x1, mark x1.
+- Sold but never bought: belt, project, chapter.
+- Holding at the end: stars 2668.73, material 1060, trust 55.85, hearts 0.01, seed 0.75, memories 14.44, things 19.29, treats 1.92, crate 160, blocks 46.31, egg 1, foreign 7.4, floors 0.01, dreamthing 1.6, ribbons 0, comfort 1.05, oldthing 4.01, seam 0.2, sign 4; levels: family 25, bond 30, landfall 5, way 15, light 5, home 3, chord 1, grown 9, corner 2, wardrobe 12, mark 1.
+- Time spent: signs 717.5h, works 717.3h, nest 717.3h, guests 669.6h, problem 56m, champion 48m.
 
 | Play time | Day | What happened |
 |---|---|---|
-| 0s | 1 | action: Big Mama's first jump, to the Moon and back |
-| 0s | 1 | action: Star Birth: a giant leaves for the sky and comes back small |
-| 0s | 1 | upgrade: Scarves, hats and poses for hearts |
-| 69s | 1 | The first egg hatches |
-| 69s | 1 | action: Jump, climb, nest, dive, hatch, feed |
-| 69s | 1 | action: Pets graze stars onto the pile |
-| 69s | 1 | upgrade: Pour stars: the whole team gets 12% heavier |
-| 69s | 1 | beat: first_flight |
-| 2m | 1 | Line 2 moves in |
-| 2m | 1 | The second pet flies along: the first trick |
-| 2m | 1 | beat: second_pet |
-| 2m | 1 | beat: own_jump |
-| 4m | 1 | Line 3 moves in |
-| 7m | 1 | Line 4 moves in |
-| 7m | 1 | The Great Launch on the plaza |
-| 7m | 1 | Jelly Lagoon |
-| 7m | 1 | beat: jelly |
-| 9m | 1 | Pets have wishes |
-| 9m | 1 | action: A pet's wish comes true on the way |
-| 10m | 1 | First Teen |
-| 10m | 1 | beat: teen |
-| 10m | 1 | Family rank 1 |
-| 11m | 1 | Line 5 moves in |
-| 13m | 1 | Place 2 on the plank |
-| 13m | 1 | beat: two_jumpers |
-| 15m | 2 | action: Big Mama's jump of the day |
-| 15m | 2 | The first storm: eggs can be charged |
-| 15m | 2 | Clay Canyon |
-| 15m | 2 | action: Great Launch with the whole server |
-| 15m | 2 | beat: clay |
-| 16m | 2 | Line 6 moves in |
-| 17m | 2 | Family rank 2 |
-| 20m | 2 | The sky forecast stands on the ranch |
-| 22m | 2 | Line 7 moves in |
-| 24m | 2 | The first spiral of rings |
-| 26m | 2 | Family rank 3 |
-| 27m | 2 | Crew seat 2 |
-| 27m | 2 | Two tricks make a duet |
-| 27m | 2 | beat: duet |
-| 27m | 2 | Scarves, hats and poses for hearts level 1 |
-| 30m | 2 | Line 8 moves in |
-| 31m | 3 | The weekly course opens |
-| 31m | 3 | Plush Hills |
-| 31m | 3 | beat: plush |
-| 35m | 3 | Family rank 4 |
-| 39m | 3 | Line 9 moves in |
-| 42m | 3 | Page 1 of the book is complete |
-| 45m | 4 | The first keepsake that does something |
-| 46m | 4 | Family rank 5 |
-| 47m | 4 | Place 3 on the plank |
-| 47m | 4 | Scarves, hats and poses for hearts level 2 |
-| 49m | 4 | Line 10 moves in |
-| 50m | 4 | Friends can add a giant to your jump |
-| 51m | 4 | Friends' names hang in the sky |
-| 54m | 4 | Coat 1 |
-| 54m | 4 | beat: first_coat |
-| 58m | 4 | Family rank 6 |
-| 59m | 4 | Line 11 moves in |
-| 60m | 5 | Foil Fair |
-| 60m | 5 | beat: foil |
-| 66m | 5 | First Adult |
-| 66m | 5 | beat: adult |
-| 69m | 5 | Scarves, hats and poses for hearts level 3 |
-| 72m | 5 | Family rank 7 |
-| 72m | 5 | Line 12 moves in |
-| 83m | 6 | Page 2 of the book is complete |
-| 83m | 6 | Coat 2 |
-| 86m | 6 | Family rank 8 |
-| 86m | 6 | Line 13 moves in |
-| 1.5h | 7 | Scarves, hats and poses for hearts level 4 |
-| 1.6h | 7 | Painted Forest |
-| 1.6h | 7 | beat: painted |
-| 1.7h | 7 | Line 14 moves in |
-| 1.7h | 7 | Family rank 9 |
-| 1.8h | 8 | Crew seat 3 |
-| 1.8h | 8 | beat: three_tricks |
-| 1.8h | 8 | Coat 3 |
-| 1.9h | 8 | Scarves, hats and poses for hearts level 5 |
-| 1.9h | 8 | Line 15 moves in |
-| 2.0h | 8 | Family rank 10 |
-| 2.2h | 9 | Coat 4 |
-| 2.2h | 9 | Scarves, hats and poses for hearts level 6 |
-| 2.2h | 9 | Line 16 moves in |
-| 2.3h | 10 | Family rank 11 |
-| 2.3h | 10 | Page 3 of the book is complete |
-| 2.6h | 11 | Line 17 moves in |
-| 2.6h | 11 | Family rank 12 |
-| 2.6h | 11 | Coat 5 |
-| 2.6h | 11 | Scarves, hats and poses for hearts level 7 |
-| 2.8h | 12 | Film City |
-| 2.8h | 12 | beat: film |
-| 2.8h | 12 | Place 4 on the plank |
-| 2.8h | 12 | beat: four_jumpers |
-| 2.9h | 12 | Line 18 moves in |
-| 2.9h | 12 | Family rank 13 |
-| 3.0h | 13 | Coat 6 |
-| 3.1h | 13 | Scarves, hats and poses for hearts level 8 |
-| 3.2h | 13 | Line 19 moves in |
-| 3.3h | 14 | First Mega |
-| 3.3h | 14 | beat: mega |
-| 3.3h | 14 | Family rank 14 |
-| 3.4h | 14 | Coat 7 |
-| 3.5h | 14 | Page 4 of the book is complete |
-| 3.6h | 15 | Scarves, hats and poses for hearts level 9 |
-| 3.6h | 15 | Line 20 moves in |
-| 3.6h | 15 | Family rank 15 |
-| 3.9h | 16 | Coat 8 |
-| 4.0h | 17 | Scarves, hats and poses for hearts level 10 |
-| 4.0h | 17 | Line 21 moves in |
-| 4.1h | 17 | Family rank 16 |
-| 4.3h | 18 | Coat 9 |
-| 4.4h | 18 | Fluff Peaks |
-| 4.4h | 18 | beat: fluff |
-| 4.5h | 18 | Line 22 moves in |
-| 4.5h | 18 | Family rank 17 |
-| 4.5h | 19 | Scarves, hats and poses for hearts level 11 |
-| 4.7h | 19 | Coat 10 |
-| 4.9h | 20 | Line 23 moves in |
-| 4.9h | 20 | Page 5 of the book is complete |
-| 4.9h | 20 | Family rank 18 |
-| 5.0h | 21 | Scarves, hats and poses for hearts level 12 |
-| 5.2h | 21 | Coat 11 |
-| 5.4h | 22 | Line 24 moves in |
-| 5.4h | 22 | Family rank 19 |
-| 5.6h | 23 | Scarves, hats and poses for hearts level 13 |
-| 5.6h | 23 | Coat 12 |
-| 5.9h | 24 | Family rank 20 |
-| 5.9h | 24 | Line 25 moves in |
-| 6.1h | 25 | Coat 13 |
-| 6.1h | 25 | Scarves, hats and poses for hearts level 14 |
-| 6.4h | 26 | Family rank 21 |
-| 6.4h | 26 | Line 26 moves in |
-| 6.5h | 27 | Coat 14 |
-| 6.6h | 27 | Page 6 of the book is complete |
-| 6.8h | 28 | Scarves, hats and poses for hearts level 15 |
-| 6.9h | 28 | Family rank 22 |
-| 7.0h | 28 | Line 27 moves in |
-| 7.0h | 28 | Coat 15 |
-| 7.2h | 29 | The Moon |
-| 7.2h | 29 | beat: moon |
-| 7.3h | 30 | Scarves, hats and poses for hearts level 16 |
-| 7.4h | 30 | First giant ready for the stars |
-| 7.4h | 30 | Star Birth: a giant leaves for the sky and comes back small #1 |
-| 7.4h | 30 | Star Birth 1 |
-| 7.4h | 30 | beat: first_birth |
-| 7.4h | 30 | Coat 16 |
-| 7.5h | 30 | Family rank 23 |
+| 0s | 1 | upgrade: A land's light |
+| 31s | 1 | Big Mama lies in your hands, a kitten |
+| 31s | 1 | beat: fall |
+| 45s | 1 | One light: kitten and horse |
+| 65s | 1 | A kitten tickles a house: the bridge |
+| 65s | 1 | beat: bridge |
+| 2m | 1 | upgrade: A new family comes along |
+| 2m | 1 | A new family comes along level 1 |
+| 2m | 1 | Three lights: a house |
+| 2m | 1 | action: Four signs are awake in each land, new every day of the world |
+| 2m | 1 | upgrade: One of the thirty ways, for the first time |
+| 2m | 1 | upgrade: A friend that can be a hill |
+| 2m | 1 | beat: friend |
+| 2m | 1 | Slide a thing: its size is yours for 90 seconds |
+| 2m | 1 | action: A thing of the wrong size |
+| 2m | 1 | upgrade: Two hearts of a land |
+| 2m | 1 | beat: slide |
+| 4m | 1 | Lie down as a house, and a herd walks over you |
+| 6m | 1 | action: A mouse hole |
+| 8m | 1 | One of the thirty ways, for the first time level 1 |
+| 9m | 1 | A mushroom house in the pocket |
+| 9m | 1 | beat: pocket |
+| 10m | 1 | A bare small hill, warm underfoot: home |
+| 10m | 1 | action: Put a new thing in its place at home |
+| 12m | 1 | Show a friend its work |
+| 12m | 1 | action: Empty the store (one unit) |
+| 12m | 1 | action: Friends work, awake or away |
+| 12m | 1 | upgrade: The home grows |
+| 12m | 1 | beat: work |
+| 12m | 1 | The home grows level 1 |
+| 12m | 1 | action: Two friends make an egg |
+| 12m | 1 | upgrade: A corner for visitors |
+| 13m | 1 | action: A wild one: ring, then hold it |
+| 13m | 1 | action: A race, a herd, a raft |
+| 13m | 1 | action: A picture for the book |
+| 14m | 1 | Two hearts of a land level 1 |
+| 15m | 2 | The first egg |
+| 15m | 2 | action: Follow a sign: one of the thirty ways, to its certain end (a twentieth of 150 s) |
+| 15m | 2 | One of the thirty ways, for the first time level 2 |
+| 16m | 2 | A bath: two minutes of another law |
+| 16m | 2 | A new family comes along level 2 |
+| 16m | 2 | Two powers on one beat |
+| 20m | 2 | The first gong: a mountain on the horizon stands up |
+| 20m | 2 | action: A Hill wakes and everybody comes |
+| 20m | 2 | upgrade: How a Hill is called, learnt at the first gong |
+| 20m | 2 | beat: gong |
+| 20m | 2 | One of the thirty ways, for the first time level 3 |
+| 21m | 2 | Two hearts of a land level 2 |
+| 21m | 2 | action: A champion of the land |
+| 25m | 2 | upgrade: A piece from a folk's shop |
+| 31m | 3 | How a Hill is called, learnt at the first gong level 1 |
+| 32m | 3 | A hill for 90 seconds, borrowed from a village |
+| 32m | 3 | beat: giant_minute |
+| 32m | 3 | A new family comes along level 3 |
+| 33m | 3 | action: A Muchling and its bag, three against three |
+| 35m | 3 | Two hearts of a land level 3 |
+| 36m | 3 | A visitor with a gift at the gate, an egg in the quilt |
+| 36m | 3 | action: Visitors at the gate |
+| 40m | 3 | A friend that lived enough to be a house |
+| 40m | 3 | The evening question: who is big tonight? |
+| 43m | 3 | The hill under the ranch opens an eye |
+| 43m | 3 | beat: eye |
+| 50m | 4 | The bowl at the gate: leave one light burning |
+| 51m | 4 | Two hearts of a land level 4 |
+| 60m | 5 | One of the thirty ways, for the first time level 4 |
+| 60m | 5 | One of the thirty ways, for the first time level 5 |
+| 63m | 5 | Two hearts of a land level 5 |
+| 63m | 5 | action: Call a land's own Hill with its chord |
+| 67m | 5 | The one thing only this Hill does |
+| 74m | 5 | A land's light level 1 |
+| 74m | 5 | A new family comes along level 4 |
+| 74m | 5 | A new family comes along level 5 |
+| 74m | 5 | Small Cup, three lights |
+| 74m | 5 | action: A cup against people |
+| 74m | 5 | action: Carry an egg through another land while playing there (a twentieth of 10 minutes) |
+| 74m | 5 | action: Lay an egg into 40 units of a land (a twentieth of 45 s) |
+| 74m | 5 | action: Leap over a seam |
+| 74m | 5 | upgrade: First steps in a new land |
+| 74m | 5 | upgrade: A belt of the cup |
+| 74m | 5 | upgrade: A chapter of the book (12 pages) |
+| 74m | 5 | beat: toon_hill |
+| 74m | 5 | First steps in a new land level 1 |
+| 75m | 5 | The home grows level 2 |
+| 75m | 5 | Three beds under one bubble |
+| 75m | 5 | action: A wild one with its favourite treat |
+| 75m | 5 | action: Three sleepers, one dream |
+| 75m | 5 | upgrade: Three floors deeper: one more dream world |
+| 75m | 6 | Garden to oven to treats |
+| 78m | 6 | A new family comes along level 6 |
+| 81m | 6 | A new family comes along level 7 |
+| 83m | 6 | A new family comes along level 8 |
+| 84m | 6 | Two hearts of a land level 6 |
+| 1.6h | 7 | beat: dream |
+| 1.7h | 7 | Three floors deeper: one more dream world level 1 |
+| 1.8h | 8 | Two hearts of a land level 7 |
+| 2.0h | 8 | Two hearts of a land level 8 |
+| 2.0h | 9 | One of the thirty ways, for the first time level 6 |
+| 2.0h | 9 | One of the thirty ways, for the first time level 7 |
+| 2.1h | 9 | Two hearts of a land level 9 |
+| 2.5h | 11 | Two hearts of a land level 10 |
+| 2.7h | 11 | A land's light level 2 |
+| 2.7h | 11 | First steps in a new land level 2 |
+| 2.7h | 11 | A new family comes along level 9 |
+| 2.7h | 11 | A new family comes along level 10 |
+| 2.7h | 11 | A new family comes along level 11 |
+| 2.9h | 12 | Two hearts of a land level 11 |
+| 3.0h | 13 | One of the thirty ways, for the first time level 8 |
+| 3.0h | 13 | One of the thirty ways, for the first time level 9 |
+| 3.3h | 14 | Two hearts of a land level 12 |
+| 3.4h | 14 | Two hearts of a land level 13 |
+| 3.6h | 15 | Two hearts of a land level 14 |
+| 3.8h | 16 | The first friend in a foreign stuff |
+| 3.8h | 16 | beat: jelly_cat |
+| 3.8h | 16 | A corner for visitors level 1 |
+| 4.0h | 17 | One of the thirty ways, for the first time level 10 |
+| 4.0h | 17 | One of the thirty ways, for the first time level 11 |
+| 4.0h | 17 | Two hearts of a land level 15 |
+| 4.2h | 17 | A land's light level 3 |
+| 4.2h | 17 | First steps in a new land level 3 |
+| 4.2h | 17 | A new family comes along level 12 |
+| 4.2h | 17 | A new family comes along level 13 |
+| 4.2h | 17 | A new family comes along level 14 |
+| 4.3h | 18 | Two hearts of a land level 16 |
+| 4.5h | 18 | Two hearts of a land level 17 |
+| 4.7h | 19 | Two hearts of a land level 18 |
+| 4.8h | 20 | Two hearts of a land level 19 |
+| 5.0h | 20 | The home grows level 3 |
+| 5.0h | 21 | One of the thirty ways, for the first time level 12 |
+| 5.0h | 21 | One of the thirty ways, for the first time level 13 |
+| 5.1h | 21 | Two hearts of a land level 20 |
+| 5.2h | 21 | A land's light level 4 |
+| 5.2h | 21 | First steps in a new land level 4 |
+| 5.2h | 21 | A new family comes along level 15 |
+| 5.2h | 21 | A new family comes along level 16 |
+| 5.2h | 21 | A new family comes along level 17 |
+| 5.3h | 22 | Two hearts of a land level 21 |
+| 5.6h | 23 | Two hearts of a land level 22 |
+| 5.7h | 23 | Two hearts of a land level 23 |
+| 5.9h | 24 | Two hearts of a land level 24 |
+| 6.0h | 25 | One of the thirty ways, for the first time level 14 |
+| 6.0h | 25 | Two hearts of a land level 25 |
+| 6.4h | 26 | A land's light level 5 |
+| 6.4h | 26 | A new family comes along level 18 |
+| 6.4h | 26 | A new family comes along level 19 |
+| 6.4h | 26 | A new family comes along level 20 |
+| 6.4h | 26 | A new family comes along level 21 |
+| 6.4h | 26 | Great Cup, eight lights |
+| 6.4h | 26 | Big Mama as tall as a hill again |
+| 6.4h | 26 | beat: mama_hill |
+| 6.4h | 26 | First steps in a new land level 5 |
+| 6.4h | 26 | A new family comes along level 22 |
+| 6.4h | 26 | A new family comes along level 23 |
+| 6.4h | 26 | A new family comes along level 24 |
+| 6.4h | 26 | A new family comes along level 25 |
+| 6.5h | 26 | Two hearts of a land level 26 |
+| 6.5h | 27 | A corner for visitors level 2 |
+| 6.7h | 27 | Two hearts of a land level 27 |
+| 6.9h | 28 | Two hearts of a land level 28 |
+| 7.0h | 29 | One of the thirty ways, for the first time level 15 |
+| 7.1h | 29 | Two hearts of a land level 29 |
+| 7.4h | 30 | Two hearts of a land level 30 |
 
-## Regular: 2 x 30 min a day
+## Regular: 2 x 26 min a day
 
-- Played 30.0h over 30 days; saw 244 of 322 new things; the last at 29.7h.
-- First new thing at 55s; 22 new things in session one.
-- Not reached: deep4, deep5, deep6, deep7, deep8, deep9, deep10, deep11, deep12, deep13, deep14, deep15, deep16, deep17, deep18, deep19, deep20, deep21, deep22, deep23, deep24, deep25, deep26, deep27, deep28, deep29, deep30, deep31, deep32, deep33, deep34, deep35, deep36, deep37, deep38, deep39, deep40, birth22, birth23, birth24, birth25, birth26, birth27, birth28, birth29, birth30, birth31, birth32, birth33, birth34, birth35, birth36, birth37, birth38, birth39, birth40, birth41, birth42, birth43, birth44, birth45, birth46, birth47, birth48, birth49, birth50, birth51, birth52, birth53, birth54, birth55, birth56, birth57, birth58, birth59, birth60, family58, family59.
-- Longest stretches with nothing new: 29.0h to 29.5h (32 min); 16.5h to 16.8h (22 min); 17.2h to 17.6h (22 min); 19.4h to 19.8h (22 min).
-- Waits past the wall limit: 0s to 60s for 'outfit'; 21m to 21m for 'outfit'; 42m to 42m for 'outfit'; 60m to 61m for 'outfit'.
-- Bought over the whole run (times): feed x227, outfit x33, place2 x1, seat2 x1, place3 x1, seat3 x1, place4 x1, place5 x1, place6 x1.
-- Holding at the end: stars 6.13689e+09, eggs 1439.07, hearts 6.15, births 21; levels: feed 164, outfit 33.
-- star_birth: 21 times, at 7.4h, 8.0h, 8.2h, 8.5h, 13.0h, 14.3h, 14.9h, 15.1h, 15.5h, 15.7h, 20.2h, 20.9h, 21.2h, 21.6h, 22.0h, 25.0h, 25.0h, 25.0h, 28.0h, 29.0h, 29.5h; laps of 60s to 7.4h.
-- Time spent: graze 509.8h, flight 19.4h, great_launch 2.1h, mama_jump 29m, wish 15m, star_birth 14m.
-
-| Play time | Day | What happened |
-|---|---|---|
-| 0s | 1 | action: Big Mama's first jump, to the Moon and back |
-| 0s | 1 | action: Star Birth: a giant leaves for the sky and comes back small |
-| 0s | 1 | upgrade: Scarves, hats and poses for hearts |
-| 55s | 1 | The first egg hatches |
-| 55s | 1 | action: Jump, climb, nest, dive, hatch, feed |
-| 55s | 1 | action: Pets graze stars onto the pile |
-| 55s | 1 | upgrade: Pour stars: the whole team gets 12% heavier |
-| 55s | 1 | beat: first_flight |
-| 83s | 1 | Line 2 moves in |
-| 2m | 1 | The second pet flies along: the first trick |
-| 2m | 1 | beat: own_jump |
-| 2m | 1 | beat: second_pet |
-| 3m | 1 | Line 3 moves in |
-| 5m | 1 | Line 4 moves in |
-| 5m | 1 | The Great Launch on the plaza |
-| 5m | 1 | Jelly Lagoon |
-| 5m | 1 | beat: jelly |
-| 7m | 1 | Pets have wishes |
-| 7m | 1 | action: A pet's wish comes true on the way |
-| 8m | 1 | Family rank 1 |
-| 8m | 1 | First Teen |
-| 8m | 1 | beat: teen |
-| 8m | 1 | Line 5 moves in |
-| 11m | 1 | Place 2 on the plank |
-| 11m | 1 | beat: two_jumpers |
-| 12m | 1 | Line 6 moves in |
-| 13m | 1 | Family rank 2 |
-| 15m | 1 | action: Great Launch with the whole server |
-| 16m | 1 | The first storm: eggs can be charged |
-| 16m | 1 | Clay Canyon |
-| 16m | 1 | beat: clay |
-| 17m | 1 | Line 7 moves in |
-| 20m | 1 | Family rank 3 |
-| 23m | 1 | Line 8 moves in |
-| 23m | 1 | The sky forecast stands on the ranch |
-| 26m | 1 | The first spiral of rings |
-| 27m | 1 | Family rank 4 |
-| 27m | 1 | Scarves, hats and poses for hearts level 1 |
-| 28m | 1 | Crew seat 2 |
-| 28m | 1 | Two tricks make a duet |
-| 28m | 1 | beat: duet |
-| 29m | 1 | Line 9 moves in |
-| 31m | 1 | The weekly course opens |
-| 31m | 1 | Plush Hills |
-| 31m | 1 | beat: plush |
-| 32m | 1 | Page 1 of the book is complete |
-| 34m | 1 | Family rank 5 |
-| 37m | 1 | Line 10 moves in |
-| 38m | 1 | Friends can add a giant to your jump |
-| 41m | 1 | Coat 1 |
-| 41m | 1 | beat: first_coat |
-| 44m | 1 | Family rank 6 |
-| 44m | 1 | The first keepsake that does something |
-| 45m | 1 | Line 11 moves in |
-| 48m | 1 | Place 3 on the plank |
-| 48m | 1 | Scarves, hats and poses for hearts level 2 |
-| 54m | 1 | Family rank 7 |
-| 54m | 1 | Line 12 moves in |
-| 54m | 1 | Friends' names hang in the sky |
-| 60m | 2 | action: Big Mama's jump of the day |
-| 60m | 2 | Foil Fair |
-| 60m | 2 | beat: foil |
-| 63m | 2 | Page 2 of the book is complete |
-| 63m | 2 | Coat 2 |
-| 64m | 2 | First Adult |
-| 64m | 2 | beat: adult |
-| 65m | 2 | Family rank 8 |
-| 65m | 2 | Line 13 moves in |
-| 66m | 2 | Scarves, hats and poses for hearts level 3 |
-| 76m | 2 | Line 14 moves in |
-| 77m | 2 | Family rank 9 |
-| 81m | 2 | Coat 3 |
-| 88m | 2 | Scarves, hats and poses for hearts level 4 |
-| 88m | 2 | Line 15 moves in |
-| 90m | 2 | Family rank 10 |
-| 1.6h | 2 | Painted Forest |
-| 1.6h | 2 | beat: painted |
-| 1.7h | 2 | Coat 4 |
-| 1.7h | 2 | Line 16 moves in |
-| 1.7h | 2 | Family rank 11 |
-| 1.7h | 2 | Page 3 of the book is complete |
-| 1.9h | 2 | Line 17 moves in |
-| 1.9h | 2 | Family rank 12 |
-| 2.0h | 2 | Coat 5 |
-| 2.0h | 2 | Crew seat 3 |
-| 2.0h | 2 | beat: three_tricks |
-| 2.0h | 3 | Scarves, hats and poses for hearts level 5 |
-| 2.2h | 3 | Scarves, hats and poses for hearts level 6 |
-| 2.2h | 3 | Line 18 moves in |
-| 2.2h | 3 | Family rank 13 |
-| 2.3h | 3 | Coat 6 |
-| 2.5h | 3 | Line 19 moves in |
-| 2.5h | 3 | Family rank 14 |
-| 2.6h | 3 | Coat 7 |
-| 2.6h | 3 | Page 4 of the book is complete |
-| 2.7h | 3 | Line 20 moves in |
-| 2.8h | 3 | Family rank 15 |
-| 2.8h | 3 | Place 4 on the plank |
-| 2.8h | 3 | beat: four_jumpers |
-| 2.9h | 3 | Coat 8 |
-| 3.0h | 3 | Film City |
-| 3.0h | 3 | beat: film |
-| 3.0h | 4 | Scarves, hats and poses for hearts level 7 |
-| 3.1h | 4 | Line 21 moves in |
-| 3.1h | 4 | Family rank 16 |
-| 3.2h | 4 | First Mega |
-| 3.2h | 4 | beat: mega |
-| 3.3h | 4 | Coat 9 |
-| 3.4h | 4 | Line 22 moves in |
-| 3.4h | 4 | Family rank 17 |
-| 3.6h | 4 | Coat 10 |
-| 3.7h | 4 | Line 23 moves in |
-| 3.7h | 4 | Page 5 of the book is complete |
-| 3.7h | 4 | Family rank 18 |
-| 3.9h | 4 | Coat 11 |
-| 4.0h | 5 | Scarves, hats and poses for hearts level 8 |
-| 4.0h | 5 | Scarves, hats and poses for hearts level 9 |
-| 4.1h | 5 | Line 24 moves in |
-| 4.1h | 5 | Family rank 19 |
-| 4.3h | 5 | Coat 12 |
-| 4.4h | 5 | Fluff Peaks |
-| 4.4h | 5 | beat: fluff |
-| 4.5h | 5 | Family rank 20 |
-| 4.5h | 5 | Line 25 moves in |
-| 4.6h | 5 | Coat 13 |
-| 4.8h | 5 | Family rank 21 |
-| 4.9h | 5 | Line 26 moves in |
-| 4.9h | 5 | Coat 14 |
-| 5.0h | 6 | Scarves, hats and poses for hearts level 10 |
-| 5.0h | 6 | Page 6 of the book is complete |
-| 5.2h | 6 | Family rank 22 |
-| 5.3h | 6 | Line 27 moves in |
-| 5.3h | 6 | Coat 15 |
-| 5.6h | 6 | Coat 16 |
-| 5.7h | 6 | Family rank 23 |
-| 5.7h | 6 | Line 28 moves in |
-| 6.0h | 6 | Coat 17 |
-| 6.0h | 7 | Scarves, hats and poses for hearts level 11 |
-| 6.0h | 7 | Scarves, hats and poses for hearts level 12 |
-| 6.1h | 7 | Family rank 24 |
-| 6.2h | 7 | Line 29 moves in |
-| 6.3h | 7 | Coat 18 |
-| 6.5h | 7 | Page 7 of the book is complete |
-| 6.5h | 7 | Family rank 25 |
-| 6.6h | 7 | Line 30 moves in |
-| 6.7h | 7 | Coat 19 |
-| 7.0h | 8 | Scarves, hats and poses for hearts level 13 |
-| 7.0h | 8 | Coat 20 |
-| 7.0h | 8 | Family rank 26 |
-| 7.0h | 8 | The Moon |
-| 7.0h | 8 | beat: moon |
-| 7.1h | 8 | Line 31 moves in |
-| 7.4h | 8 | First giant ready for the stars |
-| 7.4h | 8 | Star Birth: a giant leaves for the sky and comes back small #1 |
-| 7.4h | 8 | Star Birth 1 |
-| 7.4h | 8 | beat: first_birth |
-| 7.4h | 8 | Coat 21 |
-| 7.5h | 8 | Family rank 27 |
-| 7.6h | 8 | Line 32 moves in |
-| 7.7h | 8 | Coat 22 |
-| 8.0h | 9 | Star Birth: a giant leaves for the sky and comes back small #2 |
-| 8.0h | 9 | Star Birth 2 |
-| 8.0h | 9 | Scarves, hats and poses for hearts level 14 |
-| 8.0h | 9 | Family rank 28 |
-| 8.1h | 9 | Coat 23 |
-| 8.2h | 9 | Star Birth: a giant leaves for the sky and comes back small #3 |
-| 8.2h | 9 | Star Birth 3 |
-| 8.2h | 9 | Line 33 moves in |
-| 8.3h | 9 | Page 8 of the book is complete |
-| 8.5h | 9 | Coat 24 |
-| 8.5h | 9 | Star Birth: a giant leaves for the sky and comes back small #4 |
-| 8.5h | 9 | Star Birth 4 |
-| 8.6h | 9 | Family rank 29 |
-| 8.7h | 9 | Line 34 moves in |
-| 8.8h | 9 | Coat 25 |
-| 9.0h | 10 | Scarves, hats and poses for hearts level 15 |
-| 9.1h | 10 | Family rank 30 |
-| 9.2h | 10 | Coat 26 |
-| 9.3h | 10 | Line 35 moves in |
-| 9.5h | 10 | Coat 27 |
-| 9.7h | 10 | Family rank 31 |
-| 9.9h | 10 | Coat 28 |
-| 9.9h | 10 | Line 36 moves in |
-| 9.9h | 10 | Page 9 of the book is complete |
-| 10.0h | 11 | Scarves, hats and poses for hearts level 16 |
-| 10.2h | 11 | Family rank 32 |
-| 10.2h | 11 | Coat 29 |
-| 10.6h | 11 | Coat 30 |
-| 10.8h | 11 | Family rank 33 |
-| 11.0h | 11 | Coat 31 |
-| 11.0h | 12 | Scarves, hats and poses for hearts level 17 |
-| 11.0h | 12 | Scarves, hats and poses for hearts level 18 |
-| 11.3h | 12 | Coat 32 |
-| 11.4h | 12 | Family rank 34 |
-| 11.7h | 12 | Coat 33 |
-| 12.0h | 13 | Family rank 35 |
-| 12.1h | 13 | Scarves, hats and poses for hearts level 19 |
-| 12.1h | 13 | Coat 34 |
-| 12.1h | 13 | Deep Sky 1: Night Sky |
-| 12.1h | 13 | beat: deep_one |
-| 12.4h | 13 | Coat 35 |
-| 12.7h | 13 | Family rank 36 |
-| 12.8h | 13 | Coat 36 |
-| 13.0h | 14 | Place 5 on the plank |
-| 13.0h | 14 | beat: fifth_place |
-| 13.0h | 14 | Star Birth: a giant leaves for the sky and comes back small #5 |
-| 13.0h | 14 | Star Birth 5 |
-| 13.0h | 14 | Scarves, hats and poses for hearts level 20 |
-| 13.2h | 14 | Coat 37 |
-| 13.3h | 14 | Family rank 37 |
-| 13.5h | 14 | Coat 38 |
-| 13.9h | 14 | Coat 39 |
-| 14.0h | 15 | Scarves, hats and poses for hearts level 21 |
-| 14.0h | 15 | Family rank 38 |
-| 14.2h | 15 | Coat 40 |
-| 14.3h | 15 | Star Birth: a giant leaves for the sky and comes back small #6 |
-| 14.3h | 15 | Star Birth 6 |
-| 14.6h | 15 | Coat 41 |
-| 14.7h | 15 | Family rank 39 |
-| 14.9h | 15 | Star Birth: a giant leaves for the sky and comes back small #7 |
-| 14.9h | 15 | Star Birth 7 |
-| 15.0h | 15 | Coat 42 |
-| 15.0h | 16 | Scarves, hats and poses for hearts level 22 |
-| 15.1h | 16 | Star Birth: a giant leaves for the sky and comes back small #8 |
-| 15.1h | 16 | Star Birth 8 |
-| 15.4h | 16 | Coat 43 |
-| 15.4h | 16 | Family rank 40 |
-| 15.5h | 16 | Star Birth: a giant leaves for the sky and comes back small #9 |
-| 15.5h | 16 | Star Birth 9 |
-| 15.7h | 16 | Star Birth: a giant leaves for the sky and comes back small #10 |
-| 15.7h | 16 | Star Birth 10 |
-| 15.8h | 16 | Coat 44 |
-| 16.0h | 17 | Scarves, hats and poses for hearts level 23 |
-| 16.1h | 17 | Coat 45 |
-| 16.2h | 17 | Family rank 41 |
-| 16.5h | 17 | Coat 46 |
-| 16.8h | 17 | Coat 47 |
-| 16.9h | 17 | Family rank 42 |
-| 17.0h | 18 | Scarves, hats and poses for hearts level 24 |
-| 17.2h | 18 | Coat 48 |
-| 17.6h | 18 | Coat 49 |
-| 17.6h | 18 | Family rank 43 |
-| 17.9h | 18 | Coat 50 |
-| 18.1h | 19 | Deep Sky 2: Upside Down |
-| 18.1h | 19 | beat: deep_two |
-| 18.3h | 19 | Coat 51 |
-| 18.4h | 19 | Family rank 44 |
-| 18.7h | 19 | Coat 52 |
-| 19.0h | 20 | Scarves, hats and poses for hearts level 25 |
-| 19.0h | 20 | Coat 53 |
-| 19.2h | 20 | Family rank 45 |
-| 19.4h | 20 | Coat 54 |
-| 19.8h | 20 | Coat 55 |
-| 19.9h | 20 | Family rank 46 |
-| 20.0h | 21 | Scarves, hats and poses for hearts level 26 |
-| 20.1h | 21 | Coat 56 |
-| 20.2h | 21 | Star Birth: a giant leaves for the sky and comes back small #11 |
-| 20.2h | 21 | Star Birth 11 |
-| 20.5h | 21 | Coat 57 |
-| 20.8h | 21 | Family rank 47 |
-| 20.9h | 21 | Coat 58 |
-| 20.9h | 21 | Star Birth: a giant leaves for the sky and comes back small #12 |
-| 20.9h | 21 | Star Birth 12 |
-| 21.0h | 22 | Scarves, hats and poses for hearts level 27 |
-| 21.2h | 22 | Coat 59 |
-| 21.2h | 22 | Star Birth: a giant leaves for the sky and comes back small #13 |
-| 21.3h | 22 | Star Birth 13 |
-| 21.6h | 22 | Star Birth: a giant leaves for the sky and comes back small #14 |
-| 21.6h | 22 | Star Birth 14 |
-| 21.6h | 22 | Coat 60 |
-| 21.6h | 22 | Family rank 48 |
-| 22.0h | 22 | Star Birth: a giant leaves for the sky and comes back small #15 |
-| 22.0h | 22 | Star Birth 15 |
-| 22.0h | 22 | Coat 61 |
-| 22.0h | 23 | Scarves, hats and poses for hearts level 28 |
-| 22.4h | 23 | Coat 62 |
-| 22.5h | 23 | Family rank 49 |
-| 22.7h | 23 | Coat 63 |
-| 23.0h | 24 | Scarves, hats and poses for hearts level 29 |
-| 23.1h | 24 | Coat 64 |
-| 23.3h | 24 | Family rank 50 |
-| 23.3h | 24 | Deep Sky 3: Heavy Air |
-| 23.3h | 24 | beat: deep_three |
-| 23.4h | 24 | Coat 65 |
-| 23.8h | 24 | Coat 66 |
-| 24.0h | 25 | Scarves, hats and poses for hearts level 30 |
-| 24.2h | 25 | Coat 67 |
-| 24.2h | 25 | Family rank 51 |
-| 24.5h | 25 | Coat 68 |
-| 24.9h | 25 | Coat 69 |
-| 25.0h | 26 | Place 6 on the plank |
-| 25.0h | 26 | beat: sixth_place |
-| 25.0h | 26 | Star Birth: a giant leaves for the sky and comes back small #16 |
-| 25.0h | 26 | Star Birth 16 |
-| 25.0h | 26 | Star Birth: a giant leaves for the sky and comes back small #17 |
-| 25.0h | 26 | Star Birth 17 |
-| 25.0h | 26 | Star Birth: a giant leaves for the sky and comes back small #18 |
-| 25.1h | 26 | Star Birth 18 |
-| 25.1h | 26 | Family rank 52 |
-| 25.3h | 26 | Coat 70 |
-| 25.7h | 26 | Coat 71 |
-| 26.0h | 26 | Family rank 53 |
-| 26.0h | 27 | Scarves, hats and poses for hearts level 31 |
-| 26.0h | 27 | Coat 72 |
-| 26.4h | 27 | Coat 73 |
-| 26.7h | 27 | Coat 74 |
-| 26.9h | 27 | Family rank 54 |
-| 27.0h | 28 | Scarves, hats and poses for hearts level 32 |
-| 27.1h | 28 | Coat 75 |
-| 27.5h | 28 | Coat 76 |
-| 27.8h | 28 | Family rank 55 |
-| 27.8h | 28 | Coat 77 |
-| 28.0h | 29 | Star Birth: a giant leaves for the sky and comes back small #19 |
-| 28.0h | 29 | Star Birth 19 |
-| 28.0h | 29 | Scarves, hats and poses for hearts level 33 |
-| 28.2h | 29 | Coat 78 |
-| 28.6h | 29 | Coat 79 |
-| 28.7h | 29 | Family rank 56 |
-| 29.0h | 29 | Star Birth: a giant leaves for the sky and comes back small #20 |
-| 29.0h | 29 | Star Birth 20 |
-| 29.5h | 30 | Star Birth: a giant leaves for the sky and comes back small #21 |
-| 29.5h | 30 | Star Birth 21 |
-| 29.7h | 30 | Family rank 57 |
-
-## Grinder: 3 h a day, optimizes
-
-- Played 90.0h over 30 days; saw 296 of 322 new things; the last at 87.0h.
-- First new thing at 46s; 75 new things in session one.
-- Not reached: deep15, deep16, deep17, deep18, deep19, deep20, deep21, deep22, deep23, deep24, deep25, deep26, deep27, deep28, deep29, deep30, deep31, deep32, deep33, deep34, deep35, deep36, deep37, deep38, deep39, deep40.
-- Longest stretches with nothing new: 73.5h to 78.0h (272 min); 81.0h to 84.0h (180 min); 87.0h to 90.0h (179 min); 63.1h to 66.0h (177 min).
-- Waits past the wall limit: 0s to 50s for 'outfit'; 6.6h to 6.6h for 'feed'; 6.6h to 6.7h for 'feed'; 11.4h to 11.4h for 'feed'.
-- Bought over the whole run (times): feed x606, outfit x34, place2 x1, seat2 x1, place3 x1, seat3 x1, place4 x1, place5 x1, place6 x1.
-- Holding at the end: stars 7.96624e+18, eggs 5122.39, hearts 0.7, births 74; levels: feed 384, outfit 34.
-- star_birth: 74 times, at 7.3h, 7.9h, 8.4h, 8.7h, 13.3h, 14.7h, 15.0h, 15.4h, 15.8h, 16.0h, 20.8h, 21.2h, 21.7h, 22.1h, 22.3h, 25.5h, 25.6h, 25.6h, 28.6h, 29.5h, 30.0h, 30.5h, 30.9h, 31.3h ...; laps of 60s to 7.3h.
-- Time spent: graze 329.2h, flight 73.0h, great_launch 6.5h, star_birth 49m, mama_jump 29m, wish 15m.
+- Played 26.0h over 30 days; saw 70 of 73 new things; the last at 25.0h.
+- First new thing at 31s; 20 new things in session one.
+- Not reached: depth36, page200, page324.
+- Longest stretches with nothing new: 23.6h to 25.0h (85 min); 22.0h to 23.2h (75 min); 20.8h to 22.0h (73 min); 25.0h to 26.0h (61 min).
+- Waits past the wall limit: 0s to 2m for 'light'; 1.8h to 1.8h for 'chapter'; 2.2h to 2.2h for 'chapter'; 2.5h to 2.5h for 'chapter'.
+- Bought over the whole run (times): bond x45, grown x41, family x35, way x29, wardrobe x21, corner x12, chapter x11, light x9, mark x9, landfall x8, home x6, project x6, chord x1, belt x1.
+- Holding at the end: stars 1618.1, material 53.1, trust 206.16, hearts 36.47, seed 0, memories 16.36, things 15.84, treats 8.75, crate 392, blocks 7.53, egg 3, foreign 1.45, floors 0.02, dreamthing 6.08, ribbons 0, comfort 0, oldthing 7.99, seam 0, sign 4; levels: family 35, bond 45, landfall 8, way 29, light 9, home 6, chord 1, grown 41, corner 12, wardrobe 21, belt 1, mark 9, project 6, chapter 11.
+- Time spent: signs 716.0h, works 715.8h, nest 715.8h, guests 703.9h, race 5.3h, way_run 2.4h.
 
 | Play time | Day | What happened |
 |---|---|---|
-| 0s | 1 | action: Big Mama's first jump, to the Moon and back |
-| 0s | 1 | action: Star Birth: a giant leaves for the sky and comes back small |
-| 0s | 1 | upgrade: Scarves, hats and poses for hearts |
-| 46s | 1 | The first egg hatches |
-| 46s | 1 | action: Jump, climb, nest, dive, hatch, feed |
-| 46s | 1 | action: Pets graze stars onto the pile |
-| 46s | 1 | upgrade: Pour stars: the whole team gets 12% heavier |
-| 46s | 1 | beat: first_flight |
-| 70s | 1 | Line 2 moves in |
-| 88s | 1 | The second pet flies along: the first trick |
-| 88s | 1 | beat: second_pet |
-| 89s | 1 | beat: own_jump |
-| 3m | 1 | Line 3 moves in |
-| 4m | 1 | Line 4 moves in |
-| 5m | 1 | Place 2 on the plank |
-| 5m | 1 | beat: two_jumpers |
-| 6m | 1 | Pets have wishes |
-| 6m | 1 | The Great Launch on the plaza |
-| 6m | 1 | Jelly Lagoon |
-| 6m | 1 | beat: jelly |
-| 6m | 1 | Family rank 1 |
-| 7m | 1 | Line 5 moves in |
-| 7m | 1 | action: A pet's wish comes true on the way |
-| 8m | 1 | First Teen |
-| 8m | 1 | beat: teen |
-| 10m | 1 | Line 6 moves in |
-| 11m | 1 | Family rank 2 |
-| 14m | 1 | The first storm: eggs can be charged |
-| 14m | 1 | Clay Canyon |
-| 14m | 1 | beat: clay |
-| 14m | 1 | Line 7 moves in |
-| 15m | 1 | action: Great Launch with the whole server |
-| 16m | 1 | Family rank 3 |
-| 19m | 1 | Line 8 moves in |
-| 20m | 1 | Crew seat 2 |
-| 20m | 1 | Two tricks make a duet |
-| 20m | 1 | beat: duet |
-| 22m | 1 | Family rank 4 |
-| 22m | 1 | The sky forecast stands on the ranch |
-| 24m | 1 | Line 9 moves in |
-| 26m | 1 | The first spiral of rings |
-| 26m | 1 | Scarves, hats and poses for hearts level 1 |
-| 26m | 1 | Page 1 of the book is complete |
-| 28m | 1 | Family rank 5 |
-| 30m | 1 | Line 10 moves in |
-| 31m | 1 | Friends can add a giant to your jump |
-| 32m | 1 | The weekly course opens |
-| 32m | 1 | Plush Hills |
-| 32m | 1 | beat: plush |
-| 33m | 1 | Coat 1 |
-| 33m | 1 | beat: first_coat |
-| 36m | 1 | Family rank 6 |
-| 37m | 1 | Line 11 moves in |
-| 43m | 1 | Place 3 on the plank |
-| 44m | 1 | Family rank 7 |
-| 44m | 1 | Line 12 moves in |
-| 45m | 1 | The first keepsake that does something |
-| 49m | 1 | Scarves, hats and poses for hearts level 2 |
-| 50m | 1 | Friends' names hang in the sky |
-| 51m | 1 | Page 2 of the book is complete |
-| 51m | 1 | Coat 2 |
-| 53m | 1 | Line 13 moves in |
-| 53m | 1 | Family rank 8 |
-| 61m | 1 | Foil Fair |
-| 61m | 1 | beat: foil |
-| 62m | 1 | Line 14 moves in |
-| 62m | 1 | Family rank 9 |
-| 66m | 1 | Coat 3 |
-| 66m | 1 | First Adult |
-| 66m | 1 | beat: adult |
-| 72m | 1 | Line 15 moves in |
-| 72m | 1 | Family rank 10 |
-| 80m | 1 | Coat 4 |
-| 82m | 1 | Line 16 moves in |
-| 83m | 1 | Family rank 11 |
-| 84m | 1 | Page 3 of the book is complete |
-| 1.6h | 1 | Line 17 moves in |
-| 1.6h | 1 | Family rank 12 |
-| 1.6h | 1 | Coat 5 |
-| 1.7h | 1 | Painted Forest |
-| 1.7h | 1 | beat: painted |
-| 1.8h | 1 | Line 18 moves in |
-| 1.8h | 1 | Family rank 13 |
-| 1.8h | 1 | Crew seat 3 |
-| 1.8h | 1 | beat: three_tricks |
-| 1.8h | 1 | Coat 6 |
-| 2.0h | 1 | Line 19 moves in |
-| 2.0h | 1 | Family rank 14 |
-| 2.1h | 1 | Coat 7 |
-| 2.1h | 1 | Page 4 of the book is complete |
-| 2.2h | 1 | Line 20 moves in |
-| 2.2h | 1 | Family rank 15 |
-| 2.4h | 1 | Coat 8 |
-| 2.5h | 1 | Line 21 moves in |
-| 2.5h | 1 | Family rank 16 |
-| 2.6h | 1 | Coat 9 |
-| 2.7h | 1 | Place 4 on the plank |
-| 2.7h | 1 | beat: four_jumpers |
-| 2.7h | 1 | Line 22 moves in |
-| 2.7h | 1 | Family rank 17 |
-| 2.9h | 1 | Coat 10 |
-| 3.0h | 1 | Film City |
-| 3.0h | 1 | beat: film |
-| 3.0h | 1 | Line 23 moves in |
-| 3.0h | 1 | Page 5 of the book is complete |
-| 3.0h | 1 | Family rank 18 |
-| 3.0h | 2 | action: Big Mama's jump of the day |
-| 3.0h | 2 | Scarves, hats and poses for hearts level 3 |
-| 3.0h | 2 | Scarves, hats and poses for hearts level 4 |
-| 3.1h | 2 | First Mega |
-| 3.1h | 2 | beat: mega |
-| 3.2h | 2 | Coat 11 |
-| 3.3h | 2 | Line 24 moves in |
-| 3.3h | 2 | Family rank 19 |
-| 3.4h | 2 | Coat 12 |
-| 3.6h | 2 | Family rank 20 |
-| 3.6h | 2 | Line 25 moves in |
-| 3.7h | 2 | Coat 13 |
-| 3.9h | 2 | Family rank 21 |
-| 3.9h | 2 | Line 26 moves in |
-| 4.0h | 2 | Coat 14 |
-| 4.1h | 2 | Page 6 of the book is complete |
-| 4.2h | 2 | Family rank 22 |
-| 4.3h | 2 | Line 27 moves in |
-| 4.3h | 2 | Coat 15 |
-| 4.3h | 2 | Fluff Peaks |
-| 4.3h | 2 | beat: fluff |
-| 4.5h | 2 | Coat 16 |
-| 4.6h | 2 | Family rank 23 |
-| 4.6h | 2 | Line 28 moves in |
-| 4.8h | 2 | Coat 17 |
-| 4.9h | 2 | Family rank 24 |
-| 5.0h | 2 | Line 29 moves in |
-| 5.1h | 2 | Coat 18 |
-| 5.3h | 2 | Page 7 of the book is complete |
-| 5.3h | 2 | Family rank 25 |
-| 5.4h | 2 | Line 30 moves in |
-| 5.4h | 2 | Coat 19 |
-| 5.7h | 2 | Coat 20 |
-| 5.7h | 2 | Family rank 26 |
-| 5.8h | 2 | Line 31 moves in |
-| 5.9h | 2 | Coat 21 |
-| 6.0h | 3 | Scarves, hats and poses for hearts level 5 |
-| 6.0h | 3 | Scarves, hats and poses for hearts level 6 |
-| 6.1h | 3 | Family rank 27 |
-| 6.2h | 3 | Line 32 moves in |
-| 6.2h | 3 | Coat 22 |
-| 6.5h | 3 | Family rank 28 |
-| 6.5h | 3 | Coat 23 |
-| 6.6h | 3 | Line 33 moves in |
-| 6.7h | 3 | Page 8 of the book is complete |
-| 6.8h | 3 | Coat 24 |
-| 6.9h | 3 | Family rank 29 |
-| 7.0h | 3 | The Moon |
-| 7.0h | 3 | beat: moon |
-| 7.0h | 3 | Line 34 moves in |
-| 7.1h | 3 | Coat 25 |
-| 7.3h | 3 | First giant ready for the stars |
-| 7.3h | 3 | Star Birth: a giant leaves for the sky and comes back small #1 |
-| 7.3h | 3 | Star Birth 1 |
-| 7.3h | 3 | beat: first_birth |
-| 7.3h | 3 | Family rank 30 |
-| 7.4h | 3 | Coat 26 |
-| 7.5h | 3 | Line 35 moves in |
-| 7.7h | 3 | Coat 27 |
-| 7.8h | 3 | Family rank 31 |
-| 7.9h | 3 | Star Birth: a giant leaves for the sky and comes back small #2 |
-| 7.9h | 3 | Star Birth 2 |
-| 8.0h | 3 | Coat 28 |
-| 8.0h | 3 | Line 36 moves in |
-| 8.0h | 3 | Page 9 of the book is complete |
-| 8.3h | 3 | Family rank 32 |
-| 8.3h | 3 | Coat 29 |
-| 8.4h | 3 | Star Birth: a giant leaves for the sky and comes back small #3 |
-| 8.4h | 3 | Star Birth 3 |
-| 8.6h | 3 | Coat 30 |
-| 8.7h | 3 | Star Birth: a giant leaves for the sky and comes back small #4 |
-| 8.7h | 3 | Star Birth 4 |
-| 8.7h | 3 | Family rank 33 |
-| 8.9h | 3 | Coat 31 |
-| 9.0h | 4 | Scarves, hats and poses for hearts level 7 |
-| 9.2h | 4 | Coat 32 |
-| 9.2h | 4 | Family rank 34 |
-| 9.5h | 4 | Coat 33 |
-| 9.7h | 4 | Family rank 35 |
-| 9.8h | 4 | Coat 34 |
-| 10.1h | 4 | Coat 35 |
-| 10.3h | 4 | Family rank 36 |
-| 10.3h | 4 | Coat 36 |
-| 10.6h | 4 | Coat 37 |
-| 10.8h | 4 | Family rank 37 |
-| 10.9h | 4 | Coat 38 |
-| 11.2h | 4 | Coat 39 |
-| 11.3h | 4 | Family rank 38 |
-| 11.5h | 4 | Coat 40 |
-| 11.8h | 4 | Coat 41 |
-| 11.9h | 4 | Family rank 39 |
-| 12.0h | 5 | Scarves, hats and poses for hearts level 8 |
-| 12.0h | 5 | Scarves, hats and poses for hearts level 9 |
-| 12.0h | 5 | Deep Sky 1: Night Sky |
-| 12.0h | 5 | beat: deep_one |
-| 12.1h | 5 | Coat 42 |
-| 12.4h | 5 | Coat 43 |
-| 12.5h | 5 | Family rank 40 |
-| 12.7h | 5 | Coat 44 |
-| 13.0h | 5 | Coat 45 |
-| 13.1h | 5 | Family rank 41 |
-| 13.3h | 5 | Place 5 on the plank |
-| 13.3h | 5 | beat: fifth_place |
-| 13.3h | 5 | Star Birth: a giant leaves for the sky and comes back small #5 |
-| 13.3h | 5 | Star Birth 5 |
-| 13.3h | 5 | Coat 46 |
-| 13.6h | 5 | Coat 47 |
-| 13.7h | 5 | Family rank 42 |
-| 13.9h | 5 | Coat 48 |
-| 14.2h | 5 | Coat 49 |
-| 14.3h | 5 | Family rank 43 |
-| 14.5h | 5 | Coat 50 |
-| 14.7h | 5 | Star Birth: a giant leaves for the sky and comes back small #6 |
-| 14.8h | 5 | Star Birth 6 |
-| 14.8h | 5 | Coat 51 |
-| 14.9h | 5 | Family rank 44 |
-| 15.0h | 6 | Scarves, hats and poses for hearts level 10 |
-| 15.0h | 6 | Scarves, hats and poses for hearts level 11 |
-| 15.0h | 6 | Star Birth: a giant leaves for the sky and comes back small #7 |
-| 15.0h | 6 | Star Birth 7 |
-| 15.2h | 6 | Coat 52 |
-| 15.4h | 6 | Star Birth: a giant leaves for the sky and comes back small #8 |
-| 15.4h | 6 | Star Birth 8 |
-| 15.5h | 6 | Coat 53 |
-| 15.6h | 6 | Family rank 45 |
-| 15.8h | 6 | Star Birth: a giant leaves for the sky and comes back small #9 |
-| 15.8h | 6 | Coat 54 |
-| 15.8h | 6 | Star Birth 9 |
-| 16.0h | 6 | Star Birth: a giant leaves for the sky and comes back small #10 |
-| 16.0h | 6 | Star Birth 10 |
-| 16.1h | 6 | Coat 55 |
-| 16.2h | 6 | Family rank 46 |
-| 16.4h | 6 | Coat 56 |
-| 16.7h | 6 | Coat 57 |
-| 16.9h | 6 | Family rank 47 |
-| 17.0h | 6 | Coat 58 |
-| 17.3h | 6 | Coat 59 |
-| 17.6h | 6 | Coat 60 |
-| 17.6h | 6 | Family rank 48 |
-| 17.9h | 6 | Coat 61 |
-| 18.0h | 7 | Scarves, hats and poses for hearts level 12 |
-| 18.2h | 7 | Coat 62 |
-| 18.3h | 7 | Family rank 49 |
-| 18.5h | 7 | Deep Sky 2: Upside Down |
-| 18.5h | 7 | beat: deep_two |
-| 18.5h | 7 | Coat 63 |
-| 18.8h | 7 | Coat 64 |
-| 19.0h | 7 | Family rank 50 |
-| 19.1h | 7 | Coat 65 |
-| 19.4h | 7 | Coat 66 |
-| 19.7h | 7 | Coat 67 |
-| 19.7h | 7 | Family rank 51 |
-| 20.0h | 7 | Coat 68 |
-| 20.3h | 7 | Coat 69 |
-| 20.4h | 7 | Family rank 52 |
-| 20.6h | 7 | Coat 70 |
-| 20.8h | 7 | Star Birth: a giant leaves for the sky and comes back small #11 |
-| 20.8h | 7 | Star Birth 11 |
-| 20.9h | 7 | Coat 71 |
-| 21.0h | 8 | Scarves, hats and poses for hearts level 13 |
-| 21.2h | 8 | Family rank 53 |
-| 21.2h | 8 | Star Birth: a giant leaves for the sky and comes back small #12 |
-| 21.2h | 8 | Star Birth 12 |
-| 21.2h | 8 | Coat 72 |
-| 21.5h | 8 | Coat 73 |
-| 21.7h | 8 | Star Birth: a giant leaves for the sky and comes back small #13 |
-| 21.7h | 8 | Star Birth 13 |
-| 21.8h | 8 | Coat 74 |
-| 21.9h | 8 | Family rank 54 |
-| 22.1h | 8 | Star Birth: a giant leaves for the sky and comes back small #14 |
-| 22.1h | 8 | Star Birth 14 |
-| 22.1h | 8 | Coat 75 |
-| 22.3h | 8 | Star Birth: a giant leaves for the sky and comes back small #15 |
-| 22.4h | 8 | Star Birth 15 |
-| 22.4h | 8 | Coat 76 |
-| 22.7h | 8 | Family rank 55 |
-| 22.7h | 8 | Coat 77 |
-| 23.0h | 8 | Coat 78 |
-| 23.3h | 8 | Coat 79 |
-| 23.5h | 8 | Family rank 56 |
-| 23.9h | 8 | Deep Sky 3: Heavy Air |
-| 23.9h | 8 | beat: deep_three |
-| 24.0h | 9 | Scarves, hats and poses for hearts level 14 |
-| 24.3h | 9 | Family rank 57 |
-| 25.1h | 9 | Family rank 58 |
-| 25.5h | 9 | Place 6 on the plank |
-| 25.5h | 9 | beat: sixth_place |
-| 25.5h | 9 | Star Birth: a giant leaves for the sky and comes back small #16 |
-| 25.6h | 9 | Star Birth 16 |
-| 25.6h | 9 | Star Birth: a giant leaves for the sky and comes back small #17 |
-| 25.6h | 9 | Star Birth 17 |
-| 25.6h | 9 | Star Birth: a giant leaves for the sky and comes back small #18 |
-| 25.6h | 9 | Star Birth 18 |
-| 25.9h | 9 | Family rank 59 |
-| 27.0h | 10 | Scarves, hats and poses for hearts level 15 |
-| 28.6h | 10 | Star Birth: a giant leaves for the sky and comes back small #19 |
-| 28.6h | 10 | Star Birth 19 |
-| 29.5h | 10 | Star Birth: a giant leaves for the sky and comes back small #20 |
-| 29.6h | 10 | Star Birth 20 |
-| 30.0h | 11 | Scarves, hats and poses for hearts level 16 |
-| 30.0h | 11 | Scarves, hats and poses for hearts level 17 |
-| 30.0h | 11 | Star Birth: a giant leaves for the sky and comes back small #21 |
-| 30.0h | 11 | Star Birth 21 |
-| 30.5h | 11 | Star Birth: a giant leaves for the sky and comes back small #22 |
-| 30.5h | 11 | Star Birth 22 |
-| 30.9h | 11 | Star Birth: a giant leaves for the sky and comes back small #23 |
-| 31.0h | 11 | Star Birth 23 |
-| 31.3h | 11 | Star Birth: a giant leaves for the sky and comes back small #24 |
-| 31.3h | 11 | Star Birth 24 |
-| 32.0h | 11 | Deep Sky 4: Storm Season |
-| 32.0h | 11 | beat: deep_four |
-| 33.0h | 12 | Scarves, hats and poses for hearts level 18 |
-| 35.4h | 12 | Deep Sky 5: No Ceiling |
-| 35.7h | 12 | Star Birth: a giant leaves for the sky and comes back small #25 |
-| 35.7h | 12 | Star Birth 25 |
-| 36.0h | 13 | Scarves, hats and poses for hearts level 19 |
-| 36.3h | 13 | Star Birth: a giant leaves for the sky and comes back small #26 |
-| 36.3h | 13 | Star Birth 26 |
-| 37.0h | 13 | Star Birth: a giant leaves for the sky and comes back small #27 |
-| 37.0h | 13 | Star Birth 27 |
-| 37.5h | 13 | Star Birth: a giant leaves for the sky and comes back small #28 |
-| 37.6h | 13 | Star Birth 28 |
-| 38.0h | 13 | Star Birth: a giant leaves for the sky and comes back small #29 |
-| 38.0h | 13 | Star Birth 29 |
-| 38.3h | 13 | Star Birth: a giant leaves for the sky and comes back small #30 |
-| 38.3h | 13 | Star Birth 30 |
-| 39.0h | 14 | Scarves, hats and poses for hearts level 20 |
-| 41.4h | 14 | Deep Sky 6: Twin Planks |
-| 42.0h | 15 | Star Birth: a giant leaves for the sky and comes back small #31 |
-| 42.0h | 15 | Scarves, hats and poses for hearts level 21 |
-| 42.0h | 15 | Star Birth 31 |
-| 42.4h | 15 | Star Birth: a giant leaves for the sky and comes back small #32 |
-| 42.4h | 15 | Star Birth 32 |
-| 42.7h | 15 | Star Birth: a giant leaves for the sky and comes back small #33 |
-| 42.8h | 15 | Star Birth 33 |
-| 43.0h | 15 | Star Birth: a giant leaves for the sky and comes back small #34 |
-| 43.0h | 15 | Star Birth 34 |
-| 43.3h | 15 | Star Birth: a giant leaves for the sky and comes back small #35 |
-| 43.3h | 15 | Star Birth 35 |
-| 43.5h | 15 | Star Birth: a giant leaves for the sky and comes back small #36 |
-| 43.5h | 15 | Star Birth 36 |
-| 45.0h | 16 | Scarves, hats and poses for hearts level 22 |
-| 45.6h | 16 | Deep Sky 7: Tiny Planet |
-| 47.2h | 16 | Star Birth: a giant leaves for the sky and comes back small #37 |
-| 47.2h | 16 | Star Birth 37 |
-| 47.8h | 16 | Star Birth: a giant leaves for the sky and comes back small #38 |
-| 47.8h | 16 | Star Birth 38 |
-| 48.0h | 17 | Star Birth: a giant leaves for the sky and comes back small #39 |
-| 48.0h | 17 | Star Birth 39 |
-| 48.0h | 17 | Scarves, hats and poses for hearts level 23 |
-| 48.2h | 17 | Star Birth: a giant leaves for the sky and comes back small #40 |
-| 48.2h | 17 | Star Birth 40 |
-| 48.4h | 17 | Star Birth: a giant leaves for the sky and comes back small #41 |
-| 48.5h | 17 | Star Birth 41 |
-| 48.7h | 17 | Star Birth: a giant leaves for the sky and comes back small #42 |
-| 48.7h | 17 | Star Birth 42 |
-| 50.4h | 17 | Deep Sky 8: Tide |
-| 51.0h | 18 | Scarves, hats and poses for hearts level 24 |
-| 52.8h | 18 | Star Birth: a giant leaves for the sky and comes back small #43 |
-| 52.8h | 18 | Star Birth 43 |
-| 53.6h | 18 | Star Birth: a giant leaves for the sky and comes back small #44 |
-| 53.6h | 18 | Star Birth 44 |
-| 54.0h | 19 | Star Birth: a giant leaves for the sky and comes back small #45 |
-| 54.0h | 19 | Star Birth 45 |
-| 54.4h | 19 | Star Birth: a giant leaves for the sky and comes back small #46 |
-| 54.4h | 19 | Star Birth 46 |
-| 54.8h | 19 | Star Birth: a giant leaves for the sky and comes back small #47 |
-| 54.8h | 19 | Star Birth 47 |
-| 55.1h | 19 | Star Birth: a giant leaves for the sky and comes back small #48 |
-| 55.1h | 19 | Star Birth 48 |
-| 56.4h | 19 | Deep Sky 9: Night Sky |
-| 57.0h | 20 | Scarves, hats and poses for hearts level 25 |
-| 59.7h | 20 | Star Birth: a giant leaves for the sky and comes back small #49 |
-| 59.7h | 20 | Star Birth 49 |
-| 60.0h | 21 | Scarves, hats and poses for hearts level 26 |
-| 60.3h | 21 | Star Birth: a giant leaves for the sky and comes back small #50 |
-| 60.4h | 21 | Star Birth 50 |
-| 61.1h | 21 | Star Birth: a giant leaves for the sky and comes back small #51 |
-| 61.1h | 21 | Star Birth 51 |
-| 61.7h | 21 | Star Birth: a giant leaves for the sky and comes back small #52 |
-| 61.8h | 21 | Star Birth 52 |
-| 62.2h | 21 | Star Birth: a giant leaves for the sky and comes back small #53 |
-| 62.2h | 21 | Star Birth 53 |
-| 62.6h | 21 | Star Birth: a giant leaves for the sky and comes back small #54 |
-| 62.6h | 21 | Star Birth 54 |
-| 63.0h | 22 | Scarves, hats and poses for hearts level 27 |
-| 63.1h | 22 | Deep Sky 10: Upside Down |
-| 66.0h | 23 | Scarves, hats and poses for hearts level 28 |
-| 67.1h | 23 | Deep Sky 11: Heavy Air |
-| 67.6h | 23 | Star Birth: a giant leaves for the sky and comes back small #55 |
-| 67.6h | 23 | Star Birth 55 |
-| 68.4h | 23 | Star Birth: a giant leaves for the sky and comes back small #56 |
-| 68.4h | 23 | Star Birth 56 |
-| 69.0h | 24 | Star Birth: a giant leaves for the sky and comes back small #57 |
+| 0s | 1 | upgrade: A land's light |
+| 31s | 1 | Big Mama lies in your hands, a kitten |
+| 31s | 1 | beat: fall |
+| 45s | 1 | One light: kitten and horse |
+| 65s | 1 | A kitten tickles a house: the bridge |
+| 65s | 1 | beat: bridge |
+| 2m | 1 | upgrade: A new family comes along |
+| 2m | 1 | A new family comes along level 1 |
+| 2m | 1 | Three lights: a house |
+| 2m | 1 | action: Four signs are awake in each land, new every day of the world |
+| 2m | 1 | upgrade: One of the thirty ways, for the first time |
+| 2m | 1 | upgrade: A friend that can be a hill |
+| 2m | 1 | beat: friend |
+| 2m | 1 | Slide a thing: its size is yours for 90 seconds |
+| 2m | 1 | action: A thing of the wrong size |
+| 2m | 1 | upgrade: Two hearts of a land |
+| 2m | 1 | beat: slide |
+| 4m | 1 | Lie down as a house, and a herd walks over you |
+| 6m | 1 | action: A mouse hole |
+| 8m | 1 | One of the thirty ways, for the first time level 1 |
+| 9m | 1 | A mushroom house in the pocket |
+| 9m | 1 | beat: pocket |
+| 10m | 1 | A bare small hill, warm underfoot: home |
+| 10m | 1 | action: Put a new thing in its place at home |
+| 12m | 1 | Show a friend its work |
+| 12m | 1 | action: Empty the store (one unit) |
+| 12m | 1 | action: Friends work, awake or away |
+| 12m | 1 | upgrade: The home grows |
+| 12m | 1 | beat: work |
+| 12m | 1 | The home grows level 1 |
+| 12m | 1 | action: Two friends make an egg |
+| 12m | 1 | upgrade: A corner for visitors |
+| 13m | 1 | action: A wild one: ring, then hold it |
+| 13m | 1 | action: A race, a herd, a raft |
+| 13m | 1 | action: A picture for the book |
+| 13m | 1 | Two hearts of a land level 1 |
+| 15m | 1 | action: Follow a sign: one of the thirty ways, to its certain end (a twentieth of 150 s) |
+| 15m | 1 | One of the thirty ways, for the first time level 2 |
+| 15m | 1 | A new family comes along level 2 |
+| 15m | 1 | Two powers on one beat |
+| 16m | 1 | A bath: two minutes of another law |
+| 19m | 1 | Two hearts of a land level 2 |
+| 19m | 1 | action: A champion of the land |
+| 20m | 1 | The first gong: a mountain on the horizon stands up |
+| 20m | 1 | action: A Hill wakes and everybody comes |
+| 20m | 1 | upgrade: How a Hill is called, learnt at the first gong |
+| 20m | 1 | beat: gong |
+| 20m | 1 | One of the thirty ways, for the first time level 3 |
+| 25m | 1 | upgrade: A piece from a folk's shop |
+| 26m | 1 | The first egg |
+| 28m | 1 | How a Hill is called, learnt at the first gong level 1 |
+| 31m | 1 | Two hearts of a land level 3 |
+| 32m | 1 | A hill for 90 seconds, borrowed from a village |
+| 32m | 1 | beat: giant_minute |
+| 32m | 1 | A new family comes along level 3 |
+| 33m | 1 | action: A Muchling and its bag, three against three |
+| 35m | 1 | A friend that lived enough to be a house |
+| 36m | 1 | A visitor with a gift at the gate, an egg in the quilt |
+| 36m | 1 | action: Visitors at the gate |
+| 40m | 1 | The evening question: who is big tonight? |
+| 43m | 1 | The hill under the ranch opens an eye |
+| 43m | 1 | beat: eye |
+| 45m | 1 | Two hearts of a land level 4 |
+| 50m | 1 | The bowl at the gate: leave one light burning |
+| 55m | 2 | Two hearts of a land level 5 |
+| 55m | 2 | action: Call a land's own Hill with its chord |
+| 59m | 2 | The one thing only this Hill does |
+| 60m | 2 | One of the thirty ways, for the first time level 4 |
+| 60m | 2 | One of the thirty ways, for the first time level 5 |
+| 65m | 2 | A land's light level 1 |
+| 65m | 2 | A new family comes along level 4 |
+| 65m | 2 | Small Cup, three lights |
+| 65m | 2 | action: A cup against people |
+| 65m | 2 | action: Carry an egg through another land while playing there (a twentieth of 10 minutes) |
+| 65m | 2 | action: Lay an egg into 40 units of a land (a twentieth of 45 s) |
+| 65m | 2 | action: Leap over a seam |
+| 65m | 2 | upgrade: First steps in a new land |
+| 65m | 2 | upgrade: A belt of the cup |
+| 65m | 2 | upgrade: A chapter of the book (12 pages) |
+| 65m | 2 | beat: toon_hill |
+| 65m | 2 | First steps in a new land level 1 |
+| 65m | 2 | The home grows level 2 |
+| 65m | 2 | Three beds under one bubble |
+| 65m | 2 | action: A wild one with its favourite treat |
+| 65m | 2 | action: Three sleepers, one dream |
+| 65m | 2 | upgrade: Three floors deeper: one more dream world |
+| 66m | 2 | A new family comes along level 5 |
+| 68m | 2 | A new family comes along level 6 |
+| 71m | 2 | Two hearts of a land level 6 |
+| 74m | 2 | A new family comes along level 7 |
+| 75m | 2 | A new family comes along level 8 |
+| 81m | 2 | Two hearts of a land level 7 |
+| 1.5h | 2 | Two hearts of a land level 8 |
+| 1.6h | 2 | beat: dream |
+| 1.7h | 2 | Three floors deeper: one more dream world level 1 |
+| 1.8h | 3 | Two hearts of a land level 9 |
+| 2.0h | 3 | One of the thirty ways, for the first time level 6 |
+| 2.0h | 3 | One of the thirty ways, for the first time level 7 |
+| 2.0h | 3 | A corner for visitors level 1 |
+| 2.2h | 3 | Two hearts of a land level 10 |
+| 2.3h | 3 | A land's light level 2 |
+| 2.3h | 3 | First steps in a new land level 2 |
+| 2.3h | 3 | A new family comes along level 9 |
+| 2.3h | 3 | Garden to oven to treats |
+| 2.4h | 3 | A new family comes along level 10 |
+| 2.4h | 3 | A new family comes along level 11 |
+| 2.5h | 3 | Two hearts of a land level 11 |
+| 2.7h | 4 | Two hearts of a land level 12 |
+| 2.8h | 4 | Two hearts of a land level 13 |
+| 2.8h | 4 | The first friend in a foreign stuff |
+| 2.8h | 4 | beat: jelly_cat |
+| 3.0h | 4 | Two hearts of a land level 14 |
+| 3.0h | 4 | One of the thirty ways, for the first time level 8 |
+| 3.0h | 4 | One of the thirty ways, for the first time level 9 |
+| 3.3h | 4 | Two hearts of a land level 15 |
+| 3.5h | 4 | A land's light level 3 |
+| 3.5h | 4 | First steps in a new land level 3 |
+| 3.5h | 4 | A new family comes along level 12 |
+| 3.5h | 4 | A new family comes along level 13 |
+| 3.5h | 5 | A new family comes along level 14 |
+| 3.6h | 5 | Two hearts of a land level 16 |
+| 3.7h | 5 | Two hearts of a land level 17 |
+| 3.8h | 5 | Two hearts of a land level 18 |
+| 4.0h | 5 | One of the thirty ways, for the first time level 10 |
+| 4.0h | 5 | One of the thirty ways, for the first time level 11 |
+| 4.0h | 5 | Two hearts of a land level 19 |
+| 4.1h | 5 | Two hearts of a land level 20 |
+| 4.3h | 5 | A land's light level 4 |
+| 4.3h | 5 | First steps in a new land level 4 |
+| 4.3h | 5 | A new family comes along level 15 |
+| 4.3h | 5 | A new family comes along level 16 |
+| 4.3h | 5 | A new family comes along level 17 |
+| 4.4h | 6 | Two hearts of a land level 21 |
+| 4.5h | 6 | The home grows level 3 |
+| 4.6h | 6 | Two hearts of a land level 22 |
+| 4.7h | 6 | Two hearts of a land level 23 |
+| 4.8h | 6 | Two hearts of a land level 24 |
+| 5.0h | 6 | Two hearts of a land level 25 |
+| 5.0h | 6 | One of the thirty ways, for the first time level 12 |
+| 5.0h | 6 | One of the thirty ways, for the first time level 13 |
+| 5.1h | 6 | A land's light level 5 |
+| 5.1h | 6 | A new family comes along level 18 |
+| 5.1h | 6 | A new family comes along level 19 |
+| 5.1h | 6 | A new family comes along level 20 |
+| 5.1h | 6 | A new family comes along level 21 |
+| 5.1h | 6 | Great Cup, eight lights |
+| 5.1h | 6 | Big Mama as tall as a hill again |
+| 5.1h | 6 | beat: mama_hill |
+| 5.1h | 6 | First steps in a new land level 5 |
+| 5.1h | 6 | A new family comes along level 22 |
+| 5.1h | 6 | A new family comes along level 23 |
+| 5.1h | 6 | A new family comes along level 24 |
+| 5.1h | 6 | A new family comes along level 25 |
+| 5.2h | 7 | Two hearts of a land level 26 |
+| 5.6h | 7 | Two hearts of a land level 27 |
+| 5.7h | 7 | Two hearts of a land level 28 |
+| 5.9h | 7 | Two hearts of a land level 29 |
+| 6.0h | 7 | One of the thirty ways, for the first time level 14 |
+| 6.1h | 8 | Two hearts of a land level 30 |
+| 6.3h | 8 | A land's light level 6 |
+| 6.3h | 8 | First steps in a new land level 6 |
+| 6.3h | 8 | A new family comes along level 26 |
+| 6.3h | 8 | A new family comes along level 27 |
+| 6.3h | 8 | A new family comes along level 28 |
+| 6.3h | 8 | A new family comes along level 29 |
+| 6.4h | 8 | Two hearts of a land level 31 |
+| 6.6h | 8 | Two hearts of a land level 32 |
+| 6.8h | 8 | Two hearts of a land level 33 |
+| 6.8h | 8 | A corner for visitors level 2 |
+| 7.0h | 9 | Two hearts of a land level 34 |
+| 7.0h | 9 | One of the thirty ways, for the first time level 15 |
+| 7.0h | 9 | beat: chains |
+| 7.2h | 9 | Two hearts of a land level 35 |
+| 7.4h | 9 | The home grows level 4 |
+| 7.4h | 9 | action: Set a lure for a page that is missing (a twentieth of 2 minutes) |
+| 7.5h | 9 | A land's light level 7 |
+| 7.5h | 9 | First steps in a new land level 7 |
+| 7.5h | 9 | A new family comes along level 30 |
+| 7.5h | 9 | A new family comes along level 31 |
+| 7.5h | 9 | A new family comes along level 32 |
+| 7.5h | 9 | A new family comes along level 33 |
+| 7.6h | 9 | Two hearts of a land level 36 |
+| 7.9h | 10 | A chapter of the book (12 pages) level 1 |
+| 8.0h | 10 | One of the thirty ways, for the first time level 16 |
+| 8.0h | 10 | One of the thirty ways, for the first time level 17 |
+| 8.1h | 10 | Two hearts of a land level 37 |
+| 8.2h | 10 | Two hearts of a land level 38 |
+| 8.4h | 10 | Two hearts of a land level 39 |
+| 8.6h | 10 | A corner for visitors level 3 |
+| 8.7h | 11 | Two hearts of a land level 40 |
+| 8.9h | 11 | A land's light level 8 |
+| 8.9h | 11 | First steps in a new land level 8 |
+| 8.9h | 11 | A new family comes along level 34 |
+| 8.9h | 11 | A new family comes along level 35 |
+| 8.9h | 11 | All 36 families know you |
+| 9.0h | 11 | Two hearts of a land level 41 |
+| 9.0h | 11 | One of the thirty ways, for the first time level 18 |
+| 9.3h | 11 | Two hearts of a land level 42 |
+| 9.4h | 11 | Two hearts of a land level 43 |
+| 9.5h | 12 | Two hearts of a land level 44 |
+| 9.8h | 12 | Two hearts of a land level 45 |
+| 10.0h | 12 | A land's light level 9 |
+| 10.0h | 12 | Baron Most, as big as the moon |
+| 10.0h | 12 | beat: twelve |
+| 10.0h | 12 | beat: baron |
+| 10.0h | 12 | One of the thirty ways, for the first time level 19 |
+| 10.1h | 12 | A corner for visitors level 4 |
+| 10.2h | 12 | Three floors deeper: one more dream world level 2 |
+| 10.5h | 13 | Floor 9: a kitten's floor |
+| 10.5h | 13 | beat: floor9 |
+| 10.5h | 13 | Three floors deeper: one more dream world level 3 |
+| 10.8h | 13 | Three floors deeper: one more dream world level 4 |
+| 11.0h | 13 | One of the thirty ways, for the first time level 20 |
+| 11.2h | 13 | A corner for visitors level 5 |
+| 11.5h | 14 | A chapter of the book (12 pages) level 2 |
+| 11.7h | 14 | A corner for visitors level 6 |
+| 11.8h | 14 | The home grows level 5 |
+| 12.0h | 14 | One of the thirty ways, for the first time level 21 |
+| 12.8h | 15 | Three floors deeper: one more dream world level 5 |
+| 13.0h | 16 | One of the thirty ways, for the first time level 22 |
+| 13.3h | 16 | A chapter of the book (12 pages) level 3 |
+| 13.6h | 16 | A corner for visitors level 7 |
+| 13.7h | 16 | A corner for visitors level 8 |
+| 13.7h | 16 | A corner for visitors level 9 |
+| 14.0h | 17 | One of the thirty ways, for the first time level 23 |
+| 14.4h | 17 | Floor 18: two troubles |
+| 14.4h | 17 | Three floors deeper: one more dream world level 6 |
+| 14.8h | 18 | A chapter of the book (12 pages) level 4 |
+| 14.9h | 18 | A corner for visitors level 10 |
+| 15.0h | 18 | One of the thirty ways, for the first time level 24 |
+| 15.6h | 18 | Three floors deeper: one more dream world level 7 |
+| 16.0h | 19 | One of the thirty ways, for the first time level 25 |
+| 16.1h | 19 | A chapter of the book (12 pages) level 5 |
+| 16.9h | 20 | Three floors deeper: one more dream world level 8 |
+| 17.0h | 20 | One of the thirty ways, for the first time level 26 |
+| 17.0h | 20 | 100 pages |
+| 17.0h | 20 | beat: hundred |
+| 17.4h | 21 | A chapter of the book (12 pages) level 6 |
+| 18.0h | 21 | One of the thirty ways, for the first time level 27 |
+| 18.7h | 22 | The home grows level 6 |
+| 18.7h | 22 | The ranch gets up and walks |
+| 18.7h | 22 | upgrade: A server project carries your name |
+| 18.7h | 22 | beat: walk |
+| 19.0h | 22 | One of the thirty ways, for the first time level 28 |
+| 19.1h | 23 | A chapter of the book (12 pages) level 7 |
+| 19.5h | 23 | A corner for visitors level 11 |
+| 20.0h | 24 | One of the thirty ways, for the first time level 29 |
+| 20.7h | 24 | A chapter of the book (12 pages) level 8 |
+| 20.8h | 24 | A corner for visitors level 12 |
+| 22.0h | 26 | A chapter of the book (12 pages) level 9 |
+| 23.2h | 27 | Floor 27: three troubles |
+| 23.2h | 27 | beat: floor27 |
+| 23.2h | 27 | Three floors deeper: one more dream world level 9 |
+| 23.6h | 28 | A chapter of the book (12 pages) level 10 |
+| 25.0h | 29 | A chapter of the book (12 pages) level 11 |
+
+## Heavy: 3 h a day
+
+- Played 90.0h over 30 days; saw 73 of 73 new things; the last at 66.0h.
+- First new thing at 31s; 57 new things in session one.
+- Not reached: nothing, the content ran out.
+- Longest stretches with nothing new: 60.0h to 66.0h (362 min); 50.4h to 55.4h (300 min); 56.2h to 60.0h (227 min); 31.1h to 33.7h (159 min).
+- Waits past the wall limit: 0s to 2m for 'light'; 2.2h to 2.2h for 'home'; 2.2h to 2.2h for 'home'; 2.5h to 2.6h for 'home'.
+- Bought over the whole run (times): grown x60, bond x45, family x35, way x30, wardrobe x30, chapter x24, mark x15, project x15, corner x12, belt x10, home x9, light x9, landfall x8, chord x1.
+- Holding at the end: stars 93861.6, material 120.21, trust 1130.07, hearts 332.39, seed 0.01, memories 1784.15, things 420, treats 0, crate 684, blocks 2130.47, egg 4, foreign -0, floors 0, dreamthing 18.5, ribbons 0.01, comfort 14.48, oldthing 250.09, seam 0.1, sign 4; levels: family 35, bond 45, landfall 8, way 30, light 9, home 9, chord 1, grown 60, corner 12, wardrobe 30, belt 10, mark 15, project 15, chapter 24.
+- Time spent: signs 720.0h, works 719.8h, nest 719.8h, guests 719.4h, hill 28.8h, way_run 13.7h.
+
+| Play time | Day | What happened |
+|---|---|---|
+| 0s | 1 | upgrade: A land's light |
+| 31s | 1 | Big Mama lies in your hands, a kitten |
+| 31s | 1 | beat: fall |
+| 45s | 1 | One light: kitten and horse |
+| 65s | 1 | A kitten tickles a house: the bridge |
+| 65s | 1 | beat: bridge |
+| 2m | 1 | upgrade: A new family comes along |
+| 2m | 1 | A new family comes along level 1 |
+| 2m | 1 | Three lights: a house |
+| 2m | 1 | action: Four signs are awake in each land, new every day of the world |
+| 2m | 1 | upgrade: One of the thirty ways, for the first time |
+| 2m | 1 | upgrade: A friend that can be a hill |
+| 2m | 1 | beat: friend |
+| 2m | 1 | Slide a thing: its size is yours for 90 seconds |
+| 2m | 1 | action: A thing of the wrong size |
+| 2m | 1 | upgrade: Two hearts of a land |
+| 2m | 1 | beat: slide |
+| 4m | 1 | Lie down as a house, and a herd walks over you |
+| 6m | 1 | action: A mouse hole |
+| 8m | 1 | One of the thirty ways, for the first time level 1 |
+| 9m | 1 | A mushroom house in the pocket |
+| 9m | 1 | beat: pocket |
+| 10m | 1 | A bare small hill, warm underfoot: home |
+| 10m | 1 | action: Put a new thing in its place at home |
+| 12m | 1 | Show a friend its work |
+| 12m | 1 | action: Empty the store (one unit) |
+| 12m | 1 | action: Friends work, awake or away |
+| 12m | 1 | upgrade: The home grows |
+| 12m | 1 | beat: work |
+| 12m | 1 | The home grows level 1 |
+| 12m | 1 | action: Two friends make an egg |
+| 12m | 1 | upgrade: A corner for visitors |
+| 13m | 1 | Two hearts of a land level 1 |
+| 13m | 1 | action: A wild one: ring, then hold it |
+| 13m | 1 | action: A race, a herd, a raft |
+| 13m | 1 | action: A picture for the book |
+| 15m | 1 | A new family comes along level 2 |
+| 15m | 1 | Two powers on one beat |
+| 15m | 1 | action: Follow a sign: one of the thirty ways, to its certain end (a twentieth of 150 s) |
+| 15m | 1 | One of the thirty ways, for the first time level 2 |
+| 16m | 1 | A bath: two minutes of another law |
+| 18m | 1 | Two hearts of a land level 2 |
+| 18m | 1 | action: A champion of the land |
+| 20m | 1 | The first gong: a mountain on the horizon stands up |
+| 20m | 1 | action: A Hill wakes and everybody comes |
+| 20m | 1 | upgrade: How a Hill is called, learnt at the first gong |
+| 20m | 1 | beat: gong |
+| 20m | 1 | One of the thirty ways, for the first time level 3 |
+| 24m | 1 | Two hearts of a land level 3 |
+| 25m | 1 | upgrade: A piece from a folk's shop |
+| 30m | 1 | Two hearts of a land level 4 |
+| 31m | 1 | A friend that lived enough to be a house |
+| 32m | 1 | A hill for 90 seconds, borrowed from a village |
+| 32m | 1 | beat: giant_minute |
+| 32m | 1 | A new family comes along level 3 |
+| 33m | 1 | action: A Muchling and its bag, three against three |
+| 36m | 1 | A visitor with a gift at the gate, an egg in the quilt |
+| 36m | 1 | action: Visitors at the gate |
+| 40m | 1 | The evening question: who is big tonight? |
+| 43m | 1 | The hill under the ranch opens an eye |
+| 43m | 1 | beat: eye |
+| 43m | 1 | How a Hill is called, learnt at the first gong level 1 |
+| 46m | 1 | Two hearts of a land level 5 |
+| 46m | 1 | action: Call a land's own Hill with its chord |
+| 49m | 1 | The one thing only this Hill does |
+| 50m | 1 | The bowl at the gate: leave one light burning |
+| 55m | 1 | A land's light level 1 |
+| 55m | 1 | Small Cup, three lights |
+| 55m | 1 | action: A cup against people |
+| 55m | 1 | action: Carry an egg through another land while playing there (a twentieth of 10 minutes) |
+| 55m | 1 | action: Lay an egg into 40 units of a land (a twentieth of 45 s) |
+| 55m | 1 | action: Leap over a seam |
+| 55m | 1 | upgrade: First steps in a new land |
+| 55m | 1 | upgrade: A belt of the cup |
+| 55m | 1 | upgrade: A chapter of the book (12 pages) |
+| 55m | 1 | beat: toon_hill |
+| 55m | 1 | First steps in a new land level 1 |
+| 55m | 1 | A new family comes along level 4 |
+| 55m | 1 | A new family comes along level 5 |
+| 55m | 1 | A new family comes along level 6 |
+| 58m | 1 | The home grows level 2 |
+| 58m | 1 | Three beds under one bubble |
+| 58m | 1 | action: A wild one with its favourite treat |
+| 58m | 1 | action: Three sleepers, one dream |
+| 58m | 1 | upgrade: Three floors deeper: one more dream world |
+| 60m | 1 | A new family comes along level 7 |
+| 62m | 1 | A new family comes along level 8 |
+| 62m | 1 | One of the thirty ways, for the first time level 4 |
+| 62m | 1 | One of the thirty ways, for the first time level 5 |
+| 63m | 1 | Two hearts of a land level 6 |
+| 71m | 1 | Two hearts of a land level 7 |
+| 80m | 1 | Two hearts of a land level 8 |
+| 88m | 1 | Two hearts of a land level 9 |
+| 1.6h | 1 | Two hearts of a land level 10 |
+| 1.9h | 1 | A land's light level 2 |
+| 1.9h | 1 | First steps in a new land level 2 |
+| 1.9h | 1 | A new family comes along level 9 |
+| 1.9h | 1 | A new family comes along level 10 |
+| 1.9h | 1 | A new family comes along level 11 |
+| 1.9h | 1 | Two hearts of a land level 11 |
+| 2.0h | 1 | One of the thirty ways, for the first time level 6 |
+| 2.0h | 1 | One of the thirty ways, for the first time level 7 |
+| 2.1h | 1 | Two hearts of a land level 12 |
+| 2.2h | 1 | Two hearts of a land level 13 |
+| 2.3h | 1 | Two hearts of a land level 14 |
+| 2.5h | 1 | Two hearts of a land level 15 |
+| 2.6h | 1 | A land's light level 3 |
+| 2.6h | 1 | First steps in a new land level 3 |
+| 2.6h | 1 | A new family comes along level 12 |
+| 2.6h | 1 | A new family comes along level 13 |
+| 2.7h | 1 | A new family comes along level 14 |
+| 2.7h | 1 | Two hearts of a land level 16 |
+| 2.8h | 1 | Two hearts of a land level 17 |
+| 2.9h | 1 | Two hearts of a land level 18 |
+| 3.0h | 2 | The first egg |
+| 3.0h | 2 | One of the thirty ways, for the first time level 8 |
+| 3.0h | 2 | One of the thirty ways, for the first time level 9 |
+| 3.0h | 2 | Two hearts of a land level 19 |
+| 3.1h | 2 | The first friend in a foreign stuff |
+| 3.1h | 2 | beat: jelly_cat |
+| 3.1h | 2 | Two hearts of a land level 20 |
+| 3.3h | 2 | A land's light level 4 |
+| 3.3h | 2 | First steps in a new land level 4 |
+| 3.3h | 2 | A new family comes along level 15 |
+| 3.3h | 2 | A new family comes along level 16 |
+| 3.3h | 2 | A new family comes along level 17 |
+| 3.4h | 2 | Two hearts of a land level 21 |
+| 3.5h | 2 | Two hearts of a land level 22 |
+| 3.6h | 2 | Two hearts of a land level 23 |
+| 3.7h | 2 | The home grows level 3 |
+| 3.8h | 2 | Two hearts of a land level 24 |
+| 3.9h | 2 | Two hearts of a land level 25 |
+| 4.0h | 2 | One of the thirty ways, for the first time level 10 |
+| 4.0h | 2 | One of the thirty ways, for the first time level 11 |
+| 4.0h | 2 | A land's light level 5 |
+| 4.0h | 2 | Great Cup, eight lights |
+| 4.0h | 2 | Big Mama as tall as a hill again |
+| 4.0h | 2 | beat: mama_hill |
+| 4.0h | 2 | First steps in a new land level 5 |
+| 4.0h | 2 | A new family comes along level 18 |
+| 4.0h | 2 | A new family comes along level 19 |
+| 4.0h | 2 | A new family comes along level 20 |
+| 4.0h | 2 | A new family comes along level 21 |
+| 4.0h | 2 | A new family comes along level 22 |
+| 4.0h | 2 | A new family comes along level 23 |
+| 4.0h | 2 | A new family comes along level 24 |
+| 4.0h | 2 | A new family comes along level 25 |
+| 4.1h | 2 | Two hearts of a land level 26 |
+| 4.3h | 2 | Two hearts of a land level 27 |
+| 4.4h | 2 | Two hearts of a land level 28 |
+| 4.5h | 2 | A corner for visitors level 1 |
+| 4.6h | 2 | Two hearts of a land level 29 |
+| 4.8h | 2 | Two hearts of a land level 30 |
+| 4.9h | 2 | A land's light level 6 |
+| 4.9h | 2 | First steps in a new land level 6 |
+| 4.9h | 2 | A new family comes along level 26 |
+| 4.9h | 2 | A new family comes along level 27 |
+| 4.9h | 2 | A new family comes along level 28 |
+| 4.9h | 2 | A new family comes along level 29 |
+| 5.0h | 2 | Two hearts of a land level 31 |
+| 5.0h | 2 | One of the thirty ways, for the first time level 12 |
+| 5.0h | 2 | One of the thirty ways, for the first time level 13 |
+| 5.2h | 2 | Two hearts of a land level 32 |
+| 5.3h | 2 | Two hearts of a land level 33 |
+| 5.4h | 2 | A corner for visitors level 2 |
+| 5.5h | 2 | Two hearts of a land level 34 |
+| 5.6h | 2 | Two hearts of a land level 35 |
+| 5.8h | 2 | A land's light level 7 |
+| 5.8h | 2 | First steps in a new land level 7 |
+| 5.8h | 2 | A new family comes along level 30 |
+| 5.8h | 2 | A new family comes along level 31 |
+| 5.8h | 2 | A new family comes along level 32 |
+| 5.8h | 2 | A new family comes along level 33 |
+| 5.9h | 2 | Two hearts of a land level 36 |
+| 6.0h | 3 | One of the thirty ways, for the first time level 14 |
+| 6.0h | 3 | Two hearts of a land level 37 |
+| 6.1h | 3 | Two hearts of a land level 38 |
+| 6.2h | 3 | Garden to oven to treats |
+| 6.3h | 3 | beat: chains |
+| 6.4h | 3 | Two hearts of a land level 39 |
+| 6.5h | 3 | Two hearts of a land level 40 |
+| 6.7h | 3 | A land's light level 8 |
+| 6.7h | 3 | First steps in a new land level 8 |
+| 6.7h | 3 | A new family comes along level 34 |
+| 6.7h | 3 | A new family comes along level 35 |
+| 6.7h | 3 | All 36 families know you |
+| 6.8h | 3 | Two hearts of a land level 41 |
+| 6.9h | 3 | Two hearts of a land level 42 |
+| 7.0h | 3 | One of the thirty ways, for the first time level 15 |
+| 7.0h | 3 | Two hearts of a land level 43 |
+| 7.2h | 3 | Two hearts of a land level 44 |
+| 7.3h | 3 | Two hearts of a land level 45 |
+| 7.5h | 3 | A land's light level 9 |
+| 7.5h | 3 | Baron Most, as big as the moon |
+| 7.5h | 3 | beat: twelve |
+| 7.5h | 3 | beat: baron |
+| 7.6h | 3 | beat: dream |
+| 7.7h | 3 | Three floors deeper: one more dream world level 1 |
+| 7.7h | 3 | A corner for visitors level 3 |
+| 8.0h | 3 | One of the thirty ways, for the first time level 16 |
+| 8.0h | 3 | One of the thirty ways, for the first time level 17 |
+| 8.1h | 3 | Three floors deeper: one more dream world level 2 |
+| 8.1h | 3 | A corner for visitors level 4 |
+| 8.4h | 3 | A corner for visitors level 5 |
+| 8.6h | 3 | A corner for visitors level 6 |
+| 8.7h | 3 | Floor 9: a kitten's floor |
+| 8.7h | 3 | beat: floor9 |
+| 8.7h | 3 | Three floors deeper: one more dream world level 3 |
+| 9.0h | 4 | The home grows level 4 |
+| 9.0h | 4 | One of the thirty ways, for the first time level 18 |
+| 9.0h | 4 | action: Set a lure for a page that is missing (a twentieth of 2 minutes) |
+| 9.1h | 4 | A corner for visitors level 7 |
+| 9.2h | 4 | Three floors deeper: one more dream world level 4 |
+| 9.5h | 4 | A corner for visitors level 8 |
+| 10.0h | 4 | One of the thirty ways, for the first time level 19 |
+| 10.1h | 4 | Three floors deeper: one more dream world level 5 |
+| 11.0h | 4 | One of the thirty ways, for the first time level 20 |
+| 11.4h | 4 | A chapter of the book (12 pages) level 1 |
+| 12.0h | 5 | One of the thirty ways, for the first time level 21 |
+| 12.1h | 5 | The home grows level 5 |
+| 12.3h | 5 | A corner for visitors level 9 |
+| 13.0h | 5 | One of the thirty ways, for the first time level 22 |
+| 14.0h | 5 | One of the thirty ways, for the first time level 23 |
+| 15.0h | 6 | One of the thirty ways, for the first time level 24 |
+| 15.4h | 6 | A corner for visitors level 10 |
+| 15.5h | 6 | Floor 18: two troubles |
+| 15.5h | 6 | Three floors deeper: one more dream world level 6 |
+| 15.6h | 6 | A chapter of the book (12 pages) level 2 |
+| 16.0h | 6 | One of the thirty ways, for the first time level 25 |
+| 17.0h | 6 | One of the thirty ways, for the first time level 26 |
+| 18.0h | 7 | One of the thirty ways, for the first time level 27 |
+| 18.1h | 7 | The home grows level 6 |
+| 18.1h | 7 | The ranch gets up and walks |
+| 18.1h | 7 | upgrade: A server project carries your name |
+| 18.1h | 7 | beat: walk |
+| 18.2h | 7 | A corner for visitors level 11 |
+| 18.6h | 7 | A corner for visitors level 12 |
+| 18.6h | 7 | Three floors deeper: one more dream world level 7 |
+| 19.0h | 7 | One of the thirty ways, for the first time level 28 |
+| 20.0h | 7 | A chapter of the book (12 pages) level 3 |
+| 20.0h | 7 | One of the thirty ways, for the first time level 29 |
+| 22.4h | 8 | A chapter of the book (12 pages) level 4 |
+| 22.8h | 8 | Three floors deeper: one more dream world level 8 |
+| 24.9h | 9 | A chapter of the book (12 pages) level 5 |
+| 26.0h | 9 | Floor 27: three troubles |
+| 26.0h | 9 | beat: floor27 |
+| 26.0h | 9 | Three floors deeper: one more dream world level 9 |
+| 26.7h | 9 | 100 pages |
+| 26.7h | 9 | beat: hundred |
+| 27.5h | 10 | A chapter of the book (12 pages) level 6 |
+| 29.7h | 10 | Three floors deeper: one more dream world level 10 |
+| 30.0h | 10 | A chapter of the book (12 pages) level 7 |
+| 30.0h | 11 | The home grows level 7 |
+| 30.4h | 11 | Three floors deeper: one more dream world level 11 |
+| 30.8h | 11 | Floor 36: four troubles |
+| 30.8h | 11 | Three floors deeper: one more dream world level 12 |
+| 31.1h | 11 | A chapter of the book (12 pages) level 8 |
+| 33.7h | 12 | A chapter of the book (12 pages) level 9 |
+| 34.2h | 12 | Three floors deeper: one more dream world level 13 |
+| 35.6h | 12 | A chapter of the book (12 pages) level 10 |
+| 36.7h | 13 | A chapter of the book (12 pages) level 11 |
+| 39.1h | 14 | The home grows level 8 |
+| 39.1h | 14 | beat: giants_bath |
+| 39.2h | 14 | A chapter of the book (12 pages) level 12 |
+| 40.9h | 14 | A chapter of the book (12 pages) level 13 |
+| 41.4h | 14 | Three floors deeper: one more dream world level 14 |
+| 41.7h | 14 | 200 pages |
+| 41.9h | 14 | A chapter of the book (12 pages) level 14 |
+| 42.5h | 15 | A chapter of the book (12 pages) level 15 |
+| 43.2h | 15 | Three floors deeper: one more dream world level 15 |
+| 43.7h | 15 | A chapter of the book (12 pages) level 16 |
+| 44.6h | 15 | A chapter of the book (12 pages) level 17 |
+| 45.3h | 16 | A chapter of the book (12 pages) level 18 |
+| 46.0h | 16 | A chapter of the book (12 pages) level 19 |
+| 47.1h | 16 | A chapter of the book (12 pages) level 20 |
+| 48.1h | 17 | A chapter of the book (12 pages) level 21 |
+| 48.8h | 17 | A chapter of the book (12 pages) level 22 |
+| 50.4h | 17 | A chapter of the book (12 pages) level 23 |
+| 55.4h | 19 | The whole book |
+| 55.4h | 19 | beat: book |
+| 56.2h | 19 | The home grows level 9 |
+| 60.0h | 21 | One of the thirty ways, for the first time level 30 |
+| 66.0h | 23 | A chapter of the book (12 pages) level 24 |
 
