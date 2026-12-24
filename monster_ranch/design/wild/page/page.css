@@ -8,7 +8,7 @@
 html { overflow-x: clip; color-scheme: light; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: #FFC62B; color: var(--ink); font: 400 clamp(18px, 1.65vw, 22px)/1.45 var(--body); overflow-x: clip; }
 img, svg { display: block; }
-img { max-width: 100%; }
+img { max-width: 100%; width: auto; height: auto; }
 h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0; }
 ul, ol { list-style: none; }
 h1, h2, h3, legend { font-family: var(--head); font-weight: 900; line-height: .98; text-wrap: balance; }
