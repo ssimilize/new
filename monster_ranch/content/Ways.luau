@@ -83,7 +83,7 @@ local List: { Way } = {
 	},
 	{
 		id = "breathingHouse",
-		system = "land",
+		system = "tasks",
 		sign = "A house that breathes",
 		act = "Take its Big out and it stands there",
 	},

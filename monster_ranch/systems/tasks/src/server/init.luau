@@ -8,6 +8,7 @@
 	          ponds = { [task] = { size, at, play, full } }      my footprints that fill with water (Kinds/Pond)
 	Session   now = false | { task, kind, at, ... }      what I am in the middle of; a kind adds its own words (a race: gate)
 	          ways = { [way] = { line, stuff, tries } }      who waits for me on this shelf (Ways)
+	                                                    house: which one breathes for me (House)
 	          run = { [task] = unix }                   mouse holes I came through of late; all six of a land within Config.RUN
 	                                                    seconds are its silver piece "run"
 	Global    open = { [task] = { kind, land, x, z, seed, till = false | unix, now } }
@@ -50,6 +51,7 @@ local Config = require(ReplicatedStorage.Systems.Tasks.Config)
 local Rules = require(ReplicatedStorage.Systems.Tasks.Rules)
 local Watch = require(ReplicatedStorage.Systems.Tasks.Watch)
 local Boo = require(script.Boo)
+local House = require(script.House)
 local Ways = require(script.Ways)
 
 local Tasks = {
@@ -544,6 +546,7 @@ function Tasks.Init(context)
 
 	Boo.Init(ctx, shelf)
 	Ways.Init(ctx, shelf, places)
+	House.Init(ctx, shelf)
 
 	local last = ctx:Exact()
 	ctx:Every(Config.STEP, function()

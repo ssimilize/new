@@ -5,6 +5,7 @@
 	      casts = { { x, z, power } } that still count; x, z are studs from the middle of the problem
 	  Rules.state(problem, bodies, casts) -> right, { share }, { lights }
 	  Rules.day(now) -> game day, for what pays once a day
+	  Rules.world(spot) -> { x, z }     spot = { land, x, z }
 	  Rules.places() -> { place }       all rows of Config.PLACES, in the world, each with its land and world = the row of content/Lands
 ]]
 
@@ -108,6 +109,12 @@ function Rules.places(): { any }
 		end
 	end
 	return list
+end
+
+-- { land, x, z } from the middle of its land -> the same place in the world.
+function Rules.world(spot: any): { x: number, z: number }
+	local land = Lands.ById[spot.land]
+	return { x = land.x + spot.x, z = land.z + spot.z }
 end
 
 function Rules.day(now: number): number

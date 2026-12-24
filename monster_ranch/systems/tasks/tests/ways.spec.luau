@@ -111,6 +111,76 @@ return function(t)
 		end)
 	end)
 
+	describe("The house that breathes", function()
+		local function row(w, p)
+			return w.h:Session(p, "Tasks").ways.house
+		end
+		local function start(friends: number)
+			local w, given, p = world(friends)
+			w:Go(p, -332, -300)
+			w:Size(p, 0)
+			w.h:Advance(4)
+			return w, given, p
+		end
+
+		it("stands in the book under every name a way of this shelf gives", function()
+			local Ways, Config = t.Content("Ways"), t.Shared("Tasks", "Config")
+			for way, rule in Config.WAYS do
+				expect({ way, Ways.ById[rule.id or way] ~= nil }).toEqual({ way, true })
+			end
+		end)
+
+		it(
+			"is one of the street, waits when its Big is out, and comes along with whoever sits down",
+			function()
+				local w, given, p = start(4)
+				local key = row(w, p).key
+				local house = w.h:System("Land"):Thing(key)
+				expect(string.match(house.recipe, "cottage$")).toBe("cottage")
+				w.h:Call(p, "Big.Size", { key = key, size = 0 })
+				local wait = row(w, p).wait
+				expect(wait.size).toBe(0)
+				w.h:Advance(3)
+				expect(given).toEqual({})
+				w:Go(p, wait.x, wait.z)
+				w.h:Advance(3)
+				expect(given).toEqual({ "breathingHouse castlet ink 0" })
+				expect(row(w, p)).toBeNil()
+			end
+		)
+
+		it(
+			"sneezes when two real ones have been made small, and wears another one when nobody came",
+			function()
+				local w, given, p = start(4)
+				local Land, key, small = w.h:System("Land"), row(w, p).key, 0
+				for _, one in Land:Things(-332, -300, 90) do
+					if small < 2 and one.key ~= key and string.match(one.recipe, "/cottage$") then
+						small += 1
+						w.h:Call(p, "Big.Size", { key = one.key, size = 0 })
+						w.h:Advance(1)
+					end
+				end
+				expect({ row(w, p).wrong, row(w, p).sneezes }).toEqual({ 2, true })
+				w.h:Call(p, "Big.Size", { key = key, size = 0 })
+				expect(row(w, p).wait ~= nil).toBe(true)
+				w:Go(p, -332, -150)
+				w.h:Advance(80)
+				expect({ row(w, p).wait == nil, row(w, p).key ~= key, row(w, p).tries, #given }).toEqual({
+					true,
+					true,
+					1,
+					0,
+				})
+			end
+		)
+
+		it("is not there for a beginner", function()
+			local w, _, p = start(2)
+			expect(row(w, p)).toBeNil()
+		end)
+	end)
+
 	describe("The herd one has led", function()
 		local ID = "goose_crossing"
 		local function lead(w, p)
@@ -183,7 +253,7 @@ return function(t)
 				w.h:Advance(1)
 				w:Go(p, 121, 251)
 				w.h:Advance(Pond.STILL + 1)
-				expect(given).toEqual({ `pond {line} ink {size}` })
+				expect(given).toEqual({ `puddle {line} ink {size}` })
 				expect(w.paid.star).toBe(100)
 				w.h:Advance(30)
 				expect({ #given, w.paid.star }).toEqual({ 1, 100 }) -- the pond is gone
@@ -215,7 +285,7 @@ return function(t)
 			wait(w, p, 120)
 			w:Size(p, 0)
 			w.h:Advance(Pond.DIVES + Pond.STILL + 2)
-			expect(given).toEqual({ "pond gulperling ink 3" })
+			expect(given).toEqual({ "puddle gulperling ink 3" })
 		end)
 
 		it("pays its stars and a duck to who is too new for a friend", function()

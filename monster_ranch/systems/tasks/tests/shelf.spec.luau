@@ -176,8 +176,16 @@ return function(t)
 			local gates = w:State("round_dog").now.gates
 			w:Go(p, 90, 345)
 			w.h:Call(p, "Tasks.Begin", { task = "round_dog" })
-			w:Size(p, gates[6].size)
-			w:Go(p, gates[6].x, gates[6].z)
+			-- another gate, the nearest one: whoever rides to the other end of the land has left the race
+			local other, least = gates[2], math.huge
+			for n = 2, #gates do
+				local far = (gates[n].x - gates[1].x) ^ 2 + (gates[n].z - gates[1].z) ^ 2
+				if far < least then
+					other, least = gates[n], far
+				end
+			end
+			w:Size(p, other.size)
+			w:Go(p, other.x, other.z)
 			w.h:Advance(1)
 			w:Size(p, (gates[1].size + 1) % 3)
 			w:Go(p, gates[1].x, gates[1].z)

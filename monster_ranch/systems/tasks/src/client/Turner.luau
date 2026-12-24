@@ -2,7 +2,7 @@
 	Turner: among nine ducks walks one that is no duck (way "herd"). When the herd is at home it turns round, comes back to me and waits: I have
 	led it as somebody larger, now it would like somebody of its own size. Each helper sees her own.
 
-		local one = Turner.new(shelf, size)      size of the herd
+		local one = Turner.new(shelf, size, way?)      size of the herd; way = "herd" (the house that breathes uses it, too)
 		one:Step(dt, x, z, turn, moving)         every frame: its place in the crowd, until it has turned round
 		one:Destroy()
 ]]
@@ -14,8 +14,9 @@ local EVERY = 1.6 -- seconds between two things it does
 local Turner = {}
 Turner.__index = Turner
 
-function Turner.new(shelf: any, size: number)
-	return setmetatable({ shelf = shelf, size = size, time = 0, beat = 0, step = 0 }, Turner) :: any
+function Turner.new(shelf: any, size: number, way: string?)
+	local self = { shelf = shelf, size = size, way = way or "herd", time = 0, beat = 0, step = 0 }
+	return setmetatable(self, Turner) :: any
 end
 
 function Turner:_gone(poof: boolean?)
@@ -53,7 +54,7 @@ function Turner:Step(dt: number, x: number, z: number, turn: number, moving: boo
 	self.time += dt
 	local shelf = self.shelf
 	local ways = shelf.ctx.Store:Get("session.Tasks.ways")
-	local row = ways and ways.herd
+	local row = ways and ways[self.way]
 	if not row then
 		self:_gone(true) -- into my hands
 		return

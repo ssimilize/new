@@ -650,12 +650,25 @@ return {
 	PAYS = 110, -- studs from a problem in which a helper is paid
 	CAST = 6, -- seconds a trick counts
 	-- Ways to a new friend that live on this shelf (server/Ways, content/Ways): kind = where it waits; it opens with so many friends, or after
-	-- so many hours of play; lines = who may come, the first that is still missing
+	-- so many hours of play; lines = who may come, the first that is still missing. id = its name in the book when it is not the same;
+	-- spot = it waits at no place of play, but around there
 	WAYS = {
 		plank = { kind = "scales", friends = 6, hours = 2, lines = { "mochibun", "drizzlet", "orbiton" } },
 		cork = { kind = "cork", friends = 14, hours = 5, lines = { "scarabit", "jellow", "twinklet" } },
-		hat = { kind = "hat", friends = 20, hours = 8, lines = { "inklet", "nullkit", "brassling" } },
-		pond = { kind = "pond", friends = 17, hours = 7, lines = { "bubblin", "jellow", "gulperling" } },
+		hat = {
+			id = "hatThief",
+			kind = "hat",
+			friends = 20,
+			hours = 8,
+			lines = { "inklet", "nullkit", "brassling" },
+		},
+		pond = {
+			id = "puddle",
+			kind = "pond",
+			friends = 17,
+			hours = 7,
+			lines = { "bubblin", "jellow", "gulperling" },
+		},
 		herd = {
 			kind = "herd",
 			friends = 13,
@@ -663,7 +676,23 @@ return {
 			lines = { "mossbun", "drizzlet", "pengling", "mudpuff" },
 		},
 		race = { kind = "race", friends = 9, hours = 3, lines = { "cindlet", "brassling", "cometkit" } },
-	} :: { [string]: { kind: string, friends: number, hours: number, lines: { string } } },
+		house = {
+			id = "breathingHouse",
+			spot = { land = "toon", x = -332, z = -300, reach = 90 },
+			friends = 4,
+			hours = 1.5,
+			lines = { "castlet", "pebblet", "prismite" },
+		},
+	} :: {
+		[string]: {
+			id: string?,
+			kind: string?,
+			spot: any?,
+			friends: number,
+			hours: number,
+			lines: { string },
+		},
+	},
 
 	-- One that has turned round: so long it waits, so near one of its own size sits down (by its size), so long
 	TURN = { waits = 75, near = { 9, 18, 40, 110 }, sits = 1.2 },

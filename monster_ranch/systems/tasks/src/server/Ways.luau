@@ -13,7 +13,9 @@
 	                                          somebody of its own size who sits down with it: then Give. Too late: with the next herd
 	  Here(place, way, reach) -> player | nil    somebody within reach whom it waits for
 ]]
-local Config = require(game:GetService("ReplicatedStorage").Systems.Tasks.Config)
+local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
+local Config = require(Shared.Config)
+local Rules = require(Shared.Rules)
 
 local Ways = {}
 
@@ -25,6 +27,11 @@ local sits: { [any]: any } = {} -- [player] = { x, z, since }: she stands still 
 local function mine(player: any): any
 	local session = ctx:Session(player)
 	return session and session.ways
+end
+
+-- What the book calls it (content/Ways).
+function Ways.Id(way: string): string
+	return Config.WAYS[way].id or way
 end
 
 function Ways.Of(player: any, way: string): any
@@ -58,8 +65,9 @@ function Ways.Give(player: any, way: string, size: number, lines: { string }?)
 			save.tries[way] = nil
 			ctx:Dirty(player, "tries", way)
 		end
-		shelf.Wild:Rest(player, way)
-		shelf.Wild:Give(player, way, { line = row.line, stuff = row.stuff }, size)
+		local id = Ways.Id(way)
+		shelf.Wild:Rest(player, id)
+		shelf.Wild:Give(player, id, { line = row.line, stuff = row.stuff }, size)
 	end
 end
 
@@ -120,7 +128,7 @@ function Ways.Here(place: any, way: string, reach: number): any
 end
 
 local function open(player: any, way: string, rule: any): boolean
-	return shelf.Wild:Ready(player, way)
+	return shelf.Wild:Ready(player, Ways.Id(way))
 		and (#shelf.Friends:List(player) >= rule.friends or shelf.Wild:Played(player) >= rule.hours * 3600)
 end
 
@@ -133,7 +141,8 @@ local function look()
 		end
 		local land = shelf.Land:At(at.x, at.z)
 		for way, rule in Config.WAYS do
-			local near = false
+			local spot = rule.spot and Rules.world(rule.spot)
+			local near = spot ~= nil and (spot.x - at.x) ^ 2 + (spot.z - at.z) ^ 2 < Config.LOOK ^ 2
 			for _, place in places do
 				near = near
 					or place.kind == rule.kind

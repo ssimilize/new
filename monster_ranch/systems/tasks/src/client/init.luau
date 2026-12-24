@@ -22,6 +22,7 @@ local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 
 local Boo = require(script.Boo)
 local Dress = require(script.Dress)
+local House = require(script.House)
 local Tug = require(script.Tug)
 local Wet = require(script.Wet)
 
@@ -221,6 +222,7 @@ function Tasks.Init(context)
 
 	Boo.Init(ctx, shelf)
 	Tug.Init(ctx, shelf, places)
+	House.Init(ctx, shelf)
 	local wait = 0
 	ctx:OnStep(function(real: number)
 		wait -= real

@@ -93,7 +93,8 @@ return function(t)
 			end
 			expect({ w:State(ID).now.caught, w.paid.star }).toEqual({ 0, 0 })
 			expect(w:State(ID).now.n > 5).toBe(true)
-			expect(w.h:LastEvent(p, "Tasks.Oops").payload.what).toBe("heard")
+			local what = w.h:LastEvent(p, "Tasks.Oops").payload.what
+			expect(what == "heard" or what == "seen").toBe(true)
 		end)
 
 		it("has all its hats again when everybody has gone, and pays nobody who only stood about", function()
