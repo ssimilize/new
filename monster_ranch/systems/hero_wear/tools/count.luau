@@ -14,6 +14,9 @@ for _, folder in fs.readDir("systems") do
 	if string.sub(folder, 1, 4) == "hero" and fs.isDir(root) then
 		local system = string.gsub("_" .. folder, "_(%l)", string.upper)
 		for _, slot in fs.readDir(root) do
+			if table.find({ "aura", "awakening", "entrance", "trail", "steps" }, slot) then
+				continue -- effects are not sewn
+			end
 			for _, file in if fs.isDir(root .. "/" .. slot) then fs.readDir(root .. "/" .. slot) else {} do
 				local id = string.match(file, "^(%w+)%.luau$")
 				local place = id and "Systems." .. system .. ".Wear." .. slot .. "." .. id

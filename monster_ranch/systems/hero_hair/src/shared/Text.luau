@@ -185,6 +185,8 @@ return {
 		["Emergency Pudding"] = "Flan de emergencia",
 		["Pot Luck"] = "Maceta de la suerte",
 		["Garlic Press"] = "Prensa de ajos",
+		["The Missing One"] = "El que faltaba",
+		["Knit Wit"] = "Ovillo pensante",
 	},
 	pt = {
 		["Sleepy Frog"] = "Sapo sonolento",
@@ -370,5 +372,7 @@ return {
 		["Emergency Pudding"] = "Pudim de emergência",
 		["Pot Luck"] = "Vaso da sorte",
 		["Garlic Press"] = "Espremedor de alho",
+		["The Missing One"] = "O que faltava",
+		["Knit Wit"] = "Novelo pensante",
 	},
 }

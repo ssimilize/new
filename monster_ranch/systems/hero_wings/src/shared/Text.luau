@@ -29,6 +29,7 @@ return {
 		["Passed Around in Class"] = "De mano en mano en clase",
 		["Late Again"] = "Otra vez tarde",
 		["Helping Hands"] = "Manos a la obra",
+		["Sleeps Through It"] = "Ni se despierta",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -57,5 +58,6 @@ return {
 		["Passed Around in Class"] = "De mão em mão na aula",
 		["Late Again"] = "Atrasada de novo",
 		["Helping Hands"] = "Mãos à obra",
+		["Sleeps Through It"] = "Nem acorda",
 	},
 }

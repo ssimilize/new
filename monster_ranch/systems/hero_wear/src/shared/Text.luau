@@ -132,6 +132,10 @@ return {
 		["Leftover Dough"] = "Masa sobrante",
 		["First Try"] = "Primer intento",
 		["Flat Out"] = "A todo rodillo",
+		["Somebody Inside"] = "Alguien dentro",
+		["Stuffed Till It Creaks"] = "Relleno hasta crujir",
+		["Bed Hogs"] = "Cerditos dormilones",
+		["Just in Case"] = "Por si acaso",
 	},
 	pt = {
 		["Meltaway Tunic"] = "Túnica de cera derretida",
@@ -264,5 +268,9 @@ return {
 		["Leftover Dough"] = "Sobra de massa",
 		["First Try"] = "Primeira tentativa",
 		["Flat Out"] = "A todo rolo",
+		["Somebody Inside"] = "Tem alguém dentro",
+		["Stuffed Till It Creaks"] = "Recheado até ranger",
+		["Bed Hogs"] = "Porquinhos dorminhocos",
+		["Just in Case"] = "Só por garantia",
 	},
 }

@@ -124,10 +124,39 @@ local DOME = {
 	{ 34, 47, 25, 0.062, 0.1 },
 	{ 68, 41, 4.5, 0.05, 0 },
 	{ -46, 40, 11, 0.034, -0.12 },
-	{ 146, 44, 24, 0.055, -0.1 },
-	{ 186, 47, 5, 0.045, 0 },
-	{ -118, 42, 17, 0.04, 0.1 },
+	{ 138, 23, 21, 0.06, -0.1 },
+	{ 171, 27, 4.5, 0.05, 0 },
+	{ -118, 25, 14, 0.04, 0.1 },
 }
+-- Behind the mass is smooth and round, and it runs: long tongues of the sky in it, each with a round end, and beside them white ones.
+-- { turn, height it begins at, height it ends at (studs from the middle of the head), half as wide }
+local SKY = {
+	{ 203, 0.62, -0.72, 0.052 },
+	{ 214, 0.34, -1.02, 0.074 },
+	{ 228, 0.66, -0.42, 0.06 },
+	{ 243, 0.2, -0.86, 0.05 },
+	{ 186, 0.16, -1.08, 0.04 },
+	{ 157, -0.18, -0.98, 0.046 },
+	{ 132, -0.3, -0.8, 0.03 },
+}
+local GLOSS = {
+	{ 148, 0.12, -0.42, 0.042 },
+	{ 148, -0.56, -0.62, 0.032 },
+	{ 124, 0.06, -0.26, 0.026 },
+	{ 176, -0.5, -0.86, 0.026 },
+}
+local function tongues(list: { { number } }, p: number, q: number, s: number): number
+	local turn, r = math.deg(math.atan2(p, -s)) % 360, sqrt(p * p + s * s)
+	local best = -0.2
+	for _, one in list do
+		-- It wanders a little on its way down and is thickest at its end, where it hangs.
+		local t = math.clamp((one[2] - q) / (one[2] - one[3]), 0, 1)
+		local u = math.rad(turn - one[1]) * r - 0.03 * math.sin(q * 5 + one[1])
+		local v = q - (one[2] + (one[3] - one[2]) * t)
+		best = max(best, one[4] * (0.45 + 0.75 * t * t) - sqrt(u * u + v * v))
+	end
+	return best
+end
 
 local function light(w: any, shape: any)
 	if w.far then
@@ -140,9 +169,11 @@ local function light(w: any, shape: any)
 	local glow = Tone.mix(w, OWN, c.hair, c.tip, 0.72)
 	local below = V(-0.5, -0.45, -0.5).Unit
 	-- From below and from the left the sky of the page: a blue edge, broad where the mass is round.
-	Cut.split(shape, function(_, _, z, a, b, k)
-		local side = if z - HEAD.Z > 0.3 then -k else k
-		local g = a * below.X + b * below.Y + side * below.Z
+	Cut.split(shape, function(x, y, z, a, b, k)
+		if z - HEAD.Z > 0.3 then
+			return tongues(SKY, x - HEAD.X, y - HEAD.Y, z - HEAD.Z)
+		end
+		local g = a * below.X + b * below.Y + k * below.Z
 		return min(g - 0.72, 0.93 - g) * 0.22
 	end, glow)
 	-- White where the light falls: strokes over the crown, one on every run.
@@ -158,7 +189,7 @@ local function light(w: any, shape: any)
 				best = max(best, one[4] * sqrt(max(0, 1 - t * t)) - abs(v), -0.2)
 			end
 		end
-		return best
+		return if s > 0.3 then max(best, tongues(GLOSS, p, q, s)) else best
 	end, white)
 	Cut.split(shape, function(_, y, z, a, b, k)
 		local q = y - HEAD.Y

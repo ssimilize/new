@@ -29,6 +29,12 @@ local function beyond(x: number, y: number): number
 	return (x - BEND.X) * OUT.X + (y - BEND.Y) * OUT.Y
 end
 
+-- How far outside of the leading edge.
+local LEAD = V(TIP.X - NOSE.X, TIP.Y - NOSE.Y, 0).Unit
+local function lead(a: number, y: number): number
+	return -a * LEAD.Y + (y - NOSE.Y) * LEAD.X
+end
+
 -- ── What they drew: strokes { x1, y1, x2, y2 } or rings { x, y, r }; the pen is a blue one ──
 type Any = any
 local RIGHT: { Any } = {
@@ -164,10 +170,11 @@ return {
 		for i = 1, 5 do
 			bones[i] = w.Hair.pin(chain, i)
 		end
+		-- (The ink around the keel stands a little off it and has to stay with it, or it swings out with the wing as a black wedge.)
 		local function bind(x: number, y: number, z: number, out: { number }): number
 			local side = if x > 0 then 0 else 2
 			local a = abs(x)
-			local which = if a < ROOT + 0.012 then 1 elseif beyond(a, y) > 0.02 then 3 + side else 2 + side
+			local which = if a < ROOT + 0.045 then 1 elseif beyond(a, y) > 0.02 then 3 + side else 2 + side
 			return bones[which](x, y, z, out)
 		end
 
@@ -191,6 +198,10 @@ return {
 			-- What lies open to the sky is light; folded or not, it stays as it was drawn.
 			draw = function(_, x, y, _, front, panel, _, _, level)
 				local a = abs(x)
+				-- The leading edge gets its line on the sheet itself: flat in the wind nothing stands out behind it.
+				if not far and panel.name ~= "keel" and lead(a, y) > -0.034 then
+					return w.ink
+				end
 				if far or panel.name ~= "wing" or not front then
 					return nil
 				end
@@ -231,7 +242,10 @@ return {
 			)
 			-- The keel, down to her back.
 			local keel, stern = V(0, 2.95, 0.86), V(0, 1.05, 0.5)
-			dart:Panel({ nose, tail, stern, keel }, { from = V(-9 * k, 0, 0), along = up, level = 2 })
+			dart:Panel(
+				{ nose, tail, stern, keel },
+				{ from = V(-9 * k, 0, 0), along = up, name = "keel", level = 2 }
+			)
 		end
 		dart:Put({ name = "dart", bind = bind, line = 0.036, far = true })
 

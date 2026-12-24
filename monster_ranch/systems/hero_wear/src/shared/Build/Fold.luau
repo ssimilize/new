@@ -299,7 +299,11 @@ function Fold:_paint(): any
 		for side = 0, 1 do
 			local printed = (side == 1) ~= panel.back
 			local normal = if side == 0 then panel.normal else -panel.normal
-			local light = normal:Dot(panel.light or o.light or Fold.LIGHT)
+			-- (Painted light: as much from behind as from in front. The camera is behind her most of the time.)
+			local from = panel.light or o.light
+			local light = if from
+				then normal:Dot(from)
+				else normal.X * Fold.LIGHT.X + normal.Y * Fold.LIGHT.Y - abs(normal.Z) * Fold.LIGHT.Z
 			local level = panel.o.level or (if light > 0.38 then 0 elseif light > -0.12 then 1 else 2)
 			if side == 1 and not panel.o.level then
 				level = max(level, 1) -- inside it is never quite light

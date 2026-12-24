@@ -561,4 +561,21 @@ return {
 			brow = 0x4C7A22,
 		},
 	},
+	readyornot = {
+		colours = {
+			skin = 0xF6C7A4,
+			hair = 0xFF5470,
+			tip = 0xFF8E8A,
+			main = 0x35B6A6,
+			second = 0xFFF1D8,
+			accent = 0xFFC531,
+			metal = 0xE3A23A,
+			glow = 0xFFE9A8,
+		},
+		face = {
+			eye = 0x1F7F86,
+			eye2 = 0x6FE0C8,
+			brow = 0xC93A56,
+		},
+	},
 }
