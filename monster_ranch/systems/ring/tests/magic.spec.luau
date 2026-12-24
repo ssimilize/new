@@ -39,11 +39,28 @@ return function(t)
 				end,
 			},
 		}
-		m.h:Call(p, "Ring.Challenge", { key = m:Wild({ line = "budling", size = 2 }) })
-		c:Advance(0.3)
-		local show = c.kernel:Get("Ring"):Show()
-		expect(show ~= nil).toBe(true)
-		return c, show, show.people["u" .. p.UserId].fighter
+		-- Nobody taps here, so a fight is lost after some twelve seconds: whoever shows more than that asks for the next one.
+		local function again()
+			local Ring = c.kernel:Get("Ring")
+			if Ring:Show() then
+				c.world:Run(function()
+					Ring:Leave()
+				end)
+				for _ = 1, 60 do -- she takes her leave first
+					if not Ring:Show() then
+						break
+					end
+					c:Advance(0.1, FRAME)
+				end
+			end
+			m.h:Call(p, "Ring.Challenge", { key = m:Wild({ line = "budling", size = 2 }) })
+			c:Advance(0.3)
+			local show = Ring:Show()
+			expect(show ~= nil).toBe(true)
+			return show, show.people["u" .. p.UserId].fighter
+		end
+		local show, me = again()
+		return c, show, me, again
 	end
 
 	local function drawings(c, show)
@@ -57,8 +74,9 @@ return function(t)
 	end
 
 	it("shows the twelve powers", function()
-		local c, show, me = fight()
+		local c, show, me, again = fight()
 		for power in Tricks.Powers do
+			show, me = again()
 			for _, told in { { won = true }, { won = false, slid = true }, { won = false } } do
 				c.world:Run(function()
 					show.magic:Ready(me, power, show.it)
@@ -114,11 +132,13 @@ return function(t)
 	end)
 
 	it("stays inside forty parts, and two seconds later nothing of it is left", function()
-		local c, show, me = fight()
+		local c, show, me, again = fight()
 		local magic = show.magic
 		local Traits =
 			c:require(c.world.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Ring.Traits)
 		local function play(name, start, use)
+			show, me = again()
+			magic = show.magic
 			c.world:Run(start)
 			c:Advance(0.2, FRAME)
 			c.world:Run(use)
