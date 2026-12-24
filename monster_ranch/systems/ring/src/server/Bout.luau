@@ -38,6 +38,7 @@ function Bout.new(hooks, options)
 		foeUser = foe.user, -- a person sits there, not a brain
 		brain = foe.brain or "even",
 		lag = foe.lag or Config.LAG[1],
+		early = foe.early or 0, -- it shows its new body so many seconds earlier
 		rng = Rng.new(options.seed or 1),
 		rules = Rules.fight({}, foe.side),
 		members = {}, -- [uid] = { uid, side, from = first beat she is asked in, go = her answer, use, named, silent }
@@ -103,7 +104,12 @@ function Bout:_open(show: number)
 	end
 	self.long = Config.beat(math.min(3, largest))
 	self.ends = from + self.long
-	self.at = if self.hidden then from else math.min(from + self.lag, self.ends - Config.CLOSE - Config.LEAST)
+	self.at = if self.hidden
+		then from
+		else math.max(
+			from + 0.2,
+			math.min(from + self.lag, self.ends - Config.CLOSE - Config.LEAST) - self.early
+		)
 	if not self.foeUser then
 		self:_choose()
 	end
@@ -125,6 +131,8 @@ function Bout:_choose()
 	local side = self.foe
 	local index = Rules.next(side)
 	self.changes += 1
+	self.up = side.last > (self.older or -1) -- the last step was upwards
+	self.older = side.last
 	self.go = {
 		monster = index,
 		body = Brains.pick(self.brain, {
@@ -133,6 +141,8 @@ function Bout:_choose()
 			most = Rules.limit(side, index),
 			beat = self.changes,
 			mine = self.mine,
+			hit = self.hit,
+			up = self.up,
 		}, self.rng),
 		off = Brains.off(self.brain, self.rng),
 	}
@@ -257,6 +267,7 @@ function Bout:_close()
 	self.turned = true
 	local result = Rules.step(self.rules, answers)
 	result.beat = self.beat
+	self.hit = result.lost > 0
 	self.mine = -1
 	for uid in self.rules.sides do
 		if answers[uid] then

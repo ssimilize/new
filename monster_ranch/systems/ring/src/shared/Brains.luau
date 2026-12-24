@@ -5,14 +5,23 @@
 
 		Brains.pick(name, view, rng) -> body
 	    view = { bodies = what it may become, last = the body it has (-1: none), most = the largest it can still have,
-	             beat = its how manieth change, mine = the body its (first) opponent had in the last beat, or -1 }
+	             beat = its how manieth change, mine = the body its (first) opponent had in the last beat, or -1,
+	             hit = it got a star just now, up = the last step of its size was upwards }
 		Brains.off(name, rng) -> how far beside the beat it is, 0 to 1: decides ties
 		Brains.of(line) -> the habit of this family
 ]]
 
 local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
 
-export type View = { bodies: { number }, last: number, most: number, beat: number, mine: number }
+export type View = {
+	bodies: { number },
+	last: number,
+	most: number,
+	beat: number,
+	mine: number,
+	hit: boolean?,
+	up: boolean?,
+}
 export type Brain = {
 	pick: (View, any) -> number?, -- a body it may not have, or nil: a random one of those it may
 	off: { number }, -- between these two
@@ -41,13 +50,74 @@ local Rows: { [string]: Brain } = {
 		end,
 		off = { 0.2, 0.9 },
 	},
-	-- As large as it can, then the next one down, and up again.
-	proud = {
+	-- ─── The nine habits of wild ones (design/wild/solver/wild.py) ───
+	-- Up and down, step by step.
+	stairs = {
 		pick = function(view)
-			return if view.last == view.most then math.max(0, view.most - 1) else view.most
+			local up = view.last + 1
+			return if view.last < view.most and (view.up or view.last == 0) then up else view.last - 1
 		end,
 		off = { 0.3, 1 },
 	},
+	-- After a big body always a kitten, after the kitten the biggest it has.
+	giantkitten = {
+		pick = function(view)
+			return if view.last == 0 then view.most else 0
+		end,
+		off = { 0.3, 1 },
+	},
+	-- Takes the body you have just had.
+	copycat = {
+		pick = function(view)
+			return if view.mine >= 0 then math.min(view.mine, view.most) else nil
+		end,
+		off = { 0.2, 0.9 },
+	},
+	-- Hit, it makes itself as big as it can; otherwise one smaller.
+	sulker = {
+		pick = function(view)
+			return if view.hit then view.most else view.last - 1
+		end,
+		off = { 0.3, 1 },
+	},
+	-- Hit, it hides as a kitten; otherwise one bigger.
+	hider = {
+		pick = function(view)
+			return if view.hit then 0 else view.last + 1
+		end,
+		off = { 0.3, 1 },
+	},
+	-- Only one step at a time, up or down as it likes.
+	careful = {
+		pick = function(view, rng)
+			local to = view.last + (if rng:Next() < 0.5 then 1 else -1)
+			return if to < 0 or to > view.most then 2 * view.last - to else to
+		end,
+		off = { 0.2, 0.9 },
+	},
+	-- The same three bodies again and again.
+	song = {
+		pick = function(view)
+			return ({ view.most, 0, math.max(1, view.most - 1) })[(view.beat - 1) % 3 + 1]
+		end,
+		off = { 0.1, 0.6 },
+	},
+	-- Takes what would have beaten your last body.
+	answerer = {
+		pick = function(view)
+			return if view.mine >= 0 then math.min(BEATEN_BY[view.mine], view.most) else nil
+		end,
+		off = { 0.2, 0.9 },
+	},
+	-- No plan at all.
+	dreamer = {
+		pick = function()
+			return nil
+		end,
+		off = { 0, 1 },
+	},
+
+	-- ─── Rivals (systems/folk) ───
 	-- Hides as a kitten after everything else.
 	shy = {
 		pick = function(view)
@@ -55,46 +125,42 @@ local Rows: { [string]: Brain } = {
 		end,
 		off = { 0.3, 1 },
 	},
-	-- Up the stairs step by step, and with one leap down again.
-	stairs = {
-		pick = function(view)
-			return if view.last >= view.most then 0 else view.last + 1
-		end,
-		off = { 0.3, 1 },
-	},
-	-- Smallest, largest, smallest.
-	seesaw = {
-		pick = function(view)
-			return if view.last <= view.most / 2 then view.most else 0
-		end,
-		off = { 0.3, 1 },
-	},
-	-- Wants to be what you were.
-	copycat = {
-		pick = function(view)
-			return if view.mine >= 0 then view.mine else nil
+	-- Every second beat a kitten, between them anything but a kitten.
+	ducks = {
+		pick = function(view, rng)
+			if view.beat % 2 == 0 then
+				return 0
+			end
+			local list = {}
+			for _, body in view.bodies do
+				if body > 0 then
+					table.insert(list, body)
+				end
+			end
+			return list[rng:Int(1, math.max(1, #list))]
 		end,
 		off = { 0.2, 0.9 },
 	},
-	-- Becomes what would have beaten you.
-	stubborn = {
+	-- Horse, house, kitten, to the minute.
+	timetable = { pick = script({ 1, 2, 0 }), off = { 0, 0.4 } },
+	-- The body neither of the two wore in the last beat; when both wore the same, the smallest other one.
+	chairs = {
 		pick = function(view)
-			return if view.mine >= 0 then BEATEN_BY[view.mine] else nil
-		end,
-		off = { 0.2, 0.9 },
-	},
-	-- Three bodies in the same order, round and round.
-	dancer = { pick = script({ 1, 0, 2 }), off = { 0.1, 0.6 } },
-	-- No plan at all.
-	silly = {
-		pick = function()
+			for body = 0, view.most do
+				if body ~= view.last and body ~= view.mine then
+					return body
+				end
+			end
 			return nil
 		end,
-		off = { 0, 1 },
+		off = { 0.2, 0.9 },
 	},
 }
 
-local WILD = { "proud", "shy", "stairs", "seesaw", "copycat", "stubborn", "dancer", "silly" }
+Rows.stubborn = Rows.answerer
+
+local WILD =
+	{ "stairs", "giantkitten", "copycat", "sulker", "hider", "careful", "song", "answerer", "dreamer" }
 
 local Brains = { Rows = Rows, WILD = WILD }
 

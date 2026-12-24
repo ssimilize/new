@@ -326,6 +326,8 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		power = foe.name,
 		shaken = 0,
 		rests = {} :: { [string]: number },
+		foeStars = 0,
+		foeIndex = 1,
 		over = nil :: string?,
 	}
 
@@ -379,13 +381,13 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		end
 		local spared = n == 0
 		-- An echo in the ring hits whoever has stepped into it with a body it beats.
-		local gain = 0
+		local gain, got = 0, 0
 		if me.side.trap >= 0 and Rules.clash(me.side.trap, foe.body) > 0 and not its.shield then
 			gain += star(foe.side, foe.monster, 1)
 			sprung[me.side] = true
 		end
 		if foe.side.trap >= 0 and Rules.clash(foe.side.trap, me.body) > 0 and not mine.shield then
-			star(me.side, me.monster, 1)
+			got += star(me.side, me.monster, 1)
 			sprung[foe.side] = true
 		end
 		if n > 0 then
@@ -394,7 +396,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 					gain += star(foe.side, foe.monster, n)
 				end
 			elseif down.monster.stars < down.side.need then
-				star(down.side, down.monster, n)
+				got += star(down.side, down.monster, n)
 			end
 			if down.trait.hurt and not down.monster.spent then
 				down.monster.spent = true
@@ -420,6 +422,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 			spared = spared,
 			power = me.name,
 			gain = gain,
+			got = got,
 			stars = 0,
 		}
 	end
@@ -484,6 +487,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		side.mask, side.small, side.stuck = ALL, 0, 0
 	end
 	close(foe, "foe")
+	result.foeStars, result.foeIndex = foe.monster.stars, foe.index
 	for _, id in ids do
 		close(us[id], id)
 		result.sides[id].stars = us[id].monster.stars

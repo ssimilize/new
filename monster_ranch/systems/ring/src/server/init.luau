@@ -13,7 +13,9 @@
 
 	API
 	  Ring:Start(players, foe) -> id | nil, why     foe = { key, line, stuff, coat?, size, kind = "wild" | "rival" | "champion" | "friend",
-	                                                team? = { { line, stuff, coat?, power? } }, brain? = a row of Brains, name?, cup? = 3 | 8 }
+	                                                team? = { { line, stuff, coat?, power? } }, brain? = a row of Brains, name?, cup? = 3 | 8,
+	                                                early? = seconds its new body is seen before its time (0 to 0.8) }
+	  Ring:Duel(a, b, cup) -> id | nil, why         two players, hidden, the lights of the cup for both; nobody's Big moves
 	  Ring:Of(player) -> row of fights | nil        Ring:Stop(id, why)
 ]]
 
@@ -72,11 +74,20 @@ local function show(fight: any)
 		foe.body = side.last
 	end
 	foe.max, foe.stars = side.most, if at then at.stars else side.need
+	if not bout.foeUser then
+		local index = math.max(1, Rules.next(side))
+		local dress = fight.list[index]
+		foe.act, foe.line, foe.stuff, foe.coat = index, dress.line, dress.stuff, dress.coat or false
+		for n, one in side.team do
+			foe.team[n].stars = one.stars
+		end
+	end
 	for uid, person in fight.people do
 		local member = bout.members[uid]
 		local mine = row.sides[uid]
 		if member and mine then
-			local index = if member.go then member.go.monster else Rules.next(member.side)
+			-- Hidden: that she has answered is seen, not what, and not with whom.
+			local index = if member.go and not bout.hidden then member.go.monster else Rules.next(member.side)
 			local monster = member.side.team[math.max(1, index)]
 			local dress = person.team[math.max(1, index)]
 			mine.act, mine.key, mine.line = index, dress.key, dress.line
@@ -134,8 +145,17 @@ local function most(player: any, key: string?): number
 	return BigRules.sizeOf(Big:Free(player) + (if key then BigRules.cost(Big:Size(key)) else 0))
 end
 
-local function enter(fight: any, player: any, one: boolean): (boolean, string?)
-	local list = team(player, one)
+-- For a cup: everybody's monsters may be everything the cup allows, and the first answer names who comes in.
+local function cupSide(list: { any }, cup: number)
+	local side = Rules.side(list, { most = BigRules.sizeOf(cup), act = 0 })
+	for _, monster in side.team do
+		monster.holds = 3
+	end
+	return side
+end
+
+local function enter(fight: any, player: any, one: boolean, given: any?): (boolean, string?)
+	local list = if given then given.list else team(player, one)
 	if #list == 0 then
 		return false, "You need a monster for that."
 	elseif inside[player] or not Mount:Take(player, "ring") then
@@ -146,10 +166,7 @@ local function enter(fight: any, player: any, one: boolean): (boolean, string?)
 	-- `last` stays empty: with the first change after the bow she may be anything, also what she is.
 	local side = Rules.side(list, { most = most(player, list[1].key), act = 1 })
 	if cup then
-		side = Rules.side(list, { most = BigRules.sizeOf(cup), act = 0 })
-		for _, monster in side.team do
-			monster.holds = 3
-		end
+		side = if given then given.side else cupSide(list, cup)
 	end
 	fight.people[uid] = { player = player, team = list, uid = uid }
 	fight.bout:Add(uid, side)
@@ -259,6 +276,7 @@ function hooks.beat(bout, result, answers)
 	for uid, one in result.sides do
 		local person = fight.people[uid]
 		local id = person.team[answers[uid].monster].id
+		one.id = id
 		one.monster = answers[uid].monster
 		if one.won > 0 and one.body == 0 and result.foe >= 2 then
 			remember(person.player, "giant", id)
@@ -279,6 +297,8 @@ function hooks.beat(bout, result, answers)
 		rests = result.rests,
 		power = result.power or false,
 		over = result.over or false,
+		foeStars = result.foeStars,
+		foeIndex = result.foeIndex,
 	}
 	for _, person in fight.people do
 		ctx.Net:Fire(person.player, "Beat", told)
@@ -385,6 +405,76 @@ end
 
 -- ─── Beginning ───────────────────────────────────────────────────────────────────────
 
+-- The fight and its row in the state. how = { held = a wild one stands still for it, first = the player, hidden, user = "u<id>" }
+local function open(foe: any, side: any, at: any, how: any): string
+	local shown = {}
+	for index, one in foe.team or { foe } do
+		shown[index] = { line = one.line, stuff = one.stuff, coat = one.coat or false, stars = 0 }
+	end
+	count += 1
+	local id = "f" .. count
+	local brain = foe.brain or Brains.of(foe.line)
+	local size = foe.size or side.most
+	local fight = {
+		foe = {
+			key = foe.key or false,
+			line = foe.line,
+			stuff = foe.stuff,
+			coat = foe.coat,
+			size = size,
+		},
+		held = how.held,
+		cup = foe.cup,
+		list = foe.team or { foe },
+		x = at.x,
+		z = at.z,
+		people = {},
+		bout = Bout.new(hooks, {
+			id = id,
+			kind = foe.kind,
+			hidden = how.hidden,
+			seed = ctx.Rng:Int(1, 1e9),
+			foe = {
+				side = side,
+				brain = brain,
+				user = how.user,
+				early = foe.early,
+				lag = Config.lag(if brain == "first" or not how.first then 1 else Big:Pool(how.first)),
+			},
+		}),
+	}
+	fights[id] = fight
+	ctx:Global().fights[id] = {
+		id = id,
+		kind = foe.kind,
+		x = at.x,
+		z = at.z,
+		beat = 0,
+		at = 0,
+		ends = 0,
+		over = false,
+		foe = {
+			key = foe.key or false,
+			line = foe.line,
+			stuff = foe.stuff,
+			coat = foe.coat or false,
+			name = foe.name or false,
+			body = side.most,
+			turn = 0,
+			max = side.most,
+			stars = 0,
+			need = side.need,
+			brain = if how.user then false else brain,
+			user = foe.user or false,
+			cup = foe.cup or false,
+			act = 1,
+			team = shown,
+		},
+		sides = {},
+	}
+	return id
+end
+
 function Ring:Start(players: { any }, foe: any): (string?, string?)
 	if foe == nil then
 		return nil -- the kernel calls every `Start` once, after `Init`: nobody fights yet
@@ -410,58 +500,8 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 		need = if shy then Rules.SHAKE else Rules.STARS,
 		shrinks = shy,
 	})
-	count += 1
-	local id = "f" .. count
-	local brain = foe.brain or Brains.of(foe.line)
-	local fight = {
-		foe = {
-			key = foe.key or false,
-			line = foe.line,
-			stuff = foe.stuff,
-			coat = foe.coat,
-			size = size,
-		},
-		held = wild,
-		x = at.x,
-		z = at.z,
-		people = {},
-		bout = Bout.new(hooks, {
-			id = id,
-			kind = foe.kind,
-			seed = ctx.Rng:Int(1, 1e9),
-			foe = {
-				side = side,
-				brain = brain,
-				lag = Config.lag(if brain == "first" then 1 else Big:Pool(players[1])),
-			},
-		}),
-	}
-	fights[id] = fight
-	ctx:Global().fights[id] = {
-		id = id,
-		kind = foe.kind,
-		x = at.x,
-		z = at.z,
-		beat = 0,
-		at = 0,
-		ends = 0,
-		over = false,
-		foe = {
-			key = foe.key or false,
-			line = foe.line,
-			stuff = foe.stuff,
-			coat = foe.coat or false,
-			name = foe.name or false,
-			body = side.most,
-			turn = 0,
-			max = side.most,
-			stars = 0,
-			need = side.need,
-			brain = brain,
-			user = false,
-		},
-		sides = {},
-	}
+	local id = open(foe, side, at, { held = wild, first = players[1] })
+	local fight = fights[id]
 	local why
 	for index, player in players do
 		local ok, no = enter(fight, player, index > 1)
@@ -474,6 +514,49 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 			end
 			return nil, no
 		end
+	end
+	fight.bout:Begin()
+	return id
+end
+
+-- Two friends, or two in a cup: both choose hidden, both have the same lights, nobody's Big moves.
+function Ring:Duel(a: any, b: any, cup: number): (string?, string?)
+	if a == b or inside[a] or inside[b] then
+		return nil, "Not just now."
+	end
+	local list = team(b, false)
+	if #list == 0 then
+		return nil, "You need a monster for that."
+	end
+	local from, to = Mount:Where(a), Mount:Where(b)
+	if not from or not to then
+		return nil, "Not just now."
+	end
+	local given = { list = list, side = cupSide(list, cup) }
+	local uid = uidOf(b)
+	local lead = list[1]
+	local id = open({
+		kind = "friend",
+		line = lead.line,
+		stuff = lead.stuff,
+		coat = lead.coat,
+		size = BigRules.sizeOf(cup),
+		name = b.DisplayName,
+		user = b.UserId,
+		cup = cup,
+	}, given.side, { x = (from.x + to.x) / 2, z = (from.z + to.z) / 2 }, { hidden = true, user = uid })
+	local fight = fights[id]
+	local ok, why = enter(fight, a, false)
+	if ok then
+		ok, why = enter(fight, b, false, given)
+		if not ok then
+			out(fight, uidOf(a))
+		end
+	end
+	if not ok then
+		fights[id] = nil
+		ctx:Global().fights[id] = nil
+		return nil, why
 	end
 	fight.bout:Begin()
 	return id
@@ -512,6 +595,7 @@ function Ring.Init(context)
 		ctx:GetSystem("Big"), ctx:GetSystem("Mount"), ctx:GetSystem("Friends"), ctx:GetSystem("Wild")
 	Bag = ctx:GetSystem("Bag")
 	ctx:Global().fights = {}
+	ctx:Global().asks = {}
 
 	ctx.Net:Handle("Challenge", function(player, args)
 		local row = Wild:Get(args.key)
@@ -571,6 +655,54 @@ function Ring.Init(context)
 		check(enter(fight, player, true))
 		show(fight)
 	end)
+	ctx.Net:Handle("Duel", function(player, args)
+		local friend = ctx:PlayerByUserId(args.user)
+		local uid = uidOf(player)
+		if not friend or friend == player then
+			ctx:Fail("She has gone.")
+		elseif inside[player] or inside[friend] then
+			ctx:Fail("Not just now.")
+		end
+		local at = Mount:Where(friend)
+		if not at or not Mount:Near(player, at.x, at.z, Config.REACH * 2) then
+			ctx:Fail("Go nearer.")
+		end
+		local asks = ctx:Global().asks
+		local hers = asks[uid]
+		if hers and hers.user == friend.UserId and hers.cup == args.cup then
+			asks[uid] = nil -- she has asked me the same: that is a yes
+			ctx:DirtyGlobal("asks", uid)
+			check(Ring:Duel(friend, player, args.cup) ~= nil)
+			return
+		end
+		local to = uidOf(friend)
+		if asks[to] then
+			ctx:Fail("Somebody is asking already.")
+		end
+		local ask = { user = player.UserId, cup = args.cup, till = ctx:Now() + Config.ASK }
+		asks[to] = ask
+		ctx:DirtyGlobal("asks", to)
+		ctx:After(Config.ASK, function()
+			if asks[to] == ask then
+				asks[to] = nil
+				ctx:DirtyGlobal("asks", to)
+			end
+		end)
+	end)
+	ctx.Net:Handle("Accept", function(player, args)
+		local uid = uidOf(player)
+		local ask = ctx:Global().asks[uid]
+		if not ask or ask.user ~= args.user then
+			ctx:Fail("Too late.")
+		end
+		local friend = ctx:PlayerByUserId(args.user)
+		ctx:Global().asks[uid] = nil
+		ctx:DirtyGlobal("asks", uid)
+		check(friend ~= nil, "She has gone.")
+		local id, why = Ring:Duel(friend, player, ask.cup)
+		check(id ~= nil, why)
+		return { fight = id }
+	end)
 	ctx.Net:Handle("Flee", function(player, args)
 		mine(player, args.fight)
 		leave(player)
@@ -579,6 +711,13 @@ end
 
 function Ring.PlayerRemoving(player)
 	leave(player, true)
+	local asks = ctx:Global().asks
+	for uid, ask in asks do
+		if ask.user == player.UserId or uid == uidOf(player) then
+			asks[uid] = nil
+			ctx:DirtyGlobal("asks", uid)
+		end
+	end
 end
 
 return Ring
