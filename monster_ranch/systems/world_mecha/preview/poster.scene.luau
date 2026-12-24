@@ -11,7 +11,7 @@ return function(s)
 
 	-- Everything hangs in front of one lens: x right, y up, z towards it.
 	local eye = CFrame.new(300, 1000, 60)
-		* CFrame.Angles(0, math.rad(-4), 0)
+		* CFrame.Angles(0, math.rad(-44), 0)
 		* CFrame.Angles(math.rad(12), 0, 0)
 	local function upright(x: number, y: number, z: number): CFrame
 		return CFrame.fromMatrix(
@@ -43,8 +43,8 @@ return function(s)
 		At = function()
 			return eye
 		end,
-	}, 1.5)
-	Robot.Pose(robot, upright(38, -84, -190) * turn(-4, -16, -5), {
+	}, 1.9)
+	Robot.Pose(robot, upright(37, -50, -190) * turn(-4, -14, -5), {
 		look = "awake",
 		jaw = 0.9,
 		jets = 1,
@@ -57,8 +57,8 @@ return function(s)
 	})
 
 	-- The base, the mother ship, and eggs that want to come along.
-	put("tower", -128, -96, -340, 1.1, turn(0, 24, 0))
-	put("hen", 150, 52, -420, 0.8, turn(0, -34, 0))
+	put("tower", -150, -150, -360, 1.1, turn(0, 24, 0))
+	put("hen", 186, 128, -420, 0.9, turn(0, -34, 0))
 	for _, q in { { -22, -58, -104, 14, 30 }, { -52, -44, -150, 26, 18 }, { 6, -84, -150, -10, 36 } } do
 		put("egg", q[1], q[2], q[3], 1.2, turn(-20, q[4], -q[5]))
 	end

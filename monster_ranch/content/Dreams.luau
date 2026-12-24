@@ -573,13 +573,13 @@ local All: { Dream } = {
 		},
 		-- Sunrise in orbit: cool from above, orange from below.
 		light = {
-			clock = 7.2,
+			clock = 13.4,
 			latitude = 26,
 			bright = 1.7,
 			exposure = 0.02,
 			contrast = 0.14,
 			colour = 0.16,
-			shade = rgb(0xC8D4FF),
+			shade = rgb(0xD8E0FF),
 			shift = rgb(0xFFE2C4),
 			dense = 0.05,
 			offset = 0,
@@ -628,7 +628,7 @@ local All: { Dream } = {
 		},
 		-- The sun goes down behind the clouds: gold from the front left, violet in the shade.
 		light = {
-			clock = 17.1,
+			clock = 13.6,
 			latitude = 24,
 			bright = 1.7,
 			exposure = 0.02,
