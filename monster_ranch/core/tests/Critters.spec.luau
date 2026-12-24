@@ -245,7 +245,10 @@ return function(t)
 								for _, at in Pose.outline(pet.body, pet.puppet) do
 									-- Two heights around her is room for the longest tail and the highest hop.
 									if not (at.Magnitude < 4 * 4 and at.Y > -0.45 * 4) then
-										wrong[pet.name .. " " .. name] = true
+										local key = pet.name .. " " .. name
+										local far, low = at.Magnitude / 4, at.Y / 4
+										local was = wrong[key] or { 0, 0 }
+										wrong[key] = { math.max(was[1], far), math.min(was[2], low) }
 									end
 								end
 							end
@@ -255,8 +258,8 @@ return function(t)
 				end
 			end
 			local list = {}
-			for what in wrong do
-				table.insert(list, what)
+			for what, by in wrong do
+				table.insert(list, string.format("%s: %.2f heights away, %.2f low", what, by[1], by[2]))
 			end
 			table.sort(list)
 			expect(table.concat(list, ", ")).toBe("")

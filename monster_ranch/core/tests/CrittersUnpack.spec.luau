@@ -3,6 +3,20 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 
 	describe("Critters: packed bodies", function()
+		it("every line of the game has its bodies from the workshop: 36 of 36", function()
+			local h = t.TestKernel.new({ systems = {} })
+			local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
+			local store = c.globals.game:GetService("ReplicatedStorage").Content.pets
+			local without = {}
+			for _, row in t.Content("Lines").List do
+				if not store:FindFirstChild(row.id) then
+					table.insert(without, row.id)
+				end
+			end
+			expect(table.concat(without, ", ")).toBe("")
+			expect(#store:GetChildren()).toBe(36)
+		end)
+
 		it("every copy of every line has whole faces, unit normals and shares that add up", function()
 			local h = t.TestKernel.new({ systems = {} })
 			local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
@@ -57,7 +71,7 @@ return function(t)
 							end
 						end
 						expect(buffer.len(part.pixels)).toBe(part.width * part.width * 4)
-						expect(part.high.Y <= 2.4 and part.low.Y >= -0.3).toBe(true) -- a sun over the ears counts, a big wheel or a fan of lanterns too
+						expect(part.high.Y <= 2.4 and part.low.Y >= -0.4).toBe(true) -- a sun over the ears counts, a big wheel or a fan of lanterns too; Floelet lies stretched out here, flippers down
 					end
 					expect(rests > 40).toBe(true)
 					-- All that bends is one mesh, and the engine makes none with more: she would never leave her light copy.
