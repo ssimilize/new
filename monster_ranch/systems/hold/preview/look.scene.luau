@@ -1,7 +1,7 @@
 -- A quick look at the hands: a belly rubbed, two ears scratched, one that is held still.
 --   python tools/slot.py look python tools/shot.py hold/look --size 568x320 --strip 4
 return function(s)
-	local Held = require("./Held")
+	local Held = require("../tools/Held")
 	for _, one in { { "budling", "rub" }, { "staticat", "scratch" }, { "cometkit", "still" } } do
 		local held = Held.open(s, {
 			line = one[1],
