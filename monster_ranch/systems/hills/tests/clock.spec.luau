@@ -19,6 +19,30 @@ return function(t)
 			expect(Clock.next("gong", turn.at).at).toBe(turn.at + Config.EVERY)
 		end)
 
+		it(
+			"never wakes one land twice in a row, and shows all of them to who always comes at the same hour",
+			function()
+				local Event = t.Shared("Hills", "Event")
+				local start, day = FROM // Config.EVERY, 86400 / Config.EVERY
+				local last
+				for n = start, start + 9 * day do
+					local land = Event.pick(Config.Rows, n).land
+					expect(land ~= last).toBe(true)
+					last = land
+				end
+				for slot = 0, day - 1, 7 do
+					local seen, count = {}, 0
+					for d = 0, #Config.Rows - 1 do
+						local key = Event.pick(Config.Rows, start + slot + d * day).key
+						if not seen[key] then
+							seen[key], count = true, count + 1
+						end
+					end
+					expect(count).toBe(#Config.Rows)
+				end
+			end
+		)
+
 		it("never lets two of them meet in a week, and the greatest keeps its hour", function()
 			local last, count = nil, {}
 			for _, turn in Clock.plan(rows, FROM, FROM + 7 * 86400) do

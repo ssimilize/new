@@ -275,6 +275,71 @@ return function(t)
 			end
 		)
 
+		it("thanks whoever has helped and has to go before the end, once", function()
+			local w, h = world(2)
+			local p = w.players[1]
+			w.gong()
+			for _ = 1, 2500 do
+				w.beat()
+				if w.Hills:Awake().size < 3 then
+					break
+				end
+			end
+			expect(#w.over).toBe(0)
+			w.bots[p] = nil
+			h:Leave(p)
+			expect(#w.over).toBe(1)
+			expect(w.over[1][1]).toBe(p)
+			local again = h:Join(p.UserId)
+			w.players[1], w.bots[again] = again, nil
+			w.at[again] = { x = row.x + 120, z = row.z, y = 0 }
+			h:Advance(1)
+			expect(w.Bag:Count(again, "star") >= 150).toBe(true)
+			expect(w.Story:Sewn(again, "toon", "hill")).toBe(true)
+			local cubs = #h:Section(again, "Hills").owed + #w.offers
+			expect(cubs).toBe(1)
+			for _ = 1, 2500 do
+				w.beat()
+				if not w.Hills:Awake() then
+					break
+				end
+			end
+			expect(#w.over).toBe(2) -- the other one, and not him a second time
+			expect(w.over[2][1]).toBe(w.players[2])
+		end)
+
+		it("does not turn over as long as somebody is in a Hollow, and then it does", function()
+			local Hollow, Vector3 = t.Shared("Hills", "Hollow"), t.Roblox.Vector3
+			local w, h = world(2)
+			local p, caller = w.players[1], w.players[2]
+			w.Story:AddHeart(caller, "toon", 120, "test")
+			w.gong()
+			for _ = 1, 2500 do
+				w.beat()
+				if not w.Hills:Awake() then
+					break
+				end
+			end
+			w.idle = true
+			h:Advance(Config.PHOTO + 2)
+			w.at[p].x, w.at[p].z = Hollow.outside(row)
+			w.at[p].x, w.at[p].z = (w.at[p].x + row.door[1]) / 2, (w.at[p].z + row.door[2]) / 2
+			w.Big:SetSize(p, w.key(p), 0)
+			h:Advance(2)
+			expect(h:Call(p, "Hills.Enter").inside).toBe(true)
+			w.at[caller].x, w.at[caller].z = row.x + 150, row.z
+			h:Call(caller, "Hills.Call", { land = "toon" })
+			h:Advance(5)
+			expect(w.Hills:Awake()).toBe(nil)
+			expect(h:Client(caller).global.Hills.waits).toBe(row.key)
+			local at = Hollow.frame(row) * Vector3.new(0, 0, Hollow.WIDE)
+			w.at[p].x, w.at[p].z = at.X, at.Z
+			expect(h:Call(p, "Hills.Enter").inside).toBe(false)
+			h:Advance(2)
+			expect(w.Hills:Awake().called).toBe(true)
+			expect(h:Client(caller).global.Hills.waits).toBe(false)
+		end)
+
 		it("keeps the cub for somebody whose hands are full", function()
 			local w, h = world(1)
 			w.full = true

@@ -11,6 +11,7 @@
 ]]
 
 local Hills = game:GetService("ReplicatedStorage").Systems.Hills
+local Config = require(Hills.Config)
 local Hollow = require(Hills.Hollow)
 local Rooms = require(Hills.Rooms)
 
@@ -298,7 +299,13 @@ function Cave:Step(now: number, shy: any, left: number)
 	if at.Z > Hollow.WIDE - 5 and math.abs(at.X) < Hollow.EXIT then
 		self:_ask("Enter")
 	end
-	-- Before it shuts, the ceiling yawns.
+	-- Twenty seconds before it shuts it snores, louder and louder; then the ceiling yawns.
+	if left < Config.SNORE and left >= 9 and now > (self.snore or 0) then
+		self.snore = now + 2.6
+		local loud = 1 - (left - 9) / (Config.SNORE - 9)
+		ctx.Stage.Sound:Voice(self.row.line, "snore", { kg = 4000, volume = 0.6 + 0.8 * loud })
+		ctx.Stage.Camera:Shake(0.05 + 0.12 * loud)
+	end
 	if left < 9 and left > 0 and now > (self.yawn or 0) then
 		self.yawn = now + 3
 		ctx.Stage.Camera:Shake(0.25)

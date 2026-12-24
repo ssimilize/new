@@ -6,6 +6,7 @@
 	Global    next = unix of the gong, coming = key it will wake,
 	          awake = false | what Event.new says (`see`) and hands = { [u<id>] = true }: who pulls just now
 	          hollow = false | { key, till }: the door in its flank is open; shut five seconds before the next one wakes
+	          waits = false | key: it has heard its chord and turns over as soon as nobody is in a Hollow
 	Session   hollow = false | key of the Hill she is under, shy = { [n] = true }: whom she has met there
 	Hears     nothing: it asks Mount and Big five times a second, and only while one is awake
 
@@ -110,7 +111,7 @@ end
 local function clear(row: any)
 	local form = Forms[row.form]
 	for _, player in ctx:Players() do
-		local at = Mount:Where(player)
+		local at = not Mount:Behind(player) and Mount:Where(player) -- who sits behind somebody is carried along
 		if at then
 			local x, z = Lie.into(row, at.x, at.z)
 			if Form.feet(form, x, z) > 0 then
@@ -169,7 +170,8 @@ end
 -- After the last pull everybody who helped is as large as he likes, for the picture: giants round one kitten. Equal lights, no loan.
 local function photo(now: number)
 	if event and event.see.mood == "feast" then
-		giants = giants or { till = event.see.at + Config.PHOTO, who = {} }
+		giants = giants or { till = 0, who = {} }
+		giants.till = event.see.at + Config.PHOTO -- also when somebody has been busy since the last one
 		for _, player in ctx:Players() do
 			if not giants.who[player] and Event.helped(event, player.UserId) and not Mount:Busy(player) then
 				giants.who[player] = true
@@ -191,7 +193,12 @@ local function photo(now: number)
 	end
 end
 
-local function thank(player: any)
+-- leaves: her game ends now. The cub waits in the save, and coming back pays nothing twice.
+local function thank(player: any, leaves: boolean?)
+	if event.paid[player.UserId] then
+		return
+	end
+	event.paid[player.UserId] = true
 	local row, share = event.row, Event.share(event, player.UserId)
 	local save = ctx:Section(player)
 	save.helped[row.key] = (save.helped[row.key] or 0) + 1
@@ -216,7 +223,7 @@ local function thank(player: any)
 		Big:Grant(player, row.land)
 	end
 	local one = { line = row.line, stuff = Lands.ById[row.land].stuff }
-	if not cub(player, one) and #save.owed < 3 then
+	if (leaves or not cub(player, one)) and #save.owed < 3 then
 		table.insert(save.owed, one) -- his hands are full: it waits for him
 		ctx:Dirty(player, "owed")
 	end
@@ -256,6 +263,19 @@ local function shut()
 		ctx:Global().hollow = false
 		ctx:DirtyGlobal("hollow")
 	end
+end
+
+-- May one of them turn over now, or is somebody still under another one?
+local function free(now: number): boolean
+	local hollow = ctx:Global().hollow
+	if hollow and now < hollow.till then
+		for _, player in ctx:Players() do
+			if ctx:Session(player).hollow then
+				return false
+			end
+		end
+	end
+	return true
 end
 
 local function open(row: any)
@@ -339,7 +359,7 @@ function Hills:Wake(key: string, called: boolean?): boolean
 	shut()
 	local now = ctx:Exact()
 	event = Event.new(row, now, ctx.Rng, called)
-	event.see.hands = {}
+	event.see.hands, event.paid = {}, {}
 	told, last = {}, now
 	for _, me in folk do
 		me.tap, me.pull = 0, 0
@@ -393,6 +413,11 @@ local function step()
 	told.lies, told.home = lies, home
 	if event.over then
 		slept[event.row.key] = now
+		local global = ctx:Global()
+		if global.next < now + Clock.QUIET then -- it was up when the gong was due: first a rest
+			global.next = now + Clock.QUIET
+			ctx:DirtyGlobal("next")
+		end
 		if next(event.help) then
 			open(event.row)
 		end
@@ -449,14 +474,22 @@ local function gong()
 	local global, now = ctx:Global(), ctx:Exact()
 	photo(now)
 	rain(now)
-	if turning and now >= turning.at then
-		Hills:Wake(turning.key, true)
-		turning = nil
-	end
 	if global.hollow and now >= global.hollow.till then
 		shut()
 	end
-	if now >= global.next then
+	if turning and now >= turning.at and free(now) then
+		-- Waited so long that the gong is near: then the gong it is, and this one hears it.
+		if turning.called and global.next - now < Config.CALL_LAST then
+			global.coming = turning.key
+			ctx:DirtyGlobal("coming")
+		else
+			Hills:Wake(turning.key, true)
+		end
+		turning = nil
+		global.waits = false
+		ctx:DirtyGlobal("waits")
+	end
+	if now >= global.next and not event then -- one that is still awake is not talked over: the gong comes after it
 		Hills:Wake(global.coming)
 		plan(now)
 	end
@@ -498,14 +531,22 @@ local function call(player: any, land: string)
 	end
 	if not row or Story:Hearts(player, land) < needed(player, land) then
 		ctx:Fail("You do not know its chord yet.")
-	elseif event then
+	elseif event or turning then
 		ctx:Fail("Somebody is awake already.")
 	elseif ctx:Global().next - ctx:Exact() < Config.CALL_LAST then
 		ctx:Fail("The gong is about to sound.")
 	elseif not Mount:Near(player, row.x, row.z, Config.CALL_FROM) then
 		ctx:Fail("It cannot hear you from here.")
 	end
-	Hills:Wake(row.key, true)
+	-- It has heard. As long as somebody is under another Hill it waits, ten minutes at most; the stones go on shining.
+	turning = { key = row.key, at = ctx:Exact(), called = true }
+	if free(turning.at) then
+		turning = nil
+		Hills:Wake(row.key, true)
+	else
+		ctx:Global().waits = row.key
+		ctx:DirtyGlobal("waits")
+	end
 end
 
 function Hills.Init(context)
@@ -516,7 +557,7 @@ function Hills.Init(context)
 	event, turning, folk, told, slept = nil, nil, {}, {}, {}
 	stats = { ms = 0, most = 0, steps = 0 }
 	local global = ctx:Global()
-	global.awake, global.hollow = false, false
+	global.awake, global.hollow, global.waits = false, false, false
 	plan(ctx:Exact())
 
 	Big:RegisterKind("g", {
@@ -571,6 +612,10 @@ function Hills.PlayerRemoving(player)
 	folk[player] = nil
 	if giants then
 		giants.who[player] = nil
+	end
+	-- Whoever has helped has earned it, also when she has to go before the end.
+	if event and Event.helped(event, player.UserId) then
+		thank(player, true)
 	end
 end
 

@@ -19,6 +19,7 @@
 ]]
 
 local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
+local Skies = require(game:GetService("ReplicatedStorage").Content.Skies)
 
 local Config = {
 	EVERY = 1200, -- a gong
@@ -60,7 +61,8 @@ local Config = {
 	CALL_FROM = 200,
 	RAIN = { after = 90, long = 240, ahead = 20 }, -- so long after it got up it wrings out a cloud of its own weather (design/wild/CLOUDS.md)
 	STONES = { { -34, 152 }, { -8, 166 }, { 40, 168 } }, -- its chord, in its own frame: for a kitten, a horse, a house
-	CALL_LAST = 420, -- nobody is called when the gong is so near
+	CALL_LAST = 720, -- nobody is called when the gong is so near: the longest event and a Hollow fit in
+	SNORE = 20, -- so long before the Hollow shuts it snores louder and louder
 }
 
 local LIGHTS = 8
@@ -68,7 +70,6 @@ local LIGHTS = 8
 local Rows: { any } = {
 	{
 		key = "g_toon_1",
-		coat = "golden", -- the weather it wrings out
 		n = 1,
 		land = "toon",
 		name = "Bolster",
@@ -124,7 +125,6 @@ local Rows: { any } = {
 	},
 	{
 		key = "g_toon_2",
-		coat = "thunder", -- the weather it wrings out
 		n = 2,
 		land = "toon",
 		name = "Posy",
@@ -187,7 +187,6 @@ local Rows: { any } = {
 	},
 	{
 		key = "g_toon_3",
-		coat = "rainbow", -- the weather it wrings out
 		n = 3,
 		land = "toon",
 		name = "Blot",
@@ -241,7 +240,6 @@ local Rows: { any } = {
 	},
 	{
 		key = "g_plush_1",
-		coat = "frost", -- the weather it wrings out
 		n = 1,
 		land = "plush",
 		name = "Mizzle",
@@ -291,7 +289,6 @@ local Rows: { any } = {
 	},
 	{
 		key = "g_plush_2",
-		coat = "shadow", -- the weather it wrings out
 		n = 2,
 		land = "plush",
 		name = "The Dowager",
@@ -347,7 +344,6 @@ local Rows: { any } = {
 	},
 	{
 		key = "g_plush_3",
-		coat = "aurora", -- the weather it wrings out
 		n = 3,
 		land = "plush",
 		name = "Uncle Floe",
@@ -394,7 +390,6 @@ local Rows: { any } = {
 	},
 	{
 		key = "g_jelly_1",
-		coat = "candy", -- the weather it wrings out
 		n = 1,
 		land = "jelly",
 		name = "Burble",
@@ -441,7 +436,6 @@ local Rows: { any } = {
 	},
 	{
 		key = "g_jelly_2",
-		coat = "comet", -- the weather it wrings out
 		n = 2,
 		land = "jelly",
 		name = "Aunt Pancake",
@@ -483,7 +477,6 @@ local Rows: { any } = {
 	},
 	{
 		key = "g_jelly_3",
-		coat = "ember", -- the weather it wrings out
 		n = 3,
 		land = "jelly",
 		name = "Lamplight",
@@ -535,6 +528,7 @@ local Rows: { any } = {
 
 for _, row in Rows do
 	local land = Lands.ById[row.land]
+	row.coat = Skies.HILLS[row.land][row.n] -- the weather it wrings out
 	local function world(p: any)
 		p[1] += land.x
 		p[2] += land.z

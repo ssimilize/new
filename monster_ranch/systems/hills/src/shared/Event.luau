@@ -481,9 +481,29 @@ function Event.step(event: Any, now: number, dt: number, people: { Any }): { Any
 	return facts
 end
 
--- Which Hill the gong with this number (counted since 1970) wakes: all servers the same one.
+-- Which Hill the gong with this number (counted since 1970) wakes: all servers the same one. Never one land twice in a row, and tomorrow at
+-- the same hour another land and another Hill: whoever always comes at six has met all of them after as many days as there are Hills.
+local lands: { [Any]: { { Any } } } = {}
 function Event.pick(rows: { Any }, index: number): Any
-	return rows[index % #rows + 1]
+	local list = lands[rows]
+	if not list then
+		list = {}
+		local at = {}
+		for _, row in rows do
+			if not at[row.land] then
+				at[row.land] = {}
+				table.insert(list, at[row.land])
+			end
+			table.insert(at[row.land], row)
+		end
+		lands[rows] = list
+	end
+	local many = 86400 // Config.EVERY
+	local day = index // many
+	local hills = list[(index + day) % #list + 1]
+	-- From one round of the lands to the next another one, and from day to day as well, but so that no two of the turns cancel out.
+	local turn = index % many // #list + day // #list + (if #list % #hills == #hills - 1 then 0 else day)
+	return hills[turn % #hills + 1]
 end
 
 return Event

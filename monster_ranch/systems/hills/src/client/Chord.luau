@@ -4,7 +4,7 @@
 	changes the body twice, two friends share it. As long as the land does not trust one enough the stones are only stones.
 
 		Chord.new(ctx, row) -> chord          row of a friend
-		chord:Step(now, ready)                ready = it may be called just now
+		chord:Step(now, ready, heard)         ready = it may be called just now; heard = it waits until nobody is in a Hollow
 		chord:Destroy()
 ]]
 
@@ -87,7 +87,7 @@ function Chord:_on(i: number): boolean
 	return false
 end
 
-function Chord:Step(now: number, ready: boolean)
+function Chord:Step(now: number, ready: boolean, heard: boolean)
 	local eye = workspace.CurrentCamera.CFrame.Position
 	self:_show((eye - self.stones[2].at.Position).Magnitude < NEAR)
 	if not self.there then
@@ -122,13 +122,14 @@ function Chord:Step(now: number, ready: boolean)
 			* CFrame.new(0, 0.62 * stone.wide / 10 + 0.1, 0)
 			* CFrame.Angles(0, 0, math.pi / 2)
 		-- Ready to be played they breathe a little light; one that has sounded shines, and blinks before it goes out.
-		stone.ring.Transparency = if left > 6
-			then 0.1
+		stone.ring.Transparency = if heard
+			then 0.2 + 0.15 * math.sin(now * 1.6 - i * 0.8)
+			elseif left > 6 then 0.1
 			elseif left > 0 then 0.4 + 0.35 * math.sin(now * 9)
 			elseif ready then 0.84 + 0.08 * math.sin(now * 2 - i)
 			else 1
 	end
-	if all and ready and now - self.asked > 6 then
+	if all and ready and not heard and now - self.asked > 6 then
 		self.asked = now
 		task.spawn(function()
 			self.ctx.Net:Request("Call", { land = self.row.land })

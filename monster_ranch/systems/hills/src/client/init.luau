@@ -38,6 +38,8 @@ local ctx: any
 local beds: { [string]: any } = {}
 local actor: any = nil
 local pillar: any = nil
+local place: Vector3? = nil -- where it is, also when it is too far away for a body
+local wanted: number? = nil
 local cave: any = nil
 local chords: { any } = {}
 local holding, sent, tapped = false, 0, 0
@@ -47,7 +49,7 @@ function Hills:Awake(): any
 end
 
 function Hills:Where(): Vector3?
-	return actor and actor:Where()
+	return if actor then actor:Where() else place
 end
 
 -- ─── My hand ─────────────────────────────────────────────────────────────────────────
@@ -231,7 +233,8 @@ local function chord(now: number, see: any)
 			not see
 				and next - now > Config.CALL_LAST
 				and Story ~= nil
-				and Story:Hearts(land) >= (if Story.Needed then Story:Needed(land) else Config.CHORD)
+				and Story:Hearts(land) >= (if Story.Needed then Story:Needed(land) else Config.CHORD),
+			ctx.Store:Get("global.Hills.waits") == one.row.key
 		)
 	end
 end
@@ -242,21 +245,47 @@ local function step(dt: number)
 	under(now)
 	asleep(now, see)
 	if see then
-		if not actor or actor.row.key ~= see.key then
-			local Land = ctx:Get("Land")
-			actor = Actor.new(ctx, beds[see.key], function(x, z)
-				return Land:Height(x, z)
-			end)
-			pillar = Pillar.new(workspace)
+		-- Its body only where one can see it; from farther away it is a pillar of light and a gong (one more person building three lands away
+		-- must not feel it). Actor may begin in any phase.
+		local x, z = Event.at(see.leg, now)
+		local camera = workspace.CurrentCamera.CFrame.Position
+		local far = Vector3.new(camera.X - x, 0, camera.Z - z).Magnitude
+		if actor and (actor.row.key ~= see.key or far > FAR + 200) then
+			actor:Destroy()
+			actor = nil
+			beds[see.key]:Show(false)
 		end
-		actor:Step(dt, now, see, riders(see))
-		pillar:Step(actor.at, now, see)
+		if not pillar then
+			pillar, wanted = Pillar.new(workspace), nil
+			if far > FAR and now - see.at < 3 and see.mood == "wake" then
+				ctx.Stage.Sound:Play("hill.gong", { at = beds[see.key].root.Position })
+			end
+		end
+		if not actor and far < FAR then
+			wanted = wanted or now
+			-- Its pieces first, two seconds at most: then nothing stops for it.
+			if ctx.World.Kit:Expect(beds[see.key]:Names()) or beds[see.key].on or now - wanted > 2 then
+				actor = Actor.new(ctx, beds[see.key], function(ax, az)
+					return ctx:Get("Land"):Height(ax, az)
+				end)
+				wanted = nil
+			end
+		end
+		if actor then
+			actor:Step(dt, now, see, riders(see))
+			place = actor.at
+		else
+			place = Vector3.new(x, ctx:Get("Land"):Height(x, z), z)
+		end
+		pillar:Step(place, now, see)
 		pull(see)
-	elseif actor then
+	elseif pillar then
 		ctx.Stage.Band:Still(Clock.QUIET) -- after something so great nothing starts, the music neither
-		actor:Destroy()
+		if actor then
+			actor:Destroy()
+		end
 		pillar:Destroy()
-		actor, pillar = nil, nil
+		actor, pillar, place = nil, nil, nil
 	end
 end
 
@@ -273,8 +302,17 @@ function Hills.Init(context)
 		ctx.Stage.Sound:Play("cheer")
 		ctx.Stage.Fx:Confetti()
 	end)
+	-- The finger, button or key that began it is the only one that lets go: the other thumb steers.
+	local by: any = nil
+	local function same(input): boolean
+		return input == by
+			or by ~= nil
+				and input.UserInputType ~= Enum.UserInputType.Touch
+				and input.UserInputType == by.UserInputType
+				and input.KeyCode == by.KeyCode
+	end
 	ctx.Bin:Add(UserInputService.InputBegan:Connect(function(input, taken)
-		if taken then
+		if taken or by then
 			return
 		end
 		local kind = input.UserInputType
@@ -283,16 +321,13 @@ function Hills.Init(context)
 			or kind == Enum.UserInputType.MouseButton1
 			or KEYS[input.KeyCode]
 		then
+			by = input
 			Hills:Pull(true)
 		end
 	end))
 	ctx.Bin:Add(UserInputService.InputEnded:Connect(function(input)
-		local kind = input.UserInputType
-		if
-			kind == Enum.UserInputType.Touch
-			or kind == Enum.UserInputType.MouseButton1
-			or KEYS[input.KeyCode]
-		then
+		if same(input) then
+			by = nil
 			Hills:Pull(false)
 		end
 	end))
