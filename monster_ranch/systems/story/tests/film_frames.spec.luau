@@ -11,6 +11,7 @@ return function(t)
 			local lost: { [string]: string } = {} -- by the first moment; one line each says more than a hundred
 			local least, brow = math.huge, math.huge
 			local eyes = {}
+			local hidden = 0 -- frames in which a tuft of hers stands right before him, who sits behind her crown
 			local function inside(what: string, when: string, point: any, most: number)
 				local camera = w.c.globals.workspace.CurrentCamera
 				local at = camera.CFrame:PointToObjectSpace(point)
@@ -47,13 +48,23 @@ return function(t)
 				if phase == "wake" or phase == "ride" then
 					inside("you", when, reel.sits + t.Roblox.Vector3.new(0, 2, 0), 0.96)
 					-- The eye is never inside her.
-					local eye = w.c.globals.workspace.CurrentCamera.CFrame.Position
+					local frame = w.c.globals.workspace.CurrentCamera.CFrame
+					local eye, before = frame.Position, false
+					local him = frame:PointToObjectSpace(reel.sits + t.Roblox.Vector3.new(0, 3, 0))
 					for _, point in reel.mama.puppet:Outline() do
-						local far = (reel.mama.place * point - eye).Magnitude
+						local at = reel.mama.place * point
+						local far = (at - eye).Magnitude
 						if far < 4 and not lost.eye then
 							lost.eye = string.format("%s: %.1f studs from her skin", when, far)
 						end
+						local there = frame:PointToObjectSpace(at)
+						before = before
+							or there.Z < -1
+								and there.Z > him.Z + 3
+								and math.abs(there.X / there.Z - him.X / him.Z) < 0.07
+								and there.Y / -there.Z > him.Y / -him.Z
 					end
+					hidden += if before and phase == "ride" and reel.seated then 1 else 0
 				elseif phase == "thief" and time > 0.1 and time < 0.75 then
 					inside("the thief beside her", when, man, 0.95)
 					inside("his machine", when, reel.most:At("bag").Position, 0.95)
@@ -103,6 +114,7 @@ return function(t)
 			if blind > 1 then
 				expect(w.blind).toEqual({}) -- one second in sixty, at most
 			end
+			expect(hidden * Film.FRAME < 0.8).toBe(true) -- of a ride of half a minute
 			expect(least > 0.12).toBe(true)
 			expect(brow > 0.06).toBe(true)
 			expect(eyes["--"] and (eyes["o-"] or eyes["-o"])).toBe(true)

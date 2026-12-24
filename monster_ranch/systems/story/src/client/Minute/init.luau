@@ -69,7 +69,7 @@ local COVERED = 8 -- seconds the cover of the start may lie over the first pictu
 -- there, that is worth so many seconds more, and not one longer.
 local ROUND, BARE = 170, 3
 local NOD = 0.08 -- seconds the eye is behind the nodding of her head
-local GLANCE = 0.5 -- radians to either side
+local GLANCE = 0.16 -- radians to either side: from 0.2 on one of the tufts of her crown stands before him
 -- All of her, when she has become a hill again: radians round to her right and to the front (from behind her castle hides her head and
 -- him), studs away, degrees from above, and for how long.
 local WHOLE = { side = 2.3, far = 172, pitch = 3, up = 0.62, fov = 58, long = 1.45 }
