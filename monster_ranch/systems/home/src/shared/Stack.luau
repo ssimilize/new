@@ -17,6 +17,7 @@
 		Stack.all(pieces, slot) -> { slot }              it and everything on and in it, carriers first
 		Stack.root(pieces, slot) -> slot, how many below it
 		Stack.tucked(pieces, slot) -> boolean            its shell is too small for it just now: not drawn, needs no light
+		Stack.summit(pieces, root) -> slot | nil, height, half its width     the highest one that carries a player
 		Stack.top(id) -> height, half its width          of its upper side, as it was made
 		Stack.largest(size of the shell, at) -> size     that fits in there
 		Stack.hollow(id) -> boolean                      Stack.ROOMS[size + 1] = { across, height } of the room inside, in studs
@@ -69,6 +70,8 @@ function Stack.hollow(id: string): boolean
 	local thing = Things.get(id)
 	return HOLLOW[id] == true or thing ~= nil and thing.kind == "land" and Kinds.of(id) == "house"
 end
+
+Stack.STAND = 2 -- studs: half as wide a top at least carries a player
 
 local tops: { [string]: { number } } = {}
 
@@ -133,6 +136,23 @@ function Stack.root(pieces: Pieces, slot: string): (string, number)
 		below += 1
 	end
 	return at, below
+end
+
+-- The highest thing of a tower one can stand on: its slot, how high its upper side is above the ground, half its width.
+function Stack.summit(pieces: Pieces, root: string): (string?, number, number)
+	local best, high, wide = nil, 0, 0
+	for _, slot in Stack.all(pieces, root) do
+		local thing = Things.get(pieces[slot].recipe)
+		local spot = thing and thing.kind == "land" and Stack.spot(pieces, slot)
+		if spot then
+			local top, half = Stack.top(pieces[slot].recipe)
+			local y = spot.y + top * spot.scale
+			if half * spot.scale >= Stack.STAND and y > high then
+				best, high, wide = slot, y, half * spot.scale
+			end
+		end
+	end
+	return best, high, wide
 end
 
 -- Which sizes fit into a shell of this size, in this place.

@@ -31,6 +31,7 @@ local Stack = require(replicated.Systems.Home.Stack)
 local Things = require(replicated.Systems.Home.Things)
 
 local Rows = require(script.Parent.Rows)
+local Towers = require(script.Parent.Towers)
 
 local Yard = {}
 Yard.__index = Yard
@@ -73,6 +74,7 @@ function Yard.new(ctx: any, site: any, options: any?)
 	}, Yard)
 	self:_stage()
 	self.player = self:_me()
+	self.towers = Towers.new(ctx, self)
 	return self
 end
 
@@ -206,7 +208,11 @@ function Yard:Frame(spot: any): CFrame
 		local piece = self.pieces[spot.on]
 		if piece and (spot.at or "top") == "top" then
 			local x, y, z = Stack.hold(spot, carrier, 1)
-			return piece:Carry(x, y, z) * turn
+			local foot, bend = piece:Carry(x, y, z), self.bends[spot.on]
+			if bend then -- the tower sways (Towers)
+				foot *= CFrame.fromAxisAngle(foot:VectorToObjectSpace(bend.axis), bend.angle)
+			end
+			return foot * turn
 		end
 		local scale = if piece
 			then piece.Scale
@@ -653,6 +659,7 @@ function Yard:Step(dt: number, beat: number, at: Vector3?)
 			self:_walk(me)
 		end
 	end
+	self.towers:Step(dt, beat)
 	for slot, piece in self.pieces do
 		local spot = self.want[slot]
 		if spot.on and not piece.held then
@@ -664,7 +671,12 @@ function Yard:Step(dt: number, beat: number, at: Vector3?)
 				piece:Move(cframe)
 			end
 		end
-		if piece.put and not piece.held and (piece.put.Position - piece.At.Position).Magnitude > 0.3 then
+		if
+			piece.put
+			and not piece.held
+			and not self.loose[slot]
+			and (piece.put.Position - piece.At.Position).Magnitude > 0.3
+		then
 			self:_solid(slot, piece) -- one stands on it where it is now
 		end
 	end

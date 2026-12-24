@@ -260,6 +260,26 @@ Kit["toon/home_stitches"] = function(make)
 	return toon(make, out, nil, { line = 0.06 })
 end
 
+-- Ten studs of the rope behind a tower, with a knot for every hand.
+Kit["toon/home_rope"] = function(make)
+	local Shape = make.Shape
+	local out = Shape.new()
+	out:Add(
+		Shape.tube(
+			{ { 0, 0, 0 }, { 0.12, 5, 0 }, { 0, 10, 0 } },
+			0.24,
+			{ sides = 6, smooth = 2, colour = CREAM }
+		),
+		0,
+		0,
+		0
+	)
+	for index = 0, 3 do
+		out:Add(Shape.ball(V(1, 0.8, 1), 2):Soft(180):Paint(GOLD), 0, 1.25 + index * 2.5, 0)
+	end
+	return toon(make, out, nil, { line = 0.06 })
+end
+
 Kit["toon/home_arch"] = function(make)
 	local Shape = make.Shape
 	local out = Bits.arch(Shape, 4.4, 5, 0.5, GOLD)
