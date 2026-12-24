@@ -3,6 +3,7 @@
 --		local f = Fight.open(s, { mine = "staticat", stuff = "ink", lights = 4, wild = { line, stuff, size }, x, z })
 --		options.weather = "shadow": the law of that sky counts (shared/Laws)
 --		options.friends = { line }: the other two of her team    wild.team = { { line, stuff } }: a champion, hidden, with these
+--		options.rival = { line, stuff, cup = 8, sizes = { 2, 0, 3 } }: against another player, who becomes these by turns
 --		f:Begin()                 the bow; wild.brain = "first": the fight on the bridge, by the word of the story
 --		f:Play(seconds, every?)   plays, a picture every so many seconds
 --		f:Until(seconds, fn(show) -> boolean, name?, idle?)     plays (idle: does nothing) until then, and takes that picture
@@ -49,7 +50,17 @@ function Fight.open(s, options)
 		z = z - 20,
 		life = 9999,
 	})
-	self.Ring = h:System("Ring")
+		self.Ring = h:System("Ring")
+	local rival = options.rival
+	if rival then
+		local q = h:Join()
+		self.rival, self.sizes = q, rival.sizes or { 2, 0, 3, 1 }
+		self.cup = rival.cup or 8
+		local own = Friends:Get(q, Friends:Lead(q))
+		own.line, own.stuff, own.start = rival.line or "budling", rival.stuff or "ink", 3
+		h.kernel.State:Dirty(q, { "profile", "Friends" })
+		Mount:Put(q, x + 20, Land:Height(x + 20, z - 20), z - 20, "scene", 0)
+	end
 	return self
 end
 
@@ -68,8 +79,11 @@ end
 
 function Fight:Begin()
 	self.c.kernel:Get("Land"):Ask(10, self.weather)
-	local wild = self.wild
-	if wild.brain or wild.team then
+		local wild = self.wild
+	if self.rival then
+		local id, why = self.Ring:Duel(self.p, self.rival, self.cup)
+		assert(id, why)
+	elseif wild.brain or wild.team then
 		self.Ring:Start({ self.p }, {
 			key = self.key,
 			line = wild.line or "budling",
@@ -94,8 +108,26 @@ function Fight:Begin()
 	end
 end
 
+-- The other player: one tap a beat, and in a tie one that comes a little late.
+function Fight:_other()
+	local row = self.Ring:Of(self.p)
+	if not row or row.over or row.beat == self.said then
+		return
+	end
+	self.said = row.beat
+	self.h:Invoke(self.rival, "Ring.Answer", {
+		fight = row.id,
+		beat = row.beat,
+		size = self.sizes[(row.beat - 1) % #self.sizes + 1],
+	})
+end
+
 -- What beats the foe; `silly` = sometimes the wrong one, by the number of the beat.
 function Fight:_think(show)
+	if self.rival then
+		self:_other()
+	end
+
 	-- A tie: a tap when the ring touches.
 	if show:Nosing() and show.now >= show.nose.event.at - 0.03 then
 		self.c:Press("ButtonA")
@@ -103,7 +135,7 @@ function Fight:_think(show)
 	end
 	local Big = self.s.Content.Big
 	local plan = show.plans[show.beat]
-	if not (plan and plan.turned) or show.answer or show.phase ~= "wait" then
+		if not (plan and (plan.turned or self.rival)) or show.answer or show.phase ~= "wait" then
 		return
 	end
 	self.since = if self.seen == show.beat then self.since else self.clock
