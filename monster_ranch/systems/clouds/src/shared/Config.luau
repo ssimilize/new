@@ -29,6 +29,7 @@ return {
 	REST = 240, -- after the rain, before the same land takes another
 	STARS = 60, -- once a game day and land
 	THANKS = { stars = 20, most = 10 },
+	COMET = 2, -- lights the sky lends to everybody in the land
 	WRING = 1.2,
 	FRONT = 8, -- seconds until it has run over the land
 	TICK = 0.5,

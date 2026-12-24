@@ -5,7 +5,8 @@
 	A place is { shape = "one" | "line" | "ring" | "land", x, z, tx, tz, reach, land, behind? }: from x, z towards tx, tz.
 	A row is { key, x, z, size, natural, nature, land }.
 
-		Rules.place(from, aim, size, options) -> place     options = { land, stuff, weather, power }
+		Rules.place(from, aim, size, options) -> place     options = { land, stuff, power }
+		Rules.body(size, weather) -> size                  as whose trick it counts: in thunder one body larger
 		Rules.share(place, x, z) -> 0..1 | nil             how far along the wave a spot lies; nil = not hit
 		Rules.hits(place, rows, options) -> { row }  in the order in which it reaches them
 		Rules.nearest(place, rows, woken, key?, nature?) -> row | nil     the one thing a kitten means
@@ -44,12 +45,12 @@ export type Row = {
 
 local Rules = {}
 
+function Rules.body(size: number, weather: string?): number
+	return if weather == Config.THUNDER then min(3, size + 1) else size
+end
+
 function Rules.place(x: number, z: number, aimX: number, aimZ: number, size: number, options: any): Place
-	local step = size
-	if options.weather and Config.WEATHER[options.power] == options.weather then
-		step = min(3, size + 1)
-	end
-	local row = Powers.SHAPES[step + 1]
+	local row = Powers.SHAPES[size + 1]
 	local stuff = Config.STUFF[options.stuff or ""] or {}
 	local reach = row.reach * (if row.shape == "land" then 1 else stuff.reach or 1)
 	local dx, dz = aimX - x, aimZ - z

@@ -18,6 +18,7 @@ return function(T)
 			"Rain", -- nil, { land, coat, by = { userId }, till, x, z }: somebody has wrung out a weather, or a Hill has
 			"Made", -- player, { coat, first }
 			"Shower", -- player, { land, x, z }: a white one: what lies under it is wet
+			"Used", -- player, { coat, by = { userId } }: the first time this weather was good for something she did; by = who made it, {} = the land
 			"Thanked", -- player, { n }
 		},
 		State = { global = true, profile = true },

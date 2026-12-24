@@ -10,6 +10,8 @@
 	  hours   { { from, to } } of the 24 of the land, to > from; none: always
 	  dye     bottom, middle, top: so the colour stands in it when it is full
 	  says    the last page of the book, once she has made it
+	  law     what is different for everybody in the land as long as it lasts (design/wild/NUMBERS.md 21.2), for the same page. nil: nobody has built
+	          it yet, it only paints. Whoever builds one writes it here, and calls Clouds:Use(player, coat) each time it was good for something
 
 	Of several that fit at the same time the first in this list counts.
 ]]
@@ -24,6 +26,7 @@ export type Sky = {
 	hours: { { number } }?,
 	dye: { Color3 },
 	says: string,
+	law: string?,
 }
 
 local List: { Sky } = {
@@ -78,6 +81,7 @@ local List: { Sky } = {
 		how = "hit",
 		dye = { rgb(0x3E3A78), rgb(0x5B55A6), rgb(0x8A7BE8) },
 		says = "One white cloud batted into another",
+		law = "Every trick is one size larger",
 	},
 	{
 		coat = "comet",
@@ -85,6 +89,7 @@ local List: { Sky } = {
 		hours = { { 20, 24 }, { 0, 5 } },
 		dye = { rgb(0xFFB347), rgb(0x3D5BFF), rgb(0x2636B0) },
 		says = "Kept in the air at night, three taps",
+		law = "The sky lends everybody two lights",
 	},
 	{
 		coat = "prism",

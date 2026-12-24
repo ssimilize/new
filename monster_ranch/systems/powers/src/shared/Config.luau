@@ -22,8 +22,7 @@ return {
 		fluff = { quiet = true },
 		moon = { reach = 4 / 3, slow = true },
 	} :: { [string]: { [string]: any } },
-	-- power -> coat id: in this weather it reaches one body further
-	WEATHER = { bolt = "thunder" } :: { [string]: string },
+	THUNDER = "thunder", -- the law of this weather: every trick out in the world is one body larger (NUMBERS 21.2)
 	-- What a hill does to the sky: false = clears it; true = her stuff rains, as long as the cast hangs
 	SKY = { updraft = "clear", cloud = "rainbow", comet = "golden" } :: { [string]: string },
 }

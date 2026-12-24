@@ -7,7 +7,17 @@ return function(t)
 
 	local function world(count: number)
 		local at, size = {}, {}
-		local w = { at = at, size = size, hour = 9, deep = 0, camp = nil :: any, dress = {} }
+		local w = {
+			at = at,
+			size = size,
+			hour = 9,
+			deep = 0,
+			camp = nil :: any,
+			dress = {},
+			shines = {},
+			free = {},
+			coat = "clear",
+		}
 		local h = t.TestKernel.new({
 			systems = { "bag", "clouds" },
 			players = count,
@@ -15,6 +25,13 @@ return function(t)
 				Big = {
 					Size = function(_, key)
 						return size[key]
+					end,
+					Shine = function(_, player, n, why)
+						expect(why).toBe("comet")
+						w.shines[player] = n
+					end,
+					Free = function(_, player)
+						return (w.free[player] or 0) + (w.shines[player] or 0)
 					end,
 				},
 				Mount = {
@@ -37,6 +54,9 @@ return function(t)
 					end,
 					Water = function()
 						return w.deep
+					end,
+					Weather = function(_, land)
+						return if land == "toon" then w.coat else "clear"
 					end,
 					SetWeather = function(_, land, coat)
 						table.insert(w.dress, { land, coat })
@@ -175,6 +195,36 @@ return function(t)
 				expect({ sky.coat, made[sky.coat] }).toEqual({ sky.coat, 1 })
 			end
 		end)
+
+		it(
+			"the comet's law: two lights more for who is in the land, told the first time they are of use",
+			function()
+				local h, w = world(2)
+				local p, q = w.join(0), w.join(0)
+				w.at[q] = { x = Lands.SIDE, y = 0, z = 0, r = 0 }
+				local told = {}
+				h.kernel.Bus:Subscribe("Clouds.Used", function(player, what)
+					table.insert(told, { player, what })
+				end)
+				h:Advance(2)
+				expect(w.shines[p]).toBe(nil)
+				expect((w.clouds:Rain("toon", "comet", { q }))).toBe(true)
+				w.coat = "comet"
+				h:Advance(1)
+				expect({ w.shines[p], w.shines[q] or 0 }).toEqual({ Config.COMET, 0 })
+				-- she makes herself large: with her own light first, then with the sky's
+				w.free[p] = 1
+				h.kernel.Bus:Publish("Big.Sized", p, {})
+				expect(#told).toBe(0)
+				w.free[p] = -1
+				h.kernel.Bus:Publish("Big.Sized", p, {})
+				h.kernel.Bus:Publish("Big.Sized", p, {})
+				expect(told).toEqual({ { p, { coat = "comet", by = { q.UserId } } } })
+				w.at[p].x = Lands.SIDE
+				h:Advance(1)
+				expect(w.shines[p]).toBe(0)
+			end
+		)
 
 		it("twenty players, nine clouds, ten minutes: nobody holds two, no cloud is lost", function()
 			local h, w = world(24)

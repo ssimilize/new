@@ -3,6 +3,7 @@
 
 	Save      made = { [coat] = count }      thanks = how many won a friend in her weathers
 	          paid = { [land] = day }        60 stars once a game day and land
+	          used = { [coat] = true }       the laws of the weathers that were good for something she did
 	Global    clouds = { [id] = row }        see shared/Sky; one row is sent when somebody touches it, nothing in between
 	          rain = { [land] = { coat, at, till, x, z, by = { userId } } }      made weather, for the front that runs over the land
 	Hears     Big.Sized: who is no hill any more lets go at once
@@ -13,7 +14,12 @@
 	  Clouds:Made(player) -> { [coat] = count }
 	  Clouds:Thank(maker, player) -> boolean                           somebody has won one in a weather that has a maker
 	  Clouds:Maker(land) -> player | nil                               whose weather it is just now
+	  Clouds:Use(player, coat)                                         the law of this weather was good for something she did: whoever
+	                                                                   makes the law says it, every time; the first one is told (Used)
 	  Clouds:Held(player) -> id | nil
+
+	A weather is a law (design/wild/NUMBERS.md 21.2). Here is that of the comet: who is in the land has two lights more (Big:Shine). Thunder is
+	in powers, the others where they work.
 
 	The laziest cheats: touching one from afar or as a kitten (Mount and Big say what she is), wringing one that is not full (its row
 	says it), standing in the light without standing still (measured here).
@@ -35,7 +41,7 @@ local Clouds = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { made = {}, thanks = 0, paid = {} }
+			return { made = {}, thanks = 0, paid = {}, used = {} }
 		end,
 	},
 }
@@ -46,6 +52,7 @@ local stood: { [Any]: Any } = {} -- [player] = where she was at the last look
 local meets: { Any } = {} -- { at, id, other, dx, dz }: two that will touch
 local touched: { [string]: number } = {} -- [id] = the last bat
 local rests: { [string]: number } = {} -- [land] = until when it takes no other weather
+local lit: { [Any]: boolean } = {} -- [player] = the sky has two lights in her hand
 local makers: { [string]: Any } = {} -- [land] = { player, till, thanks }
 
 local function rows(): { [string]: Any }
@@ -330,6 +337,19 @@ function Clouds:Held(player: Any): string?
 	return held[player]
 end
 
+function Clouds:Use(player: Any, coat: string)
+	local save = ctx:Section(player)
+	if not save or save.used[coat] or not Skies.ByCoat[coat] then
+		return
+	end
+	save.used[coat] = true
+	ctx:Dirty(player, "used")
+	local at = Mount:Where(player)
+	local rain = at and ctx:Global().rain[Lands.at(at.x, at.z)]
+	local by = if rain and rain.coat == coat and rain.till > ctx:Exact() then table.clone(rain.by) else {}
+	ctx.Bus:Publish("Used", player, { coat = coat, by = by })
+end
+
 function Clouds:Thank(maker: Any, player: Any): boolean
 	if maker == player or not ctx:Section(maker) then
 		return false
@@ -353,6 +373,21 @@ function Clouds:Thank(maker: Any, player: Any): boolean
 		end
 	end
 	return false
+end
+
+-- Whoever is in a land of the comet has two lights more, as long as both last.
+local function shine()
+	if not Big.Shine then
+		return
+	end
+	for _, player in ctx:Players() do
+		local at = Mount:Where(player)
+		local now = at ~= nil and Land:Weather(Lands.at(at.x, at.z)) == "comet"
+		if now ~= (lit[player] or false) then
+			lit[player] = now or nil
+			Big:Shine(player, if now then Config.COMET else 0, "comet")
+		end
+	end
 end
 
 -- ─── The four actions ────────────────────────────────────────────────────────────────
@@ -444,6 +479,7 @@ function Clouds.Init(context)
 	table.clear(touched)
 	table.clear(rests)
 	table.clear(makers)
+	table.clear(lit)
 	local state = ctx:Global()
 	state.clouds, state.rain = {}, {}
 	for _, land in Lands.List do
@@ -489,10 +525,14 @@ function Clouds.Init(context)
 		if player and held[player] and not giant(player) then
 			let(player, ctx:Exact())
 		end
+		if player and lit[player] and Big:Free(player) < Config.COMET then -- some of it stands in what she has made large
+			Clouds:Use(player, "comet")
+		end
 	end)
 	ctx:Every(Config.TICK, function()
 		local now = ctx:Exact()
 		meet(now)
+		shine()
 		local gone = {}
 		for player, which in held do
 			local row = rows()[which]
@@ -526,7 +566,7 @@ function Clouds.PlayerRemoving(player)
 	if held[player] then
 		let(player, ctx:Exact())
 	end
-	stood[player] = nil
+	stood[player], lit[player] = nil, nil
 end
 
 return Clouds

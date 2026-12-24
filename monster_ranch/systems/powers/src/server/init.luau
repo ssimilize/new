@@ -197,7 +197,6 @@ function cast(player: any, one: any)
 		power = one.power,
 		stuff = one.stuff,
 		land = land,
-		weather = Land:Weather(land),
 		key = one.only,
 	}
 	local place = Rules.place(one.x, one.z, one.aimX, one.aimZ, one.size, options)
@@ -284,7 +283,7 @@ function cast(player: any, one: any)
 			ctx:After(Config.WAIT, function()
 				cast(player, {
 					power = gives,
-					size = Big:Size(row.key),
+					size = Rules.body(Big:Size(row.key), Land:Weather(land)),
 					stuff = one.stuff,
 					line = one.line,
 					key = one.key,
@@ -330,9 +329,11 @@ function Powers:Cast(player: any, x: number, z: number, key: string?): any
 	end
 	state.ready = ctx:Exact() + PowerRows.REST
 	ctx:DirtySession(player, "ready")
+	local own, weather = Big:Size(lead), Land:Weather(Lands.at(at.x, at.z))
+	local size = Rules.body(own, weather)
 	cast(player, {
 		power = line.trick,
-		size = Big:Size(lead),
+		size = size,
 		stuff = Mount:Stuff(player),
 		line = line.id,
 		key = lead,
@@ -347,6 +348,10 @@ function Powers:Cast(player: any, x: number, z: number, key: string?): any
 		woken = {},
 	})
 	Friends:Remember(player, "power", id)
+	local Clouds = ctx:GetSystem("Clouds")
+	if size > own and Clouds and Clouds.Use then
+		Clouds:Use(player, weather)
+	end
 	return { ready = state.ready }
 end
 

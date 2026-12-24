@@ -127,13 +127,20 @@ local function rowsNear(x: number, z: number, reach: number, land: string): { an
 	return rows
 end
 
+-- As whose trick mine counts just now.
+local function body(): number
+	local Mount, Land = ctx:Get("Mount"), ctx:Get("Land")
+	local at = Mount:Place().Position
+	return Rules.body(Mount:Size(), Land:Weather(Lands.at(at.X, at.Z)))
+end
+
 -- Towards where the camera looks; a kitten takes what lies nearest to that.
 function Powers:Aim(): (number, number, string?)
 	local at = ctx:Get("Mount"):Place().Position
 	local look = Workspace.CurrentCamera.CFrame.LookVector
 	local flat = Vector3.new(look.X, 0, look.Z)
 	flat = if flat.Magnitude > 0.01 then flat.Unit else -Vector3.zAxis
-	local size = ctx:Get("Mount"):Size()
+	local size = body()
 	local reach = PowerRows.SHAPES[size + 1].reach
 	local x, z = at.X + flat.X * reach * 0.6, at.Z + flat.Z * reach * 0.6
 	if size == 0 then
@@ -157,10 +164,9 @@ function Powers:Cast(aimX: number?, aimZ: number?, key: string?)
 	end
 	local trick, line, stuff = hers()
 	local Mount = ctx:Get("Mount")
-	local at, size = Mount:Place().Position, Mount:Size()
+	local at, size = Mount:Place().Position, body()
 	local land = Lands.at(at.X, at.Z)
-	local options =
-		{ power = trick, stuff = stuff, land = land, weather = ctx:Get("Land"):Weather(land), key = only }
+	local options = { power = trick, stuff = stuff, land = land, key = only }
 	local place: any = Rules.place(at.X, at.Z, x :: number, z :: number, size, options)
 	local keys = {}
 	for _, row in Rules.hits(place, rowsNear(at.X, at.Z, math.min(place.reach, 700) + 64, land), options) do

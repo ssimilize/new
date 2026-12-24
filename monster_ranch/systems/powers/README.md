@@ -99,7 +99,7 @@ opens. Four answers for one spark (`tests/chains.spec.luau`). A chain ends after
 
 | # | Weather | |
 |---|---|---|
-| 34 | thunder | bolt reaches one body further, for everybody |
+| 34 | thunder | the law of this weather: every trick is one body larger, also what the things cast (`Rules.body`) |
 | 35 | frost | slow cloud snows; comet melts it: the land is clear again |
 | 36 | rainbow | paint-coloured bubbles, twice as many |
 | 37 | any | updraft of a hill blows it away; slow cloud of a hill brings it |

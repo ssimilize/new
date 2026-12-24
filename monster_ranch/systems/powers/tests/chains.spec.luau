@@ -123,12 +123,34 @@ return function(t)
 			expect(#clay.h:System("Powers"):Airs(0, 0, 30)).toBe(1)
 		end)
 
-		it("34 and 37: thunder carries a bolt further; a hill makes the weather", function()
-			local w = World.new(t, { things = {} })
+		it("34 and 37: in thunder every trick is one body larger; a hill makes the weather", function()
+			local used = {}
+			local w = World.new(t, {
+				things = {},
+				Clouds = {
+					Busy = function()
+						return nil
+					end,
+					Use = function(_, player, coat)
+						table.insert(used, { player, coat })
+					end,
+				},
+			})
 			local p = w:Join({ line = "staticat", size = 1, x = 0, z = 0 })
 			w.coat = "thunder"
 			w:Cast(p, 0, -100)
 			expect(w.casts[1].shape).toBe("ring")
+			expect(w.casts[1].size).toBe(2)
+			local small = w:Join({ line = lineOf.comet, size = 0, x = 0, z = 0 })
+			w.casts = {}
+			w:Cast(small, 0, -100)
+			expect({ w.casts[1].shape, w.casts[1].size }).toEqual({ "line", 1 })
+			expect(used).toEqual({ { p, "thunder" }, { small, "thunder" } })
+			local hill = w:Join({ line = lineOf.bolt, size = 3, x = 0, z = 0 })
+			w.casts = {}
+			w:Cast(hill, 0, -100)
+			expect(w.casts[1].size).toBe(3)
+			expect(#used).toBe(2) -- she had nothing from it
 			local wind = w:Join({ line = lineOf.updraft, size = 3, x = 0, z = 0 })
 			w:Cast(wind, 0, -100)
 			expect(w.coat).toBe("clear")
