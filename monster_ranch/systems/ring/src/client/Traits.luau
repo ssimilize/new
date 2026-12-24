@@ -19,7 +19,7 @@ local function rgb(hex: number): Color3
 end
 
 local WHITE, INK, SKY = Color3.new(1, 1, 1), rgb(0x1A1446), rgb(0x8FD6FF)
-local PINK, WOOL = rgb(0xFF7FC4), rgb(0xFFE0BE)
+local PINK, WOOL = rgb(0xFF7FC4), rgb(0xCDA6FF)
 local PAINTS = { rgb(0xFF4B4B), rgb(0x3FA2FF), rgb(0xFFD23B) }
 
 local function eyes(f): Vector3
@@ -79,12 +79,12 @@ of.ink = {
 			"b",
 			"ink",
 			f.at,
-			Vector3.zero,
-			V(1.05, 1.5, 1) * u * show(t, 0.42, 0.58, 0.78, 1.02),
+			V(0, at(t, { 0.72, 0, "in", 1.05, -0.5 }), 0) * h,
+			V(1.05, 1.3, 1) * u * show(t, 0.42, 0.58, 1.05, 1.1),
 			{ near = 0.45 * h }
 		)
 		if t > 0.52 and t < 1.2 then
-			local blink = if abs(t - 0.92) < 0.05 then 0.12 else 1
+			local blink = if abs(t - 1.04) < 0.05 then 0.12 else 1
 			m:Sign(s, "eyes", "eyes", eyes(f), Vector3.zero, V(1, blink, 1) * u * 0.62, { near = 0.5 * h })
 		end
 		for i = 0, 4 do
@@ -161,7 +161,7 @@ of.jelly = {
 			lean = 0.24 * sin(t * 15) * ring,
 			lift = 0.1 * max(0, -swing) * ring,
 		})
-		m:Tint(f, PINK, 0.72 + 0.28 * (1 - ring), rgb(0xFF3FA0))
+		m:Tint(f, PINK, 0.52 + 0.48 * (1 - ring), rgb(0xFF3FA0))
 		-- What it wobbles against: arcs on both sides, as one draws it.
 		for i = 0, 1 do
 			for _, way in { -1, 1 } do
@@ -182,8 +182,8 @@ of.jelly = {
 				)
 			end
 		end
-		m:Sign(s, "sp", "splash", f.at, Vector3.zero, V(1.1, 1, 1) * u * show(t, 0, 0.12, 0.26, 0.5), {
-			near = 0.42 * h,
+		m:Sign(s, "sp", "splash", f.at, Vector3.zero, V(1.15, 1.2, 1) * u * show(t, 0, 0.1, 0.24, 0.44), {
+			near = -0.35 * h,
 			colour = PINK,
 		})
 		for i = 0, 5 do
@@ -230,17 +230,35 @@ of.clay = {
 		local u = h / 10
 		local flat = at(
 			t,
-			{ 0.05, 1, "in", 0.2, 0.2, "hold", 0.66, 0.2, "back", 0.86, 1.28, 1, 0.92, 1.14, 1.04, 1.25, 1 }
+			{
+				0.05,
+				1,
+				"in",
+				0.2,
+				0.16,
+				"hold",
+				0.74,
+				0.16,
+				"back",
+				0.92,
+				1.28,
+				1.05,
+				0.92,
+				1.18,
+				1.04,
+				1.28,
+				1,
+			}
 		)
 		m:Act(f, { press = flat })
-		if t < 0.78 then
+		if t < 0.6 then
 			-- From above, once to and fro, and away again.
-			local x = at(t, { 0.12, 0, 0.3, -0.3, 0.5, 0.3, 0.62, 0 })
-			local y = at(t, { 0, 1.2, "in", 0.14, 0.42, "hold", 0.6, 0.42, "out", 0.78, 1.7 })
+			local x = at(t, { 0.12, 0, 0.26, -0.26, 0.42, 0.26, 0.5, 0.1 })
+			local y = at(t, { 0, 1.2, "in", 0.14, 0.42, "hold", 0.42, 0.42, "out", 0.6, 1.7 })
 			m:Sign(s, "pin", "pin", f.at, V(x, y, 0) * h, 0.98 * u, {
 				near = 0.45 * h,
 				turn = 0.05 * sin(t * 30),
-				see = clamp((t - 0.68) * 10, 0, 1),
+				see = clamp((t - 0.5) * 10, 0, 1),
 			})
 		end
 		for i = 0, 6 do
@@ -265,7 +283,7 @@ of.clay = {
 		if m:Past(s, 0.16) then
 			m:Shake(0.3)
 			m:Sound("thud", f.at, 1.3, 0.8)
-		elseif m:Past(s, 0.72) then
+		elseif m:Past(s, 0.76) then
 			m:Sound("pop", f.at, 0.8)
 		end
 	end,
@@ -393,10 +411,18 @@ of.foil = {
 			see = at(t, { 0.03, 1, 0.08, 0.3, 0.3, 0.45, 0.55, 1 }),
 			colour = rgb(0xDCEBFF),
 		})
-		m:Sign(s, "g", "glint", f.at, V(-0.16, 0.66, 0) * h, 1.35 * u * show(t, 0.02, 0.13, 0.4, 0.7), {
-			near = 0.5 * h,
-			turn = t * 1.1,
-		})
+		m:Sign(
+			s,
+			"g",
+			"glint",
+			f.at,
+			V(-0.24, 0.84, 0) * h,
+			V(0.95, 1.1, 1) * u * show(t, 0.02, 0.13, 0.3, 0.55),
+			{
+				near = 0.5 * h,
+				turn = t * 1.1,
+			}
+		)
 		for i = 0, 3 do
 			local glint = show(t, 0.16 + i * 0.09, 0.28 + i * 0.09, 0.45 + i * 0.09, 0.62 + i * 0.09)
 			m:Sign(
@@ -454,7 +480,7 @@ of.paint = {
 	use = function(m, s)
 		local f, h, t = s.it, s.it.tall, s.t
 		local u = h / 10
-		local rows = { { -0.24, 0.72, 0.92, 0 }, { 0.26, 0.5, 1.02, 0.08 }, { -0.08, 0.28, 0.82, 0.16 } }
+		local rows = { { -0.3, 0.5, 0.66, 0 }, { 0.26, 0.62, 0.72, 0.06 }, { 0.02, 0.24, 0.62, 0.12 } }
 		local slide = at(t, { 0.7, 0, "in", 1.4, 0.3 })
 		local skid = at(t, { 0.1, 0, "out", 0.5, 0.2, 1, 0.12, 1.4, 0 })
 		for i, row in rows do
@@ -660,7 +686,7 @@ of.fluff = {
 -- ─── Moon: the moon comes up behind it, everything is light, and a star falls off ───
 
 of.moon = {
-	long = 1.7,
+	long = 1.45,
 	light = {
 		wash = 1,
 		top = rgb(0x0C1240),
@@ -675,7 +701,7 @@ of.moon = {
 		sunSize = 0,
 		stars = 1,
 	},
-	lit = { 0.1, 0.8, 0.6 },
+	lit = { 0.1, 0.75, 0.5 },
 	still = { 0.3, 0.08 },
 	use = function(m, s)
 		local f, h, t = s.me, s.me.tall, s.t
@@ -689,13 +715,13 @@ of.moon = {
 			1.02 * u,
 			{
 				near = -0.55 * h,
-				see = max(at(t, { 0, 1, 0.12, 0 }), clamp((t - 1.3) * 3, 0, 1)),
+				see = max(at(t, { 0, 1, 0.12, 0 }), clamp((t - 1.1) * 3, 0, 1)),
 				turn = -0.12,
 			}
 		)
 		m:Act(f, {
-			lift = at(t, { 0, 0, "out", 0.6, 0.4, 1, 0.42, 1.6, 0 }),
-			lean = at(t, { 0, 0, 0.7, 0.3, 1.6, 0 }),
+			lift = at(t, { 0, 0, "out", 0.6, 0.4, 1, 0.42, 1.4, 0 }),
+			lean = at(t, { 0, 0, 0.7, 0.3, 1.4, 0 }),
 			press = 1 + 0.05 * sin(t * 4),
 		})
 		for i = 0, 6 do

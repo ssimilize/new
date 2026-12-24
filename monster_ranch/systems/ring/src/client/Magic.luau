@@ -21,12 +21,13 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Places = require(ReplicatedStorage.Systems.Ring.Places)
 local Signs = require(script.Parent.Signs)
 local Spells = require(script.Parent.Spells)
 local Traits = require(script.Parent.Traits)
 
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
-local sin, min, clamp, pi = math.sin, math.min, math.clamp, math.pi
+local sin, max, clamp, pi = math.sin, math.max, math.clamp, math.pi
 local UP = Vector3.yAxis
 local FLAT = A(-pi / 2, 0, 0) -- a drawing that lies on the ground, its face up
 local KEEPS = { Bone = true, Motor6D = true, Weld = true, WeldConstraint = true } -- what holds a body together
@@ -186,6 +187,19 @@ function Magic:Rope(s, key: string, points: { Vector3 }, thick: number, colour: 
 	end
 end
 
+-- How much of its own height is free above its head: a house fills the picture, a kitten can fly.
+function Magic:Room(f): number
+	local eye = workspace.CurrentCamera.CFrame
+	local head = eye:PointToObjectSpace(self.stand:World(f.home + UP * f.tall))
+	return max(0.04, (Places.WEDGE * -head.Z - head.Y) / f.tall)
+end
+
+-- So high it really goes when a row wants it so high: never out of the picture.
+function Magic:Up(f, lift: number): number
+	local room = self:Room(f) + 0.06
+	return if lift <= 0 then lift else room * (1 - math.exp(-lift / room))
+end
+
 -- On top of whatever the clash does with it. lift, x: shares of its height; lean: in the picture, to the right; spin: round itself.
 function Magic:Act(f, what: any)
 	local a = self.acts[f]
@@ -206,12 +220,15 @@ function Magic:_moves()
 	for f, a in self.acts do
 		if a.on then
 			local body, h = f.body, f.tall
-			body.press = clamp((body.press or 1) * a.press, 0.08, 2.4)
+			body.press = clamp((body.press or 1) * a.press, 0.08, math.min(2.4, 1.1 + self:Room(f)))
 			if a.lift ~= 0 or a.x ~= 0 or a.lean ~= 0 or a.spin ~= 0 then
 				local place = body.place
 				local middle = place.Position + UP * h * 0.45
 				local rotation = turn * A(0, 0, -a.lean) * turn:Inverse() * place.Rotation * A(0, a.spin, 0)
-				body:Place(C(middle + turn * V(a.x, a.lift, 0) * h - rotation * V(0, h * 0.45, 0)) * rotation)
+				body:Place(
+					C(middle + turn * V(a.x, self:Up(f, a.lift), 0) * h - rotation * V(0, h * 0.45, 0))
+						* rotation
+				)
 			end
 			a.on, a.lift, a.x, a.lean, a.spin, a.press = false, 0, 0, 0, 0, 1
 		else
@@ -371,7 +388,7 @@ function Magic:Ready(fighter, power: string?, it: any)
 				self:_undo(had)
 			end
 			self.ready[fighter] = self:_new(Spells[power], power, fighter, it)
-			self:Sound("ring.pick", fighter.at, 1.3)
+			self.ctx.Stage.Sound:Play("ring.ready", { power = power, at = self.stand:World(fighter.at) })
 		end
 	elseif had then
 		self:_undo(had)
@@ -389,8 +406,8 @@ function Magic:Use(power: string, me, it, told: any)
 	local s = self:_new(if told.slid then Spells.slid else row, power, me, it)
 	s.won, s.slid, s.pulls = told.won, told.slid, me.size >= it.size
 	self.ctx.Stage.Sound:Play(
-		"power." .. power,
-		{ body = min(1, me.size), at = self.stand:World(me.at), volume = 0.9 }
+		"ring.power",
+		{ power = power, body = me.size, slid = told.slid, at = self.stand:World(me.at) }
 	)
 	if not told.slid then
 		self:_light(row)

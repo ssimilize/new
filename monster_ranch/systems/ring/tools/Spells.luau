@@ -1,5 +1,5 @@
--- Some of the twelve powers (or stuffs) in the ring, four pictures each: it goes with this beat, the clash, a moment later, and what
--- holds the other one in the next beat. The fight itself stands still.
+-- Some of the twelve powers (or stuffs) in the ring, four pictures each: it goes with this beat, the clash (the moment at which the
+-- picture holds its breath), a moment later, and what holds the other one in the next beat. The fight itself stands still.
 --		require("./Spells")(s, { "bolt", ... }, { mine = 1, its = 2, stuffs = false })
 return function(s, names: { string }, options: any?)
 	local Fight = require("./Fight")
@@ -16,7 +16,9 @@ return function(s, names: { string }, options: any?)
 	f:Begin()
 	-- A picture of my own beside the fight: the real one ends when nobody answers.
 	local real = f.ring:Show()
-	local Show = f.c:require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Ring.Show)
+	local Ring = s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Ring
+	local Show, Rows = f.c:require(Ring.Show), f.c:require(if how.stuffs then Ring.Traits else Ring.Spells)
+	Rows = Rows.of or Rows
 	local row = table.clone(real.row)
 	f.c.world:Run(function()
 		f.ring:Leave()
@@ -44,21 +46,19 @@ return function(s, names: { string }, options: any?)
 	end
 	go(1.2)
 	for _, name in names do
+		local peak = Rows[name].still[1] + 0.034
 		if how.stuffs then
+			go(0.1, name)
 			magic:Shows(name, me, show.it)
-			go(0.12, name)
-			go(0.3, name .. ": a moment later")
-			magic:Beat()
-			go(0.7, name .. ": the next beat")
 		else
 			magic:Ready(me, name, show.it)
 			go(0.5, name .. ": it goes with this beat")
 			magic:Use(name, me, show.it, { won = true })
-			go(0.14, name .. ": the clash")
-			go(0.26, name .. ": a moment later")
-			magic:Beat()
-			go(0.8, name .. ": the next beat")
 		end
+		go(peak, name .. ": the clash")
+		go(0.3, name .. ": a moment later")
+		magic:Beat()
+		go(1.25 - peak, name .. ": the next beat")
 		magic:Beat()
 		magic:Beat()
 		magic:Clear()

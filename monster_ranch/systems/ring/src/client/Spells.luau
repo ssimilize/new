@@ -7,6 +7,7 @@
 		                as large and stands where it stood; turn = radians in the picture; flat = it lies on the ground
 		m:Act(fighter, { lift, x, lean, spin, press })      its body does this now: shares of its height, radians
 		m:Tint(fighter, colour, see, line?)                 its whole body has this colour now; see = 1 is not at all
+		m:Up(fighter, lift) -> lift                         so high it goes without leaving the picture (Act does it by itself)
 		m:Double(s, fighter) -> model                       it stands there twice; m:PutDouble places it
 		m:Past(s, t)                                        true in the one frame in which it is that old
 
@@ -95,16 +96,16 @@ Spells.bolt = {
 	use = function(m, s)
 		local f, h, t = s.it, s.it.tall, s.t
 		local u = h / 10
-		if t < 0.55 then
+		-- From the upper edge of the picture into its belly, before all of it: one must see where it hits.
+		if t < 0.42 then
 			local jump = floor(t / 0.075) % 2 * 2 - 1
-			local wide = at(t, { 0, 0.4, "out", 0.05, 1.35, 0.3, 1.1, "in", 0.55, 0.05 })
-			m:Sign(s, "bolt", "bolt", f.at, V(0, 0.9, 0) * h, V(1.15 * wide, 1.1, 1) * u, {
-				near = 0.45 * h,
-				turn = 0.045 * jump,
+			local wide = at(t, { 0, 0.5, "out", 0.05, 1.3, 0.24, 1.05, "in", 0.42, 0.05 })
+			m:Sign(s, "bolt", "bolt", f.at, V(0.16, 0.42, 0) * h, V(wide, 1.12, 1) * u, {
+				near = 0.5 * h,
+				turn = -0.2 + 0.045 * jump,
 			})
 		end
-		local hit = show(t, 0.04, 0.13, 0.32, 0.5)
-		m:Sign(s, "burst", "burst", f.at, V(0, 0.92, 0) * h, 0.66 * u * hit, {
+		m:Sign(s, "burst", "burst", f.at, V(0.16, 0.4, 0) * h, 0.5 * u * show(t, 0.04, 0.12, 0.22, 0.38), {
 			near = 0.42 * h,
 			turn = t * 1.5,
 			colour = rgb(0xFFE64A),
@@ -132,19 +133,19 @@ Spells.bolt = {
 			end
 		end
 		m:Act(f, {
-			press = at(t, { 0.02, 1, "out", 0.07, 1.36, 0.68, 1.26, 0.82, 0.76, 0.98, 1.1, 1.12, 1 })
+			press = at(t, { 0.02, 1, "out", 0.07, 1.3, 0.68, 1.2, 0.82, 0.76, 0.98, 1.1, 1.12, 1 })
 				+ (if t < 0.68 then 0.03 * sin(t * 71) else 0),
 			x = if t < 0.68 then 0.012 * sin(t * 97) else 0,
 		})
 		for i = 0, 2 do -- it still smokes
-			local v = (t - 0.55 - i * 0.17) / 0.62
+			local v = (t - 0.3 - i * 0.2) / 0.62
 			if v > 0 and v < 1 then
 				m:Sign(
 					s,
 					"smoke" .. i,
 					"smoke",
 					f.at,
-					V(0.12 * sin(i * 2.5 + v * 3) + (i - 1) * 0.1, 1.06 + 0.42 * v, 0) * h,
+					V(0.12 * sin(i * 2.5 + v * 3) + (i - 1) * 0.24, 0.9 + 0.34 * v, 0) * h,
 					u * (0.5 + 0.55 * v),
 					{ near = 0.3 * h, see = v * v, turn = v }
 				)
@@ -239,7 +240,10 @@ Spells.updraft = {
 	end,
 	use = function(m, s)
 		local f, h, t = s.it, s.it.tall, s.t
-		whirl(m, s, f, h, 6, 1.5, function(i)
+		local lift = at(t, { 0, 0, "out", 0.3, 0.72, 0.6, 0.62, 0.95, 0.7, "in", 1.4, 0 })
+			+ 0.03 * sin(t * 13)
+		-- As tall as it reaches its belly: the head stays free, and the legs hang into it.
+		whirl(m, s, f, h, 4, 0.34 + m:Up(f, lift), function(i)
 			return show(t - i * 0.035, 0, 0.2, 1.05, 1.3)
 		end, 11)
 		for i = 0, 4 do
@@ -252,25 +256,8 @@ Spells.updraft = {
 				colour = GREENS[i % 4 + 1],
 			})
 		end
-		for i = 0, 2 do -- the air itself, straight up
-			local v = (t * 2.3 + i / 3) % 1
-			m:Sign(
-				s,
-				"u" .. i,
-				"streak",
-				f.at,
-				V((i - 1) * 0.62, 0.1 + 1.7 * v, 0) * h,
-				V(0.06, 0.05, 0.1) * h,
-				{
-					near = -0.2 * h,
-					turn = pi / 2,
-					see = max(max(0, t - 1) * 3, 0.15 + 0.6 * abs(v * 2 - 1)),
-					colour = rgb(0xEFFFF8),
-				}
-			)
-		end
 		m:Act(f, {
-			lift = at(t, { 0, 0, "out", 0.3, 0.72, 0.6, 0.62, 0.95, 0.7, "in", 1.4, 0 }) + 0.03 * sin(t * 13),
+			lift = lift,
 			spin = at(t, { 0.05, 0, 1.3, 4 * pi }),
 			lean = 0.34 * sin(t * 6.5),
 			press = 1.1,
@@ -283,7 +270,7 @@ Spells.updraft = {
 	end,
 	hold = function(m, s)
 		local f, h = s.me, s.me.tall
-		f.lift = (0.26 * min(1, s.t / 0.3) + 0.04 * sin(s.t * 5)) * h
+		f.lift = m:Up(f, 0.26 * min(1, s.t / 0.3) + 0.04 * sin(s.t * 5)) * h
 		m:Act(f, { lean = 0.12 * sin(s.t * 3.1) })
 		whirl(m, s, f, h, 2, 0.26, function()
 			return 0.8
@@ -317,53 +304,50 @@ Spells.copy = {
 		end
 	end,
 	use = function(m, s)
+		-- One on its left and one on its right, just as large, and both do the same. It does not know where to look.
 		local me, it, t = s.me, s.it, s.t
 		local h, g = me.tall, it.tall
 		if m:Past(s, 0) then
-			s.two, s.three = m:Double(s, me), m:Double(s, me)
+			s.two = m:Double(s, me)
 		end
-		m:Sign(s, "pop", "pop", me.home, V(0, 0.5, 0) * h, h / 10 * at(t, { 0, 0.4, "out", 0.22, 1.05 }), {
-			near = 0.4 * h,
-			see = clamp((t - 0.12) * 8, 0, 1),
-			colour = PINK,
-		})
 		local gone = clamp((t - 0.95) / 0.25, 0, 1)
-		local side = max(h, g) * 0.5
-		if s.two then -- over the other one's head and at it from behind
-			local a, b = me.home, it.home + V(side + 0.16 * g, 0, 0.1 * g)
-			local u = clamp(t / 0.24, 0, 1)
-			local place = a:Lerp(b, u) + UP * (g * 0.9 + 0.3 * h) * arc(u)
-			local hop = 0.22 * h * arc((t - 0.42) / 0.24) + 0.16 * h * arc((t - 0.7) / 0.22)
-			m:PutDouble(s.two, me, place + UP * hop, if u < 1 then -u * 2 * pi else 0, 1 - gone, true)
-			m:Tint(s.two, PINK, 0.8, PINK)
+		local hop = 0.26 * arc((t - 0.34) / 0.26) + 0.26 * arc((t - 0.64) / 0.26)
+		local there = V(-me.home.X * 1.22, me.home.Y, me.home.Z)
+		if s.two then
+			local v = clamp(t / 0.24, 0, 1)
+			local place = me.home:Lerp(there, v) + UP * h * m:Up(me, 0.7 * arc(v) + hop)
+			m:PutDouble(s.two, me, place, if v < 1 then -v * 2 * pi else 0, 1 - gone, v > 0.5)
+			m:Tint(s.two, PINK, 0.86, PINK)
 		end
-		if s.three then -- and a third one stays where it stood
-			local hop = 0.2 * h * arc((t - 0.3) / 0.24) + 0.2 * h * arc((t - 0.6) / 0.24)
-			m:PutDouble(s.three, me, me.home + V(-0.1 * h, hop, -0.2 * h), 0, 1 - gone)
-			m:Tint(s.three, PINK, 0.8, PINK)
+		if t > 0.24 then
+			m:Act(me, { lift = hop, press = 1 + 0.12 * sin(t * 24) * (1 - gone) })
+			m:Tint(me, PINK, 0.86 + 0.14 * gone, PINK)
 		end
-		m:Sign(
-			s,
-			"burst",
-			"burst",
-			it.at,
-			V(0.42, 0.5, 0) * g,
-			g / 10 * 0.62 * show(t, 0.22, 0.32, 0.4, 0.6),
-			{
-				near = 0.45 * g,
-				turn = t * 2,
-				colour = rgb(0xFF86D6),
-			}
-		)
+		for i, way in { -1, 1 } do
+			local v = t - (i - 1) * 0.04
+			m:Sign(
+				s,
+				"b" .. i,
+				"burst",
+				it.at,
+				V(way * 0.5, 0.42, 0) * g,
+				g / 10 * 0.42 * show(v, 0.22, 0.3, 0.38, 0.56),
+				{
+					near = 0.45 * g,
+					turn = t * 2 * way,
+					colour = rgb(0xFF86D6),
+				}
+			)
+		end
 		m:Act(it, {
-			x = -0.16 * arc((t - 0.23) / 0.5),
-			press = at(t, { 0.22, 1, "out", 0.28, 0.62, 0.44, 1.16, 0.6, 1 }),
+			lean = 0.12 * sin(t * 13) * (1 - gone),
+			press = at(t, { 0.22, 1, "out", 0.28, 1.2, 0.44, 1.1, 0.95, 1.06, 1.2, 1 }),
 		})
 		if m:Past(s, 0.24) then
 			m:Shake(0.3)
 			m:Sound("bounce", it.at, 1.5, 0.7)
 		elseif m:Past(s, 0.98) then
-			m:Burst("poof", me.home + UP * h * 0.5, h / 9, PINK)
+			m:Burst("poof", there + UP * h * 0.5, h / 9, PINK)
 		end
 	end,
 }
@@ -467,12 +451,12 @@ Spells.comet = {
 			colour = rgb(0xFFB26B),
 			turn = 0.1,
 		})
-		m:Sign(s, "b", "burst", f.at, spot, 1.05 * u * show(t, 0.2, 0.3, 0.44, 0.64), {
+		m:Sign(s, "b", "burst", f.at, spot, 1.05 * u * show(t, 0.2, 0.28, 0.32, 0.46), {
 			near = 0.46 * h,
 			turn = 0.3 + t,
 			colour = EMBER,
 		})
-		m:Sign(s, "c", "burst", f.at, spot, 0.62 * u * show(t, 0.22, 0.32, 0.42, 0.58), {
+		m:Sign(s, "c", "burst", f.at, spot, 0.62 * u * show(t, 0.22, 0.29, 0.31, 0.42), {
 			near = 0.5 * h,
 			turn = 0.1 - t,
 			colour = CREAM,
@@ -497,7 +481,7 @@ Spells.comet = {
 					}
 				)
 			end
-			m:Sign(s, "d", "dust", f.at, V(0, 0, 0), V(0.75 + 0.8 * wide, 0.9 * (1 - v * 0.5), 1) * u, {
+			m:Sign(s, "d", "dust", f.at, V(0, 0, 0), V(0.7 + 0.35 * wide, 0.62 * (1 - v * 0.5), 1) * u, {
 				near = 0.5 * h,
 				see = clamp(v * 2 - 1, 0, 1),
 			})
@@ -543,22 +527,22 @@ Spells.bubble = {
 		local u = h / 10 * at(s.t, { 0, 0.2, "back", 0.3, 1 })
 		local breath = 0.03 * sin(s.t * 5)
 		f.lift = 0.1 * h * min(1, s.t / 0.4) * (1 + 0.4 * sin(s.t * 2.4))
-		bubble(m, s, f, V(0, 0.5 + f.lift / h, 0) * h, V(1 + breath, 1 - breath, 1) * u)
+		bubble(m, s, f, V(0, 0.5 + f.lift / h, 0) * h, V(0.98 + breath, 0.98 - breath, 1) * u)
 	end,
 	use = function(m, s)
 		local f, it, h, t = s.me, s.it, s.me.tall, s.t
 		local u, g = h / 10, it.tall
-		local lift = at(t, { 0, 0.1, "out", 0.5, 0.42, 1.14, 0.5, "in", 1.36, 0 })
+		local lift = m:Up(f, at(t, { 0, 0.1, "out", 0.5, 0.42, 1.14, 0.5, "in", 1.36, 0 }))
 		local drift = at(t, { 0, 0, "out", 0.6, -0.08, 1.14, -0.05, 1.36, 0 })
 		m:Act(f, {
-			lift = lift,
+			lift = at(t, { 0, 0.1, "out", 0.5, 0.42, 1.14, 0.5, "in", 1.36, 0 }),
 			x = drift,
 			lean = at(t, { 0, 0, 0.5, -0.5, 1.14, -0.85, 1.36, 0 }),
 			press = at(t, { 0, 0.92, 0.2, 1, "hold", 1.34, 1, "out", 1.4, 0.7, 1.52, 1.1, 1.6, 1 }),
 		})
 		if t < 1.14 then
 			local w = 0.24 * sin(t * 24) * exp(-t * 4.2)
-			bubble(m, s, f, V(drift, 0.5 + lift, 0) * h, V(1.12 + w, 1.12 - w, 1) * u)
+			bubble(m, s, f, V(drift, 0.5 + lift, 0) * h, V(1.04 + w, 1.04 - w, 1) * u)
 		else
 			m:Sign(s, "pop", "pop", f.at, V(drift, 1, 0) * h, u * at(t, { 1.14, 0.9, "out", 1.4, 1.35 }), {
 				near = 0.5 * h,
@@ -606,25 +590,25 @@ Spells.bubble = {
 -- ─── Float: it hangs on balloons and comes down last ────────────────────────────────
 
 local BALLOONS = {
-	{ -0.27, 0.3, rgb(0xB98CFF), 1 },
-	{ 0.27, -0.3, rgb(0x7FC4FF), 0.94 },
-	{ 0, 0, rgb(0xFF8FC8), 1.12 },
+	{ -0.3, 0.42, rgb(0xB98CFF), 0.95 },
+	{ 0.3, -0.42, rgb(0x7FC4FF), 0.9 },
+	{ 0, 0, rgb(0xFF8FC8), 1.08 },
 }
+-- lift: where it hangs; away: 0 to 1, they are let go and fly off.
 local function balloons(m, s, f, lift: number, away: number)
 	local h = f.tall
 	for i, row in BALLOONS do
 		local sway = 0.07 * sin(s.t * 2.7 + i * 2)
-		local size = 0.066 * h * row[4] * (1 - 0.35 * away)
 		m:Sign(
 			s,
 			"b" .. i,
 			"balloon",
 			f.at,
-			V(row[1] * (0.25 + 2.4 * away) + 0.2 * away, 0.72 + lift + away * (1.5 + 0.2 * i), 0) * h,
-			size,
+			V(row[1] * (0.4 + 2 * away), 0.6 + lift + away * (0.9 + 0.16 * i), 0) * h,
+			0.062 * h * row[4],
 			{
-				near = (if i == 3 then -0.22 else -0.3) * h,
-				turn = row[2] * 0.8 + sway,
+				near = (if i == 3 then -0.24 else -0.32) * h,
+				turn = row[2] + sway,
 				colour = row[3],
 				see = clamp(away * 3 - 2, 0, 1),
 			}
@@ -633,7 +617,7 @@ local function balloons(m, s, f, lift: number, away: number)
 end
 
 Spells.float = {
-	long = 1.45,
+	long = 1.5,
 	light = {
 		wash = 0.65,
 		top = rgb(0x7A6CE8),
@@ -642,27 +626,42 @@ Spells.float = {
 		tint = rgb(0xF6EEFF),
 		air = rgb(0xDCCBFF),
 	},
-	lit = { 0.08, 0.5, 0.6 },
-	still = { 0.27, 0.09 },
+	lit = { 0.08, 0.7, 0.6 },
+	still = { 0.22, 0.09 },
 	ready = function(m, s)
 		local f, h = s.me, s.me.tall
-		f.lift = (0.5 * min(1, s.t / 0.4) + 0.05 * sin(s.t * 3)) * h
+		local lift = m:Up(f, 0.24 * min(1, s.t / 0.4) + 0.05 * sin(s.t * 3))
+		f.lift = lift * h
 		m:Act(f, { lean = 0.12 * sin(s.t * 2.2) })
-		balloons(m, s, f, f.lift / h, 0)
+		balloons(m, s, f, lift, 0)
 		if m:Past(s, 0.02) then
 			f:Act("fly", 20)
 		end
 	end,
+	-- The other one hits the air under it. Then it lets go.
 	use = function(m, s)
-		local f, h, t = s.me, s.me.tall, s.t
-		local lift = at(t, { 0, 0.95, 0.12, 1, "in", 0.26, 0 })
-		balloons(m, s, f, max(lift, if t < 0.12 then 0 else 1), at(t, { 0.12, 0, "in", 1.45, 1 }))
+		local f, it, h, g, t = s.me, s.it, s.me.tall, s.it.tall, s.t
+		local wish = at(t, { 0, 0.3, "out", 0.16, 0.6, 0.5, 0.56, "in", 0.68, 0 })
+		balloons(
+			m,
+			s,
+			f,
+			max(m:Up(f, wish), if t < 0.5 then 0 else m:Up(f, 0.56)),
+			at(t, { 0.5, 0, "in", 1.5, 1 })
+		)
 		m:Act(f, {
-			lift = lift,
-			lean = at(t, { 0, 0.1, 0.26, 0 }),
-			press = at(t, { 0.12, 1, "in", 0.25, 1.22, "out", 0.31, 0.5, 0.48, 1.14, 0.64, 1 }),
+			lift = wish,
+			lean = if t < 0.5 then 0.2 * sin(t * 9) else 0,
+			press = at(t, { 0, 1.08, 0.5, 1.04, "in", 0.67, 1.2, "out", 0.73, 0.45, 0.9, 1.16, 1.06, 1 }),
 		})
-		local v = clamp((t - 0.26) / 0.7, 0, 1)
+		-- It runs into nothing, and jumps when the other one lands.
+		m:Act(it, {
+			x = -0.24 * arc((t - 0.04) / 0.62),
+			lean = -0.36 * arc((t - 0.04) / 0.62),
+			lift = 0.2 * arc((t - 0.7) / 0.4),
+			press = at(t, { 0, 1, 0.2, 0.86, 0.62, 1, "out", 0.74, 0.8, 0.96, 1.1, 1.14, 1 }),
+		})
+		local v = clamp((t - 0.68) / 0.65, 0, 1)
 		if v > 0 then
 			m:Sign(
 				s,
@@ -670,16 +669,16 @@ Spells.float = {
 				"dust",
 				f.at,
 				Vector3.zero,
-				V(0.7 + 0.7 * (1 - (1 - v) ^ 2), 0.85 * (1 - 0.5 * v), 1) * h / 10,
+				V(0.6 + 0.45 * (1 - (1 - v) ^ 2), 0.6 * (1 - 0.5 * v), 1) * h / 10,
 				{
 					near = 0.45 * h,
 					see = clamp(v * 2 - 1, 0, 1),
 				}
 			)
 		end
-		if m:Past(s, 0) then
+		if m:Past(s, 0.5) then
 			f:Act("fall", 0.3)
-		elseif m:Past(s, 0.26) then
+		elseif m:Past(s, 0.68) then
 			m:Shake(0.4)
 			m:Sound("bounce", f.at, 0.7)
 		end
@@ -723,7 +722,7 @@ Spells.blackhole = {
 	use = function(m, s)
 		local f, h, t = s.it, s.it.tall, s.t
 		local u = h / 10
-		local hole = V(0.5, 1.22, 0) * h
+		local hole = V(0.84, min(1.05, 0.58 + m:Room(f)), 0) * h
 		local grow = show(t, 0, 0.2, 1.05, 1.22)
 		m:Sign(
 			s,
@@ -731,17 +730,17 @@ Spells.blackhole = {
 			"hole",
 			f.at,
 			hole,
-			0.86 * u * grow * (1 + 0.03 * sin(t * 17)),
+			0.7 * u * grow * (1 + 0.03 * sin(t * 17)),
 			{ near = -0.2 * h, turn = -t * 7 }
 		)
 		local pull = at(t, { 0.05, 0, "out", 0.32, 1, 0.95, 1.08, "in", 1.12, 1.15, "out", 1.2, 0 })
 		m:Act(f, {
-			press = 1 + 0.85 * pull + (if t > 1.2
+			press = 1 + 0.7 * pull + (if t > 1.2
 				then -0.45 * exp(-(t - 1.2) * 7) * cos((t - 1.2) * 20)
 				else 0),
-			lean = 0.34 * pull + 0.03 * sin(t * 31) * pull,
-			lift = 0.12 * pull,
-			x = 0.06 * pull,
+			lean = 0.62 * pull + 0.03 * sin(t * 31) * pull,
+			lift = 0.1 * pull,
+			x = 0.1 * pull,
 		})
 		-- What was loose goes in, round and round.
 		for i = 0, 8 do
@@ -791,7 +790,15 @@ Spells.blackhole = {
 	-- A small one stays above its head: it cannot grow.
 	hold = function(m, s)
 		local f, h = s.me, s.me.tall
-		m:Sign(s, "h", "hole", f.at, V(0, 1.3, 0) * h, 0.034 * h * min(1, s.t / 0.2), { turn = -s.t * 5 })
+		m:Sign(
+			s,
+			"h",
+			"hole",
+			f.at,
+			V(0.3, min(1.25, 0.94 + m:Room(f)), 0) * h,
+			0.03 * h * min(1, s.t / 0.2),
+			{ turn = -s.t * 5 }
+		)
 		m:Act(f, { press = 0.88 + 0.02 * sin(s.t * 8) })
 	end,
 }
@@ -920,12 +927,12 @@ Spells.lasso = {
 		local a = s.t * 8
 		local over = f.at + V(0.12 * cos(a), 1.36, 0) * h
 		m:Loop(s, "a", over, 0.42 * h * min(1, s.t / 0.2), RED, 0.16 * sin(a), 0.16 * cos(a), s.t * 9)
-		m:Rope(s, "b", { f.at + UP * 0.8 * h, over + V(0.4 * cos(a), 0, 0) * h }, 0.028 * h, RED)
+		m:Rope(s, "b", { f.at + UP * 0.8 * h, over + V(0.4 * cos(a), 0, 0) * h }, 0.05 * h, RED)
 	end,
 	use = function(m, s)
 		local me, f, t = s.me, s.it, s.t
 		local h = f.tall
-		local thick = 0.021 * (h + me.tall)
+		local thick = 0.03 * (h + me.tall)
 		local from = me.at + V(0.1, 0.62, 0) * me.tall
 		if t > 1.15 then
 			return
@@ -964,7 +971,7 @@ Spells.lasso = {
 			belly += UP * h * at(t, { 0.3, 0, "in", 0.8, 1.2 })
 		end
 		local place = from:Lerp(belly, fly) + UP * 0.5 * h * arc(fly)
-		local wide = h * at(t, { 0, 0.62, "out", 0.15, 0.72, "in", 0.22, if s.pulls then 0.46 else 0.6 })
+		local wide = h * at(t, { 0, 0.5, "out", 0.15, 0.58, "in", 0.22, if s.pulls then 0.42 else 0.52 })
 		m:Loop(s, "a", place, wide, RED, 0.16, 0.12 * sin(t * 9), t * 6)
 		if s.pulls then
 			m:Loop(s, "c", place + UP * 0.1 * h, wide * 0.97, RED, 0.1, -0.1, t * 5)
@@ -987,6 +994,11 @@ Spells.lasso = {
 }
 
 -- ─── Slow cloud: somebody has gone, there is a cloud, and it sleeps ─────────────────
+
+-- It sits on the head like a hat, and the eyes look out below.
+local function over(m, f): number
+	return min(1.04, 0.92 + m:Room(f))
+end
 
 Spells.cloud = {
 	long = 1.3,
@@ -1011,17 +1023,25 @@ Spells.cloud = {
 			"c",
 			"cloud",
 			f.at,
-			V(0.03 * sin(s.t * 1.3), 0.62 + 0.03 * sin(s.t * 1.9), 0) * h,
-			1.12 * u,
+			V(0.03 * sin(s.t * 1.3), over(m, f) + 0.03 * sin(s.t * 1.9), 0) * h,
+			0.8 * u,
 			{ near = 0.5 * h }
 		)
 		for i = 0, 3 do
 			local v = (s.t * 0.9 + i * 0.27) % 1
-			m:Sign(s, "d" .. i, "drop", f.at, V((i - 1.5) * 0.3, 0.42 - 0.42 * v, 0) * h, 0.4 * u, {
-				near = 0.42 * h,
-				colour = rgb(0x5EB8FF),
-				see = clamp(v * 4 - 3, 0, 1),
-			})
+			m:Sign(
+				s,
+				"d" .. i,
+				"drop",
+				f.at,
+				V((i - 1.5) * 0.3, (over(m, f) - 0.16) * (1 - v), 0) * h,
+				0.4 * u,
+				{
+					near = 0.42 * h,
+					colour = rgb(0x5EB8FF),
+					see = clamp(v * 4 - 3, 0, 1),
+				}
+			)
 		end
 		m:Act(f, { press = 0.94 + 0.03 * sin(s.t * 1.9) })
 	end,
@@ -1035,8 +1055,8 @@ Spells.cloud = {
 				"c",
 				"cloud",
 				f.at,
-				V(0, 0.64, 0) * h,
-				1.3 * u * at(t, { 0, 0.9, "back", 0.16, 1, 0.75, 1.15 }),
+				V(0, over(m, f), 0) * h,
+				0.94 * u * at(t, { 0, 0.85, "back", 0.16, 1, 0.75, 1.1 }),
 				{
 					near = 0.55 * h,
 					see = out,
@@ -1045,11 +1065,19 @@ Spells.cloud = {
 			)
 			for i = 0, 7 do
 				local v = (t * 1.3 + i * 0.29) % 1
-				m:Sign(s, "d" .. i, "drop", f.at, V((i - 3.5) * 0.2, 0.42 - 0.45 * v, 0) * h, 0.46 * u, {
-					near = 0.48 * h,
-					colour = rgb(0x5EB8FF),
-					see = max(out, clamp(v * 4 - 3, 0, 1)),
-				})
+				m:Sign(
+					s,
+					"d" .. i,
+					"drop",
+					f.at,
+					V((i - 3.5) * 0.17, (over(m, f) - 0.16) * (1 - v), 0) * h,
+					0.5 * u,
+					{
+						near = 0.48 * h,
+						colour = rgb(0x5EB8FF),
+						see = max(out, clamp(v * 4 - 3, 0, 1)),
+					}
+				)
 			end
 		end
 		for i = 0, 4 do -- it comes apart
@@ -1061,7 +1089,7 @@ Spells.cloud = {
 					"p" .. i,
 					"fluff",
 					f.at,
-					V(cos(a) * (0.35 + 0.6 * v), 0.62 + sin(a) * (0.2 + 0.4 * v), 0) * h,
+					V(cos(a) * (0.35 + 0.6 * v), over(m, f) + sin(a) * (0.15 + 0.3 * v), 0) * h,
 					u * 0.42 * (1 - 0.7 * v),
 					{
 						near = 0.5 * h,
@@ -1073,7 +1101,7 @@ Spells.cloud = {
 		end
 		m:Act(f, { press = at(t, { 0, 0.9, 0.5, 0.86, "back", 0.8, 1.08, 1, 1 }) })
 		if t < 0.9 then
-			m:Tint(f, rgb(0x7FA0DD), at(t, { 0, 0.5, 0.9, 1 }))
+			m:Tint(f, rgb(0x6F8FD8), at(t, { 0, 0.45, 0.6, 0.5, 0.9, 1 }))
 		end
 	end,
 }
@@ -1143,13 +1171,13 @@ Spells.bloom = {
 				"s",
 				"star",
 				f.at,
-				V(-0.2 - 0.7 * v, 1.05 + 0.6 * arc(v * 0.8) - 0.5 * v * v, 0) * h,
-				u * 0.6 * (1 - 0.5 * v),
+				V(0.2 + 0.7 * v, 1.05 + 0.5 * arc(v * 0.8) - 0.5 * v * v, 0) * h,
+				u * 0.75 * (1 - 0.4 * v),
 				{
 					near = 0.5 * h,
 					turn = -v * 8,
 					see = clamp(v * 4 - 3, 0, 1),
-					colour = rgb(0xFF6FA8),
+					colour = CREAM,
 				}
 			)
 		end
@@ -1174,9 +1202,9 @@ local function call(m, s, f, from: Vector3, to: Vector3, v: number, key: string,
 		return
 	end
 	local way = to - from
-	m:Sign(s, key, "wave", from, V(way.X, way.Y, 0) * v, f.tall / 10 * big * (0.35 + 0.9 * v), {
+	m:Sign(s, key, "wave", from, V(way.X, way.Y, 0) * v, f.tall / 10 * big * (0.4 + 0.75 * v), {
 		near = 0.35 * f.tall - way.Z * v,
-		turn = math.atan2(way.Y, way.X),
+		turn = 0.6 * math.atan2(way.Y, way.X),
 		see = clamp(v * 3 - 2, 0, 1),
 		colour = TEAL,
 	})
@@ -1217,8 +1245,24 @@ Spells.echo = {
 		local me, it, t = s.me, s.it, s.t
 		local h, g = me.tall, it.tall
 		local mouth, to = me.home + V(0.25, 0.62, 0) * h, it.at + UP * g * 0.55
-		for i = 0, 4 do
-			call(m, s, me, mouth, to, (t - i * 0.12) / 0.62, "a" .. i, 0.9 * max(1, 0.6 * g / h))
+		for i = 0, 3 do
+			call(m, s, me, mouth, to, (t - i * 0.14) / 0.6, "a" .. i, 0.85 * max(1, 0.45 * g / h))
+		end
+		-- It stands there three times, one paler than the other: what an echo looks like.
+		if m:Past(s, 0) then
+			s.ones = { m:Double(s, me), m:Double(s, me) }
+		end
+		for i, one in s.ones or {} do
+			local out = at(t, { 0, 0, "out", 0.2, 1, 0.8, 1.25 })
+			local gone = clamp((t - 0.6 - 0.1 * i) / 0.35, 0, 1)
+			m:PutDouble(
+				one,
+				me,
+				me.home + V(-0.24 * i * out, 0.12 * i * out, -0.3 * i * out) * h,
+				0,
+				(0.62 - 0.2 * i) * (1 - gone)
+			)
+			m:Tint(one, TEAL, 0.35, TEAL)
 		end
 		-- Rings round whoever hears it.
 		for i = 0, 1 do

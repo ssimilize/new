@@ -510,10 +510,13 @@ R["toon/sign_loop"] = function(make)
 		local a = i / 28 * 2 * pi
 		points[i + 1] = { cos(a) * 5, 0, sin(a) * 5 }
 	end
-	local ring = make.Shape.tube(points, 0.5, { sides = 7, closed = true, smooth = 1, colour = WHITE })
+	local ring = make.Shape.tube(points, 0.42, { sides = 8, closed = true, smooth = 1, colour = WHITE })
 	ring:Paint(function(x, y, z)
-		local a = math.atan2(z, x) / (2 * pi) * 26 + math.atan2(y, math.sqrt(x * x + z * z) - 5) / (2 * pi)
-		return if a % 1 < 0.42 then 0xB9B9B9 else WHITE
+		if math.abs(y) > 0.35 then -- its upper and its lower edge are dark: a line round it, from every side
+			return INK
+		end
+		local a = math.atan2(z, x) / (2 * pi) * 28 + y * 0.9
+		return if a % 1 < 0.3 then 0xB8B8B8 else WHITE
 	end)
 	return { make.Craft.piece(ring, "Neon", { light = true, tile = false }) }
 end
@@ -570,14 +573,21 @@ end)
 
 -- One wave of a call that goes to the right. White.
 R["toon/sign_wave"] = sign(function(card)
+	-- As one draws a sound: a piece of a ring round the mouth, everywhere as thick, round at its ends.
 	local arc = {}
-	for i = 0, 6 do
-		local a = rad(-58 + i * 116 / 6)
-		arc[i + 1] = { cos(a) * 6 - 4.4, sin(a) * 6 }
+	for i = 0, 8 do
+		local a = rad(-48 + i * 12)
+		arc[i + 1] = { cos(a) * 6.6 - 5.6, sin(a) * 6.6 }
 	end
-	card:Line(arc, { 0.7, 1.7, 2, 2.1, 2, 1.7, 0.7 }, INK, 3)
-	card:Line(arc, { 0, 0.95, 1.2, 1.3, 1.2, 0.95, 0 }, 0xDADADA, 3)
-	card:Line({ arc[2], arc[3], arc[4], arc[5], arc[6] }, { 0, 0.42, 0.5, 0.42, 0 }, WHITE, 3)
+	local function round(size: number, colour: number)
+		local wide = table.create(9, size)
+		card:Line(arc, wide, colour, 2)
+		for _, i in { 1, 9 } do
+			card:Fill(oval(arc[i][1], arc[i][2], size / 2), colour)
+		end
+	end
+	round(2, INK)
+	round(1.1, WHITE)
 end)
 
 -- ─── The nine stuffs ────────────────────────────────────────────────────────────────
