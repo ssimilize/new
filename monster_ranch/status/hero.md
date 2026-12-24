@@ -23,3 +23,8 @@ Newest last. A session that takes this lane over reads the tail first.
 - 2026-12-24T10:20:00Z With nothing to do she plays with what she holds or with her companion (`core/client/Hero/Mind`, `ACTS.use`, `ACTS.tryfriend`).
   New for pieces: `kit:Idle()` = she just stands there; hero-hair uses it for the Z of Never Combed. `Fill.exact` = paint as it is, for photos.
   `Live.DAY/NIGHT` belong to the lead's light now; `tests/client_memory` reads them instead of numbers.
+- 2026-12-24T11:35:00Z A hair back may leave out the ears it covers (`cap = { ears = false }`, asked for by hero-hair). Who lies down has only embers of her aura
+  (`Hero:_lies`, `EMBERS` 0.06; at 0.04 an aura takes itself for turned off); `tests/client_hero` counts the flames. Both are in design/HERO.md.
+  Card photos were up to a seventh too dark in our pictures only: three.js takes the share of the shine from the light above and wants a sky to give it back,
+  and a ViewportFrame has none. Mended in tools/snapshot/viewer/materials.js for small pictures; with a white lamp `Fill.exact` is now exact
+  (255,224,200 painted, 255,224,200 seen). To see in Studio: whether the engine shows card photos the same way, skin and white cloth in the new light.

@@ -1,4 +1,5 @@
--- HeroStudio, client: on a small phone nothing is cut off: cards under their ropes, the kinds of a page, the card of a parcel.
+-- HeroStudio, client: on a small phone nothing is cut off: cards under their ropes, the kinds of a page, the card of a parcel,
+-- where a piece hangs.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local start = require("./lib/Client")(t)
@@ -52,6 +53,40 @@ return function(t)
 				end
 			end
 		)
+
+		it("where a borrowed piece hangs is said on one line, in every language", function()
+			local w = start()
+			w.own:Open("back")
+			w.c:Advance(1, 1 / 15)
+			w.pull("Piece_wings_starfeather")
+			w.click("Piece_wings_starfeather")
+			local card = w.find("Borrowed")
+			local how, get = card:FindFirstChild("How", true), card:FindFirstChild("Get", true)
+			expect(inside(how, card, true) and inside(card:FindFirstChild("Way", true), card, true)).toBe(
+				true
+			)
+			expect(how.AbsolutePosition.X + how.AbsoluteSize.X <= get.AbsolutePosition.X).toBe(true)
+			local Sets, Text = t.Shared("HeroStudio", "Sets"), t.Shared("HeroStudio", "Text")
+			local names, long = { "Dream worlds" }, {}
+			for _, list in { Sets.List, t.Content("Worlds").List } do
+				for _, row in list do
+					table.insert(names, row.name)
+				end
+			end
+			for _, tongue in { "en", "es", "pt" } do
+				for _, name in names do
+					local said = name
+					for _, texts in { Text, t.Shared("Worlds", "Text") } do
+						said = texts[tongue] and texts[tongue][name] or said
+					end
+					how.Text = said
+					if not how.TextFits or how.TextBounds.Y > 22 then
+						table.insert(long, said)
+					end
+				end
+			end
+			expect(long).toEqual({})
+		end)
 
 		it("the card of a parcel has eight pixels between everything", function()
 			local w = start({ bag = { "wings/starfeather" } })

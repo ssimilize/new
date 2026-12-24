@@ -32,3 +32,7 @@ Newest last. A session that takes this lane over reads the tail first.
 - 2026-12-24T10:20:00Z Colours of the photos are the paint itself in full white light (`Fill.exact`), things in her hand, companions and wings have views in
   which no button lies over them, the cone on the plaza stands behind her instead of bleaching her, preview scenes wear whole sets.
   Open: white cloth and skin once more when the lead's new light (Stage/Measure, Hero/Live) is committed.
+- 2026-12-24T11:35:00Z The eight anime sets of hero-wings are sets here (names, ideas, three languages; sets.spec reads anime-sets.json too). Pieces get a number in
+  `Numbers.luau` only once they are committed: run tools/numbers again when hero-wings has committed the rest. Photos in white light, wings clear of the buttons,
+  the cone of light behind her. The card of a borrowed piece says where it hangs with the sign of its card and the place ("Toon Meadows"), on one line in
+  every language (client_fit measures it). All pictures drawn again. Open: the shutter, twelve dancing heroes and moving photos on a real phone.

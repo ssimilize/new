@@ -80,6 +80,8 @@ return {
 		"detention",
 		"nighthaori",
 		"vowdress",
+		"matchshirt",
+		"tornjacket",
 	},
 	bottom = {
 		"drift",
@@ -109,6 +111,8 @@ return {
 		"petallayers",
 		"rolledup",
 		"quietpleats",
+		"lastminute",
+		"mendedknee",
 	},
 	shoes = {
 		"strider",
@@ -138,6 +142,8 @@ return {
 		"latebells",
 		"strawsteps",
 		"heelwings",
+		"courtsqueaks",
+		"stonerings",
 	},
 	gloves = {
 		"spark",
@@ -157,6 +163,8 @@ return {
 		"knobturners",
 		"halfasleep",
 		"longvow",
+		"tapedfingers",
+		"wristweights",
 	},
 	neck = {
 		"comettail",
@@ -165,6 +173,8 @@ return {
 		"coralsash",
 		"starchoker",
 		"whitebelt",
+		"hipjacket",
+		"ropebelt",
 	},
 	hat = {
 		"onair",
@@ -239,6 +249,8 @@ return {
 		"exitmaybe",
 		"greatbow",
 		"slips",
+		"aura",
+		"sleeves",
 	},
 	tail = {
 		"plug",

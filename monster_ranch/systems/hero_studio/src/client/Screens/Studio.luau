@@ -1295,18 +1295,18 @@ return {
 
 			-- ─── Beside her ──────────────────────────────────────────────────────
 
+			-- Beside the sign it has on its card (WAYS), so few words that they stay on one line in every language.
 			local function how(row: any): any
 				local way = row.way
 				if way.kind == "hearts" then
 					return { "%s hearts", tostring(way.n) }
 				elseif way.kind == "book" then
-					return { "%s pieces in the book", tostring(way.n) }
+					return { "%s pieces", tostring(way.n) }
 				elseif way.kind == "set" then
-					local set = Sets.ById[row.set]
-					return { "The rest of %s", UI.Say(set.name) }
+					return Sets.ById[row.set].name
 				end
 				local world = Worlds.ById[way.world]
-				return { "In a parcel over %s", UI.Say(if world then world.name else "the dream worlds") }
+				return if world then world.name else "Dream worlds"
 			end
 
 			local function borrowed(): any
@@ -1336,14 +1336,20 @@ return {
 							Size = UDim2.new(1, -66, 0, 21),
 							Wrap = false,
 						}),
+						UI.Icon(WAYS[row.way.kind] or "gift", {
+							Name = "Way",
+							Size = 18,
+							Position = UDim2.fromOffset(10, 29),
+						}),
 						UI.Text({
+							Name = "How",
 							Text = how(row),
 							Style = "small",
 							On = "paper",
 							Muted = true,
 							Align = "left",
-							Position = UDim2.fromOffset(12, 27),
-							Size = UDim2.new(1, -66, 0, 20),
+							Position = UDim2.fromOffset(31, 28),
+							Size = UDim2.new(1, -83, 0, 20),
 							Wrap = false,
 						}),
 						UI.Round({

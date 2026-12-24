@@ -46,7 +46,7 @@ bright the light as a whole is was only judged by eye, so choose Brightness and 
 material textures, soft shadow edges, Atmosphere thickness, bloom, clouds; pictures uploaded to Roblox (a checkerboard),
 apart from the pets' bodies, whose files are on this PC. Not drawn: Terrain, voxel light through walls, reflections of
 other parts, the top bar and chat. As in the engine: Glass hides see-through things behind it, ViewportFrames have no
-shadows and no effects, back faces are missing unless `DoubleSided`.
+shadows and no effects (in white light, `Ambient` 255, a thing in there looks exactly as it is painted), back faces are missing unless `DoubleSided`.
 
 ## How it works
 

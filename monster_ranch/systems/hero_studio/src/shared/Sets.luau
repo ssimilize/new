@@ -191,7 +191,7 @@ local Sets = {
 			"foil",
 			0x4FB3E8,
 			"stars",
-			"The last ball of the last match; the number on her back is her best height"
+			"The last ball of the last match, and nobody has let it touch the floor yet"
 		),
 		set(
 			"pawcorps",
