@@ -419,6 +419,16 @@ function Things.keyed(id: string): { [number]: any }
 	return get(id).keyed
 end
 
+-- land, recipe, x, z, height of its origin, turn, scale, how it lives
+local GIANTS: { { any } } = {
+	{ "plush", "plush/elephant", -2290, 190, -70, 90, 13, { breathe = 0.015 } },
+	{ "plush", "plush/yarn", -2250, -430, 40, 30, 20 },
+	{ "plush", "plush/needle", -2275, -400, 60, 0, 1.7 },
+	{ "plush", "plush/bunny", -2260, 720, -60, 110, 11, { breathe = 0.02 } },
+	{ "jelly", "jelly/bear_glad", -250, 2330, 30, 180, 4.6, { bob = 4 } },
+	{ "jelly", "jelly/duck", 330, 2290, -12, 215, 5, { bob = 3 } },
+}
+
 -- The hem of the lands that are not open yet (shared/Fold): stitches along the first roll, at each gate a needle as tall as a house with
 -- its thread, whose loop lies before the gate, a button that holds the cloth down; behind it the cloud, and somebody who looks out of it.
 local THREAD = {
@@ -620,6 +630,15 @@ function Things.seams(): { any }
 		add("toon/cloud_far_" .. i % 2 + 1, "toon", x, z, rng:Float(0, 6.28), 10, 4, scale)
 		local row = list[#list]
 		row.up, row.far, row.flat = rng:Float(-130, -60) - (if outer then 70 else 0), true, true
+	end
+	-- Where the map ends stand giants in the clouds and in the sea and look in: else that horizon would be bare.
+	for _, one in GIANTS do
+		local size = Sizes[one[2]]
+		if Lands.open(one[1]) then
+			add(one[2], one[1], one[3], one[4], rad(one[6]), max(size[1], size[3]), size[2], one[7])
+			local row = list[#list]
+			row.up, row.far, row.flat, row.live = one[5], true, true, one[8]
+		end
 	end
 	-- And a few high over the lands, where a leap goes through them.
 	for i = 1, 18 do

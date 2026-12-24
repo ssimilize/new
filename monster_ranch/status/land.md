@@ -7,6 +7,7 @@ Newest state on top, true at 2026-12-24 17:43Z (session 26aa4aa2).
 - **Twelve kinds with a golden rim** in each open land: `shared/Twelve`, `Land:Rim(recipe)`. All of them stand there and can be sized. Nobody draws a rim on all of them yet (big has one line for the thing under the finger).
 - **New for Plush:** `plush/rope`, `rope_end`, `cord_lace`, `cord_thread`, `cord_ring`, `button_pond`. **For Toon:** water in the lake's four toes, a mown strip of 6 studs along roads and at mouse holes, the crow's bed sheet, more lamps at night.
 - **For others:** `Land:Roof(id, room)` (no rain and no tufts indoors), `Land:RegisterTide("lagoon", clock)` and `Land:Water(x, z)` (the lagoon can run dry for the Long Breath; written, 23 pure specs green, not seen).
+- **Horizons:** from the roads of the three open lands 99 to 100 % of all directions have something large in them (`tools/skyline`); where the map ends giants look in out of the clouds and the sea (`GIANTS` in `shared/Things`).
 - **On a horse** something new comes every 5 seconds on nearly every road (`tools/ride`); Toon's path inside the lake has one stretch of 7.
 - **Beds for walking ranches:** `Lands.BEDS`, four in Plush and in Jelly. Closed lands: Painted three, Clay two, the others four.
 - **Not seen in Studio yet:** drawn ground, softer greens, hem, cloud, toes, mown strip, train, bridge, presents, lit windows, storm.
