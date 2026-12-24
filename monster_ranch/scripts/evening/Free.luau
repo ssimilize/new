@@ -2,8 +2,9 @@
 	Free play: the bot as somebody curious. No list tells it what comes next: it looks round, and what is near and other than the last
 	things pulls most. So the diary says whether an evening without a leash is wide.
 
-		local free = Free(bot, t, hands)      hands = { solve(row, patience), befriend(), free(), three() }  of Steps
-		free(seconds, till?) -> { { kind, at, took, why? } }      why = it did not work out; she shrugs and goes on
+		local free = Free(bot, t, hands)      hands = { solve(row), meet(row), befriend(), free(), three() }  of Steps
+		free(seconds, till?) -> { { kind, at, took, why? } }      why = it did not work out; she shrugs and goes on, and leaves this
+		                                                          kind of place alone for today (bot.gaveup, Steps: solve)
 		                                                          till() = something calls her away: she ends what she is at
 
 	An idea is { kind, x, z, run }: a kind she can see from afar, where it is, and how it is played. Its pull: how long the way is, and
@@ -11,7 +12,7 @@
 ]]
 
 local AGAIN = 50 -- one time more of the same is as dull as so many seconds of way
-local PATIENCE = 120 -- seconds until she gives something up
+local PATIENCE = 120 -- seconds until somebody stops running after her
 local LOOKS = 3 -- seconds in which she looks round after something is over
 
 local VERBS = {
@@ -109,11 +110,19 @@ return function(bot, t, hands)
 	local function wants(list: { any })
 		local at = bot:At()
 		local here = bot.Lands.at(at.x, at.z)
-		local function add(kind: string, id: string, x: number, z: number, run: () -> (), verb: string?)
+		local function add(
+			kind: string,
+			id: string,
+			x: number,
+			z: number,
+			run: () -> (),
+			verb: string?,
+			near: number?
+		)
 			if not tried[id] and bot.Lands.at(x, z) == here then
 				table.insert(
 					list,
-					{ kind = kind, id = id, x = x, z = z, run = run, verb = verb or VERBS[kind] }
+					{ kind = kind, id = id, x = x, z = z, run = run, verb = verb or VERBS[kind], near = near }
 				)
 			end
 		end
@@ -122,7 +131,7 @@ return function(bot, t, hands)
 		local paid, day = save("Tasks").done, bot:Unix() // bot.Lands.DAY
 		local ponds = save("Tasks").ponds
 		for _, row in bot:Sys("Tasks"):Open(bot.Lands.at(at.x, at.z)) do
-			if row.till or paid[row.id] == day then
+			if row.till or paid[row.id] == day or bot.gaveup[row.kind] then
 				continue
 			elseif row.kind == "pond" then -- a print in soft ground: she comes back when it is full
 				if not ponds[row.id] then
@@ -139,7 +148,7 @@ return function(bot, t, hands)
 					if not bot:Awake(row.kind) then
 						bot.stamps = bot:Now() + 360
 					end
-					hands.solve(row, if row.kind == "trail" then 2 * PATIENCE else PATIENCE)
+					hands.solve(row)
 				end, Pull.verb("Tasks.Done", row))
 			end
 		end
@@ -258,7 +267,7 @@ return function(bot, t, hands)
 				)
 				bot:Fight()
 				bot:Wait(8) -- it sits in her hands, and then it comes along
-			end)
+			end, "fight", 60)
 		end
 
 		-- Somebody with a title who takes her seriously by now.
@@ -427,7 +436,7 @@ return function(bot, t, hands)
 				bot:Walk(
 					best.x,
 					best.z,
-					if best.kind == "a wild one" or best.kind == "a lamp" then 60 else 26
+					best.near or if best.kind == "a wild one" or best.kind == "a lamp" then 60 else 26
 				)
 				bot:Doing(best.kind)
 				best.run()

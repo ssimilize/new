@@ -441,7 +441,7 @@ function Bot:Light(shown: any?): any
 		paid = self.h:Section(me, "Tasks").done
 	end
 	local awake = Hills and Hills:Awake()
-	local Mount, Big = self.h:System("Mount"), self.h:System("Big")
+	local Big = self.h:System("Big")
 	local land = self.Lands.at(at.x, at.z)
 	return {
 		seen = save.seen,

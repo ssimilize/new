@@ -59,8 +59,24 @@ return function(bot, t)
 		seek = true,
 	}
 	-- One of the open tasks, played with what its kind says; she gives it up after `patience` seconds.
-	local function solve(best: any, patience: number): any
+	-- Each kind of place gets this long once an evening. Then she leaves the kind alone, and bot.gaveup says why: it needs two bodies, it
+	-- needs a light, or she (the bot, or a hint of the place) does not know the trick.
+	local function solve(best: any): any
 		local Tasks = bot:Sys("Tasks")
+		local patience = if best.kind == "trail" then 240 else 120
+		local bodies, lights, hints, lately = false, 0, {}, bot:Now()
+		local function because(): string
+			if bodies then
+				return "needs two bodies"
+			elseif lights > 4 then
+				return "needs a light"
+			elseif next(hints) == nil then
+				return "no hint says what to do"
+			elseif bot:Now() - lately > 40 then
+				return "does not know the trick, 40 s with nothing new to try"
+			end
+			return "too slow, still at it"
+		end
 		three()
 		bot:Be(1)
 		bot:Doing("ride")
@@ -123,23 +139,27 @@ return function(bot, t)
 					bot:Size(),
 					string.format("%s to %s", tostring(args.key or args.what), tostring(args.size or args.n))
 				)
+				lights += if string.find(refused, "more Big") then 1 else 0
 			end
 			return fine
 		end
 		while #heard == before do
-			bot:Need(
-				bot:Now() < till,
-				"tasks",
-				string.format(
-					"%s (%s) is not solved after %d s; %s; she is at %s, last asked: %s",
-					best.id,
-					best.kind,
-					patience,
-					refused,
-					bot:Place(),
-					wish
+			if bot:Now() >= till then
+				bot.gaveup[best.kind] = because()
+				bot:Stuck(
+					"tasks",
+					string.format(
+						"%s (%s) is not solved after %d s: %s; %s; she is at %s, last asked: %s",
+						best.id,
+						best.kind,
+						patience,
+						because(),
+						refused,
+						bot:Place(),
+						wish
+					)
 				)
-			)
+			end
 			-- Tasks:Hint says what somebody who knows the game does next: make key as big as to, go to x z, be as big as size, a gesture
 			local hint = Tasks:Hint(bot.player, best.id)
 			local words = {}
@@ -153,6 +173,9 @@ return function(bot, t)
 			end
 			table.sort(words)
 			wish = table.concat(words, ", ")
+			if hint and not hints[wish] then
+				hints[wish], lately = true, bot:Now()
+			end
 			if bot.trace then
 				print(
 					string.format("%6.1f  size %d  at %s  hint: %s", bot:Now(), bot:Size(), bot:Place(), wish)
@@ -188,8 +211,12 @@ return function(bot, t)
 						end
 					end
 				end
-				local pal =
-					bot:Need(Friends:Team(bot.player)[2], "friends", "this wants two, and she has only one")
+				local pal = Friends:Team(bot.player)[2]
+				if not pal then
+					bodies = true
+					bot.gaveup[best.kind] = because()
+					bot:Stuck("friends", "this wants two, and she has only one")
+				end
 				if set ~= hint.x .. " " .. hint.z then
 					set = hint.x .. " " .. hint.z
 					bot:Try("Friends.Whistle", { id = pal })
@@ -230,7 +257,7 @@ return function(bot, t)
 			local row
 			for _, kind in kinds do
 				for _, one in bot:Sys("Tasks"):Open("toon") do
-					if one.kind == kind and not row and not tried[one.id] then
+					if one.kind == kind and not row and not tried[one.id] and not bot.gaveup[kind] then
 						row = one
 					end
 				end
@@ -242,7 +269,7 @@ return function(bot, t)
 				)
 			end
 			tried[row.id] = true
-			local fine, did = pcall(solve, row, 240)
+			local fine, did = pcall(solve, row)
 			if fine then
 				return did
 			elseif type(did) ~= "table" then
@@ -335,7 +362,7 @@ return function(bot, t)
 	end
 	bot.hands = { solve = solve, meet = meet, rope = rope, free = free }
 	local free_ = Free(bot, t, bot.hands)
-	bot.shrugs = {}
+	bot.shrugs, bot.gaveup = {}, {}
 	-- The Hill that is up and wants somebody: not one on its way back to bed.
 	local function up(): any
 		local see = bot:Sys("Hills"):Awake()

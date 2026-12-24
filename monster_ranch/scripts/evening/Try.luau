@@ -25,7 +25,7 @@ return function(bot, t, names: string): { any }
 					:Put(bot.player, row.x + 40, bot:Sys("Land"):Height(row.x + 40, row.z + 40), row.z + 40)
 				bot:Wait(1)
 				local began = bot:Now()
-				bot.hands.solve(row, 150)
+				bot.hands.solve(row)
 				bot.note = string.format("%s in %.0f s", row.kind, bot:Now() - began)
 			end,
 		})
