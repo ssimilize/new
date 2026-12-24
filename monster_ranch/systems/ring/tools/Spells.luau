@@ -44,25 +44,13 @@ return function(s, names: { string }, options: any?)
 			s:Shot(name)
 		end
 	end
-	-- In the game the server bakes the drawings when it starts. Here nobody has: this client makes them itself, three thousandths of
-	-- a second a frame, so without waiting there is a fight with light, rims and no drawing at all (24 Dec 2026).
-	local kit = real.ctx.World.Kit
 	local signs = {}
 	for name in f.c:require(s.game:GetService("ReplicatedStorage").Systems.Ring.Kit.Signs) do
 		table.insert(signs, name)
 	end
-	kit._line._options.slice = 0.25
-	for _ = 1, 400 do
-		if kit:Expect(signs, 9999) then
-			break
-		end
+	require("../tests/Drawings")(real.ctx.World.Kit, signs, function()
 		s:Step(FRAME, FRAME)
-	end
-	for _, name in signs do
-		if not kit:Expect(name, 9999) then
-			error("this drawing did not come: " .. name)
-		end
-	end
+	end)
 	go(1.2)
 	for _, name in names do
 		local peak = Rows[name].still[1] + 0.034

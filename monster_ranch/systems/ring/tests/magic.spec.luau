@@ -46,23 +46,14 @@ return function(t)
 		return c, show, show.people["u" .. p.UserId].fighter
 	end
 
-	-- In the game the server bakes the drawings when it starts. Here nobody has: the client makes them in the time a frame leaves over, and on
-	-- a full PC that is too little. A drawing that never comes is named.
 	local function drawings(c, show)
-		local kit, signs = show.ctx.World.Kit, {}
+		local signs = {}
 		for name in c:require(c.world.game:GetService("ReplicatedStorage").Systems.Ring.Kit.Signs) do
 			table.insert(signs, name)
 		end
-		kit._line._options.slice = 0.25
-		for _ = 1, 400 do
-			if kit:Expect(signs, 9999) then
-				return
-			end
+		require("./Drawings")(show.ctx.World.Kit, signs, function()
 			c:Advance(FRAME, FRAME)
-		end
-		for _, name in signs do
-			assert(kit:Expect(name, 9999), "this drawing did not come: " .. name)
-		end
+		end)
 	end
 
 	it("shows the twelve powers", function()
