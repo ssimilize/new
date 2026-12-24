@@ -124,6 +124,10 @@ return function(t)
 					local c = t.ClientHarness.new(h, h:Join())
 					c:Advance(3)
 					local Land, server = c.kernel:Get("Land"), h:System("Land")
+					local theirs = c:require(c.world.game:GetService("ReplicatedStorage").Systems.Land.Dog) -- the phone has rules of its own
+					local function force(seconds: number?)
+						Dog.Force, theirs.Force = seconds, seconds
+					end
 					local bone
 					for _, row in server:All("toon") do
 						bone = if row.recipe == "toon/lost_bone" then row else bone
@@ -141,13 +145,13 @@ return function(t)
 					expect(Land:Root(bone.key)).toBeNil()
 					expect(Land:Hound().Y).toBe(0)
 					expect(legs()).toBe(0)
-					Dog.Force = 300
+					force(300)
 					h:Advance(1.2)
 					c:Advance(2)
 					expect(Land:Hound().Y).toBe(Dog.LIFT)
 					expect(legs()).toBe(4)
 					expect(Land:Root(bone.key) ~= nil).toBe(true)
-					Dog.Force = Dog.LONG
+					force(Dog.LONG)
 					h:Advance(1.2)
 					c:Advance(1)
 					expect(legs()).toBe(0)

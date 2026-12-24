@@ -8,16 +8,14 @@ local FROM, TO = -24, 22 -- of the ramp, along z
 local LONG = math.sqrt((TO - FROM) ^ 2 + HIGH ^ 2)
 local LEAN = math.deg(math.atan2(HIGH, TO - FROM))
 
-local function board(Shape, wide: number, long: number, draw: (number, number) -> number, colour: number): any
+-- marks: what is drawn on the paper, flat around 0, y up.
+local function board(Shape, wide: number, long: number, marks: any): any
 	local out = Shape.box(Vector3.new(wide, 1.5, long), { round = 0.45, colour = WOOD })
-	out:Split(function(x) -- three planks
-		return 0.16 - math.min(math.abs(x - wide / 6), math.abs(x + wide / 6))
-	end, 0xB96F3A)
-	local paper = Shape.box(Vector3.new(wide - 3, 0.3, long - 3), { colour = PAPER }):Fine(2.6)
-	paper:Split(function(x, _, z)
-		return draw(x, z)
-	end, colour)
-	out:Add(paper, 0, 0.85, 0)
+	for _, x in { -wide / 2 + 0.75, wide / 2 - 0.75 } do -- a rail left and right
+		out:Add(Shape.box(Vector3.new(1.1, 0.7, long - 1), { round = 0.2, colour = 0xB96F3A }), x, 0.9, 0)
+	end
+	out:Add(Shape.box(Vector3.new(wide - 4, 0.3, long - 3), { colour = PAPER }), 0, 0.85, 0)
+	out:Add(marks, 0, 1.02, 0)
 	for _, x in { -1, 1 } do
 		for _, z in { -1, 1 } do -- held by four pins
 			out:Add(
@@ -25,7 +23,7 @@ local function board(Shape, wide: number, long: number, draw: (number, number) -
 					{ { 0, 0.75 }, { 0.7, 0.55 }, { 0.75, 0.2 }, { 0.3, 0 } },
 					{ sides = 9, smooth = 1, colour = 0xFF5D68 }
 				),
-				x * (wide / 2 - 2.4),
+				x * (wide / 2 - 3),
 				0.95,
 				z * (long / 2 - 2.4)
 			)
@@ -67,21 +65,25 @@ return {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local ramp = board(Shape, 24, LONG, function(x, z)
-				-- Arrows that somebody has drawn in a hurry, and a line where to jump.
-				local best = -1
-				for i = 0, 2 do
-					local tip = -13 + i * 12.5
-					if math.abs(x) < 6.5 then
-						best = math.max(
-							best,
-							1.05 + 0.25 * math.sin(x + i) - math.abs(z - tip + math.abs(x) * 0.8)
-						)
-					end
-				end
-				local line = if math.sin(x * 1.1) > -0.35 then 0.6 - math.abs(z - LONG / 2 + 4.6) else -1
-				return math.max(best, line)
-			end, INK)
+			-- Arrows that somebody has drawn in a hurry, and a line where to jump.
+			local marks = Shape.new()
+			for n = 0, 2 do
+				local arrow = Shape.slab(
+					{ { 0, 4.4 }, { 5.6, -0.6 }, { 5, -3.2 }, { 0.3, 1.1 }, { -4.8, -3.4 }, { -5.7, -0.9 } },
+					0.14,
+					{ colour = INK }
+				)
+				marks:Add(arrow:Turn(90, 0, 0):Turn(0, 5 * n - 6, 0), 0.5 - 0.5 * n, 0, -14 + n * 11)
+			end
+			for n = -2, 2 do
+				marks:Add(
+					Shape.box(Vector3.new(2.7, 0.14, 1), { colour = 0xFF5D68 }):Turn(0, n * 3 % 4 - 2, 0),
+					n * 3.7,
+					0,
+					LONG / 2 - 3.6
+				)
+			end
+			local ramp = board(Shape, 24, LONG, marks)
 			ramp:Turn(-LEAN, 0, 0):Move(0, HIGH / 2 - 0.8, (FROM + TO) / 2)
 			for i, at in { { -9.6, 17.5, 23 }, { 9.6, 17.5, 23 }, { -9.6, -1, 12.5 }, { 9.6, -1, 12.5 } } do
 				ramp:Add(pencil(Shape, at[3], COLOURS[i]), at[1], -0.6, at[2])
@@ -105,10 +107,27 @@ return {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local desk = board(Shape, 28, 32, function(x, z)
-				local far = math.sqrt(x * x + (z + 5) ^ 2)
-				return 0.75 - math.min(math.abs(far - 9), math.abs(far - 5))
-			end, 0xFF5D68)
+			-- A target, drawn by hand.
+			local marks = Shape.new()
+			for n, r in { 9.4, 6, 2.6 } do
+				local ring = {}
+				for k = 0, 21 do
+					local a = k / 22 * 2 * math.pi
+					local far = r + 0.25 * math.sin(a * 3 + n)
+					ring[k + 1] = { math.cos(a) * far, 0, math.sin(a) * far }
+				end
+				marks:Add(
+					Shape.tube(
+						ring,
+						0.62,
+						{ closed = true, sides = 4, smooth = 1, colour = if n == 2 then INK else 0xFF5D68 }
+					):Scale(1, 0.15, 1),
+					0,
+					0,
+					-4
+				)
+			end
+			local desk = board(Shape, 28, 32, marks)
 			desk:Move(0, HIGH - 0.8, 0)
 			for i, at in { { -11, -13 }, { 11, -13 }, { -11, 13 }, { 11, 13 } } do
 				desk:Add(pencil(Shape, HIGH + 13, COLOURS[i]), at[1], -14, at[2])
