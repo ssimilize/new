@@ -131,6 +131,85 @@ return function(t)
 			expect(cup.who.u2001.sash).toBe("cup")
 		end)
 
+		it(
+			"every week another rule: only what ring has built, the same for everybody, twelve in a row",
+			function()
+				local Turns, Laws = t.Shared("Folk", "Turns"), t.Shared("Ring", "Laws")
+				local seen, built = {}, 0
+				for _ in Laws.ByCup do
+					built += 1
+				end
+				for week = 2900, 2900 + 11 do
+					local n = Turns.of(week)
+					expect(Laws.ByCup[n] ~= nil).toBe(true)
+					expect(Turns.of(week)).toBe(n)
+					expect(built == 1 or Turns.of(week + 1) ~= n).toBe(true)
+					seen[n] = true
+				end
+				expect(count(seen)).toBe(built)
+				expect(#Turns.List).toBe(12)
+				local held = table.clone(Laws.ByCup)
+				table.clear(Laws.ByCup)
+				expect(Turns.of(2900)).toBeNil() -- nothing built: a cup as it always was
+				for n, law in held do
+					Laws.ByCup[n] = law
+				end
+			end
+		)
+
+		it(
+			"the first ring won under the rule sews its patch on her belt, once, for everybody to see",
+			function()
+				local w = World.new(t)
+				local p, q = w:Join(5001), w:Join(5002)
+				local Turns = t.Shared("Folk", "Turns")
+				local law = Turns.now(w.h.adapters.Clock.Unix())
+				at(w, p)
+				w.h:Call(p, "Folk.Cup", { cup = 3 })
+				expect(row(w).law).toBe(law)
+				w.h:Advance(Config.GATHER + 1)
+				expect(w.fights[1].foe.law).toBe(law)
+				expect(w.fights[1].foe.brain ~= nil).toBe(true)
+				w:End(true, 1, nil, 1) -- a ring that was none
+				expect(w.h:Section(p, "Folk").cup.belt).toBeNil()
+				play(w, function()
+					return true
+				end)
+				expect(w.h:Section(p, "Folk").cup.belt[Turns.key(law)] ~= nil).toBe(true)
+				expect(w.h:LastEvent(p, "Folk.Patch").payload).toEqual({ law = law, n = 1 })
+				expect(w.h:Client(q).global.Folk.belts.u5001).toEqual({ law })
+				-- Again under the same rule: nothing new.
+				local save = w.h:Section(p, "Folk").cup.belt
+				w.h:Advance(Config.AFTER + 2)
+				w.h:Call(p, "Folk.Cup", { cup = 3 })
+				w.h:Advance(Config.GATHER + 1)
+				play(w, function()
+					return true
+				end)
+				expect(count(save)).toBe(1)
+				-- It is hers tomorrow as well, and goes with her.
+				p = w.h:Rejoin(p, 86400)
+				w.h:Advance(1)
+				expect(w.h:Client(q).global.Folk.belts.u5001).toEqual({ law })
+				w.h:Leave(p)
+				w.h:Advance(1)
+				expect(w.h:Client(q).global.Folk.belts.u5001).toBeNil()
+			end
+		)
+
+		it("two friends in a cup play under the rule, too", function()
+			local w = World.new(t)
+			local a, b = w:Join(5101), w:Join(5102)
+			for _, p in { a, b } do
+				at(w, p)
+				w.h:Call(p, "Folk.Cup", { cup = 3 })
+			end
+			w.h:Advance(Config.GATHER + 1)
+			for _, fight in w.fights do
+				expect(fight.foe.law).toBe(row(w).law)
+			end
+		end)
+
 		it("whoever leaves loses only what is left, and the others need not wait", function()
 			local w = World.new(t)
 			local a, b, d = w:Join(3001), w:Join(3002), w:Join(3003)

@@ -46,10 +46,10 @@ function World.new(t, more)
 				table.insert(w.fights, { players = players, foe = foe, id = "f" .. (#w.fights + 1) })
 				return w.fights[#w.fights].id
 			end,
-			Duel = function(_, a, b, cup)
+			Duel = function(_, a, b, cup, law)
 				table.insert(w.fights, {
 					players = { a, b },
-					foe = { kind = "friend", cup = cup, line = "budling", stuff = "ink", size = 1 },
+					foe = { kind = "friend", cup = cup, law = law, line = "budling", stuff = "ink", size = 1 },
 					id = "f" .. (#w.fights + 1),
 				})
 				return w.fights[#w.fights].id

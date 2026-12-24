@@ -129,6 +129,15 @@ return function(t)
 			c:Advance(1)
 			expect(c:Problems()).toEqual({})
 			expect(find(c, "Folk_lanterns") ~= nil).toBe(true)
+			-- The rule of the week hangs on every post, and she reads it before anybody plays.
+			local Turns = t.Shared("Folk", "Turns")
+			local law = Turns.now(w.h.adapters.Clock.Unix())
+			local signs = 0
+			for _, one in find(c, "Folk_lanterns"):GetChildren() do
+				signs += if one.Name == Turns.patch(law) then 1 else 0
+			end
+			expect(signs).toBe(8)
+			expect(c:HasText(Turns.List[law].says)).toBe(true)
 			c:Click(soon(c, "cup_3"))
 			c:Advance(1)
 			c:Advance(0.5) -- the news came with the last frame
@@ -160,6 +169,7 @@ return function(t)
 			end
 			expect(c:Problems()).toEqual({})
 			expect(w.h:Section(p, "Folk").cup.sashes.cup).toBe(1)
+			expect(w.h:Section(p, "Folk").cup.belt[Turns.key(law)] ~= nil).toBe(true)
 			c:Advance(20)
 			expect(next(c:Store("global.Folk.cups"))).toBeNil()
 			expect(c:Problems()).toEqual({})

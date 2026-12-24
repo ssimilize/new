@@ -18,6 +18,10 @@ People with teams of monsters, and what friends do for each other. Contract: `sr
   Their brains are `shared/Habits`, rows added to those of `ring`; what gives them away on the body is `Person:_tell`.
 - **Cups** (`server/Cups`): eight lanterns on the square of each land. Small Cup 3 lights, Great Cup 8. Everybody rings everybody once,
   folk fill up to four, everybody goes home with a sash for something she has really done.
+- **The rule of the week** (`shared/Turns`, played by `ring`: `Laws.ByCup`): every Saturday another one, the same on every server; one that ring has
+  not built is passed over and never shown. Its picture hangs on the lanterns and on the chest of the champions (`pin` in Looks), and a cup keeps the
+  rule it was opened with. The first real ring won under it sews its patch on her belt (`cup.belt`, `global.Folk.belts`, `client/World/Belt`): at
+  most twelve, and with all of them the belt is a size larger. Topic and event `Patch`.
 - **Camps** (`shared/Camp`, `server/Camps`): one fire a day in every land, beside a road, somewhere else each day. Around it sits the real
   team of somebody who has gone home, and it plays as she plays (`Ring:Habit`). The first win of the day is the jar beside the fire. Whoever
   leaves with three monsters and 40 choices behind her goes onto a shared shelf (`Services.Shelf`), without name or user id; so nobody can
@@ -49,4 +53,4 @@ People with teams of monsters, and what friends do for each other. Contract: `sr
 - A cup pays 150 stars a ring to both, nine rings a day, and only for a ring of three beats or more.
 
 ## Later
-The weekly rule of the cups needs Ring (asked for). Muchlings and champions for the six lands after the first release.
+Muchlings and champions for the six lands after the first release.

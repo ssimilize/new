@@ -297,6 +297,24 @@ return function(t)
 			w.h:Reject(a, "Folk.Return", { n = 1 })
 		end)
 
+		it("whom I have hidden, or who has hidden me, is asked nothing", function()
+			local hidden = false
+			local w = World.new(t, {
+				Hud = {
+					Hidden = function()
+						return hidden
+					end,
+				},
+			})
+			local a, b = w:Join(1001), w:Join(1002)
+			w.at[b] = { x = 5, z = 0 }
+			local Folk = w.h:System("Folk")
+			expect((Folk:MayAsk(a, b))).toBe(true)
+			hidden = true
+			local ok, why = Folk:MayAsk(a, b)
+			expect({ ok, why }).toEqual({ false, "Not just now." }) -- and not a word of why
+		end)
+
 		it("whoever gets no answer, or a no, asks the same one again in ten minutes", function()
 			local Asks = t.Shared("Folk", "Config").ASKS
 			local w, _, a, b = two()

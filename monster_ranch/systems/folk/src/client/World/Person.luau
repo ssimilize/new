@@ -9,12 +9,14 @@
 		person:Fight(row | nil, stand)                 my ring with him (Ring:Fight) and its stand: he goes behind his monsters
 		person:Won(on, draw?)                          how it ended for me: he laughs, or hops and wants once more; draw: he laughs with me
 		person:Greeted()                               I have asked him
+		person:Turn(n | nil)                           the rule of the week for the cups: a champion wears its picture (Looks: pin)
 		person:At() -> Vector3                         person:Step(dt, me)   person:Destroy()
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Folk.Config)
 local Looks = require(ReplicatedStorage.Systems.Folk.Looks)
+local Turns = require(ReplicatedStorage.Systems.Folk.Turns)
 
 local Body = require(script.Parent.Body)
 local Me = require(script.Parent.Me)
@@ -69,6 +71,10 @@ function Person:Goal(x: number, z: number, dx: number, dz: number)
 	if dx * dx + dz * dz > 0.01 then
 		self._way = Vector3.new(dx, 0, dz).Unit
 	end
+end
+
+function Person:Turn(n: number?)
+	self._body:Pin(if n then Turns.patch(n) else nil)
 end
 
 function Person:Load(on: boolean)

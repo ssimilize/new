@@ -66,7 +66,7 @@ return function(t)
 			Craft.Faces.put = put
 			expect(problem).toBeNil()
 			expect(ok).toBe(true)
-			expect(heads).toBe(12)
+			expect(heads).toBe(14)
 		end)
 	end)
 end

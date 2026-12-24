@@ -81,7 +81,7 @@ kit["folk/chest_head"] = function(make)
 		)
 	end
 	shade:Add(Shape.ball(Vector3.new(0.5, 0.5, 0.5), 1):Paint(ROSE), 0, 1.9, 0)
-	head:Add(shade:Turn(-6, 0, 7), 0, 1.72, 0)
+	head:Add(shade:Turn(-6, 0, 6), 0, 1.8, 0)
 	head:Add(Shape.tube({ { 1.12, 1.95, 0.75 }, { 1.24, 1.2, 0.85 }, { 1.2, 0.7, 0.8 } }, 0.05, {
 		sides = 5,
 		smooth = 1,

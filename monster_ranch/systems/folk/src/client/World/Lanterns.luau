@@ -3,11 +3,13 @@
 	eight. A paw on one, and a lantern is lit for me; each ring won lets its flame grow. Over it: who plays, and what is next.
 
 		local ring = Lanterns.new(ctx, land, x, z)         ring:Row(cup | nil)        a row of global.Folk.cups
+		ring:Turn(n | nil, near)       the rule of the week: its picture hangs on every post, and whoever stands near reads it in one line
 		ring:Bowl(3 | 8) -> Vector3       ring:Step(dt)     ring:Destroy()
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Folk.Config).CUP
+local Turns = require(ReplicatedStorage.Systems.Folk.Turns)
 
 local Face = require(script.Parent.Face)
 local Me = require(script.Parent.Me)
@@ -19,6 +21,8 @@ local Lanterns = {}
 Lanterns.__index = Lanterns
 
 local LINE = 26 -- points of a row on the board: a face one can know
+local HEAD = 46 -- points for the rule over the names, as long as the others are awaited
+local HANGS, SIGN = 3.3, 1.05 -- the picture of the rule on a post: how high, how large
 local WICK = 5.6 -- studs from the foot of a lantern to its flame
 local BOWLS = { [3] = -5, [8] = 5 }
 -- What a sash is for, as a picture.
@@ -35,6 +39,8 @@ function Lanterns.new(ctx: Any, land: string, x: number, z: number): Any
 		_ctx = ctx,
 		_folder = folder,
 		_posts = {},
+		_hooks = {},
+		_signs = {},
 		_bowls = {},
 		_row = nil,
 		_time = 0,
@@ -45,6 +51,7 @@ function Lanterns.new(ctx: Any, land: string, x: number, z: number): Any
 		local at = CFrame.new(px, Me.floor(ctx, px, pz), pz) * CFrame.Angles(0, -a, 0)
 		Kit:Put("folk/lantern", at, { parent = folder, shadow = true, scale = 1.25 })
 		local flame = Thing.new(Kit, "folk/flame", folder)
+		self._hooks[index] = at
 		self._posts[index] = { at = at * CFrame.new(0, WICK * 1.25, 0), flame = flame, k = 0, want = 0 }
 	end
 	for lights, side in BOWLS do
@@ -76,6 +83,63 @@ local function order(row: Any): { Any }
 	return list
 end
 
+-- The rule of the week in one line, with its picture.
+function Lanterns:_rule(order: number): Any
+	local UI, turn = self._ctx.UI, Turns.List[self._turn]
+	return UI.Row({
+		LayoutOrder = order,
+		Gap = 6,
+		Size = UDim2.fromOffset(188, HEAD - 4),
+		Children = {
+			UI.Icon(turn.icon, { Size = 28, LayoutOrder = 1 }),
+			UI.Text({
+				LayoutOrder = 2,
+				Text = turn.says,
+				Style = "body",
+				Size = UDim2.fromOffset(152, HEAD - 6),
+				Align = "left",
+				Wrap = true,
+				On = "dark",
+			}),
+		},
+	})
+end
+
+function Lanterns:Turn(n: number?, near: boolean)
+	local row = self._row
+	n = if row then row.law or nil else n -- a cup keeps the rule under which it was opened
+	if n ~= self._turn then
+		self._turn, self._sign = n, false
+		for _, sign in self._signs do
+			self._ctx.World.Kit:Drop(sign)
+		end
+		self._signs = {}
+		for index, hook in if n then self._hooks else {} do
+			-- By turns to the outside and to the middle, so that it is read from everywhere.
+			local side = if index % 2 == 0 then 1 else -1
+			self._signs[index] = self._ctx.World.Kit:Put(
+				Turns.patch(n :: number),
+				hook * CFrame.new(side * 0.42, HANGS, 0) * CFrame.Angles(0, side * math.pi / 2, 0),
+				{ parent = self._folder, scale = SIGN }
+			)
+		end
+	end
+	local says = near and n ~= nil and row == nil
+	if says and not self._says then
+		self._says = self._ctx.UI.Mount(nil, function()
+			return self._ctx.UI.Bubble({
+				At = self.Middle + Vector3.new(0, 7, 0),
+				Up = 1,
+				Size = Vector2.new(212, HEAD + 18),
+				Children = { self:_rule(1) },
+			})
+		end)
+	elseif self._says and not says then
+		self._says()
+		self._says = nil
+	end
+end
+
 -- Written anew when something changes: a few times in a round.
 function Lanterns:_board(row: Any)
 	local ctx = self._ctx
@@ -84,6 +148,10 @@ function Lanterns:_board(row: Any)
 	local rows = order(row)
 	return UI.Mount(nil, function()
 		local lines = {}
+		local rule = row.phase == "gather" and self._turn ~= nil
+		if rule then
+			table.insert(lines, self:_rule(0))
+		end
 		for index, one in rows do
 			local who = one.one
 			local cells = {
@@ -113,17 +181,20 @@ function Lanterns:_board(row: Any)
 			if who.user then
 				table.insert(cells, Face.of(ctx, who.user, { Size = LINE - 1, LayoutOrder = 2 }))
 			end
-			lines[index] = UI.Row({
-				LayoutOrder = index,
-				Gap = 6,
-				Size = UDim2.fromOffset(188, LINE - 1),
-				Children = cells,
-			})
+			table.insert(
+				lines,
+				UI.Row({
+					LayoutOrder = index,
+					Gap = 6,
+					Size = UDim2.fromOffset(188, LINE - 1),
+					Children = cells,
+				})
+			)
 		end
 		return UI.Bubble({
 			At = self.Middle + Vector3.new(0, 9, 0),
 			Up = 1,
-			Size = Vector2.new(212, 26 + #rows * LINE),
+			Size = Vector2.new(212, 26 + #rows * LINE + (if rule then HEAD else 0)),
 			Children = {
 				UI.Column({
 					Gap = 1,
@@ -158,7 +229,7 @@ function Lanterns:Row(row: any)
 	end
 	local sign = nil
 	if row then
-		sign = ""
+		sign = tostring(row.phase == "gather") .. tostring(row.law)
 		for _, one in order(row) do
 			sign ..= one.key .. one.one.wins .. tostring(one.one.sash) .. tostring(one.one.out)
 		end
@@ -219,6 +290,12 @@ function Lanterns:Step(dt: number)
 end
 
 function Lanterns:Destroy()
+	if self._says then
+		self._says()
+	end
+	for _, sign in self._signs do
+		self._ctx.World.Kit:Drop(sign)
+	end
 	if self._stop then
 		self._stop()
 	end

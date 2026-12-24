@@ -12,6 +12,7 @@
 		body:Wriggle(share)         what is in the sack wants out
 		body:Knot(1 | 2 | 3 | nil)          body:Hold(recipe | nil)      something in the right hand; mood show holds it up
 		body:Grow("hat" | "nose" | "foot", k)          one part of him k times as large as it should be (look.wears, or his feet)
+		body:Pin(recipe | nil)      a patch on a rosette, where the row says `pin`; without one in the row nothing happens
 		body:Tall()  body:Head()  body:Hand(1 | 2)  body:Sack()       a height, places in the world
 		body:Step(dt)   body:Show(on)   body:Destroy()
 ]]
@@ -190,6 +191,22 @@ function Body:Grow(part: string, k: number)
 	self.grown[part] = k
 end
 
+function Body:Pin(recipe: string?)
+	if not self.look.pin or self.pinned == recipe then
+		return
+	end
+	self.pinned = recipe
+	for _, thing in self.pins or {} do
+		thing:Destroy()
+	end
+	self.pins = recipe
+			and {
+				Thing.new(self._kit, "folk/rosette", self._parent),
+				Thing.new(self._kit, recipe, self._parent),
+			}
+		or nil
+end
+
 function Body:Tall(): number
 	return self.look.tall
 end
@@ -248,6 +265,19 @@ function Body:Step(dt: number)
 			rad(cos(step) * 7 * run + sin(t * 1.3) * 1.4)
 		)
 	self.body:At(seat, 1, form)
+
+	if self.pins then
+		local pin = look.pin
+		local at = seat
+			* CFrame.new(pin.X * form.X, pin.Y * form.Y, pin.Z * form.Z)
+			* CFrame.Angles(
+				rad(-8),
+				math.atan2(pin.X, pin.Z) * 0.6,
+				rad(sin(t * 1.6) * 3 - cos(step) * 9 * run)
+			)
+		self.pins[1]:At(at, 0.62)
+		self.pins[2]:At(at * CFrame.new(0, 0, 0.09), 0.62)
+	end
 
 	-- The head finds what it looks at; the rest of him is slower.
 	local neck = seat * CFrame.new(0, look.neck * form.Y, look.fore or 0)
@@ -366,6 +396,9 @@ function Body:Step(dt: number)
 end
 
 function Body:Show(on: boolean)
+	for _, thing in self.pins or {} do
+		thing:Show(on)
+	end
 	for _, thing in { self.body, self.head, self.hands[1], self.hands[2], self.feet[1], self.feet[2] } do
 		thing:Show(on)
 	end
@@ -380,6 +413,7 @@ function Body:Show(on: boolean)
 end
 
 function Body:Destroy()
+	self:Pin(nil)
 	for _, thing in { self.body, self.head, self.hands[1], self.hands[2], self.feet[1], self.feet[2] } do
 		thing:Destroy()
 	end

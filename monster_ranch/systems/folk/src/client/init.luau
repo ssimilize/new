@@ -4,12 +4,13 @@
 	Also here: Baron Most beside what he has done (World/Baron), a Muchling's den, the camp fires, the lanterns of the cups on each square, the one prompt over another player
 	(World/Beside), and the blanket on which two friends swap.
 
-	Hears     Net   Met, Swapped      Store   profile.Folk, session.Folk { swap, asked, fire }, global.Folk { out, cups, camps }
+	Hears     Net   Met, Swapped, Patch      Store   profile.Folk, session.Folk { swap, asked, fire }, global.Folk { out, cups, camps, belts }
 	Asks      Ring (Fight, Show), Hud (Offer, Quiet), Land (Height, Spots), Mount, Hero
 
 	API
 	  Folk:Near() -> who | nil            the one I could talk to now
 	  Folk:Where(who) -> x, z | nil       where one of them is now, also far away (map, marks)
+	  Folk:Belt(user) -> n                patches one sees on her belt now (World/Belt)
 	  Folk:Body(parent, look) -> body     a body of the folk for somebody else's play (World/Body); look = id of shared/Looks, or a
 	                                       row of that shape with recipes of its own (the tailors of hero_studio)
 	  Folk:Thing(name, parent, options?) -> thing      something of the Kit that moves every frame (World/Thing)
@@ -19,10 +20,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Cast = require(ReplicatedStorage.Systems.Folk.Cast)
 local Looks = require(ReplicatedStorage.Systems.Folk.Looks)
 local Rules = require(ReplicatedStorage.Systems.Folk.Rules)
+local Turns = require(ReplicatedStorage.Systems.Folk.Turns)
 local Spots = require(ReplicatedStorage.Systems.Land.Spots)
 local Lands = require(ReplicatedStorage.Content.Lands)
 
 local Baron = require(script.World.Baron)
+local Belt = require(script.World.Belt)
 local Beside = require(script.World.Beside)
 local Blanket = require(script.World.Blanket)
 local Body = require(script.World.Body)
@@ -52,6 +55,7 @@ local fires: { [string]: Any } = {} -- [land]
 local barons: { [string]: Any } = {} -- [land]
 local blanket: Any = nil
 local beside: Any = nil -- another player near me, and what we can do together
+local belts: Any = nil
 local offers: { [string]: () -> () } = {}
 local jars: { Any } = {} -- on their way from somebody to me
 
@@ -65,6 +69,10 @@ end
 
 local function row(who: string): Any
 	return Cast.Muchlings[who] or Cast.Champions[who]
+end
+
+function Folk:Belt(user: number): number
+	return belts:Of(user)
 end
 
 function Folk:Near(): string?
@@ -191,8 +199,13 @@ local function places(feet: Vector3)
 		ring = Lanterns.new(ctx, land :: string, spot.x, spot.z)
 	end
 	local row = ring and cupAt(ring.Land)
+	local turn = Turns.now(ctx:Now())
 	if ring then
+		ring:Turn(if row then row.law or nil else turn, far < 40)
 		ring:Row(row)
+	end
+	for _, person in people do
+		person:Turn(turn)
 	end
 	local mine = row and row.who["u" .. ctx.Player.UserId]
 	for _, lights in { 3, 8 } do
@@ -449,6 +462,7 @@ local function step(dt: number)
 		baron:Step(dt, feet.Position)
 	end
 	blanket:Step(dt)
+	belts:Step(dt)
 	flying(dt, feet)
 	if sack and not sack:Step(dt) then
 		sack:Destroy()
@@ -484,6 +498,7 @@ end
 
 function Folk.Start()
 	blanket = Blanket.new(ctx, ask)
+	belts = Belt.new(ctx)
 	beside = Beside.new(ctx, { offer = offer, ask = ask })
 	ctx.Cue:Subscribe("Mount.Nosed", function(_, other, at)
 		local fire = type(other) == "string" and fires[string.match(other, "^camp_(%a+)$") or ""]
@@ -495,6 +510,14 @@ function Folk.Start()
 		if tell.name == "sack" and sack then
 			sack:Hop()
 		end
+	end)
+	ctx.Net:On("Patch", function(told)
+		local feet = Me.feet(ctx)
+		if feet then
+			ctx.Stage.Sound:Play("fanfare", { at = feet.Position })
+			ctx.Stage.Fx:Burst("confetti", feet.Position + Vector3.new(0, 4, 0), { size = 1.4 })
+		end
+		ctx.UI.Toast({ Text = "A new patch for your belt!", Icon = Turns.List[told.law].icon })
 	end)
 	ctx.Net:On("Owed", function()
 		ctx.UI.Toast({ Text = "The prize has come after you!", Icon = "gift" })
