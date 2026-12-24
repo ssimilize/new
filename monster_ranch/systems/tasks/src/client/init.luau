@@ -199,12 +199,13 @@ function Tasks.Init(context)
 		mine = now
 	end)
 	ctx.Net:On("Oops", function(news)
-		if news.what == "yawn" then -- nothing has happened for long: soon she stands outside again
+		-- nothing has happened for long: soon she stands outside again; or she has ridden off, and it goes on without her
+		if news.what == "yawn" or news.what == "away" then
 			local body = shelf.Mount:Body()
 			if body then
-				body:Do("yawn", {})
+				body:Do(if news.what == "yawn" then "yawn" else "shake", {})
 			end
-			ctx.Stage.Sound:Play("yawn")
+			ctx.Stage.Sound:Play(if news.what == "yawn" then "yawn" else "whoosh")
 			return
 		end
 		if views[news.task] and views[news.task].Oops then

@@ -43,7 +43,7 @@ return function(t)
 			w:Play(p, "west_bridge")
 			expect({ w.paid.star, w.paid.sewn, w.paid.memories.gap }).toEqual({ 100, { "toon wrong1" }, 1 })
 			expect(w.h:LastEvent(p, "Tasks.Solved").payload.stars).toBe(100)
-			expect(w.h:Reject(p, "Tasks.Begin", { task = "west_bridge" })).toBe("Not just now.")
+			expect(w.h:Reject(p, "Tasks.Begin", { task = "west_bridge" })).toBe("Just a moment.")
 			w.h:Advance(Config.FEAST + Config.KINDS.bridge.rest + 1)
 			expect(w:State("west_bridge").seed ~= before).toBe(true)
 			w.h:Call(p, "Tasks.Begin", { task = "west_bridge" })
@@ -54,6 +54,24 @@ return function(t)
 			w.h:Call(p, "Tasks.Begin", { task = "west_bridge" })
 			w:Play(p, "west_bridge")
 			expect(w.paid.star).toBe(200)
+		end)
+
+		it("does not rest before the eyes of somebody who has not done it today", function()
+			local w = World.new()
+			local p, other = w:Join(3), w:Join(3)
+			for _, one in { p, other } do
+				w:Go(one, -303, 115)
+				w:Size(one, 2)
+			end
+			w.h:Call(p, "Tasks.Begin", { task = "west_bridge" })
+			w:Play(p, "west_bridge")
+			expect(w.Tasks:Hint(other, "west_bridge")).toBeNil() -- nothing to do in the middle of a feast
+			w.h:Advance(Config.FEAST + 1)
+			w.h:Call(other, "Tasks.Begin", { task = "west_bridge" })
+			w:Play(other, "west_bridge")
+			expect(w.paid.star).toBe(200)
+			w.h:Advance(Config.FEAST + 5) -- now both have
+			expect(w:State("west_bridge").till ~= false).toBe(true)
 		end)
 	end)
 

@@ -325,8 +325,20 @@ function Day:Come(player: any)
 	table.sort(works, function(a, b)
 		return a.place < b.place
 	end)
+	-- kept in the save until she has seen it: perhaps she does not come home in this visit
+	local save = self.ctx:Section(player)
+	for _, old in save.woke or {} do
+		local row, new = save.places[old.place], true
+		for _, one in works do
+			new = new and one.place ~= old.place
+		end
+		if new and row and row.done == old.size then -- it still stands there
+			table.insert(works, old)
+		end
+	end
+	save.woke = if #works > 0 then works else nil
 	self.ctx:Session(player).morning = #works > 0
-		and { works = works, short = (self.ctx:Section(player).mornings or 0) >= MORNINGS }
+		and { works = works, short = (save.mornings or 0) >= MORNINGS }
 	self.busy = false
 	self.now[player] = {}
 	self:Stands(player) -- a great one that found no light any more has let her go

@@ -268,7 +268,7 @@ end
 function Tasks:Hint(player: any, task: string?): any
 	local this = shelf.Mine(player)
 	local place = places[if this then this.task else task or ""]
-	local hint = place and kinds[place.kind].Hint
+	local hint = place and not ctx:Global().open[place.id].till and kinds[place.kind].Hint
 	return hint and hint(shelf, place, ctx:Global().open[place.id].now, player, this) or nil
 end
 
@@ -391,6 +391,18 @@ local function leave(player: any)
 	end
 end
 
+-- Somebody stands there who has not done it today: what a friend has just solved does not rest before her eyes.
+local function waits(id: string, state: any): boolean
+	local day = Rules.day(ctx:Exact())
+	for _, player in shelf.Mount:Within(state.x, state.z, Config.WAITS) do
+		local save = ctx:Section(player)
+		if save and save.done[id] ~= day then
+			return true
+		end
+	end
+	return false
+end
+
 local function step(seconds: number)
 	local time = ctx:Exact()
 	for index = #casts, 1, -1 do
@@ -409,7 +421,8 @@ local function step(seconds: number)
 		local state = ctx:Global().open[id]
 		local kind = Config.KINDS[place.kind]
 		if state.till then
-			if time >= state.till + (kind.rest or Config.REST) then
+			local rested = time >= state.till + (kind.rest or Config.REST)
+			if rested or time >= state.till and waits(id, state) then
 				open(place)
 			end
 		elseif
@@ -507,7 +520,9 @@ function Tasks.Init(context)
 		local place = places[args.task]
 		local kind = place and kinds[place.kind]
 		local state = place and ctx:Global().open[place.id]
-		if not kind or not kind.Begin or state.till or shelf.Mine(player) or shelf.Mount:Busy(player) then
+		if state and state.till then
+			ctx:Fail("Just a moment.") -- they still cheer, or it is already coming back
+		elseif not kind or not kind.Begin or shelf.Mine(player) or shelf.Mount:Busy(player) then
 			ctx:Fail("Not just now.")
 		elseif not shelf.Mount:Near(player, place.x, place.z, Config.NEAR + (place.wide or 0) / 2) then
 			ctx:Fail("Go a little nearer.")

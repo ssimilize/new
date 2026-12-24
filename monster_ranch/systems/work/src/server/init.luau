@@ -297,7 +297,7 @@ function Work.Init(context)
 	ctx.Net:Handle("Woken", function(player)
 		local save, session = ctx:Section(player), ctx:Session(player)
 		if session.morning then
-			session.morning = false
+			session.morning, save.woke = false, nil
 			save.mornings = math.min(99, (save.mornings or 0) + 1)
 			ctx:Dirty(player, "mornings")
 			ctx:DirtySession(player)

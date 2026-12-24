@@ -29,6 +29,20 @@ return function(t)
 			end
 		end)
 
+		it("walks into the pen by itself behind somebody who stops in it", function()
+			local place = World.new().Tasks:Place(ID)
+			for seed = 1, 20 do
+				local plan = Plan.make(seed, place)
+				local at = { x = plan.pen.x + 60, z = plan.pen.z, r = 0, till = 0 }
+				local lead = { x = plan.pen.x + 25, z = plan.pen.z, size = plan.size + 1 }
+				for step = 1, 100 do
+					lead.x = math.max(plan.pen.x, lead.x - 1)
+					Plan.step(plan, at, { lead }, step * 0.2, 0.2)
+				end
+				expect(Plan.home(plan, at)).toBe(true)
+			end
+		end)
+
 		it("is led home and pays", function()
 			for _ = 1, 3 do
 				local w = World.new()

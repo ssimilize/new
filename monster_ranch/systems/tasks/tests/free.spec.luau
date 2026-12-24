@@ -107,6 +107,23 @@ return function(t)
 			expect(now(w, p)).toBe(false)
 		end)
 
+		it("is still in the race between two gates that lie far apart", function()
+			local w = World.new()
+			local p, place = w:Join(3), w.Tasks:Place("round_dog")
+			w:Go(p, place.x, place.z)
+			begin(w, p, place.id)
+			w:State(place.id).now.gates[1] = { x = place.x + 440, z = place.z, size = 2, turn = 0 }
+			for step = 1, 8 do
+				w:Go(p, place.x + step * 50, place.z + 60)
+				w.h:Advance(0.4)
+				expect(now(w, p) ~= false).toBe(true)
+			end
+			w:Go(p, place.x + 220, place.z + 260)
+			w.h:Advance(0.4)
+			expect(now(w, p)).toBe(false)
+			expect(w.h:LastEvent(p, "Tasks.Oops").payload.what).toBe("away")
+		end)
+
 		it("is lost only when she has done nothing for so long, and somebody yawns before that", function()
 			local w = World.new()
 			local p, place = w:Join(3), w.Tasks:Place("drain")

@@ -638,4 +638,5 @@ return {
 	LOOK = 260, -- no player so near: nothing happens there
 	FEAST = 9, -- seconds a solved one is celebrated before its rest begins
 	REST = 90, -- when a kind does not say how long
+	WAITS = 90, -- studs: somebody so near who has not done it today does not wait for its rest
 }

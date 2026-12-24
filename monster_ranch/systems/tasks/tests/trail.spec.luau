@@ -37,6 +37,19 @@ return function(t)
 			expect({ w:State(ID).x, w:State(ID).z }).toEqual({ last.x, last.z })
 		end)
 
+		it("pays all who run along, not only who is first in the print", function()
+			local w = World.new()
+			local p, friend = w:Join(3), w:Join(3)
+			local plan = Plan.make(w:State(ID).now.seed, w.Tasks:Place(ID))
+			for _, print in plan.prints do
+				w:Go(friend, print.x + 25, print.z)
+				w:Go(p, print.x, print.z)
+				w:Size(p, print.size)
+				w.h:Advance(1)
+			end
+			expect(w.paid.star).toBe(800)
+		end)
+
 		it("is blown away when nobody goes on", function()
 			local w = World.new()
 			local p = w:Join(3)

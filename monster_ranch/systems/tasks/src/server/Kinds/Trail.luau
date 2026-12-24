@@ -2,12 +2,14 @@
 	Footprint trail, server. It belongs to everybody who stands in one of its prints: any of them opens the next.
 
 	open[task].now = { seed, n = the print that glows, who = { [u<id>] = prints she has opened } }      open[task].x z: that print
-	Whoever opened at least two and is near the end is paid. A shy one sits there and trusts her a little.
+	Whoever opened at least two, or was near when they opened, and is near the end is paid. A shy one sits there and trusts her a little.
 ]]
 local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
 local Plan = require(Shared.Kinds.Trail)
 
 local Trail = {}
+
+local TOGETHER = 45 -- studs from a print that opens
 
 local stood: { [string]: number } = {} -- [task] = seconds somebody has stood in it
 local moved: { [string]: number } = {} -- [task] = when the last print was opened
@@ -53,7 +55,8 @@ function Trail.Tick(shelf: any, place: any, now: any, seconds: number)
 		return
 	end
 	stood[place.id], moved[place.id] = 0, shelf.Now()
-	for _, player in in_ do
+	-- six who run together: one is always first in the print, and all of them have followed it
+	for _, player in shelf.Mount:Within(print.x, print.z, TOGETHER) do
 		local who = "u" .. player.UserId
 		now.who[who] = (now.who[who] or 0) + 1
 	end

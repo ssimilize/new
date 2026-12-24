@@ -16,6 +16,7 @@ Herd.PEN = 20 -- studs around the middle of the pen
 Herd.SEE = { 38, 90 } -- so far it follows somebody, by the size of the herd
 Herd.FEAR = { 46, 120 }
 local KEEP = { 8, 26 } -- so near it stops behind her
+local SMELLS = 14 -- studs before the pen, beside what it keeps from her: from there it walks in by itself, wherever she stands
 local TROT = { 17, 27 } -- studs a second
 local FAST = 1.7 -- times as fast it runs away
 local HERDS = {
@@ -89,7 +90,10 @@ function Herd.step(plan: Plan, at: any, bodies: { any }, now: number, dt: number
 		mood = "dream"
 	elseif lead then
 		mood = "follow"
-		if far > KEEP[row] then
+		local px, pz = plan.pen.x - at.x, plan.pen.z - at.z
+		if px * px + pz * pz < (KEEP[row] + SMELLS) ^ 2 then
+			go(at, px, pz, speed, dt)
+		elseif far > KEEP[row] then
 			go(at, lead.x - at.x, lead.z - at.z, speed * (0.7 + 0.7 * math.min(1, far / Herd.SEE[row])), dt)
 			at.walked = (at.walked or 0) + dt
 			if plan.habit == "flowers" and at.walked > 6 then
