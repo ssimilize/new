@@ -3,6 +3,7 @@
 return require("../tests/Film").tour({
 	require("./bell.scene"),
 	require("./pair.scene"),
+	require("./night.scene"),
 	require("./bubble.scene"),
 	require("./pair_mould.scene"),
 })

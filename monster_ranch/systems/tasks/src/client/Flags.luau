@@ -34,6 +34,7 @@ local STANDS: { [string]: any } = {
 	trail = { 11, -7, -0.4 },
 	zip = { -30, 14, 0.4 },
 	mould = { 0, -17, 0 },
+	night = { -17, 2, 0.5 },
 }
 
 local Flags = {}
