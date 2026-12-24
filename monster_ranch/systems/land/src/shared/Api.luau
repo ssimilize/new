@@ -8,12 +8,15 @@
 	  Land:Natural(recipe) -> 0..3 | nil    Land:Place(row, factor?) -> CFrame
 	  Land:Spots(land, kind) -> { spot }    see Spots
 	  Land:Rim(recipe) -> boolean           one of the twelve kinds of its land that do something in four sizes (Twelve)
+	  Land:RegisterTide(basin, fn(unix) -> 0..1)      how much of the water of a basin is away (Tide): the same on both sides
+	  Land:Water(x, z) -> studs             how high the water stands now: 0, lower in a basin that runs dry (server and client)
 	  Land:Open(land) -> boolean            whether one can go there. A land that is folded (shared/Fold) has no things and no spots
 ]]
 local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
 local Ground = require(script.Parent.Ground)
 local Spots = require(script.Parent.Spots)
 local Things = require(script.Parent.Things)
+local Tide = require(script.Parent.Tide)
 local Twelve = require(script.Parent.Twelve)
 
 local OF: { [string]: (...any) -> any } = {
@@ -35,6 +38,7 @@ local OF: { [string]: (...any) -> any } = {
 	end,
 	Open = Lands.open,
 	Rim = Twelve.has,
+	RegisterTide = Tide.Register,
 }
 
 return function(Land: any)

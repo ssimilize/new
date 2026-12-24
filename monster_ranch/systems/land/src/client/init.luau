@@ -28,6 +28,7 @@ local Lamps = require(script.Lamps)
 local Roof = require(script.Roof)
 local Sky = require(script.Sky)
 local Stream = require(script.Stream)
+local Tide = require(ReplicatedStorage.Systems.Land.Tide)
 
 local Land = { Name = "Land", Dependencies = { "Big" } }
 
@@ -45,6 +46,10 @@ require(ReplicatedStorage.Systems.Land.Api)(Land)
 
 function Land:Hour(): number
 	return Ground.Hour(ctx:Now())
+end
+
+function Land:Water(x: number, z: number): number
+	return Tide.at(x, z, ctx:Now())
 end
 
 function Land:Weather(land: string): string
@@ -240,6 +245,7 @@ function Land.Start()
 			local camera = workspace.CurrentCamera
 			if camera then
 				hound:Step(ctx.Stage.Beat(), camera.CFrame.Position)
+				stream:Float(ctx:Now())
 				grass:Step(camera.CFrame.Position)
 				sky:Step(dt, camera.CFrame.Position)
 			end

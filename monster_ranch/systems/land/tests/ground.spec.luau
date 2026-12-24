@@ -567,5 +567,65 @@ return function(t)
 				expect(Fold.back(650 + Fold.CREST, 100)).toBeNil()
 			end
 		)
+
+		it("takes the water out of the lagoon and lets it in again, and leaves the bay as it is", function()
+			local Tide, Ebb = t.Shared("Land", "Tide"), t.Server("Land", "Ebb")
+			local Ground = t.Shared("Land", "Ground")
+			local calls, voxels = 0, {}
+			local terrain = {
+				WriteVoxelChannels = function(_, region, _, channels)
+					expect(channels.SolidOccupancy).toBeNil() -- the ground stays as it is
+					calls += 1
+					local low = region.low
+					for i, wall in channels.LiquidOccupancy do
+						for y, line in wall do
+							for j, share in line do
+								voxels[string.format("%d,%d,%d", low.X + i * 4 - 2, y, low.Z + j * 4 - 2)] =
+									share
+							end
+						end
+					end
+				end,
+			}
+			local ebb = Ebb.new(terrain, function(low, high)
+				expect(high.Y).toBe(0)
+				return { low = low }
+			end)
+			expect(ebb:Step(0)).toBe(0) -- nobody has given it a clock: nothing to do
+			expect(Tide.at(0, 1500, 0)).toBe(0)
+			local share = 0
+			Tide.Register("lagoon", function()
+				return share
+			end)
+			share = 1
+			local ticks = 0
+			while ebb:Step(0) > 0 do
+				ticks += 1
+			end
+			expect(ticks < 15).toBe(true)
+			expect(calls < 60).toBe(true)
+			expect(Tide.at(0, 1500, 0)).toBe(-16)
+			expect(Tide.at(0, 1800, 0)).toBe(0) -- the bay
+			local dry, wet = 0, 0
+			for place, full in voxels do
+				local x, _, z = string.match(place, "^(%-?%d+),(%d+),(%-?%d+)$")
+				local inside = Tide.In(Tide.List[1], tonumber(x), tonumber(z))
+				if inside then
+					expect(full).toBe(0)
+					dry += 1
+				elseif full > 0 then
+					expect(Ground.Floor(tonumber(x), tonumber(z)) < 2).toBe(true)
+					wet += 1
+				end
+			end
+			expect(dry > 10000).toBe(true)
+			expect(wet > 0).toBe(true)
+			share = 0
+			repeat
+				local more = ebb:Step(0)
+			until more == 0
+			expect(voxels["2,4,1502"]).toBe(1)
+			Tide.Register("lagoon", nil)
+		end)
 	end)
 end

@@ -9,6 +9,7 @@
 		stream:Again(key, was?)      its size or being there has changed; it goes from `was` (a factor) to its size with a swing.
 		                             One that was gone and is seen from here comes up out of the ground; one that goes, goes with a puff
 		stream:Site(id)              a home site has been taken or left: its present goes or comes
+		stream:Float(now)            what floats in a basin that runs dry goes down with the water (shared/Tide)
 		stream:Root(row) -> instance | nil
 		stream:Waiting() -> count    how many are wanted and not down yet
 		stream:Count() -> all, shown
@@ -18,6 +19,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Things = require(ReplicatedStorage.Systems.Land.Things)
+local Tide = require(ReplicatedStorage.Systems.Land.Tide)
+local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 
 local SEAMS, SITES = "seams", "sites" -- read like lands, after the last one
 local LOOKS = 8 -- all are looked at once in so many frames
@@ -43,6 +46,7 @@ function Stream.new(ctx: any, ask: any)
 		_shown = 0,
 		_swings = {},
 		_wheels = {},
+		_floats = {},
 		_began = nil,
 	}, Stream)
 end
@@ -117,6 +121,10 @@ function Stream:_put(one: any)
 		one.life = World.Life:Add(thing, { far = one.long * 12 })
 		self._wheels[one] = true
 	end
+	if (row.on or row).float then
+		one.deep = 0
+		self._floats[one] = true
+	end
 	self._ask.shown(one)
 end
 
@@ -129,8 +137,31 @@ function Stream:_drop(one: any)
 		self._ctx.World.Kit:Drop(one.thing)
 		one.thing, one.life, one.swing = nil, nil, nil
 		self._wheels[one] = nil
+		self._floats[one] = nil
 		self._swings[one] = nil
 		self._shown -= 1
+	end
+end
+
+-- How far below 0 the water carries it now; on the dry floor it lies.
+local function sunk(one: any, now: number): number
+	local row = one.row.on or one.row
+	local level = Tide.at(row.x, row.z, now)
+	return if level < 0 then max(level, math.min(Ground.Floor(row.x, row.z), 0)) else 0
+end
+
+function Stream:Float(now: number)
+	for one in self._floats do
+		local deep = sunk(one, now)
+		if math.abs(deep - one.deep) > 0.02 then
+			one.deep = deep
+			local at = one.at + Vector3.new(0, deep, 0)
+			if one.life then
+				one.life:Move(at)
+			else
+				one.thing:PivotTo(at)
+			end
+		end
 	end
 end
 

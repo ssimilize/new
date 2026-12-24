@@ -14,6 +14,8 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section land. Messages: 
 | `shared/Ground` | the pure height, slope, road and look of any x, z; the same on server and client |
 | `shared/Palette` | which material and colour every kind of ground has, and what blooms in it. Terrain has 41 free slots and all are used: a new colour must replace one |
 | `shared/Fold` | the ground of a land that is not open yet (`Lands.open`): a rolled hem at the border, cloud behind it. The needles, threads, stitches and who looks out of the cloud: `Things.seams()` |
+| `shared/Tide`, `server/Ebb` | a basin whose water can go away for a while (the lagoon in the Long Breath): `Land:RegisterTide("lagoon", clock)` on both sides, `Land:Water(x, z)`; what floats goes down with it |
+| `client/Roof` | rooms on the ground: no tufts in them, no rain on whoever looks from inside (`Land:Roof`) |
 | `shared/Twelve` | the twelve kinds in each open land that have a golden rim |
 | `shared/Air` | hour and weather as pure rules: which weather a land has, what the hour does to its light |
 | `shared/Spots` | places by kind (home, gate, bath, hole, task, square, door, clear, gap ...) |

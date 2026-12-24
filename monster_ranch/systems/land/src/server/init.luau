@@ -18,6 +18,8 @@ local Air = require(ReplicatedStorage.Systems.Land.Air)
 local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Things = require(ReplicatedStorage.Systems.Land.Things)
+local Tide = require(ReplicatedStorage.Systems.Land.Tide)
+local Ebb = require(script.Ebb)
 local Writer = require(script.Writer)
 
 local Land = { Name = "Land", Dependencies = { "Big" } }
@@ -31,6 +33,10 @@ local called: { [string]: number } = {} -- [land] = until when somebody's weathe
 
 function Land:Hour(): number
 	return Ground.Hour(ctx:Exact())
+end
+
+function Land:Water(x: number, z: number): number
+	return Tide.at(x, z, ctx:Exact())
 end
 
 function Land:Weather(land: string): string
@@ -144,6 +150,10 @@ function Land.Start()
 		Writer.world(terrain, function()
 			ready = true
 			workspace:SetAttribute("LandReady", true)
+		end)
+		local ebb = Ebb.new(terrain) -- after the last square is made, or the writer would fill the basin again
+		ctx:Every(0.1, function()
+			ebb:Step(ctx:Exact())
 		end)
 		-- What stands in each land, read a little at a time: whoever asks first would wait for a tenth of a second otherwise.
 		local began = os.clock()
