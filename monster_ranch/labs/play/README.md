@@ -37,6 +37,8 @@ return {
 | `sizes` | one monster through all sizes; `PlayStep` changes when a picture is worth taking |
 | `ride` | one thumb, a minute: four sizes, a herd, the lake, up the beanstalk and down (lane body; `thumb` is its helper, not a scene) |
 | `road`, `giant` | film one, shots 3 and 10: a kitten is a horse and off; a hill in the village and over the seam |
+| `toys` | film one, shot 6: a mushroom from kitten to hill under her, over the roofs; a cottage that throws her over the brook (lane body) |
+| `feet` | on her own feet: off a horse, a house, a hill (she sails), the monster at her side, on again (lane body) |
 | `hero` | the player's character on her monster: pull, pour, pop, gallop, house, the four calls, the twelve powers, won, lost (lane hero) |
 | `heroes` | thirty different heroes around the player: memory, frame time, what is left when they go |
 | `wire` | how large an unreliable packet may be and how many get lost |
