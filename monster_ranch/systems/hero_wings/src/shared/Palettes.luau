@@ -408,4 +408,38 @@ return {
 			brow = 0x17424A,
 		},
 	},
+	grandvoyage = {
+		colours = {
+			skin = 0xF6CFAE,
+			hair = 0x3FA58E,
+			tip = 0x7FD0B4,
+			main = 0x5A2A57,
+			second = 0xFBF0D9,
+			accent = 0xF2745F,
+			metal = 0xD9A441,
+			glow = 0xFFD98A,
+		},
+		face = {
+			eye = 0x8A5230,
+			eye2 = 0xD9A066,
+			brow = 0x2C7A68,
+		},
+	},
+	ribbonvow = {
+		colours = {
+			skin = 0xFCE3D2,
+			hair = 0xF9B48C,
+			tip = 0xFFF1DC,
+			main = 0xD6336C,
+			second = 0xFFF6E8,
+			accent = 0xFFC2A8,
+			metal = 0xF2B93B,
+			glow = 0xFFE9A8,
+		},
+		face = {
+			eye = 0xC2255C,
+			eye2 = 0xF58FB0,
+			brow = 0xD98A62,
+		},
+	},
 }

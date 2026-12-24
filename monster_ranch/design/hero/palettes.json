@@ -120,6 +120,16 @@
    "colours": { "skin": "FBE0CB", "hair": "1F5A60", "tip": "3F9A98", "main": "26356F", "second": "667089", "accent": "F8E39A", "metal": "C9D2E2", "glow": "FFF3C0" },
    "face": { "eye": "7E9CC8", "eye2": "D6E6FA", "brow": "17424A" },
    "what": "hair = dark teal, tip = lighter teal and sandal straps, main = night blue coat, second = slate jacket and trousers, accent = moon yellow and sash, metal = silver, glow = moonlight; wood of the sheath is 4A3026"
+  },
+  "grandvoyage": {
+   "colours": { "skin": "F6CFAE", "hair": "3FA58E", "tip": "7FD0B4", "main": "5A2A57", "second": "FBF0D9", "accent": "F2745F", "metal": "D9A441", "glow": "FFD98A" },
+   "face": { "eye": "8A5230", "eye2": "D9A066", "brow": "2C7A68" },
+   "what": "hair = sea green and vest stripes, tip = lighter sea green, main = plum coat, second = cream shirt, cuffs and map, accent = coral sash and bandana, metal = brass, glow = warm light; trousers are main mixed with 1F4F86, sandals 7A4B2C"
+  },
+  "ribbonvow": {
+   "colours": { "skin": "FCE3D2", "hair": "F9B48C", "tip": "FFF1DC", "main": "D6336C", "second": "FFF6E8", "accent": "FFC2A8", "metal": "F2B93B", "glow": "FFE9A8" },
+   "face": { "eye": "C2255C", "eye2": "F58FB0", "brow": "D98A62" },
+   "what": "hair = peach, tip = cream ends, main = raspberry satin, second = cream gloves and boots, accent = peach bodice, metal = gold star, glow = warm star light"
   }
  }
 }
