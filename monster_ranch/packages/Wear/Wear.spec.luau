@@ -564,7 +564,12 @@ return function(t)
 					front = function() end,
 					back = function() end,
 				}
-				return Wear.dress({ colours = { skin = SKIN, hair = GOLD }, pieces = { hair } }, nil, true, 128)
+				return Wear.dress(
+					{ colours = { skin = SKIN, hair = GOLD }, pieces = { hair } },
+					nil,
+					true,
+					128
+				)
 			end
 			local seen, covered = one(nil), one(false)
 			expect(seen.failed).toEqual({})

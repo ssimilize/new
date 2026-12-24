@@ -5,10 +5,10 @@
 
 		local sprites = Sprites.new(root)       draws in the background
 		sprites:Put(instance, "star")           ParticleEmitter, Beam, Trail, Decal or ImageLabel
-		Sprites.draw(name) -> buffer            64 x 64 RGBA, for the specs
+		Sprites.draw(name) -> buffer, side      RGBA, for the specs
 
 	A shape is a signed distance in a square from -1 to 1, y up: below 0 is inside. `ink` draws the darker rim that makes
-	a sticker of it, `shade` the darker lower half.
+	a sticker of it, `shade` the darker lower half, `fine` = 2 twice as many pixels for what gets as large as a pet.
 ]]
 
 local Picture = require(script.Parent.Picture)
@@ -55,6 +55,13 @@ local function leaf(x: number, y: number, tall: number, wide: number): number
 	local r = (tall * tall + wide * wide) / (2 * wide)
 	return length(abs(x) + r - wide, y) - r
 end
+
+-- Two shapes that flow into each other like paint.
+local function melt(a: number, b: number, wide: number): number
+	local near = max(wide - abs(a - b), 0) / wide
+	return min(a, b) - near * near * wide / 4
+end
+local ARMS = { 0.8, 0.62, 0.74, 0.58, 0.82, 0.66, 0.72, 0.6, 0.78 } -- how far the arms of a splash reach
 
 local function blob(x: number, y: number, size: number, rough: number, seed: number): number
 	local a = atan2(y, x)
@@ -224,18 +231,25 @@ local LIST: { [string]: any } = {
 			return clamp((wide - abs(x)) * 14 + 0.3, 0, 1) * u ^ 1.4 * (if wide > 0 then 1 else 0), 1
 		end,
 	},
-	splat = {
+	splat = { -- paint that hit the ground: a middle, nine arms with a drop at the end, three drops that flew on
 		like = "circle",
-		ink = 0.07,
+		ink = 0.045,
 		shade = 0.12,
+		fine = 2,
 		at = function(x, y)
-			local a = atan2(y, x)
-			local arm = max(0, cos(a * 7 + 0.6)) ^ 3 * (0.3 + 0.22 * sin(a * 3 + 1))
+			local d = length(x, y) - 0.46
+			for i, long in ARMS do
+				local a = (i + 0.16 * sin(i * 2.4)) * 2 * pi / #ARMS
+				local ux, uy = cos(a), sin(a)
+				local along, beside = x * ux + y * uy, abs(x * uy - y * ux)
+				local neck = if along > 0 then max(beside - 0.13 + 0.1 * along / long, along - long) else 1
+				d = melt(d, min(neck, length(x - ux * long, y - uy * long) - 0.055 - 0.035 * (i % 3)), 0.1)
+			end
 			return min(
-				length(x, y) - 0.45 - arm * 0.95,
-				length(x - 0.78, y - 0.42) - 0.11,
-				length(x + 0.66, y + 0.62) - 0.09,
-				length(x + 0.2, y - 0.86) - 0.08
+				d,
+				length(x - 0.86, y - 0.42) - 0.075,
+				length(x + 0.6, y + 0.76) - 0.06,
+				length(x + 0.36, y - 0.88) - 0.07
 			)
 		end,
 	},
@@ -353,9 +367,8 @@ local LIKE = {
 
 -- ─── Drawing ────────────────────────────────────────────────────────────────────────
 
-local EDGE = SIZE / 2 -- one pixel of soft edge
-
-local function pixel(sprite: any, x: number, y: number): (number, number)
+-- edge = one pixel of soft edge
+local function pixel(sprite: any, x: number, y: number, edge: number): (number, number)
 	if sprite.raw then
 		local alpha, light = sprite.raw(x, y)
 		return clamp(alpha, 0, 1), light
@@ -366,21 +379,23 @@ local function pixel(sprite: any, x: number, y: number): (number, number)
 		light -= sprite.shade * clamp(0.5 - (y + x * 0.25) * 2.4, 0, 1)
 	end
 	if sprite.ink then
-		light += (0.42 - light) * clamp((d + sprite.ink) * EDGE * 0.7 + 0.5, 0, 1)
+		light += (0.42 - light) * clamp((d + sprite.ink) * edge * 0.7 + 0.5, 0, 1)
 	end
-	return clamp(0.5 - d * EDGE, 0, 1), light
+	return clamp(0.5 - d * edge, 0, 1), light
 end
 
 -- between(): called after every row; may yield.
-function Sprites.draw(name: string, between: (() -> ())?): buffer
+function Sprites.draw(name: string, between: (() -> ())?): (buffer, number)
 	local sprite = LIST[name]
-	local out = buffer.create(SIZE * SIZE * 4)
-	for row = 0, SIZE - 1 do
-		for column = 0, SIZE - 1 do
-			local x, y = (column + 0.5) / EDGE - 1, 1 - (row + 0.5) / EDGE
-			local alpha, light = pixel(sprite, x, y)
+	local side = SIZE * (sprite.fine or 1)
+	local edge = side / 2
+	local out = buffer.create(side * side * 4)
+	for row = 0, side - 1 do
+		for column = 0, side - 1 do
+			local x, y = (column + 0.5) / edge - 1, 1 - (row + 0.5) / edge
+			local alpha, light = pixel(sprite, x, y, edge)
 			local tone = math.round(clamp(light, 0, 1) * 255)
-			local at = (row * SIZE + column) * 4
+			local at = (row * side + column) * 4
 			buffer.writeu8(out, at, tone)
 			buffer.writeu8(out, at + 1, tone)
 			buffer.writeu8(out, at + 2, tone)
@@ -390,7 +405,7 @@ function Sprites.draw(name: string, between: (() -> ())?): buffer
 			between()
 		end
 	end
-	return out
+	return out, side
 end
 
 function Sprites.new()
@@ -409,8 +424,8 @@ function Sprites.new()
 			end
 		end
 		for _, name in names do
-			local pixels = Sprites.draw(name, between)
-			local content = Picture.from(pixels, SIZE)
+			local pixels, side = Sprites.draw(name, between)
+			local content = Picture.from(pixels, side)
 			if not content then
 				return -- images may not be made here: the built-in files do it
 			end
