@@ -8,3 +8,4 @@
 - Waits for others: riding lets thumb, Walk and eye alone while busy = "dream" (#1095); hud places `dream`, `wake` and Quiet("dream") (#1117).
 - Lead told (#1118): body kind `d`, events Act and Morning, floors at y 60, idea of equal lights. `CONTRACTS.md` is changed but not committed: others have open lines in it.
 - Next: green client spec, look at pictures, Studio with lease, two dreams filmed.
+- 2026-12-24T15:54:24Z doing: dreams: pure rules, solver, 12x12 ridden by bot green; client written, not run yet (spec and pictures in the queue); nothing played in Studio

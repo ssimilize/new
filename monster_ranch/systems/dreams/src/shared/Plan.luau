@@ -505,6 +505,8 @@ end
 -- What the third sleeper wants: a thing as big as the body it is waiting for, and before the last doors the place where it ends.
 function Plan.wish(wish: any, size: number, side: number): any
 	return {
+		wide = 1,
+		long = 1,
 		shape = "piece",
 		name = wish.thing,
 		size = BODY.high[size + 1] * 0.8,
@@ -520,6 +522,8 @@ end
 -- A thing from the land where a sleeper lived something once (Past).
 function Plan.past(past: any, place: any): any
 	return {
+		wide = 1,
+		long = 1,
 		shape = "piece",
 		name = place.world .. "/" .. place.near[1],
 		size = 9,
@@ -534,6 +538,8 @@ end
 
 function Plan.ending(wish: any): any
 	return {
+		wide = 1,
+		long = 1,
 		shape = "piece",
 		name = wish.place,
 		size = 22,

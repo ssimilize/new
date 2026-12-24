@@ -79,6 +79,8 @@ local function close()
 	if Mount and Mount.World then
 		Mount:World(nil)
 	end
+	-- Light and music of the land come back by themselves as soon as the eye is over it (land/Sky); the ears are given back here.
+	ctx.Stage.Listen({ body = if Mount then Mount:Size() else 0 })
 	now.floor:Destroy()
 	now.sleeper:Destroy()
 	now.trouble:Destroy()
@@ -164,7 +166,7 @@ local function buttons(row: any)
 			busy = row.power ~= false,
 		})
 	end
-	rows:Set(list)
+	rows(list)
 end
 
 local function sync(all: any)
