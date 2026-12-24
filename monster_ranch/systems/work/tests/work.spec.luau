@@ -236,6 +236,87 @@ return function(t)
 			expect(h:Session(p, "Work").morning).toBe(false)
 		end)
 
+		it(
+			"the press: built like any place, the spring in the yard, what hangs on the line used once, stones paid with",
+			function()
+				local w = boot()
+				local h = w.h
+				local p = h:Join()
+				local Home, Big, Bag, Work =
+					h:System("Home"), h:System("Big"), h:System("Bag"), h:System("Work")
+				Bag:Add(p, "star", "all", 500, "test")
+				h:Advance(1.1)
+				expect(h:Reject(p, "Work.Build", { place = "fetch", have = 1 })).toBe("Not just now.") -- still shut
+				h:Advance(1.1)
+				h:Call(p, "Work.Build", { place = "press", have = 1 })
+				w.go(p, "press")
+				table.remove(w.team, 1)
+				h:Advance(1.1)
+				h:Call(p, "Work.Show", { place = "press", id = "m1" })
+				expect(Big:SetSize(p, w.key(p.UserId, "m1"), 2)).toBe(true)
+				p = h:Rejoin(p, 7 * 3600)
+				h:Advance(1)
+				local _, piece = Home:Find(p, "made_spring")
+				expect(piece and piece.size).toBe(2)
+				local save = h:Section(p, "Work")
+				expect(save.crate.stone > 0).toBe(true) -- nobody brought bales: it picked them
+
+				-- Stones: whole ones, all or none.
+				save.crate.stone = 5.5
+				expect({ Work:Stones(p), Work:Pay(p, 6), Work:Pay(p, 3), Work:Stones(p) }).toEqual({
+					5,
+					false,
+					true,
+					2,
+				})
+				expect(Work:Pay(p, -1)).toBe(false)
+
+				-- Dominoes: not without them, not away from home, twelve bricks once.
+				local function bricks()
+					local n = 0
+					for _, one in Home:Pieces(p) do
+						n += if one.recipe == "home_brick" then 1 else 0
+					end
+					return n
+				end
+				local x, z = Home:Spot(p, 0, 24)
+				w.at.x, w.at.y, w.at.z, w.at.r = x, 20, z, 0
+				local frame = Home:Frame(p)
+				w.at.r = math.atan2(-frame.LookVector.X, -frame.LookVector.Z) -- into the ranch
+				h:Advance(1.1)
+				expect(h:Reject(p, "Work.Use", { what = "dominoes" })).toBe("Not just now.")
+				save.line.dominoes = 1
+				w.at.x = x + 500
+				h:Advance(1.1)
+				expect(h:Reject(p, "Work.Use", { what = "dominoes" })).toBe("Only on your own ranch.")
+				w.at.x = x
+				h:Advance(1.1)
+				expect(h:Call(p, "Work.Use", { what = "dominoes" }).n).toBe(12)
+				expect({ bricks(), save.line.dominoes }).toEqual({ 12 })
+				h:Advance(1.1)
+				expect(h:Reject(p, "Work.Use", { what = "dominoes" })).toBe("Not just now.")
+
+				-- A medal: onto the one she rides, seen by everybody, once.
+				w.team[1] = "m2"
+				w.monsters.m2.memories = { swim = "toon 1 3" }
+				save.line.medal = 2
+				h:Advance(1.1)
+				h:Call(p, "Work.Use", { what = "medal" })
+				h:Advance(1)
+				local key = w.key(p.UserId, "m2")
+				expect(h:Client(p).global.Work.medals[key]).toEqual({ kind = "swim", land = "toon", size = 1 })
+				h:Advance(1.1)
+				expect(h:Reject(p, "Work.Use", { what = "medal" })).toBe("It wears one already.")
+				expect(save.line.medal).toBe(1)
+				p = h:Rejoin(p, 60)
+				h:Advance(1)
+				expect(h:Client(p).global.Work.medals[key].kind).toBe("swim")
+
+				-- No bridge without the great one that carries it.
+				expect(h:Reject(p, "Work.Use", { what = "bridge" })).toBe("Not just now.")
+			end
+		)
+
 		it("keeps who worked where from the first version of the save", function()
 			local spec = t.Server("Work").Profile
 			local new = spec.Migrate({

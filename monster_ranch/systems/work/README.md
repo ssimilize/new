@@ -26,15 +26,31 @@ rules, for both sides: `src/shared/Tables.luau`.
   spot or takes an hour off something great (three at most). Models: `toon/round_*` in `systems/made`.
 - **Out in the land:** buns bring a herd, the flower shy ones, a biscuit shows what somebody loves; jump again high in the air and the leaves carry you (`Uses`).
 
+## The press (open)
+
+- **Stones:** it takes bales and stacks stones, one for one; with no bales it picks them itself and makes half as many. `Work:Stones`, `Work:Pay(n)`.
+  Nothing takes them yet: the next step of a home has to (system home).
+- **Medal** (kitten): from the line onto the one she rides, the newest first time it has lived. It stays for ever, hangs on its chest wherever it
+  runs or works, and whoever stands near may hold up its picture.
+- **Dominoes** (horse): on her own ranch, twelve of home's bricks in a row, the way she looks. System chain makes them fall.
+- **Giant spring** (house): whoever steps into it flies some 60 studs up, on any ranch. Only her own screen is asked: nothing has a value.
+- **Bridge** (hill): from her feet 120 studs the way she looks, over anything but a home, for a game day. The great one in the yard becomes small and
+  its maker gets up. Everybody walks on it (`Mount:Frames`); from underneath one passes it. Each new one who crosses the middle waves to her.
+
+## Shut, and why
+
+- **Fetching post:** the egg cap needs a call of system nests (the egg wears it, its next wish counts twice). The island needs one of system home
+  (ground up in the air). Without all four it stays shut; the press does without bales.
+
 ## Decided here
 
 - Whoever walks in the team pauses at its place and works while the player is away, as large as the home has light for.
 - Another size in the middle of a work: the hours count, not how far she was. So nobody turns nineteen minutes of a kitten into a cake house.
-- Only garden, mill and oven can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
+- Only garden, mill, oven and press can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
 - The very first great one is there whenever one comes back, after two hours.
 - A place costs 150 stars for each that stands already. As many as one likes may stand; the step of the home says how many work.
 
 ## Checks
 
-`lune run scripts/test -- work/tests/work work/tests/client work/tests/day work/tests/tables`; pictures: `python tools/shot.py work/evening
+`lune run scripts/test -- work/tests/work work/tests/client work/tests/day work/tests/tables work/tests/press`; pictures: `python tools/shot.py work/evening
 --strip 2 --size 568x320`, `work/places`, `made/made`.

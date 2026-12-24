@@ -36,6 +36,9 @@ return function(t)
 					Lead = function(_, p)
 						return state.lead and key(p, state.lead)
 					end,
+					Within = function()
+						return {}
+					end,
 				},
 				Friends = {
 					List = function()
@@ -369,6 +372,88 @@ return function(t)
 				expect(c:Problems()).toEqual({})
 			end
 		)
+	end)
+
+	describe("Out of the press", function()
+		-- the engine of the body, as far as the press asks it
+		local function legs(c)
+			local Mount, thrown, frames = c.kernel:Get("Mount"), {}, {}
+			Mount.Fling = function(_, vy)
+				table.insert(thrown, vy)
+			end
+			Mount.Frames = function(_, name, where)
+				frames[name] = where
+			end
+			Mount.Deck = function()
+				return nil
+			end
+			return thrown, frames
+		end
+
+		it("a spring in the yard throws whoever steps into it, and nobody who passes", function()
+			local h, p, c, _, stand = boot()
+			local Home = h:System("Home")
+			local thrown = legs(c)
+			Home:RegisterLights("spec", function()
+				return 8
+			end)
+			local slot = Home:Add(p, "made_spring", 0, 20)
+			h:System("Big"):SetSize(p, Rules.key(p.UserId, slot), 2)
+			h:Advance(21)
+			local spring = Home:Pieces(p)[slot]
+			stand(spring.x, spring.z + 30)
+			c:Advance(1.5, FRAME)
+			expect(#thrown).toBe(0)
+			stand(spring.x, spring.z)
+			expect(#thrown >= 1).toBe(true)
+			expect(thrown[1] > 120).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("the medal hangs on its chest, the laid bridge is drawn, walked on and gone again", function()
+			local h, p, c, state, stand = boot()
+			local Home, save = h:System("Home"), h:Section(p, "Work")
+			local _, frames = legs(c)
+			save.places.mill = { id = "m2", size = 0, since = 1, work = 0 }
+			h:Advance(21)
+			stand(0, 30)
+			c:Advance(1, FRAME)
+			local press = c.kernel:Get("Work"):Press()
+
+			-- The medal: the one at the mill was ridden for a moment and got it.
+			h:System("Friends"):Get(p, "m2").memories = { swim = "toon 0 1" }
+			save.line.medal, state.lead = 1, "m2"
+			h:Call(p, "Work.Use", { what = "medal" })
+			state.lead = "m1"
+			c:Advance(1, FRAME)
+			local worker = c.kernel:Get("Work"):Crew().workers.mill
+			expect(press.hung[worker.critter] ~= nil).toBe(true)
+
+			-- The bridge: out in the land, from where she stands.
+			Home:RegisterLights("spec", function()
+				return 8
+			end)
+			local slot = Home:Add(p, "made_bridge", 0, 0)
+			h:System("Big"):SetSize(p, Rules.key(p.UserId, slot), 3)
+			save.bridge = "fresh"
+			stand(0, 300)
+			local at = h:System("Mount"):Where(p)
+			at.y, at.r = 0, 0
+			h:Advance(1.1)
+			h:Call(p, "Work.Use", { what = "bridge" })
+			c:Advance(1, FRAME)
+			local one = press.bridges["u" .. p.UserId]
+			expect({ one ~= nil and #one.things, frames["work_bridge_u" .. p.UserId] ~= nil }).toEqual({
+				12,
+				true,
+			})
+			expect(Home:Pieces(p)[slot].size).toBe(0)
+			save.span.till = 0
+			h:Advance(1.1)
+			c:Advance(1, FRAME)
+			expect({ next(press.bridges) == nil, next(frames) == nil }).toEqual({ true, true })
+			expect(c:Problems()).toEqual({})
+		end)
 	end)
 
 	describe("Joining in", function()

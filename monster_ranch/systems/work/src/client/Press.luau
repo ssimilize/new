@@ -14,6 +14,7 @@
 local replicated = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local Big = require(replicated.Content.Big)
+local HomeConfig = require(replicated.Systems.Home.Config)
 local Memories = require(replicated.Content.Memories)
 local Mounting = require(replicated.Systems.Mount.Config)
 local Config = require(replicated.Systems.Work.Config)
@@ -26,7 +27,6 @@ Press.__index = Press
 local MEDAL, SPAN, PAW = "toon/made_medal", "toon/made_bridge_span", "toon/made_bridge_paw"
 local SPANS, THICK = 12, 1.4 -- pieces of a bridge; how high its deck lies over the foot of a piece
 local PEG, STILL = 14, 2 -- studs from the washing line; seconds she stands before the dominoes look out by themselves
-local RANCH = 48 -- studs from the middle of a ranch: inside it one is on it
 local SHOWN = 4 -- seconds the picture of a medal is held up
 
 function Press.new(ctx: any, ranches: () -> { any }, line: () -> any): any
@@ -170,7 +170,7 @@ function Press:_onRanch(at: Vector3, mine: boolean): boolean
 	for _, one in self.ranches() do
 		if (not mine or one.user == self.ctx.Player.UserId) and one.yard.plot then
 			local off = (one.yard.plot.Position - at) * Vector3.new(1, 0, 1)
-			if off.Magnitude < RANCH then
+			if off.Magnitude < HomeConfig.FENCE then
 				return true
 			end
 		end
