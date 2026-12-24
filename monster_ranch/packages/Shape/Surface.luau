@@ -19,7 +19,7 @@
 	  Trace(field)                   the line itself: { { closed, points = { { x, y, z, nx, ny, nz } } } }, for tubes,
 	                                 stitches and lamps along it
 	  Front(x, y) -> z, nx, ny, nz   the skin that faces the viewer there; Top(x, z) -> y, ...  what one stands on.
-	                                 nil beside the shape. For doors, windows, faces, flowers
+	                                 nil beside the shape. An ink line (Hull) does not count. For doors, windows, faces, flowers
 	  Near(x, y, z) -> x, y, z, nx, ny, nz       the nearest point of the skin and its normal
 	  Shape.along(loop, spacing)     even steps along such a line: { x, y, z, nx, ny, nz, tx, ty, tz }
 	  Spots(count, seed, { apart, where })     places spread over the skin: { x, y, z, nx, ny, nz, colour }
@@ -624,7 +624,8 @@ return function(Shape: Any)
 		return out
 	end
 
-	-- The outermost skin on a line along the third axis, at (u, v) on the other two.
+	-- The outermost skin on a line along the third axis, at (u, v) on the other two. An ink line round it (Hull) is that skin inside out:
+	-- what faces away counts only where nothing faces the viewer.
 	local function outermost(
 		self: Any,
 		U: { number },
@@ -634,7 +635,7 @@ return function(Shape: Any)
 		v: number
 	): (number?, number)
 		local f = self.f
-		local best, at = nil, 0
+		local best, at, toward = nil, 0, false
 		for i = 1, #f, 3 do
 			local a, b, c = f[i], f[i + 1], f[i + 2]
 			local au, av, bu, bv, cu, cv = U[a] - u, V[a] - v, U[b] - u, V[b] - v, U[c] - u, V[c] - v
@@ -642,8 +643,9 @@ return function(Shape: Any)
 			local sum = p + q + r
 			if (p >= 0 and q >= 0 and r >= 0 or p <= 0 and q <= 0 and r <= 0) and math.abs(sum) > 1e-12 then
 				local w = (W[a] * p + W[b] * q + W[c] * r) / sum
-				if best == nil or w > best then
-					best, at = w, i
+				local faces = sum > 0
+				if best == nil or (if faces == toward then w > best else faces) then
+					best, at, toward = w, i, faces
 				end
 			end
 		end

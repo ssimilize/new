@@ -357,6 +357,11 @@ return function(t)
 			expect(nz).toBeNear(0.8, 0.1)
 			expect((ball:Top(0, 3))).toBeNear(9, 0.1)
 			expect((ball:Front(20, 5))).toBeNil()
+			local inked = ball:Clone():Hull(0.5, 0)
+			local iz, _, _, inz = inked:Front(3, 5) -- the skin, not the ink line around it
+			expect(iz).toBeNear(4, 0.1)
+			expect(inz).toBeNear(0.8, 0.1)
+			expect((inked:Top(0, 3))).toBeNear(9, 0.1)
 		end)
 
 		it("finds the nearest skin from inside and outside", function()

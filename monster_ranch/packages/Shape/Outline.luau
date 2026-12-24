@@ -109,7 +109,7 @@ function Outline.heart(size: number, points: number?): Line
 end
 
 function Outline.leaf(length: number, width: number, points: number?): Line
-	local count = points or 7
+	local count = math.max(points or 7, 2) -- with one step it would have no width
 	local line = {}
 	for index = 0, count do
 		local t = index / count
