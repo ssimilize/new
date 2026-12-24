@@ -30,6 +30,9 @@
 				"Chain": {
 					"$path": "systems/chain/src/shared"
 				},
+				"Clouds": {
+					"$path": "systems/clouds/src/shared"
+				},
 				"Decor": {
 					"$path": "systems/decor/src/shared"
 				},
@@ -159,6 +162,9 @@
 				"Together": {
 					"$path": "systems/together/src/shared"
 				},
+				"Toon": {
+					"$path": "systems/toon/src/shared"
+				},
 				"Toys": {
 					"$path": "systems/toys/src/shared"
 				},
@@ -269,6 +275,9 @@
 				"Chain": {
 					"$path": "systems/chain/src/server"
 				},
+				"Clouds": {
+					"$path": "systems/clouds/src/server"
+				},
 				"Dew": {
 					"$path": "systems/dew/src/server"
 				},
@@ -335,6 +344,9 @@
 				"Things": {
 					"$path": "systems/things/src/server"
 				},
+				"Toon": {
+					"$path": "systems/toon/src/server"
+				},
 				"Village": {
 					"$path": "systems/village/src/server"
 				},
@@ -373,6 +385,9 @@
 					},
 					"Chain": {
 						"$path": "systems/chain/src/client"
+					},
+					"Clouds": {
+						"$path": "systems/clouds/src/client"
 					},
 					"Dew": {
 						"$path": "systems/dew/src/client"
@@ -439,6 +454,9 @@
 					},
 					"Tasks": {
 						"$path": "systems/tasks/src/client"
+					},
+					"Toon": {
+						"$path": "systems/toon/src/client"
 					},
 					"Village": {
 						"$path": "systems/village/src/client"

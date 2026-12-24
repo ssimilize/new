@@ -1,0 +1,19 @@
+{
+	"id": "clouds",
+	"name": "Clouds",
+	"purpose": "Whoever is as big as a hill plays with the clouds like wool, soaks one and wrings it out: four minutes of weather for a whole land.",
+	"lane": "tools",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["big", "mount", "land", "bag"],
+	"api": [
+		"Server Clouds:Rain(land, coat, by?, seconds?)",
+		"Server Clouds:Made(player)",
+		"Server Clouds:Thank(maker, player)",
+		"Client Clouds:Near()"
+	],
+	"events": ["Actions Bat Take Wring Drop", "Events Wrung Heart", "Topics Rain Made Shower Thanked"],
+	"extension_points": ["content/Skies: a new weather is a row"],
+	"status": "building",
+	"budget": { "luau_heap_mb": 1, "instances": 200 }
+}

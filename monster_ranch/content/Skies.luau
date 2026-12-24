@@ -1,0 +1,117 @@
+--!strict
+--[[
+	Skies: what a cloud can be soaked in (design/wild/CLOUDS.md). A new weather is a row here and needs no code.
+
+	  coat    what it rains (content/Coats)
+	  how     water  she stands in water with it              light  she stands still and holds it up, within `hours`
+	          hill   on the back of a sleeping Hill           smoke  in the smoke of a camp        bloom  in a field of blossoms
+	          hit    a white one is batted into a white one   taps   kept in the air, within `hours`: three taps
+	          mix    a full one is batted into another full one
+	  hours   { { from, to } } of the 24 of the land, to > from; none: always
+	  dye     bottom, middle, top: so the colour stands in it when it is full
+	  says    the last page of the book, once she has made it
+
+	Of several that fit at the same time the first in this list counts.
+]]
+
+local function rgb(hex: number): Color3
+	return Color3.fromRGB(hex // 65536, hex // 256 % 256, hex % 256)
+end
+
+export type Sky = {
+	coat: string,
+	how: string,
+	hours: { { number } }?,
+	dye: { Color3 },
+	says: string,
+}
+
+local List: { Sky } = {
+	{
+		coat = "frost",
+		how = "hill",
+		dye = { rgb(0x8FD8FF), rgb(0xBFEBFF), rgb(0xF2FCFF) },
+		says = "Up on a sleeping Hill it is cold",
+	},
+	{
+		coat = "ember",
+		how = "smoke",
+		dye = { rgb(0xFF5A2E), rgb(0xE8743C), rgb(0x8A5148) },
+		says = "Held into the smoke of a camp",
+	},
+	{
+		coat = "candy",
+		how = "bloom",
+		dye = { rgb(0xFF7FC0), rgb(0xFF9FD0), rgb(0xA8FFDC) },
+		says = "Rolled through a field of blossoms",
+	},
+	{
+		coat = "rainbow",
+		how = "water",
+		hours = { { 5, 19.8 } },
+		dye = { rgb(0xFF6B8A), rgb(0xFFD84D), rgb(0x5CC8FF) },
+		says = "Soaked in the lake by day",
+	},
+	{
+		coat = "golden",
+		how = "light",
+		hours = { { 6, 8 }, { 17, 19 } },
+		dye = { rgb(0xFFB020), rgb(0xFFC93C), rgb(0xFFE88A) },
+		says = "Held up against the low sun",
+	},
+	{
+		coat = "shadow",
+		how = "light",
+		hours = { { 11, 13 } },
+		dye = { rgb(0x2B2340), rgb(0x4A3B72), rgb(0x8F63D8) },
+		says = "Held up against the sun at noon",
+	},
+	{
+		coat = "aurora",
+		how = "light",
+		hours = { { 22, 24 }, { 0, 2 } },
+		dye = { rgb(0x36D6A0), rgb(0x4FE8B5), rgb(0xB18CFF) },
+		says = "Held up against the moon",
+	},
+	{
+		coat = "thunder",
+		how = "hit",
+		dye = { rgb(0x3E3A78), rgb(0x5B55A6), rgb(0x8A7BE8) },
+		says = "One white cloud batted into another",
+	},
+	{
+		coat = "comet",
+		how = "taps",
+		hours = { { 20, 24 }, { 0, 5 } },
+		dye = { rgb(0xFFB347), rgb(0x3D5BFF), rgb(0x2636B0) },
+		says = "Kept in the air at night, three taps",
+	},
+	{
+		coat = "prism",
+		how = "mix",
+		dye = { rgb(0xC49BFF), rgb(0x9FF5FF), rgb(0xFFF3A8) },
+		says = "Two weathers batted into each other",
+	},
+}
+
+local ByCoat: { [string]: Sky } = {}
+for _, sky in List do
+	ByCoat[sky.coat] = sky
+end
+
+return {
+	List = List,
+	ByCoat = ByCoat,
+	-- One field of blossoms in each land, from its middle: x, z, how far it reaches.
+	BLOOMS = {
+		toon = { x = -250, z = 90, r = 70 },
+		plush = { x = 210, z = 240, r = 70 },
+		jelly = { x = 260, z = -230, r = 70 },
+	} :: { [string]: { x: number, z: number, r: number } },
+	-- What the Hills of a land wring out after their gong, one after the other (the third first evening: gold).
+	HILLS = {
+		toon = { "golden", "thunder", "rainbow" },
+		plush = { "frost", "shadow", "aurora" },
+		jelly = { "candy", "comet", "ember" },
+	} :: { [string]: { string } },
+}

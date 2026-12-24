@@ -67,6 +67,7 @@ local ONLY: { [string]: { string } } = {
 		"Bag",
 		"Big",
 		"Chain",
+		"Clouds",
 		"Dreams",
 		"Folk",
 		"Friends",
