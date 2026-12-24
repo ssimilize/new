@@ -2,7 +2,6 @@
 -- python tools/shot.py clouds/wool --size 568x320 --scale 1 --strip 4
 return function(s)
 	local replicated = game:GetService("ReplicatedStorage")
-	local Sky = require(replicated.Systems.Clouds.Sky)
 	local Config = require(replicated.Systems.Clouds.Config)
 	local X, Z = 60, 180 -- a free meadow
 	local c, h, player = s:Play({
@@ -73,7 +72,6 @@ return function(s)
 		one.x, one.z, one.at = X - 90 + index * 70 - 50, Z - 420, server._now()
 		h.kernel.State:FlushAll()
 	end
-	assert(Sky)
 	s:Step(1)
 	look({ -10, 125, -250 }, { -10, 128, -420 }, 62)
 	shot("ink, cotton, jelly")

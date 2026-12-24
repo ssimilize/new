@@ -352,14 +352,17 @@ The first friend's Hill of a land: `Big:Grant(player, land)`. Pays by help: righ
 Depends on big, mount, land. Rows in `content/Skies.luau`: where a cloud fills, with what, which coat it rains. Its page: `CLOUDS.md`. Must not dress anybody, pay for a win or start a fight: it says what the
 weather is, `wild` puts it on, `friends` keeps it.
 ```
-Actions  Bat { id, x, z } 2     Take { id } 1     Wring {} 1     Drop {} 1        only from a hill with a rider, 70 studs from the cloud
-Topics   Rain nil { land, coat, by = { user }, till }      a cloud was wrung out, or a Hill did it 90 s after it got up
+Actions  Bat { id, x, z -1..1 the way } 2     Take { id } 1     Wring {} 1 -> { stars }     Drop {} 1        only on a hill, 70 studs from the cloud, flat, from her head
+Events   Wrung { id, land, coat | false, x, z } to all     Heart { from, to, coat } to the maker and to her who thanks
+Topics   Rain nil { land, coat, by = { userId }, till, x, z }      a cloud was wrung out, or a Hill did it 90 s after it got up
          Made player { coat, first = boolean }              for story, dew, folk
-G  clouds = { [id] = { land, x, z, high, coat = false | coat, full 0..1, by = false | user, rest = false | till } }     three a land that is open
-P  made = { [coat] = count }     thanks = 0 (whoever won a friend in her weather thanked her; 20 stars each, ten a weather at most)
-Server   Rain(land, coat, by?, seconds?) -> boolean   the ONE door to a made weather: it calls `Land:SetWeather`, keeps the rest of 240 s a land, two hills on one cloud = 480 s
-         Made(player) -> { [coat] = count }     Thank(maker, player)      friends calls it when somebody joins in a weather that has a maker
-Client   Near() -> id | nil      the cloud one could take now (hud asks for its prompt)
+         Shower player { land, x, z }                       a white one: what lies under it is wet            Thanked player { n }
+G  clouds = { [id] = { land, x, z, at, path = false | { { x, z } }, hop, coat = false | coat, full 0..1, since = false | unix: it drinks, by = false | { userId } } }     three a land that is open
+   rain = { [land] = { coat, at, till, x, z, by } }     where and when a front began: for whoever paints it or dresses somebody
+P  made = { [coat] = count }     thanks     paid = { [land] = day }
+Server   Rain(land, coat, by = { player }?, seconds?, at = { x, z }?) -> boolean, why   the ONE door to a made weather: it calls `Land:SetWeather`, keeps the rest of 240 s a land, two hills on one cloud = 480 s
+         Busy(land) -> unix | nil     Made(player) -> { [coat] = count }     Maker(land) -> player | nil     Thank(maker, player) -> boolean      friends calls it when somebody joins in a weather that has a maker
+Client   Near() -> id | nil      the cloud one could take now     Held() -> id | nil     Where(id) -> Vector3 | nil
 ```
 Weather belongs to the server's `land`: `Land.Weather { land, coat, till, by }`. **Under a great weather** (one of the ten) the wild ones of that land wear its coat: the front runs over the land in 8 s from where it began, member by member
 (wild); a fight begun in it ends in it; whoever joins keeps the coat (friends). The sky's own great weathers do the same. Cheat: `Wring` from afar or without a full cloud: held against mount's place and `full` on the server. Budget 1 MB, 200 instances.
