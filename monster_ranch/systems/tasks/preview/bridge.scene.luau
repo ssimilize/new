@@ -2,10 +2,10 @@
 -- Another crew: SEED below.
 return function(s)
 	local Film = require("../tests/Film")
-	local f = Film.new(s, { task = "sheep_bridge", at = { -24, -22 }, turn = -0.6, size = 1, lights = 3 })
+	local f = Film.new(s, { task = "sheep_bridge", at = { -14, 36 }, size = 1, lights = 3 })
 	local c = f.real.c
 	s:Shot("riding up to it")
-	f:Look({ -46, 20, -44 }, { 0, 3, 0 })
+	f:Look({ 34, 24, 46 }, { 0, 3, 0 }) -- from the south: the paw of the dog lies in the north
 	s:Step(3)
 	s:Shot("a queue that looks down")
 	f:Ask()
@@ -51,5 +51,6 @@ return function(s)
 		end
 	end
 	s:Step(1.2)
+	f:Look({ 34, 24, 46 }, { 0, 6, 0 })
 	s:Shot("all across")
 end

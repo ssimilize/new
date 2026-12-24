@@ -24,6 +24,7 @@
 	  Begin(shelf, place, now, player) -> answer      Act(shelf, place, now, player, what, n) -> answer
 	  Tick(shelf, place, now, seconds)           five times a second while a player is within Config.LOOK
 	  Idle(shelf, place, now)                    instead of Tick while nobody is there
+	  Sized(shelf, place, now, player, mine, size)      what she rides has changed its size while she is in it
 	  Left(shelf, place, now, player)            she goes away in the middle of it; the shelf has freed her already
 	  Hint(shelf, place, now, player, mine)      see Tasks:Hint
 	Its shelf: Big Mount Land Friends Wild; All() -> open; Now() Fail(text) Size(player) Height(x, z) Player(user) Stuff(place) Casts(place)
@@ -406,6 +407,14 @@ function Tasks.Init(context)
 			till = ctx:Exact() + Config.CAST,
 			user = player and player.UserId,
 		})
+	end)
+
+	ctx.Bus:Subscribe("Big.Sized", function(player, news)
+		local this = player and shelf.Mine(player)
+		local kind = this and kinds[this.kind]
+		if kind and kind.Sized and news.size ~= news.was and news.key == shelf.Mount:Lead(player) then
+			kind.Sized(shelf, places[this.task], ctx:Global().open[this.task].now, player, this, news.size)
+		end
 	end)
 
 	ctx.Net:Handle("Begin", function(player, args)

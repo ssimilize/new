@@ -20,6 +20,7 @@ local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Lands = require(ReplicatedStorage.Content.Lands)
 
 local Boo = require(script.Boo)
+local Tug = require(script.Tug)
 
 local SEE, GONE = 420, 500 -- studs at which something is built, and taken away again
 
@@ -168,6 +169,7 @@ function Tasks.Init(context)
 	end)
 
 	Boo.Init(ctx, shelf)
+	Tug.Init(ctx, shelf, places)
 	local wait = 0
 	ctx:OnStep(function(real: number)
 		wait -= real

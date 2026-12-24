@@ -3,7 +3,9 @@
 		local f = Film.new(s, { task, at = { right, ahead }, turn?, size, lights?, sight? = studs of ground around, wild? = with wild ones })
 		f:Go(right, ahead, turn?)   f:Size(size)   f:Slide(key, size)   f:Ask()   f:Now() -> open[task].now   f:View()
 		f:Look({ right, up, ahead }, { right, up, ahead }, fov?)   from outside      f:Eyes()   as the player sees it
-	All places in the frame of the task, up from its ground.
+		f:Live(seconds)                    instead of s:Step where wild ones are in the picture
+	All places in the frame of the task, up from its ground. Without a turn she looks at the middle of the place; turn 0 looks where its
+	front looks. The things of the kit are here before the film starts: on a real server they are baked long before anybody comes.
 ]]
 local Real = require("./Real")
 
@@ -11,6 +13,7 @@ local Film = {}
 Film.__index = Film
 
 local TILE = 128
+local BAKED = 40 -- seconds of the scene at most until every thing is there
 
 function Film.new(s: any, options: any): any
 	local server, client = table.clone(Real.SERVER), table.clone(Real.CLIENT)
@@ -46,7 +49,32 @@ function Film.new(s: any, options: any): any
 	self:Go(options.at[1], options.at[2], options.turn)
 	self:Size(options.size)
 	s:Step(2)
+	self:_baked()
 	return self
+end
+
+function Film:_baked()
+	local Kit, names = self.s.Core.World.Kit, {}
+	for _, name in Kit:Names() do
+		if string.find(name, "/task_", 1, true) then
+			table.insert(names, name)
+		end
+	end
+	for _ = 1, BAKED * 2 do
+		if Kit:Expect(names, 900) and Kit:Plain() == 0 then
+			return
+		end
+		self.s:Step(0.5)
+	end
+	print("film: still plain", Kit:Plain())
+end
+
+-- At the true beat of the server: wild ones fall silent and vanish when it ticks once a second, as it does in the picture tool.
+function Film:Live(seconds: number)
+	for _ = 1, math.round(seconds * 30) do
+		self.s:Step(1 / 30)
+		self.real.h.adapters._step()
+	end
 end
 
 function Film:Now(): any
@@ -57,10 +85,10 @@ function Film:View(): any
 	return self.real:View(self.task)
 end
 
--- turn: 0 looks where the front of the place looks
 function Film:Go(right: number, ahead: number, turn: number?)
 	local x, z = self.Fit.out(self.place, right, ahead)
-	self.real:Go(x, z, (self.place.turn or 0) + (turn or 0) + math.pi)
+	local way = turn or math.atan2(-right, if ahead == 0 then -1 else -ahead)
+	self.real:Go(x, z, (self.place.turn or 0) + way + math.pi)
 end
 
 function Film:Size(size: number)

@@ -1,7 +1,7 @@
 -- The race: its start, and the hoops as one comes to them. python tools/shot.py tasks/race --strip 2 --size 568x320
 return function(s)
 	local Film = require("../tests/Film")
-	local f = Film.new(s, { task = "round_dog", at = { 4, 16 }, turn = 0, size = 1, lights = 3, sight = 320 })
+	local f = Film.new(s, { task = "round_dog", at = { 6, 34 }, size = 1, lights = 3, sight = 320 })
 	s:Shot("the snail with the flag")
 	f:Ask()
 	s:Step(1.2)

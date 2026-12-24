@@ -41,7 +41,7 @@ export type Place = {
 	who: string?,
 	bare: boolean?, -- the land has built what it stands on, the kind brings only its actors
 	out: { number }?, -- a hole that comes out somewhere else: x, z
-	way: { { number } }?, -- a race: where its gates may stand, in order; a trail: where prints may lie; a herd: its pens
+	way: { { number } }?, -- a race: where its gates may stand, in order; a trail: where prints may lie; a herd: its pens; a dash: hiding places
 	beds: { { number } }?, -- where a bed can stand
 	later: boolean?, -- nobody has given it a face yet: it does not open
 }
@@ -149,6 +149,26 @@ return {
 			stars = 135,
 			twelfths = 2,
 			memory = "race",
+		},
+		copy = {
+			module = "Copy",
+			icon = "music",
+			length = "short",
+			mood = "wild",
+			seconds = 15,
+			stars = 60,
+			twelfths = 2,
+		},
+		dash = {
+			module = "Dash",
+			icon = "bag",
+			length = "short",
+			mood = "wild",
+			seconds = 8,
+			stars = 135,
+			twelfths = 2,
+			stuff = 3,
+			rest = 120,
 		},
 		gap = {
 			module = "Problem",
@@ -342,6 +362,27 @@ return {
 					{ 340, -200 },
 				},
 			},
+			{ id = "three_rocks", kind = "copy", x = 320, z = -360, turn = -0.75, wide = 20 },
+			{
+				id = "runaway_sack",
+				kind = "dash",
+				x = -440,
+				z = 240,
+				way = {
+					{ -360, 160 },
+					{ -400, 80 },
+					{ -480, 10 },
+					{ -480, 160 },
+					{ -320, 220 },
+					{ -360, 280 },
+					{ -440, 330 },
+					{ -320, 330 },
+					{ -400, 400 },
+					{ -300, 400 },
+					{ -520, 290 },
+					{ -520, 90 },
+				},
+			},
 			{ id = "mouse_house", kind = "keyhole", x = -204, z = -326, turn = 3.6 },
 			{ id = "street_look", kind = "lookout", x = -418, z = -376, turn = 0.9 },
 			{ id = "under_the_dog", kind = "hole", x = -153, z = 33, turn = 1.65 },
@@ -357,7 +398,6 @@ return {
 					{ 225, 325 },
 					{ 265, 235 },
 					{ 302, 110 },
-					{ 300, 30 },
 					{ 275, -40 },
 					{ 285, -165 },
 					{ 170, -255 },

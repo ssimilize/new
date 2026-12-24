@@ -48,7 +48,6 @@ return {
 		tunnel:Split(function(x, y, z)
 			return math.sin(y * 1.1 + math.sin(z * 0.3 + x * 0.2) * 1.4) - 0.72
 		end, PALE)
-		tunnel:Flip()
 		tunnel:Add(
 			Shape.box(Vector3.new(W + 2, 1, L + 1), { colour = DEEP }):Split(function(x, _, z)
 				return 4.6 + math.sin(z * 0.4) - math.abs(x)

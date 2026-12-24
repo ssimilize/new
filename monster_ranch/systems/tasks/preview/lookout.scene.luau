@@ -1,15 +1,14 @@
 -- The look-out: painted feet, the view from the head, a find. python tools/shot.py tasks/lookout --strip 3 --size 568x320
 return function(s)
 	local Film = require("../tests/Film")
-	local f =
-		Film.new(s, { task = "street_look", at = { 0, 30 }, turn = 0.4, size = 1, lights = 8, sight = 560 })
-	f:Look({ -44, 34, 62 }, { 4, 3, 0 }, 58)
+	local f = Film.new(s, { task = "street_look", at = { 0, 48 }, size = 1, lights = 8, sight = 560 })
+	f:Look({ -30, 40, 74 }, { 8, 3, 0 }, 58)
 	s:Step(1.5)
 	s:Shot("whose feet are these")
 	f:Size(3)
 	f:Go(0, 0)
 	s:Step(1)
-	f:Look({ -120, 60, 190 }, { 0, 42, 0 }, 58)
+	f:Look({ -170, 90, 250 }, { 0, 44, 0 }, 58)
 	s:Shot("mine")
 	f:Eyes()
 	f:Ask()

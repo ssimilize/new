@@ -14,6 +14,7 @@ local V, CF = Vector3.new, CFrame.new
 local WIDE, CLOSE = 64, 40 -- the lens, and when something is in the middle
 local MIDDLE = math.rad(13) -- so near to the middle one sees what it is
 local TAP = 46 -- thumb pixels around a glitter that count
+local RISE = 0.6 -- seconds until the picture is in her head
 local LOW, HIGH = math.rad(-38), math.rad(4)
 
 local LookOut = {}
@@ -52,7 +53,7 @@ function LookOut:_open(this: any)
 	local shelf, ctx = self.shelf, self.shelf.ctx
 	shelf.Mount:Take("task")
 	self.up, self.turn, self.tilt, self.lens = true, self.place.turn or 0, math.rad(-12), WIDE
-	self.found, self.sights = 0, {}
+	self.found, self.sights, self.rise = 0, {}, 0
 	self.count = Count.new(ctx, "camera", Pick.FINDS)
 	for n, sight in this.sights do
 		local at = V(sight.x, shelf.Ground(sight.x, sight.z) + sight.up, sight.z)
@@ -105,6 +106,24 @@ function LookOut:_open(this: any)
 			return CF(eye) * look * CF(0, 0, -26), self.lens
 		end,
 	})
+end
+
+-- One looks out of her eyes, so she and who rides on her are not in the picture: only here, everybody else sees them stand.
+function LookOut:_gone(on: boolean)
+	local ctx = self.shelf.ctx
+	local body = self.shelf.Mount:Body()
+	if body then
+		for _, part in body.model:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.LocalTransparencyModifier = if on then 1 else 0
+			end
+		end
+	end
+	local Hero = ctx:Get("Hero")
+	local walker = Hero and Hero:Of(ctx.Player.UserId)
+	if walker then
+		walker.Hero:Show(if on then 0 else 1)
+	end
 end
 
 -- What is in the middle of the picture: its row, or nil.
@@ -201,6 +220,7 @@ function LookOut:_close()
 	self.up = false
 	self:_name(nil)
 	self.stop()
+	self:_gone(false)
 	self.film:Release(1.1)
 	self.count:Destroy()
 	self.ghost:Hide()
@@ -214,6 +234,7 @@ end
 
 function LookOut:Step(dt: number)
 	self.time += dt
+	local time = self.time
 	local this = self:_mine()
 	if this and not self.up then
 		self:_open(this)
@@ -228,6 +249,12 @@ function LookOut:Step(dt: number)
 	local hop = if near then math.abs(math.sin(self.time * 5)) * 0.8 else 0
 	self.mouse:PivotTo(self.stand * CF(0, hop, 0) * CFrame.Angles(lean, 0, 0))
 	if self.up then
+		-- when the picture has arrived up there; again and again, for her coat may just have come from the server
+		self.rise = (self.rise or 0) + dt
+		if self.rise > RISE and time - (self.gone or -9) > 0.3 then
+			self.gone = time
+			self:_gone(true)
+		end
 		self:_name(self:_nearest())
 		local view = Workspace.CurrentCamera.ViewportSize
 		if not self.used then

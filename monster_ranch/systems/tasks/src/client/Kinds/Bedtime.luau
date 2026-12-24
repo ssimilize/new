@@ -16,6 +16,7 @@ local V, CF, TURN = Vector3.new, CFrame.new, CFrame.Angles
 local FLY = 0.5 -- seconds from one place to the next
 local HINT = 70 -- studs from which the white hand shows how
 local HIGH = 6 -- studs of the mattress
+local TUCKED = CF(0, 7, 11) * TURN(0, math.pi, 0) * TURN(1.3, 0, 0) -- on its back, its head on the pillow
 
 local Bedtime = {}
 Bedtime.__index = Bedtime
@@ -35,6 +36,7 @@ function Bedtime.new(shelf: any, place: any, state: any)
 	bubble.Anchored, bubble.CanCollide, bubble.CanQuery, bubble.CanTouch = true, false, false, false
 	bubble.CastShadow, bubble.Parent = false, workspace
 	self.bubble = bubble
+	shelf.Kit:Expect("toon/task_blanket")
 	self:Show(state)
 	return self
 end
@@ -92,10 +94,10 @@ function Bedtime:_home(): CFrame
 	if self.at == "back" then
 		local body = self.shelf.Mount:Body(self.user)
 		if body then
-			return body:Anchor("back").WorldCFrame * TURN(0, math.pi / 2, math.sin(self.time * 5) * 0.05)
+			return body:Anchor("head").WorldCFrame * TURN(0, math.pi / 2, math.sin(self.time * 5) * 0.05)
 		end
 	elseif self.at == "bed" or self.at == "home" then
-		return self.lies * CF(0, HIGH, 0) * TURN(0, math.pi, 0)
+		return self.lies * CF(0, HIGH, 0) * TUCKED
 	end
 	return CF(self.x, self.shelf.Ground(self.x, self.z), self.z) * TURN(0, self.plan.turn, 0)
 end

@@ -1,7 +1,7 @@
 -- Bedtime: the sleeper on the road, on my back, in its bed. python tools/shot.py tasks/bedtime --strip 2 --size 568x320
 return function(s)
 	local Film = require("../tests/Film")
-	local f = Film.new(s, { task = "snore", at = { 6, 62 }, size = 1, lights = 3, sight = 300 })
+	local f = Film.new(s, { task = "snore", at = { 10, 78 }, size = 1, lights = 3, sight = 300 })
 	s:Step(3)
 	s:Shot("somebody lies in the road")
 	f:Look({ 30, 14, 44 }, { 0, 8, 4 }, 60)

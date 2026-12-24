@@ -22,6 +22,7 @@ function Race.new(shelf: any, place: any, state: any)
 	self.frame = CF(place.x, shelf.Ground(place.x, place.z), place.z) * TURN(0, turn, 0)
 	self.snail =
 		shelf.Kit:Put("toon/task_snail", self.frame * CF(-7, 0, 0) * TURN(0, 0.5, 0), { scale = 0.8 })
+	shelf.Kit:Expect("toon/task_hoop")
 	self.flag = shelf.Kit:Put("toon/task_flag", self.frame * CF(-3.5, 0, 0))
 	return self
 end
