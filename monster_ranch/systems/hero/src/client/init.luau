@@ -35,6 +35,7 @@ local Saddle = require(script.Saddle)
 local Tools = require(script.Tools)
 local Wheel = require(script.Wheel)
 
+local MEETS = { 13, 24, 48, 140 } -- studs, by the larger one of two monsters: kitten (or on foot), horse, house, hill
 local CHANGES = 2 -- seconds: others may change their clothes as fast as they like, here it is every so often at most
 
 local System = { Name = "Hero" } :: any
@@ -52,7 +53,8 @@ local tools: any
 local ringside: ((number) -> ())?
 local around: ((number) -> ())?
 local wheel: any
-local met: { [Player]: number } = {} -- when she last waved to somebody
+local met: { [Player]: number } = {} -- before this moment she does not wave to them again
+local greeted = 0 -- and to nobody: in a crowd she has other things to do
 local dancing = 0 -- until the pets around are asked again
 local lent = false -- a film shows me with a figure of its own
 local waited = 0 -- how long my character has been there without a hero, in the first seconds of the game
@@ -240,23 +242,47 @@ local function meet(player: Player)
 	end
 end
 
--- Two heroes who meet greet each other, once in a while.
+-- Two heroes who meet greet each other, once in a while: on foot, and from the backs of their monsters, which see each other from
+-- further away the larger they are. Both wave here; on the other screen both do as well, nobody has to be told.
+local function size(walker: any): number
+	local how = walker:Carried()
+	return if how and how.ride then how.ride.size + 1 else 1
+end
+local function free(walker: any): boolean
+	return walker.Hero:Ready()
+		and not walker:Shows()
+		and not walker.Hero:Deeds()
+		and not walker.Stance
+		and (walker.Doing == "stand" or walker:Riding())
+end
 local function greet(now: number)
 	local mine = walkers[ctx.Player]
-	if not mine or mine.Doing ~= "stand" or not mine.Hero:Ready() then
+	if now < greeted or not mine or not free(mine) then
 		return
 	end
 	local here = mine.Hero:Feet()
 	for player, walker in walkers do
-		if player ~= ctx.Player and now > (met[player] or 0) and walker.Hero:Ready() then
+		if player ~= ctx.Player and now > (met[player] or 0) and free(walker) then
 			local way = walker.Hero:Feet().Position - here.Position
-			if way.Magnitude < 13 and way.Unit:Dot(here.LookVector) > 0.2 then
-				met[player] = now + 90
-				local function head()
-					return if walker.Hero._gone then nil else walker.Hero:Head().Position
+			if
+				way.Magnitude < MEETS[math.max(size(mine), size(walker))]
+				and way.Magnitude > 0.1
+				and way.Unit:Dot(here.LookVector) > 0.2
+			then
+				met[player], greeted = now + 90, now + 8
+				local function face(of: any): () -> Vector3?
+					return function()
+						return if of.Hero._gone then nil else of.Hero:Head().Position
+					end
 				end
-				mine.Mind:Notice(head, 2.6, 0.7)
+				mine.Mind:Notice(face(walker), 2.6, 0.7)
 				mine:Pose("hello")
+				task.delay(0.55, function()
+					if walkers[player] == walker and not walker.Hero._gone and free(walker) then
+						walker.Mind:Notice(face(mine), 2.4, 0.7)
+						walker:Pose("hello")
+					end
+				end)
 				return
 			end
 		end

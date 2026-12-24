@@ -7,19 +7,33 @@ return function(t)
 	local function bench()
 		local h = t.TestKernel.new({ systems = {} })
 		local c = t.ClientHarness.new(h, h:Join(), { clients = { "hero" } })
-		local b: any = { c = c, looks = {}, sewn = {}, gone = {}, made = 0 }
+		local b: any = { c = c, looks = {}, sewn = {}, gone = {}, made = 0, walkers = {}, did = {} }
 		c:require(c.core.Hero).Walker = function(options)
 			b.made += 1
 			local walker = {
 				Hero = {
 					_mover = {},
 					Ready = function()
-						return false
+						return b.at ~= nil
 					end,
+					Feet = function()
+						return b.at[options.character]
+					end,
+					Head = function()
+						return b.at[options.character]
+					end,
+					Deeds = function() end,
 				},
-				Mind = {},
+				Mind = {
+					Notice = function() end,
+				},
+				Doing = "stand",
 				character = options.character,
 			}
+			b.walkers[options.character] = walker
+			function walker:Pose(name)
+				table.insert(b.did, { if options.own then "me" else "guest", name })
+			end
 			function walker:Look(wears)
 				table.insert(b.sewn, wears.code)
 			end
@@ -86,6 +100,44 @@ return function(t)
 			expect(bin:Count()).toBe(before)
 			expect(b.c:Problems()).toEqual({})
 		end)
+
+		it(
+			"greets whoever comes near, on foot and from the back of a monster, and not again at once",
+			function()
+				local b = bench()
+				local CF = b.c.globals.CFrame
+				local guest = b.join(501)
+				local me, other = b.c.character, guest.Character
+				-- Twenty studs before me: too far for two on foot.
+				b.at = { [me] = CF.new(0, 0, 0), [other] = CF.new(0, 0, -20) }
+				b.c:Advance(3)
+				expect(b.did).toEqual({})
+				-- On a horse one sees the other from there. Both wave, the other one a moment later.
+				b.walkers[me].Doing = "horsesit"
+				b.walkers[me].Riding = function()
+					return true
+				end
+				b.walkers[me].Carried = function()
+					return { ride = { size = 1, critter = {} } }
+				end
+				b.c:Advance(3)
+				expect(b.did).toEqual({ { "me", "hello" }, { "guest", "hello" } })
+				b.c:Advance(30)
+				expect(#b.did).toBe(2)
+				b.c:Advance(70)
+				expect(#b.did).toBe(4)
+				-- Behind her back, or busy: nothing.
+				b.at[other] = CF.new(0, 0, 20)
+				b.c:Advance(100)
+				b.at[other] = CF.new(0, 0, -20)
+				b.walkers[me].Shows = function()
+					return true
+				end
+				b.c:Advance(100)
+				expect(#b.did).toBe(4)
+				expect(b.c:Problems()).toEqual({})
+			end
+		)
 
 		it("sews for others every other second, the last ones they put on, and mine at once", function()
 			local b = bench()
