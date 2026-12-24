@@ -22,6 +22,7 @@ local DUSK = 19.6
 local EYE =
 	{ Vector3.new(0, 54, 92), Vector3.new(0, 54, 92), Vector3.new(0, 66, 112), Vector3.new(0, 118, 196) } -- by the largest at work
 local LOOK = { 5, 5, 11, 40 }
+local LIGHTS = 12 -- balls that are drawn, two rows of six
 
 function Evening.new(ctx: any, yard: any, crew: any, thoughts: any): any
 	return setmetatable({
@@ -102,6 +103,47 @@ function Evening:Size(place: string): number
 	return self.wish[place] or sent and sent.size or row and row.size or 0
 end
 
+-- Under the ranch at dusk: the lights of the home nobody uses, and the moon. B on a pad is the moon as well.
+function Evening:_tray(): () -> ()
+	local ctx = self.ctx
+	local Make, Hud = ctx.UI.Make, ctx:Get("Hud")
+	local Kit = Hud.Kit
+	local function night()
+		self:Close(true)
+	end
+	return Hud:Put("tray", function()
+		local free = ctx:Use("session.Home.free")
+		local children: { any } = {}
+		for n = 1, LIGHTS do
+			children[n] = Kit.Bead({
+				Name = "Light" .. n,
+				Size = 14,
+				Free = true,
+				Position = UDim2.fromOffset(((n - 1) % 6) * 19, (n - 1) // 6 * 20 + 12),
+				Visible = function()
+					return (free() or 0) >= n
+				end,
+			})
+		end
+		table.insert(
+			children,
+			Kit.Button({
+				Name = "WorkGoodNight",
+				Icon = "moon",
+				Tone = "main",
+				Position = UDim2.fromOffset(126, 0),
+				Do = night,
+			})
+		)
+		return Make("Frame", {
+			Name = "WorkEvening",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(186, 58),
+			Children = children,
+		})
+	end, { Back = night })
+end
+
 function Evening:Open()
 	if self.On then
 		return
@@ -113,7 +155,8 @@ function Evening:Open()
 	if Mount then
 		Mount:Take("evening")
 	end
-	ctx.UI.Hud:Only("evening", { "work_evening" })
+	ctx.UI.Hud:Only("evening", {})
+	self.tray = self:_tray()
 	self.hour = if Land and Land.Hour then Land:Hour() else DUSK
 	self.dusk = 0
 	local ground = yard:Frame({ x = 0, z = 0, turn = 0 }).Position.Y
@@ -159,6 +202,7 @@ function Evening:Close(good: boolean?)
 	self.camera = nil
 	self.yard:Quiet(false)
 	ctx.UI.Hud:Only("evening", nil)
+	self.tray()
 	local Mount, Land = ctx:Get("Mount"), ctx:Get("Land")
 	if Mount then
 		Mount:Give("evening")

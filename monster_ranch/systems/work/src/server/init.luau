@@ -29,11 +29,11 @@ local Uses = require(script.Uses)
 local Work = {
 	Name = "Work",
 	Dependencies = { "Home", "Friends", "Bag", "Big", "Mount" },
-	OptionalDependencies = { "Wild", "Dew" },
+	OptionalDependencies = { "Wild", "Dew", "Land" },
 	Profile = {
 		Version = 2,
 		Default = function()
-			return { places = {}, crate = {}, line = {}, at = 0, first = true, soon = true }
+			return { places = {}, played = {}, crate = {}, line = {}, at = 0, first = true, soon = true }
 		end,
 		-- 1 had units an hour and heaps: who works where stays, the heaps become crates.
 		Migrate = function(save)
@@ -205,7 +205,12 @@ function Work.Init(context)
 	Home, Friends, Bag, Mount =
 		ctx:GetSystem("Home"), ctx:GetSystem("Friends"), ctx:GetSystem("Bag"), ctx:GetSystem("Mount")
 	ctx:Global().crews, ctx:Global().heaps, ctx:Global().lines = {}, {}, {}
-	day = Day.new(ctx, { Home = Home, Friends = Friends, Big = ctx:GetSystem("Big") })
+	day = Day.new(ctx, {
+		Home = Home,
+		Friends = Friends,
+		Big = ctx:GetSystem("Big"),
+		Land = ctx:GetSystem("Land"),
+	})
 	party = Party.new(ctx, { Home = Home, Mount = Mount, Big = ctx:GetSystem("Big") })
 	function day.Fresh(player, work)
 		if work == "party" then

@@ -49,54 +49,40 @@ function Rounds.new(ctx: any, yard: any, crew: any): any
 		slide = Live.Value(0),
 		sign = Live.Value(nil),
 	}, Rounds)
-	self.hud = Live.Untrack(function()
-		return self:_hud()
-	end)
 	return self
 end
 
--- The hand that shows what to do, and the way out.
-function Rounds:_hud(): any
-	local UI = self.ctx.UI
-	return UI.Hud:Add({
-		id = "work_round",
-		slot = "bottom",
-		order = 2,
-		build = function()
-			return UI.Make("Frame", {
-				Name = "WorkRound",
-				BackgroundTransparency = 1,
-				Size = UDim2.fromOffset(150, 66),
-				Visible = function()
-					return self.sign() ~= nil
-				end,
-				Children = {
-					UI.Icon(function()
-						return self.sign() or "hand"
-					end, {
-						Name = "Shows",
-						Size = 54,
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						Position = function()
-							return UDim2.fromOffset(34 + self.slide(), if self.down() then 42 else 30)
-						end,
-						Rotation = function()
-							return if self.down() then -12 else 0
-						end,
-					}),
-					UI.Round({
-						Name = "WorkRoundEnd",
-						Icon = "cross",
-						Size = 44,
-						Position = UDim2.fromOffset(92, 10),
-						Do = function()
-							self:Stop()
-						end,
-					}),
-				},
-			})
-		end,
-	})
+-- The hand that shows what to do, in the lower middle; the way out is the ribbon of the hud (B on a pad).
+function Rounds:_hud()
+	local UI, Hud = self.ctx.UI, self.ctx:Get("Hud")
+	self.shows = Hud:Put("tray", function()
+		return UI.Make("Frame", {
+			Name = "WorkRound",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(150, 66),
+			Children = {
+				UI.Icon(function()
+					return self.sign() or "hand"
+				end, {
+					Name = "Shows",
+					Size = 54,
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Visible = function()
+						return self.sign() ~= nil
+					end,
+					Position = function()
+						return UDim2.fromOffset(75 + self.slide(), if self.down() then 42 else 30)
+					end,
+					Rotation = function()
+						return if self.down() then -12 else 0
+					end,
+				}),
+			},
+		})
+	end)
+	self.door = Hud:Door(function()
+		self:Stop()
+	end)
 end
 
 -- ─── The offer ───────────────────────────────────────────────────────────────────────
@@ -240,8 +226,9 @@ function Rounds:Start(place: string): (boolean, any)
 		end,
 		Keys = { "Space", "ButtonA" },
 	})
-	ctx.UI.Hud:Only(WHY, { "work_round" })
+	ctx.UI.Hud:Only(WHY, {})
 	self.sign("hand")
+	self:_hud()
 	if place == "mill" then
 		self.heap = self:_put("toon/round_flour", self:_level(HEAP))
 		self.angle = math.pi
@@ -270,6 +257,8 @@ function Rounds:Stop()
 	self.glass()
 	self.camera:Release(0.5)
 	ctx.UI.Hud:Only(WHY, nil)
+	self.shows()
+	self.door()
 	for thing in table.clone(self.things) do
 		self:_drop(thing)
 	end
@@ -602,6 +591,19 @@ local function stick(): number
 	if UserInputService:IsKeyDown(Enum.KeyCode.A) or UserInputService:IsKeyDown(Enum.KeyCode.Left) then
 		x -= 1
 	end
+	if x == 0 and UserInputService.GamepadEnabled then
+		for _, input in UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1) do
+			if input.KeyCode == Enum.KeyCode.Thumbstick1 and math.abs(input.Position.X) > 0.18 then
+				x = input.Position.X
+			elseif input.UserInputState == Enum.UserInputState.Begin then
+				if input.KeyCode == Enum.KeyCode.DPadRight then
+					x = 1
+				elseif input.KeyCode == Enum.KeyCode.DPadLeft then
+					x = -1
+				end
+			end
+		end
+	end
 	return x
 end
 
@@ -659,9 +661,6 @@ end
 function Rounds:Destroy()
 	self:_quiet()
 	self:Stop()
-	if type(self.hud) == "function" then
-		self.hud()
-	end
 end
 
 return Rounds

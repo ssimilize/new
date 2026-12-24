@@ -2,6 +2,7 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Tables = t.Shared("Work", "Tables")
+	local Rounds = t.Shared("Work", "Rounds")
 
 	local function boot()
 		local monsters = {
@@ -9,6 +10,7 @@ return function(t)
 			m2 = { line = "budling", stuff = "ink", coat = false, hat = false, name = "Bud" },
 			m3 = { line = "inklet", stuff = "ink", coat = false, hat = false, name = "" },
 		}
+		local sky = "clear"
 		local at, team = {}, { "m2", "m1" }
 		local posts = {}
 		local h
@@ -48,6 +50,9 @@ return function(t)
 					Height = function()
 						return 20
 					end,
+					WeatherAt = function()
+						return sky
+					end,
 				},
 				Mount = {
 					Where = function()
@@ -86,7 +91,10 @@ return function(t)
 				}
 			end,
 		})
-		local w = { h = h, at = at, team = team, key = key }
+		local w = { h = h, at = at, team = team, key = key, monsters = monsters }
+		function w.sky(now)
+			sky = now
+		end
 		function w.go(p, place)
 			local _, piece = h:System("Home"):Find(p, "work_" .. place)
 			at.x, at.z = h:System("Home"):Spot(p, piece.x, piece.z)
@@ -124,6 +132,49 @@ return function(t)
 			p = h:Rejoin(p, 1800)
 			h:Advance(1.1)
 			expect(#h:Call(p, "Work.Fetch").works).toBe(1)
+		end)
+
+		it(
+			"a round is worth something once a game day at each place, whoever is shown there meanwhile",
+			function()
+				local w = boot()
+				local h = w.h
+				local p = h:Join()
+				local save = h:Section(p, "Work")
+				w.go(p, "mill")
+				local function round()
+					h:Advance(1.1)
+					h:Call(p, "Work.Show", { place = "mill", id = "m2" })
+					h:Advance(1.1)
+					h:Call(p, "Work.Join", { place = "mill" })
+					h:Advance(Rounds.LEAST + 1)
+					return h:Call(p, "Work.Joined", { place = "mill" }).gave
+				end
+				save.soon = false
+				expect(round()).toBe("done")
+				h:Advance(1.1)
+				expect(#h:Call(p, "Work.Fetch").works).toBe(1)
+				table.insert(w.team, 1, "m2")
+				expect(round()).toBe(false)
+				expect(save.places.mill.done).toBeNil()
+			end
+		)
+
+		it("the weather over the ranch gives a note, and somebody of a lost family works on", function()
+			local w = boot()
+			local h = w.h
+			local p = h:Join()
+			w.go(p, "mill")
+			h:Advance(1.1)
+			h:Call(p, "Work.Show", { place = "mill", id = "m2" })
+			h:Advance(21)
+			local before = h:Session(p, "Work").speed.mill
+			w.sky("ember")
+			h:Advance(21)
+			expect(math.abs(h:Session(p, "Work").speed.mill - before - Tables.NOTE) < 0.01).toBe(true)
+			w.monsters.m2.line = "nobody_knows_it"
+			h:Advance(21)
+			expect(h:Session(p, "Work").speed.mill > 0).toBe(true)
 		end)
 
 		it("a house at the oven: the light of the baker stands in the yard until it is made small", function()

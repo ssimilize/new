@@ -7,7 +7,7 @@ return function(t)
 	local FRAME = 1 / 30
 
 	local function boot()
-		local at, state = {}, { lead = "m1", offers = {} }
+		local at, state = {}, { lead = "m1", offers = {}, puts = {} }
 		local monsters = {
 			m1 = { line = "staticat", stuff = "ink", coat = false, hat = false, name = "Mama" },
 			m2 = { line = "budling", stuff = "ink", coat = false, hat = false, name = "" },
@@ -135,6 +135,18 @@ return function(t)
 				end,
 			},
 			Hud = {
+				Put = function(_, id, build, how)
+					state.puts[id] = { build = build, back = how and how.Back }
+					return function()
+						state.puts[id] = nil
+					end
+				end,
+				Door = function(_, leave)
+					state.door = leave
+					return function()
+						state.door = nil
+					end
+				end,
 				Offer = function(_, id, offer)
 					state.offers[id] = offer
 					return function()
@@ -401,9 +413,7 @@ return function(t)
 			c:Advance(1, FRAME)
 			take(c, state, "work.join")
 			expect(h:Reject(p, "Work.Joined", { place = "mill" })).toBe("Not just now.")
-			local cross = c.playerGui:FindFirstChild("WorkRoundEnd", true)
-			expect(cross ~= nil).toBe(true)
-			c:Click(if cross:IsA("GuiButton") then cross else cross:FindFirstChildWhichIsA("GuiButton", true))
+			c.world:Run(state.door)
 			c:Advance(1, FRAME)
 			expect({ c.kernel:Get("Work"):Rounds().On == nil, state.taken == nil }).toEqual({ true, true })
 			expect({ save.places.mill.helps == nil, save.places.mill.joined == nil }).toEqual({ true, true })

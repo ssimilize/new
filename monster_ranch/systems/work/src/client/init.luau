@@ -42,10 +42,8 @@ local offer: any = nil -- { place, stop }
 local look, busy, fetched = 0, false, -99
 local heard = ""
 local woken = false
-local open = Live.Value(false) :: any -- one looks from the lantern
 
 local NEAR = 8 -- studs from a table: what lies there comes along
-local LIGHTS = 12 -- balls that are drawn, two rows of six
 local AGAIN = 6 -- seconds until the tables are asked again; there may be no peg free
 
 function Work:Places(): { [string]: any }
@@ -352,56 +350,6 @@ local function touchable()
 	})
 end
 
--- Under the ranch at dusk: the lights of the home nobody uses, and the moon.
-local function controls()
-	local UI = ctx.UI
-	ctx.Bin:Add(UI.Hud:Add({
-		id = "work_evening",
-		slot = "bottom",
-		order = 2,
-		build = function()
-			local free = ctx:Use("session.Home.free")
-			local balls = {}
-			for n = 1, LIGHTS do
-				balls[n] = UI.Make("Frame", {
-					Name = "Light" .. n,
-					BackgroundColor3 = Color3.fromRGB(255, 205, 74),
-					Position = UDim2.fromOffset(((n - 1) % 6) * 22, (n - 1) // 6 * 22 + 12),
-					Size = UDim2.fromOffset(16, 16),
-					Visible = function()
-						return (free() or 0) >= n
-					end,
-					Children = { UI.Make("UICorner", { CornerRadius = UDim.new(1, 0) }) },
-				})
-			end
-			return UI.Make("Frame", {
-				Name = "WorkEvening",
-				BackgroundTransparency = 1,
-				Size = UDim2.fromOffset(230, 66),
-				Visible = open,
-				Children = {
-					UI.Make("Frame", {
-						Name = "Lights",
-						BackgroundTransparency = 1,
-						Size = UDim2.fromOffset(140, 66),
-						Children = balls,
-					}),
-					UI.Round({
-						Name = "WorkGoodNight",
-						Icon = "moon",
-						Position = UDim2.fromOffset(160, 0),
-						Do = function()
-							if evening then
-								evening:Close(true)
-							end
-						end,
-					}),
-				},
-			})
-		end,
-	}))
-end
-
 -- ─── New places, on the shelf of the ranch ───────────────────────────────────────────
 
 local function shelf()
@@ -458,7 +406,6 @@ end
 function Work.Start()
 	ctx.Store:WhenReady(function()
 		Live.Untrack(shelf)
-		Live.Untrack(controls)
 		touchable()
 		thoughts = Thoughts.new(ctx)
 		local pinwheel = Pinwheel.new(ctx)
@@ -478,7 +425,6 @@ function Work.Start()
 			rhythm()
 			wake()
 			local dusk = evening ~= nil and evening.On
-			open(dusk) -- the same again is nothing
 			local at = me()
 			uses:Look(at)
 			if rounds then

@@ -45,6 +45,21 @@ Tables.TIME = { 1 / 3, 2 / 3, 3, 8 } -- hours for one work
 Tables.NEED = { 1, 3, 8, 20 } -- armfuls from each crate it needs
 Tables.PACE = { 1, 2, 5, 12 } -- armfuls an hour into a crate
 Tables.PEGS = { 3, 2 } -- of one kind on the line: three fine things, two sets
+-- The weather in which a place works a note quicker: whoever stands as a hill in this land can wring it out of a cloud (CLOUDS.md).
+Tables.WEATHER = {
+	garden = "rainbow", -- sun after rain
+	rain = "rainbow",
+	dye = "rainbow",
+	mill = "ember", -- ash wind
+	oven = "ember",
+	dynamo = "thunder",
+	collector = "thunder",
+	press = "frost",
+	fetch = "golden",
+	post = "comet",
+	tower = "aurora",
+	copier = "prism",
+}
 Tables.NOTE, Tables.NOTES = 0.25, 4
 Tables.FIRST = 2 -- hours
 Tables.BESIDE = 28 -- studs

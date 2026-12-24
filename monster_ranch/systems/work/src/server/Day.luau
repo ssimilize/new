@@ -3,6 +3,7 @@
 
 		Save      places = { [place] = { id, size, since, work = 0..1, done = size | nil, on = slot | nil, joined = game day of the last
 		          round that gave something, helps = hours rounds have taken off this one } }
+		          played = { [place] = game day of the last round there that gave something }: whoever is shown there, again and again
 		          crate = { fruit, flour, bale, stone }     line = { [work id] = uses }     at = unix it was counted
 		          soon = the very first small one is still to come: it is ready after SOON seconds, while she is still looking
 		          first = the very first great one is still to come, and it is there whenever she comes back
@@ -55,6 +56,7 @@ function Day.new(ctx: any, systems: any): any
 		Home = systems.Home,
 		Friends = systems.Friends,
 		Big = systems.Big,
+		Land = systems.Land, -- may be missing
 		now = {}, -- [player] = { [place] = speed } since `at`
 	}, Day)
 end
@@ -71,6 +73,15 @@ function Day:_spots(player: any): { [string]: any }
 end
 
 -- Who is at it and how quickly. all = also those who walk in the team: so it is while the player is away.
+-- What the sky does over this ranch, wherever it lies now.
+function Day:_weather(player: any): string?
+	local x, z = nil, nil
+	if self.Land and self.Land.WeatherAt then
+		x, z = self.Home:Spot(player, 0, 0)
+	end
+	return if x then self.Land:WeatherAt(x, z) else nil
+end
+
 function Day:_speeds(player: any, all: boolean): { [string]: number }
 	local save = self.ctx:Section(player)
 	local spots, team = self:_spots(player), if all then {} else self.Friends:Team(player)
@@ -90,9 +101,14 @@ function Day:_speeds(player: any, all: boolean): { [string]: number }
 		end
 	end
 	local times = Tables.helped(crew, spots)
+	local weather = if all then nil else self:_weather(player) -- while she was away it was as it was
 	for place in crew do
 		local monster = self.Friends:Get(player, save.places[place].id)
-		local notes = if Lines.ById[monster.line].trick == powers[place] then TRICK else 0
+		local line = Lines.ById[monster.line] -- nil: a family an update took out; she works on as anybody
+		local notes = if line and line.trick == powers[place] then TRICK else 0
+		if weather and weather == Tables.WEATHER[place] then
+			notes += 1
+		end
 		speeds[place] = Tables.speed(notes, times[place])
 	end
 	return speeds
@@ -354,15 +370,16 @@ end
 
 -- A round has been played with her: worth something once a game day at each place.
 function Day:Round(player: any, place: string): string | false
-	local row = self.ctx:Section(player).places[place]
+	local save = self.ctx:Section(player)
+	local row, played = save.places[place], save.played or {}
 	local today = Rounds.day(self.ctx:Exact())
-	if not row or row.joined == today then
+	if not row or played[place] == today then
 		return false
 	end
 	self:Count(player)
 	local gave = Tables.round(row)
 	if gave then
-		row.joined = today
+		row.joined, played[place], save.played = today, today, played
 		self:Again(player)
 	end
 	return gave
@@ -390,11 +407,13 @@ function Day:Show(player: any, place: string, id: string)
 	end
 	-- What the one before has finished stays on the table; what was begun goes on, by the hours it had.
 	local row = { id = id, size = size, since = self.ctx:Now(), work = 0 } :: any
+	row.joined = save.played and save.played[place]
 	if old and not old.on and old.id ~= id then
 		row.done = old.done
 		row.work = if old.done
 			then 0
 			else math.min(0.99, old.work * Tables.TIME[old.size + 1] / Tables.TIME[size + 1])
+		row.helps = if old.done then nil else old.helps
 	end
 	if save.soon and size < 2 and not row.done then
 		row.work, save.soon = 1 - SOON / 3600 / Tables.TIME[size + 1], false
