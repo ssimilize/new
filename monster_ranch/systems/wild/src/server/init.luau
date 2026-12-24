@@ -11,7 +11,7 @@
 
 	API
 	  Wild:Get(key) -> row | nil                { key, id, line, stuff, coat, size, x, z, r, act, land, way = false | id, only = false | user id,
-	                                              guest = its family visits this land for seven days (content/Calendar) }
+	                                              guest = its family visits this land for three days (content/Calendar) }
 	  Wild:Near(x, z, reach) -> { row }         the nearest first
 	  Wild:Spawn({ line, stuff, coat?, size, x, z, r?, way?, life? = seconds, only? = user id }) -> key | nil
 	  Wild:Herd({ line, x, z, r, n = { kittens, horses, houses, hills }, stuff?, from?, till?, life? }) -> { key }
@@ -690,7 +690,7 @@ local function places(land): { any }
 	return found
 end
 
--- Every morning two or three families come and as many go, each when nobody looks (tidy).
+-- Every morning six families come and as many go, each when nobody looks (tidy).
 local today = -1
 local free: { [string]: { any } } = {}
 local function welcome()
@@ -720,7 +720,7 @@ local function welcome()
 		local list = free[land.id]
 		for slot, line in Calendar.guests(day, land.id) do
 			if not here[line] and #list > 0 then
-				-- Another place every week; where somebody already is, the next one.
+				-- Another place every time; where somebody already is, the next one.
 				local _, first = Calendar.visits(day, line)
 				local at, turn = list[1], (first or day) + slot
 				for step = 0, #list - 1 do

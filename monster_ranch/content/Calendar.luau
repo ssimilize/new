@@ -5,12 +5,12 @@
 
 	  Calendar.day(unix) -> n            Calendar.week(unix) -> n
 	  Calendar.guests(day, land) -> { line }             families of other lands that are in this open land on this day, made of its stuff.
-	                                     Eighteen at a time, none in two places; two or three new ones every morning, each stays seven
-	                                     days (NUMBERS.md 14 and 16). With all nine lands open: two in each, and after sixteen weeks each
+	                                     Eighteen at a time, none in two places; six of them move every morning, each stays three days
+	                                     (NUMBERS.md 21.4). With all nine lands open: two in each, and after 48 days each
 	                                     has been in every land. As long as some are folded (Lands.open) all eighteen are in the open
 	                                     ones: the nine of CREEP (three of each of these lands, never a legend) that creep out early,
 	                                     and families of the open lands that visit each other. What lives in the other folded lands
-	                                     stays a secret. Every week they move on to another land (17, 21.4)
+	                                     stays a secret. After its three days each goes on to another land
 	  Calendar.due(line, own) -> days | nil              one of the nine, and its land is still folded: so many of her own days (own: 0 on
 	                                     her first) until it comes out from under its blanket; nil = it is not (or no longer) under one
 	  Calendar.creeps(line) -> 1..9 | nil                one of the nine: the how manieth
@@ -24,6 +24,7 @@ local Lines = require(script.Parent.Lines)
 
 local DAY, FIVE, SATURDAY = 86400, 18000, 172800 -- seconds; the first of January 1970 was a Thursday
 local LANDS = #Lands.List
+local STAY = 3 -- days a guest is in one land
 
 local index: { [string]: number } = {}
 for i, row in Lands.List do
@@ -44,9 +45,9 @@ end
 -- rare ones. In its n-th visit it shows a family of the land `step` further on, by turns the one and the other of the pair. As two
 -- places are at most one visit apart, one family can never be in both. After sixteen visits a place has shown all sixteen.
 local function visit(day: number, here: number, half: number): (number, number)
-	local late = (2 * here + half) % 7
-	local n = (day + late) // 7
-	return n, 7 * n - late
+	local late = (2 * here + half) % STAY
+	local n = (day + late) // STAY
+	return n, STAY * n - late
 end
 
 local function guest(day: number, here: number, half: number): string
@@ -55,13 +56,10 @@ local function guest(day: number, here: number, half: number): string
 	return Lands.List[(here + 1 + step) % LANDS + 1].homes[2 * half + n % 2 + 1]
 end
 
--- While lands are folded: one long row of arrivals, WEEK of them in seven days. Who is here are the last WEEK of the row, and as the
--- row repeats itself only after WEEK families or more, none of them is here twice. A legend never creeps out from under the cloud.
-local WEEK = 2 * LANDS
-
-local function before(day: number): number
-	return WEEK * day // 7 -- arrivals until this morning
-end
+-- While lands are folded: one long row of arrivals, MORNING of them each day. Who is here are the last ALL of the row, and as the row
+-- repeats itself only after ALL families or more, none of them is here twice. A legend never creeps out from under the cloud.
+local ALL = 2 * LANDS
+local MORNING = ALL // STAY
 
 local function visitor(families: { string }, line: string)
 	if Lines.ById[line].rarity < 4 then
@@ -97,40 +95,42 @@ end
 
 -- { line, land, first }
 local function hidden(day: number): { any }
-	local open, folded = {}, {}
+	local open, folded, at = {}, {}, {}
 	for _, row in Lands.List do
 		table.insert(if Lands.open(row.id) then open else folded, row)
 	end
-	local families = {}
-	for _, line in creeping do
-		if not Lands.open(Lines.ById[line].world) then
-			table.insert(families, line)
-		end
+	for i, row in open do
+		at[row.id] = i - 1
 	end
-	for floor = 1, 4 do -- those of the open lands visit each other
-		for _, row in open do
+	-- Floor by floor three that creep out, then one of each open land: so every morning brings both kinds, to all lands alike.
+	local families = {}
+	for floor = 1, 4 do
+		for i = 3 * floor - 2, 3 * floor do
+			if creeping[i] and not at[Lines.ById[creeping[i]].world] then
+				table.insert(families, creeping[i])
+			end
+		end
+		for _, row in open do -- those of the open lands visit each other
 			visitor(families, row.homes[floor])
 		end
 	end
 	for _, row in folded do -- never in our order of opening: too few are left, so the others come as well
-		for _, line in if #families < WEEK then row.homes else {} do
+		for _, line in if #families < ALL then row.homes else {} do
 			if not turn[line] then
 				visitor(families, line)
 			end
 		end
 	end
 	local list = {}
-	for from = day - 6, day do
-		local first, count = before(from), before(from + 1) - before(from)
-		for n = first, first + count - 1 do
-			-- Those of one morning change places every week: with 18 families each would come back to the same land for ever.
-			local line = families[(first + (n - first + from // 7) % count) % #families + 1]
-			local place = n % WEEK
-			local at = place + place // (2 * #open)
-			local land = open[at % #open + 1]
-			if table.find(land.homes, line) then
-				land = open[(at + 1) % #open + 1]
-			end
+	for from = day - STAY + 1, day do
+		local go = from // STAY -- one more each time the same one sets out: on to the next land, and round again
+		for n = MORNING * from, MORNING * from + MORNING - 1 do
+			local i = n % #families
+			local line = families[i + 1]
+			local own = at[Lines.ById[line].world]
+			local land = if own
+				then open[(own + 1 + go % (#open - 1)) % #open + 1]
+				else open[((turn[line] or i) + go) % #open + 1]
 			table.insert(list, { line = line, land = land.id, first = from })
 		end
 	end

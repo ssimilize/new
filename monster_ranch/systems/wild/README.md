@@ -52,7 +52,7 @@ A herd nobody is near is not moved at all: it is put where it would be now when 
 - Eighteen families are guests (`content/Calendar.guests`), in the stuff of the land they visit: five of each, in one of eight open places the
   server finds by itself (level, dry, away from everybody's home). As long as lands are folded they are nine that creep out of Foil Fair,
   Film City and the Moon, and nine of the open lands that visit each other; the families of the other three stay a secret (NUMBERS.md 21.4).
-  Two or three come each morning at 05:00 UTC and stay seven days. They go when nobody looks.
+  Six come each morning at 05:00 UTC; after three days each goes on to another land. They go when nobody looks.
 - **Somebody under a blanket** (`server/Blankets`, `client/Blanket`, `shared/Lump`, `shared/Kit`): the k-th of those nine is due on her own day
   2(k-1). Until then, for her alone, a lump lies beside the road where one sees their clearing, with a knot for each day left; the family
   takes no notice of her, is not on her screen, and `Wild:Waits` says so to the ring. On its day it waits until she is there: the wool flies

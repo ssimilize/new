@@ -122,18 +122,24 @@ return function(t)
 			end
 		end)
 
-		it("keeps eighteen, seven days each, two or three a morning, however many are open", function()
+		it("keeps eighteen, three days each, six a morning, however many are open", function()
 			for number = 3, 8 do
 				each(number, function()
 					for day = 20790, 20790 + 40 do
-						local new, seen, count = Calendar.came(day), {}, 0
-						expect(#new == 2 or #new == 3).toBe(true)
+						local new, seen, count, most = Calendar.came(day), {}, 0, 0
+						expect(#new).toBe(6)
 						for _, one in new do
-							expect({ Calendar.visits(day + 6, one.line) }).toEqual({ one.land, day })
-							expect(select(2, Calendar.visits(day + 7, one.line)) ~= day).toBe(true)
+							expect({ Calendar.visits(day + 2, one.line) }).toEqual({ one.land, day })
+							local next, since = Calendar.visits(day + 3, one.line)
+							expect(since ~= day).toBe(true)
+							if number == 3 then -- with the first three lands every guest goes straight on to another one
+								expect(next ~= nil and next ~= one.land).toBe(true)
+							end
 						end
 						for _, land in Lands.List do
-							for _, line in Calendar.guests(day, land.id) do
+							local guests = Calendar.guests(day, land.id)
+							most = math.max(most, #guests)
+							for _, line in guests do
 								expect(Lands.open(land.id)).toBe(true)
 								expect(seen[line]).toBe(nil)
 								expect(table.find(land.homes, line)).toBe(nil)
@@ -142,6 +148,7 @@ return function(t)
 							end
 						end
 						expect(count).toBe(18)
+						expect(most <= 8).toBe(true) -- so many open places a land has (wild, GUESTS)
 					end
 				end)
 			end
@@ -175,24 +182,24 @@ return function(t)
 			end
 		end)
 
-		it("brings two or three new ones every morning, and each stays seven days", function()
+		it("brings six new ones every morning, and each stays three days", function()
 			for day = 20790, 20790 + 60 do
 				local new = Calendar.came(day)
-				expect(#new == 2 or #new == 3).toBe(true)
+				expect(#new).toBe(6)
 				for _, one in new do
 					expect(table.find(Calendar.guests(day - 1, one.land), one.line)).toBe(nil)
-					for later = 0, 6 do
+					for later = 0, 2 do
 						expect(table.find(Calendar.guests(day + later, one.land), one.line) ~= nil).toBe(true)
 						expect({ Calendar.visits(day + later, one.line) }).toEqual({ one.land, day })
 					end
-					expect(table.find(Calendar.guests(day + 7, one.land), one.line)).toBe(nil)
+					expect(table.find(Calendar.guests(day + 3, one.land), one.line)).toBe(nil)
 				end
 			end
 		end)
 
-		it("brings every family to every other land within sixteen weeks", function()
+		it("brings every family to every other land within 48 days", function()
 			local pages, count = {}, 0
-			for day = 20790, 20790 + 17 * 7 do
+			for day = 20790, 20790 + 17 * 3 do
 				for _, land in Lands.List do
 					for _, line in Calendar.guests(day, land.id) do
 						local page = line .. " " .. land.id

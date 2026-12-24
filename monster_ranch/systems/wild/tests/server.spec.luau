@@ -98,7 +98,7 @@ return function(t)
 			end
 		end)
 
-		it("has two families visiting every land, and lets them go when their seven days are over", function()
+		it("has two families visiting every land, and lets them go when their three days are over", function()
 			local h, Wild = world()
 			local function guests()
 				local seen, count = {}, 0

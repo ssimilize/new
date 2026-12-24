@@ -13,7 +13,7 @@ local Workspace = game:GetService("Workspace")
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Config = require(ReplicatedStorage.Systems.Wild.Config)
 local Lump = require(ReplicatedStorage.Systems.Wild.Lump)
-local Thing = require(script.Parent.Parent.Folk.World.Thing) :: any -- only the file: it needs nobody
+local Thing = require(script.Parent.Thing)
 
 local Blanket = {}
 Blanket.__index = Blanket
