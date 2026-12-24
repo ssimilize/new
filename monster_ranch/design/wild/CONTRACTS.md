@@ -174,9 +174,11 @@ Actions  Challenge { key } 1            a wild one near          -> { fight }
          Power { fight, beat } 2        once more: taken back    Swap { fight, id } 2   the one who stands there: taken back
          Join { fight } 1               Flee { fight } 1         Duel { user, cup 3 | 8 } 1     Help {} 1
          Stay { fight, here = boolean } 2     a body of the two has not come to this phone yet: the first beat waits, 4 s at most, once a fight; here = now it has
-              Join: a friend of Roblox of whose fight it is; everybody else once `help` is true. Not in a fight of the story (brain). Help: only from whose fight
+              Join: a friend of Roblox of whose fight it is; everybody else once `help` is true. Into the first fight (endless) a friend of Roblox, as a kitten:
+              only the owner's hits count there, the pay is the same. Not in other fights of the story (brain). No helper makes a fight harder. Help: only from whose fight
               it is, elsewhere it does nothing; by itself after 60 s. Duel: `Folk` puts the question (`MayAsk`, `Ask`); the same action back = yes, to the cup she
               was asked for (`Folk:Said`). Flee after the end does nothing
+         Lend { fight, user } 3         her monster has sat down: a light into the hand of a friend in the same fight (Big:Lend) -> { free }
 
 Events   Beat { fight, beat, at, foe, sides = { u1 = { body, won 1 | -1, tie, even?, spared, power?, gain, got, stars, id, monster, hearts?, shows?, slid?, sprung?, law? } }, lost, shaken,
               learnt = { u1 = true }: she knows the habit of this stuff now; law = the weather over them was good for her
@@ -187,6 +189,7 @@ Events   Beat { fight, beat, at, foe, sides = { u1 = { body, won 1 | -1, tie, ev
               white ring closes and touches them at `at` after `long` seconds (1.2 in her first two ties, which cost nothing; then 0.6); whoever of `who`
               taps nearest to that pushes the other one over. Then comes Beat
          Sees { fight, beat, kitten | body }        cloud, float, paint: only to her who may know it
+         Lent { fight, from = "u1", to = "u2", n }    somebody who has sat down has lent a light, for everybody in it
 Topics   Trick player { stuff }: a habit learnt, once for each of the nine
          Began { fight, kind }          Over player { fight, kind, won, draw, first, foe = { key, line, stuff, coat, size }, beats, lights,
                                         hearts = pops in the body it loves, loved = all of them, own = the one on the bridge, real, helped }      first = her

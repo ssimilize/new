@@ -80,6 +80,8 @@ export type Fight = {
 	beat: number,
 	over: string?,
 	owner: string?,
+	hers: boolean?, -- only the owner's hits count: the very first fight, which stays the same with a friend beside her
+
 	law: Laws.Law?,
 }
 export type Answer = {
@@ -555,7 +557,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 				down.side.spill = true
 			end
 			if down == foe then
-				if not ghost then
+				if not ghost and (not fight.hers or pair.id == fight.owner) then
 					gain += star(foe.side, foe.monster, n)
 				end
 			elseif down.monster.stars < down.side.need then

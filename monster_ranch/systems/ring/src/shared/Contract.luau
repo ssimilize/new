@@ -32,6 +32,9 @@ return function(T, _Content)
 			-- I hold up the paw: everybody may come. Outside of a fight it is only a sign
 			Help = { args = T.none, rate = 1 },
 
+			-- My monster has sat down: a light out of my hand into the hand of a friend in the same fight -> { free }
+			Lend = { args = T.struct({ fight = fight, user = T.userId }), rate = 3 },
+
 			Flee = { args = T.struct({ fight = fight }), rate = 1 },
 			-- A body of the two has not come to my phone yet: the bow waits for it, 4 s at most, in each fight once; here = now it has
 			Stay = { args = T.struct({ fight = fight, here = T.boolean }), rate = 2 },
@@ -58,6 +61,8 @@ return function(T, _Content)
 			-- hearts = it popped in the body it loves: so many she has now; even = a tie that cost nobody a star; shows = its stuff did what it does; slid = its power slid off foil; sprung = its echo hit;
 			-- learnt = with this end they know for the first time what this stuff does: the strip of its habit is told (Hud:Trick)
 			"Beat",
+			-- Somebody who has sat down has lent a light: { fight, from = u<id>, to = u<id>, n }, for everybody in it
+			"Lent",
 		},
 		Topics = {
 			"Began", -- player, { fight, kind }

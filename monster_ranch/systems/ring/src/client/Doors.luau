@@ -143,7 +143,7 @@ function Doors:Fights(fights: any, uid: string)
 		if
 			row.kind == "wild"
 			and not row.over
-			and not row.endless
+			and not row.alone
 			and not busy
 			and n < self.Config.MOST
 			and self:_welcome(row)

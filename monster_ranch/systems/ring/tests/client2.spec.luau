@@ -290,6 +290,103 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
+	it("mine has sat down: a slide up on my friend's monster is a light for her", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local owner, p = m:Join({ { line = "staticat" } }, 1), m:Join({ { line = "inklet" } }, 4)
+		local c, ring = phone(m, p)
+		m.h:Call(owner, "Ring.Challenge", { key = m:Wild({ line = "budling", size = 2 }) })
+		c:Advance(0.2)
+		m.h:Call(p, "Ring.Join", { fight = m:Row(owner).id })
+		c:Advance(0.1)
+		local show = ring:Show()
+		local hers = show.people["u" .. owner.UserId]
+		local function answer()
+			local row = m:Row(owner)
+			local side = row and row.sides["u" .. owner.UserId]
+			if side and not side.answered and row.foe.turn == row.beat and row.beat > 0 then
+				m.h:Invoke(owner, "Ring.Answer", { fight = row.id, beat = row.beat, size = m:Right(owner) })
+			end
+		end
+		expect(#show:Friends()).toBe(0) -- mine still stands
+		expect(until_(c, 40, function()
+			answer()
+			answers(c, ring, false)
+			return #show:Friends() == 1
+		end)).toBe(true)
+		expect(until_(c, 4, function()
+			answer()
+			local pour = nil
+			c.world:Run(function()
+				pour = m.Big:Free(p) > 0
+			end)
+			return pour == true
+		end)).toBe(true)
+
+		local free, had = m.Big:Free(p), m.Big:Free(owner)
+		local at = nil
+		c.world:Run(function()
+			local camera = c.world.workspace.CurrentCamera
+			local mid = hers.fighter.at + t.Roblox.Vector3.new(0, hers.fighter.tall * 0.5, 0)
+			at = camera:WorldToScreenPoint(show.stand:World(mid))
+		end)
+		local finger = c:Finger(t.Roblox.Vector2.new(at.X, at.Y))
+		finger:Move(t.Roblox.Vector2.new(at.X + 3, at.Y - 40))
+		finger:Up()
+		c:Advance(0.2)
+		expect(m.Big:Free(p)).toBe(free - 1)
+		expect(m.Big:Free(owner)).toBe(had + 1)
+		expect(#show.ribbon.flying).toBe(1) -- and it is seen to fly
+		c:Advance(1.2)
+		expect(#show.ribbon.flying).toBe(0)
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it(
+		"beside a friend in her very first fight I am a kitten, and nothing there asks for my thumb",
+		function()
+			local m = Meadow.new({ systems = { "big", "ring" } })
+			local owner, p = m:Join({ { line = "staticat" } }, 1), m:Join({ { line = "inklet" } }, 6)
+			local c, ring = phone(m, p)
+			local key = m:Wild({ line = "budling", size = 2, only = owner.UserId })
+			m.Ring:Start({ owner }, {
+				key = key,
+				line = "budling",
+				stuff = "ink",
+				size = 2,
+				kind = "wild",
+				brain = "first",
+			})
+			c:Advance(0.2)
+			m.h:Call(p, "Ring.Join", { fight = m:Row(owner).id })
+			c:Advance(4)
+			local show = ring:Show()
+			expect(show.beat).toBe(1) -- it waits for her
+			expect(show:Wants()).toBeNil()
+			expect(show:Hint()).toBeNil()
+			expect(show:May(0)).toBe(true)
+			for size = 1, 3 do
+				expect(show:May(size)).toBe(false)
+			end
+			taps(c, 0)
+			c:Advance(1)
+			expect(show.beat).toBe(1)
+			expect(until_(c, 40, function()
+				answers(c, ring, true)
+				local row = m:Row(owner)
+				local side = row and row.sides["u" .. owner.UserId]
+				if side and not side.answered and row.foe.turn == row.beat and row.beat > 0 then
+					m.h:Invoke(
+						owner,
+						"Ring.Answer",
+						{ fight = row.id, beat = row.beat, size = m:Right(owner) }
+					)
+				end
+				return ring:Show() == nil
+			end)).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end
+	)
+
 	it("against a wild house I send a friend in, and think better of it", function()
 		local m = Meadow.new({ systems = { "big", "ring" } })
 		local p = m:Join({ { line = "staticat" }, { line = "inklet" } }, 4)

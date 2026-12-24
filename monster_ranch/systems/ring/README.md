@@ -58,11 +58,16 @@ starts and fetched when a fight begins (24 Dec 2026, found because the first fil
 - **Three silent beats** and both laugh: a draw, nobody has lost.
 - **Helpers.** Only the owner's own three end a fight. The monster of a helper with three stars sits down and watches. Whoever gave no right answer
   has watched: no pay, no trust, nothing to hold.
+- **No helper makes a fight harder** (NUMBERS.md 22): the wild one takes as many stars as it would alone.
+- **Whoever has sat down lends light** (`client/Pour`, `Ring.Lend`): a slide up on a friend's monster is a light out of her hand into the friend's, a
+  loan like every other. The friend may be the larger body in the same beat, and it glows on her ladder. It counts as help for nobody's pay.
+- **A friend at the bridge** stands beside hers as a kitten without trick or stuff. The first fight stays the same four beats: only the owner's hits
+  count, the beat waits for her alone, a friend's tie just bounces. The pay is the same; the one she has won goes only with her.
 - **Two people** count for each other once a real day, and only when the loser tapped in at least half of the beats (`first`).
 - **Nobody stands before the two.** Plants hop aside on their own feet when it begins, stay away for the whole fight, and hop home. What is too
   large sinks. Both faces are in the picture in every clash (`tests/picture.spec.luau`: at least 78 % of the time, except for the catapult).
 - **Who may walk in** (NUMBERS.md 21.15): Roblox friends of whoever began it. Everybody else once she holds up the paw, or once it has lasted a
-  minute. Never into a fight of the story. If the owner leaves, it is the fight of whoever still stands there.
+  minute. Into the first fight only friends of Roblox, into no other fight of the story. If the owner leaves, it is the fight of whoever still stands there.
 - **The bow waits for the bodies.** While one of the two has not come to her phone the first beat is put off (`Ring.Stay`), four seconds at most and
   once a fight; with the last "it is here" the bow begins there and then. Whoever has both already notices nothing.
 - **They look at each other as actors do**: the eyes go to the other one, the face stays within 50 degrees of the lens (`Places.gaze`). Whoever really

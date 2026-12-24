@@ -138,7 +138,7 @@ If a family lives mostly in one stuff, give it a favourite that is not R there. 
 ## 6. With friends and against several
 
 - Everybody who walks up sends one monster and answers for himself. Each right answer is a star for the wild one, each wrong one a star for whoever gave it. Powers that hold the other one (bolt, updraft, black hole, lasso, plush, paint, cloud) help all.
-- **One star a body more for each friend.** So it goes quicker and safer together: a new player wins an old hill of the third land alone in 21 % of the fights, with one friend in 60 %, with two in 83 %. A friend whose monster has gone to rest can still pour Big: the one who gets it may take one body more for a beat.
+- **A friend makes nothing harder** (`NUMBERS.md` 22.2; before that it was one star a body more for each, and with it a new player won an old hill of the third land alone in 21 % of the fights, with one friend in 60 %, with two in 83 %: without it more). A friend whose monster has gone to rest lends light: a slide up on the other one's monster, a loan like every other, and she may take the larger body at once.
 - **The last star of a body is the owner's** (`NUMBERS.md` 21.15): what helpers do brings it down to one star short; the pop and the heart are hers.
 - *Two powers on the same beat* are one of the twelve duets: both effects, one show, no extra star. It must look like more, not be more; otherwise cups are decided by who has a duet.
 - *Two against two (people):* each fights the one opposite; who has nobody opposite any more helps the partner, and then two answers fall on one.

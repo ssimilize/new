@@ -25,6 +25,7 @@ local Bar = require(script.Bar)
 local Config = require(ReplicatedStorage.Systems.Ring.Config)
 local Doors = require(script.Doors)
 local Mirror = require(ReplicatedStorage.Systems.Ring.Mirror)
+local Pour = require(script.Pour)
 local Show = require(script.Show)
 
 local Ring = {
@@ -42,6 +43,7 @@ local whole: any = nil -- the row as the server has it; the show sees it from my
 local early: { any } = {} -- clashes that came before the row
 local pulled = -9 -- when B has pulled at the ribbon: the second time leaves
 local doors: any = nil -- the prompts
+local pour: any = nil -- my lights for the monster of a friend, once mine has sat down
 local backs: { () -> () } = {} -- what this fight has lent
 
 function Ring:Fight(): any
@@ -136,6 +138,27 @@ local function swap(index: number)
 	end
 end
 
+-- Mine has sat down: a light of mine for the monster of a friend. It flies at once; if her hands are full it comes back.
+local function lend(to: string)
+	local mine = show
+	local other = mine and mine.row.sides[to]
+	if not other then
+		return
+	elseif ctx:Get("Big"):Free() < 1 then
+		ctx.Stage.Sound:Play("size.no", { body = 0 })
+		return
+	end
+	ctx.Stage.Sound:Play("light.fly", { count = 1 })
+	ctx.Stage.Buzz("light")
+	mine:Lent(uid, to)
+	task.spawn(function()
+		if not ctx.Net:Request("Lend", { fight = mine.row.id, user = other.user }) and show == mine then
+			mine:Lent(uid, to, true)
+			ctx.Stage.Sound:Play("size.no", { body = 0 })
+		end
+	end)
+end
+
 -- One of my silhouettes wears a small heart: that is how this one would love to be beaten. When it pops in that body the heart
 -- flies into its chest; once it is a kitten there is nothing left to win with it.
 local function love(size: any, Hud: any)
@@ -221,10 +244,10 @@ local function begin(row)
 	end
 	local Hud, Mount = ctx:Get("Hud"), ctx:Get("Mount")
 	local most = show:Side().most
-	show.Landed = function()
-		-- The first lights of her life: a house glows on the ladder until she takes it.
+	show.Landed = function(lent)
+		-- The first lights of her life, or those of a friend: a house glows on the ladder until she takes it.
 		local now = show:Side().most
-		if row.endless and Hud and Hud.Lit and now > most then
+		if (lent or show:First()) and Hud and Hud.Lit and now > most then
 			bar:Refresh()
 			Hud:Lit(now)
 			ctx.Stage.Sound:Play("shape.lit", { body = now, first = true })
@@ -284,6 +307,7 @@ local function begin(row)
 			})
 		)
 	end
+	pour = Pour.new(ctx, show, lend)
 	ctx.Cue:Publish("Began", row)
 end
 
@@ -333,6 +357,8 @@ local function finish()
 	local old = show
 
 	show = nil
+	pour:Destroy()
+	pour = nil
 	point(nil)
 	bar:Destroy()
 	bar = nil
@@ -389,6 +415,11 @@ function Ring.Init(context)
 			show:Sees(event)
 		end
 	end)
+	ctx.Net:On("Lent", function(event)
+		if show and event.fight == show.row.id and event.from ~= uid then
+			show:Lent(event.from, event.to)
+		end
+	end)
 	ctx.Net:On("Nose", function(event)
 		if show and event.fight == show.row.id then
 			show:Nose(Mirror.nose(event, whole, uid))
@@ -424,6 +455,9 @@ end
 function Ring.Start()
 	local Big = ctx:Get("Big")
 	Big:OnTap("Ring", tap)
+	Big:Fingers("Ring", function(input, by)
+		return pour ~= nil and pour:Take(input, by)
+	end)
 	doors = Doors.new(ctx, Config)
 	ctx.Store:Watch("global.Ring.fights", watch)
 
@@ -449,6 +483,7 @@ function Ring.Start()
 			hide()
 			stay(show)
 			show:Step(dt * ctx.Stage.Time(), ctx:Now())
+			pour:Step(dt)
 		elseif leaving and not leaving:Step(dt) then
 			leaving = nil
 		end

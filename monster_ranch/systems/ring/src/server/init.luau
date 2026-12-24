@@ -246,9 +246,17 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 	end
 	local uid = uidOf(player)
 	local cup = fight.cup
+	-- On the bridge a friend is a kitten beside hers and nothing else (NUMBERS.md 22.2): no trick, no stuff, none of its lights.
+	local guest = fight.first and next(fight.people) ~= nil
+	if guest then
+		for _, monster in list do
+			monster.power = nil
+		end
+	end
 	-- `last` stays empty: with the first change after the bow she may be anything, also what she is.
 	local side = Rules.side(list, {
-		most = most(player, list[1].key),
+		most = if guest then 0 else most(player, list[1].key),
+
 		act = 1,
 		single = fight.single,
 		kept = fight.first,
@@ -257,6 +265,10 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 	if fight.first then
 		side.mask = 1 -- on the bridge only the kitten is lit in the first beat
 	end
+	if guest then
+		side.team[1].stuff = nil
+	end
+
 	if cup then
 		side = if given then given.side else cupSide(list, cup)
 	end
@@ -266,7 +278,8 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 		then math.min(fight.loves, Rules.limit(side))
 		else false
 
-	fight.people[uid] = { player = player, team = list, uid = uid, love = love, hearts = 0, hopped = {} }
+	fight.people[uid] =
+		{ player = player, team = list, uid = uid, love = love, hearts = 0, hopped = {}, guest = guest }
 	fight.bout:Add(uid, side, if cup then 0 else Big:Size(list[1].key))
 	inside[player] = fight
 	local save = ctx:Section(player)
@@ -334,6 +347,8 @@ function hooks.most(bout, uid: string): number?
 	local person, member = fight.people[uid], bout.members[uid]
 	if fight.cup then
 		return nil
+	elseif person.guest then
+		return 0
 	end
 	local index = member.side.act
 	return most(person.player, if index > 0 then person.team[index].key else nil)
@@ -455,7 +470,9 @@ function hooks.beat(bout, result, answers)
 	local names, players = {}, {}
 
 	for uid in result.sides do
-		table.insert(names, uid)
+		if not fight.people[uid].guest then
+			table.insert(names, uid)
+		end
 	end
 	table.sort(names)
 	for _, uid in names do
@@ -571,7 +588,7 @@ local function say(fight: any, person: any, told: any)
 		lights = person.got or 0,
 		hearts = hearts,
 		loved = hearts > 0 and hearts >= foe.size,
-		own = fight.first == true, -- the one on the bridge: it comes along whatever happens
+		own = fight.first == true and not person.guest, -- the one on the bridge: it comes along whatever happens
 		foe = {
 			key = foe.key,
 			line = foe.line,
@@ -612,7 +629,7 @@ local function out(fight: any, uid: string)
 			end
 		end
 	end
-	if fight.first then -- hold gives them back when it is won; if that does not come about, they go home like all others
+	if fight.first and not person.guest then -- hold gives them back when it is won; if that does not come about, they go home like all others
 		local player, key = person.player, fight.foe.key
 		ctx:After(Config.LOAN, function()
 			if ctx:PlayerByUserId(player.UserId) == player then
@@ -788,7 +805,7 @@ local function open(foe: any, side: any, at: any, how: any): string
 				moody = old,
 				feints = if old and land >= Config.FEINTS then 0.5 else 0,
 				tells = foe.kind == "wild",
-				more = if old then 2 elseif foe.kind == "wild" then 1 else 0,
+
 				lag = Config.lag(if brain == "first" then 1 else land, old),
 			},
 		}),
@@ -808,6 +825,7 @@ local function open(foe: any, side: any, at: any, how: any): string
 		patient = how.patient == true or how.endless == true,
 
 		endless = how.endless == true,
+		alone = fight.alone and how.endless ~= true, -- nobody walks into it; on the bridge a friend of Roblox may
 		owner = false,
 		help = false,
 		foe = {
@@ -1070,7 +1088,7 @@ function Ring.Init(context)
 		local it = fight and fight.held and Wild:Get(fight.foe.key)
 		if not fight or fight.bout.phase ~= "open" or fight.bout.kind ~= "wild" then
 			ctx:Fail("This fight is over.")
-		elseif fight.alone or it and it.only and it.only ~= player.UserId then
+		elseif not fight.first and (fight.alone or it and it.only and it.only ~= player.UserId) then
 			ctx:Fail("Not just now.") -- one of the story: that is between those two
 		elseif not may then
 			ctx:Fail("Wait until you are called.")
@@ -1081,6 +1099,36 @@ function Ring.Init(context)
 		end
 		check(enter(fight, player, true))
 		show(fight)
+	end)
+	-- Whoever is out of it still helps (NUMBERS.md 22.4): a loan like every other, it flies home after its 90 seconds.
+	ctx.Net:Handle("Lend", function(player, args)
+		local friend = ctx:PlayerByUserId(args.user)
+		local fight = fights[args.fight]
+		if
+			not fight
+			or inside[player] ~= fight
+			or not friend
+			or friend == player
+			or inside[friend] ~= fight
+		then
+			ctx:Fail("This fight is over.")
+		end
+		local mine, hers = fight.bout.members[uidOf(player)], fight.bout.members[uidOf(friend)]
+		if
+			fight.cup
+			or fight.bout.phase ~= "open"
+			or fight.people[hers.uid].guest
+			or Rules.left(mine.side) > 0
+			or Rules.left(hers.side) == 0
+		then
+			ctx:Fail("Not just now.")
+		end
+		check(Big:Lend(player, friend, 1))
+		fight.bout:Lit(hers.uid)
+		for _, person in fight.people do
+			ctx.Net:Fire(person.player, "Lent", { fight = args.fight, from = mine.uid, to = hers.uid, n = 1 })
+		end
+		return { free = Big:Free(player) }
 	end)
 	ctx.Net:Handle("Duel", function(player, args)
 		local friend = ctx:PlayerByUserId(args.user)

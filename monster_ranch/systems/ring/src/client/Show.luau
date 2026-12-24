@@ -12,7 +12,9 @@
 		show:Nose(event)                          a tie                        show:Shove() -> { beat, off } | nil    I tap in it
 		show:Wants() -> size | nil                the very first fight waits for a tap, and this one is right
 		show.Changed                              fn(): what one may tap is another now
-		show.Landed                               fn(): the lights of a shaken one have arrived with me
+				show.Landed                               fn(lent): the lights of a shaken one have arrived with me; lent = those of a friend
+		show:Friends() -> { person }              mine has sat down: those whose monsters still stand, I may lend to them (Pour)
+		show:Lent(from, to, back?)                a light flies from one to the other; back = her hands were full
 		show.Loves                                fn(hearts | nil): it has popped; hearts = that was the body it loves
 		show:Chest() -> Vector3                   the middle of its body in the world
 		show:State(size) -> "now" | "can" | "no"     for the ladder        show:Hint() -> size | nil     teaching: this one
@@ -372,17 +374,31 @@ function Show:State(size: number): string
 	return "no"
 end
 
+-- The very first fight, and it is mine: everything in it waits for me and shows me what to do. A friend beside me only sees it.
+function Show:First(): boolean
+	return self.row.endless == true and self.row.owner == self.uid
+end
+
+-- Does this beat still wait for somebody's tap?
+function Show:_waits(plan): boolean
+	if self.row.endless and not self:First() then
+		local hers = plan.sides[self.row.owner]
+		return not (hers and hers.body)
+	end
+	return not self.answer
+end
+
 -- For whoever has let two beats pass, and in the very first fight after a while: the silhouette that wins breathes.
 function Show:Hint(): number?
 	local plan = self.plans[self.beat]
-	if self.row.endless then
+	if self:First() then
 		return if plan and plan.turned and self.now - plan.at >= Config.SWELL then self:Wants() else nil
 	end
 	return if self.missed >= 2 then self:_right() else nil
 end
 
 function Show:Wants(): number?
-	return if self.row.endless and self.phase == "wait" then self:_right() else nil
+	return if self:First() and self.phase == "wait" then self:_right() else nil
 end
 
 function Show:_right(): number?
@@ -894,6 +910,51 @@ function Show:_shrink(event)
 	end
 end
 
+local NOBODY = {}
+
+function Show:Friends(): { any }
+	local side = self:Side()
+	if not side or side.stands > 0 or self.over or self.row.over or self.row.kind ~= "wild" then
+		return NOBODY
+	end
+	local list = {}
+	for uid, person in self.people do
+		local hers = self.row.sides[uid]
+		if uid ~= self.uid and hers and hers.stands > 0 then
+			table.insert(list, person)
+		end
+	end
+	local owner = self.row.owner
+	table.sort(list, function(a, b)
+		if (a.uid == owner) ~= (b.uid == owner) then
+			return a.uid == owner
+		end
+		return a.uid < b.uid
+	end)
+	return list
+end
+
+function Show:Lent(from: string, to: string, back: boolean?)
+	local a, b = self.people[from], self.people[to]
+	if not a or not b then
+		return
+	elseif back then
+		a, b = b, a
+	else
+		a.fighter:Act("cheer", 0.7)
+	end
+	self.ribbon:Fly(a.fighter, b.fighter, 1, function(_, arrived)
+		if arrived == 0 or back then
+			return
+		end
+		b.fighter:Jolt()
+		self:_tell()
+		if to == self.uid and self.Landed then
+			self.Landed(true)
+		end
+	end)
+end
+
 -- Three stars: it sits down, dizzy and content. The next one of the team stands there with the next beat.
 function Show:_rest(event)
 	self.rested = true
@@ -901,7 +962,9 @@ function Show:_rest(event)
 		local person = self.people[name]
 		local fighter = if name == "foe" then self.it else person and person.fighter
 		if fighter then
-			fighter:Act("sit", REST + 0.4)
+			local side = self.row.sides[name]
+			-- With nobody left who could come after it, it keeps sitting there and watches.
+			fighter:Act("sit", if side and side.stands == 0 then nil else REST + 0.4)
 			fighter.hint = 0.86
 			self.ctx.Stage.Moment(
 				"ring.sit",
@@ -1082,7 +1145,7 @@ function Show:Step(dt: number, now: number): any
 		self:_catch()
 		plan = self.plans[self.beat]
 	end
-	if self.phase == "wait" and plan and self.row.patient and plan.turned and not self.answer then
+	if self.phase == "wait" and plan and self.row.patient and plan.turned and self:_waits(plan) then
 		-- Somebody new: the music holds its breath until she has tapped, for a second at most.
 		local late = now - (plan.ends + plan.held) + Config.CLOSE + 0.04
 		local most = if self.row.endless then math.huge else Config.PATIENCE

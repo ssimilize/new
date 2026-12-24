@@ -22,9 +22,12 @@
 
 	bout.beat, bout.at (the foe changes), bout.ends (the clash), bout.turned (its body for this beat is public).
 	`hidden`: nobody hears anything of the others before the beat has closed.
-	`patient`: somebody new plays: the beat waits a moment for the first tap. `endless`: the very first fight, it waits for good.
+		`patient`: somebody new plays: the beat waits a moment for the first tap. `endless`: the very first fight, it waits for good, and for
+	the one whose fight it is: a friend beside her holds nothing up and hurries nothing.
+
 	foe     habit = somebody's own (Brains.learn)? brains = { habit of each monster }? moody = another habit with every body (old hills)? hops = it swaps like a master?
-	        tells = its power is announced one beat before (bout.glows)? more = stars a body more for every friend
+	        	        tells = its power is announced one beat before (bout.glows)?
+
 	        feints = 0..1, how often it shows a wrong body first (bout.shown, while that stands there)
 ]]
 
@@ -53,7 +56,7 @@ function Bout.new(hooks, options)
 		moody = foe.moody,
 		hops = foe.hops,
 		tells = foe.tells,
-		more = foe.more or 0,
+
 		glows = false,
 		yawns = false, -- a dreamer: it will be a kitten in this beat, and shows that it is getting sleepy
 		patient = options.patient == true,
@@ -97,20 +100,20 @@ function Bout:Add(uid: string, side, body: number?)
 		taps = 0,
 		right = 0,
 	}
-	if self.phase == "open" and not self.turned and not self.hidden then
+	-- On the bridge the beat waits, so whoever comes in while it does still has a say in it.
+	if self.phase == "open" and not self.hidden and not self.nose and (self.endless or not self.turned) then
 		member.from = self.beat
 	end
 	if uid ~= self.foeUser then
+		-- With a second one nobody waits any more. And nobody makes it harder: its stars stay as they are (NUMBERS.md 22.2).
 		if next(self.rules.sides) ~= nil then
-			if self.foe.need > 1 then -- shaken down to a kitten one star is enough, whoever comes in
-				self.foe.need += self.more
-			end
-			self.patient = false
+			self.patient = self.endless
 		end
 		self.rules.sides[uid] = side
 		Rules.under(side, self.rules.law)
 
 		self.rules.owner = self.rules.owner or uid
+		self.rules.hers = self.endless
 	end
 	self.members[uid] = member
 	return member
@@ -151,6 +154,15 @@ function Bout:_light()
 	for uid, member in self.members do
 		local behind = Rules.behind(self.rules, if uid == self.foeUser then "foe" else uid)
 		self.hooks.light(self, uid, member.side, if behind then n else 0)
+	end
+end
+
+-- A friend has put lights into her hand in the middle of a beat: what she may be is more at once, and the last word counts anyway.
+function Bout:Lit(uid: string)
+	local member = self.members[uid]
+	if member and self.phase == "open" and not self.nose then
+		member.side.most = math.max(member.side.most, self.hooks.most(self, uid) or 0)
+		self.hooks.changed(self)
 	end
 end
 
@@ -277,10 +289,15 @@ function Bout:_feint(room: number): number?
 	return others[1] and others[self.rng:Int(1, #others)]
 end
 
+-- Does the beat wait for this one?
+function Bout:_counts(uid: string): boolean
+	return not self.endless or uid == self.rules.owner
+end
+
 -- Has anybody said something in this beat?
 function Bout:_heard(): boolean
-	for _, member in self.members do
-		if member.go then
+	for uid, member in self.members do
+		if member.go and self:_counts(uid) then
 			return true
 		end
 	end
@@ -441,7 +458,7 @@ function Bout:Answer(uid: string, beat: number, size: number): (boolean, string?
 	end
 	member.go = { monster = index, body = size, off = 1, use = member.use }
 	member.silent = 0
-	if self.waiting then
+	if self.waiting and self:_counts(uid) then
 		self.ends = math.max(self.ends, self.hooks.now() + Config.CLOSE)
 		self:_close()
 		return true
@@ -545,6 +562,14 @@ function Bout:_close()
 	self:_pull(answers)
 	self.turned, self.waiting = true, false
 	local who = Rules.nose(self.rules, answers)
+	if self.endless then -- the friend beside her bounces off, and nobody is asked for a tap
+		for index = #who, 1, -1 do
+			if not self:_counts(who[index]) then
+				answers[table.remove(who, index) :: string].even = true
+			end
+		end
+	end
+
 	if #who > 0 then
 		self:_nose(answers, gone, who)
 	else
@@ -677,7 +702,10 @@ function Bout:Remove(uid: string)
 	end
 	self.members[uid] = nil
 	self.rules.sides[uid] = nil
-	if self.rules.owner == uid then -- it is the fight of whoever stands beside her now
+	if self.endless and self.rules.owner == uid then -- it was hers and nobody else's
+		self:Stop()
+		return
+	elseif self.rules.owner == uid then -- it is the fight of whoever stands beside her now
 		local others = {}
 		for other in self.rules.sides do
 			table.insert(others, other)
@@ -691,11 +719,7 @@ function Bout:Remove(uid: string)
 			end
 		end
 	end
-	if self.phase ~= "over" and next(self.rules.sides) ~= nil then
-		for _, monster in self.foe.team do
-			self.foe.need = math.max(monster.stars + 1, self.foe.need - self.more)
-		end
-	end
+
 	if self.phase == "over" then
 		return
 	elseif uid == self.foeUser or next(self.rules.sides) == nil then

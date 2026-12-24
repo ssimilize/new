@@ -483,7 +483,7 @@ return function(t)
 							)
 						end
 					end
-					expect(row.foe.need).toBe(5) -- two more for a friend: an old hill
+					expect(row.foe.need).toBe(3) -- a friend makes nothing harder
 					m:Next(q)
 					local last = events(m, q)
 					two = two or (#last > 0 and last[#last].payload.lost == 2)
@@ -514,8 +514,10 @@ return function(t)
 						break
 					end
 					m.h:Invoke(p, "Ring.Answer", { fight = id, beat = row.beat, size = m:Right(p) })
-					if row.sides["u" .. q.UserId].stands > 0 then
-						m.h:Invoke(q, "Ring.Answer", { fight = id, beat = row.beat, size = m:Wrong(q) })
+					local size = m:Wrong(q)
+					-- Where nothing is wrong she keeps still: then it stays what it was, which is wrong as well.
+					if row.sides["u" .. q.UserId].stands > 0 and size ~= m:Right(q) then
+						m.h:Invoke(q, "Ring.Answer", { fight = id, beat = row.beat, size = size })
 					end
 					m.h:Advance(0.4)
 				end
@@ -534,6 +536,51 @@ return function(t)
 				expect(m.bag["u" .. q.UserId .. " star all"]).toBeNil()
 			end
 		)
+
+		it("whoever has sat down lends light into the fight, and it flies home as every loan", function()
+			local m = Meadow.new()
+			local p, q, z = m:Join(nil, 1), m:Join(nil, 3), m:Join(nil, 3)
+			local key = m:Wild({ size = 2 })
+			local id = challenge(m, p, key)
+			m:Seen(p)
+			m.h:Call(q, "Ring.Join", { fight = id })
+			local lend = { fight = id, user = p.UserId }
+			m.h:Reject(q, "Ring.Lend", lend) -- hers still stands
+			m.h:Reject(z, "Ring.Lend", lend) -- not in it
+			local its = "u" .. q.UserId
+			for _ = 1, 160 do
+				local row = m:Seen(p)
+				if row.sides[its].stands == 0 then
+					break
+				end
+				m.h:Invoke(p, "Ring.Answer", { fight = id, beat = row.beat, size = m:Right(p) })
+				m.h:Invoke(q, "Ring.Answer", { fight = id, beat = row.beat, size = m:Wrong(q) })
+				m.h:Advance(0.4)
+			end
+			local row = m:Seen(p)
+			expect(row.over).toBe(false)
+			expect(row.sides[its].stands).toBe(0)
+			local had, hers, most = m.Big:Free(p), m.Big:Free(q), row.sides["u" .. p.UserId].most
+			expect(hers > 0).toBe(true)
+			m.h:Reject(p, "Ring.Lend", { fight = id, user = q.UserId }) -- hers still stands, and the other one has sat down
+			m.h:Call(q, "Ring.Lend", lend)
+			expect(m.Big:Free(p)).toBe(had + 1)
+			expect(m.Big:Free(q)).toBe(hers - 1)
+			local told = m.h:LastEvent(p, "Ring.Lent").payload
+			expect(told).toEqual({ fight = id, from = its, to = "u" .. p.UserId, n = 1 })
+			for _ = 2, hers do
+				m.h:Advance(0.5)
+				m.h:Invoke(q, "Ring.Lend", lend)
+			end
+			expect(m:Row(p).id).toBe(id)
+			expect(m:Row(p).sides["u" .. p.UserId].most > most).toBe(true) -- a body more, in this very beat
+			m.h:Advance(0.5)
+			m.h:Reject(q, "Ring.Lend", lend) -- nothing left
+			m.h:Call(p, "Ring.Flee", { fight = id })
+			m.h:Advance(100)
+			expect(m.Big:Free(p)).toBe(m.Big:Pool(p)) -- all of it is where it belongs
+			expect(m.Big:Free(q)).toBe(m.Big:Pool(q))
+		end)
 
 		it("when the owner's own sits down it is over, though her helper still stands", function()
 			local m = Meadow.new()
@@ -880,8 +927,81 @@ return function(t)
 			expect(m.log[#m.log].detail.own).toBe(true)
 		end)
 
-		it("nobody else walks into it, and its lights wait as long as she does", function()
+		it(
+			"a friend of Roblox stands beside her as a kitten: four beats all the same, all the light is hers",
+			function()
+				local m = Meadow.new()
+				local p, q = m:Join(nil, 1), m:Join(nil, 12)
+				local key = m:Wild({ size = 2, only = p.UserId })
+				local id = m.Ring:Start(
+					{ p },
+					{ key = key, line = "budling", stuff = "ink", size = 2, kind = "wild", brain = "first" }
+				)
+				m:Seen(p)
+				m.h:Call(q, "Ring.Join", { fight = id })
+				local its = "u" .. q.UserId
+				local free = m.Big:Free(q)
+				local seen, wins = {}, 0
+				for _ = 1, 90 do
+					local row = m:Seen(p)
+					if not row then
+						break
+					end
+					if not row.over and seen[row.beat] == nil then
+						expect(row.sides[its].may).toBe(1) -- nothing but a kitten, whatever she has
+						expect(row.sides[its].can).toBe(0)
+						m.h:Invoke(q, "Ring.Answer", { fight = id, beat = row.beat, size = 0 })
+						m.h:Advance(4)
+						expect(m:Row(p).beat).toBe(row.beat) -- it waits for the one whose fight it is, not for her friend
+						expect(m:Row(p).over).toBe(false)
+						seen[row.beat] = row.foe.body
+						m.h:Call(p, "Ring.Answer", { fight = id, beat = row.beat, size = m:Right(p) })
+					end
+					m.h:Advance(0.4)
+				end
+				expect(seen).toEqual({ 2, 0, 1, 0 })
+				m.h:Advance(3)
+				for _, event in events(m, p) do
+					expect(event.payload.sides["u" .. p.UserId].won).toBe(1)
+					local one = event.payload.sides[its]
+					wins += if one.won > 0 and not one.even then 1 else 0
+				end
+				expect(wins).toBe(1) -- the house: a kitten tickles it; two kittens only bounce
+				expect(#m.h:Events(q, "Ring.Nose")).toBe(0)
+				expect(m.Big:Free(q)).toBe(free)
+				local told = {}
+				for _, one in m.log do
+					if one.topic == "Over" then
+						told[one.player] = one.detail
+					end
+				end
+				expect(told[p].won and told[p].own).toBe(true)
+				expect(told[q].won and told[q].helped and told[q].first).toBe(true)
+				expect(told[q].own).toBe(false)
+				expect((m.bag[its .. " star all"] or 0) > 0).toBe(true)
+				expect(m.bag[its .. " star all"]).toBe(m.bag["u" .. p.UserId .. " star all"])
+			end
+		)
+
+		it("when she leaves it is over for her friend, too", function()
 			local m = Meadow.new()
+			local p, q = m:Join(nil, 1), m:Join(nil, 3)
+			local key = m:Wild({ size = 2, only = p.UserId })
+			local id = m.Ring:Start(
+				{ p },
+				{ key = key, line = "budling", stuff = "ink", size = 2, kind = "wild", brain = "first" }
+			)
+			m:Seen(p)
+			m.h:Call(q, "Ring.Join", { fight = id })
+			m.h:Call(p, "Ring.Flee", { fight = id })
+			m.h:Advance(3)
+			expect(m.busy[q]).toBeNil()
+			expect(m:Row(q)).toBeNil()
+			expect(m.held[key]).toBeNil()
+		end)
+
+		it("nobody else walks into it, and its lights wait as long as she does", function()
+			local m = Meadow.new({ strangers = true })
 			local p, q = m:Join(nil, 1), m:Join(nil, 3)
 			local key = m:Wild({ size = 2, only = p.UserId })
 			local id = m.Ring:Start(

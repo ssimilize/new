@@ -26,7 +26,7 @@
 	"events": [
 		"Topics Began, Over, Trick",
 		"Events Beat, Sees, Nose",
-		"Actions Challenge, Answer, Shove, Power, Swap, Join, Flee, Duel, Help, Stay",
+		"Actions Challenge, Answer, Shove, Power, Swap, Join, Flee, Duel, Help, Stay, Lend",
 		"Cues Began, Changed, Ended"
 	],
 	"extension_points": [
