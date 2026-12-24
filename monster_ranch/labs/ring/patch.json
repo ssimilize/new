@@ -1,0 +1,8 @@
+[
+	{
+		"why": "a body can be pressed flatter and pulled longer than its own spring does it (critter.press, 1 = at rest)",
+		"file": "core/client/Critters/Puppet.luau",
+		"from": "local tall = clamp(1 + critter.squashX * 0.5, 0.7, 1.35)",
+		"to": "local tall = clamp(1 + critter.squashX * 0.5, 0.7, 1.35) * (critter.press or 1)"
+	}
+]
