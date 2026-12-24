@@ -4,6 +4,9 @@
 		local dump = Dump.new(world, records, live)      live: scene_live
 		local shot = dump:Shot()                         plain tables: parts, lights, effects, interface
 		dump:Finish() -> { meshes, images }, buffer      what several shots share; triangles and pixels in one buffer
+
+	Dump.new(world, records, live, store)  puts triangles and pixels into store:put(buffer) -> number, the place where they
+	begin, instead; the same store as MockAssets.Store. Before a large thing it calls store:rest(). A scene is written down a piece at a time (scripts/scene).
 		dump.missing                                     [name] = true: files that no picture can show
 
 	Nothing is judged here: every number is the property's own. How it looks is the viewer's business.
@@ -20,8 +23,11 @@ local Vector3, CFrame = roblox.Vector3, require("../runtime/FixedCFrame")
 local Dump = {}
 Dump.__index = Dump
 
-function Dump.new(world, records, live)
+MockAssets.Keep = true
+
+function Dump.new(world, records, live, store)
 	return setmetatable({
+		_store = store,
 		world = world,
 		records = records,
 		live = live,
@@ -81,7 +87,17 @@ local function numbers(sequence)
 	return out
 end
 
+-- A live picture may be painted on after the shot.
+local function copied(data: buffer): buffer
+	local out = buffer.create(buffer.len(data))
+	buffer.copy(out, 0, data)
+	return out
+end
+
 function Dump:_put(data: buffer): number
+	if self._store then
+		return self._store:put(data)
+	end
 	local at = self._length
 	table.insert(self._chunks, data)
 	self._length += buffer.len(data)
@@ -101,7 +117,8 @@ function Dump:_picture(rec, uriKey: string, contentKey: string?)
 				table.insert(self.images, {
 					w = pixels.width,
 					h = pixels.height,
-					at = self:_put(buffer.fromstring(buffer.tostring(pixels.pixels))),
+					at = pixels.at
+						or self:_put(if pixels.baked then pixels.pixels else copied(pixels.pixels)),
 				})
 				known = { version = pixels.version, index = #self.images - 1 }
 				self._image[pixels] = known
@@ -145,13 +162,18 @@ function Dump:_shape(shape)
 				bones[i] = { name = bone.name, cf = frame(bone.cframe) }
 			end
 		end
+		if self._store and not data.at then
+			self._store:rest()
+			MockAssets.put(self._store, data)
+		end
+		local at = data.at
 		table.insert(self.meshes, {
 			n = data.corners,
-			p = self:_put(data.positions),
-			nr = self:_put(data.normals),
-			uv = self:_put(data.uvs),
-			c = self:_put(data.colors),
-			sk = data.skin and self:_put(data.skin),
+			p = if at then at.p else self:_put(data.positions),
+			nr = if at then at.nr else self:_put(data.normals),
+			uv = if at then at.uv else self:_put(data.uvs),
+			c = if at then at.c else self:_put(data.colors),
+			sk = if at then at.sk else data.skin and self:_put(data.skin),
 			bones = bones,
 			min = v3(data.min),
 			max = v3(data.max),
@@ -205,10 +227,16 @@ function Dump:_part(out, rec)
 	end
 	local class = rec.class.Name
 	local colour: any = get(rec, "Color")
+	local painted = false
 	if name(get(rec, "Material")) == "Neon" then -- it shines brighter than its colour, see packages/Craft/Glow
 		local function lit(x: number): number
 			return math.min(1, x / 0.56)
 		end
+		-- Grey 0.56: the corners of its mesh carry the paint, and that looks as it was painted (Craft/Glow.PAINT).
+		painted = class == "MeshPart"
+			and math.abs(colour.R - 0.56) < 0.004
+			and math.abs(colour.G - 0.56) < 0.004
+			and math.abs(colour.B - 0.56) < 0.004
 		colour = { R = lit(colour.R), G = lit(colour.G), B = lit(colour.B) }
 	end
 	local part: any = {
@@ -219,6 +247,7 @@ function Dump:_part(out, rec)
 		t = transparency,
 		r = get(rec, "Reflectance"),
 		sh = get(rec, "CastShadow") ~= false,
+		paint = painted or nil,
 		k = "block",
 	}
 	if class == "Part" then

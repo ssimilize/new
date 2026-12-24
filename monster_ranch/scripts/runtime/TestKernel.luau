@@ -90,6 +90,9 @@ function TestKernel.new(options)
 		kernel:AddSystem(Loader.require(folder))
 		table.insert(names, name)
 	end
+	if table.find(names, "Bodies") then
+		Loader.texts() -- it hands out the packed bodies
+	end
 	kernel:Start()
 	local self = setmetatable({
 		kernel = kernel,

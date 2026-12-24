@@ -15,6 +15,7 @@
 
 		Loader.init(root)                      once
 		Loader.mount("core/tests/fixtures")    adds the systems in another folder (kept from then on)
+		Loader.texts()                         reads the .txt files; before that they have no Value
 		Loader.get("Packages.Rng")             also "Content.X", "Systems.Seesaw.Rules",
 		                                       "Core.Kernel", "ServerSystems.Seesaw", "ClientCore.Steps"
 ]]
@@ -38,7 +39,16 @@ local loading = {}
 -- Lune's fs calls yield, and yielding is not allowed inside metamethods, so the whole
 -- source tree is scanned once in Loader.init and every lookup afterwards is in memory.
 local DIRS = {} -- path -> { entry names }
-local FILES = {} -- path -> source
+-- path -> a StringValue of Lune's with the file in it. Sources are 25 MB and the packed bodies 60: there they lie outside of
+-- what the garbage collector counts (it lets everything grow to twice its size), and Value makes a string when somebody asks.
+local FILES: { [string]: any } = {}
+local TEXTS: { [string]: any } = {} -- the .txt files; false until Loader.texts()
+
+local function keep(text: string): any
+	local value = roblox.Instance.new("StringValue") :: any
+	value.Value = text
+	return value
+end
 
 local function scan(path: string)
 	if not fs.isDir(path) then
@@ -51,8 +61,10 @@ local function scan(path: string)
 		local full = path .. "/" .. entry
 		if fs.isDir(full) then
 			scan(full)
-		elseif string.match(entry, "%.luau$") or string.match(entry, "%.txt$") then
-			FILES[full] = fs.readFile(full)
+		elseif string.match(entry, "%.luau$") then
+			FILES[full] = keep(fs.readFile(full))
+		elseif string.match(entry, "%.txt$") then
+			TEXTS[full] = TEXTS[full] or false
 		end
 	end
 end
@@ -141,7 +153,7 @@ function makeProxy(path: string, name: string, parent, kind: string, cls: string
 			elseif key == "ClassName" then
 				return className(node)
 			elseif key == "Value" and node.className == "StringValue" then
-				return FILES[node.path]
+				return Loader.text(node.path).Value
 			elseif key == "FindFirstChild" then
 				return function(_, childName)
 					return childrenOf(node)[childName]
@@ -228,22 +240,64 @@ local DATATYPES = {
 	"Vector3",
 }
 
+-- Reads what is not read yet. Yields, so it is called where a world is made and not where a text is asked for.
+function Loader.texts()
+	for path, text in TEXTS do
+		if not text then
+			TEXTS[path] = keep(fs.readFile(path))
+		end
+	end
+end
+
+-- The StringValue that holds a .txt file.
+function Loader.text(path: string): any
+	return TEXTS[path] or error("call Loader.texts() before " .. path .. " is needed", 2)
+end
+
 -- Compiled once per process: a client harness runs the same files again for every world.
 local bytecode = {}
 function Loader.bytecode(path: string): string
 	local code = bytecode[path]
 	if not code then
-		code = luau.compile(FILES[path])
+		code = luau.compile(FILES[path].Value)
 		bytecode[path] = code
 	end
 	return code
 end
-Loader.files, Loader.dirs = FILES, DIRS -- the scanned sources, for ClientHarness
+Loader.files = setmetatable(
+	{},
+	{ -- [path] = source; made anew each time, so ask Loader.has whether there is one
+		__index = function(_, path)
+			return FILES[path] and FILES[path].Value
+		end,
+	}
+)
+Loader.dirs = DIRS -- [path] = names in this folder
+Loader.has = isFile
 
 -- Runs a file with these names as the engine's globals. A chunk with an environment table of its own runs without
 -- Luau's fast calls, many times slower; so the names a file uses stand in front of it as locals instead. Loader.Loose
 -- holds the paths (from the root) of files whose environment a spec wants to change.
+-- A file is loaded once: every world calls the same function again with its own values, which makes new functions and new
+-- tables. Loading it again for each world left its machine code behind, some 15 MB a world that nothing gives back.
 Loader.Loose = {}
+-- Machine code is large: 80 MB for a client with everything, and only 13 of them make it fast (packages). A program that holds
+-- many systems says which folders get it (Loader.Only); without a list every file that asks with --!native does.
+local natives: { string }? = nil
+function Loader.Only(file: string) -- packages, the core and the system this spec or scene belongs to
+	natives = { "packages/", "core/", string.match(string.gsub(file, "\\", "/"), "systems/[%w_]+/") }
+end
+local function native(name: string, source: string): boolean
+	if not string.find(source, "^%-%-!native") then
+		return false
+	end
+	for _, folder in natives or { "" } do
+		if string.sub(name, 1, #folder) == folder then
+			return true
+		end
+	end
+	return false
+end
 local fast: { [string]: any } = {}
 -- What Luau itself gives to a file. A client has its own (its clock); the server, which runs the same file later, has these.
 local BUILTIN: { [string]: any } = { os = os, debug = debug, print = print, warn = warn }
@@ -254,7 +308,7 @@ function Loader.chunk(path: string, env: { [string]: any }): () -> any
 	end
 	local made = fast[path]
 	if not made then
-		local source, names, met = FILES[path], {}, {}
+		local source, names, met = FILES[path].Value, {}, {}
 		for word in string.gmatch(source, "[%a_][%w_]*") do
 			if not met[word] then
 				met[word] = true
@@ -266,8 +320,10 @@ function Loader.chunk(path: string, env: { [string]: any }): () -> any
 		local head = if #names > 0 then "local " .. table.concat(names, ",") .. "=... " else ""
 		made = {
 			names = names,
-			native = string.find(source, "^%-%-!native") ~= nil,
-			code = luau.compile(head .. source, { optimizationLevel = 2 }),
+			run = luau.load(
+				luau.compile(head .. source, { optimizationLevel = 2 }),
+				{ debugName = name, codegenEnabled = native(name, source) }
+			),
 		}
 		fast[path] = made
 	end
@@ -276,15 +332,14 @@ function Loader.chunk(path: string, env: { [string]: any }): () -> any
 		local value = env[key]
 		values[index] = if value == nil then BUILTIN[key] else value
 	end
-	local run = luau.load(made.code, { debugName = name, codegenEnabled = made.native })
 	return function()
-		return run(table.unpack(values, 1, #made.names))
+		return made.run(table.unpack(values, 1, #made.names))
 	end
 end
 
 -- Specs of the boot scripts: pretend a file says something else.
 function Loader.setSource(path: string, source: string)
-	FILES[path] = source
+	FILES[path] = keep(source)
 	bytecode[path] = nil
 	fast[path] = nil
 	moduleCache[path] = nil

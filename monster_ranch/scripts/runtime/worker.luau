@@ -30,14 +30,17 @@ local Loader = require("./Loader")
 local file = process.args[#process.args]
 local ROOT = string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")
 Loader.init(ROOT)
+Loader.Only(file)
 
 local ClientHarness = require("./ClientHarness")
 local expect = require("./Expect")
 local MockAdapters = require("./MockAdapters")
+local MockAssets = require("./MockAssets")
 local Quiet = require("./Quiet")
 local TestKernel = require("./TestKernel")
 
 ClientHarness.SmallSkies = true
+MockAssets.Keep = false
 
 local warnings: { string } = {}
 Loader.setGlobal("warn", function(...)

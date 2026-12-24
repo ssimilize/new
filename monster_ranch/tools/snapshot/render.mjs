@@ -52,6 +52,14 @@ const server = http.createServer(async (req, res) => {
 		res.writeHead(404).end();
 		return;
 	}
+	if (url.pathname === '/scene/scene.dat' && fs.existsSync(`${file}.0`)) { // scripts/scene writes it in pieces: scene.dat.0, .1, ...
+		const pieces = [];
+		while (fs.existsSync(`${file}.${pieces.length}`)) pieces.push(`${file}.${pieces.length}`);
+		res.writeHead(200, { 'content-type': 'application/octet-stream' });
+		for (const piece of pieces) res.write(fs.readFileSync(piece));
+		res.end();
+		return;
+	}
 	fs.readFile(file, (err, data) => {
 		if (err) return res.writeHead(404).end();
 		res.writeHead(200, { 'content-type': TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream' });

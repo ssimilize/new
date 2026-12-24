@@ -8,10 +8,13 @@
 
 	Lune reads a model file in the background, which only the thread of the test itself may wait for. A game thread
 	that asks sleeps until the next frame begins (MockEncoding.pump, called by World:Frame); what was unpacked once is
-	kept for the whole process.
+	kept for the whole process, by Lune and not as a string: bodies are megabytes, and the collector would count them double.
 ]]
 
 local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
+
+local Heap = require("./Heap")
 
 local MockEncoding = {}
 
@@ -44,7 +47,7 @@ end
 
 MockEncoding.Busy = 0
 
-function MockEncoding.unzstd(frame: string): string
+local function unpacked(frame: string): any -- the instance whose Value it is
 	assert(string.sub(frame, 1, 4) == "\x28\xB5\x2F\xFD", "not a zstd frame")
 	local size = contentSize(frame)
 	local head = u32(0) .. u32(5) .. "Value" .. "\x01" .. u32(size)
@@ -62,7 +65,14 @@ function MockEncoding.unzstd(frame: string): string
 	local ok, model = pcall(roblox.deserializeModel, file)
 	MockEncoding.Busy -= 1
 	assert(ok, tostring(model))
-	return (model[1] :: any).Value
+	return model[1]
+end
+
+function MockEncoding.unzstd(frame: string): string
+	local value = unpacked(frame)
+	local out = value.Value
+	value:Destroy()
+	return out
 end
 
 -- Two characters at a time: 12 bits.
@@ -102,14 +112,28 @@ function MockEncoding.unbase64(input: buffer): buffer
 	return short
 end
 
-local known: { [string]: string } = {}
+local MOST = 8 * 1048576 -- bytes of unpacked frames that stay; the one nobody asked for the longest goes first
+local known: { [string]: any } = {} -- by the hash of the frame
+local order: { string } = {}
+local held = 0
 local waiting: { any } = {}
 
-local function open(frame: string): string
-	local out = known[frame]
-	if not out then
-		out = MockEncoding.unzstd(frame)
-		known[frame] = out
+local function open(frame: buffer | string, key: string): any
+	local out = known[key]
+	if out then
+		table.insert(order, table.remove(order, table.find(order, key)) :: string)
+		return out
+	end
+	local text = if type(frame) == "buffer" then buffer.tostring(frame) else frame
+	out = unpacked(text)
+	held += contentSize(text)
+	known[key] = out
+	table.insert(order, key)
+	while held > MOST and #order > 1 do
+		local old = known[order[1]]
+		held -= #old.Value
+		old:Destroy() -- Lune keeps an instance until somebody says so
+		known[table.remove(order, 1) :: string] = nil
 	end
 	return out
 end
@@ -120,7 +144,7 @@ function MockEncoding.pump(world)
 		local job = waiting[i]
 		if job.world == world then
 			table.remove(waiting, i)
-			open(job.frame)
+			open(job.frame, job.key)
 			world.sched:spawn(job.thread)
 		end
 	end
@@ -130,18 +154,24 @@ function MockEncoding.install(mock)
 	mock.define("EncodingService", {
 		methods = {
 			Base64Decode = function(_, input: buffer): buffer
+				Heap.Pace()
 				return MockEncoding.unbase64(input)
 			end,
 			DecompressBuffer = function(self, input: buffer, algorithm): buffer
+				Heap.Pace()
 				if algorithm.Name ~= "Zstd" then
 					error("the mock only knows Zstd", 2)
 				end
-				local frame, world = buffer.tostring(input), mock.recOf(self).world
-				if not known[frame] and world.sched.running then
-					table.insert(waiting, { world = world, frame = frame, thread = coroutine.running() })
+				local key, world = serde.hash("sha1", input), mock.recOf(self).world
+				if not known[key] and world.sched.running then
+					local frame = buffer.tostring(input)
+					table.insert(
+						waiting,
+						{ world = world, frame = frame, key = key, thread = coroutine.running() }
+					)
 					coroutine.yield()
 				end
-				return buffer.fromstring(open(frame))
+				return buffer.fromstring(open(input, key).Value)
 			end,
 		},
 	})

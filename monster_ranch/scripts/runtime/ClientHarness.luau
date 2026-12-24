@@ -40,7 +40,7 @@ ClientHarness.__index = ClientHarness
 -- another stuff (Critters/Stuffs) are drafts then, too: 25 seconds of painting each, all in one frame, since no clock runs in it.
 ClientHarness.SmallSkies = false
 
-local FILES, DIRS = Loader.files, Loader.dirs
+local DIRS = Loader.dirs
 
 -- ─── Source tree → ModuleScript instances ───────────────────────────────────────────
 
@@ -66,7 +66,7 @@ end
 
 local function mountTree(world, path: string, name: string, parent)
 	local Instance = world:InstanceLibrary()
-	local isModuleFolder = FILES[path .. "/init.luau"] ~= nil
+	local isModuleFolder = Loader.has(path .. "/init.luau")
 	local node = Instance.new(if isModuleFolder then "ModuleScript" else "Folder")
 	node.Name = name
 	if isModuleFolder then
@@ -82,7 +82,7 @@ local function mountTree(world, path: string, name: string, parent)
 				local child = Instance.new(className)
 				child.Name = childName
 				if className == "StringValue" then
-					child.Value = FILES[full]
+					RobloxMock.records[child].extra.text = Loader.text(full)
 				else
 					RobloxMock.records[child].extra.source = full
 				end
@@ -261,6 +261,7 @@ function ClientHarness.new(testKernel, player, options)
 	end
 
 	-- Shared code and remotes
+	Loader.texts()
 	local root = Loader.root .. "/"
 	mountTree(world, root .. Layout.Packages, "Packages", ReplicatedStorage)
 	mountTree(world, root .. Layout.Content, "Content", ReplicatedStorage)
@@ -424,7 +425,9 @@ end
 -- ModuleScript's source from the next require on, with `script.Parent` as it was. Before Boot.
 function ClientHarness:Substitute(moduleScript, file: string)
 	local path = Loader.root .. "/" .. file
-	FILES[path] = FILES[path] or fs.readFile(path)
+	if not Loader.has(path) then
+		Loader.setSource(path, fs.readFile(path))
+	end
 	RobloxMock.records[moduleScript].extra.source = path
 	self._modules[path] = nil
 end

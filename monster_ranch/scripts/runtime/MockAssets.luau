@@ -8,6 +8,7 @@
 	records[part].extra.shape is what a MeshPart shows: { mesh = the EditableMesh's record } while it is live, or
 	{ data = compiled } once baked. MockAssets.compile(record) gives the triangles:
 	  { corners, positions, normals, uvs, colors (buffers, one entry a corner), min, max, skin?, bones? }
+	or, after MockAssets.put(store, compiled), `at` = the places in the store instead of the buffers.
 	An EditableImage's record keeps extra.width, extra.height and extra.pixels (RGBA).
 
 	Limits the engine has and the mock keeps: 60,000 vertices, 20,000 triangles, 1024 × 1024 pixels, and on a client
@@ -16,6 +17,7 @@
 ]]
 
 local roblox = require("@lune/roblox")
+local Heap = require("./Heap")
 local MeshAssets = require("./MeshAssets")
 local MockEncoding = require("./MockEncoding")
 
@@ -24,6 +26,11 @@ local CFrame = require("./FixedCFrame")
 
 local MockAssets = {}
 
+-- Do baked meshes and pictures keep their triangles and pixels? Only a dump looks at them (scripts/lib/scene_dump), and no game
+-- code can read them back: the worker says no, and a spec that loads scene_dump says yes again.
+MockAssets.Keep = true
+-- Where a scene puts what is baked, at once: { put = function(self, data: buffer): number }. Then none of it stays in memory.
+MockAssets.Store = nil :: any
 MockAssets.MAX_LIVE = 8
 MockAssets.MAX_PIXELS = 20 * 1048576 -- of live pictures: 80 MB, as on this PC; world.maxPixels for a smaller device
 
@@ -70,79 +77,198 @@ end
 
 -- ─── Triangles ──────────────────────────────────────────────────────────────────────
 
--- extra of an EditableMesh: ids are numbers of one row; kind[id] says what they are.
+-- extra of an EditableMesh. A body has tens of thousands of corners and faces, so nothing of them is a table: ids are numbers of
+-- one row, each with ROW bytes in `row`, a face and the bones of a vertex have a place of their own.
+--   row    kind (0 = nothing, removed), at VALUE what it holds: 3 f32 (place, normal, colour), 2 f32 (UV), the number of its
+--          place in `face`; at FIRST, for a vertex: the normal, UV and colour it got first, which later faces use again
+--   face   4 slots (vertex, normal, UV, colour) of 4 ids each, 0 = none
+--   skin   how many bones, how many weights, 4 ids, 4 weights
+local ROW, VALUE, COUNT, FIRST, SKIN = 32, 4, 1, 16, 28
+local FACE, HANDS = 64, 56
+local VERTEX, NORMAL, AUTOMATIC, UV, COLOR, FACET, BONE = 1, 2, 3, 4, 5, 6, 7
+local readu8, writeu8, readu32, writeu32 = buffer.readu8, buffer.writeu8, buffer.readu32, buffer.writeu32
+local readf32, writef32 = buffer.readf32, buffer.writef32
+
 local function newMesh()
 	return {
 		next = 0,
-		kind = {}, -- [id] = "v" | "n" | "u" | "c" | "f" | "b"
-		value = {}, -- vertex Vector3, normal Vector3 | false (automatic), uv Vector2, colour Color3
-		alpha = {}, -- colour id -> 0..1
-		faces = {}, -- [id] = { v = { ids }, n = { ids }, u = { ids }, c = { ids } }
-		corner = { n = {}, u = {}, c = {} }, -- the attribute a vertex got first, reused by later faces
+		row = buffer.create(ROW * 64),
+		face = buffer.create(FACE * 16),
+		faces = 0, -- places used in `face`
+		skin = buffer.create(0),
+		hands = 0, -- places used in `skin`
+		alpha = {}, -- colour id -> 0..1, when it is not 1
 		bones = {}, -- [id] = { name, cframe, parent, virtual }
-		skin = {}, -- vertex id -> { bones = { ids }, weights = { numbers } }
 		vertices = 0,
 		triangles = 0,
 		version = 0,
 	}
 end
 
-local function sortedIds(mesh, kind: string)
+-- Buffers of meshes that are gone, two of a size: a body after the other is built, and each would grow its own from nothing.
+local spare: { [number]: { buffer } } = {}
+local function release(data: buffer)
+	local size = buffer.len(data)
+	local list = spare[size] or {}
+	spare[size] = list
+	if #list < 2 and size > 0 then
+		table.insert(list, data)
+	end
+end
+
+-- The buffer, twice as large when `size` bytes do not fit.
+local function grown(data: buffer, size: number): buffer
+	local length = buffer.len(data)
+	if size <= length then
+		return data
+	end
+	size = math.max(size, length * 2)
+	local out = spare[size] and table.remove(spare[size])
+	if out then
+		buffer.fill(out, length, 0)
+	else
+		out = buffer.create(size)
+	end
+	buffer.copy(out, 0, data)
+	release(data)
+	return out
+end
+
+-- What an id is; an automatic normal is a normal too.
+local function kindOf(mesh, id): number
+	if type(id) ~= "number" or id < 1 or id > mesh.next or id % 1 ~= 0 then
+		return 0
+	end
+	local kind = readu8(mesh.row, id * ROW - ROW)
+	return if kind == AUTOMATIC then NORMAL else kind
+end
+
+local function vectorAt(row: buffer, id: number)
+	local at = id * ROW - ROW + VALUE
+	return Vector3.new(readf32(row, at), readf32(row, at + 4), readf32(row, at + 8))
+end
+
+local function sortedIds(mesh, kind: number)
 	local out = {}
 	for id = 1, mesh.next do
-		if mesh.kind[id] == kind then
+		if kindOf(mesh, id) == kind then
 			table.insert(out, id)
 		end
 	end
 	return out
 end
 
-function MockAssets.compile(rec)
-	local mesh = rec.extra
-	if mesh.compiled and mesh.compiled.version == mesh.version then
-		return mesh.compiled
+local function bonesOf(mesh, ids: { number }): { any }?
+	local bones = {}
+	for i, id in ids do
+		bones[i] = { name = mesh.bones[id].name, cframe = mesh.bones[id].cframe }
 	end
-	local value, faces = mesh.value, mesh.faces
-	local faceIds = sortedIds(mesh, "f")
-	-- Automatic normals: every face adds its own, weighted by its area, to the ids at its corners.
-	local automatic = {}
-	for _, id in faceIds do
-		local face = faces[id]
-		local v = face.v
-		for t = 3, #v do
-			local a, b, c = value[v[1]], value[v[t - 1]], value[v[t]]
-			local cross = (b - a):Cross(c - a)
-			for _, i in { 1, t - 1, t } do
-				local n = face.n[i]
-				if n and value[n] == false then
-					automatic[n] = (automatic[n] or Vector3.zero) + cross
+	return if #ids > 0 then bones else nil
+end
+
+-- What compile gives without triangles: the box and the bones.
+local function outline(mesh, boneIds: { number }, corners: number)
+	local row, face = mesh.row, mesh.face
+	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
+	local met = buffer.create(mesh.next + 1)
+	for id = 1, mesh.next do
+		if readu8(row, id * ROW - ROW) == FACET then
+			local f = readu32(row, id * ROW - ROW + VALUE) * FACE
+			for i = 0, readu8(row, id * ROW - ROW + COUNT) - 1 do
+				local v = readu32(face, f + i * 4)
+				if readu8(met, v) == 0 then
+					writeu8(met, v, 1)
+					local place = vectorAt(row, v)
+					low, high = low:Min(place), high:Max(place)
 				end
 			end
 		end
 	end
+	mesh.compiled = {
+		version = mesh.version,
+		corners = corners,
+		min = if corners > 0 then low else Vector3.zero,
+		max = if corners > 0 then high else Vector3.zero,
+		bones = bonesOf(mesh, boneIds),
+	}
+	return mesh.compiled
+end
+
+-- Hands the triangles to a store and lets go of them.
+function MockAssets.put(store, data)
+	data.at = {
+		p = store:put(data.positions),
+		nr = store:put(data.normals),
+		uv = store:put(data.uvs),
+		c = store:put(data.colors),
+		sk = data.skin and store:put(data.skin),
+	}
+	data.positions, data.normals, data.uvs, data.colors, data.skin = nil, nil, nil, nil, nil
+end
+
+function MockAssets.compile(rec)
+	local mesh = rec.extra
+	local known = mesh.compiled
+	if known and known.version == mesh.version and (known.positions or known.at or not MockAssets.Keep) then
+		return known
+	end
+	local row, face, alphas = mesh.row, mesh.face, mesh.alpha
+	-- Automatic normals: every face adds its own, weighted by its area, to the ids at its corners.
+	local automatic = {}
 	local corners = 0
-	for _, id in faceIds do
-		corners += (#faces[id].v - 2) * 3
+	local boneIds, boneIndex = {}, {}
+	for id = 1, mesh.next do
+		local kind = readu8(row, id * ROW - ROW)
+		if kind == FACET then
+			local many = readu8(row, id * ROW - ROW + COUNT)
+			local f = readu32(row, id * ROW - ROW + VALUE) * FACE
+			corners += (many - 2) * 3
+			for t = 3, many do
+				local cross
+				for turn = 1, 3 do
+					local i = if turn == 1 then 1 elseif turn == 2 then t - 1 else t
+					local n = readu32(face, f + 12 + i * 4)
+					if n ~= 0 and readu8(row, n * ROW - ROW) == AUTOMATIC then
+						if not cross then
+							local a = vectorAt(row, readu32(face, f))
+							local b = vectorAt(row, readu32(face, f + t * 4 - 8))
+							cross = (b - a):Cross(vectorAt(row, readu32(face, f + t * 4 - 4)) - a)
+						end
+						automatic[n] = (automatic[n] or Vector3.zero) + cross
+					end
+				end
+			end
+		elseif kind == BONE then
+			table.insert(boneIds, id)
+			boneIndex[id] = #boneIds - 1
+		end
+	end
+	for n, sum in automatic do
+		automatic[n] = if sum.Magnitude > 0 then sum.Unit else Vector3.yAxis
+	end
+	if not MockAssets.Keep then
+		return outline(mesh, boneIds, corners)
 	end
 	local positions, normals = buffer.create(corners * 12), buffer.create(corners * 12)
 	local uvs, colors = buffer.create(corners * 8), buffer.create(corners * 4)
-	local boneIds = sortedIds(mesh, "b")
 	local skin = if #boneIds > 0 then buffer.create(corners * 8) else nil
-	local boneIndex = {}
-	for i, id in boneIds do
-		boneIndex[id] = i - 1
-	end
 	local lx, ly, lz, hx, hy, hz = math.huge, math.huge, math.huge, -math.huge, -math.huge, -math.huge
 	local seeThrough = false
 	local at = 0
-	local writef32, writeu8 = buffer.writef32, buffer.writeu8
-	for _, id in faceIds do
-		local face = faces[id]
-		local v = face.v
-		for t = 3, #v do
-			for _, i in { 1, t - 1, t } do
-				local p = value[v[i]]
-				local px, py, pz = p.X, p.Y, p.Z
+	local function byte(share: number): number
+		return math.clamp(math.round(share * 255), 0, 255)
+	end
+	for id = 1, mesh.next do
+		if readu8(row, id * ROW - ROW) ~= FACET then
+			continue
+		end
+		local f = readu32(row, id * ROW - ROW + VALUE) * FACE
+		for t = 3, readu8(row, id * ROW - ROW + COUNT) do
+			for turn = 1, 3 do
+				local i = if turn == 1 then 0 elseif turn == 2 then t - 2 else t - 1
+				local v = readu32(face, f + i * 4) * ROW - ROW
+				local px, py, pz =
+					readf32(row, v + VALUE), readf32(row, v + VALUE + 4), readf32(row, v + VALUE + 8)
 				writef32(positions, at * 12, px)
 				writef32(positions, at * 12 + 4, py)
 				writef32(positions, at * 12 + 8, pz)
@@ -164,39 +290,38 @@ function MockAssets.compile(rec)
 				if pz > hz then
 					hz = pz
 				end
-				local normalId = face.n[i]
-				local n = value[normalId] or automatic[normalId] or Vector3.yAxis
-				if value[normalId] == false then
-					n = if n.Magnitude > 0 then n.Unit else Vector3.yAxis
-				end
-				writef32(normals, at * 12, n.X)
-				writef32(normals, at * 12 + 4, n.Y)
-				writef32(normals, at * 12 + 8, n.Z)
-				local uv = face.u[i] and value[face.u[i]]
-				if uv then
-					writef32(uvs, at * 8, uv.X)
-					writef32(uvs, at * 8 + 4, uv.Y)
-				end
-				local colorId = face.c[i]
-				local color = colorId and value[colorId]
-				if color then
-					local alpha = mesh.alpha[colorId] or 1
-					seeThrough = seeThrough or alpha < 1
-					writeu8(colors, at * 4, math.clamp(math.round(color.R * 255), 0, 255))
-					writeu8(colors, at * 4 + 1, math.clamp(math.round(color.G * 255), 0, 255))
-					writeu8(colors, at * 4 + 2, math.clamp(math.round(color.B * 255), 0, 255))
-					writeu8(colors, at * 4 + 3, math.clamp(math.round(alpha * 255), 0, 255))
+				local normal = readu32(face, f + 16 + i * 4)
+				local n = normal * ROW - ROW
+				if normal ~= 0 and readu8(row, n) == NORMAL then
+					buffer.copy(normals, at * 12, row, n + VALUE, 12)
 				else
-					buffer.writeu32(colors, at * 4, 0xFFFFFFFF)
+					local own = automatic[normal] or Vector3.yAxis
+					writef32(normals, at * 12, own.X)
+					writef32(normals, at * 12 + 4, own.Y)
+					writef32(normals, at * 12 + 8, own.Z)
 				end
-				local weights = skin and mesh.skin[v[i]]
-				if skin and weights then
-					for k = 1, 4 do
-						local bone, weight = weights.bones[k], weights.weights[k]
-						if bone and weight then
-							writeu8(skin, at * 8 + k - 1, boneIndex[bone] or 0)
-							writeu8(skin, at * 8 + k + 3, math.clamp(math.round(weight * 255), 0, 255))
-						end
+				local uv = readu32(face, f + 32 + i * 4)
+				if uv ~= 0 and readu8(row, uv * ROW - ROW) ~= 0 then
+					buffer.copy(uvs, at * 8, row, uv * ROW - ROW + VALUE, 8)
+				end
+				local color = readu32(face, f + 48 + i * 4)
+				local c = color * ROW - ROW
+				if color ~= 0 and readu8(row, c) ~= 0 then
+					local alpha = alphas[color] or 1
+					seeThrough = seeThrough or alpha < 1
+					writeu8(colors, at * 4, byte(readf32(row, c + VALUE)))
+					writeu8(colors, at * 4 + 1, byte(readf32(row, c + VALUE + 4)))
+					writeu8(colors, at * 4 + 2, byte(readf32(row, c + VALUE + 8)))
+					writeu8(colors, at * 4 + 3, byte(alpha))
+				else
+					writeu32(colors, at * 4, 0xFFFFFFFF)
+				end
+				local hands = if skin then readu32(row, v + SKIN) else 0
+				if skin and hands ~= 0 then
+					local from = (hands - 1) * HANDS
+					for k = 0, math.min(readu32(mesh.skin, from), readu32(mesh.skin, from + 4)) - 1 do
+						writeu8(skin, at * 8 + k, boneIndex[readu32(mesh.skin, from + 8 + k * 4)] or 0)
+						writeu8(skin, at * 8 + k + 4, byte(buffer.readf64(mesh.skin, from + 24 + k * 8)))
 					end
 				end
 				at += 1
@@ -205,14 +330,6 @@ function MockAssets.compile(rec)
 	end
 	if corners == 0 then
 		lx, ly, lz, hx, hy, hz = 0, 0, 0, 0, 0, 0
-	end
-	local bones = nil
-	if skin then
-		bones = {}
-		for i, id in boneIds do
-			local bone = mesh.bones[id]
-			bones[i] = { name = bone.name, cframe = bone.cframe }
-		end
 	end
 	local data = {
 		version = mesh.version,
@@ -225,7 +342,7 @@ function MockAssets.compile(rec)
 		min = Vector3.new(lx, ly, lz),
 		max = Vector3.new(hx, hy, hz),
 		skin = skin,
-		bones = bones,
+		bones = bonesOf(mesh, boneIds),
 	}
 	mesh.compiled = data
 	return data
@@ -248,31 +365,89 @@ function MockAssets.install(mock)
 	local function touch(mesh)
 		mesh.version += 1
 	end
-	local function add(mesh, kind: string, value): number
+	local function add(mesh, kind: number, x: number?, y: number?, z: number?): number
 		mesh.next += 1
-		mesh.kind[mesh.next] = kind
-		mesh.value[mesh.next] = value
-		return mesh.next
-	end
-	local KINDS = { v = "vertex", n = "normal", u = "UV", c = "color", f = "face", b = "bone" }
-	local function need(mesh, id, kind: string)
-		if type(id) ~= "number" or mesh.kind[id] ~= kind then
-			error(string.format("%s is not a valid %s id", tostring(id), KINDS[kind]), 3)
+		local id = mesh.next
+		mesh.row = grown(mesh.row, id * ROW)
+		local at = id * ROW - ROW
+		writeu8(mesh.row, at, kind)
+		if x then
+			writef32(mesh.row, at + VALUE, x)
+			writef32(mesh.row, at + VALUE + 4, y :: number)
+			writef32(mesh.row, at + VALUE + 8, z or 0)
 		end
 		return id
 	end
-	local function vector3(value)
-		if typeof(value) ~= "Vector3" then
-			error("Vector3 expected, got " .. typeof(value), 3)
+	local NAMES = { "vertex", "normal", "normal", "UV", "color", "face", "bone" }
+	local function need(mesh, id, kind: number)
+		if kindOf(mesh, id) ~= kind then
+			error(string.format("%s is not a valid %s id", tostring(id), NAMES[kind]), 3)
 		end
-		return value
+		return id
+	end
+	-- Three numbers out of what a kind of id takes.
+	local function parts(kind: number, value): (number, number, number)
+		local want = if kind == UV then "Vector2" elseif kind == COLOR then "Color3" else "Vector3"
+		if typeof(value) ~= want then
+			error(want .. " expected, got " .. typeof(value), 4)
+		end
+		if kind == UV then
+			return value.X, value.Y, 0
+		elseif kind == COLOR then
+			return value.R, value.G, value.B
+		end
+		return value.X, value.Y, value.Z
+	end
+	local function set(mesh, id: number, value)
+		local at = id * ROW - ROW
+		local kind = readu8(mesh.row, at)
+		local x, y, z = parts(kind, value)
+		writef32(mesh.row, at + VALUE, x)
+		writef32(mesh.row, at + VALUE + 4, y)
+		writef32(mesh.row, at + VALUE + 8, z)
+		if kind == AUTOMATIC then
+			writeu8(mesh.row, at, NORMAL)
+		end
+	end
+	local function reset(mesh, id: number) -- a normal that is worked out again
+		if kindOf(mesh, id) == NORMAL then
+			writeu8(mesh.row, id * ROW - ROW, AUTOMATIC)
+		end
+	end
+	local function get(mesh, id): any
+		local kind = if kindOf(mesh, id) == 0 then 0 else readu8(mesh.row, id * ROW - ROW)
+		if kind == VERTEX or kind == NORMAL then
+			return vectorAt(mesh.row, id)
+		elseif kind == AUTOMATIC then
+			return false
+		elseif kind == UV or kind == COLOR then
+			local at = id * ROW - ROW + VALUE
+			local x, y, z = readf32(mesh.row, at), readf32(mesh.row, at + 4), readf32(mesh.row, at + 8)
+			return if kind == UV then Vector2.new(x, y) else Color3.new(x, y, z)
+		end
+		return if kind == 0 then nil else true
 	end
 	local function addVertex(mesh, p)
 		if mesh.vertices >= 60000 then
 			error("EditableMesh cannot have more than 60000 vertices", 3)
 		end
 		mesh.vertices += 1
-		return add(mesh, "v", vector3(p))
+		return add(mesh, VERTEX, parts(VERTEX, p))
+	end
+	-- Slots of a face: where its four ids lie. FIRST has the same order without the vertices.
+	local SLOT = { [VERTEX] = 0, [NORMAL] = 16, [UV] = 32, [COLOR] = 48 }
+	local function placeOf(mesh, id: number): (number, number) -- of a face: where it lies, how many corners
+		local at = id * ROW - ROW
+		return readu32(mesh.row, at + VALUE) * FACE, readu8(mesh.row, at + COUNT)
+	end
+	local function slotOf(mesh, id: number, kind: number): { number }
+		local at, many = placeOf(mesh, id)
+		local out = {}
+		for i = 1, many do
+			local one = readu32(mesh.face, at + SLOT[kind] + i * 4 - 4)
+			out[i] = if one ~= 0 then one else nil
+		end
+		return out
 	end
 	local function addFace(mesh, ids)
 		if #ids ~= 3 and #ids ~= 4 then
@@ -282,48 +457,58 @@ function MockAssets.install(mock)
 		if mesh.triangles > 20000 then
 			error("EditableMesh cannot have more than 20000 triangles", 3)
 		end
-		local face = { v = table.clone(ids), n = {}, u = {}, c = {} }
+		local place = mesh.faces
+		mesh.faces += 1
+		mesh.face = grown(mesh.face, mesh.faces * FACE)
 		for i, vertex in ids do
-			need(mesh, vertex, "v")
-			local normal = mesh.corner.n[vertex]
-			if not normal then
-				normal = add(mesh, "n", false)
-				mesh.corner.n[vertex] = normal
+			local first = need(mesh, vertex, VERTEX) * ROW - ROW + FIRST
+			if readu32(mesh.row, first) == 0 then
+				local normal = add(mesh, AUTOMATIC) -- may move `row`
+				writeu32(mesh.row, first, normal)
 			end
-			face.n[i] = normal
-			face.u[i] = mesh.corner.u[vertex]
-			face.c[i] = mesh.corner.c[vertex]
+			local at = place * FACE + i * 4 - 4
+			writeu32(mesh.face, at, vertex)
+			for slot = 0, 2 do
+				writeu32(mesh.face, at + 16 + slot * 16, readu32(mesh.row, first + slot * 4))
+			end
 		end
-		local id = add(mesh, "f", true)
-		mesh.faces[id] = face
+		local id = add(mesh, FACET)
+		writeu8(mesh.row, id * ROW - ROW + COUNT, #ids)
+		writeu32(mesh.row, id * ROW - ROW + VALUE, place)
 		return id
 	end
-	local function setFace(mesh, faceId, slot: string, ids)
-		need(mesh, faceId, "f")
-		local face = mesh.faces[faceId]
-		if type(ids) ~= "table" or #ids ~= #face.v then
-			error(string.format("expected %d ids for this face", #face.v), 3)
+	local function setFace(mesh, faceId, kind: number, ids)
+		need(mesh, faceId, FACET)
+		local place, many = placeOf(mesh, faceId)
+		if type(ids) ~= "table" or #ids ~= many then
+			error(string.format("expected %d ids for this face", many), 3)
 		end
+		local slot = SLOT[kind]
 		for i, id in ids do
-			need(mesh, id, slot)
-			face[slot][i] = id
-			local shared = mesh.corner[slot]
-			if shared and (slot ~= "n" or mesh.value[shared[face.v[i]]] == false) then
-				shared[face.v[i]] = id
+			need(mesh, id, kind)
+			writeu32(mesh.face, place + slot + i * 4 - 4, id)
+			if slot > 0 then
+				local first = readu32(mesh.face, place + i * 4 - 4) * ROW - ROW + FIRST + slot // 4 - 4
+				if kind ~= NORMAL or get(mesh, readu32(mesh.row, first)) == false then
+					writeu32(mesh.row, first, id)
+				end
 			end
 		end
 	end
-	local function neighbours(mesh, vertex, want: string)
+	local function neighbours(mesh, vertex, want: number)
 		local seen, out = {}, {}
-		for _, id in sortedIds(mesh, "f") do
-			local face = mesh.faces[id]
-			local i = table.find(face.v, vertex)
+		for _, id in sortedIds(mesh, FACET) do
+			local corners = slotOf(mesh, id, VERTEX)
+			local i = table.find(corners, vertex)
 			if i then
-				local list = if want == "f" then { id } elseif want == "v" then face.v else { face[want][i] }
-				for _, value in list do
-					if not seen[value] and value ~= vertex then
-						seen[value] = true
-						table.insert(out, value)
+				local list = if want == FACET
+					then { id }
+					elseif want == VERTEX then corners
+					else { slotOf(mesh, id, want)[i] }
+				for _, one in list do
+					if not seen[one] and one ~= vertex then
+						seen[one] = true
+						table.insert(out, one)
 					end
 				end
 			end
@@ -331,23 +516,7 @@ function MockAssets.install(mock)
 		return out
 	end
 
-	local ATTRIBUTE = { Vertex = "v", Normal = "n", UV = "u", Color = "c", Face = "f" }
-	local setValue = {
-		v = vector3,
-		n = vector3,
-		u = function(value)
-			if typeof(value) ~= "Vector2" then
-				error("Vector2 expected, got " .. typeof(value), 3)
-			end
-			return value
-		end,
-		c = function(value)
-			if typeof(value) ~= "Color3" then
-				error("Color3 expected, got " .. typeof(value), 3)
-			end
-			return value
-		end,
-	}
+	local ATTRIBUTE = { Vertex = VERTEX, Normal = NORMAL, UV = UV, Color = COLOR, Face = FACET }
 
 	local methods = {
 		Destroy = function(self)
@@ -355,6 +524,13 @@ function MockAssets.install(mock)
 			if not rec.destroyed then
 				rec.destroyed = true
 				rec.world.liveMeshes -= 1
+				local mesh = rec.extra
+				if not mesh.shown then -- nobody can ask for it any more
+					release(mesh.row)
+					release(mesh.face)
+					release(mesh.skin)
+					mesh.row, mesh.face, mesh.skin = nil, nil, nil
+				end
 			end
 		end,
 		Clear = function(self)
@@ -373,18 +549,18 @@ function MockAssets.install(mock)
 		AddNormal = function(self, normal)
 			local mesh = meshOf(self)
 			touch(mesh)
-			return add(mesh, "n", if normal then vector3(normal) else false)
+			return if normal then add(mesh, NORMAL, parts(NORMAL, normal)) else add(mesh, AUTOMATIC)
 		end,
 		AddUV = function(self, uv)
-			return add(meshOf(self), "u", setValue.u(uv))
+			return add(meshOf(self), UV, parts(UV, uv))
 		end,
 		AddColor = function(self, color, alpha: number)
 			local mesh = meshOf(self)
 			if type(alpha) ~= "number" then
 				error("AddColor(color: Color3, alpha: number)", 2)
 			end
-			local id = add(mesh, "c", setValue.c(color))
-			mesh.alpha[id] = alpha
+			local id = add(mesh, COLOR, parts(COLOR, color))
+			mesh.alpha[id] = if alpha ~= 1 then alpha else nil
 			return id
 		end,
 		AddTriangle = function(self, a, b, c)
@@ -399,27 +575,26 @@ function MockAssets.install(mock)
 		end,
 		RemoveFace = function(self, id)
 			local mesh = meshOf(self)
-			need(mesh, id, "f")
-			mesh.triangles -= #mesh.faces[id].v - 2
-			mesh.faces[id], mesh.kind[id] = nil, nil
+			need(mesh, id, FACET)
+			mesh.triangles -= select(2, placeOf(mesh, id)) - 2
+			writeu8(mesh.row, id * ROW - ROW, 0)
 			touch(mesh)
 		end,
 		RemoveUnused = function(self)
 			local mesh = meshOf(self)
 			local used = {}
-			for _, face in mesh.faces do
-				for _, slot in { "v", "n", "u", "c" } do
-					for _, id in face[slot] do
-						used[id] = true
-					end
+			for _, id in sortedIds(mesh, FACET) do
+				local at = placeOf(mesh, id)
+				for i = 0, FACE - 4, 4 do
+					used[readu32(mesh.face, at + i)] = true
 				end
 			end
 			local gone = {}
 			for id = 1, mesh.next do
-				local kind = mesh.kind[id]
-				if kind and kind ~= "f" and kind ~= "b" and not used[id] then
-					mesh.vertices -= if kind == "v" then 1 else 0
-					mesh.kind[id], mesh.value[id] = nil, nil
+				local kind = kindOf(mesh, id)
+				if kind ~= 0 and kind ~= FACET and kind ~= BONE and not used[id] then
+					mesh.vertices -= if kind == VERTEX then 1 else 0
+					writeu8(mesh.row, id * ROW - ROW, 0)
 					table.insert(gone, id)
 				end
 			end
@@ -427,92 +602,92 @@ function MockAssets.install(mock)
 			return gone
 		end,
 		GetVertices = function(self)
-			return sortedIds(meshOf(self), "v")
+			return sortedIds(meshOf(self), VERTEX)
 		end,
 		GetFaces = function(self)
-			return sortedIds(meshOf(self), "f")
+			return sortedIds(meshOf(self), FACET)
 		end,
 		GetNormals = function(self)
-			return sortedIds(meshOf(self), "n")
+			return sortedIds(meshOf(self), NORMAL)
 		end,
 		GetUVs = function(self)
-			return sortedIds(meshOf(self), "u")
+			return sortedIds(meshOf(self), UV)
 		end,
 		GetColors = function(self)
-			return sortedIds(meshOf(self), "c")
+			return sortedIds(meshOf(self), COLOR)
 		end,
 		GetBones = function(self)
-			return sortedIds(meshOf(self), "b")
+			return sortedIds(meshOf(self), BONE)
 		end,
 		GetPosition = function(self, id)
 			local mesh = meshOf(self)
-			return mesh.value[need(mesh, id, "v")]
+			return get(mesh, need(mesh, id, VERTEX))
 		end,
 		SetPosition = function(self, id, p)
 			local mesh = meshOf(self)
-			mesh.value[need(mesh, id, "v")] = vector3(p)
+			set(mesh, need(mesh, id, VERTEX), p)
 			touch(mesh)
 		end,
 		GetNormal = function(self, id)
 			local mesh = meshOf(self)
-			return mesh.value[need(mesh, id, "n")] or nil
+			return get(mesh, need(mesh, id, NORMAL)) or nil
 		end,
 		SetNormal = function(self, id, normal)
 			local mesh = meshOf(self)
-			mesh.value[need(mesh, id, "n")] = vector3(normal)
+			set(mesh, need(mesh, id, NORMAL), normal)
 			touch(mesh)
 		end,
 		ResetNormal = function(self, id)
 			local mesh = meshOf(self)
-			mesh.value[need(mesh, id, "n")] = false
+			reset(mesh, need(mesh, id, NORMAL))
 			touch(mesh)
 		end,
 		GetUV = function(self, id)
 			local mesh = meshOf(self)
-			return mesh.value[need(mesh, id, "u")]
+			return get(mesh, need(mesh, id, UV))
 		end,
 		SetUV = function(self, id, uv)
 			local mesh = meshOf(self)
-			mesh.value[need(mesh, id, "u")] = setValue.u(uv)
+			set(mesh, need(mesh, id, UV), uv)
 			touch(mesh)
 		end,
 		GetColor = function(self, id)
 			local mesh = meshOf(self)
-			return mesh.value[need(mesh, id, "c")]
+			return get(mesh, need(mesh, id, COLOR))
 		end,
 		SetColor = function(self, id, color)
 			local mesh = meshOf(self)
-			mesh.value[need(mesh, id, "c")] = setValue.c(color)
+			set(mesh, need(mesh, id, COLOR), color)
 			touch(mesh)
 		end,
 		GetColorAlpha = function(self, id)
 			local mesh = meshOf(self)
-			return mesh.alpha[need(mesh, id, "c")]
+			return mesh.alpha[need(mesh, id, COLOR)] or 1
 		end,
 		SetColorAlpha = function(self, id, alpha: number)
 			local mesh = meshOf(self)
-			mesh.alpha[need(mesh, id, "c")] = alpha
+			need(mesh, id, COLOR)
+			mesh.alpha[id] = if alpha ~= 1 then alpha else nil
 			touch(mesh)
 		end,
 		GetFaceVertices = function(self, id)
 			local mesh = meshOf(self)
-			need(mesh, id, "f")
-			return table.clone(mesh.faces[id].v)
+			return slotOf(mesh, need(mesh, id, FACET), VERTEX)
 		end,
 		GetAdjacentVertices = function(self, id)
-			return neighbours(meshOf(self), id, "v")
+			return neighbours(meshOf(self), id, VERTEX)
 		end,
 		GetVertexFaces = function(self, id)
-			return neighbours(meshOf(self), id, "f")
+			return neighbours(meshOf(self), id, FACET)
 		end,
 		GetVertexNormals = function(self, id)
-			return neighbours(meshOf(self), id, "n")
+			return neighbours(meshOf(self), id, NORMAL)
 		end,
 		GetVertexUVs = function(self, id)
-			return neighbours(meshOf(self), id, "u")
+			return neighbours(meshOf(self), id, UV)
 		end,
 		GetVertexColors = function(self, id)
-			return neighbours(meshOf(self), id, "c")
+			return neighbours(meshOf(self), id, COLOR)
 		end,
 		GetSize = function(self)
 			local data = MockAssets.compile(recOf(self))
@@ -527,15 +702,15 @@ function MockAssets.install(mock)
 			local mesh = meshOf(self)
 			local kind = ATTRIBUTE[attribute.Name]
 			local ids = table.create(#values)
-			for i, value in values do
-				if kind == "f" then
-					ids[i] = addFace(mesh, value)
-				elseif kind == "v" then
-					ids[i] = addVertex(mesh, value)
+			for i, one in values do
+				if kind == FACET then
+					ids[i] = addFace(mesh, one)
+				elseif kind == VERTEX then
+					ids[i] = addVertex(mesh, one)
 				else
-					ids[i] = add(mesh, kind, setValue[kind](value))
-					if kind == "c" then
-						mesh.alpha[ids[i]] = if alphas then alphas[i] else 1
+					ids[i] = add(mesh, kind, parts(kind, one))
+					if alphas and kind == COLOR and alphas[i] ~= 1 then
+						mesh.alpha[ids[i]] = alphas[i]
 					end
 				end
 			end
@@ -551,10 +726,10 @@ function MockAssets.install(mock)
 			local mesh = meshOf(self)
 			local values, alphas = {}, nil
 			for i, id in ids do
-				values[i] = mesh.value[id]
-				if mesh.kind[id] == "c" then
+				values[i] = get(mesh, id)
+				if kindOf(mesh, id) == COLOR then
 					alphas = alphas or {}
-					alphas[i] = mesh.alpha[id]
+					alphas[i] = mesh.alpha[id] or 1
 				end
 			end
 			return values, alphas
@@ -562,18 +737,21 @@ function MockAssets.install(mock)
 		BatchSetValues = function(self, ids, values)
 			local mesh = meshOf(self)
 			for i, id in ids do
-				local kind = mesh.kind[id]
-				if not setValue[kind] then
+				if not SLOT[kindOf(mesh, id)] then
 					error(tostring(id) .. " is not a valid id", 2)
 				end
-				mesh.value[id] = if values then setValue[kind](values[i]) else false
+				if values then
+					set(mesh, id, values[i])
+				else
+					reset(mesh, id)
+				end
 			end
 			touch(mesh)
 		end,
 		BatchSetFaceAttributes = function(self, faceIds, lists)
 			local mesh = meshOf(self)
 			for i, faceId in faceIds do
-				setFace(mesh, faceId, mesh.kind[lists[i][1]], lists[i])
+				setFace(mesh, faceId, kindOf(mesh, lists[i][1]), lists[i])
 			end
 			touch(mesh)
 		end,
@@ -581,14 +759,14 @@ function MockAssets.install(mock)
 			local mesh = meshOf(self)
 			local out = {}
 			for i, id in faceIds do
-				out[i] = table.clone(mesh.faces[need(mesh, id, "f")][ATTRIBUTE[attribute.Name]])
+				out[i] = slotOf(mesh, need(mesh, id, FACET), ATTRIBUTE[attribute.Name])
 			end
 			return out
 		end,
 		-- Bones
 		AddBone = function(self, bone)
 			local mesh = meshOf(self)
-			local id = add(mesh, "b", true)
+			local id = add(mesh, BONE)
 			mesh.bones[id] = {
 				name = bone.Name,
 				cframe = bone.CFrame or CFrame.identity,
@@ -617,7 +795,7 @@ function MockAssets.install(mock)
 		end,
 		SetBoneCFrame = function(self, id, cframe)
 			local mesh = meshOf(self)
-			mesh.bones[need(mesh, id, "b")].cframe = cframe
+			mesh.bones[need(mesh, id, BONE)].cframe = cframe
 			touch(mesh)
 		end,
 		SetVertexBones = function(self, vertex, ids)
@@ -625,34 +803,49 @@ function MockAssets.install(mock)
 			if #ids > 4 then
 				error("Too many bone ids provided", 2)
 			end
-			mesh.skin[need(mesh, vertex, "v")] = { bones = table.clone(ids), weights = {} }
+			local at = need(mesh, vertex, VERTEX) * ROW - ROW + SKIN
+			if readu32(mesh.row, at) == 0 then
+				mesh.hands += 1
+				mesh.skin = grown(mesh.skin, mesh.hands * HANDS)
+				writeu32(mesh.row, at, mesh.hands)
+			end
+			local from = (readu32(mesh.row, at) - 1) * HANDS
+			writeu32(mesh.skin, from, #ids)
+			writeu32(mesh.skin, from + 4, 0)
+			for k, id in ids do
+				writeu32(mesh.skin, from + 4 + k * 4, id)
+			end
 			touch(mesh)
 		end,
 		SetVertexBoneWeights = function(self, vertex, weights)
 			local mesh = meshOf(self)
-			local skin = mesh.skin[need(mesh, vertex, "v")]
-			if not skin or #skin.bones ~= #weights then
+			local hands = readu32(mesh.row, need(mesh, vertex, VERTEX) * ROW - ROW + SKIN)
+			local from = (hands - 1) * HANDS
+			if hands == 0 or readu32(mesh.skin, from) ~= #weights then
 				error("SetVertexBones must be called first, with as many bones as weights", 2)
 			end
-			skin.weights = table.clone(weights)
+			writeu32(mesh.skin, from + 4, #weights)
+			for k, weight in weights do
+				buffer.writef64(mesh.skin, from + 16 + k * 8, weight)
+			end
 			touch(mesh)
 		end,
 	}
-	for word, slot in { Normal = "n", UV = "u", Color = "c" } do
+	for word, kind in { Normal = NORMAL, UV = UV, Color = COLOR } do
 		methods["SetFace" .. word .. "s"] = function(self, faceId, ids)
 			local mesh = meshOf(self)
-			setFace(mesh, faceId, slot, ids)
+			setFace(mesh, faceId, kind, ids)
 			touch(mesh)
 		end
 		methods["GetFace" .. word .. "s"] = function(self, faceId)
 			local mesh = meshOf(self)
-			return table.clone(mesh.faces[need(mesh, faceId, "f")][slot])
+			return slotOf(mesh, need(mesh, faceId, FACET), kind)
 		end
 		methods["SetVertexFace" .. word] = function(self, vertex, faceId, id)
 			local mesh = meshOf(self)
-			local face = mesh.faces[need(mesh, faceId, "f")]
-			face[slot][assert(table.find(face.v, vertex), "the vertex is not part of the face")] =
-				need(mesh, id, slot)
+			local corners = slotOf(mesh, need(mesh, faceId, FACET), VERTEX)
+			local i = assert(table.find(corners, vertex), "the vertex is not part of the face")
+			writeu32(mesh.face, placeOf(mesh, faceId) + SLOT[kind] + i * 4 - 4, need(mesh, id, kind))
 			touch(mesh)
 		end
 	end
@@ -790,6 +983,7 @@ function MockAssets.install(mock)
 				end
 			end,
 			ReadPixelsBuffer = function(self, position, size)
+				Heap.Pace()
 				local image = recOf(self).extra
 				local w, h = size.X, size.Y
 				local out = buffer.create(w * h * 4)
@@ -800,6 +994,7 @@ function MockAssets.install(mock)
 				return out
 			end,
 			WritePixelsBuffer = function(self, position, size, pixels)
+				Heap.Pace()
 				local image = imageOf(self)
 				local w, h = size.X, size.Y
 				if buffer.len(pixels) ~= w * h * 4 then
@@ -920,6 +1115,7 @@ function MockAssets.install(mock)
 			if rec.class.Name ~= "EditableMesh" then
 				error("the content is not a mesh", 3)
 			end
+			rec.extra.shown = true
 			return { mesh = rec }
 		end
 		local uri = if typeof(content) == "Content" then content.Uri else content
@@ -940,6 +1136,7 @@ function MockAssets.install(mock)
 	define("AssetService", {
 		methods = {
 			CreateEditableMesh = function(self)
+				Heap.Pace()
 				local world = recOf(self).world
 				if world.liveMeshes >= MockAssets.MAX_LIVE and not world.server then
 					return nil
@@ -950,6 +1147,7 @@ function MockAssets.install(mock)
 				return mesh
 			end,
 			CreateEditableImage = function(self, options)
+				Heap.Pace()
 				local size = options and options.Size or Vector2.new(512, 512)
 				if size.X < 1 or size.Y < 1 or size.X > 1024 or size.Y > 1024 then
 					error("EditableImage size must be between 1 and 1024 pixels", 2)
@@ -973,6 +1171,7 @@ function MockAssets.install(mock)
 				return image
 			end,
 			CreateDataModelContentAsync = function(_, content)
+				Heap.Pace()
 				if not MockAssets.isContent(content) then
 					error("CreateDataModelContentAsync expects Content.fromObject(...)", 2)
 				end
@@ -981,10 +1180,25 @@ function MockAssets.install(mock)
 				local baked
 				if rec.class.Name == "EditableMesh" then
 					baked = MockAssets.compile(rec) -- a finished table: later changes make a new one
+					if MockAssets.Store and not baked.at then
+						MockAssets.put(MockAssets.Store, baked)
+					end
 				else
-					local copy = buffer.create(buffer.len(rec.extra.pixels))
-					buffer.copy(copy, 0, rec.extra.pixels)
-					baked = { width = rec.extra.width, height = rec.extra.height, pixels = copy, version = 0 }
+					local copy = nil
+					if MockAssets.Keep then
+						copy = buffer.create(buffer.len(rec.extra.pixels))
+						buffer.copy(copy, 0, rec.extra.pixels)
+					end
+					baked = {
+						width = rec.extra.width,
+						height = rec.extra.height,
+						pixels = copy,
+						version = 0,
+						baked = true,
+					}
+					if MockAssets.Store then
+						baked.at, baked.pixels = MockAssets.Store:put(copy), nil
+					end
 				end
 				return roblox.Enum.CreateContentResult.Success, objectContent(nil, baked)
 			end,
@@ -1042,7 +1256,7 @@ function MockAssets.pixels(records, content)
 	end
 	local baked = rawget(content, "_baked")
 	if baked then
-		return if baked.pixels then baked else nil
+		return if baked.width then baked else nil
 	end
 	local rec = records[content.Object]
 	return if rec and rec.extra.pixels then rec.extra else nil

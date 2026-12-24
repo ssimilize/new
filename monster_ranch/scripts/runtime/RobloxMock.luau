@@ -37,6 +37,7 @@ local Layout = require("../lib/layout")
 
 local GuiLayout = require("./GuiLayout")
 local MockAssets = require("./MockAssets")
+local Heap = require("./Heap")
 local MockEncoding = require("./MockEncoding")
 local MockPictures = require("./MockPictures")
 local MockSpace = require("./MockSpace")
@@ -981,6 +982,16 @@ local function define(className: string, spec)
 		m.set[name] = fn
 	end
 end
+
+-- extra.text: a StringValue of Lune's that holds the text of a file (Loader.texts), until somebody writes another one.
+define("StringValue", {
+	get = {
+		Value = function(rec)
+			local own = rec.props.Value
+			return if own ~= nil then own elseif rec.extra.text then rec.extra.text.Value else ""
+		end,
+	},
+})
 
 local function validAttributeName(name): boolean
 	return type(name) == "string"
@@ -2649,6 +2660,7 @@ end
 -- Moves the client forward one frame: timers, deferred work, then the frame signals.
 function World:Frame(dt: number)
 	self.elapsed += dt
+	Heap.Pace()
 	MockEncoding.pump(self)
 	self.sched:runDeferred()
 	MockSpace.before(self)

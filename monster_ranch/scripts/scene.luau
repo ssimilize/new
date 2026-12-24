@@ -4,7 +4,8 @@
 
 		lune run scripts/scene -- <scene file> <out folder> <width> <height>
 
-	Writes <out>/scene.json and <out>/scene.dat. Prints "#shots <n>"; what went wrong goes to "#warn" lines.
+	Writes <out>/scene.json and the triangles and pixels as <out>/scene.dat.0, .1, ...: one file in pieces, which
+	tools/snapshot/render.mjs puts together, so that never more than one of them is in memory here. Prints "#shots <n>"; what went wrong goes to "#warn" lines.
 ]]
 
 local fs = require("@lune/fs")
@@ -21,10 +22,12 @@ local FILE, OUT = args[#args - 3], args[#args - 2]
 local WIDTH, HEIGHT = tonumber(args[#args - 1]) :: number, tonumber(args[#args]) :: number
 local ROOT = string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")
 Loader.init(ROOT)
+Loader.Only(FILE)
 
 local ClientHarness = require("./runtime/ClientHarness")
 local Dump = require("./lib/scene_dump")
 local Live = require("./lib/scene_live")
+local MockAssets = require("./runtime/MockAssets")
 local MockEncoding = require("./runtime/MockEncoding")
 local RobloxMock = require("./runtime/RobloxMock")
 local TestKernel = require("./runtime/TestKernel")
@@ -33,6 +36,7 @@ local Vector2, Vector3, Color3 = roblox.Vector2, roblox.Vector3, roblox.Color3
 local CFrame = require("./runtime/FixedCFrame")
 
 local FRAME = 1 / 60
+local PIECE = 8 * 1048576 -- bytes of triangles and pixels that wait to be written
 local LONGEST = 120 -- seconds of game time a scene may wait for something
 
 local function say(kind: string, text: string)
@@ -50,9 +54,49 @@ Loader.setGlobal("warn", function(...)
 end)
 Loader.setGlobal("print", function() end)
 
-local shots = {}
+local shots: { string } = {} -- each written as JSON at once: as tables a shot is ten times as large
+local dumps = {} -- every world has one, with its own meshes and images; the viewer gets them as separate groups
 local request: any = nil -- what the scene's thread waits for: { seconds, dt, thread }
 local s: any = { size = Vector2.new(WIDTH, HEIGHT) }
+
+-- Triangles and pixels of all shots, in the order they came. Only the thread of this file may wait for the disk, so a shot
+-- that fills a piece hands over to it (`shooter`) and goes on when the piece is written.
+local store = {
+	length = 0,
+	chunks = {} :: { buffer },
+	waiting = 0,
+	files = 0,
+	scene = nil :: thread?,
+	shooter = nil :: thread?,
+}
+function store:rest()
+	if self.waiting > PIECE and coroutine.running() == self.scene then
+		self.shooter = self.scene
+		coroutine.yield()
+	end
+end
+function store:put(data: buffer): number
+	local at = self.length
+	table.insert(self.chunks, data)
+	self.length += buffer.len(data)
+	self.waiting += buffer.len(data)
+	return at
+end
+MockAssets.Store = store
+-- Writes them down when there are more than `most` bytes.
+function store:write(most: number)
+	if self.waiting <= most and (most > 0 or self.files > 0) then
+		return
+	end
+	local piece, at = buffer.create(math.max(self.waiting, if self.files == 0 then 4 else 0)), 0
+	for _, chunk in self.chunks do
+		buffer.copy(piece, at, chunk)
+		at += buffer.len(chunk)
+	end
+	self.chunks, self.waiting = {}, 0
+	fs.writeFile(OUT .. "/scene.dat." .. self.files, piece)
+	self.files += 1
+end
 
 -- ─── The world of a scene ───────────────────────────────────────────────────────────
 
@@ -96,7 +140,7 @@ local function use(harness, server, player)
 	s.Packages = folder(harness, replicated.Packages, "package")
 	s.game, s.workspace, s.gui = world.game, world.workspace, harness.playerGui
 	s._live = Live.new(world, RobloxMock.records)
-	s._dump = Dump.new(world, RobloxMock.records, s._live)
+	s._dump = Dump.new(world, RobloxMock.records, s._live, store)
 	-- The best quality, and it stays there: pictures must not depend on how fast this PC ran the scene.
 	if kernel and kernel.Prefs then
 		kernel.Prefs.Auto(false)
@@ -211,8 +255,13 @@ function s:Shot(label: string?)
 	end
 	local shot = self._dump:Shot()
 	shot.label = label or tostring(#shots + 1)
-	shot.dump = self._dump
-	table.insert(shots, shot)
+	shot.group = table.find(dumps, self._dump)
+	if not shot.group then
+		table.insert(dumps, self._dump)
+		shot.group = #dumps
+	end
+	shot.group -= 1
+	table.insert(shots, serde.encode("json", shot))
 end
 
 -- The real server and client of some systems: fn(clientHarness, testKernel, player). options.clients = { ids }: only
@@ -284,6 +333,7 @@ local function frames(seconds: number, dt: number)
 			server.kernel.State:FlushAll()
 		end
 		s.c.world:Frame(step)
+		store:write(PIECE)
 		live:Step(step)
 	end
 end
@@ -357,10 +407,17 @@ local function main()
 	assert(type(scene) == "function", "a scene file must return function(s) ... end")
 
 	local thread = coroutine.create(scene)
+	store.scene = thread
 	local waited = 0
 	local ok, err = coroutine.resume(thread, s)
 	while ok and coroutine.status(thread) ~= "dead" do
-		if request then
+		if store.waiting > PIECE then
+			store:write(PIECE)
+		end
+		if store.shooter then
+			store.shooter = nil
+			ok, err = coroutine.resume(thread)
+		elseif request then
 			local now = request
 			request = nil
 			waited = 0
@@ -394,38 +451,22 @@ if s.c then
 	end
 end
 
--- Every dump (one a world) keeps its own meshes and images; the viewer gets them as separate groups.
-local groups, blobs, order = {}, {}, {}
-local missing = {}
-local length = 0
-for _, shot in shots do
-	local dump = shot.dump
-	if not order[dump] then
-		local group, blob = dump:Finish()
-		group.base = length
-		length += math.ceil(buffer.len(blob) / 4) * 4
-		table.insert(groups, group)
-		table.insert(blobs, blob)
-		order[dump] = #groups - 1
-		for name in dump.missing do
-			missing[name] = true
-		end
+local groups, missing = {}, {}
+for i, dump in dumps do
+	groups[i] = serde.encode("json", { meshes = dump.meshes, images = dump.images, base = 0 })
+	for name in dump.missing do
+		missing[name] = true
 	end
-	shot.dump = nil
-	shot.group = order[dump]
-end
-local bin = buffer.create(math.max(length, 4))
-for i, blob in blobs do
-	buffer.copy(bin, groups[i].base, blob)
 end
 for name in missing do
 	say("warn", "cannot be drawn: " .. name)
 end
 if #shots > 0 then
-	fs.writeFile(OUT .. "/scene.dat", buffer.tostring(bin))
+	store:write(0)
+	local form = '{"size":[%d,%d],"shots":[%s],"groups":[%s]}'
 	fs.writeFile(
 		OUT .. "/scene.json",
-		serde.encode("json", { size = { WIDTH, HEIGHT }, shots = shots, groups = groups })
+		string.format(form, WIDTH, HEIGHT, table.concat(shots, ","), table.concat(groups, ","))
 	)
 elseif not failed then
 	failed = true
