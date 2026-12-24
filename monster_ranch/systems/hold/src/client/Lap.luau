@@ -11,6 +11,7 @@
 		lap:Keep(joined) -> seconds                     it hops down and waves
 		lap:Eye() -> CFrame, fov                        the lens
 		lap:Destroy(seconds)
+		Lap.Soon(ctx)                                   these hands will be seen in a moment (a fight has begun)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -31,6 +32,10 @@ local TALL = 2
 local SIT = 0.55 -- seconds until it sits
 local HALF = TALL * 0.5
 local TEACH = 2.6 -- seconds without a finger until a hand shows it
+local PATIENCE = 1.5 -- it waits so long for hands that are still being made
+local SMALL = 0.62 -- the hand that strokes: its face is what one looks at, never the back of a glove
+local THINGS = { "toon/hold_cup_l", "toon/hold_cup_r", "toon/hold_touch_l", "toon/hold_touch_r" }
+local BLISS = { rub = true, scratch = true, still = true, rock = true } -- eyes shut, it leans into the hand
 
 local Lap = { MIDDLE = SEAT + V(0, HALF * 0.84, 0) }
 Lap.__index = Lap
@@ -38,6 +43,10 @@ Lap.__index = Lap
 local function soft(u: number): number
 	u = clamp(u, 0, 1)
 	return u * u * (3 - 2 * u)
+end
+
+function Lap.Soon(ctx): boolean
+	return ctx.World.Kit:Expect(THINGS)
 end
 
 function Lap.new(ctx, now, at)
@@ -56,10 +65,8 @@ function Lap.new(ctx, now, at)
 		wrong = 0, -- 1 to 0: it wriggles
 		hop = 0, -- 1 to 0: a giggle, a thump
 		seen = { wrong = 0, hit = 0 },
-		hand = V(1.5, 2.6, -4),
-		handed = 0, -- how much the right hand strokes instead of carrying
+		side = 1, -- which hand strokes: 1 the right one, -1 the left one
 		lights = {},
-		lean = { x = 0, y = 0 },
 	}, Lap) :: any
 	self.body = ctx.Critters.New({
 		line = now.line,
@@ -76,9 +83,17 @@ function Lap.new(ctx, now, at)
 		return (self:Eye()).Position
 	end)
 	local Kit = ctx.World.Kit
-	self.left = Kit:Put("toon/hold_cup_l", AWAY, { shadow = false })
-	self.right = Kit:Put("toon/hold_cup_r", AWAY, { shadow = false })
-	self.stroke = Kit:Put("toon/hold_touch", AWAY, { shadow = false })
+	Lap.Soon(ctx)
+	self.hands = {} -- [side] = { cup, stroke, at = where its fingertips are, out = how much it strokes instead of carrying }
+	for _, side in { -1, 1 } do
+		local name = if side < 0 then "l" else "r"
+		self.hands[side] = {
+			cup = Kit:Put("toon/hold_cup_" .. name, AWAY, { shadow = false }),
+			stroke = Kit:Put("toon/hold_touch_" .. name, AWAY, { shadow = false, scale = SMALL }),
+			at = V(side * 1.7, 2.4, -3.4),
+			out = 0,
+		}
+	end
 	for n = 1, min(now.lights, 8) do
 		local light = Instance.new("Part")
 		light.Name = "Light" .. n
@@ -106,7 +121,11 @@ function Lap:Eye(): (CFrame, number)
 	local far = self.far or 0 -- it is large again: the lens goes back and up
 	local bob = sin(self.t * 1.5) * 0.02
 	local eye = V(0, EYE + s.lift * 0.35 + bob + far * 9, far * 26)
-	return self.base * C(eye) * A(rad(PITCH + s.lift * 3 - far * 2), 0, 0), FOV + far * 14
+	local view = C(eye) * A(rad(PITCH + s.lift * 3), 0, 0)
+	if self.follows and self.seenAt then -- and looks after it, all the way
+		view = view:Lerp(CFrame.lookAt(eye, self.base:PointToObjectSpace(self.seenAt)), self.follows)
+	end
+	return self.base * view, FOV + far * 14
 end
 
 -- Where a point of the screen lies on its body: 0, 0 its belly, y = 1 the top of its head.
@@ -123,16 +142,14 @@ function Lap:On(x: number, y: number): (number, number)
 	return (hit - middle):Dot(across) / HALF, (hit - middle):Dot(up) / HALF
 end
 
--- The places of the eight games are those of an upright body; what is wide or flat is asked where it is.
 local MOOD = { still = "scared", look = "scared", rock = "calm", hum = "calm" }
 function Lap:_mood()
 	local s = self.touch
+	self.bliss = self.phase == "play" and BLISS[s.game] and s.right > (if self.bliss then 0.3 else 0.55)
 	local mood
 	if self.phase ~= "play" then
 		mood = if self.phase == "sit" then "calm" else "excited"
-	elseif s.right > 0.55 then
-		mood = if s.game == "rub" or s.game == "rock" or s.game == "still" then "sleepy" else "happy"
-	elseif s.full > 0.6 then
+	elseif s.right > 0.55 or s.full > 0.6 then
 		mood = "happy"
 	else
 		mood = MOOD[s.game] or "calm"
@@ -140,6 +157,12 @@ function Lap:_mood()
 	if mood ~= self.moodName then
 		self.moodName = mood
 		self.body:Mood(mood)
+	end
+	-- It sits; and when it is held right it shuts its eyes and leans into the hand. A leap of joy goes first.
+	local does = self.body:Doing()
+	local want = if self.bliss then "pet" else "sit"
+	if not self.leaving and does ~= want and (does == nil or does == "sit" or does == "pet") then
+		self.body:Do(want, { side = self.side })
 	end
 end
 
@@ -262,51 +285,58 @@ local CARRIED = { lift = true, rock = true, hum = true } -- both hands stay unde
 
 function Lap:_hands(dt: number, seat: CFrame, spread: number)
 	local s = self.touch
-	local breathe = sin(self.t * 1.6) * 0.02
 	if (self.far or 0) > 0.08 then -- seen from behind she has hands of her own
-		for _, piece in { self.left, self.right, self.stroke } do
-			piece:PivotTo(AWAY)
+		for _, hand in self.hands do
+			hand.cup:PivotTo(AWAY)
+			hand.stroke:PivotTo(AWAY)
 		end
 		return
 	end
-	local low = -0.02 + breathe
-	self.left:PivotTo(seat * C(-0.52 - spread, low, 0.1) * A(rad(8), rad(-24), rad(-10)))
-	-- The hand that strokes: under the finger, or by itself when she waits too long.
-	local at, alpha = nil, 0
-	if self.phase == "play" then
+	-- One hand strokes: under the finger, or by itself when she waits too long.
+	local at, alpha, up = nil, 0, false
+	if self.phase == "play" and not CARRIED[s.game] then
 		if self.finger then
 			at = self.finger
 		elseif self.idle > TEACH then
-			local show = Touch.auto(s)
-			at, alpha = show, 0.45
-			if not show.down then
-				at = { x = show.x + 0.5, y = show.y - 0.5, up = true }
-			end
+			at, alpha = Touch.auto(s), 0.45
+			up = not at.down
 		end
 	end
-	local strokes = at ~= nil and not CARRIED[s.game]
-	self.handed += ((if strokes then 1 else 0) - self.handed) * (1 - exp(-dt * 22))
-	local place = SEAT + V(1.7, -0.9, 1.4)
-	if strokes then
-		place = SEAT
-			+ V(
-				clamp(at.x, -1.6, 1.8) * HALF,
-				HALF * 0.84 + clamp(at.y, -1.4, 1.6) * HALF,
-				if at.up then 1.5 else 0.95
-			)
+	-- The left ear is the left hand's: no arm lies across its face.
+	if at and (s.game == "scratch" or s.game == "tickle") and abs(at.x) > 0.22 then
+		self.side = if at.x < 0 then -1 else 1
 	end
-	self.hand += (place - self.hand) * (1 - exp(-dt * (if alpha > 0 then 12 else 40)))
-	local shown = self.handed > 0.04
-	self.stroke:PivotTo(if shown then self.base * C(self.hand) * A(rad(-14), rad(8), rad(-24)) else AWAY)
-	local away = self.handed
-	self.right:PivotTo(
-		seat * C(0.52 + spread + away * 1.3, low - away * 1.4, 0.1 + away * 0.6) * A(rad(8), rad(24), rad(10))
-	)
-	if self.alpha ~= alpha then
-		self.alpha = alpha
-		for _, piece in { self.stroke, table.unpack(self.stroke:GetDescendants()) } do
-			if piece:IsA("BasePart") then
-				piece.LocalTransparencyModifier = alpha
+	local low = -0.02 + sin(self.t * 1.6) * 0.02
+	for side, hand in self.hands do
+		local strokes = at ~= nil and side == self.side
+		hand.out += ((if strokes then 1 else 0) - hand.out) * (1 - exp(-dt * 22))
+		local place = SEAT + V(side * 1.9, -0.9, 1.4)
+		if strokes then
+			place = SEAT
+				+ V(
+					clamp(at.x, -1.6, 1.6) * HALF + (if up then side * 0.4 else 0),
+					HALF * 0.84 + clamp(at.y, -1.4, 1.6) * HALF - (if up then 0.3 else 0),
+					if up then 1.3 else 0.85
+				)
+		end
+		hand.at += (place - hand.at) * (1 - exp(-dt * (if alpha > 0 then 12 else 40)))
+		-- It comes from below and from its own side; only the fingertips are on it.
+		hand.stroke:PivotTo(
+			if hand.out > 0.04
+				then self.base * C(hand.at) * A(0, 0, rad(side * 52)) * A(rad(-20), 0, 0)
+				else AWAY
+		)
+		hand.cup:PivotTo(
+			seat
+				* C(side * (0.52 + spread + hand.out * 1.3), low - hand.out * 1.4, 0.1 + hand.out * 0.6)
+				* A(rad(8), rad(side * 24), rad(side * 10))
+		)
+		if hand.alpha ~= alpha then
+			hand.alpha = alpha
+			for _, piece in { hand.stroke, table.unpack(hand.stroke:GetDescendants()) } do
+				if piece:IsA("BasePart") then
+					piece.LocalTransparencyModifier = alpha
+				end
 			end
 		end
 	end
@@ -336,12 +366,17 @@ function Lap:_circle(dt: number)
 	end
 end
 
+-- Its body and the hands are really there, or have been waited for long enough.
+function Lap:_here(): boolean
+	return self.body.mesh ~= nil and (self.since > SIT + PATIENCE or Lap.Soon(self.ctx))
+end
+
 function Lap:Step(dt: number, finger: any)
 	self.t += dt
 	self.since += dt
 	self.wrong = max(0, self.wrong - dt * 1.9)
 	self.hop = max(0, self.hop - dt * 3.2)
-	if self.phase == "sit" and self.since >= SIT and self.body.mesh ~= nil then
+	if self.phase == "sit" and self.since >= SIT and self:_here() then
 		self:_go("play")
 	elseif self.phase == "play" then
 		self:_play(dt, finger)
@@ -395,7 +430,7 @@ function Lap:Back(place: Vector3, size: number, joined: boolean): number
 		pop = false,
 	}
 	self.ctx.Stage.Sound:Play("hold.back", { body = size, stuff = self.now.stuff, line = self.now.line })
-	return self.leaving.from + 0.75 + (if joined then 2.5 else 1.5)
+	return self.leaving.from + 0.75 + (if joined then 3.4 else 1.7)
 end
 
 function Lap:Keep(joined: boolean): number
@@ -459,9 +494,16 @@ function Lap:_leave(dt: number)
 			self.far *= exp(-dt * 9)
 			if w >= 1 and not go.hearts then
 				go.hearts = true
-				self.ctx.Stage.Fx:Burst("hearts", seat + V(0, 2.2, 0), { size = 0.8, count = 14 })
+				self.ctx.Stage.Fx:Burst("hearts", seat + V(0, 2.4, 0), { size = 0.3, count = 14 })
+				self.body:Do("cheer", { seconds = 1.1 })
 			end
 		end
+		-- The lens goes with it: up in the leap, over all of it when it is large, and down again into her hands.
+		local tall = if go.pop and not go.home then BigRows.SIZES[go.size + 1].studs else TALL
+		local middle = at + V(0, tall * 0.45, 0)
+		self.seenAt = if self.seenAt then self.seenAt:Lerp(middle, 1 - exp(-dt * 12)) else middle
+		local goal = if t < go.from or go.hearts then 0 else 1
+		self.follows = (self.follows or 0) + (goal - (self.follows or 0)) * (1 - exp(-dt * 6))
 		local to = self.base.Position - down
 		facing = if u > 0.9 and to.Magnitude > 1 then math.atan2(-to.X, -to.Z) else nil
 		local turn = if facing then A(0, facing, 0) else self.base.Rotation * A(0, pi, 0)
@@ -482,8 +524,9 @@ end
 function Lap:Destroy(seconds: number?)
 	self.take:Release(seconds or 0.5)
 	self.body:Destroy()
-	for _, thing in { self.left, self.right, self.stroke } do
-		self.ctx.World.Kit:Drop(thing)
+	for _, hand in self.hands do
+		self.ctx.World.Kit:Drop(hand.cup)
+		self.ctx.World.Kit:Drop(hand.stroke)
 	end
 	for _, light in self.lights do
 		light.part:Destroy()

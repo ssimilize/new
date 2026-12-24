@@ -33,6 +33,7 @@ local held: any = nil -- the input that is my finger
 local finger = { down = false, x = 0, y = 0 }
 local stick = { x = 0, y = 0, on = false } -- from a pad or keys, on its body
 local over: number? = nil -- seconds until the picture closes
+local soon = false -- the hands are made while the fight goes on
 local asked = false -- an answer of the server is on its way
 
 function Hold:Now(): any
@@ -167,7 +168,7 @@ local function said(result: any, back: boolean)
 	Hold._joined = result.joined
 	if back then
 		local spot = Hold._spot
-		local ahead = lap.base * Vector3.new(4, 0, ({ -14, -30, -64, -150 })[now.size + 1])
+		local ahead = lap.base * Vector3.new(4, 0, ({ -12, -20, -44, -120 })[now.size + 1])
 		over = lap:Back(spot or ahead, now.size, joined)
 	else
 		over = lap:Keep(joined)
@@ -271,8 +272,13 @@ local function step(dt: number)
 	local row = ctx.Store:Get("session.Hold.now")
 	if not lap then
 		local Ring = ctx:Get("Ring")
-		if row and not (Ring and Ring:Fight()) then
+		local fight = Ring and Ring:Fight()
+		if row and not fight then
 			begin(row)
+		elseif fight and not soon then
+			soon = Lap.Soon(ctx)
+		elseif not fight then
+			soon = false
 		end
 		return
 	end
