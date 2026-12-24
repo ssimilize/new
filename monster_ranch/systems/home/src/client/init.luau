@@ -444,6 +444,15 @@ function Home:_parts(): any
 	return { build = build, pocket = pocket, mine = mine, others = others, here = here }
 end
 
+-- What a thumb does while building, for scenes in Studio that cannot touch the glass: Home:_hand("Size", 2).
+function Home:_hand(name: string, ...: any): boolean
+	if not build or not peek(build.On) then
+		return false
+	end
+	build[name](build, ...)
+	return true
+end
+
 function Home.Init(context)
 	ctx = context
 	for _, site in Lands.SITES do

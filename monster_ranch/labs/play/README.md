@@ -36,6 +36,7 @@ return {
 | `sizes` | one monster through all sizes; `PlayStep` changes when a picture is worth taking |
 | `heroes` | thirty different heroes around the player: memory, frame time, what is left when they go |
 | `wire` | how large an unreliable packet may be and how many get lost |
+| `home` | with 1 or 2 clients: a house out of the pocket through its four sizes, a tower, the room, the neighbour, night (film two, shots 1, 2, 5, 12) |
 | `gong` | twenty bots who ride, sixty monsters, twenty hills at the weakest quality: frames, draws, memory (NUMBERS 14.11) |
 
 The clients share this PC: their frames say which system is dear and whether something jumps, not how fast a phone is. Windows that are not in front
