@@ -25,7 +25,14 @@ return function(t)
 					Deeds = function() end,
 				},
 				Mind = {
-					Notice = function() end,
+					Notice = function(_, at)
+						if options.own then
+							b.looked = at
+						end
+					end,
+					React = function(_, name)
+						table.insert(b.did, { if options.own then "me" else "guest", name })
+					end,
 				},
 				Doing = "stand",
 				character = options.character,
@@ -138,6 +145,48 @@ return function(t)
 				expect(b.c:Problems()).toEqual({})
 			end
 		)
+
+		it("answers what happens in the land: the dog, a cloud, a pile that laughs near by", function()
+			local b = bench()
+			local V3, CF = b.c.globals.Vector3, b.c.globals.CFrame
+			b.at = { [b.c.character] = CF.new(0, 0, 0) }
+			local function cue(name: string, ...)
+				local list = { ... }
+				b.did, b.looked = {}, nil
+				b.c.world:Run(function()
+					b.c.kernel:_cue(name):Fire(table.unpack(list))
+				end)
+				return b.did[1] and b.did[1][2]
+			end
+			expect(cue("Land.Cloud")).toBe("laugh")
+			b.c.kernel._systems.Land = {
+				state = "ready",
+				module = {
+					Hound = function()
+						return CF.new(0, 40, 0)
+					end,
+				},
+			}
+			expect(cue("Land.Hound", "lies")).toBe("tired")
+			expect(cue("Land.Hound", "wakes")).toBe("awe")
+			if b.looked then -- (only where the land's files are)
+				expect(b.looked().Y).toBe(90)
+			end
+			local yard = { plot = { Position = V3.new(40, 0, 0) } }
+			b.c.kernel._systems.Home = {
+				state = "ready",
+				module = {
+					Yard = function()
+						return yard
+					end,
+				},
+			}
+			expect(cue("Chain.Laugh", { user = 501, seconds = 4 })).toBe("laugh")
+			expect(b.looked.X).toBe(40)
+			yard.plot.Position = V3.new(400, 0, 0)
+			expect(cue("Chain.Laugh", { user = 501, seconds = 4 })).toBe(nil)
+			expect(b.c:Problems()).toEqual({})
+		end)
 
 		it("sews for others every other second, the last ones they put on, and mine at once", function()
 			local b = bench()

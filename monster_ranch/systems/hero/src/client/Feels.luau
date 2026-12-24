@@ -8,9 +8,14 @@
 		Feels.world(ctx, system) -> fn() -> { night, rain, cold, music, clock }      what it is like around her now, for Mind
 ]]
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
 local Around = require(script.Parent.Around)
 
 local Feels = {}
+
+-- The dog of Toon gets up twelve minutes a week: his tail beats, he stands, and he yawns as he lies down again, which is catching.
+local HOUND: { [string]: string } = { beats = "there", wakes = "awe", stands = "awe", lies = "tired" }
 
 -- Of the own hero. What is written as a function gets what the cue brings and answers with the name, or nil.
 local CUES: { [string]: any } = {
@@ -46,6 +51,12 @@ local CUES: { [string]: any } = {
 	["Tasks.Ended"] = function(_, solved: boolean)
 		return if solved then "won" else "missed"
 	end,
+	["Toon.Chord"] = "yes", -- the stones have sung
+	["Jelly.Song"] = "yes",
+	["Land.Cloud"] = "laugh", -- a cloud has thrown her back
+	["Land.Hound"] = function(what: string)
+		return HOUND[what]
+	end,
 	["Leap.Landed"] = function(landed: any)
 		return if type(landed) == "table" and (landed.stars or 0) >= 3 then "won" else "yes"
 	end,
@@ -53,6 +64,7 @@ local CUES: { [string]: any } = {
 
 local HILL = 3 -- a size
 local WAKES = 420 -- studs: a hill that rises there is worth a look, whatever she does
+local LAUGHS = 90 -- studs: so near a pile that laughs, she laughs as well
 local GREETS = 60 -- studs: so far she sees that a friend waves
 local WAVES = { wave = true, ["pose/hello"] = true, ["pose/wave"] = true, ["pose/call"] = true }
 
@@ -280,6 +292,32 @@ function Feels.looks(ctx: any, system: any)
 				local at = Wild:At(row.key)
 				return at and at.Position + Vector3.new(0, 1.5, 0)
 			end, 3, 0.85)
+		end
+	end)
+	-- The dog of Toon: first his tail, then his face, as high as he has it now.
+	ctx.Cue:Subscribe("Land.Hound", function(what: string)
+		local mine, Land = me(), ctx:Get("Land")
+		local folder = ReplicatedStorage.Systems:FindFirstChild("Land")
+		if not mine or not Land or not Land.Hound or not folder then
+			return
+		end
+		local Dog = require(folder.Dog) :: any
+		local tail, head = Dog.TAIL[4], Dog.HEAD
+		local spot = if what == "beats"
+			then Vector3.new(tail[1], tail[2], tail[3])
+			else Vector3.new(head[1], 50, head[2])
+		mine.Mind:Notice(function()
+			return Land:Hound() * spot
+		end, 4, 0.8)
+	end)
+	-- The one underneath a pile of friends laughs, and everybody around has to.
+	ctx.Cue:Subscribe("Chain.Laugh", function(news: any)
+		local mine, here = me()
+		local Home = ctx:Get("Home")
+		local yard = Home and Home.Yard and type(news) == "table" and Home:Yard(news.user)
+		if mine and yard and (yard.plot.Position - here :: Vector3).Magnitude < LAUGHS then
+			mine.Mind:Notice(yard.plot.Position + Vector3.new(0, 6, 0), 2.6, 0.8)
+			mine.Mind:React("laugh")
 		end
 	end)
 	-- A friend shows something: she looks, and whoever waves gets a wave.

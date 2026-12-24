@@ -54,7 +54,11 @@ stands where she belongs when she is back. Nobody else hides her or the characte
 
 **The wheel** (`src/client/Wheel`): a tap on you two, G, or the right stick pressed opens the eight feelings in a ring around her; a choice, a tap beside it or
 six seconds close it. Nothing stands on the glass, no finger is taken from the camera, and it stays shut in a fight, a film, a dream and on a page.
-A ninth disc in the middle opens the studio's strip of dances and poses. `Hero:Wheel(on?)` does it for a test. It needs the place `feel` in `systems/hud/src/client/Places`.
+A ninth disc in the middle opens the studio's strip of dances and poses. `Hero:Wheel(on?)` does it for a test. Its place is `feel` in `systems/hud/src/client/Places`;
+hud's way back (B, Backspace) closes it too.
+
+**Others**: two who meet wave to each other, on foot from 13 studs, from the backs of their monsters from as far as the larger one is high (24, 48, 140). Whoever leaves takes
+everything along; others' clothes are sewn every other second at most, the last ones they have put on.
 
 **The world around her** (`src/client/Around`): rain, frost, a cold night in Fluff and a late hour choose the small scenes she plays by herself (hands over her
 head, a shiver, a yawn); a weather that comes she notices once (`drops`, `cold`, `awe` and a look up); after a swim on a kitten or a horse she shakes herself
@@ -109,6 +113,7 @@ no hill any more. Whoever is too far away to see her sees a star over her (`core
 | `clear` | hands and feet that go into her own body, in every pose and scene |
 | `reach` | which angles bring a hand to a place |
 | `weigh <slot>[/id]` | triangles near and far |
+| `heap [heroes] [pixels]` | what a hero keeps in the Lua memory |
 | `swaytest`, `face` | chains at rest; all looks of a face |
 
 ## Proofs
