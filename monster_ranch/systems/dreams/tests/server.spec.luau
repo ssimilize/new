@@ -227,6 +227,30 @@ return function(t)
 			expect(w.row(p).first).toBe(3)
 		end)
 
+		it("pays each floor number once a real day: the same one again only the next day", function()
+			local w = world()
+			local p = w.join(2)
+			local Bag = w.h:System("Bag")
+			local function first()
+				local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+				local floor = w.row(p).floor
+				w.solve(p)
+				w.h:Advance(60)
+				w.door(p, 0)
+				w.h:Call(p, "Dreams.Reach", { dream = id, floor = floor + 1, door = 0 })
+				w.h:Call(p, "Dreams.Wake")
+				w.h:Advance(3)
+				return floor
+			end
+			local one = first()
+			expect(Bag:Count(p, "star", "all")).toBe(110)
+			expect(first()).toBe(one)
+			expect(Bag:Count(p, "star", "all")).toBe(110)
+			w.h:Advance(86400)
+			first()
+			expect(Bag:Count(p, "star", "all")).toBe(220)
+		end)
+
 		it("does not open a door for the lazy", function()
 			local w = world()
 			local p = w.join(2)

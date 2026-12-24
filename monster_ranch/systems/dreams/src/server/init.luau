@@ -2,7 +2,7 @@
 	Dreams, server: three sleepers make a dungeon out of place, trouble and wish. It keeps the row of each dream, sees from the bodies which rooms are
 	done (shared/Judge), lets the trouble act on sizes, and pays when somebody wakes. The floors themselves come from the seed on every device.
 
-	Save      depth = deepest floor, seen = { [place] = true }
+	Save      depth = deepest floor, seen = { [place] = true }, paid = { day, floors = { [f<n>] = true } }: a floor NUMBER pays once a real day
 	Global    open = { [d<n>] = { id, slot, seed, place, trouble, wish, first, floor, door = false | 0..3, allows, began, ends, users = { user id },
 	              kit = { lights, team = { { hold, stuff } } },               what the floor was made for (Make.floor)
 	              sleepers = { { id, user, line, stuff, coat, size, calls, past = { { kind, land, size } } } }, power = false | { id, till },
@@ -15,6 +15,7 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Rules = require(ReplicatedStorage.Content.Big)
 local Shared = ReplicatedStorage.Systems.Dreams
 local Config = require(Shared.Config)
@@ -32,7 +33,7 @@ local Dreams = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { depth = 0, seen = {} }
+			return { depth = 0, seen = {}, paid = { day = 0, floors = {} } }
 		end,
 	},
 }
@@ -442,7 +443,15 @@ local function pay(row: any, at: any)
 	local spent = ctx:Exact() - row.began
 	local stars = math.floor(Config.STARS * math.min(1, spent / (Config.FLOOR * 0.6)) + 0.5)
 	each(row, function(player)
-		local got = Bag:Add(player, "star", "all", stars, "dream")
+		local save, today, got = ctx:Section(player), Calendar.day(ctx:Now()), 0
+		if save.paid.day ~= today then
+			save.paid = { day = today, floors = {} }
+		end
+		if not save.paid.floors["f" .. row.floor] then
+			save.paid.floors["f" .. row.floor] = true
+			got = Bag:Add(player, "star", "all", stars, "dream")
+		end
+		ctx:Dirty(player, "paid")
 		at.paid[player.UserId] = (at.paid[player.UserId] or 0) + got
 		at.floors[player.UserId] = (at.floors[player.UserId] or 0) + 1
 	end)
