@@ -223,6 +223,13 @@ local function begin(row)
 	if Mount and Mount.Stand then
 		Mount:Stand(show:Hero())
 	end
+	local Wild = ctx:Get("Wild")
+	if Wild and Wild.Veil then -- no giant behind two kittens
+		Wild:Veil("ring", function(row)
+			return show ~= nil and show:Looms(row)
+		end)
+	end
+
 	-- The ladder says what may be taken in this beat, and the first time what wins.
 	local Big = ctx:Get("Big")
 	if Big.LendLadder then
@@ -267,10 +274,14 @@ local function finish()
 		back()
 	end
 	table.clear(backs)
-	local Hud, Mount = ctx:Get("Hud"), ctx:Get("Mount")
+	local Hud, Mount, Wild = ctx:Get("Hud"), ctx:Get("Mount"), ctx:Get("Wild")
 	if Hud then
 		Hud:Quiet("fight", false)
 	end
+	if Wild and Wild.Veil then
+		Wild:Veil("ring", nil)
+	end
+
 	if Mount then
 		if Mount.Veil then
 			Mount:Veil("ring", nil)

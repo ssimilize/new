@@ -42,6 +42,7 @@ local Stand = require(script.Parent.Stand)
 local Tricks = require(ReplicatedStorage.Systems.Ring.Tricks)
 
 local RUN = -0.2 -- the run-in of every clash
+local LOOMS = 0.12 -- height by distance: an eighth of the picture
 local PATIENCE = 0.7 -- seconds they stand nose to nose when the word of the server is late
 local LATE = Config.LATE
 local HOLD = -0.03 -- the second of a clash in which they touch
@@ -140,11 +141,20 @@ function Show:Hero(): CFrame
 	return self.stand:Frame(CFrame.new(at) * CFrame.Angles(0, math.rad(turn) + math.pi, 0))
 end
 
--- Another pair: everybody who is not popping glides to where it wants them, the lens nods.
+-- Does this wild one (x, z, studs) stand before the lens so large that nobody looks at the two? Small ones may watch from afar.
+function Show:Looms(row: any): boolean
+	local at = self.stand:Local(Vector3.new(row.x, 0, row.z))
+	local away = -at.Z
+	return away > -row.studs
+		and math.abs(at.X) < math.max(away, 0) + row.studs
+		and row.studs > math.max(away, 0) * LOOMS
+end
+
 function Show:Chest(): Vector3
 	return self.stand:World(self.it.at + Vector3.new(0, self.it.tall * 0.55, 0))
 end
 
+-- Another pair: everybody who is not popping glides to where it wants them, the lens nods.
 function Show:_pair()
 	local me = self:_me()
 	self.mine = if me then me.size else 1
@@ -186,6 +196,7 @@ function Show:_enter(uid: string, side, seat: number?)
 		stuff = side.stuff,
 		coat = side.coat,
 		own = uid == self.uid,
+		patch = if uid == self.uid then "own" else "friend",
 		folder = self.folder,
 	})
 	local person = {
@@ -616,7 +627,7 @@ function Show:_meeting(dt: number)
 		if nose and self.nose.event ~= nose then
 			local size = math.max(m.c.dw, m.c.dl)
 			local low = math.min(m.c.dw, m.c.dl)
-			self.nose:Begin(nose, (m.c.w.at + m.c.l.at) / 2 + Vector3.new(0, low * 0.62, 0), size)
+			self.nose:Begin(nose, (m.c.w.at + m.c.l.at) / 2 + Vector3.new(0, low * 0.55, 0), size)
 			self:_tell()
 		end
 	elseif before and event then

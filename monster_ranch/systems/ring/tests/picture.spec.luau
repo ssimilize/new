@@ -5,6 +5,7 @@ return function(t)
 	local Places = t.Shared("Ring", "Places")
 	local V, CF = t.Roblox.Vector3, t.Roblox.CFrame
 	local FRAME = 1 / 30
+	local EYES = 0.8 -- so high, of a head's height, are the eyes of the higher ones (0.45 to 0.9)
 
 	local function client()
 		local m = Meadow.new({ systems = { "big", "ring" } })
@@ -24,6 +25,76 @@ return function(t)
 		Freeze = nothing,
 		Buzz = nothing,
 	}
+
+	-- The size buttons on the smallest phone: left, top, side in pixels of 568 x 320 (the ladder of hud).
+	local BUTTONS = { { 373, 248, 44 }, { 380, 195, 48 }, { 415, 144, 56 }, { 480, 121, 62 } }
+
+	it("all families as they are: both eyes of both in the picture, and beside the buttons", function()
+		local fs, luau = require("@lune/fs"), require("@lune/luau")
+		local bodies = {}
+		for _, line in fs.readDir("content/pets") do
+			local path = "content/pets/" .. line .. "/Rigs.luau"
+			if fs.isFile(path) then
+				bodies[line] = luau.load(fs.readFile(path), { debugName = "Rigs" })()
+			end
+		end
+		local count, bad = 0, {}
+		for line, rigs in bodies do
+			count += 1
+			for mine = 0, 3 do
+				for its = 0, 3 do
+					for _, who in { "me", "it" } do
+						local size = if who == "me" then mine else its
+						local at, turn = Places.home(who, mine, its)
+						local data = rigs[tostring(size + 1)] or rigs["3"]
+						local head, tall = Places.head(data), Places.studs(size)
+						local lens, near = Places.lens(mine, its), Places.deep(math.min(mine, its))
+						local facing = CF.new(at) * CF.Angles(0, math.rad(turn) + math.pi, 0)
+						for _, eye in data.marks.eyes do
+							local point = facing
+								* V.new(
+									eye[1] * head.fit * tall,
+									head.eyes * tall,
+									(eye[3] * head.fit + head.back) * tall
+								)
+							local seen = Places.after(
+								lens,
+								Places.much(lens, { point + V.new(0, 0.05 * tall, 0) }, near),
+								near
+							)
+							local x, y = Places.see(seen, point, Places.PHONE)
+							local hidden = math.abs(x) > 0.97 or math.abs(y) > 0.97
+							for _, b in BUTTONS do
+								local px, py = (x + 1) * 284 - b[1], (1 - y) * 160 - b[2]
+								hidden = hidden or px > 0 and px < b[3] and py > 0 and py < b[3]
+							end
+							if hidden then
+								table.insert(bad, string.format("%s %s %d:%d", line, who, mine, its))
+							end
+						end
+					end
+				end
+			end
+		end
+		expect(count >= 36).toBe(true)
+		expect(bad).toEqual({})
+	end)
+
+	it("the size on the screen says the size: the next one is a good quarter higher", function()
+		for other = 0, 3 do
+			for _, who in { "me", "it" } do
+				local last = 0
+				for size = 0, 3 do
+					local box = if who == "me"
+						then Places.box("me", size, other, Places.PHONE)
+						else Places.box("it", other, size, Places.PHONE)
+					expect(box.share > last * 1.27).toBe(true)
+					last = box.share
+				end
+				expect(last > 0.66).toBe(true)
+			end
+		end
+	end)
 
 	it("in every clash both faces are in the picture nearly all the time", function()
 		local c, scripts = client()
@@ -54,6 +125,10 @@ return function(t)
 								Mouth = function(self)
 									return self.at + V.new(0, tall * 0.7, 0)
 								end,
+								Mark = function()
+									return V.new(0, tall * 0.7, -tall * 0.18)
+								end,
+
 								Act = nothing,
 							}
 						end
@@ -85,15 +160,23 @@ return function(t)
 							local one, two = row.pose(case, step * FRAME)
 							case.w.at, case.l.at = one.at, two.at
 							local heads = {
-								one.at + V.new(0, case.dw * (one.tall or 1) * (one.press or 1) * 0.84, 0),
-								two.at + V.new(0, case.dl * (two.tall or 1) * (two.press or 1) * 0.84, 0),
+								one.at + V.new(
+									0,
+									case.dw * (one.tall or 1) * (one.press or 1) * (EYES + 0.05),
+									0
+								),
+								two.at + V.new(
+									0,
+									case.dl * (two.tall or 1) * (two.press or 1) * (EYES + 0.05),
+									0
+								),
 							}
 							all += 1
 							for index, pose in { one, two } do
 								local tall = (if index == 1 then case.dw else case.dl) * (pose.tall or 1)
 								local x, y = Places.see(
 									lens.at,
-									pose.at + V.new(0, tall * 0.74 * (pose.press or 1), 0),
+									pose.at + V.new(0, tall * EYES * (pose.press or 1), 0),
 									Places.PHONE
 								)
 								if math.abs(x) > 1 or math.abs(y) > 1 then

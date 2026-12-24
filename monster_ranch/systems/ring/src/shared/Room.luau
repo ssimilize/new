@@ -4,8 +4,9 @@
 	taller than a kitten. Only on this screen. For the fight (Ring) and for the two hands (Hold).
 
 		Room.new(land, base) -> room       base = the lens on the ground, looking along -z      land = the client half of Land, or nil
-		room:Clear(deep, wide)             nothing stands before it, `deep` studs far, `wide` studs to each side for each stud of
-		                                   distance; only ever more
+				room:Clear(deep, wide)             nothing stands before it, `deep` studs far, `wide` studs to each side for each stud of
+		                                   distance, and nothing behind it looms over a kitten; only ever more
+
 		room:Step(dt) -> busy              room:Back()   they come home      room:Destroy()   at once
 	Whoever has made room for one picture and is in the way of the next one belongs to the next one.
 ]]
@@ -14,7 +15,9 @@ local max, min, abs, sin, clamp = math.max, math.min, math.abs, math.sin, math.c
 local ASIDE = 0.8 -- seconds in which everybody has made room
 local TALLEST, FAR = 45, 30 -- studs: what is taller, or has farther to go, sinks
 local LOOMS, BEYOND = 0.16, 90 -- behind all that, so many studs farther: whatever is still a quarter of the picture high makes room too
+local TOWERS, HORIZON = 0.27, 170 -- and as far as this whatever is higher in the picture than a kitten: two faces have the sky behind them
 local AGAIN = 0.4 -- seconds
+
 local SHORT = 28 -- studs before the lens without a tuft; farther away they are small in the picture
 
 local Room = {}
@@ -22,6 +25,8 @@ Room.__index = Room
 
 local whose: { [string]: any } = {} -- [key of a thing] = the room it has made
 local rooms = 0
+
+Room.TOWERS, Room.HORIZON = TOWERS, HORIZON
 
 -- The ground, or the water over it: swimmers are met on the water.
 function Room.floor(land: any, x: number, z: number): number
@@ -56,7 +61,9 @@ function Room:Clear(deep: number, wide: number)
 		-- A floor without a ceiling: nothing grows through it, and the rain falls as before.
 		land:Roof(self.short, { x = lawn.X, z = lawn.Z, r = far * 0.5 + 2, low = -1e6, high = -1e6 })
 	end
-	local last = min(deep * 3, deep + BEYOND)
+	local close = min(deep * 3, deep + BEYOND)
+	local last = max(close, HORIZON)
+
 	local mid = self.base * Vector3.new(0, 0, -last * 0.5)
 	for _, row in land:Things(mid.X, mid.Z, last * (0.5 + wide)) do
 		local key = row.key
@@ -65,7 +72,9 @@ function Room:Clear(deep: number, wide: number)
 		local edge = max(0, -p.Z) * wide + r + 2
 		if self.aside[key] or p.Z >= r or p.Z <= -last - r or abs(p.X) >= edge then
 			continue
-		elseif p.Z <= -deep - r and (row.tall or 2 * r) < -p.Z * LOOMS then
+		elseif
+			p.Z <= -deep - r and (row.tall or 2 * r) < -p.Z * (if -p.Z < close + r then LOOMS else TOWERS)
+		then
 			continue
 		end
 		local other = whose[key]

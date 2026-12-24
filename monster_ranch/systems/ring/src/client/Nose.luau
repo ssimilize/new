@@ -1,6 +1,6 @@
 --[[
-	Nose: a tie. The two stand nose to nose and push; a ring closes on a smaller one that lies between their noses. When it
-	touches, whoever taps pushes the other one over. It needs no word: the first ones are slow, four notes climb to the touch,
+		Nose: a tie. The two stand nose to nose and push; a ring closes on another one that lies around their two faces, and never crosses an
+	eye. When it touches, whoever taps pushes the other one over. It needs no word: the first ones are slow, four notes climb to the touch,
 	and the touch itself thumps. White, as every clock of a fight: gold is Big and nothing else.
 
 		Nose.new(stand, folder) -> nose
@@ -20,8 +20,9 @@ local AWAY = C(0, -9000, 0)
 local CHALK = Color3.fromRGB(255, 250, 236)
 local CLOSING, GOAL = 18, 12 -- dashes of each ring
 local NEAR = 0.55 -- so much nearer to the lens than the noses, and so much smaller: nobody stands in front of it
-local TOUCH, OPEN = 0.17, 0.8 -- radius of the small ring, and of the other one as it begins: shares of the larger one's height
-local WIDEST = 0.8 -- ... but never more of half the picture than this
+local TOUCH, OPEN = 0.5, 2 -- radius of the ring around the faces, of the larger one's height; the other one begins so many times as wide
+local WIDEST = 0.86 -- ... the first one never more of half the picture than this
+
 local NOTES = 4
 
 local Nose = {}
@@ -95,20 +96,22 @@ function Nose:Step(now: number, eye: Vector3)
 	end
 	local left = event.at - (self.tapped or now)
 	local wide = math.tan(math.rad(Places.FOV / 2)) * (eye - self.place).Magnitude
-	local touch = math.min(self.size * TOUCH, wide * 0.3)
-	local open = math.min(self.size * OPEN, wide * WIDEST)
-	local thick = touch * 0.16
+	local touch = math.min(self.size * TOUCH, wide * WIDEST)
+	local open = touch * OPEN
+	local thick = touch * 0.06 + wide * 0.014
+
 	local since = now - event.at
 	-- The touch: both rings are one, and swell with it.
 	local beat = if since >= 0 then exp(-since * 7) else 0
 	local gone = clamp((since - Config.WIDE) / 0.2, 0, 1)
-	self:_draw(self.goal, touch * (1 + 0.35 * beat), thick * (1.4 + beat), 0.1 + 0.9 * gone, -now * 0.4, eye)
+	self:_draw(self.goal, touch * (1 + 0.12 * beat), thick * (1.4 + beat), 0.1 + 0.9 * gone, -now * 0.4, eye)
 	if left <= event.long then
 		local share = clamp(left / event.long, 0, 1)
 		local late = if left < 0 then -left / Config.WIDE else 0
-		local r = touch + (open - touch) * share - touch * 0.5 * math.min(1, late)
+		local r = touch + (open - touch) * share - touch * 0.08 * math.min(1, late)
+
 		local see = if self.tapped then 0 else 0.35 * share
-		self:_draw(self.closing, r * (1 + 0.2 * beat), thick, see + (1 - see) * gone, now * 0.6, eye)
+		self:_draw(self.closing, r * (1 + 0.08 * beat), thick, see + (1 - see) * gone, now * 0.6, eye)
 		local note = math.floor((1 - clamp((event.at - now) / event.long, 0, 1)) * NOTES)
 		if note > self.note then
 			self.note = note

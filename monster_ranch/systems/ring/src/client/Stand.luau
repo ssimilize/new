@@ -32,10 +32,14 @@ end
 function Stand.pick(land: any, x: number, z: number, size: number?): (number, number, number)
 	local best, bx, bz, byaw = math.huge, x, z, 0
 	local deep = Places.deep(size or 2)
+	local foe = Places.home("it", 0, size or 2)
+	local around = if land.Things then land:Things(x, z, Room.HORIZON) else {}
+
 	for n = 0, 15 do
 		local yaw = n * math.pi / 8
 		-- The foe's place in the picture is where it stands now.
-		local hx, hz = turned(yaw, 0.2 * deep * 0.92, -deep)
+		local hx, hz = turned(yaw, foe.X, foe.Z)
+
 		local ox, oz = x - hx, z - hz
 		local base = Room.floor(land, ox, oz)
 		local worst, sum = 0, 0
@@ -51,11 +55,18 @@ function Stand.pick(land: any, x: number, z: number, size: number?): (number, nu
 			end
 		end
 		local score = worst * 2 + sum / 12
-		if land.Things then
-			for _, thing in land:Things(ox + (x - ox) * 0.5, oz + (z - oz) * 0.5, deep * 0.6) do
-				score += 0.02 * (thing.natural or 0)
+		-- Rather where little has to make room, and where the sky is behind the two.
+		for _, thing in around do
+			local px, pz = turned(-yaw, thing.x - ox, thing.z - oz)
+			if -pz > 0 and abs(px) < -pz * 0.95 then
+				if -pz < deep then
+					score += 0.02 * (thing.natural or 0)
+				elseif -pz < Room.HORIZON and (thing.tall or 0) > -pz * Room.TOWERS then
+					score += 0.03
+				end
 			end
 		end
+
 		if score < best - 1e-6 then
 			best, bx, bz, byaw = score, ox, oz, yaw
 		end

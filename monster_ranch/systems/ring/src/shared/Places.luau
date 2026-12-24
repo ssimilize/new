@@ -4,9 +4,12 @@
 	picture. Found and measured in labs/ring.
 
 	THE GROUP PHOTO. Small ones stand in the front row, big ones at the back. Every size has its own row, so far from the
-	lens that this size always takes the same share of the picture (SHARE), whoever stands beside it: a kitten a third, a
-	horse half, a house two thirds, a hill nearly all of it: every face is in the picture, that is where the joke is. So the size on the screen says the size, although the
+		lens that this size always takes the same share of the picture (SHARE), whoever stands beside it: a kitten a quarter, a
+	horse a third, a house half, a hill three quarters. So the size on the screen says the size, although the
 	bodies are 48 to 1. The lens never turns to a side and never zooms: between two pairs it only rises, sinks and nods.
+	Measured to the top of the HEAD (head): a crown, a flame or a wing may leave the picture, the eyes never do; that is where the joke
+	is. And it is the face that stands in the row, not the feet: a long one stands a little farther back.
+
 	Mine is always left, the other one always right. Of two equal ones mine stands nearer.
 
 	Space: the lens stands over 0, 0, 0 and looks along -z; Stand.luau lays this space into the land. Sizes are 0 to 3.
@@ -19,7 +22,10 @@
 		                                                      nearer of the two is
 		Places.much(lens, heads, near) -> share               so much of it is needed to keep these points in the picture
 		Places.box(who, mine, its, aspect) -> { left, right, top, bottom, share }    share = height, 1 = the picture
-		Places.deep(size) -> how far this row is away
+				Places.deep(size) -> how far this row is away
+		Places.head(data?, leg?) -> { fit, back, eyes, ahead }    of a body (its row in content/pets): so much larger it is built that its head ends
+		                                                      where its size ends, so far it stands back, there are its eyes; shares of its height
+
 ]]
 
 local Big = require(game:GetService("ReplicatedStorage").Content.Big)
@@ -32,20 +38,23 @@ Places.WIDE = 0.72 -- how wide a body is, of its height, seen half from the side
 Places.FOV = 55
 Places.PHONE = 568 / 320 -- the narrowest screen: across is measured on this one
 
-local SHARE = { 0.34, 0.5, 0.68, 0.92 }
+local SHARE = { 0.28, 0.38, 0.52, 0.76 } -- design/DECISIONS.md, R3
 local T = math.tan(math.rad(Places.FOV / 2))
 Places.WEDGE = T -- half the height of the picture, one stud from the lens
-local ACROSS = { me = -0.56, it = 0.2 } -- share of half the small picture (the ladder has the lower right corner)
+-- Share of half the small picture (the ladder has the lower right corner). A big one of mine stands farther in, or its eyes would leave
+-- it on the left.
+local ACROSS = { me = { -0.54, -0.54, -0.5, -0.42 }, it = 0.12 }
 local FACE = { 46, 44, 40, 34 } -- how far each turns from the lens to the other one: 90 = from the side, 0 = full face
 local EYES = 0.6 -- the lens stands so high, of the smaller one's height, but never above HIGH
 local HIGH = 9
--- How far the lens looks up, for mine (row) against its (column).
+-- How far the lens looks up, for mine (row) against its (column): from the lower one's feet to the higher one's eyes, in the middle.
 local NOD = {
-	{ -1, 3, 10.5, 15 },
-	{ 3, 2.5, 10, 13.5 },
-	{ 10.5, 10, 9.5, 15 },
-	{ 15, 13.5, 15, 16 },
+	{ 0.5, 6.5, 11, 16 },
+	{ 6.5, 0, 7.5, 14.5 },
+	{ 11, 7.5, 7, 15 },
+	{ 16, 14.5, 15, 19.5 },
 }
+local AHEAD = 0.18 -- so far in front of its place is a face at most, of its height
 -- She herself, on foot at the left edge, in front of the house and behind the kitten.
 Places.HERO = { across = -0.9, away = 13, turn = 118 }
 
@@ -74,15 +83,36 @@ function Places.home(who: string, mine: number, its: number, seat: number?): (Ve
 	local size = if me then mine else its
 	local away = Places.deep(size)
 	if mine == its then
-		away *= if me then 0.94 else 1.14
+		away *= if me then 0.98 else 1.04
 	end
-	local across = if me then ACROSS.me else ACROSS.it
+	local across = if me then ACROSS.me[size + 1] else ACROSS.it
+
 	if seat then
 		across += SEATS[seat][1]
 		away *= SEATS[seat][2]
 	end
 	local face = FACE[size + 1]
 	return Vector3.new(across * T * Places.PHONE * away, 0, -away), if me then face else -face
+end
+
+-- A body that is 1 tall by its rig is not 1 tall for the eye: a manta floats, a fire has flames, the yeti is 1.6. In the ring everybody of
+-- a size stands equally tall: by the top of its head, and by half of what sticks out above that. (labs/ring, Places.fit)
+function Places.head(data: any?, leg: number?): { fit: number, back: number, eyes: number, ahead: number }
+	local marks = data and data.marks
+	if not marks then
+		return { fit = 1, back = 0, eyes = 0.72, ahead = 0.18 } -- an old body says 1 and means it
+	end
+	local floats = (data.hover or 0) * (leg or data.leg or 0.28)
+	local crown, top = marks.crown[2], (data.high or data.bodyHigh)[2]
+	local fit = math.clamp(1 / (floats + crown + 0.45 * math.max(0, top - crown)), 0.5, 1.3)
+	local eye = marks.eyes and marks.eyes[1] or marks.mouth
+	local ahead = math.max(0, -eye[3] * fit)
+	return {
+		fit = fit,
+		back = math.max(0, ahead - AHEAD),
+		eyes = (eye[2] + floats) * fit,
+		ahead = math.min(ahead, AHEAD),
+	}
 end
 
 function Places.hero(): (Vector3, number)

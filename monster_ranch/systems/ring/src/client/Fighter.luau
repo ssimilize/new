@@ -14,8 +14,11 @@
 		fighter:Ghost(colour, see, was?) -> model | nil    its outline as it is now (or `was`), for whoever takes it: place and destroy it
 		fighter.keeps = true                       its body of now is kept in fighter.before when it pops
 		fighter:Stars(count)                       how many circle its head        fighter:Lights(count) how many lights circle it
-		fighter:Step(dt, eye)                      fighter:Destroy()
-		fighter.body, .size, .tall (studs right now), .at      fighter:Head(), fighter:Mouth()
+				fighter:Step(dt, eye)                      fighter:Destroy()
+		fighter.body, .size, .tall (studs right now), .at      fighter:Head(), fighter:Mouth(), fighter:Brow() (a little above its eyes), fighter:Mark(name)
+
+	tall is the top of its head, whatever its family (Places.head), and at is where its face is: its body may be larger and stand back.
+	Under it lies a patch of light: golden mine, blue the other one, cream a friend's.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -29,6 +32,12 @@ local AWAY = CFrame.new(0, -9000, 0)
 local GOLD = Color3.fromRGB(255, 200, 60)
 local KEEPS = { Bone = true, Motor6D = true, Weld = true, WeldConstraint = true } -- what holds a body together
 local SKIN = 0.18 -- seconds the old outline hangs in the air
+local PATCH = {
+	own = Color3.fromRGB(255, 196, 40),
+	friend = Color3.fromRGB(255, 236, 178),
+	foe = Color3.fromRGB(70, 150, 255),
+}
+local DISCS = { { 0.62, 0.5 }, { 0.78, 0.78 } } -- of the patch: how wide (half), of its height, and how clear
 
 local Fighter = {}
 Fighter.__index = Fighter
@@ -40,6 +49,7 @@ function Fighter.new(ctx, stand, options)
 		ctx = ctx,
 		stand = stand,
 		own = options.own,
+		patch = options.patch or if options.own then "own" else "foe",
 		folder = options.folder,
 		size = 0,
 		home = Vector3.zero,
@@ -56,7 +66,58 @@ function Fighter.new(ctx, stand, options)
 		skins = {},
 	}, Fighter) :: any
 	self:Wear(options)
+	self:_light()
 	return self
+end
+
+-- Two flat discs, the outer one fainter: who is who, and where the smallest one stands in rain and dusk.
+function Fighter:_light()
+	self.discs = {}
+	for index, row in DISCS do
+		local disc = Instance.new("Part")
+		disc.Name, disc.Shape = "Patch", Enum.PartType.Cylinder
+		disc.Material, disc.Color, disc.Transparency = Enum.Material.Neon, PATCH[self.patch], row[2]
+		disc.Anchored, disc.CanCollide, disc.CanQuery, disc.CanTouch, disc.CastShadow =
+			true, false, false, false, false
+		disc.CFrame = AWAY
+		disc.Parent = self.folder
+		self.discs[index] = disc
+	end
+end
+
+-- It lies on the ground as the ground is, below whoever jumps, and gets smaller when they are high up.
+function Fighter:_shine(at_: Vector3)
+	local stand, tall = self.stand, self.tall
+	local wide = tall * math.clamp(1 - at_.Y / (tall * 4), 0.4, 1)
+	local flat = V(at_.X, 0, at_.Z)
+	if self.lit and (self.lit - flat).Magnitude < 0.01 * tall and self.litWide == wide then
+		return
+	end
+	self.lit, self.litWide = flat, wide
+	local r = wide * 0.5
+	local east = stand:World(flat + V(r, 0, 0)) - stand:World(flat - V(r, 0, 0))
+	local south = stand:World(flat + V(0, 0, r)) - stand:World(flat - V(0, 0, r))
+	local middle, up = stand:World(flat), south:Cross(east).Unit
+	for index, disc in self.discs do
+		local half = DISCS[index][1] * wide
+		disc.Size = V(0.02 * wide + 0.04, 2 * half, 2 * half)
+		disc.CFrame = CFrame.fromMatrix(middle + up * (0.012 * wide / index), up, east.Unit)
+	end
+end
+
+-- Another body, another head.
+function Fighter:_measure()
+	local rig = self.body.rig
+	if rig ~= self.rig then
+		self.rig = rig
+		self.face = Places.head(rig.kit and rig.kit.data, rig.kit and rig.kit.leg)
+	end
+	return self.face
+end
+
+-- tall: so high shall the top of its head be.
+function Fighter:_resize(tall: number)
+	self.body:Resize(tall * self:_measure().fit, 0)
 end
 
 function Fighter:Wear(row)
@@ -73,6 +134,7 @@ function Fighter:Wear(row)
 		quiet = true,
 		detail = "full",
 	})
+	self:_resize(self.tall)
 	self.body:Place(self.stand:Frame(C(self.at)))
 	if self.rival then
 		self:Watch(self.rival)
@@ -123,7 +185,7 @@ function Fighter:Set(size: number, home: Vector3, turn: number)
 	self.tall = Places.studs(size)
 	self.pop, self.pose = nil, nil
 	form(self.body, size + 1)
-	self.body:Resize(self.tall, 0)
+	self:_resize(self.tall)
 end
 
 function Fighter:Act(name: string, seconds: number?)
@@ -246,7 +308,7 @@ function Fighter:_popping(dt: number): any
 	if t >= Fighter.SETTLE then
 		self.pop = nil
 		self.tall = h1
-		self.body:Resize(h1, 0)
+		self:_resize(h1)
 		return nil
 	end
 	local tall, press, hop
@@ -268,7 +330,7 @@ function Fighter:_popping(dt: number): any
 		hop = at(t, { 0, h0 * 0.28, "in", 0.18, 0 }) + 0.45 * h1 * Track.arc((t - 0.22) / 0.14)
 	end
 	self.tall = tall
-	self.body:Resize(tall, 0)
+	self:_resize(tall)
 	local go = at(t, { 0.05, 0, "both", 0.22, 1 })
 	-- She pops while they already run at each other: then she lands in the clash.
 	local home, turn = self.home, self.turn
@@ -326,9 +388,21 @@ function Fighter:Head(): Vector3
 	return self.stand:Local((self.body.place * self.body:Local("head")).Position)
 end
 
--- As high as its face reaches, however it is stretched, thrown and turned just now (ears may leave the picture).
+-- As high as its eyes reach, however it is stretched, thrown and turned just now (ears and crowns may leave the picture).
 function Fighter:Brow(): Vector3
-	return self.stand:Local((self.body.place * C(0, (self.body.press or 1) * self.tall * 0.84, 0)).Position)
+	local face, tall = self:_measure(), self.tall
+	return self.stand:Local(
+		(self.body.place * C(
+			0,
+			(self.body.press or 1) * tall * (face.eyes + 0.05),
+			-(face.back + face.ahead) * tall
+		)).Position
+	)
+end
+
+-- A place on it, from where it stands (at), looking along -z.
+function Fighter:Mark(name: string): Vector3
+	return self.body:Local(name).Position + V(0, 0, self:_measure().back * self.tall)
 end
 
 function Fighter:Mouth(): Vector3
@@ -346,8 +420,8 @@ function Fighter:Step(dt: number, eye: Vector3)
 		or { at = self.home, turn = self.turn }
 	local body, stand = self.body, self.stand
 	local tall = self.tall * (pose.tall or 1)
-	if pose.tall or self.wasTall then
-		body:Resize(tall, 0)
+	if pose.tall or self.wasTall or body.rig ~= self.rig then
+		self:_resize(tall)
 		self.wasTall = pose.tall
 	end
 	self.at = pose.at
@@ -369,8 +443,9 @@ function Fighter:Step(dt: number, eye: Vector3)
 		local mid = tall * (pose.mid or 0.45)
 		tilt = C(0, mid, 0) * A(rad(pose.pitch or 0), 0, rad(pose.roll or 0)) * C(0, -mid, 0)
 	end
-	body:Place(stand:Frame(C(place) * A(0, rad(pose.turn) + pi, 0) * tilt))
+	body:Place(stand:Frame(C(place) * A(0, rad(pose.turn) + pi, 0) * tilt * C(0, 0, self.face.back * tall)))
 	body.now = true
+	self:_shine(place)
 
 	local away = (eye - pose.at).Magnitude
 	if self.starCount > 0 then
@@ -424,6 +499,9 @@ function Fighter:Destroy()
 	self.keeps = nil
 	self:_keep()
 	self.body:Destroy()
+	for _, disc in self.discs do
+		disc:Destroy()
+	end
 	for _, one in self.stars do
 		self.ctx.World.Kit:Drop(one.thing)
 	end

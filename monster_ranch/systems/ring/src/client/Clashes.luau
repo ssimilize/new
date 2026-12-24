@@ -258,7 +258,7 @@ Clashes["10"] = {
 		{ 0.72, act("w", "proud", 0.7) },
 	},
 	pose = function(c, t)
-		local mouth = c.w.body:Local("mouth").Position
+		local mouth = c.w:Mark("mouth")
 		-- It stops where its mouth is at the kitten's neck, then trots a round before the lens.
 		local grab = c.m + V(-c.side * 0.5, 0, -0.2) * c.dw
 		local mid = c.hw:Lerp(c.hl, 0.35)
