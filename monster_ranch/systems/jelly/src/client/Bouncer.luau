@@ -139,6 +139,9 @@ function Bouncer:Lift(high: number)
 end
 
 function Bouncer:Step(dt: number)
+	if dt <= 0 then
+		return -- no time, no speed: dividing by it would make her position no number for good
+	end
 	local host = self.host
 	local at = host.place()
 	local flight = self.flight
@@ -161,6 +164,11 @@ function Bouncer:Step(dt: number)
 		return
 	end
 	local x, y, z = Bounce.at(flight, soon)
+	-- She comes down fast. A stud deep in a dome is a wall to Mount and slaps her off its side: so she ends on it, not in it.
+	local floor = if y < at.Y then host.under(x, at.Y, z) else nil
+	if floor and at.Y >= floor then
+		y = math.max(y, floor - 0.12)
+	end
 	local vy = math.clamp((y - at.Y) / dt, -260, 170)
 	local dvx, dvz = 0, 0
 	if flight.aimed then

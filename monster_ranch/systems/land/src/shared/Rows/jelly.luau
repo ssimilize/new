@@ -39,7 +39,7 @@ at gum 60,-441 house x0.7 y-13 breathe0.04
 at gum 60,-464 house x0.9 y-17 breathe0.04
 at gum 60,-489 house x1.1 y-21 breathe0.04
 at gum 60,-519 house x1.3 y-25 breathe0.04
-at star 60,-519 horse x3 up56 bob2 spin0.1
+at star 92,-519 horse x3 up56 bob2 spin0.1
 at ring 60,-575 house x3 y12
 
 at plate -340,-340 turn45 far

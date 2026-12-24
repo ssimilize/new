@@ -104,7 +104,14 @@ local function aim(what: any): any
 	end
 	local one = Place.STEPS[to]
 	local tall = BigRows.SIZES[Mount:Size() + 1].studs
-	local y = Mount:Solids():Floor(one.x, one.z, math.huge, tall) or Land:Height(one.x, one.z)
+	local y, thing = Mount:Solids():Floor(one.x, one.z, math.huge, tall)
+	for _ = 1, 6 do -- what hangs or stands over the gumdrop is not what she is thrown at
+		if not y or thing.recipe == "jelly/gum" then
+			break
+		end
+		y, thing = Mount:Solids():Floor(one.x, one.z, y - 1, tall)
+	end
+	y = y or Land:Height(one.x, one.z)
 	return { x = one.x, y = y, z = one.z, high = math.max(0, y - what.y) + 12 + 4 * to }
 end
 
