@@ -9,6 +9,9 @@ Page: `design/wild/lanes/engine.md`. Numbers: `design/engine-facts.md` ("The ope
 - Scenes of `labs/play` begin behind the film of minute one (`film = true` keeps it) at ten in the morning.
 - Tools: `scripts/crowd` = 20 players without Studio; `scripts/heap` = who holds the Lua memory; `labs/play` = 1 to 8 clients in Studio.
 - 20 players: 0.5 KB/s each and 20 ms of server work a second. Fine.
+- **A built place reads a recipe file only when its first thing is made**: `scripts/kits` writes `packages/Craft/Index.luau` into the built tree (`labs/play` calls it; a publish build must, too). Never in the working tree.
+- **Before you trust a frame number: an empty edit view first.** On battery or at 100 % CPU it alone takes 70 to 90 ms a frame (24 Dec, 21:00 to 21:30Z); `(Get-CimInstance Win32_Battery).BatteryStatus` 1 = on battery.
+- **Not run yet:** StageCamera, WildBoot, Boot, KitSoon (ran out of time on battery), Critters, Skins 3 of 4 (tag:Kit exactly at its budget warns), Blind (minute one 1.25 s blind of 57, told start), `scripts/heap` with both indexes, `yard check`.
 - **Open:** Lua memory of the client (98 to 155 MB, budget 40); the crowd on the weakest quality measured in Studio; frames over 100 ms while riding.
 
 ## The Studio bus (BUILD.md 7)
@@ -24,4 +27,6 @@ Wishes to session `b2c8e4d6`. The place is built from HEAD: commit what you want
 | 2 | fight on the bridge | `bus2_fight_*`: camera inside the hero's hair for 15 s |
 | 2 | home | under the film of minute one; numbers only |
 | 2 | for the owner | `bus2_owner.mp4`, 50 s |
-| 3 | feet, toys, ride, fight, home, then hill, walk, folk, bricks, hero, gong | waits |
+| 3, 21:00Z | ride (on battery, 11 pictures a second: no frame numbers) | `bus3_ride_*`: only the wait before it; the scene broke at ride.luau:62 (no third leaf at the stalk), told body |
+| 3 | fight | `bus3_fight_1`: house won in 6 beats in 20 s, 1.25 s blind; both fighters plain stand-ins for four beats, because the loaders starved on long frames (mended: `Cover`) |
+| 3 | minute one, fight, home, ride, feet, toys, road, giant, hill, walk, folk, bricks, hero, stuffs, gong; the last quarter hour to land with `still 1 900` | waits for the charger |
