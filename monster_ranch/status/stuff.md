@@ -1,11 +1,12 @@
-# Lane stuff: nine materials on every monster, the powers of the ring, the looks of a weather (24 Dec 2026, 20:05Z)
+# Lane stuff: running note (24 December 2026, 22:05Z, computer on battery at 8 %)
 
-- **Every monster in nine stuffs is in the game** (d75547d2 .. d3e0a896): `Critters.New{ stuff }`, `:Stuff`, `:Bathe` (one second, from the feet up; bursts into drops over her head), `:Poke` with its sound. Each dot keeps the hue of the picture she came with: castles have windows, markings an edge.
-- **Every family can be seen without Studio** (3cc3509a): `python labs/stuffsheet/sheet.py ink plush jelly --form 3`, eight seconds a body; `faces.luau` finds by numbers what lies over a face. All 36 x 4 in ink, plush, jelly wait in the queue; the cat is good in all three.
-- **A weather changes everybody** (cb2937a3): a coat is a picture laid over a body, one for each shape: `Critters.Ahead(coat, seconds)`, then `critter:Coat(id, true)` in the same frame. Told to wild, tools, hills. Spec and picture wait in the queue.
-- **The powers of the ring** (90f6583a .. 2e590867): the drawings missing in the first strips were the scene, not the renderer: the kit builds in the order of asking and the meadow came first. `systems/ring/tests/Drawings.luau` puts them in front (62 frames). The echo left its parts lying when it met a Model: mended. Strips wait.
-- Sketches of all powers in six seconds: `python systems/ring/tools/sketch.py all [mine] [its] --small`.
-- **Studio, for the bus of engine**: scene `stuffs` in labs/play (nine cats near and far, day and night, bath, a weather over thirty with frame times, every power held still). Nothing of this lane has been seen in Studio yet.
-- Things in another stuff (`Kit:Put("toon/barn@jelly", ...)`) and the nine baths: scene `stuffs_things` waits. All nine baths are inside their triangles.
-- Mudpuff has only its old mesh and therefore no stuff yet.
-- Next: judge the sheets of the first three, mend; the real strips; then clay, foil, paint, film, fluff, moon.
+1. Everything of this lane is committed; last: `b946cb51` (stuffs), `00871e51` (LIFT.clay), `2fd7cb46` (ring). Nothing of mine is running. Again: `python tools/line.py stuff` in the background (11 runs kept, `--show`).
+2. **Now:** ink, plush, jelly on every family. Mended today: gold no longer burnt (line follows the size of the piece), nobody's drawn lines taken for a colour, noses, ornaments and arm tips keep their colour, no ink stripes on a face, the skin round a mouth is the same stuff as she is, jelly has no hole behind the mouth.
+3. **Looked at in the painter, form 3:** Budling, Cometkit, Inklet good in ink, plush, jelly; Staticat and Mossbun seen before the last two mends. The other 31 families and forms 1, 2, 4 NOT looked at since. The sheets of 16:45 (form 2) are from before the mends.
+4. **NOT run since the mends:** CrittersStuffs, CrittersWorn (no result after 230 s on battery, stopped), CrittersUnpack (LIFT.clay). All files compile, selene and stylua clean.
+5. **Faces checker** (`lune run labs/stuffsheet/faces -- ink plush jelly --form 3 --line x`): findings before the mends at Budling, Inklet, Cometkit (hair or cheek over mouths and shut eyes, 5 to 39 %); run again first.
+6. **LIFT.clay 1.25:** reckoned on the game picture of Pebblet, Mudpuff, Castlet, Scarabit beside their sheets, brightest place 243 of 255; not shot in the game yet (`critters_four_bodies` stands in the line). Cindlet is fluff.
+7. **Ring:** spells_b judged and mended (only bolt and updraft stay in the next beat); spells_a and the new strip of nine stuffs not seen. `ring/stuffs` gave up after 420 s on battery: put it in with `--limit 1200`.
+8. **Waits for a picture:** nine cats near and far, ten weather looks (coats), bath, things of another stuff.
+9. **Waits for Studio (engine's bus):** powers and nine cats, `labs/play/scenes/stuffs.luau`.
+10. **After that:** the other six stuffs on every family; ring under 300 instances; bath leaves no memory yet (GAPS 68).
