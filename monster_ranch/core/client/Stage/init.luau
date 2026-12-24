@@ -10,6 +10,8 @@
 		Stage.Beat() -> number                beats of 120 a minute since the start; its fraction is the place in the beat
 		Stage.OnBeat(fn, every?) -> stop      fn(number) on every beat, or every 0.5, 2, 4 ...                  Beat
 		Stage.ToBeat(every?) -> seconds       until the next beat (or eighth: 0.5, bar: 4)
+		Stage.LandBeat() -> number            the same number for everybody in the land; on the server
+		                                      workspace:GetServerTimeNow() * 2. The music on the ground keeps to its bar lines
 		Stage.Fx                              :Burst :Wave :Loop :Trail                                       Fx, Effects
 		                                      :Fly :Pop :Flash :Lines :Edge :Confetti                             Screen
 		Stage.Ground                          :Add :Jolt :Print   everything small hops; footprints                Ground
@@ -217,6 +219,12 @@ function Stage.Attach(kernel: any)
 	local beat = Beat.new(audio.Now)
 	local band = Band.new(audio, beat, Songs)
 
+	beat:Share(function()
+		return workspace:GetServerTimeNow()
+	end, function()
+		return band:Give()
+	end)
+
 	local rooms = Rooms.new(audio, band)
 	local quality = Quality.new(prefs)
 	local held = time.Speed
@@ -270,6 +278,9 @@ function Stage.Attach(kernel: any)
 	Stage.Camera = Camera.new(steps, time.Speed, prefs)
 	Stage.Beat = function()
 		return beat:Now()
+	end
+	function Stage.LandBeat(): number
+		return beat:Shared()
 	end
 	Stage.Sound = sound
 	Stage.Works = Works.new(beat, sound)

@@ -323,6 +323,8 @@ def table(name):
     out = []
     for label, a, b in sections(score):
         s = y[int(a * SR) : int(b * SR)]
+        if len(s) < SR // 10:  # two marks at one moment
+            continue
         w = weigh(s)
         e = np.sqrt(np.convolve(s**2, np.ones(441) / 441, "same"))
         on = np.nonzero(e > e.max() * 0.03)[0]

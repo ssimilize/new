@@ -144,6 +144,15 @@ function Band:_grounded(): boolean
 	return self._land ~= nil and self._next >= self._show
 end
 
+-- How much faster or slower the clock may go now to meet that of the land: nothing in a fight or a show, hardly anything while a
+-- phrase plays, a lot while the land is silent.
+function Band:Give(): number
+	if self._guest or not self:_grounded() then
+		return 0
+	end
+	return if self._land.Playing then 0.04 else 0.5
+end
+
 function Band:Ground(what: { body: number?, night: boolean?, dream: any }?)
 	if not what then
 		if self._land then
@@ -380,7 +389,7 @@ function Band:_schedule()
 					gain = note.gain,
 					keep = SPARE[note.part] or 0,
 					part = note.part,
-					thin = THIN[note.part],
+					thin = note.thin or THIN[note.part],
 				})
 			end
 		end

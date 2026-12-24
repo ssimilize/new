@@ -140,6 +140,10 @@ function Ring.Step(self: any, step: number): { any }
 			notes[out] = note
 			-- Nothing of the tune hangs over into the breath before the clash.
 			note.length = math.min(note.length, (STEPS - place - 1) * Music.STEP)
+			if part == "pad" then -- one layer: at the clash the old chord and the new one sound at once, and the blow needs room
+				note.thin = true
+				note.gain *= 1.2
+			end
 		end
 	end
 	for index = #notes, out + 1, -1 do
@@ -166,6 +170,9 @@ function Ring.Step(self: any, step: number): { any }
 	if place == 0 and bar + self._first > 0 then
 		add("crash", "crash", nil, 1, 0.26 + 0.2 * heat)
 		add("kick", "deep", Music.degree(chord, "1", 28), Music.STEP * 5, 0.5 + 0.1 * size)
+		for _ = 1, 2 do -- the blow comes first when voices are short
+			table.insert(notes, 1, table.remove(notes) :: any)
+		end
 	end
 	local feet = FEET[size + 1]
 	local hit = string.sub(feet[2], place + 1, place + 1)

@@ -294,6 +294,10 @@ the thirtieth time?
 | [ ] | hill.rise / hill.laugh / hill.pull | stuff, body, count | roots tear / ho ho ho / a ribbon tightens | |
 | [ ] | hill.hollow / hill.sleep | at | a door as large as a church / down again, one breath, the birds come back | |
 | [ ] | call | land, count, answer | three friends sing the chord of a land | can you tell the nine lands apart? |
+| [ ] | shape.out / shape.lit | body, first | a silhouette goes out / glows again / glows for the first time | |
+| [ ] | light.catch | | the last light jumps into the hand | |
+| [ ] | shloop | body | the Baron's vacuum swallows a thing | |
+| [ ] | topple | body, note 0..9 | bricks fall in a row: tink, tonk, TOCK, BOMM | |
 | [ ] | home.place / home.pocket / work | body, place, count | set down / made small, into the pocket / one stroke of a workplace | |
 
 ## The voices

@@ -18,8 +18,8 @@ from render import SR, limit, mix
 OUT = path("build", "listen", "open")
 # { id: title, small line, text }
 CARDS = {
-    "eyes": ("Close your eyes", "four riddles, best with headphones", "Somebody comes and says something. How big is it, what is it made of, where does it stand, and is it in a good mood? "
-             "One: a house of jelly behind you, happy. Two: a kitten of foil on the left, giggling. Three: a hill of clay behind you on the right, yawning. Four: a horse of plush on the right, sad."),
+    "eyes": ("Close your eyes", "four riddles, best with headphones", "Listen first, read on afterwards. Somebody comes and says something. How big is it, what is it made of, where does it stand, and is it in a good mood? "
+             "The answers. One: a house of jelly behind you, happy. Two: a kitten of foil on the left, giggling. Three: a hill of clay behind you on the right, yawning. Four: a horse of plush on the right, sad."),
     "size": ("Larger and smaller", "the sound you will hear most often", "A pop, the body grows, and her own voice drops an octave with every size. Smaller is a dry pf. The lights leave and come as a chord."),
     "step": ("Steps", "four sizes, nine stuffs each", "Ink, jelly, clay, plush, foil, paint, film, fluff, moon, one after the other. A kitten taps; a hill is felt in the belly."),
     "growl": ("I am a house now", "one family in four sizes", "The growl in the ring. All 36 families have one. You should know the family and the size at once."),

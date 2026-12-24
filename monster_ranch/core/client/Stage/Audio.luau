@@ -84,6 +84,7 @@ function Audio.new()
 
 	-- The sides: a voice goes into one of them instead of into the bus. A client without the mixer has a middle only.
 	local sides: { [string]: any } = {}
+	local pins: { [string]: any } = {}
 	pcall(function()
 		local both = make("AudioChannelMixer", root, { Layout = (Enum :: any).AudioChannelLayout.Stereo })
 		wire(both, busses.effects)
@@ -98,7 +99,7 @@ function Audio.new()
 			for index, pin in { "Left", "Right" } do
 				local ear = make("AudioFader", root, { Volume = row[index] })
 				wire(into, ear)
-				wire(ear, both, pin)
+				pins[name] = wire(ear, both, pin)
 			end
 			into.Name = name
 			sides[name] = into
@@ -236,6 +237,9 @@ function Audio.new()
 				return nil
 			end
 			local side = if bus == "effects" and options.side then sides[options.side] else nil
+			if side and pins[options.side].Connected == false then
+				side = nil -- better in the middle than not at all
+			end
 			if voice.side ~= side then
 				voice.side = side
 				voice.out.TargetInstance = side or voice.bus

@@ -13,6 +13,11 @@
 		beat:Steer(closes, length) -> jumped    the next bar line falls so many seconds from now, and from there on a bar lasts `length`
 		                       seconds: the clock of a fight (Ring.luau). It bends the rest of this bar; only when that would sound
 		                       wrong it jumps, and says so. Without numbers: 2 seconds a bar again, from the next bar line on
+		beat:Share(clock, give)    one clock for everybody in a land: the bar lines go to those of `clock` (seconds, the same for
+		                       all: the server's), as fast as give() allows: 0.04 = 4 % faster or slower, 0 = not now (a fight, a
+		                       flight). The first time it jumps
+		beat:Shared() -> beats of that clock, the same number for everybody; on the server workspace:GetServerTimeNow() * 2.
+		                       Whatever comes every 8 or 16 beats counts with this one
 		beat:Stretch()         how much longer than usual a beat lasts now: 1.2 in a bar of 2.4 seconds
 
 	When no frame came for a while (a phone put away, a window dragged) the clock waited too: the song goes on where
@@ -128,6 +133,34 @@ function Beat:Mark(): number
 	return count -- listeners hear it once, in the next step, and then the beats after it
 end
 
+function Beat:Share(clock: () -> number, give: () -> number)
+	self._clock, self._give, self._joined = clock, give, false
+end
+
+function Beat:Shared(): number
+	local clock = self._clock
+	return if clock then clock() * PER_SECOND else self:_beats(self._now())
+end
+
+function Beat:_follow(dt: number)
+	if not self._clock or self._turn or self._rate ~= PER_SECOND then
+		return
+	end
+	local give = self._give()
+	if give <= 0 then
+		return
+	end
+	local off = (self:Shared() - self:_beats(self._now()) + 2) % 4 - 2 -- to the nearest bar line of the others
+	if self._joined then
+		local most = dt * PER_SECOND * give
+		off = math.clamp(off, -most, most)
+	else
+		self._joined = true
+		off %= 4 -- never back
+	end
+	self._origin -= off / PER_SECOND
+end
+
 function Beat:Step(dt: number, held: boolean)
 	local now = self._now()
 	local gap = now - self._last
@@ -138,6 +171,7 @@ function Beat:Step(dt: number, held: boolean)
 			self._turn.at += gap - 1 / 60
 		end
 	end
+	self:_follow(dt)
 	if held then
 		return
 	end

@@ -29,6 +29,15 @@ local Instruments = stage("Instruments")
 
 local FRAME = 1 / 60
 
+-- No camera here, and without one Where knows no distance: Works then finds nobody near and stays silent.
+local Where = stage("Where")
+Where.distance = function()
+	return 0
+end
+Where.side = function()
+	return nil
+end
+
 -- A stage without speakers.
 local function studio(quality: number?)
 	local clock = 0

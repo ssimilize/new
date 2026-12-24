@@ -54,7 +54,7 @@ local WAYS: { Way } = {
 		slow = false,
 		parts = { tune = { -12, 1.1 }, bass = { 0, 1.2 }, pad = { 0, 0.8 } },
 	},
-	{ energy = 0.2, loud = 0.8, slow = true, parts = { tune = { 12, 0.5 }, pad = { 0, 1.3 } } },
+	{ energy = 0.2, loud = 1.5, slow = true, parts = { tune = { 12, 0.5 }, pad = { 0, 1.3 } } },
 }
 
 local WRONG = { "mirror", "swapped", "late" }
@@ -255,6 +255,16 @@ function Land.Step(self: any, step: number): { any }
 	end
 	for index = #notes, out + 1, -1 do
 		notes[index] = nil
+	end
+	if self._body == 2 and not wrong then -- so deep that a phone would lose the tune: its octave goes along, softly
+		for index = 1, out do
+			local note = notes[index]
+			if note.part == "tune" and note.midi < 72 then
+				local above = table.clone(note)
+				above.part, above.midi, above.gain = "octave", note.midi + 12, note.gain * 0.4
+				table.insert(notes, above)
+			end
+		end
 	end
 	if wrong then
 		dreamt(wrong, notes, reader)

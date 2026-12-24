@@ -13,6 +13,10 @@
 	  hill.hollow    at                   the cave under it opens                  hill.sleep  at                  it lies down again
 	  call           land, count 1..3, answer    the chord of a land: one, two, three friends sing their note (CHORDS);
 	                                      answer = true: far away the ground hums it back
+	  shape.out  shape.lit  body, first     a silhouette goes out; glows again; first = true: for the first time in her life
+	  light.catch                          the one light that is left jumps into the hand
+	  shloop      body, at                 the Baron's vacuum swallows something; the gulp falls after 0.45 s
+	  topple      body, note 0..9, at     a brick falls: tink, tonk, TOCK, BOMM
 	  home.place  home.pocket   body      put down; made small and into the pocket
 	  work           place, count         one stroke of a workplace. All of them together are a rhythm: Beatwork.luau plays them
 
@@ -190,18 +194,17 @@ P.comet = function(b, take)
 	local fall = 0.24 + 0.12 * b
 	return join(
 		{
-			line("sine", NOTE[b + 1] + 12, 0.55, {
+			line("sine", NOTE[b + 1] + (if b == 0 then 0 else 12), 0.55, {
 				{ 0, 0.3, 19 },
 				{ fall * 0.6, 1, 11 + take },
 				{ fall, 0.5, 0 },
 				{ fall + 0.02, 0, 0 },
 			}, { vibrato = { 0.4, 11, 0 } }),
-			line(
-				"hiss",
-				1.2 - 0.2 * b,
-				0.6,
-				{ { 0, 0.1, 0, 3500 }, { fall, 1, 0, 1400 }, { fall + 0.3 + 0.25 * b, 0, 0, 350 } }
-			),
+			line("hiss", 1.2 - 0.2 * b, 0.6, {
+				{ 0, 0.1, 0, if b == 0 then 2400 else 3500 },
+				{ fall, 1, 0, 1400 },
+				{ fall + 0.3 + 0.25 * b, 0, 0, 350 },
+			}),
 			line("horn", NOTE[b + 1], 0.4 + 0.1 * b, { -- whump
 				{ fall, 0, 5, 1500 },
 				{ fall + 0.03, 1, 0, 1200 },
@@ -240,14 +243,14 @@ P.float = function(b, take)
 			sample = "sine",
 			midi = n,
 			sung = true,
-			gain = 0.4,
+			gain = if b == 3 then 0.22 else 0.4, -- a hill's own note is nothing on a phone
 			long = long,
 			swell = swell,
 			twin = { 7.02, 0.8 },
 		},
 		{
 			sample = "sine",
-			midi = n + 12 + third,
+			midi = n + (if b == 3 then 24 else 12) + third,
 			sung = true,
 			gain = 0.28,
 			long = long,
@@ -259,7 +262,7 @@ P.float = function(b, take)
 			sample = "vowel",
 			midi = n + (if b == 3 then 12 else 7),
 			sung = true,
-			gain = 0.07,
+			gain = if b == 3 then 0.2 else 0.07,
 			long = long,
 			swell = swell,
 			filter = { "Lowpass12dB", 1300 },
@@ -299,7 +302,7 @@ end
 P.slam = function(b, take)
 	if b == 0 then
 		return {
-			ring(96 + ({ 0, 4, 7 })[take], 0, 0.55, 0.32, { twin = { 12.05, 0.35 } }),
+			ring(84 + ({ 7, 4, 0 })[take], 0, 0.55, 0.32, { twin = { 12.05, 0.35 } }),
 			thump(0, 0.6, 1.7),
 		}
 	end
@@ -498,6 +501,8 @@ Make["hill.gong"] = function(given, take)
 	local layers = { tone(12, 0.95, 1.9, 0), tone(18.7, 0.7, 1.7, 0.3) }
 	if zone < 3 then
 		table.insert(layers, tone(24.8, 0.5, 1.3, 0.8))
+	else -- the one tone of it that a phone can play
+		table.insert(layers, tone(24.8, 0.3, 1.1, 0.8))
 	end
 	if zone == 1 then
 		join(layers, { snap(0, 0.5, 0.6, 500) }, shift(ground(3, 0.7), 0.01))
@@ -752,6 +757,153 @@ table.sort(Tries.call, function(a, b)
 	return a.land < b.land
 end)
 
+-- ─── The four silhouettes, and the first light ─────────────────────────────────────
+
+-- A silhouette is put out: her note is snuffed like a candle, a breath after the pop.
+Make["shape.out"] = function(given, take)
+	local b = clean(given.body)
+	local n = NOTE[b + 1] + (if b == 3 then 12 else 0)
+	return {
+		key = "shape.out/" .. b,
+		vary = 0,
+		big = true,
+		layers = {
+			line("sine", n, 0.6, {
+				{ 0.1, 0, 0 },
+				{ 0.11, 1, 0 },
+				{ 0.2, 0.7, 0 },
+				{ 0.42, 0, -5 },
+			}, { twin = { 12.04, 0.3 } }),
+			line("reed", n, 0.25, { { 0.1, 0, 0, 1800 }, { 0.12, 1, 0, 1800 }, { 0.36, 0, -5, 300 } }),
+			puff(0.3, 0.3, 1.5 - 0.15 * b + 0.05 * take, 0.16, 1500),
+		},
+	}
+end
+Tries["shape.out"] = { { body = 0 }, { body = 1 }, { body = 2 }, { body = 3 } }
+
+-- It glows again. first: this one she has never had; it opens like a door with the sun behind it.
+Make["shape.lit"] = function(given, take)
+	local b = clean(given.body)
+	local n = NOTE[b + 1] + (if b == 3 then 12 else 0)
+	if not given.first then
+		return {
+			key = "shape.lit/" .. b,
+			vary = 0,
+			big = true,
+			layers = {
+				line("sine", n, 0.4, { { 0, 0, -5 }, { 0.09, 0.7, 0 }, { 0.16, 1, 0 }, { 0.4, 0, 0 } }),
+				bar(n, 0.09, 0.8),
+				ring(n + 12, 0.09, 0.18, 0.25, { twin = { ({ 7.02, 4.02, 7.02 })[take], 0.4 } }),
+			},
+		}
+	end
+	return {
+		key = "shape.first",
+		vary = 0,
+		big = true,
+		duck = { 0.35, 1.6 },
+		layers = {
+			line(
+				"sine",
+				n,
+				0.5,
+				{ { 0, 0, -12 }, { 0.26, 0.6, 0 }, { 0.34, 1, 0 }, { 0.9, 0, 0 } },
+				{ twin = { 0.09, 0.7 } }
+			),
+			line(
+				"horn",
+				n,
+				0.55,
+				{ { 0, 0, -5, 300 }, { 0.3, 0.8, 0, 900 }, { 0.42, 1, 0, 1900 }, { 1.3, 0, 0, 500 } },
+				{
+					twin = { 7.02, 0.7 },
+				}
+			),
+			bar(n + 12, 0.3, 0.9),
+			bar(n + 16, 0.42, 0.7),
+			bar(n + 19, 0.54, 0.7),
+			bar(n + 24, 0.66, 0.8),
+			ring(n + 24, 0.66, 0.3, 0.6, { twin = { 7.02, 0.4 } }),
+			puff(0.3, 0.2, 1.7 + 0.05 * take, 0.5, 5000),
+		},
+	}
+end
+Tries["shape.lit"] = { { body = 0 }, { body = 1 }, { body = 2 }, { body = 3 }, { body = 2, first = true } }
+
+-- The one light that is left, in your hand: the brightest sound of the evening, and it stays a while.
+Make["light.catch"] = function(_, take)
+	return {
+		key = "light.catch",
+		vary = 0,
+		big = true,
+		duck = { 0.25, 2 },
+		layers = {
+			plop(72, 0, 0.5, 12, 0.07),
+			bar(84, 0.06, 0.7),
+			bar(88, 0.12, 0.7),
+			bar(91, 0.18, 0.7),
+			bar(96, 0.24, 0.8),
+			ring(84, 0.24, 0.3, 0.9, { twin = { 7.02, 0.6 } }),
+			ring(96, 0.26, 0.16, 0.7, { twin = { ({ 4.02, 7.02, 0.1 })[take], 0.5 } }),
+			ring(72, 0.24, 0.3, 0.8, { twin = { 4.02, 0.6 } }),
+		},
+	}
+end
+
+-- The vacuum of the Baron swallows something: it is pulled long, and then it is gone. The gulp comes after 0.45 s.
+Make.shloop = function(given, take)
+	local b = clean(given.body)
+	local n = NOTE[b + 1]
+	return {
+		key = "shloop/" .. b,
+		far = ({ 60, 90, 160, 320 })[b + 1],
+		layers = {
+			line("hiss", 0.9 - 0.12 * b, 0.6, {
+				{ 0, 0.05, 0, 500 },
+				{ 0.3, 0.7, 0, 1500 - 200 * b },
+				{ 0.42, 1, 0, 2400 - 300 * b },
+				{ 0.44, 0, 0, 2400 - 300 * b },
+			}),
+			line("nose", n, 0.5, {
+				{ 0, 0, 0, 500 },
+				{ 0.08, 0.6, -2, 700 },
+				{ 0.4, 1, 14 + take, 1900 },
+				{ 0.44, 0, 19, 1900 },
+			}, { shake = { 22 - 4 * b, 0.5 } }),
+			plop(n + (if b == 3 then 12 else 0), 0.45, 0.9, -9, 0.12),
+			thump(0.45, 0.6 + 0.15 * b, 1.3 - 0.2 * b),
+		},
+	}
+end
+Tries.shloop = { { body = 0 }, { body = 1 }, { body = 2 }, { body = 3 } }
+
+-- Bricks that fall in a row (system chain): tink, tonk, TOCK, BOMM. note = which one, up a scale of five tones.
+local FIVE = { 0, 2, 4, 7, 9, 12, 14, 16, 19, 21 }
+Make.topple = function(given, take)
+	local b = clean(given.body)
+	local n = ({ 72, 60, 48, 36 })[b + 1] + FIVE[math.clamp(math.round(given.note or 0), 0, 9) + 1]
+	local layers = {
+		bar(n, 0, 0.9, 0.05 + 0.05 * b),
+		{
+			sample = "crack",
+			pitch = ({ 1.9, 1.35, 0.95, 0.65 })[b + 1] * (0.94 + 0.03 * take),
+			gain = 0.5,
+			long = 0.03 + 0.02 * b,
+			release = 0.04,
+			filter = { "Bandpass", ({ 1700, 1200, 850, 600 })[b + 1], 0.9 },
+		},
+	}
+	if b >= 2 then -- its octave, for small speakers
+		table.insert(layers, bar(n + 12, 0.005, 0.55, 0.12))
+	end
+	if b >= 1 then
+		join(layers, ground(b, 0.55))
+	end
+	return { layers = layers, key = "topple/" .. b, far = ({ 30, 50, 110, 250 })[b + 1], vary = 0.02 }
+end
+Tries.topple =
+	{ { body = 0, note = 4 }, { body = 1, note = 4 }, { body = 2, note = 4 }, { body = 3, note = 4 } }
+
 -- ─── Home ────────────────────────────────────────────────────────────────────────────
 
 Make["home.place"] = function(given, take)
@@ -804,7 +956,12 @@ local WORK: { [string]: (number, number) -> { any } } = {
 	end,
 	press = function(_, take)
 		return {
-			thump(0, 1.2, 0.85 + 0.04 * take),
+			thump(0, 1, 0.85 + 0.04 * take),
+			line("reed", 50, 0.35, { -- the wood of the spindle groans
+				{ 0.05, 0, 4, 1100 },
+				{ 0.12, 1, 2, 1100 },
+				{ 0.28, 0, -3, 600 },
+			}),
 			{
 				sample = "crack",
 				pitch = 0.7,

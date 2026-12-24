@@ -173,6 +173,10 @@ meanwhile, and four beats are one beat of the ring. No `Hush`, `Drop` or `Bang` 
 | `hill.pull` | `count 1..12, at` | the ribbon tightens |
 | `hill.hollow` `hill.sleep` | `at` | the cave opens; it lies down again |
 | `call` | `land, count 1..3, answer` | the chord of a land, one friend after the other; `answer`: the ground hums it back |
+| `shape.out` `shape.lit` | `body, first` | a silhouette goes out (0.1 s after its pop); glows again; `first = true`: for the first time in her life |
+| `light.catch` | | the one light that is left jumps into the hand |
+| `shloop` | `body, at` | the Baron's vacuum swallows something, the gulp falls after 0.45 s |
+| `topple` | `body, note 0..9, at` | a brick falls: tink, tonk, TOCK, BOMM; `note` climbs a scale of five tones |
 | `home.place` `home.pocket` | `body, at` | set down; into the pocket |
 
 **Whose ears.** One call whenever the body changes, and once after `Stage.World`. Music and air of the ground follow it, and the hour of the sky:
@@ -194,6 +198,8 @@ herself is played without `at`.
 Stage.Band:Energy(0.1)            -- ranch 0.1, walking 0.4, climb 0.5 to 0.8, fever 1: parts come and go
 Stage.Band:Hush({ roll = 0.3 })   -- only a drum roll, denser up to 1; { chord = true } one held chord; {} silence
 Stage.Moment("bang", plank)       -- the breath ends: THIS moment is beat 0 of a bar. Course time 0 = this call
+Stage.LandBeat() // 8     -- a number everybody in the land shares (server: workspace:GetServerTimeNow() * 2); on the ground the
+                          -- music keeps to its bar lines, so what pulses with it is heard with it
 Stage.OnBeat(bob); Stage.OnBeat(clap, 2); Stage.ToBeat(4)     -- 120 a minute: a beat is 0.5 s; seconds to the next bar
 Stage.Band:Hit("tom", { pitch = 1.4 }); Stage.Band:Duck(0.3, 1); Stage.Band:Resume()   -- on the next bar line, gently
 ```

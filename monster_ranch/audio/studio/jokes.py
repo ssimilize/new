@@ -37,13 +37,13 @@ WORK = next((w for w in ("awakes", "sizes_takes", "sizes", "wilds_takes", "wilds
 
 # Sizes.luau: the larger the body, the louder, 3 to 6 dB a size. A step is heard a thousand times, a clash is the reason for the fight.
 SIZES = {
-    "step": (-38, -32, -25, -18.5), "drop": (-27, -22, -18, -14), "size": (-21.5, -20, -17.5, -14.5), "ring.pick": (-26, -26, -25, -24),
-    "clash": (-17, -17, -15, -13.5), "size.no": -23, "lights/in": -20, "lights/out": -22, "light": -24, "ring.star/1": -20, "ring.star/2": -19.5,
+    "step": (-34.5, -30.5, -25, -18.5), "drop": (-27, -22, -18, -14), "size": (-21.5, -20, -17.5, -14.5), "ring.pick": (-26, -26, -25, -24),
+    "clash": (-17, -17, -15, -13.5), "clash/02": -17.5, "clash/03": -16.5, "size.no": -23, "lights/in": -20, "lights/out": -22, "light": -24, "ring.star/1": -20, "ring.star/2": -19.5,
     "ring.star/3": -18, "ring.bow": -18, "ring.sit": -19, "ring.win": -15.5, "ring.lose": -18, "ring.swap": -18, "hold.back": -18, "hold.keep": -19.5,
     "power.": (-23, -20.5, -17.5, -14.5), "hill.gong/1": -13, "hill.gong/2": -18, "hill.gong/3": -21, "hill.rise": -14, "hill.laugh": (-21, -20, -17.5, -14.5),
-    "hill.pull": -24, "hill.hollow": -17, "hill.sleep": -18, "call": -16, "home.place": (-25, -23, -20, -17), "home.pocket": -23, "work": -30,
+    "hill.pull": -24, "hill.hollow": -17, "hill.sleep": -18, "call": -16, "shape.out": -23, "shape.lit": -21, "shape.first": -16.5, "light.catch": -16, "shloop": (-24, -22, -19.5, -17), "topple": (-26, -23, -20, -16.5), "home.place": (-25, -23, -20, -17), "home.pocket": -23, "work": -30,
 }
-OTHER = {n.split("/")[0] for n in SIZES if n.startswith(("hill", "call", "home", "work"))} | {"power." + n for n in (
+OTHER = {n.split("/")[0] for n in SIZES if n.startswith(("hill", "call", "home", "work", "topple", "shape", "shloop", "light."))} | {"power." + n for n in (
     "bolt updraft copy comet bubble float blackhole slam lasso cloud bloom echo").split()}
 
 
@@ -133,6 +133,12 @@ def shelf(sounds):
 
 
 def shelf_sizes(sounds):
+    # A score is made with the shelf of its day: the same one twice would push everything twice as far.
+    stamp, own = path("build", "score", WORK + ".shelved"), hashlib.sha1(open(path("build", "score", WORK + ".json"), "rb").read()).hexdigest()
+    if os.path.exists(stamp) and open(stamp).read() == own:
+        print("shelf: already written from this score; play it again first (lune run audio/studio/score " + WORK + ")")
+        return
+    open(stamp, "w").write(own)
     file = path("core", "client", "Stage", "SizesShelf.luau")
     text = open(file, encoding="utf8").read()
     now = {n: float(v) for n, v in re.findall(r'\["([\w./]+)"\] = ([\d.]+)', text)}
@@ -229,6 +235,10 @@ def main():
                 if own and near:
                     print(f"  {what} {b}: stuffs {np.median([apart(feats[a], feats[c]) for i, a in enumerate(own) for c in own[i + 1:]]):.2f}, "
                           f"from the next size {np.median([apart(feats[a], feats[c]) for a in own for c in near]):.2f}")
+        small = {n: features(sosfilt(PHONE, sounds[n])) for n in names if re.match(r"(step|drop|size)/[23]d?$|clash/(22|33)$", n)}
+        for what, house, hill in (("step", "step/2", "step/3"), ("drop", "drop/2", "drop/3"), ("clash", "clash/22", "clash/33")):
+            if house in small and hill in small:
+                print(f"  on a phone a hill and a house, {what}: {apart(small[house], small[hill]):.2f} apart, {got[hill]['phone'] - got[house]['phone']:+.1f} dB")
     if "--sheet" in sys.argv:
         sheet(sounds)
 

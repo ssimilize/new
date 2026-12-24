@@ -35,7 +35,21 @@ local NOTES = { 5, 8, 10 }
 local AGAIN = 0.03 -- the same sound sooner than this is the same sound
 local TALKERS = { 2, 3, 4 } -- pets that may speak at once, by quality
 local STRANGER = "budling" -- whose voice it is when nobody says
-local WORDS = { "body", "was", "other", "stuff", "soft", "count", "line", "loser", "land", "place", "answer" } -- what makes them differ
+local WORDS = {
+	"body",
+	"was",
+	"other",
+	"stuff",
+	"soft",
+	"count",
+	"line",
+	"loser",
+	"land",
+	"place",
+	"answer",
+	"note",
+	"first",
+} -- what makes them differ
 local KEPT = 240 -- made sounds that are remembered
 local LATE = 0.1 -- beats a note may be behind the grid and still count as on it
 

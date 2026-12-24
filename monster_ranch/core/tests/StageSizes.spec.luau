@@ -170,6 +170,54 @@ return function(t)
 		end)
 	end)
 
+	describe("One clock for a land", function()
+		it("brings everybody to the same bar lines, and lets go in a fight", function()
+			local c = client()
+			local Beat = load(c, "Beat")
+			local now, give = 5, 0.5
+			local server = 1000003.7
+			local beat = Beat.new(function()
+				return now
+			end)
+			local last = 0
+			local function run(seconds)
+				for _ = 1, seconds * 60 do
+					now += 1 / 60
+					beat:Step(1 / 60, false)
+					expect(beat:Now() >= last).toBe(true)
+					last = beat:Now()
+				end
+			end
+			local function off()
+				return math.abs((beat:Shared() - beat:Exact() + 2) % 4 - 2)
+			end
+			beat:Share(function()
+				return server + now
+			end, function()
+				return give
+			end)
+			run(2)
+			expect(off() < 0.001).toBe(true)
+			-- A fight has a pace of its own, and afterwards the clock comes back by itself, first slowly, then at once.
+			give = 0
+			for _ = 1, 4 do
+				beat:Steer(2.3, 2.3)
+				run(2.3)
+			end
+			beat:Steer()
+			run(3)
+			local lost = off()
+			expect(lost > 0.05).toBe(true)
+			give = 0.04
+			run(1)
+			expect(off() < lost and off() > lost - 0.1).toBe(true)
+			give = 0.5
+			run(3)
+			expect(off() < 0.001).toBe(true)
+			expect(math.abs(beat:Shared() - (server + now) * 2) < 0.001).toBe(true)
+		end)
+	end)
+
 	describe("The ground", function()
 		local WORLDS = { "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon" }
 

@@ -171,7 +171,13 @@ local MATTER: { [string]: (number, number, number) -> { any } } = {
 	-- Glass in no air: it rings and has no hurry.
 	moon = function(b, g, take)
 		return {
-			ring(NOTE[b + 1] + ({ 12, 7, 16 })[take], 0, 0.4 * g, 0.28 + 0.14 * b, { twin = { 7.02, 0.4 } }),
+			ring(
+				NOTE[b + 1] + ({ 12, 7, if b == 0 then 4 else 16 })[take],
+				0,
+				0.4 * g,
+				0.28 + 0.14 * b,
+				{ twin = { 7.02, 0.4 } }
+			),
 			ring(NOTE[b + 1], 0, 0.35 * g, 0.12 + 0.12 * b, { bend = { { 0, 3 }, { 0.05, 0 } } }),
 		}
 	end,
@@ -321,7 +327,7 @@ Make["size.no"] = function(given, take)
 			}),
 			{
 				sample = "bar",
-				midi = n + 12 - 5,
+				midi = n + ({ 7, 5, 9 })[take],
 				sung = true,
 				gain = 0.7,
 				long = 0.04,
@@ -330,7 +336,7 @@ Make["size.no"] = function(given, take)
 			},
 			{
 				sample = "bar",
-				midi = n + 12 - 12,
+				midi = n + ({ 0, 0, 4 })[take],
 				sung = true,
 				gain = 0.6,
 				long = 0.05,
@@ -627,7 +633,7 @@ Make.clash = function(given, take)
 					body = o,
 					stuff = given.soft,
 					line = given.loser,
-					volume = 0.7,
+					volume = if o == 3 then 0.45 else 0.7,
 					delay = 0.02,
 				},
 				{
@@ -635,7 +641,7 @@ Make.clash = function(given, take)
 					body = if fall > 0 then o else b,
 					stuff = if fall > 0 then given.soft else given.stuff,
 					line = if fall > 0 then given.loser else given.line, -- tickled: the one who fell laughs
-					volume = 0.7,
+					volume = if (if fall > 0 then o else b) == 3 then 0.45 else 0.7,
 					delay = fall + 0.35,
 				},
 			},
@@ -714,7 +720,11 @@ Make["ring.sit"] = function(given, take)
 				"sine",
 				84,
 				0.45,
-				"0 0.12 0 1 4 | 0.14 0.12 -3 0.9 4 | 0.28 0.12 -5 0.8 4 | 0.42 0.2 -8 0.7 4"
+				({
+					"0 0.12 0 1 4 | 0.14 0.12 -3 0.9 4 | 0.28 0.12 -5 0.8 4 | 0.42 0.2 -8 0.7 4",
+					"0 0.12 4 1 4 | 0.14 0.12 0 0.9 4 | 0.28 0.12 -3 0.8 4 | 0.42 0.2 -5 0.7 4",
+					"0 0.12 0 1 4 | 0.14 0.12 2 0.9 4 | 0.28 0.12 -3 0.8 4 | 0.42 0.2 -12 0.7 4",
+				})[take]
 			),
 			line("nose", NOTE[b + 1] + 12, 0.25, {
 				{ 0.6, 0, 4, 1500 },
@@ -774,7 +784,12 @@ Make["ring.swap"] = function(given, take)
 		big = true,
 		layers = join({
 			puff(0, 0.8, 0.9 + 0.1 * take, 0.22, 900),
-			line("sine", 72, 0.5, { { 0, 0, 0 }, { 0.05, 1, 5 }, { 0.17, 0.7, 12 }, { 0.22, 0, 14 } }),
+			line("sine", 72, 0.5, {
+				{ 0, 0, 0 },
+				{ 0.05, 1, ({ 5, 7, 4 })[take] },
+				{ 0.17, 0.7, ({ 12, 16, 7 })[take] },
+				{ 0.22, 0, 14 },
+			}),
 		}, shift(ground(b, 0.8), 0.22)),
 		says = {
 			{ what = "proud", body = b, stuff = given.stuff, line = given.line, volume = 0.6, delay = 0.25 },
