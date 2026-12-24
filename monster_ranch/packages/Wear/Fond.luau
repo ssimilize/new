@@ -9,6 +9,8 @@
 		                                                do not get there
 		Fond.NOSE[size + 1] = name of the scene in which their noses touch, false: its nose is too high up
 		and the scene "beckon": come here, with one hand
+		Fond.meet(mouth, head, look, back) -> back, touches     its nose comes down before her: how far it pushes her back (mover.Back)
+		                                                so that the two are face to face, whatever its neck; and whether they touch now
 	d.flank(point) -> place on its fur beside that point, way out of it (Hero/Deed, Hero/Fur)
 ]]
 
@@ -19,12 +21,20 @@ return function(Poses: any): any
 	end
 	local ROWS, P = Poses.ROWS, Poses.Acts.P
 	local HALF = ROWS.run.wings
+	local FACE, PUSH = 1.3, 2.8 -- studs: from the middle of her head to a nose at hers; as far as it may push her
 	local Fond = {
 		LIST = {} :: { [string]: any },
 		NAME = {},
 		REACH = { 1.7, 2, 1.7, 1.9 },
 		NOSE = { "nosekitten", "nosehorse", false, false },
 	}
+
+	function Fond.meet(mouth: Vector3, head: Vector3, look: Vector3, back: number): (number, boolean)
+		local way = mouth - head
+		local before = way.X * look.X + way.Z * look.Z
+		local room = math.sqrt(math.max(0, FACE * FACE - way.Y * way.Y))
+		return math.clamp(back + room - before, 0, PUSH), way.Y < 0.35 and math.abs(before - room) < 0.4
+	end
 
 	-- Come here: her hand folds twice, and the second time all of her asks.
 	Poses.ACTS.beckon = {
@@ -99,8 +109,8 @@ return function(Poses: any): any
 	end
 	nose(
 		"nosekitten",
-		fours({ w = -58, n = v(34), ahead = -0.9 }),
-		fours({ w = -92, n = v(26), S = v(94, 0, 26), E = 34, ahead = -0.8, quick = 14 }),
+		fours({ w = -58, n = v(34), ahead = -0.7 }),
+		fours({ w = -92, n = v(26), S = v(94, 0, 26), E = 34, ahead = -0.6, quick = 14 }),
 		kneels({ S = v(52, 0, 14), E = 34, w = -20, n = v(4, 0, 9) })
 	)
 	nose(

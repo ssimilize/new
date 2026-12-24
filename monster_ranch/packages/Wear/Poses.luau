@@ -32,6 +32,7 @@
 		mover.Hold = true              she has something in her right hand: while she stands, walks and runs she holds it up before
 		                               her; in everything else her arm does what it does
 		mover.Low = 0..1               how far she crouches for as long as it is said
+		mover.Back = studs             somebody pushes her so far back from the place she stands on
 		mover.Clock = seconds          a time all players share: who dances the same dance then dances it in the same beat
 		mover.Said = fn(word, key)     what an act wants heard or seen: "step" "stomp" "clap" "land" ...
 		mover.plain = true             without what comes late (hands after arms, head after back): for heroes far away
@@ -944,9 +945,11 @@ function Poses.new(name: string?): Any
 		time = 0,
 		Lean = Vector2.zero,
 		Low = 0,
+		Back = 0,
 		lean = Vector2.zero,
 		_leaning = Vector2.zero,
 		_low = 0,
+		_back = 0,
 		_press = 0,
 		_pressing = 0,
 		_row = first,
@@ -1195,7 +1198,8 @@ function Poses:Step(dt: number)
 	local tilt = add.tilt or Vector3.zero
 	self.tilt, self.roll = still.tilt.X + tilt.X, still.tilt.Z + tilt.Z
 	self.high = still.high.X + (if add.high then add.high.X else 0)
-	self.ahead = still.high.Y
+	self._back += (self.Back - self._back) * (1 - exp(-dt * (if self.Back > self._back then 20 else 6)))
+	self.ahead = still.high.Y - self._back
 
 	-- A jump of an act, and once around herself.
 	local hop = self._hop

@@ -534,17 +534,20 @@ local function strokes(
 			)
 		local face = Figure.warp(out_, CFrame.new(), Figure.INDEX.neck) * Figure.M.head
 		local far = (mouth - face).Magnitude
-		if far < 1.35 or far > least + 0.02 and time > 0.3 then
+		local back, there = fond.meet(mouth, face, place.LookVector, mover.Back)
+		mover.Back = back
+		if there or far > least + 0.05 and time > 0.4 then
 			dip.ending = dip.ending or dip.away
 			print(
 				string.format(
-					"%.2f: their noses are %.2f from the middle of her head, %.1f high",
+					"%.2f: %s, %.2f from the middle of her head, pushed %.2f",
 					time,
+					if there then "they touch" else "past",
 					far,
-					mouth.Y
+					back
 				)
 			)
-			dip = nil
+			dip, mover.Back = nil, 0
 		end
 		least = math.min(least, far)
 	end

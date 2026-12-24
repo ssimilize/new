@@ -25,7 +25,7 @@ return function(t)
 				}
 			end,
 			Local = function()
-				return CF.new(0, 5, b.mouth) -- as far from her face as b.mouth says
+				return CF.new(0, 5, -b.mouth) -- so far before her face
 			end,
 			Do = function(_, name)
 				b.monster = name
@@ -50,6 +50,9 @@ return function(t)
 				end,
 				Side = function()
 					return b.gap, V3.new(0, 3.5, -b.gap)
+				end,
+				Back = function(_, studs)
+					b.back = studs
 				end,
 				Do = function(_, name)
 					b.hands = name

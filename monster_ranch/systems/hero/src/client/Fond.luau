@@ -25,8 +25,7 @@ local NOSES = 45 -- seconds until two noses are news again
 local MEETS = 1.9 -- studs aside its mouth may be from her head for their noses to touch
 local TURNS = 0.9 -- seconds it may take to turn its nose to her
 local HOPES = 8 -- studs: is its mouth further off than that, it does not try
-local TOUCHES = 1.35 -- studs from the middle of her head: there her nose is
-local KISS = 2.4 -- was it so near, there are hearts
+local KISS = 2.4 -- studs from the middle of her head: was its nose so near, there are hearts
 local DIPS = 2.6 -- seconds its nose would take to the ground and up again
 local COME = 0.7 -- seconds of that call, at least, when it is there at once
 local GROWN = 0.9 -- seconds until she has got over it, and strokes it again
@@ -127,7 +126,7 @@ function Fond:_noses(walker: any, love: any, dt: number): boolean
 		critter:LookAt(head)
 		love.dip = critter:Own("boop")
 	end
-	love.touch = { t = 0, least = math.huge }
+	love.touch = { t = 0, least = math.huge, back = 0 }
 	return true
 end
 
@@ -141,15 +140,19 @@ end
 
 -- On the way to each other. Where they touch it stays for a breath, and lifts its head again.
 function Fond:_touches(walker: any, love: any, dt: number)
-	local touch, critter = love.touch, love.critter
+	local touch, critter, hero = love.touch, love.critter, walker.Hero
 	touch.t += dt
-	local at = mouth(critter)
-	local far = (at - walker.Hero:Head().Position).Magnitude
-	local past = touch.t > 0.3 and far > touch.least + 0.02 -- it does not come nearer than that
+	local at, head = mouth(critter), hero:Head().Position
+	local back, there = Wear.Poses.Fond.meet(at, head, hero:Feet().LookVector, touch.back)
+	touch.back = back
+	hero:Back(back)
+	local far = (at - head).Magnitude
+	local past = touch.t > 0.4 and far > touch.least + 0.05 -- it does not come nearer than that
 	touch.least = math.min(touch.least, far)
-	if far > TOUCHES and not past and touch.t < 1.1 then
+	if not there and not past and touch.t < 1.1 then
 		return
 	end
+	hero:Back(0)
 	if touch.least < KISS then
 		self.ctx.Stage.Sound:Play("heart", { at = at })
 		self.ctx.Stage.Fx:Burst("hearts", at, { size = LARGE[love.size + 1] })
@@ -177,7 +180,10 @@ function Fond:_lets(walker: any, love: any)
 			love[key] = nil
 		end
 	end
-	love.touch = nil
+	if love.touch then
+		love.touch = nil
+		walker.Hero:Back(0)
+	end
 	if walker.Hero._gone then
 		return
 	end
