@@ -26,6 +26,7 @@ at decor_clock -450,-150 house x3 turn60
 at decor_pillow -446,-72 horse x4 turn80
 
 at foot 430,-62 turn90 far breathe0.02
+on plaster 0,0,0 breathe0.02
 at foot 430,62 turn90 far breathe0.02
 on sock 0,70,10 roll65 x2.8
 at cloud 590,-148 house x1.1 bob1
@@ -307,4 +308,5 @@ at headboard -596,236 turn90 up-8 far
 at headboard -596,472 turn90 up-8 far
 free -434,324 14
 free 500,180 36
+at scarf 330,-380 turn180 far
 ]]
