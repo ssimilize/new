@@ -1,6 +1,7 @@
 --[[
-	Quilt: the ground of Plush Hills is somebody's blanket. She sleeps under it, it goes up and down with her breath, her
-	feet look out below, and whoever comes home from above falls towards her face. She wakes up for that.
+		Quilt: the ground of Plush Hills is a cushion like a flower, twelve petals around a tufted heart. Somebody has made it her
+	bed: it goes up and down with her breath, her feet look out below, and whoever comes home from above falls towards her
+	face. She wakes up for that. The petals are curious: they lean towards whoever comes, and flap when the zip gives.
 
 	Where the way goes through there is a zip. A mouse pulls it along as the flyer comes nearer, and half a second before he is there it flies open.
 	At the bang: stuffing, and the stars that were in it.
@@ -14,6 +15,8 @@ local REACH = 700 -- studs up and down in which it breathes
 local BREATH = 8 -- beats for in and out
 local BED = -0.21 -- where she lies, in turns from the zip
 local OPEN = 40 -- studs each half goes aside
+local LEAN = math.rad(15) -- how far a petal leans towards the flyer
+local ROOT = 158 -- studs from the tower to where a petal bends
 local SOON = 0.6 -- seconds before the flyer is there: at the floor the picture stands for a second, and must not be cloth
 
 -- Who is on it: name, angle in turns from the zip, radius, scale, yaw in degrees.
@@ -47,19 +50,50 @@ local function heave(quilt: Any, angle: number, radius: number): number
 	return (3.5 + 13 * belly) * quilt.lung + 12 * belly
 end
 
+-- How far the petal at this angle leans, radians, up is above 0. The one with the zip stays, and so does the one she lies on.
+local function lean(quilt: Any, angle: number): number
+	local zip = math.abs((angle + 0.5) % 1 - 0.5)
+	local bed = math.abs((angle - BED + 0.5) % 1 - 0.5)
+	local free = math.clamp((zip - 0.04) * 24, 0, 1) * math.clamp((bed - 0.02) * 12, 0, 1)
+	local wave = 0.05 * math.sin(quilt.clock * 1.7 - zip * 14)
+	return free * (LEAN * quilt.near + wave + quilt.flap * math.cos(zip * 9))
+end
+
 local function put(place: Any, row: Any)
 	local quilt = place.Data.quilt
 	local a = (row.angle + quilt.base) * TAU
 	local up = if row.still then 0 else heave(quilt, row.angle, row.radius)
+	local turn = row.turn or CFrame.identity
+	if not row.still and row.radius > 180 then
+		local tilt = lean(quilt, row.angle)
+		if row.petal then
+			-- It bends where it is sewn to the heart.
+			turn = CFrame.new(0, 0, ROOT - row.radius)
+				* CFrame.Angles(-tilt, 0, 0)
+				* CFrame.new(0, 0, row.radius - ROOT)
+		else
+			up += math.sin(tilt) * (row.radius - ROOT)
+			turn = CFrame.Angles(-tilt, 0, 0) * turn
+		end
+	end
 	row.thing:PivotTo(
 		CFrame.new(math.cos(a) * row.radius, place.Floor + (row.dy or 0) + up, math.sin(a) * row.radius)
 			* CFrame.Angles(0, math.pi / 2 - a, 0)
-			* (row.turn or CFrame.identity)
+			* turn
 	)
 end
 
 function Quilt.Build(place: Any)
-	local quilt = { base = 0, lung = 0, riders = {}, even = 0, zip = { open = 0, x = -58 }, clock = 0 } :: Any
+	local quilt = {
+		base = 0,
+		lung = 0,
+		near = 0,
+		flap = 0,
+		riders = {},
+		even = 0,
+		zip = { open = 0, x = -58 },
+		clock = 0,
+	} :: Any
 	place.Data.quilt = quilt
 	quilt.zip.in_ = add(place, "plush/zip_in", { angle = 0, radius = OUTER.radius, still = true })
 	quilt.zip.out = add(place, "plush/zip_out", { angle = 0, radius = OUTER.radius, still = true })
@@ -68,7 +102,7 @@ function Quilt.Build(place: Any)
 		add(
 			place,
 			if index % 2 == 0 then "plush/quilt" else "plush/quilt_heart",
-			{ angle = (index - 1) / OUTER.count, radius = OUTER.radius }
+			{ angle = (index - 1) / OUTER.count, radius = OUTER.radius, petal = true }
 		)
 	end
 	for index = 1, INNER.count do
@@ -86,8 +120,8 @@ function Quilt.Build(place: Any)
 	quilt.feet = {}
 	for index = 1, 2 do
 		quilt.feet[index] = add(place, "plush/foot", {
-			angle = -0.075 - index * 0.036,
-			radius = 214 + index * 16,
+			angle = -0.13 - index * 0.036,
+			radius = 190 + index * 16,
 			dy = -66,
 			scale = 1.35,
 			still = true,
@@ -172,6 +206,12 @@ function Quilt.Step(place: Any, beat: number, dt: number)
 	quilt.clock += dt
 	quilt.lung = math.sin(beat / BREATH * TAU)
 	zip(place, quilt, eye, dt)
+	-- Towards the flyer, above or below; when the zip gives, a flap that runs around and dies.
+	local since = quilt.zip.since
+	quilt.near = math.clamp(1 - (math.abs(away) - 60) / 460, 0, 1)
+		* math.sign(away)
+		* (if since then math.exp(-3 * since) else 1)
+	quilt.flap = if since then -0.3 * math.sign(away) * math.exp(-1.6 * since) * math.sin(since * 9) else 0
 	for index, foot in quilt.feet do
 		-- Soles down, toes towards whoever comes; now and then a toe itches.
 		local itch = math.max(0, math.sin(beat / 4 * TAU + index * 0.8)) ^ 6

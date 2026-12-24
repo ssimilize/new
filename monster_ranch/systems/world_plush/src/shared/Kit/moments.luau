@@ -212,14 +212,12 @@ return {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local arm = Plush.limb(
-				Shape,
+			local arm = Shape.tube(
 				{ { 0, 0, 0 }, { 14, -2, 36 }, { 6, 0, 78 }, { -26, 0, 102 }, { -48, 0, 104 } },
 				function(t)
 					return 19 - 2 * math.sin(t * math.pi)
 				end,
-				FUR,
-				9
+				{ sides = 14, smooth = 2, cap = "round", colour = FUR, soft = 180 }
 			)
 			for i = -1, 1 do
 				arm:Add(

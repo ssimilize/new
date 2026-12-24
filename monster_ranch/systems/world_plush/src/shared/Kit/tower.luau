@@ -6,6 +6,7 @@ local Plush = require(script.Parent.Parent.Plush)
 
 local ROSE, CREAM, BUTTER, BERRY, SKY = Plush.PINK, Plush.CREAM, Plush.BUTTER, Plush.BERRY, Plush.SKY
 local BLUSH, FLEECE, HOOF = 0xF77F9E, 0xFFF6E6, 0xB4466F
+local FACE = 0x9DB6F0 -- of the sheep: next to a pig of rose hers is blue, or from above nobody knows whose face is whose
 
 -- A cushion lying down, 112 from corner to corner of its side: its sides pulled in, its corners pinched, a tassel on each.
 local function pillow(Shape: any, body: any, colour: number, tassel: number, turn: number)
@@ -99,7 +100,7 @@ end
 
 -- The sheep's head: her closed eyes and her open ones are laid on the same one.
 local function sheepBody(Shape: any): any
-	return Plush.cushion(Shape, 62, 50, 30, ROSE, 2.2, 4):Move(0, 58, 34)
+	return Plush.cushion(Shape, 62, 50, 30, FACE, 2.2, 4):Move(0, 58, 34)
 end
 
 return {
@@ -193,7 +194,7 @@ return {
 				local ear = Shape.slab(
 					Shape.Outline.smooth({ { 0, 6 }, { 14, 8 }, { 25, 0 }, { 14, -8 }, { 0, -6 } }, 2),
 					3,
-					{ puff = 2.4, rings = 2, colour = ROSE }
+					{ puff = 2.4, rings = 2, colour = FACE }
 				):Soft(180)
 				body:Add(
 					(if side == 1 then ear else ear:Mirror("x")):Turn(0, side * 16, side * -24),
@@ -202,7 +203,7 @@ return {
 					34
 				)
 			end
-			trotters(Shape, body, 24, 29, 38, ROSE)
+			trotters(Shape, body, 24, 29, 38, FACE)
 		end,
 		-- Her face is sewn on, with eyes that are shut.
 		last = function(Shape, body)
@@ -210,7 +211,7 @@ return {
 				Shape,
 				sheepBody(Shape),
 				body,
-				{ y = 60, size = 18, nose = 0xB8436F, cheeks = BLUSH }
+				{ y = 60, size = 18, nose = 0x5566B8, cheeks = BLUSH }
 			)
 		end,
 	}),
