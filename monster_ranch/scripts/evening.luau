@@ -7,6 +7,9 @@
 		lune run scripts/evening -- --players 3       so many newcomers on one server, each at her own pace: a table of who came when, and what stopped whom
 		lune run scripts/evening -- --from hill --to giant     only these steps; it goes on from what the step before left in
 		                                              build/evening/<step>.json (every run writes it after every step)
+		lune run scripts/evening -- --phone --from gap --to gap       with the real client beside it (evening/Thumb): the bot presses what
+		                                              the glass shows, and says what nobody could have pressed. One to three minutes a
+		                                              step, so through the queue: python tools/line.py start + test ! lune run scripts/evening ...
 		lune run scripts/evening -- --out previews/reports/evening.md     --seed 1
 
 	What a step needs from an earlier one that is stuck is given to the bot ("helped"), so that one stuck step does not hide
@@ -20,6 +23,7 @@ local process = require("@lune/process")
 local Loader = require("./runtime/Loader")
 local MockAdapters = require("./runtime/MockAdapters")
 local TestKernel = require("./runtime/TestKernel")
+local ClientHarness = require("./runtime/ClientHarness")
 
 local ROOT = string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")
 Loader.init(ROOT)
@@ -44,8 +48,8 @@ local index = if process.args[1] == "--" then 2 else 1
 while process.args[index] do
 	local name = string.match(process.args[index], "^%-%-(%w+)$")
 	assert(name, "unknown argument " .. process.args[index])
-	if name == "brief" then
-		options.brief = true
+	if name == "brief" or name == "phone" then
+		options[name] = true
 	else
 		index += 1
 		options[name] = tonumber(process.args[index]) or process.args[index]
@@ -56,9 +60,11 @@ end
 local ok, err = xpcall(function()
 	local Bot = require("./evening/Bot")
 	local Steps = require("./evening/Steps")
+	local Thumb = require("./evening/Thumb")
 	local t = {
 		TestKernel = TestKernel,
 		MockAdapters = MockAdapters,
+		ClientHarness = ClientHarness,
 		Loader = Loader,
 		warnings = warnings,
 		Content = function(name)
@@ -90,7 +96,14 @@ local ok, err = xpcall(function()
 			options
 		)
 	else
+		if options.phone then
+			ClientHarness.SmallSkies = true
+			Thumb.take(bot, t)
+		end
 		text = Bot.report(bot, Bot.play(bot, Steps(bot, t), options), options)
+		if options.phone then
+			text ..= "\n" .. Thumb.report(bot)
+		end
 	end
 	if options.out then
 		fs.writeFile(options.out, text)

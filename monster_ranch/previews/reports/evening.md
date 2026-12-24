@@ -15,14 +15,14 @@
 | 10 | A house in the pocket | yes | 4:00 | 5 |  |
 | 11 | Home: put it down, slide it big | yes | 4:04 | 3 |  |
 | 13 | Show work once, and it goes on | yes | 4:04 | 3 |  |
-| 15 | Free: wild ones, until the team is three | yes | 5:03 | 7 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:46: attempt to index nil with 'UserId') |
-| 17 | A race through gates in four sizes | yes | 5:42 | 5 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:46: attempt to index nil with 'UserId') |
+| 15 | Free: wild ones, until the team is three | yes | 5:03 | 7 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
+| 17 | A race through gates in four sizes | yes | 5:42 | 5 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
 | 18 | Free: what pulls somebody curious, until a hill turns over | yes | 5:42 | 5 |  |
-| 20 | The gong: a hill stands up; everybody pulls; the cub | yes | 8:22 | 5 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:46: attempt to index nil with 'UserId') |
-| 26 | Down into the Hollow | yes | 8:30 | 5 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:46: attempt to index nil with 'UserId') |
-| 30 | The Big of a village in one hand: a hill oneself for 90 seconds | yes | 10:02 | 5 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:46: attempt to index nil with 'UserId') |
-| 32 | Free: what pulls somebody curious | yes | 20:47 | 7 |  (84 s without a light of her own) (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:46: attempt to index nil with 'UserId') |
-| 40 | Home in the evening: the hill under the ranch opens an eye | yes | 21:04 | 6 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:46: attempt to index nil with 'UserId') |
+| 20 | The gong: a hill stands up; everybody pulls; the cub | yes | 8:22 | 5 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
+| 26 | Down into the Hollow | yes | 8:30 | 5 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
+| 30 | The Big of a village in one hand: a hill oneself for 90 seconds | yes | 10:02 | 5 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
+| 32 | Free: what pulls somebody curious | yes | 20:38 | 7 |  (77 s without a light of her own) (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
+| 40 | Home in the evening: the hill under the ranch opens an eye | yes | 20:56 | 6 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
 
 
 She gave up in free play:
@@ -31,13 +31,13 @@ She gave up in free play:
 
 Broke inside:
 
-- [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:46: attempt to index nil with 'UserId'
+- [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId'
 
-## The diary: 21:04 of play, wide
+## The diary: 20:56 of play, wide
 
-- Time in each size: kitten 40 %, horse 37 %, house 19 %, hill 3 %
-- Different activities in each ten minutes: 23, 26, 5
-- Longest stretch without anything new: 3:07, from 14:53 on
+- Time in each size: kitten 40 %, horse 38 %, house 19 %, hill 3 %
+- Different activities in each ten minutes: 23, 27, 3
+- Longest stretch without anything new: 2:20, from 15:32 on
 - The same trick in a row: 2 times (body + go + thing)
 
 | Minute | Sizes | What she does (seconds) | New |
@@ -57,10 +57,9 @@ Broke inside:
 | 12 | horse, house | looks round 12, a larger home 5, build 10, ride 10, a leap 5, leap 10, task trail 8 | a larger home, a leap, leap, task trail |
 | 13 | kitten, horse, house | task trail 41, looks round 3, ride 3, task hat 13 | task hat |
 | 14 | kitten, horse, house | task hat 27, looks round 6, ride 9, task keyhole 11, somebody with a sack 1, fight 6 | somebody with a sack |
-| 15 | kitten, horse, house | fight 32, somebody with a sack 1, looks round 6, ride 17, task scales 4 |  |
-| 16 | horse | ride 60 |  |
-| 17 | kitten, horse, house | ride 22, task race 35, looks round 3 |  |
-| 18 | kitten, horse, house | a footprint 4, looks round 6, ride 11, task seek 39 | a footprint, task seek |
-| 19 | kitten, horse, house | task copy 27, looks round 9, a treat 3, ride 5, a trick 3, fight 10, hold 3 | task copy |
-| 20 | kitten, house | hold 6, ride 2, looks round 30, leap 10, walk home 12 | walk home |
-| 21 | house | walk home 5 | step eye |
+| 15 | kitten, horse, house | fight 27, somebody with a sack 1, looks round 9, a sack 3, ride 11, task scales 3, task race 6 | a sack, heart family2, friend mossbun |
+| 16 | horse | task race 60 |  |
+| 17 | kitten, horse, house | task race 46, looks round 6, ride 4, a footprint 4 | a footprint |
+| 18 | kitten, horse, house | ride 9, task seek 39, looks round 3, task copy 9 | task seek, task copy |
+| 19 | kitten, horse, house | task copy 18, looks round 11, a treat 3, a trick 3, ride 4, fight 12, hold 9 |  |
+| 20 | kitten, house | looks round 29, leap 10, walk home 18 | walk home, step eye |

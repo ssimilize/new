@@ -76,6 +76,9 @@ function Bot:_keep(options: any, id: string, rows: { any })
 			fs.writeDir(dir)
 		end
 	end
+	if options.phone then
+		return -- the next step goes on from what the quick run has left
+	end
 	self.h.kernel:SaveAll(false)
 	fs.writeFile(
 		kept(options, id),
@@ -296,13 +299,14 @@ end
 
 -- A step that goes round and round costs a processor and says nothing: after LONG seconds it ends here.
 function Bot:_long()
-	if self.since and os.clock() - self.since > LONG * (self.crew or 1) then
+	local most = if self.touched then LONG * 12 else LONG * (self.crew or 1)
+	if self.since and os.clock() - self.since > most then
 		self.since = nil
 		self:Stuck(
 			self.asked or "?",
 			string.format(
 				"does not end: %d s of real time, %d s played; last: %s; at %s",
-				LONG,
+				most,
 				self:Now() - self.from,
 				table.concat(self.last, ", "),
 				short((string.gsub(debug.traceback(nil, 3), "%s*\n%s*", " < ")), 300)
@@ -821,6 +825,7 @@ function Bot.play(bot, steps, options)
 		local clock0 = os.clock()
 		bot.since, bot.from, bot.stood = clock0, began, nil
 		table.clear(bot.last)
+		bot.step = step.id
 		bot:Doing(step.does or step.id)
 		local fine, problem = pcall(step.run)
 		local row: any = {
