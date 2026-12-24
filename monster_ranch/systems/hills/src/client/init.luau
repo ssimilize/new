@@ -263,7 +263,9 @@ end
 function Hills.Init(context)
 	ctx = context
 	ctx.Net:On("Fact", function(fact)
-		if actor then
+		if fact.what == "cloud" then
+			ctx.Critters.Ahead(fact.coat, Config.RAIN.ahead + 10)
+		elseif actor then
 			actor:Fact(fact)
 		end
 	end)

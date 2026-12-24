@@ -423,6 +423,10 @@ end
 -- Four minutes of its own weather for the whole land, awake still or asleep again. When a player has just
 -- made a weather there, hers stays and the Hill keeps its own.
 local function rain(now: number)
+	if wrings and not wrings.told and now >= wrings.at - Config.RAIN.ahead then
+		wrings.told = true -- the phones paint every wild one in that look now, so that all change in one frame
+		ctx.Net:FireAll("Fact", { what = "cloud", key = wrings.row.key, coat = wrings.row.coat })
+	end
 	if wrings and now >= wrings.at then
 		local row = wrings.row
 		wrings = nil
