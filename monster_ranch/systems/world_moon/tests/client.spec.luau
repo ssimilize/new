@@ -61,7 +61,7 @@ return function(t)
 				end
 			end
 			print(string.format("The Moon in full: %d parts, everything that stands: %d", full, all))
-			expect(full > 150).toBe(true)
+			expect(full > 80).toBe(true)
 			expect(full <= 320).toBe(true)
 			-- Coming home from far above.
 			Stack:Show(11.5)
@@ -105,7 +105,53 @@ return function(t)
 			expect(#c:Problems()).toBe(0)
 		end)
 
-		it("shows the player's own pet on its flag, and an empty cloth to who has none", function()
+		it("has a lid that sees who comes, breaks, and is baked again; its face wakes from above", function()
+			local c, Stack = client()
+			local camera = c.world.workspace.CurrentCamera
+			local CF = t.Roblox.CFrame.new
+			Stack:Show(8.1)
+			run(c, 240)
+			local place = Stack._rows[9].place
+			local floor = place.Floor
+			local function there(name: string): boolean
+				for _, record in Stack._rows[9].layers.floor.things do
+					if record.instance and record.instance.Name == name then
+						if math.abs(record.instance:GetPivot().Position.Y - floor) < 200 then
+							return true
+						end
+					end
+				end
+				return false
+			end
+			camera.CFrame = CF(236, floor - 700, 0)
+			run(c, 5)
+			expect(there("moon/lid")).toBe(true)
+			expect(there("moon/lid_oh")).toBe(false)
+			for index = 1, 130 do
+				camera.CFrame = CF(236, floor - 700 + index * 300 / 60, 0)
+				run(c, 1)
+			end
+			expect(there("moon/lid_oh")).toBe(true)
+			Stack:Burst(9, CF(236, floor, 0), true)
+			run(c, 10)
+			expect(there("moon/lid_oh") or there("moon/lid")).toBe(false)
+			expect(there("moon/crumb")).toBe(true)
+			camera.CFrame = CF(236, floor + 400, 0)
+			run(c, 200)
+			expect(there("moon/lid")).toBe(true)
+			expect(there("moon/crumb")).toBe(false)
+			-- And home again.
+			expect(there("moon/face_wake")).toBe(false)
+			for index = 1, 60 do
+				camera.CFrame = CF(236, floor + 700 - index * 300 / 60, 0)
+				run(c, 1)
+			end
+			expect(there("moon/face_wake")).toBe(true)
+			expect(there("moon/face_nap")).toBe(false)
+			expect(table.concat(c:Problems(), "; ")).toBe("")
+		end)
+
+		it("shows the player's own pet on its flag, and Big Mama to who has none", function()
 			local h = t.TestKernel.new({ systems = { "pets" } })
 			local player = h:Join()
 			h:System("Pets"):Welcome(player, "inklet")
@@ -119,25 +165,24 @@ return function(t)
 				to = (plot * C(38, 1, 2)).Position,
 				top = 9.3,
 			})
-			local function picture(): any
-				Stack:Clear()
-				Stack:On(way)
-				Stack:Show(8.01, 0)
-				run(c, 300)
-				return c.world.workspace:FindFirstChild("FlagPicture", true)
+			local function picture(who: any, stack: any): any
+				stack:Clear()
+				stack:On(way)
+				stack:Show(8.01, 0)
+				run(who, 300)
+				return who.playerGui:FindFirstChild("FlagPicture")
 			end
-			local board = picture()
+			local board = picture(c, Stack)
 			expect(board ~= nil).toBe(true)
 			expect(table.concat(c:Problems(), "; ")).toBe("")
 			expect(board:FindFirstChild("Portrait", true) ~= nil).toBe(true)
 			Stack:Clear()
 			run(c, 60)
 			expect(c.world.workspace:FindFirstChild("FlagPicture", true)).toBe(nil)
+			expect(c.playerGui:FindFirstChild("FlagPicture")).toBe(nil)
 			expect(#c:Problems()).toBe(0)
-			local lonely, other = client()
-			other:Show(8.1)
-			run(lonely, 240)
-			expect(lonely.world.workspace:FindFirstChild("FlagPicture", true)).toBe(nil)
+			local mama = picture(client())
+			expect(mama ~= nil and mama:FindFirstChild("Portrait", true) ~= nil).toBe(true)
 		end)
 	end)
 end

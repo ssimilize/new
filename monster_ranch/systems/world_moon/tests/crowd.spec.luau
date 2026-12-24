@@ -1,0 +1,32 @@
+-- Never too much of this world in one picture: systems/worlds/tests/Crowd.luau.
+return require("../../worlds/tests/Crowd")({
+	pack = "world_moon",
+	place = 9,
+	folder = "WorldMoon",
+	plays = 1,
+	-- Made of several recipes, but one thing to whoever looks.
+	one = {
+		["moon/biscuit"] = "moon/biscuit",
+		["moon/lid"] = "moon/biscuit",
+		["moon/lid_oh"] = "moon/biscuit",
+		["moon/face_nap"] = "moon/biscuit",
+		["moon/face_wake"] = "moon/biscuit",
+		["moon/crumb"] = "moon/biscuit",
+		["moon/stuck"] = "moon/biscuit",
+		["moon/giant_strong"] = "moon/tower",
+		["moon/giant_sleepy"] = "moon/tower",
+		["moon/giant_baker"] = "moon/tower",
+		["moon/giant_small"] = "moon/tower",
+		["moon/giant_lids"] = "moon/tower",
+		["moon/oven"] = "moon/oven",
+		["moon/fresh"] = "moon/oven",
+		["moon/peel"] = "moon/oven",
+		["moon/flour"] = "moon/oven",
+		["moon/old_nap"] = "moon/old",
+		["moon/old_wake"] = "moon/old",
+		["moon/isle_crater"] = "moon/isle_crater",
+		["moon/isle_biscuit"] = "moon/isle_biscuit",
+		["moon/crystals"] = "moon/isle_biscuit",
+		["moon/lamp"] = "moon/isle_biscuit",
+	},
+})

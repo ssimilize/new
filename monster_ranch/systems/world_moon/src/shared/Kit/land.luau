@@ -1,126 +1,7 @@
--- The ground of the Moon: floor tiles, islands, lamps, crystals, the flag.
+-- The ground of the Moon: islands, lamps, crystals, the flag.
 local Stone = require(script.Parent.Parent.Stone)
 
--- One tile of the floor, 150 across. What one sees of it for three seconds is its underside: a biscuit, baked too long
--- in the middle, with a thumbprint, chocolate and a light in every hole. On top it is the Moon as everybody knows it.
-local function tile(make: any, hole: boolean): any
-	local Shape = make.Shape
-	local rim, deep = 76, 15
-	local disc
-	if hole then
-		-- A bite went through: the edge of the hole is a row of teeth.
-		disc = Shape.lathe({
-			{ 22, 0 },
-			{ 44, 2 },
-			{ 66, 1 },
-			{ rim, -5 },
-			{ 70, -13 },
-			{ 44, -deep },
-			{ 24, -deep + 1 },
-		}, {
-			sides = 30,
-			smooth = 1,
-			open = true,
-			colour = 0xC8CCE0,
-			wave = function(a, t)
-				local bite = math.max(0, 1 - math.abs(t - 0) * 3) + math.max(0, t * 3 - 2)
-				return 1 + 0.04 * math.sin(a * 5) + 0.12 * bite * math.abs(math.sin(a * 5))
-			end,
-		})
-		disc:Add(Shape.lathe({ { 23, -deep + 1 }, { 24.5, -7 }, { 22, 0 } }, {
-			sides = 30,
-			colour = 0xFFE2A0,
-			open = true,
-			wave = function(a)
-				return 1 + 0.04 * math.sin(a * 5) + 0.12 * math.abs(math.sin(a * 5))
-			end,
-		}))
-	else
-		disc = Shape.lathe({
-			{ 0, 1 },
-			{ 40, 2.4 },
-			{ 66, 1 },
-			{ rim, -5 },
-			{ 70, -13 },
-			{ 40, -deep - 2 },
-			{ 0, -deep - 1 },
-		}, {
-			sides = 26,
-			smooth = 1,
-			colour = 0xC8CCE0,
-			wave = function(a)
-				return 1 + 0.05 * math.sin(a * 5) + 0.03 * math.sin(a * 9 + 1)
-			end,
-		})
-	end
-	local pieces = make.Craft.moon(disc, {
-		unit = 70,
-		craters = 0,
-		crater = 0.13,
-		crystals = 0,
-		veins = false,
-		seed = if hole then 4 else 8,
-		fine = 0.26,
-		glow = Stone.BLUE,
-	})
-	local body = pieces[1].shape
-	body:Paint(function(x, _, z)
-		local r = math.sqrt(x * x + z * z) / rim
-		return Shape.Colour.mix(0xF3B45E, 0xB9692F, math.clamp((r - 0.45) * 1.8, 0, 1))
-	end, function(_, y, _, _, ny)
-		return ny < -0.25 or y < -9
-	end)
-	if not hole then
-		-- The face in the moon, 90 wide: only who dives home sees it.
-		local function lie(shape: any, x: number, z: number, y: number?)
-			body:Add(shape:Turn(-90, 0, 0):Minor(), x, y or 2.9, z)
-		end
-		for _, side in { -1, 1 } do
-			lie(Stone.disc(Shape, 25, 29, 0xF3F5FF, 14), side * 22, -14)
-			lie(Stone.disc(Shape, 20, 24, 0x7C86C2, 14), side * 22 + 0.6, -13.4, 3.2)
-			lie(Stone.disc(Shape, 15, 9, 0xF0B9D2, 10), side * 38, 8, 2.6)
-		end
-		lie(
-			Stone.line(Shape, { { -14, 5 }, { -8, -1 }, { 0, -3 }, { 8, -1 }, { 14, 5 } }, 1.7, 0x7C86C2),
-			0,
-			16
-		)
-		lie(Stone.disc(Shape, 9, 8, 0xA9B1DE, 9), -8, -44, 2.4)
-		lie(Stone.disc(Shape, 13, 11, 0xA9B1DE, 9), 12, 42, 2.4)
-	end
-	local light = Shape.new()
-	for i = 1, 12 do
-		local a = i * 2.4
-		local r = 26 + 9.8 * (i % 5)
-		local x, z = math.cos(a) * r, math.sin(a) * r
-		if i % 3 == 0 then
-			light:Add(Shape.ball(Vector3.new(6, 3.4, 6), 1):Paint(0xFFE08A), x, -deep - 0.6, z)
-		else
-			body:Add(
-				Shape.ball(Vector3.new(9.5, 6, 8.5), 2):Paint(0x5A3040):Shade():Turn(0, i * 50, 0),
-				x,
-				-deep - 0.2,
-				z
-			)
-		end
-	end
-	return Stone.join(make, pieces, nil, light)
-end
-
 return {
-	["moon/tile"] = {
-		landmark = true,
-		make = function(make)
-			return tile(make, false)
-		end,
-	},
-	["moon/tile_bite"] = {
-		landmark = true,
-		make = function(make)
-			return tile(make, true)
-		end,
-	},
-
 	-- An island, 40 across, with one big crater that has a floor of light, its foot a bunch of long stones.
 	["moon/isle_crater"] = {
 		landmark = true,
@@ -176,48 +57,6 @@ return {
 		end,
 	},
 
-	-- A splinter of moon, 30 across and 46 deep, with a crack full of light. Seen from below it is a tooth, a tear, a kite.
-	["moon/isle_shard"] = {
-		landmark = true,
-		make = function(make)
-			local Shape = make.Shape
-			local shard = Shape.lathe({
-				{ 0, 1.4 },
-				{ 9, 1 },
-				{ 14.6, -1.4 },
-				{ 15.6, -6 },
-				{ 11, -15 },
-				{ 6.6, -29 },
-				{ 0, -45 },
-			}, {
-				sides = 9,
-				soft = 0,
-				colour = 0xC8CCE0,
-				wave = function(a, t)
-					return 1 + 0.1 * math.sin(a * 2 + 1 + t) + 0.05 * math.sin(a * 5)
-				end,
-				shift = function(t)
-					return 5 * t * t, -3 * t * t
-				end,
-			})
-			shard:Paint(0x6E78BE, function(x, y)
-				return y < -8 + x * 0.3
-			end)
-			return make.Craft.moon(shard, {
-				unit = 26,
-				craters = 5,
-				crater = 0.1,
-				crystals = 3,
-				seed = 7,
-				fine = 0.3,
-				glow = 0x7CD4FF,
-				veins = function(x, y, z)
-					return x * 0.8 + z * 0.5 + 0.22 * y + 4 + 3 * math.noise(x * 0.2, y * 0.16, z * 0.2)
-				end,
-			})
-		end,
-	},
-
 	-- An island out of the oven: a star biscuit, 40 across, icing, sprinkles, one corner tried already.
 	["moon/isle_biscuit"] = {
 		landmark = true,
@@ -258,6 +97,7 @@ return {
 				light:Add(
 					Shape.tube({ { -0.9, 0, 0 }, { 0.9, 0, 0 } }, 0.42, {
 						sides = 5,
+						smooth = 1,
 						colour = ({ 0xFF7FAE, 0x7CD4FF, 0xFFD75E, 0xA6F07A })[i % 4 + 1],
 					}):Turn(0, i * 50, 0),
 					math.cos(a) * r,
@@ -334,7 +174,13 @@ return {
 		local face = Stone.face(Shape, star, 0, 0.1, 1.6, "nap", { lift = 0.16, cheeks = 0xFF9A5A })
 		post:Shade()
 		post:Add(face, 0, 13, 6.4)
-		post:Add(Shape.tube({ { 0, 17.4, 6.2 }, { 0, 16, 6.4 } }, 0.16, { sides = 3, colour = 0x59608F }))
+		post:Add(
+			Shape.tube(
+				{ { 0, 17.4, 6.2 }, { 0, 16, 6.4 } },
+				0.16,
+				{ sides = 3, smooth = 1, colour = 0x59608F }
+			)
+		)
 		return {
 			make.Craft.piece(post, "SmoothPlastic"),
 			make.Craft.piece(star:Move(0, 13, 6.4), "Neon", { light = true }),
@@ -352,7 +198,13 @@ return {
 		pole:Split(function(_, y)
 			return math.sin(y * 1.3)
 		end, 0xFF7FAE)
-		pole:Add(Shape.tube({ { 0, 23, 0 }, { 12.4, 22.6, 0 } }, 0.22, { sides = 4, colour = 0xF2F0FF }))
+		pole:Add(
+			Shape.tube(
+				{ { 0, 23, 0 }, { 12.4, 22.6, 0 } },
+				0.22,
+				{ sides = 4, smooth = 1, colour = 0xF2F0FF }
+			)
+		)
 		pole:Add(
 			Shape.lathe(
 				{ { 0, 2 }, { 1.6, 1.6 }, { 4, 0.2 }, { 4, -0.4 }, { 0, -0.4 } },

@@ -47,21 +47,43 @@ function Stone.line(Shape: Any, points: { { number } }, thick: number, colour: a
 		:Minor()
 end
 
--- A big dark eye with the night sky in it: two lights and a blue floor. rim = a pale ring around it, for dark faces.
+-- A big dark eye with the night sky in it, a ball in its socket: two lights and a blue floor. rim = a pale ring around it, for
+-- dark faces. For somebody small; giants have eyes of Craft.Faces.
 function Stone.eye(Shape: Any, size: number, options: any?): Any
 	local o = options or {}
-	local out = Shape.new()
+	local a, b, deep = size / 2, size * 0.62, size * 0.27
+	local function height(x: number, y: number): number
+		return deep * math.sqrt(math.max(0, 1 - (x / a) ^ 2 - (y / b) ^ 2)) + size * 0.02
+	end
+	local function lie(
+		width: number,
+		tall: number,
+		colour: any,
+		points: number,
+		x: number,
+		y: number,
+		up: number
+	)
+		return Stone.disc(Shape, width, tall, colour, points):Move(x, y, 0):Warp(function(px, py, pz)
+			return px, py, pz + height(px, py) + up
+		end)
+	end
+	local out = Shape.lathe(
+		{ { 0, 1 }, { 0.62, 0.8 }, { 1, 0 } },
+		{ sides = 12, colour = Stone.INK, soft = 180, open = true }
+	)
+		:Turn(90, 0, 0)
+		:Scale(a, b, deep)
 	if o.rim then
 		out:Add(Stone.disc(Shape, size * 1.3, size * 1.55, o.rim, 14), 0, 0, -size * 0.02)
 	end
-	out:Add(Stone.disc(Shape, size, size * 1.24, Stone.INK, 14))
-	out:Add(Stone.disc(Shape, size * 0.62, size * 0.36, o.deep or 0x3E63C9, 9), 0, -size * 0.36, size * 0.02)
+	out:Add(lie(size * 0.62, size * 0.36, o.deep or 0x3E63C9, 9, 0, -size * 0.32, 0))
 	local x, y = 0.16, 0.24
 	if o.look then
 		x, y = x + o.look[1] * 0.1, y + o.look[2] * 0.12
 	end
-	out:Add(Stone.disc(Shape, size * 0.38, size * 0.42, 0xFFFFFF, 9), x * size, y * size, size * 0.04)
-	out:Add(Stone.disc(Shape, size * 0.17, size * 0.17, 0xFFFFFF, 6), -0.2 * size, -0.12 * size, size * 0.04)
+	out:Add(lie(size * 0.36, size * 0.4, 0xFFFFFF, 9, x * size, y * size, size * 0.03))
+	out:Add(lie(size * 0.17, size * 0.17, 0xFFFFFF, 6, -0.2 * size, -0.12 * size, size * 0.03))
 	return out:Minor()
 end
 

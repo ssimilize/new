@@ -164,7 +164,7 @@ return {
 				Shape.tube(
 					{ { side * 0.7, 0, 0 }, { side * 0.8, -1.6, 0 } },
 					0.26,
-					{ sides = 4, colour = 0xFFB52E }
+					{ sides = 4, smooth = 1, colour = 0xFFB52E }
 				)
 			)
 			local wing = Shape.slab({

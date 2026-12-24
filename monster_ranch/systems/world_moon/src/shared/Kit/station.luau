@@ -67,7 +67,7 @@ return {
 				station:Add(Shape.tube({
 					{ math.cos(a) * 13.3, 6.4, math.sin(a) * 13.3 },
 					{ math.cos(b) * 13.3, -6.4, math.sin(b) * 13.3 },
-				}, 0.4, { sides = 3, colour = WHITE }):Minor())
+				}, 0.4, { sides = 3, smooth = 1, colour = WHITE }):Minor())
 			end
 			block(12, TEAL, -20, 0, 2, 12, "star")
 			block(9.5, YELLOW, -30, 1.4, 3, -16, "heart")
@@ -92,7 +92,11 @@ return {
 			station:Add(top)
 			-- The key that winds it all up, on the left end.
 			station:Add(
-				Shape.tube({ { -34, 1.4, 3 }, { -41, 1.4, 3 } }, 0.9, { sides = 6, colour = Stone.GOLD })
+				Shape.tube(
+					{ { -34, 1.4, 3 }, { -41, 1.4, 3 } },
+					0.9,
+					{ sides = 6, smooth = 1, colour = Stone.GOLD }
+				)
 			)
 			for _, side in { -1, 1 } do
 				station:Add(
@@ -196,7 +200,9 @@ return {
 		for _, side in { -1, 1 } do
 			face:Add(Stone.eye(Shape, 2.6, { rim = WHITE }):Turn(-58, side * 24, 0), side * 2, 3.7, 4.4)
 		end
-		rocket:Add(Shape.tube({ { 0, 4, -2 }, { 0, 7.2, -2 } }, 0.5, { sides = 5, colour = Stone.GOLD }))
+		rocket:Add(
+			Shape.tube({ { 0, 4, -2 }, { 0, 7.2, -2 } }, 0.5, { sides = 5, smooth = 1, colour = Stone.GOLD })
+		)
 		for _, side in { -1, 1 } do
 			rocket:Add(
 				Shape.tube(
@@ -241,7 +247,7 @@ return {
 				Shape.tube(
 					{ { side * 1.3, 1, 0 }, { side * 1.3, 2.4, 0 } },
 					0.5,
-					{ sides = 5, colour = 0x8FA0C8 }
+					{ sides = 5, smooth = 1, colour = 0x8FA0C8 }
 				)
 			)
 			robot:Add(
@@ -270,7 +276,9 @@ return {
 		robot:Add(head)
 		robot:Shade()
 		robot:Add(face)
-		robot:Add(Shape.tube({ { 0, 9.4, 0 }, { 0.3, 11, 0 } }, 0.2, { sides = 4, colour = 0x8FA0C8 }))
+		robot:Add(
+			Shape.tube({ { 0, 9.4, 0 }, { 0.3, 11, 0 } }, 0.2, { sides = 4, smooth = 1, colour = 0x8FA0C8 })
+		)
 		return {
 			make.Craft.piece(robot, "SmoothPlastic"),
 			make.Craft.piece(Shape.ball(1.1, 1):Paint(0xFF8FC0):Move(0.3, 11.4, 0), "Neon", { light = true }),
@@ -296,7 +304,7 @@ return {
 				Shape.tube(
 					{ { side * 3.6, 0, 0 }, { side * 7, 0, 0 } },
 					0.45,
-					{ sides = 5, colour = 0xC8CCE0 }
+					{ sides = 5, smooth = 1, colour = 0xC8CCE0 }
 				)
 			)
 			local sail = Shape.box(Vector3.new(8.6, 0.6, 6.4), { colour = 0x2F62D9 })
@@ -335,9 +343,9 @@ return {
 			local Shape = make.Shape
 			local scope, light = Shape.new(), Shape.new()
 			local rows = {
-				{ -52, -20, 38, 0x6C5BD6 },
-				{ -22, 14, 33.5, 0xC8CCE0 },
-				{ 12, 50, 29.5, 0x4DB6E8 },
+				{ -52, -20, 38, 0x6C5BD6, 0x32186E, 0x6A35C8 },
+				{ -22, 14, 33.5, 0xC8CCE0, 0x5A35C8, 0x3563E0 },
+				{ 12, 50, 29.5, 0x4DB6E8, 0x3563E0, 0x52D6EE },
 			}
 			for i, row in rows do
 				local from, to, r, colour = row[1], row[2], row[3], row[4]
@@ -347,10 +355,14 @@ return {
 					colour = colour,
 				})
 				tube:Add(
-					Shape.lathe(
-						{ { r - 2, from }, { r - 2.4, to } },
-						{ sides = 14, open = true, colour = 0x1A1E4C }
-					)
+					Shape.lathe({ { r - 2, from }, { r - 2.4, to } }, { sides = 14, open = true, smooth = 1 })
+						:Paint(function(_, y) -- from the night at the big end to the light at the small one
+							return Shape.Colour.mix(
+								row[5],
+								row[6],
+								math.clamp((y - from) / (to - from), 0, 1)
+							)
+						end)
 				)
 				scope:Add(tube:Turn(90, 0, 0))
 				for _, z in { from, to } do

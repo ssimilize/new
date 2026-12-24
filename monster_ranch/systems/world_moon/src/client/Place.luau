@@ -1,47 +1,102 @@
 --[[
 	The Moon, the last world with a name. What a pack is: core/client/World/README.md.
 
-	Its tower is the pile of old moons, each asleep in its cradle; who is flown past wakes up. Around it: stones, biscuits,
-	a toy station, a duck with sails. Everything here weighs little, so everybody hops high and comes down late.
+	Every evening four hares climb on each other's shoulders and hang up a fresh moon: the strong one, the sleepy one, the baker,
+	and the smallest in a helmet. They sway, for each stands on somebody who sways, and they look at whoever flies past. Around
+	them biscuits and craters with neighbours on them, a toy station, a duck with sails, and far out the old moons, who sleep until
+	somebody comes. The ground is a biscuit (Biscuit.luau). Everything here weighs little, so everybody hops high and comes
+	down late.
 ]]
 
-local Ceiling = require(script.Parent.Ceiling)
+local Biscuit = require(script.Parent.Biscuit)
 local Moments = require(script.Parent.Moments)
 
 type Any = any
 
-local PAIR = 100 -- studs of a moon and its cradle
+local TAU = 2 * math.pi
+local C = Color3.fromRGB
+-- From the bottom to the top: who, and the colour of their lids.
+local HARES = {
+	{ "moon/giant_strong", C(142, 123, 234) },
+	{ "moon/giant_sleepy", nil },
+	{ "moon/giant_baker", C(255, 157, 187) },
+	{ "moon/giant_small", C(143, 208, 255) },
+}
+local TALL = 84 -- a hare from its feet to where the next one stands (Giant.TALL)
+local TOP = 96 -- the moon over the head of the last one
+local FOOT = 8 -- over the biscuit
+local LEAN = 0.07 -- radians by which each of them leans towards whoever flies by, on top of the one below: 80 studs at the top
 
 local function tower(place: Any)
-	local count = math.floor(place.Height / PAIR + 0.5)
-	for index = 0, count - 1 do
-		local lean = CFrame.new(3 * math.sin(index * 2.1), 0, 3 * math.cos(index * 1.7))
-		local cframe = lean * place:At((index + 0.55) / count, index * 0.31 + 0.08, 0)
-		place:Put("moon/cradle", cframe * CFrame.Angles(0, 0, 0.07 * math.sin(index * 3)), { shadow = false })
-		local capped = index % 3 == 1
-		local thing, life = place:Put(if capped then "moon/old_cap" else "moon/old_nap", cframe, {
-			shadow = false,
-			live = { sway = 4, period = 8, far = 800 },
-		})
-		place:Watch(thing, {
-			life = life,
-			near = 420,
-			turn = 2.5,
-			tilt = 0.35,
-			hop = if capped then 0 else 6,
-			seen = function(on)
-				if not capped then
-					place:Swap(thing, if on then "moon/old_wake" else "moon/old_nap")
-				end
-			end,
-		})
-		if index % 2 == 0 then
-			place:Put("moon/ladder", place:At((index + 0.95) / count, index * 0.31 + 0.2, 53), {
-				shadow = false,
-				live = { swing = 4, period = 6 },
-			})
-		end
+	local size = (place.Height - FOOT - 24) / (#HARES * TALL + TOP)
+	local data = place.Data
+	data.hares, data.size = {}, size
+	for index, row in HARES do
+		local home = place:At(0, 0, 0, FOOT + (index - 1) * TALL * size)
+		data.hares[index] = {
+			turn = index,
+			high = home.Position.Y,
+			thing = place:Put(row[1], home, { scale = size, shadow = false, stay = true }),
+			lids = if row[2]
+				then place:Put("moon/giant_lids", home, {
+					scale = size,
+					colour = row[2],
+					shadow = false,
+					stay = true,
+				})
+				else nil,
+		}
 	end
+	data.tonight = place:Put(
+		"moon/fresh",
+		place:At(0, 0, 0, FOOT + #HARES * TALL * size),
+		{ scale = size, shadow = false, stay = true }
+	)
+end
+
+-- Who stands on somebody who sways, sways more: each one starts where the one below ends.
+local function balance(place: Any, beat: number, dt: number)
+	local data = place.Data
+	local eye = place:Eye()
+	local size = data.size
+	if not data.hares or math.abs(eye.Y - place.Floor - place.Height / 2) > 1100 then
+		return
+	end
+	local base = place:At(0, 0, 0, FOOT).Position
+	local lean = CFrame.identity
+	-- All four want to see who comes, and the whole tower comes along.
+	local over = Vector3.new(eye.X - base.X, 0, eye.Z - base.Z)
+	over = if over.Magnitude > 1 then Vector3.new(over.Z, 0, -over.X).Unit * LEAN else Vector3.zero
+	data.over = if data.over then data.over:Lerp(over, math.min(1, dt * 1.5)) else over
+	local much = data.over.Magnitude
+	local bow = if much > 0.001 then CFrame.fromAxisAngle(data.over / much, much) else CFrame.identity
+	for index, hare in data.hares do
+		local wind = (beat / 8 + index * 0.11) * TAU
+		local swing = 0.016 + 0.006 * index
+		-- On every beat they give a little in the knees.
+		local bend = 1.6 * math.abs(math.sin((beat - index * 0.12) * math.pi))
+		lean *= bow * CFrame.Angles(swing * math.sin(wind), 0, swing * math.cos(wind * 0.75 + 1))
+		local away = eye - base
+		local want = math.atan2(away.X, away.Z)
+		hare.turn += ((want - hare.turn + math.pi) % TAU - math.pi) * math.min(1, dt * 2.5)
+		local stand = CFrame.new(base - Vector3.yAxis * bend) * lean * CFrame.Angles(0, hare.turn, 0)
+		hare.thing:PivotTo(stand)
+		if hare.lids then
+			-- They blink, each when it likes; and in a fright, when somebody shoots past.
+			local blink = (beat + index * 2.7) % 7 < 0.22
+			hare.lids:PivotTo(if blink then stand else CFrame.new(0, -4000, 0))
+		end
+		base += (lean * CFrame.new(0, TALL * size, 0)).Position
+	end
+	-- The moon hangs from nothing at all: they only pretend to hold it.
+	local last = data.hares[#data.hares]
+	data.tonight:PivotTo(
+		CFrame.new(base)
+			* lean
+			* CFrame.Angles(0, last.turn, 0)
+			* CFrame.new(0, 46 * size, 0)
+			* CFrame.Angles(0, 0, 0.5 + 0.12 * math.sin(beat / 4 * TAU))
+	)
 end
 
 -- Somebody on an island: turns to the flyer, waves, and hops as one hops where nothing weighs much.
@@ -68,12 +123,16 @@ local HOMES: { Any } = {
 		{ "moon/bat", 13, -5, 6, 1.6, "h" },
 		{ "moon/crystals", -13, 1.6, 3, 0.8 },
 	},
-	{ "moon/isle_biscuit", { "moon/hare", 4, 4.4, 4, 1.7, "w" }, { "moon/rack", 0, 5, -8, 0.55 } },
 	{
-		"moon/isle_shard",
-		{ "moon/lamp", -5, 1, -3, 1.1 },
-		{ "moon/goldfish", 5, 1.2, 4, 1.4, "w" },
-		{ "moon/moth", -5, 16, 9, 1, "m" },
+		"moon/isle_biscuit",
+		{ "moon/hare", 4, 4.4, 4, 1.9, "w" },
+		{ "moon/crystals", -8, 4.4, -5, 0.8 },
+	},
+	{
+		"moon/isle_biscuit",
+		{ "moon/lamp", -7, 4.4, -3, 1.1 },
+		{ "moon/goldfish", 6, 4.6, 5, 1.6, "w" },
+		{ "moon/moth", -7, 19, 7, 1.2, "m" },
 	},
 	{
 		"moon/isle_crater",
@@ -115,10 +174,10 @@ end
 
 local function near(place: Any)
 	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 62))
+	local count = place:Few(math.floor(place.Height / 76))
 	for index = 1, count do
-		local size = rng:Float(0.8, 1.2)
-		local radius = rng:Float(98, 180 - 22 * size)
+		local size = rng:Float(1, 1.35)
+		local radius = rng:Float(112, 180 - 22 * size)
 		local cframe = place:At(0.1 + (index - 0.5) / count * 0.84, index * 0.382 + 0.1, radius)
 			* CFrame.Angles(0, rng:Float(-0.6, 0.6), 0)
 		home(place, index, cframe, size)
@@ -127,31 +186,24 @@ end
 
 local function far(place: Any)
 	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 46))
+	local count = place:Few(math.floor(place.Height / 80))
 	for index = 1, count do
-		local size = rng:Float(1.6, 2.6)
+		local size = rng:Float(1.8, 2.8)
 		local cframe = place:At(
 			0.07 + (index - 0.5) / count * 0.88,
 			index * 0.382 + 0.3,
-			312 + 22 * size + rng:Float(0, 50)
+			316 + 22 * size + rng:Float(0, 50)
 		)
-		local kind = index % 3
 		place:Put(
-			if kind == 0
-				then "moon/isle_shard"
-				elseif kind == 1 then "moon/isle_crater"
-				else "moon/isle_biscuit",
+			if index % 2 == 0 then "moon/isle_crater" else "moon/isle_biscuit",
 			cframe,
 			{ scale = size, shadow = false, live = { bob = 2, period = 15, far = 900 } }
 		)
 		if index % 2 == 0 then
 			place:Put(
 				"moon/crystals",
-				cframe * CFrame.new(2 * size, (if kind == 2 then 4 else 2) * size, 2 * size),
-				{
-					scale = size * 1.4,
-					shadow = false,
-				}
+				cframe * CFrame.new(2 * size, 2 * size, 2 * size),
+				{ scale = size * 1.4, shadow = false }
 			)
 		end
 	end
@@ -175,22 +227,24 @@ local function far(place: Any)
 		)
 		place:Watch(thing, { life = life, near = 260, turn = 2, tilt = 0.4 })
 	end
-	-- The dark side: she sleeps with her back to everything. One does not fly past her unnoticed.
-	local dark, life = place:Put("moon/old_nap", place:At(0.66, 0.62, 400), {
-		scale = 1.7,
-		colour = Color3.fromRGB(96, 104, 190),
-		shadow = false,
-		live = { bob = 3, period = 16, far = 1200 },
-	})
-	place:Watch(dark, {
-		life = life,
-		near = 420,
-		turn = 1.6,
-		tilt = 0.4,
-		seen = function(on)
-			place:Swap(dark, if on then "moon/old_wake" else "moon/old_nap")
-		end,
-	})
+	-- The moons of the last weeks. One does not fly past them unnoticed; the dark one sleeps with her back to everything.
+	for index, row in { { 0.2, 0.55, 1.1 }, { 0.46, 0.94, 0.9 }, { 0.68, 0.62, 1.7, C(110, 118, 206) } } do
+		local old, life = place:Put("moon/old_nap", place:At(row[1], row[2], 330 + 42 * row[3]), {
+			scale = row[3],
+			colour = row[4],
+			shadow = false,
+			live = { bob = 3, sway = 4, period = 16, phase = index * 0.3, far = 1200 },
+		})
+		place:Watch(old, {
+			life = life,
+			near = 420,
+			turn = 1.8,
+			tilt = 0.35,
+			seen = function(on)
+				place:Swap(old, if on then "moon/old_wake" else "moon/old_nap")
+			end,
+		})
+	end
 	for index = 1, place:Few(9) do
 		place:Put("moon/dust", place:At(index / 10, index * 0.618, if index % 3 == 0 then 130 else 330), {
 			scale = rng:Float(1, 2.2),
@@ -211,10 +265,10 @@ end
 
 return {
 	Id = "moon",
-	Floor = Ceiling.Build,
-	Ceiling = Ceiling.Build,
-	Gate = Ceiling.Gate,
-	Burst = Ceiling.Burst,
+	Floor = Biscuit.Build,
+	Gate = Biscuit.Gate,
+	Burst = Biscuit.Burst,
+	FloorStep = Biscuit.Step,
 
 	Build = function(place: Any)
 		tower(place)
@@ -223,7 +277,8 @@ return {
 		rockets(place)
 	end,
 
-	Step = function(place: Any, beat: number)
+	Step = function(place: Any, beat: number, dt: number)
+		balance(place, beat, dt)
 		for index, rocket in place.Data.rockets or {} do
 			local way = if index == 1 then 1 else -1
 			local angle = (beat / 14 * way + index * 0.37) % 1
@@ -236,22 +291,26 @@ return {
 		end
 	end,
 
-	-- From far away: three moons on top of each other and a ring of biscuits.
+	-- From far away: the biscuit with its face, two of the hares and the moon they hang up.
 	Outline = function(place: Any, kind: string)
 		if kind == "floor" then
-			for index = 0, 2 do
-				place:Put("moon/tile", place:At(0, index / 3, 205), { scale = 2, shadow = false })
-			end
-		else
-			for index = 0, 2 do
-				place:Put(
-					"moon/old_nap",
-					place:At((index + 0.5) / 3, index * 0.3, 0),
-					{ scale = place.Height / 420, shadow = false }
-				)
-			end
-			place:Put("moon/isle_shard", place:At(0.6, 0.4, 280), { scale = 4, shadow = false })
+			place:Put("moon/biscuit", place:At(0, 0, 0), { scale = 2.6, shadow = false })
+			place:Put("moon/face_nap", place:At(0, 0, 0, 8), { scale = 2.6, shadow = false })
+			return
 		end
+		local size = (place.Height - FOOT - 24) / (#HARES * TALL + TOP)
+		for index, row in HARES do
+			place:Put(
+				row[1],
+				place:At(0, 0, 0, FOOT + (index - 1) * TALL * size),
+				{ scale = size, shadow = false }
+			)
+		end
+		place:Put(
+			"moon/fresh",
+			place:At(0, 0, 0, FOOT + (#HARES * TALL + 46) * size),
+			{ scale = size, shadow = false }
+		)
 	end,
 
 	Moments = Moments,

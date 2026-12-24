@@ -23,17 +23,17 @@ return function(s)
 	s.Core.Stage.World("moon", 0)
 	s:Step(0.5)
 	local V = Vector3.new
-	shot("the tower", {
-		{ "cradle", -55, 0, 0, 0 },
-		{ "old_nap", -55, 0 },
-		{ "cradle", 50, -20, 0, 20 },
-		{ "old_cap", 50, -20 },
-		{ "ladder", -2, 40, 40 },
-	}, V(0, -40, 170), V(0, 6, 0), 62)
+	shot("the hares", {
+		{ "giant_strong", -96, -50, 0, 14 },
+		{ "giant_sleepy", -32, -50, 0, 6 },
+		{ "giant_baker", 32, -50, 0, -6 },
+		{ "giant_small", 98, -50, 0, -14 },
+	}, V(0, 0, 190), V(0, 6, 0), 62)
+	shot("the old moons", { { "old_nap", -50, 0 }, { "old_wake", 50, 0 } }, V(0, -10, 130), V(0, 0, 0), 62)
 	shot("islands", {
 		{ "isle_crater", -36, 0, 0 },
 		{ "mole", -36, -1.4, 0, 0, 1.3 },
-		{ "isle_shard", 6, 4, 0 },
+		{ "rock", 6, 4, 0, 0, 1.6 },
 		{ "lamp", 6, 5, 0, 0, 0.8 },
 		{ "isle_biscuit", 46, 0, 0 },
 		{ "crystals", -24, 1, 6 },
@@ -42,7 +42,7 @@ return function(s)
 	shot("islands from above", {
 		{ "isle_crater", -36, 0, 0 },
 		{ "mole", -36, -1.4, 0, 0, 1.3 },
-		{ "isle_shard", 6, 4, 0 },
+		{ "rock", 6, 4, 0, 0, 1.6 },
 		{ "lamp", 6, 5, 0, 0, 0.8 },
 		{ "isle_biscuit", 46, 0, 0 },
 		{ "crystals", -24, 1, 6 },
@@ -68,7 +68,6 @@ return function(s)
 		{ "oven", -30, 0, 0, 24 },
 		{ "fresh", 50, 0, 30, 24 },
 		{ "peel", 50, -48, 30, 24 },
-		{ "rack", -80, -40, 40, 30 },
 		{ "flour", -20, 86, -10 },
 	}, V(20, -10, 170), V(10, 4, 0), 62)
 	shot("station", { { "station", 0, 0, 0, -10 } }, V(-6, -22, 74), V(-4, 0, 0), 62)
@@ -79,18 +78,19 @@ return function(s)
 		V(10, 0, 0),
 		62
 	)
-	shot(
-		"floor from below",
-		{ { "tile", -70, 60 }, { "tile_bite", 80, 60 }, { "stuck", -80, 62, 10, 0, 2.6 } },
-		V(0, -40, 110),
-		V(0, 50, -10),
-		70
-	)
-	shot("floor from above", {
-		{ "tile", -70, 0 },
-		{ "tile_bite", 80, 0 },
-		{ "stuck", -80, 2, 10, 0, 2.6 },
-		{ "pole", -40, 2, 20 },
-		{ "cloth", -34, 21, 20 },
-	}, V(0, 60, 130), V(0, 0, 0), 62)
+	shot("the biscuit from below", {
+		{ "biscuit", 0, 90, 0 },
+		{ "stuck", -60, 90, -60, 0, 2 },
+	}, V(0, -90, 150), V(0, 60, 0), 75)
+	shot("the biscuit from above", {
+		{ "biscuit", 0, 0, 0 },
+		{ "face_nap", 0, 3, -34 },
+		{ "pole", -62, 2, 62 },
+		{ "cloth", -56, 21, 62 },
+	}, V(0, 170, 150), V(0, 0, 0), 75)
+	shot("its face and its lid", {
+		{ "face_wake", 0, -40, -34 },
+		{ "lid", -44, 30, 0 },
+		{ "lid_oh", 44, 30, 0 },
+	}, V(0, 90, 120), V(0, -10, 0), 70)
 end

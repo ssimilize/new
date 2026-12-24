@@ -1,6 +1,7 @@
 --[[
-	Moments of the Moon, in the order in which a climb meets them: the cow, the oven, the telescope. All of them are computed
-	from `since` (seconds until the flyer is there, negative before). 22 studs around the way stay free.
+	Moments of the Moon, in the order in which a climb meets them: the cow, the oven, the telescope, the old moons at the
+	door. All of them are computed from `since` (seconds until the flyer is there, negative before). 22 studs around the way
+	stay free.
 ]]
 
 type Any = any
@@ -139,4 +140,65 @@ local scope = {
 	end,
 }
 
-return { cow, oven, scope } :: { Any }
+-- Behind the telescope the sky was empty, and the old moons sleep where it is quiet: five in a wreath around the way out.
+-- One after another they open their eyes, turn to whoever leaves, and nod them through.
+local GUARDS = {
+	{ 0.62, 84, nil },
+	{ 0.5, 74, Color3.fromRGB(176, 214, 255) },
+	{ 0.72, 90, Color3.fromRGB(255, 190, 214) },
+	{ 0.44, 72, nil },
+	{ 0.56, 80, Color3.fromRGB(190, 178, 255) },
+}
+local door = {
+	name = "door",
+	at = 0.93,
+	build = function(place: Any, _: Any, at: Any)
+		place:Clear(at.cframe.Position, 120)
+		at.data.moons = {}
+		for index, row in GUARDS do
+			local angle = (index + 0.3) / #GUARDS * 2 * math.pi
+			-- Not all in one plane: one flies into a wreath, not through a hoop.
+			local home =
+				Vector3.new(math.cos(angle) * row[2], math.sin(angle) * row[2], -34 + index * 13 % 40)
+			at.data.moons[index] = {
+				home = home,
+				wakes = -1.75 + index * 0.24,
+				thing = place:Put("moon/old_nap", at.cframe * CFrame.new(home), {
+					scale = row[1],
+					colour = row[3],
+					shadow = false,
+				}),
+			}
+		end
+	end,
+	step = function(place: Any, at: Any, since: number, beat: number)
+		if since < -9 or since > 5 then
+			return
+		end
+		local eye = place:Eye()
+		for index, moon in at.data.moons do
+			place:Say(at, since, moon.wakes, "ding", { pitch = 0.8 + 0.12 * index, volume = 0.5 })
+			local awake = since > moon.wakes
+			if awake ~= moon.awake then
+				moon.awake = awake
+				moon.thing = place:Swap(moon.thing, if awake then "moon/old_wake" else "moon/old_nap")
+			end
+			-- Asleep they breathe; awake they look at the flyer, come a little nearer and nod on the beat.
+			local open = math.clamp((since - moon.wakes) / 0.35, 0, 1)
+			open = 1 - (1 - open) ^ 3
+			local sway = beat / 8 * 2 * math.pi + index
+			local home = moon.home * Vector3.new(1 - 0.08 * open, 1 - 0.08 * open, 1)
+			local spot = (at.cframe * CFrame.new(home + Vector3.new(0, 2.5 * math.sin(sway), 0))).Position
+			local away = eye - spot
+			local look = if away.Magnitude > 1
+				then CFrame.lookAt(spot, spot - away, at.cframe.UpVector)
+				else at.cframe
+			local nod = math.abs(math.sin((beat + index * 0.5) * math.pi)) * 0.16 * open
+			moon.thing:PivotTo(
+				look * CFrame.Angles(0.12 * (1 - open) + nod, 0, (0.3 - 0.3 * open) * math.sin(sway * 0.5))
+			)
+		end
+	end,
+}
+
+return { cow, oven, scope, door } :: { Any }

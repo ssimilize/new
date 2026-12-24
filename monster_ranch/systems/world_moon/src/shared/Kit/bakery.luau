@@ -110,26 +110,31 @@ return {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
+			-- Baked through: brown at the back, golden in the middle, still glowing where the bite was taken.
 			local moon = Stone.sickle(
 				Shape,
 				47,
 				0.42,
 				0.63,
 				15,
-				{ colour = 0xE8A62E, steps = 16, sides = 10, tips = 0.16 }
+				{ colour = 0xFFC238, steps = 14, sides = 10, tips = 0.16 }
 			)
-			local crust = Shape.new()
-			-- Baked darker along its outer edge.
-			for _, z in { -5.6, 5.6 } do
-				local edge = {}
-				for i = 0, 16 do
-					local a = math.rad(42 + 276 * i / 16)
-					edge[i + 1] = { math.cos(a) * 45.4, math.sin(a) * 45.4, z }
-				end
-				crust:Add(Shape.tube(edge, function(t)
-					return 1 + 2.2 * math.sin(t * math.pi)
-				end, { sides = 5, colour = 0xD98A3E }))
+			moon:Paint(function(x, y)
+				local across = (math.sqrt((x - 19.7) ^ 2 + y * y) - 29.6)
+					/ math.max(47 - 29.6 + 19.7 * -x / 47, 6)
+				return if across < 0.35
+					then Shape.Colour.mix(0xFFF3A8, 0xFFC238, math.clamp(across / 0.35, 0, 1))
+					else Shape.Colour.mix(0xFFC238, 0xC8692A, math.clamp((across - 0.45) / 0.5, 0, 1))
+			end)
+			local glow = {}
+			for i = 0, 12 do
+				local a = math.rad(66 + 228 * i / 12)
+				glow[i + 1] = { 19.7 + math.cos(a) * 30.2, math.sin(a) * 30.2, 0 }
 			end
+			local ember = Shape.tube(glow, function(t)
+				return 0.4 + 1.5 * math.sin(t * math.pi)
+			end, { sides = 5, smooth = 1, colour = 0xFFE48A })
+			local crust = Shape.new()
 			local face = Shape.new()
 			Stone.on(moon, Stone.shut(Shape, 9, true), -32, 8, face, 0.4)
 			Stone.on(moon, Stone.shut(Shape, 9, true), -20, 13, face, 0.4)
@@ -143,13 +148,41 @@ return {
 					7
 				)
 			end
+			for _, at in
+				{
+					{ -37, 21, 6 },
+					{ -41, -9, 5 },
+					{ -33, -22, 7 },
+					{ -22, -33, 5 },
+					{ -23, 32, 5 },
+					{ -8, 41, 4 },
+				}
+			do -- craters
+				Stone.on(
+					moon,
+					Stone.disc(Shape, at[3] * 1.5, at[3] * 1.35, 0xFFE08A, 9):Minor(),
+					at[1] + 0.5,
+					at[2] - 0.6,
+					face,
+					0.3
+				)
+				Stone.on(
+					moon,
+					Stone.disc(Shape, at[3] * 1.2, at[3], 0xB65F27, 9):Minor(),
+					at[1],
+					at[2],
+					face,
+					0.55
+				)
+			end
 			-- The same face behind: one sees it from below, and again from above on the way home.
 			crust:Shade():Add(face:Clone():Mirror("z")):Add(face)
 			moon:Move(-19.7, 0, 0)
 			crust:Move(-19.7, 0, 0)
+			ember:Move(-19.7, 0, 0)
 			return {
-				make.Craft.piece(moon, "Neon", { light = true }),
-				make.Craft.piece(crust, "SmoothPlastic"),
+				make.Craft.piece(moon:Soft(60):Add(crust), "SmoothPlastic"),
+				make.Craft.piece(ember, "Neon", { light = true }),
 			}
 		end,
 	},
@@ -170,66 +203,6 @@ return {
 		end, 0xB5774A)
 		return { make.Craft.piece(peel:Shade(), "Wood") }
 	end,
-
-	-- Little moons that cool down on a rack, 40 wide: eleven days of a month, some dream already.
-	["moon/rack"] = {
-		landmark = true,
-		make = function(make)
-			local Shape = make.Shape
-			local rack, light, face = Shape.new(), Shape.new(), Shape.new()
-			for row = 0, 1 do
-				local y = row * 15
-				rack:Add(
-					Shape.box(Vector3.new(40, 1.4, 9), { colour = 0xB98AD0 }):Turn(0, 0, row * 2 - 1),
-					0,
-					y,
-					0
-				)
-				for i = 0, 3 do
-					local r = 4 + 0.6 * math.sin(i * 2 + row)
-					local x = -14.4 + 9.6 * i
-					local bite = 0.25 + 0.4 * i
-					local bun = if i == 3 or row == 1 and i == 0
-						then Shape.slab(
-							Shape.Outline.circle(r, 14),
-							3,
-							{ puff = 0.4, rings = 1, colour = 0xDDA23A }
-						)
-						else Shape.slab(Stone.crescent(r, bite, 0.9, 10), 3, { colour = 0xDDA23A })
-					local at = y + r + 0.8
-					if i == 3 or row == 1 and i == 0 then
-						face:Add(
-							Stone.face(Shape, bun, 0, 0.6, 3, if row == 0 then "nap" else "glad", {
-								lift = 0.3,
-								cheeks = 0xFF9A5A,
-							}),
-							x,
-							at,
-							0
-						)
-					end
-					light:Add(bun:Turn(0, 0, 14 * math.sin(i * 3 + row)), x, at, 0)
-				end
-			end
-			for _, side in { -1, 1 } do
-				rack:Add(
-					Shape.tube({ { side * 18, -6, 0 }, { side * 19, 8, 0 }, { side * 17.4, 27, 0 } }, 0.9, {
-						sides = 6,
-						smooth = 1,
-						colour = 0x8F68B8,
-					}),
-					0,
-					0,
-					-3
-				)
-			end
-			rack:Shade():Add(face)
-			return {
-				make.Craft.piece(rack, "SmoothPlastic"),
-				make.Craft.piece(light, "Neon", { light = true }),
-			}
-		end,
-	},
 
 	-- What comes out of the chimney: a puff of flour with a dream in it. 16 across.
 	["moon/flour"] = function(make)
