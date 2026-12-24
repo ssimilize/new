@@ -74,7 +74,8 @@
   "flagplaces": "(step(n_c_race>=0.9) + step(n_c_herd>=0.9) + step(n_c_sumo>=0.9) + step(n_c_dash>=0.9) + step(n_c_trail>=0.9) + 1)*lands",
   "capnow": "max(1, floor((t - daystart + 720)/1440))",
   "guestfree": "1 if landdone > open - 0.01 or guestday < 0.5 + 2*max(0, bond - daybond) else 0",
-  "lawplaces": "5*lands*min(8, max(0, law))"
+  "dyed": "lands*max(1, floor((t - daystart + 720)/1440)) if day - 1 + late >= 21*calendar and nextcap > 98.5 else 0",
+  "lawplaces": "76*lands"
  },
  "resources": {
   "stars": {
@@ -498,6 +499,9 @@
    "start": 0
   },
   "lawtry": {
+   "start": 0
+  },
+  "dyetoday": {
    "start": 0
   }
  },
@@ -1244,7 +1248,8 @@
     "o_nb",
     "capday",
     "guestday",
-    "daybond"
+    "daybond",
+    "dyetoday"
    ]
   },
   {
@@ -2829,13 +2834,13 @@
   {
    "id": "law_play",
    "system": "roam",
-   "label": "A place she knows, under a law she has never played there",
+   "label": "The place the sunrise has dyed: known, but under the law of a weather",
    "kind": "active",
    "seconds": 190,
-   "requires": "law >= 0.9 and nextcap > 98.5 and capday < capnow - 0.5 and lawflag < lawplaces - 0.02 and t - daystart >= 60",
+   "requires": "dyetoday < dyed - 0.5 and lawflag < lawplaces - 0.02",
    "yields": {
     "stars": 200,
-    "capday": 1,
+    "dyetoday": 1,
     "lawtry": 1
    }
   },
@@ -3585,12 +3590,12 @@
   {
    "id": "lawflag",
    "system": "roam",
-   "label": "the fourth flag: a place under a law, in the colour of that weather",
-   "max": 360,
+   "label": "a stripe on a flag, in the colour of a weather",
+   "max": 690,
    "cost": {
     "lawtry": 1
    },
-   "requires": "law >= 0.9 and lawflag < lawplaces - 0.02",
+   "requires": "dyed >= 0.9 and lawflag < lawplaces - 0.02",
    "each_level_new": true
   }
  ],

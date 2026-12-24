@@ -47,7 +47,7 @@
         {
           "when": "the monsters of two players touch noses",
           "then": "both have one light more for a while: three lights become a house AND a horse, twelve become thirteen, which nobody has alone",
-          "numbers": "+1 for 90 seconds; each pair once a day of the land (24 minutes), two such lights at most. Both stand still and look at each other. The first of the three at every camp fire does it too, so an empty server has it as well: Toon's fire lies on the way between minute 13 and 19 of the first evening, when the light on her shoulder shows her the nearest other rider or, if there is none, that fire."
+          "numbers": "+1 for 90 seconds; each pair once a day of the land (24 minutes), two such lights at most. Both stand still and look at each other. The first of the three at every camp fire does it too, so an empty server has it as well: Toon's fire lies on the way between minute 13 and 19 of the first evening, when the light on her shoulder shows her the nearest other rider or, if there is none, that fire. With one light too few for the hill the first at the fire stretches its neck when she rides by."
         },
         {
           "when": "the player holds borrowed Big",
@@ -224,9 +224,9 @@
           "numbers": "treats over 30, eggs a full nest would have laid, dew over five showers, jars over what the shelf holds: 1 stitch each; nothing is ever thrown away."
         },
         {
-          "when": "no sleeper is left for her at this sunrise and a law lies, or will lie within a minute, over a land",
-          "then": "the cap hangs over a place there that she knows but has never played under this law; who plays it hangs one more flag, in the colour of that weather, at the end of the line, behind the quickest friend's",
-          "numbers": "five places with a clock or a score in each land x the eight laws that change how a body moves, weighs or is seen = 40 weather flags a land, 360 in all, one a cap (golden and candy pay, they change no place). The first time of a law it is a kind she has not played under it, later the same kind in a land with another footing. Aurora: sumo where a house weighs half; frost: the race on frozen water; shadow: seek at noon in the dark; thunder: the herd turned with one trick; prism: scales with your last body of glass on the other pan. The law comes by itself with every gong (90 seconds after the Hill got up, for four minutes, each Hill its own), from the sky's clock, or from her own cloud."
+          "when": "no sleeper is left for her at this sunrise (from the update of day 21 on)",
+          "then": "the sunrise dyes one known place in every open land: until the next one a small weather of its own stands over it, and inside its circle that weather's law holds; who wins there has her flag dyed, one stripe for each weather",
+          "numbers": "the same place for everybody on the server, chosen from the time alone; 69 places x ten weathers = 690 stripes; no more stars than ever. So a place she knows by heart wants another body: aurora: sumo where a house weighs half; frost: the race on frozen water; shadow: seek at noon in the dark; prism: scales with your last body of glass on the other pan. She can see from the look-out which place in which land is dyed, and with four open lands she has four to choose from every 24 minutes. Behind her line hangs that of a quicker friend."
         },
         {
           "when": "she walks over crumbs",
@@ -281,7 +281,7 @@
       "evolves": {
         "early": "Toon Meadows only, roads and burrows, one obstacle at a time; every law comes from a bath.",
         "mid": "Any land in any order; the team's three materials are chosen for the land; hill floors open at eight lights.",
-        "late": "Places are read as sentences: clay through the gap, jelly up the cliff, a hill's bolt for all. A place she knows by heart is another one under each of eight laws, and she decides which law lies over it: wait for a gong, or wring it out of a cloud herself."
+        "late": "Places are read as sentences: clay through the gap, jelly up the cliff, a hill's bolt for all. A place she knows by heart is another one under each of ten laws: the sunrise dyes one in every open land, and over the whole land she can wring a law out of a cloud herself."
       },
       "mastery": "Crosses three lands without a stop, changing size and material eight times, and knows which wall is a shortcut for whom.",
       "fail_states": "Stuck means: wrong three friends along. Each land's two foreign baths and the 121 borrowable things nearby always hold one answer, and home is one leap away.",
@@ -497,7 +497,7 @@
         {
           "when": "a friend of hers on Roblox plays on the same server",
           "then": "some things go that go with nobody else",
-          "numbers": "ranches side by side and a lantern over each other's head from the first minute; into each other's fights without the raised paw; a friend takes her along into a dream or a Suction Night from her first day, long before her own; the twin egg is carried by both at the same height; a quicker friend's flag hangs beside hers. Nobody is paid for inviting, and nothing asks for it."
+          "numbers": "her face on the map where she is now, one tap and I stand beside her; ranches side by side; into each other's fights without the raised paw and a play fight or a swap from the first minute (the first day is closed for strangers only); what a friend pours into a thing counts on top of what I pour; a friend takes her along into a dream or a Suction Night from her first day, long before her own; the twin egg is carried by both at the same height; a quicker friend's flag hangs beside hers. Nobody is paid for inviting, and nothing asks for it."
         },
         {
           "when": "something can hold no more",
@@ -931,7 +931,7 @@
       "evolves": {
         "early": "Three lights: one keeps the ear as a kitten or rides after the horse; twenty strangers do the rest.",
         "mid": "The chord: alone or with friends, one land after the other; four sizes are shared among few. The gong is now the clock of the laws: its colour says whether the race, the egg or the cup is worth leaving for.",
-        "late": "27 characters are known by the weather they bring; one is called because its law is needed for the next weather flag or a friend's last light; the plans of the week need old things."
+        "late": "27 characters are known by the weather they bring; one is called because its law is needed for an egg, a ring or a friend's last light; the plans of the week need old things."
       },
       "mastery": "Sees from afar which itch will stay empty, arrives in that size, and passes eight lights to a newcomer for the last pull.",
       "fail_states": "Too few for the four itches: the Hill waits, one itch after the other, and nobody fails; whoever comes in the last minute can still catch the kitten.",

@@ -1004,7 +1004,7 @@
       "id": "tuesday",
       "at": "200h",
       "act": "forever",
-      "doing": "Fifteen minutes: the cap over the race that you know by heart, but frost lies on it tonight; a gong whose pillar is candy-coloured, and a child beside you who needs eight lights; one dream with last week's Hill in it.",
+      "doing": "Fifteen minutes: the race that you know by heart, but the sunrise has dyed it and frost lies on it; a gong whose pillar is candy-coloured, and a child beside you who needs eight lights; one dream with last week's Hill in it.",
       "goals": {
         "now": "Greet the visitor in a coat you have never seen.",
         "session": "One dream.",
@@ -1024,16 +1024,16 @@
   ],
   "endgame": {
     "what": "At hour 50 the player shares twelve lights among three friends and about 56 at home and owns 150 to 200 pages. No giant goes to the stars in the first release: an old giant stays, and what is new comes from the laws that lie over the places, not from a new life.",
-    "loop": "One evening of 45 minutes: the cap (a known place under a law), a gong chosen by the colour of its pillar, somebody else (a ring, a cup, a neighbour's night or a newcomer), one dream, and at home who is big tonight. What varies: eight laws on 45 places, 12 weekly rules, 3,456 dreams, 27 Hills, nine wonders, other people's homes, which pages are missing. Written out below for day 40 and day 130.",
+    "loop": "One evening of 45 minutes: a dyed place (one she knows, under another law), a gong chosen by the colour of its pillar, somebody else (a ring, a cup, a neighbour's night or a newcomer), one dream, and at home who is big tonight. What varies: ten laws on 69 places, 12 weekly rules, 3,456 dreams, 27 Hills, nine wonders, other people's homes, which pages are missing. Written out below for day 40 and day 130.",
     "reset": "There is no reset, and nothing is ever taken. What can hold no more stops being shown or becomes a stitch.",
-    "why_stay": "Every evening asks the hands something they have not done in this form: that is the measure of the two evenings below. Behind it about two pages a day of which one can say which, 3,564 patches, 90 silver stitches, a scarf as long as the longest row of fires, 360 weather flags, a gate at which somebody new stands every six hours, friends whose homes change, one weekly rule of the cups, and a new land that the whole server makes from one kitten.",
+    "why_stay": "Every evening asks the hands something they have not done in this form: that is the measure of the two evenings below. Behind it about two pages a day of which one can say which, 3,564 patches, 90 silver stitches, a scarf as long as the longest row of fires, 690 stripes on the flags, a gate at which somebody new stands every six hours, friends whose homes change, one weekly rule of the cups, and a new land that the whole server makes from one kitten.",
     "evening_day_40": {
       "who": "A regular player, Thursday, two days before Fluff Peaks opens. Four lands are open, twelve lights are hers, dreams for five days.",
       "minutes": [
         {
           "at": "0:00",
-          "does": "Leaves her ranch. The cap flies at once and hangs over the pancake where she has sumo'd five times; tonight aurora lies over Plush Hills.",
-          "new_to_the_hands": "A house weighs half: her horse, always too light, pushes it out. She wins small what she used to win big. A weather flag, green, at the end of the line."
+          "does": "Leaves her ranch. Four places are dyed since sunrise, one in each open land, and she sees them from her gate. She rides to the pancake where she has wrestled five times: a small aurora stands over it.",
+          "new_to_the_hands": "A house weighs half: her horse, always too light, pushes it out. She wins small what she used to win big. One stripe of her flag turns green."
         },
         {
           "at": "4:00",
@@ -1087,8 +1087,8 @@
       "minutes": [
         {
           "at": "0:00",
-          "does": "The cap hangs over the race at the lagoon: frost lies on it, a cloud somebody wrung out.",
-          "new_to_the_hands": "No bridge, no brakes: the short cut goes straight over the water, and she must be small before the turn, not in it. One more weather flag; she has about a hundred of 360."
+          "does": "Nine places are dyed, one in each land. She takes the race at the lagoon: a circle of frost lies over it.",
+          "new_to_the_hands": "No bridge, no brakes: the short cut goes straight over the water, and she must be small before the turn, not in it. One more stripe; she has about 280 of 690."
         },
         {
           "at": "4:00",
@@ -1139,7 +1139,7 @@
       },
       {
         "q": "Q116",
-        "rule": "A goal of skill is worn, not counted: the scarf (longest row of fires), the third flag (without one bump), the weather flags (a place under a law), the belt (a cup under each of the twelve rules), a night with three traits, floor 28 and deeper. Patches and pieces are colour, not goals."
+        "rule": "A goal of skill is worn, not counted: the scarf (longest row of fires), the third flag (without one bump), the dyed stripes (a place under a law), the belt (a cup under each of the twelve rules), a night with three traits, floor 28 and deeper. Patches and pieces are colour, not goals."
       },
       {
         "q": "Q120",
@@ -1159,7 +1159,7 @@
       },
       {
         "q": "Q128",
-        "rule": "When no sleeper is left the cap hangs over a known place under a law never played there: 360 weather flags, two evenings' worth never the same."
+        "rule": "When no sleeper is left each sunrise dyes one known place in every open land with a weather and its law: 690 stripes, from the update of day 21 on."
       }
     ]
   },

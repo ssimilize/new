@@ -2467,6 +2467,35 @@
       "at": "2026-12-24T22:54Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D141",
+      "question": "What wakes when no sleeper is left?",
+      "choice": "The sunrise dyes one known place in every open land with a small weather and its law until the next sunrise; who wins there has a stripe of her flag dyed: 69 places x ten weathers = 690. From the update of day 21 on",
+      "why": "The lead, NUMBERS 22.12; it needs no cap and is the same for everybody on the server",
+      "pillar": "who",
+      "options": [
+        "weather flags under a cap (D136, D139)",
+        "dyed places"
+      ],
+      "kills": "D136 and the 360 of D139",
+      "q": [],
+      "at": "2026-12-24T23:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D142",
+      "question": "What may Roblox friends do with each other on the first day?",
+      "choice": "Everything: play fights, swaps, first fight side by side; the first day is closed for strangers only. The friend's face stands on the map, one tap and I stand beside her",
+      "why": "The lead, NUMBERS 22.1 to 22.4",
+      "pillar": "kind",
+      "options": [],
+      "kills": "the closed first day of 21.17 for friends",
+      "q": [],
+      "at": "2026-12-24T23:14Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }

@@ -4246,7 +4246,7 @@
       "what": "Sleepers under a nightcap",
       "system": "roam",
       "count": 62,
-      "rule": "content/Firsts.luau, in its order, and behind it eleven ways to a friend (rows 52 to 62, being built). One at each sunrise (24 minutes); the first of a real day is that of the next sunrise, brought forward. What she has done before never hangs. When none is left the cap hangs over a known place under a law she has never played there (set_fourth).",
+      "rule": "content/Firsts.luau, in its order, and behind it eleven ways to a friend (rows 52 to 62, being built). One at each sunrise (24 minutes); the first of a real day is that of the next sunrise, brought forward. What she has done before never hangs. When none is left the sunrise dyes known places instead (set_dyed).",
       "rows": [
         {
           "n": 1,
@@ -4820,11 +4820,11 @@
       ]
     },
     {
-      "id": "set_fourth",
-      "what": "Weather flags: a known place under a law",
+      "id": "set_dyed",
+      "what": "Dyed places: a known place under the law of a weather",
       "system": "roam",
-      "count": 360,
-      "rule": "45 places with a clock or a score, five in each land (race, dash, sumo, herd, seek, copy, scales, trail), x eight laws. Golden and candy pay and change no place, so they have no flag. The rows are one example for each law. One hangs under the cap when no sleeper is left; the flag has the colour of the weather. The law changes which body is right.",
+      "count": 690,
+      "rule": "69 known places x ten weathers. From the update of day 21 on each sunrise dyes one place in every open land when nobody sleeps there any more, the same for everybody on the server, and its law holds inside the circle until the next sunrise; who wins there has one stripe of her flag dyed. The rows are one example for each law that changes the right body; golden and candy only pay or please more.",
       "rows": [
         {
           "law": "shadow",
