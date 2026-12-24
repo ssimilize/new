@@ -15,11 +15,11 @@ return function(t)
 	end
 
 	describe("Hero, everybody", function()
-		it("leaves the characters of Roblox alone without the studio", function()
+		it("shows no character of Roblox, also without the studio", function()
 			local c, Hero = client({})
 			c:Advance(1)
 			expect(Hero:Mine()).toBeNil()
-			expect(c.character.HumanoidRootPart.LocalTransparencyModifier).toBe(0)
+			expect(c.character.HumanoidRootPart.LocalTransparencyModifier).toBe(1)
 			expect(c:Problems()).toEqual({})
 		end)
 

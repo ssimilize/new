@@ -47,8 +47,14 @@ return function(t)
 			function walker:Destroy()
 				table.insert(b.gone, options.character)
 			end
-			for _, name in { "Step", "Carry", "Carried", "Away", "Lend", "Shows", "Riding" } do
+			for _, name in { "Step", "Carry", "Carried", "Shows", "Riding" } do
 				walker[name] = function() end
+			end
+			function walker:Lend(on)
+				self.lent = on
+			end
+			function walker:Away()
+				return if b.at and not self.lent then 10 else nil
 			end
 			return walker
 		end
@@ -145,6 +151,29 @@ return function(t)
 				expect(b.c:Problems()).toEqual({})
 			end
 		)
+
+		it("is not in a picture in which Mount does not show their monster", function()
+			local b = bench()
+			local guest, hidden = b.join(501), false
+			b.c.kernel._systems.Mount = {
+				state = "ready",
+				module = {
+					Hidden = function(_, user)
+						return hidden and user == 501
+					end,
+				},
+			}
+			b.c:Advance(0.2)
+			expect(b.walkers[guest.Character].lent).toBe(false)
+			hidden = true
+			b.c:Advance(0.2)
+			expect(b.walkers[guest.Character].lent).toBe(true)
+			expect(b.walkers[b.c.character].lent).toBe(false)
+			hidden = false
+			b.c:Advance(0.2)
+			expect(b.walkers[guest.Character].lent).toBe(false)
+			expect(b.c:Problems()).toEqual({})
+		end)
 
 		it("answers what happens in the land: the dog, a cloud, a pile that laughs near by", function()
 			local b = bench()

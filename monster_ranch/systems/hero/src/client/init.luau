@@ -57,7 +57,7 @@ local met: { [Player]: number } = {} -- before this moment she does not wave to 
 local greeted = 0 -- and to nobody: in a crowd she has other things to do
 local dancing = 0 -- until the pets around are asked again
 local lent = false -- a film shows me with a figure of its own
-local waited = 0 -- how long my character has been there without a hero, in the first seconds of the game
+local avatars: { [Player]: any } = {} -- characters of Roblox that nobody is to see, until their walkers keep them so
 
 function System:Of(userId: number?): any
 	for player, walker in walkers do
@@ -192,11 +192,7 @@ local function come(player: Player, character: any)
 		parent = folder,
 		critters = ctx.Critters,
 		world = Feels.world(ctx, System),
-		waited = if mine then waited else nil,
 	})
-	if mine then
-		waited = 0
-	end
 	walkers[player] = walker
 	if mine and lent then
 		walker:Lend(true)
@@ -249,7 +245,7 @@ local function size(walker: any): number
 	return if how and how.ride then how.ride.size + 1 else 1
 end
 local function free(walker: any): boolean
-	return walker.Hero:Ready()
+	return walker:Away() ~= nil
 		and not walker:Shows()
 		and not walker.Hero:Deeds()
 		and not walker.Stance
@@ -383,8 +379,14 @@ end
 ]]
 local wait = 1
 local function walk(dt: number)
+	local Mount = ctx:Get("Mount")
 	for player, walker in walkers do
 		if player.Parent then
+			-- A stranger in my film of minute one, a friend whom a fight draws itself: then his monster is not there, nor is he.
+			walker:Lend(
+				lent and player == ctx.Player
+					or Mount ~= nil and Mount.Hidden ~= nil and Mount:Hidden(player.UserId) == true
+			)
 			saddle:Step(player, walker, dt)
 			walker:Step(dt)
 		else
@@ -404,15 +406,29 @@ local function walk(dt: number)
 	along(dt)
 end
 
--- Before anybody knows what I wear nobody stands there: the avatar of Roblox is not who one is here. If no hero comes, it is.
-local function veil(dt: number, comes: boolean)
-	local character = ctx.Player.Character
-	local Hero = require(ctx.Player.PlayerScripts.Core.Hero) :: any
-	if not character or waited >= Hero.WAIT and not lent then
-		return
+-- Before anybody knows who wears what nobody stands there: the avatar of Roblox is not who one is here.
+local function unseen(dt: number)
+	local Avatar = (require(ctx.Player.PlayerScripts.Core.Hero) :: any).Avatar
+	for _, player in Players:GetPlayers() do
+		local character, avatar = player.Character, avatars[player]
+		if avatar and avatar._character ~= character then
+			avatar:Destroy()
+			avatar = nil
+		end
+		if character and not avatar then
+			avatar = Avatar.new(character, player == ctx.Player)
+		end
+		avatars[player] = avatar
+		if avatar then
+			avatar:Step(dt)
+		end
 	end
-	waited = if comes then waited + dt else Hero.WAIT
-	Hero.Hide(character, lent or waited < Hero.WAIT)
+end
+local function uncover()
+	for _, avatar in avatars do
+		avatar:Destroy()
+	end
+	table.clear(avatars)
 end
 
 function System.Start()
@@ -425,8 +441,9 @@ function System.Start()
 			local studio = ctx:Get("HeroStudio")
 			if loaded and studio then
 				begin()
+				uncover()
 			else
-				veil(dt, not loaded or studio ~= nil)
+				unseen(dt)
 			end
 			return
 		end
@@ -438,6 +455,7 @@ function System.Start()
 		walk(dt)
 	end, { name = "Walk" })
 	ctx.Bin:Add(function()
+		uncover()
 		for player in table.clone(walkers) do
 			leave(player)
 		end

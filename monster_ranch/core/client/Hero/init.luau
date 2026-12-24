@@ -78,6 +78,7 @@ local Make = require(script.Make)
 local Ride = require(script.Ride)
 local Rope = require(script.Rope)
 local Shade = require(script.Shade)
+local Avatar = require(script.Avatar)
 local Walker = require(script.Walker)
 local Worn = require(script.Worn)
 
@@ -889,6 +890,6 @@ end
 function Hero.Walker(options: Any): Any
 	return Walker.new(Hero, options)
 end
-Hero.Hide, Hero.WAIT = Walker.Hide, Walker.WAIT -- a character of Roblox before its walker is there
+Hero.Avatar = Avatar -- a character of Roblox before its walker is there
 
 return Hero

@@ -3,7 +3,7 @@
 	Walker: the hero in place of a character of Roblox. The character stays what walks, what the camera follows and what
 	others ask for (its root, its humanoid); it is only not seen, and she stands on its feet and does what it does.
 
-		local walker = Hero.Walker({ character, look, own?, stage?, parent?, critters?, world?, waited? })
+		local walker = Hero.Walker({ character, look, own?, stage?, parent?, critters?, world? })
 		walker:Step(dt)            every frame
 		walker:Look(look)          other clothes
 		walker:Size(k)             1 = as she is made, 0.25 = beside a kitten; every frame if you like (Hero:Size)
@@ -29,21 +29,21 @@
 		walker:Shows() -> boolean  :Dancing() -> name?  :Standing() -> boolean
 		walker.Stance = row | nil  how she stands where she would just stand (beside a fight: "ringside"); none of her own scenes then
 		walker:Awaken(done?) -> boolean       her awakening, if she wears one; she stays awake for AWAKE seconds
-		walker:Destroy()           the character is seen again
+		walker:Destroy()
 
 	She has weight: she leans into a start and into a bend, skids when she stops, stretches when she leaps and goes into her
 	knees when she lands, as deep as she fell. From very high she lands on her nose, and is fine.
 
-	My own character is not seen from the first frame on, also while she is still being made: the avatar of Roblox is not who one
-	is here. After WAIT seconds it is seen after all, so that nobody stays unseen when a hero cannot be made (waited = seconds
-	that have gone already; Hero.Hide(character, on) for whoever knows the character before there is a walker).
+	The character itself is never seen, nobody's: not while she is still being made, not when she cannot be made, not beyond FAR
+	(Avatar; Hero.Avatar for whoever knows a character before there is a walker).
 
-	She steps aside by herself while somebody else shows the player (the flight hides the character and its name), and when
+	She steps aside by herself while somebody else shows the player (the flight says so with DisplayDistanceType None), and when
 	the camera is in her head. Others are drawn less often the further away they are, and not at all beyond FAR.
 ]]
 
 local Workspace = game:GetService("Workspace")
 
+local Avatar = require(script.Parent.Avatar)
 local Mind = require(script.Parent.Mind)
 local Ride = require(script.Parent.Ride)
 local Star = require(script.Parent.Star)
@@ -56,7 +56,6 @@ Walker.__index = Walker
 local clamp, exp = math.clamp, math.exp
 local V3 = Vector3.new
 
-local AGAIN = 0.3 -- seconds: hats arrive late, and the camera of Roblox writes to the same property
 local FAR = 260 -- studs
 local JUMP = 14 -- studs in one frame: a journey, not a step
 local HURRY = 8.5 -- studs a second: from here on she runs
@@ -67,7 +66,6 @@ local HILL = 3 -- the size at which she awakens with her monster
 local RISES = 0.55 -- seconds on her feet again before she does
 local SNORE = 3.4 -- seconds
 local OTHERS = 120 -- studs: of others only those one can see
-local WAIT = 12 -- seconds my own character stays unseen while she is being made
 local HARD, SPLAT = 58, 104 -- studs a second downwards: she needs a moment; she lies there
 
 local turn = 0
@@ -88,15 +86,13 @@ function Walker.new(Hero: any, options: any): any
 		_character = character,
 		_own = options.own == true,
 		_parent = options.parent,
-		_left = 0,
+		_avatar = Avatar.new(character, options.own),
 		_wait = 0,
 		_turn = turn,
 		_late = 0,
 		_seen = 0, -- as she is shown below: clothes that are made already are ready at the first step
 		_air = 0,
 		_place = nil,
-		_making = options.waited or 0,
-		_hides = (options.waited or 0) > 0 and options.waited < WAIT,
 		_gesture = nil,
 		_ends = 0,
 		_fell = 0, -- how fast she came down
@@ -161,7 +157,6 @@ end
 function Walker:Lend(on: boolean)
 	self._lent = on
 	self.Hero:Lend(on)
-	self._left = 0 -- her character is asked for at once
 end
 
 function Walker:Size(k: number)
@@ -245,7 +240,11 @@ end
 
 -- Studs from the camera, nil when nobody sees her.
 function Walker:Away(): number?
-	return if self._seen > 0 and self._far then self._far * math.sqrt(self.Hero._k) else nil
+	return if self._seen > 0
+			and self._far
+			and not self._lent
+		then self._far * math.sqrt(self.Hero._k)
+		else nil
 end
 
 function Walker:Riding(): boolean
@@ -269,21 +268,6 @@ function Walker:Pose(name: string?, seconds: number?)
 	self._gesture = name
 	self._ends = seconds or name and Poses.seconds(name) or 2
 	self.Hero._mover.Ended = nil
-end
-
--- The parts of a character of Roblox.
-function Walker.Hide(character: any, on: boolean)
-	for _, one in character:GetDescendants() do
-		if one:IsA("BasePart") then
-			one.LocalTransparencyModifier = if on then 1 else 0
-		end
-	end
-end
-Walker.WAIT = WAIT
-
-function Walker:_hide(on: boolean)
-	Walker.Hide(self._character, on)
-	self._hides = on
 end
 
 -- What the body does, in her words.
@@ -377,12 +361,12 @@ function Walker:Step(dt: number)
 		self:_find()
 		return
 	end
-	-- Somebody else shows the player, and hides the name with the character.
+	self._avatar:Step(dt)
+	-- Somebody else shows the player.
 	local taken = human.DisplayDistanceType == Enum.HumanoidDisplayDistanceType.None
 	local made = hero:Ready()
 	local lent = self._lent == true -- unseen she goes on, so that she is where she belongs when the film lets her go
 	local away = taken or not made
-	self._making += if made then 0 else dt
 	local camera = Workspace.CurrentCamera
 	local eye = if camera then camera.CFrame.Position else root.Position
 	local carried = self._carried
@@ -398,18 +382,6 @@ function Walker:Step(dt: number)
 	end
 	if not lent then
 		self:_shines(dt, eye)
-	end
-	self._left -= dt
-	local hides = not away or lent or (self._own and not taken and not made and self._making < WAIT)
-	if hides and (self._left <= 0 or not self._hides) then
-		self._left = AGAIN
-		self:_hide(true)
-	elseif not hides and self._hides then
-		self._hides = false
-		-- The flight keeps the character unseen for as long as it has it; else it is seen again.
-		if not taken then
-			self:_hide(false)
-		end
 	end
 	local seen = if away
 		then 0
@@ -562,9 +534,7 @@ function Walker:Step(dt: number)
 end
 
 function Walker:Destroy()
-	if self._hides and self._character.Parent then
-		self:_hide(false)
-	end
+	self._avatar:Destroy()
 	self._worn:Stop(true)
 	if self._star then
 		self._star:Destroy()

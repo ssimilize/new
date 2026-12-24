@@ -1,37 +1,33 @@
--- The hero in the whole open world: Mount moves the monster, she rides it by herself, nobody tells her how (src/client/Saddle);
+-- The hero in the open world: Mount moves the monster, she rides it by herself, nobody tells her how (src/client/Saddle);
 -- what happens to the light goes through her hands (Door), and each word of the door is a movement.
 local RobloxMock = require("../../../scripts/runtime/RobloxMock")
 
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
-	local Layout = require("../../../scripts/lib/layout")
 	local FRAME = 1 / 30
 
-	local function names(side: string): { string }
-		local Release = t.Content("Release")
-		local was = Release.Set
-		Release.choose("wild")
-		local list = {}
-		for _, system in Layout.systems(t.Root) do
-			if (system :: any)[side] and not Release.Off[system.name] then
-				table.insert(list, system.name)
-			end
-		end
-		Release.choose(was)
-		return list
-	end
+	-- What carries her and nobody else: with the whole world this took longer than anybody waits for it.
+	local WORLD = { "big", "land", "friends", "mount", "hero" }
 
 	local function world(): any
-		local h = t.TestKernel.new({ systems = names("server") })
+		local h = t.TestKernel.new({ systems = WORLD })
 		local Big = h:System("Big")
 		function Big:Pool()
 			return 12
 		end
 		local p = h:Join()
-		-- Not the first minute: that is a film, with the kitten in her arms (systems/story).
 		h:Advance(1)
-		h:Call(p, "Story.Seen", { step = "mama" })
-		local c = t.ClientHarness.new(h, p, { clients = names("client"), ground = false })
+		local c = t.ClientHarness.new(h, p, { ground = false })
+		local plain = table.clone(t.Shared("Hero", "Looks").storm)
+		plain.pieces = {}
+		c.kernel._systems.HeroStudio = {
+			state = "ready",
+			module = {
+				Look = function()
+					return plain
+				end,
+			},
+		}
 		local w: any = { h = h, c = c, p = p, V3 = t.Roblox.Vector3 }
 		w.Mount, w.Hero, w.Big = c.kernel:Get("Mount"), c.kernel:Get("Hero"), c.kernel:Get("Big")
 		for _ = 1, 80 do -- she is dressed when her pieces are there

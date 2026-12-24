@@ -188,25 +188,30 @@ return function(t)
 					end
 				end)
 			end
-			local mine = walker(true)
-			step(mine, 0.25)
-			expect(root.LocalTransparencyModifier).toBe(1)
-			step(mine, 11)
-			expect(root.LocalTransparencyModifier).toBe(1)
-			step(mine, 1)
-			expect(root.LocalTransparencyModifier).toBe(0)
-			step(mine, 3)
-			expect(root.LocalTransparencyModifier).toBe(0)
-			c.world:Run(function()
-				mine:Destroy()
-			end)
-			-- Somebody else is seen until their hero is there: a name without a body would be a ghost.
-			local other = walker(false)
-			step(other, 1)
-			expect(root.LocalTransparencyModifier).toBe(0)
-			c.world:Run(function()
-				other:Destroy()
-			end)
+			-- Neither mine nor anybody else's is ever seen: not while the hero is made, not when she cannot be made, and no name is read.
+			local human = character:FindFirstChildOfClass("Humanoid")
+			for _, own in { true, false } do
+				local one = walker(own)
+				expect(root.LocalTransparencyModifier).toBe(1)
+				step(one, 20)
+				expect(root.LocalTransparencyModifier).toBe(1)
+				expect(human.NameDisplayDistance).toBe(0)
+				-- The camera of Roblox writes to the same property, and a hat arrives late.
+				c.world:Run(function()
+					root.LocalTransparencyModifier = 0
+					local hat = c.globals.Instance.new("Part")
+					hat.Name = "Hat"
+					hat.Parent = character
+				end)
+				expect(character.Hat.LocalTransparencyModifier).toBe(1)
+				step(one, 3.5)
+				expect(root.LocalTransparencyModifier).toBe(1)
+				c.world:Run(function()
+					one:Destroy()
+					character.Hat:Destroy()
+				end)
+				expect(root.LocalTransparencyModifier).toBe(1)
+			end
 			expect(c:Problems()).toEqual({})
 		end)
 
@@ -251,7 +256,7 @@ return function(t)
 			expect(played.use or played.tryfriend or felt.use or looked.friend).toBe(nil)
 		end)
 
-		it("walks in place of the character, and gives it back", function()
+		it("walks in place of the character, and leaves nothing behind", function()
 			local c, Hero, Looks = client()
 			local plain = table.clone(Looks.storm)
 			plain.pieces = {}
@@ -314,7 +319,7 @@ return function(t)
 			c.world:Run(function()
 				walker:Destroy()
 			end)
-			expect(root.LocalTransparencyModifier).toBe(0)
+			expect(root.LocalTransparencyModifier).toBe(1)
 			expect(things(c)).toBe(before)
 			expect(c:Problems()).toEqual({})
 		end)
