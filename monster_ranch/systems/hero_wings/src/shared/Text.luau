@@ -21,6 +21,11 @@ return {
 		["Nothing to Draw"] = "Nada que desenvainar",
 		["Long Farewell"] = "Largo adiós",
 		["Map in the Lining"] = "Mapa en el forro",
+		["Tied by Two Kittens"] = "Atado por dos gatitos",
+		["Almost There"] = "Ya casi",
+		["Sleeves in the Wind"] = "Mangas al viento",
+		["Long Way Up"] = "Largo camino arriba",
+		["Hands Off"] = "Manos libres",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -41,5 +46,10 @@ return {
 		["Nothing to Draw"] = "Nada para desembainhar",
 		["Long Farewell"] = "Longo adeus",
 		["Map in the Lining"] = "Mapa no forro",
+		["Tied by Two Kittens"] = "Amarrado por dois gatinhos",
+		["Almost There"] = "Quase lá",
+		["Sleeves in the Wind"] = "Mangas ao vento",
+		["Long Way Up"] = "Longo caminho acima",
+		["Hands Off"] = "Mãos livres",
 	},
 }

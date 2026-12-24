@@ -78,6 +78,10 @@ where there is armour or fur, which nobody has tried this way yet.
   other in the walk. Two mirrored halves overlap a little above their split, both with the same ink line, or skin shows between them in a dive.
 - **An open front edge** needs a real strip with a hull of its own: a painted line there vanishes at a flat angle. If the far version has fewer
   points along an edge, measure its borders from those same points, or they slip off the cloth.
+- **Cream on bare legs.** Cream or pale bloomers look like skin to whoever flies behind her: give them the colour of the skirt and a pale edge.
+- **Dark blue spots** at hips, armpit or sleeve are the shirt and shorts of the bare figure. In `count`, "nil shirt" and "nil shorts" must both be
+  0 + 0: cover down to -0.36 on the arm and about 0.74 wide at the hips.
+- **The whole hero from afar** may have too many triangles though every piece is under its 30 %: read the total in the view `far` (limit 8000).
 - **Level edges** (sleeve, bracer, band) get almost no ink from the hull: give the loft a lip of 0.025 in ink there. In the far version
   `line` must be a number, a function gives none.
 - **A thin painted line beside a shade** comes out dotted when their edges nearly meet: let the shade cover it by 0.01 or more.
@@ -217,6 +221,11 @@ where there is armour or fur, which nobody has tried this way yet.
 | rolledup | bottom | grandvoyage | 2 | 3786 | with ink; trousers rolled to the knee, a small map in the pocket |
 | decksandals | shoes | grandvoyage | 2 | 2632 | with ink; a compass rose under each sole |
 | coralsash | neck | grandvoyage | 2 | 2026 | with ink; a sash with a hanging compass |
+| vowdress | top | ribbonvow | 4 | 4474 | with ink; anime set 4, sewn from words: puffed sleeves, a satin bow with a smiling star (`HeroWings Build/Bow`, `Build/Star`) |
+| petallayers | bottom | ribbonvow | 2 | 4094 | with ink; three layers of petals, raspberry bloomers |
+| heelwings | shoes | ribbonvow | 3 | 2964 | with ink; a golden wing at each heel |
+| longvow | gloves | ribbonvow | 2 | 1188 | with ink |
+| starchoker | neck | ribbonvow | 2 | 648 | with ink |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |
