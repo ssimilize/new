@@ -276,6 +276,14 @@ return {
 		["The treasure is at the end of the map. The map is behind you and gets longer."] = "El tesoro está al final del mapa. El mapa va detrás de ti y se hace más largo.",
 		["The Milky Way"] = "La Vía Láctea",
 		["It is milk. The mice have waited for this a long time, and have brought biscuits."] = "Es leche. Los ratones esperaron esto mucho tiempo y trajeron galletas.",
+		-- stillwet
+		["It Won't Stay Put"] = "No se queda quieta",
+		["Somebody climbs out of the puddle, runs once round you and jumps back in."] = "Alguien sale del charco, da una vuelta corriendo a tu alrededor y vuelve a saltar dentro.",
+		["Splat"] = "Plaf",
+		["A blot. By accident it looks like you. Then it gets up."] = "Un borrón. Por casualidad se parece a ti. Luego se levanta.",
+		["Coloured In"] = "A todo color",
+		["An empty page, and you are only a line. Then somebody dips the pen."] = "Una página vacía, y tú eres solo una línea. Entonces alguien moja la pluma.",
+		["COLOURED IN"] = "A TODO COLOR",
 	},
 	pt = {
 		-- surge
@@ -553,5 +561,13 @@ return {
 		["The treasure is at the end of the map. The map is behind you and gets longer."] = "O tesouro está no fim do mapa. O mapa fica atrás de você e só aumenta.",
 		["The Milky Way"] = "A Via Láctea",
 		["It is milk. The mice have waited for this a long time, and have brought biscuits."] = "É leite. Os ratos esperaram muito por isso e trouxeram biscoitos.",
+		-- stillwet
+		["It Won't Stay Put"] = "Não para quieta",
+		["Somebody climbs out of the puddle, runs once round you and jumps back in."] = "Alguém sai da poça, dá uma volta correndo ao seu redor e pula de volta para dentro.",
+		["Splat"] = "Ploft",
+		["A blot. By accident it looks like you. Then it gets up."] = "Um borrão. Por acaso, ele se parece com você. Aí ele se levanta.",
+		["Coloured In"] = "Tudo colorido",
+		["An empty page, and you are only a line. Then somebody dips the pen."] = "Uma página vazia, e você é só uma linha. Aí alguém molha a pena.",
+		["COLOURED IN"] = "TUDO COLORIDO",
 	},
 }
