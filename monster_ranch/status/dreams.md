@@ -8,3 +8,4 @@
 - Dream of the week (792c9646): on her own ranch, `shared/Weekly`, lamps of friends; 4 pure specs green, server and client specs wait. Not seen.
 - Open: `Leaderboards.Of(key, users)` in core/server/Adapters (lead), else only friends here or in the top 100 have a lamp.
 - In my line: plush seek, lining, pals, hands; dreams/rooms; dreams/client, plush/client, night/server, night/client; night/kit, night/night; the tour.
+- 2026-12-24T20:34:10Z doing: dreams: dream of the week, night at friends' bells, way 11 in Plush are written and committed; server/client specs and four pictures wait in the queue
