@@ -1,7 +1,8 @@
 # Review `thumbs`: everything one can press, drag or read
 
 Read on 24 Dec 2026, files as they lay in the folder. Nothing was run: no probe, no specs, no Studio. "Unproven" stands where the
-answer lies in the engine or where I did not follow the path to its end. Findings 1, 2 and 8 meet only players with a pad; 3 meets everybody.
+answer lies in the engine or where I did not follow the path to its end. Findings 1 and 2 meet only players with a pad, 8 also the mouse wheel; 3 meets everybody.
+Not read, or only searched for input: chain, village, stowaway, jelly, the inside of the studio's pages, the story after the first minute.
 
 ## Findings, the worst first
 

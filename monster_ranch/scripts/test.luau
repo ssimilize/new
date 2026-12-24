@@ -1,7 +1,8 @@
 --!strict
 --[[
 	Spec runner. From the game root:
-		lune run scripts/test                      every spec
+		lune run scripts/test                      every spec of the game that ships (content/Release.luau)
+		lune run scripts/test -- --all             the ones of the other game in this tree as well
 		lune run scripts/test -- seesaw pets core  these systems; core = packages/ and core/
 		lune run scripts/test -- --jobs 3          how many processes at once (default half the cores; two beside the queue)
 		lune run scripts/test -- Laws flight/judge single spec files by name; their path does as well
@@ -23,6 +24,7 @@ local serde = require("@lune/serde")
 local task = require("@lune/task")
 
 local Json = require("./lib/json")
+local Release = require("../content/Release")
 local Tools = require("./lib/tools")
 
 local TIMEOUT = 180 -- --limit changes it
@@ -36,7 +38,7 @@ local ids: { string } = {}
 local alone = process.env.SLOT_HELD == nil
 local ROOM = 2.5 -- GB
 local jobs = if alone then math.min(2, Tools.cores()) else math.max(1, math.floor(Tools.cores() / 2))
-local trace = false
+local trace, all = false, false
 do
 	local args = process.args
 	local i = 1
@@ -49,6 +51,8 @@ do
 			i += 1
 		elseif args[i] == "--trace" then
 			trace = true
+		elseif args[i] == "--all" then
+			all = true
 		elseif args[i] ~= "--" then
 			table.insert(ids, args[i])
 		end
@@ -110,8 +114,17 @@ end
 
 local files: { string } = {}
 if #ids == 0 then
-	for _, dir in { "packages", "core", "systems" } do
-		findSpecs(dir, files)
+	findSpecs("packages", files)
+	findSpecs("core", files)
+	for _, system in fs.readDir("systems") do
+		local name = string.gsub("_" .. system, "_(%w)", string.upper)
+		local other = false -- of the game that is switched off
+		for set, names in Release.Only do
+			other = other or set ~= Release.Set and table.find(names, name) ~= nil
+		end
+		if all or not other then
+			findSpecs("systems/" .. system, files)
+		end
 	end
 	if #files == 0 then
 		fail("", "discover", "no spec files found")
