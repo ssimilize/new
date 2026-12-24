@@ -30,6 +30,9 @@
 				"Caps": {
 					"$path": "systems/caps/src/shared"
 				},
+				"Burrow": {
+					"$path": "systems/burrow/src/shared"
+				},
 				"Chain": {
 					"$path": "systems/chain/src/shared"
 				},
