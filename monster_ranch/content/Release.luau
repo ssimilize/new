@@ -1,14 +1,85 @@
 --!strict
 --[[
 	Release: which systems are switched off in this build. Both boot scripts start every folder under
-	systems/ except the names listed here (the system's Name in PascalCase), so an unfinished system
+	systems/ except the names listed in Off (the system's Name in PascalCase), so an unfinished system
 	can be merged without players seeing it.
 
-		return { Off = { Market = true } }
+	Two games live in this tree until the new one replaces the old: Set = "sky" (jump through nine worlds) or "wild"
+	(the open world, design/wild). Off holds the systems of the other one. A folder in neither list runs in both.
+
+		Release.choose("wild")      fills Off again, in place (specs; the game itself only reads Set)
 ]]
 
-local Off: { [string]: boolean } = {
-	Shop = true, -- Robux: the owner decides when, and makes the products first (content/Shop.luau)
+local Set = "sky" -- change this word to play the new game
+
+local CLOSED = {
+	"Shop", -- Robux: the owner decides when, and makes the products first (content/Shop.luau)
 }
 
-return { Off = Off }
+local ONLY: { [string]: { string } } = {
+	-- The old game, and what still needs its Pets or Worlds. A system that is moved over leaves this list.
+	sky = {
+		"Band",
+		"Decor",
+		"Eggs",
+		"Flight",
+		"HeroStudio",
+		"Milestones",
+		"Opening",
+		"Pets",
+		"Postcards",
+		"Ranch",
+		"Rides",
+		"Season",
+		"Seesaw",
+		"Shop",
+		"Starbirth",
+		"Together",
+		"Toys",
+		"Worlds",
+	},
+	wild = {
+		"Bag",
+		"Big",
+		"Dreams",
+		"Folk",
+		"Friends",
+		"Hills",
+		"Hold",
+		"Home",
+		"Hud",
+		"Land",
+		"Leap",
+		"Mount",
+		"Nests",
+		"Powers",
+		"Ring",
+		"Story",
+		"Tasks",
+		"Wild",
+		"Work",
+	},
+}
+
+local Off: { [string]: boolean } = {}
+local Release = { Set = Set, Only = ONLY, Off = Off }
+
+function Release.choose(set: string)
+	assert(ONLY[set], "no such set: " .. set)
+	Release.Set = set
+	table.clear(Off)
+	for _, name in CLOSED do
+		Off[name] = true
+	end
+	for other, names in ONLY do
+		if other ~= set then
+			for _, name in names do
+				Off[name] = true
+			end
+		end
+	end
+end
+
+Release.choose(Set)
+
+return Release
