@@ -4,6 +4,8 @@
 	Attributes of Workspace on the client:
 	  Film       "<line> <clip>"   starts a clip: 1 the baby, 2 she becomes a teen, 3 she becomes an adult; 4, 5 and 6 go on
 	             with the tricks of the three for which there was no time left (a recording ends at 30 s)
+	             "row mochibun:1 inklet:1 / mochibun:2"   many pets for one picture, a row for each stroke, the first in front;
+	             FilmState is "row" when all have their full bodies, FilmGo = true ends it
 	  FilmState  "ready", "runs" or "done"
 	  FilmSays   what is played right now
 	  FilmLeft   how many tricks of this form have not been shown yet
@@ -271,20 +273,24 @@ for form = 1, 3 do
 	end
 end
 
-function Film.Play(line: string, clip: number)
-	Workspace:SetAttribute("FilmState", "runs")
+-- Where the film plays: the round open grass of the plot, turned so that the sun is on her face.
+local function spot(): CFrame
 	local function number(name: string, usual: number): number
 		local value = Workspace:GetAttribute(name)
 		return if type(value) == "number" then value else usual
 	end
 	local first = CFrame.lookAt(SPAWN, LOOK) * CFrame.new(number("FilmX", -20), 0, number("FilmZ", -43))
-	local at = Sky.plot(1)
+	return Sky.plot(1)
 		* first
 		* CFrame.Angles(
 			0,
 			math.rad(number("FilmTurn", if Lighting.ClockTime < 13 then -12 else 150)) + math.pi,
 			0
 		)
+end
+
+-- Nothing but the world in the picture. Returns what brings the buttons back.
+local function alone(): () -> ()
 	local hidden = {}
 	for _, gui in Players.LocalPlayer:WaitForChild("PlayerGui"):GetChildren() do
 		if gui:IsA("LayerCollector") and gui.Enabled then
@@ -293,6 +299,86 @@ function Film.Play(line: string, clip: number)
 	end
 	local mole = ctx:Get("Ranch"):_parts().odd.things.mole
 	mole.goal, mole.wait = 0, 1e9 -- he pops up beside whoever stands still
+	return function()
+		for gui in hidden do
+			gui.Enabled = true
+		end
+	end
+end
+
+local TALL = { 2.6, 4.2, 6, 8 } -- studs, by row
+
+function Film.Row(text: string)
+	Workspace:SetAttribute("FilmState", "runs")
+	local at, back = spot(), alone()
+	ctx.UI.Hud:Only("Film", {})
+	stand(at * CFrame.new(0, 0, 40))
+	local pets, wide, deep, high = {}, 0, 0, 0
+	for r, row in string.split(text, "/") do
+		local names = {}
+		for line, form in string.gmatch(row, "(%w+):(%d)") do
+			table.insert(names, { line = line, form = tonumber(form) :: number })
+		end
+		local tall = TALL[math.min(r, #TALL)]
+		for i, one in names do
+			local pet = ctx.Critters.New({
+				line = one.line,
+				form = one.form,
+				size = tall,
+				own = true,
+				still = true,
+				detail = "full",
+			})
+			local x = (i - (#names + 1) / 2) * tall * 1.02
+			pet:Place(at * CFrame.new(x, 0, deep) * CFrame.Angles(0, -x * 0.018, 0))
+			table.insert(pets, pet)
+		end
+		wide, high = math.max(wide, #names * tall * 1.02), math.max(high, tall)
+		deep += tall * 1.05
+	end
+	local uncover = clear(at, 30)
+	local film = ctx.Stage.Camera:Take({
+		name = "Film",
+		priority = 90,
+		blend = 0,
+		step = function()
+			local size = Workspace.CurrentCamera.ViewportSize
+			local broad = math.tan(math.rad(18)) * size.X / math.max(size.Y, 1)
+			local far = wide / 2 / 0.95 / broad
+			local goal = at * V(0, high * 0.62, deep * 0.4)
+			return CFrame.lookAt(at * V(0, high * 0.62 + far * 0.15, deep * 0.4 - far), goal), 36
+		end,
+	})
+	local till = os.clock() + 45
+	repeat
+		task.wait(0.2)
+		local ready = true
+		for _, pet in pets do
+			ready = ready and pet.mesh ~= nil and not pet.light
+		end
+	until ready or os.clock() > till
+	for _, pet in pets do
+		pet:LookAt(Workspace.CurrentCamera.CFrame.Position)
+	end
+	task.wait(1)
+	Workspace:SetAttribute("FilmState", "row")
+	till = os.clock() + 240
+	repeat
+		task.wait(0.1)
+	until Workspace:GetAttribute("FilmGo") or os.clock() > till
+	Workspace:SetAttribute("FilmGo", nil)
+	film:Release(0)
+	uncover()
+	for _, pet in pets do
+		pet:Destroy()
+	end
+	back()
+	ctx.UI.Hud:Only("Film", nil)
+end
+
+function Film.Play(line: string, clip: number)
+	Workspace:SetAttribute("FilmState", "runs")
+	local at, show = spot(), alone()
 	eye.wide, eye.lens, eye.at = 1.15, 42, nil
 	stand(
 		at
@@ -364,9 +450,7 @@ function Film.Play(line: string, clip: number)
 	film:Release(0)
 	back()
 	pet:Destroy()
-	for gui in hidden do
-		gui.Enabled = true
-	end
+	show()
 	ctx.UI.Hud:Only("Film", nil)
 end
 
@@ -396,7 +480,10 @@ function Film.Start()
 			if type(order) == "string" and order ~= "" then
 				Workspace:SetAttribute("Film", "")
 				local line, clip = string.match(order, "^(%S+) (%d)$")
-				if line then
+				local row = string.match(order, "^row (.+)$")
+				if row then
+					Film.Row(row)
+				elseif line then
 					Film.Play(line, tonumber(clip) :: number)
 				end
 				Workspace:SetAttribute("FilmState", "ready")
