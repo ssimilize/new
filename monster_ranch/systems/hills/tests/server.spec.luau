@@ -467,5 +467,33 @@ return function(t)
 			expect(w.Hills:Friend(p, "toon")).toBe(true)
 			expect(w.Big:Pool(p)).toBe(pool + 1)
 		end)
+
+		it(
+			"always hears its chord: near the gong the gong is its own, and while another is awake it waits",
+			function()
+				local w, h = world(1)
+				local p = w.players[1]
+				w.Story:AddHeart(p, "toon", 120, "test")
+				w.at[p].x, w.at[p].z = row.x + 150, row.z
+				local at = w.Hills:Next().at
+				h:Advance(at - h.kernel.Clock.Unix() - 300) -- five minutes before
+				h:Call(p, "Hills.Call", { land = "toon" })
+				expect(w.Hills:Awake()).toBe(nil)
+				expect(h.kernel.State:GlobalRoot("Hills").waits).toEqual({ row.key })
+				h:Advance(302)
+				expect(w.Hills:Awake().key).toBe(row.key)
+				expect(w.Hills:Awake().called).toBe(true)
+				expect(h.kernel.State:GlobalRoot("Hills").waits).toBe(false)
+				-- Another one is up: it waits until that one lies down.
+				h:Advance(Config.ITCH + 60)
+				expect(w.Hills:Awake()).toBe(nil)
+				expect(w.Hills:Wake("g_plush_1")).toBe(true)
+				w.at[p].x, w.at[p].z = row.x + 150, row.z
+				h:Call(p, "Hills.Call", { land = "toon" })
+				expect(w.Hills:Awake().key).toBe("g_plush_1")
+				h:Advance(Config.ITCH + 60)
+				expect(w.Hills:Awake() and w.Hills:Awake().key).toBe(row.key)
+			end
+		)
 	end)
 end

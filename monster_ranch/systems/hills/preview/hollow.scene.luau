@@ -1,4 +1,17 @@
 -- The nine Hollows: each as one comes in, and with everything in it awake. python tools/shot.py hills/hollow --strip 2 --size 960x540
+local V = Vector3.new
+-- What is only in the finished ones.
+local VIEWS = {
+	g_toon_1 = {
+		{ "down the shaft", V(0, 13, -14), V(0, -112, -26), 70 },
+		{ "the slipper", V(-17, 9, 40), V(-41, 4, 26), 64 },
+	},
+	g_toon_2 = {
+		{ "up her ear", V(9, 4, -4), V(-1, 60, -21), 80 },
+		{ "down from the daisy", V(9, 99, -12), V(-1, 60, -21), 80 },
+	},
+}
+
 return function(s)
 	s:Play({ systems = {}, clients = { "world_toon", "world_plush", "world_jelly", "hills" } })
 	local Hills = game:GetService("ReplicatedStorage").Systems.Hills
@@ -68,10 +81,8 @@ return function(s)
 		cave.lit = ctx:Now()
 		cave:Step(ctx:Now(), {}, 100)
 		look(row.name .. ", awake", Vector3.new(20, 14, 22), Vector3.new(-10, 9, -30), 78)
-		if Hollow.DENS[row.key] then
-			-- What is only in this one: down the shaft, and the little one at its slipper.
-			look(row.name .. ", down the shaft", Vector3.new(0, 13, -14), Vector3.new(0, -112, -26), 70)
-			look(row.name .. ", the slipper", Vector3.new(-17, 9, 40), Vector3.new(-41, 4, 26), 64)
+		for _, view in VIEWS[row.key] or {} do
+			look(row.name .. ", " .. view[1], view[2], view[3], view[4])
 		end
 		kitten:Destroy()
 		cave:Destroy()

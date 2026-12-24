@@ -52,6 +52,8 @@ round one embarrassed kitten, give its Big back, and it lies down again.
   `Thanks`; action `Shy`; global `hollow`; session `hollow shy`; profile `helped friends owed egg`.
 
 - **In Bolster's Hollow one falls into his heart on purpose**: 112 studs down, it throws her back over the rim in two beats. Nobody can be stuck there.
+- **In Posy's Hollow it is always spring** (`shared/Bloom`, `client/Posy`): a flower comes up at every step, Dib the bee wakes the eight that sleep, and the leaves of the vine throw one a note higher each time, up into the tip of her ear. Whoever rings the bell there wakes them all.
+- **A finished Hollow** is a row in `Hollow.DENS` (its numbers) and in `Cave`'s `DENS` (its life), `den = true` in `Rooms`, and a kit with a prefix of its own.
 - **Lamps go out by themselves and Fluff lights the darkest**; a kitten that touches one helps. All seven burning: his heart beats faster, the picture shines.
   Only on the own screen: nothing to win, nothing for the server.
 
@@ -70,6 +72,6 @@ the Hollow in two minutes, without a slot. Light only roughly.
   ring or holds something when the time is over gives them back afterwards. The door of the Hollow stays a mouse hole: first in is who makes himself small.
 - **It rains after every gong** (`design/wild/CLOUDS.md`): 90 s after a Hill got up its own weather (`coat` in its row) lies over the land for 240 s. It asks
   `Clouds:Rain`; a weather a player has just made there stays. A Hill that was called rains as well.
-- **The chord is played with bodies, not with a button:** three stones, small, large, very large; each sounds under the body that fits it and shines for 40 s. Alone one changes twice.
+- **The chord is played with bodies, not with a button:** three stones, small, large, very large; each sounds under the body that fits it and shines for 40 s. Alone one changes twice. It never says no: while another Hill is awake, somebody is in a Hollow or the gong is near, it waits, its stones shine, and the next free moment or the next gong is its own (`global.waits`).
 - **Nine Hills in the first release,** three a land; the plush ones shake themselves (`Event.shakes`): hold on, a neighbour holds you.
 - **How many hearts call it** is the story's word (`Story:Needed`); until that exists, `CHORD` = 10.

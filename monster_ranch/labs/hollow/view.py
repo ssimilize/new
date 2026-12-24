@@ -128,23 +128,61 @@ if __name__ == "__main__":
     AA = 2 if what == "sheet" else 1
     out = sys.argv[3] if len(sys.argv) > 3 else f"build/shots/hollow_{what}.jpg"
     if what == "sheet":
-        names = [n for n in sorted(data) if n[0] != "." and n.split("/")[1] not in ("shell", "ribs", "spine", "lights", "floor1", "floor2", "seams", "rim", "shaft", "scarf", "door", "picture")]
+        names = [n for n in sorted(data) if n[0] != "." and n.split("/")[1] not in ("shell", "ribs", "spine", "lights", "petals1", "petals2", "veins", "ear", "moss", "brook", "bridge", "vine", "floor1", "floor2", "seams", "rim", "shaft", "scarf", "door", "picture")]
         pics = []
         for n in names:
             s = Scene(data)
             s.put(n)
-            p = np.concatenate([x[0].reshape(-1, 3) for x in s.parts])
+            p = np.concatenate([x[0].reshape(-1, 3) for x in s.parts + s.late])
             lo, hi = p.min(0), p.max(0)
             mid, size = (lo + hi) / 2, np.linalg.norm(hi - lo)
             eye = mid + np.array([0.45, 0.38, 1.0]) * size * 1.35
             light = [(mid + np.array([-1, 1.4, 1.2]) * size, (1.5, 1.4, 1.25), size * 5)]
             pics.append(s.shot(eye, mid, 36, light, (0.6, 0.6, 0.7), 320, 320, (0.75, 0.8, 0.85)))
         paste(pics, 6, out)
+    elif what == "bloom":
+        den, floor = data[".den"], data[".floor"]
+        s = Scene(data)
+        y = lambda x, z: floor.get(f"{round(x / 2) * 2} {round(z / 2) * 2}", 0)
+        for n in ("petals1", "petals2", "veins", "ear", "moss", "brook", "bridge", "vine"):
+            s.put("bloom/" + n)
+        s.put("hollow/door", (0, 0, 55), turn(180), 1.4)
+        s.put("bloom/moon", (0, 109, -20), turn(0, 90))
+        s.put("bloom/bell", (3, 104, -16))
+        for d in den["decks"]:
+            s.put("bloom/crown" if d.get("top") else "bloom/leaf", (d["x"], d["y"], d["z"]), turn(d["turn"]))
+        lights = [((0, 100, -20), (1.3, 1.1, 1.5), 45), ((0, 60, -20), (1.5, 0.9, 1.0), 50), ((0, 30, -20), (1.6, 1.3, 0.95), 75), ((0, 26, 26), (1.0, 0.85, 0.7), 70), ((0, 8, 54), (0.8, 0.75, 0.6), 50)]
+        for i, (name, x, z, a, k) in enumerate(den["Lost"]):
+            s.put(name + ("_open" if i % 2 == 0 else ""), (x, y(x, z), z), turn(a), k)
+            if i % 2 == 0:
+                lights.append(((x, y(x, z) + 9, z), (0.9, 0.7, 0.4), 24))
+        for name, x, z, a, k in den["Crumbs"]:
+            s.put(name, (x, y(x, z) - 0.15, z), turn(a), k)
+        for i, t in enumerate(den["THROWS"]):
+            s.put(f"bloom/toadstool{i % 2 + 1}", (t["x"], y(t["x"], t["z"]) * 0.5, t["z"]), turn(t["turn"]), t["r"] / 7.2)
+        h = den["HOME"]
+        s.put("bloom/acorn", (h["x"], y(h["x"], h["z"]), h["z"]), turn(h["turn"]), h["scale"])
+        s.put("bloom/bee", (-9, 9, 31), turn(20), 1.2)
+        for side in (-1, 1):
+            s.put("bloom/wing", (-9 + side * 1.2, 10.2, 31), turn(0 if side > 0 else 180, 0, 25), 1.2)
+        for i in range(18):
+            z = 44 - i * 3.3
+            x = 3 * math.sin(i * 0.5) + (1.2 if i % 2 else -1.2)
+            s.put(f"bloom/sprout{i % 3 + 1}", (x, y(x, z), z), turn(i * 50))
+        e = lambda *a: s.shot(*a, lights, (0.62, 0.52, 0.56))
+        paste([
+            e((0, 11, 48), (0, 15, -40), 74),
+            e((24, 15, 12), (-14, 8, -26), 78),
+            e((9, 4, -4), (-1, 60, -21), 80),
+            e((8, 97, -13), (-1, 60, -21), 80),
+            e((-16, 7, 22), (-24, 5, 45), 60),
+            e((-7, 96.5, -13), (1, 105, -21), 80),
+        ], 2, out)
     else:
         den, floor = data[".den"], data[".floor"]
         s = Scene(data)
         y = lambda x, z: floor.get(f"{round(x / 2) * 2} {round(z / 2) * 2}", 0)
-        for n in ("shell", "ribs", "spine", "lights", "floor1", "floor2", "seams", "rim", "shaft", "scarf"):
+        for n in ("shell", "ribs", "spine", "lights", "petals1", "petals2", "veins", "ear", "moss", "brook", "bridge", "vine", "floor1", "floor2", "seams", "rim", "shaft", "scarf"):
             s.put("bolster/" + n)
         s.put("hollow/door", (0, 0, 55), turn(180), 1.4)
         s.put("hollow/picture", (0, 19, -50), turn(0, 8))

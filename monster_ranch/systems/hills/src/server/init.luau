@@ -6,7 +6,7 @@
 	Global    next = unix of the gong, coming = key it will wake,
 	          awake = false | what Event.new says (`see`) and hands = { [u<id>] = true }: who pulls just now
 	          hollow = false | { key, till }: the door in its flank is open; shut five seconds before the next one wakes
-	          waits = false | key: it has heard its chord and turns over as soon as nobody is in a Hollow
+	          waits = false | { key }: these have heard their chord and get up as soon as it is their turn, at the latest with the next gong
 	Session   hollow = false | key of the Hill she is under, shy = { [n] = true }: whom she has met there
 	Hears     nothing: it asks Mount and Big five times a second, and only while one is awake
 
@@ -64,6 +64,7 @@ local last = 0
 local slept: { [string]: number } = {} -- when each one was awake last
 local wrings: any = nil -- { row, at }: when the one that got up wrings out its cloud
 local turning: any = nil -- { key, at }: it turns over for one player
+local heard: { string } = {} -- whoever has heard its chord and not had its turn yet, in that order
 local stats = { ms = 0, most = 0, steps = 0 }
 local planned, chosen = 0, false -- the how manieth gong comes next; has it been settled which one it wakes
 local giants: any = nil -- { till, who = { [player] = true } }: who is as large as he likes for the picture
@@ -374,6 +375,12 @@ end
 
 -- ─── While it is awake ───────────────────────────────────────────────────────────────
 
+-- Which stones go on shining.
+local function waits()
+	ctx:Global().waits = if heard[1] then table.clone(heard) else false
+	ctx:DirtyGlobal("waits")
+end
+
 function Hills:Wake(key: string, called: boolean?): boolean
 	local row = Config.ByKey[key]
 	if not row or event then
@@ -384,6 +391,11 @@ function Hills:Wake(key: string, called: boolean?): boolean
 	woke = now
 	event = Event.new(row, now, ctx.Rng, called)
 	event.see.hands, event.paid = {}, {}
+	local mine = table.find(heard, key)
+	if mine then
+		table.remove(heard, mine)
+		waits()
+	end
 	told, last = {}, now
 	for _, me in folk do
 		me.tap, me.pull = 0, 0
@@ -525,27 +537,35 @@ local function gong()
 	if global.hollow and now >= global.hollow.till then
 		shut()
 	end
-	if turning and now >= turning.at and free(now) then
-		-- Waited so long that the gong is near: then the gong it is, and this one hears it.
-		if turning.called and global.next - now < Config.CALL_LAST then
-			global.coming, chosen = turning.key, true
-			ctx:DirtyGlobal("coming")
-		elseif marvel:Free(now, LONG) > now then
+	local first = heard[1]
+	-- One at a time: while one is awake, whoever has been called keeps on listening.
+	if turning and not event then
+		if now >= turning.at and free(now) then
 			turning.at = marvel:Free(now, LONG)
-			return
-		else
-			Hills:Wake(turning.key, true)
+			if turning.at <= now then
+				local key = turning.key
+				turning = nil
+				Hills:Wake(key, true)
+			end
 		end
-		turning = nil
-		global.waits = false
-		ctx:DirtyGlobal("waits")
+	elseif first and not event and global.next - now < Config.CALL_LAST then
+		-- The gong is near: then this gong is hers, unless it is settled already.
+		if not chosen then
+			chosen = true
+			if global.coming ~= first then
+				global.coming = first
+				ctx:DirtyGlobal("coming")
+			end
+		end
+	elseif first and not event and free(now) and marvel:Free(now, LONG) <= now then
+		Hills:Wake(first, true)
 	end
 	if not chosen and global.next - now < Config.WARN + 5 then -- before it sleeps badly
 		chosen = true
 		choose()
 	end
 	if now >= global.next and not event then -- one that is still awake is not talked over: the gong comes after it
-		Hills:Wake(global.coming)
+		Hills:Wake(global.coming, table.find(heard, global.coming) ~= nil)
 		plan(now)
 	end
 end
@@ -586,23 +606,17 @@ local function call(player: any, land: string)
 	end
 	if not row or Story:Hearts(player, land) < needed(player, land) then
 		ctx:Fail("You do not know its chord yet.")
-	elseif event or turning then
+	elseif event and event.row == row then
 		ctx:Fail("Somebody is awake already.")
-	elseif ctx:Global().next - ctx:Exact() < Config.CALL_LAST then
-		ctx:Fail("The gong is about to sound.")
-	elseif marvel:Free(ctx:Exact(), LONG) > ctx:Exact() then
-		ctx:Fail("The land is up to something.")
 	elseif not Mount:Near(player, row.x, row.z, Config.CALL_FROM) then
 		ctx:Fail("It cannot hear you from here.")
 	end
-	-- It has heard. As long as somebody is under another Hill it waits, ten minutes at most; the stones go on shining.
-	turning = { key = row.key, at = ctx:Exact(), called = true }
-	if free(turning.at) then
-		turning = nil
-		Hills:Wake(row.key, true)
-	else
-		ctx:Global().waits = row.key
-		ctx:DirtyGlobal("waits")
+	-- It always hears. While another one is awake, somebody is still in a Hollow or the land is up to something, it waits for its turn and
+	-- the stones go on shining.
+	if not table.find(heard, row.key) then
+		table.insert(heard, row.key)
+		waits()
+		gong()
 	end
 end
 
@@ -615,7 +629,7 @@ function Hills.Init(context)
 	Big, Land, Mount = ctx:GetSystem("Big"), ctx:GetSystem("Land"), ctx:GetSystem("Mount")
 	Friends, Hold = ctx:GetSystem("Friends"), ctx:GetSystem("Hold")
 	Bag, Story, Nests = ctx:GetSystem("Bag"), ctx:GetSystem("Story"), ctx:GetSystem("Nests")
-	event, turning, folk, told, slept = nil, nil, {}, {}, {}
+	event, turning, heard, folk, told, slept = nil, nil, {}, {}, {}, {}
 	stats = { ms = 0, most = 0, steps = 0 }
 	local global = ctx:Global()
 	global.awake, global.hollow, global.waits = false, false, false

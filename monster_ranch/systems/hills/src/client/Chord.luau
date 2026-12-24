@@ -4,7 +4,7 @@
 	changes the body twice, two friends share it. As long as the land does not trust one enough the stones are only stones.
 
 		Chord.new(ctx, row) -> chord          row of a friend
-		chord:Step(now, ready, heard)         ready = it may be called just now; heard = it waits until nobody is in a Hollow
+		chord:Step(now, ready, heard)         ready = it may be called just now; heard = it waits for its turn
 		chord:Destroy()
 ]]
 
@@ -94,6 +94,10 @@ function Chord:Step(now: number, ready: boolean, heard: boolean)
 		return
 	end
 	local Stage, all = self.ctx.Stage, true
+	if heard and not self.heard then -- half asleep it answers: it comes, only not at once
+		Stage.Sound:Voice(self.row.line, "yawn", { kg = 4000, volume = 0.8 })
+	end
+	self.heard = heard
 	for i, stone in self.stones do
 		local on = self:_on(i)
 		if on and not stone.on then

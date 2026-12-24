@@ -62,7 +62,7 @@ local Config = {
 	CALL_FROM = 200,
 	RAIN = { after = 90, long = 240, ahead = 20 }, -- so long after it got up it wrings out a cloud of its own weather (design/wild/CLOUDS.md)
 	STONES = { { -34, 152 }, { -8, 166 }, { 40, 168 } }, -- its chord, in its own frame: for a kitten, a horse, a house
-	CALL_LAST = 720, -- nobody is called when the gong is so near: the longest event and a Hollow fit in
+	CALL_LAST = 720, -- the gong is so near that whoever is called now gets up with it: before it no event and Hollow fit in
 	SNORE = 20, -- so long before the Hollow shuts it snores louder and louder
 }
 

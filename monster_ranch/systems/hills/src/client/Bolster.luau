@@ -13,6 +13,7 @@
 
 local Hills = game:GetService("ReplicatedStorage").Systems.Hills
 local Den = require(Hills.Den)
+local Inside = require(script.Parent.Inside)
 
 local Bolster = {}
 Bolster.__index = Bolster
@@ -25,18 +26,7 @@ local BREATH, BEAT = 5.2, 1.25
 local BURNS = 52 -- seconds until a lamp has gone out
 local MOTES = 16
 local HOP, STRIDE = 0.4, 3.4 -- seconds and studs of one hop
-local WARM = Color3.fromRGB(255, 190, 110)
 local sin, cos, clamp = math.sin, math.cos, math.clamp
-
-local function lamp(parent: Instance, at: Vector3, range: number, colour: Color3): PointLight
-	local part = Instance.new("Attachment")
-	part.WorldPosition = at
-	part.Parent = parent
-	local light = Instance.new("PointLight")
-	light.Range, light.Color, light.Brightness, light.Shadows = range, colour, 0, false
-	light.Parent = part
-	return light
-end
 
 function Bolster.new(cave: any): any
 	local ctx, frame = cave.ctx, cave.frame
@@ -67,18 +57,12 @@ function Bolster.new(cave: any): any
 	end
 	self.heart = alive("heart", C(WELL.x, 3 - WELL.deep, WELL.z + 1))
 
-	-- One part holds all the lamps: they are only light.
-	local holder = Instance.new("Part")
-	holder.Name = "HollowLamps"
-	holder.Size, holder.CFrame, holder.Transparency = Vector3.one, frame, 1
-	holder.Anchored, holder.CanCollide, holder.CanQuery, holder.CanTouch = true, false, false, false
-	holder.CastShadow = false
-	holder.Parent = workspace
+	local holder = Inside.holder(frame)
 	table.insert(self.own, holder)
 	self.deep = {
-		lamp(holder, frame * Vector3.new(WELL.x, -92, WELL.z), 60, Color3.fromRGB(255, 110, 110)),
-		lamp(holder, frame * Vector3.new(WELL.x, -40, WELL.z), 60, Color3.fromRGB(255, 140, 110)),
-		lamp(holder, frame * Vector3.new(WELL.x, 6, WELL.z), 60, Color3.fromRGB(255, 170, 110)),
+		Inside.lamp(holder, frame * Vector3.new(WELL.x, -92, WELL.z), 60, Color3.fromRGB(255, 110, 110)),
+		Inside.lamp(holder, frame * Vector3.new(WELL.x, -40, WELL.z), 60, Color3.fromRGB(255, 140, 110)),
+		Inside.lamp(holder, frame * Vector3.new(WELL.x, 6, WELL.z), 60, Color3.fromRGB(255, 170, 110)),
 	}
 
 	for i, row in Den.Lost do
@@ -87,7 +71,7 @@ function Bolster.new(cave: any): any
 			thing = cave:_put(row[1], at * A(0, math.rad(row[4]), 0), { scale = row[5] }),
 			x = row[2],
 			z = row[3],
-			light = lamp(holder, frame * (at.Position + Vector3.new(0, 5, 0)), 26, WARM),
+			light = Inside.lamp(holder, frame * (at.Position + Vector3.new(0, 5, 0)), 26, Inside.warm),
 			level = if i % 3 == 0 then 0.8 else 0, -- some still burn when one comes in: so one sees what the others are for
 			shown = -1,
 		})
@@ -119,18 +103,12 @@ function Bolster.new(cave: any): any
 		table.insert(self.own, thread)
 	end
 	for i = 1, MOTES do
-		local mote = Instance.new("Part")
-		mote.Name = "HollowMote"
-		mote.Shape, mote.Size = Enum.PartType.Ball, Vector3.one * (0.35 + i % 4 * 0.12)
-		mote.Material = Enum.Material.Neon
-		mote.Color = ({
-			Color3.fromRGB(255, 214, 120),
-			Color3.fromRGB(255, 160, 140),
-			Color3.fromRGB(255, 240, 200),
-		})[i % 3 + 1]
-		mote.Anchored, mote.CanCollide, mote.CanQuery, mote.CanTouch = true, false, false, false
-		mote.CastShadow = false
-		mote.Parent = workspace
+		local mote = Inside.part(
+			"HollowMote",
+			Enum.PartType.Ball,
+			Vector3.one * (0.35 + i % 4 * 0.12),
+			({ Color3.fromRGB(255, 214, 120), Color3.fromRGB(255, 160, 140), Color3.fromRGB(255, 240, 200) })[i % 3 + 1]
+		)
 		table.insert(self.own, mote)
 		self.motes[i] = { part = mote, share = i / MOTES, a = i * 2.4, wide = 0.25 + i % 5 * 0.13 }
 	end
@@ -153,25 +131,6 @@ function Bolster.new(cave: any): any
 		met = -99,
 	}
 	return self
-end
-
--- How bright the Neon of a thing is. The pieces come and go with the real mesh, so they are asked for each time; only when it changes.
-local function shine(one: any, level: number)
-	local step = math.floor(level * 24 + 0.5) / 24
-	if one.shown == step and one.count == #one.thing:GetChildren() then
-		return
-	end
-	one.shown, one.count = step, #one.thing:GetChildren()
-	local tint = Color3.fromRGB(96, 74, 104):Lerp(Color3.new(1, 1, 1), step)
-	local function on(part: Instance)
-		if part:IsA("BasePart") and part.Material == Enum.Material.Neon then
-			part.Color = tint
-		end
-	end
-	on(one.thing)
-	for _, part in one.thing:GetDescendants() do
-		on(part)
-	end
 end
 
 function Bolster:_light(one: any, mine: boolean?)
@@ -360,11 +319,11 @@ function Bolster:Step(now: number, at: Vector3)
 	self.deep[2].Brightness = 0.8 + 1.7 * beat
 	self.deep[3].Brightness = 0.7 + 1.1 * beat
 	self.string = self.string or { thing = self.lights, shown = -1 }
-	shine(self.string, 0.72 + 0.28 * beat)
+	Inside.shine(self.string, 0.72 + 0.28 * beat)
 
 	for _, one in self.hung do
 		-- The beat climbs the shaft: the deepest ones have it first.
-		shine(one, 0.62 + 0.38 * math.max(Den.beat(self.pulse - (one.y + 100) / 500), kick))
+		Inside.shine(one, 0.62 + 0.38 * math.max(Den.beat(self.pulse - (one.y + 100) / 500), kick))
 	end
 	for _, one in self.lamps do
 		one.level = math.max(0, one.level - dt / BURNS)
@@ -375,7 +334,7 @@ function Bolster:Step(now: number, at: Vector3)
 			one.level = 1
 		end
 		local bright = math.min(1, one.level * 1.6)
-		shine(one, bright)
+		Inside.shine(one, bright)
 		one.light.Enabled = bright > 0.03
 		one.light.Brightness = 1.7 * bright
 	end

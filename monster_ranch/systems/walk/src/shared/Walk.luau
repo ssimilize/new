@@ -20,7 +20,7 @@
 		Walk.feet(row, now, ground) -> { { x, y, z, up } }      four; up = 0 on the ground to 1
 ]]
 
-local Feel = require(game:GetService("ReplicatedStorage").Systems.Mount.Config)
+local Toss = require(game:GetService("ReplicatedStorage").Systems.Hills.Toss) :: any
 local Line = require(script.Parent.Line)
 
 export type Row = { path: string, at: number, set: { { number } }, sewn: { string }? }
@@ -207,23 +207,9 @@ function Walk.room(where: () -> CFrame?, ground: Ground): any
 	}
 end
 
--- The same sums as Mount's Motion, coarser: how long until she comes down at that height, and how much the air takes meanwhile.
 function Walk.toss(size: number, dx: number, dz: number, up: number): (number, number, number)
-	local feel = Feel.FEEL[size + 1]
-	local vy, y, t = 158, 0, 0
-	local v = vy
-	while t < 3 and (v > 0 or y > up) do
-		local g = Feel.GRAVITY * (if v < 0 then Feel.DROP elseif v < feel.jump * 1.02 then Feel.CUT else 1)
-		v = math.max(v - g / 60, -feel.fall)
-		y += v / 60
-		t += 1 / 60
-	end
-	local far = math.sqrt(dx * dx + dz * dz)
-	if far < 1e-3 then
-		return vy, 0, 0
-	end
-	local speed = math.min(far / t + feel.stop * 0.12 * t / 2, Walk.THROW)
-	return vy, dx / far * speed, dz / far * speed
+	local vx, vz = Toss(size, dx, dz, up, 158, Walk.THROW)
+	return 158, vx, vz
 end
 
 -- Front left, hind right, front right, hind left: one after the other, so that three always stand.

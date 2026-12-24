@@ -65,27 +65,12 @@ local Rooms: { [string]: Any } = {
 		picture = true,
 		things = {},
 	},
-	-- A greenhouse: what she has sown comes up while one watches.
+	-- Finished: a garden in a closed flower, a bee who wakes it, a vine up through her ear (shared/Bloom, client/Posy).
 	g_toon_2 = {
-		room = "hollow/room_green",
-		wall = 0xBFEBB2,
-		path = 0xF0CE94,
-		light = 0xFFF3B8,
-		soft = { "hollow/bloom", 1, TINTS },
-		things = all(
-			round(9, -210, 30, 42, function(i)
-				return {
-					if i % 3 == 0 then "toon/sunflower" else "toon/posy_tulip",
-					scale = 0.9 - i % 2 * 0.2,
-					kind = "grow",
-				}
-			end),
-			{
-				{ "toon/snail", 0, 0, 0, 0, 0.5, "walk", 90 },
-				{ "toon/flowers", -33, 0, 30, 0, 0.45 },
-				{ "toon/flowers", 36, 0, 33, 90, 0.45 },
-			}
-		),
+		den = true,
+		light = 0xFFE3C0,
+		soft = { "bloom/toadstool1", 1, other = "bloom/toadstool2" },
+		things = {},
 	},
 	-- A cave full of drawings that do not stay on the wall. One of them comes along.
 	g_toon_3 = {

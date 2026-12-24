@@ -13,12 +13,13 @@
 		Hollow.DENS[key]                               the ones that are finished: a floor and a shaft of their own (shared/Den)
 ]]
 
+local Bloom = require(script.Parent.Bloom)
 local Den = require(script.Parent.Den)
 
 type Any = any
 
 local Hollow = {}
-local DENS: { [string]: Any } = { g_toon_1 = Den } -- a floor of its own, and a shaft in it
+local DENS: { [string]: Any } = { g_toon_1 = Den, g_toon_2 = Bloom } -- a floor of its own; WELL = a shaft down, EAR = one up
 
 local DEEP = 120 -- below the terrain, which goes 32 under its lowest point near by
 local WIDE = 54 -- where the wall is for feet
@@ -48,8 +49,8 @@ function Hollow.roof(row: Any): { x: number, z: number, r: number, low: number, 
 		x = row.x,
 		z = row.z,
 		r = WIDE + 8,
-		low = floor - (if den then den.WELL.deep + 6 else 0),
-		high = floor + HIGH + 6,
+		low = floor - (if den and den.WELL then den.WELL.deep + 6 else 0),
+		high = floor + (if den and den.EAR then den.EAR.high else HIGH) + 6,
 	}
 end
 
@@ -116,6 +117,15 @@ function Hollow.world(row: Any): Any
 			return (floor(x, z))
 		end,
 		floor = function(x: number, z: number, top: number): (number?, Any)
+			if den and den.decks and not den.down then -- leaves over one another: the highest one that is under her feet
+				local u, v = Hollow.into(row, x, z)
+				for i = #den.decks, 1, -1 do
+					local deck = den.decks[i]
+					if base + deck.y <= top + 1 and (u - deck.x) ^ 2 + (v - deck.z) ^ 2 < deck.r * deck.r then
+						return base + deck.y, deck
+					end
+				end
+			end
 			local y, thing = floor(x, z)
 			if thing and y <= top + 1 then
 				return y, thing
@@ -124,7 +134,16 @@ function Hollow.world(row: Any): Any
 		end,
 		push = function(x: number, z: number, r: number, low: number): (number, number, Any, number)
 			local u, v = Hollow.into(row, x, z)
-			if den and low < base - 0.3 then -- in the shaft: its blankets are the wall
+			if den and den.EAR and low > base + den.EAR.low then -- up in the ear
+				local a, b = u - den.EAR.x, v - den.EAR.z
+				local out = math.sqrt(a * a + b * b)
+				local wide = math.max(2, den.wide(low - base) - r)
+				if out <= wide then
+					return x, z, nil, 0
+				end
+				u, v = den.EAR.x + a / out * wide, den.EAR.z + b / out * wide
+				return row.x + u * c + v * s, row.z - u * s + v * c, "wall", out - wide
+			elseif den and den.WELL and low < base - 0.3 then -- in the shaft: its blankets are the wall
 				local a, b = u - den.WELL.x, v - den.WELL.z
 				local out = math.sqrt(a * a + b * b)
 				local wide = math.max(2, den.wide(low - base) - r)
@@ -145,6 +164,9 @@ function Hollow.world(row: Any): Any
 		end,
 		roof = function(x: number, z: number): (number?, Any)
 			local u, v = Hollow.into(row, x, z)
+			if den and den.EAR and (u - den.EAR.x) ^ 2 + (v - den.EAR.z) ^ 2 < den.EAR.r ^ 2 then
+				return base + den.EAR.high, "roof"
+			end
 			return base + HIGH * math.sqrt(math.max(0, 1 - (u * u + v * v) / 3600)), "roof"
 		end,
 	}

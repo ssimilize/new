@@ -47,7 +47,8 @@ if den then
 		HOME = Den.HOME,
 		WELL = Den.WELL,
 		THROWS = Den.Throws,
-		wide = Den.wide(-Den.WELL.deep),
+		decks = Den.decks,
+		wide = Den.WELL and Den.wide(-Den.WELL.deep) or nil,
 	}
 	local floor = {}
 	for x = -56, 56, 2 do

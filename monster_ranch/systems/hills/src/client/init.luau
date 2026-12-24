@@ -302,19 +302,18 @@ local function under(now: number)
 	end
 end
 
--- It may be called: nobody is awake, the gong is not near, and its land trusts me.
+-- It may be called: it is not up itself, and its land trusts me.
 local function chord(now: number, see: any)
 	local Story = ctx:Get("Story")
-	local next = ctx.Store:Get("global.Hills.next") or 0
+	local waits = ctx.Store:Get("global.Hills.waits") or {}
 	for _, one in chords do
 		local land = one.row.land
 		one:Step(
 			now,
-			not see
-				and next - now > Config.CALL_LAST
+			not (see and see.key == one.row.key)
 				and Story ~= nil
 				and Story:Hearts(land) >= (if Story.Needed then Story:Needed(land) else Config.CHORD),
-			ctx.Store:Get("global.Hills.waits") == one.row.key
+			table.find(waits, one.row.key) ~= nil
 		)
 	end
 end

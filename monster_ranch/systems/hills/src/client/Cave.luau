@@ -15,7 +15,7 @@ local Config = require(Hills.Config)
 local Hollow = require(Hills.Hollow)
 local Rooms = require(Hills.Rooms)
 
-local DENS = { g_toon_1 = require(script.Parent.Bolster) } -- finished ones move by themselves
+local DENS = { g_toon_1 = require(script.Parent.Bolster), g_toon_2 = require(script.Parent.Posy) } -- finished ones move by themselves
 
 local Cave = {}
 Cave.__index = Cave
