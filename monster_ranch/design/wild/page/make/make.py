@@ -44,6 +44,7 @@ PICS = [(w, ROOT / f"labs/wildpics/out/{w}.jpg", None) for w in WILD] + [
     *[(f"line_{n}", ROOT / f"build/shots/lines/lines-{i}.png", c) for i, n, c in [
         ("08", "cindlet", (0.1, 0, 1, 0.9)), ("03", "gravitoad", (0.1, 0.02, 1, 0.92)), ("05", "inklet", (0.1, 0.12, 0.9, 0.92)), ("07", "budling", (0.1, 0.12, 0.9, 0.92)),
         ("02", "mossbun", (0.1, 0, 1, 0.9)), ("06", "tempestray", (0.1, 0, 1, 0.9)), ("01", "staticat", (0.1, 0, 1, 0.9))]],
+    ("nine_stuffs", ROOT / "labs/stuffs/shots/one_cat_nine_stuffs.jpg", (0, 0.03, 1, 1)),
     ("hud", ROOT / "build/hud_sheet.png", None),
     ("dream_shrine", SHOTS / "world_shrine-poster/world_shrine-poster.png", None),
     ("dream_pirate", SHOTS / "world_pirate-poster/world_pirate-poster.png", None),
