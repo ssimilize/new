@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Suction Night</title>
+<style>
+	* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+	html, body { margin: 0; height: 100%; overflow: hidden; background: #241a6b; touch-action: none; user-select: none; -webkit-user-select: none; }
+	canvas#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+	#sound { position: fixed; top: 9px; right: 10px; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; cursor: pointer; border: 3px solid #2b1a4a; border-radius: 9px; background: #ffd23c; }
+	#sound.off { background: #8f7bc4; } #sound.off .waves { display: none; } #sound svg { width: 80%; height: 80%; }
+	#sound:focus-visible { outline: 4px solid #5ff0ff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<button id="sound" aria-label="Sound"><svg viewBox="0 0 48 48" fill="none" stroke="#2b1a4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19h8l10-8v26l-10-8H8z" fill="#2b1a4a"/><path class="waves" d="M33 18q5 6 0 12M38 13q9 11 0 22"/></svg></button>
+<script src="webnight.js"></script>
+</body>
+</html>
