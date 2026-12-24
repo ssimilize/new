@@ -49,7 +49,7 @@ return function(t)
 				local p, place = w:Join(3), w.Tasks:Place(ID)
 				w:Go(p, place.x, place.z)
 				w:Play(p, ID, 150)
-				expect({ w.paid.star, w.paid.memories.herd }).toEqual({ 200, 1 })
+				expect({ w.paid.star, w.paid.memories.herd }).toEqual({ 150, 1 })
 			end
 		end)
 

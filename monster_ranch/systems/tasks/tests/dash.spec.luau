@@ -47,7 +47,7 @@ return function(t)
 			local seconds = w:Play(p, ID, 90)
 			expect(w:State(ID).now.left).toBe(0)
 			expect(seconds > 4).toBe(true)
-			expect(w.paid.star).toBe(135)
+			expect(w.paid.star).toBe(120)
 		end)
 
 		it("laughs at the wrong body, and gets away from it", function()

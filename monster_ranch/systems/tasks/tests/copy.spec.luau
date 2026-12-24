@@ -41,7 +41,7 @@ return function(t)
 				expect(now().top).toBe(if lights == 3 then 2 else 1)
 				w:Play(p, ID, 90)
 				expect(now()).toBe(false)
-				expect(w.paid.star).toBe(60)
+				expect(w.paid.star).toBe(70)
 			end
 		end)
 

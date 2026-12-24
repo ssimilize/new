@@ -2,10 +2,10 @@
 return function(t)
 	require("./Played")(t, {
 		{ "round_dog", 135, true },
-		{ "runaway_sack", 135, false },
-		{ "goose_crossing", 200, false },
+		{ "runaway_sack", 120, false },
+		{ "goose_crossing", 150, false },
 		{ "big_pan", 90, false },
 		{ "pudding_pond", 90, false },
-		{ "stump_count", 200, true },
+		{ "stump_count", 120, true },
 	})
 end

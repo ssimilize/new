@@ -106,6 +106,18 @@ return function(t)
 		)
 	end)
 
+	describe("What a minute pays", function()
+		it("is 60 to 160 stars for whoever sees a kind for the first time", function()
+			for id, kind in t.Shared("Tasks", "Config").KINDS do
+				-- peeking over a roof is a toy, and a pond fills while she is somewhere else
+				if id ~= "lookout" and id ~= "pond" then
+					local pay = (kind.stars or 0) / ((kind.takes or 0) + 15) * 60
+					expect({ id, pay >= 60 and pay <= 160 }).toEqual({ id, true })
+				end
+			end
+		end)
+	end)
+
 	describe("What the hands do", function()
 		it("is said in one of eight words for every kind", function()
 			local words = { "fit", "steer", "drive", "look", "still", "time", "pull", "carry" }
