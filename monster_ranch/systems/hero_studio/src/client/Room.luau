@@ -55,6 +55,9 @@ local VIEWS = {
 	feet = { at = 1.1, far = 8, yaw = 14, up = 10, turn = 0 },
 	back = { at = 0.95, far = 25, yaw = 0, up = 4, turn = 163 }, -- whole between the bubble and the card, the widest wings too
 	behind = { at = 2.9, far = 14.5, yaw = 0, up = 5, turn = 155 }, -- the same where nothing lies over her: a parcel
+	-- She makes room for what is beside her: a thing in her right hand, a companion over her left shoulder.
+	hand = { at = 3.3, far = 15, yaw = 0, up = 3, turn = 0, side = -1.65 },
+	friend = { at = 3.95, far = 14.5, yaw = 0, up = 2, turn = 0, side = 0.15 },
 }
 
 local FRONT = CFrame.Angles(0, math.pi, 0) -- a hero looks along -z
@@ -78,7 +81,7 @@ function Room.new(ctx: any, dress: any): any
 		spin = 0,
 		share = 0.21,
 		view = VIEWS.whole,
-		eye = { at = 3.05, far = 26, yaw = -24, up = 10, share = 0.36 },
+		eye = { at = 3.05, far = 26, yaw = -24, up = 10, side = 0, share = 0.36 },
 		effects = {},
 	}, Room)
 	self.gulp = Gulp.new(ctx, HOME, folder)
@@ -445,6 +448,7 @@ function Room:_film(dt: number): (CFrame, number)
 	for _, key in { "at", "far", "yaw", "up" } do
 		eye[key] += (view[key] - eye[key]) * ease
 	end
+	eye.side += ((view.side or 0) - eye.side) * ease
 	eye.share += (self.share - eye.share) * ease
 	local camera = workspace.CurrentCamera
 	local size = if camera then camera.ViewportSize else Vector2.new(568, 320)
@@ -458,7 +462,7 @@ function Room:_film(dt: number): (CFrame, number)
 		* CFrame.new(0, eye.at, 0)
 		* CFrame.Angles(0, rad(eye.yaw) - math.atan(aside), 0)
 		* CFrame.Angles(rad(-eye.up), 0, 0)
-	return turn * CFrame.new(aside * far, 0, far), LENS
+	return turn * CFrame.new(aside * far + eye.side, 0, far), LENS
 end
 
 -- ─── Every frame ─────────────────────────────────────────────────────────────────────

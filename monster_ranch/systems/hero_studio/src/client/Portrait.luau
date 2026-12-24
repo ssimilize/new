@@ -34,7 +34,7 @@ local BESIDE = {
 	face = { "hair", "top", "bottom" },
 }
 
--- { height, studs away, degrees around her, lens 20 }
+-- { height, studs away, degrees around her, degrees from above, studs to the right }; lens 20
 local VIEWS = {
 	head = { 4.15, 11.5, 24, 4 },
 	face = { 3.85, 9, 10, 2 },
@@ -45,7 +45,8 @@ local VIEWS = {
 	back = { 3.2, 19, 155, 6 },
 	whole = { 2.8, 18, 20, 4 },
 	air = { 2.6, 21, 62, 6 },
-	held = { 3.35, 17, 14, 3 }, -- what she holds is higher than she is, and beside her
+	hand = { 3.75, 14.6, 8, 3, -0.8 }, -- what she holds is higher than she is, and beside her
+	friend = { 4.2, 14.8, 0, 2, 0.85 },
 	moving = { 3.1, 22.5, 14, 3 }, -- with room for a jump and for arms in the air
 }
 
@@ -96,7 +97,7 @@ local function trimmed(look: any, path: string): (any, string, string)
 		end
 	end
 	out.wear[row.slot] = row.id
-	return out, if slot.id == "hand" then "held" else slot.view, "stand"
+	return out, slot.view, "stand"
 end
 
 function Portrait.key(look: any, path: string): string
@@ -233,7 +234,7 @@ local function show(frame: ViewportFrame, template: any, view: string, pose: str
 	camera.CFrame = CFrame.new(0, v[1], 0)
 		* CFrame.Angles(0, math.pi + math.rad(v[3]), 0)
 		* CFrame.Angles(math.rad(-v[4]), 0, 0)
-		* CFrame.new(0, 0, v[2])
+		* CFrame.new(v[5] or 0, 0, v[2])
 	camera.Parent = frame
 	frame.CurrentCamera = camera
 end

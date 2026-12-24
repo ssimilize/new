@@ -60,7 +60,7 @@ local LIST: { Slot } = {
 	slot("tail", "back", "Tails", "tail", "wear", "back"),
 	slot("cape", "back", "Capes", "flag", "wear", "back"),
 	slot("pack", "back", "On the back", "bag", "wear", "back"),
-	slot("hand", "outfit", "In the hand", "lasso", "wear", "whole"),
+	slot("hand", "outfit", "In the hand", "lasso", "wear", "hand"),
 	slot("eyes", "face", "Eyes", "eye", "face", "face"),
 	slot("pupils", "face", "Pupils", "heart", "face", "eyes"),
 	slot("brows", "face", "Brows", "brow", "face", "face"),
@@ -78,7 +78,7 @@ local LIST: { Slot } = {
 	slot("fly", "motion", "Flying", "feather", "motion", "whole"),
 	slot("dance", "motion", "Dances", "note", "motion", "whole"),
 	slot("fabric", "outfit", "Fabrics", "fabric", "stuff", "whole"),
-	slot("friend", "back", "Companions", "friend", "wear", "head"),
+	slot("friend", "back", "Companions", "friend", "wear", "friend"),
 }
 
 local Slots = { LIST = LIST, ById = {} :: { [string]: Slot }, MUST = 4 }

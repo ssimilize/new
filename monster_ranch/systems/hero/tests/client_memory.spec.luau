@@ -227,7 +227,9 @@ return function(t)
 				end
 				return all
 			end
-			expect(strength()).toBe(3)
+			local DAY, NIGHT = Hero.Live.DAY, Hero.Live.NIGHT
+			expect(DAY > NIGHT).toBe(true)
+			expect(strength()).toBe(DAY)
 			for zone = 1, 8 do
 				local look = light.deep("toon", zone)
 				if look.rule == "night" then
@@ -235,7 +237,7 @@ return function(t)
 						light:Look(look, 0)
 					end)
 					run(c, hero, 0.5)
-					assert(strength() < 2.2, "a lamp in the night: " .. strength())
+					assert(strength() < NIGHT * 1.1, "a lamp in the night: " .. strength())
 				end
 			end
 			for name, look in c:require(c.core.Stage.Looks) do
@@ -244,7 +246,7 @@ return function(t)
 						light:Look(look, 0)
 					end)
 					run(c, hero, 0.2)
-					assert(strength() >= 2.6, name .. " makes her dark: " .. strength())
+					assert(strength() >= DAY * 0.86, name .. " makes her dark: " .. strength())
 				end
 			end
 			expect(c:Problems()).toEqual({})

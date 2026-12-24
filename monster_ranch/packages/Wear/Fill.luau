@@ -2,12 +2,14 @@
 	Fill: from the numbers of Wear to MeshParts with bones. Yields; `rest()` is called often and lets a frame pass when this
 	one had its share. Works on the server and on a client (engine facts: design/HERO.md, section 3).
 
-		Fill.part(group, rest) -> MeshPart     baked; its bones hang in it, named "b<number>", without a turn of their own
+		Fill.part(group, rest, exact?) -> MeshPart     baked; its bones hang in it, named "b<number>", without a turn of their own.
+		                                       exact: for a small picture, its paint is not made for the sun of the game
 		Fill.picture(pixels, side, rest) -> content     a baked picture, RGBA
 		Fill.colour(group) -> Color3           what the paint is multiplied with (Neon is dimmed)
 		Fill.tone(colour, finish) -> r, g, b   a colour as it is painted into a picture that glows by itself (core/client/Hero/Live)
 		Fill.lit(colour, finish) -> r, g, b    the same for a baked picture. The engine lights it like plastic, whatever the
 		                                       material says: there it is painted nearly in full
+		Fill.exact(colour) -> r, g, b          as it is, for a small picture (ViewportFrame): its lamp is white and mild
 
 	A part stands where its home joint is: part.CFrame = Figure.warp(now, world, home) * CFrame.new(group.centre).
 	A bone moves by Transform = CFrame.new(-at) * (home's warp):Inverse() * (its own warp) * CFrame.new(at).
@@ -78,11 +80,15 @@ function Fill.lit(value: number, kind: string?): (number, number, number)
 	return r * share, g * share * 0.985, b * share * 0.93
 end
 
-local function fill(mesh: Any, group: Any, rest: () -> ())
+function Fill.exact(value: number): (number, number, number)
+	return value // 65536 / 255, value // 256 % 256 / 255, value % 256 / 255
+end
+
+local function fill(mesh: Any, group: Any, rest: () -> (), exact: boolean?)
 	-- Painted on Neon: the paint is as it is. Only over a picture (a face) is it made for the light: under a glowing surface
 	-- it counts for nothing, and without one the engine lights the picture.
 	local neon = group.painted and group.material == "Neon" and not group.base
-	local plain = not group.light and not neon
+	local plain = not group.light and not neon and not exact
 	-- The skin of a face is in its picture, and a part with a picture does not listen to its own Color: paint does.
 	local all = if group.base then dim(group.base) else nil
 	local Attribute = Enum.MeshAttribute :: any
@@ -166,13 +172,13 @@ function Fill.colour(group: Any): Color3
 	return Color3.new(share, share, share)
 end
 
-function Fill.part(group: Any, rest: () -> ()): MeshPart
+function Fill.part(group: Any, rest: () -> (), exact: boolean?): MeshPart
 	local mesh = AssetService:CreateEditableMesh()
 	if not mesh then
 		error("no memory left for editable meshes", 0)
 	end
 	local fine, content = pcall(function()
-		fill(mesh, group, rest)
+		fill(mesh, group, rest, exact)
 		return bake(mesh)
 	end)
 	mesh:Destroy()

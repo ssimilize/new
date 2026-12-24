@@ -227,7 +227,7 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 			end
 		end
 		for _, group in hero.groups do
-			local part = Fill.part(group, rest)
+			local part = Fill.part(group, rest, not o.live)
 			table.insert(template.groups, group)
 			table.insert(template.parts, part)
 			template.triangles += group.triangles
@@ -242,7 +242,8 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 		for _, name in names do
 			local sheet, image = hero.sheets[name], template.images[name]
 			local size = sheet.side
-			local pixels = sheet:Paint(if image then Fill.tone else Fill.lit, rest)
+			local paint = if image then Fill.tone elseif o.live then Fill.lit else Fill.exact
+			local pixels = sheet:Paint(paint, rest)
 			local surface, baked = nil, nil
 			if image then
 				image:WritePixelsBuffer(Vector2.zero, Vector2.new(size, size), pixels)
