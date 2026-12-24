@@ -142,6 +142,10 @@ where there is armour or fur, which nobody has tried this way yet.
 | swappedlegs | bottom | stitches | 2 | 1752 | with ink; each leg cut where it stands, they differ |
 | crossstitch | shoes | stitches | 2 | 1316 | with ink; laces laid out round the instep |
 | cuddlemitts | gloves | stitches | 2 | 1368 | with ink; the paw is the whole hand |
+| twoslice | top | toasted | 4 | 3166 | with ink; the lever sinks and jumps with the slices of the hood |
+| crumbtray | bottom | toasted | 2 | 1344 | with ink; a stiff bowl, two short legs |
+| rubberfeet | shoes | toasted | 1 | 1460 | with ink |
+| hotmitts | gloves | toasted | 1 | 1476 | with ink; the mitten is the whole hand |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |

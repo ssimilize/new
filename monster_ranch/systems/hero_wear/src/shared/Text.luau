@@ -54,6 +54,10 @@ return {
 		["Tailwind Coat"] = "Abrigo viento en popa",
 		["Deck Breeches"] = "Calzones de cubierta",
 		["Plank Stompers"] = "Pisatablones",
+		["Two-Slice Tummy"] = "Barriga de dos rebanadas",
+		["Crumb Tray"] = "Bandeja de migas",
+		["Rubber Feet"] = "Patas de goma",
+		["Hot Mitts"] = "Manoplas calientes",
 	},
 	pt = {
 		["Meltaway Tunic"] = "Túnica de cera derretida",
@@ -108,5 +112,9 @@ return {
 		["Tailwind Coat"] = "Casaco vento em popa",
 		["Deck Breeches"] = "Calções de convés",
 		["Plank Stompers"] = "Pisa-tábuas",
+		["Two-Slice Tummy"] = "Barriga de duas fatias",
+		["Crumb Tray"] = "Bandeja de migalhas",
+		["Rubber Feet"] = "Pés de borracha",
+		["Hot Mitts"] = "Luvas quentes",
 	},
 }

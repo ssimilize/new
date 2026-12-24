@@ -8,6 +8,7 @@ return {
 		["Patchwork Sails"] = "Velas remendadas",
 		["Falling Star"] = "Estrella fugaz",
 		["Slow Water"] = "Agua mansa",
+		["Butter Side Out"] = "Con la mantequilla por fuera",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -15,5 +16,6 @@ return {
 		["Patchwork Sails"] = "Velas remendadas",
 		["Falling Star"] = "Estrela cadente",
 		["Slow Water"] = "Água mansa",
+		["Butter Side Out"] = "Com a manteiga para fora",
 	},
 }

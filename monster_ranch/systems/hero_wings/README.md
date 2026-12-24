@@ -56,6 +56,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 |---|---|---|---|---|---|
 | afterdark | After Dark | wings | free | 4 | A sign from a street that never sleeps, bent into two wings |
 | bluehour | Blue Hour | wings | free | 3 | A butterfly that shines like water after sunset |
+| butterside | Butter Side Out | wings | toasted | 3 | Two slices of golden toast as large as her back, a pat of butter melting on each; one has been tried already |
 | cometjets | Comet Jets | wings | cometunit | 4 | Three thrusters a side on a joint, cream and plum, a cyan light in every nozzle |
 | cottonweather | Cotton Weather | wings | free | 3 | Three clouds a side, white above and violet below, a small sun behind the highest one and a flash of lightning under the lowest |
 | deepglide | Deep Glide | wings | free | 3 | The wings of a manta ray, broad where they begin and pointed where they end, dark like deep water, with lights along the edge |
@@ -78,6 +79,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | nightshift | Night Shift | wings | free | 2 | The wings of a bat, small, pointed and a little torn, with thumbs |
 | northernlights | Northern Lights | wings | free | 5 | Two curtains of light a side, one behind the other |
 | patchsails | Patchwork Sails | wings | crosswind | 4 | Two sails of an old ship on wooden spars, one crimson patch on each, thin ropes |
+| peacockfan | Peacock of Glass | wings | gemqueen | 4 | A fan of nine crystal feathers, pink and ice in turn, a cut stone at the end of each and a large one where they meet |
 | pinwheels | Pinwheels | wings | paperwind | 3 | Two paper windmills as large as her head on cords from her back |
 | pixelhearts | Likes | wings | streamcat | 3 | Three hearts of large pixels on each side, big, middle, small |
 | plushbats | Plush Bats | wings | stitches | 3 | Two small bat wings of violet cloth, stuffed, mended with a piece of rose |
