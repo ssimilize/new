@@ -94,7 +94,9 @@ function Pair.Hint(shelf: any, place: any, now: any, player: any): any
 		for _, body in first do
 			if body.key ~= lead then
 				local hint = { x = bx, z = bz, size = want[2], near = 4 } :: any
-				if mine[body.key] and body.size ~= want[1] then
+				-- whoever has to shrink goes first: there are only so many lights
+				local waits = body.size < want[1] and shelf.Size(player) > want[2]
+				if mine[body.key] and body.size ~= want[1] and not waits then
 					hint.key, hint.to = body.key, want[1]
 				end
 				return hint

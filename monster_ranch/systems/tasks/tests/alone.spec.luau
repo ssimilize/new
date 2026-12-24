@@ -1,0 +1,50 @@
+-- A newcomer with three lights and nobody beside her solves every kind that does not say it wants two (bodies), wherever it lies in the
+-- lands of the first release, as its hint says.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local World = require("./World")(t)
+	local Config = t.Shared("Tasks", "Config")
+	local ASKED =
+		{ bridge = true, copy = true, cork = true, hole = true, lookout = true, race = true, seek = true }
+	local LONG = { trail = 240, picnic = 180, pond = 0 }
+
+	describe("Alone, with three lights", function()
+		for _, land in { "toon", "plush", "jelly" } do
+			it("everything in " .. land .. " can be solved", function()
+				local w = World.new()
+				local p = w:Join(3)
+				local bad = {}
+				for _, row in Config.PLACES[land] do
+					local kind = Config.KINDS[row.kind]
+					local most = LONG[row.kind] or 120
+					if kind.bodies or row.later or row.problem or most == 0 then
+						continue
+					end
+					local fine, why = pcall(function()
+						local place = w.Tasks:Place(row.id)
+						w:Size(p, 0)
+						w:Go(p, place.x, place.z)
+						w.h:Advance(1)
+						local before = w.paid.star
+						if ASKED[row.kind] then
+							w.h:Call(p, "Tasks.Begin", { task = row.id })
+						end
+						w:Play(p, row.id, most)
+						assert(w.paid.star > before, "nothing paid")
+					end)
+					if not fine then
+						table.insert(
+							bad,
+							row.id .. " (" .. row.kind .. "): " .. string.sub(tostring(why), -80)
+						)
+						pcall(function()
+							w.h:Call(p, "Tasks.Leave")
+						end)
+						w.h:Advance(1)
+					end
+				end
+				expect(table.concat(bad, "\n")).toBe("")
+			end)
+		end
+	end)
+end
