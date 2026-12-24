@@ -82,6 +82,8 @@ return {
 		"vowdress",
 		"matchshirt",
 		"tornjacket",
+		"scoutjacket",
+		"paddedsuit",
 	},
 	bottom = {
 		"drift",
@@ -113,6 +115,8 @@ return {
 		"quietpleats",
 		"lastminute",
 		"mendedknee",
+		"bathday",
+		"lightstrips",
 	},
 	shoes = {
 		"strider",
@@ -144,6 +148,8 @@ return {
 		"heelwings",
 		"courtsqueaks",
 		"stonerings",
+		"cockpitboots",
+		"tallboots",
 	},
 	gloves = {
 		"spark",
@@ -165,6 +171,7 @@ return {
 		"longvow",
 		"tapedfingers",
 		"wristweights",
+		"switchgloves",
 	},
 	neck = {
 		"comettail",
@@ -175,6 +182,8 @@ return {
 		"whitebelt",
 		"hipjacket",
 		"ropebelt",
+		"collarring",
+		"halfcape",
 	},
 	hat = {
 		"onair",
@@ -251,6 +260,8 @@ return {
 		"slips",
 		"aura",
 		"sleeves",
+		"longwayup",
+		"robothands",
 	},
 	tail = {
 		"plug",

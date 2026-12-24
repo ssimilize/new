@@ -36,3 +36,8 @@ Newest last. A session that takes this lane over reads the tail first.
   `Numbers.luau` only once they are committed: run tools/numbers again when hero-wings has committed the rest. Photos in white light, wings clear of the buttons,
   the cone of light behind her. The card of a borrowed piece says where it hangs with the sign of its card and the place ("Toon Meadows"), on one line in
   every language (client_fit measures it). All pictures drawn again. Open: the shutter, twelve dancing heroes and moving photos on a real phone.
+- 2026-12-24T11:46:00Z STOPPED on the lead's word (weekly usage; on again from 23:00Z). Everything is committed, no job runs, Studio was never taken. All eight anime sets
+  have texts and numbers. EXACT NEXT STEPS: 1) seven pictures are older than the newest client file, draw them one after another:
+  `for s in back film friends gulp motion show unpack; do python tools/shot.py hero_studio/studio_$s --size 568x320 --strip 2; done` (in the background, about 25 minutes);
+  2) look at each strip with tools/look.py; 3) `yard preview --system hero_studio` and commit preview/*.png with preview.json; 4) the report to the lead
+  (25 lines, strips film, photo, back). Do not edit src/client or src/server before 3, or all fifteen are old again.
