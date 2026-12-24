@@ -184,10 +184,10 @@ local List: { Way } = {
 		act = "Pass a yawn along until it reaches it",
 	},
 	{
-		id = "starChild",
-		system = "friends",
-		sign = "An old giant of yours looks at the stars",
-		act = "Let it go, and wait",
+		id = "earedCloud",
+		system = "clouds",
+		sign = "A cloud with two ears",
+		act = "Wring it out and see who was asleep inside",
 	},
 }
 

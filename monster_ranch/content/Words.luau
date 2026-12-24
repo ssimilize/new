@@ -421,8 +421,8 @@ return {
 		["Go back to where you took it"] = "Vuelve adonde la tomaste",
 		["One that never sleeps"] = "Uno que nunca duerme",
 		["Pass a yawn along until it reaches it"] = "Pasa un bostezo hasta que le llegue",
-		["An old giant of yours looks at the stars"] = "Tu viejo gigante mira las estrellas",
-		["Let it go, and wait"] = "Déjalo ir y espera",
+		["A cloud with two ears"] = "Una nube con dos orejas",
+		["Wring it out and see who was asleep inside"] = "Escúrrela y mira quién dormía dentro",
 
 		-- Said by two systems in two ways: one way here (their lanes may align and drop these)
 		["That is not your friend yet."] = "Todavía no es tu amigo.",
@@ -860,8 +860,8 @@ return {
 		["Go back to where you took it"] = "Volte onde tirou a foto",
 		["One that never sleeps"] = "Um que nunca dorme",
 		["Pass a yawn along until it reaches it"] = "Passe um bocejo até chegar nele",
-		["An old giant of yours looks at the stars"] = "Seu velho gigante olha as estrelas",
-		["Let it go, and wait"] = "Deixe ir e espere",
+		["A cloud with two ears"] = "Uma nuvem com duas orelhas",
+		["Wring it out and see who was asleep inside"] = "Torça-a e veja quem dormia lá dentro",
 
 		-- Said by two systems in two ways: one way here (their lanes may align and drop these)
 		["That is not your friend yet."] = "Ainda não é seu amigo.",

@@ -36,7 +36,7 @@ All eight end in the same last picture: it sits in your hands, looks up, its pag
 - **10 Pity** paid for losing three times. Good players would never see it, children would lose on purpose without fun. Now *the braggart*: a ring you must lose cleverly, so you have to read it. Real pity stays inside it for players who do lose.
 - **15 The hat thief** stole from the player. That is fear of loss. Now it takes hats only from folk, never anything of yours.
 - **18 The puddle of Big overnight** broke the rule that borrowed lights fly home after 90 s, and could cost a light. Now *the bowl at the gate*: your own light, lent only while you are away.
-- **30 The star child** sent a giant away and brought her back as a kitten without her memories. That is a loss. Now she comes back the same, with a little one on her back.
+- **30 The star child** (parked since 21:25Z, see 30 below) sent a giant away and brought her back as a kitten without her memories. That is a loss. Now she comes back the same, with a little one on her back.
 - **26 The race, 16 the extra player, 17 on your back, 21 the twin egg** had no question of size. They have one now.
 
 ## 4. The thirty
@@ -205,11 +205,11 @@ All eight end in the same last picture: it sits in your hands, looks up, its pag
 - **Slip, certain:** whoever comes big makes a splash; it dives and is back after 10 s. The first pond of each size is certain, later ones when a page is missing.
 - **Together, honest:** friends see your pond and may bring the rain; each may sit at it. Up to three saved marks, valid on every server.
 
-**30 The star child.** Dawnling (a legend) first; after that a family and a stuff that you choose from three stars. M (the show of `starbirth` exists). Opens with the first friend whose album is full (36 memories), after hour 60.
-- **Sign:** in the evening she looks up, and one star winks.
-- **Do:** your others launch her with the seesaw (8 lights in the jumpers). For one game day she is a constellation over the home; tap the star next to hers. In the morning she lands again, **as she was, with every memory and size**, and somebody small sits on her back.
-- **Slip, certain:** if the launch is too light she just hops. A whistle brings her home at once, the little one comes all the same. Once for each friend.
-- **Together, honest:** friends' monsters may jump along; everybody sees the star. The save writes both in one step.
+**30 The cloud with two ears.** Dawnling (a legend), Frostfly, Orbiton. S on top of the clouds. Opens with the first own hill. (Replaces the star child, which is parked and may come back as an update.)
+- **Sign:** among the clouds that drift by one has two ears; its shadow on the meadow has four feet and trots along.
+- **Do:** as a hill catch it between the paws and wring it out, like every cloud. It rains, and whoever was asleep inside sits in the puddle, soaked, shakes itself and sneezes. A scrap of cloud stays on its head as a cap. It comes in the look of the weather that was wrung out of it.
+- **Slip, certain:** pushed instead of caught it giggles and drifts forty studs on. The third time it lies down on a hilltop and waits.
+- **Together, honest:** everybody under the rain gets one. The server knows which cloud it is; a client only sees ears.
 
 ### `guest`: somebody comes to you
 
