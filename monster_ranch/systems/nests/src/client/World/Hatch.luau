@@ -222,7 +222,7 @@ local function clock(): (number) -> (number) -> boolean
 	end
 end
 
-local function newborn(ctx: Any, born: Any, place: CFrame, own: boolean): Any
+local function newborn(ctx: Any, born: Any, place: CFrame, own: boolean): (Any, () -> ())
 	local body = ctx.Critters.New({
 		line = born.line,
 		form = 1,
@@ -234,7 +234,23 @@ local function newborn(ctx: Any, born: Any, place: CFrame, own: boolean): Any
 	})
 	body:Place(place)
 	body:Mood("excited")
-	return body
+	if not born.cap then
+		return body, function() end
+	end
+	-- It keeps its cap on. The recipe is in the measure of the egg: the brim, 2.7 wide, at y 1.
+	local eyes = body.rig and body.rig.eyes
+	local apart = if eyes then (eyes[1].at - eyes[2].at).Magnitude else 0.3
+	local wide = math.clamp(apart * 1.75, 0.3, 0.75) * body.body.k
+	local scale = math.max(0.08, wide / 2.7)
+	local Kit = ctx.World.Kit
+	local cap = Kit:Put("nest/cap", place, { scale = scale, parent = body.model })
+	local letGo = body:Attach(cap, "head", CFrame.new(0, -0.9 * scale, 0))
+	return body, function()
+		if not body.gone then
+			letGo()
+			Kit:Drop(cap)
+		end
+	end
 end
 
 local function shells(toys: Any, at: CFrame, k: number, land: string, floor: number)
@@ -473,7 +489,7 @@ function States.glow(self: Any)
 	shells(self._toys, at, K, land, self._floor)
 	local feet = CFrame.new(at.X, self._floor, at.Z) * at.Rotation * CFrame.Angles(0, math.pi, 0) -- a critter looks to -z
 	self._place = feet
-	self._body = newborn(ctx, born, feet, true)
+	self._body, self._uncap = newborn(ctx, born, feet, true)
 	self._clock = clock()
 	self._gag = Gags[born.stuff](ctx, self._body, feet)
 	ctx.Cue:Publish("Hatched", born)
@@ -529,6 +545,7 @@ function Hatch:_end(ok: boolean)
 		-- From here on it walks with me, or waits at home: friends shows it.
 		self._ctx.Stage.Fx:Burst("poof", self._body.place.Position + Vector3.yAxis, { size = 0.6 })
 		self._ctx.Stage.Fx:Burst("hearts", self._body.place.Position + Vector3.yAxis, { size = 0.6 })
+		self._uncap()
 		self._body:Destroy()
 	end
 	if self._egg then
@@ -579,7 +596,7 @@ function Hatch.show(ctx: Any, born: Any): Any
 	local toys = Toys.new(ctx)
 	burst(ctx, place.Position + Vector3.yAxis * 1.8, land)
 	shells(toys, place * CFrame.new(0, 2 * K, 0), K, land, floor)
-	local body = newborn(ctx, born, place, false)
+	local body, uncap = newborn(ctx, born, place, false)
 	local tick = clock()
 	local gag = Gags[born.stuff](ctx, body, place)
 	local time = 0
@@ -598,12 +615,14 @@ function Hatch.show(ctx: Any, born: Any): Any
 			ctx.Stage.Fx:Burst("hearts", body:Anchor("head"), { size = 0.8 })
 		elseif time > GAG + 2.6 then
 			ctx.Stage.Fx:Burst("poof", body.place.Position + Vector3.yAxis, { size = 0.6 })
+			uncap()
 			body:Destroy()
 		end
 		return true
 	end
 	function show.Destroy()
 		if not body.gone then
+			uncap()
 			body:Destroy()
 		end
 		toys:Destroy()

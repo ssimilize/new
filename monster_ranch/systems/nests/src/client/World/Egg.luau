@@ -4,6 +4,7 @@
 		local egg = Egg.new(ctx, { line, coat = false | id, sling = true?, boots = true? })
 		egg:Place(cframe, k)          its middle and its size (1 = 4 studs tall); every frame by whoever carries it
 		egg:Look(land | false, stage) 0 plain, 1 it has a hole and looks out, 2 the lower half is made of the land, 3 all of it
+		egg:Cap(on)                   a knitted cap
 		egg:Ready(on)                 light in the cracks: it can be opened here
 		egg:Knock(way?, near)         three kicks from inside, towards `way` (a direction in the world); near 0 to 1 = how loud
 		egg:Call(count)               it is warm and wants out: once, twice, impatiently (1 to 3)
@@ -151,6 +152,24 @@ function Egg:Coat(coat: any)
 	end
 end
 
+function Egg:Cap(on: any)
+	if (on or false) == (self._capped or false) then
+		return
+	end
+	self._capped = on
+	self._puppet:Set("cap", if on then "nest/cap" else nil, {})
+	if on then
+		self._puppet.layers.cap.grown = if self.Stage == 3 then CLIMB * (COATED[self.Land] or 1.01) else 1
+		if self._seen then
+			-- Over its eyes, and up again: it is proud of it.
+			self._pop = 1
+			self:Hop(0.9)
+			self._ctx.Stage.Sound:Play("squeak", { at = self.Host, pitch = 1.5, volume = 0.6 })
+			self._ctx.Stage.Fx:Burst("hearts", self.Host, { size = 0.6 * self._k })
+		end
+	end
+end
+
 local function hole(self: Any)
 	self._puppet:Set("hole", "nest/hole", { rigid = true })
 	self._puppet:Set("pupil", "nest/pupil", { rigid = true })
@@ -184,6 +203,9 @@ function Egg:Look(land: any, stage: number)
 	end
 	if self._coat then
 		puppet.layers.coat.grown = if stage == 3 then CLIMB * (COATED[land] or 1.01) else MARK
+	end
+	if self._capped then
+		puppet.layers.cap.grown = if stage == 3 then CLIMB * (COATED[land] or 1.01) else 1
 	end
 	if stage > before and self._seen then
 		-- It has changed under one's eyes: a small pop, and the dust of that land.

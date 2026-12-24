@@ -93,6 +93,7 @@ local function mine()
 			coat = egg.coat,
 			land = land or false,
 			stage = Rules.stage(share),
+			cap = egg.cap,
 		}
 	end
 	show("u" .. ctx.Player.UserId, row)
@@ -162,6 +163,7 @@ local function hopping()
 	end
 	if tail and egg then
 		tail:Sits(egg.sits or 0)
+		tail.Egg:Cap(egg.cap)
 		tail:Wish(egg.wish)
 	end
 end

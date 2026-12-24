@@ -7,6 +7,7 @@
 		nest/hole     somebody has pecked a hole and looks out: white of the eye. Its pivot is the skin, front +z
 		nest/pupil    ... and what it looks with
 		nest/sling    a knitted cloth around the lower half
+		nest/cap      a knitted cap with a bobble, in the measure of the egg; its brim is at y 1
 		nest/straps   its two bands over the shoulders, in the measure of the hero, from her waist joint
 		nest/boot     one of two, for an egg that walks by itself; pivot = where the leg comes out of the shell
 		nest/skirt    woven grass under toon/cradle, same pivot
@@ -92,6 +93,40 @@ kit["nest/pupil"] = function(make: Any)
 	eye:Add(Shape.ball(Vector3.new(0.18, 0.2, 0.08), 1):Paint(0xFFFFFF), 0.1, 0.13, 0.05)
 	eye:Add(Shape.ball(Vector3.new(0.09, 0.1, 0.06), 1):Paint(0xFFFFFF), -0.1, -0.13, 0.05)
 	return { make.Craft.piece(eye:Calm(0.8), "SmoothPlastic") }
+end
+
+kit["nest/cap"] = function(make: Any)
+	local Shape = make.Shape
+	local cloth = Shape.new()
+	local rows, first, last = 6, 1, 1.94
+	for row = 1, rows do
+		local y = first + (last - first) * (row - 1) / (rows - 1)
+		local r, points = Shell.at(y), {}
+		for index = 1, 16 do
+			local a = index / 16 * TAU
+			local knit = 0.02 * (if (index + row) % 2 == 0 then 1 else -1)
+			local out = math.max(0.12, r) + 0.1 + knit
+			points[index] = { math.cos(a) * out, y + 0.05, math.sin(a) * out }
+		end
+		cloth:Add(Shape.tube(points, if row == 1 then 0.25 else 0.19, {
+			closed = true,
+			sides = 3,
+			smooth = 1,
+			colour = if row == 1 then 0xFFF4DC elseif row % 2 == 0 then 0xFF8FA3 else 0xFFC2B4,
+		}))
+	end
+	-- A little fuller than round, so that it reads as wool from behind her as well.
+	for index = 1, 7 do
+		local a = index * 2.4
+		local high = 0.16 * ((index * 0.37) % 1)
+		cloth:Add(
+			Shape.ball(Vector3.new(0.5, 0.5, 0.5), 1):Paint(if index % 2 == 0 then 0xFFF4DC else 0xFFFFFF),
+			math.cos(a) * 0.2,
+			2.32 + high,
+			math.sin(a) * 0.2
+		)
+	end
+	return make.Craft.toon(cloth, { unit = 3, line = 0.06, strokes = 0, shine = false, shade = 0.22 })
 end
 
 kit["nest/sling"] = function(make: Any)

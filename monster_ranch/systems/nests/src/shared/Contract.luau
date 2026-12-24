@@ -25,7 +25,7 @@ return function(T, Content)
 			"Dyed", -- { egg, coat }: a whole minute under this weather, now it wears it
 			"Dewed", -- { egg, left }: a shower of dew has warmed it; left = so many still wait
 			"Sat", -- { egg, sits, well }: well = false: nobody sat down in time, it asks again
-			"Born", -- { user, id, line, stuff, coat, x, z }: to everybody near
+			"Born", -- { user, id, line, stuff, coat, cap, x, z }: to everybody near
 		},
 		Topics = {
 			"Laid", -- player, { egg, line, way }

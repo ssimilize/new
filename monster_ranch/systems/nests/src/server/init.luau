@@ -8,7 +8,7 @@
 	          lost = nil | { [e<n>] = egg }: of a family that is not in the game just now
 	Session   stray = false | { x, z, line, till }      an egg with two feet that looks at her and stops when she looks
 	          place = false | { x, z, count }           where her nests stand and how many
-	Global    backs = { [u<id>] = { user, line, coat, land = false | id, stage = 0..3, sky = false | coat } }       what others see on her
+	Global    backs = { [u<id>] = { user, line, coat, land = false | id, stage = 0..3, sky = false | coat, cap } }       what others see on her
 	          back; sky = the weather it wishes for: whoever sits on a hill reads it from above
 	Hears     Ring.Over, Tasks.Done, Mount.Dipped: what an egg on her back may have wished for. Dew.Shaken: it is warmer.
 	          Asks Mount where she is, Big how large everybody is and Land what the sky does, once a second
@@ -18,6 +18,8 @@
 	  Nests:Carried(player) -> egg id | nil                    on her back
 	  Nests:Eggs(player) -> { [id] = egg }
 	  Nests:Jar(player, coat) -> n                             she has won a weather; n = how many of it she has now
+	  Nests:Cap(player, egg?) -> boolean                       it wears the knitted cap: its next wish counts twice, and the little one keeps
+	                                                           it on. nil: the egg on her back. false: there is one on it, no wish is left, or it is far away
 	  Nests:Stray(player, line?) -> boolean                    a lost egg stands near her now (Hollows, the way itself)
 
 	Cheats: laying from afar or into a full nest, somebody else's friends, an egg without anything new, opening too early or in a land one has only heard of,
@@ -28,6 +30,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Coats = require(ReplicatedStorage.Content.Coats)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
+local Toys = require(ReplicatedStorage.Content.Toys)
 local Config = require(ReplicatedStorage.Systems.Nests.Config)
 local Rules = require(ReplicatedStorage.Systems.Nests.Rules)
 
@@ -141,13 +144,14 @@ local function show(player: Any)
 			land = land or false,
 			stage = Rules.stage(share),
 			sky = egg.wish and egg.wish.coat or false,
+			cap = egg.cap ~= nil and egg.cap ~= false,
 		}
 	end
 	local was = backs[key]
 	if
 		(was == nil) ~= (now == nil)
 		or now
-			and (was.line ~= now.line or was.coat ~= now.coat or was.land ~= now.land or was.stage ~= now.stage or was.sky ~= now.sky)
+			and (was.line ~= now.line or was.coat ~= now.coat or was.land ~= now.land or was.stage ~= now.stage or was.sky ~= now.sky or was.cap ~= now.cap)
 	then
 		backs[key] = now
 		ctx:DirtyGlobal("backs", key)
@@ -209,6 +213,22 @@ function Nests:Jar(player: Any, coat: string): number
 	ctx:Dirty(player, "jars")
 	ctx:RequestSave(player)
 	return jars[coat]
+end
+
+function Nests:Cap(player: Any, id: string?): boolean
+	local save = ctx:Section(player)
+	local which = id or save.carry
+	local egg = which and save.eggs[which]
+	if not egg or not Rules.capped(egg) then
+		return false
+	elseif save.carry ~= which and save.tail ~= which and not atNest(player) then
+		return false
+	end
+	egg.cap = "new"
+	ctx:Dirty(player, "eggs", which)
+	ctx:RequestSave(player)
+	show(player)
+	return true
 end
 
 function Nests:Eggs(player: Any): { [string]: Any }
@@ -362,11 +382,13 @@ local function open(player: Any, args: Any): Any
 	if not stuff then
 		ctx:Fail("It is not ready yet.")
 	end
+	local hat = if egg.cap and Toys.HatById[Config.HAT] then Config.HAT else nil
 	-- What it has seen out of its hole it remembers; the rest it grows up by, with you
 	local id = Friends:Join(player, {
 		line = egg.line,
 		stuff = stuff,
 		coat = egg.coat,
+		hat = hat,
 		way = egg.way,
 		start = math.min(Config.WISH.most, egg.granted),
 	})
@@ -392,6 +414,9 @@ local function open(player: Any, args: Any): Any
 			end
 		end
 	end
+	if hat then
+		Friends:Own(player, "hat", hat)
+	end
 	Friends:Remember(player, "egg")
 	local Story = ctx:GetSystem("Story")
 	if Story and Story.Sew and land and egg.under == land and not egg.bed then
@@ -400,7 +425,8 @@ local function open(player: Any, args: Any): Any
 	ctx:Dirty(player)
 	ctx:RequestSave(player)
 	show(player)
-	local born = { id = id, line = egg.line, stuff = stuff, coat = egg.coat }
+	local cap = egg.cap ~= nil and egg.cap ~= false
+	local born = { id = id, line = egg.line, stuff = stuff, coat = egg.coat, cap = cap }
 	ctx.Bus:Publish(
 		"Hatched",
 		player,
@@ -414,6 +440,7 @@ local function open(player: Any, args: Any): Any
 				line = egg.line,
 				stuff = stuff,
 				coat = egg.coat,
+				cap = cap,
 				x = at.x,
 				z = at.z,
 			})
@@ -605,7 +632,7 @@ end
 
 local function granted(player: Any, id: string, egg: Any)
 	local wish, at = egg.wish, Mount:Where(player)
-	egg.granted += 1
+	Rules.grant(egg)
 	egg.seen[wish.kind] = (egg.seen[wish.kind] or 0) + 1
 	if wish.kind == "place" then
 		egg.likes[wish.land] = (egg.likes[wish.land] or 0) + 1

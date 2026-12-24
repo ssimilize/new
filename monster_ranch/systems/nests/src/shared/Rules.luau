@@ -27,6 +27,7 @@
 	  Rules.nearest(spots, x, z) -> spot | nil
 	  Rules.weather(egg) -> coat                 which of the ten skies it would love to see: never the one it wears
 	  Rules.sky(egg, coat, seconds, land) -> boolean      carried under a weather; true: from now on it wears it
+	  Rules.capped(egg) -> boolean               may it be given a cap        Rules.grant(egg)   a wish has come true
 	  Rules.lying(save) -> n                     how many eggs lie in her nests
 	  Rules.calls(n) -> count, seconds           the n-th call of a warm egg: it knocks once, twice, impatiently, and rests
 	  Rules.knocks(away) -> seconds | nil        between two knocks: the nearer, the faster. nil: it hears nothing
@@ -97,6 +98,20 @@ end
 
 function Rules.warm(egg: Any, land: string, seconds: number, times: number)
 	egg.warm[land] = math.min(Config.WARM[4], (egg.warm[land] or 0) + seconds * times)
+end
+
+-- A cap (work of the place that fetches) goes on once, and only while there is a wish left that it can count for.
+function Rules.capped(egg: Any): boolean
+	return not egg.cap and egg.granted < Config.WISH.most
+end
+
+-- One more wish is granted; the first one under a cap counts twice.
+function Rules.grant(egg: Any)
+	local twice = egg.cap == "new"
+	egg.granted = math.min(Config.WISH.most, egg.granted + if twice then 2 else 1)
+	if twice then
+		egg.cap = "worn"
+	end
 end
 
 -- How many lie in the nests: not the one on her back, and not the one that hops after her.

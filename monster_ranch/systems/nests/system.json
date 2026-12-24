@@ -18,6 +18,8 @@
 		"Nests:Carried(player) -> string?",
 		"Nests:Eggs(player)",
 		"Nests:Stray(player, line?) -> boolean",
+		"Nests:Cap(player, egg?) -> boolean",
+		"Nests:Jar(player, coat) -> n",
 		"client Nests:Open(id)",
 		"client Nests:Back() -> egg?"
 	],

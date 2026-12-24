@@ -114,9 +114,10 @@ return function(s)
 	end
 	s.Core.World.Kit:Ready(nil, 40)
 	-- From behind, as one always sees it.
-	local names = { "just laid", "it looks out", "the land climbs up", "ready" }
+	local names = { "just laid", "it looks out", "the land climbs up, with a cap", "ready" }
 	for index, warm in { 0, 960, 1760, 2400 } do
 		save.eggs[ids[1]].warm = { jelly = warm }
+		save.eggs[ids[1]].cap = index >= 3 and "worn" or false
 		tell()
 		assert(c:Request("Nests.Carry", { egg = "none" }))
 		s:Step(1.2)

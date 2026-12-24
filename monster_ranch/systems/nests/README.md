@@ -28,6 +28,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section nests. Messages:
 
 9. **It wears the weather.** A whole minute under thunder, snow, candy, a comet ... with it on your back, and it has got into the shell. Or a jar of weather
    out of a ring (`Nests:Jar`): the jars stand beside the nests, one of them poured over an egg.
+10. **A cap** (work of the place that fetches, `Nests:Cap`): knitted, with a bobble. Its next wish counts twice, and the little one comes out with the cap on.
 
 ## Decided here
 - Wishes come out of what can be done here and now (`may` in the server), what it has seen least first. None has a clock; ride into another land and it

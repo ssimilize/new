@@ -172,6 +172,7 @@ function Nest:_build(site: Any)
 			self._eggs[id] = held
 		end
 		held.egg:Coat(row.coat)
+		held.egg:Cap(row.cap)
 		held.at, held.k = at, k
 		local land, share = Rules.leading(row)
 		local ready = row.bed and row.till <= now

@@ -1,7 +1,7 @@
 --[[
 	Back: an egg on somebody's back, in a knitted cloth. It looks at whoever walks behind.
 
-		local back = Back.new(ctx, user, { line, coat, land, stage })
+		local back = Back.new(ctx, user, { line, coat, land, stage, cap })
 		back:Show(row)        the server says it has changed
 		back:Wish(kind | "ask" | false)     what it wants to see, as a picture above it; "ask": it would like to be stroked
 		back:Tell()           shows the picture once more
@@ -66,6 +66,7 @@ end
 
 function Back:Show(row: Any)
 	self.Egg:Coat(row.coat)
+	self.Egg:Cap(row.cap)
 	self.Egg:Look(row.land, row.stage)
 	if self._user ~= self._ctx.Player.UserId then
 		self:Wish(if row.sky then "sky" else false, row.sky)

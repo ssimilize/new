@@ -23,6 +23,8 @@ return {
 	REACH = { 4, 12, 40, 110 },
 	STILL = { seconds = 90, studs = 10 }, -- whoever has not moved for so long only holds it: it sleeps
 
+	HAT = "nest_eggcap", -- content/Toys: what the little one keeps on when its egg wore a cap
+
 	-- What it wants to see: one wish at a time, the next one when it is stroked
 	WISH = {
 		most = 3, -- in its life

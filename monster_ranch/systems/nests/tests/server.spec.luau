@@ -281,6 +281,43 @@ return function(t)
 			expect(w.h:Call(p, "Nests.Stroke").wish).toEqual(wish)
 		end)
 
+		it("wears a cap once: its next wish counts twice, and the little one keeps it on", function()
+			local w, p, id = carrying()
+			local Nests = w.h:System("Nests")
+			expect(Nests:Cap(p, "e99")).toBe(false)
+			expect(Nests:Cap(p)).toBe(true) -- the one on her back
+			expect(Nests:Cap(p, id)).toBe(false) -- there is one on it: the second is not used up
+			w.h:Advance(1)
+			expect(w.h:Client(p).global.Nests.backs["u" .. p.UserId].cap).toBe(true)
+			w:Wish(p, id, "ring", "jelly")
+			w:Tell(p, "Ring.Over", { won = true })
+			expect(w:Egg(p, id).granted).toBe(2)
+			w:Wish(p, id, "hole", "jelly")
+			w:Tell(p, "Tasks.Done", { kind = "hole" })
+			expect(w:Egg(p, id).granted).toBe(3) -- from now on they count once, and three are all there are
+			expect(Nests:Cap(p, id)).toBe(false)
+			w:Egg(p, id).warm.jelly = 1300
+			w:Ride(p, JELLY.x, JELLY.z, 3)
+			expect(w.h:Call(p, "Nests.Open", { egg = id }).cap).toBe(true)
+			local Config = t.Shared("Nests", "Config")
+			local Hat = t.Content("Toys").HatById[Config.HAT]
+			expect(w.joined[1].new.hat).toBe(if Hat then Config.HAT else nil)
+			expect(#w.owned).toBe(if Hat then 1 else 0)
+		end)
+
+		it("no cap for an egg that has seen everything, or lies at home while she is out", function()
+			local w, p, id = carrying()
+			local Nests = w.h:System("Nests")
+			w:Egg(p, id).granted = 3
+			expect(Nests:Cap(p, id)).toBe(false)
+			w:Egg(p, id).granted = 0
+			w.h:Call(p, "Nests.Carry", { egg = "none" })
+			w.at[p] = { x = 0, z = 0 }
+			expect(Nests:Cap(p, id)).toBe(false)
+			w:Home(p)
+			expect(Nests:Cap(p, id)).toBe(true)
+		end)
+
 		it("is glad only about what it has wished for", function()
 			local w, p, id = carrying()
 			w:Egg(p, id).ask = 0
