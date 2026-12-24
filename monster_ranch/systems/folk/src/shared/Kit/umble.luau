@@ -26,7 +26,12 @@ local function umble(Shape: any, up: number, awake: boolean): any
 	local head = Shape.ball(Vector3.new(1.25, 0.95, 0.9), if awake then 2 else 3):Paint(FUR)
 	all:Add(head, 0, -0.1, 1.75)
 	for side = -1, 1, 2 do
-		all:Add(Shape.ball(Vector3.new(0.3, 0.72, 0.24), 2):Paint(ROSE), side * 1.35, -0.2, 1.75)
+		all:Add(
+			Shape.ball(Vector3.new(0.3, 0.72, 0.24), if awake then 1 else 2):Paint(ROSE),
+			side * 1.35,
+			-0.2,
+			1.75
+		)
 		if awake then
 			all:Add(Shape.ball(Vector3.new(0.34, 0.4, 0.14), 2):Paint(WHITE), side * 0.5, 0.14, 2.5)
 			all:Add(Shape.ball(Vector3.new(0.19, 0.25, 0.1), 2):Paint(INK), side * 0.46, 0.14, 2.62)
