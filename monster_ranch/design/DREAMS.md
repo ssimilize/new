@@ -36,10 +36,15 @@ Every dream has one thing one tells friends about, a hundred studs tall or absur
 | **Comic City** (`comic`) | halftone dots, thick panels, speech bubbles, action words, a masked hero's skyline | the flyer breaks through page after page; the bubbles comment on how one flies; behind the page the artist's hand rubs out an obstacle | masked comet |
 | **Temple of the Winds** (`temple`) | marble steps in the clouds, gold, laurel, lightning, statues, winged horses | statues cheat at games when nobody looks and freeze when the camera turns; the god of thunder is a very small hamster | winged temple hero |
 | **Lost Halls** (`halls`) | endless yellow rooms, buzzing lamps, tiled pools, doors in the sky | cute-spooky: the thing around the corner is a shy sock that wants to be friends; one door leads out over the clouds | explorer in yellow |
-| **Sugar Kingdom** (`sugar`) | chocolate rivers, lollipop woods, iced towers | the mountains are puddings that wobble when the pets land; a gummy army marches the wrong way | glamour queen |
-| **Toy Room** (`toys`) | a child's room from the eyes of a toy: bed as a cliff, wooden trains, a lamp as the moon | a giant sleepy pet turns the pages of a picture book, and the flyer flies through the pictures | wind-up toy |
-| **Dragon Castles** (`castle`) | castles on rocks, banners, dragons, a full moon | the dragon collects lost socks instead of gold | dragon lord |
-| Later | robot hangar, star academy, block meadow, pixel land, pirate sky, deep sea | | |
+| **Sugar Kingdom** (`sugar`) | chocolate rivers, lollipop woods, iced towers | a pudding is king; he tries to be strict, but he wobbles and has to laugh, and his cherry lands on a sad cake | glamour queen |
+| **Toy Room** (`toys`) | a child's room from the eyes of a toy: bed as a cliff, wooden trains, a lamp as the moon | a giant kitten grows longer and longer until she boops the flyer; a picture book falls open and she wants to hear the story too | wind-up toy |
+| **Dragon Castles** (`castle`) | castles on rocks, banners, dragons, a full moon | the dragon wants to be terrible and toasts the marshmallows of the guards instead | dragon lord |
+| **Robot Hangar** (`mecha`) | a giant robot in its dock, gates, rockets with trails of smoke | the robot is a chick; the rockets are eggs that hatch: "WAIT FOR US!"; its rocket fist wants a fist bump | comet unit |
+| **Pirate Sky** (`pirate`) | ships that sail on clouds, a kraken, treasure | the crews are capybaras who cannot be hurried; they fight with pillows; the kraken wants a hug | crosswind |
+| **Pixel Land** (`pixel`) | a jump-and-run of the eighties, everything in squares | the final boss is glad that somebody has come at last: "YOU CAME!"; a huge thumb presses the button | stream cat |
+| **Block Meadow** (`meadow`) | a world of cubes in the morning | in a world of cubes the giant is a round sheep that hides its roundness, until it finds out that it can roll | stitches |
+| **Star Academy** (`academy`) | a school of magic at night, books that fly, candles in the air | the professor is an owl who sleeps through his own lesson; the class turns him into a teapot | moon witch |
+| **Midnight Sea** (`deep`) | the deep sea, glowing creatures, an anglerfish | he is afraid of the dark and has a bedside lamp for a lure; jellyfish are his night lights | lantern moth |
 
 Who builds: `dreams-a` Blossom Shrine, Kaiju Bay · `dreams-b` Neon Stage, Comic City · the rest is free.
 

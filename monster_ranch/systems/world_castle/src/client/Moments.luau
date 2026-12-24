@@ -308,7 +308,7 @@ local race = {
 		local t = math.clamp(since, -2.4, 1.8)
 		local here = at.data.way:Down(at.t + t)
 		-- From behind, past the flyer, and away.
-		local ahead = -118 + 280 * (1 - soft((since + 2) / 1.3)) - 420 * soft((since - 0.5) / 1.4)
+		local ahead = -104 + 280 * (1 - soft((since + 2) / 1.3)) - 420 * soft((since - 0.5) / 1.4)
 		local body = here * C(side * 116, -34, ahead) * A(0, math.pi, 0) * A(-0.1, 0, side * 0.5)
 		if once(at, "race", since, -0.7) then
 			shout(place, here * C(side * 66, 62, -130), "RACE YOU!", GOLD, 1.3, 1)
@@ -321,8 +321,8 @@ local race = {
 		end
 		-- He looks round at the flyer, mouth open: he laughs.
 		local look = soft((since + 1.1) / 0.4) * (1 - soft((since - 0.3) / 0.4))
-		local neck = body * C(-side * 46 * look, 40, 88)
-		local head = neck:Lerp(toward(neck.Position, here.Position), 0.8 * look)
+		local neck = (body * C(0, 40, 88)):Lerp(here * C(side * 60, 20, ahead - 62), look)
+		local head = neck:Lerp(toward(neck.Position, (here * C(0, 6, 22)).Position), look)
 		Dragon.Lend(place, {
 			body = body,
 			head = head,
