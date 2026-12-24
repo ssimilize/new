@@ -90,6 +90,10 @@ return function(env: any): any
 		end
 	end
 
+	function Gift.Open(): boolean
+		return now ~= nil
+	end
+
 	-- 8 times a second. busy: something else has the screen
 	function Gift.step(dt: number, busy: boolean)
 		if now then
