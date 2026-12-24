@@ -3,6 +3,7 @@
 	Things: what can stand at a home, by the id that lies in the bag and in the save.
 
 	  "toon/cottage"   a recipe of a land, pocketed there. Kitten-sized until somebody gives it lights
+	  "toon/cottage@jelly"  the same made of the stuff of another land (content/Stuffs; core bakes it), what a rare guest brings along
 	  "toon_bouncer"   a finished piece of content/Decor with its own act. As large as a horse by nature: that costs nothing
 	  "home_seed"      a seed, a kitten by nature; "home_bloom_jelly" what becomes of it: a house by nature, so it is free as a house
 	"dream_paper_moon"  a keepsake from a dream (Keeps.luau), as large as a horse by nature
@@ -19,6 +20,7 @@ local Big = require(replicated.Content.Big)
 local Decor = require(replicated.Content.Decor)
 local Lands = require(replicated.Content.Lands)
 local Powers = require(replicated.Content.Powers)
+local Stuffs = require(replicated.Content.Stuffs)
 local Works = require(replicated.Content.Works)
 local Config = require(script.Parent.Config)
 local Keeps = require(script.Parent.Keeps)
@@ -102,9 +104,26 @@ end
 
 local known: { [string]: Thing | false } = {}
 
-local function make(id: string): Thing | false
+local make: (id: string) -> Thing | false
+
+-- As large as the plain one; its walls inside, its lamp and what a second one costs are those of the land of its stuff.
+local function foreign(plain: string, stuff: string): Thing | false
+	local row, thing = Stuffs.ById[stuff], make(plain)
+	if not row or not thing or thing.kind ~= "land" or thing.world == row.land then
+		return false
+	end
+	local other = table.clone(thing)
+	other.id, other.world = plain .. "@" .. stuff, row.land
+	return other
+end
+
+function make(id: string): Thing | false
 	if GROWN[id] then
 		return GROWN[id]
+	end
+	local plain, stuff = string.match(id, "^([^@]+)@(%l+)$")
+	if plain and stuff then
+		return foreign(plain, stuff)
 	end
 	local row = Decor.ById[id]
 	if row then

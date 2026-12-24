@@ -316,6 +316,25 @@ return function(t)
 			expect(h:Client(p).profile.Home.bricks).toBe(true)
 		end)
 
+		it("lets a thing of a land stand there made of another land's stuff", function()
+			local h = boot()
+			local p, Bag, Home = h:Join(), h:System("Bag"), h:System("Home")
+			local plain, jelly = Things.get("toon/cottage"), Things.get("toon/cottage@jelly")
+			expect(jelly.radius).toBe(plain.radius)
+			expect(jelly.world).toBe("jelly")
+			expect(Things.get("toon/cottage@ink")).toBeNil() -- that is what it is made of
+			expect(Things.get("toon/cottage@nothing")).toBeNil()
+			expect(Things.get("work_mill@jelly")).toBeNil()
+			expect(t.Shared("Home", "Stack").hollow("toon/cottage@jelly")).toBe(true)
+			Bag:Add(p, "thing", "toon/cottage@jelly", 1, "test")
+			local slot =
+				h:Call(p, "Home.Place", { recipe = "toon/cottage@jelly", x = 10, z = 8, turn = 3 }).slot
+			p = h:Rejoin(p, 3600)
+			expect(Home:Pieces(p)[slot].recipe).toBe("toon/cottage@jelly")
+			local _, stuff = Rules.again("toon/cottage@jelly")
+			expect(stuff).toBe("jelly")
+		end)
+
 		it("knows every thing by one name only", function()
 			expect(Rules.of("h_7_3")).toBe(7)
 			expect(Rules.of("h_7_03")).toBeNil()
