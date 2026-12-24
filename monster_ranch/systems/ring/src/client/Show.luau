@@ -930,6 +930,10 @@ end
 
 function Show:_finish(event)
 	self.phase, self.over = "over", event.over
+	if event.learnt and event.learnt[self.uid] and self.Learnt then
+		self.Learnt()
+	end
+
 	local won = event.over == "us"
 	local me = self:_me()
 	local mine = me and me.fighter

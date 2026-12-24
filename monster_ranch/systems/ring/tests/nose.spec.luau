@@ -131,6 +131,55 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
+	it("the first time its habit is told at the end, from then on over its head as it begins", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join({ { line = "staticat" } }, 12)
+		local c, ring = phone(m, p, { "big", "hud", "ring" })
+		local Hud, Sound = c.kernel:Get("Hud"), c.kernel.Core.Stage.Sound
+		local log, trick, play = {}, Hud.Trick, Sound.Play
+		Hud.Trick = function(self, props)
+			table.insert(log, props.Stuff .. " " .. props.Mine .. " " .. tostring(props.Over() ~= nil))
+			local away = trick(self, props)
+			return function()
+				table.insert(log, "away")
+				away()
+			end
+		end
+		Sound.Play = function(self, name, more)
+			if string.sub(name, 1, 6) == "learnt" then
+				table.insert(log, name .. " " .. more.count)
+			end
+			return play(self, name, more)
+		end
+		local function fight(stuff: string)
+			m.h:Call(p, "Ring.Challenge", { key = m:Wild({ line = "inklet", size = 1, stuff = stuff }) })
+			c:Advance(0.2)
+			expect(until_(c, 30, function()
+				local show = ring:Show()
+				if show == nil then
+					return true
+				end
+				local plan = show.plans[show.beat]
+				if
+					plan
+					and plan.turned
+					and not show.answer
+					and show.phase == "wait"
+					and show:May(m:Right(p))
+				then
+					taps(c, m:Right(p))
+				end
+				return false
+			end)).toBe(true)
+		end
+		fight("jelly")
+		expect(log).toEqual({ "jelly staticat true", "learnt 4", "away" })
+		table.clear(log)
+		fight("jelly")
+		expect(log).toEqual({ "jelly staticat true", "learnt.again 4", "away" })
+		expect(c:Problems()).toEqual({})
+	end)
+
 	it("the body it loves wears a heart, and with the pop the heart flies into its chest", function()
 		local m = Meadow.new({ systems = { "big", "ring" } })
 		local p = m:Join({ { line = "staticat" } }, 12)

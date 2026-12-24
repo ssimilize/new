@@ -36,6 +36,8 @@ local Config = {
 	REST = 2, -- one of a team sits down and the next one hops in
 	OVER = 1.4, -- the last star turns round its head, then the fight is gone
 	FILM = 0.8, -- ... and so much later when the film has run back
+	TELL = 1, -- ... or when she sees for the first time what this stuff does (NUMBERS.md 20.9)
+
 	MOST = 4, -- players against one
 	REACH = 46, -- studs from the wild one's skin to the player
 	SILENT = 4, -- beats in a row without an answer: she has gone

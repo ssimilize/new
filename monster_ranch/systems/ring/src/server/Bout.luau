@@ -581,7 +581,7 @@ function Bout:_judge(answers, gone)
 	if not result.over and (self.asleep >= Config.ASLEEP or self.beat >= Config.LONGEST) then
 		result.over = "both"
 	end
-	self.hooks.beat(self, result, answers)
+	local more = self.hooks.beat(self, result, answers) -- seconds more at the end
 	if result.over then
 		self.phase = "over"
 		self.draw = result.over == "both"
@@ -592,7 +592,8 @@ function Bout:_judge(answers, gone)
 		for _, side in result.sides do
 			film = film or side.shows == "film"
 		end
-		local long = Config.OVER + (if film then Config.FILM else 0)
+		local long = Config.OVER + (if film then Config.FILM else 0) + (more or 0)
+
 		self.hooks.after(math.max(0, self.ends - self.hooks.now()) + long, function()
 			self.hooks.over(self, self.won)
 		end)

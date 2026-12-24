@@ -5,10 +5,14 @@
 	Save      fights = how many she has begun: with the first ten the beat waits for her thumb
 	          ties = how many she has met: the first two are slow and cost nothing
 	          habit = { 68 numbers }: what she chooses after what (Brains.learn)
-	          duels = { day, ["<user>"] = true }: with whom she has fought today
+	          	          duels = { day, ["<user>"] = true }: with whom she has fought today
+	          tricks = { [stuff] = true }: against which stuffs she has won or lost, so she knows their habit (Ring.Trick)
+
 
 	Global    fights = { [f<n>] = { id, kind, x, z, beat, at, ends, over = false | "won" | "lost" | "draw" | "left", patient, hidden,
-	                     foe = { key, line, stuff, coat, name, body, turn, max, stars, need, brain, user = false | user id },
+	                     foe = { key, line, stuff, coat, name, body, turn, max, stars, need, brain, user = false | user id,
+	                             trick = it has the habit of its stuff: whoever knows it may be reminded },
+
 	                     sides = { [u<id>] = { user, key, line, stuff, coat, body, stars, charge, may, can, answered, act, stands, team = { row } } } } }
 	          at = the foe changes, ends = the clash, foe.turn = the beat its body is for; foe.glows, use: its trick comes
 	          next beat, in this one; foe.yawns: a dreamer, it is about to be a kitten. A hidden choice is in none of them.
@@ -45,7 +49,7 @@ local TableUtil = require(ReplicatedStorage.Packages.TableUtil)
 local Ring = {
 	Name = "Ring",
 	Dependencies = { "Big", "Mount", "Friends", "Wild" },
-	OptionalDependencies = { "Bag" },
+	OptionalDependencies = { "Bag", "Dew" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -54,7 +58,8 @@ local Ring = {
 	},
 }
 
-local ctx, Big, Mount, Friends, Wild, Bag
+local ctx, Big, Mount, Friends, Wild, Bag, Dew
+
 local fights: { [string]: any } = {} -- [id] = { bout, foe, x, z, people = { [uid] = { player, ids, keys, shown } }, first }
 local inside: { [any]: any } = {} -- [player] = fight
 local asked: { [string]: number } = {} -- ["u1u2"] = until when u1 may not ask u2 again
@@ -393,6 +398,26 @@ function hooks.nose(bout, nose)
 	end
 end
 
+-- Won or lost: from now on she knows the habit of this stuff. -> { [uid] = true } for whom it is new, or nil
+local function learn(fight: any, bout: any, over: any): { [string]: boolean }?
+	if not fight.trick or over ~= "us" and over ~= "foe" then
+		return nil
+	end
+	local stuff, new = fight.foe.stuff, nil
+	for uid, person in fight.people do
+		local member, save = bout.members[uid], ctx:Section(person.player)
+		if save and member and member.taps > 0 and not (save.tricks and save.tricks[stuff]) then
+			save.tricks = save.tricks or {}
+			save.tricks[stuff] = true
+			new = new or {}
+			new[uid] = true
+			ctx:Dirty(person.player, "tricks")
+			ctx.Bus:Publish("Trick", person.player, { stuff = stuff })
+		end
+	end
+	return new
+end
+
 function hooks.beat(bout, result, answers)
 	local fight = fights[bout.id]
 	local lights = 0
@@ -425,11 +450,13 @@ function hooks.beat(bout, result, answers)
 			end
 		end
 	end
-	-- First times. Whoever hits while a friend is hit has saved the friend.
-	local hurt = false
+	-- First times. Whoever hits while a friend is hit has saved the friend; two powers on one beat are a duet.
+	local hurt, powers = false, 0
 	for _, one in result.sides do
 		hurt = hurt or one.won < 0 and not one.spared
+		powers += if one.power then 1 else 0
 	end
+
 	for uid, one in result.sides do
 		local person = fight.people[uid]
 		local id = person.team[answers[uid].monster].id
@@ -441,6 +468,10 @@ function hooks.beat(bout, result, answers)
 		if one.won > 0 and hurt then
 			remember(person.player, "rescue", id)
 		end
+		if one.power and powers > 1 then
+			remember(person.player, "duet", id)
+		end
+
 		-- It pops smaller, and it was the body it loves: with the lights a heart flies.
 		-- Her echo may have been that body as well.
 		local hit = one.won > 0 and one.gain > 0 and one.body == person.love
@@ -467,10 +498,12 @@ function hooks.beat(bout, result, answers)
 		over = result.over or false,
 		foeStars = result.foeStars,
 		foeIndex = result.foeIndex,
+		learnt = learn(fight, bout, result.over),
 	}
 	for _, person in fight.people do
 		ctx.Net:Fire(person.player, "Beat", told)
 	end
+	return if told.learnt then Config.TELL else nil
 end
 
 local function pay(player: any, foe: any)
@@ -580,6 +613,9 @@ function hooks.over(bout, won: boolean?)
 			mine = not won
 		end
 		local first = false
+		if Dew and bout.kind == "wild" and (mine or real[person.uid]) then
+			Dew:Take(person.player, "ring")
+		end
 		if mine and bout.kind == "wild" and person.helped then
 			for _, monster in person.team do
 				remember(person.player, "fight", monster.id)
@@ -656,6 +692,8 @@ local function open(foe: any, side: any, at: any, how: any): string
 		brains[index] = one.brain
 	end
 	local old = foe.kind == "wild" and size == 3
+	local trick = foe.kind == "wild" and not old and not foe.brain
+
 	local land = table.find(ORDER, Lands.at(at.x, at.z)) or 1
 	local fight = {
 		foe = {
@@ -666,6 +704,7 @@ local function open(foe: any, side: any, at: any, how: any): string
 			size = size,
 		},
 		held = how.held,
+		trick = trick,
 		cup = foe.cup,
 		list = foe.team or { foe },
 		x = at.x,
@@ -720,6 +759,7 @@ local function open(foe: any, side: any, at: any, how: any): string
 			need = side.need,
 			brain = if how.user then false else brain,
 			user = foe.user or false,
+			trick = trick,
 			cup = foe.cup or false,
 			act = 1,
 			use = false,
@@ -879,7 +919,8 @@ function Ring.Init(context)
 	ctx = context
 	Big, Mount, Friends, Wild =
 		ctx:GetSystem("Big"), ctx:GetSystem("Mount"), ctx:GetSystem("Friends"), ctx:GetSystem("Wild")
-	Bag = ctx:GetSystem("Bag")
+	Bag, Dew = ctx:GetSystem("Bag"), ctx:GetSystem("Dew")
+
 	ctx:Global().fights = {}
 	ctx:Global().asks = {}
 

@@ -27,7 +27,7 @@ local Show = require(script.Show)
 local Ring = {
 	Name = "Ring",
 	Dependencies = { "Big" },
-	OptionalDependencies = { "Mount", "Land", "Wild", "Hud", "Powers" },
+	OptionalDependencies = { "Mount", "Land", "Wild", "Hud", "Powers", "Dew" },
 }
 
 local ctx: any
@@ -172,6 +172,32 @@ local function love(size: any, Hud: any)
 	end
 end
 
+-- What this stuff does, as a strip of small bodies over its head: when she has just learnt it, and at the start of every later fight.
+local PICTURES = { ink = 2, fluff = 2, moon = 2, jelly = 4, film = 4 } -- of the strip (hud, Trick.luau); all others three
+local function strip(new: boolean)
+	local mine, Hud = show, ctx:Get("Hud")
+	if not (Hud and Hud.Trick) then
+		return
+	end
+	local foe, me = mine.row.foe, mine:_me()
+	table.insert(
+		backs,
+		Hud:Trick({
+			Stuff = foe.stuff,
+			Line = foe.line,
+			Mine = me and me.fighter.line or nil,
+			Over = function(): Vector2?
+				local camera = Workspace.CurrentCamera
+				local at = camera
+					and show == mine
+					and camera:WorldToScreenPoint(mine.stand:World(mine.it:Head()))
+				return if at and at.Z > 0 then Vector2.new(at.X, at.Y) else nil
+			end,
+		})
+	)
+	ctx.Stage.Sound:Play(if new then "learnt" else "learnt.again", { count = PICTURES[foe.stuff] or 3 })
+end
+
 local function begin(row)
 	if leaving then
 		leaving:Destroy()
@@ -203,6 +229,14 @@ local function begin(row)
 		most = now
 	end
 	love(show:Side().love, Hud)
+	show.Learnt = function()
+		strip(true)
+	end
+	local known = ctx.Store:Get("profile.Ring.tricks")
+	if row.foe.trick and known and known[row.foe.stuff] then
+		strip(false)
+	end
+
 	for _, event in early do
 		if event.fight == row.id then
 			show:Beat(Mirror.beat(event, whole, uid))

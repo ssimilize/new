@@ -48,17 +48,20 @@ return function(T, _Content)
 			-- who = { [u<id>] = true } may tap, sides = { u<id> = { body, monster } } }. Then comes Beat
 			"Nose",
 			-- { fight, beat, at, foe = body, sides = { u<id> = { body, won, tie, even?, spared, power?, gain, got, stars, id, monster, hearts?, shows?, slid?, sprung? } },
-			-- lost, shaken, lights, rests, power | false, shows?, slid?, sprung?, over | false, foeStars, foeIndex }
-			-- hearts = it popped in the body it loves: so many she has now; even = a tie that cost nobody a star; shows = its stuff did what it does; slid = its power slid off foil; sprung = its echo hit
+			-- lost, shaken, lights, rests, power | false, shows?, slid?, sprung?, over | false, foeStars, foeIndex, learnt? = { u<id> = true } }
+			-- hearts = it popped in the body it loves: so many she has now; even = a tie that cost nobody a star; shows = its stuff did what it does; slid = its power slid off foil; sprung = its echo hit;
+			-- learnt = with this end they know for the first time what this stuff does: the strip of its habit is told (Hud:Trick)
 			"Beat",
 		},
 		Topics = {
 			"Began", -- player, { fight, kind }
 			"Over", -- player, { fight, kind, won, foe = { key, line, stuff, coat, size }, beats, first, lights = of its lights now with her,
 			-- hearts = pops in the body it loves, loved = all of them, own = the one on the bridge }: once for everybody in it
+			"Trick", -- player, { stuff }: won or lost for the first time against this stuff; from now on she knows its habit
 		},
 		-- On my screen: a fight begins (row), what I may tap is another now, it is over (won | nil)
 		Cues = { "Began", "Changed", "Ended" },
-		State = { global = true },
+		-- profile.Ring.tricks = { [stuff] = true }: the stuffs whose habit she knows (the page of nine in the book)
+		State = { global = true, profile = true },
 	}
 end

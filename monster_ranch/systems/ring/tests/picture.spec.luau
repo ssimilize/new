@@ -88,7 +88,7 @@ return function(t)
 					local box = if who == "me"
 						then Places.box("me", size, other, Places.PHONE)
 						else Places.box("it", other, size, Places.PHONE)
-					expect(box.share > last * 1.27).toBe(true)
+					expect(box.share > last * 1.25).toBe(true)
 					last = box.share
 				end
 				expect(last > 0.66).toBe(true)

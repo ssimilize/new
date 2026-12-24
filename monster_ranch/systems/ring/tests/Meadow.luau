@@ -19,10 +19,11 @@ return function(t)
 			held = {}, -- [key] = why
 			met = {},
 			memories = {}, -- "u1 m1 fight"
+			dew = {}, -- "u1 ring" = n
 			bag = {}, -- "u1 star all" = n
-			log = {},
+			log = {}, -- what Ring published: { topic, player, detail }
 			shove = {},
-			shoved = {}, -- what Ring published: { topic, player, detail }
+			shoved = {},
 			count = 0,
 		}, Meadow)
 		local stubs = {
@@ -101,6 +102,15 @@ return function(t)
 				end,
 			},
 		}
+		if options.dew then
+			stubs.Dew = {
+				Take = function(_, player, kind)
+					local name = "u" .. player.UserId .. " " .. kind
+					self.dew[name] = (self.dew[name] or 0) + 1
+					return true
+				end,
+			}
+		end
 		self.h = t.TestKernel.new({ systems = options.systems or { "big", "ring" }, stubs = stubs })
 		self.Ring = self.h:System("Ring")
 		local big = self.h:System("Big")
@@ -127,7 +137,7 @@ return function(t)
 				return nil
 			end,
 		})
-		for _, topic in { "Began", "Over" } do
+		for _, topic in { "Began", "Over", "Trick" } do
 			self.h.kernel.Bus:Subscribe("Ring." .. topic, function(player, detail)
 				table.insert(self.log, { topic = topic, player = player, detail = detail })
 			end)

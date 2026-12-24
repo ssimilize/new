@@ -68,6 +68,19 @@ function Doors:_bow()
 	local row = if self.busy then nil else self.bowed
 	local Wild = self.ctx:Get("Wild")
 	local studs = row and BigRows.SIZES[row.size + 1].studs or 0
+	-- The first one of the day is wet with dew.
+	local Dew = self.ctx:Get("Dew")
+	if self.dry then
+		self.dry()
+		self.dry = nil
+	end
+	if row and Wild and Dew then
+		self.dry = Dew:Drops(function()
+			local at = Wild:At(row.key)
+			return at and at.Position
+		end, "ring", studs * 0.4)
+	end
+
 	self:_set("ring_bow", row and {
 		icon = "ring",
 		x = 0,

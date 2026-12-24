@@ -70,6 +70,51 @@ return function(t)
 			expect(m.memories["u" .. p.UserId .. " m1 giant"]).toBe(true)
 		end)
 
+		it("won or lost: from now on she knows what this stuff does", function()
+			local m = Meadow.new()
+			local p = m:Join(nil, 3)
+			local function known()
+				return m.h:Section(p, "Ring").tricks or {}
+			end
+			challenge(m, p, m:Wild({ size = 1, stuff = "foil" }))
+			expect(m:Row(p).foe.trick).toBe(true)
+			win(m, p)
+			expect(known()).toEqual({ foil = true })
+			local last = m.h:LastEvent(p, "Ring.Beat").payload
+			expect(last.learnt).toEqual({ ["u" .. p.UserId] = true })
+			m.h:Advance(4)
+			expect(m.h:Client(p).profile.Ring.tricks.foil).toBe(true)
+			-- Losing teaches as much.
+			challenge(m, p, m:Wild({ size = 1, stuff = "jelly" }))
+			for _ = 1, 30 do
+				local row = m:Seen(p)
+				if not row or row.over then
+					break
+				end
+				m.h:Invoke(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = m:Wrong(p) })
+				m:Next(p)
+			end
+			m.h:Advance(4)
+			expect(m.log[#m.log].detail.won).toBe(false)
+			expect(known()).toEqual({ foil = true, jelly = true })
+			-- The second time it is no news; an old hill has no habit of its own; whoever runs away has seen nothing.
+			challenge(m, p, m:Wild({ size = 1, stuff = "foil" }))
+			win(m, p)
+			expect(m.h:LastEvent(p, "Ring.Beat").payload.learnt).toBeNil()
+			m.h:Advance(4)
+			local id = challenge(m, p, m:Wild({ size = 1, stuff = "moon" }))
+			m.h:Call(p, "Ring.Flee", { fight = id })
+			m.h:Advance(4)
+			challenge(m, p, m:Wild({ size = 3, stuff = "clay" }))
+			expect(m:Row(p).foe.trick).toBe(false)
+			expect(known()).toEqual({ foil = true, jelly = true })
+			local told = 0
+			for _, one in m.log do
+				told += if one.topic == "Trick" then 1 else 0
+			end
+			expect(told).toBe(2)
+		end)
+
 		it("pays once a day", function()
 			local m = Meadow.new()
 			local p = m:Join(nil, 3)
@@ -608,6 +653,42 @@ return function(t)
 			expect(m:Seen(p).sides[uid].team[2].may).toBe(false) -- two hops, no more
 		end)
 	end)
+
+	it(
+		"two powers on one beat are a duet, for both of them; the first fight of a day shakes off the dew",
+		function()
+			local m = Meadow.new({ dew = true })
+			local p, q = m:Join({ { line = "staticat" } }, 12), m:Join({ { line = "budling" } }, 12)
+			local id = challenge(m, p, m:Wild({ size = 3 }))
+			m.h:Call(q, "Ring.Join", { fight = id })
+			local function beat(one: boolean, two: boolean)
+				local row = m:Seen(p)
+				for player, use in { [p] = one, [q] = two } do
+					if use then
+						m.h:Call(player, "Ring.Power", { fight = id, beat = row.beat })
+					end
+					m.h:Invoke(player, "Ring.Answer", { fight = id, beat = row.beat, size = m:Right(player) })
+				end
+				m:Next(p)
+			end
+			beat(false, false)
+			beat(false, false)
+			beat(false, false)
+			expect(m.memories["u" .. p.UserId .. " m1 duet"]).toBeNil()
+			beat(true, true)
+			expect(m.memories["u" .. p.UserId .. " m1 duet"]).toBe(true)
+			expect(m.memories["u" .. q.UserId .. " m1 duet"]).toBe(true)
+			expect(m.dew).toEqual({})
+			for _ = 1, 30 do
+				if not m:Row(p) then
+					break
+				end
+				beat(false, false)
+			end
+			m.h:Advance(4)
+			expect(m.dew["u" .. p.UserId .. " ring"]).toBe(1)
+		end
+	)
 
 	describe("What goes out to everybody", function()
 		it("is only what is new, and it adds up to the whole", function()
