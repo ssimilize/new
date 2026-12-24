@@ -1,17 +1,14 @@
 # Lane land: running note
 
-Newest state on top, true at 2026-12-24 18:25Z (session 26aa4aa2).
+True at 2026-12-24 20:23Z (session 26aa4aa2). How everything fits: `systems/land/README.md`, `systems/toon/README.md`, `systems/crumbs/README.md`.
 
-- **The weekly thing of Toon is written** (`shared/Dog`, `client/Hound`, `server/Lost`): three times on one day a week the dog gets up for twelve minutes, 63 studs, a roof over the middle of the land; under him lies what was lost (rows with `lost`), then he turns round three times. 27 pure specs green, the one with the kernel waits in the queue, no picture yet. Riders are carried up; carrying them round needs a word of body (`Mount:Frames` with a ground of its own). Whoever has something on his back: `Land:Hound()`.
-- **First release:** Toon, Plush and Jelly are open, the other six lie folded: `Lands.open(id)` (`content/Lands`), also `Land:Open(id)`. A folded land has no things and no spots; at its border lies a striped hem 53 high with a needle, a thread and a button at each gate, behind it cloud (`shared/Fold`). One may climb the hem; the cloud throws everybody back (`Mount:Fling`). All nine for specs, tools and pictures: `Lands.choose()`, then `Ground.Forget()`; `view.py --all`.
-- **Cost, counted without Studio:** from Toon's saddle 1,055 things and 770,000 triangles at middle quality, about half of what nine open lands cost. Terrain is made only 330 studs deep into the cloud.
-- **Twelve kinds with a golden rim** in each open land: `shared/Twelve`, `Land:Rim(recipe)`. All of them stand there and can be sized. Nobody draws a rim on all of them yet (big has one line for the thing under the finger).
-- **New for Plush:** `plush/rope`, `rope_end`, `cord_lace`, `cord_thread`, `cord_ring`, `button_pond`. **For Toon:** water in the lake's four toes, a mown strip of 6 studs along roads and at mouse holes, the crow's bed sheet, more lamps at night.
-- **For others:** `Land:Roof(id, room)` (no rain and no tufts indoors), `Land:RegisterTide("lagoon", clock)` and `Land:Water(x, z)` (the lagoon can run dry for the Long Breath; written, 23 pure specs green, not seen).
-- **Horizons:** from the roads of the three open lands 99 to 100 % of all directions have something large in them (`tools/skyline`); where the map ends giants look in out of the clouds and the sea (`GIANTS` in `shared/Things`).
-- **On a horse** something new comes every 5 seconds on nearly every road (`tools/ride`); Toon's path inside the lake has one stretch of 7.
-- **Beds for walking ranches:** `Lands.BEDS`, four in Plush and in Jelly. Closed lands: Painted three, Clay two, the others four.
-- **Seen in pictures and judged good:** hem with needle and thread, village by night with lit windows, Plush between the giant's feet, Jelly's bay, the tug over the button pond. **Not seen in Studio yet:** drawn ground, softer greens, hem, cloud, toes, mown strip, train, bridge, presents, storm.
-- **Missing, for later lands:** Moon threads, needle, safe; Film piano crane, washing lines, signal posts, rails; Foil railing, claw, mirrors, benches, fans, pump; Clay press slab, portcullis, pot doors.
-- **Waiting for:** stuff's baths (Plush and Jelly stand, Toon's is being mended), a seat on engine's bus.
-- **Next:** judge the rest of the pictures (Toon, Plush, Jelly, borders, the standing dog), then the bus.
+- **Lands and dates:** Toon, Plush and Jelly are open. The server chooses once at boot from `content/Opening` and says it on the Workspace (`Lands`); a client takes it from there. In Studio the attribute `ReleaseDay` plays any day. A land that unfolds while people are in it is not written.
+- **Sky and weather:** a weather comes as a front in 8 seconds, also when the sky is like that already and somebody has made it; each of the ten has signs in the sky; one field of blossoms in each open land. Rain falls round one, with rings and puddles; tufts bend aside in front of a kitten.
+- **The night** was rewritten after bus 1 (violet to teal, moon's way on the water, islands of gold). **Not judged with eyes yet: that is my first job in Studio.** Scene for it: `labs/play` `still`.
+- **Toon's toys are playable** (`systems/toon`): hat cannon, balloons, gong, dents, wet stones, the beanstalk with its cloud, flower and small cloud that goes by weight, the dog's three rounds. Open: Crow Screen, the house that leans on the dog.
+- **The dog gets up when `content/Wonders` says so** (12 minutes, 63 studs); who rides on him goes round with him, nobody is ever under him when he lies down.
+- **Crumbs** (`systems/crumbs`): something small to find every few steps, at most 12 a minute.
+- **Cost, counted without Studio:** about 1,055 things and 770,000 triangles from Toon's saddle at middle quality. One purse of 4 ms for all loaders (review frame 2) is still to be taken over in Drawn, Grass and Stream.
+- **Checks:** ground 27, air 4, front, toon rules 14, crumbs 7 green. `systems/toon/tests/client.spec` is red for one warning of Tasks (`toon/task_ant` made twice).
+- **Never seen in Studio:** drawn ground, hem, front, rain, signs, blossom fields, crumbs, Plush's new carpet, the toys, the beanstalk.
+- **Missing, for later lands:** Moon threads, needle, safe; Film piano crane, washing lines, signal posts, rails; Foil railing, claw, mirrors, benches, fans, pump; Clay press slab, portcullis, pot doors; crumbs for the other six.

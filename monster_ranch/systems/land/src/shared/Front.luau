@@ -2,7 +2,7 @@
 --[[
 	Front: how a weather comes into a land. It begins in one place (where somebody has wrung out a cloud; the sky's own beyond the edge) and
 	runs outward as a ring, over the whole land in SECONDS. What it has passed has the weather, what it has not passed has not.
-	A front is { x, z, at }: where and when (unix) it began; the same on every side, nothing is sent in between.
+	A front is { x, z, at, own? }: where and when (unix) it began, own: nobody has made it; the same on every side, nothing is sent in between.
 
 		Front.far(land, x, z) -> studs             from there to the furthest corner of the land
 		Front.radius(land, front, now) -> studs    how far it has come
@@ -15,7 +15,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
 
-export type Front = { x: number, z: number, at: number }
+export type Front = { x: number, z: number, at: number, own: boolean? }
 
 local Front = { SECONDS = 8 }
 
@@ -49,7 +49,7 @@ end
 function Front.own(land: string, now: number): Front
 	local row = Lands.ById[land]
 	local turn = math.floor(now / 240) * 2.4 + row.x + row.z
-	return { x = row.x + math.sin(turn) * BEYOND, z = row.z + math.cos(turn) * BEYOND, at = now }
+	return { x = row.x + math.sin(turn) * BEYOND, z = row.z + math.cos(turn) * BEYOND, at = now, own = true }
 end
 
 return Front

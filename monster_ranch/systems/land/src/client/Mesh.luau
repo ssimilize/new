@@ -5,6 +5,7 @@
 
 		Mesh.make({ places, normals, paints, faces = { { a, b, c } }, low, high }, rest) -> MeshPart
 		      one normal and one colour for each place; low and high: its box; rest is called now and then: lets a frame pass.
+		      Seen from afar it keeps every corner: the ground made simpler by the engine rises out of the real one in steps.
 		      The part stands so that a place (x, y, z) of the numbers is there in the world
 ]]
 
@@ -49,7 +50,10 @@ function Mesh._fill(mesh: any, it: any, rest: () -> ()): MeshPart
 	end
 	local result, content = AssetService:CreateDataModelContentAsync((Content :: any).fromObject(mesh))
 	assert(result == (Enum :: any).CreateContentResult.Success, tostring(result))
-	local part = AssetService:CreateMeshPartAsync(content, { CollisionFidelity = Enum.CollisionFidelity.Box })
+	local part = AssetService:CreateMeshPartAsync(content, {
+		CollisionFidelity = Enum.CollisionFidelity.Box,
+		RenderFidelity = Enum.RenderFidelity.Precise,
+	})
 	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow =
 		true, false, false, false, false
 	part.Material = Enum.Material.SmoothPlastic

@@ -19,6 +19,7 @@ local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Palette = require(ReplicatedStorage.Systems.Land.Palette)
 local Spots = require(ReplicatedStorage.Systems.Land.Spots)
 local Roof = require(script.Parent.Roof)
+local Cover = require(game:GetService("Players").LocalPlayer.PlayerScripts.Core.Cover)
 
 local floor, noise, max, min = math.floor, math.noise, math.max, math.min
 
@@ -348,7 +349,6 @@ function Grass:Step(eye: Vector3, dt: number?, her: Vector3?)
 			end
 		end
 	end
-	local began = os.clock()
 	if self._sort then -- what lies at her feet comes first; the last one is taken
 		self._sort = nil
 		local ex, ez = eye.X / step.cell - 0.5, eye.Z / step.cell - 0.5
@@ -359,7 +359,8 @@ function Grass:Step(eye: Vector3, dt: number?, her: Vector3?)
 			return a.far > b.far
 		end)
 	end
-	while #todo > 0 and os.clock() - began < PUT do
+	local more = Cover.Work(PUT)
+	while #todo > 0 and more() do
 		local slot = table.remove(todo) :: any
 		slot.waits = nil
 		place(self, slot, step)

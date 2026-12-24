@@ -10,6 +10,7 @@
 	  Land:Settled() -> boolean             all that is to be seen from here stands (pictures, the cover)
 	  Land:WeatherAt(x, z) -> coat | "clear"      what it is there now: clear until the front has passed (shared/Front)
 	  Land:Front(land) -> { x, z, at } | nil      how its weather came in
+	  Land:Sees(land) -> coat | "clear"      what her sky shows: the sky's own weather only at its hours, none on her first evening
 	  Land:Ask(hour?, coat?)                only this hour and weather on this screen (pictures, films); nothing: by the clock
 	  Land:Roof(id, { x, z, r, low, high } | nil)    a room stands there (low, high: floor and ceiling): no tuft in it, and nothing
 	                                        falls on whoever looks from inside, the rain is only heard. nil: it is gone
@@ -37,6 +38,7 @@ local Roof = require(script.Roof)
 local Sky = require(script.Sky)
 local Stream = require(script.Stream)
 local Tide = require(ReplicatedStorage.Systems.Land.Tide)
+local Cover = require(game:GetService("Players").LocalPlayer.PlayerScripts.Core.Cover)
 
 local Land = { Name = "Land", Dependencies = { "Big" } }
 
@@ -118,6 +120,22 @@ function Land:WeatherAt(x: number, z: number): string
 		return "clear"
 	end
 	return Land:Weather(land)
+end
+
+-- What her sky shows. What somebody has made is there for everybody; the sky's own weather belongs to an hour, and on her first evening she
+-- has an hour of her own: golden light over a morning made the whole world cream (film of 24 Dec 2026), and the first time it rains for
+-- her somebody has wrung out a cloud.
+function Land:Sees(land: string): string
+	local coat = Land:Weather(land)
+	local front = Land:Front(land)
+	if coat == "clear" or front and not front.own then
+		return coat
+	end
+	local Story = ctx:Get("Story")
+	if Story and Story.Hour and Story:Hour() or not Air.fits(land, coat, Land:Hour()) then
+		return "clear"
+	end
+	return coat
 end
 
 function Land:Ask(hour: number?, coat: string?)
@@ -246,15 +264,15 @@ local function shell()
 	local folder = Instance.new("Folder")
 	folder.Name = "FarLand"
 	folder.Parent = workspace
-	local started = os.clock()
+	local more = Cover.Work(0.001, 0.006)
 	for _, x in { -2048, 0 } do
 		for _, z in { -2048, 0 } do
 			local tile = {
 				sink = 8,
 				rest = function()
-					if os.clock() - started > Config.SLICE then
+					if not more() then
 						task.wait()
-						started = os.clock()
+						more = Cover.Work(0.001, 0.006)
 					end
 				end,
 			}
@@ -291,7 +309,7 @@ function Land.Start()
 		sky = Sky.new(ctx, function()
 			return Land:Hour()
 		end, function(land)
-			return Land:Weather(land)
+			return Land:Sees(land)
 		end, function(land)
 			return Land:Front(land)
 		end)

@@ -22,6 +22,7 @@ local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Things = require(ReplicatedStorage.Systems.Land.Things)
 local Tide = require(ReplicatedStorage.Systems.Land.Tide)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
+local Cover = require(game:GetService("Players").LocalPlayer.PlayerScripts.Core.Cover)
 
 local SEAMS, SITES = "seams", "sites" -- read like lands, after the last one
 -- All are looked at once in so many frames; in fewer while the eye flies, and at the start.
@@ -89,12 +90,11 @@ function Stream:_read(land: string)
 	self._lands[land] = true
 	self._reading = true
 	task.spawn(function()
-		local started = os.clock()
+		local more = Cover.Work(0.001, 0.006)
 		local function rest()
-			local slice = if os.clock() - self._began < 6 then Config.FIRST else Config.SLICE
-			if os.clock() - started > slice then
+			if not more() then
 				task.wait()
-				started = os.clock()
+				more = Cover.Work(0.001, 0.006)
 			end
 		end
 		local ok, err = pcall(function()
@@ -326,10 +326,10 @@ function Stream:Step()
 		end
 	end
 
-	local slice = if clock - self._began < 6 then Config.FIRST else Config.SLICE
+	local more = Cover.Work(0.0015, 0.008)
 	for bucket = 1, BUCKETS do -- the first are the nearest for their size
 		local list = queue[bucket]
-		while list and #list > 0 and os.clock() - clock < slice do
+		while list and #list > 0 and more() do
 			local one: any = table.remove(list)
 			one.waits = nil
 			self._waiting -= 1

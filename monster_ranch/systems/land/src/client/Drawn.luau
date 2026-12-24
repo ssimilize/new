@@ -3,6 +3,7 @@
 --[[
 	Drawn: lays the drawn ground (shared/Drawn) around whoever looks, one tile of 128 studs after the other, the nearest first.
 
+	A tile lies only where the real ground has arrived: over an empty place it is a plate in the air, and one sees the sea under it.
 	While she runs they come slowly (Config.PACE), on a weak phone not at all, and they stay for a while: the engine makes each one in one piece.
 
 		Drawn.new(ctx) -> drawn      drawn:Step(eye)  now and then      drawn:Count() -> tiles, still wanted      drawn:Destroy()
@@ -13,8 +14,12 @@ local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Plan = require(ReplicatedStorage.Systems.Land.Drawn)
 local Mesh = require(script.Parent.Mesh)
+local Cover = require(game:GetService("Players").LocalPlayer.PlayerScripts.Core.Cover)
 
 local SIZE = Plan.SIZE
+local RAYS = { 8, SIZE / 2, SIZE - 8 } -- the ground comes in squares of 64
+local ASKS = 3 -- places in one step
+local LATER = 0.6 -- seconds until a bare place is asked again
 local floor, max, min, sqrt = math.floor, math.max, math.min, math.sqrt
 
 local Drawn = {}
@@ -24,10 +29,21 @@ function Drawn.new(ctx: any)
 	local folder = Instance.new("Folder")
 	folder.Name = "DrawnLand"
 	folder.Parent = workspace
+	local ground = workspace:FindFirstChildOfClass("Terrain")
+	local ray = nil
+	if ground then
+		ray = RaycastParams.new()
+		ray.FilterType = Enum.RaycastFilterType.Include
+		ray.FilterDescendantsInstances = { ground }
+		ray.IgnoreWater = true
+	end
 	return setmetatable({
 		_ctx = ctx,
 		_folder = folder,
-		_tiles = {}, -- [key] = { x, z, part or false }
+		_tiles = {}, -- [key] = { x, z, part or false, asked: when, bare: no ground under it just now }
+		_bare = {}, -- [key] = until when nobody asks
+		_ground = ground, -- nil in pictures without an engine: there the ground is a mesh and always there
+		_ray = ray,
 		_wanted = 0,
 		_busy = false,
 		_since = os.clock(),
@@ -39,16 +55,33 @@ function Drawn:_far(eye: Vector3, x: number, z: number): number
 	return sqrt(dx * dx + dz * dz)
 end
 
+-- Is the real ground there, in every corner of the tile that begins at x, z?
+function Drawn:_there(x: number, z: number): boolean
+	if not self._ground then
+		return true
+	end
+	for _, dx in RAYS do
+		for _, dz in RAYS do
+			local y = Ground.Floor(x + dx, z + dz)
+			if
+				not workspace:Raycast(Vector3.new(x + dx, y + 24, z + dz), Vector3.new(0, -40, 0), self._ray)
+			then
+				return false
+			end
+		end
+	end
+	return true
+end
+
 function Drawn:_lay(cx: number, cz: number)
 	self._busy = true
 	task.spawn(function()
-		local started = os.clock()
+		local more = Cover.Work(0.001, 0.006)
 		local ok, part = pcall(function()
 			local function rest()
-				local slice = if os.clock() - self._since < 6 then Config.FIRST else Config.SLICE
-				if os.clock() - started > slice then
+				if not more() then
 					task.wait()
-					started = os.clock()
+					more = Cover.Work(0.001, 0.006)
 				end
 			end
 			local tile = Plan.tile(cx, cz, rest)
@@ -69,7 +102,13 @@ function Drawn:_lay(cx: number, cz: number)
 			part.CFrame += Vector3.new(cx * SIZE + 2 + SIZE / 2, 0, cz * SIZE + 2 + SIZE / 2)
 			part.Parent = self._folder
 		end
-		self._tiles[cx * 4096 + cz] = { cx * SIZE + 2, cz * SIZE + 2, part or false }
+		self._tiles[cx * 4096 + cz] = {
+			x = cx * SIZE + 2,
+			z = cz * SIZE + 2,
+			part = part or false,
+			asked = os.clock(),
+			bare = false,
+		}
 	end)
 end
 
@@ -83,30 +122,40 @@ function Drawn:Step(eye: Vector3)
 		self._runs = now + 0.7
 	end
 	self._eye, self._seen = flat, now
+	local oldest = nil
 	for key, tile in self._tiles do
-		if self:_far(eye, tile[1], tile[2]) > reach * Config.KEEP then
-			if tile[3] then
-				tile[3]:Destroy()
+		if self:_far(eye, tile.x, tile.z) > reach * Config.KEEP then
+			if tile.part then
+				tile.part:Destroy()
 			end
 			self._tiles[key] = nil
+		elseif not oldest or tile.asked < oldest.asked then
+			oldest = tile
 		end
 	end
-	local best, bx, bz, wanted = math.huge, nil, nil, 0
+	-- The ground goes again when memory is short: then what lies on it goes too, and comes back with it.
+	if oldest and self._ground then
+		oldest.asked = now
+		local bare = not self:_there(oldest.x, oldest.z)
+		if oldest.part and bare ~= oldest.bare then
+			oldest.bare = bare
+			oldest.part.Parent = if bare then nil else self._folder
+		end
+	end
+	local list = {}
 	for cx = floor((eye.X - reach) / SIZE), floor((eye.X + reach) / SIZE) do
 		for cz = floor((eye.Z - reach) / SIZE), floor((eye.Z + reach) / SIZE) do
-			if not self._tiles[cx * 4096 + cz] then
+			local key = cx * 4096 + cz
+			if not self._tiles[key] and now >= (self._bare[key] or 0) then
 				local d = self:_far(eye, cx * SIZE + 2, cz * SIZE + 2)
 				if d < reach then
-					wanted += 1
-					if d < best then
-						best, bx, bz = d, cx, cz
-					end
+					table.insert(list, { d, cx, cz })
 				end
 			end
 		end
 	end
-	self._wanted = wanted
-	if not bx or self._busy or now < (self._rest or 0) then
+	self._wanted = #list
+	if #list == 0 or self._busy or now < (self._rest or 0) then
 		return
 	end
 	if now < (self._runs or 0) and now - self._since > 6 then
@@ -115,8 +164,20 @@ function Drawn:Step(eye: Vector3)
 			return
 		end
 	end
-	self._laid = now
-	self:_lay(bx, bz)
+	table.sort(list, function(a, b)
+		return a[1] < b[1]
+	end)
+	for n = 1, min(ASKS, #list) do
+		local cx, cz = list[n][2], list[n][3]
+		if self:_there(cx * SIZE + 2, cz * SIZE + 2) then
+			self._bare[cx * 4096 + cz] = nil
+			self._laid = now
+			self:_lay(cx, cz)
+			return
+		end
+		self._bare[cx * 4096 + cz] = now + LATER
+		self._wanted -= 1
+	end
 end
 
 function Drawn:Count(): (number, number)

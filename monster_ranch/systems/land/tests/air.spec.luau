@@ -36,6 +36,29 @@ return function(t)
 		end)
 
 		it(
+			"shows the sky's own weather only at an hour it belongs to: her first evening has a clock of its own",
+			function()
+				expect(Air.fits("toon", "golden", 10)).toBe(false)
+				expect(Air.fits("toon", "golden", 18)).toBe(true)
+				expect(Air.fits("plush", "aurora", 0.5) and Air.fits("plush", "aurora", 4)).toBe(true)
+				expect(Air.fits("plush", "aurora", 12)).toBe(false)
+				expect(Air.fits("toon", "thunder", 10)).toBe(true)
+				local Front = t.Shared("Land", "Front")
+				expect(Front.own("toon", 5000).own).toBe(true) -- so a screen can tell it from what somebody has made
+				-- and every weather of the clock fits the hour in which it comes
+				for _, land in Lands.List do
+					for hour = 0, 24 * 60 do
+						local now = hour * 60 + 1
+						local coat = Air.weather(land.id, now)
+						expect(coat == "clear" or Air.fits(land.id, coat, now / Lands.DAY * 24 % 24)).toBe(
+							true
+						)
+					end
+				end
+			end
+		)
+
+		it(
 			"never jumps from one minute to the next, but where sun and moon change places in the dark",
 			function()
 				local base = {

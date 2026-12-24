@@ -2,6 +2,7 @@
 	Air: the hour and the weather, as pure rules: the same on every server and every screen, because both only follow the clock.
 
 		Air.weather(land, now) -> coat id | "clear"      spells of four hours (four minutes); the chances stand in the pages, chapter 9
+		Air.fits(land, coat, hour) -> boolean            may this weather be in the sky at this hour? A golden evening is none at ten
 		Air.light(base, hour, coat?, share?) -> look     what the light of a land (Stage/Looks) is at this hour, under this weather
 		Air.dark(hour) -> 0..1                           0 by day, 1 at night: for lamps, windows, eyes
 		Air.golden(hour) -> 0..1                         1 when the sun stands low
@@ -48,6 +49,20 @@ local function roll(land: string, spell: number): string
 		end
 	end
 	return "clear"
+end
+
+function Air.fits(land: string, coat: string, hour: number): boolean
+	for _, row in WEATHER[land] do
+		if row[1] == coat and row[3] then
+			for _, begins in row[3] do
+				if (hour - begins + 0.5) % 24 < SPELL + 1 then -- half an hour before and after
+					return true
+				end
+			end
+			return false
+		end
+	end
+	return true
 end
 
 function Air.weather(land: string, now: number): string
