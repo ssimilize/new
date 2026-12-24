@@ -325,29 +325,29 @@ return function(t)
 			return w
 		end
 
-		it("ten a day at each price, then none; the next day from the start", function()
+		it("one price, thirty a day, then none; the next day from the start", function()
 			local w = shop(100000)
 			local paid = {}
 			for i = 1, 30 do
 				local ok, news = w.press:Stone(w.p)
-				expect({ i, ok, news.price }).toEqual({ i, true, ({ 150, 300, 600 })[(i - 1) // 10 + 1] })
+				expect({ i, ok, news.price }).toEqual({ i, true, 300 })
 				paid[#paid + 1] = news.price
 			end
 			local ok, news = w.press:Stone(w.p)
-			expect({ ok, news.done, w.stones, w.stars }).toEqual({ true, true, 30, 100000 - 10500 })
+			expect({ ok, news.done, w.stones, w.stars }).toEqual({ true, true, 30, 100000 - 9000 })
 			w.now += 86400
-			expect(select(2, w.press:Stone(w.p)).price).toBe(150)
+			expect(select(2, w.press:Stone(w.p)).price).toBe(300)
 		end)
 
 		it(
 			"never out of the stars of the next step, not from afar, not with nobody at it, not without a press",
 			function()
 				-- step 4, the next one costs 4,000
-				local w = shop(4149)
+				local w = shop(4299)
 				local ok, news = w.press:Stone(w.p)
-				expect({ ok, news.short, w.stars, w.stones }).toEqual({ true, true, 4149, 0 })
-				w.stars = 4150
-				expect(select(2, w.press:Stone(w.p)).price).toBe(150)
+				expect({ ok, news.short, w.stars, w.stones }).toEqual({ true, true, 4299, 0 })
+				w.stars = 4300
+				expect(select(2, w.press:Stone(w.p)).price).toBe(300)
 				expect({ w.stars, w.stones }).toEqual({ 4000, 1 })
 				w.stars, w.far = 9000, true
 				expect((w.press:Stone(w.p))).toBe(false)

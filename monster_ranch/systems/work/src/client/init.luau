@@ -384,9 +384,9 @@ local function shelf()
 			end
 			local list = {}
 			if have < HomeConfig.STEPS[step() or 1].places then
-				local price = Config.PRICE * have
 				for _, row in Config.List do
 					if not stands[row.id] and Config.OPEN[row.id] then
+						local price = Config.PRICE[row.id]
 						table.insert(list, {
 							id = "work_" .. row.id,
 							can = ((stars() or {}).all or 0) >= price,

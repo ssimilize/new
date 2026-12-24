@@ -139,7 +139,7 @@ local function build(player: any, args: any): any
 	elseif have ~= args.have or not Config.OPEN[args.place] then
 		ctx:Fail("Not just now.")
 	end
-	local price = Config.PRICE * have
+	local price = Config.PRICE[args.place]
 	if Bag:Count(player, "star", "all") < price then
 		ctx:Fail("Not enough for that yet.")
 	end

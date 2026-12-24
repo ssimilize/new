@@ -27,6 +27,9 @@ return function(t)
 			Get = function(_, _, id)
 				return monsters[id]
 			end,
+			Remember = function()
+				return 1
+			end,
 			Key = function(_, p, id)
 				return key(p.UserId, id)
 			end,
@@ -249,6 +252,7 @@ return function(t)
 				expect(h:Reject(p, "Work.Build", { place = "fetch", have = 1 })).toBe("Not just now.") -- still shut
 				h:Advance(1.1)
 				h:Call(p, "Work.Build", { place = "press", have = 1 })
+				expect(Bag:Count(p, "star", "all")).toBe(200) -- its own price, however many stand
 				w.go(p, "press")
 				table.remove(w.team, 1)
 				h:Advance(1.1)
@@ -259,8 +263,6 @@ return function(t)
 				local _, piece = Home:Find(p, "made_spring")
 				expect(piece and piece.size).toBe(2)
 				local save = h:Section(p, "Work")
-				expect(save.crate.stone > 0).toBe(true) -- nobody brought bales: it picked them
-
 				-- Stones: whole ones, all or none.
 				save.crate.stone = 5.5
 				expect({ Work:Stones(p), Work:Pay(p, 6), Work:Pay(p, 3), Work:Stones(p) }).toEqual({

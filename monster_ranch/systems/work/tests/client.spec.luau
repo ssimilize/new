@@ -431,7 +431,7 @@ return function(t)
 			take(c, state, "work.press")
 			expect({ save.bought == nil, Bag:Count(p, "star", "all") - before }).toEqual({ true, 0 })
 			take(c, state, "work.press")
-			expect({ save.bought.n, before - Bag:Count(p, "star", "all") }).toEqual({ 1, 150 })
+			expect({ save.bought.n, before - Bag:Count(p, "star", "all") }).toEqual({ 1, 300 })
 			expect(c:Problems()).toEqual({})
 		end)
 

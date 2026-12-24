@@ -209,6 +209,15 @@ return function(t)
 			).toBeNil()
 		end)
 
+		it("every place has its own price, and the first ones are cheap", function()
+			local Config = t.Shared("Work", "Config")
+			for _, row in Config.List do
+				local price = Config.PRICE[row.id]
+				expect({ row.id, price ~= nil and price >= 100 and price <= 600 }).toEqual({ row.id, true })
+			end
+			expect(math.max(Config.PRICE.mill, Config.PRICE.garden, Config.PRICE.oven) <= 150).toBe(true)
+		end)
+
 		it("nobody is larger than the lights that are free", function()
 			expect({ Tables.fits(3, 8), Tables.fits(3, 7), Tables.fits(2, 2), Tables.fits(1, 0) }).toEqual({
 				3,

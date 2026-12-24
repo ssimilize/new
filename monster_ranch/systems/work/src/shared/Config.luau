@@ -40,10 +40,25 @@ return {
 	FRUIT = 3, -- treats in a basket
 	NEAR = 16, -- studs from the place to show it something
 	PARTY = { seconds = 300, near = 46, hear = 80 }, -- so long, so near one is part of it, and so far one hears it
-	PRICE = 150, -- stars for each workplace that stands already
+	-- Stars for a workplace: each has its own, none grows dearer because one has more of them (NUMBERS.md 21.28). A ranch starts
+	-- with the mill.
+	PRICE = {
+		mill = 100,
+		garden = 150,
+		oven = 150,
+		fetch = 200,
+		post = 250,
+		press = 300,
+		dye = 350,
+		collector = 400,
+		rain = 450,
+		dynamo = 500,
+		copier = 550,
+		tower = 600,
+	},
 	-- What comes out of the press (shared/Press, server/Press).
-	-- Stones nobody asked for, against stars (NUMBERS.md 20.14): so many a real day, each at so much; after the last row none.
-	BUY = { { 10, 150 }, { 10, 300 }, { 10, 600 } },
+	-- Stones nobody asked for, against stars (NUMBERS.md 21.28): so many a real day, each at so much; after the last row none.
+	BUY = { { 30, 300 } },
 	MEDAL = { near = 14 }, -- studs: so near one is may look at the picture
 	DOMINOES = { n = 12, apart = 4, ahead = 6, around = 8 }, -- studs; around = grid steps a row is looked for beside where she stands
 	SPRING = { high = 60, reach = 0.36, floor = 8, again = 1.5 }, -- reach = share of its height from its middle; floor = studs of feet over its foot

@@ -325,14 +325,14 @@ Claims a site when you join, leaves it when you go. Pieces of others come with `
 ### work: the size of the worker decides what comes out
 Depends on home, friends, bag, big, mount. Reads `content/Works` (48: id, place, size, tags, act, uses), `content/Marks` (36), `Powers[..].work`. Page: `home/WORK.md`.
 ```
-Actions  Build { place, have } 1        a new place, 150 stars for each that stands -> { slot }
+Actions  Build { place, have } 1        a new place, each for its own price (`Config.PRICE`, 100 to 600) -> { slot }
          Show { place, id } 1           rode it there, did it once     Rest { place } 2       Fetch {} 1: what is ready -> { works }
          Tonight { place, size } 5      from the lantern at the gate: so large she works from now on -> { size }         Woken {} 1: the morning was seen
          Use { what, key? } 2           from the line, out in the land: buns, flower, biscuit (for this wild one), leaves (jump again in the air: `Mount:Lend`);
                                         press: medal (onto the one she rides), dominoes (12 `home_brick` on her own ranch), bridge (from her feet, a game day)
          Join { place } 1               one plays along at garden, mill or oven, once a round
          Joined { place } 1 -> { gave = "done" | "hour" }      played; once a game day it finishes something small or takes an hour off (three a work)
-         Stone {} 2                     at my press, one stone against stars -> { n, price } | { short } | { done }: never out of the stars of the next step, 30 a day
+         Stone {} 2                     at my press, one stone against stars -> { n, price } | { short } | { done }: 300 stars, 30 a day, never out of the stars of the next step
          Party {} 1                     the candles of the party cake -> { till }: 5 minutes all dance, visitors come now, then the last small piece is left
 Events   Waved { user }: somebody new has crossed my bridge
 Topics   Shown { place, id }            Fetched { works }            Partied { owner, till }: she was there until it was eaten

@@ -30,9 +30,9 @@ rules, for both sides: `src/shared/Tables.luau`.
 
 - **Stones:** it takes bales and stacks stones, one for one; with no bales it picks them itself and makes half as many. `Work:Stones`, `Work:Pay(n)`.
   Nothing takes them yet: the next step of a home has to (system home).
-- **Stones against stars:** at her own press, while somebody is at it: one touch shows the price, a second buys. Ten a real day at 150, ten at
-  300, ten at 600 (`Config.BUY`). Only while her stars hold the whole price of the home's next step on top; else the worker holds them back and
-  points at the giant's eye.
+- **Stones against stars:** at her own press, while somebody is at it: one touch shows the price, a second buys. 300 stars, thirty a real day
+  (`Config.BUY`). Only while her stars hold the whole price of the home's next step on top; else the worker holds them back and points at the
+  giant's eye.
 - **Medal** (kitten): from the line onto the one she rides, the newest first time it has lived. It stays for ever, hangs on its chest wherever it
   runs or works, and whoever stands near may hold up its picture.
 - **Dominoes** (horse): on her own ranch, twelve of home's bricks in a row, the way she looks. System chain makes them fall.
@@ -51,7 +51,7 @@ rules, for both sides: `src/shared/Tables.luau`.
 - Another size in the middle of a work: the hours count, not how far she was. So nobody turns nineteen minutes of a kitten into a cake house.
 - Only garden, mill, oven and press can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
 - The very first great one is there whenever one comes back, after two hours.
-- A place costs 150 stars for each that stands already. As many as one likes may stand; the step of the home says how many work.
+- Each place has its own price, 100 to 600 stars (`Config.PRICE`); none grows dearer because more of them stand. As many as one likes may stand; the step of the home says how many work.
 
 ## Checks
 
