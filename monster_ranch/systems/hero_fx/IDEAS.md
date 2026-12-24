@@ -17,5 +17,44 @@ Rule for all: somebody (a thing with a face) does something; light and particles
 | tinyterror | Tiny City: cardboard houses around her feet, a car flees, a helicopter circles | Stomp: a giant foot comes down; it was a slipper, she is in it | Giant for a Moment: a city by night, searchlights, she is as large as a tower and roars; the lamp goes on: a bedroom, all of cardboard |
 | lanternmoth | House of Moths: paper moths live in her lantern, come out, sit down on her | Unfolded: a paper lantern hangs down, her shadow sits in it, it opens like a flower | One Cut: silence, one line through the whole picture, the halves slide apart: a golden land, a lantern as large as a hill, wings with sleeping eyes that open |
 | moonwitch | Reads Along: the letters of her book come out and play what they say round her knees | Wrong Page: the book falls open: a frog with a hat; a mushroom; the third page: she | Moon on a String: she fishes on a roof, the moon bites, comes down and sulks, nose to nose; she pokes it, it giggles and is her cradle; at the end the sky has a dashed line and a nail where it was |
+| crosswind | Tiny Fleet: three toy ships sail round her and are at war about a biscuit | X Marks You: a spade digs up a boot, a duck, and her | You Dropped This: she drops the anchor from her ship in the sky; down there it falls on somebody's head; a kraken brings it back, she has a plaster, it takes the whole ship on its head up into the sun |
+| gemqueen | Yes, Still You: a hand mirror cannot stop looking at her and faints; two small gems catch it | One Spray: a perfume bottle sprays once, and once too often | Who Else: she asks the mirror; it looks it up on a long list; a duck is the fairest; she blows one kiss, the glass breaks into crystal, nine feathers open and in every stone is an eye that looks at her |
+| hatched | Not Yet: three eggs follow her; one looks out, sees the world, shuts the lid | First Steps: an egg with two legs walks about, falls, opens | Knock Knock: a hen as large as a house has sat on her for three weeks and would like to meet her |
+| windup | Toy Parade: a tin band marches round her until its spring runs down; a mouse winds it up | Third Time Lucky: a claw machine misses twice and then has her | Wound Up: a mouse finds the key in her back and cannot stop turning; the needle falls off, and a merry-go-round comes out of her drum |
+| toasted | Full Breakfast: toast, egg and butter; the butter is in love with the toast and melts | Ping: a toaster throws out a slice of bread, and then her | Golden Brown: it is lovely in the toaster until the butter finds the dial; out she goes, onto a throne of fried egg with dark glasses |
+| firstcheese | Orbit: three mice in space suits fly round her, one never knows which way is up | Soft Landing: a perfect landing, then the parachute lands on her | One Small Bite: she bites into the moon; behind the horizon two ears go up; a mouse as large as a planet wanted it too; they share |
+| yellowrooms | Someone Else's Door: three doors follow her, a duck opens the wrong ones | The Other Door: behind the first door is a duck, behind the second the same duck, she falls out of the third | This Way Out: the lamps go out one after the other, something with horns comes round the corner and squeaks: an office chair that was alone; she rides it out of the last door into a sky full of doors |
+| comet | Sidekicks: three small ones in masks practise the landing | Good for the Pose: one knee, one fist, one crater; a mouse has plasters | Page One: a comic page in ink; a meteor falls on the city, she holds up one finger; it is somebody's child and it cries; its mother is a comet with curlers |
+| laurel | Old Friends: three pigeons have sat on her for two thousand years | Chip, Chip: a mouse with a beret finds a duck in the marble, then her in the duck | After Closing Time: the statues put their hats on as soon as the guard is by; he comes back, all stand still, a pigeon sits down on her head, she must not sneeze |
+| stitches | Where Is My Eye: a button rolls round her, a rag bunny runs after it, for it is his eye | Sewn On: a needle sews somebody into the air, cotton goes in, too much of it | Needs a Hug: there is something under the bed and it is afraid of her; it roars so hard that its ear comes off; three stitches, and very long arms; the sky is a quilt and the moon a button |
+
+## Behind her and under her feet
+
+Every set has a trail and footsteps of its own; the others are found with the hearts of the ranch.
+
+| Set | Trail | Footsteps |
+|---|---|---|
+| surge | wishes: a birthday cake without an end, the wind gets the candles | cake |
+| shadowking | paws | pillow |
+| paperwind | pencil | book |
+| encore | tune | piano |
+| foxlantern | koi | lily |
+| dragonlord | socks | camp |
+| sixwings | washing | bloom |
+| cometunit | hoover | snowman |
+| streamcat | reel | popcorn |
+| tinyterror | train | town |
+| lanternmoth | lights | mole |
+| moonwitch | stars | jelly |
+| crosswind | map: it unrolls, a ship sails along the dotted line, the cross is always at the end | octopus |
+| gemqueen | carpet | press: somebody with a camera has waited for this foot |
+| hatched | balloons | ducks |
+| windup | domino | jack: a box, and somebody in it who has waited all day |
+| toasted | tea | toast |
+| firstcheese | milk: the Milky Way is milk, mice surf in it on biscuits | flags: every footprint is a crater with a flag |
+| yellowrooms | zip | doors: a door for every step, and it is occupied |
+| comet | words | roadworks: every foot leaves a hole, a mouse with a broom mends it |
+| laurel | pigeons | ruins: a column grows and is two thousand years old a second later |
+| stitches | stitches | cactus |
 
 Every film ends with a wipe that belongs to its story (a wall of fire, a yawn, a book that shuts, curtains, a gate, foam ...), because the wipe is also what hides the way back to the world.

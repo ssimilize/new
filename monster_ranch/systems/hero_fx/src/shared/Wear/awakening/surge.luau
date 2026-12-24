@@ -8,6 +8,7 @@ local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Candle = require(Build.Candle)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Kittens = require(Build.Kittens)
 local Room = require(Build.Room)
 local Toon = require(Build.Toon)
@@ -343,7 +344,6 @@ local piece: any = {
 	line = "It goes dark, giant eyes open, and then it is your birthday.",
 	set = "surge",
 	tier = 4,
-	aura = "aura/surge",
 	seconds = 7.7,
 	channels = { "second", "main", "tip", "accent", "glow", "metal" },
 	budget = { particles = 110, parts = 60, lights = 0 },
@@ -746,10 +746,15 @@ piece.rows = {
 		end,
 	},
 	{
+		BORN - 1,
+		function(s)
+			s:Sound("rise.surge")
+		end,
+	},
+	{
 		HOLD,
 		function(s)
 			s:Lift(0, 0.2)
-			s:Sound("breath")
 			s:Slow(0.6, 0.4)
 		end,
 	},
@@ -763,8 +768,7 @@ piece.rows = {
 			s:Flash(0xFFE9B8, 0.12, 0.45)
 			s:Shake(0.7)
 			s:Lift(0.9, 0.2)
-			s:Sound("fanfare")
-			s:Sound("fire")
+			s:Sound("awake.surge")
 			s.state.sparks:Burst(40)
 			for _, paper in s.state.paper do
 				paper:Burst(20)
@@ -838,8 +842,7 @@ local function awake(at: number): { any }
 				s:Awake()
 				s.hero:Face("joy", 1.2)
 				s:Lift(0.8, 0.15)
-				s:Sound("fire")
-				s:Sound("pop")
+				s:Sound("awake.surge")
 				s:Shake(0.25)
 			end,
 		},
@@ -857,4 +860,6 @@ end
 piece.flight = { seconds = 1.6, rows = awake(0.55), budget = { particles = 60, parts = 16, lights = 0 } }
 piece.far = { seconds = 1.9, rows = awake(0.8), budget = { particles = 30, parts = 12, lights = 0 } }
 
+piece.hold = { 1.02, 1.19 } -- the great flame, before it goes down
+piece.aura = Glory.of(piece)
 return piece

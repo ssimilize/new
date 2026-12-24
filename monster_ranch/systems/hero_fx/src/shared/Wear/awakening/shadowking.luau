@@ -8,6 +8,7 @@
 local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Room = require(Build.Room)
 local Toon = require(Build.Toon)
 local Umbra = require(Build.Umbra)
@@ -166,7 +167,6 @@ local piece: any = {
 	line = "You tiptoe past a cat as big as a house. His bubble pops.",
 	set = "shadowking",
 	tier = 5,
-	aura = "aura/shadowking",
 	seconds = 7.8,
 	channels = { "main", "second", "accent", "metal", "glow" },
 	budget = { particles = 90, parts = 60, lights = 0 },
@@ -632,6 +632,12 @@ piece.rows = {
 		end,
 	},
 	{
+		BORN - 1,
+		function(s)
+			s:Sound("rise.shadowking")
+		end,
+	},
+	{
 		YAWN,
 		function(s)
 			s.hero:Pose("brace")
@@ -658,7 +664,7 @@ piece.rows = {
 			s:Flash(0xE9C8FF, 0.1, 0.35)
 			s:Shake(0.5)
 			s:Lift(0.7, 0.2)
-			s:Sound("fanfare")
+			s:Sound("awake.shadowking")
 			s.state.stars:Burst(34)
 		end,
 	},
@@ -732,8 +738,7 @@ local function awake(when: number): { any }
 				s:Awake()
 				s.hero:Face("joy", 1.2)
 				s:Lift(0.7, 0.15)
-				s:Sound("purr")
-				s:Sound("clink")
+				s:Sound("awake.shadowking")
 				s:Shake(0.2)
 			end,
 		},
@@ -750,4 +755,5 @@ end
 piece.flight = { seconds = 1.6, rows = awake(0.55), budget = { particles = 40, parts = 12, lights = 0 } }
 piece.far = { seconds = 1.9, rows = awake(0.8), budget = { particles = 24, parts = 10, lights = 0 } }
 
+piece.aura = Glory.of(piece)
 return piece

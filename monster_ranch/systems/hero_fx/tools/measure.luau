@@ -1,6 +1,6 @@
 --[[
 	Every effect of this system is played, not read: for the player's own hero and for others, at all three qualities, standing
-	and flying, and an awakening in its three versions. What is measured is what is alive: particles, lights, trails, beams,
+	and flying, and an awakening in its three versions and with what stays of it (Build/Glory). What is measured is what is alive: particles, lights, trails, beams,
 	triangles, flashes, and that ten seconds after its end nothing of it is left. A new piece needs no line here.
 
 		return require("../tools/measure")(slot, first?, last?)      a spec for the pieces of one slot, by the first letter
@@ -28,8 +28,9 @@ local function measure(t: any, of: string, low: string, high: string)
 		steps = { 5000, 3000 },
 		entrance = { 16000, 16000 },
 		awakening = { 40000, 9000 },
+		glory = { 15000, 9000 },
 	}
-	local PARTS = { aura = 45, trail = 40, steps = 40, entrance = 50, awakening = 75 }
+	local PARTS = { aura = 45, trail = 40, steps = 40, entrance = 50, awakening = 75, glory = 70 }
 
 	local paths = {}
 	local only = process.env.FX_ONLY
@@ -79,8 +80,9 @@ local function measure(t: any, of: string, low: string, high: string)
 		end
 		local first = #world.sounds
 		local show, effect
-		local mine = Versions.of(piece, as, quality)
-		if slot == "awakening" then
+		local stays = as == "glory"
+		local mine = if stays then piece.aura else Versions.of(piece, as, quality)
+		if slot == "awakening" and not stays then
 			show = hero:Awaken(mine, { film = as == "film", say = "NAME" })
 			effect = show.effect
 			-- The aura that comes with it is measured by itself.
@@ -90,6 +92,7 @@ local function measure(t: any, of: string, low: string, high: string)
 			end
 		else
 			effect = hero:Effect(mine)
+			effect.kit.strength = if stays then 0.6 else 1
 		end
 		local tries = 0
 		while not effect.state and tries < 400 do
@@ -98,7 +101,7 @@ local function measure(t: any, of: string, low: string, high: string)
 		end
 		assert(effect.state, path .. " never began")
 		local speed = if flying then 26 elseif slot == "steps" then 11 else 0
-		local seconds = if as and as ~= "film" then mine.seconds else SECONDS[slot]
+		local seconds = if stays then 5 elseif as and as ~= "film" then mine.seconds else SECONDS[slot]
 		for count = 1, math.ceil(seconds / dt) + 1 do
 			step(speed)
 			most.particles = math.max(most.particles, living())
@@ -161,9 +164,10 @@ local function measure(t: any, of: string, low: string, high: string)
 				expect(most.lights <= 1).toBe(true)
 				expect(most.trails <= 2).toBe(true)
 				expect(most.beams <= 1).toBe(true)
-				local triangles = MOST[slot][if own and as ~= "flight" then 1 else 2]
+				local kind = if as == "glory" then as else slot
+				local triangles = MOST[kind][if own and as ~= "flight" then 1 else 2]
 				assert(most.triangles <= triangles, `{most.triangles} triangles of {triangles}`)
-				assert(most.parts <= PARTS[slot], `{most.parts} parts of {PARTS[slot]}`)
+				assert(most.parts <= PARTS[kind], `{most.parts} parts of {PARTS[kind]}`)
 				if process.env.FX_SAY then
 					local row = `{path} {if own then "own" else "others"} {as or ""} quality {quality}: {most.particles} particles, `
 						.. `{most.lights} lights, {most.parts} drawings, {math.floor(most.triangles)} triangles\n`
@@ -183,6 +187,10 @@ local function measure(t: any, of: string, low: string, high: string)
 				it("for the others", function()
 					check(false, 3, "far")
 					check(false, 1, "far")
+				end)
+				it("what stays of it", function()
+					check(true, 3, "glory")
+					check(false, 3, "glory")
 				end)
 			else
 				it("own", function()

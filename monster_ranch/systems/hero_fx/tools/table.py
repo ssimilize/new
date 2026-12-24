@@ -5,7 +5,11 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-PASSED = {"surge", "shadowking", "paperwind", "encore", "foxlantern", "dragonlord", "sixwings"}
+PASSED = {
+    "surge", "shadowking", "paperwind", "encore", "foxlantern", "dragonlord", "sixwings",
+    "cometunit", "streamcat", "tinyterror", "lanternmoth", "moonwitch",
+}
+SHOWN = {"aura", "entrance", "awakening"}  # of these sets the lead has seen no trail and no footsteps yet
 DAY = set()
 SLOTS = ["aura", "entrance", "awakening", "trail", "steps"]
 
@@ -28,7 +32,7 @@ rows.sort(key=lambda r: (order.index(r[0]) if r[0] in order else 99, SLOTS.index
 out = [", ".join(f"{count[s]} {s}" for s in SLOTS if s in count) + ".", ""]
 out += ["| Set | Slot | Id | Name | Tier | In one sentence | State |", "|---|---|---|---|---|---|---|"]
 for own, slot, name, title, tier, line in rows:
-    state = "passed" if own in PASSED else "seen by day" if slot in DAY else "judged"
+    state = "passed" if own in PASSED and slot in SHOWN else "seen by day" if slot in DAY else "judged"
     out.append(f"| {own or '-'} | {slot} | {name} | {title} | {tier} | {line} | {state} |")
 page = HERE / "README.md"
 text = page.read_text(encoding="utf-8")

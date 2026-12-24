@@ -8,6 +8,7 @@
 local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Room = require(Build.Room)
 local Socks = require(Build.Socks)
 local Toon = require(Build.Toon)
@@ -138,7 +139,6 @@ local piece: any = {
 	line = "Two eyes open in a mountain of socks. He has kept the second one for you.",
 	set = "dragonlord",
 	tier = 5,
-	aura = "aura/dragonlord",
 	seconds = 7.8,
 	channels = { "main", "second", "accent", "metal", "glow" },
 	budget = { particles = 90, parts = 75, lights = 0 },
@@ -582,6 +582,12 @@ local rows: { any } = {
 		end,
 	},
 	{
+		BORN - 1,
+		function(s)
+			s:Sound("rise.dragonlord")
+		end,
+	},
+	{
 		GIFT,
 		function(s)
 			s.hero:Pose("tiptoe")
@@ -606,8 +612,7 @@ local rows: { any } = {
 			s:Flash(0xFFC46A, 0.1, 0.4)
 			s:Shake(0.9)
 			s:Lift(1, 0.15)
-			s:Sound("fanfare")
-			s:Sound("fire")
+			s:Sound("awake.dragonlord")
 			s.state.bits:Burst(34)
 		end,
 	},
@@ -673,8 +678,7 @@ local function awake(when: number): { any }
 				s:Awake()
 				s.hero:Face("joy", 1.2)
 				s:Lift(0.8, 0.15)
-				s:Sound("fire")
-				s:Sound("birth")
+				s:Sound("awake.dragonlord")
 				s:Shake(0.25)
 			end,
 		},
@@ -691,4 +695,5 @@ end
 piece.flight = { seconds = 1.6, rows = awake(0.45), budget = { particles = 40, parts = 8, lights = 0 } }
 piece.far = { seconds = 1.9, rows = awake(0.72), budget = { particles = 24, parts = 16, lights = 0 } }
 
+piece.aura = Glory.of(piece)
 return piece

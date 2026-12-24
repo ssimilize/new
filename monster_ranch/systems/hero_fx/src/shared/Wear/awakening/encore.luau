@@ -9,6 +9,7 @@ local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
 local Fans = require(Build.Fans)
+local Glory = require(Build.Glory)
 local Room = require(Build.Room)
 local Toon = require(Build.Toon)
 
@@ -387,7 +388,6 @@ local piece: any = {
 	line = "The whole hall counts for you with its lights: three, two, one.",
 	set = "encore",
 	tier = 5,
-	aura = "aura/encore",
 	seconds = 7.8,
 	channels = { "main", "second", "accent", "glow", "metal", "hair" },
 	budget = { particles = 90, parts = 75, lights = 0 },
@@ -441,7 +441,8 @@ function piece.start(kit: any): any
 		state.crown = Toon.flip(kit, { crown(kit, 1, low), crown(kit, 2, low), crown(kit, 3, low) })
 		if as == "far" then
 			state.towers = { Fans.loud(kit), Fans.loud(kit) }
-			state.fans = { fan(1, 1), fan(2, 2) }
+			-- (her aura has its own fans, and it stays too)
+			state.fans = if kit.stays then {} else { fan(1, 1), fan(2, 2) }
 		end
 		return state
 	end
@@ -780,11 +781,16 @@ piece.rows = {
 	number(2),
 	number(3),
 	{
+		BORN - 1,
+		function(s)
+			s:Sound("rise.encore")
+		end,
+	},
+	{
 		BREATH,
 		function(s)
 			Away.camera(s, "encore.eyes", eyes)
 			s.hero:Face("blink")
-			s:Sound("breath")
 			s:Slow(0.7, 0.35)
 		end,
 	},
@@ -804,8 +810,7 @@ piece.rows = {
 			s:Flash(0xFFE0F8, 0.1, 0.4)
 			s:Shake(0.7)
 			s:Lift(0.9, 0.15)
-			s:Sound("fanfare")
-			s:Sound("bang")
+			s:Sound("awake.encore")
 			s:Sound("cheer")
 			for _, bits in s.state.bits do
 				bits:Burst(22)
@@ -875,7 +880,6 @@ local function awake(when: number): { any }
 				s:Awake()
 				s.hero:Face("joy", 1.2)
 				s:Lift(0.8, 0.15)
-				s:Sound("bang")
 				s:Shake(0.2)
 			end,
 		},
@@ -898,4 +902,5 @@ end
 piece.flight = { seconds = 1.6, rows = awake(0.45), budget = { particles = 40, parts = 12, lights = 0 } }
 piece.far = { seconds = 1.9, rows = awake(0.7), budget = { particles = 24, parts = 20, lights = 0 } }
 
+piece.aura = Glory.of(piece)
 return piece

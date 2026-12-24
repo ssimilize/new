@@ -10,6 +10,7 @@ local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
 local Fox = require(Build.Fox)
+local Glory = require(Build.Glory)
 local Room = require(Build.Room)
 local Toon = require(Build.Toon)
 require(Build.Moves)
@@ -154,7 +155,6 @@ local piece: any = {
 	line = "The lanterns light up one by one, and at the end of the road two eyes open.",
 	set = "foxlantern",
 	tier = 5,
-	aura = "aura/foxlantern",
 	seconds = 7.7,
 	channels = { "main", "second", "accent", "glow", "metal" },
 	budget = { particles = 90, parts = 75, lights = 0 },
@@ -567,6 +567,12 @@ local rows: { any } = {
 		end,
 	},
 	{
+		BORN - 1,
+		function(s)
+			s:Sound("rise.foxlantern")
+		end,
+	},
+	{
 		COME,
 		function(s)
 			Away.camera(s, "fox.nose", nose)
@@ -601,8 +607,7 @@ local rows: { any } = {
 			s:Flash(0xFFF0D0, 0.1, 0.4)
 			s:Shake(0.5)
 			s:Lift(1, 0.15)
-			s:Sound("fanfare")
-			s:Sound("gust")
+			s:Sound("awake.foxlantern")
 			s.state.bits:Burst(34)
 		end,
 	},
@@ -695,8 +700,7 @@ local function awake(when: number): { any }
 				s:Awake()
 				s.hero:Face("joy", 1.2)
 				s:Lift(0.8, 0.15)
-				s:Sound("poof")
-				s:Sound("birth")
+				s:Sound("awake.foxlantern")
 				s:Shake(0.2)
 			end,
 		},
@@ -713,4 +717,5 @@ end
 piece.flight = { seconds = 1.6, rows = awake(0.5), budget = { particles = 40, parts = 8, lights = 0 } }
 piece.far = { seconds = 1.9, rows = awake(0.72), budget = { particles = 24, parts = 16, lights = 0 } }
 
+piece.aura = Glory.of(piece)
 return piece

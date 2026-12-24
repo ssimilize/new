@@ -8,6 +8,7 @@
 local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Paper = require(Build.Paper)
 local Room = require(Build.Room)
 local Toon = require(Build.Toon)
@@ -404,7 +405,6 @@ local piece: any = {
 	line = "An empty page folds itself into a whole land, and a crane as big as a house.",
 	set = "paperwind",
 	tier = 4,
-	aura = "aura/paperwind",
 	seconds = 7.7,
 	channels = { "main", "second", "tip", "accent", "metal", "glow" },
 	budget = { particles = 90, parts = 60, lights = 0 },
@@ -746,6 +746,12 @@ piece.rows = {
 		end,
 	},
 	flap(ONCE, "flap", 0.1),
+	{
+		BORN - 1,
+		function(s)
+			s:Sound("rise.paperwind")
+		end,
+	},
 	flap(TWICE, "flap", 0.15),
 	{
 		HOLD,
@@ -767,8 +773,7 @@ piece.rows = {
 			s:Flash(0xF2FFF8, 0.1, 0.4)
 			s:Shake(0.6)
 			s:Lift(1, 0.15)
-			s:Sound("fanfare")
-			s:Sound("gust")
+			s:Sound("awake.paperwind")
 			for _, bits in s.state.bits do
 				bits:Burst(18)
 			end
@@ -829,8 +834,7 @@ local function awake(when: number): { any }
 				s:Awake()
 				s.hero:Face("joy", 1.2)
 				s:Lift(0.8, 0.15)
-				s:Sound("gust")
-				s:Sound("birth")
+				s:Sound("awake.paperwind")
 				s:Shake(0.2)
 			end,
 		},
@@ -847,4 +851,5 @@ end
 piece.flight = { seconds = 1.6, rows = awake(0.55), budget = { particles = 40, parts = 12, lights = 0 } }
 piece.far = { seconds = 1.9, rows = awake(0.8), budget = { particles = 24, parts = 10, lights = 0 } }
 
+piece.aura = Glory.of(piece)
 return piece
