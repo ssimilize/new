@@ -24,9 +24,10 @@ local Bed = require(script.Bed)
 local Cave = require(script.Cave)
 local Chord = require(script.Chord)
 local Pillar = require(script.Pillar)
+local Omen = require(script.Omen)
 
 local Hills =
-	{ Name = "Hills", Dependencies = { "Big", "Land" }, OptionalDependencies = { "Mount", "Story" } }
+	{ Name = "Hills", Dependencies = { "Big", "Land" }, OptionalDependencies = { "Mount", "Story", "Hud" } }
 
 local FAR, NEAR = 1700, 700 -- a bed is there; it breathes thirty times a second
 local KEYS = { Enum.KeyCode.E, Enum.KeyCode.ButtonX, Enum.KeyCode.ButtonR2 }
@@ -38,6 +39,7 @@ local pillar: any = nil
 local place: Vector3? = nil -- where it is, also when it is too far away for a body
 local wanted: number? = nil
 local cave: any = nil
+local omen: any
 local chords: { any } = {}
 local holding, sent, tapped = false, 0, 0
 local keys = false -- E, X and R2 are mine: while one pulls, no prompt, power or nudge hears them
@@ -267,6 +269,7 @@ end
 
 local function step(dt: number)
 	local now, see = ctx:Now(), Hills:Awake()
+	omen:Step(now, ctx.Store:Get("global.Hills.wonder"))
 	chord(now, see)
 	under(now)
 	asleep(now, see)
@@ -370,7 +373,11 @@ function Hills.Start()
 		ctx:Get("Land"):RegisterTop("hills", function(x, z)
 			return Lie.top(Hills:Awake(), ctx:Now(), x, z)
 		end)
+		omen = Omen.new(ctx)
 		ctx:OnStep(step, { name = "Hills" })
+		ctx.Bin:Add(function()
+			omen:Destroy()
+		end)
 	end)
 end
 

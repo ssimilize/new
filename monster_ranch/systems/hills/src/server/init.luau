@@ -10,6 +10,8 @@
 	Session   hollow = false | key of the Hill she is under, shy = { [n] = true }: whom she has met there
 	Hears     nothing: it asks Mount and Big five times a second, and only while one is awake
 
+	Wonders   server/Marvel.luau: once a week each land does something itself; no gong falls into it
+
 	Topics    Woke at the gong, Up when phase 2 begins and it gets up, Popped at each size, Over for each who helped (Contract.luau)
 
 	API
@@ -37,15 +39,16 @@ local Form = require(Shared.Form)
 local Forms = require(Shared.Forms)
 local Hollow = require(Shared.Hollow)
 local Lie = require(Shared.Lie)
+local Marvel = require(script.Marvel)
 
 local Hills = {
 	Name = "Hills",
 	Dependencies = { "Big", "Land", "Mount", "Friends", "Hold", "Bag", "Story", "Nests" },
-	OptionalDependencies = { "Clouds" },
+	OptionalDependencies = { "Clouds", "HeroStudio" },
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { helped = {}, friends = {}, owed = {}, egg = {} }
+			return { helped = {}, friends = {}, owed = {}, egg = {}, wonders = {} }
 		end,
 	},
 }
@@ -63,6 +66,9 @@ local turning: any = nil -- { key, at }: it turns over for one player
 local stats = { ms = 0, most = 0, steps = 0 }
 local giants: any = nil -- { till, who = { [player] = true } }: who is as large as he likes for the picture
 local LIGHTS = 8
+local marvel: any -- the wonders of the lands
+local woke = 0 -- when the one that is awake heard the gong
+local LONG = Clock.rows[1].long
 
 function Hills:Awake(): any
 	return ctx:Global().awake or nil
@@ -359,6 +365,7 @@ function Hills:Wake(key: string, called: boolean?): boolean
 	end
 	shut()
 	local now = ctx:Exact()
+	woke = now
 	event = Event.new(row, now, ctx.Rng, called)
 	event.see.hands, event.paid = {}, {}
 	told, last = {}, now
@@ -440,7 +447,7 @@ end
 local function plan(now: number)
 	local global = ctx:Global()
 	local turn = Clock.next("gong", now) :: any
-	global.next = turn.at
+	global.next = marvel:Free(turn.at, LONG)
 	global.coming = Event.pick(Config.Rows, turn.n).key
 	ctx:DirtyGlobal("next")
 	ctx:DirtyGlobal("coming")
@@ -473,6 +480,7 @@ end
 
 local function gong()
 	local global, now = ctx:Global(), ctx:Exact()
+	marvel:Step(now)
 	photo(now)
 	rain(now)
 	if global.hollow and now >= global.hollow.till then
@@ -483,6 +491,9 @@ local function gong()
 		if turning.called and global.next - now < Config.CALL_LAST then
 			global.coming = turning.key
 			ctx:DirtyGlobal("coming")
+		elseif marvel:Free(now, LONG) > now then
+			turning.at = marvel:Free(now, LONG)
+			return
 		else
 			Hills:Wake(turning.key, true)
 		end
@@ -519,7 +530,7 @@ function Hills:Want(_player: any, land: string, hill: number, within: number): n
 		ctx:DirtyGlobal("coming")
 		return global.next
 	end
-	turning = { key = key, at = now + Config.TURNS }
+	turning = { key = key, at = marvel:Free(now + Config.TURNS, LONG) }
 	return turning.at
 end
 
@@ -536,6 +547,8 @@ local function call(player: any, land: string)
 		ctx:Fail("Somebody is awake already.")
 	elseif ctx:Global().next - ctx:Exact() < Config.CALL_LAST then
 		ctx:Fail("The gong is about to sound.")
+	elseif marvel:Free(ctx:Exact(), LONG) > ctx:Exact() then
+		ctx:Fail("The land itself is about to do something.")
 	elseif not Mount:Near(player, row.x, row.z, Config.CALL_FROM) then
 		ctx:Fail("It cannot hear you from here.")
 	end
@@ -559,6 +572,17 @@ function Hills.Init(context)
 	stats = { ms = 0, most = 0, steps = 0 }
 	local global = ctx:Global()
 	global.awake, global.hollow, global.waits = false, false, false
+	marvel = Marvel.new(ctx, {
+		Mount = Mount,
+		Story = Story,
+		busy = function()
+			return if event then woke + LONG else nil
+		end,
+		quiet = function()
+			global.next = marvel:Free(global.next, LONG)
+			ctx:DirtyGlobal("next")
+		end,
+	})
 	plan(ctx:Exact())
 
 	Big:RegisterKind("g", {
@@ -603,6 +627,7 @@ function Hills.Init(context)
 end
 
 function Hills.PlayerAdded(player)
+	marvel:Joined(player)
 	local session = ctx:Session(player)
 	session.hollow, session.shy = false, {}
 	ctx:DirtySession(player, "hollow")
@@ -610,6 +635,7 @@ function Hills.PlayerAdded(player)
 end
 
 function Hills.PlayerRemoving(player)
+	marvel:Gone(player)
 	folk[player] = nil
 	if giants then
 		giants.who[player] = nil

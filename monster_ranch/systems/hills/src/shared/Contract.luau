@@ -26,6 +26,8 @@ return function(T, Content)
 			"Up", -- nil, { key, land, called }: phase 2 begins, it gets up and runs; home and walk hear it
 			"Popped", -- nil, { key, size }
 			"Over", -- player, { key, land, share }: once for everybody who helped; share = his part, 0 to 1
+			"Wonder", -- nil, { land, at, till }: told minutes before the wonder of that land begins (content/Wonders)
+			"WonderSeen", -- player, { land, first }: once a week for each
 		},
 		State = { global = true, profile = true, session = true },
 	}
