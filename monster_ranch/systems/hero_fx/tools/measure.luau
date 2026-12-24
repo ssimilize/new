@@ -172,6 +172,10 @@ local function measure(t: any, of: string, low: string, high: string)
 		if show and not show.Done then
 			error(path .. " takes longer than it says")
 		end
+		-- An error while it begins is only a line in the log, and then nothing at all stands behind her.
+		if stays then
+			assert(effect.state.film and effect.state.open, path .. ": nothing stays of it")
+		end
 		effect:Stop()
 		for _ = 1, 50 do
 			step(0, 0.2)

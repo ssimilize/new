@@ -46,9 +46,14 @@ local function near(kit: Any): Any
 			if type(value) ~= "function" then
 				return value
 			end
-			calls[key] = calls[key] or function(_: Any, ...: any): ...any
-				return value(kit, ...)
-			end
+			-- (kit:Put(...) speaks to the kit, kit.mix(...) does not)
+			calls[key] = calls[key]
+				or function(first: Any, ...: any): ...any
+					if first == own then
+						return value(kit, ...)
+					end
+					return value(first, ...)
+				end
 			return calls[key]
 		end,
 	})
