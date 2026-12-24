@@ -7,6 +7,7 @@
 	  Judge.wakes(room, body, power?) -> boolean                     this step wakes the little sleepers of a hush
 	  Judge.guard(room, turn, size) -> "won" | "lost" | "same"        against his body number `turn`
 	  Judge.past(room, body) -> boolean                              out at the other end
+	  Judge.helps(power, room) -> boolean                             a borrowed power has something to do here
 	  Judge.over(room, body) -> boolean                              whoever needs no gate: hill, plush, moon
 ]]
 
@@ -39,15 +40,27 @@ function Judge.open(room: any, bodies: { any }, toy: number?, power: string?, co
 		return true
 	end
 	local heavy = 0
+	-- What is said twice weighs twice as much: a body bigger.
+	local function weight(size: number): number
+		return weighs(if power == "echo" then math.min(size + 1, 3) else size)
+	end
+	if power == "copy" then -- the double stands there for whoever has called it
+		for _, body in bodies do
+			if body.rider and not Judge.on(body) then
+				heavy = weighs(body.size)
+				break
+			end
+		end
+	end
 	for _, list in { bodies, copies or {} } do
 		for _, body in list do
 			if Judge.on(body) then
-				heavy = if room.exact then heavy + weighs(body.size) else math.max(heavy, weighs(body.size))
+				heavy = if room.exact then heavy + weight(body.size) else math.max(heavy, weight(body.size))
 			end
 		end
 	end
 	if toy then
-		heavy = if room.exact then heavy + weighs(toy) else math.max(heavy, weighs(toy))
+		heavy = if room.exact then heavy + weight(toy) else math.max(heavy, weight(toy))
 	end
 	if room.exact then
 		return heavy == room.weight
@@ -56,7 +69,7 @@ function Judge.open(room: any, bodies: { any }, toy: number?, power: string?, co
 end
 
 function Judge.wakes(room: any, body: any, power: string?): boolean
-	if body.stuff == "fluff" or body.size == 3 or power == "cloud" then
+	if body.stuff == "fluff" or body.size == 3 or power == "cloud" or power == "copy" then
 		return false
 	end
 	local from, to = Judge.AT.hush[1], Judge.AT.hush[2]
@@ -70,6 +83,17 @@ end
 
 function Judge.past(_room: any, body: any): boolean
 	return body.ahead >= Config.ROOM.long - 6 and math.abs(body.right) <= Config.ROOM.wide
+end
+
+-- Is there anything for this power to do here? If not, the sleeper keeps it.
+local ONLY: { [string]: { [string]: boolean } } = {
+	slam = { plate = true },
+	cloud = { hush = true },
+	copy = { plate = true, scale = true, hush = true },
+	blackhole = { march = true, gust = true },
+}
+function Judge.helps(power: string, room: any): boolean
+	return ONLY[power] == nil or ONLY[power][room.id] == true
 end
 
 -- Who needs no gate: a hill strides over the wall of a weight room, plush climbs any wall, moon jumps over it.

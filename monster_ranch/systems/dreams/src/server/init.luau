@@ -761,6 +761,44 @@ local function reach(player: any, args: any): any
 	return { floor = args.floor, woke = false }
 end
 
+-- The room they are at: the first one that is not done.
+local function room(row: any): number
+	local rooms = live[row.id].made.rooms
+	for index in rooms do
+		if not row.done[index] then
+			return index
+		end
+	end
+	return #rooms
+end
+
+-- What a borrowed power does at once. What it does to a body that moves is in Moves, what it does to gates and steps in Judge.
+local function lend(row: any, player: any, power: string, index: number)
+	local at = live[row.id]
+	local here = at.made.rooms[index]
+	if power == "bolt" and here.id == "guard" and not row.gate[index] then
+		row.guard += 1 -- the lightning takes a body off him
+		if row.guard > #here.bodies then
+			row.gate[index] = true
+			dirty(row, "gate")
+		end
+		dirty(row, "guard")
+		tell(row, { what = "won", room = index, user = player.UserId })
+	elseif power == "bloom" then
+		if here.toy and here.toy.natural < here.toy.needs and not row.done[index] then
+			here.toy.natural = here.toy.needs
+			row.grown[index] = here.toy.natural
+			dirty(row, "grown")
+			return
+		end
+		for _, body in bodies(row) do
+			if body.player == player and body.rider and body.size < 2 then
+				pop(row, body, 1, "bloomed")
+			end
+		end
+	end
+end
+
 local function call(player: any, args: any): any
 	local row = mine(player, args.dream)
 	if row.power then
@@ -768,6 +806,11 @@ local function call(player: any, args: any): any
 	end
 	for _, sleeper in row.sleepers do
 		if sleeper.id == args.id and sleeper.calls > 0 then
+			local index = room(row)
+			if not Judge.helps(Dreams.Trick(sleeper.line), live[row.id].made.rooms[index]) then
+				ctx:Fail("Here that is of no use.")
+			end
+			lend(row, player, Dreams.Trick(sleeper.line), index)
 			sleeper.calls -= 1
 			row.power =
 				{ id = Dreams.Trick(sleeper.line), till = ctx:Exact() + Config.CALL, size = sleeper.size }

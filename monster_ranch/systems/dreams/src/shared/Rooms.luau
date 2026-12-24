@@ -70,6 +70,12 @@ local function across(wide: number, toy: any): { Way }
 		end, { grow = toy.needs })
 	end
 	table.insert(ways, { by = 1, call = "float" })
+	table.insert(ways, { by = 0, call = "lasso" })
+	table.insert(ways, { by = 1, call = "lasso" })
+	if toy then
+		table.insert(ways, { by = 0, call = "bloom" })
+		table.insert(ways, { by = 1, call = "bloom" })
+	end
 	return ways
 end
 
@@ -86,6 +92,13 @@ local function weigh(weight: number, high: number, toy: any): { Way }
 	each(ways, function(size)
 		return BODY.step[size + 1] >= Config.WALL -- one stride, over the wall
 	end)
+	each(ways, under, { set = { weight - 1 }, call = "echo" })
+	if toy then
+		each(ways, under, { call = "bloom" })
+	end
+	if weight == 1 then
+		table.insert(ways, { by = 1, call = "copy" })
+	end
 	return ways
 end
 
@@ -110,6 +123,8 @@ local List: { any } = {
 			each(ways, function(size)
 				return size == 1 or size == 2
 			end, { stuff = "plush", slow = 6 })
+			table.insert(ways, { by = 1, call = "comet" })
+			table.insert(ways, { by = 2, call = "lasso" })
 			return ways
 		end,
 	},
@@ -191,6 +206,8 @@ local List: { any } = {
 			table.insert(ways, { by = 1, stuff = "plush" })
 			table.insert(ways, { by = 0, call = "updraft" })
 			table.insert(ways, { by = 1, call = "updraft" })
+			table.insert(ways, { by = 0, call = "bloom" })
+			table.insert(ways, { by = 1, call = "bloom" })
 			return ways
 		end,
 	},
@@ -211,6 +228,8 @@ local List: { any } = {
 			each(ways, function(size)
 				return size == 1
 			end, { stuff = "clay", slow = 6 }) -- flat in the groove
+			table.insert(ways, { by = 0, call = "blackhole" })
+			table.insert(ways, { by = 1, call = "blackhole" })
 			return ways
 		end,
 	},
@@ -229,6 +248,7 @@ local List: { any } = {
 			table.insert(ways, { by = 2, stuff = "fluff", slow = 5 })
 			table.insert(ways, { by = 3 }) -- one stride, over all of them
 			table.insert(ways, { by = 1, call = "cloud" })
+			table.insert(ways, { by = 1, call = "copy" })
 			return ways
 		end,
 	},
@@ -246,6 +266,7 @@ local List: { any } = {
 			each(ways, function(size)
 				return size >= 2
 			end, { slow = 4 })
+			table.insert(ways, { by = 1, call = "blackhole" })
 			return ways
 		end,
 	},

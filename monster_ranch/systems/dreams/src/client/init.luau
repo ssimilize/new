@@ -19,6 +19,7 @@ local Shared = ReplicatedStorage.Systems.Dreams
 local Body = require(Shared.Body)
 local Config = require(Shared.Config)
 local Ground = require(Shared.Ground)
+local Judge = require(Shared.Judge)
 local Make = require(Shared.Make)
 local Past = require(Shared.Past)
 local Places = require(Shared.Places)
@@ -157,6 +158,11 @@ end
 
 local function buttons(row: any)
 	local list = {}
+	local at = 1 -- the room they are at: the first one that is not done
+	while row.done[at] and row.done[at + 1] ~= nil do
+		at += 1
+	end
+	local here = now and now.key == row.id .. ":" .. row.floor and now.made.rooms[at]
 	for _, sleeper in row.sleepers do
 		table.insert(list, {
 			id = sleeper.id,
@@ -164,6 +170,7 @@ local function buttons(row: any)
 			power = Lines.ById[sleeper.line].trick,
 			calls = sleeper.calls,
 			busy = row.power ~= false,
+			helps = not here or Judge.helps(Lines.ById[sleeper.line].trick, here),
 		})
 	end
 	rows(list)
@@ -217,6 +224,7 @@ local function sync(all: any)
 			local fresh = mine(ctx.Store:Get("global.Dreams.open"))
 			if fresh then
 				open(fresh)
+				buttons(fresh)
 			end
 		end)
 	end
@@ -280,6 +288,7 @@ local function step(dt: number)
 		ctx.Stage.Sound:Play(if now.body.Tossed then "whoosh" else "jump", {})
 	end
 	now.trouble:Step(dt, seconds, me, now.body.Out)
+	now.trouble:Lent(row.power or nil, ctx:Now(), me)
 	now.wish:Step(dt, seconds, row, me)
 	if now.memory then
 		now.memory:Step(dt, me)

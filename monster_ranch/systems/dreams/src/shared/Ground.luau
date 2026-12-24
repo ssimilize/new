@@ -9,6 +9,7 @@
 	  g:Friends(list)                         { { x, z, size } } those who were set down: a bridge over a hole, or a back with a tail to walk up
 	  g:Down(room, all)                       the wall with the crack: a hole as high as the wall, or all of it is gone
 	  g:At(seconds)                           where those who march and swim are now; the picture asks Ground.folk and Ground.boat too
+	  g.Eaten = true                          the button hole has swallowed those who march, and the wind
 	  g:Fell(y) -> boolean                    out at the bottom
 	  Ground.folk(item, room, seconds) -> right       Ground.boat(item, room, seconds) -> ahead
 ]]
@@ -277,7 +278,7 @@ function Ground.new(made: any, place: any): any
 	end
 	-- Gusts blow whoever is too light out of the room again, but not down in the groove.
 	function self.wind(x: number, y: number, z: number, size: number): (number, number)
-		for _, one in self._roles.wind or none do
+		for _, one in if self.Eaten then none else self._roles.wind or none do
 			local room = made.rooms[one.room]
 			if
 				BODY.weight[size + 1] < room.force
@@ -356,6 +357,7 @@ function Ground:At(seconds: number)
 		local room = self.Made.rooms[one.room]
 		local right = Ground.folk(one.item, room, seconds)
 		one.small = true
+		one.off = self.Eaten == true
 		one.y0, one.y1 = HIGH + room.under, HIGH + one.item.size
 		move(one, right, one.item.ahead, FOLK_WIDE, FOLK_WIDE)
 	end

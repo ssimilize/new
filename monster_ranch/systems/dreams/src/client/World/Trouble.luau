@@ -4,12 +4,14 @@
 
 	  Trouble.new(ctx, made, floor) -> trouble
 	  trouble:Step(dt, seconds, me, out)      me = { x, y, z, size, tall, at = Vector3 of my feet in the world, line, form }, out = body.Out
+	  trouble:Lent(power | nil, now, me)      a sleeper's power that is borrowed just now, { id, till }: seen for as long as it lasts
 	  trouble:Act(act, at)                    at = Vector3 | nil: whom it met
 	  trouble:Destroy()
 ]]
 
 local Shared = game:GetService("ReplicatedStorage").Systems.Dreams
 local Config = require(Shared.Config)
+local Judge = require(Shared.Judge)
 local Make = require(Shared.Make)
 local Moves = require(Shared.Moves)
 
@@ -138,6 +140,8 @@ function Trouble.new(ctx: any, made: any, floor: any): any
 		_hot = 0,
 		_trail = {},
 		_petYaw = 0,
+		_hold = {},
+		_puffed = 0,
 	}, Trouble)
 end
 
@@ -226,6 +230,144 @@ function Trouble:Step(dt: number, seconds: number, me: any, out: any)
 	end
 end
 
+-- ─── Borrowed ───────────────────────────────────────────────────────────────────────
+
+local WHITE, ROPE = Color3.fromRGB(250, 248, 255), Color3.fromRGB(240, 170, 70)
+
+-- once = when it begins, during(self, me, share, parts) = every frame, share 0..1 of its time
+type Lend = { burst: string?, during: ((any, any, number, { any }) -> ())? }
+local LEND: { [string]: Lend } = {
+	bolt = { burst = "sparks" },
+	comet = { burst = "smoke" },
+	updraft = {
+		burst = "dust",
+		during = function(self, me, share)
+			if share > self._puffed then
+				self._puffed = share + 0.2
+				self._ctx.Stage.Fx:Wave(me.at, {})
+			end
+		end,
+	},
+	bubble = { burst = "bubbles" },
+	float = { burst = "feathers" },
+	bloom = { burst = "petals" },
+	echo = {
+		burst = "ring",
+		during = function(self, me, share)
+			if share > self._puffed then
+				self._puffed = share + 0.25
+				self._ctx.Stage.Fx:Burst("ring", me.at, { size = 2 + me.size })
+			end
+		end,
+	},
+	slam = {
+		burst = "land",
+		during = function(self, me, share, parts)
+			-- The hand of the ceiling rests on the plate as long as it lasts.
+			parts[1] = parts[1] or ball(self, INK, V3(40, 40, 40), 0.25)
+			local plate = Judge.AT.plate
+			local x, z = Make.point(self._made.rooms[me.room], plate.right, plate.ahead)
+			local lifts = math.max(0, 1 - share * 8, share * 8 - 7) * 60
+			parts[1].Position = me.off + V3(x, Config.HIGH + 20 + lifts, z)
+		end,
+	},
+	blackhole = {
+		during = function(self, me, share, parts)
+			parts[1] = parts[1] or ball(self, INK, V3(1, 1, 1), 0)
+			local x, z = Make.point(self._made.rooms[me.room], 0, Config.ROOM.long / 2)
+			local wide = math.min(1, share * 6, (1 - share) * 6) * 26 + 0.1
+			parts[1].Size = V3(wide, wide, wide)
+			parts[1].Position = me.off + V3(x, Config.HIGH + 30, z)
+		end,
+	},
+	lasso = {
+		during = function(self, me, _, parts)
+			-- A rope from her middle to the next hem.
+			local x, z = Make.point(self._made.rooms[me.room], 0, Config.ROOM.long + 8)
+			local from = me.at + V3(0, me.tall * 0.5, 0)
+			local to = me.off + V3(x, Config.HIGH + 3, z)
+			local rope = parts[1]
+			if not rope then
+				rope = ball(self, ROPE, V3(1, 1, 1), 0)
+				rope.Shape = Enum.PartType.Block
+				parts[1] = rope
+			end
+			local long = (to - from).Magnitude
+			rope.Size = V3(0.5, 0.5, math.max(long, 0.1))
+			if long > 1 then
+				rope.CFrame = CFrame.lookAt(from:Lerp(to, 0.5), to)
+			end
+		end,
+	},
+	copy = {
+		burst = "poof",
+		during = function(self, me)
+			local room = self._made.rooms[me.room]
+			local right, ahead = 30, 60
+			if room.weight then
+				right, ahead = Judge.AT.plate.right, Judge.AT.plate.ahead
+			end
+			local x, z = Make.point(room, right, ahead)
+			if not self._stand and me.line then
+				self._stand = self._ctx.Critters.New({
+					line = me.line,
+					form = me.form,
+					stuff = "moon",
+					size = me.tall,
+					own = false,
+					still = true,
+					quiet = true,
+				})
+				self._stand:Place(CFrame.new(me.off + V3(x, Config.HIGH, z)))
+				self._stand:Do("wave")
+			end
+		end,
+	},
+	cloud = {
+		during = function(self, me, share, parts)
+			-- Quiet clouds lie down over whoever sleeps here.
+			for index = 1, 6 do
+				parts[index] = parts[index] or ball(self, WHITE, V3(30, 13, 30), 0.35)
+				local x, z = Make.point(
+					self._made.rooms[me.room],
+					(index % 3 - 1) * 46,
+					50 + index // 4 * 60 + math.sin(share * 5 + index) * 3
+				)
+				parts[index].Position = me.off + V3(x, Config.HIGH + 7 + (1 - math.min(1, share * 5)) * 40, z)
+			end
+		end,
+	},
+}
+
+function Trouble:Lent(power: any, now: number, me: any)
+	if self._lent and (not power or power.till ~= self._lent.till) then
+		for _, part in self._hold do
+			part:Destroy()
+		end
+		table.clear(self._hold)
+		if self._stand then
+			self._ctx.Stage.Fx:Burst("poof", me.at, { size = 2 })
+			self._stand:Destroy()
+			self._stand = nil
+		end
+		self._lent = nil
+	end
+	if not power then
+		return
+	end
+	local show = LEND[power.id]
+	if not self._lent then
+		self._lent, self._puffed = power, 0
+		if show.burst then
+			self._ctx.Stage.Fx:Burst(show.burst, me.at, { size = 3 + me.size * 2 })
+		end
+		self._ctx.Stage.Sound:Play("trick." .. power.id, {})
+	end
+	if show.during then
+		show.during(self, me, math.clamp(1 - (power.till - now) / Config.CALL, 0, 1), self._hold)
+	end
+end
+
 function Trouble:Act(act: any, at: Vector3?)
 	if not at then
 		return
@@ -248,8 +390,10 @@ end
 
 function Trouble:Destroy()
 	self._folder:Destroy()
-	if self._pet then
-		self._pet:Destroy()
+	for _, pet in { self._pet or false, self._stand or false } do
+		if pet then
+			pet:Destroy()
+		end
 	end
 end
 

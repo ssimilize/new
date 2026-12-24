@@ -1,4 +1,6 @@
 -- One dream on the screen with the true neighbours: big, friends and riding on both sides. A thumb rides from the first tile to the morning.
+local RobloxMock = require("../../../scripts/runtime/RobloxMock")
+
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local function shared(name)
@@ -56,14 +58,18 @@ return function(t)
 			local folder = w.c.world.workspace:FindFirstChild("Dream")
 			expect(folder ~= nil).toBe(true)
 			local early = #folder:GetDescendants()
-			w.c:Advance(4)
-			expect(#folder:GetDescendants() > early).toBe(true)
 			-- She stands on the tile, not under it.
 			local x, y, z = w.Client:At()
 			local made = Make.floor(row, row.floor, row.door or nil)
 			expect(math.abs(x - made.start.x) < 40 and math.abs(z - made.start.z) < 40).toBe(true)
 			expect(math.abs(y - Config.HIGH) < 1).toBe(true)
 			expect(w.c:Problems()).toEqual({})
+			-- Further on there is nothing yet; it comes when she does.
+			local rx, rz = Make.point(made.rooms[2], 0, 20)
+			local sx, sz = Config.slot(row.slot)
+			w.h:System("Mount"):Put(w.p, sx + rx, Config.HIGH, sz + rz, "dream")
+			w.c:Advance(3)
+			expect(#folder:GetDescendants() > early).toBe(true)
 			-- And back in one's own bed: nothing is left of it.
 			w.c.world:Run(function()
 				w.Client:Wake()
@@ -86,7 +92,11 @@ return function(t)
 			local x, _, z = w.Client:At()
 			local gx, gz = Make.point(made.rooms[1], 0, 12)
 			local far = math.sqrt((gx - x) ^ 2 + (gz - z) ^ 2)
-			human.MoveDirection = w.c.globals.Vector3.new((gx - x) / far, 0, (gz - z) / far)
+			RobloxMock.rawSet(
+				human,
+				"MoveDirection",
+				w.c.globals.Vector3.new((gx - x) / far, 0, (gz - z) / far)
+			)
 			w.c:Advance(3)
 			local nx, ny, nz = w.Client:At()
 			local left = math.sqrt((gx - nx) ^ 2 + (gz - nz) ^ 2)

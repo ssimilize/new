@@ -71,6 +71,25 @@ A trouble never hurts. The worst it does: you are a kitten for a few seconds, or
 | `bloom` The garden in a hurry | whatever stands still grows a body bigger, also you, also the guard | free size, if you dare to wait |
 | `echo` What you said | your last pop happens to you again five seconds later | change once, be two things |
 
+## Borrowed for three seconds
+
+The same twelve powers, asked for by a tap on a sleeper: strong, and only ever good. Where a power has nothing to do, the sleeper keeps it and says so; no call is ever wasted.
+
+| Power | What it does for me |
+|---|---|
+| `bolt` | legs like lightning; takes a body off the guard |
+| `updraft` | carries me up, over a ledge or a hole |
+| `copy` | my double stands on the plate while I walk through; those who sleep watch it, not me |
+| `comet` | fast; leaning on the wall with the crack melts it |
+| `bubble` | over the water in a soap bubble |
+| `float` | every leap as wide as I like |
+| `blackhole` | swallows the parade and the wind, and spits both out again |
+| `slam` | the ceiling puts its hand on the plate |
+| `lasso` | pulls me through the air to the next hem; as a house I pull the wall down with it |
+| `cloud` | nobody who sleeps wakes up |
+| `bloom` | the toy of the room is grown, and stays it; without a toy it is I who grow |
+| `echo` | everything on the plate weighs a body more; leaps twice as long |
+
 ## Twelve wishes
 
 On every floor a small thing in a side room; on the last one the end. The way out is always open without it.

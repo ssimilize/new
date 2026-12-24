@@ -2,7 +2,7 @@
 	Calls: the three sleepers at the edge of the picture. Each is a button with its power on it and as many stitches as it still sleeps
 	soundly; a tap borrows the power for three seconds, and it sleeps a little less. And the morning: what one has brought along.
 
-	  Calls.build(ctx, rows, tap) -> gui       rows = Live { { id, line, power, calls, busy } }
+	  Calls.build(ctx, rows, tap) -> gui       rows = Live { { id, line, power, calls, busy, helps } }
 	  Calls.wake(Hud, fn) -> gui               open my eyes: always allowed, everything found is mine
 	  Calls.put(Hud, place, list, build)       puts it there; what takes it away again goes into list
 	  Calls.morning(ctx, got)                  got = event Morning
@@ -50,7 +50,10 @@ function Calls.build(ctx: any, rows: any, tap: (string) -> ()): any
 					Size = 50,
 					Off = function()
 						local one = row()
-						return if one and one.calls < 1 then "It is awake already." else nil
+						if one and one.calls < 1 then
+							return "It is awake already."
+						end
+						return if one and not one.helps then "Here that is of no use." else nil
 					end,
 					Do = function()
 						local one = row()

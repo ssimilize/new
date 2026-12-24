@@ -46,6 +46,7 @@ function Live:Snore(power: number)
 end
 
 function Live:_folk(seconds: number)
+	local eaten = self._ground.Eaten == true
 	for _, thing in self._floor:Of("folk") do
 		if thing.up >= 1 then
 			local item, room = thing.item, self._made.rooms[thing.room]
@@ -53,6 +54,19 @@ function Live:_folk(seconds: number)
 			local step = seconds * room.pace / 6 + item.phase * 7
 			local hop = math.abs(math.sin(step * math.pi)) * 1.6
 			local base = self._floor:Frame(room)
+			if eaten then -- round and round in the button hole, a little dizzy
+				local round = seconds * 7 + item.phase * 20
+				thing.set(
+					base
+						* CFrame.new(
+							math.cos(round) * 15,
+							30 + math.sin(round) * 6,
+							-85 + math.sin(round) * 15
+						)
+						* CFrame.Angles(round, round, 0)
+				)
+				continue
+			end
 			thing.set(
 				base
 					* CFrame.new(right, hop, -item.ahead)

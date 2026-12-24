@@ -5,7 +5,7 @@
 	  Moves.at(what, seconds, body) -> { lift, light, slow, wx, wz, up }
 	      what = { troubles = { id }, power = id | nil }      seconds = since the floor began
 	      body = { x, y, z, size, still = seconds without moving, covered = under a shelter, back = { x, z } towards the last hem,
-	               hole = { x, z } the middle of the room, was = seconds of the last call }
+	               hole = { x, z } the middle of the room, fore = { x, z } the next hem, was = seconds of the last call }
 	      lift light slow   0 to 1, as riding knows them      wx wz   studs a second that carry her along
 	      up                thrown upwards now, studs a second; 0 = no
 	  Moves.every(id) -> seconds from one act to the next, 0 = it is always there
@@ -105,6 +105,19 @@ local CALL: { [string]: (any, any) -> () } = {
 	end,
 	comet = function(out)
 		out.slow = -0.6 -- faster
+	end,
+	bolt = function(out)
+		out.slow = -0.6
+	end,
+	-- The rope carries her through the air to the next hem.
+	lasso = function(out, body)
+		local pull = ({ 44, 44, 34, 20 })[body.size + 1]
+		toward(out, body.fore.x - body.x, body.fore.z - body.z, pull)
+		out.lift = ({ 0.5, 0.45, 0.3, 0 })[body.size + 1]
+		out.light = 1
+	end,
+	echo = function(out)
+		out.light = 0.8 -- every leap twice as long
 	end,
 }
 

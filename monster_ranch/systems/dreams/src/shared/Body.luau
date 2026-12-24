@@ -97,9 +97,9 @@ function Body:_wet(me: any): boolean
 	return false
 end
 
-function Body:_lean(dt: number, room: any, me: any)
-	local melts = table.find(self._made.troubles, "comet") and me.size == 1
-	local pulls = table.find(self._made.troubles, "lasso") and me.size == 2
+function Body:_lean(dt: number, room: any, me: any, power: string?)
+	local melts = (table.find(self._made.troubles, "comet") or power == "comet") and me.size == 1
+	local pulls = (table.find(self._made.troubles, "lasso") or power == "lasso") and me.size == 2
 	if room.id ~= "crack" or room.shelter or not (melts or pulls) then
 		self.Leans = 0
 		return
@@ -144,8 +144,10 @@ function Body:Step(dt: number, seconds: number, me: any, power: string?): number
 	self._still = if moved < 2 then self._still + dt else 0
 	self.Still = self._still
 	local room = self._made.rooms[self.Room]
-	self:_lean(dt, room, me)
+	self:_lean(dt, room, me, power)
+	self._ground.Eaten = power == "blackhole"
 	local hx, hz = Make.point(room, 0, ROOM.long / 2)
+	local fx, fz = Make.point(room, 0, ROOM.long + 8)
 	self.Out = Moves.at({ troubles = self._made.troubles, power = power }, seconds, {
 		x = me.x,
 		y = me.y,
@@ -155,6 +157,7 @@ function Body:Step(dt: number, seconds: number, me: any, power: string?): number
 		covered = room.shelter ~= nil,
 		back = self.Back,
 		hole = { x = hx, z = hz },
+		fore = { x = fx, z = fz },
 		was = self._was,
 	})
 	self._was = seconds

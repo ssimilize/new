@@ -316,6 +316,73 @@ return function(t)
 			expect(w.row(p)).toBe(nil)
 		end)
 
+		-- Dreams until the first room is one of `ids`; the first friend has the power that is asked for.
+		local function find(power, ids)
+			local line
+			for _, one in Lines.List do
+				if one.trick == power then
+					line = one.id
+				end
+			end
+			local w = world({ { line = line, stuff = "clay", hold = 3 }, TEAM[2], TEAM[3] })
+			local p = w.join(5)
+			for _ = 1, 80 do
+				w.h:Advance(4)
+				local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+				local room = w.made(p).rooms[1]
+				if ids[room.id] then
+					return w, p, id, room
+				end
+				w.h:Call(p, "Dreams.Wake")
+			end
+			error("no such room: " .. power)
+		end
+
+		it("grows the thing in the room with the garden's power, and it stays grown", function()
+			local w, p, id, room = find("bloom", { plate = true, scale = true, ledge = true, gap = true })
+			w.h:Call(p, "Dreams.Call", { dream = id, id = "m1" })
+			expect(w.row(p).grown[1]).toBe(room.toy.needs)
+			if room.weight then
+				w.h:Advance(1)
+				expect(w.row(p).gate[1]).toBe(true)
+			end
+			w.h:Advance(5)
+			expect(w.row(p).power).toBe(false)
+			expect(w.row(p).grown[1]).toBe(room.toy.needs)
+		end)
+
+		it("takes a body off the guard with the storm's power", function()
+			local w, p, id = find("bolt", { guard = true })
+			local was = w.row(p).guard
+			w.h:Call(p, "Dreams.Call", { dream = id, id = "m1" })
+			expect(w.row(p).guard).toBe(was + 1)
+		end)
+
+		it("opens a gate with the double's weight, only while it stands there", function()
+			local w, p, id, room = find("copy", { plate = true })
+			w.Big:SetSize(p, "m_" .. p.UserId .. "_1", room.weight)
+			w.stand(p, room, 0, 100)
+			w.h:Advance(1)
+			expect(w.row(p).gate[1]).toBe(false)
+			w.h:Call(p, "Dreams.Call", { dream = id, id = "m1" })
+			w.h:Advance(1)
+			expect(w.row(p).gate[1]).toBe(true)
+			w.h:Advance(6)
+			expect(w.row(p).gate[1]).toBe(false)
+		end)
+
+		it("keeps a power that would be of no use", function()
+			local w, p, id =
+				find("cloud", { gap = true, crack = true, ledge = true, plate = true, river = true })
+			local calls = w.row(p).sleepers[1].calls
+			local ok = pcall(function()
+				w.h:Call(p, "Dreams.Call", { dream = id, id = "m1" })
+			end)
+			expect(ok).toBe(false)
+			expect(w.row(p).sleepers[1].calls).toBe(calls)
+			expect(w.row(p).power).toBe(false)
+		end)
+
 		it("dreams of a day that really was, and whoever stops there is remembered once", function()
 			local Past = shared("Past")
 			local team = table.clone(TEAM)

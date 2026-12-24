@@ -14,6 +14,20 @@ return function(t)
 	Feel.BOUNCE["dream/cushion"] = Feel.BOUNCE["dream/cushion"] or { 0.85, 2 } -- until riding has the row
 
 	-- One room between a start and the doors, turned any way.
+	-- How far she walks before she calls.
+	local CALLS = {
+		gap = 66,
+		canyon = 42,
+		crack = 74,
+		river = 50,
+		ledge = 84,
+		gust = 2,
+		march = 30,
+		hush = 30,
+		plate = 90,
+		scale = 90,
+	}
+
 	local function lay(id, seed)
 		local rng = Rng.new(seed)
 		local room = Rooms.make(id, rng, rng:Next())
@@ -65,7 +79,17 @@ return function(t)
 		return list
 	end
 
+	-- What the server does at once with a borrowed power counts as done here: the grown toy, the open gate.
+	local function lent(way, room)
+		if way.call == "bloom" and room.toy then
+			way = table.clone(way)
+			way.grow = room.toy.needs
+		end
+		return way
+	end
+
 	local function try(id, seed, size, way, early, trouble)
+		local power, called = way.call, nil
 		local room, ground, made = lay(id, seed)
 		made.troubles = { trouble }
 		local body = Body.new(made, ground)
@@ -77,7 +101,7 @@ return function(t)
 			local x, z = Make.point(room, 0, if id == "ledge" then 80 else Ground.Holes[id] - 12)
 			ground:Friends({ { x = x, z = z, size = way.set[1] } })
 		end
-		if way.grow or way.set or id == "guard" or trouble == "slam" or trouble == "copy" then
+		if way.grow or way.set or id == "guard" or trouble == "slam" or trouble == "copy" or power then
 			ground:Gate(1, true)
 		end
 		local x, z = Make.point(room, 0, -30)
@@ -126,7 +150,14 @@ return function(t)
 					press, stuck = true, 0
 				end
 			end
-			local up = body:Step(step, seconds, me)
+			-- She calls when it is needed: at the edge, before the wall, where the wind begins.
+			if power and not called and ahead > (CALLS[id] or 0) then
+				called = seconds
+			end
+			if called and seconds - called > Config.CALL and power ~= "bloom" then
+				called = seconds -- the next sleeper; a team has three of them with six calls each
+			end
+			local up = body:Step(step, seconds, me, called and power or nil)
 			if up then
 				if trouble == nil then
 					return false, string.format("fell at %d %d", right, ahead)
@@ -224,6 +255,36 @@ return function(t)
 				end
 			end)
 		end
+
+		it("can be done with a power that is borrowed", function()
+			local wrong, ways = {}, {}
+			for _, kind in Rooms.List do
+				for seed = 1, 4 do
+					local room = lay(kind.id, seed)
+					for _, way in Rooms.ways(room) do
+						if way.call and not way.stuff then
+							expect(Judge.helps(way.call, room)).toBe(true)
+							local ok, why = ride(kind.id, seed, way.by, lent(way, room))
+							ways[way.call] = (ways[way.call] or 0) + 1
+							if not ok then
+								table.insert(
+									wrong,
+									string.format(
+										"%s %s seed %d size %d: %s",
+										kind.id,
+										way.call,
+										seed,
+										way.by,
+										why
+									)
+								)
+							end
+						end
+					end
+				end
+			end
+			expect(table.concat(wrong, "; ", 1, math.min(#wrong, 14))).toBe("")
+		end)
 
 		for _, trouble in Troubles.List do
 			it("can be done in spite of: " .. trouble.name, function()
