@@ -60,7 +60,7 @@ return function(s)
 	end)
 	W.recipe("toon/wp_pane", function(make)
 		local Shape = make.Shape
-		return { make.Craft.piece(Shape.ball(V(1.7, 1.7, 0.5), 5):Paint(0xD98A1E), "Neon", { light = true }) }
+		return { make.Craft.piece(Shape.ball(V(1.7, 1.7, 0.5), 5):Paint(0xC97A14), "Neon", { light = true }) }
 	end)
 	W.recipe("toon/wp_drop", function(make)
 		return { make.Craft.piece(make.Shape.ball(V(1.7, 1.6, 1.7), 5):Paint(0xBFF0FF), "SmoothPlastic", { transparency = 0.25, reflectance = 0.2, tile = false }) }
@@ -74,16 +74,18 @@ return function(s)
 	end)
 	local function up(x, z, turn) return W.on(height, x, z, turn) end
 
-	local ride = W.pet("staticat", 1, 6.4, up(2.6, 8, 196))
+	local ride = W.pet("staticat", 1, 9, up(3, 9, 258))
 	W.run(0.6)
 	local seat = ride:Anchor("back").WorldCFrame.Position
-	local hero = W.hero(CFrame.new(seat + V(0, -1.1, 0)) * CFrame.Angles(0, rad(196), 0), "sit", { floor = false })
+	local hero = W.hero(CFrame.new(seat + V(-0.9, 0.5, 0.5)) * CFrame.Angles(0, rad(222), 0), "sit", { floor = false })
 	hero.Still = true
-	ride:LookAt(V(-2, 6, 40))
+	ride:LookAt(V(5, 6, 34))
+	hero:LookAt(V(4, 7, 34))
+	print("seat", seat - ride.place.Position)
 	put("toon/wp_root", -17, 0, -20, 8)
 	local door = CFrame.new(-15.5, 0.4, -8.4) * CFrame.Angles(0, rad(12), 0)
 	put("toon/wp_door", door)
-	put("toon/wp_pane", door * CFrame.new(5.6, 6.6, 0.6))
+	put("toon/wp_pane", door * CFrame.new(0, 4.9, 0.95), nil, nil, nil, 0.8)
 	put("toon/decor_snail", up(17, -6, -38), nil, nil, nil, 1.35)
 	put("toon/wp_shroom", up(27, -17, 0), nil, nil, nil, 1.5)
 	put("toon/wp_shroom", up(32, -9, 60), nil, nil, nil, 0.9)
@@ -109,7 +111,7 @@ return function(s)
 	lamp.Color, lamp.Range, lamp.Brightness = W.hex(0xFFC070), 16, 1.4
 	lamp.Parent = p
 	W.ready()
-	W.cam(V(1, 3.4, 30), V(1, 8.6, -8), 56)
-	W.run(1)
+	W.cam(V(1, 3.8, 30), V(1.4, 8.4, -8), 50)
+	W.run(1.35)
 	s:Shot("a")
 end

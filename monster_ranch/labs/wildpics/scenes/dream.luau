@@ -11,15 +11,15 @@ return function(s)
 	W.meadow("toon/wp_front", 130, 60, function(x, z) return height(x, z) + 0.04 end, { z = 0, wave = 46 })
 	local function up(x, z, turn) return W.on(height, x, z, turn) end
 
-	local big = W.pet("yetikit", 3, 11, up(-2, -2, 104))
-	local fox = W.pet("cindlet", 2, 6, up(4.2, 6.4, 158))
-	local cat = W.pet("staticat", 1, 4.4, CFrame.new(-2.2, 5.2, -1.6) * CFrame.Angles(0, rad(196), 0))
+	local big = W.pet("bubblin", 3, 12, up(-1.5, -2.5, 186))
+	local fox = W.pet("cindlet", 2, 6, up(5.4, 5, 160))
+	local cat = W.pet("staticat", 1, 4.4, up(-4.4, 6.6, 200))
 	for _, pet in { big, fox, cat } do
 		pet:Do("sleep")
 	end
 
 	-- the bubble: a frame of cloud, a sky of its own, a land of its own
-	local at = V(-3, 25.5, -10)
+	local at = V(-3, 28.5, -10)
 	W.recipe("toon/wp_bubble", function(make)
 		local Shape = make.Shape
 		local ring = Shape.new()
@@ -50,7 +50,7 @@ return function(s)
 	put("sugar/cake", CFrame.new(at + V(10, -6.2, 0.5)), nil, nil, nil, 0.11)
 	put("toon/rainbow", CFrame.new(at + V(0, -3.4, -3)), nil, nil, nil, 0.75)
 	W.sprite(at, 60, "glow", 0xFF9FE0, 0.75, 1)
-	for i, b in { { 3.6, 8.2, -2, 0.7 }, { 3, 10.2, -4, 1.15 } } do
+	for i, b in { { 9.4, 9.6, -2, 0.55 }, { 9.8, 12, -3, 0.9 }, { 8.4, 14.8, -4, 1.35 } } do
 		W.part(V(1, 1, 1) * b[4] * 2, CFrame.new(b[1], b[2], b[3]), W.hex(0xFFFFFF), Enum.Material.SmoothPlastic, { Shape = Enum.PartType.Ball, CastShadow = false })
 	end
 	for _, l in { { at + V(0, -14, 14), 0xFFB0E8, 46, 2.2 }, { at + V(0, 2, 16), 0xFFFFFF, 40, 2 } } do
@@ -68,9 +68,12 @@ return function(s)
 	for i = 1, 50 do
 		put("toon/wp_tuft", up((i * 37.7) % 80 - 40, 26 - (i * 13.3) % 46, i * 77), nil, nil, nil, 0.45 + i % 4 * 0.12)
 	end
+	for i, z in { { -7.4, 6.2, 7, 1.3 }, { -8.6, 8.2, 6.4, 1.8 }, { -10.2, 10.8, 6, 2.4 } } do
+		W.sprite(V(z[1], z[2], z[3]), z[4], "z", 0xE8F0FF, 0, 0.3, -12 + i * 8)
+	end
 	W.ready()
 	W.run(3)
-	W.cam(V(0, 6.4, 34), V(1, 16, -6), 56)
+	W.cam(V(0, 6.4, 35), V(0.5, 17, -6), 59)
 	W.run(0.4)
 	s:Shot("a")
 end

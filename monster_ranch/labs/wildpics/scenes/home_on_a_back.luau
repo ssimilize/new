@@ -2,12 +2,12 @@ return function(s)
 	W.open(s)
 	W.bare()
 	s:PaintedSky()
-	s.Core.Stage.World("pirate", 0)
+	s.Core.Stage.World("shrine", 0)
 	W.tufts()
 	W.hills()
 	W.looks()
 	local put = W.put
-	local FUR, BELLY, GRASS = 0xF0A24E, 0xFFE3B4, 0x6CCB46
+	local FUR, BELLY, GRASS = 0xEFC48A, 0xFFF1D8, 0x6CCB46
 	local function height(x, z) return W.soft(x, z, 90, 1) * 0.5 end
 	W.meadow("toon/wp_ground", 1200, 52, height, { z = -380, wave = 80 })
 	W.meadow("toon/wp_front", 220, 60, function(x, z) return height(x, z) + 0.05 end, { z = 40, wave = 50 })
@@ -61,43 +61,40 @@ return function(s)
 	put("toon/wp_dogpaw", at * CFrame.new(-70, 7, 28) * CFrame.Angles(0, rad(-4), 0))
 	put("toon/wp_dogpaw", at * CFrame.new(-39, 7, 27) * CFrame.Angles(0, rad(12), 0))
 	put("toon/wp_dogpaw", at * CFrame.new(44, 6, 25) * CFrame.Angles(0, rad(24), 0))
-	put("toon/wp_dogtail", at * CFrame.new(56, 2, 0))
+	put("toon/wp_dogtail", at * CFrame.new(47, 3, 0))
 
 	local function on(x, z, turn, sink)
 		return at * CFrame.new(x, (solid:Top(x, z) or 27) - (sink or 0.15), z) * CFrame.Angles(0, rad(turn or 0), 0)
 	end
 	-- the ranch
-	put("toon/cottage", on(-4, -8, 6, 0.4), nil, nil, nil, 0.62)
-	put("toon/treehouse", on(38, -9, -10, 0.3), nil, nil, nil, 0.8)
-	put("toon/pond", on(14, 5, 0, 0.3), nil, nil, nil, 0.62)
-	for i = 0, 4 do
-		put("toon/fence", on(-28 + i * 2, 14 - i * 0, 0), nil, nil, nil, 0.01)
-	end
+	put("toon/cottage", on(-4, -8, 6, 0.4), nil, nil, nil, 1.12)
+	put("toon/treehouse", on(39, -9, -10, 0.3), nil, nil, nil, 1.3)
+	put("toon/pond", on(18, 6, 0, 0.3), nil, nil, nil, 1.05)
 	for r = 0, 2 do
 		for k = 0, 4 do
-			put(if r == 1 then "toon/daisies_pink" else "toon/carrot", on(-30 + k * 3, 3 + r * 3.4, k * 40), nil, nil, nil, if r == 1 then 0.6 else 1.6)
+			put(if r == 1 then "toon/daisies_pink" else "toon/carrot", on(-30 + k * 3, 3 + r * 3.4, k * 40), nil, nil, nil, if r == 1 then 0.8 else 2.1)
 		end
 	end
-	put("toon/scarecrow", on(-31, -3, 10), nil, nil, nil, 0.9)
-	put("toon/lantern", on(4, 9, 0), nil, nil, nil, 1)
-	put("toon/lantern", on(-13, 9, 180), nil, nil, nil, 1)
-	put("toon/lolly", on(-22, -13, 0, 1), nil, nil, nil, 0.7)
-	put("toon/lolly", on(20, -15, 90, 1), nil, nil, nil, 0.8)
+	put("toon/scarecrow", on(-31, -3, 10), nil, nil, nil, 1.3)
+	put("toon/lantern", on(8, 12, 0), nil, nil, nil, 1.35)
+	put("toon/lantern", on(-14, 11, 180), nil, nil, nil, 1.35)
+	put("toon/lolly", on(-26, -13, 0, 1), nil, nil, nil, 0.95)
+	put("toon/lolly", on(21, -15, 90, 1), nil, nil, nil, 1)
 	-- who works, who rests
-	W.pet("budling", 2, 5, on(-24, 9, 160))
-	W.pet("staticat", 1, 3.4, on(-8, 9, 190))
-	W.pet("mudpuff", 2, 4.6, on(24, 9, 170))
-	W.pet("cindlet", 1, 3.4, on(33, 7, 150)):Do("sleep")
-	W.hero(on(-3, 8, 170), "wave", { look = W.storm })
+	W.pet("budling", 2, 9, on(-19, 14, 160))
+	W.pet("staticat", 2, 7.5, on(-8.5, 13, 200))
+	W.pet("mudpuff", 2, 8, on(31, 13, 170))
+	W.pet("cindlet", 2, 6.4, on(42, 8, 160)):Do("sleep")
+	W.hero(on(0, 14, 184), "wave", { look = W.storm })
 	-- smoke
-	local chimney = on(-9, -10).Position + V(0, 14.5, 0)
+	local chimney = on(-9, -10).Position + V(-1, 25.5, 0)
 	for i = 0, 6 do
 		W.sprite(chimney + V(i * 1.7 + sin(i * 1.3), i * 3.1, -i * 0.5), 2.6 + i * 0.95, "smoke", 0xFFF0E4, 0.12 + i * 0.09, 0, i * 47)
 	end
-	for _, l in { on(4, 9).Position + V(0, 6, 1), on(-13, 9).Position + V(0, 6, 1), on(-4, 1).Position + V(0, 4, 4) } do
+	for _, l in { on(8, 12).Position + V(0, 8, 1), on(-14, 11).Position + V(0, 8, 1), on(-4, 1).Position + V(0, 4, 4) } do
 		local p = W.part(V(0.1, 0.1, 0.1), CFrame.new(l), W.hex(0xFFFFFF), nil, { Transparency = 1, CastShadow = false })
 		local lamp = Instance.new("PointLight")
-		lamp.Color, lamp.Range, lamp.Brightness = W.hex(0xFFC070), 14, 1.6
+		lamp.Color, lamp.Range, lamp.Brightness = W.hex(0xFFB050), 20, 2.2
 		lamp.Parent = p
 	end
 	-- somebody small below, for the size
@@ -111,7 +108,7 @@ return function(s)
 		put("toon/wp_tuft", up((i * 37.7) % 150 - 75, 74 - (i * 13.3) % 40, i * 77), nil, nil, nil, 0.7 + i % 4 * 0.2)
 	end
 	W.ready()
-	W.cam(V(-3, 25, 104), V(1, 21, 0), 41)
+	W.cam(V(-9, 34, 146), V(-5, 28, 0), 36)
 	W.run(1.4)
 	s:Shot("a")
 end
