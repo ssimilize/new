@@ -1,5 +1,5 @@
--- The way of labs/play/scenes/ride.luau without Studio: does the thumb get there, how long does it take, what is in the way?
--- lune run labs/body/route
+-- The ways of labs/play/scenes (ride, road, giant) without Studio: does the thumb get there, how long does it take, what is in the way?
+-- lune run labs/body/route [ride|road|giant]
 local process = require("@lune/process")
 local Loader = require("../../scripts/runtime/Loader")
 Loader.init(string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", ""))
@@ -89,10 +89,33 @@ local function to(
 		)
 	)
 end
-to("kitten", -445, 245, 6, 6, 0, { 1.2, 2.6 })
-to("horse", -442, 150, 10, 7, 1, { 1.2 })
-to("curve", -385, 105, 10, 7, nil, { 0.9 })
-to("curve", -425, 20, 10, 7)
-to("house", -445, -20, 10, 5, 2)
-to("hill", -250, 60, 20, 6, 3)
-to("back", -398, -18, 7, 8)
+local function from(x: number, z: number, size: number)
+	me, t = Motion.new(x, Ground.Height(x, z), z, 0, size), 0
+end
+local WAYS: { [string]: () -> () } = {
+	ride = function()
+		from(-445, 330, 0)
+		to("kitten", -445, 245, 6, 6, 0, { 1.2, 2.6 })
+		to("horse", -442, 150, 10, 7, 1, { 1.2 })
+		to("curve", -385, 105, 10, 7, nil, { 0.9 })
+		to("curve", -425, 20, 10, 7)
+		to("house", -445, -20, 10, 5, 2)
+		to("hill", -250, 60, 20, 6, 3)
+		to("back", -398, -18, 7, 8)
+	end,
+	road = function() -- shot 3
+		from(14, -470, 0)
+		to("kitten", 14, -455, 3, 3)
+		to("horse", 15, -400, 9, 5, 1)
+		to("curve", -120, -375, 12, 6)
+		to("curve", -250, -350, 12, 6, nil, { 0.8 })
+	end,
+	giant = function() -- shot 10
+		from(-150, -420, 3)
+		to("village", -290, -330, 20, 9)
+		to("through", -375, -310, 20, 9)
+		to("road", -440, -100, 25, 12)
+		to("gate", -600, 0, 25, 12)
+	end,
+}
+WAYS[process.args[1] or "ride"]()

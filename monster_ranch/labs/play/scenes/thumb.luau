@@ -1,0 +1,110 @@
+-- Not a scene: one thumb for scenes that ride (ride, road, giant). It steers from where she really is, frame by frame, so the same way is
+-- ridden on a slow and on a fast PC. Try a way headless first: lune run labs/body/route <name>
+--   thumb.start(stage, x, z, yaw)          server: twelve lights, and she stands there
+--   local my = thumb.new(stage)            client: waits until she does
+--   my.to(x, z, near, most, each?)   my.stop(seconds)   my.size(n)   my.hop(seconds)   my.place() -> Vector3   my.system(name, method, ..)
+--   my.step(name)                          the next part: PlayStep and PlayPart say so, a note says how the last one ran
+--   my.done()
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local thumb = {}
+
+function thumb.start(stage: any, x: number, z: number, yaw: number)
+	local player = stage.players[1]
+	for _, reason in
+		{ "friend", "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon", "step_3" }
+	do
+		stage.call("system", { system = "Big", method = "Grant", args = { player, reason } })
+	end
+	stage.call("system", { system = "Mount", method = "Put", args = { player, x, 30, z, "lab", yaw } })
+	workspace:SetAttribute("PlayRide", true)
+end
+
+function thumb.new(stage: any): any
+	local player = Players.LocalPlayer
+	local module = player.PlayerScripts:FindFirstChild("PlayerModule")
+	if module then
+		(require :: any)(module):GetControls():Disable() -- it would stop her in every frame
+	end
+	while not workspace:GetAttribute("PlayRide") do
+		task.wait()
+	end
+	task.wait(4)
+	local my = {}
+	function my.system(name: string, method: string, ...: any): any
+		local answer = stage.call("system", { system = name, method = method, args = { ... } })
+		return answer and answer[1]
+	end
+	function my.place(): Vector3
+		return my.system("Mount", "Place").Position
+	end
+	local human = (player.Character or player.CharacterAdded:Wait()):WaitForChild("Humanoid") :: Humanoid
+	local jump = 0 -- until then the button is held
+	local link = RunService.RenderStepped:Connect(function()
+		human.Jump = os.clock() < jump
+	end)
+	function my.hop(seconds: number)
+		jump = os.clock() + seconds
+	end
+	-- The thumb points there until she is there, or the time is up; `each` may press jump or change on the way.
+	function my.to(x: number, z: number, near: number, most: number, each: ((number) -> ())?): boolean
+		local began = os.clock()
+		while os.clock() - began < most do
+			local at = my.place()
+			local way = Vector3.new(x - at.X, 0, z - at.Z)
+			if way.Magnitude < near then
+				return true
+			end
+			player:Move(way.Unit, false)
+			if each then
+				each(os.clock() - began)
+			end
+			RunService.RenderStepped:Wait()
+		end
+		return false
+	end
+	function my.stop(seconds: number)
+		player:Move(Vector3.zero, false)
+		task.wait(seconds)
+	end
+	function my.size(n: number)
+		my.system("Big", "Tap", n)
+	end
+	-- Jumps at these seconds of a way.
+	function my.hops(at: { number }, long: number): (number) -> ()
+		local next = 1
+		return function(t: number)
+			if at[next] and t > at[next] then
+				next += 1
+				my.hop(long)
+			end
+		end
+	end
+	local part, began, frames, worst, last = 0, os.clock(), 0, 0, ""
+	local watch = RunService.RenderStepped:Connect(function(dt)
+		frames += 1
+		worst = math.max(worst, dt * 1000)
+	end)
+	function my.step(name: string)
+		if part > 0 then
+			local took = os.clock() - began
+			stage.note(
+				part .. " " .. last,
+				string.format("%.1f s, %.0f frames a second, longest %.0f ms", took, frames / took, worst)
+			)
+		end
+		part, began, frames, worst, last = part + 1, os.clock(), 0, 0, name
+		workspace:SetAttribute("PlayStep", part)
+		workspace:SetAttribute("PlayPart", name)
+	end
+	function my.done()
+		my.step("end")
+		watch:Disconnect()
+		link:Disconnect()
+		stage.note("ended at", tostring(my.place()))
+	end
+	return my
+end
+
+return thumb
