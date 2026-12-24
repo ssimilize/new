@@ -1,0 +1,99 @@
+--[[
+	Pour: the sentence of the game, by minute six (design/wild/NUMBERS.md 21.11). Her first new friend stands beside her, and all the
+	light she has goes into it: it is a house, and Big Mama, who was one a second ago, lands as a kitten on its head. Whoever is
+	large is whoever she wants to be large.
+
+		local pour = Pour.new(shelf)         shelf = { ctx, Big, Friends, Mount, Story, Save }
+		pour:Do(player) -> boolean           out of her lead into the other one, and she rides that one now. Once in a life
+		pour:Sized(player, key, size)        the light leaves the friend (she wants it back, or it has not lived enough and sinks
+		                                     back): Mama takes her up again
+		pour:Came(player)                    she had left in the middle
+	Save   poured = nil | { old, new } while the new one leads | true
+	Nothing waits for it: without it her evening goes on just the same.
+]]
+
+local Pour = {}
+Pour.__index = Pour
+
+local HOUSE = 2
+
+function Pour.new(shelf: any): any
+	return setmetatable({ shelf = shelf, up = {} }, Pour)
+end
+
+function Pour:_order(player: any, first: string, second: string): boolean
+	local Friends = self.shelf.Friends
+	local ids = { first, second }
+	for _, id in Friends:Team(player) do
+		if id ~= first and id ~= second then
+			table.insert(ids, id)
+		end
+	end
+	return Friends:Order(player, ids)
+end
+
+function Pour:_said(player: any, what: any)
+	self.shelf.ctx:Section(player).poured = what
+	self.shelf.ctx:Dirty(player, "poured")
+end
+
+function Pour:Do(player: any): boolean
+	local shelf = self.shelf
+	local Big, Friends = shelf.Big, shelf.Friends
+	local save, team = shelf.ctx:Section(player), Friends:Team(player)
+	if
+		save.poured
+		or not Friends.Order
+		or #team < 2
+		or not shelf.Story:Did(player, "friend")
+		or shelf.Mount:Busy(player)
+		or Big:Pool(player) < 3
+	then
+		return false
+	end
+	local old, new = team[1], team[2]
+	local before = Big:Size(Friends:Key(player, old))
+	Big:SetSize(player, Friends:Key(player, old), 0)
+	if not self:_order(player, new, old) then
+		Big:SetSize(player, Friends:Key(player, old), before)
+		return false
+	end
+	Big:SetSize(player, Friends:Key(player, new), HOUSE)
+	self.up[player] = Friends:Key(player, new)
+	self:_said(player, { old = old, new = new })
+	return true
+end
+
+-- Mama leads again, unless the player has said herself who leads.
+function Pour:_back(player: any)
+	local Friends, pair = self.shelf.Friends, self.shelf.ctx:Section(player).poured
+	if type(pair) ~= "table" then
+		return
+	end
+	local team = Friends:Team(player)
+	if team[1] == pair.new and table.find(team, pair.old) then
+		self:_order(player, pair.old, pair.new)
+	end
+	self:_said(player, true)
+end
+
+function Pour:Sized(player: any, key: string, size: number)
+	if self.up[player] == key and size < HOUSE then
+		self.up[player] = nil
+		self.shelf.ctx:After(0, function() -- not in the middle of what has just made it small
+			if self.shelf.ctx:Section(player) then
+				self:_back(player)
+			end
+		end)
+	end
+end
+
+function Pour:Came(player: any)
+	self:_back(player)
+end
+
+function Pour:Gone(player: any)
+	self.up[player] = nil
+end
+
+return Pour

@@ -14,6 +14,7 @@
 	  Lion     the same for Painted: a lion who is still a pencil drawing      Gust = the whole land feels it
 	  Seam     the same for Plush: a cat, her ball and a hole that has to be sewn    Bits = ropes, things by name
 	  Bay      the same for Jelly: a whale without a sea, a bath duck as tall as a hill, and a bathtub
+	  Pour     all her light into the first new friend, and Mama onto its head
 	  Eye      the last film of the first evening: event Film { id = "eye" }
 
 	API
@@ -52,6 +53,7 @@ local Pea = require(script.Pea)
 local Plate = require(script.Plate)
 local Pond = require(script.Pond)
 local Pool = require(script.Pool)
+local Pour = require(script.Pour)
 local Puddle = require(script.Puddle)
 local Print = require(script.Print)
 local Seam = require(script.Seam)
@@ -438,6 +440,26 @@ local function lead(dt: number, free: boolean, row: any, at: Vector3?)
 	end
 end
 
+-- Friends has to know how a small one sits on a large one's head; before that there is nothing to see.
+local pour: any = nil
+local function sentence(dt: number, free: boolean, at: Vector3?)
+	local Friends = ctx:Get("Friends")
+	if
+		pour == nil
+		and Story:Did("friend")
+		and not Story:Did("hole")
+		and not save(".poured")
+		and Friends
+		and Friends.Perch
+	then
+		pour = Pour.new(ctx, function() end)
+	end
+	if pour and pour:Step(dt, free, at) then
+		pour:Destroy()
+		pour = false -- once
+	end
+end
+
 local function pull(dt: number)
 	local step = Story:Step()
 	if step ~= now then
@@ -476,7 +498,8 @@ local function pull(dt: number)
 			hop:Step(dt, if Mount then Mount:Seen(ctx.Player.UserId) else nil)
 		end
 	end
-	lead(dt, free and not eye, row, at)
+	sentence(dt, free and not eye, at)
+	lead(dt, free and not eye and not pour, row, at)
 	spark:Step(dt, at, tall)
 end
 
@@ -705,6 +728,10 @@ function Story.Start()
 				one:Destroy()
 			end
 			spark:Destroy()
+			if pour then
+				pour:Destroy()
+			end
+			pour = nil
 			mill:Destroy()
 		end
 	end)

@@ -36,6 +36,13 @@ local CLIENTS = {
 	"folk",
 	"hills",
 	"leap",
+	"caps",
+	"clouds",
+	"crumbs",
+	"village",
+	"dew",
+	"toon",
+	"chain",
 }
 -- Nobody asks for these: the client says them by itself, or they are a way out of something that is stuck.
 local SELF = { ["Mount.Walk"] = true, ["Story.Seen"] = true, ["Tasks.Leave"] = true, ["Leap.Land"] = true }
@@ -94,7 +101,7 @@ function Thumb.take(bot: any, t: any)
 		return asked(mark, action, args)
 	end
 	local now: string? = nil
-	c.kernel.Cue:Subscribe("Hud.Prompted", function(id)
+	c.kernel:_cue("Hud.Prompted"):Connect(function(id)
 		now = id or nil
 	end)
 	local function prompt(): string?
@@ -194,6 +201,24 @@ function Thumb.take(bot: any, t: any)
 				return wait(1, mark, action, args), "finger"
 			end
 			return nil, nil
+		elseif action == "Story.Pour" then
+			-- Its finger shows when Mama has been a house for a moment; a tap on the small one that has just come along.
+			local Friends = c.kernel:Get("Friends")
+			c:Advance(3.4, FRAME)
+			local pal = Friends:Body(Friends:Key(Friends:Team()[2]))
+			local point, seen = nil, false
+			if pal and pal.place then
+				point, seen = glass(pal.place.Position + V3(0, 1, 0))
+			end
+			if seen then
+				local finger = c:Finger(point)
+				c:Advance(0.1, FRAME)
+				finger:Up()
+				if wait(0.6, mark, action, nil) then
+					return asked(mark, action, nil), "finger"
+				end
+			end
+			return wait(11, mark, action, nil), "by itself"
 		elseif action == "Ring.Shove" then
 			local finger = c:Finger(V2(420, 200))
 			c:Advance(FRAME, FRAME)

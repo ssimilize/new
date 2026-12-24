@@ -482,6 +482,34 @@ return function(bot, t)
 			end,
 		},
 		{
+			id = "pour",
+			does = "play with sizes",
+			minute = 5,
+			text = "All her light goes into the first friend, Mama lands on its head",
+			before = free,
+			run = function()
+				local Friends, Big = bot:Sys("Friends"), bot:Sys("Big")
+				local old, new = Friends:Team(bot.player)[1], Friends:Team(bot.player)[2]
+				bot:Need(new, "friends", "the first friend does not walk along")
+				bot:Be(2)
+				bot:Wait(1.7)
+				bot:Ask("Story.Pour")
+				bot:Need(Friends:Lead(bot.player) == new, "friends", "she does not ride her new friend")
+				bot:Need(Big:Size(Friends:Key(bot.player, new)) == 2, "big", "the new friend is no house")
+				bot:Need(Big:Size(Friends:Key(bot.player, old)) == 0, "big", "Mama is not a kitten")
+				-- When the light leaves it (she wants it back, or it has not lived enough and hiccups), Mama takes her up again.
+				bot:Wait(4)
+				bot:Be(0)
+				bot:Need(
+					bot:Wait(3, function()
+						return Friends:Lead(bot.player) == old
+					end),
+					"story",
+					"Mama does not lead again"
+				)
+			end,
+		},
+		{
 			id = "touch",
 			does = "play with sizes",
 			minute = 6,

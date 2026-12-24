@@ -6,6 +6,7 @@
 	          sewn = { [land] = bits }, silver = { [land] = bits }: the twenty pieces of a land's patch and the ten silver ones
 	          (content/Hearts), prints = { [land] = true },
 	          enough = { [land] = hearts it took until its Hill could be called },
+	          poured = nil | { old, new } | true: the first new friend had all the light, once (server/Pour)
 	          began = when the first evening began, seconds since 1970, as long as its eye has not been seen,
 	          lands = { [land] = { step = 0.., done = { [name] = true } } }: how far the story of a land is for this player
 	Hears     Big.Sized, Ring.Over, Hold.Given, Friends.Joined, Friends.Team, Tasks.Done, Bag.Got, Home.Placed, Work.Shown, Hills.Over
@@ -42,6 +43,7 @@ local Fluff = require(script.Fluff)
 local Jelly = require(script.Jelly)
 local Painted = require(script.Painted)
 local Plush = require(script.Plush)
+local Pour = require(script.Pour)
 local Prints = require(script.Prints)
 local Purse = require(script.Purse)
 local Toon = require(script.Toon)
@@ -65,6 +67,7 @@ local joined: { [any]: number } = {}
 local filmed: { [any]: number } = {} -- when the eye was last sent
 local wanted: { [any]: number } = {} -- not before then she asks for a Hill again
 local prints: any -- the footprints
+local pours: any -- all the light into the first new friend
 local tales: { [string]: any } = {} -- [land] = what the Baron did there
 
 function Story:Step(player: any): string
@@ -353,6 +356,7 @@ local function listen()
 		if kind == "t" then
 			did(player, "touch")
 		elseif kind == "m" and Friends:Of(what.key) == player.UserId then
+			pours:Sized(player, what.key, what.size)
 			if what.size >= 1 then
 				did(player, "horse")
 			end
@@ -435,6 +439,13 @@ function Story.Init(context)
 	local shelf: any = { ctx = ctx, Story = Story, Big = Big, Mount = Mount, Friends = Friends, Land = Land }
 	prints = Prints.new(shelf)
 	shelf.Purse = Purse.new(shelf)
+	pours = Pour.new(shelf)
+	ctx.Net:Handle("Pour", function(player)
+		if not pours:Do(player) then
+			ctx:Fail("Not just now.")
+		end
+		return {}
+	end)
 	tales.toon, tales.fluff = Toon.new(shelf), Fluff.new(shelf)
 	tales.painted, tales.plush, tales.jelly = Painted.new(shelf), Plush.new(shelf), Jelly.new(shelf)
 	ctx.Net:Handle("Do", function(player, args)
@@ -488,6 +499,7 @@ end
 
 function Story.PlayerAdded(player)
 	joined[player] = ctx:Exact()
+	pours:Came(player)
 	-- A film the last build did not have yet, a step that was taken out: the pointer is always worked out anew.
 	local save = ctx:Section(player)
 	save.step = Rules.next(save.seen)
@@ -506,6 +518,7 @@ function Story.PlayerRemoving(player)
 	end
 	gone(player)
 	prints:Gone(player)
+	pours:Gone(player)
 	for _, tale in tales do
 		tale:Gone(player)
 	end

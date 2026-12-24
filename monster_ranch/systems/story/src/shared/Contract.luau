@@ -8,6 +8,8 @@ return function(T, _Content)
 			Seen = { args = T.struct({ step = T.id }), rate = 2 },
 			-- A photo was taken: the first one is a memory of the whole team, later ones change nothing
 			Photo = { args = T.none, rate = 0.5 },
+			-- All her light into the first new friend, and Mama onto its head: once (server/Pour)
+			Pour = { args = T.none, rate = 1 },
 			-- The prompt at a place of the story of the land she is in. Toon: mole, snail, rope, pants, pour (server/Toon);
 			-- Fluff: ruff, back, hip, tail, pen, pillow, bag, count (server/Fluff); Painted: eye1, eye2, snuff, brush (server/Painted);
 			-- Plush: thread, needle, pull, ball (server/Plush); Jelly: hat, tub, pour (server/Jelly)
