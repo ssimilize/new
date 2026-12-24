@@ -9,3 +9,4 @@
 7. Others: `systems/hud/README.md` first. Reasons for `Hud:Quiet`: fight film dream hold have their own rules in `Places.luau`, all others clear the glass.
 8. Studio needs "Allow Mesh / Image APIs", or the cloth stays plain colour (words and icons still show).
 9. Bag, building and dream doors are built by their lanes with the kit; who wants a new part asks here.
+- 2026-12-24T16:08:43Z doing: hud: map, settings, photo mode, large text, pad and keys committed; Studio look and felt eyes still open
