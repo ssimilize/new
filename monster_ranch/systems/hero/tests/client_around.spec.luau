@@ -60,6 +60,9 @@ return function(t)
 			Of = function()
 				return mine
 			end,
+			All = function()
+				return { mine }
+			end,
 		}
 		b.of = function()
 			return Around.of(ctx, system)

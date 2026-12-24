@@ -60,25 +60,32 @@ end
 function Around.start(ctx: any, system: any): (number) -> ()
 	local wait, rest = 0, 0
 	local known: string? = nil -- land and weather she has seen
-	local wet, dry = 0, 0
-	return function(dt: number)
-		-- Out of the water.
-		local mine = system:Of()
-		local how = mine and mine:Carried()
+	-- Everybody one sees: { seconds in the water, seconds out of it }
+	local swims: { [any]: { number } } = setmetatable({}, { __mode = "k" }) :: any
+	local function water(walker: any, dt: number)
+		local how = walker:Carried()
 		local ride = how and how.ride
-		if ride and (ride.swim or 0) > 0.6 then
-			wet, dry = if ride.size <= LOW then wet + dt else 0, 0
-		elseif wet > 0 then
-			dry += dt
-			if not ride or wet < WET then
-				wet = 0
-			elseif dry > DRY and not ride.air then
-				wet = 0
-				if not mine:Shows() then
-					mine.bath = nil
-					mine.Mind:React("wet")
+		local now = swims[walker]
+		if ride and ride.size <= LOW and (ride.swim or 0) > 0.6 then
+			now = now or { 0, 0 }
+			now[1], now[2] = now[1] + dt, 0
+			swims[walker] = now
+		elseif now then
+			now[2] += dt
+			if not ride or now[1] < WET then
+				swims[walker] = nil
+			elseif now[2] > DRY and not ride.air then
+				swims[walker] = nil
+				if not walker:Shows() then
+					walker.bath = nil
+					walker.Mind:React("wet")
 				end
 			end
+		end
+	end
+	return function(dt: number)
+		for _, walker in system:All() do
+			water(walker, dt)
 		end
 		-- The sky.
 		rest -= dt
@@ -100,6 +107,7 @@ function Around.start(ctx: any, system: any): (number) -> ()
 		local first = known == nil
 		known = now
 		local row = COMES[weather]
+		local mine = system:Of()
 		if row and not first and rest <= 0 and not mine:Shows() then
 			rest = AGAIN
 			mine.Mind:React(row.react)
