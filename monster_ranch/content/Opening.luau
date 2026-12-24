@@ -1,0 +1,142 @@
+--!strict
+--[[
+	Opening: what of the game comes when (design/wild/NUMBERS.md 14, 16.8, 20). The only place with a date in it; who builds something that comes
+	later asks here and keeps no date of its own. Pure: the same answer on the server and on every client.
+
+	A day of the release begins at 15:00 UTC, day 0 is the Saturday the game opens. An "own day" is how many mornings (05:00 UTC, content/Calendar)
+	ago somebody played for the first time: 0 on her first day. As long as ZERO is nil the game is not out, and everything that is built is open.
+
+	  Opening.day(unix) -> n                         day of the release; ALWAYS as long as there is no date
+	  Opening.open(id, unix, own?) -> boolean        is it there, for the world or, with own, for her? What stands in no row was there from the start
+	  Opening.lacks(id, unix, own?) -> nil | "built" | "date" | "day" | need     the first thing that is missing (need: "step", "winners" ...)
+	                                                 own = { day = own day, step = of her home, ..., guest = a friend takes her along }
+	  Opening.next(unix, count?) -> { { id, at } }   what is still to come and built, the soonest first; at = unix. Empty without a date
+	  Opening.lands(unix) -> { land }                unfolded in the world: for Lands.choose, before anything asks for a height
+	  Opening.due(unix, own) -> land | nil           the next land that opens for HER now, one at a time (19.6, 20.2);
+	                                                 own = { day, opened = { [land] = own day it opened for her }, light = fn(land) -> has its light }
+	                                                 The caller writes own.opened[land] = own.day down in her save and asks again another time
+	  Opening.pretend(day?)                          specs, pictures, Studio: it is this day of the release, whatever the clock says; nil: the clock
+]]
+
+local Lands = require(script.Parent.Lands)
+
+export type Row = {
+	id: string,
+	day: number, -- of the release
+	own: number?, -- her own day from which on it is hers, too
+	need: { [string]: number }?, -- what she has to have done: own[name] >= n
+	guest: boolean?, -- whoever is taken along by a friend may come from her first day
+	land: boolean?,
+	built: boolean,
+}
+export type Own = { [string]: any }
+
+local ZERO: number? = nil -- Saturday 15:00 UTC, the day the owner opens the game
+local DAY = 86400
+local LATE = 21 -- own days after which a further land waits for no light
+local APART = 7 -- own days between two new lands
+
+local LIST: { Row } = {
+	{ id = "night", day = 14, need = { step = 3 }, guest = true, built = true },
+	{ id = "painted", day = 21, land = true, built = false },
+	{ id = "dreams", day = 35, own = 15, guest = true, built = true },
+	{ id = "fluff", day = 42, land = true, built = false },
+	{ id = "small_cup", day = 56, own = 8, need = { winners = 3 }, built = true }, -- friends of hers who have won a fight
+	{ id = "champions_return", day = 56, built = false },
+	{ id = "clay", day = 63, land = true, built = false },
+	{ id = "shops", day = 77, need = { step = 5 }, built = true },
+	{ id = "plans", day = 77, built = false }, -- of the whole server
+	{ id = "foil", day = 84, land = true, built = false },
+	{ id = "dusk", day = 98, built = false }, -- giants at dusk
+	{ id = "film", day = 105, land = true, built = false },
+	{ id = "great_cup", day = 112, need = { small_cups = 3 }, built = true }, -- its week begins; the final is on day 119
+	{ id = "moon", day = 126, land = true, built = false },
+}
+
+local Opening = { ALWAYS = 9999, List = LIST, ById = {} :: { [string]: Row } }
+for _, row in LIST do
+	Opening.ById[row.id] = row
+end
+
+local pretended: number? = nil
+
+function Opening.pretend(day: number?)
+	pretended = day
+end
+
+function Opening.day(unix: number): number
+	if pretended then
+		return pretended
+	end
+	return if ZERO then (unix - ZERO) // DAY else Opening.ALWAYS
+end
+
+function Opening.lacks(id: string, unix: number, own: Own?): string?
+	local row = Opening.ById[id]
+	if not row then
+		return nil
+	elseif not row.built then
+		return "built"
+	elseif Opening.day(unix) < row.day then
+		return "date"
+	elseif not own or row.guest and own.guest then
+		return nil
+	elseif (own.day or 0) < (row.own or 0) then
+		return "day"
+	end
+	for name, n in row.need or {} do
+		if (own[name] or 0) < n then
+			return name
+		end
+	end
+	return nil
+end
+
+function Opening.open(id: string, unix: number, own: Own?): boolean
+	return Opening.lacks(id, unix, own) == nil
+end
+
+function Opening.next(unix: number, count: number?): { { id: string, at: number } }
+	local list, today = {}, Opening.day(unix)
+	for _, row in LIST do
+		if row.built and row.day > today and #list < (count or 1) then
+			table.insert(
+				list,
+				{
+					id = row.id,
+					at = if ZERO and not pretended
+						then ZERO + row.day * DAY
+						else unix + (row.day - today) * DAY,
+				}
+			)
+		end
+	end
+	return list
+end
+
+function Opening.lands(unix: number): { string }
+	local list = table.clone(Lands.FIRST)
+	for _, land in Lands.NEXT do
+		if Opening.open(land, unix) then
+			table.insert(list, land)
+		end
+	end
+	return list
+end
+
+function Opening.due(unix: number, own: Own): string?
+	local before, last = "jelly", -APART
+	for _, land in Lands.NEXT do
+		local opened = own.opened[land]
+		if opened then
+			before, last = land, opened
+		elseif not Opening.open(land, unix) or own.day < last + APART then
+			return nil
+		else
+			return if own.day >= LATE or own.light(before) then land else nil
+		end
+	end
+	return nil
+end
+
+return Opening
