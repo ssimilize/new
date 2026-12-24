@@ -46,9 +46,6 @@ local function hump(colour: number): any
 end
 
 return {
-	["plush/task_parcel"] = parcel(0xFFD36E, 0xE8476A),
-	["plush/task_seesaw"] = plank(0xC98F5A, 0x7FB2F0),
-	["plush/task_hump"] = hump(0xE88BB5),
 	["jelly/task_parcel"] = parcel(0xB6F0E2, 0xFF5FA2),
 	["jelly/task_seesaw"] = plank(0xFFF1FA, 0xFF8CC6),
 	["jelly/task_hump"] = hump(0x7CE0C3),

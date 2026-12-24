@@ -37,6 +37,10 @@ local function sizes(shelf: any, now: any): { number }
 	return list
 end
 
+function Night.Things(now: any): { string }
+	return now.keys
+end
+
 function Night.Tick(shelf: any, place: any, now: any, _seconds: number)
 	local time, all = shelf.Now(), sizes(shelf, now)
 	if not now.at then

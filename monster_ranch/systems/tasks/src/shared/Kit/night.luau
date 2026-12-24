@@ -92,7 +92,4 @@ return {
 	["plush/task_shade"] = shade(false),
 	["plush/task_shadesleeps"] = shade(true),
 	["plush/task_nest"] = basket(0xC98F5A, 0xFFC27A, 0x7FB2F0),
-	["jelly/task_shade"] = shade(false),
-	["jelly/task_shadesleeps"] = shade(true),
-	["jelly/task_nest"] = basket(0x74D6CF, 0xFFD27A, 0xFF8CC6),
 }

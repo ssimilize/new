@@ -75,6 +75,29 @@ return function(t)
 		end)
 	end)
 
+	describe("The game only this land has", function()
+		it("sews its piece of the patch, and no other game does", function()
+			local w = World.new()
+			local p = w:Join(3)
+			w.Tasks:Finish(p, "round_dog")
+			w.Tasks:Finish(p, "warm_basket")
+			expect(w.paid.sewn).toEqual({ "plush game" })
+			w.Tasks:Finish(p, "pudding_pond")
+			expect(w.paid.sewn).toEqual({ "plush game", "toon game" })
+			for land, kinds in Config.OWN do
+				for kind in kinds do
+					local here = {}
+					for name, list in Config.PLACES do
+						for _, row in list do
+							here[name] = here[name] or row.kind == kind or nil
+						end
+					end
+					expect({ kind, here }).toEqual({ kind, { [land] = true } })
+				end
+			end
+		end)
+	end)
+
 	describe("The dew", function()
 		it("is shaken off by the first of each kind, and pays no stars", function()
 			local w = World.make()

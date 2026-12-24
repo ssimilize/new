@@ -4,6 +4,7 @@ return function(t)
 	local World = require("./World")(t)
 	local Fit = t.Shared("Tasks", "Fit")
 	local Plan = t.Shared("Tasks", "Kinds.Scales")
+	local Config = t.Shared("Tasks", "Config")
 	local ID = "snail_scale"
 
 	describe("Honest scales", function()
@@ -30,6 +31,10 @@ return function(t)
 				w:Go(p, Fit.out(place, 0, 24))
 				w:Play(p, ID, 40)
 				expect(w.paid.star).toBe(60)
+				-- what lay in the weights is hers again before the feast is over, and it still lies level
+				w.h:Advance(Config.HOME + 0.6)
+				expect(w:State(ID).till ~= false).toBe(true)
+				expect(w.Big:Free(p)).toBe(3)
 			end
 		end)
 

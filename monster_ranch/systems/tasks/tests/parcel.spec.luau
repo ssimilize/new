@@ -3,7 +3,7 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local World = require("./World")(t)
 	local Plan = t.Shared("Tasks", "Kinds.Parcel")
-	local ID = "hem_post"
+	local ID = "drop_post"
 
 	describe("The parcel throw", function()
 		it("throws further the larger she is beside it", function()

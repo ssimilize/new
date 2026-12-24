@@ -1,7 +1,7 @@
--- The parcel throw in Plush Hills. python tools/shot.py tasks/parcel --strip 3 --size 568x320
+-- The parcel throw in Jelly Lagoon. python tools/shot.py tasks/parcel --strip 3 --size 568x320
 return function(s)
 	local Film = require("../tests/Film")
-	local f = Film.new(s, { task = "hem_post", at = { 0, -18 }, turn = 0, size = 0, lights = 3 })
+	local f = Film.new(s, { task = "drop_post", at = { 0, -18 }, turn = 0, size = 0, lights = 3 })
 	s:Step(1.5)
 	s:Shot("as she sees it")
 	f:Look({ -44, 26, 0 }, { 0, 8, 40 }, 62)
@@ -12,7 +12,7 @@ return function(s)
 		if f:View().done then
 			break
 		end
-		local hint = f.real.Tasks:Hint(s.player, "hem_post")
+		local hint = f.real.Tasks:Hint(s.player, "drop_post")
 		if hint and not f:Now().throw then
 			if hint.key then
 				f:Slide(hint.key, hint.to)

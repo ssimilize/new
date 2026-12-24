@@ -601,7 +601,6 @@ return {
 			{ id = "yarn_rope", kind = "rope", x = -60, z = 180 },
 			{ id = "night_buttons", kind = "lamps", x = 100, z = -400 },
 			{ id = "high_bell", kind = "bell", x = -60, z = 490, turn = math.pi },
-			{ id = "hem_post", kind = "parcel", x = 505, z = 555, turn = math.pi },
 			{ id = "warm_basket", kind = "night", x = 500, z = -530 },
 			{ id = "stuck_zip", kind = "zip", x = 500, z = 180, turn = -1.57 },
 		},
@@ -687,13 +686,20 @@ return {
 			{ id = "sweet_table", kind = "picnic", x = -240, z = -440 },
 			{ id = "snore_path", kind = "bubble", x = -400, z = 190, turn = 2 },
 			{ id = "drop_post", kind = "parcel", x = -450, z = -484, turn = math.pi },
-			{ id = "warm_cup", kind = "night", x = 460, z = -560 },
 			{ id = "sliding_mould", kind = "mould", x = 460, z = 500, turn = -2.4 },
 		},
 	} :: { [string]: { Place } },
 
 	NEAR = 40, -- studs from a hole or a start at which one may begin
 	UNDER = -240, -- height of the floor inside a mouse hole, right under its entrance
+	-- The games that only this land has: the first of them sews the piece "game" of its patch. Every other game with sew = "game" pays the
+	-- same, but sews nothing there.
+	OWN = {
+		toon = { pudding = true, boats = true },
+		plush = { night = true, zip = true },
+		jelly = { parcel = true, mould = true },
+	} :: { [string]: { [string]: boolean } },
+	HOME = 1.5, -- seconds after a game is won until the Big her hand has put into its things flies home
 	RUN = 1200, -- seconds in which all six mouse holes of a land are "one go"
 	PAYS = 110, -- studs from a problem in which a helper is paid
 	CAST = 6, -- seconds a trick counts

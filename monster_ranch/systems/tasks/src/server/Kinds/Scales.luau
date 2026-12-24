@@ -38,6 +38,10 @@ function Scales.Close(shelf: any, _place: any, now: any)
 	end
 end
 
+function Scales.Things(now: any): { string }
+	return now.keys
+end
+
 -- What lies on the left, without those who stand there.
 local function load(plan: any, now: any): number
 	return if now.shy then Big.cost(plan.big[now.turn]) else plan.want + (if now.bird then 1 else 0)

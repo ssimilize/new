@@ -329,7 +329,7 @@ local function sew(player: any, place: any, what: string)
 				return
 			end
 		end
-	else
+	elseif what ~= "game" or (Config.OWN[place.land] or {})[place.kind] then
 		Story:Sew(player, place.land, what)
 	end
 end
@@ -443,6 +443,18 @@ local function waits(id: string, state: any): boolean
 	return false
 end
 
+-- It is won: what her hand has put into its things flies home as the reward, and does not stay in the weights until they come again.
+local freed: { [string]: number } = {}
+local function home(place: any, state: any, time: number)
+	local things = kinds[place.kind].Things
+	if things and freed[place.id] ~= state.seed and time >= state.till - Config.FEAST + Config.HOME then
+		freed[place.id] = state.seed
+		for _, key in things(state.now) do
+			shelf.Big:Forget(key)
+		end
+	end
+end
+
 local function step(seconds: number)
 	local time = ctx:Exact()
 	for index = #casts, 1, -1 do
@@ -461,6 +473,7 @@ local function step(seconds: number)
 		local state = ctx:Global().open[id]
 		local kind = Config.KINDS[place.kind]
 		if state.till then
+			home(place, state, time)
 			local rested = time >= state.till + (kind.rest or Config.REST)
 			if rested or time >= state.till and waits(id, state) then
 				open(place)

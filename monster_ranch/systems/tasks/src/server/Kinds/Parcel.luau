@@ -50,6 +50,10 @@ function Parcel.Act(shelf: any, place: any, now: any, player: any, what: string)
 	return {}
 end
 
+function Parcel.Things(now: any): { string }
+	return { now.key }
+end
+
 function Parcel.Tick(shelf: any, place: any, now: any, _seconds: number)
 	local throw = now.throw
 	if
