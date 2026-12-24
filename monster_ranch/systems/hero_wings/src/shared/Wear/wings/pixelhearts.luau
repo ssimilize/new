@@ -32,9 +32,9 @@ local PLAIN = {
 }
 -- where, height of a pixel, thickness; and in the flight
 local PLACES = {
-	{ V(1.88, 3.02, 0.96), 0.07, 0.6, V(2.45, 0.35, 1.3) },
-	{ V(1.68, 2.1, 0.9), 0.049, 0.42, V(2.2, 0.2, 0.08) },
-	{ V(1.62, 1.5, 0.84), 0.032, 0.27, V(1.72, 0.1, -0.72) },
+	{ V(1.5, 2.95, 0.9), 0.06, 0.34, V(2.2, 0.35, 1.2) },
+	{ V(1.42, 2.24, 0.86), 0.042, 0.25, V(1.95, 0.2, 0.12) },
+	{ V(1.36, 1.8, 0.82), 0.025, 0.16, V(1.55, 0.1, -0.6) },
 }
 
 return {
@@ -46,7 +46,7 @@ return {
 	channels = { "accent", "glow" },
 	make = function(w)
 		local c, mix, Move = w.colours, w.Shape.Colour.mix, w.Move
-		local dark = w.Cut.shade(mix(c.accent, 0x5A0030, 0.45), 1)
+		local dark = mix(c.accent, 0x70002E, 0.74)
 		local COLOURS =
 			{ o = dark, x = c.accent, h = mix(c.accent, 0xFFFFFF, 0.72), d = mix(c.accent, dark, 0.34) }
 		local chains = {}
@@ -55,7 +55,7 @@ return {
 			for n, one in PLACES do
 				points[n] = one[1] * V(side, 1, 1)
 			end
-			table.insert(points, V(1.6 * side, 1, 0.8))
+			table.insert(points, V(1.34 * side, 1.4, 0.8))
 			chains[side] = w:Chain({
 				name = "likes",
 				kind = "own",

@@ -5,10 +5,11 @@
 
 		Brush.make({ path, wide, deep?, sides, rings, colour, tip = colour of the end?, from = 0.62 where the end begins (share
 		             of the way), teeth = 5, bite = 0.16 how far the teeth reach, lean = 14 degrees they are blown aside,
-		             pair = true when it is put mirrored as well }) -> { shape, near, long, drawn }
+		             shade = colour of the shade of `colour`? (without: the usual one), under = 0.3 how far down it begins,
+		             pair = true when it is put mirrored as well }) -> { shape, near, long }
 		    near(x, y, z) -> t, degrees, way from the middle line in studs, height over it     where a place lies on the tail
-		    drawn    the shade along its under side, for `tones`
-		The teeth of flame are cut into the picture of the piece, so they are crisp with few triangles.
+		The teeth of flame and the shade on the under side are cut into the picture of the piece, so they are crisp with few
+		triangles; every corner carries its place on the tail (Sweep, `place`), so they run evenly around a bend too.
 ]]
 local Sweep = require(script.Parent.Sweep)
 
@@ -26,6 +27,7 @@ function Brush.make(w: Any, o: Any): Any
 		fine = o.fine,
 		ends = { 1, 0 },
 		colour = o.colour,
+		place = true,
 	})
 	-- The middle line in even steps.
 	local STEPS = 15
@@ -83,27 +85,30 @@ function Brush.make(w: Any, o: Any): Any
 		ld = math.deg(math.atan2(ox * nx + oy * ny + oz * nz, ox * ux[at_] + oy * uy[at_] + oz * uz[at_]))
 		return lt, ld, lf, lh
 	end
+	local from = o.from or 0.62
 	if o.tip then
-		local from, teeth, bite, lean = o.from or 0.62, o.teeth or 5, o.bite or 0.16, o.lean or 14
-		w.Cut.split(shape, function(x, y, z)
-			local t, degrees = near(x, y, z)
-			local turn = (degrees + lean * (t - from) * 10) / 360 * teeth
-			local n = math.floor(turn)
+		local teeth, bite, lean = o.teeth or 5, o.bite or 0.16, math.rad(o.lean or 14)
+		w.Cut.split(shape, function(_, _, _, _, _, _, t, c, s)
+			local turn = (math.atan2(s, c) / math.pi / 2 + 1 + lean / math.pi / 2 * (t - from) * 10) * teeth
+			local n = turn // 1
 			local saw = 1 - math.abs(turn - n - 0.5) * 2 -- 0 between two teeth, 1 at the point of one
-			local reach = bite * (0.8 + 0.35 * math.sin(n * 2.4)) * saw ^ 1.35
+			-- One tooth longer, the next shorter; between them it is round, their points are sharp.
+			local reach = bite * (0.85 + 0.25 * math.cos(n % teeth * 2.6)) * saw * saw * (1.6 - 0.6 * saw)
 			return (t - from + reach) * long * 0.7
 		end, o.tip)
 	end
+	-- The under side, running out to a point before the end.
+	local under, shade, Cut = o.under or 0.3, o.shade, w.Cut
+	Cut.split(shape, function(_, _, _, _, b, _, t)
+		local out = math.max(t - 0.5, 0) / 0.5
+		return (-b - under - 0.75 * out * out) * 0.35
+	end, function(_, _, _, _, _, _, colour)
+		return if shade and colour == o.colour then shade else Cut.shade(colour, 0.7)
+	end)
 	return {
 		shape = shape,
 		near = near,
 		long = long,
-		drawn = function(x: number, y: number, z: number): number
-			local t, _, far, high = near(x, y, z)
-			-- The under side, running out to a point before the painted end, and what lies deep at the root.
-			local out = math.clamp((t - 0.42) / 0.3, 0, 1)
-			return math.max(-high - far * (0.4 + 0.75 * out * out), (0.16 - t) * long * 0.8)
-		end,
 	}
 end
 

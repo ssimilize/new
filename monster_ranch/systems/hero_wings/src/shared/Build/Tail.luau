@@ -117,7 +117,7 @@ function Tail.put(w: Any, o: Any): (Any, any, any, { Vector3 })
 		})
 		shape = brush.shape
 		line = { path[1], path[#path] }
-		tones = tones or { drawn = brush.drawn, level = 0, shine = 0, depth = 0.7 }
+		tones = tones or false -- (the brush paints its own shade)
 	else
 		shape, line = Sweep.make({
 			path = path,

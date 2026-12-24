@@ -1,8 +1,8 @@
 --!native
 --[[
-	Lantern Fox: five fluffy tails, each with a flame at its end, spread like a fan. They never move together: a wave runs
-	from the middle to the outside, and when she stands still for long one of them flicks. In the flight the fan opens to who
-	flies behind her and rows, the outer ones last. In a dive it closes to a torch.
+	Lantern Fox: seven fluffy tails (the drawing has seven), each with a flame at its end, spread like a fan. They never move
+	together: a wave runs from the middle to the outside, and when she stands still for long one of them flicks. In the flight
+	the fan opens to who flies behind her and rows, the outer ones last. In a dive it closes to a torch.
 ]]
 local Build = script.Parent.Parent.Parent.Build
 local Brush = require(Build.Brush)
@@ -15,30 +15,42 @@ local TAILS = {
 		id = 1,
 		path = {
 			V(0.2, 2.45, 0.62),
-			V(0.62, 3.26, 0.92),
-			V(1.06, 3.76, 1.12),
-			V(1.45, 4.1, 1.26),
-			V(1.44, 4.86, 1.36),
+			V(0.6, 3.12, 0.92),
+			V(1.0, 3.6, 1.12),
+			V(1.32, 3.92, 1.24),
+			V(1.36, 4.5, 1.34),
 		},
-		wide = { 0.12, 0.28, 0.42, 0.45, 0.36, 0.19, 0 },
-		fly = { V(0.62, 0.1, 1), V(-0.4, 0.1, 1) },
+		wide = { 0.12, 0.3, 0.44, 0.46, 0.36, 0.19, 0 },
+		fly = { V(0.47, 0.1, 0.88), V(-0.4, 0.1, 1) },
 	},
 	{
 		id = 2,
 		path = {
-			V(0.24, 2.1, 0.62),
-			V(0.86, 2.56, 1.05),
-			V(1.5, 2.7, 1.5),
-			V(2.05, 3.02, 1.82),
-			V(2.14, 4.02, 2.0),
+			V(0.24, 2.15, 0.62),
+			V(0.85, 2.52, 0.98),
+			V(1.46, 2.74, 1.36),
+			V(1.94, 3.1, 1.66),
+			V(2.02, 3.96, 1.88),
 		},
-		wide = { 0.13, 0.36, 0.54, 0.57, 0.44, 0.22, 0 },
-		fly = { V(1, 0.1, 0.12), V(0, 0.1, 1) },
+		wide = { 0.13, 0.36, 0.53, 0.56, 0.44, 0.22, 0 },
+		fly = { V(0.88, 0.1, 0.5), V(-0.2, 0.1, 1) },
 	},
 	{
 		id = 3,
-		path = { V(0, 2.0, 0.62), V(0, 1.86, 1.2), V(0, 2.02, 1.78), V(0, 2.52, 2.14), V(0, 3.32, 2.2) },
-		wide = { 0.14, 0.34, 0.52, 0.58, 0.5, 0.3, 0 },
+		path = {
+			V(0.14, 1.95, 0.62),
+			V(0.5, 1.76, 1.02),
+			V(0.92, 1.8, 1.44),
+			V(1.16, 2.08, 1.86),
+			V(1.08, 2.8, 2.16),
+		},
+		wide = { 0.13, 0.32, 0.46, 0.49, 0.38, 0.2, 0 },
+		fly = { V(1, 0.05, 0.05), V(0, 0.1, 1) },
+	},
+	{
+		id = 4,
+		path = { V(0, 2.0, 0.62), V(0, 1.84, 1.34), V(0, 1.98, 2.04), V(0, 2.44, 2.42), V(0, 3.26, 2.5) },
+		wide = { 0.14, 0.34, 0.5, 0.53, 0.44, 0.26, 0 },
 		fly = { V(0, -0.75, 0.75), V(0, 0.5, 1) },
 	},
 }
@@ -55,7 +67,7 @@ return {
 	tier = 4,
 	channels = { "hair", "tip" },
 	make = function(w)
-		local c, Move, soft = w.colours, w.Move, w.Bind.soft
+		local c, mix, Move, soft = w.colours, w.Shape.Colour.mix, w.Move, w.Bind.soft
 		for _, tail in TAILS do
 			local path, id = tail.path, tail.id
 			local middle = path[1].X == 0
@@ -75,7 +87,7 @@ return {
 					move = function(i: number, s: any): CFrame
 						local own, flat, dt, t = s.own, s.flat, s.dt, s.time
 						local dive = math.clamp((s.sweep - 26) / 16, 0, 1) * flat
-						local late = (if middle then 0 else 3 - id) * 0.7
+						local late = (if middle then 0 else 4 - id) * 0.5
 							+ (i - 1) * 0.75
 							+ (if side < 0 then 0.5 else 0)
 						local stroke = Move.beat(s.phase - late) * s.beat / 24 * flat * (1 - dive)
@@ -96,7 +108,7 @@ return {
 						if i > 1 then
 							return bend
 						end
-						local fly = Move.spring(own, "fly", flat, 8 - 0.8 * id, 0.55, dt)
+						local fly = Move.spring(own, "fly", flat, 8 - 0.6 * id, 0.55, dt)
 						local shut = Move.spring(own, "shut", dive, 9, 0.7, dt)
 						local wide = CFrame.new():Lerp(open, math.clamp(fly, -0.1, 1.12))
 						return CFrame.new(0, 0.35 * fly, 0.1 * fly)
@@ -113,9 +125,11 @@ return {
 				rings = if w.far then 7 else 15,
 				colour = c.hair,
 				tip = c.tip,
-				from = 0.75,
-				teeth = 5,
-				bite = 0.17,
+				from = 0.76,
+				teeth = 6,
+				bite = 0.2,
+				lean = 6,
+				shade = mix(c.hair, 0xC49C8C, 0.3), -- warm, as the sheet has it
 				pair = not middle,
 			})
 			w:Put(brush.shape, {
@@ -123,7 +137,8 @@ return {
 				pair = not middle,
 				finish = "matt",
 				far = true,
-				tones = { drawn = brush.drawn, level = 0, shine = 0, depth = 0.7 },
+				tones = false, -- the brush paints its own shade
+				line = 0.03,
 				bind = function(x, y, z, out)
 					local bones = chains[if x < 0 and not middle then -1 else 1].bones
 					local at = brush.near(x, y, z) * 2.4

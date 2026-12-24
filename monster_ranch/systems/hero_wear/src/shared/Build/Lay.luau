@@ -8,9 +8,15 @@
 		Lay.shade(field, more?) -> drawn          for `tones`: the shade of the layer and under it; more = the shade of the rest
 		Lay.tinted(w) -> tint                     for `tones`: light colours get a lighter shade than the kit gives them
 		Lay.tone(colour) -> colour                for `tones.tint`: the shade as the set sheets paint it: warm for cream, cool for white and mint
+		Lay.night(w, colour) -> colour, done      black cloth: ink lines show on it, they are darker till done() is called, and it
+		                                          must be called at the end of the piece. On any other cloth nothing changes
+		Lay.bare(w) -> tint                       Lay.tone, and skin that is painted on a piece gets the shade her own skin has
 		Lay.seam(w, { at, wide, front, back, x, z, high }, options)   a thin ring of ink where cloth ends on her skin
 		Lay.own(w, "arm" | "leg", drawn)          shade is asked in the space of the hero, cuts in that of the limb: this turns
 		                                          a function of the limb into one the shade understands
+		Lay.part(a, b, ...) -> rule               above 0 where the form a is the outermost of these Fields: which of the joined forms a
+		                                          place on the skin belongs to (a tongue, a shoe, a sock); its line is Cut.line of it
+		Lay.arc(x, y, wide, high, thick, thin?) -> stroke      for Cut.strokes: a round bow, hanging below y (high < 0: above it)
 		Lay.join(k, a, b, ...)                    several fields above 0 inside, with a fillet where they meet
 		Lay.drops(w, form, { { { x, y, z } or { a, b, c }, long, r } }) -> field, shine      drops that run down a form, and the light on them
 		Lay.dots({ { x, y, z, radius } }) -> field   round buttons. Paint lies on the rounded skin, a little outside a coarse net:
@@ -63,19 +69,43 @@ end
 local WARM = { { 0.925, 0.875, 0.835 }, { 0.8, 0.745, 0.84 } } -- cream to sand, wine to deeper wine
 local PLAIN = { { 0.905, 0.9, 0.95 }, { 0.78, 0.76, 0.84 } } -- white to a cool grey
 local COLD = { { 0.78, 0.885, 0.87 }, { 0.73, 0.79, 0.84 } } -- mint, pine, sky
+local VIOLET = { { 0.79, 0.6, 0.86 }, { 0.74, 0.62, 0.8 } } -- lilac to a deep lilac
 function Lay.tone(value: number): number
 	local rgb = { value // 65536, value // 256 % 256, value % 256 }
 	local pale = math.clamp(((0.3 * rgb[1] + 0.59 * rgb[2] + 0.11 * rgb[3]) / 255 - 0.35) / 0.3, 0, 1)
 	pale = pale * pale * (3 - 2 * pale)
 	local warm = math.clamp((rgb[1] - rgb[3]) / 255 / 0.13, -1, 1)
 	local way, much = if warm > 0 then WARM else COLD, abs(warm)
+	-- Lilac: as much red as blue, and little green.
+	local violet = math.clamp(((rgb[1] + rgb[3]) / 2 - rgb[2]) / 255 / 0.2 - 0.1, 0, 1)
+		* math.clamp(1 - (rgb[1] - rgb[3]) / 255 / 0.2, 0, 1)
 	local out = 0
 	for i = 1, 3 do
 		local plain = PLAIN[2][i] + (PLAIN[1][i] - PLAIN[2][i]) * pale
 		local own = way[2][i] + (way[1][i] - way[2][i]) * pale
-		out = out * 256 + math.floor(rgb[i] * (plain + (own - plain) * much) + 0.5)
+		local keep = plain + (own - plain) * much
+		keep += (VIOLET[2][i] + (VIOLET[1][i] - VIOLET[2][i]) * pale - keep) * violet
+		out = out * 256 + math.floor(rgb[i] * keep + 0.5)
 	end
 	return out
+end
+
+function Lay.bare(w: Any): (number) -> number
+	local skin = w.colours.skin
+	return function(colour)
+		return if colour == skin then w.Cut.skin(colour) else Lay.tone(colour)
+	end
+end
+
+-- On black cloth the ink of the kit is as light as the cloth. The sheets draw it nearly black there, on cloth a little lighter.
+function Lay.night(w: Any, colour: number): (number, () -> ())
+	local ink, bright = w.ink, w.Colour.bright(colour)
+	local dark = math.clamp((0.2 - bright) / 0.05, 0, 1)
+	w.ink = w.Colour.mix(ink, 0x08060D, 0.8 * dark)
+	return w.Colour.mix(colour, 0x8478AE, 0.24 * math.clamp((0.13 - bright) / 0.13, 0, 1)),
+		function()
+			w.ink = ink
+		end
 end
 
 function Lay.seam(w: Any, row: { number }, options: Any)
@@ -175,6 +205,28 @@ function Lay.drops(w: Any, form: Any, list: { Any }): (Rule, Rule)
 		return best
 	end
 	return field, shine
+end
+
+function Lay.part(mine: Rule, ...: Rule): Rule
+	local others = { ... }
+	return function(x, y, z)
+		local own, best = mine(x, y, z), 0.4
+		for _, other in others do
+			best = math.min(best, other(x, y, z) - own)
+		end
+		return best
+	end
+end
+
+function Lay.arc(x: number, y: number, wide: number, high: number, thick: number, thin: number?): Any
+	local way, sizes = {}, {}
+	for i = 0, 6 do
+		-- Half an egg: a round bow stays round however small it is.
+		local u = -math.cos(i / 6 * math.pi)
+		way[i + 1] = V(x + u * wide / 2, y - high * math.sin(i / 6 * math.pi), 0)
+		sizes[i + 1] = thick + ((thin or thick * 0.6) - thick) * u * u
+	end
+	return { way, sizes, true }
 end
 
 -- A round button: above 0 inside. flip = also on her left.

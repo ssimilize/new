@@ -1,9 +1,15 @@
 --!native
--- Catnap Coat: a king's short coat, worn open. Silver edges and buttons outside; its lining is a violet night full of stars,
--- and in the flight, from below, that is what one sees.
+-- Catnap Coat: a king's short coat, worn open: silver edges and buttons, wide cuffs, a collar that stands. Its lining is a violet
+-- night full of stars; one corner is turned out, and in the flight, from below, that is what one sees.
+-- All places are read off the sheet (tools/cells.py shadowking grid 3.4 0).
+local Arm = require(script.Parent.Parent.Parent.Build.Arm)
+local Hem = require(script.Parent.Parent.Parent.Build.Hem)
 local Lay = require(script.Parent.Parent.Parent.Build.Lay)
 local Skirt = require(script.Parent.Parent.Parent.Build.Skirt)
 local V = Vector3.new
+
+local INK = 0.034
+local BORDER = 0.105 -- with half of both lines
 
 return {
 	id = "catnapcoat",
@@ -11,247 +17,302 @@ return {
 	name = "Catnap Coat",
 	set = "shadowking",
 	tier = 4,
-	channels = { "main", "second", "metal" },
+	channels = { "main", "accent", "metal", "second" },
 	make = function(w)
-		local Field, Cut, Loft = w.Field, w.Cut, w.Loft
+		local Cut, Loft = w.Cut, w.Loft
 		local c = w.colours
-		local cloth, lining, silver = c.main, c.second, c.metal
-		local shirt = w.Colour.mix(cloth, 0x8C86B0, 0.28)
-		local seam = w.Colour.mix(cloth, 0xA79CD8, 0.32) -- on dark cloth a seam is lighter
-		local tint = Lay.tinted(w)
-		local bind = w.Figure.bind
-		local arm = bind("rightshoulder"):Inverse()
-		local function down(x: number, y: number, z: number): number
-			return if math.abs(x) > 0.5 then -(arm * V(math.abs(x), y, z)).Y else -1
-		end
+		local silver, lining = c.metal, c.accent
+		local cloth, done = Lay.night(w, c.main)
+		local shirt = w.Colour.mix(cloth, 0x8C86B0, 0.06)
+		local points = w.Colour.mix(c.second, 0x9A90C8, 0.3)
+		local belt = w.Colour.mix(c.second, 0x9A90C8, 0.4)
 
-		-- What she wears under it.
-		local under = Field.column({
-			{ 1.86, 0.52, 0.4, 0.43 },
-			{ 2.1, 0.5, 0.39, 0.4 },
-			{ 2.45, 0.51, 0.4, 0.39 },
-			{ 2.7, 0.5, 0.385, 0.385 },
-			{ 2.88, 0.42, 0.34, 0.35 },
-			{ 3.04, 0.33, 0.3, 0.31 },
-		}, 0.1)
-		local trunk = Field.column({
-			{ 1.86, 0.625, 0.49, 0.515 },
-			{ 2.1, 0.6, 0.475, 0.485 },
-			{ 2.42, 0.61, 0.48, 0.47 },
-			{ 2.68, 0.58, 0.455, 0.455 },
-			{ 2.88, 0.47, 0.39, 0.4 },
-			{ 3.04, 0.37, 0.34, 0.35 },
-		}, 0.1)
-		local right =
-			Field.put(Field.rod({ 0, 0.02, 0 }, { 0, -0.98, 0 }, 0.245, 0.25), bind("rightshoulder"))
-		local coat = Field.join(0.1, trunk, right, Field.flip(right))
-		-- Open in front, a little wider below. Above 0 on the coat, below 0 where the shirt is.
+		local TRUNK = {
+			{ 2.03, 0.51, 0.455, 0.405 },
+			{ 2.09, 0.53, 0.475, 0.42 },
+			{ 2.2, 0.535, 0.485, 0.43 },
+			{ 2.45, 0.5, 0.47, 0.4 },
+			{ 2.65, 0.48, 0.45, 0.39 },
+			{ 2.82, 0.45, 0.41, 0.375 },
+			{ 2.94, 0.39, 0.355, 0.35 },
+			{ 3.02, 0.34, 0.33, 0.325 },
+		}
+		local arm = Arm.make(w, { trunk = TRUNK, long = 0.95, r = 0.232, r2 = 0.2, soft = 0.07, off = 0.03 })
+		-- Open in front, wider below: above 0 on the coat.
+		local function half(y: number): number
+			return 0.105 + 0.125 * math.max(0, (2.45 - y) / 0.98) ^ 1.2
+		end
 		local function open(x: number, y: number, z: number): number
-			return if z < 0 then math.abs(x) - 0.215 + 0.075 * (y - 1.9) else 0.4
+			return if z < 0 then math.abs(x) - half(y) else 0.4
 		end
-		local form = Field.cut(
-			0.03,
-			coat,
-			Field.both(0.02, open, function(x, y, z)
-				return -under(x, y, z)
-			end)
-		)
-		local body = w.Skin.over(form, { -1.45, 1.88, -0.62, 1.45, 3.16, 0.62 }, 0.13, { colour = cloth })
-		-- The seam where the sleeve is set in, and one down the back.
+		local body = w.Skin.over(arm.form, { -1.6, 1.98, -0.65, 1.6, 3.2, 0.6 }, 0.142, { colour = cloth })
+		Lay.trim(w, body, open, BORDER, silver, INK)
+		-- (Its border ends at the collar, which has one of its own.)
+		Cut.split(body, function(_, y)
+			return y - 2.85
+		end, cloth)
+		Cut.line(body, open, INK, w.ink)
+		-- The seam around the armhole, one down the back.
+		Cut.line(body, arm.hole, INK * 0.85, w.ink)
 		Cut.line(body, function(x, y, z)
-			return if math.abs(x) < 0.5 then 1 else down(x, y, z) - 0.12
-		end, 0.014, seam)
-		Cut.line(body, function(x, y, z)
-			return if z > 0 and y < 2.7 then x else 1
-		end, 0.014, seam)
-		Lay.on(w, body, function(x, y, z)
-			return -open(x, y, z)
-		end, shirt, 0)
-		-- Its small collar: two points.
-		Cut.line(body, function(x, y, z)
-			return if z < 0 and y > 2.66 and open(x, y, z) < 0 then math.abs(x) - (y - 2.68) * 0.5 else 1
+			return if z > 0 and y < 2.8 then x else 1
 		end, 0.02, w.ink)
-		Lay.trim(w, body, open, 0.058, silver)
-		local dots = {}
-		for i = 0, 2 do
-			table.insert(dots, { 0.4 + 0.004 * i, 2.62 - 0.25 * i, -0.4 + 0.01 * i, 0.062 })
+		Cut.split(body, function(x, y, z)
+			return -open(x, y, z)
+		end, shirt)
+		if not w.far then
+			-- Her shirt: a small collar with two points; the belt of the trousers.
+			local function slit(rule: any): any
+				return function(x, y, z)
+					return if z < 0 then math.min(-open(x, y, z) - 0.01, rule(math.abs(x), y)) else -0.4
+				end
+			end
+			Lay.on(
+				w,
+				body,
+				slit(function(x, y)
+					return math.min(y - 2.79 + 0.5 * x, 2.93 + 0.55 * x - y)
+				end),
+				points,
+				0.024
+			)
+			Cut.split(
+				body,
+				slit(function(x, y)
+					return y - 2.925 - 0.55 * x
+				end),
+				c.skin
+			)
+			Lay.on(
+				w,
+				body,
+				slit(function(_, y)
+					return 2.185 - y
+				end),
+				belt,
+				0.03
+			)
 		end
-		for _, o in dots do
-			local p = w.Patch.onto(coat, V(o[1], o[2], o[3]))
-			o[1], o[2], o[3] = p.X, p.Y, p.Z
+		local studs = {}
+		for i, o in { { 0.275, 2.6 }, { 0.315, 2.27 } } do
+			local p = w.Patch.onto(arm.trunk, V(o[1], o[2], -0.44))
+			studs[i] = { p.X, p.Y, p.Z, 0.11 }
 		end
-		local buttons = Lay.dots(dots, true)
-		Lay.on(w, body, buttons, silver)
-		local folds = Cut.strokes({
-			{ { V(-0.64, 2.56, 0), V(-0.68, 2.3, 0), V(-0.62, 1.95, 0) }, { 0.05, 0.16, 0.16 }, true },
-			{ { V(0.64, 2.56, 0), V(0.68, 2.36, 0), V(0.62, 2.1, 0) }, { 0.04, 0.07, 0.03 }, true },
-		}, coat)
-		local shade = Lay.shade(buttons, folds)
+		local buttons = Lay.dots(studs, true)
+		Lay.on(w, body, buttons, silver, INK)
+		local shade = Lay.shade(buttons)
 		w:Put(body, {
 			name = "coat",
+			line = function(x, y, z)
+				return if (y < 2.1 or y > 2.88) and z < 0 and math.abs(x) < 0.3 then 0 else INK
+			end,
 			tones = {
-				tint = tint,
+				tint = Lay.bare(w),
 				drawn = function(x: number, y: number, z: number): number
-					-- The coat throws its shade on the shirt, the collar on both.
+					local far, p = -1, nil
+					if math.abs(x) > 0.42 then
+						far, p = arm.down(x, y, z)
+					end
+					-- Under the arm, the under side of the sleeve; on the shirt what the coat throws.
 					local slit = open(x, y, z)
-					local on = if slit < 0 then math.max(0.05 + slit, y - 2.84) else -1
-					return math.max(shade(x, y, z), on, math.min(y - 2.93, 0.45 - math.abs(x)))
+					local on = if slit < 0 then 0.03 + slit else -1
+					local hole = arm.hole(x, y, z)
+					local pit = if hole > 0 and y < 2.6 then 0.06 - hole else -1
+					local low = if p and hole < 0 and far > 0.05 then -p.X - 0.12 else -1
+					return math.max(shade(x, y, z), on, pit, low, y - 2.95)
 				end,
 			},
 		})
-		w:Cover(coat)
+		w:Cover(function(x, y, z)
+			return math.max(arm.form(x, y, z) - 0.05, y - 3.06)
+		end)
 
-		-- The tails, to the hip: open in front, the stars inside.
-		local FROM = 20
-		local HEM = 1.42
-		local tails, over = Skirt.make(w, {
-			rows = {
-				{ 2.02, 0.612, 0.485, 0.505 },
-				{ 1.8, 0.66, 0.53, 0.555 },
-				{ 1.6, 0.71, 0.585, 0.61 },
-				{ HEM, 0.75, 0.63, 0.66 },
-			},
-			sides = 40,
+		-- ── The tails: to the hip, open in front, the stars inside ──
+		local HEM = 1.47
+		local ROWS = {
+			{ 2.13, 0.556, 0.493, 0.45 },
+			{ 1.98, 0.592, 0.512, 0.485 },
+			{ 1.8, 0.645, 0.53, 0.53 },
+			{ 1.63, 0.69, 0.555, 0.585 },
+			{ HEM, 0.725, 0.575, 0.63 },
+		}
+		local FROM = 18
+		local hem = Hem.new({
+			{ -180, 1.4 },
+			{ -140, 1.43 },
+			{ -95, 1.5 },
+			{ -FROM, HEM },
+			{ FROM, HEM },
+			{ 95, 1.5 },
+			{ 140, 1.43 },
+		}, { wide = 0.7, deep = 0.57 })
+		local tails = Skirt.make(w, {
+			rows = ROWS,
+			inner = { 3, 5 },
+			sides = if w.far then 20 else 46,
 			from = FROM,
 			to = 360 - FROM,
-			folds = { 5, 0.018 },
 			colour = cloth,
 			inside = lining,
-			thick = 0.045,
-			lift = function(degrees, i)
-				return if i == 4 then -0.05 * (0.5 - 0.5 * math.cos(math.rad(degrees))) else 0
+			thick = 0.04,
+			hem = hem,
+			-- (Its line stands beside the edge, that of the body on it.)
+			front = function(y)
+				return half(y) + INK / 2
 			end,
 		})
 		local inside = Skirt.inside
+		local function outer(rule: any): any
+			return function(x, y, z, a, _, k)
+				return if inside(x, z, a, k) then -0.4 else rule(x, y, z)
+			end
+		end
+		-- To the edge of the cloth: the front edges and the hem, one border around the corner.
 		local function edge(x: number, y: number, z: number): number
-			local r = math.sqrt(x * x + z * z)
-			local degrees = math.deg(math.atan2(math.abs(x), -z * 1.22)) -- it is wider than deep
-			local hem = HEM - 0.05 * (0.5 - 0.5 * math.cos(math.rad(degrees)))
-			return math.min((degrees - FROM) * 0.0175 * r + 0.012, y - hem)
+			return math.min(open(x, y, z), hem.far(x, y, z))
 		end
-		-- One corner is turned back: the lining looks out, with one large star.
-		local function corner(x: number, y: number, z: number, a: number?, _: number?, k: number?): number
-			if z > 0 or x > 0 or inside(x, z, a, k) then
-				return -0.4
-			end
-			return math.min(edge(x, y, z), (0.62 - -x * 0.72 - (y - HEM) * 0.82 - 0.17) * 0.92)
-		end
-		Lay.on(w, tails, corner, lining)
-		local star = Cut.poly(Cut.star(0.085, 0.34, 4))
-		Cut.split(tails, function(x, y, z, a, _, k)
-			return if z < 0 and x < 0 and not inside(x, z, a, k) then star(-x - 0.385, y - HEM - 0.15) else -1
-		end, 0xFFFFFF)
-		Lay.trim(w, tails, function(x, y, z, a, _, k)
-			return if inside(x, z, a, k) then -0.4 else edge(x, y, z)
-		end, 0.058, silver)
+		-- Her left corner is turned out: violet, with one large star.
+		Cut.split(
+			tails,
+			outer(function(x, y, z)
+				return if z > 0 or x > 0 then -0.4 else math.min(1.965 - y, -x - 0.3, 0.68 + x)
+			end),
+			lining
+		)
+		local star = Cut.poly(Cut.star(1, 0.3, 4))
+		Cut.split(
+			tails,
+			outer(function(x, y, z)
+				return if z > 0 or x > 0 then -0.4 else 0.16 * star((x + 0.485) / 0.13, (y - 1.775) / 0.19)
+			end),
+			0xFFFFFF
+		)
+		Lay.trim(w, tails, outer(edge), BORDER, silver, INK)
 		-- The stars of the lining: large and small, thrown by hand.
-		local sky = {}
-		for i = 0, 21 do
-			local turn = (i * 137.5 + 24) % 360
-			local high = HEM + 0.06 + ((i * 0.618) % 1) * 0.42
-			sky[i + 1] =
-				{ math.rad(turn), high, if i % 4 == 0 then 0.05 elseif i % 2 == 0 then 0.03 else 0.018 }
-		end
-		local spark = Cut.poly(Cut.star(1, 0.34, 4))
-		Cut.split(tails, function(x, y, z, a, _, k)
-			if not inside(x, z, a, k) then
-				return -1
+		if not w.far then
+			local sky = {}
+			for i = 0, 13 do
+				sky[i + 1] = {
+					math.rad((i * 137.5 + 24) % 360),
+					HEM + 0.08 + ((i * 0.618) % 1) * 0.34,
+					if i % 3 == 0 then 0.075 else 0.035,
+				}
 			end
-			local turn, r, best = math.atan2(x, -z) % (2 * math.pi), math.sqrt(x * x + z * z), -1
-			for _, o in sky do
-				local u, v = (turn - o[1]) * r, y - o[2]
-				if math.abs(u) < 0.06 and math.abs(v) < 0.06 then
-					best = math.max(best, spark(u / o[3], v / o[3]) * o[3])
+			Cut.split(tails, function(x, y, z, a, _, k)
+				if not inside(x, z, a, k) then
+					return -1
 				end
-			end
-			return best
-		end, 0xFFFFFF)
-		local pleat = Cut.strokes({
-			{ { V(-0.5, 1.4, -0.4), V(-0.46, 1.62, -0.38), V(-0.42, 1.84, -0.36) }, { 0.05, 0.03, 0 } },
-			{ { V(0.62, 1.4, 0.3), V(0.57, 1.6, 0.27), V(0.53, 1.8, 0.24) }, { 0.05, 0.03, 0 } },
-			{ { V(-0.4, 1.4, 0.54), V(-0.37, 1.62, 0.5), V(-0.34, 1.84, 0.46) }, { 0.06, 0.035, 0 } },
-			{ { V(0.16, 1.4, 0.66), V(0.15, 1.6, 0.6), V(0.14, 1.76, 0.56) }, { 0.045, 0.03, 0 } },
-		}, over)
-		Cut.line(tails, function(x, y, z, a, _, k)
-			return if z > 0 and y < 1.9 and not inside(x, z, a, k) then x else 1
-		end, 0.018, w.ink)
+				local turn, r, best = math.atan2(x, -z) % (2 * math.pi), math.sqrt(x * x + z * z), -1
+				for _, o in sky do
+					local u, v = (turn - o[1]) * r, y - o[2]
+					if math.abs(u) < 0.08 and math.abs(v) < 0.08 then
+						best = math.max(best, star(u / o[3] * 1.3, v / o[3]) * o[3])
+					end
+				end
+				return best
+			end, 0xFFFFFF)
+		end
 		w:Put(tails, {
 			name = "tails",
-			bind = Skirt.bind(w, 1.98, HEM),
+			bind = Skirt.close(w),
+			thin = if w.far then false else nil, -- (with so few corners left it lost its front)
 			line = function(_, y)
-				return if y > 1.97 then 0 else 0.026
+				return if y > 2.1 then 0 else INK
 			end,
 			tones = {
-				tint = tint,
+				tint = Lay.tone,
 				drawn = function(x, y, z, a, _, k): number
 					if inside(x, z, a, k) then
-						return y - 1.7
+						return y - 1.72
 					end
-					return math.max(pleat(x, y, z), if x < -0.3 then -x - 0.6 else -1)
+					-- Two soft folds behind, one at her left side.
+					local back = if z > 0
+						then 0.05 * (2 - y) - math.abs(math.abs(x) - 0.3 - 0.1 * (2 - y))
+						else -1
+					local border = edge(x, y, z)
+					return math.max(back, if border < 0.09 then -x - 0.52 else -x - 0.6)
 				end,
 			},
 		})
 
-		-- The high collar, open in front, violet inside.
+		-- ── The collar: it stands wide open, its corners turned out, violet inside ──
+		local OPEN = 15
+		local function ease(degrees: number): number
+			return 0.5 - 0.5 * math.cos(math.rad(degrees)) -- 0 in front, 1 behind
+		end
 		local collar = Loft.make({
-			{ 2.92, 0.375, 0.345, 0.355 },
-			{ 3.08, 0.45, 0.42, 0.42 },
-			{ 3.22, 0.5, 0.47, 0.47 },
-			{ 3.235, 0.465, 0.435, 0.435 },
-			{ 3.05, 0.375, 0.345, 0.35 },
+			{ 2.79, 0.462, 0.432, 0.392 },
+			{ 2.95, 0.482, 0.48, 0.42 },
+			{ 3.09, 0.55, 0.545, 0.465 },
+			{ 3.1, 0.512, 0.51, 0.43 },
+			{ 2.95, 0.42, 0.42, 0.37 },
 		}, {
-			sides = 24,
-			from = 24,
-			to = 336,
+			sides = if w.far then 16 else 30,
+			from = OPEN,
+			to = 360 - OPEN,
 			bottom = false,
 			top = false,
 			crisp = 60,
 			colour = { cloth, cloth, lining, lining },
 			lift = function(degrees, row)
-				return if row >= 2 then 0.03 * (1 - math.cos(math.rad(degrees))) - 0.03 else 0
+				return (if row == 3 or row == 4 then 0.15 else 0) * ease(degrees)
 			end,
 		})
 		Lay.trim(w, collar, function(x, y, z, a, _, k)
 			if inside(x, z, a, k) then
 				return -0.4
 			end
-			local degrees = math.deg(math.atan2(math.abs(x), -z))
-			return math.min(3.23 - 0.03 * (math.cos(math.rad(degrees))) - y, (degrees - 24) * 0.0085)
-		end, 0.05, silver)
-		w:Put(collar, { name = "collar", bind = "waist", tones = { tint = tint } })
+			local degrees = math.deg(math.atan2(math.abs(x) / 0.5, -z / 0.52))
+			return math.min(3.095 + 0.15 * ease(degrees) - y, (degrees - OPEN) * 0.0088)
+		end, 0.1, silver, INK)
+		w:Put(collar, {
+			name = "collar",
+			bind = "waist",
+			line = INK,
+			tones = {
+				tint = Lay.tone,
+				drawn = function(x, y, z, a, _, k)
+					return if inside(x, z, a, k) then 3.08 - y else -x - 0.3
+				end,
+			},
+		})
 
-		-- Wide cuffs, turned up: silver at both edges and a button.
+		-- ── Wide cuffs, turned up: silver above, three buttons around ──
 		local wrist = -w.M.upper - w.M.fore
 		local cuff = Loft.make({
-			{ wrist + 0.07, 0.2 },
-			{ wrist + 0.07, 0.27 },
-			{ wrist + 0.09, 0.292 },
-			{ wrist + 0.38, 0.312 },
-			{ wrist + 0.4, 0.295 },
-			{ wrist + 0.39, 0.235 },
-		}, { sides = 22, bottom = false, top = false, crisp = 50, colour = cloth })
+			{ wrist + 0.06, 0.14, 0.15, 0.15 },
+			{ wrist + 0.03, 0.225, 0.265, 0.265 },
+			{ wrist + 0.06, 0.235, 0.275, 0.275 },
+			{ wrist + 0.37, 0.222, 0.262, 0.262 },
+			{ wrist + 0.4, 0.212, 0.252, 0.252 },
+			{ wrist + 0.39, 0.17, 0.19, 0.19 },
+		}, { sides = if w.far then 12 else 24, bottom = false, top = false, crisp = 50, colour = cloth })
 		Lay.trim(w, cuff, function(_, y)
-			return wrist + 0.395 - y
-		end, 0.055, silver)
-		Lay.trim(w, cuff, function(_, y)
-			return y - wrist - 0.075
-		end, 0.05, silver)
-		local stud = Lay.dots({ { 0.16, wrist + 0.235, -0.256, 0.1 } })
-		Lay.on(w, cuff, stud, silver)
+			return wrist + 0.405 - y
+		end, 0.105, silver, INK)
+		local round = {}
+		for i, turn in { 14, 96, 168 } do
+			local a = math.rad(turn)
+			round[i] = { 0.232 * math.sin(a), wrist + 0.17, -0.272 * math.cos(a), 0.098 }
+		end
+		local stud = Lay.dots(round)
+		Lay.on(w, cuff, stud, silver, INK)
 		w:Put(cuff, {
 			name = "cuff",
 			on = "arm",
 			bind = "limb",
+			line = INK,
 			tones = {
-				tint = tint,
+				tint = Lay.tone,
 				drawn = Lay.own(
 					w,
 					"arm",
 					Lay.shade(stud, function(x)
-						return -x - 0.17
+						return -x - 0.12
 					end)
 				),
 			},
 		})
+		done()
 	end,
 }

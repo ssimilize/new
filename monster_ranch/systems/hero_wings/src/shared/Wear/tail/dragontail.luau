@@ -9,15 +9,16 @@ local Sweep = require(Build.Sweep)
 local V = Vector3.new
 
 local PATH = {
-	V(0, 1.86, 0.5),
-	V(0.06, 1.42, 0.82),
-	V(0.32, 0.94, 1.08),
-	V(0.78, 0.6, 1.3),
-	V(1.3, 0.62, 1.5),
-	V(1.68, 0.95, 1.64),
-	V(1.78, 1.34, 1.7),
+	V(0, 1.9, 0.5),
+	V(0.04, 1.46, 0.84),
+	V(0.22, 1.04, 1.1),
+	V(0.62, 0.76, 1.3),
+	V(1.06, 0.7, 1.48),
+	V(1.43, 0.85, 1.6),
+	V(1.62, 1.1, 1.66),
 }
-local SPIKES = { { 0.2, 0.3 }, { 0.41, 0.31 }, { 0.6, 0.28 }, { 0.77, 0.24 } } -- share of the way, height
+local SPIKES = { { 0.24, 0.36 }, { 0.44, 0.35 }, { 0.62, 0.31 }, { 0.79, 0.26 } } -- share of the way, height
+local WIDE = { 0.26, 0.34, 0.34, 0.29, 0.23, 0.165, 0.08 }
 local BONES = { 1, 3, 4, 5, 6 }
 
 return {
@@ -70,7 +71,7 @@ return {
 		local bones = chain.bones
 		local shape, line = Sweep.make({
 			path = PATH,
-			wide = { 0.27, 0.34, 0.35, 0.31, 0.24, 0.16, 0.08 },
+			wide = WIDE,
 			sides = if w.far then 8 else 11,
 			rings = if w.far then 9 else 15,
 			ends = { 1, 1 },
@@ -91,7 +92,7 @@ return {
 			end
 			return line[i]:Lerp(line[i + 1], math.clamp((goal - sum[i]) / (sum[i + 1] - sum[i]), 0, 1))
 		end
-		local wide = { 0.27, 0.34, 0.35, 0.31, 0.24, 0.16, 0.08 }
+		local wide = WIDE
 		local function spike(from: Vector3, way: Vector3, along: Vector3, high: number, foot: number)
 			w:Put(
 				Sweep.make({
@@ -100,10 +101,10 @@ return {
 						from + way * high * 0.55 + along * 0.02,
 						from + way * high + along * high * 0.22,
 					},
-					wide = { foot, foot * 0.72, 0 },
-					deep = { foot * 0.62, foot * 0.45, 0 },
+					wide = { foot, foot * 0.56, 0 },
+					deep = { foot * 0.8, foot * 0.45, 0 },
 					out = along:Cross(way),
-					sides = if w.far then 4 else 6,
+					sides = 4,
 					rings = 3,
 					ends = { 0, 0 },
 					colour = c.metal,
@@ -119,7 +120,7 @@ return {
 			way = (way - along * way:Dot(along)).Unit
 			local n = one[1] * (#wide - 1)
 			local r = wide[n // 1 + 1] + (wide[math.min(n // 1 + 2, #wide)] - wide[n // 1 + 1]) * (n % 1)
-			spike(p + way * (r - 0.06), way, along, one[2] + 0.06, 0.2)
+			spike(p + way * (r - 0.06), way, along, one[2] + 0.06, one[2] * 0.68)
 		end
 		-- The last one is the end of the tail.
 		local last = (PATH[7] - PATH[6]).Unit

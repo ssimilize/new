@@ -10,13 +10,13 @@ local Tint = require(Build.Tint)
 local V = Vector3.new
 
 local PATH = {
-	V(0, 1.82, 0.46),
-	V(-0.06, 1.7, 0.82),
-	V(-0.3, 1.38, 1.04),
-	V(-0.56, 1.06, 1.1),
-	V(-0.68, 0.84, 1.1),
+	V(0, 1.6, 0.44),
+	V(-0.04, 1.52, 0.72),
+	V(-0.18, 1.29, 0.93),
+	V(-0.35, 1.08, 1.05),
+	V(-0.42, 0.93, 1.13),
 }
-local PLUG = V(-0.7, 0.62, 1.1)
+local PLUG = V(-0.43, 0.77, 1.14)
 
 return {
 	id = "plug",
@@ -65,7 +65,7 @@ return {
 		w:Put(
 			Sweep.make({
 				path = PATH,
-				wide = if w.far then 0.09 else 0.066,
+				wide = if w.far then 0.075 else 0.052,
 				sides = if w.far then 4 else 8,
 				rings = if w.far then 7 else 13,
 				ends = { 1, 0 },
@@ -74,24 +74,24 @@ return {
 			{ name = "cable", finish = "satin", bind = where, far = true, tones = { shine = 0.4 } }
 		)
 		local last = w.Bind.bone(chain.bones[5])
-		-- The plug: a round body, a flat face below, a grip ring.
+		-- The plug: round as a drop, two pins below.
 		w:Put(
 			w.Loft.make({
-				{ PLUG.Y - 0.15, 0.25, 0.25, 0.25, PLUG.X, PLUG.Z },
-				{ PLUG.Y - 0.1, 0.275, 0.275, 0.275, PLUG.X, PLUG.Z },
-				{ PLUG.Y + 0.02, 0.265, 0.265, 0.265, PLUG.X, PLUG.Z },
-				{ PLUG.Y + 0.13, 0.215, 0.215, 0.215, PLUG.X, PLUG.Z },
-				{ PLUG.Y + 0.2, 0.13, 0.13, 0.13, PLUG.X, PLUG.Z },
-				{ PLUG.Y + 0.29, 0.1, 0.1, 0.1, PLUG.X, PLUG.Z },
+				{ PLUG.Y - 0.175, 0.13, 0.13, 0.13, PLUG.X, PLUG.Z },
+				{ PLUG.Y - 0.145, 0.17, 0.17, 0.17, PLUG.X, PLUG.Z },
+				{ PLUG.Y - 0.05, 0.207, 0.207, 0.207, PLUG.X, PLUG.Z },
+				{ PLUG.Y + 0.05, 0.205, 0.205, 0.205, PLUG.X, PLUG.Z },
+				{ PLUG.Y + 0.14, 0.155, 0.155, 0.155, PLUG.X, PLUG.Z },
+				{ PLUG.Y + 0.2, 0.07, 0.07, 0.07, PLUG.X, PLUG.Z },
 			}, { sides = if w.far then 7 else 14, colour = body, crisp = 50 }),
 			{ name = "plug", finish = "satin", bind = last, far = true }
 		)
 		for side = 1, -1, -2 do
-			local at = PLUG + V(0.1 * side, -0.13, 0)
+			local at = PLUG + V(0.075 * side, -0.12, 0)
 			w:Put(
 				Sweep.make({
-					path = { at, at - V(0, 0.33, 0) },
-					wide = 0.05,
+					path = { at, at - V(0, 0.2, 0) },
+					wide = 0.042,
 					deep = 0.036,
 					sides = if w.far then 4 else 7,
 					rings = 4,

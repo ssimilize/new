@@ -17,7 +17,9 @@ Names in Spanish and Portuguese: `src/shared/Text.luau`.
    `fit.py <set>` and `pattern.py <set>`. That writes `src/shared/Patterns/<set>.luau`; `Build/Pattern` turns each line into a
    rule. Straight cloth needs none of this: a border is a line between two points.
 4. **Sew** the pieces from the parts below.
-5. **Look.** `WIDE=2000 sh systems/hero_wings/tools/see.sh <set> wear` lays the sheet over the model, close. Then `sheet`,
+5. **Look.** Views are drawn one after the other and wait for free memory by themselves (`systems/hero_wings/tools/room.py`).
+   `python systems/hero_wear/tools/strip.py <set> drawing model flight` puts what was drawn into one JPG, for a judge or a message.
+   `WIDE=2000 sh systems/hero_wings/tools/see.sh <set> wear` lays the sheet over the model, close. Then `sheet`,
    `poses`, `flight`, `far`, and `INK=gold` / `INK=neon` in front of `sheet`. Edges large:
    `python systems/hero_wear/tools/zoom.py build/shots/hw_<set>_wear.png 60,560 1210,560`.
 6. **Count.** `lune run systems/hero_wear/tools/count <set>`: near at most 5500 for a top, 4500 trousers, 3500 shoes, 1800
@@ -36,6 +38,11 @@ where there is armour or fur, which nobody has tried this way yet.
 | `Ribbon` | ends of sashes, bows, scarves: flat, cut off askew, with their line |
 | `Lay` | layers: a colour over another with its ink and shade; `Lay.tone` is the shade the sheets use |
 | `Pattern` | wavy cut lines measured from the sheet |
+| `Sleeve` | wide sleeves that hang from the arm and show their lining: kimono, robe, witch |
+| `Torso` | how a bodice follows waist, chest and arms |
+| `Pleat` | pleated skirts |
+| `Plate` | scales, golden rims, caps on the shoulders |
+| `Claw` | claws on gloves and shoes |
 
 ## What went wrong before, so that it does not again
 
@@ -58,6 +65,14 @@ where there is armour or fur, which nobody has tried this way yet.
 - From afar nothing small is drawn: no ink for what is left out (`w.far`), no outline for cuffs (`far = false` in `w:Put`).
 - Rules of `Cut` are asked in the piece's own space, `tones.drawn` in the hero's: `Lay.own` turns one into the other.
 - Paint lies on the rounded skin, a little outside a coarse net: a small button on a cuff needs 0.04 more radius.
+- **Read the places off a grid**, not by eye: `cells.py <set> grid 6 0` lays studs over all four views, brightened, so dark cloth
+  shows its lines (`build/tailor/<set>/grid_{front,quarter,side,back}.png`). Moves the middle (a tail, a cape)? `middle` in the pattern.
+- **`Loft` first**, `Skin.over` only for forms that branch. A band, hem or cuff is a notch of two rows in the loft of its cloth, with
+  a colour per row; painted by the direction of the normal it breaks where the cloth turns.
+- **Wide sleeves are pieces of their own** (`Sleeve`, `on = "arm"`), with a round `head` that covers the shoulder. One net over body and
+  sleeves gave dark rags at raised arms, and twice the triangles.
+- A thin leaf (collar, lapel) is 0.018 thick, not more: its edge is drawn as a white band of its own otherwise.
+- Shorts of the kit end at y 1.21 and are wide, the shirt is wide at the shoulder: `w:Cover` for slim legs and arms, or blue shows.
 
 ## The pieces
 
@@ -71,9 +86,22 @@ where there is armour or fur, which nobody has tried this way yet.
 | billows | bottom | paperwind | 2 | 2032 + 2064 | from measures |
 | softsteps | shoes | paperwind | 2 | 852 + 944 | from measures; a pinwheel on each sole |
 | windbands | gloves | paperwind | 1 | 936 + 796 | from measures |
-| catnapcoat | top | shadowking | 4 | 2762 + 2730 | by eye, still to be measured |
-| longshadow | bottom | shadowking | 2 | 1451 + 1487 | by eye, still to be measured |
-| crowntoes | shoes | shadowking | 3 | 1124 + 1148 | by eye, still to be measured |
+| catnapcoat | top | shadowking | 4 | 2406 + 2302 | measured on the grid; the closed eyes on the hood are painted |
+| longshadow | bottom | shadowking | 2 | 1488 + 1508 | measured on the grid; coat tails that stand open in front |
+| crowntoes | shoes | shadowking | 3 | 904 + 992 | measured on the grid |
+| soundcheck | top | encore | 4 | 2522 + 2460 | measured on the grid; the collar is a leaf that falls open |
+| twirlbeat | bottom | encore | 3 | 1522 + 1510 | from measures; pleats, a hem of glitter |
+| basslifts | shoes | encore | 3 | 1392 + 1364 | from measures |
+| lanternsleeves | top | foxlantern | 4 | 2684 + 2470 | measured on the grid; hanging sleeves with their lining |
+| jinglepants | bottom | foxlantern | 3 | 2170 + 2320 | measured on the grid |
+| clipclops | shoes | foxlantern | 2 | 1748 + 1640 | measured on the grid |
+| hoardmail | top | dragonlord | 4 | 1670 + 1930 | measured on the grid; scales and golden rims |
+| oddsock | bottom | dragonlord | 3 | 2118 + 2180 | measured on the grid; the sock hangs from the belt |
+| stompclaws | shoes | dragonlord | 3 | 1336 + 1456 | measured on the grid |
+| clumsyclaws | gloves | dragonlord | 3 | 894 + 882 | measured on the grid |
+| purrhoodie | top | streamcat | 3 | 2676 + 2508 | measured on the grid; the sleeping face is painted |
+| replayshorts | bottom | streamcat | 1 | 908 + 988 | from measures |
+| cloudclickers | shoes | streamcat | 2 | 1596 + 1716 | from measures |
 
 Beside their drawings: `preview/surge.jpg`, `preview/paperwind.jpg`; flying: `preview/surge_flight.jpg`,
 `preview/paperwind_flight.jpg`. Known and left: when she crouches or kneels, the hem of a tunic and the leg below it cut into

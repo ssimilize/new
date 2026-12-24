@@ -1,4 +1,4 @@
---[[ Every part of the clothes of a look with its triangles: lune run systems/hero_wear/tools/count surge ]]
+--[[ Every part of the clothes of a look with its triangles, and whether a piece is too heavy: lune run systems/hero_wear/tools/count surge ]]
 local process = require("@lune/process")
 local fs = require("@lune/fs")
 local Loader = require("../../../scripts/runtime/Loader")
@@ -15,6 +15,8 @@ for _, slot in fs.readDir("systems/hero_wear/src/shared/Wear") do
 		end
 	end
 end
+-- What the specs allow (systems/hero/tests/Pieces.luau): cloth and ink, near; from afar three tenths of it.
+local MOST = { top = 5500, bottom = 4500, shoes = 3500, gloves = 1800, neck = 2400 }
 local function of(path: string): any
 	return Loader.get("Systems.HeroWear.Wear." .. string.gsub(path, "/", "."))
 end
@@ -32,7 +34,7 @@ for _, far in { false, true } do
 	for _, why in hero.failed or {} do
 		print("  FAILED " .. why)
 	end
-	local sums, order = {}, {}
+	local sums, order, whole = {}, {}, {}
 	for _, one in hero.pieces do
 		local key = tostring(one.piece) .. " " .. one.name
 		if not sums[key] then
@@ -41,8 +43,17 @@ for _, far in { false, true } do
 		end
 		sums[key][1] += one.triangles
 		sums[key][2] += one.ink
+		if one.piece then
+			whole[one.piece] = (whole[one.piece] or 0) + one.triangles + one.ink
+		end
 	end
 	for _, key in order do
 		print(string.format("  %-34s %5d + %5d ink", key, sums[key][1], sums[key][2]))
+	end
+	for _, path in look.pieces do
+		local slot, id = string.match(path, "^(%w+)/(%w+)$")
+		local most = (MOST[slot] or 2400) * (if far then 0.3 else 1)
+		local sum = whole[id] or whole[path] or 0
+		print(string.format("  %-34s %5d of %d%s", path, sum, most, if sum > most then "   TOO MANY" else ""))
 	end
 end

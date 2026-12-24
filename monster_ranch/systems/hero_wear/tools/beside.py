@@ -1,7 +1,7 @@
 """Lays the drawn sheet above the model, view by view, at the same size.
 
   python systems/hero_wear/tools/beside.py surge [model|game] [low high]      build/tailor/surge/beside.png; low, high: studs to look at
-  python systems/hero_wear/tools/beside.py surge build/shots/hw_surge_wear.png      build/tailor/surge/worn.png: as the game draws it
+  python systems/hero_wear/tools/beside.py surge build/shots/hw_surge_wear.png      build/tailor/surge/worn_hw_surge_wear.png: as the game draws it
 """
 import json
 import sys
@@ -31,7 +31,7 @@ def worn(name, shot):
         a, d = int(v["middle"] - 1.1156 / s) + pad, int(v["ground"])
         top.append(cv2.resize(one[max(int(d - 3.4 / s), 0) : d, a : a + int(2.2312 / s)], (525, 800), interpolation=cv2.INTER_AREA))
     low = cv2.imread(str(shot))[:800, :2100]
-    cv2.imwrite(str(home / "worn.png"), np.vstack([np.hstack(top), low]))
+    cv2.imwrite(str(home / f"worn_{Path(shot).stem}.png"), np.vstack([np.hstack(top), low]))
 
 
 def main(name, low=0.0, high=3.2, kind="model", tag=""):

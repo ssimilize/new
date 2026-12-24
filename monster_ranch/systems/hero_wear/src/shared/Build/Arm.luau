@@ -5,6 +5,7 @@
 		local arm = Arm.make(w, { trunk = { { y, wide, front, back } } (the rows of the trunk), long = 0.9, r = 0.226, r2 = 0.18,
 		                          soft = 0.07, off = 0.05 })
 			long, r, r2     of the sleeve: length, radius at the shoulder and at its end
+			sleeve          instead of these: a Field in the space of the arm (0 at the shoulder, down is -y): a wide sleeve
 			off             so far from the crease, on the trunk, lies the line, farther lower down: her arm hangs over it
 		arm.form            trunk and both sleeves as one Field;      arm.trunk, arm.right: its parts
 		arm.hole(x, y, z)   studs on the cloth to the line, above 0 on the trunk
@@ -21,8 +22,10 @@ function Arm.make(w: any, o: any): any
 	local back = bind:Inverse()
 	local rows = o.trunk
 	local trunk = Field.column(rows, 0.06)
-	local right =
-		Field.put(Field.rod({ 0, 0.02, 0 }, { 0, -(o.long or 0.9), 0 }, o.r or 0.226, o.r2 or 0.18), bind)
+	local right = Field.put(
+		o.sleeve or Field.rod({ 0, 0.02, 0 }, { 0, -(o.long or 0.9), 0 }, o.r or 0.226, o.r2 or 0.18),
+		bind
+	)
 	local off = o.off or 0.05
 	-- How wide and how deep the trunk is there.
 	local function size(y: number, z: number): (number, number)

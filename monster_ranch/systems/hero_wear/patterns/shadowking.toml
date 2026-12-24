@@ -1,0 +1,4 @@
+set = "shadowking"
+
+[sheet]
+middle = [0.58, 0.88, 1.05, -0.81]  # the tail of the cat hangs beside the legs

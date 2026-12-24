@@ -13,6 +13,7 @@
 			colour a number or fn(t, degrees) -> number: t along the way 0..1; degrees around: 0 = to the side, 90 = `out`
 			wave   fn(t, degrees) -> factor for the radius (ribs, folds)
 			grow   studs larger on every side
+			place  true: every corner knows its place, for rules of Cut that ask for p, q, h: t, cos and sin of the degrees
 		}) -> shape, points       points: the soft path. shape._hull makes the ink of it by itself
 		Sweep.rim(w, o, { { studs, colour, sides?, share of the rings? }, ... }, options of w:Put, share of the rings)
 			the form with rims of light around it: shells one sees only from inside, equally broad from every side. They lie in
@@ -210,10 +211,18 @@ function Sweep.make(o: Any): (Any, { Vector3 })
 			shape.c[m] = colour(ts[n][1], ts[n][2])
 		end
 	end
+	if o.place then
+		local p, q, h = {}, {}, {}
+		for n = 1, #shape.x do
+			local one = ts[n]
+			p[n], q[n], h[n] = one[1], cos(rad(one[2])), sin(rad(one[2]))
+		end
+		shape.p, shape.q, shape.h = p, q, h
+	end
 	shape:Touch()
 	shape._hull = function(line: number): Any
 		local other = table.clone(o)
-		other.grow, other.colour = grow + line, 0
+		other.grow, other.colour, other.place = grow + line, 0, nil
 		return (Sweep.make(other))
 	end
 	return shape, path

@@ -13,12 +13,12 @@ local V = Vector3.new
 
 -- The head, in rings: height, half width, how far to the front and the back, x, z. Below it hangs behind her hair.
 local HEAD = {
-	{ 3.8, 0.3, 0.2, 0.16, 0, 1.06 },
-	{ 3.92, 0.74, 0.4, 0.36, 0, 1.06 },
-	{ 4.18, 1.03, 0.5, 0.54, 0, 1.06 },
-	{ 4.6, 1.17, 0.66, 0.72, 0, 1.0 },
-	{ 5.0, 1.22, 0.9, 0.9, 0, 0.8 },
-	{ 5.35, 1.23, 1.12, 0.96, 0, 0.56 },
+	{ 3.8, 0.32, 0.2, 0.16, 0, 1.06 },
+	{ 3.9, 0.8, 0.4, 0.34, 0, 1.06 },
+	{ 4.14, 1.12, 0.5, 0.52, 0, 1.06 },
+	{ 4.55, 1.29, 0.66, 0.72, 0, 1.0 },
+	{ 5.0, 1.29, 0.9, 0.9, 0, 0.8 },
+	{ 5.35, 1.26, 1.12, 0.96, 0, 0.56 },
 	{ 5.62, 1.18, 1.13, 0.98, 0, 0.46 },
 	{ 5.87, 1.05, 1, 0.92, 0, 0.43 },
 	{ 6.06, 0.82, 0.76, 0.74, 0, 0.42 },
@@ -28,37 +28,38 @@ local HEAD = {
 local NAPE = V(0, 4.4, 1)
 local EAR, CROWN = V(0.72, 5.95, 0.42), V(0.4, 6.1, 0.3)
 local EYE = V(0.55, 5.8, -0.55)
-local PAW = V(1.32, 3.24, 0.36)
--- Body and tail in one, from the shoulders to the last curl.
+local PAW = V(0.98, 3.3, 0.5)
+-- Body and tail in one, from the shoulders to the last curl: a round back, then a thin tail near the ground, to her right.
 local BODY = {
 	path = {
-		V(0, 4.06, 1.74),
-		V(0, 3.5, 1.62),
-		V(0, 2.9, 1.5),
-		V(0.08, 2.3, 1.44),
-		V(0.4, 1.68, 1.4),
-		V(0.96, 1.25, 1.52),
-		V(1.6, 1.08, 1.62),
-		V(2.12, 1.24, 1.7),
-		V(2.32, 1.58, 1.76),
-		V(2.16, 1.9, 1.8),
-		V(1.9, 2.12, 1.84),
-		V(1.9, 2.38, 1.9),
-		V(2.12, 2.58, 1.96),
-		V(2.52, 2.56, 2.04),
+		V(0, 3.95, 1.26),
+		V(0, 3.45, 1.2),
+		V(0, 2.85, 1.1),
+		V(0, 2.25, 1.04),
+		V(0.02, 1.72, 1.03),
+		V(0.24, 1.22, 1.1),
+		V(0.74, 0.84, 1.28),
+		V(1.28, 0.7, 1.58),
+		V(1.72, 0.92, 1.92),
+		V(1.78, 1.3, 2.02),
+		V(1.56, 1.6, 1.86),
+		V(1.54, 1.92, 1.84),
+		V(1.8, 2.12, 2.04),
+		V(2.14, 2.02, 2.3),
 	},
-	wide = { 1.18, 1.3, 1.38, 1.3, 0.94, 0.58, 0.42, 0.36, 0.31, 0.26, 0.19, 0.12, 0 },
-	deep = { 0.72, 0.76, 0.8, 0.76, 0.62, 0.48, 0.39, 0.33, 0.29, 0.24, 0.17, 0.11, 0 },
-	sides = 18,
-	rings = 32,
-	fine = 0.62,
+	-- (The rim adds 0.155 on every side.)
+	wide = { 0.98, 1.1, 1.15, 1.1, 0.9, 0.56, 0.33, 0.21, 0.17, 0.16, 0.14, 0.11, 0.07, 0 },
+	deep = { 0.48, 0.54, 0.56, 0.54, 0.5, 0.42, 0.3, 0.21, 0.17, 0.16, 0.14, 0.11, 0.07, 0 },
+	sides = 20,
+	rings = 42,
+	fine = 0.5,
 	ends = { 1, 0 },
 }
 local TAIL = { BODY.path[5], BODY.path[6], BODY.path[7], BODY.path[8], BODY.path[10] }
 local WISPS = {
-	{ V(2.24, 3.0, 2.0), 0.13, 100 },
-	{ V(2.66, 2.98, 2.04), 0.1, 60 },
-	{ V(2.94, 2.7, 2.08), 0.155, 20 },
+	{ V(1.7, 2.48, 1.98), 0.13, 165 },
+	{ V(2.04, 2.4, 2.24), 0.06, 60 },
+	{ V(2.26, 2.04, 2.42), 0.15, 70 },
 }
 
 -- 0..1..0: a thing that happens every `every` seconds and lasts `long`.
@@ -80,11 +81,10 @@ return {
 	make = function(w)
 		local c, mix, Move, Field, soft = w.colours, w.Shape.Colour.mix, w.Move, w.Field, w.Bind.soft
 		local night = c.hair
-		local edge = mix(c.accent, night, 0.5)
-		local rims = { { 0.13, c.accent, 14, 1 }, { 0.05, edge, 12, 0.7 } }
+		local rims = { { 0.155, c.accent, 18, 1 } }
 
 		-- ── Bones ──
-		local points = { V(0, 3.5, 0.6), V(0.15, 2.1, 1.1), PAW, PAW * V(-1, 1, 1) }
+		local points = { V(0, 3.5, 0.6), V(0.1, 2.1, 1.0), PAW, PAW * V(-1, 1, 1) }
 		local from = { 0, 1, 0, 0 }
 		for i, at in TAIL do
 			table.insert(points, at)
@@ -112,11 +112,16 @@ return {
 					local side = Move.spring(own, "side", math.clamp(s.turn * 0.06, -12, 12), 7, 0.35, dt)
 					local hop =
 						Move.spring(own, "hop", math.clamp(-s.jolt.Y * 0.004, -0.1, 0.16), 13, 0.3, dt)
-					return CFrame.new(0, hop, 0.045 * breath * (1 - flat)) * Move.turn(-lift, 0, side)
+					-- (In the air her head leans back, and its head with it: the body slides down, or its rim would hide below the head.)
+					return CFrame.new(
+						0,
+						hop - 0.3 * flat * (1 - dive),
+						0.045 * breath * (1 - flat) + 0.1 * flat
+					) * Move.turn(-lift, 0, side)
 				elseif i == 2 then
 					local late = Move.beat(s.phase - 0.8) * s.beat / 24 * flat * (1 - dive)
 					return CFrame.new(0, 0, 0.03 * math.sin(t * 1.55 - 0.5) * (1 - flat))
-						* Move.turn(-8 * flat * (1 - dive) - 11 * late, 0, 1.5 * math.sin(t * 0.8))
+						* Move.turn(-8 * flat * (1 - dive) - 8 * late, 0, 1.5 * math.sin(t * 0.8))
 				elseif i <= 4 then
 					-- It kneads: one paw, then the other.
 					local side = if i == 3 then 1 else -1
@@ -132,7 +137,7 @@ return {
 					local row = Move.beat(s.phase - 1 - late * 0.8)
 						* s.beat
 						/ 24
-						* (6 + 2.5 * n)
+						* (3.5 + 3 * n)
 						* flat
 						* (1 - dive)
 					local turn = Move.spring(own, i, math.clamp(s.turn * 0.09, -14, 14), 8 - n * 0.8, 0.4, dt)
@@ -221,79 +226,61 @@ return {
 		local form = table.clone(BODY)
 		-- The end of the tail burns out into violet smoke.
 		form.colour = function(t: number): number
-			return mix(night, violet, soft(0.58, 0.9, t))
+			return mix(night, violet, soft(0.7, 0.96, t))
 		end
-		-- Seen from behind it is a cat as well: a tabby, night on night.
-		local stripe = mix(night, c.accent, 0.42)
-		local bands = {}
-		for n = 0, 2 do
-			local y = 3.3 - 0.52 * n
-			for side = 1, -1, -2 do
-				table.insert(bands, {
-					{ V(1.5 * side, y + 0.12, 0), V(0.95 * side, y + 0.02, 0), V(0.4 * side, y - 0.2, 0) },
-					{ 0.12, 0.09, 0.01 },
-				})
-			end
-		end
-		for n, x in { 0.75, 1.2, 1.62 } do
-			local y = 1.32 - 0.12 * n
-			table.insert(bands, {
-				{ V(x - 0.1, y + 0.62, 0), V(x + 0.02, y + 0.2, 0), V(x, y - 0.12, 0) },
-				{ 0.085, 0.065, 0.01 },
-			})
-		end
-		local fur = w.Cut.strokes(bands)
-		local nape = w.Cut.strokes({
-			{ { V(0, 6.1, 0), V(0, 5.7, 0), V(0, 5.3, 0) }, { 0.1, 0.075, 0.01 } },
-			{ { V(0.42, 6, 0), V(0.4, 5.72, 0), V(0.34, 5.46, 0) }, { 0.09, 0.06, 0.01 } },
-			{ { V(-0.42, 6, 0), V(-0.4, 5.72, 0), V(-0.34, 5.46, 0) }, { 0.09, 0.06, 0.01 } },
-			{ { V(1.3, 5.05, 0), V(0.98, 5, 0), V(0.68, 4.86, 0) }, { 0.09, 0.06, 0.01 } },
-			{ { V(-1.3, 5.05, 0), V(-0.98, 5, 0), V(-0.68, 4.86, 0) }, { 0.09, 0.06, 0.01 } },
-		})
 		Sweep.rim(w, form, rims, {
 			name = "body",
 			after = function(shape)
+				-- Where its round back lies before its head no rim can shine through: it is painted there.
 				w.Cut.split(shape, function(x, y, z)
-					return if z > 1.5 then fur(x, y, 0) else -0.3
-				end, stripe)
+					local round = 1 - (x / 1.02) ^ 2
+					return if round < 0.05
+						then -0.3
+						else math.min(
+							y - 3.02 - 0.79 * math.sqrt(round),
+							(0.9 - math.abs(x)) * 0.5,
+							z - 1.2
+						)
+				end, c.accent)
 			end,
+			tones = false, -- one smooth shape of night, as the sheet has it
 			bind = w.Bind.mix(onBody, onTail, function(x, y)
 				return soft(2, 1.3, y - 0.25 * math.max(x, 0)) * soft(-0.5, 0.5, x)
 			end),
 		})
 
-		-- ── Paws ──
+		-- ── Paws: they only lie on her shoulders ──
 		local arm, toes =
 			{
 				path = {
-					V(0.6, 3.3, 1.25),
-					V(1.12, 3.3, 0.88),
-					V(1.38, 3.2, 0.34),
-					V(1.27, 2.98, -0.16),
-					V(1.06, 2.74, -0.5),
-					V(0.99, 2.52, -0.6),
+					V(1.0, 3.34, 0.98),
+					V(1.0, 3.24, 0.62),
+					V(0.98, 3.1, 0.18),
+					V(0.86, 2.96, -0.26),
+					V(0.56, 2.76, -0.62),
 				},
-				wide = { 0.34, 0.37, 0.38, 0.41, 0.47, 0.42 },
-				sides = 11,
-				rings = 11,
+				wide = { 0.25, 0.29, 0.33, 0.36, 0.35 },
+				sides = 14,
+				rings = 12,
 				ends = { 0, 1 },
 				colour = function(t: number): number
 					return mix(night, c.accent, 0.22 * soft(0.72, 1, t))
 				end,
 			}, {}
 		for n = -1, 1 do
-			local x = 1.0 + n * 0.19
+			local x = 0.62 + n * 0.15
 			table.insert(toes, {
-				{ V(x, 2.8 - 0.04 * n * n, 0), V(x - 0.015 * n, 2.6, 0), V(x - 0.045 * n, 2.36, 0) },
-				{ 0.016, 0.036, 0.026 },
+				{ V(x + 0.05, 2.76 + 0.03 * n, 0), V(x + 0.01, 2.64, 0), V(x + 0.03, 2.45, 0) },
+				{ 0.014, 0.036, 0.05 },
 			})
 		end
 		local strokes = w.Cut.strokes(toes)
 		local function lines(x: number, y: number, z: number): number
-			return if z < -0.5 then strokes(math.abs(x), y, 0) else -0.3
+			return if z < -0.35 then strokes(math.abs(x), y, 0) else -0.3
 		end
-		Sweep.rim(w, arm, { { 0.13, c.accent, 12, 0.9 } }, {
+		Sweep.rim(w, arm, { { 0.12, c.accent, 14, 1 } }, {
 			name = "paw",
+			tones = false,
 			pair = true,
 			bind = function(x, _, z, out)
 				local own = 1 - soft(0.4, 1.1, z)
@@ -303,38 +290,47 @@ return {
 			end,
 			after = function(shape)
 				w.Cut.split(shape, lines, c.accent)
+				-- On the side of her neck the rim lies in the coat: a painted one goes on there.
+				w.Cut.split(shape, function(x, y, z)
+					x = math.abs(x)
+					local t = math.clamp(((x - 1) * -0.4 + (y - 3.1) * -0.3) / 0.25, 0, 1)
+					local far = math.sqrt((x - 1 + 0.4 * t) ^ 2 + (y - 3.1 + 0.3 * t) ^ 2)
+					return if z > 0 then -0.3 else math.min(far - 0.24, (0.8 - x) * 0.9 + (y - 2.97) * 0.43)
+				end, c.accent)
 			end,
 		})
 
 		-- ── Head ──
 		local skull = Field.column(HEAD, 0.05)
 		local onHead = w.Bind.bone(top[1])
-		w:Put(w.Loft.make(HEAD, { sides = 22, colour = night, crisp = 80 }), {
+		local round = w.Loft.make(HEAD, { sides = 26, colour = night, crisp = 80 })
+		-- When she looks up, the lower edge of its head lies before its back: a rim out there would be hidden, so it is painted.
+		w.Cut.split(round, function(_, y, z)
+			return math.min(4.1 - y, z - 0.95)
+		end, c.accent)
+		w:Put(round, {
 			name = "head",
+			tones = false,
 			line = false,
 			bind = onHead,
-			after = function(shape)
-				w.Cut.split(shape, function(x, y, z)
-					return if z > 0.85 then nape(x, y, 0) else -0.3
-				end, stripe)
-			end,
 		})
 		for i, rim in rims do
 			if i == 1 or not w.far then
-				local shell = w:_hull(w.Loft.make(HEAD, { sides = 20, colour = 0, crisp = 80 }), rim[1])
+				local shell = w:_hull(w.Loft.make(HEAD, { sides = 24, colour = 0, crisp = 80 }), rim[1])
 				w:Put(shell:Paint(rim[2]), { name = "rim", finish = "ink", bind = onHead, far = true })
 			end
 		end
 		Sweep.rim(w, {
-			path = { V(0.66, 5.66, 0.42), V(0.8, 6.06, 0.42), V(1.0, 6.55, 0.42) },
-			wide = { 0.46, 0.43, 0.29, 0.06 },
-			deep = { 0.26, 0.2, 0.12, 0.05 },
-			sides = 9,
-			rings = 6,
+			path = { V(0.62, 5.62, 0.42), V(0.76, 6.02, 0.42), V(0.98, 6.44, 0.42) },
+			wide = { 0.52, 0.47, 0.3, 0.09 },
+			deep = { 0.28, 0.22, 0.14, 0.07 },
+			sides = 12,
+			rings = 8,
 			ends = { 0, 1 },
 			colour = night,
-		}, { { 0.13, c.accent, 8, 1 } }, {
+		}, { { 0.13, c.accent, 12, 1 } }, {
 			name = "ear",
+			tones = false,
 			pair = true,
 			bind = function(x, y, _, out)
 				local own = soft(5.86, 6.14, y)

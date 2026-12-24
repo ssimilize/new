@@ -7,11 +7,14 @@
 			inner = { .., n }: the rows the inner wall has too; it may begin low, nobody sees it farther up. What lies between two
 			of them follows her legs less than the outer wall, and comes through it
 			hem: the edge as places read off the sheet; the cloth keeps the width of rows at every height
+			front: fn(y) -> half: open in front, its edges so far from the middle at each height (`from` = about their angle)
 			folds: so many waves, as deep as that share of the radius at the hem, none at the top. lift: for row i of rows
 			the Field is the outer wall as a full body: for what lies on it
 		Skirt.bind(w, top, hem) -> bind      hangs from the hips and goes with both legs, softly: in front each pulls half. For
 		                                     long skirts. Short tails that lie close on trousers take bind = "body", as the
 		                                     trousers do, or these come through when she crouches
+		Skirt.close(w) -> bind               for those: as "body", but her arms never pull at it. Tails that stand out more than 0.65
+		                                     at her sides come near her hands, and with "body" they went up with them
 		Skirt.inside(x, z, a, c)             true on the inner wall: for the rules of a painting
 ]]
 type Any = any
@@ -89,6 +92,27 @@ function Skirt.make(w: Any, o: Any): (Any, Any)
 			return if row < m then inside else o.colour
 		end,
 	})
+	if o.front then
+		-- Its edges come to where they shall be, the cloth between them and her sides goes along.
+		for i = 1, #shape.x do
+			local x, y, z = shape.x[i], shape.y[i], shape.z[i]
+			if z >= 0 then
+				continue
+			end
+			local old = math.deg(math.atan2(math.abs(x), -z))
+			local k = 2
+			while k < n and o.rows[k][1] > y do
+				k += 1
+			end
+			local first = math.deg(math.atan(math.tan(math.rad(o.from)) * o.rows[k][2] / o.rows[k][3]))
+			local now = math.deg(math.asin(math.min(o.front(y) / o.rows[k][3], 0.95)))
+			local new = now + (old - first) * (90 - now) / (90 - first)
+			local r = math.sqrt(x * x + z * z) * reach(new, y) / reach(old, y)
+			shape.x[i] = math.sign(x) * r * math.sin(math.rad(new))
+			shape.z[i] = -r * math.cos(math.rad(new))
+		end
+		shape:Touch()
+	end
 	local column = {}
 	for i = n, 1, -1 do
 		local r = o.rows[i]
@@ -115,6 +139,20 @@ function Skirt.bind(w: Any, top: number, hem: number, most: number?): Any
 		out[7], out[8] = left, legs * (1 - side)
 		return 4
 	end
+end
+
+local function none(): any
+	return function()
+		return 9
+	end
+end
+function Skirt.close(w: Any): Any
+	local fields = table.clone(w._fields)
+	fields.arm = none
+	-- Behind and in front it goes over softly from one leg to the other: a hem that does not tear.
+	return w.Bind.mix(w.Bind.body(fields, -1), w.Bind.body(fields, 1), function(x)
+		return soft(-0.32, 0.32, x)
+	end)
 end
 
 function Skirt.inside(x: number, z: number, a: number?, c: number?): boolean

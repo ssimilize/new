@@ -1,0 +1,4 @@
+set = "streamcat"
+
+[sheet]
+middle = [-0.17, 0.36, 0.41, -0.01]  # the cable hangs beside the legs
