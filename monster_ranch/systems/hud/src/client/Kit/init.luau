@@ -699,6 +699,7 @@ function Kit.Heart(props: any): any
 end
 
 -- A cloud of wool, whatever the stuff of the page is. Size = its width; it is as high as wide, most of it empty.
+-- Dye = { bottom, middle, top }: what it is soaked in; Empty: only a breath of it. Both may be Live.
 function Kit.Cloud(props: any): any
 	local size = props.Size or 90
 	return Make(
@@ -716,7 +717,30 @@ function Kit.Cloud(props: any): any
 						end
 				end, function()
 					return { kind = "cut", tone = "page", lift = 0.8, seed = 3 }
-				end, { Name = "Cloth" }, "fluff"),
+				end, {
+					Name = "Cloth",
+					ImageTransparency = function()
+						return if read(props.Empty) then 0.5 else 0
+					end,
+					Children = {
+						function()
+							local dye = read(props.Dye)
+							if not dye then
+								return nil
+							end
+							return Make("UIGradient", {
+								Rotation = 90,
+								Color = ColorSequence.new({
+									ColorSequenceKeypoint.new(0, dye[3]),
+									ColorSequenceKeypoint.new(0.3, dye[3]),
+									ColorSequenceKeypoint.new(0.5, dye[2]),
+									ColorSequenceKeypoint.new(0.7, dye[1]),
+									ColorSequenceKeypoint.new(1, dye[1]),
+								}),
+							})
+						end,
+					},
+				}, "fluff"),
 			},
 		})
 	)

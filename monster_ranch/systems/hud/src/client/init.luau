@@ -35,6 +35,8 @@
 	  Hud:Finger(kind, where?, wait?) -> () -> ()
 	      a finger of light shows "drag" or "tap" to somebody who does nothing. where: 0 to 3 = that silhouette,
 	      fn() -> Vector2? = pixels, nothing = where the steering thumb lies. Gone while anything moves (Finger.luau)
+	  Hud:Weather{ Made = fn() -> { [coat] = count }, Thanks = fn() -> number } -> gui, 510 by 194
+	      the last page of the book: ten clouds, those one has made are dyed (Weather.luau)
 	  Hud:Toast{ Text, Icon?, Seconds? }
 	      a woven label comes down for a moment; the same words twice are one
 ]]
@@ -51,6 +53,7 @@ local World = require(script.World) :: any
 local Finger = require(script.Finger) :: any
 local Wishes = require(script.Wishes) :: any
 local Answer = require(script.Answer) :: any
+local Weather = require(script.Weather) :: any
 local Keys = require(script.Keys) :: any
 local Roblox = require(script.Roblox) :: any
 
@@ -183,7 +186,7 @@ local function settle()
 end
 
 -- The letter of its key on a button, for who plays with a keyboard; X and the like for a pad.
-local function tag(button: any, code: Enum.KeyCode, pad: string?)
+local function tag(button: any, code: Enum.KeyCode, pad: string?, beside: boolean)
 	Make.adopt(button, {
 		function()
 			local typing = Keys.typing(Env)
@@ -194,9 +197,9 @@ local function tag(button: any, code: Enum.KeyCode, pad: string?)
 				Name = "Key",
 				Text = if typing then Keys.letter(code) else pad,
 				Raw = true,
-				Tall = 10,
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(0, 6, 1, -8),
+				Tall = if beside then 8 else 10,
+				AnchorPoint = Vector2.new(if beside then 1 else 0.5, 0.5),
+				Position = if beside then UDim2.new(0, 2, 0.5, 0) else UDim2.new(0, 6, 1, -8), -- a face stays free
 				ZIndex = 8,
 			})
 		end,
@@ -248,7 +251,7 @@ function Hud:Put(id: string, build: (any) -> any, how: any?): () -> ()
 					for name, code in Places[id].keys or {} do
 						local button = if name == "" then put.root else put.root:FindFirstChild(name, true)
 						if button then
-							tag(button, code, Places[id].pad)
+							tag(button, code, Places[id].pad, name ~= "")
 						end
 					end
 					put.root.Parent = layer
@@ -408,6 +411,10 @@ function Hud:Love(where: () -> Vector2?, done: (() -> ())?)
 			end)
 		end)
 	end)
+end
+
+function Hud:Weather(props: any): any
+	return Weather(Kit, Make, Live, props)
 end
 
 function Hud:Finger(kind: string, where: any, wait: number?): () -> ()

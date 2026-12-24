@@ -375,6 +375,36 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("dyes the clouds one has made, and tells only of those", function()
+			local c, Hud = boot()
+			local made = { golden = 2, comet = 1 }
+			local gui
+			c.kernel.Core.UI.Mount(c.playerGui.Hud, function()
+				gui = Hud:Weather({
+					Made = function()
+						return made
+					end,
+					Thanks = function()
+						return 3
+					end,
+				})
+				return gui
+			end)
+			c:Advance(1.5)
+			expect(#gui:GetChildren() >= 13).toBe(true)
+			expect(find(find(gui, "Sky_golden"), "Cloth").ImageTransparency).toBe(0)
+			expect(find(find(gui, "Sky_frost"), "Cloth").ImageTransparency).toBe(0.5)
+			expect(gui.Says.Text).toBe("Held up against the low sun")
+			c:Click(find(gui, "Sky_frost")) -- how that one is made it does not say
+			expect(gui.Says.Text).toBe("Held up against the low sun")
+			c:Click(find(gui, "Sky_comet"))
+			expect(gui.Says.Text).toBe("Kept in the air at night, three taps")
+			c.kernel.Prefs.Language("es")
+			c:Advance(0.3)
+			expect(gui.Says.Text).toBe("En el aire de noche, tres toques")
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("shows one prompt: the highest order, then the nearest; a key presses it", function()
 			local c, Hud = boot()
 			local said = {}

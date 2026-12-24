@@ -7,7 +7,6 @@ return function(s)
 		for i, land in { "toon", "plush", "foil", "moon" } do
 			s.Core.UI.Skin(land)
 			c.kernel.Prefs.Language(if i == 2 then "es" elseif i == 3 then "pt" else "en")
-			c.kernel.Prefs.LeftHanded(i % 2 == 0)
 			c.kernel.Router:Open("Hud.Settings")
 			s:Step(2)
 			s:Shot(land)

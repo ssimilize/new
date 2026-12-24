@@ -78,7 +78,7 @@ return function(env: any): any
 				Size = KEY + 16,
 				AnchorPoint = CENTRE,
 				Position = UDim2.fromScale(0.5, 0.5),
-				ZIndex = 3,
+				ZIndex = -1, -- behind the key: its letter stays readable
 			})
 			local key = Kit.Patch({
 				Name = "Key" .. code.Name,
