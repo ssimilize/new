@@ -45,6 +45,8 @@ where there is armour or fur, which nobody has tried this way yet.
 | `Pleat` | pleated skirts |
 | `Plate` | scales, golden rims, caps on the shoulders |
 | `Claw` | claws on gloves and shoes |
+| `Egg` | soft round lumps that lie on a piece: padded claws, buttons of felt, pompoms |
+| `Mech` | armour of a robot: its colours, a box with round corners |
 
 ## What went wrong before, so that it does not again
 
@@ -107,6 +109,14 @@ where there is armour or fur, which nobody has tried this way yet.
 | mothcoat | top | lanternmoth | 4 | 2518 + 2092 | measured on the grid; one open coat from neck to hem |
 | lanternbelt | bottom | lanternmoth | 3 | 2232 + 2038 | measured on the grid; the lantern swings on its own bone |
 | softwander | shoes | lanternmoth | 2 | 1348 + 1268 | measured on the grid |
+| rampagefleece | top | tinyterror | 3 | 1478 + 1458 | measured on the grid; the belly is painted, three cushions |
+| cardboardtown | bottom | tinyterror | 3 | 1930 + 1968 | measured on the grid; thirteen houses in one shape, each knows its own corners |
+| cuddlestomps | shoes | tinyterror | 2 | 1500 + 1384 | measured on the grid; pads under the sole |
+| paddedpaws | gloves | tinyterror | 2 | 776 + 776 | measured on the grid; replaces her hand |
+| cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
+| orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
+| thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |
+| bumperfists | gloves | cometunit | 3 | 848 + 884 | measured on the grid; replaces her hand |
 
 Beside their drawings: `preview/surge.jpg`, `preview/paperwind.jpg`; flying: `preview/surge_flight.jpg`,
 `preview/paperwind_flight.jpg`. Known and left: when she crouches or kneels, the hem of a tunic and the leg below it cut into

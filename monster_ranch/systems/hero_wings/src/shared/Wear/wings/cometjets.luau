@@ -11,12 +11,12 @@ local Tint = require(Build.Tint)
 
 local V = Vector3.new
 
-local JOINT = V(0.78, 2.78, 0.82)
+local JOINT = V(0.85, 2.85, 0.56)
 -- foot and end of each, standing; fly = where it points in the flight, dive = in a dive
 local JETS = {
-	{ V(0.92, 3.0, 0.92), V(2.16, 3.72, 1.6), V(0.72, -0.86, 0.62), V(0.16, -1, 0.3) },
-	{ V(0.96, 2.78, 0.96), V(2.26, 2.92, 1.74), V(0.95, -0.9, 0.1), V(0.24, -1, 0.02) },
-	{ V(0.9, 2.56, 0.92), V(1.98, 2.02, 1.58), V(0.68, -0.94, -0.42), V(0.14, -1, -0.24) },
+	{ V(0.98, 2.98, 0.62), V(2.07, 3.36, 1.16), V(0.72, -0.86, 0.62), V(0.16, -1, 0.3) },
+	{ V(1.0, 2.8, 0.64), V(2.03, 2.68, 1.2), V(0.95, -0.9, 0.1), V(0.24, -1, 0.02) },
+	{ V(0.95, 2.64, 0.62), V(1.73, 2.1, 1.12), V(0.68, -0.94, -0.42), V(0.14, -1, -0.24) },
 }
 
 return {
@@ -33,6 +33,14 @@ return {
 		local plum = if math.abs(Tint.bright(c.main) - Tint.bright(c.second)) < 0.12
 			then w.Shape.Colour.mix(c.second, c.accent, 0.6)
 			else c.second
+		-- The shade as the clothes of the set have it: cream to sand, plum to a deeper plum.
+		local function tone(colour: number): number
+			if Tint.bright(colour) > 0.7 then
+				return w.Cut.shade(colour, 0.5)
+			end
+			local r, g, b = w.Shape.Colour.split(colour)
+			return w.Shape.Colour.rgb(r * 0.78, g * 0.7, b * 0.82)
+		end
 		local chains = {}
 		for side = 1, -1, -2 do
 			local flip = V(side, 1, 1)
@@ -107,25 +115,22 @@ return {
 			return 1
 		end
 		w:Put(
-			Sweep.make({
-				path = { V(0, 2.1, 0.72), V(0, 2.55, 0.78), V(0, 3.0, 0.72) },
-				wide = { 0.22, 0.25, 0.22 },
-				deep = { 0.17, 0.2, 0.17 },
-				square = 5,
-				sides = if few then 4 else 12,
-				rings = if few then 2 else 5,
-				ends = { 0.4, 0.4 },
-				colour = c.second,
-			}),
+			w.Loft.make({
+				{ 2.15, 0.125, 0.09, 0.09, 0, 0.46, 5 },
+				{ 2.175, 0.165, 0.12, 0.12, 0, 0.46, 5 },
+				{ 2.9, 0.165, 0.12, 0.12, 0, 0.46, 5 },
+				{ 2.935, 0.125, 0.09, 0.09, 0, 0.46, 5 },
+			}, { sides = if few then 4 else 16, crisp = 100, colour = c.second }),
 			{
 				name = "mount",
 				finish = "satin",
 				bind = mount,
 				far = true,
+				tones = { tint = tone },
 				after = function(shape)
 					w.Cut.split(shape, function(x, y, z)
-						return if z > 0.75
-							then math.min(0.085 - math.abs(x), 0.31 - math.abs(y - 2.55))
+						return if z > 0.5
+							then math.min(0.074 - math.abs(x), 0.32 - math.abs(y - 2.53))
 							else -0.2
 					end, c.accent)
 				end,
@@ -133,8 +138,9 @@ return {
 		)
 		w:Put(
 			Sweep.make({
-				path = { V(0.08, 2.5, 0.68), V(0.42, 2.62, 0.78), JOINT },
-				wide = { 0.15, 0.14, 0.17 },
+				path = { V(0.06, 2.44, 0.42), V(0.42, 2.62, 0.45), JOINT + V(0, 0.03, 0) },
+				wide = { 0.21, 0.17, 0.19 },
+				deep = { 0.14, 0.15, 0.19 },
 				sides = if few then 5 else 9,
 				rings = if few then 3 else 6,
 				ends = { 1, 1 },
@@ -145,6 +151,7 @@ return {
 				pair = true,
 				finish = "satin",
 				far = true,
+				tones = { tint = tone },
 				bind = function(x, _, _, to)
 					local own = w.Bind.soft(0.25, 0.6, math.abs(x))
 					to[1], to[2], to[3], to[4] =
@@ -154,15 +161,22 @@ return {
 			}
 		)
 		w:Put(
-			w.Shape.new():Add(
-				w.Shape.ball(0.27, if few then 1 else 2):Paint(c.second),
-				CFrame.new(JOINT + V(0.04, 0, 0.06))
-			),
+			w.Shape
+				.new()
+				:Add(
+					w.Shape.ball(0.25, if few then 1 else 2):Paint(c.second),
+					CFrame.new(JOINT + V(0.02, 0.07, 0))
+				)
+				:Add(
+					w.Shape.ball(0.17, if few then 1 else 2):Paint(c.second),
+					CFrame.new(JOINT + V(0.07, -0.18, 0))
+				),
 			{
 				name = "joint",
 				pair = true,
 				finish = "satin",
 				far = true,
+				tones = { tint = tone },
 				bind = function(x, _, _, to)
 					to[1], to[2] = chains[if x > 0 then 1 else -1].bones[1], 1
 					return 1
@@ -186,7 +200,7 @@ return {
 			w:Put(
 				Sweep.make({
 					path = { foot, foot:Lerp(tip, 0.5), tip },
-					wide = { 0.075, 0.145, 0.19, 0.215, 0.215 },
+					wide = { 0.13, 0.175, 0.22, 0.26, 0.268 },
 					sides = if few then 6 else 13,
 					rings = if few then 4 else 8,
 					ends = { if few then 0 else 1, 0 },
@@ -197,6 +211,7 @@ return {
 					pair = true,
 					finish = "satin",
 					far = true,
+					tones = { tint = tone },
 					bind = on(n * 2),
 					after = function(shape)
 						-- Plum: the end, cut off aslant, and the belly.
@@ -204,7 +219,7 @@ return {
 							local p = V(math.abs(x), y, z)
 							local _, t = near(p.X, p.Y, p.Z)
 							local high = (p - foot - way * t * long):Dot(face)
-							return math.max((t - 0.68) * long + high * 1.3, -high - 0.1)
+							return math.max((t - 0.74) * long - high * 0.7, -high - 0.125)
 						end, plum)
 					end,
 				}
@@ -212,24 +227,39 @@ return {
 			w:Put(
 				Sweep.make({
 					path = { tip - way * 0.06, tip + way * 0.05 },
-					wide = { 0.225, 0.235 },
+					wide = { 0.284, 0.27 },
 					sides = if few then 6 else 13,
 					rings = 2,
 					ends = { 0, 0.12 },
 					colour = plum,
 				}),
-				{ name = "ring", pair = true, finish = "satin", bind = on(n * 2), far = true }
+				{
+					name = "ring",
+					pair = true,
+					finish = "satin",
+					bind = on(n * 2),
+					far = true,
+					tones = { tint = tone },
+					after = function(shape)
+						-- A dark edge around the light.
+						w.Cut.split(shape, function(x, y, z)
+							local p = V(math.abs(x), y, z) - tip
+							local up = p:Dot(way)
+							return if up < 0.02 then -0.2 else 0.235 - (p - way * up).Magnitude
+						end, w.ink)
+					end,
+				}
 			)
 			-- The light in the nozzle, a little dome: one sees it from the front as well.
 			w:Put(
 				Sweep.make({
-					path = { tip - way * 0.02, tip + way * 0.17 },
-					wide = { 0.185, 0.185 },
+					path = { tip - way * 0.02, tip + way * 0.2 },
+					wide = { 0.195, 0.19 },
 					sides = if few then 6 else 10,
 					rings = if few then 3 else 5,
 					ends = { 0, 1 },
 					colour = function(t)
-						return w.Shape.Colour.mix(c.glow, 0xFFFFFF, 0.55 * w.Bind.soft(0.7, 1, t))
+						return w.Shape.Colour.mix(c.glow, 0xFFFFFF, 0.4 * w.Bind.soft(0.75, 1, t))
 					end,
 				}),
 				{ name = "light", pair = true, finish = "glow", bind = on(n * 2), far = true }
@@ -237,7 +267,7 @@ return {
 			-- And what it burns: standing it is inside the tube.
 			w:Put(
 				Sweep.make({
-					path = { tip - way * 1.12, tip - way * 0.55, tip + way * 0.02 },
+					path = { tip - way * 0.95, tip - way * 0.5, tip + way * 0.02 },
 					wide = { 0.1, 0.15, 0.13, 0.065, 0 },
 					sides = if few then 5 else 9,
 					rings = if few then 3 else 7,

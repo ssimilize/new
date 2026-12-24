@@ -1,6 +1,6 @@
 --!native
 --[[
-	Dinner Plate: the thick tail of a monster made of fleece, with three round felt plates. It is stuffed too well: it wags
+	Dinner Plate: the thick tail of a monster made of fleece, with two round felt plates. It is stuffed too well: it wags
 	like one piece, comes to rest late, and every step makes it wobble. In the flight it swims.
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -10,14 +10,15 @@ local Tint = require(Build.Tint)
 local V = Vector3.new
 
 local PATH = {
-	V(0, 1.5, 0.42),
-	V(0.05, 1.16, 0.88),
-	V(0.2, 0.84, 1.38),
-	V(0.46, 0.78, 1.86),
-	V(0.72, 1.06, 2.22),
+	V(0, 1.45, 0.4),
+	V(0, 1.0, 0.88),
+	V(0, 0.67, 1.4),
+	V(0, 0.6, 1.9),
+	V(0, 0.74, 2.32),
+	V(0, 0.94, 2.58),
 }
-local WIDE = { 0.56, 0.58, 0.47, 0.34, 0.24 }
-local PLATES = { { 0.25, 0.44, 0.31 }, { 0.52, 0.35, 0.25 }, { 0.75, 0.25, 0.18 } } -- share, height, half its width
+local WIDE = { 0.48, 0.58, 0.53, 0.43, 0.32, 0.2 }
+local PLATES = { { 0.44, 0.44, 0.31 }, { 0.68, 0.36, 0.25 } } -- share, height, half its width
 
 return {
 	id = "plushtail",
@@ -29,7 +30,7 @@ return {
 	make = function(w)
 		local c, Move = w.colours, w.Move
 		Tint.paint(w)
-		local points = { PATH[1], PATH[2], PATH[3], PATH[4], PATH[5] + V(0, 0.12, 0.2) }
+		local points = { PATH[1], PATH[2], PATH[3], PATH[4], PATH[6] + V(0, 0.1, 0.12) }
 		local chain = w:Chain({
 			name = "plush",
 			kind = "own",
@@ -56,7 +57,7 @@ return {
 		local shape, line = Sweep.make({
 			path = PATH,
 			wide = WIDE,
-			deep = { 0.5, 0.56, 0.46, 0.33, 0.23 },
+			deep = { 0.48, 0.56, 0.5, 0.41, 0.31, 0.2 },
 			sides = if w.far then 8 else 14,
 			rings = if w.far then 10 else 14,
 			ends = { 0.3, 1 },
@@ -69,7 +70,7 @@ return {
 			far = true,
 			after = function(body)
 				-- The seams of the cushion, sewn round it.
-				local from, way = V(0, 0.98, 1.16), V(0, -0.5, 0.86).Unit
+				local from, way = V(0, 0.82, 1.16), V(0, -0.5, 0.86).Unit
 				local x0, y0, z0 = way.X, way.Y, way.Z
 				local d0 = from:Dot(way)
 				w.Cut.split(body, function(x, y, z)
