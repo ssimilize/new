@@ -19,33 +19,28 @@ local function hide()
 	end
 end
 
--- As big as my lights and its growing up allow.
-local function pop()
+-- How big my lights and its growing up let it be.
+local function most(): number
 	local Big = ctx:Get("Big")
 	local key = shelf.Mount:Lead()
 	local id = key and string.match(key, "^m_%-?%d+_(.+)$")
 	local holds = id and ctx:Get("Friends"):Holds(id) or 3
 	for size = holds, 1, -1 do
 		if Rules.cost(size) <= Big:Free() then
-			Big:Tap(size)
-			return
+			return size
 		end
 	end
+	return 0
 end
 
 local function look()
 	local Wild = ctx:Get("Wild")
 	local best = nil
-	if
-		Wild
-		and shelf.Mount:Lead()
-		and shelf.Size() == 0
-		and not shelf.Mount:Busy()
-		and ctx:Get("Big"):Free() > 0
-	then
+	if Wild and shelf.Mount:Lead() and shelf.Size() == 0 and not shelf.Mount:Busy() then
+		local size = most()
 		local at = shelf.Mount:Place().Position
 		for _, it in Wild:Near(at, 40) do
-			if Boo.look({ x = at.X, z = at.Z }, it) == "boo" and it.size < 2 then
+			if Boo.look({ x = at.X, z = at.Z }, it) == "boo" and it.size < size then
 				best = it
 				break
 			end
@@ -68,7 +63,9 @@ local function look()
 				end,
 				reach = Boo.reach(best),
 				order = 20,
-				fn = pop,
+				fn = function()
+					ctx:Get("Big"):Tap(most())
+				end,
 			}),
 		}
 	end

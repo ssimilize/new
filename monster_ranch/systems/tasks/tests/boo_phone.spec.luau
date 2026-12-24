@@ -1,0 +1,48 @@
+-- Boo with a real wild one: it lets a kitten come up from behind, the prompt shows, a tap makes her big, and it jumps.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Real = require("./Real")
+	local FRAME = 1 / 30
+
+	describe("Boo on a phone", function()
+		it("lets her sneak up from behind, and pays for the fright", function()
+			local server, client = table.clone(Real.SERVER), table.clone(Real.CLIENT)
+			table.insert(server, "wild")
+			table.insert(client, "wild")
+			local h = t.TestKernel.new({ systems = server })
+			local p = h:Join()
+			Real.ready(h, p)
+			local c = t.ClientHarness.new(h, p, {
+				clients = client,
+				viewport = t.Roblox.Vector2.new(568, 320),
+			})
+			c:Advance(1, FRAME)
+			local r = Real.new(h, c, p, 3)
+			local Wild = h:System("Wild")
+			local x, z = -140, 160
+			r:Go(x, z + 60)
+			c:Advance(1.5, FRAME)
+			local key = Wild:Spawn({ line = "inklet", stuff = "ink", size = 1, x = x, z = z, life = 120 })
+			expect(key ~= nil).toBe(true)
+			c:Advance(1, FRAME)
+			local before, popped = r:Stars(), false
+			for _ = 1, 60 do -- as a child does it: always walk round to its back
+				local one = Wild:Get(key)
+				r:Go(one.x + math.sin(one.r) * 12, one.z + math.cos(one.r) * 12, one.r)
+				c:Advance(0.4, FRAME)
+				if c.localPlayer.PlayerGui:FindFirstChild("Prompt", true) then
+					c:Press("E")
+					c:Advance(0.6, FRAME)
+					popped = r.Big:Size(r.Mount:Lead(p)) > 0
+				end
+				if popped then
+					break
+				end
+			end
+			expect(popped).toBe(true)
+			c:Advance(0.5, FRAME)
+			expect(r:Stars() - before).toBe(20) -- a house behind a horse: one size up
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+end

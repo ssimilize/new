@@ -13,7 +13,8 @@ local Server = {}
 
 local ctx: any
 local shelf: any
-local known: { [string]: number } = {} -- [user:key] = the game day in which it was worth something
+local known: { [string]: boolean } = {} -- [user:key] = it was worth something today
+local today = -1
 
 local function pay(player: any, it: any, size: number, at: any): number
 	local day = Rules.day(shelf.Now())
@@ -21,10 +22,14 @@ local function pay(player: any, it: any, size: number, at: any): number
 	if mine.day ~= day then
 		mine.day, mine.n = day, 0
 	end
-	if known[who] == day or mine.n >= Boo.TWICE then
+	if today ~= day then
+		today = day
+		table.clear(known)
+	end
+	if known[who] or mine.n >= Boo.TWICE then
 		return 0
 	end
-	known[who] = day
+	known[who] = true
 	mine.n += 1
 	ctx:Dirty(player, "boo")
 	local stars = Boo.stars(it, size)
