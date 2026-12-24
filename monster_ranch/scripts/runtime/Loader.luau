@@ -245,6 +245,8 @@ Loader.files, Loader.dirs = FILES, DIRS -- the scanned sources, for ClientHarnes
 -- holds the paths (from the root) of files whose environment a spec wants to change.
 Loader.Loose = {}
 local fast: { [string]: any } = {}
+-- What Luau itself gives to a file. A client has its own (its clock); the server, which runs the same file later, has these.
+local BUILTIN: { [string]: any } = { os = os, debug = debug, print = print, warn = warn }
 function Loader.chunk(path: string, env: { [string]: any }): () -> any
 	local name = Loader.chunkName(path)
 	if Loader.Loose[name] then
@@ -271,7 +273,8 @@ function Loader.chunk(path: string, env: { [string]: any }): () -> any
 	end
 	local values = {}
 	for index, key in made.names do
-		values[index] = env[key]
+		local value = env[key]
+		values[index] = if value == nil then BUILTIN[key] else value
 	end
 	local run = luau.load(made.code, { debugName = name, codegenEnabled = made.native })
 	return function()

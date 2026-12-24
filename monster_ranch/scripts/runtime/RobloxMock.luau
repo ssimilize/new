@@ -2507,6 +2507,8 @@ function World:typeof(value): string
 		return "TweenInfo"
 	elseif type(value) == "table" and getmetatable(value) == RobloxMock.RaycastParamsMeta then
 		return "RaycastParams"
+	elseif type(value) == "table" and getmetatable(value) == RobloxMock.OverlapParamsMeta then
+		return "OverlapParams"
 	end
 	if MockAssets.isContent(value) then
 		return "Content"
@@ -2517,6 +2519,7 @@ function World:typeof(value): string
 end
 
 RobloxMock.RaycastParamsMeta = {}
+RobloxMock.OverlapParamsMeta = {}
 
 -- Globals injected into every script loaded in this world.
 function World:Globals()
@@ -2608,6 +2611,17 @@ function World:Globals()
 					RespectCanCollide = false,
 					CollisionGroup = "Default",
 				}, RobloxMock.RaycastParamsMeta)
+			end,
+		},
+		OverlapParams = {
+			new = function()
+				return setmetatable({
+					FilterDescendantsInstances = {},
+					FilterType = Enum.RaycastFilterType.Exclude,
+					MaxParts = 0,
+					RespectCanCollide = false,
+					CollisionGroup = "Default",
+				}, RobloxMock.OverlapParamsMeta)
 			end,
 		},
 		warn = function(...)
