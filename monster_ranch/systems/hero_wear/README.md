@@ -2,7 +2,7 @@
 
 A piece is one file, `src/shared/Wear/<slot>/<id>.luau`, built by the game's own kit (`packages/Wear`): smooth simple forms,
 and layers drawn on them as a cartoonist does it. No Blender, no picture from the drawing: only measures leave the sheet.
-Names in Spanish and Portuguese: `src/shared/Text.luau`.
+Names in Spanish and Portuguese: `src/shared/Text.luau`. The sets of the nine lands have no drawing: their page is `design/hero/lands/<land>.md`.
 
 ## From a drawing to an outfit
 
@@ -57,6 +57,10 @@ where there is armour or fur, which nobody has tried this way yet.
 | `Marble` | cloth of stone: shade, creases, cracks mended with gold |
 | `Paw` | the paw print of the corps, the outline of fleece and its curls |
 | `Pilot` | the parts of the padded suit: seams, plates, strips of light |
+| `Fold` | things folded out of paper: flat panels, creases, a printed back |
+| `Wet` | wet ink that runs over any form, its halo and light |
+| `Jelly` | clear jelly: fluted bells, dark edge, solid lip, lights, bubbles, slices of fruit, bones that come a beat late |
+| `Clay` | kneaded forms: thumb prints with lines, rolls, stacked rings, the clock on twos |
 | `Court` | the numbers of the warm-up jacket, how it hangs, its cuff, a star with round points |
 | `Stone` | a ring of stone with chips, cracks and a tally |
 | `Dojo` | the rows of a training suit and the one bind of jacket and trousers |
@@ -263,6 +267,18 @@ where there is armour or fur, which nobody has tried this way yet.
 | cockpitboots | shoes | pilotzero | 3 | 3134 | with ink; an arrow under each sole |
 | switchgloves | gloves | pilotzero | 2 | 1256 | with ink |
 | collarring | neck | pilotzero | 2 | 1228 | with ink |
+| firstdraft | top | stillwet | 4 | 5144 | with ink; a land's set, sewn from words: a coat of folded sheets (`Build/Fold`), wet ink over one shoulder (`Build/Wet`) |
+| kneedeep | bottom | stillwet | 2 | 1148 | with ink; folded shorts, legs of ink |
+| paperboats | shoes | stillwet | 3 | 256 | with ink; a folded boat for each foot, a paw under the keel |
+| neverdry | hand | stillwet | 4 | 1672 | with ink; a dip pen, the drop at its nib has eyes |
+| fruitinside | top | wobble | 4 | 5366 | with ink; a land's set, sewn from words: a clear fluted jacket over a grape bodice (`Build/Jelly`) |
+| outofthemould | bottom | wobble | 3 | 4426 | with ink; two clear fluted rings that sag and spring |
+| squelch | shoes | wobble | 3 | 2704 | with ink; clear boots, soles are slices of lemon |
+| justataste | hand | wobble | 4 | 1778 | with ink; a spoon in which a jellyfish sleeps |
+| medals | top | byhand | 4 | 5270 | with ink; a land's set, sewn from words: a breastplate with three thumb prints (`Build/Clay`) |
+| cookiecut | bottom | byhand | 3 | 4444 | with ink; flaps with shapes cut out, legs of rolls |
+| firsttry | shoes | byhand | 3 | 2867 | with ink; five toes, one whole thumb is the sole |
+| flatout | hand | byhand | 3 | 782 | with ink; a rolling pin that prints paws |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |

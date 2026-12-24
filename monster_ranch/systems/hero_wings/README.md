@@ -78,9 +78,11 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | fullywound | Fully Wound | wings | windup | 4 | A golden key as wide as she is stands out of her back, and on each side it drives a wing of three brass wheels |
 | goodwind | Good Wind | wings | free | 2 | Two kites a side on strings that are tied to her back, with tails of bows |
 | greatbow | Tied by Two Kittens | wings | ribbonvow | 4 | One enormous satin bow on her back, tied by two tiny kittens with ears like the points of a star |
+| helpinghands | Helping Hands | wings | byhand | 4 | Two hands of clay, each as long as she is up to the neck |
 | highfive | High Five | wings | free | 3 | Two gloves as large as her head hang in the air beside her |
 | kilnheart | Kiln Heart | wings | free | 4 | A dragon that has a stove inside |
 | lanternwings | Paper Lights | wings | lanternmoth | 4 | Four moth wings built like lantern screens |
+| lateagain | Late Again | wings | wobble | 4 | A cape of clear grape jelly in five lobes, threads of light in it, a fringe of small arms along its hem |
 | lateoctober | Late October | wings | free | 3 | Eight maple leaves a side that a wind has laid into the shape of a wing |
 | longwayup | Long Way Up | wings | pawcorps | 4 | A folding ladder for whoever washes giants |
 | monarch | Long Way South | wings | free | 2 | A butterfly like stained paper |
@@ -89,6 +91,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | nearlybroken | Nearly Broken | wings | free | 4 | Seven shards of one crystal a side |
 | nightshift | Night Shift | wings | free | 2 | The wings of a bat, small, pointed and a little torn, with thumbs |
 | northernlights | Northern Lights | wings | free | 5 | A wing of light |
+| passedaround | Passed Around in Class | wings | stillwet | 4 | A paper dart as large as she is, folded out of a page of an exercise book, nose up on her back |
 | patchsails | Patchwork Sails | wings | crosswind | 4 | Two sails of an old ship on wooden spars, one crimson patch on each, thin ropes |
 | peacockfan | Peacock of Glass | wings | gemqueen | 4 | A fan of nine crystal feathers, pink and ice in turn, a cut stone at the end of each and a large one where they meet |
 | pinwheels | Pinwheels | wings | paperwind | 3 | Two paper windmills as large as her head on cords from her back |
@@ -122,14 +125,14 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | plushtail | Dinner Plate | tail | tinyterror | 3 | The thick tail of a monster made of fleece, with three round felt plates |
 | squirreltail | Nut Fund | tail | free | 3 | A squirrel's tail that is larger than any squirrel |
 | wolftail | Long Winter | tail | free | 2 | A wolf's tail, heavy and low, its under side pale, its fur in broad tufts |
-| burninghem | Burning Hem | cape | comet | 4 | A short blue cape, wide as a tent, that turns to fire at its edge |
-| laststand | Last Stand | cape | free | 2 | A long cape that has seen everything |
-| mapcoat | Map in the Lining | cape | grandvoyage | 4 | A captain without a ship |
-| nightlining | Night Lining | cape | free | 4 | A long plain cape, and nobody knows what is inside until she flies |
+| burninghem | Burning Hem | cape | comet | 4 | # selene |
+| laststand | Last Stand | cape | free | 2 | # selene |
+| mapcoat | Map in the Lining | cape | grandvoyage | 4 | # selene |
+| nightlining | Night Lining | cape | free | 4 | # selene |
 | sashend | Long Farewell | cape | moonpatrol | 3 | The wide pale sash that ties the coat and holds the sheath, with a flat knot at her left behind |
 | snowcapelet | First Snow | cape | free | 2 | A short cape round both shoulders with a thick white rim and little bobbles on it |
-| stardust | Wishes | cape | free | 5 | A cape of evening light that has no hem |
-| surprise | Peekaboo | cape | free | 3 | From outside a well-behaved cape with a small bow |
+| stardust | Wishes | cape | free | 5 | # selene |
+| surprise | Peekaboo | cape | free | 3 | # selene |
 | thousandfeathers | Thousand Feathers | cape | free | 4 | A cape of feathers in rows, every row lighter than the one above, the last ones hang over the edge |
 | flyingbook | Next Chapter | pack | moonwitch | 3 | A small open book with a silver cover that hovers beside her shoulder and turns its own pages |
 | lostluggage | Lost Luggage | pack | yellowrooms | 3 | A satchel of dark leather with a flap, two straps with brass buckles, and a rolled mat on top for whoever does not find the way out before evening |

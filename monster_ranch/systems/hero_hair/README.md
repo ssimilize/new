@@ -224,6 +224,12 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hair/rosecoil` | Rose Coiffure | gemqueen | 3 | 9324 | 1788 | built |
 | `hair/saltcurls` | Salt and Curls | crosswind | 2 | 9142 | 2202 | built |
 | `hair/tinmop` | Overwound | windup | 2 | 6834 | 1832 | built |
+| `hair/runnyink` | Runny Ink | stillwet | 4 | 8140 | 484 | built, waits for its judge |
+| `hat/newshat` | Yesterday's News | stillwet | 3 | 756 | 224 | built, waits for its judge |
+| `hair/medusacut` | Jellyfish Cut | wobble | 4 | 6794 | 953 | built, waits for its judge |
+| `hat/emergencypudding` | Emergency Pudding | wobble | 3 | 1974 | 344 | built, waits for its judge |
+| `hair/garlicpress` | Garlic Press | byhand | 3 | 4398 | 700 | built, waits for its judge |
+| `hat/potluck` | Pot Luck | byhand | 3 | 3991 | 430 | built, waits for its judge |
 
 ## Not done
 
