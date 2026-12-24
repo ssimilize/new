@@ -68,14 +68,14 @@ local function folder(harness, where, kind: string)
 	})
 end
 
-local sceneEnv: any = nil -- the globals of the scene file; they follow the world
+local sceneEnvs: { any } = {} -- the globals of the scene file and of the files beside it; they follow the world
 
 local function use(harness, server, player)
 	local world = harness.world
-	if sceneEnv then
+	for _, own in sceneEnvs do
 		for key, value in harness:_env(nil) do
 			if key ~= "require" and key ~= "print" then
-				sceneEnv[key] = value
+				own[key] = value
 			end
 		end
 	end
@@ -297,13 +297,52 @@ local function main()
 	local env = s.c:_env(nil)
 	-- luau.load copies this table; the scene hands us its own copy, so that s:Bare and s:Play can change it.
 	env.__globals = function()
-		sceneEnv = getfenv(2)
+		table.insert(sceneEnvs, getfenv(2))
 	end
-	env.require = function(target)
-		return if type(target) == "table" and not RobloxMock.isInstance(target)
-			then target
-			else s.c:require(target)
+	-- A file beside the scene, for what several scenes share: require("./name") or require("../tests/name"), in the scene's world.
+	-- They are read before the scene starts: reading makes Lune wait, and a scene that waits is one that waits for the game.
+	local texts: { [string]: string }, loaded: { [string]: any } = {}, {}
+	local function pathOf(folder: string, target: string): string
+		local path, up = string.gsub(`{folder}/{target}`, "/%./", "/"), 0
+		repeat
+			path, up = string.gsub(path, "[^/]+/%.%./", "", 1)
+		until up == 0
+		return path
 	end
+	local function folderOf(path: string): string
+		return (string.gsub(path, "/[^/]*$", ""))
+	end
+	local function read(folder: string, text: string)
+		for target in string.gmatch(text, 'require%("(%.[^"]+)"%)') do
+			local path = pathOf(folder, target)
+			if not texts[path] then
+				texts[path] = fs.readFile(path .. ".luau")
+				read(folderOf(path), texts[path])
+			end
+		end
+	end
+	local function requireFrom(folder: string)
+		return function(target)
+			if type(target) == "string" then
+				local path = pathOf(folder, target)
+				if loaded[path] == nil then
+					local own = table.clone(env)
+					own.require = requireFrom(folderOf(path))
+					loaded[path] = luau.load(
+						"__globals() " .. (texts[path] or error("the scene cannot require " .. path)),
+						{ debugName = "@" .. path, environment = own }
+					)()
+				end
+				return loaded[path]
+			end
+			return if type(target) == "table" and not RobloxMock.isInstance(target)
+				then target
+				else s.c:require(target)
+		end
+	end
+	local home = folderOf((string.gsub(FILE, "\\", "/")))
+	read(home, fs.readFile(FILE))
+	env.require = requireFrom(home)
 	env.print = function(...)
 		local parts = {}
 		for i = 1, select("#", ...) do

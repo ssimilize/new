@@ -1,0 +1,104 @@
+--[[
+	Honest scales, server. The things are bodies of the ledger ("p"); whoever stands on the right half weighs too, whoever stands on the
+	left half weighs against it.
+
+	open[task].now = { seed, want, right, keys = { key }, bird = false }
+]]
+local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
+local Big = require(game:GetService("ReplicatedStorage").Content.Big)
+local Fit = require(Shared.Fit)
+local Plan = require(Shared.Kinds.Scales)
+
+local Scales = {}
+
+local held: { [string]: number } = {} -- [task] = seconds it has been level
+
+function Scales.Open(shelf: any, place: any, seed: number): any
+	local plan = Plan.make(seed)
+	local now = { seed = seed, want = plan.want, right = 0, keys = {}, bird = false }
+	held[place.id] = 0
+	for n, row in plan.things do
+		local x, z = Fit.out(place, 6 + n * 9, 0)
+		now.keys[n] = shelf.Piece(place, n, function()
+			return { natural = row.natural, cap = 2, owner = false, may = true, x = x, z = z }
+		end)
+	end
+	now.right = Plan.weigh({ plan.things[1].natural, plan.things[2].natural, plan.things[3].natural })
+	return now
+end
+
+function Scales.Close(shelf: any, _place: any, now: any)
+	for _, key in now.keys do
+		shelf.DropPiece(key)
+	end
+end
+
+function Scales.Tick(shelf: any, place: any, now: any, seconds: number)
+	local plan, sizes = Plan.make(now.seed), {}
+	for n, key in now.keys do
+		sizes[n] = shelf.Big:Size(key)
+	end
+	local right, left = Plan.weigh(sizes), plan.want + (if now.bird then 1 else 0)
+	local near = shelf.Mount:Within(place.x, place.z, 90)
+	for _, player in near do
+		local at = shelf.Mount:Where(player)
+		local x, z = Fit.into(place, at.x, at.z)
+		if math.abs(z) < 7 and math.abs(x) > 4 and math.abs(x) < Plan.LONG then
+			local weight = Big.cost(shelf.Size(player))
+			if x > 0 then
+				right += weight
+			else
+				left += weight
+			end
+		end
+	end
+	if right ~= now.right or left ~= now.want then
+		now.right, now.want = right, left
+		held[place.id] = 0
+		shelf.Show(place.id)
+	elseif right == left and right > 0 then
+		held[place.id] += seconds
+		if held[place.id] >= Plan.HOLD then
+			held[place.id] = 0
+			if plan.bird and not now.bird then
+				now.bird = true
+				shelf.Show(place.id)
+			else
+				shelf.Solve(place.id, near)
+			end
+		end
+	end
+end
+
+-- The sum with the fewest slides.
+function Scales.Hint(shelf: any, place: any, now: any, _player: any): any
+	local plan = Plan.make(now.seed)
+	local want, best, fewest = plan.want + (if now.bird then 1 else 0), nil :: any, 9
+	for a = 0, 2 do
+		for b = 0, 2 do
+			for c = 0, 2 do
+				local sizes, slides = { a, b, c }, 0
+				for n, key in now.keys do
+					slides += if shelf.Big:Size(key) ~= sizes[n] then 1 else 0
+				end
+				if Plan.weigh(sizes) == want and slides < fewest then
+					best, fewest = sizes, slides
+				end
+			end
+		end
+	end
+	local x, z = Fit.out(place, 0, 24)
+	local hint = { x = x, z = z } :: any
+	-- first what gives lights back
+	for pass = 1, 2 do
+		for n, key in now.keys do
+			local size = shelf.Big:Size(key)
+			if not hint.key and size ~= best[n] and (pass == 2 or size > best[n]) then
+				hint.key, hint.to = key, best[n]
+			end
+		end
+	end
+	return hint
+end
+
+return Scales

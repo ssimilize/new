@@ -1,0 +1,58 @@
+--[[
+	A race through gates that each want a size (shared/Kinds/Race). One runs it alone or beside others; the server sees every gate
+	by itself.
+
+	open[task].now = { gates = { { x, z, size, turn } }, day, best = nil | { name, seconds } }       a new course every game day
+	session.now.gate = the next one
+]]
+local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
+local Config = require(Shared.Config)
+local Course = require(Shared.Kinds.Race)
+local Rules = require(Shared.Rules)
+
+local Race = {}
+
+function Race.Open(shelf: any, place: any, seed: number): any
+	return { gates = Course.make(seed, place), day = Rules.day(shelf.Now()) }
+end
+
+function Race.Begin(shelf: any, place: any, _now: any, player: any): any
+	shelf.Join(player, place, { gate = 1 })
+	return {}
+end
+
+function Race.Tick(shelf: any, place: any, now: any)
+	local anybody = false
+	for player, this in shelf.In(place.id) do
+		local gate = now.gates[this.gate]
+		local took = shelf.Now() - this.at
+		if took > Config.LOST then
+			shelf.Free(player)
+		elseif shelf.Size(player) == gate.size and shelf.Mount:Near(player, gate.x, gate.z, Config.GATE) then
+			if now.gates[this.gate + 1] then
+				this.gate += 1
+				shelf.ShowMine(player)
+				anybody = true
+			else
+				shelf.Free(player)
+				if not now.best or took < now.best.seconds then
+					now.best = { name = player.DisplayName, seconds = math.floor(took * 10 + 0.5) / 10 }
+					shelf.Show(place.id)
+				end
+				shelf.Finish(player, place.id)
+			end
+		else
+			anybody = true
+		end
+	end
+	if not anybody and now.day ~= Rules.day(shelf.Now()) then
+		shelf.Again(place.id)
+	end
+end
+
+function Race.Hint(_shelf: any, _place: any, now: any, _player: any, this: any): any
+	local gate = this and now.gates[this.gate]
+	return gate and { x = gate.x, z = gate.z, size = gate.size }
+end
+
+return Race

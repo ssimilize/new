@@ -1,8 +1,8 @@
 {
 	"id": "tasks",
 	"name": "Tasks",
-	"purpose": "One to four minutes and a size they want: mouse holes, wrong-size problems, races, herds.",
-	"lane": "tasks",
+	"purpose": "Everything one can do for half a minute to a quarter of an hour: bridges, keyholes, mouse holes, races, trails, Boo.",
+	"lane": "games",
 	"milestone": "M2",
 	"moscow": "must",
 	"depends_on": [
@@ -14,17 +14,22 @@
 		"friends"
 	],
 	"api": [
-		"Tasks:Open(land) -> { any }",
-		"Tasks:Finish(player, task) -> boolean"
+		"Tasks:Open(land) -> { row }",
+		"Tasks:Finish(player, task) -> boolean",
+		"Tasks:Place(task) -> row",
+		"Tasks:Hint(player, task?) -> hint | nil"
 	],
 	"events": [
-		"Topics Done",
-		"Actions Begin, Done"
+		"Topics Done, Opened",
+		"Actions Begin, Act, Leave",
+		"Events Solved, Oops, Boo"
 	],
 	"extension_points": [
-		"a task is a row in shared Config"
+		"a new place: a row in PLACES of shared/Config",
+		"a new wrong-size problem: a row in PROBLEMS and client/Problems/<Name>",
+		"a new kind of play: a row in KINDS and one module of the same name in server/Kinds, client/Kinds, shared/Kinds"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 1,
 		"instances": 500,

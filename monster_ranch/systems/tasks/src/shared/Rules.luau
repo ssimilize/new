@@ -1,0 +1,89 @@
+--[[
+	Tasks: pure rules, the same on both sides (the client moves scales, flowers and lamps by them before the server has said a word).
+
+	  Rules.point(point, bodies, casts) -> share 0..1, lights       how far it is; 1 = right. bodies = { { x, z, size, wild? } }
+	      casts = { { x, z, power } } that still count; x, z are studs from the middle of the problem
+	  Rules.state(problem, bodies, casts) -> right, { share }, { lights }
+	  Rules.day(now) -> game day, for what pays once a day
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Big = require(ReplicatedStorage.Content.Big)
+local Lands = require(ReplicatedStorage.Content.Lands)
+
+local Rules = {}
+
+local function near(point: any, body: any): boolean
+	local reach = point.reach + Big.SIZES[(body.size or 0) + 1].studs * 0.3 -- a big one stands on more than its middle
+	return (body.x - point.x) ^ 2 + (body.z - point.z) ^ 2 <= reach * reach
+end
+
+local function struck(point: any, casts: { any }): boolean
+	for _, cast in casts do
+		if point.power == true or table.find(point.power, cast.power) then
+			if (cast.x - point.x) ^ 2 + (cast.z - point.z) ^ 2 <= (point.reach + (cast.reach or 0)) ^ 2 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+function Rules.point(point: any, bodies: { any }, casts: { any }): (number, number)
+	local lights, wild, biggest, right, there = 0, 0, -1, false, false
+	for _, body in bodies do
+		if near(point, body) then
+			if body.wild then
+				wild += 1
+			end
+			there = true
+			lights += Big.cost(body.size)
+			biggest = math.max(biggest, body.size)
+			right = right
+				or body.size == point.size
+				or point.least ~= nil and body.size >= point.least
+				or point.most ~= nil and body.size <= point.most
+		end
+	end
+	if point.power and struck(point, casts) then
+		return 1, lights
+	elseif point.wild then
+		return math.min(1, wild / point.wild), lights
+	elseif point.lights then
+		if point.exact and lights > point.lights then
+			return 0.5, lights
+		end
+		return math.min(1, lights / point.lights), lights
+	elseif point.size then
+		return if right then 1 elseif biggest < 0 then 0 else 0.5, lights
+	elseif point.least then
+		return if right then 1 else math.max(0, biggest) / (point.least + 1), lights
+	elseif point.most then
+		return if right then 1 else 0, lights
+	elseif point.power then
+		return 0, lights
+	end
+	return if there then 1 else 0, lights
+end
+
+function Rules.state(problem: any, bodies: { any }, casts: { any }): (boolean, { number }, { number })
+	local shares, weights, right = {}, {}, true
+	for index, point in problem.points do
+		shares[index], weights[index] = Rules.point(point, bodies, casts)
+		right = right and shares[index] >= 1
+	end
+	if problem.same then
+		right = weights[1] > 0
+		for index, weight in weights do
+			right = right and weight == weights[1]
+			shares[index] = if weight > 0 then 1 else 0
+		end
+	end
+	return right, shares, weights
+end
+
+function Rules.day(now: number): number
+	return math.floor(now / Lands.DAY)
+end
+
+return Rules

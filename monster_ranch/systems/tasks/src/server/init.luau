@@ -1,38 +1,455 @@
 --[[
-	Tasks, server: a STUB. One to four minutes and a size they want: mouse holes, wrong-size problems, races, herds. Every function is there and answers with nothing; the lane that owns
-	Tasks fills them in. Rules, cheats, budget: design/wild/CONTRACTS.md. Messages: shared/Contract.luau.
+	Tasks, server: the shelf of everything one can do for half a minute to a quarter of an hour. It knows the places, whose turn it is,
+	what is solved and what that pays; how each kind is played is in Kinds/<module>.
 
-	Save      done = { [task] = day }
-	Session   now = false | { task, at }
-	Global    open = { [task] = { kind, land, x, z, till } }
-	Hears     Big.Sized, Land.Woken
+	Save      done = { [task] = game day }        paid once a game day (24 minutes); playing it for fun is always open
+	          boo = { day, n }                    wild ones startled for stars today (Boo)
+	Session   now = false | { task, kind, at, ... }      what I am in the middle of; a kind adds its own words (a race: gate)
+	Global    open = { [task] = { kind, land, x, z, seed, till = false | unix, now } }
+	              till: it is right and everybody is glad until then, then the next one happens here
+	              now: whatever its kind shows to everybody
+	Hears     Powers.Cast, Big.Sized
 
 	API
-	  Tasks:Open(land) -> { any }
-	      rows of open, with their id
-	  Tasks:Finish(player, task) -> boolean
-	      the server saw it solved: a size, a power, a place
+	  Tasks:Open(land) -> { { id, kind, land, x, z, till, needs } }     needs = the size that surely does it, nil = any
+	  Tasks:Finish(player, task) -> boolean       the server saw it solved: pays, once a game day
+	  Tasks:Place(task) -> its row in Config.PLACES
+	  Tasks:Hint(player, task?) -> nil | { key?, to?, x?, z?, size?, what?, n? }     what somebody who knows the game does next, in
+	              this order: make `key` as big as `to`, go to x z, be as big as `size`, Act { what, n }. Without task: the one she is in
+
+	Topic Done { task, kind, land, problem, paid }: problem = it was something in the wrong size
+
+	A KIND is a table of functions, all optional; `now` is open[task].now, to be changed freely and then shown with shelf.Show:
+	  Open(shelf, place, seed) -> now            a new one begins to wait here        Close(shelf, place, now)   and its time is over
+	  Begin(shelf, place, now, player) -> answer      Act(shelf, place, now, player, what, n) -> answer
+	  Tick(shelf, place, now, seconds)           five times a second while a player is within Config.LOOK
+	  Idle(shelf, place, now)                    instead of Tick while nobody is there
+	  Left(shelf, place, now, player)            she goes away in the middle of it; the shelf has freed her already
+	  Hint(shelf, place, now, player, mine)      see Tasks:Hint
+	Its shelf: Big Mount Land Friends Wild; All() -> open; Now() Fail(text) Size(player) Height(x, z) Player(user) Stuff(place) Casts(place)
+	  Join(player, place, more?, take?)  Free(player)  Mine(player)  In(task) -> { [player] = mine }  Show(task)  ShowMine(player)
+	  Piece(place, n, look) -> key, a body that belongs to the task   DropPiece(key)
+	  Oops(player, task, what)  Solve(task, players): pays them all and lets the feast begin  Finish(player, task): pays only her
+	  Again(task): another one lies here at once        Move(task, x, z): it goes on over there
+	Cheat     the server sees every solution by itself; nobody can say "done"
 ]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Rng = require(ReplicatedStorage.Packages.Rng)
+local Config = require(ReplicatedStorage.Systems.Tasks.Config)
+local Rules = require(ReplicatedStorage.Systems.Tasks.Rules)
+local Watch = require(ReplicatedStorage.Systems.Tasks.Watch)
+local Boo = require(script.Boo)
 
 local Tasks = {
 	Name = "Tasks",
 	Dependencies = { "Big", "Mount", "Land", "Bag", "Story", "Friends" },
+	OptionalDependencies = { "Wild" },
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { done = {} }
+			return { done = {}, boo = { day = 0, n = 0 } }
 		end,
 	},
 }
 
-function Tasks:Open(_land: string): { any }
-	return {}
+local ctx, Bag, Story
+local shelf: any = {}
+local kinds: { [string]: any } = {}
+local places: { [string]: any } = {} -- [task] = its row, with land
+local casts: { any } = {} -- { x, z, power, reach, till, user }
+local pieces: { [string]: (any?) -> any } = {} -- [key] = what the ledger wants to know about it
+local times: { [string]: number } = {} -- [task] = how often one began here
+
+-- ─── What the kinds are given ────────────────────────────────────────────────────────
+
+function shelf.Now(): number
+	return ctx:Exact()
 end
 
-function Tasks:Finish(_player: any, _task: string): boolean
-	return false
+function shelf.Fail(text: string)
+	ctx:Fail(text)
 end
 
-function Tasks.Init(_ctx) end
+function shelf.Player(user: number): any
+	return ctx:PlayerByUserId(user)
+end
+
+function shelf.Height(x: number, z: number): number
+	return shelf.Land:Height(x, z)
+end
+
+-- The body she rides; a kitten when nobody carries her.
+function shelf.Size(player: any): number
+	local key = shelf.Mount:Lead(player)
+	return if key then shelf.Big:Size(key) else 0
+end
+
+-- What this land is made of.
+function shelf.Stuff(place: any): string
+	return Lands.ById[place.land].stuff
+end
+
+function shelf.Mine(player: any): any
+	local session = ctx:Session(player)
+	return session and session.now or nil
+end
+
+function shelf.ShowMine(player: any)
+	ctx:DirtySession(player, "now")
+end
+
+function shelf.In(task: string): { [any]: any }
+	local list = {}
+	for _, player in ctx:Players() do
+		local this = shelf.Mine(player)
+		if this and this.task == task then
+			list[player] = this
+		end
+	end
+	return list
+end
+
+function shelf.All(): { [string]: any }
+	return ctx:Global().open
+end
+
+-- A thing that belongs to a task is a body like any other: key p_<task>_<n>_<which time>. look(player?) says what the ledger asks.
+function shelf.Piece(place: any, n: number, look: (any?) -> any): string
+	local key = `p_{place.id}_{n}_{(times[place.id] or 0) % 100}`
+	pieces[key] = look
+	return key
+end
+
+function shelf.DropPiece(key: string)
+	pieces[key] = nil
+	shelf.Big:Forget(key)
+end
+
+function shelf.Join(player: any, place: any, more: any?, take: boolean?)
+	if take and not shelf.Mount:Take(player, "task") then
+		ctx:Fail("Not just now.")
+	end
+	local this = { task = place.id, kind = place.kind, at = ctx:Exact(), taken = take == true }
+	for key, value in more or {} do
+		this[key] = value
+	end
+	ctx:Session(player).now = this
+	shelf.ShowMine(player)
+end
+
+function shelf.Free(player: any)
+	local session = ctx:Session(player)
+	local this = session and session.now
+	if this then
+		session.now = false
+		shelf.ShowMine(player)
+		if this.taken then
+			shelf.Mount:Give(player, "task")
+		end
+	end
+end
+
+function shelf.Show(task: string)
+	ctx:DirtyGlobal("open", task)
+end
+
+function shelf.Oops(player: any, task: string, what: string)
+	ctx.Net:Fire(player, "Oops", { task = task, what = what })
+end
+
+function shelf.Casts(place: any): { any }
+	local list = {}
+	for _, cast in casts do
+		table.insert(list, {
+			x = cast.x - place.x,
+			z = cast.z - place.z,
+			power = cast.power,
+			reach = cast.reach,
+			user = cast.user,
+		})
+	end
+	return list
+end
+
+function shelf.Finish(player: any, task: string): boolean
+	return Tasks:Finish(player, task)
+end
+
+function shelf.Solve(task: string, players: { any })
+	local state = ctx:Global().open[task]
+	if state.till then
+		return
+	end
+	state.till = ctx:Exact() + Config.FEAST
+	shelf.Show(task)
+	for _, player in players do
+		Tasks:Finish(player, task)
+	end
+end
+
+-- ─── What everybody else may ask ─────────────────────────────────────────────────────
+
+function Tasks:Place(task: string): any
+	return places[task]
+end
+
+local function needs(place: any): number?
+	local hint = kinds[place.kind].Hint
+	local said = place.kind ~= "race"
+		and hint
+		and hint(shelf, place, ctx:Global().open[place.id].now, { UserId = 0 })
+	return if place.kind == "hole" then 0 else said and said.size or nil
+end
+
+function Tasks:Open(land: string): { any }
+	local list = {}
+	for id, row in ctx:Global().open do
+		if row.land == land then
+			table.insert(list, {
+				id = id,
+				kind = row.kind,
+				land = land,
+				x = row.x,
+				z = row.z,
+				till = row.till,
+				needs = needs(places[id]),
+			})
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.id < b.id
+	end)
+	return list
+end
+
+function Tasks:Hint(player: any, task: string?): any
+	local this = shelf.Mine(player)
+	local place = places[if this then this.task else task or ""]
+	local hint = place and kinds[place.kind].Hint
+	return hint and hint(shelf, place, ctx:Global().open[place.id].now, player, this) or nil
+end
+
+function Tasks:Finish(player: any, task: string): boolean
+	local place = places[task]
+	local kind = place and Config.KINDS[place.kind]
+	if not kind or not ctx:Section(player) then
+		return false
+	end
+	local done, day = ctx:Section(player).done, Rules.day(ctx:Exact())
+	local pays = done[task] ~= day
+	if pays then
+		done[task] = day
+		ctx:Dirty(player, "done", task)
+		Bag:Add(player, "star", "all", kind.stars, place.kind)
+		if kind.stuff then
+			Bag:Add(player, "stuff", Lands.ById[place.land].stuff, kind.stuff, place.kind)
+		end
+		Story:AddHeart(player, place.land, kind.twelfths, place.kind)
+	end
+	if kind.memory then
+		shelf.Friends:Remember(player, kind.memory)
+	end
+	ctx.Net:Fire(player, "Solved", { task = task, kind = place.kind, stars = if pays then kind.stars else 0 })
+	ctx.Bus:Publish("Done", player, {
+		task = task,
+		kind = place.kind,
+		land = place.land,
+		problem = kind.problem == true,
+		paid = pays,
+	})
+	return true
+end
+
+-- ─── Life ────────────────────────────────────────────────────────────────────────────
+
+-- The next one happens here.
+local function open(place: any)
+	times[place.id] = (times[place.id] or 0) + 1
+	local before = ctx:Global().open[place.id]
+	if before and kinds[place.kind].Close then
+		kinds[place.kind].Close(shelf, place, before.now)
+	end
+	local seed = Rng.seed(place.id, Rules.day(ctx:Exact()), times[place.id])
+	local kind = kinds[place.kind]
+	ctx:Global().open[place.id] = {
+		kind = place.kind,
+		land = place.land,
+		x = place.x,
+		z = place.z,
+		seed = seed,
+		till = false,
+		now = if kind.Open then kind.Open(shelf, place, seed) else {},
+	}
+	shelf.Show(place.id)
+	ctx.Bus:Publish(
+		"Opened",
+		nil,
+		{ task = place.id, kind = place.kind, land = place.land, x = place.x, z = place.z }
+	)
+end
+
+local function leave(player: any)
+	local this = shelf.Mine(player)
+	if this then
+		local place = places[this.task]
+		shelf.Free(player)
+		local left = kinds[place.kind].Left
+		if left then
+			left(shelf, place, ctx:Global().open[place.id].now, player)
+		end
+	end
+end
+
+local function step(seconds: number)
+	local time = ctx:Exact()
+	for index = #casts, 1, -1 do
+		if casts[index].till <= time then
+			table.remove(casts, index)
+		end
+	end
+	local busy: { [string]: boolean } = {} -- somebody is in it, however far away she is by now
+	for _, player in ctx:Players() do
+		local this = shelf.Mine(player)
+		if this then
+			busy[this.task] = true
+		end
+	end
+	for id, place in places do
+		local state = ctx:Global().open[id]
+		local kind = Config.KINDS[place.kind]
+		if state.till then
+			if time >= state.till + (kind.rest or Config.REST) then
+				open(place)
+			end
+		elseif
+			kinds[place.kind].Tick and (busy[id] or #shelf.Mount:Within(state.x, state.z, Config.LOOK) > 0)
+		then
+			kinds[place.kind].Tick(shelf, place, state.now, seconds)
+		elseif kinds[place.kind].Idle then
+			kinds[place.kind].Idle(shelf, place, state.now)
+		end
+	end
+end
+
+-- Nobody stands in a land where nothing of some kind is left to do: whoever rests there gets up early.
+local function watch()
+	local all, time = ctx:Global().open, ctx:Exact()
+	for _, player in ctx:Players() do
+		local at = shelf.Mount:Where(player)
+		local near, asleep = {}, {}
+		for id, state in if at then all else {} do
+			if (state.x - at.x) ^ 2 + (state.z - at.z) ^ 2 <= Watch.REACH ^ 2 then
+				local kind = Config.KINDS[state.kind]
+				local row = { id = id, length = kind.length, mood = kind.mood, since = state.till or 0 }
+				if not state.till then
+					table.insert(near, row)
+				elseif time >= state.till then -- not in the middle of its feast
+					table.insert(asleep, row)
+				end
+			end
+		end
+		for _, id in Watch.wake(near, asleep) do
+			open(places[id])
+		end
+	end
+end
+
+-- It goes on somewhere else: from now on this is where one looks for it.
+function shelf.Move(task: string, x: number, z: number)
+	local state = ctx:Global().open[task]
+	state.x, state.z = x, z
+	shelf.Show(task)
+end
+
+-- The next one at once, without a feast.
+function shelf.Again(task: string)
+	open(places[task])
+end
+
+function Tasks.Init(context)
+	ctx = context
+	Bag, Story = ctx:GetSystem("Bag"), ctx:GetSystem("Story")
+	for _, name in { "Big", "Mount", "Land", "Friends", "Wild" } do
+		shelf[name] = ctx:GetSystem(name)
+	end
+	for id, row in Config.KINDS do
+		kinds[id] =
+			require(script.Kinds:FindFirstChild(row.module) or error("Tasks: no module " .. row.module))
+	end
+	shelf.Big:RegisterKind("p", {
+		Look = function(key: string, player: any?): any
+			local look = pieces[key]
+			return look and look(player)
+		end,
+	})
+	ctx:Global().open = {}
+	for land, rows in Config.PLACES do
+		for _, row in rows do
+			if row.later then
+				continue
+			end
+			local place = table.clone(row)
+			place.land = land
+			places[row.id] = place
+			open(place)
+		end
+	end
+
+	ctx.Bus:Subscribe("Powers.Cast", function(player, cast)
+		table.insert(casts, {
+			x = cast.tx,
+			z = cast.tz,
+			power = cast.power,
+			reach = if cast.shape == "ring" or cast.shape == "land" then cast.reach else 0,
+			till = ctx:Exact() + Config.CAST,
+			user = player and player.UserId,
+		})
+	end)
+
+	ctx.Net:Handle("Begin", function(player, args)
+		local place = places[args.task]
+		local kind = place and kinds[place.kind]
+		local state = place and ctx:Global().open[place.id]
+		if not kind or not kind.Begin or state.till or shelf.Mine(player) or shelf.Mount:Busy(player) then
+			ctx:Fail("Not just now.")
+		elseif not shelf.Mount:Near(player, place.x, place.z, Config.NEAR + (place.wide or 0) / 2) then
+			ctx:Fail("Go a little nearer.")
+		end
+		return kind.Begin(shelf, place, state.now, player)
+	end)
+	ctx.Net:Handle("Act", function(player, args)
+		local place = places[args.task]
+		local kind = place and kinds[place.kind]
+		local state = place and ctx:Global().open[place.id]
+		if not kind or not kind.Act or state.till then
+			ctx:Fail("Not just now.")
+		end
+		return kind.Act(shelf, place, state.now, player, args.what, args.n)
+	end)
+	ctx.Net:Handle("Leave", function(player)
+		leave(player)
+	end)
+
+	Boo.Init(ctx, shelf)
+
+	local last = ctx:Exact()
+	ctx:Every(Config.STEP, function()
+		local now = ctx:Exact()
+		step(math.min(1, now - last)) -- a slow server lets nobody wait longer
+		last = now
+	end)
+	ctx:Every(Watch.EVERY, watch)
+end
+
+function Tasks.PlayerAdded(player)
+	ctx:Session(player).now = false
+	shelf.ShowMine(player)
+end
+
+function Tasks.PlayerRemoving(player)
+	leave(player)
+end
 
 return Tasks
