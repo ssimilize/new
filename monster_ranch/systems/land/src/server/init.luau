@@ -17,6 +17,7 @@ local Lands = require(ReplicatedStorage.Content.Lands)
 local Air = require(ReplicatedStorage.Systems.Land.Air)
 local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
+local Things = require(ReplicatedStorage.Systems.Land.Things)
 local Writer = require(script.Writer)
 
 local Land = { Name = "Land", Dependencies = { "Big" } }
@@ -139,9 +140,21 @@ function Land.Start()
 		ready = true
 		return
 	end
-	task.spawn(Writer.world, terrain, function()
-		ready = true
-		workspace:SetAttribute("LandReady", true)
+	task.spawn(function()
+		Writer.world(terrain, function()
+			ready = true
+			workspace:SetAttribute("LandReady", true)
+		end)
+		-- What stands in each land, read a little at a time: whoever asks first would wait for a tenth of a second otherwise.
+		local began = os.clock()
+		for _, land in Lands.List do
+			Things.of(land.id, function()
+				if os.clock() - began > Config.BUDGET / 4 then
+					task.wait()
+					began = os.clock()
+				end
+			end)
+		end
 	end)
 end
 

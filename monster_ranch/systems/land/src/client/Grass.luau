@@ -6,6 +6,7 @@
 	one comes back. How coarse the cells are depends on how high the eye is over the ground: small ones stand in a forest.
 
 		Grass.new(ctx) -> grass      grass:Step(eye)      grass:Count() -> tufts that stand      grass:Destroy()
+		grass:Again(x, z, r)         something was built there, or taken away (Roof)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +14,8 @@ local Lands = require(ReplicatedStorage.Content.Lands)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Palette = require(ReplicatedStorage.Systems.Land.Palette)
+local Spots = require(ReplicatedStorage.Systems.Land.Spots)
+local Roof = require(script.Parent.Roof)
 
 local floor, noise = math.floor, math.noise
 
@@ -47,6 +50,10 @@ local TINY: { [string]: { any } } = {
 	moon = { { "moon/rock", 0.05, 0.25 }, { "moon/star", 0.02, 0.5 } },
 }
 local PUT = 0.0008 -- seconds a frame
+local MOWN = 6 -- studs beside a road and around a mouse hole in which nothing is higher than a kitten sees over
+local OVER = 4 -- so high it may be there
+local HIGH = { tuft_tall = 7.4, blades = 12 } -- how tall a tuft is at scale 1; the others:
+local TUFT = 3.6
 local HOME = 54 -- studs around a site where nothing of this grows
 
 local Grass = {}
@@ -68,6 +75,16 @@ local function clear(self: any)
 	table.clear(self._slots)
 	table.clear(self._todo)
 	self._count = 0
+end
+
+-- At the door of a mouse?
+local function beside(id: string, x: number, z: number): boolean
+	for _, hole in Spots.of(id, "hole") do
+		if (hole.x - x) ^ 2 + (hole.z - z) ^ 2 < (hole.r + MOWN) ^ 2 then
+			return true
+		end
+	end
+	return false
 end
 
 -- What grows in this cell? Recipe and place, or nil.
@@ -101,8 +118,8 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 	end
 	local id = Ground.At(x, z)
 	local look = Palette.Of[id]
-	local h, road = Ground.Fine(x, z)
-	if road > 0 or h < 1.5 or Ground.Top(x, z) then
+	local h, road, edge = Ground.Fine(x, z)
+	if road > 0 or h < 1.5 or Ground.Top(x, z) or Roof.floor(x, z) then
 		return nil
 	end
 	local slot = Ground.Look(x, z, h, Ground.Slope(x, z), road)
@@ -120,7 +137,8 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 		return tiny[1], CFrame.new(x, h, z) * CFrame.Angles(0, a * 6.28, 0), tiny[3] * (0.75 + 0.5 * d)
 	end
 	local name = id .. "/tuft"
-	if id == "toon" and step.cell < 5 and (x - TALL.X) ^ 2 + (z - TALL.Z) ^ 2 < 82 * 82 then -- the jungle, only for a kitten
+	local mown = step.cell < 5 and (edge < MOWN or beside(id, x, z))
+	if id == "toon" and step.cell < 5 and not mown and (x - TALL.X) ^ 2 + (z - TALL.Z) ^ 2 < 82 * 82 then -- the jungle, only for a kitten
 		return "toon/blades", CFrame.new(x, h, z) * CFrame.Angles(0, a * 6.28, 0), 0.75 + 0.5 * d
 	end
 	if id == "toon" then
@@ -139,6 +157,9 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 		end
 	end
 	local scale = step.low + (step.high - step.low) * d * d
+	if mown then
+		scale = math.min(scale, OVER / (HIGH[string.match(name, "/(.+)$")] or TUFT))
+	end
 	return name, CFrame.new(x, Ground.Height(x, z), z) * CFrame.Angles(0, a * 6.28, 0), scale
 end
 
@@ -205,6 +226,19 @@ function Grass:Step(eye: Vector3)
 		local slot = table.remove(todo) :: any
 		slot.waits = nil
 		place(self, slot, step)
+	end
+end
+
+function Grass:Again(x: number, z: number, r: number)
+	local step = STEPS[self._step]
+	for _, slot in self._slots do
+		if
+			not slot.waits
+			and ((slot.gx + 0.5) * step.cell - x) ^ 2 + ((slot.gz + 0.5) * step.cell - z) ^ 2 < (r + step.cell) ^ 2
+		then
+			slot.waits = true
+			table.insert(self._todo, slot)
+		end
 	end
 end
 

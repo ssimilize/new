@@ -59,13 +59,12 @@ at cloud 232,-232 up240 x1.1 turn140 bob2.5
 
 line sheep 11 30,-462 96,-462 horse x0.45 turn90 breathe0.03
 line sheep 11 30,-442 96,-442 horse x0.45 turn90 breathe0.03
-at string 30,-452 up27 turn90 x4.2
-ring food_button 5 122,-452 10 kitten x2 pitch-90
-ring food_button 9 122,-452 22 kitten x1.7 pitch-90
+at rope 30,-452 up32.5 turn90 x1.4
+on rope 0,0,34
+on rope 0,0,68
+on rope_end 0,0,102 pitch-80 x1.1
+at button_pond 122,-452
 
-at cat -200,-468 up48 turn10 far breathe0.02
-at yarn -100,-455 x12 turn30
-at paw -42,-458 up48 turn-10 sway3
 line tangle 44 -122,-430 -176,-330 -206,-292 x0.35
 line tangle 44 -238,-236 -300,-175 -332,-55 -326,95 -292,225 -285,244 x0.35
 line tangle 44 -270,296 -250,336 x0.35
@@ -140,12 +139,12 @@ on bear_arm -52,-6,-20 turn-34 roll180 x1.1
 at decor_pillow 366,340 horse x5 turn55
 at decor_music_bear 322,344 horse x1.6 turn-100
 
-at string -468,176 up27 turn90 x0.7
-at food_button -443,176 kitten x1.4
-at string -500,210 up27 x1.3
-at food_button -500,258 kitten x2
-at string -500,142 up27 turn180 x2.2
-at food_button -500,62 horse x3
+at cord_thread -468,176 up27 turn90 x0.5
+on cord_ring 0,0,34 x0.8
+at cord_lace -500,210 up27 x1.1
+on cord_ring 0,0,34 x1.6
+at rope -500,142 up28 turn180 x1.6
+on rope_end 0,0,34 pitch-80
 at cloud -494,170 up30 x0.1 bob1
 
 at shadow -562,-566 turn45 breathe0.02
@@ -154,14 +153,14 @@ at string -522,-526 up122 pitch90 x3.2 sway4
 at star -522,-526 up8 horse x2.4 spin0.1 bob1
 at bunny -512,-544 kitten x0.2 turn45 breathe0.05
 
-at lamp 540,-60 up72 x0.65 bob1.5
-at lamp 200,-264 up72 x0.65 turn20 bob1.5
-at lamp -96,-266 up72 x0.65 bob1.5
-at lamp -400,-120 up72 x0.65 turn90 bob1.5
-at lamp -400,120 up72 x0.65 turn90 bob1.5
-at lamp -104,272 up72 x0.65 bob1.5
-at lamp 204,266 up72 x0.65 turn-20 bob1.5
-at lamp 0,-430 up72 x0.65 turn90 bob1.5
+at lamp 540,-60 up72 hill x0.65 bob1.5
+at lamp 200,-264 up72 hill x0.65 turn20 bob1.5
+at lamp -96,-266 up72 hill x0.65 bob1.5
+at lamp -400,-120 up72 hill x0.65 turn90 bob1.5
+at lamp -400,120 up72 hill x0.65 turn90 bob1.5
+at lamp -104,272 up72 hill x0.65 bob1.5
+at lamp 204,266 up72 hill x0.65 turn-20 bob1.5
+at lamp 0,-430 up72 hill x0.65 turn90 bob1.5
 
 at cloud 262,-216 house x0.7 y10 bob1.5
 at cloud -272,-194 house x0.8 y9 bob1.5
@@ -279,6 +278,10 @@ line tree 54 324,400 324,520 house x0.9-1.3 sway2
 line tree 54 -540,-190 -540,-112 house x1-1.3 sway2
 line tree 56 270,-108 430,-108 house x0.8-1.2 sway2
 line tree 56 270,108 380,108 house x0.8-1.2 sway2
+at bunny -36,-392 house x2.2 turn70 breathe0.04
+at pincushion -38,-560 house x1.7 turn-60 breathe0.03
+at elephant -38,420 house x1.8 turn70 breathe0.03
+
 
 strew flowers 10 0,0 610 kitten x0.22-0.33 sway3
 strew food_button 6 0,0 600 kitten x1.1-1.9

@@ -33,6 +33,7 @@ local Decor = require(ReplicatedStorage.Content.Decor)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Dog = require(script.Parent.Dog)
+local Fold = require(script.Parent.Fold)
 local Ground = require(script.Parent.Ground)
 local Sizes = require(script.Parent.Sizes)
 local Spots = require(script.Parent.Spots)
@@ -184,10 +185,11 @@ local function build(id: string, rest: () -> (), other: string?): any
 		for i = 2, #toy.parts do
 			local part = toy.parts[i]
 			local scale = (part[8] or 1) * row.scale
+			local recipe = world .. "/decor_" .. part[1]
 			local own: any = {
 				key = false,
 				natural = false,
-				recipe = world .. "/decor_" .. part[1],
+				recipe = recipe,
 				land = id,
 				on = row,
 				dx = (part[2] or 0) - bx,
@@ -200,8 +202,8 @@ local function build(id: string, rest: () -> (), other: string?): any
 				roll = rad(part[7] or 0),
 				toy = true,
 				scale = scale,
-				wide = row.wide,
-				tall = row.tall,
+				wide = if Sizes[recipe] then max(Sizes[recipe][1], Sizes[recipe][3]) * scale else row.wide,
+				tall = if Sizes[recipe] then Sizes[recipe][2] * scale else row.tall,
 				foot = 0,
 				far = row.far,
 				colour = part.colour
@@ -368,7 +370,12 @@ end
 
 local function nothing() end
 
+local FOLDED = { all = {}, keyed = {}, gone = {} } -- a land that is not open yet (shared/Fold)
+
 local function get(id: string, rest: (() -> ())?): any
+	if not Lands.open(id) then
+		return FOLDED
+	end
 	if not made[id] then
 		if rest then -- most of the time goes into the ground under it: square by square
 			local home = Lands.ById[id]
@@ -400,12 +407,117 @@ function Things.keyed(id: string): { [number]: any }
 	return get(id).keyed
 end
 
+-- The hem of the lands that are not open yet (shared/Fold): stitches along the first roll, at each gate a needle as tall as a house with
+-- its thread, whose loop lies before the gate, a button that holds the cloth down; behind it the cloud, and somebody who looks out of it.
+local THREAD = {
+	painted = Color3.fromRGB(255, 111, 168),
+	fluff = Color3.fromRGB(104, 172, 246),
+	clay = Color3.fromRGB(255, 240, 216),
+	foil = Color3.fromRGB(255, 92, 200),
+	film = Color3.fromRGB(240, 72, 62),
+	moon = Color3.fromRGB(255, 219, 106),
+}
+-- At a seam: along it, studs behind it, height of its foot.
+local PEEKS: { [string]: { { any } } } = {
+	toon_painted = { { "painted/rabbit_sketch", -250, 232, 48 }, { "painted/owl_sketch", 330, 210, 52 } },
+	fluff_toon = { { "fluff/llama_curlers", 270, 236, 20 } },
+	foil_plush = { { "foil/wheel", -210, 260, -6 } },
+	plush_clay = { { "clay/hand", 190, 250, -30 } },
+	clay_jelly = { { "clay/mound_3", -200, 250, 0 } },
+	jelly_film = { { "film/house_clock", -230, 236, 62 } },
+}
+local function hem(add: (...any) -> (), list: { any })
+	local function up(y: number, flat: boolean?)
+		local row = list[#list]
+		row.up, row.far, row.flat = y, true, flat
+		return row
+	end
+	for _, seam in Lands.SEAMS do
+		local a, b = Lands.open(seam.a), Lands.open(seam.b)
+		if a == b then
+			continue
+		end
+		local shut = if a then seam.b else seam.a
+		local out = if a then 1 else -1 -- the way into the cloud: south or east, or back
+		local ox, oz = if seam.along == "z" then out else 0, if seam.along == "x" then out else 0
+		local r = math.atan2(-ox, -oz) -- fronts look at the open land
+		local rx, rz = cos(r), -sin(r) -- and this is their right
+		local function put(
+			recipe: string,
+			along: number,
+			deep: number,
+			turn: number,
+			wide: number,
+			tall: number,
+			scale: number
+		)
+			add(
+				recipe,
+				shut,
+				seam.x + ox * deep + rx * along,
+				seam.z + oz * deep + rz * along,
+				r + turn,
+				wide,
+				tall,
+				scale
+			)
+		end
+		for along = -616, 616, 44 do
+			if along == 44 or along == 88 then
+				continue -- the needle
+			end
+			local best, deep = -1, Fold.CREST
+			for d = Fold.CREST - 12, Fold.CREST + 12, 3 do
+				local h = Ground.Floor(seam.x + ox * d + rx * along, seam.z + oz * d + rz * along)
+				if h > best then
+					best, deep = h, d
+				end
+			end
+			put("toon/fold_stitch", along, deep, 0.24 * math.noise(along / 30, seam.x, seam.z), 26, 5, 1.1)
+			list[#list].up, list[#list].colour = best + 0.4, THREAD[shut]
+		end
+		local crest = Fold.BASE + Fold.TOP
+		put("toon/fold_needle", 66, Fold.CREST, 0, 20, 90, 1)
+		up(crest)
+		put("toon/fold_thread", 66, Fold.CREST, 0, 90, 100, 1)
+		up(crest).colour = THREAD[shut]
+		put("toon/button", -76, Fold.CREST - 20, 0, 46, 12, 0.9)
+		up(Fold.BASE + Fold.TOP * 0.72).pitch = rad(48)
+		for _, one in PEEKS[seam.id] or {} do
+			local size = Sizes[one[1]]
+			put(one[1], one[2], one[3], 0, max(size[1], size[3]), size[2], 1)
+			up(one[4])
+		end
+	end
+	-- Balls of cloud over the whole of it, small ones at the hem, where one sees them from near.
+	local n = 0
+	for _, land in Lands.List do
+		for i = 0, if Lands.open(land.id) then -1 else 99 do
+			local rng = Rng.new(Rng.seed("fold cloud", land.id, i))
+			local x = land.x + ((i % 10 + rng:Float(0.1, 0.9)) / 10 - 0.5) * Lands.SIDE
+			local z = land.z + ((i // 10 + rng:Float(0.1, 0.9)) / 10 - 0.5) * Lands.SIDE
+			local d = Fold.depth(x, z)
+			if d < Fold.CLOUD + 26 or d > 420 and i % 3 > 0 then
+				continue
+			end
+			n += 1
+			local scale = if d > 420 then rng:Float(18, 26) else rng:Float(9, 15)
+			add("toon/cloud_far_" .. n % 2 + 1, land.id, x, z, rng:Float(0, 6.28), 10, 4, scale)
+			up(Fold.BASE + rng:Float(26, 44), true)
+		end
+	end
+end
+
 -- What holds the lands together (Kit/seam): the thread over every seam, except where a road crosses, a button at the four
 -- corners inside the map, and the clouds around it. Rows as above, without a key; `land` is the one north or west of it.
-local sewn: { any }?
+local sewn: { [string]: { any } } = {} -- by the lands that are open
 function Things.seams(): { any }
-	if sewn then
-		return sewn
+	local open = ""
+	for _, land in Lands.List do
+		open ..= if Lands.open(land.id) then land.id else "-"
+	end
+	if sewn[open] then
+		return sewn[open]
 	end
 	local list = {}
 	local function add(
@@ -432,6 +544,9 @@ function Things.seams(): { any }
 		table.insert(list, row)
 	end
 	for _, seam in Lands.SEAMS do
+		if not (Lands.open(seam.a) and Lands.open(seam.b)) then
+			continue
+		end
 		local n = 0
 		for along = -EVERY * 28, EVERY * 28, EVERY do
 			n += 1
@@ -469,11 +584,12 @@ function Things.seams(): { any }
 	-- A bath at every place for one (content/lands), as soon as its land has the recipe.
 	for _, land in Lands.List do
 		local size = Sizes[land.id .. "/bath"]
-		for _, spot in if size then Spots.of(land.id, "bath") else {} do
+		for _, spot in if size and Lands.open(land.id) then Spots.of(land.id, "bath") else {} do
 			local ax, az = land.x - spot.x, land.z - spot.z -- its front looks to the middle of the land
 			add(land.id .. "/bath", land.id, spot.x, spot.z, math.atan2(ax, az), size[1], size[2], 1)
 		end
 	end
+	hem(add, list)
 	-- Below the hanging edge lie the clouds one looks over from a hill: a ring of them, two deep.
 	local count = 40
 	for i = 0, count * 2 - 1 do
@@ -486,6 +602,9 @@ function Things.seams(): { any }
 		local x = if side == 0 then at elseif side == 1 then off elseif side == 2 then -at else -off
 		local z = if side == 0 then -off elseif side == 1 then at elseif side == 2 then off else -at
 		local scale = rng:Float(24, 40) * (if outer then 1.5 else 1)
+		if not Lands.open(Ground.At(x, z)) then -- the land itself is a cloud
+			continue
+		end
 		add("toon/cloud_far_" .. i % 2 + 1, "toon", x, z, rng:Float(0, 6.28), 10, 4, scale)
 		local row = list[#list]
 		row.up, row.far, row.flat = rng:Float(-130, -60) - (if outer then 70 else 0), true, true
@@ -507,7 +626,7 @@ function Things.seams(): { any }
 		local row = list[#list]
 		row.up, row.far, row.flat = rng:Float(330, 460), true, true
 	end
-	sewn = list
+	sewn[open] = list
 	return list
 end
 

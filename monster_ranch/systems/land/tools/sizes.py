@@ -18,6 +18,10 @@ for path in (LAND / "Rows").glob("*.luau"):
         for name in names.split(","):
             used.add(name if "/" in name else f"{'toon' if path.stem == 'homes' else path.stem}/{name}")
 used |= {name for name in sizes if name.endswith("/bath")}  # they stand at the Spots (shared/Things.seams), not in rows
+toys = (ROOT / "content/Decor.luau").read_text(encoding="utf8")  # the other parts of a toy come with it (shared/Things.whole)
+parts = {name for name in sizes if "/decor_" in name and f'"{name.split("/decor_")[1]}"' in toys}
+used |= parts
+used |= {name for name in sizes if name.startswith("plush/cord") or name.startswith("plush/rope")}  # the lane of Plush Hills hangs them up
 missing = sorted(name for name in used if name not in sizes)
 rows = "".join(f'\t["{name}"] = {{ {", ".join(f"{v:g}" for v in sizes[name])} }},\n' for name in sorted(used) if name in sizes)
 (LAND / "Sizes.luau").write_text(

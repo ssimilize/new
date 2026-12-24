@@ -3,13 +3,13 @@
 -- world_jelly, drawn lying: her face and her arms are turned by pitch-90.
 --
 -- The rows, group by group (empty lines between them):
---   medusa        the face, mouth to the north, her bubble of gum, the bear on her brow; 11 arms and 4 ribbons on the water,
+--   medusa        the face, mouth to the north (her bubble of gum: system jelly), the bear on her brow; 11 arms and 4 ribbons on the water,
 --                 none before her mouth, over Aunt Pancake or in the shallows
 --   steps         five gumdrops half sunk, the star over the last, the gate behind
 --   heads         frog, hippo, axolotl, puffer: plate, mould, what is inside, the head; each looks at the middle
 --   bridge        two spoons carry the ring road over the strait, five ribs across it
 --   bay           the whale and her calves, the duck stuck in the strait with three cushions before it, the tub with the sea
---   cake          four slices with tops at 30, 60, 95 and 140, the cow on the highest
+--   cake          four slices with tops at 30, 60, 95 and 140; the cow on the highest is drawn by system jelly
 --   candy         the forest of lamps, one great lolly as its lighthouse
 --   tubs          six nests around the bath, three tubs with a glad bear and a duck each
 --   pudding       he trembles; the last spoon, handle up
@@ -23,7 +23,6 @@
 --   strew         everywhere first, then what only one quarter has
 return [[
 at bell 0,0 up12 turn180 pitch-90 far
-at gum 0,-91 up44 x0.8 bob1.5 breathe0.05
 at gummy 0,-14 up50 horse x0.15 turn180 breathe0.05
 ring tentacle 5 0,0 122 out pitch-90 up1 from40 to130 bob0.4
 ring tentacle 3 0,0 122 out pitch-90 up1 from182 to240 bob0.4
@@ -86,9 +85,15 @@ at isle_cake 235,-165 up25 house bob1.5 far
 at isle_cake 190,-120 up55 house turn90 bob1.5 far
 at isle_cake 145,-165 up90 house turn180 bob1.5 far
 at isle_cake 190,-210 up135 house turn270 bob1.5 far
-on cow 0,34,0
 
 ring cane 14 520,170 78 house x0.8-1.15 sway3 from245 to565
+at lolly 288,214 house x1.7 turn200 sway1
+at gummy -214,284 house x0.55 turn140 breathe0.04
+at gummy_glad -304,-196 house x0.6 turn90 breathe0.05
+at pudding 72,-366 house x0.32 turn0 breathe0.05
+at cane 346,-150 house x2 turn-60 sway1
+at cherry 480,34 house x1.9 turn20 sway2
+
 at lolly 548,204 hill x3.2 turn250 sway1 far
 strew lolly,cherry 17 520,170 72 horse x0.35-0.55 sway3
 

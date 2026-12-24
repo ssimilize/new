@@ -1,6 +1,20 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Lands = t.Content("Lands")
+	-- With all nine lands open; in the game only some are (Lands.FIRST), and the others lie folded.
+	local function nine(fn)
+		return function()
+			local Ground = t.Shared("Land", "Ground")
+			Lands.choose()
+			Ground.Forget()
+			local ok, why = pcall(fn)
+			Lands.choose(Lands.FIRST)
+			Ground.Forget()
+			if not ok then
+				error(why, 0)
+			end
+		end
+	end
 	local KINDS = {
 		"bath",
 		"hill",
@@ -48,16 +62,21 @@ return function(t)
 			expect(math.abs(a - Ground.Fine(102, 302)) < 0.02).toBe(true)
 		end)
 
-		it("has no step between two lands: everywhere on a seam both sides meet", function()
-			for _, seam in Lands.SEAMS do
-				for along = -600, 600, 40 do
-					local x = seam.x + (if seam.along == "x" then along else 0)
-					local z = seam.z + (if seam.along == "z" then along else 0)
-					local dx, dz = if seam.along == "z" then 2 else 0, if seam.along == "x" then 2 else 0
-					expect(math.abs(Ground.Fine(x - dx, z - dz) - Ground.Fine(x + dx, z + dz)) < 5).toBe(true)
+		it(
+			"has no step between two lands: everywhere on a seam both sides meet",
+			nine(function()
+				for _, seam in Lands.SEAMS do
+					for along = -600, 600, 40 do
+						local x = seam.x + (if seam.along == "x" then along else 0)
+						local z = seam.z + (if seam.along == "z" then along else 0)
+						local dx, dz = if seam.along == "z" then 2 else 0, if seam.along == "x" then 2 else 0
+						expect(math.abs(Ground.Fine(x - dx, z - dz) - Ground.Fine(x + dx, z + dz)) < 5).toBe(
+							true
+						)
+					end
 				end
-			end
-		end)
+			end)
+		)
 
 		it("carries what lies on it: a top counts for feet, not for the terrain", function()
 			Ground.RegisterTop("test", function(x, z)
@@ -68,21 +87,24 @@ return function(t)
 			expect(Ground.Top(5020, 0)).toBeNil()
 		end)
 
-		it("gives every place a look that the palette knows", function()
-			local Palette = t.Shared("Land", "Palette")
-			local rng = t.Package("Rng").new(7)
-			for _ = 1, 400 do
-				local x, z = rng:Float(-1950, 1950), rng:Float(-1950, 1950)
-				local h, road = Ground.Fine(x, z)
-				expect(Palette.Slots[Ground.Look(x, z, h, Ground.Slope(x, z), road)] ~= nil).toBe(true)
-			end
-			local count = 0
-			for slot in Palette.Slots do
-				count += 1
-				expect(slot >= 23 and slot <= 63).toBe(true)
-			end
-			expect(count <= 41).toBe(true)
-		end)
+		it(
+			"gives every place a look that the palette knows",
+			nine(function()
+				local Palette = t.Shared("Land", "Palette")
+				local rng = t.Package("Rng").new(7)
+				for _ = 1, 400 do
+					local x, z = rng:Float(-1950, 1950), rng:Float(-1950, 1950)
+					local h, road = Ground.Fine(x, z)
+					expect(Palette.Slots[Ground.Look(x, z, h, Ground.Slope(x, z), road)] ~= nil).toBe(true)
+				end
+				local count = 0
+				for slot in Palette.Slots do
+					count += 1
+					expect(slot >= 23 and slot <= 63).toBe(true)
+				end
+				expect(count <= 41).toBe(true)
+			end)
+		)
 	end)
 
 	describe("Drawn", function()
@@ -125,51 +147,57 @@ return function(t)
 			end
 		)
 
-		it("agrees with the terrain: where the ground has the colour of a road, one is drawn", function()
-			local Ground = t.Shared("Land", "Ground")
-			local wrong = {}
-			for _, land in Lands.List do
-				for x = -590, 590, 59 do
-					for z = -590, 590, 59 do
-						local wx, wz = land.x + x, land.z + z
-						local h, road, edge = Ground.Fine(wx, wz)
-						local drawn = false
-						Ground.Draw(wx, wz, h, 0, edge, function(key, value)
-							drawn = drawn or (key == 500 and value > 0)
-						end)
-						if road > 0.95 and not drawn then
-							table.insert(wrong, land.id .. " " .. x .. "," .. z)
+		it(
+			"agrees with the terrain: where the ground has the colour of a road, one is drawn",
+			nine(function()
+				local Ground = t.Shared("Land", "Ground")
+				local wrong = {}
+				for _, land in Lands.List do
+					for x = -590, 590, 59 do
+						for z = -590, 590, 59 do
+							local wx, wz = land.x + x, land.z + z
+							local h, road, edge = Ground.Fine(wx, wz)
+							local drawn = false
+							Ground.Draw(wx, wz, h, 0, edge, function(key, value)
+								drawn = drawn or (key == 500 and value > 0)
+							end)
+							if road > 0.95 and not drawn then
+								table.insert(wrong, land.id .. " " .. x .. "," .. z)
+							end
 						end
 					end
 				end
-			end
-			expect(wrong).toEqual({})
-		end)
+				expect(wrong).toEqual({})
+			end)
+		)
 	end)
 
 	describe("Things", function()
-		it("puts the same things in the same places every time, each in its own land", function()
-			local Things, Ground = t.Shared("Land", "Things"), t.Shared("Land", "Ground")
-			for _, land in Lands.List do
-				local numbers = {}
-				for _, row in Things.of(land.id) do
-					expect(Ground.At(row.x, row.z)).toBe(land.id)
-					if row.key then
-						expect(numbers[row.key]).toBeNil()
-						numbers[row.key] = true
-						expect(Things.get(row.key) == row).toBe(true)
+		it(
+			"puts the same things in the same places every time, each in its own land",
+			nine(function()
+				local Things, Ground = t.Shared("Land", "Things"), t.Shared("Land", "Ground")
+				for _, land in Lands.List do
+					local numbers = {}
+					for _, row in Things.of(land.id) do
+						expect(Ground.At(row.x, row.z)).toBe(land.id)
+						if row.key then
+							expect(numbers[row.key]).toBeNil()
+							numbers[row.key] = true
+							expect(Things.get(row.key) == row).toBe(true)
+						end
+					end
+					for _, kind in KINDS do
+						for _, spot in Things and t.Shared("Land", "Spots").of(land.id, kind) do
+							expect(Ground.At(spot.x, spot.z)).toBe(land.id)
+						end
 					end
 				end
-				for _, kind in KINDS do
-					for _, spot in Things and t.Shared("Land", "Spots").of(land.id, kind) do
-						expect(Ground.At(spot.x, spot.z)).toBe(land.id)
-					end
-				end
-			end
-			expect(Things.get("t_nowhere_1")).toBeNil()
-			expect(Things.get("t_toon_4000")).toBeNil()
-			expect(Things.get("w_12")).toBeNil()
-		end)
+				expect(Things.get("t_nowhere_1")).toBeNil()
+				expect(Things.get("t_toon_4000")).toBeNil()
+				expect(Things.get("w_12")).toBeNil()
+			end)
+		)
 
 		it("fills Toon Meadows with things of all four sizes", function()
 			local Things = t.Shared("Land", "Things")
@@ -271,53 +299,64 @@ return function(t)
 			end
 		end)
 
-		it("has level, dry, empty ground for every ranch that walks", function()
-			local Things, Ground = t.Shared("Land", "Things"), t.Shared("Land", "Ground")
-			local many = {}
-			for _, bed in Lands.BEDS do
-				many[bed.land] = (many[bed.land] or 0) + 1
-				expect(Lands.at(bed.x, bed.z)).toBe(bed.land)
-				local h = Ground.Height(bed.x, bed.z)
-				expect(h > 1).toBe(true)
-				local wrong = {}
-				for dx = -70, 70, 14 do
-					for dz = -70, 70, 14 do
-						local at, way = Ground.Fine(bed.x + dx, bed.z + dz)
-						if math.abs(at - h) > 1.6 or way > 0.5 then
-							table.insert(
-								wrong,
-								string.format("%s %d,%d: %.1f of %.1f, way %.1f", bed.id, dx, dz, at, h, way)
-							)
+		it(
+			"has level, dry, empty ground for every ranch that walks",
+			nine(function()
+				local Things, Ground = t.Shared("Land", "Things"), t.Shared("Land", "Ground")
+				local many = {}
+				for _, bed in Lands.BEDS do
+					many[bed.land] = (many[bed.land] or 0) + 1
+					expect(Lands.at(bed.x, bed.z)).toBe(bed.land)
+					local h = Ground.Height(bed.x, bed.z)
+					expect(h > 1).toBe(true)
+					local wrong = {}
+					for dx = -70, 70, 14 do
+						for dz = -70, 70, 14 do
+							local at, way = Ground.Fine(bed.x + dx, bed.z + dz)
+							if math.abs(at - h) > 1.6 or way > 0.5 then
+								table.insert(
+									wrong,
+									string.format(
+										"%s %d,%d: %.1f of %.1f, way %.1f",
+										bed.id,
+										dx,
+										dz,
+										at,
+										h,
+										way
+									)
+								)
+							end
+						end
+					end
+					expect(wrong).toEqual({})
+					for _, row in Things.of(bed.land) do
+						if not row.on and not row.up then
+							expect(
+								math.max(math.abs(row.x - bed.x), math.abs(row.z - bed.z)) >= Lands.BED / 2
+							).toBe(true)
+						end
+					end
+					for _, other in Lands.BEDS do
+						if other ~= bed and other.land == bed.land then
+							expect(
+								math.max(math.abs(other.x - bed.x), math.abs(other.z - bed.z)) >= Lands.BED
+							).toBe(true)
 						end
 					end
 				end
-				expect(wrong).toEqual({})
-				for _, row in Things.of(bed.land) do
-					if not row.on and not row.up then
-						expect(math.max(math.abs(row.x - bed.x), math.abs(row.z - bed.z)) >= Lands.BED / 2).toBe(
-							true
-						)
-					end
-				end
-				for _, other in Lands.BEDS do
-					if other ~= bed and other.land == bed.land then
-						expect(math.max(math.abs(other.x - bed.x), math.abs(other.z - bed.z)) >= Lands.BED).toBe(
-							true
-						)
-					end
-				end
-			end
-			expect(many).toEqual({
-				jelly = 4,
-				clay = 2,
-				plush = 4,
-				foil = 4,
-				painted = 3,
-				film = 4,
-				fluff = 4,
-				moon = 4,
-			})
-		end)
+				expect(many).toEqual({
+					jelly = 4,
+					clay = 2,
+					plush = 4,
+					foil = 4,
+					painted = 3,
+					film = 4,
+					fluff = 4,
+					moon = 4,
+				})
+			end)
+		)
 
 		it("leaves a present on every home site, on the site and not beside it", function()
 			local Things = t.Shared("Land", "Things")
@@ -340,25 +379,29 @@ return function(t)
 			expect(many["toon/carpet_paw"]).toBe(1) -- each side has another carpet
 		end)
 
-		it("puts a toy together as the ranch does: the mushroom has its cap, once", function()
-			local Things = t.Shared("Land", "Things")
-			for _, land in Lands.List do
-				local seen = {}
-				for _, row in Things.of(land.id) do
-					if row.on and string.find(row.recipe, "/decor_") then
-						local name = string.format("%s %.2f %.2f %.2f", row.recipe, row.dx, row.dy, row.dz)
-						seen[row.on] = seen[row.on] or {}
-						expect(seen[row.on][name]).toBe(nil)
-						seen[row.on][name] = true
+		it(
+			"puts a toy together as the ranch does: the mushroom has its cap, once",
+			nine(function()
+				local Things = t.Shared("Land", "Things")
+				for _, land in Lands.List do
+					local seen = {}
+					for _, row in Things.of(land.id) do
+						if row.on and string.find(row.recipe, "/decor_") then
+							local name =
+								string.format("%s %.2f %.2f %.2f", row.recipe, row.dx, row.dy, row.dz)
+							seen[row.on] = seen[row.on] or {}
+							expect(seen[row.on][name]).toBe(nil)
+							seen[row.on][name] = true
+						end
 					end
 				end
-			end
-			for _, row in Things.of("toon") do
-				if row.recipe == "toon/decor_bouncer" then
-					expect(row.parts[1].recipe).toBe("toon/decor_bouncer_cap")
+				for _, row in Things.of("toon") do
+					if row.recipe == "toon/decor_bouncer" then
+						expect(row.parts[1].recipe).toBe("toon/decor_bouncer_cap")
+					end
 				end
-			end
-		end)
+			end)
+		)
 
 		it("drives the Express over the dog without a jump, and back, always on his back", function()
 			local Express, Dog = t.Shared("Land", "Express"), t.Shared("Land", "Dog")
@@ -401,5 +444,128 @@ return function(t)
 			end
 			error("there is no bridge")
 		end)
+
+		it(
+			"folds what is not open yet: nothing in it, and one hem all along the open lands that nobody rides through",
+			function()
+				local Ground, Fold = t.Shared("Land", "Ground"), t.Shared("Land", "Fold")
+				local Things, Api = t.Shared("Land", "Things"), {}
+				t.Shared("Land", "Api")(Api)
+				local hems = 0
+				for _, id in Lands.NEXT do
+					expect(Lands.open(id)).toBe(false)
+					expect(#Things.of(id)).toBe(0)
+					expect(#Api:Spots(id, "seesaw")).toBe(0)
+				end
+				for _, id in Lands.FIRST do
+					expect(#Things.of(id) > 200).toBe(true)
+					expect(#Api:Spots(id, "seesaw") > 0).toBe(true)
+				end
+				for _, seam in Lands.SEAMS do
+					local a, b = Lands.open(seam.a), Lands.open(seam.b)
+					if a == b then
+						continue
+					end
+					hems += 1
+					local out = if a then 1 else -1
+					for along = -588, 588, 12 do -- in a corner it is the hem of the other side
+						local best = 0
+						for d = 30, 80, 4 do
+							best = math.max(
+								best,
+								Ground.Floor(
+									seam.x + (if seam.along == "x" then along else d * out),
+									seam.z + (if seam.along == "z" then along else d * out)
+								)
+							)
+						end
+						expect(best > Fold.BASE + 18).toBe(true)
+					end
+				end
+				expect(hems).toBe(6)
+			end
+		)
+
+		it(
+			"sews the hem: every stitch lies on the cloth, every needle sticks in it, its loop lies before the gate",
+			function()
+				local Ground, Things = t.Shared("Land", "Ground"), t.Shared("Land", "Things")
+				local needles, stitches = 0, 0
+				for _, row in Things.seams() do
+					local at = Things.place(row)
+					if row.recipe == "toon/fold_stitch" then
+						stitches += 1
+						expect(math.abs(at.Y - Ground.Floor(at.X, at.Z)) < 1).toBe(true)
+					elseif row.recipe == "toon/fold_needle" then
+						needles += 1
+						expect(math.abs(at.Y - Ground.Floor(at.X, at.Z)) < 2.5).toBe(true)
+						local c, sn = math.cos(row.r), math.sin(row.r) -- the loop lies 66 to its left, 50 before it, 33 below
+						local x, z = at.X - 66 * c + 50 * sn, at.Z + 66 * sn + 50 * c
+						local above = at.Y - 33 - Ground.Floor(x, z)
+						if math.abs(above) > 2 then
+							error(
+								string.format("the loop at %.0f, %.0f is %.1f over the ground", x, z, above)
+							)
+						end
+					end
+				end
+				expect(needles).toBe(6)
+				expect(stitches > 120).toBe(true)
+			end
+		)
+
+		it(
+			"has twelve kinds with a golden rim in each open land, and all of them stand there and can be sized",
+			function()
+				local Things, Twelve = t.Shared("Land", "Things"), t.Shared("Land", "Twelve")
+				for _, id in Lands.FIRST do
+					expect(#Twelve[id]).toBe(12)
+					local there = {}
+					for _, row in Things.list(id) do
+						there[row.recipe] = true
+					end
+					for _, recipe in Twelve[id] do
+						if not there[recipe] then
+							error("nobody can size a " .. recipe .. " in " .. id)
+						end
+						expect(Twelve.has(recipe)).toBe(true)
+					end
+				end
+				expect(Twelve.has("toon/fence_peep")).toBe(false)
+			end
+		)
+
+		it(
+			"throws whoever stands in the cloud back to an open land, and lets everybody climb the hem",
+			function()
+				local Fold = t.Shared("Land", "Fold")
+				for _, at in
+					{
+						{ 1100, 200 },
+						{ 0, -1500 },
+						{ 1500, -1500 },
+						{ -1000, 1000 },
+						{ -1900, 1900 },
+						{ 830, 1900 },
+					}
+				do
+					local x, z = at[1], at[2]
+					local hops = 0
+					while true do
+						local wx, wz = Fold.back(x, z)
+						if not wx then
+							break
+						end
+						x, z = x + wx * 60, z + wz * 60
+						hops += 1
+						assert(hops < 60, "never comes home")
+					end
+					expect(Fold.depth(x, z) < Fold.CLOUD).toBe(true)
+					expect(hops > 0).toBe(true)
+				end
+				expect(Fold.back(0, 0)).toBeNil()
+				expect(Fold.back(650 + Fold.CREST, 100)).toBeNil()
+			end
+		)
 	end)
 end

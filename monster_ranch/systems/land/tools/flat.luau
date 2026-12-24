@@ -12,6 +12,7 @@ end
 local id, r, many = args[1], tonumber(args[2]) :: number, tonumber(args[3]) :: number
 local reach, apart = tonumber(args[4] or "60") :: number, tonumber(args[5] or "120") :: number
 local Lands = Loader.get("Content.Lands")
+Lands.choose() -- all nine, also those that are folded in this build
 local Ground = Loader.get("Systems.Land.Ground")
 local Spots = Loader.get("Systems.Land.Spots")
 Loader.get("Systems.Land.Things")

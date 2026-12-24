@@ -42,13 +42,18 @@ return function(t)
 			local c = t.ClientHarness.new(h, p)
 			c:Advance(3)
 			local Land = c.kernel:Get("Land")
+			Lands.choose() -- also what is folded in this build
+			local missing = {}
 			for _, land in Lands.List do
 				for _, row in t.Shared("Land", "Things").of(land.id) do
 					if not c.kernel.Core.World.Kit:Has(row.recipe) then
-						error("no recipe " .. row.recipe)
+						table.insert(missing, row.recipe)
 					end
 				end
 			end
+			Lands.choose(Lands.FIRST)
+			t.Shared("Land", "Ground").Forget()
+			expect(missing).toEqual({})
 			expect(Land:Near()).toEqual({ "toon" })
 			local row
 			for _, other in Land:All("toon") do
@@ -86,6 +91,24 @@ return function(t)
 			Land:Ask(12, "thunder")
 			c:Advance(1.5)
 			expect(Light.Now.wash > 0.6).toBe(true)
+			-- under a roof one only hears it
+			local at = c.world.workspace.CurrentCamera.CFrame.Position
+			local function drops(): number
+				local n = 0
+				for _, one in c.world.workspace:FindFirstChild("LandSky"):GetDescendants() do
+					if one:IsA("ParticleEmitter") and one.Enabled then
+						n += 1
+					end
+				end
+				return n
+			end
+			expect(drops() > 0).toBe(true)
+			Land:Roof("hut", { x = at.X, z = at.Z, r = 12, low = at.Y - 5, high = at.Y + 5 })
+			c:Advance(1.5)
+			expect(drops()).toBe(0)
+			Land:Roof("hut", nil)
+			c:Advance(1.5)
+			expect(drops() > 0).toBe(true)
 			c.world.workspace.CurrentCamera.CFrame = c.globals.CFrame.new(8000, 50, 0) -- a dream has a sky of its own
 			c:Advance(1.5)
 			expect(Light.Now.dense).toBe(Light:Which().dense)

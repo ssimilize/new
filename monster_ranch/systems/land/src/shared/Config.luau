@@ -14,6 +14,7 @@ return {
 	FIRST = 0.006,
 	DRAWN = { 130, 230, 330 }, -- studs around the eye in which the ground has drawn edges (shared/Drawn), by Prefs.Quality
 	SHELL = 5, -- seconds after the start: first what is near, then the far shape of the map
+	CLOUD = { 105, 150 }, -- studs a second, up and back, for whoever comes down on the cloud over a folded land
 	-- The server makes the terrain.
 	BUDGET = 0.008, -- seconds a frame
 	THICK = 32, -- studs of ground under the lowest point of each piece

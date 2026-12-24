@@ -28,7 +28,7 @@ door brook_door 40 -490 23; door sun_door 210 -280 23; door west_door -400 50 23
 clear c1 -190 480 30; clear c2 -20 -290 30; clear c3 70 430 30; clear c4 490 -40 30; clear c5 110 260 30; clear c6 -90 -420 30
 clear c7 -450 -210 30; clear c8 -490 -40 30; clear c9 -140 160 30; clear c10 410 70 30; clear c11 340 -200 30; clear c12 310 220 30
 clear c13 -400 160 30; clear c14 -360 0 30; clear c15 -470 470 30
-gap west_brook -318 30 19 0; gap south_brook -36 430 19 0; gap toe_a 32 104 46 0; gap toe_b -88 72 46 45; gap heel 0 -10 118 90
+gap west_brook -318 30 19 0; gap south_brook -36 430 19 0; gap toe_a 32 104 52 0; gap toe_b -88 72 52 45; gap heel 0 -10 120 90
 ]],
 }
 

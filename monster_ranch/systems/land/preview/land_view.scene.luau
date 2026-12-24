@@ -2,7 +2,10 @@
 -- Which views: build/labs/land_view.txt, one a line: name  x z height-of-the-eye  x z height-to-look-at  [field of view] [hour] [weather]
 return function(s)
 	local RS = s.game:GetService("ReplicatedStorage")
-	local text = VIEWS -- set by view.py, as CLIENTS and REACH below
+	local text = VIEWS -- set by view.py, as CLIENTS, REACH and ALL below
+	if ALL then
+		require(RS.Content.Lands).choose()
+	end
 	s:Play({ systems = { "big", "land" }, clients = CLIENTS }, function() end)
 	local Ground = require(RS.Systems.Land.Ground)
 	local Far = require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Land.Far)

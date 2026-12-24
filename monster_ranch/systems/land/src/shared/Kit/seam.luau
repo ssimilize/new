@@ -11,7 +11,102 @@ local function yarn(Shape, points: { { number } }, thick: number, turns: number)
 	end)
 end
 
+-- The needle in the hem of a land that is not open yet (shared/Fold), 96 long. It leans over the border, its front (+z) looks at whoever
+-- comes; the origin is the crest of the roll it sticks in. EYE: the middle of its eye.
+local LEAN = math.rad(17)
+local function lean(y: number, x: number?): { number }
+	return { x or 0, y * math.cos(LEAN), y * math.sin(LEAN) }
+end
+local EYE = 74
+
 return {
+	["toon/fold_needle"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local steel = Shape.lathe(
+				{ { 0, -14 }, { 1.9, 0 }, { 2.6, 24 }, { 2.7, 58 }, { 3.2, 66 }, { 0, 66.5 } },
+				{ sides = 12, smooth = 1, colour = 0xC9D5EE, soft = 60 }
+			)
+			local ring = {}
+			for i = 0, 15 do
+				local a = i / 16 * 2 * math.pi
+				ring[i + 1] = { math.cos(a) * 3.5, EYE + math.sin(a) * 10.5, 0 }
+			end
+			steel:Add(
+				Shape.tube(ring, 1.75, { closed = true, sides = 8, smooth = 1, colour = 0xC9D5EE, soft = 60 })
+			)
+			-- one long light down its side
+			steel:Paint(function(x, _, z)
+				local a = math.atan2(z, x)
+				return Shape.Colour.mix(0xC9D5EE, 0xFFFFFF, math.clamp(1.6 - math.abs(a - 1.1) * 2.6, 0, 1))
+			end)
+			return make.Craft.toon(
+				steel:Turn(17, 0, 0),
+				{ unit = 26, line = 0.55, strokes = 0, shine = true, shade = 0.3 }
+			)
+		end,
+	},
+	-- Its thread, white, so that every land gives it a colour of its own: out of the eye, down over the hem, once around itself, and a loop to
+	-- pull at lies before the gate.
+	["toon/fold_thread"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local eye = lean(EYE - 5)
+			local x, y, z = eye[1], eye[2], eye[3]
+			local thread = Shape.tube({
+				{ x - 7, y - 26, z - 13 },
+				{ x - 3, y - 6, z - 6 },
+				{ x, y, z },
+				{ x + 3, y - 7, z + 6 },
+				{ x + 7, y - 30, z + 10 },
+				{ x + 9, 14, 32 },
+				{ x + 8, -12, 40 },
+				{ x + 2, -30, 43 },
+				{ x - 14, -33.4, 50 },
+				{ x - 30, -33, 44 },
+				{ x - 34, -31.4, 34 },
+				{ x - 22, -31.6, 34 },
+				{ x - 24, -31, 48 },
+				{ x - 44, -32.6, 56 },
+				{ x - 58, -33, 50 },
+			}, 1.25, { sides = 8, smooth = 3, colour = 0xFFFFFF, soft = 180 })
+			-- the end that goes back into the cloth
+			thread:Add(Shape.tube({
+				{ x - 7, y - 26, z - 13 },
+				{ x - 9, 26, -12 },
+				{ x - 16, 6, -10 },
+				{ x - 22, -5, -4 },
+			}, 1.25, { sides = 8, smooth = 3, colour = 0xFFFFFF, soft = 180 }))
+			local loop = {}
+			for i = 0, 11 do
+				local a = i / 12 * 2 * math.pi
+				loop[i + 1] = { x - 66 + math.cos(a) * 8, -32.4, 50 + math.sin(a) * 6 }
+			end
+			thread:Add(
+				Shape.tube(loop, 1.5, { closed = true, sides = 8, smooth = 1, colour = 0xFFFFFF, soft = 180 })
+			)
+			thread:Paint(function(px, py, pz)
+				local wave = math.sin((px + py + pz) * 0.9)
+				return Shape.Colour.mix(0xFFFFFF, 0xC4BEDA, math.clamp(wave * 1.4 - 0.4, 0, 1))
+			end)
+			return { make.Craft.piece(thread, "SmoothPlastic") }
+		end,
+	},
+	-- A stitch of the same thread on the crest of the roll, along x.
+	["toon/fold_stitch"] = function(make)
+		local Shape = make.Shape
+		local thread = Shape.tube({
+			{ -12, -3, 0 },
+			{ -10.5, 0.6, 0 },
+			{ -6, 1.7, 0 },
+			{ 6, 1.7, 0 },
+			{ 10.5, 0.6, 0 },
+			{ 12, -3, 0 },
+		}, 1.25, { sides = 7, smooth = 2, colour = 0xFFFFFF, soft = 180 })
+		return { make.Craft.piece(thread, "SmoothPlastic") }
+	end,
 	["toon/stitch"] = function(make)
 		local Shape = make.Shape
 		local thread = yarn(Shape, {

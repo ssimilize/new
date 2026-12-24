@@ -57,6 +57,9 @@ local function measure(self: any, one: any)
 	one.x, one.y, one.z = p.X, p.Y, p.Z
 	-- What is fastened to another is seen as far as that one.
 	one.long = max(head.wide, head.tall) * one.factor
+	if row.toy then -- but not the seeds of a dandelion or the keys of a piano
+		one.long = math.min(one.long, 2 * max(row.wide, row.tall) * one.factor)
+	end
 end
 
 -- Reads a land in a thread of its own: about 100 ms of work, a slice of every frame.
@@ -182,6 +185,9 @@ end
 function Stream:_again(row: any, was: number?)
 	for _, part in { row, table.unpack(row.parts or {}) } do
 		local it = self._of[part]
+		if not it then -- its land is being read just now
+			continue
+		end
 		local before, shown, gone = it.factor, it.thing ~= nil, it.gone
 		self:_drop(it)
 		measure(self, it)

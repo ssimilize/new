@@ -110,7 +110,6 @@ at decor_can 322,434 kitten x0.55
 at decor_can 312,520 horse x1.3
 at decor_dab 288,524 kitten x1.3
 
-at lion_sketch 420,80 up86 turn-90 far
 at decor_easel 352,118 house x1.6 turn-115
 on lion_sketch 0,6.5,1.5 x0.05
 at decor_can 300,152 horse x1.4

@@ -15,6 +15,11 @@
 		Lands.BEDS      { { id, land, x, z, y? } }: where a ranch that walks lies down in the other eight lands, 145 x 145, level (y: the
 		                height it is levelled at; none: the page of the land has done it), found with systems/land/tools/beds
 		Lands.dream(slot) -> x, z: the middle of a dream, far outside the map
+		Lands.open(id) -> boolean     whether one can go there in this build. The others lie folded under cloud behind their seam until
+		                their Saturday (design/wild/NUMBERS.md 14): there is nothing in them, and nobody is sent there
+		Lands.NEXT      the order in which they open
+		Lands.choose({ id }?)         opens these lands and folds the others; nothing: all nine (specs, tools, pictures). Whoever has asked
+		                for a height before it must call Ground.Forget()
 ]]
 
 local Worlds = require(script.Parent.Worlds)
@@ -121,12 +126,21 @@ for _, row in List do
 	for i, at in LEVEL[row.id] or {} do
 		table.insert(
 			BEDS,
-			{ id = "b_" .. row.id .. "_" .. i, land = row.id, x = row.x + at[1], z = row.z + at[2], y = at[3] }
+			{
+				id = "b_" .. row.id .. "_" .. i,
+				land = row.id,
+				x = row.x + at[1],
+				z = row.z + at[2],
+				y = at[3],
+			}
 		)
 	end
 end
 
 local Lands = {
+	OPEN = {} :: { [string]: boolean },
+	FIRST = { "toon", "plush", "jelly" }, -- the first release
+	NEXT = { "painted", "fluff", "clay", "foil", "film", "moon" },
 	List = List,
 	ById = ById,
 	SEAMS = SEAMS,
@@ -141,6 +155,21 @@ local Lands = {
 	DREAMS = 8,
 	DAY = 1440, -- seconds of a day, 24 minutes
 }
+
+function Lands.open(id: string): boolean
+	return Lands.OPEN[id] == true
+end
+
+function Lands.choose(ids: { string }?)
+	table.clear(Lands.OPEN)
+	for _, row in List do
+		if not ids or table.find(ids, row.id) then
+			Lands.OPEN[row.id] = true
+		end
+	end
+end
+
+Lands.choose(Lands.FIRST)
 
 function Lands.at(x: number, z: number): string
 	local east = math.clamp(math.floor(x / SIDE + 0.5), -1, 1)

@@ -127,7 +127,7 @@ Play them back, and the puddle shows whose face was in it first: enormous and sh
 ```spots
 gate jelly 640 0; gate plush 0 -640
 seesaw jelly 604 -66; seesaw plush -66 -604
-bath clay -132 158 15; bath press 572 112 10; print puddle -236 0 10
+bath clay -132 158 15; bath clay 572 112 10; print puddle -236 0 10
 hill spindle -480 470 100; hill gravel -262 -262 56; hill mudge 425 480 95
 bed bed1 520 270; bed bed2 508 -506
 champion bullseye -30 -492; champion strike -92 540; champion been_there -480 90

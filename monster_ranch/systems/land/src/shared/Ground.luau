@@ -24,11 +24,13 @@
 	The words of a land (Pages/<land>, Words) give its ground; roads are laid over it, level from side to side; lands melt into
 	each other over BLEND studs at a border, and there lies the seam: two soft rolls of cloth.
 	Height and Floor read the ground at the corners of the terrain's own grid and go straight in between, as the engine draws
-	it. What was asked once is kept, a square of 128 studs at a time (2 KB).
+	it. What was asked once is kept, a square of 128 studs at a time (2 KB); Ground.Forget() throws it away.
+	A land that is not open yet (Lands.open) has another ground: Fold.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Fold = require(script.Parent.Fold)
 local Pages = require(script.Parent.Pages)
 local Palette = require(script.Parent.Palette)
 local Words = require(script.Parent.Words)
@@ -143,8 +145,18 @@ for _, land in Lands.List do
 	grid[land.at[1] * 10 + land.at[2]] = land
 end
 
+local OPEN = Lands.OPEN
 local function one(east: number, south: number, x: number, z: number): (number, number, number)
-	return ownOf(grid[east * 10 + south].id).Height(x - east * SIDE, z - south * SIDE)
+	local id = grid[east * 10 + south].id
+	if not OPEN[id] then
+		return Fold.Height(x, z), 0, SOFT
+	end
+	return ownOf(id).Height(x - east * SIDE, z - south * SIDE)
+end
+
+-- Two lands that are both folded are not sewn together yet.
+local function sewn(east: number, south: number, x: number, z: number): boolean
+	return OPEN[grid[east * 10 + south].id] or OPEN[grid[x * 10 + z].id]
 end
 
 local function smooth(t: number): number
@@ -180,7 +192,10 @@ function Ground.Fine(x: number, z: number): (number, number, number)
 		end
 		h, road = sum, way
 		-- the seam: a roll of cloth on each side, a crease where the thread pulls
-		local near = min(if inx then ax else 1e9, if inz then az else 1e9)
+		local near = min(
+			if inx and sewn(east, south, nx, south) then ax else 1e9,
+			if inz and sewn(east, south, east, nz) then az else 1e9
+		)
 		if near < Ground.SEAM then
 			local u = near / Ground.SEAM
 			h += ROLL * 4 * u * (1 - u) * (1 - clamp(road * 1.6, 0, 1))
@@ -278,8 +293,9 @@ end
 
 -- The colour that blooms here, or nil. Its rim is loose: there the flowers stand farther apart.
 function Ground.Bloom(x: number, z: number): number?
-	local look = Palette.Of[Ground.At(x, z)]
-	for i, slot in look.bloom or {} do
+	local id = Ground.At(x, z)
+	local look = Palette.Of[id]
+	for i, slot in if OPEN[id] then look.bloom or {} else {} do
 		local much = woven(look, i, x, z)
 		if much > -0.03 then
 			local a, b = floor(x / 4), floor(z / 4) -- one number for each voxel
@@ -321,7 +337,9 @@ end
 function Ground.Look(x: number, z: number, h: number, slope: number, road: number): number
 	local id, lx, lz, near = where(x, z)
 	local look = Palette.Of[id]
-	if road > 0.95 then
+	if not OPEN[id] then
+		return if Fold.depth(x, z) < Ground.SEAM - 3 then SEAM else Fold.look(x, z, look)
+	elseif road > 0.95 then
 		return look.road
 	elseif near < Ground.SEAM - 3 then
 		return SEAM
@@ -363,6 +381,10 @@ function Ground.Draw(
 )
 	local id, lx, lz, near = where(x, z)
 	local look = Palette.Of[id]
+	if not OPEN[id] then
+		Fold.draw(x, z, look, put)
+		return
+	end
 	local seam = near - Ground.SEAM + 3
 	local steep = max(slope, 0.2)
 	put(500, 0.8 - edge, look.road)
@@ -412,6 +434,10 @@ local function chunk(cx: number, cz: number): buffer
 		kept[key] = have
 	end
 	return have
+end
+
+function Ground.Forget()
+	table.clear(kept)
 end
 
 -- The writer of the terrain has them already.

@@ -9,6 +9,9 @@ local process = require("@lune/process")
 local Loader = require("../../../scripts/runtime/Loader")
 Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
 local Lands = Loader.get("Content.Lands")
+if table.find(process.args, "nine") then -- also those that are folded in this build
+	Lands.choose()
+end
 local Ground = Loader.get("Systems.Land.Ground")
 local Drawn = Loader.get("Systems.Land.Drawn")
 local Palette = Loader.get("Systems.Land.Palette")

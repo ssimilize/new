@@ -147,8 +147,7 @@ function Words.roads(text: string): { any }
 				closed = true
 			end
 			-- a road that ends at a border goes on over it
-			for _, i in { 1, #points } do
-				local p = points[i]
+			for i, p in { points[1], points[#points] } do
 				if not closed and max(abs(p[1]), abs(p[2])) > EDGE - 30 then
 					local along = if abs(p[1]) > abs(p[2]) then 1 else 2
 					local over = { p[1], p[2] }

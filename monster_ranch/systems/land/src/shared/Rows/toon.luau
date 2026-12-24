@@ -17,8 +17,17 @@ at duck -34,8 float x1.1 turn60 bob0.3
 at duck -22,16 float x0.9 turn70 bob0.3
 at duck 14,-22 float x2.6 turn200 bob0.5
 at duck 30,6 float x1 turn300 bob0.3
-at duck 88,74 float x0.8 turn20 bob0.3
-ring daisies 16 0,18 118 x1.6-2.4
+at duck 88,74 float kitten x0.8 turn20 bob0.3
+at ring -88,72 up0.5 pitch90 horse x1.2 bob0.3
+at lily -34,102 float kitten x2.2
+on frog_king 0.4,0.5,0 x0.5 turn160 breathe0.05
+at decor_bowl 30,105 float kitten x1.1 turn30 bob0.3
+at food_apple 40,98 float kitten x1.6 bob0.2
+ring daisies 11 0,8 98 x1.6-2.4 from185 to355
+at decor_bowl 38,-138 house x0.5 turn15
+at gnome -50,-133 house x0.6 turn20 breathe0.03
+at duck 38,-138 up9 horse x0.7 turn200 bob0.3
+ring daisies 4 0,18 136 x1.6-2.4 from98 to136
 
 at bridge -10,356 up9.1 turn-75
 
@@ -117,6 +126,7 @@ at balloon -528,-538 up82 house x0.8 sway3 bob2
 at decor_gong 552,-552 house x5 turn-45
 on decor_gong_sun 0,6.3,0
 at scarecrow 552,552 house x4 turn225
+at bedsheet 575,575 turn225 x1.3 far
 at bird 536,560 kitten x1.4 turn200
 at bird 566,540 kitten x1.4 turn240
 at decor_cannon -552,552 house x4 turn135

@@ -14,6 +14,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Land.Config)
+local Fold = require(ReplicatedStorage.Systems.Land.Fold)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Palette = require(ReplicatedStorage.Systems.Land.Palette)
 
@@ -117,7 +118,9 @@ function Writer.world(terrain: any, near: (() -> ())?): any
 	for cx = -half, half - 1 do
 		for cz = -half, half - 1 do
 			local x, z = (cx + 0.5) * STUDS, (cz + 0.5) * STUDS
-			table.insert(list, { cx, cz, x * x + z * z })
+			if Fold.depth(x, z) < Fold.BLANK then -- deep in the cloud the far shape of the map is enough (client/Far)
+				table.insert(list, { cx, cz, x * x + z * z })
+			end
 		end
 	end
 	table.sort(list, function(a, b)

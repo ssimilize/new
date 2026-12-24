@@ -1,6 +1,6 @@
 --[[
 	Sky: hour and weather over the eye: the light of the land it is in (Stage.World), turned by the clock (shared/Air), and what falls
-	from the sky around the camera. Only while the player is on the ground of the Patchwork: a dream and a room have light of their own.
+	from the sky around the camera; under a roof (Roof) one only hears it. Only while the player is on the ground of the Patchwork: a dream and a room have light of their own.
 
 		local sky = Sky.new(ctx, hour, weather)       hour() -> 0..24, weather(land) -> coat | "clear"
 		sky:Step(dt, eye)      sky:Land() -> land     sky:Destroy()
@@ -11,6 +11,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Air = require(ReplicatedStorage.Systems.Land.Air)
+local Roof = require(script.Parent.Roof)
 
 local Sky = {}
 Sky.__index = Sky
@@ -39,6 +40,7 @@ local FALLS: { [string]: any } = {
 }
 local NIGHT = { fx = "fireflies", count = 5, size = 0.5, colour = 0xFFC04D }
 local ROOM = Vector3.new(64, 26, 64)
+local LOUD, DULL = 0.35, 0.14 -- the rain in the open and under a roof
 
 function Sky.new(ctx: any, hour: () -> number, weather: (string) -> string): any
 	local host = Instance.new("Part")
@@ -84,27 +86,39 @@ function Sky:Ask(hour: number?, coat: string?)
 	end
 end
 
-function Sky:_fall(row: any?)
-	if self._row == row then
+function Sky:_fall(row: any?, inside: boolean?)
+	if self._row == row and self._inside == inside then
 		return
 	end
-	self._row = row
+	if self._row == row and self._noise then
+		self._noise:Set(if inside then DULL else LOUD, if inside then 0.8 else 1)
+	end
+	local noise = self._row == row and self._noise or nil -- the same rain goes on
+	self._row, self._inside = row, inside
 	if self._fx then
 		self._fx:Stop()
 		self._fx = nil
 	end
-	if self._noise then
+	if self._noise and not noise then
 		self._noise:Stop(2)
 		self._noise = nil
 	end
-	if row then
-		local Stage = self._ctx.Stage
+	if not row then
+		return
+	end
+	local Stage = self._ctx.Stage
+	if not inside then
 		self._fx = Stage.Fx:Loop(row.fx, self._host, {
 			count = row.count * (if self._ctx.Prefs.Motion() then 1 else 0.4),
 			size = row.size,
 			colour = rgb(row.colour),
 		})
-		self._noise = row.sound and Stage.Sound:Loop(row.sound, { volume = 0.35 })
+	end
+	if row.sound and not noise then
+		self._noise = Stage.Sound:Loop(
+			row.sound,
+			{ volume = if inside then DULL else LOUD, pitch = if inside then 0.8 else 1 }
+		)
 	end
 end
 
@@ -166,7 +180,7 @@ function Sky:Step(dt: number, eye: Vector3)
 		then FALLS[self._coat]
 		elseif Air.dark(hour) > 0.8 then NIGHT
 		else nil
-	self:_fall(row)
+	self:_fall(row, Roof.inside(eye))
 	self._host.CFrame = CFrame.new(eye + Vector3.new(0, 6, 0))
 	if self._coat == "thunder" and self._share == 1 and self._time > self._next then
 		-- Far away, and round: nobody is frightened.

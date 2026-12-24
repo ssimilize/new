@@ -6,7 +6,9 @@
 	  Land:Express(index) -> Model | nil    0 the engine, 1 to 4 a wagon of the train on the dog (shared/Express has the way)
 	  Land:Settled() -> boolean             all that is to be seen from here stands (pictures, the cover)
 	  Land:Ask(hour?, coat?)                only this hour and weather on this screen (pictures, films); nothing: by the clock
-	Cues      Built (land), Dropped (land): one is near its border, or not any more
+	  Land:Roof(id, { x, z, r, low, high } | nil)    a room stands there (low, high: floor and ceiling): no tuft in it, and nothing
+	                                        falls on whoever looks from inside, the rain is only heard. nil: it is gone
+	Cues      Built (land), Dropped (land): one is near its border, or not any more      Cloud: I was thrown back by the cloud over a folded land
 	The ground itself is terrain, made by the server; near the eye it is drawn once more with clean edges (Drawn).
 ]]
 
@@ -19,9 +21,11 @@ local Air = require(ReplicatedStorage.Systems.Land.Air)
 local Drawn = require(script.Drawn)
 local Express = require(script.Express)
 local Far = require(script.Far)
+local Fold = require(ReplicatedStorage.Systems.Land.Fold)
 local Grass = require(script.Grass)
 local Hound = require(script.Hound)
 local Lamps = require(script.Lamps)
+local Roof = require(script.Roof)
 local Sky = require(script.Sky)
 local Stream = require(script.Stream)
 
@@ -79,12 +83,22 @@ function Land:Ask(hour: number?, coat: string?)
 	sky:Ask(hour, coat)
 end
 
+function Land:Roof(id: string, room: any)
+	local was = Roof.set(id, room)
+	if grass and was then
+		grass:Again(was.x, was.z, was.r)
+	end
+	if grass and room then
+		grass:Again(room.x, room.z, room.r)
+	end
+end
+
 local function look()
 	local camera = workspace.CurrentCamera
 	local at = camera and camera.CFrame.Position or Vector3.zero
 	for _, land in Lands.List do
 		local away = math.max(math.abs(land.x - at.X), math.abs(land.z - at.Z)) - Lands.SIDE / 2
-		if away < Config.NEAR and not near[land.id] then
+		if away < Config.NEAR and not near[land.id] and Lands.open(land.id) then
 			near[land.id] = true
 			ctx.Cue:Publish("Built", land.id)
 		elseif away > Config.NEAR * 1.3 and near[land.id] then
@@ -150,6 +164,23 @@ function Land.Init(context)
 	end)
 end
 
+-- A cloud is no floor: whoever comes down on one is thrown back towards the open lands, as often as it takes.
+local thrown = 0
+local function cloud()
+	local Mount = ctx:Get("Mount")
+	if not Mount or Mount:Busy() or os.clock() < thrown then
+		return
+	end
+	local at = Mount:Place().Position
+	local wx, wz = Fold.back(at.X, at.Z)
+	if wx and wz and at.Y < Ground.Floor(at.X, at.Z) + 3 then
+		thrown = os.clock() + 0.6
+		Mount:Fling(Config.CLOUD[1], wx * Config.CLOUD[2], wz * Config.CLOUD[2])
+		ctx.Stage.Fx:Burst("feathers", at, { size = 1 + 1.5 * Mount:Size() })
+		ctx.Cue:Publish("Cloud")
+	end
+end
+
 -- The shape of the whole map under the real ground, a little every frame: four tiles, because only the one that the eye is over is
 -- surely drawn on a weak machine (labs/openland).
 local function shell()
@@ -182,6 +213,7 @@ function Land.Start()
 	ctx.Store:WhenReady(function()
 		task.delay(Config.SHELL, shell)
 		ctx:OnStep(look, { name = "Near", hz = 2 })
+		ctx:OnStep(cloud, { name = "Cloud", hz = 15 })
 		hound = Hound.new(ctx)
 		express = Express.new(ctx)
 		grass = Grass.new(ctx)

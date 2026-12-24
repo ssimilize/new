@@ -5,6 +5,7 @@ local process = require("@lune/process")
 local Loader = require("../../../scripts/runtime/Loader")
 Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
 local Lands = Loader.get("Content.Lands")
+Lands.choose() -- all nine, also those that are folded in this build
 local Things = Loader.get("Systems.Land.Things")
 local Ground = Loader.get("Systems.Land.Ground")
 local Spots = Loader.get("Systems.Land.Spots")
