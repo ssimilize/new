@@ -240,20 +240,23 @@ function Bot:_pass(seconds: number)
 end
 
 -- What is new to her when the servers say this. A second friend of the same family is not.
-function Bot:_news(topic: string, detail: any)
-	local what = if topic == "Story.Step"
-		then "step " .. tostring(detail.step)
-		elseif topic == "Story.Heart" then "heart " .. tostring(detail.piece)
-		elseif topic == "Friends.Joined" then "friend " .. tostring(detail.line or detail.id)	-- A piece for her home, a treat, a dye: each of them is something she has never had. Stars and stuff are the same every time.
+-- Stars and stuff are the same every time; a piece for her home, a treat, a dye is one she has never had.
+local SAME = { star = true, stuff = true }
 
-		elseif
-			topic == "Bag.Got"
-		then "got " .. tostring(detail.kind) .. (if detail.kind ~= "star"
-				and detail.kind ~= "stuff"
-				and detail.id
-			then " " .. tostring(detail.id)
-			else "")
-		else nil
+function Bot:_news(topic: string, detail: any)
+	local what: string? = nil
+	if topic == "Story.Step" then
+		what = "step " .. tostring(detail.step)
+	elseif topic == "Story.Heart" then
+		what = "heart " .. tostring(detail.piece)
+	elseif topic == "Friends.Joined" then
+		what = "friend " .. tostring(detail.line or detail.id)
+	elseif topic == "Bag.Got" then
+		what = "got " .. tostring(detail.kind)
+		if not SAME[detail.kind] and detail.id then
+			what ..= " " .. tostring(detail.id)
+		end
+	end
 	if what and self.start then
 		self.diary:New(self:Now(), what)
 	end
