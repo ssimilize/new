@@ -24,6 +24,9 @@ The PC stood still on 23 Dec at 19:09Z and was switched off; every session stopp
   run it again later or in smaller parts. **One heavy program at a time in a lane.** Never start one outside its queue, never several views side by side, no second Studio.
 - **Pictures you open land in your session's record; records of 300 MB froze the app.** Never open a large PNG: `python "C:/Users/sim/Documents/monster ranch/.claude/worktrees/mania/monster_ranch/tools/look.py" a.png [b.png ...]` makes one small JPG of them (`--crop l,t,r,b` for a sharp part), open that. One sheet instead of six pictures.
 - Heavy commands always through their queue (`tools/slot.py`, `atelier.py`): they wait while memory is short. Anything longer than a minute runs in the background with a log file.
+- **How the queue decides (since 24 Dec, 06:00Z):** a program starts when it fits beside what the running ones will still grow to. It knows what your very command took the last time
+  (`python tools/slot.py --sizes`), so the smaller a command, the sooner it starts; whoever came first and waits for memory keeps his room. Light programs (0.3 GB, some seconds: a view of the
+  hero, a small lune tool) take `slot.py view` instead of a loop with sleep. `tools/shot.py` takes its places by itself: never several side by side. A test run counts 0.6 GB for each of its `--jobs`: use 1 or 2.
 - Finish what your predecessor had in its hands first, then the list of your page.
 
 ## Where and how
@@ -42,7 +45,7 @@ The PC stood still on 23 Dec at 19:09Z and was switched off; every session stopp
   warning; what is not committed is hard to pick up. Never commit something that breaks other people's tests. Never push.
 - No uploads to Roblox, no publishing, no downloads or installs, no paid generation (Meshy, ElevenLabs, Suno, Studio `generate_*`), no messages to anybody outside. Studio is one window for all:
   only with the lease and only when your brief says so (films of pets, the ranch check); otherwise write what only Studio can show into your report.
-- Heavy commands take a slot: `python tools/slot.py test lune run scripts/test -- <your specs> --jobs 3`. `tools/shot.py` queues by itself. Keep one command under about a minute; split
+- Heavy commands take a slot: `python tools/slot.py test lune run scripts/test -- <your specs> --jobs 2`. `tools/shot.py` queues by itself. Keep one command under about a minute; split
   longer ones. Never run the full check: the lead does.
 - Triangles of a system in two seconds, without a test: `lune run scripts/kit -- --of WorldKaiju [part of a name]` (the system's `Name` in `src/client/init.luau`).
   It prints every recipe with triangles, parts and seconds, names what breaks a limit with WRONG, and the sum against 60,000.

@@ -6,7 +6,7 @@
     python tools/shot.py some/file.luau --gif --size 568x320
 
 Prints the path of every PNG (and of the strip and the GIF), or what went wrong. tools/snapshot/README.md says
-how to write a scene. At most four pictures are drawn at the same time on this PC; a fifth waits for its turn.
+how to write a scene. It queues by itself (tools/slot.py): the scene waits for its turn and for memory, then the browser does.
 """
 
 from __future__ import annotations
@@ -58,15 +58,19 @@ def roblox_content() -> str:
 
 
 @contextmanager
-def slot():
-    """One of the drawing places, first come, first served (slot.py)."""
+def slot(kind: str, needs: float | None = None):
+    """A place in the queue (slot.py) and the seconds it took to get it. A scene needs none when whoever started this program holds one."""
     began = time.time()
-    with slots.take("draw", say=False):
-        yield time.time() - began
+    if kind == "shot" and os.environ.get("SLOT_HELD"):
+        yield None, 0.0
+        return
+    with slots.take(kind, say=kind == "shot", needs=needs) as place:
+        yield place, time.time() - began
 
 
-def run(args: list[str], limit: int, **more) -> tuple[int, list[str]]:
-    """Runs a program with a time limit; its whole family of processes ends with it."""
+def run(args: list[str], limit: int, place=None, what: list[str] | None = None, **more) -> tuple[int, list[str]]:
+    """Runs a program with a time limit; its whole family of processes ends with it. `what` names it for the list of sizes (slot.py)."""
+    began = time.time()
     process = subprocess.Popen(
         args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
         errors="replace", **more,
@@ -76,7 +80,10 @@ def run(args: list[str], limit: int, **more) -> tuple[int, list[str]]:
     reader = threading.Thread(target=lambda: lines.extend(line.rstrip("\n") for line in process.stdout), daemon=True)
     reader.start()
     try:
-        process.wait(timeout=limit)
+        if slots.watch(process, limit, place, say=False) == 75:
+            lines.append("#error this PC ran out of memory and the picture had to go: run it again later")
+        if what:
+            slots.remember("shot", what, process, began)
     except subprocess.TimeoutExpired:
         subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True)
         lines.append(f"#error gave up after {limit} seconds")
@@ -169,16 +176,19 @@ def main() -> int:
     work = Path(tempfile.mkdtemp(prefix="mania-shot-"))
     try:
         lune = str(LUNE if LUNE.is_file() else "lune")
-        code, lines = run(
-            [lune, "run", "scripts/scene", "--", os.path.relpath(scene, ROOT).replace("\\", "/"), work.as_posix(), str(width), str(height)],
-            LUNE_LIMIT, cwd=ROOT,
-        )
+        file = os.path.relpath(scene, ROOT).replace("\\", "/")
+        what = ["scene", file, options.size]
+        with slot("shot", slots.usual("shot", what)) as (place, waited):
+            began += waited
+            code, lines = run([lune, "run", "scripts/scene", "--", file, work.as_posix(), str(width), str(height)], LUNE_LIMIT, place, what, cwd=ROOT)
         failed = tell(lines) or code != 0
+        if code == 75:
+            return 75
         if not (work / "scene.json").is_file():
             return 1
         ran = time.time()
-        with slot() as waited:
-            code, lines = run(["node", str(SNAPSHOT / "render.mjs"), str(work), str(scale), roblox_content(), str(ART)], DRAW_LIMIT)
+        with slot("draw") as (place, waited):
+            code, lines = run(["node", str(SNAPSHOT / "render.mjs"), str(work), str(scale), roblox_content(), str(ART)], DRAW_LIMIT, place)
         failed |= tell(lines) or code != 0
         drawn = time.time()
 

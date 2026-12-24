@@ -4,7 +4,7 @@
     python labs/film/strip.py mossbun --form 2   only the teen
 
 Look at every picture before the line goes to Studio: something through an eye, a mouth or another part, a hole, a spike, feet that
-float or sink, a part that is missing. tools/shot.py keeps its own queue, so the forms are drawn one beside the other.
+float or sink, a part that is missing. The forms are drawn one after the other; tools/shot.py queues by itself.
 """
 import argparse
 import os
@@ -26,18 +26,15 @@ def main():
     forms = a.form or [n for n in (1, 2, 3, 4) if os.path.exists(os.path.join(folder, f"{n}-01.txt"))]
     text = open(os.path.join(HERE, "strip.scene.txt"), encoding="utf-8").read()
     os.makedirs(os.path.join(ROOT, "build", "strips"), exist_ok=True)
-    runs = []
-    for form in forms:
+    worst = 0
+    for form in forms:  # one after the other: a scene takes up to 0.8 GB before it is drawn
         scene = f"build/strips/{a.line}_{form}.scene.luau"
         with open(os.path.join(ROOT, scene), "w", encoding="utf-8", newline="\n") as f:
             f.write(text.replace("LINE", a.line).replace("FORM", str(form)))
         out = f"build/strips/{a.line}_{form}"
-        runs.append((out, subprocess.Popen([sys.executable, "tools/shot.py", scene, "--strip", "4", "--out", out], cwd=ROOT)))
-    worst = 0
-    for out, run in runs:
-        code = run.wait()
+        code = subprocess.call([sys.executable, "tools/shot.py", scene, "--strip", "4", "--out", out], cwd=ROOT)
         worst = max(worst, code)
-        print(f"{out}: {'drawn' if code == 0 else f'ended with {code}'}")
+        print(f"{out}: {'drawn' if code == 0 else f'ended with {code}'}", flush=True)
     sys.exit(worst)
 
 

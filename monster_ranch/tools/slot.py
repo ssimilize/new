@@ -1,28 +1,33 @@
 """One machine, many sessions: heavy commands take a slot first, so the PC never drowns.
 
-  python tools/slot.py <kind> <command ...>     waits for a free slot of this kind, runs the command, gives the slot back
+  python tools/slot.py <kind> <command ...>     waits for a free slot of this kind and for memory, runs the command, gives the slot back
   python tools/slot.py --show                   who holds what
+  python tools/slot.py --sizes                  how much memory the last commands took
 
-Kinds: test (lune test runs), shot (pictures, a browser each), codex (painting), heavy (anything else that takes all cores),
-draw (taken by shot.py itself for the browser), look (one quick look at one form: under a minute and under 2 GB, one at a time in a lane).
-First come, first served: a process that waits keeps a file open in the line of its kind.
+Kinds: test (lune test runs), shot (a scene for a picture; tools/shot.py takes it by itself), codex (painting), heavy (anything else
+that takes all cores), look (one quick look at one form: under a minute and under 2 GB, one at a time in a lane), view (a light
+program: some seconds, 0.3 GB), draw (taken by shot.py itself for the browser).
 Blender has its own queue in atelier.py, Studio its lease in the Foundry bridge. A slot is a locked file in the temp folder:
 when a process dies, Windows frees it.
 Whoever takes a slot leaves two cores free, with everything it starts: the desktop app froze on 23 Dec 2026 with all cores busy.
 
 Memory: that evening the whole PC stood still for two hours and had to be switched off, because whoever had waited 15 minutes
-started anyway. Since then nothing starts without room (FREE and LEFT), however long it waits; while less than PLENTY is free only
-one program starts in GAP seconds, or all would count on the same memory; and when the PC is nearly full (LAST), a program that was
-started through this tool is ended with exit code 75 and a line that says so, the largest first. Run it again later or in smaller parts.
+started anyway. The night after, 20 programs that had each started with "3 GB free" grew to 1 or 2 GB each, and with 1 GB free the PC
+spent five cores on moving memory about. So a program starts only when it fits beside what the others will still grow to: everyone
+writes down how much he needs (what this very command took the last time, else NEEDS) and how much he has. First come, first served,
+over all kinds: who came earlier and waits for memory keeps his room, a small one may slip in beside him.
+When the PC is nearly full all the same (LAST), a program that was started through this tool is ended with exit code 75 and a line
+that says so, the largest first. Run it again later or in smaller parts.
 """
-import ctypes, msvcrt, os, subprocess, sys, tempfile, threading, time
+import ctypes, msvcrt, os, re, subprocess, sys, tempfile, threading, time
 
-KINDS = {"test": 5, "shot": 3, "codex": 4, "heavy": 2, "draw": 4, "look": 3}
-FREE = {"heavy": 5.0, "look": 3.5, "codex": 2.0}  # GB of memory that must be free before one starts, 3.0 for the others
+KINDS = {"test": 5, "shot": 3, "codex": 4, "heavy": 2, "draw": 4, "look": 3, "view": 4}
+NEEDS = {"test": 0.6, "shot": 1.1, "codex": 0.4, "heavy": 2.5, "draw": 0.7, "look": 1.5, "view": 0.35}  # GB; a test run needs this for each of its jobs
+KEEP = 1.8  # GB that stay free when everything that runs has grown to its size
 LEFT = 6.0  # GB Windows must still be able to hand out, page file included
-PLENTY, GAP = 8.0, 4.0  # below so many GB free, one start in so many seconds
 LAST = (float(os.environ.get("SLOT_LAST", "0.9")), 2.0)  # GB free, GB left to hand out: below either the PC is about to stand still
 HOME = os.path.join(tempfile.gettempdir(), "monster_ranch_slots")
+YOUNG = 60  # seconds after which a program that never says how large it is counts as grown
 
 
 class _Memory(ctypes.Structure):
@@ -62,21 +67,84 @@ def _lock(name):
         f.close()
 
 
-def _try(kind):
-    """A free slot of this kind, when the PC has room for one more program."""
-    os.makedirs(HOME, exist_ok=True)
-    free, left = memory()
-    if free < FREE.get(kind, 3.0) or left < LEFT:
-        return None
-    gate = _lock("gate.lock") if free < PLENTY else None
-    if free < PLENTY and not gate:
-        return None
-    slot = next(filter(None, (_lock(f"{kind}_{i}.lock") for i in range(KINDS[kind]))), None)
-    if gate and slot:
-        threading.Thread(target=lambda: (time.sleep(GAP), gate.close()), daemon=True).start()
-    elif gate:
+class Place:
+    """A slot that is taken, with a note for the others: GB it needs, GB it had at most, GB it has, and whether it still waits for memory.
+    close() gives it back."""
+
+    def __init__(self, lock, name, needs):
+        self.lock, self.name, self.needs = lock, name, needs
+        os.makedirs(os.path.join(HOME, "use"), exist_ok=True)
+        self.path = os.path.join(HOME, "use", name)
+        self.note = open(self.path, "w")
+        self.tell(0, 0, True)
+
+    def tell(self, peak, now, waits=False):
+        self.note.seek(0)
+        self.note.write(f"{min(self.needs, 99):5.2f} {min(peak, 99):5.2f} {min(now, 99):5.2f} {int(waits)}\n")
+        self.note.flush()
+
+    def close(self):
+        self.note.close()
+        try:
+            os.remove(self.path)
+        except OSError:
+            pass  # somebody reads it just now; the next who looks takes it away
+        self.lock.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+
+def _notes(me):
+    """What the others wrote down: (name, needs, peak, now, waits). Windows refuses to delete a file that a living process holds open,
+    so the notes of the dead go here."""
+    folder, notes = os.path.join(HOME, "use"), []
+    for name in sorted(os.listdir(folder)):
+        path = os.path.join(folder, name)
+        if name == me:
+            continue
+        try:
+            os.remove(path)
+            continue
+        except FileNotFoundError:
+            continue
+        except OSError:
+            pass
+        try:
+            with open(path) as f:
+                needs, peak, now, waits = (float(v) for v in f.read().split())
+            if not peak and not waits and time.time() - os.path.getmtime(path) > YOUNG:
+                peak = needs
+            notes.append((name, needs, peak, now, waits))
+        except (OSError, ValueError):
+            pass
+    return notes
+
+
+def _starts(place, first):
+    """True when the PC has room for this program beside all that runs and all who came before it; then it counts as running."""
+    gate = _lock("gate.lock")  # one looks at a time, or two would count on the same memory
+    if not gate:
+        return False
+    try:
+        free, left = memory()
+        notes = _notes(place.name)
+        running = [n for n in notes if not n[4]]
+        coming = place.needs + sum(max(0.0, needs - peak) for _, needs, peak, _, _ in running)
+        back = sum(now for _, _, _, now, _ in running)  # comes back when they end
+        if not first:
+            for name, needs, _, _, waits in notes:
+                if waits and name < place.name and free + back - needs >= KEEP:  # one who would not fit into an empty PC holds up nobody
+                    coming += needs
+        if free - coming < (KEEP / 2 if first else KEEP) or left - coming < LEFT / 2:
+            return False
+        place.tell(0, 0)
+        return True
+    finally:
         gate.close()
-    return slot
 
 
 def _queue_up(kind):
@@ -88,7 +156,7 @@ def _queue_up(kind):
 
 
 def _before(path):
-    """How many wait before me. Windows refuses to delete a file that a living process holds open, so the files of the dead go here."""
+    """How many wait before me; the files of the dead go here too."""
     line, me = os.path.split(path)
     n = 0
     for name in sorted(os.listdir(line)):
@@ -103,67 +171,123 @@ def _before(path):
     return n
 
 
-def take(kind, say=True):
-    """Returns the open file that is the slot. Close it to give it back."""
+def take(kind, say=True, needs=None):
+    """Returns the place, once there is a free slot of this kind and memory for `needs` GB. Close it to give it back."""
     polite()
     started, told = time.time(), 0
-    path, place = _queue_up(kind)
+    path, line = _queue_up(kind)
+    mine = None
     try:
         while True:
-            before = _before(path)
-            if before < KINDS[kind]:
-                slot = _try(kind)
-                if slot:
-                    if told and say:
-                        print(f"slot: got {kind} after {time.time() - started:.0f} s", file=sys.stderr)
-                    return slot
+            before = 0 if mine else _before(path)
+            if not mine and before < KINDS[kind]:
+                lock = next(filter(None, (_lock(f"{kind}_{i}.lock") for i in range(KINDS[kind]))), None)
+                mine = lock and Place(lock, os.path.basename(path), needs or NEEDS[kind])
+            # the browser ends work that has begun: it does not stand behind those who have not
+            if mine and _starts(mine, kind == "draw"):
+                if told and say:
+                    print(f"slot: got {kind} after {time.time() - started:.0f} s", file=sys.stderr)
+                given, mine = mine, None
+                return given
             if time.time() - started >= 600 * told and say:  # at once, then every ten minutes
                 told += 1
-                print(f"slot: waiting for {kind}, {before} before me ({free_gb():.1f} GB free)", file=sys.stderr, flush=True)
+                why = f"for {needs or NEEDS[kind]:.1f} GB of memory, it is my turn" if mine else f"for {kind}, {before} before me"
+                print(f"slot: waiting {why} ({free_gb():.1f} GB free)", file=sys.stderr, flush=True)
             time.sleep(0.5 if before < KINDS[kind] else min(5, 0.5 * before))
     finally:
-        place.close()
+        if mine:
+            mine.close()
+        line.close()
         try:
             os.remove(path)
         except OSError:
             pass
 
 
-class _Limits(ctypes.Structure):  # JOBOBJECT_MEMORY_USAGE_INFORMATION
+class _Use(ctypes.Structure):  # JOBOBJECT_MEMORY_USAGE_INFORMATION
     _fields_ = [("now", ctypes.c_uint64), ("peak", ctypes.c_uint64)]
 
 
-def run(command):
-    """Runs the command to its end and watches the memory of the PC meanwhile (see LAST)."""
+def watch(child, limit=None, place=None, say=True):
+    """Waits for the end of a program that was just started and gives its exit code. Watches the memory of the PC meanwhile: 75 when the
+    program had to go (see LAST). After `limit` seconds: subprocess.TimeoutExpired, and the program still runs."""
     k = ctypes.WinDLL("kernel32")
     k.CreateJobObjectW.restype = ctypes.c_void_p
     k.CreateJobObjectW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p]
     k.AssignProcessToJobObject.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
     k.QueryInformationJobObject.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p]
     k.TerminateJobObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+    k.CloseHandle.argtypes = [ctypes.c_void_p]
     job = k.CreateJobObjectW(None, None)
-    child = subprocess.Popen(command, shell=False)
     k.AssignProcessToJobObject(job, int(child._handle))
-    tight = 0
-    while True:
-        try:
-            return child.wait(timeout=1)
-        except subprocess.TimeoutExpired:
-            pass
-        except KeyboardInterrupt:
-            continue
-        free, left = memory()
-        tight = tight + 1 if free < LAST[0] or left < LAST[1] else 0
-        if not tight:
-            continue
-        mine = _Limits()
-        k.QueryInformationJobObject(job, 28, ctypes.byref(mine), ctypes.sizeof(mine), None)
-        mine = mine.now / 2**30
-        if tight >= (3 if mine > 4 else 6 if mine > 2 else 12 if mine > 1 else 30):  # the largest goes first, mostly that is enough
-            k.TerminateJobObject(job, 75)
-            print(f"slot: ENDED, this PC had {free:.1f} GB of memory left ({left:.1f} GB with the page file) and this command used {mine:.1f} GB. "
-                  "Not a fault of yours: run it again later, or in smaller parts.", file=sys.stderr, flush=True)
-            return 75
+    use, tight, began = _Use(), 0, time.time()
+    child.peak = 0.0
+    try:
+        while True:
+            try:
+                return child.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                if limit and time.time() - began > limit:
+                    raise
+            except KeyboardInterrupt:
+                if limit:
+                    raise
+                continue
+            k.QueryInformationJobObject(job, 28, ctypes.byref(use), ctypes.sizeof(use), None)
+            mine, child.peak = use.now / 2**30, use.peak / 2**30
+            if place:
+                place.tell(child.peak, mine)
+            free, left = memory()
+            tight = tight + 1 if free < LAST[0] or left < LAST[1] else 0
+            if tight and tight >= (3 if mine > 4 else 6 if mine > 2 else 12 if mine > 1 else 30):  # the largest goes first, mostly that is enough
+                k.TerminateJobObject(job, 75)
+                if say:
+                    print(f"slot: ENDED, this PC had {free:.1f} GB of memory left ({left:.1f} GB with the page file) and this command used {mine:.1f} GB. "
+                          "Not a fault of yours: run it again later, or in smaller parts.", file=sys.stderr, flush=True)
+                child.wait()
+                return 75
+    finally:
+        k.QueryInformationJobObject(job, 28, ctypes.byref(use), ctypes.sizeof(use), None)
+        child.peak = max(child.peak, use.peak / 2**30)
+        k.CloseHandle(job)
+
+
+def _sizes():
+    """The last commands: (kind, peak GB, seconds, exit code, command)."""
+    try:
+        with open(os.path.join(HOME, "sizes.tsv"), "rb") as f:
+            f.seek(max(0, os.path.getsize(f.name) - 200_000))
+            rows = [r.split("\t") for r in f.read().decode("utf-8", "replace").splitlines()]  # the first may be cut: it has too few parts then
+        return [(r[1], float(r[2]), float(r[3]), r[4], r[5]) for r in rows if len(r) == 6]
+    except (OSError, ValueError):
+        return []
+
+
+def usual(kind, command):
+    """GB this very command took the last times, else what its kind usually takes."""
+    text = " ".join(" ".join(command).split())
+    took = [peak for k, peak, _, _, c in _sizes() if k == kind and c == text][-3:]
+    if took:
+        return max(0.2, 1.1 * max(took))
+    jobs = re.search(r"--jobs[ =](\d+)", text)
+    return NEEDS[kind] * (int(jobs[1]) if jobs else 3) + 0.2 if kind == "test" else NEEDS[kind]
+
+
+def remember(kind, command, child, began):
+    """Writes down how much memory a program that watch() saw to its end took, for the next time (usual)."""
+    with open(os.path.join(HOME, "sizes.tsv"), "a", encoding="utf-8") as f:
+        text = " ".join(" ".join(command).split())
+        f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')}\t{kind}\t{child.peak:.2f}\t{time.time() - began:.0f}\t{child.returncode}\t{text}\n")
+
+
+def run(kind, command):
+    """Takes a slot and runs the command to its end."""
+    with take(kind, needs=usual(kind, command)) as place:
+        began = time.time()
+        child = subprocess.Popen(command, shell=False, env={**os.environ, "SLOT_HELD": kind})
+        code = watch(child, place=place)
+        remember(kind, command, child, began)
+        return code
 
 
 def show():
@@ -184,14 +308,18 @@ def show():
         line = os.path.join(HOME, "line_" + kind)
         waits = _before(os.path.join(line, "~")) if os.path.isdir(line) else 0
         print(f"{kind}: {busy} of {n} busy, {waits} waiting")
-    print(f"{free_gb():.1f} GB free")
+    notes = _notes("") if os.path.isdir(os.path.join(HOME, "use")) else []
+    print(f"{free_gb():.1f} GB free; programs that run have {sum(n[3] for n in notes):.1f} GB and will take {sum(max(0, n[1] - n[2]) for n in notes if not n[4]):.1f} more; "
+          f"{sum(1 for n in notes if n[4])} hold a slot and wait for memory")
 
 
 if __name__ == "__main__":
     if len(sys.argv) == 2 and sys.argv[1] == "--show":
         show()
+    elif len(sys.argv) == 2 and sys.argv[1] == "--sizes":
+        for kind, peak, seconds, code, command in _sizes()[-40:]:
+            print(f"{peak:5.2f} GB {seconds:5.0f} s  {code:>3} {kind:5s} {command[-120:]}")
     elif len(sys.argv) < 3 or sys.argv[1] not in KINDS:
         sys.exit(__doc__)
     else:
-        with take(sys.argv[1]):
-            sys.exit(run(sys.argv[2:]))
+        sys.exit(run(sys.argv[1], sys.argv[2:]))
