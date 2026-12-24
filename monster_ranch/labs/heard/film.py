@@ -15,7 +15,7 @@ def main():
     files = []
     for part in "abc":
         found = sorted((ROOT / "build/shots" / part).glob(f"{part}-*.png"), key=lambda p: int(p.stem.split("-")[1]))
-        assert found, f"no pictures of {part}: run shot.py first"
+        assert len(found) == {"a": 108, "b": 108, "c": 57}[part], f"{part}: {len(found)} pictures, a power is missing: run shot.py again"
         files += found
     rows = OUT / "rows.txt"
     rows.write_text("".join(f"file '{p.as_posix()}'\nduration 0.1\n" for p in files), encoding="utf8")

@@ -206,12 +206,12 @@ return function(Make: { [string]: any }, Tries: { [string]: { any } })
 			layers = {
 				{
 					sample = "rumble",
-					gain = 1.1,
-					pitch = 0.55,
+					gain = 0.75,
+					pitch = 0.7,
 					long = 1.9,
 					release = 0.6,
 					swell = { { 0, 0.1 }, { 0.9, 1 }, { 1.9, 0.5 } },
-					filter = { "Bandpass", 420, 0.6 },
+					filter = { "Bandpass", 700, 0.6 },
 					shake = { 8, 0.5 },
 				},
 				line("reed", 43, 0.75, { -- it lifts, and one hears how heavy one is
@@ -224,9 +224,9 @@ return function(Make: { [string]: any }, Tries: { [string]: { any } })
 				bar(91, 0.62, 0.3),
 				bar(86, 0.84, 0.35),
 				bar(93, 1.1, 0.3),
-				deep(2.05, 0.9, 0.5, 0.9), -- it stands
-				warm(48, 2.05, 0.6, 1.4, 1100, { twin = { 12.02, 0.7 } }),
-				warm(55, 2.1, 0.4, 1.3, 1200, { twin = { 9, 0.7 } }),
+				deep(2.05, 0.6, 0.6, 0.9), -- it stands
+				warm(60, 2.05, 0.6, 1.4, 1100, { twin = { 12.02, 0.7 } }),
+				warm(67, 2.1, 0.4, 1.3, 1200, { twin = { 9, 0.7 } }),
 			},
 		}
 	end
@@ -238,14 +238,15 @@ return function(Make: { [string]: any }, Tries: { [string]: { any } })
 			big = true,
 			far = 400,
 			layers = {
-				deep(0, 0.9, 0.42 + 0.03 * take, 1),
+				deep(0, 0.5, 0.5 + 0.03 * take, 0.9),
+				warm(55, 0, 0.4, 0.45, 1000),
 				{
 					sample = "boom",
-					gain = 0.8,
-					pitch = 0.6,
+					gain = 1,
+					pitch = 0.75,
 					long = 0.25,
 					release = 0.35,
-					filter = { "Bandpass", 420, 0.8 },
+					filter = { "Bandpass", 650, 0.8 },
 				},
 				bar(84 + ({ 4, 2, 7 })[take], 0.16, 0.3), -- and the cups
 				bar(84 + ({ 9, 7, 4 })[take], 0.25, 0.22),
@@ -261,14 +262,14 @@ return function(Make: { [string]: any }, Tries: { [string]: { any } })
 			vary = 0.03,
 			far = 150,
 			layers = {
-				line("wind", 0.5, 0.35, {
-					{ 0, 0, 0, 260 },
-					{ long * 0.4, 1, 0, 620 },
-					{ long * 0.5, 0.1, 0, 300 },
-					{ long * 0.7, 0.8, 0, 420 },
-					{ long, 0, 0, 220 },
+				line("wind", 0.8, 0.35, {
+					{ 0, 0, 0, 500 },
+					{ long * 0.4, 1, 0, 1100 },
+					{ long * 0.5, 0.1, 0, 600 },
+					{ long * 0.7, 0.8, 0, 800 },
+					{ long, 0, 0, 450 },
 				}),
-				line("horn", 48, 0.2, {
+				line("horn", 60, 0.2, {
 					{ long * 0.5, 0, 0, 400 },
 					{ long * 0.7, 1, -2, 600 },
 					{ long, 0, -5, 300 },
