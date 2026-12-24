@@ -1,6 +1,6 @@
 """Every family in a stuff on one sheet, without Studio and without the picture slot: real shapes, real pictures, a simple light.
 
-    python labs/stuffsheet/sheet.py ink plush jelly [--form 3] [--line staticat] [--side 256] [--px 230] [--keep (the numbers stay)] [--drawn (draws what stayed)]
+    python labs/stuffsheet/sheet.py ink plush jelly [--form 3] [--line staticat] [--side 256] [--coat golden] [--px 230] [--keep (the numbers stay)] [--drawn (draws what stayed)]
         -> build/stuffsheet/<stuffs>_<form>_<n>.png, six families each, for every stuff: near from the front, from behind, and small
     through the queue:  python tools/line.py stuff + view ! python labs/stuffsheet/sheet.py ink plush jelly --form 2
 
@@ -124,7 +124,7 @@ def main():
     form, px = option("--form", "3"), int(option("--px", "230"))
     WORK.mkdir(parents=True, exist_ok=True)
     if "--drawn" not in sys.argv:
-        more = ["--line", option("--line", "")] if "--line" in sys.argv else []
+        more = [w for name in ("--line", "--coat") if name in sys.argv for w in (name, option(name, ""))]
         subprocess.run(["lune", "run", "labs/stuffsheet/dump", "--", *words, "--form", form, "--side", option("--side", "256"), *more], cwd=ROOT, check=True)
     names = sorted({p.name.split("_")[0] for p in WORK.glob(f"*_{form}_*.bin")})
     if "--line" in sys.argv:

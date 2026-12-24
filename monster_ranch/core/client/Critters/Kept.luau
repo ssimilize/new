@@ -8,7 +8,8 @@
 		Kept.paint(kept, ramp, rest) -> pixels, side    ramp: what each brightness becomes; pixels as Shapes.paint wants them
 		Kept.Most = { far, near }                       pixels: a picture is kept no wider than that (Critters, by quality)
 
-		Kept.ramp(look) -> ramp                         what each brightness becomes
+		Kept.ramp(look, middle?) -> ramp                what each brightness becomes; middle = kept.middle: how bright most of this body
+		                                                is. That is what gets the colour of the coat: a white one turns golden, too
 		Kept.toned(ramp, colour) -> colour              the same for one colour
 
 	How bright a pixel is stands there for each one, its hue once for four: a third of the room, and how bright it is is all a
@@ -23,10 +24,46 @@ export type Look = {
 	stops: { { any } }, -- { brightness, colour }, from dark to light
 	strength: number, -- 1 = nothing of the old colours is left
 	eyes: number?, -- below this brightness a pixel stays what it is
+	middle: number?, -- the brightness with the colour the coat is known by
 }
-export type Kept = { side: number, light: buffer, hue: buffer, bare: { any } }
+export type Kept = { side: number, light: buffer, hue: buffer, bare: { any }, middle: number }
 
+local DARK, LINE = 0.17, 0.16 -- darker than that is a black body; darker than that is an outline on any other
+local floor = math.floor
 local EVERY = 8 -- rows between two looks at the clock
+
+-- The brightness half of the body is darker than, without its face and, if she is not black herself, without her outlines.
+local function middleOf(light: buffer, side: number, bare: { any }): number
+	local count = table.create(256, 0)
+	for y = 0, side - 1, 3 do
+		for x = 0, side - 1, 3 do
+			local l = buffer.readu8(light, y * side + x)
+			count[l + 1] += 1
+		end
+	end
+	for _, one in bare do
+		for y = math.ceil(one.y / 3) * 3, one.y + one.side - 1, 3 do
+			for x = math.ceil(one.x / 3) * 3, one.x + one.side - 1, 3 do
+				count[buffer.readu8(light, y * side + x) + 1] -= 1
+			end
+		end
+	end
+	local function half(from: number): number
+		local all, sum = 0, 0
+		for i = from, 256 do
+			all += count[i]
+		end
+		for i = from, 256 do
+			sum += count[i]
+			if sum * 2 >= all then
+				return (i - 1) / 255
+			end
+		end
+		return 0.5
+	end
+	local all = half(1)
+	return if all < DARK then all else half(floor(LINE * 255))
+end
 
 function Kept.new(pixels: buffer, side: number, bare: { any }, most: number, rest: () -> ()): Kept
 	local step = 1
@@ -68,7 +105,7 @@ function Kept.new(pixels: buffer, side: number, bare: { any }, most: number, res
 	for i, one in bare do
 		squares[i] = { x = one.x // step, y = one.y // step, side = one.side // step }
 	end
-	return { side = small, light = light, hue = hue, bare = squares }
+	return { side = small, light = light, hue = hue, bare = squares, middle = middleOf(light, small, squares) }
 end
 
 local function lay(kept: Kept, out: buffer, ramp: { number }?, square: any, rest: () -> ())
@@ -108,11 +145,16 @@ function Kept.paint(kept: Kept, ramp: { number }?, rest: () -> ()): (buffer, num
 end
 
 -- What each brightness 0..255 becomes: how much of the old colour stays, and what is added to red, green and blue.
-function Kept.ramp(look: Look): { number }
+function Kept.ramp(look: Look, middle: number?): { number }
 	local out = table.create(1024)
 	local stops, strength, eyes = look.stops, look.strength, look.eyes or 0.13
+	local shift = if middle then ((look.middle or 0.58) - middle) * 0.85 else 0
+	if middle and middle < DARK then
+		eyes = 0.03
+	end
 	for i = 0, 255 do
-		local t = i / 255
+		local raw = i / 255
+		local t = math.clamp(raw + shift, 0, 1)
 		local colour = stops[#stops][2]
 		for s = 2, #stops do
 			if t <= stops[s][1] then
@@ -122,7 +164,7 @@ function Kept.ramp(look: Look): { number }
 			end
 		end
 		-- Softly from "leave it" to "all new", or the eyes would get a hard ring.
-		local share = strength * math.clamp((t - eyes) / 0.08, 0, 1)
+		local share = strength * math.clamp((raw - eyes) / 0.08, 0, 1)
 		table.insert(out, 1 - share)
 		table.insert(out, colour.R * 255 * share)
 		table.insert(out, colour.G * 255 * share)

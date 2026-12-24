@@ -226,12 +226,18 @@ local SEAM = 0.09
 -- ─── Ink: flat colours, two tones and a line ─────────────────────────────────────────
 
 local INK = v3(0.075, 0.045, 0.12)
+local STROKE = 0.0045 -- half the width of a line drawn on her
+local WHOLE = 0.42 -- so wide a piece has the whole line; 1 = the height of the body
 
 -- The body once more, larger and inside out: from every side one sees only its rim.
 local function hull(_k: Any, skin: Any, extra: Any, thick: number, colour: Vector3)
 	local uv = extra:Colour(colour)
 	local made = {}
 	local places, normals, weld = skin.places, skin.normals, skin.weld
+	-- A leaf has a finer line than a belly, or a body of a hundred leaves would be black (first film from Roblox, 24 Dec 2026).
+	local fine = Form.pieces(skin, function(size)
+		return clamp(size / WHOLE, 0.12, 1)
+	end)
 	for _, f in skin.faces do
 		local ids = table.create(3)
 		for c = 1, 3 do
@@ -241,6 +247,7 @@ local function hull(_k: Any, skin: Any, extra: Any, thick: number, colour: Vecto
 				-- A line drawn by hand swells and thins out.
 				local p, n = places[i], normals[i]
 				local wide = thick
+					* fine[i]
 					* (1 + 0.45 * noise(p.X * 4, p.Y * 4, p.Z * 4))
 					* (0.45 + 0.55 * skin.still[i])
 				id = extra:Corner(
@@ -265,7 +272,7 @@ Of.ink = {
 	end,
 	shade = function(k)
 		local palette = k.palette
-		return function(p, n, c, hollow)
+		return function(p, n, c, hollow, _still, slope)
 			local one, two, near, next = palette[1], palette[1], math.huge, math.huge
 			for _, other in palette do
 				local d = c - other
@@ -276,8 +283,10 @@ Of.ink = {
 					two, next = other, f
 				end
 			end
+			-- A line where one colour ends and the next begins, always as wide. How far it is to that place is known from how fast
+			-- the colour changes: a wide field that lies between two colours is no line and stays without ink.
 			local edge = sqrt(next) - sqrt(near)
-			if two ~= one and edge < 0.05 * (one - two).Magnitude + 0.004 then
+			if two ~= one and slope > 0.8 and edge < min(2 * slope * STROKE, 0.4 * (one - two).Magnitude) then
 				return INK
 			end
 			local tone = n:Dot(LIGHT) - max(0, hollow) * 0.5 + 0.06 * noise(p.X * 9, p.Y * 9, p.Z * 9)

@@ -1,5 +1,5 @@
 -- For sheet.py: the bodies of the recipes as numbers, one file each in build/stuffsheet/. No Studio, no picture slot.
---		lune run labs/stuffsheet/dump -- ink plush jelly [--form 3] [--line staticat] [--side 256] [--part 1/3]
+--		lune run labs/stuffsheet/dump -- ink plush jelly [--form 3] [--line staticat] [--side 256] [--coat golden] [--part 1/3]
 -- A file: "SHEET1", triangles (u32), then for each triangle 3 x { place, normal, uv } as f32, picture and group as i32; pictures
 -- { width u32, RGBA }; groups { see-through f32, neon u32, red green blue f32 }. The face is the everyday one: open eyes, smile.
 local fs = require("@lune/fs")
@@ -11,6 +11,7 @@ local TestKernel = require("../../scripts/runtime/TestKernel")
 local ClientHarness = require("../../scripts/runtime/ClientHarness")
 
 local stuffs: { string }, form, only, side, part, parts = {}, "3", nil, 256, 1, 1
+local coat: string? = nil
 local words = process.args
 local skip = false
 for i, word in words do
@@ -23,6 +24,8 @@ for i, word in words do
 			form = value
 		elseif word == "--line" then
 			only = value
+		elseif word == "--coat" then
+			coat = value
 		elseif word == "--side" then
 			side = tonumber(value) :: number
 		elseif word == "--part" then
@@ -41,6 +44,9 @@ local Shapes = c:require(Critters.Shapes)
 local Recipes = c:require(Critters.Stuffs.Recipes)
 local Form = c:require(Critters.Stuffs.Form)
 local Lines = c.world.game:GetService("ReplicatedStorage").Content.Lines
+local Kept = c:require(Critters.Kept)
+local Looks = c:require(Critters.Looks)
+local Coats = c:require(c.world.game:GetService("ReplicatedStorage").Content.Coats)
 Recipes.Side = side
 
 local function none() end
@@ -63,9 +69,20 @@ local function dump(line: string, stuff: string)
 	for _, skin in shape.inner.skins do
 		Form.paint(skin, shade, nil, none)
 	end
-	local drawn = {}
-	for _, draw in shape.body.draws do
-		drawn[draw.part] = true
+	if coat then -- as Skins lays it over the whole picture
+		local look = Looks.skin(Coats.ById[coat])
+		local middle = Kept.new(shape.k.main.part.pixels, shape.k.main.part.width, {}, 512, none).middle
+		local ramp = Kept.ramp(look, middle)
+		local seen = {}
+		for _, group in ipairs(shape.groups) do
+			for _, entry in group.entries do
+				local one = entry.part.like or entry.part
+				if not seen[one] and not Shapes.BARE[one.name] and not entry.whole and one.pixels then
+					seen[one] = true
+					one.pixels = Kept.paint(Kept.new(one.pixels, one.width, {}, 512, none), ramp, none)
+				end
+			end
+		end
 	end
 	local pictures, index, rows, groups = {}, {}, {}, {}
 	for g, group in ipairs(shape.groups) do

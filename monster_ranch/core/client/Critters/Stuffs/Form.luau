@@ -16,6 +16,7 @@
 		Form.unwrap(part, faces)                       a place in the picture of its own for each triangle (bodies painted from swatches)
 		Form.paint(skin, shade, tint?, rest)           runs over the picture: shade(place, normal, colour, hollow, still) -> colour; with
 		                                               tint each dot has the hue it had in the picture she came with (windows, markings)
+		Form.pieces(skin, fn) -> { value }             for each corner fn(how wide the piece is it belongs to)
 		Form.ball / Form.Extra                         small pieces that go into one more mesh
 
 	1 = the body's height, she looks along -Z, colours are Vector3 0..1 as they are written in a picture.
@@ -788,11 +789,11 @@ end
 
 -- ─── Painting ────────────────────────────────────────────────────────────────────────
 
--- shade(place, normal, colour, hollow, still) -> colour. `home` places are used, so prints do not swim when a body is changed.
+-- shade(place, normal, colour, hollow, still, slope) -> colour. slope = how fast the colour changes there, per height of the body. `home` places are used, so prints do not swim when a body is changed.
 -- wash(colour) -> colour for what no triangle covers: it is seen from afar, where pixels run together.
 function Form.paint(
 	skin: Skin,
-	shade: (Vector3, Vector3, Vector3, number, number) -> Vector3,
+	shade: (Vector3, Vector3, Vector3, number, number, number) -> Vector3,
 	tint: ((Vector3) -> Vector3)?,
 	rest: (() -> ())?
 )
@@ -867,6 +868,11 @@ function Form.paint(
 			local ca, cb, cc = colours[ia], colours[ib], colours[ic]
 			local ha, hb, hc = hollow[ia], hollow[ib], hollow[ic]
 			local sa, sb, sc = still[ia], still[ib], still[ic]
+			local slope = max(
+				(ca - cb).Magnitude / max(1e-4, (pa - pb).Magnitude),
+				(cb - cc).Magnitude / max(1e-4, (pb - pc).Magnitude),
+				(cc - ca).Magnitude / max(1e-4, (pc - pa).Magnitude)
+			)
 			-- How much one pixel is worth in each share, for a rim of a pixel and a half around the triangle.
 			local ma = sqrt((cx - bx) ^ 2 + (cy - by) ^ 2) / abs(area) * 1.5
 			local mb = sqrt((ax - cx) ^ 2 + (ay - cy) ^ 2) / abs(area) * 1.5
@@ -889,7 +895,8 @@ function Form.paint(
 								(na * wa + nb * wb + nc * wc).Unit,
 								if first then exact(x, y, coat) else coat,
 								ha * wa + hb * wb + hc * wc,
-								sa * wa + sb * wb + sc * wc
+								sa * wa + sb * wb + sc * wc,
+								slope
 							)
 							writeu32(
 								pixels,
@@ -910,6 +917,44 @@ function Form.paint(
 			pause()
 		end
 	end
+end
+
+-- What hangs together is one piece: for each corner fn(how wide its piece is: the root of half its surface).
+function Form.pieces(skin: Skin, fn: (number) -> number): { number }
+	local up = table.create(skin.count)
+	for i = 1, skin.count do
+		up[i] = i
+	end
+	local function top(i: number): number
+		while up[i] ~= i do
+			up[i] = up[up[i]]
+			i = up[i]
+		end
+		return i
+	end
+	local weld, places = skin.weld, skin.places
+	for _, f in skin.faces do
+		local a = top(weld[f[1]])
+		up[top(weld[f[2]])] = a
+		up[top(weld[f[3]])] = a
+	end
+	local area, value = {}, {}
+	for _, f in skin.faces do
+		local a, b, c = weld[f[1]], weld[f[2]], weld[f[3]]
+		local piece = top(a)
+		area[piece] = (area[piece] or 0) + (places[b] - places[a]):Cross(places[c] - places[a]).Magnitude / 2
+	end
+	local out = table.create(skin.count)
+	for i = 1, skin.count do
+		local piece = top(i)
+		local one = value[piece]
+		if not one then
+			one = fn(sqrt((area[piece] or 0) / 2))
+			value[piece] = one
+		end
+		out[i] = one
+	end
+	return out
 end
 
 -- Everything of the pictures no skin covers: the drawings of a face, and what lies between the pieces.

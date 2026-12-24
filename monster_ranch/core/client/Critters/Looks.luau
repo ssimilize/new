@@ -66,6 +66,7 @@ RECIPES.sparks = {
 	skin = function(c, g)
 		return {
 			strength = 0.82,
+			middle = 0.5,
 			stops = {
 				{ 0, dark(c, 0.86) },
 				{ 0.24, Color3.fromRGB(214, 150, 14) },
@@ -123,6 +124,7 @@ RECIPES.snow = {
 	skin = function(c, g)
 		return {
 			strength = 0.8,
+			middle = 0.68,
 			stops = {
 				{ 0, Color3.fromRGB(38, 66, 120) },
 				{ 0.35, Color3.fromRGB(104, 168, 224) },
@@ -171,6 +173,7 @@ RECIPES.hue = {
 	skin = function()
 		return {
 			strength = 0.84,
+			middle = 0.55,
 			stops = {
 				{ 0, Color3.fromRGB(70, 30, 110) },
 				{ 0.22, Color3.fromRGB(150, 70, 230) },
@@ -223,6 +226,7 @@ RECIPES.metal = {
 	skin = function(c, g)
 		return {
 			strength = 0.95,
+			middle = 0.62,
 			stops = {
 				{ 0, Color3.fromRGB(110, 54, 6) },
 				{ 0.24, Color3.fromRGB(206, 112, 8) },
@@ -261,6 +265,7 @@ RECIPES.smoke = {
 	skin = function(c, g)
 		return {
 			strength = 0.9,
+			middle = 0.47,
 			stops = {
 				{ 0, dark(c, 0.55) },
 				{ 0.45, c },
@@ -304,6 +309,7 @@ RECIPES.sugar = {
 	skin = function(c, g)
 		return {
 			strength = 0.82,
+			middle = 0.57,
 			stops = {
 				{ 0, Color3.fromRGB(150, 36, 96) },
 				{ 0.32, Color3.fromRGB(240, 96, 160) },
@@ -346,6 +352,7 @@ RECIPES.trail = {
 	skin = function(c, g)
 		return {
 			strength = 0.86,
+			middle = 0.6,
 			stops = {
 				{ 0, Color3.fromRGB(10, 14, 60) },
 				{ 0.38, dark(c, 0.35) },
@@ -408,6 +415,7 @@ RECIPES.ribbons = {
 	skin = function(c, g)
 		return {
 			strength = 0.84,
+			middle = 0.52,
 			stops = {
 				{ 0, Color3.fromRGB(18, 24, 74) },
 				{ 0.24, Color3.fromRGB(40, 120, 160) },
