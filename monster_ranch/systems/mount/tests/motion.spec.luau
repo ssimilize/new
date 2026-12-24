@@ -410,6 +410,36 @@ return function(t)
 			expect(me.flat < 0.01).toBe(true)
 		end)
 
+		it("plush gets over whatever has eaves or an edge wider than its top, from every side", function()
+			for _, recipe in
+				{
+					"toon/cottage",
+					"toon/cottage_home",
+					"toon/engine",
+					"toon/gate_far",
+					"toon/bridge",
+					"toon/decor_gong",
+				}
+			do
+				for size = 0, 1 do
+					for side = 0, 3 do
+						local dx, dz = math.sin(side * math.pi / 2), math.cos(side * math.pi / 2)
+						local world, solids = meadow({ { recipe, 0, 0 } })
+						local far = solids:Get("t1").wide * 1.4 + 6
+						local me = of("plush", -dx * far, -dz * far, 0, size)
+						local took = run(me, world, { x = dx, z = dz, hold = false }, 12, function(now)
+							return now.x * dx + now.z * dz > far
+						end)
+						if took >= 12 and me.peak < solids:Get("t1").tall * 0.8 then
+							error(
+								string.format("%s, size %d, side %d: hangs at %.1f", recipe, size, side, me.y)
+							)
+						end
+					end
+				end
+			end
+		end)
+
 		it("plush walks up a wall and over its top", function()
 			local world, solids = meadow({ { "toon/cottage", 0, -40 } })
 			local me, seen = of("plush", 0, 0, 0, 0), {}

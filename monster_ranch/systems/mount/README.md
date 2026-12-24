@@ -35,6 +35,8 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
 - **What shrinks or grows under you throws you.** By the number of sizes. Nobody else may change what you stand on.
 - **Too fast is a gift.** Speed above one's own only fades (0.9 s on the ground, 6 s in the air); nothing brakes it at once.
 - **No room, no change.** Growing looks for a free place near by; without one the body says no with a wobble before anything has changed.
+- **Plush gets over everything.** Under eaves she hangs on and goes round their rim; whoever falls back from the same edge hops higher and further each
+  time. `lune run labs/body/climbs` tries every thing of the open lands from four sides: 268 of 280 let her over, the rest are ceilings and lost pins.
 - **On ink** you run on air only while you run. **On jelly** every fall comes back, more with the jump held. **On film** a second jump in the air goes
   back five seconds. **On foil** holding the jump glides. No new button for any of the nine.
 - **Speed limit on the server:** 1.5 times the fastest she could be in the last 4 seconds, saved up for 1.5 seconds. Slow lines are believed. Who is put

@@ -77,6 +77,8 @@ export type State = {
 	run: number, -- seconds she still runs on air
 	rise: number, -- how fast the ground lifted her a moment ago: a ramp throws, and more whoever jumps at its edge
 	climbs: boolean,
+	edge: number, -- where she came to the end of a wall last, and how often in a row she did not get over it
+	tries: number,
 	glides: boolean,
 	flat: number, -- 0 round .. 1 squeezed
 	sprung: any, -- the thing that threw her last
@@ -123,6 +125,8 @@ function Motion.new(x: number, y: number, z: number, yaw: number, size: number):
 		law = nil,
 		run = 0,
 		climbs = false,
+		edge = -1e4,
+		tries = 0,
 		glides = false,
 		flat = 0,
 		sprung = nil,
@@ -278,10 +282,24 @@ function Motion.room(me: State, size: number, world: any): (number?, number?)
 	return nil
 end
 
+local EAVES = 6 -- studs a roof may stand out over the wall one climbs
+
 local function roofed(me: State, world: any, r: number, step: number, wasy: number)
 	if me.air and me.vy > 0 then
 		local roof = world.roof(me.x, me.z, r, wasy + step, me.tall)
 		if roof < me.y + me.tall * 0.95 then
+			-- Plush hangs on: out along the underside of the eaves, until her head is beside their rim. The next push finds the rim
+			-- as a wall, and she climbs that one.
+			if me.climbs then
+				local y, bit = max(me.y, roof - me.tall * 0.8), max(r * 0.3, 0.3)
+				for out = bit, r + EAVES, bit do
+					local x, z = me.x + me.wallX * out, me.z + me.wallZ * out
+					if world.roof(x, z, r, wasy + step, me.tall) >= y + me.tall * 0.95 then
+						me.x, me.y, me.z = x, y, z
+						return
+					end
+				end
+			end
 			me.y = max(roof - me.tall * 0.95, wasy)
 			me.vy = -me.vy * 0.15
 		end
@@ -531,6 +549,9 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 			me.slam = false
 			me.vy = law.studs
 			if not climbed then
+				if me.wall > 0.8 then
+					me.tries, me.edge = 0, -1e4
+				end
 				table.insert(did, { "climbs", bump })
 			end
 		end
@@ -538,8 +559,12 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 	if climbed and not me.climbs then
 		-- A little hop over the edge. The wall ends for her one step below its top, so the hop is at least that high, and wide
 		-- enough for her middle to come over the edge: else a house hangs there for ever.
-		local most = max(law.studs, r * 1.6)
+		-- Falls she back from the same edge, she hops higher and further each time: some walls are wider than what stands on them.
+		me.tries = if abs(me.y - me.edge) < tall * 0.6 then min(me.tries + 1, 4) else 0
+		me.edge = me.y
+		local most = max(law.studs, r * 1.6) * (1 + me.tries)
 		me.vy = max(law.studs * 1.6, sqrt(2 * Config.GRAVITY * Config.CUT * step * 1.15))
+			* (1 + 0.4 * me.tries)
 		me.vx += -sin(me.yaw) * most
 		me.vz += -cos(me.yaw) * most
 		table.insert(did, { "over" })
