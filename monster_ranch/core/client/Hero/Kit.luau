@@ -21,6 +21,7 @@
 		kit:Spots(name) -> { spot }           places on her clothes and hair that a piece has named (Wear: w:Spot)
 		kit:Where(spot, more?) -> Vector3     where one is now; more = a step from there, in the axes of the piece
 		kit:Feel() -> speed, fall, lift       how fast she goes over the ground and down, studs a second; 0..1 awakening
+		kit:Idle() -> boolean                 she just stands there: no dance, no pose, no scene. For what is sleepy or bored
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -210,6 +211,11 @@ end
 function Kit:Feel(): (number, number, number)
 	local alive = self.hero._alive
 	return alive.speed, alive.fall, self.hero.Lift or 0
+end
+
+function Kit:Idle(): boolean
+	local doing = self.hero.Doing
+	return doing == nil or doing == "stand"
 end
 
 local SHAPES = Enum.ParticleEmitterShape
