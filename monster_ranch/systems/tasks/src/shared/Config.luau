@@ -4,6 +4,7 @@
 
 	KINDS   module, icon (of its mark), length = "short" "middle" "long", mood = "calm" "wild" (what the watcher asks for), seconds = shortest honest
 	        time, stars, stuff, memory; sew = the piece of content/Hearts (wrong1..3, hole1..6, game, shape); problem = something in the wrong size
+	        well = seconds: the place has a line with three flags, whoever is so quick gets the second (Flags; a kind may say its own with Par)
 	        rest = seconds after which the next one happens here (another seed); a player is paid once a game day for each place
 	PROBLEMS   what is wrong and what puts it right. x, z are studs from the middle of the problem.
 	  points   all of them must be right at the same time, for `hold` seconds:
@@ -120,6 +121,7 @@ return {
 			length = "short",
 			mood = "calm",
 			seconds = 4,
+			well = 20,
 			stars = 60,
 			sew = "wrong",
 			memory = "gap",
@@ -132,6 +134,7 @@ return {
 			length = "middle",
 			mood = "calm",
 			seconds = 8,
+			well = 25,
 			stars = 200,
 			sew = "game",
 			memory = "herd",
@@ -144,6 +147,7 @@ return {
 			length = "long",
 			mood = "calm",
 			seconds = 60,
+			well = 90,
 			stars = 400,
 			sew = "game",
 			rest = 240,
@@ -155,6 +159,7 @@ return {
 			length = "short",
 			mood = "wild",
 			seconds = 12,
+			well = 40,
 			stars = 135,
 			sew = "game",
 			memory = "race",
@@ -199,6 +204,7 @@ return {
 			length = "short",
 			mood = "wild",
 			seconds = 15,
+			well = 40,
 			stars = 60,
 			sew = "game",
 		},
@@ -209,6 +215,7 @@ return {
 			length = "short",
 			mood = "wild",
 			seconds = 8,
+			well = 20,
 			stars = 135,
 			sew = "game",
 			stuff = 3,
@@ -221,6 +228,7 @@ return {
 			length = "middle",
 			mood = "wild",
 			seconds = 25,
+			well = 45,
 			stars = 200,
 			sew = "game",
 			rest = 120,
@@ -232,6 +240,7 @@ return {
 			length = "short",
 			mood = "wild",
 			seconds = 12,
+			well = 25,
 			stars = 90,
 			sew = "game",
 			rest = 90,

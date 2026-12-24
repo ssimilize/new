@@ -23,6 +23,7 @@ local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 
 local Boo = require(script.Boo)
 local Dress = require(script.Dress)
+local Flags = require(script.Flags)
 local House = require(script.House)
 local Sleep = require(script.Sleep)
 local Tug = require(script.Tug)
@@ -44,6 +45,7 @@ local kinds: { [string]: any } = {}
 local places: { [string]: any } = {}
 local views: { [string]: any } = {}
 local naps: { [string]: any } = {} -- [task] = its sleep, as long as it sleeps for me
+local lines: { [string]: any } = {} -- [task] = its line with three flags
 local wet: { [string]: () -> () } = {} -- [task] = takes its dew away
 local offers: { [string]: any } = {} -- [task] = { icon, stop }
 local owed: { [string]: any } = {} -- [task] = { time, turn }: stage time a view has not been told yet
@@ -126,6 +128,9 @@ local function play(dt: number)
 				end
 			end
 			view:Step(time)
+			if lines[task] then
+				lines[task]:Step(time)
+			end
 		end
 	end
 end
@@ -134,6 +139,10 @@ local function drop(task: string)
 	if offers[task] then
 		offers[task].stop()
 		offers[task] = nil
+	end
+	if lines[task] then
+		lines[task]:Destroy()
+		lines[task] = nil
 	end
 	if naps[task] then
 		naps[task]:Destroy()
@@ -159,6 +168,7 @@ local function look()
 			views[task] = kinds[place.kind].new(Dress.of(shelf, place.land), place, state)
 			owed[task] = { time = 0, turn = 0 }
 			wet[task] = Wet.hang(shelf, place, views[task], state) :: any
+			lines[task] = Flags.new(Dress.of(shelf, place.land), place, views[task])
 			if Sleep.still(shelf, place.kind) then
 				naps[task] = Sleep.new(shelf, place, views[task], state)
 			end
@@ -256,6 +266,9 @@ function Tasks.Init(context)
 		won = news.task
 		if views[news.task] and views[news.task].Feast then
 			views[news.task]:Feast(news.stars)
+		end
+		if lines[news.task] and news.flags and news.flags.new > 0 then
+			lines[news.task]:Won(news.flags.new)
 		end
 	end)
 

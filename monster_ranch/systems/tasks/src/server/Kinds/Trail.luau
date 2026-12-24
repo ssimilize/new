@@ -12,6 +12,7 @@ local Trail = {}
 local TOGETHER = 45 -- studs from a print that opens
 
 local stood: { [string]: number } = {} -- [task] = seconds somebody has stood in it
+local wrong: { [any]: number } = setmetatable({}, { __mode = "k" }) :: any -- seconds in a print that wants another body
 local moved: { [string]: number } = {} -- [task] = when the last print was opened
 
 function Trail.Open(shelf: any, place: any, seed: number): any
@@ -48,7 +49,18 @@ function Trail.Tick(shelf: any, place: any, now: any, seconds: number)
 	end
 	if #in_ == 0 then
 		stood[place.id] = 0
+		-- in the print, but in another body, and for longer than one needs to change it
+		for _, player in shelf.Mount:Within(print.x, print.z, Plan.wide(print.size) * 0.4) do
+			wrong[player] = (wrong[player] or 0) + seconds
+			if wrong[player] > 2 then
+				wrong[player] = -1e9 -- once is enough, until the next right one
+				shelf.Slip(player, place.id)
+			end
+		end
 		return
+	end
+	for _, player in in_ do
+		wrong[player] = nil
 	end
 	stood[place.id] += seconds
 	if stood[place.id] < Plan.STAND then
@@ -74,6 +86,11 @@ function Trail.Idle(shelf: any, place: any, now: any)
 	if now.n > 1 and shelf.Now() - moved[place.id] > Plan.IDLE then
 		shelf.Again(place.id)
 	end
+end
+
+-- Well done: hardly slower than its own legs would have carried it.
+function Trail.Par(_shelf: any, place: any, now: any): number
+	return Plan.par(now.seed, place)
 end
 
 function Trail.Hint(_shelf: any, place: any, now: any, _player: any): any

@@ -40,6 +40,11 @@ function Herd.Tick(shelf: any, place: any, now: any, seconds: number)
 		Plan.step(plan, now, around(shelf, now), shelf.Now(), dt)
 		left -= dt
 	end
+	if now.mood == "flee" and was ~= "flee" then
+		for _, player in shelf.Mount:Within(now.x, now.z, 130) do
+			shelf.Slip(player, place.id)
+		end
+	end
 	local last = told[place.id]
 	if was ~= now.mood or not last or (last.x - now.x) ^ 2 + (last.z - now.z) ^ 2 > TOLD ^ 2 then
 		told[place.id] = { x = now.x, z = now.z }

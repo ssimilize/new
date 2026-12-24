@@ -12,6 +12,7 @@ local Rival = require(Shared.Kinds.Rival)
 local Rules = require(Shared.Rules)
 
 local Race = {}
+Race.WRONG = 5 -- looks (a fifth of a second each) in the wrong body right in a gate: a bump
 Race.FAR = 200 -- studs beside the line from the last gate to the next one: she does something else now
 
 function Race.Open(shelf: any, place: any, seed: number): any
@@ -67,11 +68,22 @@ function Race.Tick(shelf: any, place: any, now: any)
 			end
 		else
 			anybody = true
+			-- a head may be shaken once for a moment; whoever stays in the wrong body has bumped
+			local wrong = shelf.Mount:Near(player, gate.x, gate.z, Config.GATE * 0.6)
+			this.wrong = if wrong then (this.wrong or 0) + 1 else 0
+			if this.wrong == Race.WRONG then
+				shelf.Slip(player, place.id)
+			end
 		end
 	end
 	if not anybody and now.day ~= Rules.day(shelf.Now()) then
 		shelf.Again(place.id)
 	end
+end
+
+-- Well done: quicker than the first one who ever wanted to race her here.
+function Race.Par(_shelf: any, place: any, now: any): number
+	return Rival.time(place, now.gates, 0)
 end
 
 function Race.Hint(_shelf: any, _place: any, now: any, _player: any, this: any): any

@@ -12,7 +12,7 @@ return function(T, _Content)
 			Leave = { args = T.none, rate = 2 },
 		},
 		Events = {
-			"Solved", -- { task, kind, stars }: one I helped with; stars 0 = paid already in this game day
+			"Solved", -- { task, kind, stars, flags = { won, new, s }? }: one I helped with; stars 0 = paid already in this game day
 			"Boo", -- { x, z, studs, stars }: I startled a wild one that stood there
 			"Oops", -- { task, what }: a wrong body, something funny happens to me
 		},

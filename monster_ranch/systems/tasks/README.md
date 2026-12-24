@@ -46,6 +46,11 @@ as one likes. `Watch` wakes a resting place early when a player has nothing of s
 within 400 studs. A friend of the team tugs at what is near and new (`Tug`): it looks there, hops and shows a picture of it, once a minute at the
 most. Rows with `later = true` have rules but no face yet, so they stay shut.
 
+## Three flags
+A kind with `well` (seconds) in Config has a line beside it: a paw = done, a star = that quick, a heart = without one bump (`server/Flags`, `client/Flags`; where
+the line stands: STANDS there). `Par` of a kind says its own time, `shelf.Slip` a bump without a word. They pay nothing and never come down. Save
+`flags[task] = { won = 1 + 2 + 4, s }`, Global `quick[task]` = who is quickest on this server: hers hangs in the fourth place.
+
 ## Who still sleeps
 Kinds with `sleeps` in `content/Firsts.luau` lie there under a nightcap until the sunrise brings theirs (system `caps`), until she stamps beside them as a
 house, or joins somebody who plays there. Asleep they are not offered (`Tasks:Open(land, player)`, the watcher, the look-out), do not move, and a touch only

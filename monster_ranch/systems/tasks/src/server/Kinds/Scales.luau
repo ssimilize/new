@@ -77,6 +77,9 @@ function Scales.Tick(shelf: any, place: any, now: any, seconds: number)
 		now.right, now.want = right, left
 		held[place.id] = 0
 		shelf.Show(place.id)
+		for _, player in if right > left then near else {} do
+			shelf.Slip(player, place.id) -- it has tipped over to the other side
+		end
 	elseif right == left and right > 0 then
 		held[place.id] += seconds
 		if held[place.id] >= (if now.shy then Plan.TRUST else Plan.HOLD) then

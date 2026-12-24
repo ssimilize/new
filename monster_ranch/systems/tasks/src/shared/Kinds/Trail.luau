@@ -3,9 +3,11 @@
 	Footprint trail: stand in the print with the same body, and the next one begins to glow. It leads through the whole land.
 
 		Trail.make(seed, place) -> { prints = { { x, z, size, turn } }, line }      turn = where its toes point: at the next one
+		Trail.par(seed, place) -> seconds        somebody who runs well needs so long
 		Trail.wide(size) -> studs across a print of this body
 	The first print always lies at the place itself. Who made it sits at the end.
 ]]
+local Big = require(game:GetService("ReplicatedStorage").Content.Big)
 local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
 
 local Trail = {}
@@ -48,6 +50,16 @@ function Trail.make(seed: number, place: any): any
 		print.turn = math.atan2(to.x - print.x, to.z - print.z)
 	end
 	return { prints = prints, line = SHY[1 + math.floor(rng:Next() * #SHY)] }
+end
+
+function Trail.par(seed: number, place: any): number
+	local prints, sum = Trail.make(seed, place).prints, 0
+	for n = 2, #prints do
+		local a, b = prints[n - 1], prints[n]
+		local far = math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+		sum += far / Big.SIZES[2].speed * 1.6 + Trail.STAND + 2 -- as a horse from print to print, a change of size in each
+	end
+	return sum
 end
 
 return Trail

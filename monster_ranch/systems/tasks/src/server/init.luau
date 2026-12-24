@@ -6,6 +6,7 @@
 	          boo = { day, n }                    wild ones startled for stars today (Boo)
 	          tries = { [way] = n }               ways to a friend that have got away (Ways)
 	          ponds = { [task] = { size, at, play, full } }      my footprints that fill with water (Kinds/Pond)
+	          flags = { [task] = { won, s } }     the flags I have won there, my best seconds (Flags); Global quick = who is quickest
 	Session   now = false | { task, kind, at, ... }      what I am in the middle of; a kind adds its own words (a race: gate)
 	          ways = { [way] = { line, stuff, tries } }      who waits for me on this shelf (Ways)
 	                                                    house: which one breathes for me (House)
@@ -41,6 +42,7 @@
 	  Join(player, place, more?, take?)  Free(player)  Mine(player)  In(task) -> { [player] = mine }  Show(task)  ShowMine(player)
 	  Piece(place, n, look) -> key, a body that belongs to the task   DropPiece(key)
 	  Save(player)  ShowSave(player, key, id)  Played(player) -> seconds
+	  Slip(player, task): a bump without a word (Flags)
 	  Oops(player, task, what)  Solve(task, players): pays them all and lets the feast begin  Finish(player, task): pays only her
 	  Ways: ways to a friend, see Ways.luau
 	  Again(task): another one lies here at once        Move(task, x, z): it goes on over there
@@ -54,6 +56,7 @@ local Config = require(ReplicatedStorage.Systems.Tasks.Config)
 local Rules = require(ReplicatedStorage.Systems.Tasks.Rules)
 local Watch = require(ReplicatedStorage.Systems.Tasks.Watch)
 local Boo = require(script.Boo)
+local Flags = require(script.Flags)
 local House = require(script.House)
 local Sleep = require(script.Sleep)
 local Ways = require(script.Ways)
@@ -65,7 +68,7 @@ local Tasks = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { done = {}, boo = { day = 0, n = 0 }, tries = {}, ponds = {} }
+			return { done = {}, boo = { day = 0, n = 0 }, tries = {}, ponds = {}, flags = {} }
 		end,
 	},
 }
@@ -76,6 +79,7 @@ local kinds: { [string]: any } = {}
 local places: { [string]: any } = {} -- [task] = its row, with land
 local casts: { any } = {} -- { x, z, power, reach, till, user }
 local pieces: { [string]: (any?) -> any } = {} -- [key] = what the ledger wants to know about it
+local SLIPS = { flies = true, bump = true, size = true, small = true, large = true, note = true } -- the words of Oops that are a bump
 local times: { [string]: number } = {} -- [task] = how often one began here
 
 -- ─── What the kinds are given ────────────────────────────────────────────────────────
@@ -168,6 +172,7 @@ function shelf.Join(player: any, place: any, more: any?, take: boolean?)
 	for key, value in more or {} do
 		this[key] = value
 	end
+	Flags.Began(player, place.id, this.at)
 	ctx:Session(player).now = this
 	shelf.ShowMine(player)
 end
@@ -206,7 +211,14 @@ function shelf.Show(task: string)
 	ctx:DirtyGlobal("open", task)
 end
 
+function shelf.Slip(player: any, task: string)
+	Flags.Slip(player, task)
+end
+
 function shelf.Oops(player: any, task: string, what: string)
+	if SLIPS[what] then
+		Flags.Slip(player, task)
+	end
 	ctx.Net:Fire(player, "Oops", { task = task, what = what })
 end
 
@@ -360,7 +372,8 @@ function Tasks:Finish(player: any, task: string): boolean
 	if kind.memory then
 		shelf.Friends:Remember(player, kind.memory)
 	end
-	ctx.Net:Fire(player, "Solved", { task = task, kind = place.kind, stars = stars })
+	local flags = Flags.Done(player, place, ctx:Global().open[task].now)
+	ctx.Net:Fire(player, "Solved", { task = task, kind = place.kind, stars = stars, flags = flags })
 	ctx.Bus:Publish("Done", player, {
 		task = task,
 		kind = place.kind,
@@ -376,6 +389,7 @@ end
 -- The next one happens here.
 local function open(place: any)
 	times[place.id] = (times[place.id] or 0) + 1
+	Flags.Fresh(place.id)
 	local before = ctx:Global().open[place.id]
 	if before and kinds[place.kind].Close then
 		kinds[place.kind].Close(shelf, place, before.now)
@@ -453,6 +467,11 @@ local function step(seconds: number)
 					and not Sleep.quiet(state, place)
 			)
 		then
+			if kind.well then
+				for _, player in shelf.Mount:Within(state.x, state.z, Config.LOOK) do
+					Flags.Near(id, state, player)
+				end
+			end
 			kinds[place.kind].Tick(shelf, place, state.now, seconds)
 		elseif kinds[place.kind].Idle then
 			kinds[place.kind].Idle(shelf, place, state.now)
@@ -513,6 +532,7 @@ function Tasks.Init(context)
 		end,
 	})
 	ctx:Global().open = {}
+	Flags.Init(ctx, shelf, kinds)
 	for _, place in Rules.places() do
 		if not place.later then
 			places[place.id] = place
@@ -597,6 +617,7 @@ end
 function Tasks.PlayerRemoving(player)
 	Ways.Gone(player)
 	leave(player)
+	Flags.Gone(player)
 end
 
 return Tasks
