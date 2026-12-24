@@ -14,9 +14,8 @@ return function(t)
 			local trust = false
 			-- The story of this screen is not loaded: only what the stones ask it.
 			local Hills = c.kernel:Get("Hills")
-			local ctx = c.kernel:_context("Hills")
-			local real = ctx.Get
-			function ctx.Get(self, name)
+			local real = c.kernel.Get
+			function c.kernel.Get(self, name, ...)
 				if name == "Story" then
 					return {
 						Hearts = function()
@@ -24,7 +23,7 @@ return function(t)
 						end,
 					}
 				end
-				return real(self, name)
+				return real(self, name, ...)
 			end
 			local function play()
 				for size = 0, 2 do
