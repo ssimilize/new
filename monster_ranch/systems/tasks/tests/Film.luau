@@ -1,6 +1,6 @@
 --[[
 	Film: a task in its real place in the real game, with a player on a real monster, for the pictures of this folder.
-		local f = Film.new(s, { task, at = { right, ahead }, turn?, size, lights?, sight? = studs of ground around, wild? = with wild ones })
+		local f = Film.new(s, { task, at = { right, ahead }, turn?, size, lights?, sight? = studs of ground around, wild? = with wild ones, coat? = weather })
 		f:Go(right, ahead, turn?)   f:Size(size)   f:Slide(key, size)   f:Ask()   f:Now() -> open[task].now   f:View()
 		f:Look({ right, up, ahead }, { right, up, ahead }, fov?)   from outside      f:Eyes()   as the player sees it
 		f:Live(seconds)                    instead of s:Step where wild ones are in the picture
@@ -45,6 +45,9 @@ function Film.new(s: any, options: any): any
 	sea.Color, sea.Transparency, sea.CastShadow = Color3.fromRGB(38, 176, 224), 0.25, false
 	sea.Parent = s.workspace
 	s:PaintedSky()
+	self.real:Run(function() -- no rain in a picture that does not ask for it
+		c.kernel:Get("Land"):Ask(nil, options.coat or "clear")
+	end)
 	s:Step(0.5)
 	self:Go(options.at[1], options.at[2], options.turn)
 	self:Size(options.size)

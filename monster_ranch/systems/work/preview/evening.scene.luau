@@ -18,6 +18,9 @@ return function(s)
 	Home:Add(p, "work_oven", 6, -2)
 	Home:Add(p, "work_garden", -6, -18)
 	local mama = Friends:Lead(p)
+	real:Run(function()
+		c.kernel:Get("Land"):Ask(nil, "clear")
+	end)
 	for _, line in { "budling", "inklet" } do
 		Friends:Join(p, { line = line, stuff = "ink", way = "giveBack", start = 1 })
 	end

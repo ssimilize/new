@@ -13,6 +13,9 @@ return function(s)
 		local back = 26 + gate.size * 26
 		local px, pz = gate.x - (gate.x - x) / far * back, gate.z - (gate.z - z) / far * back
 		f.real:Go(px, pz, math.atan2(-(gate.x - x), -(gate.z - z)))
+		f.real:Run(function()
+			f.real.c.kernel:Get("Mount"):Eye():Behind()
+		end)
 		s:Step(1.4)
 		s:Shot("gate " .. n .. " wants " .. gate.size)
 		f:Size(gate.size)
