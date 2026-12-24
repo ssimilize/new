@@ -49,7 +49,7 @@ function pop(b, size, o = {}) {
 	if (o.quiet) return;
 	const S = clamp(Math.max(was, (TALL[size] / TALL[from]) * was * 0.8), H * 0.2, H * 0.8);
 	Bits.add({ kind: 'ring', x, y, r: S * 0.15, r2: S * 0.85, w: S * 0.09, c: '#fff6c8', d: 0.34, back: true });
-	Bits.add({ kind: 'flash', x, y: y - S * 0.4, r: S * 0.35, r2: S * 0.95, d: 0.2 });
+	Bits.add({ kind: 'flash', x, y: y - S * 0.4, r: S * 0.4, r2: S * 1.0, d: 0.18, back: true });
 	Bits.dust(x, y, S * 0.42, size >= 2 ? 10 : 6);
 	Bits.sparks(x, y - S * 0.4, S * 0.5, 10, '#fff1a8');
 	if (size > from || o.loud) { G.cam.shake = Math.max(G.cam.shake, [0, 0.003, 0.009, 0.022][size]); }

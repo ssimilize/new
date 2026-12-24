@@ -1,4 +1,5 @@
-"""python labs/webring/make/plates.py [1 2 3 4 props]     the meadow from four heights -> pics/meadow_<n>.webp, things in front -> pics/prop_<n>.webp"""
+"""python labs/webring/make/plates.py [1 2 3 4 props]     the meadow from four heights -> pics/meadow_<n>.webp, things in front -> pics/prop_<n>.webp
+--again: without rendering, from what is in the temp folder"""
 import subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image
@@ -22,14 +23,16 @@ def hours(im, w):
                                      ("night", [(0, "1a1570"), (0.35, "3a2fb0"), (0.63, "7a5be0"), (1, "7a5be0")], (0.50, 0.56, 1.02), 1.15)):
         out = light(tint, gamma) * (1 - blue) + ramp(stops) * blue
         Image.fromarray((np.clip(out, 0, 1) * 255).astype("uint8")).save(here.parent / f"pics/meadow_{w}_{name}.webp", quality=78, method=6)
-want = sys.argv[1:] or ["1", "2", "3", "4", "props"]
+want = [a for a in sys.argv[1:] if not a.startswith("-")] or ["1", "2", "3", "4", "props"]
 tmp = Path(tempfile.gettempdir()) / "webring"
 def shots(scene, out, *more):
+    ready = sorted(out.glob("*.png"), key=lambda f: f.stat().st_mtime)
+    if "--again" in sys.argv and ready: return ready  # only packs what is rendered
     for _ in range(4):
         r = subprocess.run([sys.executable, str(here / "shots.py"), scene, str(out), *more], capture_output=True, text=True, encoding="utf-8")
         if r.returncode != 75: break
     print(r.stdout[-300:] if r.returncode else scene, flush=True)
-    return sorted(out.glob("*.png"))
+    return sorted(out.glob("*.png"), key=lambda f: (0 if "props" in str(out) else f.stat().st_mtime, f.name))
 for w in want:
     if w == "props":
         for i, f in enumerate(shots("props", tmp / "props", "--size", "700x700")):

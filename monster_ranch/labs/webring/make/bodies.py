@@ -7,11 +7,11 @@ here = Path(__file__).resolve().parent
 NAMES = "stand blink win1 win2 win3 wind hit yell ouch shock dizzy1 dizzy2 laugh1 laugh2 giggle sneak air".split()
 LINES = "staticat budling inklet boolet yetikit gravitoad".split()
 #        eye  far  middle angle  height of the body in the finished picture
-BODY = {1: (0.55, 5.5, 0.55, 26, 430), 2: (0.42, 4.6, 0.58, 31, 600), 3: (0.20, 3.3, 0.62, 43, 780), 4: (0.10, 2.5, 0.68, 56, 960)}
+BODY = {1: (0.55, 5.5, 0.55, 26, 400), 2: (0.42, 4.6, 0.58, 31, 540), 3: (0.20, 3.3, 0.62, 43, 640), 4: (0.10, 2.5, 0.68, 56, 720)}
 ORDER = "stand yell wind hit air blink ouch shock dizzy1 dizzy2 win1 win2 win3 giggle laugh1 laugh2 sneak".split()
 SHEET = 2048
 RAW, PX = 1100, 2  # points and pixels a point of the raw shot
-QUALITY = {1: 82, 2: 80, 3: 78, 4: 74}
+QUALITY = {1: 82, 2: 78, 3: 74, 4: 70}
 
 def shoot(line):
     raw = Path(tempfile.gettempdir()) / f"webring/raw/{line}"
@@ -58,11 +58,14 @@ def one(job):
 if __name__ == "__main__":
     lines = [a for a in sys.argv[1:] if not a.startswith("-")] or LINES
     file = here / "frames.json"
-    all_ = json.loads(file.read_text()) if file.is_file() else {}
+    mine = {}
     for line in lines:
         shoot(line)
-        for form in (1, 2, 3, 4):
-            all_.setdefault(line, {})[str(form)] = one((line, form))[2]
+        mine[line] = {str(form): one((line, form))[2] for form in (1, 2, 3, 4)}
+    all_ = {**(json.loads(file.read_text()) if file.is_file() else {}), **mine}
     file.write_text(json.dumps(all_, separators=(",", ":")))
+    used = {f"{l}_{f}_{i}.webp" for l, forms in all_.items() for f, d in forms.items() for i in range(d["sheets"])}
+    old = [f.name for l in LINES for f in (here.parent / "pics").glob(f"{l}_*.webp") if f.name not in used]
+    if old: print("no longer used, take them away:", " ".join(sorted(old)))
     files = list((here.parent / "pics").glob("*.webp"))
     print(len(files), "pictures", round(sum(f.stat().st_size for f in files) / 2**20, 1), "MB")

@@ -104,6 +104,10 @@ function world() {
 		g.lineWidth = H * (hot ? 0.017 : 0.011); g.strokeStyle = hot ? '#5ff0ff' : GOLD; g.beginPath(); g.ellipse(x, y, r, r * 0.29, 0, 0, TAU); g.stroke();
 	}
 	Bits.draw(g, true);
+	const s = G.show;
+	if (s && s.hit && now < s.start + 0.2) { // the held picture: the burst stands behind the two, so that their faces show
+		const v = (now - s.start) / 0.2, r = H * (0.27 + 0.06 * Math.max(s.win.size, s.lose.size)) * (0.75 + 0.4 * ease.out(v)) * (s.kind === 'ear' ? 0.6 : 1); g.save(); g.globalAlpha = 1 - ease.in(v); g.translate(...s.at); g.rotate(G.turn); g.drawImage(Art.burst, -r, -r, r * 2, r * 2); g.restore(); g.globalAlpha = 1;
+	}
 	const list = [me, foe].map((o) => ({ o, d: person(o) })).filter((e) => e.d);
 	list.sort((a, c) => (c.d.p.back ? 1 : 0) - (a.d.p.back ? 1 : 0) || a.d.p.lk - c.d.p.lk);
 	for (const e of list) { lights(e.o, e.d.p, true); e.d.draw(); lights(e.o, e.d.p, false); }
@@ -116,10 +120,6 @@ function world() {
 		for (let i = 0; i < n; i++) { const a = (i / n) * TAU + now * 1.3, s = H * 0.055; g.globalAlpha = 0.55 + 0.45 * Math.sin(now * 6 + i); g.drawImage(Art.light, x + Math.cos(a) * S * 0.25 - s, y + Math.sin(a) * S * 0.16 - s, s * 2, s * 2); g.globalAlpha = 1; }
 	}
 	if (G.comet && now > G.comet.t0) { const v = clamp((now - G.comet.t0) / (G.comet.t1 - G.comet.t0)), h = home(), tx = X((h.me.x + h.foe.x) / 2), x = mix(U * 0.86, tx, v * v), y = mix(-H * 0.08, H * 0.62, v * v), r = H * mix(0.035, 0.1, v); for (let i = 9; i > 0; i--) { const w = Math.max(0, v - i * 0.022); g.globalAlpha = 0.5 * (1 - i / 10); const q = r * (1 - i * 0.07); g.drawImage(Art.comet, mix(U * 0.86, tx, w * w) - q, mix(-H * 0.08, H * 0.62, w * w) - q, q * 2, q * 2); } g.globalAlpha = 1; g.save(); g.translate(x, y); g.rotate(now * 9); g.drawImage(Art.comet, -r, -r, r * 2, r * 2); g.restore(); }
-	const s = G.show;
-	if (s && s.hit && now < s.start + 0.2) { // the held picture
-		const v = (now - s.start) / 0.2, r = H * (0.19 + 0.05 * Math.max(s.win.size, s.lose.size)) * (0.75 + 0.4 * ease.out(v)) * (s.kind === 'ear' ? 0.6 : 1); g.save(); g.globalAlpha = 1 - ease.in(v); g.translate(...s.at); g.rotate(G.turn); g.drawImage(Art.burst, -r, -r, r * 2, r * 2); g.restore(); g.globalAlpha = 1;
-	}
 	Bits.draw(g, false);
 	for (const l of G.flights) { if (now < l.t0) continue; const v = ease.io(clamp((now - l.t0) / l.d)), [x0, y0] = headOf(l.from), [x1, y1] = headOf(l.to), s = H * 0.05; for (let i = 0; i < 4; i++) { const w = Math.max(0, v - i * 0.05), q = s * (1 - i * 0.2); g.globalAlpha = 1 - i * 0.24; g.drawImage(Art.light, mix(x0, x1, w) - q, mix(clamp(y0, 0, H), clamp(y1, 0, H), w) + Math.sin(w * Math.PI) * l.side * H * 0.6 - q, q * 2, q * 2); } g.globalAlpha = 1; }
 	// friends at the edge
@@ -157,9 +157,9 @@ function ladder() {
 		hit(0, by - r * 1.3, bx + r * 1.4, r * 2.8, strike);
 	}
 }
-function slots(x, y, size, n, full, at, wide) { // small holes that fill with stars
+function slots(x, y, size, n, full, at, wide, hole = 'rgba(43,26,74,.55)') { // small holes that fill with stars
 	const bounce = clamp(1 - (now - at) / 0.4), step = wide ? wide / n : size;
-	for (let i = 0; i < n; i++) { const r = size * 0.42 * (i === full - 1 ? 1 + bounce * 0.9 : 1), cx = x + step * (i + 0.5); if (i < full) g.drawImage(Art.star, cx - r * 1.25, y - r * 1.25, r * 2.5, r * 2.5); else { starPath(g, cx, y, r * 0.95); g.lineJoin = 'round'; g.fillStyle = 'rgba(43,26,74,.55)'; g.fill(); } }
+	for (let i = 0; i < n; i++) { const r = size * 0.42 * (i === full - 1 ? 1 + bounce * 0.9 : 1), cx = x + step * (i + 0.5); if (i < full) g.drawImage(Art.star, cx - r * 1.25, y - r * 1.25, r * 2.5, r * 2.5); else { starPath(g, cx, y, r * 0.95); g.lineJoin = 'round'; g.fillStyle = hole; g.fill(); } }
 }
 function theirs() { // which bodies it still has, small, in its own corner
 	const f = G.fight, s = clamp(H * 0.085, 34, 62), x = H * 0.03, y = H * 0.03;
@@ -169,7 +169,7 @@ function theirs() { // which bodies it still has, small, in its own corner
 		if (here) { round(g, x + s * (0.12 + i * 1.03), y + s * 0.1, s * 1.02, s * 1.08, s * 0.26); g.fillStyle = GOLD; g.fill(); }
 		if (shape) { const w = shape.width / canvas.ratio, h = shape.height / canvas.ratio; g.globalAlpha = i > f.pool ? 0.6 : 1; g.drawImage(shape, x + s * (0.63 + i * 1.03) - w / 2, y + s * 1.12 - h, w, h); g.globalAlpha = 1; }
 	}
-	const n = f.need(); slots(x + s * 0.15, y + s * 1.52, s * 0.55, n, Math.min(n, G.stars.foe), G.stars.foeAt);
+	const n = f.need(); slots(x + s * 0.15, y + s * 1.52, s * 0.55, n, Math.min(n, G.stars.foe), G.stars.foeAt, 0, '#8672b8');
 }
 function big(x, y, r, colour, fn, draw) { // one round button in the middle
 	const p = 1 + 0.04 * Math.sin(now * 5);

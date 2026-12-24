@@ -12,7 +12,7 @@ function layout(me, foe) { // like a film maker: the eye is always down with the
 	}
 	const [a, b, hy] = BIG[`${lo}${hi}`], ks = a / TALL[lo], kb = b / TALL[hi], c = (0.915 - hy) / ks;
 	const small = (x) => ({ x, k: ks }), big = (x) => ({ x, k: kb });
-	return { lo, hy, c, me: me === lo ? small(0.8) : big(0.62), foe: foe === lo ? small(0.17) : big(0.36) };
+	return { lo, hy, c, me: me === lo ? small(0.77) : big(0.65), foe: foe === lo ? small(0.24) : big(0.36) };
 }
 
 class Body {
@@ -62,7 +62,7 @@ const Clash = {
 		if (t < 0) { const v = clamp((t + WIND) / WIND), u = v < 0.3 ? -0.12 * (v / 0.3) : mix(-0.12, 1, ease.in((v - 0.3) / 0.7)); return { win: { x: mix(W.x, at, u), lk: mix(W.lk, L.lk, Math.max(0, u) * 0.7), frame: v < 0.35 ? 'wind' : 'hit', rot: -d * 0.12 * u }, lose: { frame: 'wind', x: L.x - d * 0.012 * v } }; }
 		const s = t - HOLD;
 		if (s < 0) return { win: { x: at, lk: mix(W.lk, L.lk, 0.7), frame: 'hit', sx: 0.84, sy: 1.1 }, lose: { frame: 'ouch', sx: 0.62, sy: 1.16 } };
-		const u = clamp(s / 0.42), away = -d * 0.2;
+		const u = clamp(s / 0.42), away = clamp(L.x - d * 0.2, 0.17, 0.85) - L.x; // between the bolt button and the ladder
 		const lose = u < 1 ? { x: L.x + away * ease.out(u), Y: L.h * 0.34 * Math.abs(Math.sin(u * Math.PI * 2)) * (1 - u * 0.5), rot: -d * TAU * 1.5 * ease.out(u), pivot: 0.45, frame: 'laugh1' } : { x: L.x + away * (1 - ease.io(clamp((s - 0.42) / 0.3))), Y: L.h * 0.2 * ease.hop(clamp((s - 0.42) / 0.3)), frame: flick(t, 'dizzy1', 'dizzy2', 6) };
 		return { win: { x: mix(at, W.x, ease.io(clamp((s - 0.1) / 0.32))), lk: mix(mix(W.lk, L.lk, 0.7), W.lk, clamp(s / 0.4)), frame: flick(t, 'win2', 'win3', 6), Y: W.h * 0.08 * ease.hop(clamp(s / 0.3)) }, lose };
 	},
@@ -73,7 +73,7 @@ const Clash = {
 		if (s < 0) return { win: { x: L.x, lk: L.lk, Y: 0, frame: 'giggle', sy: 0.8, sx: 1.2 }, lose: { frame: 'ouch', x: L.x - d * 0.03, sy: 0.35, sx: 1.4, back: true } };
 		const u = clamp(s / 0.46), v = clamp((s - 0.16) / 0.32);
 		return { win: { x: mix(L.x, W.x, ease.io(v)), lk: mix(L.lk, W.lk, v), Y: W.h * 0.22 * ease.hop(v), frame: s < 0.18 ? 'giggle' : flick(t, 'win2', 'win3', 6), sy: 1 + 0.1 * Math.sin(s * 30) * Math.exp(-s * 8) },
-			lose: { x: L.x - d * 0.13 * ease.hop(u), Y: L.h * 1.25 * ease.hop(u), rot: -d * TAU * 2 * u, pivot: 0.45, sx: 1 - 0.3 * (1 - u), sy: 1 + 0.35 * (1 - u), frame: u < 1 ? 'air' : flick(t, 'dizzy1', 'dizzy2', 6) } };
+			lose: { x: clamp(L.x - d * 0.13 * ease.hop(u), 0.17, 0.85), Y: L.h * 1.25 * ease.hop(u), rot: -d * TAU * 2 * u, pivot: 0.45, sx: 1 - 0.3 * (1 - u), sy: 1 + 0.35 * (1 - u), frame: u < 1 ? 'air' : flick(t, 'dizzy1', 'dizzy2', 6) } };
 	},
 	// horse catches kitten: up in the air it goes
 	catch(t, W, L, d) {

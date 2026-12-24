@@ -11,7 +11,7 @@ const Rules = (() => {
 		{ id: 'a', line: 'budling', pool: 2, stars: 4, slow: 1.3, pop: 0.25, tap: 1.2, mine: 3, brain: 'script', script: [2, 0, 2, 0], waits: true, safe: true, sits: true },
 		{ id: 'b', line: 'inklet', pool: 1, stars: 2, slow: 1.25, pop: 0.25, tap: 1.0, mine: 3, brain: 'swing', hints: true },
 		{ id: 'c', line: 'boolet', pool: 2, stars: 2, slow: 1.12, pop: 0.25, tap: 0.8, mine: 3, brain: 'stairs', hints: true },
-		{ id: 'd', line: 'yetikit', pool: 3, stars: 3, slow: 1, pop: 0.4, tap: 0.35, mine: 8, brain: 'chaser', bolt: true },
+		{ id: 'd', line: 'yetikit', pool: 3, stars: 3, slow: 1, pop: 0.45, tap: 0.3, mine: 8, brain: 'chaser', bolt: true },
 		{ id: 'e', line: null, pool: 1, stars: 2, slow: 1, pop: 0.3, tap: 0.5, mine: 8, brain: 'any', bolt: true, endless: true },
 	];
 	const ENDLESS = [ // who comes, in this order, then again and quicker
@@ -37,7 +37,7 @@ const Rules = (() => {
 		get max() { return top(this.lights); }
 		can(body) { return body <= this.max && (this.open || body !== this.me); }
 		choices() { return [0, 1, 2, 3].filter((b) => this.can(b)); }
-		need() { return this.def.stars; }
+		need() { return this.def.stars - (this.pool === 0 && this.who.pool > 0 && !this.def.sits ? 1 : 0); } // the shrunken kitten gives up sooner (RING.md 5)
 
 		pick(not) {
 			const may = [];
@@ -89,13 +89,9 @@ const Rules = (() => {
 		clash(answer, early, more = {}) {
 			const p = this.now, foe = p.final.body, from = this.me, may = this.choices();
 			let slept = answer === null || answer === undefined || !may.includes(answer);
-			if (slept) { // too late: it jumps by itself, in a fright, and not well
-				const bad = may.filter((b) => WIN[b][foe] < 0), even = may.filter((b) => b === foe);
-				answer = bad.length ? bad[Math.floor(this.rng() * bad.length)] : even.length ? even[0] : may[0];
-			}
+			if (slept) answer = this.me; // no tap: it stays as it is, and loses every tie (RING.md 1.8)
 			let res = WIN[answer][foe], tie = answer === foe;
 			if (tie) res = !slept && early <= p.tap ? 1 : -1;
-			else if (slept && res > 0) res = -1;
 			const worth = p.comet ? 2 : 1, out = { answer, foe, res, tie, slept, worth, shrunk: 0, got: 0, over: null, saved: false };
 			this.log.push({ T: +p.T.toFixed(2), pops: p.pops.map((x) => [+x.at.toFixed(2), x.body]), foe, from, max: this.max, a: slept ? null : answer, ms: more.ms ?? null, taps: more.taps ?? null,
 				could: p.right.length, right: slept ? 0 : WIN[answer][foe] > 0 ? 1 : 0, tie: tie ? 1 : 0, early: tie && !slept ? +early.toFixed(2) : undefined, tap: tie ? +p.tap.toFixed(2) : undefined,
