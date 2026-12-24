@@ -144,6 +144,73 @@ return function(t)
 			expect(Big:Free(p)).toBe(0)
 		end)
 
+		it(
+			"two friends fill one thing: it follows the sum, and everybody's lights go their own way home",
+			function()
+				local h, Big = world()
+				local a, b, c = h:Join(), h:Join(), h:Join()
+				for _, p in { a, b } do
+					for _, reason in { "friend", "toon" } do
+						Big:Grant(p, reason)
+					end
+				end
+				local met = {}
+				h.kernel.Bus:Subscribe("Big.Together", function(_, what)
+					table.insert(met, what)
+				end)
+				local function fill(p: any): any
+					return h:Client(p).global.Big.fills.t_1
+				end
+				expect(h:Reject(a, "Big.Size", { key = "t_1", size = 3 })).toBe("You need more Big for that.") -- alone
+				h:Call(a, "Big.Size", { key = "t_1", size = 2 }) -- three of her four
+				expect(fill(a)).toBe(nil)
+				h:Advance(30)
+				h:Call(b, "Big.Size", { key = "t_1", size = 3 }) -- eight it takes, and there are only his four
+				expect(Big:Size("t_1")).toBe(2)
+				expect(Big:In("t_1")).toBe(7)
+				expect(Big:Free(b)).toBe(0)
+				local shown = fill(c) -- everybody sees whose lights they are and that one is missing
+				expect(shown.has).toBe(7)
+				expect(shown.want).toBe(3)
+				expect(shown.hands[1].user).toBe(a.UserId)
+				expect(shown.hands[1].n).toBe(3)
+				expect(shown.hands[2].n).toBe(4)
+				expect(#met).toBe(0)
+				h:Call(a, "Big.Size", { key = "t_1", size = 3 })
+				expect(Big:Size("t_1")).toBe(3)
+				expect(#met).toBe(1)
+				expect(met[1].size).toBe(3)
+				expect(#met[1].users).toBe(2)
+				expect(fill(c).want).toBe(nil)
+				-- nobody takes out what somebody else has put in
+				expect(h:Reject(c, "Big.Size", { key = "t_1", size = 0 })).toBe(
+					"Somebody else is busy with it."
+				)
+				h:Advance(1)
+				h:Call(b, "Big.Size", { key = "t_1", size = 0 })
+				expect(Big:Free(b)).toBe(4)
+				expect(Big:Free(a)).toBe(0)
+				expect(Big:Size("t_1")).toBe(2)
+				h:Advance(1)
+				h:Call(b, "Big.Size", { key = "t_1", size = 3 })
+				expect(Big:Size("t_1")).toBe(3)
+				-- the first one's ninety seconds are over: hers go home, his stay for as long as his own clock says
+				h:Advance(60)
+				expect(Big:Free(a)).toBe(4)
+				expect(Big:Size("t_1")).toBe(2)
+				expect(#fill(c).hands).toBe(1)
+				h:Advance(1)
+				h:Call(a, "Big.Size", { key = "t_1", size = 3 })
+				h:Leave(b) -- and who leaves takes along what is hers
+				expect(Big:In("t_1")).toBe(4)
+				expect(Big:Size("t_1")).toBe(2)
+				h:Advance(95)
+				expect(Big:Size("t_1")).toBe(0)
+				expect(Big:Free(a)).toBe(4)
+				expect(fill(c)).toBe(nil)
+			end
+		)
+
 		it("grows the pool once for each reason, and saves it", function()
 			local h, Big = world()
 			local p = h:Join()
@@ -281,7 +348,7 @@ return function(t)
 					then "m_" .. p.UserId .. "_" .. rng:Int(1, 3)
 					else keys[rng:Int(1, 6)]
 				local size = rng:Int(0, 3)
-				Big:SetSize(p, key, size)
+				Big:SetSize(p, key, size, rng:Chance(0.5)) -- by a wish friends fill one thing together
 				if rng:Chance(0.1) then
 					Big:Shake({ p, players[rng:Int(1, 3)] }, "w_1")
 				elseif rng:Chance(0.1) then
@@ -567,7 +634,7 @@ return function(t)
 				end
 				for _, key in keys do
 					local by = home[key]
-					sum += Rules.cost(Big:Size(key))
+					sum += Big:In(key)
 					if by then
 						sum -= math.min(Rules.cost(Big:Size(key)), Rules.cost(by))
 					end
@@ -613,7 +680,7 @@ return function(t)
 				-- and each thing by itself: what is in it and what is lent from it is what it cost
 				for id = 1, 4 do
 					local source = "t_" .. id
-					local sum = Rules.cost(Big:Size(source))
+					local sum = Big:In(source)
 					for _, q in players do
 						for _, loan in h:Session(q, "Big").loans do
 							sum += if loan.key == source then loan.n else 0

@@ -9,10 +9,17 @@
 	Global    sizes = { [key] = size }          only of keys that differ from their natural size
 	          hands = { [u<id>] = free lights } what circles everybody
 	          dizzy = { [key] = unix }          this body sinks back then: it has not lived enough for its size (content/Big, DIZZY)
+	          fills = { [key] = { hands = { { user, n } }, has, want? } }      several hands fill one thing: whose lights are in it, who
+	                                            came first stands first; has = all that is in it, want = the size somebody would like
+	                                            and it has too few lights for. Stays until the last of them has let go
 
 	API
 	  Big:Size(key, player?) -> 0..3            Big:Look(key) -> what its owner says, or nil. player: whose story thing
 	  Big:May(player, key, size, wish?) -> boolean, why?        Big:SetSize(player, key, size, wish?) -> boolean, why?
+	                                            A thing of the land may have lights of many: they add up, and everybody takes out only his
+	                                            own. With somebody else's in it a wish that is too large puts in all that this hand has
+	                                            (true, and the size stays as it is until there are enough). Topic Together
+	  Big:In(key, player?) -> lights            what is in it now: may be more than its size costs
 	  Big:Free(player, purse?) -> lights        Big:Pool(player) -> lights        Big:Grant(player, reason) -> pool
 	  Big:Over(player) -> lights                what was granted beyond the 12 a hand can hold: home burns them
 	  Big:Shake({ player }, key, seconds?) -> lights      one body smaller; they get them for 90 s, shared out one by one
@@ -67,7 +74,9 @@ local owned: { [string]: any } = {} -- [key] = { user, purse, size, natural } of
 local loans: { any } = {}
 local plays: { [number]: any } = {} -- [user] = { lights, why, was = { [key] = size } }
 local dizzy: { [string]: number } = {} -- [key] = when it sinks back
-local hush: any = nil -- while several changes are tried as one: { sizes = { [slot] = .. }, players = {} }, told afterwards
+local wants: { [string]: number } = {} -- [key] = the size that hands together are filling it up to
+-- while several changes are tried as one: { sizes = { [slot] = .. }, players = {}, fills = {} }, told afterwards
+local hush: any = nil
 
 function Big:RegisterKind(letter: string, kind)
 	assert(kinds[letter] == nil, "kind registered twice: " .. letter)
@@ -110,6 +119,11 @@ function Big:Size(key: string, player: any?): number
 	end
 	local look = Big:Look(key, player)
 	return if look then Rules.sizeOf(held(key, look, player)) else 0
+end
+
+function Big:In(key: string, player: any?): number
+	local look = Big:Look(key, player)
+	return if owned[key] then Rules.cost(owned[key].size) elseif look then held(key, look, player) else 0
 end
 
 -- What an own body costs its purse: a toy that is a horse by nature costs nothing as a horse.
@@ -249,6 +263,39 @@ local function sized(player: any?, key: string, was: number)
 	if size ~= was then
 		ctx.Bus:Publish("Sized", player, { key = key, size = size, was = was })
 	end
+end
+
+-- Whose lights are in a thing that several hands have filled.
+local function share(key: string)
+	if hush then
+		hush.fills[key] = true
+		return
+	end
+	local hands, of = {}, {}
+	for _, loan in loans do
+		if loan.key == key and loan.slot == key and loan.n < 0 and loan.user and not owned[key] then
+			local hand = of[loan.user]
+			if not hand then
+				hand = { user = loan.user, n = 0 }
+				of[loan.user] = hand
+				table.insert(hands, hand)
+			end
+			hand.n -= loan.n
+		end
+	end
+	local fills = ctx:Global().fills
+	if #hands > 1 or fills[key] and #hands > 0 then
+		local has = Big:In(key)
+		if (wants[key] or 0) <= Rules.sizeOf(has) then
+			wants[key] = nil
+		end
+		fills[key] = { hands = hands, has = has, want = wants[key] }
+	elseif fills[key] then
+		fills[key], wants[key] = nil, nil
+	else
+		return
+	end
+	ctx:DirtyGlobal("fills", key)
 end
 
 -- Somebody needs her body as it is (a fight: a hiccup in the middle would be a wrong story). The clock begins when it is over.
@@ -429,6 +476,7 @@ function settle(over: (any) -> boolean)
 					local left = (moved[loan.slot] or 0) + loan.n
 					moved[loan.slot] = if left ~= 0 then left else nil
 					sized(whose, loan.key, was)
+					share(loan.key)
 				end
 			end
 			users[loan.user] = true
@@ -476,6 +524,41 @@ local function split(
 	return own, need - own
 end
 
+-- So many lights go from this hand into a thing nobody owns (less than 0: out of it), or nil and why not. What hands have put in
+-- adds up. Who has taken some out of it has it for himself until they are back.
+local function turn(player: any, key: string, look: any, size: number, wish: boolean?): (number?, any)
+	local slot = slotOf(key, look, player)
+	local mine, others = 0, 0
+	for _, loan in loans do
+		if loan.key and loan.slot == slot then
+			if counts(loan, player.UserId) then
+				mine = loan.n
+			elseif loan.n > 0 then
+				return nil, "Somebody else is busy with it."
+			else
+				others -= loan.n
+			end
+		end
+	end
+	local need = Rules.cost(size) - held(key, look, player)
+	if others > 0 and need < 0 then
+		if mine >= 0 then
+			return nil, "Somebody else is busy with it."
+		end
+		need = math.max(need, mine) -- only the own ones
+	end
+	local free = Big:Free(player)
+	if need > 0 and free < need then
+		if others == 0 or not wish or free <= 0 then
+			return nil, "You need more Big for that."
+		end
+		need = free -- all this hand has; the rest is for the others
+	elseif borrowed(player) - math.max(mine, 0) + math.max(mine - need, 0) - gifts(player) > Rules.BORROW then
+		return nil, "Your hands are full of light."
+	end
+	return need, others
+end
+
 function Big:May(player: any, key: string, size: number, wish: boolean?): (boolean, string?)
 	local look = Big:Look(key, player)
 	local play = look
@@ -511,23 +594,8 @@ function Big:May(player: any, key: string, size: number, wish: boolean?): (boole
 		end
 		return true
 	end
-	local mine = 0
-	local slot = slotOf(key, look, player)
-	for _, loan in loans do
-		if loan.key and loan.slot == slot then
-			if not counts(loan, player.UserId) then
-				return false, "Somebody else is busy with it."
-			end
-			mine = loan.n
-		end
-	end
-	local need = Rules.cost(size) - held(key, look, player)
-	if need > 0 and Big:Free(player) < need then
-		return false, "You need more Big for that."
-	elseif borrowed(player) - math.max(mine, 0) + math.max(mine - need, 0) - gifts(player) > Rules.BORROW then
-		return false, "Your hands are full of light."
-	end
-	return true
+	local need, no = turn(player, key, look, size, wish)
+	return need ~= nil, if need == nil then no else nil
 end
 
 function Big:SetSize(player: any, key: string, size: number, wish: boolean?): (boolean, string?)
@@ -558,8 +626,9 @@ function Big:SetSize(player: any, key: string, size: number, wish: boolean?): (b
 		show(who)
 		return true
 	end
-	local was, need = Big:Size(key, player), Rules.cost(size) - held(key, look, player)
-	if need ~= 0 then
+	local was = Big:Size(key, player)
+	local need, others = turn(player, key, look, size, wish)
+	if need and need ~= 0 then
 		local slot = slotOf(key, look, player)
 		local left = (moved[slot] or 0) + need
 		moved[slot] = if left ~= 0 then left else nil
@@ -567,8 +636,20 @@ function Big:SetSize(player: any, key: string, size: number, wish: boolean?): (b
 			yield(player, borrowed(player) - need - Rules.BORROW)
 		end
 		lend(player.UserId, key, -need, slot)
+		if others > 0 and Rules.cost(size) > Big:In(key) then
+			wants[key] = math.max(wants[key] or 0, size)
+		end
 		sized(player, key, was)
+		share(key)
 		fit(player)
+		local fill = ctx:Global().fills[key]
+		if fill and #fill.hands > 1 and Big:Size(key) > was and not hush then
+			local users = {}
+			for _, hand in fill.hands do
+				table.insert(users, hand.user)
+			end
+			ctx.Bus:Publish("Together", player, { key = key, size = Big:Size(key), users = users })
+		end
 	end
 	return true
 end
@@ -580,7 +661,7 @@ local function whole(fn: () -> (boolean, string?)): (boolean, string?)
 	for i, loan in loans do
 		loansWas[i] = table.clone(loan)
 	end
-	local news = { sizes = {}, players = {} }
+	local news = { sizes = {}, players = {}, fills = {} }
 	hush = news
 	local fine, ok, why = pcall(fn)
 	hush = nil
@@ -594,6 +675,9 @@ local function whole(fn: () -> (boolean, string?)): (boolean, string?)
 	for _, one in news.sizes do
 		sized(one.player, one.key, one.was)
 		swoons(one.key)
+	end
+	for key in news.fills do
+		share(key)
 	end
 	for player in news.players do
 		show(player)
@@ -676,6 +760,7 @@ function Big:Shake(players: { any }, key: string, seconds: number?): number
 		lend(to, key, 1, nil, seconds)
 	end
 	sized(players[1], key, was)
+	share(key)
 	for _, player in players do
 		show(player)
 	end
@@ -783,7 +868,7 @@ function Big:Play(player: any, lights: number?, why: string?)
 end
 
 function Big:Forget(key: string)
-	moved[key], owned[key] = nil, nil
+	moved[key], owned[key], wants[key] = nil, nil, nil
 	swoons(key)
 	local givers = {}
 	for index = #loans, 1, -1 do
@@ -797,6 +882,7 @@ function Big:Forget(key: string)
 			end
 		end
 	end
+	share(key)
 	for user in givers do
 		local player = ctx:PlayerByUserId(user)
 		if player then
@@ -823,7 +909,7 @@ end
 
 function Big.Init(context)
 	ctx = context
-	ctx:Global().sizes, ctx:Global().hands, ctx:Global().dizzy = {}, {}, {}
+	ctx:Global().sizes, ctx:Global().hands, ctx:Global().dizzy, ctx:Global().fills = {}, {}, {}, {}
 	ctx.Net:Handle("Size", function(player, args)
 		local ok, why = Big:SetSize(player, args.key, args.size, true)
 		if not ok then
