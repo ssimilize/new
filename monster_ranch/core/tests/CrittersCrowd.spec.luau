@@ -1,4 +1,4 @@
--- Many pets with bodies from the workshop at once: 20 of her own, 12 of the neighbours, six giants on the plank.
+-- The old game (the open world: CrittersWild, "in a crowd"). Many pets with bodies from the workshop at once: 20 of her own, 12 of the neighbours, six giants on the plank.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 
@@ -11,7 +11,7 @@ return function(t)
 					{ { poses = 4, writes = 330 }, { poses = 8, writes = 360 }, { poses = 14, writes = 460 } }
 				do
 					local h = t.TestKernel.new({ systems = {} })
-					local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
+					local c = t.ClientHarness.new(h, h:Join(), { noBoot = true, set = "sky" })
 					local g = c.globals
 					local Critters = c:require(c.core.Critters)
 					Critters.Attach({

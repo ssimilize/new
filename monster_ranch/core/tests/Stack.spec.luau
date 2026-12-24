@@ -8,7 +8,7 @@ return function(t)
 	-- A client with nothing in it but the core. pack(...) = the world packs to add.
 	local function client(packs: { any }?)
 		local h = t.TestKernel.new({ systems = {} })
-		local c = t.ClientHarness.new(h, h:Join(), {})
+		local c = t.ClientHarness.new(h, h:Join(), { set = "sky" })
 		local Stack = c.kernel.Core.World.Stack
 		for _, pack in packs or {} do
 			Stack:Add(pack)
@@ -94,7 +94,7 @@ return function(t)
 		it("flies to the Moon and back six times and leaves nothing behind", function()
 			-- With the server's kit, as in the game: what the client bakes itself costs it time in every frame.
 			local h = t.TestKernel.new({ systems = { "things" } })
-			local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
+			local c = t.ClientHarness.new(h, h:Join(), { noBoot = true, set = "sky" })
 			local server = require("./lib/ServerKit")(c, h)
 			c:Boot()
 			local Stack, Kit = c.kernel.Core.World.Stack, c.kernel.Core.World.Kit

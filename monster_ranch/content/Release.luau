@@ -85,6 +85,7 @@ local ONLY: { [string]: { string } } = {
 		"Story",
 		"Stowaway",
 		"Tasks",
+		"Toon",
 		"Village",
 		"Wild",
 		"Work",

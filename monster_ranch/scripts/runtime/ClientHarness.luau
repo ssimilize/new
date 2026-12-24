@@ -22,7 +22,7 @@
 	The world holds what the server gives a player: a character and the flat Workspace.Ground.
 	Everything else the client builds itself. Only the client halves of the TestKernel's systems are
 	there (every system's shared files are), and content/Release.luau switches nothing off, so a
-	system that is not released yet is tested too.
+	system that is not released yet is tested too. With a system of the old game Release.Set is "sky".
 ]]
 
 local fs = require("@lune/fs")
@@ -36,7 +36,8 @@ local RobloxMock = require("./RobloxMock")
 local ClientHarness = {}
 ClientHarness.__index = ClientHarness
 
--- Every client paints its skies, a second or two of work each, and no spec looks at them: the worker sets this.
+-- Every client paints its skies, a second or two of work each, and no spec looks at them: the worker sets this. The bodies of
+-- another stuff (Critters/Stuffs) are drafts then, too: 25 seconds of painting each, all in one frame, since no clock runs in it.
 ClientHarness.SmallSkies = false
 
 local FILES, DIRS = Loader.files, Loader.dirs
@@ -160,6 +161,7 @@ end
 	options = {
 	  viewport = Vector2?,        -- default 1280×720 (use 568×320 for a small phone)
 	  touch = boolean?,           -- TouchEnabled (default true)
+	  set = "sky" | "wild"?,      -- which game the client plays; default content/Release, or "sky" with a client of the old game
 	  clients = { string }?,      -- only the client halves of these systems (ids); default: all of the TestKernel's.
 	                              -- For the spec of one client half: nobody else's unfinished code gets in its way
 	  noBoot = boolean?,          -- build the world but do not run boot/client/Main.client.luau
@@ -301,7 +303,9 @@ function ClientHarness.new(testKernel, player, options)
 		first.First:Destroy()
 	end
 
-	self:_buildGround()
+	if options.ground ~= false then -- the open world has no flat one
+		self:_buildGround()
+	end
 	self:_spawnCharacter()
 
 	-- Client scripts
@@ -361,6 +365,7 @@ function ClientHarness.new(testKernel, player, options)
 	testKernel._clientHarnesses = testKernel._clientHarnesses or {}
 	table.insert(testKernel._clientHarnesses, self)
 
+	self:_release()
 	if not options.noBoot then
 		self:Boot()
 	end
@@ -462,15 +467,28 @@ function ClientHarness:_spawnCharacter()
 	RobloxMock.fire(self.localPlayer, "CharacterAdded", character)
 end
 
+-- The game this client plays (options.set), before anything of it runs.
+function ClientHarness:_release(): any
+	local Release = self:require(self.world.game:GetService("ReplicatedStorage").Content.Release)
+	Release.Set = self.options.set or Release.Set
+	return Release
+end
+
 -- Runs boot/client/Main.client.luau, capturing the client kernel it creates.
 function ClientHarness:Boot()
-	local replicated = self.world.game:GetService("ReplicatedStorage")
-	table.clear(self:require(replicated.Content.Release).Off)
+	local Release = self:_release()
+	for _, name in Release.Only.sky do -- a system of the old game brings its game: how many pets, how much memory
+		if self.systems:FindFirstChild(name) then
+			Release.Set = "sky"
+		end
+	end
+	table.clear(Release.Off)
 	local kernelModule = self:require(self.core.ClientKernel)
 	self:require(self.core.Steps).Clock = os.clock
 	if ClientHarness.SmallSkies then
 		local Sky = self:require(self.core.Stage.Sky)
 		Sky.SIDES, Sky.DRAFT = { 32, 32, 32 }, 16
+		self:require(self.core.Critters.Stuffs).Draft = true
 	end
 	local originalNew = kernelModule.new
 	kernelModule.new = function(...)

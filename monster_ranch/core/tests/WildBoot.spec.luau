@@ -1,4 +1,4 @@
--- The new game starts whole: all nineteen systems together, on both sides, beside the old ones that stay.
+-- The new game starts whole: all its systems together, on both sides, beside the old ones that stay.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Layout = require("../../scripts/lib/layout")
@@ -21,7 +21,7 @@ return function(t)
 	local function boot(set: string)
 		local h = t.TestKernel.new({ systems = names(set, "server") })
 		local p = h:Join()
-		local c = t.ClientHarness.new(h, p, { clients = names(set, "client") })
+		local c = t.ClientHarness.new(h, p, { clients = names(set, "client"), ground = set == "sky" })
 		c:Advance(1)
 		expect(c:Problems()).toEqual({})
 		for _, warning in t.warnings do
@@ -31,17 +31,54 @@ return function(t)
 	end
 
 	describe("The open world", function()
-		it("starts all nineteen systems, on both sides, and none of the old game", function()
+		it("lists every system that needs one of the new game", function()
+			local Release = t.Content("Release")
+			local serde = require("@lune/serde")
+			local fs = require("@lune/fs")
+			local missing = {}
+			for _, system in Layout.systems(t.Root) do
+				local about = t.Root .. "/" .. system.dir .. "/system.json"
+				if
+					table.find(Release.Only.wild, system.name)
+					or not (system.server or system.client)
+					or not fs.isFile(about)
+				then
+					continue
+				end
+				for _, id in (serde.decode("json", fs.readFile(about)) :: any).depends_on or {} do
+					if table.find(Release.Only.wild, Layout.pascal(id)) then
+						table.insert(
+							missing,
+							system.name .. " needs " .. Layout.pascal(id) .. ": put it into content/Release"
+						)
+						break
+					end
+				end
+			end
+			expect(missing).toEqual({})
+		end)
+
+		it("starts all its systems, on both sides, and none of the old game", function()
 			local h, c = boot("wild")
 			local new = t.Content("Release").Only.wild
-			expect(#new).toBe(19)
+			expect(#new >= 19).toBe(true)
+			local sides = {}
+			for _, system in Layout.systems(t.Root) do
+				sides[system.name] = system
+			end
 			for _, name in new do
-				expect(c.kernel:Get(name) ~= nil).toBe(true)
-				if name ~= "Hud" then
-					expect(h.kernel:SystemState(name)).toBe("ready")
+				local side = sides[name]
+				if side.client and not c.kernel:Get(name) then
+					error(name .. " is not there on the client")
+				end
+				if side.server and h.kernel:SystemState(name) ~= "ready" then
+					error(name .. " is not ready on the server")
 				end
 			end
 			expect(h.kernel:SystemState("Pets")).toBeNil()
+			-- The tower of worlds and its twenty-four packs are the old game's.
+			expect(c.kernel.Core.World.Stack).toBeNil()
+			expect(c.kernel:Get("WorldToon")).toBeNil()
 			expect(h.kernel:SystemState("Things")).toBe("ready")
 		end)
 
@@ -58,7 +95,8 @@ return function(t)
 		end)
 
 		it("leaves the old game as it was", function()
-			local h = boot("sky")
+			local h, c = boot("sky")
+			expect(c.kernel.Core.World.Stack ~= nil).toBe(true)
 			expect(h.kernel:SystemState("Pets")).toBe("ready")
 			expect(h.kernel:SystemState("Big")).toBeNil()
 		end)

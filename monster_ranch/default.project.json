@@ -33,6 +33,9 @@
 				"Decor": {
 					"$path": "systems/decor/src/shared"
 				},
+				"Dew": {
+					"$path": "systems/dew/src/shared"
+				},
 				"Dreams": {
 					"$path": "systems/dreams/src/shared"
 				},
@@ -266,6 +269,9 @@
 				"Chain": {
 					"$path": "systems/chain/src/server"
 				},
+				"Dew": {
+					"$path": "systems/dew/src/server"
+				},
 				"Dreams": {
 					"$path": "systems/dreams/src/server"
 				},
@@ -367,6 +373,9 @@
 					},
 					"Chain": {
 						"$path": "systems/chain/src/client"
+					},
+					"Dew": {
+						"$path": "systems/dew/src/client"
 					},
 					"Dreams": {
 						"$path": "systems/dreams/src/client"

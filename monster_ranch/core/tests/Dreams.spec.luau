@@ -5,7 +5,7 @@ return function(t)
 	-- One dream that is finished, `share` of the packs, and the day on which it is worn on the second floor.
 	local function client(ids: { string }, more: any?)
 		local h = t.TestKernel.new({ systems = {} })
-		local c = t.ClientHarness.new(h, h:Join(), {})
+		local c = t.ClientHarness.new(h, h:Join(), { set = "sky" })
 		local Content = c.world.game:GetService("ReplicatedStorage").Content
 		local Dreams, Laws = c:require(Content.Dreams), c:require(Content.Laws)
 		local dream = Dreams.All[1]
