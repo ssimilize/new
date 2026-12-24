@@ -57,6 +57,7 @@ return {
 		"rampagefleece",
 		"duskcape",
 		"tailwindcoat",
+		"hatchlingtee",
 	},
 	bottom = {
 		"drift",
@@ -73,6 +74,7 @@ return {
 		"deckbreeches",
 		"cardboardtown",
 		"humbugs",
+		"eggshorts",
 	},
 	shoes = {
 		"strider",
@@ -89,6 +91,7 @@ return {
 		"cuddlestomps",
 		"moontoes",
 		"plankstompers",
+		"chickfeet",
 	},
 	gloves = { "spark", "dripcuffs", "windbands", "clumsyclaws", "goldenhoops", "bumperfists", "paddedpaws" },
 	neck = { "comettail" },
@@ -154,6 +157,8 @@ return {
 		"sundaybest",
 		"thousandwishes",
 		"northernlights",
+		"toosmall",
+		"patchsails",
 	},
 	tail = {
 		"plug",
@@ -330,6 +335,7 @@ return {
 		"hatched",
 		"gemqueen",
 		"windup",
+		"toasted",
 	},
 	trail = {
 		"pencil",
@@ -406,6 +412,7 @@ return {
 		"hatched",
 		"gemqueen",
 		"windup",
+		"toasted",
 	},
 	awakening = {
 		"starstorm",
@@ -425,6 +432,7 @@ return {
 		"crosswind",
 		"gemqueen",
 		"windup",
+		"toasted",
 	},
 	pose = {
 		"star",

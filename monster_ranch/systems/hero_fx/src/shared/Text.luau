@@ -217,6 +217,13 @@ return {
 		["A tin band marches round you until its spring runs down. A mouse has the key."] = "Una banda de hojalata desfila a tu alrededor hasta que se le acaba la cuerda. Un ratón tiene la llave.",
 		["Third Time Lucky"] = "A la tercera va la vencida",
 		["A claw machine wants a toy. It misses twice, then it wins you."] = "Una máquina de gancho quiere un juguete. Falla dos veces y luego te gana a ti.",
+		["Full Breakfast"] = "Desayuno completo",
+		["Toast, egg and butter come along. The butter is in love with the toast, and it melts."] = "Te acompañan una tostada, un huevo y la mantequilla. La mantequilla está enamorada de la tostada, y se derrite.",
+		["Ping"] = "¡Clin!",
+		["The toaster is very sure of itself. Out comes a slice of bread. Then you."] = "La tostadora está muy segura de sí misma. Sale una rebanada de pan. Y luego tú.",
+		["Golden Brown"] = "Bien doradito",
+		["GOLDEN BROWN"] = "BIEN DORADITO",
+		["It is lovely and warm in the toaster. Then the butter finds the dial."] = "En la tostadora se está calentito y a gusto. Entonces la mantequilla encuentra el botón.",
 	},
 	pt = {
 		-- surge
@@ -435,5 +442,12 @@ return {
 		["A tin band marches round you until its spring runs down. A mouse has the key."] = "Uma banda de lata desfila ao seu redor até a corda acabar. Um rato tem a chave.",
 		["Third Time Lucky"] = "Na terceira dá certo",
 		["A claw machine wants a toy. It misses twice, then it wins you."] = "Uma máquina de garra quer um brinquedo. Erra duas vezes e então ganha você.",
+		["Full Breakfast"] = "Café da manhã completo",
+		["Toast, egg and butter come along. The butter is in love with the toast, and it melts."] = "Torrada, ovo e manteiga vão com você. A manteiga é apaixonada pela torrada, e derrete.",
+		["Ping"] = "Plim!",
+		["The toaster is very sure of itself. Out comes a slice of bread. Then you."] = "A torradeira está muito segura de si. Sai uma fatia de pão. E depois você.",
+		["Golden Brown"] = "No ponto certo",
+		["GOLDEN BROWN"] = "NO PONTO CERTO",
+		["It is lovely and warm in the toaster. Then the butter finds the dial."] = "Dentro da torradeira está quentinho e gostoso. Aí a manteiga encontra o botão.",
 	},
 }

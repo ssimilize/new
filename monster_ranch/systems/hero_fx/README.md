@@ -42,7 +42,7 @@ Colours: what is drawn here shines by itself, and the light of the worlds makes 
 
 State: built, judged (by this lane, by day and night), passed (by the lead).
 
-16 aura, 20 entrance, 16 awakening, 30 trail, 20 steps.
+17 aura, 21 entrance, 17 awakening, 30 trail, 20 steps.
 
 | Set | Slot | Id | Name | Tier | In one sentence | State |
 |---|---|---|---|---|---|---|
@@ -94,6 +94,9 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | windup | aura | windup | Toy Parade | 3 | A tin band marches round you until its spring runs down. A mouse has the key. | judged |
 | windup | entrance | windup | Third Time Lucky | 3 | A claw machine wants a toy. It misses twice, then it wins you. | judged |
 | windup | awakening | windup | Wound Up | 5 | A mouse finds the key in your back. One turn would have been enough. | judged |
+| toasted | aura | toasted | Full Breakfast | 3 | Toast, egg and butter come along. The butter is in love with the toast, and it melts. | judged |
+| toasted | entrance | toasted | Ping | 3 | The toaster is very sure of itself. Out comes a slice of bread. Then you. | judged |
+| toasted | awakening | toasted | Golden Brown | 5 | It is lovely and warm in the toaster. Then the butter finds the dial. | judged |
 | - | entrance | anvil | Look Out | 3 | Something very heavy falls from the sky. It is made of foam. | judged |
 | - | entrance | cannon | Dramatic Pause | 4 | Three, two, one, pff. Wait for it. | judged |
 | - | entrance | letter | Special Delivery | 3 | Sent by air, stamped too hard, and you were inside. | judged |
