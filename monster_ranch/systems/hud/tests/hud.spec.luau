@@ -264,6 +264,44 @@ return function(t)
 		end)
 	end)
 
+	describe("Budget", function()
+		it("keeps the whole edge of the screen, with everything on it, under 250 gui objects", function()
+			local c, Hud, Kit = boot()
+			Kit.Loom.Share = 5
+			Hud:Put("ladder", function(info)
+				return Kit.Ladder({ Line = "cometkit", Size = 1, Free = 9, Centre = info.centre })
+			end)
+			Hud:Put("power", function()
+				return Kit.Button({ Icon = "bolt", Tone = "main", Size = 54, Do = function() end })
+			end)
+			Hud:Put("team", function()
+				return Kit.Team({
+					Rows = function()
+						return {
+							{ id = "a", line = "cometkit", size = 1 },
+							{ id = "b", line = "bubblin", size = 1 },
+							{ id = "c", line = "dawnling", size = 0 },
+						}
+					end,
+				})
+			end)
+			for i, icon in { "heart", "star", "egg" } do
+				Hud:Mark("m" .. i, { icon = icon, x = i * 40, z = -40 })
+			end
+			Hud:Toast({ Text = "In your gallery", Icon = "heart" })
+			c:Advance(1.5)
+			local count = 0
+			for _, one in layerOf(c):GetDescendants() do
+				if one:IsA("GuiObject") then
+					count += 1
+				end
+			end
+			print("Hud: gui objects " .. count)
+			expect(count > 40 and count <= 250).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+
 	describe("Without a finger", function()
 		it("opens the map with M, closes it with M and with B", function()
 			local c = boot()
