@@ -15,7 +15,7 @@
 	  Big:Free(player, purse?) -> lights        Big:Pool(player) -> lights        Big:Grant(player, reason) -> pool
 	  Big:Over(player) -> lights                what was granted beyond the 12 a hand can hold: home burns them
 	  Big:Shake({ player }, key, seconds?) -> lights      one body smaller; they get them for 90 s, shared out one by one
-	  Big:GiveBack(player, key) -> lights       Big:Lend(player, friend, n) -> boolean, why?
+	  Big:GiveBack(player, key) -> lights (his hand lets go of it)       Big:Lend(player, friend, n) -> boolean, why?
 	  Big:Pour(player, from, to, size, wish?) -> boolean, why?       lights out of one thing into another, in one step or not at all
 	  Big:Sizes(player, { [key] = size }) -> { [key] = size }        many at once: first all that shrink, then the largest first;
 	                                            what does not fit any more stays smaller. Answer: what each became
@@ -630,8 +630,11 @@ end
 function Big:GiveBack(player: any, key: string): number
 	local n = 0
 	settle(function(loan)
-		local his = counts(loan, player.UserId) and loan.key == key and loan.n > 0
-		n += if his then loan.n else 0
+		-- what he took out of it, and what his hand has put into a thing at somebody's home
+		local his = counts(loan, player.UserId)
+			and loan.key == key
+			and (loan.n > 0 or loan.n < 0 and owned[key] ~= nil)
+		n += if his then math.abs(loan.n) else 0
 		return his
 	end)
 	return n

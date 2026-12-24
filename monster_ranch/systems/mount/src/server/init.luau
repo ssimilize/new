@@ -15,6 +15,8 @@
 	  Mount:Stuff(player) -> stuff id: the bath before her own
 	  Mount:Noticed(player) -> share                             of the distance at which others notice her: 1, for fluff a quarter
 	  Mount:Put(player, x, y, z, why, r?)      there at once, on both sides
+	  Mount:Fresh(player) -> boolean           she has just come, nobody has put her anywhere and she has not moved yet: whoever
+	                                           knows a better place than Config.START (her gate) may Put her there
 	  Mount:Take(player, why) -> boolean       false when somebody else has her. The same `why` twice is once
 	  Mount:Give(player, why)                  gives her back; nothing happens when somebody else has her. A player who leaves
 	                                           is given back by himself
@@ -186,6 +188,12 @@ function Mount:Put(player: any, x: number, y: number, z: number, why: string, r:
 	session.put = { n = (session.put and session.put.n or 0) + 1, x = x, y = y, z = z, r = r, why = why }
 	ctx:DirtySession(player, "put")
 	ctx.Net:Fire(player, "Put", session.put)
+end
+
+function Mount:Fresh(player: any): boolean
+	local here, session = at[player], ctx:Session(player)
+	local put = session and session.put
+	return here and put and put.why == "start" and (here.x - put.x) ^ 2 + (here.z - put.z) ^ 2 < 36 or false
 end
 
 -- The fastest her body has been in the last seconds: a horse that becomes a kitten is still fast.

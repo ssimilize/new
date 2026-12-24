@@ -13,6 +13,7 @@ return function(s)
 	end
 	local X, Z = -20, 250
 	s:PaintedSky()
+	Land:SetWeather("toon", "clear", 1e5)
 	for x = -512, 512, 256 do
 		for z = -256, 512, 256 do
 			local tile = Far.tile(x, z, 256, if x > -300 and x < 260 then 64 else 24)

@@ -103,6 +103,9 @@ function Touch:At(point: Vector2 | Vector3): any
 end
 
 function Touch:_down(input: any)
+	if self.Big:_taken(input) then
+		return
+	end
 	-- input.Position has the bar on top left out, the ray of the camera wants it: ViewportPointToRay is the one with it
 	local inset = game:GetService("GuiService"):GetGuiInset()
 	local at = Vector2.new(input.Position.X + inset.X, input.Position.Y + inset.Y)
@@ -225,6 +228,9 @@ end
 
 -- Keys and pad: the thing with the rim one size up or down.
 function Touch:Nudge(by: number)
+	if self.Big:_taken(nil, by) then
+		return
+	end
 	local thing = self.thing
 	if thing and thing.friend then
 		if by > 0 then

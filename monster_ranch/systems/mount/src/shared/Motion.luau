@@ -66,6 +66,7 @@ export type State = {
 	law: any, -- of the stuff she is made of
 	lent: any, -- the same from somebody's pocket, until she touches something
 	run: number, -- seconds she still runs on air
+	rise: number, -- how fast the ground lifted her a moment ago: a ramp throws, and more whoever jumps at its edge
 	climbs: boolean,
 	glides: boolean,
 	flat: number, -- 0 round .. 1 squeezed
@@ -107,6 +108,7 @@ function Motion.new(x: number, y: number, z: number, yaw: number, size: number):
 		glides = false,
 		flat = 0,
 		sprung = nil,
+		rise = 0,
 		wall = 1,
 		wallX = 0,
 		wallZ = 0,
@@ -358,9 +360,10 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 	-- ── jump ──
 	me.want = if input.press then Config.BUFFER else max(me.want - dt, 0)
 	me.aloft = if me.air then me.aloft + dt else 0
-	if me.want > 0 and (not me.air or (me.aloft < Config.COYOTE and me.vy <= 1)) then
+	if me.want > 0 and (not me.air or (me.aloft < Config.COYOTE and me.vy <= me.rise * Config.RAMP + 1)) then
 		me.want = 0
 		me.vy = feel.jump * (1 + 0.7 * light) * (if act == "jump" then sqrt(law.times) else 1)
+			+ (if me.rise > 14 then me.rise * Config.RAMP else 0)
 		me.run = 0
 		me.air = true
 		me.aloft = 1
@@ -582,6 +585,7 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 		end
 	else
 		local rise = me.vy
+		me.rise = max(rise, me.rise - 200 * dt) -- its last hand's breadth is always flat
 		local gap = me.y - level
 		local flat = sqrt(me.vx * me.vx + me.vz * me.vz)
 		if gap <= 0 then
@@ -608,7 +612,7 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 			table.insert(did, { "runs" })
 		else
 			me.air = true
-			me.vy = 0
+			me.vy = if me.rise > 14 then min(me.rise * Config.RAMP, Config.TOP) else 0
 			me.aloft = 0
 			me.peak = me.y
 			me.on = nil

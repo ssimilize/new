@@ -96,41 +96,64 @@ local Rules, Config = Loader.get("Content.Big"), Loader.get("Systems.Mount.Confi
 -- A finger on the thing nearest to that place: this size. Whoever stands on it is thrown, as Mount does it (thingSized).
 local sizes: { [any]: number } = {}
 local function slide(recipe: string, x: number, z: number, size: number)
-	local thing, near = nil :: any, 30
+	local row, near = nil :: any, 30
 	solids:Near(x, z, 30, function(one)
 		local far = math.sqrt((one.x - x) ^ 2 + (one.z - z) ^ 2)
 		if one.recipe == recipe and far < near then
-			thing, near = one, far
+			row, near = one.tag, far
 		end
 	end)
-	local row = thing.tag
 	local was = sizes[row] or row.natural
 	sizes[row] = size
-	local on = me.on and me.on.id == thing.id
-	solids:Set(
-		thing.id,
-		recipe,
-		thing.x,
-		thing.y,
-		thing.z,
-		thing.yaw or 0,
-		(row.scale or 1) * Rules.SIZES[size + 1].studs / Rules.SIZES[row.natural + 1].studs,
-		row
-	)
-	if on then
-		Motion.fling(me, Config.FLING * (if size < was then was - size else (size - was) * 0.8))
+	local function of(n: number): number
+		return Rules.SIZES[n + 1].studs / Rules.SIZES[row.natural + 1].studs
 	end
+	local tag = me.on and me.on.tag
+	if not tag and size > was then
+		local top, under = solids:Floor(me.x, me.z, 1e5, 0)
+		tag = top and math.abs(top - me.y) < me.tall * 0.6 and under.tag
+	end
+	local on = tag and (tag.on or tag) == row
+	local vy = Config.FLING * (if size < was then was - size else (size - was) * 0.8)
+	if on then
+		Motion.fling(me, vy)
+	end
+	local all = { row, table.unpack(row.parts or {}) }
+	local own = {}
+	solids:Near(x, z, 60, function(one)
+		if table.find(all, one.tag) then
+			own[one.tag] = one.id
+		end
+	end)
+	for frame = 1, 27 do
+		local u = math.min(frame / 60 / Config.CHANGE, 1)
+		local k = of(was) + (of(size) - of(was)) * (1 - (1 - u) ^ 3)
+		for one, id in own do
+			local place, shape = Things.place(one, k), Solids.Shape(one.recipe)
+			local _, yaw = place:ToOrientation()
+			local scale = (one.scale or 1) * k
+			solids:Set(id, one.recipe, place.X, place.Y + shape.foot * scale, place.Z, yaw, scale, one)
+		end
+		local top, under = solids:Floor(me.x, me.z, 1e5, me.tall)
+		if on and size > was and top and top > me.y and (under.tag.on or under.tag) == row then
+			me.y, me.vy, me.air = top, math.max(me.vy, vy), true
+		end
+		Motion.step(me, { x = 0, z = 0 }, 1 / 60, world)
+	end
+	t += 27 / 60
 	print(
 		string.format(
-			"%s is %d now, %.0f high%s",
+			"%s is %d now%s, she at %.0f %.0f %.0f",
 			recipe,
 			size,
-			solids:Get(thing.id).tall,
-			if on then ", and throws her" else ""
+			if on then ", and throws her" else "",
+			me.x,
+			me.y,
+			me.z
 		)
 	)
 end
--- so many seconds with the thumb there; says where she was highest and where she is
+
 local function go(name: string, seconds: number, x: number, z: number, press: boolean?)
 	local top, bumps = me.y, ""
 	for i = 1, seconds * 60 do
@@ -193,11 +216,56 @@ local WAYS: { [string]: () -> () } = {
 		go("near", 0.6, -323, -267)
 		go("up", 0.8, -326, -263, true)
 		go("stand", 0.4, -326, -263)
-		slide("toon/decor_bouncer", -326, -263, 2)
-		go("fly", 1, -340, -238)
-		go("fly", 1, -352, -214)
-		go("fly", 1, -360, -200)
-		go("fly", 1, -360, -200)
+		slide("toon/decor_bouncer", -326, -263, tonumber(process.args[2]) or 2)
+		for _ = 1, 9 do
+			go("fly", 0.5, -354, -204)
+		end
+	end,
+	brook = function() -- shot 6, second half: a cottage carries her over the brook
+		from(-52, 190, 1)
+		slide("toon/cottage", -25, 190, 0)
+		me.x, me.y, me.z = -25, 4, 190
+		go("on it", 0.5, -25, 190)
+		slide("toon/cottage", -25, 190, tonumber(process.args[2]) or 2)
+		for _ = 1, 8 do
+			go("over", 0.5, 50, 187)
+		end
+	end,
+	ink = function() -- the ramp of the ink bath: how far does she fly from its edge, with and without a jump there?
+		for size = 0, 3 do
+			for _, hop in { false, true } do
+				from(-300, 341, size)
+				me.x, me.y, me.yaw = -246, 17, -math.pi / 2
+				local top, edge, high, over = 0, nil, nil, 0
+				for _ = 1, 600 do
+					local press = hop and not edge and me.x > -204
+					edge = edge or (me.x > -201 or press) and me.x or nil
+					high = high or edge and me.y
+					Motion.step(me, { x = 1, z = 0, press = press, hold = edge and hop }, 1 / 60, world)
+					top = math.max(top, me.y)
+					if edge and me.y > 46 then
+						over = me.x + 200 -- as far as this she is still above a table of 46
+					end
+					if edge and not me.air and me.x > -198 then
+						break
+					end
+				end
+				print(
+					string.format(
+						"size %d%s: off at %.0f high, highest %.0f, down at x %.0f y %.0f on %s: %.0f studs, above 46 for %.0f",
+						size,
+						if hop then ", jump" else "",
+						high or 0,
+						top,
+						me.x,
+						me.y,
+						me.on and me.on.recipe or "ground",
+						me.x + 200,
+						over
+					)
+				)
+			end
+		end
 	end,
 	giant = function() -- shot 10
 		from(-150, -420, 3)

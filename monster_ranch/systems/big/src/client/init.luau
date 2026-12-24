@@ -10,6 +10,8 @@
 	  Big:Lend(user, n) -> boolean                  lights of mine into a friend's hand
 	  Big:Refuse(name, fn(key, size) -> boolean)    true = not here, not now: only this side knows (mount: no room to grow)
 	  Big:OnTap(name, fn(size) -> boolean)          who answers a tap on the ladder first, true = done (ring, while it fights)
+	  Big:Fingers(name, fn(input | nil, by?) -> boolean)      true = this finger is mine: Touch leaves it alone (a finger that pulls
+	                                                in the night). Of the keys comes nil and up or down (by); fn = nil forgets it
 	  Big:LendLadder({ Line, Size, Free, State, Wants }) -> back()     the ladder shows somebody else's sizes until back() (ring):
 	      Line, Size, Free, Wants = fn() -> value, State = fn(size) -> "now" | "can" | "no" | "chalk". All are read live.
 	  Big:RegisterThings(name, { Near = fn(x, z, reach) -> { thing }, Under = fn(origin, direction) -> thing | nil, studs,
@@ -45,6 +47,7 @@ local natures: { [string]: number } = {} -- of things somebody has asked about
 local sending: { [string]: boolean } = {}
 local shown: { [string]: number } = {} -- what the last cue said
 local taps: { [string]: (number) -> boolean } = {}
+local fingers: { [string]: (any, number?) -> boolean } = {}
 local refusals: { [string]: (string, number) -> boolean } = {}
 local sources: { [string]: any } = {}
 local glow: any, lights: any, rim: any, touch: any
@@ -102,6 +105,19 @@ end
 
 function Big:OnTap(name: string, fn: (number) -> boolean)
 	taps[name] = fn
+end
+
+function Big:Fingers(name: string, fn: (any, number?) -> boolean)
+	fingers[name] = fn :: any
+end
+
+function Big:_taken(input: any, by: number?): boolean
+	for _, fn in fingers do
+		if fn(input, by) then
+			return true
+		end
+	end
+	return false
 end
 
 function Big:Refuse(name: string, fn: (string, number) -> boolean)

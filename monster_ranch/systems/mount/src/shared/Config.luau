@@ -29,6 +29,7 @@ return {
 	SOLID = 0.42, -- a thing taller than this share of the body is a wall and a floor, a smaller one is stepped over
 	FLOAT = 0.55, -- how deep one swims, share of the height
 	WADE = 0.45, -- how much of the speed deep water takes
+	RAMP = 1.5, -- off the end of a ramp she flies so many times as fast upwards as it lifted her
 	TOP = 170, -- nobody flies up faster than this
 	-- what throws a body back up when it lands on it; the share of the fall, and at least so much of the own jump
 	BOUNCE = {

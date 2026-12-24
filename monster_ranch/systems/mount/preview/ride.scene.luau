@@ -1,6 +1,8 @@
 -- Big Mama and the hero under one thumb in all four sizes: the real client and server, the real land, the camera of the game. A house and a
 -- hill twice: how one sees them while she runs, and when she stands.
+-- The hill has a scene of its own (high.scene.luau is this one with HIGH = true): all six together took longer than a run may.
 -- python tools/shot.py mount/ride --strip 2 --size 844x390
+local HIGH = false
 return function(s)
 	s:Play({
 		systems = { "big", "land", "friends", "mount", "bag", "hero", "hero_studio" },
@@ -35,6 +37,9 @@ return function(s)
 	end
 	local mine = c.kernel:Get("Big")
 	for i, name in { "kitten", "horse", "house", "hill" } do
+		if (i > 3) ~= HIGH then
+			continue
+		end
 		mine:Tap(i - 1)
 		s:Step(1.2)
 		thumb(Vector3.new(-0.12, 0, -1).Unit)

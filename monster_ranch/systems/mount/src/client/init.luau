@@ -430,6 +430,11 @@ local function thingSized(key: string, size: number?, before: number?)
 		end
 	end
 	local on = me and me.on and me.on.tag
+	if me and not on and now > wasSize and not me.air then
+		-- so small that she walks over it, and she stands on it all the same: the first thing everybody tries
+		local top, under = solids:Floor(me.x, me.z, 1e5, 0)
+		on = top and abs(top - me.y) < me.tall * 0.6 and under.tag
+	end
 	if on and (on.on or on) == row then
 		-- It leaves from under her, or lifts her: both are a throw.
 		local vy = Config.FLING * (if now < wasSize then wasSize - now else (now - wasSize) * 0.8)
@@ -1067,8 +1072,9 @@ local ALONE = 14 -- studs around her in which nobody else is seen while she is f
 -- Not in this picture, though he is there: whoever tends the picture says so.
 local function veiled(user: number, at: Vector3): boolean
 	if busy == "film" and me then
-		local here = if alone then alone.Position else V3(me.x, me.y, me.z)
-		if (here - at).Magnitude < ALONE then
+		-- without the height: a film may keep her body under the land
+		local x, z = if alone then alone.X else me.x, if alone then alone.Z else me.z
+		if (x - at.X) ^ 2 + (z - at.Z) ^ 2 < ALONE * ALONE then
 			return true
 		end
 	end

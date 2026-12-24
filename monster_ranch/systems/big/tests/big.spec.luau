@@ -387,6 +387,10 @@ return function(t)
 				expect((Big:SetSize(guest, "h_1", 2, true))).toBe(false)
 				expect(Big:SetSize(guest, "h_1", 1, true)).toBe(true)
 				expect(Big:Free(guest)).toBe(2)
+				expect(Big:GiveBack(guest, "h_1")).toBe(1) -- the wish is met: at once, not after ninety seconds
+				expect({ Big:Free(guest), Big:Size("h_1"), Big:Free(owner, "home") }).toEqual({ 3, 1, 7 })
+				Big:SetSize(owner, "h_1", 0, true)
+				expect(Big:SetSize(guest, "h_1", 1, true)).toBe(true)
 				rules.hand = nil
 				expect((Big:SetSize(guest, "h_3", 1, true))).toBe(false)
 				Big:SetSize(owner, "h_1", 2, true)
