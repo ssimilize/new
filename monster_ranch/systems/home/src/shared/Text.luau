@@ -1,6 +1,15 @@
 -- Home: its words in Spanish and Portuguese. English is the key.
 return {
 	es = {
+		["Build here together?"] = "¿Construimos aquí juntos?",
+		["You both can move, shrink and pocket what stands here. At the gate you can change your mind."] = "Los dos pueden mover, encoger y guardar lo que hay aquí. En la puerta puedes cambiar de idea.",
+		["Everything is back in its place."] = "Todo está otra vez en su sitio.",
+		["First look under a Hill."] = "Primero mira debajo de una colina.",
+		["Somebody was faster."] = "Alguien fue más rápido.",
+		["They want to stand in a row. Make some room."] = "Quieren ponerse en fila. Haz un poco de sitio.",
+		["Three lights burn here already."] = "Aquí ya brillan tres luces.",
+		["You have no ranch here."] = "Aquí no tienes rancho.",
+		["You have no free light for that."] = "No te queda ninguna luz libre.",
 		["One a day for each ranch."] = "Uno al día por rancho.",
 		["The letterbox is full."] = "El buzón está lleno.",
 		["From %s"] = "De %s",
@@ -37,6 +46,15 @@ return {
 		["Your basket is empty."] = "Tu cesta está vacía.",
 	},
 	pt = {
+		["Build here together?"] = "Vamos construir aqui juntos?",
+		["You both can move, shrink and pocket what stands here. At the gate you can change your mind."] = "Vocês dois podem mover, encolher e guardar o que está aqui. No portão você pode mudar de ideia.",
+		["Everything is back in its place."] = "Está tudo de volta no lugar.",
+		["First look under a Hill."] = "Primeiro olhe embaixo de uma colina.",
+		["Somebody was faster."] = "Alguém foi mais rápido.",
+		["They want to stand in a row. Make some room."] = "Eles querem ficar em fila. Abra um espaço.",
+		["Three lights burn here already."] = "Aqui já brilham três luzes.",
+		["You have no ranch here."] = "Você não tem rancho aqui.",
+		["You have no free light for that."] = "Você não tem nenhuma luz livre.",
 		["One a day for each ranch."] = "Um por dia para cada rancho.",
 		["The letterbox is full."] = "A caixa de correio está cheia.",
 		["From %s"] = "De %s",

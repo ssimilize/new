@@ -1374,7 +1374,7 @@ local function light(player: any, args: any)
 		flies(player.UserId) -- from the other gate to this one
 	end
 	if Big:Free(player) < 1 then
-		ctx:Fail("You need more Big for that.")
+		ctx:Fail("You have no free light for that.")
 	end
 	local till = dawn()
 	shining[player.UserId] = { owner = args.user, till = till }
