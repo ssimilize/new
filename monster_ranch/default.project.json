@@ -144,6 +144,9 @@
 				"Story": {
 					"$path": "systems/story/src/shared"
 				},
+				"Stowaway": {
+					"$path": "systems/stowaway/src/shared"
+				},
 				"Tasks": {
 					"$path": "systems/tasks/src/shared"
 				},
@@ -254,9 +257,6 @@
 				"Bag": {
 					"$path": "systems/bag/src/server"
 				},
-				"Band": {
-					"$path": "systems/band/src/server"
-				},
 				"Big": {
 					"$path": "systems/big/src/server"
 				},
@@ -266,17 +266,8 @@
 				"Chain": {
 					"$path": "systems/chain/src/server"
 				},
-				"Decor": {
-					"$path": "systems/decor/src/server"
-				},
 				"Dreams": {
 					"$path": "systems/dreams/src/server"
-				},
-				"Eggs": {
-					"$path": "systems/eggs/src/server"
-				},
-				"Flight": {
-					"$path": "systems/flight/src/server"
 				},
 				"Folk": {
 					"$path": "systems/folk/src/server"
@@ -308,68 +299,35 @@
 				"Leap": {
 					"$path": "systems/leap/src/server"
 				},
-				"Milestones": {
-					"$path": "systems/milestones/src/server"
-				},
 				"Mount": {
 					"$path": "systems/mount/src/server"
 				},
 				"Nests": {
 					"$path": "systems/nests/src/server"
 				},
-				"Opening": {
-					"$path": "systems/opening/src/server"
-				},
-				"Pets": {
-					"$path": "systems/pets/src/server"
-				},
 				"Plush": {
 					"$path": "systems/plush/src/server"
-				},
-				"Postcards": {
-					"$path": "systems/postcards/src/server"
 				},
 				"Powers": {
 					"$path": "systems/powers/src/server"
 				},
-				"Ranch": {
-					"$path": "systems/ranch/src/server"
-				},
-				"Rides": {
-					"$path": "systems/rides/src/server"
-				},
 				"Ring": {
 					"$path": "systems/ring/src/server"
-				},
-				"Season": {
-					"$path": "systems/season/src/server"
-				},
-				"Seesaw": {
-					"$path": "systems/seesaw/src/server"
 				},
 				"Settings": {
 					"$path": "systems/settings/src/server"
 				},
-				"Shop": {
-					"$path": "systems/shop/src/server"
-				},
-				"Starbirth": {
-					"$path": "systems/starbirth/src/server"
-				},
 				"Story": {
 					"$path": "systems/story/src/server"
+				},
+				"Stowaway": {
+					"$path": "systems/stowaway/src/server"
 				},
 				"Tasks": {
 					"$path": "systems/tasks/src/server"
 				},
 				"Things": {
 					"$path": "systems/things/src/server"
-				},
-				"Together": {
-					"$path": "systems/together/src/server"
-				},
-				"Toys": {
-					"$path": "systems/toys/src/server"
 				},
 				"Village": {
 					"$path": "systems/village/src/server"
@@ -379,9 +337,6 @@
 				},
 				"Work": {
 					"$path": "systems/work/src/server"
-				},
-				"Worlds": {
-					"$path": "systems/worlds/src/server"
 				}
 			},
 			"Boot": {
@@ -407,26 +362,14 @@
 					"Bag": {
 						"$path": "systems/bag/src/client"
 					},
-					"Band": {
-						"$path": "systems/band/src/client"
-					},
 					"Big": {
 						"$path": "systems/big/src/client"
 					},
 					"Chain": {
 						"$path": "systems/chain/src/client"
 					},
-					"Decor": {
-						"$path": "systems/decor/src/client"
-					},
 					"Dreams": {
 						"$path": "systems/dreams/src/client"
-					},
-					"Eggs": {
-						"$path": "systems/eggs/src/client"
-					},
-					"Flight": {
-						"$path": "systems/flight/src/client"
 					},
 					"Folk": {
 						"$path": "systems/folk/src/client"
@@ -461,65 +404,32 @@
 					"Leap": {
 						"$path": "systems/leap/src/client"
 					},
-					"Milestones": {
-						"$path": "systems/milestones/src/client"
-					},
 					"Mount": {
 						"$path": "systems/mount/src/client"
 					},
 					"Nests": {
 						"$path": "systems/nests/src/client"
 					},
-					"Opening": {
-						"$path": "systems/opening/src/client"
-					},
-					"Pets": {
-						"$path": "systems/pets/src/client"
-					},
 					"Plush": {
 						"$path": "systems/plush/src/client"
-					},
-					"Postcards": {
-						"$path": "systems/postcards/src/client"
 					},
 					"Powers": {
 						"$path": "systems/powers/src/client"
 					},
-					"Ranch": {
-						"$path": "systems/ranch/src/client"
-					},
-					"Rides": {
-						"$path": "systems/rides/src/client"
-					},
 					"Ring": {
 						"$path": "systems/ring/src/client"
-					},
-					"Season": {
-						"$path": "systems/season/src/client"
-					},
-					"Seesaw": {
-						"$path": "systems/seesaw/src/client"
 					},
 					"Settings": {
 						"$path": "systems/settings/src/client"
 					},
-					"Shop": {
-						"$path": "systems/shop/src/client"
-					},
-					"Starbirth": {
-						"$path": "systems/starbirth/src/client"
-					},
 					"Story": {
 						"$path": "systems/story/src/client"
 					},
+					"Stowaway": {
+						"$path": "systems/stowaway/src/client"
+					},
 					"Tasks": {
 						"$path": "systems/tasks/src/client"
-					},
-					"Together": {
-						"$path": "systems/together/src/client"
-					},
-					"Toys": {
-						"$path": "systems/toys/src/client"
 					},
 					"Village": {
 						"$path": "systems/village/src/client"
@@ -529,81 +439,6 @@
 					},
 					"Work": {
 						"$path": "systems/work/src/client"
-					},
-					"WorldAcademy": {
-						"$path": "systems/world_academy/src/client"
-					},
-					"WorldCastle": {
-						"$path": "systems/world_castle/src/client"
-					},
-					"WorldClay": {
-						"$path": "systems/world_clay/src/client"
-					},
-					"WorldComic": {
-						"$path": "systems/world_comic/src/client"
-					},
-					"WorldDeep": {
-						"$path": "systems/world_deep/src/client"
-					},
-					"WorldFilm": {
-						"$path": "systems/world_film/src/client"
-					},
-					"WorldFluff": {
-						"$path": "systems/world_fluff/src/client"
-					},
-					"WorldFoil": {
-						"$path": "systems/world_foil/src/client"
-					},
-					"WorldHalls": {
-						"$path": "systems/world_halls/src/client"
-					},
-					"WorldJelly": {
-						"$path": "systems/world_jelly/src/client"
-					},
-					"WorldKaiju": {
-						"$path": "systems/world_kaiju/src/client"
-					},
-					"WorldMeadow": {
-						"$path": "systems/world_meadow/src/client"
-					},
-					"WorldMecha": {
-						"$path": "systems/world_mecha/src/client"
-					},
-					"WorldMoon": {
-						"$path": "systems/world_moon/src/client"
-					},
-					"WorldNeon": {
-						"$path": "systems/world_neon/src/client"
-					},
-					"WorldPainted": {
-						"$path": "systems/world_painted/src/client"
-					},
-					"WorldPirate": {
-						"$path": "systems/world_pirate/src/client"
-					},
-					"WorldPixel": {
-						"$path": "systems/world_pixel/src/client"
-					},
-					"WorldPlush": {
-						"$path": "systems/world_plush/src/client"
-					},
-					"WorldShrine": {
-						"$path": "systems/world_shrine/src/client"
-					},
-					"WorldSugar": {
-						"$path": "systems/world_sugar/src/client"
-					},
-					"WorldTemple": {
-						"$path": "systems/world_temple/src/client"
-					},
-					"WorldToon": {
-						"$path": "systems/world_toon/src/client"
-					},
-					"WorldToys": {
-						"$path": "systems/world_toys/src/client"
-					},
-					"Worlds": {
-						"$path": "systems/worlds/src/client"
 					}
 				},
 				"Boot": {

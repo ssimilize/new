@@ -59,7 +59,7 @@ local function side(key: string): { Pair }
 	local node: { Pair } = { { "$className", "Folder" } }
 	for _, system in systems do
 		local source = (system :: any)[key]
-		if source then
+		if source and not (key ~= "shared" and Release.Off[system.name]) then -- no player loads what never starts
 			table.insert(node, { system.name, path(source) })
 		end
 	end

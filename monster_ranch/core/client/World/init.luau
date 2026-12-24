@@ -3,8 +3,12 @@
 
 		World.Kit      the things that recipes make: :Put(name, cframe, options) :Get :Ready :Drop     Kit
 		World.Life     makes them move a little: :Add(instance, { bob, sway, spin, ... })              Life
-		World.Stack    the tower of worlds (LAYERS.md 7.5), when Stack.luau is there: Stack.new(kernel, World)
+		World.Stack    the tower of worlds (LAYERS.md 7.5), of the old game only; nil in the open world
 ]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Release = require(ReplicatedStorage.Content.Release)
 
 local Kit = require(script.Kit)
 local Life = require(script.Life)
@@ -14,10 +18,7 @@ local World = {}
 function World.Attach(kernel: any)
 	World.Kit = Kit.new(kernel)
 	World.Life = Life.new(kernel, World.Kit)
-	local stack = script:FindFirstChild("Stack")
-	if stack then
-		World.Stack = (require :: any)(stack).new(kernel, World)
-	end
+	World.Stack = if Release.Set == "sky" then (require(script.Stack) :: any).new(kernel, World) else nil
 end
 
 return World
