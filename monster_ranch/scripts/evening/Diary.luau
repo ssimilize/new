@@ -6,7 +6,8 @@
 		diary:Does(what)                       what the step is about: ride, task bridge, build, work, walk home ...
 		diary:Second(at, size, busy)           once a second; busy = fight, hold, film ... : what holds her counts more than the step
 		diary:New(at, what)                    something she has never had: a step of the story, a friend, a heart, a kind of task
-		diary:Trick(what, how)                 an activity is solved, and with what: { thing = true, body = true, go = true, act = true }
+		diary:Trick(at, verb)                  her hands have done this: fit, steer, look, fight, build .. (systems/story, shared/Pull.verb);
+		                                       the same again within ONE seconds is still the same deed
 		diary:Numbers() -> { seconds, sizes = { [0..3] = share }, tens = { count }, calm, calmAt, same, sameTrick, wide }
 		diary:Report() -> { line }
 
@@ -14,7 +15,7 @@
 ]]
 
 local NAMES = { [0] = "kitten", [1] = "horse", [2] = "house", [3] = "hill" }
-local HALF, SAME = 0.5, 3
+local HALF, SAME, ONE = 0.5, 3, 12
 
 local Diary = {}
 Diary.__index = Diary
@@ -54,16 +55,13 @@ function Diary:New(at: number, what: string)
 	end
 end
 
-function Diary:Trick(what: string, how: { [string]: boolean })
-	local parts = {}
-	for name in how do
-		table.insert(parts, name)
+function Diary:Trick(at: number, verb: string)
+	local last = self.tricks[#self.tricks]
+	if last and last.how == verb and at - last.at < ONE then
+		last.at = at
+	else
+		table.insert(self.tricks, { at = at, how = verb })
 	end
-	table.sort(parts)
-	table.insert(
-		self.tricks,
-		{ what = what, how = if #parts > 0 then table.concat(parts, " + ") else "nothing" }
-	)
 end
 
 function Diary:Numbers(): any

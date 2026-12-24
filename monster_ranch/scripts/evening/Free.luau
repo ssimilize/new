@@ -14,9 +14,12 @@ local AGAIN = 50 -- one time more of the same is as dull as so many seconds of w
 local PATIENCE = 120 -- seconds until she gives something up
 local LOOKS = 3 -- seconds in which she looks round after something is over
 
+local VERBS = { ["a leap"] = "leap", ["a wild one"] = "fight", build = "build", ["a wish"] = "fit" }
+
 return function(bot, t, hands)
 	local had: { [string]: number }, tried: { [string]: boolean }, turn = {}, {}, 0
 	local before: string? = nil
+	local Pull = t.Shared("Story", "Pull")
 
 	local function save(system: string): any
 		return bot.h:Section(bot.player, system)
@@ -58,9 +61,12 @@ return function(bot, t, hands)
 	local function wants(list: { any })
 		local at = bot:At()
 		local here = bot.Lands.at(at.x, at.z)
-		local function add(kind: string, id: string, x: number, z: number, run: () -> ())
+		local function add(kind: string, id: string, x: number, z: number, run: () -> (), verb: string?)
 			if not tried[id] and bot.Lands.at(x, z) == here then
-				table.insert(list, { kind = kind, id = id, x = x, z = z, run = run })
+				table.insert(
+					list,
+					{ kind = kind, id = id, x = x, z = z, run = run, verb = verb or VERBS[kind] }
+				)
 			end
 		end
 
@@ -86,7 +92,7 @@ return function(bot, t, hands)
 						bot.stamps = bot:Now() + 360
 					end
 					hands.solve(row, PATIENCE)
-				end)
+				end, Pull.verb("Tasks.Done", row))
 			end
 		end
 
@@ -272,10 +278,15 @@ return function(bot, t, hands)
 		while bot:Now() < till and not (calls and calls()) do
 			local list = {}
 			wants(list)
+			-- What the light on her shoulder and the marks do: nothing of what her hands did twice already, if something else is near.
+			local tired, other = Pull.tired((bot:Client("session.Story") or {}).hands), false
+			for _, idea in list do
+				other = other or idea.verb ~= tired and idea.kind ~= before and bot:Far(idea.x, idea.z) < 350
+			end
 			local best, least = nil, math.huge
 			for _, idea in list do
 				local dull = bot:Far(idea.x, idea.z) / 50 + AGAIN * (had[idea.kind] or 0)
-				if idea.kind ~= before and dull < least then
+				if idea.kind ~= before and dull < least and not (tired and other and idea.verb == tired) then
 					best, least = idea, dull
 				end
 			end

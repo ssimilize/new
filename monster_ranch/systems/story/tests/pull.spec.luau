@@ -181,5 +181,28 @@ return function(t)
 			expect(list[1].id).toBe("mouse")
 			expect(#list).toBe(4) -- three tasks and the bank; the glad one waits for nobody
 		end)
+
+		it("never offers a third one with the verb of the last two while something else is near", function()
+			local Tasks = t.Shared("Tasks", "Config").KINDS
+			local seen = after("eye")
+			local open = {
+				near = { kind = "bridge", x = 40, z = 300 },
+				other = { kind = "race", x = 300, z = 300 },
+			}
+			local function x(hands: any): number
+				return Pull.where(state({ seen = seen, step = 9, open = open, hands = hands })).x
+			end
+			local fit = Tasks.bridge.verb
+			expect(fit ~= Tasks.race.verb).toBe(true)
+			expect(x(nil)).toBe(40)
+			expect(x({ fit })).toBe(40)
+			expect(x({ fit, "fight" })).toBe(40)
+			expect(x({ fit, fit })).toBe(300)
+			open.other.x = 600 -- too far away: then a third one
+			expect(x({ fit, fit })).toBe(40)
+			expect(Pull.verb("Tasks.Done", { kind = "bridge" })).toBe(fit)
+			expect(Pull.verb("Leap.Landed", {})).toBe("leap")
+			expect(Pull.after(Pull.after(nil, "leap"), "fit")).toEqual({ "fit", "leap" })
+		end)
 	end)
 end

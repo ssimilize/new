@@ -47,6 +47,7 @@ local TOPICS = {
 	"Story.Heart",
 	"Mount.Crossed",
 	"Leap.Landed",
+	"Clouds.Made",
 }
 
 -- The first line of a mistake, without the way to it.
@@ -235,6 +236,10 @@ function Bot:_news(topic: string, detail: any)
 		else nil
 	if what and self.start then
 		self.diary:New(self:Now(), what)
+	end
+	local verb = self.t.Shared("Story", "Pull").verb(topic, detail)
+	if verb and self.start then
+		self.diary:Trick(self:Now(), verb)
 	end
 end
 

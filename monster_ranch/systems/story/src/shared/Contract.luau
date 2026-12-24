@@ -31,6 +31,7 @@ return function(T, _Content)
 			"Minute", -- phase of the first minute, or false
 			"Lead", -- { id, x, z }: the light on her shoulder flies ahead to that (shared/Pull)
 		},
-		State = { profile = true },
+		-- session hands = { what her hands did last, before that } (shared/Pull)
+		State = { profile = true, session = true },
 	}
 end

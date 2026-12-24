@@ -19,28 +19,30 @@
 | 13 | Show work once, and it goes on | yes | 4:29 | 3 |  |
 | 15 | Free: wild ones, until the team is three | yes | 5:25 | 4 |  |
 | 17 | The first nightcap flies up; who lies under it is awake: a race through gates in four sizes | yes | 8:12 | 3 |  |
-| 18 | Free: what pulls somebody curious, until a hill turns over | yes | 22:00 | 4 |  (80 s without a light of her own) |
-| 20 | The gong: a hill stands up; everybody pulls; the cub | yes | 24:42 | 3 |  |
-| 26 | Down into the Hollow | yes | 24:51 | 4 |  |
-| 30 | The Big of a village in one hand: a hill oneself for 90 seconds | yes | 27:01 | 5 |  (a hill for 88 s) |
-| 32 | Free: what pulls somebody curious | yes | 32:58 | 3 |  |
-| 36 | Stars and stuff she has earned herself: her ranch grows a step, and she has two lights more | yes | 32:58 | 3 |  |
-| 40 | Home in the evening: the hill under the ranch opens an eye | yes | 33:16 | 6 |  |
+| 18 | Free: what pulls somebody curious, until a hill turns over | yes | 21:09 | 3 |  (44 s without a light of her own) |
+| 20 | The gong: a hill stands up; everybody pulls; the cub | yes | 24:00 | 4 |  |
+| 26 | Down into the Hollow | yes | 24:07 | 4 |  |
+| 30 | The Big of a village in one hand: a hill oneself for 90 seconds | yes | 26:18 | 3 |  (a hill for 86 s) |
+| 32 | Free: what pulls somebody curious | yes | 32:06 | 6 |  |
+| 36 | Stars and stuff she has earned herself: her ranch grows a step, and she has two lights more | yes | 32:06 | 6 |  |
+| 40 | Home in the evening: the hill under the ranch opens an eye | yes | 32:12 | 6 |  |
 
 
 She gave up in free play:
 
 - goose_crossing at tasks: goose_crossing (herd) is not solved after 120 s; nothing refused; she is at -71 9 412, last asked: size 1, x -71, z 412
-- pudding_pond at tasks: pudding_pond (pudding) is not solved after 120 s; nothing refused; she is at 443 9 -440, last asked: size 0, x 444, z -440
-- picnic at tasks: picnic (picnic) is not solved after 120 s; nothing refused; she is at 200 9 -431, last asked: size 0, x 200, z -431
-- linty_prints at tasks: linty_prints (trail) is not solved after 120 s; nothing refused; she is at -1234 35 155, last asked: size 2, x -1235, z 156
+- yarn_rope at tasks: yarn_rope (rope) is not solved after 120 s; nothing refused; she is at -1360 30 204, last asked: size 1, x -1360, z 204
+- sacktuck at folk: the sack does not open in 40 s
+- night_buttons at tasks: night_buttons (lamps) is not solved after 120 s; nothing refused; she is at -1185 24 -409, last asked: size 0, x -1185, z -409
+- high_bell at tasks: high_bell (bell) is not solved after 120 s; nothing refused; she is at -1360 35 469, last asked: size 0, x -1360, z 469
+- wyrmlet at ring: Ring.Challenge says: Not just now.
 
-## The diary: 33:16 of play, NOT WIDE YET
+## The diary: 32:12 of play, wide
 
-- Time in each size: kitten 34 %, horse 38 %, house 23 %, hill 5 %
-- Different activities in each ten minutes: 21, 20, 27, 9
-- Longest stretch without anything new: 4:58, from 28:01 on
-- The same trick in a row: 3 times (body + go) (too often)
+- Time in each size: kitten 33 %, horse 49 %, house 13 %, hill 5 %
+- Different activities in each ten minutes: 21, 23, 23, 9
+- Longest stretch without anything new: 3:04, from 26:22 on
+- The same trick in a row: 2 times (fit)
 
 | Minute | Sizes | What she does (seconds) | New |
 |---|---|---|---|
@@ -54,27 +56,26 @@ She gave up in free play:
 | 7 | kitten, horse, house | task herd 32, looks round 6, task race 22 | task race |
 | 8 | kitten, horse, house | task race 13, ride 7, fight 12, hold 9, looks round 6, task 13 | heart game |
 | 9 | kitten, horse, house | ride 9, task hole 13, looks round 6, task copy 28, task pudding 4 | heart hole5, task copy, task pudding |
-| 10 | kitten, horse | task pudding 60 |  |
-| 11 | kitten, horse | task pudding 56, looks round 3, ride 1 |  |
-| 12 | kitten, horse | ride 3, task picnic 57 | task picnic |
-| 13 | kitten | task picnic 60 |  |
-| 14 | kitten, horse, hill | task picnic 4, looks round 18, ride 17, the washing 1, task lookout 1, a visitor 4, a treat 3, a chain 8, a larger home 4 | the washing, step giant, heart shape, task lookout, got treat, a visitor, a treat, a chain, a larger home |
-| 15 | kitten, horse, house, hill | a larger home 1, looks round 9, build 10, ride 8, leap 10, a leap 4, somebody with a sack 1, fight 17 | leap, a leap, somebody with a sack |
-| 16 | kitten, horse, house | fight 10, looks round 6, a sack 2, ride 5, task hat 37 | a sack, heart family2, friend mossbun, task hat |
-| 17 | kitten, horse | task hat 27, looks round 6, ride 13, task keyhole 11, task scales 3 |  |
-| 18 | horse | task scales 1, looks round 3, ride 56 |  |
-| 19 | horse, house | ride 28, task trail 32 | task trail |
-| 20 | house | task trail 60 |  |
-| 21 | house | task trail 28, looks round 22, leap 10 |  |
-| 22 | kitten, horse, house | looks round 1, scratch a hill 42, pull its hearts 11, chase a hill 6 | scratch a hill, pull its hearts, chase a hill |
-| 23 | horse | chase a hill 14, pull its hearts 5, look for a hill 39, a feast 2 | look for a hill, a feast |
-| 24 | horse | a feast 22, wake a hill 13, hold 8, the Hollow 9, be a hill 8 | wake a hill, heart hill, step hill, friend staticat, the Hollow, be a hill |
-| 25 | horse, hill | be a hill 32, plays with a cloud 23, holds a cloud 5 | plays with a cloud, holds a cloud |
-| 26 | hill | holds a cloud 4, wrings a cloud out 56 | wrings a cloud out |
-| 27 | kitten, horse, house | wrings a cloud out 1, comes down again 1, ride 9, task plug 2, looks round 6, wake a sleeper 4, task seek 37 | comes down again, wake a sleeper, task seek |
-| 28 | kitten, horse, house | ride 11, a footprint 4, looks round 6, task race 34, task 5 | a footprint |
-| 29 | kitten, horse, house | task 16, task bridge 1, looks round 9, a treat 3, ride 7, a trick 3, fight 12, hold 9 |  |
-| 30 | kitten, horse, house, hill | looks round 12, ride 13, a leap 5, leap 10, task lookout 5, task 1, task hole 14 |  |
-| 31 | kitten, horse, house | ride 5, task 16, looks round 3, task seek 36 |  |
-| 32 | kitten, horse, house | task seek 18, looks round 31, leap 10, walk home 1 | walk home |
-| 33 | house | walk home 17 | step eye |
+| 10 | kitten, horse, house, hill | task pudding 25, looks round 9, ride 21, the washing 2, task lookout 1, task 1, a visitor 1 | the washing, task lookout, step giant, heart shape, got treat, a visitor |
+| 11 | horse, house | a visitor 3, looks round 15, a treat 3, a chain 8, a larger home 5, build 10, ride 7, leap 9 | a treat, a chain, a larger home, leap |
+| 12 | horse, house | leap 1, a leap 4, looks round 3, ride 3, task rope 49 | a leap, task rope |
+| 13 | horse | task rope 60 |  |
+| 14 | kitten, horse | task rope 11, looks round 9, ride 19, a footprint 4, task scales 3, fight 14 | a footprint |
+| 15 | kitten, horse | fight 16, somebody with a sack 1, looks round 3, a sack 40 | somebody with a sack, a sack |
+| 16 | kitten, horse, house | a sack 6, looks round 6, ride 13, task keyhole 12, task hat 23 | task hat |
+| 17 | kitten, horse, house | task hat 35, looks round 3, ride 12, task race 10 |  |
+| 18 | kitten, horse, house | task race 24, looks round 3, ride 9, task lamps 24 | task lamps |
+| 19 | kitten | task lamps 60 |  |
+| 20 | kitten, house | task lamps 36, looks round 20, leap 4 |  |
+| 21 | kitten, horse, house | leap 6, looks round 4, scratch a hill 50 | scratch a hill |
+| 22 | horse, house | scratch a hill 4, pull its hearts 15, chase a hill 21, look for a hill 20 | pull its hearts, chase a hill, look for a hill |
+| 23 | horse | look for a hill 16, a feast 24, wake a hill 12, hold 8 | a feast, wake a hill, heart hill, step hill, heart family4, friend drizzlet |
+| 24 | horse, hill | wake a hill 1, the Hollow 7, be a hill 44, plays with a cloud 8 | the Hollow, be a hill, plays with a cloud |
+| 25 | hill | plays with a cloud 10, holds a cloud 12, wrings a cloud out 38 | holds a cloud, wrings a cloud out |
+| 26 | kitten, horse, house, hill | wrings a cloud out 18, comes down again 1, ride 3, task bell 38 | comes down again, task bell |
+| 27 | kitten, horse | task bell 60 |  |
+| 28 | kitten, horse, house | task bell 22, looks round 9, a treat 3, ride 3, a trick 3, task copy 20 |  |
+| 29 | kitten, horse, house | task copy 7, looks round 12, ride 15, task hole 14, task 12 | heart hole3 |
+| 30 | kitten, horse, house, hill | ride 22, a footprint 5, looks round 9, task lookout 6, task 1, task scales 1, task race 16 |  |
+| 31 | kitten, horse, house | task race 25, looks round 29, leap 6 |  |
+| 32 | horse | leap 3, looks round 4, walk home 6 | walk home, step eye |

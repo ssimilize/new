@@ -10,7 +10,8 @@
 	          feet = true: she has come home for the first time and hopped off (HERO.md 7)
 	          began = when the first evening began, seconds since 1970, as long as its eye has not been seen,
 	          lands = { [land] = { step = 0.., done = { [name] = true } } }: how far the story of a land is for this player
-	Hears     Big.Sized, Ring.Over, Hold.Given, Friends.Joined, Friends.Team, Tasks.Done, Bag.Got, Home.Placed, Work.Shown, Hills.Over
+	Session   hands = { what her hands did last, before that }: a word each (shared/Pull)
+	Hears     Clouds.Made, Leap.Landed, Big.Sized, Ring.Over, Hold.Given, Friends.Joined, Friends.Team, Tasks.Done, Bag.Got, Home.Placed, Work.Shown, Hills.Over
 	Cheat     Seen: only for films, and it pays nothing. Everything else is heard from the systems where it happened
 
 	API
@@ -39,6 +40,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Hearts = require(ReplicatedStorage.Content.Hearts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Story.Config)
+local Pull = require(ReplicatedStorage.Systems.Story.Pull)
 local Rules = require(ReplicatedStorage.Systems.Story.Rules)
 local Fluff = require(script.Fluff)
 local Jelly = require(script.Jelly)
@@ -446,6 +448,16 @@ local function listen()
 	on("Hills.Over", function(player)
 		did(player, "hill")
 	end)
+	for _, topic in Pull.TOPICS do
+		on(topic, function(player, what)
+			local verb = Pull.verb(topic, what)
+			local session = verb and ctx:Session(player)
+			if session then
+				session.hands = Pull.after(session.hands, verb :: string)
+				ctx:DirtySession(player, "hands")
+			end
+		end)
+	end
 end
 
 function Story.Init(context)

@@ -388,6 +388,7 @@ local function where(at: Vector3): any
 		body = Big
 			and Mount
 			and Pull.borrowed(Store:Get("session.Big.loans"), Big:Free(), Mount:Size(), ctx:Now()),
+		hands = Store:Get("session.Story.hands"),
 		waits = waits and shown.home < Config.LEAD.most,
 		came = came,
 		seen = save(".seen") or {},

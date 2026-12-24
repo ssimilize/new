@@ -7,6 +7,7 @@
 		              cloud = { x, z, y }? the nearest, while she is as big as a hill,
 		              cap = { id, x, z }? that hangs for her today, caps = profile.Caps: who of the tasks is still asleep for her,
 		              body = 2 | 3? what she can be for a while with lights that are not hers: a house, a hill,
+		              hands = { what her hands did last, before that } (Pull.after),
 		              waits = something waits at her ranch and she has not been there since?, came = { land id }? (new this morning) }
 		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, home, came, pants, stolen, print, task, over
 
@@ -15,6 +16,11 @@
 
 		Pull.waits({ eggs, morning, guests, sack }, now) -> { [name] = true }
 		    what waits at her ranch: a ripe egg, finished work, a guest with a present, somebody in a sack
+
+		Pull.verb(topic, what) -> string | nil      what her hands did, in one word, when this was told on the bus: a kind of task says it
+		    itself (KINDS verb: fit, steer, look, carry ..); fight, build, hill, leap, cloud and show are words of their own
+		Pull.after(hands, verb) -> hands            and now this
+		Pull.tired(hands) -> verb | nil             done twice in a row: a third one only if nothing else stands within Config.LEAD.tired
 
 		Pull.sight(state, reach) -> { { id, x, z, far } }
 		    everything that pulls within so many studs, nearest first. After any end it should be three (scripts/evening counts)
@@ -48,9 +54,42 @@ local function free(state: any, id: string, row: any): boolean
 	return not row.till and not asleep and (state.paid or {})[id] ~= (state.day or -1)
 end
 
+local OWN = {
+	["Ring.Over"] = "fight",
+	["Home.Placed"] = "build",
+	["Hills.Over"] = "hill",
+	["Leap.Landed"] = "leap",
+	["Clouds.Made"] = "cloud",
+	["Work.Shown"] = "show",
+}
+Pull.TOPICS =
+	{ "Tasks.Done", "Ring.Over", "Home.Placed", "Hills.Over", "Leap.Landed", "Clouds.Made", "Work.Shown" }
+
+local function verbOf(kind: string): string
+	local row = (require(ReplicatedStorage.Systems.Tasks.Config) :: any).KINDS[kind]
+	return row and row.verb or kind
+end
+
+function Pull.verb(topic: string, what: any): string?
+	if topic == "Tasks.Done" then
+		return what and what.kind and verbOf(what.kind)
+	end
+	return OWN[topic]
+end
+
+function Pull.after(hands: any, verb: string): { string }
+	return { verb, hands and hands[1] }
+end
+
+function Pull.tired(hands: any): string?
+	return if hands and hands[1] == hands[2] then hands[1] else nil
+end
+
 -- The nearest open task; hole = only mouse holes (true) or only the others (false); body = only what wants exactly this one.
 local function task(state: any, hole: boolean?, body: number?): any
 	local best, least = nil, SEE
+	local other, near = nil, Config.LEAD.tired -- the nearest that asks something else of her hands
+	local tired = Pull.tired(state.hands)
 	for id, row in state.open or {} do
 		local mouse = row.kind == "hole"
 		if
@@ -62,9 +101,12 @@ local function task(state: any, hole: boolean?, body: number?): any
 			if far < least then
 				best, least = row, far
 			end
+			if tired and far < near and verbOf(row.kind) ~= tired then
+				other, near = row, far
+			end
 		end
 	end
-	return best
+	return other or best
 end
 
 local function deed(state: any): any

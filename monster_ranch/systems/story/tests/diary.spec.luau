@@ -40,11 +40,13 @@ return function(t)
 			live(diary, at, 150, 1, "ride")
 			local n = diary:Numbers()
 			expect(n.calm .. " " .. n.calmAt).toBe("150 100")
-			for _ = 1, 3 do
-				diary:Trick("bridge", { thing = true, go = true })
+			for i, verb in { "fit", "steer", "fit", "fit", "fit", "look" } do
+				diary:Trick(i * 60, verb)
 			end
+			diary:Trick(365, "look") -- the second of four bricks is still the same deed
+			diary:Trick(370, "look")
 			n = diary:Numbers()
-			expect(n.same .. " " .. n.sameTrick).toBe("3 go + thing")
+			expect(n.same .. " " .. n.sameTrick).toBe("3 fit")
 			expect(#diary:Report() > 6).toBe(true)
 		end)
 	end)
