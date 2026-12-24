@@ -106,6 +106,10 @@ function B.bones(s: any, g: any, W: any, dt: number, soft: number)
 				local n = "ear" .. k .. i
 				local arm = tip[n] - at[n]
 				local len = arm.Magnitude
+				-- in rest they are as long as she is tall: round her feet the rope gives way like rubber
+				if rope > 0 then
+					len *= 1 + rope * (0.10 + 0.56 * max(0, 0.35 - cos(rad(g("ropeA")))) / 1.35)
+				end
 				local R = M[n].Rotation
 				local d = R * arm.Unit
 				if zig ~= 0 then
@@ -130,7 +134,7 @@ function B.bones(s: any, g: any, W: any, dt: number, soft: number)
 						local H = W.Rotation -- the rope turns round an axis through both ears, whatever the head does
 						local out = H * V(0, cos(a), -sin(a)) -- 0: up; 90: forward; 180: down
 						local along = H * V(o, 0, 0)
-						local bend = ({ 38, 4, -26, -62 })[i] -- away from the pet, then to the middle: both ends meet
+						local bend = ({ 37, 1, -38, -72 })[i] -- away from the pet, then to the middle: both ends meet
 						goal = turnTo(
 							(along * sin(rad(bend)) + out * cos(rad(bend))).Unit,
 							H * V(0, -sin(a), -cos(a))

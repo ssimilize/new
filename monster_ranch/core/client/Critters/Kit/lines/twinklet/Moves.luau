@@ -50,6 +50,31 @@ local function hops(len: number, list: { any }): { any }
 	table.insert(out, 0)
 	return out
 end
+--- feet drawn in at every hop, highest in its middle: something passes under them
+local function tucks(len: number, list: { any }, size: number): { any }
+	local out: { any } = { 0, 0 }
+	for _, h in list do
+		for _, x in
+			{
+				h[1],
+				0,
+				"out",
+				h[1] + (h[2] - h[1]) * 0.32,
+				size,
+				h[1] + (h[2] - h[1]) * 0.72,
+				size,
+				"in",
+				h[2],
+				0,
+			}
+		do
+			table.insert(out, x)
+		end
+	end
+	table.insert(out, len)
+	table.insert(out, 0)
+	return out
+end
 --- what a body does round every hop: down, long, flat, back
 local function spring(len: number, list: { any }, low: number?): { any }
 	local out: { any } = { 0, 0 }
@@ -965,7 +990,7 @@ do -- its ears are long enough for a skipping rope
 		{ 5.06, 5.72, 2.9 },
 	}
 	local under = { 1.76, 2.56, 3.29, 3.81, 4.25, 4.69, 5.24, 5.55 } -- when the rope is under its feet
-	local a: { any } = { 0, 180, 0.70, 180, 1.0, 130, 1.25, 0, "line" }
+	local a: { any } = { 0, 104, 0.70, 104, 1.0, 88, 1.25, 0, "line" } -- it starts in front of her: from below it would go up through her legs
 	for i, t in under do
 		table.insert(a, t)
 		table.insert(a, 180 + 360 * (i - 1))
@@ -995,7 +1020,10 @@ do -- its ears are long enough for a skipping rope
 			lookY = { 0, 0, 0.15, -1, 0.68, -1, 0.9, 0, len, 0 },
 			zig = { 0, 0, 5.95, 0, 6.10, 34, 7.1, 38, "back", 7.35, 0, len, 0 },
 			ear = { 0, 0, 5.9, 0, 6.1, -10, 7.1, -8, 7.3, -30, 7.6, 0, len, 0 },
-			Fy = { 0, 0, 1.55, 0, 1.76, 0.25, 1.97, 0, 5.06, 0, 5.3, 0.7, 5.72, 0, len, 0 },
+			Fy = tucks(len, jumps, 0.75),
+			Hy = tucks(len, jumps, 0.95),
+			pitch = tucks(len, jumps, -20),
+			Hx = tucks(len, jumps, 0.5),
 			seat = { 0, 0, 5.72, 0, 5.85, 0.9, 7.1, 0.9, 7.3, 0, len, 0 },
 			roll = curve(len, 6.02, 7.2, 24, function(u)
 				return 9 * sin(u * 6 * pi) * (1 - u)
@@ -1727,5 +1755,33 @@ Moves.adult.moonleap =
 			{ 5.2, "sparkle" },
 		},
 	}
+
+-- ------------------------------------------------------------------------------------------------ lying: their haunches touch the ground first, so the shared pose left the chest as high as in standing
+local function lying(
+	pitch: number,
+	low: number,
+	neck: number,
+	paws: number,
+	spread: number
+): any -- spread: the hind feet, so that the thigh covers the rump
+	return {
+		len = 3.0,
+		loop = true,
+		into = 0.5,
+		keys = {
+			low = { 0, low, 1.5, low - 0.03, 3.0, low },
+			pitch = { 0, pitch },
+			neck = { 0, neck },
+			Fz = { 0, paws },
+			Fx = { 0, 0.04 },
+			Hz = { 0, -0.3 },
+			Hx = { 0, spread },
+			tailUp = { 0, 6 },
+			tailWag = { 0, -8, 1.5, 12, 3.0, -8 },
+		},
+	}
+end
+Moves.teen.lie = lying(-36, 5, 24, 1.0, 1.0)
+Moves.adult.lie = lying(-28, 3, 18, 0.9, -0.3)
 
 return Moves
