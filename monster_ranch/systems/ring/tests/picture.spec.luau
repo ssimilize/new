@@ -187,6 +187,13 @@ return function(t)
 			expect(laid.k6 ~= nil).toBe(true) -- far behind them, but as high as she is: a sunflower that grins between the two
 			expect(laid.k7).toBe(nil)
 			expect(stand:Step(FRAME)).toBe(false)
+			-- One that is loaded only now stands where it always stood: it is told again.
+			local was = laid.k1
+			laid.k1 = nil
+			for _ = 1, 15 do
+				stand:Step(FRAME)
+			end
+			expect(laid.k1 == was).toBe(true)
 			-- One lawn without a tuft, from her feet to beyond the kitten; and it is no roof: the rain goes on.
 			local _, lawn = next(lawns)
 			expect(math.abs(lawn.z) < lawn.r and math.abs(lawn.z + 6) < lawn.r).toBe(true)

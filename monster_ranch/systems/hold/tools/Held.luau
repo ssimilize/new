@@ -22,6 +22,15 @@ function Held.open(s, options)
 	if options.food then
 		Bag:Add(f.p, "treat", options.food, 1, "scene")
 	end
+	-- In the game a fight goes before, and the hands are made while it lasts.
+		local Lap = require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Hold.Lap)
+	for _ = 1, 300 do
+		if f.c.kernel.Core.World.Kit:Expect(Lap.THINGS, 60) then
+			break
+		end
+		s:Step(1 / 30)
+	end
+
 	local before = Big:Free(f.p)
 	for _ = 1, options.size or 0 do
 		Big:Shake({ f.p }, f.key)
@@ -54,12 +63,6 @@ function Held:Play(seconds: number, every: number?, finger: any?)
 	local till, last = self.clock + seconds, self.clock
 	while self.clock < till - 1e-6 do
 		local lap = hold:Lap()
-		if lap and not self.hands then -- in the game a fight goes before, and the hands are made while it lasts
-			self.hands = true
-			c.world:Run(function()
-				lap.ctx.World.Kit:Ready(lap.THINGS, 30)
-			end)
-		end
 		if lap and lap.phase == "play" then
 			local want = if finger then finger(lap) else Touch.auto(lap.touch)
 			local camera = s.workspace.CurrentCamera

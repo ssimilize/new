@@ -386,7 +386,7 @@ function Lap:_hands(dt: number, seat: CFrame, spread: number)
 		)
 		hand.cup:PivotTo(
 			seat
-				* C(side * (0.52 + spread + hand.out * 1.3), low - hand.out * 1.4, 0.1 + hand.out * 0.6)
+				* C(side * (0.52 + spread + hand.out * 1.3), low - hand.out * 2, 0.1 + hand.out * 0.6) -- the one that strokes has left: no fingertips at the edge
 				* A(rad(8), rad(side * 24), rad(side * 10))
 		)
 		if hand.alpha ~= alpha then

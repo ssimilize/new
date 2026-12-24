@@ -14,6 +14,7 @@ local max, min, abs, sin, clamp = math.max, math.min, math.abs, math.sin, math.c
 local ASIDE = 0.8 -- seconds in which everybody has made room
 local TALLEST, FAR = 45, 30 -- studs: what is taller, or has farther to go, sinks
 local LOOMS, BEYOND = 0.16, 90 -- behind all that, so many studs farther: whatever is still a quarter of the picture high makes room too
+local AGAIN = 0.4 -- seconds
 local SHORT = 28 -- studs before the lens without a tuft; farther away they are small in the picture
 
 local Room = {}
@@ -27,6 +28,7 @@ function Room.new(land: any, base: CFrame): any
 		land = if land and land.Things then land else nil,
 		base = base,
 		deep = 0,
+		said = 0,
 		aside = {}, -- [key] = { row, root, home, feet, way, go, hops, tall, u, t, wait }
 	}, Room)
 end
@@ -132,6 +134,12 @@ end
 -- -> true while somebody is still on the way
 function Room:Step(dt: number): boolean
 	local busy = false
+	-- Now and then it says again to all of them where they are: a plant that is loaded only now has not heard it.
+	self.said += dt
+	local again = self.said > AGAIN and not self.back
+	if again then
+		self.said = 0
+	end
 	for key, one in self.aside do
 		if self.back and one.t <= one.wait then
 			self:_lay(one, nil)
@@ -140,6 +148,8 @@ function Room:Step(dt: number): boolean
 			busy = true
 			one.t += if self.back then -dt else dt
 			one.u = clamp((one.t - one.wait) / ASIDE, 0, 1)
+			self:_lay(one, self:_place(one))
+		elseif again then
 			self:_lay(one, self:_place(one))
 		end
 	end
