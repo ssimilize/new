@@ -18,6 +18,11 @@ local function plush(make: Any, shape: Any): Any
 	return { make.Craft.piece(shape, "SmoothPlastic", { tile = "plush" }) }
 end
 
+-- Something round behind it: all that is there of a skin until it is here itself (a skin alone has no plain version).
+local function seed(Shape: Any, out: Any, x: number, y: number, z: number): Any
+	return out:Add(Shape.ball(2, 1):Paint(0xB7A0F5), x, y, z)
+end
+
 -- ─── The room ─────────────────────────────────────────
 
 -- Quilted: every diamond a cushion, a button where four of them meet.
@@ -50,7 +55,7 @@ local function walls(make: Any): Any
 		local tone = mix(0x4F8BE8, 0xB7A0F5, math.clamp(y / 40, 0, 1))
 		return mix(tone, 0x2F4FA8, 0.55 * deep ^ 2)
 	end)
-	return plush(make, out:Calm(0.3))
+	return plush(make, seed(Shape, out, 0, 8, -WALL - 2):Calm(0.3))
 end
 
 -- Over it all the belly of a cloud; it hangs down in heaps.
@@ -84,7 +89,7 @@ local function roof(make: Any): Any
 	out:Paint(function(_, y)
 		return mix(0xF3E9FF, 0x7F74E0, math.clamp((y - ROOF + 3) / 8, 0, 1))
 	end)
-	return plush(make, out:Soft(180):Calm(0.2))
+	return plush(make, seed(Shape, tidy(out), 0, ROOF + 12, 0):Soft(180):Calm(0.2))
 end
 
 -- Squares of felt, each a little cushion, sewn together with red thread. A square net, five steps to a patch, so that seams are straight.
@@ -151,7 +156,7 @@ local function floor(make: Any): Any
 		end
 	end
 	out:Add(thread)
-	return plush(make, tidy(out):Calm(0.3))
+	return plush(make, seed(Shape, tidy(out), 0, -5, 0):Calm(0.3))
 end
 
 -- ─── The machine ──────────────────────────────────────
@@ -271,7 +276,7 @@ local function tongue(make: Any): Any
 	out:Paint(function(x)
 		return mix(0xD94D78, 0xFF8FA8, math.clamp(math.abs(x) / 2, 0, 1))
 	end)
-	return plush(make, tidy(out))
+	return plush(make, seed(Shape, tidy(out), 0, -2, Wash.TONGUE.from))
 end
 
 -- Turns round z, its mouth at z = 0. One looks into it.
@@ -307,6 +312,7 @@ local function drum(make: Any): Any
 			then (if swirl > 0 then 0x5BC7C0 else 0xBFF3E8)
 			else mix(0xA8EFE2, 0x3FA5AE, -z / 13)
 	end)
+	out:Add(Shape.ball(Vector3.new(4, 4, 1.6), 2):Paint(0xFFD25C):Soft(180), 0, 0, -12.4)
 	return { make.Craft.piece(tidy(out), "SmoothPlastic", { reflectance = 0.08 }) }
 end
 

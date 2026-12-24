@@ -54,6 +54,11 @@ round one embarrassed kitten, give its Big back, and it lies down again.
 - **In Bolster's Hollow one falls into his heart on purpose**: 112 studs down, it throws her back over the rim in two beats. Nobody can be stuck there.
 - **In Posy's Hollow it is always spring** (`shared/Bloom`, `client/Posy`): a flower comes up at every step, Dib the bee wakes the eight that sleep, and the leaves of the vine throw one a note higher each time, up into the tip of her ear. Whoever rings the bell there wakes them all.
 - **A finished Hollow** is a row in `Hollow.DENS` (its numbers) and in `Cave`'s `DENS` (its life), `den = true` in `Rooms`, and a kit with a prefix of its own.
+- **In Burble's Hollow one sees the sea from below** (`shared/Deep`, `client/Burble`): bubbles lift her to four sleepers; when all four sing, the shoal makes a heart. A tea pot throws her and blows a whale.
+- **In Blot's Hollow she draws** (`shared/Sketch`, `client/Blot`, `Doodle`): through the ink, and what she runs round gets up (small chick, larger bunny, very large whale, long worm) and follows her. The one before it jumps into a picture on the wall, which has its colours from then on, for good (`profile.Hills.art`, `hung`). The last one goes home with her for 15 minutes, until it gets wet (`global.Hills.drawn`, action `Draw`; the server only believes the kind, there is nothing to win).
+- **In Mizzle's Hollow clouds are washed** (`shared/Wash`, `client/Mizzle`, `Lamb`): five grey lambs follow her into a machine with a face and come out clean; each lifts the rainbow a fifth; the machine burps up the sock it ate; whoever waits under a clean one takes it home. She can be washed as well.
+- **Through the door one is swallowed, and sneezed out** (`client/Gulp`): a mouth over the screen, 0.4 s in, a tickle and a flight of 42 studs out. All nine doors lead onto dry, flat ground (checked with `Land/Ground`).
+- **The pillar has the colour of the weather its Hill wrings out** (`coat` in its row); until she has helped once it is gold.
 - **Lamps go out by themselves and Fluff lights the darkest**; a kitten that touches one helps. All seven burning: his heart beats faster, the picture shines.
   Only on the own screen: nothing to win, nothing for the server.
 
