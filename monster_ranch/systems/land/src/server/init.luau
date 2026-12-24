@@ -79,9 +79,10 @@ function Land:WeatherAt(x: number, z: number): string
 	return ctx:Global().weather[land]
 end
 
-local function weather(land: string, now: string, from: any?)
+-- made: a power, a cloud or a Hill has called it. That comes in as a front also when the sky is like that already.
+local function weather(land: string, now: string, made: boolean?, from: any?)
 	local state = ctx:Global()
-	if state.weather[land] == now then
+	if state.weather[land] == now and (not made or now == "clear") then
 		return
 	end
 	state.weather[land] = now
@@ -106,7 +107,7 @@ end
 function Land:SetWeather(land: string, now: string, seconds: number, from: any?)
 	assert(Lands.ById[land], "no such land")
 	called[land] = ctx:Exact() + seconds
-	weather(land, now, from)
+	weather(land, now, true, from)
 end
 
 function Land.Init(context)

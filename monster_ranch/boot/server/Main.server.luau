@@ -7,10 +7,28 @@ local Core = ServerScriptService.Core
 local Adapters = require(Core.Adapters)
 local Contracts = require(ReplicatedStorage.Packages.Contracts)
 local Kernel = require(Core.Kernel)
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Opening = require(ReplicatedStorage.Content.Opening)
 local Release = require(ReplicatedStorage.Content.Release)
 
+local adapters = Adapters.Roblox()
+
+-- Which lands lie open is said once for this server, before anybody asks for a height. The clients read it from the Workspace and not
+-- from the clock: this server keeps its ground also when a Saturday begins. In Studio the attribute ReleaseDay plays any day of it.
+local place = adapters.Workspace -- nil in tests
+if adapters.IsStudio and place then
+	Opening.pretend(place:GetAttribute("ReleaseDay"))
+end
+if Release.Set == "wild" then
+	local open = Opening.lands(adapters.Clock.Unix())
+	Lands.choose(open)
+	if place then
+		place:SetAttribute("Lands", table.concat(open, " "))
+	end
+end
+
 local kernel = Kernel.new({
-	adapters = Adapters.Roblox(),
+	adapters = adapters,
 	contracts = Contracts.fromFolder(ReplicatedStorage.Systems, ReplicatedStorage.Content),
 })
 

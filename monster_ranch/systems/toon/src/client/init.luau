@@ -4,7 +4,7 @@
 
 	  Shot     the hat cannon      Float    the balloons, mine and the others'      Prints   four dents and five wet stones
 	  Bell     the gong stone, which knows a minute before who will wake
-	  Round    (shared) once a week the dog turns round three times: his back is ground that moves      Under    and lies down on nobody
+	  Round    (shared) before he lies down the dog turns round three times: his back is ground that moves      Under    and lies down on nobody
 
 	Hears     Fact (server); global.Toon; the jump button
 	Asks      Mount: Place Size Busy Seen Take Give Carry Fling      Land: All Height Lay      Hud: Offer      Hills: global.Hills.next, coming

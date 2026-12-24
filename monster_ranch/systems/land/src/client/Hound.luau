@@ -1,7 +1,7 @@
 --[[
 	Hound: puts the dog of Toon Meadows together (shared/Dog.luau) and lets him sleep: he breathes, an ear twitches, now and then he
 	opens one eye to see whether everybody is still there. His back hardly moves: somebody may be riding on it.
-	Once a week he gets up (Dog.rises): an hour, ten minutes and one minute before his tail beats three times; he yawns, stands with
+	When the wonder is Toon's he gets up (Dog.next): five, two and one minute before his tail beats three times; he yawns, stands with
 	the rump first, looks about, wags on every beat, turns round three times and lies down as before.
 
 		Hound.new(ctx) -> hound      hound:Step(unix, beat, eye)     hound:Peep(seconds?)  he looks      hound:Destroy()
@@ -19,7 +19,7 @@ local EYES = { at = { 38.5, 115.7, 79.3 }, turn = 24.5, tilt = -20 } -- of the h
 local AWAY = CFrame.new(0, -400, 0)
 local MIDDLE = CFrame.new(Dog.X, 0, Dog.Z)
 local ROOT = CFrame.new(Dog.TAIL[1][1], Dog.TAIL[1][2], Dog.TAIL[1][3])
-local BEFORE = { 3600, 600, 60 } -- seconds before he gets up: three beats of his tail each
+local BEFORE = { 296, 120, 60 } -- he is told five minutes before, on the half hour two; seconds before he gets up: three beats of his tail each
 local BEAT = 1.15 -- seconds from one to the next
 local LEGS = 18 -- from this height on one sees that he has legs
 local ANKLE = 15 -- studs over the sole
@@ -168,29 +168,22 @@ function Hound:_wag(unix: number, beat: number, k: number, near: boolean): (numb
 	if k > 0 then
 		return up, side
 	end
-	local week = Dog.week(unix)
-	for w = week, week + 1 do
-		for _, rises in Dog.rises(w) do
-			for _, before in BEFORE do
-				local t = unix - (rises - before)
-				if t >= 0 and t < 3 * BEAT then
-					local n = t // BEAT
-					local p = t / BEAT - n
-					local id = rises - before + n
-					if near and p > 0.72 and self._beats.last ~= id then
-						self._beats.last = id
-						local tip = Dog.TAIL[4]
-						self:_thud(Vector3.new(tip[1], math.max(0, tip[2] - 8), tip[3]), 1)
-						if n == 0 then
-							self._ctx.Cue:Publish("Hound", "beats")
-						end
-					end
-					return 0.34 * (if p < 0.5
-						then soft(p / 0.5)
-						else 1 - math.clamp((p - 0.5) / 0.22, 0, 1) ^ 2),
-						0
+	local rises = Dog.next(unix)
+	for _, before in if rises then BEFORE else {} do
+		local t = unix - (rises :: number - before)
+		if t >= 0 and t < 3 * BEAT then
+			local n = t // BEAT
+			local p = t / BEAT - n
+			local id = rises :: number - before + n
+			if near and p > 0.72 and self._beats.last ~= id then
+				self._beats.last = id
+				local tip = Dog.TAIL[4]
+				self:_thud(Vector3.new(tip[1], math.max(0, tip[2] - 8), tip[3]), 1)
+				if n == 0 then
+					self._ctx.Cue:Publish("Hound", "beats")
 				end
 			end
+			return 0.34 * (if p < 0.5 then soft(p / 0.5) else 1 - math.clamp((p - 0.5) / 0.22, 0, 1) ^ 2), 0
 		end
 	end
 	return 0, 0

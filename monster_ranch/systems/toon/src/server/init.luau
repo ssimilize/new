@@ -163,7 +163,7 @@ function Toon.Init(context)
 	dents, rang = Dents.new(), -math.huge
 	local state = ctx:Global()
 	state.dents, state.floats, state.empty = { 0, 0, 0, 0 }, {}, { 0, 0, 0, 0 }
-	Mount:Frames("dog", Round.where, Round.room) -- once a week he turns round with everybody on his back
+	Mount:Frames("dog", Round.where, Round.room) -- before he lies down he turns round with everybody on his back
 	ctx.Net:Handle("Cannon", cannon)
 	ctx.Net:Handle("Float", float)
 	ctx.Net:Handle("Gong", gong)

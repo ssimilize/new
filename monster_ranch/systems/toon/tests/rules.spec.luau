@@ -129,7 +129,8 @@ return function(t)
 	describe("the dog turns round", function()
 		it("carries whoever is on his back, only while he turns, and says nothing where he is not", function()
 			local Dog, Round = t.Shared("Land", "Dog"), t.Shared("Toon", "Round")
-			local at = Dog.rises(Dog.week(86400 * 20000))[2]
+			local Wonders, at = t.Content("Wonders"), 86400 * 20000
+			Wonders.Force("toon", at)
 			for _, s in { -5, 60, 640, Dog.TURNS[2] + 1, 719 } do
 				expect(Round.where(at + s)).toBeNil()
 			end
@@ -139,6 +140,8 @@ return function(t)
 			local top = Round.room.ground(x - Dog.X, z - Dog.Z) :: any
 			expect(math.abs(top - y) < 3).toBe(true)
 			expect(Round.room.ground(0, 0)).toBeNil()
+			Wonders.Force()
+			expect(Round.where(at + (Dog.TURNS[1] + Dog.TURNS[2]) / 2)).toBeNil()
 		end)
 	end)
 end

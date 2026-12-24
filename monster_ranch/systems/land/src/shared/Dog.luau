@@ -12,15 +12,18 @@
 		Dog.body(Shape, from, till, steps, across) -> shape         a piece of him, for the recipe
 		Dog.HEAD, Dog.PAWS, Dog.TAIL     where the pieces of world_toon stand: { x, z, turn (degrees), scale }
 
-	Once a week he gets up, for twelve minutes, three times on one day (shared by all servers, nothing is sent). Then the middle of
+	When the wonder of the day is Toon's (content/Wonders, one clock for all lands) he gets up for twelve minutes. Then the middle of
 	the land has a roof of dog, he turns round three times and lies down as before.
 
-		Dog.rises(week) -> { unix }      Dog.since(unix) -> seconds since he began | nil      Dog.week(unix)
+		Dog.since(unix) -> seconds since he began | nil      Dog.next(unix) -> when he begins or began | nil: from five minutes before
+		Dog.week(unix)
 		Dog.pose(seconds | nil) -> lift, turn, tilt      studs up, radians round his middle, studs a stud his rump is higher
 		Dog.set(unix)                    both sides, every step: Dog.top and Dog.At follow. Dog.Force = seconds: for pictures
 		Dog.At = { lift, turn, tilt }    Dog.frame() -> CFrame   his middle at height 0 as he is now
 		Dog.leg(index, lift, turn, beat) -> x, z, high      where one of his four feet stands; high = studs over the ground
 ]]
+
+local Wonders = require(game:GetService("ReplicatedStorage").Content.Wonders)
 
 type Any = any
 
@@ -151,9 +154,9 @@ function Dog.lying(x: number, z: number, bare: boolean?): number?
 	return if best > 0 then best else nil
 end
 
--- ─── Once a week he gets up ─────────────────────────────────────────────────────
+-- ─── The wonder: he gets up ─────────────────────────────────────────────────────
 
-local DAY, WEEK = 86400, 604800
+local WEEK = 604800
 local BEGIN = 18000 + 172800 -- a week begins on Saturday at 05:00 UTC (content/Calendar)
 local BELLY = -14 -- the lowest of him, over his feet as he lies
 Dog.LONG, Dog.LIFT = 720, 63
@@ -166,25 +169,16 @@ function Dog.week(unix: number): number
 	return (unix - BEGIN) // WEEK
 end
 
--- Two days after the Long Breath of Jelly Lagoon, eight hours apart, at another hour every week.
-function Dog.rises(week: number): { number }
-	local first = BEGIN + week * WEEK + (week * 5 + 5) % 7 * DAY + 3600 * ((week * 3 + 2) % 7) + 1800
-	return { first, first + DAY / 3, first + 2 * DAY / 3 }
+function Dog.next(unix: number): number?
+	return Wonders.at("toon", unix)
 end
 
 function Dog.since(unix: number): number?
 	if Dog.Force then
 		return Dog.Force
 	end
-	local week = Dog.week(unix)
-	for _, one in { week - 1, week } do -- the last one of a week may reach into the next
-		for _, at in Dog.rises(one) do
-			if unix >= at and unix < at + Dog.LONG then
-				return unix - at
-			end
-		end
-	end
-	return nil
+	local at = Dog.next(unix)
+	return if at and unix >= at and unix < at + Dog.LONG then unix - at else nil
 end
 
 local function soft(t: number): number

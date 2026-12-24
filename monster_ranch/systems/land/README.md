@@ -25,7 +25,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section land. Messages: 
 | `shared/Drawn`, `client/Drawn` | the ground near the eye once more, with clean edges and the line of its land; the terrain below changes colour in steps of 4 studs |
 | `shared/Express`, `client/Express` | the Sheep Express on the dog, by the clock; `Land:Express(0..4)` is a car of it |
 | `shared/Sizes` | generated: how large every recipe is |
-| `shared/Dog` | the dog asleep around Toon's lake: his back is ground one can walk on. Three times on one day a week he gets up for twelve minutes (`Dog.set(now)`, `Dog.lying`, `Dog.frame`); whoever has put something on him: `Land:Hound() * where it lay` |
+| `shared/Dog` | the dog asleep around Toon's lake: his back is ground one can walk on. When the wonder of the day is Toon's (`content/Wonders`, lane hills) he gets up for twelve minutes (`Dog.next`, `Dog.since`, `Dog.set(now)`, `Dog.lying`, `Dog.frame`); whoever has put something on him: `Land:Hound() * where it lay` |
 | `server/Writer` | writes the terrain in slices, from the start outward, then sets the Workspace attribute `LandReady` |
 | `client/Stream` | shows each thing as far as it is large, and swings it to a new size |
 | `client/Grass`, `client/Hound`, `client/Far` | tufts, flowers and tiny things around the eye, which bend aside between it and a kitten (`Grass.aside`); the dog's body, breath and lids; the far shape of the map |

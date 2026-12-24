@@ -668,18 +668,18 @@ return function(t)
 			expect(wrong).toEqual({})
 		end)
 
-		it("lets the dog get up three times a week, softly, and lie down exactly as before", function()
-			local Dog, Clock = t.Shared("Land", "Dog"), t.Content("Calendar")
-			for week = 2970, 2990 do
-				local rises = Dog.rises(week)
-				expect(#rises).toBe(3)
-				for _, at in rises do
-					expect(Dog.since(at - 1)).toBe(nil)
-					expect(Dog.since(at + 5)).toBe(5)
-					expect(Dog.since(at + Dog.LONG)).toBe(nil)
-				end
-				expect(Clock.week(rises[1])).toBe(week)
-			end
+		it("lets the dog get up when the wonder is his, softly, and lie down exactly as before", function()
+			local Dog, Wonders, at = t.Shared("Land", "Dog"), t.Content("Wonders"), 86400 * 20800
+			expect(Wonders.ById.toon.long).toBe(Dog.LONG)
+			expect(Dog.since(at + 5)).toBe(nil)
+			Wonders.Force("plush", at)
+			expect(Dog.since(at + 5)).toBe(nil)
+			Wonders.Force("toon", at)
+			expect(Dog.next(at - 200)).toBe(at)
+			expect(Dog.since(at - 1)).toBe(nil)
+			expect(Dog.since(at + 5)).toBe(5)
+			expect(Dog.since(at + Dog.LONG)).toBe(nil)
+			Wonders.Force()
 			local lift, turn, tilt = Dog.pose(0)
 			for s = 0, Dog.LONG, 0.1 do
 				local l, r, i = Dog.pose(s)
