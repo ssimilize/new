@@ -69,6 +69,18 @@ return function(t)
 			expect(count).toBe(3)
 		end)
 
+		it(
+			"a patch that holds two things gives both at once: the Baron's small underpants and his stand",
+			function()
+				local h, p, studio = start()
+				local list = Rows.From["sewn/toon/baron"]
+				expect({ list[1].path, list[2].path }).toEqual({ "hat/undies", "pose/flex" })
+				tell(h, "Story.Heart", p, { land = "toon", hearts = 1, piece = "baron" })
+				expect(studio:Has(p, "hat/undies")).toBe(true)
+				expect(studio:Has(p, "pose/flex")).toBe(true)
+			end
+		)
+
 		it("a dream pays for floors that are done, not for falling asleep", function()
 			local h, p, studio = start()
 			local function dream(floors)
