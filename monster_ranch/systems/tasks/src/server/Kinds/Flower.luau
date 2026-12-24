@@ -2,7 +2,8 @@
 	The flower that shuts, server. Nobody begins it. Rules: shared/Kinds/Flower. Whoever stands too near when it is shut stands before petals:
 	that is the client's wall; here only counts who is small in the middle of it while it is open.
 
-	open[task].now = see shared; who = { [u<id>] = true } has weighed on a cushion or slipped in
+	open[task].now = see shared; who = { [u<id>] = true } has weighed on a cushion, she or a friend she has
+	set down, or slipped in
 ]]
 local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
 local Big = require(game:GetService("ReplicatedStorage").Content.Big)
@@ -30,9 +31,16 @@ function Flower.Tick(shelf: any, place: any, now: any, _seconds: number)
 	for _, player in shelf.Mount:Within(place.x, place.z, 60) do
 		local at, size = shelf.Mount:Where(player), shelf.Size(player)
 		local x, z = at.x - place.x, at.z - place.z
-		if (x - cushion.x) ^ 2 + (z - cushion.z) ^ 2 < Plan.CUSHION ^ 2 and size > 0 then
-			lights += Big.cost(size)
-			now.who["u" .. player.UserId] = true
+		local function weighs(bx: number, bz: number, heavy: number)
+			if (bx - cushion.x) ^ 2 + (bz - cushion.z) ^ 2 < Plan.CUSHION ^ 2 and heavy > 0 then
+				lights += Big.cost(heavy)
+				now.who["u" .. player.UserId] = true
+			end
+		end
+		weighs(x, z, size)
+		-- a friend she has set down there holds it open for her; the next cushion lies somewhere else
+		for _, row in if shelf.Friends.Out then shelf.Friends:Out(player) else {} do
+			weighs(row.x - place.x, row.z - place.z, shelf.Big:Size(row.key))
 		end
 		local far = math.sqrt(x * x + z * z)
 		if far > Plan.HEART + 1 then
