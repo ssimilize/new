@@ -117,6 +117,32 @@ return function(t)
 			expect(most[1] < most[3] * 0.6).toBe(true)
 		end)
 
+		it(
+			"never hides behind dust what the dust is about, however big the one is who threw it up",
+			function()
+				local c, Stage = client()
+				local folder = c.world.game:GetService("Workspace").StageFx
+				local camera = c.world.game:GetService("Workspace").CurrentCamera
+				camera.CFrame = CFrame.new(0, 6, 40)
+				local high = 2 * 40 * math.tan(math.rad(camera.FieldOfView) / 2)
+				Stage.Fx:Burst("impact", Vector3.zero, { size = 12 })
+				c:Advance(0.3, 1 / 60)
+				local seen = 0
+				for _, one in folder:GetDescendants() do
+					if
+						one:IsA("ParticleEmitter")
+						and one.Orientation == t.Roblox.Enum.ParticleOrientation.FacingCamera
+					then
+						for _, key in one.Size.Keypoints do
+							seen += 1
+							expect(key.Value < high * 0.31).toBe(true)
+						end
+					end
+				end
+				expect(seen > 0).toBe(true)
+			end
+		)
+
 		it("holds still while the picture is held", function()
 			local c, Stage = client()
 			Stage.Fx:Burst("impact", Vector3.zero)

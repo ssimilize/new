@@ -61,8 +61,8 @@ local Effects: { [string]: any } = {
 	},
 	-- A big body comes down: crack, wave, a crown of dust, debris that bounces, and dust that hangs in the air.
 	impact = {
-		{ sprite = "crack", n = 1, life = { 1.6, 1.6 }, size = { { 0, 5 }, { 0.05, 8 }, { 1, 8 } },
-			see = { { 0, 0.9 }, { 0.7, 0.8 }, { 1, 0 } }, colour = "ink", lie = true },
+		{ sprite = "crack", n = 1, life = { 1.2, 1.2 }, size = { { 0, 4 }, { 0.05, 6 }, { 1, 6 } },
+			see = { { 0, 0.5 }, { 0.4, 0.42 }, { 1, 0 } }, colour = "ink", lie = true },
 		{ sprite = "wave", n = 1, life = { 0.36, 0.36 }, size = { { 0, 3 }, { 0.35, 15 }, { 1, 20 } }, see = FLASH,
 			colour = "white", lie = true, glow = 0.5 },
 		{ sprite = "dustwave", n = 1, delay = 0.05, life = { 0.7, 0.7 },

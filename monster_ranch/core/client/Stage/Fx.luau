@@ -43,6 +43,7 @@ local BIG = 5 -- a recipe with this many elements may use the last quarter of a 
 local IDLE = 8
 local WIDE = 12 -- studs: a bright disc of this size is a flash
 local NEAR = 8 -- a clod so many times its size from the lens is an eighth of the picture high: nearer it is not shown
+local COVERS = 0.28 -- one puff of dust is at most this share of the picture high, however big the one is who threw it up
 
 local WHITE, BLACK = Color3.new(1, 1, 1), Color3.new()
 local GOLD, ROSE = Color3.fromRGB(255, 207, 56), Color3.fromRGB(255, 92, 138)
@@ -249,6 +250,18 @@ local function biggest(curve: any): number
 	return most
 end
 
+-- How large the pictures of an element are. Dust stands between the lens and what it is about: seen from near a giant's puff
+-- would hide the whole fight, so it grows with whoever throws it up only until it would cover too much.
+function Fx:_wide(element: any, place: any): number
+	local camera = workspace.CurrentCamera
+	if element.colour ~= "dust" or element.lie or place.ride or not camera then
+		return place.size
+	end
+	local away = (camera.CFrame.Position - place.cframe.Position).Magnitude
+	local high = 2 * away * math.tan(math.rad(camera.FieldOfView) / 2)
+	return math.min(place.size, COVERS * high / biggest(element.size or 1))
+end
+
 function Fx:_dress(emitter: any, element: any, place: any)
 	local s, palette = place.size, place.palette
 	local slow = s ^ 0.4 -- big things take their time
@@ -256,7 +269,7 @@ function Fx:_dress(emitter: any, element: any, place: any)
 	local sprite = if element.sprite == "puff" then (place.craft or self._craft).puff else element.sprite
 	self._sprites:Put(emitter, sprite)
 	emitter.Color = colours(palette, element.colour)
-	emitter.Size = sequence(element.size or 1, s)
+	emitter.Size = sequence(element.size or 1, if place.cframe then self:_wide(element, place) else s)
 	emitter.Transparency = opacity(element.see)
 	emitter.Squash = if element.squash then FLUTTER else FLAT
 	emitter.Lifetime = NumberRange.new(element.life[1] * slow, element.life[2] * slow)

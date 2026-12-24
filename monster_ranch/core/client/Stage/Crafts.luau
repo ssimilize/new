@@ -201,14 +201,14 @@ Crafts["bang.dog"] = {
 }
 Crafts["bang.horse"] = {
 	flatWave(nil, 0.4, 22, "white"), ringOut(18, 3.2, 30),
-	{ sprite = "crack", n = 1, life = { 1.4, 1.4 }, size = { { 0, 6 }, { 0.05, 9 }, { 1, 9 } }, see = { { 0, 0.9 }, { 0.7, 0.8 }, { 1, 0 } }, colour = "ink", lie = true },
+	{ sprite = "crack", n = 1, life = { 1.4, 1.4 }, size = { { 0, 6 }, { 0.05, 9 }, { 1, 9 } }, see = { { 0, 0.5 }, { 0.4, 0.42 }, { 1, 0 } }, colour = "ink", lie = true },
 	{ sprite = "streak", n = 14, life = { 0.3, 0.5 }, speed = { 30, 52 }, size = shrink(2.8), colour = { "white", "main" }, from = "up", spread = 48, drag = 3,
 		aim = true, glow = 0.6 },
 	{ chunk = true, n = 12, size = 0.7, speed = { 18, 32 }, life = { 1, 1.7 }, colour = { "base", "third" } },
 }
 Crafts["bang.whale"] = {
 	flatWave(nil, 0.5, 34, "white"), flatWave(0.09, 0.7, 26, "gold"), ringOut(24, 4.6, 44),
-	{ sprite = "crack", n = 1, life = { 2, 2 }, size = { { 0, 9 }, { 0.05, 16 }, { 1, 16 } }, see = { { 0, 0.95 }, { 0.7, 0.8 }, { 1, 0 } }, colour = "ink", lie = true },
+	{ sprite = "crack", n = 1, life = { 2, 2 }, size = { { 0, 9 }, { 0.05, 16 }, { 1, 16 } }, see = { { 0, 0.55 }, { 0.4, 0.45 }, { 1, 0 } }, colour = "ink", lie = true },
 	{ sprite = "rays", behind = true, n = 1, life = { 0.7, 0.7 }, size = { { 0, 6 }, { 0.15, 26 }, { 1, 32 } }, see = FLASH, colour = "gold", turn = 40, glow = 1 },
 	{ sprite = "streak", n = 22, life = { 0.35, 0.65 }, speed = { 44, 78 }, size = shrink(3.8), colour = { "white", "gold" }, from = "up", spread = 42, drag = 2.6,
 		aim = true, glow = 0.8 },
@@ -219,7 +219,7 @@ Crafts["bang.whale"] = {
 Crafts["bang.mountain"] = { -- the ground forgets how to be flat
 	flatWave(nil, 0.6, 52, "white"), flatWave(0.1, 0.8, 44, "gold"), flatWave(0.24, 1, 60, "main"), ringOut(30, 6.5, 62),
 	{ pillar = true, tall = 180, wide = 13, life = { 1.6, 1.6 }, colour = "gold" },
-	{ sprite = "crack", n = 1, life = { 2.6, 2.6 }, size = { { 0, 14 }, { 0.05, 27 }, { 1, 27 } }, see = { { 0, 1 }, { 0.75, 0.85 }, { 1, 0 } }, colour = "ink", lie = true },
+	{ sprite = "crack", n = 1, life = { 2.6, 2.6 }, size = { { 0, 14 }, { 0.05, 27 }, { 1, 27 } }, see = { { 0, 0.6 }, { 0.5, 0.5 }, { 1, 0 } }, colour = "ink", lie = true },
 	{ sprite = "rays", behind = true, n = 1, life = { 1.1, 1.1 }, size = { { 0, 10 }, { 0.12, 46 }, { 1, 58 } }, see = FLASH, colour = "gold", turn = 34, glow = 1 },
 	{ sprite = "streak", n = 30, life = { 0.5, 0.9 }, speed = { 70, 130 }, size = shrink(5.5), colour = { "white", "gold" }, from = "up", spread = 34, drag = 2.2,
 		aim = true, glow = 1 },
