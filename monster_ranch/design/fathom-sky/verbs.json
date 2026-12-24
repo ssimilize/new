@@ -1,0 +1,161 @@
+{
+  "verbs": [
+    {
+      "id": "launch",
+      "input": "Tap the big Jump button; then tap anywhere as each jumper's shadow ring closes on the plank (PC: space or click, gamepad: A).",
+      "response": {
+        "100ms": "The plank snaps down, the picture freezes for three frames, a ring of dust spreads and a drum hits in the pet's own pitch.",
+        "1s": "You are 60 m up with the wind in your ears and the word Perfect, Great or Good in the sky.",
+        "10s": "The first rings are behind you and the ruler shows how far the height will carry."
+      },
+      "decision": "Who jumps, who flies along, or nobody at all: three crew pets bring three tricks, but alone you fly 37% higher.",
+      "skill": "Perfect is within 0.07 seconds and gives 15% height, Great within 0.15 seconds and 8%. Each body falls in its own time (a cat 0.55 s, a golem 0.85 s), so six jumpers are a rhythm that has to be learned.",
+      "variation": [
+        "The team: one to six jumpers with different fall times, in an order the player sets",
+        "A friend's giant joins the beat",
+        "The height decides which world the flight ends in"
+      ],
+      "fail": "No tap counts as Good: the flight always goes up, only without the extra 15%.",
+      "frequency": "Once every 40 seconds in the first hour, every 45 to 65 later; one tap at first, six in a row late.",
+      "system": "seesaw"
+    },
+    {
+      "id": "steer",
+      "input": "Drag a thumb anywhere: the flyer moves the same way inside a window 28 studs wide and 16 high (PC: mouse or WASD, gamepad: left stick).",
+      "response": {
+        "100ms": "The body leans, the scarf swings, the trail bends.",
+        "1s": "Through a ring: a note one step higher than the last, and the ring hangs itself on your trail.",
+        "10s": "Ten rings in a row turn the sky gold for 5 seconds (Fever): stars count twice and come from twice as far."
+      },
+      "decision": "The ring line gives height, the star line gives food, and they fork every few seconds; on the dive the glow rings raise the egg's odds while a weather cell beside them would charge it.",
+      "skill": "A new player catches about 40% of the stars; a good one reads two groups ahead, crosses between the lines without breaking the chain and catches over 70%.",
+      "variation": [
+        "Each world's own hazard: clouds that shove, walls that bounce, lumps that fall, yarn that tangles",
+        "Course phrases are dealt anew each flight from a seed",
+        "Sky rules above the Moon change how steering itself works"
+      ],
+      "fail": "A missed ring halves the chain; a hazard halves it and makes you wobble for 0.6 seconds. Nothing already caught is lost.",
+      "frequency": "Constant for 20 to 40 seconds of each flight.",
+      "system": "flight"
+    },
+    {
+      "id": "trick",
+      "input": "Tap the crew pet's round button at the edge of the screen (PC: 1, 2, 3; gamepad: X, Y, B).",
+      "response": {
+        "100ms": "The pet leaps off your back and starts its own move, the button empties like a glass.",
+        "1s": "Its effect is in the sky: a bolt upward, a black hole that bends stars, rings that swell.",
+        "10s": "The button is almost full again and the next fork is in view."
+      },
+      "decision": "Which trick for which stretch, and which two within 2 seconds: a duet makes both last half as long again.",
+      "skill": "A black hole during Fever pays double for all it pulls in; a lasso saves a chain at a hard fork; an updraft one ring below a new world opens it.",
+      "variation": [
+        "12 kinds of trick in four strengths, spread over 36 lines",
+        "Worlds answer: a bolt jumps between foil balloons, a slam rings on clay",
+        "Weather and sky rules change what is worth using"
+      ],
+      "fail": "Used at the wrong moment it does little and is empty for 7 to 10 seconds.",
+      "frequency": "0 in the first two minutes, then 2 to 9 in each flight.",
+      "system": "flight"
+    },
+    {
+      "id": "pick",
+      "input": "At the top, tap one of the nests you flew past, on the ladder at the side; do nothing and the best nest is taken after 4 seconds.",
+      "response": {
+        "100ms": "The nest's picture jumps to the middle and the flyer tips over into the dive.",
+        "1s": "The way down leads to that world.",
+        "10s": "The egg is in your arms with its odds written on the shell."
+      },
+      "decision": "A page with a missing line, a twin for a sister who already shines, or the world where a storm is charging eggs right now.",
+      "skill": "Knowing that the egg's size comes from the height reached, not from the nest: a Moon flight brings a giant egg even out of the Toon nest.",
+      "variation": [
+        "The ladder grows by a world each time",
+        "Weather moves between worlds every few minutes",
+        "Wishes ask for a certain world"
+      ],
+      "fail": "There is no wrong nest: every egg hatches into a new line, a twin or a coat.",
+      "frequency": "Once a flight, 1 to 4 seconds.",
+      "system": "eggs"
+    },
+    {
+      "id": "feed",
+      "input": "Hold a thumb on a pet, or on the big Feed button for the one the game suggests (PC: hold E or the mouse button): stars pour out of your jar into her for as long as you hold.",
+      "response": {
+        "100ms": "The first star lands on her tongue, she chews, the kilograms start to climb.",
+        "1s": "A third of the jar is gone, her belly swells and the flag on the height ruler moves up.",
+        "10s": "The jar is empty or she has burst into her next form; the flag shows which world the next jump reaches."
+      },
+      "decision": "The lightest jumper gives the most height per star; one close to her next form gives a stronger trick; one waiting for the stars needs the others to outweigh her.",
+      "skill": "A good player splits by the ruler, not by habit, and swaps bowls so that the kilograms sit where they are needed.",
+      "variation": [
+        "Each pet has its own hunger: the heavier, the more a kilogram costs",
+        "Evolutions at 100 kg, 1 t and 10 t",
+        "Pets with star ranks eat four times as well per rank"
+      ],
+      "fail": "Nothing is lost: any two pets can swap bowls, all kilograms included, as often as the player likes.",
+      "frequency": "Once after each flight, 1 to 5 seconds.",
+      "system": "pets"
+    }
+  ],
+  "minute_one": [
+    {
+      "t": 0,
+      "player": "Stands on the low end of a plank. The whole screen is a tail as thick as a tree.",
+      "game": "The camera tilts up along a panther as tall as a house: Big Mama, half asleep. The Jump button glows.",
+      "learns": "Something enormous lives here and it likes me."
+    },
+    {
+      "t": 3,
+      "player": "Taps the button.",
+      "game": "Big Mama yawns, stands up and jumps; her shadow covers the ranch.",
+      "learns": "My tap calls her."
+    },
+    {
+      "t": 6,
+      "player": "Taps again as the shadow ring closes (no tap also works).",
+      "game": "Bang. The plank snaps, the picture holds for three frames, you are gone. PERFECT.",
+      "learns": "Heavy down, light up."
+    },
+    {
+      "t": 9,
+      "player": "Drags the thumb and swings through the first rings; a ghost thumb shows the gesture if nothing moves for 1.5 seconds.",
+      "game": "Toon grass, wobbling jelly, thumbprinted clay, stitched hills: each world a new art style and a new drum, two seconds each. Rings play a scale.",
+      "learns": "I steer. The sky is a stack of worlds."
+    },
+    {
+      "t": 27,
+      "player": "Steers to the light at the top.",
+      "game": "The Moon. Silence, a low hum, the ranch is a dot. One egg floats in the light and falls into your arms.",
+      "learns": "This is how high it goes, and this egg is mine."
+    },
+    {
+      "t": 31,
+      "player": "Dives home.",
+      "game": "All nine worlds rush past the other way in eight seconds; the ranch grows; the flight lands itself on the glowing pad.",
+      "learns": "It is safe up there."
+    },
+    {
+      "t": 41,
+      "player": "Taps the wobbling egg three times.",
+      "game": "Cracks with light in them, then a wet kitten of 20 kg sneezes a spark and falls over. Big Mama lies down on her hill and snores.",
+      "learns": "She is tiny. She is mine. Big Mama jumps again tomorrow."
+    },
+    {
+      "t": 49,
+      "player": "Holds a thumb on her.",
+      "game": "240 stars pour out of the jar: 20 kg, 26, 33, 40. She is visibly bigger. The flag on the ruler climbs to 48 m.",
+      "learns": "Stars are food. Food is size. Size is height."
+    },
+    {
+      "t": 56,
+      "player": "Taps Jump: she runs up the ramp, wriggles and leaps.",
+      "game": "Boing: 50 m instead of 400,000, over the fence, through three rings, past a nest with an egg in it.",
+      "learns": "It is a start. One day she will be as big as Big Mama."
+    },
+    {
+      "t": 75,
+      "player": "Lands with a second egg and a jar with stars in it.",
+      "game": "The ruler blinks: 100 m, Jelly Lagoon, is 40 kg away.",
+      "learns": "Two more flights and I am there."
+    }
+  ]
+}

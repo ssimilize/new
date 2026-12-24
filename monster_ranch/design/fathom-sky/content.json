@@ -1,0 +1,772 @@
+{
+  "sets": [
+    {
+      "id": "set_worlds",
+      "what": "The nine worlds: floor, star worth, look, hazard",
+      "system": "worlds",
+      "count": 9,
+      "rule": "Each floor lies 3 to 4 times as high as the last, each star is worth 2 to 2.8 times the last; each world is one art style, one landmark, one hazard and four lines.",
+      "rows": [
+        {
+          "n": 1,
+          "name": "Toon Meadows",
+          "floor_m": 0,
+          "star": 1,
+          "style": "flat colours, ink outlines, speech-bubble clouds",
+          "hazard": "Grumble clouds shove the body 6 studs aside"
+        },
+        {
+          "n": 2,
+          "name": "Jelly Lagoon",
+          "floor_m": 100,
+          "star": 3,
+          "style": "clear wobbling jelly in candy colours, bubbles, light through everything",
+          "hazard": "Jelly walls bounce the body to the other side"
+        },
+        {
+          "n": 3,
+          "name": "Clay Canyon",
+          "floor_m": 330,
+          "star": 7,
+          "style": "thumbprints, soft edges, warm studio light, 12 poses a second",
+          "hazard": "Clay lumps fall onto a shadow shown 1 second before"
+        },
+        {
+          "n": 4,
+          "name": "Plush Hills",
+          "floor_m": 1000,
+          "star": 17,
+          "style": "felt, stitches, buttons, patchwork hills",
+          "hazard": "Yarn sweeps across; touched, steering is half as quick for 1 second"
+        },
+        {
+          "n": 5,
+          "name": "Foil Fair",
+          "floor_m": 3000,
+          "star": 42,
+          "style": "mirror foil, seams, confetti, fairground lamps",
+          "hazard": "Foil balloons pass a shock to the next within 6 studs"
+        },
+        {
+          "n": 6,
+          "name": "Painted Forest",
+          "floor_m": 9000,
+          "star": 108,
+          "style": "brush strokes, wet paint, paper grain",
+          "hazard": "Paint blots cover half of the picture for 2 seconds"
+        },
+        {
+          "n": 7,
+          "name": "Film City",
+          "floor_m": 30000,
+          "star": 275,
+          "style": "black and white, grain, spotlights, painted sets",
+          "hazard": "Frames go missing: things are seen 12 times a second"
+        },
+        {
+          "n": 8,
+          "name": "Fluff Peaks",
+          "floor_m": 100000,
+          "star": 701,
+          "style": "fur, wool, down, soft sun",
+          "hazard": "Fluff puffs stick on: each makes the body 20% wider, up to three"
+        },
+        {
+          "n": 9,
+          "name": "The Moon",
+          "floor_m": 400000,
+          "star": 1788,
+          "style": "grey dust, hard light, black sky, one blue ranch far below",
+          "hazard": "Meteors on straight lines, and the body drifts on"
+        }
+      ]
+    },
+    {
+      "id": "set_lines",
+      "what": "The 36 lines: world, rarity, trick, fall time, forms",
+      "system": "pets",
+      "count": 36,
+      "rule": "Four lines per world, one of each rarity; each of the 12 tricks belongs to three lines and never twice in the same world; heavy, wide bodies fall longer.",
+      "rows": [
+        {
+          "n": 1,
+          "id": "staticat",
+          "name": "Staticat",
+          "world": "Toon Meadows",
+          "rarity": "common",
+          "trick": "bolt",
+          "fall_s": 0.55,
+          "forms": "staticat sparkitty voltpanther"
+        },
+        {
+          "n": 2,
+          "id": "budling",
+          "name": "Budling",
+          "world": "Toon Meadows",
+          "rarity": "uncommon",
+          "trick": "updraft",
+          "fall_s": 0.6,
+          "forms": "budling petalhop bloomhare"
+        },
+        {
+          "n": 3,
+          "id": "inklet",
+          "name": "Inklet",
+          "world": "Toon Meadows",
+          "rarity": "rare",
+          "trick": "copy",
+          "fall_s": 0.7,
+          "forms": "inklet murkling inkraken"
+        },
+        {
+          "n": 4,
+          "id": "cometkit",
+          "name": "Cometkit",
+          "world": "Toon Meadows",
+          "rarity": "legendary",
+          "trick": "comet",
+          "fall_s": 0.55,
+          "forms": "cometkit meteorlynx supernova"
+        },
+        {
+          "n": 5,
+          "id": "bubblin",
+          "name": "Bubblin",
+          "world": "Jelly Lagoon",
+          "rarity": "common",
+          "trick": "bubble",
+          "fall_s": 0.65,
+          "forms": "bubblin brinelotl tsunamander"
+        },
+        {
+          "n": 6,
+          "id": "jellow",
+          "name": "Jellow",
+          "world": "Jelly Lagoon",
+          "rarity": "uncommon",
+          "trick": "float",
+          "fall_s": 0.75,
+          "forms": "jellow glimmerjel voltmedusa"
+        },
+        {
+          "n": 7,
+          "id": "tempestray",
+          "name": "Tempestray",
+          "world": "Jelly Lagoon",
+          "rarity": "rare",
+          "trick": "bolt",
+          "fall_s": 0.8,
+          "forms": "tempestray squallwing maelstromray"
+        },
+        {
+          "n": 8,
+          "id": "gulperling",
+          "name": "Gulperling",
+          "world": "Jelly Lagoon",
+          "rarity": "legendary",
+          "trick": "blackhole",
+          "fall_s": 0.75,
+          "forms": "gulperling lurefang trenchmaw"
+        },
+        {
+          "n": 9,
+          "id": "pebblet",
+          "name": "Pebblet",
+          "world": "Clay Canyon",
+          "rarity": "common",
+          "trick": "slam",
+          "fall_s": 0.85,
+          "forms": "pebblet cragrump boulderback"
+        },
+        {
+          "n": 10,
+          "id": "mudpuff",
+          "name": "Mudpuff",
+          "world": "Clay Canyon",
+          "rarity": "uncommon",
+          "trick": "lasso",
+          "fall_s": 0.65,
+          "forms": "mudpuff bogtoad mireback"
+        },
+        {
+          "n": 11,
+          "id": "castlet",
+          "name": "Castlet",
+          "world": "Clay Canyon",
+          "rarity": "rare",
+          "trick": "bubble",
+          "fall_s": 0.85,
+          "forms": "castlet turretsnail citadelsnail"
+        },
+        {
+          "n": 12,
+          "id": "scarabit",
+          "name": "Scarabit",
+          "world": "Clay Canyon",
+          "rarity": "legendary",
+          "trick": "comet",
+          "fall_s": 0.7,
+          "forms": "scarabit sunscarab pharaohbeetle"
+        },
+        {
+          "n": 13,
+          "id": "mochibun",
+          "name": "Mochibun",
+          "world": "Plush Hills",
+          "rarity": "common",
+          "trick": "cloud",
+          "fall_s": 0.6,
+          "forms": "mochibun mooncrest jadehare"
+        },
+        {
+          "n": 14,
+          "id": "pengling",
+          "name": "Pengling",
+          "world": "Plush Hills",
+          "rarity": "uncommon",
+          "trick": "updraft",
+          "fall_s": 0.7,
+          "forms": "pengling floeglider emperorfloe"
+        },
+        {
+          "n": 15,
+          "id": "drizzlet",
+          "name": "Drizzlet",
+          "world": "Plush Hills",
+          "rarity": "rare",
+          "trick": "bloom",
+          "fall_s": 0.8,
+          "forms": "drizzlet rainpuff nimbuff"
+        },
+        {
+          "n": 16,
+          "id": "tinselkit",
+          "name": "Tinselkit",
+          "world": "Plush Hills",
+          "rarity": "legendary",
+          "trick": "echo",
+          "fall_s": 0.55,
+          "forms": "tinselkit garlandfox yuletail"
+        },
+        {
+          "n": 17,
+          "id": "nullkit",
+          "name": "Nullkit",
+          "world": "Foil Fair",
+          "rarity": "common",
+          "trick": "blackhole",
+          "fall_s": 0.55,
+          "forms": "nullkit voidlynx eventidelynx"
+        },
+        {
+          "n": 18,
+          "id": "lodebug",
+          "name": "Lodebug",
+          "world": "Foil Fair",
+          "rarity": "uncommon",
+          "trick": "lasso",
+          "fall_s": 0.7,
+          "forms": "lodebug ferrobeetle magnetitan"
+        },
+        {
+          "n": 19,
+          "id": "brassling",
+          "name": "Brassling",
+          "world": "Foil Fair",
+          "rarity": "rare",
+          "trick": "cloud",
+          "fall_s": 0.6,
+          "forms": "brassling clockfox brassrunner"
+        },
+        {
+          "n": 20,
+          "id": "lanternling",
+          "name": "Lanternling",
+          "world": "Foil Fair",
+          "rarity": "legendary",
+          "trick": "comet",
+          "fall_s": 0.65,
+          "forms": "lanternling lanternwyrm lanterndragon"
+        },
+        {
+          "n": 21,
+          "id": "mossbun",
+          "name": "Mossbun",
+          "world": "Painted Forest",
+          "rarity": "common",
+          "trick": "bloom",
+          "fall_s": 0.6,
+          "forms": "mossbun clovermane thornbuck"
+        },
+        {
+          "n": 22,
+          "id": "silklet",
+          "name": "Silklet",
+          "world": "Painted Forest",
+          "rarity": "uncommon",
+          "trick": "float",
+          "fall_s": 0.9,
+          "forms": "silklet silkwing jadelumen"
+        },
+        {
+          "n": 23,
+          "id": "prismite",
+          "name": "Prismite",
+          "world": "Painted Forest",
+          "rarity": "rare",
+          "trick": "echo",
+          "fall_s": 0.85,
+          "forms": "prismite crystallum radiolith"
+        },
+        {
+          "n": 24,
+          "id": "aurowl",
+          "name": "Aurowl",
+          "world": "Painted Forest",
+          "rarity": "legendary",
+          "trick": "copy",
+          "fall_s": 0.8,
+          "forms": "aurowl glimmerowl aurorasage"
+        },
+        {
+          "n": 25,
+          "id": "batterfly",
+          "name": "Batterfly",
+          "world": "Film City",
+          "rarity": "common",
+          "trick": "echo",
+          "fall_s": 0.75,
+          "forms": "batterfly duskflutter nightreaper"
+        },
+        {
+          "n": 26,
+          "id": "boolet",
+          "name": "Boolet",
+          "world": "Film City",
+          "rarity": "uncommon",
+          "trick": "bubble",
+          "fall_s": 0.9,
+          "forms": "boolet hauntlet moonhaunt"
+        },
+        {
+          "n": 27,
+          "id": "wyrmlet",
+          "name": "Wyrmlet",
+          "world": "Film City",
+          "rarity": "rare",
+          "trick": "slam",
+          "fall_s": 0.65,
+          "forms": "wyrmlet ashwyrm umbralwyrm"
+        },
+        {
+          "n": 28,
+          "id": "eclipsette",
+          "name": "Eclipsette",
+          "world": "Film City",
+          "rarity": "legendary",
+          "trick": "bolt",
+          "fall_s": 0.8,
+          "forms": "eclipsette umbravolt eclipsior"
+        },
+        {
+          "n": 29,
+          "id": "cindlet",
+          "name": "Cindlet",
+          "world": "Fluff Peaks",
+          "rarity": "common",
+          "trick": "updraft",
+          "fall_s": 0.55,
+          "forms": "cindlet kindlefox blazefang"
+        },
+        {
+          "n": 30,
+          "id": "yetikit",
+          "name": "Yetikit",
+          "world": "Fluff Peaks",
+          "rarity": "uncommon",
+          "trick": "slam",
+          "fall_s": 0.85,
+          "forms": "yetikit snowbrute avalancheyeti"
+        },
+        {
+          "n": 31,
+          "id": "frostfly",
+          "name": "Frostfly",
+          "world": "Fluff Peaks",
+          "rarity": "rare",
+          "trick": "cloud",
+          "fall_s": 0.8,
+          "forms": "frostfly icewing aurorawing"
+        },
+        {
+          "n": 32,
+          "id": "floelet",
+          "name": "Floelet",
+          "world": "Fluff Peaks",
+          "rarity": "legendary",
+          "trick": "float",
+          "fall_s": 0.75,
+          "forms": "floelet rimecoil frostleviathan"
+        },
+        {
+          "n": 33,
+          "id": "gravitoad",
+          "name": "Gravitoad",
+          "world": "The Moon",
+          "rarity": "common",
+          "trick": "blackhole",
+          "fall_s": 0.65,
+          "forms": "gravitoad singulatoad eventhorizon"
+        },
+        {
+          "n": 34,
+          "id": "twinklet",
+          "name": "Twinklet",
+          "world": "The Moon",
+          "rarity": "uncommon",
+          "trick": "bloom",
+          "fall_s": 0.6,
+          "forms": "twinklet starlop constellhare"
+        },
+        {
+          "n": 35,
+          "id": "orbiton",
+          "name": "Orbiton",
+          "world": "The Moon",
+          "rarity": "rare",
+          "trick": "lasso",
+          "fall_s": 0.85,
+          "forms": "orbiton asterock planetitan"
+        },
+        {
+          "n": 36,
+          "id": "dawnling",
+          "name": "Dawnling",
+          "world": "The Moon",
+          "rarity": "legendary",
+          "trick": "copy",
+          "fall_s": 0.8,
+          "forms": "dawnling aurelle daybreakseraph"
+        }
+      ]
+    },
+    {
+      "id": "set_tricks",
+      "what": "The 12 tricks at strengths 1 to 4",
+      "system": "flight",
+      "count": 12,
+      "rule": "Each trick touches one thing of the climb: speed, stars, rings, hazards or another trick; strength n adds a fixed step.",
+      "rows": [
+        {
+          "n": 1,
+          "name": "Bolt",
+          "does": "The pet pulls you along the ring line for 1.2/1.6/2.0/2.4 s; every ring and star on it is caught, hazards burst"
+        },
+        {
+          "n": 2,
+          "name": "Updraft",
+          "does": "Counts at once as 2/3/4/5 rings"
+        },
+        {
+          "n": 3,
+          "name": "Copy",
+          "does": "Repeats the last other trick at its own strength; alone it gives 1.5/2/2.5/3 s of Echo"
+        },
+        {
+          "n": 4,
+          "name": "Comet",
+          "does": "2/2.5/3/3.5 s of Fever at once"
+        },
+        {
+          "n": 5,
+          "name": "Bubble",
+          "does": "Swallows the next 1/2/3/4 hazards within 8 s; each leaves 3 stars"
+        },
+        {
+          "n": 6,
+          "name": "Float",
+          "does": "Rings are 1.6/1.8/2/2.2 times as wide for 4 s"
+        },
+        {
+          "n": 7,
+          "name": "Black hole",
+          "does": "Pulls in all stars of the window for 2/2.6/3.2/3.8 s"
+        },
+        {
+          "n": 8,
+          "name": "Slam",
+          "does": "Bursts all hazards ahead for 2/2.6/3.2/3.8 s; each turns into 2 stars"
+        },
+        {
+          "n": 9,
+          "name": "Lasso",
+          "does": "The next 2/3/4/5 rings are caught from anywhere"
+        },
+        {
+          "n": 10,
+          "name": "Cloud",
+          "does": "The climb runs at half speed for 2/2.6/3.2/3.8 s"
+        },
+        {
+          "n": 11,
+          "name": "Bloom",
+          "does": "Stars of the next 2/2.6/3.2/3.8 s are worth twice as much"
+        },
+        {
+          "n": 12,
+          "name": "Echo",
+          "does": "A mirrored twin catches on the other side for 3/3.7/4.4/5.1 s"
+        }
+      ]
+    },
+    {
+      "id": "set_rules",
+      "what": "The eight sky rules of Deep Sky",
+      "system": "worlds",
+      "count": 8,
+      "rule": "Each rule changes exactly one thing the player has learned; medals for 50, 70 and 85% of a course's stars under it.",
+      "rows": [
+        {
+          "n": 1,
+          "name": "Night Sky",
+          "does": "Dark except for a cone of light 60 studs ahead; stars glow faintly"
+        },
+        {
+          "n": 2,
+          "name": "Upside Down",
+          "does": "The picture stands on its head and left is right"
+        },
+        {
+          "n": 3,
+          "name": "Heavy Air",
+          "does": "The body answers twice as late, stars hang twice as close together"
+        },
+        {
+          "n": 4,
+          "name": "Storm Season",
+          "does": "Columns of lightning, shown 0.8 s before; every dive has a weather cell"
+        },
+        {
+          "n": 5,
+          "name": "No Ceiling",
+          "does": "Rings have no 25% limit; the climb goes on until the third missed ring, 60 s at most"
+        },
+        {
+          "n": 6,
+          "name": "Twin Planks",
+          "does": "Two flyers side by side follow one thumb, mirrored"
+        },
+        {
+          "n": 7,
+          "name": "Tiny Planet",
+          "does": "The window is a ring around a small planet: left out is right in"
+        },
+        {
+          "n": 8,
+          "name": "Tide",
+          "does": "Every 6 seconds the whole window swings 8 studs to one side"
+        }
+      ]
+    },
+    {
+      "id": "set_coats",
+      "what": "The ten charges of eggs and their coats",
+      "system": "eggs",
+      "count": 10,
+      "rule": "Each charge belongs to one weather; the forecast shows the next three; every line can wear every coat.",
+      "rows": [
+        {
+          "n": 1,
+          "name": "Thunder",
+          "weather": "thunderstorm"
+        },
+        {
+          "n": 2,
+          "name": "Frost",
+          "weather": "snowfall"
+        },
+        {
+          "n": 3,
+          "name": "Rainbow",
+          "weather": "sun after rain"
+        },
+        {
+          "n": 4,
+          "name": "Golden",
+          "weather": "golden hour"
+        },
+        {
+          "n": 5,
+          "name": "Shadow",
+          "weather": "eclipse"
+        },
+        {
+          "n": 6,
+          "name": "Candy",
+          "weather": "sugar drizzle"
+        },
+        {
+          "n": 7,
+          "name": "Comet",
+          "weather": "meteor shower"
+        },
+        {
+          "n": 8,
+          "name": "Aurora",
+          "weather": "northern lights"
+        },
+        {
+          "n": 9,
+          "name": "Ember",
+          "weather": "ash wind"
+        },
+        {
+          "n": 10,
+          "name": "Prism",
+          "weather": "the last ten minutes of each day"
+        }
+      ]
+    },
+    {
+      "id": "set_wishes",
+      "what": "Kinds of wishes",
+      "system": "ranch",
+      "count": 12,
+      "rule": "A wish names one thing that happens within a single flight or on the ranch within a minute, and fits what the player has opened.",
+      "rows": [
+        {
+          "n": 1,
+          "name": "Fly along"
+        },
+        {
+          "n": 2,
+          "name": "Visit my home world"
+        },
+        {
+          "n": 3,
+          "name": "A Full Beat"
+        },
+        {
+          "n": 4,
+          "name": "A chain of 15"
+        },
+        {
+          "n": 5,
+          "name": "Two Fevers in one climb"
+        },
+        {
+          "n": 6,
+          "name": "Seven glow rings"
+        },
+        {
+          "n": 7,
+          "name": "A Bullseye landing"
+        },
+        {
+          "n": 8,
+          "name": "A duet with my sister"
+        },
+        {
+          "n": 9,
+          "name": "Pat me for a while"
+        },
+        {
+          "n": 10,
+          "name": "Jump first"
+        },
+        {
+          "n": 11,
+          "name": "An egg out of a storm"
+        },
+        {
+          "n": 12,
+          "name": "Fly alone and high"
+        }
+      ]
+    },
+    {
+      "id": "set_keepsakes",
+      "what": "Keepsakes for complete pages",
+      "system": "ranch",
+      "count": 9,
+      "rule": "One toy per world that does something when tapped.",
+      "rows": [
+        {
+          "n": 1,
+          "name": "Speech-bubble machine",
+          "world": "Toon Meadows"
+        },
+        {
+          "n": 2,
+          "name": "Jelly trampoline",
+          "world": "Jelly Lagoon"
+        },
+        {
+          "n": 3,
+          "name": "Potter's wheel",
+          "world": "Clay Canyon"
+        },
+        {
+          "n": 4,
+          "name": "Patchwork tent",
+          "world": "Plush Hills"
+        },
+        {
+          "n": 5,
+          "name": "Balloon carousel",
+          "world": "Foil Fair"
+        },
+        {
+          "n": 6,
+          "name": "Easel that paints the ranch",
+          "world": "Painted Forest"
+        },
+        {
+          "n": 7,
+          "name": "Drive-in screen",
+          "world": "Film City"
+        },
+        {
+          "n": 8,
+          "name": "Giant pillow",
+          "world": "Fluff Peaks"
+        },
+        {
+          "n": 9,
+          "name": "Moon buggy",
+          "world": "The Moon"
+        }
+      ]
+    },
+    {
+      "id": "set_phrases",
+      "what": "Course phrases of 2 to 3 seconds",
+      "system": "flight",
+      "count": 48,
+      "rule": "Phrase = a ring shape (line, wave, spiral, zigzag, split), a star shape beside or across it and 0 to 3 hazards by world; difficulty 1 to 6 sets the largest step between two rings (6 to 18 studs).",
+      "rows": [
+        {
+          "n": 1,
+          "name": "Warm-up line",
+          "rings": "straight, 3",
+          "stars": "between them",
+          "difficulty": 1
+        },
+        {
+          "n": 2,
+          "name": "Lazy wave",
+          "rings": "sine 8 studs, 3",
+          "stars": "on the inside of each bend",
+          "difficulty": 2
+        },
+        {
+          "n": 3,
+          "name": "The fork",
+          "rings": "left, 3",
+          "stars": "right, 10",
+          "difficulty": 3
+        }
+      ]
+    }
+  ]
+}
