@@ -512,6 +512,12 @@ end
 local SOAP = { rgb(0x9BE4FF), rgb(0xFFB8E8), rgb(0xC9FFB8), rgb(0xFFF0A0) }
 
 local function soap(s: any, key: string, at: Vector3, r: number, index: number, solid: boolean?)
+	if not solid then -- none is a curtain before the lens; those one stands on stay as they are
+		r *= clamp(((s.eye - at).Magnitude / max(r, 0.1) - 1.5) / 2, 0, 1)
+		if r < 0.05 then
+			return
+		end
+	end
 	local wobble = 1 + sin(s.t * 5 + index) * 0.03
 	s.hand:Ball(
 		s.key .. key,
@@ -1121,10 +1127,24 @@ local BUDS = {
 	"toon/daisies_blue",
 }
 
+-- 0..1: how much room there is for something `scale` large. Nothing grows into the camera, nor between it and the middle of the show.
+local function room(s: any, at: Vector3, scale: number): number
+	local away = V(at.X - s.eye.X, 0, at.Z - s.eye.Z)
+	local free = clamp(away.Magnitude / (scale * 6) - 1, 0, 1)
+	local to = V(s.from.X - s.eye.X, 0, s.from.Z - s.eye.Z)
+	if to.Magnitude > 1 then
+		local way = to.Unit
+		local along = away:Dot(way)
+		if along > 0 and along < to.Magnitude then
+			local side = (away - way * along).Magnitude
+			free = min(free, clamp(side / (scale * 2.5) - 1, 0, 1))
+		end
+	end
+	return free
+end
+
 local function sprout(s: any, key: string, at: Vector3, index: number, when: number, scale: number)
-	-- Nothing grows into the camera.
-	local free = clamp(V(at.X - s.eye.X, 0, at.Z - s.eye.Z).Magnitude / (scale * 4) - 1, 0, 1)
-	local share = life(s, when, 0.55) * free
+	local share = life(s, when, 0.55) * room(s, at, scale)
 	if share > 0.02 then
 		local size = ({ 1, 1.1, 0.62, 1.1, 0.55, 1.1 })[index % 6 + 1]
 		s.hand:Toy(

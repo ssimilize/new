@@ -1,5 +1,6 @@
 -- The twelve wonders on a bare field, in the size of a house. return require("../tools/wonders")(from, to)
-return function(from: number, to: number)
+-- or only some of them: ({ 2, 9 })
+return function(from: any, to: number?)
 	return function(s)
 		s:Play({ systems = {}, clients = { "powers" } }, function() end)
 		local Client = s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Powers
@@ -31,7 +32,11 @@ return function(from: number, to: number)
 		})
 		s:Camera(CFrame.lookAt(Vector3.new(30, 26, 92), Vector3.new(0, 24, 0)), 55)
 		s:Step(0.4)
-		for index = from, to do
+		local list = if type(from) == "table" then from else {}
+		for index = if type(from) == "table" then 1 else from, to or 0 do
+			table.insert(list, index)
+		end
+		for _, index in list do
 			local row = Meetings.List[index]
 			play:Show({
 				id = index,

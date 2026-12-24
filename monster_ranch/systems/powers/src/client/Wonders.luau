@@ -22,7 +22,8 @@ local FLAT = CFrame.Angles(pi / 2, 0, 0)
 local WHITE, INK = Color3.new(1, 1, 1), Color3.fromRGB(38, 30, 52)
 local PINK, SKY, ROSE =
 	Color3.fromRGB(255, 150, 205), Color3.fromRGB(150, 225, 255), Color3.fromRGB(255, 90, 140)
-local SUN, LEAF = Color3.fromRGB(255, 120, 50), Color3.fromRGB(95, 212, 90)
+local SUN, GOLD = Color3.fromRGB(255, 150, 40), Color3.fromRGB(255, 208, 64)
+local LEAF = Color3.fromRGB(95, 212, 90)
 local GLASS = { material = "Glass", see = 0.5 }
 local COLOURS = { ROSE, SKY, LEAF, Color3.fromRGB(190, 130, 255), WHITE }
 
@@ -44,6 +45,46 @@ end
 local function faced(s: any, at: Vector3): CFrame
 	local flat = V(s.eye.X, at.Y, s.eye.Z)
 	return if (flat - at).Magnitude > 0.1 then CFrame.lookAt(at, flat) else CFrame.new(at)
+end
+
+-- Two eyes and a smile on a ball of radius r; sleepy = closed ones.
+local function face(s: any, key: string, frame: CFrame, r: number, sleepy: boolean?)
+	for side = -1, 1, 2 do
+		if sleepy then
+			local points = {}
+			for j = 0, 4 do
+				local a = pi * (1.1 + 0.8 * j / 4)
+				points[j + 1] = frame
+					* V(side * r * 0.36 + cos(a) * r * 0.16, r * 0.16 + sin(a) * r * 0.12, -r * 0.96)
+			end
+			s.hand:Rope(s.key .. key .. "eye" .. side, points, r * 0.06, INK)
+		else
+			s.hand:Ball(
+				s.key .. key .. "eye" .. side,
+				frame * V(side * r * 0.34, r * 0.14, -r * 0.88),
+				r * 0.13,
+				INK
+			)
+			s.hand:Ball(
+				s.key .. key .. "shine" .. side,
+				frame * V(side * r * 0.34 - r * 0.04, r * 0.2, -r * 0.99),
+				r * 0.045,
+				WHITE
+			)
+		end
+		s.hand:Ball(
+			s.key .. key .. "cheek" .. side,
+			frame * V(side * r * 0.6, -r * 0.12, -r * 0.74),
+			r * 0.12,
+			ROSE
+		)
+	end
+	local smile = {}
+	for j = 0, 6 do
+		local a = pi * (1.15 + 0.7 * j / 6)
+		smile[j + 1] = frame * V(cos(a) * r * 0.26, -r * 0.02 + sin(a) * r * 0.24, -r * 0.98)
+	end
+	s.hand:Rope(s.key .. key .. "smile", smile, r * 0.06, INK)
 end
 
 -- A puff of balls: the body of a cloud.
@@ -113,7 +154,9 @@ function Wonders.sun(s, r)
 		return
 	end
 	local at = middle(s, r) + UP * sin(s.t * 1.4) * r * 0.2
-	s.hand:Ball(s.key .. "sun", at, r * 0.5 * share, SUN, { material = "Neon" })
+	local size = r * 0.6 * share
+	s.hand:Ball(s.key .. "sun", at, size, GOLD)
+	face(s, "sun", faced(s, at) * CFrame.Angles(0, 0, sin(s.t * 1.8) * 0.16), size)
 	s.hand:Ball(s.key .. "skin", at, r * (0.98 + 0.03 * sin(s.t * 5)) * share, SKY, GLASS)
 	for i = 1, 8 do
 		local a = i / 8 * 2 * pi + s.t * 0.5
@@ -122,8 +165,8 @@ function Wonders.sun(s, r)
 		s.hand:Rope(
 			s.key .. "ray" .. i,
 			{ at + way * r * 1.15 * share, at + way * r * (1.4 + 0.12 * sin(s.t * 6 + i)) * share },
-			r * 0.09,
-			SUN
+			r * 0.14,
+			if i % 2 == 0 then SUN else GOLD
 		)
 	end
 end
@@ -142,7 +185,7 @@ function Wonders.tornado(s, r)
 			frame,
 			max(0.1, r * (0.15 + u * u * 1.9) * share),
 			r * 0.13,
-			if i % 2 == 0 then WHITE else PINK,
+			if i % 3 == 0 then WHITE elseif i % 3 == 1 then PINK else LEAF,
 			10,
 			0.2
 		)
@@ -155,7 +198,7 @@ function Wonders.tornado(s, r)
 			s.key .. "petal" .. i,
 			"toon/flowers",
 			CFrame.new(s.from + V(cos(a) * far, u * r * 4.4, sin(a) * far)) * CFrame.Angles(a, a, 0),
-			r * 0.045 * share
+			r * 0.085 * share
 		)
 	end
 end
@@ -339,31 +382,44 @@ function Wonders.popcorn(s, r)
 	end
 end
 
--- 10  pink floss, spun round a stick
+-- 10  pink floss, spun round a stick: a heap that grows from below, dozes and is turned slowly
 function Wonders.floss(s, r)
 	local share = life(s, 0)
 	local foot = s.from + UP * s.high * 0.5
 	local spin = clamp(s.t / 1.8, 0, 1)
-	s.hand:Rope(s.key .. "stick", { foot, foot + UP * r * 2.6 }, r * 0.13, WHITE)
-	for i = 1, 5 do
-		local u = (i - 1) / 4
-		local grow = clamp(spin * 5 - i + 1, 0, 1)
-		s.hand:Ball(
-			s.key .. "puff" .. i,
-			foot + V(sin(i * 2.4 + s.t) * r * 0.16, r * (1.3 + u * 1.7), cos(i * 2.4 + s.t) * r * 0.16),
-			r * (0.75 - math.abs(u - 0.4) * 0.6) * grow * share,
-			if i % 2 == 0 then PINK else Color3.fromRGB(255, 188, 224)
-		)
+	local frame = faced(s, foot) * CFrame.Angles(0, 0, sin(s.t * 1.5) * 0.06)
+	s.hand:Rope(s.key .. "stick", { frame * V(0, -r * 0.2, 0), frame * V(0, r * 1.4, 0) }, r * 0.2, WHITE)
+	for i, row in { { 1.5, 0.74 }, { 2.15, 0.98 }, { 2.95, 0.78 }, { 3.55, 0.5 }, { 3.95, 0.26 } } do
+		local grow = clamp(spin * 5 - i + 1, 0, 1) * share
+		if grow > 0.02 then
+			local size = r * row[2] * grow
+			local colour = if i % 2 == 0 then PINK else Color3.fromRGB(255, 188, 224)
+			s.hand:Ball(s.key .. "puff" .. i, frame * V(0, r * row[1], 0), size, colour)
+			if i <= 3 then -- it is fluffy, not a snowman
+				for k = 1, 4 do
+					local a = k / 4 * 2 * pi + s.t * 0.9 + i
+					s.hand:Ball(
+						s.key .. "fluff" .. i .. k,
+						frame * V(cos(a) * size * 0.62, r * row[1] - size * 0.12, sin(a) * size * 0.62),
+						size * 0.56,
+						if (i + k) % 2 == 0 then PINK else Color3.fromRGB(255, 188, 224)
+					)
+				end
+			end
+		end
+	end
+	if spin >= 0.5 and share > 0.05 then
+		face(s, "floss", frame * CFrame.new(0, r * 2.2, -r * 0.24), r * 0.98 * share, true)
 	end
 	local points = {}
 	for j = 0, 14 do -- the thread that is still being spun
 		local u = j / 14
 		local a = u * 9 - s.t * 8
-		local far = r * (0.75 + u * 1.3)
-		points[j + 1] = foot + V(cos(a) * far, r * 2 + sin(u * 3) * r * 0.6, sin(a) * far)
+		local far = r * (1.2 + u * 1.1)
+		points[j + 1] = foot + V(cos(a) * far, r * (1.3 + 2.4 * spin) + sin(u * 3) * r * 0.5, sin(a) * far)
 	end
 	if spin < 1 then
-		s.hand:Rope(s.key .. "thread", points, r * 0.05, PINK)
+		s.hand:Rope(s.key .. "thread", points, r * 0.07, PINK)
 	end
 end
 
@@ -443,6 +499,19 @@ function Wonders.disco(s, r)
 		)
 	end
 	local beat = floor(s.t * 2)
+	for i = 1, 14 do -- tiles that flash as they come round
+		local v = 1 - 2 * (i - 0.5) / 14
+		local a, flat = i * 2.4 + s.t, math.sqrt(1 - v * v)
+		local way = V(cos(a) * flat, v, sin(a) * flat)
+		s.hand:Disc(
+			s.key .. "glint" .. i,
+			CFrame.lookAt(at + way * r * 0.7 * share, at + way * r * 2) * FLAT,
+			r * (if (i + beat) % 3 == 0 then 0.13 else 0.08) * share,
+			r * 0.03,
+			COLOURS[(i + beat) % 5 + 1],
+			{ material = "Neon" }
+		)
+	end
 	for i = 1, 8 do
 		local a = i / 8 * 2 * pi + s.t * 0.7
 		local far = r * (1.8 + 0.7 * sin(i * 3 + s.t))
