@@ -304,10 +304,24 @@ def _sizes():
         return []
 
 
+def _program(text):
+    """What a command runs, without what it is told: `node labs/webnight/make/sim.mjs`, `lune run systems/hero_fx/tools/film`; None for anything else."""
+    words = [w for w in text.replace("\\", "/").split() if not w.startswith("-")]
+    first = os.path.basename(words[0]).lower().split(".")[0] if words else ""
+    if first == "lune" and words[1:2] == ["run"]:
+        return " ".join(words[1:3]).lower()
+    return words[1].lower() if first in ("node", "python", "py", "sh", "bash") and len(words) > 1 else None
+
+
 def usual(kind, command):
-    """GB this very command took the last times, else what its kind usually takes."""
+    """GB this very command took the last times; else what the same program took lately with other words; else what its kind usually takes."""
     text = " ".join(" ".join(command).split())
-    took = [peak for k, peak, _, _, c in _sizes() if k == kind and c == text][-3:]
+    rows = _sizes()
+    took = [peak for k, peak, _, _, c in rows if k == kind and c == text][-3:]
+    program = _program(text)
+    if not took and kind != "test" and program:
+        took = [peak for _, peak, _, _, c in rows if _program(c) == program][-6:]
+        took = took if len(took) > 1 else []
     if took:
         return max(0.2, 1.1 * max(took))
     if kind != "test":
