@@ -37,6 +37,7 @@ local Rules = require(ReplicatedStorage.Systems.Eggs.Rules)
 local Born = require(script.Parent.Parent.Born)
 local Sight = require(script.Parent.Parent.Sight)
 local Crew = require(script.Parent.Crew)
+local Egg = require(script.Parent.Egg)
 local Rim = require(script.Parent.Rim)
 local Runs = require(script.Parent.Runs)
 local Toys = require(script.Parent.Toys)
@@ -125,6 +126,7 @@ function Hatch:_begin(egg: Any, state: string): Any
 		ending = self:_ending(),
 	}
 	self.Now = show
+	Egg.expect(self._ctx, egg.World)
 	self.Toys:Clear(self._cradle.Position, 4)
 	return show
 end
@@ -209,6 +211,9 @@ function Hatch:_told(show: Any, shell: Any)
 	show.shell = shell
 	self._fresh = true
 	self._ctx.Critters.Preload(shell.line, 1)
+	if shell.coat and show.egg then
+		Egg.expect(self._ctx, show.egg.World, shell.coat)
+	end
 	show.crew:Without(shell.line)
 	-- A coat that the prints bring runs over the shell when they jump in (_gift).
 	if shell.coat and show.egg and not show.egg.Coat and not shell.gift then

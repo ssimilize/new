@@ -1,32 +1,36 @@
 --[[
-	Notes: they hop out of whoever plays, sway upwards and are gone. Sixteen at most, made once.
+	Notes: they hop out of whoever plays, sway upwards and are gone. Fifteen at most.
 
 		local notes = Notes.new(ctx, folder)
+		notes:Soon()                    somebody plays: they will be needed
 		notes:Pop(position, size)       notes:Step(dt)       notes:Destroy()
 ]]
 
 local COUNT = 15
 local LIFE = 1.5
-local AWAY = CFrame.new(0, -5000, 0)
+local THINGS = { "toon/band_note_1", "toon/band_note_2", "toon/band_note_3" }
 
 local Notes = {}
 Notes.__index = Notes
 
 function Notes.new(ctx: any, folder: any)
-	local self = setmetatable({ ctx = ctx, free = {}, up = {}, turn = 0 }, Notes)
-	for index = 1, COUNT do
-		self.free[index] =
-			ctx.World.Kit:Put("toon/band_note_" .. (index % 3 + 1), AWAY, { parent = folder, shadow = false })
-	end
-	return self
+	return setmetatable({ ctx = ctx, folder = folder, up = {}, turn = 0 }, Notes)
+end
+
+function Notes:Soon()
+	self.ctx.World.Kit:Expect(THINGS)
 end
 
 function Notes:Pop(at: Vector3)
-	local thing = table.remove(self.free, 1)
-	if not thing then
+	if #self.up >= COUNT then
 		return
 	end
 	self.turn += 1
+	local thing = self.ctx.World.Kit:Put(
+		THINGS[self.turn % #THINGS + 1],
+		CFrame.new(at),
+		{ parent = self.folder, shadow = false }
+	)
 	table.insert(
 		self.up,
 		{ thing = thing, at = at, age = 0, side = if self.turn % 2 == 0 then 1 else -1, phase = self.turn }
@@ -40,8 +44,7 @@ function Notes:Step(dt: number)
 		note.age += dt
 		local share = note.age / LIFE
 		if share >= 1 then
-			note.thing:PivotTo(AWAY)
-			table.insert(self.free, note.thing)
+			self.ctx.World.Kit:Drop(note.thing)
 			table.remove(self.up, index)
 		else
 			local rise = 1 - (1 - share) ^ 2
@@ -61,13 +64,9 @@ end
 
 function Notes:Destroy()
 	for _, note in self.up do
-		table.insert(self.free, note.thing)
-	end
-	for _, thing in self.free do
-		self.ctx.World.Kit:Drop(thing)
+		self.ctx.World.Kit:Drop(note.thing)
 	end
 	table.clear(self.up)
-	table.clear(self.free)
 end
 
 return Notes

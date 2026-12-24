@@ -21,6 +21,10 @@ local NEAR = 170 -- stickers are put up from here
 local HALF = 64
 local COME = 1.4
 local WAITS = 3 -- pets one sees beside a ramp
+local STICKERS = {}
+for index, name in Config.STICKERS do
+	STICKERS[index] = "toon/sticker_" .. name
+end
 
 local Visit = {}
 Visit.__index = Visit
@@ -348,6 +352,9 @@ function Visit:Step(dt: number)
 	if (before and before.user) ~= (at and at.user) then
 		self.At(at)
 		self.Picking(false)
+	end
+	if at then
+		self.world.ctx.World.Kit:Expect(STICKERS) -- one of them I may put up
 	end
 	self:_guests()
 end

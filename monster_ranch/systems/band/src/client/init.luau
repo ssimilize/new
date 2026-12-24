@@ -150,6 +150,12 @@ local function step(real: number)
 		if peek(Band.Near) ~= near then
 			Band.Near(near)
 		end
+		if near then
+			ctx.World.Kit:Expect("toon/band_stick")
+		end
+		if near or source then
+			notes:Soon()
+		end
 		if peek(lead.On) and busy() then
 			lead:End()
 		end

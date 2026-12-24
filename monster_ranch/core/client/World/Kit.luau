@@ -11,7 +11,10 @@
 		Kit:Get(name) -> instance             the same, not placed and without a parent
 		Kit:Drop(instance)                    gives it back; the next Put of that name uses it again
 		Kit:Soon({ world })                   these are next, the nearest first: Stack says it. Loads them ahead
-		Kit:Ready(names?, seconds?) -> bool   waits until these (or those of home) are here; false = some are still plain
+		Kit:Expect(names, seconds?) -> bool   these will be seen in a moment: asks for them, waits for nothing, and keeps them
+		                                      so long (HOLD). As often as you like, also every frame; true = all are here
+		Kit:Ready(names?, seconds?) -> bool   waits until these are here (without names: those of home, and all that is
+		                                      placed); false = some are still plain
 		Kit:Has(name)                         is there such a recipe?
 		Kit:Names(world?) -> { string }       all recipes, or those of one world
 		Kit:Watch(instance, fn) -> stop       fn() when a plain thing has become the real one (Life uses it)
@@ -24,10 +27,11 @@
 	A baked thing is a MeshPart at the full detail of its recipe; clones share the mesh, so 100 trees cost one.
 	Its craft's picture lies on it by itself: the smooth one everywhere, relief and shine only near the camera (Skins).
 
-	What is here: everything of HOME for good; the worlds of Soon, as many as fit; what is placed, always; anything else
-	until nobody has used it for KEEP seconds, or until the room is needed: the longest unused goes first. The world just
-	left goes last: it is still in sight below, and its things are put away and placed again while one looks at them.
-	The things of the systems in ALONE belong to no journey, they are asked for one by one when they are placed.
+	What is here: everything of HOME for good; the worlds of Soon, as many as fit; what is placed or expected, always;
+	anything else until nobody has used it for KEEP seconds, or until the room is needed: the longest unused goes first. The
+	world just left goes last: it is still in sight below, and its things are put away and placed again while one looks at
+	them. The things of the systems in ALONE belong to no journey, and those of MOMENTS are seen at home but not all the
+	time: both are asked for one by one, when they are placed or when somebody expects them.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -51,8 +55,19 @@ local SHELF = 24 -- idle ones kept of each thing
 local MEGABYTES = 64 -- of the 600 a small phone has: about 740,000 triangles
 local HOME = { toon = true, flight = true, birth = true } -- the ranch, everybody's flight, the night of the stars
 local ALONE = { Decor = true, Toys = true, Shop = true }
+local MOMENTS = { -- of these only what belongs to HOME: an egg of the Jelly Lagoon travels with its world
+	Band = true,
+	Eggs = true,
+	HeroStudio = true,
+	Milestones = true,
+	Rides = true,
+	Starbirth = true,
+	Together = true,
+}
 local LATE = { Worlds = 100 } -- eggs and far shapes of each world: in flight nobody sees them, so they come after all worlds
 local KEEP = 180 -- seconds without use until a thing goes
+local HOLD = 60 -- seconds an expected thing counts as used
+local CALM = 0.5 -- seconds nothing at home may be plain before Ready says so: it is built piece by piece
 local AT_A_TIME = 32 -- things asked for ahead with one question; a question for placed things takes twice as many
 local ON_THE_WAY = 20 -- no more is asked for ahead while so many have not arrived
 local JUST_LEFT = 1.5 -- the world just left makes room for the things of this world, not for those of the next ones
@@ -86,6 +101,7 @@ function Kit.new(kernel: Any)
 		_rank = {}, -- [world] = its place in that list
 		_left = nil, -- the world that was the nearest before this one
 		_back = {}, -- names the server may take away again
+		_held = {}, -- [entry] = until when somebody expects it
 		_due = {}, -- [entry] = asked for and not here
 		_dues = 0,
 		_megabytes = 0,
@@ -150,9 +166,10 @@ function Kit:_all(): Any
 		for _, entry in list :: { Any } do
 			entry.open = {}
 			entry.used = -math.huge
+			entry.single = ALONE[entry.system] or (MOMENTS[entry.system] and HOME[entry.world])
 			self._entries[entry.name] = entry
 			table.insert(self._order, entry.name)
-			if not ALONE[entry.system] then
+			if not entry.single then
 				local world = if HOME[entry.world] then "" else entry.world
 				self._groups[world] = self._groups[world] or {}
 				table.insert(self._groups[world], entry)
@@ -224,7 +241,8 @@ function Kit:_alone(entry: Any): boolean
 	return (self._nobody or entry.never) and game:IsLoaded()
 end
 
-function Kit:_want(entry: Any)
+-- early: nobody sees it yet, so it needs no plain version.
+function Kit:_want(entry: Any, early: boolean?)
 	entry.wanted = true
 	if entry.form or entry.failed then
 		return
@@ -235,7 +253,7 @@ function Kit:_want(entry: Any)
 			table.insert(self._urgent, entry)
 			self:_ask()
 		end
-		if entry.plain then
+		if entry.plain or early then
 			return
 		end
 	end
@@ -389,11 +407,18 @@ end
 
 -- ─── Letting go ─────────────────────────────────────────────────────────────────
 
--- Marks what stands somewhere as used now.
+-- Marks what stands somewhere, or will in a moment, as used now.
 function Kit:_look(): number
 	local now = os.clock()
 	for _, record in self._put do
 		record.entry.used = now
+	end
+	for entry, till in self._held do
+		if till > now then
+			entry.used = now
+		else
+			self._held[entry] = nil
+		end
 	end
 	return now
 end
@@ -432,7 +457,7 @@ function Kit:_room(megabytes: number, rank: number): boolean
 	for _, name in self._order do
 		local entry = self._entries[name]
 		if entry.form and entry.used < now then
-			local alone = ALONE[entry.system]
+			local alone = entry.single
 			local own = if alone then nil else self._rank[entry.world]
 			if own and LATE[entry.system] then
 				own += LATE[entry.system]
@@ -470,7 +495,7 @@ function Kit:_tidy()
 	for _, name in self._order do
 		local entry = self._entries[name]
 		if entry.form then
-			local ahead = not ALONE[entry.system] and (HOME[entry.world] or self._rank[entry.world])
+			local ahead = not entry.single and (HOME[entry.world] or self._rank[entry.world])
 			if not ahead and now - entry.used > KEEP then
 				self:_forget(entry)
 			end
@@ -901,6 +926,19 @@ function Kit:Plain(): number
 	return count
 end
 
+function Kit:Expect(names: any, seconds: number?): boolean
+	local till, here = os.clock() + (seconds or HOLD), true
+	for _, name in if type(names) == "string" then { names } else names do
+		local entry = self:_entry(name)
+		self._held[entry] = math.max(self._held[entry] or 0, till)
+		if not entry.form then
+			self:_want(entry, true)
+			here = false
+		end
+	end
+	return here
+end
+
 function Kit:Ready(names: any, seconds: number?): boolean
 	local list = {}
 	if names then
@@ -914,7 +952,8 @@ function Kit:Ready(names: any, seconds: number?): boolean
 	for _, entry in list do
 		self:_want(entry)
 	end
-	local till = os.clock() + (seconds or 10)
+	local till, since = os.clock() + (seconds or 10), os.clock()
+	local calm = if names then 0 else CALM
 	while true do
 		local real, open = true, false
 		for _, entry in list do
@@ -924,8 +963,20 @@ function Kit:Ready(names: any, seconds: number?): boolean
 				open = open or not entry.failed
 			end
 		end
-		if real or not open or os.clock() >= till then
-			return real
+		for _, record in if names then {} else self._put do -- also what was placed while this waits
+			if not record.entry.form then
+				real = false
+				open = open or not record.entry.failed
+			end
+		end
+		local now = os.clock()
+		if not real then
+			since = now
+			if not open or now >= till then
+				return false
+			end
+		elseif now - since >= calm or now >= till then
+			return true
 		end
 		task.wait(0.05)
 	end

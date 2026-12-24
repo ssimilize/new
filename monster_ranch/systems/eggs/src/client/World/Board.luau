@@ -33,6 +33,7 @@ local NEAR, FAR = 45, 130 -- studs: from here on it rains; from there on nothing
 local PIXELS = 44 -- a stud
 local READ, LEAVE = 17, 20 -- studs from the camera: closer it shows everything, further away the large pictures
 local CLOUD = 0.62
+local SOON = 20 -- seconds before the sky changes its clouds are asked for
 local STIFF, LOOSE = 90, 3.4 -- of the springs
 
 -- The storms of a sky from the lowest world to the highest.
@@ -137,6 +138,17 @@ local function peek(value: Any): Any
 	return Live.Untrack(function()
 		return value()
 	end)
+end
+
+-- The clouds of the next sky, and for whoever stands before it and may turn the sun, of all it can show.
+function Board:_soon()
+	local names = {}
+	for slot = 2, if peek(self._close) then SLOTS + 1 elseif peek(self._left) < SOON then 2 else 1 do
+		for _, storm in storms(peek(self._list)[slot].sky) do
+			table.insert(names, "toon/cloud_" .. storm.coat)
+		end
+	end
+	self._ctx.World.Kit:Expect(names)
 end
 
 -- The clouds on the springs become those of the chosen sky.
@@ -402,6 +414,7 @@ function Board:Step(dt: number)
 		local camera = workspace.CurrentCamera
 		self._far = if camera then (camera.CFrame.Position - self._at.Position).Magnitude else 0
 		self._close(self._far < (if peek(self._close) then LEAVE else READ))
+		self:_soon()
 		for index, spring in self._springs do
 			local loop = self._loops[index]
 			if self._far < NEAR and not loop and spring.coat then

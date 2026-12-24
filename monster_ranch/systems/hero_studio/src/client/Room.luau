@@ -28,6 +28,7 @@ local Portrait = require(script.Parent.Portrait)
 
 local HOME = CFrame.new(-5200, 900, 5200)
 local STAND = CFrame.new(0, 0.58, 4.6) -- on the tongue
+local AWAY = CFrame.new(0, -5000, 0) -- until the tongue is there
 local LENS = 34
 local TAN = math.tan(math.rad(LENS / 2))
 
@@ -250,7 +251,7 @@ function Room:Step(dt: number)
 			else eye.CFrame.Position
 	)
 	local hero = self.Hero
-	hero:Place(HOME * STAND * FRONT * CFrame.Angles(0, self.yaw, 0))
+	hero:Place(if self.gulp.Late then AWAY else HOME * STAND * FRONT * CFrame.Angles(0, self.yaw, 0))
 	local camera = workspace.CurrentCamera
 	if camera and math.cos(self.yaw) > 0.2 then
 		hero:LookAt(camera.CFrame.Position)
@@ -293,7 +294,7 @@ end
 local THINGS = table.clone(Gulp.THINGS)
 table.insert(THINGS, "toon/studio_parcel")
 function Room.ready(ctx: any): boolean
-	return ctx.World.Kit:Ready(THINGS, 0)
+	return ctx.World.Kit:Expect(THINGS)
 end
 
 function Room.open(ctx: any, dress: any): any

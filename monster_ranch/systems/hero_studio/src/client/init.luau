@@ -120,12 +120,6 @@ function HeroStudio.Init(context)
 		end
 	end, { name = "Studio" })
 	ctx.Bin:Add(Hud(ctx))
-	-- Gulp is made while nobody waits for it: a little after she is at home.
-	task.delay(8, function()
-		if ctx.UI.Hud.Now() == "ranch" then
-			Room.ready(ctx)
-		end
-	end)
 	Sky.start(ctx)
 	-- What others give (a milestone, a season, a finished set) says so itself. The studio and the parcel show their own.
 	ctx.Net:On("Got", function(news)

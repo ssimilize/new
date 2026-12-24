@@ -24,13 +24,14 @@ local Words = require(script.Words)
 local Milestones = { Name = "Milestones", Screens = { "Book" } }
 
 local LOOK = 0.7 -- seconds between looks at the neighbours
+local PATIENCE = 3 -- seconds a new medal waits for its thing, at most
 
 local ctx: any
 local mine: any
 local others: { [string]: any } = {}
 local shown: { [string]: number }? = nil -- what lies on the shelf already
 local fresh = Live.Value(false)
-local calm, since = 0, 0
+local calm, since, late = 0, 0, 0
 local step5 = false -- a step after the opening is going on
 
 local function got(): { [string]: number }
@@ -48,20 +49,28 @@ local function quiet(): boolean
 		and not (Flight and Flight:Busy())
 end
 
-local function news()
+local function news(dt: number)
 	local now = got()
 	local before = shown :: any
 	local list = {}
+	local things = { "toon/mile_frame", "toon/mile_pennant" }
 	for _, family in Medals.List do
 		for _, ladder in family.ladders do
 			for step = (before[ladder.stat] or 0) + 1, now[ladder.stat] or 0 do
 				table.insert(list, { ladder = ladder, step = step })
+				table.insert(things, "toon/mile_cup_" .. family.id)
 			end
 		end
 	end
 	if #list == 0 then
 		return
 	end
+	-- What nobody has won yet is not on this phone: it is asked for now, and falls when it is here.
+	late += dt
+	if not ctx.World.Kit:Expect(things) and late < PATIENCE then
+		return
+	end
+	late = 0
 	shown = table.clone(now)
 	mine:Cups(Rules.cups(now))
 	mine:Got(now)
@@ -124,7 +133,7 @@ local function step(dt: number)
 	end
 	calm = if quiet() then calm + dt else 0
 	if calm > Config.SETTLE and mine:Ready() then
-		news()
+		news(dt)
 	end
 	since += dt
 	if since > LOOK then

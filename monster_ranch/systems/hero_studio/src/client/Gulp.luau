@@ -1,15 +1,19 @@
 --[[
 	Gulp: the wardrobe that eats what one takes off, with its round stage. It breathes with the beat, blinks and looks at people.
-	In the studio (Room) and on the plaza (Show).
+	In the studio (Room) and on the plaza (Show). It is on this phone only when somebody will see it: what is not here yet is
+	waited for, and then all of it comes at once with a hop, never plain.
 
 		local gulp = Gulp.new(ctx, home, parent)     home = the middle of the stage; it looks along +z
 		gulp:Step(dt, point)                         every frame; point = what it looks at
 		gulp:Bite()  gulp:Spit()  gulp:Love()        snaps, throws out, is charmed
+		gulp.Late                                    seconds it may still take to come, nil = it is there
 		gulp:Destroy()
 ]]
 
 local BACK = CFrame.new(0, 0, -4.4)
 local FRONT = CFrame.Angles(0, math.pi, 0)
+local AWAY = CFrame.new(0, -5000, 0)
+local PATIENCE = 3 -- seconds; then it is shown as it is
 local exp, sin, rad = math.exp, math.sin, math.rad
 
 local Gulp = {}
@@ -41,9 +45,12 @@ function Gulp.new(ctx: any, home: CFrame, parent: any, bare: boolean?): any
 		hopWay = 0,
 		blink = 2,
 		things = {},
+		names = {},
+		Late = PATIENCE,
 	}, Gulp)
 	local function put(key: string, name: string)
-		self.things[key] = ctx.World.Kit:Put(name, home, { parent = parent, shadow = false })
+		self.things[key] = ctx.World.Kit:Put(name, AWAY, { parent = parent, shadow = false })
+		table.insert(self.names, name)
 	end
 	if not bare then
 		put("stage", "toon/studio_stage")
@@ -80,6 +87,19 @@ function Gulp:Love()
 end
 
 function Gulp:Step(dt: number, look: Vector3)
+	if self.Late then
+		self.Late -= dt
+		if self.Late > 0 and not self.ctx.World.Kit:Expect(self.names) then
+			return
+		end
+		if self.Late < PATIENCE then
+			self.hopWay = 9
+		end
+		self.Late = nil
+		if self.things.stage then
+			self.things.stage:PivotTo(self.Home)
+		end
+	end
 	self.time += dt
 	local things, time = self.things, self.time
 	local beat = self.ctx.Stage.Beat()

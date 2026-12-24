@@ -20,6 +20,13 @@ local Spots = require(shared.Spots)
 
 local Gulp = require(script.Parent.Gulp)
 
+local THINGS = { "toon/show_round", "toon/show_lamp", "toon/show_heart" }
+for _, name in Gulp.THINGS do
+	if name ~= "toon/studio_stage" then
+		table.insert(THINGS, name)
+	end
+end
+local EARLY = 40 -- studs before it is seen it is asked for
 local STAND = CFrame.new(0, 0.95, 9) -- on the round stage
 local LAMP = 15 -- studs over her feet
 local LENS, FAR, LOW, EYES = 36, 14.8, 1.4, 2.75 -- degrees; studs away; how high the camera stands and what it looks at
@@ -489,6 +496,9 @@ function Show.start(ctx: any): () -> ()
 			local by = if root then (root.Position - Spots.STAGE.Position).Magnitude else math.huge
 			local stage = ctx.Store:Get("global.HeroStudio.stage")
 			far = math.min(far, by)
+			if far < Spots.SEEN + EARLY then
+				ctx.World.Kit:Expect(THINGS)
+			end
 			if far > Spots.SEEN then
 				if gulp then
 					clear()

@@ -11,13 +11,15 @@ local shared = ReplicatedStorage.Systems.HeroStudio
 local Config = require(shared.Config)
 local Rules = require(shared.Rules)
 
+local Room = require(script.Parent.Room)
+
 local THING = "toon/studio_parcel"
 local OUT, IN = 0.55, 1.15 -- seconds: out of the ring, into her arms
 
 local Sky = {}
 
 function Sky.start(ctx: any)
-	local due = false
+	local due, got = false, false
 	local parcel: any = nil
 
 	local function stop()
@@ -49,7 +51,7 @@ function Sky.start(ctx: any)
 			and Config.THROWS[plan.by] == true
 			and Rules.parcel(save, ctx:Now() // 86400, highest) ~= nil
 		if due then
-			ctx.World.Kit:Ready({ THING }, 0)
+			ctx.World.Kit:Expect(THING, 120)
 		end
 	end)
 	ctx.Cue:Subscribe("Flight.Ring", function(ring)
@@ -61,6 +63,10 @@ function Sky.start(ctx: any)
 	ctx.Cue:Subscribe("Flight.Ended", function()
 		due = false
 		stop()
+		if got then
+			got = false
+			Room.ready(ctx) -- she will want to open it
+		end
 	end)
 
 	ctx:OnStep(function(dt)
@@ -76,6 +82,7 @@ function Sky.start(ctx: any)
 		local time = parcel.time
 		local her = now.frame * CFrame.new(now.x, now.y, 0.5)
 		if time > IN then
+			got = true
 			ctx.Stage.Fx:Burst("rare", her.Position, { size = 0.8 })
 			ctx.Stage.Sound:Play("unlock")
 			ctx.Stage.Buzz("medium")

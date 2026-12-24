@@ -54,6 +54,15 @@ local function peek(fn: () -> Any): Any
 	return Live.Untrack(fn)
 end
 
+-- Her picture, and what brings the newborn down: asked for when she stands up, they are here long before the burst.
+local SOON = 90
+local function expect(line: string, seconds: number)
+	ctx.World.Kit:Expect(
+		{ "birth/" .. line, "birth/spark", "birth/egg", "birth/egg_cup", "birth/egg_top" },
+		seconds
+	)
+end
+
 local function sky(): Any
 	local own = ctx.Store:Get("profile.Starbirth")
 	return type(own) == "table" and own.sky or {}
@@ -248,6 +257,7 @@ function Starbirth:Go(line: string): boolean
 	end
 	local one: Any = { line = line, id = next.id, slot = if first then first.slot else count + 1 }
 	show = one
+	expect(line, SOON)
 	running(true)
 	Seesaw:Expect(big)
 	skies:Hold(key, line)
@@ -344,6 +354,9 @@ local function hear()
 	ctx.Net:On("Begun", function(payload)
 		if type(payload) == "table" and payload.user ~= ctx.Player.UserId then
 			begun[payload.user] = os.clock() + (payload.last or 0)
+			if Lines.ById[payload.line] then
+				ctx.World.Kit:Expect({ "birth/" .. payload.line, "birth/spark" }, (payload.last or 0) + SOON)
+			end
 			local name = theirKey(payload.user)
 			if name and skies then
 				skies:Hold(name, payload.line)

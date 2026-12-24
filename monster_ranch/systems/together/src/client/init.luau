@@ -45,6 +45,7 @@ local plaza: any, bubble: any, mates: any, gather: any, weekly: any, visit: any,
 local circle: any, tower: any, catch: any, wall: any -- for those who wait
 local rings: { number } = {}
 local sideAt = 0
+local SOON = { "toon/plaza_balloon", "toon/plaza_heart" } -- comes out where one plays
 local looked = 0
 
 -- What the HUD and the screen read.
@@ -175,6 +176,13 @@ local function look()
 	put(live.Company, company)
 	local home = world.plot:PointToObjectSpace(feet)
 	put(live.Plaza, (Spots.PLAZA:PointToObjectSpace(feet) - Vector3.new(0, 0, 10)).Magnitude < 75)
+	-- Somebody is by: a hand may go up. On the plaza a game may begin.
+	if company then
+		ctx.World.Kit:Expect("toon/five_glove")
+	end
+	if peek(live.Plaza) then
+		ctx.World.Kit:Expect(SOON)
+	end
 	put(live.Away, math.abs(home.X) > 70 or math.abs(home.Z) > 70)
 end
 

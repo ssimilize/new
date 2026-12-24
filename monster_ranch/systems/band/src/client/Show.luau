@@ -45,7 +45,6 @@ function Show.new(world: any, notes: any)
 	local options = { parent = world.folder, shadow = true }
 	self.stage = Kit:Put("toon/band_stage", Spots.STAGE, options)
 	self.flower = Kit:Put("toon/band_flower", Spots.STAGE * FLOWER, options)
-	self.stick = Kit:Put("toon/band_stick", AWAY, { parent = world.folder, shadow = false, scale = 0.62 })
 	for _, part in Config.PARTS do
 		self:_thing(part, EMPTY)
 	end
@@ -185,8 +184,13 @@ function Show:Stick(on: boolean, energy: number)
 	self.energy = energy
 	if on ~= self.stickOn then
 		self.stickOn = on
-		if not on then
-			self.stick:PivotTo(AWAY)
+		local Kit = self.world.ctx.World.Kit
+		if on then
+			self.stick =
+				Kit:Put("toon/band_stick", AWAY, { parent = self.world.folder, shadow = false, scale = 0.62 })
+		else
+			Kit:Drop(self.stick)
+			self.stick = nil
 		end
 	end
 end

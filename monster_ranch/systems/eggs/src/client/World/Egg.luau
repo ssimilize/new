@@ -11,6 +11,7 @@
 		egg:Shake(strength)     0 quiet, 1 just before it opens
 		egg:Kick(strength, side?)   egg:Hop(strength)   egg:Hiccup()   egg:Touch(from: Vector3)
 		egg:Destroy()
+		Egg.expect(ctx, "toon", coat?)     it opens soon: cracks, halves, paws and the coat it may get are asked for
 		egg.Studs egg.Scale egg.World egg.Size egg.Coat egg.Tint egg.Host (a part in its middle, for effects and fingers)
 ]]
 
@@ -53,6 +54,26 @@ local LOOPS = {
 local BANDS = { from = -1.42, tall = 0.74, least = 0.035, flare = 0.55 }
 
 local rng = Rng.new()
+
+local OPENS = {
+	"toon/egg_crack1",
+	"toon/egg_crack2",
+	"toon/egg_crack3",
+	"toon/egg_rays",
+	"toon/egg_eye",
+	"toon/egg_paw_lit",
+}
+local LONG = 90 -- seconds: down from the sky, into the cradle and three taps
+function Egg.expect(ctx: Any, world: string, coat: string?)
+	local names = table.clone(OPENS)
+	for _, part in { "/egg_top", "/egg_cup", "/egg_paw" } do
+		table.insert(names, world .. part)
+	end
+	if coat then
+		table.insert(names, "toon/egg_" .. coat)
+	end
+	ctx.World.Kit:Expect(names, LONG)
+end
 
 function Egg.new(ctx: Any, world: string, size: number)
 	local scale = Egg.SCALES[size]

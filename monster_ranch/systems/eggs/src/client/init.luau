@@ -54,7 +54,13 @@ end
 -- One of the four sizes by hand: for the book, the show and pictures.
 function Eggs:Make(nest: number, size: number): Any
 	nest = math.clamp(nest, 1, #Worlds.List)
-	local egg = track(Egg.new(ctx, Worlds.List[nest].id, math.clamp(size, 1, 4)))
+	local world = Worlds.List[nest].id
+	local egg = track(Egg.new(ctx, world, math.clamp(size, 1, 4)))
+	Egg.expect(ctx, world)
+	local coat = Weather.sky(ctx:Now())[nest]
+	if coat then
+		ctx.World.Kit:Expect("toon/cloud_" .. coat) -- the way down may lead through this weather
+	end
 	-- As it is now: this egg was drawn before anybody moves in or leaves a print.
 	local pets, prints
 	Live.Untrack(function()
@@ -95,6 +101,7 @@ end
 -- The weather beside the way down.
 function Eggs:Cell(coat: string, radius: number): Any
 	local cell = Cell.new(ctx, coat, radius)
+	ctx.World.Kit:Expect("toon/egg_" .. coat)
 	cells[cell] = true
 	cell.Gone = function()
 		cells[cell] = nil
@@ -251,6 +258,10 @@ function Eggs.Start()
 			ctx.Cue:Publish("WeatherChanged", table.clone(sky))
 		end
 	end, { name = "Weather", hz = 1 })
+	-- The nests of the ladder at the top; the eggs of the other worlds are on the way there.
+	ctx.Cue:Subscribe("Flight.Began", function()
+		ctx.World.Kit:Expect({ "toon/egg_basket", "toon/egg" }, 90)
+	end)
 	ctx.Store:WhenReady(function()
 		arrive(Sky.plot(ctx.Store:Get("session.Ranch.plot") or 1))
 	end)

@@ -65,7 +65,11 @@ local function look()
 	end
 	put(live.Pet, pet)
 	put(live.Friend, if busy then nil else (others:Near(feet)))
-	put(live.Sign, not busy and races.run == nil and (world.plot * Spots.SIGN - feet).Magnitude < 16)
+	local sign = not busy and races.run == nil and (world.plot * Spots.SIGN - feet).Magnitude < 16
+	put(live.Sign, sign)
+	if sign then
+		ctx.World.Kit:Expect("toon/ride_flag") -- the course stands the moment I say go
+	end
 end
 
 -- Whoever is close: a friend first, there is not always one.
