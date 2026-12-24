@@ -15,7 +15,8 @@ return function(t)
 
 	local function world(team)
 		team = team or TEAM
-		local where, taken, notes = {}, {}, { memories = {}, offers = {}, trust = {}, joined = {}, sewn = {} }
+		local where, taken, notes =
+			{}, {}, { memories = {}, offers = {}, trust = {}, joined = {}, sewn = {}, site = {} }
 		local out = {}
 		local h
 		local Friends = {}
@@ -83,6 +84,11 @@ return function(t)
 				Friends = Friends,
 				Mount = Mount,
 				Wild = {},
+				Home = {
+					Site = function(_, player)
+						return notes.site[player] or false
+					end,
+				},
 				Story = {
 					Sewn = function(_, _, land, piece)
 						return notes.sewn[land .. " " .. piece] == true
@@ -366,6 +372,47 @@ return function(t)
 			expect(w.h:Call(q, "Dreams.Begin", IDS).dream ~= nil).toBe(true)
 			Opening.pretend(nil)
 		end)
+
+		it(
+			"dreams the dream of the week at home, the same for everybody, and tells friends how deep",
+			function()
+				local w = world()
+				local Weekly, Calendar = shared("Weekly"), t.Content("Calendar")
+				local p, q = w.join(9), w.join(9)
+				local ids = { ids = IDS.ids, week = true }
+				w.notes.site[p] = { x = 900, z = 0 }
+				w.h:Call(p, "Dreams.Begin", ids)
+				expect(w.row(p).week).toBe(false) -- not at home: her own
+				w.h:Call(p, "Dreams.Wake")
+				w.h:Advance(3)
+				w.notes.site[p], w.notes.site[q] = { x = 0, z = 0 }, { x = 0, z = 0 }
+				local id = w.h:Call(p, "Dreams.Begin", ids).dream
+				w.h:Call(q, "Dreams.Begin", ids)
+				local a, b, week = w.row(p), w.row(q), Calendar.week(w.h.adapters.Clock.Unix())
+				expect(a.week).toBe(week)
+				for _, key in { "seed", "place", "trouble", "wish", "first", "allows", "kit" } do
+					expect(a[key]).toEqual(b[key])
+				end
+				expect(a.floor).toBe(1)
+				expect(Weekly.of(week).seed).toBe(a.seed)
+				w.solve(p)
+				w.h:Advance(40)
+				w.door(p, 0)
+				w.h:Call(p, "Dreams.Reach", { dream = id, floor = 2, door = 0 })
+				w.h:Call(p, "Dreams.Wake")
+				local save = w.h:Section(p, "Dreams")
+				expect(save.week).toEqual({ id = week, depth = 1 })
+				expect(save.depth).toBe(0) -- her own dreams begin where they did
+				expect(w.h.adapters.boards[Weekly.board(week)][p.UserId]).toBe(1)
+				-- A stranger sees nothing of it, a friend does; also when she has gone.
+				expect(#w.h:Call(q, "Dreams.Lamps").lamps).toBe(0)
+				local r = w.join(0)
+				w.h.adapters.friends[r.UserId] = { [p.UserId] = true }
+				local user = p.UserId
+				w.h:Leave(p)
+				expect(w.h:Call(r, "Dreams.Lamps").lamps).toEqual({ { user = user, depth = 1 } })
+			end
+		)
 
 		it("lets in only who stands at the bubble, and leaves the sleepers to their friend", function()
 			local w = world()

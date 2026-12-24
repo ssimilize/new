@@ -6,7 +6,13 @@ return function(T, _Content)
 	return {
 		Actions = {
 			-- Who falls asleep: the first brings the place, the second the trouble, the third the wish -> { dream }
-			Begin = { args = T.struct({ ids = T.array(T.id, 3, 1) }), rate = 0.5 },
+			-- week = true on my own ranch: the dream of the week, if my team can ride it, else my own
+			Begin = {
+				args = T.struct({ ids = T.array(T.id, 3, 1), week = T.optional(T.boolean) }),
+				rate = 0.5,
+			},
+			-- How deep my friends got in the dream of the week -> { lamps = { { user, depth } }, the deepest first }
+			Lamps = { args = T.none, rate = 0.5 },
 			-- Into a friend's dream
 			Enter = { args = T.struct({ dream = dream }), rate = 1 },
 			-- Through a door to the next floor; door = its size. After the last floor it wakes everybody
@@ -20,7 +26,7 @@ return function(T, _Content)
 		},
 		Events = {
 			"Act", -- { what, room?, user?, size? }: struck, woken, won, lost, found, wish: something the trouble, a room or the wish did
-			"Morning", -- { floors, wish = came true?, stars, gift = false | id, depth, record }: what one takes home
+			"Morning", -- { floors, wish = came true?, stars, gift = false | id, depth, record, week = was it the dream of the week? }: what one takes home
 		},
 		Topics = {
 			"Began", -- player, { dream, place, trouble, wish }

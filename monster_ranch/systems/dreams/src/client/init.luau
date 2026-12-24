@@ -3,7 +3,8 @@
 	happened in it from the server (global.Dreams.open); this puts it before one's feet and tells riding what one stands on.
 
 	  Dreams:Now() -> row | nil              the dream I am in, as the server says it
-	  Dreams:Fall(ids)                       these friends fall asleep, the first brings the place; says why not with a toast
+	  Dreams:Fall(ids, week?)                these friends fall asleep, the first brings the place; says why not with a toast.
+	                                         week = true, on my own ranch: into the dream of the week
 	  Dreams:Enter(id)                       into a friend's dream
 	  Dreams:Call(monster)                   a sleeper lends its power
 	  Dreams:Wake()
@@ -106,7 +107,7 @@ local function open(row: any)
 		z = z,
 		slot = row.slot,
 		wish = Wishes.ById[row.wish],
-		last = row.floor == Make.last(row.first),
+		last = row.floor == Make.last(row.first, row.week),
 		past = past,
 	})
 	now = {
@@ -321,8 +322,8 @@ local function ask(action: string, payload: any)
 	end)
 end
 
-function Dreams:Fall(ids: { string })
-	ask("Begin", { ids = ids })
+function Dreams:Fall(ids: { string }, week: boolean?)
+	ask("Begin", { ids = ids, week = week or nil })
 end
 
 function Dreams:Enter(id: string)
@@ -371,8 +372,8 @@ end
 function Dreams.Start()
 	lids = Lids.new(ctx)
 	bed = Bed.new(ctx, {
-		fall = function(ids)
-			Dreams:Fall(ids)
+		fall = function(ids, week)
+			Dreams:Fall(ids, week)
 		end,
 		enter = function(id)
 			Dreams:Enter(id)

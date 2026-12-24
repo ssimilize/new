@@ -18,6 +18,22 @@ return {
 	STARS = 110,
 	BEHIND = 3, -- next time she may start so many floors above her record
 
+	-- The dream of the week (shared/Weekly): on her own ranch, for everybody the same.
+	WEEK = {
+		lights = 4,
+		holds = { 2, 1, 1 }, -- how large three of hers must be able to be, the largest first
+		sizes = { 2, 1, 0 }, -- of the three who sleep
+		long = 80, -- seconds of the first floor,
+		less = 4, -- of each further one so many fewer,
+		least = 24, -- down to this
+		last = 99,
+		near = 64, -- studs from the middle of her ranch
+		lamps = 3,
+		friends = 200, -- so many of her friends are asked for,
+		top = 100, -- among the deepest of the week
+		keep = 300, -- seconds until they are asked for again
+	},
+
 	CALLS = { 8, 6, 4, 2 }, -- how often a sleeper lends its power, by its size
 	CALL = 3, -- seconds
 	USERS = 4,

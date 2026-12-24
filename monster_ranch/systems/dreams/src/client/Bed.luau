@@ -1,8 +1,9 @@
 --[[
 	Bed: the way in. Stand still among your friends and they get sleepy: after a while the moon hangs over your head, a tap, and they fall
 	asleep in a heap. The bubble of their dream stands there as long as they sleep; whoever else comes by can jump in.
+	On my own ranch it is the dream of the week, a star instead of the moon, and around the heap stand the lamps of my friends (World/Lamps).
 
-	  Bed.new(ctx, { fall = fn(ids), enter = fn(id) }) -> bed
+	  Bed.new(ctx, { fall = fn(ids, week), enter = fn(id) }) -> bed
 	  bed:Step(dt, dreaming)      dreaming = am I in a dream?
 	  bed:Sync(open)              global.Dreams.open: a bubble for every dream near (row.bed = { x, y, z })
 ]]
@@ -10,6 +11,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Opening = require(ReplicatedStorage.Content.Opening)
+local Config = require(ReplicatedStorage.Systems.Dreams.Config)
+local Lamps = require(script.Parent.World.Lamps)
 
 local Bed = {}
 Bed.__index = Bed
@@ -30,6 +33,7 @@ function Bed.new(ctx: any, doors: any): any
 		_offer = nil,
 		_bubbles = {}, -- [dream id] = { part, at, stop }
 		_t = 0,
+		_lamps = Lamps.new(ctx),
 	}, Bed)
 	ctx.Bin:Add(function()
 		self:_awake()
@@ -44,7 +48,34 @@ function Bed:_awake()
 	if self._offer then
 		self._offer()
 		self._offer = nil
+		self._lamps:Clear()
 	end
+end
+
+-- Am I at home, with three who could ride it?
+function Bed:_week(here: Vector3, team: { string }): boolean
+	local Home = self._ctx:Get("Home")
+	local site = Home and Home:Mine()
+	return site ~= nil
+		and site ~= false
+		and #team >= #Config.WEEK.holds
+		and (site.x - here.X) ^ 2 + (site.z - here.Z) ^ 2 <= Config.WEEK.near ^ 2
+end
+
+function Bed:_ask(here: Vector3)
+	local ctx = self._ctx
+	task.spawn(function()
+		local ok, got = ctx.Net:Request("Lamps")
+		if not ok or not self._offer then
+			return
+		end
+		local rows = got.lamps
+		local mine = ctx.Store:Get("profile.Dreams.week")
+		if mine and mine.id == Calendar.week(ctx:Now()) then
+			table.insert(rows, #rows // 2 + 1, { user = ctx.Player.UserId, depth = mine.depth })
+		end
+		self._lamps:Show(rows, here)
+	end)
 end
 
 function Bed:_burst(id: string)
@@ -89,6 +120,7 @@ end
 function Bed:Step(dt: number, dreaming: boolean)
 	local ctx = self._ctx
 	self._t += dt
+	self._lamps:Step(dt)
 	local Mount, Hud = ctx:Get("Mount"), ctx:Get("Hud")
 	if not Mount then
 		return
@@ -148,8 +180,9 @@ function Bed:Step(dt: number, dreaming: boolean)
 			pal:Do("yawn")
 		end
 	end
+	local week = self:_week(here, team)
 	self._offer = Hud:Offer("dream", {
-		icon = "moon",
+		icon = if week then "star" else "moon",
 		x = here.X,
 		y = here.Y,
 		z = here.Z,
@@ -157,9 +190,12 @@ function Bed:Step(dt: number, dreaming: boolean)
 		reach = 12,
 		order = -5, -- whatever else is here comes first
 		fn = function()
-			self._doors.fall(Friends:Team())
+			self._doors.fall(Friends:Team(), week)
 		end,
 	})
+	if week then
+		self:_ask(here)
+	end
 end
 
 return Bed

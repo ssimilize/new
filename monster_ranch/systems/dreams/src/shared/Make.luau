@@ -179,7 +179,10 @@ function Make.floor(dream: any, floor: number, door: number?): any
 end
 
 -- On which floor they all wake up.
-function Make.last(first: number): number
+function Make.last(first: number, week: any?): number
+	if week then
+		return Config.WEEK.last -- one goes on as long as they sleep
+	end
 	return first + (if first + Config.FLOORS - 1 >= Config.LONG_FROM then Config.LONG else Config.FLOORS) - 1
 end
 

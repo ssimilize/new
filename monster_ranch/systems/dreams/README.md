@@ -132,6 +132,12 @@ back when a room is done, so rooms do not hang together; calls do not come back,
   the bubble of somebody else she may jump from the first day, and what she finds is hers.
 - **The first dream of a real day sews a quarter of a heart** (NUMBERS.md 20.13) at the patch of the land where she had lain down, or jumped in: only a dream that came
   to a door, four a land. A land whose four are sewn does not use the day up.
+- **The dream of the week** (NUMBERS.md 13.9, `shared/Weekly`) is dreamed on one's own ranch: stand still there with three friends and a star hangs over your head
+  instead of the moon. No other place, no menu. Seed, sleepers (their powers and calls), kit (four lights, a house and two horses) and floors are the same for all;
+  who cannot bring that team dreams an ordinary dream. It begins on floor 1 and has no end: the first floor has 80 s, each further one 4 s less, down to 24; after that
+  a sleeper loses a call every 15 s. The small thing in the side room is a blanket: one call back. It pays the floor numbers of that day like any dream and nothing on top.
+- **Lamps:** the three deepest friends of the week and I stand around the heap as night lamps, taller the deeper. Known are friends on this server and those among
+  the first hundred of the week; for all others the adapter would need to look up single players (asked of the lead).
 - The sleepers may be the ones you ride in the dream: one dreams of oneself. Nobody has to own four monsters.
 - There is no clock that throws you out. After 90 seconds the sky gets restless, and every 15 seconds a sleeper loses one call; when none is left, all wake up.
 - Whoever falls out at the bottom falls in again at the top, at the last hem. That costs four seconds and is the best view of the floor.

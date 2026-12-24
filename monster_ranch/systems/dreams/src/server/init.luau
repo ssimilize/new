@@ -3,9 +3,10 @@
 	done (shared/Judge), lets the trouble act on sizes, and pays when somebody wakes. The floors themselves come from the seed on every device.
 
 	Save      depth = deepest floor, seen = { [place] = true }, paid = { day, floors = { [f<n>] = true } }: a floor NUMBER pays once a real day
+	          week = { id = Calendar.week, depth } | nil: how deep she got in the dream of the week (shared/Weekly)
 	          sewed = real day on which a dream last sewed a quarter of a heart
 	Session   came = the real day she first came: content/Opening says when her own friends dream. In somebody else's dream she may come before
-	Global    open = { [d<n>] = { id, slot, seed, place, trouble, wish, first, floor, door = false | 0..3, allows, began, ends, users = { user id },
+	Global    open = { [d<n>] = { id, slot, seed, place, trouble, wish, week = false | n, first, floor, door = false | 0..3, allows, began, ends, users = { user id },
 	              kit = { lights, team = { { hold, stuff } } },               what the floor was made for (Make.floor)
 	              sleepers = { { id, user, line, stuff, coat, size, calls, past = { { kind, land, size } } } }, power = false | { id, till },
 	              done = { boolean }, gate = { boolean }, guard = 1.., grown = { 0..3: what the garden made of a toy }, found, wished,
@@ -29,12 +30,13 @@ local Past = require(Shared.Past)
 local Places = require(Shared.Places)
 local Solver = require(Shared.Solver)
 local Troubles = require(Shared.Troubles)
+local Weekly = require(Shared.Weekly)
 local Wishes = require(Shared.Wishes)
 
 local Dreams = {
 	Name = "Dreams",
 	Dependencies = { "Friends", "Big", "Mount", "Bag", "Hold", "Wild" },
-	OptionalDependencies = { "Story" },
+	OptionalDependencies = { "Story", "Home" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -52,6 +54,7 @@ local ctx, Friends, Big, Mount, Bag, Hold
 local inside: { [any]: string } = {} -- [player] = dream id
 local live: { [string]: any } = {} -- [dream id] = what only the server needs: { made, x, z, look, paid = { [user] = stars }, ... }
 local nextId = 0
+local asked: { [any]: any } = {} -- [player] = { week, till, friends, depth = { [user] = floor } }
 
 local function open(): { [string]: any }
 	return ctx:Global().open
@@ -113,6 +116,11 @@ local function weakest(row: any): any
 	return best or row.kit
 end
 
+-- The dream of the week is the same for everybody, whoever is in it.
+local function kitFor(row: any): any
+	return if row.week then Weekly.kit() else weakest(row)
+end
+
 -- Everybody in the dream and whoever they have put down, in studs of the slot.
 local function bodies(row: any): { any }
 	local list, at = {}, live[row.id]
@@ -157,7 +165,7 @@ end
 -- ─── Floors ─────────────────────────────────────────────────────────────────────────
 
 local function last(row: any): number
-	return Make.last(row.first)
+	return Make.last(row.first, row.week)
 end
 
 -- The things of a floor become what they were, their lights go home, and then nobody has ever heard of them.
@@ -178,7 +186,10 @@ end
 
 local function lay(row: any, floor: number, door: number | false)
 	local at = live[row.id]
-	row.floor, row.door, row.allows, row.kit = floor, door, Make.allows(floor), weakest(row)
+	row.floor, row.door, row.allows, row.kit = floor, door, Make.allows(floor), kitFor(row)
+	if row.week then
+		row.allows = math.min(row.allows, Config.WEEK.lights)
+	end
 	local made = Make.floor(row, floor, door or nil)
 	at.made, at.since, at.acts, at.turn, at.late = made, {}, 0, 0, 0
 	at.stage, at.last = 1, {}
@@ -188,7 +199,7 @@ local function lay(row: any, floor: number, door: number | false)
 		row.done[index], row.gate[index], row.grown[index] = false, false, 0
 	end
 	row.began = ctx:Exact()
-	row.ends = row.began + Config.FLOOR
+	row.ends = row.began + (if row.week then Weekly.seconds(floor) else Config.FLOOR)
 	dirty(row)
 	each(row, function(player)
 		put(row, player, made.start, 0, "dream")
@@ -219,10 +230,24 @@ local function wake(player: any, gone: boolean?)
 	local save = ctx:Section(player)
 	local floors = at.floors[player.UserId] or 0
 	local deep = if floors > 0 then row.floor - (if at.over then 0 else 1) else 0
-	local record = deep > (save.depth or 0)
+	local depth = save.depth or 0
+	if row.week then
+		depth = if save.week and save.week.id == row.week then save.week.depth else 0
+	end
+	local record = deep > depth
 	if record then
-		save.depth = deep
-		ctx:Dirty(player, "depth")
+		depth = deep
+		if row.week then
+			save.week = { id = row.week, depth = deep }
+			ctx:Dirty(player, "week")
+			local board, user = Weekly.board(row.week), player.UserId
+			ctx.Services.Spawn(function()
+				ctx.Services.Leaderboards.Submit(board, user, deep)
+			end)
+		else
+			save.depth = deep
+			ctx:Dirty(player, "depth")
+		end
 	end
 	local gift: string | false = false
 	if row.wished and floors > 0 then
@@ -249,7 +274,8 @@ local function wake(player: any, gone: boolean?)
 			wish = row.wished,
 			stars = at.paid[player.UserId] or 0,
 			gift = gift,
-			depth = save.depth,
+			depth = depth,
+			week = row.week ~= false,
 			record = record,
 		})
 		-- Who was woken kindly lies at her feet (content/Ways, dreamer).
@@ -261,7 +287,7 @@ local function wake(player: any, gone: boolean?)
 		close(row)
 	elseif index then
 		-- Those who are left get a floor they can do: what is too much for them falls over by itself.
-		local kit = weakest(row)
+		local kit = kitFor(row)
 		kit.lights = math.min(kit.lights, row.allows)
 		for number, room in at.made.rooms do
 			if not row.done[number] and #Solver.ways(room, at.made.troubles, kit) == 0 then
@@ -470,6 +496,20 @@ local function pay(row: any, at: any)
 	end)
 end
 
+-- In the dream of the week what lies in the side room is a blanket: whoever is nearest to waking sleeps for one call more.
+local function deeper(row: any)
+	local least
+	for _, sleeper in row.sleepers do
+		if sleeper.calls < Config.CALLS[sleeper.size + 1] and (not least or sleeper.calls < least.calls) then
+			least = sleeper
+		end
+	end
+	if least then
+		least.calls += 1
+		dirty(row, "sleepers")
+	end
+end
+
 local function look(row: any)
 	local at, now = live[row.id], ctx:Exact()
 	local made, list = at.made, bodies(row)
@@ -601,6 +641,9 @@ local function look(row: any)
 				at.hid = true
 				row.found += 1
 				dirty(row, "found")
+				if row.week then
+					deeper(row)
+				end
 				tell(row, { what = "found", user = body.user })
 				break
 			end
@@ -697,6 +740,55 @@ sew = function(player: any, back: any)
 	end
 end
 
+-- On her own ranch, and with a team that can ride it.
+local function weekly(player: any): number?
+	local Home, where = ctx:GetSystem("Home"), Mount:Where(player)
+	local site = Home and Home:Site(player)
+	if
+		not site
+		or not where
+		or (site.x - where.x) ^ 2 + (site.z - where.z) ^ 2 > Config.WEEK.near ^ 2
+		or not Weekly.fits(kitOf(player))
+	then
+		return nil
+	end
+	return Calendar.week(ctx:Now())
+end
+
+-- The deepest of her friends this week: whoever is here, and whoever stands among the first of all.
+local function lamps(player: any): any
+	local week, now = Calendar.week(ctx:Now()), ctx:Now()
+	local known = asked[player]
+	if not known or known.week ~= week or known.till < now then
+		known = { week = week, till = now + Config.WEEK.keep, depth = {} }
+		asked[player] = known
+		local friends = {}
+		for _, user in ctx.Services.Players.FriendsOf(player.UserId, Config.WEEK.friends) do
+			friends[user] = true
+		end
+		known.friends = friends
+		for _, row in ctx.Services.Leaderboards.Top(Weekly.board(week), Config.WEEK.top) or {} do
+			if friends[row.userId] then
+				known.depth[row.userId] = row.value
+			end
+		end
+	end
+	local list = {}
+	for _, other in ctx:Players() do
+		local save = known.friends and known.friends[other.UserId] and ctx:Section(other)
+		if save and save.week and save.week.id == week then
+			known.depth[other.UserId] = save.week.depth
+		end
+	end
+	for user, depth in known.depth do
+		table.insert(list, { user = user, depth = depth })
+	end
+	table.sort(list, function(a, b)
+		return if a.depth == b.depth then a.user < b.user else a.depth > b.depth
+	end)
+	return { lamps = table.move(list, 1, math.min(#list, Config.WEEK.lamps), 1, {}) }
+end
+
 local function begin(player: any, args: any): any
 	if inside[player] then
 		ctx:Fail("You are dreaming already.")
@@ -736,6 +828,23 @@ local function begin(player: any, args: any): any
 	if not slot then
 		ctx:Fail("Everybody is dreaming just now. Try again in a minute.")
 	end
+	local week, dream = args.week and weekly(player) or false, nil
+	if week then
+		dream = Weekly.of(week)
+		sleepers = {}
+		for index, one in dream.sleepers do
+			sleepers[index] = {
+				id = "w" .. index,
+				user = player.UserId,
+				line = one.line,
+				stuff = one.stuff,
+				coat = false,
+				size = one.size,
+				calls = Config.CALLS[one.size + 1],
+				past = {},
+			}
+		end
+	end
 	-- One or two sleepers dream the rest as well.
 	local first, second, third = sleepers[1], sleepers[2] or sleepers[1], sleepers[3] or sleepers[1]
 	local x, z = Config.slot(slot)
@@ -747,17 +856,23 @@ local function begin(player: any, args: any): any
 		slot = slot,
 		seed = ctx.Rng:Int(1, 2 ^ 31 - 1),
 		place = Places.of(first.line).id,
-		trouble = Friends:Get(player, second.id) and Troubles.ById[Dreams.Trick(second.line)].id,
+		trouble = Troubles.ById[Dreams.Trick(second.line)].id,
 		wish = Wishes.of(third.line).id,
-		first = math.max(1, (ctx:Section(player).depth or 0) - (Config.FLOORS - Config.BEHIND)),
+		week = week,
+		first = if week
+			then 1
+			else math.max(1, (ctx:Section(player).depth or 0) - (Config.FLOORS - Config.BEHIND)),
 		users = {},
 		sleepers = sleepers,
 		power = false,
 		found = 0,
 		wished = false,
 		bed = bed and { x = bed.x, y = bed.y, z = bed.z } or false,
-		kit = kitOf(player),
+		kit = if week then Weekly.kit() else kitOf(player),
 	}
+	if dream then
+		row.seed = dream.seed
+	end
 	live[id] = {
 		x = x,
 		z = z,
@@ -932,6 +1047,7 @@ function Dreams.Init(context)
 		put(row, player, live[row.id].made.start, 0, "dream")
 		return { dream = row.id }
 	end)
+	ctx.Net:Handle("Lamps", lamps)
 	ctx.Net:Handle("Reach", reach)
 	ctx.Net:Handle("Call", call)
 	ctx.Net:Handle("Wake", function(player)
@@ -952,6 +1068,7 @@ end
 
 function Dreams.PlayerRemoving(player)
 	wake(player, true)
+	asked[player] = nil
 end
 
 return Dreams
