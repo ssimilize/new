@@ -25,7 +25,7 @@ After that come the goals of section 6. What belongs to the first release and wh
 ## 3. How we work
 
 1. One lane, one system folder (or the ones named in your brief). A change elsewhere: message the owner of that system (`yard msg <id> "..."`), or the lead. A changed contract: tell the lead first, then write it into `CONTRACTS.md`, then into the code.
-2. Work in this checkout. Commit only your own paths, often: `python tools/commit.py "<message>" <paths>`. Never push, never `git stash`, never switch branch or reset, never `git add -A`.
+2. Work in this checkout. Commit only your own paths, often: `python tools/commit.py "<message>" <paths>`. **The place that is filmed in Studio is built from HEAD: what is not committed does not exist there** (24 Dec 2026, first film: story, friends and wild ones missing, 370 files lay uncommitted). So commit at the end of every step that loads, also while specs and pictures still wait in the queue; a red spec is named in the commit text. Only a file that breaks the start stays back. Never push, never `git stash`, never switch branch or reset, never `git add -A`.
 3. Bash calls one at a time (parallel ones are refused in auto mode). `export PATH="$HOME/.rokit/bin:$PATH" PYTHONIOENCODING=utf-8` first. Heavy programs only through `python tools/slot.py`; exit code 75 means "memory is full, again later", not an error.
 4. Tests: `python tools/slot.py test lune run scripts/test -- <system> --jobs 3 --limit 420`. Pictures without Studio: `python tools/shot.py`, look at them small with `python tools/look.py`.
 5. Roblox Studio is one window for all: lease first, short stays, `yard ram --wait` before play, stop only what you started, give it back. Everything that can be seen headless is seen headless first.
