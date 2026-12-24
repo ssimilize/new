@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Sets: themes over several slots, from design/hero/sets.json, which has the last word on names and ideas
+	Sets: themes over several slots, from design/hero/sets.json and anime-sets.json, which have the last word on names and ideas
 	(tests/sets.spec compares them; a new wording there needs its es and pt in Text.luau). A piece belongs to one by its own `set`. A set nobody has
 	built a piece for yet is not shown. `world` is where its parcels hang: a floor of the tower, or a dream.
 	Three pieces give its spark, all of them its entrance, aura and awakening (whatever of the set lies in those slots).
@@ -144,6 +144,71 @@ local Sets = {
 			"A marble statue that got bored and left its temple; a piece of the pedestal still sticks to each foot"
 		),
 		set("stitches", "Stitches", "plush", 0xFF86B2, "hearts", "A cuddly mascot with one thing wrong"),
+		-- The eight anime sets (design/hero/anime-sets.json): real kinds of clothes, ideas of our own.
+		set(
+			"nightschool",
+			"Night School",
+			"film",
+			0x2C3A66,
+			"embers",
+			"Pupils who learn to send ghosts to bed; the seals that circle them are detention slips"
+		),
+		set(
+			"moonpatrol",
+			"Moonlit Patrol",
+			"moon",
+			0x26356F,
+			"stars",
+			"A sword bearer of old times who only guards the moon; the coat shows the moon as it stands tonight"
+		),
+		set(
+			"grandvoyage",
+			"Grand Voyage",
+			"jelly",
+			0x5A2A55,
+			"splash",
+			"A captain without a ship: the coat is the sail, and its lining is the map"
+		),
+		set(
+			"ribbonvow",
+			"Ribbon Vow",
+			"toon",
+			0xD6336C,
+			"hearts",
+			"A magical heroine whose bow is as large as she is, tied by two star kittens"
+		),
+		set(
+			"limitbreaker",
+			"Limit Breaker",
+			"comic",
+			0x7A2338,
+			"sparks",
+			"Somebody who trains with real weights and is about to take them off"
+		),
+		set(
+			"setpoint",
+			"Last Set Point",
+			"foil",
+			0x4FB3E8,
+			"stars",
+			"The last ball of the last match; the number on her back is her best height"
+		),
+		set(
+			"pawcorps",
+			"Paw Corps",
+			"fluff",
+			0x2B7F86,
+			"feathers",
+			"A scout of a corps that grooms giants, and the giants are our pets"
+		),
+		set(
+			"pilotzero",
+			"Pilot Zero",
+			"foil",
+			0xBCA9DE,
+			"sparks",
+			"A pilot whose robot has gone on holiday and left only its hands"
+		),
 	} :: { Set },
 	ById = {} :: { [string]: Set },
 }

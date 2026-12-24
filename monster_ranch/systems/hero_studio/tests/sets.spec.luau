@@ -1,4 +1,5 @@
--- design/hero/sets.json has the last word on what a set is called and what it is. Here it shows when the two drift apart.
+-- design/hero/sets.json and anime-sets.json have the last word on what a set is called and what it is. Here it shows when they
+-- and the game drift apart.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local fs, serde = require("@lune/fs"), require("@lune/serde")
@@ -6,9 +7,13 @@ return function(t)
 	local OURS = { stormstar = true } -- the first hero, older than the page of the sets
 
 	describe("HeroStudio sets", function()
-		it("are called and described as in design/hero/sets.json, in three languages", function()
+		it("are called and described as in the design, in three languages", function()
 			local wrong, known = {}, {}
-			for _, row in serde.decode("json", fs.readFile("design/hero/sets.json")) do
+			local rows = serde.decode("json", fs.readFile("design/hero/sets.json"))
+			for _, row in serde.decode("json", fs.readFile("design/hero/anime-sets.json")) do
+				table.insert(rows, row)
+			end
+			for _, row in rows do
 				known[row.id] = true
 				local set = Sets.ById[row.id]
 				local idea = string.upper(string.sub(row.idea, 1, 1)) .. string.sub(row.idea, 2)
