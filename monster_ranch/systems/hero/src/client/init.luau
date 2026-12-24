@@ -317,6 +317,9 @@ function System.Init(context: any)
 	ctx = context
 	tools, saddle = Tools.new(ctx), Saddle.new(ctx)
 	door = Door.new(ctx, System, tools)
+	ctx.Bin:Add(function()
+		tools:Drop()
+	end)
 end
 
 -- The studio starts after this system, and may not be there at all.
