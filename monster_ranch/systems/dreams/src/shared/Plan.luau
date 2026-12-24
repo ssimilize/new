@@ -60,6 +60,10 @@ local function ground(list: { any }, from: number, to: number, top: number, left
 				high = thick,
 				long = long,
 				tone = if (row + col) % 2 == 0 then "floor" else "other",
+				rim = if col == 1 and a <= -WIDE / 2
+					then -1
+					elseif col == cols and b >= WIDE / 2 then 1
+					else nil,
 			})
 		end
 	end
@@ -124,6 +128,7 @@ local function dress(list: { any }, place: any, rng: any, free: ((number, number
 				{
 					turn = side * -90 + rng:Float(-24, 24),
 					role = "tall",
+					most = 46, -- wide: the way stays free
 				}
 			)
 		end
@@ -133,6 +138,7 @@ local function dress(list: { any }, place: any, rng: any, free: ((number, number
 				piece(list, place, rng:Pick(place.near), right, 0, ahead, rng:Float(7, 15), {
 					turn = rng:Float(0, 360),
 					role = "near",
+					most = 17,
 				})
 			end
 		end
@@ -158,6 +164,7 @@ local function drift(list: { any }, place: any, rng: any)
 				tilt = if above and rng:Chance(0.6) then 180 + rng:Float(-16, 16) else rng:Float(-20, 20),
 				phase = rng:Next(),
 				role = "drift",
+				most = 130,
 			}
 		)
 	end
@@ -437,6 +444,7 @@ local BUILD: { [string]: (any, any, { any }, any) -> () } = {
 			piece(list, place, rng:Pick(place.tall), one * 100, -6, rng:Float(20, 150), rng:Float(50, 74), {
 				turn = one * -90,
 				role = "tall",
+				most = 46,
 			})
 		end
 	end,
@@ -497,7 +505,16 @@ function Plan.doors(place: any): { any }
 	end
 	local rng = Rng.new(#place.id * 77)
 	for _, side in { -1, 1 } do
-		piece(list, place, rng:Pick(place.tall), side * 96, -6, 60, 70, { turn = side * -90, role = "tall" })
+		piece(
+			list,
+			place,
+			rng:Pick(place.tall),
+			side * 96,
+			-6,
+			60,
+			70,
+			{ turn = side * -90, role = "tall", most = 44 }
+		)
 	end
 	return list
 end

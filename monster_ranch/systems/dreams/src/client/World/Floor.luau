@@ -155,14 +155,19 @@ local MAKE: { [string]: (any, any, any, any) -> () } = {
 		local body = part(
 			"block",
 			VECTOR(item.wide, item.high - 1.2, item.long),
-			colour:Lerp(rgb(place.wall[1]), 0.55):Lerp(Color3.new(0.35, 0.1, 0.3), 0.18),
+			colour:Lerp(Color3.new(0.3, 0.08, 0.32), 0.38),
 			true
 		)
 		local lid = part("block", VECTOR(item.wide - 1.1, 1.2, item.long - 1.1), colour, true)
-		group(self, thing, {
+		local list = {
 			{ body, CFrame.new(0, (item.high - 1.2) / 2, 0) },
 			{ lid, CFrame.new(0, item.high - 0.6, 0) },
-		})
+		}
+		if item.rim then -- at the outer side: icing, a curb, a hem
+			local rim = part("block", VECTOR(3, 2.4, item.long), rgb(place.edge), false)
+			table.insert(list, { rim, CFrame.new(item.rim * (item.wide / 2 - 1), item.high - 0.7, 0) })
+		end
+		group(self, thing, list)
 	end,
 	-- Skirting board, wall, rail, and stripes on it.
 	wall = function(self, thing, item, place)
@@ -275,23 +280,26 @@ local MAKE: { [string]: (any, any, any, any) -> () } = {
 	end,
 }
 
-local function height(self: any, name: string): number
+local function measure(self: any, name: string): Vector3
 	local known = self._heights[name]
 	if not known then
 		local kit = self._ctx.World.Kit
 		local probe = kit:Get(name)
 		local size = if probe:IsA("Model") then probe:GetExtentsSize() else probe.Size
 		kit:Drop(probe)
-		known = math.max(size.Y, 0.5)
+		known = VECTOR(math.max(size.X, 0.5), math.max(size.Y, 0.5), math.max(size.Z, 0.5))
 		self._heights[name] = known
 	end
 	return known
 end
 
-function Floor:_piece(thing: any, name: string, studs: number)
+-- `studs` high, but never wider than `most`: a coin that lies on its side would else be a square.
+function Floor:_piece(thing: any, name: string, studs: number, most: number?)
 	local kit = self._ctx.World.Kit
+	local real = measure(self, name)
+	local scale = math.min(studs / real.Y, (most or math.huge) / math.max(real.X, real.Z))
 	local at = thing.cframe * CFrame.Angles(0, math.pi, 0) -- the front of a recipe is +z, she comes from there
-	local body = kit:Put(name, at, { scale = studs / height(self, name), parent = self._folder })
+	local body = kit:Put(name, at, { scale = scale, parent = self._folder })
 	thing.body = body
 	thing.set = function(cframe: CFrame)
 		thing.cframe = cframe
@@ -312,15 +320,35 @@ function Floor:Toy(thing: any, size: number)
 		thing.drop()
 	end
 	local studs = Config.BODY.high[size + 1]
-	thing.cframe = thing.home * CFrame.new(0, if thing.item.top then -studs else 0, 0)
-	self:_piece(thing, self._place.world .. "/" .. self._place.toy, studs)
+	local name = self._place.world .. "/" .. self._place.toy
+	local room = self.Made.rooms[thing.room]
+	if thing.item.top and size >= room.toy.needs then
+		-- A bridge lies down along its longest side and reaches over the whole hole, its back level with the ground.
+		local real = measure(self, name)
+		local longest = math.max(real.X, real.Y, real.Z)
+		local scale = (room.wide + 10) / longest
+		local turn, deep = CFrame.identity, real.Y
+		if longest == real.Y then
+			turn, deep = CFrame.Angles(math.pi / 2, 0, 0), real.Z
+		elseif longest == real.X then
+			turn = CFrame.Angles(0, math.pi / 2, 0)
+		end
+		thing.cframe = thing.home
+			* CFrame.new(0, 0.4 - deep * scale / 2, 0)
+			* turn
+			* CFrame.new(0, -real.Y * scale / 2, 0)
+		self:_piece(thing, name, real.Y * scale)
+	else
+		thing.cframe = thing.home * CFrame.new(0, if thing.item.top then -studs else 0, 0)
+		self:_piece(thing, name, studs, studs * 1.7)
+	end
 	thing.body:SetAttribute("Body", string.format("d_%d_%d_%d", self._slot, self.Made.floor, thing.room))
 end
 
 function Floor:_make(thing: any)
 	local item = thing.item
 	if item.shape == "piece" then
-		self:_piece(thing, item.name, item.size)
+		self:_piece(thing, item.name, item.size, item.most)
 	elseif item.shape == "toy" then
 		self:Toy(thing, item.natural)
 	else

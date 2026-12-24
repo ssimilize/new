@@ -22,6 +22,10 @@ return function(s)
 		require(World.Trouble)
 	local ctx = { World = s.Core.World, Stage = s.Core.Stage, Critters = s.Core.Critters, UI = s.Core.UI }
 	local V = Vector3.new
+	local plain = s.workspace:FindFirstChild("Ground") -- of the mock; a dream hangs in the air
+	if plain then
+		plain:Destroy()
+	end
 	local DREAMS = {
 		{
 			place = "sugar",

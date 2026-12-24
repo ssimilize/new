@@ -8,3 +8,4 @@
 - Riding told (#1256): a plush house hangs at the top edge of a wall; foil adds almost nothing to a horse.
 - Lead told (#1118): body kind `d`, events Act and Morning, floors at y 60. `CONTRACTS.md` is changed but not committed: others have open lines in it.
 - Next: green client spec, look at pictures, Studio with lease, two dreams filmed.
+- 2026-12-24T16:39:15Z doing: dreams: all solver promises ridden by bot, client clean on stand-ins; waiting for client spec and pictures, then Studio
