@@ -285,7 +285,8 @@ function Door:Start()
 		-- Somebody else feeds the one they ride: that is in the key.
 		local user = tonumber(string.match(key, "^m_(%d+)_"))
 		if user and user ~= ctx.Player.UserId then
-			if cost(size) > cost(was) then
+			local other = self.system:Of(user)
+			if other and other:Riding() and cost(size) > cost(was) then
 				self:Do("feed", { count = cost(size) - cost(was) }, user)
 			end
 			return
@@ -302,8 +303,9 @@ function Door:Start()
 			return
 		end
 		if key == self:_lead() then
+			-- (Beside a fight she stands on the ground, there is no fur under her palms.)
 			local count = cost(size) - cost(was)
-			if count > 0 then
+			if count > 0 and walker:Riding() then
 				self:Do("feed", { count = count })
 			end
 			return
