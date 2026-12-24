@@ -33,13 +33,13 @@ end
 local QUIET, OPEN, BUSY, LONG = 347, 77, 167, 257
 local POOL, EDGE, ROOF = -0.14, -0.115, 0.95 -- the water, its cream edge and the ceiling, seen from the eye
 
-local HAZE, PALE = rgb(0xFFF3C8), rgb(0xFFF5D6)
+local HAZE, PALE = rgb(0xFFF3C8), rgb(0xFFD976) -- PALE is deep enough for cream doors to stand out before it
 -- Wallpaper: what faces us, what we see from the side, and the undersides.
 local PAPER, STRIPE, SIGN = rgb(0xFFE173), rgb(0xFFD95F), rgb(0xFFEB9A)
 local SIDE, SIDELONG = rgb(0xFBC552), rgb(0xF6B947)
 local UNDER, DEEP = rgb(0xF2A73C), rgb(0xD9822B)
 local CREAM, WARM = rgb(0xFFF6DA), rgb(0xFFDD9C)
-local CEILING, JOINT = rgb(0xFFE694), rgb(0xFFD372)
+local CEILING, JOINT = rgb(0xFFDF82), rgb(0xFFCB62)
 local LAMP = rgb(0xFFFDF2)
 local WELL, TILE = rgb(0x1A8F98), rgb(0x9ADFD4)
 local RASPBERRY, WINE, INK = rgb(0xF0437A), rgb(0xC22A5C), rgb(0x5A3420)
@@ -669,7 +669,7 @@ local function ceiling(c: any)
 			local up = one[2]
 			if up < 66 then
 				local d = sqrt(away[i] ^ 2 + ROOF ^ 2)
-				local colour = far(JOINT, QUIET, p[1], p[2]):Lerp(rgb(0xFFF3C2), smooth(42, 66, up))
+				local colour = far(JOINT, QUIET, p[1], p[2]):Lerp(rgb(0xFFEAAE), smooth(42, 66, up))
 				c:Line({ one[1], one[2], two[1], two[2] }, wide / d, colour)
 			end
 		end
@@ -710,9 +710,9 @@ return {
 			{ 1, HAZE },
 			{ 16, rgb(0xFFEFB4) },
 			{ 32, rgb(0xFFE694) },
-			{ 52, rgb(0xFFEAA6) },
-			{ 74, rgb(0xFFF6D8) },
-			{ 90, rgb(0xFFF9E4) },
+			{ 52, rgb(0xFFE084) },
+			{ 74, rgb(0xFFEDB4) },
+			{ 90, rgb(0xFFF3CC) },
 		})
 		ceiling(c)
 
@@ -820,7 +820,7 @@ return {
 		-- Three great openings, all of it pale. The middle one last: the rooms of the others reach behind it.
 		local LEFT: Hole, MIDDLE: Hole, RIGHT: Hole =
 			{ -1, -0.5, 0.56 }, { -0.24, 0.4, 0.68 }, { 0.68, 0.98, 0.46 }
-		local pale = rgb(0xFFEDC0)
+		local pale = rgb(0xFFE29A)
 		rooms(c, QUIET, EDGE, {
 			{ z = 1, hole = LEFT, l = -1.5, r = -0.42, roof = 0.72 },
 			{ z = 1.6, hole = { -1.5, -0.98, 0.56 }, l = -2.4, r = -0.8, roof = 0.76, lamps = { -1.7 } },

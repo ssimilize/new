@@ -1,7 +1,7 @@
 # Lost Halls
 
 A dream (`content/Dreams.luau`, rules in `design/DREAMS.md`): endless yellow rooms, humming lamps, tiled pools, doors that hang in the air. Cute-spooky.
-**Being built: `ready = false`.** It stands and its checks are green; it waits for the lead's look.
+**It is on: `ready = true`**, passed by the lead on 23 Dec 2026.
 
 What one tells friends: "This is where all the lost socks go. The monster round the corner IS a sock, it is a hundred studs tall, and it only looks for its pair."
 
