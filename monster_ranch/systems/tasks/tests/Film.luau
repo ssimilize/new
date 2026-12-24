@@ -18,7 +18,7 @@ local TILE = 128
 local BAKED = 40 -- seconds of the scene at most until every thing is there
 
 -- A tour: many scenes with one start of the game, for a start costs more than all their pictures.
---		return Film.tour({ require("./cork.scene"), ... })      the first one says which systems there are
+--		return Film.tour({ the scenes, required })      the first one says which systems there are
 local running: { [any]: any } = {}
 
 function Film.tour(scenes: { (any) -> () }): (any) -> ()
