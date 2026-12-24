@@ -20,6 +20,14 @@ return function(t)
 				waits[i] = job.key
 			end
 			expect(waits).toEqual({ "pebblet/3", "mossbun/3" })
+			-- The one she is about to meet is the next in the line, but takes no place of hers.
+			c.world:Run(function()
+				line:Mine({ { "drizzlet/2" } }, "foe")
+			end)
+			expect(#line.queue).toBe(4)
+			expect(line:_pick().form).toBe("drizzlet/2")
+			expect(line:_pick().form).toBe("drizzlet/2")
+			expect(line:_pick().form).toBe("pebblet/3")
 			line:Destroy()
 		end)
 

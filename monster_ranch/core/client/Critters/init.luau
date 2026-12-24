@@ -23,6 +23,8 @@
 	Critters.Mine(line?, stuff?, form? = 1) -> are they here     the monster she rides: its four bodies come before all others, this form
 	                                         first, and stay until the next Mine; ask again whenever you like. While it says false keep
 	                                         the one she has, so nobody sees a ball instead of a monster
+	Critters.Foe(line?, stuff?, form? = 1) -> are they here      the same for the one she may fight next (the nearest wild one within
+	                                         120 studs), right after her own; nil when it is gone
 	Critters.Ahead(coat, seconds? = 20)      a weather comes: the pictures of this coat are painted for every body in sight and for
 	                                         those that come into sight meanwhile, so that `Coat` changes them in the same frame
 	Critters.Height(kg) -> studs
@@ -1001,7 +1003,7 @@ function Critters.Preload(line: string, form: number, stuff: string?)
 	end
 end
 
-function Critters.Mine(line: string?, stuff: string?, form: number?): boolean
+local function four(whose: string, line: string?, stuff: string?, form: number?): boolean
 	if not world then
 		return false
 	end
@@ -1013,13 +1015,21 @@ function Critters.Mine(line: string?, stuff: string?, form: number?): boolean
 			table.insert(list, { name, if Rig.get(name).kit then Stuffs.dress(line, stuff) else nil })
 		end
 	end
-	world.meshes:Mine(list)
+	world.meshes:Mine(list, whose)
 	for _, one in list do
 		if not world.meshes:Has(one[1], false, one[2]) then
 			return false
 		end
 	end
 	return true
+end
+
+function Critters.Mine(line: string?, stuff: string?, form: number?): boolean
+	return four("mine", line, stuff, form)
+end
+
+function Critters.Foe(line: string?, stuff: string?, form: number?): boolean
+	return four("foe", line, stuff, form)
 end
 
 function Critters.Ahead(coat: string, seconds: number?)

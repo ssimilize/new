@@ -40,7 +40,17 @@ local SLICE, COVERED = 0.003, 0.012 -- seconds a frame for all bodies that are b
 
 function Meshes.new()
 	return setmetatable(
-		{ ready = {}, asked = {}, waiting = {}, jobs = {}, queue = {}, busy = 0, dead = false, mine = {} },
+		{
+			ready = {},
+			asked = {},
+			waiting = {},
+			jobs = {},
+			queue = {},
+			busy = 0,
+			dead = false,
+			mine = {},
+			foe = {},
+		},
 		Meshes
 	)
 end
@@ -138,11 +148,15 @@ local function wish(job: any): number?
 	return best
 end
 
--- The next one to make: her own, then plain bodies in the order they were asked for, then the others.
+-- The next one to make: her own, the one she is about to meet, plain bodies in the order they were asked for, then the others.
 function Meshes:_pick(): any
 	local best, most = nil, -1
 	for i, job in self.queue do
-		local much = if self.mine[job.key] then math.huge elseif job.dress then wish(job) else 1e9
+		local much = if self.mine[job.key]
+			then math.huge
+			elseif self.foe[job.key] then 1e12
+			elseif job.dress then wish(job)
+			else 1e9
 		if much and much > most then
 			best, most = i, much
 		end
@@ -175,7 +189,7 @@ function Meshes:_next()
 			local ok, part
 			for try = 1, TRIES do
 				ok, part = pcall(make, job.form, job.light, job.dress, job.slices, function()
-					return not self.dead and (self.mine[job.key] or wish(job) ~= nil)
+					return not self.dead and (self.mine[job.key] or self.foe[job.key] or wish(job) ~= nil)
 				end, self.mine[job.key] == true)
 				if ok or self.dead or part == Meshes.NOBODY then
 					break
@@ -295,14 +309,16 @@ function Meshes:Get(
 	return nil
 end
 
--- list = { { form, dress } }: the small copy of the first one is there soonest, then the four as they are.
-function Meshes:Mine(list: { any })
-	local before = self.mine
-	self.mine = {}
+-- list = { { form, dress } }: the small copy of the first one is there soonest, then the four as they are. whose = "mine" | "foe": the
+-- second ones wait for the first, and nobody else.
+function Meshes:Mine(list: { any }, whose: string?)
+	local set: { [string]: boolean } = {}
+	local before = self[whose or "mine"]
+	self[whose or "mine"] = set
 	for _, one in list do
 		for _, light in { true, false } do
 			local key = Meshes.key(one[1], light, one[2])
-			self.mine[key] = true
+			set[key] = true
 			if before[key] == nil and not self.ready[key] and self.jobs[key] then
 				self.jobs[key].free = true
 			end
@@ -376,7 +392,13 @@ function Meshes:Tidy(critters: { any }, limits: any)
 	end
 	local spare = {}
 	for key, template in self.ready do
-		if typeof(template) == "table" and template.parts and not worn[key] and not self.mine[key] then
+		if
+			typeof(template) == "table"
+			and template.parts
+			and not worn[key]
+			and not self.mine[key]
+			and not self.foe[key]
+		then
 			table.insert(spare, key)
 		end
 	end
