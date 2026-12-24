@@ -31,6 +31,8 @@ return function(t)
 			expect(things.daisies.count > 0).toBe(true)
 			c:Advance(9, 1 / 30)
 			expect(things.mole.goal).toBe(1)
+			expect(things.butterflies.list[1].sits).toBe(false) -- not before somebody has stood there for a while
+			c:Advance(8, 1 / 30)
 			expect(things.butterflies.list[1].sits).toBe(true)
 			expect(c:Problems()).toEqual({})
 		end)

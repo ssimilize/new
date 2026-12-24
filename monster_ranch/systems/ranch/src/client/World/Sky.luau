@@ -48,15 +48,17 @@ local LIGHT: { [string]: any } = {
 	},
 	-- A night to play in: blue, not black.
 	night = {
-		exposure = -0.12,
+		exposure = -0.2,
 		bright = 1.05,
+		contrast = 0.14, -- the lawn is pale: without it the night is a grey wash
+		colour = 0.24,
 		tint = rgb(0xCBD3FF),
 		shade = rgb(0x6E78C8),
 		top = rgb(0x111A4E),
 		high = rgb(0x2C3788),
 		low = rgb(0x6D62BE),
 		ground = rgb(0x33366E),
-		air = rgb(0x4A519C),
+		air = rgb(0x3C4596),
 		wash = 0.93,
 		stars = 1,
 		bloom = 0.9,
@@ -219,10 +221,19 @@ local BULB = Vector3.new(1.7, 5.4, 0) -- where the light hangs on its stalk
 local ON, OFF = rgb(0xFFE08A), rgb(0xE4DDF2)
 local WARM = rgb(0xFFA63D) -- the light in the air: as yellow as the bulb it would turn white over the blue of the night
 -- What a lamp does to the night around it: a soft ball of light at the glass, a warm round spot on the grass below. Both
--- are one slow particle at a time, so they breathe a little and cost nothing.
+-- are one slow particle at a time, so they breathe a little and cost nothing. clear: at night; dusk: before it, when the
+-- meadow is still bright and a full glow on it would be a white patch.
 local SHINE = {
-	{ sprite = "glow", at = BULB, size = 7, clear = 0.3, life = 2.4 },
-	{ sprite = "glow", at = Vector3.new(1.7, 0.3, 0), size = 20, clear = 0.4, life = 3, lie = true },
+	{ sprite = "glow", at = BULB, size = 7, clear = 0.3, dusk = 0.5, life = 2.4 },
+	{
+		sprite = "glow",
+		at = Vector3.new(1.7, 0.3, 0),
+		size = 22,
+		clear = 0.2,
+		dusk = 0.68,
+		life = 3,
+		lie = true,
+	},
 }
 local ROOM = Vector3.new(56, 24, 56)
 
@@ -322,17 +333,21 @@ function Sky:_shine(lamp: any, on: boolean)
 	end
 end
 
+local function breath(clear: number): NumberSequence
+	return NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, clear),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+end
+
 function Sky:_shimmer(place: Attachment, row: any)
 	local emitter = Instance.new("ParticleEmitter")
 	self.ctx.Stage.Fx:Sprite(emitter, row.sprite)
 	emitter.Color = ColorSequence.new(WARM)
 	emitter.LightEmission, emitter.LightInfluence = 0.45, 0
 	emitter.Size = NumberSequence.new(row.size)
-	emitter.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.5, row.clear),
-		NumberSequenceKeypoint.new(1, 1),
-	})
+	emitter.Transparency = breath(if self.hour == "night" then row.clear else row.dusk)
 	emitter.Lifetime = NumberRange.new(row.life)
 	emitter.Rate = 2 / row.life
 	emitter.Speed = NumberRange.new(if row.lie then 0.01 else 0)
@@ -416,6 +431,11 @@ function Sky:_turn(hour: string, away: boolean)
 	if self.hour ~= hour then
 		self.hour = hour
 		for index, lamp in self.lamps do
+			for which, place in lamp.light or {} do
+				local row = SHINE[which]
+				place:FindFirstChildOfClass("ParticleEmitter").Transparency =
+					breath(if hour == "night" then row.clear else row.dusk)
+			end
 			lamp.due = nil
 			if hour == "evening" or hour == "night" then
 				if not lamp.on then
@@ -440,7 +460,11 @@ function Sky:_turn(hour: string, away: boolean)
 	local flies = want == "night"
 	if flies ~= (self.flies ~= nil) then
 		if flies then
-			self.flies = self.ctx.Stage.Fx:Loop("fireflies", self.host, { count = 4, colour = rgb(0xD8FF7A) })
+			self.flies = self.ctx.Stage.Fx:Loop(
+				"fireflies",
+				self.host,
+				{ count = 6, size = 0.4, colour = rgb(0xFFC04D) }
+			)
 		else
 			self.flies:Stop()
 			self.flies = nil

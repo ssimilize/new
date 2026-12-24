@@ -103,7 +103,7 @@ end
 function Home.View(at: CFrame): CFrame
 	local eye = Ground.SPAWN + Vector3.new(0, 4.6, 0)
 	local way = (Ground.LOOK - Ground.SPAWN) * Vector3.new(1, 0, 1)
-	local turn = CFrame.lookAt(Vector3.zero, way) * CFrame.Angles(math.rad(-4), 0, 0)
+	local turn = CFrame.lookAt(Vector3.zero, way) * CFrame.Angles(math.rad(-1), 0, 0) -- so high that her ears and hat are in it
 	return at * (CFrame.new(eye) * turn * CFrame.new(0, 0, 15))
 end
 
@@ -117,7 +117,7 @@ local FACE = Vector3.new(-26, 16, 20)
 function Home.Glide(at: CFrame, u: number): CFrame
 	local to = Home.View(CFrame.identity)
 	local k = u * u * u * (u * (6 * u - 15) + 10)
-	local eye = FROM:Lerp(to.Position, k) + Vector3.new(0, 4 * math.sin(math.pi * k), 0) -- over lanterns and board
+	local eye = FROM:Lerp(to.Position, k) + Vector3.new(0, 9 * math.sin(math.pi * k), 0) -- over lanterns, the board and the herd
 	-- The look runs a little ahead of the way, so nobody flies backwards into the unknown.
 	local ahead = to.Position + to.LookVector * 60
 	local look = FACE:Lerp(ahead, math.min(1, k * 1.1))

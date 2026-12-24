@@ -37,11 +37,16 @@ return function(t)
 			local fixed = air.fixed
 			expect(#fixed:GetChildren()).toBe(10)
 			expect(#air.lamps[1].light).toBe(2)
+			local function clear(): number
+				return air.lamps[1].light[2]:FindFirstChildOfClass("ParticleEmitter").Transparency.Keypoints[2].Value
+			end
+			local dusk = clear()
 			Yard.inside(c, function()
 				air:Hour("night")
 			end)
 			c:Advance(2, FRAME)
 			expect(air.flies ~= nil).toBe(true)
+			expect(clear() < dusk).toBe(true) -- brighter in the dark than on a meadow that is still lit
 			Yard.inside(c, function()
 				air:Hour("dawn")
 			end)

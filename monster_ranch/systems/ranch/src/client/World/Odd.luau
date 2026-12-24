@@ -41,6 +41,7 @@ local ORDER = {
 	"daisies",
 }
 local FLAT = Vector3.new(1, 0, 1)
+local PERCH = 14 -- seconds somebody stands still before a butterfly takes a head for a flower
 -- What dawdles is moved only every so many frames; for HOT seconds after a touch everything runs at full speed.
 local EVERY =
 	{ gnome = 8, duck = 3, drizzle = 2, snail = 4, butterflies = 2, sunflower = 3, scarecrow = 2, mole = 2 }
@@ -562,13 +563,14 @@ function THINGS.butterflies(self)
 			local t = self.time * 0.5 + index * 3
 			local to =
 				Vector3.new(24 * math.sin(t * 0.7) + 14, 3.4 + math.sin(t * 2.3), 20 * math.cos(t * 0.45))
-			-- A head that holds still is a flower.
-			if index == 1 and self.still > 5 then
+			-- A head that holds still for long is a flower; sooner it would be a stray bow in the first picture of every visit.
+			local flower = index == 1 and self.still > PERCH
+			if flower then
 				to = me + Vector3.new(0, 3.05, 0)
 			end
 			local way = to - one.place
-			one.sits = way.Magnitude < 0.4 and self.still > 5
-			local pull = math.min(1, dt * (if index == 1 and self.still > 5 then 2.2 else 0.9))
+			one.sits = way.Magnitude < 0.4 and self.still > PERCH
+			local pull = math.min(1, dt * (if flower then 2.2 else 0.9))
 			local place = self:_clear(one.place + way * pull, if self.shy then 2.5 * EYE else EYE)
 			local step = place - one.place
 			one.place = place
@@ -634,7 +636,7 @@ function THINGS.sunflower(self)
 end
 
 function THINGS.scarecrow(self)
-	local spot = Vector3.new(47, 0, -36)
+	local spot = Vector3.new(-26, 0, -46) -- behind the run-up: nothing stands before the medal shelf
 	local crow: any = { size = 5, icon = "hand", turn = 0, high = 0, late = {} }
 	crow.thing = self:_put("toon/scarecrow", CFrame.new(spot))
 	if not crow.thing then

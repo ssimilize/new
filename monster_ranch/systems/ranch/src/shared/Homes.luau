@@ -154,7 +154,8 @@ return function(s)
 	end
 
 	-- A pet of this form at rest beside the player, close from the side of her face; with view also as the player sees her.
-	local function rests(ranch, form, size, view)
+	-- line: which pet, the kitten when nothing is said.
+	local function rests(ranch, form, size, view, line)
 		local C = s.Core.Critters
 		local at = plot
 			* CFrame.new(if view then Vector3.new(52.4, 0, 9.2) else Vector3.new(51, 0, 13))
@@ -162,7 +163,7 @@ return function(s)
 		local mole = ranch:_parts().odd.things.mole
 		mole.goal, mole.wait = 0, 1e9 -- he pops up beside whoever stands still, and that is here
 		local pet = C.New({
-			line = "staticat",
+			line = line or "staticat",
 			form = form,
 			size = size,
 			own = true,
@@ -178,7 +179,7 @@ return function(s)
 			s:Camera(close, 40)
 			local handle = if act == "eat" then pet:Own("eat") else pet:Do(act)
 			s:Step(if act == "eat" then 0.84 / (pet.pace * pet.mood.quick) else 2.6)
-			s:Shot(act .. ", close")
+			s:Shot((if line then line .. " " else "") .. act .. ", close")
 			if view then
 				s:Camera(view, 70)
 				s:Step(0.05)

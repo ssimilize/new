@@ -108,11 +108,13 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
 - **The first arrival of a session flies in** (`Home.Glide`, 2.6 s): from Big Mama's face, above the biggest pet that lies there, over the meadow to the place behind the player. The first step ends it, and there is none when the cover opens before everything stands. Only behind a
   loading cover, with motion on, and for whoever has flown before; every later arrival is there at once. Who greets sets off in its second half.
 - **The first picture** (`Ground.LOOK`, `Home.View`): Big Mama's face left beside the round buttons, the gate in the middle, the tower right. The spec holds it there.
+- **The first picture is kept clear.** A butterfly takes a head for a flower only after 14 s without a step (`PERCH`), the scarecrow stands behind the run-up and not before the medal shelf.
 - **The opening has the picture.** Until `profile.Opening.done` the mole stays down, no butterfly sits on the player, and they keep 15 studs from the camera (`shy` in `World/Odd.luau`).
 - **Weight is felt.** Fence, daisies and gnome hop when a giant lands: `own:Put(name, at, { hop = true })` gives a thing that stands still to `Stage.Ground`.
 - **Nothing presses.** No text says how long the player was away, nothing counts down, nothing is lost. A pile that is full just stays.
 - **Day.** 780 seconds of server time: day, from 560 evening, 625 night, 735 dawn, the same for everybody; who has never flown stays in the day. A small pet walks to each lantern and switches it on; without pets they light themselves, and who comes home late finds them burning.
   A lit lamp (`Sky:_shine`) is a glowing bulb (`toon/lantern_light`, Neon), a ball of light around it, a warm spot on the grass and, on the nearest, a real light; a dark one is pale glass (`toon/lantern_glass`). The ball and the light are orange (`WARM`), not yellow: over the blue night the engine turns yellow into white.
+  In the evening its glow is thin (`dusk`), at night full (`clear`): on a meadow that is still bright a full glow is a white patch.
   Whoever flies takes neither night nor weather along.
 - **Evening light.** The sun stays at 15.2 o'clock: lower, and the meadow mirrors it as a white sheet. Violet shade, half-orange light: green under full orange looks like army green.
 - **Morning light.** The first minute of a day has the sun at 8.4 o'clock and a cream tint with violet shade; the dawn of the day before it is the same, a little paler (`Morning.GOLD`, `Sky`).
@@ -160,4 +162,4 @@ Slow things (`EVERY` in Odd) move every second to eighth frame, and every frame 
 | `client_lamps` | pets light the lanterns, dawn puts them out, whoever comes home late finds them burning |
 | `client_proof` | pad, left hand, calm motion, nothing left in English, ten collects, script time |
 
-Scenes (`preview/`): `ranch_first` (what a new player sees, day and evening), `ranch_gate`, `ranch_rich`, `ranch_home`, `ranch_pile`, `ranch_mama`, `ranch_wishes`, `ranch_neighbours`, `ranch_keepsakes` (three files), `ranch_morning`, `ranch_odd`, `ranch_grows` and `ranch_grows2`, `ranch_sky`, `ranch_lamps`, `ranch_welcome` (the flight in), `ranch_kit`.
+Scenes (`preview/`): `ranch_first` (what a new player sees, day and evening), `ranch_gate`, `ranch_rich`, `ranch_home`, `ranch_pile`, `ranch_mama`, `ranch_wishes`, `ranch_neighbours`, `ranch_rest_new` and `ranch_rest_new2` (grown new pets sit, lie, sleep, eat; put a new line there), `ranch_keepsakes` (three files), `ranch_morning`, `ranch_odd`, `ranch_grows` and `ranch_grows2`, `ranch_sky`, `ranch_lamps`, `ranch_welcome` (the flight in), `ranch_kit`.
