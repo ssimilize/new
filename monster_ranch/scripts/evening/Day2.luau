@@ -32,6 +32,14 @@ return function(bot, t)
 		end
 		return done()
 	end
+	-- So many sleepers she has come to or stamped awake.
+	local function woken(): number
+		local n = 0
+		for _ in bot.h:Section(player(), "Caps").been do
+			n += 1
+		end
+		return n
+	end
 	-- One Hill from its first itch to the hug.
 	local function hill(row: any, text: string)
 		bot.hill = row.key
@@ -232,7 +240,7 @@ return function(bot, t)
 					"caps",
 					cap.id .. " sleeps on although she stands under its cap"
 				)
-				bot.note = cap.id
+				bot.note, bot.slept = cap.id, woken()
 				hands.first({ cap.id })
 			end,
 		},
@@ -362,14 +370,22 @@ return function(bot, t)
 			text = "Sunrise: the second cap of today",
 			before = free,
 			run = function()
+				-- The cap at the gate was this sunrise's, only earlier (NUMBERS.md 21.1): the next one flies 24 to 48 minutes after she has come.
+				-- Whoever stamps a sleeper awake in between has had hers already.
 				local Caps = bot:Sys("Caps")
-				local cap = bot:Need(
-					until_(math.max(34, bot:Now() / 60 + 4), function()
-						return Caps:Up(player())
+				local cap = nil
+				bot:Need(
+					until_(48, function()
+						cap = Caps:Up(player())
+						return cap or woken() > (bot.slept or math.huge)
 					end),
 					"caps",
-					"no second cap by minute " .. bot:Now() // 60
+					"no second cap by minute " .. bot:Now() // 60 .. ", and she has stamped nobody awake"
 				)
+				if not cap then
+					bot.note = string.format("she has stamped %d awake herself", woken() - bot.slept)
+					return
+				end
 				bot:Be(1)
 				bot:Walk(cap.x, cap.z, 24)
 				bot:Need(
