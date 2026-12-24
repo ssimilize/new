@@ -20,9 +20,9 @@
           "numbers": "kitten 0, horse 1, house 3, hill 8. Heights 2, 8, 26, 96 studs; speeds 20, 60, 36, 44 studs a second."
         },
         {
-          "when": "the player starts, wins the first new friend, or wakes a land's own Hill by its chord",
+          "when": "the player starts, wins the first new friend, or lives through one of eighteen great moments",
           "then": "the own pool grows, once for each reason and for ever",
-          "numbers": "1 at the start, 3 with the first new friend (at 1:35: the bridge budling keeps one of the three drops it swallowed and pushes two to you), then +1 for each of nine lands: 4 to 12."
+          "numbers": "1 at the start, 3 with the first new friend (at 1:35: the bridge budling keeps one of the three drops it swallowed and pushes two to you), then +1 for each great moment: the called Hill of every land (nine), home steps 3, 7 and 9, 12, 24 and 36 families as friends, 9, 18 and 27 champions beaten. It is full at 12. One of the four kinds of play alone ends at six lights, any two of them are enough for a hill of eight."
         },
         {
           "when": "a light comes from a thing, a beaten monster or a friend's hand",
@@ -160,8 +160,8 @@
         },
         {
           "when": "the clock of all servers says so",
-          "then": "a great weather lies over one land, two foreign families are guests in each land, a camp smokes",
-          "numbers": "ten weathers; 18 guests a week, in the material of the land where they are; one rival camp a land, new at each sunrise (24 minutes)."
+          "then": "a great weather lies over one land, foreign families are guests in the lands that are open, a camp smokes",
+          "numbers": "ten weathers; 18 guests at a time, two or three new ones each morning, each stays seven days, made of the material of the land where it is. As long as lands lie folded under cloud, all 18 are of THEIR families (they crept out under the hem): so all 36 families can be met from release day, 24 of them only as guests; when their land opens they are at home there. One rival camp a land, new at each sunrise (24 minutes)."
         },
         {
           "when": "a mouse hole is ridden through",
@@ -172,6 +172,11 @@
           "when": "a monster jumps on the high end of a seesaw at a seam",
           "then": "the player flies to the next land and steers through star trails",
           "numbers": "horse: over the seam; house: to the middle of the next land; hill: two lands far. 8 to 12 s, up to 30 stars; a trail that was caught grows again at the next sunrise (24 minutes)."
+        },
+        {
+          "when": "a player does a kind of thing for the first time on a real day",
+          "then": "the dew on it flies up in a small shower, and this one go counts twice in stars",
+          "numbers": "about 14 kinds: race, herd, hide, sumo, own game of the land, mouse hole, wild fight, Hill, row of bricks, bath, work, nest, leap, folk. The things themselves glitter in the morning; no list, no streak, nothing to lose; dry by evening."
         }
       ],
       "decisions": [
@@ -405,9 +410,9 @@
           "numbers": "36 families x 9 materials = 324 pages. Twelve pages are a chapter: the player invites one page of his choice, and it is his own guest for a week. Behind the book lie the looks: eleven a page, 3,564 patches."
         },
         {
-          "when": "a guest of the week is won in the ring and held",
+          "when": "a guest is won in the ring and held",
           "then": "its page is filled",
-          "numbers": "18 foreign pages a week, two families a land, the same on every server; after sixteen weeks every family has been everywhere."
+          "numbers": "18 foreign pages at a time, seven days each, the same on every server; its family counts as a new one if the player has none of it yet. After sixteen weeks every family has been in every land."
         }
       ],
       "decisions": [
@@ -501,18 +506,18 @@
         },
         {
           "when": "a step is built",
-          "then": "it takes stars and the nine materials of as many lands as the step says; from step 5 on in stones, three units pressed into one",
+          "then": "it takes stars and the materials of as many OPEN lands as the step says (at most as many as are open, the sum stays); from step 5 on in stones, three units pressed into one",
           "numbers": "steps 2 to 10: 300, 900, 2,000, 4,000, 7,000, 11,000, 16,000, 24,000, 36,000 stars; 20 units of 1 material, 30 of 2, 40 of 3, then 67, 109, 160, 234, 334, 510 stones of 4 to 9."
         },
         {
-          "when": "the player rings the dinner bell",
+          "when": "the player rings the dinner bell, which hangs from step 3 on",
           "then": "the Baron's Muchlings come up the hill in five waves to suck up the light, and every thing does its act to them until they roll down laughing",
           "numbers": "12 lights awake + 6 a guest, everything else sleeps. After its joke a thing is out of breath 4, 6, 9, 12 seconds, its light is free to move. What a Muchling sucks up makes him bigger. The same joke twice does nothing. 4.5 minutes, 75 stars a wave, half from the fourth night of a day; losing costs nothing and the same night starts again at once."
         },
         {
-          "when": "the giant holds eight lights",
+          "when": "the player's first own Hill has given its light and the home has eight lights for him",
           "then": "it stands up with everything on its back and carries the ranch to a bed in another land; when it lies down each thing gets back the size it had",
-          "numbers": "40 seconds to 5.5 minutes along the seams, or asleep while the player is away. From the eye of the first evening on; four beds a land, nine patches."
+          "numbers": "Three steps of trust: he opens an eye (minute 43); he gets up for the first time after your first woken Hill, for he has watched it (about 1.7 hours); after that walk step 3 can be built, and he gives a light of his own (about 2.3 hours). A walk takes 40 seconds to 5.5 minutes along the seams, or happens asleep while the player is away. Four beds a land, nine patches."
         },
         {
           "when": "six hours of real time have passed",
@@ -747,7 +752,7 @@
         {
           "when": "a player has helped at a gong",
           "then": "he knows how a Hill is called; with enough hearts of a land its own chord sounds",
-          "numbers": "min(10, 6 + lands already sewn) hearts: Toon's at six. Called: 1 to 6 players, 6 to 8 minutes, 600 stars, the first time in each land +1 for the own pool. The other lights come from home steps 3, 5, 7, from 9, 18, 27 families and 9, 18, 27 champions; nine of the eighteen fill the pool."
+          "numbers": "min(10, 6 + lands already sewn) hearts: Toon's at six. Called: 1 to 6 players, 6 to 8 minutes, 600 stars, the first time in each land +1 for the own pool. The first one wakes something at home as well: the giant under the ranch has watched and wants to get up too."
         },
         {
           "when": "everybody gives the Big back",
@@ -1034,7 +1039,7 @@
     {
       "a": "roam",
       "b": "friends",
-      "effect": "The calendar decides who is there: two foreign families are guests in each land for a week, and the fourth family of each land lives on the hill floor, so it is met only from the head of a hill, own or borrowed."
+      "effect": "The calendar decides who is there: eighteen foreign families are guests in the open lands, seven days each, and while a land still lies under cloud its families can be met only this way; the fourth family of each land lives on the hill floor, so it is met only from the head of a hill, own or borrowed."
     },
     {
       "a": "roam",
@@ -1130,6 +1135,11 @@
       "a": "hills",
       "b": "nests",
       "effect": "In the Hollow lie eggs left behind by nobody knows whom, and only a kitten or a horse fits in to fetch one: the giant who stays for the photo leaves the egg to somebody else."
+    },
+    {
+      "a": "hills",
+      "b": "home",
+      "effect": "The giant under the ranch watches the first mountain you wake; that evening he gets up himself with your house on his back, so waking Toon's Hill is what brings you, without a step of your own, to the bed in the second land."
     }
   ]
 }
