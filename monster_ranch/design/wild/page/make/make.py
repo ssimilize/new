@@ -233,7 +233,7 @@ def seams():
     seam("a", "wave", "whip", "#FFF9EA", "#B9A98A", 30, 1)
     seam("b", "wave", "cross", "#5B2BC0", "#36147E", 40, 2)
     seam("c", "pinked", "run", "#E8392E", "#9A1D16", 40, 3)
-    seam("d", "scallop", "zig", "#FFD23F", "#B07F00", 30, 4)
+    seam("d", "scallop", "zig", "#E8392E", "#9A1D16", 30, 4)
     seam("e", "drip", "ladder", "#FFF9EA", "#A79B80", 40, 5)
     (HERE / "edges.css").write_text("/* made by make/make.py */\n" + "\n".join(EDGES) + "\n")
     # a straight one for the patches inside a section, lying and standing, and a frame for pictures

@@ -219,7 +219,7 @@ fieldset .knob::before, fieldset .knob::after { scale: 0; transition: scale .18s
   .change { grid-template-columns: 1fr 1fr; } .stay { grid-column: 1 / -1; }
 }
 @media (max-width: 620px) {
-  h1 { font-size: 11.4vw; } h1 .line { flex-wrap: wrap; height: auto; column-gap: .2em; line-height: 1.02; } .big { font-size: 1.5em; } .cat { width: 1.25em; } .cat .large { width: 260%; transform: scale(.38); }
+  h1 { font-size: 11.4vw; } h1 .line { flex-wrap: wrap; height: auto; column-gap: .2em; line-height: 1.02; } .big { font-size: 1.5em; } .cat { width: 1.1em; right: 5vw; bottom: calc(100% + 14px); } .cat .large { width: 230%; transform: scale(.43); }
   .opening { height: 44vh; object-position: 49% 50%; }
   .rules, .twelve, .screen, .wonders ol, #story ol, .honest, .change, .taken, .three-way, .studio ul { grid-template-columns: 1fr; }
   .ride, .dream { grid-template-columns: 1fr; } .dream > img { order: 0; }
