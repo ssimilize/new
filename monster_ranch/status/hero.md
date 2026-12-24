@@ -28,5 +28,5 @@ Newest last. A session that takes this lane over reads the tail first.
   Card photos were up to a seventh too dark in our pictures only: three.js takes the share of the shine from the light above and wants a sky to give it back,
   and a ViewportFrame has none. Mended in tools/snapshot/viewer/materials.js for small pictures; with a white lamp `Fill.exact` is now exact
   (255,224,200 painted, 255,224,200 seen). To see in Studio: whether the engine shows card photos the same way, skin and white cloth in the new light.
-- 2026-12-24T11:46:00Z STOPPED on the lead's word (weekly usage). Everything of this lane is committed; Awaken, Live, Fill and tests/client_memory in the tree are the lead's open
-  light change. Next: only the pictures and the preview page of the studio (status/hero-studio.md), then the report.
+- 2026-12-24T11:46:00Z STOPPED on the lead's word (weekly usage). Everything of this lane is committed, and so is the lead's light change
+  (eb667c94: Live, Awaken, Fill, client_memory). Next: only the pictures and the preview page of the studio (status/hero-studio.md), then the report.
