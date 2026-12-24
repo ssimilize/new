@@ -6,6 +6,10 @@
 	  hides   which way it slides when it steps aside         stays for these reasons it does not step aside
 	  friend  only for somebody who has a friend to ride
 	  thumb   it changes sides for left-handed players
+	  asks    somebody waits for an answer: with a pad its first button (`first`: this one) is chosen by itself (Answer.luau)
+	  back    B and Backspace press the first of these that is there; twice: the first B only chooses it
+	  keys    the letters on its buttons for who plays with a keyboard: [name of the button, "" = the place itself]
+	  fight   where it stands in a fight instead
 	  A place that is not built in this table: Hud:Put says so and does nothing.
 ]]
 
@@ -16,7 +20,13 @@ local Places = {
 		hides = Vector2.new(240, 60),
 		friend = true,
 		thumb = true,
-		stays = { fight = true, dream = true },
+		stays = { fight = true, dream = true, task = true },
+		keys = {
+			Size0 = Enum.KeyCode.One,
+			Size1 = Enum.KeyCode.Two,
+			Size2 = Enum.KeyCode.Three,
+			Size3 = Enum.KeyCode.Four,
+		},
 	},
 	power = {
 		at = Vector2.new(1, 1),
@@ -25,7 +35,9 @@ local Places = {
 		hides = Vector2.new(120, 0),
 		friend = true,
 		thumb = true,
-		stays = { fight = true },
+		stays = { fight = true, task = true },
+		keys = { [""] = Enum.KeyCode.Q },
+		pad = "X",
 	},
 	lights = {
 		at = Vector2.new(1, 1),
@@ -50,8 +62,13 @@ local Places = {
 		at = Vector2.new(1, 0),
 		off = Vector2.new(12, 10),
 		hides = Vector2.new(0, -120),
-		stays = { dream = true, fight = true },
+		stays = { dream = true, fight = true, task = true, held = true },
+		twice = true,
+		-- the thumb is at the power, right below: whoever slips must not run away
+		fight = { at = Vector2.new(0, 0), off = Vector2.new(6, 10), bar = true },
 	},
+	-- the ring of feelings around her (systems/hero): it closes itself with B
+	feel = { at = Vector2.new(0.5, 0.5), off = Vector2.zero, hides = Vector2.zero, asks = true, own = true },
 	-- the way past a film, for those who know it: a ribbon one pulls (Kit.Ribbon{ Icon = "skip", Pull, Down, Up })
 	skip = {
 		at = Vector2.new(1, 0),
@@ -63,7 +80,10 @@ local Places = {
 		at = Vector2.new(0.5, 1),
 		off = Vector2.new(0, 10),
 		hides = Vector2.new(0, 160),
-		stays = { fight = true, film = true, dream = true, hold = true },
+		stays = { fight = true, film = true, dream = true, hold = true, held = true },
+		asks = true,
+		first = { "Back", "Keep" },
+		back = { "Back", "Keep" }, -- its lights go back to it: the answer nobody regrets
 	},
 	-- what is there only at one place or for one job: ONE button beside the map (build at home, the studio of the hero) ...
 	tool = { at = Vector2.new(1, 0), off = Vector2.new(80, 12), hides = Vector2.new(0, -120) },
@@ -73,13 +93,15 @@ local Places = {
 		at = Vector2.new(0.5, 1),
 		off = Vector2.new(0, 10),
 		hides = Vector2.new(0, 200),
-		stays = { build = true },
+		stays = { build = true, held = true },
+		asks = true,
+		back = { "SwapLeave", "HomeAway", "HomeDone", "WorkGoodNight" },
 	},
 	toast = {
 		at = Vector2.new(0.5, 0),
 		off = Vector2.new(0, 12),
 		hides = Vector2.new(0, -140),
-		stays = { fight = true, dream = true, hold = true, build = true },
+		stays = { fight = true, dream = true, hold = true, build = true, task = true, held = true },
 	},
 }
 

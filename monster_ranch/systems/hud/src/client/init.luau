@@ -5,15 +5,19 @@
 	API
 	  Hud.Kit
 	      the parts for every page and control (Kit/init.luau)
-	  Hud:Put(id, build: (info) -> gui) -> () -> ()
+	  Hud:Put(id, build: (info) -> gui, { Back = fn }?) -> () -> ()
 	      a control into its place (Places.luau); -> takes it away. info = { mirror, centre }: is the thumb on the left, and
-	      where the middle of its bow is, in points from its corner. Built again when that changes
+	      where the middle of its bow is, in points from its corner. Built again when that changes.
+	      Back: what B and Backspace do there. What waits for an answer is chosen by itself with a pad (Answer.luau)
+	  Hud:Door(leave) -> () -> ()
+	      the way out of something that holds her: the ribbon in the upper right. For activities it is there by itself
 	  Hud:Offer(id, offer) -> () -> ()
 	      { icon, x, z, y?, at = fn() -> Vector3?, up?, reach?, order?, fn, new? }: one prompt is shown, highest order, then nearest
 	  Hud:Mark(id, mark) -> () -> ()
 	      { icon, x, z, y?, at?, up?, till?, order?, colour? }: three at most
 	  Hud:Quiet(why, on)
-	      a film, a fight, a page, "build": only what Places says stays. "fight", "film", "dream", "hold", "build" have own rules
+	      a film, a fight, a page, "build": only what Places says stays. "fight", "film", "dream", "hold", "build", "task" have own rules. By itself: a page;
+	      "task" while an activity has me; "held" while Mount:Busy() has a reason that says nothing here
 	  Hud:Find(id) -> gui?
 	      the control in this place, for what flies into it
 	  Hud:Where() -> Vector3?      where I am        Hud:Lead() -> { id, line, ... }?     whom I ride
@@ -46,17 +50,20 @@ local Places = require(script.Places) :: any
 local World = require(script.World) :: any
 local Finger = require(script.Finger) :: any
 local Wishes = require(script.Wishes) :: any
+local Answer = require(script.Answer) :: any
+local Keys = require(script.Keys) :: any
+local Roblox = require(script.Roblox) :: any
 
 local Lands = require(ReplicatedStorage.Content.Lands) :: any
 local Stuffs = require(script.Kit.Stuffs) :: any
 
-local Hud = { Name = "Hud", Kit = Kit, Screens = { "Map", "Settings", "Photo" } }
+local Hud = { Name = "Hud", Kit = Kit, Roblox = Roblox, Screens = { "Map", "Settings", "Photo" } }
 
 local ctx: any
 local Env: any, Make: any, Motion: any
 local layer: any
 local world: any
-local finger: any, wishes: any
+local finger: any, wishes: any, answer: any
 local puts: { [string]: any } = {}
 local quiet: { [string]: boolean } = {}
 local info = Live.Value(nil :: any) -- { mirror, centre }
@@ -128,7 +135,8 @@ local function arrange(put: any)
 	if not root then
 		return
 	end
-	local at, off, hides = place.at, place.off, place.hides
+	local other = quiet.fight and place.fight or place
+	local at, off, hides = other.at, other.off, place.hides
 	if place.thumb and Env.peek(info).mirror then
 		at, hides = Vector2.new(1 - at.X, at.Y), Vector2.new(-hides.X, hides.Y)
 	end
@@ -137,7 +145,7 @@ local function arrange(put: any)
 		local ladder = puts.ladder
 		off += Vector2.new(0, if ladder and ladder.root then ladder.root.Size.Y.Offset - 4 else 8)
 	end
-	if place.bar then -- beside Roblox's own buttons
+	if other.bar then -- beside Roblox's own buttons
 		off += Vector2.new((Env.topbar().Min.X - layer.AbsolutePosition.X) / scaleOf(), 0)
 	end
 	local p = off * inward + hides * put.out
@@ -174,27 +182,58 @@ local function settle()
 	end
 end
 
-function Hud:Put(id: string, build: (any) -> any): () -> ()
-	assert(
-		Places[id],
-		"Hud:Put: there is no place called " .. tostring(id) .. " (systems/hud/src/client/Places.luau)"
-	)
+-- The letter of its key on a button, for who plays with a keyboard; X and the like for a pad.
+local function tag(button: any, code: Enum.KeyCode, pad: string?)
+	Make.adopt(button, {
+		function()
+			local typing = Keys.typing(Env)
+			if not typing and not (pad and Env.Pad()) then
+				return nil
+			end
+			return Kit.Label({
+				Name = "Key",
+				Text = if typing then Keys.letter(code) else pad,
+				Raw = true,
+				Tall = 10,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(0, 6, 1, -8),
+				ZIndex = 8,
+			})
+		end,
+	})
+end
+
+function Hud:Put(id: string, build: (any) -> any, how: any?): () -> ()
+	if not Places[id] then
+		local why = "Hud:Put: there is no place called "
+			.. tostring(id)
+			.. " (systems/hud/src/client/Places.luau)"
+		task.spawn(error, why) -- heard also when the caller has wrapped it in a pcall: the wheel was silent for a day
+		error(why, 2)
+	end
 	if puts[id] then
 		puts[id].remove()
 	end
-	local put: any = { id = id, out = 1 }
+	local put: any = { id = id, out = 1, back = how and how.Back }
 	local destroy: (() -> ())?
 	function put.remove()
 		if puts[id] == put then
 			puts[id] = nil
 		end
+		answer.gone(put)
 		if destroy then
 			destroy()
 			destroy = nil
 		end
+		if id == "skip" then
+			Roblox.film(false)
+		end
 		everything()
 	end
 	puts[id] = put
+	if id == "skip" then
+		Roblox.film(true)
+	end
 	free(function()
 		destroy = Make.mount(nil, function()
 			put.spring = Motion.spring(1, 2.4, 0.66, function(out)
@@ -202,10 +241,16 @@ function Hud:Put(id: string, build: (any) -> any): () -> ()
 				arrange(put)
 			end)
 			Live.Effect(function()
-				local how = info()
+				local now = info()
 				Live.Untrack(function()
-					put.root = build(how)
+					put.root = build(now)
 					put.root.ZIndex = 2
+					for name, code in Places[id].keys or {} do
+						local button = if name == "" then put.root else put.root:FindFirstChild(name, true)
+						if button then
+							tag(button, code, Places[id].pad)
+						end
+					end
 					put.root.Parent = layer
 					return nil
 				end)
@@ -218,6 +263,12 @@ function Hud:Put(id: string, build: (any) -> any): () -> ()
 		everything()
 	end)
 	return put.remove
+end
+
+function Hud:Door(leave: () -> ()): () -> ()
+	return Hud:Put("wake", function()
+		return Kit.Ribbon({ Name = "Door", Do = leave })
+	end, { Back = leave })
 end
 
 function Hud:Find(id: string): any
@@ -238,7 +289,41 @@ function Hud:Quiet(why: string, on: boolean)
 	end
 	quiet[why] = if on then true else nil
 	settle()
+	everything() -- in a fight some stand elsewhere
 	world.step()
+end
+
+-- Who has her in his hands. Those who say it here themselves have their own rules; for all others the edge of the screen steps
+-- aside, for a tap there would do nothing. An activity gets a way out: its own system knows "Leave".
+local SAID = {
+	film = true,
+	dream = true,
+	ring = true,
+	hold = true,
+	home = true,
+	nests = true,
+	photo = true,
+	studio = true,
+	task = true,
+}
+local door: (() -> ())? = nil
+
+local function hands()
+	local Mount = ctx:Get("Mount")
+	local why = Mount and Mount.Busy and Mount:Busy() or nil
+	local doing = ctx.Store:Get("session.Tasks.now")
+	Hud:Quiet("held", why ~= nil and (not SAID[why] or why == "task"))
+	Hud:Quiet("task", doing ~= nil and doing ~= false)
+	if quiet.task and not door then
+		door = Hud:Door(function()
+			task.spawn(function()
+				Env.kernel.Net:Request("Tasks.Leave")
+			end)
+		end)
+	elseif door and not quiet.task then
+		door()
+		door = nil
+	end
 end
 
 function Hud:Lit(size: number)
@@ -416,16 +501,12 @@ local function map()
 				Children = {
 					art,
 					function()
-						if
-							Env.Pad()
-							or not UserInputService.KeyboardEnabled
-							or UserInputService.TouchEnabled
-						then
+						if not Keys.typing(Env) then
 							return nil
 						end
 						return Kit.Label({
 							Name = "Key",
-							Text = "M",
+							Text = Keys.letter(Enum.KeyCode.M),
 							Raw = true,
 							Tall = 10,
 							AnchorPoint = Vector2.new(0.5, 0.5),
@@ -645,9 +726,23 @@ function Hud.Init(context)
 			return layer
 		end,
 	})
+	answer = Answer({
+		Env = Env,
+		Kit = Kit,
+		Places = Places,
+		puts = puts,
+		hushed = hushed,
+		-- a page or a question has the keys, and in a fight the cross is for the sizes
+		busy = function()
+			return quiet.fight or ctx.Router:Current() ~= nil or Env.Layer.Top:FindFirstChild("Ask") ~= nil
+		end,
+	})
+	Roblox.start()
 	ctx:OnStep(function()
+		hands()
 		settle()
 		world.step()
+		answer.step()
 	end, { name = "World", hz = 8 })
 
 	-- M or right on the cross: the map. T or left: whom I ride. A question or a page that is open keeps its keys.
@@ -666,7 +761,14 @@ function Hud.Init(context)
 			end
 		end
 	end
+	local ARROWS = { Left = true, Right = true, Return = true }
 	UserInputService.InputBegan:Connect(function(input, taken)
+		local code = input.KeyCode
+		if code == Enum.KeyCode.ButtonB or code == Enum.KeyCode.Backspace and not taken then
+			answer.back()
+		elseif not taken and ARROWS[code.Name] then
+			answer.arrow()
+		end
 		if not taken then
 			key(input.KeyCode)
 		end

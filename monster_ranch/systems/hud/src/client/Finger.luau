@@ -10,9 +10,14 @@
 			        nothing: where the steering thumb lies
 			wait    seconds until it comes
 		back() takes it away. One at a time: the newest.
+
+	"drag" where the steering thumb lies is for a finger. Who plays with keys sees W A S D there, one after the other pressed as one runs;
+	who holds a pad sees its left stick lean.
 ]]
 
 local UserInputService = game:GetService("UserInputService")
+
+local Keys = require(script.Parent.Keys) :: any
 
 local LONG = 62 -- points, from the tip to where the light ends
 local LEAN = -24 -- degrees
@@ -23,12 +28,17 @@ local ROUND = 3.2 -- seconds of one drag
 local TAP = 1.25 -- seconds of one tap
 local GOLD, INK = Color3.fromRGB(255, 205, 74), Color3.fromRGB(58, 28, 40)
 local CENTRE = Vector2.new(0.5, 0.5)
+local KEY = 34 -- points, one key
+local RUN = { 1, 1, 4, 1, 2 } -- which key is down, one after the other: on, on, right, on, left
+local PRESS = 0.7 -- seconds of one of them
 
 return function(env: any): any
 	local Make, Motion, Kit, Env = env.Make, env.Motion, env.Kit, env.Env
 	local Finger = {}
 	local root: any, tip: any, ring: any, ringScale: any
 	local stitches: { any } = {}
+	local board: any, stick: any = nil, nil -- the four keys, the stick
+	local keys: { any } = {}
 	local now: any = nil -- { kind, where, wait, time, turn }
 	local still = 0 -- seconds until it may come back
 	local turn = 0
@@ -59,6 +69,78 @@ return function(env: any): any
 		ring = Kit.Halo({ Name = "Ring", Size = 46, AnchorPoint = CENTRE, ZIndex = 2 })
 		ringScale = Make("UIScale", { Parent = ring })
 		tip = Kit.Light({ Name = "Tip", Size = LONG, AnchorPoint = CENTRE, ZIndex = 3 })
+		-- W above, A S D below, as they lie under the hand
+		local four = {}
+		for i, code in { Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D } do
+			local at = if i == 1 then Vector2.new(1, 0) else Vector2.new(i - 2, 1)
+			local light = Kit.Halo({
+				Name = "Pressed",
+				Size = KEY + 16,
+				AnchorPoint = CENTRE,
+				Position = UDim2.fromScale(0.5, 0.5),
+				ZIndex = 3,
+			})
+			local key = Kit.Patch({
+				Name = "Key" .. code.Name,
+				Tone = "page",
+				Sewn = false,
+				Round = 9,
+				Seed = i,
+				Size = UDim2.fromOffset(KEY, KEY),
+				AnchorPoint = CENTRE,
+				Position = UDim2.fromOffset((at.X + 0.5) * (KEY + 5), (at.Y + 0.5) * (KEY + 5)),
+				Children = {
+					Kit.Letters({
+						Text = Keys.letter(code),
+						Raw = true,
+						Tall = 15,
+						On = "page",
+						AnchorPoint = CENTRE,
+						Position = UDim2.fromScale(0.5, 0.5),
+						ZIndex = 2,
+					}),
+					light,
+				},
+			})
+			keys[i] = { key = key, light = light, at = key.Position }
+			table.insert(four, key)
+		end
+		board = Make("Frame", {
+			Name = "Board",
+			BackgroundTransparency = 1,
+			AnchorPoint = CENTRE,
+			Size = UDim2.fromOffset(3 * (KEY + 5), 2 * (KEY + 5)),
+			Visible = false,
+			ZIndex = 2,
+			Children = four,
+		})
+		stick = Make("Frame", {
+			Name = "Stick",
+			BackgroundTransparency = 1,
+			AnchorPoint = CENTRE,
+			Size = UDim2.fromOffset(84, 84),
+			Visible = false,
+			ZIndex = 2,
+			Children = {
+				Kit.Disc({
+					Name = "Well",
+					Size = 78,
+					Tone = "page",
+					AnchorPoint = CENTRE,
+					Position = UDim2.fromScale(0.5, 0.5),
+				}),
+				Kit.Disc({
+					Name = "Knob",
+					Size = 46,
+					Tone = "main",
+					AnchorPoint = CENTRE,
+					Position = UDim2.fromScale(0.5, 0.5),
+					ZIndex = 3,
+				}),
+			},
+		})
+		table.insert(children, board)
+		table.insert(children, stick)
 		table.insert(children, ring)
 		table.insert(children, tip)
 		root = Make("Frame", {
@@ -92,6 +174,37 @@ return function(env: any): any
 
 	local function clear()
 		root.Visible = false
+	end
+
+	-- What steers here: the glass, the keys or a stick.
+	local function hand(one: any): string
+		return if one.kind ~= "drag" or one.where ~= nil
+			then "finger"
+			elseif Env.peek(Env.Pad) then "stick"
+			elseif Keys.typing(Env) then "keys"
+			else "finger"
+	end
+
+	local function steer(kind: string, at: Vector2, time: number)
+		local beat = time / PRESS
+		local down = RUN[math.floor(beat) % #RUN + 1]
+		local u = beat % 1
+		local push = if u < 0.15 then u / 0.15 elseif u < 0.8 then 1 else (1 - u) / 0.2
+		if kind == "keys" then
+			board.Position = UDim2.fromOffset(at.X, at.Y)
+			for i, one in keys do
+				local mine = if i == down then push else 0
+				one.key.Position = one.at + UDim2.fromOffset(0, 3 * mine)
+				Kit.Fade(one.light, 1 - mine * 0.9)
+			end
+		else
+			stick.Position = UDim2.fromOffset(at.X, at.Y)
+			local way = if down == 1
+				then Vector2.new(0, -1)
+				elseif down == 4 then Vector2.new(0.8, -0.6)
+				else Vector2.new(-0.8, -0.6)
+			stick.Knob.Position = UDim2.new(0.5, way.X * 15 * push, 0.5, way.Y * 15 * push)
+		end
 	end
 
 	-- lift: how far the finger is from the glass, 0 to 1
@@ -131,6 +244,13 @@ return function(env: any): any
 		local calm = Env.calm()
 		for _, stitch in stitches do
 			stitch.Visible = false
+		end
+		local with = hand(one)
+		board.Visible, stick.Visible = with == "keys", with == "stick"
+		tip.Visible, ring.Visible = with == "finger", with == "finger"
+		if with ~= "finger" then
+			steer(with, at, if calm then PRESS * 0.4 else time)
+			return
 		end
 		if one.kind == "tap" then
 			local u = if calm then 0.5 else time % TAP / TAP

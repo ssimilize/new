@@ -2,10 +2,10 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 
-	local function boot(viewport)
+	local function boot(viewport, touch)
 		local h = t.TestKernel.new({ systems = {} })
 		local p = h:Join()
-		local c = t.ClientHarness.new(h, p, { clients = { "hud" }, viewport = viewport })
+		local c = t.ClientHarness.new(h, p, { clients = { "hud" }, viewport = viewport, touch = touch })
 		c:Advance(1)
 		local Hud = c.kernel:Get("Hud")
 		return c, Hud, Hud.Kit
@@ -43,7 +43,10 @@ return function(t)
 			expect(pcall(function()
 				Hud:Put("shop", function() end)
 			end)).toBe(false)
-			expect(c:Problems()).toEqual({})
+			-- heard although it was wrapped: a control nobody ever sees is a fault, not a matter of taste
+			local loud = c:Problems()
+			expect(#loud).toBe(1)
+			expect(string.find(loud[1], "no place called shop", 1, true) ~= nil).toBe(true)
 		end)
 
 		it("changes sides for the left hand", function()
@@ -124,6 +127,251 @@ return function(t)
 			Hud:Quiet("build", false)
 			expect({ there("ladder"), there("tool"), there("tray") }).toEqual({ true, true, true })
 			c.kernel._systems.Friends = nil
+			expect(c:Problems()).toEqual({})
+		end)
+
+		-- What stands in a tray, as others build it: named buttons, and what each of them did.
+		local function tray(c, Hud, id, names, how)
+			local did = {}
+			local remove = Hud:Put(id, function()
+				local list = {}
+				for i, name in names do
+					list[i] = Hud.Kit.Button({
+						Name = name,
+						Icon = "hand",
+						Size = 60,
+						Position = t.Roblox.UDim2.fromOffset((i - 1) * 70, 0),
+						Do = function()
+							table.insert(did, name)
+						end,
+					})
+				end
+				return c.kernel.Core.UI.Make("Frame", {
+					Name = "Tray",
+					BackgroundTransparency = 1,
+					Size = t.Roblox.UDim2.fromOffset(#names * 70, 60),
+					Children = list,
+				})
+			end, how)
+			return did, remove
+		end
+
+		it("lets a pad answer every tray: chosen by itself, B is the way out", function()
+			local c, Hud = boot()
+			c:UseGamepad(true)
+			for id, one in
+				{
+					ring = { { "Keep", "Treat", "Back" }, "Back", "Back" },
+					tray = { { "Swap_a", "SwapLeave", "SwapShake" }, "Swap_a", "SwapLeave" },
+				}
+			do
+				local did, remove = tray(c, Hud, id, one[1])
+				c:Advance(0.2)
+				expect(c:Selected()).toBeNil() -- not yet: the A that ended the last thing is still down
+				c:Advance(1.2)
+				expect(c:Selected().Name).toBe(one[2])
+				c:Press("ButtonA")
+				c:Press("ButtonB")
+				expect(did).toEqual({ one[2], one[3] })
+				remove()
+				expect(c:Selected()).toBeNil()
+			end
+			-- somebody who puts it there says what B is
+			local shut = 0
+			local did, remove = tray(c, Hud, "tray", { "Dance" }, {
+				Back = function()
+					shut += 1
+				end,
+			})
+			c:Advance(1.4)
+			c:Press("ButtonB")
+			c:Press("Backspace")
+			expect({ shut, #did }).toEqual({ 2, 0 })
+			remove()
+			-- a page over it has the pad, and gives it back
+			did, remove = tray(c, Hud, "tray", { "Swap_a", "SwapLeave" })
+			c:Advance(1.4)
+			c.kernel.Router:Open("Hud.Settings")
+			c:Advance(1)
+			expect(c:Selected():IsDescendantOf(Hud:Find("tray"))).toBe(false)
+			c:Press("ButtonB")
+			expect(did).toEqual({})
+			c:Advance(1.6)
+			expect(c:Selected().Name).toBe("Swap_a")
+			-- in a fight the cross is for the sizes
+			remove()
+			Hud:Quiet("fight", true)
+			did, remove = tray(c, Hud, "ring", { "Seat1" })
+			c:Advance(1.4)
+			expect(c:Selected()).toBeNil()
+			c:Press("ButtonB")
+			expect(did).toEqual({})
+			remove()
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("lets keys answer where she is held, and names them as they are printed", function()
+			local c, Hud = boot(nil, false)
+			local did, remove = tray(c, Hud, "ring", { "Keep", "Treat", "Back" })
+			c:Advance(1.4)
+			expect(c:Selected()).toBeNil() -- a mouse is there
+			c:Press("Right")
+			expect(c:Selected().Name).toBe("Back")
+			c:Press("Backspace")
+			expect(did).toEqual({ "Back" })
+			remove()
+			Hud:Put("ladder", function()
+				return Hud.Kit.Ladder({ Line = "staticat", Size = 0, Free = 8 })
+			end)
+			Hud:Put("power", function()
+				return Hud.Kit.Button({ Name = "Power", Icon = "bolt", Size = 54 })
+			end)
+			c:Advance(1)
+			for size = 0, 3 do
+				expect(find(find(Hud:Find("ladder"), "Size" .. size), "Key") ~= nil).toBe(true)
+			end
+			expect(find(Hud:Find("power"), "Key") ~= nil).toBe(true)
+			c:UseGamepad(true)
+			c:Advance(0.2)
+			expect(find(find(Hud:Find("ladder"), "Size1"), "Key")).toBeNil()
+			expect(find(Hud:Find("power"), "Key") ~= nil).toBe(true) -- X
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("has a door for everything that holds her, and steps aside for whoever has her", function()
+			local c, Hud = boot()
+			local busy
+			c.kernel._systems.Mount = {
+				state = "ready",
+				module = {
+					Name = "Mount",
+					Busy = function()
+						return busy
+					end,
+					Lead = function()
+						return "m"
+					end,
+				},
+			}
+			Hud:Put("ladder", function()
+				return Hud.Kit.Ladder({ Line = "staticat", Size = 0, Free = 8 })
+			end)
+			local function now(id)
+				c:Advance(1.5)
+				local gui = Hud:Find(id)
+				return gui ~= nil and gui.Visible
+			end
+			local asked = {}
+			local net = c.kernel.Net
+			local real = net.Request
+			net.Request = function(_, action)
+				table.insert(asked, action)
+				return true
+			end
+			expect({ now("ladder"), now("map"), now("wake") }).toEqual({ true, true, false })
+			-- a mouse hole: she runs in it herself, the sizes stay
+			c.kernel.Store:ApplyPatches({ { "session.Tasks", { now = { task = "hole", kind = "hole" } } } })
+			expect({ now("ladder"), now("map"), now("wake") }).toEqual({ true, false, true })
+			-- on a bridge she lies: there is nothing to tap
+			busy = "task"
+			expect({ now("ladder"), now("map"), now("wake") }).toEqual({ false, false, true })
+			c:Press("ButtonB")
+			expect(asked).toEqual({}) -- the first one only chooses the ribbon
+			c:Press("ButtonB")
+			expect(asked).toEqual({ "Tasks.Leave" })
+			c:Click(Hud:Find("wake"))
+			expect(#asked).toBe(2)
+			c.kernel.Store:ApplyPatches({ { "session.Tasks", { now = false } } })
+			busy = "balloon" -- a reason that says nothing here
+			expect({ now("ladder"), now("map"), now("wake") }).toEqual({ false, false, false })
+			busy = nil
+			expect({ now("ladder"), now("map") }).toEqual({ true, true })
+			net.Request = real
+			c.kernel._systems.Mount = nil
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("puts the way out of a fight where no thumb is, and Roblox's own lists out of the way", function()
+			local c, Hud = boot(t.Roblox.Vector2.new(568, 320))
+			Hud:Put("wake", function()
+				return Hud.Kit.Ribbon({})
+			end)
+			Hud:Put("power", function()
+				return Hud.Kit.Button({ Name = "Power", Icon = "bolt", Size = 54 })
+			end)
+			c:Advance(1)
+			expect(Hud:Find("wake").AbsolutePosition.X > 400).toBe(true)
+			Hud:Quiet("fight", true)
+			c:Advance(1)
+			expect(Hud:Find("wake").AbsolutePosition.X < 200).toBe(true)
+			Hud:Quiet("fight", false)
+			local off = Hud:Put("skip", function()
+				return Hud.Kit.Ribbon({ Icon = "skip" })
+			end)
+			expect(Hud.Roblox.Filming).toBe(true) -- no chat over the film
+			off()
+			expect(Hud.Roblox.Filming).toBe(false)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("shows keys to who has keys and a stick to who has a stick", function()
+			local c, Hud = boot(nil, false)
+			local back = Hud:Finger("drag")
+			c:Advance(0.5)
+			local root = find(layerOf(c), "Finger")
+			expect({ root.Board.Visible, root.Stick.Visible, root.Tip.Visible }).toEqual({
+				true,
+				false,
+				false,
+			})
+			c:UseGamepad(true)
+			c:Advance(4)
+			expect({ root.Board.Visible, root.Stick.Visible, root.Tip.Visible }).toEqual({
+				false,
+				true,
+				false,
+			})
+			back()
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("keeps the prompt off the face of a guest in the bowl", function()
+			local V3, CF = t.Roblox.Vector3, t.Roblox.CFrame
+			local c, Hud = boot(t.Roblox.Vector2.new(568, 320))
+			local camera = c.globals.workspace.CurrentCamera
+			camera.CFrame = CF.new(0, 9, 26) * CF.Angles(-0.12, 0, 0)
+			local guest = { place = CF.new(0, 1, 0), height = 7 }
+			c.kernel._systems.Wild = {
+				state = "ready",
+				module = {
+					Name = "Wild",
+					Near = function()
+						return { { key = "g" } }
+					end,
+					Body = function()
+						return guest
+					end,
+				},
+			}
+			c.localPlayer.Character:FindFirstChild("HumanoidRootPart").CFrame = CF.new(0, 0, 8)
+			Hud:Offer("bowl", { icon = "bowl", x = 0, y = 0, z = 0, up = 2.5, fn = function() end })
+			c:Advance(1.5)
+			local prompt = find(layerOf(c), "Prompt")
+			local low = camera:WorldToScreenPoint(V3.new(0, 1, 0))
+			local high = camera:WorldToScreenPoint(V3.new(0, 8, 0))
+			local long = low.Y - high.Y
+			local at, size = prompt.Offer.AbsolutePosition, prompt.Offer.AbsoluteSize
+			local over = at.X + size.X > low.X - long * 0.33
+				and at.X < low.X + long * 0.33
+				and at.Y < high.Y + long * 0.6
+				and at.Y + size.Y > high.Y
+			expect(long > 40).toBe(true)
+			expect(over).toBe(false)
+			guest = nil
+			c:Advance(1.5)
+			expect(math.abs(at.X + size.X / 2 - low.X) > 20).toBe(true)
+			expect(math.abs(prompt.Offer.AbsolutePosition.X + size.X / 2 - low.X) < 4).toBe(true)
+			c.kernel._systems.Wild = nil
 			expect(c:Problems()).toEqual({})
 		end)
 
@@ -604,8 +852,9 @@ return function(t)
 			local Prefs = c.kernel.Prefs
 			c.kernel.Router:Open("Hud.Settings")
 			c:Advance(0.6)
-			c:Click(find(c.playerGui, "Left"))
-			expect(Prefs.LeftHanded()).toBe(true)
+			expect(find(c.playerGui, "Left")).toBeNil() -- Roblox's stick would lie under the sizes
+			c:Click(find(c.playerGui, "Buzz"))
+			expect(Prefs.Haptics()).toBe(false)
 			c:Click(find(c.playerGui, "Pick_es"))
 			expect(Prefs.Language()).toBe("es")
 			c:Click(find(c.playerGui, "Pick_1"))

@@ -6,10 +6,12 @@
 	  order wins, then the nearest; the one that is there gives way only to one that is clearly nearer.
 	  A mark is a scrap of cloth with a picture, pinned to its place. Out of sight it waits at the edge of the screen and
 	  its needle shows the way.
-	  Neither lies on her: what would cover the monster one rides goes to its side.
+	  Neither lies on her: what would cover the monster one rides goes to its side. Nor does the prompt lie on
+	  the face of whoever stands or sits at its place (a guest in the bowl, a friend, a wild one): it goes beside it.
 ]]
 
 local Big = require(game:GetService("ReplicatedStorage").Content.Big) :: any
+local Keys = require(script.Parent.Keys) :: any
 
 return function(ctx: any, Kit: any, tools: any): any
 	local Live, Make, Motion, Env = tools.Live, tools.Make, tools.Motion, tools.Env
@@ -139,7 +141,7 @@ return function(ctx: any, Kit: any, tools: any): any
 						end
 						return Kit.Label({
 							Name = "Key",
-							Text = if Env.Pad() and tools.pad() then "Y" else "E",
+							Text = if Env.Pad() and tools.pad() then "Y" else Keys.letter(Enum.KeyCode.E),
 							Raw = true,
 							Tall = 11,
 							AnchorPoint = V2(0.5, 0.5),
@@ -353,6 +355,44 @@ return function(ctx: any, Kit: any, tools: any): any
 		return Rect.new(low.X - long * 0.32, high.Y + long * 0.08, low.X + long * 0.32, low.Y)
 	end
 
+	-- Who stands at the place of the prompt, wild or somebody's friend. Looked for a few times a second, followed every frame.
+	local function sitter(at: Vector3): any
+		local Wild, Friends = ctx:Get("Wild"), ctx:Get("Friends")
+		local found, least = nil, math.huge
+		local function look(critter: any)
+			local place = critter and critter.place
+			if place and critter.height then
+				local far = ((place.Position - at) * Vector3.new(1, 0, 1)).Magnitude
+				if far < 4 + critter.height * 0.4 and far < least then
+					found, least = critter, far
+				end
+			end
+		end
+		if Wild and Wild.Near and Wild.Body then
+			for _, one in Wild:Near(at, 40) do
+				look(Wild:Body(one.key))
+			end
+		end
+		if Friends and Friends.Body then
+			for key in ctx.Store:Get("global.Friends.out") or {} do
+				look(Friends:Body(key))
+			end
+		end
+		return found
+	end
+
+	-- Its head on the glass: the upper half of it.
+	local function face(critter: any): Rect?
+		local feet = critter.place.Position
+		local low, before = onGlass(feet)
+		local high, above = onGlass(feet + Vector3.new(0, critter.height, 0))
+		local long = low.Y - high.Y
+		if not (before and above) or long < 14 then
+			return nil
+		end
+		return Rect.new(low.X - long * 0.36, high.Y + long * 0.04, low.X + long * 0.36, high.Y + long * 0.62)
+	end
+
 	-- How far a thing of this width has to go sideways so that she is free. It keeps its side, and never goes under the thumb.
 	local function aside(one: any, body: Rect?, x: number, wide: number, top: number, low: number): number
 		local hits = body
@@ -405,7 +445,16 @@ return function(ctx: any, Kit: any, tools: any): any
 				if box and x > box.Min.X - 34 and x < box.Max.X + 34 and y > box.Min.Y then
 					x = if box.Min.X > size.X / 2 then box.Min.X - 34 else box.Max.X + 34
 				end
-				x += slide(shown, aside(shown, body, x, 29, y - 78, y - 24), dt)
+				shown.look = (shown.look or 0) - dt
+				if shown.look <= 0 then
+					shown.look = 0.3
+					shown.who = sitter(at)
+				end
+				local head = if shown.who and shown.who.place then face(shown.who) else nil
+				shown.head = shown.head or {}
+				local way = aside(shown, body, x, 29, y - 78, y - 24)
+				way += aside(shown.head, head, x + way, 29, y - 78, y - 24)
+				x += slide(shown, way, dt)
 				shown.frame.Visible = before
 				shown.frame.Position = UDim2.fromOffset(x, y)
 			end

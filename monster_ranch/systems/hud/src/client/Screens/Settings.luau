@@ -93,12 +93,8 @@ return {
 							end
 						end,
 					}),
-					word("hand", "Left hand", 252, 1, 130),
-					Kit.Switch({
-						Name = "Left",
-						Value = Prefs.LeftHanded,
-						Position = UDim2.fromOffset(428, ROW),
-					}),
+					-- No "left hand" here: Roblox's stick and jump button cannot change sides, so the sizes would lie under the
+					-- steering thumb. The hud still knows how (Prefs.LeftHanded), for the day they can.
 					word("rocket", "Wild camera", 0, 2, 126),
 					Kit.Switch({
 						Name = "Motion",
