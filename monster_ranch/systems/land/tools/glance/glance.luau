@@ -1,8 +1,11 @@
 -- For glance.py: what stands and lies around the eyes of a views file.  lune run systems/land/tools/glance/glance -- views.txt out.json reach
 local fs = require("@lune/fs")
 local process = require("@lune/process")
+local luau = require("@lune/luau")
 local serde = require("@lune/serde")
 local Loader = require("../../../../scripts/runtime/Loader")
+local FixedCFrame = require("../../../../scripts/runtime/FixedCFrame")
+local Vector3, CFrame = (require("@lune/roblox") :: any).Vector3, FixedCFrame :: any
 Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
 local args = {}
 for _, a in process.args do
@@ -24,6 +27,62 @@ local function hex(c)
 	return math.round(c.R * 255) * 65536 + math.round(c.G * 255) * 256 + math.round(c.B * 255)
 end
 local round = math.round
+-- What a module of the client sets down: the real source, a kit that only writes it down, and a purse that is never empty.
+local up = {}
+local fake = {
+	Prefs = {
+		Quality = function()
+			return 3
+		end,
+	},
+	World = {
+		Kit = {
+			Put = function(_, name, at, options)
+				local thing = { name = name, at = at, scale = options.scale }
+				function thing:PivotTo(to)
+					self.at = to
+				end
+				up[thing] = true
+				return thing
+			end,
+			Drop = function(_, thing)
+				up[thing] = nil
+			end,
+		},
+	},
+}
+local function client(name)
+	local env = {
+		game = Loader.game,
+		require = Loader.require,
+		script = { Parent = {} },
+		Vector3 = Vector3,
+		CFrame = CFrame,
+	}
+	local source = fs.readFile("systems/land/src/client/" .. name .. ".luau")
+	source = string.gsub(source, "require%(script%.Parent%.Roof%)", "{ floor = function() return false end }")
+	source = string.gsub(
+		source,
+		'require%(game:GetService%("Players"%)[^\n]+Cover%)',
+		"{ Work = function() return function() return true end end }"
+	)
+	return luau.load(luau.compile(source), { debugName = name, environment = env })()
+end
+-- The grass around the eye, out of her way.
+local function meadow(eye, her)
+	table.clear(up)
+	local grass = client("Grass").new(fake)
+	for _ = 1, 40 do
+		grass:Step(eye, 1 / 30, her)
+	end
+	return up
+end
+-- The dog of Toon Meadows as he sleeps.
+local function hound()
+	table.clear(up)
+	client("Hound").new(fake)
+	return up
+end
 local views, used = {}, {}
 for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 	local w = string.split(line, " ")
@@ -39,6 +98,7 @@ for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 		end
 		local v = {
 			name = w[1],
+			her = if table.find(w, "her") then { n[4], n[6], n[5] } else nil,
 			eye = { n[1], n[3], n[2] },
 			to = { n[4], n[6], n[5] },
 			fov = n[7],
@@ -88,6 +148,23 @@ for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 		end
 		for _, row in Things.presents() do
 			take(row)
+		end
+		local function set(things)
+			for thing in things do
+				used[thing.name] = true
+				local a = { thing.at:GetComponents() }
+				for i, k in a do
+					a[i] = round(k * 10000) / 10000
+				end
+				table.insert(v.things, { thing.name, a, thing.scale or 1, -1 })
+			end
+		end
+		if v.her or table.find(w, "grass") then -- "her": what one looks at is a kitten, and the grass makes way
+			local her = v.her and Vector3.new(n[4], n[6], n[5])
+			set(meadow(Vector3.new(n[1], n[3], n[2]), her))
+		end
+		if ex * ex + ez * ez < 1500 * 1500 then
+			set(hound())
 		end
 		-- the ground: fine near, coarse far
 		local function grid(x0, z0, cells, step, skip)

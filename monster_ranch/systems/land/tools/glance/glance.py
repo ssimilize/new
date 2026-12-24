@@ -3,8 +3,8 @@
     python systems/land/tools/glance/glance.py <views file> [--reach 420] [--size 960x540] [--out x.jpg] [--keep] [--sewn]
 
 A view a line, as for tools/view.py: name  x z height-of-the-eye  x z height-to-look-at  [field of view]; studs of the world (the ground of a
-land lies at about 20). The ground, the drawn ground, all rows and presents, one sun with its shadow. Not in it: grass, monsters, hours and
-weathers, the glow and the materials of the game. For shapes, places and colours; the light is judged with tools/view.py or in Studio.
+land lies at about 20). The ground, the drawn ground, all rows and presents, one sun with its shadow. With `grass` at the end of the line the tufts stand, too, with `her` they
+make way for a kitten who stands where one looks. Not in it: monsters, hours and weathers, the glow and the materials of the game. For shapes, places and colours; the light is judged with tools/view.py or in Studio.
 """
 import argparse, json, math, subprocess, sys, time
 from pathlib import Path
@@ -60,6 +60,10 @@ for v in data["views"]:
     for name, at, scale, colour in v["things"]:
         if name not in kit: continue
         V, F, c, glow = kit[name]; R = np.array(at[3:], np.float32).reshape(3, 3); p = (V * scale) @ R.T + np.array(at[:3], np.float32); T.append(p[F]); C.append(c * (rgb(colour) / 255) if colour >= 0 else c); G.append(glow)
+    if v.get("her"):  # a kitten of two boxes with a rider
+        for box, off, colour in (((1.3, 1.1, 1.8), 0.0, (236, 168, 60)), ((0.6, 1.0, 0.5), 1.05, (208, 60, 70))):
+            q = np.array([[x, y, z] for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)], np.float32) * box + np.array(v["her"], np.float32) + [0, off - 0.9, 0]
+            ff = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]]); T.append(q[ff].astype(np.float32)); C.append(np.full((12, 3), colour, np.float32)); G.append(np.zeros(12, bool))
     T, C, G = np.concatenate(T), np.concatenate(C), np.concatenate(G)
     n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
     to = np.array(v["to"], np.float32); f = to - e; f /= np.linalg.norm(f); r = np.cross(f, [0, 1, 0]); r /= np.linalg.norm(r); u = np.cross(r, f)

@@ -10,7 +10,8 @@
 		grass:Round(id, { x, z, r } | nil)     what stands inside bows outward and lies flat until nil: a ring for a fight. Said again with a
 		                             larger r more of it bows. Whoever is set down in it later lies already.
 	her = what must be seen: whatever stands between the eye and her makes way, to the side it stands on, and comes back behind her. The camera
-	cannot walk round a blade of grass, and nine tenths of a kitten's picture was two of them (24 Dec 2026).
+	cannot walk round a blade of grass, and nine tenths of a kitten's picture was two of them (24 Dec 2026). And what is nearer to the lens
+	than she is lies down when it is high: the jungle stands around her and behind her, never before the picture.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -64,6 +65,7 @@ local WIDE = { blades = 4.4, tuft_clover = 2.3 } -- from its foot to its side, a
 local SLIM = 1.4
 local LANE = 1.7 -- studs that stay free on either side of the line from the eye to her
 local LEAN = math.rad(38) -- how far a tuft bends that stood right in it
+local DOWN = 0.9 -- how flat a tuft lies that is high and close before the lens
 local BEND = 0.09 -- seconds to two thirds of the way
 local FARTHEST = 60 -- studs between eye and her; further away nobody looks for her
 local BESIDE = 14 -- studs beside a road with half as many tufts: a way has to look like a way from far
@@ -303,7 +305,7 @@ local function place(self: any, slot: any, step: any)
 		slot.thing = nil
 		self._count -= 1
 	end
-	slot.at, slot.push = at, 0
+	slot.at, slot.push, slot.down = at, 0, 0
 	slot.lies, slot.up, slot.low = nil, nil, 0
 	self._bent[slot], self._falls[slot] = nil, nil
 	if name then
@@ -348,11 +350,36 @@ function Grass.aside(eye: Vector3, her: Vector3, foot: Vector3, half: number, ta
 	return math.max(0, LANE + half - math.abs(across)) * share, side
 end
 
+-- How far a tuft lies down because it would fill the picture: 0 = it stands. Only what is nearer to the lens than she is, inside the picture
+-- and higher than one looks over it.
+function Grass.down(eye: Vector3, her: Vector3, foot: Vector3, half: number, tall: number): number
+	local dx, dz = her.X - eye.X, her.Z - eye.Z
+	local long = math.sqrt(dx * dx + dz * dz)
+	if long < 0.5 or long > FARTHEST then
+		return 0
+	end
+	local fx, fz = foot.X - eye.X, foot.Z - eye.Z
+	local along = (fx * dx + fz * dz) / long
+	local across = math.abs(fz * dx - fx * dz) / long
+	if along < -half or along > long * 0.95 then
+		return 0
+	end
+	local ahead = max(along, 0)
+	local over = foot.Y + tall - (eye.Y - 0.3 * ahead) -- so much of it is higher than the lower third of the picture
+	local out = across - half - 1.3 * ahead -- so far beside the picture
+	return DOWN
+		* math.clamp(over / 1.2, 0, 1)
+		* math.clamp(1 - out / 1.5, 0, 1)
+		* math.clamp((0.95 * long - along) / (0.25 * long), 0, 1)
+end
+
 function Grass:_part(eye: Vector3, her: Vector3?, dt: number)
 	local bent = self._bent
 	local many, step = self._many, STEPS[self._step]
 	if her and many > 0 and self._step < 3 then
-		local reach = LANE + 4.4 * 1.3
+		-- As wide as the picture is where she stands.
+		local far = math.sqrt((her.X - eye.X) ^ 2 + (her.Z - eye.Z) ^ 2)
+		local reach = LANE + 4.4 * 1.3 + min(far, 14)
 		local x0, x1 = math.min(eye.X, her.X) - reach, math.max(eye.X, her.X) + reach
 		local z0, z1 = math.min(eye.Z, her.Z) - reach, math.max(eye.Z, her.Z) + reach
 		if x1 - x0 < FARTHEST + 2 * reach and z1 - z0 < FARTHEST + 2 * reach then
@@ -368,7 +395,11 @@ function Grass:_part(eye: Vector3, her: Vector3?, dt: number)
 						and not slot.lies
 						and not slot.up
 					then
-						if Grass.aside(eye, her, slot.at.Position, slot.half, slot.tall) > 0 then
+						local foot = slot.at.Position
+						if
+							Grass.aside(eye, her, foot, slot.half, slot.tall) > 0
+							or Grass.down(eye, her, foot, slot.half, slot.tall) > 0
+						then
 							bent[slot] = true
 							slot.side = nil
 						end
@@ -379,32 +410,40 @@ function Grass:_part(eye: Vector3, her: Vector3?, dt: number)
 	end
 	local k = 1 - math.exp(-dt / BEND)
 	for slot in bent do
-		local wish, side = 0, slot.side or 1
+		local wish, side, down = 0, slot.side or 1, 0
 		if her then
 			wish, side = Grass.aside(eye, her, slot.at.Position, slot.half, slot.tall)
+			down = Grass.down(eye, her, slot.at.Position, slot.half, slot.tall)
 		end
 		if slot.side == nil or slot.push < 0.05 then
 			slot.side = side
 		elseif slot.side ~= side and wish > 0 then
-			wish = 0 -- the line has gone over it: first back, then to the other side
+			wish, down = 0, 0 -- the line has gone over it: first back, then to the other side
 		end
 		slot.push += (wish - slot.push) * k
-		if wish == 0 and slot.push < 0.03 then
-			slot.push = 0
+		slot.down += (down - slot.down) * k
+		if wish == 0 and down == 0 and slot.push < 0.03 and slot.down < 0.02 then
+			slot.push, slot.down = 0, 0
 			bent[slot] = nil
 			slot.thing:PivotTo(slot.at)
 		elseif her then
 			local wx, wz = her.X - eye.X, her.Z - eye.Z
 			local long = math.max(0.5, math.sqrt(wx * wx + wz * wz))
 			local way = Vector3.new(-wz / long, 0, wx / long) * slot.side
-			local lean = LEAN * math.min(1, slot.push / (LANE + slot.half))
-			slot.thing:PivotTo(
-				CFrame.new(
-					slot.at.Position + way * slot.push - Vector3.new(0, 0.7 * slot.half * math.sin(lean), 0)
+			local foot = slot.at.Position + way * slot.push
+			if slot.down > LEAN / (math.pi / 2) then -- more than it bends anyway: it lies, away from the line
+				local at = CFrame.new(foot) * slot.at.Rotation
+				slot.thing:PivotTo(
+					Grass.fallen(at, foot.X - way.X, foot.Z - way.Z, slot.half, slot.tall, slot.down)
 				)
-					* CFrame.fromAxisAngle(Vector3.new(way.Z, 0, -way.X), lean)
-					* slot.at.Rotation
-			)
+			else
+				local lean = max(LEAN * math.min(1, slot.push / (LANE + slot.half)), slot.down * math.pi / 2)
+				slot.thing:PivotTo(
+					CFrame.new(foot - Vector3.new(0, 0.7 * slot.half * math.sin(lean), 0))
+						* CFrame.fromAxisAngle(Vector3.new(way.Z, 0, -way.X), lean)
+						* slot.at.Rotation
+				)
+			end
 		end
 	end
 end

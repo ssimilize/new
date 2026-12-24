@@ -1,6 +1,7 @@
 --[[
-	Hound: puts the dog of Toon Meadows together (shared/Dog.luau) and lets him sleep: he breathes, an ear twitches, now and then he
-	opens one eye to see whether everybody is still there. His back hardly moves: somebody may be riding on it.
+	Hound: puts the dog of Toon Meadows together (shared/Dog.luau, Kit/dog, Kit/hound) and lets him sleep: his flanks swell and sink, an ear
+	twitches, his nose smells who comes near, now and then he opens one eye to see whether everybody is still there. His back does not move:
+	somebody may be riding on it.
 	When the wonder is Toon's he gets up (Dog.next): five, two and one minute before his tail beats three times; he yawns, stands with
 	the rump first, looks about, wags on every beat, turns round three times and lies down as before.
 
@@ -24,6 +25,12 @@ local BEAT = 1.15 -- seconds from one to the next
 local LEGS = 18 -- from this height on one sees that he has legs
 local ANKLE = 15 -- studs over the sole
 local HEARD = 700
+local SWELL = 4 -- studs his flanks go out
+local OUT: Vector3 -- where the outer one goes to
+do
+	local x, _, z = Dog.line(0.47)
+	OUT = Vector3.new(x - Dog.X, 0, z - Dog.Z).Unit
+end
 
 local Hound = {}
 Hound.__index = Hound
@@ -62,6 +69,10 @@ function Hound.new(ctx: any)
 	for i = 1, 3 do
 		part("toon/hound_" .. i, MIDDLE)
 	end
+	for i = 1, 3 do
+		part("toon/hound_fur_" .. i, MIDDLE)
+	end
+	part("toon/hound_thighs", MIDDLE)
 	part("toon/hound_woods", MIDDLE)
 	part("toon/express_rails", MIDDLE)
 	local x, y, z = Dog.skin(0.03, 0.1)
@@ -70,10 +81,22 @@ function Hound.new(ctx: any)
 		CFrame.lookAt(Vector3.new(x, y + 14, z), Vector3.new(0, 20, 20)) * CFrame.Angles(0, math.pi, 0),
 		0.6
 	)
+	-- and one for whoever comes from outside
+	x, y, z = Dog.skin(0.03, 0.78)
+	local out = Vector3.new(x - Dog.X, 0, z - Dog.Z).Unit
+	part(
+		"toon/dog_tag",
+		CFrame.lookAt(Vector3.new(x, y + 3, z) + out * 13, Vector3.new(x, y + 3, z) - out * 100),
+		0.6
+	)
+	self._limbs = put("toon/hound_limbs", MIDDLE)
+	self._flanks = { put("toon/hound_flank_out", MIDDLE), put("toon/hound_flank_in", MIDDLE) }
 	self._tail = put("toon/hound_tail", MIDDLE)
 	self._scale = Dog.HEAD[4]
 	self._home = lying(Dog.HEAD)
 	self._head = put("toon/dog_head", self._home, self._scale)
+	self._nose = put("toon/hound_nose", AWAY, self._scale)
+	self._sniffs = 0 -- beats from which on he smells again
 	self._lids = { put("toon/dog_lid", AWAY, self._scale), put("toon/dog_lid", AWAY, self._scale) }
 	self._ears = { put("toon/dog_ear", AWAY, self._scale), put("toon/dog_ear", AWAY, self._scale) }
 	for i, paw in { Dog.PAWS[2], Dog.PAWS[1], Dog.PAWS[3] } do -- in the order of Dog.leg
@@ -251,6 +274,14 @@ function Hound:Step(unix: number, beat: number, eye: Vector3)
 		end
 	end
 	local k = soft(lift / Dog.LIFT)
+	if lift > 0 or stood then -- he folds his legs under him
+		self._limbs:PivotTo(if lift > 26 then AWAY else MIDDLE * CFrame.new(0, -1.7 * lift, 0))
+	end
+	-- In and out, both sides; one sees it from the ground as well as from his neck.
+	local full = Dog.breath(beat)
+	for i, side in self._flanks do
+		side:PivotTo(self.Pose * MIDDLE * CFrame.new(SWELL * full * (if i == 1 then OUT else -OUT)))
+	end
 
 	local up, side = self:_wag(unix, beat, k, near)
 	if up > 0 or stood or self._wagged then
@@ -275,6 +306,19 @@ function Hound:Step(unix: number, beat: number, eye: Vector3)
 		head *= CFrame.new(0, 0.8 * math.sin(beat / 8 * TAU), 0)
 	end
 	self._head:PivotTo(head)
+	-- Two or three short ones, then a pause; more often when somebody stands before it.
+	local nose = head * CFrame.new(0, 76 * scale, 188 * scale)
+	local close = (eye - nose.Position).Magnitude < 90
+	if beat > self._sniffs + 3 or beat < self._sniffs - 20 then
+		self._sniffs = beat + (if close then 3 else 11) + 4 * math.noise(beat * 0.77, 2.5)
+	end
+	local smells = beat - self._sniffs
+	if smells > 0 then
+		local u = math.sin(smells * TAU) ^ 2 * (if smells < 2.5 then 1 else 0)
+		local side = math.sin(smells * 2.1) * 0.05
+		nose *= CFrame.new(0, 3.4 * scale * u, 1.5 * scale * u) * CFrame.Angles(-0.14 * u, side, 0)
+	end
+	self._nose:PivotTo(nose)
 	local awake = s ~= nil and s > 1 and s < Dog.LONG - 4
 	for index, lid in self._lids do
 		local which = index * 2 - 3

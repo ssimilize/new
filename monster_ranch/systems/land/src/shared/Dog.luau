@@ -9,6 +9,10 @@
 		Dog.line(t) -> x, z, angle       his middle, t from 0 (neck) to 1 (rump)
 		Dog.skin(t, turn) -> x, y, z     a place on him, turn from 0 (inner foot) over 0.5 (back) to 1 (outer foot)
 		Dog.spots() -> { { x, y, z, r } }        the meadows on his back
+		Dog.brown(x, y, z) -> number     over 0 inside one of his brown patches; from his middle, as the recipes are
+		Dog.turn(t, y, outer) -> turn    where on his skin the height y is
+		Dog.breath(beat) -> 0..1         how full he is: his flanks (Hound), and whatever leans on them
+		Dog.LIMBS                        the leg he lies on and the one stretched beside it: chains of { x, y, z, r }
 		Dog.body(Shape, from, till, steps, across) -> shape         a piece of him, for the recipe
 		Dog.HEAD, Dog.PAWS, Dog.TAIL     where the pieces of world_toon stand: { x, z, turn (degrees), scale }
 
@@ -41,7 +45,9 @@ local sqrt, abs, max, min, clamp, sin, cos, exp, atan2, sign, pi =
 	math.atan2,
 	math.sign,
 	math.pi
-local WHEAT, HONEY, CARAMEL, GRASS = 0xFFDD94, 0xF2B75E, 0xC98444, 0x7FDC4C
+local WHEAT, HONEY, CARAMEL, GRASS = 0xFFDD94, 0xFFC76E, 0xC98444, 0x7FDC4C
+local CREAM = 0xFFF1CF
+Dog.WHEAT, Dog.HONEY, Dog.CARAMEL, Dog.CREAM = WHEAT, HONEY, CARAMEL, CREAM
 
 Dog.X, Dog.Z, Dog.RADIUS = 0, 20, 225
 local FROM, WAY = math.rad(145), math.rad(250)
@@ -61,12 +67,28 @@ Dog.TAIL = {
 	{ 198, 1, 306, 8.5 },
 }
 
+-- Folds in his flanks, as a sausage dog has them: where, how deep, and half as wide in t. They run out below his back.
+local FOLDS = {
+	{ 0.165, 7, 0.011 },
+	{ 0.3, 3.5, 0.009 },
+	{ 0.475, 4, 0.01 },
+	{ 0.64, 3.5, 0.009 },
+	{ 0.815, 7, 0.011 },
+}
+Dog.FOLDS = FOLDS
+
 local function girth(t: number): (number, number)
 	local shoulder = exp(-((t - 0.06) / 0.04) ^ 2)
 	local hip = exp(-((t - 0.94) / 0.045) ^ 2)
 	local roll = sin(t * 38) * 0.5 + sin(t * 23 + 1) * 0.5
 	local wide = 44 + 10 * shoulder + 15 * hip + 1.6 * roll
 	local tall = 55 + 11 * shoulder + 16 * hip + 2.6 * roll
+	for _, fold in FOLDS do
+		local u = abs(t - fold[1]) / fold[3]
+		if u < 2.5 then
+			wide -= fold[2] * exp(-u * u)
+		end
+	end
 	-- closed at both ends, round like a bread
 	local close = 1
 	if t > 0.95 then
@@ -91,6 +113,71 @@ function Dog.skin(t: number, turn: number): (number, number, number)
 	return Dog.X + cos(a) * out, sign(s) * abs(s) ^ BEND * tall, Dog.Z + sin(a) * out
 end
 
+function Dog.turn(t: number, y: number, outer: boolean): number
+	local _, tall = girth(t)
+	local s = clamp(abs(y) / tall, 0, 1) ^ (1 / BEND)
+	local turn = (math.deg(math.asin(s)) * sign(y) + 10) / 200
+	return if outer then 1 - turn else turn
+end
+
+-- Brown like his cap: a saddle over his shoulders, one over his rump, spots on his flanks. t, turn, radius.
+local BROWN = {
+	{ 0.095, 0.5, 34 },
+	{ 0.1, 0.3, 26 },
+	{ 0.105, 0.7, 27 },
+	{ 0.25, 0.8, 27 },
+	{ 0.275, 0.7, 20 },
+	{ 0.37, 0.24, 25 },
+	{ 0.4, 0.86, 19 },
+	{ 0.53, 0.76, 33 },
+	{ 0.575, 0.84, 23 },
+	{ 0.56, 0.2, 28 },
+	{ 0.6, 0.29, 20 },
+	{ 0.71, 0.84, 21 },
+	{ 0.74, 0.22, 25 },
+	{ 0.905, 0.5, 38 },
+	{ 0.9, 0.72, 30 },
+	{ 0.91, 0.28, 30 },
+}
+local brown: { { number } }? = nil
+function Dog.brown(x: number, y: number, z: number): number
+	local list = brown
+	if not list then
+		list = {}
+		for i, row in BROWN do
+			local px, py, pz = Dog.skin(row[1], row[2])
+			list[i] = { px - Dog.X, py, pz - Dog.Z, row[3] }
+		end
+		brown = list
+	end
+	local best = -1000
+	for _, at in list :: any do
+		best = max(best, at[4] - sqrt((x - at[1]) ^ 2 + (y - at[2]) ^ 2 + (z - at[3]) ^ 2))
+	end
+	return best + 3.5 * math.noise(x / 14, y / 14, z / 14)
+end
+
+function Dog.breath(beat: number): number
+	local u = beat / 8 % 1 -- in for three beats, out for five
+	return if u < 0.375 then 0.5 - 0.5 * cos(u / 0.375 * pi) else 0.5 + 0.5 * cos((u - 0.375) / 0.625 * pi)
+end
+
+-- Beside him: the foreleg, whose paw lies under his chin, and the hind legs, folded.
+local function beside(t: number, out: number, y: number, r: number): { number }
+	local a = FROM + WAY * t
+	return { Dog.X + cos(a) * (Dog.RADIUS + out), y, Dog.Z + sin(a) * (Dog.RADIUS + out), r }
+end
+Dog.LIMBS = {
+	{
+		beside(0.1, 44, 21, 13),
+		beside(0.045, 58, 14, 12),
+		beside(-0.03, 69, 13, 11.5),
+		beside(-0.1, 74, 13, 11),
+	},
+	{ beside(0.932, 44, 13, 11), beside(0.93, 62, 11, 10) }, -- a road comes by before it: this foot looks away from him
+	{ beside(0.89, -55, 8, 10), beside(0.855, -57, 6, 9), beside(0.825, -55, 6, 8.5) },
+}
+
 -- The balls his head is puffed from (world_toon Kit/dog): x, y, z, radius in the frame of the head.
 local SKULL = {
 	{ 0, 88, 0, 82 },
@@ -106,6 +193,22 @@ local function within(x: number, z: number, place: { number }): (number, number)
 	local a = math.rad(place[3])
 	local dx, dz = (x - place[1]) / place[4], (z - place[2]) / place[4]
 	return dx * cos(a) - dz * sin(a), dx * sin(a) + dz * cos(a)
+end
+
+-- How high a tail or a leg is there: a chain of { x, y, z, r }. -1 = not there.
+local function along(chain: { { number } }, x: number, z: number): number
+	local best = -1
+	for i = 1, #chain - 1 do
+		local a, b = chain[i], chain[i + 1]
+		local wx, wz = b[1] - a[1], b[3] - a[3]
+		local k = clamp(((x - a[1]) * wx + (z - a[3]) * wz) / (wx * wx + wz * wz), 0, 1)
+		local r = a[4] + (b[4] - a[4]) * k
+		local d = (x - a[1] - wx * k) ^ 2 + (z - a[3] - wz * k) ^ 2
+		if d < r * r then
+			best = max(best, a[2] + (b[2] - a[2]) * k + sqrt(r * r - d) * 0.8)
+		end
+	end
+	return best
 end
 
 function Dog.lying(x: number, z: number, bare: boolean?): number?
@@ -124,17 +227,13 @@ function Dog.lying(x: number, z: number, bare: boolean?): number?
 			best = (1 - c * c) ^ (BEND / 2) * tall
 		end
 	end
+	if not bare and x < -100 and z > 60 then
+		best = max(best, along(Dog.LIMBS[1], x, z))
+	elseif not bare and x > 60 and z > 60 then
+		best = max(best, along(Dog.LIMBS[2], x, z), along(Dog.LIMBS[3], x, z))
+	end
 	if x > 160 and z > 100 and not bare then
-		for i = 1, #Dog.TAIL - 1 do
-			local a, b = Dog.TAIL[i], Dog.TAIL[i + 1]
-			local wx, wz = b[1] - a[1], b[3] - a[3]
-			local k = clamp(((x - a[1]) * wx + (z - a[3]) * wz) / (wx * wx + wz * wz), 0, 1)
-			local r = a[4] + (b[4] - a[4]) * k
-			local d = (x - a[1] - wx * k) ^ 2 + (z - a[3] - wz * k) ^ 2
-			if d < r * r then
-				best = max(best, a[2] + (b[2] - a[2]) * k + sqrt(r * r - d) * 0.8)
-			end
-		end
+		best = max(best, along(Dog.TAIL, x, z))
 	elseif x < 0 and z > 120 then
 		local hx, hz = within(x, z, Dog.HEAD)
 		for _, ball in SKULL do
@@ -322,12 +421,7 @@ function Dog.body(Shape: Any, from: number, till: number, steps: number, across:
 			local x, y, z = Dog.skin(clamp(t, 0.0005, 0.9995), k / across)
 			local v = out:Vertex(x - Dog.X, y, z - Dog.Z)
 			rows[i][k] = v
-			-- Lighter towards his back, a dark saddle on it here and there, honey at his foot, green where he touches the grass.
-			local high = clamp(y / 50, 0, 1)
-			local c = Colour.mix(HONEY, WHEAT, high)
-			local wave = math.noise(t * 31, k / across * 3, 4.4)
-			c = Colour.mix(c, CARAMEL, 0.6 * clamp((wave - 0.02) * 3, 0, 1) * high)
-			tone[v] = Colour.mix(c, 0x6BC44A, 0.7 * clamp(1 - (y - 7) / 7, 0, 1))
+			tone[v] = Colour.mix(HONEY, WHEAT, clamp((y - 10) / 40, 0, 1))
 		end
 	end
 	for i = 1, steps do
@@ -340,6 +434,10 @@ function Dog.body(Shape: Any, from: number, till: number, steps: number, across:
 		end
 	end
 	out:Outward()
+	out:Split(Dog.brown, CARAMEL)
+	out:Split(function(_, y)
+		return 19 - y
+	end, CREAM)
 	local spots = Dog.spots()
 	return out:Split(function(x, y, z)
 		local best = -1000
