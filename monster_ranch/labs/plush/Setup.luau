@@ -38,7 +38,12 @@ return function(s: any, more: { string }?): any
 	function w.walk(dx: number, dz: number, seconds: number)
 		local human = c.character:FindFirstChildOfClass("Humanoid")
 		s._dump.records[human].props.MoveDirection = Vector3.new(dx, 0, dz)
-		for _ = 1, math.ceil(seconds * 30) do
+		-- Big steps on the way, small ones before the picture: a mock second on a full PC is many real ones.
+		local fine = math.min(seconds, 0.4)
+		for _ = 1, math.floor((seconds - fine) * 10 + 0.5) do
+			s:Step(0.1)
+		end
+		for _ = 1, math.ceil(fine * 30) do
 			s:Step(1 / 30)
 		end
 	end
@@ -56,9 +61,9 @@ return function(s: any, more: { string }?): any
 	-- As a player sees it: the game's own eye (it goes around walls), turned this way. dx, dz = where it looks, pitch in degrees.
 	function w.view(dx: number, dz: number, pitch: number?)
 		local eye = c.kernel:Get("Mount"):Eye()
-		for _ = 1, 40 do
+		for _ = 1, 14 do
 			eye.yaw, eye.pitch = math.atan2(-dx, -dz), math.rad(pitch or 0)
-			s:Step(1 / 30)
+			s:Step(0.1)
 		end
 	end
 	-- Beside her, as large as she is.
