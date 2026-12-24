@@ -8,7 +8,7 @@ return function(t)
 			local Land, Big, p = h:System("Land"), h:System("Big"), h:Join()
 			local house
 			for _, row in Land:All("toon") do
-				house = if row.natural == 2 then row else house
+				house = if row.natural == 2 and not row.lost then row else house
 			end
 			local recipe, why = Land:Pocket(house.key)
 			expect(recipe).toBeNil()
@@ -57,7 +57,7 @@ return function(t)
 			expect(Land:Near()).toEqual({ "toon" })
 			local row
 			for _, other in Land:All("toon") do
-				if other.natural == 1 and other.x ^ 2 + other.z ^ 2 < 200 ^ 2 then
+				if other.natural == 1 and not other.lost and other.x ^ 2 + other.z ^ 2 < 200 ^ 2 then
 					row = other
 				end
 			end
@@ -114,5 +114,50 @@ return function(t)
 			expect(Light.Now.dense).toBe(Light:Which().dense)
 			expect(c:Problems()).toEqual({})
 		end)
+
+		it(
+			"lets the dog of Toon get up: what was lost is there, he stands on four legs, and all of it goes again",
+			function()
+				local Dog = t.Shared("Land", "Dog")
+				local ok, why = pcall(function()
+					local h = t.TestKernel.new({ systems = { "big", "land" } })
+					local c = t.ClientHarness.new(h, h:Join())
+					c:Advance(3)
+					local Land, server = c.kernel:Get("Land"), h:System("Land")
+					local bone
+					for _, row in server:All("toon") do
+						bone = if row.recipe == "toon/lost_bone" then row else bone
+					end
+					local function legs(): number
+						local n = 0
+						for _, one in c.world.workspace:GetDescendants() do
+							if string.find(one.Name, "hound_leg", 1, true) then
+								n += 1
+							end
+						end
+						return n
+					end
+					expect(server:Pocket(bone.key)).toBeNil()
+					expect(Land:Root(bone.key)).toBeNil()
+					expect(Land:Hound().Y).toBe(0)
+					expect(legs()).toBe(0)
+					Dog.Force = 300
+					h:Advance(1.2)
+					c:Advance(2)
+					expect(Land:Hound().Y).toBe(Dog.LIFT)
+					expect(legs()).toBe(4)
+					expect(Land:Root(bone.key) ~= nil).toBe(true)
+					Dog.Force = Dog.LONG
+					h:Advance(1.2)
+					c:Advance(1)
+					expect(legs()).toBe(0)
+					expect(Land:Root(bone.key)).toBeNil()
+					expect(c:Problems()).toEqual({})
+				end)
+				Dog.Force = nil
+				Dog.set(0)
+				assert(ok, why)
+			end
+		)
 	end)
 end

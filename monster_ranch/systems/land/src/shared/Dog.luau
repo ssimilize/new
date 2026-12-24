@@ -4,20 +4,40 @@
 	feet at y 0. His line: from the head in the south-west around west, north and east to the rump in the south-east, then the
 	tail, which hangs down to the grass: that is the ramp.
 
-		Dog.top(x, z) -> studs | nil     how high he is there: what one rides on (Ground.RegisterTop)
+		Dog.top(x, z) -> studs | nil, under     how high he is there now: what one rides on (Ground.RegisterTop)
+		Dog.lying(x, z, bare?) -> studs | nil   the same as he lies; bare: without tail and paws
 		Dog.line(t) -> x, z, angle       his middle, t from 0 (neck) to 1 (rump)
 		Dog.skin(t, turn) -> x, y, z     a place on him, turn from 0 (inner foot) over 0.5 (back) to 1 (outer foot)
 		Dog.spots() -> { { x, y, z, r } }        the meadows on his back
 		Dog.body(Shape, from, till, steps, across) -> shape         a piece of him, for the recipe
 		Dog.HEAD, Dog.PAWS, Dog.TAIL     where the pieces of world_toon stand: { x, z, turn (degrees), scale }
+
+	Once a week he gets up, for twelve minutes, three times on one day (shared by all servers, nothing is sent). Then the middle of
+	the land has a roof of dog, he turns round three times and lies down as before.
+
+		Dog.rises(week) -> { unix }      Dog.since(unix) -> seconds since he began | nil      Dog.week(unix)
+		Dog.pose(seconds | nil) -> lift, turn, tilt      studs up, radians round his middle, studs a stud his rump is higher
+		Dog.set(unix)                    both sides, every step: Dog.top and Dog.At follow. Dog.Force = seconds: for pictures
+		Dog.At = { lift, turn, tilt }    Dog.frame() -> CFrame   his middle at height 0 as he is now
+		Dog.leg(index, lift, turn, beat) -> x, z, high      where one of his four feet stands; high = studs over the ground
 ]]
 
 type Any = any
 
 local Dog = {}
 
-local sqrt, abs, max, clamp, sin, cos, exp, atan2, sign, pi =
-	math.sqrt, math.abs, math.max, math.clamp, math.sin, math.cos, math.exp, math.atan2, math.sign, math.pi
+local sqrt, abs, max, min, clamp, sin, cos, exp, atan2, sign, pi =
+	math.sqrt,
+	math.abs,
+	math.max,
+	math.min,
+	math.clamp,
+	math.sin,
+	math.cos,
+	math.exp,
+	math.atan2,
+	math.sign,
+	math.pi
 local WHEAT, HONEY, CARAMEL, GRASS = 0xFFDD94, 0xF2B75E, 0xC98444, 0x7FDC4C
 
 Dog.X, Dog.Z, Dog.RADIUS = 0, 20, 225
@@ -85,7 +105,7 @@ local function within(x: number, z: number, place: { number }): (number, number)
 	return dx * cos(a) - dz * sin(a), dx * sin(a) + dz * cos(a)
 end
 
-function Dog.top(x: number, z: number): number?
+function Dog.lying(x: number, z: number, bare: boolean?): number?
 	local dx, dz = x - Dog.X, z - Dog.Z
 	local far = sqrt(dx * dx + dz * dz)
 	if far > 350 or far < 100 then
@@ -101,7 +121,7 @@ function Dog.top(x: number, z: number): number?
 			best = (1 - c * c) ^ (BEND / 2) * tall
 		end
 	end
-	if x > 160 and z > 100 then
+	if x > 160 and z > 100 and not bare then
 		for i = 1, #Dog.TAIL - 1 do
 			local a, b = Dog.TAIL[i], Dog.TAIL[i + 1]
 			local wx, wz = b[1] - a[1], b[3] - a[3]
@@ -121,7 +141,7 @@ function Dog.top(x: number, z: number): number?
 			end
 		end
 	end
-	for _, paw in Dog.PAWS do
+	for _, paw in if bare then {} else Dog.PAWS do
 		local px, pz = within(x, z, paw)
 		local d = (px / 38) ^ 2 + ((pz - 6) / 54) ^ 2
 		if d < 1 then
@@ -129,6 +149,115 @@ function Dog.top(x: number, z: number): number?
 		end
 	end
 	return if best > 0 then best else nil
+end
+
+-- ─── Once a week he gets up ─────────────────────────────────────────────────────
+
+local DAY, WEEK = 86400, 604800
+local BEGIN = 18000 + 172800 -- a week begins on Saturday at 05:00 UTC (content/Calendar)
+local BELLY = -14 -- the lowest of him, over his feet as he lies
+Dog.LONG, Dog.LIFT = 720, 63
+Dog.TURNS = { 652, 698 } -- three times round
+Dog.DOWN = 700
+Dog.At = { lift = 0, turn = 0, tilt = 0 }
+Dog.Force = nil :: number?
+
+function Dog.week(unix: number): number
+	return (unix - BEGIN) // WEEK
+end
+
+-- Two days after the Long Breath of Jelly Lagoon, eight hours apart, at another hour every week.
+function Dog.rises(week: number): { number }
+	local first = BEGIN + week * WEEK + (week * 5 + 5) % 7 * DAY + 3600 * ((week * 3 + 2) % 7) + 1800
+	return { first, first + DAY / 3, first + 2 * DAY / 3 }
+end
+
+function Dog.since(unix: number): number?
+	if Dog.Force then
+		return Dog.Force
+	end
+	local week = Dog.week(unix)
+	for _, one in { week - 1, week } do -- the last one of a week may reach into the next
+		for _, at in Dog.rises(one) do
+			if unix >= at and unix < at + Dog.LONG then
+				return unix - at
+			end
+		end
+	end
+	return nil
+end
+
+local function soft(t: number): number
+	t = clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+-- Up like every dog, the rump first; down with the chest first, and the rump falls after it.
+function Dog.pose(s: number?): (number, number, number)
+	if not s or s <= 0 or s >= Dog.LONG then
+		return 0, 0, 0
+	end
+	local hind = soft((s - 3) / 5) - soft((s - Dog.DOWN - 4) / 5)
+	local front = soft((s - 6.5) / 5.5) - soft((s - Dog.DOWN) / 6)
+	local round = soft((s - Dog.TURNS[1]) / (Dog.TURNS[2] - Dog.TURNS[1]))
+	return Dog.LIFT * (hind + front) / 2,
+		if round < 1 then round * 6 * pi else 0,
+		Dog.LIFT * (hind - front) / 400
+end
+
+function Dog.set(unix: number)
+	local at = Dog.At
+	at.lift, at.turn, at.tilt = Dog.pose(Dog.since(unix))
+end
+
+function Dog.frame(): CFrame
+	local at = Dog.At
+	return CFrame.new(Dog.X, at.lift, Dog.Z)
+		* CFrame.Angles(0, at.turn, 0)
+		* CFrame.Angles(0, 0, atan2(at.tilt, 1))
+end
+
+function Dog.top(x: number, z: number): (number?, number?)
+	local at = Dog.At
+	if at.lift == 0 then
+		return Dog.lying(x, z)
+	end
+	local dx, dz = x - Dog.X, z - Dog.Z
+	local c, s = cos(at.turn), sin(at.turn)
+	local lx, lz = dx * c - dz * s, dx * s + dz * c
+	local top = Dog.lying(Dog.X + lx, Dog.Z + lz, true)
+	if not top then
+		return nil
+	end
+	local up = at.lift + lx * at.tilt
+	return top + up, up + BELLY
+end
+
+-- His feet: front inner, front outer, hind inner, hind outer. t on his line, studs from it.
+local FEET = { { 0.075, -27 }, { 0.075, 27 }, { 0.925, -30 }, { 0.925, 30 } }
+Dog.FEET = FEET
+local STRIDE = 0.27 -- radians a step
+
+-- When he turns he steps: a foot stands still, then it goes on by a stride. When he only stands, now and then he shifts one.
+function Dog.leg(index: number, lift: number, turn: number, beat: number): (number, number, number)
+	local foot = FEET[index]
+	local a = FROM + WAY * foot[1]
+	local far = Dog.RADIUS + foot[2]
+	local high = 0
+	if turn > 0 then
+		local shift = (index - 1) * 0.25 + (if index > 2 then 0.25 else 0)
+		local u = turn / STRIDE + shift
+		local base = u // 1
+		local swing = soft((u - base - 0.5) * 2)
+		a -= (base + swing - shift + 0.25) * STRIDE * min(1, turn / STRIDE)
+		high = 18 * sin(pi * swing)
+	elseif lift > Dog.LIFT - 1 then
+		local p = beat % 32 - (index - 1) * 8
+		if p >= 0 and p < 1 then
+			high = 9 * sin(pi * p)
+		end
+	end
+	return Dog.X + cos(a) * far, Dog.Z + sin(a) * far, high
 end
 
 function Dog.spots(): { { number } }
@@ -152,7 +281,41 @@ function Dog.spots(): { { number } }
 	return list
 end
 
--- The origin of the recipe is (Dog.X, 0, Dog.Z).
+-- His belly, which one sees only when he stands: from the inner foot of his skin to the outer one, a little rounder than flat, light,
+-- with pink spots. The origin of both recipes is (Dog.X, 0, Dog.Z).
+function Dog.belly(Shape: Any, steps: number, across: number): Any
+	local Colour = Shape.Colour
+	local out = Shape.new()
+	local owner = out:Part("ball")
+	local rows, tone = {}, {}
+	for i = 0, steps do
+		local t = clamp(i / steps, 0.0005, 0.9995)
+		local ax, ay, az = Dog.skin(t, 0)
+		local bx, by, bz = Dog.skin(t, 1)
+		rows[i] = {}
+		for k = 0, across do
+			local u = k / across
+			local sag = 5 * sin(pi * u)
+			local v =
+				out:Vertex(ax + (bx - ax) * u - Dog.X, ay + (by - ay) * u - sag, az + (bz - az) * u - Dog.Z)
+			rows[i][k] = v
+			local c = Colour.mix(HONEY, 0xFFF1D0, clamp(sin(pi * u) * 1.8, 0, 1))
+			tone[v] =
+				Colour.mix(c, 0xFFA9B8, 0.7 * clamp((math.noise(t * 40, u * 2.5, 7.7) - 0.16) * 5, 0, 1))
+		end
+	end
+	for i = 1, steps do
+		for k = 1, across do
+			local first = #out.f
+			out:Quad(rows[i - 1][k - 1], rows[i][k - 1], rows[i][k], rows[i - 1][k], 0xFFFFFF, -1, owner)
+			for n = first + 1, #out.f do
+				out.c[n] = tone[out.f[n]]
+			end
+		end
+	end
+	return out
+end
+
 function Dog.body(Shape: Any, from: number, till: number, steps: number, across: number): Any
 	local Colour = Shape.Colour
 	local out = Shape.new()

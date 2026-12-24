@@ -19,7 +19,9 @@ local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Things = require(ReplicatedStorage.Systems.Land.Things)
 local Tide = require(ReplicatedStorage.Systems.Land.Tide)
+local Dog = require(ReplicatedStorage.Systems.Land.Dog)
 local Ebb = require(script.Ebb)
+local Lost = require(script.Lost)
 local Writer = require(script.Writer)
 
 local Land = { Name = "Land", Dependencies = { "Big" } }
@@ -112,7 +114,13 @@ function Land.Init(context)
 	end)
 	ctx:Every(Config.WEATHER, skies)
 	local hour = math.floor(Land:Hour())
+	local lost = Lost.new(ctx)
+	lost:Step(ctx:Exact())
+	ctx:Every(0.1, function() -- the dog of Toon: where he is counts for everybody's height
+		Dog.set(ctx:Exact())
+	end)
 	ctx:Every(1, function()
+		lost:Step(ctx:Exact())
 		local now = ctx:Exact()
 		for key, back in state.gone do
 			if back <= now then

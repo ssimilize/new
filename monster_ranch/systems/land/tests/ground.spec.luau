@@ -667,5 +667,93 @@ return function(t)
 			end
 			expect(wrong).toEqual({})
 		end)
+
+		it("lets the dog get up three times a week, softly, and lie down exactly as before", function()
+			local Dog, Clock = t.Shared("Land", "Dog"), t.Content("Calendar")
+			for week = 2970, 2990 do
+				local rises = Dog.rises(week)
+				expect(#rises).toBe(3)
+				for _, at in rises do
+					expect(Dog.since(at - 1)).toBe(nil)
+					expect(Dog.since(at + 5)).toBe(5)
+					expect(Dog.since(at + Dog.LONG)).toBe(nil)
+				end
+				expect(Clock.week(rises[1])).toBe(week)
+			end
+			local lift, turn, tilt = Dog.pose(0)
+			for s = 0, Dog.LONG, 0.1 do
+				local l, r, i = Dog.pose(s)
+				if s < Dog.TURNS[2] then -- three times round is not at all
+					expect(r - turn >= 0 and r - turn < 0.07).toBe(true)
+					turn = r
+				end
+				expect(math.abs(l - lift) < 2.4 and math.abs(i - tilt) < 0.01).toBe(true)
+				lift, tilt = l, i
+			end
+			expect(lift == 0 and tilt == 0).toBe(true)
+		end)
+
+		it(
+			"carries who is on the dog, lets everybody else walk under him, and keeps his feet on the ground",
+			function()
+				local Dog, Ground = t.Shared("Land", "Dog"), t.Shared("Land", "Ground")
+				t.Shared("Land", "Things")
+				local function at(s, fn)
+					Dog.Force = s
+					Dog.set(0)
+					local ok, why = pcall(fn)
+					Dog.Force = nil
+					Dog.set(0)
+					assert(ok, why)
+				end
+				local x, _, z = Dog.skin(0.5, 0.5)
+				local lies = Ground.Height(x, z)
+				expect(lies > 50).toBe(true)
+				at(300, function()
+					expect(Ground.Height(x, z)).toBe(Ground.Floor(x, z)) -- a sheep that walks there
+					expect(Ground.Height(x, z, Ground.Floor(x, z) + 6)).toBe(Ground.Floor(x, z))
+					expect(math.abs(Ground.Height(x, z, lies + Dog.LIFT) - lies - Dog.LIFT) < 0.01).toBe(true)
+				end)
+				local y = lies
+				for s = 0, 13, 1 / 30 do -- on his back while he gets up
+					at(s, function()
+						y = Ground.Height(x, z, y)
+					end)
+				end
+				expect(math.abs(y - lies - Dog.LIFT) < 0.01).toBe(true)
+				for s = 640, 700, 0.25 do
+					local lift, turn = Dog.pose(s)
+					for i = 1, 4 do
+						local fx, fz, high = Dog.leg(i, lift, turn, s * 2)
+						local far = math.sqrt((fx - Dog.X) ^ 2 + (fz - Dog.Z) ^ 2)
+						expect(high >= 0 and high <= 18.01 and math.abs(far - Dog.RADIUS) < 31).toBe(true)
+					end
+				end
+				expect(Ground.Height(x, z)).toBe(lies)
+			end
+		)
+
+		it("hides what was lost under the dog: nothing looks out of him while he sleeps", function()
+			local Dog, Things = t.Shared("Land", "Dog"), t.Shared("Land", "Things")
+			local Ground = t.Shared("Land", "Ground")
+			local many, out = 0, {}
+			for _, row in Things.list("toon") do
+				if row.lost then
+					many += 1
+					local r = row.wide / 2 * 0.8
+					for _, d in { { 0, 0 }, { r, 0 }, { -r, 0 }, { 0, r }, { 0, -r } } do
+						local c, s = math.cos(row.r), math.sin(row.r)
+						local flat = if row.recipe == "toon/lost_bone" then 0.3 else 1 -- it is long, not deep
+						local x, z = row.x + d[1] * c + d[2] * flat * s, row.z - d[1] * s + d[2] * flat * c
+						local over = Dog.lying(x, z)
+						if not over or over < Ground.Floor(row.x, row.z) + row.tall * 0.7 then
+							table.insert(out, string.format("%s %d,%d", row.recipe, row.x, row.z))
+						end
+					end
+				end
+			end
+			expect(many > 10).toBe(true)
+			expect(out).toEqual({})
+		end)
 	end)
 end

@@ -1,6 +1,6 @@
 """Pictures of the land without Studio.  python systems/land/tools/view.py <file with views> [--reach 1500] [--size 960x540] [--strip 2]
 
-A view a line: name  x z height-of-the-eye  x z height-to-look-at  [field of view] [hour, 11] [weather], in studs of the world.
+A view a line: name  x z height-of-the-eye  x z height-to-look-at  [field of view] [hour, 11] [weather] [dog300: he is up, second 300], in studs of the world.
 Out: build/shots/land_<file>/; look at them with python tools/look.py.
 """
 import argparse

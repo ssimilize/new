@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Rules = require(ReplicatedStorage.Content.Big)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Land.Config)
+local Dog = require(ReplicatedStorage.Systems.Land.Dog)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Air = require(ReplicatedStorage.Systems.Land.Air)
 local Drawn = require(script.Drawn)
@@ -246,10 +247,11 @@ function Land.Start()
 			end
 		end, { name = "Drawn", hz = 15 })
 		ctx:OnStep(function(dt)
+			Dog.set(ctx:Now())
 			stream:Step()
 			local camera = workspace.CurrentCamera
 			if camera then
-				hound:Step(ctx.Stage.Beat(), camera.CFrame.Position)
+				hound:Step(ctx:Now(), ctx.Stage.Beat(), camera.CFrame.Position)
 				stream:Float(ctx:Now())
 				grass:Step(camera.CFrame.Position)
 				sky:Step(dt, camera.CFrame.Position)
@@ -258,7 +260,7 @@ function Land.Start()
 		ctx:OnStep(function()
 			local camera = workspace.CurrentCamera
 			if camera then
-				express:Step(ctx:Now(), ctx.Stage.Beat(), camera.CFrame.Position)
+				express:Step(ctx:Now(), ctx.Stage.Beat(), camera.CFrame.Position, hound.Pose)
 			end
 		end, { name = "Express" })
 	end)

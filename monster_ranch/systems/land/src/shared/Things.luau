@@ -16,6 +16,7 @@
 	            y12  its lowest point so much above the ground      up30  its origin at this height of the world      float  on water
 	            sway3 bob2 spin0.1 breathe0.03 hop2      how it lives (core World/Life)      wheel6  turns round its front, degrees a second
 	            far  seen from everywhere      flat  no shadow
+	            lost0  under the sleeping dog: there only while he stands (server: state gone). lost1 to lost4: every fourth week
 
 	A recipe without a slash is one of the land's own world. A toy of content/Decor (decor_bouncer) brings its other parts (its cap)
 	by itself; whoever writes them down too does not get them twice.
@@ -54,6 +55,7 @@ local NUMBER = {
 	"spin",
 	"breathe",
 	"hop",
+	"lost",
 	"wheel",
 	"up",
 	"from",
@@ -170,6 +172,7 @@ local function build(id: string, rest: () -> (), other: string?): any
 			wheel = o.wheel,
 			far = o.far,
 			flat = o.flat,
+			lost = o.lost,
 		}
 		return row
 	end
@@ -371,7 +374,7 @@ function Things.free(id: string, x: number, z: number, room: number, others: { a
 		local h, road = Ground.Fine(x + d[1], z + d[2])
 		-- Other tops (a Hill asleep) are registered when their systems start, on each side in its own moment: they keep strewn
 		-- things away through their spots, or server and client would number them differently.
-		if h < 1.5 or road > 0 or (id == "toon" and Dog.top(x + d[1], z + d[2])) then
+		if h < 1.5 or road > 0 or (id == "toon" and Dog.lying(x + d[1], z + d[2])) then
 			return false
 		end
 	end

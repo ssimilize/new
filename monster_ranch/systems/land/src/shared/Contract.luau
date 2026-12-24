@@ -12,6 +12,7 @@ return function(_T, _Content)
 		Cues = {
 			"Built", -- land: its things stand
 			"Dropped", -- land
+			"Hound", -- "beats" | "wakes" | "stands" | "turns" | "lies": the dog of Toon, once a week, when I am near
 		},
 		State = { global = true },
 	}

@@ -2,6 +2,20 @@
 -- Not here: the dog (Dog), the homes (home), the Hills (hills); Mill Hill with its mill, the washing over the street and whatever
 -- has another size for each player (story).
 return [[
+at lost_bone 0,-203 hill turn2 lost0
+at lost_hat -119,-168 house x1.7 turn20 lost0
+at gnome 68,-193 horse x1.5 turn200 breathe0.03 lost0
+at duck -222,43 kitten x0.6 turn60 bob0.2 lost0
+at bale 167,-128 horse x0.7 turn30 lost0
+at decor_box -216,78 horse x1.3 turn120 lost1
+at lost_boot -200,-80 horse x0.8 turn150 lost1
+at lost_key 200,-80 horse x0.6 turn40 lost2
+at sheep -146,-150 horse turn35 breathe0.05 lost2
+at grandpa 214,-45 house x0.5 turn-80 breathe0.02 lost3
+at lost_hat 119,-168 horse x0.7 turn-30 lost3
+at plush/sock -184,-107 horse x0.5 turn60 lost4
+at lost_boot 222,43 house x1.6 turn-60 lost4
+
 ring bale 5 115,-350 50 horse x0.7-0.95 from20 to200
 at decor_sign 74,-318 horse x1.4 turn140
 

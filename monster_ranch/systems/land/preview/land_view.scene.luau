@@ -1,5 +1,6 @@
 -- The land as one sees it, without Studio: python tools/shot.py systems/land/preview/land_view.scene.luau --strip 2 --size 960x540
 -- Which views: build/labs/land_view.txt, one a line: name  x z height-of-the-eye  x z height-to-look-at  [field of view] [hour] [weather]
+-- dog300 at the end: the dog of Toon is up, in second 300 of his twelve minutes
 return function(s)
 	local RS = s.game:GetService("ReplicatedStorage")
 	local text = VIEWS -- set by view.py, as CLIENTS, REACH and ALL below
@@ -7,6 +8,7 @@ return function(s)
 		require(RS.Content.Lands).choose()
 	end
 	s:Play({ systems = { "big", "land" }, clients = CLIENTS }, function() end)
+	local Dog = require(RS.Systems.Land.Dog)
 	local Ground = require(RS.Systems.Land.Ground)
 	local Far = require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Land.Far)
 	local Land = s.c.kernel:Get("Land")
@@ -28,8 +30,11 @@ return function(s)
 	for line in string.gmatch(text, "[^\n]+") do
 		local name, rest = string.match(line, "^(%S+)%s+(.+)$")
 		local n, coat = {}, "clear"
+		Dog.Force = nil
 		for word in string.gmatch(rest, "%S+") do
-			if tonumber(word) then
+			if string.match(word, "^dog%d+$") then
+				Dog.Force = tonumber(string.sub(word, 4))
+			elseif tonumber(word) then
 				table.insert(n, tonumber(word))
 			else
 				coat = word
@@ -54,7 +59,7 @@ return function(s)
 			end
 		end
 		s:Camera(CFrame.lookAt(eye, goal), n[7] or 60)
-		s:Step(0.4) -- all things are looked at once
+		s:Step(if Dog.Force then 2.4 else 0.4) -- all things are looked at once; the server lays out what was lost under him
 		for _ = 1, 150 do
 			s:Step(0.1)
 			if Land:Settled() then

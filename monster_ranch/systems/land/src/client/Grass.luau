@@ -12,6 +12,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Rng = require(ReplicatedStorage.Packages.Rng)
+local Dog = require(ReplicatedStorage.Systems.Land.Dog)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Palette = require(ReplicatedStorage.Systems.Land.Palette)
 local Spots = require(ReplicatedStorage.Systems.Land.Spots)
@@ -119,7 +120,7 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 	local id = Ground.At(x, z)
 	local look = Palette.Of[id]
 	local h, road, edge = Ground.Fine(x, z)
-	if road > 0 or h < 1.5 or Ground.Top(x, z) or Roof.floor(x, z) then
+	if road > 0 or h < 1.5 or Ground.Top(x, z) or (id == "toon" and Dog.lying(x, z)) or Roof.floor(x, z) then
 		return nil
 	end
 	local slot = Ground.Look(x, z, h, Ground.Slope(x, z), road)

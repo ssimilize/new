@@ -100,7 +100,7 @@ local function woods(make): any
 			end
 			aside = math.clamp(aside, -27, 27)
 			x, z = x / r * (Dog.RADIUS + aside), z / r * (Dog.RADIUS + aside)
-			local y = Dog.top(x + Dog.X, z + Dog.Z)
+			local y = Dog.lying(x + Dog.X, z + Dog.Z)
 			if y and y > 30 then
 				local tall = 8 + (i * 3 + k * 5) % 6
 				local pink = (i + k) % 5 == 0

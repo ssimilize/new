@@ -1,8 +1,9 @@
 --[[
 	Express: the train on the dog's back as one sees it (when and where: shared/Express). Four sheep ride in it, a duck drives; one
-	sheep sits the wrong way round and does not mind. A bell before it leaves, a cloud on every beat.
+	sheep sits the wrong way round and does not mind. A bell before it leaves, a cloud on every beat. pose: how far the dog is from
+	where he lies (Hound.Pose): when he gets up, the train goes on driving.
 
-		Express.new(ctx) -> express      express:Step(now, beat, eye)      express:Car(index) -> Model      express:Destroy()
+		Express.new(ctx) -> express      express:Step(now, beat, eye, pose)      express:Car(index) -> Model      express:Destroy()
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -39,16 +40,16 @@ function Express:Car(index: number): any
 	return self._cars[index]
 end
 
-function Express:Step(now: number, beat: number, eye: Vector3)
+function Express:Step(now: number, beat: number, eye: Vector3, pose: CFrame)
 	if (eye - Vector3.new(Dog.X, 50, Dog.Z)).Magnitude > SEEN then
 		return
 	end
 	local _, forward, waits = Way.now(now)
 	local drives = waits == 0
-	local first = Way.car(now, 0)
+	local first = pose * Way.car(now, 0)
 	local near = (eye - first.Position).Magnitude < HEARD
 	for i, car in self._cars do
-		local at = Way.car(now, i)
+		local at = pose * Way.car(now, i)
 		-- On every beat the whole train goes chuff, one wagon after the other.
 		local bounce = if drives then 0.22 * math.abs(math.sin((beat - i * 0.25) * math.pi)) else 0
 		at *= CFrame.new(0, bounce, 0)
