@@ -130,6 +130,8 @@ function Show.new(ctx, uid: string, row)
 	self.it:Lights(if row.kind == "wild" then self.lights else 0)
 	self.lens:Go(self.mine, self.its, true)
 	stand:Clear(Places.deep(math.max(self.mine, self.its, row.foe.max)))
+	stand:Dress()
+	stand.field:Lay(math.max(self.mine, self.its, row.foe.max))
 	ctx.Stage.Sound:Play("ring.bow", { body = self.its, stuff = row.foe.stuff, line = row.foe.line })
 	if row.law and row.beat <= 1 then
 		ctx.Stage.Sound:Play("law." .. row.law) -- the sky over them has a say in this one: its bar, before the first beat
@@ -176,6 +178,9 @@ function Show:_pair()
 	self.mine = if me then me.size else 1
 	self.lens:Go(self.mine, self.its)
 	self.stand:Clear(Places.deep(math.max(self.mine, self.its)))
+	if self.stand.field then
+		self.stand.field:Lay(math.max(self.mine, self.its))
+	end
 end
 
 function Show:_leave(fighter)
@@ -860,6 +865,8 @@ function Show:_hit(m)
 		line = c.w.line,
 		loser = c.l.line,
 	})
+	self.stand.field:Duck()
+	self.stand.field:Look(c.m)
 end
 
 -- The stars of a beat go up when it has been seen.
@@ -873,6 +880,7 @@ function Show:_count(event)
 			person.fighter:Stars(person.stars)
 		end
 	end
+	self.stand.field:Cheer()
 end
 
 -- The foe had its last star: a body smaller, and the lights that body has cost fly over.
@@ -1010,6 +1018,7 @@ end
 function Show:_finish(event)
 	self.phase, self.over = "over", event.over
 	self.glass:End()
+	self.stand.field:Cheer(2)
 
 	if event.learnt and event.learnt[self.uid] and self.Learnt then
 		self.Learnt()

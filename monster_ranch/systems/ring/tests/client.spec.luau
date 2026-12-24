@@ -130,6 +130,44 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
+	it("the grass lies down, somebody small looks on, and what flies is a piece of this ground", function()
+		local m, p, c, ring = phone(2, 3)
+		c:Advance(1.8)
+		local show = ring:Show()
+		local stand = show.stand
+		local field, clods, folder = stand.field, stand.clods, stand.folder
+		expect(#field.things > 40).toBe(true)
+		expect(#field.guests).toBe(4)
+		for _, one in field.things do
+			expect(one.t > 0.27 and one.thing:GetPivot().Position.Y > -200).toBe(true)
+		end
+		for _, one in field.guests do
+			expect(one.guest.down < 0.1).toBe(true) -- they have come up
+		end
+		local ducked, cheered, most, blocks = false, false, 0, 0
+		expect(until_(c, 40, function()
+			player(m, p, c, ring)
+			for _, one in field.guests do
+				ducked = ducked or one.guest.down > 0.5
+				cheered = cheered or one.guest.cheer > 0
+			end
+			most = math.max(most, #clods.list)
+			for _, part in c.world.workspace.StageFx:GetChildren() do
+				blocks += if part.Name == "Debris" then 1 else 0
+			end
+			expect(#folder:GetDescendants() < 170).toBe(true)
+			return ring:Show() == nil
+		end)).toBe(true)
+		expect(ducked and cheered).toBe(true)
+		expect(most > 3 and most <= 8).toBe(true)
+		expect(blocks).toBe(0)
+		expect(until_(c, 5, function()
+			return folder.Parent == nil
+		end)).toBe(true) -- it gets up again when they have gone
+		expect(#field.things + #clods.list).toBe(0)
+		expect(c:Problems()).toEqual({})
+	end)
+
 	it("comes back in the middle of a fight", function()
 		local m, p, c, ring, key = phone(3, 12, { later = true })
 		m.h:Call(p, "Ring.Challenge", { key = key })

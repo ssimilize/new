@@ -27,6 +27,7 @@ No health bar, no level, no word on the screen.
 | `shared/Room` | what grows in the picture hops aside and home again; a room of its own for `hold` |
 | `client/Magic` | the stage and the clock of powers and stuffs: light of the world, stillness, both bodies act. `Spells` the twelve powers and `Traits` the nine stuffs, a row each; `Signs` puts up the drawings of `shared/Kit/Signs`. The wonders of two friends are drawn by the hand of system `powers` |
 | `client/Doors` | who can be asked, joined, answered |
+| `client/Pour` | mine has sat down: a slide up on a friend's monster is a light for her |
 
 Pictures: `python tools/shot.py ring/<scene> --size 568x320` with `first` (the bridge), `house` (a whole fight), `three` (three against three), `clashes` (every second ending; `tools/Pairs` holds any two sizes at any moment), `spells_a`, `spells_b`, `stuffs`. In six seconds and without the queue: `python systems/ring/tools/sketch.py all [mine] [its] [--small]` (powers and stuffs, stand-in bodies), `python systems/ring/tools/board.py` (all drawings).
 `tools/` holds what the scenes share.

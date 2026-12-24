@@ -14,6 +14,7 @@
 		fx:Trail(part, { colour, width, life, glow, solid, at, a, b }) -> { Stop(self) }
 		                         at: aside; a, b: ends of the ribbon in the part; solid: paint instead of light
 		fx:Sprite(emitter, name) one of the little pictures for an emitter of your own
+				fx.Throw = fn(place, element) -> boolean | nil      whoever has better things than blocks to throw here (ring): true = done
 		fx:World(id)             colours, dust and debris of this world
 		fx:Craft(id?) -> id      what this world (nil: the one here) is made of; a dream (content/Dreams) names one of the nine
 		fx:Clear()               everything gone now
@@ -354,6 +355,10 @@ end
 local SHAPES = { "Block", "Wedge", "Ball" }
 
 function Fx:_debris(element: any, place: any)
+	if self.Throw and self.Throw(place, element) then
+		return
+	end
+
 	local rng, s = self._rng, place.size
 	local n = math.max(2, math.round(element.n * COUNT[self._level] * place.count))
 	local craft = place.craft

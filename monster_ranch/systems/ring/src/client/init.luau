@@ -485,6 +485,7 @@ function Ring.Start()
 			show:Step(dt * ctx.Stage.Time(), ctx:Now())
 			pour:Step(dt)
 		elseif leaving and not leaving:Step(dt) then
+			leaving:Destroy()
 			leaving = nil
 		end
 	end, { name = "Ring" })

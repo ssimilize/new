@@ -65,6 +65,13 @@ return function(t)
 		expect(m.h:LastEvent(p, "Ring.Beat")).toBeNil()
 		c:Press(t.Roblox.Enum.KeyCode.ButtonA) -- far too early: that was the ladder, it does not count
 		expect(show:Nosing()).toBe(true)
+		c:Advance(0.3)
+		-- A round and no saw: each piece lies along the circle (the clock is a large number, a CFrame a small one).
+		local list = show.nose.closing
+		for i, part in list do
+			local along = (list[i % #list + 1].Position - list[(i - 2) % #list + 1].Position).Unit
+			expect(math.abs(along:Dot(part.CFrame.RightVector)) > 0.99).toBe(true)
+		end
 		until_(c, 3, function()
 			return show.now >= nose.at - 0.05
 		end)

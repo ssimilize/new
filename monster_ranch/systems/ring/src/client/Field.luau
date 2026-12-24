@@ -1,0 +1,275 @@
+--[[
+	Field: the ring itself. When a fight begins the ground lies down in circles round the two, from the middle outwards; flowers
+	stand at its edge, and somebody small comes to look: he ducks when it crashes and hops when it was good. Everything lies on the
+	ground as it is there (a hill has no flat circle), in the picture's space, and grows when a larger body comes into the fight.
+
+		local field = Field.new(ctx, stand, land, folder)      land = an id of content/Lands; one without a row here has no field
+		field:Lay(size)              for bodies up to this size: only ever larger
+		field:Duck()                 it has crashed             field:Cheer(much?)      1 = a star, 2 = it is won
+		field:Look(at)               there it happens, a place in the picture
+		field:Step(dt) -> busy       field:Back()  it rises again      field:Destroy()
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Places = require(ReplicatedStorage.Systems.Ring.Places)
+
+local V = Vector3.new
+local sin, cos, pi, min, max, clamp = math.sin, math.cos, math.pi, math.min, math.max, math.clamp
+
+local FIRST, WAVE, LAY = 0.05, 0.55, 0.28 -- seconds: before it begins, until the edge is reached, that one sheaf takes
+local CIRCLES = { { 0.34, 8 }, { 0.66, 14 }, { 0.98, 20 } } -- share of the radius, how many sheaves
+local FLOWERS = 15
+local BLOOM = 0.075 -- of the picture: so high a flower is at the edge
+local GUEST = 0.105 -- and somebody who looks on
+local WEDGE = 2 * Places.WEDGE
+local AWAY = CFrame.new(0, -5000, 0)
+
+-- Where the guests stand in the picture, -1 to 1: between the two and to the right of them. Never behind a body or under the ladder.
+local SEATS = { { -0.2, 1.36 }, { 0.5, 1.42 }, { -0.98, 1.5 }, { 0.72, 1.56 } }
+
+-- guests: { name, feet, top } in the measures of the recipe; hole = it comes out of the ground
+local LANDS = {
+	toon = {
+		lay = "toon/ring_lay",
+		flowers = {
+			"toon/tuft_pink",
+			"toon/tuft_sun",
+			"toon/tuft_clover",
+			"toon/tuft_lilac",
+			"toon/tuft_bud",
+		},
+		guests = {
+			{ name = "toon/mole", feet = 0, top = 7.9, hole = "toon/molehill" },
+			{ name = "toon/bird", feet = 0, top = 2.1 },
+			{ name = "toon/snail", feet = -9.5, top = 13.7 },
+			{ name = "toon/mole", feet = 0, top = 7.9, hole = "toon/molehill" },
+		},
+	},
+	jelly = {
+		lay = "jelly/ring_lay",
+		flowers = { "jelly/tuft_pink", "jelly/tuft", "jelly/tuft_lilac" },
+		guests = {
+			{ name = "jelly/ant", feet = 0, top = 1.4 },
+			{ name = "jelly/duck", feet = -8.4, top = 26.2 },
+			{ name = "jelly/ant", feet = 0, top = 1.4 },
+			{ name = "jelly/ant", feet = 0, top = 1.4 },
+		},
+	},
+	plush = {
+		lay = "plush/ring_lay",
+		flowers = { "plush/tuft", "plush/tuft_blue", "plush/tuft_lilac" },
+		guests = {
+			{ name = "plush/mouse", feet = 0, top = 12.6 },
+			{ name = "plush/duck", feet = 0, top = 12.3 },
+			{ name = "plush/mouse", feet = 0, top = 12.6 },
+			{ name = "plush/mouse", feet = 0, top = 12.6 },
+		},
+	},
+}
+
+local Field = {}
+Field.__index = Field
+
+function Field.new(ctx, stand, land: string, folder: Instance): any
+	local row = LANDS[land]
+	local self = setmetatable({
+		kit = ctx.World.Kit,
+		stand = stand,
+		row = row,
+		folder = folder,
+		size = -1,
+		things = {}, -- { thing, full, scale, at, frame, wait, t, kind }
+		guests = {},
+		t = 0,
+		back = false,
+	}, Field) :: any
+	if row then
+		local names = { row.lay }
+		for _, name in row.flowers do
+			table.insert(names, name)
+		end
+		for _, guest in row.guests do
+			table.insert(names, guest.name)
+			if guest.hole then
+				table.insert(names, guest.hole)
+			end
+		end
+		self.kit:Expect(names, 30)
+	end
+	return self
+end
+
+-- A thing of the kit may still be an empty model that is filled later: it is moved into place, never scaled. Grass that stood
+-- upright tips over and lies; a flower comes up out of the ground, a little too far, and settles.
+local function show(one: any)
+	local u = clamp(one.t / LAY, 0, 1)
+	if one.flat then
+		local fall = (1 - u * u) * 1.25 - 0.1 * sin(u * pi)
+		local half = one.scale / 2
+		one.thing:PivotTo(
+			one.frame
+				* CFrame.new(-half, -0.3 * one.scale * (1 - u), 0)
+				* CFrame.Angles(0, 0, fall)
+				* CFrame.new(half, 0, 0)
+		)
+	elseif not one.guest then
+		local up = u * (1 + 0.9 * (1 - u))
+		one.thing:PivotTo(one.frame * CFrame.new(0, -one.tall * (1 - up), 0))
+	end
+end
+
+function Field:_put(
+	name: string,
+	at: Vector3,
+	turn: number,
+	scale: number,
+	wait: number,
+	tall: number,
+	flat: boolean?
+): any
+	local stand = self.stand
+	local here = stand:World(at)
+	local frame = CFrame.new(here) * stand.base.Rotation * CFrame.Angles(0, turn, 0)
+	if flat then -- on the slope as it is there
+		local long = scale * 0.45
+		local a = stand:World(at + V(cos(turn), 0, -sin(turn)) * long)
+		local b = stand:World(at + V(-sin(turn), 0, -cos(turn)) * long)
+		local x, z = (a - here).Unit, (here - b).Unit
+		local up = z:Cross(x)
+		if up.Y > 0.5 then
+			frame = CFrame.fromMatrix(here, x, up.Unit)
+		end
+	end
+	local thing = self.kit:Put(name, AWAY, { scale = scale, parent = self.folder, shadow = false })
+	local one =
+		{ thing = thing, scale = scale, frame = frame, wait = wait, tall = tall, flat = flat == true, t = 0 }
+	table.insert(self.things, one)
+	return one
+end
+
+function Field:Lay(size: number)
+	local row = self.row
+	if not row or size <= self.size or self.back then
+		return
+	end
+	self:_clear() -- the larger one is laid over the smaller one, from its middle again
+	self.size = size
+	self.t = 0
+	local deep = Places.deep(size)
+	local far = 0.6 * deep
+	local middle = V(-0.06 * deep, 0, -0.78 * deep)
+	for ring, circle in CIRCLES do
+		local r, n = circle[1] * far, circle[2]
+		local long = 2 * pi * r / n * 1.12
+		for i = 1, n do
+			local a = (i + ring * 0.37) / n * 2 * pi
+			local at = middle + V(cos(a), 0, sin(a)) * r
+			if at.Z < -0.12 * deep then
+				self:_put(row.lay, at, -a - pi / 2 + 0.14, long, circle[1] * WAVE, 0, true)
+			end
+		end
+	end
+	for i = 1, FLOWERS do
+		local a = -pi * (0.04 + 0.92 * (i - 0.5) / FLOWERS) + 0.12 * sin(i * 7.7)
+		local r = far * (1.06 + 0.05 * sin(i * 4.1))
+		local at = middle + V(cos(a), 0, sin(a)) * r
+		local scale = clamp(BLOOM * -at.Z * WEDGE / 3, 0.35, 5) * (0.85 + 0.3 * ((i * 5) % 3) / 2)
+		self:_put(row.flowers[(i * 2) % #row.flowers + 1], at, i * 2.4, scale, WAVE + 0.02 * i, 4 * scale)
+	end
+	for i, seat in SEATS do
+		local guest = row.guests[i]
+		local away = seat[2] * deep
+		local at = V(seat[1] * Places.WEDGE * Places.PHONE * away, 0, -away)
+		local scale = GUEST * away * WEDGE / (guest.top - guest.feet)
+		if guest.hole then
+			self:_put(guest.hole, at, i, scale, WAVE + 0.1 * i, 2.5 * scale)
+		end
+		local one = self:_put(guest.name, at, 0, scale, WAVE + 0.25 + 0.12 * i, 0)
+		one.guest = {
+			at = at,
+			tall = GUEST * away * WEDGE,
+			feet = -guest.feet * scale,
+			seed = i * 1.7,
+			down = 1, -- 1 = it is not to be seen yet
+			duck = 0,
+			cheer = 0,
+			look = 0,
+		}
+		table.insert(self.guests, one)
+	end
+end
+
+function Field:Look(at: Vector3)
+	self.where = at
+end
+
+function Field:Duck()
+	for _, one in self.guests do
+		one.guest.duck, one.guest.cheer = 0.62 + 0.12 * sin(one.guest.seed * 9), 0
+	end
+end
+
+function Field:Cheer(much: number?)
+	for _, one in self.guests do
+		one.guest.cheer = if (much or 1) > 1 then 2.8 else 1.1
+	end
+end
+
+function Field:_guest(one: any, dt: number)
+	local g = one.guest
+	g.duck = max(0, g.duck - dt)
+	if g.duck <= 0 then
+		g.cheer = max(0, g.cheer - dt)
+	end
+	-- Down in a moment, up again carefully.
+	local want = if g.duck > 0 then 0.72 elseif self.back then 1.1 else 0
+	g.down += (want - g.down) * (1 - math.exp(-dt * (if want > g.down then 26 else 7)))
+	local t = self.t + g.seed
+	local hop = if g.cheer > 0 and g.duck <= 0 then math.abs(sin(t * 9)) * min(1, g.cheer * 3) else 0
+	local target = self.where or V(0, 0, -g.at.Z * -0.6)
+	local way = target - g.at
+	local yaw = math.atan2(way.X, way.Z)
+	g.look += (clamp(yaw, -0.9, 0.9) - g.look) * (1 - math.exp(-dt * 6))
+	local here = self.stand:World(g.at)
+	one.thing:PivotTo(
+		CFrame.new(here + V(0, g.feet + g.tall * (0.34 * hop - g.down * 0.95 + 0.012 * sin(t * 2.2)), 0))
+			* self.stand.base.Rotation
+			* CFrame.Angles(0, g.look, 0)
+			* CFrame.Angles(0.05 * sin(t * 1.3), 0, 0.05 * sin(t * 1.9) + 0.2 * hop * sin(t * 4.5))
+	)
+end
+
+function Field:Step(dt: number): boolean
+	self.t += dt
+	local busy = false
+	for _, one in self.things do
+		if self.t > FIRST + one.wait or self.back then
+			local was = one.t
+			one.t = if self.back then max(0, one.t - dt * 1.2) else min(LAY, one.t + dt)
+			if one.t ~= was then
+				show(one)
+				busy = true
+			end
+		end
+		if one.guest and one.t > 0 then
+			self:_guest(one, dt)
+		end
+	end
+	return self.back and busy
+end
+
+function Field:Back()
+	self.back = true
+end
+
+function Field:_clear()
+	for _, one in self.things do
+		self.kit:Drop(one.thing)
+	end
+	table.clear(self.things)
+	table.clear(self.guests)
+end
+
+Field.Destroy = Field._clear
+
+return Field

@@ -10,10 +10,15 @@
 		stand:Eye(y, z, pitch) -> CFrame                       for the lens; never below the grass
 		stand.stage                                            Fx, Sound, Camera, Freeze, Buzz with places in this space
 		stand:Clear(far)                                       room as far as `far` studs from the lens and half as far again: things step aside
+						stand:Dress()                                          with a ring in the grass and its guests (stand.field) and what flies
+		                                                       when it crashes (stand.clods)
 		stand:Step(dt) -> busy        stand:Back()             they come home again        stand:Destroy()    at once
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Clods = require(script.Parent.Clods)
+local Field = require(script.Parent.Field)
+local Lands = require(ReplicatedStorage.Content.Lands)
 local Places = require(ReplicatedStorage.Systems.Ring.Places)
 local Room = require(ReplicatedStorage.Systems.Ring.Room)
 
@@ -88,6 +93,7 @@ function Stand.new(ctx, options)
 	self.room = Room.new(land, self.base * CFrame.new(0, 0, Places.BACK)) -- the lens may step back so far
 
 	local stage = ctx.Stage
+
 	local function moved(options_: any): any
 		if options_ and options_.at then
 			options_ = table.clone(options_)
@@ -170,16 +176,56 @@ function Stand:Clear(far: number)
 	self.room:Clear(far * BEHIND + Places.BACK, Places.WEDGE * max(Places.PHONE, aspect))
 end
 
+-- The ring in the ground and what flies out of it.
+function Stand:Dress()
+	local folder = Instance.new("Folder")
+	folder.Name = "RingField"
+	folder.Parent = workspace
+	self.folder = folder
+	local where = Lands.at(self.x, self.z)
+	self.field = Field.new(self.ctx, self, where, folder)
+	self.clods = Clods.new(self.ctx, where, folder, function(x, z)
+		return self:_height(x, z)
+	end)
+	self.throw = function(place, element)
+		return self.clods:Throw(place, element)
+	end
+	self.ctx.Stage.Fx.Throw = self.throw
+end
+
 function Stand:Step(dt: number): boolean
-	return self.room:Step(dt)
+	local busy = self.room:Step(dt)
+	if self.folder then
+		local lies, flies = self.field:Step(dt), self.clods:Step(dt)
+		busy = busy or lies or flies
+	end
+	return busy
 end
 
 function Stand:Back()
 	self.room:Back()
+	if self.folder then
+		self.field:Back()
+		self:_still()
+	end
+end
+
+function Stand:_still()
+	local Fx = self.ctx.Stage.Fx
+	if Fx.Throw == self.throw then
+		Fx.Throw = nil
+	end
 end
 
 function Stand:Destroy()
 	self.room:Destroy()
+	if self.folder then
+		self:_still()
+		self.field:Destroy()
+		self.clods:Destroy()
+		self.folder:Destroy()
+		self.folder = nil
+	end
 end
 
 return Stand

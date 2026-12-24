@@ -83,6 +83,7 @@ function Nose:_draw(list, r: number, thick: number, see: number, turn: number, e
 	r, thick = r * NEAR, thick * NEAR
 	local long = if list == self.goal then thick else 2 * pi * r / #list * 1.08
 
+	turn %= 2 * pi -- `now` is the clock of the server: an angle that long has no room for the pieces in a CFrame
 	for i, part in list do
 		local a = i / #list * 2 * pi + turn
 		part.Size = V(long, thick, thick)
