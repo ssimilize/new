@@ -33,6 +33,9 @@
 				"Clouds": {
 					"$path": "systems/clouds/src/shared"
 				},
+				"Crumbs": {
+					"$path": "systems/crumbs/src/shared"
+				},
 				"Decor": {
 					"$path": "systems/decor/src/shared"
 				},
@@ -278,6 +281,9 @@
 				"Clouds": {
 					"$path": "systems/clouds/src/server"
 				},
+				"Crumbs": {
+					"$path": "systems/crumbs/src/server"
+				},
 				"Dew": {
 					"$path": "systems/dew/src/server"
 				},
@@ -320,6 +326,9 @@
 				"Nests": {
 					"$path": "systems/nests/src/server"
 				},
+				"Night": {
+					"$path": "systems/night/src/server"
+				},
 				"Plush": {
 					"$path": "systems/plush/src/server"
 				},
@@ -349,6 +358,9 @@
 				},
 				"Village": {
 					"$path": "systems/village/src/server"
+				},
+				"Walk": {
+					"$path": "systems/walk/src/server"
 				},
 				"Wild": {
 					"$path": "systems/wild/src/server"
@@ -388,6 +400,9 @@
 					},
 					"Clouds": {
 						"$path": "systems/clouds/src/client"
+					},
+					"Crumbs": {
+						"$path": "systems/crumbs/src/client"
 					},
 					"Dew": {
 						"$path": "systems/dew/src/client"
@@ -434,6 +449,9 @@
 					"Nests": {
 						"$path": "systems/nests/src/client"
 					},
+					"Night": {
+						"$path": "systems/night/src/client"
+					},
 					"Plush": {
 						"$path": "systems/plush/src/client"
 					},
@@ -460,6 +478,9 @@
 					},
 					"Village": {
 						"$path": "systems/village/src/client"
+					},
+					"Walk": {
+						"$path": "systems/walk/src/client"
 					},
 					"Wild": {
 						"$path": "systems/wild/src/client"

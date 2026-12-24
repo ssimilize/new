@@ -1,0 +1,31 @@
+{
+	"id": "crumbs",
+	"name": "Crumbs",
+	"purpose": "Stuffs are picked up while walking: one crumb in every 40 studs of open land, found in four ways by four sizes.",
+	"lane": "land",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [
+		"bag",
+		"big",
+		"land",
+		"mount"
+	],
+	"api": [
+		"server Crumbs:Left(player) -> units she may still find now",
+		"shared Rules.at(cx, cz, day) -> crumb | nil"
+	],
+	"events": [
+		"Events Found"
+	],
+	"extension_points": [
+		"src/shared/Config.luau: how much, how far, how often, by size",
+		"src/shared/Kit/crumbs.luau: <land>/stuff_bit, what one of this land looks like"
+	],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 0.5,
+		"instances": 40,
+		"note": "client: the twelve nearest crumbs and those that fly; the server has none"
+	}
+}
