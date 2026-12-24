@@ -41,6 +41,8 @@
 	critter:LookAt(target?)                  nil = looks around by herself
 	critter:Mood(name)                       calm happy excited hungry sleepy sad scared proud
 	critter:Squash(amount)                   1 = flat; negative = tall; springs back
+	critter.press = 0.1 .. 2.4 | nil         stays so: a pancake, 1 = as she is, pulled long and thin (feet on the ground)
+	critter:Trail(0 .. 1 | nil)              a long tail lies out behind her instead of up: somebody sits on her
 	critter:Role(role?)                      as in New, when it changes
 	critter:Quiet(on)                        no sound, dust or shaking from her for a while
 	critter:Dress(outfit)  critter:Coat(id?)  critter:Rank(number)

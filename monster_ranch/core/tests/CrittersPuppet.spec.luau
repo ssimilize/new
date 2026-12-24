@@ -133,6 +133,35 @@ return function(t)
 			end
 		)
 
+		it(
+			"lies flat as a pancake or gets long and thin while somebody says so, and trails its tail",
+			function()
+				local c, Critters, g = client()
+				local pet = Critters.New({ line = "staticat", form = 1, size = 4, still = true })
+				pet:Place(g.CFrame.new(3, 1, 0))
+				steps(c, 1)
+				local function look(press: number?): (number, number)
+					pet.press = press
+					pet.now = true
+					steps(c, 0.1)
+					return pet.body.scale.Y, pet.body.scale.X
+				end
+				local flat, wide = look(0.1)
+				expect(flat < 0.16 and flat > 0.05).toBe(true)
+				expect(wide > 1.8 and wide < 2.3).toBe(true)
+				local long, thin = look(2)
+				expect(long > 1.8 and thin < 0.8).toBe(true)
+				expect(math.abs(look(nil) - 1) < 0.1).toBe(true)
+				pet:Trail(1)
+				steps(c, 1)
+				expect(pet.puppet.trail).toBe(1)
+				pet:Trail(nil)
+				steps(c, 1)
+				expect(pet.puppet.trail).toBe(0)
+				expect(problems(c)).toBe("")
+			end
+		)
+
 		it("keeps the foot on the spot while it stands on it, walking and running", function()
 			for _, speed in { "walk", "run" } do
 				local c, Critters, g = client()

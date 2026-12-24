@@ -825,6 +825,12 @@ function Critter:Role(role: string?)
 	return self
 end
 
+-- A long tail goes behind her instead of up (whoever sits on her would have it in the face): 0 to 1, or nil.
+function Critter:Trail(share: number?)
+	self.trail = share and clamp(share, 0, 1) or nil
+	return self
+end
+
 -- Positive presses her flat, negative pulls her tall; she springs back by herself.
 -- No sound, no dust, no shaking ground from her while somebody else tells the story.
 function Critter:Quiet(on: boolean)

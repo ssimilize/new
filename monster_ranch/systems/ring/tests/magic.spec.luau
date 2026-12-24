@@ -48,7 +48,6 @@ return function(t)
 
 	it("shows the twelve powers", function()
 		local c, show, me = fight()
-		expect(show.magic.hand ~= nil).toBe(true)
 		for power in Tricks.Powers do
 			for _, told in { { won = true }, { won = false, slid = true }, { won = false } } do
 				c.world:Run(function()
@@ -71,7 +70,7 @@ return function(t)
 		end)
 		c:Advance(0.1, FRAME)
 		expect(next(show.magic.uses)).toBe(nil)
-		expect(next(show.magic.hand._things)).toBe(nil)
+		expect(show.magic:Count()).toBe(0)
 		expect(problems(c)).toEqual({})
 	end)
 
@@ -96,6 +95,50 @@ return function(t)
 		expect(show.magic.traps[me]).toBe(nil)
 		expect(next(show.magic.holds)).toBe(nil)
 		c:Advance(0.2, FRAME)
+		expect(problems(c)).toEqual({})
+	end)
+
+	it("stays inside forty parts, and two seconds later nothing of it is left", function()
+		local c, show, me = fight()
+		local magic = show.magic
+		local Traits =
+			c:require(c.world.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Ring.Traits)
+		local function play(name, start, use)
+			c.world:Run(start)
+			c:Advance(0.2, FRAME)
+			c.world:Run(use)
+			local most, drawn = 0, false
+			for _ = 1, 60 do
+				c:Advance(FRAME, FRAME)
+				most = math.max(most, (magic:Count()))
+				drawn = drawn or magic.signs:Count() > 0
+			end
+			assert(drawn, name .. ": nothing was drawn")
+			assert(most <= 40, name .. ": " .. most .. " parts at once")
+			c.world:Run(function()
+				for _ = 1, 3 do
+					magic:Beat()
+				end
+			end)
+			c:Advance(2 * FRAME, FRAME)
+			local parts, rims = magic:Count()
+			assert(parts == 0 and rims == 0, name .. ": left " .. parts .. " parts, " .. rims .. " rims")
+			assert(magic.lamp == nil, name .. ": its light is still on")
+			assert(next(magic.acts) == nil, name .. ": a body is still held")
+		end
+		c:Advance(1, FRAME)
+		for power in Tricks.Powers do
+			play(power, function()
+				magic:Ready(me, power, show.it)
+			end, function()
+				magic:Use(power, me, show.it, { won = true })
+			end)
+		end
+		for stuff in Traits.of do
+			play(stuff, function() end, function()
+				magic:Shows(stuff, me, show.it)
+			end)
+		end
 		expect(problems(c)).toEqual({})
 	end)
 

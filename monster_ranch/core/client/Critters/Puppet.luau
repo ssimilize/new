@@ -48,6 +48,8 @@ local AIR = 4 -- so many body heights the ground is away from one who flies or f
 local UP = 1 -- seconds after which she has got up from whatever she did
 local DRAGS = 0.16 -- a tail that ends lower than this when she stands is on the ground at every step
 local GULP = 0.62 -- seconds a mouthful travels
+local WIDEST = 2.1 -- so many times her own width as a pancake, however flat she is
+local TRAIL = 36 -- degrees a tail goes down when she trails it
 
 local function vector(list: { number }): Vector3
 	return v3(list[1], list[2], list[3])
@@ -372,6 +374,14 @@ function Puppet:_over(pose, face, dt: number)
 	if critter.moodName == "excited" and critter.gait == 0 and #critter.acts == 0 then
 		add("y", 0.10 * abs(sin(self.wag * 0.8)))
 	end
+	-- She runs with it behind her: the tail stays under the line of her back and swings with her steps.
+	local goal = critter.trail or 0
+	local trail = (self.trail or 0) + clamp(goal - (self.trail or 0), -2 * dt, 2 * dt)
+	self.trail = trail
+	if trail > 0 then
+		add("tailUp", -TRAIL * trail)
+		add("tailWag", 9 * trail * sin((player.phase or 0) * 2 * math.pi))
+	end
 	-- The one spring of the whole body; the parts are stretched a little as well (Step).
 	add("squash", clamp(critter.squashX * 1.6, -1, 1))
 
@@ -483,8 +493,9 @@ function Puppet:Step(dt: number)
 	end
 
 	-- Bones cannot be scaled: a squash is the parts' size, with every joint moved to where it is then.
-	local tall = clamp(1 + critter.squashX * 0.5, 0.7, 1.35)
-	local width = 1 / sqrt(tall) + (self.wide or 0)
+	-- critter.press (whoever stages her sets it, every frame): 0.1 = a pancake, 1 = as she is, 2 = pulled long and thin.
+	local tall = clamp(1 + critter.squashX * 0.5, 0.7, 1.35) * clamp(critter.press or 1, 0.08, 2.4)
+	local width = min(1 / sqrt(tall), WIDEST) + (self.wide or 0)
 	local scale = v3(width, tall, width)
 	local old = b.scale
 	if abs(scale.X - old.X) + abs(scale.Y - old.Y) < b.coarse and k == b.kWritten then
