@@ -11,7 +11,8 @@
 	          by = user id of a guest who gave it; whoever puts it away while she is here gets her own things back
 	          giant = { at, day, played }: the one underneath. at = 0 asleep, 1 = eye open and eight lights: he waits for a Hill to get up,
 	          2 = he has seen it (or dreamt of it) and gets up as soon as she is at home, 3 = he has got up (NUMBERS.md 17.6)
-	Session   site = id | false, lights, free, held = false | why the next step has to wait
+	          bricks = false | { x, z }: a present lies there | true: given      spot = { x, z } | false: where she was, for a line that breaks
+	Session   site = id | false, lights, free, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning)
 	Global    sites = { [s<n>] = false | { user, name, step, rev } }        rev grows with every change of pieces
 	Hears     Big.Sized, Friends.Team, Friends.Home, Hills.Up
 
@@ -34,6 +35,8 @@
 	  Home:Giant(player) -> 0..3                     see giant.at; topic Rises when he gets up
 	  Home:RegisterStep(name, fn(player, to) -> why | nil)     the next step has to wait (walk: he has not walked yet)
 	  Home:Wished(player, name)                      the wish of this visitor came true: it has no other one while it is here (village)
+	  Home:Morning(name, fn(player) -> { x, z, y?, act? } | nil)      something happened while she was away: when she wakes at home it says so,
+	                                                 four at most; the phones hear cue Tells { name, act, at }
 	  Home:Call(player)                              visitors come now, whatever the hour (the first evening, a call tower)
 
 	The laziest cheats: placing what one has not (Bag:Take first), placing at somebody's home (only when invited, and it stays a thing
@@ -51,7 +54,6 @@ local Guests = require(replicated.Systems.Home.Guests)
 local Rules = require(replicated.Systems.Home.Rules)
 local Stack = require(replicated.Systems.Home.Stack)
 local Things = require(replicated.Systems.Home.Things)
-local Body = require(replicated.Systems.Mount.Config)
 
 local Home = {
 	Name = "Home",
@@ -71,12 +73,15 @@ local Home = {
 				cases = {},
 				moods = {},
 				giant = { at = 0, day = 0, played = 0 },
+				bricks = false,
+				spot = false,
 			}
 		end,
 	},
 }
 
 local ctx, Big, Land, Mount, Friends, Bag
+local dawns = Providers.new("Home.Morning")
 local more, posts, calls, hands, waits, frames =
 	Providers.new("Home.Lights"),
 	Providers.new("Home.Posts"),
@@ -87,7 +92,7 @@ local more, posts, calls, hands, waits, frames =
 local places: { [string]: any } = {} -- [site id] = row of Lands.SITES
 local owners: { [number]: any } = {} -- user id -> player; the kernel knows her only when PlayerAdded is over, Big asks before
 local hushed: { [number]: boolean } = {}
-local wakes: { [any]: number } = {} -- who has just come in: so many seconds until she stands at her own gate
+local wakes: { [any]: any } = {} -- who has just come in: { left = seconds until she stands somewhere, away = seconds she was not here }
 local ROW = 3 -- so many at once are a row
 local visited: { [string]: number } = {} -- "guest_owner" = day
 
@@ -414,6 +419,66 @@ local function unpack(player: any, owner: any, args: any): any
 	return { slot = slots[1] }
 end
 
+-- What those who are with her will not forget (content/Memories).
+local function remember(player: any, kind: string, id: string?)
+	if Friends.Remember then
+		Friends:Remember(player, kind, id)
+	end
+end
+
+-- The first house stands, as large as a house: a present lies beside its door.
+local function present(player: any)
+	local save = ctx:Section(player)
+	if save.bricks then
+		return
+	end
+	for _, piece in save.pieces do
+		local thing = Things.get(piece.recipe) :: any
+		if thing and thing.kind == "land" and piece.size >= 2 and not piece.on then
+			local a, out = math.rad(piece.turn * 45), Things.wide(thing, piece.size) + 5
+			local x = piece.x + math.sin(a) * out + math.cos(a) * 5
+			local z = piece.z + math.cos(a) * out - math.sin(a) * 5
+			local toX, toZ = Rules.near(save.pieces, save.step, "home_brick", x, z, 1)
+			if toX and toZ then
+				save.bricks = { x = toX, z = toZ }
+				ctx:Dirty(player, "bricks")
+			end
+			return
+		end
+	end
+end
+
+local function unwrap(player: any)
+	local save = ctx:Section(player)
+	local at = save.bricks
+	if type(at) ~= "table" then
+		ctx:Fail("It is not there any more.")
+	elseif not near(player, player, Config.FENCE) then
+		ctx:Fail("It is too far away.")
+	elseif Rules.count(save.pieces) + #Config.BRICKS > Config.STEPS[save.step].pieces then
+		ctx:Fail("The hill is full. Put something away first.")
+	end
+	local row = Rules.bricks(save.pieces, save.step, at.x, at.z)
+	if not row then
+		ctx:Fail("They want to stand in a row. Make some room.")
+	end
+	save.bricks = true
+	ctx:Dirty(player, "bricks")
+	local slots = {}
+	for index, one in row do
+		slots[index] = put(player, "home_brick", { x = one.x, z = one.z, turn = one.turn })
+		if one.size ~= save.pieces[slots[index]].size then
+			Big:SetSize(player, Rules.key(player.UserId, slots[index]), one.size)
+		end
+		ctx.Bus:Publish(
+			"Placed",
+			player,
+			{ slot = slots[index], recipe = "home_brick", owner = player.UserId }
+		)
+	end
+	return { slots = slots }
+end
+
 local sprout: (player: any) -> ()
 
 -- The first go of the day shakes the dew off and warms the egg on her back.
@@ -445,6 +510,9 @@ local function place(player: any, args: any)
 	local slot = put(owner, args.recipe, args, by)
 	ctx.Bus:Publish("Placed", player, { slot = slot, recipe = args.recipe, owner = owner.UserId })
 	dew(player, "build")
+	if owner == player then
+		remember(player, "house")
+	end
 	return { slot = slot }
 end
 
@@ -843,14 +911,33 @@ local function enter(player: any, frame: CFrame, walks: boolean): (number, numbe
 	return at.X, at.Z
 end
 
--- Whoever comes back wakes at home, and not in the middle of the land. The first evening belongs to the story; two seconds, so that walk
--- has laid him where he went to yesterday; and not when she has already gone somewhere.
+-- What has happened meanwhile: everybody who knows something has one word, the first four are heard.
+local function morning(player: any)
+	local tells = {}
+	for _, one in dawns:List(player) do
+		if #tells < Config.TELLS and type(one) == "table" and one.x and one.z then
+			table.insert(tells, { name = one.name, x = one.x, z = one.z, y = one.y, act = one.act })
+		end
+	end
+	ctx:Session(player).morning = tells
+	ctx:DirtySession(player, "morning")
+end
+
+function Home:Morning(name: string, fn: (any) -> any)
+	return dawns:Register(name, function(player)
+		local one = fn(player)
+		return one and { name = name, x = one.x, z = one.z, y = one.y, act = one.act }
+	end)
+end
+
+-- Whoever comes back wakes at home, and not in the middle of the land; after a few minutes (another server) where she was. The first
+-- evening belongs to the story; two seconds, so that walk has laid him where he went to yesterday; and not when she has already gone off.
 local function wake(player: any)
-	local left = wakes[player]
-	if not left then
+	local one = wakes[player]
+	if not one then
 		return
-	elseif left > 1 then
-		wakes[player] = left - 1
+	elseif one.left > 1 then
+		one.left -= 1
 		return
 	end
 	wakes[player] = nil
@@ -861,11 +948,28 @@ local function wake(player: any)
 		and Story:Did(player, "mama")
 		and at
 		and frame
-		and (at.x - Body.START[1]) ^ 2 + (at.z - Body.START[2]) ^ 2 < 64
+		and Mount:Fresh(player)
 		and not Mount:Busy(player)
 	then
-		enter(player, frame, walks)
+		local spot = ctx:Section(player).spot
+		if one.away < Config.AWAY and spot then
+			Mount:Put(player, spot.x, Land:Height(spot.x, spot.z), spot.z, "home")
+		else
+			enter(player, frame, walks)
+			morning(player)
+		end
 	end
+end
+
+-- Where she is, for a line that breaks: only firm ground of a land counts.
+local function remind(player: any)
+	local save, at = ctx:Section(player), Mount:Where(player)
+	if wakes[player] or not at or not at.y or Mount:Busy(player) then
+		return
+	end
+	local firm = math.abs(at.y - Land:Height(at.x, at.z)) < 3
+	save.spot = if firm then { x = math.round(at.x), z = math.round(at.z) } else false
+	ctx:Dirty(player, "spot")
 end
 
 local function visit(player: any, args: any)
@@ -1072,6 +1176,7 @@ local function greet(player: any, args: any)
 	local n = Bag:Add(player, gift.kind, gift.id, gift.n, "visitor")
 	guest.gift = false
 	local likes, joined = liked(player, args.guest, guest)
+	remember(player, "visitor")
 	return { gift = { kind = gift.kind, id = gift.id, n = n }, likes = likes, joined = joined }
 end
 
@@ -1194,6 +1299,16 @@ function Home.Init(context)
 	ctx.Net:Handle("Look", look)
 	ctx.Net:Handle("Invite", invite)
 	ctx.Net:Handle("Visit", visit)
+	ctx.Net:Handle("Unwrap", unwrap)
+	Home:Morning("visitor", function(player)
+		for _, guest in ctx:Section(player).guests do
+			if guest.gift then
+				local x, z = Home:Spot(player, Config.GATE.x, Config.GATE.z - 8)
+				return { x = x, z = z, act = "wave" }
+			end
+		end
+		return nil
+	end)
 	ctx.Net:Handle("Greet", greet)
 	ctx.Net:Handle("Feed", feed)
 
@@ -1230,6 +1345,7 @@ function Home.Init(context)
 	ctx:Every(1, function()
 		for _, player in ctx:Players() do
 			wake(player)
+			present(player)
 			lights(player) -- also workers and new friends count
 		end
 	end)
@@ -1238,14 +1354,20 @@ function Home.Init(context)
 		for _, player in ctx:Players() do
 			visitors(player)
 			sprout(player)
+			remind(player)
+			if Land.Hour and (Land:Hour() >= 22 or Land:Hour() < 5) then
+				for id in Home:Pals(player) do
+					remember(player, "nap", id) -- it sleeps at home for the first time
+				end
+			end
 			giant(player, 20, false)
 		end
 	end)
 end
 
-function Home.PlayerAdded(player)
+function Home.PlayerAdded(player, info)
 	local save, session = ctx:Section(player), ctx:Session(player)
-	owners[player.UserId], wakes[player] = player, 2
+	owners[player.UserId], wakes[player] = player, { left = 2, away = info.awaySeconds }
 	session.site = claim()
 	if session.site then
 		ctx:Global().sites[session.site] =

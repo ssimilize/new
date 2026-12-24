@@ -3,7 +3,7 @@
 
 	Hears     profile.Home, global.Home.sites, session.Home, Big.Sized
 	Asks      Big: Size Wish    Land: Height Things    Mount: Busy Take Give Size, Solid if it is there    Hud: Offer
-	Cues      Placing(on)
+	Cues      Placing(on), Tells { name, act, at }: she wakes at home and this one says what has happened (World/Wake)
 	API
 	  Home:Root(key) -> piece | nil      a thing at a home: .At .Size .Scale (decor/shared/World/Piece)
 	  Home:Placing() -> boolean          the player builds
@@ -33,6 +33,7 @@ local Bar = require(script.Bar)
 local Invite = require(script.Invite)
 local Build = require(script.World.Build)
 local Folk = require(script.World.Folk)
+local Gift = require(script.World.Gift)
 local Inside = require(script.World.Inside)
 local Moods = require(script.World.Moods)
 local Place = require(script.World.Place)
@@ -40,6 +41,7 @@ local Pocket = require(script.Pocket)
 local Rows = require(script.World.Rows)
 local Ropes = require(script.World.Ropes)
 local Seams = require(script.World.Seams)
+local Wake = require(script.World.Wake)
 local Yard = require(script.World.Yard)
 
 local Home = { Name = "Home", Dependencies = { "Big" } } -- Land and Mount are asked while it runs
@@ -83,6 +85,8 @@ local function furnish(yard: any)
 	yard:Extra("folk", Folk.new(ctx, yard))
 	if yard.own then
 		yard:Extra("moods", Moods.new(ctx, yard))
+		yard:Extra("gift", Gift.new(ctx, yard))
+		yard:Extra("wake", Wake.new(ctx, yard))
 	end
 end
 

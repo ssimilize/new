@@ -50,6 +50,8 @@ return function(T, _Content)
 			Greet = { args = T.struct({ guest = T.id }), rate = 2 },
 			-- A treat for a visitor that has given its present, once a visit: it likes it here once more -> { food, likes, joined? }
 			Feed = { args = T.struct({ guest = T.id }), rate = 2 },
+			-- The present beside the door after the first house: four bricks in a row -> { slots }
+			Unwrap = { args = T.struct({}), rate = 2 },
 			-- Takes me to the gate of a ranch
 			Visit = { args = T.struct({ site = T.id }), rate = 1 },
 		},
@@ -69,8 +71,9 @@ return function(T, _Content)
 		},
 		Cues = {
 			"Placing", -- true while the player builds
+			"Tells", -- { name, act, at }: she wakes at home, and this one says that something has happened to it
 		},
-		-- session: { site = id | false, lights, free, held = false | why the next step waits }; lights of the home, all and those nobody uses
+		-- session: { site = id | false, lights, free, held = false | why the next step waits, morning = { { name, x, z, y?, act? } } }; lights of the home, all and those nobody uses
 		State = { profile = true, session = true, global = true },
 	}
 end

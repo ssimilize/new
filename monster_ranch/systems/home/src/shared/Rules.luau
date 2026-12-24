@@ -8,6 +8,7 @@
 		Rules.need(natural, from, to) -> lights    Rules.hit(from, way, at, wide, high) -> studs | nil     a line meets an egg
 		Rules.fits(pieces, step, id, x, z, size, except?) -> boolean, slot in the way?
 		Rules.near(pieces, step, id, X, Z, size, except?) -> x, z of the free cell nearest to a point
+		Rules.bricks(pieces, step, X, Z) -> { { x, z, turn, size } } | nil      where the four of the present stand in a row, nearest to there
 		Rules.cost(step, stuffs) -> { stars, stuffs = { [stuff] = n } } | nil     to come to this step; nil: not enough yet
 		Rules.again(id) -> stars, stuff id, n       one more of what stands here; nil: there is only this one
 		Rules.price(id) -> stars, stuff id, n                                     to make a toy; nil: it is found, not made
@@ -109,6 +110,35 @@ function Rules.fits(
 		end
 	end
 	return true, nil
+end
+
+function Rules.bricks(pieces: Pieces, step: number, X: number, Z: number): { any }?
+	local best, near = nil, math.huge
+	local edge, all = Config.STEPS[step].edge, table.clone(pieces)
+	for turn = 0, 6, 2 do
+		local a = math.rad(turn * 45)
+		local u, v = math.round(math.sin(a)), math.round(math.cos(a))
+		for x = -edge // 2 * 2, edge, 2 do
+			for z = -edge // 2 * 2, edge, 2 do
+				local far = (x - X) ^ 2 + (z - Z) ^ 2
+				if far >= near then
+					continue
+				end
+				local row = {}
+				for index, one in Config.BRICKS do
+					local at = { x = x + u * one[1], z = z + v * one[1], turn = turn, size = one[2] }
+					if not Rules.fits(all, step, "home_brick", at.x, at.z, one[2]) then
+						break
+					end
+					row[index] = at
+				end
+				if #row == #Config.BRICKS then
+					best, near = row, far
+				end
+			end
+		end
+	end
+	return best
 end
 
 function Rules.near(

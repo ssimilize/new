@@ -42,6 +42,10 @@ return function(t)
 					Busy = function()
 						return nil
 					end,
+					Fresh = function(_, p)
+						local one = at[p.UserId]
+						return one ~= nil and one.x == 0 and one.z == 60
+					end,
 					Put = function(_, p, x, _, z)
 						at[p.UserId] = { x = x, z = z }
 					end,
@@ -246,6 +250,71 @@ return function(t)
 				expect(at[p.UserId].x).toBe(90)
 			end
 		)
+
+		it("says what happened while she was away, four at most, and not when only the line broke", function()
+			local h, at, _, _, did = boot()
+			local p = h:Join()
+			local Home = h:System("Home")
+			did[p.UserId] = "mama"
+			for index = 1, 5 do
+				Home:Morning("test" .. index, function(player)
+					return if index == 2 then nil else { x = index, z = player.UserId, act = "wave" }
+				end)
+			end
+			Home:Morning("broken", function()
+				error("no")
+			end)
+			at[p.UserId] = { x = 40, y = 20, z = -80 }
+			h:Advance(21) -- the ground knows where she is
+			p = h:Rejoin(p, 120)
+			at[p.UserId] = { x = 0, z = 60 }
+			h:Advance(4)
+			expect(at[p.UserId].x).toBe(40)
+			expect(h:Client(p).session.Home.morning).toBeNil()
+			p = h:Rejoin(p, 16 * 3600)
+			at[p.UserId] = { x = 0, z = 60 }
+			h:Advance(4)
+			expect(Home:Owner(at[p.UserId].x, at[p.UserId].z)).toBe(p)
+			local tells = h:Client(p).session.Home.morning
+			expect(#tells <= Config.TELLS).toBe(true)
+			local names = {}
+			for _, tell in tells do
+				names[tell.name] = tell
+			end
+			expect(names.test1.act).toBe("wave")
+			expect(names.test2).toBeNil()
+			expect(names.broken).toBeNil()
+		end)
+
+		it("lays a present beside the first house, and four bricks hop out once", function()
+			local h, at = boot()
+			local p, Bag, Home = h:Join(), h:System("Bag"), h:System("Home")
+			local x, z = Home:Spot(p, 0, 0)
+			at[p.UserId] = { x = x, z = z }
+			expect(h:Reject(p, "Home.Unwrap", {})).toBe("It is not there any more.")
+			Bag:Add(p, "thing", "toon/cottage", 1, "test")
+			local slot = h:Call(p, "Home.Place", { recipe = "toon/cottage", x = 10, z = 8, turn = 3 }).slot
+			h:Advance(2)
+			expect(h:Client(p).profile.Home.bricks).toBe(false) -- as small as a teacup it is no house yet
+			h:Call(p, "Big.Size", { key = Rules.key(p.UserId, slot), size = 2 })
+			h:Advance(2)
+			expect(type(h:Client(p).profile.Home.bricks)).toBe("table")
+			p = h:Rejoin(p, 3600)
+			at[p.UserId] = { x = x, z = z }
+			h:Advance(2)
+			local slots = h:Call(p, "Home.Unwrap", {}).slots
+			expect(#slots).toBe(4)
+			local line = nil
+			for _, one in slots do
+				local piece = Home:Pieces(p)[one]
+				expect(piece.recipe).toBe("home_brick")
+				line = line or piece.turn
+				expect(piece.turn).toBe(line)
+			end
+			h:Advance(2)
+			expect(h:Reject(p, "Home.Unwrap", {})).toBe("It is not there any more.")
+			expect(h:Client(p).profile.Home.bricks).toBe(true)
+		end)
 
 		it("knows every thing by one name only", function()
 			expect(Rules.of("h_7_3")).toBe(7)

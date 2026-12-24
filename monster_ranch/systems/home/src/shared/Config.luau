@@ -27,6 +27,10 @@ return {
 	-- The one underneath gets up when the home has so many lights and he sees a Hill do it, or after so many seconds of play.
 	GIANT = { lights = 8, dream = 3600 },
 
+	AWAY = 600, -- seconds she has been away: then she wakes at home, else where she was
+	TELLS = 4, -- so many things say something when she wakes
+	BRICKS = { { 0, 0 }, { 2, 1 }, { 8, 0 }, { 28, 0 } }, -- the present: studs along the row and size; the last two would like to be larger
+
 	-- By step. `kinds` stuffs, `n` of each, and stars, bring the home to this step.
 	STEPS = {
 		{ pieces = 40, edge = 34, places = 2, hours = 2, kinds = 0, n = 0, stars = 0 },
