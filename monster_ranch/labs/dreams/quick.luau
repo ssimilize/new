@@ -57,7 +57,13 @@ for _, name in process.args do
 		continue
 	end
 	local spec = luau.load(
-		fs.readFile("systems/dreams/tests/" .. name .. ".spec.luau"),
+		fs.readFile(
+			"systems/"
+				.. (string.match(name, "^(.+)/") or "dreams")
+				.. "/tests/"
+				.. string.match(name, "[^/]+$")
+				.. ".spec.luau"
+		),
 		{ debugName = name, codegenEnabled = true }
 	)()
 	spec({

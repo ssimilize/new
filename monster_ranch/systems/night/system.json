@@ -1,0 +1,22 @@
+{
+	"id": "night",
+	"name": "Suction Night",
+	"purpose": "Muchlings come up the hill with vacuum cleaners; what one has built makes them laugh until they roll down again. All one does is move light.",
+	"lane": "dreams",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": [],
+	"api": [
+		"shared Waves.of(night, guests?), Light.new, Yard.new, Acts.family"
+	],
+	"events": [],
+	"extension_points": [
+		"a kind, a machine and a trait are rows in Rules, an act and the family of a verb in Acts"
+	],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 2.5,
+		"instances": 700,
+		"note": "client: 40 Muchlings; pure half only so far"
+	}
+}
