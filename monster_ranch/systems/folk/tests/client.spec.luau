@@ -263,10 +263,21 @@ return function(t)
 			w.at[q] = { x = 8, z = 0 }
 			local c = screen(w, p, { "hud", "folk" }) -- the tray has its place on the real screen
 			stand(w, c, p, 0, 0)
+			-- One prompt over her, and in the tray what we can do together.
+			c:Advance(0.5)
+			c:Click(c.playerGui:FindFirstChild("player", true))
+			c:Advance(0.3)
+			expect(c.playerGui:FindFirstChild("BesideSwap", true) ~= nil).toBe(true)
+			expect(c.playerGui:FindFirstChild("BesideHide", true)).toBeNil() -- until the ear is there
+			c:Click(c.playerGui:FindFirstChild("player", true))
+			c:Advance(0.3)
+			expect(c.playerGui:FindFirstChild("BesideSwap", true)).toBeNil()
+			-- She asks: her picture and a cross.
 			w.h:Call(q, "Folk.Offer", { user = 1001 })
 			c:Advance(0.5)
 			expect(c:Problems()).toEqual({})
-			c:Request("Folk.Offer", { user = 1002 })
+			expect(c.playerGui:FindFirstChild("BesideNo", true) ~= nil).toBe(true)
+			c:Click(c.playerGui:FindFirstChild("BesideYes", true))
 			c:Advance(0.5)
 			expect(c:Problems()).toEqual({})
 			expect(find(c, "folk/blanket") ~= nil).toBe(true)

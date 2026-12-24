@@ -20,6 +20,18 @@ return function(T, _Content)
 			},
 			-- Swaps: I ask somebody beside me, or say yes -> { swap }
 			Offer = { args = T.struct({ user = T.userId }), rate = 1 },
+			-- No, thanks: whoever has asked me may not ask again for ten minutes
+			Wave = { args = T.struct({}), rate = 2 },
+			-- Who may ask me (the settings)
+			Asks = {
+				args = T.struct({
+					who = function(value)
+						return value == "all" or value == "friends" or value == "none",
+							"expected all, friends or none"
+					end,
+				}),
+				rate = 2,
+			},
 			-- This one of mine lies on the blanket, or none
 			Put = { args = T.struct({ id = T.id }), rate = 2 },
 			-- I agree to exactly this -> { done }

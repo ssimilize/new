@@ -22,7 +22,6 @@ return {
 	SWAP = {
 		NEAR = 34, -- studs between the two
 		ASK = 25, -- seconds to say yes
-		REST = 60, -- seconds before the same one can be asked again
 		LOOK = 5, -- seconds both look at what lies there, after every change
 		APART = 6, -- seconds they may be too far from each other
 		GIFTS = 3, -- presents a day
@@ -53,6 +52,10 @@ return {
 	},
 
 	-- The fires of those who have gone home
+	ASKS = {
+		QUIET = 600, -- seconds after a no, or no answer, before the same one may be asked again
+	},
+
 	CAMP = {
 		KNOWN = 40, -- choices the ring must have seen before anybody could know her by them
 		SHARDS = 16, -- records for each strength: so many can leave at once

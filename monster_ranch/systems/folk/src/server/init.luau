@@ -21,6 +21,8 @@
 	  Folk:Beaten(player, who) -> boolean
 	  Folk:Where(who) -> x, z                         where one of them is now
 	  Folk:Sack(player) -> the sack | nil
+	  Folk:MayAsk(from, to) -> ok, why | nil          one question at a time: a system that asks a player something for another one
+	  Folk:Ask(from, to, kind, seconds, more?)        says so here, and World/Beside shows it; more = { cup }. Folk:Said(from, to, yes)
 	  Folk:Row(player) -> now, best                   fires in a row, see Rows; best = hands of her scarf (global.Folk.rows[u<id>])
 	  Folk:Camp(land) -> { x, z } | nil               the fire of today (clouds drink its smoke)
 ]]
@@ -34,6 +36,7 @@ local Cast = require(ReplicatedStorage.Systems.Folk.Cast)
 local Config = require(ReplicatedStorage.Systems.Folk.Config)
 local Rules = require(ReplicatedStorage.Systems.Folk.Rules)
 require(ReplicatedStorage.Systems.Folk.Habits) -- six more brains for ring
+local Asks = require(script.Asks)
 local Camps = require(script.Camps)
 local Cups = require(script.Cups)
 local Rows = require(script.Rows)
@@ -56,6 +59,7 @@ local Folk = {
 				cup = { day = 0, paid = 0, sashes = {} },
 				wins = 0,
 				row = { now = 0, best = 0 },
+				asks = "all",
 			}
 		end,
 	},
@@ -63,6 +67,7 @@ local Folk = {
 
 local ctx: any
 local Ring, Big, Friends, Land, Mount, Bag, Story, Home, Nests
+local asks: any -- one question at a time
 local swaps: any
 local cups: any
 local camps: any
@@ -127,6 +132,19 @@ end
 
 function Folk:Sack(player: any): any
 	return save(player).sack or nil
+end
+
+-- One question at a time, whoever asks it: ring asks here before a play fight. See Asks.
+function Folk:MayAsk(from: any, to: any): (boolean, string?)
+	return asks:May(from, to)
+end
+
+function Folk:Ask(from: any, to: any, kind: string, seconds: number, more: any?)
+	asks:Ask(from, to, kind, seconds, more)
+end
+
+function Folk:Said(from: any, to: any, yes: boolean)
+	asks:Said(from, to, yes)
 end
 
 -- How many fires in a row she has won just now, and at most: the length of her scarf.
@@ -469,7 +487,24 @@ function Folk.Init(context)
 	end
 	ctx.Net:Handle("Greet", greet)
 	ctx.Net:Handle("Untie", untie)
-	swaps = Swaps.new(ctx, { Friends = Friends, Mount = Mount })
+	asks = Asks.new(ctx, {
+		Mount = Mount,
+		Ring = Ring,
+		Home = Home,
+		deal = function(player)
+			return swaps:Of(player) ~= nil
+		end,
+	})
+	swaps = Swaps.new(ctx, { Friends = Friends, Mount = Mount, asks = asks })
+	ctx.Net:Handle("Wave", function(player)
+		asks:Wave(player)
+		return {}
+	end)
+	ctx.Net:Handle("Asks", function(player, args)
+		save(player).asks = args.who
+		ctx:Dirty(player, "asks")
+		return {}
+	end)
 	ctx.Net:Handle("Offer", function(player, args)
 		return swaps:Offer(player, args.user)
 	end)
@@ -517,7 +552,8 @@ function Folk.Init(context)
 				ctx:DirtyGlobal("out", who)
 			end
 		end
-		swaps:Step(now)
+		swaps:Step()
+		asks:Step(ctx:Exact())
 		cups:Step(now)
 		camps:Step(now)
 		rows:Step()
@@ -556,10 +592,12 @@ function Folk.PlayerAdded(player)
 	rows:Show(player)
 	ctx:DirtySession(player)
 	swaps:Forget(player)
+	asks:Back(player)
 end
 
 function Folk.PlayerRemoving(player)
 	swaps:Gone(player)
+	asks:Gone(player)
 	cups:Gone(player)
 	rows:Gone(player)
 	camps:Leave(player)

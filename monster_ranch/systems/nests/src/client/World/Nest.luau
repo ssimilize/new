@@ -243,7 +243,7 @@ function Nest:_build(site: Any)
 			offer = {
 				sign = "lay" .. pair[1] .. pair[2],
 				icon = "heart",
-				order = 30,
+				order = 28,
 				fn = function()
 					act.lay(pair[1], pair[2], index)
 				end,

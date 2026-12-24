@@ -297,15 +297,65 @@ return function(t)
 			w.h:Reject(a, "Folk.Return", { n = 1 })
 		end)
 
-		it("one question a minute to the same one", function()
+		it("whoever gets no answer, or a no, asks the same one again in ten minutes", function()
+			local Asks = t.Shared("Folk", "Config").ASKS
 			local w, _, a, b = two()
-			w.h:Call(a, "Folk.Offer", { user = b.UserId })
-			w.h:Advance(Config.ASK + 2)
-			expect(session(w, b).asked).toBe(false)
-			w.h:Reject(a, "Folk.Offer", { user = b.UserId })
-			w.h:Advance(Config.REST - Config.ASK)
+			for _, how in { "wait", "wave" } do
+				w.h:Call(a, "Folk.Offer", { user = b.UserId })
+				if how == "wave" then
+					w.h:Call(b, "Folk.Wave", {})
+				else
+					w.h:Advance(Config.ASK + 2)
+				end
+				expect(session(w, b).asked).toBe(false)
+				w.h:Reject(a, "Folk.Offer", { user = b.UserId })
+				w.h:Advance(Asks.QUIET - 30)
+				w.h:Reject(a, "Folk.Offer", { user = b.UserId })
+				w.h:Advance(33)
+			end
 			w.h:Call(a, "Folk.Offer", { user = b.UserId })
 			expect(session(w, b).asked.user).toBe(a.UserId)
+			expect(session(w, b).asked.kind).toBe("swap")
+			-- going away and coming back is no way around it
+			w.h:Leave(a)
+			w.h:Advance(2)
+			expect(session(w, b).asked).toBe(false)
+			local back = w:Join(1001)
+			w.h:Advance(2)
+			w.h:Reject(back, "Folk.Offer", { user = b.UserId })
+		end)
+
+		it("one question at a time, and none when she is not free for it", function()
+			local w, _, a, b = two()
+			local d = w:Join(1003)
+			w.at[d] = { x = 5, z = 3 }
+			w.h:Call(a, "Folk.Offer", { user = b.UserId })
+			w.h:Reject(d, "Folk.Offer", { user = b.UserId })
+			local Folk = w.h:System("Folk")
+			expect((Folk:MayAsk(d, b))).toBe(false) -- ring asks here too
+			w.h:Call(b, "Folk.Wave", {})
+			expect((Folk:MayAsk(d, b))).toBe(true)
+			Folk:Ask(d, b, "ring", 25, { cup = 3 })
+			expect(session(w, b).asked.kind).toBe("ring")
+			expect(session(w, b).asked.cup).toBe(3)
+			Folk:Said(d, b, true)
+			expect(session(w, b).asked).toBe(false)
+			expect((Folk:MayAsk(d, b))).toBe(true) -- she said yes: welcome again
+			w.away[b] = "dream"
+			expect((Folk:MayAsk(d, b))).toBe(false)
+			w.away[b] = nil
+			w.h:Section(b, "Folk").since += 30 -- her first day
+			expect((Folk:MayAsk(d, b))).toBe(false)
+			w.h:Section(b, "Folk").since -= 30
+			w.h:Call(b, "Folk.Asks", { who = "none" })
+			expect((Folk:MayAsk(d, b))).toBe(false)
+			w.h:Advance(1)
+			w.h:Call(b, "Folk.Asks", { who = "friends" })
+			expect((Folk:MayAsk(d, b))).toBe(false)
+			w.h.adapters.friends[d.UserId] = { [b.UserId] = true }
+			expect((Folk:MayAsk(d, b))).toBe(true)
+			w.h:Advance(1)
+			w.h:Reject(b, "Folk.Asks", { who = "me" })
 		end)
 
 		it("whoever leaves, or walks away, takes everything along", function()

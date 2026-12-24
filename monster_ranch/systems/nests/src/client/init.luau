@@ -342,7 +342,7 @@ local function offers(feet: CFrame?)
 					return egg and egg.Host.Position
 				end,
 				reach = 40,
-				order = 35,
+				order = 29, -- below another player (31)
 				fn = want.fn,
 			})
 		offer = { sign = want.sign, fn = want.fn, stop = stop or function() end }

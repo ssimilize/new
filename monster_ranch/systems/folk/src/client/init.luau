@@ -1,7 +1,8 @@
 --[[
 	Folk, client: people with teams. They walk their roads, see me coming, and want to play; a sack I have won waits to be opened.
 
-	Also here: his den, the camp fires, the lanterns of the cups on each square, and the blanket on which two friends swap.
+	Also here: his den, the camp fires, the lanterns of the cups on each square, the one prompt over another player
+	(World/Beside), and the blanket on which two friends swap.
 
 	Hears     Net   Met, Swapped      Store   profile.Folk, session.Folk { swap, asked, fire }, global.Folk { out, cups, camps }
 	Asks      Ring (Fight, Show), Hud (Offer, Quiet), Land (Height, Spots), Mount, Hero
@@ -14,7 +15,6 @@
 	  Folk:Thing(name, parent, options?) -> thing      something of the Kit that moves every frame (World/Thing)
 ]]
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Cast = require(ReplicatedStorage.Systems.Folk.Cast)
 local Looks = require(ReplicatedStorage.Systems.Folk.Looks)
@@ -22,6 +22,7 @@ local Rules = require(ReplicatedStorage.Systems.Folk.Rules)
 local Spots = require(ReplicatedStorage.Systems.Land.Spots)
 local Lands = require(ReplicatedStorage.Content.Lands)
 
+local Beside = require(script.World.Beside)
 local Blanket = require(script.World.Blanket)
 local Body = require(script.World.Body)
 local Den = require(script.World.Den)
@@ -48,8 +49,7 @@ local ring: Any = nil -- the lanterns near me
 local dens: { [string]: Any } = {}
 local fires: { [string]: Any } = {} -- [land]
 local blanket: Any = nil
-local beside: Any = nil -- the player I could swap with
-local asked: Any = nil
+local beside: Any = nil -- another player near me, and what we can do together
 local offers: { [string]: () -> () } = {}
 local jars: { Any } = {} -- on their way from somebody to me
 
@@ -125,6 +125,7 @@ local function offer(id: string, what: Any?)
 				stops,
 				Hud:Offer(id, {
 					icon = what.icon,
+					art = what.art,
 					x = 0,
 					z = 0,
 					at = what.at,
@@ -270,42 +271,6 @@ local function camping(feet: Vector3, busy: boolean)
 	end
 end
 
--- Somebody beside me: shall we swap? Whoever has asked me comes first.
-local function friends(feet: Vector3, busy: boolean)
-	local best, away = nil, 18
-	for _, player in Players:GetPlayers() do
-		if player ~= ctx.Player then
-			local place = Me.feet(ctx, player.UserId)
-			local far = if place then ((place.Position - feet) * FLAT).Magnitude else math.huge
-			if asked and asked.user == player.UserId then
-				far -= 24
-			end
-			if far < away then
-				best, away = player, far
-			end
-		end
-	end
-	if beside ~= best then
-		offer("swap", nil)
-		beside = best
-	end
-	offer("swap", best and not busy and not blanket:Open() and {
-		icon = "gift",
-		size = 4,
-		order = if asked and asked.user == best.UserId then 50 else 12,
-		at = function()
-			local place = Me.feet(ctx, best.UserId)
-			return place and place.Position + Vector3.new(0, 4, 0)
-		end,
-		fn = function()
-			local answer = ask("Offer", { user = best.UserId })
-			if answer and not answer.swap then
-				ctx.UI.Toast({ Text = "You have asked. Wait a moment.", Icon = "gift" })
-			end
-		end,
-	} or nil)
-end
-
 local function around(feet: Vector3)
 	local best, away = nil, TALK
 	local Ring = ctx:Get("Ring")
@@ -355,7 +320,7 @@ local function around(feet: Vector3)
 	end
 	places(feet)
 	camping(feet, busy)
-	friends(feet, busy)
+	beside:Step(feet, busy or blanket:Open())
 	local open = sack and not sack._freed and not busy and ((sack:At() - feet) * FLAT).Magnitude < TALK
 	offer("sack", open and {
 		icon = "bag",
@@ -490,6 +455,7 @@ end
 
 function Folk.Start()
 	blanket = Blanket.new(ctx, ask)
+	beside = Beside.new(ctx, { offer = offer, ask = ask })
 	ctx.Cue:Subscribe("Home.Tells", function(tell)
 		if tell.name == "sack" and sack then
 			sack:Hop()
@@ -519,11 +485,7 @@ function Folk.Start()
 			blanket:Row(row)
 		end)
 		ctx.Store:Watch("session.Folk.asked", function(row)
-			if row and row ~= asked then
-				ctx.UI.Toast({ Text = "Somebody would like to swap.", Icon = "gift" })
-				ctx.Stage.Sound:Play("asks", {})
-			end
-			asked = row or nil
+			beside:Asked(row)
 		end)
 		ctx:OnStep(step, { name = "Folk" })
 	end)

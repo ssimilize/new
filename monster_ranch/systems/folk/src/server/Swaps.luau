@@ -2,17 +2,17 @@
 	Swaps: two friends sit down on a blanket and swap monsters, or one gives one away. Both see the real body, both think for five
 	seconds, both shake hands; whoever changes something begins again. Within a day both can swap back.
 
-		local swaps = Swaps.new(ctx, { Friends, Mount })
+		local swaps = Swaps.new(ctx, { Friends, Mount, asks })
 		swaps:Offer(player, user)     I ask, or I say yes to who has asked me
 		swaps:Put(player, id | "none")          swaps:Shake(player)          swaps:Leave(player)          swaps:Return(player, n)
-		swaps:Step(now)               ends what has come apart           swaps:Gone(player)
+		swaps:Step()                  ends what has come apart           swaps:Gone(player)
 		swaps:Of(player) -> deal | nil
 
 	Save (profile.Folk.swaps, newest first, HISTORY rows)
 	    { at, user = false after a day, gave = false | { id, line, stuff }, got = false | { id, line, stuff }, back = false }
 	    ids are those of today: gave.id in the ranch of the other, got.id in mine
 	Session (session.Folk.swap)     false | { user, mine = false | body, theirs = false | body, ready, theirReady, opens, x, z, turn, first }
-	Session (session.Folk.asked)    false | { user, till }          somebody would like to swap with me
+	Who has asked whom: Asks
 
 	Nothing a player sends is ever shown to the other one or believed: an id is looked up in her own ranch, by the server, when it
 	is laid down and once more when both have shaken hands. Before the first one moves, both ways are asked for (Friends:MayMove),
@@ -42,8 +42,7 @@ function Swaps.new(ctx: Any, systems: Any): Any
 		_Friends = systems.Friends,
 		_Mount = systems.Mount,
 		_deals = {}, -- [player] = deal, for both
-		_asks = {}, -- [player who asked] = { to, till }
-		_rests = {}, -- [player who asked] = { [user] = before that she does not ask her again }
+		_asks = systems.asks,
 	}, Swaps) :: Any
 end
 
@@ -97,13 +96,6 @@ function Swaps:_show(deal: Any)
 	end
 end
 
-function Swaps:_asked(player: Any, what: any)
-	if self._ctx:Session(player).asked ~= what then
-		self._ctx:Session(player).asked = what
-		self._ctx:DirtySession(player, "asked")
-	end
-end
-
 function Swaps:_near(a: Any, b: Any): boolean
 	local at = self._Mount:Where(b)
 	return at ~= nil and self._Mount:Near(a, at.x, at.z, Config.NEAR)
@@ -123,12 +115,11 @@ function Swaps:_begin(a: Any, b: Any): Any
 		turn = math.atan2(-(two.z - one.z), two.x - one.x),
 	}
 	self._deals[a], self._deals[b] = deal, deal
-	self._asks[a], self._asks[b] = nil, nil
-	if self._rests[a] then
-		self._rests[a][b.UserId] = nil -- she said yes: the next question is welcome
-	end
-	self:_asked(a, false)
-	self:_asked(b, false)
+	-- She said yes: the next question is welcome.
+	self._asks:Said(a, b, true)
+	self._asks:Said(b, a, true)
+	self._asks:Take(a)
+	self._asks:Take(b)
 	return deal
 end
 
@@ -166,24 +157,16 @@ end
 function Swaps:Offer(player: Any, user: number): any
 	local ctx = self._ctx
 	local friend = self:_friend(player, user)
-	local asks = self._asks[friend]
-	if asks and asks.to == player and asks.till > ctx:Exact() then
+	local hers = self._asks:Of(player)
+	if hers and hers.from == friend and hers.kind == "swap" and hers.till > ctx:Exact() then
 		self:_show(self:_begin(friend, player))
 		return { swap = true }
 	end
-	-- There is one place for a question: nobody keeps it taken by asking again and again.
-	local rests = self._rests[player] or {}
-	self._rests[player] = rests
-	if (rests[user] or 0) > ctx:Exact() then
-		ctx:Fail("You have just asked. Wait a little.")
+	local may, why = self._asks:May(player, friend)
+	if not may then
+		ctx:Fail(why)
 	end
-	rests[user] = ctx:Exact() + Config.REST
-	local till = ctx:Exact() + Config.ASK
-	self._asks[player] = { to = friend, till = till }
-	self:_asked(friend, {
-		user = player.UserId,
-		till = till,
-	})
+	self._asks:Ask(player, friend, "swap", Config.ASK)
 	return { swap = false }
 end
 
@@ -407,7 +390,15 @@ function Swaps:Return(player: Any, n: number): any
 	if row.got and not mine or row.gave and not theirs then
 		ctx:Fail("It is not there any more.")
 	end
-	deal = deal or self:_begin(player, friend)
+	if not deal then
+		-- The cloth is spread before her unasked: no more often than one may ask.
+		local may, no = self._asks:May(player, friend)
+		if not may then
+			ctx:Fail(no)
+		end
+		deal = self:_begin(player, friend)
+		self._asks:Hush(player, friend)
+	end
 	deal.bodies[player], deal.bodies[friend] = mine or false, theirs or false
 	deal.back = row.at
 	self:_changed(deal)
@@ -416,8 +407,8 @@ end
 
 function Swaps:Leave(player: Any): any
 	local deal = self._deals[player]
-	self._asks[player] = nil
-	self:_asked(player, false)
+	self._asks:Take(player)
+	self._asks:Wave(player)
 	if deal then
 		self:_end(deal)
 	end
@@ -429,15 +420,9 @@ function Swaps:Gone(player: Any)
 	if deal then
 		self:_end(deal)
 	end
-	self._asks[player], self._rests[player] = nil, nil
-	for asker, row in self._asks do
-		if row.to == player then
-			self._asks[asker] = nil
-		end
-	end
 end
 
-function Swaps:Step(now: number)
+function Swaps:Step()
 	local seen = {}
 	for _, deal in self._deals do
 		if not seen[deal] then
@@ -449,15 +434,6 @@ function Swaps:Step(now: number)
 				end
 			else
 				deal.apart = 0
-			end
-		end
-	end
-	for asker, row in self._asks do
-		if row.till < now then
-			self._asks[asker] = nil
-			local asked = self._ctx:Session(row.to)
-			if asked and asked.asked and asked.asked.user == asker.UserId then
-				self:_asked(row.to, false)
 			end
 		end
 	end
