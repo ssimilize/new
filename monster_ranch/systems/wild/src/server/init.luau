@@ -383,7 +383,7 @@ local function look(p, now: number)
 	p.size = if lead then Big:Size(lead) else 0
 	p.studs = Rules.SIZES[p.size + 1].studs
 	-- Among sheep nobody sees a sheep: who is a cloud is let much nearer.
-	p.unseen = Mount:Noticed(p.player)
+	p.unseen = if Mount.Noticed then Mount:Noticed(p.player) else 1
 	p.busy = Mount:Busy(p.player) ~= nil
 end
 

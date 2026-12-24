@@ -136,9 +136,9 @@ return {
 						local how = done()
 						if not how then
 							return Kit.Icon(Icons[row.id], {
-								Size = 32,
+								Size = 28,
 								On = "page",
-								Chalk = true,
+								State = "no", -- there, but not yet: one must be able to see what it is
 								AnchorPoint = Vector2.new(0.5, 0.5),
 								Position = UDim2.fromScale(0.5, 0.5),
 							})
@@ -258,8 +258,8 @@ return {
 						Form = function()
 							return holds() + 1
 						end,
-						Size = 116,
-						Position = UDim2.fromOffset(42, -8),
+						Size = 102,
+						Position = UDim2.fromOffset(49, 5),
 					}),
 					Kit.Button({
 						Name = "Before",

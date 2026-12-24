@@ -9,7 +9,6 @@ local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Live = require(ReplicatedStorage.Packages.Live)
 local Stuffs = require(ReplicatedStorage.Content.Stuffs)
-local Text = require(ReplicatedStorage.Packages.Text)
 local Worlds = require(ReplicatedStorage.Content.Worlds)
 
 local WIDE, HIGH = 548, 304
@@ -77,13 +76,13 @@ return {
 				table.insert(
 					hearts,
 					Kit.Icon("heart", {
-						Size = 18,
+						Size = 15,
 						On = "page",
 						Chalk = function()
 							save()
 							return (Friends:Trust(line.id)) < i
 						end,
-						Position = UDim2.fromOffset((i - 1) * 19, 0),
+						Position = UDim2.fromOffset((i - 1) * 16, 0),
 					})
 				)
 			end
@@ -108,13 +107,13 @@ return {
 						Text = line.names[3],
 						Align = "left",
 						Position = UDim2.fromOffset(86, 0),
-						Size = UDim2.fromOffset(100, 22),
+						Size = UDim2.fromOffset(160, 22),
 					}),
 					Make("Frame", {
 						Name = "Hearts",
 						BackgroundTransparency = 1,
-						Position = UDim2.fromOffset(250 - need * 19, 2),
-						Size = UDim2.fromOffset(need * 19, 18),
+						Position = UDim2.fromOffset(39 - need * 8, 80), -- under the figure: names are long
+						Size = UDim2.fromOffset(need * 16, 15),
 						Children = hearts,
 					}),
 					Kit.Text({
@@ -229,7 +228,7 @@ return {
 							for _ in book() do
 								n += 1
 							end
-							return Text.of("%s of " .. ALL, n)
+							return { "%s of " .. ALL, n }
 						end,
 						Position = UDim2.fromOffset(418, 206),
 						Size = UDim2.fromOffset(92, 24),
