@@ -1,4 +1,4 @@
--- The Dowager asleep, the second Hill of Plush Hills: a moon hare in a coat of leaves, always cold. All: front +z, the ground at 0,
+-- Granny Bun asleep, the second Hill of Plush Hills: a moon hare in a coat of leaves, always cold. All: front +z, the ground at 0,
 -- 1 = 1 stud (Forms.luau puts the parts together).
 local Shared = script.Parent.Parent
 local Form = require(Shared.Form)

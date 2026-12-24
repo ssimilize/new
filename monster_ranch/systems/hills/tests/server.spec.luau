@@ -390,7 +390,7 @@ return function(t)
 				w.at[p].x, w.at[p].z = (w.at[p].x + row.door[1]) / 2, (w.at[p].z + row.door[2]) / 2
 				w.Big:SetSize(p, m, 2)
 				h:Advance(2)
-				expect(h:Reject(p, "Hills.Enter")).toBe("Too much of you for this door.")
+				expect(h:Reject(p, "Hills.Enter")).toBe("You're too big for this door.")
 				w.Big:SetSize(p, m, 0)
 				h:Advance(2)
 				expect(h:Call(p, "Hills.Enter").inside).toBe(true)

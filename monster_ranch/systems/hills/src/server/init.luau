@@ -333,7 +333,7 @@ local function enter(player: any): any
 	then
 		ctx:Fail("The door is over there.")
 	elseif key and Big:Size(key) > 1 then
-		ctx:Fail("Too much of you for this door.")
+		ctx:Fail("You're too big for this door.")
 	end
 	session.hollow = row.key
 	ctx:DirtySession(player, "hollow")
@@ -591,7 +591,7 @@ local function call(player: any, land: string)
 	elseif ctx:Global().next - ctx:Exact() < Config.CALL_LAST then
 		ctx:Fail("The gong is about to sound.")
 	elseif marvel:Free(ctx:Exact(), LONG) > ctx:Exact() then
-		ctx:Fail("The land itself is about to do something.")
+		ctx:Fail("The land is up to something.")
 	elseif not Mount:Near(player, row.x, row.z, Config.CALL_FROM) then
 		ctx:Fail("It cannot hear you from here.")
 	end
