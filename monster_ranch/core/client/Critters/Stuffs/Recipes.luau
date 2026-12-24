@@ -226,6 +226,7 @@ local SEAM = 0.09
 -- ─── Ink: flat colours, two tones and a line ─────────────────────────────────────────
 
 local INK = v3(0.075, 0.045, 0.12)
+local SHADOW = v3(0.62, 0.46, 0.50)
 local STROKE = 0.0045 -- half the width of a line drawn on her
 local WHOLE = 0.42 -- so wide a piece has the whole line; 1 = the height of the body
 
@@ -266,13 +267,13 @@ local function hull(_k: Any, skin: Any, extra: Any, thick: number, colour: Vecto
 end
 
 Of.ink = {
-	colours = { 8, 0.17 },
+	colours = { 12, 0.17 },
 	tint = function(c)
 		return vivid(valued(mix(c, hex(0x5A4A86), 0.10), 0.17, 1.02), 1.25)
 	end,
 	shade = function(k)
 		local palette = k.palette
-		return function(p, n, c, hollow, _still, slope)
+		return function(p, n, c, hollow, still, slope)
 			local one, two, near, next = palette[1], palette[1], math.huge, math.huge
 			for _, other in palette do
 				local d = c - other
@@ -285,11 +286,19 @@ Of.ink = {
 			end
 			-- A line where one colour ends and the next begins, always as wide. How far it is to that place is known from how fast
 			-- the colour changes: a wide field that lies between two colours is no line and stays without ink.
-			local edge = sqrt(next) - sqrt(near)
-			if two ~= one and slope > 0.8 and edge < min(2 * slope * STROKE, 0.4 * (one - two).Magnitude) then
-				return INK
+			-- Not on her face, that would be stripes of war, and not between two tones of one colour.
+			if still < 0.5 then
+				one = if near > 0.035 then c else one
+			elseif two ~= one and slope > 0.8 then
+				local apart = (one - two).Magnitude
+				if apart > 0.3 and sqrt(next) - sqrt(near) < min(2 * slope * STROKE, 0.4 * apart) then
+					return INK
+				end
 			end
 			local tone = n:Dot(LIGHT) - max(0, hollow) * 0.5 + 0.06 * noise(p.X * 9, p.Y * 9, p.Z * 9)
+			if tone < 0.08 then -- a face is in the light; only under the chin it is dark
+				tone = min(0.09, tone + 0.5 * (1 - min(1, still * 1.5)))
+			end
 			if tone < -0.12 then
 				return one * v3(0.6, 0.52, 0.74)
 			elseif tone < 0.08 then
@@ -317,7 +326,7 @@ Of.ink = {
 
 Of.jelly = {
 	tint = function(c)
-		local bright = valued(vivid(c, 1.5), 0.3, 1)
+		local bright = valued(vivid(c, 1.6), 0.2, 1)
 		return bright
 	end,
 	height = function(_k)
@@ -330,7 +339,7 @@ Of.jelly = {
 			-- Light goes in at the top and gathers at the other side.
 			local through = 0.5 - 0.5 * n:Dot(LIGHT)
 			local deep = c * v3(0.86, 0.8, 0.92)
-			local out = mix(deep, mix(c, WHITE, 0.45), smooth(0.35, 1, through) * 0.75 + max(0, n.Y) * 0.3)
+			local out = mix(deep, mix(c, WHITE, 0.32), smooth(0.35, 1, through) * 0.75 + max(0, n.Y) * 0.3)
 			return out + WHITE * (0.10 * smooth(0.8, 0.95, n:Dot(LIGHT)))
 		end
 	end,
@@ -342,8 +351,8 @@ Of.jelly = {
 		local random = k.random
 		-- Air bubbles just under the skin.
 		for _, one in
-			k.scatter(skin, if k.far then 8 else 34, 0.07, function(_, way)
-				return way.Y < 0.75
+			k.scatter(skin, if k.far then 8 else 34, 0.07, function(_, way, i)
+				return way.Y < 0.75 and skin.still[i] > 0.9
 			end)
 		do
 			local r = 0.008 + 0.02 * random() ^ 2
@@ -373,7 +382,7 @@ Of.jelly = {
 -- ─── Clay: kneaded lumps, prints of thumbs, a crease where two pieces were pressed together ────
 
 Of.clay = {
-	colours = { 7, 0.2 },
+	colours = { 10, 0.2 },
 	tint = function(c)
 		-- Warm colours are baked earth, cold ones coloured clay: earth in a blue would only make it grey.
 		local warm = 0.24 * smooth(-0.02, 0.30, c.X - c.Z)
@@ -479,9 +488,9 @@ local function bar(
 end
 
 Of.plush = {
-	colours = { 7, 0.17 },
+	colours = { 11, 0.17 },
 	tint = function(c)
-		return vivid(valued(mix(c, hex(0xFFEBDD), 0.15), 0.30, 0.98), 1.2)
+		return vivid(valued(mix(c, hex(0xFFEBDD), 0.10), 0.19, 0.99), 1.3)
 	end,
 	before = function(k)
 		-- One patch of another cloth, on her left flank.
@@ -518,13 +527,13 @@ Of.plush = {
 	shade = function(k)
 		local tile = k.tile("plush", 0.45)
 		local palette, patch = k.palette, k.patch
-		return function(p, n, c, hollow)
-			local out = Form.snap(palette, c)
+		return function(p, n, c, hollow, still)
+			local out = Form.snap(palette, c, still)
 			local value = tile(p, n)
-			local light = 0.88
-				+ 0.14 * n:Dot(LIGHT)
-				+ (value - 1) * 0.42
-				+ 0.05 * noise(p.X * 9, p.Y * 9, p.Z * 9)
+			local light = 0.95
+				+ 0.10 * n:Dot(LIGHT)
+				+ (value - 1) * 0.34
+				+ 0.04 * noise(p.X * 9, p.Y * 9, p.Z * 9)
 			if patch then
 				local d = p - patch.at
 				if d:Dot(d) < 0.03 and n:Dot(patch.out) > 0.1 then
@@ -547,8 +556,9 @@ Of.plush = {
 				end
 			end
 			local _, near = k.seam(p)
-			light -= 0.42 * exp(-(near / 0.014) ^ 2) + max(0, hollow) * 0.10
-			return out * light
+			light -= 0.30 * exp(-(near / 0.014) ^ 2) + max(0, hollow) * 0.10
+			-- White wool has shadows of cream and rose, grey ones look dirty.
+			return out * light + SHADOW * (max(0, 1 - light) * luma(out))
 		end
 	end,
 	add = function(k, skin, extra)
@@ -570,15 +580,38 @@ Of.plush = {
 					end
 				end
 				thread = if luma(own) > 0.5
-					then mix(vivid(thread, 1.1), thread * 0.6, 0.5)
+					then mix(vivid(thread, 1.2), thread * 0.72, 0.4)
 					else mix(thread, hex(0xFFF4DE), 0.7)
 				local uv = extra:Colour(thread)
 				local step = if k.far then 9 else 6
 				local big = if k.far then 1.35 else 1
-				for i = 3, #points - 2, step do
+				-- Only where the cloth lies smooth: in a fold, in a tuft of hair and under the belly stitches are only a mess. And
+				-- never one or two alone.
+				local function smooth(i: number): boolean
+					local one, before, after = points[i], points[i - 3], points[i + 3]
+					return before ~= nil
+						and after ~= nil
+						and (after.at - before.at).Magnitude > 0.055
+						and one.out.Y > -0.45
+						and before.out:Dot(one.out) > 0.85
+						and after.out:Dot(one.out) > 0.85
+				end
+				for i = 4, #points - 3, step do
+					local left, right = smooth(i - step), smooth(i + step)
+					if
+						not smooth(i)
+						or not (
+							left and right
+							or left and smooth(i - 2 * step)
+							or right and smooth(i + 2 * step)
+						)
+					then
+						continue
+					end
 					local one = points[i]
+					local along = (points[i + 3].at - points[i - 3].at).Unit
 					local at = one.at + one.out * 0.022 -- it bridges the groove
-					local side = one.along:Cross(one.out).Unit * (0.036 * big) + one.along * 0.010
+					local side = along:Cross(one.out).Unit * (0.036 * big) + along * 0.010
 					local bones, weights = k.hold(skin, one.corner)
 					bar(extra, uv, at - side, at + side, one.out, 0.0135 * big, 0.013 * big, bones, weights)
 				end
@@ -1361,7 +1394,7 @@ function Recipes.shape(line: string, stage: string, name: string, far: boolean, 
 		return best
 	end
 	-- What is inside of a clear body is seen through it: the light body is enough for that.
-	local inner = { skins = {} }
+	local inner = { skins = {}, patches = {} }
 	if recipe.core then
 		local small = Unpack.parts(open(line, stage, true), pause, 1)
 		for _, part in small do
@@ -1383,7 +1416,7 @@ function Recipes.shape(line: string, stage: string, name: string, far: boolean, 
 		Form.hems(body.skins)
 		pause()
 	end
-	for _, all in { body.skins, inner.skins } do
+	for _, all in { body.skins, body.patches, inner.skins, inner.patches } do
 		for _, skin in all do
 			for i = 1, skin.count do
 				skin.colours[i] = recipe.tint(skin.colours[i])
@@ -1458,8 +1491,23 @@ function Recipes.shape(line: string, stage: string, name: string, far: boolean, 
 			)
 		end
 	end
+	for _, patch in inner.patches do -- or there would be a hole in her behind the mouth
+		table.insert(
+			groups[1].entries,
+			{ part = Recipes.core(patch, rig, recipe.core), faces = patch.faces, whole = true }
+		)
+	end
 	for _, one in body.draws do
-		table.insert(groups[1].entries, { part = one.part, faces = one.faces, whole = true })
+		if #one.faces > 0 then
+			table.insert(groups[1].entries, { part = one.part, faces = one.faces, whole = true })
+		end
+		if one.skin then -- the skin around the mouth is as clear as all of her
+			local group = if groups.clear and recipe.core then groups.clear else groups[1]
+			table.insert(group.entries, { part = one.part, faces = one.skin, whole = true })
+			if name == "ink" or name == "none" then
+				table.insert(groups[1].entries, { part = one.part, faces = one.rim, whole = true })
+			end
+		end
 	end
 	for _, part in body.windows do
 		if part.name == "inside" then
@@ -1535,11 +1583,15 @@ function Recipes.make(
 			end
 		end
 		local shade = recipe.shade(k)
-		for _, skin in body.skins do
-			Form.paint(skin, shade, recipe.tint, pause)
+		for _, all in { body.skins, body.patches } do
+			for _, skin in all do
+				Form.paint(skin, shade, recipe.tint, pause)
+			end
 		end
-		for _, skin in inner.skins do
-			Form.paint(skin, shade, nil, pause)
+		for _, all in { inner.skins, inner.patches } do
+			for _, skin in all do
+				Form.paint(skin, shade, nil, pause)
+			end
 		end
 		if recipe.drawing then
 			for _, one in pictures do
@@ -1689,11 +1741,19 @@ function Recipes.core(skin: Any, rig: any, thick: number): any
 	local part = skin.part
 	local places = table.clone(part.places)
 	local moved = table.create(skin.count)
+	-- The skin around a mouth hangs on the bone of the mouth, but it is drawn together with the head.
+	local byName = {}
+	for _, bone in rig.bones do
+		byName[bone.name] = bone
+	end
 	for i = 1, skin.count do
 		local p = skin.places[i]
 		local middle, all = ZERO, 0
 		for q, bone in skin.joints[i] do
 			local x = rig.bones[bone]
+			while Form.isDrawing(x.name) and byName[x.parent] do
+				x = byName[x.parent]
+			end
 			local a = v3(x.at[1], x.at[2], x.at[3])
 			local b = if x.tip then v3(x.tip[1], x.tip[2], x.tip[3]) else a
 			local d = b - a

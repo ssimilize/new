@@ -6,6 +6,7 @@
 
 		Form.read(parts, bones, rest) -> body         parts as Unpack.parts gives them, bones = names in the order of the rig
 		    body.skins   { skin }    everything a stuff is put on       body.draws  { part }  eyes, mouths, brows: never touched
+		    body.patches { skin }    the skin around a mouth or on a lid: only painted
 		    body.other   { part }    what shines by itself (volt)       body.seams  { seam }  after Form.seams
 		    skin = { part, faces, weld, count, places, normals, colours, hollow, group, joints, shares, still }
 		           lists by welded corner; weld[corner of the part] = its number; still = 0 beside the face .. 1
@@ -383,8 +384,10 @@ local function skinOf(part: Any, faces: { any }, swatches: boolean, names: { str
 	end
 	rest()
 	local colours = table.create(count)
+	local wide = table.create(count) -- how much of her surface hangs on this corner: a brush has many, a belly few
 	for i = 1, count do
 		colours[i] = sum[i] / share[i]
+		wide[i] = share[i] * share[i]
 	end
 	local function soften(from: { any }, zero: any): { any }
 		local to, n = table.create(count, zero), table.create(count, 0)
@@ -539,18 +542,20 @@ local function skinOf(part: Any, faces: { any }, swatches: boolean, names: { str
 		joints = joints,
 		shares = shares,
 		still = table.create(count, 1),
+		wide = wide,
 	}
 end
 
 local OTHER = { volt = true }
 local WINDOW = { gel = true, glint = true, inside = true }
 local HUE = 0.14 -- so far apart two colours of the same height are when they are no longer light and shadow of one
+local OTHERS = 0.55
 local THIN = 256 -- a stroke ends within the width of the picture / THIN to each side
 local LOOSE = 0.075 -- so far from an eye or a mouth nothing is lifted, or the skin would come through the drawing
 
 function Form.read(parts: { any }, names: { string }, rest: (() -> ())?, window: boolean?): Body
 	local pause: () -> () = rest or nothing
-	local body = { skins = {}, draws = {}, other = {}, windows = {}, seams = {} }
+	local body = { skins = {}, draws = {}, patches = {}, other = {}, windows = {}, seams = {} }
 	local spots = {}
 	for _, part in parts do
 		if OTHER[part.name] then
@@ -560,7 +565,30 @@ function Form.read(parts: { any }, names: { string }, rest: (() -> ())?, window:
 		else
 			local skins, draws, swatches = split(part, names)
 			if #draws > 0 then
-				table.insert(body.draws, { part = part, faces = draws, swatches = swatches })
+				local draw: any = { part = part, faces = draws, swatches = swatches }
+				table.insert(body.draws, draw)
+				if part.name == "body" and not swatches then
+					-- A mouth that opens and a lid that falls bring the skin around them along: that is skin like any other, painted
+					-- like it, but nothing is put on it and it is not moved.
+					local mine, rim, lines = {}, {}, {}
+					for _, f in draws do
+						-- (A brow is modelled, too, and has a colour of its own.)
+						local bone = names[part.bones[f[1]][1]]
+						if part.uvs[f[1]] ~= part.uvs[f[2]] and string.sub(bone, 1, 4) ~= "brow" then
+							table.insert(mine, f)
+						elseif part.uvs[f[1]] == part.uvs[f[2]] then
+							table.insert(rim, f) -- its outline, inside out
+						else
+							table.insert(lines, f)
+						end
+					end
+					if #mine > 0 then
+						draw.faces, draw.rim, draw.skin = lines, rim, mine
+						local patch = skinOf(part, mine, false, names, pause)
+						patch.still = table.create(patch.count, 0)
+						table.insert(body.patches, patch)
+					end
+				end
 				local seen = {}
 				for _, f in draws do
 					local v = f[1]
@@ -926,6 +954,8 @@ function Form.paint(
 		local apart = (coat / mine - colour / high).Magnitude
 		if apart < HUE then
 			return colour
+		elseif apart > OTHERS then -- an ornament of quite another colour, however thin
+			return coat
 		end
 		local same = 0
 		for k = 1, 4 do
@@ -1162,7 +1192,7 @@ end
 
 -- The few colours a coat really has: { Vector3 }, the most used first.
 function Form.palette(body: Body, most: number, apart: number): { Vector3 }
-	local list, weight = {}, {}
+	local list, weight, seen = {}, {}, {}
 	for _, skin in body.skins do
 		for i = 1, skin.count do
 			local c = skin.colours[i]
@@ -1174,18 +1204,25 @@ function Form.palette(body: Body, most: number, apart: number): { Vector3 }
 					best, far = k, f
 				end
 			end
+			local much = skin.wide[i]
 			if best > 0 then
-				weight[best] += 1
-				list[best] += (c - list[best]) / min(weight[best], 400)
+				weight[best] += much
+				seen[best] += 1
+				list[best] += (c - list[best]) / min(seen[best], 400)
 			else
 				table.insert(list, c)
-				table.insert(weight, 1)
+				table.insert(weight, much)
+				table.insert(seen, 1)
 			end
 		end
 	end
 	local order = {}
 	for k in list do
 		order[k] = k
+	end
+	-- Colourful ones come first: five bright tips of five arms are more to her than three tones of the same cream.
+	for k, c in list do
+		weight[k] *= 0.15 + max(c.X, c.Y, c.Z) - min(c.X, c.Y, c.Z)
 	end
 	table.sort(order, function(a, b)
 		return weight[a] > weight[b]
@@ -1197,7 +1234,8 @@ function Form.palette(body: Body, most: number, apart: number): { Vector3 }
 	return out
 end
 
-function Form.snap(palette: { Vector3 }, colour: Vector3): Vector3
+-- still: near the face something small may have a colour nobody else has, a pink nose: it keeps it.
+function Form.snap(palette: { Vector3 }, colour: Vector3, still: number?): Vector3
 	local best, far = palette[1], math.huge
 	for _, other in palette do
 		local d = colour - other
@@ -1206,7 +1244,7 @@ function Form.snap(palette: { Vector3 }, colour: Vector3): Vector3
 			best, far = other, f
 		end
 	end
-	return best
+	return if still and still < 0.5 and far > 0.035 then colour else best
 end
 
 -- ─── Small pieces of their own ───────────────────────────────────────────────────────

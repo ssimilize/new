@@ -16,7 +16,13 @@ local process = require("@lune/process")
 
 local ROOT = string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")
 local Loader = require("../../scripts/runtime/Loader")
+local Native = require("./native")
 Loader.init(ROOT)
+Native.load(Loader, {
+	"core/client/Critters/Stuffs/Form.luau",
+	"core/client/Critters/Stuffs/Recipes.luau",
+	"core/client/Critters/Unpack.luau",
+})
 local TestKernel = require("../../scripts/runtime/TestKernel")
 local ClientHarness = require("../../scripts/runtime/ClientHarness")
 
@@ -42,7 +48,14 @@ local Shapes = c:require(Critters.Shapes)
 local Recipes = c:require(Critters.Stuffs.Recipes)
 local Lines = c.world.game:GetService("ReplicatedStorage").Content.Lines
 
-local V = require("@lune/roblox").Vector3.new
+local rigOf = Shapes.rig
+Shapes.rig = function(...)
+	local rig = rigOf(...)
+	return rig and Native.convert(rig)
+end
+
+local V, dot, cross, long = vector.create, vector.dot, vector.cross, vector.magnitude
+local lower, upper = vector.min, vector.max
 local CELL, FAR, MUCH = 0.05, 0.14, 0.04 -- how far something may hang before the face; the share that is worth a line
 
 local function none() end
@@ -57,7 +70,7 @@ local function net(low, high)
 	function self.add(places, faces, name)
 		for _, f in faces do
 			local a, b, d = places[f[1]], places[f[2]], places[f[3]]
-			local lo, hi = a:Min(b):Min(d), a:Max(b):Max(d)
+			local lo, hi = lower(a, b, d), upper(a, b, d)
 			if
 				hi.X < low.X
 				or hi.Y < low.Y
@@ -68,7 +81,7 @@ local function net(low, high)
 			then
 				continue
 			end
-			lo, hi = lo:Max(low), hi:Min(high)
+			lo, hi = upper(lo, low), lower(hi, high)
 			local one = { a, b - a, d - a, name }
 			for x = lo.X // CELL, hi.X // CELL do
 				for y = lo.Y // CELL, hi.Y // CELL do
@@ -101,18 +114,18 @@ local function net(low, high)
 				end
 				seen[one] = true
 				local e1, e2 = one[2], one[3]
-				local n = e1:Cross(e2)
-				local facing = n:Dot(way)
+				local n = cross(e1, e2)
+				local facing = dot(n, way)
 				if facing <= 0 then
 					continue
 				end
 				local q = one[1] - from
-				local t = n:Dot(q) / facing
+				local t = dot(n, q) / facing
 				if t < 0.0015 or t > FAR then
 					continue
 				end
-				local r = way:Cross(q)
-				local u, v = -e2:Dot(r) / facing, e1:Dot(r) / facing
+				local r = cross(way, q)
+				local u, v = -dot(e2, r) / facing, dot(e1, r) / facing
 				if u >= 0 and v >= 0 and u + v <= 1 then
 					return one[4]
 				end
@@ -130,14 +143,17 @@ local function check(line: string, form: string, stuff: string, plain: any)
 	local spots, low, high = {}, V(9, 9, 9), V(-9, -9, -9)
 	for _, draw in shape.body.draws do
 		local part = draw.part
+		if part.name == "body" and #shape.body.draws > 1 then
+			continue -- the skin around a mouth: its rim goes in under the rest
+		end
 		for _, f in draw.faces do
 			local a, b, d = part.places[f[1]], part.places[f[2]], part.places[f[3]]
-			local n = (b - a):Cross(d - a)
-			if n.Magnitude > 1e-7 then
+			local n = cross(b - a, d - a)
+			if long(n) > 1e-7 then
 				local mid = (a + b + d) / 3
 				local name = bones[part.bones[f[1]][1]].name
-				table.insert(spots, { mid, n.Unit, n.Magnitude / 2, name })
-				low, high = low:Min(mid), high:Max(mid)
+				table.insert(spots, { mid, n / long(n), long(n) / 2, name })
+				low, high = lower(low, mid), upper(high, mid)
 			end
 		end
 	end
@@ -164,8 +180,8 @@ local function check(line: string, form: string, stuff: string, plain: any)
 	for _, spot in spots do
 		local mid, n, area, name = spot[1], spot[2], spot[3], spot[4]
 		whole[name] = (whole[name] or 0) + area
-		for _, way in { n, (n + V(0, 0, -1)).Unit } do
-			if way ~= way or way:Dot(n) < 0.2 then
+		for _, way in { n, vector.normalize(n + V(0, 0, -1)) } do
+			if way ~= way or dot(way, n) < 0.2 then
 				continue
 			end
 			local what = after.hit(mid, way)
@@ -248,11 +264,19 @@ local function body(row: any, line: string, form: string, plain: any)
 	local sum, was, n = 0, 0, 0
 	for index, skin in shape.body.skins do
 		for i = 1, skin.count, 7 do
-			local fine, it =
-				pcall(shade, skin.places[i], skin.normals[i], skin.colours[i], skin.hollow[i], skin.still[i])
-			if fine and typeof(it) == "Vector3" then
+			local fine, it = pcall(
+				shade,
+				skin.places[i],
+				skin.normals[i],
+				skin.colours[i],
+				skin.hollow[i],
+				skin.still[i],
+				0
+			)
+			local other = plain.body.skins[index]
+			if fine and type(it) == "vector" and other and other.colours[i] then
 				sum += colour(it)
-				was += colour(plain.body.skins[index].colours[i])
+				was += colour(other.colours[i])
 				n += 1
 			end
 		end

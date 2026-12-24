@@ -1,7 +1,8 @@
 -- For sheet.py: the bodies of the recipes as numbers, one file each in build/stuffsheet/. No Studio, no picture slot.
 --		lune run labs/stuffsheet/dump -- ink plush jelly [--form 3] [--line staticat] [--side 256] [--coat golden] [--part 1/3]   (the stuff "none" = as she comes)
 -- A file: "SHEET1", triangles (u32), then for each triangle 3 x { place, normal, uv } as f32, picture and group as i32; pictures
--- { width u32, RGBA }; groups { see-through f32, neon u32, red green blue f32 }. The face is the everyday one: open eyes, smile.
+-- { width u32, RGBA }; groups { see-through f32, neon u32, red green blue f32 }; the
+-- box of the face, 6 x f32. The face is the everyday one: open eyes, smile.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 
@@ -81,11 +82,15 @@ local function dump(line: string, stuff: string)
 	local recipe, bones = shape.recipe, shape.rig.bones
 	shape.k.frame = 1
 	local shade = recipe.shade and recipe.shade(shape.k)
-	for _, skin in if shade then shape.body.skins else {} do
-		Form.paint(skin, shade, recipe.tint, none)
+	for _, all in if shade then { shape.body.skins, shape.body.patches } else {} do
+		for _, skin in all do
+			Form.paint(skin, shade, recipe.tint, none)
+		end
 	end
-	for _, skin in shape.inner.skins do
-		Form.paint(skin, shade, nil, none)
+	for _, all in { shape.inner.skins, shape.inner.patches } do
+		for _, skin in all do
+			Form.paint(skin, shade, nil, none)
+		end
 	end
 	if coat then -- as Skins lays it over the whole picture
 		local look = Looks.skin(Coats.ById[coat])
@@ -143,7 +148,18 @@ local function dump(line: string, stuff: string)
 			end
 		end
 	end
-	local size = 6 + 4 + #rows * (96 + 8) + 4 + 4 + #groups * 20
+	local low, high = vector.create(9, 9, 9), vector.create(-9, -9, -9)
+	for _, draw in shape.body.draws do
+		for _, f in draw.faces do
+			if everyday(bones[draw.part.bones[f[1]][1]].name) then
+				for corner = 1, 3 do
+					low = vector.min(low, draw.part.places[f[corner]])
+					high = vector.max(high, draw.part.places[f[corner]])
+				end
+			end
+		end
+	end
+	local size = 6 + 4 + #rows * (96 + 8) + 4 + 4 + #groups * 20 + 24
 	for _, one in pictures do
 		size += 4 + one.width * one.width * 4
 	end
@@ -190,6 +206,11 @@ local function dump(line: string, stuff: string)
 		f32(one[3])
 		f32(one[4])
 		f32(one[5])
+	end
+	for _, corner in { low, high } do
+		f32(corner.x)
+		f32(corner.y)
+		f32(corner.z)
 	end
 	fs.writeFile("build/stuffsheet/" .. line .. "_" .. form .. "_" .. stuff .. ".bin", out)
 end

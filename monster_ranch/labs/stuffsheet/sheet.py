@@ -1,7 +1,7 @@
 """Every family in a stuff on one sheet, without Studio and without the picture slot: real shapes, real pictures, a simple light.
 
     python labs/stuffsheet/sheet.py ink plush jelly [--form 3] [--line staticat] [--side 256] [--coat golden] [--px 230] [--keep (the numbers stay)] [--drawn (draws what stayed)]
-        -> build/stuffsheet/<stuffs>_<form>_<n>.png, six families each, for every stuff: near from the front, from behind, and small
+        -> build/stuffsheet/<stuffs>_<form>_<n>.png, six families each, for every stuff: near from the front, from behind, her face, and small
     through the queue:  python tools/line.py stuff + view ! python labs/stuffsheet/sheet.py ink plush jelly --form 2
 
 `none` is a stuff, too: as she comes from the workshop, to compare. A body takes two or three seconds (native.luau).
@@ -30,8 +30,8 @@ def read(path):
         w = int(np.frombuffer(raw, "<u4", 1, at)[0]); at += 4
         pictures.append(np.frombuffer(raw, np.uint8, w * w * 4, at).reshape(w, w, 4)); at += w * w * 4
     g = int(np.frombuffer(raw, "<u4", 1, at)[0]); at += 4
-    groups = np.frombuffer(raw, np.dtype([("clear", "<f4"), ("neon", "<u4"), ("tint", "<f4", 3)]), g, at)
-    return rows, pictures, groups
+    groups = np.frombuffer(raw, np.dtype([("clear", "<f4"), ("neon", "<u4"), ("tint", "<f4", 3)]), g, at); at += g * 20
+    return rows, pictures, groups, np.frombuffer(raw, "<f4", 6, at).reshape(2, 3).astype(np.float64)
 
 
 @njit(cache=True)
@@ -74,12 +74,12 @@ def fill(xy, z, n, uv, pic, clear, neon, tint, starts, widths, dots, colour, dep
                 depth[y, x] = d
 
 
-def draw(body, px, turn, wide=None):
+def draw(body, px, turn, face=False):
     """turn in degrees: 0 = she looks at us. Orthographic, a little from above."""
-    rows, pictures, groups = body
+    rows, pictures, groups, box = body
     s = px * 2
     v = rows["v"].astype(np.float64)
-    a, up = np.radians(180 + turn), np.radians(14)
+    a, up = np.radians(180 + turn), np.radians(4 if face else 14)
     ry = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
     rx = np.array([[1, 0, 0], [0, np.cos(up), -np.sin(up)], [0, np.sin(up), np.cos(up)]])
     turned = v[:, :, 0:3] @ ry.T @ rx.T
@@ -87,6 +87,10 @@ def draw(body, px, turn, wide=None):
     lo, hi = turned[:, :, :2].reshape(-1, 2).min(0), turned[:, :, :2].reshape(-1, 2).max(0)
     scale = s * 0.92 / max(hi - lo)
     mid = (lo + hi) / 2
+    if face and box[0, 0] < box[1, 0]:
+        corners = np.array([[box[i, 0], box[j, 1], box[k, 2]] for i in (0, 1) for j in (0, 1) for k in (0, 1)]) @ ry.T @ rx.T
+        lo, hi = corners[:, :2].min(0), corners[:, :2].max(0)
+        scale, mid = s * 0.66 / max(hi - lo), (lo + hi) / 2
     xy = np.empty((len(v), 3, 2))
     xy[:, :, 0] = (turned[:, :, 0] - mid[0]) * scale + s / 2
     xy[:, :, 1] = s / 2 - (turned[:, :, 1] - mid[1]) * scale
@@ -132,7 +136,7 @@ def main():
     if "--line" in sys.argv:
         names = [option("--line", "")]
     small = px // 4
-    cell = px * 2 + small
+    cell = px * 3 + small
     for page in range(0, len(names), 6):
         some = names[page:page + 6]
         sheet = Image.new("RGB", (cell * len(words), px * len(some)), (168, 204, 230))
@@ -146,7 +150,8 @@ def main():
                 near = draw(body, px, 32)
                 sheet.paste(near, (x * cell, y * px))
                 sheet.paste(draw(body, px, 205), (x * cell + px, y * px))
-                sheet.paste(near.resize((small, small), Image.LANCZOS), (x * cell + 2 * px, y * px + px // 2))
+                sheet.paste(draw(body, px, 12, True), (x * cell + 2 * px, y * px))
+                sheet.paste(near.resize((small, small), Image.LANCZOS), (x * cell + 3 * px, y * px + px // 2))
                 pen.text((x * cell + 4, y * px + 3), f"{name} {stuff}", fill=(30, 20, 60))
         out = WORK / f"{'-'.join(words)}_{form}_{page // 6 + 1}.png"
         sheet.save(out)
