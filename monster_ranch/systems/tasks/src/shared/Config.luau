@@ -515,7 +515,7 @@ return {
 				z = 33,
 				turn = 1.65,
 				through = "belly",
-				out = { -245, 235 }, -- beside his ear
+				out = { -235, 215 }, -- beside his ear
 			},
 			{ id = "drain", kind = "hole", x = -300, z = -262 },
 			{ id = "grass_hole", kind = "hole", x = 372, z = 345 },
