@@ -22,6 +22,8 @@ local Rules = require(replicated.Systems.Home.Rules)
 local Stack = require(replicated.Systems.Home.Stack)
 local Things = require(replicated.Systems.Home.Things)
 
+local Pad = require(script.Parent.Pad)
+
 local Build = {}
 Build.__index = Build
 
@@ -120,6 +122,7 @@ function Build:Open(yard: any, step: () -> number)
 			self:_up(finger)
 		end,
 	})
+	self.pad = Pad.new(self)
 	ctx.Cue:Publish("Placing", true)
 end
 
@@ -162,6 +165,8 @@ function Build:Close()
 	if not self.On() then
 		return
 	end
+	self.pad:Destroy()
+	self.pad = nil
 	self:_unbead(0)
 	self:Choose(nil)
 	self.glass()
@@ -932,7 +937,10 @@ function Build:_move(finger: any)
 		if (Things.get(self.it.recipe) :: any).kind ~= "work" and self:_onto(finger.At + mine.off) then
 			return
 		end
-		self:_aim(math.clamp(mine.X + way.X, -58, 58), math.clamp(mine.Z + way.Z, -58, 58))
+		self:_aim(
+			math.clamp(mine.X + way.X, -Rules.EDGE, Rules.EDGE),
+			math.clamp(mine.Z + way.Z, -Rules.EDGE, Rules.EDGE)
+		)
 	else
 		self.look = inside(self.look - way * 0.5) -- the grass is pulled along
 		mine.from = self:_grass(finger.At) or mine.from
@@ -968,13 +976,27 @@ function Build:_up(finger: any)
 			self:Away()
 			return
 		end
-		if not same(it.spot, mine.was) then
-			self:_note({ kind = "move", it = it, was = mine.was })
-		end
-		self:_send(it)
-		it.piece:Kick("all", "fat", -0.1)
-		self.look = inside(self.yard.plot:PointToObjectSpace(self.yard:Frame(it.spot).Position))
+		self:_moved(mine.was)
 	end
+end
+
+-- The chosen one stands somewhere else now than it did.
+function Build:_moved(was: any)
+	local it = self.it
+	if not same(it.spot, was) then
+		self:_note({ kind = "move", it = it, was = was })
+	end
+	self:_send(it)
+	it.piece:Kick("all", "fat", -0.1)
+	self.look = inside(self.yard.plot:PointToObjectSpace(self.yard:Frame(it.spot).Position))
+end
+
+function Build:_state(): any
+	return state(self.it.spot)
+end
+
+function Build:_pan(by: Vector3)
+	self.look = inside(self.look + by)
 end
 
 function Build:Step(dt: number)
@@ -985,6 +1007,7 @@ function Build:Step(dt: number)
 		return
 	end
 	self.clock += dt
+	self.pad:Step(dt)
 	self.ground = self.yard:Ground() -- he may get up or lie down meanwhile
 	local finger = self.finger
 	if

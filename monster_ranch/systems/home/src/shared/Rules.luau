@@ -201,6 +201,9 @@ end
 
 -- Never more kinds of stuff than there are lands one can go to: otherwise the home stops growing until the next one opens. But the sum
 -- stays (NUMBERS.md 21.22): the fewer kinds, the more of each.
+-- So far from the middle a finger or a stick may pull something.
+Rules.EDGE = 58
+
 -- Her washing line: `caps` nightcaps on a rope, the ropes one behind the other, outside the edge.
 Rules.ROPE = { caps = 10, wide = 17, high = 6.2, sag = 0.9, turn = 24 }
 
