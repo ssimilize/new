@@ -21,7 +21,7 @@
 	                                            what does not fit any more stays smaller. Answer: what each became
 	  Big:Play(player, lights | nil, why?)      a round with equal lights: exactly this many in her hand, every monster may be
 	                                            anything; her own wait outside. nil = over, everything as before
-	  Big:Forget(key)                           it left the world; its lights run out by themselves
+	  Big:Forget(key)                           it left the world: what hands have put into it flies home at once, what was borrowed from it runs out by itself
 	  Big:RegisterKind(letter, { Look = fn(key, player?) -> nil | { natural, cap, owner = userId | false, purse, may, x?, z?, mine?, hand? } })
 	                                            mine = true: a story thing, everybody has a size of it for himself
 	                                            hand = 0..3: by a wish the hand of this player may fill it up to this size, when its
@@ -640,9 +640,22 @@ end
 
 function Big:Forget(key: string)
 	moved[key], owned[key] = nil, nil
-	for _, loan in loans do
+	local givers = {}
+	for index = #loans, 1, -1 do
+		local loan = loans[index]
 		if loan.key == key then
-			loan.key = false
+			if loan.n < 0 then -- what a hand has put into it does not go away with it
+				table.remove(loans, index)
+				givers[loan.user] = true
+			else
+				loan.key = false
+			end
+		end
+	end
+	for user in givers do
+		local player = ctx:PlayerByUserId(user)
+		if player then
+			show(player)
 		end
 	end
 	if ctx:Global().sizes[key] then

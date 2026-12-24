@@ -68,6 +68,29 @@ return function(t)
 			h:Call(b, "Big.Size", { key = "t_1", size = 1 })
 		end)
 
+		it(
+			"what I put into a thing comes home when the thing leaves; what I took out of it keeps its clock",
+			function()
+				local h, Big = world()
+				local p = h:Join()
+				Big:Grant(p, "friend")
+				expect(Big:Free(p)).toBe(3)
+				h:Call(p, "Big.Size", { key = "t_1", size = 2 }) -- all three are in it
+				expect(Big:Free(p)).toBe(0)
+				Big:Forget("t_1") -- a riddle is solved, its pieces are cleared away
+				expect(Big:Free(p)).toBe(3)
+				h:Advance(1)
+				expect(h:Client(p).session.Big.free).toBe(3)
+				expect(#h:Client(p).session.Big.loans).toBe(0)
+				h:Call(p, "Big.Size", { key = "t_3", size = 0 })
+				expect(Big:Free(p)).toBe(6)
+				Big:Forget("t_3")
+				expect(Big:Free(p)).toBe(6)
+				h:Advance(91)
+				expect(Big:Free(p)).toBe(3)
+			end
+		)
+
 		it("grows the pool once for each reason, and saves it", function()
 			local h, Big = world()
 			local p = h:Join()

@@ -89,6 +89,7 @@ local back: any = nil -- on the way back: { index, t }
 local rested = 0
 local leash: any = nil
 local lenders: { [string]: (number) -> any } = {}
+local frame = 1 / 60 -- seconds of the last one
 local headed: { [any]: Vector3 } = setmetatable({}, { __mode = "k" }) :: any -- [critter] = where its head is, for a height of 1
 
 local function mine(): any
@@ -811,6 +812,7 @@ local function boards(now: number)
 end
 
 local function step(dt: number)
+	frame = dt
 	local root, human = character()
 	if not me then
 		return
@@ -916,7 +918,7 @@ local function step(dt: number)
 			slope = if me.climbs
 				then 1.25
 				elseif me.air or speed < 2 then 0
-				else atan2(me.vy, max(speed, 10)) * 0.7,
+				else atan2(me.vy, max(speed, 10)) * Config.NOSE[me.size + 1],
 			flat = me.flat,
 			climbs = me.climbs,
 		})
@@ -1071,17 +1073,26 @@ end
 
 -- ─── What the eye has to know ────────────────────────────────────────────────────────
 
--- Where her head is from her feet, front -z. She nods and looks around; the camera does not.
+-- Where her head is from her feet, front -z, a little late: she nods and looks around, the picture stays calm.
 local function headOf(body: any): Vector3?
 	local critter = body and body.critter
 	if not critter then
 		return nil
 	end
-	local now = critter:Local("head").Position / critter.height
+	-- with her tilt: on a bank the head of a hill swings further than her legs are long
+	local now = CFrame.Angles(body.pitch, 0, body.roll) * critter:Local("head").Position / critter.height
 	local before = headed[critter]
-	now = if before then before:Lerp(now, 0.03) else now
+	if before then
+		local soft = 1 - math.exp(-frame / Config.NOD[body.size + 1])
+		local side = 1 - math.exp(-frame / Config.SWAY)
+		now = V3(
+			before.X + (now.X - before.X) * side,
+			before.Y + (now.Y - before.Y) * soft,
+			before.Z + (now.Z - before.Z) * soft
+		)
+	end
 	headed[critter] = now
-	return V3(0, now.Y, now.Z) * critter.height
+	return now * critter.height
 end
 
 local FUR = 0.46 -- how far a body reaches around its feet, share of its height

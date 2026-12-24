@@ -191,11 +191,13 @@ function Body:Step(dt: number, now: any)
 		-- Into the curve like a motorcycle; the hill only a little.
 		local lean = clamp(now.turn * share * Config.LEAN[self.size + 1], -0.5, 0.5)
 		self.roll += (lean - self.roll) * soft
-		local nose = if now.air then clamp(now.vy / 160, -0.5, 0.45) else now.slope or 0
+		local nose = if now.air
+			then clamp(now.vy / 160, -0.5, 0.45) * Config.NOSE[self.size + 1] / Config.NOSE[1]
+			else now.slope or 0
 		if now.climbs then
 			nose = now.slope
 		end
-		self.pitch += (nose - self.pitch) * soft
+		self.pitch += (nose - self.pitch) * (1 - exp(-dt * Config.NODS[self.size + 1]))
 		critter:Place(now.at * CFrame.Angles(self.pitch, 0, self.roll))
 		self.aloft = if now.air then self.aloft + dt else 0
 		critter:Drive(now.speed, now.turn)

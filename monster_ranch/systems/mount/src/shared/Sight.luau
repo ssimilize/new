@@ -43,6 +43,7 @@ function Sight.rig(as: number, near: number, tall: number, head: Vector3?, seats
 	local rig = {
 		up = tall * between("up", as),
 		ahead = 0,
+		side = 0,
 		far = between("far", as),
 		pitch = between("pitch", as),
 		fov = between("fov", as),
@@ -69,7 +70,7 @@ function Sight.rig(as: number, near: number, tall: number, head: Vector3?, seats
 		local back, over, pitch, fov = own(1), own(2), own(3), own(4)
 		local tilt = math.rad(pitch)
 		rig.up += (head.Y + over - back * math.tan(tilt) - rig.up) * k
-		rig.ahead = -head.Z * k
+		rig.ahead, rig.side = -head.Z * k, head.X * k
 		rig.far = rig.far * exp(log(back / math.cos(tilt) / rig.far) * k)
 		rig.pitch += (pitch - rig.pitch) * k
 		rig.fov += (fov - rig.fov) * k

@@ -100,12 +100,16 @@ return {
 	-- only the ears: studs behind him, over his feet, degrees down, field of view. Every monster has her own, measured (Seats); these are
 	-- for whoever has none. Standing still, turning round or a finger take the eye out to EYE again.
 	NEAR = { [2] = { 18, 12, 10, 56 }, [3] = { 19, 16, 14, 62 } },
+	NOD = { 0.3, 0.3, 0.05, 0.08 }, -- seconds behind the nodding of her head: a hill lifts him by twice his own height with every step
+	SWAY = 0.35, -- the same sideways: she looks around, the picture follows her slowly
 	NEAR_LAG = 0.05, -- seconds the eye is behind there: he is close, more would throw him about in the picture
 	REST = 1.5, -- seconds of standing still until then
 	LIFTS = { 0, 14, 28, 42 }, -- degrees the eye may rise to look over what is in its way
 	SEE = 0.15, -- seconds until a thing in the way is seen through
 	GLASS = 0.82, -- and how much
 	BEHIND = 2.2, -- how fast the picture comes round behind her, a second
+	NOSE = { 0.7, 0.7, 0.4, 0.16 }, -- share of the slope that she tilts: whoever is as long as the bank lies across it
+	NODS = { 9, 9, 6, 3 }, -- how quickly, a second
 	LEAN = { 0.05, 0.085, 0.07, 0.05 }, -- into the curve, for each radian a second at full speed
 	CHANGE = 0.35, -- seconds of a pop, for body and eye
 }

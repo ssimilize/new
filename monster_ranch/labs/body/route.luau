@@ -1,5 +1,5 @@
--- The ways of labs/play/scenes (ride, road, giant) without Studio: does the thumb get there, how long does it take, what is in the way?
--- lune run labs/body/route [ride|road|giant]
+-- The ways of labs/play/scenes (ride, road, giant, toys) without Studio: does the thumb get there, how long does it take, what is in the way?
+-- lune run labs/body/route [ride|road|giant|toys]
 local process = require("@lune/process")
 local Loader = require("../../scripts/runtime/Loader")
 Loader.init(string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", ""))
@@ -92,6 +92,88 @@ end
 local function from(x: number, z: number, size: number)
 	me, t = Motion.new(x, Ground.Height(x, z), z, 0, size), 0
 end
+local Rules, Config = Loader.get("Content.Big"), Loader.get("Systems.Mount.Config")
+-- A finger on the thing nearest to that place: this size. Whoever stands on it is thrown, as Mount does it (thingSized).
+local sizes: { [any]: number } = {}
+local function slide(recipe: string, x: number, z: number, size: number)
+	local thing, near = nil :: any, 30
+	solids:Near(x, z, 30, function(one)
+		local far = math.sqrt((one.x - x) ^ 2 + (one.z - z) ^ 2)
+		if one.recipe == recipe and far < near then
+			thing, near = one, far
+		end
+	end)
+	local row = thing.tag
+	local was = sizes[row] or row.natural
+	sizes[row] = size
+	local on = me.on and me.on.id == thing.id
+	solids:Set(
+		thing.id,
+		recipe,
+		thing.x,
+		thing.y,
+		thing.z,
+		thing.yaw or 0,
+		(row.scale or 1) * Rules.SIZES[size + 1].studs / Rules.SIZES[row.natural + 1].studs,
+		row
+	)
+	if on then
+		Motion.fling(me, Config.FLING * (if size < was then was - size else (size - was) * 0.8))
+	end
+	print(
+		string.format(
+			"%s is %d now, %.0f high%s",
+			recipe,
+			size,
+			solids:Get(thing.id).tall,
+			if on then ", and throws her" else ""
+		)
+	)
+end
+-- so many seconds with the thumb there; says where she was highest and where she is
+local function go(name: string, seconds: number, x: number, z: number, press: boolean?)
+	local top, bumps = me.y, ""
+	for i = 1, seconds * 60 do
+		local dx, dz = x - me.x, z - me.z
+		local far = math.max(math.sqrt(dx * dx + dz * dz), 1e-3)
+		local much = math.min(far / 2, 1)
+		for _, what in
+			Motion.step(
+				me,
+				{
+					x = dx / far * much,
+					z = dz / far * much,
+					press = press and i == 1,
+					hold = press and i < 20,
+				},
+				1 / 60,
+				world
+			)
+		do
+			if what[1] == "bump" or what[1] == "land" or what[1] == "bounce" then
+				local thing = what[1] == "bump" and what[2] or what[3]
+				if type(thing) == "table" and thing.recipe and not string.find(bumps, thing.recipe) then
+					bumps ..= " " .. what[1] .. " " .. thing.recipe
+				end
+			end
+		end
+		top = math.max(top, me.y)
+	end
+	t += seconds
+	print(
+		string.format(
+			"%-10s %.1f s  at %.0f %.0f %.0f, highest %.0f, on %s%s",
+			name,
+			seconds,
+			me.x,
+			me.y,
+			me.z,
+			top,
+			me.on and me.on.recipe or (if me.air then "air" else "ground"),
+			bumps
+		)
+	)
+end
 local WAYS: { [string]: () -> () } = {
 	ride = function()
 		from(-445, 330, 0)
@@ -109,6 +191,18 @@ local WAYS: { [string]: () -> () } = {
 		to("horse", 15, -400, 9, 5, 1)
 		to("curve", -120, -375, 12, 6)
 		to("curve", -250, -350, 12, 6, nil, { 0.8 })
+	end,
+	toys = function() -- shot 6
+		from(-316, -276, 0)
+		slide("toon/decor_bouncer", -326, -263, 0)
+		go("near", 0.6, -323, -267)
+		go("up", 0.8, -326, -263, true)
+		go("stand", 0.4, -326, -263)
+		slide("toon/decor_bouncer", -326, -263, 2)
+		go("fly", 1, -340, -238)
+		go("fly", 1, -352, -214)
+		go("fly", 1, -360, -200)
+		go("fly", 1, -360, -200)
 	end,
 	giant = function() -- shot 10
 		from(-150, -420, 3)

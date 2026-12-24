@@ -171,7 +171,7 @@ function One:_size(size: number)
 		self.size = size
 		local wide = size * WIDE
 		self.gui.Size = UDim2.new(wide, 4, wide, 4) -- from far away it is still a dot
-		self.gui.StudsOffset = V3(0, 0, size * 0.55) -- towards the eye: the grass it lies in does not cut the glow
+		self.gui.StudsOffset = V3(0, 0, size * 1.2) -- towards the eye: the grass it lies in does not cut the glow
 		if self.tail then
 			self:_ends()
 		end

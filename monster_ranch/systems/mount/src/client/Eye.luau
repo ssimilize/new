@@ -202,7 +202,8 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 	local tall = who.tall
 	local rig = Sight.rig(as, self.near, tall, who.head, who.seats)
 	rig.up += who.aim or 0
-	local want = who.at + Vector3.new(-sin(who.yaw) * rig.ahead, rig.up, -cos(who.yaw) * rig.ahead)
+	local s, c = sin(who.yaw), cos(who.yaw)
+	local want = who.at + Vector3.new(c * rig.side - s * rig.ahead, rig.up, -s * rig.side - c * rig.ahead)
 	local focus = self.focus or want
 	if (focus - want).Magnitude > max(90, tall * 3) then
 		focus = want -- put somewhere else: a cut

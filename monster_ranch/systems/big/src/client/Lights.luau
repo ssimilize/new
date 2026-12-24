@@ -297,7 +297,7 @@ function Lights:_piles(dt: number, eye: Vector3)
 			if want == 1 then
 				r = 0
 			end
-			local up = pile.size * (0.95 + 0.22 * sin(self.clock * 1.9 + i * 1.3 + pile.seed * TAU))
+			local up = pile.size * (1.15 + 0.22 * sin(self.clock * 1.9 + i * 1.3 + pile.seed * TAU))
 			put(ball, at + V3(cos(a) * r, up, sin(a) * r), pile.size)
 		end
 		if far < near and #pile.balls > 0 then
