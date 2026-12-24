@@ -304,6 +304,22 @@ return function(t)
 	end)
 
 	describe("Critters: drawn effects", function()
+		it("what lies flat lies on the grass, not under it", function()
+			local c, Critters, g = client()
+			local pet = Critters.New({ line = "bubblin", form = 2, size = 4, own = true, still = true })
+			pet:Place(g.CFrame.identity)
+			steps(c, 3)
+			pet:Own("geyser") -- the first one orders the drawings
+			steps(c, 4)
+			local fx = pet.world.sparks.fx
+			local o = fx:Add("wave", { at = g.Vector3.new(0, 0.01, 0), flat = true, size = 1, life = 2 })
+			steps(c, 0.2)
+			expect(o.part ~= nil and o.part.CFrame.Position.Y > 0.09).toBe(true)
+			pet:Destroy()
+			steps(c, 1)
+			expect(problems(c)).toBe("")
+		end)
+
 		it("lets nothing of her hang in the air when she goes in the middle of a trick", function()
 			local c, Critters, g = client()
 			-- What is in the air: all of it, or only what holds on to a pet and never ends by itself.

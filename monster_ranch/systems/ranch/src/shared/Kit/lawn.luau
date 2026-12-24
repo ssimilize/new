@@ -3,7 +3,7 @@ local replicated = game:GetService("ReplicatedStorage")
 local Ink = require(replicated.Systems.WorldToon.Ink)
 local Lawn = require(script.Parent.Parent.Lawn)
 
-local TOP = 0.14
+local TOP = 0.04 -- as near to what heroes and pets stand on (0) as it can lie without flickering: thicker, it swallows paws and puddles
 
 -- `around` points on every ring, `mown` lines the mower drew, from the fence to the middle.
 local function lawn(around: number, mown: number): any
@@ -48,7 +48,7 @@ local function lawn(around: number, mown: number): any
 end
 
 return {
-	-- Mown round and round, from the fence inwards. 119 across, its top at 0.14.
+	-- Mown round and round, from the fence inwards. 119 across.
 	["toon/lawn"] = { landmark = true, make = lawn(76, 9) },
 	-- The same for those who see it from the other side of the plaza.
 	["toon/lawn_far"] = lawn(28, 5),
@@ -60,7 +60,7 @@ return {
 			local Shape, random = make.Shape, make.Shape.stream(41)
 			local turf = Shape.new()
 			local owner = turf:Part("box")
-			local y = TOP + 0.03
+			local y = TOP + 0.02 -- all of it ends below 0.1: a puddle or a ring of a pet lies on it (Critters/Sparks, OVER)
 			local function flat(points: any, colour: number, up: number?)
 				local first = turf:Vertex(points[1][1], y + (up or 0), points[1][2])
 				for i = 2, #points do
@@ -162,7 +162,7 @@ return {
 							0xFFE58A,
 							if tint == 0xFFD966 then 0xF08A3C else Ink.GOLD,
 							6,
-							0.04
+							0.024
 						)
 					end
 				end

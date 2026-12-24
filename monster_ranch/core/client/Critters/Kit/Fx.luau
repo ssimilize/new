@@ -755,9 +755,10 @@ function Fx:Step(dt: number)
 		s = math.max(s, 0.01)
 		local face
 		if o.flat then
+			local over = o.at + Vector3.new(0, self.over or 0, 0) -- the game's grass has little blades: what lies on it lies a bit higher
 			face = if o.axis
-				then CFrame.fromMatrix(o.at, o.axis:Cross(-Vector3.yAxis), o.axis, -Vector3.yAxis)
-				else CFrame.new(o.at) * CFrame.Angles(math.pi / 2, 0, 0) -- with a level axis it lies along it
+				then CFrame.fromMatrix(over, o.axis:Cross(-Vector3.yAxis), o.axis, -Vector3.yAxis)
+				else CFrame.new(over) * CFrame.Angles(math.pi / 2, 0, 0) -- with a level axis it lies along it
 		elseif o.tilt then -- a disc seen from below, turning in itself
 			face = CFrame.lookAt(o.at, o.at - cam.LookVector, cam.UpVector)
 				* CFrame.Angles(math.rad(o.tilt), 0, 0)

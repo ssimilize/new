@@ -70,7 +70,7 @@ Ground.DAISIES = {
 function Ground.near(put: any, own: boolean?)
 	put("toon/lawn", CFrame.identity, { shadow = false })
 	put("toon/turf", CFrame.identity, { shadow = false })
-	put("toon/paths", CFrame.new(0, 0.12, 0), { shadow = false })
+	put("toon/paths", CFrame.new(0, 0.02, 0), { shadow = false })
 	Cat.put(put, own)
 	put(
 		"toon/hill",
@@ -82,7 +82,7 @@ function Ground.near(put: any, own: boolean?)
 	for index, row in Ground.DAISIES do
 		put(
 			({ "toon/daisies", "toon/daisies_pink", "toon/daisies_blue" })[index % 3 + 1],
-			CFrame.new(row[1], 0.1, row[2]) * yaw(35 + 50 * math.sin(index * 2.2)),
+			CFrame.new(row[1], 0, row[2]) * yaw(35 + 50 * math.sin(index * 2.2)),
 			{ scale = row[3], shadow = false, hop = true }
 		)
 	end

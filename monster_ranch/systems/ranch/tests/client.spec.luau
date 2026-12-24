@@ -26,6 +26,28 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		-- Pets, heroes and puddles are all set on the plate at 0: a thick lawn swallows paws and hides what lies flat.
+		it("the painted grass ends right under the feet", function()
+			local _, _, c = world()
+			local plot = Sky.plot(c:Store("session.Ranch.plot"))
+			for name, most in { ["toon/lawn"] = 0.05, ["toon/turf"] = 0.1 } do
+				local top = 0
+				for _, one in c.world.workspace:GetDescendants() do
+					if
+						one:IsA("BasePart")
+						and one.Parent
+						and string.find(one.Parent.Name, name, 1, true) == 1
+					then
+						local at = plot:PointToObjectSpace(one.Position)
+						if math.abs(at.X) < 70 and math.abs(at.Z) < 70 and #one.Parent.Name <= #name + 4 then
+							top = math.max(top, at.Y + one.Size.Y / 2)
+						end
+					end
+				end
+				expect({ name, top > 0 and top <= most, top }).toEqual({ name, true, top })
+			end
+		end)
+
 		it("the pile bursts in the frame somebody runs into it, and is right with the server", function()
 			local h, p, c, ranch = world({ wait = 3 * 3600 })
 			local cue = {}

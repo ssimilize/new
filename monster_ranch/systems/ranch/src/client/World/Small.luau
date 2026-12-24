@@ -332,7 +332,7 @@ function Small:Print(place: CFrame, studs: number)
 		self.tools.drop(old.print)
 		self.tools.drop(old.water)
 	end
-	local foot = CFrame.new(here.Position.X, 0.17, here.Position.Z)
+	local foot = CFrame.new(here.Position.X, 0.11, here.Position.Z) -- on all that grows flat
 		* here.Rotation
 		* CFrame.Angles(0, math.pi, 0)
 	table.insert(self.prints, {

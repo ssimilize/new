@@ -28,6 +28,8 @@ local LEAST = 0.4 -- of them left when the drawing is ready, or it does not come
 local USUAL =
 	{ "spark", "star", "puff", "burst", "wave", "dust", "zap", "bolt1", "bolt2", "bolt3", "drop", "smoke" }
 
+local OVER = 0.1 -- a puddle lies on the grass: what is painted on that ends here, above what one stands on
+
 local ZERO = Vector3.zero
 
 -- One set of drawings, its making spread over time. Everything else is the workshop's own code.
@@ -142,6 +144,7 @@ function Sparks:_open()
 		fx.folder = self.home
 		fx.recipes, fx.asked, fx.queue, fx.late, fx.tried = recipes, {}, {}, {}, {}
 		fx.clock = 0
+		fx.over = OVER
 		fx.most, fx.light = self.most, self.light
 		self.fx = setmetatable(fx, Lazy)
 		for _, name in USUAL do
