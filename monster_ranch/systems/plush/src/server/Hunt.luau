@@ -169,7 +169,7 @@ function Hunt:_pay(folk: any)
 		if not save then
 			continue
 		end
-		if not me.found then
+		if not me.found and me.survived > 0 then
 			table.insert(users, player.UserId)
 		end
 		local stamp = if round.kind == "week" then self.stamp else ctx:Now() // Lands.DAY

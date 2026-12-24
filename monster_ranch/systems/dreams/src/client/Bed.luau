@@ -128,6 +128,8 @@ function Bed:Step(dt: number, dreaming: boolean)
 	self._still += dt
 	if self._still < SLEEPY or self._offer or not Hud then
 		return
+	elseif ctx:Now() < (ctx.Store:Get("session.Dreams.opens") or math.huge) then
+		return -- hers do not dream yet; into a bubble she may jump all the same
 	end
 	local Friends = ctx:Get("Friends")
 	local team = if Friends then Friends:Team() else {}

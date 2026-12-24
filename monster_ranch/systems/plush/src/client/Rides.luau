@@ -6,6 +6,7 @@
 	  Rides.wash(ctx, wash = { shuts }, ground) -> ride
 	  Rides.lift(ctx, size, floor), Rides.hug(ctx, size, floor) -> ride
 	  ride:Step(dt, now) -> boolean                                false = over
+	  ride:Flown() -> boolean                                      its way is at the end: the word of the server may end it
 	  ride:Destroy()
 ]]
 
@@ -91,6 +92,11 @@ function Rides.wash(ctx: any, wash: any, size: number, ground: (number, number) 
 			return ctx.Stage.Camera.look(eye, self.middle), 62, self.middle
 		end,
 	})
+	-- When to hold on: a finger of light in the middle of the glass, until she has found out.
+	self.hint = ctx:Get("Hud"):Finger("tap", function()
+		local camera = workspace.CurrentCamera
+		return if self.holds and camera then camera.ViewportSize / 2 else nil
+	end, 0)
 	return self
 end
 
@@ -202,9 +208,14 @@ function Rides:Step(dt: number, now: number): boolean
 		return self.t < self.long + 1
 	end
 	local phase, round, share = Wash.phase(self.wash, now)
-	if phase == "over" then
+	if phase == "over" and now > self.wash.shuts + #Config.WASH.rounds * Config.WASH.round + 2 then
 		return false
 	end
+	local holds = phase == "turns" and share >= Config.WASH.early
+	if holds and not self.holds then
+		self.ctx.Stage.Sound:Play("creak", { at = self.middle, pitch = 0.8 + round * 0.06 })
+	end
+	self.holds = holds
 	local tall, turn = self.carry.studs, 0
 	if phase == "turns" then
 		if round ~= self.round then
@@ -226,7 +237,15 @@ function Rides:Step(dt: number, now: number): boolean
 	return true
 end
 
+function Rides:Flown(): boolean
+	local long = self.kick and self.kick.seconds or self.long
+	return long == nil or self.t >= long
+end
+
 function Rides:Destroy()
+	if self.hint then
+		self.hint()
+	end
 	self.film:Release(0.6)
 	self.Mount:Carry(nil)
 	self.Mount:Give(self.why)

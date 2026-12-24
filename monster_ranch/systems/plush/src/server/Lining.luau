@@ -6,6 +6,7 @@
 		lining:Step(folk)
 		lining:Pocket(n, { player })         it is turned out: each is paid once a game day
 		lining:Knot(n)                       one end is pulled all the way
+		lining:Left(player)                  she is in another land now
 		lining:Gone(player)
 
 	Global    knot = { seed, loose = 0..3 }     a new one is tied when the last has left
@@ -50,6 +51,21 @@ function Lining:_up(player: any, x: number, z: number, what: string)
 	shelf.tell({ what = what, user = player.UserId })
 end
 
+function Lining:_in(player: any)
+	local shelf = self.shelf
+	self:_set(player, true)
+	local x, z = Config.at(LINING.east - 14, 0)
+	shelf.Mount:Put(player, x, LINING.y + 26, z, "lining", math.pi / 2)
+	shelf.tell({ what = "in", user = player.UserId })
+end
+
+-- Taken out of the land from down there: by the way home, into a dream.
+function Lining:Left(player: any)
+	if self.who[player] then
+		self:_set(player, false)
+	end
+end
+
 function Lining:Step(folk: any)
 	local shelf = self.shelf
 	local ctx, Mount = shelf.ctx, shelf.Mount
@@ -68,16 +84,12 @@ function Lining:Step(folk: any)
 				and not Mount:Behind(player)
 				and not ctx:Session(player).cord
 			then
-				self:_set(player, true)
-				Mount:Put(
-					player,
-					Config.LAND.x + LINING.east - 14,
-					LINING.y + 26,
-					Config.LAND.z,
-					"lining",
-					math.pi / 2
-				)
-				shelf.tell({ what = "in", user = player.UserId })
+				self:_in(player)
+				for other in folk do
+					if other ~= player and Mount:Behind(other) == player then
+						self:_in(other) -- who sits behind her falls too, and stands on her own feet down there
+					end
+				end
 			end
 		elseif at.y > LINING.y + 100 then
 			self:_set(player, false) -- somebody else has put her elsewhere

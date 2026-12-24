@@ -3,6 +3,7 @@
 	done (shared/Judge), lets the trouble act on sizes, and pays when somebody wakes. The floors themselves come from the seed on every device.
 
 	Save      depth = deepest floor, seen = { [place] = true }, paid = { day, floors = { [f<n>] = true } }: a floor NUMBER pays once a real day
+	Session   opens = unix: from then on her own friends dream (Config.FROM). In somebody else's dream she may come before
 	Global    open = { [d<n>] = { id, slot, seed, place, trouble, wish, first, floor, door = false | 0..3, allows, began, ends, users = { user id },
 	              kit = { lights, team = { { hold, stuff } } },               what the floor was made for (Make.floor)
 	              sleepers = { { id, user, line, stuff, coat, size, calls, past = { { kind, land, size } } } }, power = false | { id, till },
@@ -664,9 +665,16 @@ local function mine(player: any, id: string): any
 	return row
 end
 
+-- When the day begins on which her own friends start to dream.
+local function opens(player: any): number
+	return Config.opens(ctx:Meta(player).created)
+end
+
 local function begin(player: any, args: any): any
 	if inside[player] then
 		ctx:Fail("You are dreaming already.")
+	elseif ctx:Now() < opens(player) then
+		ctx:Fail("Your friends do not dream yet. Jump into the dream of somebody else!")
 	end
 	local sleepers, seen = {}, {}
 	for _, id in args.ids do
@@ -909,6 +917,10 @@ function Dreams.Init(context)
 			end
 		end
 	end)
+end
+
+function Dreams.PlayerAdded(player)
+	ctx:Session(player).opens = opens(player)
 end
 
 function Dreams.PlayerRemoving(player)

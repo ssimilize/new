@@ -13,6 +13,8 @@ return function(t)
 			systems = { "big", "bag", "land", "friends", "mount", "wild", "hold", "dreams" },
 		})
 		local p = h:Join()
+		h.kernel.Data:Get(p)._meta.created -= 14 * 86400 -- it is her fifteenth day
+		p = h:Rejoin(p)
 		local Friends = h:System("Friends")
 		-- Big Mama is there from the first minute; two more come along.
 		local ids = { Friends:Lead(p) }

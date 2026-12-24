@@ -64,6 +64,10 @@ return function(t)
 			expect(Seek.stars(round, 0, 12, true)).toBe(SEEK.stars.small / 3)
 			expect(Seek.stars(round, 9, 12, true) < SEEK.stars.small).toBe(true)
 			expect(Seek.stars(round, 0, 0, false)).toBe(0)
+			expect(Seek.stars(round, 11, 12, false)).toBe(SEEK.stars.small)
+			-- Under the quilt all the time; and in for the last quarter.
+			expect(Seek.stars(round, 0, 12, false)).toBe(0)
+			expect(Seek.stars(round, 2, 12, false)).toBe(math.floor(SEEK.stars.small / 4))
 		end)
 
 		it("leaves time to run between two looks", function()

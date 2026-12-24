@@ -111,7 +111,11 @@ function Seek.stars(round: Round, survived: number, looks: number, found: boolea
 	if looks <= 0 then
 		return 0
 	end
-	local share = if found then math.max(survived / looks, 1 / 3) else 1
+	-- Who came late, or lay under the quilt, has not won by it. The last look has nobody to count it.
+	local share = if found
+		then math.max(survived / looks, 1 / 3)
+		elseif survived == 0 and looks > 1 then 0
+		else math.min(1, (survived + 1) / looks)
 	return math.floor(SEEK.stars[round.kind] * share)
 end
 

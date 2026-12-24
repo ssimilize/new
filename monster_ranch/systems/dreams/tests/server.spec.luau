@@ -108,6 +108,7 @@ return function(t)
 		function w.join(lights)
 			local p = h:Join()
 			where[p] = { x = 5, y = 0, z = 5, r = 0 }
+			h.kernel.Data:Get(p)._meta.created -= 14 * 86400 -- it is her fifteenth day
 			for index, land in
 				{ "friend", "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon" }
 			do
@@ -323,6 +324,23 @@ return function(t)
 				end
 			end
 		)
+
+		it("opens on her own fifteenth day; as a guest she may dream from the first", function()
+			local w = world()
+			local p, q = w.join(9), w.join(0)
+			local meta = w.h.kernel.Data:Get(q)._meta
+			meta.created += 14 * 86400
+			expect(w.h:Reject(q, "Dreams.Begin", IDS)).toBe(
+				"Your friends do not dream yet. Jump into the dream of somebody else!"
+			)
+			local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+			w.h:Call(q, "Dreams.Enter", { dream = id })
+			expect(w.row(q)).toBe(w.row(p))
+			-- From 05:00 on, whatever the hour she first came.
+			local created = 20000 * 86400 + 18000
+			expect(Config.opens(created)).toBe(created + 14 * 86400)
+			expect(Config.opens(created + 86399)).toBe(created + 14 * 86400)
+		end)
 
 		it("lets in only who stands at the bubble, and leaves the sleepers to their friend", function()
 			local w = world()

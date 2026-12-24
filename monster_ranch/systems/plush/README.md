@@ -31,6 +31,10 @@ A new cord is a row. What it does at its end is a function of the name `does` in
 - Sitting still behind a thing for 40 s makes one giggle once; after 65 s one is found anyway. So nobody wins by going to make tea.
 - Footprint and sewing belong to `story`. What this land once had of the footprint is gone.
 - The sheep of the tower goes by the clock, the same for everybody: she looks for 1.8 s, then shakes for 3. What is of plush sticks to her.
+- In the washing machine a tap counts from when the finger came down (0.4 s late at most), and just after the jerk it still belongs to that round. While it
+  counts, a finger of light taps on the glass.
+- Who came late to hide and seek, or lay under the quilt, gets the share of the looks she was in the game for.
+- Who sits behind somebody falls through the zip too, onto her own feet. Whoever is taken out of the land from down there leaves the lining.
 
 ## Not there yet
 Cords, rope and ducks drawn from `land`'s recipes, the slider of the zip that moves, way 11 (carried off). Nothing has been seen in the game, no

@@ -31,6 +31,6 @@ return function(T, _Content)
 			"Opened", -- { floor, place }: a floor lies before me
 			"Closed", -- I am awake
 		},
-		State = { profile = true, global = true },
+		State = { profile = true, global = true, session = true },
 	}
 end

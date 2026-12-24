@@ -193,6 +193,8 @@ Config.WASH = {
 	rounds = { "soak", "foam", "left", "right", "rinse", "hot", "spin" },
 	jerk = 0.9, -- in a round: now one has to hold on
 	early = 0.55,
+	late = 0.15, -- so far into the next round it still counts for the last: one feels the jerk and then holds on
+	grace = 0.4, -- seconds: a phone's word is late, what counts is when the finger came down
 	most = 8, -- who fit in; of a hill only the head looks out, there is one at a time
 	at = { x = 170, z = 440 },
 	mouth = { x = 194, z = 374, reach = 26 },

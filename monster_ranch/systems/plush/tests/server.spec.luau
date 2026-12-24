@@ -5,15 +5,17 @@ return function(t)
 	local Wash = t.Shared("Plush", "Wash")
 
 	local function world()
-		local where, taken, out, puts, lent = {}, {}, {}, {}, {}
+		local where, taken, out, puts, lent, behind = {}, {}, {}, {}, {}, {}
 		local Mount = {
 			Where = function(_, p)
-				return where[p]
+				return where[behind[p] or p]
 			end,
 			Lead = function(_, p)
 				return "m_" .. p.UserId .. "_1"
 			end,
-			Behind = function() end,
+			Behind = function(_, p)
+				return behind[p]
+			end,
 			Busy = function(_, p)
 				return taken[p]
 			end,
@@ -36,7 +38,7 @@ return function(t)
 				lent[p] = move.studs
 			end,
 			Put = function(_, p, x, y, z, why)
-				where[p] = { x = x, y = y, z = z, r = 0, land = "plush" }
+				where[p], behind[p] = { x = x, y = y, z = z, r = 0, land = "plush" }, nil
 				table.insert(puts, { why = why, x = x, y = y, z = z })
 			end,
 		}
@@ -74,7 +76,16 @@ return function(t)
 				return { natural = 0, cap = 3, owner = tonumber(user), purse = "hand", may = true }
 			end,
 		})
-		local w: any = { h = h, Big = Big, where = where, taken = taken, out = out, puts = puts, lent = lent }
+		local w: any = {
+			h = h,
+			Big = Big,
+			where = where,
+			taken = taken,
+			out = out,
+			puts = puts,
+			lent = lent,
+			behind = behind,
+		}
 		local walkers, watcher = {}, nil
 		function w.put(p, x, z, y)
 			local wx, wz = Config.at(x, z)
@@ -375,6 +386,25 @@ return function(t)
 				w.go(0.3)
 				expect(w.h:Session(p, "Plush").lining).toBe(false)
 				expect(w.where[p].y).toBe(24)
+			end
+		)
+
+		it(
+			"takes along who sits behind her, and lets go of whoever is called home from down there",
+			function()
+				local w = world()
+				local big, p, guest = w.join(3), w.join(0), w.join(0)
+				w.put(p, -150, -9)
+				w.behind[guest] = p
+				w.pull(big, "zip", 3)
+				w.go(1)
+				expect(w.h:Session(p, "Plush").lining).toBe(true)
+				expect(w.h:Session(guest, "Plush").lining).toBe(true)
+				expect(w.behind[guest]).toBe(nil)
+				w.where[p] = { x = 0, y = 24, z = 0, r = 0, land = "toon" }
+				w.go(0.3)
+				expect(w.h:Session(p, "Plush").lining).toBe(false)
+				expect(w.h:Session(guest, "Plush").lining).toBe(true)
 			end
 		)
 

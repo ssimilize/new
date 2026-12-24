@@ -102,6 +102,10 @@ return function(t)
 			expect(play(function()
 				return true
 			end)).toBe(0)
+			-- Whoever answers the jerk, a little later: that is what a hand does.
+			expect(play(function(share)
+				return share < 0.12
+			end) >= 5).toBe(true)
 			local good, idle = Wash.new(0), Wash.new(0)
 			Wash.enter(good, "me", 0, 0)
 			good.who.me.held = 7

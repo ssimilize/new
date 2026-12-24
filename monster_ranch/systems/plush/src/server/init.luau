@@ -309,6 +309,7 @@ local function toe(player: any, me: any)
 	local mine = size(player)
 	if
 		Mount:Busy(player)
+		or Mount:Behind(player)
 		or ctx:Session(player).cord
 		or not Mount:Lead(player)
 		or not near(player, TOE.x, TOE.z, TOE.reach + Config.WIDE[mine + 1])
@@ -385,7 +386,7 @@ local function washing()
 				end
 			end
 		end
-	elseif phase == "over" then
+	elseif phase == "over" and ctx:Exact() > wash.shuts + #WASH.rounds * WASH.round + WASH.grace then
 		for player, one in wash.who do
 			tell({ what = "out", user = player.UserId, held = one.held, size = one.size })
 			land(player, WASH.out.x, WASH.out.z, "wash")
@@ -450,6 +451,7 @@ local function step()
 		if not here then
 			if me then
 				let(player)
+				lining:Left(player)
 				folk[player] = nil
 			end
 			continue
@@ -557,11 +559,13 @@ function Plush.Init(context)
 		end
 		return {}
 	end)
-	ctx.Net:Handle("Hold", function(player)
+	ctx.Net:Handle("Hold", function(player, args)
 		if not wash or not wash.who[player] then
 			ctx:Fail("Not just now.")
 		end
-		local good = Wash.hold(wash, player, ctx:Exact())
+		-- The word of a phone is late; more than that it cannot win by it.
+		local now = ctx:Exact()
+		local good = Wash.hold(wash, player, math.clamp(args.at or now, now - Config.WASH.grace, now))
 		return { held = wash.who[player].held, good = good }
 	end)
 	-- Whoever turns small on a taut cord is taken along by it: the client flies, here the cord is out of her mouth.
@@ -593,6 +597,8 @@ function Plush.PlayerRemoving(player)
 	if wash and wash.who[player] then
 		wash.who[player] = nil
 		wash.count -= 1
+		ctx:Global().wash.who[user(player)] = nil
+		ctx:DirtyGlobal("wash", "who", user(player))
 	end
 end
 

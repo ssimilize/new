@@ -9,8 +9,8 @@ return function(T)
 			Let = { args = T.none, rate = 4 },
 			-- At the rope of the sheep: do I walk, or do I stand and hold on
 			Lean = { args = T.struct({ walk = T.boolean }), rate = 6 },
-			-- In the washing machine: I hold on now -> { held = 0..7, good = boolean }
-			Hold = { args = T.none, rate = 4 },
+			-- In the washing machine: I hold on, my finger came down at this time -> { held = 0..7, good = boolean }
+			Hold = { args = T.struct({ at = T.optional(T.number()) }), rate = 4 },
 		},
 		Events = {
 			-- { what, ... } to everybody in the land: what has just happened, for eyes and ears. what =

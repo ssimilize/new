@@ -48,11 +48,22 @@ end
 function Wash.hold(wash: Wash, who: any, now: number): boolean
 	local one = wash.who[who]
 	local phase, round, share = Wash.phase(wash, now)
-	if not one or phase ~= "turns" or one.last == round then
+	if not one or phase == "open" then
+		return false
+	elseif round > 1 and (share < WASH.late or phase == "over") then
+		-- Just after the jerk: it belongs to that round, if nothing has been tried in it.
+		local before = if phase == "over" then round else round - 1
+		if one.last >= before then
+			return false
+		end
+		one.last = before
+		one.held += 1
+		return true
+	elseif one.last == round then
 		return false
 	end
 	one.last = round -- one try a round: holding all the time is not holding on
-	local good = share >= WASH.early and share <= WASH.jerk + 0.05
+	local good = share >= WASH.early
 	if good then
 		one.held += 1
 	end

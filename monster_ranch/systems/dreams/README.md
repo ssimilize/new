@@ -128,6 +128,8 @@ back when a room is done, so rooms do not hang together; calls do not come back,
 - Between two floors she blinks: her eyelids are the curtain, behind it the old floor goes and the new one comes.
 - **The way in:** stand still for four seconds with a friend beside you, and they get sleepy: a moon to tap, and they lie down in a heap. The bubble of the dream
   stays there as long as it lasts, for everybody who comes by to jump in. No bed, no portal, no menu; every place in the world will do.
+- **Dreams open on her own day 15** (NUMBERS.md 20.3; the day she first came is 1, a day begins at 05:00 UTC). Before that nobody of hers gets sleepy, but into
+  the bubble of somebody else she may jump from the first day, and what she finds is hers.
 - The sleepers may be the ones you ride in the dream: one dreams of oneself. Nobody has to own four monsters.
 - There is no clock that throws you out. After 90 seconds the sky gets restless, and every 15 seconds a sleeper loses one call; when none is left, all wake up.
 - Whoever falls out at the bottom falls in again at the top, at the last hem. That costs four seconds and is the best view of the floor.

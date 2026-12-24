@@ -22,6 +22,7 @@ local Rides = require(script.Rides)
 local Swap = require(script.Swap)
 local Lining = require(script.Lining)
 local Seek = require(script.Seek)
+local Wash = require(Shared.Wash)
 local Wave = require(script.Wave)
 
 local Plush = { Name = "Plush", Dependencies = { "Big", "Land", "Mount", "Hud" } }
@@ -29,6 +30,7 @@ local Plush = { Name = "Plush", Dependencies = { "Big", "Land", "Mount", "Hud" }
 local NEAR = 720 -- from the middle of the land: here one is in it
 local SEEN = 230 -- a cord further away is not drawn
 local LOOKS = 0.25 -- seconds between two looks at what is near
+local LOST = 0.6 -- so long the server may say otherwise before I believe that my cord is gone
 local PRESS = {
 	[Enum.KeyCode.Space] = true,
 	[Enum.KeyCode.E] = true,
@@ -45,6 +47,7 @@ local ride: any = nil
 local duck: any = nil -- { id, body, at, own = the swaps that hide the land's }
 local lies: { [string]: any } = {} -- [cord] = swaps
 local dark = false
+local inland = false -- was I here in the last frame
 local wave: any = nil
 local seek: any = nil
 local lining: any = nil
@@ -93,6 +96,12 @@ local function leash(x: number?, z: number?, far: number?)
 	ctx:Get("Mount"):Leash(if x then { x = x, z = z, far = far } else nil)
 end
 
+-- It is out of my mouth: the server knows already.
+local function drop()
+	mine, walking = nil, nil
+	leash()
+end
+
 function Plush:Has(): string?
 	return mine and mine.id or nil
 end
@@ -106,8 +115,7 @@ function Plush:Let()
 		cord:Snap()
 		ctx.Stage.Sound:Play("whoosh", { at = cord:End(), pitch = 1.4 })
 	end
-	mine, walking = nil, nil
-	leash()
+	drop()
 	task.spawn(function()
 		ctx.Net:Request("Let")
 	end)
@@ -134,9 +142,11 @@ function Plush:Grab(id: string)
 	end
 	task.spawn(function()
 		local ok, answer = ctx.Net:Request("Grab", { cord = id })
-		if mine and mine.id == id and (not ok or answer.slips) then
-			mine = nil
-			leash()
+		if mine and mine.state == state then
+			mine.sure = true
+			if not ok or answer.slips then
+				drop()
+			end
 		end
 	end)
 end
@@ -163,7 +173,9 @@ local function rope()
 	if now ~= walking then
 		walking = now
 		task.spawn(function()
-			ctx.Net:Request("Lean", { walk = now })
+			if not ctx.Net:Request("Lean", { walk = now }) then
+				walking = nil -- said too fast: say it again
+			end
 		end)
 	end
 end
@@ -248,6 +260,13 @@ local function offers(at: Vector3, size: number)
 				x = place.X,
 				z = place.Z,
 				y = place.Y,
+				-- It goes along: with the zip one walks 150 studs, and letting go must not stay behind.
+				at = function()
+					if letting then
+						return ctx:Get("Mount"):Place().Position
+					end
+					return drawn[best] and drawn[best]:End() or place
+				end,
 				up = 2,
 				reach = 80,
 				fn = function()
@@ -402,8 +421,7 @@ local function fact(it: any)
 			Stage.Sound:Play("nope", { at = at })
 		end
 		if own and it.what == "slip" and mine and mine.id == it.cord then
-			mine = nil
-			leash()
+			drop()
 		end
 	elseif it.what == "curl" then
 		local x, z = Config.at(Config.TOE.x, Config.TOE.z)
@@ -444,8 +462,7 @@ local function fact(it: any)
 		Stage.Sound:Play(if it.what == "won" then "cheer" else "splash", { at = at })
 		Stage.Fx:Burst(if it.what == "won" then "stars" else "poof", at, { size = 3 })
 		if mine and mine.id == "tug" then
-			mine, walking = nil, nil
-			leash()
+			drop()
 		end
 	elseif it.what == "giggle" or it.what == "found" or it.what == "sought" then
 		local seen = it.user and ctx:Get("Mount"):Seen(it.user)
@@ -516,27 +533,37 @@ end
 local function step(dt: number)
 	local Mount = ctx:Get("Mount")
 	local at, size, now = Mount:Place().Position, Mount:Size(), ctx:Now()
+	local wash, has = ctx.Store:Get("global.Plush.wash"), ctx.Store:Get("session.Plush.cord")
 	if ride then
-		local wash = ctx.Store:Get("global.Plush.wash")
-		local has = ctx.Store:Get("session.Plush.cord")
-		if not ride:Step(dt, now) or (ride.why == "wash" and not (wash and has == "wash")) then
+		-- It ends with the word of the server, as soon as it is flown to its end.
+		ride.known = ride.known or has == ride.why
+		if not ride:Step(dt, now) or (ride.known and has ~= ride.why and ride:Flown()) then
 			ride:Destroy()
 			ride = nil
 		end
-	elseif ctx.Store:Get("session.Plush.cord") == "wash" and ctx.Store:Get("global.Plush.wash") then
-		ride = Rides.wash(ctx, ctx.Store:Get("global.Plush.wash"), size, ground)
+	elseif has == "wash" and wash and Wash.phase(wash, now) ~= "over" then
+		ride = Rides.wash(ctx, wash, size, ground)
+	end
+	if mine and mine.sure then
+		-- The server let go (a duck that got up, somebody took me): then I am on no leash either.
+		mine.lost = if has == mine.id then 0 else (mine.lost or 0) + dt
+		if mine.lost > LOST then
+			drop()
+		end
 	end
 	local here = math.max(math.abs(at.X - Config.LAND.x), math.abs(at.Z - Config.LAND.z)) < NEAR
 	follow(dt, at, size)
 	local round = ctx.Store:Get("global.Plush.seek") or nil
 	seek:Step(dt, now, round, if here then { at = at, size = size, moving = moving() } else nil)
-	lining:Go(ctx.Store:Get("session.Plush.lining") == true)
+	lining:Go(here and ctx.Store:Get("session.Plush.lining") == true)
 	if not here then
-		if next(drawn) then
+		if inland then
+			inland = false
 			clear()
 		end
 		return
 	end
+	inland = true
 	laugh(at, size, now)
 	if mine then
 		pull(dt, at, size)
@@ -568,6 +595,7 @@ end
 function Plush.Init(context)
 	ctx = context
 	mine, offer, ride, duck, walking, dark, wait = nil, nil, nil, nil, nil, false, 0
+	inland = false
 	table.clear(drawn)
 	table.clear(places)
 	wave, last = Wave.new(ctx), 0
@@ -591,8 +619,9 @@ function Plush.Init(context)
 			or input.UserInputType == Enum.UserInputType.MouseButton1
 			or PRESS[input.KeyCode]
 		if not taken and press and ride and ride.why == "wash" then
+			local pressed = ctx:Now()
 			task.spawn(function()
-				local ok, answer = ctx.Net:Request("Hold")
+				local ok, answer = ctx.Net:Request("Hold", { at = pressed })
 				if ok then
 					local at = ctx:Get("Mount"):Place().Position
 					ctx.Stage.Sound:Play(if answer.good then "squeak" else "wobble", { at = at })
