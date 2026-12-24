@@ -144,4 +144,61 @@ return function(t)
 		end)
 		expect(problems(c)).toEqual({})
 	end)
+
+	it("her power goes from the key to the clash, and holds the other one", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join({ { line = "staticat" } }, 12)
+		local c = t.ClientHarness.new(m.h, p, { viewport = t.Roblox.Vector2.new(568, 320) })
+		c:Advance(0.3)
+		m.h:Call(p, "Ring.Challenge", { key = m:Wild({ line = "budling", size = 3 }) })
+		c:Advance(0.3)
+		local show = c.kernel:Get("Ring"):Show()
+		local me = show.people["u" .. p.UserId].fighter
+		local pressed, held = false, false
+		for _ = 1, 40 / FRAME do
+			local plan = show.plans[show.beat]
+			if plan and plan.turned and not show.answer and show.phase == "wait" then
+				if not pressed and show:CanPower() then
+					c:Press("Q")
+					pressed = true
+					expect(show.power).toBe(true)
+					expect(show.magic.ready[me].power).toBe("bolt")
+				end
+				c.world:Run(function()
+					c.kernel:Get("Big"):Tap(m:Right(p))
+				end)
+			end
+			c:Advance(FRAME)
+			held = held or show.magic.holds[show.it] ~= nil
+			if held then
+				break
+			end
+		end
+		expect(pressed).toBe(true)
+		expect(held).toBe(true)
+		expect(show.magic.ready[me]).toBe(nil)
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("film: it is seen the wrong way, runs backwards, and comes out right", function()
+		local c, show = fight()
+		local person = show.people[show.uid]
+		c.world:Run(function()
+			show.clashes[99] = { beat = 99, sides = { [show.uid] = { won = 1, shows = "film" } } }
+			show:_meet(person, true, { beat = 99, ends = show.now + 0.2 })
+		end)
+		local words = {}
+		for _ = 1, 3 / FRAME do
+			c:Advance(FRAME)
+			local now = show.meeting
+			if not now or now.beat ~= 99 then
+				break
+			end
+			local word = (if now.wins then "won" else "lost") .. (if now.back then " back" else "")
+			if words[#words] ~= word then
+				table.insert(words, word)
+			end
+		end
+		expect(words).toEqual({ "lost", "lost back", "won" })
+	end)
 end

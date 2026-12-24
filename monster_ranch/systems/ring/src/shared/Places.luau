@@ -42,10 +42,10 @@ local NOD = {
 	{ 9, 8, 7, 13 },
 	{ 14, 14, 13, 13 },
 }
--- Friends beside me: farther out and a little behind, so that their faces look out between.
 -- She herself, on foot at the left edge, in front of the house and behind the kitten.
 Places.HERO = { across = -0.9, away = 13, turn = 118 }
 
+-- Friends beside me: farther out and a little behind, so that their faces look out between.
 local SEATS = { { -0.3, 1.16 }, { -0.06, 1.3 }, { -0.5, 1.42 } }
 
 local function studs(size: number): number

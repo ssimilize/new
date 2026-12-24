@@ -183,7 +183,7 @@ local function finish()
 		Mount:Give("ring")
 	end
 	old:Destroy(0.35)
-	ctx.Cue:Publish("Ended", if old.over then old.over == "us" else nil)
+	ctx.Cue:Publish("Ended", if old.over and old.over ~= "both" then old.over == "us" else nil)
 end
 
 local function watch(fights)
