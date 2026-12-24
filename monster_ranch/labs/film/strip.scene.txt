@@ -9,7 +9,7 @@ return function(s)
 	local C = s.Core.Critters
 	local at = plot * CFrame.new(51, 0, 13) * CFrame.Angles(0, math.rad(151), 0)
 	for form = FORM, FORM do
-		local size = ({ 2.6, 4.6, 7, 14 })[form]
+		local size = ({ 2.6, 4.6, 7, 7 })[form] -- a mega as large as she is in the game (14) has the camera in a hedge
 		local pet =
 			C.New({ line = line, form = form, size = size, own = true, still = true, detail = "full" })
 		pet:Place(at)
@@ -21,9 +21,9 @@ return function(s)
 			s:Step(0.02)
 			s:Shot(form .. " " .. label)
 			if face then
-				local head = pet:Anchor("head").WorldPosition
-				local eye = head + at:VectorToWorldSpace(Vector3.new(-0.5, 0.12, -1.15)) * size
-				s:Camera(CFrame.lookAt(eye, head), 40)
+				local crown, mouth = pet:Anchor("head").WorldPosition, pet:Anchor("mouth").WorldPosition
+				local face = mouth:Lerp(crown, 0.3) -- between mouth and eyes, wherever she holds her head
+				s:Camera(CFrame.lookAt(face + at:VectorToWorldSpace(Vector3.new(-0.42, 0.1, -1.15)) * size, face), 46)
 				s:Step(0.02)
 				s:Shot(form .. " " .. label .. ", her face")
 			end
