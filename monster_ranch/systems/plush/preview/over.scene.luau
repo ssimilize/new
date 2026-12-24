@@ -4,7 +4,7 @@ return function(s)
 	local w = require("../../../labs/plush/Setup")(s)
 	local C = w.Config
 	local SLOPE = C.SLOPE
-	local Wonders = require(s.game:GetService("ReplicatedStorage").Content.Wonders)
+	local Wonders = require("../../../scripts/runtime/Loader").get("Content.Wonders") -- the server's
 	local clock = w.h.adapters.Clock
 	w.size(1)
 	w.put(200, 0)

@@ -128,7 +128,7 @@ function Pull.fling(row: any, out: number, before: number, after: number, size: 
 		return nil, nil
 	end
 	local F = Config.FLING
-	local speed = F.by * out * math.sqrt(row.need * row.give) / math.sqrt(Config.HEAVY[size + 1])
+	local speed = F.by * out * (row.need * row.give) ^ F.grows / math.sqrt(Config.HEAVY[size + 1])
 	speed = math.min(speed, F.most)
 	return speed * F.up, speed * F.along
 end

@@ -190,8 +190,10 @@ return function(t)
 
 		it("sees her open her eyes when she seeks, and they are shut again after it", function()
 			local w = start(1, Config.ById.whisker.x, Config.ById.whisker.z)
-			local long = Config.SEEK.rounds.small
-			Config.SEEK.rounds.small = { 0, 0, 3, 8, 2 } -- a short one: a mock second is a real one
+			-- A short one: a mock second is a real one. The client has its own copy of the numbers, so both must hear of it.
+			local own = w.c:require(w.c.world.game:GetService("ReplicatedStorage").Systems.Plush.Config)
+			local long, short = Config.SEEK.rounds.small, { 0, 0, 3, 8, 2 }
+			Config.SEEK.rounds.small, own.SEEK.rounds.small = short, short
 			local function awake()
 				for _, one in w.c.world.workspace:GetDescendants() do
 					if one.Name == "plush/sleeper_wake" then
@@ -219,7 +221,7 @@ return function(t)
 					break
 				end
 			end
-			Config.SEEK.rounds.small = long
+			Config.SEEK.rounds.small, own.SEEK.rounds.small = long, long
 			assert(round, w.say("nobody wakes her"))
 			assert(open, w.say("her eyes stay shut"))
 			w.walk(0, 0, 0.5)

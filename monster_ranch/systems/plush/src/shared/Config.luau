@@ -26,7 +26,8 @@ Config.TAUT = 5 -- so far behind the end of the cord she has to stand to pull wi
 Config.SLACK = 3 -- the leash lets her this much further, not more
 Config.TWITCH = 0.08 -- it comes so far for somebody too weak
 Config.SPEED = 0.9 -- of its whole way a second, at most
-Config.FLING = { by = 8, most = 170, up = 0.75, along = 0.65 }
+-- What a taut cord throws whoever turns small on it with: by * (need * give) ^ grows. labs/plush/fling prints how high and how far.
+Config.FLING = { by = 26, grows = 0.32, most = 170, up = 0.75, along = 0.65 }
 Config.HEAVY = { 1, 1.5, 2.4, 4 } -- the smaller, the further she flies
 
 local BELL = { { 1, 1 } }
