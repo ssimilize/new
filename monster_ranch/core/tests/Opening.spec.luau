@@ -67,7 +67,7 @@ return function(t)
 				local list = Opening.next(1000, 2)
 				expect(list[1].id).toBe("painted")
 				expect(list[1].at).toBe(1000 + 86400)
-				expect(list[2].id).toBe("dreams")
+				expect(list[2].id).toBe("dusk")
 			end)
 		end)
 
