@@ -26,6 +26,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Bin = require(ReplicatedStorage.Packages.Bin)
+local Around = require(script.Around)
 local Crowd = require(script.Crowd)
 local Door = require(script.Door)
 local Feels = require(script.Feels)
@@ -44,6 +45,7 @@ local door: any
 local saddle: any
 local tools: any
 local ringside: ((number) -> ())?
+local around: ((number) -> ())?
 local wheel: any
 local met: { [Player]: number } = {} -- when she last waved to somebody
 local dancing = 0 -- until the pets around are asked again
@@ -181,7 +183,7 @@ local function come(player: Player, character: any)
 		stage = ctx.Stage,
 		parent = folder,
 		critters = ctx.Critters,
-		world = Feels.world(ctx),
+		world = Feels.world(ctx, System),
 		waited = if mine then waited else nil,
 	})
 	if mine then
@@ -297,6 +299,7 @@ local function begin()
 	Feels.start(ctx, System)
 	Feels.looks(ctx, System)
 	ringside = Ringside.start(ctx, System)
+	around = Around.start(ctx, System)
 	wheel = Wheel.new(ctx, System)
 	door:Start()
 	-- Of others the studio says nothing by itself: their look comes with their plot.
@@ -365,6 +368,7 @@ function System.Start()
 		end
 		if ringside then
 			ringside(dt)
+			around(dt)
 			wheel:Step(dt)
 		end
 		walk(dt)

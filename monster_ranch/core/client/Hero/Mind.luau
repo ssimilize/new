@@ -55,6 +55,8 @@ Mind.REACT = {
 	dared = { act = "bow", feel = "proud" }, -- a wild one bows to her: she bows as well
 	missed = { act = "shrug", feel = "laugh" },
 	tired = { act = "yawn" }, -- her friends yawn, and it is catching
+	wet = { act = "shakeoff", feel = "laugh" },
+	drops = { act = "roof" },
 	woke = { act = "stretch" }, -- out of a dream, and it was a long one
 }
 

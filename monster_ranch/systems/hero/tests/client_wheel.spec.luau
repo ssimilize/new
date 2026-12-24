@@ -26,7 +26,7 @@ return function(t)
 				end,
 			},
 		}
-		local others = {
+		local others: any = {
 			Mount = {
 				Body = function()
 					return { place = CF.new(0, 0, 0), height = 8 }
@@ -60,6 +60,7 @@ return function(t)
 				end,
 			},
 		}
+		b.others = others
 		b.wheel = Wheel.new({
 			Bin = {
 				Add = function(_, one)
@@ -105,6 +106,7 @@ return function(t)
 				n += 1
 			end
 			expect(n).toBe(8)
+			expect(b.buttons.Feel_more).toBe(nil) -- no studio, no strip of dances
 			b.buttons.Feel_dance.Do()
 			expect(b.felt).toEqual({ "dance" })
 			expect(b.at).toBe(nil)
@@ -116,6 +118,20 @@ return function(t)
 				b.wheel:Step(0.1)
 			end
 			expect(b.wheel.Open).toBe(false)
+			-- With a studio there is a ninth in the middle: her own dances and poses.
+			local strips = 0
+			b.others.HeroStudio = {
+				Moves = {
+					Toggle = function()
+						strips += 1
+					end,
+				},
+			}
+			b.wheel:Toggle(true)
+			b.buttons.Feel_more.Do()
+			expect(strips).toBe(1)
+			expect(b.wheel.Open).toBe(false)
+			b.others.HeroStudio = nil
 			-- Eight thumbs side by side, none over another, all on a phone.
 			b.wheel:Toggle(true)
 			for _ = 1, 30 do

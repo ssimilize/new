@@ -53,7 +53,11 @@ stands where she belongs when she is back. Nobody else hides her or the characte
 
 **The wheel** (`src/client/Wheel`): a tap on you two, G, or the right stick pressed opens the eight feelings in a ring around her; a choice, a tap beside it or
 six seconds close it. Nothing stands on the glass, no finger is taken from the camera, and it stays shut in a fight, a film, a dream and on a page.
-`Hero:Wheel(on?)` does it for a test. It needs the place `feel` in `systems/hud/src/client/Places`.
+A ninth disc in the middle opens the studio's strip of dances and poses. `Hero:Wheel(on?)` does it for a test. It needs the place `feel` in `systems/hud/src/client/Places`.
+
+**The world around her** (`src/client/Around`): rain, frost, a cold night in Fluff and a late hour choose the small scenes she plays by herself (hands over her
+head, a shiver, a yawn); a weather that comes she notices once (`drops`, `cold`, `awe` and a look up); after a swim on a kitten or a horse she shakes herself
+(`wet`), out of a dream she stretches (`woke`). The words are rows of `Mind.REACT`.
 
 **In a fight nobody calls her** (`src/client/Ringside`): while `Ring:Show()` is there she stands ready beside it and watches the other one. `Big.Tapped`
 is a `call` of that size when the show lets me (`show:May`), a `shove` in a tie; the stars of the show are a cheer or an ouch, `show.over` is `won` or

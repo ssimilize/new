@@ -5,8 +5,10 @@
 		Feels.start(ctx, system)
 		Feels.said(ctx, walker, own) -> fn(word)
 		Feels.looks(ctx, system)                     a hill that wakes, a friend who waves, a wild one that bows: she sees it first
-		Feels.world(ctx) -> fn() -> { night, music, clock, ... }        what the ranch is like now, for Mind
+		Feels.world(ctx, system) -> fn() -> { night, rain, cold, music, clock }      what it is like around her now, for Mind
 ]]
+
+local Around = require(script.Parent.Around)
 
 local Feels = {}
 
@@ -103,11 +105,16 @@ local SAID: { [string]: any } = {
 	whoa = { sound = "wobble", volume = 0.4 },
 }
 
-function Feels.world(ctx: any): () -> any
+function Feels.world(ctx: any, system: any): () -> any
 	local out = {}
 	return function()
 		local stage = ctx.Stage
-		out.night = stage.Rooms ~= nil and stage.Rooms.Place == "ranch.night"
+		local open = Around.of(ctx, system)
+		if open then
+			out.night, out.rain, out.cold = open.night, open.rain, open.cold
+		else
+			out.night = stage.Rooms ~= nil and stage.Rooms.Place == "ranch.night"
+		end
 		out.music = ctx.Prefs.Music() > 0.05
 		out.clock = stage.Beat() * 0.5
 		return out

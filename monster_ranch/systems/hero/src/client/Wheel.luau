@@ -2,6 +2,7 @@
 	Wheel: the eight feelings (shared/Feelings) in a ring around her. Nothing of it stands on the glass: a tap on you two, the hero or the
 	monster she rides, G, or the right stick pressed opens it; a feeling, a tap beside it or six seconds close it. The finger is not taken
 	away from anybody: who slides, turns the camera as ever, and a thing in front of you two is touched first.
+	The ninth disc, in the middle, opens the strip of her own dances and poses (hero_studio, Moves), when there is a studio.
 	In a fight, a film, a dream or on a page it does not open. Parts and place: systems/hud (Kit.Button, place "feel").
 
 		local wheel = Wheel.new(ctx, system)
@@ -161,6 +162,26 @@ function Wheel:_build(): any
 				self:Toggle(false)
 			end,
 		})
+	end
+	-- Dances, poses, awakenings she owns: the studio has the strip for them.
+	local Studio = self.ctx:Get("HeroStudio")
+	local moves = Studio and Studio.Moves
+	if moves and moves.Toggle then
+		table.insert(
+			children,
+			Kit.Button({
+				Name = "Feel_more",
+				Icon = "pose",
+				Size = DISC,
+				Tone = "soft",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Do = function()
+					self:Toggle(false)
+					moves:Toggle()
+				end,
+			})
+		)
 	end
 	self.root = Make("Frame", {
 		Name = "Feelings",
