@@ -38,6 +38,7 @@ local SECONDS = {
 	bloom = 30,
 	echo = 2.4,
 }
+local HALOS = 2
 local STAYS = {
 	lamp = { bolt = true, comet = true },
 	mill = { bolt = true, updraft = true },
@@ -269,6 +270,13 @@ function gestures.float(self, one, t, high)
 	local soft = clamp(t / 1.8, 0, 1)
 	soft = soft * soft * (3 - 2 * soft) * clamp((one.last - t) / 1.4, 0, 1)
 	local up = min(high * 0.4, 14) * soft * one.much
+	-- A halo costs eleven streaks: the first few have one, the rest leave the light to the rings of the show.
+	self._halos = if self._halosAt == self.hand.time then self._halos + 1 else 1
+	self._halosAt = self.hand.time
+	if self._halos > HALOS then
+		return CFrame.new(0, up + sin(t * 1.3 + one.seed) * high * 0.02 * soft, 0)
+			* CFrame.Angles(sin(t * 0.8 + one.seed) * 0.1 * soft, 0, cos(t * 0.7) * 0.1 * soft)
+	end
 	self.hand:Hoop(
 		"halo" .. one.key,
 		CFrame.new(one.feet + UP * max(0.15, up * 0.6)) * FLAT,

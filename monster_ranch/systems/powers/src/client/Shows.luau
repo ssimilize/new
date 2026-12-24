@@ -51,7 +51,7 @@ Shows.COLOURS = {
 	float = rgb(0xC6A8FF),
 	blackhole = rgb(0x8B3DFF),
 	slam = rgb(0xFFE7BC),
-	lasso = rgb(0xE0A050),
+	lasso = rgb(0xF4574E),
 	cloud = rgb(0xA9C4EC),
 	bloom = rgb(0x5FD45A),
 	echo = rgb(0x2FD8C8),
@@ -227,7 +227,7 @@ function Shows.updraft(s)
 			local p = at:Lerp(s.mouth, u * u) + UP * up
 			h:Toy(
 				s.key .. "leaf",
-				"toon/petal",
+				"toon/gust_leaf",
 				CFrame.new(p) * CFrame.Angles(s.t * 5, s.t * 3, 0.6),
 				1.1,
 				s.colour
@@ -257,7 +257,7 @@ function Shows.updraft(s)
 				local p = s:Along(far, sin(i * 2.2 + s.t * 3) * 7, 2.5 + math.abs(sin(s.t * 6 + i)) * 4)
 				h:Toy(
 					s.key .. "p" .. i,
-					"toon/petal",
+					"toon/gust_leaf",
 					CFrame.new(p) * CFrame.Angles(s.t * 8 + i, i, s.t * 5),
 					2.4,
 					if i % 2 == 0 then s.glow else s.colour
@@ -278,7 +278,7 @@ function Shows.updraft(s)
 				local p = s.from + V(cos(a) * (15 + u * 9), u * tall, sin(a) * (15 + u * 9))
 				h:Toy(
 					s.key .. "p" .. i,
-					"toon/petal",
+					"toon/gust_leaf",
 					CFrame.new(p) * CFrame.Angles(s.t * 4 + i, i, s.t * 3),
 					4 * share,
 					if i % 2 == 0 then s.glow else s.colour
@@ -312,7 +312,7 @@ function Shows.updraft(s)
 			local p = s:Along(far, sin(i * 4.7) * 170, 20 + (i % 5) * 16 + sin(s.t * 2 + i) * 8)
 			h:Toy(
 				s.key .. "p" .. i,
-				"toon/petal",
+				"toon/gust_leaf",
 				CFrame.new(p) * CFrame.Angles(s.t * 3 + i, i, s.t * 2),
 				13,
 				if i % 3 == 0 then s.glow else s.colour
@@ -486,7 +486,8 @@ function Shows.comet(s)
 			s.last
 		)
 		local u = clamp(s.t / 1.4, 0, 1)
-		local home = s.from + V(0, 300, 0)
+		local home = s:Along(430, 0) -- ahead, where a Hill looks: over her head nobody would see it
+		home = V(home.X, s.from.Y + 290, home.Z)
 		local at = (home + V(620, 260, -420)):Lerp(home, u * (2 - u))
 		local share = clamp(s.left / 2, 0, 1)
 		fire(s, "c", at, 34 * share, V(100, 60, -70) * (1 - u * 0.8) * share)
@@ -780,7 +781,8 @@ function Shows.blackhole(s)
 		end
 	else
 		s:Sky({ exposure = -0.35, colour = 0.1, tint = rgb(0xE6D8FF), stars = 0.7 }, 0.3, s.last)
-		local at = s.from + V(0, 330, 0)
+		local ahead = s:Along(430, 0) -- in the picture, not over her head
+		local at = V(ahead.X, s.from.Y + 300, ahead.Z)
 		local share = life(s, 0.2, 1.6)
 		if share > 0 then
 			hole(s, "o", at, 62 * share, w * 1.4)
@@ -791,8 +793,7 @@ function Shows.blackhole(s)
 				h:Toy(
 					s.key .. "g" .. i,
 					if i % 3 == 0 then "toon/hat" else "toon/star",
-					CFrame.new(ground:Lerp(V(ground.X, at.Y, ground.Z), (1 - u) ^ 2) + UP * 3)
-						* CFrame.Angles(s.t + i, s.t * 2, 0),
+					CFrame.new(ground:Lerp(at, (1 - u) ^ 2) + UP * 3) * CFrame.Angles(s.t + i, s.t * 2, 0),
 					6 * share
 				)
 			end
@@ -1014,13 +1015,13 @@ function Shows.lasso(s)
 							then sin(u * 30 + s.t * 40) * 1.5 * (1 - s:Ramp(2.1, 2.8))
 							else 0))
 			end
-			h:Rope(s.key .. "r", points, w * 1.1, s.colour)
-			h:Hoop(s.key .. "n", CFrame.new(at) * FLAT, 60, w * 1.2, s.light, 18)
+			h:Rope(s.key .. "r", points, w * 2, s.colour)
+			h:Hoop(s.key .. "n", CFrame.new(at) * FLAT, 105, w * 2, s.light, 22)
 			h:Toy(
 				s.key .. "isle",
 				"toon/isle_root",
 				CFrame.new(at + UP * (6 + sin(s.t * 2) * 3)),
-				2.6 * s:Ramp(0.9, 1.6) * (1 - s:Ramp(7.4, 8))
+				4.6 * s:Ramp(0.9, 1.6) * (1 - s:Ramp(7.4, 8))
 			)
 		end
 		if s:Past(2.1) then
@@ -1089,18 +1090,17 @@ function Shows.cloud(s)
 		h:Loop(s.key .. "s", "splash", s.from + UP, 2, nil, 140)
 	else
 		s:Sky("storm", 0.2, s.last)
+		-- A lid of clouds: over the eye, never round it, and most of them out where a Hill looks.
+		local lid = max(s.from.Y + 200, s.eye.Y + 60)
 		for i = 1, 14 do
-			local a, far = i * 2.4, 60 + (i * 97 % 460)
-			local at = V(
-				s.from.X + cos(a) * far + sin(s.t * 0.2 + i) * 12,
-				s.from.Y + 200 + (i % 3) * 14,
-				s.from.Z + sin(a) * far
-			)
+			local far = 250 + (i * 197 % 520)
+			local aside = ((i * 0.618) % 1 - 0.5) * (300 + far * 1.1) + sin(s.t * 0.2 + i) * 12
+			local at = s:Along(far - 60, aside)
 			h:Toy(
 				s.key .. "c" .. i,
 				"toon/puffy",
-				CFrame.new(at) * CFrame.Angles(0, i, 0),
-				14 * life(s, WAIT + far / 460, 1),
+				CFrame.new(at.X, lid + 14 * 5 + (i % 3) * 16, at.Z) * CFrame.Angles(0, i, 0),
+				14 * life(s, WAIT + far / 700, 1),
 				GREY
 			)
 		end
