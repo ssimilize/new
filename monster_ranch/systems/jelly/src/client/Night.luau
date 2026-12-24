@@ -19,7 +19,7 @@ local V, CF, ANGLES = Vector3.new, CFrame.new, CFrame.Angles
 local MIDDLE = V(Place.X, 0, Place.Z)
 local TINTS = { Color3.fromRGB(255, 140, 214), Color3.fromRGB(120, 246, 232), Color3.fromRGB(196, 160, 255) }
 local WARM = Color3.fromRGB(255, 226, 150)
-local HOOK = V(7, 11.6, 0) -- of jelly/cane, before scaling (land/client/Lamps)
+local HOOK = V(4, 21.4, 0) -- on the crook of jelly/cane, before scaling; its lamp hangs under it
 local TOUCH = 15
 
 function Night.new(ctx: any): any

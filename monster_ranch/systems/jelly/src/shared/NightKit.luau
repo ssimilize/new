@@ -33,12 +33,12 @@ return {
 	-- Under a lamp: 60 across.
 	["jelly/night_pool"] = function(make: Any)
 		local pieces = {}
-		for n = 0, 4 do
+		for n = 0, 7 do
 			pieces[n + 1] = flat(make, function()
 				return 0
 			end, function(a)
-				return 30 * (1 - n * 0.18) * (1 + 0.04 * math.sin(a * 5 + n))
-			end, n * 0.1, 0xFFFFFF, 0.88)
+				return 30 * (1 - n * 0.115) * (1 + 0.04 * math.sin(a * 5 + n))
+			end, n * 0.06, 0xFFFFFF, 0.92)
 		end
 		return pieces
 	end,
@@ -48,27 +48,27 @@ return {
 		landmark = true,
 		make = function(make: Any)
 			local pieces = {}
-			for n = 0, 5 do
+			for n = 0, 11 do
 				pieces[n + 1] = flat(make, function()
 					return 96
 				end, function(a)
-					return (216 - n * 16) * (1 + 0.035 * math.abs(math.sin(a * 8)))
-				end, n * 0.1, if n % 2 == 0 then 0x6FFFF0 else 0xFF8AD8, 0.88)
+					return (222 - n * 9) * (1 + 0.035 * math.abs(math.sin(a * 8)))
+				end, n * 0.05, if n % 2 == 0 then 0x6FFFF0 else 0xFF8AD8, 0.93)
 			end
 			return pieces
 		end,
 	},
 
-	-- A kitten of light, asleep over the crook of a cane, 5 long: its middle is where it hangs.
+	-- A kitten of light, 5 long, asleep on the crook of a cane, a paw down on each side.
 	["jelly/light_kitten"] = function(make: Any)
 		local Shape = make.Shape
-		local body = Shape.ball(V(3, 2.3, 4.4), 3):Paint(0xFFE9A8):Soft(180)
-		body:Add(Shape.ball(V(2.7, 2.4, 2.4), 3):Paint(0xFFF3C8), 0, 0.2, 2.6)
+		local body = Shape.ball(V(2.9, 2.3, 4.6), 4):Paint(0xFFC24A):Soft(180)
+		body:Add(Shape.ball(V(2.8, 2.4, 2.4), 4):Paint(0xFFD988), 0, 0.3, 2.6)
 		for _, side in { -1, 1 } do
 			body:Add(
 				Shape.lathe(
 					{ { 0, 0 }, { 0.62, 0 }, { 0.36, 0.8 }, { 0, 1.15 } },
-					{ sides = 8, colour = 0xFFD98A }
+					{ sides = 14, colour = 0xFFB038 }
 				)
 					:Turn(0, 0, -side * 16),
 				side * 0.8,
@@ -76,15 +76,15 @@ return {
 				2.6
 			)
 			for _, z in { 1.3, -1.4 } do -- the paws hang down
-				body:Add(Shape.ball(V(0.8, 2, 0.9), 2):Paint(0xFFF3C8), side * 1.1, -1.4, z)
+				body:Add(Shape.ball(V(0.85, 2.1, 0.95), 3):Paint(0xFFD988), side * 1.3, -1.1, z)
 			end
 		end
 		body:Add(
 			Shape.tube({ { 0, 0, -2 }, { 0.4, -1.4, -2.8 }, { 0, -2.8, -2.6 }, { -0.7, -3.4, -2.2 } }, 0.36, {
-				sides = 6,
-				smooth = 2,
+				sides = 10,
+				smooth = 4,
 				cap = "round",
-				colour = 0xFFD98A,
+				colour = 0xFFB038,
 			})
 		)
 		local solid = Shape.new()

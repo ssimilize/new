@@ -12,8 +12,7 @@ return function(s)
 		c:Advance(0.3)
 	end)
 	s.Core.World.Kit:Ready(s.Core.World.Kit:Names("jelly"), 60)
-	local Land, Jelly, Mount, Stage =
-		c.kernel:Get("Land"), c.kernel:Get("Jelly"), c.kernel:Get("Mount"), s.Core.Stage
+	local Land, Jelly, Stage = c.kernel:Get("Land"), c.kernel:Get("Jelly"), s.Core.Stage
 	Land:Ask(13)
 	local glad = Jelly._glad
 	local rows = glad:_rows()
