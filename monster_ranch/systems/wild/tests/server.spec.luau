@@ -360,6 +360,34 @@ return function(t)
 			expect(Wild:Get(near).coat).toBe(false)
 		end)
 
+		it("brings those of the night out at noon under a shadow", function()
+			local h, Wild, at, hour = world()
+			local p = h:Join()
+			at[p] = { x = -330, z = -300, r = 0 } -- the inklets, up from 18 to 6
+			hour(12)
+			h:Advance(3)
+			local function awake()
+				local n = 0
+				for _, row in Wild:Near(-330, -300, 120) do
+					if row.line == "inklet" and row.act ~= "sleep" and row.act ~= "sit" then
+						n += 1
+					end
+				end
+				return n
+			end
+			expect(awake()).toBe(0)
+			local Land = h:System("Land")
+			local real = Land.WeatherAt
+			Land.WeatherAt = function()
+				return "shadow"
+			end
+			h:Advance(20)
+			expect(awake() > 0).toBe(true)
+			Land.WeatherAt = real
+			h:Advance(30)
+			expect(awake()).toBe(0)
+		end)
+
 		it("sends somebody new running to her in her first great weather", function()
 			local h, Wild, at = world()
 			local Land, Friends = h:System("Land"), h:System("Friends")

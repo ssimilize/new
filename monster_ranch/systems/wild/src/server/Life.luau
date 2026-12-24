@@ -667,6 +667,19 @@ local function within(hour: number, from: number, till: number): boolean
 	return hour >= from or hour < till
 end
 
+-- Awake only because it is night at noon here (the law of shadow, NUMBERS.md 21.2). Whoever is up by day stays up.
+function Life:Lent(h, hour: number): boolean
+	local dark = self.env.Dark
+	return dark ~= nil
+		and not within(hour, h.from, h.till)
+		and within(23, h.from, h.till)
+		and dark(h.homeX, h.homeZ)
+end
+
+function Life:_out(h, hour: number): boolean
+	return within(hour, h.from, h.till) or self:Lent(h, hour)
+end
+
 -- Its place in the night.
 local function bed(h, m): (number, number, number)
 	local u, i = h.unit, m.part
@@ -710,7 +723,7 @@ end
 
 -- Somebody comes near for the first time in a while: everybody is where the hour wants it.
 function Life:_settle(h, now: number, hour: number)
-	h.asleep = not within(hour, h.from, h.till)
+	h.asleep = not self:_out(h, hour)
 	h.scene, h.trip = nil, nil
 	self:_stage(h)
 	h.sceneAt = now + 8 + self.rng:Next() * 25
@@ -765,7 +778,7 @@ end
 
 function Life:_plan(h, now: number, hour: number)
 	local rng = self.rng
-	local asleep = not within(hour, h.from, h.till)
+	local asleep = not self:_out(h, hour)
 	if asleep ~= h.asleep then
 		h.asleep = asleep
 		h.scene, h.trip = nil, nil

@@ -68,6 +68,7 @@ local List: { Sky } = {
 		hours = { { 11, 13 } },
 		dye = { rgb(0x2B2340), rgb(0x4A3B72), rgb(0x8F63D8) },
 		says = "Held up against the sun at noon",
+		law = "Whoever wakes at night is out",
 	},
 	{
 		coat = "aurora",

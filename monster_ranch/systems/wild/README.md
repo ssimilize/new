@@ -68,6 +68,8 @@ A herd nobody is near is not moved at all: it is put where it would be now when 
   front runs through a herd one by one. `Wild:Get(key).coat` is that look; from `Wild:Hold` on it stays as it was. The client paints ahead.
 - Held for the first time in its week, a guest leaves a thing for the home: a recipe of one open land in the stuff of the land it visits, the same for
   everybody (`server/Gifts`; NUMBERS.md 13.14). Without room in the bag it keeps it.
+- **The law of shadow** (NUMBERS.md 21.2): where that weather hangs it is night at noon, and herds that only come at night are up; those of the day
+  stay up. Meeting one of them counts for the maker (`Clouds:Use`).
 - Whoever is won by a way while a weather hangs keeps its look, as in the ring; the first look of a family sews a quarter heart.
 - In the first great weather of somebody whose book has no look, the nearest one she lacks and could win runs to her and asks (19.4).
 - Who sits in the bowl has a moment: it turns and waves, the lights fly into it one by one, then it goes into her hands.

@@ -55,7 +55,7 @@ local Notice = require(script.Notice)
 local Wild = {
 	Name = "Wild",
 	Dependencies = { "Big", "Land", "Mount", "Friends" },
-	OptionalDependencies = { "Bag", "Hold", "Home" },
+	OptionalDependencies = { "Bag", "Clouds", "Hold", "Home" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -340,6 +340,10 @@ function Wild:Meet(player: any, key: string): boolean
 	end
 	mine[m] = true
 	saved.met.n[kind] = count + 1
+	local Clouds = ctx:GetSystem("Clouds")
+	if Clouds and life:Lent(m.herd, Land:Hour()) then
+		Clouds:Use(player, "shadow")
+	end
 	return true
 end
 
@@ -768,6 +772,9 @@ function Wild.Init(context)
 		Good = good,
 		Blocks = blocks,
 		Glades = clearing,
+		Dark = function(x, z)
+			return Land:WeatherAt(x, z) == "shadow"
+		end,
 	})
 	settle()
 	today = -1
