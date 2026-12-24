@@ -51,8 +51,40 @@ return function(Poses: any): any
 		return P(p)
 	end
 
-	-- How she stands beside a fight.
-	ROWS.ringside = ready("determined", { quick = 12, w = -5 })
+	-- How she stands beside a fight: one foot ahead, low in the knees, the open hand towards the other one, the fist at her hip. Her
+	-- weight goes from the front foot to the back one and never rests.
+	local function guard(quick: number?): any
+		return P({
+			ls = v(64, 0, -10),
+			le = v(44),
+			rs = v(-26, 0, 30),
+			re = v(98),
+			lh = v(46, 0, -9),
+			lk = v(-56),
+			la = v(10),
+			rh = v(-10, 0, 15),
+			rk = v(-44),
+			ra = v(26),
+			w = v(-13, -18, 0),
+			n = v(12, 17, 0),
+			hand = { 0.15, 1 },
+			face = "determined",
+			quick = quick or 15,
+			wings = HALF,
+			move = function(t: number, add: any)
+				local b = sin(t * 6.28)
+				add("high", 0.05 * abs(b))
+				add("waist", 2.5 * b, 0, 1.5 * b)
+				add("lefthip", 4 * b)
+				add("leftknee", -5 * b)
+				add("rightknee", 5 * b)
+				add("leftshoulder", 5 * b, 0, 0)
+				add("leftelbow", -4 * b)
+				add("rightshoulder", -5 * b)
+			end,
+		})
+	end
+	ROWS.ringside = guard(12)
 
 	-- Nose to nose: she shoves along with both hands and all she weighs.
 	act("shove", 0.75, {
@@ -78,7 +110,7 @@ return function(Poses: any): any
 			press = 0.4,
 			say = "step",
 		},
-		{ 0.46, ready("determined") },
+		{ 0.46, guard() },
 	})
 
 	-- ─── Four sizes ──────────────────────────────────────────────────────────────────
@@ -107,7 +139,7 @@ return function(Poses: any): any
 			press = 0.25,
 			say = "tick",
 		},
-		{ 0.62, ready("determined") },
+		{ 0.62, guard() },
 	}, { left = { "knee", 0.04, 0.6 } })
 
 	-- Horse: a slap on her thigh, and the arm flies out: that way!
@@ -156,7 +188,7 @@ return function(Poses: any): any
 			press = 0.35,
 			say = "step",
 		},
-		{ 0.62, ready("determined") },
+		{ 0.62, guard() },
 	}, { right = { "thigh", 0, 0.11 } })
 
 	-- House: fists on her hips, one foot down so that it can be felt. Here we stand.
@@ -198,7 +230,7 @@ return function(Poses: any): any
 			press = 0.95,
 			say = "stomp",
 		},
-		{ 0.74, ready("determined") },
+		{ 0.74, guard() },
 	}, { left = { "hip", 0, 0.72 }, right = { "hip", 0, 0.72 } })
 
 	-- Hill: from the ground up, on her toes, both arms to the sky. As large as there is.
@@ -588,7 +620,7 @@ return function(Poses: any): any
 			press = 0.12,
 			say = "stomp",
 		},
-		{ 0.76, ready("determined") },
+		{ 0.76, guard() },
 	})
 	-- Round and round over her head, and out.
 	act("powerlasso", 1.2, {
