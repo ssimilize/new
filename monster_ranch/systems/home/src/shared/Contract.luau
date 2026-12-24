@@ -76,6 +76,7 @@ return function(T, _Content)
 		Events = {
 			"Rises", -- { user }: to everybody: the one underneath gets up for the first time
 			"Brings", -- { recipe, line }: a guest of the week gave this, it lies in the bag (or stands at home when that is full)
+			"Picture", -- { user }: a friend's light made one of us a hill for the first time; the picture hangs at home
 			"Found", -- { user }: this friend has found the light I left at the gate
 			"Lights", -- { families = { line } }: a land has opened and the lights of these come home
 		},

@@ -158,6 +158,42 @@ return function(t)
 		end)
 	end)
 
+	describe("Home, a first hill by a friend's light", function()
+		it(
+			"hangs a picture with the other face on both walls, once, and none for a hill alone or in a round",
+			function()
+				local h, a, b = boot()
+				local Big = h:System("Big")
+				local key = "m_" .. a.UserId .. "_1"
+				local givers: any = nil
+				Big.Givers = function()
+					return givers
+				end
+				local function hill(p, which)
+					h.kernel.Bus:Publish("Big.Sized", p, { key = which, size = 3, was = 2 })
+					h:Advance(1)
+				end
+				hill(a, key) -- a round
+				expect(h:Section(a, "Home").hill).toBe(false)
+				givers = { b.UserId }
+				hill(a, "m_" .. b.UserId .. "_1") -- not hers
+				expect(h:Section(a, "Home").hill).toBe(false)
+				hill(a, key)
+				hill(a, key)
+				expect(h:Section(a, "Home").pairs).toEqual({ b.UserId })
+				expect(h:Section(b, "Home").pairs).toEqual({ a.UserId })
+				expect(h:LastEvent(a, "Home.Picture").payload.user).toBe(b.UserId)
+				expect(h:LastEvent(b, "Home.Picture").payload.user).toBe(a.UserId)
+				givers = {}
+				hill(b, "m_" .. b.UserId .. "_1") -- by herself
+				expect(h:Section(b, "Home").hill).toBe(true)
+				expect(#h:Section(b, "Home").pairs).toBe(1)
+				a = h:Rejoin(a, 60)
+				expect(h:Section(a, "Home").pairs).toEqual({ b.UserId })
+			end
+		)
+	end)
+
 	describe("Home, the second step", function()
 		it("is not offered before she has been under a Hill", function()
 			local h = t.TestKernel.new({

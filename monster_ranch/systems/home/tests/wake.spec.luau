@@ -5,7 +5,7 @@ return function(t)
 	local CFrame = t.Roblox.CFrame
 	local FRAME = 1 / 30
 
-	local function boot()
+	local function boot(friends: number?)
 		local at = {}
 		local h = t.TestKernel.new({
 			systems = { "big", "bag", "home" },
@@ -39,7 +39,7 @@ return function(t)
 				},
 				Friends = {
 					List = function()
-						return { "m1", "m2", "m3", "m4", "m5", "m6" }
+						return table.move({ "m1", "m2", "m3", "m4", "m5", "m6" }, 1, friends or 6, 1, {})
 					end,
 					Team = function()
 						return { "m1", "m2", "m3" }
@@ -108,10 +108,10 @@ return function(t)
 				table.sort(told)
 				expect(told[1]).toBe("egg rock")
 				expect(told[2]).toBe("mill ring")
-				expect(lights(yard.folder)).toBe(2)
+				expect(lights(yard.folder)).toBe(4) -- and the two scenes of the night
 				c.character.PrimaryPart.CFrame = frame * CFrame.new(-20, 3, -8)
 				c:Advance(0.5, FRAME)
-				expect(lights(yard.folder)).toBe(1)
+				expect(lights(yard.folder)).toBe(3)
 				c:Advance(2, FRAME)
 				expect(wake.On).toBe(false) -- once is enough
 			end
@@ -147,7 +147,27 @@ return function(t)
 				end
 				c:Advance(0.25, FRAME)
 			end
-			expect(scenes.all[1] ~= nil and scenes.all[2] ~= nil).toBe(true)
+			local seen = {}
+			for name, one in yard.extras.folk.all do
+				table.insert(seen, name .. (if one.held then " held" else "") .. " " .. one.state)
+			end
+			table.sort(seen)
+			for n, tell in list do
+				if not scenes.all[n] then
+					error(
+						string.format(
+							"scene %d %s wants %s; there: %s; settled %s, wakes %s; %s",
+							n,
+							tell.id,
+							table.concat(tell.who, " "),
+							table.concat(seen, ", "),
+							tostring(yard.settled),
+							tostring(yard.extras.wake.On),
+							table.concat(c:Problems(), " / ")
+						)
+					)
+				end
+			end
 			c:Advance(6, FRAME)
 			local bag = h:System("Bag")
 			local function has()
@@ -203,7 +223,6 @@ return function(t)
 				local who = table.move(names, 1, math.min(#names, row.cast), 1, {})
 				local list = { { id = row.id, who = who, x = 0, z = 16 } }
 				h:Session(p, "Home").pranks = list
-				h.kernel:GetSystem("Home")
 				c.world:Run(function()
 					scenes:_begin(3, list[1])
 				end)
@@ -226,7 +245,7 @@ return function(t)
 		end)
 
 		it("makes a house of the cake with one tap, when the lights reach", function()
-			local h, at = boot()
+			local h, at = boot(1)
 			local p = h:Join()
 			at[p.UserId] = { x = 0, y = 0, z = 0 }
 			local Home, Big = h:System("Home"), h:System("Big")

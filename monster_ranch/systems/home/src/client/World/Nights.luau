@@ -1,6 +1,7 @@
 --[[
 	Nights: over the windows of her own house hang the nights she has won together with somebody: two faces and the number of the night, the newest first
-	(profile.Night.wall = { { user, night } }, system night).
+	(profile.Night.wall = { { user, night } }, system night). The last windows belong to whoever was there when one of the two became a hill for the
+	first time by the light of the other (profile.Home.pairs = { user }).
 
 		local stop = Nights(ctx, folder, { frame, .. })      where each picture hangs: its middle, looking into the room; stop(frames) moves them,
 		                                                     stop() takes them down
@@ -11,7 +12,17 @@ local WIDE, HIGH, DOTS = 4.6, 2.3, 30
 
 return function(ctx: any, folder: Instance, frames: { CFrame }, scale: number): (({ CFrame }?) -> ())?
 	local UI = ctx.UI
-	local wall = ctx.Store:Get("profile.Night.wall") or {}
+	local pairs = ctx.Store:Get("profile.Home.pairs") or {}
+	local wall = table.move(
+		ctx.Store:Get("profile.Night.wall") or {},
+		1,
+		math.max(0, #frames - math.min(#pairs, 1)),
+		1,
+		{}
+	)
+	for _, user in pairs do
+		table.insert(wall, { user = user })
+	end
 	local hung = {}
 	for index = 1, math.min(#wall, #frames) do
 		local one = wall[index]
@@ -43,14 +54,20 @@ return function(ctx: any, folder: Instance, frames: { CFrame }, scale: number): 
 				Children = {
 					face(ctx.Player.UserId, 0.04),
 					face(one.user, 0.62),
-					UI.Text({
-						Text = tostring(one.night),
-						Raw = true,
-						Style = "title",
-						On = "paper",
-						Position = UDim2.new(0.38, 0, 0, 14),
-						Size = UDim2.new(0.24, 0, 0, 32),
-					}),
+					if one.night
+						then UI.Text({
+							Text = tostring(one.night),
+							Raw = true,
+							Style = "title",
+							On = "paper",
+							Position = UDim2.new(0.38, 0, 0, 14),
+							Size = UDim2.new(0.24, 0, 0, 32),
+						})
+						else UI.Icon("rainbow", {
+							Size = 34,
+							AnchorPoint = Vector2.new(0.5, 0),
+							Position = UDim2.new(0.5, 0, 0, 12),
+						}),
 				},
 			})
 		end)

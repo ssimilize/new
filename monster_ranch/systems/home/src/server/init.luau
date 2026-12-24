@@ -15,6 +15,8 @@
 	          gate = "all" | "friends" | "none": who may come in
 	          weekly = { week, got = { [line] = true } }: which guests of this week have given her their piece
 	          mail = { { id, from = name } }: lies in the letterbox      posted = { [u<id>] = day }: into whose she has put something today
+	          hill = true: she has been a hill once; pairs = { user, .. }: with whom, when it was a friend's light: a picture with both faces
+	          hangs on both walls (PAIRS at most, the newest first)
 	          down = true: she has been inside a Hollow; before that the second step is not offered
 	          tucks = { [m<n>] = { user, from = name } }: a guest has tucked this sleeper in; until she takes the blanket off
 	Session   site = id | false, lights, free, stones, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning),
@@ -95,6 +97,8 @@ local Home = {
 				posted = {},
 				tucks = {},
 				down = false,
+				hill = false,
+				pairs = {},
 			}
 		end,
 	},
@@ -1418,6 +1422,33 @@ local function found(player: any, args: any)
 	return nil
 end
 
+-- The first time she is a hill, and it was a friend's light that made her one: a picture with both faces, on both walls (NUMBERS 22.13).
+local function firstHill(player: any, key: string)
+	local save = ctx:Section(player)
+	if save.hill or Friends:Key(player, "m" .. (string.match(key, "^m_%d+_(.+)$") or "")) ~= key then
+		return
+	end
+	local givers = if Big.Givers then Big:Givers(player) else nil
+	if not givers then
+		return -- a round: those lights are nobody's
+	end
+	save.hill = true
+	ctx:Dirty(player, "hill")
+	local friend = givers[1] and ctx:PlayerByUserId(givers[1])
+	if not friend or friend == player or not ctx:Section(friend) then
+		return
+	end
+	local hers = ctx:Section(friend)
+	table.insert(save.pairs, 1, friend.UserId)
+	table.insert(hers.pairs, 1, player.UserId)
+	for one, list in { [player] = save.pairs, [friend] = hers.pairs } do
+		list[Config.PAIRS + 1] = nil
+		ctx:Dirty(one, "pairs")
+		ctx:RequestSave(one)
+		ctx.Net:Fire(one, "Picture", { user = if one == player then friend.UserId else player.UserId })
+	end
+end
+
 local function blankets(owner: any)
 	local row, site = rowOf(owner)
 	if not row then
@@ -1978,6 +2009,9 @@ function Home.Init(context)
 		end
 	end)
 	ctx.Bus:Subscribe("Big.Sized", function(player, news)
+		if player and news.size == 3 and news.was < 3 then
+			firstHill(player, news.key)
+		end
 		local user, slot = Rules.of(news.key)
 		local owner = user and owners[user]
 		local piece = owner and ctx:Section(owner).pieces[slot]

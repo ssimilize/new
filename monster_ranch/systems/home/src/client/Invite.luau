@@ -33,7 +33,7 @@ function Invite:_send(user: number, on: boolean): boolean
 		ctx.UI.Toast({ Text = tostring(why), Icon = "friends", Kind = "bad" })
 	elseif (why.back or 0) > 0 then -- what she did in the last ten minutes
 		ctx.Stage.Sound:Play("rewind", {})
-		ctx.UI.Toast({ Text = "Everything is back in its place.", Icon = "undo", Kind = "good" })
+		ctx.UI.Toast({ Text = "Everything is back in its place.", Icon = "turn", Kind = "good" })
 	end
 	return ok
 end

@@ -652,6 +652,23 @@ function Home.Start()
 			end
 		end)
 		Brings(ctx)
+		-- One of us is a hill for the first time, by the light of the other: click, and it hangs at home.
+		ctx.Net:On("Picture", function(news)
+			local friend, character = Players:GetPlayerByUserId(news.user), ctx.Player.Character
+			local root = character and character.PrimaryPart
+			if root then
+				ctx.Stage.Fx:Burst("sparkle", root.Position + Vector3.new(0, 3, 0), { size = 3 })
+			end
+			ctx.Stage.Sound:Play("click", {})
+			ctx.Stage.Buzz("medium")
+			ctx.UI.Toast({
+				Text = if friend
+					then { "You and %s: the picture hangs at home.", friend.DisplayName }
+					else "The picture hangs at home.",
+				Icon = "camera",
+				Kind = "good",
+			})
+		end)
 		-- A friend has found the light I left at the gate.
 		ctx.Net:On("Found", function(news)
 			local friend, character = Players:GetPlayerByUserId(news.user), ctx.Player.Character

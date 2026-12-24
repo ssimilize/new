@@ -91,6 +91,9 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 
 35. **The second step waits for her first Hollow** (the bible, round twelve): `Home:RegisterStep("hollow")`, only where the system hills runs. Home hears it from
     `Friends.Remembered` (kind hollow) and keeps `down` in the save. Until then his lid stays shut and the sign shows what the step brings and a lock, no sums.
+36. **A first hill by a friend's light** (NUMBERS 22.13): when she becomes a hill for the first time and a friend's light is in her hand (`Big:Givers`, asked of body), a
+    click on both phones, and a picture with both faces hangs over the last window of both houses (`World/Nights`, save `hill`, `pairs`). A hill alone hangs nothing, a
+    round does not count. Without `Big:Givers` nothing happens and nothing is lost.
 
 ## Decided here
 

@@ -1,6 +1,8 @@
 -- Home: its words in Spanish and Portuguese. English is the key.
 return {
 	es = {
+		["You and %s: the picture hangs at home."] = "Tú y %s: la foto está colgada en casa.",
+		["The picture hangs at home."] = "La foto está colgada en casa.",
 		["Build here together?"] = "¿Construimos aquí juntos?",
 		["You both can move, shrink and pocket what stands here. At the gate you can change your mind."] = "Los dos pueden mover, encoger y guardar lo que hay aquí. En la puerta puedes cambiar de idea.",
 		["Everything is back in its place."] = "Todo está otra vez en su sitio.",
@@ -46,6 +48,8 @@ return {
 		["Your basket is empty."] = "Tu cesta está vacía.",
 	},
 	pt = {
+		["You and %s: the picture hangs at home."] = "Você e %s: a foto está pendurada em casa.",
+		["The picture hangs at home."] = "A foto está pendurada em casa.",
 		["Build here together?"] = "Vamos construir aqui juntos?",
 		["You both can move, shrink and pocket what stands here. At the gate you can change your mind."] = "Vocês dois podem mover, encolher e guardar o que está aqui. No portão você pode mudar de ideia.",
 		["Everything is back in its place."] = "Está tudo de volta no lugar.",
