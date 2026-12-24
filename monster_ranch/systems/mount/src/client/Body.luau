@@ -30,6 +30,7 @@ local abs, clamp, exp, log, min, max, sqrt =
 
 -- Radians to either side she looks with somebody on her head: on a hill more than nine degrees put a tuft of her crown before him.
 local GLANCE = { [2] = 0.4, [3] = 0.16 }
+local PATIENCE = 8 -- seconds the old monster stays at most while the bodies of the new one come
 local SWING = 0.12 -- a change swings this share past its goal, whatever the two sizes are
 
 local LIMBO = Instance.new("Folder") -- never in the world
@@ -60,8 +61,26 @@ function Body:Wear(row: any)
 	local same = line == self.line and row and row.stuff == self.stuff and (row.coat or nil) == self.coat
 	self.row = row
 	if same then
+		self.waits = nil
 		return
 	end
+	-- Another monster of mine: the one I ride stays on the screen until the four bodies of the new one are here.
+	if self.mine then
+		local here = ctx.Critters.Mine(line, row and row.stuff, self.size + 1)
+		if line and self.critter and not here then
+			local waits = self.waits
+			if not waits or waits.line ~= line then
+				self.waits = { line = line, left = PATIENCE, look = 0.2 }
+			end
+			return
+		end
+	end
+	self:_put(row, line)
+end
+
+function Body:_put(row: any, line: string?)
+	local ctx = self.ctx
+	self.waits = nil
 	if self.critter then
 		self.critter:Destroy()
 		self.critter = nil
@@ -84,15 +103,27 @@ function Body:Wear(row: any)
 	end
 end
 
--- The four bodies of my own must be there before I tap: they come one after the other and stay (Meshes forgets what
--- nobody has asked for in a minute).
+-- The four bodies of my own must be there before I tap: the one I am first, and they stay (Meshes forgets what nobody has asked for in
+-- a minute).
 function Body:_near()
 	if self.mine and self.line then
-		for form = 1, 4 do
-			self.ctx.Critters.Preload(self.line, form, self.stuff)
-		end
+		self.ctx.Critters.Mine(self.line, self.stuff, self.size + 1)
 	end
 	self.again = 25
+end
+
+function Body:_waits(dt: number)
+	local waits = self.waits
+	waits.left -= dt
+	waits.look -= dt
+	if waits.look > 0 and waits.left > 0 then
+		return
+	end
+	waits.look = 0.2
+	local row = self.row
+	if waits.left <= 0 or self.ctx.Critters.Mine(waits.line, row.stuff, self.size + 1) then
+		self:_put(row, waits.line)
+	end
 end
 
 -- Another form for the same critter, in one frame. The old body stays until the new one is here.
@@ -329,6 +360,9 @@ end
 local beside = { at = CFrame.identity } :: any -- the monster at her side, as Step wants it
 
 function Body:Step(dt: number, now: any)
+	if self.waits then
+		self:_waits(dt)
+	end
 	local ctx, critter = self.ctx, self.critter
 	local her, legs = now.at, now.legs
 	self.at = her

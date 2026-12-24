@@ -946,4 +946,42 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end
 	)
+
+	it(
+		"the client: the monster she rides stays until all of the new one is here, eight seconds at most",
+		function()
+			local h = game(8)
+			local p = h:Join()
+			local c = t.ClientHarness.new(h, p)
+			c:Advance(1)
+			local mine, Critters = c.kernel:Get("Mount"), c.kernel.Core.Critters
+			local real, here = Critters.Mine, false
+			function Critters.Mine(line, stuff, form)
+				if line == "mossbun" or line == "budling" then
+					return here
+				end
+				return real(line, stuff, form)
+			end
+			local Friends = h:System("Friends")
+			local function wears(line: string)
+				Friends:Get(p, Friends:Lead(p)).line = line
+				h.kernel.Bus:Publish("Friends.Team", p)
+			end
+			wears("mossbun")
+			c:Advance(2)
+			expect(mine:Body().line).toBe("staticat")
+			here = true
+			c:Advance(0.5)
+			expect(mine:Body().line).toBe("mossbun")
+			here = false
+			wears("budling")
+			c:Advance(7, 0.1)
+			expect(mine:Body().line).toBe("mossbun")
+			c:Advance(2.5, 0.1) -- the news needs a second to her
+			expect(mine:Body().line).toBe("budling")
+			wears("staticat")
+			Critters.Mine = real
+			expect(c:Problems()).toEqual({})
+		end
+	)
 end

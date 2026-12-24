@@ -161,7 +161,7 @@ return function(t)
 
 	it("whoever runs on and on is picked up at a gallop; hopping off right after it is a no", function()
 		local g = game(12, 1)
-		g.h:System("Mount"):Put(g.p, 60, 20, -480, "lab", 0) -- far from houses and ranches
+		g.h:System("Mount"):Put(g.p, -440, 20, 260, "lab", 0) -- far from houses and ranches
 		g.c:Advance(0.1)
 		g.c:Advance(1, 1 / 30)
 		g.foot(true)
