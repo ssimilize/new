@@ -243,37 +243,8 @@
       "marker": "show_work"
     },
     {
-      "id": "gong",
-      "at": "20m",
-      "act": "evening",
-      "doing": "19:30: all the sleeping ears prick a minute before, a pillar of light stands on the horizon. Leave everything, ride there, 16 to 22 seconds as a horse; 14 seconds after the gong the first place itches. Be the size its ear, paw, back or belly asks for.",
-      "goals": {
-        "now": "Be there before it laughs.",
-        "session": "Get into the Hollow while it is open.",
-        "long": "Wake one alone."
-      },
-      "new": [
-        "hills",
-        "hill",
-        "first_gong",
-        "chord",
-        "bath"
-      ],
-      "brings": [
-        "the first Hill with strangers",
-        "the Hollow",
-        "the melody that wakes a Hill",
-        "a cub",
-        "the way there leads through the bath: two minutes of ink"
-      ],
-      "friction": "Ear and paw itch at once and you have three lights.",
-      "decision": "The ear, where kittens are missing, or the back, where the view is.",
-      "feeling": "Everybody is here.",
-      "marker": "first_gong"
-    },
-    {
       "id": "first_cap",
-      "at": "25m",
+      "at": "13m",
       "act": "evening",
       "doing": "A red and white nightcap flies up behind the mill and hangs there like a kite. Under it lies a dog that slept through everything, and it wakes up when you come: four gates, once round.",
       "goals": {
@@ -303,7 +274,7 @@
     },
     {
       "id": "under_the_blanket",
-      "at": "30m",
+      "at": "17m",
       "act": "evening",
       "doing": "Beside your door lies a lump under a blanket of cloud wool, two feet look out, and the knots are gone. Pull the blanket away: a creature of film, from a land nobody can enter yet.",
       "goals": {
@@ -324,6 +295,35 @@
       "decision": "Its meetings now, or the cap over the brook.",
       "feeling": "It came all this way under a blanket.",
       "marker": "under >= 1"
+    },
+    {
+      "id": "gong",
+      "at": "20m",
+      "act": "evening",
+      "doing": "19:30: all the sleeping ears prick a minute before, a pillar of light stands on the horizon. Leave everything, ride there, 16 to 22 seconds as a horse; 14 seconds after the gong the first place itches. Be the size its ear, flank or nose asks for: with others two or three places itch at once and you have three lights; alone it asks for one after the other, and never for a hill.",
+      "goals": {
+        "now": "Be there before it laughs.",
+        "session": "Get into the Hollow while it is open.",
+        "long": "Wake one alone."
+      },
+      "new": [
+        "hills",
+        "hill",
+        "first_gong",
+        "chord",
+        "bath"
+      ],
+      "brings": [
+        "the first Hill with strangers",
+        "the Hollow",
+        "the melody that wakes a Hill",
+        "a cub",
+        "the way there leads through the bath: two minutes of ink"
+      ],
+      "friction": "Ear and paw itch at once and you have three lights.",
+      "decision": "The ear, where kittens are missing, or the back, where the view is.",
+      "feeling": "Everybody is here.",
+      "marker": "first_gong"
     },
     {
       "id": "giant_minute",
@@ -473,7 +473,7 @@
       "id": "toon_hill",
       "at": "2h",
       "act": "toon",
-      "doing": "Ten hearts of Toon's eleven are sewn. Stand on its three stones, as a kitten, a horse and a house, each before the last has faded: its own Hill gets up for you and at most five friends.",
+      "doing": "Ten hearts of Toon's fourteen are sewn. Stand on its three stones, as a kitten, a horse and a house, each shines for forty seconds: its own Hill gets up for you and at most five friends.",
       "goals": {
         "now": "Pull until it laughs.",
         "session": "Four lights: a house and a horse at once.",

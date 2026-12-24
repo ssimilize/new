@@ -2496,6 +2496,320 @@
       "at": "2026-12-24T23:14Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D143",
+      "question": "Which patch does a heart go to, and which number calls the Hill?",
+      "choice": "One patch for each land, all open lands at once, each piece once; the whole hearts of that land, 0 to 10, are the only number. Fourteen lie about, ten are enough, also in Toon",
+      "why": "content/Hearts and story save. The count of ten is D108; the code still asks 6, 7, 8 ... (Story:Needed): story has to follow",
+      "pillar": "who",
+      "options": [
+        "ten everywhere",
+        "6 rising to 10 as built"
+      ],
+      "kills": "D47 (6 rising to 10)",
+      "q": [
+        "Q135",
+        "Q136"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D144",
+      "question": "How are a family's hearts won and kept?",
+      "choice": "3, 5, 8 by rarity, kept for each family by itself; a meeting gives 3 at most: holding 1, pops in the loved body 1 to 3, Big back 1, favourite treat 1",
+      "why": "As built in friends Config.HEARTS and hold",
+      "pillar": "who",
+      "options": [],
+      "kills": "trust as one purse in the text; rows with 2, 3, 5",
+      "q": [
+        "Q137",
+        "Q158"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D145",
+      "question": "What is the cub of a Hill whose page she has?",
+      "choice": "The Hill's own family. Page missing: it joins. Page there: once more in the weather of its Hill, for that look. Both there: it only plays in the Hollow",
+      "why": "Built is a new full friend at every gong for ever, three an hour that look alike; Hold:Offer takes a coat already",
+      "pillar": "body",
+      "options": [
+        "a friend at every gong",
+        "an egg",
+        "the look of its Hill, once"
+      ],
+      "kills": "'gets what the rule of the ways brings next'",
+      "q": [
+        "Q145"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D146",
+      "question": "What are the steps of a big problem and are they kept?",
+      "choice": "Toon four ropes, hill to the mill, small fight; Plush thread, needle, star, three pulls; Jelly cherry, tub, three cushions, eight lights. Every step is saved; only the step in hand can be lost",
+      "why": "As built in story",
+      "pillar": "kind",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q146"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D147",
+      "question": "What does a Hill ask of one player with one to four lights, and what if she is slow?",
+      "choice": "One itch at a time, kitten, horse, house, never a hill; the house's passes by itself when nobody can. Every phase ends by itself, about 4 minutes alone, 9 1/2 at most, and who helped is paid",
+      "why": "As built in hills/shared/Event",
+      "pillar": "who",
+      "options": [],
+      "kills": "a hill at the belly, 75 s for every phase",
+      "q": [
+        "Q138",
+        "Q140",
+        "Q162"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D148",
+      "question": "How hard is the chord?",
+      "choice": "Three stones 30 to 48 studs apart, each shines 40 seconds, only ridden bodies count; alone she changes twice",
+      "why": "As built in hills/client/Chord; a friend set down does not play a stone, that would leave nothing to do",
+      "pillar": "who",
+      "options": [
+        "ridden only",
+        "friends set down count too"
+      ],
+      "kills": "'set your three down on the three stones'",
+      "q": [
+        "Q141"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D149",
+      "question": "Which Hills can be awake, and what is a gong worth when the cubs are there?",
+      "choice": "The nine of the open lands, all built and named, never one land twice running; later the Hill's weather for four minutes is the reason to ride there: looks on everybody, silver children, a law",
+      "why": "As built in hills Config and Clock",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "sausage dog and pudding island as names",
+      "q": [
+        "Q154",
+        "Q155"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D150",
+      "question": "What starts a wild fight, how many bodies has it, and what if only one is left?",
+      "choice": "It bows, she taps. Its lights are the size it walks about in. With one body left it stays a kitten and needs one more star, two if it came as a kitten; she has to change all the same",
+      "why": "As built in wild and ring",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q159"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D151",
+      "question": "Why are early fights and camp fires not one rhythm?",
+      "choice": "Nine habits by material and four loved bodies a land from the first evening on. A camp: their largest body is hers, one larger after every third win, swaps from six wins on",
+      "why": "As built in ring Brains and folk Rows",
+      "pillar": "who",
+      "options": [
+        "shorter beats",
+        "a larger body and better shelf"
+      ],
+      "kills": "",
+      "q": [
+        "Q164",
+        "Q152"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D152",
+      "question": "What does one do in a mouse hole, and what is one go?",
+      "choice": "Three rooms, each shut by a thing in the wrong size; what a room took can be fetched back from behind. One go = all six within 20 minutes of each other",
+      "why": "As built in tasks Kinds/Hole",
+      "pillar": "who",
+      "options": [
+        "one stock of lamps for all six",
+        "20 minutes"
+      ],
+      "kills": "'your lights are your lamps'",
+      "q": [
+        "Q160",
+        "Q149"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D153",
+      "question": "When do the second and third flag go up?",
+      "choice": "set_flags: thirteen kinds, each with its seconds and its own bump",
+      "why": "As built in tasks Config and Flags",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q153"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D154",
+      "question": "What does one do under each cap and at each wonder?",
+      "choice": "Every one of the 62 rows says act, bodies, done; set_wonders has the nine. It is the wonder of the week: each land has its day, open lands fill in, one every evening",
+      "why": "As built in caps, tasks, the lands and content/Wonders; six wonders come with their lands",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q148",
+        "Q150"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D155",
+      "question": "What do a second friend, an egg and a second guest give?",
+      "choice": "A second friend: a worker, a parent, a swap, a missing look. Eggs come only from pairs, ways, one lost egg a day of the land and one a Hill a day. A guest she walks to herself pays in full",
+      "why": "As built in hold, nests and wild",
+      "pillar": "kind",
+      "options": [
+        "never a second friend",
+        "as built"
+      ],
+      "kills": "eggs for any activity in the simulation are only an estimate",
+      "q": [
+        "Q147",
+        "Q143",
+        "Q144"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D156",
+      "question": "What does the light on her shoulder show, and what are today and this week?",
+      "choice": "A fixed order of twelve, in roam's rule 20; today the cap until she has been there, then nothing until sunrise; the Hill marks itself by its stones and ears. Silver is a record, never the goal the light shows",
+      "why": "As built in story/shared/Pull; D38 is kept in this form",
+      "pillar": "who",
+      "options": [
+        "silver as goal",
+        "silver as record"
+      ],
+      "kills": "",
+      "q": [
+        "Q151",
+        "Q139",
+        "Q156"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D157",
+      "question": "When do the first cap and the first blanket come?",
+      "choice": "The cap two minutes after the house, minute 13; the first blanket has no knots from the first evening on and opens when she rides by, about minute 17",
+      "why": "As built in content/Firsts and wild Blankets; the simulation had them there already",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "25 and 30 minutes in the beats",
+      "q": [
+        "Q165"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D158",
+      "question": "Who works, and which lights does the home use?",
+      "choice": "The worker leaves the three and comes back at a tap on the paw. Four lights when the cottage stands. The home's lights first, only the rest is lent by the hand",
+      "why": "As built in work, home and big",
+      "pillar": "who",
+      "options": [
+        "a shadow copy works",
+        "the friend itself stays"
+      ],
+      "kills": "",
+      "q": [
+        "Q161",
+        "Q163",
+        "Q167"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D159",
+      "question": "What does a step wait for, and what are stars for before it?",
+      "choice": "For stars and units only, the units in equal parts of each open land, drawn as stripes on the giant's sign. The press sells only out of what lies above the step's price. From minute 10: second workplace 150, copy 40, or save",
+      "why": "As built in home Rules.share and work Press; the stripes on the sign are new",
+      "pillar": "kind",
+      "options": [
+        "day lock",
+        "no lock"
+      ],
+      "kills": "'a day's play later' of D96 as a lock",
+      "q": [
+        "Q142",
+        "Q157",
+        "Q166"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D160",
+      "question": "How are noses touched and what wants the light?",
+      "choice": "Ride up, stand still a second, look at each other: no button. Three lights become house and horse, seven the hill, and the light on her shoulder flies to a place that needs that",
+      "why": "As built in mount Noses",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q168"
+      ],
+      "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }

@@ -47,12 +47,12 @@
         {
           "when": "the monsters of two players touch noses",
           "then": "both have one light more for a while: three lights become a house AND a horse, twelve become thirteen, which nobody has alone",
-          "numbers": "+1 for 90 seconds; each pair once a day of the land (24 minutes), two such lights at most. Both stand still and look at each other. The first of the three at every camp fire does it too, so an empty server has it as well: Toon's fire lies on the way between minute 13 and 19 of the first evening, when the light on her shoulder shows her the nearest other rider or, if there is none, that fire. With one light too few for the hill the first at the fire stretches its neck when she rides by."
+          "numbers": "+1 for 90 seconds; each pair once a day of the land (24 minutes), two such lights at most. No button: ride up so that they almost touch, both stand still for a second and look at each other. The first of the three at every camp fire does it too, so an empty server has it as well: Toon's fire lies on the way between minute 13 and 19 of the first evening, when the light on her shoulder shows her the nearest other rider or, if there is none, that fire. What wants it: with three lights it makes a house AND a horse at the same time, with seven the hill; the light on her shoulder then flies to the nearest place that needs just that. With one light too few for the hill the first at the fire stretches its neck when she rides by."
         },
         {
           "when": "the player holds borrowed Big",
           "then": "the light on her shoulder points at the nearest thing that needs exactly that body",
-          "numbers": "90 seconds, one thing at a time. Beside it nothing is ever marked but two: the cap over the land (today), and the folded land with the blanket that has the fewest knots (this week)."
+          "numbers": "90 seconds, one thing at a time. Beside it nothing is ever marked but two. Today: the cap over the land, gone from the map once she has been under it and back with the next sunrise; between two caps there is no mark, only the light. This week, from the eye on: the blanket when it has two knots or fewer, else the hem of the next folded land. A land's own Hill is marked by itself: with ten hearts its stones breathe light and its ears go up."
         },
         {
           "when": "somebody holds a light for a hill that is not his",
@@ -169,19 +169,19 @@
           "numbers": "0 exceptions."
         },
         {
-          "when": "one of a land's twenty pieces is done for the first time",
+          "when": "one of a land's pieces is done for the first time",
           "then": "a little picture is sewn on its patch and its hearts fill; doing it again gives none",
-          "numbers": "eleven hearts are there, ten are enough: what the Baron did here 1 1/2, three small wrong things 1/2 each, three champions 1 each, four families 1/4 each, six mouse holes 1/6 each, one helped Hill 1, its own game 1, the picture of its whole shape 1. At 2 a bed for giants and the first champion, 4 the second, 6 the third and the weather, 8 the footprint, 10 the chord."
+          "numbers": "Each land has a patch of its own, all open lands are sewn at the same time, each piece counts once, and the one number is the whole hearts of THIS land, 0 to 10: the flowers on the giant's back there. Fourteen hearts lie about, ten are enough, any four may be left out: what the Baron did here 1 1/2, three wrong things 1/2 each, three champions 1 each, its four families 1/4 each, six mouse holes 1/6 each, one helped Hill of this land 1, its own game 1, the picture of its whole shape 1, somebody won under a great weather in a look new to her book 1/4 (eight times), the first dream of a real day 1/4 (four times). At 2 a bed for giants and the first champion, 4 the second, 6 the third and the weather, 8 the footprint, 10 the chord and the silver. Hearts of a family are another thing and count here only as 'has come'."
         },
         {
-          "when": "a land has given its light",
+          "when": "a patch has ten hearts",
           "then": "its patch is sewn a second time, in silver",
-          "numbers": "ten goals a land, 90 in all: 12, 24 and 36 families in its material, its three champions under a turned rule, its wonder of the week, somebody born there in its weather, its Hill called and ridden, all six holes in one go."
+          "numbers": "ten goals a land, 90 in all, open from the tenth heart on, in the first release too: 12, 24 and 36 families in its material, its three champions under a turned rule, its wonder, somebody born there in its weather, its Hill called and ridden, all six holes in one go. One go = the six finished within 20 minutes of each other: nothing breaks a run and nothing is lost, of a slow round only the oldest hole has to be ridden again. What helps: the round trip, the hole that leads through as a short cut, one light on you and two for the rooms. Silver is a record on the patch: the light on her shoulder never points at it."
         },
         {
           "when": "the clock of all servers says so",
           "then": "a great weather lies over one land, a family of a folded land comes out from under its blanket, a camp smokes",
-          "numbers": "ten weathers. Nine families of Foil Fair, Film City and the Moon creep out early, one every second own day of the player: day 1, 3, 5 ... 17. A guest stays three days in a land, then walks on to the next and is made of that one's stuff: eighteen walk at a time, nine of the open lands and up to nine that crept out, six of them move every morning. Who is not due yet lies beside the way under a blanket of cloud wool with as many knots as days are left. Painted Forest, Fluff Peaks and Clay Canyon keep their families to themselves: four faces nobody has seen, each. From fire to fire: when a camp's team has lost, the next one sits down at the same fire, a little stronger every third time; stars and the jar only for the first of a real day; the longest row is the length of the player's scarf, one hand a fire, fifty at most."
+          "numbers": "ten weathers. Nine families of Foil Fair, Film City and the Moon creep out early, one every second own day of the player: day 1, 3, 5 ... 17 (day 1 is the day she begins, so the first has no knots left on the first evening). A guest stays three days in a land, then walks on to the next and is made of that one's stuff: eighteen walk at a time, nine of the open lands and up to nine that crept out, six of them move every morning. Who is not due yet lies beside the way under a blanket of cloud wool with as many knots as days are left. Painted Forest, Fluff Peaks and Clay Canyon keep their families to themselves: four faces nobody has seen, each. From fire to fire: when a camp's team has lost, the next one sits down at the same fire, a little stronger every third time; stars and the jar only for the first of a real day; the longest row is the length of the player's scarf, one hand a fire, fifty at most."
         },
         {
           "when": "a monster as big as a hill with its rider reaches a cloud",
@@ -196,7 +196,7 @@
         {
           "when": "a mouse hole is ridden through",
           "then": "a rare thing or somebody hidden comes out",
-          "numbers": "90 stars, once a day of the land each, for ever; once a day of the land a lost egg lies in one of the six."
+          "numbers": "In as a kitten. Three rooms of 40 x 26 studs, each shut by one thing in the wrong size: a stuck carrot or a sleeping mole (slide it small, its light is yours) or a mushroom lamp or the ants' crumb (slide a light into it). With one light it always goes, because what a room took can be fetched back from behind it; with three she need not turn round: that is the choice. Too large is a bump; three minutes without doing anything and she stands outside. Six holes a land in four homes (mole, mouse, worm, whoever takes the socks); one of them leads through the giant instead, a tunnel whose walls lean in with every breath: wait in the hollows, run when they part, 128 studs to the other end. 90 stars and 6 units, once a day of the land each, for ever; once a day of the land a lost egg lies in one of the six."
         },
         {
           "when": "a monster jumps on the high end of a seesaw at a seam",
@@ -211,12 +211,12 @@
         {
           "when": "the sun rises over the lands, or she leaves her ranch for the first time on a new real day",
           "then": "one cap flies up and hangs like a kite over somebody she has never met; who lies under it wakes when she comes",
-          "numbers": "a sunrise every 24 minutes, one cap at a time, it waits as long as it likes. The first cap of a real day is the cap of the next sunrise, brought forward, not one more: a quarter of an hour a day has one, an hour has two, three hours have seven or eight. What opens by the calendar (night, dusk giant, dream, cup) goes first on its day. 62 rows: the 51 of content/Firsts.luau, all built, and eleven ways to a friend that have a row of their own (braggart, twin egg, missing note, cloud with two ears, shadow, one lamp too many, one player too many, yawn, stranger in the photo, on your back, two who swap homes), each from the hour in WAYS.md 5. Fifteen kinds of play sleep until their cap; boo, look-out, mouse hole, bridge, cork, hat thief, copy and pudding are awake from the start, everything else is awake and only shown. What she has done before costs no cap. Stamping beside a sleeper as a house wakes it instead of the one of the next sunrise. The cap stays on her washing line."
+          "numbers": "a sunrise every 24 minutes, one cap at a time, it waits as long as it likes. The very first flies two minutes after her house stands, minute 13. The first cap of a real day is the cap of the next sunrise, brought forward, not one more: a quarter of an hour a day has one, an hour has two, three hours have seven or eight. What opens by the calendar (night, dusk giant, dream, cup) goes first on its day. 62 rows, all in content/Firsts.luau, and what one does under each stands in set_firsts: 51 things to do and eleven ways to a friend that have a row of their own (braggart, twin egg, missing note, cloud with two ears, shadow, one lamp too many, one player too many, yawn, stranger in the photo, on your back, two who swap homes), each from the hour in WAYS.md 5. Fifteen kinds of play sleep until their cap; boo, look-out, mouse hole, bridge, cork, hat thief, copy and pudding are awake from the start, everything else is awake and only shown. What she has done before costs no cap. Stamping beside a sleeper as a house wakes it instead of the one of the next sunrise. The cap stays on her washing line."
         },
         {
           "when": "a place with a clock or a score is played",
           "then": "a flag goes up on its line, for her alone, and stays",
-          "numbers": "three flags: done; well done; without one bump. Race, dash, sumo, herd, seek, copy, scales, trail. No stars for flags. A quicker friend's flag hangs beside it. Every place pays once a day of the land; what was not used is not saved up."
+          "numbers": "three flags: done; as quick as the time in set_flags; without one bump, and set_flags names the bump of each kind. Thirteen kinds have a line. The clock starts with the first step within 45 studs. No stars for flags. A quicker friend's flag hangs beside it. Every place pays once a day of the land; what was not used is not saved up."
         },
         {
           "when": "something does not fit any more: treats, eggs, dew, jars",
@@ -236,7 +236,7 @@
         {
           "when": "she has just finished something",
           "then": "the next thing to do is near",
-          "numbers": "never more than 350 studs to it, six seconds on a horse, and never a third one in a row that asks the same of the hands. The light on her shoulder shows the next heart of the land first; a guest it shows once a day, a second one only after a heart was sewn that day (she may walk to any of them all the same). The gong is told 60 to 65 seconds before: every sleeping Hill pricks its ears, the Gong Stone of each land trembles, and a pillar of light stands over the one that wakes. On the first evening somebody wild is awake at every hour: by day staticats at (-385, 110), by night inklets on the roofs of Washing Street (-330, -300), between midnight and dawn yetikits and mossbuns."
+          "numbers": "The light on her shoulder flies to the first of these that there is: a Hill that is awake within 1,500 studs; the thing that needs the body she has borrowed; the cap; on the first evening the next step of the story; what waits at home (an egg that knocks, a finished work, a present); the three stones, once the land has ten hearts; a land that has just unfolded; a family that lights one of the giant's last three lamps; what the Baron did here; the nearest champion who takes her seriously; the footprint; the nearest place that still has a heart of this land. If the land has none left: over the nearest border to one that has. Are all open lands sewn, the nearest place that is awake for her. Never more than 350 studs to a next thing, six seconds on a horse, and never a third one in a row that asks the same of the hands. A guest it shows once a day, a second one only after a heart was sewn that day; whoever walks to one by herself plays, wins hearts and is paid in full all the same. The gong is told 60 to 65 seconds before: every sleeping Hill pricks its ears, the Gong Stone of each land trembles, and a pillar of light stands over the one that wakes. On the first evening somebody wild is awake at every hour: by day staticats at (-385, 110), by night inklets on the roofs of Washing Street (-330, -300), between midnight and dawn yetikits and mossbuns."
         }
       ],
       "decisions": [
@@ -312,8 +312,8 @@
       "rules": [
         {
           "when": "a beat begins",
-          "then": "the wild one pops into another body it can still hold; it may never stay what it was, and neither may you",
-          "numbers": "shown 0.5 s after the last clash in hour one, up to 1.4 s after it later; the smaller its largest body, the quicker: 2.4, 2.2, 2.0, 1.8 s."
+          "then": "the wild one pops into another body it can still hold; whoever has two bodies or more left may not stay what he was",
+          "numbers": "shown 0.5 s after the last clash in hour one, up to 1.4 s after it later; the smaller its largest body, the quicker: 2.4, 2.2, 2.0, 1.8 s. A wild one with one body left stays a kitten on every beat; you still have to change on every beat, so you win with the horse and get through the beat between as well as you can (kitten against kitten: the tap decides). After a tie nobody has to change."
         },
         {
           "when": "the beat closes",
@@ -328,12 +328,12 @@
         {
           "when": "a side is hit",
           "then": "it gets a star; a wild one with two stars pops one body smaller and its lights are yours on loan",
-          "numbers": "2 stars a body, old ones 3; house to horse 2 lights, horse to kitten 1, hill to house 5. As a kitten with two stars it sits down. Yours sits down after 3 stars and the next of three jumps in."
+          "numbers": "2 stars a body, old ones 3; house to horse 2 lights, horse to kitten 1, hill to house 5. One that was popped down to a kitten sits down after ONE more star, one that came as a kitten after two. So: kitten 2 stars, horse 2 and 1, house 2, 2 and 1. Yours sits down after 3 stars and the next of three jumps in."
         },
         {
           "when": "a side has few lights",
           "then": "it has few bodies",
-          "numbers": "1 light: two bodies, so it can only alternate; 3 lights: three; 8: four. Largest body = what the lights allow, nothing else."
+          "numbers": "A wild one's lights are the size it walks about in, one can see it: kitten 0, horse 1, house 3, old hill 8; so one, two, three, four bodies. Yours: 1 light two bodies, 3 lights three, 8 four. Until she has three lights only kittens bow to her, larger ones come with her own. Largest body = what the lights allow, nothing else."
         },
         {
           "when": "a monster has been in the ring for three beats",
@@ -353,7 +353,7 @@
         {
           "when": "a player fights at a rival's camp",
           "then": "he meets the real team of another player, which chooses as that player does, and after it the next one, on and on until he loses or gets up",
-          "numbers": "habits are counted in 17 situations; 75 to 100 s, 150 stars; the winner gets a jar of the weather the rival's scarf shows, and three wins sew a ribbon."
+          "numbers": "Three against three, 3 stars each; their largest body is hers, by her own lights. After every third win in a row they may be one body larger (hill at most) and come from a stronger shelf; from six wins on they swap out whoever is tired. Losing or riding 60 studs away ends the row, nothing else. Habits are counted in 17 situations; 75 to 100 s; 150 stars and the jar of the rival's weather only for the first win of a real day, and three wins sew a ribbon."
         },
         {
           "when": "a champion has been beaten",
@@ -363,12 +363,22 @@
         {
           "when": "a wild monster pops one body smaller by a hit in the body it loves",
           "then": "a heart flies to the player together with its Big; with all its hearts it jumps into the player's hands by itself",
-          "numbers": "horse 1 heart, house 2, old hill 3, wild kitten none. Trust 1 for the win and 1 for each heart, 3 at most. The favourite belongs to the family (kitten: tickled, horse: leapt over, house: bumped, hill: sat on), each land has one of each. Who only reads gets 0 to 1 of a house's two, who plans one beat ahead 1.4 to 1.9."
+          "numbers": "horse 1 heart, house 2, old hill 3, wild kitten none. With the hearts for holding and giving back (friends) never more than 3 a meeting. The favourite belongs to the family (kitten: tickled, horse: leapt over, house: bumped, hill: sat on), each land has one of each. Who only reads gets 0 to 1 of a house's two, who plans one beat ahead 1.4 to 1.9."
         },
         {
           "when": "one player asks another for a duel or a swap",
           "then": "one question at a time stands on the screen",
           "numbers": "waved off or not answered: that person cannot ask again for 10 minutes. None during the first evening, a film, a night, a dream or while the hammer is out. A switch: everybody, friends, nobody. Hide on the wheel of the eight signs works in both directions."
+        },
+        {
+          "when": "a wild one puts its chest down and its rump up at her",
+          "then": "it wants to play: a tap on it, within 46 studs, begins the fight",
+          "numbers": "Nothing else begins one, never a touch or a chase. Who does not tap rides on, and it trots off. The same one gives hearts again after a day of the land (24 minutes)."
+        },
+        {
+          "when": "a wild one has two bodies or more",
+          "then": "it has a habit of its material, so the answer is a look and not a rhythm",
+          "numbers": "nine: ink sulks (hit, it comes back as large as it can, else one smaller), jelly climbs stairs, clay is careful, plush copies you, foil jumps from giant to kitten, paint answers your last body, film repeats its song, fluff hides, moon dreams. Four families of a land love four different bodies. From the third land on, and old hills always, it uses its power once. In her first ten fights the beat waits up to 1 s for her thumb."
         }
       ],
       "decisions": [
@@ -442,12 +452,12 @@
         {
           "when": "a beaten wild one is held in its family's way, gets its Big back, or gets its favourite treat",
           "then": "the whole family trusts the player more",
-          "numbers": "+1 heart each, so 1 to 3 at a meeting; once a day for each single monster. Hearts belong to one family and are never shared: a guest is won in its own meetings."
+          "numbers": "Three hearts a meeting at most, whichever come first: 1 for holding it (any touch), 1 for each time it popped down by a hit in the body it loves (a horse 1, a house 2, an old hill 3), 1 for giving its Big back, 1 for its favourite treat. Each single wild one gives hearts once a day of the land (24 minutes). Hearts are kept for each family by itself, there is no common purse: a Staticat fills Staticat, a guest is won in its own meetings."
         },
         {
           "when": "a family's hearts are full",
           "then": "this one comes along, certain, and every later one needs a single right holding",
-          "numbers": "by rarity: common families need 3 hearts, shy ones 5, legends 8; the first friend of minute one comes with the story."
+          "numbers": "by rarity, everywhere the same: 18 common families 3, 9 shy ones 5, 9 legends 8. So a common one can join at its first meeting. The first friend of minute one comes with the story. Every later one of a family that trusts her joins after one holding with its Big given back, as one more friend (400 at most): no new page, no light for the home, no heart. It can work, be the second parent of an egg, be swapped, and in a weather her book lacks it fills that look (eleven a page)."
         },
         {
           "when": "the team does a kind of thing for the first time",
@@ -462,7 +472,7 @@
         {
           "when": "a way ends",
           "then": "it brings each of its families once; for a family that is known already it brings that family's egg, in the weather of the moment",
-          "numbers": "at most one a real day; where the egg opens is up to the player."
+          "numbers": "at most one a real day; where the egg opens is up to the player. An egg always has something new to give: the first parent gives the family, the second the coat, the land in which it opens the material; it knocks twice where a page is still missing."
         },
         {
           "when": "something is left out there: a print that fills, a bowl, a nest",
@@ -577,12 +587,12 @@
         {
           "when": "a new family moves in or the home grows a step",
           "then": "the home has more lights of its own",
-          "numbers": "1 for each family that lives here (36 at most, not for each friend; the nine early guests count from the day they are won) + 2 a step: 8 on the first evening, 12 at hour 2, 56 at the end. Things, workers and the giant cost 0, 1, 3 or 8 of them; at most three things as large as hills."
+          "numbers": "1 for each family that lives here (36 at most, not for each friend; the nine early guests count from the day they are won) + 2 a step: 4 when the cottage stands (Mama's family, the budling's, and 2 for step 1), 8 at the end of the first evening, 12 at hour 2, 56 at the end. Things, workers and the giant cost 0, 1, 3 or 8 of them; at most three things as large as hills."
         },
         {
           "when": "a thing changes size",
           "then": "it does something else, measured against whoever comes: one smaller is for the hand, the same size plays along, one larger is to get into, two larger is a place",
-          "numbers": "22 verbs, 121 finished pieces, and 12 kinds of things in each land (they have the golden rim; everything else is scenery and has none). A thing may also drink from the owner's or an invited friend's hand, for 90 seconds; from anybody's when a visitor wishes for it in that size."
+          "numbers": "22 verbs, 121 finished pieces, and 12 kinds of things in each land (they have the golden rim; everything else is scenery and has none). On a ranch the slide takes the lights of the home first; only what those cannot pay comes out of the owner's or an invited friend's hand, as a loan for 90 seconds; from anybody's when a visitor wishes for it in that size."
         },
         {
           "when": "a thing falls, rolls, rings, shines, blows or spills",
@@ -592,12 +602,12 @@
         {
           "when": "the player rides a friend to a workplace and does its work once",
           "then": "the friend makes one work each time, online and away, and how big it is decides WHICH",
-          "numbers": "12 places x 4 sizes = 48 works. The first time: a tap on the prompt over the mill, both blow, the sail turns, and the first small work hangs on the line after 20 seconds, while she still looks; an empty crate is no hurdle, the worker runs to the meadow and picks for itself, which takes twice as long. After that: kitten 20 minutes, horse 40, house 3 hours, hill 8; 1, 3, 8, 20 armfuls from the crates, which fill 1, 2, 5, 12 an hour and begin empty. Four notes, a quarter quicker each. The finished work waits and is taken whenever she comes by, and the place begins again; only the dark shape against the sunrise belongs to the first homecoming of a real day; a great one keeps its worker's lights until it is used."
+          "numbers": "12 places x 4 sizes = 48 works. The first time: a tap on the prompt over the mill, both blow, the sail turns, and the first small work hangs on the line after 20 seconds, while she still looks; an empty crate is no hurdle, the worker runs to the meadow and picks for itself, which takes twice as long. Who works stays at home: it leaves the three, the next one steps up, and a tap on the paw over the place brings it back to the end of the row at any time; whoever has only one friend loses it to the mill when she leaves, not before. Step 1 has two places: the mill stands there, the second she chooses (garden or oven, 150 stars). After that: kitten 20 minutes, horse 40, house 3 hours, hill 8; 1, 3, 8, 20 armfuls from the crates, which fill 1, 2, 5, 12 an hour and begin empty. Four notes, a quarter quicker each. The finished work waits and is taken whenever she comes by, and the place begins again; only the dark shape against the sunrise belongs to the first homecoming of a real day; a great one keeps its worker's lights until it is used."
         },
         {
           "when": "a step is built",
           "then": "it takes stars and units, spread over the kinds of the lands that are open; the sum always stays",
-          "numbers": "steps 2 to 10: 300, 900, 2,000, 4,000, 7,000, 11,000, 16,000, 24,000, 36,000 stars and 20, 60, 120, 200, 325, 480, 700, 1,000, 1,530 units (4,435 in all), no stones to carry. How: a prompt with a house over his eye beside the gate, only when she can pay; one tap. Step 2 waits until she comes home from her first Hollow (minute 36): she pays with the gong's 500 stars, and the lid stays shut, because the eye opens for the first time at 43:00. From step 3 on the press sells a stone, three units, for 300 stars, one price, thirty a real day. Each step brings something to look at, drawn on the giant's sign before she pays: 3 the bell and a light of his own, 4 rooms, 5 the first shop moves in, 6 the hem, 7 a light and the letterbox, 8 the flag for the parade, 9 a light, 10 a little one on his back."
+          "numbers": "steps 2 to 10: 300, 900, 2,000, 4,000, 7,000, 11,000, 16,000, 24,000, 36,000 stars and 20, 60, 120, 200, 325, 480, 700, 1,000, 1,530 units (4,435 in all), no stones to carry. The giant's sign draws the sum as one pile with a stripe for each open land, the same amount of each, and says which stripe is short. How: a prompt with a house over his eye beside the gate, only when she can pay; one tap. Step 2 waits until she comes home from her first Hollow (minute 36): she pays with the gong's 500 stars, and the lid stays shut, because the eye opens for the first time at 43:00. From step 3 on the press sells a stone, three units, for 300 stars, one price, thirty a real day, but only out of what lies above the price of the next step: is there less, the worker holds the stones back and points at the giant's eye. Each step brings something to look at, drawn on the giant's sign before she pays: 3 the bell and a light of his own, 4 rooms, 5 the first shop moves in, 6 the hem, 7 a light and the letterbox, 8 the flag for the parade, 9 a light, 10 a little one on his back."
         },
         {
           "when": "the player rings the dinner bell, which hangs from step 3 on",
@@ -607,7 +617,7 @@
         {
           "when": "the giant has seen a Hill get up and the home has eight lights for him",
           "then": "it stands up with everything on its back and carries the ranch to a bed in another land; when it lies down each thing gets back the size it had",
-          "numbers": "The eight lights are lamps on his collar, dark ones and burning ones, so one can count. He opens an eye (minute 43), and at the next Hill after the eighth lamp burns he gets up; no other waiting time. First the walk, then step 3 with a light of his own; step 4 is a day's play later. A walk takes 40 seconds to 5.5 minutes along the seams, or happens asleep while the player is away. Four beds a land, nine patches."
+          "numbers": "The eight lights are lamps on his collar, dark ones and burning ones, so one can count. He opens an eye (minute 43), and at the next Hill after the eighth lamp burns he gets up; no other waiting time. First the walk, then step 3 with a light of his own; from step 4 on nothing waits but stars and units (a day's play is what they take, not a lock). A walk takes 40 seconds to 5.5 minutes along the seams, or happens asleep while the player is away. Four beds a land, nine patches."
         },
         {
           "when": "six hours of real time have passed",
@@ -637,7 +647,7 @@
         {
           "when": "the home is finished or waits for units",
           "then": "stars have five places to go, none of them needed",
-          "numbers": "workplaces 100 to 600, each its own price; copies of a thing 40; one garment a week 1,000, from the first day; a stone at the press 300, thirty a day; a stitch in the hem of the next folded land 500, forty a day from step 6 on: 20,000 a day, more than twice what the busiest player earned on the best day of the simulation (8,900). The press and the hem keep the price of the next step in the purse. After the last land the same cloth is the great patch of the month."
+          "numbers": "workplaces 100 to 600, each its own price; copies of a thing 40; one garment a week 1,000, from the first day; a stone at the press 300, thirty a day; a stitch in the hem of the next folded land 500, forty a day from step 6 on: 20,000 a day, more than twice what the busiest player earned on the best day of the simulation (8,900). The press and the hem keep the price of the next step in the purse. Between minute 10 and 36 there is a choice already: the second workplace (150), a copy (40), or 300 kept for the lid whose sign she has seen. After the last land the same cloth is the great patch of the month."
         }
       ],
       "decisions": [
@@ -851,27 +861,27 @@
         {
           "when": "twenty minutes have passed since the last one",
           "then": "one of 27 Hills wakes; the horizon shakes, birds rise and a pillar of light stands there for all",
-          "numbers": "5 minutes awake, then the Hollow is open for 10. Three Hills in each land."
+          "numbers": "It turns only through the Hills of open lands: nine in the first release, three each in Toon, Plush and Jelly; land by land, never the same land twice in a row, and one that is new to a third of the players there comes first. It lies awake 4 minutes for one player, 9 1/2 at the very most, then the Hollow is open for 10. A dusk giant or a wonder that is due waits for it, and it for them. The first one of a player is asked for when she has three friends and has played 15 minutes; who missed it has the next after 10 minutes."
         },
         {
           "when": "it lies awake (phase 1)",
-          "then": "ear, back, belly and paw itch at the same time, each for another size",
-          "numbers": "the gong, 14 seconds until it lies there and itches: whoever rides 16 to 22 seconds comes when the first place already wriggles. one body for each four players who held an itch or pulled in the last 20 seconds, one at least, for 10 s; less at once when somebody leaves, never the others on the server. Alone, one after the other."
+          "then": "it itches, and each place wants another size: kitten, horse, house",
+          "numbers": "14 seconds until it lies there. One itch at a time for one player, two for two, three for three or four, four from five on, counted by who held an itch or pulled in the last 20 seconds; about 22 s of work each, less with more hands. Nobody alone is ever asked for a hill: the fourth itch, eight lights together, comes only when five help and eight lights are near. With one light she does the kitten's and the horse's, the house's passes by itself. A friend set down scratches where it stands, so with three lights and two friends out she chooses who does what."
         },
         {
           "when": "it laughs (phase 2, 3, 4)",
           "then": "all pull ribbons of light out of it: it pops to a house that storms about, to a horse that must be ridden after, to a kitten that only horses catch",
-          "numbers": "60 to 75 s a phase; it holds 8 lights and 2 more for each helper. What is pulled hangs in the air; after the last pull everybody who helped has a round of eight lights for 90 s, not a loan. Then they go back to it."
+          "numbers": "It laughs up to 20 s (alone 5 s of pulling are enough), storms as a house up to 75 (stand in its way as a house: two bumps, three from 4 players on, four from 10), gallops as a horse up to 80 (ride beside it within 30 studs for 13 s), hides as a kitten up to 75 (find it twice, as a kitten or a horse, from 13 studs). Every phase ends by itself, so no missing size and no slow thumb can stop it, nothing stays unfinished and who helped once is paid. It holds 8 lights and 2 more for each helper; after the last pull everybody who helped has a round of eight lights for 90 s, not a loan. Then they go back to it."
         },
         {
           "when": "somebody helped once or more",
-          "then": "he may enter the Hollow, gets the Hill's cub with full hearts and an old thing",
-          "numbers": "500 stars for the first gong of a real day, then 150; one heart, once a land. The three Hills of a land have its common, its uncommon and its rare family as cubs; who has that page gets what the rule of the ways brings next."
+          "then": "he may enter the Hollow, meets the Hill's cub with full hearts, and an old thing is his",
+          "numbers": "500 stars for the first gong of a real day, then 150; one heart for the land the Hill lies in, once. The cub is of this Hill's own family: while its page is missing it comes along, certain. Has she the page, it comes once more in the weather of its Hill and fills that look. Has she both, it plays with her in the Hollow and stays with its mother. Hands full: it waits, three at most. Under each Hill lies one lost egg a real day."
         },
         {
           "when": "a player has helped at a gong",
           "then": "he knows how a Hill is called; with enough hearts of a land its own chord sounds",
-          "numbers": "Ten hearts of eleven, in every land, Bolster too. The chord: stand as a kitten, a horse and a house on its three stones, before the first has faded. Called: 1 to 6 players, 6 to 8 minutes, 600 stars, the first time in each land +1 for the own pool. Any Hill that gets up wakes something at home as well: the giant under the ranch has watched and wants to get up too."
+          "numbers": "Ten hearts of fourteen, in every land, Bolster too. The chord: three stones before its nose, 6, 15 and 34 studs wide, 30 to 48 studs apart, one each for a kitten, a horse and a house that somebody RIDES. A stone shines 40 seconds and blinks for the last six, so alone she changes twice and has time; nothing is lost by a miss. Hearts that are missing are stones that stay dumb. Called: 1 to 6 players, itches a fifth quicker, 4 to 8 minutes, 600 stars, the first time in each land +1 for the own pool. If another one is awake, a Hollow open or a wonder due, it pricks its ears and comes after that. A gong that is due within 12 minutes is this one. Any Hill that gets up wakes something at home as well: the giant under the ranch has watched and wants to get up too."
         },
         {
           "when": "everybody gives the Big back",
@@ -963,7 +973,7 @@
         {
           "when": "two friends who share three pictures have both lived something new since their last egg",
           "then": "they lay an egg",
-          "numbers": "no clock and no nest that rests; up to 9 eggs wait at home, a full nest lays none."
+          "numbers": "Both walk in her team, share three pictures, and she has four lights of her own: then the cradle at home shows a heart, a touch, and the egg lies there; no clock and no nest that rests, but the same two lay again only when each has lived something new. Other eggs: a way whose family she has, one lost egg a day of the land in one of a land's six holes, one a real day under each Hill. Nothing else gives eggs, and never by chance. Up to 9 wait at home, a full nest lays none (a stitch); the one on her back and one that hops after her do not count."
         },
         {
           "when": "an egg on the back wants to see something",
@@ -978,7 +988,7 @@
         {
           "when": "an egg has been warmed",
           "then": "it opens as a kitten of one parent's family with a coat of both",
-          "numbers": "40, 60 or 80 minutes of play (common, shy, legend) with the egg on your back in one land, half of that with all three wishes; at home one egg a real day in 40 units of a land; beds: 1, and one more at steps 3, 6 and 9."
+          "numbers": "40, 60 or 80 minutes of play (common, shy, legend) with the egg on your back in one land, half of that with all three wishes; at home one egg a real night in 40 units of a land; beds: 1, and one more at steps 3, 6 and 9."
         },
         {
           "when": "it knocks and the player taps it",
@@ -1086,7 +1096,7 @@
       ],
       "period": "80 to 150 minutes for a land, nine times",
       "feedback": "positive",
-      "brake": "Each land gives its light once: after the ninth there is no more. It cannot stall: eleven hearts are there and ten are enough."
+      "brake": "Each land gives its light once: after the ninth there is no more. It cannot stall: fourteen hearts are there and ten are enough."
     },
     {
       "id": "evening",

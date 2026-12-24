@@ -50,7 +50,7 @@
       "what": "The nine lands of the Patchwork",
       "system": "roam",
       "count": 9,
-      "rule": "1,300 x 1,300 studs, one law of movement, four floors with one family each, three baths, three Hills, three champions, one thing Baron Most left in the wrong size, one footprint smaller than the last.",
+      "rule": "1,300 x 1,300 studs, one law of movement, four floors with one family each, three baths, three Hills, three champions, one thing Baron Most left in the wrong size, one footprint smaller than the last. What the Baron did is saved step by step for each player: a gong, a logout or a lost light never takes a finished step; if borrowed lights fly home first, only the step in hand is done again. About 12 minutes, cut wherever she likes.",
       "rows": [
         {
           "n": 1,
@@ -61,7 +61,7 @@
           "the_hands": "change size",
           "law": "runs on over an edge for 2 s",
           "foreign_baths": "jelly, plush",
-          "wrong_size": "a village as small as crumbs: pour it up house by house",
+          "wrong_size": "the biggest underpants of all are tied over the village and it is as small as crumbs. Four ropes in any order: a kitten at the mole's knot, a kitten at the snail's, a horse pulls the third 70 studs, a house stands in the wind for the fourth; then their eight lights, as a hill to the mill within 90 s; then a small fight frees the stolen mochibun",
           "footprint": "a lake"
         },
         {
@@ -73,7 +73,7 @@
           "the_hands": "the beat: who taps in time flies",
           "law": "bounces back 70 %, never falls hard",
           "foreign_baths": "paint, clay",
-          "wrong_size": "a teacup in the road as big as a lake: empty it, bounce on the spoon",
+          "wrong_size": "a tub for a duck as big as a lake: a cherry into the plug hole (a house fits), the tub on her back without galloping, three cushions up to the duck's hat, make her small and pour eight lights: the sea unfolds. The steps go in any order",
           "footprint": "a tub"
         },
         {
@@ -97,7 +97,7 @@
           "the_hands": "pull, and hold on",
           "law": "climbs walls at 60 % speed",
           "foreign_baths": "ink, foil",
-          "wrong_size": "a button as big as a hill plugs the valley: unscrew it as four bodies",
+          "wrong_size": "a button as big as a hill plugs the valley: take the red thread and gallop, a kitten under three claps of the paw, fetch the needle, ride the star round six posts, pull it shut as a horse, a house, a hill",
           "footprint": "a puddle"
         },
         {
@@ -383,7 +383,7 @@
       "what": "The 36 families",
       "system": "friends",
       "count": 36,
-      "rule": "Four a land, one name for all four bodies, one on each floor; each power belongs to three; 18 common, 9 shy, 9 legends by hearts (3, 5, 8), never by strength; eight ways of being held, dealt in turn.",
+      "rule": "Four a land, one name for all four bodies, one on each floor; each power belongs to three; 18 common, 9 shy, 9 legends by hearts (3, 5, 8; kept for each family by itself), never by strength; eight ways of being held, dealt in turn.",
       "rows": [
         {
           "n": 1,
@@ -393,7 +393,7 @@
           "land": "Toon Meadows",
           "home_floor": "kitten",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "updraft",
           "hold": "rub"
         },
@@ -405,7 +405,7 @@
           "land": "Toon Meadows",
           "home_floor": "horse",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "bolt",
           "hold": "lift"
         },
@@ -417,7 +417,7 @@
           "land": "Toon Meadows",
           "home_floor": "house",
           "trust": "shy",
-          "hearts": 3,
+          "hearts": 5,
           "power": "copy",
           "hold": "hum"
         },
@@ -429,7 +429,7 @@
           "land": "Toon Meadows",
           "home_floor": "hill",
           "trust": "legend",
-          "hearts": 5,
+          "hearts": 8,
           "power": "comet",
           "hold": "scratch"
         },
@@ -441,7 +441,7 @@
           "land": "Jelly Lagoon",
           "home_floor": "kitten",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "bubble",
           "hold": "tickle"
         },
@@ -453,7 +453,7 @@
           "land": "Jelly Lagoon",
           "home_floor": "horse",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "float",
           "hold": "rub"
         },
@@ -465,7 +465,7 @@
           "land": "Jelly Lagoon",
           "home_floor": "house",
           "trust": "legend",
-          "hearts": 5,
+          "hearts": 8,
           "power": "blackhole",
           "hold": "lift"
         },
@@ -477,7 +477,7 @@
           "land": "Jelly Lagoon",
           "home_floor": "hill",
           "trust": "shy",
-          "hearts": 3,
+          "hearts": 5,
           "power": "bolt",
           "hold": "hum"
         },
@@ -489,7 +489,7 @@
           "land": "Clay Canyon",
           "home_floor": "kitten",
           "trust": "legend",
-          "hearts": 5,
+          "hearts": 8,
           "power": "comet",
           "hold": "rock"
         },
@@ -501,7 +501,7 @@
           "land": "Clay Canyon",
           "home_floor": "horse",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "lasso",
           "hold": "tickle"
         },
@@ -513,7 +513,7 @@
           "land": "Clay Canyon",
           "home_floor": "house",
           "trust": "shy",
-          "hearts": 3,
+          "hearts": 5,
           "power": "bubble",
           "hold": "rub"
         },
@@ -525,7 +525,7 @@
           "land": "Clay Canyon",
           "home_floor": "hill",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "slam",
           "hold": "lift"
         },
@@ -537,7 +537,7 @@
           "land": "Plush Hills",
           "home_floor": "kitten",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "cloud",
           "hold": "look"
         },
@@ -549,7 +549,7 @@
           "land": "Plush Hills",
           "home_floor": "horse",
           "trust": "legend",
-          "hearts": 5,
+          "hearts": 8,
           "power": "echo",
           "hold": "rock"
         },
@@ -561,7 +561,7 @@
           "land": "Plush Hills",
           "home_floor": "house",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "updraft",
           "hold": "tickle"
         },
@@ -573,7 +573,7 @@
           "land": "Plush Hills",
           "home_floor": "hill",
           "trust": "shy",
-          "hearts": 3,
+          "hearts": 5,
           "power": "bloom",
           "hold": "rub"
         },
@@ -585,7 +585,7 @@
           "land": "Foil Fair",
           "home_floor": "kitten",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "lasso",
           "hold": "still"
         },
@@ -597,7 +597,7 @@
           "land": "Foil Fair",
           "home_floor": "horse",
           "trust": "shy",
-          "hearts": 3,
+          "hearts": 5,
           "power": "cloud",
           "hold": "look"
         },
@@ -609,7 +609,7 @@
           "land": "Foil Fair",
           "home_floor": "house",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "blackhole",
           "hold": "rock"
         },
@@ -621,7 +621,7 @@
           "land": "Foil Fair",
           "home_floor": "hill",
           "trust": "legend",
-          "hearts": 5,
+          "hearts": 8,
           "power": "comet",
           "hold": "tickle"
         },
@@ -633,7 +633,7 @@
           "land": "Painted Forest",
           "home_floor": "kitten",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "float",
           "hold": "scratch"
         },
@@ -645,7 +645,7 @@
           "land": "Painted Forest",
           "home_floor": "horse",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "bloom",
           "hold": "still"
         },
@@ -657,7 +657,7 @@
           "land": "Painted Forest",
           "home_floor": "house",
           "trust": "legend",
-          "hearts": 5,
+          "hearts": 8,
           "power": "copy",
           "hold": "look"
         },
@@ -669,7 +669,7 @@
           "land": "Painted Forest",
           "home_floor": "hill",
           "trust": "shy",
-          "hearts": 3,
+          "hearts": 5,
           "power": "echo",
           "hold": "rock"
         },
@@ -681,7 +681,7 @@
           "land": "Film City",
           "home_floor": "kitten",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "echo",
           "hold": "hum"
         },
@@ -693,7 +693,7 @@
           "land": "Film City",
           "home_floor": "horse",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "bubble",
           "hold": "scratch"
         },
@@ -705,7 +705,7 @@
           "land": "Film City",
           "home_floor": "house",
           "trust": "legend",
-          "hearts": 5,
+          "hearts": 8,
           "power": "bolt",
           "hold": "still"
         },
@@ -717,7 +717,7 @@
           "land": "Film City",
           "home_floor": "hill",
           "trust": "shy",
-          "hearts": 3,
+          "hearts": 5,
           "power": "slam",
           "hold": "look"
         },
@@ -729,7 +729,7 @@
           "land": "Fluff Peaks",
           "home_floor": "kitten",
           "trust": "shy",
-          "hearts": 3,
+          "hearts": 5,
           "power": "cloud",
           "hold": "lift"
         },
@@ -741,7 +741,7 @@
           "land": "Fluff Peaks",
           "home_floor": "horse",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "updraft",
           "hold": "hum"
         },
@@ -753,7 +753,7 @@
           "land": "Fluff Peaks",
           "home_floor": "house",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "slam",
           "hold": "scratch"
         },
@@ -765,7 +765,7 @@
           "land": "Fluff Peaks",
           "home_floor": "hill",
           "trust": "legend",
-          "hearts": 5,
+          "hearts": 8,
           "power": "float",
           "hold": "still"
         },
@@ -777,7 +777,7 @@
           "land": "The Moon",
           "home_floor": "kitten",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "bloom",
           "hold": "rub"
         },
@@ -789,7 +789,7 @@
           "land": "The Moon",
           "home_floor": "horse",
           "trust": "common",
-          "hearts": 2,
+          "hearts": 3,
           "power": "blackhole",
           "hold": "lift"
         },
@@ -801,7 +801,7 @@
           "land": "The Moon",
           "home_floor": "house",
           "trust": "legend",
-          "hearts": 5,
+          "hearts": 8,
           "power": "copy",
           "hold": "hum"
         },
@@ -813,7 +813,7 @@
           "land": "The Moon",
           "home_floor": "hill",
           "trust": "shy",
-          "hearts": 3,
+          "hearts": 5,
           "power": "lasso",
           "hold": "scratch"
         }
@@ -1204,7 +1204,7 @@
         {
           "n": 2,
           "name": "Mouse hole",
-          "does": "Crawl in as a kitten; your lights are your lamps, and there are never enough.",
+          "does": "Crawl in as a kitten; three rooms, each shut by a thing in the wrong size: take its light or give it one, and fetch it back from behind.",
           "time": "45 to 90 s"
         },
         {
@@ -3679,35 +3679,113 @@
       "what": "The 27 Hills",
       "system": "hills",
       "count": 27,
-      "rule": "Three a land; same four phases, one thing only this one does, and as cubs the common, the uncommon and the rare family of the land.",
+      "rule": "Three a land; same four phases, one thing only this one does, its cub is of its own family. The nine of the first release are built; the other 18 come with their lands and the clock leaves folded lands out. One a land can be called.",
       "rows": [
         {
           "n": 1,
           "land": "Toon Meadows",
-          "hill": "the sausage dog",
-          "only": "so long that head and tail itch in two villages",
-          "cub": "one of Toon's three"
+          "hill": "Bolster",
+          "only": "so long that ear and nose itch in two villages; the storm goes once round the lake",
+          "cub": "staticat",
+          "weather": "golden",
+          "called": true,
+          "built": true
+        },
+        {
+          "n": 2,
+          "land": "Toon Meadows",
+          "hill": "Posy",
+          "only": "both soles itch as a pair: two kittens at once, or a friend set down on the other foot; hops from flower to flower, hides under tulips",
+          "cub": "budling",
+          "weather": "thunder",
+          "called": false,
+          "built": true
+        },
+        {
+          "n": 3,
+          "land": "Toon Meadows",
+          "hill": "Blot",
+          "only": "runs away as ink, its horse is a drawing, hides in its inkwell",
+          "cub": "inklet",
+          "weather": "rainbow",
+          "called": false,
+          "built": true
         },
         {
           "n": 4,
           "land": "Jelly Lagoon",
-          "hill": "the pudding that is an island",
-          "only": "everybody on its back bounces in one beat",
-          "cub": "one of the lagoon's three"
+          "hill": "Burble",
+          "only": "hops round the ring road; whoever is near bounces in its beat",
+          "cub": "bubblin",
+          "weather": "candy",
+          "called": true,
+          "built": true
+        },
+        {
+          "n": 5,
+          "land": "Jelly Lagoon",
+          "hill": "Aunt Pancake",
+          "only": "flies: its storm skims over the water, its trail is crumbs",
+          "cub": "tempestray",
+          "weather": "comet",
+          "called": false,
+          "built": true
+        },
+        {
+          "n": 6,
+          "land": "Jelly Lagoon",
+          "hill": "Lamplight",
+          "only": "drifts from lamp to lamp and hides in the one that is too bright",
+          "cub": "jellow",
+          "weather": "ember",
+          "called": false,
+          "built": true
+        },
+        {
+          "n": 10,
+          "land": "Plush Hills",
+          "hill": "Mizzle",
+          "only": "as a house it rains, as a horse it runs on a string, it hides under puddles; shakes itself: hold on",
+          "cub": "drizzlet",
+          "weather": "frost",
+          "called": true,
+          "built": true
+        },
+        {
+          "n": 11,
+          "land": "Plush Hills",
+          "hill": "Granny Bun",
+          "only": "rolls, and hides in socks; shakes itself: hold on",
+          "cub": "mochibun",
+          "weather": "shadow",
+          "called": false,
+          "built": true
+        },
+        {
+          "n": 12,
+          "land": "Plush Hills",
+          "hill": "Uncle Floe",
+          "only": "slides and waddles, hides under eggs; shakes itself: hold on",
+          "cub": "pengling",
+          "weather": "aurora",
+          "called": false,
+          "built": true
         },
         {
           "n": 14,
           "land": "Foil Fair",
           "hill": "the balloon nobody tied up",
           "only": "rises 60 studs while it laughs",
-          "cub": "one of the fair's three"
+          "cub": "one of the fair's",
+          "built": false
         },
         {
           "n": 27,
           "land": "The Moon",
           "hill": "the crater with eyelids",
           "only": "jumps out of its own hole",
-          "cub": "one of the Moon's three"
+          "cub": "one of the Moon's",
+          "built": false
         }
       ]
     },
@@ -3716,31 +3794,35 @@
       "what": "Phases of a waking Hill",
       "system": "hills",
       "count": 4,
-      "rule": "The largest body it can hold drops by one each phase, and with it the size that is needed.",
+      "rule": "What it is decides what is needed. Each phase goes on by itself when its time is over; alone about 4 minutes in all.",
       "rows": [
         {
           "n": 1,
           "body": "hill",
-          "s": 75,
-          "needs": "kitten at the ear, horse at the paw, house at the back, hill at the belly"
+          "s": 200,
+          "needs": "three itches: kitten, horse, house",
+          "alone": "one after the other, 22 to 25 s of scratching each; a fourth for eight lights only from five players on"
         },
         {
           "n": 2,
           "body": "house",
           "s": 75,
-          "needs": "kittens under it, a hill to stop it"
+          "needs": "houses in its way",
+          "alone": "two bumps"
         },
         {
           "n": 3,
           "body": "horse",
-          "s": 75,
-          "needs": "houses across its way, horses behind it"
+          "s": 80,
+          "needs": "horses beside it",
+          "alone": "13 seconds within 30 studs"
         },
         {
           "n": 4,
           "body": "kitten",
           "s": 75,
-          "needs": "horses"
+          "needs": "kittens or horses that find it",
+          "alone": "two finds, from 13 studs"
         }
       ]
     },
@@ -4246,7 +4328,7 @@
       "what": "Sleepers under a nightcap",
       "system": "roam",
       "count": 62,
-      "rule": "content/Firsts.luau, in its order, and behind it eleven ways to a friend (rows 52 to 62, being built). One at each sunrise (24 minutes); the first of a real day is that of the next sunrise, brought forward. What she has done before never hangs. When none is left the sunrise dyes known places instead (set_dyed).",
+      "rule": "content/Firsts.luau, in its order, and behind it eleven ways to a friend (rows 52 to 62, worked out in set_ways). One at each sunrise (24 minutes); the first of a real day is that of the next sunrise, brought forward. What she has done before never hangs. When none is left the sunrise dyes known places instead (set_dyed). Each row says what one does, in which bodies, and what counts as done.",
       "rows": [
         {
           "n": 1,
@@ -4255,7 +4337,10 @@
           "land": "toon",
           "sleeps": true,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Ride once round through six hoops, each as wide as the body it wants.",
+          "bodies": "kitten, horse, house",
+          "done": "all hoops"
         },
         {
           "n": 2,
@@ -4264,7 +4349,10 @@
           "land": "toon",
           "sleeps": true,
           "needs": "pool 3",
-          "built": true
+          "built": true,
+          "act": "Lead the geese one size larger than they are, or drive them two sizes larger, into the pen with the heart.",
+          "bodies": "horse, house",
+          "done": "all in the pen"
         },
         {
           "n": 3,
@@ -4273,7 +4361,10 @@
           "land": "toon",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "A leaf bends under you; pour yourself small and you fly to the next one, up to the cloud 331 studs high.",
+          "bodies": "all four, downwards",
+          "done": "the flower on top is open"
         },
         {
           "n": 4,
@@ -4282,7 +4373,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "pool 3",
-          "built": true
+          "built": true,
+          "act": "One tap and she runs up the plank at a seam; a second tap at the landing throws perfectly; steer through stars.",
+          "bodies": "the larger, the further",
+          "done": "landed in the next land"
         },
         {
           "n": 5,
@@ -4291,7 +4385,10 @@
           "land": "plush",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Take the cord in the mouth and walk; turn small on a taut one and it throws you.",
+          "bodies": "kitten 0.2, horse 1, house 3, hill 8 of pull",
+          "done": "its end has come"
         },
         {
           "n": 6,
@@ -4300,7 +4397,10 @@
           "land": "jelly",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Fall 45 studs into the jelly's open mouth, then one tap for each of 16 pearls, up to the first bubble.",
+          "bodies": "kitten, horse, house",
+          "done": "the first bubble"
         },
         {
           "n": 7,
@@ -4309,7 +4409,10 @@
           "land": "toon",
           "sleeps": true,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Stand in ten prints, each in the body that made it.",
+          "bodies": "kitten, horse, house",
+          "done": "who made them sits at the end"
         },
         {
           "n": 8,
@@ -4318,7 +4421,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "friends 2",
-          "built": true
+          "built": true,
+          "act": "Three against three at a stranger's fire.",
+          "bodies": "all she has",
+          "done": "won; who loses sits down again"
         },
         {
           "n": 9,
@@ -4327,7 +4433,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Walk into a bath: she is of its material for 120 s and goes where that one can.",
+          "bodies": "any",
+          "done": "wet"
         },
         {
           "n": 10,
@@ -4336,7 +4445,10 @@
           "land": "jelly",
           "sleeps": true,
           "needs": "pool 3",
-          "built": true
+          "built": true,
+          "act": "On a buttered pan he leans back: be two sizes smaller, one larger or not there; best of three.",
+          "bodies": "kitten, house",
+          "done": "he lies in the grass"
         },
         {
           "n": 11,
@@ -4345,7 +4457,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "friends 2",
-          "built": true
+          "built": true,
+          "act": "One trick into the other while it still hangs in the air, both of one's own team or with a friend.",
+          "bodies": "one body further than the larger",
+          "done": "the third thing appears"
         },
         {
           "n": 12,
@@ -4354,7 +4469,10 @@
           "land": "plush",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "The rabbit looks: sit still behind something, 40 s make her giggle.",
+          "bodies": "small enough for the hiding place",
+          "done": "found, or she giggled"
         },
         {
           "n": 13,
@@ -4363,7 +4481,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "friends 3",
-          "built": true
+          "built": true,
+          "act": "Two friends in the team who share three pictures: touch the heart over the cradle at home.",
+          "bodies": "any; four own lights are needed",
+          "done": "an egg lies there"
         },
         {
           "n": 14,
@@ -4372,7 +4493,10 @@
           "land": "jelly",
           "sleeps": false,
           "needs": "pool 3",
-          "built": true
+          "built": true,
+          "act": "Creep up behind it for six seconds at half a thumb, then be a house between two hics.",
+          "bodies": "kitten, then house",
+          "done": "cured; the third fright is certain"
         },
         {
           "n": 15,
@@ -4381,7 +4505,10 @@
           "land": "toon",
           "sleeps": true,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Meet the ants outside the cloth and grow: they fly; small again for the next.",
+          "bodies": "kitten and house in turn",
+          "done": "the cakes dance"
         },
         {
           "n": 16,
@@ -4390,7 +4517,10 @@
           "land": "toon",
           "sleeps": true,
           "needs": "pool 3",
-          "built": true
+          "built": true,
+          "act": "Slide the sleeper small only while its bubble grows, carry it to its bed.",
+          "bodies": "the thing from house to kitten",
+          "done": "a blanket on it"
         },
         {
           "n": 17,
@@ -4399,7 +4529,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "step 2",
-          "built": true
+          "built": true,
+          "act": "Somebody at the gate thinks of a thing and a size: make it so and let it stand 10 seconds.",
+          "bodies": "the thing's",
+          "done": "it runs round it and leaves something"
         },
         {
           "n": 18,
@@ -4408,7 +4541,10 @@
           "land": "jelly",
           "sleeps": true,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Cut the running sack off in the body that fits where it stops: grass, road, perch.",
+          "bodies": "kitten, horse, house",
+          "done": "it tips over"
         },
         {
           "n": 19,
@@ -4417,7 +4553,10 @@
           "land": "jelly",
           "sleeps": true,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Lie large on the cushion, the bud opens; run, be small, slip in; three times.",
+          "bodies": "house (or a friend set down), then kitten",
+          "done": "petals everywhere"
         },
         {
           "n": 20,
@@ -4426,7 +4565,10 @@
           "land": "plush",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Down through the zip: pockets and lint, a knot at the end that opens her chin.",
+          "bodies": "kitten only, whoever grows bursts out",
+          "done": "out at the chin"
         },
         {
           "n": 21,
@@ -4435,7 +4577,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "What it is stands in set_wonders.",
+          "bodies": "a job for each",
+          "done": "45 seconds there"
         },
         {
           "n": 22,
@@ -4444,7 +4589,10 @@
           "land": "plush",
           "sleeps": false,
           "needs": "pool 3",
-          "built": true
+          "built": true,
+          "act": "Walk while the sheep get their breath, stand while they heave.",
+          "bodies": "house or hill",
+          "done": "the rope is yours"
         },
         {
           "n": 23,
@@ -4453,7 +4601,10 @@
           "land": "jelly",
           "sleeps": true,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Count with the five, find the thing that is one too many, touch it as large as it is.",
+          "bodies": "kitten, horse, house",
+          "done": "all sit at the stump again"
         },
         {
           "n": 24,
@@ -4462,7 +4613,10 @@
           "land": "toon",
           "sleeps": true,
           "needs": "pool 3",
-          "built": true
+          "built": true,
+          "act": "A house when the moles heave, a horse while they are out of breath.",
+          "bodies": "house, horse",
+          "done": "the cart is hers"
         },
         {
           "n": 25,
@@ -4471,7 +4625,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "step 3",
-          "built": true
+          "built": true,
+          "act": "Set things behind each other at home and touch the first: at the end the giant laughs.",
+          "bodies": "a thing topples what is four times as high",
+          "done": "he laughed"
         },
         {
           "n": 26,
@@ -4480,7 +4637,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "friends 3",
-          "built": true
+          "built": true,
+          "act": "Beat the one who plays with your habits, three against three.",
+          "bodies": "all she has",
+          "done": "won"
         },
         {
           "n": 27,
@@ -4489,7 +4649,10 @@
           "land": "toon",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Hop into a balloon's basket; the wind goes once round the land, the thumb steers a little, jump lets go.",
+          "bodies": "kitten highest, a house bursts it",
+          "done": "hung under it"
         },
         {
           "n": 28,
@@ -4498,7 +4661,10 @@
           "land": "toon",
           "sleeps": true,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Light the low lamps small and the high ones tall, so quickly that all burn at once; three rounds.",
+          "bodies": "kitten, horse, house",
+          "done": "fireflies"
         },
         {
           "n": 29,
@@ -4507,7 +4673,10 @@
           "land": "plush",
           "sleeps": true,
           "needs": "pool 3",
-          "built": true
+          "built": true,
+          "act": "Stamp a print, come back when it is full (40 minutes of play or two hours), sit at its edge and keep still.",
+          "bodies": "any, then kitten",
+          "done": "somebody sits in it"
         },
         {
           "n": 30,
@@ -4516,7 +4685,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Into the water as a hill; one size smaller each time the leaf sits on her head.",
+          "bodies": "hill, house, horse, kitten",
+          "done": "it climbs into your hands"
         },
         {
           "n": 31,
@@ -4525,7 +4697,10 @@
           "land": "toon",
           "sleeps": true,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Stand on the stone in the brook and have the size of each boat that comes round the bend, seven times.",
+          "bodies": "kitten, horse, house",
+          "done": "seven dance on the bank"
         },
         {
           "n": 32,
@@ -4534,7 +4709,10 @@
           "land": "jelly",
           "sleeps": true,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Stand under the sleeper's nose and grow inside the bubble when it is gold.",
+          "bodies": "kitten, then house",
+          "done": "it wakes and hops aside"
         },
         {
           "n": 33,
@@ -4543,7 +4721,10 @@
           "land": "plush",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Sit still beside the bear: he hugs and carries you.",
+          "bodies": "kitten or horse",
+          "done": "carried"
         },
         {
           "n": 34,
@@ -4552,7 +4733,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "pool 3",
-          "built": true
+          "built": true,
+          "act": "Four wishes: under which cake is it, gallop with a star, wobble on a seat, hug him.",
+          "bodies": "kitten, horse, house, eight lights together",
+          "done": "he goes home; what nobody can do he does himself after 72 s"
         },
         {
           "n": 35,
@@ -4561,7 +4745,10 @@
           "land": "plush",
           "sleeps": true,
           "needs": "pool 3",
-          "built": true
+          "built": true,
+          "act": "Grow on the mat while the bell swings away, be small so that the pillow fills; each sound wakes one of four.",
+          "bodies": "house and kitten in turn",
+          "done": "all four hop"
         },
         {
           "n": 36,
@@ -4570,7 +4757,10 @@
           "land": "plush",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Seven rounds in the drum; tap at the jerk of each to hold on.",
+          "bodies": "house at most",
+          "done": "out at the back, plush"
         },
         {
           "n": 37,
@@ -4579,7 +4769,10 @@
           "land": "toon",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Climb into the hat cannon, press when it looks where you want to go.",
+          "bodies": "kitten 304 studs, horse 190, house 86",
+          "done": "landed"
         },
         {
           "n": 38,
@@ -4588,7 +4781,10 @@
           "land": "plush",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Ride about under the toe: it curls and kicks.",
+          "bodies": "another kick for each size, a hill is hugged",
+          "done": "kicked"
         },
         {
           "n": 39,
@@ -4597,7 +4793,10 @@
           "land": "toon",
           "sleeps": false,
           "needs": "pool 4, friends 3",
-          "built": true
+          "built": true,
+          "act": "Stand in four prints; each hums for 20 s: all four at once.",
+          "bodies": "kitten, horse, house, hill",
+          "done": "everybody flies"
         },
         {
           "n": 40,
@@ -4606,7 +4805,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Help at a gong and go in at its door.",
+          "bodies": "kitten or horse through the door",
+          "done": "been inside"
         },
         {
           "n": 41,
@@ -4615,7 +4817,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "pool 8",
-          "built": true
+          "built": true,
+          "act": "As a hill hold a cloud at water, sun or smoke until it is full (8 s) and wring it out.",
+          "bodies": "hill",
+          "done": "it rains"
         },
         {
           "n": 42,
@@ -4624,7 +4829,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "pool 8",
-          "built": true
+          "built": true,
+          "act": "Use a weather for something: crumbs, a bath, a trick one size larger.",
+          "bodies": "the weather's",
+          "done": "it was good for something"
         },
         {
           "n": 43,
@@ -4633,7 +4841,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Tap a friend's gate and look round.",
+          "bodies": "any",
+          "done": "been there"
         },
         {
           "n": 44,
@@ -4642,7 +4853,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Bake the cake that is as large as a house and ring for guests.",
+          "bodies": "a house at the oven",
+          "done": "somebody ate with you"
         },
         {
           "n": 45,
@@ -4651,7 +4865,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "friends 4",
-          "built": true
+          "built": true,
+          "act": "Hold one of yours beside one of hers, both nod.",
+          "bodies": "kittens",
+          "done": "swapped"
         },
         {
           "n": 46,
@@ -4660,7 +4877,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "step 3",
-          "built": true
+          "built": true,
+          "act": "Ring the bell from step 3 on: five waves of Muchlings, move lights between your things.",
+          "bodies": "twelve lights of the home",
+          "done": "the night is over"
         },
         {
           "n": 47,
@@ -4669,7 +4889,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "-",
-          "built": true
+          "built": true,
+          "act": "Lie down beside a friend that sleeps, nine floors, each allows less.",
+          "bodies": "as small as the floor asks",
+          "done": "woken kindly"
         },
         {
           "n": 48,
@@ -4678,7 +4901,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "friends 3",
-          "built": true
+          "built": true,
+          "act": "Everybody rings everybody once, three lights each, the rule of the week.",
+          "bodies": "hidden choice",
+          "done": "the round is over"
         },
         {
           "n": 49,
@@ -4687,7 +4913,10 @@
           "land": "plush",
           "sleeps": false,
           "needs": "pool 4, friends 2",
-          "built": true
+          "built": true,
+          "act": "Somebody small at the thread and somebody strong at the ribbon at the same time; they change places.",
+          "bodies": "kitten and house, a friend set down counts",
+          "done": "it is open"
         },
         {
           "n": 50,
@@ -4696,7 +4925,10 @@
           "land": "jelly",
           "sleeps": false,
           "needs": "pool 4, friends 2",
-          "built": true
+          "built": true,
+          "act": "Stand on both handles and keep the tray level.",
+          "bodies": "house against horse, a friend set down counts",
+          "done": "after nine seconds over the edge"
         },
         {
           "n": 51,
@@ -4705,7 +4937,10 @@
           "land": "any",
           "sleeps": false,
           "needs": "friends 3",
-          "built": true
+          "built": true,
+          "act": "Win at one fire, stay, and the next one sits down.",
+          "bodies": "all she has",
+          "done": "two in a row"
         },
         {
           "n": 52,
@@ -4715,7 +4950,11 @@
           "sleeps": false,
           "needs": "hour 5",
           "built": false,
-          "way": true
+          "way": true,
+          "act": "Lose a ring cleverly: on each beat take the body that it beats, never the same one twice",
+          "bodies": "the body that it beats: lose cleverly",
+          "done": "three lost beats",
+          "see": "set_ways 10"
         },
         {
           "n": 53,
@@ -4725,7 +4964,11 @@
           "sleeps": false,
           "needs": "hour 5, friends 3",
           "built": false,
-          "way": true
+          "way": true,
+          "act": "Carry it together",
+          "bodies": "both carriers equally tall",
+          "done": "in the nest",
+          "see": "set_ways 21"
         },
         {
           "n": 54,
@@ -4735,7 +4978,11 @@
           "sleeps": false,
           "needs": "hour 6, step 2",
           "built": false,
-          "way": true
+          "way": true,
+          "act": "Let it join in",
+          "bodies": "the size that sings the missing octave",
+          "done": "after six tries it shows",
+          "see": "set_ways 8"
         },
         {
           "n": 55,
@@ -4745,7 +4992,11 @@
           "sleeps": false,
           "needs": "pool 8",
           "built": false,
-          "way": true
+          "way": true,
+          "act": "Catch it, wring it out: who slept inside sits in the puddle",
+          "bodies": "your hill, to reach it; then small again, or the one in the puddle is afraid of you",
+          "done": "the third time it lies down on a hilltop and waits",
+          "see": "set_ways 30"
         },
         {
           "n": 56,
@@ -4755,7 +5006,11 @@
           "sleeps": false,
           "needs": "hour 12, sunset",
           "built": false,
-          "way": true
+          "way": true,
+          "act": "Give it somebody to belong to",
+          "bodies": "friends set to fill the shadow",
+          "done": "fourth try or third sunset",
+          "see": "set_ways 9"
         },
         {
           "n": 57,
@@ -4765,7 +5020,11 @@
           "sleeps": false,
           "needs": "hour 14, 20 pieces",
           "built": false,
-          "way": true
+          "way": true,
+          "act": "Find the one you did not build",
+          "bodies": "the lamps: one giggles",
+          "done": "third shake",
+          "see": "set_ways 14"
         },
         {
           "n": 58,
@@ -4775,7 +5034,11 @@
           "sleeps": false,
           "needs": "hour 15",
           "built": false,
-          "way": true
+          "way": true,
+          "act": "Find out who is one too many",
+          "bodies": "it copies your size a second late",
+          "done": "third try",
+          "see": "set_ways 16"
         },
         {
           "n": 59,
@@ -4785,7 +5048,11 @@
           "sleeps": false,
           "needs": "hour 17, night",
           "built": false,
-          "way": true
+          "way": true,
+          "act": "Pass a yawn along until it reaches it",
+          "bodies": "each sleeper wants the next size",
+          "done": "when it arrives",
+          "see": "set_ways 29"
         },
         {
           "n": 60,
@@ -4795,7 +5062,11 @@
           "sleeps": false,
           "needs": "hour 18",
           "built": false,
-          "way": true
+          "way": true,
+          "act": "Go back to where you took it",
+          "bodies": "the size of the outline",
+          "done": "third photo",
+          "see": "set_ways 28"
         },
         {
           "n": 61,
@@ -4805,7 +5076,11 @@
           "sleeps": false,
           "needs": "hour 19",
           "built": false,
-          "way": true
+          "way": true,
+          "act": "Ask a friend what sits there",
+          "bodies": "two sizes down shake it off",
+          "done": "always",
+          "see": "set_ways 17"
         },
         {
           "n": 62,
@@ -4815,7 +5090,11 @@
           "sleeps": false,
           "needs": "hour 20, friends 4",
           "built": false,
-          "way": true
+          "way": true,
+          "act": "Lend one; the guest may ask to stay",
+          "bodies": "the size of the one you lent",
+          "done": "third day",
+          "see": "set_ways 20"
         }
       ]
     },
@@ -4877,13 +5156,13 @@
       "rows": [
         {
           "event": "gong",
-          "one": "one itch after the other, about 4 minutes; the ribbon holds eight and two lights",
-          "three": "three pulls at once, two or three places after each other",
-          "many": "one body for each four who help; all four places at the same moment"
+          "one": "one itch after the other, never one for a hill; about 4 minutes, every phase ends by itself",
+          "three": "three itches at once",
+          "many": "four at once from five helpers on, the fourth for eight lights together"
         },
         {
           "event": "called Hill",
-          "one": "the same, 6 to 8 minutes; set your three down on the three stones and play the chord alone",
+          "one": "the same, a fifth quicker; stand on the three stones yourself, one after the other, each shines 40 seconds",
           "three": "one stone each",
           "many": "six at most, the caller chooses by calling near them"
         },
@@ -4907,7 +5186,7 @@
         },
         {
           "event": "wonder of the week",
-          "one": "comes to whoever has not seen it this week; the folk stand in the other places",
+          "one": "comes on the half hour to whoever has played 4 minutes and has not seen it this week; the folk stand in the other places",
           "three": "the same",
           "many": "the same, on the hour"
         },
@@ -4934,6 +5213,170 @@
           "one": "your own row of friends, at home, any evening from step 8 on; the folk stand at the fence",
           "three": "three rows behind each other",
           "many": "the longest scarf walks in front"
+        }
+      ]
+    },
+    {
+      "id": "set_flags",
+      "what": "When the second and the third flag go up",
+      "system": "roam",
+      "count": 13,
+      "rule": "One row for each kind of place that has a line. First flag: done. Second: so many seconds or fewer. Third: without the bump named here. They are kept for each place by itself and never come down.",
+      "rows": [
+        {
+          "id": "scales",
+          "well_done": "20 s",
+          "bump": "it tips over to the other side"
+        },
+        {
+          "id": "herd",
+          "well_done": "25 s",
+          "bump": "they are frightened and run"
+        },
+        {
+          "id": "trail",
+          "well_done": "the time its own legs would need, 90 s at most",
+          "bump": "a print in the wrong body"
+        },
+        {
+          "id": "race",
+          "well_done": "the time of the first one who raced her there, about 40 s",
+          "bump": "a gate in the wrong body"
+        },
+        {
+          "id": "copy",
+          "well_done": "40 s",
+          "bump": "a wrong size in the row"
+        },
+        {
+          "id": "dash",
+          "well_done": "20 s",
+          "bump": "met in the wrong size: it jumps over you"
+        },
+        {
+          "id": "seek",
+          "well_done": "45 s",
+          "bump": "the right thing touched in the wrong size"
+        },
+        {
+          "id": "sumo",
+          "well_done": "25 s",
+          "bump": "bumped or flung out of the pan"
+        },
+        {
+          "id": "night",
+          "well_done": "45 s",
+          "bump": "one shadow slips into the nest"
+        },
+        {
+          "id": "parcel",
+          "well_done": "40 s",
+          "bump": "the parcel misses him"
+        },
+        {
+          "id": "turnip",
+          "well_done": "20 s",
+          "bump": "one of the two lets go"
+        },
+        {
+          "id": "zip",
+          "well_done": "25 s",
+          "bump": "one of the two lets go"
+        },
+        {
+          "id": "mould",
+          "well_done": "30 s",
+          "bump": "the pudding slides off"
+        }
+      ]
+    },
+    {
+      "id": "set_wonders",
+      "what": "The nine wonders",
+      "system": "hills",
+      "count": 9,
+      "rule": "content/Wonders.luau: each land has its day and comes on that day on every full hour, and on the half hour for whoever has played 4 minutes and has not seen it this week. While a day's land is folded, the open ones take turns day by day, so there is one every evening. Told 5 minutes before (2 on the half hour). Seen = 45 seconds in its land; it sews the silver piece 'wonder' once and gives a piece for the hero. A wonder of the week: the same one again in the same week is only fun.",
+      "rows": [
+        {
+          "n": 1,
+          "land": "fluff",
+          "name": "The Great Sneeze",
+          "day": "Monday",
+          "minutes": 12,
+          "act": "Hold on to something heavy during the longest ah; then all the fluff is in the air: dig on the bare mattress for what was ever lost there.",
+          "built": false
+        },
+        {
+          "n": 2,
+          "land": "jelly",
+          "name": "The Long Breath",
+          "day": "Tuesday",
+          "minutes": 8,
+          "act": "The lagoon is empty: ride down to its floor, where cups and the first road stand; be up again when the water comes, or let it lift you.",
+          "built": true
+        },
+        {
+          "n": 3,
+          "land": "clay",
+          "name": "The Big Hands",
+          "day": "Wednesday",
+          "minutes": 12,
+          "act": "Five minutes long bring lumps as large as you can carry; the Hands knead what the most bodies and materials brought, it stands on the wheel for a week.",
+          "built": false
+        },
+        {
+          "n": 4,
+          "land": "film",
+          "name": "The Colour Reel",
+          "day": "Thursday",
+          "minutes": 12,
+          "act": "Everything has far too much colour: what you photograph now stays coloured, and the wild ones wear rare coats.",
+          "built": false
+        },
+        {
+          "n": 5,
+          "land": "painted",
+          "name": "Varnishing Day",
+          "day": "Friday",
+          "minutes": 12,
+          "act": "The land is rubbed out to pencil: ride it full of colour again, the larger the body the wider the line.",
+          "built": false
+        },
+        {
+          "n": 6,
+          "land": "foil",
+          "name": "Closing time",
+          "day": "Friday",
+          "minutes": 12,
+          "act": "Every lamp off, stars, and all lost balloons sink down: walk among them and find yours.",
+          "built": false
+        },
+        {
+          "n": 7,
+          "land": "toon",
+          "name": "The dog gets up",
+          "day": "Saturday",
+          "minutes": 12,
+          "act": "He turns round three times before he lies down: ride on his back, or stand under him and be blown out.",
+          "built": true
+        },
+        {
+          "n": 8,
+          "land": "plush",
+          "name": "The game is over",
+          "day": "Saturday",
+          "minutes": 4.5,
+          "act": "She sits up, the quilt is one slope down to Toon: three minutes of sledging, a tap before a seam throws one high; then she counts and the server hides.",
+          "built": true
+        },
+        {
+          "n": 9,
+          "land": "moon",
+          "name": "Old Moon's Night",
+          "day": "Sunday",
+          "minutes": 15,
+          "act": "Nothing weighs anything: houses, rocks and sleeping Hills rise, and every place that is out of reach is in reach.",
+          "built": false
         }
       ]
     }

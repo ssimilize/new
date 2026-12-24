@@ -14,9 +14,9 @@
 | pocket | 9m | 9m | 9m | 9m |
 | bricks | 11m | 11m | 11m | 11m |
 | work | 11.5m | 12m | 12m | 12m |
+| first_cap | 13m | 17m | 17m | 17m |
+| under_the_blanket | 17m | 22m | 18m | 18m |
 | gong | 20m | 22m | 20m | 20m |
-| first_cap | 25m | 17m | 17m | 17m |
-| under_the_blanket | 30m | 22m | 18m | 18m |
 | giant_minute | 32m | 32m | 32m | 32m |
 | eye | 43m | 43m | 43m | 43m |
 | cake | 55m | 41m | 53m | 6.0h |
