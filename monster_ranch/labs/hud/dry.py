@@ -39,7 +39,7 @@ o = parser.parse_args()
 began = time.time()
 work = Path(tempfile.mkdtemp(prefix="hud-dry-"))
 try:
-    copy(work / "game", LEFT_OUT - {"core/client/Stage"} if o.test else LEFT_OUT)  # a spec starts the sky
+    copy(work / "game", {"content/pets", "core/tests"} if o.test else LEFT_OUT)  # a spec boots the whole game, only without the meshes of the pets
     lune = str(Path.home() / ".rokit/bin/lune.exe")
     out = Path(o.out).resolve() if o.out else ROOT / "build/shots" / f"dry_{o.scene}_{o.size}"
     if o.test:
