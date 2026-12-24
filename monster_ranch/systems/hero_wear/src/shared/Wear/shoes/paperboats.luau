@@ -1,6 +1,6 @@
 --!native
 --[[
-	Paper Boats: a folded boat for each foot, bow and stern up, its sail parted by her leg. It has taken in ink. Under the keel lies a
+	Paper Boats: a folded boat for each foot, bow and stern up, a sail before her leg. It has taken in ink. Under the keel lies a
 	blot that is a paw by accident. Page: design/hero/lands/toon.md.
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -108,12 +108,14 @@ return {
 			boat:Panel({ s2, g3, K2 }, own)
 			boat:Panel({ K2, g3, STERN }, own)
 			soles[side], walls[side] = { s1, s2 }, { g1, g2, g3 }
-			-- The sail: its two halves stand on either side of her leg and lean away from it, broad enough to be seen from before.
-			local peak = if side > 0 then at(0.4, 0.62, -0.07) else at(-0.3, 0.42, -0.07)
-			local a, b = at(0.268 * side, 0.255, -0.31), at(0.268 * side, 0.255, 0.16)
-			local m = at((if side > 0 then 0.33 else 0.262) * side, 0.25, -0.075)
-			boat:Panel({ a, m, peak }, { from = axis })
-			boat:Panel({ m, b, peak }, { from = axis })
+		end
+		-- The sail: it stands before her leg, broad, one crease down its middle, leaning ahead so that no shin meets it.
+		local peak, mast = at(0, 0.7, -0.44), at(0, 0.24, -0.41)
+		for side = 1, -1, -2 do
+			boat:Panel(
+				{ mast, at(0.27 * side, 0.27, -0.35), peak },
+				{ from = at(0, 0.4, 0.2), level = if side > 0 then 0 else 2, name = "sail" }
+			)
 		end
 		boat:Panel({ K1, soles[1][1], soles[1][2], K2, soles[-1][2], soles[-1][1] }, {
 			from = down,

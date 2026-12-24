@@ -15,27 +15,28 @@ local OWN = 0x1D1A38 -- the hair it was drawn in
 
 -- The runs: { turn, how far down it hangs (studs from the middle of the head), how thick }. In front they end above the eyes.
 local FRINGE = {
-	{ -58, -0.12, 0.1 },
-	{ -41, 0.2, 0.105 },
+	{ -60, 0.18, 0.1 },
+	{ -41, 0.26, 0.105 },
 	{ -22, 0.4, 0.1 },
 	{ -3, 0.25, 0.115 },
 	{ 17, 0.44, 0.095 },
 	{ 36, 0.24, 0.11 },
-	{ 56, -0.02, 0.1 },
+	{ 58, 0.2, 0.1 },
 }
+-- (Short in the middle of her back and of very different length: between the runs one sees the coat they drip on.)
 local HANG = {
-	{ 70, -1.12, 0.115 },
-	{ 90, -0.86, 0.12 },
-	{ 108, -1.74, 0.135 },
-	{ 128, -1.98, 0.14 },
-	{ 152, -1.42, 0.13 },
-	{ 173, -1.1, 0.13 },
-	{ 194, -1.56, 0.135 },
-	{ 214, -1.0, 0.125 },
-	{ 233, -2.04, 0.14 },
-	{ 254, -1.62, 0.13 },
-	{ 273, -1.2, 0.12 },
-	{ 291, -0.94, 0.115 },
+	{ 80, -1.12, 0.115 },
+	{ 96, -0.8, 0.115 },
+	{ 113, -1.62, 0.14 },
+	{ 131, -1.08, 0.12 },
+	{ 150, -1.36, 0.14 },
+	{ 170, -0.82, 0.12 },
+	{ 189, -1.2, 0.135 },
+	{ 207, -0.78, 0.115 },
+	{ 226, -1.78, 0.145 },
+	{ 245, -1.12, 0.12 },
+	{ 262, -1.44, 0.13 },
+	{ 281, -0.94, 0.115 },
 }
 local FRONT = 0.62 -- the hair line over the brow, before the runs
 local SEAM = -0.2 -- in front of this lies the fringe's half
@@ -45,8 +46,8 @@ local function mass(w: any): any
 	local Field, near = w.Field, w.Head.near
 	-- What hangs: a bell around the head, open in front.
 	local bell = Field.column({
-		{ -0.8, 0.98, 0.7, 0.92, 0, 0.12 },
-		{ -0.55, 1.07, 0.8, 1.02, 0, 0.12 },
+		{ -0.62, 0.94, 0.7, 0.88, 0, 0.12 },
+		{ -0.42, 1.07, 0.8, 1.02, 0, 0.12 },
 		{ -0.1, 1.12, 0.9, 1.06, 0, 0.1 },
 		{ 0.3, 1.1, 0.94, 1.06, 0, 0.08 },
 		{ 0.6, 0.98, 0.9, 0.98, 0, 0.06 },
@@ -122,25 +123,26 @@ end
 -- One band of light: { turn, height in degrees, half as long (degrees), half as thick (studs), slope }
 local DOME = {
 	{ 34, 47, 25, 0.062, 0.1 },
-	{ 68, 41, 4.5, 0.05, 0 },
 	{ -46, 40, 11, 0.034, -0.12 },
 	{ 138, 24, 11, 0.04, -0.1 },
-	{ 171, 27, 4.5, 0.05, 0 },
 	{ -118, 25, 14, 0.04, 0.1 },
 }
 -- Behind the mass is smooth and round, and it runs: long tongues of the sky in it, each with a round end, and beside them white ones.
 -- { turn, height it begins at, height it ends at (studs from the middle of the head), half as wide }
 local SKY = {
-	{ 212, 0.3, -0.9, 0.08 },
-	{ 233, -0.5, -1.86, 0.062 },
-	{ 128, -0.6, -1.8, 0.05 },
-	{ 186, -0.3, -1.0, 0.04 },
+	{ 216, 0.42, -0.6, 0.16 },
+	{ 226, -0.5, -1.6, 0.07 },
+	{ 113, -0.4, -1.44, 0.062 },
+	{ 189, -0.35, -1.04, 0.06 },
+	{ 158, 0.1, -0.42, 0.07 },
 }
 local GLOSS = {
-	{ 148, 0.12, -0.42, 0.042 },
-	{ 148, -0.56, -0.62, 0.032 },
-	{ 124, 0.06, -0.26, 0.026 },
-	{ 176, -0.5, -0.86, 0.026 },
+	{ 142, 0.26, -0.34, 0.07 },
+	{ 142, -0.52, -0.6, 0.045 },
+	{ 176, 0.12, -0.3, 0.04 },
+	{ 150, -0.86, -1.16, 0.036 },
+	{ 236, -0.2, -0.86, 0.034 },
+	{ 262, -0.7, -1.2, 0.034 },
 }
 local function tongues(list: { { number } }, p: number, q: number, s: number): number
 	local turn, r = math.deg(math.atan2(p, -s)) % 360, sqrt(p * p + s * s)
@@ -188,9 +190,13 @@ local function light(w: any, shape: any)
 		end
 		return if s > 0.3 then max(best, tongues(GLOSS, p, q, s)) else best
 	end, white)
-	Cut.split(shape, function(_, y, z, a, b, k)
+	Cut.split(shape, function(x, y, z, a, b, k)
 		local q = y - HEAD.Y
 		local front = z - HEAD.Z < SEAM
+		-- (On the lock beside her cheek it broke into splinters.)
+		if front and abs(x - HEAD.X) > 0.72 then
+			return -0.1
+		end
 		local far = if front
 			then a * 0.62 - k * 0.78
 			else a * 0.55 * (if k > 0 then 1 else 1.5) + abs(k) * 0.5

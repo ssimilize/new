@@ -23,6 +23,7 @@ local ROOT = 0.045
 local R = 0.34 -- the stowaway: half as wide
 local SEAT = NOSE:Lerp(TAIL, 0.52) + V(0, 0, R * 0.92)
 local HINGE = (NOSE - TAIL).Unit -- the crease between keel and wing
+local AWAY = V(0, -HINGE.Z, HINGE.Y) -- straight out of it, away from her
 local BEND, NOTCH = edge(0.56), V(1.16, 0.86, 0.75) -- the crease that lets the outer part bend, and where it meets the trailing edge
 
 -- How far a place lies beyond that crease, towards the tip.
@@ -132,13 +133,15 @@ return {
 					* Move.turn(tilt, 0, roll + 1.2 * math.sin(t * 1.1) * (1 - flat))
 			end
 			if i == 6 then
-				-- It sits where the two pages meet: folded they hold it farther out, open it lies in the crease. It looks to where she
+				-- It sits where the two pages meet: folded they leave room for it only far out (a ball between two walls that stand 30
+				-- degrees off lies two of its radii from their corner), open it lies in the crease. It looks to where she
 				-- turns, ducks when the wings beat, and shakes with laughter when she is happy.
 				local bob = Move.spring(own, "bob", math.clamp(-s.jolt.Y * 0.004, -0.1, 0.16), 15, 0.22, dt)
 				local look = Move.spring(own, "look", math.clamp(-s.turn * 0.3, -40, 40), 6, 0.6, dt)
 				look += (1 - flat) * 24 * math.clamp(math.sin(t * 0.5) * 2.4, -1, 1)
-				return CFrame.new(0, bob - 0.02 * strong * Move.beat(s.phase - 0.3), 0.42 * R * (1 - flat))
-					* Move.turn(8 * flat, look, 5 * math.sin(t * 1.7) * (1 - 0.5 * flat))
+				local out = AWAY * (1.42 * R * (1 - flat))
+					+ V(0, bob - 0.02 * strong * Move.beat(s.phase - 0.3), 0)
+				return CFrame.new(out) * Move.turn(8 * flat, look, 5 * math.sin(t * 1.7) * (1 - 0.5 * flat))
 			end
 			local k = if i < 4 then 1 else -1
 			if i == 2 or i == 4 then

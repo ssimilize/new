@@ -125,15 +125,15 @@ return {
 		neck.name = "neck"
 		held:Put(
 			w.Loft.make({
-				{ TIP.Y - 0.36, 0.05, nil, nil, 0, TIP.Z },
-				{ TIP.Y - 0.18, 0.026, nil, nil, 0, TIP.Z },
-				{ TIP.Y + 0.02, 0.024, nil, nil, 0, TIP.Z },
-				{ TIP.Y + 0.3, 0.012, nil, nil, 0, TIP.Z + 0.03 },
+				{ TIP.Y - 0.32, 0.09, nil, nil, 0, TIP.Z },
+				{ TIP.Y - 0.16, 0.05, nil, nil, 0, TIP.Z },
+				{ TIP.Y - 0.02, 0.052, nil, nil, 0, TIP.Z },
+				{ TIP.Y + 0.06, 0.02, nil, nil, 0, TIP.Z },
 			}, { sides = if far then 4 else 8, crisp = 180, colour = ink }),
 			neck,
 			3
 		)
-		local R, LOW = 0.25, TIP.Y - 0.88
+		local R, LOW = 0.27, TIP.Y - 0.86
 		local drop = w.Loft.make({
 			{ LOW, R * 0.02, nil, nil, 0, TIP.Z },
 			{ LOW + R * 0.08, R * 0.5, nil, nil, 0, TIP.Z },
@@ -148,7 +148,7 @@ return {
 			-- Two eyes that look down, brows that say so, a mouth as small as a pea.
 			local middle = LOW + R * 1.02
 			for side = -1, 1, 2 do
-				local ex = side * 0.102
+				local ex = side * 0.112
 				local function eye(wide: number, high: number, dx: number, dy: number): any
 					return function(x: number, y: number, _: number): number
 						-- (Before and behind: whoever follows her is looked at too.)
@@ -156,8 +156,9 @@ return {
 						return (1 - sqrt(p * p + q * q)) * wide
 					end
 				end
-				Cut.split(drop, eye(0.1, 0.122, 0, 0), 0xFFFFFF)
-				Cut.split(drop, eye(0.05, 0.062, -side * 0.016, -0.036), ink)
+				Cut.split(drop, eye(0.108, 0.136, 0, 0.01), 0xFFFFFF)
+				Cut.split(drop, eye(0.064, 0.084, -side * 0.012, -0.012), ink)
+				Cut.split(drop, eye(0.022, 0.026, -side * 0.012 + 0.022, 0.026), 0xFFFFFF)
 			end
 			Cut.split(drop, function(x, y, _)
 				return 0.024 - sqrt(x * x + ((y - middle + 0.165) * 0.8) ^ 2)

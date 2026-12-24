@@ -85,17 +85,17 @@ return {
 			{ 1.3, 0.262, 0.27, 0.28, L },
 		}, 0.05)
 		-- Its edge: tongues that ran up, round between them.
+		-- (Few and very different: even ones were the hem of a sock.)
 		local TONGUES = {
-			{ -24, 0.27, 17 },
-			{ 40, 0.1, 13 },
-			{ 104, 0.33, 19 },
-			{ 168, 0.12, 14 },
-			{ 214, 0.25, 18 },
-			{ 282, 0.08, 14 },
+			{ 24, 0.42, 15 },
+			{ 118, 0.18, 24 },
+			{ 196, 0.36, 14 },
+			{ 262, 0.05, 12 },
 		}
 		local function edge(x: number, z: number): number
 			local a = math.deg(math.atan2(x - L, -z))
-			local high = 0.66
+			-- It stands higher at the outside, as she has stepped in aslant.
+			local high = 0.6 + 0.07 * math.sin(math.rad(a - 20))
 			for _, one in TONGUES do
 				local off = math.abs((a - one[1] + 180) % 360 - 180) / one[3]
 				high += one[2] * math.exp(-off * off * 1.4)
@@ -103,13 +103,12 @@ return {
 			return high
 		end
 		-- Splashes that flew higher: { turn, height, half as wide }
+		-- (None in front: two of them beside each other were the eyes of a ghost.)
 		local SPOTS = {
-			{ 8, 1.02, 0.036 },
-			{ 66, 1.0, 0.05 },
-			{ 138, 1.06, 0.034 },
-			{ 190, 0.98, 0.03 },
-			{ 246, 1.04, 0.044 },
-			{ 318, 0.98, 0.03 },
+			{ 78, 1.06, 0.055 },
+			{ 96, 0.94, 0.028 },
+			{ 150, 1.08, 0.034 },
+			{ 232, 0.98, 0.046 },
 		}
 		local function splash(x: number, y: number, z: number, more: number): number
 			local a, best = math.deg(math.atan2(x - L, -z)), -1
@@ -136,10 +135,10 @@ return {
 				return 0.012 - math.abs(y - 1.04 - 0.05 * math.sin(a * 2 + 0.7))
 			end, shade)
 		end
-		-- (Three steps of the same blue: farther from the ink the paper has drunk less.)
-		for i, share in { 0.2, 0.46, 0.8 } do
-			local wide = ({ 0.17, 0.105, 0.05 })[i]
-			local more = ({ 0.042, 0.026, 0.012 })[i]
+		-- (Two steps of the same blue: farther from the ink the paper has drunk less. Three were a pattern.)
+		for i, share in { 0.26, 0.8 } do
+			local wide = ({ 0.1, 0.036 })[i]
+			local more = ({ 0.03, 0.012 })[i]
 			Cut.split(cloth, function(x, y, z)
 				local a = math.atan2(x - L, -z)
 				return math.max(
@@ -189,7 +188,7 @@ return {
 						high = t
 					end
 				end
-				local lip = if r == #rows then -0.045 elseif r == #rows - 1 and not far then 0.022 else 0
+				local lip = if r == #rows then -0.045 elseif r == #rows - 1 and not far then 0.034 else 0.008
 				line[i + 1] = shape:Vertex(L + s * (low + lip), y, k * (low + lip))
 			end
 			if before then
@@ -215,9 +214,10 @@ return {
 					)
 				end
 			end
-			w.Cut.split(shape, bow(34, 0.42, 0.66, 0.024), light)
-			w.Cut.split(shape, bow(36, 0.33, 0.385, 0.02), light)
-			w.Cut.split(shape, bow(-68, 0.3, 0.62, 0.02), blue)
+			w.Cut.split(shape, bow(30, 0.4, 0.86, 0.036), light)
+			w.Cut.split(shape, bow(34, 0.29, 0.36, 0.028), light)
+			w.Cut.split(shape, bow(-68, 0.3, 0.58, 0.03), blue)
+			w.Cut.split(shape, bow(186, 0.36, 0.78, 0.034), light)
 		end
 		w:Put(shape, {
 			name = "ink",
