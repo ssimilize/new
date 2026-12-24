@@ -24,31 +24,32 @@
 
 // The vote. Every change goes into the page's database at once: answers/u_owner { picks, notes, updatedAt }.
 (() => {
-  const form = document.getElementById("form"), words = document.getElementById("words"), saved = document.getElementById("saved"), yarn = document.getElementById("yarn");
-  const all = (name) => [...form.querySelectorAll(`[name=${name}]`)];
+  const form = document.getElementById("form"), words = document.getElementById("words"), saved = document.getElementById("saved"), yarn = document.getElementById("yarn"), also = document.getElementById("homesaved");
+  const all = (name) => [...document.querySelectorAll(`input[name=${name}]`)], MANY = ["love", "home"];
+  let before = {}; // what an earlier version of this page has stored; what this page does not ask stays in it untouched
   const touched = new Set(); // what was answered here before the old answers were back: only that wins over them
   let doc = null, chain = Promise.resolve(), later = 0, turn = 0;
 
   function read() {
-    const one = (n) => (all(n).find((e) => e.checked) || {}).value, picks = {};
+    const one = (n) => (all(n).find((e) => e.checked) || {}).value, picks = { ...before.picks }; for (const n of ["game", "next", ...MANY]) if (all(n).length) delete picks[n];
     if (one("game")) picks.game = one("game");
-    const love = all("love").filter((e) => e.checked).map((e) => e.value);
-    if (love.length) picks.love = love;
+    for (const n of MANY) { const some = all(n).filter((e) => e.checked).map((e) => e.value); if (some.length) picks[n] = some; }
     if (one("next")) picks.next = one("next");
-    return { picks, notes: words.value.trim() ? { words: words.value.trim() } : {}, updatedAt: new Date().toISOString() };
+    const notes = { ...before.notes }; delete notes.words; if (words.value.trim()) notes.words = words.value.trim();
+    return { ...before, picks, notes, updatedAt: new Date().toISOString() };
   }
   function thread() {
     const a = read(), n = Object.keys(a.picks).length + Object.keys(a.notes).length;
-    yarn.style.width = `calc((100% - 180px) * ${[.02, .27, .52, .77, 1][n]})`;
+    yarn.style.width = `calc((100% - 180px) * ${[.02, .22, .42, .62, .81, 1][Math.min(n, 5)]})`;
   }
   function save() {
     thread();
     if (!doc) { saved.textContent = "Not saved yet."; return; }
     const mine = ++turn, data = read();
     saved.textContent = "Saving";
-    chain = chain.then(() => doc.set(data)).then(() => { if (mine === turn) saved.textContent = "Saved."; }, () => { saved.textContent = "Not saved. Change something and it tries again."; });
+    chain = chain.then(() => doc.set(data)).then(() => { if (mine === turn) saved.textContent = also.textContent = "Saved."; }, () => { saved.textContent = "Not saved. Change something and it tries again."; });
   }
-  form.addEventListener("change", (e) => { touched.add(e.target.name || "words"); clearTimeout(later); save(); });
+  document.addEventListener("change", (e) => { if (e.target.form !== form) return; touched.add(e.target.name || "words"); clearTimeout(later); save(); });
   words.addEventListener("input", () => { touched.add("words"); clearTimeout(later); later = setTimeout(save, 400); });
   addEventListener("pagehide", () => { if (later) save(); });
   thread();
@@ -60,12 +61,20 @@
     const id = user ? await user.id() : "u_owner", ref = db.doc("answers/" + id);
     const old = await ref.get();
     if (old && old.exists) {
-      const d = old.data() || {}, p = d.picks || {};
-      for (const n of ["game", "love", "next"]) if (!touched.has(n)) all(n).forEach((e) => { e.checked = [].concat(p[n] || []).includes(e.value); });
+      const d = old.data() || {}, p = d.picks || {}; before = d;
+      for (const n of ["game", "next", ...MANY]) if (!touched.has(n)) all(n).forEach((e) => { e.checked = [].concat(p[n] || []).includes(e.value); });
       if (!touched.has("words")) words.value = (d.notes || {}).words || "";
-      thread(); saved.textContent = "Saved.";
+      thread(); saved.textContent = also.textContent = "Saved.";
     }
     doc = ref;
     if (touched.size) save();
   }).catch(() => { saved.textContent = "Your answers could not be loaded. Please open the page again."; });
+})();
+
+// The blanket: touch a land, and it says its name and its feeling.
+(() => {
+  const all = [...document.querySelectorAll("#blanket polygon")], feel = document.getElementById("feel");
+  const tell = (e) => { all.forEach((o) => o.classList.toggle("here", o === e)); feel.innerHTML = ""; const b = document.createElement("b"), s = document.createElement("span"); b.textContent = e.getAttribute("aria-label"); s.textContent = e.dataset.feel; feel.append(b, " ", s); };
+  all.forEach((e) => { e.addEventListener("click", () => tell(e)); e.addEventListener("keydown", (k) => { if (k.key === "Enter" || k.key === " ") { k.preventDefault(); tell(e); e.focus(); } }); });
+  if (all[4]) tell(all[4]);
 })();
