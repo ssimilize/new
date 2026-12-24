@@ -113,8 +113,13 @@ Clashes["32"] = {
 				1,
 			}),
 		}, {
-			at = c.hl:Lerp(c.m, at(t, { RUN, 0, "both", 0, 1, "hold", 0.64, 1, 0.92, 0 }))
-				+ up(c.dl * 0.35 * arc((t - 0.64) / 0.28)),
+			at = c.hl:Lerp(
+				c.m,
+				at(
+					t,
+					{ RUN, 0, "both", 0, 1, "hold", 0.14, 1, "out", 0.4, 0.42, "hold", 0.64, 0.42, 0.92, 0 }
+				)
+			) + up(c.dl * 0.35 * arc((t - 0.64) / 0.28)),
 			turn = c.tl,
 			press = flat,
 		}
@@ -425,7 +430,7 @@ Clashes["03"] = {
 			w = leap(t, RUN, 0, c.hw, ear, 0.1 * c.dl)
 			tall = 1 + (big - 1) * (t - RUN) / 0.2
 		elseif t < 0.56 then
-			w, tall = ear, 0.05
+			w, tall = ear, 0.55 * big -- head first: what looks out of the ear is a small behind, and it kicks
 		else
 			c.out = c.out or out
 			w = leap(t, 0.56, 0.9, c.out, c.hw, 0.1 * c.dl)
@@ -436,6 +441,7 @@ Clashes["03"] = {
 			turn = c.tw + (if t > 0.56 then at(t, { 0.56, 0, "line", 0.9, 1080 }) else 0),
 			tall = if t < 0.9 then tall else nil,
 			pitch = at(t, { RUN, 40, 0, 70, "hold", 0.56, 0, "line", 0.9, -720 }),
+			roll = if t > 0 and t < 0.56 then 22 * sin(t * 50) else 0,
 			press = at(t, { RUN, 1.3, 0, 1.3, "hold", 0.9, 1.1, "out", 0.94, 0.55, 1.03, 1.2, 1.12, 1 }),
 		}, {
 			at = c.hl:Lerp(c.m, bow) + up(0.05 * c.dl * arc((t - 0.84) / 0.14)),
@@ -444,26 +450,29 @@ Clashes["03"] = {
 			mid = 0,
 			pitch = at(t, { RUN, 0, "out", 0, -12, 0.36, -12, "out", 0.54, 9, "in", 0.6, -16, 0.8, 0 }),
 			press = at(t, {
-				0,
-				1,
-				0.36,
+				RUN,
 				1,
 				"out",
+				0,
+				0.74,
+				0.36,
+				0.74,
+				"out",
 				0.54,
-				1.12,
+				1.02,
 				"in",
 				0.6,
-				0.85,
+				0.76,
 				0.75,
-				1,
 				0.9,
-				1.05,
+				0.9,
+				0.95,
 				"in",
 				0.98,
-				0.72,
+				0.66,
 				1.12,
-				1.04,
-				1.25,
+				0.96,
+				1.3,
 				1,
 			}),
 		}

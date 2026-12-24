@@ -44,7 +44,7 @@ return function(Clashes: any, kit: any)
 		pose = function(c, t)
 			local stand = c.hw:Lerp(c.hl, 0.2)
 			local go = at(t, { RUN, 0, "out", -0.02, 1, "hold", 0.62, 1, 0.95, 0 })
-			local nose = stand + V(c.side * 0.12, 0.42, 0.25) * c.dw
+			local nose = stand + V(c.side * 0.42, 0.35, 0.3) * c.dw
 			local l
 			if t < 0 then
 				l = c.hl
@@ -171,7 +171,7 @@ return function(Clashes: any, kit: any)
 				),
 			}, {
 				at = l,
-				turn = c.tl + at(t, { 0, 0, 0.08, 18 * c.side, "hold", 0.42, 18 * c.side, 0.84, 360 }),
+				turn = c.tl + at(t, { 0, 0, 0.08, -20 * c.side, "hold", 0.42, -20 * c.side, 0.84, 360 }),
 				run = if t > 0 and t < 0.42 then 9 * c.dl else nil,
 				mid = if t < 0.42 then 0 else 0.45,
 				pitch = at(t, { 0, 0, "out", 0.08, -16, 0.4, -11, "line", 0.84, 360 }),
@@ -209,8 +209,8 @@ return function(Clashes: any, kit: any)
 			{ 0.84, act("w", "cheer", 0.5) },
 		},
 		pose = function(c, t)
-			local there = c.hl + V(-c.side * 0.45 * c.dw, 0, -0.35 * c.dw)
-			local sway = 22 * sin(t * 26) * at(t, { 0, 0, "out", 0.05, 1, "line", 0.5, 0 })
+			local there = c.hl + V(-c.side * 0.34 * c.dw, 0, -0.16 * c.dw)
+			local sway = 30 * sin(t * 21) * at(t, { 0, 0, "out", 0.05, 1, "line", 0.5, 0 })
 			local over = at(
 				t,
 				{ 0.64, 0, "in", 0.82, 88, "out", 0.88, 80, 0.94, 86, "hold", 1.02, 86, "back", 1.22, 0 }
@@ -218,10 +218,13 @@ return function(Clashes: any, kit: any)
 			local lean = math.rad(over)
 			local half = 0.24 * c.dl
 			return {
-				at = if t < 0.1
+				at = if t < 0.05
 					then c.hw:Lerp(there, at(t, { RUN, 0, "line", 0, 1 }))
-					else leap(t, 0.12, 0.5, there, c.hw, 0.14 * c.dw),
+					else leap(t, 0.05, 0.42, there, c.hw, 0.14 * c.dw),
 				turn = c.tw,
+				tall = if t < 0.4
+					then at(t, { RUN, 1, -0.12, 0.58, "hold", 0.2, 0.58, "back", 0.38, 1 })
+					else nil, -- curled up
 				pitch = at(t, { RUN, 0, "line", 0, -360, "hold", 0.01, 0 }),
 				press = at(t, {
 					RUN,
@@ -289,7 +292,10 @@ return function(Clashes: any, kit: any)
 			local w = if t < 0
 				then c.hw:Lerp(grab, clamp((t - RUN) / 0.2, 0, 1)) + up(0.12 * c.dw * arc((t - RUN) / 0.2))
 				else leap(t, 0.1, 0.4, grab, c.hw, 0.08 * c.dw)
-			local top = c.w:Head() + V(0, 0.02, 0.03) * c.dw
+			c.hat = c.hat or c.w:Head() - c.w.at -- before anything has happened
+			local low =
+				at(t, { 0, 1, 0.3, 1, "out", 0.45, 0.6, 0.55, 0.76, "hold", 0.8, 0.74, 0.95, 1.05, 1.05, 1 })
+			local top = w + V(c.hat.X, c.hat.Y * low, c.hat.Z)
 			local l, roll, turn = c.hl, 0, c.tl
 			if t >= 0 and t < 0.42 then
 				l = leap(t, 0, 0.42, c.hl, top, 0.16 * c.dw)
@@ -311,7 +317,7 @@ return function(Clashes: any, kit: any)
 					t,
 					{ RUN, 0, "out", -0.05, -20, "out", 0.06, 24, 0.3, 0, 0.42, -4, "hold", 0.8, -4, 0.9, 0 }
 				),
-				press = at(t, { 0, 1, 0.38, 1.04, "out", 0.45, 0.84, 0.54, 1.03, 0.64, 1 }),
+				press = low,
 			}, {
 				at = l,
 				turn = turn,
@@ -472,7 +478,7 @@ return function(Clashes: any, kit: any)
 					1,
 				}),
 			}, {
-				at = c.hl:Lerp(c.m, bow) + up(0.13 * c.dl * arc((t - 0.08) / 0.52)),
+				at = c.hl:Lerp(c.m, bow) + up(0.1 * c.dl * arc((t - 0.08) / 0.52)),
 				turn = c.tl,
 				mid = 0,
 				pitch = at(
@@ -486,19 +492,20 @@ return function(Clashes: any, kit: any)
 					"hold",
 					0.04,
 					0.8,
-					"out",
-					0.14,
-					1.12,
+					0.12,
+					0.7,
+					0.3,
+					0.84,
 					0.5,
-					1.05,
+					0.86,
 					"in",
 					0.62,
-					0.7,
-					0.78,
-					1.06,
-					0.92,
-					0.97,
-					1.05,
+					0.6,
+					0.8,
+					0.86,
+					0.95,
+					0.8,
+					1.3,
 					1,
 				}),
 			}
@@ -522,10 +529,10 @@ return function(Clashes: any, kit: any)
 			long = long,
 			cues = all,
 			pose = function(c, t)
-				if t <= 0 then
+				if t < 0 then
 					return first.pose(c, t)
 				end
-				local w0, l0 = first.pose(c, 0)
+				local w0, l0 = first.pose(c, -0.001)
 				return after(c, t, w0, l0)
 			end,
 		})
@@ -614,7 +621,7 @@ return function(Clashes: any, kit: any)
 	}, function(c, t, w0, l0)
 		local a, b = V(w0.at.X, 0, w0.at.Z), V(l0.at.X, 0, l0.at.Z)
 		local shove = a + V(c.side * 0.3 * c.dw, 0, 0)
-		local away = b + V(c.side * 1.1, 0, 0.25) * c.dl
+		local away = b + V(c.side * 0.8, 0, 0.1) * c.dl
 		return {
 			at = if t < 0.34
 				then a:Lerp(shove, at(t, { 0.08, 0, "in", 0.2, 1, 0.34, 0.6 }))
@@ -685,7 +692,7 @@ return function(Clashes: any, kit: any)
 		}, {
 			at = b
 				+ up(l0.at.Y * (1 - at(t, { 0, 0, "in", 0.06, 1 })) + half * sin(lean) * 0.5)
-				+ V(push - c.side * at(t, { 0.34, 0, 0.62, 0.35, "hold", 0.92, 0.35, 1.15, 0 }) * c.dl, 0, 0)
+				+ V(push - c.side * at(t, { 0.34, 0, 0.62, 0.08, "hold", 0.92, 0.08, 1.15, 0 }) * c.dl, 0, 0)
 				+ (c.hl - b) * at(t, { 0.95, 0, 1.2, 1 }),
 			turn = c.tl - at(t, { 0.05, 0, 0.12, 24 * c.side, "hold", 0.95, 24 * c.side, 1.15, 0 }),
 			pitch = at(t, { 0, l0.pitch or 0, 0.1, -10, 0.34, -13 }) * (if t < 0.34 then 1 else 0)
