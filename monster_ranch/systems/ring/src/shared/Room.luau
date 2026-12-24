@@ -13,6 +13,7 @@
 local max, min, abs, sin, clamp = math.max, math.min, math.abs, math.sin, math.clamp
 local ASIDE = 0.8 -- seconds in which everybody has made room
 local TALLEST, FAR = 45, 30 -- studs: what is taller, or has farther to go, sinks
+local LOOMS, BEYOND = 0.16, 90 -- behind all that, so many studs farther: whatever is still a quarter of the picture high makes room too
 local SHORT = 28 -- studs before the lens without a tuft; farther away they are small in the picture
 
 local Room = {}
@@ -44,13 +45,16 @@ function Room:Clear(deep: number, wide: number)
 		-- A floor without a ceiling: nothing grows through it, and the rain falls as before.
 		land:Roof(self.short, { x = lawn.X, z = lawn.Z, r = far * 0.5 + 2, low = -1e6, high = -1e6 })
 	end
-	local mid = self.base * Vector3.new(0, 0, -deep * 0.5)
-	for _, row in land:Things(mid.X, mid.Z, deep * (0.5 + wide)) do
+	local last = min(deep * 3, deep + BEYOND)
+	local mid = self.base * Vector3.new(0, 0, -last * 0.5)
+	for _, row in land:Things(mid.X, mid.Z, last * (0.5 + wide)) do
 		local key = row.key
 		local p = self.base:PointToObjectSpace(Vector3.new(row.x, self.base.Y, row.z))
 		local r = row.r or 1
 		local edge = max(0, -p.Z) * wide + r + 2
-		if self.aside[key] or p.Z >= r or p.Z <= -deep - r or abs(p.X) >= edge then
+		if self.aside[key] or p.Z >= r or p.Z <= -last - r or abs(p.X) >= edge then
+			continue
+		elseif p.Z <= -deep - r and (row.tall or 2 * r) < -p.Z * LOOMS then
 			continue
 		end
 		local other = whose[key]

@@ -121,7 +121,17 @@ return function(t)
 		local Stand = c:require(scripts.Stand)
 		c.world:Run(function()
 			local rows = {}
-			for index, at in { { 2, -20, 9 }, { -14, -38, 20 }, { 1, 60, 9 }, { 0, -30, 80 }, { 70, -30, 9 } } do
+			for index, at in
+				{
+					{ 2, -20, 9 },
+					{ -14, -38, 20 },
+					{ 1, 60, 9 },
+					{ 0, -30, 80 },
+					{ 70, -30, 9 },
+					{ -20, -90, 40 },
+					{ 20, -90, 9 },
+				}
+			do
 				rows[index] = { key = "k" .. index, x = at[1], z = at[2], tall = at[3], r = 3 }
 			end
 			local laid, lawns = {}, {}
@@ -160,6 +170,8 @@ return function(t)
 			expect((laid.k4 * V.new(0, 80, -30)).Y < 0).toBe(true) -- too tall to hop: it sinks
 			expect(laid.k3).toBe(nil) -- behind the lens, and far to the side: nobody asks them
 			expect(laid.k5).toBe(nil)
+			expect(laid.k6 ~= nil).toBe(true) -- far behind them, but as high as she is: a sunflower that grins between the two
+			expect(laid.k7).toBe(nil)
 			expect(stand:Step(FRAME)).toBe(false)
 			-- One lawn without a tuft, from her feet to beyond the kitten; and it is no roof: the rain goes on.
 			local _, lawn = next(lawns)
