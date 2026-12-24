@@ -1114,4 +1114,43 @@ function F.before(s: any, g: any)
 	end
 end
 
+--[[ The lights of an eye roll on the eye's own ball. The solver slides them on a circle round the head; on a rounder face they sink into the eye as soon as it looks outward.
+  ball: its centre beside the left eye and its radius, as styles/foil_ball.py prints it. Call it from the line's `bones`. ]]
+function F.roll(s: any, g: any, ball: { number }?)
+	if not ball or not s.lies then
+		return
+	end
+	local lx, ly = math.clamp(g("lookX"), -1, 1), math.clamp(g("lookY"), -1, 1)
+	for _, side in { "L", "R" } do
+		local x = if side == "L" then ball[1] else -ball[1]
+		local c = s.V(x, ball[2], ball[3])
+		local along = if lx * s.at["open" .. side].X > 0 then lx * 0.62 else lx -- towards the nose it has less room
+		s.fixed["iris" .. side] = true
+		s.lies["iris" .. side] = s.CF(c - c.Unit * 0.001)
+			* s.ANG(ly * 0.028 / ball[4], along * 0.042 / ball[4], 0)
+			* s.CF(-c)
+	end
+end
+
+--[[ The game's own somersault (its Stunts.luau, `roll`), for a pet whose ears, key or tail reach further than the bone the game measures her jump by: high = how high she goes, in leg lengths, ear = how far they lie back, from = when she begins to turn (a long body has to be in the air first).
+  A line calls the clip `game_roll`; the game then takes it instead of its own. ]]
+function F.somersault(high: number, ear: number, from: number?): any
+	local a = from or 0.28
+	return {
+		len = 1.6,
+		into = 0.06,
+		keys = {
+			ry = { 0, 0, 0.28, 0, "out", 0.74, high, "in", 1.2, 0, 1.6, 0 },
+			rroll = { 0, 0, a, 0, "line", 1.18, 360, "hold", 1.181, 0, 1.6, 0 },
+			squash = { 0, 0, 0.20, -0.9, "out", 0.36, 0.6, 0.74, -0.2, "out", 1.27, -0.9, 1.44, 0.2, 1.6, 0 },
+			Fw = { 0, 1, 0.28, 1, 0.40, 0, 1.06, 0, 1.18, 1, 1.6, 1 },
+			Hw = { 0, 1, 0.28, 1, 0.40, 0, 1.06, 0, 1.18, 1, 1.6, 1 },
+			Fy = { 0, 0, 0.30, 0, 0.5, 0.35, 1.0, 0.35, 1.18, 0, 1.6, 0 },
+			Hy = { 0, 0, 0.30, 0, 0.5, 0.35, 1.0, 0.35, 1.18, 0, 1.6, 0 },
+			ear = { 0, 0, 0.42, ear, 1.05, ear, 1.25, -14, 1.6, 0 },
+		},
+		face = { { 0, "zap", "mSmile" }, { 0.34, "happy", "mOpen" } },
+	}
+end
+
 return F
