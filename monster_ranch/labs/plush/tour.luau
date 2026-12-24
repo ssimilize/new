@@ -1,7 +1,7 @@
 --[[
 	Plays Plush Hills on the true servers of the whole game, with the actions a player has: every cord and pal that one player can do alone.
 	Says for each stop: done or stuck and why, how long it took, and what it paid. The bot is the one of scripts/evening.
-		python tools/line.py dreams + heavy ! lune run labs/plush/tour            all            ... tour zip bear        only these
+		python tools/line.py dreams + view ! lune run labs/plush/tour            all            ... tour zip bear        only these
 	Given, not earned: the lands (so she has eight lights for a hill) and the way to Plush. Not in it: the sock (ten bodies) and the footprint (story).
 ]]
 
@@ -327,6 +327,12 @@ for _, land in { "friend", "toon", "jelly", "clay", "plush", "foil", "painted", 
 		bot:Sys("Big"):Grant(me, land)
 	end)
 end
+-- Somebody new sits in the opening film; the tour begins after it.
+bot:Wait(1)
+bot:Try("Story.Seen", { step = "mama" })
+bot:Wait(10, function()
+	return bot:Sys("Mount"):Busy(me) == nil
+end)
 local good, all = 0, 0
 for _, stop in stops do
 	if next(only) == nil or only[stop[1]] then

@@ -1,6 +1,12 @@
 -- What the pictures of Plush share: the true server and screen, one rider with all her lights, on the real ground.
--- Setup(s, clients?) -> w
+-- Setup(s, clients?) -> w       asked twice for the same run (plush/all) it gives the same world, with a rider who has let go
+local made: { [any]: any } = {}
 return function(s: any, more: { string }?): any
+	if made[s] then
+		made[s].Client:Let()
+		made[s].walk(0, 0, 0.5)
+		return made[s]
+	end
 	local RS = s.game:GetService("ReplicatedStorage")
 	local Config = require(RS.Systems.Plush.Config)
 	local clients = { "big", "land", "friends", "mount", "hud", "world_plush", "plush" }
@@ -63,5 +69,6 @@ return function(s: any, more: { string }?): any
 			wide or 64
 		)
 	end
+	made[s] = w
 	return w
 end
