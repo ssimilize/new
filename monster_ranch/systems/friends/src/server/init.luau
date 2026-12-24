@@ -25,6 +25,9 @@
 	                                                            these families she lacks, else one she lacks in the stuff of this land
 	  Friends:Page(player, line, stuff, look?) -> new, first    it is in her book now, in this look (a coat's id); first = the page is new
 	  Friends:Families(player) -> n                             of how many families she has had a friend; only those whose own land is open
+	  Friends:Looks(player) -> { [coat] = true }                the looks in her book        Friends:Full(player) -> boolean   no room at home
+	  Friends:Has(player, line) -> boolean                      a page of this family, in any stuff
+	  Friends:MayMove(from, id, to) -> boolean, why             what Move would say, without moving
 	  Friends:Kin(player, stuff) -> n                           of how many in this stuff; 12, 24 and 36 sew silver into its land
 	  Friends:Own(player, "coat" | "hat", id)                   from now on she may dress them in it
 	  Friends:Out(player) -> { { id, key, x, z, size } }        Friends:By(x, z, reach) -> { key }: who stands there
@@ -42,6 +45,7 @@ local Coats = require(ReplicatedStorage.Content.Coats)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Memories = require(ReplicatedStorage.Content.Memories)
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Stuffs = require(ReplicatedStorage.Content.Stuffs)
 local Ways = require(ReplicatedStorage.Content.Ways)
 local Providers = require(ReplicatedStorage.Packages.Providers)
@@ -60,7 +64,16 @@ local Friends = {
 			return old
 		end,
 		Default = function()
-			return { monsters = {}, next = 1, team = {}, trust = {}, book = {}, wardrobe = {}, under = {} }
+			return {
+				monsters = {},
+				next = 1,
+				team = {},
+				trust = {},
+				book = {},
+				wardrobe = {},
+				under = {},
+				lost = {},
+			}
 		end,
 	},
 }
@@ -80,7 +93,13 @@ local function key(player: any, id: string): string
 end
 
 -- Where the player stands. Others' positions come with their figure, so this is the one the engine knows.
+-- Mount knows it better: its place is checked, the figure belongs to the client.
 local function where(player: any): (number?, number, number)
+	local Mount = ctx:GetSystem("Mount")
+	local at = Mount and Mount.Where and Mount:Where(player)
+	if at then
+		return at.x, at.z, at.r or 0
+	end
 	local body = player.Character
 	local root = body and body:FindFirstChild("HumanoidRootPart")
 	if not root then
@@ -205,11 +224,33 @@ function Friends:Holds(player: any, id: string): number
 	return if monster then Rules.holds(count(monster), monster.start) else 0
 end
 
+function Friends:Full(player: any): boolean
+	return #Friends:List(player) >= Config.MOST
+end
+
+-- Won in a great weather, in a look her book does not have: a quarter of a heart for the patch of the land where she stands, eight
+-- times at most in each (NUMBERS.md 19.1). What came out of an egg or from a friend sews nothing.
+local GIVEN = { mama = true, nest = true, lostEgg = true, twinEgg = true, exchange = true }
+local function rain(player: any, way: string)
+	local Story = ctx:GetSystem("Story")
+	local x, z = where(player)
+	if GIVEN[way] or not x or not Story or not Story.Sewn then
+		return
+	end
+	local land = Lands.at(x, z)
+	for n = 1, Config.RAINS do
+		if not Story:Sewn(player, land, "rain" .. n) then
+			Story:Sew(player, land, "rain" .. n)
+			return
+		end
+	end
+end
+
 function Friends:Join(player: any, new: any): string?
 	local mine = save(player)
 	assert(Lines.ById[new.line] and Stuffs.ById[new.stuff], "Friends:Join: no such line or stuff")
 	assert(new.way == "mama" or Ways.ById[new.way], "Friends:Join: no such way: " .. tostring(new.way))
-	if #Friends:List(player) >= Config.MOST then
+	if Friends:Full(player) then
 		return nil
 	end
 	local id = "m" .. mine.next
@@ -241,6 +282,9 @@ function Friends:Join(player: any, new: any): string?
 	end
 	if along then
 		changed(player)
+	end
+	if new.coat and Friends:Looks(player)[new.coat] == nil then
+		rain(player, new.way)
 	end
 	Friends:Page(player, new.line, new.stuff, new.coat or nil)
 	return id
@@ -384,6 +428,43 @@ function Friends:Page(player: any, line: string, stuff: string, look: string?): 
 	return true, first
 end
 
+-- Whether her book has a page of this family, in any stuff.
+function Friends:Has(player: any, line: string): boolean
+	for _, stuff in Stuffs.List do
+		if save(player).book[line .. "_" .. stuff.id] then
+			return true
+		end
+	end
+	return false
+end
+
+-- Which looks her book has, of any family: { [coat] = true }.
+function Friends:Looks(player: any): { [string]: boolean }
+	local looks = {}
+	for _, bits in save(player).book do
+		if bits > 1 then
+			for coat, bit in bitOf do
+				if bit32.band(bits, bit) ~= 0 then
+					looks[coat] = true
+				end
+			end
+		end
+	end
+	return looks
+end
+
+-- Those who came from another player and have stayed the night.
+local function overnight(player: any)
+	local today = Calendar.day(ctx:Now())
+	for id, one in save(player).monsters do
+		if one.paged and one.paged <= today then
+			one.paged = nil
+			ctx:Dirty(player, "monsters", id)
+			Friends:Page(player, one.line, one.stuff, one.coat or nil)
+		end
+	end
+end
+
 -- Lands have opened since she was here: the lights of the guests from there come flying home, all at once.
 local function unfolded(player: any)
 	local under, came = save(player).under, {}
@@ -523,23 +604,39 @@ function Friends:Leave(player: any, id: string): boolean
 	return true
 end
 
-function Friends:Move(from: any, id: string, to: any): (string?, string?)
+-- Whether it could go now, without moving anything: a swap asks this for both directions before the first one goes.
+function Friends:MayMove(from: any, id: string, to: any): (boolean, string?)
 	local giver, taker = save(from), save(to)
 	if not giver or not taker or from == to then
-		return nil, "away"
+		return false, "away"
 	end
 	local monster = giver.monsters[id]
 	if not monster then
-		return nil, "away"
+		return false, "away"
 	elseif monster.way == "mama" then
-		return nil, "mama"
+		return false, "mama"
 	elseif #Friends:List(from) < 2 or #giver.team < 2 and giver.team[1] == id then
-		return nil, "last"
-	elseif ctx:Global().out[key(from, id)] or blocked(from, "team") or works(from, id) then
-		return nil, "team"
-	elseif #Friends:List(to) >= Config.MOST then
-		return nil, "full"
+		return false, "last"
+	elseif
+		ctx:Global().out[key(from, id)]
+		or blocked(from, "team")
+		or works(from, id)
+		or fights(to) -- she could not give it back either
+	then
+		return false, "team"
+	elseif Friends:Full(to) then
+		return false, "full"
 	end
+	return true, nil
+end
+
+function Friends:Move(from: any, id: string, to: any): (string?, string?)
+	local may, why = Friends:MayMove(from, id, to)
+	if not may then
+		return nil, why
+	end
+	local giver, taker = save(from), save(to)
+	local monster = giver.monsters[id]
 	without(from, id)
 	giver.monsters[id] = nil
 	local new = "m" .. taker.next
@@ -547,7 +644,8 @@ function Friends:Move(from: any, id: string, to: any): (string?, string?)
 	taker.monsters[new] = monster
 	ctx:Dirty(from)
 	ctx:Dirty(to)
-	Friends:Page(to, monster.line, monster.stuff, monster.coat or nil)
+	-- Its page is written when it is still here tomorrow. Else two friends could pass a whole book through in one evening.
+	monster.paged = Calendar.day(ctx:Now()) + 1
 	if #taker.team < Config.TEAM and not blocked(to, "team") then
 		table.insert(taker.team, new)
 		changed(to)
@@ -683,7 +781,15 @@ function Friends.Init(context)
 		Friends:Whistle(player, args.id)
 		return {}
 	end)
-	ctx.Bus:Subscribe("Kernel.PlayerReady", unfolded)
+	ctx.Bus:Subscribe("Kernel.PlayerReady", function(player)
+		unfolded(player)
+		overnight(player)
+	end)
+	ctx:Every(60, function()
+		for _, player in ctx:Players() do
+			overnight(player)
+		end
+	end)
 	ctx:Every(1, function()
 		for _, player in ctx:Players() do
 			local x, z = where(player)
@@ -700,6 +806,19 @@ end
 
 function Friends.PlayerAdded(player)
 	local mine = save(player)
+	-- A family or a stuff that this version does not know: it is laid aside, not lost, and nobody stumbles over it.
+	for id, one in mine.monsters do
+		if not Lines.ById[one.line] or not Stuffs.ById[one.stuff] then
+			mine.lost[id], mine.monsters[id] = one, nil
+			ctx:Dirty(player)
+		end
+	end
+	for id, one in mine.lost do
+		if Lines.ById[one.line] and Stuffs.ById[one.stuff] then
+			mine.lost[id], mine.monsters[id] = nil, one
+			ctx:Dirty(player)
+		end
+	end
 	if next(mine.monsters) == nil then
 		Friends:Join(player, Config.MAMA)
 	end

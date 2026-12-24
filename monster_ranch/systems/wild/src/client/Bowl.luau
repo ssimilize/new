@@ -13,7 +13,8 @@ local Bowl = {}
 
 local NAME = "toon/decor_bowl"
 local SCALE = 1.7
-local GOLD = Color3.fromRGB(255, 208, 74)
+local SIZE = 1.5 -- a light, across
+local WAY = "puddle"
 local NEXT = { [0] = 1, [1] = 3, [3] = 0 }
 -- They float over its rim: from the road one sees how many are in it.
 local AT = { Vector3.new(0, 6.4, 0), Vector3.new(2.1, 5.9, 1), Vector3.new(-2, 5.9, 1.2) }
@@ -21,7 +22,8 @@ local AT = { Vector3.new(0, 6.4, 0), Vector3.new(2.1, 5.9, 1), Vector3.new(-2, 5
 function Bowl.start(ctx: any)
 	local thing: any, folder: any, stop: (() -> ())?
 	local place: CFrame?
-	local beads: { BasePart } = {}
+	local beads: { [number]: any } = {} -- THE LIGHT, from big
+	local moment: any -- { at }: it waves, and the lights go into it
 	local shown, asking = -1, false
 
 	local function clear()
@@ -37,8 +39,11 @@ function Bowl.start(ctx: any)
 			folder:Destroy()
 			folder = nil
 		end
+		for _, bead in beads do
+			bead:Stop()
+		end
 		table.clear(beads)
-		place, shown = nil, -1
+		place, shown, moment = nil, -1, nil
 	end
 
 	local function lights(): number
@@ -72,18 +77,6 @@ function Bowl.start(ctx: any)
 		folder.Name = "Bowl"
 		folder.Parent = Workspace
 		thing = ctx.World.Kit:Put(NAME, place, { parent = folder, scale = SCALE })
-		for i = 1, 3 do
-			local bead = Instance.new("Part")
-			bead.Shape = Enum.PartType.Ball
-			bead.Material = Enum.Material.Neon
-			bead.Color = GOLD
-			bead.Size = Vector3.one * 1.5
-			bead.Anchored, bead.CanCollide, bead.CanQuery, bead.CanTouch = true, false, false, false
-			bead.CastShadow = false
-			bead.Transparency = 1
-			bead.Parent = folder
-			beads[i] = bead
-		end
 		if Hud then
 			stop = Hud:Offer("wild_bowl", {
 				icon = "bowl",
@@ -112,18 +105,44 @@ function Bowl.start(ctx: any)
 			return
 		end
 		local now, count = ctx:Now(), lights()
-		for i, bead in beads do
-			local on = i <= count
-			bead.Transparency = if on then 0 else 1
-			if on then
-				bead.CFrame = place * CFrame.new(AT[i] + Vector3.new(0, 0.3 * math.sin(now * 2 + i * 2), 0))
+		-- Who sits in it waves as soon as she is there: that is when the lights go into it, one after the other.
+		local sitter
+		for _, row in ctx:Get("Wild"):Near(place.Position, 12) do
+			sitter = sitter or row.way == WAY and row.act == "wave" and row
+		end
+		moment = if sitter then moment or { at = now } else nil
+		for i = 1, 3 do
+			local bead, share, at = beads[i], if i <= count then 1 else 0, place * AT[i]
+			at += Vector3.new(0, 0.3 * math.sin(now * 2 + i * 2), 0)
+			local flight = if moment then (now - moment.at - 0.7 * i) / 0.6 else 0
+			if flight > 0 then
+				local k = math.min(1, flight)
+				local heart = Vector3.new(sitter.x, sitter.y + 0.45 * sitter.studs, sitter.z)
+				at = at:Lerp(heart, k * k) + Vector3.new(0, 3 * k * (1 - k) * 4, 0)
+				share = if k < 1 then share else 0
+				if k == 1 and share == 0 and i <= count and not moment[i] then
+					moment[i] = true
+					ctx.Stage.Sound:Play("pop", { volume = 0.6 })
+				end
+			end
+			if share > 0 and not bead then
+				bead = ctx:Get("Big"):Glow(SIZE)
+				beads[i] = bead
+			elseif share == 0 and bead then
+				bead:Stop()
+				beads[i], bead = nil, nil
+			end
+			if bead then
+				bead:Tail(flight > 0)
+				bead:Put(at, SIZE)
+				bead:Show(1)
 			end
 		end
 		if shown >= 0 and count > shown then
 			ctx.Stage.Sound:Play("pop", { volume = 0.5 })
 		end
 		shown = count
-	end, { hz = 20, name = "bowlLights" })
+	end, { name = "bowlLights" })
 
 	ctx.Bin:Add(clear)
 end

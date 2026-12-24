@@ -17,6 +17,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Air = require(ReplicatedStorage.Systems.Land.Air)
 local Config = require(ReplicatedStorage.Systems.Wild.Config)
 local Habits = require(ReplicatedStorage.Systems.Wild.Habits)
 local Herd = require(ReplicatedStorage.Systems.Wild.Herd)
@@ -56,7 +58,7 @@ local function face(row): any
 		id = row.id,
 		line = row.line,
 		stuff = row.stuff,
-		coat = row.coat,
+		coat = row.coat or row.sky,
 		way = row.way,
 		size = row.size,
 		studs = row.studs,
@@ -213,6 +215,46 @@ local function ask()
 	end)
 end
 
+-- ─── The weather on them ──────────────────────────────────────────────────────────────
+
+-- A great weather dresses the wild ones: its front runs over the land, and whoever it has passed wears it, one after the other. Both
+-- sides work it out from the front (Land:WeatherAt), nothing is sent. In a fight or in somebody's hands it stays as it was.
+local function dress()
+	local now = ctx:Now()
+	for _, row in list do
+		if row.line and not row.coat and row.act ~= HELD then
+			local sky = Land:WeatherAt(row.x, row.z)
+			local want = if sky ~= "clear" then sky else nil
+			if want == row.sky then
+				row.turns = nil
+			elseif not row.turns and row.body then
+				row.turns = now + (row.id * 0.37 % 1) * 0.3
+			elseif not row.body or now >= row.turns then
+				row.sky, row.turns = want, nil
+				if row.body then
+					row.body:Coat(want)
+				end
+			end
+		end
+	end
+end
+
+-- What is coming is painted before it is here: the weather of this land, also ten seconds ahead.
+local ahead: { [string]: number } = {}
+local function paint()
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local land, now = Lands.at(camera.CFrame.Position.X, camera.CFrame.Position.Z), ctx:Now()
+	for _, coat in { Land:Weather(land), Air.weather(land, now + 12) } do
+		if coat ~= "clear" and now > (ahead[coat] or 0) then
+			ahead[coat] = now + 60
+			ctx.Critters.Ahead(coat, 20)
+		end
+	end
+end
+
 -- ─── Who gets a body ─────────────────────────────────────────────────────────────────
 
 local function rank()
@@ -362,6 +404,7 @@ function Wild.Init(context)
 	table.clear(rows)
 	table.clear(list)
 	table.clear(asked)
+	table.clear(ahead)
 	bodies, newest = 0, 0
 	far = Far.new(ctx)
 	Bowl.start(ctx)
@@ -375,6 +418,8 @@ function Wild.Init(context)
 	end)
 	ctx:OnStep(rank, { hz = 5, name = "rank" })
 	ctx:OnStep(ask, { hz = 4, name = "ask" })
+	ctx:OnStep(dress, { hz = 10, name = "dress" })
+	ctx:OnStep(paint, { hz = 1, name = "paint" })
 	ctx:OnStep(step, { name = "step" })
 	ctx.Bin:Add(function()
 		for i = #list, 1, -1 do

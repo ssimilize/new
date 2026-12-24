@@ -4,6 +4,7 @@
 		Body.new(ctx, row) -> body           unseen until its mesh is there: `body.shown`
 		body:Step(now, x, y, z, r, act, speed, turn, slope)
 		body:Size(size)                      it is another size now: it swells or shrinks, and gets the body of that size as soon as there is one
+		body:Coat(id | nil)                  the look of a weather, or its own again
 		body:Take() / body:Back()            another system moves the critter now (a fight, somebody's hands), or not any more
 		body:Destroy()
 ]]
@@ -72,7 +73,7 @@ local function critter(ctx, row, size: number): any
 		line = row.line,
 		form = row.size + 1,
 		stuff = row.stuff,
-		coat = row.coat or nil,
+		coat = row.coat or row.sky or nil,
 		outfit = if row.cloud then { hat = "cloud" } else nil,
 		size = size,
 		own = false,
@@ -113,6 +114,14 @@ function Body:Size()
 	end
 	if self.critter.form ~= self.row.size + 1 then
 		self.next = critter(self.ctx, self.row, self.row.studs)
+	end
+end
+
+-- A weather dresses it, or is over (nil).
+function Body:Coat(coat: string?)
+	self.critter:Coat(coat, self.shown)
+	if self.next then
+		self.next:Coat(coat)
 	end
 end
 

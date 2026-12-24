@@ -14,6 +14,10 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section friends. Message
   first times, each on a patch of the land where it was. A real photo lies on it as long as the visit lasts.
 - **A guest from under the cloud** fills its page at once and does everything a friend does, but it counts as a family (`Families`) only
   when its own land is open. At the first join after that `Home { families }` says whose lights come flying home.
+- **The page of a swapped friend** is written when it is still here on the next day (05:00 UTC), so no book goes round in one evening.
+  `MayMove` says beforehand what `Move` would say; nobody gives or takes in a fight.
+- A new look won in a great weather sews `rain1` to `rain8` at the patch of that land (`Story:Sew`); eggs, swaps and presents do not.
+- A family or stuff this version does not know is laid aside (`lost`) and comes back when it is known again.
 - **The book** (`Screens/Book`): 36 families in nine stuffs, 324 patches; each family with the sentence it is known by and its hearts.
 
 ## Decided here

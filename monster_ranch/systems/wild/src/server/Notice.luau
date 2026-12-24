@@ -370,6 +370,20 @@ function steps.creep(life, m, n, p, now, dt)
 	return true
 end
 
+-- In her first great weather: it runs to her, and asks at once.
+function steps.come(life, m, n, p, now, dt)
+	if now > n.till or p.busy then
+		return bore(m, p, now, 40)
+	elseif away(m, p) > 0.9 * (m.studs + p.studs) + 3 then
+		m.tx, m.tz, m.speed = p.x, p.z, max(Life.Runs(m), min(life.RACE[m.size + 1], away(m, p) / 6))
+		life:Move(m, dt, life.RUNS)
+		return true
+	end
+	p.asked = now + 22
+	begin(m, "bow", p, now, 20)
+	return true
+end
+
 function steps.bow(_life, m, n, p, now, dt)
 	local far = away(m, p)
 	m.v = 0

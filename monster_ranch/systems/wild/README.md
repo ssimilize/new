@@ -57,7 +57,12 @@ A herd nobody is near is not moved at all: it is put where it would be now when 
 - Every family has one gesture that points at something (`Habits.sign`, `Life:Sign`): it turns to somebody big, it hides behind the smallest
   one from somebody big, or it looks over to another land; a guest looks to its home under the cloud. About every eleventh act.
 - One that somebody leads (`own`) has its home where it is, so it never falls asleep behind her.
-- `Meet` counts days as `content/Calendar.day` does (from 05:00 UTC) and by the player's number: leaving and coming back makes no strangers.
+- `Meet` counts game days of 24 minutes (NUMBERS.md 17.4), by player, and at most eight a day of one family in one size: on another server
+  everybody would be a stranger again.
+- **A great weather dresses the herds** (NUMBERS.md 18.4). Nothing is sent: server and client both ask `Land:WeatherAt` where one stands, so the
+  front runs through a herd one by one. `Wild:Get(key).coat` is that look; from `Wild:Hold` on it stays as it was. The client paints ahead.
+- In the first great weather of somebody whose book has no look, the nearest one she lacks and could win runs to her and asks (19.4).
+- Who sits in the bowl has a moment: it turns and waves, the lights fly into it one by one, then it goes into her hands.
 - The lost baby comes with eight lights, or after ten hours of play without them; one at a time in a land; a rest is two hours of play.
 - The bowl is there after forty minutes of play. Its lights are lent only while you are away, so nobody plays with fewer. The two hours may
   be several absences together. One light brings a horse, three a house. Who sits there is seen by its owner only.

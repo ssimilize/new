@@ -133,7 +133,8 @@ return function(t)
 				end)
 			end)
 			go(c, 3)
-			local one = Wild:Near(335, 330, 40)[1]
+			local one = { key = Wild:Spawn({ line = "staticat", stuff = "ink", size = 1, x = 352, z = 330 }) }
+			go(c, 3)
 			Wild:Tell(one.key, "bow", 2)
 			go(c, 4)
 			expect(table.find(told, "bowed " .. one.key) ~= nil).toBe(true)

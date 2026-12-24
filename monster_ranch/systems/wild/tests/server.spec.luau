@@ -291,6 +291,84 @@ return function(t)
 			expect(Wild:Stats().all).toBe(before)
 		end)
 
+		it("wears the weather its front has brought, and takes it into a fight", function()
+			local h, Wild = world()
+			local Land = h:System("Land")
+			h:Join()
+			local near = Wild:Spawn({ line = "staticat", stuff = "ink", size = 1, x = 0, z = 0 })
+			local far = Wild:Spawn({ line = "staticat", stuff = "ink", size = 1, x = 500, z = 0 })
+			local own =
+				Wild:Spawn({ line = "staticat", stuff = "ink", coat = "frost", size = 1, x = 6, z = 0 })
+			Land:SetWeather("toon", "clear", 60)
+			h:Advance(1)
+			expect(Wild:Get(near).coat).toBe(false)
+			Land:SetWeather("toon", "golden", 60, { x = 0, z = 0 })
+			h:Advance(2)
+			expect({ Wild:Get(near).coat, Wild:Get(far).coat, Wild:Get(own).coat }).toEqual({
+				"golden",
+				false,
+				"frost",
+			})
+			h:Advance(10)
+			expect(Wild:Get(far).coat).toBe("golden")
+			Wild:Hold(near, "ring")
+			Land:SetWeather("toon", "clear", 60)
+			h:Advance(1)
+			expect({ Wild:Get(near).coat, Wild:Get(far).coat }).toEqual({ "golden", false })
+			Wild:Free(near)
+			expect(Wild:Get(near).coat).toBe(false)
+		end)
+
+		it("sends somebody new running to her in her first great weather", function()
+			local h, Wild, at = world()
+			local Land, Friends = h:System("Land"), h:System("Friends")
+			local p = h:Join()
+			at[p] = { x = 0, z = 0, r = 0, size = 0, land = "toon" }
+			Wild:Spawn({ line = "mochibun", stuff = "ink", size = 0, x = 60, z = 0 })
+			Land:SetWeather("toon", "clear", 60)
+			h:Advance(3)
+			local was = {}
+			for _, row in Wild:Near(0, 0, 25) do
+				was[row.key] = true
+			end
+			-- Who asks her now, of those who were not beside her before?
+			local function asks(seconds)
+				for _ = 1, seconds * 30 do
+					h:Advance(1 / 30)
+					for _, row in Wild:Near(0, 0, 14) do
+						if row.act == "bow" and not was[row.key] then
+							return row
+						end
+					end
+				end
+				return nil
+			end
+			Land:SetWeather("toon", "golden", 120, { x = 0, z = 0 })
+			local one = asks(25)
+			expect(one ~= nil).toBe(true)
+			expect({ one.coat, one.size, Friends:Has(p, one.line) }).toEqual({ "golden", 0, false })
+			expect(Friends:Looks(p)).toEqual({})
+			Friends:Page(p, one.line, "ink", "golden")
+			expect(Friends:Looks(p)).toEqual({ golden = true })
+			expect(Friends:Has(p, one.line)).toBe(true)
+		end)
+
+		it("knows one body by one key, and pays a meeting once a game day, on every server", function()
+			local h, Wild = world()
+			local p = h:Join()
+			local key = Wild:Spawn({ line = "staticat", stuff = "ink", size = 1, x = 0, z = 0 })
+			expect(Wild:Get((string.gsub(key, "w_", "w_00")))).toBe(nil)
+			expect({ Wild:Meet(p, key), Wild:Meet(p, key) }).toEqual({ true, false })
+			local more = 0
+			for _ = 1, 12 do
+				local one = Wild:Spawn({ line = "staticat", stuff = "ink", size = 1, x = 0, z = 0 })
+				more += if Wild:Meet(p, one) then 1 else 0
+			end
+			expect(more).toBe(Config.MEETS - 1)
+			h:Advance(Lands.DAY)
+			expect(Wild:Meet(p, key)).toBe(true)
+		end)
+
 		it("loses a baby near who can be a hill, and it finds its herd behind her", function()
 			local h, Wild, at, hour = world()
 			local Big, Friends = h:System("Big"), h:System("Friends")
@@ -404,7 +482,10 @@ return function(t)
 				p.UserId,
 			})
 			at[p].z = 40
-			h:Advance(3)
+			h:Advance(2)
+			expect(Wild:Get(there.key).act).toBe("wave") -- its moment
+			expect(Friends:Get(p, "m2")).toBe(nil)
+			h:Advance(Config.BOWL.moment + 1)
 			local got = Friends:Get(p, "m2")
 			expect(got ~= nil).toBe(true)
 			expect({ got.line, got.way, got.start }).toEqual({ "twinklet", "puddle", 1 })

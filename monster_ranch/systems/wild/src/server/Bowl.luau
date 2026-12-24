@@ -116,7 +116,13 @@ function Bowl:Step()
 					self.sits[player] = { key = key, wish = wish, size = size }
 				end
 			end
-		elseif near(self, player) then
+		elseif not sits.till and near(self, player) then
+			-- Its moment: it turns to her and waves, and the lights go into it one by one (client/Bowl).
+			sits.till = env.ctx:Exact() + Config.BOWL.moment
+			env.Wild:Tell(sits.key, "wave", Config.BOWL.moment + 1)
+			local at = env.Mount:Where(player)
+			env.Wild:Face(sits.key, at.x, at.z)
+		elseif sits.till and env.ctx:Exact() >= sits.till then
 			self.sits[player] = nil
 			save.bowl = false
 			env.ctx:Dirty(player, "bowl")

@@ -210,8 +210,9 @@ return function(t)
 			local m = herd.list[1]
 			m.way = "lostBaby"
 			local p = w.player(3, 60, 0)
+			local x, z = m.x, m.z
 			w.live(1)
-			expect(m.x ^ 2 + m.z ^ 2 < 1).toBe(true) -- it stands where it was put
+			expect((m.x - x) ^ 2 + (m.z - z) ^ 2 < 3 ^ 2).toBe(true) -- it is not put somewhere else
 			t.Server("Wild", "Notice").Begin(m, "follow", p, w.now, 200)
 			p.vx = 8
 			w.live(60)

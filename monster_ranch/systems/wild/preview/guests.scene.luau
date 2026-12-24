@@ -1,5 +1,5 @@
 -- Three of today's guests in Toon, as somebody on foot meets them. Like meadow.scene: the real server, stream and land.
--- python tools/shot.py wild/guests --strip 2 --size 960x540
+-- One of each family looks up to its home. python tools/shot.py wild/guests --strip 2 --size 960x540
 return function(s)
 	s:Play(
 		{ systems = { "big", "land", "friends", "mount", "wild" }, clients = { "big", "land", "wild" } },
@@ -9,7 +9,8 @@ return function(s)
 	local Wild, Land = h:System("Wild"), h:System("Land")
 	local Systems = s.game:GetService("ReplicatedStorage").Systems
 	local Ground = require(Systems.Land.Ground)
-	local Herds = require(Systems.Wild.Herds)
+	local Content = s.game:GetService("ReplicatedStorage").Content
+	local Lands, Lines = require(Content.Lands), require(Content.Lines)
 	local Far = require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Land.Far)
 	h:Advance(((10 - Land:Hour()) % 24) * 60)
 
@@ -37,8 +38,9 @@ return function(s)
 	-- The picture tool lets the server tick once a second; then the herds would fall silent and vanish. Here it ticks at its true
 	-- beat, a third of the herds every thirtieth of a second.
 	local function go(seconds)
-		for _ = 1, math.round(seconds * 30) do
-			s:Step(1 / 30)
+		for _ = 1, math.round(seconds * 15) do
+			s:Step(1 / 15)
+			h.adapters._step()
 			h.adapters._step()
 		end
 	end
@@ -71,11 +73,20 @@ return function(s)
 		h:System("Mount"):Put(s.player, fx, ground.Y, fz, "film", 0)
 		local away = (ground - middle) * Vector3.new(1, 0, 1)
 		s:Camera(CFrame.lookAt(middle + away.Unit * 26 + Vector3.new(0, 6, 0), middle), 55)
-		go(4)
-		for shot = 1, 2 do
-			go(3)
-			s:Shot(set.line .. " " .. shot)
+		go(3)
+		s:Shot(set.line)
+		-- One of them looks up, to its home under the cloud.
+		local one = Wild:Near(at.x, at.z, 60)
+		for _, row in one do
+			if row.guest and row.size > 0 then
+				local home = Lands.ById[Lines.ById[row.line].world]
+				Wild:Tell(row.key, "awe", 6)
+				Wild:Face(row.key, home.x, home.z)
+				break
+			end
 		end
+		go(2)
+		s:Shot(set.line .. " looks home")
 		local mine, theirs = c.kernel:Get("Wild"):Stats(), Wild:Stats()
 		print(
 			string.format(

@@ -137,6 +137,84 @@ return function(t)
 			expect(h:Client(q).profile.Friends.monsters[new].name).toBe("Pip")
 		end)
 
+		it(
+			"writes the page of who was swapped when it has stayed the night, and swaps with nobody in a fight",
+			function()
+				local busy
+				local h, Friends = world({
+					Mount = {
+						Busy = function(_, who)
+							return busy == who and "ring" or nil
+						end,
+					},
+				})
+				local p, q = h:Join(), h:Join()
+				local id = Friends:Join(p, wild("staticat"))
+				busy = q
+				expect({ Friends:MayMove(p, id, q) }).toEqual({ false, "team" })
+				expect({ Friends:Move(p, id, q) }).toEqual({ nil, "team" })
+				busy = nil
+				expect(Friends:MayMove(p, id, q)).toBe(true)
+				local new = Friends:Move(p, id, q)
+				local page = "staticat_" .. Friends:Get(q, new).stuff
+				expect(h:Client(q).profile.Friends.book[page]).toBe(nil)
+				h:Advance(61)
+				expect(h:Client(q).profile.Friends.book[page]).toBe(nil)
+				h.adapters.setTime(h.adapters.Clock.Unix() + 86400)
+				h:Advance(61)
+				expect(h:Client(q).profile.Friends.book[page]).toBe(1)
+			end
+		)
+
+		it("lays aside whom this version does not know, and takes them back", function()
+			local h, Friends = world()
+			local p = h:Join()
+			local save = h:Section(p, "Friends")
+			local id = Friends:Join(p, wild("staticat"))
+			save.monsters[id].line = "unknown"
+			Friends.PlayerAdded(p)
+			expect({ Friends:Get(p, id), save.lost[id] ~= nil }).toEqual({ nil, true })
+			expect(table.find(save.team, id)).toBe(nil)
+			save.lost[id].line = "staticat"
+			Friends.PlayerAdded(p)
+			expect({ Friends:Get(p, id) ~= nil, next(save.lost) }).toEqual({ true, nil })
+		end)
+
+		it("sews a new look won in a great weather at the patch of the land, eight times", function()
+			local sewn = {}
+			local h, Friends = world({
+				Mount = {
+					Where = function()
+						return { x = 0, z = 0, r = 0 }
+					end,
+				},
+				Story = {
+					Sewn = function(_, _, land, piece)
+						return sewn[land .. piece] == true
+					end,
+					Sew = function(_, _, land, piece)
+						sewn[land .. piece] = true
+						return 0
+					end,
+				},
+			})
+			local p = h:Join()
+			Friends:Join(p, { line = "staticat", stuff = "ink", way = "nest", coat = "frost", start = 0 })
+			expect(next(sewn)).toBe(nil) -- out of an egg
+			Friends:Join(
+				p,
+				{ line = "staticat", stuff = "ink", way = "giveBack", coat = "golden", start = 0 }
+			)
+			expect(sewn).toEqual({ toonrain1 = true })
+			Friends:Join(p, { line = "mossbun", stuff = "ink", way = "giveBack", coat = "golden", start = 0 })
+			expect(sewn).toEqual({ toonrain1 = true }) -- no new look
+			Friends:Join(
+				p,
+				{ line = "mossbun", stuff = "ink", way = "giveBack", coat = "thunder", start = 0 }
+			)
+			expect(sewn).toEqual({ toonrain1 = true, toonrain2 = true })
+		end)
+
 		it("cannot be bigger than it can hold", function()
 			local h, Friends = world()
 			local p = h:Join()

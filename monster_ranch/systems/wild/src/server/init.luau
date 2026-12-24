@@ -24,7 +24,7 @@
 	  Wild:RegisterWay(id, fn(now))             called every 5 seconds; the system that owns a way (content/Ways) spawns by it
 	                                            one that came with a way is led by it alone: it takes no notice of anybody and never bows
 	  Wild:Ready(player, way) -> boolean        Wild:Rest(player, way)       it gave a friend: two hours of play until the next
-	  Wild:Give(player, way, { line, stuff, known? }, size)          the end of a way: into her hands (Hold:Offer), or it comes along
+	  Wild:Face(key, x, z)          it turns there        Wild:Give(player, way, { line, stuff, known? }, size)          the end of a way: into her hands (Hold:Offer), or it comes along
 	                                            at once. known = her book has it all: then it leaves one heart
 	  Wild:Played(player) -> seconds
 	  Wild:Mark(player, way, x, z) -> boolean   Wild:Marks(player) -> { mark }        Wild:Unmark(player, mark)
@@ -53,7 +53,7 @@ local Wild = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { marks = {}, rests = {}, bowl = false, gate = false }
+			return { marks = {}, rests = {}, bowl = false, gate = false, met = { day = 0, n = {} } }
 		end,
 	},
 }
@@ -100,13 +100,24 @@ end
 
 -- ─── Rows for others ─────────────────────────────────────────────────────────────────
 
+-- What it wears now: its own look, else that of the great weather where it stands. In a fight or in her hands it stays as it was.
+local function look(m): string | false
+	if m.coat then
+		return m.coat
+	elseif m.held then
+		return m.sky or false
+	end
+	local now = Land:WeatherAt(m.x, m.z)
+	return if now and now ~= "clear" then now else false
+end
+
 local function row(m): any
 	return {
 		key = m.key,
 		id = m.id,
 		line = m.line,
 		stuff = m.stuff,
-		coat = m.coat,
+		coat = look(m),
 		size = m.size,
 		studs = m.studs,
 		x = m.x,
@@ -122,8 +133,10 @@ local function row(m): any
 end
 
 local function find(key: any): any
-	local id = if type(key) == "string" then tonumber(string.match(key, "^w_(%d+)$")) else nil
-	return id and life:Get(id)
+	local digits = if type(key) == "string" then string.match(key, "^w_(%d+)$") else nil
+	local id = tonumber(digits)
+	-- One body, one key: w_007 is nobody.
+	return if id and tostring(id) == digits then life:Get(id) else nil
 end
 
 function Wild:Get(key: string): any
@@ -217,6 +230,7 @@ function Wild:Hold(key: string, why: string): boolean
 	if not m or m.held then
 		return false
 	end
+	m.sky = look(m)
 	m.held, m.notice, m.v = why, nil, 0
 	life:Alone(m)
 	Life.Halt(m)
@@ -247,6 +261,13 @@ function Wild:Tell(key: string, act: string, seconds: number, x: number?, z: num
 	else
 		Life.Halt(m)
 		m.after, m.till = act, ctx:Exact() + seconds
+	end
+end
+
+function Wild:Face(key: string, x: number, z: number)
+	local m = find(key)
+	if m and not m.held then
+		m.face = Life.To(m.x, m.z, x, z)
 	end
 end
 
@@ -284,18 +305,25 @@ function Wild:Meet(player: any, key: string): boolean
 	if not m then
 		return false
 	end
-	-- By her number, not by her session: leaving and coming back does not make it a stranger.
-	local today = Calendar.day(ctx:Now())
+	-- Once a game day (NUMBERS.md 17.4), by her number: leaving and coming back does not make it a stranger. On another server
+	-- everybody is one, so her save counts as well, by kind.
+	local today = ctx:Now() // Lands.DAY
 	if today ~= day then
 		day = today
 		table.clear(met)
 	end
-	local mine = met[player.UserId] or {}
+	local mine, saved = met[player.UserId] or {}, ctx:Section(player)
 	met[player.UserId] = mine
-	if mine[m] then
+	if saved.met.day ~= today then
+		saved.met = { day = today, n = {} }
+	end
+	local kind = m.line .. m.size
+	local count = saved.met.n[kind] or 0
+	if mine[m] or count >= Config.MEETS then
 		return false
 	end
 	mine[m] = true
+	saved.met.n[kind] = count + 1
 	return true
 end
 
@@ -323,6 +351,13 @@ function Wild:Give(player: any, way: string, who: any, size: number)
 	local Hold, Friends = ctx:GetSystem("Hold"), ctx:GetSystem("Friends")
 	if who.known then
 		Friends:Trust(player, who.line, 1)
+		return
+	end
+	if Friends:Full(player) then
+		-- Nothing is taken: the way is open again at once.
+		ctx:Section(player).rests[way] = nil
+		ctx:Dirty(player, "rests", way)
+		ctx:Notify(player, "Your ranch is full of friends.")
 		return
 	end
 	local row = { line = who.line, stuff = who.stuff, size = size, way = way, hearts = 9 }
@@ -476,7 +511,48 @@ local function watched(m): boolean
 end
 
 -- Once a second: who came for a while goes, a herd that lost one grows when nobody looks.
+-- The first golden friend comes by herself (NUMBERS.md 19.4): when a great weather has run over somebody whose book has no look yet,
+-- the nearest one that she lacks and could win now runs to her and asks. Once for each weather.
+local function golden()
+	local Friends = ctx:GetSystem("Friends")
+	for _, p in players do
+		local coat = Land:WeatherAt(p.x, p.z)
+		if coat == "clear" then
+			p.golden = nil
+		elseif not p.golden and not p.busy then
+			if next(Friends:Looks(p.player)) then
+				p.golden = true
+				continue
+			end
+			local most = if p.pool < Config.ASKS then 0 else Rules.sizeOf(p.pool)
+			local best, near = nil, Config.GOLDEN ^ 2
+			for _, h in life.herds do
+				if h.awake and not Friends:Has(p.player, h.line) then
+					for _, m in h.list do
+						local d = (m.x - p.x) ^ 2 + (m.z - p.z) ^ 2
+						if
+							d < near
+							and m.size <= most
+							and not m.held
+							and not m.way
+							and not m.only
+							and look(m)
+						then
+							best, near = m, d
+						end
+					end
+				end
+			end
+			if best then
+				p.golden = true
+				Notice.Begin(best, "come", p, ctx:Exact(), 40)
+			end
+		end
+	end
+end
+
 local function tidy()
+	golden()
 	local now = ctx:Exact()
 	for i = #life.herds, 1, -1 do
 		local h = life.herds[i]
@@ -682,7 +758,7 @@ function Wild.Init(context)
 			local m = life:Get(id)
 			if m and (not m.only or m.only == player.UserId) then
 				-- Out from under the cloud: whoever has none of its family yet sees a bit of cloud on its head.
-				local cloud = m.herd.guest and not Friends:Knows(player, m.line) or nil
+				local cloud = m.herd.guest and not Friends:Has(player, m.line) or nil
 				table.insert(
 					found,
 					{ id = m.id, line = m.line, stuff = m.stuff, coat = m.coat, way = m.way, cloud = cloud }
