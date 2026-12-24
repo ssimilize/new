@@ -55,6 +55,8 @@ where there is armour or fur, which nobody has tried this way yet.
 | `Strap` | flat leather straps that lie on a form: harness, braces |
 | `Ruffle` | big ruffled rows of a gown, closed below |
 | `Marble` | cloth of stone: shade, creases, cracks mended with gold |
+| `Stone` | a ring of stone with chips, cracks and a tally |
+| `Dojo` | the rows of a training suit and the one bind of jacket and trousers |
 | `Square` | big square buttons and buckles of metal, and their ink on the cloth |
 | `Grump` | a round red stamp with a grumpy face |
 | `Wallpaper` | old wallpaper as cloth: stripes, faded flowers, brass studs |
@@ -82,6 +84,9 @@ where there is armour or fur, which nobody has tried this way yet.
 - **Dark blue spots** at hips, armpit or sleeve are the shirt and shorts of the bare figure. In `count`, "nil shirt" and "nil shorts" must both be
   0 + 0: cover down to -0.36 on the arm and about 0.74 wide at the hips.
 - **The whole hero from afar** may have too many triangles though every piece is under its 30 %: read the total in the view `far` (limit 8000).
+- **Two signs.** A field is below 0 inside, a rule for paint above 0. Mixed up, a search for the surface puts things 1.2 studs in front of her.
+- **Bare arms:** cover the kit's shirt and draw the arm anew; from afar go down to -0.72, or blue corners stay. Cloth in front of the knee stays with
+  the thigh down to y 0.9, or a patch on it is pulled long.
 - **Level edges** (sleeve, bracer, band) get almost no ink from the hull: give the loft a lip of 0.025 in ink there. In the far version
   `line` must be a number, a function gives none.
 - **A thin painted line beside a shade** comes out dotted when their edges nearly meet: let the shade cover it by 0.01 or more.
@@ -226,6 +231,11 @@ where there is armour or fur, which nobody has tried this way yet.
 | heelwings | shoes | ribbonvow | 3 | 2964 | with ink; a golden wing at each heel |
 | longvow | gloves | ribbonvow | 2 | 1188 | with ink |
 | starchoker | neck | ribbonvow | 2 | 648 | with ink |
+| tornjacket | top | limitbreaker | 3 | 3458 | with ink; anime set 5, sewn from words: a training jacket with torn sleeves over a cream shirt |
+| mendedknee | bottom | limitbreaker | 2 | 4136 | with ink; one bind with the jacket (`Build/Dojo`) |
+| stonerings | shoes | limitbreaker | 2 | 2744 | with ink; a stone ring round each ankle (`Build/Stone`) |
+| wristweights | gloves | limitbreaker | 3 | 1732 | with ink; wrapped hands, stone rings that float up the arm in the flight |
+| ropebelt | neck | limitbreaker | 2 | 2220 | with ink; a rope with a knot |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |

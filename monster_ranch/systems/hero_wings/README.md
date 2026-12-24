@@ -82,6 +82,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | kilnheart | Kiln Heart | wings | free | 4 | A dragon that has a stove inside |
 | lanternwings | Paper Lights | wings | lanternmoth | 4 | Four moth wings built like lantern screens |
 | lateoctober | Late October | wings | free | 3 | Eight maple leaves a side that a wind has laid into the shape of a wing |
+| longwayup | Long Way Up | wings | pawcorps | 4 | A folding ladder for whoever washes giants |
 | monarch | Long Way South | wings | free | 2 | A butterfly like stained paper |
 | moonlit | Lullaby | wings | free | 4 | A night butterfly |
 | moonmobile | Moon Mobile | wings | moonwitch | 4 | A crescent as large as her head on each side, three stars on threads below it, like the mobile over a cradle |
@@ -98,6 +99,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | seraph | Six Wings | wings | sixwings | 5 | Two up, two to the sides, two small ones down, white feathers with ends of sky |
 | skimmer | Skimmer | wings | free | 3 | A dragonfly's four long wings of thin glass with a net of veins and a dark spot at each tip |
 | sleepyking | Sleepy King | wings | shadowking | 5 | A cat made of night lies on her back, chin on her head, both paws over her shoulders, a crown that is too small for it |
+| sleeves | Sleeves in the Wind | wings | setpoint | 4 | The sleeves of the jacket round her hips never hang still |
 | slips | Overdue Slips | wings | nightschool | 4 | Three detention slips of thick paper stand in the air behind her, each with the red stamp of a grumpy little face, their lower corners burning with small mint flames |
 | summerslice | Summer Slice | wings | free | 2 | Two slices of melon a side, one of them bitten |
 | suncatchers | Sun Catchers | wings | firstcheese | 4 | Two blue solar panels on orange hinges |
