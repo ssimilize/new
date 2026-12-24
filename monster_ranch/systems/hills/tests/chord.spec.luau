@@ -8,7 +8,7 @@ return function(t)
 	describe("The chord", function()
 		it("calls the Hill when its land trusts her, and is only three stones before", function()
 			local row = Config.Rows[1]
-			local w = start(row, 1)
+			local w = start(row, 1, 1790000400 + 60) -- a minute after a gong: nobody is called shortly before one
 			local c, one = w.c, w.players[1]
 			local Story, key = w.h:System("Story"), w.Mount:Lead(one.p)
 			local trust = false

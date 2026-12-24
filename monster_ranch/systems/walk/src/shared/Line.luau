@@ -9,7 +9,9 @@
 			{ from, to, length, points = { { x, z, s } } }      s = studs from the start
 		Line.at(line, s) -> x, z                      sharp corners
 		Line.smooth(line, s) -> x, z, turn            corners rounded, exact at both ends; turn = CFrame.Angles(0, turn, 0) looks ahead
-		Line.out(place) -> turn                       how he lies: looking the way he will leave
+		Line.out(place) -> turn                       the way he leaves
+		Line.rest(place) -> turn                      how he lies: in a bed looking the way he will leave; at home in Toon with the gate to the
+		                                              middle of the land, as home/Rules.frame has it
 ]]
 
 local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
@@ -221,6 +223,15 @@ function Line.smooth(way: Way, s: number): (number, number, number)
 	local ax, az = Line.at(way, s - ROUND)
 	local bx, bz = Line.at(way, s + ROUND)
 	return x, z, math.atan2(ax - bx, az - bz)
+end
+
+function Line.rest(place: Place): number
+	if string.sub(place.id, 1, 1) ~= "s" then
+		return Line.out(place)
+	elseif math.abs(place.x) > math.abs(place.z) then
+		return math.atan2(math.sign(place.x), 0)
+	end
+	return math.atan2(0, math.sign(place.z))
 end
 
 function Line.out(place: Place): number

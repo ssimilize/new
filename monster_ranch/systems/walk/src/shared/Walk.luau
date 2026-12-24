@@ -3,6 +3,7 @@
 	Walk: where the one underneath is, from his row and the time alone. The server never sends a position; every phone and the server ask here.
 
 	A row (global.Walk.walks.u<user>):  { path = "s20>b_foil_1", at = unix, set = { { t, pace } } }
+		sewn  the lands he has slept in: patches on his flanks, only a picture
 		set   from t seconds after he set off on he goes at this pace, in studs a second; 0 = he stands. The first is { RISE, PACE }.
 		      (CONTRACTS.md had { s, pace }; from s alone nobody knows how long he stood.)
 
@@ -11,12 +12,15 @@
 		Walk.when(row, now) -> { act = "rise" | "walk" | "lie" | "done", share = 0..1 of rising or lying, s, pace }
 		Walk.till(row) -> unix | nil              when he lies in his new bed, if nothing changes; nil = he stands
 		Walk.pose(row, now, ground) -> CFrame     the deck, 64 studs above the ground when he is up; ground(x, z) -> studs
+		Walk.up(row, now) -> boolean              he is on his feet, or getting there: the ranch is ground that moves
+		Walk.deck(row, now, ground) -> CFrame     the same as the ranch counts: its gate (+z) is where his head is
+		Walk.back(x, z) -> studs | nil            the floor up there in the numbers of the ranch; nil = beside him
 		Walk.feet(row, now, ground) -> { { x, y, z, up } }      four; up = 0 on the ground to 1
 ]]
 
 local Line = require(script.Parent.Line)
 
-export type Row = { path: string, at: number, set: { { number } } }
+export type Row = { path: string, at: number, set: { { number } }, sewn: { string }? }
 export type When = { act: string, share: number, s: number, pace: number }
 type Ground = (number, number) -> number
 
@@ -30,6 +34,10 @@ local Walk = {
 	SWING = 0.25, -- the share of a stride a foot is in the air
 	WIDE = 34, -- from the middle to a foot
 	LONG = 44,
+	SIDE = 56, -- his back, from its middle
+	FRONT = 66,
+	BEHIND = 60,
+	ROOM = nil :: any,
 }
 
 function Walk.row(path: string, at: number): Row
@@ -99,15 +107,34 @@ local function ease(t: number): number
 	return t * t * (3 - 2 * t)
 end
 
--- The ground under him, smoothed: he steps over ditches and does not nod at every stone.
+-- The ground under him, smoothed: he steps over ditches and does not nod at every stone. Asked many times a second for everybody on
+-- deck, so each way keeps what it has found, every ten studs.
+local EACH = 10
 local function level(way: any, s: number, ground: Ground): number
-	local sum = 0
-	local reach = math.min(30, s, way.length - s)
-	for i = -2, 2 do
-		local x, z = Line.at(way, s + reach * i / 2)
-		sum += ground(x, z) / 5
+	way.levels = way.levels or setmetatable({}, { __mode = "k" })
+	local known = way.levels[ground]
+	if not known then
+		known = {}
+		way.levels[ground] = known
 	end
-	return sum
+	local function mark(k: number): number
+		local at = math.min(k * EACH, way.length)
+		local found = known[k]
+		if not found then
+			found = 0
+			local reach = math.min(30, at, way.length - at)
+			for i = -2, 2 do
+				local x, z = Line.at(way, at + reach * i / 2)
+				found += ground(x, z) / 5
+			end
+			known[k] = found
+		end
+		return found
+	end
+	local k = s // EACH
+	local from, till = k * EACH, math.min((k + 1) * EACH, way.length)
+	local a = mark(k)
+	return if till > from then a + (mark(k + 1) - a) * (s - from) / (till - from) else a
 end
 
 local function body(way: any, s: number, ground: Ground): (number, number, number, number)
@@ -122,16 +149,37 @@ function Walk.pose(row: Row, now: number, ground: Ground): CFrame
 	local up = 1
 	if when.act == "rise" then
 		up = ease(when.share)
+		-- From how he lay to the way he goes, on the spot, as soon as his belly is off the ground.
+		local rest = Line.rest(way.from)
+		local off = (turn - rest + math.pi) % (2 * math.pi) - math.pi
+		turn = rest + off * ease(math.clamp((when.share - 0.35) / 0.65, 0, 1))
 	elseif when.act == "lie" or when.act == "done" then
 		-- Once round while he is still up, and he ends looking the way he will leave. (Three times, as the page says, would throw those on
 		-- deck about at 100 studs a second.)
 		local round = ease(math.min(when.share / 0.7, 1))
-		local off = (Line.out(way.to) - turn + math.pi) % (2 * math.pi) - math.pi
+		local off = (Line.rest(way.to) - turn + math.pi) % (2 * math.pi) - math.pi
 		turn += (off + 2 * math.pi * (if off < 0 then -1 else 1)) * round
 		up = 1 - ease(math.clamp((when.share - 0.6) / 0.4, 0, 1))
 	end
 	return CFrame.new(x, y + Walk.DECK * up, z) * CFrame.Angles(0, turn, 0)
 end
+
+function Walk.up(row: Row, now: number): boolean
+	return now > row.at and Walk.when(row, now).act ~= "done"
+end
+
+function Walk.deck(row: Row, now: number, ground: Ground): CFrame
+	return Walk.pose(row, now, ground) * CFrame.Angles(0, math.pi, 0)
+end
+
+-- His back is an egg: a little wider than the rim of the largest ranch (48), and a shelf before the gate.
+function Walk.back(x: number, z: number): number?
+	local long = if z > 0 then Walk.FRONT else Walk.BEHIND
+	return if (x / Walk.SIDE) ^ 2 + (z / long) ^ 2 < 1 then 0 else nil
+end
+
+-- For Mount:Frames.
+Walk.ROOM = { half = 66, low = -8, high = 260, ground = Walk.back }
 
 -- Front left, hind right, front right, hind left: one after the other, so that three always stand.
 local FEET = { { -1, -1, 0 }, { 1, 1, 0.25 }, { 1, -1, 0.5 }, { -1, 1, 0.75 } }

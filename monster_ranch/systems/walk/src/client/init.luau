@@ -1,0 +1,198 @@
+--[[
+	Walk, client: he is computed from his row (shared/Walk), so everybody sees him at the same place and nothing is sent.
+
+	  Giant   his body        Pads    the cushions beside my gate that tell him where to go
+
+	API
+	  Walk:Frame(user, now?) -> CFrame | nil     where that ranch is when it is not at home, walking or lying in a bed. home draws it there
+	  Walk:Up(user, now?) -> boolean             he is on his feet: the ranch is ground that moves, named "h_<user>_0" (Mount:Frames)
+	  Walk:Giant(user) -> giant | nil            for scenes
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Homes = require(ReplicatedStorage.Systems.Home.Config)
+local Rules = require(ReplicatedStorage.Systems.Walk.Walk)
+local Line = require(ReplicatedStorage.Systems.Walk.Line)
+local HomeRules = require(ReplicatedStorage.Systems.Home.Rules)
+local Giant = require(script.Giant)
+local Pads = require(script.Pads)
+
+local Walk = {
+	Name = "Walk",
+	Dependencies = { "Home", "Land", "Mount" },
+	OptionalDependencies = { "Hud" },
+}
+
+local SEEN = 2600 -- studs; farther away he is behind the haze
+local SOON = 1800 -- from here on his pieces are loaded
+
+local ctx: any
+local giants: { [number]: any } = {}
+local decks: { [number]: boolean } = {}
+local pads: any
+local humming: any = nil -- the offer
+local hums = false
+
+local function ground(x: number, z: number): number
+	return ctx:Get("Land"):Height(x, z)
+end
+
+local function rowOf(user: number): any
+	return ctx.Store:Get("global.Walk.walks.u" .. user) or nil
+end
+
+function Walk:Frame(user: number, now: number?): CFrame?
+	local row = rowOf(user)
+	return row and Rules.deck(row, now or ctx:Now(), ground) or nil
+end
+
+function Walk:Up(user: number, now: number?): boolean
+	local row = rowOf(user)
+	return row ~= nil and Rules.up(row, now or ctx:Now())
+end
+
+function Walk:Giant(user: number): any
+	return giants[user]
+end
+
+local function name(user: number): string
+	return "h_" .. user .. "_0"
+end
+
+-- Whoever is on deck may hum along, by his neck.
+local function hum(now: number)
+	local Hud, Mount = ctx:Get("Hud"), ctx:Get("Mount")
+	local on = Mount and Mount.Deck and Mount:Deck()
+	local user = on and tonumber(string.match(on, "^h_(%d+)_0$"))
+	local frame = user and Walk:Up(user, now) and Walk:Frame(user, now)
+	if (frame ~= nil and frame ~= false) == (humming ~= nil) then
+		return
+	end
+	if humming then
+		humming()
+		humming, hums = nil, false
+	elseif Hud and frame then
+		humming = Hud:Offer("walk", {
+			icon = "note",
+			at = function()
+				local at = Walk:Frame(user :: number)
+				return at and at * Vector3.new(0, 4, 54)
+			end,
+			reach = 26,
+			fn = function()
+				hums = not hums
+				ctx.Stage.Sound:Play("giant.breath", {})
+				task.spawn(function()
+					ctx.Net:Request("Hum", { on = hums })
+				end)
+			end,
+		})
+	end
+end
+
+local function cushions(dt: number, now: number)
+	local mine = ctx.Player.UserId
+	local site = ctx:Get("Home"):Mine()
+	local row = rowOf(mine)
+	local ready = site
+		and (ctx.Store:Get("profile.Home.giant.at") or 0) >= 3
+		and not (row and Rules.when(row, now).act ~= "done")
+	local lands, frame = {}, nil
+	if ready then
+		frame = Walk:Frame(mine, now)
+		if not frame then
+			local at = HomeRules.frame(site)
+			frame = at + Vector3.new(0, ground(at.X, at.Z), 0)
+		end
+		local here = "toon"
+		if row then
+			local to = (Line.of(row.path) :: any).to.id
+			for _, bed in Lands.BEDS do
+				if bed.id == to then
+					here = bed.land
+				end
+			end
+		end
+		for _, land in Lands.List do
+			if Lands.open(land.id) and land.id ~= here then
+				table.insert(lands, land.id)
+			end
+		end
+	end
+	local step = ctx.Store:Get("profile.Home.step") or 1
+	pads:Step(dt, now, frame, Homes.STEPS[step].edge, lands, ctx.Store:Get("global.Walk.wait.u" .. mine))
+end
+
+local function step(dt: number)
+	local now, eye = ctx:Now(), workspace.CurrentCamera.CFrame.Position
+	local walks = ctx.Store:Get("global.Walk.walks") or {}
+	local there: { [number]: boolean } = {}
+	local Mount = ctx:Get("Mount")
+	for id, row in walks do
+		local user = row and tonumber(string.sub(id, 2))
+		if not user then
+			continue
+		end
+		there[user] = true
+		if not decks[user] and Mount.Frames then
+			decks[user] = true
+			Mount:Frames(name(user), function(at)
+				local own = rowOf(user)
+				return if own and Rules.up(own, at) then Rules.deck(own, at, ground) else nil
+			end, Rules.ROOM)
+		end
+		local far = if Rules.up(row, now)
+			then (Rules.pose(row, now, ground).Position - eye).Magnitude
+			else math.huge
+		if far < SOON then
+			ctx.World.Kit:Expect(Giant.Names())
+		end
+		if far < SEEN then
+			if not giants[user] then
+				giants[user] = Giant.new(ctx, ground)
+			end
+			giants[user]:Step(dt, now, row, far)
+		elseif giants[user] then
+			giants[user]:Destroy()
+			giants[user] = nil
+		end
+	end
+	for user in table.clone(decks) do
+		if not there[user] then
+			decks[user] = nil
+			Mount:Frames(name(user), nil)
+		end
+	end
+	for user, giant in table.clone(giants) do
+		if not there[user] then
+			giant:Destroy()
+			giants[user] = nil
+		end
+	end
+	hum(now)
+	cushions(dt, now)
+end
+
+function Walk.Init(context)
+	ctx = context
+end
+
+function Walk.Start()
+	ctx.Store:WhenReady(function()
+		pads = Pads.new(ctx)
+		ctx:Get("Home"):RegisterFrame("walk", function(user, now)
+			return Walk:Frame(user, now)
+		end)
+		ctx:OnStep(step, { name = "Walk" })
+		ctx.Bin:Add(function()
+			for user, giant in giants do
+				giant:Destroy()
+				giants[user] = nil
+			end
+			pads:Destroy()
+		end)
+	end)
+end
+
+return Walk

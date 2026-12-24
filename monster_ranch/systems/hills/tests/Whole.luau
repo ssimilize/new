@@ -6,8 +6,9 @@ return function(t)
 	local Bots = require("./bots")(t)
 	local Whole = {}
 
-	local function start(row, count)
+	local function start(row, count, time)
 		local h = t.TestKernel.new({
+			startTime = time,
 			systems = {
 				"big",
 				"bag",
