@@ -51,6 +51,36 @@ return function(Poses: any): any
 		return P(p)
 	end
 
+	-- How she stands beside a fight.
+	ROWS.ringside = ready("determined", { quick = 12, w = -5 })
+
+	-- Nose to nose: she shoves along with both hands and all she weighs.
+	act("shove", 0.75, {
+		{
+			0,
+			P({
+				S = v(86, 0, -2),
+				E = 4,
+				W = v(-52),
+				lh = v(46, 0, -8),
+				lk = -52,
+				rh = v(-26, 0, 8),
+				rk = -10,
+				ra = -20,
+				w = -24,
+				n = 14,
+				hand = 0,
+				face = "effort",
+				quick = 46,
+				damp = 0.5,
+				wings = OPEN,
+			}),
+			press = 0.4,
+			say = "step",
+		},
+		{ 0.46, ready("determined") },
+	})
+
 	-- ─── Four sizes ──────────────────────────────────────────────────────────────────
 
 	-- Kitten: down on her heels, two fingers along the ground. Be small.

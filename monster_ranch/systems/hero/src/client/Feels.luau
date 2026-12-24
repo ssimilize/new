@@ -118,7 +118,7 @@ function Feels.said(ctx: any, walker: any, own: boolean): (string) -> ()
 	return function(word: string)
 		local row = SAID[word]
 		local hero = walker.Hero
-		if not row or not hero:Ready() then
+		if not row or not hero:Ready() or walker._lent then
 			return
 		end
 		local place = hero:Feet().Position

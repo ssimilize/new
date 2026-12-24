@@ -27,6 +27,7 @@
 		walker.Doing               "stand" "walk" "run" "hop" "fall" "sit": what the body does
 		walker:Arrive()            her entrance, if she wears one: she comes home, or into the game
 		walker:Shows() -> boolean  :Dancing() -> name?  :Standing() -> boolean
+		walker.Stance = row | nil  how she stands where she would just stand (beside a fight: "ringside"); none of her own scenes then
 		walker:Awaken(done?) -> boolean       her awakening, if she wears one; she stays awake for AWAKE seconds
 		walker:Destroy()           the character is seen again
 
@@ -461,6 +462,9 @@ function Walker:Step(dt: number)
 		-- Whoever is a quarter as tall takes twice as many steps for the same way (as a mouse beside a horse).
 		speed = root.AssemblyLinearVelocity / math.sqrt(k)
 		name, share = does(self, human, speed, dt)
+	end
+	if name == "stand" and self.Stance then
+		name = self.Stance
 	end
 	self.Doing = name
 	self:_lean(place, if rides then Vector3.zero else speed, dt)

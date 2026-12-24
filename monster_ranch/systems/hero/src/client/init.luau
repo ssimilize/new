@@ -27,6 +27,7 @@ local Bin = require(ReplicatedStorage.Packages.Bin)
 local Crowd = require(script.Crowd)
 local Door = require(script.Door)
 local Feels = require(script.Feels)
+local Ringside = require(script.Ringside)
 local Saddle = require(script.Saddle)
 local Tools = require(script.Tools)
 
@@ -39,6 +40,7 @@ local folder: Folder?
 local door: any
 local saddle: any
 local tools: any
+local ringside: ((number) -> ())?
 local met: { [Player]: number } = {} -- when she last waved to somebody
 local dancing = 0 -- until the pets around are asked again
 local lent = false -- a film shows me with a figure of its own
@@ -280,6 +282,7 @@ local function begin()
 	end)
 	Feels.start(ctx, System)
 	Feels.looks(ctx, System)
+	ringside = Ringside.start(ctx, System)
 	door:Start()
 	-- Of others the studio says nothing by itself: their look comes with their plot.
 	ctx.Store:Watch("global.Ranch.plots", function()
@@ -344,6 +347,9 @@ function System.Start()
 				veil(dt, not loaded or studio ~= nil)
 			end
 			return
+		end
+		if ringside then
+			ringside(dt)
 		end
 		walk(dt)
 	end, { name = "Walk" })

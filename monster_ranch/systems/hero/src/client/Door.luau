@@ -19,7 +19,7 @@ local Calls, Deeds, Holds, Jobs = Poses.Calls, Poses.Deeds, Poses.Holds, Poses.J
 local Door = {}
 Door.__index = Door
 
-local AGAIN = 8 -- seconds: a fight is not won twice
+local AGAIN = 60 -- seconds: a fight is not won twice (Ringside shows it when it happens, Ring.Ended comes when the picture goes)
 
 -- Never the same of a list twice in a row, and on every screen the same one when somebody says which.
 local function one(self: any, list: { string }, key: string, how: any): string
@@ -56,6 +56,9 @@ local WORDS: { [string]: (any, any) -> string? } = {
 	end,
 	job = function(_, how) -- { id = a place of systems/work }
 		return Jobs.ACT[how.id]
+	end,
+	shove = function() -- nose to nose in a fight
+		return "shove"
 	end,
 	won = function(self, how) -- { n? }
 		return one(self, Calls.WON, "won", how)

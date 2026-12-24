@@ -36,6 +36,7 @@ on the ground all of her does it. It begins in the frame it is asked for. `Hero:
 | `no` | | that does not go: a shake of the head, and she shows empty hands |
 | `call` | `size` 0..3 | down on her heels and two fingers; slap on the thigh and point; fists on the hips and a stamp; both arms to the sky. Its peak: kitten at once, the others after 0.13 s. |
 | `power` | `id` of `content/Powers` | the twelve, each its own. In the open world `Powers.Cast` does it by itself, for everybody one sees; in a fight the ring says it. Its peak: bolt 0.24 s, updraft 0.2, copy 0.24, comet 0.26, bubble 0.22, float 0.16, blackhole 0.24, slam 0.24, lasso 0.5, cloud at once, bloom 0.3, echo 0.14. |
+| `shove` | | nose to nose: both hands and all she weighs |
 | `won` / `lost` | `n`? | six ways to have won, two to laugh at oneself; never the same twice in a row. For a minute after it one sees it on her, from behind and with the monster hidden too: chest out, wings spread and a bop to a tune of her own, or a round back, a hanging head and wings let down, with the faces to it (`hero:Spirit`; the numbers are `Wear.Mood.Bear`). It steps aside while her whole body does something else. `Ring.Ended` does it when nobody has shown it yet |
 | `hold` | `critter`, `game`? | a kitten in her arms. `game`: `rub scratch rock lift still tickle hum look`, or `sneeze` (2.1 s) and `cheek`. Put the kitten at `walker.Hero:Cradle()` every frame |
 | `job` | `id` = a place of `systems/work` | she shows that work with her own hands and its tool (`client/Tools`, `shared/Kit/tools`); her stroke falls at 0.35 s, when the place itself answers, then she looks: now you |
@@ -49,6 +50,10 @@ on the ground all of her does it. It begins in the frame it is asked for. `Hero:
 **A film with a figure of its own** (story): `Hero:Lend(true)` when it begins, `Hero:Lend(false)` in the frame in which its own figure goes. Meanwhile neither
 my hero nor the character of Roblox is seen, whatever else calls `Show` (an entrance that ends, the walker itself), and she goes on moving, so that she
 stands where she belongs when she is back. Nobody else hides her or the character: there is one of me in every frame (`tests/client_one`).
+
+**In a fight nobody calls her** (`src/client/Ringside`): while `Ring:Show()` is there she stands ready beside it and watches the other one. `Big.Tapped`
+is a `call` of that size when the show lets me (`show:May`), a `shove` in a tie; the stars of the show are a cheer or an ouch, `show.over` is `won` or
+`lost` in the same frame. Twelve powers: `Powers.Cast`.
 
 `at` as a function is asked every frame, so she keeps hold of what moves. `done` = fn, called once when it is over.
 By herself she hears `Big.Sized` (pull, pour, feed) and `Big.Refused` (no): nobody calls her for light. Whoever has the finger on a thing says
