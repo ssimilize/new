@@ -1,6 +1,7 @@
 -- Suction Night on the real ground, as she sees it: the bell, the table, who comes, a joke, the machine, and the hill from next door.
 -- python tools/shot.py night/night --size 568x320 --scale 1 --strip 4
 return function(s)
+	local began = os.clock()
 	local RS = s.game:GetService("ReplicatedStorage")
 	local Field = require(RS.Systems.Night.Field)
 	local c, h, player = s:Play({
@@ -31,7 +32,12 @@ return function(s)
 	s:Shot("the table")
 	local function till(seconds, fn)
 		for _ = 1, seconds * 4 do
-			s:Step(0.25, 1 / 20)
+			-- tools/shot.py gives a run up after 420 seconds and then has no picture at all.
+			if os.clock() - began > 300 then
+				print("the time is over: this picture is not what its name says")
+				break
+			end
+			s:Step(0.25, 0.125)
 			local show = Night:Show()
 			if show and fn(show) then
 				return show
