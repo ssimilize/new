@@ -297,15 +297,8 @@ local THANKS: { { any } } = {
 	{ 30, "hand/thunderdrum" },
 	{ 100, "hat/weathercrown" },
 }
--- To be sewn (lane wear). The spec says when one of them is there and has to leave this list.
-local COMING = {
-	["cape/raincape"] = true,
-	["hand/thunderdrum"] = true,
-	["hat/weathercrown"] = true,
-}
-for _, coat in SKY do
-	COMING["neck/" .. coat .. "scarf"] = true
-end
+-- A piece with a place that lane wear has not sewn yet: ["slot/id"] = true. The spec says when it is there and has to leave this list.
+local COMING: { [string]: boolean } = {}
 
 local SHOP = {
 	"fabric/stars",
