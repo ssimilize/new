@@ -14,9 +14,10 @@ Systems: `nests`, `folk`, `village`, `stowaway`. Newest last. A session that tak
 - Folded lands (`Lands.open`) have no camps, no champions, no warm eggs.
 - Runs: `python tools/line.py folk --show`; results in `build/line/folk/`. Studio: scene `labs/play/scenes/folk.luau`, all stories in one drive.
 - **Nothing played in Studio yet.**
-- Later: a rule of the week for the cups, twin eggs, wishes `view`, `sea`, `seek`, folk for the six folded lands.
+- Later: wishes `view`, `sea`, `seek`, folk for the six folded lands.
 - 2026-12-24T18:53:22Z doing: folk: all four systems and NUMBERS 17 committed; specs and five pictures wait in the queue, scene folk waits for the bus
 - 2026-12-24T19:32:00Z doing: folk: review points mended and committed; Chester's shop built; specs and pictures in the line
 - 2026-12-24T20:10:38Z doing: folk: comeback 2 and 5, memory cup, Opening for the cups, mornings committed; specs and three pictures in the line
 - 24 Dec, evening (lead's order 1 to 5): from fire to fire `5f0c5542`, one prompt over a player and one ask at a time `f03065cb`, Baron Most in three lands `0e4f79c7`, words of the review `84a4ebd6`; the egg on her back calls when it is warm, a full nest lays none, the hatching film says its subject.
 - Last whole run (before these steps): 96 green, 2 red in folk/client, both waited too short for what is built over several frames; mended, not run again yet.
+- 24 Dec, 21:50Z, computer on battery, worker of the line stopped (`python tools/line.py folk` in the background starts it again; the list is kept). **Wishes**: nobody asks for more than she can make, a neighbour lends what is missing (committed, spec not run). **Rule of the week**: server, save `cup.belt`, `global.Folk.belts`, `shared/Turns`, twelve patches, belt and rosette in the Kit are committed; HALF DONE: pictures on the lanterns, on champions (rosette at `pin` in Looks), belt on heroes (World/Belt), words es/pt, specs, one hidden spot on Chester's left eye (faces.spec head 4; it expects 12 heads, there are 14). ring has to give a law to folk with a brain (message #2347).
