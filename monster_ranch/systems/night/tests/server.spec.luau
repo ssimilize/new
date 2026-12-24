@@ -63,6 +63,7 @@ return function(t)
 			h:Advance(1)
 			at[p.UserId] = { x = 0, z = 0 }
 			h:Section(p, "Home").step = 3 -- from here on there is a bell
+			h:Section(p, "Home").gate = "all" -- guests may in; who may not is a test of its own
 			return p
 		end
 		-- She stands in the frame of that ranch.

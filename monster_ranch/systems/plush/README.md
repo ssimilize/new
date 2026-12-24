@@ -14,9 +14,11 @@ further the larger he was. Every bell rope and washing line is a slingshot; no g
 | hide and seek | `shared/Seek`, `server/Hunt` | the rabbit under the quilt wakes and looks: sit still behind something, or be found and laugh |
 | the mouse on the zip | `shared/Slider`, `client/Slider` | runs along with the zip and thinks that he pulls; alone he tries every five seconds |
 | the lining | `shared/Lining` | under the zip: pockets, lint, a knot at the end that opens her chin. Only for kittens; whoever grows bursts out |
-| three pals | `shared/Pals` | the sheep in the tower shakes herself, the bear hugs who sits still, the turning mobile lifts one onto its cloud |
-| the toe | `shared/Kick` | rub, it curls, every size gets another kick, a hill a hug |
+| pals | `shared/Pals` | the sheep in the tower shakes herself, the bear hugs who sits still, the turning mobile lifts one onto its cloud |
+| up the three friends | `plush/scarf`, `shared/Pals` | plush climbs the scarf on the west side, every size; the pig wobbles and is glad; on top whoever sits still goes up and down on the needle and sees the open lands; the chick tells everybody |
+| the toe | `shared/Kick`, `plush/plaster` | rub, it curls, every size gets another kick, a hill a hug. Up the plaster on her sole one gets under the toes: there it tickles twice as much |
 | the washer | `shared/Wash` | seven rounds, hold on at the jerk of each; every one held throws further. Out at the back, plush |
+| **the game is over** | `shared/Slope`, `server/Sledges`, `client/Slope` | once a week, before she counts: she sits up, and for three minutes the quilt is one slope from her lap to Toon. Whoever steps on it is pulled up and sledges on a hat, a spool or a bear. The heavy one is faster, the small one flies higher; a tap just before a seam throws one high |
 | the giggle | `shared/Giggle`, `client/Wave` | every four minutes, and after each kick, one wave from feet to pillow: it throws whoever is small |
 | the sheep | `shared/Tug` | walk while they get their breath, stand while they heave: a hill alone wins only like that |
 
@@ -29,6 +31,10 @@ A new cord is a row. What it does at its end is a function of the name `does` in
 - A cord that is held does not creep home; only letting go lets go.
 - The washer wets by `mount`'s own bath: she is put into the drum at height 0. If `mount` gets a call for it, that line changes.
 - The giggle is a top of `land` (`RegisterTop`), like a Hill that lies there: no `Land:Lift` is needed. Terrain cannot move, so a roll of quilt runs along.
+- The slope needs no button either: half a second on it, and a fold pulls one up to her lap. At the end one gets off in Toon and is free; back on it, and it goes on.
+  Nobody begins in its last 36 seconds, so everybody is down before it falls. Under it one rides as ever. A hill is too heavy for a sledge; he holds the view.
+- What the needle shows are the lands that are open (`Lands.open`); in the first release Toon and Jelly, later Foil and the Moon as the page says.
+- `Plush:Under(player)` is the side door into the lining (the loop on the patch, lane barons). A house does not fit.
 - The toe needs no button. Whoever rides about under it tickles.
 - **Carried off** (way 11, `Mother`): from 7 to 9 a Pengling as tall as a house looks under the hats beside Uncle Floe, for whoever knows twenty families (the page says
   forty; the other ways ask for half as well). Kittens who sit still for 2 s, three at most, ride on her feet, 24 s and one leap. Her nest is on the bear's **head**,

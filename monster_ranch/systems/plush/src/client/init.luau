@@ -4,9 +4,9 @@
 
 	  Cord     one band with its pompom          Rides    kick and washing machine          Wave     the giggle as a roll of quilt
 	  Seek     hide and seek: her eyes and her look      Lining   the room under the quilt, and the open zip
-	  Pals     the sheep of the tower, the bear, under the bed, the sock
+	  Pals     the sheep of the tower, the bear, under the bed, the sock      Slope     she sits up, and the quilt is a slope
 
-	API   Plush:Grab(id) / Plush:Let()           Plush:Has() -> id | nil
+	API   Plush:Grab(id) / Plush:Let()           Plush:Has() -> id | nil          Plush:Tap() -> boolean      on a sledge
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -112,6 +112,21 @@ end
 
 function Plush:Has(): string?
 	return mine and mine.id or nil
+end
+
+-- On a sledge: a finger, just before a seam or not. false = I am on none.
+function Plush:Tap(): boolean
+	if not ride or ride.why ~= "sledge" then
+		return false
+	end
+	local pressed = ctx:Now()
+	if ride:Tap(pressed) then
+		ctx.Stage.Sound:Play("squeak", { at = ctx:Get("Mount"):Place().Position })
+		task.spawn(function()
+			ctx.Net:Request("Hold", { at = pressed })
+		end)
+	end
+	return true
 end
 
 function Plush:Let()
@@ -671,14 +686,8 @@ function Plush.Init(context)
 		local press = input.UserInputType == Enum.UserInputType.Touch
 			or input.UserInputType == Enum.UserInputType.MouseButton1
 			or PRESS[input.KeyCode]
-		if not taken and press and ride and ride.why == "sledge" then
-			local pressed = ctx:Now()
-			if ride:Tap(pressed) then
-				ctx.Stage.Sound:Play("squeak", { at = ctx:Get("Mount"):Place().Position })
-				task.spawn(function()
-					ctx.Net:Request("Hold", { at = pressed })
-				end)
-			end
+		if not taken and press and Plush:Tap() then
+			return
 		elseif not taken and press and ride and ride.why == "wash" then
 			local pressed = ctx:Now()
 			task.spawn(function()

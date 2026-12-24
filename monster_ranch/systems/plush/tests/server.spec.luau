@@ -573,6 +573,46 @@ return function(t)
 			expect(w.where[p].y).toBe(24 + N.up)
 		end)
 
+		it("the game is over: whoever steps on the quilt is pulled up and sledges down to Toon", function()
+			local w = world()
+			local Slope, SLOPE = t.Shared("Plush", "Slope"), Config.SLOPE
+			local kitten, house, hill, below = w.join(0), w.join(2), w.join(3), w.join(1)
+			w.go(0.3)
+			local clock = w.h.adapters.Clock
+			t.Content("Wonders").Force("plush", clock.Unix() - Config.SEEK.rounds.week[1] - SLOPE.rises - 1)
+			local x = 200
+			local up = Slope.line(x)
+			w.put(kitten, x, 20, up)
+			w.put(house, x, -20, up)
+			w.put(hill, x, 0, up)
+			w.put(below, x, 0, 24)
+			w.go(1)
+			expect(w.taken[kitten]).toBe("sledge")
+			expect(w.taken[house]).toBe("sledge")
+			expect(w.taken[hill]).toBe(nil)
+			expect(w.taken[below]).toBe(nil) -- she rides through under it
+			local runs = w.global().sledges
+			local run = runs["u" .. kitten.UserId]
+			expect(run.size == 0 and run.lane ~= runs["u" .. house.UserId].lane).toBe(true)
+			-- A finger just before the second seam, and one that is nowhere.
+			local pulled, all = Slope.long(run)
+			local at = run.began + pulled + SLOPE.sits + Slope.crest(0, 2) - 0.15
+			w.go(at - clock.Unix() + 0.1)
+			local answer = w.h:Call(kitten, "Plush.Hold", { at = at })
+			expect(answer.good == true and answer.held == 1).toBe(true)
+			local news
+			w.h.kernel.Bus:Subscribe("Plush.Sledged", function(p, one)
+				news = if p == kitten then one else news
+			end)
+			w.go(run.began + all - clock.Unix() + 0.3)
+			t.Content("Wonders").Force(nil)
+			expect(w.taken[kitten]).toBe(nil)
+			expect(news).toEqual({ size = 0, hops = 1 })
+			local toon = Config.at(SLOPE.foot.x, 0)
+			expect(w.where[kitten].x > toon).toBe(true)
+			expect(w.global().sledges["u" .. kitten.UserId]).toBe(nil)
+		end)
+
 		it("the toes are ticklish: whoever has climbed up her sole is kicked in half the time", function()
 			local w = world()
 			local p = w.join(0)
