@@ -333,6 +333,11 @@ function Tasks:Open(land: string, player: any?): { any }
 	return list
 end
 
+-- The same for what lies on the shelf.
+function shelf.Open(land: string, player: any?): { any }
+	return Tasks:Open(land, player)
+end
+
 function Tasks:Hint(player: any, task: string?): any
 	local this = shelf.Mine(player)
 	local place = places[if this then this.task else task or ""]

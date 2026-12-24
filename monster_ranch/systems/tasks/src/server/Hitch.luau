@@ -61,7 +61,7 @@ end
 -- Where there is something to do that is awake for her, the nearest; nil: nothing far and wide.
 local function next_(player: any, at: any): any
 	local best, near = nil, Plan.SEE
-	for _, row in ctx:GetSystem("Tasks"):Open(Lands.at(at.x, at.z) or "", player) do
+	for _, row in shelf.Open(Lands.at(at.x, at.z) or "", player) do
 		local far = math.sqrt((row.x - at.x) ^ 2 + (row.z - at.z) ^ 2)
 		if not row.till and far < near then
 			best, near = { x = row.x, z = row.z }, far
