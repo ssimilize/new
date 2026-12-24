@@ -22,6 +22,19 @@ local function ball(Shape, x, y, z, colour, detail)
 	return Shape.ball(V(x, y, z), detail or 2):Soft(180):Paint(colour)
 end
 
+-- A round body turned on the lathe, its axis towards z: as round from the front as a fine ball, with fewer triangles.
+local function orb(Shape, x: number, y: number, z: number, colour: number, sides: number?)
+	local out = Shape.lathe({
+		{ 0, -z / 2 },
+		{ x * 0.36, -z * 0.35 },
+		{ x / 2, 0 },
+		{ x * 0.36, z * 0.35 },
+		{ 0, z / 2 },
+	}, { sides = sides or 14, colour = colour })
+	out:Turn(90, 0, 0)
+	return out:Scale(1, y / x, 1)
+end
+
 local function great(make)
 	return { landmark = true, make = make }
 end
@@ -31,8 +44,8 @@ return {
 	["toon/made_shell"] = function(make)
 		local Shape = make.Shape
 		local points = {}
-		for i = 0, 16 do
-			local t = i / 16
+		for i = 0, 15 do
+			local t = i / 15
 			local a = -math.pi / 2 - (1 - t) * 4 * math.pi
 			local r = 0.1 + 0.98 * t
 			-- the small whorls stand out to the front, so that the spiral is seen
@@ -53,7 +66,7 @@ return {
 		end
 		shell:Add(Shape.tube(lip, 0.17, { sides = 4, smooth = 1, closed = true, colour = CREAM }))
 		-- little horns of the shell along its back
-		for _, at in { { -1.55, 1.8 }, { -1.3, 0.95 }, { -0.6, 0.4 } } do
+		for _, at in { { -1.55, 1.8 }, { -1.3, 0.95 } } do
 			local x, y = at[1], at[2]
 			local dx, dy = x + 0.1, y - 1.68
 			local long = math.sqrt(dx * dx + dy * dy)
@@ -93,7 +106,7 @@ return {
 				{ 0.62, long - 0.04 },
 				{ 0.55, long + 0.07 },
 				{ 0, long - 0.22 },
-			}, { sides = 9, colour = BRASS })
+			}, { sides = 8, colour = BRASS })
 			horn:Split(function(x, y, z)
 				return math.min(y - (long - 0.2), 0.52 - math.sqrt(x * x + z * z))
 			end, DEEP)
@@ -101,7 +114,7 @@ return {
 		end
 		local fan = Shape.lathe(
 			{ { 0.85, 0 }, { 1.1, 0.24 }, { 0.9, 0.48 }, { 0, 0.56 } },
-			{ sides = 14, colour = PURPLE }
+			{ sides = 12, colour = PURPLE }
 		)
 		fan:Add(trumpet(2.3):Turn(0, 0, 36), -0.22, 0.4, 0.14)
 		fan:Add(trumpet(2.3):Turn(0, 0, -36), 0.22, 0.4, 0.14)
@@ -182,13 +195,13 @@ return {
 			{ 2, 4.7 },
 			{ 1.3, 5.45 },
 			{ 0, 5.65 },
-		}, { sides = 18, colour = BRASS })
+		}, { sides = 16, colour = BRASS })
 		-- a tablecloth band round its hips: red and white checks
 		stand:Split(function(_, y)
 			return math.min(y - 2.75, 3.65 - y)
 		end, RED)
 		stand:Split(function(x, y, z)
-			local check = math.sin(math.atan2(z, x) * 8) * math.sin((y - 2.75) * math.pi / 0.45)
+			local check = math.sin(math.atan2(z, x) * 6) * math.sin((y - 2.75) * math.pi / 0.45)
 			return math.min(y - 2.75, 3.65 - y, check)
 		end, WHITE)
 		local loop = {}
@@ -242,7 +255,7 @@ return {
 			0
 		)
 		-- the spoon
-		stand:Add(ball(Shape, 2.3, 2.9, 0.9, SILVER, 3), 3.9, 7.35, 0)
+		stand:Add(orb(Shape, 2.3, 2.9, 0.9, SILVER, 16), 3.9, 7.35, 0)
 		local small = Shape.new()
 		small:Add(Bits.disc(Shape, 1.35, 1.9, 0x93A8D6, 14, 0xE8F1FF), 3.9, 7.35, 0.47)
 		small:Add(Bits.disc(Shape, 0.34, 0.6, WHITE, 8):Turn(0, 0, -24), 3.62, 7.75, 0.49)
@@ -302,7 +315,7 @@ return {
 			{ 2.6, 2.55 },
 			{ 2.25, 2.6 },
 			{ 0, 1.5 },
-		}, { sides = 16, colour = BRASS })
+		}, { sides = 14, colour = BRASS })
 		bell:Split(function(x, y, z)
 			return math.min(y - 1.55, 2.2 - math.sqrt(x * x + z * z))
 		end, DEEP)
@@ -315,7 +328,7 @@ return {
 		local small = Shape.new()
 		for i, row in { { -3.9, 1.14, 1, PURPLE, 0xB8E05A }, { 1.35, 0.98, -1, 0xFF6FA8, 0x8FDB6A } } do
 			local x, high, look, shellColour, skin = row[1], row[2], row[3], row[4], row[5]
-			horn:Add(ball(Shape, high * 1.9, high * 1.8, high * 1.7, shellColour, 3), x, high, -0.2)
+			horn:Add(orb(Shape, high * 1.9, high * 1.8, high * 1.7, shellColour), x, high, -0.2)
 			horn:Add(
 				Shape.tube(
 					{ { x, 0.32, -1.25 }, { x + look * 0.3, 0.4, 0.5 }, { x + look * 0.95, 0.55, 1.2 } },
@@ -362,8 +375,8 @@ return {
 			end
 			-- the whirl of the shell, on the side the head leaves free
 			local whirl = {}
-			for k = 0, 14 do
-				local a, r = k * 0.72, 0.05 + k * 0.035
+			for k = 0, 11 do
+				local a, r = k * 0.85, 0.05 + k * 0.045
 				whirl[k + 1] = { math.cos(a) * r, math.sin(a) * r }
 			end
 			Bits.on(horn, Bits.line(Shape, whirl, 0.09, CREAM), x - look * 0.3, high + 0.05, small, 0.04)

@@ -177,7 +177,7 @@ return {
 		local Shape = make.Shape
 		local fountain = Shape.lathe(
 			{ { 2.1, 0 }, { 2.45, 0.45 }, { 2.4, 0.95 }, { 2.05, 1.05 }, { 1.85, 0.6 } },
-			{ sides = 14, colour = 0xE4D8F7 }
+			{ sides = 12, colour = 0xE4D8F7 }
 		)
 		local pool = ball(Shape, 3.9, 0.45, 3.9, BLUE, 2)
 		pool:Split(function(x, _, z)
@@ -203,13 +203,21 @@ return {
 			local c, d = math.cos(a), math.sin(a)
 			local points = {}
 			for j, at in
-				{ { 0.9, 5.15 }, { 2.1, 6.2 }, { 3.35, 5.55 }, { 4.1, 3.7 }, { 4.35, 1.7 }, { 4.4, 0.25 } }
+				{
+					{ 0.9, 5.15 },
+					{ 1.6, 5.95 },
+					{ 2.55, 6.15 },
+					{ 3.35, 5.55 },
+					{ 3.95, 4.3 },
+					{ 4.28, 2.45 },
+					{ 4.4, 0.25 },
+				}
 			do
 				points[j] = { c * at[1], at[2], d * at[1] }
 			end
 			fountain:Add(Shape.tube(points, function(t)
 				return 0.36 + 0.2 * t * t
-			end, { sides = 6, smooth = 2, colour = colour }))
+			end, { sides = 6, smooth = 1, colour = colour }))
 			fountain:Add(
 				Shape.lathe({ { 1.1, 0 }, { 0.85, 0.28 }, { 0, 0.4 } }, { sides = 11, colour = colour }),
 				c * 4.35,
@@ -220,7 +228,13 @@ return {
 		fountain:Add(Shape.tube({ { 0, 5.1, 0 }, { 0, 6.6, 0 } }, function(t)
 			return 0.62 - 0.36 * t
 		end, { sides = 8, colour = MAGENTA }))
-		local beach = ball(Shape, 1.85, 1.85, 1.85, WHITE, 3)
+		local beach = Shape.lathe({
+			{ 0, -0.93 },
+			{ 0.66, -0.66 },
+			{ 0.93, 0 },
+			{ 0.66, 0.66 },
+			{ 0, 0.93 },
+		}, { sides = 12, colour = WHITE, soft = 180 })
 		beach:Split(function(x, _, z)
 			return math.sin(math.atan2(z, x) * 3)
 		end, RED)
@@ -255,9 +269,11 @@ return {
 			return 0
 		end
 		-- the poured pink: it lies on the hill, and its hem hangs in long tongues
-		local cap = Shape.lathe(
+		local cap = Bits.open(
+			Shape,
 			{ { 0, 4.55 }, { 1.62, 4.25 }, { 2.9, 3.48 }, { 3.56, 2.75 }, { 3.84, 2.35 } },
-			{ sides = 24, colour = PINK }
+			PINK,
+			24
 		)
 		cap:Warp(function(x, h, z)
 			if h < 2.6 then
@@ -274,7 +290,7 @@ return {
 		-- the bucket, tipped, and what runs out of it
 		local bucket = Shape.lathe(
 			{ { 0.95, 0 }, { 1.1, 0.9 }, { 1.2, 1.75 }, { 1.34, 1.85 }, { 1.15, 1.95 } },
-			{ sides = 14, colour = YELLOW }
+			{ sides = 12, colour = YELLOW }
 		)
 		bucket:Add(ball(Shape, 2.3, 0.7, 2.3, PINK, 2), 0, 1.86, 0)
 		bucket:Add(
@@ -283,7 +299,7 @@ return {
 				0.11,
 				{
 					sides = 5,
-					smooth = 2,
+					smooth = 1,
 					colour = 0x8D99BD,
 				}
 			)
@@ -292,7 +308,7 @@ return {
 		hill:Add(bucket:Turn(0, 0, 118), 2.35, 6.75, 0)
 		hill:Add(Shape.tube({ { 0.85, 5.95, 0 }, { 0.1, 5.5, 0 }, { -0.2, 4.2, 0 } }, function(t)
 			return 0.72 + 0.28 * t
-		end, { sides = 9, smooth = 2, colour = PINK }))
+		end, { sides = 7, smooth = 1, colour = PINK }))
 		-- the two trees
 		for _, tree in { { 3.25, 2.4, 1.35, TURQUOISE, 1.15 }, { -3.55, 2, 1.3, 0x3FBF3A, 1 } } do
 			local x, from, z, colour, size = tree[1], tree[2], tree[3], tree[4], tree[5]
