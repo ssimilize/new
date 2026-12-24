@@ -1,61 +1,101 @@
-# Sixth round: the weather is hers (24 Dec 2026)
+# Seventh round: whoever comes later, and whoever buys first (24 Dec 2026)
 
-`design/fathom/economy.json` holds NUMBERS 18 and `CLOUDS.md` on the calendar of the release. Regular 2 x 26 min a day, casual 15 min, 130 days each (regular once 230), heavy 3 h, 20 days (30 in Fathom's report). Hours are hours *played*, d = days since release. Nobody has played any of this.
+`design/fathom/economy.json` holds NUMBERS 19 on the calendar of the release. Regular 2 x 26 min a day, casual 15 min; heavy 3 h only in Fathom's report. Runs: 130 days from the release, 68 days for whoever starts on day 60 or 150, 46 to 60 days for buyers and tried changes. Hours are hours *played*, d = the player's own days. Nobody has played any of this.
 
-## What is new on each of the first 21 days (day 1 = release day)
+## The wishes, with NUMBERS 19
 
-| Day | regular, 52 min | casual, 15 min |
+| | wanted | regular | casual | |
+|---|---|---|---|---|
+| own hill | about h 4 / before d45 | 3.8 h, d4 | 5.2 h, d20 | met |
+| no two empty days to d45 | none | none | none | met |
+| no three empty days to d126 | none | **none** | none | met |
+| the same without counting clothes | | six days from d57 | four runs, up to six days | clothes carry the time after d56 |
+| largest kind, h 8 to 12 | at most 35 % | wins in the rain 26 % | **dreams 39 %** | casual not met |
+| largest kind, h 50 to 70 | at most 35 % | dreams 33 % | - | met |
+
+| Reached | regular | casual |
 |---|---|---|
-| 1 | Mama, three friends, mouse hole, home, first gong, champion, the eye | Mama, two friends, mouse hole, chain, home, first work |
-| 2 | cake at home, all 18 guests won, own game of the land, **first friend out of a weather** | first gong, first champion and his hat, bath |
-| 3 | **first Hill called**, first egg from another land, the giant walks, step 3 | borrowed hill, cake at home, the eye, first rival |
-| 4 | second Hill, 12 families, step 4 | the fence, first tailor's pieces, six guests |
-| 5 | ninth champion, **own hill**, first cloud | six more guests, two new ways to a friend |
-| 6 | third Hill, three finds with clouds, first scarves | the last guests |
-| 7 | step 5, two finds, 50 pages | *thin:* a champion's piece, tailor |
-| 8 | sixth find, rain cape, champions of the new week | four families, first egg, jelly child, 25 pages |
-| 9 | seventh find, a Hill's back to wear | the giant walks, first works as a horse |
-| 10 | eighth find, a chain trick | **step 3 and his light**, twelve great works |
-| 11 | ninth find, step 6 with 14 great works | *thin:* only guests' pieces |
-| 12 | *thin:* a great work, tailor, new looks | step 4, three families |
-| 13 | **tenth find, first full page** | 50 pages, a family |
-| 14 | 75 pages and their light, next full page | *thin:* tailor |
-| 15 | **Suction Night opens** | **Suction Night opens** |
-| 16 | step 7, **twelfth light**, full page | first night won, two Muchlings, first machine, 12 families |
-| 17 | first night won, two Muchlings, first machine | two great works |
-| 18 | full page, a Hill's back | step 5, a dance |
-| 19 | *thin:* tailor, a new way | *thin:* a chapter of the book, tailor |
-| 20 | 18 wins over champions and their light | first friend out of a weather, two backs of Hills |
-| 21 | step 8, three Muchlings, a machine | calls the first Hill (it stands on day 22, the own hill comes on day 23) |
+| first golden friend | minute 34 | minute 34, d2 |
+| Hills 1 / 2 / 3 | 2.0 / 3.0 / 4.1 h | d9 / d20 / d29 |
+| Hills 4 to 9 | d22, 43, 64, 85, 106, 127 | - |
+| home step 3 / 5 / 7 / 9 / 10 | 2.6 / 4.4 / 12.2 / 29.3 / 44.3 h | 2.9 / 5.2 / 18.6 h (d74) / - / - |
+| 12 families | 4.2 h | 5.3 h, d20 |
+| twelve lights | 12.1 h, d13 | 18.6 h, d74 |
+| ten finds and first full page | 10.0 h, d11 | 10.0 h, d39 |
 
-Day 22: the fourth land. Small things (guests' pieces, looks new to the book) come on top nearly every day.
-**The second week now holds for the regular player.** The casual one meets the clouds only on day 23; his second week lives from step 3, eggs and Suction Night.
+The quarter heart brings the casual player three Hills in 130 days (was one). The week of the Great Cup has something new on every day from d112 to d119.
 
-## The wishes
+## The worst buyer: always clothes before the home
 
-| | wanted | as decided | |
-|---|---|---|---|
-| own hill, regular / casual | about h 4 / before d45 | 4.2 h, d4 / 5.5 h, d22 | met |
-| 12 families | about 4 h | 3.2 h (casual 3.9 h, d15) | met |
-| third Hill, regular | not before 4 h | 4.9 h, d5 | met |
-| 24 families | not before 10 h | d63 | met |
-| no two empty days to d45 | | none, both | met |
-| no three empty days to d126 | | regular one run: d115 (3); casual none | **missed by one** |
-| the same without counting clothes | | regular the same run; casual one pair before d45, five runs after (up to 6 days) | |
-| largest kind, h 8 to 12 / 50 to 70 | at most 35 % | wins in the rain 26 % / dreams 35 % | met / at the limit |
-| **casual: the land's Hills** | round five: three in 130 days | **one** | **worse** |
+| | builds first | buys first | later by | |
+|---|---|---|---|---|
+| regular: step 3 / step 4 / own hill | 2.6 / 2.6 / 3.8 h | 2.5 / 2.5 / 4.0 h | 0 / 0 / 0.2 h | **met** |
+| casual: step 3 / step 4 / own hill | 2.9 / 3.5 / 5.2 h | 4.3 / **10.0** / 5.6 h | 1.4 / **6.5** / 0.4 h | **not met** |
 
-| Reached | regular | casual | heavy |
-|---|---|---|---|
-| Hills 1 / 2 / 3 | 1.8 / 3.0 / 4.9 h | 5.4 h, d21 / - / - | 2.2 / 2.8 / 3.7 h |
-| Hills 4 to 9 | d24, 62, 80, 103, 119, 144 | - | - |
-| home step 3 / 5 / 7 / 9 / 10 | 2.2 / 5.3 / 13.2 / 28.1 / 42.3 h | 2.3 / 4.3 / 14.7 h (d58) / - / - | 1.3 / 9.0 / 36.0 h / - / - |
-| twelve lights | 13.2 h, d15 | - | 24.3 h, d8 |
-| ten finds and first full page | 11.0 h, d12 | 9.8 h, d38 | 11.5 h, d3 |
-| tailors' pieces (105) / dreams' (118) | all / all | all / 108 | - |
-| book full | 126.6 h, d145 | - | - |
+Three lands are three tailors, so "one piece a day from each" is three pieces a day, and a quarter of an hour does not earn that much stuff.
+**Smallest change, tried:** one piece a day *in all*, whichever tailor she asks. Casual buyer: step 3 at 3.0 h, step 4 at 3.0 h, own hill 5.3 h. Closing the shop until step 4 instead does not help (step 4 at 9.4 h).
 
-## The first release alone (three lands, no update), regular pace, 60 days
+## Latecomers: start on day 60 and on day 150
+
+| Own day | regular, d60 | regular, d150 | casual, d60 | casual, d150 |
+|---|---|---|---|---|
+| 1 | as on release day | the same, **a wonder, three shops** | as on release day | the same, a wonder, a shop |
+| 2 | 16 guests, a Baron's problem | 15 guests, a wonder | first gong, first champion | the same |
+| 3 | Hill 1, egg, **Small Cup** | Hill 1, egg, **Small Cup**, two shops | borrowed hill, golden friend, eye | the same, a shop |
+| 4 | step 3 and 4, Hill 2, **dreams, Suction Night** | the same | fence, bowl, first egg | the same, a wonder |
+| 5 | own hill, Hill 3, clouds, land four | the same, **Great Cup** | mouse, three guests | the same |
+| 6-7 | step 5, 50 pages, dream floor 9 | four finds, dream floor 9, shops | guests | guests, shops |
+| 8-10 | Hill 4, land five, step 6 | step 5, Hill 4, land five | *thin d9*, Hill 1, egg, **Small Cup** | *thin d9*, four families |
+| 11-13 | twelve lights, ten finds, full page | the same, step 6 | step 3, **dreams, Suction Night** | the same, Hill 1, **Small Cup** |
+| 14-17 | step 7, full pages | full pages | step 4, nine families | step 4, nine families |
+| 18-20 | shops, 100 pages | step 7, 100 pages | shops, a family | 12 families |
+| 21 | **all lands of the world open** | Hill 5, **all nine lands open** | own hill, Hill 2 | **all nine lands open** |
+
+| Wish | regular, d60 / d150 | casual, d60 / d150 |
+|---|---|---|
+| own hill | 3.9 / 3.8 h: met | d20 / d22: met |
+| no two empty days to own d45 | none / none: met | none / none: met |
+| largest kind, h 8 to 12 | **dreams 48 / 46 %: not met** | dreams 36 / 34 %: at the limit |
+| home step 5 (d5 / d20 at release) | d5 / d7 | **d60 / d60: not met** |
+| Hill 3 (d4 / d29 at release) | d4 / d4 | **not in 68 days** |
+
+- **Does the first evening drown?** No. 114 and 119 new things on day 1, 114 at the release. Only the shops are extra, and they are the wrong thing for a first day.
+- **What comes too early?** Dreams, Suction Night, Small Cup and Great Cup, all on days 3 to 5. Release players had 15 to 119 days between them.
+- **What is missing?** The rhythm of lands. "The light of the one before" gives the regular player lands four and five within a week; "three weeks" then opens all the rest on one day. For the casual one 24 families stand there on d21, he wins families and dreams, and calls no third Hill.
+- **What stops the casual home?** The shops of the village. Each opens for 800 stars, they are all there at once, and step 5 waits for stars until d60.
+
+**Smallest change, tried (60 days):** (a) at most one new land a week, from the second week with the light of the one before, from the fourth without; (b) dreams from her own day 15; (c) the village's shops from step 5 of the home.
+
+| | regular, d60 / d150 | casual, d60 / d150 |
+|---|---|---|
+| own hill | 4.0 / 4.0 h | d20 / d20 |
+| largest kind, h 8 to 12 | wins in the rain 24 / 25 % | dreams 33 / 33 % |
+| step 5 | d5 / d5 | **d20 / d20** |
+| Hills 4 / 5 / 6 | d8, 17, 26 / d8, 18, 27 | - |
+| empty runs to d45 | none | none |
+
+Still open with it: the casual one has no third Hill in 60 days. With dreams from *step 6* instead, he has it on d28 / d31 and twelve lights on d40 / d41, but then no step 5 in 60 days (there the shops were still open early). The two together are not tried. The cups on days 3 to 5 are not tried either; I would let the Small Cup begin in her second week.
+
+## Film City, used up in a day: mostly the model, partly the land
+
+- **The model.** It counted only what pays hearts. Mouse holes, champions with their own trick and things of the wrong size were no goals. Now they are, and Film gives something new on d105 to d110; only d111 is empty, then the cup begins.
+- **Still wrong in the model:** nobody plays Film's own game or its Baron's problem, although both count as new. The simulated player wins its Hill without them.
+- **The land.** Nearly everything (six holes, three champions, small things, its new family) happens on d105 and d106. Three of its four families already live with her as guests, so one is left to win. What it lacks is *one thing that takes several evenings*. Smallest change, not tried: the Baron's problem of each late land in three parts, one an evening.
+
+## Fathom and `spine.json`
+
+S1 to S5 without a block; only S6 is open (six trials nobody has run). The report still warns: a heavy player has gaps of 125 to 172 min between new things, six times from hour 24 on. The save points for `playtest-early`, `-mid` and `-late` are there.
+
+Texts mended:
+- `golden_land`: `first_look` is no longer new there; new is that she made the weather, and the quarter heart.
+- `giant_minute` (32 min): brings the first golden friend, who comes by herself (19.4). `CLOUDS.md` already says minute 34.
+- `fourth_land`: three friends run home, and one of its four families is unknown.
+- `twelve`: at 12 h, first beat of the act `around` (lived 12.1 h).
+- **Found on the way:** `toon_hill` brought the Small Cup at 1.8 h and `mama_hill` the Great Cup and the server's plan at 4.2 h. They open on d56, d119 and d77. **Two new beats** hold them: `small_cup` (49 h) and `great_cup` (104 h). Their texts are mine, please read them.
+
+## The first release alone (round six, not run again)
+
+Three lands, no update, regular pace, 60 days. First empty run of the mixed player: d35.
 
 | Plays | own hill | which five of the twelve chances |
 |---|---|---|
@@ -64,62 +104,25 @@ Day 22: the fourth land. Small things (guests' pieces, looks new to the book) co
 | builds and calls Hills | 11.3 h, d13 (was d17) | step 3, Hills 1, 2, 3, step 7 |
 | builds and collects | 13.0 h, d15 (was d20) | 25, 50, 75 pages, steps 3 and 7 |
 
-Step 9 and 27 champions are still needed by nobody for the own hill. With no update the first empty run of the mixed player starts on **d35** (11 days); in round five it was d28.
-
-## Smallest changes, tried
-
-1. **A quarter heart for each win in the rain that brings a look new to the book, at most eight in a land** (two hearts). The clouds take the casual player away from his land, and a win in the rain sews nothing.
-
-| | casual | regular |
-|---|---|---|
-| Hills 2 / 3 | never → **d28 / d34** | 3.0 → 3.6 h / 4.9 → 4.5 h |
-| fifth Hill | - | d62 → d49 |
-| twelve lights | never → d55 | 13.2 → **11.4 h** (back inside act `out`) |
-| empty runs of three | none | d115 → d106: moved, not closed |
-
-2. **The last empty run** (three days from d115, between Film City on d105 and the Great Cup on d119) is not closed. The Great Cup four days earlier would do it by the calendar; not tried.
-3. **The tailor must not come before the giant.** Tailor and home take the same stuff. Whoever buys clothes first gets step 3 at 11.4 h instead of 2.2, the own hill at 6.2 h. In the file the player pays the home first. As a rule of the game: the tailor opens after step 3, or shows what the home still needs.
-4. **The shops must not open with the release.** The calendar has "shops of the village" on d77 and I took that. Open from day one, step 4 slips from 3.4 to 21 h, because 1,000 stars a piece eats every star. `CALENDAR.md` and `HERO.md` give no date.
-
-## Fathom: S1 to S5 without a block
-
-Only S6 is open: the paper playtests and critics nobody has run.
-**Save points for the playtests are there:** `sim/results.json` keeps them at 10 min, 1, 2, 5 and 10 h for every player, and `fathom trial brief playtest-early`, `-mid` and `-late` print theirs (regular at minute 10 and hour 2, heavy at hour 10, day 4).
-
-## `spine.json`: `at`, `marker`, order; what no longer fits
-
-New markers: `golden_land` = `find >= 3`, `fourth_land` = `open >= 4`. Missing ids `clouds` and `first_look` are unlocks in `economy.json`. The beats now stand in order of time.
-
-| Beat | now | | Beat | now | | Beat | now |
-|---|---|---|---|---|---|---|---|
-| toon_hill | 1.8 h | | mama_hill | 4.2 h | | hundred | 20.5 h |
-| walk | 2.1 h | | clouds | 4.5 h | | giants_bath | 30 h (lived 28.1) |
-| giants_light | 2.2 h | | golden_land | 5 h | | dream / floor9 | 31 / 32 h |
-| two_rooms | 2.3 h | | twelve | 13 h | | floor27 | 35 h |
-| jelly_cat | 3 h (lived 1.9) | | night_bell | 14.5 h | | all36 | 110 h |
-| chains | 3.5 h | | fourth_land | 18.3 h | | baron / book | 125 / 127 h |
-
-- **twelve** is in act `out` (3 to 12 h) and lives at 13.2 h. With proposal 1 it fits (11.4 h).
-- **golden_land** says `first_look` is new there. It is not: the first friend out of a weather comes after a gong, at 1.5 h (day 2). New at 5 h is only that *she* made the weather.
-- **fourth_land**: "six guests run past you: they are home". From under the cloud come three families of each land, so three friends are home.
-- `CLOUDS.md` promises the golden friend at minute 34. The simulated player gets it at 1.5 h, because he does not know that he should run.
-
-## Clothes: what the file says
-
-Sewn 104 (34 in the first three lands), Hills 27, friends 36, wonders 18: as you wrote. Different: the tailors sell **105** pieces (Toon 18, Plush 16, Jelly 10, Painted 8, Fluff 7, Clay 14, Foil 7, Film 7, Moon 18), three to nine a set after what is free and what comes by itself; a piece costs 33 stuff on average. Dreams give **118**. The shop has five sets beside its 18, so 49 pieces. The kind "sky" (13) is not in `content/Wardrobe.luau` yet.
 
 ## How it was counted, and what is a guess
 
-- A great weather gives three wins; at most one made weather for each game day played (paid once in the land one is in). Whoever makes them in every land has the ten finds at 9.4 h instead of about 11. Two wins a weather change almost nothing.
-- Looks: chance of a new one = share still missing. **First full page = ten finds and 30 looks: my estimate,** each further page 8 more. Thanks: one a weather. The sky's own weathers and eggs that take a look are not in it, so looks come a little too slowly.
-- Clothes are taken along the way, never chased. Whoever chases every piece dreams 42 % of hours 50 to 70 and has the fifth Hill on d123.
-- Mind: the bot prefers what comes soon. That is why every small thing one adds costs it a long goal; people do it less.
+- A quarter heart only for a look new to the book, at most eight in a land. A made weather gives three wins, at most one a game day.
+- Looks: chance of a new one = share still missing. First full page = ten finds and 30 looks: my estimate.
+- Tailors sell 105 pieces at 33 stuff on average, dreams 118, shops 49 at 1,000 stars.
+- The preliminaries: one round an evening, 250 stars, my estimate.
+- "Buys first" = every piece she can get is a goal of its own and the home does not go first.
+- The bot prefers what comes soon. Shares of time are the softest numbers here, days to a goal the firmest.
 
 ---
 
 # What still holds from the earlier rounds
 
-Tables of rounds two to five are in git (98b96b52, 8afa2f51, 0d9fb951); where they differ, the hours above count.
+Tables of rounds two to six are in git (98b96b52, 8afa2f51, 0d9fb951, cfec3a7c); where they differ, the hours above count.
+
+**Sixth (clouds, clothes)**
+- The second week holds for the regular player; the casual one meets the clouds only with the own hill, in his third week.
+- Whoever chases every piece of clothing dreams 42 % of hours 50 to 70.
 
 **Fifth (calendar, twelve chances)**
 - Any two of the four kinds of play are enough for the own hill; one alone ends at six lights. For builders everything waits for step 7.

@@ -262,10 +262,12 @@
         "long": "To do that with nobody's lights but your own."
       },
       "new": [
-        "borrowed_hill"
+        "borrowed_hill",
+        "first_look"
       ],
       "brings": [
-        "a borrowed hill for a minute and a half"
+        "a borrowed hill for a minute and a half",
+        "the Hill wrings out a cloud before it lies down again, and out of its weather the first golden friend runs towards her: nobody says a word"
       ],
       "friction": "The first light flies home while the last one is still missing.",
       "decision": "Wade the lake or look over six lands: there is time for one.",
@@ -359,7 +361,6 @@
         "light",
         "call_hill",
         "bond",
-        "small_cup",
         "champion",
         "own_trick",
         "duets",
@@ -367,7 +368,6 @@
       ],
       "brings": [
         "four lights",
-        "the Small Cup",
         "the first champion was beaten on the way",
         "two powers on one beat"
       ],
@@ -508,15 +508,12 @@
         "long": "A hill, a house and a horse at the same time."
       },
       "new": [
-        "mama_hill",
-        "great_cup",
-        "project"
+        "mama_hill"
       ],
       "brings": [
         "the own hill",
         "the hill floors of the open lands",
-        "clouds in reach",
-        "a plan of the whole server, one a week"
+        "clouds in reach"
       ],
       "friction": "At eight lights she takes everything: the other two are kittens.",
       "decision": "Mama as a hill, or a house and five horses' worth of help for the others.",
@@ -557,12 +554,11 @@
         "long": "One page with all eleven looks."
       },
       "new": [
-        "set_weathers",
-        "first_look"
+        "set_weathers"
       ],
       "brings": [
-        "friends in eleven looks",
-        "hearts from everybody who won one in your weather",
+        "the same gold as after the first gong, and this time it is hers",
+        "a quarter of a heart at the patch of the land for every look that is new to her book",
         "a scarf for each weather one has made"
       ],
       "friction": "Four minutes, and she has to come down for it.",
@@ -572,8 +568,8 @@
     },
     {
       "id": "twelve",
-      "at": "13h",
-      "act": "out",
+      "at": "12h",
+      "act": "around",
       "doing": "The last light that can be yours flies in. Hill, house, horse: a body for each of the three.",
       "goals": {
         "now": "Try all three big at once.",
@@ -621,10 +617,10 @@
       "id": "fourth_land",
       "at": "18.3h",
       "act": "around",
-      "doing": "Saturday, three o'clock. The whole server takes hold of the thread and pulls. The cloud rolls up, the Painted Forest unfolds, and six guests run past you: they are home.",
+      "doing": "Saturday, three o'clock. The whole server takes hold of the thread and pulls. The cloud rolls up, the Painted Forest unfolds, and three friends from your own home run past you: they are home.",
       "goals": {
         "now": "Ride along the seam where the colour is still running.",
-        "session": "The first of its four families.",
+        "session": "The one of its four families nobody has met yet.",
         "long": "Its Hill."
       },
       "new": [
@@ -757,6 +753,52 @@
       "decision": "My lights into her monster or hers into mine.",
       "feeling": "We would never have found that alone.",
       "marker": "depth27"
+    },
+    {
+      "id": "small_cup",
+      "at": "49h",
+      "act": "forever",
+      "doing": "With its update (day 56 of the release): eight players, one ring of lanterns, and this week one rule is turned round: small beats big.",
+      "goals": {
+        "now": "Get past the first one with three kittens.",
+        "session": "The belt, for one evening.",
+        "long": "The Great Cup."
+      },
+      "new": [
+        "small_cup"
+      ],
+      "brings": [
+        "the Small Cup, every evening",
+        "one rule turned round a week",
+        "from day 77 a plan of the whole server, one a week"
+      ],
+      "friction": "What won all week loses tonight.",
+      "decision": "Bend the own three to the rule, or borrow a friend's idea.",
+      "feeling": "We are good at this, even upside down.",
+      "marker": "small_cup"
+    },
+    {
+      "id": "great_cup",
+      "at": "104h",
+      "act": "forever",
+      "doing": "The Saturday after seven evenings of preliminaries: the final of the Great Cup, with the whole server on the slopes around the ring.",
+      "goals": {
+        "now": "One more clash.",
+        "session": "Carry the cup home through all lands.",
+        "long": "The next one, in another ring."
+      },
+      "new": [
+        "great_cup",
+        "project"
+      ],
+      "brings": [
+        "a round every evening of a whole week, for all three sizes of players",
+        "the cup as a thing in the garden"
+      ],
+      "friction": "Twelve lights each, and everybody has seen how you fight.",
+      "decision": "What worked all week, or the thing nobody has seen.",
+      "feeling": "They shout the names of my three.",
+      "marker": "great_cup"
     },
     {
       "id": "all36",

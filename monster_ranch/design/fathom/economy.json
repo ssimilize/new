@@ -1,7 +1,8 @@
 {
  "defs": {
   "calendar": "1",
-  "open": "9 if calendar < 0.5 else 3 + min(6, floor((day - 1)/21))",
+  "late": "0",
+  "open": "world if day > 21 else min(world, max(3, light + 1))",
   "sources": "light + ownlight",
   "champs": "beaten + n_champion_again + 0.05",
   "big": "min(12, 1 + 2*step(family >= 1) + sources)",
@@ -52,12 +53,15 @@
   "families": "family + cloudhome",
   "wildfam": "3*lands + lands*max(borrowed_hill, step(big >= 8))",
   "waiting_hearts": "0",
-  "belltime": "t*max(0, day - 1 - 14*calendar)/max(1, day - 1)",
+  "belltime": "t*max(0, day - 1 + late - 14*calendar)/max(1, day - 1)",
   "guestleft": "18 + 18/7*(day - 1) - guestheld - guestgone - under",
   "today": "1 + (t - daystart)/1440",
   "gongsky": "floor(9*(1 - (8/9)**n_hill) + 0.5)",
   "skies": "max(find, gongsky)",
-  "newcoat": "clamp(1 - coat/max(1, (families + 1)*skies), 0, 1)"
+  "newcoat": "clamp(1 - coat/max(1, (families + 1)*skies), 0, 1)",
+  "world": "9 if calendar < 0.5 else 3 + min(6, floor((day - 1 + late)/21))",
+  "homestars": "300 if home < 1 else (900 if home < 2 else (2000 if home < 3 else (4000 if home < 4 else (7000 if home < 5 else (11000 if home < 6 else (16000 if home < 7 else (24000 if home < 8 else (36000))))))))",
+  "looks": "n_look + n_first_gold"
  },
  "resources": {
   "stars": {
@@ -408,6 +412,36 @@
   },
   "dreamfl": {
    "start": 0
+  },
+  "u_look": {
+   "start": 0
+  },
+  "needles": {
+   "start": 1
+  },
+  "window": {
+   "start": 1
+  },
+  "goldtime": {
+   "start": 0
+  },
+  "o_round": {
+   "start": 0
+  },
+  "roundwon": {
+   "start": 0
+  },
+  "saw_hole": {
+   "start": 0
+  },
+  "saw_wrong": {
+   "start": 0
+  },
+  "saw_game": {
+   "start": 0
+  },
+  "saw_story": {
+   "start": 0
   }
  },
  "actions": [
@@ -426,7 +460,10 @@
     "warm": "hasegg*(0.800 + 0.42) + 4*hasegg*step(dw_ring < 0.98)",
     "dw_ring": 1,
     "lookused": 1,
-    "coatgot": "newcoat"
+    "coatgot": "newcoat",
+    "hearts": "0.25*newcoat*step(u_look < 7.98)",
+    "lh": "0.25*newcoat*step(u_look < 7.98)",
+    "u_look": "newcoat"
    },
    "requires": "family >= 1 and t >= 780 and lookused < raingiven - 0.02"
   },
@@ -555,7 +592,7 @@
     "warm": "hasegg*(3.167 + 0.42)",
     "hat": 1
    },
-   "requires": "champs >= 3 and backused < 3 and day - 1 >= 56*calendar"
+   "requires": "champs >= 3 and backused < 3 and day - 1 + late >= 56*calendar"
   },
   {
    "id": "cup",
@@ -589,7 +626,8 @@
     "warm": "hasegg*(1.533 + 0.42) + 4*hasegg*step(dw_hole < 0.98)",
     "u_hole": 1,
     "lh": 0.16666666666666666,
-    "dw_hole": 1
+    "dw_hole": 1,
+    "saw_hole": 1
    },
    "requires": "t >= 360 and u_hole < 6 - 0.01 and landdone < open - 0.01"
   },
@@ -625,7 +663,8 @@
     "egg": "1.0000*fresh*step(n_bigproblem*3 < 1*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(12.333)",
     "u_big": 1,
-    "lh": 1.5
+    "lh": 1.5,
+    "saw_story": 1
    },
    "requires": "t >= 780 and u_big < 1 - 0.01 and landdone < open - 0.01"
   },
@@ -644,7 +683,8 @@
     "warm": "hasegg*(2.083) + 4*hasegg*step(dw_problem < 0.98)",
     "u_wrong": 1,
     "lh": 0.5,
-    "dw_problem": 1
+    "dw_problem": 1,
+    "saw_wrong": 1
    },
    "requires": "t >= 130 and u_wrong < 3 - 0.01 and landdone < open - 0.01"
   },
@@ -679,7 +719,8 @@
     "warm": "hasegg*(3.333) + 4*hasegg*step(dw_owngame_again < 0.98)",
     "u_game": 1,
     "lh": 1,
-    "dw_owngame_again": 1
+    "dw_owngame_again": 1,
+    "saw_game": 1
    },
    "requires": "t >= 780 and u_game < 1 - 0.01 and landdone < open - 0.01"
   },
@@ -878,7 +919,7 @@
     "memories": "2*fresh*step(n_wonder*2 < 2*book)",
     "egg": "0.6667*fresh*step(n_wonder*2 < 2*book)*step(family >= 2 and t >= 2160)"
    },
-   "requires": "family >= 2 and t >= 3120 and wonderused < 1 and day - 1 >= 98*calendar"
+   "requires": "family >= 2 and t >= 3120 and wonderused < 1 and day - 1 + late >= 98*calendar"
   },
   {
    "id": "dusk",
@@ -892,7 +933,7 @@
     "memories": "3*fresh*step(n_dusk*3 < 2*book)",
     "egg": "1.0000*fresh*step(n_dusk*3 < 2*book)*step(family >= 2 and t >= 2160)"
    },
-   "requires": "light >= 1 and day - 1 >= 98*calendar and n_dusk < 1 + t*max(0, day - 1 - 98*calendar)/max(1, day - 1)/4320"
+   "requires": "light >= 1 and day - 1 + late >= 98*calendar and n_dusk < 1 + t*max(0, day - 1 + late - 98*calendar)/max(1, day - 1)/4320"
   },
   {
    "id": "call_hill",
@@ -1163,7 +1204,8 @@
     "daymark": 1,
     "herefree": 0.2857142857142857,
     "guestgone": "max(0, guestleft - 18)",
-    "daystart": "t"
+    "daystart": "t",
+    "needles": "min(lands, max(0, 3*lands - needles))"
    },
    "requires": "t >= 31",
    "when": "day > daymark",
@@ -1207,7 +1249,8 @@
     "dw_way",
     "o_cloud",
     "raingiven",
-    "lookused"
+    "lookused",
+    "o_round"
    ]
   },
   {
@@ -1218,7 +1261,8 @@
    "seconds": 0.05,
    "yields": {
     "weekmark": 1,
-    "weekbase": "beaten"
+    "weekbase": "beaten",
+    "window": "step(window < 2.5)"
    },
    "requires": "t >= 31",
    "when": "week >= weekmark",
@@ -1339,7 +1383,7 @@
     "warm": "0 + 4*hasegg*step(dw_bell < 0.98)",
     "dw_bell": 1
    },
-   "requires": "eye and home >= 2 and day - 1 >= 14*calendar"
+   "requires": "eye and home >= 2 and day - 1 + late >= 14*calendar"
   },
   {
    "id": "giantwalk",
@@ -1386,7 +1430,8 @@
     "u_hole",
     "u_game",
     "u_photo",
-    "u_help"
+    "u_help",
+    "u_look"
    ],
    "yields": {
     "landdone": 1,
@@ -1458,6 +1503,37 @@
     "o_cloud": 1,
     "skymade": 1,
     "raingiven": 3
+   }
+  },
+  {
+   "id": "first_gold",
+   "system": "friends",
+   "label": "the first golden friend runs towards her",
+   "kind": "active",
+   "seconds": 52,
+   "requires": "family >= 1",
+   "when": "borrowed_hill and goldtime < 0.5 and t >= 2040",
+   "resets": [
+    "goldtime"
+   ],
+   "yields": {
+    "goldtime": "t",
+    "trust": 3,
+    "coatgot": 1,
+    "stars": 30
+   }
+  },
+  {
+   "id": "cup_round",
+   "system": "ring",
+   "label": "This evening's round of the Great Cup",
+   "kind": "active",
+   "seconds": 240,
+   "requires": "day - 1 + late >= 112*calendar and day - 1 + late < 119*calendar and light >= 1 and o_round < 0.98",
+   "yields": {
+    "stars": 250,
+    "o_round": 1,
+    "roundwon": 1
    }
   }
  ],
@@ -1608,7 +1684,7 @@
     "material": 120,
     "oldthing": 1
    },
-   "requires": "home >= 6 and big >= 9 and day - 1 >= 77*calendar and project < 1 + floor(max(0, day - 1 - 77*calendar)/7)",
+   "requires": "home >= 6 and big >= 9 and day - 1 + late >= 77*calendar and project < 1 + floor(max(0, day - 1 + late - 77*calendar)/7)",
    "each_level_new": false
   },
   {
@@ -1694,7 +1770,7 @@
    "cost": {
     "wonderseen": 1
    },
-   "requires": "day - 1 >= 98*calendar and wonder_first < open",
+   "requires": "day - 1 + late >= 98*calendar and wonder_first < open",
    "each_level_new": true
   },
   {
@@ -1705,7 +1781,7 @@
    "cost": {
     "giantseen": 1
    },
-   "requires": "light >= 1 and day - 1 >= 98*calendar",
+   "requires": "light >= 1 and day - 1 + late >= 98*calendar",
    "each_level_new": true
   },
   {
@@ -1716,7 +1792,7 @@
    "cost": {
     "ribbons": 1
    },
-   "requires": "small_cup and rule <= max(0, day - 1 - 56*calendar)/7",
+   "requires": "small_cup and rule <= max(0, day - 1 + late - 56*calendar)/7",
    "each_level_new": true
   },
   {
@@ -1793,7 +1869,7 @@
    "cost": {
     "nightwin": 1
    },
-   "requires": "eye and home >= 2 and day - 1 >= 14*calendar and night < nightpace",
+   "requires": "eye and home >= 2 and day - 1 + late >= 14*calendar and night < nightpace",
    "each_level_new": false
   },
   {
@@ -1895,7 +1971,7 @@
    "cost": {
     "stars": 800
    },
-   "requires": "day - 1 >= 77*calendar and folkshop < 2*lands and folkshop < 1 + max(0, day - 1 - 77*calendar)",
+   "requires": "day - 1 + late >= 77*calendar and folkshop < 2*lands and folkshop < 1 + max(0, day - 1 + late - 77*calendar)",
    "each_level_new": true
   },
   {
@@ -2054,9 +2130,10 @@
    "label": "a piece the tailor of a land has sewn",
    "max": 105,
    "cost": {
-    "material": 33
+    "material": 33,
+    "needles": 1
    },
-   "requires": "t >= 1500 and family >= 2 and cl_tailor < (44 if open < 3.5 else (52 if open < 4.5 else (59 if open < 5.5 else (73 if open < 6.5 else (80 if open < 7.5 else (87 if open < 8.5 else 105)))))) and (home >= 3 or material >= 33 + (20 if home < 1 else (60 if home < 2 else 120))) and material >= 33",
+   "requires": "t >= 1500 and family >= 2 and cl_tailor < (44 if open < 3.5 else (52 if open < 4.5 else (59 if open < 5.5 else (73 if open < 6.5 else (80 if open < 7.5 else (87 if open < 8.5 else 105)))))) and (home >= 3 or material >= 33 + (20 if home < 1 else (60 if home < 2 else 120))) and material >= 33 and needles >= 0.99",
    "each_level_new": true
   },
   {
@@ -2076,7 +2153,7 @@
    "label": "a piece from the wonder of a land",
    "max": 18,
    "cost": {},
-   "requires": "day - 1 >= 98*calendar and cl_wonder < min(2*lands, floor(n_wonder + 0.02))",
+   "requires": "day - 1 + late >= 98*calendar and cl_wonder < min(2*lands, floor(n_wonder + 0.02))",
    "each_level_new": true
   },
   {
@@ -2085,9 +2162,10 @@
    "label": "a piece from the shops of the folk",
    "max": 49,
    "cost": {
-    "stars": 1000
+    "stars": 1000,
+    "window": 1
    },
-   "requires": "day - 1 >= 77*calendar and cl_shop < 6*(day - 77*calendar)",
+   "requires": "t >= 1500 and window >= 0.99 and home >= 3 and stars >= 1000 + 0.5*homestars",
    "each_level_new": true
   },
   {
@@ -2106,6 +2184,70 @@
    "max": 3,
    "cost": {},
    "requires": "n_cloud >= (10 if cl_thanks < 1 else (30 if cl_thanks < 2 else 100)) - 0.02",
+   "each_level_new": true
+  },
+  {
+   "id": "round",
+   "system": "ring",
+   "label": "a round of the preliminaries",
+   "max": 7,
+   "cost": {
+    "roundwon": 1
+   },
+   "requires": "day - 1 + late >= 112*calendar and day - 1 + late < 119*calendar",
+   "each_level_new": true
+  },
+  {
+   "id": "p_hole",
+   "system": "roam",
+   "label": "a mouse hole seen for the first time",
+   "max": 54,
+   "cost": {
+    "saw_hole": 1
+   },
+   "requires": "saw_hole >= 0.99 or (t >= 360 and u_hole < 6 - 0.01 and landdone < open - 0.01)",
+   "each_level_new": true
+  },
+  {
+   "id": "p_wrong",
+   "system": "roam",
+   "label": "a small thing of the wrong size, seen for the first time",
+   "max": 27,
+   "cost": {
+    "saw_wrong": 1
+   },
+   "requires": "saw_wrong >= 0.99 or (t >= 130 and u_wrong < 3 - 0.01 and landdone < open - 0.01)",
+   "each_level_new": true
+  },
+  {
+   "id": "p_game",
+   "system": "roam",
+   "label": "the game only this land has",
+   "max": 9,
+   "cost": {
+    "saw_game": 1
+   },
+   "requires": "saw_game >= 0.99 or (t >= 780 and u_game < 1 - 0.01 and landdone < open - 0.01)",
+   "each_level_new": true
+  },
+  {
+   "id": "p_story",
+   "system": "roam",
+   "label": "what the Baron did here, to the end",
+   "max": 9,
+   "cost": {
+    "saw_story": 1
+   },
+   "requires": "saw_story >= 0.99 or (t >= 780 and u_big < 1 - 0.01 and landdone < open - 0.01)",
+   "each_level_new": true
+  },
+  {
+   "id": "p_champ",
+   "system": "ring",
+   "label": "a champion with a trick of his own",
+   "max": 27,
+   "cost": {},
+   "requires": "p_champ < beaten",
    "each_level_new": true
   }
  ],
@@ -2228,19 +2370,19 @@
    "id": "small_cup",
    "system": "ring",
    "label": "Small Cup, three lights",
-   "when": "light >= 1 and day - 1 >= 56*calendar"
+   "when": "light >= 1 and day - 1 + late >= 56*calendar"
   },
   {
    "id": "great_cup",
    "system": "ring",
    "label": "Great Cup, eight lights",
-   "when": "big >= 8 and day - 1 >= 119*calendar"
+   "when": "big >= 8 and day - 1 + late >= 119*calendar"
   },
   {
    "id": "dreams_open",
    "system": "dreams",
    "label": "Three beds under one bubble",
-   "when": "home >= 2 and family >= 3 and day - 1 >= 35*calendar"
+   "when": "home >= 2 and family >= 3 and day - 1 + late >= 35*calendar"
   },
   {
    "id": "first_egg",
@@ -2276,7 +2418,7 @@
    "id": "baron",
    "system": "big",
    "label": "Baron Most, as big as the moon",
-   "when": "light >= 9 and grown >= 3 and day - 1 >= 126*calendar"
+   "when": "light >= 9 and grown >= 3 and day - 1 + late >= 126*calendar"
   },
   {
    "id": "all_families",
@@ -2336,7 +2478,7 @@
    "id": "first_look",
    "system": "friends",
    "label": "The first friend won in a great weather",
-   "when": "n_look >= 0.9"
+   "when": "n_look >= 0.9 or n_first_gold >= 0.9"
   }
  ],
  "offline": {
