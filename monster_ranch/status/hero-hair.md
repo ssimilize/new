@@ -41,3 +41,4 @@ Newest last. A session that takes this lane over reads the tail first.
   Left open: the white curls and the pink rolls are balls with drawn spirals, not hair that interlocks; the comet's streak lies on the hair; the wreath
   is hardly seen from behind; `wavehair` and `starfallhair` barely changed; parallel lines on `moonveil`; a thin seam line at the back of the helmet.
   Wish at lane hero: a back that covers the ears should be able to leave them out (`Head.make` has `ears = false`, no piece can ask for it).
+- 2026-12-24T10:38:22Z doing: hero-hair done: fb983eb1, 74 head pieces weighed 0 faults, tests green; final report sent
