@@ -10,15 +10,18 @@
 	          opened = n, things = { [who] = true: his prize has arrived }, swaps = { row }     see Swaps
 	          cup = { day, paid, sashes, small, last }                       see Cups
 	          since = the real day on which she was here for the first time: cups open by it (content/Opening)
-	Session   swap, asked                               see Swaps
+	          row = { now, best }                                            see Rows
+	Session   swap, asked                               see Swaps            fire      see Rows
 	Global    out = { [who] = { x, z, till } }        he stands still, because somebody is with him; else he is where Rules.walk says
 	          camps = { [land] = { x, z, turn, day, coat, team } }     the fire of today, see Camps
+	          rows = { [u<id>] = her longest row }         see Rows
 	Hears     Ring.Over
 
 	API
 	  Folk:Beaten(player, who) -> boolean
 	  Folk:Where(who) -> x, z                         where one of them is now
 	  Folk:Sack(player) -> the sack | nil
+	  Folk:Row(player) -> now, best                   fires in a row, see Rows; best = hands of her scarf (global.Folk.rows[u<id>])
 	  Folk:Camp(land) -> { x, z } | nil               the fire of today (clouds drink its smoke)
 ]]
 
@@ -33,6 +36,7 @@ local Rules = require(ReplicatedStorage.Systems.Folk.Rules)
 require(ReplicatedStorage.Systems.Folk.Habits) -- six more brains for ring
 local Camps = require(script.Camps)
 local Cups = require(script.Cups)
+local Rows = require(script.Rows)
 local Swaps = require(script.Swaps)
 
 local Folk = {
@@ -51,6 +55,7 @@ local Folk = {
 				swaps = {},
 				cup = { day = 0, paid = 0, sashes = {} },
 				wins = 0,
+				row = { now = 0, best = 0 },
 			}
 		end,
 	},
@@ -61,6 +66,7 @@ local Ring, Big, Friends, Land, Mount, Bag, Story, Home, Nests
 local swaps: any
 local cups: any
 local camps: any
+local rows: any -- from fire to fire
 local spots: { [string]: any } = {} -- [champion] = { x, z }
 local fights: { [string]: string } = {} -- [fight] = who
 
@@ -123,6 +129,12 @@ function Folk:Sack(player: any): any
 	return save(player).sack or nil
 end
 
+-- How many fires in a row she has won just now, and at most: the length of her scarf.
+function Folk:Row(player: any): (number, number)
+	local row = save(player).row or { now = 0, best = 0 }
+	return row.now, row.best
+end
+
 function Folk:Camp(land: string): any
 	local row, at = camps:At(land)
 	return if row and at then { x = at.x, z = at.z } else nil
@@ -136,16 +148,20 @@ local function sit(player: any, who: string, land: string): any
 	if not row or not Mount:Near(player, at.x, at.z, Config.CAMP.NEAR) then
 		ctx:Fail("Nobody is there.")
 	end
-	local first = row.team[1]
+	local size = math.max(1, BigRules.sizeOf(Big:Pool(player)))
+	-- Whoever has just won here finds the next ones.
+	local now = rows:Foe(player, land, size) or { team = row.team, habit = row.habit, size = size }
+	local first = now.team[1]
 	local fight, why = Ring:Start({ player }, {
 		key = "f_" .. who,
 		kind = "rival",
-		team = table.clone(row.team),
+		team = table.clone(now.team),
 		line = first.line,
 		stuff = first.stuff,
 		coat = first.coat,
-		habit = row.habit,
-		size = math.max(1, BigRules.sizeOf(Big:Pool(player))),
+		habit = now.habit,
+		hops = now.hops,
+		size = now.size,
 	})
 	if not fight then
 		ctx:Fail(why or "Not just now.")
@@ -289,6 +305,15 @@ local function camped(player: any, told: any, who: string, land: string)
 		end
 		ctx.Bus:Publish("Camp", player, { land = land, coat = at.coat })
 		ctx:RequestSave(player)
+	end
+	if told.won and at then
+		local n, best = rows:Won(player, land)
+		result.row = n
+		if n > 1 then -- one fire is no row
+			ctx.Bus:Publish("Row", player, { n = n, best = best })
+		end
+	elseif not told.draw then
+		rows:Lost(player)
 	end
 	ctx:Dirty(player)
 	ctx.Net:Fire(player, "Met", result)
@@ -462,6 +487,7 @@ function Folk.Init(context)
 	end)
 	cups = Cups.new(ctx, { Ring = Ring, Mount = Mount, Bag = Bag, Land = Land, Friends = Friends })
 	camps = Camps.new(ctx, { Ring = Ring, Friends = Friends, Big = Big, Land = Land })
+	rows = Rows.new(ctx, { Mount = Mount, Ring = Ring, camps = camps })
 	ctx.Net:Handle("Cup", function(player, args)
 		return cups:Enter(player, args.cup)
 	end)
@@ -494,6 +520,7 @@ function Folk.Init(context)
 		swaps:Step(now)
 		cups:Step(now)
 		camps:Step(now)
+		rows:Step()
 		for _, player in ctx:Players() do
 			if ctx:IsReady(player) then
 				local at = Mount:Where(player)
@@ -524,6 +551,9 @@ function Folk.PlayerAdded(player)
 		end
 	end
 	ctx:Session(player).swap, ctx:Session(player).asked = false, false
+	ctx:Session(player).fire = false
+	rows:Lost(player) -- a row ends when she leaves; the longest one stays
+	rows:Show(player)
 	ctx:DirtySession(player)
 	swaps:Forget(player)
 end
@@ -531,6 +561,7 @@ end
 function Folk.PlayerRemoving(player)
 	swaps:Gone(player)
 	cups:Gone(player)
+	rows:Gone(player)
 	camps:Leave(player)
 end
 

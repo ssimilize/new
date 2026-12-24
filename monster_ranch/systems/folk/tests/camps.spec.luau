@@ -106,6 +106,81 @@ return function(t)
 			expect(#w.jars).toBe(2)
 		end)
 
+		it("from fire to fire: the next team sits down at once, until she loses or gets up", function()
+			local w = World.new(t)
+			local p = w:Join()
+			local rows = {}
+			w.h.kernel.Bus:Subscribe("Folk.Row", function(player, told)
+				expect(player).toBe(p)
+				table.insert(rows, told)
+			end)
+			w.h:Advance(2)
+			local Folk, session = w.h:System("Folk"), w.h:Session(p, "Folk")
+			w.pool[p] = 4
+			local function play(won)
+				sit(w, p, "toon")
+				w.h:Call(p, "Folk.Greet", { who = "camp_toon" })
+				local foe = w.fights[#w.fights].foe
+				w:End(won)
+				w.h:Advance(2)
+				return foe
+			end
+			local first = play(true)
+			expect(session.fire.n).toBe(1)
+			expect(#rows).toBe(0) -- one fire is no row
+			local laughed = play("draw")
+			local second = play(true)
+			expect(second.team).toEqual(laughed.team) -- both laughed: they stay
+			expect(second.team == first.team).toBe(false)
+			expect(rows[1]).toEqual({ n = 2, best = 2 })
+			play(true)
+			-- the fourth is a band stronger, and still pays nothing
+			expect(play(true).size).toBe(math.min(3, first.size + 1))
+			expect(w.stars[p]).toBe(Config.PAY.rival.stars)
+			expect(#w.jars).toBe(1)
+			local now, best = Folk:Row(p)
+			expect({ now, best }).toEqual({ 4, 4 })
+			expect(w.h:Client(p).global.Folk.rows["u" .. p.UserId]).toBe(4)
+			play(false)
+			now, best = Folk:Row(p)
+			expect({ now, best }).toEqual({ 0, 4 })
+			expect(session.fire).toBe(false)
+			-- the team of the day again, and whoever gets up begins again
+			expect(play(true).team).toEqual(first.team)
+			expect((Folk:Row(p))).toBe(1)
+			w.at[p] = { x = 5000, z = 5000 }
+			w.h:Advance(2)
+			expect((Folk:Row(p))).toBe(0)
+			local back = w.h:Rejoin(p)
+			now, best = Folk:Row(back)
+			expect({ now, best }).toEqual({ 0, 4 })
+		end)
+
+		it("in a row one meets real teams, a stronger shelf each third time", function()
+			local network = MockAdapters.network()
+			local w = World.new(t, { network = network })
+			local p = w:Join()
+			for shard = 0, Config.CAMP.SHARDS - 1 do
+				network.shelf["camps_0_" .. shard] = { rows = { Camp.row(TEAM, habit(50)) } }
+				network.shelf["camps_1_" .. shard] = { rows = { Camp.row(TEAM, habit(60)) } }
+			end
+			w.h:Advance(2)
+			local seen = {}
+			for n = 1, 5 do
+				sit(w, p, "toon")
+				w.h:Call(p, "Folk.Greet", { who = "camp_toon" })
+				seen[n] = w.fights[n].foe.habit and w.fights[n].foe.habit[1]
+				w:End(true)
+				w.h:Advance(2)
+			end
+			expect(seen[2]).toBe(50)
+			expect(seen[3]).toBe(50)
+			expect(seen[4]).toBe(60)
+			local fire = w.h:Client(p).session.Folk.fire
+			expect(#fire.team).toBe(3)
+			expect(fire.habit).toBeNil() -- nobody can read on the phone how they play
+		end)
+
 		it("whoever leaves is there the next day, on every server, without a name", function()
 			local network = MockAdapters.network()
 			local w = World.new(t, { network = network })

@@ -64,6 +64,11 @@ return {
 		STEEP = 3, -- studs up or down within that
 		INSIDE = 560, -- studs from the middle of the land
 		NEAR = 15,
+		-- From fire to fire
+		EACH = 3, -- each third team is a band stronger
+		HOPS = 2, -- from so many bands on they swap out whoever is tired
+		GOES = 60, -- studs: whoever is farther from the fire has got up
+		FRESH = 600, -- seconds teams from the shelf are kept
 	},
 
 	PAY = {

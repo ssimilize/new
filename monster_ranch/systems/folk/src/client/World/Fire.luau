@@ -5,6 +5,7 @@
 		local fire = Fire.new(ctx, row)      row = global.Folk.camps[land]      fire.Day, fire.Host
 		fire:Row(row)                        somebody else sits there now
 		fire:Jar(on)       is there still a jar for me      fire:Away(on)       they are in the ring just now
+		fire:Count(n)      so many fires I have won in a row: a number over the flames
 		fire:Won(won)      fire:Step(dt, feet)     fire:At() -> Vector3     fire:Destroy()
 ]]
 
@@ -22,6 +23,7 @@ Fire.__index = Fire
 local BODY = 4.6 -- studs of each of them
 local SEAT = 6.2
 local SEES = 26
+local PACK, COMES = 1.6, 0.9 -- seconds: they wave and go, the next ones come
 local sin = math.sin
 
 function Fire.new(ctx: Any, row: Any): Any
@@ -49,6 +51,8 @@ function Fire.new(ctx: Any, row: Any): Any
 		_time = 0,
 		_look = 0,
 		_bodies = {},
+		_seats = {},
+		_n = 0,
 		_flames = {},
 		_away = false,
 		_awake = nil,
@@ -82,9 +86,93 @@ function Fire:Row(row: Any)
 	if self._team and same(self._team, row.team) then
 		return
 	end
+	-- They are glad, pack up and wave; the fire crackles, and the next ones hop out of the dark.
+	if self._team and not self._away and (self._glad > 0 or self._goes) then
+		self._new = row.team
+		return
+	end
 	self._team = row.team
 	self:_clear()
 	self:_sit()
+end
+
+function Fire:Count(n: number)
+	if n == self._n then
+		return
+	end
+	self._n = n
+	if self._bubble then
+		self._bubble()
+		self._bubble = nil
+	end
+	if n < 1 then
+		return
+	end
+	local UI = self._ctx.UI
+	self._bubble = UI.Mount(nil, function()
+		return UI.Bubble({
+			At = self.Host,
+			Up = 4.6,
+			Size = Vector2.new(74, 40),
+			Children = {
+				UI.Row({
+					Gap = 4,
+					Size = UDim2.fromScale(1, 1),
+					Align = "center",
+					Children = {
+						UI.Icon("trophy", { Size = 22, LayoutOrder = 1 }),
+						UI.Text({
+							Text = tostring(n),
+							Raw = true,
+							Style = "head",
+							Size = UDim2.fromOffset(26, 26),
+							LayoutOrder = 2,
+						}),
+					},
+				}),
+			},
+		})
+	end)
+end
+
+-- One set of bodies hops away from the fire, the next one hops in.
+function Fire:_change(dt: number)
+	if self._new and self._glad <= 0 and not self._goes then
+		self._goes = 0
+		for _, critter in self._bodies do
+			critter:Stop()
+			critter:Do("wave")
+		end
+	end
+	local t = self._goes
+	if not t then
+		return
+	end
+	local was = t
+	t += dt
+	self._goes = t
+	if was < PACK and t >= PACK then
+		self._team, self._new = self._new, nil
+		self:_clear()
+		self:_sit()
+		self._light.Range = 34
+		local Stage = self._ctx.Stage
+		Stage.Fx:Burst("sparkle", self.Host, { size = 1.6 })
+		Stage.Sound:Play("asks", { at = self.Host })
+	end
+	local far = if t < PACK then math.max(0, t - 0.5) / (PACK - 0.5) else math.max(0, 1 - (t - PACK) / COMES)
+	local hop = math.abs(sin(t * 11)) * 1.1 * (if far > 0 then 1 else 0)
+	for index, critter in self._bodies do
+		local seat = self._seats[index]
+		local out = (seat.Position - self.Host.Position) * Vector3.new(1, 0, 1)
+		local at = seat.Position + out.Unit * far * 13 + Vector3.new(0, hop, 0)
+		local look = if t < PACK and far > 0 then at + out else at - out
+		critter:Place(CFrame.lookAt(at, Vector3.new(look.X, at.Y, look.Z)))
+	end
+	if t > PACK + COMES then
+		self._goes, self._awake = nil, nil
+		self._light.Range = 22
+	end
 end
 
 function Fire:_clear()
@@ -112,9 +200,10 @@ function Fire:_sit()
 			stuff = one.stuff,
 			still = true,
 		})
-		critter:Place(
+		local seat =
 			CFrame.lookAt(spot.Position, Vector3.new(self.Host.Position.X, spot.Y, self.Host.Position.Z))
-		)
+		critter:Place(seat)
+		self._seats[index] = seat
 		self._bodies[index] = critter
 	end
 end
@@ -136,6 +225,10 @@ end
 function Fire:Away(on: boolean)
 	if on ~= self._away then
 		self._away = on
+		if self._new then -- she was quicker than they
+			self._team, self._new = self._new, nil
+		end
+		self._goes = nil
 		self:_clear()
 		self:_sit()
 	end
@@ -144,7 +237,7 @@ end
 -- They are glad about a good ring, whoever has won it.
 function Fire:Won(won: boolean)
 	self:Away(false)
-	self._glad = 3
+	self._glad = 1.8
 	self._awake = nil
 	for _, critter in self._bodies do
 		critter:Do(if won then "cheer" else "hop", { seconds = 2 })
@@ -161,7 +254,7 @@ function Fire:_mood(feet: Vector3)
 	local hour = if Land then Land:Hour() else 12
 	local near = (feet - self.Host.Position).Magnitude < SEES
 	local how = if near then "near" elseif hour >= 21 or hour < 6 then "night" else "day"
-	if how == self._awake or self._glad > 0 then
+	if how == self._awake or self._glad > 0 or self._goes then
 		return
 	end
 	self._awake = how
@@ -181,6 +274,7 @@ end
 function Fire:Step(dt: number, feet: Vector3)
 	self._time += dt
 	self._glad = math.max(0, self._glad - dt)
+	self:_change(dt)
 	local t = self._time
 	for index, flame in self._flames do
 		local a = index * 2.1
@@ -203,6 +297,7 @@ function Fire:Step(dt: number, feet: Vector3)
 end
 
 function Fire:Destroy()
+	self:Count(0)
 	self:_clear()
 	self._smoke:Stop()
 	for _, flame in self._flames do

@@ -29,7 +29,7 @@ return function(T, _Content)
 			Return = { args = T.struct({ n = T.integer(1, 20) }), rate = 1 },
 		},
 		Events = {
-			"Met", -- { who, won, draw = both laughed, sack = boolean, prize = boolean, owed = his prize had no room and comes later, stars, jar = false | coat, again = a champion who has paid this week }: how a ring with one of the folk ended for me
+			"Met", -- { who, won, draw = both laughed, sack = boolean, prize = boolean, owed = his prize had no room and comes later, stars, jar = false | coat, again = a champion who has paid this week, row = so many fires in a row }: how a ring with one of the folk ended for me
 			"Swapped", -- { user, got = false | { id, line, stuff } }
 			"Owed", -- { who }: there is room again, his prize has come
 		},
@@ -38,6 +38,7 @@ return function(T, _Content)
 			"Freed", -- player, { id, line, stuff, legend }
 			"Swapped", -- player, { user, got = false | { id, line, stuff } }
 			"Camp", -- player, { land, coat }: her first win of the day at the fire of this land
+			"Row", -- player, { n, best }: she has won the n-th fire in a row, from the second one on
 			"Cup", -- player, { cup = 3 | 8, sash, wins }: a whole cup played
 		},
 		State = { profile = true, session = true, global = true },

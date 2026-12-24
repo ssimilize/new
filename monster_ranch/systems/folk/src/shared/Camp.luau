@@ -6,7 +6,8 @@
 		                                          has not fought enough yet for anybody to know her by it, or has no three
 		Camp.good(anything) -> row | nil          what comes back from the shelf, only if every bit of it is known here
 		Camp.band(pool) -> 0..2                   how strong she is           Camp.of(land) -> 0..2     what this land wants
-		Camp.made(land, day) -> row               somebody made up, as long as the shelf is empty; the same everywhere
+		Camp.made(land, day, again?) -> row       somebody made up, as long as the shelf is empty; the same everywhere
+		Camp.up(n) -> 0..                         how much stronger the n-th team in a row is        Camp.band_of(land, n) -> 0..2
 		Camp.coat(land, day) -> coat id           the weather in the jar beside the fire
 		Camp.places(land, day) -> { { x, z, turn } }      beside the roads, free of everything the page names; the first one is the best
 ]]
@@ -83,7 +84,16 @@ function Camp.of(land: string): number
 	return (order[land] - 1) // 3
 end
 
-function Camp.made(land: string, day: number): Row
+-- The n-th in a row: each third one is a band stronger.
+function Camp.up(n: number): number
+	return n // Config.EACH
+end
+
+function Camp.band_of(land: string, n: number): number
+	return math.min(2, Camp.of(land) + Camp.up(n))
+end
+
+function Camp.made(land: string, day: number, again: any?): Row
 	local list: { Body } = {}
 	for _, home in Lands.List do
 		for _, line in Lines.List do
@@ -94,7 +104,10 @@ function Camp.made(land: string, day: number): Row
 	end
 	local team = {}
 	for n = 1, 3 do
-		team[n] = table.remove(list, hash("camp", land, day, n) % #list + 1) :: Body
+		team[n] = table.remove(
+			list,
+			(if again then hash("camp", land, day, n, again) else hash("camp", land, day, n)) % #list + 1
+		) :: Body
 	end
 	return { team = team }
 end

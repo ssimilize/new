@@ -501,7 +501,7 @@ local List: { Row } = {
 		name = "From fire to fire",
 		when = "Folk.Row",
 		need = { friends = 3 },
-		built = false,
+		built = true,
 		cap = { 0xBF360C, 0xFFF3E0, "sparks" },
 	},
 }

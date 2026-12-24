@@ -73,4 +73,17 @@ return function(s)
 	fire:Won(true)
 	on(0.8, far)
 	s:Shot("a good ring")
+	hour = 15
+	row = table.clone(row)
+	row.team = {
+		{ line = "cindlet", stuff = "ink" },
+		{ line = "bubblin", stuff = "jelly" },
+		{ line = "budling", stuff = "plush" },
+	}
+	fire:Row(row)
+	fire:Count(4)
+	on(2.2, at + Vector3.new(4, 0, 12))
+	s:Shot("they pack up")
+	on(2.4, at + Vector3.new(4, 0, 12))
+	s:Shot("the next ones, the fourth in a row")
 end

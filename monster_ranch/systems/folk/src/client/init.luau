@@ -3,7 +3,7 @@
 
 	Also here: his den, the camp fires, the lanterns of the cups on each square, and the blanket on which two friends swap.
 
-	Hears     Net   Met, Swapped      Store   profile.Folk, session.Folk { swap, asked }, global.Folk { out, cups, camps }
+	Hears     Net   Met, Swapped      Store   profile.Folk, session.Folk { swap, asked, fire }, global.Folk { out, cups, camps }
 	Asks      Ring (Fight, Show), Hud (Offer, Quiet), Land (Height, Spots), Mount, Hero
 
 	API
@@ -246,7 +246,11 @@ local function camping(feet: Vector3, busy: boolean)
 		end
 		if fire then
 			local met = save and save.met["camp_" .. land]
-			fire:Row(camp)
+			-- After a win the next ones sit there, for me alone.
+			local mine = ctx.Store:Get("session.Folk.fire")
+			local hers = mine and mine.land == land and mine or nil
+			fire:Row(if hers then { coat = camp.coat, team = hers.team } else camp)
+			fire:Count(if hers then hers.n else 0)
 			fire:Jar(save ~= nil and not (met and met.day == camp.day))
 			fire:Away(
 				fight ~= false and fight ~= nil and fight.foe ~= nil and fight.foe.key == "f_camp_" .. land

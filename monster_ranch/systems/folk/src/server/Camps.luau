@@ -5,6 +5,8 @@
 		camps:Step(now)            at 05:00 UTC the next nine sit down
 		camps:Leave(player)        she goes: her three stay out here
 		camps:At(land) -> row, global.Folk.camps[land] | nil
+		camps:Warm(band)           fetches some teams of this strength, for whoever is about to win
+		camps:Next(land, user, n) -> row        the n-th team in a row for her: from what was fetched, else made up
 
 	The shelf (ctx.Services.Shelf) is one record for each strength and shard: { rows = { Camp.Row } }, the newest LONG of them. Which team
 	sits in a land today is one more record a land, { day, row }: whoever comes first chooses, so all servers show the same. No store, no
@@ -33,6 +35,7 @@ function Camps.new(ctx: Any, others: Any): Any
 		_Land = others.Land,
 		_day = nil,
 		_rows = {},
+		_shelves = {}, -- [band] = { rows, till }
 	}, Camps) :: Any
 end
 
@@ -123,6 +126,30 @@ end
 
 function Camps:At(land: string): (Any, Any)
 	return self._rows[land], self._ctx:Global().camps[land]
+end
+
+function Camps:Warm(band: number)
+	local now = self._ctx:Now()
+	local known = self._shelves[band]
+	if known and known.till > now then
+		return
+	end
+	self._shelves[band] = { rows = known and known.rows or {}, till = now + Config.FRESH }
+	local shard = self._ctx.Rng:Int(0, Config.SHARDS - 1)
+	self._ctx.Services.Spawn(function()
+		local ok, list = self._ctx.Services.Shelf.Get(shelf(band, shard))
+		if ok and list and list.rows and #list.rows > 0 then
+			self._shelves[band].rows = list.rows
+		end
+	end)
+end
+
+function Camps:Next(land: string, user: number, n: number): Any
+	local known = self._shelves[Camp.band_of(land, n)]
+	local rows = known and known.rows or {}
+	local seed = Rng.hash(user .. "|" .. (self._day or 0) .. "|" .. n)
+	return #rows > 0 and Camp.good(rows[seed % #rows + 1])
+		or Camp.made(land, self._day or 0, user .. "|" .. n)
 end
 
 function Camps:Leave(player: Any)
