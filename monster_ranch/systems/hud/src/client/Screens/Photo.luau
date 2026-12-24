@@ -6,7 +6,9 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
+local Env = require(game:GetService("Players").LocalPlayer.PlayerScripts:WaitForChild("Core").UI.Env) :: any
 
 local Big = require(ReplicatedStorage.Content.Big) :: any
 local Lands = require(ReplicatedStorage.Content.Lands) :: any
@@ -184,6 +186,21 @@ return {
 
 			-- ─── The shutter ─────────────────────────────────────────────────────
 
+			-- Whoever plays with a pad always has the next button in hand.
+			local function choose(...: string)
+				local names = { ... }
+				UI.Motion.after(0.06, function()
+					if alive and Env.Pad() then
+						for _, name in names do
+							local button = root:FindFirstChild(name, true)
+							if button then
+								GuiService.SelectedObject = button
+								return
+							end
+						end
+					end
+				end)
+			end
 			local function press()
 				if away() then
 					return
@@ -203,13 +220,23 @@ return {
 						end)
 						ctx.Cue:Publish("Photo", { land = Lands.at(place.X, place.Z), size = size })
 						taken({ id = id })
+						choose("Keep", "Again")
 					end)
 				end)
 			end
 			local function again()
 				taken(nil)
 				away(false)
+				choose("Shutter")
 			end
+			table.insert(
+				links,
+				UserInputService.InputBegan:Connect(function(input: InputObject, used: boolean)
+					if not used and input.KeyCode == Enum.KeyCode.Return then
+						press()
+					end
+				end)
+			)
 
 			local corners = {}
 			for which = 1, 4 do

@@ -288,7 +288,27 @@ local function map()
 				Size = UDim2.fromOffset(56, 56),
 				SelectionImageObject = Env.ClothRing,
 				On = on,
-				Children = { art },
+				Children = {
+					art,
+					function()
+						if
+							Env.Pad()
+							or not UserInputService.KeyboardEnabled
+							or UserInputService.TouchEnabled
+						then
+							return nil
+						end
+						return Kit.Label({
+							Name = "Key",
+							Text = "M",
+							Raw = true,
+							Tall = 10,
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Position = UDim2.fromOffset(6, 48),
+							ZIndex = 4,
+						})
+					end,
+				},
 			}),
 				art
 		end)
@@ -465,7 +485,26 @@ function Hud.Init(context)
 	})
 	ctx:OnStep(world.step, { name = "World", hz = 8 })
 
+	-- M or right on the cross: the map. T or left: whom I ride. A question or a page that is open keeps its keys.
+	local function key(code: Enum.KeyCode)
+		if code == Enum.KeyCode.M or code == Enum.KeyCode.DPadRight then
+			if ctx.Router:Current() == "Hud.Map" and code == Enum.KeyCode.M then
+				ctx.Router:Close()
+			elseif next(quiet) == nil then
+				ctx.Router:Open("Hud.Map")
+			end
+		elseif (code == Enum.KeyCode.T or code == Enum.KeyCode.DPadLeft) and next(quiet) == nil then
+			local Friends = ctx:Get("Friends")
+			local lead = Friends and Friends:Team()[1]
+			if lead then
+				ctx.Router:Open("Friends.Album", { id = lead })
+			end
+		end
+	end
 	UserInputService.InputBegan:Connect(function(input, taken)
+		if not taken then
+			key(input.KeyCode)
+		end
 		if not taken and (input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonY) then
 			world.Press(true)
 		end

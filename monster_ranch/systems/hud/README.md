@@ -96,3 +96,9 @@ world, `labs/hud/readme.py` makes the pictures of this page, `labs/hud/outlines.
 How it is made: `Kit/Stuffs` (nine rows of colour, weave, edge, seam), `Shape` (how far is the edge), `Painter` (stuffing, seam, shadow, once
 into an EditableImage), `Loom` (one picture for all who want the same; 2.5 ms a frame; forgets what nobody holds). Without EditableImage the
 parts are plain colours and text and still work.
+
+## Large text, keys, pad
+
+- Roblox's own text size setting makes `Kit.Text` larger; sewn capitals follow. What no longer fits its box is shown as large as it fits. Give `Kit.Letters` a `Most` (points), then it grows and shrinks too.
+- `M` / cross right: the map. `T` / cross left: the page of whom you ride. `E` / `Y`: the prompt. `B`, Backspace and the ribbon: close. With a pad the first control of a page is chosen by itself; the thread around it is `Env.ClothRing`.
+- `python labs/hud/dry.py large` shows the largest text.

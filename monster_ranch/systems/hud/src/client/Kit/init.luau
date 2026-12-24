@@ -297,9 +297,32 @@ local function inkOf(props: any): any
 	end
 end
 
+--[[
+	Large text (Roblox: Settings, Text Size). The engine makes plain text larger by itself; sewn capitals follow with
+	Kit.Large. What no longer fits its box is shown as large as it does fit, never cut off.
+]]
+local LARGE = { 1, 1.12, 1.24, 1.36 }
+Kit.Large = Live.Value(1)
+
+local function snug(label: any)
+	local function look()
+		label.TextScaled = false
+		if label.AbsoluteSize.Y > 1 and not label.TextFits then
+			label.TextScaled = true
+		end
+	end
+	for _, name in { "Text", "TextSize", "AbsoluteSize" } do
+		label:GetPropertyChangedSignal(name):Connect(look)
+	end
+	Live.Effect(function()
+		Kit.Large()
+		look()
+	end)
+end
+
 function Kit.Text(props: any): any
 	local size = STYLES[props.Style or "body"] or error("Kit.Text: no style " .. tostring(props.Style), 2)
-	return Make(
+	local label = Make(
 		"TextLabel",
 		place(props, {
 			Name = props.Name or "Text",
@@ -316,8 +339,15 @@ function Kit.Text(props: any): any
 			LineHeight = 0.94,
 			TextXAlignment = ALIGN[props.Align or "center"],
 			TextYAlignment = props.Top and Enum.TextYAlignment.Top or Enum.TextYAlignment.Center,
+			Children = {
+				Make("UITextSizeConstraint", { MinTextSize = 9, MaxTextSize = math.ceil(size * 1.5) }),
+			},
 		})
 	)
+	if not props.AutomaticSize then
+		snug(label)
+	end
+	return label
 end
 
 --[[
@@ -325,7 +355,7 @@ end
 	name has signs our alphabet does not know, they are shown as they are. width(points) is called with the length.
 ]]
 function Kit.Letters(props: any): any
-	local tall = props.Tall or 18
+	local tall = (props.Tall or 18) * (if props.Most or props.Grow then Env.peek(Kit.Large) else 1)
 	local width = Live.Value(0)
 	local function words(): string
 		return say(props)
@@ -402,7 +432,7 @@ end
 
 -- A woven label. It is as long as its words.
 function Kit.Label(props: any): any
-	local tall = props.Tall or 11
+	local tall = (props.Tall or 11) * Env.peek(Kit.Large)
 	local high = math.max(props.Height or 0, math.ceil(tall * 1.36 + 15))
 	local lead = if props.Icon then high * 0.86 else 0
 	local pad = math.ceil(high * 0.42)
@@ -410,7 +440,8 @@ function Kit.Label(props: any): any
 	local letters = Kit.Letters({
 		Text = props.Text,
 		Raw = props.Raw,
-		Tall = tall,
+		Tall = props.Tall or 11,
+		Grow = true,
 		On = "tag",
 		Flat = true,
 		Most = props.Most and (props.Most - lead - pad * 2) or nil,
@@ -1514,6 +1545,17 @@ function Kit.Attach(context: any)
 	ctx = context
 	LINES = ReplicatedStorage.Systems.Hud:FindFirstChild("Outlines")
 	ctx:OnStep(Loom.step, { name = "Hud.Loom" })
+	local GuiService = game:GetService("GuiService")
+	local function large()
+		local ok, want = pcall(function()
+			return (GuiService :: any).PreferredTextSize.Value
+		end)
+		Kit.Large(ok and LARGE[want] or 1)
+	end
+	pcall(function()
+		GuiService:GetPropertyChangedSignal("PreferredTextSize" :: any):Connect(large)
+	end)
+	large()
 	-- The thread around what the pad stands on: one for all, Roblox moves it.
 	Env.ClothRing = Make("Frame", {
 		Name = "Chosen",
