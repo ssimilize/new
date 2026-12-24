@@ -96,6 +96,9 @@ function Calls.morning(ctx: any, got: any)
 		Stage.Fx:Confetti()
 	end
 	UI.Toast({ Text = { "%d floors deep", got.depth }, Icon = "moon" })
+	if got.gift then
+		UI.Toast({ Text = "Something from the dream came along.", Icon = "gift" })
+	end
 	if got.wish then
 		UI.Toast({ Text = "The wish came true.", Icon = "heart" })
 	end

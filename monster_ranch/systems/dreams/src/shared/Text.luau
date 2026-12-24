@@ -12,6 +12,7 @@ return {
 		["You cannot get in there."] = "No puedes entrar ahí.",
 		["%d floors deep"] = "%d pisos de profundidad",
 		["The wish came true."] = "El deseo se cumplió.",
+		["Something from the dream came along."] = "Algo del sueño vino contigo.",
 	},
 	pt = {
 		["You are not in this dream."] = "Você não está neste sonho.",
@@ -25,5 +26,6 @@ return {
 		["You cannot get in there."] = "Você não pode entrar aí.",
 		["%d floors deep"] = "%d andares de profundidade",
 		["The wish came true."] = "O desejo se realizou.",
+		["Something from the dream came along."] = "Algo do sonho veio com você.",
 	},
 }

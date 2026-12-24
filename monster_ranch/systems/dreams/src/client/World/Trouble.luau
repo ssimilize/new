@@ -3,7 +3,7 @@
 	The numbers are in shared/Moves (what carries me) and on the server (what changes sizes, event Act); this only draws and sounds.
 
 	  Trouble.new(ctx, made, floor) -> trouble
-	  trouble:Step(dt, seconds, me, out)      me = { x, y, z, size, tall, at = Vector3 of my feet in the world }, out = body.Out
+	  trouble:Step(dt, seconds, me, out)      me = { x, y, z, size, tall, at = Vector3 of my feet in the world, line, form }, out = body.Out
 	  trouble:Act(act, at)                    at = Vector3 | nil: whom it met
 	  trouble:Destroy()
 ]]
@@ -17,6 +17,7 @@ local Trouble = {}
 Trouble.__index = Trouble
 
 local V3 = Vector3.new
+local LAG = 3 -- seconds the double comes behind
 local INK = Color3.fromRGB(58, 40, 84)
 
 -- A soft ball: a cloud, a shadow, a button hole. Few of them, made once.
@@ -110,11 +111,7 @@ local SHOW: { [string]: Show } = {
 			self._ctx.Stage.Sound:Play("trick.lasso", {})
 		end,
 	},
-	copy = {
-		act = function(self, me)
-			self._ctx.Stage.Fx:Burst("poof", me.at, { size = 1 + me.size })
-		end,
-	},
+	copy = {}, -- see _double
 	bloom = {
 		act = function(self, me)
 			self._ctx.Stage.Fx:Burst("petals", me.at, { size = 2 + me.size })
@@ -139,6 +136,8 @@ function Trouble.new(ctx: any, made: any, floor: any): any
 		_told = 0,
 		_turns = {},
 		_hot = 0,
+		_trail = {},
+		_petYaw = 0,
 	}, Trouble)
 end
 
@@ -146,6 +145,46 @@ function Trouble:_hide()
 	for _, part in self._parts do
 		part.Position = V3(0, -400, 0)
 	end
+end
+
+-- The one who was me: where I was three seconds ago somebody who looks like me does it all again.
+function Trouble:_double(dt: number, seconds: number, me: any)
+	local trail = self._trail
+	table.insert(trail, { t = seconds, at = me.at, size = me.size, tall = me.tall })
+	while trail[2] and trail[2].t <= seconds - LAG do
+		table.remove(trail, 1)
+	end
+	if seconds < LAG + 0.5 or not me.line then
+		return
+	end
+	local then_ = trail[1]
+	local pet = self._pet
+	if not pet then
+		pet = self._ctx.Critters.New({
+			line = me.line,
+			form = me.form,
+			stuff = "moon",
+			size = then_.tall,
+			own = false,
+			still = true,
+			quiet = true,
+		})
+		self._pet, self._petSize = pet, then_.size
+		self._petAt = then_.at
+		self._ctx.Stage.Fx:Burst("poof", then_.at, { size = 1 + then_.size })
+	end
+	if self._petSize ~= then_.size then
+		self._petSize = then_.size
+		pet:Resize(then_.tall, 0.3)
+	end
+	local go = then_.at - self._petAt
+	local flat = V3(go.X, 0, go.Z)
+	if flat.Magnitude > 0.05 then
+		self._petYaw = math.atan2(-flat.X, -flat.Z)
+	end
+	self._petAt = then_.at
+	pet:Drive(flat.Magnitude / math.max(dt, 1e-3), 0)
+	pet:Place(CFrame.new(then_.at) * CFrame.Angles(0, self._petYaw, 0))
 end
 
 function Trouble:Step(dt: number, seconds: number, me: any, out: any)
@@ -169,6 +208,9 @@ function Trouble:Step(dt: number, seconds: number, me: any, out: any)
 			elseif share == 0 then
 				self:_hide()
 			end
+		end
+		if id == "copy" then
+			self:_double(dt, seconds, me)
 		end
 		if id == "comet" then
 			-- Too long in one place: it smokes, then it is hot enough to say so.
@@ -206,6 +248,9 @@ end
 
 function Trouble:Destroy()
 	self._folder:Destroy()
+	if self._pet then
+		self._pet:Destroy()
+	end
 end
 
 return Trouble

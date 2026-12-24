@@ -254,6 +254,8 @@ local function step(dt: number)
 	local seconds = math.max(ctx:Now() - row.began, 0)
 	local x, y, z, size = Dreams:At()
 	local tall = Config.BODY.high[size + 1]
+	local Mount = ctx:Get("Mount")
+	local pet = Mount and Mount:Body()
 	local me = {
 		x = x,
 		y = y,
@@ -264,12 +266,13 @@ local function step(dt: number)
 		off = Vector3.new(now.x, 0, now.z),
 		room = now.body.Room,
 		still = now.body.Still,
+		line = pet and pet.line,
+		form = pet and pet.form,
 	}
 	now.floor:Step(dt, { x = x + now.x, z = z + now.z, size = size })
 	now.live:Step(dt, seconds, row, me)
 	now.live:Tears(me)
 	local up = now.body:Step(dt, seconds, me, row.power and row.power.id or nil)
-	local Mount = ctx:Get("Mount")
 	if up and Mount and Mount.Fling then
 		Mount:Fling(up)
 		ctx.Stage.Sound:Play(if now.body.Tossed then "whoosh" else "jump", {})

@@ -10,6 +10,7 @@ return function(s)
 		require(Shared.Wishes)
 	s:Play({
 		systems = {},
+		ground = false,
 		clients = { "world_halls", "world_deep", "world_sugar", "world_plush", "world_pirate", "dreams" },
 	}, function() end)
 	local World = s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Dreams.World
