@@ -1,0 +1,116 @@
+# Wings, tails, capes and packs
+
+What the hero wears on her back. Every piece is built in code from `packages/Wear`: no picture, no AI mesh, nothing to upload. Looks only: none of
+them makes her faster or stronger. The clothes are in `systems/hero_wear` (its README tells how a set gets from the drawing to the hero), the kit in
+`packages/Wear`, who wears what in `systems/hero`.
+
+## One file, one piece
+`src/shared/Wear/<wings|tail|cape|pack>/<id>.luau` returns `{ id, slot, name, set?, tier, channels, make = function(w) ... end }`. `make` puts shapes
+with `w:Put` and hangs them on bones of their own with `w:Chain`. The name is English; Spanish and Portuguese stand in `src/shared/Text.luau` (the older
+ones in `systems/hero_studio/src/shared/Text.luau`).
+
+Triangles with ink: wings 7000, tail 2400, cape 2400, pack 2600, from afar three tenths of it. The whole hero stays below 34000 near and 8000 far.
+
+## Rules that came from looking
+- Players see her from behind, flying. A piece is judged there first, then standing, then from the front.
+- Four things must read: at rest, in the beat, in a dive (it folds), in a landing (it follows late). `s.flat` is 0 standing and 1 flying, `s.sweep` grows
+  in a dive, `s.beat` and `s.phase` are the strokes, `s.jolt` a push, `s.turn` a curve, `s.open` the moment she shows herself.
+- Nothing moves alone: root first, tip late and further (`Move.beat(s.phase - 0.55)`), and nobody is ever quite still.
+- A set piece is measured on the sheet (`python systems/hero_wear/tools/cells.py <set> grid 6 0`). What stands above her head goes 0.45 higher than
+  drawn, because the head of the model is taller.
+- Thin sheets: two forms that touch show no ink between them, so frames and borders are painted on the sheet. Cloth next to a spar is weighted to the wood.
+- Colours come from `w.colours` and go through `Tint` where two of them must stay apart: every piece is also looked at in white with gold and in black with neon.
+- From afar only large things have ink; a small one needs `far = true` to be there at all.
+
+## Looking and checking
+`sh systems/hero_wings/tools/see.sh <set or piece> sheet|wear|back|flight|poses|far` (`WIDE=2000`, `INK=gold|neon`; `<set>-hair-hat` leaves pieces out),
+`python systems/hero_wear/tools/strip.py <set> drawing model flight poses` for one JPG of all, `lune run systems/hero_wear/tools/check <set>` for the rules
+of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for triangles. The full spec is `systems/hero/tests/pieces_*`.
+
+## The parts (written by tools/readme.py)
+
+| part of `src/shared/Build` | what it makes |
+|---|---|
+| `Brush` | a fluffy tail with a painted end: fox, wolf, squirrel, a brush full of paint |
+| `Butterfly` | the four wings of one, drawn on flat ground (Panel); a pattern is a short list of rules |
+| `Cape` | cloth from the shoulders with folds that are really there, painted on both sides, moved by rows of bones |
+| `Crystal` | a cut stone with flat faces, each in its own tone, so that it reads as glass without any glass |
+| `Flame` | a drop of fire, round below and with a tip that leans |
+| `Flock` | things that hang in the air on both sides of her and are her wings all the same: shards, cranes, leaves, clouds |
+| `Gear` | a brass gear wheel as a toy maker cuts it: a thick disc, square teeth around it a little lower than the disc, a dome in the middle, everything seen from both sides |
+| `Gem` | a cut stone as the set sheets draw it: flat faces, each in its own fixed light, one white spark, an even line of ink around it |
+| `Leaf` | a thin curved sheet: paper, cloth, the skin of a wing, a petal, a feather |
+| `Near` | how far a place is from a soft line, in plain numbers: asked for every corner and every point of a picture |
+| `Panel` | a wing that is one stretched sheet in a frame: moth, butterfly, dragonfly, stained glass, kite, sail |
+| `Plane` | the flat ground a wing is drawn on: `a` along it from the root, `b` across it and up, `out` to her back |
+| `Plume` | a wing of broad rounded feathers, each a body of its own, one lying over the next |
+| `Puff` | a flat outline blown up like a cushion: stars, hearts, moons, clouds, buttons, leaves |
+| `Skinwing` | wings of an arm, long fingers and skin between them: dragon, bat, demon |
+| `Sweep` | rings along a path: tails, bodies, arms, horns, ropes |
+| `Tail` | a tail of one piece on a chain of its own: cat, dragon, squirrel, comet, ribbon |
+| `Tint` | colours that stay apart whatever the owner picks |
+
+## The pieces (written by tools/readme.py)
+
+| id | name | slot | set | tier | what it is |
+|---|---|---|---|---|---|
+| afterdark | After Dark | wings | free | 4 | A sign from a street that never sleeps, bent into two wings |
+| bluehour | Blue Hour | wings | free | 3 | A butterfly that shines like water after sunset |
+| cometjets | Comet Jets | wings | cometunit | 4 | Three thrusters a side on a joint, cream and plum, a cyan light in every nozzle |
+| cottonweather | Cotton Weather | wings | free | 3 | Three clouds a side, white above and violet below, a small sun behind the highest one and a flash of lightning under the lowest |
+| deepglide | Deep Glide | wings | free | 3 | The wings of a manta ray, broad where they begin and pointed where they end, dark like deep water, with lights along the edge |
+| dragonwings | Hoard Wings | wings | dragonlord | 5 | A dragon's wings, black arms with a cream claw, crimson skin |
+| encorebars | Encore | wings | encore | 3 | Four bars of light on each side, as on a mixing desk |
+| firstfrost | First Frost | wings | free | 4 | A dragon of ice |
+| fivelights | Wish Lights | wings | surge | 3 | No wings, six small candle flames, three on each side, going up and out from the shoulders |
+| fivetails | Lantern Fox | wings | foxlantern | 4 | Seven fluffy tails (the drawing has seven), each with a flame at its end, spread like a fan |
+| foureyes | Wide Awake | wings | free | 3 | On each wing sits an eye as large as her own, with a lid of a darker colour and a light in it |
+| fullywound | Fully Wound | wings | windup | 4 | A golden key as wide as she is stands out of her back, and on each side it drives a wing of three brass wheels |
+| goodwind | Good Wind | wings | free | 2 | Two kites a side on strings that are tied to her back, with tails of bows |
+| highfive | High Five | wings | free | 3 | Two gloves as large as her head hang in the air beside her |
+| kilnheart | Kiln Heart | wings | free | 4 | A dragon that has a stove inside |
+| lanternwings | Paper Lights | wings | lanternmoth | 4 | Four moth wings built like lantern screens |
+| lateoctober | Late October | wings | free | 3 | Eight maple leaves a side that a wind has laid into the shape of a wing |
+| monarch | Long Way South | wings | free | 2 | A butterfly like stained paper |
+| moonlit | Lullaby | wings | free | 4 | A night butterfly |
+| moonmobile | Moon Mobile | wings | moonwitch | 4 | A crescent as large as her head on each side, three stars on threads below it, like the mobile over a cradle |
+| nearlybroken | Nearly Broken | wings | free | 4 | Seven shards of one crystal a side |
+| nightshift | Night Shift | wings | free | 2 | The wings of a bat, small, pointed and a little torn, with thumbs |
+| northernlights | Northern Lights | wings | free | 5 | Two curtains of light a side, one behind the other |
+| patchsails | Patchwork Sails | wings | crosswind | 4 | Two sails of an old ship on wooden spars, one crimson patch on each, thin ropes |
+| pinwheels | Pinwheels | wings | paperwind | 3 | Two paper windmills as large as her head on cords from her back |
+| pixelhearts | Likes | wings | streamcat | 3 | Three hearts of large pixels on each side, big, middle, small |
+| plushbats | Plush Bats | wings | stitches | 3 | Two small bat wings of violet cloth, stuffed, mended with a piece of rose |
+| quarterpast | Quarter Past | wings | free | 4 | Wings from a tower clock |
+| rosewindow | Rose Window | wings | free | 4 | A butterfly of coloured glass in lead |
+| seraph | Six Wings | wings | sixwings | 5 | Two up, two to the sides, two small ones down, white feathers with ends of sky |
+| skimmer | Skimmer | wings | free | 3 | A dragonfly's four long wings of thin glass with a net of veins and a dark spot at each tip |
+| sleepyking | Sleepy King | wings | shadowking | 5 | A cat made of night lies on her back, chin on her head, both paws over her shoulders, a crown that is too small for it |
+| summerslice | Summer Slice | wings | free | 2 | Two slices of melon a side, one of them bitten |
+| sundaybest | Sunday Best | wings | free | 4 | One pair of wings as they are in old paintings, three layers of feathers, longer than she is tall |
+| sweetswirl | Sugar Rush | wings | free | 2 | A butterfly made of lollipops |
+| thousandwishes | A Thousand Wishes | wings | free | 4 | Five paper cranes a side, the largest nearest to her |
+| toosmall | Much Too Small | wings | hatched | 3 | Two tiny wings of yellow down |
+| broomtail | Clean Exit | tail | free | 2 | A witch's broom stuck in her belt at the back |
+| bunnypuff | Cotton | tail | free | 1 | A rabbit's tail, a ball of cotton wool that stays in the air a little longer than she does |
+| cattail | Do Not Touch | tail | free | 1 | A cat's tail with rings, drawn like a question |
+| comettail | Falling Star | tail | free | 4 | She has caught one and pulls it behind her |
+| dragontail | Hoard Tail | tail | dragonlord | 4 | A thick black dragon's tail with five golden spikes, the last one sits on its end like a blade |
+| foxbrush | Autumn Brush | tail | free | 2 | One fox's tail, as thick as she is and softer |
+| giftbow | Gift Wrapped | tail | free | 2 | A bow as broad as her back, with two long ribbons |
+| imptail | Little Trouble | tail | free | 2 | A thin tail with a heart at its end that points the wrong way round |
+| koitail | Slow Water | tail | free | 4 | The tail of an ornamental fish, scales on its root and two long fins like veils |
+| monkeytail | Swing By | tail | free | 1 | A long thin tail that ends in a curl, as if it held on to something |
+| plug | Unplugged | tail | streamcat | 2 | A black cable for a tail, a round plug at its end |
+| plushtail | Dinner Plate | tail | tinyterror | 3 | The thick tail of a monster made of fleece, with two round felt plates |
+| squirreltail | Nut Fund | tail | free | 3 | A squirrel's tail that is larger than any squirrel |
+| wolftail | Long Winter | tail | free | 2 | A wolf's tail, heavy and low, its under side pale, its fur in broad tufts |
+| laststand | Last Stand | cape | free | 2 | A long cape that has seen everything |
+| nightlining | Night Lining | cape | free | 4 | A long plain cape, and nobody knows what is inside until she flies |
+| snowcapelet | First Snow | cape | free | 2 | A short cape round both shoulders with a thick white rim and little bobbles on it |
+| stardust | Wishes | cape | free | 5 | A cape of evening light that has no hem |
+| surprise | Peekaboo | cape | free | 3 | From outside a well-behaved cape with a small bow |
+| thousandfeathers | Thousand Feathers | cape | free | 4 | A cape of feathers in rows, every row lighter than the one above, the last ones hang over the edge |
+| flyingbook | Next Chapter | pack | moonwitch | 3 | A small open book with a silver cover that hovers beside her shoulder and turns its own pages |
+| softplates | Felt Plates | pack | tinyterror | 2 | Three round plates of stuffed felt in a row down her back, as large as cushions |
+| woodsword | Calm Blade | pack | lanternmoth | 2 | A wooden practice sword across the back of the belt, tied with two cords |

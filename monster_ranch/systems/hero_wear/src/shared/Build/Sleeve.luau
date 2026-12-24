@@ -105,4 +105,26 @@ function Sleeve.make(w: any, o: any): (any, any)
 	return shape, sleeve
 end
 
+-- Where the arms are while she stands: a field (0 on the sleeve, rows as for Loft in the space of the arm). The body is cut with
+-- the arms 35 degrees out, she stands with them at 18 and a little forward: a line painted from the bind pose would lie too far out.
+function Sleeve.hanging(w: any, rows: { { number } }): any
+	return w.Field.pair(
+		w.Field.put(
+			w.Field.column(rows, 0.02),
+			w.Figure.bind("rightshoulder") * CFrame.Angles(math.rad(8), 0, math.rad(-17))
+		)
+	)
+end
+
+-- The line round the hanging sleeve, painted on the body it leans on (two forms that touch show no ink of their own).
+function Sleeve.line(w: any, body: any, rows: { { number } }, half: number?)
+	if w.far then
+		return
+	end
+	local reach, wide = Sleeve.hanging(w, rows), half or 0.032
+	w.Cut.split(body, function(x: number, y: number, z: number): number
+		return wide - math.abs(reach(x, y, z) - 0.018)
+	end, w.ink)
+end
+
 return Sleeve

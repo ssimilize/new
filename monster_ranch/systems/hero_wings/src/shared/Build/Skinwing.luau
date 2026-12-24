@@ -10,6 +10,9 @@
 			scallop 0.24: how deep the skin is cut out between two fingers      armWide = { ... }
 			bone, claw = colours; skin = a colour or fn(u) -> colour, u from the wrist to the hem (skinCells = shares of u); shade = colour of the skin in the shade (default: by itself)
 			hook    { points }: the claw at the wrist
+			paint   function(shape, n): more colours on the skin inside of finger n, in her right wing's place (patches)
+			hang    function(side) -> degrees that wing hangs lower than drawn while she stands
+			thick   0.035 studs: how thick the skin is        dim   0.36: how dark its shade is
 			move    { tilt = 58, tiltDive = 82, arm = 8 degrees the arm goes up in the flight, beat = 30, cup = 14,
 			          rest = 1 how much it moves when she stands, long = 0.4 studs arm and fingers grow when they unfold }
 		}) -> chains by side
@@ -58,6 +61,7 @@ function Skinwing.put(w: Any, o: Any): Any
 			table.insert(from, 1 + n * 2)
 		end
 		table.insert(points, fingers[1].path[#fingers[1].path] * flip)
+		local low = if o.hang then o.hang(side) else 0
 		chains[side] = w:Chain({
 			name = o.name,
 			kind = "own",
@@ -88,7 +92,7 @@ function Skinwing.put(w: Any, o: Any): Any
 						* Move.turn(
 							0,
 							-k * (cup * 0.4 * flat),
-							k * (lift + lean + power * stroke + 2.2 * breath * calm)
+							k * (lift + lean + power * stroke + 2.2 * breath * calm - low * (1 - flat))
 						)
 				elseif i == 2 then
 					local late = Move.beat(s.phase - 0.55) * strong
@@ -227,41 +231,42 @@ function Skinwing.put(w: Any, o: Any): Any
 		for _, n in which do
 			table.insert(folds, lines[n].near)
 		end
-		w:Put(
-			Leaf.make({
-				at = at,
-				cells = if few then { 3, 2 } else { o.skinCells or 6, 4 },
-				thick = if few then 0.07 else 0.035,
-				colour = o.skin,
-			}),
-			{
-				name = "skin",
-				pair = true,
-				finish = "matt",
-				far = true,
-				line = o.line,
-				thin = false,
-				bind = hold(which, body),
-				tones = {
-					level = 0,
-					shine = 0,
-					depth = o.depth or 0.8,
-					tint = function(colour: number): number
-						return o.shade or w.Shape.Colour.mix(colour, 0x2A0A1E, 0.36)
-					end,
-					drawn = function(x, y, z)
-						x = math.abs(x)
-						local shade = -1
-						for k, near in folds do
-							local d, t = near(x, y, z)
-							shade = math.max(shade, (if k == 1 then 0.3 else 0.19) * (1 - t) ^ 1.2 + 0.03 - d)
-						end
-						local d = nearArm(x, y, z)
-						return math.max(shade, 0.24 - d)
-					end,
-				},
-			}
-		)
+		local sheet = Leaf.make({
+			at = at,
+			cells = if few then { 3, 2 } else { o.skinCells or 6, 4 },
+			thick = if few then 0.07 else o.thick or 0.035,
+			colour = o.skin,
+		})
+		if o.paint then
+			o.paint(sheet, which[1])
+		end
+		w:Put(sheet, {
+			name = "skin",
+			pair = true,
+			finish = "matt",
+			far = true,
+			line = o.line,
+			thin = false,
+			bind = hold(which, body),
+			tones = {
+				level = 0,
+				shine = 0,
+				depth = o.depth or 0.8,
+				tint = function(colour: number): number
+					return o.shade or w.Shape.Colour.mix(colour, 0x2A0A1E, o.dim or 0.36)
+				end,
+				drawn = function(x, y, z)
+					x = math.abs(x)
+					local shade = -1
+					for k, near in folds do
+						local d, t = near(x, y, z)
+						shade = math.max(shade, (if k == 1 then 0.3 else 0.19) * (1 - t) ^ 1.2 + 0.03 - d)
+					end
+					local d = nearArm(x, y, z)
+					return math.max(shade, 0.24 - d)
+				end,
+			},
+		})
 	end
 	for n = 1, #fingers - 1 do
 		local a, b = Leaf.edge(fingers[n].path), Leaf.edge(fingers[n + 1].path)
