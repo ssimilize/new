@@ -558,6 +558,137 @@ Kit["toon/home_seed"] = function(make)
 	return toon(make, pot, soft, { unit = 3, line = 0.08 })
 end
 
+-- ─── What stands and hangs in every house ─────────────────────────────────────────────
+-- As long as she has put nothing of her own there. Made once, around its own middle, back to -z; Rooms.nook says where in a room of 20 studs.
+
+Kit["toon/home_shelf"] = function(make)
+	local Shape = make.Shape
+	local WOOD = 0xC98A4B
+	local shelf = Shape.box(V(4.4, 0.35, 1.5), { round = 0.12, steps = 1, colour = WOOD })
+	for index, colour in { RED, BLUE, GOLD } do
+		local cup = open(Shape, { { 0.36, 0 }, { 0.46, 0.7 }, { 0.44, 0.85 } }, colour, 12)
+		cup:Add(Shape.tube({ { 0.4, 0.65, 0 }, { 0.75, 0.5, 0 }, { 0.4, 0.2, 0 } }, 0.08, {
+			sides = 5,
+			smooth = 1,
+			colour = colour,
+		}))
+		shelf:Add(cup, (index - 2) * 1.3, 0.17, 0.1)
+	end
+	return toon(make, shelf, nil, { unit = 4, line = 0.07 })
+end
+
+Kit["toon/home_sill"] = function(make)
+	local Shape = make.Shape
+	local sill = Shape.box(V(5.4, 0.4, 1.5), { round = 0.14, steps = 1, colour = 0xFFF3DC })
+	local green = Shape.new()
+	for index = -1, 1 do
+		local pot = open(
+			Shape,
+			{ { 0.42, 0 }, { 0.6, 0.75 }, { 0.68, 0.8 }, { 0.68, 1 }, { 0.5, 1 } },
+			if index == 0 then BLUE else 0xE8794A,
+			10
+		)
+		pot:Add(Shape.ball(V(1.05, 0.3, 1.05), 1):Soft(180):Paint(0x7A4A2C), 0, 0.88, 0)
+		sill:Add(pot, index * 1.6, 0.2, 0)
+		green:Add(Bits.tuft(Shape, 1, GRASS, 3, index + 7), index * 1.6, 1.1, 0)
+		green:Add(Bits.flower(Shape, 1.15, if index == 0 then GOLD else PINK), index * 1.6, 2.1, 0.1)
+	end
+	return toon(make, sill, green, { unit = 4, line = 0.07 })
+end
+
+Kit["toon/home_scarf"] = function(make)
+	local Shape = make.Shape
+	local scarf = Shape.box(V(0.9, 0.35, 0.6), { round = 0.12, steps = 1, colour = BARK })
+	scarf:Add(Shape.box(V(0.75, 3.4, 0.34), { round = 0.14, steps = 1, colour = RED }), -0.26, -1.8, 0.1)
+	scarf:Add(Shape.box(V(0.75, 2.6, 0.34), { round = 0.14, steps = 1, colour = CREAM }), 0.34, -1.4, 0.24)
+	return toon(make, scarf, nil, { unit = 4, line = 0.07 })
+end
+
+-- A little stove who is at home: warm in the belly, a kettle on his head, and he looks into the room.
+Kit["toon/home_hearth"] = function(make)
+	local Shape = make.Shape
+	local body = open(Shape, {
+		{ 1.55, 0.75 },
+		{ 1.95, 1.3 },
+		{ 2.1, 2.4 },
+		{ 1.95, 3.6 },
+		{ 1.6, 4.2 },
+		{ 1.75, 4.3 },
+		{ 1.75, 4.6 },
+	}, RED, 18)
+	body:Add(Bits.pot(Shape, { { 0, 4.4 }, { 1.7, 4.4 }, { 1.7, 4.65 }, { 0, 4.7 } }, 0x5A4A5E, 16))
+	body:Add(Bits.pot(Shape, { { 0, 0.7 }, { 1.6, 0.7 }, { 1.6, 0.95 }, { 0, 0.95 } }, 0x5A4A5E, 16))
+	for index = 0, 2 do
+		local a = math.rad(60 + index * 120)
+		body:Add(
+			Shape.ball(V(0.8, 0.9, 0.8), 2):Soft(180):Paint(0x5A4A5E),
+			math.sin(a) * 1.2,
+			0.4,
+			math.cos(a) * 1.2
+		)
+	end
+	body:Add(Shape.tube({ { 0, 4.5, -0.9 }, { 0, 9, -0.9 }, { 0, 16, -0.9 } }, 0.5, {
+		sides = 8,
+		smooth = 1,
+		colour = 0x5A4A5E,
+	}))
+	local kettle = open(Shape, { { 0.6, 0 }, { 0.8, 0.35 }, { 0.7, 0.85 }, { 0.3, 1.1 } }, BLUE, 12)
+	kettle:Add(Shape.ball(V(0.34, 0.34, 0.34), 1):Soft(180):Paint(GOLD), 0, 1.2, 0)
+	kettle:Add(Shape.tube({ { 0.6, 0.4, 0 }, { 1.05, 0.7, 0 }, { 1.2, 1, 0 } }, 0.13, {
+		sides = 6,
+		smooth = 1,
+		colour = BLUE,
+	}))
+	kettle:Add(Shape.tube({ { -0.5, 0.9, 0 }, { 0, 1.75, 0 }, { 0.5, 0.9, 0 } }, 0.09, {
+		sides = 6,
+		smooth = 2,
+		colour = GOLD,
+	}))
+	body:Add(kettle, 0.3, 4.68, 0.5)
+	local face = Shape.new()
+	for _, side in { -1, 1 } do
+		face = Bits.on(
+			body,
+			Bits.eye(Shape, 0.72, { bead = true, look = { 0, 0 } }),
+			side * 0.78,
+			3.35,
+			face,
+			0.05
+		)
+	end
+	-- the door of his belly is his mouth
+	face:Add(Bits.disc(Shape, 2.5, 1.7, 0x5A4A5E, 16), 0, 1.95, 2.13)
+	local fire = Bits.disc(Shape, 2.1, 1.3, 0xFFD75A, 20, 0xFF7A2A)
+	local flames = Shape.new()
+	flames:Add(fire, 0, 1.95, 2.19)
+	local pieces = toon(make, body, face, { unit = 4, line = 0.08 })
+	table.insert(pieces, make.Craft.piece(flames, "Neon", { light = true }))
+	return pieces
+end
+
+-- A bed for one friend as large as a kitten; its head is at -z.
+Kit["toon/home_bed"] = function(make)
+	local Shape = make.Shape
+	local WOOD = 0xC98A4B
+	local bed = Shape.box(V(3, 0.7, 4), { round = 0.2, steps = 1, colour = WOOD }):Move(0, 0.75, 0)
+	for _, sx in { -1, 1 } do
+		for _, sz in { -1, 1 } do
+			bed:Add(Shape.ball(V(0.6, 0.9, 0.6), 2):Soft(180):Paint(WOOD), sx * 1.2, 0.35, sz * 1.7)
+		end
+	end
+	bed:Add(Shape.box(V(3.1, 2.3, 0.45), { round = 0.22, steps = 1, colour = WOOD }), 0, 1.7, -1.9)
+	bed:Add(Shape.box(V(3.1, 1.2, 0.4), { round = 0.18, steps = 1, colour = WOOD }), 0, 1.2, 1.9)
+	bed:Add(Shape.box(V(2.7, 0.6, 3.5), { round = 0.25, steps = 1, colour = CREAM }), 0, 1.3, 0)
+	bed:Add(Shape.ball(V(2, 0.75, 1.1), 2):Soft(180):Paint(WHITE):Turn(-14, 0, 0), 0, 1.8, -1.15)
+	bed:Add(Shape.box(V(2.95, 0.75, 2.3), { round = 0.34, steps = 1, colour = BLUE }), 0, 1.5, 0.6)
+	bed:Add(Shape.box(V(2.98, 0.5, 0.5), { round = 0.2, steps = 1, colour = WHITE }), 0, 1.68, -0.5)
+	local extra = Bits.badge(Shape, "heart", 1, PINK):Move(0, 2.1, -1.66)
+	for _, spot in { { -0.8, 0.2 }, { 0.7, 0.5 }, { -0.1, 1.2 } } do
+		extra:Add(Bits.disc(Shape, 0.55, 0.55, 0xFFF1A8, 10):Turn(-90, 0, 0), spot[1], 1.9, spot[2])
+	end
+	return toon(make, bed, extra, { unit = 4, line = 0.08 })
+end
+
 -- A house opened, 20 studs across and 15 high: a doll's house. The way out is at +z. The walls are pieces (Rooms.walls): paper inside, the
 -- coat of the house outside, as thick as wood; the client takes away those that stand between room and camera (Rooms.before). The roof is
 -- seen from below, with its beams, and only its far half (its faces look inwards). The same everywhere: floor, skirting, windows, door, what is
@@ -606,6 +737,14 @@ for shape, square in { square = true, round = false } do
 				)
 			end
 		end
+		for _, one in flat do -- a beam under the roof
+			wall:Add(
+				Shape.box(V(one[4], 0.7, 0.5), { colour = 0xB98A62 }):Turn(0, one[3], 0),
+				one[1],
+				HIGH - 0.35,
+				WALL + one[2] - 0.3
+			)
+		end
 		return { make.Craft.piece(wall, "SmoothPlastic") }
 	end
 
@@ -643,40 +782,32 @@ for shape, square in { square = true, round = false } do
 		return { make.Craft.piece(coat, "SmoothPlastic"), make.Craft.piece(cut, "SmoothPlastic") }
 	end
 
-	-- What comes with every house: a cord and a shade for the lamp, a shelf with three cups, her own picture, a scarf on a hook. All of it hangs,
-	-- so it is in nobody's way.
+	-- What comes with every house, until she puts something of her own there (World/Inside). `hung` puts a thing onto a wall: turn of the wall,
+	-- studs along it, height, how deep it is.
+	local function hung(all: any, thing: any, turn: number, along: number, y: number, off: number)
+		local a = math.rad(turn)
+		local far = WALL * (if square then 1 else 0.985) - off
+		if square then
+			all:Add(
+				thing:Turn(0, turn + 180, 0),
+				math.sin(a) * far + math.cos(a) * along,
+				y,
+				math.cos(a) * far - math.sin(a) * along
+			)
+		else
+			a += along / WALL
+			all:Add(thing:Turn(0, math.deg(a) + 180, 0), math.sin(a) * far, y, math.cos(a) * far)
+		end
+	end
+
+	-- The lamp hangs aside, so that no window is behind it; a picture over the hearth, a string of pennants over the window.
 	Kit["toon/home_comfort_" .. shape] = function(make)
 		local Shape = make.Shape
 		local all = Shape.new()
-		local function hung(thing: any, turn: number, along: number, y: number, off: number)
-			local a = math.rad(turn)
-			local far = WALL * (if square then 1 else 0.985) - off
-			if square then
-				all:Add(
-					thing:Turn(0, turn + 180, 0),
-					math.sin(a) * far + math.cos(a) * along,
-					y,
-					math.cos(a) * far - math.sin(a) * along
-				)
-			else
-				a += along / WALL
-				all:Add(thing:Turn(0, math.deg(a) + 180, 0), math.sin(a) * far, y, math.cos(a) * far)
-			end
-		end
-		all:Add(Shape.box(V(0.16, 5, 0.16), { colour = BARK }), 0, 17, 0)
-		all:Add(open(Shape, { { 2.1, 0 }, { 1.7, 0.9 }, { 0.5, 1.6 } }, GOLD, 14), 0, 13.6, 0)
-		local shelf = Shape.box(V(4.4, 0.35, 1.5), { round = 0.1, steps = 1, colour = 0xC98A4B })
-		for index, colour in { RED, BLUE, GOLD } do
-			shelf:Add(
-				open(Shape, { { 0.36, 0 }, { 0.44, 0.7 }, { 0.42, 0.8 } }, colour, 10),
-				(index - 2) * 1.25,
-				0.17,
-				0
-			)
-		end
-		hung(shelf, 180, -6.3, 8.6, 0.8)
-		local picture = Bits.disc(Shape, 3.6, 4, 0xC98A4B, 20)
-		picture:Add(Bits.disc(Shape, 2.9, 3.3, CREAM, 20), 0, 0, 0.08)
+		all:Add(Shape.box(V(0.16, 6, 0.16), { colour = BARK }), -4.4, 17, -5)
+		all:Add(open(Shape, { { 1.8, 0 }, { 1.45, 0.8 }, { 0.45, 1.4 } }, GOLD, 16), -4.4, 13, -5)
+		local picture = Bits.disc(Shape, 4, 4, 0xC98A4B, 24)
+		picture:Add(Bits.disc(Shape, 3.3, 3.3, CREAM, 24), 0, 0, 0.08)
 		picture:Add(Bits.disc(Shape, 1.2, 1, PINK, 14), 0, -0.45, 0.14)
 		for index = -1, 1 do
 			picture:Add(
@@ -686,17 +817,33 @@ for shape, square in { square = true, round = false } do
 				0.14
 			)
 		end
-		hung(picture, 180, 6.3, 9.4, 0.12)
-		local scarf = Shape.box(V(0.9, 0.3, 0.5), { round = 0.1, steps = 1, colour = BARK })
-		scarf:Add(Shape.box(V(0.7, 3.4, 0.3), { round = 0.12, steps = 1, colour = RED }), -0.24, -1.8, 0.1)
-		scarf:Add(
-			Shape.box(V(0.7, 2.6, 0.3), { round = 0.12, steps = 1, colour = 0xD9434A }),
-			0.3,
-			-1.4,
-			0.22
-		)
-		hung(scarf, 90, 6.2, 9.6, 0.3)
+		hung(all, picture, 180, 6.3, 9, 0.12)
+		for index = -4, 4 do
+			local flag = Bits.disc(Shape, 1.7, 1.9, ({ PINK, GOLD, BLUE, 0x7FDB66 })[(index + 4) % 4 + 1], 3)
+				:Turn(0, 0, 210)
+			hung(all, flag, 180, index * 1.75, 13.6 - 0.9 * (1 - (index / 4) ^ 2), 0.16)
+		end
 		return { make.Craft.piece(all, "SmoothPlastic") }
+	end
+
+	-- By day the sun lies on the floor, as it comes through the left window and the one in the back.
+	Kit["toon/home_sun_" .. shape] = function(make)
+		local Shape = make.Shape
+		local light = Shape.new()
+		for _, spot in { { -3.6, 1.6, 64 }, { 1.7, -4.2, -26 } } do
+			for _, sx in { -1, 1 } do
+				for _, sz in { -1, 1 } do -- four panes
+					local pane = Shape.lathe(
+						{ { 0, 0.04 }, { 1.1, 0.04 }, { 1.1, 0 } },
+						{ sides = 16, colour = 0xFFF3B8, open = true }
+					)
+						:Scale(1, 1, 1.35)
+						:Move(sx * 1.2, 0, sz * 1.6)
+					light:Add(pane:Turn(0, spot[3], 0), spot[1], 0.1, spot[2])
+				end
+			end
+		end
+		return { make.Craft.piece(light, "SmoothPlastic", { transparency = 0.5 }) }
 	end
 
 	-- Reaches out over the walls, so that from any side the far half of the roof stands behind the room.

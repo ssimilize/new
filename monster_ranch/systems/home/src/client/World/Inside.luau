@@ -174,7 +174,7 @@ function Inside:_open(slot: string, piece: any)
 	lamp.Name = "HomeRoomLamp"
 	lamp.Shape = Enum.PartType.Ball
 	lamp.Size = Vector3.one * 1.6 * scale
-	lamp.CFrame = frame * CFrame.new(0, 13.4 * scale, 0)
+	lamp.CFrame = frame * CFrame.new(-4.4 * scale, 13.2 * scale, -5 * scale) -- aside, where its cord hangs
 	lamp.Material, lamp.Color = Enum.Material.Neon, Color3.fromRGB(255, 226, 160)
 	lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.CanTouch, lamp.CastShadow =
 		true, false, false, false, false

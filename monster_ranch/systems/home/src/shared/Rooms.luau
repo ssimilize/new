@@ -6,8 +6,10 @@
 		Rooms.seams(pieces) -> { { a, b, way = "beside" | "above" | "tunnel" } }     b lies above a; at most 6 a room
 		Rooms.house(pieces, slot) -> { slot }         this room and all one can walk to from it: a mansion
 		Rooms.walls(shape) -> { turn }        Rooms.before(frame, turn, half, eye) -> boolean      the pieces of its wall; this one hides the room
+		Rooms.nooks(shape) -> { { recipe, frame, wall = turn | nil, n?, r? } }     what stands and hangs in every house, in a room of twenty
+		                                 studs; n = the place on the shelf it makes room for, r = so wide it stands in the way
 		Rooms.shape(id) -> "square" | "round"         Rooms.guest(size of the shell) -> size that fits through its door
-		Rooms.world(frame, shape, size, solids?, mine?, ways?) -> world for Mount:World     Rooms.left(frame, size, at) -> boolean
+		Rooms.world(frame, shape, size, solids?, mine?, ways?, posts?) -> world for Mount:World     Rooms.left(frame, size, at) -> boolean
 		Rooms.heart(pieces, slot) -> slot | nil       what decides what kind of room it is
 ]]
 
@@ -146,6 +148,32 @@ function Rooms.before(frame: CFrame, turn: number, half: number, eye: Vector3): 
 	return (eye - frame.Position):Dot(out) > half * 0.92
 end
 
+function Rooms.nooks(shape: string): { any }
+	local square = shape == "square"
+	local function wall(turn: number, along: number, y: number, off: number): CFrame
+		local a = math.rad(turn)
+		local far = 10 * (if square then 1 else 0.985) - off
+		if not square then
+			a += along / 10
+			return CFrame.new(math.sin(a) * far, y, math.cos(a) * far) * CFrame.Angles(0, a + math.pi, 0)
+		end
+		return CFrame.new(math.sin(a) * far + math.cos(a) * along, y, math.cos(a) * far - math.sin(a) * along)
+			* CFrame.Angles(0, a + math.pi, 0)
+	end
+	local function corner(turn: number, far: number): CFrame
+		local a = math.rad(turn)
+		return CFrame.new(math.sin(a) * far, 0, math.cos(a) * far) * CFrame.Angles(0, a + math.pi, 0)
+	end
+	return {
+		{ recipe = "toon/home_shelf", frame = wall(180, -6.3, 8.4, 0.85), wall = 180 },
+		{ recipe = "toon/home_sill", frame = wall(270, 0, 4.8, 0.85), wall = 270 },
+		{ recipe = "toon/home_sill", frame = wall(90, 0, 4.8, 0.85), wall = 90 },
+		{ recipe = "toon/home_scarf", frame = wall(90, 6.2, 9.2, 0.45), wall = 90 },
+		{ recipe = "toon/home_hearth", frame = corner(225, if square then 10.4 else 7.3), n = 6, r = 2.1 },
+		{ recipe = "toon/home_bed", frame = corner(130, if square then 9.6 else 7), n = 3, r = 2 },
+	}
+end
+
 -- Who fits through the door: one size smaller than the house.
 function Rooms.guest(size: number): number
 	return size - 1
@@ -160,7 +188,8 @@ function Rooms.world(
 	size: number,
 	solids: any?,
 	mine: ((any) -> boolean)?,
-	ways: { any }?
+	ways: { any }?,
+	posts: { any }?
 ): any
 	local room = Stack.ROOMS[size + 1]
 	local half, high = room[1] / 2, room[2]
@@ -231,7 +260,15 @@ function Rooms.world(
 				end
 			end
 			local at = frame:PointToObjectSpace(Vector3.new(nx, base, nz))
-			local u, v = wall(at.X, at.Z, r)
+			local u, v = at.X, at.Z
+			for _, post in posts or {} do -- the stove and the bed
+				local du, dv = u - post.u, v - post.v
+				local long, need = math.sqrt(du * du + dv * dv), post.r + r
+				if long < need and long > 1e-3 then
+					u, v = post.u + du / long * need, post.v + dv / long * need
+				end
+			end
+			u, v = wall(u, v, r)
 			local off = math.sqrt((u - at.X) ^ 2 + (v - at.Z) ^ 2)
 			if off < 1e-4 then
 				return nx, nz, thing, far
