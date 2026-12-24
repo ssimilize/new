@@ -308,4 +308,8 @@ strew bubble 8 380,-380 230 horse x0.2-0.32 bob1.2
 strew gummy 9 390,400 220 horse x0.13-0.22 breathe0.04
 strew nest,egg 9 390,400 220 kitten x0.7-1
 strew toy_ball 9 -390,400 220 horse x3-6
+
+at blossom -280,-320 house turn140 sway3
+ring blossom 3 -280,-320 38 house x0.6-0.78 out sway3
+strew blossom_young 16 -280,-320 56 horse x0.7-1.2 sway3
 ]]

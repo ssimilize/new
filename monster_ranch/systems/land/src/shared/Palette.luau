@@ -82,6 +82,13 @@ of.fluff.bloom, of.fluff.weave, of.fluff.rare = { of.plush.top, of.plush.patch }
 of.moon.bloom, of.moon.weave, of.moon.rare = { of.moon.road }, "spots", 0.1
 Palette.Flower = { [of.painted.patch] = "pink", [of.painted.summer] = "sun", [LILAC] = "lilac" }
 
+-- The fields of blossoms (content/Skies): the ground and the swirl in it, so that one sees from a hill where candy floss grows.
+Palette.Field = {
+	toon = { of.painted.patch, of.jelly.road },
+	plush = { of.fluff.top, of.plush.cliff },
+	jelly = { of.jelly.road, of.jelly.cliff },
+}
+
 Palette.Slots = slots
 Palette.Of = of
 Palette.BED = slot(S, 0x2C9FC4)

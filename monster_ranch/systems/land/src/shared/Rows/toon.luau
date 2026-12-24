@@ -204,4 +204,8 @@ at wetstone_3 60,122 x0.25
 at wetstone_5 114,72 turn300
 strew daisies,flowers 6 300,-40 60 kitten x0.7-1.2
 strew daisies,flowers 5 -440,440 50 kitten x0.7-1.2
+
+at blossom 432,285 house turn297 sway3
+ring blossom 3 432,285 38 house x0.6-0.78 out sway3
+strew blossom_young 16 432,285 56 horse x0.7-1.2 sway3
 ]]

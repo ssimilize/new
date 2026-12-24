@@ -294,4 +294,8 @@ strew sock,cloud 7 330,320 290 horse x0.3-0.45
 strew sheep 6 0,0 600 horse x0.35-0.6 breathe0.03
 strew bunny 7 0,0 600 horse x0.4-0.7 breathe0.03
 strew yarn,decor_pin,toy_ball 6 -400,-180 70 kitten x0.4-0.8
+
+at blossom 20,180 house turn90 sway3
+ring blossom 3 20,180 38 house x0.6-0.78 out sway3
+strew blossom_young 16 20,180 56 horse x0.7-1.2 sway3
 ]]

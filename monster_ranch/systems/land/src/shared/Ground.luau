@@ -15,6 +15,7 @@
 	  Ground.Road(x, z) -> 0..1             how much of a way lies here
 	  Ground.Slope(x, z) -> studs a stud
 	  Ground.Hour(now) -> 0..24
+	  Ground.Field(x, z) -> number          above 0 in the field of blossoms of a land (content/Skies BLOOMS), 1 in its middle
 	  Ground.Bloom(x, z) -> slot | nil      what blooms here        Ground.Paw(x, z) -> true in a print of the dog (Toon)
 
 	  Ground.Fine(x, z) -> studs, road, edge      the function itself, for whoever makes the terrain. edge: studs to the edge of
@@ -33,6 +34,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Skies = require(ReplicatedStorage.Content.Skies)
 local Fold = require(script.Parent.Fold)
 local Pages = require(script.Parent.Pages)
 local Palette = require(script.Parent.Palette)
@@ -290,6 +292,35 @@ local function pressed(x: number, z: number): number
 	return best
 end
 
+-- The field of blossoms of a land: above 0 inside of it, and how much of the swirl lies here.
+local FIELD = Skies.BLOOMS
+local function field(id: string, lx: number, lz: number): (number, number)
+	local at = FIELD[id]
+	if not at then
+		return -1, -1
+	end
+	local dx, dz = lx - at.x, lz - at.z
+	local r = at.r - 6
+	local far = dx * dx + dz * dz
+	if far > (r * 1.2) ^ 2 then
+		return -1, -1
+	end
+	far = sqrt(far)
+	local a = math.atan2(dz, dx)
+	local rim = 1 + 0.055 * math.sin(a * 7 + 1) + 0.03 * math.sin(a * 3)
+	return (rim - far / r) * 0.9, (math.sin(2 * a - far / 9.5) - 0.25) * 0.3 * min(1, far / 14)
+end
+
+-- 0 at its rim to about 1 in its middle, below 0 outside.
+function Ground.Field(x: number, z: number): number
+	local id = Ground.At(x, z)
+	if not FIELD[id] or not OPEN[id] then
+		return -1
+	end
+	local land = Lands.ById[id]
+	return (field(id, x - land.x, z - land.z))
+end
+
 function Ground.Paw(x: number, z: number): boolean
 	return pressed(x, z) > 0
 end
@@ -298,6 +329,9 @@ end
 function Ground.Bloom(x: number, z: number): number?
 	local id = Ground.At(x, z)
 	local look = Palette.Of[id]
+	if Ground.Field(x, z) > 0 then
+		return Palette.Field[id][1]
+	end
 	for i, slot in if OPEN[id] then look.bloom or {} else {} do
 		local much = woven(look, i, x, z)
 		if much > -0.03 then
@@ -360,6 +394,10 @@ function Ground.Look(x: number, z: number, h: number, slope: number, road: numbe
 	if id == "toon" and pressed(x, z) > 0.1 then
 		return look.cliff
 	end
+	local much, swirl = field(id, lx, lz)
+	if much > 0 and h > 2 then
+		return Palette.Field[id][if swirl > 0 then 2 else 1]
+	end
 	if h > 4 then
 		for i, slot in look.bloom or {} do
 			if woven(look, i, x, z) > INNER then
@@ -373,7 +411,7 @@ function Ground.Look(x: number, z: number, h: number, slope: number, road: numbe
 	return if look.clover and light(x, z) > INNER then look.clover else look.top
 end
 
--- Keys: 100 greens, 200 what blooms, 300 prints in it, 400 the bank, 500 the road, each lies over those before it; + the slot where it is one of several.
+-- Keys: 100 greens, 200 what blooms, 290 the field of blossoms, 300 prints in it, 400 the bank, 500 the road, each lies over those before it; + the slot where it is one of several.
 function Ground.Draw(
 	x: number,
 	z: number,
@@ -409,6 +447,12 @@ function Ground.Draw(
 	end
 	for i, slot in look.bloom or {} do
 		put(200 + slot, min(woven(look, i, x, z), free, (h - 4) * 0.1), slot)
+	end
+	local much, swirl = field(id, lx, lz)
+	if much > -0.3 then
+		much = min(much, free * 25)
+		put(290, much, Palette.Field[id][1])
+		put(291, min(much, swirl), Palette.Field[id][2])
 	end
 	if id == "toon" then
 		put(300 + look.cliff, min(pressed(x, z), free), look.cliff)

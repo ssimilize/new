@@ -102,11 +102,11 @@ end
 return {
 	List = List,
 	ByCoat = ByCoat,
-	-- One field of blossoms in each land, from its middle: x, z, how far it reaches.
+	-- One field of blossoms in each land, from its middle: x, z, how far it reaches. land paints and plants it (Ground.Field, Rows).
 	BLOOMS = {
-		toon = { x = -250, z = 90, r = 70 },
-		plush = { x = 210, z = 240, r = 70 },
-		jelly = { x = 260, z = -230, r = 70 },
+		toon = { x = 432, z = 285, r = 70 },
+		plush = { x = 20, z = 180, r = 70 },
+		jelly = { x = -280, z = -320, r = 70 },
 	} :: { [string]: { x: number, z: number, r: number } },
 	-- What the Hills of a land wring out after their gong, one after the other (the third first evening: gold).
 	HILLS = {

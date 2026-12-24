@@ -158,7 +158,13 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 	if id == "toon" and step.cell < 5 and not mown and (x - TALL.X) ^ 2 + (z - TALL.Z) ^ 2 < 82 * 82 then -- the jungle, only for a kitten
 		return "toon/blades", CFrame.new(x, h, z) * CFrame.Angles(0, a * 6.28, 0), 0.75 + 0.5 * d
 	end
-	if id == "toon" then
+	local blossoms = bloom and Ground.Field(x, z) > 0
+	if blossoms and d < 0.86 then
+		name = id .. "/blossom_tuft"
+		if step.cell > 20 then -- from a hill's back: whole cushions of them
+			return name, CFrame.new(x, h, z) * CFrame.Angles(0, a * 6.28, 0), 2.6 + 1.6 * d
+		end
+	elseif id == "toon" then
 		if Ground.Paw(x, z) then -- pressed flat
 			return nil
 		end
