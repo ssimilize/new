@@ -11,12 +11,17 @@
 		              sewn = profile.Story.sewn, need = hearts until the Hill of the land she is in may be called, friends = { [land] = true }
 		              whose Hill is her friend already, shown = { [id] = so often it was offered }: after LEAD.most it is something else's turn,
 		              lamps = { lit = lights of her home, giant = 0..3 }, wild = { { line, x, z, size } } near by, book = profile.Friends.book,
-		              waits = something waits at her ranch and she has not been there since?, came = { land id }? (new this morning) }
-		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, home, stones, came, lamp, pants, stolen, champion, print, task, over
+		              waits = something waits at her ranch and she has not been there since?, came = { land id }? (new this morning),
+		              quiet = seconds since something was new to her (Pull.known), first = { { id, x, z } }? rows of content/Firsts that
+		              she could do now and never has (session.Story.first), sun = Firsts.sun(now) }
+		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, new, home, stones, came, lamp, pants, stolen, champion, print, task, over
 
 		Pull.marks({ seen, at, cap, blankets }) -> { today = { icon, x, z }?, week = { icon, x, z }? }
 		    the two marks that stand on the screen (NUMBERS.md 21.5; the third, for now, is the light itself): the cap over the land,
 		    and the blanket with the fewest knots or the hem of the land that unfolds next
+		Pull.new(state) -> { id = "new", x, z, what } | nil      the nearest she has never done: a kind of play that is awake, a family that
+		    is not in her book, a row of `first`. what = "race", "wild budling", "stalk": counts by itself in `shown`
+		Pull.known(state) -> n      how many things she knows. It has changed: something was new
 		Pull.lamp(state) -> row of state.wild | nil      whose family would light one of the last dark lamps
 		Pull.borrowed(loans, free, size, now) -> 2 | 3 | nil      loans = session.Big.loans: the body that makes possible, if it is a large one
 		Pull.wants(task) -> size | nil        exactly this body solves it: a house for the footbridge, a hill for the view (systems/tasks)
@@ -33,7 +38,7 @@
 		    everything that pulls within so many studs, nearest first. After any end it should be three (scripts/evening counts)
 
 	What is happening now comes first (an old one is awake; she is a hill herself and could play with a cloud; borrowed lights burn, and the nearest thing that needs just that body stands there), then the cap over the land,
-	then the first evening in its order, then what waits at home, the three stones when the land is happy enough, the land
+	then, when nothing has been new for a minute, what she has never done, then the first evening in its order, then what waits at home, the three stones when the land is happy enough, the land
 	with a new family, somebody whose family would light one of the last dark lamps on the giant's collar, then what the Baron did, a champion who takes her seriously by now, the footprint, and what is open near by: first
 	what still has a heart of the land in it, for somebody who follows the light from thing to thing calls a Hill on her second evening.
 ]]
@@ -133,6 +138,82 @@ local function fresh(state: any, id: string): boolean
 	return (state.shown and state.shown[id] or 0) < Config.LEAD.most
 end
 
+-- The kinds of play she has done, on whatever day. A place that is not in the world just now says nothing.
+local function done(state: any): { [string]: boolean }
+	local kinds = {}
+	for id in state.paid or {} do
+		local row = (state.open or {})[id]
+		if row then
+			kinds[row.kind] = true
+		end
+	end
+	for id in state.caps and state.caps.woken or {} do
+		kinds[id] = true
+	end
+	return kinds
+end
+
+local function families(state: any): { [string]: boolean }
+	local has = {}
+	for page in state.book or {} do
+		has[string.match(page, "^(.+)_") or page] = true
+	end
+	return has
+end
+
+function Pull.known(state: any): number
+	local n = 0
+	for _, list in { done(state), families(state), state.seen or {} } do
+		for _ in list do
+			n += 1
+		end
+	end
+	for _, bits_ in state.sewn or {} do
+		n += 100 * bits_ -- every piece is another bit: a changed number is something new
+	end
+	return n
+end
+
+function Pull.new(state: any): any
+	local best, least = nil, SEE
+	local function look(what: string, at: any, reach: number)
+		local far = math.sqrt((at.x - state.at.x) ^ 2 + (at.z - state.at.z) ^ 2)
+		if far < math.min(least, reach) and fresh(state, "new " .. what) then
+			best, least = { id = "new", what = what, x = at.x, z = at.z }, far
+		end
+	end
+	local kinds, has = done(state), families(state)
+	for id, row in state.open or {} do
+		if not kinds[row.kind] and free(state, id, row) then
+			look(row.kind, row, SEE)
+		end
+	end
+	for _, row in state.first or {} do
+		look(row.id, row, SEE)
+	end
+	-- Nothing new is awake: then to somebody who sleeps, whom she can stamp awake. That uses up the next sunrise, so only one ahead.
+	if not best and state.sun and state.caps and (state.caps.sun or 0) <= state.sun then
+		for _, row in state.open or {} do
+			if SLEEPS[row.kind] and not kinds[row.kind] and not row.till then
+				look(row.kind, row, SEE)
+			end
+		end
+	end
+	-- A family that does not live with her yet is only perhaps a new face: when there is nothing else, and once.
+	for _, row in if best then {} else state.wild or {} do
+		local what = "wild " .. row.line
+		if
+			not has[row.line]
+			and row.size <= 2
+			and not row.only
+			and not (state.shown or {})["new " .. what]
+		then
+			look(what, row, SEE)
+		end
+	end
+	return best
+end
+
 -- The nearest open task; hole = only mouse holes (true) or only the others (false); body = only what wants exactly this one.
 local function task(state: any, hole: boolean?, body: number?): any
 	local best, least = nil, SEE
@@ -201,10 +282,7 @@ function Pull.lamp(state: any): any
 	if not all or not state.seen.eye or lamps.giant > 0 or lamps.lit >= all or lamps.lit < all - FEW then
 		return nil
 	end
-	local has = {}
-	for page in state.book or {} do
-		has[string.match(page, "^(.+)_") or page] = true
-	end
+	local has = families(state)
 	local best, least = nil, SEE * SEE
 	for _, row in state.wild or {} do
 		local line = Lines.ById[row.line]
@@ -347,6 +425,12 @@ function Pull.where(state: any): any
 	end
 	if state.cap then
 		return to("cap", state.cap)
+	end
+	if state.seen.place and (state.quiet or 0) >= Config.LEAD.dull then
+		local one = Pull.new(state)
+		if one then
+			return one
+		end
 	end
 	for _, id in Rules.wishes(state.seen, #Config.STEPS) do
 		local way = WAYS[id]

@@ -252,6 +252,41 @@ return function(t)
 			expect(go({ sewn = rich, friends = { toon = true } }).id ~= "stones").toBe(true)
 		end)
 
+		it("calls her to what she has never done, when nothing has been new for a minute", function()
+			local all = after("place")
+			local open = {
+				race = { kind = "race", x = 20, z = 300 },
+				race2 = { kind = "race", x = 10, z = 320 },
+				copy = { kind = "copy", x = 400, z = 300 },
+				far = { kind = "hat", x = 1400, z = 300 },
+			}
+			local function go(change: any): any
+				change.seen, change.step, change.open = all, 9, open
+				change.paid = change.paid or { race = 1 }
+				change.wild = { { line = "budling", x = 60, z = 300, size = 1 } }
+				change.book = change.book or { budling_plain = 1 }
+				return state(change)
+			end
+			expect(Pull.where(go({ quiet = 30 })).id ~= "new").toBe(true)
+			local one = Pull.where(go({ quiet = 61 }))
+			expect(one.id .. " " .. one.what .. " " .. one.x).toBe("new copy 400") -- she has raced, and the hat is too far away
+			local tired = { ["new copy"] = 3 }
+			one = Pull.where(go({ quiet = 61, book = {}, shown = tired }))
+			expect(one.what).toBe("wild budling") -- a face she has perhaps never seen: when there is nothing else, and once
+			tired["new wild budling"] = 1
+			expect(Pull.where(go({ quiet = 61, book = {}, shown = tired })).id ~= "new").toBe(true)
+			one = Pull.where(go({ quiet = 61, first = { { id = "stalk", x = 90, z = 300 } } }))
+			expect(one.what).toBe("stalk")
+			one = Pull.where(go({ quiet = 61, shown = { ["new copy"] = 3 } })) -- it asks, it does not nag
+			expect(one.id ~= "new").toBe(true)
+			-- Whatever becomes known changes the number; the same race on the next day does not.
+			local knows = Pull.known(go({}))
+			expect(Pull.known(go({ paid = { race = 2 } }))).toBe(knows)
+			expect(Pull.known(go({ paid = { race = 1, copy = 1 } })) > knows).toBe(true)
+			expect(Pull.known(go({ book = { budling_plain = 1, inklet_plain = 1 } })) > knows).toBe(true)
+			expect(Pull.known(go({ caps = { woken = { stalk = 1 } } })) > knows).toBe(true)
+		end)
+
 		it("marks the cap for today, and for this week a blanket or the hem of the next land", function()
 			local Lands = t.Content("Lands")
 			local at, cap = { x = 0, z = 0 }, { id = "race", x = 50, z = 60 }

@@ -36,6 +36,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Calendar = require(ReplicatedStorage.Content.Calendar)
+local Firsts = require(ReplicatedStorage.Content.Firsts)
 local Hearts = require(ReplicatedStorage.Content.Hearts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Story.Config)
@@ -44,6 +45,7 @@ local Rules = require(ReplicatedStorage.Systems.Story.Rules)
 local Mill = require(script.Minute.Mill)
 local Bay = require(script.Bay)
 local Bloom = require(script.Bloom)
+local Call = require(script.Call)
 local Eye = require(script.Eye)
 local Lambs = require(script.Lambs)
 local Lion = require(script.Lion)
@@ -327,6 +329,7 @@ local shown: { [string]: number } = { home = 0, came = 0, cloud = 0, cap = 0 }
 local forgets = 0
 local capped: string? = nil -- the cap these are counted for
 local tall = 0 -- seconds she has been a hill
+local known, quiet = 0, 0 -- how many things she knows (Pull.known), and seconds since that number has changed
 
 -- The cloud she could play with, as long as she is a hill. None any more when she stands beside one or holds one.
 local function wool(at: Vector3): any
@@ -388,7 +391,7 @@ local function where(at: Vector3): any
 			table.insert(came, row.land)
 		end
 	end
-	return Pull.where({
+	local state: any = {
 		cloud = wool(at),
 		cap = cap and shown.cap < Config.LEAD.most and cap or nil,
 		caps = Store:Get("profile.Caps"),
@@ -418,7 +421,20 @@ local function where(at: Vector3): any
 		day = math.floor(ctx:Now() / Lands.DAY),
 		site = home,
 		hill = old and { x = old.X, z = old.Z },
-	})
+		first = Store:Get("session.Story.first"),
+		sun = Firsts.sun(ctx:Now()),
+	}
+	local n = Pull.known(state)
+	if n ~= known then
+		known, quiet = n, 0
+		for id in shown do -- what called her yesterday may call again
+			if string.sub(id, 1, 4) == "new " then
+				shown[id] = nil
+			end
+		end
+	end
+	state.quiet = quiet
+	return Pull.where(state)
 end
 
 -- The cap for today, the hem or a blanket for this week. Hud takes one of each kind; the one for now is the light itself.
@@ -486,8 +502,12 @@ local function lead(dt: number, free: boolean, row: any, at: Vector3?)
 	local next = where(at :: Vector3)
 	if next and (next.x - (at :: Vector3).X) ^ 2 + (next.z - (at :: Vector3).Z) ^ 2 > 30 ^ 2 then
 		if spark:Lead(next.x, next.z, next.y) then
+			local what = if next.what then next.id .. " " .. next.what else next.id
 			led = 0
-			shown[next.id] = (shown[next.id] or 0) + 1
+			shown[what] = (shown[what] or 0) + 1
+			if next.what then -- she has never done it: it calls her itself
+				Call.from(ctx, next, at :: Vector3)
+			end
 			ctx.Cue:Publish("Lead", next)
 		end
 	else
@@ -512,6 +532,16 @@ local function sentence(dt: number, free: boolean, at: Vector3?)
 	if pour and pour:Step(dt, free, at) then
 		pour:Destroy()
 		pour = false -- once
+	end
+end
+
+-- "Now" (NUMBERS.md 21.5) is the light on her shoulder. It flies only when she stands about; the hud shows the same place at
+-- the edge of the screen as long as she cannot see it.
+local function goal(at: Vector3?)
+	local Hud = ctx:Get("Hud")
+	if Hud and Hud.Goal then
+		local told = not minute or minute.told
+		Hud:Goal(if at and told and not eye then where(at) else nil)
 	end
 end
 
@@ -555,9 +585,11 @@ local function pull(dt: number)
 	end
 	sentence(dt, free and not eye, at)
 	marked += dt
+	quiet += dt
 	if marked > 1 then
 		marked = 0
 		mark()
+		goal(at)
 	end
 	lead(dt, free and not eye and not pour, row, at)
 	spark:Step(dt, at, tall)
