@@ -105,6 +105,13 @@ What it learned the hard way:
 - Waves on neighbouring locks run side by side: the same phase, the same `much`, and `waves` in step with the length
   (`0.68 * (1.9 - low)`). Mirrored to the left and right of the middle they cut into each other, and ink draws every cut as a crack.
 - `cap.back = -0.8` for hair that lifts in the flight: at -0.5 her bare nape shows under it.
+- Locks that lie one over the other swing on the same bones (`chain = held[side]` in `sunwave`, `moonveil`): on bones of their own long hair was a heap
+  of cards in the wind. A hem that opens wide shows a bare neck in flight: 32 degrees are enough, and no two pendulums alike.
+- Curls are drawn, not stamped: large and small ones side by side, a hook on most, a whole spiral on every third (`Puff`, `swirl`), and the shade is a
+  sickle on the lower edge of each (`round`). Balls of one size with one spiral were a golf ball.
+- From afar the kit thins every shape to 30 % of its triangles. What is round and coarse already (`Small.ball`, a tube, a snail) breaks into shards with
+  holes: it says `thin = false` when `w.far`. Look at `tools/far.luau` after every change of a round thing; no spec sees this.
+- Rows of tufts of one width above each other are a pineapple (`chickfluff`): two rows, points of different length, a smooth crown over them.
 - A flame out of a tip: `Tongues` with `{ lick = true, sink = 0.4 }`. It needs a dark edge and a bright middle and must point up; pale
   outside with a dark middle, or lying on its side, it is a leaf.
 - A thing that lies ON the hair (streak, great wave) grows out of it: broad at its root and in the colour of the hair there, its own
@@ -124,6 +131,7 @@ What it learned the hard way:
 | `tools/live.py <out> <piece>,<hair> ...` | films of what a piece does: near, run, flight, dive, awakening, or `--feel love`, `--times` |
 | `tools/mirror.py` | a private copy of the game to film from while other sessions edit the tree |
 | `tools/table.py` | writes the triangles of every piece into the table below |
+| `tools/far.luau <name> [rosecoil,...]` | all hairstyles as others see them from afar, front and back, on one page |
 | `tools/before.luau <folder> [duskfall,sharkhood]`, `tools/strip.py` | every head piece as it is now, and before-and-after strips of two folders |
 
 ## Proofs
@@ -142,24 +150,24 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 
 | Piece | Name | Set | Tier | Near | Far | State |
 |---|---|---|---|---|---|---|
-| `hair/candle` | Candle Flame | surge | 2 | 5034 | 576 | passed |
+| `hair/candle` | Candle Flame | surge | 2 | 5034 | 860 | passed |
 | `hair/catnap` | Catnap | shadowking | 2 | 8264 | 2046 | passed; small mends since |
 | `hair/origami` | Paper Star | paperwind | 2 | 8932 | 2236 | passed; small mends since |
 | `mask/windscarf` | Quiet Scarf | paperwind | 2 | 1226 | 412 | passed |
-| `hair/encore` | Encore Tail | encore | 3 | 8936 | 1428 | passed; small mends since |
+| `hair/encore` | Encore Tail | encore | 3 | 8936 | 1820 | passed; small mends since |
 | `hat/onair` | On Air Headset | encore | 2 | 2416 | 220 | passed |
 | `ears/lanternfox` | Lantern Fox Ears | foxlantern | 2 | 992 | 192 | passed |
-| `hair/festival` | Festival Silk | foxlantern | 2 | 6876 | 1774 | passed; small mends since |
+| `hair/festival` | Festival Silk | foxlantern | 2 | 6986 | 1236 | passed; small mends since |
 | `hair/wildfire` | Wildfire Mane | dragonlord | 3 | 9272 | 2460 | passed; small mends since |
 | `horns/crownhorn` | Ringed Dragon Horns | dragonlord | 3 | 2296 | 468 | passed |
-| `hair/sunwave` | Sunlit Waves | sixwings | 2 | 8500 | 2380 | passed |
-| `halo/twinhalo` | Halo and Star Ring | sixwings | 4 | 1495 | 456 | passed |
+| `hair/sunwave` | Sunlit Waves | sixwings | 2 | 8506 | 2372 | passed |
+| `halo/twinhalo` | Halo and Star Ring | sixwings | 4 | 1546 | 456 | passed |
 | `hair/pilotmop` | Helmet Hair | cometunit | 1 | 7606 | 1862 | passed |
 | `hat/cometcap` | Comet Helmet | cometunit | 3 | 2974 | 912 | passed |
 | `hair/peachfluff` | Just Woke Up | streamcat | 2 | 9374 | 2252 | passed |
 | `hat/purrphones` | Purr Phones | streamcat | 3 | 2620 | 854 | passed |
 | `hair/bedhead` | Never Combed | tinyterror | 1 | 7684 | 1974 | passed |
-| `hat/terrorhood` | Sleepy Monster Hood | tinyterror | 3 | 3564 | 1112 | sent back, mended, waits for the lead |
+| `hat/terrorhood` | Sleepy Monster Hood | tinyterror | 3 | 3562 | 1112 | sent back, mended, waits for the lead |
 | `hair/moonlow` | Midnight Knot | lanternmoth | 2 | 9414 | 2192 | passed |
 | `hair/moonveil` | Moonlit Veil | moonwitch | 2 | 9104 | 2404 | sent back, mended, waits for the lead |
 | `hat/moonhat` | Crescent Hat | moonwitch | 3 | 3234 | 661 | sent back, mended, waits for the lead |
@@ -168,10 +176,10 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hat/eggcap` | Still in the Shell | hatched | 2 | 2042 | 728 | built, waits for the lead |
 | `hat/drumcap` | Tin Drummer's Cap | windup | 2 | 1696 | 456 | built, waits for the lead |
 | `hat/toasterhood` | Pop-Up Toaster Hood | toasted | 3 | 3144 | 536 | built, waits for the lead |
-| `hat/bubblehelm` | Moon Cat Helmet | firstcheese | 4 | 2722 | 697 | built, waits for the lead |
+| `hat/bubblehelm` | Moon Cat Helmet | firstcheese | 4 | 2742 | 697 | built, waits for the lead |
 | `hat/ceilinglight` | Ceiling Light Cap | yellowrooms | 3 | 367 | 236 | built, waits for the lead |
 | `mask/cometmask` | Hero Mask | comet | 2 | 772 | 192 | built, waits for the lead |
-| `hat/laurelcrown` | Golden Laurel | laurel | 3 | 2598 | 974 | built, waits for the lead |
+| `hat/laurelcrown` | Golden Laurel | laurel | 3 | 3154 | 926 | built, waits for the lead |
 | `hat/patchbunny` | Patched Bunny Hood | stitches | 3 | 3040 | 876 | built, waits for the lead |
 | `hat/sharkhood` | Shark Hood | - | 3 | 3750 | 622 | built, waits for the lead |
 | `hat/frogcap` | Sleepy Frog | - | 2 | 3776 | 812 | built, waits for the lead |
@@ -187,35 +195,35 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `glasses/neonvisor` | Night Drive Visor | - | 4 | 906 | 284 | built, waits for the lead |
 | `hair/beadbraids` | Beaded Braids | - | 2 | 8606 | 1938 | passed as a design |
 | `hair/blazehair` | Campfire Crown | - | 4 | 8260 | 1866 | passed as a design |
-| `hair/bobbraid` | Braided Bob | - | 1 | 7256 | 1134 | passed as a design |
+| `hair/bobbraid` | Braided Bob | - | 1 | 7274 | 1136 | passed as a design |
 | `hair/cloudcrown` | Cloud Crown | - | 2 | 7954 | 2154 | passed as a design |
-| `hair/cloudhair` | Cumulus | - | 3 | 7436 | 1082 | passed as a design |
+| `hair/cloudhair` | Cumulus | - | 3 | 7436 | 1198 | passed as a design |
 | `hair/duskfall` | Falling Dusk | - | 3 | 9514 | 2562 | passed as a design |
 | `hair/fluffcat` | Whipped Cream Cat | - | 3 | 9802 | 2626 | passed as a design |
 | `hair/goldlocs` | Golden Locs | - | 2 | 8224 | 2790 | passed as a design |
-| `hair/highpony` | Sky Ponytail | - | 1 | 6662 | 648 | passed as a design |
-| `hair/moontails` | Moon Tails | - | 4 | 9174 | 1450 | passed as a design |
-| `hair/ringlets` | Ginger Snails | - | 2 | 8192 | 898 | passed as a design |
+| `hair/highpony` | Sky Ponytail | - | 1 | 6662 | 880 | passed as a design |
+| `hair/moontails` | Moon Tails | - | 4 | 9174 | 1622 | passed as a design |
+| `hair/ringlets` | Ginger Snails | - | 2 | 8192 | 2218 | passed as a design |
 | `hair/sideshave` | Lightning Shave | - | 2 | 8098 | 2026 | passed as a design |
-| `hair/springtop` | Springy Coils | - | 2 | 9806 | 965 | passed as a design |
+| `hair/springtop` | Springy Coils | - | 2 | 9806 | 2531 | passed as a design |
 | `hair/starfallhair` | Night Sky | - | 4 | 9574 | 2272 | passed as a design |
 | `hair/stormhair` | Living Lightning | - | 4 | 8364 | 1968 | passed as a design |
-| `hair/straightcut` | Ink Straight Cut | - | 1 | 4968 | 1206 | passed as a design |
-| `hair/twinbuns` | Candy Buns | - | 1 | 7838 | 934 | passed as a design |
+| `hair/straightcut` | Ink Straight Cut | - | 1 | 4986 | 1208 | passed as a design |
+| `hair/twinbuns` | Candy Buns | - | 1 | 7838 | 1254 | passed as a design |
 | `hair/twobraids` | Shoulder Braids | - | 1 | 8510 | 1398 | passed as a design |
 | `hair/twopuffs` | Two Puffs | - | 2 | 7630 | 1432 | passed as a design |
-| `hair/wavehair` | Breaking Wave | - | 4 | 9400 | 1582 | passed as a design |
+| `hair/wavehair` | Breaking Wave | - | 4 | 9400 | 1802 | passed as a design |
 | `hair/wolfcut` | Silver Wolf Cut | - | 2 | 9724 | 2650 | passed as a design |
-| `hair/bluestreak` | Streak of Light | comet | 3 | 8892 | 2580 | built |
-| `hair/chickfluff` | Chick Fluff | hatched | 2 | 9056 | 2500 | built |
+| `hair/bluestreak` | Streak of Light | comet | 3 | 8916 | 2564 | built |
+| `hair/chickfluff` | Chick Fluff | hatched | 2 | 7830 | 2030 | built |
 | `hair/cratermop` | Crater Mop | firstcheese | 1 | 8558 | 2108 | built |
 | `hair/hallpigtails` | Hallway Pigtails | yellowrooms | 1 | 6322 | 1106 | built |
 | `hair/honeyloaf` | Honey Slice | toasted | 1 | 6208 | 1418 | built |
-| `hair/marblecurls` | Marble Curls | laurel | 3 | 8056 | 1713 | built |
+| `hair/marblecurls` | Marble Curls | laurel | 3 | 8046 | 1761 | built |
 | `hair/patchlocks` | Patchwork Locks | stitches | 2 | 7978 | 2150 | built |
-| `hair/rosecoil` | Rose Coiffure | gemqueen | 3 | 9324 | 1128 | built |
+| `hair/rosecoil` | Rose Coiffure | gemqueen | 3 | 9324 | 1792 | built |
 | `hair/saltcurls` | Salt and Curls | crosswind | 2 | 9142 | 2202 | built |
-| `hair/tinmop` | Overwound | windup | 2 | 6834 | 1752 | built |
+| `hair/tinmop` | Overwound | windup | 2 | 6834 | 1832 | built |
 
 ## Not done
 

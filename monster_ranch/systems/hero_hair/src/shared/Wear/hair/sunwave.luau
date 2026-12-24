@@ -56,7 +56,7 @@ return {
 		end
 		local lock = start(w, hair)
 		local function fall(name: string, turn: number, low: number, size: number, o: any)
-			lock(
+			return lock(
 				name,
 				{ size * 0.5, size * 0.92, size, size * 0.94, size, size * 0.9, size * 0.72, 0 },
 				Mane.fall(w, {
@@ -75,6 +75,7 @@ return {
 					flick = 0.14,
 				}),
 				{
+					chain = o.chain,
 					bones = o.bones or 3,
 					hold = 0.42,
 					stiff = 0.32,
@@ -108,6 +109,8 @@ return {
 				})
 			end
 		end
+		-- One over and the one under it swing on the same bones: apart they were a heap of cards in the wind.
+		local held: { [number]: any } = {}
 		for _, one in
 			{ -- turn, low, width, wave across, wave out, belly, end, lift (one over, one under: at one height they cut into each other)
 				{ 92, -2.3, 0.94, 0.15, 0.6, 1.5, 1.3, 0.22 },
@@ -118,7 +121,9 @@ return {
 			}
 		do
 			for side = if one[1] == 180 then 1 else -1, 1, 2 do
-				fall("fall", 180 + (one[1] - 180) * side, one[2], one[3], {
+				local over = one[8] > 0.1
+				local chain = fall("fall", 180 + (one[1] - 180) * side, one[2], one[3], {
+					chain = if over then nil else held[side],
 					lift = one[8],
 					thick = if one[8] < 0.1 then 0.18 else 0.34,
 					-- Where a thin one bends under a thick one its line showed as a black slit.
@@ -129,6 +134,7 @@ return {
 					belly = one[6],
 					spread = one[7],
 				})
+				held[side] = if over and type(chain) == "table" then chain else nil
 			end
 		end
 	end,

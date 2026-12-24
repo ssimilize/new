@@ -91,6 +91,7 @@ return {
 			local place = CFrame.new(w.M.head + at) * CFrame.Angles(math.rad(-30), 0, math.rad(-28 * s))
 			local put = Small.on(w, place, "neck")
 			put.name, put.finish, put.tones = "bun", hair.finish, false
+			put.thin = if w.far then false else nil -- thinned again it is a crumpled bag
 			w:Put(ball, put)
 			-- The strand that springs away from it.
 			Curl.put(hair, {

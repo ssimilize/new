@@ -54,7 +54,7 @@ return {
 		end
 		local lock = start(w, hair)
 		local function fall(name: string, turn: number, low: number, size: number, o: any)
-			lock(
+			return lock(
 				name,
 				{
 					size * 0.5,
@@ -81,6 +81,7 @@ return {
 					steps = 20,
 				}),
 				{
+					chain = o.chain,
 					bones = 3,
 					hold = 0.42,
 					stiff = 0.32,
@@ -109,14 +110,18 @@ return {
 				rings = 11,
 			})
 		end
+		-- Neighbours swing on the same bones: apart they were a heap of cards in the wind.
+		local held: { [number]: any } = {}
 		for i, t in { 94, 266, 120, 240, 150, 210, 180 } do
 			local side = if t > 180 then -1 else 1
-			fall(
+			local group = if i > 4 then 0 else side
+			local chain = fall(
 				"fall",
 				t,
 				if t == 180 then -3.15 elseif i < 3 then -3.1 else -2.85 + 0.14 * (i % 3),
 				if t == 180 then 1.3 else 1.08,
 				{
+					chain = held[group],
 					lift = 0.14,
 					-- Both sides wave alike, as in a mirror.
 					phase = if t == 180 then -0.4 else -1.9,

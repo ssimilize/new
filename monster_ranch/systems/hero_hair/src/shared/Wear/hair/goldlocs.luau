@@ -103,6 +103,7 @@ local function knot(w: any, hair: any)
 		end
 		Curl.put(hair, {
 			name = "knot",
+			away = 1,
 			path = path,
 			wide = { wide * 0.8, wide, wide, wide * 0.7 },
 			sides = 7,

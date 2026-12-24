@@ -29,3 +29,9 @@ Newest last. A session that takes this lane over reads the tail first.
   Pictures: `systems/hero_hair/preview/before_after.jpg`, `in_motion.jpg`, `beside_sheets.jpg`.
   Weak: `springtop` (coils like cut tubes), `chickfluff` from behind (flat tiles), `rosecoil` from the side, `hallpigtails` longer than drawn, clumps of
   `bluestreak` are smooth. Only the Studio shows: how long a phone paints a head, particles in the world, sounds.
+- 2026-12-24T09:56Z a second outside judge still said no ("only somewhat richer"), so another round: the bob bares less of her neck in flight and its edge is uneven,
+  neighbouring locks of `sunwave` and `moonveil` swing on the same bones, `wavehair` foams from the ear on, `marblecurls` drawn anew (curls of mixed size,
+  hooks instead of stamped spirals, a line only below), a finer laurel wreath, `bluestreak` thick on the brow and running out in a point, `chickfluff`
+  without the pineapple, taller flames on burning tips. From hero-wings' judges: from afar round hair broke into shards with holes (`rosecoil`, `ringlets`,
+  `twinbuns`, `springtop`, the tails): the kit thins every far shape to 30 %, so round ones say `thin = false` there; the helmet is a round bowl from the
+  side, the monster hood shows her profile, the halo's stars sit lower and are chunkier. New: `tools/far.luau` draws all hairstyles as others see them.

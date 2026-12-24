@@ -102,7 +102,8 @@ function Slick.put(w: any, hair: any, o: any)
 				-- Its edge goes up and down with the strands: a straight one looks like a cap.
 				local cell = math.atan2(x, -z) * 5.4 + 0.6 * math.sin(math.atan2(x, -z) * 3)
 				local n = math.floor(cell)
-				local jag = (1 - math.abs((cell - n) * 2 - 1)) * (0.08 + 0.2 * ((n * 0.618034) % 1))
+				local jag = (0.5 - 0.5 * math.cos((cell - n) * math.pi * 2))
+					* (0.03 + 0.09 * ((n * 0.618034) % 1))
 				return (-0.95 * ny + 0.2 * nz - 0.5 + jag - math.max(b, 0) * 0.5) * 0.7
 			end,
 		},

@@ -62,7 +62,7 @@ function Hem.new(w: any, o: any): any
 			damp = o.damp or 0.36,
 			heavy = o.heavy or 0.3,
 			wind = (o.wind or 0.8) * 1.4 * (1 + 0.2 * sin(i * 1.7 + 1)),
-			most = o.most or 46,
+			most = (o.most or 32) * (1 + 0.16 * sin(i * 2.9)), -- more, and in flight it bares her neck; all alike, and it is a bell
 			kind = "tail", -- power opens it a little, it does not stand on end
 		})
 	end

@@ -90,7 +90,7 @@ local function wave(w: any, hair: any, o: any): any
 		end
 		-- At its root it is hair like all the rest; on its way it turns into water, and only where it breaks it foams.
 		local function calm(p: number): number
-			local t = 1 - math.clamp((p - (o.from or 0.08)) / 0.3, 0, 1)
+			local t = 1 - math.clamp((p - (o.from or 0.04)) / (o.over or 0.16), 0, 1)
 			return t * t * (3 - 2 * t)
 		end
 		shape.rules = {
@@ -248,7 +248,14 @@ local function splash(w: any, hair: any, at: Vector3, act: any)
 			inside = FOAM,
 		},
 	}
-	w:Put(shape, { name = "splash", finish = hair.finish, bind = act.splash, home = "neck", tones = false })
+	w:Put(shape, {
+		name = "splash",
+		finish = hair.finish,
+		bind = act.splash,
+		home = "neck",
+		tones = false,
+		thin = if w.far then false else nil,
+	})
 	for i, t in TURNS do
 		local a, p = math.rad(t), HIGH[i]
 		local way = V(math.sin(a), 0, -math.cos(a))
@@ -375,7 +382,8 @@ return {
 			name = "swell",
 			side = 1,
 			foam = false,
-			from = 0.3,
+			from = 0.12,
+			over = 0.3,
 			wide = { 0.5, 0.94, 1.2, 1.3, 1.24, 1.0, 0.66, 0.1 },
 			path = {
 				{ 128, 2, 0.12 },

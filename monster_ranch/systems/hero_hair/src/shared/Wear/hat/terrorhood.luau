@@ -123,7 +123,7 @@ return {
 			open = function(way)
 				-- The upper jaw hangs over the brow, the cheeks stand far apart, the lower one holds the chin.
 				local k = math.cos(math.rad(way))
-				return if k > 0 then 62 - 24 * k ^ 1.4 else 62 - 8 * k * k
+				return if k > 0 then 69 - 31 * k ^ 1.4 else 69 - 15 * k * k
 			end,
 			columns = 28,
 			rows = 8,

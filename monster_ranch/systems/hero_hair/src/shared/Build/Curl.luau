@@ -10,6 +10,7 @@
 			shade = fn(before)|0x, deep = 0.1 (from -1 all lit to 1 all dark), lines = { across -1..1 ... }, strands = false (none), line = 0x, glow = 0x (a
 			stroke of light), dark = 0 (the first share of the way lies in the shade of others)
 		}) -> chain
+			away = 1: from afar it is thinned like everything else (small ones among many)
 		Curl.roll(hair, { turn, height, lift = 0, r = 0.27 (of the roll), wide = 0.2, thick = 0.4 (of its width), turns = 1.0, lean =
 			degrees it is turned around its way out, drift = 0.1 (its end moves aside), reach = 0 (first so far
 			out), small = 0.5 (how much tighter it gets), long = 1 (stretched down the head), rings = 12, ... as put })
@@ -173,7 +174,7 @@ function Curl.put(hair: any, o: any): any
 		home = "neck",
 		tones = false,
 		line = o.ink,
-		thin = o.thin,
+		thin = if w.far then o.away or false else o.thin, -- few faces already: thinned again a curl breaks into shards
 		base = if w.far then nil else paint,
 		far = o.far,
 	})

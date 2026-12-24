@@ -169,7 +169,14 @@ return {
 			colour = w.colours.tip,
 		})
 		Shell.paint(w, tip, { colour = paint })
-		w:Put(tip, { name = "tip", finish = hair.finish, bind = bind, home = "neck", tones = false })
+		w:Put(tip, {
+			name = "tip",
+			finish = hair.finish,
+			bind = bind,
+			home = "neck",
+			tones = false,
+			thin = if w.far then false else nil,
+		})
 		-- The wick: a dark hook that curls in at the end.
 		local dark = w.Colour.mix(w.colours.tip, 0x1C0A12, 0.86)
 		local foot = HEAD + V(0.42, 1.04, 0.0)
@@ -202,6 +209,7 @@ return {
 				sheet = false,
 				tones = false,
 				line = 0.02,
+				thin = if w.far then false else nil,
 			}
 		)
 	end,

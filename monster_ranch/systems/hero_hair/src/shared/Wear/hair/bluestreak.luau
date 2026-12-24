@@ -22,8 +22,8 @@ local function start(w: any, hair: any): any
 	local lock = Mane.begin(w, hair, {
 		own = OWN,
 		line = Tone.line(w, OWN, c.hair, 0x020A20, 0.66),
-		shade = tone(0.46, 0.2),
-		deep = tone(0.62, 0.22),
+		shade = tone(0.46, 0.1),
+		deep = tone(0.62, 0.12),
 		lines = 0,
 	}, { stiff = 0.85, tipMuch = 0, thick = 0.6, rise = false })
 	-- Dark on dark: every clump gets a drawn edge, or they would run together.
@@ -209,7 +209,7 @@ return {
 			lock,
 			w,
 			0.7,
-			{ { 188, 60, 0.26 }, { 158, 56, 0.44 }, V(1.0, 1.46, 1.08), V(1.62, 1.86, 1.24) },
+			{ { 190, 58, 0.26 }, { 160, 54, 0.46 }, V(0.96, 1.36, 1.2), V(1.5, 1.66, 1.42) },
 			{ name = "streak", base = white, tip = white, thick = 0.5 }
 		)
 	end,
@@ -264,23 +264,23 @@ return {
 		-- The streak: a hook on the brow, broad over the crown, two points on her right.
 		local white = w.colours.tip
 		local o = { base = white, tip = white, bones = 0, thick = 0.3, rings = 15, lines = { -0.3, 0.25 } }
-		lock("streak", { 0, 0.3, 0.5, 0.62, 0.64, 0.56, 0.36, 0 }, {
+		lock("streak", { 0, 0.36, 0.62, 0.74, 0.62, 0.42, 0.24, 0 }, {
 			{ -31, 27, 0.32 },
 			{ -41, 40, 0.33 },
 			{ -38, 54, 0.27 },
-			{ -6, 66, 0.24 },
-			{ 40, 60, 0.31 },
-			{ 68, 49, 0.41 },
-			{ 90, 38, 0.5 },
+			{ -8, 63, 0.24 },
+			{ 32, 54, 0.31 },
+			{ 56, 41, 0.42 },
+			{ 74, 27, 0.54 },
 		}, o)
-		lock("streak", { 0.3, 0.44, 0.4, 0.22, 0 }, {
-			{ -28, 62, 0.22 },
-			{ 0, 77, 0.26 },
-			{ 74, 76, 0.34 },
-			{ 90, 62, 0.48 },
+		lock("streak", { 0.3, 0.42, 0.34, 0.18, 0 }, {
+			{ -28, 60, 0.22 },
+			{ 0, 73, 0.26 },
+			{ 62, 70, 0.34 },
+			{ 86, 54, 0.5 },
 		}, o)
 		for _, at in
-			{ { -38, 34, 0.62 }, { -38, 54, 0.62 }, { -6, 68, 0.6 }, { 40, 62, 0.68 }, { 80, 44, 0.86 } }
+			{ { -38, 34, 0.62 }, { -38, 54, 0.62 }, { -8, 65, 0.6 }, { 32, 56, 0.68 }, { 68, 32, 0.86 } }
 		do
 			w:Spot("streak", "neck", w.Hair.at(at[1], at[2], at[3]))
 		end

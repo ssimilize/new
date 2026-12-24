@@ -16,7 +16,8 @@
 		      high = 0.5, low = -0.3 (from where on a bump is lit, below which it is deep: 1 = straight to the light .. -1),
 		      arc = 0x | false: the thin light on the upper edge of every bump that is not lit (without it the back of an afro is one flat mass),
 		      ticks = false: no small marks, middle = Vector3 (of the whole), finish, domes = 9 (sides of a dome), fine = 3 (its rows), ink
-		      swirl = 0x: a spiral drawn on every bump, as on the curls of a statue; one to the left, the next to the right
+		      swirl = 0x: curls as one draws them: a hook on most bumps, a whole spiral on every third; no two turned alike
+		      round = 0.7: with cloud, every ball has its own light, from above and from outside: its shade is a sickle on its lower edge
 		      cloud = 0.4: every ball white above, `colour` in between, `deep` below, and all of it deeper below that height
 ]]
 
@@ -153,7 +154,11 @@ local function paint(w: any, hair: any, shape: any, o: any, origin: Vector3)
 		return if type(colour) == "function" then colour(x - ox, y - oy, z - oz) else colour
 	end
 	if o.cloud then
-		local level, balls = o.cloud, o.balls
+		local level, balls, round = o.cloud, o.balls, o.round
+		local mx, my, mz = 0, 0, 0
+		if o.middle then
+			mx, my, mz = o.middle.X, o.middle.Y, o.middle.Z
+		end
 		local function high(x: number, y: number, z: number): number
 			local a, b, c = x - ox, y - oy, z - oz
 			local best, up = 9, 0
@@ -161,7 +166,14 @@ local function paint(w: any, hair: any, shape: any, o: any, origin: Vector3)
 				local ex, ey, ez = a - one[1], b - one[2], c - one[3]
 				local d = sqrt(ex * ex + ey * ey + ez * ez)
 				if d - one[4] < best then
-					best, up = d - one[4], (ex * 0.24 + ey * 0.92 - ez * 0.2) / max(d, 1e-3)
+					best = d - one[4]
+					local lx, ly, lz = 0.24, 0.92, -0.2
+					if round then
+						local px, py, pz = one[1] - mx, one[2] - my, one[3] - mz
+						local s = round / max(sqrt(px * px + py * py + pz * pz), 1e-3)
+						lx, ly, lz = lx * 0.8 + px * s, ly * 0.8 + py * s, lz * 0.8 + pz * s
+					end
+					up = (ex * lx + ey * ly + ez * lz) / max(d, 1e-3)
 				end
 			end
 			return (up * 0.72 + (b - level) * 0.3) * 0.8
@@ -247,7 +259,9 @@ local function swirl(shape: any, o: any, origin: Vector3, middle: Vector3)
 			side = side,
 			up = side:Cross(pole),
 			hand = if i % 2 == 0 then 1 else -1,
-			from = -1.9 + 0.7 * sin(i * 2.4),
+			from = -1.7 + 1.5 * sin(i * 2.4),
+			turns = if i % 3 == 1 then TURNS else TURNS * (0.42 + 0.1 * sin(i * 1.7)),
+			ends = if i % 3 == 1 then 0 else 0.34, -- a hook stops before the middle
 		}
 	end
 	shape.rules = shape.rules or {}
@@ -271,14 +285,19 @@ local function swirl(shape: any, o: any, origin: Vector3, middle: Vector3)
 			local out = math.acos(math.clamp(n:Dot(mine.pole), -1, 1))
 			local around = math.atan2(n:Dot(mine.up), n:Dot(mine.side) * mine.hand) - mine.from
 			around %= math.pi * 2
-			-- A line in the valley, below each bump and none above it: as one draws curls.
-			local value = 0.03 * math.clamp(0.35 - 1.1 * n:Dot(mine.up), 0, 1) - 0.004 - (next_ - best) * 0.55
+			-- A line in the valley, below each bump and none above it or beside it: a line all around makes a stone of it.
+			local value = 0.036 * math.clamp((-0.12 - n:Dot(mine.up)) * 2.4, 0, 1)
+				- 0.006
+				- (next_ - best) * 0.55
 			for k = 0, 1 do
-				local t = (around + k * math.pi * 2) / TURNS
+				local t = (around + k * math.pi * 2) / mine.turns
 				if t <= 1 then
 					-- Thin where it begins, full in its bend, thin in the middle.
 					local wide = 0.026 * math.min(t * 5, 1) * (1 - 0.45 * t)
-					value = max(value, wide - abs(out - WIDE * (1 - t) ^ 0.85) * mine.r)
+					value = max(
+						value,
+						wide - abs(out - WIDE * (mine.ends + (1 - mine.ends) * (1 - t) ^ 0.85)) * mine.r
+					)
 				end
 			end
 			return value

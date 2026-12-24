@@ -53,16 +53,16 @@ return {
 		end
 		local grey = mix(c.main, 0x9AA3CC, 0.55)
 		local frame = turned({
-			{ 0.54, 1.45, 1.25 },
-			{ 0.42, 1.5, 1.31 },
-			{ 0.38, 1.58, 1.38 },
-			{ 0.44, 1.64, 1.43 },
-			{ 0.57, 1.655, 1.445 },
-			{ 0.7, 1.61, 1.41 },
-			{ 0.8, 1.5, 1.32 },
-			{ 0.84, 1.39, 1.23 },
-			{ 0.82, 1.31, 1.16 },
-			{ 0.72, 1.29, 1.14 },
+			{ 0.565, 1.45, 1.25 },
+			{ 0.488, 1.5, 1.31 },
+			{ 0.463, 1.58, 1.38 },
+			{ 0.501, 1.64, 1.43 },
+			{ 0.584, 1.655, 1.445 },
+			{ 0.668, 1.61, 1.41 },
+			{ 0.732, 1.5, 1.32 },
+			{ 0.757, 1.39, 1.23 },
+			{ 0.744, 1.31, 1.16 },
+			{ 0.68, 1.29, 1.14 },
 		}, 34, c.main)
 		w.Cut.split(frame, function(x, y, z)
 			local a, b, k = x - head.X, y - head.Y - HIGH, z - head.Z
@@ -138,25 +138,36 @@ return {
 		})), { name = "gleam", bind = "neck", home = "neck", finish = "clear", line = false, far = false })
 		-- The round edge of the glass above her hair: from the side it shows that this is a bubble.
 		if not w.far then
-			local seam = {}
+			local before, behind = {}, {}
 			for i = 0, 6 do
-				seam[i + 1] = head + (on(0, 46 + 44 * i / 6, 0.01))
+				before[i + 1] = head + (on(0, 46 + 44 * i / 6, 0.01))
+				local a = math.rad(78 - 150 * i / 6)
+				behind[i + 1] = head + V(0, HIGH + 1.19 * math.sin(a), 0.78 + 0.77 * math.cos(a))
 			end
-			w:Put((Tube.make(w, {
-				path = seam,
-				wide = { 0.01, 0.045, 0.05, 0.045, 0.01 },
-				sides = 6,
-				rings = 9,
-				colour = 0xE4F2FF,
-			})), {
-				name = "seam",
-				bind = "neck",
-				home = "neck",
-				finish = "matt",
-				line = false,
-				far = false,
-				tones = false,
-			})
+			for _, seam in { before, behind } do
+				w:Put(
+					(
+						Tube.make(w, {
+							path = seam,
+							wide = { 0.02, 0.05, 0.056, 0.05, 0.02 },
+							sides = 6,
+							rings = 9,
+							flat = 0.03, -- a ribbon on edge: the round of the glass from the side, nothing from behind or before
+							up = Vector3.xAxis,
+							colour = 0xE4F2FF,
+						})
+					),
+					{
+						name = "seam",
+						bind = "neck",
+						home = "neck",
+						finish = "matt",
+						line = false,
+						far = false,
+						tones = false,
+					}
+				)
+			end
 		end
 		Ear.put(w, {
 			at = { 0.98, 1.31, 0.58 },

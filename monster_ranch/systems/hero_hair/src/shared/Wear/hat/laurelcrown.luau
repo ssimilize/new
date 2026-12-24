@@ -11,7 +11,7 @@ local Small = require(Build.Small)
 local Tube = require(Build.Tube)
 
 -- { degrees around, degrees up }: from behind to the brow, for her right side.
-local WAY = { { 128, 10 }, { 108, 25 }, { 86, 36 }, { 63, 44 }, { 42, 50 }, { 31, 52 } }
+local WAY = { { 122, 21 }, { 105, 31 }, { 85, 38 }, { 63, 44 }, { 42, 50 }, { 31, 52 } }
 local FAR = 1.72 -- hair that stands out more than this makes room
 
 -- The twigs open and close a little, as if they breathed; the awakening makes them spread like wings.
@@ -165,14 +165,14 @@ return {
 					place.bind = bone
 					w:Put(w.Shape.new():Place(leaf, size, w.Shape.components(CFrame.identity)), place)
 				end
-				local many = if w.far then 4 else 5
+				local many = if w.far then 4 else 7
 				for i = 0, many - 1 do
-					local k = 2 + math.floor(i * 16 / (many - 1) + 0.5)
-					local size = 1.5 - 0.06 * i
+					local k = 1 + math.floor(i * 17 / (many - 1) + 0.5)
+					local size = (if w.far then 1.4 elseif i == 0 then 1.34 else 1.12) - 0.03 * i
 					put(k, 42 + 4 * math.sin(i * 2), size, 0.02)
 					put(k, -42 + 4 * math.cos(i * 3), size, 0.05)
 				end
-				put(21, 0, 1.15, 0.06)
+				put(21, 0, 0.95, 0.06)
 			end
 		end)
 	end,

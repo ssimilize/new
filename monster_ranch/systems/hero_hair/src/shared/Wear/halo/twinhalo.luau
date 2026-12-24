@@ -96,14 +96,14 @@ return {
 			0.024,
 			true
 		)
-		local many = if w.far then 6 else 7
-		local high = if w.far then 0.7 else 0.6 -- from afar the dark lines are thicker: a gap must stay between the rings
+		local many = if w.far then 6 else 8
+		local high = if w.far then 0.56 else 0.4 -- from afar the dark lines are thicker: a gap must stay between the rings
 		local stars = w.Shape.new()
 		for i = 0, many - 1 do
 			local a = math.pi * 2 * i / many
 			w:Spot("halo", "neck", (place * CFrame.Angles(0, a, 0) * CFrame.new(0, high, -1)).Position)
 			-- Upright, its flat side outwards.
-			local star = w.Loft.star(0.25, 0.54, 0.13, c.metal)
+			local star = w.Loft.star(0.2, 0.44, 0.11, c.metal)
 			stars:Add(
 				star,
 				place * CFrame.Angles(0, a, 0) * CFrame.new(0, high, -1) * CFrame.Angles(math.rad(-90), 0, 0)
@@ -119,9 +119,9 @@ return {
 						0.88,
 						0.022,
 						w.Colour.mix(c.metal, 0x8A5210, 0.3),
-						{ sides = 18, around = 3 }
+						{ sides = 12, around = 3 }
 					),
-					place * CFrame.new(0, 0.6, 0)
+					place * CFrame.new(0, high, 0)
 				),
 				0,
 				false

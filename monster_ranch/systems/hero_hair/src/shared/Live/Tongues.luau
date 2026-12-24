@@ -65,10 +65,16 @@ function Tongues.new(kit: any, spots: { any }, count: number, key: string, tones
 			end, { line = 0, tones = false })
 		end
 	end
-	local self = setmetatable(
-		{ kit = kit, Toon = Toon, spots = spots, list = {}, turn = 0, sink = o and o.sink or 0.22 },
-		Tongues
-	)
+	local self = setmetatable({
+		kit = kit,
+		Toon = Toon,
+		spots = spots,
+		list = {},
+		turn = 0,
+		sink = o and o.sink or 0.22,
+		tall = o and o.tall or 1,
+		slim = o and o.slim or 1,
+	}, Tongues)
 	for i = 1, if #spots > 0 then count else 0 do
 		self.list[i] =
 			{ thing = forms[i % 2 + 1](), n = i, at = i / count, long = 0.4 + 0.07 * (i % 4), size = 0 }
@@ -112,7 +118,7 @@ function Tongues:Step(dt: number, size: number, much: number, calm: number?)
 			self.Toon.upright(kit, at + up * (big * (0.75 - self.sink) * p * p - self.sink * big), up)
 		one.thing:Put(
 			place * CFrame.Angles(0, 0, side),
-			Vector3.new(big * (1 - 0.25 * p), big * (0.9 + 0.5 * p), 1)
+			Vector3.new(big * (1 - 0.25 * p) * self.slim, big * (0.9 + 0.5 * p) * self.tall, 1)
 		)
 	end
 end

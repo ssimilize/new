@@ -43,7 +43,7 @@ return {
 	tier = 1,
 	channels = { "hair", "tip" },
 	line = { front = 0.78, side = 0.16, shade = 0.1 },
-	cap = { back = -0.8, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
+	cap = { back = -1.08, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		start(w, hair)
 		local cuts, tips = {}, {}

@@ -37,29 +37,31 @@ local function far(y: number): number
 end
 -- The curls behind: { turn, height, radius }
 local HEAP = {
-	{ 128, 1.22, 0.52 },
-	{ 232, 1.22, 0.54 },
-	{ 180, 1.12, 0.5 },
-	{ 98, 0.86, 0.46 },
-	{ 146, 0.74, 0.5 },
-	{ 208, 0.7, 0.52 },
-	{ 262, 0.86, 0.46 },
-	{ 92, 0.34, 0.44 },
-	{ 124, 0.26, 0.46 },
-	{ 176, 0.3, 0.5 },
-	{ 237, 0.24, 0.47 },
-	{ 268, 0.34, 0.44 },
-	{ 150, -0.08, 0.42 },
-	{ 206, -0.1, 0.43 },
-	{ 104, -0.18, 0.4 },
-	{ 256, -0.18, 0.4 },
-	{ 128, -0.38, 0.4 },
-	{ 179, -0.4, 0.42 },
-	{ 230, -0.4, 0.4 },
-	{ 114, -0.66, 0.31 },
-	{ 152, -0.74, 0.35 },
-	{ 206, -0.74, 0.35 },
-	{ 246, -0.66, 0.31 },
+	{ 134, 1.24, 0.56 },
+	{ 222, 1.28, 0.44 },
+	{ 176, 1.02, 0.6 },
+	{ 100, 0.94, 0.42 },
+	{ 138, 0.76, 0.42 },
+	{ 214, 0.76, 0.58 },
+	{ 256, 0.98, 0.42 },
+	{ 90, 0.42, 0.44 },
+	{ 116, 0.36, 0.56 },
+	{ 158, 0.46, 0.4 },
+	{ 184, 0.38, 0.42 },
+	{ 243, 0.3, 0.5 },
+	{ 270, 0.4, 0.44 },
+	{ 150, 0.02, 0.55 },
+	{ 190, -0.04, 0.4 },
+	{ 214, 0.06, 0.46 },
+	{ 100, -0.12, 0.42 },
+	{ 260, -0.12, 0.46 },
+	{ 126, -0.3, 0.38 },
+	{ 176, -0.42, 0.5 },
+	{ 232, -0.36, 0.5 },
+	{ 108, -0.58, 0.34 },
+	{ 140, -0.62, 0.42 },
+	{ 206, -0.76, 0.34 },
+	{ 250, -0.68, 0.32 },
 }
 
 -- One curl: it comes in from the side, goes around its middle and ends in it. Painted as one draws it: light from above for who
@@ -138,7 +140,7 @@ return {
 		local lock = start(w, hair)
 		local head = w.M.head
 		local c = w.colours
-		-- As a sculptor sees curls: round ones side by side, each with its spiral, large on the crown, small in the neck.
+		-- As a sculptor sees curls: round ones side by side, each with its spiral, large and small ones side by side, as they grow.
 		local balls = { { 0.04, 1.3, -0.16, 0.5 } }
 		for i, one in HEAP do
 			local a, r = math.rad(one[1]), far(one[2]) - 0.06
@@ -163,6 +165,7 @@ return {
 			domes = 12,
 			fine = 4,
 			cloud = -0.35,
+			round = 0.42,
 			lit = c.hair,
 			colour = Tone.mix(w, OWN, c.hair, 0xA9C4F2, 0.62),
 			deep = Tone.mix(w, OWN, c.hair, 0x7C9FE0, 0.8),

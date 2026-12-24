@@ -168,6 +168,7 @@ function Tail.put(w: any, hair: any, o: any): any
 		home = "neck",
 		tones = false,
 		base = if w.far then nil else paint,
+		thin = if w.far then false else nil,
 		far = true,
 	})
 	local spine = w.Lock.along(w.Lock.soft(path, 8), 41)

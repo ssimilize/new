@@ -81,14 +81,14 @@ return {
 			local cuts, tips = {}, {}
 			for i = 0, n do
 				local t = 80 + 200 * i / n
-				cuts[i + 1] = { t, low + 0.05 * math.sin(i * 2.1) }
+				cuts[i + 1] = { t, low + 0.09 * math.sin(i * 2.1) }
 				if i < n then
 					local m = 80 + 200 * (i + 0.5) / n
 					tips[i + 1] = {
 						m,
-						low - long * (0.82 + 0.18 * math.sin(i * 2.6 + low * 9)),
-						if m < 176 then -6 else 6,
-						0.8,
+						low - long * (0.74 + 0.36 * math.sin(i * 2.6 + low * 9)),
+						(if m < 180 then -1 else 1) * (4 + 7 * math.abs(math.sin(i * 1.9 + low * 5))),
+						0.8 + 0.3 * math.abs(math.sin(i * 2.7 + low * 3)),
 					}
 				end
 			end
@@ -112,26 +112,16 @@ return {
 			shaded = 0.3,
 			swing = { from = 0, many = 4, stiff = 0.6, wind = 0.6 },
 		})
-		layer("lower", 8, -0.45, 0.3, {
+		layer("lower", 6, -0.36, 0.44, {
 			lift = 0.24,
 			puff = 0.12,
 			step = 0.05,
 			rows = 3,
 			top = 14,
-			dark = 0.18,
-			shaded = 0.32,
+			dark = 0.14,
 			swing = { from = 0, many = 4, stiff = 0.6, wind = 0.6 },
 		})
-		layer("middle", 7, -0.1, 0.32, {
-			lift = 0.29,
-			puff = 0.13,
-			step = 0.05,
-			rows = 4,
-			top = 36,
-			dark = 0.16,
-			shaded = 0.36,
-		})
-		layer("over", 6, 0.34, 0.36, {
+		layer("over", 5, 0.06, 0.4, {
 			lift = 0.33,
 			puff = 0.14,
 			step = 0.05,

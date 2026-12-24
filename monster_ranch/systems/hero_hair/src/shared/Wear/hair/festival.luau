@@ -30,7 +30,7 @@ return {
 	tier = 2,
 	channels = { "hair", "tip" },
 	line = { front = 0.62, side = 0.1, shade = 0.3 },
-	cap = { back = -0.8, lift = 0.1, cell = 0.22, ring = 200 },
+	cap = { back = -1.08, lift = 0.1, cell = 0.22, ring = 200 },
 	back = function(w, hair)
 		local lock = start(w, hair)
 		local head = w.M.head
@@ -59,6 +59,7 @@ return {
 				strands = options.strands,
 				dip = options.dip,
 				thick = 0.24,
+				ink = if w.far then false else nil, -- between so many thin ones the line is all one sees from there
 				fine = if options.name == "fall" then 1 else 0,
 			})
 		end

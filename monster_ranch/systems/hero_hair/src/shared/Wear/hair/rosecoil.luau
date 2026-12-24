@@ -76,6 +76,7 @@ local function roll(w: any, hair: any, whole: any, o: any)
 	end
 	local put = Small.on(w, place, whole(at))
 	put.name, put.finish, put.tones, put.far = "roll", hair.finish, false, true
+	put.thin = false -- from afar it is coarse already: thinned once more it broke into shards with holes
 	w:Put(ball, put)
 end
 

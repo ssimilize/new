@@ -94,6 +94,11 @@ function Snail.put(w: any, hair: any, o: any)
 		local a, b, c = px / (r * long), py / r, pz / (r * flat)
 		return a * light.X + b * light.Y + c * light.Z
 	end
+	if w.far then
+		ball:Paint(function(px, py, pz)
+			return if lift(px, py, pz) < -0.12 then dark else base
+		end)
+	end
 	if not w.far then
 		hair.snails = (hair.snails or 0) + 1
 		local seed = hair.snails * 2.4
@@ -197,6 +202,7 @@ function Snail.put(w: any, hair: any, o: any)
 	put.home = "neck"
 	put.lies = true -- under a hat it is pressed flat
 	put.name, put.finish, put.tones, put.line = o.name or "curl", hair.finish, false, o.ink
+	put.thin = if w.far then false else nil -- few faces already: thinned again a curl breaks into shards
 	w:Put(ball, put)
 end
 
