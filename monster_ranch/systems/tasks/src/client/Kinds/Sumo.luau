@@ -157,7 +157,7 @@ function Sumo:Step(dt: number)
 	if self.steam <= 0 then
 		self.steam = 0.9
 		local a = time * 2.4
-		shelf.Stage.Fx:Burst("steam", self:_at(math.sin(a) * 34, math.cos(a) * 34), { size = 2.4 })
+		shelf.Stage.Fx:Burst("smoke", self:_at(math.sin(a) * 34, math.cos(a) * 34), { size = 2.4 })
 	end
 	for _, berry in self.berries do
 		local since = time - berry.hit

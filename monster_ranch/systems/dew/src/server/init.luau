@@ -1,11 +1,13 @@
 --[[
-	Dew, server: which kinds of things this player has done today. The first go of each counts twice.
+	Dew, server: which kinds of things this player has done today. The first go of each shakes the dew off, and that warms the egg on the
+	back (nests listens). It pays no stars.
 
 	Save      day, kinds = { [kind] = true }
 
 	API
-	  Dew:Take(player, kind) -> 1 | 2        how often it counts; 2 only the first time that day. Call it only where something is paid
-	  Dew:Fresh(player, kind) -> boolean     would it be 2? Takes nothing
+	  Dew:Take(player, kind) -> boolean      the thing is done; true only the first time that day
+	  Dew:Fresh(player, kind) -> boolean     would it be true? Takes nothing
+	Topic     Dew.Shaken(player, { kind })
 
 	Cheat     only servers call it; the day is the server's own
 ]]
@@ -31,9 +33,9 @@ function Dew:Fresh(player: any, kind: string): boolean
 	return save ~= nil and (save.day ~= Calendar.day(ctx:Now()) or save.kinds[kind] == nil)
 end
 
-function Dew:Take(player: any, kind: string): number
+function Dew:Take(player: any, kind: string): boolean
 	if not Dew:Fresh(player, kind) then
-		return 1
+		return false
 	end
 	local save, today = ctx:Section(player), Calendar.day(ctx:Now())
 	if save.day ~= today then
@@ -46,11 +48,12 @@ function Dew:Take(player: any, kind: string): number
 		count += 1
 	end
 	if count >= MOST then
-		return 1
+		return false
 	end
 	save.kinds[kind] = true
 	ctx:Dirty(player, "kinds", kind)
-	return 2
+	ctx.Bus:Publish("Shaken", player, { kind = kind })
+	return true
 end
 
 function Dew.Init(context)

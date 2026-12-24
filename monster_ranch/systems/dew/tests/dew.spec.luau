@@ -1,29 +1,42 @@
--- The first go of each kind counts twice, once a real day, and what one sees follows the save.
+-- The first go of each kind shakes the dew off, once a real day, and what one sees follows the save.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local V = t.Roblox.Vector3.new
 	local DAY = 86400
 
 	describe("Dew", function()
-		it("counts twice once a day for each kind", function()
+		it("is shaken off once a day by each kind, and says so", function()
 			local h = t.TestKernel.new({ systems = { "dew" } })
 			local p = h:Join()
 			local Dew = h:System("Dew")
-			expect({ Dew:Take(p, "race"), Dew:Take(p, "race"), Dew:Take(p, "hole") }).toEqual({ 2, 1, 2 })
+			local told = {}
+			h.kernel.Bus:Subscribe("Dew.Shaken", function(_, news)
+				table.insert(told, news.kind)
+			end)
+			expect({ Dew:Take(p, "race"), Dew:Take(p, "race"), Dew:Take(p, "hole") }).toEqual({
+				true,
+				false,
+				true,
+			})
 			expect(Dew:Fresh(p, "race")).toBe(false)
+			expect(told).toEqual({ "race", "hole" })
 			h:Advance(DAY)
 			expect(Dew:Fresh(p, "race")).toBe(true)
-			expect({ Dew:Take(p, "race"), Dew:Take(p, "race"), Dew:Take(p, "hole") }).toEqual({ 2, 1, 2 })
+			expect({ Dew:Take(p, "race"), Dew:Take(p, "race"), Dew:Take(p, "hole") }).toEqual({
+				true,
+				false,
+				true,
+			})
 		end)
 
 		it("does not let made up words fill the save", function()
 			local h = t.TestKernel.new({ systems = { "dew" } })
 			local p = h:Join()
-			local twice = 0
+			local shaken = 0
 			for n = 1, 100 do
-				twice += h:System("Dew"):Take(p, "k" .. n) - 1
+				shaken += if h:System("Dew"):Take(p, "k" .. n) then 1 else 0
 			end
-			expect(twice).toBe(40)
+			expect(shaken).toBe(40)
 		end)
 
 		it("lies around the three nearest things and flies off when it is done", function()

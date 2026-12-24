@@ -273,8 +273,11 @@ function Tasks:Finish(player: any, task: string): boolean
 	if pays then
 		done[task] = day
 		ctx:Dirty(player, "done", task)
+		stars = kind.stars
 		local Dew = ctx:GetSystem("Dew")
-		stars = kind.stars * (if Dew then Dew:Take(player, place.kind) else 1) -- the first of its kind this morning
+		if Dew then
+			Dew:Take(player, place.kind)
+		end
 		Bag:Add(player, "star", "all", stars, place.kind)
 		if kind.stuff then
 			Bag:Add(player, "stuff", Lands.ById[place.land].stuff, kind.stuff, place.kind)

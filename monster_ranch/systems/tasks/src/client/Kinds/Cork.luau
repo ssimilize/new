@@ -178,7 +178,7 @@ function Cork:_breath(out: boolean)
 		for _, side in { -11, 11 } do
 			stage.Fx:Burst("dust", self.frame * V(side, 8, Plan.MOUTH + 2), { size = 2.6 })
 		end
-		stage.Fx:Burst("steam", self.nose * V(0, 3, 4), { size = 1.4 })
+		stage.Fx:Burst("smoke", self.nose * V(0, 3, 4), { size = 1.4 })
 	else
 		stage.Sound:Play("whoosh", { at = self:_rim(), pitch = 0.9, volume = 0.6 })
 	end
