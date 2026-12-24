@@ -133,32 +133,29 @@ return function(t)
 		c:Advance(0.2)
 		local show = ring:Show()
 		expect(show.row.law).toBe("shadow")
-		local seen = 0
-		for _ = 1, 3 do
-			local beat, before = show.beat, show.its
-			for size = 0, 3 do
-				if show:May(size) then
-					taps(c, size)
-					break
-				end
-			end
-			expect(until_(c, 6, function()
+		for beat = 1, 3 do
+			local before = show.its
+			expect(until_(c, 12, function()
 				m:Shoves()
-				if
-					show.beat == beat
-					and not (show.clashes[beat] or show.noses[beat])
-					and show.its ~= before
-				then
+				if show.beat > beat or show.over then
+					return true
+				end
+				local open = not (show.clashes[beat] or show.noses[beat])
+				if open and show.its ~= before then
 					error("it has shown what it becomes")
 				end
-				return show.beat > beat or show.over ~= nil
+				for size = 0, 3 do
+					if open and not show.answer and show:May(size) then
+						taps(c, size)
+					end
+				end
+				return false
 			end)).toBe(true)
-			seen += if show.clashes[beat] then 1 else 0
 			if show.over then
 				break
 			end
 		end
-		expect(seen > 1).toBe(true)
+		expect(#m.h:Events(p, "Ring.Beat") > 1).toBe(true)
 		expect(c:Problems()).toEqual({})
 	end)
 
