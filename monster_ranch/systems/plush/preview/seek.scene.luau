@@ -8,7 +8,13 @@ return function(s)
 	w.look({ -350, 40, -60 }, { -500, 50, 0 }, 70)
 	s:Shot("her whisker")
 	w.Client:Grab("whisker")
-	w.walk(1, 0, 1.6)
+	for _ = 1, 60 do -- until she has it
+		w.walk(1, 0, 0.1)
+		if w.h:Client(w.player).global.Plush.seek then
+			break
+		end
+	end
+	assert(w.h:Client(w.player).global.Plush.seek, "the whisker woke nobody")
 	w.Client:Let()
 	w.look({ -250, 90, 60 }, { -530, 60, 0 }, 60)
 	s:Shot("she counts")
@@ -22,7 +28,8 @@ return function(s)
 	w.put(-280, 20)
 	for i = 1, 200 do
 		w.walk(if i % 8 < 4 then 1 else -1, 0, 0.1)
-		if w.h:Client(w.player).global.Plush.seek.found["u" .. w.player.UserId] then
+		local seek = w.h:Client(w.player).global.Plush.seek
+		if not seek or seek.found["u" .. w.player.UserId] then
 			break
 		end
 	end

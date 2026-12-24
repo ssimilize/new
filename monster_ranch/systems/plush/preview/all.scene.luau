@@ -5,6 +5,7 @@ return function(s)
 		{ "lining", require("./lining.scene") },
 		{ "pals", require("./pals.scene") },
 		{ "hands", require("./hands.scene") },
+		{ "seek", require("./seek.scene") },
 	}
 	local wrong = {}
 	for _, row in scenes do

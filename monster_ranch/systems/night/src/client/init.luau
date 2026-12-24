@@ -424,6 +424,10 @@ local function lens(dt: number, at: Vector3, mine: boolean)
 			name = "Night",
 			priority = 4,
 			blend = 0.9,
+			-- About the middle of the yard, where all ways lead.
+			subject = function()
+				return middle + way * 6 + V(0, 4, 0), 8
+			end,
 			step = function()
 				local most = 0
 				for id, thing in on.things do

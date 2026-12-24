@@ -42,6 +42,14 @@ local function new(ctx: any, why: string, size: number): any
 	}, Rides)
 end
 
+-- The pictures are about her, wherever the land carries her.
+local function rider(self: any): () -> (Vector3, number)
+	return function()
+		local tall = self.carry.studs
+		return self.carry.body.Position + Vector3.new(0, tall * 0.5, 0), tall
+	end
+end
+
 function Rides.kick(ctx: any, size: number, from: Vector3, ground: (number, number) -> number): any
 	local self = new(ctx, "kick", size)
 	local kick = Kick.of(size)
@@ -60,6 +68,7 @@ function Rides.kick(ctx: any, size: number, from: Vector3, ground: (number, numb
 		name = "PlushKick",
 		priority = 6,
 		blend = 0.35,
+		subject = rider(self),
 		step = function()
 			local at = self.carry.body.Position
 			local back = if self.goal
@@ -86,6 +95,10 @@ function Rides.wash(ctx: any, wash: any, size: number, ground: (number, number) 
 		name = "PlushWash",
 		priority = 6,
 		blend = 0.6,
+		subject = self.middle,
+		through = function()
+			return true -- the door is glass, and she is behind it
+		end,
 		step = function()
 			-- Through the glass of the door, everything else turns.
 			local eye = self.middle + self.front * 128 + Vector3.new(0, 4, 0)
@@ -113,6 +126,7 @@ local function along(
 		name = "PlushPals",
 		priority = 6,
 		blend = 0.7,
+		subject = rider(self),
 		step = function()
 			local from, to = eye(self.carry.body.Position)
 			return self.ctx.Stage.Camera.look(from, to), 66, to
