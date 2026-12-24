@@ -1141,6 +1141,26 @@
       "at": "2026-12-24T17:54Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D62",
+      "question": "In a wild fight the monster shows its body first: what does thinking a beat ahead gain?",
+      "choice": "In a wild fight one of your silhouettes wears a heart, the body its family loves to be beaten by; each time it pops smaller by a hit in that body a heart flies along (horse 1, house 2, old hill 3): trust, and with all of them it jumps into your hands",
+      "why": "Measured with solver/hearts.py: a reader gets 0 to 1.1 of 2 hearts from a house, a planner 1.4 to 1.9 for one beat more; with every hit counting everybody was full; at old hills planning wins 98 percent against 51",
+      "pillar": "who",
+      "options": [
+        "every hit in the favourite body is a heart",
+        "the last hit counts double",
+        "the heart moves after each hit",
+        "a heart flies with each Big"
+      ],
+      "kills": "",
+      "q": [
+        "Q39"
+      ],
+      "at": "2026-12-24T17:58Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }

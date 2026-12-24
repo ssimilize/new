@@ -299,6 +299,11 @@
           "when": "a champion has been beaten",
           "then": "he walks the roads again in some weeks, under the rule of the week",
           "numbers": "three of the 27 each week, with a jar."
+        },
+        {
+          "when": "a wild monster pops one body smaller by a hit in the body it loves",
+          "then": "a heart flies to the player together with its Big; with all its hearts it jumps into the player's hands by itself",
+          "numbers": "horse 1 heart, house 2, old hill 3, wild kitten none. Trust 1 for the win and 1 for each heart, 3 at most. The favourite belongs to the family (kitten: tickled, horse: leapt over, house: bumped, hill: sat on), each land has one of each. Who only reads gets 0 to 1 of a house's two, who plans one beat ahead 1.4 to 1.9."
         }
       ],
       "decisions": [

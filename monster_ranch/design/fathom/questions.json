@@ -496,8 +496,10 @@
       "where": "ring",
       "severity": "block",
       "source": "session",
-      "status": "open",
-      "at": "2026-12-24T17:32Z"
+      "status": "decided",
+      "at": "2026-12-24T17:32Z",
+      "closed_at": "2026-12-24T17:58Z",
+      "decision": "D62"
     }
   ]
 }
