@@ -50,13 +50,13 @@ local function across(wide: number, toy: any): { Way }
 		return BODY.leap[size + 1] >= wide
 	end, { slow = 3 })
 	each(ways, function(size)
-		return BODY.leap[size + 1] < wide and Big.SIZES[size + 1].speed * Config.INK >= wide
+		return BODY.leap[size + 1] < wide and Config.REACH.ink[size + 1] >= wide
 	end, { stuff = "ink" })
 	each(ways, function(size)
-		return size <= 1 and BODY.leap[size + 1] < wide and BODY.leap[size + 1] * Config.MOON >= wide
+		return BODY.leap[size + 1] < wide and Config.REACH.moon[size + 1] >= wide
 	end, { stuff = "moon" })
 	each(ways, function(size)
-		return size <= 1
+		return BODY.leap[size + 1] < wide and Config.REACH.foil[size + 1] >= wide
 	end, { stuff = "foil" })
 	local plank = least(BODY.long, wide + 4)
 	if plank then
@@ -121,7 +121,7 @@ local List: { any } = {
 				return BODY.step[size + 1] >= room.high
 			end)
 			each(ways, function(size)
-				return size == 1 or size == 2
+				return size == 1 -- a house hangs at the edge of the wall (riding: the hop over it is too weak for its weight)
 			end, { stuff = "plush", slow = 6 })
 			table.insert(ways, { by = 1, call = "comet" })
 			table.insert(ways, { by = 2, call = "lasso" })
@@ -225,9 +225,6 @@ local List: { any } = {
 			each(ways, function(size)
 				return BODY.high[size + 1] <= room.groove
 			end, { slow = 7 })
-			each(ways, function(size)
-				return size == 1
-			end, { stuff = "clay", slow = 6 }) -- flat in the groove
 			table.insert(ways, { by = 0, call = "blackhole" })
 			table.insert(ways, { by = 1, call = "blackhole" })
 			return ways

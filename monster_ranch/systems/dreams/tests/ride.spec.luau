@@ -8,7 +8,7 @@ return function(t)
 		shared("Config"), shared("Rooms"), shared("Ground"), shared("Judge"), shared("Make"), shared("Places")
 	local Body, Troubles = shared("Body"), shared("Troubles")
 	local Motion, Feel = t.Shared("Mount", "Motion"), t.Shared("Mount", "Config")
-	local Rng = t.Package("Rng")
+	local Rng, Stuffs = t.Package("Rng"), t.Content("Stuffs")
 	local Solver = shared("Solver")
 	local LONG, HIGH = Config.ROOM.long, Config.HIGH
 	Feel.BOUNCE["dream/cushion"] = Feel.BOUNCE["dream/cushion"] or { 0.85, 2 } -- until riding has the row
@@ -45,7 +45,7 @@ return function(t)
 	-- Where a clever child would go: { right, ahead } one after the other.
 	local function path(room, ground, size, way)
 		local list = {}
-		if room.id == "crack" and size < 3 then
+		if room.id == "crack" and size < 3 and way.stuff ~= "plush" then
 			local hole = ground:Of("hole")[1].item.right
 			list = { { hole, 80 }, { hole, 105 } }
 		elseif room.id == "gust" and size == 0 then
@@ -107,6 +107,7 @@ return function(t)
 		local x, z = Make.point(room, 0, -30)
 		local ax, az = Make.point(room, 0, 0)
 		local me = Motion.new(x, HIGH, z, Motion.wrap(math.atan2(-(ax - x), -(az - z))), size)
+		me.law = way.stuff and Stuffs.ById[way.stuff].move or nil
 		local goal, at = path(room, ground, size, way), 1
 		local seconds, step, stuck, thrown = 0, 1 / 30, 0, false
 		while seconds < 45 do
@@ -132,6 +133,9 @@ return function(t)
 			local px, pz = me.x + dx / d * look, me.z + dz / d * look
 			local before = ground.floor(px, pz, me.y + 0.5, me.tall)
 			local press = not me.air and (before == nil or before < me.y - 4 and id ~= "gust")
+			if way.stuff == "ink" then
+				press = false -- she just runs on
+			end
 			-- A step too high to walk up: jump with all the speed there is.
 			local run = Feel.FEEL[size + 1].wide * me.tall + pace * early
 			local above = ground.floor(me.x + dx / d * run, me.z + dz / d * run, me.y + 60, me.tall)
@@ -284,6 +288,34 @@ return function(t)
 				end
 			end
 			expect(table.concat(wrong, "; ", 1, math.min(#wrong, 14))).toBe("")
+		end)
+
+		it("can be done with what one is made of", function()
+			local wrong = {}
+			for _, kind in Rooms.List do
+				for seed = 1, 4 do
+					local room = lay(kind.id, seed)
+					for _, way in Rooms.ways(room) do
+						if way.stuff then
+							local ok, why = ride(kind.id, seed, way.by, way)
+							if not ok then
+								table.insert(
+									wrong,
+									string.format(
+										"%s %s seed %d size %d: %s",
+										kind.id,
+										way.stuff,
+										seed,
+										way.by,
+										why
+									)
+								)
+							end
+						end
+					end
+				end
+			end
+			expect(#wrong .. " " .. table.concat(wrong, "; ", 1, math.min(#wrong, 24))).toBe("0 ")
 		end)
 
 		for _, trouble in Troubles.List do

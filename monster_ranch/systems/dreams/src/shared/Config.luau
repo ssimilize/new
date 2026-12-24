@@ -31,8 +31,9 @@ return {
 		weight = { 0, 1, 2, 3 },
 	},
 	SQUEEZE = 0.15, -- clay: share of its height
-	MOON = 3, -- times as far and high
-	INK = 2, -- seconds on air, at the speed of the body
+	-- Over which hole each size gets with what it is made of. Measured (labs/dreams/leap ink moon foil), less a little:
+	-- ink 41 130 83 140, moon 18 86 68 140 (and up 17 41 74 120), foil 15 54 56 103.
+	REACH = { ink = { 38, 122, 79, 130 }, moon = { 16, 80, 63, 130 }, foil = { 13, 50, 52, 96 } },
 
 	ROOM = { wide = 160, long = 170, hem = 40 },
 	WALL = 30, -- a hill strides over it, a house just does not get up
