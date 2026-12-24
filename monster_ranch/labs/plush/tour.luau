@@ -251,7 +251,7 @@ local stops = {
 			end
 			local paid = bot:Sys("Bag"):Count(me, "star") - stars
 			need(paid > 0, "pockets pay nothing")
-			local knot = h:Global("Plush").knot
+			local knot = h:Client(me).global.Plush.knot
 			for _, n in Lining.order(knot.seed) do
 				pull("knot_" .. n)
 			end
