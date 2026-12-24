@@ -42,7 +42,7 @@ Colours: what is drawn here shines by itself, and the light of the worlds makes 
 
 State: built, judged (by this lane, by day and night), passed (by the lead).
 
-18 aura, 22 entrance, 18 awakening, 30 trail, 20 steps.
+19 aura, 23 entrance, 19 awakening, 30 trail, 20 steps.
 
 | Set | Slot | Id | Name | Tier | In one sentence | State |
 |---|---|---|---|---|---|---|
@@ -100,6 +100,9 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | firstcheese | aura | firstcheese | Orbit | 3 | Three mice in space suits circle you. One of them never knows which way is up. | judged |
 | firstcheese | entrance | firstcheese | Soft Landing | 3 | A perfect landing. Then the parachute lands too, on top of you. | judged |
 | firstcheese | awakening | firstcheese | One Small Bite | 5 | You take a bite of the moon. Behind the horizon, two ears go up. | judged |
+| yellowrooms | aura | yellowrooms | Someone Else's Door | 3 | Three doors follow you. A duck opens them, one after the other. Sorry, wrong door. | judged |
+| yellowrooms | entrance | yellowrooms | The Other Door | 3 | Behind the first door is a duck. Behind the second door is the duck. You fall out of the third. | judged |
+| yellowrooms | awakening | yellowrooms | This Way Out | 5 | The lamps go out, one after the other. Something with horns comes round the corner. It squeaks. | judged |
 | - | entrance | anvil | Look Out | 3 | Something very heavy falls from the sky. It is made of foam. | judged |
 | - | entrance | cannon | Dramatic Pause | 4 | Three, two, one, pff. Wait for it. | judged |
 | - | entrance | letter | Special Delivery | 3 | Sent by air, stamped too hard, and you were inside. | judged |

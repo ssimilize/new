@@ -46,6 +46,11 @@ return {
 		"chickfluff",
 		"patchlocks",
 		"bluestreak",
+		"cratermop",
+		"saltcurls",
+		"tinmop",
+		"marblecurls",
+		"rosecoil",
 	},
 	top = {
 		"nova",
@@ -65,6 +70,8 @@ return {
 		"hatchlingtee",
 		"marchjacket",
 		"zipgrin",
+		"ruffleroyal",
+		"twoslice",
 	},
 	bottom = {
 		"drift",
@@ -84,6 +91,8 @@ return {
 		"eggshorts",
 		"paradetin",
 		"swappedlegs",
+		"crumbtray",
+		"petticoat",
 	},
 	shoes = {
 		"strider",
@@ -103,6 +112,8 @@ return {
 		"chickfeet",
 		"crossstitch",
 		"tinsoldiers",
+		"rubberfeet",
+		"sparklesteps",
 	},
 	gloves = {
 		"spark",
@@ -114,8 +125,10 @@ return {
 		"paddedpaws",
 		"cuddlemitts",
 		"drumrollcuffs",
+		"hotmitts",
+		"encoregloves",
 	},
-	neck = { "comettail" },
+	neck = { "comettail", "chandelier" },
 	hat = {
 		"onair",
 		"purrphones",
@@ -182,6 +195,8 @@ return {
 		"patchsails",
 		"plushbats",
 		"fullywound",
+		"butterside",
+		"peacockfan",
 	},
 	tail = {
 		"plug",
@@ -360,6 +375,7 @@ return {
 		"windup",
 		"toasted",
 		"firstcheese",
+		"yellowrooms",
 	},
 	trail = {
 		"pencil",
@@ -438,6 +454,7 @@ return {
 		"windup",
 		"toasted",
 		"firstcheese",
+		"yellowrooms",
 	},
 	awakening = {
 		"starstorm",
@@ -459,6 +476,7 @@ return {
 		"windup",
 		"toasted",
 		"firstcheese",
+		"yellowrooms",
 	},
 	pose = {
 		"star",

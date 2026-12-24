@@ -231,6 +231,13 @@ return {
 		["One Small Bite"] = "Un pequeño mordisco",
 		["ONE SMALL BITE"] = "UN PEQUEÑO MORDISCO",
 		["You take a bite of the moon. Behind the horizon, two ears go up."] = "Le das un mordisco a la luna. Detrás del horizonte se levantan dos orejas.",
+		["Someone Else's Door"] = "La puerta de otro",
+		["Three doors follow you. A duck opens them, one after the other. Sorry, wrong door."] = "Tres puertas te siguen. Un pato las abre, una tras otra. Perdón, puerta equivocada.",
+		["The Other Door"] = "La otra puerta",
+		["Behind the first door is a duck. Behind the second door is the duck. You fall out of the third."] = "Tras la primera puerta hay un pato. Tras la segunda está el pato. Tú te caes de la tercera.",
+		["This Way Out"] = "Salida por aquí",
+		["THIS WAY OUT"] = "SALIDA POR AQUÍ",
+		["The lamps go out, one after the other. Something with horns comes round the corner. It squeaks."] = "Las lámparas se apagan, una tras otra. Algo con cuernos dobla la esquina. Chirría.",
 	},
 	pt = {
 		-- surge
@@ -463,5 +470,12 @@ return {
 		["One Small Bite"] = "Uma pequena mordida",
 		["ONE SMALL BITE"] = "UMA PEQUENA MORDIDA",
 		["You take a bite of the moon. Behind the horizon, two ears go up."] = "Você dá uma mordida na lua. Atrás do horizonte, duas orelhas se levantam.",
+		["Someone Else's Door"] = "A porta de outro alguém",
+		["Three doors follow you. A duck opens them, one after the other. Sorry, wrong door."] = "Três portas seguem você. Um pato abre uma depois da outra. Desculpe, porta errada.",
+		["The Other Door"] = "A outra porta",
+		["Behind the first door is a duck. Behind the second door is the duck. You fall out of the third."] = "Atrás da primeira porta há um pato. Atrás da segunda está o pato. Você cai da terceira.",
+		["This Way Out"] = "Saída por aqui",
+		["THIS WAY OUT"] = "SAÍDA POR AQUI",
+		["The lamps go out, one after the other. Something with horns comes round the corner. It squeaks."] = "As lâmpadas se apagam, uma depois da outra. Algo com chifres dobra a esquina. E range.",
 	},
 }
