@@ -1870,6 +1870,603 @@
       "at": "2026-12-24T21:18Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D105",
+      "question": "How is the first cap of a real day counted?",
+      "choice": "It is the next sunrise's, brought forward, not one more",
+      "why": "The lead, NUMBERS 21.1",
+      "pillar": "kind",
+      "options": [],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D106",
+      "question": "How long does a guest stay in a land?",
+      "choice": "Three days, then it walks on and is made of the next land's stuff; six of eighteen move every morning",
+      "why": "The lead, NUMBERS 21.4; built (content/Calendar.luau)",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "the week-long stay in older texts",
+      "q": [],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D107",
+      "question": "Which is the thirtieth way, and how do the eleven late ways appear?",
+      "choice": "The cloud with two ears; ways 8, 9, 10, 14, 16, 17, 20, 21, 28, 29 and 30 are also rows of the sleepers, 62 in all",
+      "why": "The lead today, WAYS.md 5 and 30",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "the second half of D103: thirty ways count, only the star child is parked",
+      "q": [],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D108",
+      "question": "How many hearts does a land's own Hill ask for?",
+      "choice": "Ten of eleven, in every land, Bolster too",
+      "why": "The lead, DAY2.md; built (hills CHORD). Simulated: the own hill moves from hour 3.8 to about 6, inside the core's hour 5 to 7",
+      "pillar": "who",
+      "options": [
+        "6 rising to 10",
+        "10 everywhere"
+      ],
+      "kills": "the hour of the own hill in D75: about hour 6",
+      "q": [],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D109",
+      "question": "What does a Hill have that no raid has?",
+      "choice": "All four sizes are needed at the same moment, the kitten in its ear as much as the hill on its back; its Big is shared out and given back, and it lies down as a new path",
+      "why": "Built like that; it is the size question for twenty people at once",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q53"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D110",
+      "question": "Which activities may have no size question?",
+      "choice": "None that keeps the hands longer than twenty seconds; tailor, press, hem and the giant's step are one tap and give no light, heart or win",
+      "why": "Pillar who forbids islands; a tap is not an activity",
+      "pillar": "who",
+      "options": [
+        "cut the shops",
+        "give each a size puzzle",
+        "one tap and no power"
+      ],
+      "kills": "",
+      "q": [
+        "Q55"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D111",
+      "question": "Which body picks up crumbs best?",
+      "choice": "Horse and hill find about the same a minute; a kitten finds one unit, always of the stuff she has least of",
+      "why": "Many or missing is a choice, more or less is none",
+      "pillar": "who",
+      "options": [
+        "all equal",
+        "the bigger the more",
+        "the body decides which"
+      ],
+      "kills": "",
+      "q": [
+        "Q56"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D112",
+      "question": "When does another player first change what I can do?",
+      "choice": "Minute 13 to 19 of the first evening: touch noses with the nearest rider, or with the first one at Toon's camp fire when nobody is there: one light more for 90 seconds",
+      "why": "Uses the noses and the camp that are built; no waiting for people",
+      "pillar": "kind",
+      "options": [
+        "the gong at 19:30",
+        "noses with a player only",
+        "noses with a player or a rider at the fire"
+      ],
+      "kills": "",
+      "q": [
+        "Q64"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D113",
+      "question": "What goes only with a real friend?",
+      "choice": "Ranches side by side, joining a fight without the raised paw, a friend's dream or night from the first day, the twin egg, a friend's flag beside mine",
+      "why": "All of it exists; nobody is paid for inviting",
+      "pillar": "kind",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q67"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D114",
+      "question": "How does each shared event run with one, three and many?",
+      "choice": "set_crowd: ten events, each starts with one, pays the same and never waits",
+      "why": "No waiting; the folk fill up",
+      "pillar": "kind",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q68"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D115",
+      "question": "Is the owner of a camp team told that I met it?",
+      "choice": "No. The owner hears nothing, no name or id is kept; others see the scarf",
+      "why": "A child must not learn that it lost while away; folk is built like this",
+      "pillar": "kind",
+      "options": [
+        "tell her",
+        "tell her only of wins",
+        "tell nothing"
+      ],
+      "kills": "the sentence in NUMBERS 13.5 and DESIGN.md",
+      "q": [
+        "Q70"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D116",
+      "question": "What does the thumb touch to put a house down, and to choose whom to ride?",
+      "choice": "House button beside the map, tap the card, it lands before you, slide it; hold any flag top left, album, Ride. All inputs stand in the verbs (field also) and in the beat work",
+      "why": "HANDS.md already says it",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q72",
+        "Q74"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D117",
+      "question": "What does the hand do at the mill the first time?",
+      "choice": "Ride the budling there, tap the prompt, both blow; the first small work hangs on the line after 20 seconds, walk past to take it; an empty crate only means the worker picks for itself, twice as long",
+      "why": "Built (work: SOON = 20)",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q73"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D118",
+      "question": "Is the brick row part of the first evening, and who pays the third brick?",
+      "choice": "Yes, minute 11: tap the present, tap the first brick; the third is slid up with her own three lights for 90 seconds, never the lamb's cottage; the fourth waits for the borrowed hill at minute 32",
+      "why": "Built (four bricks at 0, 2, 8 and 28 studs); nothing is taken from anybody",
+      "pillar": "kind",
+      "options": [
+        "the cottage pays",
+        "her own lights",
+        "the brick is free"
+      ],
+      "kills": "",
+      "q": [
+        "Q75"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D119",
+      "question": "When does the giant ask for step 2, and how is it paid?",
+      "choice": "A prompt over his eye beside the gate, first after her first Hollow, minute 36; one tap; the lid stays shut until 43:00",
+      "why": "Else the eye opens before its moment",
+      "pillar": "body",
+      "options": [
+        "as soon as she can pay",
+        "after the Hollow",
+        "on day 2"
+      ],
+      "kills": "",
+      "q": [
+        "Q77"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D120",
+      "question": "Who is awake at every hour of the first evening?",
+      "choice": "By day staticats, by night inklets on Washing Street, before dawn yetikits and mossbuns, all within 350 studs",
+      "why": "The hours of the herds as they are built",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q79"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D121",
+      "question": "What happens between the gong at 19:30 and the first itch?",
+      "choice": "There is no gap: itches begin 14 seconds after the gong, the ride takes 16 to 22; ears prick a minute before",
+      "why": "Built (hills WAKE = 14); toon.md's 20:30 is old",
+      "pillar": "body",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q80"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D122",
+      "question": "What are the first ten ways, step by step?",
+      "choice": "1, 7, 2, 13, 18, 5, 23, 12, 26, 10, each with the steps of the thumb in set_ways (hands), no step over 20 seconds",
+      "why": "WAYS.md 2 to 4",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q84"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D123",
+      "question": "What are the first hundred hours of stars for?",
+      "choice": "Workplaces 100 to 600, copies 40, a garment a week 1,000 from day one, steps 300, 900, 2,000 and up; the step comes first",
+      "why": "One order a child sees: he below, then the house, then the wardrobe",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q86"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D124",
+      "question": "What does an egg or a treat cost that is worth a thought?",
+      "choice": "The one bed of the day and the lights of its sitter; the units only while a step waits. Treats work from the first one on",
+      "why": "A bed is a size question, 40 units are none",
+      "pillar": "who",
+      "options": [
+        "dearer eggs",
+        "fewer beds",
+        "the sitter's lights"
+      ],
+      "kills": "",
+      "q": [
+        "Q89"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D125",
+      "question": "How does a guest's piece reach the bag?",
+      "choice": "At the first holding in its three days it hangs over the guest's head for 4 seconds and flies into the bag; the card lies first on the shelf",
+      "why": "Seen on the body, no window",
+      "pillar": "body",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q90"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D126",
+      "question": "How far is the next thing, and when is a gong told?",
+      "choice": "Never more than 350 studs, six seconds as a horse; the gong 60 to 65 seconds before, by ears, stone and pillar",
+      "why": "As built",
+      "pillar": "body",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q91"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D127",
+      "question": "What is the evening of somebody who has sewn what is open?",
+      "choice": "Written out minute by minute for day 40 and day 130 in the endgame: a place under a law, a gong, a person, a dream, home. No giant to the stars in the first release",
+      "why": "Built from what exists; each step says what is new to the hands",
+      "pillar": "who",
+      "options": [
+        "one more prestige",
+        "more numbers",
+        "known places under new laws"
+      ],
+      "kills": "",
+      "q": [
+        "Q99"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D128",
+      "question": "Why ride to the fifteenth gong?",
+      "choice": "It is the clock of the laws: for four minutes its weather is a law, and its pillar wears that colour a minute before",
+      "why": "No new reward, a reason that changes every time",
+      "pillar": "who",
+      "options": [
+        "more stars",
+        "rare drops",
+        "the law"
+      ],
+      "kills": "",
+      "q": [
+        "Q107"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D129",
+      "question": "Which late goals ask for skill?",
+      "choice": "Those that are worn: scarf, third flag, fourth flag, belt under twelve rules, a night with three traits, floor 28 and deeper; patches and pieces are colour",
+      "why": "Seen on the body, not in a counter",
+      "pillar": "body",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q116"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D130",
+      "question": "What does a veteran get from a newcomer?",
+      "choice": "A picture of both on both walls when her lights make the newcomer's first hill, once for each person",
+      "why": "She gets something she cannot make alone; it pays nothing, so nobody hunts newcomers",
+      "pillar": "kind",
+      "options": [
+        "stars",
+        "a title",
+        "a picture"
+      ],
+      "kills": "",
+      "q": [
+        "Q120"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D131",
+      "question": "What happens after day 126?",
+      "choice": "A written month: Moon with three Baron evenings, Great Cup every 42 days (next final day 161), a rule every Saturday, a season each quarter, a patch each month",
+      "why": "All of it is dated content",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q122"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D132",
+      "question": "What gets harder below floor 28?",
+      "choice": "Troubles stay four; from floor 37 on the lights shrink: a stretch begins with 8, from 46 with 4, from 55 with 3, from 64 with 1. The dream of the week gives a lamp, no thing",
+      "why": "Five troubles nobody can read, fewer lights everybody can",
+      "pillar": "who",
+      "options": [
+        "a fifth trouble",
+        "shorter floors",
+        "fewer lights"
+      ],
+      "kills": "the weekly dream thing of NUMBERS 13.9",
+      "q": [
+        "Q123"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D133",
+      "question": "What does mastery mean with friends and nests?",
+      "choice": "They are the calm side; their scale is hearts in one fight, and three wishes plus the chosen weather in one carry. Doing it badly costs a meeting, never a friend",
+      "why": "Not everything must be able to fail",
+      "pillar": "kind",
+      "options": [
+        "make them fail",
+        "drop mastery",
+        "a scale without loss"
+      ],
+      "kills": "",
+      "q": [
+        "Q124"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D134",
+      "question": "Where do stars go when the home waits or is finished?",
+      "choice": "Press 30 stones of 300, hem 40 stitches of 500 a day (20,000, more than the 13,800 of the busiest), a garment a week, copies; after the last land the same cloth is the great patch",
+      "why": "Press and hem are in the code by now",
+      "pillar": "toybox",
+      "options": [
+        "a new purse",
+        "dearer steps",
+        "press, hem and patch"
+      ],
+      "kills": "",
+      "q": [
+        "Q126"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D135",
+      "question": "What happens to a full counter?",
+      "choice": "It is no longer shown, or it becomes a stitch: hearts of a family that came, albums of 36, treats, eggs, dew, jars; coats are pages, no purse",
+      "why": "Nothing is lost and nothing piles up",
+      "pillar": "kind",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q127"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D136",
+      "question": "What does the cap do when no sleeper is left?",
+      "choice": "It hangs over a known place under a law never played there: 8 kinds of place x 8 laws = 64 fourth flags",
+      "why": "The same places, another right body",
+      "pillar": "who",
+      "options": [
+        "the cap stops",
+        "sleepers repeat",
+        "known places under a law"
+      ],
+      "kills": "",
+      "q": [
+        "Q128"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D137",
+      "question": "What do the shops cost?",
+      "choice": "Nothing to open; goods 20, 60, 150 or 400 stars by the size of the house tonight, from day 77; the lands' tailor 1,000 for one garment a week from day one",
+      "why": "One table; size decides even here",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q134"
+      ],
+      "at": "2026-12-24T22:34Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D138",
+      "question": "Eighteen guests who move every three days: do they pull her away from her land?",
+      "choice": "The light on her shoulder shows the land's next heart first; a guest once a day, a second one only after a heart was sewn that day. She may still walk to any of them",
+      "why": "Simulated: without it a quarter of an hour a day never wakes a Hill in 44 days, 209 of 660 minutes go to guests; with it the first Hill comes at 3.6 h, day 15 (day 30 in round eleven)",
+      "pillar": "who",
+      "options": [
+        "fewer guests",
+        "guests give less",
+        "the light shows the heart first"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-24T22:38Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D139",
+      "question": "How many weather flags are there?",
+      "choice": "Each of the 45 places with a clock or a score, five in each land, takes one for each of the eight laws that change it: 360, one a cap; each new land brings forty",
+      "why": "Simulated: counted by kind (64) they were gone on day 57, long before day 130",
+      "pillar": "who",
+      "options": [
+        "64 by kind",
+        "360 by place",
+        "no end"
+      ],
+      "kills": "the count of 64 in D136",
+      "q": [],
+      "at": "2026-12-24T22:44Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D140",
+      "question": "Which cap flies first when something opens by the calendar?",
+      "choice": "The dated one: night on day 14, dusk giant day 28, dream day 35, cup day 56 go before all older sleepers on their day",
+      "why": "Simulated: as built, strictly in the order of the rows, the regular player met Suction Night weeks after it had opened",
+      "pillar": "toybox",
+      "options": [
+        "row order",
+        "dated rows first"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-24T22:54Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }

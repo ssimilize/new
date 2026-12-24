@@ -17,7 +17,12 @@
       ],
       "fail": "The silhouette is grey when lights are missing, the thumb buzzes and the lights that are missing glow where they are now. It costs nothing.",
       "frequency": "6 to 10 times a minute in the first hour, 10 to 20 later.",
-      "system": "big"
+      "system": "big",
+      "also": [
+        "Ride another of your three: tap the first flag top left or hold any of the flags, then Ride in the album (PC: T, pad: D-pad left). Not in the air.",
+        "Set one of the two others down: tap its flag, the second or third top left (PC and pad: the mouse or Roblox's own selection until keys are there). It stays where you stand. Tap the same flag again: a whistle, and it comes back with its lights.",
+        "At home, with the hammer out: tap a thing, then one of four size pictures; that is the same as sliding it."
+      ]
     },
     {
       "id": "pour",
@@ -36,7 +41,14 @@
       ],
       "fail": "Too little free: the lights return with a sad note. Somebody stands on it or has just changed it: it shakes its head. Nothing is lost.",
       "frequency": "4 times a minute in the first hour, 6 when building, 1 when racing.",
-      "system": "big"
+      "system": "big",
+      "also": [
+        "Out of the bag onto the ranch (minute 10:00): stand on your ranch, tap the house button beside the map, tap a card on the shelf. The thing lands in front of you, its door towards you, and can be slid at once. Drag it to move it, tap it again to turn it, drag it to the bottom edge to pocket it again.",
+        "Show somebody its work (minute 11:30): ride it to the workplace, tap the round prompt over the place (PC: E, pad: Y). Both do it once, it nods and goes on without you.",
+        "Take what is finished: no button, walk past the table or the washing line.",
+        "Pay the giant's next step: the prompt with the house over his eye beside the gate. It is only there when you can pay.",
+        "Knock a thing over or let it play: tap it (a brick, a drum, a bell)."
+      ]
     },
     {
       "id": "clash",
@@ -74,7 +86,10 @@
       ],
       "fail": "The wrong touch makes it look away; keep still for a second and it turns back. It never leaves in anger. Without the right touch it still gives one heart if you give its Big back.",
       "frequency": "After each won fight: 25 times a day at first, 10 later, 3 to 8 seconds.",
-      "system": "friends"
+      "system": "friends",
+      "also": [
+        "A treat: a picture of food lies between the hand and the heart, only when you have this family's favourite and it has never had it. Tap it: one heart more. From the first treat on (minute 28)."
+      ]
     },
     {
       "id": "cast",

@@ -11,7 +11,7 @@
   "places": "home + 2 + step(home >= 9)",
   "homebig": "1 + family + under + 2*(home + 1) + max(0, sources - 9)",
   "hour": "floor(t/3600)",
-  "waysopen": "min(1 + step(t >= 900) + step(t >= 1170), 3) + 2*min(5, hour) + max(0, min(15, hour - 5)) + step(hour >= 8) + step(hour >= 60)",
+  "waysopen": "1 + step(t >= 900) + step(t >= 1170) + 2*step(hour >= 1) + step(hour >= 2) + 2*step(hour >= 3) + 2*step(hour >= 4) + step(hour >= 7) + step(hour >= 8) + step(hour >= 8)*mama_hill + step(hour >= 9) + step(hour >= 10) + step(hour >= 11) + step(hour >= 13) + step(hour >= 16) + dreams_open",
   "depth": "total_floors",
   "dreamfloors": "3 + 2*step(depth >= 6)",
   "week": "floor((day - 1)/7)",
@@ -42,7 +42,7 @@
   "draws": "clamp(night - 4, 0, 10) + 2*clamp(night - 14, 0, 35) + 3*max(0, night - 49)",
   "nightpace": "1 + min(20, belltime/1800) + 0.8*max(0, belltime/3600 - 10)",
   "others": "step(home >= 2) + step(home >= 6) + step(home >= 8) + step(book >= 24.9) + step(book >= 49.9) + step(book >= 74.9) + step(champs >= 9) + step(champs >= 18) + step(champs >= 27)",
-  "need": "min(10, 6 + light)",
+  "need": "10",
   "famh": "0.25*min(4, max(families + 1 - 4*landdone, 4*(families + 1)/36))",
   "ready": "step(lh + famh + waiting_hearts >= need - 0.1)",
   "pages": "(27 + open)*open",
@@ -52,7 +52,7 @@
   "wildfam": "3*lands + lands*max(borrowed_hill, step(big >= 8))",
   "waiting_hearts": "0",
   "belltime": "t*max(0, day - 1 + late - 14*calendar)/max(1, day - 1)",
-  "guestleft": "guestsout + guestsout/7*max(0, day - 1) - guestheld - guestgone",
+  "guestleft": "guestsout + guestsout/3*max(0, day - 1) - guestheld - guestgone",
   "today": "1 + (t - daystart)/1440",
   "gongsky": "floor(9*(1 - (8/9)**n_hill) + 0.5)",
   "skies": "max(find, gongsky)",
@@ -64,14 +64,17 @@
   "hemfree": "min(40, floor(max(0, stars - stepstars)/500))",
   "hemlights": "stitches",
   "rise": "floor(t/1440) + day - 1",
-  "nextcap": "min((1 if n_c_race < 0.5 else 99), (2 if n_c_herd < 0.5 and big >= 3 - 0.02 else 99), (3 if n_c_stalk < 0.5 and not (n_owngame > 0.01) else 99), (4 if n_c_seesaw < 0.5 and big >= 3 - 0.02 else 99), (5 if n_c_cord < 0.5 else 99), (6 if n_c_pearls < 0.5 else 99), (7 if n_c_trail < 0.5 else 99), (8 if n_c_camp < 0.5 and (family + under) >= 2 - 0.02 and not (n_rival > 0.01) else 99), (9 if n_c_bath < 0.5 and not (bath) else 99), (10 if n_c_sumo < 0.5 and big >= 3 - 0.02 else 99), (11 if n_c_duet < 0.5 and (family + under) >= 2 - 0.02 and not (duets) else 99), (12 if n_c_hide < 0.5 and not (n_hide > 0.01) else 99), (13 if n_c_pair < 0.5 and (family + under) >= 3 - 0.02 and not (total_egg >= 0.9) else 99), (14 if n_c_hiccups < 0.5 and big >= 3 - 0.02 else 99), (15 if n_c_picnic < 0.5 else 99), (16 if n_c_bedtime < 0.5 and big >= 3 - 0.02 else 99), (17 if n_c_wish < 0.5 and (home + 1) >= 2 - 0.02 else 99), (18 if n_c_dash < 0.5 else 99), (19 if n_c_flower < 0.5 else 99), (20 if n_c_lining < 0.5 else 99), (21 if n_c_wonder < 0.5 and not (n_wonder > 0.01) else 99), (22 if n_c_tug < 0.5 and big >= 3 - 0.02 else 99), (23 if n_c_seek < 0.5 else 99), (24 if n_c_rope < 0.5 and big >= 3 - 0.02 else 99), (25 if n_c_row < 0.5 and (home + 1) >= 3 - 0.02 else 99), (26 if n_c_rival < 0.5 and (family + under) >= 3 - 0.02 else 99), (27 if n_c_float < 0.5 else 99), (28 if n_c_lamps < 0.5 else 99), (29 if n_c_pond < 0.5 and big >= 3 - 0.02 else 99), (30 if n_c_stowaway < 0.5 else 99), (31 if n_c_boats < 0.5 else 99), (32 if n_c_bubble < 0.5 else 99), (33 if n_c_carried < 0.5 else 99), (34 if n_c_dusk < 0.5 and big >= 3 - 0.02 and not (n_dusk > 0.01) and day - 1 + late >= 28*calendar else 99), (35 if n_c_bell < 0.5 and big >= 3 - 0.02 else 99), (36 if n_c_wash < 0.5 else 99), (37 if n_c_shot < 0.5 else 99), (38 if n_c_toe < 0.5 else 99), (39 if n_c_dents < 0.5 and big >= 4 - 0.02 and (family + under) >= 3 - 0.02 else 99), (40 if n_c_hollow < 0.5 and not (n_hill > 0.01) else 99), (41 if n_c_cloud < 0.5 and big >= 8 - 0.02 and not (n_cloud > 0.01) else 99), (42 if n_c_law < 0.5 and big >= 8 - 0.02 and not (law >= 0.9) else 99), (43 if n_c_visit < 0.5 else 99), (44 if n_c_party < 0.5 else 99), (45 if n_c_swap < 0.5 and (family + under) >= 4 - 0.02 else 99), (46 if n_c_night < 0.5 and (home + 1) >= 3 - 0.02 and not (night >= 0.9) and home >= 2 and eye and day - 1 + late >= 14*calendar else 99), (47 if n_c_dream < 0.5 and not (n_dream > 0.01) and dreams_open else 99), (48 if n_c_cup < 0.5 and (family + under) >= 3 - 0.02 and not (n_cup > 0.01 or n_cup_round > 0.01) and small_cup else 99), (49 if n_c_fires < 0.5 and (family + under) >= 3 - 0.02 and not (n_fires > 0.01) else 99), 99)",
+  "nextcap": "min((1 if n_c_race < 0.5 else 99), (2 if n_c_herd < 0.5 and big >= 3 - 0.02 else 99), (3 if n_c_stalk < 0.5 and not (n_owngame > 0.01) else 99), (4 if n_c_seesaw < 0.5 and big >= 3 - 0.02 else 99), (5 if n_c_cord < 0.5 else 99), (6 if n_c_pearls < 0.5 else 99), (7 if n_c_trail < 0.5 else 99), (8 if n_c_camp < 0.5 and (family + under) >= 2 - 0.02 and not (n_rival > 0.01) else 99), (9 if n_c_bath < 0.5 and not (bath) else 99), (10 if n_c_sumo < 0.5 and big >= 3 - 0.02 else 99), (11 if n_c_duet < 0.5 and (family + under) >= 2 - 0.02 and not (duets) else 99), (12 if n_c_hide < 0.5 and not (n_hide > 0.01) else 99), (13 if n_c_pair < 0.5 and (family + under) >= 3 - 0.02 and not (total_egg >= 0.9) else 99), (14 if n_c_hiccups < 0.5 and big >= 3 - 0.02 else 99), (15 if n_c_picnic < 0.5 else 99), (16 if n_c_bedtime < 0.5 and big >= 3 - 0.02 else 99), (17 if n_c_wish < 0.5 and (home + 1) >= 2 - 0.02 else 99), (18 if n_c_dash < 0.5 else 99), (19 if n_c_flower < 0.5 else 99), (20 if n_c_lining < 0.5 else 99), (21 if n_c_wonder < 0.5 and not (n_wonder > 0.01) else 99), (22 if n_c_tug < 0.5 and big >= 3 - 0.02 else 99), (23 if n_c_seek < 0.5 else 99), (24 if n_c_rope < 0.5 and big >= 3 - 0.02 else 99), (25 if n_c_row < 0.5 and (home + 1) >= 3 - 0.02 else 99), (26 if n_c_rival < 0.5 and (family + under) >= 3 - 0.02 else 99), (27 if n_c_float < 0.5 else 99), (28 if n_c_lamps < 0.5 else 99), (29 if n_c_pond < 0.5 and big >= 3 - 0.02 else 99), (30 if n_c_stowaway < 0.5 else 99), (31 if n_c_boats < 0.5 else 99), (32 if n_c_bubble < 0.5 else 99), (33 if n_c_carried < 0.5 else 99), (-66 if n_c_dusk < 0.5 and big >= 3 - 0.02 and not (n_dusk > 0.01) and day - 1 + late >= 28*calendar else 99), (35 if n_c_bell < 0.5 and big >= 3 - 0.02 else 99), (36 if n_c_wash < 0.5 else 99), (37 if n_c_shot < 0.5 else 99), (38 if n_c_toe < 0.5 else 99), (39 if n_c_dents < 0.5 and big >= 4 - 0.02 and (family + under) >= 3 - 0.02 else 99), (40 if n_c_hollow < 0.5 and not (n_hill > 0.01) else 99), (41 if n_c_cloud < 0.5 and big >= 8 - 0.02 and not (n_cloud > 0.01) else 99), (42 if n_c_law < 0.5 and big >= 8 - 0.02 and not (law >= 0.9) else 99), (43 if n_c_visit < 0.5 else 99), (44 if n_c_party < 0.5 else 99), (45 if n_c_swap < 0.5 and (family + under) >= 4 - 0.02 else 99), (-54 if n_c_night < 0.5 and (home + 1) >= 3 - 0.02 and not (night >= 0.9) and home >= 2 and eye and day - 1 + late >= 14*calendar else 99), (-53 if n_c_dream < 0.5 and not (n_dream > 0.01) and dreams_open else 99), (-52 if n_c_cup < 0.5 and (family + under) >= 3 - 0.02 and not (n_cup > 0.01 or n_cup_round > 0.01) and small_cup else 99), (49 if n_c_fires < 0.5 and (family + under) >= 3 - 0.02 and not (n_fires > 0.01) else 99), (50 if n_c_zip < 0.5 and big >= 4 - 0.02 and (family + under) >= 2 - 0.02 else 99), (51 if n_c_mould < 0.5 and big >= 4 - 0.02 and (family + under) >= 2 - 0.02 else 99), (52 if n_c_w_braggart < 0.5 and hour >= 5 else 99), (53 if n_c_w_twin < 0.5 and hour >= 5 and family >= 3 - 0.02 else 99), (54 if n_c_w_note < 0.5 and hour >= 6 and home >= 1 else 99), (55 if n_c_w_ears < 0.5 and mama_hill else 99), (56 if n_c_w_shadow < 0.5 and hour >= 12 else 99), (57 if n_c_w_lamp < 0.5 and hour >= 14 and n_build >= 19 else 99), (58 if n_c_w_player < 0.5 and hour >= 15 else 99), (59 if n_c_w_yawn < 0.5 and hour >= 17 else 99), (60 if n_c_w_photo < 0.5 and hour >= 18 else 99), (61 if n_c_w_back < 0.5 and hour >= 19 else 99), (62 if n_c_w_swap < 0.5 and hour >= 20 and family >= 4 - 0.02 else 99), 99)",
   "due": "min(9, floor((day + 1)/2))",
-  "guestsout": "min(9, under)",
+  "guestsout": "min(9, under) + 9*step(t >= 780)",
   "unitneed": "0 if home > 8.5 else (20 if home < 1 else (60 if home < 2 else (120 if home < 3 else (200 if home < 4 else (325 if home < 5 else (480 if home < 6 else (700 if home < 7 else (1000 if home < 8 else 1530))))))))",
   "craterate": "0.5*(k_kitten + 2*k_horse + 5*k_house + 12*k_hill)",
   "hillsmet": "n_hill + n_call_hill + n_hill_again",
   "gongs": "max(0, floor((t - 1170)/1200) + 1)",
-  "flagplaces": "(step(n_c_race>=0.9) + step(n_c_herd>=0.9) + step(n_c_sumo>=0.9) + step(n_c_dash>=0.9) + step(n_c_trail>=0.9) + 1)*lands"
+  "flagplaces": "(step(n_c_race>=0.9) + step(n_c_herd>=0.9) + step(n_c_sumo>=0.9) + step(n_c_dash>=0.9) + step(n_c_trail>=0.9) + 1)*lands",
+  "capnow": "max(1, floor((t - daystart + 720)/1440))",
+  "guestfree": "1 if landdone > open - 0.01 or guestday < 0.5 + 2*max(0, bond - daybond) else 0",
+  "lawplaces": "5*lands*min(8, max(0, law))"
  },
  "resources": {
   "stars": {
@@ -129,9 +132,6 @@
    "start": 0,
    "cap": 82.5
   },
-  "eggcoat": {
-   "start": 0
-  },
   "sky": {
    "start": 0,
    "cap": 5
@@ -179,9 +179,6 @@
    "start": 0
   },
   "rivalwin": {
-   "start": 0
-  },
-  "comfort": {
    "start": 0
   },
   "dreamthing": {
@@ -237,12 +234,6 @@
   "hat": {
    "start": 0
   },
-  "dreamgift": {
-   "start": 0
-  },
-  "weekdream": {
-   "start": 0
-  },
   "rivalweek": {
    "start": 0
   },
@@ -272,9 +263,6 @@
   },
   "oldchamp": {
    "start": 0
-  },
-  "herefree": {
-   "start": 2.0
   },
   "guestheld": {
    "start": 0
@@ -435,12 +423,6 @@
   "stitches": {
    "start": 0
   },
-  "risemark": {
-   "start": 0
-  },
-  "hung": {
-   "start": 0
-  },
   "l_race": {
    "start": 0
   },
@@ -505,6 +487,18 @@
   },
   "homeseen": {
    "start": 0
+  },
+  "capday": {
+   "start": 0
+  },
+  "guestday": {
+   "start": 0
+  },
+  "daybond": {
+   "start": 0
+  },
+  "lawtry": {
+   "start": 0
   }
  },
  "actions": [
@@ -565,12 +559,12 @@
    "costs": {
     "treats": 2
    },
-   "requires": "home >= 2"
+   "requires": "family >= 1 and t >= 780 and treats >= 1.98"
   },
   {
    "id": "guest",
    "system": "ring",
-   "label": "A guest of the week: win, hold, a page",
+   "label": "A guest: win, hold, a page",
    "kind": "active",
    "seconds": 90,
    "yields": {
@@ -581,24 +575,10 @@
     "warm": "hasegg*(1.500 + 0.42) + 4*hasegg*step(dw_ring < 0.98)",
     "guestpiece": 1,
     "guestheld": 1,
-    "dw_ring": 1
+    "dw_ring": 1,
+    "guestday": 1
    },
-   "requires": "family >= 1 and t >= 780 and guestleft >= 0.9"
-  },
-  {
-   "id": "invited",
-   "system": "ring",
-   "label": "The guest you invited with a full chapter",
-   "kind": "active",
-   "seconds": 90,
-   "yields": {
-    "stars": 50,
-    "foreign": "min(1, missing/10)",
-    "memories": "0.6*fresh*step(n_invited*0.6 < 1*book)",
-    "egg": "0.2000*fresh*step(n_invited*0.6 < 1*book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(1.500 + 0.42)"
-   },
-   "requires": "0 >= 1"
+   "requires": "family >= 1 and t >= 780 and guestleft >= 0.9 and guestfree >= 1"
   },
   {
    "id": "rival",
@@ -989,7 +969,7 @@
     "memories": "2*fresh*step(n_wonder*2 < 2*book)",
     "egg": "0.6667*fresh*step(n_wonder*2 < 2*book)*step(family >= 2 and t >= 2160)"
    },
-   "requires": "family >= 2 and t >= 3120 and wonderused < 1 and day - 1 + late >= 98*calendar"
+   "requires": "family >= 2 and t >= 3120 and wonderused < 1 and n_wonder < lands*(1 + week) - 0.02"
   },
   {
    "id": "dusk",
@@ -1063,7 +1043,6 @@
    "seconds": 40,
    "yields": {
     "stars": 45,
-    "comfort": 1,
     "memories": "0.5*fresh*step(n_build*0.5 < 1*book)",
     "egg": "0.1667*fresh*step(n_build*0.5 < 1*book)*step(family >= 2 and t >= 2160)"
    },
@@ -1128,20 +1107,6 @@
    "requires": "big >= 4 and egg >= 0.05 and n_wish < 3*(1 + floor(opened))"
   },
   {
-   "id": "weather",
-   "system": "nests",
-   "label": "Carry the egg through a great weather",
-   "kind": "active",
-   "seconds": 130,
-   "yields": {
-    "sky": 1,
-    "memories": "0.3*fresh*step(n_weather*0.3 < 1*book)",
-    "egg": "0.1000*fresh*step(n_weather*0.3 < 1*book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(2.167)"
-   },
-   "requires": "0 >= 1"
-  },
-  {
    "id": "carry_egg",
    "system": "nests",
    "label": "An egg opens: a page (a twentieth)",
@@ -1149,7 +1114,6 @@
    "seconds": 1.5,
    "yields": {
     "foreign": "0.05*newpage",
-    "eggcoat": "0.05*newpage",
     "stars": 0.5
    },
    "costs": {
@@ -1159,23 +1123,6 @@
    "requires": "big >= 4 and reach >= 0.5"
   },
   {
-   "id": "carry_look",
-   "system": "nests",
-   "label": "An egg opens in a great weather: a patch (a twentieth)",
-   "kind": "active",
-   "seconds": 1.5,
-   "yields": {
-    "eggcoat": 0.05,
-    "stars": 0.5
-   },
-   "costs": {
-    "egg": 0.05,
-    "warm": "0.05*eggmin",
-    "sky": 0.05
-   },
-   "requires": "0 >= 1"
-  },
-  {
    "id": "lay_egg",
    "system": "nests",
    "label": "An egg into a bed of 40 units: a page (a twentieth)",
@@ -1183,7 +1130,6 @@
    "seconds": 2.25,
    "yields": {
     "foreign": "0.05*newpage",
-    "eggcoat": "0.05*newpage",
     "bedused": 0.05
    },
    "costs": {
@@ -1193,31 +1139,13 @@
    "requires": "big >= 4 and reach >= 0.5 and bedused < 1"
   },
   {
-   "id": "lay_look",
-   "system": "nests",
-   "label": "An egg into a bed, a jar of weather above it (a twentieth)",
-   "kind": "active",
-   "seconds": 2.25,
-   "yields": {
-    "eggcoat": 0.05,
-    "bedused": 0.05
-   },
-   "costs": {
-    "egg": 0.05,
-    "material": 2,
-    "sky": 0.05
-   },
-   "requires": "0 >= 1"
-  },
-  {
    "id": "born_own",
    "system": "nests",
    "label": "Somebody born in the land's own weather",
    "kind": "active",
    "seconds": 60,
    "yields": {
-    "bornown": 1,
-    "eggcoat": 1
+    "bornown": 1
    },
    "costs": {
     "egg": 1,
@@ -1243,8 +1171,6 @@
     "floors": "(dreamfloors - 1) * clamp(1.05 - depth/(14 + 0.6*min(grown, 60)), 0.08, 1)",
     "dreamused": 1,
     "egg": "1.3333*fresh*step(n_dream*4 < 3*book)*step(family >= 2 and t >= 2160)",
-    "dreamgift": "step(weekdream < 1)",
-    "weekdream": 1,
     "warm": "0 + 4*hasegg*step(dw_dream < 0.98)",
     "dw_dream": 1,
     "dreamfl": "dreamfloors",
@@ -1274,10 +1200,10 @@
    "seconds": 0.05,
    "yields": {
     "daymark": 1,
-    "herefree": 0.2857142857142857,
     "guestgone": "max(0, guestleft - guestsout)",
     "daystart": "t",
-    "needles": "step(needles < 2.5)"
+    "needles": "step(needles < 2.5)",
+    "daybond": "bond"
    },
    "requires": "t >= 31",
    "when": "day > daymark",
@@ -1315,7 +1241,10 @@
     "o_story",
     "o_press",
     "o_hem",
-    "o_nb"
+    "o_nb",
+    "capday",
+    "guestday",
+    "daybond"
    ]
   },
   {
@@ -1333,7 +1262,6 @@
    "when": "week >= weekmark",
    "resets": [
     "backused",
-    "weekdream",
     "rivalweek",
     "weekagain",
     "weekbase"
@@ -1505,28 +1433,6 @@
    }
   },
   {
-   "id": "guest_here",
-   "system": "ring",
-   "label": "a guest from the land you are sewing",
-   "kind": "active",
-   "seconds": 90,
-   "yields": {
-    "stars": 50,
-    "foreign": "min(1, missing/288)",
-    "memories": "0.6*fresh*step(n_guest_here*0.6 < 1*book)",
-    "egg": "0.2000*fresh*step(n_guest_here*0.6 < 1*book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(1.500 + 0.42) + 4*hasegg*step(dw_ring < 0.98)",
-    "guestpiece": 1,
-    "lh": "min(1, missing/288)*step(landdone < 8.5)",
-    "hearts": "min(1, missing/288)*step(landdone < 8.5)",
-    "dw_ring": 1
-   },
-   "requires": "0 >= 1",
-   "costs": {
-    "herefree": 1
-   }
-  },
-  {
    "id": "eye_opens",
    "system": "hills",
    "label": "the eye is open and the home has eight lights: he gets up with the next gong",
@@ -1650,7 +1556,7 @@
    "cost": {
     "stars": 1500
    },
-   "requires": "home >= 3 and home < 9 and o_press < 30-0.02 and material < unitneed and stars >= 1500 + homestars",
+   "requires": "home >= 2 and home < 9 and o_press < 30-0.02 and material < unitneed and stars >= 1500 + homestars",
    "yields": {
     "material": 15,
     "o_press": 5
@@ -1681,15 +1587,17 @@
    "label": "Cap: The dog you race around",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 0.5 and nextcap < 1.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 0.5 and nextcap < 1.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 0.5 and nextcap < 1.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 0.5 and nextcap < 1.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1698,15 +1606,17 @@
    "label": "Cap: The geese who want to cross",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 1.5 and nextcap < 2.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 1.5 and nextcap < 2.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 1.5 and nextcap < 2.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 1.5 and nextcap < 2.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1715,15 +1625,17 @@
    "label": "Cap: Who lives on top of the beanstalk",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 2.5 and nextcap < 3.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 2.5 and nextcap < 3.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 2.5 and nextcap < 3.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 2.5 and nextcap < 3.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1732,15 +1644,17 @@
    "label": "Cap: The plank between two lands",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 3.5 and nextcap < 4.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 3.5 and nextcap < 4.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 3.5 and nextcap < 4.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 3.5 and nextcap < 4.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1749,15 +1663,17 @@
    "label": "Cap: The cord in the grass",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 4.5 and nextcap < 5.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 4.5 and nextcap < 5.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 4.5 and nextcap < 5.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 4.5 and nextcap < 5.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1766,15 +1682,17 @@
    "label": "Cap: Sixteen pearls under the bell",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 5.5 and nextcap < 6.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 5.5 and nextcap < 6.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 5.5 and nextcap < 6.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 5.5 and nextcap < 6.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1783,15 +1701,17 @@
    "label": "Cap: The prints that lead nowhere",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 6.5 and nextcap < 7.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 6.5 and nextcap < 7.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 6.5 and nextcap < 7.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 6.5 and nextcap < 7.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1800,15 +1720,17 @@
    "label": "Cap: A stranger's fire",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 7.5 and nextcap < 8.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 7.5 and nextcap < 8.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 7.5 and nextcap < 8.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 7.5 and nextcap < 8.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1817,15 +1739,17 @@
    "label": "Cap: The bath that changes her",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 8.5 and nextcap < 9.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 8.5 and nextcap < 9.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 8.5 and nextcap < 9.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 8.5 and nextcap < 9.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1834,15 +1758,17 @@
    "label": "Cap: The buttered pancake",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 9.5 and nextcap < 10.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 9.5 and nextcap < 10.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 9.5 and nextcap < 10.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 9.5 and nextcap < 10.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1851,15 +1777,17 @@
    "label": "Cap: Two tricks at once",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 10.5 and nextcap < 11.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 10.5 and nextcap < 11.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 10.5 and nextcap < 11.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 10.5 and nextcap < 11.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1868,15 +1796,17 @@
    "label": "Cap: Somebody small wants to be found",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 11.5 and nextcap < 12.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 11.5 and nextcap < 12.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 11.5 and nextcap < 12.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 11.5 and nextcap < 12.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1885,15 +1815,17 @@
    "label": "Cap: Two who like each other",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 12.5 and nextcap < 13.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 12.5 and nextcap < 13.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 12.5 and nextcap < 13.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 12.5 and nextcap < 13.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1902,15 +1834,17 @@
    "label": "Cap: Somebody has the hiccups",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 13.5 and nextcap < 14.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 13.5 and nextcap < 14.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 13.5 and nextcap < 14.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 13.5 and nextcap < 14.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1919,15 +1853,17 @@
    "label": "Cap: Bugs at the picnic",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 14.5 and nextcap < 15.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 14.5 and nextcap < 15.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 14.5 and nextcap < 15.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 14.5 and nextcap < 15.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1936,15 +1872,17 @@
    "label": "Cap: Who sleeps in the middle of the road",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 15.5 and nextcap < 16.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 15.5 and nextcap < 16.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 15.5 and nextcap < 16.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 15.5 and nextcap < 16.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1953,15 +1891,17 @@
    "label": "Cap: Somebody at the fence",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 16.5 and nextcap < 17.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 16.5 and nextcap < 17.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 16.5 and nextcap < 17.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 16.5 and nextcap < 17.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1970,15 +1910,17 @@
    "label": "Cap: The sack that runs away",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 17.5 and nextcap < 18.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 17.5 and nextcap < 18.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 17.5 and nextcap < 18.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 17.5 and nextcap < 18.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -1987,15 +1929,17 @@
    "label": "Cap: The flower that shuts",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 18.5 and nextcap < 19.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 18.5 and nextcap < 19.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 18.5 and nextcap < 19.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 18.5 and nextcap < 19.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2004,15 +1948,17 @@
    "label": "Cap: Behind the lining",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 19.5 and nextcap < 20.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 19.5 and nextcap < 20.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 19.5 and nextcap < 20.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 19.5 and nextcap < 20.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2021,15 +1967,17 @@
    "label": "Cap: The wonder of the day",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 20.5 and nextcap < 21.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 20.5 and nextcap < 21.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 20.5 and nextcap < 21.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 20.5 and nextcap < 21.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2038,15 +1986,17 @@
    "label": "Cap: The sheep at the other end of the rope",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 21.5 and nextcap < 22.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 21.5 and nextcap < 22.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 21.5 and nextcap < 22.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 21.5 and nextcap < 22.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2055,15 +2005,17 @@
    "label": "Cap: One of these is not a sweet",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 22.5 and nextcap < 23.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 22.5 and nextcap < 23.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 22.5 and nextcap < 23.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 22.5 and nextcap < 23.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2072,15 +2024,17 @@
    "label": "Cap: The moles at the other end of the rope",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 23.5 and nextcap < 24.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 23.5 and nextcap < 24.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 23.5 and nextcap < 24.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 23.5 and nextcap < 24.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2089,15 +2043,17 @@
    "label": "Cap: The row that runs through the whole yard",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 24.5 and nextcap < 25.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 24.5 and nextcap < 25.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 24.5 and nextcap < 25.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 24.5 and nextcap < 25.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2106,15 +2062,17 @@
    "label": "Cap: Somebody who plays like you",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 25.5 and nextcap < 26.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 25.5 and nextcap < 26.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 25.5 and nextcap < 26.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 25.5 and nextcap < 26.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2123,15 +2081,17 @@
    "label": "Cap: The balloon post",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 26.5 and nextcap < 27.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 26.5 and nextcap < 27.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 26.5 and nextcap < 27.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 26.5 and nextcap < 27.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2140,15 +2100,17 @@
    "label": "Cap: The lamps that do not stay lit",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 27.5 and nextcap < 28.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 27.5 and nextcap < 28.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 27.5 and nextcap < 28.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 27.5 and nextcap < 28.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2157,15 +2119,17 @@
    "label": "Cap: The ground that remembers feet",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 28.5 and nextcap < 29.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 28.5 and nextcap < 29.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 28.5 and nextcap < 29.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 28.5 and nextcap < 29.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2174,15 +2138,17 @@
    "label": "Cap: Who travels in her fur",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 29.5 and nextcap < 30.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 29.5 and nextcap < 30.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 29.5 and nextcap < 30.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 29.5 and nextcap < 30.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2191,15 +2157,17 @@
    "label": "Cap: The rock that flips paper boats",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 30.5 and nextcap < 31.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 30.5 and nextcap < 31.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 30.5 and nextcap < 31.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 30.5 and nextcap < 31.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2208,15 +2176,17 @@
    "label": "Cap: The snore you can ride",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 31.5 and nextcap < 32.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 31.5 and nextcap < 32.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 31.5 and nextcap < 32.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 31.5 and nextcap < 32.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2225,15 +2195,17 @@
    "label": "Cap: The bear who hugs whoever sits still",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 32.5 and nextcap < 33.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 32.5 and nextcap < 33.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 32.5 and nextcap < 33.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 32.5 and nextcap < 33.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2242,15 +2214,17 @@
    "label": "Cap: The giant who wants to play",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 33.5 and nextcap < 34.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 33.5 and nextcap < 34.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > -66.5 and nextcap < -65.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > -66.5 and nextcap < -65.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2259,15 +2233,17 @@
    "label": "Cap: The bell nobody reaches",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 34.5 and nextcap < 35.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 34.5 and nextcap < 35.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 34.5 and nextcap < 35.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 34.5 and nextcap < 35.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2276,15 +2252,17 @@
    "label": "Cap: The washing machine with room for one",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 35.5 and nextcap < 36.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 35.5 and nextcap < 36.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 35.5 and nextcap < 36.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 35.5 and nextcap < 36.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2293,15 +2271,17 @@
    "label": "Cap: The hat cannon",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 36.5 and nextcap < 37.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 36.5 and nextcap < 37.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 36.5 and nextcap < 37.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 36.5 and nextcap < 37.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2310,15 +2290,17 @@
    "label": "Cap: The toe under the quilt",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 37.5 and nextcap < 38.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 37.5 and nextcap < 38.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 37.5 and nextcap < 38.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 37.5 and nextcap < 38.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2327,15 +2309,17 @@
    "label": "Cap: Four dents, four bodies",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 38.5 and nextcap < 39.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 38.5 and nextcap < 39.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 38.5 and nextcap < 39.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 38.5 and nextcap < 39.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2344,15 +2328,17 @@
    "label": "Cap: What lies inside a Hill",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 39.5 and nextcap < 40.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 39.5 and nextcap < 40.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 39.5 and nextcap < 40.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 39.5 and nextcap < 40.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2361,15 +2347,17 @@
    "label": "Cap: The cloud that is thirsty",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 40.5 and nextcap < 41.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 40.5 and nextcap < 41.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 40.5 and nextcap < 41.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 40.5 and nextcap < 41.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2378,15 +2366,17 @@
    "label": "Cap: A weather that is good for something",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 41.5 and nextcap < 42.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 41.5 and nextcap < 42.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 41.5 and nextcap < 42.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 41.5 and nextcap < 42.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2395,15 +2385,17 @@
    "label": "Cap: Somebody else's hill",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 42.5 and nextcap < 43.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 42.5 and nextcap < 43.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 42.5 and nextcap < 43.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 42.5 and nextcap < 43.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2412,15 +2404,17 @@
    "label": "Cap: A cake as large as a house",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 43.5 and nextcap < 44.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 43.5 and nextcap < 44.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 43.5 and nextcap < 44.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 43.5 and nextcap < 44.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2429,15 +2423,17 @@
    "label": "Cap: One of mine, one of yours",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 44.5 and nextcap < 45.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 44.5 and nextcap < 45.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 44.5 and nextcap < 45.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 44.5 and nextcap < 45.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2445,16 +2441,20 @@
    "system": "roam",
    "label": "Cap: The dinner bell",
    "kind": "active",
-   "seconds": 200,
-   "requires": "family >= 1 and nextcap > 45.5 and nextcap < 46.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 45.5 and nextcap < 46.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "seconds": 270,
+   "requires": "family >= 1 and nextcap > -54.5 and nextcap < -53.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > -54.5 and nextcap < -53.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1,
+    "nightwin": 1,
+    "nightused": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2463,15 +2463,17 @@
    "label": "Cap: What she dreams of",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 46.5 and nextcap < 47.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 46.5 and nextcap < 47.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > -53.5 and nextcap < -52.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > -53.5 and nextcap < -52.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2480,15 +2482,17 @@
    "label": "Cap: A ring of lanterns",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 47.5 and nextcap < 48.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 47.5 and nextcap < 48.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > -52.5 and nextcap < -51.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > -52.5 and nextcap < -51.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2497,15 +2501,17 @@
    "label": "Cap: From fire to fire",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and nextcap > 48.5 and nextcap < 49.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
-   "when": "nextcap > 48.5 and nextcap < 49.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "requires": "family >= 1 and nextcap > 48.5 and nextcap < 49.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 48.5 and nextcap < 49.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
    "resets": [
-    "risemark"
+    "capday"
    ],
    "yields": {
-    "risemark": "rise",
     "stars": 200,
-    "hung": 1
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
    }
   },
   {
@@ -2572,6 +2578,280 @@
     "nbwin": 1,
     "o_nb": 1
    }
+  },
+  {
+   "id": "c_zip",
+   "system": "roam",
+   "label": "Cap: The zip that needs two",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 49.5 and nextcap < 50.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 49.5 and nextcap < 50.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "resets": [
+    "capday"
+   ],
+   "yields": {
+    "stars": 200,
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
+   }
+  },
+  {
+   "id": "c_mould",
+   "system": "roam",
+   "label": "Cap: The mold that must stay flat",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 50.5 and nextcap < 51.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 50.5 and nextcap < 51.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "resets": [
+    "capday"
+   ],
+   "yields": {
+    "stars": 200,
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
+   }
+  },
+  {
+   "id": "c_w_braggart",
+   "system": "roam",
+   "label": "Cap: The kitten with the sash",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 51.5 and nextcap < 52.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 51.5 and nextcap < 52.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "resets": [
+    "capday"
+   ],
+   "yields": {
+    "stars": 200,
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
+   }
+  },
+  {
+   "id": "c_w_twin",
+   "system": "roam",
+   "label": "Cap: An egg too heavy for one",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 52.5 and nextcap < 53.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 52.5 and nextcap < 53.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "resets": [
+    "capday"
+   ],
+   "yields": {
+    "stars": 200,
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
+   }
+  },
+  {
+   "id": "c_w_note",
+   "system": "roam",
+   "label": "Cap: A chord of your band lacks a note",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 53.5 and nextcap < 54.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 53.5 and nextcap < 54.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "resets": [
+    "capday"
+   ],
+   "yields": {
+    "stars": 200,
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
+   }
+  },
+  {
+   "id": "c_w_ears",
+   "system": "roam",
+   "label": "Cap: The cloud with two ears",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 54.5 and nextcap < 55.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 54.5 and nextcap < 55.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "resets": [
+    "capday"
+   ],
+   "yields": {
+    "stars": 200,
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
+   }
+  },
+  {
+   "id": "c_w_shadow",
+   "system": "roam",
+   "label": "Cap: A shadow without an owner",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 55.5 and nextcap < 56.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 55.5 and nextcap < 56.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "resets": [
+    "capday"
+   ],
+   "yields": {
+    "stars": 200,
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
+   }
+  },
+  {
+   "id": "c_w_lamp",
+   "system": "roam",
+   "label": "Cap: One lamp too many",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 56.5 and nextcap < 57.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 56.5 and nextcap < 57.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "resets": [
+    "capday"
+   ],
+   "yields": {
+    "stars": 200,
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
+   }
+  },
+  {
+   "id": "c_w_player",
+   "system": "roam",
+   "label": "Cap: Somebody wears your clothes",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 57.5 and nextcap < 58.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 57.5 and nextcap < 58.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "resets": [
+    "capday"
+   ],
+   "yields": {
+    "stars": 200,
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
+   }
+  },
+  {
+   "id": "c_w_yawn",
+   "system": "roam",
+   "label": "Cap: One that never sleeps",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 58.5 and nextcap < 59.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 58.5 and nextcap < 59.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "resets": [
+    "capday"
+   ],
+   "yields": {
+    "stars": 200,
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
+   }
+  },
+  {
+   "id": "c_w_photo",
+   "system": "roam",
+   "label": "Cap: A stranger in your photo",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 59.5 and nextcap < 60.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 59.5 and nextcap < 60.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "resets": [
+    "capday"
+   ],
+   "yields": {
+    "stars": 200,
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
+   }
+  },
+  {
+   "id": "c_w_back",
+   "system": "roam",
+   "label": "Cap: Others laugh behind your back",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 60.5 and nextcap < 61.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 60.5 and nextcap < 61.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "resets": [
+    "capday"
+   ],
+   "yields": {
+    "stars": 200,
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
+   }
+  },
+  {
+   "id": "c_w_swap",
+   "system": "roam",
+   "label": "Cap: Two monsters swap homes for a day",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 61.5 and nextcap < 62.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "when": "nextcap > 61.5 and nextcap < 62.5 and t >= 780 and t - daystart >= 60 and capday < capnow - 0.5",
+   "resets": [
+    "capday"
+   ],
+   "yields": {
+    "stars": 200,
+    "capday": 1
+   },
+   "keeps": {
+    "capday": "capday"
+   }
+  },
+  {
+   "id": "law_play",
+   "system": "roam",
+   "label": "A place she knows, under a law she has never played there",
+   "kind": "active",
+   "seconds": 190,
+   "requires": "law >= 0.9 and nextcap > 98.5 and capday < capnow - 0.5 and lawflag < lawplaces - 0.02 and t - daystart >= 60",
+   "yields": {
+    "stars": 200,
+    "capday": 1,
+    "lawtry": 1
+   }
+  },
+  {
+   "id": "too_much",
+   "system": "roam",
+   "label": "What does not fit any more flies to the folded land and is a stitch",
+   "kind": "passive",
+   "seconds": 1,
+   "requires": "treats >= 27.5",
+   "costs": {
+    "treats": 1
+   },
+   "yields": {
+    "stitches": 1
+   }
   }
  ],
  "upgrades": [
@@ -2622,8 +2902,8 @@
   {
    "id": "way",
    "system": "friends",
-   "label": "One of the thirty ways, for the first time",
-   "max": 29,
+   "label": "One of the nineteen ways that show themselves by a sign (eleven more hang under a cap), for the first time",
+   "max": 19,
    "cost": {
     "sign": 1
    },
@@ -2650,7 +2930,7 @@
     "stars": "300 if level < 1 else (900 if level < 2 else (2000 if level < 3 else (4000 if level < 4 else (7000 if level < 5 else (11000 if level < 6 else (16000 if level < 7 else (24000 if level < 8 else (36000))))))))",
     "material": "(20 if level < 1 else (60 if level < 2 else (120 if level < 3 else (200 if level < 4 else (325 if level < 5 else (480 if level < 6 else (700 if level < 7 else (1000 if level < 8 else 1530))))))))"
    },
-   "requires": "lands >= min(open, home + 1) and family >= 1 and show_work and (home < 1 or n_giantwalk >= 0.9) and (home < 1.5 or home > 2.5 or homeseen >= 1.98)",
+   "requires": "lands >= min(open, home + 1) and family >= 1 and show_work and (home < 1 or n_giantwalk >= 0.9) and (home < 1.5 or home > 2.5 or homeseen >= 1.98) and (home > 0.5 or t >= 1920)",
    "each_level_new": true
   },
   {
@@ -2674,19 +2954,6 @@
    },
    "requires": "grown < family + under + total_foreign",
    "each_level_new": false
-  },
-  {
-   "id": "corner",
-   "system": "home",
-   "label": "A corner for visitors",
-   "max": 12,
-   "cost": {
-    "comfort": 5,
-    "stars": 600,
-    "dreamthing": "0 if level < 2 else 1"
-   },
-   "requires": "0 >= 1",
-   "each_level_new": true
   },
   {
    "id": "belt",
@@ -2806,7 +3073,7 @@
    "cost": {
     "wonderseen": 1
    },
-   "requires": "day - 1 + late >= 98*calendar and wonder_first < open",
+   "requires": "wonder_first < lands and family >= 2 and t >= 3120 and n_wonder < lands*(1 + week) - 0.02",
    "each_level_new": true
   },
   {
@@ -2817,7 +3084,7 @@
    "cost": {
     "giantseen": 1
    },
-   "requires": "light >= 1 and day - 1 + late >= 98*calendar",
+   "requires": "light >= 1 and day - 1 + late >= 28*calendar",
    "each_level_new": true
   },
   {
@@ -2840,17 +3107,6 @@
     "rivalwin": 3
    },
    "requires": "t >= 2000 and family >= 2 and rivalweek < 9.5",
-   "each_level_new": false
-  },
-  {
-   "id": "patch",
-   "system": "nests",
-   "label": "Eleven patches of the 3,564",
-   "max": 324,
-   "cost": {
-    "eggcoat": 11
-   },
-   "requires": "0 >= 1",
    "each_level_new": false
   },
   {
@@ -2960,7 +3216,7 @@
   {
    "id": "piece",
    "system": "home",
-   "label": "A piece for the home in the stuff of a land, from a guest of the week",
+   "label": "A piece for the home in the stuff of a land, from a guest",
    "max": 1089,
    "cost": {
     "guestpiece": 1
@@ -2982,10 +3238,10 @@
   {
    "id": "weekthing",
    "system": "dreams",
-   "label": "The thing only this week's dream gives",
-   "max": 400,
+   "label": "the thing of a dream place she has never brought home",
+   "max": 24,
    "cost": {
-    "dreamgift": 1
+    "dreamthing": 1
    },
    "requires": "dreams_open",
    "each_level_new": true
@@ -3002,12 +3258,10 @@
   {
    "id": "folkshop",
    "system": "roam",
-   "label": "a shop of the village opens for you",
+   "label": "somebody moves into a house and opens a shop",
    "max": 18,
-   "cost": {
-    "stars": 800
-   },
-   "requires": "day - 1 + late >= 77*calendar and folkshop < 2*lands and folkshop < 1 + max(0, day - 1 + late - 77*calendar) and home >= 4",
+   "cost": {},
+   "requires": "day - 1 + late >= 77*calendar and folkshop < 9 + 9*step(home >= 9) and folkshop < 1 + max(0, day - 1 + late - 77*calendar) and home >= 4",
    "each_level_new": true
   },
   {
@@ -3189,7 +3443,7 @@
    "label": "a piece from the wonder of a land",
    "max": 18,
    "cost": {},
-   "requires": "day - 1 + late >= 98*calendar and cl_wonder < min(2*lands, floor(n_wonder + 0.02))",
+   "requires": "cl_wonder < min(2*lands, floor(n_wonder + 0.02))",
    "each_level_new": true
   },
   {
@@ -3201,7 +3455,7 @@
     "stars": 1000,
     "window": 1
    },
-   "requires": "t >= 1500 and window >= 0.99 and home >= 3 and stars >= 1000 + 0.5*homestars",
+   "requires": "t >= 1500 and window >= 0.99 and stars >= 1000 + 0.5*homestars",
    "each_level_new": true
   },
   {
@@ -3290,9 +3544,9 @@
    "id": "law",
    "system": "hills",
    "label": "a weather that is a law, met for the first time",
-   "max": 6,
+   "max": 10,
    "cost": {},
-   "requires": "law < floor(0.6*skies + 0.02)",
+   "requires": "law < floor(skies + 0.02)",
    "each_level_new": true
   },
   {
@@ -3326,6 +3580,17 @@
     "nbwin": 1
    },
    "requires": "night >= 5 and day - 1 + late >= 42*calendar and (nbwin >= 0.98 or o_nb < 3.98)",
+   "each_level_new": true
+  },
+  {
+   "id": "lawflag",
+   "system": "roam",
+   "label": "the fourth flag: a place under a law, in the colour of that weather",
+   "max": 360,
+   "cost": {
+    "lawtry": 1
+   },
+   "requires": "law >= 0.9 and lawflag < lawplaces - 0.02",
    "each_level_new": true
   }
  ],

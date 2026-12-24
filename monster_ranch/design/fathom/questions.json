@@ -677,8 +677,10 @@
       "severity": "warn",
       "suggest": "Build the Hill so that it can only be beaten by players giving each other their lights, with the giant growing from what nobody is holding.",
       "source": "clone",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D109"
     },
     {
       "id": "Q54",
@@ -701,8 +703,10 @@
       "severity": "warn",
       "suggest": "Price them in lights or in bodies (a hem only a hill and a kitten can sew together) or cut them.",
       "source": "clone",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D110"
     },
     {
       "id": "Q56",
@@ -712,8 +716,10 @@
       "severity": "warn",
       "suggest": "Give each size different crumbs of equal worth.",
       "source": "clone",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D111"
     },
     {
       "id": "Q57",
@@ -814,8 +820,10 @@
       "severity": "block",
       "suggest": "Put a guaranteed contact in the first ten minutes (a wished thing or a gap one light short that any passer-by or a folk figure fills) and show other players' giants from minute 0.",
       "source": "social",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D112"
     },
     {
       "id": "Q65",
@@ -851,8 +859,10 @@
       "severity": "warn",
       "suggest": "One keepsake and book corner filled only by doing four named things with a Roblox friend, offered once after the first gong.",
       "source": "social",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D113"
     },
     {
       "id": "Q68",
@@ -862,8 +872,10 @@
       "severity": "warn",
       "suggest": "A table per event: minimum 1, folk fill every seat to the needed count, and the same pay.",
       "source": "social",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D114"
     },
     {
       "id": "Q69",
@@ -886,8 +898,10 @@
       "severity": "warn",
       "suggest": "Keep a count and the visitor's monsters and coats only, written back to the owner's card, with no names.",
       "source": "social",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D115"
     },
     {
       "id": "Q71",
@@ -910,8 +924,10 @@
       "severity": "block",
       "suggest": "On home ground a bag button with the house's picture sits above the ladder; tap it and the house lands as a kitten-sized thing in front of the monster, ready to slide.",
       "source": "playtest-early",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D116"
     },
     {
       "id": "Q73",
@@ -921,8 +937,10 @@
       "severity": "block",
       "suggest": "One tap on the sail while riding: the friend blows once, a free pinwheel drops at once the first time, and every later one takes the 20 minutes.",
       "source": "playtest-early",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D117"
     },
     {
       "id": "Q74",
@@ -932,8 +950,10 @@
       "severity": "block",
       "suggest": "Tap the friend that runs behind you to hop onto it; hold on it to set it down, and a whistle button appears while one is set.",
       "source": "playtest-early",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D116"
     },
     {
       "id": "Q75",
@@ -943,8 +963,10 @@
       "severity": "block",
       "suggest": "Keep it at 11:00, start it by popping to kitten and running into the first brick, and pay the third from the one free home light plus two of hers.",
       "source": "playtest-early",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D118"
     },
     {
       "id": "Q76",
@@ -967,8 +989,10 @@
       "severity": "warn",
       "suggest": "The giant's sign by the gate shows the next step's picture; tap it to build, and first show it after the gong.",
       "source": "playtest-early",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D119"
     },
     {
       "id": "Q78",
@@ -991,8 +1015,10 @@
       "severity": "warn",
       "suggest": "Hold one staticat awake at that spot for any player who has not yet won a free fight.",
       "source": "playtest-early",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D120"
     },
     {
       "id": "Q80",
@@ -1002,8 +1028,10 @@
       "severity": "warn",
       "suggest": "Start the first itch the moment the first rider arrives and let later ones join in.",
       "source": "playtest-early",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D121"
     },
     {
       "id": "Q81",
@@ -1052,8 +1080,10 @@
       "severity": "block",
       "suggest": "Write each way as three to five beats that each ask for a size, a stuff, a power or a hold, with no beat longer than 20 s.",
       "source": "playtest-mid",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D122"
     },
     {
       "id": "Q85",
@@ -1076,8 +1106,10 @@
       "severity": "warn",
       "suggest": "Open the shop from day one as NUMBERS says, and fix the economy to match.",
       "source": "playtest-mid",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D123"
     },
     {
       "id": "Q87",
@@ -1113,8 +1145,10 @@
       "severity": "warn",
       "suggest": "Allow treats as soon as she has one and make the bed the limit instead of the units.",
       "source": "playtest-mid",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D124"
     },
     {
       "id": "Q90",
@@ -1124,8 +1158,10 @@
       "severity": "warn",
       "suggest": "The guest sets the piece down as it joins, and it stays on the grass until she pockets it.",
       "source": "playtest-mid",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D125"
     },
     {
       "id": "Q91",
@@ -1135,8 +1171,10 @@
       "severity": "warn",
       "suggest": "Something with a choice within 20 s of riding everywhere, and a horizon that trembles a minute before the gong.",
       "source": "playtest-mid",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D126"
     },
     {
       "id": "Q92",
@@ -1237,8 +1275,10 @@
       "severity": "block",
       "suggest": "Cut the star trip from the release and write the loop as: morning works, one made weather for a missing look, one camp, one silver goal, the hem.",
       "source": "playtest-late",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D127"
     },
     {
       "id": "Q100",
@@ -1339,8 +1379,10 @@
       "severity": "warn",
       "suggest": "After a land is sewn let its Hill come with a turned rule of the week (content.set_rules) or a weather on it that changes which itch wants which size.",
       "source": "midgame",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D128"
     },
     {
       "id": "Q108",
@@ -1454,8 +1496,10 @@
       "severity": "warn",
       "suggest": "Make each land's silver goals ask for feats with what she already owns (win its champion under the turned rule with three kittens, catch a golden one without leaving a hill's back by pouring mid-run) and put the looks behind them as colour.",
       "source": "veteran",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D129"
     },
     {
       "id": "Q117",
@@ -1504,8 +1548,10 @@
       "severity": "warn",
       "suggest": "A newcomer she has sistered for a day becomes a visitor who keeps walking past her gate and shows what he has since built, with one thread of his colour in her scarf for each milestone he reaches.",
       "source": "veteran",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D130"
     },
     {
       "id": "Q121",
@@ -1528,8 +1574,10 @@
       "severity": "warn",
       "suggest": "Use the monthly great patch as the date: what the server sews opens one new dream place assembled from pieces players have built at home, sealed by them as in the parked 'rooms by players'.",
       "source": "veteran",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D131"
     },
     {
       "id": "Q123",
@@ -1539,8 +1587,10 @@
       "severity": "warn",
       "suggest": "Every ninth floor is a player-built room (NUMBERS 13.12, made to fit), and the weekly thing is one of the existing 121 pieces in a dream-only material.",
       "source": "veteran",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D132"
     },
     {
       "id": "Q124",
@@ -1550,8 +1600,10 @@
       "severity": "warn",
       "suggest": "Accept friends and nests as the calm side and write that down, so skill is carried openly by ring, dreams and timed courses, and give those the records and things to show.",
       "source": "veteran",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D133"
     },
     {
       "id": "Q125",
@@ -1574,8 +1626,10 @@
       "severity": "block",
       "suggest": "Build the hem in the first release, since it is one finger gesture on the fold that already stands, and price it so that a day's surplus fits under the cap.",
       "source": "economist",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D134"
     },
     {
       "id": "Q127",
@@ -1585,8 +1639,10 @@
       "severity": "warn",
       "suggest": "Name one last sink or a deliberate 'full, nothing more happens' picture for each, and remove the resources that neither has.",
       "source": "economist",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D135"
     },
     {
       "id": "Q128",
@@ -1596,8 +1652,10 @@
       "severity": "warn",
       "suggest": "Decide the stone question first, run again, and only then add a once-per-hour novelty that does not depend on the real day.",
       "source": "economist",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D136"
     },
     {
       "id": "Q129",
@@ -1672,8 +1730,10 @@
       "severity": "warn",
       "suggest": "Keep the one rule that is built (a piece a week, 1,000) and strike D8, 'folkshop' and the village PRICES, or say which of them is the later update.",
       "source": "economist",
-      "status": "open",
-      "at": "2026-12-24T20:15Z"
+      "status": "decided",
+      "at": "2026-12-24T20:15Z",
+      "closed_at": "2026-12-24T22:34Z",
+      "decision": "D137"
     }
   ]
 }

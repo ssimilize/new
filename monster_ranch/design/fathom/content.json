@@ -383,7 +383,7 @@
       "what": "The 36 families",
       "system": "friends",
       "count": 36,
-      "rule": "Four a land, one name for all four bodies, one on each floor; each power belongs to three; 18 common, 9 shy, 9 legends by hearts (2, 3, 5), never by strength; eight ways of being held, dealt in turn.",
+      "rule": "Four a land, one name for all four bodies, one on each floor; each power belongs to three; 18 common, 9 shy, 9 legends by hearts (3, 5, 8), never by strength; eight ways of being held, dealt in turn.",
       "rows": [
         {
           "n": 1,
@@ -824,7 +824,7 @@
       "what": "The thirty ways to a friend",
       "system": "friends",
       "count": 30,
-      "rule": "Sign, act, when it opens, who is big, and when it is certain. Worked out in design/wild/WAYS.md.",
+      "rule": "Sign, act, when it opens, who is big, and when it is certain. Worked out in design/wild/WAYS.md. The first ten (field order) have a field hands: what the thumb does, step by step, no step longer than 20 seconds. Eleven of the thirty (8, 9, 10, 14, 16, 17, 20, 21, 28, 29, 30) also hang under a cap as sleepers; the other nineteen show themselves by their sign alone.",
       "rows": [
         {
           "n": 1,
@@ -834,7 +834,13 @@
           "act": "Hold it right and give its Big back",
           "opens": "0 h",
           "who_is_big": "small, and you give",
-          "certain": "full hearts, 1 to 4 meetings"
+          "certain": "full hearts, 1 to 4 meetings",
+          "hands": [
+            "After the ring it sits dizzy in the grass; you ride to it and it lies in your hands (3 s, by itself).",
+            "Do with the thumb what its body asks for: belly up = rub, back turned = scratch, eyes shut = keep still (3 to 8 s). Wrong: it looks away for a second and shows the right one.",
+            "Tap the heart: its lights hop back into it. Or tap the hand and keep them for 90 s."
+          ],
+          "order": 1
         },
         {
           "n": 2,
@@ -844,7 +850,13 @@
           "act": "Help while the server wakes a Hill",
           "opens": "first gong",
           "who_is_big": "the size you helped with",
-          "certain": "three right sizes or 10 s of pulling"
+          "certain": "three right sizes or 10 s of pulling",
+          "hands": [
+            "At the gong take the body the wriggling dent shows and stand in it, gallop on it, or rub (20 s each at most).",
+            "While it laughs hold a finger anywhere and let go when the ribbon slackens (5 s a pull).",
+            "It is a kitten again: tap the body you helped with most, and the smallest tuft of grass climbs up to you."
+          ],
+          "order": 3
         },
         {
           "n": 3,
@@ -874,7 +886,13 @@
           "act": "Sit on it in the right size",
           "opens": "2 h",
           "who_is_big": "the size the egg asks for",
-          "certain": "fourth right sitting"
+          "certain": "fourth right sitting",
+          "hands": [
+            "An egg hops after you. Tap the prompt on it: it comes along with whatever you do, ten minutes.",
+            "Four times a paw print shows on its shell: tap that body on the ladder within 30 s and stand over it for 6 s.",
+            "Wrong body: it turns blue or pink and asks again after a minute. At the fourth right sitting tap it: crack."
+          ],
+          "order": 6
         },
         {
           "n": 6,
@@ -894,7 +912,13 @@
           "act": "Grow big behind it",
           "opens": "0 h",
           "who_is_big": "kitten behind it, then two sizes up",
-          "certain": "third fright"
+          "certain": "third fright",
+          "hands": [
+            "Something hops every 3 to 5 s in the grass. Tap the kitten and creep up behind it (6 s); stand still while it looks round.",
+            "Between two hics tap house or hill, two bodies up. One tap, about a second wide.",
+            "It listens to itself, then hugs your leg: hold it (3 to 8 s)."
+          ],
+          "order": 2
         },
         {
           "n": 8,
@@ -924,7 +948,13 @@
           "act": "Lose a ring cleverly: on each beat take the body that it beats, never the same one twice",
           "opens": "5 h",
           "who_is_big": "the body that it beats: lose cleverly",
-          "certain": "three lost beats"
+          "certain": "three lost beats",
+          "hands": [
+            "A kitten with a sash stamps on a molehill. Ride up and tap the ring.",
+            "On every beat tap the body that IT beats, and never the same one twice running: the bigger one loses to a kitten, the smaller one to the bigger.",
+            "After three stars yours falls over beautifully. It struts, takes your paw, and comes along."
+          ],
+          "order": 10
         },
         {
           "n": 11,
@@ -944,7 +974,13 @@
           "act": "Balance until it slides over",
           "opens": "10 h",
           "who_is_big": "equal weight on both ends",
-          "certain": "fourth try"
+          "certain": "fourth try",
+          "hands": [
+            "A shy one sits on one end of a plank, the other end is in the air. Stand on it: tap horse, house, or set a second friend down beside you (tap its flag).",
+            "Add up to what it weighs (0, 1, 3, 8). It nods, the plank lies level; stand still 3 s.",
+            "Once it changes its own body: answer with yours. Then it slides into your lap."
+          ],
+          "order": 8
         },
         {
           "n": 13,
@@ -954,7 +990,13 @@
           "act": "Take its Big out and it stands there",
           "opens": "1 h",
           "who_is_big": "the house: take its lights",
-          "certain": "third row"
+          "certain": "third row",
+          "hands": [
+            "Five equal houses in a row, one breathes. Ride past them and look (10 s).",
+            "Put a finger on the one whose roof moves and slide DOWN: 'Hey!', there it sits without a roof, and you hold three lights.",
+            "Slide UP on the house next to it within 90 s: it has a roof again and asks you in. A real house only gets small; slide it back."
+          ],
+          "order": 4
         },
         {
           "n": 14,
@@ -1004,7 +1046,13 @@
           "act": "Leave it overnight: somebody drank it",
           "opens": "end of the first evening",
           "who_is_big": "one of your lights stays in the bowl while you are away",
-          "certain": "first time, then every third"
+          "certain": "first time, then every third",
+          "hands": [
+            "Before you leave: ride to the bowl at your gate, finger on it, slide up one step (a horse, 1 light) or two (a house, 3).",
+            "Go home, sleep, play elsewhere with that much less; at least 2 hours, or 40 minutes of play.",
+            "Come back: the light flies to you, somebody sits in the bowl; hold it."
+          ],
+          "order": 5
         },
         {
           "n": 19,
@@ -1054,7 +1102,13 @@
           "act": "Lead it across as a bridge",
           "opens": "4 h",
           "who_is_big": "one size bigger than the herd",
-          "certain": "second herd"
+          "certain": "second herd",
+          "hands": [
+            "A herd stands at the water with its toes in. Tap the body one size larger than theirs and wade in: you are the bridge.",
+            "Walk slowly beside them to the other bank (20 s for a crossing); who slips off swims across by himself.",
+            "One turns round and looks: tap ITS size and stand still for 3 s."
+          ],
+          "order": 7
         },
         {
           "n": 24,
@@ -1084,7 +1138,13 @@
           "act": "Be faster",
           "opens": "11 h",
           "who_is_big": "one size for each short cut",
-          "certain": "fifth race"
+          "certain": "fifth race",
+          "hands": [
+            "It scratches a line and looks at you. Stand beside it: off it goes, 75 s.",
+            "Four to six short cuts, one every 10 to 15 s: a hole (kitten), a hedge (horse), a wall to climb over (house). Tap the body before the short cut, not in front of it.",
+            "Be there first; it lies down beside you. Each lost race makes it 3 % slower and shows one more short cut."
+          ],
+          "order": 9
         },
         {
           "n": 27,
@@ -1118,13 +1178,13 @@
         },
         {
           "n": 30,
-          "id": "starChild",
-          "system_of_the_game": "friends",
-          "sign": "An old giant of yours looks at the stars",
-          "act": "Let it go, and wait",
-          "opens": "after 60 h",
-          "who_is_big": "the launch: as big as you can make it",
-          "certain": "once for each full album"
+          "id": "earedCloud",
+          "system_of_the_game": "clouds",
+          "sign": "Among the clouds one has two ears, and its shadow has four feet",
+          "act": "Catch it, wring it out: who slept inside sits in the puddle",
+          "opens": "with the first own hill",
+          "who_is_big": "your hill, to reach it; then small again, or the one in the puddle is afraid of you",
+          "certain": "the third time it lies down on a hilltop and waits"
         }
       ]
     },
@@ -1975,7 +2035,7 @@
       "what": "Ranch toys and corners for visitors",
       "system": "home",
       "count": 12,
-      "rule": "Each is a toy at four sizes and calls the families whose way of playing it is; 5 placed things, 600 stars, from the third on one dream thing.",
+      "rule": "Each is a toy at four sizes and calls the families whose way of playing it is. No price of its own: a corner is what stands together, and the visitor who likes it comes.",
       "rows": [
         {
           "n": 1,
@@ -2851,7 +2911,7 @@
       "what": "Who moves in and what their shop has",
       "system": "home",
       "count": 18,
-      "rule": "Move in when what they need stands beside a house with a door; nine at a time. What is on the shelf depends on how large the house is tonight.",
+      "rule": "Move in for nothing when what they need stands beside a house with a door; nine at a time, from the update of day 77 and step 5 on. What is on the shelf depends on how large the house is tonight, and so does the price: 20, 60, 150 or 400 stars. The one garment a week for 1,000 stars is the tailor's window of the lands, open from the first day, and has nothing to do with them.",
       "rows": [
         {
           "n": 1,
@@ -3421,7 +3481,7 @@
       "what": "Places a dream can have",
       "system": "dreams",
       "count": 24,
-      "rule": "The first sleeper's family has a fixed list of three; the nine lands from the start, one dream world more with each three floors of depth.",
+      "rule": "The first sleeper's family has a fixed list of three; the nine lands from the start, one dream world more with each three floors of depth. Each has one thing that cannot exist; brought home once, later ones are copies.",
       "rows": [
         {
           "n": 1,
@@ -3860,7 +3920,7 @@
       "what": "Guests under a blanket",
       "system": "friends",
       "count": 9,
-      "rule": "Nine families of the last three folded lands creep out early, one every second own day of the player; until then it lies under a blanket with as many knots as days are left. The order here is the simulation's (easy ones first), not decided. Painted Forest, Fluff Peaks and Clay Canyon send nobody. Afterwards each walks about in one new stuff a week.",
+      "rule": "Nine families of the last three folded lands creep out early, one every second own day of the player; until then it lies under a blanket with as many knots as days are left. The order here is the simulation's (easy ones first), not decided. Painted Forest, Fluff Peaks and Clay Canyon send nobody. Afterwards each stays three days in a land, then walks on to the next and is made of its stuff; with nine families of the open lands that visit each other eighteen walk about, and six move every morning at 05:00 UTC.",
       "rows": [
         {
           "n": 1,
@@ -3868,7 +3928,7 @@
           "family": "lodebug",
           "name": "Lodebug",
           "land": "Foil Fair",
-          "hearts": 2
+          "hearts": 3
         },
         {
           "n": 2,
@@ -3876,7 +3936,7 @@
           "family": "batterfly",
           "name": "Batterfly",
           "land": "Film City",
-          "hearts": 2
+          "hearts": 3
         },
         {
           "n": 3,
@@ -3884,7 +3944,7 @@
           "family": "twinklet",
           "name": "Twinklet",
           "land": "The Moon",
-          "hearts": 2
+          "hearts": 3
         },
         {
           "n": 4,
@@ -3892,7 +3952,7 @@
           "family": "nullkit",
           "name": "Nullkit",
           "land": "Foil Fair",
-          "hearts": 2
+          "hearts": 3
         },
         {
           "n": 5,
@@ -3900,7 +3960,7 @@
           "family": "boolet",
           "name": "Hushling",
           "land": "Film City",
-          "hearts": 2
+          "hearts": 3
         },
         {
           "n": 6,
@@ -3908,7 +3968,7 @@
           "family": "gravitoad",
           "name": "Gravitoad",
           "land": "The Moon",
-          "hearts": 2
+          "hearts": 3
         },
         {
           "n": 7,
@@ -3916,7 +3976,7 @@
           "family": "brassling",
           "name": "Brassling",
           "land": "Foil Fair",
-          "hearts": 3
+          "hearts": 5
         },
         {
           "n": 8,
@@ -3924,7 +3984,7 @@
           "family": "wyrmlet",
           "name": "Wyrmlet",
           "land": "Film City",
-          "hearts": 3
+          "hearts": 5
         },
         {
           "n": 9,
@@ -3932,7 +3992,7 @@
           "family": "orbiton",
           "name": "Orbiton",
           "land": "The Moon",
-          "hearts": 3
+          "hearts": 5
         }
       ]
     },
@@ -4185,8 +4245,8 @@
       "id": "set_firsts",
       "what": "Sleepers under a nightcap",
       "system": "roam",
-      "count": 51,
-      "rule": "content/Firsts.luau, in its order: one at each sunrise (24 minutes) and one at once on a new real day. 49 are built. What she has done before never hangs.",
+      "count": 62,
+      "rule": "content/Firsts.luau, in its order, and behind it eleven ways to a friend (rows 52 to 62, being built). One at each sunrise (24 minutes); the first of a real day is that of the next sunrise, brought forward. What she has done before never hangs. When none is left the cap hangs over a known place under a law she has never played there (set_fourth).",
       "rows": [
         {
           "n": 1,
@@ -4627,7 +4687,7 @@
           "land": "plush",
           "sleeps": false,
           "needs": "pool 4, friends 2",
-          "built": false
+          "built": true
         },
         {
           "n": 50,
@@ -4636,7 +4696,7 @@
           "land": "jelly",
           "sleeps": false,
           "needs": "pool 4, friends 2",
-          "built": false
+          "built": true
         },
         {
           "n": 51,
@@ -4646,6 +4706,234 @@
           "sleeps": false,
           "needs": "friends 3",
           "built": true
+        },
+        {
+          "n": 52,
+          "id": "braggart",
+          "name": "The kitten with the sash",
+          "land": "any",
+          "sleeps": false,
+          "needs": "hour 5",
+          "built": false,
+          "way": true
+        },
+        {
+          "n": 53,
+          "id": "twinEgg",
+          "name": "An egg too heavy for one",
+          "land": "any",
+          "sleeps": false,
+          "needs": "hour 5, friends 3",
+          "built": false,
+          "way": true
+        },
+        {
+          "n": 54,
+          "id": "missingNote",
+          "name": "A chord that lacks a note",
+          "land": "any",
+          "sleeps": false,
+          "needs": "hour 6, step 2",
+          "built": false,
+          "way": true
+        },
+        {
+          "n": 55,
+          "id": "earedCloud",
+          "name": "The cloud with two ears",
+          "land": "any",
+          "sleeps": false,
+          "needs": "pool 8",
+          "built": false,
+          "way": true
+        },
+        {
+          "n": 56,
+          "id": "shadow",
+          "name": "A shadow without an owner",
+          "land": "any",
+          "sleeps": false,
+          "needs": "hour 12, sunset",
+          "built": false,
+          "way": true
+        },
+        {
+          "n": 57,
+          "id": "extraLamp",
+          "name": "One lamp too many",
+          "land": "any",
+          "sleeps": false,
+          "needs": "hour 14, 20 pieces",
+          "built": false,
+          "way": true
+        },
+        {
+          "n": 58,
+          "id": "extraPlayer",
+          "name": "Somebody wears your clothes",
+          "land": "any",
+          "sleeps": false,
+          "needs": "hour 15",
+          "built": false,
+          "way": true
+        },
+        {
+          "n": 59,
+          "id": "yawn",
+          "name": "One that never sleeps",
+          "land": "any",
+          "sleeps": false,
+          "needs": "hour 17, night",
+          "built": false,
+          "way": true
+        },
+        {
+          "n": 60,
+          "id": "photo",
+          "name": "A stranger in your photo",
+          "land": "any",
+          "sleeps": false,
+          "needs": "hour 18",
+          "built": false,
+          "way": true
+        },
+        {
+          "n": 61,
+          "id": "onYourBack",
+          "name": "Others laugh behind your back",
+          "land": "any",
+          "sleeps": false,
+          "needs": "hour 19",
+          "built": false,
+          "way": true
+        },
+        {
+          "n": 62,
+          "id": "exchange",
+          "name": "Two who swap homes for a day",
+          "land": "any",
+          "sleeps": false,
+          "needs": "hour 20, friends 4",
+          "built": false,
+          "way": true
+        }
+      ]
+    },
+    {
+      "id": "set_fourth",
+      "what": "Weather flags: a known place under a law",
+      "system": "roam",
+      "count": 360,
+      "rule": "45 places with a clock or a score, five in each land (race, dash, sumo, herd, seek, copy, scales, trail), x eight laws. Golden and candy pay and change no place, so they have no flag. The rows are one example for each law. One hangs under the cap when no sleeper is left; the flag has the colour of the weather. The law changes which body is right.",
+      "rows": [
+        {
+          "law": "shadow",
+          "example": "dash at noon in the dark: the sack is only heard",
+          "who_is_big": "small, because small ears are near the ground"
+        },
+        {
+          "law": "aurora",
+          "example": "sumo where everything weighs half: a house is pushed like a horse",
+          "who_is_big": "one body more than usual"
+        },
+        {
+          "law": "thunder",
+          "example": "the herd turned with one trick, cast one body larger than you are",
+          "who_is_big": "a horse does what a house did"
+        },
+        {
+          "law": "comet",
+          "example": "scales with two lights nobody paid for",
+          "who_is_big": "thirteen or fourteen lights to add up"
+        },
+        {
+          "law": "frost",
+          "example": "the race over frozen water: no bridge, and no brakes",
+          "who_is_big": "everybody but a hill"
+        },
+        {
+          "law": "ember",
+          "example": "copy me on the warm air over a chimney",
+          "who_is_big": "a kitten flies to the roof, a horse half as high"
+        },
+        {
+          "law": "rainbow",
+          "example": "the race through three waters, each another stuff",
+          "who_is_big": "whoever fits the stuff she has just got"
+        },
+        {
+          "law": "prism",
+          "example": "scales with the body you have just left, of glass, on the other pan",
+          "who_is_big": "both, one after the other"
+        }
+      ]
+    },
+    {
+      "id": "set_crowd",
+      "what": "Every shared thing with one, three and many players",
+      "system": "hills",
+      "count": 10,
+      "rule": "It starts with one, pays the same, and never waits for people. What is missing is done one after the other, by the folk, or not asked for.",
+      "rows": [
+        {
+          "event": "gong",
+          "one": "one itch after the other, about 4 minutes; the ribbon holds eight and two lights",
+          "three": "three pulls at once, two or three places after each other",
+          "many": "one body for each four who help; all four places at the same moment"
+        },
+        {
+          "event": "called Hill",
+          "one": "the same, 6 to 8 minutes; set your three down on the three stones and play the chord alone",
+          "three": "one stone each",
+          "many": "six at most, the caller chooses by calling near them"
+        },
+        {
+          "event": "small and great cup",
+          "one": "25 seconds of waiting, then the folk fill up to four",
+          "three": "one of the folk is the fourth",
+          "many": "eight; everybody rings everybody once"
+        },
+        {
+          "event": "Suction Night",
+          "one": "twelve lights, 2 to 4 Muchlings in the first wave",
+          "three": "twelve and six a guest, half as many Muchlings more for each guest",
+          "many": "six at most, forty Muchlings at once at most"
+        },
+        {
+          "event": "dusk giant",
+          "one": "fulfil his wishes one by one; what nobody can do he does himself after 72 seconds",
+          "three": "three wishes at once",
+          "many": "every one on his back"
+        },
+        {
+          "event": "wonder of the week",
+          "one": "comes to whoever has not seen it this week; the folk stand in the other places",
+          "three": "the same",
+          "many": "the same, on the hour"
+        },
+        {
+          "event": "the giant walks",
+          "one": "40 seconds to 5.5 minutes with your three; one walk in three somebody climbs aboard",
+          "three": "they step on while he gets up",
+          "many": "as many as stand on the ranch"
+        },
+        {
+          "event": "camp fire",
+          "one": "a real team from the shelf, made-up ones when it is empty",
+          "three": "each sits at the fire with the own three",
+          "many": "the same"
+        },
+        {
+          "event": "land day",
+          "one": "pull at the thread; it unfolds by itself after 60 seconds, five times slower than with twenty hills",
+          "three": "three pull",
+          "many": "twenty hills in the first minute"
+        },
+        {
+          "event": "parade",
+          "one": "your own row of friends, at home, any evening from step 8 on; the folk stand at the fence",
+          "three": "three rows behind each other",
+          "many": "the longest scarf walks in front"
         }
       ]
     }

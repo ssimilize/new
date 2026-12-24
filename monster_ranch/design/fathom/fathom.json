@@ -2,5 +2,6 @@
   "id": "monster_ranch",
   "name": "Monster Ranch",
   "created": "2026-12-24T00:00Z",
-  "forced_past": null
+  "forced_past": null,
+  "compass_hash": "1e852e5e98a0"
 }
