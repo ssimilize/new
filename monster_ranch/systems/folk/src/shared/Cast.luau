@@ -12,8 +12,36 @@
 	  tell        what the body does before it changes, so that one can learn it: it goes by the beat ("duck", "whistle", "chairs", "pairs"),
 	              by the stars he has got ("brave", "ring", "juggle") or by what has just happened ("arms", "wobble"): client Person
 	  prize       recipe for the ranch                 title = what one may call oneself afterwards
+	Barons      Baron Most beside what he has done to a land (client World/Baron), one a land. x, z, turn: where, and that he looks at it
+	  part        what of him is `large` times too large until it is put right: "hat", "foot", "nose"        say = hello, after
 ]]
 return {
+	Barons = {
+		toon = {
+			x = -270,
+			z = -300,
+			turn = 90, -- at the biggest underpants of the world
+			part = "hat",
+			large = 3.1,
+			say = { hello = "Big hat, big baron!", after = "My hat! It was so grand!" },
+		},
+		plush = {
+			x = -150,
+			z = 380,
+			turn = 101, -- at the hole in the quilt
+			part = "foot",
+			large = 3.6,
+			say = { hello = "Big slippers, big steps!", after = "Now my toes are cold!" },
+		},
+		jelly = {
+			x = -80,
+			z = 360,
+			turn = -107, -- at the bath duck
+			part = "nose",
+			large = 3.3,
+			say = { hello = "I can smell the whole sea!", after = "I smell nothing at all!" },
+		},
+	},
 	Muchlings = {
 		nib = {
 			land = "toon",

@@ -6,11 +6,12 @@
 		body:Place(cframe)          where the feet are; looks along -Z
 		body:Go(studs a second)     the legs run as fast as that; 0 = stands
 		body:Look(point | nil)      the head turns there, the eyes with it
-		body:Mood(name)             calm wave laugh cheer sulk duck point puff sit bow hug juggle elggug (the other way round); from the same frame on
+		body:Mood(name)             calm wave laugh cheer sulk duck point puff sit bow hug brim juggle elggug (the other way round); from the same frame on
 		body:Hop(studs)             once
 		body:Carry(share)           0 to 1: how far the sack is up on the back (1), or stands beside (0); nil = no sack
 		body:Wriggle(share)         what is in the sack wants out
 		body:Knot(1 | 2 | 3 | nil)          body:Hold(recipe | nil)      something in the right hand; mood show holds it up
+		body:Grow("hat" | "nose" | "foot", k)          one part of him k times as large as it should be (look.wears, or his feet)
 		body:Tall()  body:Head()  body:Hand(1 | 2)  body:Sack()       a height, places in the world
 		body:Step(dt)   body:Show(on)   body:Destroy()
 ]]
@@ -61,6 +62,7 @@ local MOODS = {
 		beat = 9,
 	},
 	show = { arm = { -8, 14 }, other = { -128, 20 }, head = -3, lean = -2, sink = 0, shake = 5, beat = 4 },
+	brim = { arm = { -8, 14 }, other = { -150, 34 }, head = 5, lean = -4, sink = 0 }, -- one hand at a hat that will not stay up
 	bow = { arm = { 20, 30 }, head = 30, lean = 34, sink = 0.05 },
 }
 
@@ -99,6 +101,17 @@ function Body.new(core: any, parent: Instance, look: any): any
 	end
 	if look.holds then
 		self.held, self.holds = Thing.new(Kit, look.holds, parent), look.holds
+	end
+	self.grown, self.worn = { foot = 1 }, {}
+	for name, one in look.wears or {} do
+		self.grown[name] = 1
+		self.worn[name] = {
+			thing = Thing.new(Kit, one.recipe, parent, { shadow = true }),
+			at = one.at,
+			sinks = one.sinks or 0,
+			x = { x = 0, v = 0 },
+			z = { x = 0, v = 0 },
+		}
 	end
 	self._kit, self._parent = Kit, parent
 	self.now =
@@ -173,6 +186,10 @@ function Body:Hold(recipe: string?)
 	self.held = recipe and Thing.new(self._kit, recipe, self._parent) or nil
 end
 
+function Body:Grow(part: string, k: number)
+	self.grown[part] = k
+end
+
 function Body:Tall(): number
 	return self.look.tall
 end
@@ -217,7 +234,10 @@ function Body:Step(dt: number)
 	local breath = sin(t * 2.1) * 0.012
 	local squash = self.soft.x * 0.12 + breath - self.sink.x * 0.22
 	local form = Vector3.new(1 - squash * 0.7, 1 + squash, 1 - squash * 0.7)
-	local hips = look.hips * (1 - max(0, self.sink.x) * 0.95)
+	-- On feet that are far too large he stands higher.
+	local shoe = self.grown.foot
+	local sole = look.foot[2] * (shoe - 1)
+	local hips = look.hips * (1 - max(0, self.sink.x) * 0.95) + sole
 	local base = self.place * BACK
 	-- Short legs: the whole man rolls from one foot to the other.
 	local seat = base
@@ -251,6 +271,19 @@ function Body:Step(dt: number)
 	local soft = 1 + self.soft.x * 0.07
 	self.head:At(head, 1, Vector3.new(2 - soft, soft, 2 - soft))
 	self.now.head = head * CFrame.new(0, look.eyes, 0)
+	-- What he wears comes after him, the larger the later.
+	for name, one in self.worn do
+		local k = self.grown[name]
+		local late = 260 / k
+		spring(one.x, self.nod.x * 0.5 + rad(self.lean.x) * 20 + sin(t * 1.9) * 2 * k, dt, late, 16 / k)
+		spring(one.z, sin(t * 1.3) * 2.2 * k - cos(step) * 5 * run * k, dt, late, 16 / k)
+		one.thing:At(
+			head
+				* CFrame.new(one.at - Vector3.new(0, one.sinks * (k - 1), 0))
+				* CFrame.Angles(rad(one.x.x), 0, rad(one.z.x)),
+			k
+		)
+	end
 
 	-- Arms.
 	local load = self.load
@@ -297,12 +330,12 @@ function Body:Step(dt: number)
 		local fore = cos(phase) * 0.75 * run
 		local foot = base
 			* CFrame.new(
-				look.foot[1] * sign,
-				look.foot[2] + up + (hop.x + bounce) * 0.92,
+				look.foot[1] * sign * (1 + (shoe - 1) * 0.42),
+				look.foot[2] + sole + up + (hop.x + bounce) * 0.92,
 				fore + sits * look.hips * 1.2
 			)
 			* CFrame.Angles(rad(-fore * 22 + hop.x * 12 - sits * 62), rad(sign * 9), 0)
-		self.feet[side]:At(foot)
+		self.feet[side]:At(foot, shoe)
 	end
 
 	-- The sack: heavy, and somebody in it.
@@ -336,6 +369,9 @@ function Body:Show(on: boolean)
 	for _, thing in { self.body, self.head, self.hands[1], self.hands[2], self.feet[1], self.feet[2] } do
 		thing:Show(on)
 	end
+	for _, one in self.worn do
+		one.thing:Show(on)
+	end
 	for _, name in { "held", "sack", "ears", "knot" } do
 		if self[name] then
 			self[name]:Show(on)
@@ -347,6 +383,10 @@ function Body:Destroy()
 	for _, thing in { self.body, self.head, self.hands[1], self.hands[2], self.feet[1], self.feet[2] } do
 		thing:Destroy()
 	end
+	for _, one in self.worn do
+		one.thing:Destroy()
+	end
+	self.worn = {}
 	for _, name in { "held", "sack", "ears", "knot" } do
 		if self[name] then
 			self[name]:Destroy()

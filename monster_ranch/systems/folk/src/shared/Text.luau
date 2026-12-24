@@ -2,6 +2,12 @@
 return {
 	es = {
 		["Nobody is there."] = "No hay nadie ahí.",
+		["Big hat, big baron!"] = "¡Gran sombrero, gran barón!",
+		["My hat! It was so grand!"] = "¡Mi sombrero! ¡Era tan grandioso!",
+		["Big slippers, big steps!"] = "¡Grandes zapatillas, grandes pasos!",
+		["Now my toes are cold!"] = "¡Ahora tengo los pies fríos!",
+		["I can smell the whole sea!"] = "¡Huelo el mar entero!",
+		["I smell nothing at all!"] = "¡Ya no huelo nada de nada!",
 		["Open the sack first. Somebody is in it!"] = "Abre primero el saco. ¡Hay alguien dentro!",
 		["First make this land a little happier."] = "Primero haz un poco más feliz esta tierra.",
 		["Not just now."] = "Ahora no.",
@@ -78,6 +84,12 @@ return {
 	},
 	pt = {
 		["Nobody is there."] = "Não há ninguém aí.",
+		["Big hat, big baron!"] = "Chapéu grande, barão grande!",
+		["My hat! It was so grand!"] = "Meu chapéu! Era tão grandioso!",
+		["Big slippers, big steps!"] = "Pantufas grandes, passos grandes!",
+		["Now my toes are cold!"] = "Agora meus pés estão frios!",
+		["I can smell the whole sea!"] = "Sinto o cheiro do mar inteiro!",
+		["I smell nothing at all!"] = "Não sinto cheiro de nada!",
 		["Open the sack first. Somebody is in it!"] = "Abra o saco primeiro. Tem alguém dentro!",
 		["First make this land a little happier."] = "Primeiro deixe esta terra um pouco mais feliz.",
 		["Not just now."] = "Agora não.",

@@ -1,7 +1,7 @@
 --[[
 	Folk, client: people with teams. They walk their roads, see me coming, and want to play; a sack I have won waits to be opened.
 
-	Also here: his den, the camp fires, the lanterns of the cups on each square, the one prompt over another player
+	Also here: Baron Most beside what he has done (World/Baron), a Muchling's den, the camp fires, the lanterns of the cups on each square, the one prompt over another player
 	(World/Beside), and the blanket on which two friends swap.
 
 	Hears     Net   Met, Swapped      Store   profile.Folk, session.Folk { swap, asked, fire }, global.Folk { out, cups, camps }
@@ -22,6 +22,7 @@ local Rules = require(ReplicatedStorage.Systems.Folk.Rules)
 local Spots = require(ReplicatedStorage.Systems.Land.Spots)
 local Lands = require(ReplicatedStorage.Content.Lands)
 
+local Baron = require(script.World.Baron)
 local Beside = require(script.World.Beside)
 local Blanket = require(script.World.Blanket)
 local Body = require(script.World.Body)
@@ -48,6 +49,7 @@ local look = 0
 local ring: Any = nil -- the lanterns near me
 local dens: { [string]: Any } = {}
 local fires: { [string]: Any } = {} -- [land]
+local barons: { [string]: Any } = {} -- [land]
 local blanket: Any = nil
 local beside: Any = nil -- another player near me, and what we can do together
 local offers: { [string]: () -> () } = {}
@@ -229,6 +231,29 @@ local function places(feet: Vector3)
 	end
 end
 
+-- Baron Most beside what he has done, after she has met him on the first ride. What is put right is put right for me alone.
+local function thieves(feet: Vector3)
+	local Story = ctx:Get("Story")
+	if not Story then
+		return
+	end
+	for land in Cast.Barons do
+		local x, z = Baron.at(land)
+		local far = math.sqrt((x - feet.X) ^ 2 + (z - feet.Z) ^ 2)
+		local baron = barons[land]
+		if baron and far > GO then
+			baron:Destroy()
+			barons[land], baron = nil, nil
+		elseif not baron and far < COME and Lands.open(land) and Story:Did("mama") then
+			baron = Baron.new(ctx, land)
+			barons[land] = baron
+		end
+		if baron then
+			baron:Small(Story:Sewn(land, "baron"))
+		end
+	end
+end
+
 -- The fires of today near me, and who sits there.
 local function camping(feet: Vector3, busy: boolean)
 	local Ring = ctx:Get("Ring")
@@ -320,6 +345,7 @@ local function around(feet: Vector3)
 	end
 	places(feet)
 	camping(feet, busy)
+	thieves(feet)
 	beside:Step(feet, busy or blanket:Open())
 	local open = sack and not sack._freed and not busy and ((sack:At() - feet) * FLAT).Magnitude < TALK
 	offer("sack", open and {
@@ -418,6 +444,9 @@ local function step(dt: number)
 	end
 	for _, fire in fires do
 		fire:Step(dt, feet.Position)
+	end
+	for _, baron in barons do
+		baron:Step(dt, feet.Position)
 	end
 	blanket:Step(dt)
 	flying(dt, feet)

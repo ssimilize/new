@@ -206,6 +206,50 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("the Baron stands beside what he did, one part too large, until it is put right", function()
+			local w = World.new(t)
+			local p = w:Join()
+			local c = screen(w, p)
+			local sewn, met = false, false
+			local get = c.kernel.Get
+			c.kernel.Get = function(self, name)
+				if name == "Story" then
+					return {
+						Did = function()
+							return met
+						end,
+						Sewn = function(_, land, piece)
+							return sewn and land == "toon" and piece == "baron"
+						end,
+						Hearts = function()
+							return 0
+						end,
+					}
+				end
+				return get(self, name)
+			end
+			local row = t.Shared("Folk", "Cast").Barons.toon
+			local home = t.Content("Lands").ById.toon
+			stand(w, c, p, home.x + row.x + 12, home.z + row.z)
+			c:Advance(1)
+			expect(find(c, "Folk_baron")).toBeNil() -- she has not met him yet
+			met = true
+			c:Advance(1)
+			local folder = find(c, "Folk_baron")
+			expect(folder ~= nil).toBe(true)
+			local function hat()
+				return folder:FindFirstChild("toon/baron_hat", true):GetPivot().Position.Y
+			end
+			expect(hat() > 0).toBe(true)
+			sewn = true
+			c:Advance(4)
+			expect(c:Problems()).toEqual({})
+			stand(w, c, p, 5000, 5000)
+			c:Advance(1)
+			expect(find(c, "Folk_baron")).toBeNil()
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("his den: an empty sack on the line for each one opened", function()
 			local w = World.new(t)
 			local p = w:Join()

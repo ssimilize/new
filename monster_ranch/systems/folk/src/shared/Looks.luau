@@ -5,8 +5,25 @@
 	  hips     origin of the body over the ground           neck    origin of the head over the hips; fore = and forward
 	  eyes     over the neck                                arm     shoulder { out, up, forward }; reach = shoulder to hand
 	  foot     ankle { out, up }                            holds   a recipe in the right hand
+	  wears    { hat | nose = { recipe, at = from the neck, sinks = so much lower the larger it is } }: Body:Grow
 ]]
 return {
+	-- Baron Most without his vacuum (World/Baron): in each land one part of him is far too large.
+	baron = {
+		recipe = "toon/folk_baron",
+		tall = 6.6,
+		hips = 1.25,
+		neck = 2.85,
+		eyes = 1.5,
+		arm = { 1.05, 2.3 },
+		reach = 1.85,
+		foot = { 0.72, 0.42 },
+		wears = {
+			hat = { recipe = "toon/baron_hat", at = Vector3.new(-0.1, 1.98, -0.12) },
+			nose = { recipe = "toon/baron_nose", at = Vector3.new(0, 1.18, 1.12), sinks = 0.13 },
+		},
+		seed = 51,
+	},
 	-- Keeps the shop in Washing Street: one piece a week, he shows with a hand of foam how many she may still take (Body:Hold).
 	chester = {
 		recipe = "folk/chest",
