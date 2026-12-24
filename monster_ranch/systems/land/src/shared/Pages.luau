@@ -23,7 +23,7 @@ local WIDE: { [string]: { [string]: number } } = {
 -- Free places for games and tasks that the pages do not name (found with tools/flat, measured from bank to bank).
 local MORE: { [string]: string } = {
 	toon = [[
-square street_east -210 -310 21; square street_west -424 -318 20
+square street_east -210 -310 21; square street_west -424 -318 20; square cups -200 215 40
 door brook_door 40 -490 23; door sun_door 210 -280 23; door west_door -400 50 23; door wave_door 460 50 23; door dent_door 230 390 23
 clear c1 -190 480 30; clear c2 -20 -290 30; clear c3 70 430 30; clear c4 490 -40 30; clear c5 110 260 30; clear c6 -90 -420 30
 clear c7 -450 -210 30; clear c8 -490 -40 30; clear c9 -140 160 30; clear c10 410 70 30; clear c11 340 -200 30; clear c12 310 220 30
@@ -56,6 +56,19 @@ for _, land in Lands.List do
 	local own = folder and folder:FindFirstChild(land.id)
 	local page = table.clone(if own then require(own) :: any else PLAIN)
 	page.wide, page.plain, page.more = WIDE[land.id], own == nil, MORE[land.id]
+	-- Beds for ranches that walk are in content/Lands, all of them; those the page does not level are levelled here.
+	local level, beds = {}, {}
+	for _, bed in Lands.BEDS do
+		if bed.land == land.id then
+			local x, z = bed.x - land.x, bed.z - land.z
+			if bed.y then
+				table.insert(level, string.format("square %d %d %d %g 14", x, z, Lands.BED / 2 + 6, bed.y))
+			end
+			table.insert(beds, string.format("bed %s %d %d", bed.id, x, z))
+		end
+	end
+	page.ground ..= "\n" .. table.concat(level, "\n")
+	page.more = (page.more or "") .. "\n" .. table.concat(beds, "\n")
 	Pages[land.id] = page
 end
 

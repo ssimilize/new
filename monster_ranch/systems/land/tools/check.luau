@@ -23,7 +23,7 @@ for _, land in Lands.List do
 			local h, way = Ground.Fine(row.x, row.z)
 			if h < 0.5 then
 				table.insert(wet, row.recipe .. string.format(" %d,%d", row.x - land.x, row.z - land.z))
-			elseif way > 0.4 then
+			elseif way > 0.6 then
 				table.insert(road, row.recipe .. string.format(" %d,%d", row.x - land.x, row.z - land.z))
 			end
 			for j = i + 1, #rows do
@@ -60,7 +60,11 @@ for _, land in Lands.List do
 			took * 1000
 		)
 	)
-	for what, list in { wet = wet, ["on a road"] = road, inside = inside } do
+	local under = {}
+	for _, row in Things.gone(land.id) do
+		table.insert(under, row.recipe .. string.format(" %d,%d", row.x - land.x, row.z - land.z))
+	end
+	for what, list in { wet = wet, ["on a road"] = road, inside = inside, ["left out, on a bed"] = under } do
 		if #list > 0 then
 			print(
 				"    "

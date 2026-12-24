@@ -10,10 +10,10 @@
 		      rest   called now and then: lets a frame pass
 ]]
 
-local AssetService = game:GetService("AssetService") :: any
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Palette = require(ReplicatedStorage.Systems.Land.Palette)
+local Mesh = require(script.Parent.Mesh)
 
 local WET = Color3.fromRGB(58, 184, 226)
 local min, max, abs = math.min, math.max, math.abs
@@ -45,7 +45,7 @@ function Far.tile(x0: number, z0: number, size: number, cells: number, options: 
 			local slot = Ground.Look(x, z, h, max(abs(a - b), abs(c - d)) / (2 * step), road)
 			local y = h
 			if sink > 0 then -- the lowest of the neighbours: a cliff never sticks out of the real ground
-				y = max(min(h, a, b, c, d) - sink, if h < 0 then -2 else -1e9)
+				y = min(h, a, b, c, d) - sink -- and it lies under the bed of a lake: the water is clear
 			end
 			low, high = min(low, y), max(high, y)
 			local n = i * W + j + 1
@@ -55,50 +55,27 @@ function Far.tile(x0: number, z0: number, size: number, cells: number, options: 
 		end
 		rest()
 	end
-	local mesh = AssetService:CreateEditableMesh()
-	assert(mesh, "no room for a live mesh")
-	local Attribute = (Enum :: any).MeshAttribute
-	local v = mesh:BatchAdd(Attribute.Vertex, places)
-	rest()
-	local n = mesh:BatchAdd(Attribute.Normal, normals)
-	rest()
-	local p = mesh:BatchAdd(Attribute.Color, paints, table.create(W * W, 1))
-	rest()
+	local faces = table.create(cells * cells * 2)
 	for i = 0, cells - 1 do
-		local three, turned, painted = {}, {}, {}
 		for j = 1, cells do
 			local a, b = i * W + j, (i + 1) * W + j
 			-- cut along the shorter diagonal: ridges stay ridges
 			local across = abs(places[a].Y - places[b + 1].Y) <= abs(places[b].Y - places[a + 1].Y)
-			local first = if across then { a, a + 1, b + 1 } else { a, a + 1, b }
-			local second = if across then { a, b + 1, b } else { a + 1, b + 1, b }
-			for _, t in { first, second } do
-				table.insert(three, { v[t[1]], v[t[2]], v[t[3]] })
-				table.insert(turned, { n[t[1]], n[t[2]], n[t[3]] })
-				table.insert(painted, { p[t[1]], p[t[2]], p[t[3]] })
-			end
-		end
-		local faces = mesh:BatchAdd(Attribute.Face, three)
-		mesh:BatchSetFaceAttributes(faces, turned)
-		mesh:BatchSetFaceAttributes(faces, painted)
-		if i % 4 == 3 then
-			rest()
+			table.insert(faces, if across then { a, a + 1, b + 1 } else { a, a + 1, b })
+			table.insert(faces, if across then { a, b + 1, b } else { a + 1, b + 1, b })
 		end
 	end
-	local result, content = AssetService:CreateDataModelContentAsync((Content :: any).fromObject(mesh))
-	assert(result == (Enum :: any).CreateContentResult.Success, tostring(result))
-	local part = AssetService:CreateMeshPartAsync(content, { CollisionFidelity = Enum.CollisionFidelity.Box })
-	mesh:Destroy()
+	rest()
+	local part = Mesh.make({
+		places = places,
+		normals = normals,
+		paints = paints,
+		faces = faces,
+		low = Vector3.new(-size / 2, low, -size / 2),
+		high = Vector3.new(size / 2, high, size / 2),
+	}, rest)
 	part.Name = "Far"
-	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow =
-		true, false, false, false, false
-	part.Material = Enum.Material.SmoothPlastic
-	part.Color = Color3.new(1, 1, 1)
-	part.Size = Vector3.new(size, max(high - low, 0.05), size)
-	-- as in Packages.Craft.Bake: the pivot is the origin of the mesh, the part lies around the middle of its box
-	local offset = CFrame.new(0, (high + low) / 2, 0)
-	part.PivotOffset = offset:Inverse()
-	part.CFrame = CFrame.new(x0 + size / 2, 0, z0 + size / 2) * offset
+	part.CFrame += Vector3.new(x0 + size / 2, 0, z0 + size / 2)
 	return part
 end
 

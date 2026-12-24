@@ -22,6 +22,7 @@ local WHEAT, HONEY, CARAMEL, GRASS = 0xFFDD94, 0xF2B75E, 0xC98444, 0x7FDC4C
 
 Dog.X, Dog.Z, Dog.RADIUS = 0, 20, 225
 local FROM, WAY = math.rad(145), math.rad(250)
+Dog.WAY = WAY -- radians from neck to rump
 local BEND = 0.86 -- how square he is: 1 = round
 
 -- front +z; he looks east

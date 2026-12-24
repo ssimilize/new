@@ -32,6 +32,8 @@ function Hound.new(ctx: any)
 		put("toon/hound_" .. i, middle)
 	end
 	put("toon/hound_tail", middle)
+	put("toon/hound_woods", middle)
+	put("toon/express_rails", middle)
 	self._scale = Dog.HEAD[4]
 	self._home = lying(Dog.HEAD)
 	self._head = put("toon/dog_head", self._home, self._scale)

@@ -1,0 +1,56 @@
+--!native
+--!optimize 2
+--[[
+	Mesh: makes a part from numbers while the game runs. Nobody touches it, nothing is stopped by it, it throws no shadow.
+
+		Mesh.make({ places, normals, paints, faces = { { a, b, c } }, low, high }, rest) -> MeshPart
+		      one normal and one colour for each place; low and high: its box; rest is called now and then: lets a frame pass.
+		      The part stands so that a place (x, y, z) of the numbers is there in the world
+]]
+
+local AssetService = game:GetService("AssetService") :: any
+
+local PIECE = 256 -- faces at a time
+
+local Mesh = {}
+
+function Mesh.make(it: any, rest: () -> ()): MeshPart
+	local mesh = AssetService:CreateEditableMesh()
+	assert(mesh, "no room for a live mesh")
+	local Attribute = (Enum :: any).MeshAttribute
+	local v = mesh:BatchAdd(Attribute.Vertex, it.places)
+	rest()
+	local n = mesh:BatchAdd(Attribute.Normal, it.normals)
+	rest()
+	local p = mesh:BatchAdd(Attribute.Color, it.paints, table.create(#it.places, 1))
+	rest()
+	for from = 1, #it.faces, PIECE do
+		local three, turned, painted = {}, {}, {}
+		for i = from, math.min(from + PIECE - 1, #it.faces) do
+			local t = it.faces[i]
+			table.insert(three, { v[t[1]], v[t[2]], v[t[3]] })
+			table.insert(turned, { n[t[1]], n[t[2]], n[t[3]] })
+			table.insert(painted, { p[t[1]], p[t[2]], p[t[3]] })
+		end
+		local faces = mesh:BatchAdd(Attribute.Face, three)
+		mesh:BatchSetFaceAttributes(faces, turned)
+		mesh:BatchSetFaceAttributes(faces, painted)
+		rest()
+	end
+	local result, content = AssetService:CreateDataModelContentAsync((Content :: any).fromObject(mesh))
+	assert(result == (Enum :: any).CreateContentResult.Success, tostring(result))
+	local part = AssetService:CreateMeshPartAsync(content, { CollisionFidelity = Enum.CollisionFidelity.Box })
+	mesh:Destroy()
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow =
+		true, false, false, false, false
+	part.Material = Enum.Material.SmoothPlastic
+	part.Color = Color3.new(1, 1, 1)
+	part.Size = (it.high - it.low):Max(Vector3.one * 0.05)
+	-- as in Packages.Craft.Bake: the pivot is the origin of the mesh, the part lies around the middle of its box
+	local offset = CFrame.new((it.high + it.low) / 2)
+	part.PivotOffset = offset:Inverse()
+	part.CFrame = offset
+	return part
+end
+
+return Mesh

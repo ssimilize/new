@@ -77,6 +77,18 @@ def build():
         open(path, "w", encoding="utf8", newline="\n").write(text)
     server = tree["ServerScriptService"]
     server["Core"] = {"$path": "build/labs/land_core_server"}
+    content = os.path.join(OUT, "land_content")  # the open world is on in this place, whatever the game itself plays
+    shutil.rmtree(content, ignore_errors=True)
+    # one monster is enough: the place is 8 MB instead of 72 and opens sooner
+    others = [name for name in os.listdir(os.path.join(ROOT, "content", "pets")) if name != "budling"]
+    shutil.copytree(os.path.join(ROOT, "content"), content, ignore=lambda path, _: others if os.path.basename(path) == "pets" else [])
+    path = os.path.join(content, "Release.luau")
+    text = open(path, encoding="utf8").read()
+    text, n = re.subn(r'^local Set = "\w+"', 'local Set = "wild"', text, flags=re.M)
+    assert n == 1, "content/Release.luau has another form now"
+    open(path, "w", encoding="utf8", newline="\n").write(text)
+    assert tree["ReplicatedStorage"]["Content"].get("$path") == "content"
+    tree["ReplicatedStorage"]["Content"]["$path"] = "build/labs/land_content"
     os.makedirs(os.path.join(OUT, "land_stand"), exist_ok=True)
     open(os.path.join(OUT, "land_stand", "Stand.server.luau"), "w", encoding="utf8", newline="\n").write(STAND)
     server["LandStand"] = {"$path": "build/labs/land_stand"}
@@ -85,6 +97,8 @@ def build():
             if name[0] != "$" and name not in KEEP:
                 systems.pop(name)
     tree["Workspace"] = {
+        # PlayerScripts.QABridge:Invoke("system", { system = "Land", method = "Ask", args = { 22, "clear" } }) turns the clock for a picture
+        "$attributes": {"QA_MemoryProfiles": {"Bool": True}},
         "$properties": {
             "SignalBehavior": "Deferred",
             "StreamingEnabled": True,

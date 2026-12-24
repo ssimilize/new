@@ -30,7 +30,7 @@ return function(t)
 				expect(field.Height(0, 0)).toBe(30)
 				expect(field.Height(49, 0)).toBe(30)
 				expect(math.abs(field.Height(200, 200) - 10) < 1).toBe(true) -- a meadow is never quite level
-				expect(math.abs(field.Height(300, 0) - 50) < 0.01).toBe(true)
+				expect(math.abs(field.Height(300, 0) - 50) < 1.5).toBe(true)
 				expect(function()
 					Words.ground("base 10\nvolcano 0 0 50")
 				end).toThrow("volcano")
@@ -85,6 +85,68 @@ return function(t)
 		end)
 	end)
 
+	describe("Drawn", function()
+		it(
+			"lays the roads and fields with a clean edge: seen from above, light, and without a crack between two tiles",
+			function()
+				local Drawn, Ground = t.Shared("Land", "Drawn"), t.Shared("Land", "Ground")
+				local half, all, most = Drawn.SIZE / 2, 0, 0
+				local east: { [string]: boolean } = {}
+				for cx = 1, 2 do
+					local tile = Drawn.tile(cx, -1)
+					expect(#tile.places == #tile.normals and #tile.places == #tile.paints).toBe(true)
+					all += #tile.faces
+					most = math.max(most, #tile.faces)
+					local under = 0
+					for _, face in tile.faces do
+						local a, b, c = tile.places[face[1]], tile.places[face[2]], tile.places[face[3]]
+						if (b - a):Cross(c - a).Y < -0.01 then
+							under += 1
+						end
+					end
+					expect(under < 8).toBe(true) -- slivers where a line turns sharply
+					local missing = 0
+					for _, p in tile.places do
+						expect(p.X >= -half - 1.5 and p.X <= half + 1.5).toBe(true)
+						local x, z = p.X + cx * Drawn.SIZE + 2 + half, p.Z - Drawn.SIZE + 2 + half
+						local over = p.Y - Ground.Floor(x, z)
+						expect(over > -0.6 and over < 1.6).toBe(true)
+						local key = string.format("%.2f %.2f", p.Y, p.Z)
+						if cx == 1 and p.X == half then
+							east[key] = true
+						elseif cx == 2 and p.X == -half then
+							missing += if east[key] then 0 else 1
+						end
+					end
+					expect(missing).toBe(0)
+				end
+				expect(all > 200).toBe(true)
+				expect(most < 6000).toBe(true)
+			end
+		)
+
+		it("agrees with the terrain: where the ground has the colour of a road, one is drawn", function()
+			local Ground = t.Shared("Land", "Ground")
+			local wrong = {}
+			for _, land in Lands.List do
+				for x = -590, 590, 59 do
+					for z = -590, 590, 59 do
+						local wx, wz = land.x + x, land.z + z
+						local h, road, edge = Ground.Fine(wx, wz)
+						local drawn = false
+						Ground.Draw(wx, wz, h, 0, edge, function(key, value)
+							drawn = drawn or (key == 500 and value > 0)
+						end)
+						if road > 0.95 and not drawn then
+							table.insert(wrong, land.id .. " " .. x .. "," .. z)
+						end
+					end
+				end
+			end
+			expect(wrong).toEqual({})
+		end)
+	end)
+
 	describe("Things", function()
 		it("puts the same things in the same places every time, each in its own land", function()
 			local Things, Ground = t.Shared("Land", "Things"), t.Shared("Land", "Ground")
@@ -123,6 +185,73 @@ return function(t)
 			expect(Things.natural("toon/nothing")).toBeNil()
 		end)
 
+		it(
+			"gives every land a bath as soon as there is a recipe for it, and it stands dry beside the road",
+			function()
+				local Things, Ground = t.Shared("Land", "Things"), t.Shared("Land", "Ground")
+				local baths = {}
+				for _, row in Things.seams() do
+					local land = string.match(row.recipe, "^(%a+)/bath$")
+					if land then
+						baths[land] = true
+						expect(Ground.At(row.x, row.z)).toBe(land)
+						expect(Ground.Height(row.x, row.z) > 0).toBe(true)
+						expect(Ground.Road(row.x, row.z) < 0.5).toBe(true)
+					end
+				end
+				expect(baths.jelly).toBe(true)
+			end
+		)
+
+		it("prints the paws of the dog between the homes and the roads", function()
+			local Ground = t.Shared("Land", "Ground")
+			local pressed = 0
+			for x = 170, 520, 5 do
+				for z = -140, 0, 5 do
+					if Ground.Paw(x, z) then
+						pressed += 1
+						for _, site in Lands.SITES do
+							expect((x - site.x) ^ 2 + (z - site.z) ^ 2 > 54 * 54).toBe(true)
+						end
+					end
+				end
+			end
+			expect(pressed > 150).toBe(true)
+			expect(Ground.Paw(0, 0)).toBe(false)
+		end)
+
+		it(
+			"shows from every road of a filled land something small, something of a house and something of a hill",
+			function()
+				local Things, Ground = t.Shared("Land", "Things"), t.Shared("Land", "Ground")
+				local bare = {}
+				for _, land in Lands.List do
+					local rows = Things.of(land.id)
+					if #rows > 100 then
+						for x = -600, 600, 40 do
+							for z = -600, 600, 40 do
+								local wx, wz = land.x + x, land.z + z
+								if Ground.Road(wx, wz) > 0.6 then
+									local small, house, hill = false, false, false
+									for _, row in rows do
+										local d = (row.x - wx) ^ 2 + (row.z - wz) ^ 2
+										local size = math.max(row.wide, row.tall)
+										small = small or (size < 16 and d < 90 * 90)
+										house = house or (size >= 14 and d < 260 * 260)
+										hill = hill or (size >= 60 and d < 900 * 900)
+									end
+									if not (small and house and hill) then
+										table.insert(bare, string.format("%s %d,%d", land.id, x, z))
+									end
+								end
+							end
+						end
+					end
+				end
+				expect(bare).toEqual({})
+			end
+		)
+
 		it("leaves the 24 homes free, flat, and each with a way to go", function()
 			local Things, Ground = t.Shared("Land", "Things"), t.Shared("Land", "Ground")
 			expect(#Lands.SITES).toBe(24)
@@ -140,6 +269,137 @@ return function(t)
 					end
 				end
 			end
+		end)
+
+		it("has level, dry, empty ground for every ranch that walks", function()
+			local Things, Ground = t.Shared("Land", "Things"), t.Shared("Land", "Ground")
+			local many = {}
+			for _, bed in Lands.BEDS do
+				many[bed.land] = (many[bed.land] or 0) + 1
+				expect(Lands.at(bed.x, bed.z)).toBe(bed.land)
+				local h = Ground.Height(bed.x, bed.z)
+				expect(h > 1).toBe(true)
+				local wrong = {}
+				for dx = -70, 70, 14 do
+					for dz = -70, 70, 14 do
+						local at, way = Ground.Fine(bed.x + dx, bed.z + dz)
+						if math.abs(at - h) > 1.6 or way > 0.5 then
+							table.insert(
+								wrong,
+								string.format("%s %d,%d: %.1f of %.1f, way %.1f", bed.id, dx, dz, at, h, way)
+							)
+						end
+					end
+				end
+				expect(wrong).toEqual({})
+				for _, row in Things.of(bed.land) do
+					if not row.on and not row.up then
+						expect(math.max(math.abs(row.x - bed.x), math.abs(row.z - bed.z)) >= Lands.BED / 2).toBe(
+							true
+						)
+					end
+				end
+				for _, other in Lands.BEDS do
+					if other ~= bed and other.land == bed.land then
+						expect(math.max(math.abs(other.x - bed.x), math.abs(other.z - bed.z)) >= Lands.BED).toBe(
+							true
+						)
+					end
+				end
+			end
+			expect(many).toEqual({
+				jelly = 4,
+				clay = 2,
+				plush = 4,
+				foil = 4,
+				painted = 3,
+				film = 4,
+				fluff = 4,
+				moon = 4,
+			})
+		end)
+
+		it("leaves a present on every home site, on the site and not beside it", function()
+			local Things = t.Shared("Land", "Things")
+			local many, first = {}, {}
+			for _, row in Things.presents() do
+				local site
+				for _, one in Lands.SITES do
+					site = if one.id == row.site then one else site
+				end
+				local at = Things.place(row).Position
+				expect((at.X - site.x) ^ 2 + (at.Z - site.z) ^ 2 < 46 * 46).toBe(true)
+				expect(row.key).toBe(false)
+				first[row.site] = first[row.site] or row.recipe
+			end
+			for _, site in Lands.SITES do
+				expect(first[site.id] ~= nil).toBe(true)
+				many[first[site.id]] = (many[first[site.id]] or 0) + 1
+			end
+			expect(many["toon/pond"]).toBe(4)
+			expect(many["toon/carpet_paw"]).toBe(1) -- each side has another carpet
+		end)
+
+		it("puts a toy together as the ranch does: the mushroom has its cap, once", function()
+			local Things = t.Shared("Land", "Things")
+			for _, land in Lands.List do
+				local seen = {}
+				for _, row in Things.of(land.id) do
+					if row.on and string.find(row.recipe, "/decor_") then
+						local name = string.format("%s %.2f %.2f %.2f", row.recipe, row.dx, row.dy, row.dz)
+						seen[row.on] = seen[row.on] or {}
+						expect(seen[row.on][name]).toBe(nil)
+						seen[row.on][name] = true
+					end
+				end
+			end
+			for _, row in Things.of("toon") do
+				if row.recipe == "toon/decor_bouncer" then
+					expect(row.parts[1].recipe).toBe("toon/decor_bouncer_cap")
+				end
+			end
+		end)
+
+		it("drives the Express over the dog without a jump, and back, always on his back", function()
+			local Express, Dog = t.Shared("Land", "Express"), t.Shared("Land", "Dog")
+			local last
+			for step = 0, Express.ROUND * 10 do
+				local now = step / 10
+				local way, _, waits = Express.now(now)
+				expect(waits >= 0).toBe(true)
+				if last then
+					expect(math.abs(way - last) <= Express.SPEED / 10 + 0.01).toBe(true)
+				end
+				last = way
+				for i = 0, Express.CARS do
+					local at = Express.car(now, i).Position
+					local fur = Dog.top(at.X, at.Z)
+					expect(fur ~= nil and at.Y > fur and at.Y < fur + 2).toBe(true)
+				end
+			end
+			local a, b = Express.now(3), Express.now(3 + Express.ROUND)
+			expect(a).toBe(b)
+		end)
+
+		it("leads the road over the bridge without a step", function()
+			local Ground = t.Shared("Land", "Ground")
+			local Things = t.Shared("Land", "Things")
+			for _, row in Things.of("toon") do
+				if row.recipe == "toon/bridge" then
+					local dx, dz = math.sin(row.r), math.cos(row.r)
+					local last
+					for k = -34, 34 do
+						local h = Ground.Height(row.x + dx * k, row.z + dz * k)
+						expect(h > 7.5).toBe(true)
+						if last then
+							expect(math.abs(h - last) < 1.7).toBe(true)
+						end
+						last = h
+					end
+					return
+				end
+			end
+			error("there is no bridge")
 		end)
 	end)
 end

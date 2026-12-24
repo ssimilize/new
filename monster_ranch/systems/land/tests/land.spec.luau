@@ -63,6 +63,32 @@ return function(t)
 			h:System("Land"):Pocket(row.key)
 			c:Advance(0.5)
 			expect(Land:Root(row.key)).toBeNil()
+			h:Advance(61) -- it comes up again, there where it stood
+			c:Advance(1)
+			expect(Land:Root(row.key):GetAttribute("Body")).toBe(row.key)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("turns the light with the hour and the weather, and gives the sky back outside the map", function()
+			local h = t.TestKernel.new({ systems = { "big", "land" } })
+			local c = t.ClientHarness.new(h, h:Join())
+			c:Advance(2)
+			local Land, Light = c.kernel:Get("Land"), c.kernel.Core.Stage.Light
+			Land:Ask(12, "clear")
+			c:Advance(1.5)
+			local noon = Light.Now
+			expect(noon.stars).toBe(0)
+			Land:Ask(23, "clear")
+			c:Advance(1.5)
+			local night = Light.Now
+			expect(night.stars).toBe(1)
+			expect(night.bright < noon.bright).toBe(true)
+			Land:Ask(12, "thunder")
+			c:Advance(1.5)
+			expect(Light.Now.wash > 0.6).toBe(true)
+			c.world.workspace.CurrentCamera.CFrame = c.globals.CFrame.new(8000, 50, 0) -- a dream has a sky of its own
+			c:Advance(1.5)
+			expect(Light.Now.dense).toBe(Light:Which().dense)
 			expect(c:Problems()).toEqual({})
 		end)
 	end)

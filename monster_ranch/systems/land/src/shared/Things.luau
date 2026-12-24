@@ -16,17 +16,20 @@
 	            sway3 bob2 spin0.1 breathe0.03 hop2      how it lives (core World/Life)      wheel6  turns round its front, degrees a second
 	            far  seen from everywhere      flat  no shadow
 
-	A recipe without a slash is one of the land's own world.
+	A recipe without a slash is one of the land's own world. A toy of content/Decor (decor_bouncer) brings its other parts (its cap)
+	by itself; whoever writes them down too does not get them twice.
 
 		Things.of(land) -> { row }             everything there      Things.keyed(land) -> { [n] = row }, Things.list(land) -> { row }    only what has a key
 		Things.get("t_toon_12") -> row | nil   Things.near(x, z, reach) -> { row }      with a key
 		Things.natural(recipe) -> 0..3 | nil   the size it has out there      Things.seams() -> { row }   thread and buttons
+		Things.presents() -> { row }           what stands on the 24 home sites as long as nobody lives there; row.site = "s1"
 		Things.place(row, factor?) -> CFrame   where its origin stands, at scale row.scale * factor
 	row = { key | false, recipe, land, x, z, r, natural | false, scale, wide, tall, live, far, flat, on = row | nil }
 	Strewn things reserve their numbers: one that finds no room is missing, and nobody else changes his key.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Decor = require(ReplicatedStorage.Content.Decor)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Dog = require(script.Parent.Dog)
@@ -60,6 +63,21 @@ local EVERY = 21 -- studs between two stitches of a seam
 local EDGE = Lands.SIDE / 2 - 34 -- nothing is strewn on a seam
 
 Ground.RegisterTop("dog", Dog.top)
+
+-- The bridge over the south brook (story, "toon/bridge", 44 long, 20 wide): its deck.
+local BRIDGE = { x = -10, z = 356, y = 9.1, turn = rad(-75) }
+Ground.RegisterTop("bridge", function(x, z)
+	local dx, dz = x - BRIDGE.x, z - BRIDGE.z
+	if dx * dx + dz * dz > 600 then
+		return nil
+	end
+	local along = (dx * sin(BRIDGE.turn) + dz * cos(BRIDGE.turn)) / 22
+	local aside = dx * cos(BRIDGE.turn) - dz * sin(BRIDGE.turn)
+	if abs(along) > 1 or abs(aside) > 9.5 then
+		return nil
+	end
+	return BRIDGE.y + 5.4 * (1 - along * along) ^ 0.6 - 1.1 * math.exp(-(along * 22 / 7) ^ 2) + 0.15
+end)
 
 local Things = {}
 
@@ -105,11 +123,15 @@ end
 local made: { [string]: { all: { any }, keyed: { [number]: any } } } = {}
 local natural: { [string]: number } = {}
 
-local function build(id: string): any
+local UNKNOWN = { 6, 6, 6, 0 }
+
+-- rest is called now and then: lets a frame pass.
+-- other: these rows instead of those of the land.
+local function build(id: string, rest: () -> (), other: string?): any
 	local home = Lands.ById[id]
-	local all, keyed, count = {}, {}, 0
+	local all, keyed, count, gone = {}, {}, 0, {}
 	local rows = script.Parent.Rows:FindFirstChild(id)
-	local text = if rows then require(rows) :: any else ""
+	local text = other or (if rows then require(rows) :: any else "")
 	local last
 
 	local function full(name: string): string
@@ -117,7 +139,11 @@ local function build(id: string): any
 	end
 	local function add(name: string, x: number, z: number, turn: number, o: any, scale: number): any
 		local recipe = full(name)
-		local size = Sizes[recipe] or error("Things: run tools/sizes.py, no size of " .. recipe)
+		local size = Sizes[recipe]
+		if not size then -- a land must not stay empty because of one thing; tools/check and the spec stop it
+			warn("[Things] run tools/sizes.py, no size of " .. recipe)
+			size = UNKNOWN
+		end
 		local row: any = {
 			key = false,
 			recipe = recipe,
@@ -142,7 +168,65 @@ local function build(id: string): any
 		}
 		return row
 	end
+	-- The other parts of a toy, as content/Decor puts it together.
+	local function whole(row: any)
+		local world, name = string.match(row.recipe, "^(%l+)/decor_([%w_]+)$")
+		local toy = world and Decor.ById[world .. "_" .. name]
+		if not toy or toy.parts[1][1] ~= name then
+			return
+		end
+		local body = toy.parts[1]
+		local bx, by, bz = body[2] or 0, body[3] or 0, body[4] or 0
+		if by ~= 0 and not row.on then -- its origin hangs so high over the ground
+			row.y = (row.y or 0) + by * row.scale + row.foot
+		end
+		row.parts = {}
+		for i = 2, #toy.parts do
+			local part = toy.parts[i]
+			local scale = (part[8] or 1) * row.scale
+			local own: any = {
+				key = false,
+				natural = false,
+				recipe = world .. "/decor_" .. part[1],
+				land = id,
+				on = row,
+				dx = (part[2] or 0) - bx,
+				dy = (part[3] or 0) - by,
+				dz = (part[4] or 0) - bz,
+				x = row.x,
+				z = row.z,
+				r = rad(part[5] or 0),
+				pitch = rad(part[6] or 0),
+				roll = rad(part[7] or 0),
+				toy = true,
+				scale = scale,
+				wide = row.wide,
+				tall = row.tall,
+				foot = 0,
+				far = row.far,
+				colour = part.colour
+					and Color3.fromRGB(part.colour // 65536, part.colour // 256 % 256, part.colour % 256),
+			}
+			table.insert(row.parts, own)
+			table.insert(all, own)
+			if row.on then
+				table.insert(row.on.parts, own)
+			end
+		end
+	end
+	local beds = Spots.of(id, "bed")
 	local function keep(row: any, n: number)
+		last = row
+		for _, bed in beds do -- a ranch may lie down there any time
+			if
+				not row.up
+				and max(abs(row.x - bed.x), abs(row.z - bed.z)) < Lands.BED / 2 + min(row.wide * 0.3, 20)
+			then
+				row.none = true
+				table.insert(gone, row)
+				return
+			end
+		end
 		if row.natural then
 			row.key = "t_" .. id .. "_" .. n
 			row.n = n
@@ -150,7 +234,7 @@ local function build(id: string): any
 			natural[row.recipe] = natural[row.recipe] or row.natural
 		end
 		table.insert(all, row)
-		last = row
+		whole(row)
 	end
 	local function number(o: any): number
 		if o.natural then
@@ -162,6 +246,7 @@ local function build(id: string): any
 	for index, words in Words.rows(text) do
 		local verb, name = words[1], words[2]
 		local rng = Rng.new(Rng.seed("things", id, index))
+		rest()
 		if verb == "at" then
 			local x, z = point(words[3])
 			local o = options(words, 4)
@@ -170,13 +255,25 @@ local function build(id: string): any
 			local dx, dy, dz = point(words[3])
 			local o = options(words, 4)
 			o.natural = nil
+			local mine = full(name)
+			local twice = false
+			for _, part in last.parts or {} do
+				twice = twice or (part.recipe == mine and string.find(name, "^decor_") ~= nil)
+			end
+			if twice then
+				continue
+			end
 			local under = if last.on then last.on else last
+			if under.none then
+				continue
+			end
 			local row = add(name, 0, 0, rad(o.turn or 0), o, o.low * under.scale)
 			row.on, row.dx, row.dy, row.dz = under, dx, dy, dz
 			row.x, row.z, row.far = under.x, under.z, under.far
 			under.parts = under.parts or {}
 			table.insert(under.parts, row)
 			table.insert(all, row)
+			whole(row)
 		elseif verb == "ring" then
 			local many, r = words[3], words[5]
 			local x, z = point(words[4])
@@ -240,7 +337,7 @@ local function build(id: string): any
 			error("Things: what is " .. tostring(verb))
 		end
 	end
-	return { all = all, keyed = keyed }
+	return { all = all, keyed = keyed, gone = gone }
 end
 
 -- Is there room for something so wide: dry, level, beside the roads, away from the places that mean something?
@@ -269,17 +366,34 @@ function Things.free(id: string, x: number, z: number, room: number, others: { a
 	return true
 end
 
-local function get(id: string): any
-	local have = made[id]
-	if not have then
-		have = build(id)
-		made[id] = have
+local function nothing() end
+
+local function get(id: string, rest: (() -> ())?): any
+	if not made[id] then
+		if rest then -- most of the time goes into the ground under it: square by square
+			local home = Lands.ById[id]
+			for x = home.x - EDGE, home.x + EDGE, 32 do
+				Ground.Floor(x, home.z)
+				for z = home.z - EDGE, home.z + EDGE, 64 do
+					Ground.Floor(x, z)
+					rest()
+				end
+			end
+		end
+		local new = build(id, rest or nothing)
+		made[id] = made[id] or new -- somebody who could not wait was faster: there is only one list
 	end
-	return have
+	return made[id]
 end
 
-function Things.of(id: string): { any }
-	return get(id).all
+-- With rest it is read a little at a time (the client, while one walks); without, at once.
+function Things.of(id: string, rest: (() -> ())?): { any }
+	return get(id, rest).all
+end
+
+-- What the rows have on the bed of a walking ranch, and what is therefore not there.
+function Things.gone(id: string): { any }
+	return get(id).gone
 end
 
 function Things.keyed(id: string): { [number]: any }
@@ -352,6 +466,14 @@ function Things.seams(): { any }
 			add("toon/button", Ground.At(x - 1, z - 1), x, z, 0.4, 46, 12, 1)
 		end
 	end
+	-- A bath at every place for one (content/lands), as soon as its land has the recipe.
+	for _, land in Lands.List do
+		local size = Sizes[land.id .. "/bath"]
+		for _, spot in if size then Spots.of(land.id, "bath") else {} do
+			local ax, az = land.x - spot.x, land.z - spot.z -- its front looks to the middle of the land
+			add(land.id .. "/bath", land.id, spot.x, spot.z, math.atan2(ax, az), size[1], size[2], 1)
+		end
+	end
 	-- Below the hanging edge lie the clouds one looks over from a hill: a ring of them, two deep.
 	local count = 40
 	for i = 0, count * 2 - 1 do
@@ -363,12 +485,78 @@ function Things.seams(): { any }
 		local at = (along + rng:Float(-0.06, 0.06)) * (Lands.HALF + (if outer then 480 else 160))
 		local x = if side == 0 then at elseif side == 1 then off elseif side == 2 then -at else -off
 		local z = if side == 0 then -off elseif side == 1 then at elseif side == 2 then off else -at
-		local scale = rng:Float(34, 58) * (if outer then 1.5 else 1)
-		add("toon/cloud", "toon", x, z, rng:Float(0, 6.28), 7, 6, scale)
+		local scale = rng:Float(24, 40) * (if outer then 1.5 else 1)
+		add("toon/cloud_far_" .. i % 2 + 1, "toon", x, z, rng:Float(0, 6.28), 10, 4, scale)
 		local row = list[#list]
 		row.up, row.far, row.flat = rng:Float(-130, -60) - (if outer then 70 else 0), true, true
 	end
+	-- And a few high over the lands, where a leap goes through them.
+	for i = 1, 18 do
+		local rng = Rng.new(Rng.seed("high cloud", i))
+		local a, far = i * 2.4, Lands.HALF * 0.95 * math.sqrt((i - 0.5) / 18)
+		add(
+			"toon/cloud_far_" .. i % 2 + 1,
+			"toon",
+			math.cos(a) * far,
+			math.sin(a) * far,
+			rng:Float(0, 6.28),
+			10,
+			4,
+			rng:Float(9, 19)
+		)
+		local row = list[#list]
+		row.up, row.far, row.flat = rng:Float(330, 460), true, true
+	end
 	sewn = list
+	return list
+end
+
+local given: { any }?
+function Things.presents(): { any }
+	if given then
+		return given
+	end
+	local list, kinds = {}, require(script.Parent.Rows.homes) :: any
+	for n, site in Lands.SITES do
+		-- Its gate looks to the dog: +z of the rows points there.
+		local turn = if abs(site.x) > abs(site.z)
+			then (if site.x > 0 then -90 else 90)
+			else (if site.z > 0 then 180 else 0)
+		local c, s = cos(rad(turn)), sin(rad(turn))
+		local text, instead = {}, 0
+		local side = (n - 1) // #kinds
+		for _, words in Words.rows(kinds[(n - 1) % #kinds + 1]) do
+			if words[1] == "or" then
+				instead += 1
+				if instead == side then
+					text[#text] = string.gsub(text[#text], "^at %S+", "at " .. words[2])
+				end
+				continue
+			elseif words[1] == "at" then
+				local x, z = point(words[3])
+				words[3] = string.format("%.2f,%.2f", site.x + x * c + z * s, site.z - x * s + z * c)
+				local turned = false
+				for i = 4, #words do
+					local own = string.match(tostring(words[i]), "^turn(%-?[%d%.]+)$")
+					if own then
+						words[i], turned = "turn" .. tonumber(own) :: number + turn, true
+					end
+				end
+				if not turned then
+					table.insert(words, "turn" .. turn)
+				end
+			end
+			for i, word in words do
+				words[i] = tostring(word)
+			end
+			table.insert(text, table.concat(words, " "))
+		end
+		for _, row in build("toon", nothing, table.concat(text, "\n")).all do
+			row.site = site.id
+			table.insert(list, row)
+		end
+	end
+	given = list
 	return list
 end
 
@@ -416,7 +604,11 @@ function Things.place(row: any, factor: number?): CFrame
 		local s = row.on.scale * f
 		return Things.place(row.on, f)
 			* CFrame.new(row.dx * s, row.dy * s, row.dz * s)
-			* CFrame.Angles(row.pitch or 0, row.r, row.roll or 0)
+			* (
+				if row.toy
+					then CFrame.fromEulerAnglesYXZ(row.pitch, row.r, row.roll)
+					else CFrame.Angles(row.pitch or 0, row.r, row.roll or 0)
+			)
 	end
 	local tall, wide, foot = row.tall * f, row.wide * f, row.foot * f
 	local y

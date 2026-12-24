@@ -12,9 +12,14 @@
 	  Ground.Road(x, z) -> 0..1             how much of a way lies here
 	  Ground.Slope(x, z) -> studs a stud
 	  Ground.Hour(now) -> 0..24
+	  Ground.Bloom(x, z) -> slot | nil      what blooms here        Ground.Paw(x, z) -> true in a print of the dog (Toon)
 
-	  Ground.Fine(x, z) -> studs, road      the function itself, for whoever makes the terrain
+	  Ground.Fine(x, z) -> studs, road, edge      the function itself, for whoever makes the terrain. edge: studs to the edge of
+	                                        the nearest road, below 0 on it, 12 where there is none near by
 	  Ground.Look(x, z, height, slope, road) -> slot of the terrain (Palette)
+	  Ground.Draw(x, z, height, slope, edge, put)      the same as smooth numbers, for whoever draws it with clean edges
+	                                        (shared/Drawn): put(key, value, slot) for everything that may lie here; above 0 it does.
+	                                        The terrain changes its colour in steps of 4 studs, so Look keeps INNER inside of it
 
 	The words of a land (Pages/<land>, Words) give its ground; roads are laid over it, level from side to side; lands melt into
 	each other over BLEND studs at a border, and there lies the seam: two soft rolls of cloth.
@@ -97,11 +102,11 @@ local function build(id: string): any
 		)
 	end
 	local own = { roads = roads, field = field }
-	function own.Height(x: number, z: number): (number, number)
+	function own.Height(x: number, z: number): (number, number, number)
 		local h = field.Height(x, z)
 		local near = cells[floor(x / EVERY) * 1000 + floor(z / EVERY)]
 		if not near then
-			return h, 0
+			return h, 0, SOFT
 		end
 		local best, y = math.huge, 0
 		for _, one in near do
@@ -115,10 +120,10 @@ local function build(id: string): any
 			end
 		end
 		if best >= SOFT then
-			return h, 0
+			return h, 0, SOFT
 		end
 		local w = Words.share(max(best, 0), 0, SOFT)
-		return h + (y - 0.4 - h) * w, clamp(0.5 - best / 3, 0, 1)
+		return h + (y - 0.4 - h) * w, clamp(0.5 - best / 6, 0, 1), best
 	end
 	return own
 end
@@ -138,7 +143,7 @@ for _, land in Lands.List do
 	grid[land.at[1] * 10 + land.at[2]] = land
 end
 
-local function one(east: number, south: number, x: number, z: number): (number, number)
+local function one(east: number, south: number, x: number, z: number): (number, number, number)
 	return ownOf(grid[east * 10 + south].id).Height(x - east * SIDE, z - south * SIDE)
 end
 
@@ -146,11 +151,11 @@ local function smooth(t: number): number
 	return t * t * (3 - 2 * t)
 end
 
-function Ground.Fine(x: number, z: number): (number, number)
+function Ground.Fine(x: number, z: number): (number, number, number)
 	local east, south = clamp(floor(x / SIDE + 0.5), -1, 1), clamp(floor(z / SIDE + 0.5), -1, 1)
 	local lx, lz = x - east * SIDE, z - south * SIDE
 	local ax, az = HALF - abs(lx), HALF - abs(lz) -- studs to the border; below 0 outside the map
-	local h, road = one(east, south, x, z)
+	local h, road, edge = one(east, south, x, z)
 	local nx = if ax < BLEND then east + (if lx > 0 then 1 else -1) else 9
 	local nz = if az < BLEND then south + (if lz > 0 then 1 else -1) else 9
 	local inx, inz = abs(nx) <= 1, abs(nz) <= 1
@@ -186,9 +191,9 @@ function Ground.Fine(x: number, z: number): (number, number)
 	if out > 0 then
 		local fall = smooth(clamp(out / 60, 0, 1))
 		h += (-150 - h) * fall
-		road = 0
+		road, edge = 0, SOFT
 	end
-	return h, road
+	return h, road, edge
 end
 
 function Ground.Slope(x: number, z: number): number
@@ -200,70 +205,189 @@ end
 
 local BED, SEAM = Palette.BED, Palette.SEAM
 
--- What else lies in a meadow, seen from a hill as a swathe of colour. A swathe is speckled, voxel by voxel, as flowers are.
-local function woven(look: any, x: number, z: number): number?
-	local bloom, weave = look.bloom, look.weave
+local INNER = 0.03 -- of a noise: about 4 studs
+
+-- How much of the i-th bloom of a land lies here; above 0 it is there. Swathes of flowers, squares of a quilt, strokes of a brush.
+local function woven(look: any, i: number, x: number, z: number): number
+	local weave = look.weave
 	if weave == "quilt" then -- squares of 60 studs, a little askew; a quarter of them is plain
 		local u, v = (x * 0.966 + z * 0.259) / 60, (z * 0.966 - x * 0.259) / 60
-		local n = (floor(u) * 7 + floor(v) * 13 + floor(u) * floor(v) * 5) % 8
-		return if n < 2 then nil else bloom[n % #bloom + 1]
+		local a, b = floor(u), floor(v)
+		local n = (a * 7 + b * 13 + a * b * 5) % 8
+		u -= a
+		v -= b
+		local inside = min(u, 1 - u, v, 1 - v) - 0.03 -- a gap between two squares, for the thread
+		return if n >= 2 and n % #look.bloom + 1 == i then inside * 0.5 else -abs(inside) * 0.5 - 0.01
 	end
-	local across, along = 46, 46
+	local across, along = 104, 104
 	if weave == "strokes" then
 		x, z = x * 0.8 + z * 0.6, z * 0.8 - x * 0.6
 		across, along = 120, 15
 	end
-	for i, slot in bloom do
-		local much = noise(x / across + 31.7 * i, z / along - 17.3 * i, 2.9 * i) - 0.3 - (look.rare or 0)
-		if much > 0 then
-			-- one number for each voxel
-			local a, b = floor(x / 4), floor(z / 4)
+	return noise(x / across + 31.7 * i, z / along - 17.3 * i, 2.9 * i) - 0.3 - (look.rare or 0)
+end
+
+-- The second green of a meadow; where a land has three, it is the dark one on the slopes, so that one sees the hills.
+local function dark(look: any, x: number, z: number, slope: number): number
+	if look.clover then
+		local wide = noise(x / 150 + 7.7, z / 150, 3.3) + 0.1 * noise(x / 24, z / 24, 1.9)
+		return max(slope - 0.34 - 0.12 * noise(x / 21, z / 21, 4.4), -0.3 - wide)
+	end
+	return noise(x / 88, z / 88, 5.3) + 0.14 * noise(x / 34, z / 34, 8.8) - 0.17
+end
+
+-- And the third: few and wide glades.
+local function light(x: number, z: number): number
+	return noise(x / 150 + 7.7, z / 150, 3.3) + 0.1 * noise(x / 24, z / 24, 1.9) - 0.21
+end
+
+-- Where the dog of Toon came from: his prints in the grass, from the east gate to his bed. { x, z, size, the way he went in degrees }
+local PAWS = {
+	{ 478, -52, 27, 188 },
+	{ 412, -96, 27, 176 },
+	{ 350, -58, 27, 190 },
+	{ 262, -98, 27, 172 },
+	{ 214, -44, 27, 200 },
+}
+
+-- Above 0 where the grass is pressed down by one of them: a pad and four toes.
+local function pressed(x: number, z: number): number
+	if x < 170 or x > 520 or z < -140 or z > 0 then
+		return -1
+	end
+	local best = -1
+	for _, paw in PAWS do
+		local dx, dz, size = x - paw[1], z - paw[2], paw[3]
+		if dx * dx + dz * dz < size * size * 2.6 then
+			local a = math.rad(paw[4])
+			local on, side =
+				(dx * math.cos(a) + dz * math.sin(a)) / size, (dz * math.cos(a) - dx * math.sin(a)) / size
+			best = max(best, 0.5 - 0.5 * sqrt(((on + 0.2) / 0.52) ^ 2 + (side / (0.7 - 0.25 * on)) ^ 2))
+			for toe = -1.5, 1.5 do
+				local far = 0.86 - 0.12 * toe * toe
+				best = max(best, 0.2 - sqrt((on - far) ^ 2 + (side - toe * 0.52) ^ 2))
+			end
+		end
+	end
+	return best
+end
+
+function Ground.Paw(x: number, z: number): boolean
+	return pressed(x, z) > 0
+end
+
+-- The colour that blooms here, or nil. Its rim is loose: there the flowers stand farther apart.
+function Ground.Bloom(x: number, z: number): number?
+	local look = Palette.Of[Ground.At(x, z)]
+	for i, slot in look.bloom or {} do
+		local much = woven(look, i, x, z)
+		if much > -0.03 then
+			local a, b = floor(x / 4), floor(z / 4) -- one number for each voxel
 			local dice = (a * 12.9898 + b * 78.233) % 1 * 43.7585 % 1
-			return if weave == "strokes" or dice < 0.35 + much * 4 then slot else nil
+			return if look.weave ~= "spots" or dice < 0.45 + much * 14 then slot else nil
 		end
 	end
 	return nil
 end
 
--- The colour that blooms here, or nil.
-function Ground.Bloom(x: number, z: number): number?
-	local look = Palette.Of[Ground.At(x, z)]
-	return if look.bloom then woven(look, x, z) else nil
+-- How far a bank goes up from the water: on a steep one higher than one voxel, or it breaks into dots.
+local function bank(slope: number): number
+	return 1.4 + 5.4 * min(slope, 1.4)
+end
+
+-- The land here, the place in it, and the studs to the nearest seam. The rim of the map is a border too, but nothing is sewn on there.
+local function where(x: number, z: number): (string, number, number, number)
+	local east, south = clamp(floor(x / SIDE + 0.5), -1, 1), clamp(floor(z / SIDE + 0.5), -1, 1)
+	local lx, lz = x - east * SIDE, z - south * SIDE
+	return grid[east * 10 + south].id,
+		lx,
+		lz,
+		min(
+			if abs(x) < RIM - HALF then HALF - abs(lx) else 1e9,
+			if abs(z) < RIM - HALF then HALF - abs(lz) else 1e9
+		)
+end
+
+-- The four seasons of the palette, between its rivers.
+local function season(look: any, lx: number, lz: number): string
+	if not look.winter then
+		return "top"
+	elseif abs(lx) > abs(lz) then
+		return if lx < 0 then "top" else "autumn"
+	end
+	return if lz < 0 then "winter" else "summer"
 end
 
 function Ground.Look(x: number, z: number, h: number, slope: number, road: number): number
-	local east, south = clamp(floor(x / SIDE + 0.5), -1, 1), clamp(floor(z / SIDE + 0.5), -1, 1)
-	local lx, lz = x - east * SIDE, z - south * SIDE
-	local ax, az = HALF - abs(lx), HALF - abs(lz)
-	local id = grid[east * 10 + south].id
+	local id, lx, lz, near = where(x, z)
 	local look = Palette.Of[id]
-	if road > 0.5 then
+	if road > 0.95 then
 		return look.road
-	end
-	local near = min(
-		if abs(x) < RIM - HALF then ax else 1e9, -- the rim of the map is a border too, but nothing is sewn on there
-		if abs(z) < RIM - HALF then az else 1e9
-	)
-	if near < Ground.SEAM - 3 then
+	elseif near < Ground.SEAM - 3 then
 		return SEAM
 	elseif h < -1.2 then
 		return BED
-	elseif h < 4 and h < 1.6 + 2.4 * slope then -- on a steep bank the strip is as wide as on a beach
+	elseif h < bank(slope) - 2.5 * slope then
 		return look.shore
-	elseif slope > 1.05 then
+	elseif slope > 1.15 and h > look.low then
 		return look.cliff
 	end
-	local patch = noise(x / 88, z / 88, 5.3) + 0.14 * noise(x / 34, z / 34, 8.8) > 0.17
-	if look.winter then -- the four seasons of the palette, between its rivers
-		local season = if abs(lx) > abs(lz)
-			then (if lx < 0 then "top" else "autumn")
-			else (if lz < 0 then "winter" else "summer")
-		if season ~= "top" then
-			return if patch and season == "summer" then look.top else look[season]
+	local when = season(look, lx, lz)
+	if when ~= "top" then
+		return if when == "summer" and dark(look, x, z, slope) > INNER then look.top else look[when]
+	end
+	if id == "toon" and pressed(x, z) > 0.1 then
+		return look.cliff
+	end
+	if h > 4 then
+		for i, slot in look.bloom or {} do
+			if woven(look, i, x, z) > INNER then
+				return slot
+			end
 		end
 	end
-	local bloom = look.bloom and h > 4 and woven(look, x, z)
-	return bloom or if patch then look.patch else look.top
+	if dark(look, x, z, slope) > INNER then
+		return look.patch
+	end
+	return if look.clover and light(x, z) > INNER then look.clover else look.top
+end
+
+-- Keys: 100 greens, 200 what blooms, 300 prints in it, 400 the bank, 500 the road, each lies over those before it; + the slot where it is one of several.
+function Ground.Draw(
+	x: number,
+	z: number,
+	h: number,
+	slope: number,
+	edge: number,
+	put: (number, number, number) -> ()
+)
+	local id, lx, lz, near = where(x, z)
+	local look = Palette.Of[id]
+	local seam = near - Ground.SEAM + 3
+	local steep = max(slope, 0.2)
+	put(500, 0.8 - edge, look.road)
+	put(400, min((bank(slope) - h) / steep, (h + 2.5) / steep, seam), look.shore)
+	-- a cliff has a colour of its own, but the bank of a brook is none
+	local cliff = min((slope - 1.05) * 0.4, (h - look.low) * 0.1)
+	local free = min(-cliff, seam * 0.02, (h - bank(slope)) / steep * 0.04) -- and nothing grows on it
+	put(100 + look.cliff, min(cliff, seam * 0.02), look.cliff)
+	local when = season(look, lx, lz)
+	if when ~= "top" then
+		if when == "summer" then
+			put(100 + look.top, min(dark(look, x, z, slope), free), look.top)
+		end
+		return
+	end
+	put(100 + look.patch, min(dark(look, x, z, slope), free), look.patch)
+	if look.clover then
+		put(100 + look.clover, min(light(x, z), free), look.clover)
+	end
+	for i, slot in look.bloom or {} do
+		put(200 + slot, min(woven(look, i, x, z), free, (h - 4) * 0.1), slot)
+	end
+	if id == "toon" then
+		put(300 + look.cliff, min(pressed(x, z), free), look.cliff)
+	end
 end
 
 -- ─── What was asked once ────────────────────────────────────────────────────────

@@ -19,7 +19,7 @@ local floor, noise = math.floor, math.noise
 -- up to this height of the eye over the ground: cell in studs, cells from side to side by Prefs.Quality, scale
 local STEPS = {
 	{ up = 7, cell = 4.6, many = { 12, 20, 26 }, low = 1.1, high = 2.3 },
-	{ up = 34, cell = 9.5, many = { 12, 22, 30 }, low = 0.7, high = 1.6 },
+	{ up = 34, cell = 7.5, many = { 14, 28, 38 }, low = 0.7, high = 1.5 },
 	{ up = 1e9, cell = 24, many = { 0, 18, 26 }, low = 1.4, high = 2.6 },
 }
 local TALL = Vector3.new(335, 0, 330) -- Tall Grass (design/wild/lands/toon.md)
@@ -91,7 +91,7 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 	if
 		not tiny
 		and c
-			> (if bloom then 0.75 else 0.34) + 1.1 * noise(x / 37, z / 37, 3.1) + 0.5 * noise(
+			> (if bloom then 1.1 else 0.42) + 1.1 * noise(x / 37, z / 37, 3.1) + 0.5 * noise(
 				x / 11,
 				z / 11,
 				7.7
@@ -124,11 +124,18 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 		return "toon/blades", CFrame.new(x, h, z) * CFrame.Angles(0, a * 6.28, 0), 0.75 + 0.5 * d
 	end
 	if id == "toon" then
+		if Ground.Paw(x, z) then -- pressed flat
+			return nil
+		end
 		local flower = bloom and slot == bloom and Palette.Flower[bloom]
-		if flower and d < 0.8 then
+		if flower and d < 0.93 then
 			name = "toon/tuft_" .. flower
-		elseif d < 0.13 then
+		elseif slot == look.clover and d < 0.7 then
+			name = "toon/tuft_clover"
+		elseif d < 0.1 then
 			name = "toon/tuft_bud"
+		elseif d > (if slot == look.patch then 0.75 else 0.92) then
+			name = "toon/tuft_tall"
 		end
 	end
 	local scale = step.low + (step.high - step.low) * d * d

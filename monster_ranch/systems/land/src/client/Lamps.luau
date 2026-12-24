@@ -12,7 +12,8 @@ local function rgb(hex: number): Color3
 	return Color3.fromRGB(hex // 65536, hex // 256 % 256, hex % 256)
 end
 
--- at: the middle of the glass, before scaling. WARM is as yellow as the bulb, or it would turn white over the blue of the night.
+-- at: the middle of the glass, before scaling. on, off: the glass by night and by day; a lamp that has one of its own has neither here
+-- and only throws light. WARM is as yellow as the bulb, or it would turn white over the blue of the night.
 local WARM = rgb(0xFFA63D)
 local ROWS: { [string]: any } = {
 	["toon/lantern"] = {
@@ -23,6 +24,17 @@ local ROWS: { [string]: any } = {
 		dark = rgb(0xE4DDF2),
 		range = 26,
 	},
+	["toon/cottage"] = {
+		at = Vector3.new(8.75, 6.6, 0),
+		on = "toon/window_light",
+		lit = rgb(0xFFD873),
+		range = 24,
+		glow = 6,
+	},
+	["film/lamp"] = { at = Vector3.new(-0.2, 6.6, 0), lit = rgb(0xFFF1CC), range = 26, glow = 9 },
+	["film/hut"] = { at = Vector3.new(0, 4, 5.4), lit = rgb(0xFFF1CC), range = 20, glow = 6 },
+	["moon/lamp"] = { at = Vector3.new(0, 13, 6.4), lit = rgb(0xFFDB6A), range = 34, glow = 12 },
+	["fluff/decor_igloo"] = { at = Vector3.new(0, 2.6, 6), lit = rgb(0xFFD0A0), range = 20, glow = 6 },
 }
 local REAL = { 0, 4, 8 } -- real lights by quality
 local HEAR = 110
@@ -41,11 +53,13 @@ local function glass(self: any, lamp: any)
 		Kit:Drop(lamp.glass)
 	end
 	local size = one.row.scale * one.factor
-	lamp.glass = Kit:Put(if lamp.on then row.on else row.off, one.at * CFrame.new(row.at * size), {
-		scale = size,
-		colour = if lamp.on then row.lit else row.dark,
-		shadow = false,
-	})
+	local recipe = if lamp.on then row.on else row.off
+	lamp.glass = recipe
+		and Kit:Put(recipe, one.at * CFrame.new(row.at * size), {
+			scale = size,
+			colour = if lamp.on then row.lit else row.dark,
+			shadow = false,
+		})
 	if lamp.light then
 		lamp.light:Destroy()
 		lamp.light = nil
@@ -65,7 +79,7 @@ local function glass(self: any, lamp: any)
 	self._ctx.Stage.Fx:Sprite(glow, "glow")
 	glow.Color = ColorSequence.new(WARM)
 	glow.LightEmission, glow.LightInfluence = 0.45, 0
-	glow.Size = NumberSequence.new(7 * size)
+	glow.Size = NumberSequence.new((row.glow or 7) * size)
 	glow.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 1),
 		NumberSequenceKeypoint.new(0.5, 0.35),
@@ -95,7 +109,9 @@ function Lamps:Hidden(one: any)
 		return
 	end
 	self._all[one] = nil
-	self._ctx.World.Kit:Drop(lamp.glass)
+	if lamp.glass then
+		self._ctx.World.Kit:Drop(lamp.glass)
+	end
 	if lamp.glow then
 		lamp.glow:Destroy() -- and the light in it
 	end

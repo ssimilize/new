@@ -3,10 +3,11 @@
 
 	API       everything of shared/Api: At, Height, Thing, Things, Spots, All ..; Land:Hour(), Land:Weather(land); and
 	  Land:Root(key) -> instance | nil      Land:Near() -> { land id }
+	  Land:Express(index) -> Model | nil    0 the engine, 1 to 4 a wagon of the train on the dog (shared/Express has the way)
 	  Land:Settled() -> boolean             all that is to be seen from here stands (pictures, the cover)
 	  Land:Ask(hour?, coat?)                only this hour and weather on this screen (pictures, films); nothing: by the clock
 	Cues      Built (land), Dropped (land): one is near its border, or not any more
-	The ground itself is terrain, made by the server.
+	The ground itself is terrain, made by the server; near the eye it is drawn once more with clean edges (Drawn).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +16,8 @@ local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Air = require(ReplicatedStorage.Systems.Land.Air)
+local Drawn = require(script.Drawn)
+local Express = require(script.Express)
 local Far = require(script.Far)
 local Grass = require(script.Grass)
 local Hound = require(script.Hound)
@@ -27,7 +30,9 @@ local Land = { Name = "Land", Dependencies = { "Big" } }
 local ctx: any
 local stream: any
 local hound: any
+local express: any
 local grass: any
+local drawn: any
 local sky: any
 local lamps: any
 local near: { [string]: boolean } = {}
@@ -57,9 +62,17 @@ function Land:Root(key: string): any
 	return row and stream:Root(row)
 end
 
+function Land:Express(index: number): any
+	return express and express:Car(index)
+end
+
 function Land:Settled(): boolean
 	local all, shown = stream:Count()
-	return all > 0 and shown > 0 and stream:Waiting() == 0
+	local _, wanted = 0, 1
+	if drawn then
+		_, wanted = drawn:Count()
+	end
+	return all > 0 and shown > 0 and stream:Waiting() == 0 and wanted == 0
 end
 
 function Land:Ask(hour: number?, coat: string?)
@@ -95,6 +108,9 @@ function Land.Init(context)
 		gone = function(key)
 			return ctx.Store:Get("global.Land.gone." .. key) ~= nil
 		end,
+		taken = function(site)
+			return (ctx.Store:Get("global.Home.sites") or {})[site] and true or false
+		end,
 		shown = function(one)
 			lamps:Shown(one)
 		end,
@@ -105,6 +121,16 @@ function Land.Init(context)
 	ctx.Cue:Subscribe("Big.Sized", function(key)
 		if string.sub(key, 1, 2) == "t_" then
 			stream:Again(key)
+		end
+	end)
+	local homes: { [string]: boolean } = {}
+	ctx.Store:Watch("global.Home.sites", function(now)
+		for id, row in now or {} do
+			local lives = row and true or false
+			if lives ~= (homes[id] or false) then
+				homes[id] = lives
+				stream:Site(id)
+			end
 		end
 	end)
 	local gone = {}
@@ -157,7 +183,9 @@ function Land.Start()
 		task.delay(Config.SHELL, shell)
 		ctx:OnStep(look, { name = "Near", hz = 2 })
 		hound = Hound.new(ctx)
+		express = Express.new(ctx)
 		grass = Grass.new(ctx)
+		drawn = Drawn.new(ctx)
 		sky = Sky.new(ctx, function()
 			return Land:Hour()
 		end, function(land)
@@ -169,6 +197,12 @@ function Land.Start()
 				lamps:Step(Air.dark(sky:Hour()), camera.CFrame.Position)
 			end
 		end, { name = "Lamps", hz = 3 })
+		ctx:OnStep(function()
+			local camera = workspace.CurrentCamera
+			if camera then
+				drawn:Step(camera.CFrame.Position)
+			end
+		end, { name = "Drawn", hz = 15 })
 		ctx:OnStep(function(dt)
 			stream:Step()
 			local camera = workspace.CurrentCamera
@@ -178,6 +212,12 @@ function Land.Start()
 				sky:Step(dt, camera.CFrame.Position)
 			end
 		end, { name = "Stream" })
+		ctx:OnStep(function()
+			local camera = workspace.CurrentCamera
+			if camera then
+				express:Step(ctx:Now(), ctx.Stage.Beat(), camera.CFrame.Position)
+			end
+		end, { name = "Express" })
 	end)
 end
 

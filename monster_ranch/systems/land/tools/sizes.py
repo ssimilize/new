@@ -10,13 +10,14 @@ ROOT = Path(__file__).resolve().parents[3]
 LAND = ROOT / "systems/land/src/shared"
 sizes, used = {}, set()
 for path in (ROOT / "build/labs").glob("sizes_*.txt"):
-    world = path.stem[6:]
+    world = path.stem[6:].split("+")[0]  # sizes_jelly+bath.txt: some of jelly, measured later
     for name, w, h, d, y in re.findall(r"(\w+) (\d+)x(\d+)x(\d+) y(-?[\d.]+) \d+", path.read_text(encoding="utf8", errors="ignore")):
         sizes[f"{world}/{name}"] = (int(w), int(h), int(d), float(y))
 for path in (LAND / "Rows").glob("*.luau"):
-    for names in re.findall(r"^(?:at|on|ring|line|strew) (\S+)", path.read_text(encoding="utf8"), re.M):
+    for names in re.findall(r"^(?:at|on|or|ring|line|strew) (\S+)", path.read_text(encoding="utf8"), re.M):
         for name in names.split(","):
-            used.add(name if "/" in name else f"{path.stem}/{name}")
+            used.add(name if "/" in name else f"{'toon' if path.stem == 'homes' else path.stem}/{name}")
+used |= {name for name in sizes if name.endswith("/bath")}  # they stand at the Spots (shared/Things.seams), not in rows
 missing = sorted(name for name in used if name not in sizes)
 rows = "".join(f'\t["{name}"] = {{ {", ".join(f"{v:g}" for v in sizes[name])} }},\n' for name in sorted(used) if name in sizes)
 (LAND / "Sizes.luau").write_text(

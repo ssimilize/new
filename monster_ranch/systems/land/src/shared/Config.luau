@@ -12,6 +12,7 @@ return {
 	NEAR = 260, -- studs from its border at which a land counts as near
 	SLICE = 0.001, -- seconds a frame for putting things down, FIRST while one arrives
 	FIRST = 0.006,
+	DRAWN = { 130, 230, 330 }, -- studs around the eye in which the ground has drawn edges (shared/Drawn), by Prefs.Quality
 	SHELL = 5, -- seconds after the start: first what is near, then the far shape of the map
 	-- The server makes the terrain.
 	BUDGET = 0.008, -- seconds a frame

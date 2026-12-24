@@ -242,15 +242,16 @@ end
 local SKIES: { [string]: any } = {
 	thunder = {
 		share = 0.88,
-		sky = rgb(0x6F80AE),
-		low = rgb(0xA9B9D8),
-		sun = 0.55,
+		sky = rgb(0x4A5890),
+		low = rgb(0x9DB0D8),
+		sun = 0.34,
+		cold = 0.3,
 		sunSize = 0,
 		sunGlow = 0,
 		colour = -0.1,
 		contrast = 0.06,
-		dense = 1.5,
-		exposure = -0.08,
+		dense = 1.7,
+		exposure = -0.1,
 	},
 	frost = {
 		share = 0.8,
@@ -332,7 +333,17 @@ Air.SKIES = SKIES
 
 -- The air of a wide land. A look brings the one of a scene of 200 studs (a tenth of this): here it must leave the next hill its
 -- colours and still turn the last one blue. No air where the land has none (the moon).
-local WIDE = { dense = 0.6, clear = 220 }
+local WIDE = { dense = 0.6, clear = 220, latitude = 38 }
+-- Outdoors the sun makes the shapes. The looks were written for a small stage with things seen from the front: nearly all of their
+-- light comes from everywhere, and in Studio a hill as large as a village was a flat spot (24 Dec 2026). So here the sun is about
+-- twice as strong and never overhead, and the shade is no lighter than SHADE, a little to the blue.
+local SHADE = 0.52
+local function outdoors(shade: Color3): Color3
+	local k = math.min(1, SHADE / (0.3 * shade.R + 0.59 * shade.G + 0.11 * shade.B))
+	return if k == 1
+		then shade
+		else Color3.new(shade.R * k * 0.98, shade.G * k, math.min(1, shade.B * k * 1.12))
+end
 local OWN = { moon = { wash = 0, dense = 0 } } -- its painted sky is a night with stars already
 
 function Air.light(base: any, hour: number, coat: string?, share: number?): any
@@ -345,7 +356,8 @@ function Air.light(base: any, hour: number, coat: string?, share: number?): any
 	local own: any = OWN[base.id] or {}
 	local pull, cast = at("pull"), at("cast")
 	now.clock = clock(hour)
-	now.bright = base.bright * at("sun")
+	now.bright = (3.4 + 0.35 * base.bright) * at("sun")
+	now.latitude = WIDE.latitude
 	now.exposure = base.exposure + at("exposure")
 	now.contrast = base.contrast + at("contrast")
 	now.colour = base.colour + at("colour") * base.rich
@@ -357,7 +369,8 @@ function Air.light(base: any, hour: number, coat: string?, share: number?): any
 	now.rays = mix(base.rays, at("rays"), pull)
 	now.tint = mix(base.tint, at("tint"), pull)
 	for _, key in { "shade", "indoor", "shift" } do
-		now[key] = mix(base[key], if key == "indoor" then at("shade") else at(key), cast)
+		local own = if key == "shift" then base[key] else outdoors(base[key])
+		now[key] = mix(own, if key == "indoor" then at("shade") else at(key), cast)
 	end
 	for _, key in { "top", "high", "low", "ground", "air" } do
 		now[key] = mix(base[key], at(key), pull)

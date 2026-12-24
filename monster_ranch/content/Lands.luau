@@ -12,6 +12,8 @@
 		Lands.SEAMS     { { id, a, b, x, z, along = "x" | "z" } }: twelve borders, a seesaw stands on each
 		Lands.SITES     { { id, x, z } }: 24 places for a ranch, on a square just inside the border of Toon Meadows, each on
 		                its own low hill
+		Lands.BEDS      { { id, land, x, z, y? } }: where a ranch that walks lies down in the other eight lands, 145 x 145, level (y: the
+		                height it is levelled at; none: the page of the land has done it), found with systems/land/tools/beds
 		Lands.dream(slot) -> x, z: the middle of a dream, far outside the map
 ]]
 
@@ -103,11 +105,34 @@ for _, side in { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } } do
 	end
 end
 
+-- From the middle of the land: x, z, y. Four each; Clay has two and Painted three, there is no more level ground without a wall or a river.
+local LEVEL: { [string]: { { number } } } = {
+	jelly = { { -520, -210 }, { 520, -210 }, { -420, -540, 16 }, { 480, -540, 21 } },
+	clay = { { 520, 270 }, { 508, -506 } },
+	plush = { { -478, 520 }, { 538, 540 }, { -200, -520, 27 }, { 520, -320, 30 } },
+	foil = { { -535, 535 }, { 535, -535 }, { 520, 380, 27 }, { -350, 520, 51 } },
+	painted = { { -530, -315 }, { 110, 540 }, { 560, 320, 23 } },
+	film = { { -530, -530 }, { 530, -530, 18 }, { -540, 300, 17 }, { 340, -480, 19 } },
+	fluff = { { -535, -340 }, { 535, -340 }, { -480, 540, 17 }, { 520, -540, 18 } },
+	moon = { { -520, 500 }, { -535, -490 }, { 0, 540, 20 }, { -540, -300, 19 } },
+}
+local BEDS: { { id: string, land: string, x: number, z: number, y: number? } } = {}
+for _, row in List do
+	for i, at in LEVEL[row.id] or {} do
+		table.insert(
+			BEDS,
+			{ id = "b_" .. row.id .. "_" .. i, land = row.id, x = row.x + at[1], z = row.z + at[2], y = at[3] }
+		)
+	end
+end
+
 local Lands = {
 	List = List,
 	ById = ById,
 	SEAMS = SEAMS,
 	SITES = SITES,
+	BEDS = BEDS,
+	BED = 145, -- studs across the level ground under it
 	SITE = 100, -- studs across a ranch
 	SIDE = SIDE,
 	HALF = SIDE * 1.5, -- the map ends here, both ways

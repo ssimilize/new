@@ -26,7 +26,7 @@ end
 
 -- What comes down (Stage/Effects), all around the camera.
 local FALLS: { [string]: any } = {
-	thunder = { fx = "rain", count = 7, colour = 0xCFE4FF, sound = "rain" },
+	thunder = { fx = "rain", count = 18, colour = 0xCFE4FF, sound = "rain" },
 	frost = { fx = "snow", count = 13, size = 1.1, colour = 0xFFFFFF },
 	rainbow = { fx = "rain", count = 2.4, colour = 0xD8F0FF },
 	golden = { fx = "fireflies", count = 6, colour = 0xFFD23F },

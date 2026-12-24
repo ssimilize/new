@@ -1,6 +1,7 @@
 -- The dog of Toon Meadows as he lies on the ground (shared/Dog.luau): his body in three pieces and his tail. Head, ears, lids, paws
 -- and the tag are those of world_toon. The origin of all pieces is his middle, (0, 20) of the world, at height 0.
 local Dog = require(script.Parent.Parent.Dog)
+local Express = require(script.Parent.Parent.Express)
 
 local RED = 0xFF5A5F
 
@@ -29,7 +30,105 @@ local function piece(from: number, till: number, collar: boolean?): any
 	}
 end
 
+-- The rails of the Express (shared/Express) along his spine, as wide apart as its wheels.
+local function rails(make): any
+	local Shape = make.Shape
+	local out = Shape.new()
+	local half = 5.3 * Express.SCALE
+	local ties = math.floor(Express.LONG / 7.5)
+	for i = 0, ties do
+		local way = Express.LONG * i / ties
+		local x, y, z = Express.rail(way)
+		local angle = math.atan2(z - Dog.Z, x - Dog.X)
+		out:Add(
+			Shape.box(
+				Vector3.new(2 * half + 2.6, 0.7, 1.9),
+				{ colour = if i % 2 == 0 then 0xB5703F else 0xC9834C }
+			)
+				:Turn(0, -math.deg(angle), 0),
+			x - Dog.X,
+			y - 0.75,
+			z - Dog.Z
+		)
+	end
+	local steps = 84
+	local owner = out:Part("plate")
+	for _, side in { -1, 1 } do
+		local rows = {}
+		for i = 0, steps do
+			local x, y, z = Express.rail(Express.LONG * i / steps)
+			x, z = x - Dog.X, z - Dog.Z
+			local far = math.sqrt(x * x + z * z)
+			local row = {}
+			for k, at in { { -0.42, -0.6 }, { -0.36, 0 }, { 0.36, 0 }, { 0.42, -0.6 } } do
+				local r = (far + side * half + at[1]) / far
+				row[k] = out:Vertex(x * r, y + at[2], z * r)
+			end
+			rows[i] = row
+		end
+		for i = 1, steps do
+			local a, b = rows[i - 1], rows[i]
+			for k = 1, 3 do
+				out:Quad(
+					a[k],
+					a[k + 1],
+					b[k + 1],
+					b[k],
+					Shape.Colour.of(if k == 2 then 0xE6E6F6 else 0x5B5B7C),
+					-1,
+					owner
+				)
+			end
+		end
+	end
+	return { make.Craft.piece(out, "SmoothPlastic") }
+end
+
+-- Little woods on his meadows, on both sides of the rails: from afar he is a hill with trees.
+local function woods(make): any
+	local Shape = make.Shape
+	local out = Shape.new()
+	for i, spot in Dog.spots() do
+		for k = 1, 4 do
+			local a = (i * 1.7 + k * 1.57) + 0.5 * math.sin(i * 5 + k * 3)
+			local far = spot[4] * (0.34 + 0.3 * ((i * 7 + k * 5) % 4) / 3)
+			local x, z = spot[1] - Dog.X + math.cos(a) * far, spot[3] - Dog.Z + math.sin(a) * far
+			local r = math.sqrt(x * x + z * z)
+			local aside = r - Dog.RADIUS
+			if math.abs(aside) < 12 then -- not on the rails
+				aside = if aside < 0 then -12 - k else 12 + k
+			end
+			aside = math.clamp(aside, -27, 27)
+			x, z = x / r * (Dog.RADIUS + aside), z / r * (Dog.RADIUS + aside)
+			local y = Dog.top(x + Dog.X, z + Dog.Z)
+			if y and y > 30 then
+				local tall = 8 + (i * 3 + k * 5) % 6
+				local pink = (i + k) % 5 == 0
+				local tree = Shape.tube(
+					{ { 0, -2, 0 }, { 0.3, tall * 0.45, 0 } },
+					0.9,
+					{ sides = 4, smooth = 1, colour = 0xB5703F }
+				)
+				local crown = Shape.lathe({ { 0, 0.5 }, { 0.42, 0.28 }, { 0.46, -0.16 }, { 0, -0.42 } }, {
+					sides = 7,
+					colour = if pink then 0xFF9FCB elseif k % 2 == 0 then 0x55C24A else 0x3FA64C,
+				})
+				tree:Add(
+					crown:Scale(tall * 0.72, tall * 0.8, tall * 0.72):Turn(0, i * 40 + k * 70, 0),
+					0.3,
+					tall * 0.72,
+					0
+				)
+				out:Add(tree, x, y, z)
+			end
+		end
+	end
+	return toon(make, out, 12, 0.34)
+end
+
 return {
+	["toon/express_rails"] = { landmark = true, make = rails },
+	["toon/hound_woods"] = { landmark = true, make = woods },
 	["toon/hound_1"] = piece(0, 0.336, true),
 	["toon/hound_2"] = piece(0.33, 0.668),
 	["toon/hound_3"] = piece(0.662, 1),

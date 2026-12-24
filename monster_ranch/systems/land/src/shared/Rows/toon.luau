@@ -5,6 +5,13 @@ return [[
 ring bale 5 115,-350 50 horse x0.7-0.95 from20 to200
 at decor_sign 74,-318 horse x1.4 turn140
 
+at lantern -202,84 horse x1.2 turn-70
+at lantern -227,91 horse x1.2 turn110
+at decor_sign -199,72 kitten x0.8 turn110
+at lantern 202,84 horse x1.2 turn70
+at lantern 227,91 horse x1.2 turn-110
+at decor_sign 199,72 kitten x0.8 turn-110
+
 ring lily 9 -14,-12 34 float x2.6-3.6
 at duck -34,8 float x1.1 turn60 bob0.3
 at duck -22,16 float x0.9 turn70 bob0.3
@@ -13,16 +20,18 @@ at duck 30,6 float x1 turn300 bob0.3
 at duck 88,74 float x0.8 turn20 bob0.3
 ring daisies 16 0,18 118 x1.6-2.4
 
+at bridge -10,356 up9.1 turn-75
+
 at boulder -120,362 horse x1.3 turn40
 at goose -62,432 y20 horse x1 turn180 breathe0.03
-at goose -146,404 horse x1 turn60 breathe0.03
+at goose -152,418 horse x1 turn60 breathe0.03
 at goose -138,416 horse x0.8 turn100 breathe0.03
 at goose -58,396 horse x1 turn220 breathe0.03
 at goose -44,404 horse x1.1 turn250 breathe0.03
 at decor_bouncer -152,374 kitten x0.7
 at decor_bouncer -160,398 horse x2.6
 at decor_bouncer -62,434 house x7
-at decor_bouncer -72,384 kitten x0.7
+at decor_bouncer -106,430 kitten x0.7
 ring flowers 3 -10,424 16 kitten x0.5
 
 ring sunflower 8 335,330 62 house x0.8-1 in sway3 from10 to330
@@ -46,14 +55,23 @@ line fence_peep 24 282,-292 258,-330 282,-372 330,-392
 at plaza -330,-300 x0.45 flat
 at decor_fountain -330,-300 horse x1.5
 at cottage -319,-361 house x0.95 turn-10
+on cottage_home 0,0,0
 at cottage -345,-360 house x1 turn14
+on cottage_home 0,0,0
 at cottage -371,-347 house x0.9 turn40
+on cottage_home 0,0,0
 at cottage -388,-324 house x1 turn66
+on cottage_home 0,0,0
 at cottage -391,-296 house x0.95 turn94
+on cottage_home 0,0,0
 at cottage -340,-238 house x1 turn170
+on cottage_home 0,0,0
 at cottage -312,-240 house x0.92 turn196
+on cottage_home 0,0,0
 at cottage -272,-300 house x1 turn-90
+on cottage_home 0,0,0
 at cottage -278,-328 house x0.9 turn-66
+on cottage_home 0,0,0
 ring lantern 6 -330,-300 30 horse x1.1 out from0 to300
 at pond -360,-392 x0.9 turn20
 at sheep -300,-392 horse x0.9 turn40 breathe0.04
@@ -114,14 +132,16 @@ at grove -486,236 x0.5 turn10
 at grove 190,474 x0.5 turn80
 at grove -190,-486 x0.5 turn200
 at grove 30,-478 x0.4 turn20
-at grove 250,-60 x0.45 turn300
 at grove 226,236 x0.4 turn130
 at grove -400,214 x0.45 turn320
-at grove -186,480 x0.5 turn50
+at grove -112,478 x0.5 turn50
 strew decor_tree 26 0,0 610 horse x1.2-2.4
 strew decor_berries 14 0,0 600 kitten x0.8-1.4
 strew flowers 26 0,0 610 kitten x0.4-0.8
 strew daisies,daisies_pink,daisies_blue 60 0,0 610 kitten x0.8-2
+strew daisies,flowers,daisies_blue 7 -560,0 52 kitten x0.6-1.2
+strew daisies_pink,flowers 7 0,-575 46 kitten x0.6-1.2
+strew daisies,daisies_pink 5 0,590 40 kitten x0.7-1.3
 strew lolly 10 0,0 600 horse x0.6-1.1 sway3
 strew molehill 12 0,0 600 kitten x0.5-0.9
 strew sunflower 14 0,0 600 house x0.6-1 sway3
@@ -133,4 +153,6 @@ at wetstone_2 -60,114 turn80
 at wetstone_4 0,128 turn200
 at wetstone_3 60,122 x0.25
 at wetstone_5 114,72 turn300
+strew daisies,flowers 6 300,-40 60 kitten x0.7-1.2
+strew daisies,flowers 5 -440,440 50 kitten x0.7-1.2
 ]]

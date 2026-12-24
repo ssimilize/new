@@ -2,13 +2,16 @@
 	Palette: what the ground of each land is made of. Terrain has slots; 23 to 63 are free for looks of our own.
 
 	  Palette.Slots[slot] = { material, variant, colour }     what the server lays into the terrain
-	  Palette.Of[land] = { top, patch, cliff, road, shore, bloom = { slots }, weave, rare }   painted also { summer, autumn, winter }
+	  Palette.Of[land] = { top, patch, cliff, road, shore, bloom = { slots }, weave, rare, clover }   painted also { summer, autumn, winter }
 	                                                          bloom: what else lies in the meadow; weave: how (Ground.Look): spots of
-	                                                          flowers, the squares of a quilt, strokes of a brush
+	                                                          flowers, the squares of a quilt, strokes of a brush; rare: so much
+	                                                          less of it; clover: a third green that lies between the two
 	  Palette.Flower[slot] = "pink" | "sun" | "lilac"         what blooms on this ground of Toon
 	  Palette.BED, Palette.SEAM, Palette.HEM                  the ground under water, the cloth of the seams and its hem
 	  Palette.Variants[name] = { base, StudsPerTile, maps }   Roblox's own maps, nothing uploaded. Without a colour map the
 	                                                          ground has exactly the colour of its slot
+
+	The light of the day lifts greens (seen in Studio at noon: 72C94A becomes 73E43A), so they are laid in softer than they shall look.
 
 	A cliff is a darker brother of the meadow it belongs to: from far away the engine draws slopes coarsely, and brown spots in
 	a green meadow looked like dirt.
@@ -36,7 +39,7 @@ local F, C = { "Snow", "LandFelt" }, { "Sandstone", "LandClay" }
 
 -- top, patch, cliff, road
 local ROWS: { { any } } = {
-	{ "toon", G, 0x6EDB3F, G, 0x49BE36, R, 0x37A03A, W, 0xFFE6AE },
+	{ "toon", G, 0x7DB557, G, 0x5B9650, R, 0x4A7F4E, W, 0xF7D79E },
 	{ "jelly", G, 0x35DDC2, G, 0x8BF08A, R, 0xFF5FA6, W, 0xFFD3E8 },
 	{ "clay", C, 0xE07A4B, C, 0xCF6240, C, 0xB54A32, C, 0xF6C47C },
 	{ "plush", F, 0xF7A1BF, F, 0xB6A0EA, F, 0xE8789E, F, 0xFFEFD2 },
@@ -63,13 +66,15 @@ for _, row in ROWS do
 		road = slot(row[8], row[9]),
 	}
 	of[row[1]].shore = of[row[1]].road
+	of[row[1]].low = -1e9 -- a slope below this height is no cliff
 end
 of.painted.summer = slot(G, 0xF2D24B)
 of.painted.autumn = slot(G, 0xF08A3C)
 of.painted.winter = of.fluff.top -- there are 41 slots and no more: what is nearly the same colour is the same
 
 local LILAC = slot(G, 0xB690FF)
-of.toon.bloom, of.toon.weave = { of.painted.patch, of.painted.summer, LILAC }, "spots"
+of.toon.bloom, of.toon.weave, of.toon.rare = { of.painted.patch, of.painted.summer, LILAC }, "spots", 0.14
+of.toon.clover, of.toon.low = of.painted.top, 13
 of.jelly.bloom, of.jelly.weave = { of.painted.patch, LILAC }, "spots"
 of.plush.bloom, of.plush.weave = { of.plush.patch, of.plush.road, slot(F, 0x8FD6F2) }, "quilt"
 of.painted.bloom, of.painted.weave = { of.toon.top, of.painted.summer }, "strokes"

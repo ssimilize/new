@@ -3,11 +3,12 @@
 --[[
 	Stream: the things of all lands near by, each as far away as it is large, a little work every frame.
 
-		Stream.new(ctx, { factor = fn(row) -> number, gone = fn(key) -> boolean, shown = fn(one), hidden = fn(one) }) -> stream
+		Stream.new(ctx, { factor = fn(row) -> number, gone = fn(key) -> boolean, taken = fn(site) -> boolean, shown = fn(one), hidden = fn(one) }) -> stream
 		                             one = { row, at, factor, long }: a thing that stands now, or not any more
 		stream:Step()
 		stream:Again(key, was?)      its size or being there has changed; it goes from `was` (a factor) to its size with a swing.
 		                             One that was gone and is seen from here comes up out of the ground; one that goes, goes with a puff
+		stream:Site(id)              a home site has been taken or left: its present goes or comes
 		stream:Root(row) -> instance | nil
 		stream:Waiting() -> count    how many are wanted and not down yet
 		stream:Count() -> all, shown
@@ -18,7 +19,7 @@ local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Things = require(ReplicatedStorage.Systems.Land.Things)
 
-local SEAMS = "seams" -- read like a land, after the last one
+local SEAMS, SITES = "seams", "sites" -- read like lands, after the last one
 local LOOKS = 8 -- all are looked at once in so many frames
 local STAY = 1.12 -- shown until so much farther
 local BUCKETS = 6
@@ -50,7 +51,7 @@ local function measure(self: any, one: any)
 	local row = one.row
 	local head = row.on or row
 	one.factor = self._ask.factor(head)
-	one.gone = head.key and self._ask.gone(head.key) or false
+	one.gone = head.key and self._ask.gone(head.key) or head.site and self._ask.taken(head.site) or false
 	one.at = Things.place(row, one.factor)
 	local p = one.at.Position
 	one.x, one.y, one.z = p.X, p.Y, p.Z
@@ -58,14 +59,41 @@ local function measure(self: any, one: any)
 	one.long = max(head.wide, head.tall) * one.factor
 end
 
+-- Reads a land in a thread of its own: about 100 ms of work, a slice of every frame.
 function Stream:_read(land: string)
 	self._lands[land] = true
-	for _, row in if land == SEAMS then Things.seams() else Things.of(land) do
-		local one = { row = row }
-		measure(self, one)
-		table.insert(self._all, one)
-		self._of[row] = one
-	end
+	self._reading = true
+	task.spawn(function()
+		local started = os.clock()
+		local function rest()
+			local slice = if os.clock() - self._began < 6 then Config.FIRST else Config.SLICE
+			if os.clock() - started > slice then
+				task.wait()
+				started = os.clock()
+			end
+		end
+		local ok, err = pcall(function()
+			for _, row in
+				if land == SEAMS
+					then Things.seams()
+					elseif land == SITES then Things.presents()
+					else Things.of(land, rest)
+			do
+				if self._over then
+					return
+				end
+				local one = { row = row }
+				measure(self, one)
+				table.insert(self._all, one)
+				self._of[row] = one
+				rest()
+			end
+		end)
+		self._reading = false
+		if not ok then
+			warn("[land] could not read " .. land .. ": " .. tostring(err))
+		end
+	end)
 end
 
 function Stream:_put(one: any)
@@ -73,6 +101,7 @@ function Stream:_put(one: any)
 	local thing = World.Kit:Put(row.recipe, one.at, {
 		scale = row.scale * one.factor,
 		shadow = if row.flat then false else nil,
+		colour = row.colour,
 	})
 	if row.key then
 		thing:SetAttribute("Body", row.key)
@@ -91,8 +120,11 @@ end
 function Stream:_drop(one: any)
 	if one.thing then
 		self._ask.hidden(one)
+		if one.swing and one.swing ~= one.life then
+			one.swing:Stop()
+		end
 		self._ctx.World.Kit:Drop(one.thing)
-		one.thing, one.life = nil, nil
+		one.thing, one.life, one.swing = nil, nil, nil
 		self._wheels[one] = nil
 		self._swings[one] = nil
 		self._shown -= 1
@@ -105,7 +137,7 @@ function Stream:Root(row: any): any
 end
 
 function Stream:Waiting(): number
-	return self._waiting
+	return self._waiting + (if self._reading and self._shown == 0 then 1 else 0)
 end
 
 function Stream:Count(): (number, number)
@@ -131,10 +163,23 @@ end
 
 function Stream:Again(key: string, was: number?)
 	local row = Things.get(key)
-	local one = row and self._of[row]
-	if not one then
-		return
+	if row and self._of[row] then
+		self:_again(row, was)
 	end
+end
+
+-- Somebody has moved in there, or out.
+function Stream:Site(id: string)
+	if self._lands[SITES] then
+		for _, row in Things.presents() do
+			if row.site == id and not row.on and self._of[row] then
+				self:_again(row)
+			end
+		end
+	end
+end
+
+function Stream:_again(row: any, was: number?)
 	for _, part in { row, table.unpack(row.parts or {}) } do
 		local it = self._of[part]
 		local before, shown, gone = it.factor, it.thing ~= nil, it.gone
@@ -179,7 +224,7 @@ function Stream:Step()
 	local eye = camera.CFrame.Position
 	local reach = Config.REACH[self._ctx.Prefs.Quality()] or Config.REACH[2]
 
-	-- The next land that is not read yet, the nearest first; one a frame.
+	-- The next land that is not read yet, the nearest first.
 	local next, best = nil, math.huge
 	for _, land in Lands.List do
 		if not self._lands[land.id] then
@@ -189,10 +234,9 @@ function Stream:Step()
 			end
 		end
 	end
-	if next then
+	next = next or (if not self._lands[SITES] then SITES elseif not self._lands[SEAMS] then SEAMS else nil)
+	if next and not self._reading then
 		self:_read(next)
-	elseif not self._lands[SEAMS] then
-		self:_read(SEAMS)
 	end
 
 	local all, queue = self._all, self._queue
@@ -247,6 +291,7 @@ function Stream:Step()
 end
 
 function Stream:Destroy()
+	self._over = true
 	for _, one in self._all do
 		self:_drop(one)
 	end

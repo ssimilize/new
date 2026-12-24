@@ -52,7 +52,7 @@ return function(s)
 		end
 		s:Camera(CFrame.lookAt(eye, goal), n[7] or 60)
 		s:Step(0.4) -- all things are looked at once
-		for _ = 1, 30 do
+		for _ = 1, 150 do
 			s:Step(0.1)
 			if Land:Settled() then
 				break

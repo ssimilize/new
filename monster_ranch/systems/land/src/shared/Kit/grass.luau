@@ -107,6 +107,75 @@ return {
 	["toon/tuft_pink"] = blossoms({ 0xFF6FB0, 0xFFB7DA }, 5, 0.95),
 	["toon/tuft_sun"] = blossoms({ 0xFFB21E, 0xFFE75C }, 7, 0.85),
 	["toon/tuft_lilac"] = blossoms({ 0x7E55E8, 0xC9A4FF }, 4, 1.05),
+	-- Clover: a cushion of round leaves, and two blossoms like snowballs.
+	["toon/tuft_clover"] = function(make)
+		local Shape = make.Shape
+		local out = Shape.new()
+		for i, at in
+			{ { 0, 0, 1.1 }, { 1.5, 0.5, 0.8 }, { -1.3, 0.8, 0.9 }, { 0.5, -1.5, 0.7 }, { -1, -1.1, 1 } }
+		do
+			for leaf = 0, 2 do
+				local turn = leaf * 120 + i * 47
+				local a = math.rad(turn)
+				out:Add(
+					Shape.lathe(
+						{ { 0, 0.16 }, { 0.62, 0.2 }, { 0, -0.1 } },
+						{ sides = 5, soft = 180, colour = if i % 2 == 0 then 0x8ADB57 else 0x57B84B }
+					):Turn(0, turn, 0),
+					at[1] + math.cos(a) * 0.6,
+					at[3],
+					at[2] - math.sin(a) * 0.6
+				)
+			end
+		end
+		for _, at in { { 0.6, 1.7, 0.4 }, { -0.8, 1.45, -0.2 } } do
+			out:Add(
+				Shape.tube(
+					{ { at[1] * 0.6, 0, 0 }, { at[1], at[2], at[3] } },
+					0.08,
+					{ sides = 3, colour = 0x57B84B }
+				)
+			)
+			out:Add(
+				Shape.ball(Vector3.new(0.95, 0.85, 0.95), 1)
+					:Paint(function(_, y)
+						return if y > 0 then 0xFFFFFF else 0xFFC4DE
+					end)
+					:Soft(180),
+				at[1],
+				at[2],
+				at[3]
+			)
+		end
+		return { make.Craft.piece(out, "SmoothPlastic") }
+	end,
+	-- Meadow grass that nobody has mown: twice as high, with ears that nod.
+	["toon/tuft_tall"] = function(make)
+		local Shape = make.Shape
+		local out = tuft(
+			Shape,
+			{ { 4.2, 0.32, 1.1, 40 }, { 3.6, 0.32, 1.6, 170 }, { 3.2, 0.3, 1.8, 285 } },
+			0x2FA338,
+			0x9BDB58
+		)
+		for _, ear in { { 0.9, 5.6, 0.5, -24 }, { -0.9, 4.9, -0.3, 26 }, { 0.2, 6.3, -0.7, -12 } } do
+			out:Add(Shape.tube({
+				{ ear[1] * 0.2, 0, 0 },
+				{ ear[1] * 0.5, ear[2] * 0.6, ear[3] * 0.4 },
+				{ ear[1], ear[2], ear[3] },
+			}, 0.09, { sides = 3, colour = 0x9FC24C }))
+			out:Add(
+				Shape.lathe(
+					{ { 0, 0.9 }, { 0.3, 0.3 }, { 0.26, -0.4 }, { 0, -0.8 } },
+					{ sides = 5, soft = 180, colour = 0xF2D27A }
+				):Turn(0, 0, ear[4]),
+				ear[1],
+				ear[2] + 0.5,
+				ear[3]
+			)
+		end
+		return { make.Craft.piece(out, "SmoothPlastic") }
+	end,
 	-- Three drops that stand up.
 	["jelly/tuft"] = function(make)
 		local Shape = make.Shape

@@ -71,6 +71,9 @@ local function all(land: string): { [string]: { any } }
 	for _, row in Words.rows(Pages[land].spots .. "\n" .. (Pages[land].more or "")) do
 		local kind, id = row[1], tostring(row[2])
 		local list = out[kind] or error("Spots: there is no kind " .. tostring(kind))
+		if kind == "bed" and not string.find(id, "^b_") then -- as the page had them; content/Lands has all
+			continue
+		end
 		local spot: any = { id = id }
 		local from = 3
 		if kind == "task" then
