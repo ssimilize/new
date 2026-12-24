@@ -30,7 +30,7 @@ return function(t)
 			w.c:Advance(4.5, FRAME)
 			expect(w.find("Found") == nil).toBe(true)
 			made = true
-			w.c:Advance(4.5, FRAME)
+			w.c:Advance(6, FRAME) -- these wings are rare: their moment comes before the card
 			expect(w.find("Found") ~= nil).toBe(true)
 			expect(w.c:Problems({ "left out" })).toEqual({})
 		end)
