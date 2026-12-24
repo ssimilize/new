@@ -116,7 +116,18 @@ A power adds 3.4 to 6.0 points of win chance to its team, a stuff 1.9 to 5.7. So
 
 **Powers in the wild:** kittens never. Horses and houses from the third land on use their family's power once, always announced one beat before (they glow): that is how one learns what a power does, by getting it. **Old hills** use it once in every body, change their habit with every body, and in the last lands pop twice: the first one is a feint.
 **Losing** costs nothing: it hops about, happy, and can be asked again at once.
-**The heart on the ladder** (`NUMBERS.md` 15.4): in the wild one of your own silhouettes wears a small heart, the way this family loves to be beaten. Every hit in that body is a heart (three at most) and trust. It costs nobody anything, it only pays whoever thinks a beat ahead.
+**The heart on the ladder** (`NUMBERS.md` 15.4, changed after measuring): in the wild one of your own silhouettes wears a small heart, the way this family loves to be beaten. **Each time it pops smaller, its Big flies to you; if the hit that popped it came in the body with the heart, a heart flies along.** So a horse has one heart, a house two, an old hill three; a wild kitten has none, and the last hit on what is only a kitten gives none. A tie won by the tap counts, so does an echo in that shape. All its hearts: it jumps into your hands by itself. The heart stays where it is for the whole fight. Whoever cannot be that big yet sees it on his biggest body.
+The puzzle: the first star can come from anywhere; for the second one stand in another body before, and know what comes. It pops in the shape it is *showing*: a house that stands there as a kitten can be popped by a horse.
+**Which favourite for which stuff** (house; R = the reader gets it for nothing, P = only who plans). None is hopeless.
+
+| Favourite | Jelly, clay, paint | Foil, plush, fluff, film | Ink, moon |
+|---|---|---|---|
+| Kitten (tickled) | P, the hardest | P, the hardest | P, the hardest |
+| Horse (leapt over) | P | **R** | half |
+| House (bumped) | **R** | P | half |
+| Hill (sat on) | half (paint: P) | P | P |
+
+If a family lives mostly in one stuff, give it a favourite that is not R there. For a wild *horse* the habit does not matter: horse is always R, the others are P. In the last land paint's house is only half, plush's horse too.
 
 **Champions** (three a land, rules like people: hidden, opened on the beat, 2.4 s):
 1. *The pupil:* one habit for the whole team, no hops, power as soon as it is ready. You learn to read somebody who does not show it.
@@ -164,6 +175,21 @@ Unlimited hopping was tried: 28 % of all beats were hops, half of all bodies kit
 | Old hill, last land (feints) | 12 % | 59 % | **87 %**, 20 (38 s), loses 5 of 9 stars |
 
 So a new player wins four of five easy ones, and a good one has to work at the oldest. With 1 Big a horse is a coin toss: the first fight must stay the written one, and until 3 Big only kittens should ask for a fight. If all three friends could fight a wild house one after the other, nobody would ever lose. *House, last land:* jelly's, paint's and ink's habits are the easiest for beginners (47 to 49 %), foil's the hardest (35 %); for middling players it is moon's (87 %) and clay's (91 %).
+
+**Hearts** (`solver/hearts.py`, solved exactly, mean over the nine habits, range over the favourites). Both have good hands. The *reader* answers what he sees, and takes the body with the heart if it wins as well; the *planner* knows the habit and plays for trust, but forgets to plan in one beat of five (old hill, new habit with each body: in every second).
+
+| | Reader: hearts | Planner: hearts, all of them | Win, reader / planner | Beats, reader / planner |
+|---|---|---|---|---|
+| Horse (1 heart) | 0 to 0.1; horse-lovers 0.9 to 1.0 | 0.7 to 1.0, 65 to 100 % | 100 / 99 % | 3.4 / 3.4 to 4.0 |
+| House (2) | 0 to 1.1 | 1.4 to 1.9, 45 to 91 % | 100 / 99 % | 5.3 / 5.9 to 7.2 |
+| Old hill, first land (3) | 0.9 to 1.2 | 1.8 to 2.1, 14 to 34 % | 100 / 100 % | 12 / 14 |
+| Old hill, third land (3) | 0.7 to 1.3 | 1.9 to 2.4, 20 to 50 % | 96 / 98 % | 15 / 15 |
+| Old hill, last land (3) | 0.6 to 0.8 | 1.6 to 2.0, 15 to 27 % | **51 / 92 %** | 17 / 16 |
+
+- *Why not every hit:* then the reader gets 1.3 to 2.2 from a house and up to 2.9 from a hill, the planner 2.4 to 3.0: everybody is full. Two for the last hit, or a heart that moves after each one caught, made it worse.
+- *What hearts cost:* against a planner who does not care for them 1 % of the wins and about one beat at a horse or house (kitten-lovers two), at the oldest hill 5 to 7 % and 1.5 beats. At old hills planning pays even without hearts: 98 % instead of 51 %.
+- *Powers* (house, no hops): small, because a house is over before most are ready. For kitten-lovers echo gives +0.3 to +0.4 hearts, bolt, black hole and lasso +0.2; the stuff jelly gives house-lovers up to +0.2; everything else is about +0.1 or less. Ready after one beat instead of three adds under 0.1 on average (echo +0.1). Plush takes 0.7 from horse-lovers (it can only get bigger), gives kitten-lovers +0.2. What gives a kitten-lover most is a friend who hops in: 1.4 instead of 1.0.
+- *Not measured:* powers at old hills, powers for somebody who does not know the habit, friends.
 
 **Targets:** all twelve powers 56 to 64 % in single combat (wanted 57 to 63; float in the Small Cup and bolt in the Great Cup a hair above, echo and comet in the Small Cup a hair below), stuffs 53 to 59 (wanted 53 to 57; jelly in the Small Cup, paint and foil a little above). Fluff and moon work only with friends on the bench: on purpose, they are the two stuffs for teams.
 **Limits:** duels are solved exactly. Team players look one beat ahead with a learned judgement. A power in a wild fight is counted as one hit that did not happen, not played out. Friends' duets, pairs of wild ones and champions were not simulated.
