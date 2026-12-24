@@ -108,7 +108,7 @@ function Team.build(Kit: any, tools: any, props: any): any
 											Raw = true,
 											Tall = 8,
 											AnchorPoint = Vector2.new(0.5, 0.5),
-											Position = UDim2.new(0, 6, 1, -8),
+											Position = UDim2.new(0, 6, 1, if index == 1 then -8 else 4), -- never on a face
 											ZIndex = 6,
 										})
 									or nil
