@@ -3,6 +3,7 @@
 	rock, clouds, the gold pieces of the floor, and the water that turns: a piece of the spout, 120 high, 60 to each side, about its middle.
 	What stands has its ground on y = 0 and its front to +z.
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
 local Deck = require(script.Parent.Parent.Deck)
 local Skin = require(script.Parent.Parent.Skin)
 
@@ -20,7 +21,7 @@ local function palm(Shape: any, high: number, lean: number): any
 		local ring = Shape.lathe(
 			{ { r, 0 }, { r * 1.22, high / count, true }, { 0, high / count } },
 			{ sides = 9, colour = if i % 2 == 0 then 0xB07A48 else 0x9A6238, open = true }
-		)
+		):Outward()
 		out:Add(ring:Turn(0, 0, -math.deg(math.atan(lean * 1.7 * t ^ 0.7))), x, y, 0)
 	end
 	for k = 0, 6 do
@@ -326,46 +327,117 @@ end
 
 -- ─── The spout ──────────────────────────────────────────────────────────────────────
 
+-- A wave that runs round and round: deep at its foot, light where it is thin, white where it breaks, and it curls inwards.
+local WATER = {
+	{ -1, 0x1B74BC },
+	{ -0.55, 0x2496D2 },
+	{ 0, 0x3CBFE0 },
+	{ 0.42, 0x7FE6EC },
+	{ 0.62, 0xD9FBFA },
+	{ 1, 0xFFFFFF },
+}
+local function tone(Shape, u)
+	for i = 2, #WATER do
+		if u <= WATER[i][1] then
+			local from, to = WATER[i - 1], WATER[i]
+			return Shape.Colour.mix(from[2], to[2], math.clamp((u - from[1]) / (to[1] - from[1]), 0, 1))
+		end
+	end
+	return WATER[#WATER][2]
+end
+
+local ACROSS = { -1, -0.5, 0.05, 0.55, 1 }
+local STEPS = 30
+
 local function spout(make)
 	local Shape = make.Shape
 	local out, foam = Shape.new(), Shape.new()
-	for k = 0, 2 do
-		local line, crest = {}, {}
-		for i = 0, 15 do
-			local t = i / 15
-			local a = k / 3 * TAU + t * TAU * 0.62
-			local r = 58 + 3 * math.sin(t * 9 + k)
-			line[i + 1] = { math.cos(a) * r, -64 + 128 * t, math.sin(a) * r }
-			crest[i + 1] = { math.cos(a) * (r - 1.6), -56 + 128 * t, math.sin(a) * (r - 1.6) }
+	for k = 0, 1 do
+		local wave = Shape.new()
+		local paint, rings = {}, {}
+		for i = 0, STEPS do
+			local t = i / STEPS
+			local a = k * math.pi + t * TAU * 0.6
+			local wide = 13 * math.sin(math.pi * math.clamp(t, 0.012, 0.988)) ^ 0.55
+			local ring = {}
+			local function point(u, out_)
+				local lip = if u > 0.9 then 1.5 * math.abs(math.sin(t * 27 + k)) else 0
+				local thick = (1 - u * u) * 0.17 * wide + 0.35
+				local r = 60 + 2 * math.sin(t * 9 + k) - 0.42 * wide * math.max(u, 0) ^ 2 + out_ * thick
+				local n = wave:Vertex(math.cos(a) * r, -58 + 116 * t + wide * u + lip, math.sin(a) * r)
+				-- Two lighter threads run along in it.
+				local thread = math.abs(math.sin(t * 7 + u * 4 + k * 2)) ^ 6 * 0.45
+				paint[n] = Shape.Colour.mix(tone(Shape, u), 0xBDF4F6, if u < 0.5 then thread else 0)
+				table.insert(ring, n)
+			end
+			for _, u in ACROSS do
+				point(u, -1)
+			end
+			for j = #ACROSS, 1, -1 do
+				point(ACROSS[j], 1)
+			end
+			rings[i] = ring
 		end
-		local band = Shape.tube(line, function(t)
-			return 8.4 * (0.35 + 0.65 * math.sin(math.pi * t) ^ 0.6)
-		end, { sides = 8, smooth = 1, flat = 0.34, up = Vector3.yAxis, colour = 0x43C6DC })
-		band:Paint(function(_, y, _, _, ny)
-			return Shape.Colour.mix(
-				0x2A9CCB,
-				0x7BE4E6,
-				math.clamp(0.5 + ny * 0.4 + 0.2 * math.sin(y * 0.3), 0, 1)
+		local part
+		for i = 1, STEPS do
+			if i % 6 == 1 then -- the plain version: five boards one after another
+				local a = k * math.pi + (i + 2.5) / STEPS * TAU * 0.6
+				local along = Vector3.new(-math.sin(a) * 226, 116, math.cos(a) * 226).Unit
+				local away = Vector3.new(math.cos(a), 0, math.sin(a))
+				local up = away:Cross(along)
+				part =
+					wave:Part("box", { along.X, up.X, away.X, along.Y, up.Y, away.Y, along.Z, up.Z, away.Z })
+			end
+			local from, to = rings[i - 1], rings[i]
+			for s = 1, #from do
+				local n = s % #from + 1
+				wave:Quad(from[s], from[n], to[n], to[s], 0xFFFFFF, Shape.SOFT, part)
+			end
+		end
+		for _, i in { 0, STEPS } do
+			local ring = rings[i]
+			-- From its inner to its outer skin, step by step.
+			for s = 1, #ACROSS - 1 do
+				local a, b, c, d = ring[s], ring[s + 1], ring[#ring - s], ring[#ring + 1 - s]
+				if i == 0 then
+					wave:Quad(d, c, b, a, 0xFFFFFF, Shape.SOFT, part)
+				else
+					wave:Quad(a, b, c, d, 0xFFFFFF, Shape.SOFT, part)
+				end
+			end
+		end
+		wave:Touch():Outward()
+		for i, n in wave.f do
+			wave.c[i] = paint[n]
+		end
+		out:Add(wave:Calm(0.8))
+		-- What it throws up.
+		for i = 1, 5 do
+			local t = i / 5.6
+			local a = k * math.pi + t * TAU * 0.6 + 0.09
+			local r = 52 - i % 2 * 5
+			local size = 5.4 - i % 3 * 1.3
+			foam:Add(
+				Shape.ball(size, 2):Paint(0xF4FFFF):Calm(0.9):Minor(),
+				math.cos(a) * r,
+				-58 + 116 * t + 13 + i % 2 * 5,
+				math.sin(a) * r
 			)
-		end)
-		out:Add(Deck.lit(band, { deep = 0.35, calm = 0.85 }))
-		foam:Add(Shape.tube(crest, function(t)
-			return 1.7 * math.sin(math.pi * t) ^ 0.5 + 0.2
-		end, { sides = 5, smooth = 1, colour = 0xF4FFFF }):Calm(0.9))
-		for i = 2, 13, 3 do
-			local p = crest[i]
-			foam:Add(Shape.ball(4.4 - i % 2, 2):Paint(0xF4FFFF):Calm(0.85), p[1], p[2] + 2, p[3])
 		end
 	end
 	return Deck.with(make, out, foam)
 end
 
-return {
-	["pirate/island"] = { landmark = true, make = island },
-	["pirate/mountain"] = { landmark = true, make = mountain },
-	["pirate/lighthouse"] = { landmark = true, make = lighthouse },
-	["pirate/cloud"] = cloud,
-	["pirate/coin"] = { landmark = true, make = coin },
-	["pirate/coin_open"] = { landmark = true, make = coin_open },
-	["pirate/spout"] = { landmark = true, make = spout },
-}
+return Far.Recipes(
+	{
+		["pirate/island"] = { landmark = true, make = island },
+		["pirate/mountain"] = { landmark = true, make = mountain },
+		["pirate/lighthouse"] = { landmark = true, make = lighthouse },
+		["pirate/cloud"] = cloud,
+		["pirate/coin"] = { landmark = true, make = coin },
+		["pirate/coin_open"] = { landmark = true, make = coin_open },
+		["pirate/spout"] = { landmark = true, make = spout },
+	},
+	{ "pirate/island", "pirate/lighthouse", { "pirate/cloud", 0.02 }, "pirate/coin" },
+	{ ["pirate/mountain"] = 0.004 }
+)

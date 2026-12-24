@@ -78,7 +78,7 @@ return {
 				{ 0.62, 1.2 },
 				{ 0.4, 1.9 },
 				{ 0, 2.2 },
-			}, { sides = 7, colour = Deck.WOOD, open = true })
+			}, { sides = 7, colour = Deck.WOOD, open = true }):Outward()
 			more:Add(handle:Turn(0, 0, math.deg(a) - 90), math.cos(a) * 5.2, math.sin(a) * 5.2, 0)
 			for side = -1, 1, 2 do
 				local stud = Deck.disc(Shape, 0.7, 0.7, Deck.GOLD, 8)

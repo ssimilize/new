@@ -15,7 +15,7 @@ type Any = any
 
 local TAU = 2 * math.pi
 local C, A = CFrame.new, CFrame.Angles
-local AWAY = C(0, -6000, 0)
+local AWAY = C(0, 0, 40000)
 
 local Moments = {}
 Moments.Say = function(english: string): string -- init.luau puts the player's language here
@@ -109,7 +109,7 @@ local pillows = {
 		end
 		local data, way = at.data, at.data.way
 		if once(at, "fire", since, -0.62) then
-			shout(place, way:Up(at.t - 0.1) * C(0, 34, -20), "PILLOW FIGHT!", GOLD, 1.2, 0.62)
+			shout(place, way:Up(at.t - 0.1) * C(0, -36, -20), "PILLOW FIGHT!", GOLD, 1.2, 0.62)
 			place.Stage.Sound:Play("thud", { at = data.ships[1].Position, volume = 0.7 })
 			place.Stage.Sound:Play("pop", { at = data.ships[-1].Position, volume = 0.7 })
 		end
@@ -163,7 +163,7 @@ local spout = {
 		for t = -0.4, 0.4, 0.2 do
 			place:Clear(way:Up(at.t + t).Position, 100)
 		end
-		for index = 1, 4 do
+		for index = 1, 3 do -- it ends below the kraken: nothing before his face
 			local spot = way:Up(at.t + (index - 2.5) * 0.36)
 			at.data.water[index] = {
 				at = spot * A(-math.pi / 2, 0, 0),
@@ -192,7 +192,7 @@ local spout = {
 			one.thing:PivotTo(one.at * A(0, -beat * 1.1 + index * 0.9, 0))
 		end
 		if once(at, "swim", since, -0.66) then
-			shout(place, data.way:Up(at.t - 0.12) * C(0, 36, -20), "WE CAN'T SWIM!", AQUA, 1.2, 0.7)
+			shout(place, data.way:Up(at.t - 0.12) * C(0, -34, -20), "WE CAN'T SWIM!", AQUA, 1.2, 0.7)
 			place.Stage.Sound:Play("splash", { at = at.cframe.Position, volume = 0.8 })
 		end
 		local eye = place:Eye()
@@ -228,7 +228,7 @@ local hug = {
 		local here = stage(way, at.t - 0.42, at)
 		local middle = way:Up(at.t).Position
 		at.data.middle, at.data.here = middle, here
-		local spot = middle + here:VectorToWorldSpace(Vector3.new(side * 104, -50, -30))
+		local spot = middle + here:VectorToWorldSpace(Vector3.new(side * 92, 46, -100)) -- ahead: one sees his face till the end
 		at.data.spot = spot
 		for _, dy in { -120, -40, 50, 120 } do
 			place:Clear(spot + Vector3.new(0, dy, 0), 130)
@@ -241,20 +241,25 @@ local hug = {
 			return
 		end
 		local data, side = at.data, at.data.side
-		local share = soft((since + 1.25) / 0.3) * (1 - soft((since - 0.75) / 0.8))
+		local share = soft((since + 1.95) / 0.35) * (1 - soft((since - 0.75) / 0.8))
 		if share <= 0 then
 			return
 		end
 		local eye = place:Eye()
 		local rise = spring((since + 1.15) / 0.5)
-		local spot = data.spot + Vector3.new(0, -230 * (1 - rise) + 3 * math.sin(beat * math.pi), 0)
+		-- From outside and from above, long before anybody is there: out of the depth he came right through the picture.
+		local spot = data.spot
+			+ data.here:VectorToWorldSpace(
+				Vector3.new(side * 170 * (1 - rise), 70 * (1 - rise), -40 * (1 - rise))
+			)
+			+ Vector3.new(0, 3 * math.sin(beat * math.pi), 0)
 		local face = toward(spot, Vector3.new(eye.X, spot.Y - 24, eye.Z))
-		local close = soft((since + 0.62) / 0.4)
+		local close = soft((since + 0.6) / 0.4)
 		local happy = since > -0.4
 		-- Four arms round the way, from both sides, one behind the other.
 		local arms = {}
 		for index = 1, 4 do
-			local ring = data.way:Up(at.t + (index - 2.4) * 0.085)
+			local ring = data.way:Up(at.t + (index - 3.3) * 0.075)
 			local turn = if index % 2 == 0 then 1 else -1
 			local wide = 150 - 100 * close + 3 * math.sin(beat * TAU + index)
 			local points = { spot }
@@ -266,7 +271,7 @@ local hug = {
 			arms[({ 1, 2, 7, 8 })[index]] = { points = points, inner = ring.Position }
 		end
 		Kraken.Lend(place, {
-			body = face * A(0.1, 0, side * 0.06),
+			body = face * A(0.34, 0, side * 0.06), -- he bends over to whoever comes from below
 			look = if happy then "happy" else "big",
 			mouth = if happy then "open" else "smile",
 			squash = 1 + (if happy then 0.07 * math.sin(beat * TAU * 2) else 0),

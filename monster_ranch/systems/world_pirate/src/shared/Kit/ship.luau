@@ -2,6 +2,7 @@
 	Ships: the galleon (104 long along z, bow at +z, y = 0 a little over the water line), the rowing boat, and what they throw: pillows
 	and feathers. The chest with legs, because the treasure has had enough.
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
 local Deck = require(script.Parent.Parent.Deck)
 
 local HULL = {
@@ -129,7 +130,7 @@ local function ship(make)
 		local mast = Shape.lathe(
 			{ { 1.9 * size, 4 }, { 1.4 * size, high * 0.6 }, { 0.8 * size, high }, { 0, high + 0.6 } },
 			{ sides = 8, colour = Deck.WOOD, open = true }
-		)
+		):Outward()
 		more:Add(Deck.lit(mast, { deep = 0.5 }), 0, 0, z)
 		local rig = Shape.new()
 		for k, y in { high * 0.93, high * 0.56 } do
@@ -387,10 +388,10 @@ local function chest(make)
 	return Deck.with(make, out, more)
 end
 
-return {
+return Far.Recipes({
 	["pirate/ship"] = { landmark = true, make = ship },
 	["pirate/boat"] = boat,
 	["pirate/pillow"] = pillow,
 	["pirate/feather"] = feather,
 	["pirate/chest"] = { landmark = true, make = chest },
-}
+}, { "pirate/ship", "pirate/boat" }, { ["pirate/chest"] = 0.004 })

@@ -86,8 +86,10 @@ return function(s)
 	}
 	look.face = { eye = 0x2FA98F, eye2 = 0xC8FFE8, brow = 0xB8486E, lash = 0x5A2A3E, glow = 0xFFE27A }
 	local hero = Hero.New({ look = look, now = true, own = true, stage = s.Core.Stage })
-	hero:Place(at(-4.6, -3.4, -10.9) * CFrame.Angles(0, 0, -0.42) * CFrame.Angles(0, math.pi - 0.25, 0))
+	hero:Place(at(-4.6, -3.4, -10.9) * CFrame.Angles(0, 0, -0.42) * CFrame.Angles(0, math.pi + 0.32, 0))
 	hero:Pose("hop")
+	hero:Face("open") -- she has eyes for him alone
+	hero:LookAt(upright(40, 20, -180).Position)
 	hero:Wind(eye:VectorToWorldSpace(Vector3.new(4, 10, -7)))
 	s:Camera(eye, 62)
 	for _ = 1, 40 do

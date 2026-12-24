@@ -2,6 +2,7 @@
 	Who sails here: capybaras, who are never in a hurry, each with an orange on the head. The sailor in his striped shirt, the captain
 	with spyglass, the one who takes a bath in a tub; sharks in swimming rings, because they cannot swim. All stand on y = 0, front +z.
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
 local Deck = require(script.Parent.Parent.Deck)
 local Skin = require(script.Parent.Parent.Skin)
 
@@ -340,9 +341,9 @@ local function shark(make)
 	return Deck.with(make, out, more)
 end
 
-return {
+return Far.Recipes({
 	["pirate/sailor"] = { landmark = true, make = sailor },
 	["pirate/captain"] = { landmark = true, make = captain },
 	["pirate/bather"] = { landmark = true, make = bather },
 	["pirate/shark"] = { landmark = true, make = shark },
-}
+}, { "pirate/sailor", "pirate/captain", { "pirate/bather", 0.022 } })

@@ -43,4 +43,4 @@ Water from black blue to sea green, everybody's own light in aqua, pink and lamp
 
 ## Measured
 
-TRIANGLES of 60,000 triangles. FLASHES
+55,724 of 60,000 triangles, thin copies for far away included. Flashes on the way: not measured yet (`tools/flashes.py`).

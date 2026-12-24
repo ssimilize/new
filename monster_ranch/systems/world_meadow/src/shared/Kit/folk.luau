@@ -5,6 +5,8 @@
 		lamb                a sheep as a sheep should be here: a cube. 13 high
 		mole                with a lamp on his helmet; he comes out of the floor head first, so he looks well from below too
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Cube = require(script.Parent.Parent.Cube)
 
 local INK = Cube.INK
@@ -185,9 +187,13 @@ local function mole(make)
 	return Cube.with(make, Cube.lit(out, { deep = 0.5 }))
 end
 
-return {
-	["meadow/cow"] = { landmark = true, make = cow },
-	["meadow/hen"] = hen,
-	["meadow/lamb"] = { landmark = true, make = lamb },
-	["meadow/mole"] = mole,
-}
+return Far.Recipes(
+	{
+		["meadow/cow"] = { landmark = true, make = cow },
+		["meadow/hen"] = hen,
+		["meadow/lamb"] = { landmark = true, make = lamb },
+		["meadow/mole"] = mole,
+	},
+	{ "meadow/cow", "meadow/hen", "meadow/lamb", "meadow/mole" },
+	{ ["meadow/cow"] = 0.005, ["meadow/lamb"] = 0.006, ["meadow/mole"] = 0.004 }
+)

@@ -8,6 +8,8 @@
 		corner                       one of the eight corners of foam he wears so that nobody notices, 15 wide, its outer corner at
 		                             +x +y +z, with a bit of the string it hangs on
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Cube = require(script.Parent.Parent.Cube)
 local Skin = require(script.Parent.Parent.Skin)
 
@@ -103,6 +105,7 @@ local function patch(
 		colour = colour,
 		open = true,
 	})
+		:Outward()
 		:Soft(180)
 		:Turn(90, 0, 0)
 		:Scale(w, h, 1)
@@ -181,10 +184,10 @@ local function corner(make)
 	return Cube.with(make, Cube.lit(out))
 end
 
-return {
+return Far.Recipes({
 	["meadow/sheep"] = { landmark = true, make = sheep },
 	["meadow/sheep_head"] = { landmark = true, make = sheephead },
 	["meadow/sheep_shy"] = face(false),
 	["meadow/sheep_joy"] = face(true),
 	["meadow/corner"] = corner,
-}
+}, {}, { ["meadow/sheep"] = 0.002, ["meadow/sheep_head"] = 0.002 })

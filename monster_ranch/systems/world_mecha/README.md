@@ -49,4 +49,4 @@ Armour white, petrol, the coral of a comb; yellow with black stripes only where 
 
 ## Measured
 
-TRIANGLES of 60,000 triangles. FLASHES
+about 49,300 of 60,000 triangles, thin copies for far away included. Flashes on the way: not measured yet (`tools/flashes.py`).

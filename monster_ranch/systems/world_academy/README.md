@@ -41,4 +41,4 @@ Green night, moss, gold light. Velvet and wine red belong to cloth and books, wa
 
 ## Measured
 
-TRIANGLES of 60,000 triangles. FLASHES
+58,302 of 60,000 triangles, thin copies for far away included. Flashes on the way: not measured yet (`tools/flashes.py`).

@@ -8,6 +8,8 @@
 		kraken_link     a piece of an arm along y, 11 wide, its suckers to +z; the next one stands 9 higher
 		kraken_tip      the last piece, curled up like a fern
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Deck = require(script.Parent.Parent.Deck)
 local Skin = require(script.Parent.Parent.Skin)
 
@@ -252,15 +254,14 @@ end
 -- One piece of an arm: thick in its middle, so that the chain of them stays round when it bends.
 local function link(make)
 	local Shape = make.Shape
+	-- Open at both ends: they are inside of its neighbours, and there are a hundred of it.
 	local out = Shape.lathe({
-		{ 0, -6.4 },
-		{ 3.6, -5.6 },
-		{ 5.3, -2.8 },
+		{ 2.8, -6 },
+		{ 5.1, -3.2 },
 		{ 5.6, 0.6 },
 		{ 5.2, 4.4 },
-		{ 3.6, 7.6 },
-		{ 0, 8.6 },
-	}, { sides = 18, smooth = 1, colour = Deck.TEAL })
+		{ 3.2, 7.9 },
+	}, { sides = 12, smooth = 1, colour = Deck.TEAL, open = true }):Outward()
 	out:Paint(function(_, y, z)
 		return Shape.Colour.mix(
 			Shape.Colour.mix(0x1B93A6, 0x3CCFC0, math.clamp(0.6 + z / 14 + y / 60, 0, 1)),
@@ -272,8 +273,8 @@ local function link(make)
 	local more = Shape.new()
 	for side = -1, 1, 2 do
 		local cup = Shape.lathe(
-			{ { 0.5, 0.35 }, { 1.05, 0.3 }, { 1.5, 0.95 }, { 1.95, 0.5 }, { 1.9, -0.6 } },
-			{ sides = 14, smooth = 1, colour = Deck.SUCKER, open = true }
+			{ { 0.4, 0.2 }, { 1.45, 0.95 }, { 2, -0.5 } },
+			{ sides = 8, smooth = 1, colour = Deck.SUCKER, open = true }
 		)
 		cup:Paint(function(x, _, z)
 			return if x * x + z * z < 1.3 then 0xF08C82 else Deck.SUCKER
@@ -305,7 +306,7 @@ local function tip(make)
 	return Deck.with(make, out:Plain("ball"))
 end
 
-return {
+return Far.Recipes({
 	["pirate/kraken_head"] = { landmark = true, make = head },
 	["pirate/kraken_sleepy"] = face("sleepy"),
 	["pirate/kraken_big"] = face("big"),
@@ -315,4 +316,10 @@ return {
 	["pirate/kraken_hat"] = hat,
 	["pirate/kraken_link"] = link,
 	["pirate/kraken_tip"] = tip,
-}
+}, {}, {
+	["pirate/kraken_head"] = 0.003,
+	["pirate/kraken_hat"] = 0.004,
+	["pirate/kraken_sleepy"] = 0.004,
+	["pirate/kraken_big"] = 0.004,
+	["pirate/kraken_tip"] = 0.006,
+})

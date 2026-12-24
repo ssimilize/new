@@ -3,6 +3,8 @@
 	and half sleeps. Around him boats, tubs and small islands; far away galleons, lighthouses, and a mountain that is a capybara asleep.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Ceiling = require(script.Parent.Ceiling)
 local Kraken = require(script.Parent.Kraken)
 local Moments = require(script.Parent.Moments)
@@ -20,22 +22,25 @@ local function near(place: Any)
 		local at = place:At(0.08 + index * 0.105, index * 0.382 + 0.1, rng:Float(130, 172))
 			* CFrame.Angles(0, index * 1.3, 0)
 		local live = { bob = 4, sway = 5, period = 5, phase = index * 0.3, far = 900 }
-		place:Put("pirate/boat", at, { scale = 1.7, shadow = false, live = live })
-		place:Put(
+		Far.Put(place, "pirate/boat", at, { scale = 1.7, shadow = false, live = live })
+		Far.Put(
+			place,
 			if index % 4 == 0 then "pirate/captain" else "pirate/sailor",
 			at * C(0, 3.4, 0),
 			{ scale = 1.25, shadow = false, live = live }
 		)
 	end
 	for index = 1, place:Few(6) do
-		place:Put(
+		Far.Put(
+			place,
 			"pirate/" .. (if index % 3 == 0 then "lighthouse" else "island"),
 			place:At(0.04 + index * 0.14, index * 0.382 + 0.36, 158),
 			{ scale = 0.72, shadow = false, live = { bob = 2, period = 8, phase = index * 0.3, far = 900 } }
 		)
 	end
 	for index = 1, place:Few(18) do
-		place:Put(
+		Far.Put(
+			place,
 			"pirate/cloud",
 			place:At(0.02 + index * 0.052, index * 0.382 + 0.22, rng:Float(120, 176))
 				* CFrame.Angles(0, index * 2, 0),
@@ -57,7 +62,8 @@ local function far(place: Any)
 		local size = (
 			if kind == "cloud" then 2.6 elseif kind == "island" or kind == "lighthouse" then 1.5 else 1.15
 		) * rng:Float(0.9, 1.15)
-		place:Put(
+		Far.Put(
+			place,
 			"pirate/" .. kind,
 			place:At(0.02 + (index - 0.5) / count * 0.86, index * 0.382 + 0.3, 376 + rng:Float(0, 44))
 				* CFrame.Angles(
@@ -82,8 +88,9 @@ local Pack = {
 		near(place)
 		far(place)
 	end,
-	Step = function(place: Any, beat: number)
+	Step = function(place: Any, beat: number, dt: number)
 		Kraken.Step(place, beat)
+		Far.Step(place, dt)
 	end,
 
 	-- From far away: the kraken's head and his ship, two galleons, the mountain, three gold pieces of the floor. At most 12 parts.

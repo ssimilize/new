@@ -16,7 +16,7 @@
 type Any = any
 
 local C, A = CFrame.new, CFrame.Angles
-local AWAY = C(0, -6000, 0)
+local AWAY = C(0, 0, 40000)
 local ARMS, LINKS = 8, 13
 local THICK, THIN = 1.24, 0.44 -- first and last piece of an arm
 local STEPS = 20 -- samples of a curve

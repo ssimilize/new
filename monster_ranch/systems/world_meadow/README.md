@@ -48,4 +48,4 @@ Lilac sky and lilac shade, grass, earth, wheat. The round one is cream and rose.
 
 ## Measured
 
-TRIANGLES of 60,000 triangles. FLASHES
+50,324 of 60,000 triangles, thin copies for far away included. Flashes on the way: not measured yet (`tools/flashes.py`).

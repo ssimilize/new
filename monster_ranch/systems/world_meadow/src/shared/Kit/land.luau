@@ -9,6 +9,8 @@
 		turf_open     what is left of it when somebody came through
 		log           a piece of the ring somebody builds round the way: a block of wood, 20 long along x
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Cube = require(script.Parent.Parent.Cube)
 
 -- A flower of five cubes on a stalk.
@@ -368,7 +370,7 @@ local function log(make)
 	return Cube.with(make, Cube.lit(out, { deep = 0.5 }))
 end
 
-return {
+return Far.Recipes({
 	["meadow/hill"] = { landmark = true, make = hill },
 	["meadow/isle"] = { landmark = true, make = isle },
 	["meadow/mill"] = { landmark = true, make = mill },
@@ -378,4 +380,10 @@ return {
 	["meadow/turf"] = { landmark = true, make = turf },
 	["meadow/turf_open"] = { landmark = true, make = turf_open },
 	["meadow/log"] = log,
-}
+}, { "meadow/isle", "meadow/mill", "meadow/cloud", "meadow/turf" }, {
+	["meadow/hill"] = 0.003,
+	["meadow/mountain"] = 0.005,
+	["meadow/mill"] = 0.003,
+	["meadow/sails"] = 0.002,
+	["meadow/turf"] = 0.003,
+})

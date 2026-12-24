@@ -45,4 +45,4 @@ Sky blue, grass, earth, gold. Violet belongs to the boss alone.
 
 ## Measured
 
-TRIANGLES of 60,000 triangles. FLASHES
+30,486 of 60,000 triangles, thin copies for far away included. Flashes on the way: not measured yet (`tools/flashes.py`).

@@ -48,4 +48,4 @@ The kraken is the only large thing in turquoise, against a coral sky. Ships are 
 
 ## Measured
 
-TRIANGLES of 60,000 triangles. FLASHES
+about 55,400 of 60,000 triangles, thin copies for far away included. Flashes on the way: not measured yet (`tools/flashes.py`).

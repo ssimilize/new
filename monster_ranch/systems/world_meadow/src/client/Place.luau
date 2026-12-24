@@ -4,6 +4,8 @@
 	mountains with snow and a waterfall.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Ceiling = require(script.Parent.Ceiling)
 local Moments = require(script.Parent.Moments)
 local Sheep = require(script.Parent.Sheep)
@@ -25,7 +27,7 @@ local function near(place: Any)
 		local at = place:At(0.05 + (index - 0.5) / count * 0.85, index * 0.382 + 0.1, rng:Float(128, 164))
 		local live = { bob = 3, period = 8, phase = index * 0.3, far = 900 }
 		if index % 4 == 0 then
-			place:Put("meadow/mill", at, { scale = 0.95, shadow = false })
+			Far.Put(place, "meadow/mill", at, { scale = 0.95, shadow = false })
 			mills[#mills + 1] = {
 				at = at * C(0, 34.2, 14.6),
 				phase = index,
@@ -33,24 +35,30 @@ local function near(place: Any)
 			}
 		else
 			local land = LANDS[(index - 1) % #LANDS + 1]
-			place:Put("meadow/" .. land, at, { scale = rng:Float(0.85, 1), shadow = false, live = live })
+			Far.Put(place, "meadow/" .. land, at, { scale = rng:Float(0.85, 1), shadow = false, live = live })
 			if land == "isle" then
 				local who = ({ "lamb", "pig", "cow", "hen" })[index % 4 + 1]
-				local thing, life = place:Put(
+				local thing, life = Far.Put(
+					place,
 					"meadow/" .. who,
 					at * C(2, 6, 0),
 					{ scale = if who == "hen" then 1.3 else 0.8, shadow = false, live = live }
 				)
-				place:Watch(thing, { life = life, near = 420, turn = 4 })
+				place:Watch(thing.instance, { life = life, near = 420, turn = 4 })
 			end
 		end
 	end
 	for index = 1, place:Few(18) do
-		place:Put("meadow/cloud", place:At(0.03 + index * 0.05, index * 0.382 + 0.29, rng:Float(122, 176)), {
-			scale = rng:Float(0.8, 1.4),
-			shadow = false,
-			live = { bob = 2, period = 7, phase = index * 0.2, far = 900 },
-		})
+		Far.Put(
+			place,
+			"meadow/cloud",
+			place:At(0.03 + index * 0.05, index * 0.382 + 0.29, rng:Float(122, 176)),
+			{
+				scale = rng:Float(0.8, 1.4),
+				shadow = false,
+				live = { bob = 2, period = 7, phase = index * 0.2, far = 900 },
+			}
+		)
 	end
 end
 
@@ -63,7 +71,8 @@ local function far(place: Any)
 		local size = (
 			if kind == "mountain" then 1.2 elseif kind == "cloud" then 2.8 elseif kind == "arch" then 1.7 else 2
 		) * rng:Float(0.9, 1.15)
-		place:Put(
+		Far.Put(
+			place,
 			"meadow/" .. kind,
 			place:At(0.02 + (index - 0.5) / count * 0.86, index * 0.382 + 0.3, 380 + rng:Float(0, 40)),
 			{ scale = size, shadow = false }
@@ -89,7 +98,8 @@ local Pack = {
 		near(place)
 		far(place)
 	end,
-	Step = function(place: Any, beat: number)
+	Step = function(place: Any, beat: number, dt: number)
+		Far.Step(place, dt)
 		Sheep.Step(place, beat)
 		for _, mill in place.Data.mills or {} do
 			mill.thing:PivotTo(mill.at * CFrame.Angles(0, 0, beat * 0.4 + mill.phase))

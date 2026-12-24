@@ -6,6 +6,8 @@
 		arch        a rainbow in steps, 88 across, its feet at y = 0
 		pig         a pig like a parcel, a flower behind its ear; 14 long
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Cube = require(script.Parent.Parent.Cube)
 
 type Put = (number, number, number, any, number, number, number, number?) -> ()
@@ -336,10 +338,14 @@ local function pig(make)
 	return Cube.with(make, Cube.lit(out, { deep = 0.45 }))
 end
 
-return {
-	["meadow/mine"] = { landmark = true, make = mine },
-	["meadow/pond"] = { landmark = true, make = pond },
-	["meadow/house"] = { landmark = true, make = house },
-	["meadow/arch"] = { landmark = true, make = arch },
-	["meadow/pig"] = pig,
-}
+return Far.Recipes(
+	{
+		["meadow/mine"] = { landmark = true, make = mine },
+		["meadow/pond"] = { landmark = true, make = pond },
+		["meadow/house"] = { landmark = true, make = house },
+		["meadow/arch"] = { landmark = true, make = arch },
+		["meadow/pig"] = pig,
+	},
+	{ { "meadow/mine", 0.03 }, { "meadow/pond", 0.03 }, { "meadow/house", 0.02 }, "meadow/pig" },
+	{ ["meadow/arch"] = 0.005, ["meadow/mine"] = 0.003, ["meadow/pond"] = 0.003, ["meadow/house"] = 0.004 }
+)
