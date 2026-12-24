@@ -15,8 +15,12 @@ return function(t)
 				end
 				w.click("Close", 1)
 			end
+			-- Without the pool of small effects: it grows to what played at the same time, and stays.
 			local function count(): number
-				return #w.c.playerGui:GetDescendants() + #w.c.world.workspace:GetDescendants()
+				local pool = w.c.world.workspace:FindFirstChild("StageFx", true)
+				return #w.c.playerGui:GetDescendants()
+					+ #w.c.world.workspace:GetDescendants()
+					- (if pool then #pool:GetDescendants() else 0)
 			end
 			round(1)
 			round(2)

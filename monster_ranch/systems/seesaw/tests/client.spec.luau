@@ -417,17 +417,13 @@ return function(t)
 					job = each
 				end
 			end
-			local calls, sum, step = 0, 0, job.fn
-			job.fn = function(dt)
-				local started = os.clock()
-				step(dt)
-				calls, sum = calls + 1, sum + os.clock() - started
-			end
+			local meter = t.Quiet.Meter()
+			job.fn = meter:Timed(job.fn)
 			local function cost(seconds: number): number
-				calls, sum = 0, 0
+				meter:Clear()
 				c:Advance(seconds, FRAME)
-				expect(calls > seconds * 50).toBe(true)
-				return sum / calls * 1000
+				expect(#meter.samples > seconds * 50).toBe(true)
+				return meter:Average()
 			end
 			local rest = cost(3)
 			tapJump(c)

@@ -179,11 +179,14 @@ return function(t)
 			c:Advance(1, 1 / 60)
 			t.Collect()
 			local before = gcinfo()
-			local started = os.clock()
-			for _ = 1, 600 do
+			local meter = t.Quiet.Meter()
+			local step = meter:Timed(function()
 				Life:_step(1 / 60)
+			end)
+			for _ = 1, 600 do
+				step()
 			end
-			local each = (os.clock() - started) / 600 * 1000
+			local each = meter:Average()
 			if moved < 390 then
 				error(moved .. " parts moved")
 			end

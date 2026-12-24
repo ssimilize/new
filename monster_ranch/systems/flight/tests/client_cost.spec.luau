@@ -23,14 +23,10 @@ return function(t)
 	-- Follows the tricks of a running flight until all are home. Parts are those the show itself has out.
 	local function follow(c, flight, seconds: number): { [string]: number }
 		local tricks, fx = flight._now().tricks, c.kernel.Core.Stage.Fx
-		local row = { parts = 0, sent = fx.Sent, chunks = 0, emitters = 0, ms = 0, frames = 0 }
+		local meter = t.Quiet.Meter()
+		local row = { parts = 0, sent = fx.Sent, chunks = 0, emitters = 0, ms = 0 }
 		local step = tricks.Step
-		tricks.Step = function(...)
-			local from = os.clock()
-			step(...)
-			row.ms += (os.clock() - from) * 1000
-			row.frames += 1
-		end
+		tricks.Step = meter:Timed(step)
 		local at = 0
 		while at < seconds and (at < 0.3 or tricks:Count() > 0) do
 			c:Advance(1 / 30, 1 / 30)
@@ -58,7 +54,7 @@ return function(t)
 		end
 		tricks.Step = nil
 		row.sent = fx.Sent - row.sent
-		row.ms /= math.max(row.frames, 1)
+		row.ms = meter:Average()
 		return row
 	end
 

@@ -10,6 +10,7 @@
 	  t.Server("Seesaw")              its server module; t.Server("Seesaw", "Part") a module beside it
 	  t.Core("server"|"client", path) core/<side>/<path>.luau (client modules without a service only)
 	  t.TestKernel, t.ClientHarness, t.MockAdapters, t.Loader, t.Roblox   see scripts/runtime/
+	  t.Quiet                         time budgets that hold on a busy PC: scripts/runtime/Quiet.luau
 	  t.Collect()                     runs the garbage collector to the end (for leak checks)
 	  t.Root                          the game folder
 	  t.warnings                      what server and shared code warned in this case
@@ -33,6 +34,7 @@ Loader.init(ROOT)
 local ClientHarness = require("./ClientHarness")
 local expect = require("./Expect")
 local MockAdapters = require("./MockAdapters")
+local Quiet = require("./Quiet")
 local TestKernel = require("./TestKernel")
 
 ClientHarness.SmallSkies = true
@@ -61,6 +63,7 @@ local t = {
 	TestKernel = TestKernel,
 	ClientHarness = ClientHarness,
 	MockAdapters = MockAdapters,
+	Quiet = Quiet,
 	Loader = Loader,
 	Roblox = roblox,
 	Root = ROOT,

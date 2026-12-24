@@ -55,16 +55,11 @@ return function(t)
 				job = if one.name == "Eggs" or one.name == "Eggs.Eggs" then one else job
 			end
 			expect({ names, job ~= nil }).toEqual({ names, true })
-			local inner, times = job.fn, {}
-			job.fn = function(dt)
-				local from = os.clock()
-				inner(dt)
-				table.insert(times, (os.clock() - from) * 1000)
-			end
+			local meter = t.Quiet.Meter()
+			job.fn = meter:Timed(job.fn)
 			local function middle(): number
-				table.sort(times)
-				local value = times[math.ceil(#times / 2)]
-				table.clear(times)
+				local value = meter:Middle()
+				meter:Clear()
 				return value
 			end
 			w.c:Advance(2)

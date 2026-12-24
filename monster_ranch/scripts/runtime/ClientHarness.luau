@@ -30,6 +30,7 @@ local roblox = require("@lune/roblox")
 
 local Layout = require("../lib/layout")
 local Loader = require("./Loader")
+local Quiet = require("./Quiet")
 local RobloxMock = require("./RobloxMock")
 
 local ClientHarness = {}
@@ -501,6 +502,9 @@ function ClientHarness:Advance(seconds: number, dt: number?)
 		for _, harness in worlds do
 			harness.world:Frame(step)
 		end
+		if self._between then
+			self._between()
+		end
 	end
 	server.kernel.State:FlushAll()
 	for _, harness in worlds do
@@ -508,7 +512,7 @@ function ClientHarness:Advance(seconds: number, dt: number?)
 	end
 end
 
--- What the step jobs cost on this PC while `seconds` go by, in real milliseconds a frame:
+-- What the step jobs cost while `seconds` go by, in milliseconds a frame of this PC when it is quiet (see Quiet):
 -- { [name] = { average, peak } } and the sum of all averages. The engine is several times faster at most of it.
 function ClientHarness:Costs(
 	seconds: number,
@@ -516,13 +520,50 @@ function ClientHarness:Costs(
 ): ({ [string]: { average: number, peak: number } }, number)
 	local steps = self.kernel.Steps
 	steps:Reset()
+	local meter = Quiet.Meter()
+	local seen: { [any]: { total: number, calls: number, samples: { number } } } = {}
+	meter:Look()
+	self._between = function()
+		for _, job in steps._jobs do
+			local past = seen[job] or { total = 0, calls = 0, samples = {} }
+			seen[job] = past
+			local calls = job.calls - past.calls
+			if calls > 0 then
+				local ms = (job.total - past.total) * 1000 / calls
+				for _ = 1, calls do
+					table.insert(past.samples, ms)
+				end
+				past.total, past.calls = job.total, job.calls
+			end
+		end
+		meter:Look()
+	end
 	self:Advance(seconds, dt or 1 / 60)
+	self._between = nil
 	local frames = math.max(1, math.floor(seconds / (dt or 1 / 60) + 0.5))
+	local jobs = {}
+	for _, job in steps._jobs do
+		if job.active then
+			local past = seen[job]
+			local each = if past then meter:Average(past.samples) else 0
+			table.insert(jobs, {
+				name = job.name,
+				average = each * job.calls / frames,
+				peak = job.peak * 1000 / meter:Speed(),
+				each = each,
+			})
+		end
+	end
+	table.sort(
+		jobs,
+		function(a, b) -- as Steps:Costs does it, dearest first: of two with one name the last stays
+			return a.each > b.each
+		end
+	)
 	local list, sum = {}, 0
-	for _, job in steps:Costs() do
-		local average = job.averageMs * job.calls / frames
-		list[job.name] = { average = average, peak = job.peakMs }
-		sum += average
+	for _, job in jobs do
+		list[job.name] = { average = job.average, peak = job.peak }
+		sum += job.average
 	end
 	return list, sum
 end

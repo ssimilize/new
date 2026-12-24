@@ -81,13 +81,14 @@ return function(t)
 			for _, one in c.kernel.Steps._jobs do
 				job = if string.find(one.name, "Fly") then one else job
 			end
-			local times, inner = {}, job.fn
+			local meter, inner = t.Quiet.Meter(), job.fn
 			job.fn = function(dt)
 				local from = os.clock()
 				inner(dt)
 				local inside = flight._now()
 				if inside and inside.phase == "climb" then
-					table.insert(times, (os.clock() - from) * 1000)
+					meter:Add((os.clock() - from) * 1000)
+					meter:Look()
 				end
 			end
 			local slot = 0
@@ -100,14 +101,9 @@ return function(t)
 					end
 				end,
 			})
-			local sum = 0
-			for _, one in times do
-				sum += one
-			end
-			table.sort(times)
-			local average, usual = sum / #times, times[math.floor(#times * 0.99)]
+			local average, usual, worst = meter:Average(), meter:At(0.99), meter:At(1)
 			local said =
-				string.format("%.2f ms average, %.2f at 99 of 100, %.2f worst", average, usual, times[#times])
+				string.format("%.2f ms average, %.2f at 99 of 100, %.2f worst", average, usual, worst)
 			-- On a mock of Roblox and on a shared computer: far more than a phone may take, far less than a mistake.
 			expect({ average < 6, said }).toEqual({ true, said })
 		end)

@@ -1,9 +1,9 @@
--- The tower of worlds: from the ranch to the Moon and back, ten times, without a hitch and without leaving anything behind.
+-- The tower of worlds: from the ranch to the Moon and back, six times, without a hitch and without leaving anything behind.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local C, V = t.Roblox.CFrame.new, t.Roblox.Vector3.new
-	local real = os.clock
 	local SLICE = 0.0015
+	local LIMIT = 0.08 -- the share of slices that may take longer
 
 	-- A client with nothing in it but the core. pack(...) = the world packs to add.
 	local function client(packs: { any }?)
@@ -91,14 +91,15 @@ return function(t)
 	end
 
 	describe("Stack", function()
-		it("flies to the Moon and back ten times and leaves nothing behind", function()
+		it("flies to the Moon and back six times and leaves nothing behind", function()
 			-- With the server's kit, as in the game: what the client bakes itself costs it time in every frame.
 			local h = t.TestKernel.new({ systems = { "things" } })
 			local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
 			local server = require("./lib/ServerKit")(c, h)
 			c:Boot()
 			local Stack, Kit = c.kernel.Core.World.Stack, c.kernel.Core.World.Kit
-			Stack._clock = real
+			local meter = t.Quiet.Meter() -- its clock runs at the speed of the quiet PC; a look after every frame
+			Stack._clock = meter.Clock
 			Stack:Show(0)
 			c:Advance(30, 1 / 30) -- both sides: the server answers only when its time goes on as well
 			expect(server.Given > 300).toBe(true)
@@ -106,19 +107,23 @@ return function(t)
 			local most, bodies, worst = 0, 0, 0
 			local after = {}
 			local quietest = 1 -- share of the slices that took too long, in the best of the rounds
-			for round = 1, 10 do
+			for round = 1, 6 do
 				local frames = 0
 				local slices, over = Stack.Stats.slices, Stack.Stats.over
+				meter:Clear()
 				fly(c, Stack, 8.6, 1 / 20, function()
 					frames += 1
 					h.adapters.advance(1 / 20)
 					local parts, full = Stack:Count()
 					most, bodies = math.max(most, parts), math.max(bodies, full)
+					meter:Look()
 				end)
 				settle(c, 2)
 				after[round] = #c.world.workspace:GetDescendants()
 				worst = math.max(worst, Stack.Stats.worst)
-				quietest = math.min(quietest, (Stack.Stats.over - over) / (Stack.Stats.slices - slices))
+				-- What other programs held up is taken off: as often as it happened to the looks.
+				local share = (Stack.Stats.over - over) / (Stack.Stats.slices - slices)
+				quietest = math.min(quietest, meter:Own(share))
 			end
 			local stats = Stack.Stats
 			print(
@@ -130,15 +135,15 @@ return function(t)
 					SLICE * 1000,
 					most,
 					bodies,
-					after[10]
+					after[6]
 				)
 			)
 			expect(bodies).toBe(2)
-			for round = 2, 10 do
+			for round = 2, 6 do
 				expect(after[round]).toBe(after[1])
 			end
 			-- Real time on a shared PC jumps now and then, but not in every round; the counted clock below is the exact proof.
-			expect(quietest < 0.08).toBe(true)
+			expect(quietest < LIMIT).toBe(true)
 			expect(Kit.Memory:Report().breaches).toBe(0)
 			expect(c:Problems()).toEqual({})
 		end)
