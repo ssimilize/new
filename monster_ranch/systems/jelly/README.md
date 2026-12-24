@@ -18,5 +18,10 @@ The clock is `Stage.LandBeat()`, two beats a second, the same number on every ph
 - The top slice of the cake is at 140, a flight ends at 130: the third slice is jelly too, one bounces up from there.
 - The footprint pond and the sea in the bathtub are `story`'s; the bath at the tubs is `mount`'s.
 
+- Her heart, the cow's wave and every bounce are movement on the own phone; the server only knows what one stands on (`shared/Place`).
+- The bubble and the cow are drawn here as soon as the land no longer puts its own there (`client/Show`).
+
 ## Not there yet
-Everything one sees and hears; Under the Bell; the frog's piano, the sock, the kitten floor; the breath in ground and water (`land`); ways 7, 22, 27.
+Nothing has been seen. Without shapes of `jelly/*` in `mount/Shapes` (asked: body) nobody can stand on a gumdrop, a slice or a head; her face and the
+bridge work without. Still to write: Under the Bell, the frog's piano, the sock, the kitten floor, the seven activities (games), ways 7, 22, 27, the
+breath in ground and water (`land`).
