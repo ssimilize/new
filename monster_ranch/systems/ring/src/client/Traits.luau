@@ -205,8 +205,9 @@ of.jelly = {
 				)
 			end
 		end
-		if m:Past(s, 0) or m:Past(s, 0.33) then
-			m:Sound("bounce", f.at, 0.7 + t * 0.4, 1 - t)
+		if m:Past(s, 0) then
+			m:Sound("wobble", f.at)
+			m:Sound("bounce", f.at, 0.7, 0.7)
 		end
 	end,
 }
@@ -593,7 +594,7 @@ of.film = {
 			press = 1 + 0.07 * sin(step * 40) * (1 - min(1, t)),
 		})
 		if m:Past(s, 0) then
-			m:Sound("whoosh", f.at, 1.9)
+			m:Sound("rewind", f.at)
 		end
 	end,
 }
