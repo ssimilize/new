@@ -56,8 +56,9 @@ return function(t)
 			taken[player] = why
 			return true
 		end
+		local lent = self.lent
 		function Mount:Lend(player, move)
-			self.lent[player] = move.studs
+			lent[player] = move.studs
 		end
 		function Mount:Give(player, why)
 			if taken[player] == why then
