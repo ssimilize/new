@@ -26,7 +26,8 @@
 (() => {
   const form = document.getElementById("form"), words = document.getElementById("words"), saved = document.getElementById("saved"), yarn = document.getElementById("yarn");
   const all = (name) => [...form.querySelectorAll(`[name=${name}]`)];
-  let doc = null, touched = false, chain = Promise.resolve(), later = 0, turn = 0;
+  const touched = new Set(); // what was answered here before the old answers were back: only that wins over them
+  let doc = null, chain = Promise.resolve(), later = 0, turn = 0;
 
   function read() {
     const one = (n) => (all(n).find((e) => e.checked) || {}).value, picks = {};
@@ -47,8 +48,8 @@
     saved.textContent = "Saving";
     chain = chain.then(() => doc.set(data)).then(() => { if (mine === turn) saved.textContent = "Saved."; }, () => { saved.textContent = "Not saved. Change something and it tries again."; });
   }
-  form.addEventListener("change", () => { touched = true; clearTimeout(later); save(); });
-  words.addEventListener("input", () => { touched = true; clearTimeout(later); later = setTimeout(save, 400); });
+  form.addEventListener("change", (e) => { touched.add(e.target.name || "words"); clearTimeout(later); save(); });
+  words.addEventListener("input", () => { touched.add("words"); clearTimeout(later); later = setTimeout(save, 400); });
   addEventListener("pagehide", () => { if (later) save(); });
   thread();
 
@@ -57,14 +58,14 @@
   Promise.all([claude.use("db"), claude.use("user")]).then(async ([db, user]) => {
     if (!db) return;
     const id = user ? await user.id() : "u_owner", ref = db.doc("answers/" + id);
-    const old = await ref.get().catch(() => null);
-    if (old && old.exists && !touched) {
+    const old = await ref.get();
+    if (old && old.exists) {
       const d = old.data() || {}, p = d.picks || {};
-      for (const n of ["game", "love", "next"]) all(n).forEach((e) => { e.checked = [].concat(p[n] || []).includes(e.value); });
-      words.value = (d.notes || {}).words || "";
+      for (const n of ["game", "love", "next"]) if (!touched.has(n)) all(n).forEach((e) => { e.checked = [].concat(p[n] || []).includes(e.value); });
+      if (!touched.has("words")) words.value = (d.notes || {}).words || "";
       thread(); saved.textContent = "Saved.";
     }
     doc = ref;
-    if (touched) save();
-  }).catch(() => {});
+    if (touched.size) save();
+  }).catch(() => { saved.textContent = "Your answers could not be loaded. Please open the page again."; });
 })();
