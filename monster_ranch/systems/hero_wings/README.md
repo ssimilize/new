@@ -31,6 +31,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 
 | part of `src/shared/Build` | what it makes |
 |---|---|
+| `Bow` | a satin bow as cloth, large enough to fly with or small enough for a glove: loops like fat drops with folds that run out of the knot, one broad band of light across them, a slim opening in which one sees the dark inside; ends cut like the tail of a swallow; a knot like a pillow |
 | `Brush` | a fluffy tail with a painted end: fox, wolf, squirrel, a brush full of paint |
 | `Butterfly` | the four wings of one, drawn on flat ground (Panel); a pattern is a short list of rules |
 | `Cape` | cloth from the shoulders with folds that are really there, painted on both sides, moved by rows of bones |
@@ -49,6 +50,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | `Plume` | a wing of broad rounded feathers, each a body of its own, one lying over the next |
 | `Puff` | a flat outline blown up like a cushion: stars, hearts, moons, clouds, buttons, leaves |
 | `Skinwing` | wings of an arm, long fingers and skin between them: dragon, bat, demon |
+| `Star` | a plump golden star with five round points; it may have a small happy face |
 | `Sweep` | rings along a path: tails, bodies, arms, horns, ropes |
 | `Tail` | a tail of one piece on a chain of its own: cat, dragon, squirrel, comet, ribbon |
 | `Tint` | colours that stay apart whatever the owner picks |
@@ -73,6 +75,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | foureyes | Wide Awake | wings | free | 3 | On each wing sits an eye as large as her own, with a lid of a darker colour and a light in it |
 | fullywound | Fully Wound | wings | windup | 4 | A golden key as wide as she is stands out of her back, and on each side it drives a wing of three brass wheels |
 | goodwind | Good Wind | wings | free | 2 | Two kites a side on strings that are tied to her back, with tails of bows |
+| greatbow | Tied by Two Kittens | wings | ribbonvow | 4 | One enormous satin bow on her back, tied by two tiny kittens with ears like the points of a star |
 | highfive | High Five | wings | free | 3 | Two gloves as large as her head hang in the air beside her |
 | kilnheart | Kiln Heart | wings | free | 4 | A dragon that has a stove inside |
 | lanternwings | Paper Lights | wings | lanternmoth | 4 | Four moth wings built like lantern screens |
