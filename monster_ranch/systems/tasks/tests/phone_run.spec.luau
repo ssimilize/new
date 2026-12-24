@@ -5,6 +5,7 @@ return function(t)
 		{ "runaway_sack", 135, false },
 		{ "goose_crossing", 200, false },
 		{ "big_pan", 90, false },
+		{ "pudding_pond", 90, false },
 		{ "stump_count", 200, true },
 	})
 end

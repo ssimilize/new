@@ -26,7 +26,8 @@ Pudding.AGAIN = 0.35 -- seconds between two shoves
 Pudding.LASTS = { 1.8, 0.85, 0.4 } -- seconds the skin carries a horse, a house, a hill
 Pudding.HEALS = 1.3 -- seconds until nothing is left of a crack
 Pudding.SINKS = 1.2 -- seconds a sweet is under
-local SPEED = { 26, 48, 60 }
+Pudding.STAMP = { 0.3, 0.5, 0.8 } -- a shove goes through the skin as well
+local SPEED = { 15.5, 27, 38 }
 -- a cherry; a marshmallow, which flies; a nut, which hardly moves
 Pudding.KINDS = {
 	cherry = { recipe = "toon/task_cherry", light = 1 },
@@ -40,7 +41,7 @@ function Pudding.make(seed: number): any
 	local turn, sweets, holes = rng:Next() * math.pi * 2, {}, {}
 	local kinds = rng:Shuffle({ "cherry", "cherry", "marsh", "nut" })
 	for n = 1, 3 do
-		local a, r = turn + n * 2.1 + rng:Next() * 0.6, 7 + rng:Next() * 7
+		local a, r = turn + n * 2.1 + rng:Next() * 0.6, 5 + rng:Next() * 7
 		sweets[n] = { x = math.sin(a) * r, z = math.cos(a) * r, kind = kinds[n] }
 	end
 	for n = 1, math.floor(rng:Next() * 4) do -- somebody has tried before: none to three holes

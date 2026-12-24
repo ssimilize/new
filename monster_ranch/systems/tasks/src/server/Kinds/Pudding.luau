@@ -124,6 +124,7 @@ function Pudding.Tick(shelf: any, place: any, now: any, seconds: number)
 		local load = Plan.cracks(was.load, if on then size else 0, seconds)
 		if size > 0 and shoves(place, now, player, size, was, x, z, time) then
 			news = true
+			load += if on then Plan.STAMP[size] else 0
 		end
 		if load >= 1 then
 			breaks(shelf, place, now, player, x, z)
@@ -173,7 +174,7 @@ function Pudding.Hint(shelf: any, place: any, now: any, player: any): any
 		if not sweet.out and time >= sweet.since then
 			local sx, sz, speed = Plan.at(sweet, time)
 			local dx, dz, blocked = Plan.lane({ x = sx, z = sz }, now.holes)
-			local need = Plan.BALL + 2.2
+			local need = Plan.BALL + 1.5
 			local tx, tz = sx - dx * need, sz - dz * need
 			local far = math.sqrt((tx - x) ^ 2 + (tz - z) ^ 2) + (if blocked then 100 else 0) + speed
 			if far < least then
@@ -186,19 +187,22 @@ function Pudding.Hint(shelf: any, place: any, now: any, player: any): any
 		return { x = at.x, z = at.z, size = 0 }
 	end
 	local far = math.sqrt((best.x - x) ^ 2 + (best.z - z) ^ 2)
-	if far < 0.8 then
+	if far < 0.7 then
 		return { x = at.x, z = at.z, size = if load < 0.2 then 1 else 0 }
 	end
 	-- not through the sweet itself: round it
-	local step = math.min(4, far)
-	local dx, dz = (best.x - x) / far, (best.z - z) / far
-	local ahead = (best.sx - x) * dx + (best.sz - z) * dz
-	local side = (best.sx - x) * dz - (best.sz - z) * dx
-	if ahead > 0 and ahead < far and ahead < 9 and math.abs(side) < Plan.BALL + 1 then
-		local s = if side > 0 then -1 else 1
-		dx, dz = dx * 0.4 + dz * s, dz * 0.4 - dx * s
+	local tx, tz = best.x, best.z
+	local ux, uz, wx, wz = x - best.sx, z - best.sz, best.x - best.sx, best.z - best.sz
+	local from, there = math.atan2(ux, uz), math.atan2(wx, wz)
+	local turn = (there - from + math.pi) % (2 * math.pi) - math.pi
+	if math.abs(turn) > 0.5 and ux * ux + uz * uz < 144 then
+		local a = from + math.clamp(turn, -0.6, 0.6)
+		tx, tz = best.sx + math.sin(a) * 7.5, best.sz + math.cos(a) * 7.5
 	end
-	return { x = at.x + dx * step, z = at.z + dz * step, size = 0 }
+	local dx, dz = tx - x, tz - z
+	local long = math.max(0.1, math.sqrt(dx * dx + dz * dz))
+	local step = math.min(4, long)
+	return { x = at.x + dx / long * step, z = at.z + dz / long * step, size = 0 }
 end
 
 return Pudding

@@ -6,7 +6,7 @@ return function(t)
 	local Form = t.Shared("Hills", "Form")
 
 	-- studs around the middle that belong to the place; its points need POINT
-	local WIDE = { hole = 9, hat = 14, copy = 22, sumo = 33, trail = 10, race = 10, dash = 10 }
+	local WIDE = { hole = 9, hat = 14, copy = 22, sumo = 33, pudding = 40, trail = 10, race = 10, dash = 10 }
 	local OTHER, POINT = 16, 10
 
 	-- How much of the round lies on which Hill.

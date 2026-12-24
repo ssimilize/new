@@ -43,6 +43,9 @@ local SIGN: { [string]: (any) -> any } = {
 	sumo = function(view)
 		return view.pan
 	end,
+	pudding = function(view)
+		return view.bowl
+	end,
 	herd = function(view)
 		return view.pen
 	end,

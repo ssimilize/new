@@ -221,6 +221,16 @@ return {
 			sew = "game",
 			rest = 90,
 		},
+		pudding = {
+			module = "Pudding",
+			icon = "bowl",
+			length = "short",
+			mood = "wild",
+			seconds = 7,
+			stars = 100,
+			sew = "game",
+			rest = 60,
+		},
 		gap = {
 			module = "Problem",
 			icon = "paw",
@@ -465,6 +475,7 @@ return {
 			{ id = "stump_count", kind = "seek", x = 320, z = 262, turn = -1.2 },
 			{ id = "stuck_giant", kind = "cork", x = 126, z = -236 },
 			{ id = "big_pan", kind = "sumo", x = 240, z = -145, turn = 0.9 },
+			{ id = "pudding_pond", kind = "pudding", x = 440, z = -440, turn = -0.8 },
 		},
 		-- design/wild/lands/plush.md: on squares of the quilt where nothing else is
 		plush = {
