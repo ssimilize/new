@@ -8,13 +8,15 @@
 --   steps         five gumdrops half sunk, the star over the last, the gate behind
 --   heads         frog, hippo, axolotl, puffer: plate, mould, what is inside, the head; each looks at the middle
 --   bridge        two spoons carry the ring road over the strait, five ribs across it
---   bay           the whale and her calves, the duck stuck in the strait with three cushions before it, the tub with the sea
+--   bay           the whale and her calves, the duck, the cushions, the tub with the sea: another picture for each player's
+--                 story, so system story draws them
 --   cake          four slices with tops at 30, 60, 95 and 140; the cow on the highest is drawn by system jelly
 --   candy         the forest of lamps, one great lolly as its lighthouse
 --   tubs          six nests around the bath, three tubs with a glad bear and a duck each
 --   pudding       he trembles; the last spoon, handle up
 --   shallows      nine small jellyfish asleep around the octopus
 --   foot, flats   reeds of cherries around the footprint; eight bears doing the wave on Sherbet Flats
+--   floor         the first road and old tea things (recipes: systems/jelly), dry for eight minutes in the Long Breath
 --   lagoon skin   what floats by the shore
 --   ring road     a small story every 80 studs: inner shore and outer sugar by turns, starting in the east
 --   straight ways north, west, east, southwest, southeast
@@ -65,21 +67,6 @@ at rib -26,329 up32 turn95 x0.6
 at rib 0,330 up32 turn90 x0.6
 at rib 26,329 up32 turn85 x0.6
 at rib 52,326 up32 turn81 x0.6
-
-at whale 0,520 up30 turn180 far breathe0.02
-on whale_lid 0,36,-96
-on whale_fin 62,-22,18
-on whale_fin -62,-22,18 turn180
-on whale_heart 0,42,-28
-at calf -94,478 float house x0.35 turn130 bob0.6
-at calf 96,488 float house x0.3 turn230 bob0.6
-at calf 86,578 float house x0.4 turn300 bob0.6
-at duck 0,384 up7 x2.4 turn180 far bob0.5
-at wall 18,298 float horse x1.6 turn180 bob0.8
-at wall -2,283 float horse x1.4 turn180 bob0.8
-at wall -22,298 float horse x1.2 turn180 bob0.8
-at tub -150,420 kitten x0.2 turn60
-on calf 0,11,0 x0.25
 
 at isle_cake 235,-165 up25 house bob1.5 far
 at isle_cake 190,-120 up55 house turn90 bob1.5 far
@@ -132,6 +119,15 @@ at octo -190,95 up1 house x0.4 turn110 bob1 breathe0.03
 ring cherry 5 -500,175 52 horse x0.75-0.85 from150 to390 sway2
 ring bear_glad 8 -392,540 36 house x0.5 in breathe0.04
 strew lolly 14 -440,510 110 horse x0.3-0.4 sway3
+
+line old_stone 13 236,-150 176,-196 96,-214 0,-204 -96,-214 -176,-172 -232,-110
+at old_cup -62,-238 x1.1 turn20
+at old_cup -262,-52 x0.95 turn80
+at old_cup_lies 66,-242 x1.15 turn-40
+at old_cup_lies 72,214 x1 turn150
+at old_cup 116,196 x0.8 turn200
+at decor_clam -120,-246 x4.5 turn40
+on decor_pearl 0,1.6,0 x1
 
 at gum 214,180 float horse x0.28 bob1
 at cherry 232,160 float horse x0.6 bob1
