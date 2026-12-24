@@ -1,6 +1,6 @@
 --[[
 	Played: kinds on a phone in the real game: it stands there, is played by its hints to its feast, and goes without a trace.
-		require("./Played")(t, { { task, stars it pays, asked first? } })      asked: everybody plays her own, the place itself stays open
+		require("./Played")(t, { { task, stars it pays, asked first? } })      asked: it begins with a touch of its sign
 ]]
 return function(t, rows)
 	local describe, it, expect = t.describe, t.it, t.expect
@@ -18,13 +18,14 @@ return function(t, rows)
 				local place = Config[task]
 				local r, c = phone(3, place.x + 12, place.z)
 				expect({ task, r:View(task) ~= nil }).toEqual({ task, true })
-				local before, solved = r:Stars(), false
+				local before, solved, own = r:Stars(), false, false
 				if asked then
 					r:Ask(task)
 					c:Advance(1, FRAME)
+					own = c:Store("session.Tasks.now") ~= nil
 				end
 				for _ = 1, 500 do
-					solved = r:Follow(task) or asked and not c:Store("session.Tasks.now")
+					solved = r:Follow(task) or own and not c:Store("session.Tasks.now")
 					if solved then
 						break
 					end
