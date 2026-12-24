@@ -55,6 +55,7 @@ where there is armour or fur, which nobody has tried this way yet.
 | `Strap` | flat leather straps that lie on a form: harness, braces |
 | `Ruffle` | big ruffled rows of a gown, closed below |
 | `Marble` | cloth of stone: shade, creases, cracks mended with gold |
+| `Court` | the numbers of the warm-up jacket, how it hangs, its cuff, a star with round points |
 | `Stone` | a ring of stone with chips, cracks and a tally |
 | `Dojo` | the rows of a training suit and the one bind of jacket and trousers |
 | `Square` | big square buttons and buckles of metal, and their ink on the cloth |
@@ -87,6 +88,10 @@ where there is armour or fur, which nobody has tried this way yet.
 - **Two signs.** A field is below 0 inside, a rule for paint above 0. Mixed up, a search for the surface puts things 1.2 studs in front of her.
 - **Bare arms:** cover the kit's shirt and draw the arm anew; from afar go down to -0.72, or blue corners stay. Cloth in front of the knee stays with
   the thigh down to y 0.9, or a patch on it is pulled long.
+- **Teeth of skin at the back of the knee:** under tight cloth `w:Cover` has to be about 0.05 larger than the cloth. No gap between two dark pieces
+  at a joint; it opens with every step.
+- **A band round the hips** takes the pull of the legs softly, over 0.26 in height, or it stretches like rubber when she runs.
+- **A crease painted round the body** needs whole multiples of the angle, or it breaks at the back. From afar small shapes made by hand need `thin = false`.
 - **Level edges** (sleeve, bracer, band) get almost no ink from the hull: give the loft a lip of 0.025 in ink there. In the far version
   `line` must be a number, a function gives none.
 - **A thin painted line beside a shade** comes out dotted when their edges nearly meet: let the shade cover it by 0.01 or more.
@@ -236,6 +241,11 @@ where there is armour or fur, which nobody has tried this way yet.
 | stonerings | shoes | limitbreaker | 2 | 2744 | with ink; a stone ring round each ankle (`Build/Stone`) |
 | wristweights | gloves | limitbreaker | 3 | 1732 | with ink; wrapped hands, stone rings that float up the arm in the flight |
 | ropebelt | neck | limitbreaker | 2 | 2220 | with ink; a rope with a knot |
+| matchshirt | top | setpoint | 3 | 2868 | with ink; anime set 6, sewn from words: a volleyball shirt, on the back a star where a number could stand (`Build/Court`) |
+| lastminute | bottom | setpoint | 2 | 3220 | with ink; shorts over dark tights with knee pads |
+| courtsqueaks | shoes | setpoint | 2 | 2504 | with ink |
+| tapedfingers | gloves | setpoint | 1 | 1344 | with ink |
+| hipjacket | neck | setpoint | 2 | 2318 | with ink; the warm-up jacket round her hips, its sleeves are the wings |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |
