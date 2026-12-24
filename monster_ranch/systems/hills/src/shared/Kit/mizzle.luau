@@ -102,7 +102,7 @@ return {
 					hung:Add(thing:Turn(0, 90 - math.deg(a), 0), x, 6, z)
 				end
 			end
-			return Plush.plain(make, body, hung)
+			return Skin.felt(make, body, hung)
 		end,
 	},
 	["plush/mizzle_head"] = {
@@ -169,7 +169,7 @@ return {
 					-6
 				)
 			end
-			table.insert(pieces, Plush.plain(make, extra, marks)[1])
+			table.insert(pieces, Skin.felt(make, extra, marks)[1])
 			return make.Craft.pieces(pieces)
 		end,
 	},
@@ -183,7 +183,7 @@ return {
 		for i, b in { { 0, 0, 17 }, { -3, 10, 15 }, { -8, 18, 11 }, { -14, 22, 7 } } do
 			ear:Add(Shape.ball(b[3], 2):Paint(if i == 2 then MIST else WOOL):Soft(180), b[1], b[2], 0)
 		end
-		return Plush.plain(make, ear)
+		return Skin.felt(make, ear)
 	end,
 	-- What she holds under her chin: two small clouds.
 	["plush/mizzle_paw"] = function(make: Any)
@@ -192,7 +192,7 @@ return {
 			{ { 0, 9, 0, 11 }, { -9, 7, 3, 9 }, { 9, 7, 3, 9 }, { 0, 8, 10, 9 } },
 			{ detail = 4, blend = 0.4, colour = WOOL }
 		):Soft(180)
-		return Plush.plain(make, paw)
+		return Skin.felt(make, paw)
 	end,
 	-- The rainbow, her handle: six cords side by side, from her crown over to her tail. The ground at 0.
 	["plush/mizzle_rainbow"] = {
@@ -224,7 +224,7 @@ return {
 					end
 				end
 			end
-			return Plush.plain(make, bow)
+			return Skin.felt(make, bow)
 		end,
 	},
 	-- Where it itches a curl stands up, 10 high.
@@ -236,7 +236,7 @@ return {
 			local a, far = t * 3.6 * math.pi, 2.4 * (1 - t) ^ 0.7
 			points[i + 1] = { math.cos(a) * far, t * 10, math.sin(a) * far }
 		end
-		return Plush.plain(
+		return Skin.felt(
 			make,
 			Shape.tube(points, function(t)
 				return 1.7 * (1 - t) + 0.4
@@ -255,7 +255,7 @@ return {
 				-0.2
 			)
 		end
-		return Plush.plain(make, fly)
+		return Skin.felt(make, fly)
 	end,
 	-- A puddle, round and shining, 14 across, with a rim of white wool. In one of them there is one tear more.
 	["plush/mizzle_puddle"] = function(make: Any)
@@ -279,6 +279,6 @@ return {
 				math.sin(a) * 6.8
 			)
 		end
-		return Plush.plain(make, puddle)
+		return Skin.felt(make, puddle)
 	end,
 }

@@ -159,7 +159,7 @@ return {
 				end, SKY)
 				body:Add(scarf)
 			end
-			return Plush.plain(make, body, marks)
+			return Skin.felt(make, body, marks)
 		end,
 	},
 	["plush/floe_head"] = {
@@ -221,7 +221,7 @@ return {
 					stitch = 0.05,
 					thread = 0x9FC0EC,
 				}),
-				Plush.plain(make, marks)
+				Skin.felt(make, marks)
 			)
 		end,
 	},
@@ -243,7 +243,7 @@ return {
 				)
 			)
 		end
-		return Plush.plain(make, ear)
+		return Skin.felt(make, ear)
 	end,
 	["plush/floe_paw"] = function(make: Any)
 		local Shape = make.Shape
@@ -251,7 +251,7 @@ return {
 			{ { 0, 7, -8, 12 }, { -11, 6, 8, 8 }, { 0, 6, 12, 8.6 }, { 11, 6, 8, 8 } },
 			{ detail = 4, blend = 0.45, colour = BEAK }
 		):Soft(180)
-		return Plush.plain(make, foot)
+		return Skin.felt(make, foot)
 	end,
 	-- The egg he has been holding for ninety years, 26 high; it is warm. The same one is what he hides behind.
 	["plush/floe_egg"] = function(make: Any)
@@ -271,7 +271,7 @@ return {
 			)
 		end
 		marks:Add(flake(Shape, 3, SKY), 0, 13.6, -10.6)
-		return Plush.plain(make, egg, marks)
+		return Skin.felt(make, egg, marks)
 	end,
 	-- Where it itches the ice has got into the wool: 10 high.
 	["plush/floe_tuft"] = function(make: Any)
@@ -289,7 +289,7 @@ return {
 				math.sin(a) * i * 0.7
 			)
 		end
-		return Plush.plain(make, ice)
+		return Skin.felt(make, ice)
 	end,
 	["plush/floe_bird"] = function(make: Any)
 		local Shape = make.Shape
@@ -302,6 +302,6 @@ return {
 				0
 			)
 		end
-		return Plush.plain(make, fly)
+		return Skin.felt(make, fly)
 	end,
 }

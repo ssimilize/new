@@ -1,7 +1,6 @@
 -- Quilt: what a Hill of Plush Hills lies in, and what of the land it still wears when it gets up. Pets stand 150 high; a piece to wear has its
 -- anchor at the origin, y out of the body, -z where the pet looks (Forms.luau, `load`).
 local Skin = require(script.Parent.Parent.Skin)
-local Plush = require(game:GetService("ReplicatedStorage").Systems.WorldPlush.Plush)
 
 type Any = any
 
@@ -30,7 +29,7 @@ return {
 				return 3.4 - 2.6 * t
 			end, { sides = 5, smooth = 2, colour = 0xF9D5DE, soft = 180 }))
 		end
-		return Plush.plain(make, hole)
+		return Skin.felt(make, hole)
 	end,
 	-- A piece of the great quilt over the back, patches and all, and its hem hangs down both flanks.
 	["plush/quilt_rug"] = function(make: Any)
@@ -54,6 +53,6 @@ return {
 				z
 			)
 		end
-		return Plush.plain(make, rug:Soft(60))
+		return Skin.felt(make, rug:Soft(60))
 	end,
 }

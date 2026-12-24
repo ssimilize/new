@@ -65,7 +65,7 @@ return {
 			body:Split(function(_, _, z)
 				return z - 54
 			end, FUR)
-			return Plush.plain(make, body)
+			return Skin.felt(make, body)
 		end,
 	},
 	["plush/dowager_head"] = {
@@ -116,7 +116,7 @@ return {
 					stitch = 0.05,
 					thread = 0xE8A9A6,
 				}),
-				Plush.plain(make, marks)
+				Skin.felt(make, marks)
 			)
 		end,
 	},
@@ -137,12 +137,12 @@ return {
 		}
 		local ear = Shape.tube(points, function(t)
 			return 7 + 9 * math.sin(math.clamp(t * 1.12, 0, 1) * math.pi) ^ 0.7 + 3 * t
-		end, { sides = 12, smooth = 2, colour = FUR, soft = 180 })
+		end, { sides = 18, smooth = 4, colour = FUR, soft = 180 })
 		ear:Scale(1.25, 1, 1)
 		ear:Split(function(x, _, _, _, ny, nz)
 			return -ny * 0.8 - nz * 0.5 - 0.34 - math.abs(x) * 0.012
 		end, ROSE)
-		return Plush.plain(make, ear)
+		return Skin.felt(make, ear)
 	end,
 	["plush/dowager_paw"] = function(make: Any)
 		local Shape = make.Shape
@@ -156,7 +156,7 @@ return {
 				-math.abs(i) * 3
 			)
 		end
-		return Plush.plain(make, paw:Soft(180))
+		return Skin.felt(make, paw:Soft(180))
 	end,
 	-- One leaf of her coat, 46 long: it lies on the slope and points down. Front +z, the skin of the hill at the origin.
 	["plush/dowager_leaf"] = function(make: Any)
@@ -192,7 +192,7 @@ return {
 				)
 			end
 		end
-		return Plush.plain(make, leaf:Turn(-42, 0, 0):Move(0, 2, 3))
+		return Skin.felt(make, leaf:Turn(-42, 0, 0):Move(0, 2, 3))
 	end,
 	-- The moon she lies under: a golden cushion as a pond, 44 across, a cloud of felt on its rim. The skin of the hill at 0.
 	["plush/dowager_moon"] = function(make: Any)
@@ -213,7 +213,7 @@ return {
 				b[2]
 			)
 		end
-		return Plush.plain(make, moon)
+		return Skin.felt(make, moon)
 	end,
 	-- Where it itches a leaf stands on end, 10 high.
 	["plush/dowager_tuft"] = function(make: Any)
@@ -226,7 +226,7 @@ return {
 			):Scale(1, 1 - math.abs(i) * 0.24, 0.4)
 			tuft:Add(leaf:Turn(0, 0, -i * 30), i * 1.2, 0, 0)
 		end
-		return Plush.plain(make, tuft)
+		return Skin.felt(make, tuft)
 	end,
 	["plush/dowager_bird"] = function(make: Any)
 		local Shape = make.Shape
@@ -239,7 +239,7 @@ return {
 				0
 			)
 		end
-		return Plush.plain(make, fly)
+		return Skin.felt(make, fly)
 	end,
 	-- The smallest blanket of the land: somebody's sock, 9 high, something under it.
 	["plush/dowager_sock"] = function(make: Any)
@@ -253,6 +253,6 @@ return {
 		sock:Split(function(_, y)
 			return y - 7.6
 		end, Plush.SKY)
-		return Plush.plain(make, sock)
+		return Skin.felt(make, sock)
 	end,
 }

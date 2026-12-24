@@ -3,6 +3,8 @@
 
 		Skin.soft(x, z, wave, seed) -> -1..1         slow noise: where grass ends, where it is darker
 		Skin.toon(make, shape, unit, line, extra?)   the ink of Toon Meadows, for something as large as a hill; extra = drawn on, no ink
+		Skin.felt(make, shape, extra?)               clean plush: Plush.plain is made for toys; on a head as large as a house its hollows are grey
+		                                             smears, and Snow swallows a seventh of the light
 		Skin.eyes(make, skull, options)              both eyes as a thing of their own, so that one head has them shut, peeping and open
 		Skin.marks(Shape, skull, options) -> shape   nose, mouth and blush, as thin as its pet has them
 		Skin.contour(Form, form, high, from, till, steps) -> points     round it at one height
@@ -47,6 +49,24 @@ function Skin.toon(make: Any, shape: Any, unit: number, line: number, extra: Any
 		pieces[1].shape:Add(extra)
 	end
 	return pieces
+end
+
+function Skin.felt(make: Any, shape: Any, extra: Any?): Any
+	shape
+		:Shade({
+			top = 0.2,
+			bottom = 0.02,
+			hollow = 0.12,
+			contact = 0.05,
+			edge = 0.04,
+			fall = 0.03,
+			warm = 1,
+		})
+		:Calm(0.3)
+	if extra then
+		shape:Add(extra)
+	end
+	return { make.Craft.piece(shape, "SmoothPlastic", { tile = "plush" }) }
 end
 
 local INK = 0x1B1B2F
