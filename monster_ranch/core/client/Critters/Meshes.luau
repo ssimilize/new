@@ -39,20 +39,17 @@ local PIXEL = 4 * 4 / 3 / 1024 / 1024 -- MB with the smaller copies the engine m
 local SLICE, COVERED = 0.003, 0.012 -- seconds a frame for all bodies that are built here (Shapes), and behind the cover
 
 function Meshes.new()
-	return setmetatable(
-		{
-			ready = {},
-			asked = {},
-			waiting = {},
-			jobs = {},
-			queue = {},
-			busy = 0,
-			dead = false,
-			mine = {},
-			foe = {},
-		},
-		Meshes
-	)
+	return setmetatable({
+		ready = {},
+		asked = {},
+		waiting = {},
+		jobs = {},
+		queue = {},
+		busy = 0,
+		dead = false,
+		mine = {},
+		foe = {},
+	}, Meshes)
 end
 
 -- Lets a frame pass when this one has had its share.
