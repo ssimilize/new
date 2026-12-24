@@ -2,7 +2,7 @@
 	Plush, client: the cords one sees and takes, the leash while one has one, and the flight when one turns small on it. What is true comes from the
 	server (global.Plush, session.Plush, Fact); my own cord moves in the same frame by the same rules (shared/Pull).
 
-	  Cord     one band with its pompom          Rides    kick and washing machine
+	  Cord     one band with its pompom          Rides    kick and washing machine          Wave     the giggle as a roll of quilt
 
 	API   Plush:Grab(id) / Plush:Let()           Plush:Has() -> id | nil
 ]]
@@ -12,9 +12,11 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage.Systems.Plush
 local Bin = require(ReplicatedStorage.Packages.Bin)
 local Config = require(Shared.Config)
+local Giggle = require(Shared.Giggle)
 local Pull = require(Shared.Pull)
 local Cord = require(script.Cord)
 local Rides = require(script.Rides)
+local Wave = require(script.Wave)
 
 local Plush = { Name = "Plush", Dependencies = { "Big", "Land", "Mount", "Hud" } }
 
@@ -36,6 +38,8 @@ local offer: any = nil -- { id, stop }
 local ride: any = nil
 local duck: any = nil -- { id, body, at }
 local dark = false
+local wave: any = nil
+local last = 0 -- when the wave was looked at last
 local wait = 0
 local walking: boolean? = nil
 local TUG = {
@@ -397,9 +401,26 @@ local function clear()
 		cord:Destroy()
 		drawn[id] = nil
 	end
+	wave:Destroy()
 	if dark then
 		dark = false
 		ctx:Get("Land"):Ask()
+	end
+end
+
+-- The wave goes through under me: a small one is thrown up and taken along.
+local function laugh(at: Vector3, size: number, now: number)
+	local Land, Mount = ctx:Get("Land"), ctx:Get("Mount")
+	local began = ctx.Store:Get("global.Plush.giggle") or 0
+	wave:Step(began, now, at, function(x, z)
+		return Land:Floor(x, z)
+	end)
+	local x, z = at.X - Config.LAND.x, at.Z - Config.LAND.z
+	local up, along = Giggle.throws(began, last, now, x, z, size)
+	last = now
+	if up and along and not mine and not ride and not Mount:Busy() and at.Y < Land:Floor(at.X, at.Z) + 9 then
+		Mount:Fling(up, -along, 0)
+		ctx.Stage.Sound:Play("bounce", { at = at })
 	end
 end
 
@@ -424,6 +445,7 @@ local function step(dt: number)
 		end
 		return
 	end
+	laugh(at, size, now)
 	if mine then
 		pull(dt, at, size)
 	end
@@ -445,6 +467,15 @@ function Plush.Init(context)
 	mine, offer, ride, duck, walking, dark, wait = nil, nil, nil, nil, nil, false, 0
 	table.clear(drawn)
 	table.clear(places)
+	wave, last = Wave.new(ctx), 0
+	ctx:Get("Land"):RegisterTop("giggle", function(x, z)
+		local began, now = ctx.Store:Get("global.Plush.giggle") or 0, ctx:Now()
+		if now - began > Config.GIGGLE.seconds then
+			return nil
+		end
+		local up = Giggle.lift(began, now, x - Config.LAND.x, z - Config.LAND.z)
+		return if up > 0.05 then ctx:Get("Land"):Floor(x, z) + up else nil
+	end)
 	ctx.Net:On("Fact", fact)
 	ctx.Cue:Subscribe("Big.Sized", sized)
 	local bin = Bin.new()

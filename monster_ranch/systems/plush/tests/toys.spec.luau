@@ -34,6 +34,44 @@ return function(t)
 		end)
 	end)
 
+	describe("Giggle", function()
+		local Giggle, G = t.Shared("Plush", "Giggle"), t.Shared("Plush", "Config").GIGGLE
+		it("runs once from feet to pillow, six studs high, and is nowhere before and after", function()
+			local top, last = 0, math.huge
+			for i = 0, 60 do
+				local crest = Giggle.crest(100, 100 + i / 10)
+				expect(crest <= last).toBe(true)
+				last = crest
+				top = math.max(top, Giggle.lift(100, 100 + i / 10, crest, 0))
+			end
+			expect(math.abs(top - G.high) < 0.01).toBe(true)
+			for x = -650, 650, 50 do
+				expect(Giggle.lift(100, 99.9, x, 0)).toBe(0)
+				expect(Giggle.lift(100, 106.1, x, 0)).toBe(0)
+				expect(Giggle.lift(100, 103, x, 640)).toBe(0) -- the seam lies still
+			end
+		end)
+
+		it("has no step in it anywhere: nobody stumbles over a laugh", function()
+			for i = 0, 60 do
+				for x = -600, 600, 4 do
+					local a = Giggle.lift(0, i / 10, x, 40)
+					expect(math.abs(Giggle.lift(0, i / 10, x + 1, 40) - a) < 0.45).toBe(true)
+				end
+			end
+		end)
+
+		it("throws a kitten and a horse once, and sways under a house", function()
+			for size = 0, 3 do
+				local n = 0
+				for i = 0, 7 * 60 do
+					n += if Giggle.throws(0, i / 60, (i + 1) / 60, 0, 0, size) then 1 else 0
+				end
+				expect(n).toBe(if size < 2 then 1 else 0)
+			end
+		end)
+	end)
+
 	describe("Wash", function()
 		it("lets in who comes in time, one hill, nobody twice", function()
 			local wash = Wash.new(100)

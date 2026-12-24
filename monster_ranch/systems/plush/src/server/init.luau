@@ -16,6 +16,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Systems.Plush
 local Config = require(Shared.Config)
+local Giggle = require(Shared.Giggle)
 local Kick = require(Shared.Kick)
 local Print = require(Shared.Print)
 local Pull = require(Shared.Pull)
@@ -361,6 +362,7 @@ local function toe(player: any, me: any)
 	if what == "curl" then
 		tell({ what = "curl", user = player.UserId })
 	elseif what == "kick" and Mount:Take(player, "kick") then
+		global("giggle", ctx:Exact())
 		local at, kick = Mount:Where(player), Kick.of(mine)
 		has(player, "kick")
 		kicks[player] = { size = mine, lands = ctx:Exact() + kick.seconds }
@@ -538,6 +540,15 @@ function Plush.Init(context)
 	local state = ctx:Global()
 	state.cords, state.wash, state.tug = {}, false, shown
 	state.turns, state.night, state.lit, state.sock, state.giggle = 0, 0, 0, 0, ctx:Exact()
+
+	Land:RegisterTop("giggle", function(x, z)
+		local began = ctx:Global().giggle
+		if ctx:Exact() - began > Config.GIGGLE.seconds then
+			return nil
+		end
+		local up = Giggle.lift(began, ctx:Exact(), x - Config.LAND.x, z - Config.LAND.z)
+		return if up > 0.05 then Land:Floor(x, z) + up else nil
+	end)
 
 	ctx.Net:Handle("Grab", grab)
 	ctx.Net:Handle("Let", function(player)

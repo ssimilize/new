@@ -50,6 +50,7 @@ return function(t)
 					Height = function()
 						return 24
 					end,
+					RegisterTop = function() end,
 				},
 			},
 		})

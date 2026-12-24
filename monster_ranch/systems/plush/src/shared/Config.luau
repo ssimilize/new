@@ -101,6 +101,17 @@ Config.TOE = {
 	},
 }
 
+-- One wave through the quilt, from her feet to her pillow.
+Config.GIGGLE = {
+	from = 520,
+	to = -470,
+	side = 560,
+	seconds = 6,
+	high = 6,
+	wide = 70,
+	throws = { { 58, 60 }, { 44, 46 } }, -- up and along, for a kitten and a horse
+}
+
 -- The bath: seven rounds. Out at the back.
 Config.WASH = {
 	door = 8, -- seconds it stands open
