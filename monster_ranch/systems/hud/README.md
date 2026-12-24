@@ -1,6 +1,93 @@
-# Hud
+# Hud: the screen is sewn from the world's cloth
 
-The edge of the screen, the one prompt and the marks.
+![The screen](docs/screen.jpg)
 
-Contract, cheat and budget: `design/wild/CONTRACTS.md`, section hud. Messages: `src/shared/Contract.luau`. State and API: the headers of
-`src/server/init.luau` and `src/client/init.luau`. What the player sees and the rules with their numbers: the lane writes them here.
+Nearly nothing stands on the glass, and what does is a piece of the land you are in. Nobody draws a second style: everything on the
+screen comes from `local Kit = ctx:Get("Hud").Kit`. If a part is missing, say so (`yard msg`, lane hud); do not build one.
+
+**What means what, everywhere.** Chalk = not yet. Thread = done, yours. A golden bead = a light. A pin = a place. A button = press.
+A woven label = words. A patch = a surface. A ribbon at the upper right = close, always there, always the same movement.
+
+**Not on our screen:** glossy panels, currency bars, red dots, rows of round icons, white text with an outline on the world.
+
+## The parts
+
+![Buttons](docs/buttons.jpg) ![Words](docs/words.jpg)
+
+```lua
+Kit.Button({ Icon = "egg", Do = fn })                                  -- soft: one of several
+Kit.Button({ Icon = "heart", Tone = "main", Wants = true, Do = fn })   -- the one thing to do now; it breathes
+Kit.Button({ Icon = "bolt", Off = function() return left() > 0 end, Fill = charge, Do = fn })   -- a thread is sewn around it, 0 to 1
+Kit.Button({ Text = Text.Feed, Icon = "bowl", Width = 150, Do = fn })
+Kit.Label({ Text = Text.Meadow })            Kit.Label({ Text = "3 / 8", Raw = true, Icon = "egg" })
+Kit.Letters({ Text = Text.Album, Tall = 22, Align = "left", Position = ... })   -- Position is the middle of its left side
+Kit.Text({ Text = Text.Sleeps, Style = "body", Align = "left" })                -- "small" 16, "body" 19, "head" 24
+Kit.Thread({ Value = share, Width = 130 })   Kit.Ring({ Value = share, Size = 64 })
+```
+
+![Monsters](docs/monsters.jpg) ![Small things](docs/small.jpg)
+
+```lua
+Kit.Outline({ Line = "cometkit", Form = size + 1, Size = 48, State = "now" })   -- "now" "can" "no" "chalk"
+Kit.Outline({ ..., Loop = Color3.fromRGB(255, 200, 60) })   -- stands on the world itself: gets an edge of felt, and "now" the golden seam
+Kit.Picture({ Line = "bubblin", Form = 3, Size = 100 })     -- alive, in a hoop: a few on a page, never a grid; Still = true is felt
+Kit.Bead({ Size = 16, Free = true })   Kit.Pin({ Size = 50 })   Kit.Line({ From = a, To = b, Bend = 10, Sewn = true })
+Kit.Icon("feather", { Size = 44, On = "page", Chalk = false })          -- names: core/client/UI/Pictures.luau
+Kit.Patch({ Size = ..., Tone = "page", Children = {} })   Kit.Pennant({ Width = 56, Height = 66 })   Kit.Quilt({ Size = 50 })
+```
+
+`On` is the tone of what lies **below** ("page", "bit", "main", "soft", "tag"): the kit then picks a colour that can be read there.
+Every option may be a `Live` value or a function that reads one. `Position`, `AnchorPoint`, `ZIndex`, `LayoutOrder`, `Visible`,
+`Rotation` and `Name` work as on any instance.
+
+## A page
+
+`systems/<id>/src/client/Screens/Name.luau`, and `Screens = { "Name" }` in your client module:
+
+```lua
+return {
+	Build = function(ctx)
+		local Kit = ctx:Get("Hud").Kit
+		return Kit.Page({
+			Title = Text.Bag,
+			Width = 480, Height = 270,             -- never larger than 540 x 300: that fits 568 x 320
+			Close = function() ctx.Router:Close("Name") end,
+			Children = { ... },                    -- inside the seam; the origin is below the title
+		})
+	end,
+}
+```
+
+The page steps in, hides the ladder and the team and gives them back; Escape, B and the ribbon close it. Nothing else to do.
+
+## A place on the glass
+
+```lua
+local remove = Hud:Put("power", function(info) return Kit.Button({ ... }) end)      -- ladder power lights team map ring toast
+local stop = Hud:Offer("nest_1", { icon = "egg", x = x, z = z, up = 3, reach = 12, fn = open })   -- the one prompt: E, Y or a finger
+local gone = Hud:Mark("friend", { icon = "heart", x = x, z = z })                   -- a pin in the world and on the map; three at most
+Hud:Toast({ Text = Text.NewLand, Icon = "flag" })      Hud:Quiet("film", true)      -- "fight" and "film" have their own rules
+```
+
+`info.mirror`: the thumb is on the left. `info.centre`: the middle of its bow, from its corner. More: the header of
+`src/client/init.luau`. A new place is a row in `src/client/Places.luau`: ask, I decide, and I may say no.
+
+## Rules that a picture does not show
+
+- A finger needs 44 points; the kit's buttons have them even when they look smaller. Words are 15 points or more.
+- Every word in English, Spanish and Portuguese in your `src/shared/Text.luau`. Long names are sewn smaller, never cut.
+- Do not colour things yourself. The nine stuffs (ink, jelly, clay, plush, foil, paint, film, fluff, moon) change with the land.
+- 250 gui objects on the glass while one plays, 400 with a page. A grid shows `Outline`, not `Picture`.
+- Never put a `Kit.Ring` or a scrolling part inside something that turns: the engine does not clip in a turned frame.
+
+![The nine stuffs](docs/nine.jpg)
+
+## See it in ten seconds
+
+`python labs/hud/dry.py <scene>` draws `systems/hud/preview/<scene>.scene.luau` in a copy of the game that has only the interface
+(no waiting in the queue); `--size 568x320`, `--test` runs the specs. `labs/hud/over.py 568x320` lays the play screen over real pictures of the
+world, `labs/hud/readme.py` makes the pictures of this page, `labs/hud/outlines.py <line>` cuts the felt of a new monster.
+
+How it is made: `Kit/Stuffs` (nine rows of colour, weave, edge, seam), `Shape` (how far is the edge), `Painter` (stuffing, seam, shadow, once
+into an EditableImage), `Loom` (one picture for all who want the same; 2.5 ms a frame; forgets what nobody holds). Without EditableImage the
+parts are plain colours and text and still work.

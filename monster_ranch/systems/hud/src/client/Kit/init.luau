@@ -6,12 +6,14 @@
 	                               pin = a place     button = press         woven label = words
 
 	  Kit.Patch{ Tone = "page"|"bit", Round, Seed, Stuff, Children } cloth to put things on; fills any Size. Stuff = always this one
-	  Kit.Button{ Icon | Form | Text, Size = 56 | Width, Tone = "main"|"soft"|"no", Do, Off, Wants, New, Down, Up }
+	  Kit.Button{ Icon | Form | Text, Size = 56 | Width, Tone = "main"|"soft"|"no", Do, Off, Wants, New, Down, Up,
+	              Fill = 0 to 1 }  off: grey, still answers with a shake (Off = a text says why). Fill: a thread sewn around it
 	  Kit.Label{ Text, Tall, Icon }                                  a woven label over the world, as long as its words
 	  Kit.Letters{ Text, Tall, On }                                  sewn capitals: a title, a number
 	  Kit.Text{ Text, Style = "body"|"small"|"head", On }            words to read, on cloth
 	  Kit.Icon(name, { Size, On, Chalk })                            a drawing of UI.Icons, cut from felt
 	  Kit.Thread{ Value = 0 to 1, Width }                            progress: a seam that is being sewn
+	  Kit.Ring{ Value = 0 to 1, Size }                               the same, once around something round
 	  Kit.Outline{ Line, Form, Size, State = "now"|"can"|"no"|"chalk", Loop = colour }   a monster, cut from felt
 	  Kit.Picture{ Line, Form, Size, Act, ... }                      a living critter in an embroidery hoop
 	  Kit.Ladder{ Line, Size, Cap, Free, Tap }                       four sizes and the lights (Ladder.luau); big has it
@@ -509,6 +511,7 @@ end
 
 -- State: "now" in full colour, "can" the same a little calmer, "no" in the shade, "chalk" only drawn.
 -- loop = a colour: a loop of thread around it while it is "now".
+local GOLD = Color3.fromRGB(255, 200, 60)
 local RIM = 4.6 -- points of felt around a figure that stands on the world and not on a patch
 
 local function felt(
@@ -853,6 +856,62 @@ function Kit.Line(props: any): any
 	})
 end
 
+--[[
+	A seam that is sewn once around something round, from the top: how much of a breath is back. One picture, and the part
+	not sewn yet hidden in two halves. Never inside something that turns: a turned frame does not clip.
+]]
+function Kit.Ring(props: any): any
+	local size = props.Size or 64
+	local function half(name: string, right: boolean): any
+		local art = cloth(function()
+			return "ring" .. size, function()
+				return Shape.disc(size)
+			end
+		end, function()
+			return { kind = "thread", tone = "page", inset = 0, pitch = 7, thread = GOLD }
+		end, { Name = "Seam" })
+		local turn = Make("UIGradient", {
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0),
+				NumberSequenceKeypoint.new(0.5, 0),
+				NumberSequenceKeypoint.new(0.501, 1),
+				NumberSequenceKeypoint.new(1, 1),
+			}),
+			Rotation = function()
+				local value = math.clamp(read(props.Value) or 0, 0, 1)
+				return if right then math.min(value, 0.5) * 360 else math.max(value, 0.5) * 360
+			end,
+			Parent = art,
+		})
+		assert(turn, "no gradient")
+		local wide = size / 2 + AIR
+		return Make("Frame", {
+			Name = name,
+			BackgroundTransparency = 1,
+			ClipsDescendants = true,
+			Position = UDim2.fromOffset(if right then size / 2 else -AIR, -AIR),
+			Size = UDim2.fromOffset(wide, size + AIR * 2),
+			Children = {
+				Make("Frame", {
+					BackgroundTransparency = 1,
+					Position = UDim2.fromOffset(if right then -size / 2 else AIR, AIR),
+					Size = UDim2.fromOffset(size, size),
+					Children = { art },
+				}),
+			},
+		})
+	end
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Ring",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(size, size),
+			Children = { half("Right", true), half("Left", false) },
+		})
+	)
+end
+
 -- ─── Buttons ─────────────────────────────────────────────────────────────────────────
 
 local hands: { [any]: (boolean) -> () } = {}
@@ -1096,7 +1155,19 @@ function Kit.Button(props: any): any
 				Text = "",
 				SelectionImageObject = chosen(),
 				On = on,
-				Children = { art },
+				Children = {
+					art,
+					props.Fill and Kit.Ring({
+						Size = high + 6,
+						Value = props.Fill,
+						AnchorPoint = CENTRE,
+						Position = MIDDLE,
+						ZIndex = 2,
+						Visible = function()
+							return (read(props.Fill) or 1) < 1
+						end,
+					}),
+				},
 			})
 		)
 		return root, art
@@ -1311,7 +1382,12 @@ end
 -- The quilt of all lands, small: nine scraps in one piece. colours[row * 3 + column + 1]
 function Kit.Quilt(props: any): any
 	local size = props.Size or 52
-	local colours = props.Colours
+	local colours = props.Colours or {}
+	if #colours == 0 then -- the nine lands themselves
+		for i, row in Stuffs.List do
+			colours[i] = row.main.base
+		end
+	end
 	return Make(
 		"Frame",
 		place(props, {

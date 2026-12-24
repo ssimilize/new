@@ -138,7 +138,7 @@ return function(ctx: any, Kit: any, tools: any): any
 							Name = "Key",
 							Text = if Env.Pad() and tools.pad() then "Y" else "E",
 							Raw = true,
-							Tall = 9,
+							Tall = 11,
 							AnchorPoint = V2(0.5, 0.5),
 							Position = UDim2.fromOffset(56, 44),
 							ZIndex = 4,

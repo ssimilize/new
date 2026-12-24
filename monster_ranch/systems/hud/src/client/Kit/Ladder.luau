@@ -168,7 +168,7 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any): any
 				Name = "More",
 				Text = "+" .. more,
 				Raw = true,
-				Tall = 9,
+				Tall = 11,
 				AnchorPoint = CENTRE,
 				Position = UDim2.fromOffset(at.X, at.Y - 6),
 				ZIndex = 5,
