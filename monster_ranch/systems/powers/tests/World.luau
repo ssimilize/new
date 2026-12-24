@@ -98,7 +98,7 @@ function World.new(t, options)
 	end
 	self.h = t.TestKernel.new({
 		systems = options.systems or { "big", "powers" },
-		stubs = { Land = Land, Mount = Mount, Friends = Friends, Bag = options.Bag },
+		stubs = { Land = Land, Mount = Mount, Friends = Friends, Bag = options.Bag, Clouds = options.Clouds },
 	})
 	self.Big, self.Mount = self.h:System("Big"), Mount
 	self.Big:RegisterKind("t", {

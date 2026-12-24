@@ -28,6 +28,6 @@ return function(T, Content)
 			"Leapt", -- flight: my own, in the frame of the throw
 			"Landed", -- { to, stars }
 		},
-		State = { session = true },
+		State = { session = true, profile = true },
 	}
 end

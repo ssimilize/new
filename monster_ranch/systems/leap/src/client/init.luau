@@ -130,7 +130,13 @@ function Leap:Go(row: any)
 		if not told and flight.id ~= 0 then
 			told = true
 			task.spawn(function()
-				ctx.Net:RequestOnce("Land", { flight = flight.id, stars = math.min(stars, 60) })
+				-- A line whose delay jumps may tell it a moment too early: then once more, and once more.
+				for _ = 1, 3 do
+					if ctx.Net:Request("Land", { flight = flight.id, stars = math.min(stars, 60) }) then
+						return
+					end
+					task.wait(1.1)
+				end
 			end)
 		end
 	end

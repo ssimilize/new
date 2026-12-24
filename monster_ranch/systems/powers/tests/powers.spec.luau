@@ -100,6 +100,19 @@ return function(t)
 			expect(next(w.h:Client(near).global.Powers.airs)).toBeNil()
 		end)
 
+		it("a hill's comet turns the sky golden, but never wipes away a weather somebody has made", function()
+			for _, busy in { false, true } do
+				local w = World.new(t, {
+					Clouds = {
+						Busy = function()
+							return if busy then 1 else nil
+						end,
+					},
+				})
+				w:Cast(w:Join({ line = "cometkit", size = 3, x = 0, z = 0 }), 0, 0)
+				expect(w.coat).toBe(if busy then "clear" else "golden")
+			end
+		end)
 		it("never hangs up more than sixteen, whatever people do", function()
 			local w = World.new(t, {})
 			local all = {}

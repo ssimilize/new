@@ -147,11 +147,15 @@ function Row:_mark(mark: any)
 	local last = self.links[mark.index - 1]
 	-- In a long row of small ones every fourth says it, else the words lie on each other; whoever is larger than the last one always does.
 	if size >= 2 or (mark.index - 1) % 4 == 0 or last and last.size < size then
-		stage.Fx:Pop(host.say(WORDS[size + 1]), tip + Vector3.new(0, studs * 0.25 + 1, 0), {
-			colour = COLOURS[size + 1],
-			size = ({ 0.8, 1, 1.7, 3 })[size + 1],
-			life = 0.7 + size * 0.25,
-		})
+		stage.Fx:Pop(
+			host.say(WORDS[size + 1]),
+			tip + Vector3.new(0, studs * (if size >= 2 then 0.5 else 0.25) + 1, 0),
+			{
+				colour = COLOURS[size + 1],
+				size = ({ 0.8, 1, 1.4, 2 })[size + 1],
+				life = 0.7 + size * 0.25,
+			}
+		)
 	end
 	if link.tink then
 		local heavy = host.piece(link.tink)

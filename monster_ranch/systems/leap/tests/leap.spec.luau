@@ -207,6 +207,23 @@ return function(t)
 		)
 
 		it(
+			"pays ten flights a day in full, and a tenth after them",
+			all(function()
+				local w, bag = world()
+				local p = w:Join({ line = "staticat", size = 1, x = 28, z = -590 })
+				for n = 1, 11 do
+					w.riders[p].x, w.riders[p].z = 28, -590
+					w.h:Advance(2)
+					local flight = w.h:Call(p, "Leap.Jump", { seam = "fluff_toon", off = 0 }).flight
+					w.h:Advance(9)
+					local got = w.h:Call(p, "Leap.Land", { flight = flight.id, stars = 60 }).stars
+					expect(got).toBe(if n > 10 then 6 else 60)
+				end
+				expect(bag.stars).toBe(606)
+			end)
+		)
+
+		it(
 			"needs the seesaw, and nobody who has her",
 			all(function()
 				local w = world()

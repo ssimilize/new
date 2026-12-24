@@ -2,6 +2,7 @@
 	Leap, server: who is thrown, how far, and what may be paid for it. The flight itself is Rules, the same numbers as on the client.
 
 	Session   now = false | Rules.Flight + { at }
+	Save      paid = { day, n }     flights paid on this game day; after FULL of them a tenth
 	Hears     nothing. Whoever leaves in the air is given back by Mount.
 
 	API
@@ -21,11 +22,18 @@ local Rules = require(ReplicatedStorage.Systems.Leap.Rules)
 
 local NEAR = 34 -- studs from the seesaw
 local FRIEND = 6
+local FULL, LATER = 10, 0.1 -- flights a game day that pay all their stars; after them this share
 local EARLY, LATE = 0.8, 6 -- seconds a client may be before the end; after the end the server lands her
 
 local Leap = {
 	Name = "Leap",
 	Dependencies = { "Big", "Mount", "Land", "Bag" },
+	Profile = {
+		Version = 1,
+		Default = function()
+			return { paid = { day = 0, n = 0 } }
+		end,
+	},
 }
 
 local ctx, Big, Mount, Land, Bag
@@ -84,6 +92,15 @@ local function finish(player: any, stars: number)
 	local ahead = Rules.heading(flight)
 	Mount:Put(player, flight.tx, flight.ty, flight.tz, "leap", math.atan2(-ahead.X, -ahead.Z))
 	Mount:Give(player, "leap")
+	if stars > 0 then
+		local save, day = ctx:Section(player).paid, math.floor(ctx:Now() / Lands.DAY)
+		if save.day ~= day then
+			save.day, save.n = day, 0
+		end
+		save.n += 1
+		ctx:Dirty(player, "paid")
+		stars = if save.n > FULL then math.ceil(stars * LATER) else stars
+	end
 	local paid = if stars > 0 then Bag:Add(player, "star", "all", stars, "leap") else 0
 	ctx.Bus:Publish("Landed", player, { to = flight.land, stars = paid })
 	return { stars = paid }

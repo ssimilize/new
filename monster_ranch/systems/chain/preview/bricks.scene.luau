@@ -108,7 +108,7 @@ return function(s)
 			at = stop
 			local eye = along and Chain:Film()
 			if eye then
-				s:Camera(CFrame.lookAt(eye.from, eye.to), 62) -- what the player sees
+				s:Camera(CFrame.lookAt(eye.seen or eye.from, eye.to), 62) -- what the player sees
 			end
 			s:Shot(string.format("%s %.2f s", name, stop))
 		end

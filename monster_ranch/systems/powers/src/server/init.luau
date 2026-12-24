@@ -27,6 +27,7 @@ local Rules = require(ReplicatedStorage.Systems.Powers.Rules)
 local Powers = {
 	Name = "Powers",
 	Dependencies = { "Big", "Mount", "Friends", "Land" },
+	OptionalDependencies = { "Clouds" },
 }
 
 local ctx, Big, Mount, Friends, Land
@@ -266,7 +267,9 @@ function cast(player: any, one: any)
 		end
 	end
 	ctx.Bus:Publish("Cast", player, told)
-	if one.size == 3 and Config.SKY[one.power] and Land.SetWeather then
+	-- A weather somebody has made with a cloud hangs until it is over (Clouds:Rain is its one door).
+	local Clouds = ctx:GetSystem("Clouds")
+	if one.size == 3 and Config.SKY[one.power] and Land.SetWeather and not (Clouds and Clouds:Busy(land)) then
 		Land:SetWeather(land, Config.SKY[one.power], Rules.hang(3, one.stuff))
 	end
 	if one.step >= Config.STEPS then

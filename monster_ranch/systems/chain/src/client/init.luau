@@ -25,6 +25,8 @@ local ctx: any, Home: any
 local rows: { [any]: any } = {} -- [yard] = Row
 local known: { [any]: boolean } = {} -- yards that tell me when something is played with
 local laughs: { any } = {}
+local LATER = 0.4 -- seconds: first the BOMM, then the laugh
+local WALL = 6 -- studs: what is lower the eye sees over
 local film: any = nil -- { row, eye, handle?, t } of my own row
 local acting = false -- a chain is playing with things itself just now
 local ROSE = Color3.fromRGB(255, 150, 190)
@@ -88,7 +90,20 @@ local function follow(yard: any, row: any, links: { any })
 	local root = character and character.PrimaryPart
 	local way, me =
 		stops[2].spot - stops[1].spot, if root then root.Position - stops[1].spot else Vector3.zero
-	local eye = Follow.new(stops, if way.X * me.Z - way.Z * me.X >= 0 then 1 else -1, ground)
+	local walls, falling = {}, {}
+	for _, link in links do
+		falling[link.slot] = true
+	end
+	for slot, piece in yard.pieces do
+		local spot = yard.want[slot]
+		if spot and not falling[slot] and Shared.falls(spot.recipe) then
+			local tall, wide, deep = Shared.shape(spot.recipe, yard:Drawn(slot))
+			if tall > WALL then
+				table.insert(walls, { at = piece.At, tall = tall, wide = wide, deep = deep })
+			end
+		end
+	end
+	local eye = Follow.new(stops, if way.X * me.Z - way.Z * me.X >= 0 then 1 else -1, ground, walls)
 	if eye then
 		film = { row = row, eye = eye, yard = yard }
 	end
@@ -189,12 +204,14 @@ local function laugh(one: any, dt: number): boolean
 		ctx.Stage.Ground:Jolt(at, strong)
 		ctx.Stage.Camera:Shake(0.35 * strong, at)
 		ctx.Stage.Sound:Play("giggle", { at = at, pitch = 0.35, volume = strong })
-		if not one.said then
+		if not one.said and one.t >= LATER then
 			one.said = true
+			local lens = workspace.CurrentCamera.CFrame
+			local side = lens.RightVector * (at - lens.Position).Magnitude * -0.28
 			ctx.Stage.Fx:Pop(
 				ctx.UI.Say("HA HA HA!"),
-				at + Vector3.new(0, 14, 0),
-				{ colour = ROSE, size = 3, life = 1.8 }
+				at + side + Vector3.new(0, 1, 0), -- it is the ground that laughs; what lies on it stays to be seen
+				{ colour = ROSE, size = 1.3, life = 1.6 }
 			)
 		end
 	end
