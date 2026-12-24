@@ -3,7 +3,7 @@
 --[[
 	Finish: the end of a shape.
 
-	  Fit()       the plain parts as measured: [index] = { kind, x, y, z, sx, sy, sz, r, colour, volume }. A part whose
+	  Fit()       the plain parts as measured: [index] = { kind, x, y, z, sx, sy, sz, r, colour, volume, area }. A part whose
 	              triangles are all gone is missing. r = its axes in columns; a rod stands along its y
 	  Problems()  what is wrong with the triangles: { flat, open, twice, inside }, each a count (0 = good)
 	              flat    triangles without area        open    edges with one triangle only
@@ -96,6 +96,7 @@ return function(Shape: Any)
 					r = r,
 					colour = Shape.Colour.rgb(red[p] / w, green[p] / w, blue[p] / w),
 					volume = sx * sy * sz,
+					area = area[p] / 2, -- of its triangles
 				}
 			end
 		end

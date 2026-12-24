@@ -132,6 +132,17 @@ local function kitchen(entry: Any): Any
 	}
 end
 
+-- A big body that stands and is mostly air: an arch, the frame of a picture. The box around it is a wall that hides whatever is
+-- behind it (the rainbow over the gate did, until it was baked), so the plain version goes without it.
+local function airy(part: Any): boolean
+	local x, y, z = part.sx, part.sy, part.sz
+	local thin = math.min(x, y, z)
+	return part.kind == "box"
+		and y > thin
+		and x + y + z - thin - math.max(x, y, z) >= 8
+		and part.area < 0.42 * 2 * (x * y + y * z + x * z)
+end
+
 function Recipes.compute(entry: Any): Any
 	local pieces = entry.make(kitchen(entry))
 	if type(pieces) == "table" and pieces.shape then
@@ -142,12 +153,12 @@ function Recipes.compute(entry: Any): Any
 	end
 	local out =
 		{ name = entry.name, landmark = entry.landmark, pieces = {}, plain = {}, triangles = 0, bad = {} }
-	local plain = {}
+	local plain, walls = {}, {}
 	for _, one in pieces :: { Any } do
 		for _, part in one.shape:Fit() do
 			-- Thinner than this is a detail nobody misses.
 			if math.min(part.sx, part.sy, part.sz) > 0.02 then
-				table.insert(plain, {
+				table.insert(if airy(part) then walls else plain, {
 					kind = part.kind,
 					position = { part.x, part.y, part.z },
 					size = { part.sx, part.sy, part.sz },
@@ -175,6 +186,9 @@ function Recipes.compute(entry: Any): Any
 			problems = nil,
 			shape = one.shape,
 		})
+	end
+	if #plain == 0 then -- nothing else is there: better a wall than nothing
+		plain = walls
 	end
 	table.sort(plain, function(a, b)
 		return a.volume > b.volume

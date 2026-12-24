@@ -206,5 +206,40 @@ return function(t)
 			expect(#result.plain).toBeAtMost(Recipes.PLAIN)
 			expect(#result.plain).toBeGreaterThan(3)
 		end)
+
+		it("show no wall where an arch will stand, unless there is nothing else", function()
+			local function arch(feet: boolean): any
+				return compute(function(make)
+					local bow = make.Shape.new()
+					local owner, rows = bow:Part("box"), {}
+					for k = 0, 16 do
+						local a = math.pi * k / 16
+						local x, y = math.cos(a), math.sin(a)
+						rows[k] = {
+							bow:Vertex(x * 17, y * 17, 0.8),
+							bow:Vertex(x * 13, y * 13, 0.8),
+							bow:Vertex(x * 13, y * 13, -0.8),
+							bow:Vertex(x * 17, y * 17, -0.8),
+						}
+					end
+					for k = 1, 16 do
+						local low, high = rows[k - 1], rows[k]
+						for i = 1, 4 do
+							local n = i % 4 + 1
+							bow:Quad(low[i], high[i], high[n], low[n], 0xF05050, 0.5, owner)
+						end
+					end
+					if feet then
+						bow:Add(make.Shape.ball(3, 6):Paint(0xFFFFFF), 15, 1, 0)
+						bow:Add(make.Shape.ball(3, 6):Paint(0xFFFFFF), -15, 1, 0)
+					end
+					return { make.Craft.piece(bow, "SmoothPlastic") }
+				end)
+			end
+			local gate = arch(true)
+			expect(#gate.plain).toBe(2)
+			expect(gate.plain[1].kind).toBe("ball")
+			expect(#arch(false).plain).toBe(1)
+		end)
 	end)
 end
