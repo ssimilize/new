@@ -122,6 +122,12 @@ function Inside:_open(slot: string, piece: any)
 		),
 		ctx.World.Kit:Put("toon/home_floor_" .. shape, frame, { parent = yard.folder, scale = scale }),
 	}
+	if thing.id == "made_cake" then
+		table.insert(
+			self.kit,
+			ctx.World.Kit:Put("toon/home_stairs_eaten", frame, { parent = yard.folder, scale = scale })
+		)
+	end
 	local lamp = Instance.new("Part")
 	lamp.Name = "HomeRoomLamp"
 	lamp.Shape = Enum.PartType.Ball

@@ -280,6 +280,40 @@ Kit["toon/home_rope"] = function(make)
 	return toon(make, out, nil, { line = 0.06 })
 end
 
+-- In the cake: a staircase of wafers along the wall, and somebody has eaten the middle of it. What they lost lies below.
+Kit["toon/home_stairs_eaten"] = function(make)
+	local Shape = make.Shape
+	local out = Shape.new()
+	local function on(deg: number, r: number): (number, number)
+		return math.sin(math.rad(deg)) * r, math.cos(math.rad(deg)) * r
+	end
+	for i = 0, 9 do
+		local deg, high = 262 - i * 17, 1.2 + i * 1.15
+		if i ~= 5 and i ~= 6 then
+			local bitten = i == 4 or i == 7
+			local step = Shape.box(
+				V(if bitten then 1.5 else 2.7, 0.45, 1.7),
+				{ round = 0.1, steps = 1, colour = 0xE0A256 }
+			)
+			step:Add(Shape.box(V(if bitten then 1.4 else 2.6, 0.18, 1.6), { colour = 0xFFF1D6 }), 0, 0.3, 0)
+			local x, z = on(deg + (if i == 4 then 3.4 elseif i == 7 then -3.4 else 0), 9.1)
+			out:Add(step:Turn(0, deg, 0), x, high, z)
+		end
+	end
+	for i, crumb in
+		{ { 178, 7.4, 0.5 }, { 170, 8.4, 0.34 }, { 187, 8.6, 0.42 }, { 164, 7.2, 0.26 }, { 181, 6.1, 0.24 } }
+	do
+		local x, z = on(crumb[1], crumb[2])
+		out:Add(
+			Shape.box(V(crumb[3] * 2, crumb[3], crumb[3] * 1.5), { colour = 0xE0A256 }):Turn(0, i * 50, 0),
+			x,
+			crumb[3] / 2,
+			z
+		)
+	end
+	return { make.Craft.piece(out, "SmoothPlastic") }
+end
+
 Kit["toon/home_arch"] = function(make)
 	local Shape = make.Shape
 	local out = Bits.arch(Shape, 4.4, 5, 0.5, GOLD)

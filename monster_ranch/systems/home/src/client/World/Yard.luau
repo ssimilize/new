@@ -557,6 +557,19 @@ function Yard:Has(at: Vector3): boolean
 end
 
 -- What a finger finds: the same slider as out there (big). The lights are those of the home.
+-- What one can live in and has made oneself becomes a house with one tap, as soon as the lights of the home reach.
+local LIVED = { made_cake = true, made_pumpkin = true }
+function Yard:_blow(slot: string, thing: any): boolean
+	local spot, system = self.want[slot], self.ctx:Get("Big")
+	if not self.own or not LIVED[spot.recipe] or spot.size >= 2 or spot.on or not system then
+		return false
+	elseif (self.ctx.Store:Get("session.Home.free") or 0) < Rules.need(thing.natural, spot.size, 2) then
+		return false
+	end
+	system:Wish(Rules.key(self.user, slot), 2)
+	return true
+end
+
 function Yard:Touchable(slot: string): any
 	local spot, piece = self.want[slot], self.pieces[slot]
 	local thing = spot and Things.get(spot.recipe)
@@ -588,7 +601,9 @@ function Yard:Touchable(slot: string): any
 		}
 		-- A tap plays with it, from afar as well: then it plays alone.
 		found.tap = function()
-			if not piece.gone and piece.busy <= piece.clock then
+			if self:_blow(slot, thing) then
+				return
+			elseif not piece.gone and piece.busy <= piece.clock then
 				self:Act(slot)
 			end
 		end
