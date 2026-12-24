@@ -1,11 +1,10 @@
-# Lane stuff: running note
+# Lane stuff: nine materials on every monster (24 Dec 2026, 11:05)
 
-Nine materials on every monster, thing and bath. Written 24 Dec 2026, 15:45Z. Page: `design/wild/lanes/stuff.md`, how to use it: `core/client/Critters/README.md`, "What she is made of".
-
-- Code written, NOT yet seen in Studio: `Critters.New{ stuff }`, `critter:Stuff`, `critter:Bathe`, `Critters.Portrait{ stuff }`, `Preload(line, form, stuff)`. Everything in `core/client/Critters/Stuffs/`: `Form` + `Recipes` (made from `labs/stuffs`), `Manner` (how it moves), `Bath`, `Bands`.
-- A body of a stuff is one template in `Meshes`, shared, worn instead of the plain one. A line born in the stuff (Staticat = ink, Jellow = jelly) keeps its hand-made body.
-- Order: picture, coat's colours, stuff, coat's light, Big's gold. Steps and landings play lane sound's `step` / `drop` with `stuff`.
-- Things: `World.Kit:Put("toon/barn@jelly")` makes any recipe of the kit in another stuff (`Craft.as`).
-- Specs: `CrittersStuffs`, `Kit`. Pictures: scenes `critters_stuffs`, `critters_bath`. Studio sheets: `labs/stuffsheet/build.py`.
-- Open: the lab (`labs/stuffs`) is still an agent's of the lead; when it commits, its recipes move here for good. Mudpuff has only its old mesh and therefore no stuff yet.
-- Next: nine cats in Studio near and at thirty metres by day and night, then the sheets of all families.
+- Written, not green yet, not seen in Studio: `Critters.New{ stuff }`, `critter:Stuff`, `:Bathe` (one second, from the feet up), `:Poke`; how each stuff moves (`Stuffs/Manner`). How to use it: `core/client/Critters/README.md`, "What she is made of".
+- Not committed yet: it goes in together with lane engine's lines in Meshes, Critter and init, when the specs are green. The specs wait in the line (`CrittersStuffs`, `CrittersLeak`, `CrittersPuppet`, `Critters`, `Kit` and nine more, one run). Safety copy: shared notes, folder `stuff`.
+- Found by reading: who asked for a body and left was kept until that body was built (the 173 KB of `CrittersLeak`); a bath cut short still had its slices made. Both mended, to be shown by that run.
+- Things in another stuff: `Kit:Put("toon/barn@jelly", ...)`. Nine baths as things: `systems/land/src/shared/Kit/baths.luau` (`<land>/bath`), with lane land's yes. Both unseen.
+- Recipes come from `labs/stuffs` (the lead's agent, not committed); my mends: clay with thumb prints one sees from afar, fluff as fine hair and not as leaves. Unseen.
+- A line that was born in a stuff keeps its hand-made body (ink, jelly, clay, plush, foil, paint, film, fluff). Mudpuff has only its old mesh and therefore no stuff yet.
+- Sheets for judging: `labs/stuffsheet/build.py` (a Studio of its own), how to judge: `JUDGE.md` there.
+- Next: the specs; then Studio after lane land: nine cats near and at thirty metres by day and night; then the sheets of all families.
