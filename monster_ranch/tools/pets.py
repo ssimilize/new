@@ -71,6 +71,7 @@ import lines  # noqa: E402
 FAR = {"body": 0.24, "wings": 0.24, "volt": 0.4, "cloud": 0.24, "swirl": 0.4, "halo": 0.5, "sac": 0.5}  # triangles of the light copy that stay
 FAR_FACE = ("head", "irisL", "irisR", "browL", "browR", "openL", "openR", "shutL", "shutR", "mSmile", "mOpen")  # the drawings a far copy has
 FAR_NOT = {"burr"}
+MESH = 19_900  # triangles of all that bends together
 
 
 # ---- numbers ---------------------------------------------------------------------------------------------------
@@ -390,15 +391,34 @@ def thin(m, keep, over):
     if os.path.exists(file):
         with np.load(file) as z:
             return {k: z[k] for k in z.files}
-    ink = int(m["ink"])
-    whole = len(m["F"]) in (ink, 2 * ink)  # a mesh whose ink is not the same net again cannot be thinned
-    out = thinner.thin(m, keep if whole else 1, over)[0]
+    out = thinner.thin(m, keep, over)[0]
     os.makedirs(KEPT, exist_ok=True)
     np.savez(f"{file[:-4]}-{os.getpid()}.npz", **out)
     os.replace(f"{file[:-4]}-{os.getpid()}.npz", file)
-    if not whole:
-        print("not thinned, its ink is a net of its own:", len(m["F"]), "triangles")
     return out
+
+
+def fit(name, rig, d):
+    """The near copy, no heavier than one mesh may be. All that bends is one EditableMesh in the game (Critters/Shapes.luau); over 20,000 triangles the engine makes none, and she would
+    wear her far copy for ever. The drawings of the face stay as they are; the rest gives what is missing, each part the same share."""
+    bends = [p for p in rig["parts"] if p not in RIGID and p != "volt"]
+    count = lambda: sum(len(d[f"{p}_F"]) for p in bends)  # noqa: E731
+    had = count()
+    for _ in range(4):
+        gives = [p for p in bends if p != "face" and len(d[f"{p}_F"]) > 400]
+        over = count() - MESH
+        if over <= 0:
+            break
+        keep = 1 - (over + 40) / sum(len(d[f"{p}_F"]) for p in gives)
+        d = dict(d)
+        for p in gives:
+            m = {k: d[f"{p}_{k}"] for k in ("P", "N", "UV", "F", "B", "W", "image", "ink")}
+            out = thin(m, keep, d["face_P"] if p == "body" else None)
+            d.update({f"{p}_{k}": out[k] for k in ("P", "N", "UV", "F", "B", "W", "ink")})  # its picture stays as large as it was
+    if count() < had:
+        print(f"{name}: {had} triangles are too many for one mesh, {count()} are packed. Lighter drawings in the workshop save her shape (face: {len(d['face_F'])})")
+    assert count() <= MESH, f"{name}: {count()} triangles in one mesh, the engine takes 20,000"
+    return d
 
 
 def far_of(rig, d):
@@ -429,6 +449,8 @@ def pack_form(job):
     rig, d = rig_of(name)
     if far:
         rig, d = far_of(rig, d)
+    else:
+        d = fit(name, rig, d)
     raw = b"".join([bytes([len(rig["parts"])]), *(pack_part(d, p, MOST[far]) for p in rig["parts"])])
     return rig, len(raw), squeeze(raw)
 

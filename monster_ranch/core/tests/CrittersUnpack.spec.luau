@@ -18,14 +18,15 @@ return function(t)
 						table.insert(copies[stem], piece)
 					end
 				end
-				for _, pieces in copies do
-					local rests = 0
+				for stem, pieces in copies do
+					local rests, skin = 0, 0
 					for _, part in
 						Unpack.parts(Unpack.open(pieces), function()
 							rests += 1
 						end)
 					do
 						expect(#part.faces).toBe(part.triangles)
+						skin += if part.rigid or part.name == "volt" then 0 else part.triangles
 						local corners = #part.places
 						for i = 1, #part.faces, 97 do
 							for _, v in part.faces[i] do
@@ -44,9 +45,12 @@ return function(t)
 							end
 						end
 						expect(buffer.len(part.pixels)).toBe(part.width * part.width * 4)
-						expect(part.high.Y <= 1.7 and part.low.Y >= -0.3).toBe(true)
+						expect(part.high.Y <= 2 and part.low.Y >= -0.3).toBe(true) -- a sun over the ears counts
 					end
 					expect(rests > 40).toBe(true)
+					-- All that bends is one mesh, and the engine makes none with more: she would never leave her light copy.
+					local said = string.format("%s/%s: %d triangles in one mesh", line.Name, stem, skin)
+					expect({ skin <= 20000, said }).toEqual({ true, said })
 				end
 			end
 		end)
