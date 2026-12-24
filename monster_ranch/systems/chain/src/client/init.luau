@@ -8,6 +8,7 @@
 	API
 	  Chain:Laugh(user, seconds)       the one underneath laughs: every body hops, the ground heaves (home, walk)
 	  Chain:Playing(user) -> boolean
+	My own row is filmed from beside its falling edge (Follow), as soon as I let go of the stick; walking or looking around ends that.
 ]]
 
 local Players = game:GetService("Players")
@@ -15,6 +16,7 @@ local replicated = game:GetService("ReplicatedStorage")
 local Shared = require(replicated.Systems.Chain.Chain)
 
 local Brick = require(script.Brick)
+local Follow = require(script.Follow)
 local Row = require(script.Row)
 
 local Chain = { Name = "Chain", Dependencies = { "Home" } }
@@ -23,6 +25,7 @@ local ctx: any, Home: any
 local rows: { [any]: any } = {} -- [yard] = Row
 local known: { [any]: boolean } = {} -- yards that tell me when something is played with
 local laughs: { any } = {}
+local film: any = nil -- { row, eye, handle?, t } of my own row
 local acting = false -- a chain is playing with things itself just now
 local ROSE = Color3.fromRGB(255, 150, 190)
 
@@ -51,6 +54,78 @@ local function begin(yard: any, slot: string, links: { any }, sum: any, first: s
 	return row
 end
 
+local function ground(x: number, z: number): number
+	local Land = ctx:Get("Land")
+	return if Land then Land:Height(x, z) else 0
+end
+
+local function cut()
+	if film then
+		if film.handle then
+			film.handle:Release(0.8)
+		end
+		film = nil
+	end
+end
+
+local function follow(yard: any, row: any, links: { any })
+	cut()
+	if not Follow.wants(links) then
+		return
+	end
+	local stops = {}
+	for _, link in links do
+		local piece = yard.pieces[link.slot]
+		if piece and link.verb == "fall" and not link.base then
+			table.insert(stops, { at = link.at, spot = piece.At.Position, tall = link.tall })
+		end
+	end
+	if #stops < 2 then
+		return
+	end
+	-- On the side I stand on, so that the picture does not jump over the row.
+	local character = ctx.Player.Character
+	local root = character and character.PrimaryPart
+	local way, me =
+		stops[2].spot - stops[1].spot, if root then root.Position - stops[1].spot else Vector3.zero
+	local eye = Follow.new(stops, if way.X * me.Z - way.Z * me.X >= 0 then 1 else -1, ground)
+	if eye then
+		film = { row = row, eye = eye, yard = yard }
+	end
+end
+
+local function filming()
+	if not film then
+		return
+	end
+	local row = film.row
+	if rows[film.yard] ~= row or row.up then
+		return cut()
+	end
+	local character = ctx.Player.Character
+	local human = character and character:FindFirstChildOfClass("Humanoid")
+	local moves = human ~= nil and human.MoveDirection.Magnitude > 0.1
+	local Mount = ctx:Get("Mount")
+	local eye = Mount and Mount.Eye and Mount:Eye()
+	if film.handle then
+		if moves or eye and eye.free then
+			cut()
+		end
+	elseif not moves then
+		local taken = film
+		film.handle = ctx.Stage.Camera:Take({
+			name = "Chain",
+			priority = 5,
+			blend = 0.5,
+			step = function(dt)
+				return taken.eye:Step(taken.row.t, dt)
+			end,
+		})
+	elseif row.t > row.sum.seconds * 0.4 then
+		cut() -- she runs on: it is her picture
+	end
+end
+
 -- She walked into it, or tapped it: it has answered already. What it sets off starts now, and the server tells the others.
 local function touched(yard: any, piece: any, how: string)
 	local slot = piece.Slot
@@ -62,6 +137,7 @@ local function touched(yard: any, piece: any, how: string)
 		return
 	end
 	local row = begin(yard, slot, links, Shared.sum(yard.want, links), slot)
+	follow(yard, row, links)
 	task.spawn(function()
 		local ok = ctx.Net:Request("Tickle", { site = yard.site.id, slot = slot })
 		if not ok and rows[yard] == row then
@@ -87,6 +163,11 @@ end
 function Chain:Playing(user: number): boolean
 	local yard = Home:Yard(user)
 	return yard ~= nil and rows[yard] ~= nil
+end
+
+-- For specs and scenes: the eye that films my own row now.
+function Chain:Film(): any
+	return film and film.eye
 end
 
 function Chain:Laugh(user: number, seconds: number)
@@ -161,6 +242,8 @@ function Chain.Start()
 			end
 		end
 	end, { name = "Laugh" })
+	ctx:OnStep(filming, { name = "Follow" })
+	ctx.Bin:Add(cut)
 end
 
 return Chain

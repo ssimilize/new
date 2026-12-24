@@ -99,12 +99,17 @@ return function(s)
 	local function look(from, to, lens)
 		s:Camera(CFrame.lookAt(frame * from, frame * to), lens)
 	end
-	local function film(slot, name, stops)
+	local Chain = c.kernel:Get("Chain")
+	local function film(slot, name, stops, along)
 		Home:Yard():Act(slot)
 		local at = 0
 		for _, stop in stops do
 			s:Step(stop - at)
 			at = stop
+			local eye = along and Chain:Film()
+			if eye then
+				s:Camera(CFrame.lookAt(eye.from, eye.to), 62) -- what the player sees
+			end
 			s:Shot(string.format("%s %.2f s", name, stop))
 		end
 	end
@@ -115,8 +120,12 @@ return function(s)
 	film(slots[1], "near", { 0.12, 0.3, 0.6, 1.1, 2.6, 5.4 })
 	s:Step(3)
 	look(Vector3.new(-60, 60, 170), Vector3.new(0, 34, 0), 50)
-	film(slots[1], "all", { 0.4, 0.9, 1.4, 1.9, 2.4, 3.2, 4.8, 5.1, 6.5 })
+	film(slots[1], "all", { 0.9, 1.9, 3.2, 5.1 })
 	s:Step(3)
 	look(Vector3.new(-20, 40, 86), Vector3.new(-20, 0, 34), 50)
-	film(slots[5], "row", { 1, 3, 5, 7, 9.5, 10.5 })
+	film(slots[5], "row", { 1, 3, 5, 7 })
+	s:Step(5)
+	film(slots[5], "along the row", { 0.4, 1, 1.6, 2.2, 2.8, 3.4, 4 }, true)
+	s:Step(8)
+	film(slots[1], "along the four", { 0.3, 0.8, 1.3, 1.8, 2.4, 3 }, true)
 end

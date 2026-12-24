@@ -96,7 +96,7 @@ return function(t)
 			local c = t.ClientHarness.new(h, p, { clients = { "big", "bag", "home", "chain" } })
 			c:Advance(1, FRAME)
 			local Home, Chain = c.kernel:Get("Home"), c.kernel:Get("Chain")
-			c.character.PrimaryPart.CFrame = Rules.frame(Home:Mine()) * CFrame.new(16, 3, -18)
+			c.character.PrimaryPart.CFrame = Rules.frame(Home:Mine()) * CFrame.new(56, 3, -20) -- beside the large one, not in it
 			c:Advance(2, FRAME)
 			local yard = Home:Yard()
 			local function up(slot)
@@ -115,12 +115,19 @@ return function(t)
 			expect(Chain:Playing(p.UserId)).toBe(true)
 			c:Advance(0.1, FRAME)
 			expect(up(slots[1]) < 0.99 and up(slots[2]) > 0.99).toBe(true)
+			-- The picture runs along: near the small one now, far from the large one later.
+			local eye = Chain:Film()
+			expect(eye ~= nil).toBe(true)
+			local first = (eye.from - yard.pieces[slots[1]].At.Position).Magnitude
+			expect(first < 40).toBe(true)
 			c:Advance(3, FRAME)
+			expect((eye.from - yard.pieces[slots[4]].At.Position).Magnitude > 100).toBe(true)
 			for _, slot in slots do
 				expect(up(slot) < 0.5).toBe(true)
 			end
 			c:Advance(4, FRAME)
 			expect(Chain:Playing(p.UserId)).toBe(false)
+			expect(Chain:Film()).toBe(nil)
 			for _, slot in slots do
 				expect(up(slot) > 0.99).toBe(true)
 			end
