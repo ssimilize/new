@@ -348,6 +348,60 @@
       "points": 5,
       "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
       "at": "2026-12-23T06:30:06Z"
+    },
+    {
+      "id": "rooms_and_holding_games_made_by_players_",
+      "title": "Rooms and holding games made by players, votes by playing (later, after launch)",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "at": "2026-12-24T16:08:16Z"
+    },
+    {
+      "id": "the_mountain_a_fifth_body_that_several_p",
+      "title": "The Mountain: a fifth body that several players make together (later)",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "at": "2026-12-24T16:08:17Z"
+    },
+    {
+      "id": "late_shelves_modules_that_few_need_at_fi",
+      "title": "Late shelves: modules that few need at first (outfits, dream worlds, painted skies, decor of lands not open yet) sit in a far Model with ModelStreamingMode PersistentPerPlayer; AddPersistentPlayer sends them to one player when she needs them, no copies. Today a phone gets 7.1 MB before its first step, about 2.5 MB of it could come later. Needs an obstacle lab: do ModuleScripts below such a Model arrive and can they be required.",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "at": "2026-12-24T20:44:00Z"
+    },
+    {
+      "id": "the_giant_to_the_stars_when_all_nine_lan",
+      "title": "The giant to the stars: when all nine lands trust her, Umble gets up one night and walks up the sky with the whole ranch on his back; the tenth land is above the clouds. The end of the first year, everybody on the server may come along.",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "at": "2026-12-24T20:44:01Z"
+    },
+    {
+      "id": "dyed_places_numbers_22_12_at_every_sunri",
+      "title": "Dyed places (NUMBERS 22.12): at every sunrise one known place in each open land has its own small weather and law until the next; flags get ten stripes. For the update of day 21.",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "at": "2026-12-24T23:11:13Z"
+    },
+    {
+      "id": "a_door_in_a_bubble_over_the_largest_slee",
+      "title": "A door in a bubble over the largest sleeper in the last week before dreams open (DAY30 hole 5).",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "at": "2026-12-24T23:11:13Z"
     }
   ],
   "changes": [
