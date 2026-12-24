@@ -5,6 +5,9 @@
 
 		Recipes.collect(ReplicatedStorage.Systems) -> list, problems      every system's module or folder `Kit`
 		    list = { { name, world, make, landmark, order } } in the order they are baked
+		Recipes.Index = { [system] = { [module] = { [name] = is it a landmark } } }      with it a file is only read when the first
+		    thing of it is made. In a built place it lies beside this file (scripts/kits writes it there, 253 files less at
+		    the start of a phone); in the working tree there is none, so a new recipe is never missing
 		Recipes.dressed(entry, stuff) -> entry | nil      the same thing made of another stuff (an id of content/Stuffs), "toon/barn@jelly"
 		Recipes.compute(entry) -> { name, landmark, pieces, plain, triangles }
 		    pieces = { { mesh = numbers for an EditableMesh, material, transparency, reflectance, light, blink, tile } }
@@ -28,6 +31,9 @@ local Worlds = require(Content.Worlds)
 type Any = any
 
 local Recipes = {}
+
+local built = script.Parent:FindFirstChild("Index")
+Recipes.Index = (if built then (require :: any)(built) else nil) :: Any
 
 Recipes.TRIANGLES = 2500
 Recipes.LANDMARK = 6000
@@ -63,6 +69,21 @@ local function rank(world: string): number
 	return 1 -- the ranch and everything else that is on the ground: straight after Toon Meadows
 end
 
+-- The recipes of a file nobody has read yet: the first thing that is made of it reads it.
+local function later(module: Any, names: { [string]: boolean }): { [string]: Any }
+	local out = {}
+	for name, landmark in names do
+		out[name] = {
+			landmark = landmark,
+			make = function(...)
+				local recipe = (require :: any)(module)[name]
+				return (if type(recipe) == "table" then recipe.make else recipe)(...)
+			end,
+		}
+	end
+	return out
+end
+
 function Recipes.collect(systems: Any): ({ Any }, { string })
 	local list, problems, seen = {}, {}, {}
 	for _, system in systems:GetChildren() do
@@ -79,8 +100,14 @@ function Recipes.collect(systems: Any): ({ Any }, { string })
 				table.insert(modules, child)
 			end
 		end
+		local known = Recipes.Index and Recipes.Index[system.Name]
 		for _, module in modules do
-			local ok, recipes = pcall(require, module)
+			local ok, recipes = true, known and known[module.Name] :: Any
+			if recipes then
+				recipes = later(module, recipes)
+			else
+				ok, recipes = pcall(require, module)
+			end
 			if not ok or type(recipes) ~= "table" then
 				table.insert(
 					problems,

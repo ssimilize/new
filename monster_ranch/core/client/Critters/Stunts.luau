@@ -46,6 +46,7 @@ Stunts.list = {
 
 Stunts.moods = {
 	calm = {},
+	dizzy = { nod = -7, neck = -8, ear = 14, eyes = "dizzy", mouth = "mOh" }, -- a body too large for her
 	happy = { tailUp = 8, nod = 2 },
 	excited = { tailUp = 16, nod = 4, ear = -6, browY = 0.5 },
 	hungry = { nod = 5, neck = 4, browY = 0.6, mouth = "mOh" },

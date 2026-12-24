@@ -46,6 +46,7 @@ local MOODS = { -- joy: tail and little hops; droop: how low the head hangs; lid
 	sad = { joy = 0, droop = 0.32, lids = 0.2, quick = 0.8 },
 	scared = { joy = 0, droop = 0.12, lids = 0, quick = 1.5 },
 	proud = { joy = 0.35, droop = -0.16, lids = 0.12, quick = 0.9 },
+	dizzy = { joy = 0, droop = 0.14, lids = 0, quick = 0.8 },
 }
 
 local function wrap(angle: number): number

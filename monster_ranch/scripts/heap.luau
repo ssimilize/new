@@ -129,6 +129,9 @@ local function told(what: string)
 	end
 end
 
+-- As in a built place: a recipe file is read when the first thing of it is made.
+Loader.get("Packages.Craft.Recipes").Index = require("./lib/kits")(Loader)
+
 local start = heap()
 local h = TestKernel.new({ systems = names("server"), mayFail = true, startTime = 86400 * 20000 + 17 * 3600 })
 local served = heap()
