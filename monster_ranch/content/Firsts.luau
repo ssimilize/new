@@ -300,6 +300,7 @@ local List: { Row } = {
 		id = "dusk",
 		name = "The giant who wants to play",
 		when = "Dusk.Gone",
+		opens = "dusk",
 		need = { pool = 3 },
 		built = true,
 		cap = { 0xFFB74D, 0x8E24AA, "crowns" },

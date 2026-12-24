@@ -39,6 +39,7 @@ local APART = 7 -- own days between two new lands
 local LIST: { Row } = {
 	{ id = "night", day = 14, need = { step = 3 }, guest = true, built = true },
 	{ id = "painted", day = 21, land = true, built = false },
+	{ id = "dusk", day = 28, built = true }, -- giants at dusk
 	{ id = "dreams", day = 35, own = 15, guest = true, built = true },
 	{ id = "fluff", day = 42, land = true, built = false },
 	{ id = "small_cup", day = 56, own = 8, need = { winners = 3 }, built = true }, -- friends of hers who have won a fight
@@ -47,7 +48,6 @@ local LIST: { Row } = {
 	{ id = "shops", day = 77, need = { step = 5 }, built = true },
 	{ id = "plans", day = 77, built = false }, -- of the whole server
 	{ id = "foil", day = 84, land = true, built = false },
-	{ id = "dusk", day = 98, built = false }, -- giants at dusk
 	{ id = "film", day = 105, land = true, built = false },
 	{ id = "great_cup", day = 112, need = { small_cups = 3 }, built = true }, -- its week begins; the final is on day 119
 	{ id = "moon", day = 126, land = true, built = false },

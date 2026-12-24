@@ -171,15 +171,16 @@ def main() -> int:
 
     # Every run draws in a folder of its own, so two runs of one scene cannot mix their files.
     for left in Path(tempfile.gettempdir()).glob("mania-shot-*/"):  # of runs that were killed
-        if left.is_dir() and began - left.stat().st_mtime > 3600:
+        if left.is_dir() and began - left.stat().st_mtime > 4 * 3600:
             shutil.rmtree(left, ignore_errors=True)
-    work = Path(tempfile.mkdtemp(prefix="mania-shot-"))
+    work = Path(tempfile.gettempdir()) / f"mania-shot-{os.getpid()}-{int(began * 1000)}"  # made when it is this run's turn: some wait an hour
     try:
         lune = str(LUNE if LUNE.is_file() else "lune")
         file = os.path.relpath(scene, ROOT).replace("\\", "/")
         what = ["scene", file, options.size]
         with slot("shot", slots.usual("shot", what)) as (place, waited):
             began += waited
+            work.mkdir()
             code, lines = run([lune, "run", "scripts/scene", "--", file, work.as_posix(), str(width), str(height)], LUNE_LIMIT, place, what, cwd=ROOT)
         failed = tell(lines) or code != 0
         if code == 75:
