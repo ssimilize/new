@@ -1,7 +1,8 @@
 --!native
 --[[
-	Northern Lights: two curtains of light a side, one behind the other. A slow wave runs through them from her shoulders to
-	their ends, and rays stand up in them that go out again.
+	Northern Lights: a wing of light. From a glowing seam that runs out from her shoulder in a slow wave, rays stand up like the
+	fingers of a fan, the longest where a bird has its longest feathers; behind them a second, darker veil. In the flight a wave runs
+	through both, ray after ray.
 ]]
 local Build = script.Parent.Parent.Parent.Build
 local Leaf = require(Build.Leaf)
@@ -62,63 +63,89 @@ return {
 		end
 		for layer = 2, 1, -1 do
 			local front = layer == 1
-			local low, high, long =
-				if front then 0 else 0.5, if front then 1.5 else 1.35, if front then 3.5 else 3.0
-			local rays = if front then 6 else 5
-			local function foot(u: number): number
-				return 2.16 + low + 1.25 * u ^ 1.3 + 0.1 * math.sin(u * 9 + layer)
+			local rays = if front then 7 else 6
+			local long = if front then 2.35 else 2.2
+			-- The seam: where the light begins.
+			local function foot(u: number): Vector3
+				local x = 0.32 + long * u
+				local y = 2.28
+					+ 0.85 * u ^ 1.25
+					+ 0.09 * math.sin(u * 7.5 + layer)
+					+ (if front then 0 else 0.32)
+				local z = 0.62
+					+ 0.24 * x
+					+ 0.13 * layer
+					+ 0.12 * math.sin(u * 7 + layer * 1.3) * math.min(1, u * 4)
+				return V(x, y, z)
 			end
+			-- Rays: each a finger with a point that leans outwards, short, long, longest, short again.
 			local function tall(u: number): number
-				-- Rays: tall and short ones, and it runs out at the end.
-				local ray = math.abs(math.cos(u * math.pi * rays)) ^ 0.75
-				return high
-					* (0.5 + 0.55 * math.sin(math.pi * math.min(1, u * 1.25 + 0.12)) ^ 0.8)
-					* (0.68 + 0.4 * ray)
-					* (1 - 0.5 * u * u)
+				local t = u * rays % 1
+				if u >= 0.999 then
+					t = 0
+				end
+				local point = if t < 0.62 then (t / 0.62) ^ 1.15 else ((1 - t) / 0.38) ^ 0.85
+				local n = math.min(u * rays // 1, rays - 1) / (rays - 1)
+				local whole = (0.85 + 1.15 * math.sin(math.pi * (0.16 + 0.68 * n)) ^ 1.4)
+					* (if front then 1 else 1.12)
+				return whole * (0.3 + 0.7 * point)
 			end
-			local bottom, middle, top = mix(c.glow, 0xFFFFFF, 0.62), c.glow, mix(c.accent, c.main, 0.12)
+			local light, body, tip = mix(c.glow, 0xFFFFFF, 0.72), c.glow, mix(c.glow, c.accent, 0.9)
 			if not front then
-				bottom, middle, top = mix(c.accent, 0xFFFFFF, 0.55), c.accent, mix(c.accent, c.glow, 0.5)
+				light, body, tip = mix(c.accent, 0xFFFFFF, 0.35), c.accent, mix(c.accent, c.main, 0.45)
 			end
+			-- Light has no dark side: every ray is brighter on one side, and nothing of it is brown.
+			local litbody, littip = mix(body, 0xFFFFFF, 0.5), mix(tip, 0xFFFFFF, 0.42)
+			-- A column on every point of a ray and in every gap: a point that falls between two columns is cut off flat.
+			local columns = {}
+			for n = 0, rays - 1 do
+				for _, t in if w.far then { 0, 0.62 } else { 0, 0.3, 0.62, 0.81 } do
+					table.insert(columns, (n + t) / rays)
+				end
+			end
+			table.insert(columns, 1)
 			w:Put(
 				Leaf.make({
 					at = function(u, v)
-						local x = 0.3 + long * u
-						return V(
-							x,
-							foot(u) + tall(u) * v,
-							0.6
-								+ 0.3 * x ^ 1.25 * 0.8
-								+ 0.12 * layer
-								+ 0.13 * math.sin(u * 13 + v * 0.7 + layer) * math.min(1, u * 5)
-						)
+						local up = v ^ 1.35
+						local lean = math.rad(6 + 58 * u ^ 1.1)
+						local from = foot(u)
+						local far = tall(u) * up
+						return from
+							+ V(
+								math.sin(lean) * far,
+								math.cos(lean) * far,
+								0.16 * far + 0.05 * math.sin(u * 9 + v * 2)
+							)
 					end,
-					cells = if w.far then { 6, 2 } else { rays * 4, 4 },
-					thick = if w.far then 0.1 else 0.045,
-					colour = function(_, v)
-						return if v < 0.4
-							then mix(bottom, middle, v / 0.4)
-							else mix(middle, top, (v - 0.4) / 0.6)
+					cells = { columns, if w.far then 2 else 5 },
+					thick = if w.far then 0.09 else 0.04,
+					colour = function(u, v)
+						-- Bright at the seam, and every ray is lit on one side.
+						local t = u * rays % 1
+						local lit = if t < 0.62 then math.clamp(t / 0.62, 0, 1) else 0
+						local one, two = mix(body, litbody, lit), mix(tip, littip, lit)
+						return if v < 0.12
+							then light
+							elseif v < 0.5 then mix(mix(light, one, 0.6), one, (v - 0.12) / 0.38)
+							else mix(one, two, (v - 0.5) / 0.5)
 					end,
 				}),
 				{
-					name = "curtain" .. layer,
+					name = "veil" .. layer,
 					pair = true,
 					finish = "shine",
 					far = true,
 					thin = if w.far then false else nil,
 					line = if w.far then 0.018 else 0.03,
-					tones = {
-						level = 0,
-						shine = 0,
-						depth = 0,
-					},
-					bind = function(x, _, _, to)
+					tones = false,
+					bind = function(x, y, _, to)
 						local bones = chains[layer][if x > 0 then 1 else -1].bones
-						local far = math.abs(x)
+						-- A ray goes with the place it stands on: its lean is taken back.
+						local far = math.abs(x) - math.max(0, y - 2.4) * 0.35
 						local a, b =
-							soft(FOLDS[2] - 0.6, FOLDS[2] + 0.5, far),
-							soft(FOLDS[3] - 0.6, FOLDS[3] + 0.5, far)
+							soft(FOLDS[2] - 0.7, FOLDS[2] + 0.4, far),
+							soft(FOLDS[3] - 0.7, FOLDS[3] + 0.3, far)
 						to[1], to[2], to[3], to[4], to[5], to[6] =
 							bones[1], 1 - a, bones[2], a * (1 - b), bones[3], a * b
 						return 3

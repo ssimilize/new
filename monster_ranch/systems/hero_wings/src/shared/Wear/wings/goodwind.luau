@@ -13,8 +13,8 @@ local V = Vector3.new
 
 -- Middle, size, degrees, colours
 local KITES = {
-	{ V(1.98, 3.62, 1.24), 1.0, -42, "accent", "glow" },
-	{ V(1.72, 2.12, 1.06), 0.74, -76, "tip", "second" },
+	{ V(2.12, 3.72, 1.3), 1.26, -42, "accent", "glow" },
+	{ V(1.95, 2.02, 1.1), 0.94, -76, "tip", "second" },
 }
 local TAIL =
 	{ V(0, -0.98, 0), V(-0.18, -1.36, 0.05), V(0.06, -1.72, 0.1), V(-0.14, -2.1, 0.12), V(0.04, -2.4, 0.14) }
@@ -39,7 +39,7 @@ return {
 			-- From the lower corner of the kite it hangs down.
 			local place, size = places[n], KITES[n][2]
 			local corner = place * (V(0, -0.98, 0) * size)
-			local p = (TAIL[i] - TAIL[1]) * size * 0.9
+			local p = (TAIL[i] - TAIL[1]) * size * 0.74
 			return corner + V(p.X + 0.2 * p.Y * -0.5, p.Y, p.Z)
 		end
 		for n = 1, #KITES do

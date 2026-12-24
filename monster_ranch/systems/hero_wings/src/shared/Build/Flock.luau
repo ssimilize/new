@@ -27,8 +27,8 @@ function Flock.chain(w: Any, o: Any): (any, any)
 	local fly, down = {}, {}
 	for n, one in items do
 		local at: Vector3 = one.at
-		fly[n] = one.fly or V(at.X * 1.2, 2.15, (at.Y - 2.45) * 1.05 + 0.4)
-		down[n] = one.dive or V(at.X * 0.72, 2.2, (at.Y - 2.45) * 0.55 + 0.7)
+		fly[n] = one.fly or V(at.X * 1.2, 2.15, (at.Y - 2.45) * 1.3 + 0.4)
+		down[n] = one.dive or V(at.X * 0.72, 2.2, (at.Y - 2.45) * 0.7 + 0.7)
 	end
 	local chains = {}
 	for side = 1, -1, -2 do

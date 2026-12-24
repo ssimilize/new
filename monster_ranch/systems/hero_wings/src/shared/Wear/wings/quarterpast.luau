@@ -32,8 +32,8 @@ return {
 	make = function(w)
 		local c, Move, mix = w.colours, w.Move, w.Shape.Colour.mix
 		local at, A, B, N = Plane.of(ROOT, V(1, 0.14, 0.44))
-		local brass = mix(c.metal, 0xE9B04A, 0.45)
-		local deep = mix(brass, w.Cut.shade(brass, 1), 0.8)
+		local brass = mix(c.metal, 0xFFC247, 0.6)
+		local deep = mix(brass, w.Cut.shade(brass, 1), 0.6)
 		local fly = Panel.fly(
 			w,
 			{ phase = 0, tilt = 58, spread = 4, up = -3, clap = 20, beat = 22, slow = 3, fold = 16, seed = 0 }
@@ -109,27 +109,64 @@ return {
 			local function P(far: number, side: number, out: number): Vector3
 				return at(x * far - y * side, y * far + x * side, out + 0.02 * far * far)
 			end
+			-- A hand of a clock: a slim shaft, a ring in the middle of it, then the spade with its long point.
+			local out = -0.03 * n
+			local gold = if n % 2 == 1 then brass else mix(brass, 0xFFF1C4, 0.45)
+			local half = { 0.075, 0.06, 0.055, 0.17, 0.2, 0.13, 0.055, 0.05, 0.25, 0.27, 0.14, 0.05, 0.0 }
+			local along = { 0, 0.2, 0.33, 0.39, 0.45, 0.51, 0.55, 0.64, 0.7, 0.75, 0.84, 0.93, 1 }
+			if w.far then
+				half, along = { 0.07, 0.06, 0.27, 0.12, 0 }, { 0, 0.64, 0.74, 0.86, 1 }
+			end
 			local blade = Leaf.make({
 				at = function(u, v)
-					-- A hand of a clock: thin, a wide place before its end, a point.
-					local half = if u < 0.62
-						then 0.085 + 0.12 * (u / 0.62) ^ 1.5
-						else 0.205 * ((1 - u) / 0.38) ^ 0.8
-					return P(0.3 + (long - 0.3) * u, (v * 2 - 1) * half, -0.03 * n)
+					local k = 1
+					while k < #along - 1 and along[k + 1] < u do
+						k += 1
+					end
+					local t = (u - along[k]) / (along[k + 1] - along[k])
+					return P(
+						0.3 + (long - 0.3) * u,
+						(v * 2 - 1) * (half[k] + (half[k + 1] - half[k]) * t),
+						out
+					)
 				end,
-				cells = if w.far then { { 0, 0.62, 1 }, 1 } else { { 0, 0.3, 0.5, 0.62, 0.76, 0.9, 1 }, 2 },
-				thick = if w.far then 0.09 else 0.06,
-				colour = if n % 2 == 1 then brass else mix(brass, 0xFFF1C4, 0.4),
+				cells = { along, if w.far then 1 else 2 },
+				thick = if w.far then 0.09 else 0.07,
+				colour = gold,
 			})
 			if not w.far then
-				-- An eye cut in the wide place, filled with the second colour.
-				local middle = P(0.3 + (long - 0.3) * 0.62, 0, 0)
-				w.Cut.split(blade, function(px, py, pz)
-					local d = V(px, py, pz) - middle
-					local along = d:Dot(A) * x + d:Dot(B) * y
-					local side = -d:Dot(A) * y + d:Dot(B) * x
-					return 0.1 - math.sqrt((along * 0.5) ^ 2 + side * side)
-				end, c.accent)
+				-- The ring is filled with the second colour, the spade has a lit half.
+				local function flat(rule: any): any
+					local middle = P(0, 0, 0)
+					return function(px: number, py: number, pz: number): number
+						local d = V(px, py, pz) - middle
+						return rule(
+							(d:Dot(A) * x + d:Dot(B) * y - 0.3) / (long - 0.3),
+							d:Dot(B) * x - d:Dot(A) * y
+						)
+					end
+				end
+				w.Cut.split(
+					blade,
+					flat(function(u, side)
+						return if u < 0.6 then -0.1 else side - 0.01
+					end),
+					mix(gold, w.Cut.shade(gold, 1), 0.55)
+				)
+				w.Cut.split(
+					blade,
+					flat(function(u, side)
+						return 0.115 - math.sqrt(((u - 0.45) * (long - 0.3)) ^ 2 + side * side)
+					end),
+					w.ink
+				)
+				w.Cut.split(
+					blade,
+					flat(function(u, side)
+						return 0.09 - math.sqrt(((u - 0.45) * (long - 0.3)) ^ 2 + side * side)
+					end),
+					c.accent
+				)
 			end
 			put(blade, "blade", n + 1, "gold", true)
 		end

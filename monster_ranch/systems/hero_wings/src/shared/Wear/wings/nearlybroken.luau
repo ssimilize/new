@@ -36,7 +36,11 @@ return {
 		for n, one in SHARDS do
 			if not w.far or n < 6 then
 				local way = one[2].Unit * one[3]
-				local own = mix(c.glow, c.accent, (n % 3) * 0.32)
+				-- Each shard one clean colour: two hues mixed half and half are mud.
+				local own = if n % 3 == 1
+					then c.glow
+					elseif n % 3 == 2 then c.accent
+					else mix(c.glow, 0xFFFFFF, 0.45)
 				w:Put(
 					Crystal.make({
 						from = one[1] - way * 0.5,
@@ -47,8 +51,8 @@ return {
 						low = 0.24,
 						flat = 0.75,
 						light = mix(own, 0xFFFFFF, 0.82),
-						colour = mix(own, 0xFFFFFF, 0.28),
-						dark = mix(own, w.Cut.shade(own, 1), 0.7),
+						colour = mix(own, 0xFFFFFF, 0.22),
+						dark = mix(own, w.Cut.shade(own, 1), 0.55),
 					}),
 					{
 						name = "shard",
