@@ -244,5 +244,8 @@ function decide(give) {
 }
 function again() { G.tries++; const { index } = G; ask(false); enter(index, true); begin(); }
 async function open(index) { // from the first picture or the row of faces
-	Sound.wake(); G.woke = true; ask(false); enter(index); await Pics.line(FIGHTS[index].line || Rules.ENDLESS[0].line); begin();
+	if (G.opening) return; G.opening = true; // a second tap while it loads
+	Sound.wake(); G.woke = true; ask(false); enter(index); const line = FIGHTS[index].line || Rules.ENDLESS[0].line; await Pics.line(line);
+	for (let n = 0; n < 40 && Pics.waiting([MAMA, line]); n++) await new Promise(requestAnimationFrame);
+	G.opening = false; begin();
 }

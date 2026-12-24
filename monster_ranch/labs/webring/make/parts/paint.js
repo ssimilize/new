@@ -33,13 +33,20 @@ function plate(level, zoom, alpha) {
 	g.drawImage(e.image, W / 2 - pw / 2 + (0.45 - (G.me.x + G.foe.x) / 2) * W * 0.05, G.cam.hy * H - ph * 0.63, pw, ph);
 	g.globalAlpha = 1;
 }
-const FRONT = [[[1, 0.03, 0.44, -0.1], [3, 0.12, 0.3, 0.03], [1, 0.93, 0.42, -0.08], [2, 0.86, 0.26, 0.02]], [[1, 0.02, 0.24, -0.04], [2, 0.09, 0.17, 0.02], [1, 0.95, 0.22, -0.03]], [[1, 0.03, 0.12, -0.01], [1, 0.94, 0.12, -0.01]], [[4, -0.01, 0.34, -0.2], [4, 0.08, 0.26, -0.18], [4, 0.99, 0.36, -0.2]]];
+const FRONT = [[[1, 0.02, 0.44, -0.1], [5, 0.12, 0.17, 0], [1, 0.93, 0.4, -0.08]], [[1, 0.02, 0.22, -0.04], [5, 0.075, 0.08, 0], [1, 0.95, 0.2, -0.03]], [[1, 0.03, 0.1, -0.01], [1, 0.94, 0.1, -0.01]], [[4, -0.01, 0.34, -0.2], [4, 0.08, 0.26, -0.18], [4, 0.99, 0.36, -0.2]]]; // picture, place, height, how deep it stands below the edge
+const LIGHT = [null, null, '#ffc79a', '#ffc79a', '#6a6fd2'], plants = new Map();
+function plant(i, e) { // the same plant in the light of this hour
+	const c = LIGHT[G.index], key = `${i}${c}`;
+	if (!c) return e.image;
+	if (!plants.has(key)) plants.set(key, made(e.w, e.h, (q, w, h) => { q.drawImage(e.image, 0, 0); q.globalCompositeOperation = 'multiply'; q.fillStyle = c; q.fillRect(0, 0, w, h); q.globalCompositeOperation = 'destination-in'; q.drawImage(e.image, 0, 0); }));
+	return plants.get(key);
+}
 function front(level, alpha, zoom) { // blades before the eye of a kitten, tree tops before the eye of a hill
 	g.globalAlpha = alpha;
 	for (const [i, x, h, sink] of FRONT[level]) {
-		const e = Pics.get(`prop_${i}`); if (!e.ready) continue;
+		const e = Pics.get(`prop_${i}`); if (!e.ready || (i === 5 && G.fight.def.bolt)) continue; // the bolt button has that corner
 		const ph = h * H * zoom, pw = (ph * e.w) / e.h;
-		g.save(); g.translate(x * W + (x - 0.5) * (zoom - 1) * W, H * (1 + Math.abs(sink) * 0.9)); g.transform(1, 0, Math.sin(now * 1.7 + x * 9) * 0.045, 1, 0, 0); g.drawImage(e.image, -pw / 2, -ph, pw, ph); g.restore();
+		g.save(); g.translate(x * W + (x - 0.5) * (zoom - 1) * W, H * (1 + Math.abs(sink) * 0.9)); g.transform(1, 0, Math.sin(now * 1.7 + x * 9) * 0.045, 1, 0, 0); g.drawImage(plant(i, e), -pw / 2, -ph, pw, ph); g.restore();
 	}
 	g.globalAlpha = 1;
 }
@@ -221,5 +228,6 @@ function over() {
 }
 function paint() {
 	g.setTransform(canvas.ratio, 0, 0, canvas.ratio, 0, 0); g.imageSmoothingQuality = 'medium';
-	Pics.prime(g); world(); over();
+	if (!/beat|intro/.test(G.mode)) Pics.prime(g); // it takes some 40 ms: never while somebody has to tap
+	world(); over();
 }
