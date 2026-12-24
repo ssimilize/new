@@ -543,12 +543,19 @@ function Puppet:Wear(template: any)
 	local critter = self.critter
 	local rig = critter.rig
 	local bones, k = rig.kit.data.bones, critter.body.k
-	local hide = self.solver.hide
+	local hide, hold = self.solver.hide, self.solver.hold
 	self.kB = k
 	for _, one in template.parts do
 		local part = one.part:Clone()
 		part.Size = one.size * k
-		local mine = { part = part, mid = one.mid, size = one.size, name = one.name, hidden = false }
+		local mine = {
+			part = part,
+			mid = one.mid,
+			size = one.size,
+			name = one.name,
+			hidden = false,
+			clear = one.clear or 0, -- glass stays glass, also after she was hidden
+		}
 		if one.rigid then
 			mine.stiff = STIFF[one.name] or { bone = "root" }
 			mine.at = self.solver.at[mine.stiff.bone] or ZERO
@@ -566,7 +573,24 @@ function Puppet:Wear(template: any)
 				local name = bones[i].name
 				local bone = made[name]
 				local above = hide[name] and made[bones[i].parent]
-				if above then
+				local keeper = above and hold and made[hold]
+				if keeper then
+					-- A rig may name the bone in which the others wait: the toad has them in its belly, its head is too flat.
+					-- They hang there for good, and only what is drawn follows the head, in every picture.
+					local at = self.solver.at
+					local off = at[name] - at[hold]
+					bone.CFrame, bone.Parent = cf3(off * k), keeper
+					self.has[name] = true
+					table.insert(self.drawn, {
+						bone = bone,
+						name = name,
+						off = off,
+						waits = hide[name],
+						keeper = hold,
+						on = bones[i].parent,
+						lies = cf3(self.solver.offset[name]),
+					})
+				elseif above then
 					-- A drawing (open eye, shut eye, every mouth) goes with the head by itself.
 					local off = self.solver.offset[name]
 					bone.CFrame, bone.Parent = cf3(off * k), above
@@ -617,14 +641,17 @@ end
 
 function Puppet:Shadow(on: boolean)
 	for _, one in self.parts do
-		one.part.CastShadow = on and one.name ~= "volt"
+		one.part.CastShadow = on and one.name ~= "volt" and one.clear == 0
 	end
 end
 
 function Puppet:Hide(hidden: boolean, clear: number?)
 	self.hidden = hidden
 	for _, one in self.parts do
-		one.part.Transparency = if hidden or one.hidden then 1 elseif one.name == "skin" then clear or 0 else 0
+		one.part.Transparency = if hidden or one.hidden
+			then 1
+			elseif one.name == "skin" then clear or 0
+			else one.clear
 	end
 end
 
@@ -678,7 +705,19 @@ function Puppet:_write(back: CFrame, scale: Vector3, k: number, face)
 		self:_drawing(face.eyeL, "L"), self:_drawing(face.eyeR, "R"), self:_drawing(face.mouth, "")
 	for _, one in self.drawn do
 		local seen = one.name == left or one.name == right or one.name == mouth
-		if resized or seen ~= one.seen then
+		if one.keeper then
+			if seen then
+				local from, to = back * M[one.keeper], back * M[one.on] * one.lies
+				local turned = from.Rotation:Inverse()
+				one.bone.Transform = turned * to.Rotation
+					+ (turned * ((to.Position - from.Position) * studs) - one.off * kB)
+				written += 1
+			elseif resized or one.seen ~= false then
+				one.bone.Transform = cf3(one.waits * studs - one.off * kB)
+				written += 1
+			end
+			one.seen = seen
+		elseif resized or seen ~= one.seen then
 			one.seen = seen
 			one.bone.Transform = cf3((if seen then one.off else one.off + one.away) * studs - one.off * kB)
 			written += 1
@@ -716,7 +755,7 @@ function Puppet:Put()
 		local hidden = size <= 0
 		if hidden ~= one.hidden then
 			one.hidden = hidden
-			one.part.Transparency = if hidden or self.hidden then 1 else 0
+			one.part.Transparency = if hidden or self.hidden then 1 else one.clear
 		end
 		if not hidden then
 			if abs(size - one.scaled) > 0.012 or b.resized then

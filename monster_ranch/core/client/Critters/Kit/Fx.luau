@@ -755,7 +755,9 @@ function Fx:Step(dt: number)
 		s = math.max(s, 0.01)
 		local face
 		if o.flat then
-			face = CFrame.new(o.at) * CFrame.Angles(math.pi / 2, 0, 0)
+			face = if o.axis
+				then CFrame.fromMatrix(o.at, o.axis:Cross(-Vector3.yAxis), o.axis, -Vector3.yAxis)
+				else CFrame.new(o.at) * CFrame.Angles(math.pi / 2, 0, 0) -- with a level axis it lies along it
 		elseif o.tilt then -- a disc seen from below, turning in itself
 			face = CFrame.lookAt(o.at, o.at - cam.LookVector, cam.UpVector)
 				* CFrame.Angles(math.rad(o.tilt), 0, 0)

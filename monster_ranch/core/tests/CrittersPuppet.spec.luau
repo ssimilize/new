@@ -57,6 +57,11 @@ return function(t)
 	end
 	local function drawn(pet, name: string): boolean
 		local one = pet.mesh:FindFirstChild(name, true)
+		local solver = pet.puppet.solver
+		if one and solver.hold then -- it hangs on the bone in which it waits: drawn is what lies on the face
+			local face = boneOf(pet, solver.parent[name]) * (solver.offset[name] * pet.body.k)
+			return (boneOf(pet, name).Position - face).Magnitude < 0.05 * pet.height
+		end
 		return one ~= nil and one.Transform.Position.Magnitude < 0.05 * pet.height
 	end
 
@@ -280,6 +285,44 @@ return function(t)
 				open = open or drawn(pet, "mOpen") or drawn(pet, "mShout")
 			end)
 			expect(open).toBe(true)
+			expect(problems(c)).toBe("")
+		end)
+
+		it("keeps the faces nobody sees in the bone the rig names: a toad has them in its belly", function()
+			local c, Critters, g = client()
+			local Shapes = c:require(c.core.Critters.Shapes)
+			local seen = 0
+			for _, line in lines(c) do
+				if Shapes.rig(line, "1").hold then
+					seen += 1
+					for form = 1, 3 do
+						local pet = Critters.New({ line = line, form = form, size = 4, still = true })
+						pet:Place(g.CFrame.new(3, 0, 5) * g.CFrame.Angles(0, 1, 0))
+						for _, act in { "cheer", "sleep" } do
+							pet:Do(act)
+							local solver, far, faces = pet.puppet.solver, 0, {}
+							steps(c, 2.5, 30, function()
+								local keeper, mouths = boneOf(pet, solver.hold), 0
+								for name, hide in solver.hide do
+									if drawn(pet, name) then
+										mouths += if name:sub(1, 1) == "m" then 1 else 0
+										faces[name] = true
+									elseif pet.mesh:FindFirstChild(name, true) then
+										local off = boneOf(pet, name).Position - keeper * (hide * pet.body.k)
+										far = math.max(far, off.Magnitude / pet.height)
+									end
+								end
+								expect(mouths).toBe(1)
+							end)
+							expect(far).toBeLessThan(0.02)
+							expect(next(faces) ~= nil).toBe(true)
+							pet:Stop()
+						end
+						pet:Destroy()
+					end
+				end
+			end
+			expect(seen).toBeGreaterThan(0)
 			expect(problems(c)).toBe("")
 		end)
 
