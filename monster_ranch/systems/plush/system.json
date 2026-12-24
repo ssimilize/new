@@ -1,0 +1,18 @@
+{
+	"id": "plush",
+	"name": "Plush",
+	"purpose": "Plush Hills: everything there has a cord. One takes it in the mouth and walks; how far it comes is a question of size, and whoever turns small on it flies.",
+	"lane": "dreams",
+	"milestone": "M2",
+	"moscow": "must",
+	"depends_on": ["big", "land", "mount", "friends"],
+	"api": ["Plush:Out(cord) -> 0..1", "Plush:Follows(player) -> duck | false"],
+	"events": ["Topics Pulled, Print, Tug, Kicked, Washed", "Actions Grab, Let, Lean, Hold"],
+	"extension_points": ["a cord is a row in shared/Config; what it does at its end is a function of that name in the server's Does"],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 2,
+		"instances": 600,
+		"note": "client: cords, ducks, foam, only while one is in the land"
+	}
+}

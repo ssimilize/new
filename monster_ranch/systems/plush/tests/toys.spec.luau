@@ -1,0 +1,115 @@
+-- The toe, the washer and the sheep.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Config, Kick = t.Shared("Plush", "Config"), t.Shared("Plush", "Kick")
+	local Tug, Wash = t.Shared("Plush", "Tug"), t.Shared("Plush", "Wash")
+
+	describe("Kick", function()
+		it("curls, then kicks, and forgets whoever stands still", function()
+			local rubbed, seen = 0, {}
+			for _ = 1, 40 do
+				local what
+				rubbed, what = Kick.rub(rubbed, 0.1, true)
+				if what then
+					table.insert(seen, what)
+				end
+			end
+			expect(seen[1]).toBe("curl")
+			expect(seen[2]).toBe("kick")
+			rubbed = Kick.rub(1.5, 1, false)
+			expect(rubbed).toBe(0)
+		end)
+
+		it("lands every size where it says, high enough over the foot, and a kitten the highest", function()
+			local last = math.huge
+			for size = 0, 2 do
+				local kick = Kick.of(size)
+				local x, y, z = Kick.at(size, Config.TOE.x, 20, Config.TOE.z, 45, 1)
+				expect(x == kick.x and z == kick.z and math.abs(y - 45) < 1e-6).toBe(true)
+				local _, top = Kick.at(size, Config.TOE.x, 20, Config.TOE.z, 45, 0.5)
+				expect(top - 45 < last and top > 60).toBe(true)
+				last = top - 45
+			end
+			expect(Kick.of(3).hug).toBe(true)
+		end)
+	end)
+
+	describe("Wash", function()
+		it("lets in who comes in time, one hill, nobody twice", function()
+			local wash = Wash.new(100)
+			expect(Wash.enter(wash, "a", 3, 101)).toBe(true)
+			expect(select(2, Wash.enter(wash, "a", 3, 101))).toBe("twice")
+			expect(select(2, Wash.enter(wash, "b", 3, 102))).toBe("full")
+			expect(Wash.enter(wash, "b", 0, 102)).toBe(true)
+			expect(select(2, Wash.enter(wash, "c", 0, 108.1))).toBe("shut")
+			expect(Wash.phase(wash, 108 + 7 * Config.WASH.round + 0.01)).toBe("over")
+		end)
+
+		it("throws further whoever holds on at the jerk; mashing and holding all the time do not", function()
+			local function play(when)
+				local wash = Wash.new(0)
+				Wash.enter(wash, "me", 0, 0)
+				for i = 0, 7 * 15 do
+					local now = Config.WASH.door + i * 0.1 + 0.01
+					local _, _, share = Wash.phase(wash, now)
+					if when(share) then
+						Wash.hold(wash, "me", now)
+					end
+				end
+				return wash.who.me.held
+			end
+			expect(play(function(share)
+				return share > 0.7
+			end)).toBe(7)
+			expect(play(function()
+				return true
+			end)).toBe(0)
+			local good, idle = Wash.new(0), Wash.new(0)
+			Wash.enter(good, "me", 0, 0)
+			good.who.me.held = 7
+			Wash.enter(idle, "me", 0, 0)
+			expect(Wash.out(good, "me") > 2 * Wash.out(idle, "me")).toBe(true)
+		end)
+	end)
+
+	describe("Tug", function()
+		-- keen: walks while they get their breath, stands while they heave. dull: walks all the time.
+		local function war(force, keen, most)
+			local tug = Tug.new()
+			for i = 1, most * 10 do
+				local dig = keen and Tug.heaves(tug)
+				local over = Tug.step(tug, 0.1, if dig then 0 else force, if dig then force else 0)
+				if over then
+					return over, i / 10
+				end
+			end
+			return "still", most
+		end
+
+		it("is lost alone, won by all twelve, and with a hill it is a question of timing", function()
+			expect(war(3, true, 120)).toBe("lost")
+			expect(war(8, false, 120)).toBe("lost")
+			local over, seconds = war(8, true, 120)
+			expect(over).toBe("won")
+			expect(seconds > 20 and seconds < 60).toBe(true)
+			local all, quick = war(12, false, 120)
+			expect(all).toBe("won")
+			local _, best = war(12, true, 120)
+			expect(best < quick and quick < 40).toBe(true)
+		end)
+
+		it(
+			"goes back to the middle by itself, and after a fall into the buttons there is a breath",
+			function()
+				local tug = Tug.new()
+				tug.rope = -0.99
+				expect(Tug.step(tug, 0.1, 1, 0)).toBe("lost")
+				expect(Tug.step(tug, 0.1, 12, 0)).toBe(nil)
+				for _ = 1, 200 do
+					Tug.step(tug, 0.1, 0, 0)
+				end
+				expect(math.abs(tug.rope) < 0.01).toBe(true)
+			end
+		)
+	end)
+end
