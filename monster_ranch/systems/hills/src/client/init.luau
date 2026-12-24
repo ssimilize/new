@@ -24,6 +24,7 @@ local Actor = require(script.Actor)
 local Bed = require(script.Bed)
 local Cave = require(script.Cave)
 local Chord = require(script.Chord)
+local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
 local Pillar = require(script.Pillar)
 local Omen = require(script.Omen)
 
@@ -238,10 +239,14 @@ local function asleep(dt: number, now: number, see: any)
 	local camera = workspace.CurrentCamera.CFrame.Position
 	local comes = ctx.Store:Get("global.Hills.coming")
 	local next = ctx.Store:Get("global.Hills.next") or 0
+	local waits = ctx.Store:Get("global.Hills.waits") or {}
 	rested += 1
 	for key, bed in beds do
 		-- A minute before the gong they hear it coming, all of them: first the one it will wake, then the others, the nearest first.
-		local ear = if Clock.pricks(Config.ByKey[comes], bed.row, next - now) then 1 else 0
+		-- Whoever has been called and waits listens all the time.
+		local ear = if table.find(waits, key) or Clock.pricks(Config.ByKey[comes], bed.row, next - now)
+			then 1
+			else 0
 		local was = pricks[key] or 0
 		local up = was + (ear - was) * math.min(1, dt * (if ear > was then 7 else 1.5))
 		pricks[key] = if math.abs(up - ear) < 0.01 then ear else up
@@ -302,17 +307,44 @@ local function under(now: number)
 	end
 end
 
--- It may be called: it is not up itself, and its land trusts me.
+local pin: any = nil -- { key, till, off }: over whoever has been called and waits
+
+local function waiting(now: number, key: string?)
+	local till = ctx.Store:Get("global.Hills.free") or 0
+	if pin and (pin.key ~= key or math.abs(pin.till - till) > 2) then
+		pin.off()
+		pin = nil
+	end
+	local Hud, row = ctx:Get("Hud"), key and Config.ByKey[key]
+	if not pin and Hud and row and till > now then
+		pin = {
+			key = key,
+			till = till,
+			off = Hud:Mark("called", {
+				icon = "star",
+				x = row.x,
+				z = row.z,
+				till = till,
+				order = 4,
+				colour = Worlds.ById[row.land].colours.accent,
+			}),
+		}
+	end
+end
+
+-- It may be called: it is not up itself, and its land trusts me. With fewer hearts I have some of its notes.
 local function chord(now: number, see: any)
 	local Story = ctx:Get("Story")
 	local waits = ctx.Store:Get("global.Hills.waits") or {}
+	waiting(now, waits[1])
 	for _, one in chords do
 		local land = one.row.land
+		local share = if Story
+			then Story:Hearts(land) / (if Story.Needed then Story:Needed(land) else Config.CHORD)
+			else 0
 		one:Step(
 			now,
-			not (see and see.key == one.row.key)
-				and Story ~= nil
-				and Story:Hearts(land) >= (if Story.Needed then Story:Needed(land) else Config.CHORD),
+			if see and see.key == one.row.key then 0 else math.floor(math.clamp(share, 0, 1) * #Config.STONES),
 			table.find(waits, one.row.key) ~= nil
 		)
 	end
@@ -440,6 +472,7 @@ function Hills.Start()
 				dew = nil
 			end
 			omen:Destroy()
+			waiting(0, nil)
 		end)
 	end)
 end

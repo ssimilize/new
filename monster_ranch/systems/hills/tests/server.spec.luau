@@ -449,7 +449,9 @@ return function(t)
 			w.Story:AddHeart(p, "toon", 120, "test")
 			w.gong()
 			h:Advance(6)
-			expect(h:Reject(p, "Hills.Call", { land = "toon" })).toBe("Somebody is awake already.")
+			w.at[p] = { x = row.x + 150, z = row.z }
+			h:Call(p, "Hills.Call", { land = "toon" }) -- it is up itself: nothing to wait for
+			expect(h.kernel.State:GlobalRoot("Hills").waits).toBe(false)
 			h:Advance(400)
 			expect(w.Hills:Awake()).toBe(nil)
 			w.at[p].x, w.at[p].z = 0, 0
@@ -469,30 +471,89 @@ return function(t)
 		end)
 
 		it(
-			"always hears its chord: near the gong the gong is its own, and while another is awake it waits",
+			"hears its chord at once in every minute of the twenty, and the gong that was near is his",
 			function()
 				local w, h = world(1)
-				local p = w.players[1]
+				local p, root = w.players[1], h.kernel.State:GlobalRoot("Hills")
+				w.Story:AddHeart(p, "toon", 120, "test")
+				for minute = 19, 1, -1 do
+					w.at[p].x, w.at[p].z = row.x + 150, row.z
+					root.coming, root.next = "g_plush_2", h.kernel.Clock.Unix() + minute * 60
+					h:Call(p, "Hills.Call", { land = "toon" })
+					local up, left = w.Hills:Awake(), root.next - h.kernel.Clock.Unix()
+					if not up or up.key ~= row.key or not up.called then
+						error(minute .. " minutes before the gong it does not get up")
+					elseif root.waits then
+						error(minute .. " minutes before the gong it is up and still waits")
+					elseif minute * 60 >= Config.CALL_LAST and math.abs(left - minute * 60) > 3 then
+						error("a gong " .. minute .. " minutes away was moved")
+					elseif
+						minute * 60 < Config.CALL_LAST
+						and (left < Config.CALL_LAST or root.coming ~= "g_plush_2")
+					then
+						error(
+							minute .. " minutes: next in " .. left .. " s, it wakes " .. tostring(root.coming)
+						)
+					end
+					h:Advance(Config.ITCH + 60)
+					expect(w.Hills:Awake()).toBe(nil)
+				end
+			end
+		)
+
+		it(
+			"moves the gong by one whole turn, and the one that was to wake is the first of the next",
+			function()
+				local w, h = world(1)
+				local p, root = w.players[1], h.kernel.State:GlobalRoot("Hills")
 				w.Story:AddHeart(p, "toon", 120, "test")
 				w.at[p].x, w.at[p].z = row.x + 150, row.z
-				local at = w.Hills:Next().at
-				h:Advance(at - h.kernel.Clock.Unix() - 300) -- five minutes before
+				local at = root.next
+				h:Advance(at - h.kernel.Clock.Unix() - 40) -- it already sleeps badly
+				root.coming = "g_plush_2"
 				h:Call(p, "Hills.Call", { land = "toon" })
-				expect(w.Hills:Awake()).toBe(nil)
-				expect(h.kernel.State:GlobalRoot("Hills").waits).toEqual({ row.key })
-				h:Advance(302)
 				expect(w.Hills:Awake().key).toBe(row.key)
-				expect(w.Hills:Awake().called).toBe(true)
-				expect(h.kernel.State:GlobalRoot("Hills").waits).toBe(false)
-				-- Another one is up: it waits until that one lies down.
-				h:Advance(Config.ITCH + 60)
-				expect(w.Hills:Awake()).toBe(nil)
-				expect(w.Hills:Wake("g_plush_1")).toBe(true)
-				w.at[p].x, w.at[p].z = row.x + 150, row.z
-				h:Call(p, "Hills.Call", { land = "toon" })
-				expect(w.Hills:Awake().key).toBe("g_plush_1")
+				expect(root.coming).toBe("g_plush_2")
+				expect(root.next >= at + Config.EVERY).toBe(true)
+				h:Advance(root.next - h.kernel.Clock.Unix() + 2)
+				expect(w.Hills:Awake().key).toBe("g_plush_2")
+			end
+		)
+
+		it(
+			"takes every call while another one is up: one behind the other, the same one twice is one",
+			function()
+				local w, h = world(2)
+				local a, b = w.players[1], w.players[2]
+				local other = Config.ByKey.g_plush_1
+				local root = h.kernel.State:GlobalRoot("Hills")
+				for _, land in { "toon", "plush" } do
+					w.Story:AddHeart(a, land, 120, "test")
+					w.Story:AddHeart(b, land, 120, "test")
+				end
+				for _, one in Config.Rows do
+					other = if one.land == "plush" and one.friend then one else other
+				end
+				expect(w.Hills:Wake("g_jelly_1")).toBe(true)
+				local function stand(p, one)
+					w.at[p].x, w.at[p].z = one.x + 150, one.z
+				end
+				stand(a, row)
+				stand(b, row)
+				h:Call(a, "Hills.Call", { land = "toon" })
+				h:Call(b, "Hills.Call", { land = "toon" })
+				h:Advance(6)
+				stand(b, other)
+				h:Call(b, "Hills.Call", { land = "plush" })
+				expect(root.waits).toEqual({ row.key, other.key })
+				expect(root.free > h.kernel.Clock.Unix()).toBe(true)
+				expect(w.Hills:Awake().key).toBe("g_jelly_1")
 				h:Advance(Config.ITCH + 60)
 				expect(w.Hills:Awake() and w.Hills:Awake().key).toBe(row.key)
+				expect(root.waits).toEqual({ other.key })
+				h:Advance(Config.ITCH + 60)
+				expect(w.Hills:Awake() and w.Hills:Awake().key).toBe(other.key)
+				expect(root.waits).toBe(false)
 			end
 		)
 	end)

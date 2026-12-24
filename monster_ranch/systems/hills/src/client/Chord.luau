@@ -1,10 +1,10 @@
 --[[
 	Chord: how one calls the Hill that is a friend. Before its nose lie three stones, small, large and very large. Each has one note, and it
 	sounds under the body that fits it: kitten, horse, house. A stone shines for 40 seconds; when all three do, it hears its name. Alone one
-	changes the body twice, two friends share it. As long as the land does not trust one enough the stones are only stones.
+	changes the body twice, two friends share it. As long as the land does not trust one enough only some of the stones sound.
 
 		Chord.new(ctx, row) -> chord          row of a friend
-		chord:Step(now, ready, heard)         ready = it may be called just now; heard = it waits for its turn
+		chord:Step(now, notes, heard)         notes = 0 to 3: so many of its stones sound for me, the rest are holes in the chord; heard = it waits
 		chord:Destroy()
 ]]
 
@@ -87,7 +87,7 @@ function Chord:_on(i: number): boolean
 	return false
 end
 
-function Chord:Step(now: number, ready: boolean, heard: boolean)
+function Chord:Step(now: number, notes: number, heard: boolean)
 	local eye = workspace.CurrentCamera.CFrame.Position
 	self:_show((eye - self.stones[2].at.Position).Magnitude < NEAR)
 	if not self.there then
@@ -99,7 +99,7 @@ function Chord:Step(now: number, ready: boolean, heard: boolean)
 	end
 	self.heard = heard
 	for i, stone in self.stones do
-		local on = self:_on(i)
+		local on, ready = self:_on(i), i <= notes
 		if on and not stone.on then
 			local at = stone.at.Position
 			if ready then
@@ -133,7 +133,7 @@ function Chord:Step(now: number, ready: boolean, heard: boolean)
 			elseif ready then 0.84 + 0.08 * math.sin(now * 2 - i)
 			else 1
 	end
-	if all and ready and not heard and now - self.asked > 6 then
+	if all and not heard and now - self.asked > 6 then
 		self.asked = now
 		task.spawn(function()
 			self.ctx.Net:Request("Call", { land = self.row.land })
