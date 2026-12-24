@@ -158,8 +158,15 @@ function Parcel:Step(dt: number)
 	self.plank:PivotTo(hinge)
 
 	-- he
-	local z, band = Plan.at(self.plan, clock - now.at)
-	local spot = self:_on(0, z)
+	local goal, band = Plan.at(self.plan, clock - now.at, now.mate)
+	local z = self.z or goal
+	z += math.clamp(goal - z, -40 * dt, 40 * dt) -- he is quicker than he ever has to be, unless a friend has called him
+	self.z = z
+	if math.abs(goal - z) > 1 then
+		band = nil
+	end
+	self.aside = (self.aside or 0) + ((if now.mate then 5.5 else 0) - (self.aside or 0)) * math.min(1, dt * 6)
+	local spot = self:_on(self.aside, z)
 	local since = if throw then clock - Plan.lands(throw) else -1
 	if throw and since >= 0 and self.landed ~= throw then
 		self.landed = throw
@@ -234,7 +241,8 @@ end
 
 function Parcel:Feast(stars: number)
 	local stage = self.shelf.Stage
-	local at = self:_on(0, (Plan.at(self.plan, self.shelf.Now() - self.now.at))).Position + V(0, 8, 0)
+	local at = self:_on(0, (Plan.at(self.plan, self.shelf.Now() - self.now.at, self.now.mate))).Position
+		+ V(0, 8, 0)
 	stage.Moment("bullseye", at)
 	stage.Sound:Play("cheer", { at = at })
 	stage.Buzz("medium")

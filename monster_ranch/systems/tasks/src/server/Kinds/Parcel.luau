@@ -1,6 +1,7 @@
 --[[
 	The parcel throw, server. The parcel is a body of the ledger ("p"). Whoever stands at the near end and taps, jumps. Rules and `now`:
-	shared/Kinds/Parcel. Whoever has thrown one is paid.
+	shared/Kinds/Parcel. Whoever has thrown one is paid,
+	and whoever stood on the mat where one was caught.
 
 	throw.hit = "yes" | "size" (he has it, but wished for the other one) | "miss" | "flop"      Oops the same three
 ]]
@@ -19,7 +20,7 @@ function Parcel.Open(shelf: any, place: any, seed: number): any
 	local key = shelf.Piece(place, 1, function()
 		return { natural = 0, cap = 2, owner = false, may = true, x = x, z = z }
 	end)
-	return { seed = seed, at = shelf.Now(), n = 1, got = 0, key = key, throw = false, who = {} }
+	return { seed = seed, at = shelf.Now(), n = 1, got = 0, mate = false, key = key, throw = false, who = {} }
 end
 
 function Parcel.Close(shelf: any, _place: any, now: any)
@@ -30,7 +31,7 @@ local function judge(plan: any, now: any, throw: any): string
 	if throw.band == 0 then
 		return "flop"
 	end
-	local z = Plan.at(plan, Plan.lands(throw) - now.at)
+	local z = Plan.at(plan, Plan.lands(throw) - now.at, now.mate)
 	if math.abs(z - Plan.far(throw.band)) > Plan.ARMS then
 		return "miss"
 	end
@@ -54,7 +55,30 @@ function Parcel.Things(now: any): { string }
 	return { now.key }
 end
 
+-- A friend on one of the mats: he runs to her, and there he stays.
+local function mate(shelf: any, place: any, now: any)
+	local band: any = false
+	for _, player in shelf.Mount:Within(place.x, place.z, AROUND) do
+		local at = shelf.Mount:Where(player)
+		local mat = Plan.mat(Fit.into(place, at.x, at.z))
+		if mat then
+			band = mat
+			now.who["u" .. player.UserId] = now.who["u" .. player.UserId]
+				or now.throw and now.throw.hit == "yes"
+				or nil
+		end
+	end
+	if band ~= now.mate then
+		now.mate = band
+		if not band then
+			now.at = shelf.Now() -- he runs on from his first mat
+		end
+		shelf.Show(place.id)
+	end
+end
+
 function Parcel.Tick(shelf: any, place: any, now: any, _seconds: number)
+	mate(shelf, place, now)
 	local throw = now.throw
 	if
 		not throw
@@ -106,7 +130,7 @@ function Parcel.Hint(shelf: any, place: any, now: any, player: any): any
 	local best: number?, when = nil, 0
 	for ahead = 0, AHEAD, 0.2 do
 		local time = shelf.Now() + ahead
-		local _, band, left = Plan.at(plan, time + Plan.HOP + Plan.FLY - now.at)
+		local _, band, left = Plan.at(plan, time + Plan.HOP + Plan.FLY - now.at, now.mate)
 		local body = band and wish + band - 1
 		if
 			body

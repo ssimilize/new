@@ -2,14 +2,15 @@
 --[[
 	The parcel throw: a parcel lies on one end of a seesaw, she jumps onto the other. The larger she is beside the parcel, the further it
 	flies. Over there somebody runs from mat to mat with open arms and thinks of the parcel he wishes for: a small one or a large one. So
-	two sizes have to be right, and the moment.
+	two sizes have to be right, and the moment. When a friend stands over there on a mat, he runs to her and stays: she says how far.
 
 		Parcel.make(seed) -> { wishes = { 0 | 1 }, stays = { { band, from, to } }, all }      seconds; they come round again
-		Parcel.at(plan, age) -> z, band | nil, left       where he is, on which mat he stands and for how many seconds more
+		Parcel.at(plan, age, mate?) -> z, band | nil, left       where he is, on which mat he stands and for how many seconds more
+		Parcel.mat(right, ahead) -> band | nil            the mat on which a friend stands there
 		Parcel.band(own, parcel) -> 0..3                  0 = it plumps down before the seesaw; 1 2 3 = the mats
 		Parcel.far(band) -> studs
 		Parcel.lands(throw) -> time                       when it comes down
-	now = { seed, at = since when he runs, n = which parcel, got, key, throw = false | { at, own, size, band, hit } }
+	now = { seed, at = since when he runs, mate = the mat of a friend | false, n = which parcel, got, key, throw = false | { at, own, size, band, hit } }
 ]]
 local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
 
@@ -55,7 +56,19 @@ function Parcel.make(seed: number): any
 	return { wishes = wishes, stays = stays, all = time }
 end
 
-function Parcel.at(plan: any, age: number): (number, number?, number)
+function Parcel.mat(right: number, ahead: number): number?
+	for band, far in FAR do
+		if math.abs(right) < Parcel.ARMS and math.abs(ahead - far) < Parcel.ARMS then
+			return band
+		end
+	end
+	return nil
+end
+
+function Parcel.at(plan: any, age: number, mate: (number | false)?): (number, number?, number)
+	if mate then
+		return FAR[mate], mate, 99
+	end
 	age %= plan.all
 	for n, stay in plan.stays do
 		if age <= stay.to then
