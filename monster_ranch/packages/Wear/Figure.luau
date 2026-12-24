@@ -125,6 +125,14 @@ function Figure.solve(root: CFrame, angles: { [string]: Vector3 }, out: { CFrame
 	return out
 end
 
+-- Only her waist, for whoever does not need the rest yet.
+function Figure.waist(root: CFrame, angles: { [string]: Vector3 }): CFrame
+	local joint = Figure.JOINTS[Figure.INDEX.waist]
+	local turn = angles.waist
+	local place = root * CFrame.new(joint.off)
+	return if turn then place * angles3(rad(turn.X), rad(turn.Y), rad(turn.Z)) else place
+end
+
 function Figure.warp(out: { CFrame }, base: CFrame, index: number): CFrame
 	return base * out[index] * undo[index]
 end

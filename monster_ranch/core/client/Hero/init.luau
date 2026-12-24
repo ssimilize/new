@@ -129,6 +129,7 @@ function Hero.New(options: Any): Any
 		_cframes = {},
 		_groups = {},
 		_bones = {},
+		_now = {}, -- what moves the skin of each joint
 		_effects = {},
 		_lives = {},
 		_glows = {},
@@ -190,8 +191,7 @@ function Hero:_wear(template: Any, face: Any)
 				bone = part:FindFirstChild("b" .. id),
 				id = id,
 				rest = Vector3.zero, -- where it lies in the part at size 1
-				to = CFrame.new(-at),
-				back = CFrame.new(at),
+				at = at,
 			}
 		end
 		for _, one in bones do
@@ -563,7 +563,13 @@ function Hero:_solve(dt: number)
 	for i, frame in out do
 		self.CFrames[i] = if k == 1 then frame else frame.Rotation + about + (frame.Position - about) * k
 	end
+	local warps, now = sway.warps, self._now
+	for i = 1, #Figure.JOINTS do
+		now[i] = Figure.warp(out, CFrame.identity, i)
+	end
 	sway:Step(dt, out, {
+		joints = now,
+		half = self.Half,
 		wings = if self._pride then self._bears else self._mover.wings,
 		hands = if self._deed then self._deed:Hands(self._mover.hands) else self._mover.hands,
 		wind = self._wind,
@@ -571,19 +577,29 @@ function Hero:_solve(dt: number)
 		event = mood.event,
 		since = if mood.event then mood.time - mood.felt else nil,
 	})
-	local warps, joints = sway.warps, #Figure.JOINTS
-	local now = {}
-	for i = 1, joints do
-		now[i] = Figure.warp(out, CFrame.identity, i)
-	end
+	-- Skin, ink and gold lie on the same bones: how one has moved as her head (or her waist) sees it is reckoned once for all of them.
+	local moves = {}
 	for i, group in self._groups do
 		local home = now[Figure.INDEX[group.home]]
-		local frame = home * CFrame.new(group.centre)
+		local frame = home + home:VectorToWorldSpace(group.centre)
 		self._cframes[i] = if k == 1 then frame else frame.Rotation + about + (frame.Position - about) * k
-		local back = home:Inverse()
+		local own = moves[group.home]
+		if not own then
+			own = { back = home:Inverse(), of = {} }
+			moves[group.home] = own
+		end
+		local back, of = own.back, own.of
 		for _, one in self._bones[i] do
-			local bent = one.to * back * (now[one.id] or warps[one.id]) * one.back
-			one.bone.Transform = if k == 1 then bent else bent.Rotation + bent.Position * k
+			local id, at = one.id, one.at
+			local move = of[id]
+			if not move then
+				move = back * (now[id] or warps[id])
+				of[id] = move
+			end
+			-- = CFrame.new(-at) * move * CFrame.new(at)
+			local shift = move:VectorToWorldSpace(at) - at
+			one.bone.Transform = move
+				+ (if k == 1 then shift else (move.Position + shift) * k - move.Position)
 		end
 	end
 	Workspace:BulkMoveTo(self.Parts, self._cframes, Enum.BulkMoveMode.FireCFrameChanged)
@@ -619,8 +635,7 @@ end
 function Hero:_glance(dt: number, root: CFrame, angles: any)
 	local want, there = Vector2.zero, false
 	if self._at then
-		local out = Figure.solve(root, angles, self._joints)
-		local seen = out[Figure.INDEX.waist]:PointToObjectSpace(self:_unit(self._at))
+		local seen = Figure.waist(root, angles):PointToObjectSpace(self:_unit(self._at))
 			- (Figure.M.head - Vector3.new(0, 2.1, 0))
 		local flat = math.sqrt(seen.X * seen.X + seen.Z * seen.Z)
 		if seen.Z < 0.4 * flat then

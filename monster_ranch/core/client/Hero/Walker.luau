@@ -60,6 +60,7 @@ local AGAIN = 0.3 -- seconds: hats arrive late, and the camera of Roblox writes 
 local FAR = 260 -- studs
 local JUMP = 14 -- studs in one frame: a journey, not a step
 local HURRY = 8.5 -- studs a second: from here on she runs
+local CLOTH = 14 -- studs: from here on nobody counts how often in a second a lock swings
 local PLAIN = 70 -- studs: from here on nobody sees that a hand comes after its arm
 local AWAKE = 25 -- seconds
 local HILL = 3 -- the size at which she awakens with her monster
@@ -439,7 +440,13 @@ function Walker:Step(dt: number)
 		end
 		return
 	end
-	local every = if self._own or far < 40 then 1 elseif far < 90 then 2 elseif far < 160 then 4 else 6
+	local flies = self._ride ~= nil and self._ride.Flying ~= nil
+	local every = if far < 40 then 1 elseif far < 90 then 2 elseif far < 160 then 4 else 6
+	if self._own then
+		-- From a house on the player sees her small: every other frame, as long as there are plenty of them.
+		every = if far < 40 or flies or dt > 1 / 45 then 1 else 2
+	end
+	hero.Half = far > CLOTH
 	-- Whoever comes into sight together (a film ends) would think in the same frame from then on: each begins at another one.
 	self._wait = every + (if self._place then 0 else self._turn % every)
 	dt, self._late = self._late, 0

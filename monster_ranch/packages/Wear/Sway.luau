@@ -9,6 +9,9 @@
 			wind    Vector3: how the air moves, studs a second (the way she makes herself is added by itself)
 			hands   { [1] = right, [-1] = left }: Vector3 of the two front fingers, the last one and the thumb: 0 open, 1 closed
 			wings   { up, sweep, bend, beat, pace, flat } of the pose: flat = 1 beats towards the back, for one who lies in the air    lift  0..1: hair rises (awakening)
+			half    true = seen from some way off: hair and cloth are reckoned thirty times a second, half of them now and half in the
+			        next frame, and go along with head and body in between
+			joints  what Figure.warp says of the joints, when somebody has asked already
 		sway.warps[bone] = CFrame      what moves the skin of this bone from the bind pose into the world
 
 	A chain is a row of points. Each one is drawn back to where the modelled shape has it, comes late, falls when she leans,
@@ -29,6 +32,9 @@ local sin, cos, max, min, rad = math.sin, math.cos, math.max, math.min, math.rad
 local HEAD, BODY = Figure.M.head, V3(0, 2.35, 0)
 local NECK, WAIST = Figure.INDEX.neck, Figure.INDEX.waist
 local DOWN = V3(0, -1, 0)
+
+local SOFT = { hair = true, cloth = true, tail = true }
+local HALF = 1 / 31 -- seconds
 
 local MOST = { hair = 70, cloth = 95, tail = 80, wing = 0, hand = 0 }
 
@@ -52,6 +58,8 @@ function Sway.new(chains: { Any }): Any
 			body = {},
 			behind = {},
 			keep = {},
+			kept = {}, -- bones as the joint above sees them, for the frames in between
+			late = 0,
 			turn = n * 1.7,
 			rise = Sway.rise(points[1], points[#points], n),
 		}
@@ -158,12 +166,13 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 	dt = min(dt, 0.1)
 	self.time += dt
 	local time = self.time
+	local half = o.half == true and dt > 0
+	self.halves = if half then (self.halves or 0) + 1 else 0
 	local wings, hands = o.wings or REST_WINGS, o.hands or REST_HANDS
 	self.beat = (self.beat or 0) + dt * wings.pace
-	local steps = max(1, math.ceil(dt * 60))
-	local h = dt / steps
+	local whole = dt
 	local wind, lift = o.wind or Vector3.zero, o.lift or 0
-	local known = {}
+	local known = o.joints or {}
 	local head, body
 	local function joint(index: number): CFrame
 		local warp = known[index]
@@ -175,10 +184,23 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 	end
 	head, body = joint(NECK) * HEAD, joint(WAIST) * BODY
 	local warps, felt = self.warps, false
-	for _, own in self.chains do
+	for n, own in self.chains do
 		local row = own.row
 		local warp = joint(row.above)
 		local first = warp
+		dt = whole
+		if SOFT[row.kind or "hair"] then
+			dt += if dt > 0 then own.late else 0
+			-- In the second frame every other one goes first: from then on they take turns.
+			if half and self.halves > 1 and dt < HALF and not (self.halves == 2 and n % 2 == 1) then
+				own.late = dt
+				for i, id in row.bones do
+					warps[id] = warp * own.kept[i]
+				end
+				continue
+			end
+			own.late = 0
+		end
 		local points = row.points
 		local from = warp * points[1]
 		-- Her own way through the air, and how it changes: that is what throws the hair.
@@ -232,6 +254,8 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 			air *= 26 / strong
 			strong = 26
 		end
+		local steps = max(1, math.ceil(dt * 60 - 0.01))
+		local h = dt / steps
 		local quick, calm = own.quick, own.calm
 		local k, c = quick * quick, 2 * calm * quick
 		-- The modelled shape already hangs: only what is new pulls.
@@ -312,6 +336,12 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 				warp = CFrame.new(base) * bend * CFrame.new(-base) * warp
 			end
 			warps[id] = warp
+		end
+		if half then
+			local undo = first:Inverse()
+			for i, id in row.bones do
+				own.kept[i] = undo * warps[id]
+			end
 		end
 	end
 end

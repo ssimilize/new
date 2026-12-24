@@ -300,6 +300,39 @@ return function(t)
 			expect((tip(sway, fringe) - fringe.points[4]).Magnitude < 0.45).toBe(true)
 		end)
 
+		it(
+			"swings half as often from some way off, goes along with the head in between, and nobody sees it",
+			function()
+				local rows = { chain(), chain() }
+				rows[2].bones = { 104, 105, 106 }
+				local whole, half = Sway.new(rows), Sway.new(rows)
+				local most, rested = 0, { 0, 0 }
+				local seen = {}
+				for i = 1, 120 do
+					local t = i / 60
+					local place = CFrame.new(math.sin(t * 2) * 5, 0, -18 * t)
+						* CFrame.Angles(0, math.sin(t * 2) * 0.6, 0)
+					local now = joints(place)
+					whole:Step(1 / 60, now, {})
+					half:Step(1 / 60, now, { half = true })
+					local neck = Figure.warp(now, CFrame.new(), rows[1].above)
+					for n, row in rows do
+						most = math.max(most, (tip(whole, row) - tip(half, row)).Magnitude)
+						-- As her head sees it: it stands still in every other frame, and never both of them in the same one.
+						local own = neck:PointToObjectSpace(tip(half, row))
+						if seen[n] and (own - seen[n]).Magnitude < 1e-4 then
+							rested[n] += 1
+						end
+						seen[n] = own
+					end
+				end
+				expect(most).toBeLessThan(0.45)
+				for n = 1, 2 do
+					expect(rested[n] >= 55 and rested[n] <= 62).toBe(true)
+				end
+			end
+		)
+
 		it("lets a piece say itself how its bones move", function()
 			local row, seen = chain(), {}
 			row.kind, row.side, row.above = "own", -1, Figure.INDEX.waist
