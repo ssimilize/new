@@ -648,12 +648,17 @@ local rows: { any } = {
 		end,
 	},
 	{
+		BORN - 1,
+		function(s)
+			s:Sound("rise.cometunit")
+		end,
+	},
+	{
 		WAKE,
 		function(s)
 			Away.camera(s, "unit.wake", wake)
 			s.hero:Pose("stand")
 			s.hero:Face("smile")
-			s:Sound("charge")
 		end,
 	},
 	{
@@ -674,8 +679,7 @@ local rows: { any } = {
 			s:Flash(0x9AF6F6, 0.1, 0.45)
 			s:Shake(0.9)
 			s:Lift(1, 0.15)
-			s:Sound("fanfare")
-			s:Sound("rocket")
+			s:Sound("awake.cometunit")
 			s.state.sparks:Burst(34)
 		end,
 	},
@@ -720,7 +724,7 @@ local rows: { any } = {
 }
 piece.rows = rows
 
-local function awake(when: number, sound: string): { any }
+local function awake(when: number): { any }
 	return {
 		{
 			0,
@@ -736,8 +740,7 @@ local function awake(when: number, sound: string): { any }
 				s:Awake()
 				s.hero:Face("joy", 1.2)
 				s:Lift(0.8, 0.15)
-				s:Sound(sound)
-				s:Sound("birth")
+				s:Sound("awake.cometunit")
 				s:Shake(0.25)
 			end,
 		},
@@ -751,8 +754,7 @@ local function awake(when: number, sound: string): { any }
 	}
 end
 
-piece.flight =
-	{ seconds = 1.6, rows = awake(0.5, "rocket"), budget = { particles = 40, parts = 8, lights = 0 } }
-piece.far = { seconds = 1.9, rows = awake(0.72, "purr"), budget = { particles = 24, parts = 16, lights = 0 } }
+piece.flight = { seconds = 1.6, rows = awake(0.5), budget = { particles = 40, parts = 8, lights = 0 } }
+piece.far = { seconds = 1.9, rows = awake(0.72), budget = { particles = 24, parts = 16, lights = 0 } }
 
 return piece

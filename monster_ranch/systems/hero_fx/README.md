@@ -42,7 +42,7 @@ Colours: what is drawn here shines by itself, and the light of the worlds makes 
 
 State: built, judged (by this lane, by day and night), passed (by the lead).
 
-19 aura, 23 entrance, 19 awakening, 30 trail, 20 steps.
+20 aura, 24 entrance, 20 awakening, 30 trail, 20 steps.
 
 | Set | Slot | Id | Name | Tier | In one sentence | State |
 |---|---|---|---|---|---|---|
@@ -103,6 +103,9 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | yellowrooms | aura | yellowrooms | Someone Else's Door | 3 | Three doors follow you. A duck opens them, one after the other. Sorry, wrong door. | judged |
 | yellowrooms | entrance | yellowrooms | The Other Door | 3 | Behind the first door is a duck. Behind the second door is the duck. You fall out of the third. | judged |
 | yellowrooms | awakening | yellowrooms | This Way Out | 5 | The lamps go out, one after the other. Something with horns comes round the corner. It squeaks. | judged |
+| comet | aura | comet | Sidekicks | 3 | Three small ones in masks follow you and practise the landing. One of them needs more practice. | judged |
+| comet | entrance | comet | Good for the Pose | 3 | One knee, one fist, one crater. Bad for the knee, worse for the pavement. A mouse has plasters. | judged |
+| comet | awakening | comet | Page One | 5 | A meteor falls on the city. You hold up one finger. It is not a meteor, it is somebody's child. | judged |
 | - | entrance | anvil | Look Out | 3 | Something very heavy falls from the sky. It is made of foam. | judged |
 | - | entrance | cannon | Dramatic Pause | 4 | Three, two, one, pff. Wait for it. | judged |
 | - | entrance | letter | Special Delivery | 3 | Sent by air, stamped too hard, and you were inside. | judged |

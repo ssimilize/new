@@ -238,6 +238,13 @@ return {
 		["This Way Out"] = "Salida por aquí",
 		["THIS WAY OUT"] = "SALIDA POR AQUÍ",
 		["The lamps go out, one after the other. Something with horns comes round the corner. It squeaks."] = "Las lámparas se apagan, una tras otra. Algo con cuernos dobla la esquina. Chirría.",
+		["Sidekicks"] = "Ayudantes",
+		["Three small ones in masks follow you and practise the landing. One of them needs more practice."] = "Tres pequeños con máscara te siguen y practican el aterrizaje. Uno necesita más práctica.",
+		["Good for the Pose"] = "Bueno para la pose",
+		["One knee, one fist, one crater. Bad for the knee, worse for the pavement. A mouse has plasters."] = "Una rodilla, un puño, un cráter. Malo para la rodilla, peor para la acera. Un ratón trae tiritas.",
+		["Page One"] = "Página uno",
+		["PAGE ONE"] = "PÁGINA UNO",
+		["A meteor falls on the city. You hold up one finger. It is not a meteor, it is somebody's child."] = "Un meteorito cae sobre la ciudad. Levantas un dedo. No es un meteorito, es el hijo de alguien.",
 	},
 	pt = {
 		-- surge
@@ -477,5 +484,12 @@ return {
 		["This Way Out"] = "Saída por aqui",
 		["THIS WAY OUT"] = "SAÍDA POR AQUI",
 		["The lamps go out, one after the other. Something with horns comes round the corner. It squeaks."] = "As lâmpadas se apagam, uma depois da outra. Algo com chifres dobra a esquina. E range.",
+		["Sidekicks"] = "Ajudantes",
+		["Three small ones in masks follow you and practise the landing. One of them needs more practice."] = "Três pequenos de máscara seguem você e treinam o pouso. Um deles precisa treinar mais.",
+		["Good for the Pose"] = "Bom para a pose",
+		["One knee, one fist, one crater. Bad for the knee, worse for the pavement. A mouse has plasters."] = "Um joelho, um punho, uma cratera. Ruim para o joelho, pior para a calçada. Um rato traz curativos.",
+		["Page One"] = "Página um",
+		["PAGE ONE"] = "PÁGINA UM",
+		["A meteor falls on the city. You hold up one finger. It is not a meteor, it is somebody's child."] = "Um meteoro cai sobre a cidade. Você levanta um dedo. Não é um meteoro, é o filho de alguém.",
 	},
 }

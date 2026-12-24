@@ -72,6 +72,7 @@ return {
 		"zipgrin",
 		"ruffleroyal",
 		"twoslice",
+		"smallstep",
 	},
 	bottom = {
 		"drift",
@@ -93,6 +94,7 @@ return {
 		"swappedlegs",
 		"crumbtray",
 		"petticoat",
+		"bouncepants",
 	},
 	shoes = {
 		"strider",
@@ -114,6 +116,7 @@ return {
 		"tinsoldiers",
 		"rubberfeet",
 		"sparklesteps",
+		"craterhoppers",
 	},
 	gloves = {
 		"spark",
@@ -127,6 +130,7 @@ return {
 		"drumrollcuffs",
 		"hotmitts",
 		"encoregloves",
+		"rockcollectors",
 	},
 	neck = { "comettail", "chandelier" },
 	hat = {
@@ -197,6 +201,7 @@ return {
 		"fullywound",
 		"butterside",
 		"peacockfan",
+		"suncatchers",
 	},
 	tail = {
 		"plug",
@@ -215,7 +220,7 @@ return {
 		"koitail",
 	},
 	cape = { "laststand", "snowcapelet", "surprise", "nightlining", "thousandfeathers", "stardust" },
-	pack = { "softplates", "woodsword", "flyingbook" },
+	pack = { "softplates", "woodsword", "flyingbook", "lunarlunch" },
 	eyes = {
 		"star",
 		"almond",
@@ -376,6 +381,7 @@ return {
 		"toasted",
 		"firstcheese",
 		"yellowrooms",
+		"comet",
 	},
 	trail = {
 		"pencil",
@@ -455,6 +461,7 @@ return {
 		"toasted",
 		"firstcheese",
 		"yellowrooms",
+		"comet",
 	},
 	awakening = {
 		"starstorm",
@@ -477,6 +484,7 @@ return {
 		"toasted",
 		"firstcheese",
 		"yellowrooms",
+		"comet",
 	},
 	pose = {
 		"star",
@@ -529,5 +537,24 @@ return {
 		"sockslide",
 		"stomp",
 		"washer",
+	},
+	fabric = {
+		"checks",
+		"dots",
+		"stripes",
+		"hearts",
+		"paws",
+		"stars",
+		"candy",
+		"comic",
+		"patchwork",
+		"rainbow",
+		"beetle",
+		"ice",
+		"lava",
+		"silver",
+		"galaxy",
+		"gold",
+		"holo",
 	},
 } :: { [string]: { string } }

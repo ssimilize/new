@@ -13,6 +13,7 @@
 		draw      low, one hand (her left) at the other hip: before the cut
 		cut       after it: a long step, that arm out and up
 		poke      on her toes, leaning over, one finger out (her left)
+		halt      one finger up and out to the side (her left), the other hand at the hip: that is far enough
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -134,6 +135,24 @@ local Moves: { [string]: any } = {
 				add(side .. "shoulder", 7 * sin(t * 6 + sign), 0, 5 * sign * sin(t * 6.5))
 			end
 		end,
+	},
+	halt = {
+		hand = { 0.1, 0.8 },
+		arm = { 4, 18 },
+		elbow = 18,
+		leg = { 0, 8 },
+		waist = 3,
+		neck = -6,
+		quick = 30,
+		wings = FOLDED,
+		face = "calm",
+		more = {
+			leftshoulder = v(20, 0, -138),
+			leftelbow = v(6),
+			rightshoulder = v(-24, 0, 52),
+			rightelbow = v(40, 0, -92),
+			waist = v(2, 0, -5),
+		},
 	},
 	poke = {
 		hand = { 0.1, 0.9 },
