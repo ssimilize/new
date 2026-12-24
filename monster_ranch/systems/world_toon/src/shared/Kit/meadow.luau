@@ -298,25 +298,47 @@ return {
 	["toon/sunflower"] = function(make)
 		local Shape = make.Shape
 		local flower = Shape.tube(
-			{ { 0, -0.5, 0 }, { 1.2, 8, -0.6 }, { 0, 19, -1 } },
-			0.9,
-			{ sides = 4, smooth = 1, colour = LEAF }
+			{ { 0, -0.5, 0 }, { 0.9, 5, -0.4 }, { 1.2, 10, -0.7 }, { 0.6, 15, -1 }, { 0, 19.4, -1 } },
+			0.85,
+			{ sides = 7, smooth = 1, colour = LEAF }
 		)
+		-- Two leaves that grow out of the stalk, fold along the middle and let their tips hang.
 		for _, side in { -1, 1 } do
-			flower:Add(
-				Shape.slab(Shape.Outline.leaf(9, 4.4, 1), 0.5, { colour = GRASS }):Turn(0, 0, side * -62),
-				side * 4.4,
-				9 + side,
-				-0.4
-			)
+			local from, up = 1.15, if side > 0 then 9.4 else 6.6
+			flower:Add(Shape.sheet(1, 1, {
+				cells = { 8, 4 },
+				thick = 0.28,
+				soft = 50,
+				at = function(u, v)
+					local wide = 2.7 * math.sin(math.pi * math.clamp(u, 0.03, 1) ^ 0.72) ^ 0.8 + 0.22
+					local off = (v - 0.5) * 2 * (if side > 0 then 1 else -1)
+					local lift = 5.4 * u - 4.6 * u * u + 0.45 * math.abs(off) * wide * 0.5
+					return from + side * u * 9.4, up + lift, -0.7 + off * wide
+				end,
+			}):Paint(function(x, _, z)
+				return if math.abs(z + 0.7) < 0.35 then LEAF else GRASS
+			end))
 		end
-		flower:Add(Shape.slab(Shape.Outline.gear(9, 7.6, 5), 0.9, { colour = Ink.GOLD }), 0, 20, 0)
+		-- Two rows of petals, the one behind darker and between them.
+		for row, look in { { 7.7, 0xF0A81E, -0.55, 0.5 }, { 7.9, Ink.GOLD, 0.05, 0 } } do
+			for i = 1, 11 do
+				local petal = Shape.slab(
+					Shape.Outline.smooth(
+						{ { -1.1, 3.6 }, { -1.75, 5.6 }, { 0, look[1] }, { 1.75, 5.6 }, { 1.1, 3.6 } },
+						1
+					),
+					0.5,
+					{ colour = look[2] }
+				)
+				flower:Add(petal:Turn(-7 * row, 0, (i + look[4]) / 11 * 360), 0, 20, look[3])
+			end
+		end
 		flower:Add(
 			Shape.lathe({ { 0, 1.5 }, { 3.4, 1.2 }, { 4.7, 0 } }, { sides = 8, colour = 0xE8A050 })
 				:Turn(90, 0, 0),
 			0,
 			20,
-			0.4
+			0.2
 		)
 		local pieces = toon(make, flower, 9, 0.28)
 		local face = Shape.new()
