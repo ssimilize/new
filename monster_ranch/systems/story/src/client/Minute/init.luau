@@ -72,7 +72,10 @@ local NOD = 0.08 -- seconds the eye is behind the nodding of her head
 local GLANCE = 0.5 -- radians to either side
 -- All of her, when she has become a hill again: radians round to her right and to the front (from behind her castle hides her head and
 -- him), studs away, degrees from above, and for how long.
-local WHOLE = { side = 2.3, far = 172, pitch = 3, up = 0.62, fov = 58, long = 0.95 }
+local WHOLE = { side = 2.3, far = 172, pitch = 3, up = 0.62, fov = 58, long = 1.45 }
+-- He falls after her, and the eye with him, so far behind and over him: it sees both, him and how small she is down there. When he
+-- sits it goes back to its place behind her.
+local AFTER = { back = 7, up = 6 }
 local DEEP, SINKS, SLOW = -8, 5, 0.65 -- the lake: from this ground on she wades, a little deeper than it is, and slower
 local POPS = { 0.8, 1.5, 2.2 } -- of the pull
 local HOLDS = 0.53 -- so much slower while one pulls away from him
@@ -1505,6 +1508,37 @@ end
 -- On her: first round her face and over one ear, then behind her head. As a smaller one she is seen from behind; when she
 -- becomes a hill again one sees all of her for a moment, from the front side, and then flies back to the seat. In the lake the eye
 -- goes round to her side once.
+function Minute:_after(dt: number, from: Vector3, goal: Vector3, place: CFrame): (Vector3, Vector3)
+	local a, sits = self.after, self.sits
+	if self.fall and (not a or a.fall ~= self.fall) then
+		local eye, at = place * self.leftFrom, place * self.leftGoal
+		-- From far away or from before him it is a cut, in the smoke: on the way behind him it would go through him.
+		local cut = (eye - sits).Magnitude > 30 or place:VectorToObjectSpace(eye - sits).Z < 1
+		a = {
+			fall = self.fall,
+			from = eye - sits,
+			way = (at - eye).Unit,
+			time = if cut then 9 else 0,
+			share = 1,
+		}
+		self.after = a
+	end
+	a.time += dt
+	if not self.fall then
+		a.share *= exp(-dt * 12)
+		if a.share < 0.01 then
+			self.after, self.leftAt = nil, nil
+			return from, goal
+		end
+	end
+	local u = 1 - exp(-a.time * 10)
+	local eye = place:VectorToWorldSpace(V(0, AFTER.up, AFTER.back))
+	local to = sits + eye
+	local way = (-eye).Unit + (self.at + V(0, self.tall * 0.5, 0) - to).Unit
+	local now = sits + a.from:Lerp(eye, u)
+	return from:Lerp(now, a.share), goal:Lerp(now + a.way:Lerp(way.Unit, u) * 12, a.share)
+end
+
 function Minute:_rideEye(dt: number): (CFrame, number)
 	local yaw = self.me.yaw
 	self.eyeYaw = self.eyeYaw or yaw
@@ -1524,9 +1558,7 @@ function Minute:_rideEye(dt: number): (CFrame, number)
 		from, goal, fov = self:_behind(dt)
 		self.on = 0
 		if self.leftAt then
-			self.leftAt += dt
-			local k = exp(-self.leftAt * 7)
-			from, goal = from:Lerp(place * self.leftFrom, k), goal:Lerp(place * self.leftGoal, k)
+			from, goal = self:_after(dt, from, goal, place)
 			from = V(from.X, max(from.Y, self.height(from.X, from.Z) + 0.6), from.Z)
 		end
 	elseif not self.seated and self.tapped > 0 then
@@ -1678,6 +1710,9 @@ function Minute:_about(): (Vector3?, number, any)
 	if phase == "wake" and t < EYES.hop then
 		return mama.place * mama:Local("eyes").Position, self.tall * 0.14, mama
 	elseif phase == "wake" or phase == "ride" then
+		if self.fall then
+			return self.sits + V(0, 2, 0), 4, mama
+		end
 		local whole = self.boards and self.boards < WHOLE.long and self.size == 3
 		if self.size == 3 and not whole or self.size == 2 and (self.near or 0) > 0.5 then
 			return self.sits + V(0, 2, 0), 4, mama
