@@ -194,6 +194,18 @@ meanwhile, and four beats are one beat of the ring. No `Hush`, `Drop` or `Bang` 
 | `cloud.meet` | `at` | two clouds meet: thunder of wool |
 | `cloud.thanks` | `count 1..12` | a heart flies up to the maker, each a step higher |
 
+**Every day** (`Days.luau`):
+
+| Name | Options | When |
+|---|---|---|
+| `crumb` | `stuff, body, at` | one flies into the bag; nothing beside it |
+| `hop.off` | `body, at` | she gets down from a kitten, horse, house, hill (from a hill she is in the air at 0.55 s) |
+| `hop.open` `hop.flap` `hop.down` | `kind, at` | in that jump: what she wears opens (`wings`, `cape`, `umbrella`, `leaf`), one beat of it, she lands. The wind comes by itself |
+| `hop.on` `hop.catch` | `body, at` | she leaps up (sits at 0.45 s); it picks her up at a gallop (0.48 s) |
+| `morning` `morning.tells` | `count 1..4, at` | she wakes at home (2.6 s, the sun at 1.4 s); what has happened says so, one after the other |
+| `learnt` `learnt.again` | `count 2..4` | a trick is told: one tone a picture, 0.17 s apart, then aha; later the strip stands there |
+| `chain.bow` `chain.flags` `chain.paw` | `at` | the first link; the gate; the paw closes at 0.35 s |
+
 **Powers, Hills, lands, home** (`Wilds.luau`):
 
 | Name | Options | When |

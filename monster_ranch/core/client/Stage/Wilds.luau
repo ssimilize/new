@@ -23,6 +23,7 @@
 	Tries: with which options audio/studio measures each.
 ]]
 
+local Days = require(script.Parent.Days)
 local Duels = require(script.Parent.Duels)
 local Golden = require(script.Parent.Golden)
 local Instruments = require(script.Parent.Instruments)
@@ -1035,5 +1036,6 @@ end)
 Golden(Make, Tries) -- the light, hearts, the giant under the home
 Duels(Make, Tries) -- the powers in the ring
 Touches(Make, Tries) -- a finger on a body, a paw on a cloud
+Days(Make, Tries) -- crumbs, off and on, the morning, what one has learnt
 
 return { Rows = Sizes.rows(Make), Make = Make, Tries = Tries, Chords = CHORDS, Places = WORK }

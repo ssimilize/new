@@ -305,6 +305,10 @@ the thirtieth time?
 | [ ] | giant.look / giant.stand / giant.step / giant.breath | at | whoever lies under the home | the cups in the cupboard |
 | [ ] | poke | stuff, body | a pen's cap, a wobble, a dent, a squeak, a crackle, a smack, a reel, nothing, a bell | |
 | [ ] | cloud.pat / take / drop / drink / wring / front / meet / thanks | stuff, count | wool as large as a field; a glass filled from below, hic; wrung out; a wall runs past; thunder of wool; a heart goes up | |
+| [ ] | crumb | stuff | nine tiny ones, three takes are a chord | after thirty of them? |
+| [ ] | hop.off / hop.open / hop.flap / hop.down / hop.on / hop.catch | body, kind | off a kitten, a horse, a house, a hill; wings, cape, umbrella, leaf; on again; picked up at a gallop | |
+| [ ] | morning / morning.tells / learnt / learnt.again | count | the sun is there; what happened; aha | |
+| [ ] | chain.bow / chain.flags / chain.paw | | a ribbon, small flags, a paw out of the sky | |
 | [ ] | (air) | body | meadow, wool, lagoon for a kitten, a horse, a house, a hill, day and night (`score ears`) | |
 | [ ] | topple | body, note 0..9 | bricks fall in a row: tink, tonk, TOCK, BOMM | |
 | [ ] | home.place / home.pocket / work | body, place, count | set down / made small, into the pocket / one stroke of a workplace | |
