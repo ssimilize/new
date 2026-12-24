@@ -189,6 +189,13 @@ return {
 		["White, golden, golden, golden, oh no."] = "Blanco, dorado, dorado, dorado, ay, no.",
 		["Make A Wish"] = "Pide un deseo",
 		["You blew out the candle. The candle disagrees."] = "Has apagado la vela. La vela no está de acuerdo.",
+		["Not Yet"] = "Todavía no",
+		["Three eggs follow you. One looks out, sees the world, and closes the lid again."] = "Te siguen tres huevos. Uno se asoma, ve el mundo y vuelve a cerrar la tapa.",
+		["Knock Knock"] = "Toc, toc",
+		["KNOCK KNOCK"] = "TOC, TOC",
+		["Somebody has sat on you for three weeks. They would like to meet you now."] = "Alguien lleva tres semanas sentado encima de ti. Ahora quiere conocerte.",
+		["First Steps"] = "Primeros pasos",
+		["The legs hatched first. Nobody had told the eyes."] = "Las patas nacieron primero. Nadie avisó a los ojos.",
 	},
 	pt = {
 		-- surge
@@ -379,5 +386,12 @@ return {
 		["White, golden, golden, golden, oh no."] = "Branco, dourado, dourado, dourado, ah, não.",
 		["Make A Wish"] = "Faça um Pedido",
 		["You blew out the candle. The candle disagrees."] = "Você apagou a vela. A vela discorda.",
+		["Not Yet"] = "Ainda não",
+		["Three eggs follow you. One looks out, sees the world, and closes the lid again."] = "Três ovos seguem você. Um espia, vê o mundo e fecha a tampa de novo.",
+		["Knock Knock"] = "Toc, toc",
+		["KNOCK KNOCK"] = "TOC, TOC",
+		["Somebody has sat on you for three weeks. They would like to meet you now."] = "Alguém ficou três semanas sentado em cima de você. Agora quer te conhecer.",
+		["First Steps"] = "Primeiros passos",
+		["The legs hatched first. Nobody had told the eyes."] = "As pernas nasceram primeiro. Ninguém avisou os olhos.",
 	},
 }

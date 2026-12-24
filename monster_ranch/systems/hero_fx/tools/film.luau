@@ -9,6 +9,8 @@
 			columns  pictures a row (default 4); wide = pixels of one picture (default 420)
 			out      name of the picture in build/shots (default fx_<scene>)
 		FX_SKY=night | day (default) | pale
+		FX_PART=2/4              plays all of it, but draws only every fourth picture, from the second on, into <out>_2.png:
+		                         tools/strip.py runs the parts side by side and puts them together
 ]]
 local process = require("@lune/process")
 local ROOT = string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")
@@ -20,7 +22,7 @@ local name = process.args[1] or error("which scene?")
 local COLUMNS, WIDE = tonumber(process.args[2]) or 4, tonumber(process.args[3]) or 420
 local OUT = process.args[4] or "fx_" .. name
 local TALL = math.floor(WIDE * 0.5625)
-local SS = 2
+local SS = if (process.env.FX_ROUGH or "") ~= "" then 1 else 2 -- FX_ROUGH=1: no soft edges, a third of the time
 local W, H = WIDE * SS, TALL * SS
 local SKIES = {
 	day = { 0x6FC3F2, 0xC9ECFA, 0x8FCB6B, 0x82BD60 },
@@ -474,6 +476,9 @@ function Hero.New(options)
 	return hero
 end
 
+local PART, PARTS = string.match(process.env.FX_PART or "1/1", "^(%d+)/(%d+)$")
+PART, PARTS = tonumber(PART) or 1, tonumber(PARTS) or 1
+local shots = 0
 local pictures, most, began = {}, 0, os.clock()
 local step = world.scene.Step
 function world.scene.Step(self, seconds)
@@ -486,6 +491,10 @@ function world.scene.Step(self, seconds)
 end
 
 function world.onShot(label)
+	shots += 1
+	if (shots - 1) % PARTS ~= PART - 1 then
+		return
+	end
 	look()
 	background()
 	for _, hero in heroes do
@@ -517,7 +526,16 @@ function world.onShot(label)
 	if world.flashColour then
 		fr, fg, fb = world.flashColour.R * 255, world.flashColour.G * 255, world.flashColour.B * 255
 	end
-	for y = 0, TALL - 1 do
+	if SS == 1 then
+		buffer.copy(small, 0, colour)
+		for a = 0, if much > 0.01 then WIDE * TALL * 4 - 4 else -1, 4 do
+			for k = 0, 2 do
+				local own = buffer.readu8(small, a + k)
+				buffer.writeu8(small, a + k, own + ((if k == 0 then fr elseif k == 1 then fg else fb) - own) * much)
+			end
+		end
+	end
+	for y = 0, if SS == 2 then TALL - 1 else -1 do
 		for x = 0, WIDE - 1 do
 			local a = (y * 2 * W + x * 2) * 4
 			for k = 0, 2 do
@@ -539,6 +557,13 @@ end
 
 world.run("systems/hero_fx/preview/" .. name .. ".scene.luau")
 
+if PARTS > 1 then
+	COLUMNS, OUT = 1, OUT .. "_" .. PART
+	if #pictures == 0 then
+		print("no picture in this part")
+		process.exit(0)
+	end
+end
 local columns = min(#pictures, COLUMNS)
 local rows = math.ceil(#pictures / columns)
 local sheet = buffer.create(columns * WIDE * rows * TALL * 4)
