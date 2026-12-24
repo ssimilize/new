@@ -502,7 +502,7 @@ return function(bot, t)
 				local lights = Home:Lights(player())
 				bot:Need(lights >= 8, "home", lights .. " lamps on his collar, with eight he would get up")
 				bot:Need(
-					until_(90, function()
+					until_(150, function() -- at the next Hill after the eighth lamp, and that can be a while
 						return Home:Giant(player()) == 3
 					end),
 					"home",
@@ -606,6 +606,10 @@ return function(bot, t)
 					local home = site()
 					bot:Be(1)
 					bot:Walk(home.x, home.z, 20)
+					local piece = bot.h:Section(player(), "Home").pieces[holds.slot]
+					bot:Need(piece, "work", "the great thing that holds a light is not on her hill")
+					local x, z = bot:Sys("Home"):Spot(player(), piece.x, piece.z)
+					bot:Walk(x, z, 12) -- one finger reaches only so far
 					local key = t.Shared("Home", "Rules").key(player().UserId, holds.slot)
 					bot:Ask("Big.Size", { key = key, size = 0 })
 					bot:Wait(4, function()

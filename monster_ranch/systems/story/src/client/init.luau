@@ -235,6 +235,11 @@ local function begin()
 	skip = Skip.new(ctx, function()
 		Story:Skip()
 	end)
+	-- Who walks about where she sneezes and one steers for oneself gets a body now, while the eye is far away in the north.
+	local Wild = ctx:Get("Wild")
+	if Wild and Wild.Soon then
+		Wild:Soon(Config.BARON.x, Config.BARON.z, 120)
+	end
 end
 
 -- The film's rider and kitten, and with them its last picture, stay until the server has let her go and the real ones are there: before
