@@ -799,7 +799,7 @@ local function begin(player: any, args: any): any
 	for _, id in args.ids do
 		local one = Friends:Get(player, id)
 		if not one or seen[id] then
-			ctx:Fail("Choose friends of yours.")
+			ctx:Fail("Choose your friends.")
 		end
 		seen[id] = true
 		local size = Big:Size(Friends:Key(player, id))
@@ -974,7 +974,7 @@ local function call(player: any, args: any): any
 			end
 			local index = room(row)
 			if not Judge.helps(Dreams.Trick(sleeper.line), live[row.id].made.rooms[index]) then
-				ctx:Fail("Here that is of no use.")
+				ctx:Fail("No use here.")
 			end
 			lend(row, player, Dreams.Trick(sleeper.line), index)
 			sleeper.calls -= 1

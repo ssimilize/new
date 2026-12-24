@@ -53,7 +53,7 @@ function Calls.build(ctx: any, rows: any, tap: (string) -> ()): any
 						if one and one.calls < 1 then
 							return "It is awake already."
 						end
-						return if one and not one.helps then "Here that is of no use." else nil
+						return if one and not one.helps then "No use here." else nil
 					end,
 					Do = function()
 						local one = row()
