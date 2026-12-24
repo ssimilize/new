@@ -17,6 +17,14 @@ return function(t)
 		return c.globals.workspace:FindFirstChild("Story"):FindFirstChild(shelf)
 	end
 
+	local function heads(c, recipe: string): number
+		local n = 0
+		for _, one in part(c, "Washing"):GetChildren() do
+			n += if one.Name == recipe then 1 else 0
+		end
+		return n
+	end
+
 	describe("The biggest underpants of the world, on a phone", function()
 		it("lets the mole go with one tap, whatever size she had", function()
 			local mole = C.PLACES.mole
@@ -55,9 +63,12 @@ return function(t)
 			for _, id in { "mole", "snail", "rope", "wind" } do
 				Story:Turn(p, "toon", 0, id)
 			end
+			c:Advance(1.6, FRAME)
+			expect(heads(c, "toon/street_sad")).toBe(7) -- evening at noon below the cloth
 			Story:Turn(p, "toon", 4)
-			c:Advance(2, FRAME)
+			c:Advance(4, FRAME)
 			expect(phone.story:Mill().fly > 0.8).toBe(true)
+			expect(heads(c, "toon/street_bloom")).toBe(7) -- and the sunflowers have lifted theirs
 			phone:Tap()
 			c:Advance(1.5, FRAME)
 			expect(phone.big:Size("s_pants", 3)).toBe(0)

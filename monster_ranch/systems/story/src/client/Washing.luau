@@ -16,6 +16,7 @@ local Bits = require(script.Parent.Bits)
 local Chime = require(script.Parent.Chime)
 local Gust = require(script.Parent.Gust)
 local Hands = require(script.Parent.Hands)
+local Street = require(script.Parent.Street)
 local Thing = require(script.Parent.Minute.Thing)
 
 local C, WASHING, MILL = Config.TOON, Config.WASHING, Config.MILL
@@ -44,6 +45,7 @@ function Washing.new(ctx: any, parent: Instance, mill: any, Story: any): any
 		time = 0,
 		ropes = {},
 		hands = Hands.new(ctx),
+		street = Street.new(ctx, parent), -- the evening below the cloth, and the sunflowers
 		near = false,
 	}, Washing) :: any
 	for _, id in ORDER do
@@ -346,6 +348,8 @@ function Washing:Step(dt: number, film: boolean, from: Vector3?, tall: number)
 		self:_clear()
 	end
 	self.near = near
+	-- Full of wind the cloth stands over its line, and the day is back below it.
+	self.street:Step(dt, { roof = mill:Wide() > 0.8 and step < 4, film = film, eye = eye, from = from })
 
 	local hub, scale = mill:Hub(), mill:Scale()
 	self.hits.mill.Size = V(60, 150, 60) * math.max(scale, 0.04)
@@ -369,6 +373,7 @@ end
 
 function Washing:Destroy()
 	self:_clear()
+	self.street:Destroy()
 	self.hands:Clear()
 	if self.mark then
 		self.mark()
