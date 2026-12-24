@@ -111,11 +111,84 @@ local function face(mood: string): (Any) -> Any
 	end
 end
 
-local Kit = {}
+-- ─── The one with two ears ───────────────────────────────────────────────────────────
+
+-- An ear of wool, its root at the origin, 19 high; tinted like the curls it stands on.
+local EAR = { { 0, 1, 0, 7.6 }, { 0, 8, 0, 6.2 }, { 0, 14.6, 0, 4.2 } }
+
+local function ear(land: string): (Any) -> Any
+	return function(make)
+		local body = make.Shape.puff(EAR, { detail = 4, blend = 0.5, colour = 0xFFFFFF })
+		if land == "toon" then
+			return make.Craft.toon(
+				body,
+				{ unit = 40, line = 0.8, strokes = 0, seed = 9, shine = false, shade = 0.25, level = 0 }
+			)
+		end
+		return { make.Craft.piece(body:Soft(180), if land == "plush" then "Fabric" else "SmoothPlastic") }
+	end
+end
+
+-- Its shadow, seen from the side: it looks to +x, lies in the plane z = 0, the feet hang at y = -7.4 (client/Ears).
+local SHADOW = {
+	{ -17, -8 },
+	{ 0, -9 },
+	{ 15, -8 },
+	{ 20, -3 },
+	{ 25, 0 },
+	{ 31, 3 },
+	{ 31, 9 },
+	{ 27, 14 },
+	{ 26.5, 24 },
+	{ 20.5, 17 },
+	{ 16.5, 17 },
+	{ 13.5, 25 },
+	{ 11, 14 },
+	{ 5, 9 },
+	{ -7, 9 },
+	{ -17, 8 },
+	{ -23, 13 },
+	{ -25, 22 },
+	{ -30, 22 },
+	{ -29, 10 },
+	{ -22, -1 },
+}
+local DARK = 0x1D2B3A
+
+local Kit = {
+	["toon/sky_ear_in"] = function(make)
+		local Shape = make.Shape
+		local body, into = Shape.puff(EAR, { detail = 4, blend = 0.5 }), Shape.new()
+		Ink.on(body, Ink.disc(Shape, 7, 11.5, Ink.CHEEK, 16), 0, 7.5, into, 0.9)
+		into:Add(Shape.box(Vector3.new(1, 1, 1), { colour = 0xFFFFFF }), 0, 5, -1)
+		return { make.Craft.piece(into, "SmoothPlastic") }
+	end,
+	["toon/sky_shadow"] = function(make)
+		local Shape = make.Shape
+		return {
+			make.Craft.piece(
+				Shape.slab(Shape.Outline.smooth(SHADOW, 3), 0.3, { colour = DARK }),
+				"SmoothPlastic"
+			),
+		}
+	end,
+	["toon/sky_foot"] = function(make)
+		local Shape = make.Shape
+		return {
+			make.Craft.piece(
+				Shape.slab(Shape.Outline.rect(5.6, 12, 2.6), 0.3, { colour = DARK }):Move(0, -6, 0),
+				"SmoothPlastic"
+			),
+		}
+	end,
+}
 for land, how in { toon = toon, plush = plush, jelly = jelly } do
 	for n = 1, 3 do
 		Kit[land .. "/sky_" .. n] = how(n)
 	end
+end
+for _, land in { "toon", "plush", "jelly" } do
+	Kit[land .. "/sky_ear"] = ear(land)
 end
 for _, mood in { "sleep", "oh", "laugh" } do
 	Kit["toon/sky_" .. mood] = face(mood)

@@ -175,7 +175,10 @@ function Leap.Init(context)
 		if ctx:Exact() < flight.at + flight.seconds - EARLY then
 			ctx:Fail("Not now.")
 		end
-		return finish(player, Rules.THROWN[flight.quality] + math.min(args.stars, Rules.STARS[flight.quality]))
+		return finish(
+			player,
+			Rules.THROWN[flight.quality] + math.min(args.stars, Rules.STARS[flight.quality])
+		)
 	end)
 end
 

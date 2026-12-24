@@ -7,7 +7,7 @@
 		puff:Rest(dt, see) -> boolean      the cheap way for one that sleeps far away: 5 times a second, and only moved; false = it still
 		                                swings, Step it
 		puff:Kick(how)          "bat" | "take" | "drop" | "wring": it squashes and swings back
-		puff.at                 where it is on the screen now
+		puff.at                 where it is on the screen now; puff.frame, .scale, .top: how it stands there, and the colour of its curls (Ears)
 		puff:Destroy()
 ]]
 
@@ -51,6 +51,30 @@ local function thing(ctx: any, name: string): any
 	return one
 end
 
+local function set(one: any, frame: CFrame, scale: Vector3)
+	if one.instance:IsA("Model") then
+		one.instance.WorldPivot = frame
+	end
+	for _, row in one.parts do
+		local p = row.offset.Position
+		row.part.Size = row.size * scale
+		row.part.CFrame = frame * (row.offset.Rotation + p * scale)
+	end
+end
+
+-- Back to the kit as it was.
+local function drop(ctx: any, one: any)
+	one.stop()
+	for _, row in one.parts do
+		row.part.Transparency = 0
+		row.part.Color = WHITE
+	end
+	set(one, CFrame.identity, Vector3.one)
+	ctx.World.Kit:Drop(one.instance)
+end
+
+Puff.Thing, Puff.Set, Puff.Drop = thing, set, drop
+
 function Puff.new(ctx: any, land: string): any
 	local body = BODY[land] or "toon"
 	local self = setmetatable({
@@ -65,6 +89,7 @@ function Puff.new(ctx: any, land: string): any
 		speed = 0, -- of the squash
 		twist = 0,
 		t = math.random() * 9,
+		top = WHITE,
 		waits = 0,
 	}, Puff)
 	for n = 1, 3 do
@@ -80,17 +105,6 @@ function Puff:Kick(how: string)
 	self.speed += if how == "bat" then 7 elseif how == "wring" then -3 else 3.5
 	if how == "wring" then
 		self.twist = 1
-	end
-end
-
-local function set(one: any, frame: CFrame, scale: Vector3)
-	if one.instance:IsA("Model") then
-		one.instance.WorldPivot = frame
-	end
-	for _, row in one.parts do
-		local p = row.offset.Position
-		row.part.Size = row.size * scale
-		row.part.CFrame = frame * (row.offset.Rotation + p * scale)
 	end
 end
 
@@ -137,6 +151,7 @@ function Puff:Step(dt: number, see: any)
 	local scale = Vector3.new(wide + breath, flat - breath, wide + breath) * size
 	local lean = CFrame.Angles(0, 0, sin(t * 0.9) * 0.04)
 	local frame = CFrame.new(self.at) * rolled * self.turn * lean
+	self.frame, self.scale = frame, scale
 	for n, one in self.storeys do
 		-- Wrung out: every storey turns against the next one.
 		set(one, frame * CFrame.Angles(0, (n - 2) * wring * 1.1, 0), scale)
@@ -144,6 +159,7 @@ function Puff:Step(dt: number, see: any)
 		local colour = if see.dye and share > 0 then WHITE:Lerp(see.dye[n], share) else WHITE
 		if one.colour ~= colour then
 			one.colour = colour
+			self.top = if n == 3 then colour else self.top
 			for _, row in one.parts do
 				row.part.Color = colour
 			end
@@ -200,20 +216,11 @@ function Puff:Rest(dt: number, see: any): boolean
 end
 
 function Puff:Destroy()
-	local function drop(one: any)
-		one.stop()
-		for _, row in one.parts do
-			row.part.Transparency = 0
-			row.part.Color = WHITE
-		end
-		set(one, CFrame.identity, Vector3.one)
-		self.ctx.World.Kit:Drop(one.instance)
-	end
 	for _, one in self.storeys do
-		drop(one)
+		drop(self.ctx, one)
 	end
 	for _, one in self.faces do
-		drop(one)
+		drop(self.ctx, one)
 	end
 end
 

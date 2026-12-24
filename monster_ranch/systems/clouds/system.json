@@ -10,9 +10,13 @@
 		"Server Clouds:Rain(land, coat, by?, seconds?)",
 		"Server Clouds:Made(player)",
 		"Server Clouds:Thank(maker, player)",
-		"Client Clouds:Near()"
+		"Server Clouds:Use(player, coat): the law of this weather was good for something",
+		"Server Clouds:Glass(x, z, reach): bodies of glass that count under a prism sky",
+		"Server Clouds:Ear(land, on?), Clouds:Eared(land): the cloud with two ears (chords)",
+		"Client Clouds:Near()",
+		"Client Clouds:Eared(land)"
 	],
-	"events": ["Actions Bat Take Wring Drop", "Events Wrung Heart", "Topics Rain Made Shower Thanked"],
+	"events": ["Actions Bat Take Wring Drop", "Events Wrung Heart", "Topics Rain Made Shower Used Thanked Pushed Soaked"],
 	"extension_points": ["content/Skies: a new weather is a row"],
 	"status": "building",
 	"budget": { "luau_heap_mb": 1, "instances": 200 }

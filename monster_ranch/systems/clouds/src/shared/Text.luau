@@ -1,0 +1,33 @@
+-- Clouds: its words in Spanish and Portuguese, and those of the laws of the weathers (content/Skies). English is the key.
+return {
+	es = {
+		["Only a hill reaches the clouds."] = "Solo una colina llega a las nubes.",
+		["It has drifted away."] = "Se fue flotando.",
+		["It is too far away."] = "Está demasiado lejos.",
+		["Somebody holds it."] = "Alguien la tiene.",
+		["One in her paws is enough."] = "Con una entre las patas basta.",
+		["Not now."] = "Ahora no.",
+		["Not here."] = "Aquí no.",
+		["The last weather still hangs in the air here."] = "Aquí el último clima aún flota en el aire.",
+		["Water carries everybody but a hill"] = "El agua sostiene a todos menos a una colina",
+		["Every treat is a favorite treat"] = "Cada bocado es el favorito",
+		["Every water is a bath of another stuff"] = "Toda agua es un baño de otro material",
+		["Everybody jumps twice as high"] = "Todos saltan el doble de alto",
+		["The body you leave stays, made of glass"] = "El cuerpo que dejas se queda, hecho de cristal",
+	},
+	pt = {
+		["Only a hill reaches the clouds."] = "Só uma colina alcança as nuvens.",
+		["It has drifted away."] = "Ela flutuou para longe.",
+		["It is too far away."] = "Está longe demais.",
+		["Somebody holds it."] = "Alguém está segurando.",
+		["One in her paws is enough."] = "Uma entre as patas já basta.",
+		["Not now."] = "Agora não.",
+		["Not here."] = "Aqui não.",
+		["The last weather still hangs in the air here."] = "O último clima ainda paira no ar aqui.",
+		["Water carries everybody but a hill"] = "A água segura todos, menos uma colina",
+		["Every treat is a favorite treat"] = "Todo petisco é o favorito",
+		["Every water is a bath of another stuff"] = "Toda água é um banho de outro material",
+		["Everybody jumps twice as high"] = "Todos pulam duas vezes mais alto",
+		["The body you leave stays, made of glass"] = "O corpo que você deixa fica, feito de vidro",
+	},
+}

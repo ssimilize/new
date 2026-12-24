@@ -8,6 +8,7 @@
 	  Clouds:Near() -> id | nil          the one she could touch now
 	  Clouds:Held() -> id | nil          the one in my paws
 	  Clouds:Where(id) -> Vector3 | nil  where one sees it
+	  Clouds:Eared(land) -> id | nil     the one with two ears (Ears)
 ]]
 
 local Players = game:GetService("Players")
@@ -21,6 +22,8 @@ local Skies = require(ReplicatedStorage.Content.Skies)
 local Shared = ReplicatedStorage.Systems.Clouds
 local Config = require(Shared.Config)
 local Sky = require(Shared.Sky)
+local Ears = require(script.Ears)
+local Glass = require(script.Glass)
 local Nose = require(script.Nose)
 local Puff = require(script.Puff)
 local Touch = require(script.Touch)
@@ -34,8 +37,12 @@ local R = 34 -- so thick is it for a finger
 
 local ctx: any, Mount: any
 local puffs: { [string]: any } = {}
+local ears: { [string]: any } = {}
+local pushes: { [string]: number } = {} -- [id] = how often it was pushed, as far as I have heard it giggle
+local tickled: { [string]: number } = {}
 local spots: { [string]: Vector3 } = {}
 local touch: any = nil
+local glass: any = nil
 local near: string? = nil
 local offered: { id: string, away: () -> () }? = nil
 local laughs: { [string]: number } = {}
@@ -66,6 +73,15 @@ end
 
 function Clouds:Where(id: string): Vector3?
 	return spots[id]
+end
+
+function Clouds:Eared(land: string): string?
+	for id, row in rows() do
+		if row.land == land and row.ears then
+			return id
+		end
+	end
+	return nil
 end
 
 -- Does this land take no other weather just now?
@@ -292,6 +308,47 @@ local function listen(now: number, me: Vector3, land: string?)
 	end
 end
 
+local function lost(id: string)
+	if ears[id] then
+		ears[id]:Destroy()
+		ears[id] = nil
+	end
+end
+
+-- Two ears and a shadow with four feet; it giggles when it is pushed.
+local function prick(id: string, row: any, now: number, dt: number, eye: Vector3, speed: number, puff: any)
+	if not row.ears then
+		pushes[id] = nil
+		return lost(id)
+	end
+	if row.ears > (pushes[id] or row.ears) then
+		tickled[id] = now
+		ctx.Stage.Sound:Play("giggle", { at = spots[id], pitch = 0.75 })
+	end
+	pushes[id] = row.ears
+	local Land = ctx:Get("Land")
+	if not Land then
+		return
+	elseif not ears[id] then
+		ears[id] = Ears.new(ctx, puff, row.land)
+	end
+	-- where it drifts to, however slowly
+	local ax, _, az = Sky.at(row, now)
+	local bx, _, bz = Sky.at(row, now - 0.5)
+	local way = Vector3.new(ax - bx, 0, az - bz)
+	ears[id]:Step(dt, {
+		eye = eye,
+		speed = speed,
+		way = if way.Magnitude > 0.05 then way.Unit else Vector3.zero,
+		held = row.by ~= false,
+		waits = row.low ~= false and speed <= 1,
+		tickled = math.clamp(1 - (now - (tickled[id] or 0)) / 2.2, 0, 1),
+		ground = function(x: number, z: number): number
+			return math.max(Land:Floor(x, z), Land:Water(x, z))
+		end,
+	})
+end
+
 local function meet(now: number, all: { [string]: any })
 	if now - met < 1.5 then
 		return
@@ -342,6 +399,7 @@ local function step(dt: number)
 		spots[id] = at
 		local puff = puffs[id]
 		if (at - eye).Magnitude > FAR then
+			lost(id)
 			if puff then
 				puff:Destroy()
 				puffs[id] = nil
@@ -371,7 +429,7 @@ local function step(dt: number)
 		elseif row.by then
 			mood = if id ~= own or smells then "oh" else "sleep"
 		elseif speed > 1 then
-			mood = "oh"
+			mood = if row.ears then "laugh" else "oh"
 		end
 		local see = {
 			at = at,
@@ -384,10 +442,17 @@ local function step(dt: number)
 			mood = mood,
 			drinks = drinks,
 		}
-		if mood ~= "sleep" or row.by or (at - eye).Magnitude < DREAMS or not puff:Rest(dt, see) then
+		if
+			mood ~= "sleep"
+			or row.by
+			or row.ears
+			or (at - eye).Magnitude < DREAMS
+			or not puff:Rest(dt, see)
+		then
 			puff:Step(dt, see)
 		end
 		spots[id] = puff.at
+		prick(id, row, now, dt, eye, speed, puff)
 		drink(id, row, full, row.land == here)
 		if mine then
 			local far = if row.by and table.find(row.by, ctx.Player.UserId) then -1 else reach(id)
@@ -403,6 +468,9 @@ local function step(dt: number)
 	if touch then
 		touch:Step(dt)
 	end
+	if glass then
+		glass:Step(now)
+	end
 end
 
 function Clouds.Init(context)
@@ -411,6 +479,7 @@ function Clouds.Init(context)
 end
 
 function Clouds.Start()
+	glass = Glass.new(ctx, Mount)
 	touch = Touch.new({ at = under, tap = tap, hold = hold })
 	ctx.Bin:Add(UserInputService.JumpRequest:Connect(function()
 		local id, own = near, Clouds:Held()
@@ -470,6 +539,10 @@ function Clouds.Start()
 			offered = nil
 		end
 		touch:Destroy()
+		glass:Destroy()
+		for id in ears do
+			lost(id)
+		end
 		for id, puff in puffs do
 			puff:Destroy()
 			puffs[id] = nil

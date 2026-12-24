@@ -5,6 +5,7 @@
 	          paid = { [land] = day }        60 stars once a game day and land
 	          used = { [coat] = true }       the laws of the weathers that were good for something she did
 	Global    clouds = { [id] = row }        see shared/Sky; one row is sent when somebody touches it, nothing in between
+	          glass = { [u<userId>] = { x, y, z, r, size, till, user } }      the body she has just left, under a prism sky
 	          rain = { [land] = { coat, at, till, x, z, by = { userId } } }      made weather, for the front that runs over the land
 	Hears     Big.Sized: who is no hill any more lets go at once
 	A held cloud is looked at every half second: what does it drink here, is she still a hill?
@@ -17,6 +18,8 @@
 	  Clouds:Use(player, coat)                                         the law of this weather was good for something she did: whoever
 	                                                                   makes the law says it, every time; the first one is told (Used)
 	  Clouds:Held(player) -> id | nil
+	  Clouds:Glass(x, z, reach) -> { { key, x, y, z, r, size, till, user, player } }      bodies of glass that stand there now: whatever weighs or
+	                                                                   counts who is there counts them too, and says Clouds:Use(player, "prism")
 	  Clouds:Ear(land, on?) -> id | nil                                somebody is asleep in one of them (WAYS 30): it gets two ears, for everybody.
 	                                                                   One a land; that it has one already, or none is free, does no harm. false: off
 	  Clouds:Eared(land) -> { id, x, y, z, coat, full, pushed, waits, by } | nil      by = player | nil: who holds it
@@ -24,8 +27,9 @@
 	The cloud with two ears is wrung out like every other one; whoever was in it sits in the puddle then (Soaked). Batted, it goes forty
 	studs on and says so (Pushed); the third time it lies down on a hilltop and waits. Who it is and when the next one comes is not known here.
 
-	A weather is a law (design/wild/NUMBERS.md 21.2). Here is that of the comet: who is in the land has two lights more (Big:Shine). Thunder is
-	in powers, the others where they work.
+	A weather is a law (design/wild/NUMBERS.md 21.2). Here are three: the comet (who is in the land has two lights more, Big:Shine), the
+	rainbow (every water is a bath in another stuff, Mount:Dip) and the prism (the body she has left stays for ten seconds and counts; Laws).
+	Thunder and ember are in powers, the others where they work.
 
 	The laziest cheats: touching one from afar or as a kitten (Mount and Big say what she is), wringing one that is not full (its row
 	says it), standing in the light without standing still (measured here).
@@ -36,6 +40,7 @@ local Lands = require(ReplicatedStorage.Content.Lands)
 local Skies = require(ReplicatedStorage.Content.Skies)
 local Config = require(ReplicatedStorage.Systems.Clouds.Config)
 local Sky = require(ReplicatedStorage.Systems.Clouds.Sky)
+local Laws = require(script.Laws)
 local Lie = require(ReplicatedStorage.Systems.Hills.Lie)
 
 type Any = any
@@ -59,6 +64,7 @@ local meets: { Any } = {} -- { at, id, other, dx, dz }: two that will touch
 local touched: { [string]: number } = {} -- [id] = the last bat
 local rests: { [string]: number } = {} -- [land] = until when it takes no other weather
 local lit: { [Any]: boolean } = {} -- [player] = the sky has two lights in her hand
+local laws: Any -- rainbow and prism
 local makers: { [string]: Any } = {} -- [land] = { player, till, thanks }
 
 local function rows(): { [string]: Any }
@@ -194,7 +200,11 @@ local function push(player: Any, which: string, args: Any, now: number): Any
 		ex, ez = path[#path][1], path[#path][2]
 		send(which, x, z, now, path, 0)
 	end
-	ctx.Bus:Publish("Pushed", player, { land = row.land, id = which, n = row.ears, waits = waits, x = ex, z = ez })
+	ctx.Bus:Publish(
+		"Pushed",
+		player,
+		{ land = row.land, id = which, n = row.ears, waits = waits, x = ex, z = ez }
+	)
 	return { taps = 0, other = false, ears = row.ears }
 end
 
@@ -417,6 +427,10 @@ function Clouds:Thank(maker: Any, player: Any): boolean
 	return false
 end
 
+function Clouds:Glass(x: number, z: number, reach: number): { Any }
+	return laws:Near(x, z, reach)
+end
+
 -- ─── Somebody is asleep in one ───────────────────────────────────────────────────────
 
 local function eared(land: string): string?
@@ -506,7 +520,11 @@ local function soak(player: Any, which: string, land: string, x: number, z: numb
 	end
 	row.ears = false
 	dirty(which)
-	ctx.Bus:Publish("Soaked", player, { land = land, id = which, coat = coat, x = x, z = z, by = by, under = under })
+	ctx.Bus:Publish(
+		"Soaked",
+		player,
+		{ land = land, id = which, coat = coat, x = x, z = z, by = by, under = under }
+	)
 end
 
 -- Whoever is in a land of the comet has two lights more, as long as both last.
@@ -621,6 +639,7 @@ function Clouds.Init(context)
 	table.clear(lit)
 	local state = ctx:Global()
 	state.clouds, state.rain = {}, {}
+	laws = Laws.new({ ctx = ctx, Big = Big, Mount = Mount, Land = Land, Clouds = Clouds })
 	for _, land in Lands.List do
 		if Lands.open(land.id) then
 			for n, at in Sky.homes(land.id) do
@@ -662,7 +681,8 @@ function Clouds.Init(context)
 		let(player, ctx:Exact())
 		return {}
 	end)
-	ctx.Bus:Subscribe("Big.Sized", function(player)
+	ctx.Bus:Subscribe("Big.Sized", function(player, what)
+		laws:Sized(player, what)
 		if player and held[player] and not giant(player) then
 			let(player, ctx:Exact())
 		end
@@ -674,6 +694,7 @@ function Clouds.Init(context)
 		local now = ctx:Exact()
 		meet(now)
 		shine()
+		laws:Look(now)
 		local gone = {}
 		for player, which in held do
 			local row = rows()[which]

@@ -121,6 +121,9 @@ return function(t)
 						Water = function()
 							return ground.water
 						end,
+						Weather = function()
+							return "clear"
+						end,
 						SetWeather = function(_, land, coat, seconds)
 							table.insert(dress, { land, coat, seconds })
 						end,

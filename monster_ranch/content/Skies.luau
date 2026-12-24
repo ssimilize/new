@@ -49,7 +49,7 @@ local List: { Sky } = {
 		how = "bloom",
 		dye = { rgb(0xFF7FC0), rgb(0xFF9FD0), rgb(0xA8FFDC) },
 		says = "Rolled through a field of blossoms",
-		law = "Every treat is a favourite treat",
+		law = "Every treat is a favorite treat",
 	},
 	{
 		coat = "rainbow",
@@ -57,6 +57,7 @@ local List: { Sky } = {
 		hours = { { 5, 19.8 } },
 		dye = { rgb(0xFF6B8A), rgb(0xFFD84D), rgb(0x5CC8FF) },
 		says = "Soaked in the lake by day",
+		law = "Every water is a bath of another stuff",
 	},
 	{
 		coat = "golden",
@@ -101,6 +102,7 @@ local List: { Sky } = {
 		how = "mix",
 		dye = { rgb(0xC49BFF), rgb(0x9FF5FF), rgb(0xFFF3A8) },
 		says = "Bump two weathers together",
+		law = "The body you leave stays, made of glass",
 	},
 }
 

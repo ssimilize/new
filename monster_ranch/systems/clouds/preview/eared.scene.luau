@@ -1,0 +1,62 @@
+-- The cloud with two ears: over a meadow with its shadow, pushed, asleep on a hilltop, between a cat's paws.
+-- python tools/shot.py clouds/eared --size 568x320 --scale 1 --strip 4
+return function(s)
+	local replicated = game:GetService("ReplicatedStorage")
+	local Config = require(replicated.Systems.Clouds.Config)
+	local X, Z = 60, 180
+	local c, h, player = s:Play({
+		systems = { "bag", "big", "land", "friends", "mount", "clouds" },
+		clients = { "big", "land", "friends", "mount", "hud", "clouds" },
+	}, function(c, h, player)
+		c:Advance(0.5)
+		h:System("Mount"):Put(player, X, 4, Z, "scene", 0)
+		local Rains = h:System("Clouds")
+		Rains._row("toon_1", { x = X, z = Z - Config.HEAD - 30, at = Rains._now(), ears = 0 })
+		c:Advance(1)
+	end)
+	local Clouds, Mount = c.kernel:Get("Clouds"), c.kernel:Get("Mount")
+	local server = h:System("Clouds")
+	s.Core.World.Kit:Ready(s.Core.World.Kit:Names("toon"), 100)
+	local function look(from, to, wide)
+		local at = Clouds:Where("toon_1")
+		local foot = Vector3.new(at.X, 0, at.Z)
+		s:Camera(CFrame.lookAt(foot + from, foot + to), wide or 60)
+	end
+	s:Step(2)
+	look(Vector3.new(30, 46, 170), Vector3.new(0, 66, 0), 70)
+	s:Shot("one of them has ears")
+	for n = 1, 3 do
+		look(Vector3.new(10, 34, 62), Vector3.new(0, 0, 0), 60)
+		s:Step(0.13)
+		s:Shot("its shadow trots " .. n)
+	end
+	look(Vector3.new(20, 120, 100), Vector3.new(0, 136, 0), 52)
+	s:Shot("near by")
+	h:System("Big"):Play(player, 8, "scene")
+	h:System("Big"):SetSize(player, h:System("Mount"):Lead(player), 3)
+	h:System("Mount"):Put(player, X, 4, Z, "scene", 0)
+	s:Step(1.2)
+	h:Call(player, "Clouds.Bat", { id = "toon_1", x = 1, z = -0.2 })
+	s:Step(0.7)
+	look(Vector3.new(60, 70, 190), Vector3.new(0, 80, 0), 66)
+	s:Shot("pushed: it giggles")
+	server._row("toon_1", { ears = 2 })
+	s:Step(6)
+	local at = Clouds:Where("toon_1")
+	h:System("Mount"):Put(player, at.X, 4, at.Z + Config.HEAD, "scene", 0)
+	s:Step(0.5)
+	h:Call(player, "Clouds.Bat", { id = "toon_1", x = 1, z = 0 })
+	s:Step(14)
+	at = Clouds:Where("toon_1")
+	s:Camera(CFrame.lookAt(at + Vector3.new(50, 26, 130), at + Vector3.new(0, -8, 0)), 60)
+	s:Step(0.2)
+	s:Shot("it lies on a hilltop and waits")
+	h:System("Mount"):Put(player, X, 4, Z, "scene", 0)
+	server._row("toon_1", { x = X, z = Z - Config.HEAD - 30, at = server._now(), path = false, low = false })
+	s:Step(1)
+	h:Call(player, "Clouds.Take", { id = "toon_1" })
+	s:Step(1.6)
+	local feet = Mount:Place().Position
+	s:Camera(CFrame.lookAt(feet + Vector3.new(60, 60, -200), feet + Vector3.new(0, 55, 0)), 60)
+	s:Shot("caught")
+end

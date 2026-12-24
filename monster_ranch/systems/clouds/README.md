@@ -10,6 +10,8 @@ the lake, the low sun, the smoke of a camp, and wrings it out: four minutes of t
 | `shared/Sky` | where a cloud is, what it drinks here, who runs into whom: pure, the same on both sides |
 | `shared/Kit/clouds` | three storeys and three faces; the storeys are white and get their colour here (`client/Puff`) |
 | `server` | who may touch one, drinking, wringing, `Clouds:Rain`: the one door to a made weather |
+| `shared/Laws`, `server/Laws`, `client/Glass` | the laws of rainbow and prism, below |
+| `client/Ears` | the two ears of way 30 and the shadow with four feet |
 | `client/Puff` | one cloud: rolls, squashes, fills from below, is wrung out · `client/Touch` a finger on it |
 
 Tap = bat (or wring out the one she holds), hold = take (or let it float); on a pad or keys the prompt takes and wrings, a jump beside one bats it.
@@ -22,6 +24,21 @@ Tap = bat (or wring out the one she holds), hold = take (or let it float); on a 
 - What it has drunk stays in it when she walks away. Another weather begins at nothing.
 - Of two that fit, the first row of `Skies` counts: in the lake at noon it is a rainbow.
 - Two hills: whoever took it first carries it, the other stays within 170 studs.
+
+## A weather is a law (`NUMBERS.md` 21.2)
+
+| weather | what it changes in the land | where |
+|---|---|---|
+| comet | two lights more for everybody in the land (`Big:Shine`) | here |
+| rainbow | every water is a bath in another stuff, never her own; the same as long as she stays in it (`Mount:Dip`) | here |
+| prism | the body she leaves stays for ten seconds, made of glass: a floor on its back, and `Clouds:Glass(x, z, reach)` for whoever weighs or counts. Whoever shrinks in the water is thrown up onto it: a bridge | here |
+| thunder, ember | tricks one size larger; warm air over lamps, ovens and houses | `powers` |
+| frost, aurora | water carries; everything weighs half | `mount` |
+| candy | every treat is a favorite treat | `hold` |
+| shadow | who wakes at night is out | `wild` |
+| golden | crumbs as big as apples, three for one | `crumbs`: still missing |
+
+Whoever makes a law says `Clouds:Use(player, coat)` each time it was good for something; the first time is told (`Used`).
 
 ## The cloud with two ears (`WAYS.md` 30): for `systems/chords`
 
@@ -47,4 +64,4 @@ Bus "Clouds.Soaked"  player, { land, id, coat | false, x, z, by = { userId }, un
 
 ## See it
 
-`python tools/shot.py clouds/wool --size 568x320 --scale 1 --strip 4` · `lune run scripts/kit sky_`
+`python tools/shot.py clouds/wool --size 568x320 --scale 1 --strip 4` · `clouds/eared` (way 30) · `lune run scripts/kit sky_`
