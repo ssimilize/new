@@ -2,7 +2,7 @@
  "defs": {
   "calendar": "1",
   "late": "0",
-  "open": "world if day > 21 else min(world, max(3, light + 1))",
+  "open": "mylands",
   "sources": "light + ownlight",
   "champs": "beaten + n_champion_again + 0.05",
   "big": "min(12, 1 + 2*step(family >= 1) + sources)",
@@ -442,6 +442,18 @@
   },
   "saw_story": {
    "start": 0
+  },
+  "mylands": {
+   "start": 3
+  },
+  "lastopen": {
+   "start": 1
+  },
+  "cupeve": {
+   "start": 0
+  },
+  "o_story": {
+   "start": 0
   }
  },
  "actions": [
@@ -601,6 +613,7 @@
    "kind": "active",
    "seconds": 240,
    "yields": {
+    "cupeve": "step(dw_cup < 0.98)",
     "stars": 200,
     "ribbons": 1,
     "memories": "0.3*fresh*step(n_cup*0.3 < 1*book)",
@@ -666,7 +679,7 @@
     "lh": 1.5,
     "saw_story": 1
    },
-   "requires": "t >= 780 and u_big < 1 - 0.01 and landdone < open - 0.01"
+   "requires": "t >= 780 and u_big < 1 - 0.01 and landdone < open - 0.01 and landdone < 2.98"
   },
   {
    "id": "wrong",
@@ -1205,7 +1218,7 @@
     "herefree": 0.2857142857142857,
     "guestgone": "max(0, guestleft - 18)",
     "daystart": "t",
-    "needles": "min(lands, max(0, 3*lands - needles))"
+    "needles": "step(needles < 2.5)"
    },
    "requires": "t >= 31",
    "when": "day > daymark",
@@ -1250,7 +1263,8 @@
     "o_cloud",
     "raingiven",
     "lookused",
-    "o_round"
+    "o_round",
+    "o_story"
    ]
   },
   {
@@ -1529,11 +1543,47 @@
    "label": "This evening's round of the Great Cup",
    "kind": "active",
    "seconds": 240,
-   "requires": "day - 1 + late >= 112*calendar and day - 1 + late < 119*calendar and light >= 1 and o_round < 0.98",
+   "requires": "day - 1 + late >= 112*calendar and day - 1 + late < 119*calendar and light >= 1 and o_round < 0.98 and cupeve >= 2.98",
    "yields": {
     "stars": 250,
     "o_round": 1,
     "roundwon": 1
+   }
+  },
+  {
+   "id": "open_land",
+   "system": "hills",
+   "label": "a further land opens for her",
+   "kind": "active",
+   "seconds": 0.05,
+   "requires": "t >= 31",
+   "when": "mylands < world - 0.5 and day - lastopen >= 7 and (light >= mylands - 0.02 or day >= 22)",
+   "resets": [
+    "lastopen"
+   ],
+   "yields": {
+    "mylands": 1,
+    "lastopen": "day"
+   }
+  },
+  {
+   "id": "story",
+   "system": "roam",
+   "label": "The Baron's problem of a new land, one evening of three",
+   "kind": "active",
+   "seconds": 250,
+   "requires": "mylands > 3.5",
+   "when": "o_story < 0.5 and n_story < 3*(mylands - 3) - 0.02 and t - daystart >= 120",
+   "resets": [
+    "o_story"
+   ],
+   "yields": {
+    "o_story": 1,
+    "stars": 360,
+    "hearts": "0.5*(1 if 3 + floor(n_story/3 + 0.01) == landdone else 0)",
+    "lh": "0.5*(1 if 3 + floor(n_story/3 + 0.01) == landdone else 0)",
+    "material": 4,
+    "saw_story": 1
    }
   }
  ],
@@ -1971,7 +2021,7 @@
    "cost": {
     "stars": 800
    },
-   "requires": "day - 1 + late >= 77*calendar and folkshop < 2*lands and folkshop < 1 + max(0, day - 1 + late - 77*calendar)",
+   "requires": "day - 1 + late >= 77*calendar and folkshop < 2*lands and folkshop < 1 + max(0, day - 1 + late - 77*calendar) and home >= 4",
    "each_level_new": true
   },
   {
@@ -2076,7 +2126,7 @@
    "label": "a way to stand, walk or fly",
    "max": 9,
    "cost": {},
-   "requires": "cl_baron < floor(n_bigproblem + 0.02)",
+   "requires": "cl_baron < floor(n_bigproblem + n_story/3 + 0.02)",
    "each_level_new": true
   },
   {
@@ -2233,12 +2283,12 @@
   {
    "id": "p_story",
    "system": "roam",
-   "label": "what the Baron did here, to the end",
-   "max": 9,
+   "label": "what the Baron did here, an evening of it",
+   "max": 21,
    "cost": {
     "saw_story": 1
    },
-   "requires": "saw_story >= 0.99 or (t >= 780 and u_big < 1 - 0.01 and landdone < open - 0.01)",
+   "requires": "saw_story >= 0.99 or (t >= 780 and landdone < 2.98 and u_big < 1 - 0.01 and landdone < open - 0.01)",
    "each_level_new": true
   },
   {
@@ -2370,19 +2420,19 @@
    "id": "small_cup",
    "system": "ring",
    "label": "Small Cup, three lights",
-   "when": "light >= 1 and day - 1 + late >= 56*calendar"
+   "when": "day - 1 + late >= 56*calendar and day >= 8 and family >= 2 and n_rival + n_champion + n_champion_again >= 2.98"
   },
   {
    "id": "great_cup",
    "system": "ring",
    "label": "Great Cup, eight lights",
-   "when": "big >= 8 and day - 1 + late >= 119*calendar"
+   "when": "big >= 8 and day - 1 + late >= 119*calendar and cupeve >= 2.98"
   },
   {
    "id": "dreams_open",
    "system": "dreams",
    "label": "Three beds under one bubble",
-   "when": "home >= 2 and family >= 3 and day - 1 + late >= 35*calendar"
+   "when": "home >= 2 and family >= 3 and day - 1 + late >= 35*calendar and day >= 15"
   },
   {
    "id": "first_egg",

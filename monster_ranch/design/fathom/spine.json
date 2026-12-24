@@ -629,7 +629,8 @@
       "brings": [
         "a law of walking one did not know",
         "the lights of the guests who already live with you, all at once",
-        "a new law for every egg"
+        "a new law for every egg",
+        "the Baron's problem in three evenings: what he has taken, what came of it, how it is put right"
       ],
       "friction": "Twenty hills can pull the thread, but the new mouse holes want kittens.",
       "decision": "On to the new Hill, or home, where the lights come flying.",
@@ -702,7 +703,8 @@
       "brings": [
         "dungeons",
         "dream things",
-        "a mark on the bed"
+        "a mark on the bed",
+        "for whoever starts later from her own day 15; as a guest in a friend's dream from the first day"
       ],
       "friction": "Every third floor takes lights away: who was a hill up here is a horse down there.",
       "decision": "Who sleeps first (place), second (trouble), third (wish).",
@@ -758,9 +760,9 @@
       "id": "small_cup",
       "at": "49h",
       "act": "forever",
-      "doing": "With its update (day 56 of the release): eight players, one ring of lanterns, and this week one rule is turned round: small beats big.",
+      "doing": "With its update (day 56 of the release, for whoever starts later her own day 8): eight players, one ring of lanterns, and this week one rule is turned round: small beats big.",
       "goals": {
-        "now": "Get past the first one with three kittens.",
+        "now": "Get past the first one with three kittens: this week small beats big.",
         "session": "The belt, for one evening.",
         "long": "The Great Cup."
       },
@@ -770,7 +772,8 @@
       "brings": [
         "the Small Cup, every evening",
         "one rule turned round a week",
-        "from day 77 a plan of the whole server, one a week"
+        "from day 77 a plan of the whole server, one a week",
+        "whoever has three friends who have each won a fight may enter; the seats and a lantern to wave are for everybody from the first day"
       ],
       "friction": "What won all week loses tonight.",
       "decision": "Bend the own three to the rule, or borrow a friend's idea.",
@@ -793,7 +796,8 @@
       ],
       "brings": [
         "a round every evening of a whole week, for all three sizes of players",
-        "the cup as a thing in the garden"
+        "the cup as a thing in the garden",
+        "for whoever has played three evenings of the Small Cup"
       ],
       "friction": "Twelve lights each, and everybody has seen how you fight.",
       "decision": "What worked all week, or the thing nobody has seen.",
