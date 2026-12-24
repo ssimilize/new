@@ -14,7 +14,8 @@
 	  Hud:Offer(id, offer) -> () -> ()
 	      { icon, x, z, y?, at = fn() -> Vector3?, up?, reach?, order?, fn, new? }: one prompt is shown, highest order, then nearest
 	  Hud:Mark(id, mark) -> () -> ()
-	      { icon, x, z, y?, at?, up?, till?, order?, colour? }: three at most
+	      { icon, x, z, y?, at?, up?, till?, order?, colour?, when? }: three at most, one of each: when = "now" (nothing said),
+	      "today", "week"
 	  Hud:Quiet(why, on)
 	      a film, a fight, a page, "build": only what Places says stays. "fight", "film", "dream", "hold", "build", "task" have own rules. By itself: a page;
 	      "task" while an activity has me; "held" while Mount:Busy() has a reason that says nothing here
@@ -699,7 +700,36 @@ function Hud.Init(context)
 		end)
 	end)
 
+	-- What stands along the upper edge now, in points: only what is really there, not the whole room of the place.
+	local boxes: { Rect }, told = {}, -1
+	local function taken(): { Rect }
+		if os.clock() - told < 0.25 then
+			return boxes
+		end
+		boxes, told = {}, os.clock()
+		for id, put in puts do
+			if put.root and put.out < 0.5 and Places[id].at.Y == 0 and id ~= "toast" then
+				local function add(gui: any)
+					local at, size =
+						(gui.AbsolutePosition - layer.AbsolutePosition) / scaleOf(),
+						gui.AbsoluteSize / scaleOf()
+					table.insert(boxes, Rect.new(at.X - 3, at.Y, at.X + size.X + 3, at.Y + size.Y + 4))
+				end
+				if put.root:IsA("GuiButton") then
+					add(put.root)
+				end
+				for _, one in put.root:GetDescendants() do
+					if one:IsA("GuiButton") then
+						add(one)
+					end
+				end
+			end
+		end
+		return boxes
+	end
+
 	world = World(ctx, Kit, {
+		taken = taken,
 		Live = Live,
 		Make = Make,
 		Motion = Motion,

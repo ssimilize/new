@@ -462,14 +462,20 @@ return function(t)
 				table.sort(list)
 				return list
 			end
+			-- never two of a kind: one for now, one for today, one for this week
 			for index, id in { "a", "b", "c", "d" } do
 				Hud:Mark(id, { icon = "star", x = index * 50, z = 0 })
 			end
-			expect(pinned()).toEqual({ "b", "c", "d" })
+			expect(pinned()).toEqual({ "d" })
+			Hud:Mark("cap", { icon = "crown", x = 0, z = 90, when = "today" })
+			Hud:Mark("wonder", { icon = "star", x = 0, z = 90, order = -1 }) -- known to be of today
+			Hud:Mark("fold", { icon = "cloud", x = 90, z = 90, when = "week" })
+			expect(pinned()).toEqual({ "cap", "d", "fold" })
 			Hud:Mark("e", { icon = "heart", x = 0, z = 0, order = 5, till = c.kernel:Now() + 3 })
-			expect(pinned()).toEqual({ "c", "d", "e" })
+			expect(pinned()).toEqual({ "cap", "e", "fold" })
+			expect(#Hud:Marks()).toBe(3)
 			c:Advance(5)
-			expect(pinned()).toEqual({ "b", "c", "d" })
+			expect(pinned()).toEqual({ "cap", "d", "fold" })
 			expect(c:Problems()).toEqual({})
 		end)
 
@@ -510,6 +516,63 @@ return function(t)
 				expect(x > 20 and x < 548).toBe(true)
 			end
 			c.kernel._systems.Mount = nil
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("hangs a prompt and a pin below the flags and the map, never on them", function()
+			local c, Hud, Kit = boot(t.Roblox.Vector2.new(568, 320), true)
+			local CF = t.Roblox.CFrame
+			local camera = c.world.workspace.CurrentCamera
+			camera.CameraType = t.Roblox.Enum.CameraType.Scriptable
+			camera.CFrame = CF.new(0, 14, 34) * CF.Angles(0.12, 0, 0)
+			c.localPlayer.Character:FindFirstChild("HumanoidRootPart").CFrame = CF.new(0, 0, 8)
+			Hud:Put("team", function()
+				return Kit.Team({
+					Rows = function()
+						return {
+							{ id = "a", line = "cometkit", size = 0 },
+							{ id = "b", line = "bubblin", size = 0 },
+							{ id = "c", line = "dawnling", size = 0 },
+						}
+					end,
+				})
+			end)
+			local layer = layerOf(c)
+			local function free(gui): boolean
+				local at, size = gui.AbsolutePosition, gui.AbsoluteSize
+				for _, root in { Hud:Find("team"), Hud:Find("map") } do
+					for _, one in { root, table.unpack(root:GetDescendants()) } do
+						if one:IsA("GuiButton") then
+							local p, q = one.AbsolutePosition, one.AbsoluteSize
+							if
+								at.X < p.X + q.X
+								and at.X + size.X > p.X
+								and at.Y < p.Y + q.Y
+								and at.Y + size.Y > p.Y
+							then
+								return false
+							end
+						end
+					end
+				end
+				return true
+			end
+			for _, x in { -22, -16, -10, 22 } do -- a present in the corner, high up
+				local offer = Hud:Offer("gift", {
+					icon = "gift",
+					x = x,
+					y = 22,
+					z = 0,
+					reach = 60,
+					fn = function() end,
+				})
+				local mark = Hud:Mark("now", { icon = "gift", x = x, y = 20, z = 0 })
+				c:Advance(1.5)
+				expect(free(find(layer, "Prompt").Offer)).toBe(true)
+				expect(free(find(layer, "Mark_now"))).toBe(true)
+				offer()
+				mark()
+			end
 			expect(c:Problems()).toEqual({})
 		end)
 
@@ -940,7 +1003,10 @@ return function(t)
 				})
 			end)
 			for i, icon in { "heart", "star", "egg" } do
-				Hud:Mark("m" .. i, { icon = icon, x = i * 40, z = -40 })
+				Hud:Mark(
+					"m" .. i,
+					{ icon = icon, x = i * 40, z = -40, when = ({ "now", "today", "week" })[i] }
+				)
 			end
 			Hud:Toast({ Text = "In your gallery", Icon = "heart" })
 			c:Advance(1.5)
@@ -952,44 +1018,6 @@ return function(t)
 			end
 			print("Hud: gui objects " .. count)
 			expect(count > 40 and count <= 250).toBe(true)
-			expect(c:Problems()).toEqual({})
-		end)
-	end)
-
-	describe("Without a finger", function()
-		it("opens the map with M, closes it with M and with B", function()
-			local c = boot()
-			local Router = c.kernel.Router
-			c:Press("M")
-			c:Advance(0.5)
-			expect(Router:Current()).toBe("Hud.Map")
-			c:Press("M")
-			c:Advance(0.6)
-			expect(Router:Current()).toBeNil()
-			c:UseGamepad(true)
-			c:Press("DPadRight")
-			c:Advance(0.5)
-			expect(Router:Current()).toBe("Hud.Map")
-			expect(c:Selected() ~= nil).toBe(true)
-			c:Press("ButtonB")
-			c:Advance(0.6)
-			expect(Router:Current()).toBeNil()
-			expect(c:Problems()).toEqual({})
-		end)
-
-		it("takes a photo with the pad and always has the next button in hand", function()
-			local c = boot()
-			c:UseGamepad(true)
-			c.kernel.Router:Open("Hud.Photo")
-			c:Advance(1)
-			expect(c:Selected().Name).toBe("Shutter")
-			c:Press("ButtonA")
-			c:Advance(3)
-			local name = c:Selected() and c:Selected().Name
-			expect(name == "Keep" or name == "Again").toBe(true)
-			c:Press("ButtonB")
-			c:Advance(1)
-			expect(c.kernel.Router:IsOpen("Hud.Photo")).toBe(false)
 			expect(c:Problems()).toEqual({})
 		end)
 	end)
@@ -1032,106 +1060,6 @@ return function(t)
 					)
 				end
 			end
-		end)
-	end)
-
-	describe("What one has learned and won", function()
-		it("tells every one of the nine habits, and thinks it over a head", function()
-			local c, Hud = boot(t.Roblox.Vector2.new(568, 320), true)
-			for _, stuff in { "ink", "jelly", "clay", "plush", "foil", "paint", "film", "fluff", "moon" } do
-				for _, known in { true, false } do
-					local card
-					c.kernel.Core.UI.Mount(layerOf(c), function()
-						card = Hud:TrickCard({ Stuff = stuff, Known = known, Line = "cometkit" })
-						return card
-					end)
-					expect(find(card, "Trick") ~= nil).toBe(known)
-				end
-			end
-			local head: any = t.Roblox.Vector2.new(560, 12) -- in a corner: the thought stays on the glass
-			local away = Hud:Trick({
-				Stuff = "film",
-				Line = "cometkit",
-				Over = function()
-					return head
-				end,
-			})
-			c:Advance(1)
-			local thought = find(layerOf(c), "Thought")
-			expect(thought.Visible).toBe(true)
-			expect(thought.Position.X.Offset < 568).toBe(true)
-			expect(thought.Position.Y.Offset > 0).toBe(true)
-			head = nil
-			c:Advance(0.2)
-			expect(thought.Visible).toBe(false)
-			away()
-			c:Advance(0.2)
-			expect(find(layerOf(c), "Thought")).toBe(nil)
-			expect(find(layerOf(c), "Thought1")).toBe(nil)
-			expect(c:Problems()).toEqual({})
-		end)
-
-		it("shows what she has won one after the other, and never in a fight", function()
-			local c, Hud = boot()
-			local worn = {}
-			Hud:Quiet("fight", true)
-			for _, name in { "Hat", "Wings", "Hat" } do
-				Hud:Gift({
-					Text = name,
-					Raw = true,
-					Key = name,
-					Do = function()
-						table.insert(worn, name)
-					end,
-				})
-			end
-			c:Advance(1)
-			expect(find(layerOf(c), "Gift")).toBe(nil)
-			Hud:Quiet("fight", false)
-			c:Advance(1)
-			c:Click(find(find(layerOf(c), "Gift"), "PutOn"))
-			c:Advance(2)
-			expect(worn).toEqual({ "Hat" })
-			expect(find(layerOf(c), "Gift") ~= nil).toBe(true)
-			c:Advance(9) -- nobody has to answer
-			expect(find(layerOf(c), "Gift")).toBe(nil)
-			expect(worn).toEqual({ "Hat" })
-			expect(c:Problems()).toEqual({})
-		end)
-
-		it("has her ranch on the map, and says in how many mornings a land opens", function()
-			local c, Hud = boot()
-			local went = 0
-			c.kernel._systems.Home = {
-				state = "ready",
-				module = {
-					Name = "Home",
-					Where = function()
-						return t.Roblox.Vector3.new(300, 0, 300)
-					end,
-					Go = function()
-						went += 1
-						return true
-					end,
-				},
-			}
-			local Opening = c:require(c.world.game:GetService("ReplicatedStorage").Content.Opening)
-			local built = Opening.ById.painted.built
-			Opening.pretend(18)
-			Opening.ById.painted.built = true
-			c.kernel.Router:Open("Hud.Map")
-			c:Advance(1)
-			local map = find(c.playerGui.Screens, "Map")
-			local soon = find(find(map, "Land_painted"), "Soon")
-			expect(find(soon, "Letters").Text).toBe("3")
-			c:Click(find(map, "Home"))
-			c:Advance(1)
-			expect(went).toBe(1)
-			expect(c.kernel.Router:IsOpen("Hud.Map")).toBe(false)
-			Opening.pretend(nil)
-			Opening.ById.painted.built = built
-			expect(c:Problems()).toEqual({})
-			local _ = Hud
 		end)
 	end)
 

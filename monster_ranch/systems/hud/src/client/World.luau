@@ -6,8 +6,11 @@
 	  order wins, then the nearest; the one that is there gives way only to one that is clearly nearer.
 	  A mark is a scrap of cloth with a picture, pinned to its place. Out of sight it waits at the edge of the screen and
 	  its needle shows the way.
+	  There are three marks and never two of a kind (NUMBERS.md 21.5): now, today, this week. Within one of them the highest
+	  order wins, then the newest.
 	  Neither lies on her: what would cover the monster one rides goes to its side. Nor does the prompt lie on
 	  the face of whoever stands or sits at its place (a guest in the bowl, a friend, a wild one): it goes beside it.
+	  And neither lies on what stands on the glass: under the flags and the map it hangs lower.
 ]]
 
 local Big = require(game:GetService("ReplicatedStorage").Content.Big) :: any
@@ -20,6 +23,8 @@ return function(ctx: any, Kit: any, tools: any): any
 	local offers: { [string]: any } = {}
 	local marks: { [string]: any } = {}
 	local quiet = tools.quiet -- () -> boolean
+	-- What a mark is about, for those that do not say it themselves (when = "now" | "today" | "week").
+	local WHEN: { [string]: string } = { wonder = "today", dusk = "today", wish = "week" }
 	local V2 = Vector2.new
 
 	local function ground(one: any): Vector3
@@ -279,7 +284,7 @@ return function(ctx: any, Kit: any, tools: any): any
 		return made
 	end
 
-	-- The three that count: highest order, then the newest.
+	-- The three that count: one for now, one for today, one for this week.
 	local function sort()
 		local list = {}
 		local now = ctx:Now()
@@ -294,8 +299,13 @@ return function(ctx: any, Kit: any, tools: any): any
 			return if a.order ~= b.order then a.order > b.order else a.born > b.born
 		end)
 		local keep = {}
-		for i = 1, if quiet() then 0 else math.min(3, #list) do
-			keep[list[i].id] = true
+		local taken: { [string]: boolean } = {}
+		for _, one in if quiet() then {} else list do
+			local when = marks[one.id].when
+			if not taken[when] then
+				taken[when] = true
+				keep[one.id] = true
+			end
 		end
 		for id, made in pinned do
 			if not keep[id] or made.one ~= marks[id] then
@@ -316,6 +326,7 @@ return function(ctx: any, Kit: any, tools: any): any
 		assert(mark.icon and (mark.at or (mark.x and mark.z)), "Hud:Mark needs an icon and a place")
 		born += 1
 		mark.born = born
+		mark.when = mark.when or WHEN[id] or "now"
 		marks[id] = mark
 		sort()
 		return function()
@@ -423,6 +434,16 @@ return function(ctx: any, Kit: any, tools: any): any
 		return (if side < 0 then left else right) - x
 	end
 
+	-- What lies above it on the glass: it hangs below that. tall = from its top to its point.
+	local function below(x: number, y: number, wide: number, tall: number): number
+		for _, box in tools.taken() do
+			if x + wide > box.Min.X and x - wide < box.Max.X and y - tall < box.Max.Y and y > box.Min.Y then
+				y = box.Max.Y + tall + 4
+			end
+		end
+		return y
+	end
+
 	-- softly there and back
 	local function slide(one: any, goal: number, dt: number): number
 		one.slid = if one.slid then one.slid + (goal - one.slid) * (1 - math.exp(-dt * 12)) else goal
@@ -455,6 +476,7 @@ return function(ctx: any, Kit: any, tools: any): any
 				local way = aside(shown, body, x, 29, y - 78, y - 24)
 				way += aside(shown.head, head, x + way, 29, y - 78, y - 24)
 				x += slide(shown, way, dt)
+				y = below(x, y, 31, 80)
 				shown.frame.Visible = before
 				shown.frame.Position = UDim2.fromOffset(x, y)
 			end
@@ -485,6 +507,19 @@ return function(ctx: any, Kit: any, tools: any): any
 				end
 				x += slide(made, aside(made, body, x, 19, y - 50, y - 14), dt)
 				made.turn(math.floor(math.deg(math.atan2(way.Y, way.X)) + 0.5))
+			end
+			local tall = if inside then 64 else 52 -- in the picture the head of the pin stands out above
+			y = below(x, y, 19, tall)
+			if shown and shown.frame.Visible then -- the prompt is what one can do now: the pin goes beside it
+				local px, py = shown.frame.Position.X.Offset, shown.frame.Position.Y.Offset
+				if math.abs(x - px) < 52 and y > py - 80 and y - tall < py then
+					local side = if x < px then -1 else 1
+					if px + side * 72 < 20 or px + side * 72 > size.X - 20 then
+						side = -side
+					end
+					x = px + side * 52
+					y = below(x, y, 19, tall)
+				end
 			end
 			made.away(not inside)
 			made.frame.Position = UDim2.fromOffset(x, y)
