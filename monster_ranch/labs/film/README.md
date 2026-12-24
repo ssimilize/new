@@ -3,6 +3,18 @@
 The whole game without the opening, plus one client system that directs: a line of pets on the player's ranch, with the hero, in six clips.
 The owner asked for it on 23 December 2026: "film them in game".
 
+## How a finished line comes into the game
+Her own session does all of it (24 December 2026); the lead judges the film.
+
+1. `python tools/pets.py --kit <line>`: her bodies into `content/pets/<line>/`, her moves into `core/client/Critters/Kit/lines/<line>/`.
+2. Specs, through the queue: `python tools/slot.py test lune run scripts/test -- Critters CrittersPuppet CrittersOwn CrittersLab CrittersUnpack
+   CrittersCrowd CrittersWorn CrittersGround CrittersLeak bodies pets/client_herd --jobs 2 --limit 420`. Two or three runs side by side end sooner.
+3. `python labs/film/strip.py <line>`: all her forms and tricks on the real ranch without Studio. Look at every picture, mend, again.
+4. Commit only her files (`python tools/commit.py "..." <paths>`). Two sessions may pack at the same time, but not two of the same world: they
+   share its moves (`Kit/Void.luau`, `Kit/Clay.luau` ...). A change in `tools/pets.py`, `Puppet.luau`, `Shapes.luau`: tell the lead before.
+5. Her film, below. Studio goes from session to session: who is done writes "studio is free" to the next.
+
+## The film
 ```sh
 python labs/film/build.py film_3          # build/labs/film_3.rbxl
 python labs/film/studio.py film_3         # opens it in a Studio of its own, keeps its process id
