@@ -38,6 +38,7 @@ return {
 						return v * 2.4 - 2.3
 					end,
 					c.second,
+					far = true,
 				},
 				-- Its head, two ears over the hem.
 				{
@@ -47,6 +48,7 @@ return {
 					end,
 					c.second,
 					"inner",
+					far = true,
 				},
 				{
 					function(_, _, x, down)
@@ -61,6 +63,7 @@ return {
 					end,
 					dark,
 					"inner",
+					far = true,
 				},
 				{
 					function(_, _, x, down)

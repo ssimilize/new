@@ -54,6 +54,7 @@ return {
 				end,
 				if n == 2 then c.second else c.accent,
 				"outer",
+				far = true,
 			})
 			-- Its stitches: short strokes over the edge.
 			table.insert(paint, {

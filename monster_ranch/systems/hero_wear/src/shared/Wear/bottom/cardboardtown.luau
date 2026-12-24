@@ -65,7 +65,7 @@ return {
 		w:Put(
 			Loft.make(
 				{ { 1.36, 0.02, 0.4, 0.4 }, { 1.6, 0.02, 0.52, 0.52 }, { 2.0, 0.02, 0.48, 0.47 } },
-				{ sides = 6, top = false, colour = w.ink }
+				{ sides = 6, top = false, colour = Lay.tone(Lay.tone(fleece)) }
 			),
 			{ name = "gusset", bind = Torso.bind(w), line = false, tones = false, thin = false }
 		)
@@ -86,8 +86,10 @@ return {
 			crisp = 40,
 			colour = Lay.tone(card),
 		})
-		-- A belt of card: it tips over the thigh that comes up.
-		local belt = Skirt.hang(w, 2.1, 0.33)
+		-- A belt of card: it tips a little when a thigh comes up, and that lies before it. (All the way up it broke in two.)
+		local belt = w.Bind.mix(Skirt.hang(w, 2.1, 0.33), w.Bind.bone(w.Figure.INDEX.root), function()
+			return 0.55
+		end)
 		w:Put(strip, { name = "strip", bind = belt, line = INK, tones = false, thin = false })
 		-- degrees around (0 = front), half as wide, top of the walls, top of the roof, windows: { across, up }
 		local TOWN = {

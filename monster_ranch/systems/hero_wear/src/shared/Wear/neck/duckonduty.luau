@@ -70,7 +70,8 @@ return {
 		-- It rides on the coat: where a lifted thigh takes the cloth up, the ring goes along, all else hangs on its own bone.
 		local cloth = Skirt.hang(w)
 		local function ride(x: number, y: number, z: number, out: { number }): number
-			cloth(x, y, z, out)
+			-- As the coat right behind it does, or that would go up more than the ring and come through it.
+			cloth(x * 0.8, y, z * 0.74, out)
 			out[1], out[2], out[3], out[4] = bones[1], out[2] + out[4], out[5], out[6]
 			out[5], out[6] = out[7], out[8]
 			return 3
@@ -78,8 +79,8 @@ return {
 		-- The duck is one piece and goes with the ring where it grows out, but less: her knee pushed it up behind the lamp.
 		local function perch(_: number, y: number, _: number, out: { number }): number
 			ride(-0.33, 1.68, -0.64, out)
-			out[4] *= 0.62
-			out[6] *= 0.62
+			out[4] *= 0.5
+			out[6] *= 0.5
 			out[2] = 1 - out[4] - out[6]
 			local head = soft(1.76, 1.95, y)
 			out[7], out[8] = bones[2], out[2] * head

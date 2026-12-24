@@ -37,6 +37,7 @@ return {
 						return v * 2.55 - 2.42
 					end,
 					c.metal,
+					far = true,
 				},
 				{
 					function(_, _, across, down)

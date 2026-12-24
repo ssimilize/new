@@ -15,7 +15,8 @@
 			             of the cloth ends in each, so tips may lean and stay sharp; v may be more than 1. steps 2: columns between two
 			outer inner  a number or fn(u, v) -> number: the colour of its two sides
 			paint        { { fn(u, v, across, down) -> number (inside > 0), colour, side } }: a print, sharp at every size; across
-			             and down are studs from the middle of the neck; side "outer", "inner" or nil = both
+			             and down are studs from the middle of the neck; side "outer", "inner" or nil = both; far = true: large
+			             enough that others see it too (the far version leaves out every print that does not say so)
 			shade        true: the hollows of the folds are painted darker on both sides
 			strands 5, bones 4       cells { 18, 7 }      line 0.028      finish "matt"
 			collar       { colour, wide 0.085, clasp = colour, finish }: the roll it hangs on, with two buttons in front; nil = none
@@ -221,22 +222,23 @@ function Cape.put(w: Any, o: Any): (any, any, any)
 					return -c + slope - 1.32 + 0.72 * soft(0.05, 1, v)
 				end,
 			},
-		after = if few
-			then nil
-			else function(shape)
-				for _, print in prints do
-					local what, side = print[1], print[3]
-					w.Cut.split(shape, function(x, y, z, nx, _, nz)
-						local u, v = flat(x, y, z)
-						local a = angle(u, v)
-						local outside = (nx or 0) * sin(a) + (nz or 0) * cos(a) > 0
-						if side and (side == "outer") ~= outside then
-							return -1
-						end
-						return what(u, v, a * (rx(v) + rz(v)) / 2, top - y)
-					end, print[2])
+		after = function(shape)
+			for _, print in prints do
+				local what, side = print[1], print[3]
+				if few and not print.far then
+					continue
 				end
-			end,
+				w.Cut.split(shape, function(x, y, z, nx, _, nz)
+					local u, v = flat(x, y, z)
+					local a = angle(u, v)
+					local outside = (nx or 0) * sin(a) + (nz or 0) * cos(a) > 0
+					if side and (side == "outer") ~= outside then
+						return -1
+					end
+					return what(u, v, a * (rx(v) + rz(v)) / 2, top - y)
+				end, print[2])
+			end
+		end,
 	})
 
 	-- ── The roll it hangs on ──

@@ -116,8 +116,9 @@ return {
 			local p, before, after = at(one[1]), at(one[1] - 0.08), at(one[1] + 0.08)
 			local along = (after - before).Unit
 			local bow = (before + after) / 2 - p
-			-- Up and to the inside of the bow, never straight back: from there a spike would be a flat square.
-			local way = (V(0.42, 0.85, 0.12) + bow.Unit * 0.5)
+			-- Up, and only a little to the inside of the bow: seen along its own length a spike would be a flat square, and
+			-- she is seen from behind and from the side.
+			local way = (V(0.12, 1, 0.08) + bow.Unit * 0.2)
 			way = (way - along * way:Dot(along)).Unit
 			local n = one[1] * (#wide - 1)
 			local r = wide[n // 1 + 1] + (wide[math.min(n // 1 + 2, #wide)] - wide[n // 1 + 1]) * (n % 1)

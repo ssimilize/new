@@ -92,7 +92,7 @@ return {
 		if not w.far then
 			Cut.line(body, function(x, y, z)
 				return if y > 1.75 and y < 2.84 then side(x, y, z) else 0.4
-			end, INK, w.ink)
+			end, INK, w.Colour.mix(Lay.tone(Lay.tone(fleece)), w.ink, 0.35))
 		end
 		w:Put(body, {
 			name = "fleece",

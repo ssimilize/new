@@ -17,10 +17,11 @@ return {
 			{ -1.25, 0.168 },
 			{ -1.1, 0.178 },
 			{ -0.95, 0.19 },
-			{ -0.78, 0.206 },
-			{ -0.615, 0.222 },
-			{ -0.595, 0.214 },
-			{ -0.615, 0.18 },
+			{ -0.78, 0.21 },
+			{ -0.62, 0.226 },
+			{ -0.5, 0.236 },
+			{ -0.48, 0.226 },
+			{ -0.5, 0.19 },
 		}, {
 			sides = if w.far then 8 else 16,
 			bottom = false,
@@ -29,7 +30,7 @@ return {
 			colour = cloth,
 			-- Its end lies a little higher on the outer side.
 			lift = function(degrees, i)
-				return if i > 4 then 0.03 * math.sin(math.rad(degrees)) else 0
+				return if i > 5 then 0.03 * math.sin(math.rad(degrees)) else 0
 			end,
 		})
 		w:Put(shaft, {
@@ -52,7 +53,7 @@ return {
 		w:Cover(
 			w.Field.pair(
 				w.Field.put(
-					w.Field.rod({ 0, -0.68, 0 }, { 0, -1.12, 0 }, 0.27, 0.24),
+					w.Field.rod({ 0, -0.6, 0 }, { 0, -1.12, 0 }, 0.27, 0.24),
 					w.Figure.bind("rightshoulder")
 				)
 			)

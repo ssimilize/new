@@ -101,9 +101,9 @@ return {
 			edge = EDGE,
 			shade = false,
 			outer = c.main,
-			paint = { { orange, c.second }, { yellow, c.accent } },
+			paint = { { orange, c.second, far = true }, { yellow, c.accent, far = true } },
 			line = 0.034,
-			fly = { lift = -16, low = -24, curl = 7, spread = 6, ripple = 11 },
+			fly = { lift = -7, low = -16, curl = 7, spread = 6, ripple = 11 },
 		})
 	end,
 }

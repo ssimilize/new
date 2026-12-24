@@ -117,13 +117,14 @@ function Sleeve.hanging(w: any, rows: { { number } }): any
 end
 
 -- The line round the hanging sleeve, painted on the body it leans on (two forms that touch show no ink of their own).
+-- As thin as the ink: when she lifts the arm the whole of it shows, and a broad one looked like a black frame there.
 function Sleeve.line(w: any, body: any, rows: { { number } }, half: number?)
 	if w.far then
 		return
 	end
-	local reach, wide = Sleeve.hanging(w, rows), half or 0.032
+	local reach, wide = Sleeve.hanging(w, rows), half or 0.02
 	w.Cut.split(body, function(x: number, y: number, z: number): number
-		return wide - math.abs(reach(x, y, z) - 0.018)
+		return wide - math.abs(reach(x, y, z) - 0.014)
 	end, w.ink)
 end
 

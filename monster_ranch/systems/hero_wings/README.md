@@ -39,8 +39,10 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | `Flock` | things that hang in the air on both sides of her and are her wings all the same: shards, cranes, leaves, clouds |
 | `Gear` | a brass gear wheel as a toy maker cuts it: a thick disc, square teeth around it a little lower than the disc, a dome in the middle, everything seen from both sides |
 | `Gem` | a cut stone as the set sheets draw it: flat faces, each in its own fixed light, one white spark, an even line of ink around it |
+| `Haori` | the open coat of a moon guard as numbers, for everything that lies on it, under it or around it (set moonpatrol: the coat and the trousers in hero_wear, the sash and the sheath here), and the night meadow that is printed along its hem |
 | `Laurel` | thick pointed leaves with a ridge down their middle, read off a sheet by their two edges |
 | `Leaf` | a thin curved sheet: paper, cloth, the skin of a wing, a petal, a feather |
+| `Moon` | the moon as it stands on that day, and how it is drawn on cloth: half a circle and half an ellipse, a sleeping face that stays readable in every phase, because the part without light is still seen |
 | `Near` | how far a place is from a soft line, in plain numbers: asked for every corner and every point of a picture |
 | `Panel` | a wing that is one stretched sheet in a frame: moth, butterfly, dragonfly, stained glass, kite, sail |
 | `Plane` | the flat ground a wing is drawn on: `a` along it from the root, `b` across it and up, `out` to her back |
@@ -115,6 +117,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | burninghem | Burning Hem | cape | comet | 4 | A short blue cape, wide as a tent, that turns to fire at its edge |
 | laststand | Last Stand | cape | free | 2 | A long cape that has seen everything |
 | nightlining | Night Lining | cape | free | 4 | A long plain cape, and nobody knows what is inside until she flies |
+| sashend | Long Farewell | cape | moonpatrol | 3 | The wide pale sash that ties the coat and holds the sheath, with a flat knot at her left behind |
 | snowcapelet | First Snow | cape | free | 2 | A short cape round both shoulders with a thick white rim and little bobbles on it |
 | stardust | Wishes | cape | free | 5 | A cape of evening light that has no hem |
 | surprise | Peekaboo | cape | free | 3 | From outside a well-behaved cape with a small bow |
@@ -122,5 +125,6 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | flyingbook | Next Chapter | pack | moonwitch | 3 | A small open book with a silver cover that hovers beside her shoulder and turns its own pages |
 | lostluggage | Lost Luggage | pack | yellowrooms | 3 | A satchel of dark leather with a flap, two straps with brass buckles, and a rolled mat on top for whoever does not find the way out before evening |
 | lunarlunch | Lunar Lunch | pack | firstcheese | 3 | A white rocket pack as round as an egg, with an orange nozzle that looks like an eye |
+| sheath | Nothing to Draw | pack | moonpatrol | 2 | A plain dark wooden sheath across her lower back, held by the sash |
 | softplates | Felt Plates | pack | tinyterror | 2 | Three round plates of stuffed felt in a row down her back, as large as cushions |
 | woodsword | Calm Blade | pack | lanternmoth | 2 | A wooden practice sword across the back of the belt, tied with two cords |

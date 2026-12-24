@@ -48,12 +48,16 @@ return {
 				{
 					function(_, _, across, down)
 						local best = -1
-						for _, one in spots do
+						for n, one in spots do
+							if w.far and n > 5 then
+								break
+							end
 							best = math.max(best, Cape.star(across - one[1], down - one[2], one[3], one[4]))
 						end
 						return best
 					end,
 					mix(c.glow, 0xFFFFFF, 0.6),
+					far = true,
 				},
 			},
 			fly = { lift = 16, curl = 13, spread = 23, ripple = 15 },

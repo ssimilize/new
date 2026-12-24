@@ -53,10 +53,14 @@ return {
 					local dive = math.clamp((s.sweep - 26) / 16, 0, 1) * flat
 					if i == 2 then
 						-- Folded behind the first like the page of a book; open it is one long wing.
-						local open =
-							Move.spring(own, "open", math.max(flat * (1 - dive), s.open), 7, 0.55, dt)
+						-- (Running she holds her arms half open: that is no reason to unfold.)
+						local wide = math.clamp(s.open * 2.5 - 1.5, 0, 1)
+						local open = Move.spring(own, "open", math.max(flat * (1 - dive), wide), 7, 0.55, dt)
 						local late = Move.beat(s.phase - 0.8) * flat * (1 - dive) * (s.beat / 24)
-						return Move.turn(0, k * -180 * (1 - open), 0) * Move.turn(0, 0, k * 9 * late * open)
+						-- Both edges at the hinge lean: open, the second one tips up and comes close, so that no sky shows between.
+						return CFrame.new(k * -0.17 * open, 0, 0)
+							* Move.turn(0, k * -180 * (1 - open), 0)
+							* Move.turn(0, 0, k * (9.3 + 9 * late) * open)
 					end
 					-- After the sun: a step, a rest, a step.
 					local t = s.time * 0.45 + (if k > 0 then 0 else 0.5)
