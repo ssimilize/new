@@ -630,6 +630,18 @@
       "at": "2026-12-24T17:59Z",
       "closed_at": "2026-12-24T18:05Z",
       "decision": "D72"
+    },
+    {
+      "id": "Q50",
+      "question": "What is new in the second week, when three lands are used up and the next update has not come?",
+      "hole": "",
+      "where": "spine",
+      "severity": "block",
+      "source": "session",
+      "status": "decided",
+      "at": "2026-12-24T18:42Z",
+      "closed_at": "2026-12-24T18:42Z",
+      "decision": "D73"
     }
   ]
 }

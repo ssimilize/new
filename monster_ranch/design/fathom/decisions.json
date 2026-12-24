@@ -1354,6 +1354,76 @@
       "at": "2026-12-24T18:05Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D73",
+      "question": "What is new in the second week, when three lands are used up and the next update has not come?",
+      "choice": "The weather is hers: a monster as big as a hill plays with the clouds like balls of wool, fills them (ten recipes) and wrings them out; for four minutes every wild one of the land wears that weather, and who is won keeps it. After every gong the Hill does the same. (design/wild/CLOUDS.md)",
+      "why": "Fifth simulation: own hill at hour 4, then 39, 42 and 33 minutes with nothing new on days 7 to 11. Being a hill was only a view; now it is a job for everybody else and asks at once to become small again to win what one has painted. Weathers, looks and the server's switch exist already. Suction Night on day 7 would only move the hole to day 14; a strange way each morning needs eighteen new scenes before release.",
+      "pillar": "body",
+      "options": [
+        "the weather is hers",
+        "Suction Night on day 7",
+        "one new way to a friend every morning"
+      ],
+      "kills": "",
+      "q": [
+        "Q50"
+      ],
+      "at": "2026-12-24T18:42Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D74",
+      "question": "Hearts for the first of a family",
+      "choice": "3, 3, 5, 8 (guests 3 and 5) instead of 2, 2, 3, 5",
+      "why": "Twelve families had moved in after 1.5 hours; with these after 3.7 hours, the own hill stays at hour 4 (fifth simulation)",
+      "pillar": "kind",
+      "options": [
+        "3, 3, 5, 8",
+        "4, 4, 6, 10 (own hill 4.9 h, but the walk only at 3.3 h)",
+        "as it was"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-24T18:42Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D75",
+      "question": "Hour of the own hill",
+      "choice": "About hour 4, promised as: in your first week",
+      "why": "No single number moves it later without harm; the bot is eager, 4 to 5 hours is the honest range (fifth simulation)",
+      "pillar": "body",
+      "options": [
+        "about hour 4",
+        "later by dearer hearts",
+        "later by dearer pages"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-24T18:42Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D76",
+      "question": "Where clothes come from",
+      "choice": "Found, each piece with one source as in content/Wardrobe.luau; stars only in the shop (18 of 203)",
+      "why": "120 bought pieces ate the stars of the casual player, whose home then never got past step 3 (fifth simulation)",
+      "pillar": "who",
+      "options": [
+        "found by deeds",
+        "bought for stars",
+        "mixed"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-24T18:42Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }

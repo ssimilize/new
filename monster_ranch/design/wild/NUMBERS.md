@@ -204,3 +204,15 @@ A critic looked for the laziest way through and found ten holes (`design/fathom/
 6. **The giant gets up the first time he sees a Hill get up,** whoever woke it (the eye is open, the home has eight lights; a gong sounds every 20 minutes). If nobody comes to the gong he dreams of it: after one more hour of play, or when the player comes home on another day. So nobody has to wake a Hill to get past step 2.
 7. **Losing is never a way to a friend.** Three real defeats (a tap in at least half of the beats) by one family on one day give one heart of that family, once a week: it trots beside you and holds out a treat.
 8. **Friends in the ring:** who gave at least one right answer has helped and gets trust and page like the owner. A helper's monster with three stars sits down and watches; only the owner's own ends the fight.
+
+## 18. Decided after the fifth simulation (18:55Z)
+
+What it found (`SIM.md`): in the first release the own hill comes after 4 hours, twelve families after 1.5, and in the second week there are three stretches of 33 to 42 minutes in which nothing is new. What stands here replaces 1 to 17 where it says something else.
+
+1. **Hearts for the first of a family: 3, 3, 5, 8** (common, common, shy, legend; guests 3 and 5). So twelve families take about four hours instead of one and a half. The next one of a family one knows stays a win and a right holding. The first friend of minute one comes from the story, not from hearts.
+2. **The own hill comes about hour 4** (day 4 or 5 with an hour a day, day 19 with a quarter of an hour). The promise everywhere is "in your first week". Nothing is turned to make it later: no single number does that without harm.
+3. **What is new in the second week: the weather is hers.** A monster as big as a hill reaches the clouds, and they are her balls of wool. She bats them, takes one between her paws, soaks it in the lake, the low sun, the smoke of a camp, and wrings it out: four minutes of that weather for the whole land. Rules, recipes, contract: `CLOUDS.md` (system `clouds`).
+4. **A great weather dresses the wild ones.** A front runs over the land in 8 s, and whoever it passes wears that look until the weather is over. Who is won meanwhile keeps it. It holds for the weathers of the sky as well.
+5. **After every gong it rains too:** 90 s after a Hill has got up it wrings out a cloud, its own weather, four minutes. So the first evening has its first golden friend at minute 34.
+6. **Clothes are found, not bought.** `content/Wardrobe.luau` is the list: 203 pieces and the sets of tailors and dreams, each with exactly one source (a Hill helped, a piece of a patch sewn, a first friend, a wonder seen, stuffs for the tailor); only the 18 of the shop cost stars. New kind "sky": 13 pieces for weathers made and for thanks.
+7. **Order of the journey on the calendar of the release:** out (3 to 12 h) = eggs, own hill, clouds, the twelfth light. All around (12 to 30 h) = Suction Night (day 14), the fourth land (day 21), the hundredth page. For ever (from 30 h) = dreams (day 35), all families, the Baron, the book.
