@@ -73,6 +73,8 @@ return {
 		"ruffleroyal",
 		"twoslice",
 		"smallstep",
+		"catchme",
+		"offduty",
 	},
 	bottom = {
 		"drift",
@@ -95,6 +97,8 @@ return {
 		"crumbtray",
 		"petticoat",
 		"bouncepants",
+		"shortnotice",
+		"speedstripes",
 	},
 	shoes = {
 		"strider",
@@ -117,6 +121,8 @@ return {
 		"rubberfeet",
 		"sparklesteps",
 		"craterhoppers",
+		"skidstoppers",
+		"pedestals",
 	},
 	gloves = {
 		"spark",
@@ -131,6 +137,8 @@ return {
 		"hotmitts",
 		"encoregloves",
 		"rockcollectors",
+		"daysavers",
+		"heavypromise",
 	},
 	neck = { "comettail", "chandelier" },
 	hat = {
@@ -202,6 +210,7 @@ return {
 		"butterside",
 		"peacockfan",
 		"suncatchers",
+		"branchoffice",
 	},
 	tail = {
 		"plug",
@@ -219,8 +228,28 @@ return {
 		"comettail",
 		"koitail",
 	},
-	cape = { "laststand", "snowcapelet", "surprise", "nightlining", "thousandfeathers", "stardust" },
+	cape = {
+		"laststand",
+		"snowcapelet",
+		"surprise",
+		"nightlining",
+		"thousandfeathers",
+		"stardust",
+		"burninghem",
+	},
 	pack = { "softplates", "woodsword", "flyingbook", "lunarlunch" },
+	hand = {
+		"stick",
+		"balloon",
+		"bubblewand",
+		"lantern",
+		"lollipop",
+		"pinwheel",
+		"fish",
+		"hammer",
+		"icecream",
+		"umbrella",
+	},
 	eyes = {
 		"star",
 		"almond",
@@ -382,6 +411,7 @@ return {
 		"firstcheese",
 		"yellowrooms",
 		"comet",
+		"laurel",
 	},
 	trail = {
 		"pencil",
@@ -462,6 +492,7 @@ return {
 		"firstcheese",
 		"yellowrooms",
 		"comet",
+		"laurel",
 	},
 	awakening = {
 		"starstorm",
@@ -485,6 +516,7 @@ return {
 		"firstcheese",
 		"yellowrooms",
 		"comet",
+		"laurel",
 	},
 	pose = {
 		"star",

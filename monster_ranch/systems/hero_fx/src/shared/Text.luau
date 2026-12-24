@@ -245,6 +245,13 @@ return {
 		["Page One"] = "Página uno",
 		["PAGE ONE"] = "PÁGINA UNO",
 		["A meteor falls on the city. You hold up one finger. It is not a meteor, it is somebody's child."] = "Un meteorito cae sobre la ciudad. Levantas un dedo. No es un meteorito, es el hijo de alguien.",
+		["Old Friends"] = "Viejos amigos",
+		["Three pigeons have sat on you for two thousand years. They see no reason to stop now."] = "Tres palomas llevan dos mil años posadas en ti. No ven motivo para dejarlo ahora.",
+		["Chip, Chip"] = "Tac, tac",
+		["A mouse with a beret finds a duck in a block of marble. Then it finds you in the duck."] = "Un ratón con boina encuentra un pato en un bloque de mármol. Luego te encuentra a ti en el pato.",
+		["After Closing Time"] = "Después de cerrar",
+		["AFTER CLOSING TIME"] = "DESPUÉS DE CERRAR",
+		["When the guard has gone by, the statues put their hats on. Then he comes back. Do not sneeze now."] = "Cuando pasa el guardia, las estatuas se ponen los gorros. Entonces él vuelve. No estornudes ahora.",
 	},
 	pt = {
 		-- surge
@@ -491,5 +498,12 @@ return {
 		["Page One"] = "Página um",
 		["PAGE ONE"] = "PÁGINA UM",
 		["A meteor falls on the city. You hold up one finger. It is not a meteor, it is somebody's child."] = "Um meteoro cai sobre a cidade. Você levanta um dedo. Não é um meteoro, é o filho de alguém.",
+		["Old Friends"] = "Velhos amigos",
+		["Three pigeons have sat on you for two thousand years. They see no reason to stop now."] = "Três pombos estão pousados em você há dois mil anos. Não veem motivo para parar agora.",
+		["Chip, Chip"] = "Toc, toc",
+		["A mouse with a beret finds a duck in a block of marble. Then it finds you in the duck."] = "Um rato de boina encontra um pato num bloco de mármore. Depois encontra você no pato.",
+		["After Closing Time"] = "Depois de fechar",
+		["AFTER CLOSING TIME"] = "DEPOIS DE FECHAR",
+		["When the guard has gone by, the statues put their hats on. Then he comes back. Do not sneeze now."] = "Quando o guarda passa, as estátuas colocam os chapéus. Então ele volta. Não espirre agora.",
 	},
 }

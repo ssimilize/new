@@ -390,14 +390,14 @@ function piece.step(state: any, dt: number)
 		what, sx, sy, since = 3, 1.8, 2.9, t - KISS
 	end
 	if what > 0 then
-		local size = 0.95 * min(pop(since, 0.25), 1.14)
+		local size = 0.95 * min(pop(since, 0.9), 1.14)
 		state.says:Show(what, spot(sx, sy, 0.4) * CFrame.Angles(0, 0, 0.05 * sin(t * 9)), V(size, size, 0.2))
 	else
 		state.says:Hide()
 	end
 	-- The mouse has read on.
 	if t > ALARM + 0.1 and t < FALL then
-		local size = 0.8 * min(pop(t - ALARM - 0.1, 0.25), 1.14)
+		local size = 0.8 * min(pop(t - ALARM - 0.1, 0.9), 1.14)
 		state.call:Put(spot(15.4, 7.8, -1.4), V(size, size, 0.2))
 	else
 		state.call:Hide()
@@ -569,6 +569,7 @@ piece.rows = {
 			s.hero:Face("o")
 		end,
 	},
+	Reel.sound(BORN - 1, "rise.comet"),
 	{
 		OPEN,
 		function(s)
@@ -591,7 +592,6 @@ piece.rows = {
 		FLOOD,
 		function(s)
 			s:Sound("grow")
-			s:Sound("charge")
 			s:Lift(0.7, 0.3)
 			s.hero:Face("happy")
 		end,
@@ -605,8 +605,7 @@ piece.rows = {
 			Away.camera(s, "comic.born", born)
 			s:Flash(0xFFE27A, 0.1, 0.35)
 			s:Shake(0.7)
-			s:Sound("launch")
-			s:Sound("fanfare")
+			s:Sound("awake.comet")
 			s.state.want = 3
 		end,
 	},
@@ -665,12 +664,12 @@ piece.rows = {
 
 piece.flight = {
 	seconds = 1.6,
-	rows = Reel.short(0.35, { "charge", "fanfare" }),
+	rows = Reel.short(0.35, { "charge", "awake.comet" }),
 	budget = { particles = 40, parts = 8, lights = 0 },
 }
 piece.far = {
 	seconds = 1.9,
-	rows = Reel.short(0.55, { "charge", "fanfare" }),
+	rows = Reel.short(0.55, { "charge", "awake.comet" }),
 	budget = { particles = 24, parts = 8, lights = 0 },
 }
 

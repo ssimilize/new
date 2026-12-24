@@ -92,7 +92,7 @@ return {
 
 		-- ─── The hole ───
 		if since > 0 then
-			local size = 2.5 * min(pop(since, 0.3), 1.12) * gone
+			local size = 2.5 * min(pop(since, 1), 1.12) * gone
 			if size > 0.05 then
 				state.hole:Show(
 					if t > MEND then 2 else 1,
@@ -105,7 +105,7 @@ return {
 		else
 			state.hole:Hide()
 		end
-		local star = if since > 0 then min(pop(since, 0.2), 1.1) * (1 - into(at(since, 0.24, 0.46))) else 0
+		local star = if since > 0 then min(pop(since, 1.4), 1.14) * (1 - into(at(since, 0.24, 0.46))) else 0
 		if star > 0.04 then
 			state.pow:Put(
 				come:At(0, 2.4, -1.4) * CFrame.Angles(0, 0, floor(t * 12) * 0.12),
@@ -162,7 +162,7 @@ return {
 		end
 		-- That did hurt.
 		if t > STAND and t < MEND + 0.3 then
-			local s = 0.8 * min(pop(t - STAND, 0.25), 1.12) * (1 - into(at(t, MEND + 0.14, MEND + 0.3)))
+			local s = 0.8 * min(pop(t - STAND, 0.9), 1.12) * (1 - into(at(t, MEND + 0.14, MEND + 0.3)))
 			state.drop:Put(come:At(2.0, 4.9, 0.5), V(s, s, 0.3))
 		else
 			state.drop:Hide()
