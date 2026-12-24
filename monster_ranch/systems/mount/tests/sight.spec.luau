@@ -277,5 +277,31 @@ return function(t)
 				end
 			end
 		)
+
+		it(
+			"follows a thumb held to the side a little and then stays, and a real curve all the way",
+			function()
+				for _, side in { 0.6, 1.2, math.pi / 2, 2.2 } do
+					local chase, yaw, turned, most = {}, 0, 0, 0
+					for _ = 1, 60 * 40 do -- forty seconds; her course is always as far to the side of the picture
+						local now = Sight.follow(chase, yaw, yaw + side, 1, 1 / 60)
+						local step = (now - yaw + math.pi) % (2 * math.pi) - math.pi
+						turned += step
+						most = math.max(most, math.abs(step) * 60)
+						yaw = now
+					end
+					expect(turned > 0.5).toBe(true)
+					expect(turned < Config.CHASE * 1.05).toBe(true)
+					expect(most <= Config.BEHIND + 0.01).toBe(true)
+				end
+				for _, course in { 0.8, -1.5, 2.6 } do -- she runs that way in the world
+					local chase, yaw = {}, 0
+					for _ = 1, 60 * 6 do
+						yaw = Sight.follow(chase, yaw, course, 1, 1 / 60)
+					end
+					expect(math.abs(yaw - course) < 0.2).toBe(true)
+				end
+			end
+		)
 	end)
 end

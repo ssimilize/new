@@ -1585,7 +1585,7 @@ local function headOf(body: any): Vector3?
 		return nil
 	end
 	-- with her tilt: on a bank the head of a hill swings further than her legs are long
-	local now = CFrame.Angles(body.pitch, 0, body.roll) * critter:Local("head").Position / critter.height
+	local now = CFrame.Angles(body.pitch, 0, body.roll) * body:Head() / critter.height
 	local before = headed[critter]
 	if before then
 		local soft = 1 - math.exp(-frame / Config.NOD[body.size + 1])

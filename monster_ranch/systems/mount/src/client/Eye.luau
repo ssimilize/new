@@ -57,6 +57,7 @@ function Eye.new(ctx: any, height: any, look: any, see: any): any
 		lift = 0,
 		wait = 0,
 		focus = nil :: Vector3?,
+		chase = {}, -- Sight.follow
 		seeing = {}, -- the things that are glass just now
 		stick = Vector2.zero,
 		fingers = {},
@@ -214,13 +215,13 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 	end
 	local as = self.as
 
-	-- round behind her when nobody looks around; not when she runs towards the picture, or it would spin
+	-- round behind her when nobody looks around
 	if who.moving and self.idle > 0.9 then
-		local off = wrap(who.yaw - self.yaw)
-		local k = min((self.idle - 0.9) * 1.5, 1) * Config.BEHIND
-		self.yaw =
-			wrap(self.yaw + sin(off) * k * min(who.speed, 1) * dt * (if abs(off) > 2.4 then 0.3 else 1))
-		self.pitch += (0 - self.pitch) * (1 - exp(-dt * 0.8 * k))
+		local k = min((self.idle - 0.9) * 1.5, 1)
+		self.yaw = Sight.follow(self.chase, self.yaw, who.yaw, k * min(who.speed, 1), dt)
+		self.pitch += (0 - self.pitch) * (1 - exp(-dt * 1.7 * k))
+	else
+		table.clear(self.chase)
 	end
 
 	-- behind the hero on the head of her who runs, or so far out that one sees all of her

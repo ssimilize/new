@@ -137,7 +137,8 @@ return {
 	LIFTS = { 0, 14, 28, 42 }, -- degrees the eye may rise to look over what is in its way
 	SEE = 0.15, -- seconds until a thing in the way is seen through
 	GLASS = 0.82, -- and how much
-	BEHIND = 2.2, -- how fast the picture comes round behind her, a second
+	BEHIND = 1.1, -- how fast the picture comes round behind her, radians a second at the most
+	CHASE = 1.1, -- radians it goes round after a thumb that is held to the side, and then no further
 	BESIDE = 8, -- studs beside half the width of a thing in which she counts as standing on it
 	NOSE = { 0.7, 0.7, 0.4, 0.16 }, -- share of the slope that she tilts: whoever is as long as the bank lies across it
 	NODS = { 9, 9, 6, 3 }, -- how quickly, a second

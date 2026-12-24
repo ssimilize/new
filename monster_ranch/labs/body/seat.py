@@ -1,11 +1,13 @@
 """The seat of the eye behind the hero on a house and on a hill (Config.NEAR, systems/mount/src/shared/Seats.luau), found from the measured
 points of every monster: the hero whole, from behind, a sixth of the picture high, and as little of her own back, ears, wings, drums and tail
-in the picture as there can be. First: lune run labs/body/outline
+in the picture as there can be. Where he is hidden on her head, or she covers the way (a lantern, a wheel, a sun on her back), he stands on
+the highest place of what she carries: { .., on = { bone, x, y, z } }. First: lune run labs/body/outline
 
     python labs/body/seat.py                       searches all, writes Seats.luau and the sheet build/body/seats.png
     python labs/body/seat.py staticat              only shows her two seats, large
     python labs/body/seat.py staticat4 30,18,12,50 draws this one: studs behind the hero, over his feet, degrees down, field of view"""
-import json, math, sys
+import json, math, os, sys
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # twice as fast as many threads that wait for each other
 import numpy as np
 from scipy.spatial import ConvexHull
 from PIL import Image, ImageDraw
@@ -21,10 +23,30 @@ COL = [("ear", (250, 170, 60)), ("head", (255, 214, 120)), ("crown", (255, 214, 
 TRAIL = math.radians(36)  # core/client/Critters/Puppet: so far a tail goes down while she runs with somebody on her
 
 
-def body(key):
-    """Every bone as a convex hull: planes that a ray can be cut with."""
+NEVER = ("ear", "leg", "arm", "mid", "wing", "feat", "cheek", "tail", "rib", "lure", "lamp", "fin", "veil", "horn", "flame", "beak", "bill", "jaw", "whisk")
+
+
+def perches(key):
+    """The highest place of every part in her middle on which somebody can stand: { bone: (x, y, z) } in shares of her height."""
+    row, out = DATA[key], {}
+    for name, pts in row["by"].items():
+        if name.startswith(NEVER) or name in row["tail"]:
+            continue
+        p = np.array(pts, float) / 1000
+        top = p[p[:, 1] > p[:, 1].max() - 0.03].mean(0)
+        if abs(top[0]) < 0.06 and top[1] > row["crown"][1] * 0.8:
+            out[name] = (0.0, float(p[:, 1].max()), float(top[2]))
+    best = {}
+    for name, at in sorted(out.items(), key=lambda one: -one[1][1]):
+        if len(best) < 3 and all(at[1] < other[1] - 0.08 for other in best.values()):
+            best[name] = at
+    return best
+
+
+def body(key, on=None):
+    """Every bone as a convex hull: planes that a ray can be cut with. on = where he is, else on her head."""
     tall, row = TALL[key[-1]], DATA[key]
-    seat = row["crown"]
+    seat = on or row["crown"]
     parts = []
     for name, pts in row["by"].items():
         p = np.array(pts, float) / 1000
@@ -96,7 +118,8 @@ def draw(what, seat, W=844, H=390, quiet=False):
 
 
 def search(what):
-    best = None
+    """All seats with few rays, then the best dozen once more with many."""
+    seats = []
     for fov in (50, 56, 62):
         half = math.tan(math.radians(fov / 2))
         for want in (0.2, 0.166, 0.14, 0.115):
@@ -109,16 +132,48 @@ def search(what):
                     if not -2 < down < 34:
                         continue
                     seat = (round(back, 1), round(over, 1), round(down, 1), fov)
-                    fur, share, seen, horizon = draw(what, seat, 57, 27, True)
-                    bad = fur + abs(share - 0.166) * 1.5 + max(0, 0.3 - horizon) * 1.2 + max(0, 0.97 - seen) * 3 + max(0, fur - 0.45) * 2
-                    if best is None or bad < best[0]:
-                        best = (bad, fur, share, seen, horizon, seat)
-    return best
+                    seats.append(judge(what, seat, 25, 12))
+    return min(judge(what, one[5], 57, 27) for one in sorted(seats)[:12])
+
+
+def judge(what, seat, w, h):
+    fur, share, seen, horizon = draw(what, seat, w, h, True)
+    bad = fur + abs(share - 0.166) * 1.5 + max(0, 0.3 - horizon) * 1.2 + max(0, 0.97 - seen) * 3 + max(0, fur - 0.45) * 2
+    return bad, fur, share, seen, horizon, seat
+
+
+def middle(what, seat):
+    """How much of the middle third she covers herself."""
+    parts, base, high, planes = what
+    pic = np.array(draw(what, seat, 105, 49))[:, 35:70]
+    sky, land, red = (np.abs(pic.astype(int) - c).max(-1) < 3 for c in (SKY, LAND, RED))
+    return float(1 - (sky | land | red).mean())
+
+
+def good(found):
+    _, fur, _, seen, horizon, _ = found
+    return seen > 0.85 and fur < 0.6 and horizon > 0.1
+
+
+def choose(key):
+    """Her head if that is a good place, else the highest one of what she carries."""
+    what = body(key)
+    head = search(what)
+    if good(head) and middle(what, head[5]) <= 0.25:
+        return what, head, None
+    best = (what, head, None, (0 if good(head) else 5) + middle(what, head[5]) * 2 + head[0])
+    for bone, at in perches(key).items():
+        there = body(key, at)
+        found = search(there)
+        bad = (0 if good(found) else 5) + middle(there, found[5]) * 2 + found[0] + 0.15
+        if bad < best[3]:
+            best = (there, found, (bone, *at), bad)
+    return best[:3]
 
 
 def main():
     args = sys.argv[1:]
-    if len(args) > 1:
+    if len(args) == 2 and "," in args[1]:
         draw(body(args[0]), tuple(float(v) for v in args[1].split(","))).save("build/body/seat.png")
         return
     lines = args or sorted({k[:-1] for k in DATA if k[-1] in TALL})
@@ -127,10 +182,11 @@ def main():
         row = {}
         for form in "34":
             if line + form in DATA:
-                what = body(line + form)
-                bad, fur, share, seen, horizon, seat = search(what)
-                row[form] = seat if seen > 0.85 and fur < 0.6 and horizon > 0.1 else None  # None: she is seen from far behind, as when she stands
-                print(f"{line}{form}  fur {fur:.2f}  hero {share:.3f}  seen {seen:.2f}  horizon {horizon:.2f}  {seat}", flush=True)
+                what, found, on = choose(line + form)
+                bad, fur, share, seen, horizon, seat = found
+                row[form] = (seat, on) if good(found) else None  # None: she is seen from far behind, as when she stands
+                print(f"{line}{form}  fur {fur:.2f}  middle {middle(what, seat):.2f}  hero {share:.3f}  seen {seen:.2f}  horizon {horizon:.2f}  {seat}"
+                      + (f"  on her {on[0]}" if on else ""), flush=True)
                 img = draw(what, seat) if args else draw(what, seat, 422, 195)
                 ImageDraw.Draw(img).text((8, 22), f"{line} {form}: fur {fur:.2f}", fill=(0, 0, 0))
                 tiles.append(img)
@@ -145,9 +201,11 @@ def main():
         return
     with open("systems/mount/src/shared/Seats.luau", "w", encoding="utf-8", newline="\n") as f:
         f.write("--[[\n\tSeats: from where one sees the hero while she runs as a house or as a hill, for every monster. Made by labs/body/seat.py from the\n"
-                "\tpoints of her own body; do not write in here. { studs behind the hero, over his feet, degrees down, field of view }; false = no seat\n\tnear him is good, she is seen from as far as when she stands\n]]\n\nreturn {\n")
+                "\tpoints of her own body; do not write in here. { studs behind the hero, over his feet, degrees down, field of view }; false = no seat\n\tnear him is good, she is seen from as far as when she stands.\n\ton = he is not on her head but on this bone, at x, y, z in shares of her height\n]]\n\nreturn {\n")
         for line, row in rows:
-            seats = ["[%d] = %s" % (int(form) - 1, "{ %s }" % ", ".join("%g" % v for v in row[form]) if row[form] else "false") for form in sorted(row)]
+            seats = ["[%d] = %s" % (int(form) - 1, "{ %s%s }" % (", ".join("%g" % v for v in row[form][0]),
+                     ', on = { "%s", %g, %g, %g }' % tuple(round(v, 3) if i else v for i, v in enumerate(row[form][1])) if row[form][1] else "")
+                     if row[form] else "false") for form in sorted(row)]
             if seats:
                 f.write("\t%s = { %s },\n" % (line, ", ".join(seats)))
         f.write("}\n")

@@ -13,6 +13,9 @@
 			share of the way from the focus on which the eye has a free line; the things on it that have to be seen through.
 			More than 1: the focus is inside a body and the eye steps back until it is out of the fur.
 			A body that is large is never between them; one of her own size only never around the eye.
+		Sight.follow(chase, yaw, ahead, k, dt) -> yaw              the picture comes round behind her who runs towards `ahead`, slowly
+			chase = {} at first; k = 0..1 how much. A thumb held to the side is always to the side of the picture: the picture
+			would go round and round after it. Only what brings it no nearer to her counts, and after Config.CHASE it stays.
 		look = { solids, tall, height = fn(x, z), bodies = { { x, z, r, low, high, large } }, through = fn(thing) -> boolean }
 
 	A thing that is thin or small is seen through. Before a large one the eye comes forward, unless that would put it on her neck:
@@ -194,6 +197,25 @@ function Sight.from(
 		max(focus.Y + math.sin(tilt) * rig.far, height(x, z) + max(0.5, rig.far * 0.045)),
 		z
 	)
+end
+
+local function wrap(a: number): number
+	return (a + math.pi) % (2 * math.pi) - math.pi
+end
+
+function Sight.follow(chase: any, yaw: number, ahead: number, k: number, dt: number): number
+	local off = wrap(ahead - yaw)
+	if chase.off then
+		chase.sum = (chase.sum or 0) + max(chase.turn - max(chase.off - abs(off), 0), 0)
+	end
+	if abs(off) < 0.3 then
+		chase.sum = (chase.sum or 0) * exp(-2 * dt)
+	end
+	-- not when she runs towards the picture, or it would spin
+	local turn = math.sin(off) * Config.BEHIND * k * dt * (if abs(off) > 2.4 then 0.3 else 1)
+	turn *= clamp(2 - 2 * (chase.sum or 0) / Config.CHASE, 0, 1)
+	chase.off, chase.turn = abs(off), abs(turn)
+	return wrap(yaw + turn)
 end
 
 -- The lowest height that is good enough; a higher one is given up only when the lower one is really good.

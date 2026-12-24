@@ -669,6 +669,11 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 			me.on = thing
 		elseif me.run > 0 then
 			me.vy = 0 -- on air
+		elseif act == "runOn" and flat > rule.speed * 0.5 and gap > max(step * 0.6, flat * dt * 1.3) then
+			me.run = law.seconds
+			me.vy = 0
+			me.on = nil
+			table.insert(did, { "runs" })
 		elseif rise > 16 and gap > 0.012 * tall then -- over the top of a ramp
 			me.air = true
 			me.aloft = 0
@@ -679,11 +684,6 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 			me.vy = rise + (0 - rise) * min(dt * 14, 1)
 			me.y = level
 			me.on = thing
-		elseif act == "runOn" and flat > rule.speed * 0.5 then
-			me.run = law.seconds
-			me.vy = 0
-			me.on = nil
-			table.insert(did, { "runs" })
 		else
 			me.air = true
 			me.vy = if me.rise > 14 then min(me.rise * Config.RAMP, Config.TOP) else 0

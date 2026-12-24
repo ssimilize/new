@@ -938,6 +938,22 @@ function Critter:_anchor(name: string, anchor: Attachment)
 	anchor.CFrame = self.hitLocal:ToObjectSpace(self:Local(name))
 end
 
+-- A place of one's own on one of her bones, for Local, Anchor and Attach: at = in shares of her height, as her outline has it.
+-- For all who have this body from now on. false = she has no such bone.
+function Critter:Mark(name: string, bone: string, at: Vector3): boolean
+	local rig = self.rig
+	local index = rig.index and rig.index[bone]
+	if not index then
+		return false
+	end
+	rig.marks[name] = { bones = { index }, shares = { 1 }, at = at, dir = Vector3.yAxis }
+	if not table.find(rig.core, index) then
+		table.insert(rig.core, index)
+		self.body.at[index] = cf3(rig.p[index])
+	end
+	return true
+end
+
 -- Holds a part, a model or an effect at an anchor until the returned function is called. offset: from the anchor.
 function Critter:Attach(instance: Instance, name: string, offset: CFrame?): () -> ()
 	offset = offset or CFrame.identity

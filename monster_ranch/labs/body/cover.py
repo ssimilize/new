@@ -8,28 +8,32 @@ a wheel, a tree) never hides him or the way. First: lune run labs/body/outline
   mid     share of the middle third of the picture that is her while she runs           way    the same of the window round the point she runs to
   hero    how much of him one sees, running / standing                                  head   how much of her head one sees, standing
   aside   the smallest turn round to her side at which both can be seen, standing (degrees)"""
-import json, math, re, sys
-import numpy as np
-from PIL import Image, ImageDraw
+import math, re, sys
 sys.path.insert(0, "labs/body")
 import seat as S
+import numpy as np
+from PIL import Image, ImageDraw
 
 FAR = {"3": (62, 0.95, 17, 60), "4": (165, 0.9, 16, 58)}  # Config.EYE: far, up, degrees down, field of view
 TURNS = (0, 25, 35, 50, 65, 80)
 SINKS = 0.22  # of her height, that a cloud on her tail sinks and stays behind while she runs (Puppet, CLOUD)
 
 
+PERCH = {}  # where he is, when not on her head
+
+
 def seats():
     out = {}
     for line, row in re.findall(r"^\t(\w+) = \{ (.*) \},$", open("systems/mount/src/shared/Seats.luau", encoding="utf-8").read(), re.M):
-        for form, what in re.findall(r"\[(\d)\] = (false|\{[^}]*\})", row):
-            out[line + str(int(form) + 1)] = None if what == "false" else [float(v) for v in what.strip("{ }").split(",")]
+        for form, what, on in re.findall(r"\[(\d)\] = (?:false|\{ ([-\d., ]+?)(?:, on = \{ \"\w+\", ([-\d., ]+) \})? \})", row):
+            out[line + str(int(form) + 1)] = [float(v) for v in what.split(",")] if what else None
+            PERCH[line + str(int(form) + 1)] = [float(v) for v in on.split(",")] if on else None
     return out
 
 
 def body(key, runs):
     was, S.TRAIL = S.TRAIL, S.TRAIL if runs else 0.0
-    parts, base, high, planes = S.body(key)
+    parts, base, high, planes = S.body(key, PERCH.get(key))
     S.TRAIL = was
     if runs:  # a cloud hangs low and far behind then: planes n.x + d <= 0 of a body moved by v have d - n.v
         n, d, starts, free = planes

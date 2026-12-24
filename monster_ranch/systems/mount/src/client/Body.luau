@@ -13,6 +13,8 @@
 		body:Carried(dt, carry)        somebody else says where hero and monster are (Mount:Carry)
 		body:Away(on)                  the monster is out of the world (a fight shows another copy of it)
 		body:Seat() -> CFrame          where the hero sits or stands
+		body:Head() -> Vector3 | nil   where he is on a house or a hill, in studs from her feet: her head, or the balcony of what she
+		                               carries when he would be hidden on her head (shared/Seats, on)
 		body.critter, body.tall (as one sees it now), body.size
 		body:Destroy()
 ]]
@@ -21,6 +23,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Rules = require(ReplicatedStorage.Content.Big)
 local Spring = require(ReplicatedStorage.Packages.Spring)
 local Config = require(ReplicatedStorage.Systems.Mount.Config)
+local Seats = require(ReplicatedStorage.Systems.Mount.Seats) :: any
 
 local abs, clamp, exp, log, min, max, sqrt =
 	math.abs, math.clamp, math.exp, math.log, math.min, math.max, math.sqrt
@@ -163,6 +166,28 @@ function Body:Size(size: number, was: number?)
 	end
 end
 
+local perches: { [any]: string } = {}
+
+local function perch(critter: any): string
+	local rig = critter.rig
+	local name = perches[rig]
+	if not name then -- once for every body there is
+		local kit = rig.kit
+		local row = kit and (Seats[kit.line] or {})[(tonumber(kit.stage) or 0) - 1]
+		local on = row and row.on
+		name = if on and critter:Mark("perch", on[1], Vector3.new(on[2], on[3], on[4]))
+			then "perch"
+			else "head"
+		perches[rig] = name
+	end
+	return name
+end
+
+function Body:Head(): Vector3?
+	local critter = self.critter
+	return critter and critter:Local(perch(critter)).Position
+end
+
 function Body:Seat(): CFrame
 	local critter = self.critter
 	if not critter then
@@ -170,7 +195,7 @@ function Body:Seat(): CFrame
 	end
 	-- On a house and on a hill the hero is on her head: there one sees him from everywhere, behind a tail one does not.
 	local high = self.size >= 2
-	local seat = critter.place * critter:Local(if high then "head" else "back")
+	local seat = critter.place * critter:Local(if high then perch(critter) else "back")
 	-- She sits upright like somebody who rides: half of what the back does, all of where it goes.
 	local up = seat.UpVector:Lerp(Vector3.yAxis, if high then 0.85 else 0.5)
 	local look = critter.place.LookVector
