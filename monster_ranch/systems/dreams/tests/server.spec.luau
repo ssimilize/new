@@ -1,0 +1,334 @@
+-- From bed to waking on the server, with the real ledger of lights and stand-ins for the neighbours that are still being built.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local function shared(name)
+		return t.Shared("Dreams", name)
+	end
+	local Config, Make, Judge, Solver = shared("Config"), shared("Make"), shared("Judge"), shared("Solver")
+	local Wishes, Lines = shared("Wishes"), t.Content("Lines")
+
+	local TEAM = {
+		{ line = "staticat", stuff = "ink", hold = 3 },
+		{ line = "pebblet", stuff = "clay", hold = 2 },
+		{ line = "mochibun", stuff = "plush", hold = 2 },
+	}
+
+	local function world(team)
+		team = team or TEAM
+		local where, taken, notes = {}, {}, { memories = {}, offers = {} }
+		local out = {}
+		local h
+		local Friends = {}
+		function Friends:Team()
+			local ids = {}
+			for index in team do
+				ids[index] = "m" .. index
+			end
+			return ids
+		end
+		function Friends:Get(_, id)
+			return team[tonumber(string.sub(id, 2))]
+		end
+		function Friends:Key(player, id)
+			return "m_" .. player.UserId .. "_" .. string.sub(id, 2)
+		end
+		function Friends:Holds(_, id)
+			return team[tonumber(string.sub(id, 2))].hold
+		end
+		function Friends:Remember(_, kind)
+			notes.memories[kind] = true
+			return 1
+		end
+		function Friends:Out(player)
+			return out[player] or {}
+		end
+		local Mount = {}
+		function Mount:Where(player)
+			return where[player]
+		end
+		function Mount:Lead(player)
+			return "m_" .. player.UserId .. "_1"
+		end
+		function Mount:Stuff()
+			return team[1].stuff
+		end
+		function Mount:Put(player, x, y, z)
+			where[player] = { x = x, y = y, z = z, r = 0 }
+		end
+		function Mount:Take(player, why)
+			if taken[player] then
+				return false
+			end
+			taken[player] = why
+			return true
+		end
+		function Mount:Give(player)
+			taken[player] = nil
+		end
+		h = t.TestKernel.new({
+			systems = { "big", "bag", "dreams" },
+			stubs = {
+				Friends = Friends,
+				Mount = Mount,
+				Wild = {},
+				Hold = {
+					Offer = function(_, _, row)
+						table.insert(notes.offers, row)
+						return true
+					end,
+				},
+			},
+		})
+		local Big = h:System("Big")
+		Big:RegisterKind("m", {
+			Look = function(key, player)
+				local user, n = string.match(key, "^m_(%d+)_(%d+)$")
+				return {
+					natural = 0,
+					cap = team[tonumber(n)].hold,
+					owner = tonumber(user),
+					purse = "hand",
+					may = player == nil or player.UserId == tonumber(user),
+				}
+			end,
+		})
+		local w = { h = h, Big = Big, where = where, taken = taken, notes = notes, out = out }
+		function w.join(lights)
+			local p = h:Join()
+			where[p] = { x = 5, y = 0, z = 5, r = 0 }
+			for index, land in
+				{ "friend", "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon" }
+			do
+				if index <= (lights or 0) then
+					Big:Grant(p, land)
+				end
+			end
+			return p
+		end
+		function w.row(p)
+			return h:System("Dreams"):Of(p)
+		end
+		function w.made(p)
+			local row = w.row(p)
+			return Make.floor(row, row.floor, row.door or nil)
+		end
+		function w.stand(p, frame, right, ahead)
+			local x, z = Config.slot(w.row(p).slot)
+			local a, b = Make.point(frame, right, ahead)
+			where[p] = { x = x + a, y = 0, z = z + b, r = 0 }
+		end
+		-- Does each room in a way that the solver knows, as a player would, and stands before the doors.
+		function w.solve(p, only)
+			local made = w.made(p)
+			for index, room in made.rooms do
+				if only and index > only then
+					break
+				end
+				local id = w.row(p).id
+				Big:SetSize(p, Friends:Key(p, "m1"), 0) -- all lights in the hand again
+				if room.weight then
+					w.stand(p, room, 0, 80)
+					local set = false
+					for _, one in { "m2", "m3" } do
+						local key = Friends:Key(p, one)
+						if not set and Big:SetSize(p, key, room.weight) then
+							local x, z = Config.slot(w.row(p).slot)
+							local a, b = Make.point(room, Judge.AT.plate.right, Judge.AT.plate.ahead)
+							out[p] = { { id = one, key = key, size = room.weight, x = x + a, z = z + b } }
+							set = true
+						end
+					end
+					expect(set).toBe(true)
+				elseif room.id == "guard" then
+					for turn = w.row(p).guard, #room.bodies do
+						for size = 0, 3 do
+							if
+								Judge.guard(room, turn, size) == "won"
+								and Big:SetSize(p, Friends:Key(p, "m1"), size)
+							then
+								w.stand(p, room, 0, Judge.AT.guard.ahead)
+								h:Advance(3) -- the clock of the test steps in whole seconds
+								break
+							end
+						end
+						if w.row(p).guard <= turn then
+							error(
+								string.format(
+									"guard %d of {%s}: size %d, floor %d, room %d",
+									turn,
+									table.concat(room.bodies, " "),
+									Big:Size(Friends:Key(p, "m1")),
+									made.floor,
+									index
+								)
+							)
+						end
+					end
+				elseif room.id == "hush" then
+					Big:SetSize(p, Friends:Key(p, "m1"), 0)
+				end
+				h:Advance(0.5)
+				w.stand(p, room, 0, Config.ROOM.long)
+				h:Advance(0.5)
+				if not w.row(p).done[index] then
+					error(string.format("%s: room %d (%s) is not done", id, index, room.id))
+				end
+				if out[p] then
+					Big:SetSize(p, out[p][1].key, 0)
+					out[p] = nil
+				end
+			end
+		end
+		function w.door(p, size)
+			local made = w.made(p)
+			Big:SetSize(p, Friends:Key(p, "m1"), size)
+			w.stand(p, made.doors, (size - 1.5) * 38, 60)
+		end
+		return w
+	end
+
+	local IDS = { ids = { "m1", "m2", "m3" } }
+
+	describe("Dreams, server", function()
+		it("goes from bed through three floors to the morning, and keeps everything", function()
+			local w = world()
+			local p = w.join(2)
+			local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+			local row = w.row(p)
+			expect(row.place).toBe("halls")
+			expect(row.trouble).toBe(Lines.ById.pebblet.trick)
+			expect(row.wish).toBe(Wishes.of("mochibun").id)
+			expect(w.taken[p]).toBe("dream")
+			expect(w.where[p].x > 7000).toBe(true)
+			for floor = 1, 3 do
+				expect(w.row(p).floor).toBe(floor)
+				w.solve(p)
+				w.h:Advance(60)
+				w.door(p, 1)
+				w.h:Advance(1)
+				local got = w.h:Call(p, "Dreams.Reach", { dream = id, floor = floor + 1, door = 1 })
+				expect(got.woke).toBe(floor == 3)
+			end
+			expect(w.row(p)).toBe(nil)
+			expect(w.taken[p]).toBe(nil)
+			expect(w.where[p].x).toBe(5)
+			expect(w.h:Section(p, "Dreams").depth).toBe(3)
+			expect(w.h:System("Bag"):Count(p, "star", "all")).toBe(330)
+			expect(w.notes.memories.dream).toBe(true)
+			expect(w.h:LastEvent(p, "Dreams.Morning").payload.floors).toBe(3)
+			expect(next(w.h:Client(p).global.Dreams.open)).toBe(nil)
+			-- Next time she starts deeper, and the sleepers are fresh.
+			w.h:Advance(3)
+			w.h:Call(p, "Dreams.Begin", IDS)
+			expect(w.row(p).first).toBe(3)
+		end)
+
+		it("does not open a door for the lazy", function()
+			local w = world()
+			local p = w.join(2)
+			local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+			local function ask(floor, door)
+				w.h:Advance(1)
+				return w.h:Reject(p, "Dreams.Reach", { dream = id, floor = floor, door = door })
+			end
+			w.door(p, 0)
+			expect(ask(2, 0)).toBe("Not just now.") -- at once
+			w.h:Advance(25)
+			expect(ask(3, 0)).toBe("Not just now.") -- two floors in one
+			expect(ask(2, 0)).toBe("There is still something in the way.")
+			w.solve(p)
+			w.h:Advance(2)
+			w.stand(p, w.made(p).start, 0, 0)
+			expect(ask(2, 0)).toBe("This door is for another size.") -- from afar
+			w.door(p, 0)
+			expect(ask(2, 2)).toBe("This door is for another size.")
+			expect(w.h:Reject(p, "Dreams.Begin", IDS)).toBe("You are dreaming already.")
+			w.h:Advance(1)
+			w.h:Call(p, "Dreams.Reach", { dream = id, floor = 2, door = 0 })
+			expect(w.row(p).door).toBe(0)
+		end)
+
+		it("wakes any time, and nothing is lost when somebody just leaves", function()
+			local w = world()
+			local p = w.join(2)
+			local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+			w.solve(p)
+			w.h:Advance(60)
+			w.door(p, 0)
+			w.h:Call(p, "Dreams.Reach", { dream = id, floor = 2, door = 0 })
+			w.h:Call(p, "Dreams.Wake")
+			expect(w.h:Section(p, "Dreams").depth).toBe(1)
+			expect(w.h:System("Bag"):Count(p, "star", "all")).toBe(110)
+			w.h:Advance(3)
+			w.h:Call(p, "Dreams.Begin", IDS)
+			w.h:Leave(p)
+			expect(w.taken[p]).toBe(nil)
+			local q = w.join(2)
+			expect(next(w.h:Client(q).global.Dreams.open)).toBe(nil)
+		end)
+
+		it(
+			"lets a friend in, lets him open rooms for all, and lets go what is too much for who is left",
+			function()
+				local w = world()
+				local p, q = w.join(9), w.join(0)
+				local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+				w.h:Call(q, "Dreams.Enter", { dream = id })
+				expect(#w.row(p).users).toBe(2)
+				expect(w.row(q)).toBe(w.row(p))
+				w.solve(p, 1)
+				expect(w.row(q).done[1]).toBe(true)
+				w.h:Leave(p)
+				expect(#w.row(q).users).toBe(1)
+				local row, made = w.row(q), w.made(q)
+				for index, room in made.rooms do
+					local kit = { lights = 1, team = row.kit.team, calls = {} }
+					expect(row.done[index] or #Solver.ways(room, made.troubles, kit) > 0).toBe(true)
+				end
+			end
+		)
+
+		it("gives the lights of a floor and not one more", function()
+			local w = world()
+			local p = w.join(10)
+			w.h:Call(p, "Dreams.Begin", IDS)
+			expect(w.Big:Free(p)).toBe(12)
+			w.row(p).allows = 4
+			expect(w.Big:Free(p)).toBe(4)
+			w.h:Call(p, "Dreams.Wake")
+			expect(w.Big:Free(p)).toBe(12)
+		end)
+
+		it("lends a sleeper's power for three seconds, and when all are awake the dream is over", function()
+			local w = world({ TEAM[1] })
+			local p = w.join(2)
+			local id = w.h:Call(p, "Dreams.Begin", { ids = { "m1" } }).dream
+			for left = 7, 0, -1 do
+				w.h:Advance(4)
+				expect(w.h:Call(p, "Dreams.Call", { dream = id, id = "m1" }).calls).toBe(left)
+				expect(w.row(p).power.id).toBe("bolt")
+			end
+			w.h:Advance(4)
+			expect(w.row(p)).toBe(nil)
+		end)
+
+		it("strikes the tallest in a storm, unless somebody taller stands about", function()
+			local w = world({ TEAM[2], TEAM[1], TEAM[3] })
+			local p = w.join(9)
+			w.h:Call(p, "Dreams.Begin", IDS)
+			expect(w.row(p).trouble).toBe("bolt")
+			local me = "m_" .. p.UserId .. "_1"
+			w.stand(p, w.made(p).start, 0, -10)
+			w.Big:SetSize(p, me, 2)
+			w.h:Advance(7)
+			expect(w.Big:Size(me)).toBe(1)
+			local rod = "m_" .. p.UserId .. "_2"
+			w.Big:SetSize(p, me, 2)
+			w.Big:SetSize(p, rod, 3)
+			w.out[p] = { { id = "m2", key = rod, size = 3, x = w.where[p].x, z = w.where[p].z } }
+			w.h:Advance(6)
+			expect(w.Big:Size(me)).toBe(2)
+			expect(w.Big:Size(rod)).toBe(2)
+		end)
+	end)
+end

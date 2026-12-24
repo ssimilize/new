@@ -9,7 +9,7 @@ return function(T, _Content)
 			Begin = { args = T.struct({ ids = T.array(T.id, 3, 1) }), rate = 0.5 },
 			-- Into a friend's dream
 			Enter = { args = T.struct({ dream = dream }), rate = 1 },
-			-- Through a door to the next floor; door = its size
+			-- Through a door to the next floor; door = its size. After the last floor it wakes everybody
 			Reach = {
 				args = T.struct({ dream = dream, floor = T.integer(2, 999), door = T.integer(0, 3) }),
 				rate = 2,
@@ -17,6 +17,10 @@ return function(T, _Content)
 			-- A sleeper lends its power for three seconds
 			Call = { args = T.struct({ dream = dream, id = T.id }), rate = 1 },
 			Wake = { args = T.none, rate = 1 },
+		},
+		Events = {
+			"Act", -- { what, room?, user?, size? }: struck, woken, won, lost, found, wish: something the trouble, a room or the wish did
+			"Morning", -- { floors, wish = came true?, stars, gift = false | id, depth, record }: what one takes home
 		},
 		Topics = {
 			"Began", -- player, { dream, place, trouble, wish }

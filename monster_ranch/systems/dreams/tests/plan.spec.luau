@@ -1,0 +1,129 @@
+-- The rooms that are built are the rooms the solver has solved: holes, walls and gates are measured again in the plan.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local function shared(name)
+		return t.Shared("Dreams", name)
+	end
+	local Config, Rooms, Plan, Places = shared("Config"), shared("Rooms"), shared("Plan"), shared("Places")
+	local Rng = t.Package("Rng")
+	local LONG, WIDE = Config.ROOM.long, Config.ROOM.wide
+
+	local function covers(one, right, ahead)
+		return math.abs(one.right - right) <= one.wide / 2 + 0.01
+			and math.abs(one.ahead - ahead) <= one.long / 2 + 0.01
+	end
+	-- The ground under a point, or nil.
+	local function top(list, right, ahead)
+		local best
+		for _, one in list do
+			if (one.shape == "tile" or one.shape == "ramp") and covers(one, right, ahead) then
+				best = math.max(best or -1e9, one.up + one.high)
+			end
+		end
+		return best
+	end
+	-- May a body so high and wide walk from the beginning to the end on the line `right`?
+	local function free(list, right, high, wide)
+		for _, one in list do
+			if one.solid and (one.shape == "wall" or one.shape == "block") and one.role ~= "gate" then
+				if
+					math.abs(one.right - right) < (one.wide + wide) / 2 - 0.01
+					and one.up < high
+					and one.up + one.high > 0.5
+				then
+					return false
+				end
+			end
+		end
+		return true
+	end
+	local function passes(list, high, wide)
+		for right = -WIDE / 2, WIDE / 2, 0.5 do
+			if free(list, right, high, wide) then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function each(id, fn)
+		for seed = 1, 40 do
+			local rng = Rng.new(seed)
+			local room = Rooms.make(id, rng, rng:Next())
+			room.look, room.index = rng:Int(1, 1e9), 1
+			fn(room, Plan.room(room, Places.List[seed % #Places.List + 1]))
+		end
+	end
+
+	describe("Dreams, the plan of a room", function()
+		it("has a hole just as wide as the solver was told, and ground everywhere else", function()
+			for _, id in { "gap", "canyon" } do
+				each(id, function(room, list)
+					for _, right in { -60, 0, 60 } do
+						local hole = 0
+						for ahead = 0.5, LONG - 0.5 do
+							hole += if top(list, right, ahead) then 0 else 1
+						end
+						expect(math.abs(hole - room.wide) <= 1.5).toBe(true)
+					end
+				end)
+			end
+			for _, kind in Rooms.List do
+				if kind.id ~= "gap" and kind.id ~= "canyon" then
+					each(kind.id, function(_, list)
+						for ahead = 0.5, LONG, 4 do
+							expect(top(list, 0, ahead) ~= nil).toBe(true)
+						end
+					end)
+				end
+			end
+		end)
+
+		it("lets a kitten through the crack and nobody else", function()
+			each("crack", function(room, list)
+				local high, wide = Config.BODY.high, Config.BODY.wide
+				expect(passes(list, high[1], wide[1])).toBe(true)
+				expect(passes(list, high[2], wide[2])).toBe(false)
+				expect(passes(list, high[3], wide[3])).toBe(false)
+				expect(passes(list, high[2] * Config.SQUEEZE, wide[2])).toBe(
+					high[2] * Config.SQUEEZE <= room.crack
+				)
+			end)
+		end)
+
+		it("has gates a horse gets through and a house does not", function()
+			for _, id in { "plate", "scale" } do
+				each(id, function(room, list)
+					expect(passes(list, Config.BODY.high[2], Config.BODY.wide[2])).toBe(true)
+					expect(passes(list, Config.BODY.high[3], Config.BODY.wide[3])).toBe(false)
+					expect(room.high >= Config.BODY.high[2]).toBe(true)
+				end)
+			end
+		end)
+
+		it("has doors that fit one size each", function()
+			for index, door in Plan.DOORS do
+				expect(door.wide >= Config.BODY.wide[index] or index == 4).toBe(true)
+				expect(door.high >= Config.BODY.high[index] or index == 4).toBe(true)
+				if index < 4 then
+					expect(door.high < Config.BODY.high[index + 1]).toBe(true)
+				end
+			end
+		end)
+
+		it("stays inside the budget: a floor in at most 420 things", function()
+			for _, place in Places.List do
+				for seed = 1, 30 do
+					local rng = Rng.new(seed)
+					local sum = #Plan.doors(place) + #Plan.start(place)
+					for _ = 1, 3 do
+						local room = Rooms.make(rng:Pick(Rooms.List).id, rng, rng:Next())
+						room.look, room.bend = rng:Int(1, 1e9), 1
+						sum += #Plan.room(room, place)
+					end
+					expect(sum <= 420).toBe(true)
+				end
+			end
+		end)
+	end)
+end
