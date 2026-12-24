@@ -286,7 +286,8 @@ return function(root: string, ready: boolean?): Any
 	local Fill = Loader.get("Packages.Wear.Fill")
 	function Fill.part(group)
 		local part = new("MeshPart")
-		part.Size, part._group, part._first = group.size, group, group.size
+		-- (A copy: Make lets go of the numbers once the meshes are made, and these tools draw from them.)
+		part.Size, part._group, part._first = group.size, table.clone(group), group.size
 		for _, id in group.bones do
 			local bone = new("Bone")
 			bone.Name = "b" .. id

@@ -279,7 +279,8 @@ local function drawHero(hero: any)
 	for i = 1, #Figure.JOINTS do
 		rows[i] = { Figure.warp(hero.CFrames, CFrame.new(), i):GetComponents() }
 	end
-	for index, group in hero._template.groups do
+	for index, made in hero._template.parts do
+		local group = made._group
 		if group.core then
 			continue
 		end
