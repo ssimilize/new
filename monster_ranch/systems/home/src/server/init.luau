@@ -838,7 +838,13 @@ local function visit(player: any, args: any)
 	end
 	local at = frame * CFrame.new(0, 0, Config.GATE.z - 10)
 	local x, z = at.Position.X, at.Position.Z
-	Mount:Put(player, x, if walks then at.Y + 1 else Land:Height(x, z), z, "home")
+	Mount:Put(
+		player,
+		x,
+		if walks then math.max(at.Y, Land:Height(x, z)) + 1 else Land:Height(x, z),
+		z,
+		"home"
+	)
 	return { x = x, z = z }
 end
 

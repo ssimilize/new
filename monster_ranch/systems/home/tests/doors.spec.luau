@@ -101,17 +101,27 @@ return function(t)
 			expect(math.abs(piece.Scale / Things.scale(thing, 0) - 1) < 0.03).toBe(true)
 			off()
 			local yard = home:Yard()
-			local gate = yard.extras.place.pieces.gate
-			local stood = frame:ToObjectSpace(gate.At).Position
+			local function gate()
+				return yard.extras.place.pieces.gate.At
+			end
+			local stood = frame:ToObjectSpace(gate()).Position
 			moved = frame * CFrame.new(0, 6, 12) -- near: what is far and small is not drawn at all
 			c:Advance(0.2, FRAME)
 			expect((piece.At.Position - (moved * CFrame.new(0, 0, 10)).Position).Magnitude < 0.1).toBe(true)
-			expect((moved:ToObjectSpace(gate.At).Position - stood).Magnitude < 0.1).toBe(true) -- all of it goes along
+			expect((moved:ToObjectSpace(gate()).Position - stood).Magnitude < 0.1).toBe(true) -- all of it goes along
 			expect(yard:Has(moved.Position)).toBe(true)
 			expect(yard:Has(moved.Position - t.Roblox.Vector3.new(0, 30, 0))).toBe(false)
+			expect(yard.walks).toBe(true)
+			expect(yard.extras.place.pieces.eye).toBeNil() -- on his feet he has a head of his own
+			c:Advance(1.5, FRAME) -- he lies down there: a ranch like any other, on the ground of that land
+			expect(yard.walks).toBe(false)
+			expect(yard.deck).toBe(Rules.key(p.UserId, "p0"))
+			expect(yard.extras.place.pieces.eye ~= nil).toBe(true)
+			expect((piece.At.Position - (frame * CFrame.new(0, 0, 22)).Position).Magnitude < 0.1).toBe(true)
 			moved = nil
 			c:Advance(0.2, FRAME)
-			expect((frame:ToObjectSpace(gate.At).Position - stood).Magnitude < 0.1).toBe(true)
+			expect((frame:ToObjectSpace(gate()).Position - stood).Magnitude < 0.1).toBe(true)
+			expect(yard.deck).toBeNil()
 			expect(not piece.gone and home:Root(Rules.key(p.UserId, slot)) == piece).toBe(true)
 			expect((piece.At.Position - (frame * CFrame.new(0, 0, 10)).Position).Magnitude < 0.1).toBe(true)
 			local seconds

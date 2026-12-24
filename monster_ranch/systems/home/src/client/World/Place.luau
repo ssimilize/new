@@ -127,8 +127,12 @@ function Place:_build()
 	put("rim", RIM, { x = 0, z = 0, turn = 0 }, edge / MADE)
 	put("gate", GATE, { x = gate.x, z = gate.z + 3, turn = 0 })
 	put("town", TOWN, { x = Config.TOWN.x, z = Config.TOWN.z, turn = 0 })
-	put("eye", GIANT, brow(edge))
-	self.pieces.eye.State.shut = 1
+	if yard.walks then
+		self.spots.eye = brow(edge) -- on his feet he has a head of his own (walk)
+	else
+		put("eye", GIANT, brow(edge))
+		self.pieces.eye.State.shut = 1
+	end
 end
 
 function Place:_clear()
@@ -158,7 +162,9 @@ function Place:_heave(step: number)
 	end
 	rim:Resize(edge / MADE)
 	self.spots.eye = brow(edge)
-	self.pieces.eye:Move(self.yard:Frame(self.spots.eye))
+	if self.pieces.eye then
+		self.pieces.eye:Move(self.yard:Frame(self.spots.eye))
+	end
 	local at = rim.At.Position
 	ctx.Stage.Ground:Jolt(at, 1)
 	ctx.Stage.Camera:Shake(0.35, at)
@@ -526,6 +532,10 @@ end
 
 -- The ranch is on its way (Yard:Place): edge, gate, eye, village and lamps go with it.
 function Place:Moved()
+	if self.pieces.rim and (self.pieces.eye == nil) ~= self.yard.walks then
+		self:_clear()
+		self:_build()
+	end
 	for name, piece in self.pieces do
 		piece:Move(self.yard:Frame(self.spots[name]))
 	end
@@ -539,7 +549,7 @@ end
 function Place:_walk(at: Vector3)
 	for _, name in { "gate", "town", "eye" } do
 		local piece = self.pieces[name]
-		local near = ((piece.At.Position - at) * V(1, 0, 1)).Magnitude < piece.Size
+		local near = piece ~= nil and ((piece.At.Position - at) * V(1, 0, 1)).Magnitude < piece.Size
 		if near and not self.inside[name] then
 			piece:Touch(self.yard.player, "touch")
 		end

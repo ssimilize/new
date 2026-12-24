@@ -73,13 +73,9 @@ function Build:Open(yard: any, step: () -> number)
 	self.past, self.alias, self.beads = {}, {}, {}
 	self.Past(false)
 	local at = yard.plot:PointToObjectSpace(me)
-	self.ground = at.Y - 3
+	self.ground = yard:Ground()
 	self.look = inside(Vector3.new(at.X, 0, at.Z - AHEAD))
 	self.seen, self.zoom, self.tall = self.look, 1, 5
-	local Land = ctx:Get("Land")
-	if Land then
-		self.ground = if yard.walks then 0 else Land:Height(yard.site.x, yard.site.z)
-	end
 	self.On(true)
 	yard:Quiet(true)
 	local Mount = ctx:Get("Mount")
@@ -978,9 +974,7 @@ function Build:Step(dt: number)
 		return
 	end
 	self.clock += dt
-	if self.yard.walks then
-		self.ground = 0 -- the back that carries it
-	end
+	self.ground = self.yard:Ground() -- he may get up or lie down meanwhile
 	local finger = self.finger
 	if
 		finger

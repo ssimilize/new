@@ -124,6 +124,12 @@ return function(t)
 			expect(most < 5).toBe(true)
 			expect(tip(slots[1]) < 0.01).toBe(true) -- its foot stands
 			slots[3] = on(slots[2])
+			for _ = 1, 30 do -- the news of it take a second
+				if yard.pieces[slots[3]] then
+					break
+				end
+				c:Advance(0.1, FRAME)
+			end
 			local far = 0
 			for _ = 1, 40 do
 				c:Advance(0.1, FRAME)

@@ -47,6 +47,8 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 20. **He walks** (`Home:RegisterFrame`, server and phones): the frame is the ranch's own, gate at +z, y = the deck. All of it goes along: pieces, edge, gate, eye,
     lamps, lanterns, threads. Friends and visitors sit and wave, the village holds on inside, houses are shut, ropes and swaying rest. What is solid lies in
     the moving ground `h_<user>_0` (`Mount:Frames`, set by walk **before** the first frame).
+    When the frame has stood still for a second he lies: a ranch like any other in that land, doors open, everybody on their feet, on that land's ground.
+    `yard.walks` = it moves just now (his eye is gone, he has a head of his own), `yard.deck` = away from its hill.
 
 ## Decided here
 

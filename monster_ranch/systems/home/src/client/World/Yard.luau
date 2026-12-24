@@ -45,6 +45,7 @@ local WAVE = { long = 1.5, wait = 1.2 } -- seconds: of a mood over the ranch; so
 local FULL, HALF = 50, 150 -- studs beyond its rim: every frame, every third frame; further only what is in the middle of something
 local HEAR = 130
 local LOOK = 0.1
+local REST = 1 -- seconds without a step, and he lies: a ranch like any other, only in another land
 local AGAIN = 4 -- seconds before the same thing answers the same feet
 local GOLD = Color3.fromRGB(255, 241, 190)
 
@@ -58,8 +59,9 @@ function Yard.new(ctx: any, site: any, options: any?)
 		site = site,
 		own = o.own == true,
 		plot = Rules.frame(site),
-		walks = false,
-		deck = nil, -- the name of the moving ground while it walks
+		walks = false, -- the ground under it moves just now
+		deck = nil, -- the name of that ground, as long as it is away from its hill, walking or lying somewhere else
+		moved = 0,
 		folder = folder,
 		want = {},
 		spots = {}, -- who stands where on the lawn: Room
@@ -207,7 +209,7 @@ function Yard:Frame(spot: any): CFrame
 	local at = self.plot * CFrame.new(spot.x, 0, spot.z)
 	local Land = self.ctx:Get("Land")
 	local y = if Land then Land:Height(at.X, at.Z) else 0
-	return CFrame.new(0, y, 0) * at * turn
+	return at * turn + Vector3.new(0, y - at.Y, 0)
 end
 
 -- In a closed house: nobody sees it, so it is not there.
@@ -488,19 +490,25 @@ function Yard:_draw()
 	end
 end
 
--- The whole ranch stands somewhere else for this frame: the giant below it walks. nil = back on its hill. Its solids lie still in the
--- numbers of the ranch then: Mount:Frames("h_<user>_0") is who moves them.
+-- The whole ranch stands somewhere else for this frame: the giant below it walks, or lies in another land. nil = back on its hill. Its
+-- solids lie still in the numbers of the ranch then: Mount:Frames("h_<user>_0") is who moves them.
 function Yard:Place(cframe: CFrame?)
-	if cframe == nil and not self.walks or cframe ~= nil and cframe == self.plot then
+	local walks = cframe ~= nil and cframe ~= self.plot
+	if walks then
+		self.moved = self.clock
+	elseif
+		cframe == nil and self.deck == nil
+		or cframe ~= nil and (not self.walks or self.clock - self.moved < REST)
+	then
 		return
 	end
-	local begins, before = (cframe ~= nil) ~= self.walks, self.plot
+	local begins, before = walks ~= self.walks or (cframe ~= nil) ~= (self.deck ~= nil), self.plot
 	if begins then
 		for slot in self.pieces do
 			self:_solid(slot, nil)
 		end
 	end
-	self.walks = cframe ~= nil
+	self.walks = walks
 	self.deck = if cframe then Rules.key(self.user or 0, "p0") else nil
 	self.plot = cframe or Rules.frame(self.site)
 	local done = {}
@@ -531,7 +539,13 @@ function Yard:Place(cframe: CFrame?)
 end
 
 function Yard:_local(cframe: CFrame): CFrame
-	return if self.walks then self.plot:ToObjectSpace(cframe) else cframe
+	return if self.deck then self.plot:ToObjectSpace(cframe) else cframe
+end
+
+-- How high the lawn is in the middle, in the numbers of the ranch.
+function Yard:Ground(): number
+	local Land = self.ctx:Get("Land")
+	return if Land and not self.walks then Land:Height(self.plot.X, self.plot.Z) - self.plot.Y else 0
 end
 
 function Yard:Far(at: Vector3): number
