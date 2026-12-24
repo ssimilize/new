@@ -34,7 +34,10 @@ local PAPER: { [string]: number } = { -- the wallpaper of each land
 }
 
 function Inside.new(ctx: any, yard: any): any
-	return setmetatable({ ctx = ctx, yard = yard, look = 0, shut = 0, kit = {} }, Inside)
+	return setmetatable(
+		{ ctx = ctx, yard = yard, look = 0, shut = 0, kit = {}, floors = {}, ways = {} },
+		Inside
+	)
 end
 
 -- ─── The shell ───────────────────────────────────────────────────────────────────────
@@ -56,7 +59,7 @@ function Inside:_open(slot: string, piece: any)
 	local ctx, yard = self.ctx, self.yard
 	local spot = yard.want[slot]
 	local thing = Things.get(spot.recipe) :: any
-	self.slot, self.size, self.piece = slot, spot.size, piece
+	self.slot, self.size, self.piece, self.frame = slot, spot.size, piece, self:_frame(piece)
 	yard.open = slot
 	yard.look = 0
 	local frame, scale = self:_frame(piece), Stack.ROOMS[spot.size + 1][1] / Stack.ROOMS[3][1]
@@ -96,6 +99,10 @@ function Inside:_close()
 	for _, one in self.kit do
 		self.ctx.World.Kit:Drop(one)
 	end
+	for _, floor in self.floors do
+		floor:Destroy()
+	end
+	table.clear(self.floors)
 	self.lamp:Destroy()
 	if not piece.gone then
 		veil(piece, false)
@@ -142,31 +149,98 @@ function Inside:_door(at: Vector3): (string?, any)
 	return nil, nil
 end
 
+-- Where one can walk on to from here: an arch in the wall and a floor to the next house.
+function Inside:_passages()
+	local yard, frame = self.yard, self.frame
+	local half = Stack.ROOMS[self.size + 1][1] / 2
+	local _, me = yard:_tall()
+	self.ways = {}
+	for _, seam in Rooms.seams(yard.want) do
+		local slot = if seam.a == self.slot then seam.b elseif seam.b == self.slot then seam.a else nil
+		local piece = slot and yard.pieces[slot]
+		if piece and seam.way ~= "above" and me <= Rooms.guest(yard.want[slot].size) then
+			local other = Stack.ROOMS[yard.want[slot].size + 1][1] / 2
+			local thing = Things.get(yard.want[slot].recipe) :: any
+			local to = self:_frame(piece).Position
+			local wide = math.min(half, other) * 0.4
+			local way = (to - frame.Position) * Vector3.new(1, 0, 1)
+			local look = CFrame.lookAt(frame.Position, frame.Position + way)
+			local long = way.Magnitude - half - other
+			table.insert(self.ways, { slot = slot, to = to, wide = wide, shell = thing.radius * piece.Scale })
+			table.insert(
+				self.kit,
+				self.ctx.World.Kit:Put(
+					"toon/home_arch",
+					look * CFrame.new(0, 0, -half * 0.97),
+					{ parent = yard.folder, scale = wide / 2 }
+				)
+			)
+			local floor = Instance.new("Part")
+			floor.Name = "HomePassage"
+			floor.Size = Vector3.new(wide * 2, 0.3, math.max(1, long + 2))
+			floor.CFrame = CFrame.lookAt(frame.Position + way.Unit * half, to - way.Unit * other)
+				* CFrame.new(0, -0.17, -long / 2)
+			floor.Color, floor.Material = Color3.fromRGB(217, 160, 102), Enum.Material.SmoothPlastic
+			floor.Anchored, floor.CanCollide, floor.CanQuery, floor.CanTouch = true, false, false, false
+			floor.Parent = yard.folder
+			table.insert(self.floors, floor)
+		end
+	end
+end
+
+function Inside:_walls()
+	local yard, slot = self.yard, self.slot
+	local Mount = self.ctx:Get("Mount")
+	if not Mount or not Mount.World then
+		return
+	end
+	local lead = "home" .. (yard.user or 0)
+	local shape = Rooms.shape(yard.want[slot].recipe)
+	Mount:World(Rooms.world(self.frame, shape, self.size, Mount:Solids(), function(thing)
+		local key = type(thing) == "table" and type(thing.id) == "string" and thing.id or ""
+		local spot = string.sub(key, 1, #lead) == lead and yard.want[string.sub(key, #lead + 1)]
+		return spot and spot.on == slot and spot.at ~= "top"
+	end, self.ways))
+end
+
+-- More in the next house than in this one: that one opens, this one shuts.
+function Inside:_onward(me: Vector3)
+	local yard = self.yard
+	local function share(at: Vector3, shell: number): number
+		return ((me - at) * Vector3.new(1, 0, 1)).Magnitude / shell
+	end
+	local thing = Things.get(yard.want[self.slot].recipe) :: any
+	local mine = share(self.frame.Position, thing.radius * self.piece.Scale)
+	for _, way in self.ways do
+		local piece = yard.pieces[way.slot]
+		if piece and share(way.to, way.shell) < mine - 0.12 then
+			self:_close()
+			self:_open(way.slot, piece)
+			self.deep = true
+			self:_passages()
+			self:_walls()
+			return
+		end
+	end
+end
+
 function Inside:_enter(slot: string, piece: any)
 	local ctx, yard = self.ctx, self.yard
 	local Mount = ctx:Get("Mount")
 	self:_open(slot, piece)
 	self.here = true
 	yard.player:Free()
-	local frame, shape, size = self:_frame(piece), Rooms.shape(yard.want[slot].recipe), self.size
-	self.frame = frame
-	self.step, self.deep = frame:PointToObjectSpace(yard.me()).Z, false
-	if Mount and Mount.World then
-		local lead = "home" .. (yard.user or 0)
-		Mount:World(Rooms.world(frame, shape, size, Mount:Solids(), function(thing)
-			local key = type(thing) == "table" and type(thing.id) == "string" and thing.id or ""
-			local spot = string.sub(key, 1, #lead) == lead and yard.want[string.sub(key, #lead + 1)]
-			return spot and spot.on == slot and spot.at ~= "top"
-		end))
-	end
-	local wide = Stack.ROOMS[size + 1][1]
+	self.step, self.deep = self.frame:PointToObjectSpace(yard.me()).Z, false
+	self:_passages()
+	self:_walls()
 	local eye = Mount and Mount.Eye and Mount:Eye()
-	local yaw = select(2, frame:ToOrientation())
+	local yaw = select(2, self.frame:ToOrientation())
 	self.camera = ctx.Stage.Camera:Take({
 		name = "Home.Inside",
 		priority = 9,
 		blend = 0.45,
 		step = function()
+			local frame, wide = self.frame, Stack.ROOMS[self.size + 1][1]
 			local me = yard.me() or frame.Position
 			local turn = CFrame.fromOrientation(TILT, if eye then eye.yaw else yaw, 0)
 			local target = frame.Position:Lerp(me, 0.4) + Vector3.new(0, wide * 0.14, 0)
@@ -178,6 +252,14 @@ end
 -- The doorstep lies before the room: one is out again when one has been in, or turned round on the step.
 function Inside:_out(me: Vector3): boolean
 	if self.deep then
+		for _, way in self.ways do -- on the way to the next house is not out, also when that lies before the door
+			local to = (way.to - self.frame.Position) * Vector3.new(1, 0, 1)
+			local at = (me - self.frame.Position) * Vector3.new(1, 0, 1)
+			local along = at:Dot(to.Unit)
+			if along > 0 and along < to.Magnitude and (at - to.Unit * along).Magnitude < way.wide + 0.5 then
+				return false
+			end
+		end
 		return Rooms.left(self.frame, self.size, me)
 	end
 	local z = self.frame:PointToObjectSpace(me).Z
@@ -224,6 +306,8 @@ function Inside:Step(dt: number)
 			local me = yard.me()
 			if not me or select(2, yard:_tall()) > Rooms.guest(self.size) or self:_out(me) then
 				self:_leave()
+			else
+				self:_onward(me)
 			end
 		else
 			for _, one in self.kit do

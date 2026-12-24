@@ -36,6 +36,7 @@ local Moods = require(script.World.Moods)
 local Place = require(script.World.Place)
 local Pocket = require(script.Pocket)
 local Rows = require(script.World.Rows)
+local Seams = require(script.World.Seams)
 local Yard = require(script.World.Yard)
 
 local Home = { Name = "Home", Dependencies = { "Big" } } -- Land and Mount are asked while it runs
@@ -73,6 +74,7 @@ local function furnish(yard: any)
 	end
 	yard.room = Inside.new(ctx, yard)
 	yard:Extra("room", yard.room)
+	yard:Extra("seams", Seams.new(ctx, yard))
 	yard:Extra("place", Place.new(ctx, yard))
 	yard:Extra("folk", Folk.new(ctx, yard))
 	if yard.own then

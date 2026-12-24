@@ -6,7 +6,7 @@
 		Rooms.seams(pieces) -> { { a, b, way = "beside" | "above" | "tunnel" } }     b lies above a; at most 6 a room
 		Rooms.house(pieces, slot) -> { slot }         this room and all one can walk to from it: a mansion
 		Rooms.shape(id) -> "square" | "round"         Rooms.guest(size of the shell) -> size that fits through its door
-		Rooms.world(frame, shape, size, solids?, mine?) -> world for Mount:World     Rooms.left(frame, size, at) -> boolean
+		Rooms.world(frame, shape, size, solids?, mine?, ways?) -> world for Mount:World     Rooms.left(frame, size, at) -> boolean
 		Rooms.heart(pieces, slot) -> slot | nil       what decides what kind of room it is
 ]]
 
@@ -141,13 +141,37 @@ end
 
 -- What Mount:World wants: the floor, four walls (or one round one) with the way out at +z, and the ceiling. `solids` are the
 -- things around (Mount:Solids), `mine(thing)` says which of them stand in here.
-function Rooms.world(frame: CFrame, shape: string, size: number, solids: any?, mine: ((any) -> boolean)?): any
+-- `ways` = { { to = middle of the next room in the world, wide = half the width of the passage } }.
+function Rooms.world(
+	frame: CFrame,
+	shape: string,
+	size: number,
+	solids: any?,
+	mine: ((any) -> boolean)?,
+	ways: { any }?
+): any
 	local room = Stack.ROOMS[size + 1]
 	local half, high = room[1] / 2, room[2]
 	local door = half * 0.34
 	local base = frame.Position.Y
+	local passages = {}
+	for index, way in ways or {} do
+		local to = frame:PointToObjectSpace(way.to)
+		local long = math.sqrt(to.X ^ 2 + to.Z ^ 2)
+		passages[index] =
+			{ u = to.X / long, v = to.Z / long, long = long, wide = way.wide, rise = way.to.Y - base }
+	end
 	local function wall(u: number, v: number, r: number): (number, number)
 		local most = math.max(half * 0.2, half - r)
+		if math.max(math.abs(u), math.abs(v)) > most * 0.7 then
+			for _, way in passages do
+				local along, across = u * way.u + v * way.v, v * way.u - u * way.v
+				if along > 0 and math.abs(across) < way.wide then
+					along = math.min(along, way.long)
+					return along * way.u - across * way.v, along * way.v + across * way.u
+				end
+			end
+		end
 		if v > 0 and math.abs(u) < door then
 			return math.clamp(u, -door, door), math.min(v, half + 6 + r) -- the way out
 		elseif shape == "square" then
@@ -160,7 +184,14 @@ function Rooms.world(frame: CFrame, shape: string, size: number, solids: any?, m
 		return u, v
 	end
 	return {
-		ground = function(): number
+		ground = function(x: number, z: number): number
+			for _, way in passages do
+				local at = frame:PointToObjectSpace(Vector3.new(x, base, z))
+				local along = at.X * way.u + at.Z * way.v
+				if along > half and math.abs(at.Z * way.u - at.X * way.v) < way.wide + 1 then
+					return base + way.rise * math.min(1, (along - half) / math.max(1, way.long - half))
+				end
+			end
 			return base
 		end,
 		floor = function(x: number, z: number, top: number, tall: number): (number?, any)

@@ -90,12 +90,15 @@ return function(t)
 			expect(Stack.may(pieces, "p2", HOUSE, 0, { on = "p9", at = "top", x = 1 })).toBe(false) -- on itself
 			expect(Stack.may(pieces, "p2", HOUSE, 0, { on = "p2", at = "top" })).toBe(false)
 			expect(Stack.may(pieces, nil, "work_oven", 1, { on = "p1", at = "top", x = 1 })).toBe(false)
+			-- Slim ones become as high as a hill, 96 studs each: a fourth would touch the moon. A cottage is too wide for that.
+			local slim = "neon/mic"
 			local tower = {
-				p1 = piece(HOUSE, 0, 0, 3),
-				p2 = piece(HOUSE, 0, 0, 3, { on = "p1", at = "top" }),
-				p3 = piece(HOUSE, 0, 0, 3, { on = "p2", at = "top" }),
+				p1 = piece(slim, 0, 0, 3),
+				p2 = piece(slim, 0, 0, 3, { on = "p1", at = "top" }),
+				p3 = piece(slim, 0, 0, 3, { on = "p2", at = "top" }),
 			}
-			expect(Stack.may(tower, nil, HOUSE, 3, { on = "p3", at = "top" })).toBe(false)
+			expect(Stack.may(tower, nil, slim, 3, { on = "p3", at = "top" })).toBe(false)
+			expect(Stack.may(tower, nil, slim, 0, { on = "p3", at = "top" })).toBe(true)
 			expect(Stack.free(pieces, HOUSE, 0, "p1", "top")).toEqual({ on = "p1", at = "top", x = -1, z = 0 })
 		end)
 

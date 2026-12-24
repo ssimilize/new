@@ -239,6 +239,33 @@ for land, colour in BLOOMS do
 	end
 end
 
+-- Golden thread: what sews two houses together, seven stitches in a bow over the gap; and the arch one walks through inside.
+Kit["toon/home_stitches"] = function(make)
+	local Shape = make.Shape
+	local out = Shape.new()
+	for index = 0, 6 do
+		local a = math.rad(8 + index * 164 / 6)
+		local lean = if index % 2 == 0 then 0.35 else -0.35
+		out:Add(
+			Shape.tube(
+				{ { -lean, 0, -2.2 }, { 0, 0.35, 0 }, { lean, 0, 2.2 } },
+				0.24,
+				{ sides = 6, smooth = 1, cap = "round", colour = GOLD }
+			),
+			math.cos(a) * 3,
+			math.sin(a) * 3,
+			0
+		)
+	end
+	return toon(make, out, nil, { line = 0.06 })
+end
+
+Kit["toon/home_arch"] = function(make)
+	local Shape = make.Shape
+	local out = Bits.arch(Shape, 4.4, 5, 0.5, GOLD)
+	return toon(make, out, nil, { line = 0.07 })
+end
+
 -- The three lanterns at the gate: a hammer day, a feast, a night. The glass is a piece of its own, dull while nothing is kept in it.
 local MOODS = { { 0x7FD8FF, 0x3A8DDE }, { 0xFF9CC8, 0xE8487F }, { 0xFFE08A, 0x6C5CE0 } }
 for n, colour in MOODS do

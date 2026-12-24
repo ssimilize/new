@@ -31,6 +31,16 @@ return function(t)
 				expect(world.roof(0, 0)).toBe(22)
 			end
 			expect(Rooms.shape("toon/cottage")).toBe("square")
+			-- A passage to the next room, 24 studs to the side and a stud higher.
+			local frame = CFrame.new(0, 7, 0)
+			local ways = { { to = Vector3.new(24, 8, 0), wide = 3 } }
+			local sewn = Rooms.world(frame, "square", 2, nil, nil, ways)
+			local x, z = sewn.push(13, 1, 1, 7, 12, 5)
+			expect(x == 13 and z == 1).toBe(true)
+			x, z = sewn.push(13, 6, 1, 7, 12, 5) -- beside the arch is wall
+			expect(x <= 9.01 and z == 6).toBe(true)
+			expect(sewn.ground(24, 0)).toBe(8)
+			expect(sewn.ground(5, 0)).toBe(7)
 			expect(Rooms.shape("fluff_igloo")).toBe("round")
 		end)
 
@@ -141,6 +151,64 @@ return function(t)
 			h:System("Big"):SetSize(p, key, 2)
 			c:Advance(0.3, FRAME)
 			expect(worlds[4]).toBe(false)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("walks from one house into the next one it is sewn to", function()
+			local h = t.TestKernel.new({
+				systems = { "big", "bag", "home" },
+				stubs = {
+					Land = {
+						Height = function()
+							return 0
+						end,
+					},
+					Mount = {
+						Where = function()
+							return nil
+						end,
+						Busy = function()
+							return nil
+						end,
+					},
+					Friends = {
+						List = function()
+							return table.create(20, "m1")
+						end,
+						Team = function()
+							return table.create(20, "m1")
+						end,
+					},
+				},
+			})
+			local p = h:Join()
+			local Home = h:System("Home")
+			local a, b = Home:Add(p, "toon/cottage", -6, 10), Home:Add(p, "toon/cottage", 6, 10)
+			for _, slot in { a, b } do
+				expect(h:System("Big"):SetSize(p, Rules.key(p.UserId, slot), 1)).toBe(true)
+			end
+			h:Step()
+			local c = t.ClientHarness.new(h, p)
+			c:Advance(1.2, FRAME)
+			local yard = c.kernel:Get("Home"):Yard()
+			local frame = Rules.frame(yard.site)
+			local function stand(x, z)
+				c.character.PrimaryPart.CFrame = frame * CFrame.new(x, 3, z)
+				c:Advance(0.8, FRAME)
+			end
+			stand(-6, 30)
+			expect(next(yard.extras.seams.all) ~= nil).toBe(true)
+			local from, to = yard.want[a].x, yard.want[b].x
+			stand(from, yard.want[a].z + 5)
+			expect(yard.open).toBe(a)
+			expect(#yard.room.ways).toBe(1)
+			stand(from, yard.want[a].z)
+			expect(yard.open).toBe(a)
+			stand(to - 2, yard.want[b].z)
+			expect(yard.open).toBe(b)
+			stand(to, yard.want[b].z + 9)
+			expect(yard.open).toBeNil()
+			expect(yard.folder:FindFirstChild("HomePassage")).toBeNil()
 			expect(c:Problems()).toEqual({})
 		end)
 
