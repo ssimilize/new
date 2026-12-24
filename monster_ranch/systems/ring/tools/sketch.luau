@@ -1,5 +1,5 @@
 -- What Magic draws, as numbers for sketch.py: the real Magic, Spells, Traits, Signs and Places; stand-ins for bodies and the world.
---		lune run systems/ring/tools/sketch <out.txt> [names, with commas] [mine] [its]
+--		lune run systems/ring/tools/sketch <out.txt> [names, with commas] [mine] [its] [film]      film: a picture every tenth of a second
 local fs, luau, process = require("@lune/fs"), require("@lune/luau"), require("@lune/process")
 local roblox = require("@lune/roblox")
 local V, C, A = roblox.Vector3.new, roblox.CFrame.new, roblox.CFrame.Angles
@@ -211,6 +211,7 @@ for _, name in names do
 		end
 	end
 	local peak = row.still[1] + 0.034
+	local film = process.args[5] == "film"
 	if Spells[name] then
 		magic:Ready(me, name, it)
 		go(0.5)
@@ -221,13 +222,20 @@ for _, name in names do
 		shot(magic, name .. ": before", all)
 		magic:Shows(name, me, it)
 	end
-	go(peak)
-	shot(magic, name .. ": clash", all)
-	go(0.3)
-	shot(magic, name .. ": after", all)
-	magic:Beat()
-	go(1.25 - peak)
-	shot(magic, name .. ": next beat", all)
+	if film then
+		for i = 1, 15 do
+			go(0.1)
+			shot(magic, string.format("%s %.1f", name, i / 10 - 0.03), all)
+		end
+	else
+		go(peak)
+		shot(magic, name .. ": clash", all)
+		go(0.3)
+		shot(magic, name .. ": after", all)
+		magic:Beat()
+		go(1.25 - peak)
+		shot(magic, name .. ": next beat", all)
+	end
 	magic:Clear()
 	parts, doubles = {}, {}
 end

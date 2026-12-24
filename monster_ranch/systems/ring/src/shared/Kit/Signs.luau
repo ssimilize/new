@@ -133,8 +133,8 @@ R["toon/sign_bolt"] = sign(function(card)
 	card:Fill(path, 0xFFC814)
 	card:Fill(Toon.grow(path, -0.42), 0xFFEE6A)
 	card:Line(
-		{ { 0.1, 1.4 }, { 1, 7.4 }, { 0.3, 7.4 }, { 2.2, 14.4 }, { 1.2, 14.4 }, { 3, 26 } },
-		{ 0, 1.5, 1.2, 1.7, 1.3, 2.6 },
+		{ { 0.1, 1.4 }, { 1, 7.4 }, { 0.3, 7.4 }, { 2.2, 14.4 }, { 1.2, 14.4 }, { 2.7, 25 } },
+		{ 0, 1.5, 1.2, 1.7, 1.3, 1.9 },
 		WHITE,
 		2
 	)
@@ -676,19 +676,31 @@ end)
 
 -- White: it has the colour of the wool that comes from it.
 R["toon/sign_yarn"] = sign(function(card)
-	card:Fill(oval(0, 0, 3.6), INK)
-	card:Fill(oval(0, 0, 3.15), 0xE2E2E2)
-	for i = -2, 2 do
-		local k = i * 1.05
-		card:Line(
-			{ { -2.7 + 0.25 * i * i, k - 0.9 }, { 0, k + 0.55 }, { 2.7 - 0.25 * i * i, k - 0.5 } },
-			{ 0, 0.4, 0 },
-			0x9E9E9E,
-			3
-		)
+	card:Fill(oval(0, 0, 3.7), INK)
+	card:Fill(oval(0, 0, 3.2), 0xD6D6D6)
+	-- Three windings over each other, every one of some threads side by side.
+	local function winding(turn: number, side: number, from: number, to: number, light: number, dark: number)
+		local c, n = cos(turn), sin(turn)
+		local function thread(k: number): { { number } }
+			local out = {}
+			for i = 0, 6 do
+				local u = i / 6 * 2 - 1
+				local x = u * math.sqrt(math.max(0, 9.4 - k * k)) * 0.98
+				local y = k + side * (1 - u * u) * 0.75
+				out[i + 1] = { x * c - y * n, x * n + y * c }
+			end
+			return out
+		end
+		for k = from, to do
+			card:Line(thread(k * 0.72), { 0.5, 0.72, 0.78, 0.78, 0.78, 0.72, 0.5 }, dark, 2)
+		end
+		for k = from, to do
+			card:Line(thread(k * 0.72 + 0.08), { 0.2, 0.42, 0.48, 0.5, 0.48, 0.42, 0.2 }, light, 2)
+		end
 	end
-	card:Line({ { -1.6, 2.3 }, { 0.6, 0.4 }, { 2.2, -1.9 } }, { 0.7, 0.8, 0.5 }, WHITE, 3)
-	card:Line({ { -2.4, 1.2 }, { -0.4, -0.7 }, { 0.9, -2.7 } }, { 0.6, 0.7, 0.4 }, WHITE, 3)
+	winding(0.15, 1, -3, 3, 0xD2D2D2, 0x9C9C9C)
+	winding(-0.95, -1, -2, 1, 0xE8E8E8, 0xA6A6A6)
+	winding(0.85, 1, -1, 1, WHITE, 0xB0B0B0)
 end)
 
 -- A bar of light that runs over a mirror.

@@ -1,7 +1,8 @@
 """Powers and stuffs of the ring as sketches: what Magic draws, with the real drawings and places, simple bodies, no browser, no queue.
 For the composition only; the real picture is python tools/shot.py ring/spells_a.
 
-    python systems/ring/tools/sketch.py [names with commas | all] [mine] [its] [--small]      writes build/shots/ring_sketch.png
+    python systems/ring/tools/sketch.py [names with commas | all] [mine] [its] [--small] [--film]      writes build/shots/ring_sketch.png
+--film: a picture every tenth of a second, 160 pixels wide.
 """
 import math, subprocess, sys
 from pathlib import Path
@@ -10,7 +11,10 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[3]
 SMALL = "--small" in sys.argv
+FILM = "--film" in sys.argv
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
+if FILM:
+    args = (args + ["all", "1", "2"][len(args):])[:3] + ["film"]
 data, meshes = ROOT / "build/ring_sketch.txt", ROOT / "build/ring_signs.txt"
 kit = ROOT / "systems/ring/src/shared/Kit/Signs.luau"
 if not meshes.exists() or meshes.stat().st_mtime < kit.stat().st_mtime or meshes.read_text().count("@ ") < 40:
@@ -172,12 +176,12 @@ def draw(shot):
     if L.get("colour", 0) < 0:
         grey = img.convert("L").convert("RGB")
         img = Image.blend(img, grey, min(1, -L["colour"]))
-    return img.resize((200, 113) if SMALL else (WIDE, HIGH), Image.LANCZOS)
+    return img.resize((160, 90) if FILM else (200, 113) if SMALL else (WIDE, HIGH), Image.LANCZOS)
 
 
 cells = [draw(s) for s in shots]
 w, h = cells[0].size
-cols = 8 if SMALL else 4
+cols = 16 if FILM else 8 if SMALL else 4
 rows = -(-len(cells) // cols)
 sheet = Image.new("RGB", (cols * (w + 4), rows * (h + 18)), (250, 250, 250))
 pen = ImageDraw.Draw(sheet)
