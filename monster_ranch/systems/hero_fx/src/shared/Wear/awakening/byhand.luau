@@ -56,7 +56,7 @@ local piece: any = {
 	tier = 5,
 	seconds = 8.0,
 	channels = { "main", "second", "accent", "metal", "hair", "tip", "glow" },
-	budget = { particles = 90, parts = 56, lights = 0 },
+	budget = { particles = 90, parts = 48, lights = 0 },
 	stop = Reel.stop,
 }
 
@@ -77,13 +77,9 @@ end
 -- Where the animals land: right, near, which, size, seconds after the clap.
 local FALL = {
 	{ -5.0, -1.4, 2, 1.7, 0.02 },
-	{ 5.1, -1.6, 1, 1.75, 0.08 },
-	{ -8.2, -0.8, 3, 1.75, 0.14 },
-	{ 8.4, -1.0, 2, 1.7, 0.2 },
-	{ -11.4, -1.6, 1, 1.7, 0.27 },
-	{ 11.6, -1.4, 3, 1.75, 0.32 },
-	{ -3.4, -5.0, 3, 1.5, 0.36 },
-	{ 3.6, -5.2, 1, 1.5, 0.4 },
+	{ 5.1, -1.6, 1, 1.75, 0.07 },
+	{ -8.4, -0.8, 3, 1.75, 0.12 },
+	{ 8.6, -1.0, 2, 1.7, 0.17 },
 }
 
 function piece.start(kit: any): any
@@ -340,9 +336,9 @@ function piece.step(state: any, dt: number)
 	end
 	for i, one in state.sit do
 		local row = FALL[i]
-		local e = at(c, row[5], row[5] + 0.42)
+		local e = at(c, row[5], row[5] + 0.36)
 		if e > 0 then
-			local r = c - row[5] - 0.42
+			local r = c - row[5] - 0.36
 			local w, h = 1, 1
 			if r > 0 then
 				w, h = Ease.squash(Thumb.twos(r), 0.5)
@@ -367,8 +363,8 @@ function piece.step(state: any, dt: number)
 	end
 
 	-- ─── What her name is pressed into ───
-	if t > NAME - 0.3 and t < SHUT then
-		local e = soft(at(p, NAME - 0.3, NAME + 0.12))
+	if t > NAME - 0.2 and t < SHUT then
+		local e = soft(at(p, NAME - 0.2, NAME + 0.14))
 		local wide = e * 1.0
 		local from = -Thumb.SLAB / 2
 		if wide > 0.03 then
