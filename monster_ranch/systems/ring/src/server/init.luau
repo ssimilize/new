@@ -211,7 +211,7 @@ local function team(player: any, one: boolean): { any }
 				coat = monster.coat or false,
 				name = monster.name or "",
 				power = Lines.ById[monster.line] and Lines.ById[monster.line].trick,
-				holds = Friends:Holds(player, id),
+
 				uses = if memories >= #Memories.List then 2 else 1,
 				stars = 0,
 			})
@@ -227,11 +227,7 @@ end
 
 -- For a cup: everybody's monsters may be everything the cup allows, and the first answer names who comes in.
 local function cupSide(list: { any }, cup: number)
-	local side = Rules.side(list, { most = BigRules.sizeOf(cup), act = 0 })
-	for _, monster in side.team do
-		monster.holds = 3
-	end
-	return side
+	return Rules.side(list, { most = BigRules.sizeOf(cup), act = 0 })
 end
 
 local function enter(fight: any, player: any, one: boolean, given: any?): (boolean, string?)
@@ -258,7 +254,7 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 		side = if given then given.side else cupSide(list, cup)
 	end
 	-- How it would love to be beaten: whoever cannot be that big yet sees the heart on the largest body she can be.
-	local love = if fight.loves then math.min(fight.loves, Rules.limit(side, 1)) else false
+	local love = if fight.loves then math.min(fight.loves, Rules.limit(side)) else false
 	fight.people[uid] = { player = player, team = list, uid = uid, love = love, hearts = 0, hopped = {} }
 	fight.bout:Add(uid, side, if cup then 0 else Big:Size(list[1].key))
 	inside[player] = fight
@@ -272,7 +268,7 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 			stuff = monster.stuff,
 			coat = monster.coat,
 			power = monster.power,
-			holds = side.team[index].holds,
+
 			stars = 0,
 			charge = 0,
 			may = false,

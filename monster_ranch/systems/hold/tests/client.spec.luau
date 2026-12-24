@@ -36,7 +36,11 @@ return function(t)
 			viewport = t.Roblox.Vector2.new(568, 320),
 		})
 		c:Advance(0.3)
+		c.kernel.Core.Critters.Floor(function()
+			return 0
+		end)
 		local lights = row.lights or 0
+
 		expect(h:System("Hold"):Offer(p, row)).toBe(true)
 		h:System("Hold"):Now(p).lights = lights
 		c:Advance(0.2)
@@ -126,9 +130,13 @@ return function(t)
 		root = c.kernel:Get("Hud"):Find("ring")
 		expect(root:FindFirstChild("Treat")).toBeNil()
 		c:Click(root:FindFirstChild("Back"))
+		local eyes = require("../../../core/tests/BlindHelp")(c)
 		expect(until_(c, 8, function()
+			eyes.look(FRAME)
 			return hold:Lap() == nil
 		end)).toBe(true)
+		eyes.good()
+
 		local Friends = h:System("Friends")
 		expect(#Friends:List(p)).toBe(2)
 		expect(c:Problems()).toEqual({})

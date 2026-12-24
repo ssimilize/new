@@ -3,11 +3,11 @@
 	Rules: a fight as a pure machine. No clock, no dice, no Roblox. The server plays it, the client looks ahead with it, bots
 	and specs play it ten thousand times. What each power and trait does: Tricks.luau. Sizes are 0 kitten to 3 hill.
 
-		local us = Rules.side({ { id = "m1", power = "bolt", stuff = "ink", holds = 3 } }, { most = 1 })
+		local us = Rules.side({ { id = "m1", power = "bolt", stuff = "ink" } }, { most = 1 })
 		local foe = Rules.side({ { id = "it", stuff = "plush" } }, { most = 2, need = 2, shrinks = true })
 		local fight = Rules.fight({ u1 = us }, foe)
 		Rules.bodies(us, us.act) -> { size }           what it may become now
-		Rules.why(us, us.act, size) -> nil | why       nil = yes; "lights" "holds" "same" "trick"
+		Rules.why(us, us.act, size) -> nil | why       nil = yes; "lights" "same" "trick"
 		Rules.ready(us, index) -> boolean, { size }    its power may be used in this beat, and with which bodies. Whoever hops
 		                                               in or comes next may use his at once
 		Rules.stay(us, index, was) -> size             nobody has said anything: it stays as it is, if it may
@@ -41,7 +41,7 @@ export type Monster = {
 	line: string?,
 	power: string?,
 	stuff: string?,
-	holds: number, -- the largest body it can have
+
 	stars: number,
 	charge: number, -- beats in the ring, up to CHARGE
 	uses: number, -- how often it may still use its power
@@ -97,7 +97,7 @@ function Rules.side(team: { any }, options: any?): Side
 			line = one.line,
 			power = one.power or nil,
 			stuff = one.stuff or nil,
-			holds = one.holds or 3,
+
 			stars = one.stars or 0,
 			charge = 0,
 			uses = one.uses or 1,
@@ -138,17 +138,14 @@ end
 
 -- ─── What may be done ───────────────────────────────────────────────────────────────
 
--- The largest body this one can have in this beat.
-function Rules.limit(side: Side, index: number): number
-	local monster = side.team[index]
-	return min(3, side.most, if monster then monster.holds else 3)
+-- The largest body of this side in this beat: lights alone decide.
+function Rules.limit(side: Side): number
+	return min(3, side.most)
 end
 
 function Rules.why(side: Side, index: number, size: number): string?
 	if side.act == 0 or index == side.act then
-		if size > side.team[index].holds then
-			return "holds"
-		elseif size > Rules.limit(side, index) then
+		if size > Rules.limit(side) then
 			return "lights"
 		elseif side.act == 0 then
 			return nil
@@ -172,7 +169,7 @@ function Rules.bodies(side: Side, index: number): { number }
 	if #list == 0 then
 		-- Nothing it may change into: it stays, or it is a kitten.
 		local stays = side.last >= 0
-			and side.last <= Rules.limit(side, index)
+			and side.last <= Rules.limit(side)
 			and band(side.mask, lshift(1, side.last)) ~= 0
 		list[1] = if stays then side.last else 0
 	end
@@ -184,7 +181,7 @@ function Rules.stay(side: Side, index: number, was: number?): number
 	if index ~= side.act then
 		return 0
 	end
-	local body = min(if side.last >= 0 then side.last else was or 0, Rules.limit(side, index))
+	local body = min(if side.last >= 0 then side.last else was or 0, Rules.limit(side))
 	while body > 0 and (band(side.mask, lshift(1, body)) == 0 or side.small > 0 and body > 1) do
 		body -= 1
 	end
@@ -207,7 +204,7 @@ function Rules.ready(side: Side, index: number?): (boolean, { number })
 	if row.sees == "body" and fits then
 		-- It lands late, one step from where it was, whatever it was: the ladder is asked again.
 		local list = {}
-		for size = 0, min(3, side.most, monster.holds) do
+		for size = 0, Rules.limit(side) do
 			if
 				side.last >= 0
 				and fits(side, size)

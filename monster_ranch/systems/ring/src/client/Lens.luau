@@ -4,7 +4,9 @@
 	a second. It cuts into the ring, and travels out of it.
 
 		Lens.new(ctx, stand) -> lens      lens:Go(mine, its, now?)      lens.at = { y, z, pitch }
-		lens:Step(dt, heads?)             heads = the points that have to stay in the picture now
+				lens:Step(dt, heads?)             heads = the points that have to stay in the picture now
+		lens:About(point, studs)          whose face this picture is about, and how large it is: for the guard of the camera
+
 		lens:Destroy(seconds)
 ]]
 
@@ -27,7 +29,10 @@ function Lens.new(ctx, stand)
 		near = Places.deep(1),
 		share = 0,
 		rises = 0,
+		about = Vector3.new(0, 1, -5),
+		tall = 1,
 	}, Lens) :: any
+
 	self.take = ctx.Stage.Camera:Take({
 		name = "Ring",
 		priority = 50,
@@ -36,8 +41,18 @@ function Lens.new(ctx, stand)
 			local at = self.at
 			return stand:Eye(at.y, at.z, at.pitch), Places.FOV
 		end,
+		subject = function(): (Vector3?, number, any)
+			return stand:World(self.about), self.tall, nil
+		end,
+		through = function(): boolean
+			return true -- whatever is in the way has made room (Room)
+		end,
 	})
 	return self
+end
+
+function Lens:About(point: Vector3, studs: number)
+	self.about, self.tall = point, studs
 end
 
 function Lens:Go(mine: number, its: number, now: boolean?)

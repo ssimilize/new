@@ -262,7 +262,7 @@ function Bout:_choose()
 		body = Brains.pick(brain, {
 			bodies = Rules.bodies(side, index),
 			last = side.last,
-			most = Rules.limit(side, index),
+			most = Rules.limit(side),
 			beat = self.changes,
 			mine = self.mine,
 			hit = self.hit,

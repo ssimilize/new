@@ -19,7 +19,7 @@ return function(t)
 	-- How likely each body of the other one is: a champion plays the solver's mix over what it may become now.
 	local function guess(side, mine: number): { [number]: number }
 		local index = Rules.next(side)
-		local cup = Answers[math.clamp(Rules.limit(side, index), 2, 3)]
+		local cup = Answers[math.clamp(Rules.limit(side), 2, 3)]
 		local row = if side.last == mine
 			then cup[-1][-1]
 			else (cup[side.last] or cup[-1])[mine] or cup[-1][-1]
@@ -113,7 +113,7 @@ return function(t)
 			local body = Brains.pick(habit, {
 				bodies = bodies,
 				last = foe.last,
-				most = Rules.limit(foe, there),
+				most = Rules.limit(foe),
 				beat = beat,
 				mine = me.last,
 				hit = hit,

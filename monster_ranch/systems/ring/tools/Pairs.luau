@@ -1,46 +1,75 @@
 -- For the scenes of the clashes: the real show of the ring, any two sizes, either version, held at any moment; no server, no thumb.
 --		local Pairs = require("systems/ring/tools/Pairs")
 --		Pairs.show(s, { { 3, 2 }, { 3, 2, 1 } }, { 0, 0.3, 0.6 })      winner, loser, version (0 first, 1 second); seconds after the hit
+--		Pairs.rest(s, { mine = { line }, its = { line } })              all sixteen as they stand, these families by turns
+local Fight = require("./Fight")
+
+-- A fight against a hill in which nothing goes on by itself.
+local function still(s, set: any): any
+	local f = Fight.open(s, {
+		mine = set.mine or "staticat",
+		stuff = set.stuff,
+		lights = 15,
+		wild = { line = set.its or "budling", stuff = set.other, size = 3 },
+		clients = set.clients,
+	})
+	f:Ground(300, 300)
+	s:PaintedSky()
+	f:Begin()
+	local show = f.ring:Show()
+	show.phase = "scene" -- nothing of the fight goes on: what happens is said here
+	return show
+end
+
+-- These two sizes, at once, as soon as both bodies are there.
+local function stand(s, show: any, mine: number, its: number)
+	local Places = require(s.game:GetService("ReplicatedStorage").Systems.Ring.Places)
+	local me = show.people[show.uid]
+	s.c.world:Run(function()
+		me.size, show.its = mine, its
+		me.fighter:Want(mine)
+		show.it:Want(its)
+		me.fighter:Set(mine, Places.home("me", mine, its))
+		show.it:Set(its, Places.home("it", mine, its))
+		show:_pair()
+	end)
+	s:Step(1.5, 1 / 10)
+	for _ = 1, 100 do
+		if show:Ready() then
+			break
+		end
+		s:Step(0.1)
+	end
+end
+
 return {
+	rest = function(s, families: any)
+		local show = still(s, { clients = { "big", "hud", "land", "ring", "wild" } })
+		local me, n = show.people[show.uid], 0
+		for mine = 0, 3 do
+			for its = 0, 3 do
+				n += 1
+				s.c.world:Run(function()
+					me.fighter:Wear({ line = families.mine[(n - 1) % #families.mine + 1], stuff = "ink" })
+					show.it:Wear({ line = families.its[(n * 3 + mine) % #families.its + 1], stuff = "ink" })
+				end)
+				stand(s, show, mine, its)
+				s:Shot(string.format("%d%d", mine, its))
+			end
+		end
+	end,
 	show = function(s, pairs: { { number } }, times: { number }, options: any?)
-		local Fight = require("./Fight")
-		local set = options or {}
-		local f = Fight.open(s, {
-			mine = set.mine or "staticat",
-			stuff = set.stuff,
-			lights = 15,
-			wild = { line = set.its or "budling", stuff = set.other, size = 3 },
-		})
-		f:Ground(300, 300)
-		s:PaintedSky()
-		f:Begin()
-		local show = f.ring:Show()
+		local show = still(s, options or {})
 		local scripts = s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Ring
 		local Clashes = require(scripts.Clashes)
-		local Places = require(s.game:GetService("ReplicatedStorage").Systems.Ring.Places)
 		local me = show.people[show.uid]
 		local of = Clashes.of
-		show.phase = "scene" -- nothing of the fight goes on: what happens is said here
 		for number, pair in pairs do
 			local w, l, version = pair[1], pair[2], pair[3] or 0
 			Clashes.of = function(a, b)
 				return of(a, b, version)
 			end
-			s.c.world:Run(function()
-				me.size, show.its = w, l
-				me.fighter:Want(w)
-				show.it:Want(l)
-				me.fighter:Set(w, Places.home("me", w, l))
-				show.it:Set(l, Places.home("it", w, l))
-				show:_pair()
-			end)
-			s:Step(1.5, 1 / 10)
-			for _ = 1, 100 do
-				if show:Ready() then
-					break
-				end
-				s:Step(0.1)
-			end
+			stand(s, show, w, l)
 			local beat = 900 + number
 			show.clashes[beat] = { sides = { [show.uid] = { won = 1 } } }
 			s.c.world:Run(function()

@@ -76,7 +76,12 @@ return function(t)
 
 	it("plays a whole fight to the lights in my hand, and leaves nothing behind", function()
 		local m, p, c, ring = phone(2, 4)
+		c.kernel.Core.Critters.Floor(function()
+			return 0
+		end)
+		local eyes = require("../../../core/tests/BlindHelp")(c)
 		local shrunk = 0
+
 		local last = 2
 		local seen = {}
 		-- The lights are Big's: every one it has lent comes back to it.
@@ -100,7 +105,9 @@ return function(t)
 		expect(until_(c, 60, function()
 			local show = ring:Show()
 			if show then
+				eyes.look(FRAME)
 				player(m, p, c, ring)
+
 				seen[show.phase] = true
 				if show.max < last then
 					shrunk += last - show.max
@@ -109,8 +116,10 @@ return function(t)
 			end
 			return show == nil
 		end)).toBe(true)
+		eyes.good()
 		expect(shrunk).toBe(2)
 		expect(seen.over).toBe(true)
+
 		expect(m.log[#m.log].detail.won).toBe(true)
 		c:Advance(1)
 		expect(c.world.workspace:FindFirstChild("Ring")).toBe(nil)

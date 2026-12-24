@@ -118,7 +118,20 @@ function Lap.new(ctx, now, at)
 		step = function()
 			return self:Eye()
 		end,
+		subject = function(): (Vector3?, number, any)
+			local body = self.body
+			local tall = body.height or TALL
+			return if self.follows and self.seenAt
+				then self.seenAt
+				else body.place.Position + V(0, tall / 2, 0),
+				tall,
+				body
+		end,
+		through = function(): boolean
+			return true -- whatever is in the way has made room (Room)
+		end,
 	})
+
 	self:_mood()
 	if now.eager then
 		self:_say("happy")

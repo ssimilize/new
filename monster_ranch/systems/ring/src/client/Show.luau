@@ -15,7 +15,7 @@
 		show.Landed                               fn(): the lights of a shaken one have arrived with me
 		show.Loves                                fn(hearts | nil): it has popped; hearts = that was the body it loves
 		show:Chest() -> Vector3                   the middle of its body in the world
-		show:State(size) -> "now" | "can" | "no" | "chalk"     for the ladder        show:Hint() -> size | nil     teaching: this one
+		show:State(size) -> "now" | "can" | "no"     for the ladder        show:Hint() -> size | nil     teaching: this one
 		show:Sees(what)                           { beat, kitten = boolean } or { beat, body }: my trick has seen ahead
 		show:Hero() -> CFrame                     where she herself stands
 
@@ -344,8 +344,7 @@ function Show:Side(): any
 end
 
 function Show:State(size: number): string
-	local side = self:Side()
-	if not side then
+	if not self:Side() then
 		return "no"
 	elseif self.phase == "wait" then
 		if self:May(size) then
@@ -354,8 +353,7 @@ function Show:State(size: number): string
 	elseif size == self.mine then
 		return "now"
 	end
-	local monster = side.team[self.named or math.max(1, side.act)]
-	return if monster and size > (monster.holds or 3) then "chalk" else "no"
+	return "no"
 end
 
 -- For whoever has let two beats pass, and in the very first fight after a while: the silhouette that wins breathes.
@@ -1182,7 +1180,13 @@ function Show:Step(dt: number, now: number): any
 		end
 	end
 	self.lens:Step(dt, heads)
+	if heads then -- the smaller one: whoever finds it in the picture finds both
+		local me = self.people[self.uid]
+		local small = if me and self.mine <= self.its then me.fighter else self.it
+		self.lens:About(small:Brow(), small.tall * 0.4)
+	end
 	self.stand:Step(dt)
+
 	local eye = Vector3.new(0, self.lens.at.y, self.lens.at.z)
 	for _, person in self.people do
 		person.fighter:Step(dt, eye)
