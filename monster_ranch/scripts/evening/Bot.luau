@@ -127,6 +127,13 @@ function Bot.new(t, options)
 			self.failed[id] = short(self.h.kernel._systems[name].error, 200)
 		end
 	end
+	self:_arrive(options.seed, if from then from.start else time)
+	self:Wait(1)
+	return self
+end
+
+function Bot:_arrive(seed: number, start: number)
+	local t = self.t
 	for _, topic in TOPICS do
 		self.heard[topic] = {}
 		self.h.kernel.Bus:Subscribe(topic, function(player, detail)
@@ -138,15 +145,81 @@ function Bot.new(t, options)
 	end
 	self.Big = t.Content("Big")
 	self.Lands = t.Content("Lands")
-	self.rng = t.Loader.get("Packages.Rng").new(options.seed)
-	self.start = if from then from.start else time
+	self.rng = t.Loader.get("Packages.Rng").new(seed)
+	self.start = start
 	self.player = self.h:Join()
-	self.others = {}
-	for _ = 2, options.players do
-		table.insert(self.others, self.h:Join())
+end
+
+-- `count` bots on one server, each with a player, hands and a diary of its own. They play at the same time: run(bot) goes on until it
+-- waits, then whoever has waited longest goes on. -> { what run gave back }
+function Bot.together(first, count: number, run: (any, number) -> any): { any }
+	local list, out, said = {}, {}, {}
+	for n = 1, count do
+		local one = first
+		if n > 1 then
+			one = setmetatable({
+				t = first.t,
+				h = first.h,
+				systems = first.systems,
+				failed = first.failed,
+				helped = {},
+				heard = {},
+				last = {},
+				diary = Diary.new(),
+			}, Bot) :: any
+			one:_arrive(first.rng:Int(1, 1e6), first.start)
+		end
+		one.crew, one.said = count, said
+		table.insert(list, {
+			at = first:Unix() + (n - 1) * 1.3,
+			go = coroutine.create(function()
+				out[n] = run(one, n)
+			end),
+		})
 	end
-	self:Wait(1)
-	return self
+	while #list > 0 do
+		table.sort(list, function(a, b)
+			return a.at < b.at
+		end)
+		local one = list[1]
+		local left = one.at - first:Unix()
+		if left > 1e-3 then
+			first.h:Advance(left)
+		end
+		local fine, at = coroutine.resume(one.go)
+		assert(fine, at)
+		for _, line in said do
+			stdio.ewrite(line)
+		end
+		table.clear(said)
+		if not at and coroutine.status(one.go) ~= "dead" then
+			error("somebody else gave up her turn: " .. debug.traceback(one.go), 0)
+		end
+		if coroutine.status(one.go) == "dead" then
+			table.remove(list, 1)
+		else
+			one.at = math.ceil(at * 20) / 20
+		end
+	end
+	return out
+end
+
+-- Writing waits for the terminal, and that would give up a turn: with several, `together` writes.
+function Bot:_say(line: string)
+	if self.crew then
+		table.insert(self.said, line)
+	else
+		stdio.ewrite(line)
+	end
+end
+
+function Bot:_pass(seconds: number)
+	if self.crew then
+		coroutine.yield(self:Unix() + seconds)
+	else
+		self.h:Advance(seconds)
+	end
+	self:_write()
 end
 
 -- What is new to her when the servers say this. A second friend of the same family is not.
@@ -223,7 +296,7 @@ end
 
 -- A step that goes round and round costs a processor and says nothing: after LONG seconds it ends here.
 function Bot:_long()
-	if self.since and os.clock() - self.since > LONG then
+	if self.since and os.clock() - self.since > LONG * (self.crew or 1) then
 		self.since = nil
 		self:Stuck(
 			self.asked or "?",
@@ -246,8 +319,7 @@ function Bot:Wait(seconds: number, done: (() -> boolean)?): boolean
 			return true
 		end
 		self:_long()
-		self.h:Advance(math.min(0.25, till - self:Now()))
-		self:_write()
+		self:_pass(math.min(0.25, till - self:Now()))
 	end
 	return done ~= nil and done()
 end
@@ -385,9 +457,12 @@ end
 
 -- till() = true ends the way before she is there.
 function Bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
-	local tries = 0
+	local tries, late = 0, self:Now() + 20 + self:Far(x, z) / 8
 	local goal = near or 6
 	while self:Far(x, z) > goal and not (till and till()) do
+		if self:Now() > late then
+			self:Stuck("mount", string.format("comes no nearer than %.0f to %d, %d", self:Far(x, z), x, z))
+		end
 		local at, far = self:At(), self:Far(x, z)
 		local step = math.min(far, self.Big.SIZES[self:Size() + 1].speed * 0.2)
 		local nx, nz = at.x + (x - at.x) / far * step, at.z + (z - at.z) / far * step
@@ -403,6 +478,16 @@ function Bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
 		self:Wait(0.2)
 		if self:Far(x, z) > far - step * 0.3 then
 			tries += 1
+			if tries % 4 == 0 then -- something stands there: a little back, and past it on one side, next time on the other
+				local now, side = self:At(), if tries % 8 == 0 then 1 else -1
+				local dx, dz = (x - now.x) / far, (z - now.z) / far
+				for _ = 1, 3 do
+					self:Toward(
+						now.x - dx * 14 - dz * side * (20 + tries * 2),
+						now.z - dz * 14 + dx * side * (20 + tries * 2)
+					)
+				end
+			end
 			if tries > 20 then
 				self:Stuck(
 					"mount",
@@ -540,6 +625,15 @@ end
 
 -- ─── A Hill ──────────────────────────────────────────────────────────────────────────
 
+-- For the diary: what she does while it is in this mood.
+local MOODS = {
+	itch = "scratch a hill",
+	laugh = "pull its hearts",
+	feast = "a feast",
+	run = "chase a hill",
+	hide = "look for a hill",
+}
+
 -- Looks at what everybody sees of it (Hills:Awake) and does what its mood asks for, each time in the body that fits.
 function Bot:Hill(row: any, most: number): true | string
 	local Hills, Event = self:Sys("Hills"), self.t.Shared("Hills", "Event")
@@ -558,6 +652,7 @@ function Bot:Hill(row: any, most: number): true | string
 			return doing
 		end
 		local x, z = Event.at(see.leg, self:Unix())
+		self:Doing(MOODS[see.mood] or "wake a hill")
 		doing = string.format("%s of size %d, %d hearts", see.mood, see.size, see.pulled or 0)
 		if see.mood == "itch" then
 			local best
@@ -715,6 +810,10 @@ function Bot.play(bot, steps, options)
 		if options.nonsense > 0 then
 			bot:Nonsense(options.nonsense)
 		end
+		if bot.crew then
+			bot:Doing("looks round")
+			bot:Wait(bot.rng:Int(0, 12)) -- nobody is as fast as the other
+		end
 		if step.before then
 			step.before()
 		end
@@ -745,9 +844,10 @@ function Bot.play(bot, steps, options)
 		end
 		bot.since = nil
 		row.warned = bot.t.warnings[noise + 1]
-		stdio.ewrite(
+		bot:_say(
 			string.format(
-				"%s %s: played %d s, took %d s%s\n",
+				"%s%s %s: played %d s, took %d s%s\n",
+				if bot.crew then bot.player.Name .. " " else "",
 				if fine then "yes" else "NO ",
 				step.id,
 				row.took,
@@ -756,7 +856,9 @@ function Bot.play(bot, steps, options)
 			)
 		)
 		table.insert(rows, row)
-		bot:_keep(options, step.id, rows)
+		if not bot.crew then
+			bot:_keep(options, step.id, rows)
+		end
 	end
 	return rows
 end
@@ -841,6 +943,24 @@ function Bot.report(bot, rows, options): string
 	for id, why in bot.failed do
 		table.insert(lines, string.format("- DID NOT START %s: %s", id, why))
 	end
+	if bot.shrugs and #bot.shrugs > 0 then
+		table.insert(lines, "\nShe gave up in free play:\n")
+		for _, line in bot.shrugs do
+			table.insert(lines, "- " .. short(line, 260))
+		end
+	end
+	-- What broke inside is somebody's turn too: each fault once.
+	local broke = {}
+	for _, text in bot.t.warnings do
+		local line = short(text, 220)
+		if not broke[line] and #broke < 12 and string.find(line, "^%[[NS]") then
+			broke[line] = true
+			table.insert(broke, line)
+		end
+	end
+	if #broke > 0 then
+		table.insert(lines, "\nBroke inside:\n\n- " .. table.concat(broke, "\n- "))
+	end
 	if not options.brief then
 		table.insert(lines, "")
 		for _, line in bot.diary:Report() do
@@ -852,6 +972,55 @@ function Bot.report(bot, rows, options): string
 			if i <= 5 then -- the numbers without the minutes
 				table.insert(lines, line)
 			end
+		end
+	end
+	return table.concat(lines, "\n") .. "\n"
+end
+
+-- Several at once: who came how far, what stopped whom, and how wide each evening was. all = { { bot, rows } }
+function Bot.crowd(all: { any }, options): string
+	local lines = {
+		string.format("# The first evening with %d players on one server\n", #all),
+		string.format("`lune run scripts/evening -- --players %d --seed %d`\n", #all, options.seed),
+	}
+	local head, line = "| Step |", "|---|"
+	for n in all do
+		head ..= " " .. n .. " |"
+		line ..= "---|"
+	end
+	table.insert(lines, head .. "\n" .. line)
+	local stopped = {}
+	for i, step in all[1].rows do
+		local text = "| " .. step.id .. " |"
+		for n, one in all do
+			local row = one.rows[i]
+			text ..= string.format(" %s%s |", if row.fine then "" else "NO ", clock(row.at))
+			if not row.fine then
+				table.insert(
+					stopped,
+					string.format("- %d, %s: **%s**: %s", n, row.id, row.system, tostring(row.why))
+				)
+			end
+			if #row.helped > 0 then
+				table.insert(
+					stopped,
+					string.format("- %d, %s: helped: %s", n, row.id, table.concat(row.helped, ", "))
+				)
+			end
+		end
+		table.insert(lines, text)
+	end
+	table.insert(lines, "\n## What stopped whom\n")
+	table.insert(lines, if #stopped > 0 then table.concat(stopped, "\n") else "Nobody.")
+	for n, one in all do
+		table.insert(lines, string.format("\n### Player %d", n))
+		for i, text in one.bot.diary:Report() do
+			if i <= 5 then
+				table.insert(lines, (string.gsub(text, "^## ", "")))
+			end
+		end
+		for _, text in one.bot.shrugs or {} do
+			table.insert(lines, "- gave up: " .. short(text, 220))
 		end
 	end
 	return table.concat(lines, "\n") .. "\n"

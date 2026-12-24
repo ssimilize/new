@@ -5,6 +5,7 @@
 	  Rules.wishes(seen, most) -> { id }       the next ones: what may pull now
 	  Rules.did(seen, id) -> { id }            marks a step and those it covers; what is new, in their order
 	  Rules.eye(seen, minutes) -> boolean       the hill under the ranch may open its eye
+	  Rules.gong(seen, minutes) -> boolean      it is time for her first Hill
 	  Rules.hour(minutes) -> 0..24              what time of day it is in the first evening of a player, after so many minutes of play
 	  Rules.full(bits) -> 0..10                 hearts of a land with their fraction, from what is sewn (content/Hearts)
 	  Rules.fits(size, r) -> boolean            a body has room in a footprint of this radius: nine prints, from a lake to a pinhead
@@ -94,6 +95,10 @@ function Rules.eye(seen: { [string]: boolean }, minutes: number): boolean
 		end
 	end
 	return not seen.eye and minutes >= Config.EYE.minutes
+end
+
+function Rules.gong(seen: { [string]: boolean }, minutes: number): boolean
+	return not seen.hill and seen[Config.GONG.after] == true and minutes >= Config.GONG.minutes
 end
 
 function Rules.fits(size: number, r: number): boolean

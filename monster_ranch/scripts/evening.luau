@@ -32,6 +32,12 @@ Loader.setGlobal("warn", function(...)
 	table.insert(warnings, table.concat(parts, " "))
 end)
 Loader.setGlobal("print", function() end)
+-- Nobody waits for real time here: several bots share one clock, and only they may give up their turn.
+local task = table.clone(require("@lune/task"))
+task.wait = function()
+	return 0
+end
+Loader.setGlobal("task", task)
 
 local options: any = { seed = 1, nonsense = 0, players = 1 }
 local index = if process.args[1] == "--" then 2 else 1
@@ -75,8 +81,17 @@ local ok, err = xpcall(function()
 	options.first, options.last = place(options.from) or 1, place(options.to) or #names
 	options.after = if options.first > 1 then names[options.first - 1].id else nil
 	local bot = Bot.new(t, options)
-	local rows = Bot.play(bot, Steps(bot, t), options)
-	local text = Bot.report(bot, rows, options)
+	local text
+	if options.players > 1 then
+		text = Bot.crowd(
+			Bot.together(bot, options.players, function(one)
+				return { bot = one, rows = Bot.play(one, Steps(one, t), options) }
+			end),
+			options
+		)
+	else
+		text = Bot.report(bot, Bot.play(bot, Steps(bot, t), options), options)
+	end
 	if options.out then
 		fs.writeFile(options.out, text)
 	end

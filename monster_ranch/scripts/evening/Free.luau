@@ -1,0 +1,245 @@
+--[[
+	Free play: the bot as somebody curious. No list tells it what comes next: it looks round, and what is near and other than the last
+	things pulls most. So the diary says whether an evening without a leash is wide.
+
+		local free = Free(bot, t, hands)      hands = { solve(row, patience), befriend(), free(), three() }  of Steps
+		free(seconds, till?) -> { { kind, at, took, why? } }      why = it did not work out; she shrugs and goes on
+		                                                          till() = something calls her away: she ends what she is at
+
+	An idea is { kind, x, z, run }: a kind she can see from afar, where it is, and how it is played. Its pull: how long the way is, and
+	how often she has had that kind; never the same kind twice in a row.
+]]
+
+local AGAIN = 50 -- one time more of the same is as dull as so many seconds of way
+local PATIENCE = 120 -- seconds until she gives something up
+local LOOKS = 3 -- seconds in which she looks round after something is over
+
+return function(bot, t, hands)
+	local had: { [string]: number }, tried: { [string]: boolean }, turn = {}, {}, 0
+	local before: string? = nil
+
+	local function save(system: string): any
+		return bot.h:Section(bot.player, system)
+	end
+
+	-- Small steps on her own hill: a free place for the next thing.
+	local function put(recipe: string): boolean
+		for ring = 2, 4 do
+			for n = 0, 7 do
+				local a = (n + turn) * math.pi / 4
+				local fine = bot:Try("Home.Place", {
+					recipe = recipe,
+					x = math.floor(math.cos(a) * ring * 7),
+					z = math.floor(math.sin(a) * ring * 7),
+					turn = n % 4,
+				})
+				if fine then
+					return true
+				end
+			end
+		end
+		return false
+	end
+
+	local function wants(list: { any })
+		local at = bot:At()
+		local function add(kind: string, id: string, x: number, z: number, run: () -> ())
+			if not tried[id] then
+				table.insert(list, { kind = kind, id = id, x = x, z = z, run = run })
+			end
+		end
+
+		-- What lies about: every open task that has not been done today.
+		local paid, day = save("Tasks").done, bot:Unix() // bot.Lands.DAY
+		local ponds = save("Tasks").ponds
+		for _, row in bot:Sys("Tasks"):Open(bot.Lands.at(at.x, at.z)) do
+			if row.till or paid[row.id] == day then
+				continue
+			elseif row.kind == "pond" then -- a print in soft ground: she comes back when it is full
+				if not ponds[row.id] then
+					add("a footprint", row.id, row.x, row.z, function()
+						bot:Be(1)
+						bot:Walk(row.x, row.z, 8)
+						bot:Ask("Tasks.Begin", { task = row.id })
+						bot:Wait(4)
+					end)
+				end
+			else
+				add("task " .. row.kind, row.id, row.x, row.z, function()
+					hands.solve(row, PATIENCE)
+				end)
+			end
+		end
+
+		-- Who walks about: a family that does not live with her yet.
+		local known, Friends = {}, bot:Sys("Friends")
+		for _, id in Friends:List(bot.player) do
+			known[Friends:Get(bot.player, id).line] = true
+		end
+		for _, row in bot:Sys("Wild"):Near(at.x, at.z, 500) do
+			if not known[row.line] and not row.only and row.size <= 2 then
+				add("a wild one", row.line, row.x, row.z, function()
+					hands.meet(row)
+				end)
+				break
+			end
+		end
+
+		-- Whoever carries a sack along the road, and then the sack.
+		local Folk, sack = bot:Sys("Folk"), save("Folk").sack
+		if sack then
+			add("a sack", "sack" .. sack.who, sack.x, sack.z, function()
+				bot:Walk(sack.x, sack.z, 8)
+				local till = bot:Now() + 40
+				while save("Folk").sack do
+					bot:Need(bot:Now() < till, "folk", "the sack does not open in 40 s")
+					local now = save("Folk").sack
+					local knot = now.knots[now.step]
+					if knot then
+						bot:Be(t.Shared("Folk", "Rules").size(knot))
+					end
+					bot:Ask("Folk.Untie", {})
+					bot:Wait(0.4)
+				end
+			end)
+		else
+			for who, one in t.Shared("Folk", "Cast").Muchlings do
+				local x, z = Folk:Where(who)
+				if x and one.land == bot.Lands.at(at.x, at.z) then
+					add("somebody with a sack", who, x, z, function()
+						local till = bot:Now() + PATIENCE
+						repeat
+							bot:Need(bot:Now() < till, "folk", who .. " walks away from her")
+							x, z = Folk:Where(who)
+							bot:Toward(x, z)
+						until bot:Far(x, z) < 11
+						bot:Ask("Folk.Greet", { who = who })
+						bot:Fight()
+					end)
+				end
+			end
+		end
+
+		-- What the Baron did here: the biggest underpants of the world.
+		local story = bot:Sys("Story"):Land(bot.player, "toon")
+		local C = t.Shared("Story", "Config")
+		if story.step < 4 and bot:Sys("Story"):Hearts(bot.player, "toon") >= C.TOON.HEARTS then
+			for name, place in C.TOON.PLACES do
+				if not story.done[name] and place.size <= 1 then
+					add("the washing", "wash" .. name, place.x, place.z, function()
+						hands.rope(name, place)
+					end)
+				end
+			end
+		end
+
+		-- Home: a visitor with a present, a step, a new thing for the hill.
+		local Home, Rules = bot:Sys("Home"), t.Shared("Home", "Rules")
+		local site = Home:Site(bot.player)
+		local mine, home = save("Bag"), save("Home")
+		if site then
+			for id, guest in home.guests do
+				if guest.gift then
+					add("a visitor", "guest" .. id, site.x, site.z, function()
+						bot:Walk(site.x, site.z, 30)
+						bot:Ask("Home.Greet", { guest = id })
+						bot:Wait(4)
+					end)
+					break
+				end
+			end
+			local cost = Rules.cost(home.step + 1, mine.stuff)
+			local rich = cost ~= nil and (mine.star.all or 0) >= cost.stars
+			for stuff, n in if cost then cost.stuffs else {} do
+				rich = rich and (mine.stuff[stuff] or 0) >= n
+			end
+			if rich then
+				add("a larger home", "step" .. home.step + 1, site.x, site.z, function()
+					bot:Walk(site.x, site.z, 30)
+					bot:Ask("Home.Step", { to = home.step + 1 })
+					bot:Wait(5)
+				end)
+			end
+			for _, row in t.Content("Decor").List do
+				local stars, stuff, n = Rules.price(row.id)
+				if
+					stars
+					and stars <= (mine.star.all or 0) / 2
+					and (mine.stuff[stuff] or 0) >= n
+					and mine.thing[row.id] == nil
+				then
+					add("build", "build" .. row.id, site.x, site.z, function()
+						bot:Walk(site.x, site.z, 20)
+						bot:Ask("Home.Make", { id = row.id, have = 0 })
+						bot:Wait(2)
+						bot:Need(put(row.id), "home", "no place on her hill for " .. row.id)
+						bot:Wait(8) -- she turns it, and tries it out
+					end)
+					break
+				end
+			end
+		end
+
+		-- Something to eat for whoever carries her.
+		local food = next(mine.treat)
+		if food then
+			add("a treat", "treat" .. food, at.x, at.z, function()
+				bot:Ask("Hold.Treat", { food = food, id = Friends:Lead(bot.player) })
+				bot:Wait(3)
+			end)
+		end
+
+		-- And her trick, at the thing beside her.
+		local thing = bot:Sys("Land"):Things(at.x, at.z, 60)[1]
+		if thing then
+			add("a trick", "trick" .. turn // 8, thing.x, thing.z, function()
+				bot:Be(1)
+				bot:Ask("Powers.Cast", { x = thing.x, z = thing.z, key = thing.key })
+				bot:Wait(3)
+			end)
+		end
+	end
+
+	return function(seconds: number, calls: (() -> boolean)?): { any }
+		local till, notes = bot:Now() + seconds, {}
+		while bot:Now() < till and not (calls and calls()) do
+			local list = {}
+			wants(list)
+			local best, least = nil, math.huge
+			for _, idea in list do
+				local dull = bot:Far(idea.x, idea.z) / 50 + AGAIN * (had[idea.kind] or 0)
+				if idea.kind ~= before and dull < least then
+					best, least = idea, dull
+				end
+			end
+			bot:Need(best, "story", "nothing pulls any more, " .. bot:Place())
+			turn += 1
+			hands.free()
+			-- Mostly the fast body; now and then the large one, because one sees more from up there.
+			local far = bot:Far(best.x, best.z)
+			bot:Doing("ride")
+			if far > 60 then
+				bot:Be(if turn % 3 == 0 and bot:Sys("Big"):Pool(bot.player) >= 3 and far < 300 then 2 else 1)
+			end
+			local began = bot:Now()
+			local fine, problem = pcall(function()
+				bot:Walk(best.x, best.z, if best.kind == "a wild one" then 60 else 26)
+				bot:Doing(best.kind)
+				best.run()
+			end)
+			local note: any = { kind = best.kind, id = best.id, at = began, took = bot:Now() - began }
+			if not fine then
+				tried[best.id] = true -- not today
+				note.system = if type(problem) == "table" then problem.system else "?"
+				note.why = if type(problem) == "table" then problem.why else tostring(problem)
+				bot:Try("Tasks.Leave")
+			end
+			table.insert(notes, note)
+			before, had[best.kind] = best.kind, (had[best.kind] or 0) + 1
+			hands.free()
+			bot:Doing("looks round")
+			bot:Wait(LOOKS)
+		end
+		return notes
+	end
+end

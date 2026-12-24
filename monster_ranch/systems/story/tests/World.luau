@@ -3,7 +3,8 @@
 return function(t)
 	return function(options)
 		options = options or {}
-		local w: any = { at = {}, busy = {}, friends = {}, spawned = {}, fights = {}, put = {}, sites = {} }
+		local w: any =
+			{ at = {}, busy = {}, friends = {}, spawned = {}, fights = {}, put = {}, sites = {}, wants = {} }
 		local stubs = {
 			Mount = {
 				Where = function(_, p)
@@ -78,6 +79,12 @@ return function(t)
 				end,
 			},
 			Hold = {},
+			Hills = {
+				Want = function(_, _, land, hill, within)
+					table.insert(w.wants, { land = land, hill = hill, within = within })
+					return 0
+				end,
+			},
 			Wild = {
 				Spawn = function(_, row)
 					local key = "w_" .. row.only .. (if row.way == "freed" then "f" else "")

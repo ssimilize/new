@@ -49,9 +49,9 @@ return function(t)
 	describe("What the story asks for by name", function()
 		it("are sounds that can be heard", function()
 			local known = keys("core/client/Stage/Sounds.luau", {})
-			for _, file in { "Sizes", "Wilds" } do
+			for _, file in { "Sizes", "Wilds", "Golden" } do
 				local text = fs.readFile("core/client/Stage/" .. file .. ".luau")
-				for _, pattern in { "\nMake%.([%w_]+) = ", '\nMake%["([%w_%.]+)"%] = ' } do
+				for _, pattern in { "\n%s*Make%.([%w_]+) = ", '\n%s*Make%["([%w_%.]+)"%] = ' } do
 					for name in string.gmatch(text, pattern) do
 						known[name] = true
 					end

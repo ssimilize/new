@@ -137,6 +137,30 @@ return function(t)
 			expect(w.Story:Step(p)).toBe("touch")
 		end)
 
+		it("asks for her first Hill when she is three, and again when she has missed it", function()
+			local G = Config.GONG
+			local w, h = world()
+			local p = h:Join()
+			h:Call(p, "Story.Seen", { step = "mama" })
+			w.go(p, { x = 5, z = 5 })
+			h:Advance(60 * G.minutes + 5)
+			expect(#w.wants).toBe(0) -- she is not three yet
+			for _ = 1, 3 do
+				w.h:System("Friends"):Join(p, { line = "budling", way = "giveBack" })
+			end
+			h.kernel.Bus:Publish("Friends.Team", p, {})
+			expect(w.Story:Did(p, "team")).toBe(true)
+			h:Advance(3)
+			expect(w.wants).toEqual({ { land = "toon", hill = 1, within = G.within } })
+			h:Advance(G.again - 10)
+			expect(#w.wants).toBe(1)
+			h:Advance(12)
+			expect(#w.wants).toBe(2)
+			h.kernel.Bus:Publish("Hills.Over", p, {})
+			h:Advance(G.again + 5)
+			expect(#w.wants).toBe(2)
+		end)
+
 		it("opens the eye at home, in the evening, and only then", function()
 			local w, h = world()
 			local p = h:Join()
@@ -154,7 +178,7 @@ return function(t)
 			expect(w.Story:Did(p, "eye")).toBe(true)
 		end)
 
-		it("sews each piece once, eleven hearts of which ten count, and silver only afterwards", function()
+		it("sews each piece once, thirteen hearts of which ten count, and silver only afterwards", function()
 			local w, h = world()
 			local p, heard = h:Join(), {}
 			h.kernel.Bus:Subscribe("Story.Heart", function(_, what)

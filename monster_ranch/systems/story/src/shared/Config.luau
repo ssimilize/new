@@ -240,16 +240,20 @@ return {
 	-- The eye opens when all of these have happened, at home, and not before that many minutes.
 	EYE = { needs = { "friend", "place", "hill" }, minutes = 20 },
 
+	-- The first Hill she sees get up: when `after` has happened and she has played for so many minutes, the story asks for one in the
+	-- land she is in (Hills:Want): the gong that is due within `within` seconds, else one turns over now. If she missed it, again.
+	GONG = { after = "team", minutes = 15, within = 480, again = 600 },
+
 	-- The biggest underpants of the world (server/Toon, client/Toon; lands/toon.md 5): four ropes, one for each size of a body.
 	TOON = {
 		HEARTS = 2, -- from so many hearts on the story calls by itself; nobody is kept from doing it earlier
 		PLACES = {
 			mole = { x = -300, z = -262, r = 16, size = 0 }, -- he sleeps on the end of it in his drain: tickle him
 			snail = { x = -358, z = -325, r = 16, size = 0 }, -- her hat is the peg: hum, and she looks up
-			rope = { x = -262, z = -340, r = 24, size = 1 }, -- its loose end lies in the grass: take it and run east
+			rope = { x = -262, z = -340, r = 24, size = 1 }, -- its loose end lies in the grass: take it and run away with it
 			wind = { x = -330, z = -300, r = 30, size = 2 }, -- this one is stuck: a wind as large as a house
 		},
-		PULL = { studs = 80, wide = 45, seconds = 9 },
+		PULL = { studs = 70, seconds = 9 }, -- so far away from the washing, wherever to
 		STREET = 62, -- studs around the middle of the street in which a wind reaches the washing
 		WIND = { updraft = true, comet = true, bubble = true },
 		TURNS = 8, -- seconds the mill turns with the three lights of a look, then they fly home

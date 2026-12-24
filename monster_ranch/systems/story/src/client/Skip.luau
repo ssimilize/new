@@ -66,7 +66,7 @@ function Skip:Step(dt: number)
 	local k = self.held / HOLD
 	if k ~= self.shown then
 		self.shown = k
-		self.pulled:Set(k)
+		self.pulled(k)
 	end
 	if k >= 1 and not self.done then
 		self.done = true

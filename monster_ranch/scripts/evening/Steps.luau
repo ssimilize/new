@@ -3,6 +3,8 @@
 	brought: at the story (has it happened?), at the pool, at the bag, at home.
 ]]
 
+local Free = require("./Free")
+
 return function(bot, t)
 	local Config = t.Shared("Story", "Config")
 
@@ -47,30 +49,30 @@ return function(bot, t)
 		return bot:Need(best, "land", "no thing of size " .. size .. " within " .. (far or 700) .. " studs")
 	end
 	-- These are asked for; every other kind begins by itself when she stands there in the right body.
-	local ASKED = { bridge = true, copy = true, hole = true, lookout = true, race = true }
-	-- One of the open tasks of Toon Meadows, of the first of these kinds that is there; played with what its kind says.
-	local function solve(kinds: { string }): any
+	local ASKED = {
+		bridge = true,
+		copy = true,
+		cork = true,
+		hat = true,
+		hole = true,
+		lookout = true,
+		race = true,
+		seek = true,
+	}
+	-- One of the open tasks, played with what its kind says; she gives it up after `patience` seconds.
+	local function solve(best: any, patience: number): any
 		local Tasks = bot:Sys("Tasks")
-		local open, best = Tasks:Open("toon"), nil
-		for _, kind in kinds do
-			for _, row in open do
-				if row.kind == kind and not best then
-					best = row
-				end
-			end
-		end
-		bot:Need(best, "tasks", "none of these is open in Toon: " .. table.concat(kinds, ", "))
 		three()
 		bot:Be(1)
 		bot:Doing("ride")
-		bot:Walk(best.x, best.z, 10)
+		bot:Walk(best.x, best.z, 24)
 		if best.needs then
-			bot:Be(best.needs)
+			bot:Be(best.needs, best.needs == 3)
 		end
 		bot:Doing("task " .. best.kind)
 		local how = {}
 		local heard = bot:Heard("Tasks.Done")
-		local before, till = #heard, bot:Now() + 240
+		local before, till = #heard, bot:Now() + patience
 		if ASKED[best.kind] then
 			bot:Ask("Tasks.Begin", { task = best.id })
 		end
@@ -97,9 +99,10 @@ return function(bot, t)
 				bot:Now() < till,
 				"tasks",
 				string.format(
-					"%s (%s) is not solved after four minutes; %s; she is at %s, last asked: %s",
+					"%s (%s) is not solved after %d s; %s; she is at %s, last asked: %s",
 					best.id,
 					best.kind,
+					patience,
 					refused,
 					bot:Place(),
 					wish
@@ -163,6 +166,34 @@ return function(bot, t)
 		bot.diary:Trick(best.id, how)
 		return best
 	end
+	-- One of the open tasks of Toon Meadows, of the first of these kinds that is there.
+	local function first(kinds: { string }): any
+		local open = bot:Sys("Tasks"):Open("toon")
+		for _, kind in kinds do
+			for _, row in open do
+				if row.kind == kind then
+					return solve(row, 240)
+				end
+			end
+		end
+		return bot:Stuck("tasks", "none of these is open in Toon: " .. table.concat(kinds, ", "))
+	end
+	-- Goes to this wild one, fights it, and strokes it when she has won.
+	local function meet(best: any): boolean
+		local Wild, till = bot:Sys("Wild"), bot:Now() + 90
+		bot:Doing("ride")
+		while bot:Far(best.x, best.z) > 12 do -- it walks about as well
+			bot:Need(bot:Now() < till, "wild", best.line .. " runs away from her for 90 seconds")
+			bot:Toward(best.x, best.z)
+			best = bot:Need(Wild:Get(best.key), "wild", best.line .. " has gone while she rode there")
+		end
+		bot:Ask("Ring.Challenge", { key = best.key })
+		local won = bot:Fight()
+		if won then
+			bot:Hold()
+		end
+		return won
+	end
 	-- Fights a wild one that is near and takes it home. A family trusts after two hearts or more: she stays with the one that trusts her most.
 	local function befriend()
 		local Friends, Wild = bot:Sys("Friends"), bot:Sys("Wild")
@@ -179,18 +210,7 @@ return function(bot, t)
 				end
 			end
 			bot:Need(best, "wild", "no wild one within 900 studs")
-			bot:Doing("ride")
-			local till = bot:Now() + 90
-			while bot:Far(best.x, best.z) > 12 do -- it walks about as well
-				bot:Need(bot:Now() < till, "wild", best.line .. " runs away from her for 90 seconds")
-				bot:Toward(best.x, best.z)
-				best = bot:Need(Wild:Get(best.key), "wild", best.line .. " has gone while she rode there")
-			end
-			bot:Ask("Ring.Challenge", { key = best.key })
-			local won = bot:Fight()
-			if won then
-				bot:Hold()
-			end
+			local won = meet(best)
 			table.insert(
 				met,
 				string.format(
@@ -209,6 +229,37 @@ return function(bot, t)
 			"friends",
 			"six fights and nobody came along (family, end, hearts): " .. table.concat(met, ", ")
 		)
+	end
+
+	-- One of the ropes that hold the washing down.
+	local function rope(name: string, place: any)
+		local Story = bot:Sys("Story")
+		bot:Be(place.size)
+		bot:Walk(place.x, place.z, place.r * 0.6)
+		bot:Ask("Story.Do", { id = name })
+		if name == "rope" then -- its loose end in the teeth, and run
+			local S = Config.WASHING
+			bot:Walk(place.x + (place.x - S.x) * 1.3, place.z + (place.z - S.z) * 1.3, 3, function()
+				return Story:Land(bot.player, "toon").done.rope
+			end)
+		end
+		bot:Need(
+			bot:Wait(3, function()
+				return Story:Land(bot.player, "toon").done[name]
+			end),
+			"story",
+			"the rope does not come off: " .. name
+		)
+	end
+	bot.hands = { solve = solve, meet = meet, rope = rope, free = free }
+	local free_ = Free(bot, t, bot.hands)
+	bot.shrugs = {}
+	local function play(seconds: number, till: (() -> boolean)?)
+		for _, note in free_(seconds, till) do
+			if note.why then
+				table.insert(bot.shrugs, string.format("%s at %s: %s", note.id, note.system, note.why))
+			end
+		end
 	end
 
 	return {
@@ -320,7 +371,7 @@ return function(bot, t)
 			text = "A house as a bridge",
 			before = free,
 			run = function()
-				solve({ "bridge", "gap" })
+				first({ "bridge", "gap" })
 				story("gap")
 			end,
 		},
@@ -331,7 +382,7 @@ return function(bot, t)
 			before = free,
 			run = function()
 				for _, kinds in { { "plug" }, { "scales", "copy" }, { "keyhole", "lookout" } } do
-					solve(kinds)
+					first(kinds)
 				end
 			end,
 		},
@@ -341,7 +392,7 @@ return function(bot, t)
 			text = "Through a mouse hole",
 			before = free,
 			run = function()
-				solve({ "hole" })
+				first({ "hole" })
 				bot:Need(
 					bot:Sys("Bag"):Count(bot.player, "star", "all") > 0,
 					"bag",
@@ -438,7 +489,22 @@ return function(bot, t)
 			text = "A race through gates in four sizes",
 			before = free,
 			run = function()
-				solve({ "race" })
+				first({ "race" })
+			end,
+		},
+		{
+			id = "free",
+			does = "looks round",
+			minute = 18,
+			text = "Free: what pulls somebody curious, until a hill turns over",
+			before = free,
+			run = function()
+				three()
+				local Hills, G = bot:Sys("Hills"), Config.GONG
+				play(60 * G.minutes + G.within + 60 - bot:Now(), function()
+					return Hills:Awake() ~= nil
+				end)
+				bot:Need(Hills:Awake(), "hills", "she has played long enough, and no hill gets up")
 			end,
 		},
 		{
@@ -449,10 +515,12 @@ return function(bot, t)
 			before = free,
 			run = function()
 				local Hills = bot:Sys("Hills")
-				if not Hills:Awake() then
-					bot:Need(Hills:Wake("g_toon_1"), "hills", "no Hill wakes (Hills:Wake)")
+				if not Hills:Awake() then -- everybody else has just put it back to bed: she plays on until the next one
+					play(1500, function()
+						return Hills:Awake() ~= nil
+					end)
 				end
-				local row = bot:Need(Hills:Awake(), "hills", "awake, and Hills:Awake knows nothing")
+				local row = bot:Need(Hills:Awake(), "hills", "no hill gets up for her")
 				bot.hill = row.key
 				three()
 				local done = bot:Hill(t.Shared("Hills", "Config").ByKey[row.key], 480)
@@ -512,6 +580,17 @@ return function(bot, t)
 			end,
 		},
 		{
+			id = "curious",
+			does = "looks round",
+			minute = 32,
+			text = "Free: what pulls somebody curious",
+			before = free,
+			run = function()
+				three()
+				play(math.max(300, 60 * Config.EYE.minutes - bot:Now()))
+			end,
+		},
+		{
 			id = "eye",
 			does = "walk home",
 			minute = 40,
@@ -527,7 +606,7 @@ return function(bot, t)
 					end
 				end
 				bot:Need(
-					bot:Wait(60 * Config.EYE.minutes + 65, function() -- time away does not count
+					bot:Wait(65, function() -- time away does not count
 						return Story:Did(bot.player, "eye")
 							or bot.h:LastEvent(bot.player, "Story.Film") ~= nil
 					end),

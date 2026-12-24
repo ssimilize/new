@@ -242,10 +242,11 @@ function Toon:Step(player: any, now: number)
 		end
 	end
 	if row.pulls then
-		local at, rope = shelf.Mount:Where(player), C.PLACES.rope
+		local at, S = shelf.Mount:Where(player), Config.WASHING
+		local short = (C.PLACES.rope.x - S.x) ^ 2 + (C.PLACES.rope.z - S.z) ^ 2
 		if now > row.pulls or self:_size(player) < 1 then
 			row.pulls = nil
-		elseif at and at.x >= rope.x + C.PULL.studs and math.abs(at.z - rope.z) < C.PULL.wide then
+		elseif at and (at.x - S.x) ^ 2 + (at.z - S.z) ^ 2 >= (math.sqrt(short) + C.PULL.studs) ^ 2 then
 			row.pulls = nil
 			self:_off(player, "rope")
 		end

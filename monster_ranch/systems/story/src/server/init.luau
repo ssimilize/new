@@ -48,7 +48,7 @@ local Toon = require(script.Toon)
 local Story = {
 	Name = "Story",
 	Dependencies = { "Big", "Mount", "Land", "Friends", "Bag" },
-	OptionalDependencies = { "Ring", "Wild", "Hold", "Home" },
+	OptionalDependencies = { "Ring", "Wild", "Hold", "Home", "Hills" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -62,6 +62,7 @@ local ctx, Big, Mount, Land, Friends
 local foes: { [any]: any } = {} -- [player] = { key, fight, tries, at = not before, won = unix }
 local joined: { [any]: number } = {}
 local filmed: { [any]: number } = {} -- when the eye was last sent
+local wanted: { [any]: number } = {} -- not before then she asks for a Hill again
 local prints: any -- the footprints
 local tales: { [string]: any } = {} -- [land] = what the Baron did there
 
@@ -265,11 +266,30 @@ local function bridge(player: any, now: number)
 	end
 end
 
--- ─── The eye ─────────────────────────────────────────────────────────────────────────
+-- ─── The first Hill, and the eye ──────────────────────────────────────────────────────
+
+local function played(player: any, now: number): number
+	return ((ctx:Meta(player).playSeconds or 0) + now - (joined[player] or now)) / 60
+end
+
+-- Only in a first evening; later the gong of the world is enough.
+local function gong(player: any, now: number)
+	local save, Hills, at = ctx:Section(player), ctx:GetSystem("Hills"), Mount:Where(player)
+	if
+		Hills
+		and at
+		and save.began
+		and now >= (wanted[player] or 0)
+		and Rules.gong(save.seen, played(player, now))
+	then
+		wanted[player] = now + Config.GONG.again
+		Hills:Want(player, Lands.at(at.x, at.z), 1, Config.GONG.within)
+	end
+end
 
 local function eye(player: any, now: number)
 	local Home = ctx:GetSystem("Home")
-	local minutes = ((ctx:Meta(player).playSeconds or 0) + now - (joined[player] or now)) / 60
+	local minutes = played(player, now)
 	local site = Home and Home:Site(player)
 	if
 		site
@@ -420,6 +440,7 @@ function Story.Init(context)
 	ctx:Every(2, function()
 		local now = ctx:Exact()
 		for _, player in ctx:Players() do
+			gong(player, now)
 			eye(player, now)
 		end
 	end)
@@ -448,7 +469,7 @@ function Story.PlayerRemoving(player)
 	for _, tale in tales do
 		tale:Gone(player)
 	end
-	joined[player], filmed[player] = nil, nil
+	joined[player], filmed[player], wanted[player] = nil, nil, nil
 end
 
 return Story
