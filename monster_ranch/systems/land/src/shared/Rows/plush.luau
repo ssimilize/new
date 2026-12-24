@@ -17,6 +17,7 @@
 --   under the bed: the shadow below a fold of the quilt, a cord with a star
 --   eight night lights over the roads, nine clouds to lie on, ducks that wait with their string, the bus around the hem
 --   along the roads, one small story every few steps: hem, west, south hem, east, north, south, knees
+--   behind her the headboard of the bed, five fields of it, in front of the ridge
 --   trees in rows along the seams of the quilt; then what lies about, a different sort in each quarter
 return [[
 at sleeper -530,0 turn90 far breathe0.015
@@ -298,4 +299,10 @@ strew yarn,decor_pin,toy_ball 6 -400,-180 70 kitten x0.4-0.8
 at blossom 20,180 house turn90 sway3
 ring blossom 3 20,180 38 house x0.6-0.78 out sway3
 strew blossom_young 16 20,180 56 horse x0.7-1.2 sway3
+
+at headboard -596,-472 turn90 up-8 far
+at headboard -596,-236 turn90 up-8 far
+at headboard -596,0 turn90 up-8 far
+at headboard -596,236 turn90 up-8 far
+at headboard -596,472 turn90 up-8 far
 ]]

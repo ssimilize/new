@@ -514,6 +514,7 @@ return {
 	["plush/foot"] = { 46, 94, 130, -21.2 },
 	["plush/hat_bunny"] = { 1, 2, 1, -0.2 },
 	["plush/hat_nightcap"] = { 1, 1, 1, -0.2 },
+	["plush/headboard"] = { 272, 198, 45, -4.1 },
 	["plush/isle_cap"] = { 45, 30, 37, -29.5 },
 	["plush/isle_hat"] = { 38, 36, 37, -35.5 },
 	["plush/knitting"] = { 91, 65, 88, -3.1 },
