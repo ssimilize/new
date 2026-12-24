@@ -90,17 +90,23 @@ Server   Size(key) -> 0..3              Free(player, purse?) -> lights      Pool
          Grant(player, reason) -> pool
          Forget(key)                    it is gone from the world (its loans still run out by themselves)
          RegisterKind(letter, { Look = fn(key, player?) -> nil | { natural, cap, owner = userId | false, purse = "hand" | "home",
-                                may = boolean, x?, z?, mine = true? } })    may = false: awake wild one, a home without invitation
+                                may = boolean, x?, z?, mine = true?, hand = 0..3? } })    may = false: awake wild one, a home without invitation
                                 mine = true: story things only (mill, underpants): each player has a size of it for himself, in P.mine
                                 instead of G.sizes; Size(key, player) and the client's Size(key) look there first
          RegisterPurse(name, fn(player) -> lights)           home registers "home"
          RegisterBlock(name, fn(player, key, wish) -> boolean)     true = not now; mount: too far, or somebody else stands on it
          RegisterLimit(name, fn(player) -> lights | nil)     no more than this just now: a dream floor (12, 8, 4, 3, 1), a cup (3, 8)
+         Pour(player, from, to, size) -> boolean, why?       out of one thing into another in one step ("from whom?", a worker into its work)
+         Sizes(player, { [key] = size }) -> { [key] = size } many at once: a mood, the giant gets up or lies down. What does not fit any more
+                                        stays one smaller, the largest first in line; says what it became
 Client   Size(key, natural?), Free(), Pool()      Wish(key, size): shown at once, taken back when the server says no
          OnTap(name, fn(size) -> boolean)          who answers the ladder first, true = done (ring, while it fights)
 ```
 Rules: up needs free lights and `size <= cap`; one hill for each player; at most 8 borrowed; lights go home after 90 s, then own bodies shrink,
 the largest first, then what you lent comes home early; a thing somebody else changed in the last 90 s says no. Bodies in the purse `home` cost lights of the home and never go back by themselves.
+**A thing at a home may drink from a hand** (the first evening after the first one): `Look` of kind `h` says `hand = 0..3`, up to which size a hand may fill it: 3 for the
+owner and whoever is invited, the wished size for everybody while a visitor wishes for it, else nothing. What the home cannot hold itself is a loan of that hand for 90 s
+like any other; then the home pays, or the thing sinks back.
 Cheat: forged size. The server owns the ledger; gain 0. Budget 0.5 MB, 60 instances (lights that circle 20 players).
 
 ### mount: you and your lead monster are one body
@@ -248,32 +254,45 @@ Actions  Pocket { key } 2               a kitten-sized thing of a land goes into
          Invite { user, on } 2          may change sizes and pieces here      Visit { site } 1: takes me to its gate
          Greet { guest } 2              thanks a visitor -> { gift, likes, joined? }
          Feed { guest } 2               a treat for it, once a visit -> { food, likes, joined? }
+         after the first evening: Place and Move take on?, at?, n?: a thing stands on or in another one.  Row { slot, to, n 1..10 } 2
+         Copy { slot } 2: with all that stands on and in it.  Away packs a furnished house as one card.  Mood { n 1..3, keep } 0.5
 Topics   Greeted { line, likes, joined? }    Placed { recipe, slot, owner } Stepped { step }      Visited { owner }    Moved { site }
+         Changed { owner, rev }         something stands, moved, grew, went: whoever counts what stands there looks again
 S  site = id | false, lights, free      lights of the home: all, and those nobody uses
-P  step 1..10, pieces = { p1 = { recipe, x, z, turn, size } }, next, invited = { u2 = true },
+P  step 1..10, pieces = { p1 = { recipe, x, z, turn, size, on = slot?, at = "top" | "heart" | "shelf" | "corner", n?, stuff?, packed? } },
+   moods = { sizes, sizes, sizes }, next, invited = { u2 = true },
    guests = { g1 = { line, stuff, slot, gift } }, likes = { [line] = 1..2 }, came = six-hour period of the last ones
 G  sites = { s1 = false | { user, name, step, rev } }
 Server   Site(player) -> { id, x, z } | nil     Owner(x, z) -> player | nil      Step(player)      Pieces(player)      May(player, owner) -> boolean
          Lights(player) -> lights of the home: friends + 2 a step      RegisterLights(name, fn(player) -> more)
          Spot(player, x, z) -> X, Z     Add(player, recipe, x, z, turn?) -> slot: a present     Find(player, recipe) -> slot, piece
          Pals(player) -> { [id] = row }: friends who laze about at home      RegisterPost(name, fn(player, id) -> boolean): this one has something to do
+         Hush(player, on)               nobody builds, no visitor comes: a Suction Night
 Client   Root(key)   Placing() -> boolean   Mine() -> site   Yard(user?)   Build(recipe?)
          Rows(fn(recipe) -> { look, act } | nil)     Makes(name, { list, make }): what else is made on the hammer shelf
+         Act(user, slot, with?) -> seconds      the thing does its act now (chain, night)
+         RegisterSizes(name, fn(user, slot) -> size | nil)      drawn in this size for now, whatever is saved: a night, a row while it falls
+         RegisterFrame(name, fn(user, now) -> CFrame | nil)     where the whole ranch is just now: the giant walks with it
+Shared   Stack: what stands on what, and where that is in the world; Rooms: what is joined, what is heart and shelf. Pure, read by all others
 ```
 Claims a site when you join, leaves it when you go. Pieces of others come with `Look` when `rev` moved, never through G. Cheat: building what you do not have:
 `Bag:Take` first. Budget 2 MB, 6,000 instances (300 pieces x 20).
 
-### work: shown once, done for ever
-Depends on home, friends, bag, big, mount. Reads `Powers[..].work`.
+### work: the size of the worker decides what comes out
+Depends on home, friends, bag, big, mount. Reads `content/Works` (48: id, place, size, tags, act, uses), `content/Marks` (36), `Powers[..].work`. Page: `home/WORK.md`.
 ```
 Actions  Build { place, have } 1        a new place, 150 stars for each that stands -> { slot }
-         Show { place, id } 1           rode it there, did it once     Rest { place } 2       Fetch {} 1: the store into the bag -> { goods }
-Topics   Shown { place, id }            Fetched { goods }
-P  places = { garden = { id, size, since } }, store = { [good] = n }, at, given
-S  rates, room      G  crews = { u2 = { [place] = who } }, heaps = { u2 = { [good] = 0..5 } }: everybody sees them
-Server   Rate(player, place) -> units an hour      Store(player)     Busy(player, id) -> place | nil
+         Show { place, id } 1           rode it there, did it once     Rest { place } 2       Fetch {} 1: what is ready -> { works }
+         Join { place } 0.5             played one of its twelve toys with it: one note more, once a round, not before 15 s of it
+Topics   Shown { place, id }            Fetched { works }
+Cues     Made place, work, size
+P  places = { garden = { id, size, since, work = 0..1, done } }, crate = { fruit, flour, bale, stone }, line = { [work] = uses }, wall
+S  rates, room      G  crews = { u2 = { [place] = { who, work = id | false } } }: everybody sees who works and what hangs above them
+Server   Rate(player, place) -> crates an hour      Store(player)     Busy(player, id) -> place | nil     Uses(player, work) -> n   Use(player, work) -> boolean
+Shared   Rules.run(state, hours): pure, from the moment one left; the phone draws the same
 ```
-Same speed there or away, until the store is full. A worker's size costs lights of the home. Cheat: clock: server time only; gain 0. Budget 0.5 MB, 400 instances.
+One work at a time and place: 20 min, 40 min, 3 h, 8 h by size, then it waits. Up to four notes, a quarter quicker each. A great work holds the lights of whoever made it
+(`Big:Pour`) until it is used. Same speed there or away. Cheat: clock: server time only; gain 0. Budget 1 MB, 600 instances.
 
 ### hills: the whole server against a mountain
 Depends on big (kind `g`), land, mount, friends, hold, bag, story. Must not use `ring`: a Hill is a place, not a foe.
@@ -383,6 +402,58 @@ Server   Now(player) -> flight | nil      Boards(land?) -> { { x, y, z, seam, to
 Who leaps within 6 s after somebody on the same seesaw is thrown as far as the larger of the two. Her size changes only in the picture: no light moves.
 Cheat: 60 stars each flight: a flight takes 8 s at least and pays what hung there at most, less than walking about. Who never lands is put down 6 s after the end. Budget 1 MB, 400 instances.
 
+### chain: things that set each other off (new, after the first evening)
+Depends on home, big, bag. Reads its own `shared/Verbs` (one row for each piece: verb, hears, says, reach) and `Home.Stack`. Page: `home/BUILDING.md` 3, 4, 7.
+```
+Actions  Tickle { site, slot } 1        anybody, also when the owner is away
+Events   Chain { site, slot, rev, at }  every phone plays the same row from its own list
+Topics   Ran { owner, by, kinds, links, hill = boolean }
+P  best = { slot, kinds = { recipe } }, played = { [recipe] = true }      flags over the gate; 15 stars for each kind once
+Shared   Chain.run(pieces, start) -> { { slot, at, verb, to } }    pure, the same on server and phone; Verbs.of(recipe) -> { verb, act, hears, says }
+Client   Laugh(user, seconds)           the one underneath laughs: every body hops, every bell rings (home, walk)
+```
+Nothing is simulated: a fall is a hinge. One law: a thing topples what is at most four times as high as itself, towers add up. One chain at a time on a home, 5 s of
+rest, none while the hammer is out. Two seconds later all stand up again. Budget 0.5 MB, 24 things in motion near you.
+
+### night: Suction Night (new, after the first evening)
+Depends on big, home, friends, powers, mount, bag, chain (the family of an act). Page and numbers: `home/NIGHT.md`, `home/night.py`.
+```
+Actions  Bell { size 0..3 } 1           the owner, at his own table; 0 = an old one again, 1 = the next, 2 = five further, 3 = until the doll's house
+         Draw { from, to, size } 6      a light from thing to thing, hand (`me`) or ground      Bump { id } 2      Leave {} 1
+Events   Born { bytes }   Turn { bytes }: bundled five times a second to everybody within 260 studs; the phone walks each one along its line in between
+Topics   Won { night, users, first }    Lost { night, wave }    Machine { id, first }
+P  best, set = { [slot] = size }, laughs = { [kind] = n }, toys, beads, mark, day, count
+G  nights = { u1 = { night, wave, seed, began, riders = { userId }, five = the largest things } }      all that somebody far away needs
+Shared   Waves.of(night) -> five waves; Yard: ways round what stands there; Light: the ledger of a night, pure, its sum never changes
+```
+**The night is a copy.** It has its own ledger (12 lights awake + 6 a guest) and never writes into `home` or `big`: things are drawn through `Home.RegisterSizes`, the rider's own
+body through `Big:Play`. Whoever crashes finds the home as it was. At dawn nothing has to be put back. Cheat: waves known ahead; gain: what every friend knows who has
+played this night. Budget 2.5 MB, 700 instances, 40 Muchlings of 8 numbers.
+
+### walk: the one underneath (new, after the first evening)
+Depends on big, home, land, mount, hills (the clock). Page: `home/TOGETHER.md` 2 to 4. He is the piece `h_<user>_0` of the purse `home`, cap 3.
+```
+Actions  Go { land } 0.5                where he shall sleep next      Hum { on } 1: whoever hums along makes him quicker
+Topics   Stood { owner, on }            Left { owner, land }          Lay { owner, land, bed }
+P  bed = site id, patches = nine bits, lent = { [slot] = size }        what gave him its light gets exactly that back, also after leaving
+G  walks = { u1 = { path = "s20>foil1", at, set = { { s, pace } } } }   60 bytes; no position is ever sent
+Server   Bed(land) -> id | nil          On(user) -> { player }
+Shared   Walk.pose(row, now) -> CFrame  pure; his feet come from it too. home draws the ranch there (`RegisterFrame`)
+```
+`mount` gives `Frames(name, fn(now) -> CFrame)`: whoever is on deck lives in the numbers of the ranch and is put into the world last. `land` gives `Lands.BEDS`, four a land.
+**Build in this order, each playable: stands up on the spot; falls asleep here and wakes there; walks.** Budget 1 MB, 600 instances, under 4 ms a frame on the weakest phone.
+
+### village: who moves in, and what visitors wish for (new, after the first evening)
+Depends on home, big, bag, folk. Reads `shared/Shops` (18), `shared/Wishes` (46). Page: `home/TOGETHER.md` 5 to 7.
+```
+Actions  Welcome { who } 1              touch the door: they move in      Wave { who } 1: off they travel      Buy { site, who, size 0..3 } 1
+         Fit { site, wish, size } 1     somebody's light is the one that was missing (goes through big, `hand`)
+Topics   Moved { owner, who }           Fitted { owner, by, wish }
+P  shops = { [who] = { slot, since } }, thanks = { [wish] = true }, birds
+G  streets = { u1 = { [who] = slot } }, wishes = { u1 = { { wish, slot, size, till } } }
+```
+Shop goods are looks, toys, treats and jokes; what is on the shelf depends on how large the house is tonight. Streets are worked out, never saved. Budget 1 MB, 500 instances.
+
 ### hud: the edge of the screen (client only)
 Depends on nothing; everything else asks for it with `ctx:Get("Hud")` in `Start` and lives without it.
 ```
@@ -408,6 +479,7 @@ the hero 8 while playing: 37. The rest of the wardrobe (12 more) may load only w
 | `content/Stuffs` | mount | ring its `ring` column, nests its `bath` word |
 | `content/Powers` | powers | ring its `ring` column, work its `work` column |
 | `content/Memories` (36), `content/Ways` (30) | friends, wild | each system fills in only rows with its own name in `system` |
+| `content/Works` (48), `content/Marks` (36) | work | decor builds the works that are pieces; others only read |
 | `Lines`, `Coats`, `Worlds`, `Dreams`, `Release`, `core/**`, `packages/**`, `scripts/**` | lead | say what you need, with the exact change |
 | `default.project.json` | nobody | `lune run scripts/project` after a new folder or a merge |
 | `world_*` kits | their lanes | land only asks for recipes by name |
@@ -424,6 +496,7 @@ nine skins; (d) the hero at any height (0.25 to 1).
 1. **Loop** (together they prove the game): `big`, `mount`, `ring`; beside them `wild`, `friends`, `hold`, `land`, `hud`.
 2. **First evening:** `bag`, `home`, `powers`, `story`, `tasks`, `leap`.
 3. **First hours:** `hills`, `work`, `nests`, `folk`, `dreams`.
+4. **Home, which the owner wants first after the first evening** (`HOME.md`): `home` (stack, rooms, rows, moods), `chain`, `work` in sizes; then `night`, `walk`, `village`.
 
 Startup order follows from the dependencies: big, bag | land, friends | mount | wild, powers, story, home, leap | ring | hold | work, nests, tasks, folk, hills, dreams.
 
@@ -450,6 +523,11 @@ Startup order follows from the dependencies: big, bag | land, friends | mount | 
 | dreams | three floors from three sleepers | mount (`Put`), hold (`Offer`), big |
 
 ## 6b. Changes since the lanes started (newest first; lane named = please build it)
+
+- 16:50Z **home and building** (`HOME.md`, chosen by the owner as what comes right after the first evening; nobody drops a piece of the first evening for it). New blocks
+  above: `chain` (tools), `night` (dreams), `walk` (hills), `village` (folk); `work` counts in works, not in units an hour (games); `home` gives the doors all of them need
+  first: `Changed`, `Act`, `RegisterSizes`, `RegisterFrame`, `Stack` (home). `big`: `Pour`, `Sizes`, and `hand` in a kind's `Look` (body). `mount`: `Frames` (body).
+  `land`: `Lands.BEDS`, four a land, film's second bed at (530, -530) (land).
 
 - 16:35Z **two numbers from the simulated players** (`NUMBERS.md` 1, 5, 13.14). **nests** (folk): an egg takes 40, 60 or 80 minutes in one land, has exactly
   three wishes, each granted one takes a sixth off and is a memory for lead and egg family; warmth beside a big lead 1, 1, 1.25, 1.5; at home one egg a real day

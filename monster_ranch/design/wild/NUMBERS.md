@@ -55,11 +55,14 @@ A regular player gains 3 to 4 pages a day after hour 20. 288 pages: three months
 
 ## 6. Home
 
-Steps 1 to 10: workplaces 2, 3, 4, 5, 6, 7, 8, 9, 10, 12; workers seen at once the same number; store 2, 3, 4, 5, 6, 7, 8, 9, 10, 12 hours; pieces 40, 60, 80, 110, 140, 170, 200, 230, 260, 300.
-Steps 2 to 4 take raw units, from step 5 on they must be pressed into blocks at home. Cost of a step: (2) 20 of one stuff, 300 stars; (3) 30 of two, 900; (4) 40 of three, 2,000; (5) 50 of four, 4,000; (6) 65 of five, 7,000; (7) 80 of six, 11,000; (8) 100 of seven, 16,000; (9) 125 of eight, 24,000; (10) 170 of nine, 36,000.
+(Changed 16:50Z after the four home designs; `HOME.md` says why.)
+Steps 1 to 10: workplaces that *work* 2, 3, 4, 5, 6, 7, 8, 9, 10, 12 (as many as one likes may stand); crates hold 2, 3, 4, 5, 6, 7, 8, 9, 10, 12 hours; pieces 40, 60, 80, 110, 140, 170, 200, 230, 260, 300.
+Steps 2 to 4 take raw units, 5 to 10 stones, one stone is three units pressed at home. (2) 20 of one stuff, 300 stars; (3) 30 of two, 900; (4) 40 of three, 2,000; (5) 67 stones of four stuffs, 4,000; (6) 109 of five, 7,000; (7) 160 of six, 11,000; (8) 234 of seven, 16,000; (9) 334 of eight, 24,000; (10) 510 of nine, 36,000.
 Meant to be reached at: 25 min, 1.2 h, 2.5 h, 5 h, 9 h, 15 h, 24 h, 40 h, 65 h.
-Home Big = families that live here (+1 each, 36 at most) + 2 a step: 56 at the end, so *who is big at home* stays a question. A thing or a sleeping monster at home costs 0, 1, 3 or 8 of it.
-Work: a monster at a workplace makes 1 (kitten), 2 (horse), 5 (house), 12 (hill) units an hour... its size costs home Big, so *who should be big at home while I am away?* is the evening question. Online and offline the same speed, until the store is full. Copier doubles its neighbour, dynamo makes two neighbours half again as quick, rain halves the garden's time. Chains: garden to oven to treats; fetching to press to nests and blocks; fetching to dye tub to dyes.
+**Lights of the home** = families that live here (+1 each, 36 at most) + 2 a step: 56 at the end. Things, workers and the giant all cost 0, 1, 3 or 8 of it; the giant looks at 1, stands at 3, walks at 8. At most three things as large as hills. A thing may drink from the owner's or an invited friend's hand for 90 seconds.
+**Work:** one place makes one work, each time: 20 minutes as a kitten, 40 as a horse, 3 hours as a house, 8 as a hill, and takes 1, 3, 8, 20 armfuls from the crates. Crates fill 1, 2, 5, 12 an hour. Up to four notes (played together, favourite snack, friend beside it, the right weather), each a quarter quicker. Then the work waits; nothing spoils.
+**Building:** a copy costs 40 stars and 2 stuff, a toy its own price, a brick 5 stars; bricks are free at horse size. A tower at most 12 things or 300 studs, 24 rooms, undo 20 steps. 45 stars for each new kind of thing that finds its place, 15 for each new kind in a chain, once.
+**Suction Night:** 12 lights awake and 6 more a guest, lent up to 8 by the giant to a home that has fewer; 75 stars a wave, half from the fourth night of a real day on.
 Visitors: every 6 hours of real time 1 to 3 come, chosen by what stands there (stuffs, sizes, ponds, sounds). They try one thing and leave a gift; what they liked three times makes them stay.
 
 ## 7. Dreams

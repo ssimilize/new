@@ -29,7 +29,7 @@ Three things make a monster, and a child can see all three on its body:
 - **You and your monster are one.** You ride it. Kitten: you shrink too and ride it through grass as tall as trees. Horse: fastest on the ground. House: strong, roofs at eye level, friends sit behind you. Hill: you stand on its head, wade through lakes and see six lands.
 - **Touch a thing and slide.** Up: lights fly out of you into it and it grows. Down: it shrinks and its lights fly to you. Works on mushrooms, boulders, teacups, bridges, houses, sleeping monsters, your own ones. Things have the same four sizes. What can be changed has a soft golden rim. Awake monsters say no: you have to shake it out of them (section 4).
 - **Nothing is made or lost.** Borrowed lights fly home after 90 seconds. So Big is never farmed, never sold, never lost. It is a thing to be clever with, not a number to grow. But for those 90 seconds it is yours (up to 8 more than your own): shrink two houses and a mushroom of the village, and your kitten is a hill already in the first hour, for one and a half minutes of thunder.
-- Nobody can change a thing that somebody else stands on or has just changed, and nothing at another player's home without being invited.
+- Nobody can change a thing that somebody else stands on or has just changed, and nothing at another player's home without being invited. *One exception, and it can only do good:* when a visitor there wishes for a thing in a size, any passer-by may lend the missing light for ninety seconds.
 - **Your own pool grows through the story and then never again: 1 at the start, 3 with your first new friend (before minute two), then 1 more from the Hill of each land: 12. Twelve is a hill, a house and a horse**: one of each for your team of three. A player in year three has the same twelve as one who has just finished the story.
 - *What a monster is now* is your choice. ***What it can hold* is its story:** every first time you two do something together is a memory with a picture in its album (first bridge, first race, first dream, first Hill, favourite snack; 36 kinds). 3 memories: it can be a horse. 8: a house. 20: a hill. A wild one can at once hold the size it had when you met it. Doing the same thing again counts nothing, so growing up is always something new.
 - The pool also keeps phones alive: nobody can bring more than one hill.
@@ -88,12 +88,14 @@ Nothing costs money, nothing is a gamble; each shows its condition as a picture 
 
 ## 6. Home
 
-- Your ranch lies on a small green hill. At the end of the first evening the hill opens one eye. **You live on the back of a giant.** Later it gets up and carries your ranch to another land, with you on it.
-- Build with what you pocketed out there, and with 121 finished pieces, in four sizes: sleep in a shoe, swim in a teacup, slide down a spoon. **Every friend who moves in brings 1 Big for the home**, so more friends mean bigger things.
-- **Work is shown, not assigned.** Ride your monster to a workplace, do it once, and it goes on doing it. Twelve workplaces, one for each power: garden (bloom), rain (slow cloud), oven (comet), dynamo (bolt), press (slam), collector (black hole), mill (updraft), dye tub (bubble), fetching (lasso), post (float), copier (copy), call tower (echo). Size is pace: a kitten makes one fine thing, a hill a cartload. Chains have three steps at most. It goes on while you are away until the store is full. Nothing spoils, nobody goes hungry, nobody is sad because you were away.
-- What work is for: treats (trust, lures, favourite snacks), nests of the nine stuffs, dream pillows, ranch toys (trampolines, slides, race gates, stage), dyes for you and your monsters, gifts and server projects.
-- Visitors come to look at what you built, try it out and move in if they liked it three times. Other players can walk in, play with everything, tuck your monsters in and leave one light burning.
-- Under the doorstep lies a village for kittens. Four floors here too.
+**One page for everything here: `HOME.md`** (the owner picked home and building as what comes right after the first evening).
+
+- Your ranch lies on a small green hill. At the end of the first evening the hill opens one eye. **You live on the back of a giant.** One light and it looks at you, three and it stands up, eight and it carries your ranch, with you and your friends on it, along the seams into another land.
+- **Home is a second handful of light with four thirsty mouths:** your things, your workers, the giant below, and Suction Night. Every friend who moves in brings one light, every step two. Whatever is big tonight does something it cannot do small.
+- **Things:** what you pocketed out there and 121 finished pieces, in four sizes: sleep in a shoe, swim in a teacup, slide down a spoon. Stack them three hills high, go inside, sew houses together, put a house into a house into a house. Lay them in a row and tickle the first: the last one makes the giant laugh.
+- **Workers:** twelve workplaces. You show a monster its work once by riding it there and doing it together; then it does it without you, also while you are away. **How big it is decides *what* comes out:** a kitten bakes a biscuit no legend can resist, a hill bakes a cake with doors, and in the morning you live in it. Forty-eight works. Nothing spoils, nobody goes hungry, nobody is sad because you were away.
+- **Suction Night:** ring the dinner bell and the Baron's Muchlings come up the hill with vacuum cleaners. A thing that was just funny is out of breath, its light is not: pull it out and pour it where the next ones come.
+- **Others:** visitors come because of what stands there and wish for something that fits; shopkeepers move into your houses, and what they sell depends on how big the house is tonight; friends raise a roof with light from their own hands. Under the doorstep lies a village for kittens: four floors here too.
 
 ## 7. Dreams: dungeons that never run out
 
