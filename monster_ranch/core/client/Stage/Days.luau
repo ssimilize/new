@@ -545,6 +545,7 @@ return function(Make: { [string]: any }, Tries: { [string]: { any } })
 		for index, at in ({ { 0, 0.16 }, { 0, 0.15, 0.42 }, { 0, 0.11, 0.22, 0.42, 0.53 } })[count] do
 			table.insert(layers, {
 				sample = "tap",
+				attack = 0.004,
 				gain = 0.9 - 0.08 * (index % 2),
 				pitch = 1.1 + 0.05 * take + 0.12 * (index % 2),
 				delay = at,
