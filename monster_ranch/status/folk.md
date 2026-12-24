@@ -28,3 +28,4 @@ Systems: `nests`, `folk`, `village`, `stowaway`. Newest last. A session that tak
   Bubble after a pull at the sack with the wrong size; nests/client, a tap on the warm egg on the back (the spec now says which button lies there).
   Waits for ring: a law for folk with a brain (message #2347, ring/server/init.luau:883), else a cup against folk has no rule.
   To send to the lead when seen: pictures of Baron, row of fires, egg on her back.
+- 2026-12-24T22:38:31Z doing: folk: wishes, lent lights, rule of the week with patches and belt committed; no spec or picture of them has run (power); line of 11 waits for the lead's word
