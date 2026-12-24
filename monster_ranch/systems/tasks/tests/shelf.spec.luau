@@ -22,6 +22,17 @@ return function(t)
 			end
 		end)
 
+		it("has none of them in the dog", function()
+			local Dog = t.Shared("Land", "Dog")
+			for _, row in Config.PLACES.toon do
+				local n = 0
+				for a = 0, 5.5, 0.5 do
+					n += if Dog.top(row.x + math.sin(a) * 13, row.z + math.cos(a) * 13) then 1 else 0
+				end
+				expect({ row.id, n }).toEqual({ row.id, 0 })
+			end
+		end)
+
 		it("pays a place once a game day, and lets the next one happen after its rest", function()
 			local w = World.new()
 			local p = w:Join(3)

@@ -12,7 +12,7 @@ return {
 		local Shape = make.Shape
 		local hill = Shape.ball(Vector3.new(13, 9, 11), 2, 2.4):Paint(LEAF):Move(0, 0.4, 0)
 		hill:Split(function(_, y)
-			return y - 0.6
+			return 0.9 - y
 		end, EARTH)
 		hill:Flat(0)
 		local pieces = make.Craft.toon(hill, { unit = 8, line = 0.24, strokes = 1, shade = 0.24 })

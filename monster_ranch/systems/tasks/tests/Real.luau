@@ -9,6 +9,8 @@
 		r:Stars() -> n                   r:Follow(task)    does the next thing its hint says; true once it is solved
 	In a scene, give the seconds a player would need between two of them (s:Step), in a spec c:Advance.
 ]]
+local Solid = require("./Solid")
+
 local Real = {}
 Real.__index = Real
 
@@ -24,6 +26,7 @@ end
 
 function Real.new(h: any, c: any, p: any, lights: number?): any
 	local self = setmetatable({ h = h, c = c, p = p }, Real) :: any
+	Solid.on(c)
 	self.Big, self.Mount = h:System("Big"), h:System("Mount")
 	self.Tasks, self.Land = h:System("Tasks"), h:System("Land")
 	for _, why in { "friend", "toon", "jelly", "clay", "plush", "foil" } do

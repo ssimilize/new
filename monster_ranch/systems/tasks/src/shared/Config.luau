@@ -302,8 +302,8 @@ return {
 			{
 				id = "snore",
 				kind = "bedtime",
-				x = 276,
-				z = -18,
+				x = 300,
+				z = 30,
 				beds = { { 410, 70 }, { 340, -200 }, { 310, 220 } },
 			},
 			{ id = "bale_cork", kind = "plug", problem = "steam", x = 300, z = 372 },
@@ -344,7 +344,7 @@ return {
 			},
 			{ id = "mouse_house", kind = "keyhole", x = -204, z = -326, turn = 3.6 },
 			{ id = "street_look", kind = "lookout", x = -418, z = -376, turn = 0.9 },
-			{ id = "under_the_dog", kind = "hole", x = -172, z = 60 },
+			{ id = "under_the_dog", kind = "hole", x = -153, z = 33, turn = 1.65 },
 			{ id = "drain", kind = "hole", x = -300, z = -262 },
 			{
 				id = "round_dog",
