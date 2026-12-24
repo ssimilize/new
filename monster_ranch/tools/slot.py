@@ -89,11 +89,16 @@ class Place:
         os.makedirs(os.path.join(HOME, "use"), exist_ok=True)
         self.path = os.path.join(HOME, "use", name)
         self.note = open(self.path, "w")
+        self.told, self.when = "", 0
         self.tell(0, 0, True)
 
     def tell(self, peak, now, waits=False):
+        note = f"{min(self.needs, 99):5.2f} {min(peak, 99):5.2f} {min(now, 99):5.2f} {int(waits)}\n"
+        if note == self.told and time.time() - self.when < YOUNG / 2:
+            return
+        self.told, self.when = note, time.time()
         self.note.seek(0)
-        self.note.write(f"{min(self.needs, 99):5.2f} {min(peak, 99):5.2f} {min(now, 99):5.2f} {int(waits)}\n")
+        self.note.write(note)
         self.note.flush()
 
     def close(self):
@@ -181,19 +186,19 @@ def _queue_up(kind):
 
 
 def _before(path):
-    """How many wait before me; the files of the dead go here too."""
+    """How many wait before me. Everybody looks only at the one right before him and takes his file away when he is dead: so the line stays
+    clean, and eighty who wait do not each try all eighty files (24 Dec 2026: that cost two cores, and the virus scanner as much again)."""
     line, me = os.path.split(path)
-    n = 0
-    for name in sorted(os.listdir(line)):
-        if name == me:
-            break
+    names = sorted(name for name in os.listdir(line) if name < me)
+    while names:
         try:
-            os.remove(os.path.join(line, name))
+            os.remove(os.path.join(line, names[-1]))
         except FileNotFoundError:
             pass
         except OSError:
-            n += 1
-    return n
+            break  # held open: he lives
+        names.pop()
+    return len(names)
 
 
 def take(kind, say=True, needs=None):
@@ -218,7 +223,7 @@ def take(kind, say=True, needs=None):
                 told += 1
                 why = f"for {needs or NEEDS[kind]:.1f} GB of memory, it is my turn" if mine else f"for {kind}, {before} before me"
                 print(f"slot: waiting {why} ({room()})", file=sys.stderr, flush=True)
-            time.sleep(0.5 if before < KINDS[kind] else min(5, 0.5 * before))
+            time.sleep(1 if mine else 0.5 if before < KINDS[kind] else min(15, 0.5 * before))
     finally:
         if mine:
             mine.close()

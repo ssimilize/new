@@ -152,7 +152,7 @@ Events   Herd buffer                    10 a second to each player: all within 2
          Gone { ids }
 Topics   Came { key, line, way }        Left { key, why }
 P  marks = { { way, land, x, z, at } }  at most three: what you left out there and what comes of it, on any server
-Reads `Calendar.guests(week, land)`: one herd each of the two families visiting this land this week, in its stuff, five places in turn. `Get(key).guest = true`. Nobody else is
+Reads `Calendar.guests(day, land)` (17:30Z: two or three new ones every morning, each stays seven days): one herd each of those who are visiting this land today, in its stuff, five places in turn. `Get(key).guest = true`. Nobody else is
 of a stuff that is not of this land, except by a way.
 Server   Mark(player, way, x, z) -> boolean      Marks(player) -> { mark }
          Get(key) -> { key, id, line, stuff, coat, size, x, z, r, mood, land, way = false | id, only = false | user } | nil
@@ -180,7 +180,8 @@ Topics   Began { fight, kind }          Over player { fight, kind, won, draw, fi
                                         over this one today (Wild:Meet, asked here, once): only then it pays and trusts; draw = both laughed: nobody has lost
 G  fights = { f1 = { id, kind, x, z, beat, at, ends, patient, hidden, over = false | "won" | "lost" | "draw" | "left",
               foe = { key, line, stuff, coat, name, body, turn, max, stars, need, act, team, cup, user, glows, use },
-              sides = { u1 = { user, key, line, stuff, coat, body, stars, charge, may, can, stay, answered, act, team } } } }
+              sides = { u1 = { user, key, line, stuff, coat, body, stars, charge, may, can, stay, answered, act, stands,
+                                                                                        team = { { id, line, stuff, coat, stars, charge, may, can } } } } } }
               at = when it changes, ends = the clash, foe.turn = the beat its body is for; may, can (with the power) = sets of bodies as bits; stay = its body if she
               says nothing; patient = the beat waits up to 1 s for her tap (her first ten fights); glows = its power comes with the next beat, use = with this one
    asks = { u<user> = { user, cup, till } }: who has been asked for a duel

@@ -116,6 +116,7 @@ A power adds 3.4 to 6.0 points of win chance to its team, a stuff 1.9 to 5.7. So
 
 **Powers in the wild:** kittens never. Horses and houses from the third land on use their family's power once, always announced one beat before (they glow): that is how one learns what a power does, by getting it. **Old hills** use it once in every body, change their habit with every body, and in the last lands pop twice: the first one is a feint.
 **Losing** costs nothing: it hops about, happy, and can be asked again at once.
+**The heart on the ladder** (`NUMBERS.md` 15.4): in the wild one of your own silhouettes wears a small heart, the way this family loves to be beaten. Every hit in that body is a heart (three at most) and trust. It costs nobody anything, it only pays whoever thinks a beat ahead.
 
 **Champions** (three a land, rules like people: hidden, opened on the beat, 2.4 s):
 1. *The pupil:* one habit for the whole team, no hops, power as soon as it is ready. You learn to read somebody who does not show it.
