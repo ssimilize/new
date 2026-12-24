@@ -29,6 +29,12 @@ return {
 		local typed = Live.Value(nil :: string?)
 		local save = ctx:Use("profile.Friends")
 
+		-- Whose page it is, without being told when it turns.
+		local function now(): string
+			return Live.Untrack(function()
+				return shown()
+			end)
+		end
 		local function monster(): any
 			local all = (save() or {}).monsters or {}
 			return all[shown()]
@@ -58,11 +64,11 @@ return {
 		end
 		local function turn(by: number)
 			local list = Friends:List()
-			local at = table.find(list, Live.Untrack(shown)) or 1
+			local at = table.find(list, now()) or 1
 			shown(list[(at - 1 + by) % #list + 1])
 		end
 		local function team(first: boolean)
-			local id = Live.Untrack(shown)
+			local id = now()
 			local list = { id }
 			for _, other in Friends:Team() do
 				if other ~= id and #list < 3 then
@@ -139,7 +145,7 @@ return {
 						end
 						local land = string.match(tostring(how), "^(%S+)")
 						local world = Worlds.ById[land] or Worlds.ById.toon
-						local photo = Photos.Of(row.id, Live.Untrack(shown))
+						local photo = Photos.Of(row.id, now())
 						return Make("Frame", {
 							Name = "Patch",
 							Size = UDim2.new(1, -4, 1, -4),
@@ -212,7 +218,7 @@ return {
 						end,
 						Done = function(text)
 							typed(nil)
-							local id = Live.Untrack(shown)
+							local id = now()
 							local one = Friends:Get(id)
 							if one and text ~= one.name then
 								task.spawn(function()

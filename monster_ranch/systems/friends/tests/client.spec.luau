@@ -52,7 +52,7 @@ return function(t)
 			c:Open("Friends.Album", { id = "m2" })
 			c:Advance(1)
 			expect(c:Problems()).toEqual({})
-			local page = c:Screen("Friends.Album").Root
+			local page = c:Screen("Friends.Album")
 			local function part(name)
 				return page:FindFirstChild(name, true)
 			end
@@ -82,7 +82,7 @@ return function(t)
 			local _, _, _, c = world({ "big", "hud", "friends" })
 			c:Open("Friends.Book", { land = "clay" })
 			c:Advance(1)
-			local page = c:Screen("Friends.Book").Root
+			local page = c:Screen("Friends.Book")
 			local Lines, Lands = t.Content("Lines"), t.Content("Lands")
 			for _, land in Lands.List do
 				c:Click(page:FindFirstChild("Land_" .. land.id, true))
