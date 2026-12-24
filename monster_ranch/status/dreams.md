@@ -1,8 +1,10 @@
-# Lane dreams: dungeons made of your own three monsters
+# Dreams (lane `dreams`, session 7b3dcda4)
 
-- **Page:** `systems/dreams/README.md` (floor = sentence of three rooms, twelve questions, lights 12/8/4/3/1, twelve troubles, twelve wishes, "Decided here").
-- **Works, headless:** generator and solver (`solver.spec`: over a thousand seeds, each floor can be done with the team it was made for), server from bed to waking (`server.spec`, 7), plan (`plan.spec`, 5), and a bot that rides every room with the true movement of `mount` (`ride.spec`, 13).
-- **Written, not seen moving yet:** client `World/Floor` (the world is dreamt before your feet), `Live`, `Sleeper` (your own monster is the sky), `Moves` (the troubles as movement).
-- **Not there yet:** client `init` (entrance, call buttons, doors, morning), text, wishes' things, 22 of 24 places, play in Studio, films. Nobody has played a dream.
-- **Waits for:** lane body: `Mount:World(world)`, `Mount:Fling`, `world.wind`, `Config.BOUNCE["dream/cushion"]` (msg 1061 and the next); lane hud: a place "dream" for the three sleepers.
-- **Quick check without the queue:** `lune run labs/dreams/quick solver plan ride` (2 s); jumps of all bodies: `lune run labs/dreams/leap`.
+- Works, proven by pure specs: generator and solver (1,500 floors), 12 rooms x 12 troubles ridden by a bot with the real riding (36 tests, `lune run labs/dreams/quick solver plan ride`).
+- Works, proven by the server spec before the last changes: bed to waking, doors, lights, calls, storm, a friend. New since: slam, garden, memories (`shared/Past`), bed place.
+- Written, NOT yet run: the whole client (`client/init`, Bed, Calls, Lids, Trouble, Wish, Memory). Its spec `tests/client.spec` waits in the queue.
+- NOT done: nothing seen moving, nothing played in Studio, no film. Pictures `dreams/rooms` and `dreams/dream` wait in the queue.
+- All 24 places are rows of existing pieces; none has been looked at except Lost Halls (first take: too yellow, lamps hang on cords).
+- Waits for others: riding lets thumb, Walk and eye alone while busy = "dream" (#1095); hud places `dream`, `wake` and Quiet("dream") (#1117).
+- Lead told (#1118): body kind `d`, events Act and Morning, floors at y 60, idea of equal lights. `CONTRACTS.md` is changed but not committed: others have open lines in it.
+- Next: green client spec, look at pictures, Studio with lease, two dreams filmed.
