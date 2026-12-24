@@ -2,7 +2,7 @@
 
 1. Done: the cloth kit in nine stuffs, ladder, lights, team, prompt, marks, toasts, ring place, map (M / cross right) with book, photo and settings beside it; felt monsters with glass eyes.
 2. Done: photo mode (`Hud.Photo`, cue `Hud.Photo { land, size }`), settings (`Hud.Settings`), large text, keys and pad, left hand. 18 specs green, 568x320 to 1024x768 seen in pictures.
-3. Seen in Studio once (24 Dec, Play, Release "wild"): kit, team, map, settings in English and Spanish, photo mode with Roblox's own camera. Not seen there: ladder, prompt and marks (no ground: Land.Start failed), pad, large text (read-only in Play), and what was mended after it: veil in photo mode, whole print, words painted first.
+3. Seen in Studio once (24 Dec, Play, Release "wild"): kit, team, map, settings in English and Spanish, photo mode with Roblox's own camera. Lane body played with the ladder in Studio the same day: it shows the size. Not seen there: prompt and marks (no ground: Land.Start failed, mended since), pad, large text (read-only in Play), and what was mended after it: veil in photo mode, whole print, words painted first.
 4. All packed families have felt outlines with eyes; mudpuff waits for lane pets-last. A new family: `python labs/hud/outlines.py <line>`, then look with `python labs/hud/dry.py felt --size 1280x960 --strip 0`. NOT done: the second look in Studio (line 3).
 5. Wished from others: `systems/settings` without its blue "More" button in the wild game (lead); committed `big` with the ladder (body).
 6. Quick pictures without the queue: `python labs/hud/dry.py <scene> --size 568x320` (kit parts hud_play map settings photo large felt); specs: `--test`.
