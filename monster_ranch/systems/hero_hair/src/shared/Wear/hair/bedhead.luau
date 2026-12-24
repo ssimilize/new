@@ -2,6 +2,7 @@
 -- Brown, short and never combed: a mop that falls apart from the whorl, with one tuft that will not lie down.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Tone = require(Build.Tone)
@@ -26,9 +27,24 @@ return {
 	set = "tinyterror",
 	tier = 1,
 	channels = { "hair", "tip" },
+	-- Still half asleep, as long as nobody is flying.
+	live = require(Live.Dust)({
+		spot = "dream",
+		sprite = "z",
+		colour = { 0xFFFFFF, 0xC4CCFF },
+		rate = 0.28,
+		fast = 0,
+		awake = 0,
+		size = 0.34,
+		gravity = -0.5,
+		turn = 20,
+		life = { 1.6, 2.4 },
+	}),
 	line = { front = 0.78, side = 0.16, shade = 0.1 },
 	cap = { back = -0.5, lift = 0.12, cell = 0.24, ring = 200 },
 	back = function(w, hair)
+		w:Spot("dream", "neck", w.M.head + V(0.7, 1.5, 0.1))
+		w:Spot("dream", "neck", w.M.head + V(0.86, 1.3, 0.2))
 		local lock = start(w, hair)
 		local head = w.M.head
 		local cuts, tips = {}, {}
@@ -75,7 +91,9 @@ return {
 				size = one[5],
 				lift = 0.24,
 				root = 46,
-				bones = 0,
+				bones = 1,
+				hold = 0.42,
+				stiff = 0.8,
 				rings = 7,
 			})
 		end
@@ -102,7 +120,7 @@ return {
 			Mane.flick(
 				lock,
 				w,
-				{ turn = 80 * s, high = -6, reach = 0.26, up = 0.02, size = 0.74, lift = 0.2, bones = 0 }
+				{ turn = 80 * s, high = -6, reach = 0.26, up = 0.02, size = 0.74, lift = 0.2, bones = 1 }
 			)
 		end
 		Fan.put(w, hair, {

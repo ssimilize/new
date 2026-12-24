@@ -121,18 +121,27 @@ function Build.make(w: any, o: any): any
 
 	-- The outermost place of a field on a ray from the middle.
 	local function reachOf(field: any, x: number, y: number, z: number): number
-		local r = 2.6
+		local r, inner, outer = 2.6, 0.2, 2.6
 		for _ = 1, 40 do
 			local d = field(x * r, y * r, z * r)
 			if abs(d) < 0.0015 then
 				break
 			end
+			if d > 0 then
+				outer = r
+			else
+				inner = r
+			end
 			r -= d * 0.85
+			-- A field steeper than a distance throws it past the place, further every time: then halve.
+			if inner > 0.2 and (r <= inner or r >= outer) then
+				r = (inner + outer) / 2
+			end
 			if r < 0.2 then
 				return 0.2
 			end
 		end
-		return r
+		return math.min(r, 2.6)
 	end
 
 	local wall = o.wall

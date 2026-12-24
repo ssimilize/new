@@ -28,11 +28,13 @@
 			crown = true                 closed at the parting (for the back; a fringe slips under there)
 			fall = 1                     below the ears it hangs straight down, so wide (times the head) instead of following the neck
 			lining = true                its inside is seen too: for hair that hangs free
+			swing = { from, many, ... } (Hem)      its edge comes after her in the wind; a fringe does so by itself; true = like a fringe, false = never
 			bind, ink, dip = { colour, high, teeth }      ends dipped into another colour, `high` studs up
 		}) -> line(turn) -> height
 ]]
 
 local Flow = require(script.Parent.Flow)
+local Hem = require(script.Parent.Hem)
 local Shell = require(script.Parent.Shell)
 
 local Fan = {}
@@ -151,7 +153,9 @@ function Fan.put(w: any, hair: any, o: any): any
 				* (1 - soft((u - 0.25) / 0.6))
 			local over = step * (v - 0.35) * max(1 - 1.7 * u, 0)
 			local out = lift * (0.72 + 0.28 * sin(math.pi * min(1, u * 1.5 + 0.1))) + bulge + over
-			local r = skin + out * share * held - 0.04 * (1 - held) + Shell.DOME * max(y, 0) ^ 2
+			-- A crown is as high at its ends as in its middle, so that the lid meets it.
+			local on = if o.crown then held + (1 - held) * soft((u - 0.55) / 0.3) else held
+			local r = skin + out * share * on - 0.04 * (1 - on) + Shell.DOME * max(y, 0) ^ 2
 			local id = shape:Vertex(HEAD.X + x * r, HEAD.Y + y * r, HEAD.Z + z * r)
 			pp[id], qq[id], hh[id] = p, q, if share > 0.3 then 1 else 0
 			index += 1
@@ -246,23 +250,37 @@ function Fan.put(w: any, hair: any, o: any): any
 		end
 	end
 	if o.crown and part[2] > 80 then
-		-- A lid under the crown, so that no gap opens between this and what comes from the other side.
-		local sides = if far then 5 else 8
-		local function lid(turn: number, size: number, less: number): number
-			local x, z = sin(rad(turn)) * size, -cos(rad(turn)) * size
-			local y = sqrt(1 - size * size)
+		-- The crown goes on over the parting and dives under what comes from the other side: no gap opens there, and the
+		-- outline on top of the head runs through.
+		local function lid(turn: number, el: number, less: number): number
+			local x, y, z = sin(rad(turn)) * cos(rad(el)), sin(rad(el)), -cos(rad(turn)) * cos(rad(el))
 			local r = reach(x, y, z) + lift * 0.72 + Shell.DOME * y * y - less
 			local id = shape:Vertex(HEAD.X + x * r, HEAD.Y + y * r, HEAD.Z + z * r)
 			pp[id], qq[id], hh[id] = 1, 0.5, 1
 			return id
 		end
-		local middle, tone = lid(0, 0, 0.004), paint(0.5, 1)
-		local ring = {}
-		for i = 0, sides - 1 do
-			ring[i + 1] = lid(i * 360 / sides, 0.19, 0.03)
+		local from = part[1] + (last - part[1]) * (1 - close)
+		local to = part[1] + 360 + (first - part[1]) * (1 - close)
+		local sides, tone = if far then 3 else 6, paint(0.5, 1)
+		local steps = if far then { { 74, 0.05 } } else { { 79, 0 }, { 69, 0.05 }, { 58, 0.24 } }
+		local rowsOf = {}
+		for k, one in steps do
+			local own = {}
+			for i = 0, sides do
+				own[i + 1] = lid(from + (to - from) * i / sides, one[1], one[2])
+			end
+			rowsOf[k] = own
+		end
+		local middle = lid(0, 90, 0)
+		for i = 1, count - 1 do -- the last two degrees up to the whorl
+			shape:Triangle(middle, starts[i + 1] + many - 1, starts[i] + many - 1, tone, -1, owner)
 		end
 		for i = 1, sides do
-			shape:Triangle(middle, ring[i], ring[i % sides + 1], tone, -1, owner)
+			shape:Triangle(middle, rowsOf[1][i + 1], rowsOf[1][i], tone, -1, owner)
+			for k = 2, #steps do
+				local up, down = rowsOf[k - 1], rowsOf[k]
+				shape:Quad(down[i], up[i], up[i + 1], down[i + 1], tone, -1, owner)
+			end
 		end
 	end
 	shape:Touch()
@@ -351,6 +369,33 @@ function Fan.put(w: any, hair: any, o: any): any
 		end
 	end
 
+	local function low(turn: number): number
+		for j = 1, n do
+			if turn <= cuts[j + 1][1] or j == n then
+				local v = math.clamp((turn - cuts[j][1]) / (cuts[j + 1][1] - cuts[j][1]), 0, 1)
+				local _, high = edge(j, v)
+				return high
+			end
+		end
+		return cuts[1][2]
+	end
+	-- A fringe gives a little by itself; the rest when the style says so.
+	local bind = o.bind
+	local swings = o.swing
+	if swings == nil then
+		swings = abs(part[1]) < 90 and not o.crown
+	end
+	if swings and not bind then
+		local swing = if swings == true then {} else table.clone(swings)
+		swing[1], swing[2], swing.low = first, last, swing.low or low
+		if swings == true then
+			swing.from, swing.many, swing.most = 0.66, math.clamp(floor((last - first) / 42), 2, 4), 34
+			swing.stiff, swing.wind, swing.heavy = 0.68, 0.55, 0.2
+		end
+		swing.out = swing.out or lift
+		bind = Hem.new(w, swing)
+	end
+
 	local rim = if o.rim == nil then 0.028 else o.rim
 	if painted and rim then
 		table.insert(shape.rules, {
@@ -369,7 +414,7 @@ function Fan.put(w: any, hair: any, o: any): any
 	w:Put(shape, {
 		name = o.name or "fringe",
 		finish = o.finish or hair.finish,
-		bind = o.bind or "neck",
+		bind = bind or "neck",
 		home = "neck",
 		line = o.ink,
 		thin = false, -- the kit's saving would take the points
@@ -404,21 +449,11 @@ function Fan.put(w: any, hair: any, o: any): any
 		w:Put(inner, {
 			name = "lining",
 			finish = o.finish or hair.finish,
-			bind = o.bind or "neck",
+			bind = bind or "neck",
 			home = "neck",
 			line = false,
 			tones = false,
 		})
-	end
-	local function low(turn: number): number
-		for j = 1, n do
-			if turn <= cuts[j + 1][1] or j == n then
-				local v = math.clamp((turn - cuts[j][1]) / (cuts[j + 1][1] - cuts[j][1]), 0, 1)
-				local _, high = edge(j, v)
-				return high
-			end
-		end
-		return cuts[1][2]
 	end
 	if o.throw ~= false then
 		Shell.shadow(w, low, o.throw or 0.07)

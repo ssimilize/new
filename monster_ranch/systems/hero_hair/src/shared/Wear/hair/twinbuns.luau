@@ -59,7 +59,7 @@ return {
 		for s = -1, 1, 2 do
 			local at = V(0.96 * s, 1.1, 0.42)
 			local r = 0.62
-			local ball = Small.ball(w, r, c.hair, { sides = 16, rows = 10 })
+			local ball = Small.ball(w, r, c.hair, { sides = 24, rows = 15 })
 			-- Rolled: a spiral that winds up from the head, a crescent of shade, a stroke of light.
 			local line, dark = hair.line, Tone.mix(w, OWN, c.hair, 0xA0148C, 0.36)
 			local function light(x: number, y: number, z: number): number

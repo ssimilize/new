@@ -2,6 +2,7 @@
 -- Pale gold, parted in the middle, in long soft waves down to the hip.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Tone = require(Build.Tone)
@@ -14,9 +15,9 @@ local function start(w: any, hair: any): any
 		glint = w.Colour.mix(w.colours.hair, 0xFFFFFF, 0.55),
 		line = Tone.line(w, OWN, w.colours.hair, 0x9A5A1E, 0.62),
 		dusk = 0xDC9A44,
-		much = 0.34,
+		much = 0.28,
 		deep = function(before)
-			return Tone.mix(w, OWN, before, 0xD08A34, 0.46)
+			return Tone.mix(w, OWN, before, 0xD08A34, 0.32)
 		end,
 		lines = 2,
 		calm = 0.06,
@@ -30,9 +31,29 @@ return {
 	set = "sixwings",
 	tier = 2,
 	channels = { "hair", "tip" },
+	-- Gold dust off the tips.
+	live = require(Live.Dust)({
+		spot = "gold",
+		sprite = "star",
+		colour = { 0xFFFFFF, 0xFFD968 },
+		rate = 0.35,
+		fast = 7,
+		awake = 18,
+		size = 0.22,
+		gravity = 0.35,
+		turn = 80,
+		life = { 1, 1.9 },
+		felt = { "star", "gift", "love" },
+		throw = 8,
+	}),
 	line = { front = 0.78, side = 0.12, shade = 0.1 },
 	cap = { back = -0.5, lift = 0.12, cell = 0.22, ring = 200 },
 	back = function(w, hair)
+		-- Where it comes loose: all along the lower edge.
+		for i = 0, 6 do
+			local a = math.rad(96 + i * 28.0)
+			w:Spot("gold", "neck", w.M.head + V(math.sin(a) * 1.5, -2.0, -math.cos(a) * 1.5 + 0.1))
+		end
 		local lock = start(w, hair)
 		local function fall(name: string, turn: number, low: number, size: number, o: any)
 			lock(
@@ -42,48 +63,70 @@ return {
 					turn = turn,
 					low = low,
 					lift = o.lift,
-					spread = 1.46,
+					spread = o.spread,
+					belly = o.belly,
+					out = o.out,
 					back = 0.2 + (o.back or 0),
-					waves = 2.6,
+					waves = 3.1,
 					much = o.much or 0.13,
 					phase = o.phase,
 					swell = o.swell,
-					steps = 18,
-					flick = 0.1,
+					steps = 22,
+					flick = 0.14,
 				}),
 				{
-					bones = 3,
+					bones = o.bones or 3,
 					hold = 0.42,
 					stiff = 0.32,
 					damp = 0.5,
 					heavy = 0.5,
 					wind = 0.9,
-					rings = o.rings or 21,
+					rings = o.rings or 23,
 					dark = o.dark,
 					fine = o.fine,
 					thick = 0.32,
 				}
 			)
 		end
-		for _, t in { 114, 158, 202, 246 } do
-			fall("under", t, -2.3, 0.96, {
-				lift = 0,
-				back = -0.34,
-				much = 0.08,
-				swell = 0.3,
-				dark = 1,
-				fine = 0,
-				phase = 0.5,
-				rings = 12,
-			})
+		-- As on the sheet: one full wavy mass, the same on both sides, that swells at the shoulders. The outer locks reach the
+		-- hip, those in the middle end above her sash, so that its bow is seen.
+		for _, one in { { 112, -2.2, 1.0 }, { 152, -1.45, 0.95 } } do
+			for side = -1, 1, 2 do
+				fall("under", 180 + (one[1] - 180) * side, one[2], one[3], {
+					lift = 0,
+					back = -0.3,
+					much = 0.08 * side,
+					swell = 0.3 * side,
+					belly = 1.3,
+					spread = 1.2,
+					dark = 0.5,
+					fine = 0,
+					phase = 0.5,
+					rings = 12,
+					bones = 2,
+				})
+			end
 		end
-		for i, t in { 94, 266, 118, 242, 146, 214, 180 } do
-			fall("fall", t, -2.75 + 0.12 * (i % 3), 0.88, {
-				lift = 0.13,
-				phase = 0.5 + (t - 180) * 0.008,
-				much = 0.24,
-				swell = if i < 3 then 1.05 else 0.7,
-			})
+		for _, one in
+			{ -- turn, low, width, wave across, wave out, belly, end, lift (one over, one under: at one height they cut into each other)
+				{ 92, -2.3, 0.94, 0.15, 0.6, 1.5, 1.3, 0.19 },
+				{ 115, -2.68, 1.08, 0.2, 0.7, 1.58, 1.34, 0.1 },
+				{ 137, -2.55, 1.08, 0.2, 0.65, 1.56, 1.4, 0.18 },
+				{ 160, -1.7, 1.0, 0.18, 0.5, 1.2, 1.25, 0.09 },
+				{ 180, -1.56, 0.96, 0.16, 0.5, 1, 1, 0.2 },
+			}
+		do
+			for side = if one[1] == 180 then 1 else -1, 1, 2 do
+				fall("fall", 180 + (one[1] - 180) * side, one[2], one[3], {
+					lift = one[8],
+					out = one[8] * 1.2 - 0.1,
+					phase = 0.5 + (180 - one[1]) * 0.012,
+					much = one[4] * side,
+					swell = one[5] * side,
+					belly = one[6],
+					spread = one[7],
+				})
+			end
 		end
 	end,
 	front = function(w, hair)

@@ -74,7 +74,7 @@ return {
 			local at, r = tube.at(t)
 			local lean = CFrame.Angles(math.rad(({ 6, -5, 4 })[i]), 0, math.rad(({ -4, 7, 13 })[i]))
 			rings:Add(
-				Small.ring(w, r + 0.05, 0.075, c.metal, { sides = 14, around = 5 }), -- round, as on the sheet
+				Small.ring(w, r + 0.05, 0.075, c.metal, { sides = 13, around = 5 }), -- round, as on the sheet
 				at * lean
 			)
 		end

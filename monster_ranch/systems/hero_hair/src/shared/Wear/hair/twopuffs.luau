@@ -114,7 +114,7 @@ return {
 			local chain = hair:Chain({
 				name = "puff",
 				path = { w.M.head + place, w.M.head + at },
-				bones = 1,
+				bones = 2, -- the outer half comes after the inner one
 				stiff = 0.62,
 				damp = 0.3,
 				heavy = 0.2,

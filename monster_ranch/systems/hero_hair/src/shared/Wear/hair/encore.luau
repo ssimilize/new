@@ -66,13 +66,13 @@ return {
 		local spine = {
 			knot,
 			knot + V(0.22, 0.52, 0.24),
-			knot + V(0.62, 0.6, 0.62),
-			knot + V(1.18, 0.02, 0.86),
-			knot + V(1.46, -0.8, 0.84),
-			knot + V(1.14, -1.62, 0.84),
-			knot + V(1.44, -2.44, 0.86),
-			knot + V(1.12, -3.2, 0.96),
-			knot + V(1.36, -3.86, 1.08),
+			knot + V(0.6, 0.62, 0.74),
+			knot + V(1.1, 0.06, 1.16), -- behind the shoulder: what she wears on her back stands before it
+			knot + V(1.36, -0.8, 1.3),
+			knot + V(1.04, -1.62, 1.32),
+			knot + V(1.34, -2.44, 1.34),
+			knot + V(1.02, -3.2, 1.4),
+			knot + V(1.26, -3.86, 1.5),
 		}
 		local chain = hair:Chain({
 			name = "tail",

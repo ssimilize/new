@@ -2,6 +2,7 @@
 -- Lavender, down to the hip in big slow waves, wide as a cloud; the ends curl; the fringe parts over the brows.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Tone = require(Build.Tone)
@@ -28,9 +29,29 @@ return {
 	set = "moonwitch",
 	tier = 2,
 	channels = { "hair", "tip" },
+	-- Moonlight that stays behind.
+	live = require(Live.Dust)({
+		spot = "moon",
+		sprite = "star",
+		colour = { 0xFFFFFF, 0xCFC4FF },
+		rate = 0.35,
+		fast = 6,
+		awake = 16,
+		size = 0.2,
+		gravity = 0.35,
+		turn = 70,
+		life = { 1, 1.9 },
+		felt = { "star", "gift", "love" },
+		throw = 8,
+	}),
 	line = { front = 0.78, side = 0.12, shade = 0.1 },
 	cap = { back = -0.5, lift = 0.12, cell = 0.22, ring = 200 },
 	back = function(w, hair)
+		-- Where it comes loose: all along the lower edge.
+		for i = 0, 6 do
+			local a = math.rad(100 + i * 26.7)
+			w:Spot("moon", "neck", w.M.head + V(math.sin(a) * 1.25, -1.5, -math.cos(a) * 1.25 + 0.1))
+		end
 		local lock = start(w, hair)
 		local function fall(name: string, turn: number, low: number, size: number, o: any)
 			lock(
@@ -66,7 +87,7 @@ return {
 					damp = 0.5,
 					heavy = 0.5,
 					wind = 0.9,
-					rings = o.rings or 22,
+					rings = o.rings or 28,
 					dark = o.dark,
 					fine = o.fine,
 					light = o.light,

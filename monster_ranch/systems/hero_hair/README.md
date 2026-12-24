@@ -10,11 +10,69 @@ Everything on the head of the player's own hero. Looks only: no piece changes we
 | Ways to build: `Fan` (smooth hair with cut points), `Mane` (locks), `Curl`, `Rope`, `Braid`, `Tail`, `Snail`, `Puff`, `Blaze`, `Slick`, `Shell`, `Band`, `Hood`, `Small`, `Tube`, `Domino` (masks around the eyes), `Specs` (glasses of any outline: frame, glass, glints, bridge, arms), `Cap` (caps with a rolled rim) | `src/shared/Build/`, each with its use in its first lines |
 | Hats on any hair: `Press` (hair under a hat goes down and lies still), `Ride` (a wreath or crown lies on whatever hair is worn) | `src/shared/Build/` |
 | Shades that hold in every hair colour: `Tone` | `src/shared/Build/Tone.luau` |
+| How hair is painted, the same for caps, locks, curls and tails: strands that swell and run out, slips of a second tone, one ring of light around the head: `Flow` | `src/shared/Build/Flow.luau`, used by `Fan`, `Mane`, `Slick`, `Tail`, `Curl` |
+| Hats, ears and horns that move: jaws, propellers, lids, ears that listen: `Act` | `src/shared/Build/Act.luau` |
+| Curls of a statue: round bumps, each with a spiral drawn on it (`Puff.head` with `swirl = 0x`), far cheaper than curls of tubes | `src/shared/Build/Puff.luau` |
+| Hair that has no loose locks moves too: the edge of a bob, a cape of hair or a fringe swings all around (`Hem`, in a fan: `swing = { ... }`), a heap of curls or an afro wobbles after the head like jelly, and its crown, sides and back quiver after that, each in its own time (`Act.heap`) | `src/shared/Build/{Hem,Act}.luau` |
+| Effects of head pieces: flames, bolts, drips, falling stars, rain, a bee, a moth, crumbs ... | `src/shared/Live/`, one file each, its use in its first lines |
+| The living face: eyes that look at the next star, lids that fall by halves, pupils that beat, turn and flicker, 25 expressions, a mouth that talks | `packages/Wear/{Gaze,Mood}.luau`, `core/client/Hero/Alive.luau` |
 | Names in Spanish and Portuguese, pieces and faces | `src/shared/Text.luau` |
 | The painted face: 28 eyes, 21 pupils, 14 brows, 20 mouths, 31 marks, 12 make-ups, one row each | `packages/Wear/Features/`, put together by `packages/Wear/Face.luau` |
 
 A style of hair is a cap, a back and a front. None of the three looks at the others, so every front goes with every back
 (`hair/a:front` + `hair/b:back`). `line` says where the hair line of a front lies, `cap` how the neck of a back is cut.
+
+## What the pieces do
+
+| Piece | At rest | In the wind | When something happens to her | Awakening |
+|---|---|---|---|---|
+| `hat/sharkhood` | the jaw breathes | | snaps at the star, chews, burps | |
+| `hat/propcap` | turns slowly | whirls, lifts the cap off her hair | | whirls, a ring of streaks |
+| `hat/toadcap` | a snail goes round the cap and looks about | it pulls in its head | the same after a bump | the same |
+| `hat/frogcap` | nods off, starts, looks around; catches a fly with its tongue | eyes wide open | wakes, hops, croaks | wide awake |
+| `hat/sunbrim` | the flower looks for the sun, a bee works on it | the bee comes after her | whirls at a star | |
+| `hat/terrorhood` | a yawn every quarter of a minute | awake, its plates clatter | startled: eyes and plates up | plates in a wave |
+| `hat/ceilinglight` | flickers, a moth circles it | swings, the moth tries to keep up | a gift throws it into the air | |
+| `hat/toasterhood` | the slices sink and pop, crumbs and steam | the slices are ears | pop | they flap |
+| `hat/eggcap` | something knocks, bits of shell, the lid lifts | | | |
+| `hat/drumcap` | wound up: a tooth every half second, then it runs down | the drum spins | a roll on the drum | spins |
+| `hat/patchbunny` | ears listen, the button hangs by a thread | the long ear streams | hears it | ears up |
+| `hat/bubblehelm` | she breathes on the glass | | | |
+| `hat/purrphones`, `hat/onair` | waves of sound on the beat | bigger | | bigger still |
+| `hat/cometcap` | | goggles down, two lines of light behind the antennas | | |
+| `hat/icetiara` | a glint runs over the stones | | | the tall stones leave the band and hang over her brow |
+| `hat/laurelcrown` | the twigs breathe, a gold leaf falls | they rattle | | they spread like wings |
+| `hat/moonhat` | the tip nods and drops moon dust | more dust | | more dust |
+| `hat/berryberet` | wobbles after her | | | bounces |
+| `ears/lanternfox` | ears listen, the tips glow | ears back, sparks | prick up | fox fire on both tips |
+| `horns/crownhorn` | | embers off the points | | two torches, the gold rings turn |
+| `halo/twinhalo` | floats after her head, the stars wander around | lies back | | climbs and spins |
+| `mask/cometmask`, `glasses/neonvisor` | (visor: a light to and fro) | thin lines of light behind her | | |
+| `glasses/heartshades`, `starshades` | now and then a heart, a star | more | a handful | many |
+| `glasses/skygoggles`, `moonwire`, `pixelshades` | a glint runs over the glass | | | |
+| `hair/candle` | a real flame on the wick | the dive blows it out; it smokes, clicks and lights itself with a pop | | stands tall |
+| `hair/blazehair` | flames lick out of the tips, embers | burns low in the dive, roars after it | | roars all the time |
+| `hair/catnap` | a shadow rises from a tip now and then | shadows stay behind her | | violet flames on every tip |
+| `hair/wildfire` | an ember now and then | embers behind her | | every tip burns |
+| `hair/moontails` | moon dust falls out of the tails | more | a handful at a star, a gift, love | many |
+| `hair/stormhair` | small bolts from tip to tip | many more | | strikes into the air |
+| `hair/wavehair` | drips | spray behind her | splashes when she stops | a fountain |
+| `hair/starfallhair` | stars twinkle, one falls now and then | star dust | | a constellation is drawn from star to star |
+| `hair/bluestreak` | a light runs along the white streak | | at a star, a gift | hardly rests |
+| `hair/saltcurls` | a drop now and then | sprays, still wet from the last wave | a splash at a star or a bump | sprays all around |
+| `hair/chickfluff` | down comes loose | more down | a handful when she is petted, loved or bumps into something | a cloud of down |
+| `hair/honeyloaf` | honey drips, slowly | | drips when she gets a gift | more |
+| `hair/moonveil`, `hair/sunwave` | moon dust, gold dust | much more behind her | a handful at a star, a gift, love | many |
+| `hair/origami` | a slip of paper now and then | more slips | a handful at a star, a gift | many |
+| `hair/tinmop` | sparks off the feeler | more | crackles at a star, a gift, a bump | a shower of sparks |
+| `hair/bedhead` | small z rise from it | awake now: none | | |
+| `hair/goldlocs`, `hair/rosecoil` | one gold cuff after the other catches the light; a glint runs over the rolls | | at a star, a gift, love | hardly rests |
+| `hair/cloudhair` | breathes, wisps | more wisps | rains when she is sad or has bumped, then a rainbow | a rainbow |
+
+Rules of an effect: `live = { start(kit) -> state, step(state, dt), stop?, budget }` in the piece; it runs for her own hero and for
+others within 45 studs, never from afar; places on the piece are named with `w:Spot(name, bone, at)`; no random numbers (two screens
+show the same); a drawn thing goes in as a small mesh or card with a rim (`Tongues`, `Flier`, `Toon`), a particle only for what is really
+dust. A trail of the world becomes a beam in the dive: tails are drawn in the space of the head.
 
 ## A new piece
 
@@ -37,6 +95,10 @@ What it learned the hard way:
   tail, curls put with `lies = true` and hair that goes around the head stay. Every new hat is looked at on wavehair,
   twinbuns, blazehair, moontails, ringlets, cloudhair and cloudcrown: these seven break what can break.
 - A thing worn over the hair (eggshell, helmet) needs `wall` in `Shell`; what is seen of its thickness gets a colour, not ink.
+- Whatever is seen must move: count the bones of a new style before you call it done (a front has 3 to 8, a back 5 to 40, a
+  whole hero at most 120). A smooth back without `swing` or `bind = Act.heap(w)` is a helmet in the flight.
+- A surface that shows only its dark line is wound the wrong way round: `Shape:Quad(low, high, high next, low next)` faces out
+  when "next" goes on around the head (0 in front, 90 her right, 180 behind).
 - Locks before the ears lie at most 0.18 off the scalp, or they stand off the head like a hoop.
 
 ## Tools
@@ -48,13 +110,21 @@ What it learned the hard way:
 | `tools/board.py <out> <id> ...` | many styles in one picture |
 | `tools/beside.py <out> <set> ...` | heads of sets under their sheets |
 | `tools/tints.py <out> <id> ... --tints 2,5,8,9` | styles in the hair colours of the studio; says so when a picture is missing |
-| `tools/faces.luau`, `tools/heads.py` | painted faces flat, and on real heads |
+| `tools/faces.luau` | painted faces flat |
+| `tools/heads.py <out> <style> ... =<set> hat/x@hair` | heads large from four sides; `HH_SHEET=1` puts the sheet below |
+| `tools/live.py <out> <piece>,<hair> ...` | films of what a piece does: near, run, flight, dive, awakening, or `--feel love`, `--times` |
+| `tools/mirror.py` | a private copy of the game to film from while other sessions edit the tree |
+| `tools/table.py` | writes the triangles of every piece into the table below |
+| `tools/before.luau <folder> [duskfall,sharkhood]`, `tools/strip.py` | every head piece as it is now, and before-and-after strips of two folders |
 
 ## Proofs
 
-`mix_1` to `mix_4`: all 35 fronts with all 35 backs, 1225 pairs: nothing bald, no eye covered, at most 10000 triangles near
+`mix_1` to `mix_4`: all 45 fronts with all 45 backs, 2025 pairs: nothing bald, no eye covered, at most 10000 triangles near
 and 3000 far. `hero/pieces_1` to `_8` make every piece alone. Pictures: `preview/hair.jpg`, `heads_1.jpg` to
 `heads_4.jpg` (sheet beside model), `colours.jpg`, `eyes.jpg`, `faces.jpg`.
+`acts`: every head piece that moves, through a minute of life: it stays on the head, moves the same way twice, has no bones of its own
+from afar; and every hairstyle has 8 to 66 bones of its own, so that none is a helmet in the flight. `client_live`: every effect starts, runs through flight, dive and awakening and leaves nothing behind when she changes.
+`client_face`: she looks, blinks, talks, holds still for a picture, and only what changed is painted again.
 
 ## Pieces
 
@@ -130,7 +200,5 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 
 ## Not done
 
-- Hair of the last ten sets (crosswind, gemqueen, hatched, windup, toasted, firstcheese, yellowrooms, comet, laurel, stitches):
-  waits for the owner's word on hair from Blender. In `heads_3` and `heads_4` they wear borrowed hair.
 - The faces are painted and tested, the lead has not judged them yet.
-- Comet helmet: the stripes behind are straight, on the sheet curved. The star ring of `twinhalo` touches the halo from afar.
+- What only the Studio can show: how long a phone paints a head, the particles in the world, the sounds.

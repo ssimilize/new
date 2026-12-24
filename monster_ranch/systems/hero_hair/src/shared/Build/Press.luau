@@ -56,13 +56,20 @@ local function press(w: any, cloth: (number, number, number) -> number, keep: bo
 	end
 	-- What the hat holds does not swing: a lock would come out through it in the first turn. Below the hat it hangs as before.
 	local function held(bind: any): any
-		local swing, neck = w.Bind.chain(bind, bind.up), w.Figure.INDEX.neck
+		local swing = if type(bind) == "function" then bind else w.Bind.chain(bind, bind.up)
+		local neck = w.Figure.INDEX.neck
 		return function(x: number, y: number, z: number, out: { number }): number
 			local n = swing(x, y, z, out)
 			local much = math.clamp((over(x - hx, y - hy, z - hz) - FREE) / (HELD - FREE), 0, 1)
 			if much > 0 then
 				for i = 1, n do
 					out[i * 2] *= 1 - much
+				end
+				for i = 1, n do
+					if out[i * 2 - 1] == neck then
+						out[i * 2] += much
+						return n
+					end
 				end
 				n += 1
 				out[n * 2 - 1], out[n * 2] = neck, much
@@ -258,7 +265,10 @@ local function press(w: any, cloth: (number, number, number) -> number, keep: bo
 				end
 			end
 			local bind = options.bind
-			if type(bind) == "table" and not bind.rigid and not bind.pair then
+			if type(bind) == "function" then -- a heap of curls, a hem
+				options = table.clone(options)
+				options.bind, options.home = held(bind), options.home or "neck"
+			elseif type(bind) == "table" and not bind.rigid and not bind.pair then
 				options = table.clone(options)
 				options.bind, options.home = held(bind), options.home or bind.joint
 			end

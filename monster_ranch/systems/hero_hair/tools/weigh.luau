@@ -6,7 +6,7 @@
 		lune run systems/hero_hair/tools/weigh hair/candle mask/windscarf ...      no names: everything in systems/hero_hair
 
 	Triangles with ink near and far, how much of the eyes it hides, and for hair whether skin shows anywhere, also with the
-	front and the back of others (hair/spark, hair/starfall and its neighbour).
+	front and the back of others (hair/spark, hair/starfall and its neighbour). --weight: the triangles only.
 ]]
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -30,9 +30,13 @@ local function piece(path: string): any
 	error("no piece " .. path, 0)
 end
 
-local paths = {}
+local paths, quick = {}, false
 for _, a in process.args do
-	table.insert(paths, a)
+	if a == "--weight" then
+		quick = true
+	else
+		table.insert(paths, a)
+	end
 end
 if #paths == 0 then
 	local home = "systems/hero_hair/src/shared/Wear"
@@ -145,7 +149,7 @@ for _, path in paths do
 	if sums[1] > most or sums[2] > most * 0.3 then
 		fault("too many triangles")
 	end
-	if slot == "hair" then
+	if slot == "hair" and not quick then
 		local others = { "hair/spark", "hair/starfall" }
 		if path ~= paths[1] and string.match(paths[1], "^hair") then
 			table.insert(others, paths[1])

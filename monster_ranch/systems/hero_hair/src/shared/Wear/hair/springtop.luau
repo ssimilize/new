@@ -1,6 +1,7 @@
 --!native
 -- Short springy coils: broad bands that come out of the head, roll over and in, and swing; close-cropped below.
 local Build = script.Parent.Parent.Parent.Build
+local Act = require(Build.Act)
 local Curl = require(Build.Curl)
 local Mane = require(Build.Mane)
 local Puff = require(Build.Puff)
@@ -33,29 +34,30 @@ local function start(w: any, hair: any): any
 	})
 end
 
--- One curl: { turn, height, size, lean?, reach? }: a broad band that comes out of the head, rolls over and in, and swings.
-local function spring(hair: any, one: any, i: number)
-	local size = one[3]
+-- One curl: a broad band that comes out of the head and rolls over and in. Every other one swings by itself, the rest wobbles
+-- with the whole head of hair.
+local function spring(hair: any, whole: any, i: number, turn: number, height: number, size: number)
 	Curl.roll(hair, {
 		name = "curl",
-		turn = one[1],
-		height = one[2],
-		lift = 0.1,
-		r = 0.27 * size,
-		long = 1.32,
-		wide = (0.16 + 0.03 * math.sin(i * 2.9)) * size,
-		thick = 0.42,
-		turns = 1.2,
+		turn = turn + 5 * math.sin(i * 2.7),
+		height = height + 4 * math.sin(i * 1.9),
+		lift = 0.09,
+		r = 0.2 * size,
+		long = 1.3,
+		wide = (0.15 + 0.025 * math.sin(i * 2.9)) * size,
+		thick = 0.44,
+		turns = 1.25,
 		small = 0.52,
-		reach = one[5] or (0.34 + 0.14 * math.sin(i * 1.3)),
-		lean = one[4] or 42 * math.sin(i * 2.1),
-		drift = 0.16 * math.sin(i * 1.7),
-		rings = 14,
-		sides = 5,
-		bones = 1,
-		stiff = 0.5,
-		damp = 0.3,
-		heavy = 0.2,
+		reach = 0.2 + 0.1 * math.sin(i * 1.3),
+		lean = 40 * math.sin(i * 2.1),
+		drift = 0.14 * math.sin(i * 1.7),
+		rings = 10,
+		sides = 4,
+		bones = if i % 2 == 0 then 1 else 0,
+		whole = whole,
+		stiff = 0.46,
+		damp = 0.26,
+		heavy = 0.22,
 		lines = {},
 		deep = 0,
 		tipMuch = 0.6,
@@ -63,39 +65,30 @@ local function spring(hair: any, one: any, i: number)
 	})
 end
 
+-- Rows around the head: { height, from, to, how many, size }.
+local function rows(w: any, hair: any, list: any, first: number)
+	local _, whole = Act.heap(w, { quick = 11, much = 1.1 })
+	local i = first
+	for _, one in list do
+		local many = one[4]
+		for n = 0, many - 1 do
+			spring(hair, whole, i, one[2] + (one[3] - one[2]) * (n + 0.5) / many, one[1], one[5])
+			i += 1
+		end
+	end
+end
+
 local BACK = {
-	-- the crown
-	{ 110, 76, 0.95 },
-	{ 250, 76, 0.95 },
-	{ 88, 52, 1.05 },
-	{ 128, 50, 1.05 },
-	{ 162, 48, 1.05 },
-	{ 198, 48, 1.05 },
-	{ 232, 50, 1.05 },
-	{ 272, 52, 1.05 },
-	-- around
-	{ 86, 25, 1 },
-	{ 113, 22, 1 },
-	{ 146, 18, 1 },
-	{ 180, 19, 1 },
-	{ 214, 18, 1 },
-	{ 247, 22, 1 },
-	{ 274, 25, 1 },
-	-- the neck
-	{ 130, -8, 0.78, 20, 0.12 },
-	{ 162, -10, 0.78, -10, 0.12 },
-	{ 198, -10, 0.78, 10, 0.12 },
-	{ 230, -8, 0.78, -20, 0.12 },
+	{ 78, 90, 270, 3, 1 },
+	{ 57, 78, 282, 7, 1.08 },
+	{ 33, 76, 284, 9, 1.06 },
+	{ 10, 88, 272, 9, 1 },
+	{ -14, 118, 242, 6, 0.82 },
 }
 local FRONT = {
-	{ -64, 36, 0.95, 20, 0.16 },
-	{ -44, 36, 1, 14, 0.06 },
-	{ -16, 38, 1.06, -10, 0.02 },
-	{ 13, 40, 0.98, 12, 0.02 },
-	{ 40, 36, 1.04, -14, 0.06 },
-	{ 64, 36, 0.95, -20, 0.16 },
-	{ -30, 72, 0.95 },
-	{ 26, 72, 0.95 },
+	{ 74, -80, 80, 3, 1 },
+	{ 53, -76, 76, 5, 1.06 },
+	{ 31, -76, 76, 7, 1 },
 }
 
 return {
@@ -136,9 +129,7 @@ return {
 			thin = 0.3,
 			soft = 0.5,
 		})
-		for i, one in BACK do
-			spring(hair, one, i)
-		end
+		rows(w, hair, BACK, 1)
 	end,
 	front = function(w, hair)
 		start(w, hair)
@@ -169,8 +160,6 @@ return {
 				finish = hair.finish,
 			}
 		)
-		for i, one in FRONT do
-			spring(hair, one, i + 3)
-		end
+		rows(w, hair, FRONT, 4)
 	end,
 }

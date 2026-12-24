@@ -12,7 +12,7 @@ local Hop = require(script.Parent.Hop)
 local Sense = require(script.Parent.Sense)
 
 return function(o: any): any
-	local most = math.ceil(math.max(o.fast or 4, o.awake or 10) * 1.6)
+	local most = math.ceil(math.max(o.rate or 0.5, o.fast or 4, o.awake or 10) * 1.6) + 1
 	local live = { budget = { particles = math.min(most, 40) } }
 
 	function live.start(kit: any): any

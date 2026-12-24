@@ -16,6 +16,7 @@ local function start(w: any, hair: any): any
 		shade = Tone.mix(w, OWN, w.colours.hair, 0xA9A0CC, 0.42),
 		deep = Tone.mix(w, OWN, w.colours.hair, 0x9A90C0, 0.6),
 		calm = 0.03,
+		glint = Tone.glint(w, OWN, 0xFFFFFF),
 	})
 	Mane.dip(hair, w.colours.tip, 0.78, 0.3)
 	return Mane.set(hair, { stiff = 0.5, tipMuch = 0, thick = 0.3, lines = {}, bones = 0 })
@@ -64,7 +65,9 @@ return {
 			fall(t, -1.9, 0.86, { name = "under", lift = 0.02, dark = 0.62, strands = false })
 		end
 		for i, t in { 98, 262, 124, 236, 152, 208, 180 } do
-			fall(t, -2.36 - 0.06 * (i % 3), 0.82, { name = "fall", lift = 0.12 })
+			-- Those in the middle end higher: in the flight they would come through between the tails of her set.
+			local low = if math.abs(t - 180) < 40 then -2.14 - 0.05 * (i % 2) else -2.36 - 0.06 * (i % 3)
+			fall(t, low, 0.82, { name = "fall", lift = 0.12 })
 		end
 	end,
 	front = function(w, hair)

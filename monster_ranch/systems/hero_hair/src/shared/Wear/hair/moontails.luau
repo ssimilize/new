@@ -2,6 +2,7 @@
 -- Two enormous tails from golden rings that swing down to the shins and roll in at the end, lavender that runs into mint.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Slick = require(Build.Slick)
@@ -33,6 +34,20 @@ return {
 	name = "Moon Tails",
 	tier = 4,
 	channels = { "hair", "tip", "metal" },
+	-- Dust of the moon falls out of the tails.
+	live = require(Live.Dust)({
+		spot = "tail",
+		sprite = "star",
+		colour = { 0xFFFFFF, 0xBFF5E0 },
+		rate = 0.7,
+		fast = 9,
+		awake = 20,
+		size = 0.24,
+		gravity = 0.5,
+		turn = 90,
+		felt = { "star", "gift", "love" },
+		throw = 8,
+	}),
 	line = { front = 0.78, side = 0.16, shade = 0.1 },
 	cap = { back = -0.5, lift = 0.08, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
@@ -89,7 +104,7 @@ return {
 				Small.on(w, CFrame.fromMatrix(w.M.head + knot, way:Cross(Vector3.zAxis).Unit, way), "neck")
 			put.name, put.finish, put.line = "ring", "gold", 0.028
 			w:Put(Small.ring(w, 0.4, 0.12, c.metal, { sides = 18, high = 1.3, around = 6 }), put)
-			Tail.put(w, hair, {
+			local chain = Tail.put(w, hair, {
 				mirror = s < 0,
 				path = {
 					V(0.7, 0.8, 0.34),
@@ -107,7 +122,7 @@ return {
 				},
 				wide = { 0.32, 0.38, 0.52, 0.62, 0.64, 0.52, 0.38, 0.36, 0.38, 0.28, 0.14, 0.01 },
 				up = V(0, 0, 1),
-				rings = 30,
+				rings = 28,
 				bones = 5,
 				tipFrom = 0.46,
 				lit = w.Colour.mix(c.hair, 0xFFFFFF, 0.55),
@@ -116,6 +131,9 @@ return {
 					{ 0.34, 0.86, -0.9, 0.26, 0.32 },
 				},
 			})
+			for _, one in { { 1.86, 0.3, 1.14, 2 }, { 1.42, -1.02, 0.84, 4 }, { 1.9, -2.6, 1.02, 5 } } do
+				w:Spot("tail", chain, w.M.head + V(one[1] * s, one[2], one[3]), one[4])
+			end
 		end
 	end,
 	front = function(w, hair)

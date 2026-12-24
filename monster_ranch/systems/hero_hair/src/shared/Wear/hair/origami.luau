@@ -2,6 +2,7 @@
 -- A star of folded paper points around the head, one thin braid with a bell before her left shoulder.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
 local Braid = require(Build.Braid)
 local Mane = require(Build.Mane)
 local Small = require(Build.Small)
@@ -23,9 +24,29 @@ return {
 	set = "paperwind",
 	tier = 2,
 	channels = { "hair", "tip", "metal" },
+	-- Slips of paper come off the folds.
+	live = require(Live.Dust)({
+		spot = "slip",
+		sprite = "paper",
+		colour = { 0xFFFFFF, 0xF4E9D2 },
+		rate = 0.1,
+		fast = 4,
+		awake = 14,
+		size = 0.26,
+		gravity = 0.5,
+		turn = 140,
+		life = { 1.2, 2.2 },
+		felt = { "star", "gift" },
+		throw = 8,
+	}),
 	line = { front = 0.82, side = 0.22, shade = 0.42 },
 	cap = { back = -0.5, lift = 0.1, cell = 0.24, ink = false, ring = 200 },
 	back = function(w, hair)
+		-- Where it comes loose: all along the lower edge.
+		for i = 0, 5 do
+			local a = math.rad(100 + i * 32.0)
+			w:Spot("slip", "neck", w.M.head + V(math.sin(a) * 1.2, -0.5, -math.cos(a) * 1.2 + 0.1))
+		end
 		local lock = start(w, hair)
 		local head = w.M.head
 		-- The nape: short points in the shade.

@@ -89,17 +89,21 @@ return {
 				return (-0.35 * nx - 0.75 * ny - 0.3) * 0.5 + 0 * (a + b + z)
 			end,
 			shapes = {
-				-- Orange: along the side from the goggles back, and two short ones behind.
+				-- Orange, curved as on the sheet: over the ear pads from the goggles down and back, and two behind that lean in.
 				{
 					colour = c.accent,
 					field = function(a, b, z)
 						local t = turn(a, z)
-						local side = 0.055 - math.abs(b - 0.74 + 0.0042 * (t - 40))
-						side = math.min(side, (t - 30) * 0.02, (112 - t) * 0.02)
+						local back = math.max(t - 36, 0) / 68
+						local slope = 0.86 * back -- it gets steeper: measured across the stripe it stays as broad
+						local side = 0.064
+							- math.abs(b - 0.8 + 0.43 * back * back) / math.sqrt(1 + slope * slope * 0.6)
+						side = math.min(side, (t - 30) * 0.02, (104 - t) * 0.02)
+						local up = math.clamp((b - 0.28) / 0.6, 0, 1)
 						local rear = math.min(
-							0.055 - math.abs(math.abs(a) - 0.62 + 0.12 * (b - 0.5)),
-							b - 0.3,
-							0.86 - b
+							0.06 - math.abs(math.abs(a) - 0.5 - 0.2 * math.sin(up * math.pi / 2)),
+							b - 0.28,
+							0.88 - b
 						)
 						return math.max(side, if z > 0.3 then rear else -1)
 					end,

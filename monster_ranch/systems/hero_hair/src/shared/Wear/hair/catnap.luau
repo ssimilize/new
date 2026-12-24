@@ -2,6 +2,7 @@
 -- Short and slept in: nearly black, parted over her left eye, thick clumps that flare out at the ears and burn violet at their ends.
 
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 
@@ -35,6 +36,29 @@ return {
 	set = "shadowking",
 	tier = 2,
 	channels = { "hair", "tip" },
+	live = require(Live.Smoulder)({
+		key = "shadow.tongue",
+		tones = function(kit)
+			local c, mix = kit.colours, kit.mix
+			return {
+				rim = mix(c.hair, 0x08040F, 0.6),
+				edge = mix(c.hair, c.tip, 0.35),
+				body = c.tip,
+				core = mix(c.tip, 0xFFFFFF, 0.55),
+			}
+		end,
+		sprite = "smoke",
+		colour = function(kit)
+			return { kit.colours.tip, kit.mix(kit.colours.hair, kit.colours.tip, 0.25) }
+		end,
+		size = 0.42,
+		ends = 1.3,
+		rate = 0.8,
+		fast = 9,
+		awake = 14,
+		gravity = -0.8,
+		glow = 0.25,
+	}),
 	line = { front = 0.74, side = 0.2, shade = 0.2 },
 	cap = { back = -0.5, lift = 0.12, cell = 0.24, ink = false, ring = 200 },
 	back = function(w, hair)
@@ -99,7 +123,7 @@ return {
 				{ 204, -15, 0.32, -0.12, 0.92 },
 			}
 		do
-			Mane.flick(lock, w, {
+			local bind, tip = Mane.flick(lock, w, {
 				turn = one[1],
 				high = one[2],
 				reach = one[3],
@@ -108,10 +132,13 @@ return {
 				tip = if one[6] then w.Colour.mix(w.colours.tip, one[6], 0.5) else nil,
 				lift = 0.26,
 				root = 40,
-				bones = 0,
+				bones = 1,
+				hold = 0.42,
+				stiff = 0.62,
 				rings = 8,
 				tipFrom = 0.42,
 			})
+			w:Spot("tip", bind, tip)
 		end
 	end,
 	front = function(w, hair)

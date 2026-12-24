@@ -1,4 +1,4 @@
 local set = require("./_set")
 return function(_, piece)
-	return set("crosswind", piece, { mouth = "smile" }, { "hair/sunwave" })
+	return set("crosswind", piece, { mouth = "smile" })
 end

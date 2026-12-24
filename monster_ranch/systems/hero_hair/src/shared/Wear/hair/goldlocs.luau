@@ -2,6 +2,7 @@
 -- Thick round locs from a middle parting, their ends in gold; the upper ones tied up into a knot, golden cuffs on two.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
 local Curl = require(Build.Curl)
 local Mane = require(Build.Mane)
 local Rope = require(Build.Rope)
@@ -27,8 +28,8 @@ local function loc(w: any, hair: any, o: any): (any, any)
 	local turn = if o.turn > 180 then 360 - o.turn else math.abs(o.turn)
 	local first, top = o.first, o.top
 	local places = {
-		{ first * s, top, 0.04 },
-		{ (first * 0.6 + turn * 0.4) * s, top * 0.76 + 5, 0.15 },
+		{ first * s, top, 0.11 },
+		{ (first * 0.6 + turn * 0.4) * s, top * 0.76 + 5, 0.2 },
 		{ (first * 0.25 + turn * 0.75) * s, 38, 0.21 },
 		{ turn * s, 12, 0.21 },
 		{ turn * s, -12, 0.24 },
@@ -36,10 +37,10 @@ local function loc(w: any, hair: any, o: any): (any, any)
 	if o.short then
 		-- One that ends on the forehead, above the brow.
 		places = {
-			{ first * s, top, 0.04 },
-			{ turn * 0.5 * s, 50, 0.16 },
-			{ turn * 0.86 * s, 37, 0.17 },
-			{ turn * 1.2 * s, 27, 0.13 },
+			{ first * s, top, 0.1 },
+			{ turn * 0.55 * s, 53, 0.19 },
+			{ turn * 0.9 * s, 39, 0.18 },
+			{ turn * 1.5 * s, 26, 0.13 },
 		}
 	end
 	local path =
@@ -73,6 +74,7 @@ local function cuff(w: any, chain: any, tube: any, t: number)
 	local place, r = tube.at(t)
 	local put = Small.on(w, place, w.Hair.pin(chain, 1))
 	put.name, put.finish, put.line, put.far = "cuff", "gold", 0.018, false
+	w:Spot("gold", chain, place.Position, 1)
 	w:Put(
 		Small.ring(w, r + 0.02, 0.05, w.colours.metal, { sides = 10, high = 1.7, around = 5, half = true }),
 		put
@@ -131,6 +133,8 @@ return {
 	name = "Golden Locs",
 	tier = 2,
 	channels = { "hair", "tip", "metal" },
+	-- One cuff after the other catches the light.
+	live = require(Live.Glint)({ spot = "gold", every = 2.6, size = 0.6, colour = "metal" }),
 	line = { front = 0.62, side = 0.16, shade = 0.12 },
 	cap = { back = -0.5, lift = 0.05, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
@@ -154,9 +158,9 @@ return {
 			end
 			loc(w, hair, { turn = 60 * s, low = -1.04, top = 72, first = 24 })
 			loc(w, hair, { turn = 47 * s, low = -0.36, top = 66, first = 9, out = 0.1 })
-			-- A short one that turns away from the parting: the forehead is not bare up to the crown.
+			-- A short one that turns away from the parting and ends over the brow: the forehead is not bare up to the crown.
 			if not w.far then
-				loc(w, hair, { turn = 30 * s, low = 0.36, top = 66, first = 5, out = 0.1, short = true })
+				loc(w, hair, { turn = 17 * s, low = 0.36, top = 68, first = 4, out = 0.1, short = true })
 			end
 		end
 	end,

@@ -9,7 +9,7 @@
 			bones = 4, stiff, damp, heavy, wind
 			base, tip, tipFrom = 0.5, tipMuch = 1, lit = 0x        its colours
 			up = Vector3            across the plane in which it swings; flat = 0.8: how thick it is that way
-			sides = 12, rings = 30
+			sides = 12, rings = 30, strands = 10      so many lines run around it (Flow)
 			bands = { { angle, wide, from, to, "shade" | "lit" } ... }      degrees around, degrees wide, along the way 0..1; bands of
 			                        shade lie in grooves (there is a good set of them)
 			locks = { { from, to, side, out, size, up? } ... }      a lock that leaves it: where on the way it begins and ends (0..1),
@@ -17,6 +17,7 @@
 		}) -> chain, tube
 ]]
 
+local Flow = require(script.Parent.Flow)
 local Tube = require(script.Parent.Tube)
 
 local Tail = {}
@@ -128,6 +129,36 @@ function Tail.put(w: any, hair: any, o: any): any
 		band("lit", 0, function(_, _, _, _, _, _, before, p)
 			return if type(lit) == "function" then lit(before, p) else lit
 		end)
+		-- Its strands go all the way around (Flow): q runs once around the tail.
+		local long = 0
+		for i = 2, #path do
+			long += (path[i] - path[i - 1]).Magnitude
+		end
+		local lines = Flow.set((o.seed or 4) + #o.path, o.strands or 10)
+		local function strand(field: any): any
+			return function(_, _, _, _, _, _, p, q, h)
+				local t = math.clamp(p, 0, 1)
+				return field(lines, math.atan2(h, q) / math.pi, p, math.pi * w.Lock.pick(o.wide, t), long)
+			end
+		end
+		table.insert(rules, {
+			field = strand(Flow.slips),
+			inside = function(_, _, _, _, _, _, before)
+				return w.Colour.mix(before, dark(0, 0, 0, 0, 0, 0, before), 0.55)
+			end,
+		})
+		table.insert(rules, {
+			field = strand(Flow.threads),
+			inside = function(_, _, _, _, _, _, before, p)
+				return w.Colour.mix(before, if type(lit) == "function" then lit(before, p) else lit, 0.4)
+			end,
+		})
+		table.insert(rules, {
+			field = strand(Flow.lines),
+			inside = function(_, _, _, _, _, _, before)
+				return w.Colour.mix(before, hair.line, 0.6)
+			end,
+		})
 		shape.rules = rules
 	end
 	w:Put(shape, {

@@ -13,6 +13,11 @@
 
 		Act.loose({ much = 1, at_rest = fn(s)?, stay = 0.5 })     a move for "hat": it lags when she turns, hops when she
 		                           lands, flutters in the dive
+		Act.mass({ quick = 9, much = 1 })     a move for a heap of hair (curls, an afro): it wobbles after the head like jelly
+		Act.heap(w, { quick, much, move?, share? }) -> bind, whole     hair that wobbles: what lies on the head stays, the further out
+		                           the more it goes; the crown, both sides and the back quiver after the rest, each in its own
+		                           time. whole(place) = the binding of one curl that shall keep its form. Front and back of a
+		                           head share one heap. move: another move of the whole; share(a, b, c): how loose a place is
 		Act.nose({ drop = fn(s, own)? })     a move for the "hat" of glasses: they slip down her nose, bit by bit, are pushed
 		                           up again, and hop when she lands
 		Act.swing(w, { path, bones = 3, stiff, heavy, damp, wind, from })    a real pendulum (ears, plumes, tips of hats) -> binding,
@@ -119,6 +124,97 @@ function Act.loose(o: any?): (any, any) -> CFrame
 		local place = CFrame.new(0, up, 0) * Move.turn(nod, 0, roll)
 		return if rest then place * rest(s, own) else place
 	end
+end
+
+function Act.mass(o: any?): (any, any) -> CFrame
+	local quick, much = o and o.quick or 9, o and o.much or 1
+	return function(s, own)
+		local dt, jolt, air = s.dt, s.jolt, s.air
+		local x = clamp(jolt.X * 0.05 - s.turn * 0.035 + air.X * 0.2, -10, 10) * much
+		local z = clamp(jolt.Z * 0.05 + air.Z * 0.2, -7, 9) * much
+		local y = clamp(air.Y * 0.004 - jolt.Y * 0.0008, -0.1, 0.12) * much
+		x, z = Move.spring(own, "x", x, quick, 0.2, dt), Move.spring(own, "z", z, quick, 0.2, dt)
+		y = Move.spring(own, "y", y, quick * 1.2, 0.17, dt) + s.lift * 0.05 * math.sin(s.time * 3.1)
+		return CFrame.new(0, y, 0) * Move.turn(z, 0, x)
+	end
+end
+
+-- The parts of a heap that quiver on their own: where they are, seen from its middle. At right angles to each other, so that no
+-- place belongs to more than two of them.
+local LUMPS = { Vector3.new(0, 1, 0), Vector3.new(1, 0, 0), Vector3.new(-1, 0, 0), Vector3.new(0, 0, 1) }
+local LEAST = 0.58
+
+local function quiver(i: number, way: Vector3, quick: number, much: number): (any, any) -> CFrame
+	local own_ = quick * (1.25 + 0.2 * math.sin(i * 2.4))
+	return function(s, own)
+		local dt, jolt, air = s.dt, s.jolt, s.air
+		local fast = clamp((s.speed - 10) / 24, 0, 1)
+		local x = clamp(air.X * 0.0035 + jolt.X * 0.0006, -0.09, 0.09)
+		local y = clamp(air.Y * 0.003 - jolt.Y * 0.0007, -0.1, 0.11)
+		local z = clamp(air.Z * 0.0035 + jolt.Z * 0.0006, -0.08, 0.1)
+		x = Move.spring(own, "x" .. i, x * much, own_, 0.14, dt)
+		y = Move.spring(own, "y" .. i, y * much, own_ * 1.1, 0.12, dt)
+		z = Move.spring(own, "z" .. i, z * much, own_, 0.14, dt)
+		-- It breathes at rest, flutters in the wind, boils in the awakening.
+		local out = 0.01 * math.sin(s.time * 1.9 + i * 1.7)
+			+ fast * 0.022 * math.sin(s.time * 13 + i * 2.1)
+			+ s.lift * 0.06 * math.sin(s.time * 5 + i * 1.6)
+		return CFrame.new(Vector3.new(x, y, z) + way * (out * much))
+	end
+end
+
+function Act.heap(w: any, o: any?): (any, (Vector3) -> any)
+	if w.far then
+		return "neck", function()
+			return "neck"
+		end
+	end
+	if w.heap then
+		return w.heap[1], w.heap[2]
+	end
+	local near, HEAD, neck = w.Head.near, w.M.head, w.Figure.INDEX.neck
+	local quick, much = o and o.quick or 9, o and o.much or 1
+	local share = o and o.share
+		or function(a: number, b: number, c: number): number
+			return soft((near(a, b, c) - 0.04) / 0.55)
+		end
+	local list: { any } = { { "mass", Vector3.new(0, 0, 0.1), o and o.move or Act.mass(o) } }
+	for i, way in LUMPS do
+		list[i + 1] = { "lump" .. i, way * 1.2, quiver(i, way, quick, much), "mass" }
+	end
+	local bones = Act.new(w, list).chain.bones
+	local function bind(x: number, y: number, z: number, out: { number }): number
+		local a, b, c = x - HEAD.X, y - HEAD.Y - 0.2, z - HEAD.Z - 0.1
+		local loose = clamp(share(a, b + 0.2, c + 0.1), 0, 1)
+		if loose < 0.002 then
+			out[1], out[2] = neck, 1
+			return 1
+		end
+		local long = math.max(math.sqrt(a * a + b * b + c * c), 1e-3)
+		local n, sum = 2, 0
+		for i, way in LUMPS do
+			local d = (a * way.X + b * way.Y + c * way.Z) / long - LEAST
+			if d > 0 then
+				n += 1
+				out[n * 2 - 1], out[n * 2] = bones[i + 1], d
+				sum += d
+			end
+		end
+		local part = math.min(sum / 0.3, 1)
+		for i = 3, n do
+			out[i * 2] *= loose * part / sum
+		end
+		out[1], out[2] = neck, 1 - loose
+		out[3], out[4] = bones[1], loose * (1 - part)
+		return n
+	end
+	local function whole(place: Vector3)
+		return function(_: number, _: number, _: number, out: { number }): number
+			return bind(place.X, place.Y, place.Z, out)
+		end
+	end
+	w.heap = { bind, whole }
+	return bind, whole
 end
 
 function Act.nose(o: any?): (any, any) -> CFrame

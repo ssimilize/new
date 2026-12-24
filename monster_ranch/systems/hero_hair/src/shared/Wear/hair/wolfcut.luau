@@ -88,7 +88,7 @@ return {
 			}, { base = dark, tip = dark, bones = 1, rings = 8, hold = 0.4, rise = false })
 		end
 		-- The silver layers: leaves that lie over each other, the lower ones hang, the upper ones stand off.
-		for _, one in
+		for i, one in
 			{
 				{ 108, -26, 0.4, -0.24, 1.2 },
 				{ 146, -26, 0.24, -0.4, 1.3 },
@@ -108,6 +108,9 @@ return {
 				{ 254, 30, 0.74, 0.24, 1.2 },
 			}
 		do
+			if w.far and i == 3 then
+				continue -- between its neighbours nobody misses it from there
+			end
 			Mane.flick(lock, w, {
 				name = "layer",
 				turn = one[1],
@@ -117,13 +120,16 @@ return {
 				size = one[5] * 0.98,
 				lift = 0.2,
 				root = 44,
-				bones = 0,
+				bones = if i <= 11 then 1 else 0, -- the wind ruffles all but the top ones
+				hold = 0.42,
+				stiff = 0.7,
+				wind = 0.8,
 				rings = 7,
 				twist = 58 * math.abs(math.sin(math.rad(one[1]))),
 			})
 		end
 		-- The crown: spikes that lean to her right, the last one stands up.
-		for _, one in
+		for i, one in
 			{
 				{ 90, 58, V(1.24, 1.16, 0.1), 0.62 },
 				{ 104, 70, V(0.84, 1.62, 0.16), 0.66 },
@@ -132,6 +138,9 @@ return {
 				{ 180, 56, V(0.24, 1.5, 1.12), 0.64 },
 			}
 		do
+			if w.far and i == 5 then
+				continue
+			end
 			local root = w.Hair.at(one[1], one[2], 0.02) - head
 			local way = one[3] - root
 			lock("spike", { 0.3, one[4], one[4] * 0.9, one[4] * 0.55, 0 }, {

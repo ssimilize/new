@@ -168,7 +168,7 @@ end
 -- A splash that stands as a crown: a cup whose rim runs out into five drops.
 local function splash(w: any, hair: any, at: Vector3, act: any)
 	local c = w.colours
-	local around, rows = if w.far then 15 else 40, if w.far then 2 else 6
+	local around, rows = if w.far then 15 else 36, if w.far then 2 else 6
 	local shape = w.Shape.new()
 	local owner = shape:Part("tube")
 	local function peak(t: number): number
@@ -239,7 +239,7 @@ local function splash(w: any, hair: any, at: Vector3, act: any)
 		local put =
 			Small.on(w, CFrame.new(at + way * (0.5 + 0.46 * p) + V(0, 0.45 + 0.76 * p, 0)), act["drop" .. i])
 		put.name, put.finish, put.tones = "foam", "matt", false
-		w:Put(Small.ball(w, r, FOAM, { sides = 11, rows = 7 }), put)
+		w:Put(Small.ball(w, r, FOAM, { sides = 10, rows = 6 }), put)
 		if not w.far then
 			local far = Small.on(
 				w,
@@ -248,7 +248,7 @@ local function splash(w: any, hair: any, at: Vector3, act: any)
 			)
 			far.name, far.finish, far.line, far.tones = "drop", "matt", 0.02, false
 			local size = 0.1 - 0.015 * (i % 3)
-			local drop = Small.bead(w, size, if i % 2 == 0 then FOAM else c.tip, { sides = 9, rows = 6 })
+			local drop = Small.bead(w, size, if i % 2 == 0 then FOAM else c.tip, { sides = 8, rows = 5 })
 			w:Put(drop, far)
 		end
 	end

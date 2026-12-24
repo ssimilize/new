@@ -57,7 +57,7 @@ return {
 					damp = 0.5,
 					heavy = 0.5,
 					wind = 0.9,
-					rings = o.rings or 17,
+					rings = o.rings or 21,
 					dark = o.dark,
 					fine = o.fine,
 					rise = false,

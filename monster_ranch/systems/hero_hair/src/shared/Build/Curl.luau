@@ -5,9 +5,9 @@
 
 		Curl.put(hair, {
 			name, path = { places or Vector3 }, wide = { radius ... }, flat = 1 (height of its section), sides = 9, rings = 14
-			chain | bones = 2, stiff, damp, heavy, wind, rise = false
+			chain | bind | bones = 2, stiff, damp, heavy, wind, rise = false
 			base, tip, tipFrom = 0.5, tipMuch = 1      its colour on the way
-			shade = fn(before)|0x, deep = 0.1 (from -1 all lit to 1 all dark), lines = { across -1..1 ... }, line = 0x, glow = 0x (a
+			shade = fn(before)|0x, deep = 0.1 (from -1 all lit to 1 all dark), lines = { across -1..1 ... }, strands = false (none), line = 0x, glow = 0x (a
 			stroke of light), dark = 0 (the first share of the way lies in the shade of others)
 		}) -> chain
 		Curl.roll(hair, { turn, height, lift = 0, r = 0.27 (of the roll), wide = 0.2, thick = 0.4 (of its width), turns = 1.0, lean =
@@ -17,6 +17,7 @@
 		Curl.helix(path, { r = radius | { ... }, turns, from = degrees, hand = 1, steps = 8 a turn }) -> path      a coil around a curve
 ]]
 
+local Flow = require(script.Parent.Flow)
 local Tube = require(script.Parent.Tube)
 
 local Curl = {}
@@ -92,6 +93,36 @@ function Curl.put(hair: any, o: any): any
 				return under(before)
 			end,
 		})
+		-- Its strands follow it all around (Flow); a thin curl has too little room for them.
+		local middle = pick(wide, 0.5)
+		local many = if o.strands == false then 0 else math.clamp(math.floor(middle * 22), 0, 7)
+		if many > 1 then
+			hair.curls = (hair.curls or 0) + 1
+			local rows = Flow.set(hair.curls * 1.7, many)
+			local function strand(field: any): any
+				return function(_, _, _, _, _, _, p, q, h)
+					return field(rows, math.atan2(h, q) / math.pi, p, math.pi * pick(wide, p), long)
+				end
+			end
+			table.insert(rules, {
+				field = strand(Flow.slips),
+				inside = function(_, _, _, _, _, _, before)
+					return mix(before, under(before), 0.6)
+				end,
+			})
+			table.insert(rules, {
+				field = strand(Flow.threads),
+				inside = function(_, _, _, _, _, _, before)
+					return mix(before, o.glow or cut.lit(before, 0), 0.32)
+				end,
+			})
+			table.insert(rules, {
+				field = strand(Flow.lines),
+				inside = function(_, _, _, _, _, _, before)
+					return mix(before, o.line or hair.line, 0.6)
+				end,
+			})
+		end
 		for i, at in o.lines or { -0.2 } do
 			local a, b = 0.06 + 0.06 * i, 0.94 - 0.13 * i
 			table.insert(rules, {
@@ -120,7 +151,7 @@ function Curl.put(hair: any, o: any): any
 		end
 		shape.rules = rules
 	end
-	local bind: any = "neck"
+	local bind: any = o.bind or "neck"
 	if o.chain then
 		bind = o.chain
 	elseif (o.bones or 0) > 0 then
@@ -179,6 +210,9 @@ function Curl.roll(hair: any, o: any): any
 	local own = table.clone(o)
 	local wide = o.wide or 0.2
 	own.path = path
+	if type(o.whole) == "function" and (o.bones or 0) == 0 then
+		own.bind = o.whole(middle) -- Act.heap: it goes with the others and keeps its form
+	end
 	own.wide = if type(wide) == "table" then wide else { wide * 0.7, wide, wide, wide * 0.95, wide * 0.7 }
 	own.flat, own.up = o.thick or 0.4, way:Cross(side)
 	own.sides, own.rings = o.sides or 6, o.rings or 12

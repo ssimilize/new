@@ -16,7 +16,8 @@ local function start(w: any, hair: any): any
 		line = Tone.line(w, OWN, c.hair, 0x4A4060, 0.62),
 		shade = Tone.mix(w, OWN, c.hair, 0xA79CC0, 0.46),
 		deep = Tone.mix(w, OWN, c.hair, 0x8D82AC, 0.56),
-	}, { tipMuch = 0, thick = 0.5 })
+		glint = Tone.glint(w, OWN, 0xFFFFFF),
+	}, { tipMuch = 0, thick = 0.5, fine = 0 }) -- cream has no strands
 end
 
 return {
@@ -60,7 +61,7 @@ return {
 			lines = 0,
 			throw = false,
 		})
-		for _, one in
+		for i, one in
 			{
 				{ 106, -30, 0.5, -0.06, 1.25 },
 				{ 146, -30, 0.26, -0.34, 1.35 },
@@ -89,7 +90,10 @@ return {
 				size = one[5] * 0.98,
 				lift = 0.26,
 				root = 42,
-				bones = 0,
+				bones = if i <= 11 then 1 else 0, -- the wind ruffles all but the top ones
+				hold = 0.42,
+				stiff = 0.7,
+				wind = 0.8,
 				rings = 7,
 				thick = 0.5,
 				twist = 58 * math.abs(math.sin(math.rad(one[1]))),
@@ -144,7 +148,7 @@ return {
 					up = one[4],
 					size = one[5] * 0.9,
 					lift = 0.24,
-					bones = 0,
+					bones = 1,
 					rings = 7,
 					thick = 0.46,
 				})
@@ -175,7 +179,7 @@ return {
 			hug = 0.4,
 			across = 7,
 			rows = 7,
-			lines = 1,
+			lines = 0,
 			shade = hair.shadeOf,
 			dark = 0.26,
 		})

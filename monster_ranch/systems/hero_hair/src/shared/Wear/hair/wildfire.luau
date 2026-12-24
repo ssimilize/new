@@ -2,6 +2,7 @@
 -- A long wild mane: ragged fringe, points that burst out at the sides, a crest, and a heavy fall down to the hips.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Tone = require(Build.Tone)
@@ -17,6 +18,7 @@ local function start(w: any, hair: any): any
 		shade = Tone.mix(w, OWN, c.hair, 0x3E0424, 0.46),
 		deep = Tone.mix(w, OWN, c.hair, 0x34041F, 0.68),
 		lines = 1,
+		glint = Tone.glint(w, OWN),
 	})
 	return Mane.set(hair, { stiff = 0.72, tipFrom = 0.5, thick = 0.46 })
 end
@@ -28,6 +30,28 @@ return {
 	set = "dragonlord",
 	tier = 3,
 	channels = { "hair", "tip" },
+	live = require(Live.Smoulder)({
+		key = "ember.tongue",
+		tones = function(kit)
+			local c, mix = kit.colours, kit.mix
+			return {
+				rim = mix(c.hair, 0x1A0410, 0.7),
+				edge = c.hair,
+				body = mix(c.hair, 0xFF7A2A, 0.75),
+				core = 0xFFD98A,
+			}
+		end,
+		sprite = "glow",
+		colour = function(kit)
+			return { 0xFFC46A, kit.mix(kit.colours.hair, 0xFF4A20, 0.6) }
+		end,
+		size = 0.2,
+		rate = 1,
+		fast = 10,
+		awake = 20,
+		gravity = -2,
+		glow = 1,
+	}),
 	line = { front = 0.72, side = 0.24, shade = 0.34 },
 	cap = { back = -0.5, lift = 0.12, cell = 0.24, ring = 200 },
 	back = function(w, hair)
@@ -50,7 +74,7 @@ return {
 				head + V(a * 0.94 + out * 0.42, low * 0.92, 1.18 + o.lift * 0.6),
 				head + V(a * 0.96 + out, low, 1.36 + o.lift * 0.6),
 			}, {
-				bones = if low < -1.4 then 3 else 1,
+				bones = if low >= -1.4 then 1 elseif o.name == "under" then 2 else 3,
 				hold = if low < -1.4 then 0.4 else 0.56,
 				stiff = if low < -1.4 then 0.36 else 0.6,
 				damp = 0.5,
@@ -103,7 +127,7 @@ return {
 			local a = math.rad(t)
 			local x, z = math.sin(a), -math.cos(a)
 			local foot = w.Hair.at(t, high, 0.06)
-			lock("burst", wide("leaf", size), {
+			local bind = lock("burst", wide("leaf", size), {
 				{ t - s * 6, high + 26, 0.1 },
 				foot + V(x * 0.1, 0.02, z * 0.1),
 				foot + V(x * reach * 0.42, -0.1, z * reach * 0.42 + 0.04),
@@ -111,6 +135,8 @@ return {
 				foot + V(x * reach * 1.1, up, z * reach * 1.1 + 0.14),
 			}, {
 				rise = false,
+				bones = 1,
+				hold = 0.32,
 				stiff = 0.8,
 				out = V(-z * s, 0.55, x * s),
 				dark = o and o.dark,
@@ -119,6 +145,7 @@ return {
 				rings = 9,
 				thick = 0.6,
 			})
+			w:Spot("tip", bind, foot + V(x * reach * 1.1, up, z * reach * 1.1 + 0.14))
 		end
 		for s = -1, 1, 2 do
 			burst(180 - s * 88, 20, 1.02, 0.12, 1.2, { base = bright })
@@ -150,13 +177,14 @@ return {
 		do
 			local a = math.rad(one[1])
 			local s, k = math.sin(a), -math.cos(a)
-			lock("crest", wide("leaf", one[4]), {
+			local bind = lock("crest", wide("leaf", one[4]), {
 				{ one[1], 82, 0.04 },
 				head + V(s * one[2] * 0.4, 1.36 + one[3] * 0.3, k * one[2] * 0.4 + 0.1),
 				head + V(s * one[2] * 0.9, 1.48 + one[3] * 0.4, k * one[2] * 0.9 + 0.12),
 				head + V(s * one[2] * 1.36, 1.36 + one[3] * 0.2, k * one[2] * 1.36 + 0.14),
 				head + V(s * one[2] * 1.66, 1.12 + one[3] * 0.1, k * one[2] * 1.66 + 0.14),
 			}, { lines = { 0.2 }, thick = 0.42, rings = 8, stiff = 0.8 })
+			w:Spot("tip", bind, head + V(s * one[2] * 1.66, 1.12 + one[3] * 0.1, k * one[2] * 1.66 + 0.14))
 		end
 	end,
 	front = function(w, hair)

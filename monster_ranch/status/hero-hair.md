@@ -10,3 +10,14 @@ Newest last. A session that takes this lane over reads the tail first.
 - 2026-12-23T18:04:08Z doing: hero-hair: head pieces of sets 13 to 22 done, hair holds in every hair colour, hair under hats lies still; now glasses and fun hats (Codex quota used up until 26 Dec: no drawn targets)
 - 2026-12-23T18:51:32Z doing: hero-hair: six fun hats and six pairs of glasses done; all head pieces whole from afar; hair of all styles sits under all hats. Waits for the lead: faces, heads of sets 13 to 22, glasses, hats, and the answer on Blender hair
 - 2026-12-24T04:09:19Z doing: head pieces: living faces, richer hair, hats that do something (fresh start from the hand-off)
+- 2026-12-24T06:30Z committed `2d438638`: living face, hats and glasses that act, hair with fire, storm, sea, stars, weather, hair painted in strands
+  with a ring of light. In work: crowns closed on top (`Build/Fan` lid), strands on tails, curls and rolled hair, a hem that swings (`Build/Hem`), heaps of
+  curls that wobble (`Act.heap`), shadows and embers (`Live/Smoulder`), hair for the ten sets that wore borrowed hair (two helpers, brief in
+  `systems/hero_hair/notes/new_hair.md`), denser `springtop`, locs over the forehead of `goldlocs`. Then: `tools/table.py` (weights in the README),
+  mix specs, before-and-after strips (`tools/before.luau after ...`, `tools/strip.py`), an independent check, the report.
+- 2026-12-24T07:38Z built since: ten sets have hair of their own (`saltcurls` Captain Crosswind, `rosecoil` Queen of Sparkle, `cratermop` First Cheese,
+  `marblecurls` Laurel, `tinmop` Wind-up, `bluestreak` Comet, `hallpigtails` Yellow Rooms, `chickfluff` Hatched, `patchlocks` Stitches,
+  `honeyloaf` Toasted); Six Wings' waves rebuilt (one full mass, open above the bow); braids with a hairline above the brows; heaps of curls quiver in
+  four parts (`Act.heap`); spirals drawn on round curls (`Puff`, `swirl`); small effects on ten more styles (spray, down, honey, gold and moon dust, paper,
+  sparks, z, glints). Rule in `acts`: every hairstyle has bones of its own. Fixed: the red pillar out of the captain's head (`Shell.reachOf`), crownhorn's weight.
+  Still to do: strips before/after, `tools/table.py`, the independent check, the report.

@@ -30,12 +30,12 @@ return {
 	line = { front = 0.78, side = 0.16, shade = 0.1 },
 	cap = { back = -0.5, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
-		start(w, hair)
+		local lock = start(w, hair)
 		local c = w.colours
 		-- Full and round, its ends rolled under.
 		local cuts, tips = {}, {}
 		for i = 0, 8 do
-			cuts[i + 1] = { 70 + i * 27.5, -0.86 }
+			cuts[i + 1] = { 70 + i * 27.5, -0.9 }
 			if i < 8 then
 				tips[i + 1] = { 83.7 + i * 27.5, -1.0, 0, 0.5 }
 			end
@@ -43,6 +43,7 @@ return {
 		Fan.put(w, hair, {
 			name = "bob",
 			part = { 180, 88 },
+			swing = { from = 0.1, many = 5, out = 0.36, stiff = 0.6, wind = 0.6 },
 			cuts = cuts,
 			tips = tips,
 			crown = true,
@@ -60,6 +61,16 @@ return {
 			shineAt = 0.66,
 			throw = false,
 		})
+		-- Flat under the plait, where fringe and bob part: no dark hole beside it.
+		for s = -1, 1, 2 do
+			lock("under", { 0.4, 0.62, 0.66, 0.5, 0.2 }, {
+				{ 34 * s, 74, 0.1 },
+				{ 60 * s, 62, 0.16 },
+				{ 80 * s, 44, 0.2 },
+				{ 92 * s, 24, 0.24 },
+				{ 98 * s, 4, 0.24 },
+			}, { bones = 0, rings = 7, thick = 0.3 })
+		end
 		-- The plait: from ear to ear over the crown, half sunk in.
 		local path = {}
 		for i = -7, 7 do
@@ -95,8 +106,8 @@ return {
 		local lock = start(w, hair)
 		Fan.put(w, hair, {
 			name = "fringe",
-			part = { -26, 74 },
-			cuts = { { -78, 0.08 }, { -38, 0.56 }, { -14, 0.6 }, { 10, 0.54 }, { 36, 0.42 }, { 78, 0.06 } },
+			part = { -20, 84 }, -- up to the plait and under it: lower, the dark of the cap shows between them
+			cuts = { { -86, 0.06 }, { -38, 0.56 }, { -14, 0.6 }, { 10, 0.54 }, { 36, 0.42 }, { 86, 0.04 } },
 			tips = {
 				{ -66, -0.22, -4, 0.95 },
 				{ -28, 0.24, -2, 1.05 },

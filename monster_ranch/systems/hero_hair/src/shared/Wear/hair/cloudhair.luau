@@ -25,35 +25,21 @@ local LINE = Shell.line({
 local MIDDLE = V(0, 0.62, 0.3)
 
 -- What rests on a head is still made of air: it breathes, swells when she falls, and comes to rest late.
-local ACTS = {
-	{
-		"air",
-		V(0, 0.5, 0.3),
-		function(s, own)
-			local x = Act.spring(
-				own,
-				"x",
-				math.clamp(s.jolt.X * 0.05 - s.turn * 0.035 + s.air.X * 0.25, -12, 12),
-				6,
-				0.2,
-				s.dt
-			)
-			local z =
-				Act.spring(own, "z", math.clamp(s.jolt.Z * 0.05 + s.air.Z * 0.36, -8, 14), 6, 0.22, s.dt)
-			local y = Act.spring(
-				own,
-				"y",
-				math.clamp(s.air.Y * 0.008 - s.jolt.Y * 0.0008, -0.14, 0.22),
-				7,
-				0.18,
-				s.dt
-			)
-			y += 0.035 * math.sin(s.time * 1.2) + s.lift * 0.1 * math.sin(s.time * 3.1)
-			return CFrame.new(0, y, 0)
-				* CFrame.Angles(math.rad(z + 1.2 * math.sin(s.time * 0.8)), 0, math.rad(x))
-		end,
-	},
-}
+local function rest(s: any, own: any): CFrame
+	local x = Act.spring(
+		own,
+		"x",
+		math.clamp(s.jolt.X * 0.05 - s.turn * 0.035 + s.air.X * 0.25, -12, 12),
+		6,
+		0.2,
+		s.dt
+	)
+	local z = Act.spring(own, "z", math.clamp(s.jolt.Z * 0.05 + s.air.Z * 0.36, -8, 14), 6, 0.22, s.dt)
+	local y =
+		Act.spring(own, "y", math.clamp(s.air.Y * 0.008 - s.jolt.Y * 0.0008, -0.14, 0.22), 7, 0.18, s.dt)
+	y += 0.035 * math.sin(s.time * 1.2) + s.lift * 0.1 * math.sin(s.time * 3.1)
+	return CFrame.new(0, y, 0) * CFrame.Angles(math.rad(z + 1.2 * math.sin(s.time * 0.8)), 0, math.rad(x))
+end
 local function above(_: number, b: number, c: number): number
 	return Act.soft((b - 0.5) / 0.95) * (0.55 + 0.45 * Act.soft((c + 0.7) / 1))
 end
@@ -90,7 +76,7 @@ return {
 	back = function(w, hair)
 		local o = start(w, hair)
 		o.name = "cloud"
-		o.bind = Act.new(w, ACTS).with("air", above)
+		o.bind = Act.heap(w, { quick = 6, much = 1.3, move = rest, share = above })
 		for i = 0, 6 do
 			local a = math.rad(66 + i * 38)
 			w:Spot(

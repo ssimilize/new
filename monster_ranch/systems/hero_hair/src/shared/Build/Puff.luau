@@ -14,7 +14,9 @@
 		          one that stands on its own
 	look:     name, colour = 0x | fn(a, b, c) -> 0x (the calm middle), lit = 0x (the bumps in the light), deep = 0x (the underside),
 		      high = 0.5, low = -0.3 (from where on a bump is lit, below which it is deep: 1 = straight to the light .. -1),
+		      arc = 0x | false: the thin light on the upper edge of every bump that is not lit (without it the back of an afro is one flat mass),
 		      ticks = false: no small marks, middle = Vector3 (of the whole), finish, domes = 9 (sides of a dome), fine = 3 (its rows), ink
+		      swirl = 0x: a spiral drawn on every bump, as on the curls of a statue; one to the left, the next to the right
 		      cloud = 0.4: every ball white above, `colour` in between, `deep` below, and all of it deeper below that height
 ]]
 
@@ -100,14 +102,15 @@ local function paint(w: any, hair: any, shape: any, o: any, origin: Vector3)
 	end
 	local count = #bumps
 	local px, py, pz = math.huge, 0, 0
-	local top, calm, tick = -1, -1, -1
+	local top, calm, tick, arc = -1, -1, -1, -1
 	local function find(x: number, y: number, z: number)
 		if x == px and y == py and z == pz then
 			return
 		end
 		px, py, pz = x, y, z
 		local a, b, c = x - ox, y - oy, z - oz
-		top, calm, tick = -1, -1, -1
+		top, calm, tick, arc = -1, -1, -1, -1
+		local first, first2 = 9, nil -- the bump this place belongs to
 		for i = 1, count do
 			local one = bumps[i]
 			local r = one[4]
@@ -115,6 +118,9 @@ local function paint(w: any, hair: any, shape: any, o: any, origin: Vector3)
 			local far = ex * ex + ey * ey + ez * ez
 			if far > r * r * 2.2 then
 				continue
+			end
+			if far / (r * r) < first then
+				first, first2 = far / (r * r), one
 			end
 			if one[5] > low then
 				calm = max(calm, r * 1.12 - sqrt(far))
@@ -128,6 +134,19 @@ local function paint(w: any, hair: any, shape: any, o: any, origin: Vector3)
 				local down = -(ex * one[6] + ey * one[7] + ez * one[8]) / max(d, 1e-3)
 				tick = max(tick, 0.045 * r * 3 * (down - 0.45) - abs(d - r * 0.66))
 			end
+		end
+		-- A crescent: inside a circle pushed towards the light, outside of one pushed less.
+		if first2 and first2[5] <= high then
+			local one = first2
+			local r = one[4]
+			local ex, ey, ez = a - one[1], b - one[2], c - one[3]
+			local s, q = r * 0.2, r * -0.12
+			local gx, gy, gz = ex - one[6] * s, ey - one[7] * s, ez - one[8] * s
+			local hx, hy, hz = ex - one[6] * q, ey - one[7] * q, ez - one[8] * q
+			arc = math.min(
+				r * 0.66 - sqrt(gx * gx + gy * gy + gz * gz),
+				sqrt(hx * hx + hy * hy + hz * hz) - r * 0.68
+			)
 		end
 	end
 	local function base(x: number, y: number, z: number): any
@@ -200,10 +219,72 @@ local function paint(w: any, hair: any, shape: any, o: any, origin: Vector3)
 			return if calm > 0 then tick else -0.1
 		end, o.tick or deep)
 	end
+	if o.arc ~= false then
+		local thin = o.arc or mix(if type(colour) == "function" then hair.base else colour, lit, 0.42)
+		add(function(x, y, z)
+			find(x, y, z)
+			return arc
+		end, thin)
+	end
 	add(function(x, y, z)
 		find(x, y, z)
 		return top
 	end, lit)
+end
+
+-- A spiral on every bump: it begins at its lower edge and winds up into its middle; and a line around each.
+local TURNS, WIDE = math.pi * 2 * 1.3, 1.02
+local function swirl(shape: any, o: any, origin: Vector3, middle: Vector3)
+	local list = {}
+	for i, one in o.balls do
+		local centre = Vector3.new(one[1], one[2], one[3])
+		local pole = (centre - middle).Unit
+		local side = pole:Cross(if abs(pole.Y) > 0.9 then Vector3.zAxis else Vector3.yAxis).Unit
+		list[i] = {
+			centre = centre + origin,
+			r = one[4],
+			pole = pole,
+			side = side,
+			up = side:Cross(pole),
+			hand = if i % 2 == 0 then 1 else -1,
+			from = -1.9 + 0.7 * sin(i * 2.4),
+		}
+	end
+	shape.rules = shape.rules or {}
+	table.insert(shape.rules, {
+		field = function(x, y, z)
+			local best, next_, mine = 9, 9, nil
+			for _, one in list do
+				local centre = one.centre
+				local a, b, c = x - centre.X, y - centre.Y, z - centre.Z
+				local d = sqrt(a * a + b * b + c * c) - one.r
+				if d < best then
+					best, next_, mine = d, best, one
+				elseif d < next_ then
+					next_ = d
+				end
+			end
+			if not mine then
+				return -1
+			end
+			local n = (Vector3.new(x, y, z) - mine.centre).Unit
+			local out = math.acos(math.clamp(n:Dot(mine.pole), -1, 1))
+			local around = math.atan2(n:Dot(mine.up), n:Dot(mine.side) * mine.hand) - mine.from
+			around %= math.pi * 2
+			-- A line in the valley between two of them, thinner above, where the light lies.
+			local value = (if n.Y > 0.35 then 0.016 else 0.026) - (next_ - best) * 0.55
+			for k = 0, 1 do
+				local t = (around + k * math.pi * 2) / TURNS
+				if t <= 1 then
+					-- Thin where it begins, full in its bend, thin in the middle.
+					local wide = 0.026 * math.min(t * 5, 1) * (1 - 0.45 * t)
+					value = max(value, wide - abs(out - WIDE * (1 - t) ^ 0.85) * mine.r)
+				end
+			end
+			return value
+		end,
+		inside = o.swirl,
+	})
 end
 
 -- One dome a ball, its pole outwards; triangles that lie inside another ball or the core are left out.
@@ -343,6 +424,9 @@ function Puff.head(w: any, hair: any, o: any): any
 	if o.form then
 		local over = domes(w, o, w.M.head, o.middle or Vector3.zero, form)
 		paint(w, hair, over, o, w.M.head)
+		if o.swirl and not w.far then
+			swirl(over, o, w.M.head, o.middle or Vector3.zero)
+		end
 		put(w, hair, over, o)
 	end
 	return form

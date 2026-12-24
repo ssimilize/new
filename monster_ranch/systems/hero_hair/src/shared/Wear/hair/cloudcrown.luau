@@ -2,6 +2,7 @@
 -- A big round afro: soft bumps all around, light on the crown, two tiny curls before the ears.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Act = require(Build.Act)
 local Mane = require(Build.Mane)
 local Puff = require(Build.Puff)
 local Shell = require(Build.Shell)
@@ -47,7 +48,7 @@ return {
 	back = function(w, hair)
 		hair.ring = false
 		local o = look(w)
-		o.name = "crown"
+		o.name, o.bind = "crown", Act.heap(w)
 		o.balls = Puff.around(66, {
 			r = 1,
 			size = 0.47,
@@ -61,7 +62,7 @@ return {
 		})
 		o.form = Puff.egg(MIDDLE, 1.72, 1.36, 1.5)
 		o.line = LINE
-		o.step, o.back, o.rows, o.soft = 9, 14, 7, 0.45
+		o.step, o.back, o.rows, o.soft, o.domes = 9, 14, 7, 0.45, 11
 		Puff.head(w, hair, o)
 	end,
 	front = function(w, hair)
@@ -85,6 +86,7 @@ return {
 			local p = w.Hair.at(i * 21, 62 - 1.5 * i * i, 0.16) - head
 			table.insert(row.balls, { p.X, p.Y, p.Z, 0.34 + 0.02 * math.sin(i * 2) })
 		end
+		row.bind = Act.heap(w)
 		row.at, row.middle, row.high = Vector3.zero, Vector3.new(0, 0.1, 0.3), 0.78
 		Puff.free(w, hair, row)
 		-- Down to the ears with a clean edge, for the backs of others.

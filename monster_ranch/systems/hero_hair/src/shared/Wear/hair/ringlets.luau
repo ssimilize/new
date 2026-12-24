@@ -2,6 +2,7 @@
 -- A heap of big fat curls, each one rolled up like a snail, the largest right over the forehead.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Act = require(Build.Act)
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Shell = require(Build.Shell)
@@ -24,11 +25,14 @@ end
 -- { x, y, z, r, long, lean, turns }
 local function heap(w: any, hair: any, list: any, rows_: number?)
 	local rows = {}
+	local _, whole = Act.heap(w, { quick = 10, much = 1.2 })
 	for i, one in list do
 		local hand = if i % 2 == 0 then 1 else -1
 		local spiral = (one[7] or 0) > 0
+		local at = w.M.head + V(one[1], one[2], one[3])
 		rows[i] = {
-			at = w.M.head + V(one[1], one[2], one[3]),
+			at = at,
+			bind = whole(at),
 			r = one[4],
 			long = one[5] or 1.2,
 			lean = one[6] or 0,

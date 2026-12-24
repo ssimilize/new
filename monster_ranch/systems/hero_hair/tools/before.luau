@@ -1,7 +1,7 @@
 --!native
 --[[
 	Every head piece as it is now, one picture each in build/shots/<folder>: the pictures for "before and after".
-	  lune run systems/hero_hair/tools/before <folder> [part of a name]
+	  lune run systems/hero_hair/tools/before <folder> [duskfall,sharkhood,...]
 	hair: front, aside, behind, below, two moments of a run and of a dive; other pieces: front, aside, side, behind.
 ]]
 local fs = require("@lune/fs")
@@ -26,7 +26,7 @@ end
 for _, slot in { "hair", "hat", "glasses", "halo", "horns", "ears", "mask" } do
 	for _, file in fs.readDir("systems/hero_hair/src/shared/Wear/" .. slot) do
 		local id = string.gsub(file, "%.luau$", "")
-		if part and not string.find(slot .. "/" .. id, part) then
+		if part and not string.find("," .. part .. ",", "," .. id .. ",", 1, true) then
 			continue
 		end
 		local began = os.clock()

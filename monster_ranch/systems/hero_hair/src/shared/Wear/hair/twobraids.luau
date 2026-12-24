@@ -57,6 +57,7 @@ return {
 		-- Drawn from the parting down and to both sides.
 		Fan.put(w, hair, {
 			name = "over",
+			swing = { from = 0, many = 5, stiff = 0.66, wind = 0.5 },
 			part = { 180, 88 },
 			cuts = {
 				{ 78, -0.6 },

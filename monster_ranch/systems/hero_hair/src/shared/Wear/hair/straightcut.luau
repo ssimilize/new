@@ -55,6 +55,7 @@ return {
 		end
 		Fan.put(w, hair, {
 			name = "fall",
+			swing = { from = 0.2, many = 6, stiff = 0.42, wind = 0.75, heavy = 0.36 },
 			part = { 180, 88 },
 			cuts = cuts,
 			tips = tips,
@@ -90,6 +91,7 @@ return {
 		for s = -1, 1, 2 do
 			Fan.put(w, hair, {
 				name = "panel",
+				swing = { from = 0.2, many = 1, stiff = 0.42, wind = 0.75, heavy = 0.36 },
 				part = { 0, 88 },
 				cuts = if s > 0
 					then { { 58, -0.98 }, { 75, -1.0 }, { 94, -1.0 } }
@@ -117,6 +119,7 @@ return {
 		Fan.put(w, hair, {
 			name = "fringe",
 			crown = true,
+			swing = true,
 			cuts = cuts,
 			tips = tips,
 			lift = 0.24,

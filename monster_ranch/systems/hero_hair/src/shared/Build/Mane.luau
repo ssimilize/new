@@ -74,6 +74,14 @@ function Mane.set(hair: any, defaults: any?): (string, any, any, any?) -> any
 			one.ink = false -- from afar a wisp would be nothing but its line
 		end
 		local bones = one.bones or 0
+		if bones > 0 and not one.chain then
+			-- No two locks are alike in the wind: they part from each other instead of moving like one board.
+			hair.locks = (hair.locks or 0) + 1
+			local a, b = math.sin(hair.locks * 2.4), math.sin(hair.locks * 1.7 + 1)
+			one.stiff = (one.stiff or 0.7) * (1 + 0.22 * a)
+			one.wind = (one.wind or 1) * (1 + 0.38 * b)
+			one.heavy = (one.heavy or 0.25) * (1 + 0.24 * a * b)
+		end
 		if one.hold and not one.chain and bones > 0 then
 			-- The first share of it lies on the head and stays there, only what hangs down swings.
 			local shares = {}
@@ -124,8 +132,9 @@ end
 
 --[[
 	The way of a long lock: from the crown over the head and down, in waves if one likes.
-		Mane.fall(w, { turn, low, lift = 0.1, root = 84, from = 1 (how far its root goes around), spread = 1.1, back = 0.16 (studs it
-		stands off below), waves = 0, much = 0.1, phase = 0, flick = 0, steps }) -> path
+		Mane.fall(w, { turn, low, lift = 0.1, root = 84, peak = 0.05 (so much higher at the crown: a round head), from = 1 (how far its root goes around), spread = 1.1, back = 0.16 (studs it
+		stands off below), waves = 0, much = 0.1, phase = 0, flick = 0, steps, belly (how far out halfway down),
+		          out (how far it lies over the others below the head, too) }) -> path
 	low: how far down it ends, from the middle of the head. A lock with it wants hold = 0.4 to 0.5.
 ]]
 function Mane.fall(w: any, o: any): any
@@ -134,22 +143,31 @@ function Mane.fall(w: any, o: any): any
 	local head, lift, low, spread = w.M.head, o.lift or 0.1, o.low, o.spread or 1.1
 	local side = if o.turn > 180 then -1 else 1
 	local middle = 180
+	local out = Vector3.new(s, 0, k) * (o.out or 0)
+	-- With a belly it leaves the head at once: first in and then out would fold it.
+	local neck = 1.02 + math.max((o.belly or 0) - 1.02, 0) * 0.62
 	local rough = {
-		on(w, middle + (o.turn - middle) * (o.from or 0.7), o.root or 84, lift - 0.03),
+		on(w, middle + (o.turn - middle) * (o.from or 0.7), o.root or 84, lift + (o.peak or 0.05)),
 		on(w, o.turn, 58, lift + 0.02),
 		on(w, o.turn, 24, lift + 0.05),
 		w.Hair.at(o.turn, -12, lift + 0.05),
-		head + Vector3.new(s * 1.02, -0.96, k * 0.96 + (o.back or 0.16) * 0.5),
+		head + Vector3.new(s * neck, -0.96, k * 0.96 + (o.back or 0.16) * 0.5) + out,
 	}
 	if low < -1.3 then
 		table.insert(
 			rough,
-			head + Vector3.new(s * (1 + spread) / 2 * 1.02, (low - 0.96) / 2, k * 0.95 + (o.back or 0.16))
+			head
+				+ Vector3.new(
+					s * (o.belly or (1 + spread) / 2 * 1.02),
+					(low - 0.96) / 2,
+					k * 0.95 + (o.back or 0.16)
+				)
+				+ out
 		)
 	end
 	table.insert(
 		rough,
-		head + Vector3.new(s * spread + side * (o.flick or 0), low, k * 0.95 + (o.back or 0.16) * 1.3)
+		head + Vector3.new(s * spread + side * (o.flick or 0), low, k * 0.95 + (o.back or 0.16) * 1.3) + out
 	)
 	local waves = o.waves or 0
 	if waves == 0 then
@@ -172,7 +190,7 @@ end
 
 --[[
 	An end that stands off the head like a petal: from the crown over the skin, then outwards. Seen broad from before and behind.
-		Mane.flick(lock, w, { turn, high, reach = 0.5, up = 0.1, size = 1, root = 40, lift = 0.1, name, ... options of the lock })
+		Mane.flick(lock, w, { turn, high, reach = 0.5, up = 0.1, size = 1, root = 40, lift = 0.1, name, ... options of the lock }) -> what it hangs on, its tip
 ]]
 function Mane.flick(lock: any, w: any, o: any)
 	local s = if o.turn > 180 then -1 else 1
@@ -186,20 +204,22 @@ function Mane.flick(lock: any, w: any, o: any)
 	options.flat = true
 	options.rise = false
 	options.bones = o.bones or 1
-	options.hold = 0.5
+	options.hold = o.hold or 0.5
 	options.thick = o.thick or 0.3
 	options.rings = o.rings or 9
 	local wide = { 0.34, 0.58, 0.68, 0.68, 0.54, 0.3, 0 }
 	for i, v in wide do
 		wide[i] = v * size
 	end
-	lock(o.name or "flick", wide, {
+	local tip = foot + Vector3.new(x * reach * 1.15, -0.1 + up, z * reach * 1.15)
+	local bind = lock(o.name or "flick", wide, {
 		{ o.turn - s * (o.swing or 8), math.min(o.high + (o.root or 40), 84), lift * 0.8 },
 		{ o.turn, o.high + 15, lift + 0.05 },
 		foot + Vector3.new(x, -0.1, z) * 0.12,
 		foot + Vector3.new(x * reach * 0.6, -0.12 + up * 0.15, z * reach * 0.6),
-		foot + Vector3.new(x * reach * 1.15, -0.1 + up, z * reach * 1.15),
+		tip,
 	}, options)
+	return bind, tip
 end
 
 function Mane.row(lock: any, name: string, row: any)

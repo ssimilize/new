@@ -95,6 +95,8 @@ function Snail.put(w: any, hair: any, o: any)
 		return a * light.X + b * light.Y + c * light.Z
 	end
 	if not w.far then
+		hair.snails = (hair.snails or 0) + 1
+		local seed = hair.snails * 2.4
 		ball.rules = {
 			{
 				field = function(px, py, pz)
@@ -108,6 +110,33 @@ function Snail.put(w: any, hair: any, o: any)
 					return (0.13 - math.abs(d - 0.8)) * r * 0.9
 				end,
 				inside = o.lit or hair.tip,
+			},
+			{
+				-- Between two turns of the spiral lie strands: slips of shade that swell and run out along it.
+				field = function(px, py, pz)
+					if pz < 0 then
+						return -0.1
+					end
+					local a, b = px / (r * long) - ex, py / r - ey
+					local rho, turn = math.sqrt(a * a + b * b), math.atan2(b, a)
+					local f = (rho * turns - hand * turn / TURN) % 1
+					local broad = 0.34 * math.max(math.sin(turn * 1.5 + seed), 0)
+					return math.min(broad - f, f, 1 - rho) * r / turns
+				end,
+				inside = w.Colour.mix(base, dark, 0.6),
+			},
+			{
+				field = function(px, py, pz)
+					if pz < 0 then
+						return -0.1
+					end
+					local a, b = px / (r * long) - ex, py / r - ey
+					local rho, turn = math.sqrt(a * a + b * b), math.atan2(b, a)
+					local f = (rho * turns - hand * turn / TURN) % 1
+					local thin = 0.011 * math.max(math.sin(turn * 2 + seed * 2.3), 0) ^ 0.6
+					return math.min(thin - math.abs(f - 0.56) * r / turns, (0.86 - rho) * r)
+				end,
+				inside = w.Colour.mix(base, o.line or line, 0.62),
 			},
 			{
 				field = function(px, py, pz)
@@ -165,6 +194,7 @@ function Snail.put(w: any, hair: any, o: any)
 		})
 	end
 	local put = Small.on(w, place, o.bind or "neck")
+	put.home = "neck"
 	put.lies = true -- under a hat it is pressed flat
 	put.name, put.finish, put.tones, put.line = o.name or "curl", hair.finish, false, o.ink
 	w:Put(ball, put)

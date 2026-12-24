@@ -27,13 +27,18 @@ end
 
 local ACTS = { { "hat", V(0.02, 0.6, 0.06), Act.loose({ much = 1.3 }) } }
 
+-- Band and rim: the cloth of the hat, a tone lighter and purer (the accent of the set is the yellow of the moons on her back).
+local function violet(w: any): number
+	return w.Colour.rich(w.Colour.light(w.colours.main, 0.24), 0.5)
+end
+
 return {
 	id = "moonhat",
 	slot = "hat",
 	name = "Crescent Hat",
 	set = "moonwitch",
 	tier = 3,
-	channels = { "main", "accent", "metal", "glow" },
+	channels = { "main", "metal", "glow" },
 	-- What a witch's hat does: whatever its tip passes gets a little moon dust.
 	live = require(Live.Dust)({
 		spot = "hattip",
@@ -103,7 +108,7 @@ return {
 		local brim = w.Loft.make(rows, {
 			sides = if w.far then 14 else 34,
 			colour = function(r)
-				return if r < edge then under elseif r < edge + 2 then c.accent else c.main
+				return if r < edge then under elseif r < edge + 2 then violet(w) else c.main
 			end,
 			crisp = 60,
 			bottom = false,
@@ -231,10 +236,10 @@ return {
 			{ 0.17, 1.17 },
 			{ 0.52, 1.08 },
 			{ 0.56, 1.01 },
-		}, { sides = if w.far then 10 else 24, colour = c.accent, crisp = 60, bottom = false, top = false })
+		}, { sides = if w.far then 10 else 24, colour = violet(w), crisp = 60, bottom = false, top = false })
 		w.Cut.split(band, function(_, y, _, nx, _, nz)
 			return 0.012 - math.abs(y - 0.33 - 0.05 * math.sin(math.atan2(nx, nz) * 3))
-		end, w.Colour.mix(c.accent, c.main, 0.6))
+		end, w.Colour.mix(violet(w), c.main, 0.6))
 		put("band", band, {})
 		local arc = {}
 		for i = 0, 8 do

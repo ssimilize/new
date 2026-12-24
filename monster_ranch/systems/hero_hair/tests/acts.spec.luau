@@ -1,5 +1,6 @@
 -- Hats, glasses, halos and horns that move: each is taken through a minute of her life (stands, runs, flies, dives, lands,
--- awakens, catches stars) and has to stay on her head, the same way on every screen.
+-- awakens, catches stars) and has to stay on her head, the same way on every screen. And no hairstyle is a helmet: each has
+-- bones enough to move in the wind, not so many that a dressed hero gets too many, and its heap of curls stays on her too.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Wear = t.Package("Wear")
@@ -151,6 +152,60 @@ return function(t)
 				for _, chain in Wear.dress(look, find, true).chains do
 					expect(chain.kind == "own").toBe(false)
 				end
+			end)
+		end
+	end)
+
+	-- Bones of one hairstyle, front and back together: fewer is a helmet, more would be a hero with more than she may have.
+	local LEAST, MOST = 7, 66
+	-- A hood of wax with one wick; two puffs; a cloud, that is one heap with four parts that quiver.
+	local FEW = { candle = 3, twopuffs = 4, cloudcrown = 5, cloudhair = 5 }
+	describe("Hair in the wind", function()
+		local bare = Wear.dress(
+			{ colours = Looks.storm.colours, face = Looks.storm.face, pieces = {} },
+			function() end
+		).bones
+		for _, file in Files[t.Root .. "/systems/hero_hair/src/shared/Wear/hair"] or {} do
+			local id = string.match(file, "^(%w+)%.luau$")
+			if not id then
+				continue
+			end
+			it(id .. " moves and stays on", function()
+				local style = t.Shared("HeroHair", "Wear.hair." .. id)
+				local near = Wear.dress(
+					{ colours = Looks.storm.colours, face = Looks.storm.face, pieces = { "hair/" .. id } },
+					function()
+						return style
+					end
+				)
+				if #near.failed > 0 then
+					error(near.failed[1])
+				end
+				local many = near.bones - bare
+				if many < (FEW[id] or LEAST) or many > MOST then
+					error(many .. " bones")
+				end
+				local own = {}
+				for _, chain in near.chains do
+					if chain.kind == "own" then
+						table.insert(own, chain)
+					end
+				end
+				if #own == 0 then
+					return
+				end
+				life(near, function(sway, out)
+					local neck = Figure.warp(out, CFrame.identity, Figure.INDEX.neck)
+					for _, chain in own do
+						for i, bone in chain.bones do
+							local q = chain.points[i] + OFF
+							local far = (neck:PointToObjectSpace(sway.warps[bone] * q) - q).Magnitude
+							if far ~= far or far > FAR.default then
+								error(string.format("bone %d is %.2f studs away", i, far))
+							end
+						end
+					end
+				end)
 			end)
 		end
 	end)

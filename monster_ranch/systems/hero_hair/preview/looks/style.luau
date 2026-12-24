@@ -8,10 +8,15 @@ local process = require("@lune/process")
 local DEEP, BROWN, WARM, FAIR = 0xA25C33, 0xB8763F, 0xD9A072, 0xFFE0C8
 local AMBER = { eye = 0xE0791C, eye2 = 0xFFD257 }
 local COLOURS: { [string]: any } = {
+	bluestreak = { skin = FAIR, hair = 0x0D3A6E, tip = 0xFBFBFC, eye = AMBER, brow = 0x061D3F },
+	hallpigtails = { skin = FAIR, hair = 0xD5BB9A, tip = 0xB29376, eye = AMBER, brow = 0x7A6248 },
+	chickfluff = { skin = FAIR, hair = 0xFDDE0E, tip = 0xE59F08, eye = AMBER, brow = 0x9A6A08 },
+	patchlocks = { skin = FAIR, hair = 0xD3B2F2, tip = 0x9671BA, eye = AMBER, brow = 0x77459A },
+	honeyloaf = { skin = FAIR, hair = 0xF5CF62, tip = 0xE0A83A, eye = AMBER, brow = 0x9A6A20 },
 	cloudcrown = { skin = DEEP, hair = 0x4E261C, tip = 0x874433, eye = AMBER, brow = 0x2A120E },
 	twopuffs = { skin = DEEP, hair = 0x2A2432, tip = 0x5C5470, eye = AMBER, brow = 0x1C1620 },
 	springtop = { skin = BROWN, hair = 0xA83238, tip = 0xC8474A, eye = AMBER, brow = 0x5A1A1E },
-	goldlocs = { skin = DEEP, hair = 0x4A2A20, tip = 0xD9963C, eye = AMBER, brow = 0x2A120E },
+	goldlocs = { skin = DEEP, hair = 0x4A2A20, tip = 0xE99C34, eye = AMBER, brow = 0x2A120E },
 	beadbraids = { skin = BROWN, hair = 0x2A2432, tip = 0x2A2432, eye = AMBER, brow = 0x1C1620 },
 	moontails = { skin = FAIR, hair = 0xC9C6F4, tip = 0x6EE0AE, eye = AMBER, brow = 0x6A64B0 },
 	highpony = { skin = FAIR, hair = 0x0E5A6E, tip = 0x2A98A4, eye = AMBER, brow = 0x0A3444 },
@@ -70,6 +75,35 @@ local COLOURS: { [string]: any } = {
 		more = { metal = 0xFFCB38 },
 	},
 	wavehair = { skin = FAIR, hair = 0x1678DC, tip = 0x4CCBF6, eye = AMBER, brow = 0x14489A },
+	saltcurls = {
+		skin = FAIR,
+		hair = 0xC43F33,
+		tip = 0xE0623F,
+		eye = { eye = 0x1F9E84, eye2 = 0x8AF0C8 },
+		brow = 0x7A2418,
+	},
+	rosecoil = {
+		skin = FAIR,
+		hair = 0xFB9E96,
+		tip = 0xCF5668,
+		eye = { eye = 0x8A3FC8, eye2 = 0xD9A0FF },
+		brow = 0x9A3F52,
+	},
+	cratermop = { skin = FAIR, hair = 0x4A2A38, tip = 0x6A4450, eye = AMBER, brow = 0x3A1E28 },
+	marblecurls = {
+		skin = FAIR,
+		hair = 0xF5F8FC,
+		tip = 0xA1BEEB,
+		eye = { eye = 0x2A86D8, eye2 = 0x9AD8FF },
+		brow = 0x8A98B8,
+	},
+	tinmop = {
+		skin = FAIR,
+		hair = 0x7C2B19,
+		tip = 0xA5482C,
+		eye = { eye = 0x2478C8, eye2 = 0x9AD8FF },
+		brow = 0x571D0E,
+	},
 	ringlets = {
 		skin = FAIR,
 		hair = 0xC43C1A,
