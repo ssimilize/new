@@ -23,10 +23,10 @@ No health bar, no level, no word on the screen.
 | `server/Bout` | one fight on the clock: who may answer, when it closes, who is hidden |
 | `client/Show` | one fight as one sees it; the row of the state and the event `Beat` are all it knows |
 | `client/Clashes` | sixteen meetings as functions of time. Ten everybody knows, six only a power makes possible |
-| `client/Magic` | what powers and stuffs look like; drawn by the hand of system `powers` |
+| `client/Magic` | the stage and the clock of powers and stuffs: light of the world, stillness, both bodies act. `Spells` the twelve powers and `Traits` the nine stuffs, a row each; `Signs` puts up the drawings of `shared/Kit/Signs`. The wonders of two friends are drawn by the hand of system `powers` |
 | `client/Doors` | who can be asked, joined, answered |
 
-Pictures: `python tools/shot.py ring/<scene> --size 568x320` with `house` (a whole fight), `try` (the light one), `spells_a`, `spells_b`, `stuffs`.
+Pictures: `python tools/shot.py ring/<scene> --size 568x320` with `house` (a whole fight), `try` (the light one), `spells_a`, `spells_b`, `stuffs`. In six seconds and without the queue: `python systems/ring/tools/sketch.py all [mine] [its] [--small]` (powers and stuffs, stand-in bodies), `python systems/ring/tools/board.py` (all drawings).
 `tools/` holds what the scenes share.
 
 ## Decided here
