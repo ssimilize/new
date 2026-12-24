@@ -212,3 +212,28 @@ function W.hills()
 	end
 end
 
+-- The size somebody had a moment ago: the same body, larger, hardly there. Call at the very end.
+function W.ghost(line: string, form: number, size: number, at: CFrame, clear: number, colour: number, look, material)
+	local before = {}
+	for _, d in W.s.workspace:GetDescendants() do
+		before[d] = true
+	end
+	local pet = W.pet(line, form, size, at)
+	if look then
+		pet:LookAt(look)
+	end
+	W.run(1)
+	for _, d in W.s.workspace:GetDescendants() do
+		if not before[d] and d:IsA("BasePart") and d.Transparency < 1 then
+			d.Transparency, d.CastShadow, d.Color, d.Material = clear, false, W.hex(colour), material or Enum.Material.Neon
+			if d:IsA("MeshPart") then
+				pcall(function() d.TextureID = "" end)
+				pcall(function() d.TextureContent = Content.none end)
+			end
+		elseif not before[d] and (d:IsA("SurfaceAppearance") or d:IsA("ParticleEmitter") or d:IsA("Decal") or d:IsA("Texture")) then
+			d:Destroy()
+		end
+	end
+	return pet
+end
+
