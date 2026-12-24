@@ -17,6 +17,9 @@
 		fx:World(id)             colours, dust and debris of this world
 		fx:Craft(id?) -> id      what this world (nil: the one here) is made of; a dream (content/Dreams) names one of the nine
 		fx:Clear()               everything gone now
+		fx:Bright("impact", options) -> boolean     whether that burst lights up a wide disc (WIDE studs or more) now
+
+	Who wants it calm (Prefs.Motion off) sees no flash: a burst leaves its wide bright disc out, the rest of it plays.
 
 	Everything runs on the time of the stage. Counts follow the quality and fall with distance; when the pools are
 	used up small effects are left out before big ones. Eight seconds after the last one the pools are emptied.
@@ -26,6 +29,7 @@ local Packages = game:GetService("ReplicatedStorage").Packages
 local Rng = require(Packages.Rng)
 local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
 
+local Curves = require(script.Parent.Curves)
 local Effects = require(script.Parent.Effects)
 local Fevers = require(script.Parent.Fevers)
 local Where = require(script.Parent.Where)
@@ -37,6 +41,7 @@ local LAMPS, PILLARS = 3, 3
 local TRAILS = { 6, 10, 14 }
 local BIG = 5 -- a recipe with this many elements may use the last quarter of a pool
 local IDLE = 8
+local WIDE = 12 -- studs: a bright disc of this size is a flash
 
 local WHITE, BLACK = Color3.new(1, 1, 1), Color3.new()
 local GOLD, ROSE = Color3.fromRGB(255, 207, 56), Color3.fromRGB(255, 92, 138)
@@ -78,6 +83,9 @@ function Fx.new(steps: any, speed: () -> number, sprites: any)
 		_pillars = {},
 		_lamps = {},
 		_trails = {},
+		Calm = function(): boolean -- the stage puts Prefs.Motion here
+			return false
+		end,
 		Sent = 0, -- particles sent by bursts since the start, for the cost table
 	}, Fx)
 	self:World("toon")
@@ -543,14 +551,30 @@ function Fx:_place(recipe: any, where: any, options: any): any
 	}
 end
 
+local function flashes(element: any, size: number): boolean
+	return element.see == Curves.FLASH and not element.rate and biggest(element.size) * size >= WIDE
+end
+
+function Fx:Bright(name: string, options: any?): boolean
+	if self.Calm() then
+		return false
+	end
+	for _, element in Effects[name] or {} do
+		if flashes(element, options and options.size or 1) then
+			return true
+		end
+	end
+	return false
+end
+
 function Fx:Burst(name: string, where: any, options: any?)
 	local recipe = Effects[name]
 	assert(recipe, "Fx: there is no effect called " .. tostring(name))
 	local place = self:_place(recipe, where, options or {})
 	self:_wake()
-	local drawn = 0
+	local drawn, calm = 0, self.Calm()
 	for _, element in recipe do
-		if element.rate or (place.far and drawn >= 1) then
+		if element.rate or (place.far and drawn >= 1) or (calm and flashes(element, place.size)) then
 			continue
 		end
 		drawn += 1

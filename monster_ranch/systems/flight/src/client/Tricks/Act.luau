@@ -28,6 +28,7 @@ What she does: fields, every frame as you like
 	  s:Put(key, name, cframe, scale?, colour?)    a recipe of the kit ("flight/anvil")
 	  s:Toy(key, name, cframe, heights, colour?)   the same for "flight/<name>" of Kit/Toys.luau, sized in her heights
 	  s:Drop(key)
+	                                               whatever lies over the way ahead for a moment slides aside by itself
 	  s:Rope(key, points, thick, colour)           light through points
 	  s:Bolt(key, from, to, wild, thick, colour, pieces?)    s:Hoop(key, cframe, radius, thick, colour, pieces?)
 	Effects
@@ -54,6 +55,9 @@ local WIDTH = { 0.46, 0.58, 0.7, 0.86 } -- at most so wide, in screen heights: a
 local RIM = 0.86 -- the edge of a 16:9 screen, in heights from the middle
 local CORRIDOR = 0.15 -- half of the screen that stays free for the way, in screen heights
 local PITCH = { 1.3, 1.1, 0.92, 0.74 } -- small ones sound high
+-- A thing of a show that lies over the way this many seconds ahead, for so long, slides aside this fast (share a second).
+local AHEAD, OVER, ASIDE = 0.6, 0.15, 14
+local BROAD = 1.8 -- studs from the middle of a thing of the kit to its edge, at scale 1
 
 -- What of her acts is a word of hers (Stage/Voices.luau).
 local SAYS = { jump = "effort", cheer = "happy", yawn = "yawn", sneeze = "sneeze" }
@@ -234,6 +238,37 @@ function Act:_entry(name: string, build: () -> any): any
 	return entry
 end
 
+-- One must see where one flies, and the way is another one in every flight: what covers it moves to the nearer side.
+function Act:_aside(entry: any, cframe: CFrame, scale: number): CFrame
+	local eye, two = self._t.eye, 2 * self._t.tan
+	local spot = eye:PointToObjectSpace(cframe.Position)
+	local far = -spot.Z
+	if far <= 1 then
+		return cframe
+	end
+	if self._seen ~= self.life then -- where the way is on the screen, once a frame
+		local way = eye:PointToObjectSpace(self:Line(AHEAD))
+		self._seen = self.life
+		self._wayX, self._wayY = way.X / (-way.Z * two), way.Y / (-way.Z * two)
+	end
+	local high = far * two
+	local reach, shift = scale * BROAD / high, entry.shift or 0
+	local x, y = spot.X / high - self._wayX, spot.Y / high - self._wayY
+	local free = if math.abs(y) < reach then math.sqrt(reach * reach - y * y) else 0
+	if free > 0 and math.abs(x + shift) < free then
+		entry.over = (entry.over or 0) + self.dt
+		if entry.over > OVER then
+			entry.goal = (if x + shift < 0 then -free else free) - x
+		end
+	end
+	if entry.goal then
+		shift += (entry.goal - shift) * min(1, self.dt * ASIDE)
+		entry.shift = shift
+		return cframe + eye.RightVector * (shift * high)
+	end
+	return cframe
+end
+
 local function popped(age: number): number
 	local u = min(1, age / POP)
 	return max(0.03, 1 - (1 - u) ^ 2 * cos(u * 7))
@@ -246,6 +281,9 @@ function Act:Put(key: string, name: string, cframe: CFrame, scale: number?, colo
 		return thing and { thing = thing }
 	end)
 	if entry then
+		if self._owner == "show" then
+			cframe = self:_aside(entry, cframe, scale or 1)
+		end
 		entry.at, entry.scale = cframe, scale or 1
 		things:Move(entry.thing, cframe, entry.scale * popped(entry.age))
 	end

@@ -58,6 +58,24 @@ return function(t)
 			expect(problems(c)).toEqual({})
 		end)
 
+		it("light up no wide disc for whoever wants it calm; the rest of a burst plays", function()
+			local c, Stage = client()
+			local fx, at, big = Stage.Fx, Vector3.new(0, 1, 0), { size = 4, colour = Color3.new(1, 0.5, 0) }
+			local function sent(): number
+				local before = fx.Sent
+				fx:Burst("impact", at, big)
+				c:Advance(1, 1 / 30)
+				return fx.Sent - before
+			end
+			local all = sent()
+			expect(fx:Bright("impact", big)).toBe(true)
+			expect(fx:Bright("stars")).toBe(false) -- a hoop as small as a hand
+			c.kernel.Prefs.Motion(false)
+			expect(fx:Bright("impact", big)).toBe(false)
+			expect(sent()).toBe(all - 1)
+			expect(problems(c)).toEqual({})
+		end)
+
 		it("leaves nothing behind after 200 bursts, and never grows past its pools", function()
 			local c, Stage = client()
 			c:Advance(1)

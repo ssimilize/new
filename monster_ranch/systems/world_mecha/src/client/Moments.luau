@@ -269,9 +269,9 @@ local fist = {
 		pose.left = if near == 1 then straight else other
 		pose.right = if near == 2 then straight else other
 		local hips = face * A(0.1 + 0.42 * below, 0, 0)
-		if since > -0.46 and since < 0.75 then
-			local robot = place.Data.robot.robot
-			local from = hips * C(Robot.Reach(robot, pose, near))
+		local home = place.Data.robot -- moments are built before the place: on a slow phone he comes a little late
+		if home and since > -0.46 and since < 0.75 then
+			local from = hips * C(Robot.Reach(home.robot, pose, near))
 			local t = math.clamp((since + 0.46) / (HIT + 0.46), 0, 1)
 			local back = soft((since - 0.3) / 0.4)
 			-- It stops where the knuckles do not reach the way, and high enough: the camera looks up.
@@ -352,8 +352,12 @@ local battery = {
 			legs = { { lift = 0.5, bend = 0.7 }, { lift = 0.3 + 0.1 * swing, bend = 0.6 } },
 			wings = -0.6,
 		}
+		local home = place.Data.robot
+		if not home then
+			return
+		end
 		Robot.Lend(place, { hips = hips, pose = pose, share = 1 })
-		local s = place.Data.robot.robot.scale
+		local s = home.robot.scale
 		for index, egg in at.data.eggs do
 			local x = if index % 2 == 0 then 1 else -1
 			local bob = 2 * math.sin(beat * TAU + index * 1.7)

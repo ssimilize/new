@@ -256,8 +256,11 @@ local roll = {
 		end
 		-- He rolls on the inside of it, through the lowest part: there the lens has him in full. How far he turns about
 		-- himself is what a wheel in a ring does, and on the lowest point his face stands upright.
-		local sheep = place.Data.sheep.sheep
-		local radius = Sheep.RADIUS * sheep.scale
+		local home = place.Data.sheep
+		if not home then
+			return -- moments are built before the place: on a slow phone he comes a little late
+		end
+		local radius = Sheep.RADIUS * home.sheep.scale
 		local track = WIDE - 7 - radius
 		local go = data.start * 2 * (since + 0.2)
 		local spot = (here * A(0, 0, go) * C(0, -track, 0)).Position

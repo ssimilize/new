@@ -6,15 +6,14 @@
 		flashes.Step()                                                      after every frame
 		local worst, all, what = flashes.Stop()       the most in one second, all of them, and what they were
 
-	Counted: Fx:Flash, bursts and waves with a bright disc of LARGE studs or more, and every lamp (Neon part) that gets
-	brighter by a tenth or more. Bursts in the same moment are one flash. What a picture shows is measured by tools/flashes.py.
+	Counted: Fx:Flash, bursts and waves that light up a wide disc (Fx:Bright: 12 studs or more, none with reduced motion), and
+	every lamp (Neon part) that gets brighter by a tenth or more. Bursts in the same moment are one flash. What a picture shows
+	is measured by tools/flashes.py.
 ]]
-local LARGE = 12
 local SAME = 0.1 -- seconds
 
 return function(c)
 	local Stage = c.kernel.Core.Stage
-	local Effects, Curves = c:require(c.core.Stage.Effects), c:require(c.core.Stage.Curves)
 	local fx, workspace = Stage.Fx, c.world.workspace
 	local now, times, names, lamps, bright = 0, {}, {}, {}, {}
 	local burst, flash = fx.Burst, fx.Flash
@@ -26,15 +25,8 @@ return function(c)
 		end
 	end
 	fx.Burst = function(self, name, where, options)
-		for _, element in Effects[name] or {} do
-			local size = 0
-			for _, key in if type(element.size) == "table" then element.size else {} do
-				size = math.max(size, if type(key) == "table" then key[2] else 0)
-			end
-			if element.see == Curves.FLASH and size * ((options or {}).size or 1) >= LARGE then
-				light(name)
-				break
-			end
+		if self:Bright(name, options) then
+			light(name)
 		end
 		return burst(self, name, where, options)
 	end

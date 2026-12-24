@@ -230,6 +230,9 @@ function Stage.Attach(kernel: any)
 			return screen[name](screen, ...)
 		end
 	end
+	fx.Calm = function(): boolean
+		return not prefs.Motion()
+	end
 	local light = Light.new(steps, prefs, screen, beat)
 	Stage.Fx = fx
 	Stage.Light = light
