@@ -12,7 +12,7 @@
 		Wardrobe.FINALE[slot]              of a set: comes by itself when all the rest of it is there
 
 	kind      who gives it                                     when
-	"tailor"  the tailor of a land                             for STUFF[tier] units of the land's stuff; one shows the next piece of each of his sets, and sews one a day
+	"tailor"  the tailor of a land                             for STUFF[tier] units of the land's stuff; one shows the next piece of each of his sets; one a day from all tailors
 	"dream"   a dream world                                    on floors 3, 6, 9 ...: the next piece one lacks from there
 	"hill"    one of the 27 Hills (key = its body)             the first time one has helped it: one Hill, one back
 	"sewn"    a piece of a land's patch (content/Hearts)       when Story sews it: champions, mouse holes, the land's own game, silver
@@ -43,7 +43,7 @@ local Lands = require(script.Parent.Lands)
 local Wardrobe = {
 	STUFF = { 20, 20, 30, 45, 60 }, -- units of the land's stuff, by tier
 	STARS = 1000,
-	WAITS = 3, -- a tailor sews one piece a day for a player, the shop sells one a week; so many wait for her at most (NUMBERS.md 19)
+	WAITS = 3, -- the tailors together sew one piece a day for a player, the shop sells one a week; so many wait at most (NUMBERS.md 20)
 	SHELF = 6, -- looks a shop shows at a time
 	EVERY = 3, -- floors of a dream from piece to piece
 	FINALE = { aura = true, entrance = true, awakening = true },

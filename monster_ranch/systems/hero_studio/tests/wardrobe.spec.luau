@@ -238,7 +238,7 @@ return function(t)
 			end
 		)
 
-		it("a tailor sews one a day, and what one did not take waits, up to three", function()
+		it("the tailors sew one a day, all together, and what one did not take waits, up to three", function()
 			local save = { owned = {}, hands = {}, since = 100 * 86400 }
 			local function hands(day)
 				return Rules.hands(save, "tailor/toon", (100 + day) * 86400)
@@ -254,7 +254,8 @@ return function(t)
 			end
 			expect(hands(31)).toBe(0)
 			expect(hands(32)).toBe(1)
-			expect(Rules.hands(save, "tailor/jelly", 131 * 86400)).toBe(3) -- each has his own two hands
+			expect(Rules.hands(save, "tailor/jelly", 131 * 86400)).toBe(0) -- another one is no way around it
+			expect(Rules.hands(save, "shop", 131 * 86400)).toBe(3)
 		end)
 		Rows.use(t.Content("Release").Set)
 	end)

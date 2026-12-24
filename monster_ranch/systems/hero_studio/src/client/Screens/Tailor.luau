@@ -62,7 +62,7 @@ return {
 			local function offered(): { string }
 				return Rules.offer(use(), "tailor/" .. land, 0)
 			end
-			-- His sign: a hand for each piece he sews for her now.
+			-- His sign: a hand for each piece she may have sewn now, by him or another.
 			local function hands(): number
 				return Rules.hands(use(), "tailor/" .. land, ctx:Now())
 			end
@@ -253,7 +253,7 @@ return {
 									end,
 									Off = function()
 										return sewing()
-											or (hands() < 1 and "His hands are tired. Tomorrow again!")
+											or (hands() < 1 and "One a day. Tomorrow again!")
 											or (has() < row.way.n and "He needs more of it.")
 									end,
 									AnchorPoint = Vector2.new(0.5, 0),

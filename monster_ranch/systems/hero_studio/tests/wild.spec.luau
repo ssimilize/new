@@ -105,7 +105,7 @@ return function(t)
 			expect(table.find(Rules.offer(save, "tailor/toon", 1), path)).toBeNil()
 		end)
 
-		it("he is tired after one a day, and rested the next", function()
+		it("the tailors sew one a day, and again the next", function()
 			local h, p, _, _, at = start()
 			at[p] = { x = 0, y = 0, z = 0, land = "toon" }
 			h:System("Bag"):Add(p, "stuff", t.Content("Lands").ById.toon.stuff, 500, "test")
@@ -119,7 +119,7 @@ return function(t)
 			local left = h:System("Bag"):Count(p, "stuff", t.Content("Lands").ById.toon.stuff)
 			expect(buy("Reject")).toContain("Tomorrow")
 			expect(h:System("Bag"):Count(p, "stuff", t.Content("Lands").ById.toon.stuff)).toBe(left)
-			save.hands["tailor/toon"].at -= 1 -- a night later
+			save.hands.tailor.at -= 1 -- a night later
 			buy("Call")
 		end)
 

@@ -59,7 +59,7 @@ local Server = {
 				loved = 0,
 				given = { day = 0, users = {} },
 				since = 0, -- when she came to the open world for the first time
-				hands = {}, -- [tailor or shop] = { at, left }: Rules.hands
+				hands = {}, -- tailor, shop = { at, left }: Rules.hands
 			}
 		end,
 	},

@@ -4,7 +4,7 @@
 	Hears     Story.Heart (a piece of a land's patch), Hills.Over, Dreams.Began and Woke, Friends.Joined, Clouds.Made and Thanked. The wonders of the
 	          week are not built yet: whoever builds them calls HeroStudio:Earn(player, "wonder/toon")
 	Buy       a tailor's piece: one stands in his land, it is one of those he shows, and the bag has the stuff; or one of the six
-	          the shop shows, for stars. He sews one a day for her, the shop sells her one a week, up to three wait (Rules.hands)
+	          the shop shows, for stars. All tailors together sew one a day for her, the shop sells her one a week, up to three wait (Rules.hands)
 	What the saves of the others remember (patch, friends) is looked through when somebody comes: a piece that was given a place
 	later, or was lost on the way, is there the next time she plays.
 	The laziest cheats: buying what is not shown, from another land, without paying: refused. A dream one leaves at once: only
@@ -53,15 +53,14 @@ return function(ctx: any, Server: any): any
 		if Rules.hands(own, from.id, now) < 1 then
 			ctx:Fail(
 				if from.kind == "tailor"
-					then "His hands are tired. Tomorrow again!"
+					then "One a day. Tomorrow again!"
 					else "One a week. The next on Saturday!"
 			)
 		end
 		if not Bag:Take(player, kind, id, way.n, from.kind) then
 			ctx:Fail(if kind == "star" then "You need more stars." else "He needs more of it.")
 		end
-		Rules.sewn(own, from.id, now)
-		ctx:Dirty(player, "hands", from.id)
+		ctx:Dirty(player, "hands", Rules.sewn(own, from.id, now))
 		Server:Give(player, path, from.kind)
 		return { left = Bag:Count(player, kind, id) }
 	end

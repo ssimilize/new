@@ -3,7 +3,7 @@
 	Rules: what a save of the studio means. Pure, for both sides.
 
 		save = { looks = { code or false }, on = n, owned = { [path] = true }, first = boolean, wish = path or false,
-		         bag = { path }, throws = n, got = n, day = n, left = n, since = unix, hands = { [id] = { at, left } } }
+		         bag = { path }, throws = n, got = n, day = n, left = n, since = unix, hands = { tailor, shop = { at, left } } }
 
 		Rules.owns(save, path)            Rules.found(save) -> how many pieces, of how many
 		Rules.price(path) -> hearts?      Rules.set(save, set) -> found, all
@@ -16,8 +16,8 @@
 	The open world (content/Wardrobe; the way of each row):
 		Rules.from(save, id) -> path?     what this source gives next: the first of its pieces she lacks
 		Rules.offer(save, id, day) -> { path }      what a tailor (the next piece of each of his sets) or the shop shows now
-		Rules.hands(save, id, now) -> 0..3          how many of them he sews for her now, or the shop sells her
-		Rules.sewn(save, id, now)                   he has sewn one
+		Rules.hands(save, id, now) -> 0..3          how many the tailors sew for her now, all together, or the shop sells her
+		Rules.sewn(save, id, now) -> key of hands   he has sewn one
 
 	Parcels of the old game, never by chance: both sides know before the flight what hangs in the sky, and it is always something new.
 		Rules.due(save, day) -> n         how many may still hang in the sky now
@@ -105,19 +105,25 @@ function Rules.from(save: Any, id: string): string?
 	return nil
 end
 
--- How many pieces a tailor sews for her now, or the shop sells her: one for each day (the shop: week) since she came for the first time or
--- took the last one; what she did not take waits, up to Wardrobe.WAITS.
-local function count(id: string, now: number): number
-	return if id == "shop" then Calendar.week(now) else Calendar.day(now)
+-- How many pieces the tailors sew for her now, all of them together, or the shop sells her: one for each day (the shop: week) since she came
+-- for the first time or took the last one; what she did not take waits, up to Wardrobe.WAITS (NUMBERS.md 20).
+local function count(id: string, now: number): (string, number)
+	if id == "shop" then
+		return id, Calendar.week(now)
+	end
+	return "tailor", Calendar.day(now)
 end
 function Rules.hands(save: Any, id: string, now: number): number
-	local last = save.hands[id]
-	local at = if last then last.at else count(id, if save.since > 0 then save.since else now)
-	local waits = (if last then last.left else 1) + math.max(0, count(id, now) - at)
+	local key, today = count(id, now)
+	local last = save.hands[key]
+	local at = if last then last.at else select(2, count(id, if save.since > 0 then save.since else now))
+	local waits = (if last then last.left else 1) + math.max(0, today - at)
 	return math.clamp(waits, 0, Wardrobe.WAITS)
 end
-function Rules.sewn(save: Any, id: string, now: number)
-	save.hands[id] = { at = count(id, now), left = math.max(0, Rules.hands(save, id, now) - 1) }
+function Rules.sewn(save: Any, id: string, now: number): string
+	local key, today = count(id, now)
+	save.hands[key] = { at = today, left = math.max(0, Rules.hands(save, id, now) - 1) }
+	return key
 end
 
 function Rules.offer(save: Any, id: string, day: number): { string }
