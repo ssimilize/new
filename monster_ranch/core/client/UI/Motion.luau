@@ -141,8 +141,10 @@ function Motion.follow(target: any, options: any?): any
 		return if type(target) == "number" then target else target()
 	end
 	local first = Live.Untrack(read)
-	local value = Live.Value(if o.from ~= nil then o.from else first)
-	local spring = Motion.spring(value(), o.speed or 3, o.damping or 0.7, function(now)
+	local start = if o.from ~= nil then o.from else first
+	local value = Live.Value(start)
+	-- `start`, not value(): made inside a function child, reading it here would build the whole child again with every step.
+	local spring = Motion.spring(start, o.speed or 3, o.damping or 0.7, function(now)
 		value(now)
 	end)
 	spring.Near = o.near

@@ -57,7 +57,13 @@ local function measured(path: string?, load: () -> any): any
 	end
 	known[side .. path] = true
 	local short = string.sub(path, #ROOT + 2)
-	local folder = side .. "  " .. (string.match(short, "^[^/]+/[^/]+/[^/]+/[^/]+") or short)
+	local folder = side
+		.. "  "
+		.. (
+			string.match(short, "^content/[^/]+") -- all pets, all tables
+			or string.match(short, "^[^/]+/[^/]+/[^/]+/[^/]+")
+			or short
+		)
 	local sum = loaded[folder] or { count = 0, bytes = 0 }
 	sum.count, sum.bytes = sum.count + 1, sum.bytes + #(Loader.files[path] or "")
 	loaded[folder] = sum

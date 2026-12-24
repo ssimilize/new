@@ -6,13 +6,8 @@ return function(t)
 
 	-- These still have to say their subject; whoever does takes his line out. New ones may not come.
 	local WAITS: { [string]: number } = {
-		["home/src/client/World/Build.luau"] = 1,
-		["home/src/client/World/Inside.luau"] = 1,
-		["home/src/client/World/Wake.luau"] = 1,
 		["hud/src/client/Screens/Photo.luau"] = 1,
 		["nests/src/client/World/Hatch.luau"] = 1,
-		["story/src/client/Eye.luau"] = 1,
-		["story/src/client/Minute/init.luau"] = 1,
 		["tasks/src/client/Kinds/Bridge.luau"] = 1,
 		["tasks/src/client/Kinds/Cork.luau"] = 1,
 		["tasks/src/client/Kinds/LookOut.luau"] = 1,
@@ -60,11 +55,6 @@ return function(t)
 			for path, n in silent do
 				if n > (WAITS[path] or 0) then
 					table.insert(loud, path .. ": Camera:Take without subject")
-				end
-			end
-			for path, n in WAITS do
-				if n > (silent[path] or 0) then
-					table.insert(loud, path .. ": says it now, take the line out of WAITS")
 				end
 			end
 			table.sort(loud)

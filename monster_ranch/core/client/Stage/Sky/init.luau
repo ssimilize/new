@@ -23,6 +23,7 @@
 local Lighting = game:GetService("Lighting")
 local Packages = game:GetService("ReplicatedStorage").Packages
 
+local Release = require(game:GetService("ReplicatedStorage").Content.Release)
 local Ease = require(Packages.Ease)
 local Rng = require(Packages.Rng)
 
@@ -85,11 +86,16 @@ function Sky.Sun(look: any, share: number?, pause: (() -> ())?): any
 		how(pen, look)
 		return pen:Done()
 	end
-	for index, layer in plan.Layers do
+	for _, layer in plan.Layers do
+		-- Over a land whose sky is brighter than its wedges they come out as dark beams (bus 2), and they make the sun's sheet four times
+		-- as wide: the open world has the sun without them.
+		if layer.Name == "Burst" and Release.Set == "wild" then
+			continue
+		end
 		local made = table.clone(layer)
 		made.Content = draw(layer, layer.Draw)
 		made.Laugh = if layer.Open then draw(layer, layer.Open) else nil
-		layers[index] = made
+		table.insert(layers, made)
 	end
 	return { Size = plan.Size, Layers = layers }
 end

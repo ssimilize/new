@@ -10,7 +10,7 @@
 			          subject: the middle of who it is about; size: how tall; film: set right at once, in play within a quarter of a
 			          second; who: the critter (or thing) that is the subject, or is ridden: nobody is ever saved from her own back
 			horizon   true: the eye stays above her head, so that the sky line is free over it (riding a hill)
-			things    false: solid things are left out; through = fn(thing) -> true for one that is seen through just now
+			things    false: solid things are left out; through = fn(thing) -> true for one that is seen through just now, or true: all of them
 		Guard.blind(scene, shot, cframe, fov, wide) -> reason | nil
 			wide = width by height of the picture. The rule broken, in words: "under the ground", "inside a body", "out of the
 			picture", "hidden by the ground", "covered by toon/hill"
@@ -57,7 +57,8 @@ local function ball(from: Vector3, way: Vector3, at: Vector3, r: number): (numbe
 end
 
 local function solid(shot: any, thing: any): boolean
-	return not thing.soft and not (shot.through and shot.through(thing))
+	local through = shot.through
+	return not thing.soft and through ~= true and not (through and through(thing))
 end
 
 -- How much higher the eye has to be so that the ground is not in its way to her.
