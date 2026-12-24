@@ -38,7 +38,7 @@ end
 local function add(place: Any, name: string, scale: number, more: Any?): Any
 	local options = more or {}
 	options.scale, options.shadow = scale, false
-	return place:Put(name, CFrame.new(0, -4000, 0), options)
+	return place:Put(name, CFrame.new(0, 0, 40000), options)
 end
 
 -- Drawn on her back: turned over.
@@ -57,7 +57,7 @@ local function pose(place: Any, beat: number)
 	own.light:PivotTo(turned)
 	-- Asleep she is never; her lids come down when somebody flies through, and once in a while by themselves.
 	local shut = own.since ~= nil and own.since < 0.7 or beat % 16 > 15.7
-	own.lids:PivotTo(if shut then turned else CFrame.new(0, -4000, 0))
+	own.lids:PivotTo(if shut then turned else CFrame.new(0, 0, 40000))
 	for index, arm in own.arms do
 		local late = math.sin((beat - index * 0.21) / 4 * TAU)
 		local blow = if own.since
@@ -81,7 +81,7 @@ local function pose(place: Any, beat: number)
 			then body
 				* CFrame.new(0, LIP - 46 * (1 - grown) + 1.6 * math.sin(beat * math.pi), HOLE)
 				* CFrame.Angles(0, beat * 0.2, 0.06 * math.sin(beat * math.pi / 2))
-			else CFrame.new(0, -4000, 0)
+			else CFrame.new(0, 0, 40000)
 	)
 end
 

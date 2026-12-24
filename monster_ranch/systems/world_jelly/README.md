@@ -34,7 +34,7 @@ sounds and shines when the flyer passes. The back door opens by the distance to 
 
 ## Numbers
 
-At most 70,000 triangles (`Recipes.CARVED`, because the giants have carved faces), at most 45,000 and twelve large things in one
+At most 70,000 triangles (`Recipes.CARVED`, because the giants have carved faces), at most 80,000 (45,000 on average over a flight) and twelve large things in one
 picture (`tests/crowd`), 320 parts with moments, 12 as a silhouette. 22 studs around the way stay free, 14 in the moving moments.
 Specs: `client` (budget, who wakes up, the bubble), `way` (all eight ranches, in at the mouth and out at the door at three speeds,
 the second plays while they move), `sight`, `crowd`.

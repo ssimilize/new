@@ -143,7 +143,7 @@ return function(t)
 			expect(math.abs(gum.Y - floor) < 40).toBe(true)
 			Stack:Burst(2, t.Roblox.CFrame.new(gum), true)
 			run(c, 20)
-			expect(where("jelly/gum").Y < floor - 1000).toBe(true) -- out of the way
+			expect((where("jelly/gum") - gum).Magnitude > 1000).toBe(true) -- out of the way
 			expect(math.abs(where("jelly/bell_lids").Y - floor) < 60).toBe(true) -- eyes shut
 			run(c, 240)
 			expect(math.abs(where("jelly/gum").Y - floor) < 40).toBe(true)
