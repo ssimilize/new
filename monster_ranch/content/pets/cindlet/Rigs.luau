@@ -502,13 +502,13 @@ return {
 		fluff = {},
 		reach = 0,
 		mat = {
-			whole = { glow = 0.3, rough = 0.8, tone = 0.94 },
-			cup = { glow = 0.575, rough = 0.8, tone = 0.94 },
-			cap = { glow = 0.575, rough = 0.8, tone = 0.94 },
+			whole = { glow = 1, rough = 0.95, tone = 0.94 },
+			cup = { glow = 1, rough = 0.95, tone = 0.94 },
+			cap = { glow = 1, rough = 0.95, tone = 0.94 },
 		},
 		bones = "root 0 0 0 0 0 0 -500",
 		parts = { "cap", "cup", "whole" },
-		low = { -0.35433, 0.03303, -0.35433 },
-		high = { 0.35433, 0.96541, 0.35433 },
+		low = { -0.49963, -0.00161, -0.50367 },
+		high = { 0.50734, 1.02083, 0.50691 },
 	},
 }
