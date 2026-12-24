@@ -14,9 +14,9 @@
 --   candy         the forest of lamps, one great lolly as its lighthouse
 --   tubs          six nests around the bath, three tubs with a glad bear and a duck each
 --   pudding       he trembles; the last spoon, handle up
---   shallows      nine small jellyfish asleep around the octopus
+--   shallows      eight small jellyfish asleep around the octopus
 --   foot, flats   reeds of cherries around the footprint; eight bears doing the wave on Sherbet Flats
---   floor         the first road and old tea things (recipes: systems/jelly), dry for eight minutes in the Long Breath
+--   floor         the first road, old tea things, shells with old Gulperlings in them (recipes: systems/jelly), dry for eight minutes in the Long Breath
 --   lagoon skin   what floats by the shore
 --   ring road     a small story every 80 studs: inner shore and outer sugar by turns, starting in the east
 --   straight ways north, west, east, southwest, southeast
@@ -128,6 +128,9 @@ at old_cup_lies 72,214 x1 turn150
 at old_cup 116,196 x0.8 turn200
 at decor_clam -120,-246 x4.5 turn40
 on decor_pearl 0,1.6,0 x1
+at decor_clam 232,-70 x4.2 turn-110
+at decor_clam -205,-130 x4.6 turn60
+at decor_clam -60,250 x4 turn170
 
 at gum 214,180 float horse x0.28 bob1
 at cherry 232,160 float horse x0.6 bob1

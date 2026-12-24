@@ -101,5 +101,34 @@ return function(t)
 				expect(mine(c)).toBe("")
 			end
 		)
+
+		it(
+			"four old Gulperlings sleep in the shells while the water is away, wake for whoever comes, and are gone with the tide",
+			function()
+				local h, p, c, Jelly = enter()
+				h:System("Mount"):Put(p, Place.X, Place.face(Place.X, Place.Z + 40) + 1, Place.Z + 40, "test")
+				c:Advance(0.3, FRAME)
+				local sleepers = Jelly._sleepers
+				expect(#sleepers:_shells()).toBe(4)
+				expect(#sleepers.beds).toBe(0)
+				local V = t.Roblox.Vector3.new
+				c.world:Run(function()
+					sleepers:Step(V(Place.X, 40, Place.Z), 1, FRAME)
+				end)
+				expect(#sleepers.beds).toBe(4)
+				local bed = sleepers.beds[2]
+				expect(bed.awake).toBe(nil)
+				c.world:Run(function()
+					sleepers:Step(bed.at.Position, 1, FRAME)
+				end)
+				expect(bed.awake ~= nil).toBe(true)
+				expect(sleepers.beds[1].awake).toBe(nil)
+				c.world:Run(function()
+					sleepers:Step(V(Place.X, 40, Place.Z), 0.1, FRAME)
+				end)
+				expect(#sleepers.beds).toBe(0)
+				expect(mine(c)).toBe("")
+			end
+		)
 	end)
 end
