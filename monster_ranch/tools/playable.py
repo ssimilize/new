@@ -51,6 +51,8 @@ def main():
             shutil.copy2(source, target)
     out = os.path.join(ROOT, "build", "studio", name + ".rbxl")
     print(run(["lune", "run", "scripts/project"], TREE))
+    if os.path.isfile(os.path.join(TREE, "scripts", "kits.luau")):  # with it a phone reads a recipe only when its first thing is made
+        run(["lune", "run", "scripts/kits", "--", "packages/Craft/Index.luau"], TREE)
     run(["rojo", "build", "-o", out], TREE)
     print("built " + out)
 
