@@ -248,12 +248,12 @@ return function(t)
 									or news.what == "take"
 								then 1
 								else 0
-							end
+						end
 					end
 					expect(carts).toBe(0)
 					expect(book:Home()).toBe(book.total)
 					expect(play.over.won).toBe(true)
-					end
+				end
 			end
 		)
 

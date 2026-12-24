@@ -266,18 +266,15 @@ function Play:_enter(row: any, at: any?)
 	end
 	one.x, one.z = Yard.at(self:_way(one), one.d)
 	self.crowd[one.who] = one
-	self:_tell(
-		"come",
-		{
-			who = one.who,
-			kind = row.kind,
-			size = row.size,
-			way = one.way,
-			trick = row.trick,
-			x = one.x,
-			z = one.z,
-		}
-	)
+	self:_tell("come", {
+		who = one.who,
+		kind = row.kind,
+		size = row.size,
+		way = one.way,
+		trick = row.trick,
+		x = one.x,
+		z = one.z,
+	})
 end
 
 -- ─── What the yard does by itself ────────────────────────────────────────────────────
