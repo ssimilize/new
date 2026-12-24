@@ -452,19 +452,46 @@ return {
 			return pieces
 		end,
 	},
-	-- A night light, 46 high, hanging from a thread of 40. Somebody is afraid of the dark, and it is not you.
+	-- A night light, 46 high, hanging from a thread of 40: a stuffed moon, asleep on both sides, and it is her stars that glow.
+	-- Somebody is afraid of the dark, and it is not you.
 	["plush/lamp"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local arc = {}
-			for i = 0, 10 do
-				local a = math.rad(62 + i / 10 * 236)
-				arc[i + 1] = { math.cos(a) * 15, math.sin(a) * 15, 0 }
+			local function body(): any
+				local arc = {}
+				for i = 0, 10 do
+					local a = math.rad(66 + i / 10 * 228)
+					arc[i + 1] = { math.cos(a) * 13, math.sin(a) * 15, 0 }
+				end
+				return Shape.tube(arc, function(t)
+					return 0.8 + 8.2 * math.sin(t * math.pi) ^ 0.8
+				end, { sides = 12, smooth = 1, colour = 0xFFD979, soft = 180 })
 			end
-			local moon = Shape.tube(arc, function(t)
-				return 0.6 + 7 * math.sin(t * math.pi)
-			end, { sides = 8, smooth = 1, colour = 0xF2C95A, soft = 180 })
+			local moon = body()
+			-- The seam runs along her back, where two halves of cloth meet, and once around her belly.
+			local pieces = Plush.craft(make, moon, {
+				unit = 30,
+				thread = 0xE58A2B,
+				seams = {
+					function(_, _, z)
+						return z
+					end,
+				},
+			})
+			local face = Plush.asleep(
+				Shape,
+				body(),
+				Shape.new(),
+				{ x = -11, y = 1, size = 6, apart = 4.2, nose = CORAL }
+			)
+			local other = Plush.asleep(
+				Shape,
+				body():Turn(0, 180, 0),
+				Shape.new(),
+				{ x = 11, y = 1, size = 6, apart = 4.2, nose = CORAL }
+			)
+			pieces[1].shape:Add(face:Add(other:Turn(0, 180, 0)))
 			local cap = Shape.lathe(
 				{ { 0, 24 }, { 3, 22 }, { 9, 8 }, { 11, 0 }, { 0, 0 } },
 				{ sides = 10, smooth = 1, colour = LILAC }
@@ -473,14 +500,12 @@ return {
 				:Move(4, 17, 0)
 			cap:Add(Plush.pompom(Shape, 7, CREAM, 2, 2), -8, 38, 0)
 			cap:Add(Plush.thread(Shape, { { 3, 20, 0 }, { 3, 78, 0 } }, 0.6, CREAM))
-			for i, row in { { -6, -30, BUTTER }, { 10, -36, CORAL } } do
+			local stars = Shape.new()
+			for i, row in { { -6, -32, BUTTER }, { 10, -38, CORAL } } do
 				cap:Add(Plush.thread(Shape, { { row[1], -14, 0 }, { row[1], row[2], 0 } }, 0.4, CREAM))
-				cap:Add(Plush.star(Shape, 4.4, row[3]):Turn(0, 0, i * 20), row[1], row[2] - 3, 0)
+				stars:Add(Plush.star(Shape, 5.4, row[3], 2):Turn(0, 0, i * 20), row[1], row[2] - 4, 0)
 			end
-			return make.Craft.pieces(
-				{ make.Craft.piece(moon, "Neon", { light = true }) },
-				Plush.plain(make, cap)
-			)
+			return make.Craft.pieces(pieces, Plush.plain(make, cap), { make.Craft.lamp(stars) })
 		end,
 	},
 	-- A tree of pompoms, 20 high.

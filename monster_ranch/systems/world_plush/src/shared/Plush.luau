@@ -412,7 +412,10 @@ function Plush.done(make: Any, shape: Any, extra: Any?, options: any?): Any
 end
 
 -- Sewn by nobody: the felt and stitches as they are, for things that would only suffer from a seam.
+-- A giant is seen from far and still wears the near picture, which has no smaller copies: her pile is coarse, or it turns to grit.
 function Plush.plain(make: Any, shape: Any, extra: Any?): Any
+	local ax, ay, az, bx, by, bz = shape:Bounds()
+	local unit = (bx - ax + by - ay + bz - az) / 3
 	shape
 		:Shade({
 			top = 0.14,
@@ -427,7 +430,7 @@ function Plush.plain(make: Any, shape: Any, extra: Any?): Any
 	if extra then
 		shape:Add(extra)
 	end
-	return { make.Craft.piece(shape, "Snow") }
+	return { make.Craft.piece(shape, "Snow", { grain = if unit > 60 then 2.4 else nil }) }
 end
 
 return Plush

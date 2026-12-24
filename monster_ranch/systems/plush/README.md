@@ -22,6 +22,8 @@ further the larger he was. Every bell rope and washing line is a slingshot; no g
 A new cord is a row. What it does at its end is a function of the name `does` in the server's `Does`.
 
 ## Decided here
+
+- The wall behind the sleeping rabbit is a quilted headboard (`plush/headboard`, here because WorldPlush is full); land places five of them along the ridge.
 - A cord pulls only as far as it is taut: whoever stands beside the hook holds it, no more. The leash is measured from her mouth (`Config.WIDE`).
 - A cord that is held does not creep home; only letting go lets go.
 - The washer wets by `mount`'s own bath: she is put into the drum at height 0. If `mount` gets a call for it, that line changes.
