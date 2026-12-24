@@ -193,6 +193,8 @@ return {
 		["Landing Pad"] = "Pista de aterrizaje",
 		["Double Knot"] = "Doble nudo",
 		["Lopsided"] = "De lado",
+		["Dip First"] = "Primero se moja",
+		["Thumb Hole"] = "El hueco del pulgar",
 	},
 	pt = {
 		["Sleepy Frog"] = "Sapo sonolento",
@@ -386,5 +388,7 @@ return {
 		["Landing Pad"] = "Pista de pouso",
 		["Double Knot"] = "Nó duplo",
 		["Lopsided"] = "De lado",
+		["Dip First"] = "Molhe primeiro",
+		["Thumb Hole"] = "O furo do polegar",
 	},
 }

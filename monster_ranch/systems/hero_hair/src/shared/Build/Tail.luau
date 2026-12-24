@@ -12,6 +12,7 @@
 			sides = 12, rings = 30, strands = 10      so many lines run around it (Flow)
 			bands = { { angle, wide, from, to, "shade" | "lit" } ... }      degrees around, degrees wide, along the way 0..1; bands of
 			                        shade lie in grooves (there is a good set of them)
+			dip = { colour, at, edge?, shade? }      from there on (0..1) it lies in paint: hard edge, bristle by bristle
 			locks = { { from, to, side, out, size, up? } ... }      a lock that leaves it: where on the way it begins and ends (0..1),
 			                        to which side (-1..1), so many studs away, how wide
 		}) -> chain, tube
@@ -68,7 +69,11 @@ function Tail.put(w: any, hair: any, o: any): any
 		kind = "tail",
 	})
 	local base, tip, from, much = o.base or hair.base, o.tip or hair.tip, o.tipFrom or 0.5, o.tipMuch or 1
+	local dip = o.dip
 	local function paint(p: number): any
+		if dip and p > dip[2] then
+			return dip[1]
+		end
 		local t = math.clamp((p - from) / max(1 - from, 0.01), 0, 1)
 		return w.Colour.mix(base, tip, t * t * (3 - 2 * t) * much)
 	end
@@ -159,6 +164,47 @@ function Tail.put(w: any, hair: any, o: any): any
 				return w.Colour.mix(before, hair.line, 0.6)
 			end,
 		})
+		if dip then
+			-- How far the paint has crept up: another bit in every bristle.
+			local many, edge = 17, dip[3] or 0.34
+			local function wet(p: number, q: number, h: number): (number, number)
+				local cell = math.atan2(h, q) / TURN * many + 0.35 * sin(p * 21)
+				local n = math.floor(cell)
+				local u = cell - n - 0.5
+				local far = (n * 0.618034) % 1
+				return (p - dip[2]) * long + edge * (far - 0.5) - 1.1 * u * u, u
+			end
+			table.insert(rules, {
+				field = function(_, _, _, _, _, _, p, q, h)
+					return wet(p, q, h) + 0.035
+				end,
+				inside = dip[4] or hair.line,
+			})
+			table.insert(rules, {
+				field = function(_, _, _, _, _, _, p, q, h)
+					return (wet(p, q, h))
+				end,
+				inside = dip[1],
+			})
+			-- It is thick and wet: a dark groove here and there, and long lights beside them.
+			table.insert(rules, {
+				field = function(_, _, _, _, _, _, p, q, h)
+					local d, u = wet(p, q, h)
+					local n = math.floor(math.atan2(h, q) / TURN * many)
+					return if n % 3 == 0 then min(d - 0.1, (0.1 - math.abs(u + 0.3)) * 0.3) else -0.1
+				end,
+				inside = dip[4] or hair.line,
+			})
+			table.insert(rules, {
+				field = function(_, _, _, _, _, _, p, q, h)
+					local a = math.atan2(h, q)
+					local light = math.cos(a - 1.1) - 0.93 - 0.9 * (p - 0.68) ^ 2
+					local small = math.cos(a - 2.3) - 0.975 - 1.4 * (p - 0.74) ^ 2
+					return min((wet(p, q, h)) - 0.08, max(light, small) * 0.6)
+				end,
+				inside = 0xFFFFFF,
+			})
+		end
 		shape.rules = rules
 	end
 	w:Put(shape, {

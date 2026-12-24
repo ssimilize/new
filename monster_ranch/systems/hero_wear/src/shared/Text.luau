@@ -140,6 +140,10 @@ return {
 		["Overblown"] = "Exageradamente inflado",
 		["Keep Me Down"] = "Sujétame al suelo",
 		["Pointless"] = "Sin punta",
+		["Third Coat"] = "Tercera capa",
+		["It Runs a Bit"] = "Chorrea un poco",
+		["Both Feet In"] = "Con los dos pies",
+		["The Last Bit"] = "Lo último del tubo",
 	},
 	pt = {
 		["Meltaway Tunic"] = "Túnica de cera derretida",
@@ -280,5 +284,9 @@ return {
 		["Overblown"] = "Inflado demais",
 		["Keep Me Down"] = "Me segura no chão",
 		["Pointless"] = "Sem ponta",
+		["Third Coat"] = "Terceira demão",
+		["It Runs a Bit"] = "Escorre um pouco",
+		["Both Feet In"] = "Com os dois pés",
+		["The Last Bit"] = "O restinho",
 	},
 }

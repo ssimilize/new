@@ -31,6 +31,8 @@ return {
 		["Helping Hands"] = "Manos a la obra",
 		["Sleeps Through It"] = "Ni se despierta",
 		["Finders Keepers"] = "Quien lo encuentra se lo queda",
+		["Out of the Picture"] = "Se salió del cuadro",
+		["Nearly Done"] = "Casi listo",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -61,5 +63,7 @@ return {
 		["Helping Hands"] = "Mãos à obra",
 		["Sleeps Through It"] = "Nem acorda",
 		["Finders Keepers"] = "Achado não é roubado",
+		["Out of the Picture"] = "Saiu do quadro",
+		["Nearly Done"] = "Quase pronto",
 	},
 }
