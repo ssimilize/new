@@ -18,9 +18,9 @@ local Rules = require(Shared.Lining)
 local LINING = Config.LINING
 
 local REDS = { Color3.fromRGB(196, 58, 72), Color3.fromRGB(170, 44, 62), Color3.fromRGB(214, 84, 84) }
-local GLOW, CREAM, STUFF =
-	Color3.fromRGB(255, 150, 96), Color3.fromRGB(255, 240, 214), Color3.fromRGB(255, 246, 236)
+local GLOW, CREAM = Color3.fromRGB(255, 150, 96), Color3.fromRGB(255, 240, 214)
 local PAD = 21 -- a square of the padding
+local WALL = 60 -- as wide is a wall of land
 local SLITS = 9
 local V, sin = Vector3.new, math.sin
 
@@ -56,6 +56,16 @@ function Lining:_add(it: Part): Part
 	return it
 end
 
+function Lining:_put(name: string, at: Vector3, turn: number, scale: number): any
+	local thing = self.ctx.World.Kit:Put(
+		"plush/" .. name,
+		CFrame.new(at) * CFrame.Angles(0, turn, 0),
+		{ scale = scale }
+	)
+	table.insert(self.kit, thing)
+	return thing
+end
+
 function Lining:_pad(at: Vector3, out: Vector3, n: number)
 	-- A cushion that stands out of the wall; between two of them the light comes through.
 	local look = if math.abs(out.Y) > 0.9
@@ -69,30 +79,25 @@ function Lining:_build()
 	local middle, long = (W + E) / 2, E - W
 	local fabric, neon = Enum.Material.Fabric, Enum.Material.Neon
 	self:_add(part(REDS[2], fabric, V(long + 20, 4, LINING.half * 2 + 12), CFrame.new(place(middle, -2, 0))))
-	-- Behind the padding everything glows.
-	for _, side in { -1, 1 } do
-		self:_add(
-			part(
-				GLOW,
-				neon,
-				V(long + 20, H + 6, 1),
-				CFrame.new(place(middle, H / 2, side * (LINING.half + 5)))
+	-- The walls are land's: padding with the warm light of outside between the pads. Edge to edge along both sides, and one at each end.
+	local count = math.ceil(long / WALL)
+	for i = 0, count - 1 do
+		local x = W + (i + 0.5) * long / count
+		for _, side in { -1, 1 } do
+			self:_put(
+				"lining_wall",
+				place(x, -1, side * (LINING.half + 4)),
+				if side > 0 then math.pi else 0,
+				1.02
 			)
-		)
+		end
 	end
+	self:_put("lining_wall", place(W - 4, -1, 0), math.pi / 2, 1.5)
+	self:_put("lining_wall", place(E + 4, -1, 0), -math.pi / 2, 1.5)
 	self:_add(part(GLOW, neon, V(long + 20, 1, LINING.half * 2 + 12), CFrame.new(place(middle, H + 6, 0))))
-	for _, x in { W - 5, E + 5 } do
-		self:_add(part(GLOW, neon, V(1, H + 6, LINING.half * 2 + 12), CFrame.new(place(x, H / 2, 0))))
-	end
 	local n = 0
 	for i = 0, math.ceil(long / PAD) - 1 do
 		local x = W + (i + 0.5) * PAD
-		for _, side in { -1, 1 } do
-			for j = 0, 1 do
-				n += 1
-				self:_pad(place(x, 9 + j * PAD, side * (LINING.half + 3)), V(0, 0, -side), n + j)
-			end
-		end
 		for j = -1.5, 1.5 do
 			n += 1
 			self:_pad(place(x, H + 4 - math.abs(j) * 2, j * PAD), V(0, -1, 0), n)
@@ -101,7 +106,6 @@ function Lining:_build()
 	for j = -1.5, 1.5 do
 		for k = 0, 1 do
 			n += 1
-			self:_pad(place(W - 3, 9 + k * PAD, j * PAD), V(1, 0, 0), n)
 			-- The wall with the knot in it: the gap stays free.
 			local z = Rules.street(LINING.knot) + (j + (if j > 0 then 1 else -1) * 0.02) * PAD
 			if k == 1 or math.abs(j) > 1 then
@@ -111,15 +115,7 @@ function Lining:_build()
 		end
 	end
 	for _, drift in LINING.drifts do
-		self:_add(
-			part(
-				STUFF,
-				fabric,
-				V(drift.r * 2, drift.high * 2, drift.r * 2),
-				CFrame.new(place(drift.x, 0, drift.z)),
-				true
-			)
-		)
+		self:_put("lint_drift", place(drift.x, 0, drift.z), drift.x, drift.r * 2 / 15)
 	end
 	-- The street: one fat stitch behind the other.
 	for x = W + 6, E - 6, 6.5 do
@@ -136,46 +132,20 @@ function Lining:_build()
 		light.Parent = lamp
 	end
 	-- Daylight at both ends: the zip, and a gap under her chin.
-	self:_add(part(CREAM, neon, V(1, 18, 14), CFrame.new(place(E + 1, 12, 0))))
-	self:_add(part(CREAM, neon, V(1, 18, 14), CFrame.new(place(W, 12, Rules.street(W + 4)))))
+	self:_add(part(CREAM, neon, V(1, 18, 14), CFrame.new(place(E - 1, 12, 0))))
+	self:_add(part(CREAM, neon, V(1, 18, 14), CFrame.new(place(W + 1, 12, Rules.street(W + 4)))))
 	for _, row in Config.Cords do
 		if row.does == "pocket" then
 			local side = if row.z > 0 then 1 else -1
-			self:_add(
-				part(
-					REDS[3],
-					fabric,
-					V(13, 13, 5),
-					CFrame.new(place(row.x, 6, side * (LINING.half - 1))),
-					true
-				)
-			)
-			self:_add(
-				part(
-					REDS[1],
-					fabric,
-					V(14, 5, 6),
-					CFrame.new(place(row.x, 11.5, side * (LINING.half - 1.4))),
-					true
-				)
-			)
-			self:_add(
-				part(
-					CREAM,
-					Enum.Material.SmoothPlastic,
-					V(2.4, 2.4, 1),
-					CFrame.new(place(row.x, 11, side * (LINING.half - 4.6))),
-					true
-				)
+			self:_put(
+				"pocket",
+				place(row.x, 1, side * (LINING.half - 1)),
+				if side > 0 then math.pi else 0,
+				1.25
 			)
 		end
 	end
-	self.knot = self.ctx.World.Kit:Put(
-		"plush/yarn",
-		CFrame.new(place(LINING.knot, 0, Rules.street(LINING.knot))),
-		{ scale = 0.62 }
-	)
-	table.insert(self.kit, self.knot)
+	self.knot = self:_put("lining_knot", place(LINING.knot, 0, Rules.street(LINING.knot)), math.pi / 2, 1.5)
 end
 
 function Lining:_empty()
@@ -228,7 +198,7 @@ function Lining:Step(_dt: number, now: number, _at: Vector3, drawn: any)
 	if self.knot then
 		-- Each turn it gets smaller; loose, it lies beside the street.
 		local size = math.max(1 - self.shift * 0.3, 0.12)
-		self.knot:ScaleTo(0.62 * size)
+		self.knot:ScaleTo(1.5 * size)
 		local aside = math.max(0, self.shift - 2.4) * 22
 		self.knot:PivotTo(
 			CFrame.new(place(LINING.knot, 0, Rules.street(LINING.knot) + aside))
