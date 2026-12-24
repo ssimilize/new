@@ -19,7 +19,8 @@ local Bed = {}
 Bed.__index = Bed
 
 local rad, sin = math.rad, math.sin
-local FACES = { asleep = "_head", peek = "_head_peek", awake = "_head_awake" }
+local FACES = { asleep = "_eyes", peek = "_eyes_peek", awake = "_eyes_awake" }
+local GLOWS = { asleep = "_glow", peek = "_glow_awake", awake = "_glow_awake" } -- what lights up when an eye opens (form.glow)
 
 local function place(p: { number }): CFrame
 	return CFrame.new(p[1], p[2], p[3])
@@ -56,6 +57,7 @@ function Bed:Names(): { string }
 	local name = self.row.land .. "/" .. self.row.form
 	local names = {
 		name .. "_body",
+		name .. "_head",
 		name .. "_ear",
 		name .. "_paw",
 		name .. "_tuft",
@@ -64,6 +66,10 @@ function Bed:Names(): { string }
 	}
 	for _, face in FACES do
 		table.insert(names, name .. face)
+	end
+	if self.form.glow then
+		table.insert(names, name .. "_glow")
+		table.insert(names, name .. "_glow_awake")
 	end
 	for _, g in self.form.groves do
 		if not table.find(names, g[1]) then
@@ -119,7 +125,7 @@ function Bed:Show(on: boolean)
 			Kit:Drop(piece.thing)
 		end
 		table.clear(self.pieces)
-		self.head = nil
+		self.eyes, self.glow = nil, nil
 		return
 	end
 	local form, name = self.form, self.row.land .. "/" .. self.row.form
@@ -127,7 +133,11 @@ function Bed:Show(on: boolean)
 		return CFrame.new(x, Form.top(form, x, z) - sunk, z) * CFrame.Angles(0, rad(turn), 0)
 	end
 	self:_put(name .. "_body", CFrame.new(), "body")
-	self.head = self:_put(name .. FACES[self.face], place(form.head), "head")
+	self:_put(name .. "_head", place(form.head), "head")
+	self.eyes = self:_put(name .. FACES[self.face], place(form.head), "head")
+	if form.glow then
+		self.glow = self:_put(name .. GLOWS[self.face], CFrame.new(), "body")
+	end
 	for i, ear in form.ears do
 		self:_put(name .. "_ear", place(ear), "ear" .. i)
 	end
@@ -153,15 +163,22 @@ function Bed:Show(on: boolean)
 	end
 end
 
+function Bed:_change(piece: any?, what: string)
+	if piece then
+		self.ctx.World.Kit:Drop(piece.thing)
+		local name = self.row.land .. "/" .. self.row.form .. what
+		piece.thing = self.ctx.World.Kit:Put(name, self.root * piece.offset)
+	end
+end
+
 function Bed:Pose(pose: any)
 	if not self.on then
 		return
 	end
 	if pose.face and pose.face ~= self.face then
 		self.face = pose.face
-		self.ctx.World.Kit:Drop(self.head.thing)
-		local name = self.row.land .. "/" .. self.row.form .. FACES[pose.face]
-		self.head.thing = self.ctx.World.Kit:Put(name, self.root * self.head.offset)
+		self:_change(self.eyes, FACES[pose.face])
+		self:_change(self.glow, GLOWS[pose.face])
 	end
 	local now = pose.now
 	local body = CFrame.new(0, pose.up or 0, 0) * CFrame.Angles(0, 0, rad(pose.roll or 0))

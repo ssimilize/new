@@ -9,6 +9,8 @@
 	Session   hollow = false | key of the Hill she is under, shy = { [n] = true }: whom she has met there
 	Hears     nothing: it asks Mount and Big five times a second, and only while one is awake
 
+	Topics    Woke at the gong, Up when phase 2 begins and it gets up, Popped at each size, Over for each who helped (Contract.luau)
+
 	API
 	  Hills:Awake() -> any                        the row awake, or nil
 	  Hills:Wake(key, called?) -> boolean         g_<land>_<n>; called = it has less Big; false = one is awake already
@@ -199,7 +201,10 @@ local function thank(player: any)
 		stars *= Config.CALLED.stars
 	end
 	stars = Bag:Add(player, "star", "all", math.floor(stars / 10 + 0.5) * 10, "hill")
-	Story:AddHeart(player, row.land, Config.HEART, "hill")
+	Story:Sew(player, row.land, "hill")
+	if event.see.called and row.friend then
+		Story:Sew(player, row.land, "ride") -- its own Hill, called
+	end
 	Friends:Remember(player, "hill")
 	if
 		row.friend
@@ -315,7 +320,7 @@ local function shy(player: any, n: number)
 		if
 			Hold:Offer(
 				player,
-				{ line = row.line, stuff = Lands.ById[row.land].stuff, size = 0, way = "hollow" }
+				{ line = row.line, stuff = Lands.ById[row.land].stuff, size = 0, way = "cub", hearts = true }
 			)
 		then
 			session.shy[n] = true
@@ -348,6 +353,10 @@ end
 local function fact(one: any)
 	if one.what == "pop" then
 		ctx.Bus:Publish("Popped", nil, { key = event.row.key, size = one.size })
+		if one.size == 2 then -- phase 2: up it gets, as a house, and off it runs
+			local row = event.row
+			ctx.Bus:Publish("Up", nil, { key = row.key, land = row.land, called = event.see.called == true })
+		end
 	elseif one.what == "over" and not one.alone then
 		for user in event.help do
 			local player = ctx:PlayerByUserId(user)

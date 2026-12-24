@@ -78,6 +78,10 @@ return function(t)
 				}
 			end,
 		})
+		w.up = {}
+		h.kernel.Bus:Subscribe("Hills.Up", function(_, detail)
+			table.insert(w.up, detail)
+		end)
 		h.kernel.Bus:Subscribe("Hills.Over", function(p, detail)
 			table.insert(w.over, { p, detail })
 		end)
@@ -128,6 +132,9 @@ return function(t)
 			end
 			expect(w.Hills:Awake()).toBe(nil)
 			expect(h:Client(w.players[1]).global.Hills.awake).toBe(false)
+			expect(#w.up).toBe(1) -- once, when it gets on its feet as a house: home and walk wait for it
+			expect(w.up[1].key).toBe("g_toon_1")
+			expect(w.up[1].land).toBe("toon")
 			expect(#w.over).toBe(3)
 			expect(#w.offers).toBe(3)
 			expect(w.offers[1][2]).toEqual({
@@ -141,6 +148,7 @@ return function(t)
 				local stars = w.Bag:Count(p, "star")
 				expect(stars >= 150 and stars <= 500).toBe(true)
 				expect(w.Story:Hearts(p, "toon")).toBe(1)
+				expect(w.Story:Sewn(p, "toon", "hill")).toBe(true)
 			end
 			expect(w.remembered).toBe(3)
 			expect(w.Big:Size("g_toon_1")).toBe(3)

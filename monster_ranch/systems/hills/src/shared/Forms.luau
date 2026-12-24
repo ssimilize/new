@@ -4,7 +4,9 @@
 	  head, ears, paws    CFrames as { x, y, z, turn about x, y, z in degrees }
 	  groves              what grows on it: { recipe, x, z, turn, scale }
 	  rings              rows of one thing round it: { recipe, height, from, to (degrees, 90 = front), how many, scale }
-	  load                and is still there when it stands: { recipe, x, y, z from the anchor, scale, anchor of the puppet ("back"), turn }
+	  load                and is still there when it stands: { recipe, x, y, z from the anchor, scale, anchor of the puppet ("back"), turn,
+	                      leaning forward, leaning aside }; -z is where the pet looks
+	  glow                true: it has a recipe _glow and _glow_awake for what lights up when it opens an eye
 ]]
 return {
 	-- A cat like a loaf: hips high, head on the paws, the tail around it as a ramp up to the back.
@@ -49,13 +51,23 @@ return {
 			{ "toon/sod_rug", 0, 0, 0, 1 },
 			{ "toon/cottage", -9, 6, 12, 0.5, "head", 200 },
 			{ "toon/sunflower", 13, 6, 14, 0.8, "head", 160 },
-			{ "toon/lolly", -40, -2, 0, 1.3 },
-			{ "toon/lolly", 41, -2, 6, 1.5 },
-			{ "toon/lolly", 38, -3, 30, 1.2 },
-			{ "toon/cottage", -36, 0, 26, 0.7, "back", 240 },
+			{ "toon/lolly", 16, 4, 4, 0.75, "head", 0, 0, -16 },
+			{ "toon/lolly", -17, 4, 6, 0.65, "head", 0, 0, 14 },
+			-- All of it leans outwards and holds on.
+			{ "toon/mill", -34, 2, -8, 0.4, "back", 180, 0, 17 },
+			{ "toon/mill_sails", -34, 2, -8, 0.4, "back", 180, 0, 17 },
+			{ "toon/lolly", 36, 0, -6, 1.5, "back", 0, 0, -20 },
+			{ "toon/lolly", 44, -4, 14, 1.2, "back", 0, 0, -28 },
+			{ "toon/sunflower", 24, 2, 4, 1.4, "back", 200, 0, -12 },
+			{ "toon/lolly", -46, -6, 22, 1.3, "back", 0, 0, 27 },
+			{ "toon/cottage", -20, 1, 24, 0.7, "back", 200, 0, 9 },
 		},
+		glow = true,
 		mill = { -26, -58, 24, 0.42, -20 }, -- x, z, turn, scale, sunk (its origin is the hub)
 		groves = {
+			{ "toon/bolster_cloud", -60, 40, -24, 1.05, 7 },
+			{ "toon/bolster_cloud", 60, 36, 24, 1.05, 7 },
+			{ "toon/bolster_tail", 2, -88, 0, 0.95, 12 },
 			{ "toon/cottage", 20, -34, 40, 0.95, 5 },
 			{ "toon/cottage", -46, -20, -30, 0.8, 7 },
 			{ "toon/cottage", 50, -62, 20, 0.7, 6 },
@@ -100,11 +112,11 @@ return {
 			{ "toon/sod_cap", 0, 0, 0, 1, "head" },
 			{ "toon/sod_collar", 0, 0, 0, 1, "neck" },
 			{ "toon/sod_rug", 0, 0, 0, 1 },
-			{ "toon/sunflower", -14, 3, 8, 1.5 },
-			{ "toon/sunflower", 12, 3, 14, 1.3 },
-			{ "toon/cottage", 0, 4, 24, 0.7 },
-			{ "toon/sunflower", -8, 3, 38, 1.4 },
-			{ "toon/lolly", 14, 3, 34, 1.3 },
+			{ "toon/sunflower", -30, 0, -4, 1.5, "back", 200, 0, 18 },
+			{ "toon/sunflower", 32, 0, -2, 1.4, "back", 160, 0, -20 },
+			{ "toon/cottage", 0, 4, 20, 0.8, "back", 180, 0, 6 },
+			{ "toon/sunflower", -24, 1, 26, 1.4, "back", 200, 0, 14 },
+			{ "toon/lolly", 26, 1, 24, 1.4, "back", 0, 0, -16 },
 		},
 		rings = {
 			{ "toon/posy_bed", 24, 196, 344, 7, 1.15 },
@@ -114,6 +126,7 @@ return {
 			{ "toon/posy_bed", 60, 200, 340, 4, 0.9 },
 		},
 		groves = {
+			{ "toon/posy_clock", 66, -34, 0, 1.1, -14 },
 			{ "toon/flowers", -30, -38, 0, 1.3, 1 },
 			{ "toon/flowers", 0, -50, 40, 1.3, 1 },
 			{ "toon/flowers", 30, -40, 80, 1.3, 1 },
@@ -126,7 +139,6 @@ return {
 			{ "toon/sunflower", 14, -64, -20, 1.5 },
 			{ "toon/sunflower", 42, -56, 10, 1.4 },
 			{ "toon/sunflower", -58, -34, 30, 1.2 },
-			{ "toon/sunflower", 70, -34, 60, 1.3 },
 			{ "toon/cottage", -4, -30, 180, 0.7, 6 },
 			{ "toon/lolly", 56, -62, 0, 1.3 },
 			{ "toon/lolly", -62, -58, 90, 1.4 },

@@ -84,6 +84,7 @@ function Hollow.world(row: Any): Any
 		return base, nil
 	end
 	return {
+		inside = true, -- dry: without this Motion lets her float at the height of the sea, 120 studs above
 		ground = function(x: number, z: number): number
 			return (floor(x, z))
 		end,

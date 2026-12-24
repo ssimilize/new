@@ -115,7 +115,9 @@ function Actor:_pet(size: number): any
 				off = pet:Attach(
 					thing,
 					one[6] or "back",
-					new(one[2], one[3], one[4]) * CFrame.Angles(0, math.rad(one[7] or 0), 0)
+					new(one[2], one[3], one[4])
+						* CFrame.Angles(math.rad(-(one[8] or 0)), 0, math.rad(one[9] or 0))
+						* CFrame.Angles(0, math.rad(one[7] or 0), 0)
 				),
 			})
 		end
@@ -197,7 +199,19 @@ function Actor:_wake(now: number, since: number)
 		bed:Show(false)
 		bed:Hole(true)
 		local pet = self:_pet(3)
-		pet:Place(self:_stand())
+		-- Out of its own dust, the ears first; and down into it again.
+		local rose = 1 - (1 - clamp((since - up) / 0.55, 0, 1)) ^ 3
+		local sinks = clamp((since - down + 0.4) / 0.4, 0, 1) ^ 2
+		pet:Place(self:_stand() - V(0, 78 * (1 - rose) + 60 * sinks, 0))
+		if now > (self.crumb or 0) then -- bits of the meadow fall off as long as it is up
+			self.crumb = now + 0.7
+			local a = now * 5
+			ctx.Stage.Fx:Burst(
+				if self.crumb % 2 < 1 then "petals" else "dust",
+				self.at + V(math.cos(a) * 44, 84, sin(a) * 40),
+				{ size = 3.4, ground = self.at.Y }
+			)
+		end
 		self:_once("stretch", since, up + 0.1, function()
 			pet:Do("stretch", { seconds = 2.2 })
 		end)

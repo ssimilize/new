@@ -48,7 +48,6 @@ local Config = {
 	HELPED = 3, -- so much help and one is a helper
 	PAR = 60, -- so much help is a full share
 	STARS = { 150, 500 },
-	HEART = 12, -- twelfths
 	PHOTO = 90, -- so long from the feast on every helper has eight lights in his hand
 	CHORD = 10, -- hearts of the land, unless the story knows better (Story:Needed)
 	CALLED = { people = 6, times = 0.8, stars = 1.2 },

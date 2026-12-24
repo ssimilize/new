@@ -23,6 +23,7 @@ return function(T, Content)
 		},
 		Topics = {
 			"Woke", -- nil, { key, land, line, called }
+			"Up", -- nil, { key, land, called }: phase 2 begins, it gets up and runs; home and walk hear it
 			"Popped", -- nil, { key, size }
 			"Over", -- player, { key, land, share }: once for everybody who helped; share = his part, 0 to 1
 		},

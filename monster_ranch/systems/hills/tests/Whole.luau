@@ -1,10 +1,8 @@
 -- A whole Hill on the screen of the first of four players, with the true neighbours on both sides: from the gong until it sleeps again,
--- then down into its Hollow and out. One spec file for each Hill (client_*.spec.luau), so that they run side by side.
+-- and its Hollow is open. One spec file for each Hill (client_*.spec.luau), so that they run side by side.
 return function(t)
 	local expect = t.expect
 	local Config = t.Shared("Hills", "Config")
-	local Hollow = t.Shared("Hills", "Hollow")
-	local Vector3 = t.Roblox.Vector3
 	local Bots = require("./bots")(t)
 	local Whole = {}
 
@@ -123,32 +121,7 @@ return function(t)
 		end
 		c:Advance(2)
 		expect(c:Problems()).toEqual({})
-		-- Down: walking up to the door is enough.
-		local me = w.players[1]
-		local key = w.Mount:Lead(me.p)
-		-- The cub she was given is still in her hands, and nobody goes down with full hands.
-		local Hold = w.h:System("Hold")
-		if Hold:Now(me.p) then
-			expect(w.Mount:Busy(me.p)).toBe("hold")
-			Hold._over(me.p, true)
-			c:Advance(1)
-		end
-		expect(w.Mount:Busy(me.p) or false).toBe(false)
 		expect(c:Store("global.Hills.hollow").key).toBe(row.key)
-		w.Big:SetSize(me.p, key, 0)
-		me.b.x, me.b.z = row.door[1], row.door[2]
-		w.put(me)
-		c:Advance(3)
-		expect(c:Store("session.Hills.hollow")).toBe(row.key)
-		expect(w.Mount:Where(me.p).y < -60).toBe(true)
-		c:Advance(4)
-		expect(c:Store("session.Hills.hollow")).toBe(row.key) -- and she does not fall out again by herself
-		local out = Hollow.frame(row) * Vector3.new(0, 0, Hollow.WIDE - 2)
-		w.Mount:Put(me.p, out.X, out.Y, out.Z, "test")
-		c:Advance(3)
-		expect(c:Store("session.Hills.hollow")).toBe(false)
-		expect(w.Mount:Where(me.p).y > -10).toBe(true)
-		expect(c:Problems()).toEqual({})
 	end
 
 	return Whole

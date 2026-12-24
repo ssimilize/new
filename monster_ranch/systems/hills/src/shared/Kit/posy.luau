@@ -7,62 +7,26 @@ type Any = any
 
 local soft, toon = Skin.soft, Skin.toon
 local GRASS, FRESH, DEEP = 0x63C945, 0x8FE055, 0x45AE40
-local PETAL, PALE, ROSE, LEAF, CREAM = 0xF27DB4, 0xFFD9EA, 0xD94F93, 0x8FDB7A, 0xFFF1D2
+local PETAL, PALE, ROSE, LEAF, CREAM = 0xF78FBE, 0xFFD2E4, 0xE0609C, 0xA4D63C, 0xF8E6D2 -- as her pet wears them (budling, form 4)
 local GOLD = 0xFFC83C
 
-local function head(lids: { number }, look: { number }?)
-	return {
-		landmark = true,
-		make = function(make: Any)
-			local Shape = make.Shape
-			local skull = Shape.puff({
-				{ 0, 32, 0, 34 },
-				{ -20, 21, 13, 25 },
-				{ 20, 21, 13, 25 },
-				{ 0, 17, 26, 18 },
-			}, { detail = 6, blend = 0.5, colour = PETAL })
-			-- A hood of petals: the face looks out of it, leaf green, the muzzle pale.
-			skull:Split(function(x, y, z)
-				return if z < 2 then -1 else 1 - math.sqrt((x / 31) ^ 2 + ((y - 27) / 25) ^ 2)
-			end, LEAF)
-			skull:Split(function(x, y, z)
-				return if z < 14 then -1 else 1 - math.sqrt((x / 17) ^ 2 + ((y - 9) / 11) ^ 2)
-			end, CREAM)
-			skull:Split(function(x, y, z)
-				return math.min(-z + 4, y - 26 + 6 * soft(x, z, 13, 3)) -- moss on the back of her head
-			end, GRASS)
-			-- A crown of petals that stand up before her ears, each with a pale tip, and the golden heart of the flower she is.
-			for i = -2, 2 do
-				local petal = Shape.ball(Vector3.new(19, 32, 8), 2, 2.2)
-					:Paint(if i % 2 == 0 then PETAL else ROSE)
-				petal:Split(function(_, y)
-					return y - 6
-				end, PALE)
-				petal:Move(0, 13, 0):Turn(-14, 0, i * -24)
-				skull:Add(petal, i * 9, 60 - math.abs(i) * 4, 17 - math.abs(i) * 4)
-			end
-			skull:Add(Shape.ball(Vector3.new(17, 15, 10), 2):Paint(GOLD), 0, 62, 23)
-			return toon(make, skull, 70, 0.7, {
-				y = 28,
-				size = 18,
-				apart = 0.98,
-				mouth = "smile",
-				wide = 0.8,
-				nose = { colour = 0xFF7FB0, wide = 0.55, tall = 0.42, deep = 0.5 },
-				cute = true,
-				iris = 0x8A5BE0,
-				lid = lids[1],
-				one = { lid = lids[2] },
-				look = look,
-				cheeks = 0xFF9EC4,
-				skin = LEAF,
-				cell = 1.2,
-			}, function(x, y, z, colour) -- her lip belongs to the muzzle
-				local low = y < 20 and z > 14 and (x / 18) ^ 2 + ((y - 9) / 12) ^ 2 < 1
-				return if low and colour == LEAF then CREAM else nil
-			end)
-		end,
-	}
+local EYES = { y = 29, size = 20, apart = 0.84, iris = 0x4DB548, skin = LEAF }
+
+local function skull(Shape: Any): Any
+	return Shape.puff({
+		{ 0, 32, 0, 34 },
+		{ -20, 21, 13, 25 },
+		{ 20, 21, 13, 25 },
+		{ 0, 15, 26, 16 },
+	}, { detail = 6, blend = 0.5, colour = PETAL })
+end
+
+local function eyes(lids: { number }, look: { number }?)
+	return function(make: Any)
+		local with: Any = table.clone(EYES)
+		with.lid, with.one, with.look = lids[1], { lid = lids[2] }, look
+		return Skin.eyes(make, skull(make.Shape), with)
+	end
 end
 
 return {
@@ -111,26 +75,110 @@ return {
 			return toon(make, body, 120, 0.7)
 		end,
 	},
-	["toon/posy_head"] = head({ 1, 1 }),
-	["toon/posy_head_peek"] = head({ 0.1, 1 }, { 0.3, -0.2 }),
-	["toon/posy_head_awake"] = head({ 0.05, 0.05 }),
-	-- As tall as a poplar and as slim; its root at the origin.
+	["toon/posy_head"] = {
+		landmark = true,
+		make = function(make: Any)
+			local Shape = make.Shape
+			local head = skull(Shape)
+			local plain = head:Clone()
+			-- A hood of petals: the face looks out of it, leaf green, the muzzle and the cheeks pale.
+			head:Split(function(x, y, z)
+				return if z < 2 then -1 else 1 - math.sqrt((x / 34) ^ 2 + ((y - 25) / 29) ^ 2)
+			end, LEAF)
+			head:Split(function(x, y, z)
+				return if z < 4 then -1 else 17 + 9 * math.exp(-(x / 7) ^ 2) - y
+			end, CREAM)
+			head:Split(function(x, y, z)
+				return math.min(-z + 4, y - 26 + 6 * soft(x, z, 13, 3)) -- moss on the back of her head
+			end, GRASS)
+			-- The petals of the hood stand up before her ears, and in the middle sits the golden heart of the flower she is.
+			for i = -2, 2 do
+				local petal = Shape.ball(Vector3.new(19, 30, 8), 2, 2.2)
+					:Paint(if i % 2 == 0 then PETAL else ROSE)
+				petal:Split(function(_, y)
+					return y - 5
+				end, PALE)
+				petal:Move(0, 12, 0):Turn(-14, 0, i * -24)
+				head:Add(petal, i * 9, 59 - math.abs(i) * 4, 16 - math.abs(i) * 4)
+			end
+			local heart = Shape.ball(Vector3.new(19, 17, 12), 3):Paint(GOLD)
+			heart:Split(function(x, y)
+				return Skin.saw((x + y) / 2.2) * Skin.saw((x - y) / 2.2) - 0.5
+			end, 0xE88A1C)
+			head:Add(heart, 0, 61, 22)
+			-- Her collar: two rows of petals under the chin, over the beds.
+			for row = 0, 1 do
+				for i = 0, 6 do
+					local a = math.rad(-6 + i * 30 + row * 12)
+					local petal = Shape.ball(Vector3.new(28, 8, 28), 1, 2.2)
+						:Paint(if (i + row) % 2 == 0 then PETAL else ROSE)
+					petal:Split(function(_, _, z)
+						return z - 5
+					end, PALE)
+					petal:Move(0, 0, 12):Turn(24 + row * 16, 0, 0):Turn(0, 90 - math.deg(a), 0)
+					head:Add(
+						petal,
+						math.cos(a) * (27 + row * 5),
+						4 - row * 6,
+						6 + math.sin(a) * (22 + row * 6)
+					)
+				end
+			end
+			return toon(
+				make,
+				head,
+				70,
+				0.7,
+				Skin.marks(Shape, plain, {
+					nose = { y = 21.6, wide = 6, tall = 4, colour = 0xE86A9A },
+					mouth = { y = 16.4, wide = 20, drop = 4.2, thick = 0.75 },
+					blush = { x = 24, y = 14.5, size = 7, colour = 0xEE7F9C },
+				})
+			)
+		end,
+	},
+	["toon/posy_eyes"] = eyes({ 1, 1 }),
+	["toon/posy_eyes_peek"] = eyes({ 0.1, 1 }, { 0.3, -0.2 }),
+	["toon/posy_eyes_awake"] = eyes({ 0.06, 0.06 }),
+	-- As tall as a poplar and as slim, pale, the tip dipped in pink; its root at the origin.
 	["toon/posy_ear"] = function(make: Any)
 		local Shape = make.Shape
 		local ear = Shape.lathe(
 			{ { 0, 92, true }, { 9, 78 }, { 17, 52 }, { 14, 20 }, { 8, 0 }, { 0, -12 } },
-			{ sides = 10, smooth = 2, colour = PETAL }
+			{ sides = 10, smooth = 2, colour = CREAM }
 		)
 		ear:Scale(1.15, 1, 0.55)
 		ear:Split(function(x, y)
-			return y - 68 + math.abs(x) * 0.8
-		end, PALE)
-		local inner = Shape.lathe(
-			{ { 0, 78, true }, { 6, 64 }, { 10, 44 }, { 6, 14 }, { 0, 2 } },
-			{ sides = 8, smooth = 1, colour = ROSE }
-		)
-		ear:Add(inner:Scale(1, 1, 0.45), 0, 0, 6)
+			return y - 52 + math.abs(x) * 0.8 - 8 * Skin.saw(x / 5)
+		end, PETAL)
+		ear:Split(function(x, y)
+			return y - 72 + math.abs(x) * 0.8
+		end, ROSE)
 		return toon(make, ear, 50, 0.7)
+	end,
+	-- Her tail: a dandelion clock, 46 across, on the meadow behind her. Its middle at the origin.
+	["toon/posy_clock"] = function(make: Any)
+		local Shape = make.Shape
+		local clock = Shape.ball(20, 2):Paint(0xE9DFC4)
+		for i = 0, 43 do
+			local up = 1 - (i + 0.5) / 44 * 1.7
+			local far, a = math.sqrt(math.max(0, 1 - up * up)), i * 2.4
+			local way = Vector3.new(math.cos(a) * far, up, math.sin(a) * far)
+			local star = Shape.lathe(
+				{ { 0, 2.4, true }, { 5.4, 3.4 }, { 1, 0 }, { 0.6, -14 } },
+				{ sides = 6, colour = 0xFFFDF6 }
+			)
+			clock:Add(
+				star,
+				CFrame.lookAt(Vector3.zero, way) * CFrame.Angles(-math.pi / 2, 0, 0) * CFrame.new(0, 21, 0)
+			)
+		end
+		return {
+			make.Craft.piece(
+				clock:Shade({ top = 0.1, bottom = 0.1, hollow = 0.4, contact = 0, edge = 0 }),
+				"SmoothPlastic"
+			),
+		}
 	end,
 	-- A sole as high as a house, heel down, toes up.
 	["toon/posy_paw"] = function(make: Any)
