@@ -89,3 +89,19 @@
   all.forEach((e) => { e.addEventListener("click", () => tell(e)); e.addEventListener("keydown", (k) => { if (k.key === "Enter" || k.key === " ") { k.preventDefault(); tell(e); e.focus(); } }); });
   if (all[4]) tell(all[4]);
 })();
+
+// The toys: a picture until somebody taps it. Then the toy itself, until it is out of sight: a finger that scrolls never sticks in it unasked.
+const known = (box) => { let won = null; try { won = localStorage.getItem("webring.done"); } catch { /* a frame without storage */ } const again = box.dataset.seen; box.dataset.seen = 1; return again || won; };
+document.querySelectorAll(".arena.play").forEach((box) => {
+  const button = box.querySelector("button"); let frame = null;
+  const seen = "IntersectionObserver" in window && new IntersectionObserver((all) => { if (frame && !all[all.length - 1].isIntersecting) { frame.remove(); frame = null; box.classList.remove("on"); button.querySelector("span").textContent = "Play"; } });
+  if (seen) seen.observe(box);
+  box.addEventListener("click", () => {
+    if (frame) return;
+    button.querySelector("span").textContent = "Coming";
+    frame = document.createElement("iframe"); frame.title = box.dataset.title; frame.allow = "autoplay"; frame.src = box.dataset.src + (box.dataset.first && !known(box) ? box.dataset.first : "");
+    const mine = frame, since = Date.now(), shows = () => { try { const w = mine.contentWindow, toy = w.webring || w.webnight; return toy && toy.G.mode && toy.G.mode !== "load" && !toy.G.opening; } catch { return Date.now() - since > 3000; } }; // the picture stays until the toy has something to show
+    frame.addEventListener("load", () => { const look = () => { if (frame !== mine) return; if (!shows() && Date.now() - since < 15000) return setTimeout(look, 80); setTimeout(() => { if (frame === mine) { box.classList.add("on"); frame.focus(); } }, 120); }; look(); }); box.append(frame);
+  });
+  button.setAttribute("aria-label", "Play: " + box.dataset.title.replace(", to play", ""));
+});

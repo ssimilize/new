@@ -1,5 +1,5 @@
 """python labs/wildpics/shot.py <scene> [<scene> ...] [--full]    pictures of labs/wildpics/scenes/<scene>.luau, all in one turn of the queue
-Without --full: 960 x 540, for a look. --full: 1600 x 900 at two pixels a point, made half as large, a JPG in out/."""
+Without --full: 960 x 540, for a look; --try: a scene that asks for TRY shows its variants, left in the temp folder. --full: 1600 x 900 at two pixels a point, made half as large, a JPG in out/."""
 import os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image
@@ -10,7 +10,7 @@ tmp = Path(tempfile.gettempdir()) / "wildpics"; tmp.mkdir(exist_ok=True)
 
 
 def write(to, names):
-    text = (here / "lib.luau").read_text(encoding="utf-8") + "local ALL = {}\n"
+    text = (here / "lib.luau").read_text(encoding="utf-8") + f"local TRY = {str('--try' in sys.argv).lower()}\nlocal ALL = {{}}\n"
     for n in names:
         text += "ALL[#ALL + 1] = (function()\n" + (here / f"scenes/{n}.luau").read_text(encoding="utf-8") + "\nend)()\n"
     text += "return function(s)\n\tfor i, one in ALL do\n\t\tif i > 1 then s:Play({ systems = {} }) end\n\t\tone(s)\n\tend\nend\n"
