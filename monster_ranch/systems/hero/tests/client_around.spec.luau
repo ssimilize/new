@@ -4,8 +4,8 @@ return function(t)
 
 	local function bench()
 		local h = t.TestKernel.new({ systems = {} })
-		local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
-		local Around = c:require(c.player.PlayerScripts.Systems.Hero.Around)
+		local c = t.ClientHarness.new(h, h:Join(), { noBoot = true, clients = { "hero" } })
+		local Around = c:require(c.systems.Hero.Around)
 		local CF = c.globals.CFrame
 		local b: any = { hour = 12, weather = "clear", land = "toon", did = {}, looks = 0 }
 		b.ride = { size = 1, swim = 0, air = false }
@@ -132,8 +132,8 @@ return function(t)
 
 		it("has a scene for every word it says", function()
 			local h = t.TestKernel.new({ systems = {} })
-			local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
-			local Mind = c:require(c.player.PlayerScripts.Core.Hero.Mind)
+			local c = t.ClientHarness.new(h, h:Join(), { noBoot = true, clients = { "hero" } })
+			local Mind = c:require(c.core.Hero.Mind)
 			local Wear = t.Package("Wear")
 			for name, row in Mind.REACT do
 				if row.act and not Wear.Poses.ACTS[row.act] then

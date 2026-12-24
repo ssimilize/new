@@ -4,8 +4,8 @@ return function(t)
 
 	local function bench()
 		local h = t.TestKernel.new({ systems = {} })
-		local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
-		local Ringside = c:require(c.player.PlayerScripts.Systems.Hero.Ringside)
+		local c = t.ClientHarness.new(h, h:Join(), { noBoot = true, clients = { "hero" } })
+		local Ringside = c:require(c.systems.Hero.Ringside)
 		local b: any = { did = {}, walker = {}, heard = {}, c = c }
 		b.show = {
 			uid = "u1",

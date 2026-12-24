@@ -5,10 +5,13 @@ return function(t)
 	-- The wheel alone: a hero on a monster eight studs high, a camera that looks at them, a glass that keeps what is put on it.
 	local function bench()
 		local h = t.TestKernel.new({ systems = {} })
-		local c =
-			t.ClientHarness.new(h, h:Join(), { noBoot = true, viewport = t.Roblox.Vector2.new(568, 320) })
+		local c = t.ClientHarness.new(
+			h,
+			h:Join(),
+			{ noBoot = true, clients = { "hero" }, viewport = t.Roblox.Vector2.new(568, 320) }
+		)
 		local V3, CF = c.globals.Vector3, c.globals.CFrame
-		local Wheel = c:require(c.player.PlayerScripts.Systems.Hero.Wheel)
+		local Wheel = c:require(c.systems.Hero.Wheel)
 		local b: any = { c = c, felt = {}, V3 = V3 }
 		local walker = {
 			Hero = {

@@ -51,8 +51,9 @@ return function(t)
 		end)
 
 		it("gives pictures to the few that one sees large", function()
-			local c = client()
-			local Crowd = c:require(c.player.PlayerScripts.Systems.Hero.Crowd)
+			local h = t.TestKernel.new({ systems = {} })
+			local c = t.ClientHarness.new(h, h:Join(), { noBoot = true, clients = { "hero" } })
+			local Crowd = c:require(c.systems.Hero.Crowd)
 			local walkers = {}
 			for i = 1, 12 do
 				local hero = { Own = i == 12, Detail = "crowd", _k = 1 }
