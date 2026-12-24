@@ -305,6 +305,7 @@ the thirtieth time?
 | [ ] | giant.look / giant.stand / giant.step / giant.breath | at | whoever lies under the home | the cups in the cupboard |
 | [ ] | poke | stuff, body | a pen's cap, a wobble, a dent, a squeak, a crackle, a smack, a reel, nothing, a bell | |
 | [ ] | cloud.pat / take / drop / drink / wring / front / meet / thanks | stuff, count | wool as large as a field; a glass filled from below, hic; wrung out; a wall runs past; thunder of wool; a heart goes up | |
+| [ ] | law.golden / shadow / aurora / thunder / comet / candy / frost / ember / rainbow / prism | | one bar each | with closed eyes: which weather? |
 | [ ] | crumb | stuff | nine tiny ones, three takes are a chord | after thirty of them? |
 | [ ] | hop.off / hop.open / hop.flap / hop.down / hop.on / hop.catch | body, kind | off a kitten, a horse, a house, a hill; wings, cape, umbrella, leaf; on again; picked up at a gallop | |
 | [ ] | morning / morning.tells / learnt / learnt.again | count | the sun is there; what happened; aha | |

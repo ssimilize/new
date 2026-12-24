@@ -194,6 +194,10 @@ meanwhile, and four beats are one beat of the ring. No `Hush`, `Drop` or `Bang` 
 | `cloud.meet` | `at` | two clouds meet: thunder of wool |
 | `cloud.thanks` | `count 1..12` | a heart flies up to the maker, each a step higher |
 
+**A weather is a law** (`Weathers.luau`): `law.golden` `law.shadow` `law.aurora` `law.thunder` `law.comet` `law.candy` `law.frost` `law.ember`
+`law.rainbow` `law.prism`, no options, two seconds each. One bar says which weather it is before one looks up: in the frame in which the
+front has passed her (instead of a whoosh), and when she comes into a land in which it is raining already. Not for a weather that only paints.
+
 **Every day** (`Days.luau`):
 
 | Name | Options | When |

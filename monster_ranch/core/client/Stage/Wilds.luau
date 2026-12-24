@@ -30,6 +30,7 @@ local Instruments = require(script.Parent.Instruments)
 local Phrase = require(script.Parent.Phrase)
 local Sizes = require(script.Parent.Sizes)
 local Touches = require(script.Parent.Touches)
+local Weathers = require(script.Parent.Weathers)
 local line, bar, ring = Phrase.line, Phrase.bar, Phrase.ring
 local puff, snap, thump, plop = Phrase.puff, Phrase.snap, Phrase.thump, Phrase.plop
 local NOTE, ground, chest, shift, join = Sizes.NOTE, Sizes.ground, Sizes.chest, Sizes.shift, Sizes.join
@@ -1037,5 +1038,6 @@ Golden(Make, Tries) -- the light, hearts, the giant under the home
 Duels(Make, Tries) -- the powers in the ring
 Touches(Make, Tries) -- a finger on a body, a paw on a cloud
 Days(Make, Tries) -- crumbs, off and on, the morning, what one has learnt
+Weathers(Make) -- one bar for each law of the weather
 
 return { Rows = Sizes.rows(Make), Make = Make, Tries = Tries, Chords = CHORDS, Places = WORK }

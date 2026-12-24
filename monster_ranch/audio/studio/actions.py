@@ -11,6 +11,7 @@ JOKES = {n for file, table in (("Jokes", "Jokes"), ("Awakes", "Awakes")) for n i
 # What depends on a body: Make.size = ..., Make["ring.star"] = ..., and the powers.
 JOKES |= {a or b for file in ("Sizes", "Wilds", "Golden", "Duels", "Touches", "Days") for a, b in re.findall(r'\n\t?Make(?:\["([\w.]+)"\]|\.(\w+)) =', open(path("core", "client", "Stage", file + ".luau"), encoding="utf8").read())}
 JOKES |= {"power." + n for n in re.findall(r'\nP\.(\w+) =', open(path("core", "client", "Stage", "Wilds.luau"), encoding="utf8").read())}
+JOKES |= {"law." + n for n in re.findall(r'\n\t(\w+) = function\(take\)', open(path("core", "client", "Stage", "Weathers.luau"), encoding="utf8").read())}
 NAMES |= JOKES
 moments = open(path("core", "client", "Stage", "Moments.luau"), encoding="utf8").read()
 MOMENTS = {}
