@@ -110,52 +110,91 @@ function Fur.skin(fur: Any, p: Vector3): (number, Vector3)
 	return value, out
 end
 
--- Two rings of 16 places round her in every size, from her nose over her right, two letters each (tools/flank).
-local ROUND, BASE, FINE = 16, 88, 7000
+-- What the cut at the height of a hand looks like (tools/flank): of every size up to six shapes, each its middle and two rings of 12
+-- places round it, from her nose over her right, two letters a number.
+local ROUND, BASE, FINE, ASIDE = 12, 88, 7000, 0.55
 local TALL = { 2, 8, 26, 96 }
 local HIGH = { { 0.9, 1.4 }, { 3, 4 }, { 3, 4 }, { 3, 4 } } -- studs over the ground
+local STEP = 2 * math.pi / ROUND
 local flanks: Any = nil
 
 local function letter(text: string, i: number): number
 	local c = string.byte(text, i)
 	return if c > 92 then c - 36 else c - 35
 end
-local function ring(text: string, from: number, a: number): number
-	local at = a / (2 * math.pi) * ROUND % ROUND
-	local i = floor(at)
-	local function one(k: number): number
-		local n = from + k % ROUND * 2
-		return (letter(text, n + 1) * BASE + letter(text, n + 2)) / FINE
+
+local function shapes(line: string, form: number): Any
+	if flanks == nil then
+		local file = script:FindFirstChild("flank")
+		flanks = file and { texts = require(file) :: any, read = {} } or false
 	end
-	return one(i) + (one(i + 1) - one(i)) * (at - i)
+	local texts = flanks and flanks.texts[line]
+	if not texts then
+		return nil
+	end
+	local key = line .. form
+	local list = flanks.read[key]
+	if not list then
+		list = {}
+		local text = texts[form]
+		local at = 0
+		local function number(): number
+			at += 2
+			return (letter(text, at - 1) * BASE + letter(text, at)) / FINE
+		end
+		while at < #text do
+			local one = { x = number() - ASIDE, z = number() - ASIDE, low = {}, top = {} }
+			for i = 1, ROUND do
+				one.low[i] = number()
+			end
+			for i = 1, ROUND do
+				one.top[i] = number()
+			end
+			table.insert(list, one)
+		end
+		flanks.read[key] = list
+	end
+	return list
+end
+
+local function ring(list: { number }, a: number): number
+	local at = a / STEP % ROUND
+	local i = floor(at)
+	local one, two = list[i % ROUND + 1], list[(i + 1) % ROUND + 1]
+	return one + (two - one) * (at - i)
 end
 
 function Fur.side(critter: Any, at: Vector3): (Vector3?, Vector3)
-	if flanks == nil then
-		local file = script:FindFirstChild("flank")
-		flanks = file and require(file) :: any or false
-	end
-	local text = flanks and flanks[critter.line]
 	local form = clamp(critter.form or 1, 1, 4)
-	if not text then
+	local list = shapes(critter.line, form)
+	if not list or #list == 0 then
 		return nil, V3(0, 1, 0)
 	end
 	local place, tall = critter.place, critter.height
 	local p = place:PointToObjectSpace(at) / tall
-	local a = math.atan2(p.X, -p.Z)
 	local low, top = HIGH[form][1] / TALL[form], HIGH[form][2] / TALL[form]
 	local high = clamp((p.Y - low) / (top - low), 0, 1)
-	local from = (form - 1) * 4 * ROUND
-	local function skin(angle: number): (Vector3, number)
-		local under, over = ring(text, from, angle), ring(text, from + 2 * ROUND, angle)
-		local r = under + (over - under) * high
-		return V3(math.sin(angle) * r, low + (top - low) * high, -math.cos(angle) * r), over - under
+	-- The one whose skin is nearest: of a house that is a paw.
+	local best, angle, near = nil, 0, math.huge
+	for _, one in list do
+		local x, z = p.X - one.x, p.Z - one.z
+		local a = math.atan2(x, -z)
+		local r = ring(one.low, a) * (1 - high) + ring(one.top, a) * high
+		local gap = math.sqrt(x * x + z * z) - r
+		if gap < near then
+			best, angle, near = one, a, gap
+		end
 	end
-	local spot, wider = skin(a)
+	local function skin(a: number): (Vector3, number)
+		local under, over = ring(best.low, a), ring(best.top, a)
+		local r = under + (over - under) * high
+		return V3(best.x + math.sin(a) * r, low + (top - low) * high, best.z - math.cos(a) * r), over - under
+	end
+	local spot, wider = skin(angle)
 	-- The way out: across what lies beside it, and up where she gets thinner above.
-	local along = (skin(a + 0.2)) - (skin(a - 0.2))
+	local along = (skin(angle + 0.25)) - (skin(angle - 0.25))
 	local out = V3(-along.Z, 0, along.X)
-	out = if out.Magnitude > 1e-5 then out.Unit else V3(math.sin(a), 0, -math.cos(a))
+	out = if out.Magnitude > 1e-5 then out.Unit else V3(math.sin(angle), 0, -math.cos(angle))
 	out = (out - V3(0, clamp(wider / (top - low), -1.5, 1.5), 0)).Unit
 	return place * (spot * tall), place:VectorToWorldSpace(out)
 end

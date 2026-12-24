@@ -382,8 +382,12 @@ local function skinned(o: Any, long: boolean, bones: any): any
 		local seam = Colour.mix(colour, dark, 0.85)
 		for _, x0 in { 0.31, 0, -0.31 } do
 			Cut.line(shape, function(x, _, z, _, ny, _)
-				return if ny < -0.3 and z > -0.32 and z < 0.14 then x - x0 * (1 - 0.25 * (z + 0.32)) else 1
-			end, 0.022, seam)
+				-- Beyond its ends the line only gets further away, on whichever side one is: on a large triangle a sudden end
+				-- would swallow all of it.
+				local d = x - x0 * (1 - 0.25 * (z + 0.32))
+				local past = max(0, -0.32 - z, z - 0.14, ny + 0.3) * 2
+				return if d >= 0 then d + past else d - past
+			end, 0.03, seam)
 		end
 		colours[seam] = row(1, Cut.shade(seam, 0.6), seam)
 	end
