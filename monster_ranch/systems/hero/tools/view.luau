@@ -9,6 +9,10 @@
 	views   a word: turn (default), wide, head, face, hands, rest, poses, moves (needs a pose), close, awake
 	out     name of the picture in build/shots (default hero_view)
 
+	A film: ... film <out> "stand:0.3 cheer:1.2 press=1 land:0.6" [pictures] [yaw]
+		pose or act : seconds, one after the other; between them press=1 (weight comes down), speed=22, lean=8,0, low=0.4,
+		wind=0,0,20 (how the air moves). So many pictures (16), evenly spread, eight in a row. It says how long a step takes.
+
 	It is a rough lamp (no shadows, no glow); what counts at the end is tools/shot.py.
 ]]
 local fs = require("@lune/fs")
@@ -71,7 +75,7 @@ if #words > 1 then
 end
 local began = os.clock()
 local far = string.find(out, "far") ~= nil
-local hero = Wear.dress(look, piece, far)
+local hero = Wear.dress(look, piece, far, if set == "film" then 256 else nil)
 local made = os.clock()
 print(
 	string.format(
@@ -230,11 +234,76 @@ SETS.awake = {
 	pose("float", 130, { lift = 1, tall = 5, at = V3.new(0, 4.6, 0) }),
 	pose("gather", 90, { lift = 1, tall = 5, at = V3.new(0, 4.4, 0) }),
 }
+if set == "film" then
+	local mover, sway = Wear.Poses.new("stand"), Wear.Sway.new(hero.chains)
+	local count, yaw = tonumber(process.args[5]) or 16, tonumber(process.args[6]) or 150
+	local parts, long = {}, 0
+	for _, word in string.split(process.args[4] or "stand:1", " ") do
+		local pose, seconds = string.match(word, "^(%w+):([%d%.]+)$")
+		if pose then
+			long += tonumber(seconds) :: number
+			table.insert(parts, { pose = pose, seconds = tonumber(seconds) } :: any)
+		else
+			local key, value = string.match(word, "^(%w+)=(%S+)$")
+			local n = {}
+			for _, one in string.split(assert(value, "not understood: " .. word), ",") do
+				table.insert(n, tonumber(one) or 0)
+			end
+			table.insert(parts, { key = key, n = n } :: any)
+		end
+	end
+	local time, next, spent, steps, wind = 0, 0, 0, 0, V3.zero
+	SETS.film = {}
+	for _, part in parts do
+		if part.pose then
+			mover:Set(part.pose)
+			local ends = time + part.seconds
+			while time < ends - 1e-6 do
+				local began = os.clock()
+				mover:Step(1 / 60)
+				local now = Figure.solve(mover:Root(CFrame.new()), mover.angles, {})
+				spent += os.clock() - began
+				steps += 1
+				sway:Step(1 / 60, now, { wings = mover.wings, hands = mover.hands, wind = wind })
+				time += 1 / 60
+				if time >= next - 1e-6 and #SETS.film < count then
+					next += long / count
+					table.insert(
+						SETS.film,
+						turn(yaw, {
+							tall = 7.4,
+							at = V3.new(0, 3.05, 0),
+							up = 5,
+							now = now,
+							warps = table.clone(sway.warps),
+							face = mover.face,
+						})
+					)
+				end
+			end
+		elseif part.key == "press" then
+			mover:Press(part.n[1])
+		elseif part.key == "speed" then
+			mover.Speed = part.n[1]
+		elseif part.key == "low" then
+			mover.Low = part.n[1]
+		elseif part.key == "lean" then
+			mover.Lean = roblox.Vector2.new(part.n[1], part.n[2])
+		elseif part.key == "wind" then
+			wind = V3.new(part.n[1], part.n[2], part.n[3])
+		end
+	end
+	print(string.format("%.2f s of film, %.3f ms a step of the pose", time, spent / steps * 1000))
+end
 local views = SETS[set]
 
 local WIDE, TALL, SS =
-	if set == "wide" then 560 elseif set == "poses" or set == "moves" then 480 else 440,
-	if set == "face" then 440 else 520,
+	if set == "wide"
+		then 560
+		elseif set == "poses" or set == "moves" then 480
+		elseif set == "film" then 236
+		else 440,
+	if set == "face" then 440 elseif set == "film" then 270 else 520,
 	2
 local FACE = 512
 local painted = {}
@@ -255,8 +324,10 @@ local function draw(view: any): buffer
 			buffer.writeu32(colour, (y * w + x) * 4, word)
 		end
 	end
-	local now, warps = nil, {}
-	if view.pose then
+	local now, warps = view.now, view.warps or {}
+	if now then
+		warps = warps -- a picture of a film: all is there
+	elseif view.pose then
 		local mover, sway = Wear.Poses.new("stand"), Wear.Sway.new(hero.chains)
 		mover:Set(view.pose)
 		local steps = math.ceil(view.after * 60)
@@ -487,7 +558,7 @@ local function draw(view: any): buffer
 	return small
 end
 
-local columns = math.min(#views, 4)
+local columns = math.min(#views, if set == "film" then 8 else 4)
 local rows = math.ceil(#views / columns)
 local sheet = buffer.create(columns * WIDE * rows * TALL * 4)
 for i, view in views do

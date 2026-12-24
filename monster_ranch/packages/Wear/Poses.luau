@@ -12,11 +12,25 @@
 		                               1 closed, 2 at rest (a mitten): see Sway
 		mover.face                     the look that goes with the pose, or nil
 		Poses.ROWS[name]               add one: a row is all it needs
+		Poses.ACTS[name]               a small scene of rows, one after the other (Acts, Dances): Set(name) plays it as well
+		Poses.seconds(name) -> number?      how long an act takes; nil for a pose, math.huge for one that goes round
+		Poses.with(row, more) -> row        a row like another one; .mirror(row) -> row   left for right
+
+	What a body has that numbers have not. All of it comes by itself; a mover without a holder who tells it these moves as before:
+		mover.Speed = studs a second   how fast she goes over the ground: her steps are as long as the way (rows with `pace`)
+		mover.Lean = Vector2           degrees her body leans, over her feet: forward, and to her right
+		mover:Press(much)              her weight comes down (0.3 a step, 1 a fall): knees give way, she rises again, a little too far
+		mover.Low = 0..1               how far she crouches for as long as it is said
+		mover.Clock = seconds          a time all players share: who dances the same dance then dances it in the same beat
+		mover.Said = fn(word, key)     what an act wants heard or seen: "step" "stomp" "clap" "land" ...
+		mover.plain = true             without what comes late (hands after arms, head after back): for heroes far away
 
 	A row: hand = 2 (default): it rests, a small closed mitten; or 0..1, how far closed, for poses that need fingers or a
 	fist; or { left, right }, each a number or Vector3 (two fingers up = 0, 1, 1); arm = { forward, out } elbow, leg = { forward, out } knee, foot, waist, neck: degrees for both sides; more = { [joint] =
 	Vector3 } for one of them. Forward and out are plus; waist and neck: plus is back and up. tilt = the whole body, minus is
 	on her belly, head first. ground = false: in the air, `high` studs up. quick = how fast she gets there.
+	damp = how soon she is still there (0.62; 1 = no swing). before = seconds of winding up the other way first. pace = the
+	speed on the ground its steps are drawn for.
 	move(t, add, share) adds what never stands still: add(joint, x, y, z), add("tilt", x), add("high", studs).
 ]]
 
@@ -104,6 +118,7 @@ local ROWS: { [string]: Any } = {
 		waist = -13,
 		neck = 12,
 		quick = 34,
+		pace = 19,
 		wings = HALF,
 		face = "determined",
 		move = function(t, add)
@@ -695,10 +710,68 @@ local ROWS: { [string]: Any } = {
 
 Poses.ROWS = ROWS
 Poses.BENDS = BENDS
+Poses.ACTS = {} :: { [string]: Any }
+
+local function merge(row: Any, more: Any): Any
+	local out = table.clone(row)
+	for key, value in more do
+		out[key] = value
+	end
+	if more.more and row.more then
+		out.more = table.clone(row.more)
+		for joint, turn in more.more do
+			out.more[joint] = turn
+		end
+	end
+	return out
+end
+
+-- A row like another one: what is said wins, `more` joint by joint.
+function Poses.with(row: Any, more: Any): Any
+	return merge(if type(row) == "string" then ROWS[row] else row, more)
+end
+
+-- Left for right.
+function Poses.mirror(source: Any): Any
+	local row = if type(source) == "string" then ROWS[source] else source
+	local out = table.clone(row)
+	local function other(joint: string): (string, boolean)
+		if string.sub(joint, 1, 4) == "left" then
+			return "right" .. string.sub(joint, 5), true
+		elseif string.sub(joint, 1, 5) == "right" then
+			return "left" .. string.sub(joint, 6), true
+		end
+		return joint, false
+	end
+	local hand = row.hand
+	if type(hand) == "table" then
+		out.hand = { hand[2], hand[1] }
+	end
+	if row.more then
+		out.more = {}
+		for joint, turn in row.more do
+			out.more[(other(joint))] = v(turn.X, -turn.Y, -turn.Z)
+		end
+	end
+	local move = row.move
+	if move then
+		function out.move(t: number, add: Any, share: number)
+			move(t, function(joint: string, x: number, y: number?, z: number?)
+				add((other(joint)), x, -(y or 0), -(z or 0))
+			end, share)
+		end
+	end
+	return out
+end
+
+function Poses.seconds(name: string): number?
+	local act = Poses.ACTS[name]
+	return if not act then nil elseif act.loop then math.huge else act.seconds
+end
 
 local ready: { [Any]: Any } = {}
-local function row(name: string): Any
-	local source = ROWS[name] or ROWS.stand
+local function row(name: any): Any
+	local source = if type(name) == "table" then name else ROWS[name] or ROWS.stand
 	local out = ready[source]
 	if out then
 		return out
@@ -713,6 +786,8 @@ local function row(name: string): Any
 		high = source.high or 0,
 		ground = source.ground ~= false,
 		quick = source.quick or 16,
+		damp = source.damp or 0.62,
+		before = source.before,
 		wings = source.wings or FOLDED,
 		hands = {
 			[-1] = grip(if type(hand) == "table" then hand[1] else hand),
@@ -738,6 +813,68 @@ end
 
 local WINGS = { "up", "sweep", "bend", "beat", "pace", "flat" }
 
+--[[
+	What comes late: the lower arm after the upper one, the hand after both, the head after the back. A joint stays behind the
+	swing of the one above it (share = seconds of it), is caught by a soft spring and goes a little too far when that one stops.
+]]
+local LATE: { { joint: string, above: { string }, share: number, most: number, quick: number, damp: number } } =
+	{}
+for _, side in { "left", "right" } do
+	table.insert(LATE, {
+		joint = side .. "elbow",
+		above = { side .. "shoulder" },
+		share = 0.022,
+		most = 26,
+		quick = 19,
+		damp = 0.4,
+	})
+	table.insert(LATE, {
+		joint = side .. "wrist",
+		above = { side .. "shoulder", side .. "elbow" },
+		share = 0.032,
+		most = 38,
+		quick = 17,
+		damp = 0.32,
+	})
+	table.insert(LATE, {
+		joint = side .. "ankle",
+		above = { side .. "hip", side .. "knee" },
+		share = 0.012,
+		most = 16,
+		quick = 24,
+		damp = 0.5,
+	})
+end
+table.insert(LATE, { joint = "neck", above = { "waist" }, share = 0.07, most = 14, quick = 13, damp = 0.42 })
+
+-- Her weight on her knees: 1 = as deep as she goes. The three of a leg cancel out, so her soles stay flat.
+local DOWN = {
+	lefthip = v(44, 0, -7),
+	righthip = v(44, 0, 7),
+	leftknee = v(-86),
+	rightknee = v(-86),
+	leftankle = v(42),
+	rightankle = v(42),
+	waist = v(-17),
+	neck = v(13),
+	leftshoulder = v(-14, 0, -30),
+	rightshoulder = v(-14, 0, 30),
+	leftelbow = v(20),
+	rightelbow = v(20),
+}
+-- And what comes after it: up on her toes, long and light.
+local UP = {
+	leftankle = v(-34),
+	rightankle = v(-34),
+	waist = v(7),
+	neck = v(8),
+	leftshoulder = v(-6, 0, -14),
+	rightshoulder = v(-6, 0, 14),
+}
+local HEAVY, SOFT = 13.5, 0.33 -- how fast she comes up again, and how soon she is still
+local WINDING = 0.16 -- of the way to the new pose she goes back first
+local LEANS, WOBBLE = 11, 0.5
+
 function Poses.new(name: string?): Any
 	local first = row(name or "stand")
 	local self = setmetatable({
@@ -749,17 +886,32 @@ function Poses.new(name: string?): Any
 		tilt = 0,
 		roll = 0,
 		high = 0,
+		yaw = 0,
 		time = 0,
+		Lean = Vector2.zero,
+		Low = 0,
+		lean = Vector2.zero,
+		_leaning = Vector2.zero,
+		_low = 0,
+		_press = 0,
+		_pressing = 0,
 		_row = first,
 		_share = 1,
 		_speed = {},
 		_still = {},
 		_add = {},
+		_last = {},
+		_swing = {},
+		_late = {},
+		_catch = {},
 		_ground = if first.ground then 1 else 0,
 	}, Poses)
 	for _, joint in BENDS do
 		self._still[joint], self._speed[joint] = first[joint], Vector3.zero
-		self.angles[joint] = first[joint]
+		self.angles[joint], self._swing[joint] = first[joint], Vector3.zero
+	end
+	for i in LATE do
+		self._late[i], self._catch[i] = Vector3.zero, Vector3.zero
 	end
 	self._still.tilt, self._still.high = v(first.tilt), v(first.high)
 	self._speed.tilt, self._speed.high = Vector3.zero, Vector3.zero
@@ -773,27 +925,147 @@ function Poses:Set(name: string, share: number?)
 	if self.name == name and self._share == (share or 1) then
 		return
 	end
-	if self.name ~= name then
+	local act = Poses.ACTS[name]
+	if self.name ~= name or not act then
+		self._act = nil
+	end
+	if self.name ~= name and act then
+		self._act = { row = act, time = 0, next = 1 }
+		self.name, self._share = name, share or 1
+		if act.beat and self.Clock then
+			-- Somebody dances it already: into the same bar.
+			local time = self.Clock % act.seconds
+			self._act.time = time
+			while act.keys[self._act.next + 1] and act.keys[self._act.next + 1][1] <= time do
+				self._act.next += 1
+			end
+		end
+		self:_play(0)
+		return
+	end
+	self:_to(name, share or 1)
+	self.name = name
+end
+
+-- From here on this row, whatever the act is called.
+function Poses:_to(name: Any, share: number)
+	local now = row(name)
+	if self._row ~= now then
 		self._was, self._wasTime, self._fade = self._row, self.time, 1
 		self.time = 0
+		self._winding = if share == 1 then now.before else nil
+		if self._winding then
+			self._from = table.clone(self._still)
+		end
 	end
-	self.name, self._share = name, share or 1
-	self._row = row(name)
-	self.face = self._row.source.face
+	self._share, self._row = share, now
+	self.face = now.source.face
+end
+
+function Poses:Press(much: number)
+	self._pressing += much * HEAVY * 1.35
+end
+
+-- An act: its keys, one after the other.
+function Poses:_play(dt: number)
+	local act = self._act
+	local source = act.row
+	act.time += dt
+	if source.beat and self.Clock then
+		-- With everybody else, and never backwards.
+		local ahead = (self.Clock - act.time) % source.seconds
+		if ahead < source.seconds / 2 then
+			act.time += ahead
+		end
+	end
+	for _ = 1, #source.keys + 1 do
+		local key = source.keys[act.next]
+		if not key then
+			if act.time < source.seconds then
+				break
+			elseif not source.loop then
+				self._act = nil
+				self.Ended = self.name
+				self:_to(source.after or "stand", 1)
+				self.name = source.after or "stand"
+				return
+			end
+			act.time -= source.seconds
+			act.next = 1
+			continue
+		end
+		if key[1] > act.time then
+			break
+		end
+		act.next += 1
+		if key[2] then
+			self:_to(key[2], 1)
+		end
+		if key.face then
+			self.face = key.face
+		end
+		if key.press then
+			self:Press(key.press)
+		end
+		if key.hop then
+			self._hop =
+				{ high = key.hop[1], seconds = key.hop[2], time = 0, press = key.hop[3], say = key.land }
+		end
+		if key.spin then
+			self._spin = { much = key.spin[1], seconds = key.spin[2], time = 0, from = self.yaw }
+		end
+		if key.say and self.Said then
+			self.Said(key.say, key)
+		end
+	end
+end
+
+local function late(self: Any, i: number, one: any, dt: number, steps: number)
+	local swing = Vector3.zero
+	for _, above in one.above do
+		swing += self._swing[above]
+	end
+	local goal = swing * -one.share
+	goal = v(goal.X, 0, goal.Z)
+	local long = goal.Magnitude
+	if long > one.most then
+		goal *= one.most / long
+	end
+	local x, s = self._late[i], self._catch[i]
+	local h, quick = dt / steps, one.quick
+	for _ = 1, steps do
+		s = (s + (goal - x) * (quick * quick * h)) / (1 + 2 * one.damp * quick * h + quick * quick * h * h)
+		x += s * h
+	end
+	self._late[i], self._catch[i] = x, s
+	local angle = self.angles[one.joint]
+	local bend = angle.X + x.X
+	-- Elbows and knees bend one way only.
+	if string.sub(one.joint, -5) == "elbow" then
+		bend = max(bend, min(angle.X, -2))
+	end
+	self.angles[one.joint] = v(bend, angle.Y, angle.Z + x.Z)
 end
 
 function Poses:Step(dt: number)
+	if self._act then
+		self:_play(dt)
+	end
 	local now, share = self._row, self._share
 	local stand = row("stand")
-	self.time += dt
+	local pace = now.source.pace
+	self.time += if pace and self.Speed then dt * math.clamp(self.Speed / pace, 0.35, 1.7) else dt
 	local still, speed, add = self._still, self._speed, self._add
 	table.clear(add)
+	local function more(joint: string, turn: Vector3)
+		add[joint] = (add[joint] or Vector3.zero) + turn
+	end
 	-- What never stands still: of this pose, and fading, of the one before.
 	local function run(source: Any, t: number, much: number)
 		if source.move and much > 0.01 then
 			source.move(t, function(joint: string, x: number, y: number?, z: number?)
-				add[joint] = (add[joint] or Vector3.zero) + v(x, y, z) * much
-			end)
+				more(joint, v(x, y, z) * much)
+			end, much)
 		end
 	end
 	local fade = self._fade or 0
@@ -804,26 +1076,105 @@ function Poses:Step(dt: number)
 		run(self._was.source, self._wasTime, fade)
 	end
 	run(now.source, self.time, (1 - fade) * share)
-	local quick = now.quick
+	local quick, damp = now.quick, now.damp
 	local steps = max(1, math.ceil(dt * 60))
 	local h = dt / steps
+
+	-- Her weight.
+	local press, pressing = self._press, self._pressing
+	for _ = 1, steps do
+		pressing = (pressing - press * HEAVY * HEAVY * h) / (1 + 2 * SOFT * HEAVY * h + HEAVY * HEAVY * h * h)
+		press += pressing * h
+	end
+	self._press, self._pressing = press, pressing
+	self._low += (self.Low - self._low) * (1 - exp(-dt * 12))
+	local weight = math.clamp(press + self._low, -0.7, 1.15)
+	if abs(weight) > 0.002 then
+		for joint, turn in if weight > 0 then DOWN else UP do
+			more(joint, turn * abs(weight))
+		end
+	end
+
+	-- Before something large she goes the other way for a moment.
+	local winding = self._winding
+	if winding then
+		self._winding = if winding > dt then winding - dt else nil
+	end
+	local from = self._from
 	local function spring(joint: string, goal: Vector3)
+		if winding then
+			local back = (from[joint] - goal) * WINDING
+			local long = back.Magnitude
+			goal = from[joint] + (if long > 18 then back * (18 / long) else back)
+		end
 		local x, s = still[joint], speed[joint]
 		for _ = 1, steps do
-			s = (s + (goal - x) * (quick * quick * h)) / (1 + 2 * 0.62 * quick * h + quick * quick * h * h)
+			s = (s + (goal - x) * (quick * quick * h)) / (1 + 2 * damp * quick * h + quick * quick * h * h)
 			x += s * h
 		end
 		still[joint], speed[joint] = x, s
 	end
+	local angles, last, swing = self.angles, self._last, self._swing
+	local plain = self.plain
 	for _, joint in BENDS do
 		spring(joint, if share == 1 then now[joint] else stand[joint]:Lerp(now[joint], share))
-		self.angles[joint] = still[joint] + (add[joint] or Vector3.zero)
+		local angle = still[joint] + (add[joint] or Vector3.zero)
+		angles[joint] = angle
+		if not plain and dt > 0 then
+			local way = (angle - (last[joint] or angle)) / dt
+			local long = way.Magnitude
+			swing[joint] = if long > 1100 then way * (1100 / long) else way
+			last[joint] = angle
+		end
+	end
+	if not plain and dt > 0 then
+		for i, one in LATE do
+			late(self, i, one, dt, steps)
+		end
 	end
 	spring("tilt", v(now.tilt * share))
 	spring("high", v(now.high * share))
 	local tilt = add.tilt or Vector3.zero
 	self.tilt, self.roll = still.tilt.X + tilt.X, tilt.Z
 	self.high = still.high.X + (if add.high then add.high.X else 0)
+
+	-- A jump of an act, and once around herself.
+	local hop = self._hop
+	if hop then
+		hop.time += dt
+		local u = hop.time / hop.seconds
+		if u >= 1 then
+			self._hop = nil
+			self:Press(hop.press or 0.45)
+			if self.Said then
+				self.Said(hop.say or "land", hop)
+			end
+		else
+			self.high += 4 * hop.high * u * (1 - u)
+		end
+	end
+	local spin = self._spin
+	if spin then
+		spin.time += dt
+		local u = min(1, spin.time / spin.seconds)
+		self.yaw = spin.from + spin.much * (1 - (1 - u) ^ 2.2)
+		if u >= 1 then
+			self._spin = nil
+		end
+	elseif self.yaw ~= 0 and not self._act then
+		local rest = (self.yaw + 180) % 360 - 180
+		self.yaw = if abs(rest) < 0.1 then 0 else rest * exp(-dt * 9)
+	end
+
+	-- Leaning: into the way, and against it when she stops.
+	local lean, leaning = self.lean, self._leaning
+	for _ = 1, steps do
+		leaning = (leaning + (self.Lean - lean) * (LEANS * LEANS * h))
+			/ (1 + 2 * WOBBLE * LEANS * h + LEANS * LEANS * h * h)
+		lean += leaning * h
+	end
+	self.lean, self._leaning = lean, leaning
+
 	local blend = 1 - exp(-dt * 7)
 	self._ground += ((if now.ground then 1 else 1 - share) - self._ground) * (1 - exp(-dt * 12))
 	local grip = 1 - exp(-dt * 16)
@@ -837,12 +1188,24 @@ end
 
 local SOLES = { v(0, -0.35, -0.55), v(0, -0.35, 0.27) }
 local out = {}
+local rad = math.rad
 
 -- Feet or knees touch the ground of `feet`; with `high` she is so much above it. laid: who places her in the air lays her
 -- down himself, so there she neither tilts nor rises by herself.
 function Poses:Root(feet: CFrame, laid: boolean?): CFrame
 	local own = if laid then self._ground else 1
-	local turn = CFrame.Angles(math.rad(self.tilt * own), 0, math.rad(self.roll * own))
+	local lean, yaw = self.lean, self.yaw
+	local turn = CFrame.Angles(rad(self.tilt * own), 0, rad(self.roll * own))
+	if yaw ~= 0 then
+		turn = CFrame.Angles(0, rad(yaw), 0) * turn
+	end
+	local aside = Vector3.zero
+	if lean.Magnitude > 0.05 then
+		-- Over her feet, not over her hips: these go along.
+		local over = CFrame.Angles(rad(-lean.X), 0, rad(-lean.Y))
+		turn = over * turn
+		aside = (over * v(0, Figure.FOOT, 0)) * v(1, 0, 1)
+	end
 	Figure.solve(turn, self.angles, out)
 	local low = 0
 	for _, side in { "left", "right" } do
@@ -854,7 +1217,9 @@ function Poses:Root(feet: CFrame, laid: boolean?): CFrame
 	end
 	local ground = self._ground
 	local lift = -low * ground + Figure.FOOT * (1 - ground) + self.high * own
-	return feet * CFrame.new(0, lift, 0) * turn
+	return feet * CFrame.new(aside.X, lift, aside.Z) * turn
 end
+
+Poses.Styles = require(script.Parent.Styles)(Poses)
 
 return Poses
