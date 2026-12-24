@@ -9,6 +9,8 @@ rules, for both sides: `src/shared/Tables.luau`.
 ## What the player sees
 
 - **Shown, not assigned:** ride a monster to a place, touch the picture over it: both do it once, it nods and goes on. Nobody opens a list.
+- **Taken off:** over a place with somebody at it the picture is a paw. Tapped on foot, it hops down and comes along, at the end of the team
+  (with three already it stays at home). Tapped with another one under her, the two change seats. It gives way to the hand of a round.
 - **A thought over every place** (`Thoughts`): the real thing, small, in a cloud. Another size of the worker, another thing. Over a place where one
   could show something floats what the monster one rides would make in the size it has just now.
 - **The great ones hold her light:** what a house or a hill has finished stands in the yard (`made_cake`), and she sleeps on it as a kitten. Make
@@ -18,7 +20,7 @@ rules, for both sides: `src/shared/Tables.luau`.
   empty: she runs to the meadow and picks it herself, which takes twice as long. Nothing ever stands still or spoils.
 
 - **Evening:** the lantern at the gate. The eye rises, it gets dark, every work floats as a thought over its place, and a finger on a sleeper makes it large or small
-  for the night (`Evening`). **Morning:** what was made in the night stands dark against the sun, its maker asleep on it, and all come running (`Morning`).
+  for the night (`Evening`). On a pad: left and right choose the worker, up and down drag it, A lets go. **Morning:** what was made in the night stands dark against the sun, its maker asleep on it, and all come running (`Morning`).
 - **The party cake** (`Party`, both sides): touch its flame and everybody at home dances around it for five minutes, visitors come at once; then only
   the last small piece is left and the baker bakes the next. One cake, one party. Topic `Partied` for each who was there at the end.
 - **Joining in** (`shared/Rounds`, `client/Rounds`): a hand floats over whoever works at garden, mill or oven. Pull a root until it squeaks,

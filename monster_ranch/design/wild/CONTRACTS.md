@@ -326,7 +326,7 @@ Claims a site when you join, leaves it when you go. Pieces of others come with `
 Depends on home, friends, bag, big, mount. Reads `content/Works` (48: id, place, size, tags, act, uses), `content/Marks` (36), `Powers[..].work`. Page: `home/WORK.md`.
 ```
 Actions  Build { place, have } 1        a new place, each for its own price (`Config.PRICE`, 100 to 600) -> { slot }
-         Show { place, id } 1           rode it there, did it once     Rest { place } 2       Fetch {} 1: what is ready -> { works }
+         Show { place, id } 1           rode it there, did it once; who was at it takes its seat     Rest { place } 2: it comes along     Fetch {} 1: what is ready -> { works }
          Tonight { place, size } 5      from the lantern at the gate: so large she works from now on -> { size }         Woken {} 1: the morning was seen
          Use { what, key? } 2           from the line, out in the land: buns, flower, biscuit (for this wild one), leaves (jump again in the air: `Mount:Lend`);
                                         press: medal (onto the one she rides), dominoes (12 `home_brick` on her own ranch), bridge (from her feet, a game day)

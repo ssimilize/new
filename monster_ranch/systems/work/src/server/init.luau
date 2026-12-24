@@ -188,8 +188,24 @@ local function beside(player: any, place: string)
 	end
 end
 
+-- It hops down and comes along, at the end of the team; with three already it stays at home.
 local function rest(player: any, args: any): any
+	local _, piece = Home:Find(player, recipe(args.place))
+	local row = ctx:Section(player).places[args.place]
+	if not piece or not row then
+		ctx:Fail("Not just now.")
+	end
+	local x, z = Home:Spot(player, piece.x, piece.z)
+	if not Mount:Near(player, x, z, Config.NEAR) then
+		ctx:Fail("It is too far away.")
+	end
 	day:Rest(player, args.place)
+	local team = Friends:Team(player)
+	if not table.find(team, row.id) then
+		table.insert(team, row.id)
+		Friends:Order(player, team)
+	end
+	ctx:RequestSave(player)
 	return {}
 end
 

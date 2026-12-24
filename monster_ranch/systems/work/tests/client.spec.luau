@@ -3,7 +3,7 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Rules = t.Shared("Home", "Rules")
 	local Config = t.Shared("Work", "Config")
-	local Vector2, CFrame = t.Roblox.Vector2, t.Roblox.CFrame
+	local Vector2, CFrame, Enum = t.Roblox.Vector2, t.Roblox.CFrame, t.Roblox.Enum
 	local FRAME = 1 / 30
 
 	local function boot()
@@ -59,6 +59,10 @@ return function(t)
 					end,
 					Leave = function()
 						state.lead = nil
+						return true
+					end,
+					Order = function(_, _, ids)
+						state.lead = ids[1]
 						return true
 					end,
 					Holds = function()
@@ -280,6 +284,40 @@ return function(t)
 	end)
 
 	describe("Evening and morning", function()
+		it("on a pad: left and right choose who sleeps there, up and down drag it, A lets go", function()
+			local h, p, c, _, stand = boot()
+			local Home, save = h:System("Home"), h:Section(p, "Work")
+			Home:RegisterLights("spec", function()
+				return 4
+			end)
+			save.places.mill = { id = "m2", size = 0, since = 1, work = 0 }
+			stand(0, 40)
+			h:Advance(21)
+			c:Advance(2, FRAME)
+			local evening = c.kernel:Get("Work"):Evening()
+			c.world:Run(function()
+				evening:Open()
+			end)
+			c:Advance(1.5, FRAME)
+			c:UseGamepad(true)
+			c:Press(Enum.KeyCode.DPadRight)
+			expect(evening.pick).toBe("mill")
+			c:Press(Enum.KeyCode.DPadUp)
+			c:Advance(1.5, FRAME)
+			expect({ evening:Size("mill"), save.places.mill.size }).toEqual({ 1, 1 })
+			c:Press(Enum.KeyCode.DPadDown)
+			c:Advance(1.5, FRAME)
+			expect(save.places.mill.size).toBe(0)
+			c:Press(Enum.KeyCode.ButtonA)
+			expect(evening.pick).toBeNil()
+			expect(evening.On).toBe(true)
+			c.world:Run(function()
+				evening:Close()
+			end)
+			c:Advance(1, FRAME)
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("from the lantern a finger makes the baker large, and the line shows what was fetched", function()
 			local h, p, c, _, stand = boot()
 			local Home = h:System("Home")
@@ -369,6 +407,37 @@ return function(t)
 				h:Advance(Config.PARTY.seconds)
 				c:Advance(2, FRAME)
 				expect({ Home:Pieces(p)[slot].size, save.cake == nil }).toEqual({ 0, true })
+				expect(c:Problems()).toEqual({})
+			end
+		)
+	end)
+
+	describe("Taking one off", function()
+		it(
+			"the prompt over a place with somebody at it takes it off on foot, and changes seats from the saddle",
+			function()
+				local h, p, c, state, stand = boot()
+				local Home, Work = h:System("Home"), h:System("Work")
+				local _, piece = Home:Find(p, "work_mill")
+				stand(piece.x, piece.z + 4)
+				take(c, state, "work.show")
+				expect(Work:Busy(p, "m1")).toBe("mill")
+				-- Nobody under her now: the prompt is for the one at the mill.
+				c:Advance(1.2, FRAME)
+				expect({ state.offers["work.show"] == nil, state.offers["work.off"] ~= nil }).toEqual({
+					true,
+					true,
+				})
+				take(c, state, "work.off")
+				expect(Work:Busy(p, "m1")).toBeNil()
+				expect(state.lead).toBe("m1")
+				-- Back to work, and ridden there with the other one: they change seats.
+				take(c, state, "work.show")
+				state.lead = "m2"
+				c:Advance(1.2, FRAME)
+				expect(state.offers["work.off"]).toBeNil()
+				take(c, state, "work.show")
+				expect({ Work:Busy(p, "m2"), state.lead }).toEqual({ "mill", "m1" })
 				expect(c:Problems()).toEqual({})
 			end
 		)

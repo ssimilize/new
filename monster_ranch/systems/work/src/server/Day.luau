@@ -417,6 +417,15 @@ function Day:Show(player: any, place: string, id: string)
 	if was then
 		save.places[was] = nil
 	end
+	-- The one before changes seats with the one she rides there: its lights go back while the home is still the one that pays.
+	local gone = if old
+			and old.id ~= id
+			and not table.find(self.Friends:Team(player), old.id)
+		then old.id
+		else nil
+	if gone then
+		self.Big:SetSize(player, self:_key(player, gone), 0)
+	end
 	-- What the one before has finished stays on the table; what was begun goes on, by the hours it had.
 	local row = { id = id, size = size, since = self.ctx:Now(), work = 0 } :: any
 	row.joined = save.played and save.played[place]
@@ -432,7 +441,12 @@ function Day:Show(player: any, place: string, id: string)
 	end
 	save.places[place] = row
 	self.busy = true
-	if self.Friends.Leave then
+	local team = self.Friends:Team(player)
+	local seat = gone and table.find(team, id)
+	if seat then
+		team[seat] = gone
+		self.Friends:Order(player, team)
+	elseif self.Friends.Leave then
 		self.Friends:Leave(player, id) -- it stays; the next one of the team leads
 	end
 	self:_rise(player, place)

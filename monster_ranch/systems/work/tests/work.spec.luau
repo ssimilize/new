@@ -41,6 +41,13 @@ return function(t)
 				table.insert(posts, fn)
 			end,
 		}
+		function Friends:Order(_, ids)
+			table.clear(team)
+			for _, id in ids do
+				table.insert(team, id)
+			end
+			return true
+		end
 		function Friends:Leave(p, id)
 			h:System("Big"):SetSize(p, key(p.UserId, id), 0)
 			table.remove(team, table.find(team, id))
@@ -318,6 +325,34 @@ return function(t)
 				expect(h:Reject(p, "Work.Use", { what = "bridge" })).toBe("Not just now.")
 			end
 		)
+
+		it("taken off it comes along; another one ridden there changes seats with it", function()
+			local w = boot()
+			local h = w.h
+			local p = h:Join()
+			local Work = h:System("Work")
+			w.go(p, "mill")
+			h:Advance(1.1)
+			h:Call(p, "Work.Show", { place = "mill", id = "m2" })
+			expect(w.team).toEqual({ "m1" })
+			-- Another one ridden there: m1 goes to work, m2 comes down and takes its seat.
+			h:Advance(1.1)
+			h:Call(p, "Work.Show", { place = "mill", id = "m1" })
+			expect({ Work:Busy(p, "m1"), Work:Busy(p, "m2") == nil }).toEqual({ "mill", true })
+			expect(w.team).toEqual({ "m2" })
+			-- Taken off: not from afar, not where nobody is; then it walks at the end of the team.
+			local x = w.at.x
+			w.at.x = x + 500
+			h:Advance(1.1)
+			expect(h:Reject(p, "Work.Rest", { place = "mill" })).toBe("It is too far away.")
+			w.at.x = x
+			h:Advance(1.1)
+			h:Call(p, "Work.Rest", { place = "mill" })
+			expect(w.team).toEqual({ "m2", "m1" })
+			expect(Work:Busy(p, "m1")).toBeNil()
+			h:Advance(1.1)
+			expect(h:Reject(p, "Work.Rest", { place = "mill" })).toBe("Not just now.")
+		end)
 
 		it("keeps who worked where from the first version of the save", function()
 			local spec = t.Server("Work").Profile

@@ -10,7 +10,8 @@
 	API
 	  Work:Places() -> { [place]: { id, size, since } }      mine
 	  Work:Crew(user?) -> Crew | nil                         see Crew.luau; without user mine
-	  Work:Show(place) -> ok, why                            with the monster I ride
+	  Work:Show(place) -> ok, why                            with the monster I ride; who was at it changes seats with it
+	  Work:Rest(place) -> ok, why                            whoever is at it comes along
 	  Work:Evening() -> Evening | nil      Work:Morning() -> Morning | nil      Work:Lines(user?) -> Line | nil
 	  Work:Uses() -> Uses                  Work:Rounds() -> Rounds | nil
 	  Work:Press() -> Press                medals, the offers out of the press, springs and laid bridges (Press.luau)
@@ -236,6 +237,27 @@ function Work:Show(place: string): (boolean, any)
 	return ok, news
 end
 
+-- It hops down and comes along.
+function Work:Rest(place: string): (boolean, any)
+	local crew = Work:Crew()
+	local slot = crew and crew:Slot(place)
+	local piece = slot and crew.yard.pieces[slot]
+	if busy or not piece then
+		return false, "Not just now."
+	end
+	busy = true
+	local ok, news = ctx.Net:Request("Rest", { place = place })
+	busy = false
+	if ok then
+		piece:Burst("hearts", Vector3.new(0, 6, 0), { size = 1.2 })
+		ctx.Stage.Sound:Play("pop", { at = piece.At.Position, pitch = 1.2 })
+		ctx.Stage.Buzz("light")
+	else
+		ctx.UI.Toast({ Text = tostring(news), Icon = "paw", Kind = "bad" })
+	end
+	return ok, news
+end
+
 local function quiet()
 	if offer then
 		offer.stop()
@@ -243,44 +265,60 @@ local function quiet()
 	end
 end
 
+--[[
+	The prompt over a workplace. Free: ride there and it shows its work. With somebody at it the prompt stands for that one: tapped,
+	it hops down and comes along; riding another one there, the two change seats. It never goes before the hand of a round.
+]]
 local function offers(at: Vector3)
 	local crew, id = Work:Crew(), lead()
 	local Mount, Hud, Home = ctx:Get("Mount"), ctx:Get("Hud"), ctx:Get("Home")
-	local best, found, spot = Config.NEAR - 1, nil, nil
-	if crew and id and Hud and not busy and not Mount:Busy() and not Home:Placing() then
+	local best, found, spot, kind = Config.NEAR - 1, nil, nil, nil
+	if crew and Hud and not busy and not Mount:Busy() and not Home:Placing() then
 		local mine = Work:Places()
+		local riding = id ~= nil and not (Mount.Afoot and Mount:Afoot())
 		for place in Places.of do
 			local slot, one = crew:Slot(place)
 			local piece = slot and crew.yard.pieces[slot]
-			if piece and not (mine[place] and mine[place].id == id) then
+			local row = mine[place]
+			local deed = nil
+			if row and not row.away and crew.workers[place] then
+				deed = if riding and row.id ~= id then "swap" else "off"
+			elseif id and not (row and row.id == id) then
+				deed = "show"
+			end
+			if piece and deed then
 				local far = ((piece.At.Position - at) * Vector3.new(1, 0, 1)).Magnitude
 				if far < best then
-					best, found, spot = far, place, one
+					best, found, spot, kind = far, place, one, deed
 				end
 			end
 		end
 	end
-	local key = found and (found .. spot.x .. " " .. spot.z)
+	local key = found and (kind .. found .. spot.x .. " " .. spot.z)
 	if (offer and offer.key) == key then
 		return
 	end
 	quiet()
 	if found then
-		local place = found
+		local place, deed = found, kind
 		local where = crew.yard:Frame(spot).Position
 		offer = {
 			key = key,
 			place = place,
-			stop = Hud:Offer("work.show", {
-				icon = Places.of[place].icon,
+			stop = Hud:Offer(if deed == "off" then "work.off" else "work.show", {
+				icon = if deed == "show" then Places.of[place].icon else "paw",
 				x = where.X,
 				y = where.Y + 9,
 				z = where.Z,
 				reach = Config.NEAR,
-				order = 3,
+				order = if deed == "show" then 3 else 2,
 				fn = function()
 					task.spawn(function()
-						Work:Show(place)
+						if deed == "off" then
+							Work:Rest(place)
+						else
+							Work:Show(place)
+						end
 					end)
 				end,
 			}),

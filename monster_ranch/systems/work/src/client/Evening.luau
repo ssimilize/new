@@ -7,8 +7,13 @@
 		evening:Open()      evening:Close(good?)      good = good night: they yawn, and the lantern burns
 		evening.On          is it open?
 		evening:Slide(place, size)                    what the finger does -> asks the server
+
+	On a pad: left and right choose the worker, up and down drag it, A lets go (the cross or the left stick). Sparkles stand over the
+	chosen one. With nobody chosen A stays with what is selected on the screen.
+		evening:Pad(name)      "left" "right" "up" "down" "A"; evening.pick = the place that is chosen | nil
 ]]
 local replicated = game:GetService("ReplicatedStorage")
+local ContextActionService = game:GetService("ContextActionService")
 local HomeConfig = require(replicated.Systems.Home.Config)
 
 local Evening = {}
@@ -23,6 +28,16 @@ local EYE =
 	{ Vector3.new(0, 54, 92), Vector3.new(0, 54, 92), Vector3.new(0, 66, 112), Vector3.new(0, 118, 196) } -- by the largest at work
 local LOOK = { 5, 5, 11, 40 }
 local LIGHTS = 12 -- balls that are drawn, two rows of six
+local FIRST = 2600 -- before powers, friends and the prompts, as home's build mode
+local ACTION = "WorkEvening"
+local TILT, BACK = 0.6, 0.3 -- of the stick: so far is one step, and so near its middle it is ready for the next
+local CODES = {
+	[Enum.KeyCode.DPadLeft] = "left",
+	[Enum.KeyCode.DPadRight] = "right",
+	[Enum.KeyCode.DPadUp] = "up",
+	[Enum.KeyCode.DPadDown] = "down",
+	[Enum.KeyCode.ButtonA] = "A",
+}
 
 function Evening.new(ctx: any, yard: any, crew: any, thoughts: any): any
 	return setmetatable({
@@ -188,6 +203,7 @@ function Evening:Open()
 			self.hold = nil
 		end,
 	})
+	self:_bind()
 	ctx.Stage.Sound:Play("open", { pitch = 0.8 })
 end
 
@@ -197,6 +213,7 @@ function Evening:Close(good: boolean?)
 	end
 	local ctx = self.ctx
 	self.On, self.hold, self.eye, self.high = false, nil, nil, nil
+	self:_unbind()
 	self.away()
 	self.camera:Release(0.9)
 	self.camera = nil
@@ -312,9 +329,119 @@ function Evening:Slide(place: string, size: number): boolean
 	return true
 end
 
+-- ─── On a pad ────────────────────────────────────────────────────────────────────────
+
+-- Where somebody sleeps over a place: the worker, else the place itself.
+function Evening:_over(place: string): Vector3?
+	local worker = self.crew.workers[place]
+	if worker then
+		return worker.critter.place.Position + Vector3.new(0, worker.critter.height + 1.5, 0)
+	end
+	local _, spot = self.crew:Slot(place)
+	return if spot then self.yard:Frame(spot).Position + Vector3.new(0, 7, 0) else nil
+end
+
+-- The places with somebody, as they stand on the screen: the eye looks along the ranch, so left is the smaller x.
+function Evening:_order(): { string }
+	local list, x = {}, {}
+	for place in self.crew.rows do
+		local _, spot = self.crew:Slot(place)
+		if spot then
+			table.insert(list, place)
+			x[place] = spot.x
+		end
+	end
+	table.sort(list, function(a, b)
+		return if x[a] ~= x[b] then x[a] < x[b] else a < b
+	end)
+	return list
+end
+
+function Evening:_choose(side: number)
+	local list = self:_order()
+	if #list == 0 then
+		return
+	end
+	local had = self.pick and table.find(list, self.pick)
+	local i = if had then (had - 1 + side) % #list + 1 elseif side > 0 then 1 else #list
+	self.pick, self.mark = list[i], 0
+	self.ctx.Stage.Sound:Play("light", { count = self:Size(self.pick) + 1, volume = 0.5 })
+	self.ctx.Stage.Buzz("light")
+	self.crew:Nod(self.pick)
+end
+
+function Evening:Pad(name: string)
+	if not self.On then
+		return
+	end
+	if self.pick and not self.crew.rows[self.pick] then
+		self.pick = nil
+	end
+	if name == "left" or name == "right" then
+		self:_choose(if name == "left" then -1 else 1)
+	elseif name == "A" then
+		self.pick = nil
+	elseif not self.pick then
+		self:_choose(1) -- first who is meant
+	else
+		local now = self:Size(self.pick)
+		local want = math.clamp(now + (if name == "up" then 1 else -1), 0, 3)
+		if want ~= now then
+			self:Slide(self.pick, want)
+		end
+	end
+end
+
+function Evening:_bind()
+	local codes = {}
+	for code in CODES do
+		table.insert(codes, code)
+	end
+	ContextActionService:BindActionAtPriority(ACTION, function(_, state, input)
+		local name = CODES[input.KeyCode]
+		if name == "A" and not self.pick then
+			return Enum.ContextActionResult.Pass -- the moon under the ranch is selected
+		elseif state == Enum.UserInputState.Begin then
+			self:Pad(name)
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, FIRST, table.unpack(codes))
+	local held = false
+	ContextActionService:BindActionAtPriority(ACTION .. "Stick", function(_, _, input)
+		local at = input.Position
+		local x, y = at.X, at.Y
+		local far = math.max(math.abs(x), math.abs(y))
+		if far < BACK then
+			held = false
+		elseif far > TILT and not held then
+			held = true
+			if math.abs(x) > math.abs(y) then
+				self:Pad(if x < 0 then "left" else "right")
+			else
+				self:Pad(if y > 0 then "up" else "down")
+			end
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, FIRST, Enum.KeyCode.Thumbstick1)
+end
+
+function Evening:_unbind()
+	self.pick = nil
+	ContextActionService:UnbindAction(ACTION)
+	ContextActionService:UnbindAction(ACTION .. "Stick")
+end
+
 -- ─── Every frame ─────────────────────────────────────────────────────────────────────
 
 function Evening:Step(dt: number)
+	if self.pick then
+		self.mark -= dt
+		local over = self.mark <= 0 and self:_over(self.pick)
+		if over then
+			self.mark = 0.55
+			self.ctx.Stage.Fx:Burst("sparkle", over, { size = 1.2 })
+		end
+	end
 	if self.On then
 		local Land = self.ctx:Get("Land")
 		self.dusk = math.min(1, self.dusk + dt / 2.2)
