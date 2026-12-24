@@ -16,60 +16,7 @@ local EAR = Bloom.EAR
 local TAU = 2 * math.pi
 local GREEN, DEEP, PALE = 0x6CC04A, 0x2F8F5B, 0xC9EC8E
 
-local function big(make: (Any) -> Any): Any
-	return { landmark = true, make = make }
-end
-
-local function line(Shape: Any, points: { { number } }, thick: number, colour: number, sides: number?): Any
-	return Shape.tube(points, thick, { sides = sides or 5, smooth = 2, colour = colour })
-end
-
--- A flat round thing in the x-y plane, front +z.
-local function disc(Shape: Any, wide: number, tall: number, colour: number, points: number?): Any
-	local out, count = Shape.new(), points or 16
-	local middle = out:Vertex(0, 0, 0)
-	for i = 1, count do
-		local a = i / count * TAU
-		out:Vertex(math.cos(a) * wide / 2, math.sin(a) * tall / 2, 0)
-	end
-	for i = 1, count do
-		out:Triangle(middle, middle + i, middle + i % count + 1, colour, -1, 0)
-	end
-	return out:Calm(0.95)
-end
-
--- Without the slivers a pattern leaves where its line runs through a corner.
-local function tidy(shape: Any): Any
-	local x, y, z, f = shape.x, shape.y, shape.z, shape.f
-	local keep = { f = {}, c = {}, k = {}, g = {}, o = {} }
-	for i = 1, #f, 3 do
-		local a, b, c = f[i], f[i + 1], f[i + 2]
-		local ux, uy, uz = x[b] - x[a], y[b] - y[a], z[b] - z[a]
-		local vx, vy, vz = x[c] - x[a], y[c] - y[a], z[c] - z[a]
-		local long = math.max(ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz)
-		local area = (uy * vz - uz * vy) ^ 2 + (uz * vx - ux * vz) ^ 2 + (ux * vy - uy * vx) ^ 2
-		if area > 4e-4 and area > (long * 8e-3) ^ 2 then
-			for e = 0, 2 do
-				table.insert(keep.f, f[i + e])
-				table.insert(keep.c, shape.c[i + e])
-			end
-			local t = (i + 2) // 3
-			table.insert(keep.k, shape.k[t])
-			table.insert(keep.g, shape.g[t])
-			table.insert(keep.o, shape.o[t])
-		end
-	end
-	for key, list in keep do
-		shape[key] = list
-	end
-	return shape:Touch()
-end
-
-local function lamp(make: Any, body: Any, glow: Any, unit: number, more: Any?): Any
-	local pieces = toon(make, body, unit, 0.16, more)
-	table.insert(pieces, make.Craft.piece(glow, "Neon"))
-	return pieces
-end
+local big, line, disc, tidy, lamp = Skin.big, Skin.line, Skin.disc, Skin.tidy, Skin.lamp
 
 -- ─── The room: a flower that has closed ──────────────────────
 

@@ -108,16 +108,16 @@ local Rooms: { [string]: Any } = {
 			{ "plush/duck", 8, 0.6, -20, 200, 0.5, "hop" },
 		},
 	},
-	-- A chest of blankets. Under the last one lie some who were thought lost.
+	-- Her pantry: it smells of warm buns. Behind the last heap sit some who were thought lost.
 	g_plush_2 = {
 		room = "hollow/room_chest",
 		wall = 0xD9995F,
 		path = 0xF3A3AE,
 		light = 0xFFE1A6,
-		soft = { "hollow/blankets", 1 },
+		soft = { "hollow/buns", 1 },
 		things = {
-			{ "hollow/blankets", 42, 0, 26, 30, 0.9 },
-			{ "hollow/blankets", -43, 0, 24, 80, 0.8 },
+			{ "hollow/buns", 42, 0, 26, 30, 0.9 },
+			{ "hollow/buns", -43, 0, 24, 80, 0.8 },
 			{ "plush/bunny", 0, 0, -43, 0, 0.55, "hop" },
 			{ "plush/owl", -10, 0, -43, 14, 0.6, "hop" },
 			{ "plush/mouse", 10, 0, -43, -14, 0.6, "hop" },

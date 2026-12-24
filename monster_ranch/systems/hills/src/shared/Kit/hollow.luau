@@ -192,37 +192,6 @@ return {
 			:Turn(-90, 0, 0)
 		return { make.Craft.piece(path, "SmoothPlastic") }
 	end,
-	["hollow/room_roots"] = room(function(Shape)
-		-- Roots hang down from the ceiling and run into the walls.
-		return ribs(Shape, 9, function(n)
-			return 3.2, ROOT, (n * 5) % 4 * 1.6
-		end)
-	end),
-	-- A greenhouse under roots: panes of light between green ribs.
-	["hollow/room_green"] = room(function(Shape)
-		local out = ribs(Shape, 7, function()
-			return 2, 0x4FA35A, 0
-		end)
-		for _, high in { 17, 34 } do
-			out:Add(hoop(Shape, high, 1.5, 0x4FA35A))
-		end
-		for i = 0, 5 do -- vines
-			local a = i * 1.05 + 0.35
-			local far = 41 - i % 3 * 6
-			local long = 10 + i % 4 * 4
-			local x, z, top = math.cos(a) * far, math.sin(a) * far, 47 * math.sqrt(1 - (far / 59) ^ 2)
-			out:Add(
-				root(
-					Shape,
-					{ { x, top, z }, { x + 2, top - long * 0.5, z }, { x, top - long, z } },
-					0.9,
-					0x5DB85F
-				)
-			)
-			out:Add(Shape.ball(4, 2):Paint(if i % 2 == 0 then 0xFF8FB8 else 0xFFD75E), x, top - long, z)
-		end
-		return out
-	end),
 	-- Paper, and somebody has drawn hills and stars all over it.
 	["hollow/room_paper"] = room(function(Shape)
 		local out = Shape.new()
@@ -336,22 +305,6 @@ return {
 		return out, stars
 	end),
 	-- What one lands on. All about 16 across and flat.
-	["hollow/bloom"] = function(make: Any)
-		local Shape = make.Shape
-		local bloom = Shape.new()
-		for i = 0, 6 do
-			local a = i / 7 * 2 * math.pi
-			bloom:Add(
-				Shape.ball(Vector3.new(9, 3.4, 11), 2)
-					:Paint(0xFFFFFF)
-					:Turn(14, 0, 0)
-					:Move(0, 2, 6.4)
-					:Turn(0, math.deg(a), 0)
-			)
-		end
-		bloom:Add(Shape.ball(Vector3.new(8, 5, 8), 3):Paint(0xFFD75E), 0, 2.6, 0)
-		return toon(make, bloom, 14, 0.3)
-	end,
 	-- A stone that has a note in it, 10 across, a paw in its top.
 	["hollow/stone"] = function(make: Any)
 		local Shape = make.Shape
@@ -407,17 +360,60 @@ return {
 		tub:Add(Shape.tube(circle(8.9, 2.4, 17), 0.6, { closed = true, sides = 5, colour = 0xD8D2C8 }))
 		return { make.Craft.piece(tub, "SmoothPlastic") }
 	end,
-	["hollow/blankets"] = function(make: Any)
+	-- Fresh from her oven: a heap of buns, golden, with a shine of butter. 18 across, 6 high; the top one is still asleep.
+	["hollow/buns"] = function(make: Any)
 		local Shape = make.Shape
-		local pile = Shape.new()
-		for i, colour in { 0x86C5EA, 0xF59BBB, 0xFBD46D, 0xA5D6A0 } do
-			local one = Shape.ball(Vector3.new(18 - i, 2.7, 15 - i * 0.6), 3, 3.4):Paint(colour):Soft(180)
-			one:Split(function(x)
-				return 0.9 - math.abs(math.abs(x) - 4)
-			end, 0xFFF6EA)
-			pile:Add(one:Turn(0, i * 23, 0), (i % 2) * 0.8, 0.5 + i * 1.15, 0)
+		local mix = Shape.Colour.mix
+		local heap = Shape.new()
+		local function bun(size: number, turned: number): Any
+			local one = Shape.lathe(
+				{ { 0, 3.5 }, { 2.4, 3.2 }, { 4.2, 2 }, { 4.6, 0.9 }, { 4, 0 }, { 0, -0.1 } },
+				{ sides = 16, smooth = 2, colour = 0xF2B04A, soft = 180 }
+			)
+			one:Paint(function(x, y, z)
+				local a = math.atan2(z, x)
+				local far = math.sqrt(x * x + z * z)
+				-- Pale at its foot, golden above, and a swirl in it.
+				local tone = mix(0xFFEBC0, 0xEE9A2E, math.clamp((y - 0.4) / 2.2, 0, 1))
+				return if y > 1.6 and math.sin(a + far * 2.1) > 0.72 then mix(tone, 0xB9601C, 0.7) else tone
+			end)
+			one:Add(
+				Shape.ball(Vector3.new(1.7, 0.3, 0.8), 2):Paint(0xFFF9E0):Turn(0, 30, 18):Soft(180),
+				-1.9,
+				(select(1, one:Top(-1.9, 1.3)) or 2.7),
+				1.3
+			)
+			return one:Turn(0, turned, 0):Scale(size)
 		end
-		return { make.Craft.piece(pile:Calm(0.3), "SmoothPlastic", { tile = "plush" }) }
+		for i = 0, 4 do
+			local a = i / 5 * 2 * math.pi + 0.3
+			heap:Add(bun(1.02, i * 70), math.cos(a) * 5, 0, math.sin(a) * 5)
+		end
+		local top = bun(1.2, 0)
+		for _, side in { -1, 1 } do
+			local z = (top:Front(side * 1.4, 2) or 4.6) + 0.05
+			top:Add(Shape.tube(
+				{
+					{ side * 1.4 - 0.5, 2.1, z },
+					{ side * 1.4, 1.75, z + 0.1 },
+					{ side * 1.4 + 0.5, 2.1, z },
+				},
+				0.16,
+				{
+					sides = 4,
+					smooth = 2,
+					colour = 0x5B2A16,
+				}
+			))
+			top:Add(
+				Shape.ball(Vector3.new(0.9, 0.55, 0.3), 1):Paint(0xFF9C7A),
+				side * 2.5,
+				1.4,
+				(top:Front(side * 2.5, 1.4) or 4.4)
+			)
+		end
+		heap:Add(top, 0, 2.7, 0)
+		return { make.Craft.piece(heap, "SmoothPlastic", { reflectance = 0.05 }) }
 	end,
 	-- Two pancakes, syrup, butter. 18 across, 5 high.
 	["hollow/cake"] = function(make: Any)
@@ -578,26 +574,6 @@ return {
 	["hollow/light2_on"] = night(2, true),
 	["hollow/light3"] = night(3, false),
 	["hollow/light3_on"] = night(3, true),
-	-- One of a hundred lost socks. A heel, a toe, a hem, two stripes; flat enough to jump on. 20 long.
-	["hollow/sock"] = function(make: Any)
-		local Shape = make.Shape
-		local sock = Shape.puff({
-			{ 0, 1.6, 6.5, 4 },
-			{ 0, 1.8, 0, 4.6 },
-			{ 3, 1.6, -5, 4.2 },
-			{ 7.5, 1.6, -7, 3.8 },
-		}, { detail = 4, blend = 0.6, colour = 0xFFFFFF })
-		sock:Split(function(_, _, z)
-			return z - 7
-		end, 0xFF8FB0)
-		sock:Split(function(x)
-			return x - 8.4
-		end, 0xFF8FB0)
-		sock:Split(function(_, _, z)
-			return 0.9 - math.abs((z - 3) % 3.4 - 1.7)
-		end, 0x8FC8FF)
-		return toon(make, sock, 14, 0.3)
-	end,
 	-- The wall that lights up: two kittens beside a paw as large as the sky. 34 wide, front +z.
 	["hollow/picture"] = function(make: Any)
 		local Shape = make.Shape

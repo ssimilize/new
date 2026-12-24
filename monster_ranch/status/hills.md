@@ -1,12 +1,11 @@
 # Lane hills: running note
 
-- **Hills** (24 Dec, 20:55Z): all nine of the first release wake, run, hide and feast; films of all nine wakings seen. Not seen yet: Plush after the felt was mended, eyes 0.6 s apart, the feast.
-- **Hollows:** first film seen, not good enough (bare lamps, torn spots, black blankets). Rebuilt (6d4ebfb1): one shell in the colour of each room, own things to bounce on. **The new ones are not seen yet.**
-- **Second evening** (DAY2, d7256065): another Hill than yesterday, Posy's soles want her second friend, dew. Pure specs green.
-- Specs of hills, run 140422: 31 green, 3 red; all three mended, not run again yet.
-- **Wonders:** one clock, `content/Wonders`; land (dog) and plush (Seek) follow it, Jelly not confirmed.
-- **Walk:** client spec and pure rules green; server spec 2 green, 5 red: the spec's own mistakes, mended, not run again yet. **No picture yet**, its film waits for a slot.
-- **Dusk:** King Pudding. Rules 4 of 4 green; server spec and pictures wait. Comes by himself only when `dusk` is built in `content/Opening` (asked the lead: day 28).
-- Measured: triangles only (toon 59,979, hollow 58,207, jelly 49,339, plush 38,459 of 60,000 each). Nothing in Studio; the engine lends it after land. Scenes ready: hill, walk, carried, dusk.
+- **Hills** (24 Dec, 21:55Z): all nine of the first release wake, run, hide and feast; films of all nine wakings seen. Not seen yet: Plush after the felt was mended, eyes 0.6 s apart, the feast.
+- **A chord is always heard** (1b51a5d7): it waits for its turn, near the gong the gong is its own. Server spec written, **not run yet** (computer on battery).
+- **Hollows:** Bolster's and Posy's finished (`Hollow.DENS`), seen as stills of labs/hollow, not in motion. **Half done: Burble's** (`shared/Deep`, `Kit/deep`; nothing refers to them yet): missing `client/Burble`, the rows in `DENS`, `Rooms.g_jelly_1`, `Hollow` with `ROOF`, a spec, a look. Then the lead's three points for Posy: light, ground close by, the snail's face.
+- The six others: lamps are only their light since 6d4ebfb1 (the last film is older); Granny Bun has buns now, not seen.
+- **Walk:** first film seen (21:20Z), he gets up and walks with everything on him. His looks (Kit, Giant, preview) belong to a sculptor of the lead now. Pure rules green, server and client spec wait.
+- **Dusk:** King Pudding; 6 of 6 green, pictures wait. Comes by himself only when `dusk` is built in `content/Opening`.
+- **Reds:** client_g_plush_1 ran out of time at 420 s (machine full), again with 900.
 - Runs wait in one line: `python tools/line.py hills --show`. Decisions: README of hills, walk and dusk, "Decided here".
-- Missing: plank between two giants, more giants at dusk, 18 Hills of the six later lands.
+- Missing: plank between two giants, more giants at dusk, 18 Hills of the six later lands, twenty players measured in Studio.

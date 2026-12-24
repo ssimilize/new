@@ -9,6 +9,10 @@
 		Skin.marks(Shape, skull, options) -> shape   nose, mouth and blush, as thin as its pet has them
 		Skin.contour(Form, form, high, from, till, steps) -> points     round it at one height
 		Skin.scallop(x, z, many) -> 0..1             the hem of a blanket, round its middle
+		Skin.big(make) -> recipe                     a landmark: up to 6,000 triangles
+		Skin.line(Shape, points, thick, colour, sides?)      Skin.disc(Shape, wide, tall, colour, points?)      front +z
+		Skin.tidy(shape) -> shape                    without the slivers a pattern leaves where its line runs through a corner
+		Skin.lamp(make, body, glow, unit, more?)     ink round the body, and a glow of its own (its Neon piece)
 ]]
 
 type Any = any
@@ -212,6 +216,64 @@ function Skin.contour(
 		end
 	end
 	return points
+end
+
+-- ─── For the rooms ───────────────────────────────────
+
+function Skin.big(make: (Any) -> Any): Any
+	return { landmark = true, make = make }
+end
+
+function Skin.line(Shape: Any, points: { { number } }, thick: number, colour: number, sides: number?): Any
+	return Shape.tube(points, thick, { sides = sides or 5, smooth = 2, colour = colour })
+end
+
+-- A flat round thing in the x-y plane, front +z.
+function Skin.disc(Shape: Any, wide: number, tall: number, colour: number, points: number?): Any
+	local out, count = Shape.new(), points or 16
+	local middle = out:Vertex(0, 0, 0)
+	for i = 1, count do
+		local a = i / count * (2 * math.pi)
+		out:Vertex(math.cos(a) * wide / 2, math.sin(a) * tall / 2, 0)
+	end
+	for i = 1, count do
+		out:Triangle(middle, middle + i, middle + i % count + 1, colour, -1, 0)
+	end
+	return out:Calm(0.95)
+end
+
+-- Without the slivers a pattern leaves where its line runs through a corner.
+function Skin.tidy(shape: Any): Any
+	local x, y, z, f = shape.x, shape.y, shape.z, shape.f
+	local keep = { f = {}, c = {}, k = {}, g = {}, o = {} }
+	for i = 1, #f, 3 do
+		local a, b, c = f[i], f[i + 1], f[i + 2]
+		local ux, uy, uz = x[b] - x[a], y[b] - y[a], z[b] - z[a]
+		local vx, vy, vz = x[c] - x[a], y[c] - y[a], z[c] - z[a]
+		local long = math.max(ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz)
+		local area = (uy * vz - uz * vy) ^ 2 + (uz * vx - ux * vz) ^ 2 + (ux * vy - uy * vx) ^ 2
+		if area > 4e-4 and area > (long * 8e-3) ^ 2 then
+			for e = 0, 2 do
+				table.insert(keep.f, f[i + e])
+				table.insert(keep.c, shape.c[i + e])
+			end
+			local t = (i + 2) // 3
+			table.insert(keep.k, shape.k[t])
+			table.insert(keep.g, shape.g[t])
+			table.insert(keep.o, shape.o[t])
+		end
+	end
+	for key, list in keep do
+		shape[key] = list
+	end
+	return shape:Touch()
+end
+
+-- Drawn with ink, and the glow in it in a piece of its own.
+function Skin.lamp(make: Any, body: Any, glow: Any, unit: number, more: Any?): Any
+	local pieces = Skin.toon(make, body, unit, 0.16, more)
+	table.insert(pieces, make.Craft.piece(glow, "Neon"))
+	return pieces
 end
 
 return Skin
