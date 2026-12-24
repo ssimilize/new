@@ -163,7 +163,7 @@ local FACES = {
 	Up = { 90, 90 }, -- as the engine turns them, see Canvas:_cap
 	Down = { -90, 90 },
 }
-local FAR = 1500
+local FAR = 1500 -- the viewer draws what is this large before everything else, so nothing hides behind it
 local function hangSky()
 	local make = s.c.Instance
 	local box = s.game:GetService("Lighting"):FindFirstChildOfClass("Sky")
@@ -180,7 +180,7 @@ local function hangSky()
 			panel.Name, panel.Anchored, panel.CastShadow, panel.CanQuery = name, true, false, false
 			-- A little larger than its side of the box: edge to edge a bright hairline shows between two of them.
 			panel.Size, panel.Color = Vector3.new(FAR * 2 + 24, FAR * 2 + 24, 1), Color3.new()
-			panel.Material = roblox.Enum.Material.Neon
+			panel.Transparency = 1 -- only its picture: a wall here hid the land around the meadow
 			local gui = make.new("SurfaceGui")
 			gui.Face, gui.LightInfluence = roblox.Enum.NormalId.Back, 0
 			gui.SizingMode = roblox.Enum.SurfaceGuiSizingMode.FixedSize

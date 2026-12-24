@@ -46,7 +46,7 @@ local function crowd(make, seed: number, free: number)
 			{ 0.07, -0.58 },
 			{ 0.14, -0.7 },
 			{ 0, -0.62 },
-		}, { sides = 13, smooth = 1, colour = tone }):Scale(size)
+		}, { sides = if awake then 13 else 9, smooth = 1, colour = tone }):Scale(size) -- there are ten lids of them
 		if awake then
 			-- This one looks down: who comes there?
 			local nap = i % 8 == 1

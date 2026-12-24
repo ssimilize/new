@@ -79,7 +79,7 @@ All know `unit` (how big "big" is, in studs; line, print and stroke sizes follow
 | foil | seam rim wrinkles bulbs gloss sky deep fine | `slab` with `puff`: a front and a back sheet | anything not flat front to back: set `seam` or `false` |
 | painted (~18 a stroke) | strokes size flow drips accents where | big calm forms; `flow` along the form | faces, windows: keep strokes away with `where` |
 | film (x2) | rim face contrast shine gold ink paper | black shapes with faces, gloves, hats; one gold thing | colour: only the exact colour `gold` stays |
-| fluff (lock 5, curl 18) | locks length width puffs comb where | crowns, animals; `puffs` (short dense wool) for clouds and grounds | writing, thin things, doors: `where` |
+| fluff (lock 5, curl 18) | locks length width puffs comb where tufts | crowns, animals; `puffs` (short dense wool) for clouds and grounds | writing, thin things, doors: `where` |
 | moon | craters crater veins glow crystals dust facet fine | chunks, blocks, columns; veins lead to the way | smooth curves; many small stones |
 
 Several looks in one thing: `Craft.pieces(Craft.toon(a), { Craft.piece(bulb, "Neon", { light = true }) })`. `Craft.piece(shape, material, { transparency, reflectance, light, blink = 1..3 })`. Each piece is one MeshPart: three at most. Paint a glowing thing darker than it should look.

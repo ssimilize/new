@@ -189,7 +189,7 @@ local sneeze = {
 		at.data.home = at.cframe * CFrame.new(-114, 0, -17) * CFrame.Angles(0, 0.85, 0)
 		at.data.head = place:Put("fluff/beast", at.data.home, { shadow = false })
 		at.data.trunk = place:Put("fluff/beast_trunk", at.data.home, { shadow = false })
-		at.data.lids = place:Put("fluff/beast_lids", CFrame.new(0, -4000, 0), { shadow = false })
+		at.data.lids = place:Put("fluff/beast_lids", CFrame.new(0, 0, 40000), { shadow = false })
 		at.data.ears = {}
 		for side = -1, 1, 2 do
 			table.insert(
@@ -231,7 +231,7 @@ local sneeze = {
 		at.data.head:PivotTo(head)
 		-- Eyes shut from the last breath to the end of it.
 		local shut = since > -0.34 and since < when + 0.9
-		at.data.lids:PivotTo(if shut then head else CFrame.new(0, -4000, 0))
+		at.data.lids:PivotTo(if shut then head else CFrame.new(0, 0, 40000))
 		-- The trunk hangs and itches, rolls up, and then it is a cannon.
 		local itch = 0.1 * math.sin(since * 9) * soft((since + 2) / 0.8) * (1 - blow)
 		at.data.trunk:PivotTo(

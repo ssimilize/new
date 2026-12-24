@@ -18,7 +18,7 @@ local REACH = 900 -- studs up and down in which it moves
 local AGAIN = 2.2 -- seconds until the next countdown hangs there
 local STRIPS = 8
 local RIDERS = { "cat", "bulldog", "frog", "teapot", "postbox", "flower" }
-local AWAY = CFrame.new(0, -4000, 0)
+local AWAY = CFrame.new(0, 0, 40000) -- aside, not below: who falls looks down, and what lies far below is still drawn
 
 local Reel = {}
 

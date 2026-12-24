@@ -154,7 +154,7 @@ return {
 			body:Add(
 				Shape.tube({ { 0, 0, 0 }, { side * 0.7, 1.5, 0 }, { side * 0.4, 3.2, 0 } }, function(t)
 					return 0.25 + 0.6 * math.sin((0.2 + 0.8 * t) * math.pi)
-				end, { sides = 6, smooth = 1, cap = "round", colour = wool, soft = 180 }):Turn(
+				end, { sides = 5, smooth = 1, cap = "round", rings = 1, colour = wool, soft = 180 }):Turn(
 					0,
 					0,
 					side * -24
@@ -163,7 +163,7 @@ return {
 				13.4,
 				2.8
 			)
-			body:Add(Shape.ball(Vector3.new(2.6, 2.2, 4.4), 2):Paint(wool):Soft(180), side * 2.5, 0.9, 4)
+			body:Add(Shape.ball(Vector3.new(2.6, 2.2, 4.4), 1):Paint(wool):Soft(180), side * 2.5, 0.9, 4)
 		end
 		local function free(_: number, y: number, z: number): boolean
 			return y < 12.6 and not (y > 5 and z > 3.6)
@@ -173,7 +173,7 @@ return {
 			seed = 3,
 			face = {
 				cute = true,
-				cell = 1,
+				cell = 1.35,
 				y = 12.2,
 				size = 2.5,
 				apart = 0.86,
@@ -184,7 +184,7 @@ return {
 				cheeks = 0xFF9E9E,
 				sides = 12,
 			},
-			tufts = { count = 12, length = 0.22, width = 1, comb = { 0, -1, -0.3 }, pale = 0.3, where = free },
+			tufts = { count = 9, length = 0.22, width = 1, comb = { 0, -1, -0.3 }, pale = 0.3, where = free },
 			where = free,
 		})
 		local last = Shape.tube(
@@ -241,7 +241,7 @@ return {
 				seed = 2,
 				face = {
 					cute = true,
-					cell = 0.52,
+					cell = 0.7,
 					y = 14.5,
 					size = 10.5,
 					apart = 0.95,
@@ -253,7 +253,7 @@ return {
 					cheeks = 0xFF9EB8,
 				},
 				tufts = {
-					count = 54,
+					count = 42,
 					length = 0.3,
 					width = 0.95,
 					pale = 0.34,

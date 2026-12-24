@@ -38,7 +38,7 @@ local Quilt = {}
 
 local function add(place: Any, name: string, row: Any): Any
 	local quilt = place.Data.quilt
-	row.thing = place:Put(name, CFrame.new(0, -4000, 0), { scale = row.scale or 1, shadow = false })
+	row.thing = place:Put(name, CFrame.new(0, 0, 40000), { scale = row.scale or 1, shadow = false })
 	table.insert(quilt.riders, row)
 	return row
 end

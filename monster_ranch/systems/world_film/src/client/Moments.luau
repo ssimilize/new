@@ -272,7 +272,7 @@ local applause = {
 -- ─── Act 3 ──────────────────────────────────────────────────────────────────────────
 
 local BLADES = 12
-local AWAY = CFrame.new(0, -4000, 0)
+local AWAY = CFrame.new(0, 0, 40000) -- aside, not below: who falls looks down, and what lies far below is still drawn
 local FREE = 25 -- the hole, when it is smallest
 local iris = {
 	name = "iris",

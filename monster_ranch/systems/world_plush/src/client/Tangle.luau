@@ -37,7 +37,7 @@ function Tangle.Start(ctx: any)
 		end
 		play("bounce")
 		table.insert(bits, {
-			thing = kit:Put("plush/tangle", CFrame.new(0, -4000, 0), { scale = 0.55, shadow = false }),
+			thing = kit:Put("plush/tangle", CFrame.new(0, 0, 40000), { scale = 0.55, shadow = false }),
 			at = 0,
 			side = if (hit.x or 0) > 0 then 1 else -1,
 			high = if count % 2 == 0 then 0.35 else -0.2,

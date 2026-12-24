@@ -6,7 +6,7 @@
 type Any = any
 
 local TAU = 2 * math.pi
-local AWAY = CFrame.new(0, -4000, 0)
+local AWAY = CFrame.new(0, 0, 40000) -- aside, not below: who falls looks down, and what lies far below is still drawn
 
 local Moments = {}
 
@@ -45,9 +45,9 @@ local needle = {
 			t += 0.004
 		end
 		for index in data.spots do
-			data.thread[index] = place:Put("plush/stitch", CFrame.new(0, -4000, 0), { shadow = false })
+			data.thread[index] = place:Put("plush/stitch", CFrame.new(0, 0, 40000), { shadow = false })
 		end
-		data.needle = place:Put("plush/big_needle", CFrame.new(0, -4000, 0), { shadow = false })
+		data.needle = place:Put("plush/big_needle", CFrame.new(0, 0, 40000), { shadow = false })
 		data.shown = 0
 	end,
 	step = function(place: Any, at: Any, since: number)
@@ -76,7 +76,7 @@ local needle = {
 		local shown = math.clamp(math.floor(tip - 10), 0, count)
 		for index = math.min(shown, data.shown) + 1, math.max(shown, data.shown) do
 			data.thread[index]:PivotTo(
-				if index <= shown then data.spots[index].cframe else CFrame.new(0, -4000, 0)
+				if index <= shown then data.spots[index].cframe else CFrame.new(0, 0, 40000)
 			)
 		end
 		data.shown = shown

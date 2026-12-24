@@ -33,7 +33,7 @@ The great sneeze calls `Moments.Lift(100)` when the flight has given that functi
 
 ## Numbers
 
-At most 72,000 triangles (`Recipes.CARVED`), 45,000 and twelve large things in one picture (`tests/crowd`), 320 parts, 12 as a silhouette.
+At most 72,000 triangles (`Recipes.CARVED`), at most 80,000 (45,000 on average over a flight) and twelve large things in one picture (`tests/crowd`), 320 parts, 12 as a silhouette.
 Specs: `client`, `way` (22 free studs from every ranch and through all six moments, slow and fast), `sight`, `crowd`. Scenes: `gallery`, `climb`, `climb_b`, `dive`.
 
 ## Learnt

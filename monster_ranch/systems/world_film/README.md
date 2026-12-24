@@ -29,7 +29,7 @@ Each has a title card.
 which gives it back; the props are grey by themselves. The world below keeps its colours when seen from here on the dive.
 
 Numbers: 50 recipes, 70,860 triangles (its limit is 72,000: `Recipes.CARVED`), at most 320 parts, 12 as a silhouette, at most
-45,000 triangles and twelve large things in one picture (`tests/crowd.spec.luau`).
+80,000 triangles (45,000 on average over a flight) and twelve large things in one picture (`tests/crowd.spec.luau`).
 Specs: `tests/client.spec.luau` (budget, countdown, arms, colour, skip, ten rounds without a leak), `tests/way.spec.luau` (22 free studs from
 every ranch and through all six moments, slow and fast). Scenes: `items`, `gallery`, `climb`, `climb_b` (the other moments), `dive`.
 

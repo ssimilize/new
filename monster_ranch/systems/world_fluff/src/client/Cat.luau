@@ -28,7 +28,7 @@ local function soft(x: number): number
 end
 
 local function add(place: Any, name: string, scale: number, live: Any?): Any
-	return place:Put(name, CFrame.new(0, -4000, 0), { scale = scale, shadow = false, live = live })
+	return place:Put(name, CFrame.new(0, 0, 40000), { scale = scale, shadow = false, live = live })
 end
 
 -- The frame of the ground: +z goes to where the way comes through.

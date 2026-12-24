@@ -75,7 +75,7 @@ return {
 				Shape.tube(
 					{ { side * 2.6, 0, -16.5 }, { side * 2.6, 0, 16.5 } },
 					0.55,
-					{ sides = 5, colour = Tin.SKY, cap = "flat" }
+					{ sides = 4, colour = Tin.SKY, cap = "flat" }
 				)
 			)
 		end
@@ -83,7 +83,7 @@ return {
 			Shape.tube(
 				{ { 0, -2.6, -16.5 }, { 0, -2.6, 16.5 } },
 				0.95,
-				{ sides = 5, colour = Tin.PINK, cap = "flat" }
+				{ sides = 4, colour = Tin.PINK, cap = "flat" }
 			)
 		)
 		for i = 0, 3 do
@@ -92,7 +92,7 @@ return {
 				Shape.tube(
 					{ { -2.6, 0, z }, { 0, -2.6, z }, { 2.6, 0, z } },
 					0.4,
-					{ sides = 4, colour = Tin.SILVER }
+					{ sides = 3, colour = Tin.SILVER }
 				)
 			)
 			lamps[i + 1] = { 0, -3.7, z }
@@ -103,7 +103,7 @@ return {
 	-- A car of the train, 11 long: somebody in it has both arms up and screams. colour comes from Put.
 	["foil/car"] = function(make)
 		local Shape = make.Shape
-		local car = Shape.box(Vector3.new(7.4, 4.4, 10), { round = 1.6, steps = 2, colour = 0xFFFFFF })
+		local car = Shape.box(Vector3.new(7.4, 4.4, 10), { round = 1.6, steps = 1, colour = 0xFFFFFF })
 			:Move(0, 2.4, 0)
 		car:Split(function(_, y)
 			return 0.7 - math.abs(y - 2.6)
@@ -111,7 +111,7 @@ return {
 		local top = Shape.ball(Vector3.new(7.4, 7, 6.8), 3):Paint(0xFFFFFF)
 		for side = -1, 1, 2 do
 			-- Round ears, short fat arms up in the air.
-			top:Add(Shape.ball(Vector3.new(2.8, 3, 1.6), 2):Paint(0xFFFFFF), side * 2.5, 3.2, -0.4)
+			top:Add(Shape.ball(Vector3.new(2.8, 3, 1.6), 1):Paint(0xFFFFFF), side * 2.5, 3.2, -0.4)
 			car:Add(
 				Shape.tube(
 					{ { side * 2.8, 4.8, 0 }, { side * 5, 7.4, -0.4 }, { side * 5.4, 11, -0.6 } },

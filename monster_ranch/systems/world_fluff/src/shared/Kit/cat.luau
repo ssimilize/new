@@ -257,14 +257,14 @@ return {
 		local Shape = make.Shape
 		local ring = Shape.lathe(
 			{ { 0, -15 }, { 6.4, -14 }, { 8.6, -9 }, { 9, 0 }, { 8.6, 9 }, { 6.4, 14 }, { 0, 15 } },
-			{ sides = 12, smooth = 1, colour = GINGER, soft = 180 }
+			{ sides = 10, smooth = 1, colour = GINGER, soft = 180 } -- up to nineteen of them in one picture
 		)
 		ring:Split(function(_, y)
 			return 3.6 - math.abs(y)
 		end, STRIPE)
 		return make.Craft.fluff(ring, {
 			unit = 40,
-			tufts = { count = 18, length = 0.24, width = 1.05, lean = 3.6, comb = { 0, 1, 0 }, pale = 0.24 },
+			tufts = { count = 15, length = 0.24, width = 1.05, lean = 3.6, comb = { 0, 1, 0 }, pale = 0.24 },
 		})
 	end,
 	["fluff/tail_tip"] = function(make)

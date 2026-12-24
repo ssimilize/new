@@ -43,7 +43,7 @@ end
 local function add(place: Any, name: string, scale: number, more: Any?): Any
 	local options = more or {}
 	options.scale, options.shadow = scale, false
-	return place:Put(name, CFrame.new(0, -4000, 0), options)
+	return place:Put(name, CFrame.new(0, 0, 40000), options)
 end
 
 local function pose(place: Any, beat: number)
@@ -151,7 +151,7 @@ function Palette.Burst(place: Any, cframe: CFrame, up: boolean)
 	local fx, sound = place.Stage.Fx, place.Stage.Sound
 	if own and own.built then
 		own.since = 0
-		place:Carry(own.skin, CFrame.new(0, -4000, 0))
+		place:Carry(own.skin, CFrame.new(0, 0, 40000))
 	end
 	for index, tone in COLOURS do
 		local a = index / #COLOURS * TAU

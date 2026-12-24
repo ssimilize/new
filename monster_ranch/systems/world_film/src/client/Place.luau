@@ -134,7 +134,7 @@ local function near(place: Any)
 	end
 end
 
-local AWAY = CFrame.new(0, -4000, 0)
+local AWAY = CFrame.new(0, 0, 40000) -- aside, not below: who falls looks down, and what lies far below is still drawn
 local BEAM = 2.6 -- times the recipe: 5 wide at the lamp, 30 after 160 studs
 local function wide(far: number): number
 	return BEAM * 5 + far * 25 / 160
@@ -184,7 +184,12 @@ local function lively(place: Any, beat: number, dt: number)
 	dance(place, beat, dt)
 	local b = drawn(beat)
 	local eye = place:Eye()
-	for _, one in place.Data.lights or {} do
+	local data = place.Data
+	local mark = data.mark or eye.Y
+	if math.abs(eye.Y - mark) > 12 or not data.mark then
+		data.falls, data.mark = eye.Y < mark, eye.Y
+	end
+	for _, one in data.lights or {} do
 		-- They sweep, and hold still on whoever comes near.
 		local away = eye - one.home.Position
 		local sweep = CFrame.new(one.home.Position + Vector3.yAxis * 50)
@@ -192,8 +197,10 @@ local function lively(place: Any, beat: number, dt: number)
 			* CFrame.Angles(-0.7 + 0.35 * math.sin(b / 12 * TAU + one.phase * 2), 0, 0)
 		local from = sweep.Position
 		if away.Magnitude < 420 and away.Magnitude > 140 then
-			-- They point right under whoever flies there: the light passes the lens, it never fills it.
-			sweep = CFrame.lookAt(from, from - (eye - Vector3.yAxis * (wide(away.Magnitude) + 30) - from))
+			-- They point past whoever flies there, on the side where that one does not look: under who climbs, over who
+			-- falls. A cone across the whole picture is a grey wall with a hard edge.
+			local past = (wide(away.Magnitude) + 150) * (if data.falls then 1 else -1)
+			sweep = CFrame.lookAt(from, from - (eye + Vector3.yAxis * past - from))
 		end
 		-- From inside a cone one sees its open end as a hard edge across the picture: then it is off.
 		local seen = sweep:PointToObjectSpace(eye)
@@ -204,7 +211,7 @@ local function lively(place: Any, beat: number, dt: number)
 	end
 	-- One step a beat, left and right; the whole street goes round in ninety-six beats.
 	local step = math.floor(beat) + math.clamp(beat % 1 / 0.4, 0, 1)
-	for _, one in place.Data.march or {} do
+	for _, one in data.march or {} do
 		local tread = math.abs(math.sin(beat * math.pi))
 		one.thing:PivotTo(
 			place:At(0.06 + 0.21 * one.at, one.at * 0.29 + step / 96, 378)

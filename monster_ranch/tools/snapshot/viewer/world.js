@@ -314,6 +314,11 @@ export class World {
 				.premultiply(camera.matrixWorld);
 		}
 		mesh.renderOrder = 2;
+		if (board.layer.s && Math.max(...board.layer.s) > 3000) {
+			// A side of the painted sky: behind everything, however far away that is.
+			Object.assign(plate, { transparent: false, depthTest: false, polygonOffset: false });
+			mesh.renderOrder = -1;
+		}
 		mesh.updateMatrixWorld(true);
 		scene.add(mesh);
 		this.waste.push(quad, texture, plate);

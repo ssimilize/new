@@ -30,7 +30,7 @@ Sixth world: a fox paints a forest, and her own tail is the brush. A pack for th
 
 ## Numbers
 
-At most 75,000 triangles (`Recipes.CARVED`, because the giants have carved faces), at most 45,000 and twelve large things in one picture (`tests/crowd`), 320 parts with moments, 12 as a silhouette. One change of a thing every 0.05 s at most. 22 studs around the way stay free, 16 in the moving moments.
+At most 75,000 triangles (`Recipes.CARVED`, because the giants have carved faces), at most 80,000 (45,000 on average over a flight) and fifteen large things in one picture (`tests/crowd`), 320 parts with moments, 12 as a silhouette. One change of a thing every 0.05 s at most. 22 studs around the way stay free, 16 in the moving moments.
 Specs: `client` (budget, ten rounds without a leak), `paint` (the rule, the year, its cost), `way` (all eight ranches, slow and fast flights), `sight`, `crowd`.
 
 Pictures: `python tools/shot.py world_painted/climb --strip 3 --size 1136x640` (first moments), `climb2` (second), `dive`, `foot`, `gallery` (every prop).

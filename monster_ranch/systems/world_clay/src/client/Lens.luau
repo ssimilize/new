@@ -33,7 +33,7 @@ function Lens.Start(ctx: any)
 			stage.Sound:Play("splat")
 		end
 		table.insert(bits, {
-			thing = kit:Put("clay/splat", CFrame.new(0, -4000, 0), { scale = 0.3, shadow = false }),
+			thing = kit:Put("clay/splat", CFrame.new(0, 0, 40000), { scale = 0.3, shadow = false }),
 			at = 0,
 			-- From the side on which it touched him; two never cover each other.
 			side = if (hit.x or 0) > 0 then 1 else -1,

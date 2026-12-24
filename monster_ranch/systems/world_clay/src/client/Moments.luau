@@ -231,7 +231,7 @@ local snail = {
 	build = function(place: Any, way: Any, at: Any)
 		local data = at.data
 		data.way = way
-		data.snail = place:Put("clay/snail", CFrame.new(0, -4000, 0), { scale = SNAIL, shadow = false })
+		data.snail = place:Put("clay/snail", CFrame.new(0, 0, 40000), { scale = SNAIL, shadow = false })
 		-- Nobody stands in its lane.
 		for t = -0.4, 1.4, 0.18 do
 			local home = lane(way, math.clamp(at.t + HURRY * t, 0.02, way.Climb - 0.02), 0)
@@ -240,7 +240,7 @@ local snail = {
 		data.riders = {}
 		for index, row in { { "clay/llama", 1.6 }, { "clay/owl", 1.7 }, { "clay/pots", 1.5 } } do
 			data.riders[index] =
-				place:Put(row[1], CFrame.new(0, -4000, 0), { scale = row[2], shadow = false })
+				place:Put(row[1], CFrame.new(0, 0, 40000), { scale = row[2], shadow = false })
 		end
 	end,
 	step = function(place: Any, at: Any, since: number)
@@ -253,9 +253,9 @@ local snail = {
 		-- Side by side at 0.
 		local when = math.clamp(at.t + HURRY * t, 0.02, data.way.Climb - 0.02)
 		if when < 0.05 or t < -1 or t > 1.9 then
-			data.snail:PivotTo(CFrame.new(0, -4000, 0))
+			data.snail:PivotTo(CFrame.new(0, 0, 40000))
 			for _, rider in data.riders do
-				rider:PivotTo(CFrame.new(0, -4000, 0))
+				rider:PivotTo(CFrame.new(0, 0, 40000))
 			end
 			return
 		end
