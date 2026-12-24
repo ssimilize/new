@@ -52,6 +52,8 @@ return function(t)
 				if
 					(math.abs(x) < 0.45 and y > 1.75 and y < 2.8)
 					or (math.abs(x) < 0.5 and y > 1.25 and y <= 1.75)
+					-- and on top of her shoulders, beside the neck
+					or (math.abs(x) > 0.42 and math.abs(x) < 0.62 and y > 2.86)
 				then
 					seen += 1
 					local colour = group.colours[group.faceColour[i]]
