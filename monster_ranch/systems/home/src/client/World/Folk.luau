@@ -1,0 +1,385 @@
+--[[
+	Folk: who is on a ranch besides those at work. Friends who neither walk with their player nor work live here: they play with what
+	stands around, run to meet whoever comes home, and sleep at night, a large one outside, seen from far away. And visitors: they
+	come in through the gate, try what they like and carry a present on the head. An Extra of the yard (World/Yard).
+
+		local folk = Folk.new(ctx, yard)      reads yard.guests = { [g<n>] = { line, stuff, slot, gift } }
+		                                      and yard.pals = { [m<n>] = { line, stuff, coat, hat, size } }
+		folk:Greet(name) -> ok, news          what the offer over a visitor does
+		folk.all[name] = { critter, row, studs, state }
+]]
+
+local replicated = game:GetService("ReplicatedStorage")
+local Big = require(replicated.Content.Big)
+local Guest = require(replicated.Systems.Decor.World.Guest)
+local Config = require(replicated.Systems.Home.Config)
+
+local Folk = {}
+Folk.__index = Folk
+
+local SHOW = { 150, 220, 640, 4000 } -- studs from the middle of the ranch, by size
+local LEAVE = 1.18
+local MOST = 9 -- on one ranch
+local EVENING, MORNING = 20.5, 6.2
+local STUDS = 3.6 -- of a visitor: small enough to pet, large enough to see from the gate
+local COME = 34 -- studs: it runs to meet the owner
+local LOOK = 0.25
+
+function Folk.new(ctx: any, yard: any): any
+	return setmetatable(
+		{ ctx = ctx, yard = yard, all = {}, clock = 0, look = 0, offer = nil, rng = Random.new(yard.site.x) },
+		Folk
+	)
+end
+
+function Folk:_at(x: number, z: number): Vector3
+	local at = (self.yard.plot * CFrame.new(x, 0, z)).Position
+	local Land = self.ctx:Get("Land")
+	return Vector3.new(at.X, if Land then Land:Height(at.X, at.Z) else 0, at.Z)
+end
+
+function Folk:_enter(name: string, row: any, index: number)
+	local size = row.size or 0
+	local studs = if row.size then Big.SIZES[size + 1].studs else STUDS
+	local critter = self.ctx.Critters.New({
+		line = row.line,
+		form = size + 1,
+		stuff = row.stuff,
+		coat = row.coat or nil,
+		outfit = row.hat and { hat = row.hat } or nil,
+		size = studs,
+		own = self.yard.own and row.size ~= nil,
+		parent = self.yard.folder,
+	})
+	local gate = Config.GATE
+	-- When one comes home it is here already; whoever arrives while one looks walks in.
+	local first = if self.settled and size < 2 then gate.z + 12 else 0
+	local spot = row.slot and self.yard.want[row.slot]
+	local at
+	if first > 0 then
+		at = self:_at(gate.x + 3 * index - 6, first - 8)
+	elseif spot then
+		at = self:_at(spot.x + 6 * math.cos(index * 2), spot.z + 6 * math.sin(index * 2))
+	else -- the large ones lie at the edge, so that one finds the way between them
+		local out = if size >= 2 then 40 + 10 * size else 14 + 2 * index
+		at = self:_at(out * math.cos(index * 2.4), out * math.sin(index * 2.4))
+	end
+	at = self.yard:Room(name, at, studs)
+	critter:Place(CFrame.new(at) * CFrame.Angles(0, index, 0))
+	critter:Mood("happy")
+	local one = {
+		name = name,
+		row = row,
+		critter = critter,
+		studs = studs,
+		size = size,
+		next = self.clock + 0.4 * index,
+		state = "looks",
+	}
+	if row.gift then
+		one.present =
+			self.ctx.World.Kit:Put("toon/home_present", CFrame.new(at), { parent = self.yard.folder })
+	end
+	self.all[name] = one
+end
+
+function Folk:_leave(name: string)
+	local one = self.all[name]
+	if one then
+		self.all[name] = nil
+		self.yard:Gone(name)
+		if one.present then
+			self.ctx.World.Kit:Drop(one.present)
+		end
+		if one.guest then
+			one.guest:Free()
+			one.guest.gone = true
+		end
+		one.critter:Destroy()
+	end
+	if self.offer and self.offer.name == name then
+		self.offer.stop()
+		self.offer = nil
+	end
+end
+
+function Folk:_sync(at: Vector3)
+	local far = ((self.yard.plot.Position - at) * Vector3.new(1, 0, 1)).Magnitude
+	local rows, count = {}, 0
+	for _, list in { self.yard.guests or {}, self.yard.pals or {} } do
+		for name, row in list do
+			local reach = SHOW[(row.size or 0) + 1]
+			if far < reach * (if self.all[name] then LEAVE else 1) and (count < MOST or self.all[name]) then
+				rows[name] = row
+				count += 1
+			end
+		end
+	end
+	for name, one in table.clone(self.all) do
+		local row = rows[name]
+		if not row or row.line ~= one.row.line then
+			self:_leave(name)
+		else
+			one.row = row
+			if row.size and row.size ~= one.size then
+				one.asleep = false
+				one.size, one.studs = row.size, Big.SIZES[row.size + 1].studs
+				one.critter:Resize(one.studs, 0.6)
+			end
+			if not row.gift and one.present then
+				self.ctx.World.Kit:Drop(one.present)
+				one.present = nil
+			end
+		end
+	end
+	local index, entered = 0, false
+	for name, row in rows do
+		index += 1
+		if not self.all[name] then
+			self:_enter(name, row, index)
+			entered = true
+			break -- one at a time
+		end
+	end
+	if far > SHOW[1] then
+		self.settled = false
+	elseif not entered then
+		self.settled = true -- everybody who was here is here: the next one comes through the gate
+	end
+end
+
+local function run(one: any, to: Vector3, clock: number, done: () -> ())
+	one.state, one.next = "walks", clock + 12
+	one.critter:WalkTo(to, { speed = "run" }):Then(function(cut)
+		if not cut and one.state == "walks" then
+			done()
+		end
+	end)
+end
+
+function Folk:_play(one: any, slot: string)
+	local yard, critter = self.yard, one.critter
+	local piece = yard.pieces[slot]
+	if not piece then
+		return
+	end
+	critter:LookAt(piece.At.Position + Vector3.new(0, 3, 0))
+	if piece.Scale * piece.Size < one.studs * 0.6 then
+		critter:Do("peek") -- a toy for its toys
+		one.next = self.clock + 3
+		return
+	end
+	one.guest = Guest.pet(yard, critter)
+	one.back = self.clock + 5
+	one.next = self.clock + 6 + self.rng:NextNumber() * 4
+	piece:Touch(one.guest, "pet")
+end
+
+function Folk:_idle(one: any, at: Vector3)
+	local yard, critter = self.yard, one.critter
+	local here = critter.place.Position
+	local me = (at - here) * Vector3.new(1, 0, 1)
+	-- A friend runs to meet its player once each time she comes home, a visitor as long as it holds its present.
+	if me.Magnitude > 90 then
+		one.met = false
+	end
+	local meets = one.row.gift or one.row.size and not one.met
+	if meets and yard.own and one.size < 2 and me.Magnitude < COME and not self.ctx:Get("Home"):Placing() then
+		one.asleep = false
+		if me.Magnitude > 5 + one.studs then
+			run(one, yard:Room(one.name, at - me.Unit * (2 + one.studs), one.studs), self.clock, function()
+				one.state, one.next = "looks", self.clock + 1.5
+				critter:Face(at)
+				critter:Do("hop")
+			end)
+		else
+			critter:Face(at)
+			one.met = true
+			critter:Do(if one.row.size then "cheer" elseif self.rng:NextNumber() < 0.5 then "hop" else "wave")
+			one.next = self.clock + 2.6
+		end
+		return
+	end
+	local Land = self.ctx:Get("Land")
+	local hour = if Land and Land.Hour then Land:Hour() else 12
+	if hour >= EVENING or hour < MORNING then
+		if not one.asleep then
+			one.asleep = true
+			critter:Do("sleep") -- until the morning, or until somebody comes home
+		end
+		one.next = self.clock + 5
+		return
+	elseif one.asleep then
+		one.asleep = false
+		critter:Stop()
+		critter:Do("stretch")
+		one.next = self.clock + 3
+		return
+	end
+	-- What it likes most comes twice as often as the rest.
+	local slot = one.row.slot
+	if self.rng:NextNumber() < 0.5 or not slot or not yard.want[slot] then
+		local list = {}
+		for other in yard.want do
+			table.insert(list, other)
+		end
+		table.sort(list)
+		slot = list[self.rng:NextInteger(1, math.max(1, #list))]
+	end
+	local spot = slot and yard.want[slot]
+	if not spot or one.size >= 2 then -- a giant looks about, and naps
+		critter:Do(if self.rng:NextNumber() < 0.5 then "doze" else "sit", { seconds = 11 })
+		one.next = self.clock + 11
+		return
+	end
+	local piece = yard.pieces[slot]
+	local wide = if piece then piece.Size * piece.Scale else 4
+	local to = self:_at(spot.x, spot.z)
+	local way = (here - to) * Vector3.new(1, 0, 1)
+	local out = if way.Magnitude > 0.5 then way.Unit else Vector3.new(0, 0, 1)
+	run(one, yard:Room(one.name, to + out * (wide + one.studs * 0.3), one.studs), self.clock, function()
+		one.state = "looks"
+		one.next = self.clock + 2
+		self:_play(one, slot)
+	end)
+end
+
+-- Its present for me, or a treat of mine for it.
+function Folk:Greet(name: string): (boolean, any)
+	local one, ctx = self.all[name], self.ctx
+	if not one or self.busy then
+		return false, "Not just now."
+	end
+	self.busy = true
+	local ok, news = ctx.Net:Request(if one.row.gift then "Greet" else "Feed", { guest = name })
+	self.busy = false
+	if not ok then
+		ctx.UI.Toast({ Text = tostring(news), Icon = "gift", Kind = "bad" })
+		return false, news
+	end
+	local at = one.critter.place.Position + Vector3.new(0, STUDS, 0)
+	ctx.Stage.Fx:Burst("hearts", at, { size = 1 + 0.4 * news.likes })
+	ctx.Stage.Sound:Play(if news.joined then "duet" elseif news.food then "gulp" else "unwrap", { at = at })
+	if news.food then
+		ctx.Stage.Fx:Fly({ from = self.near, to = at, count = 3, kind = "crumb", size = 0.8, seconds = 0.5 })
+	end
+	ctx.Stage.Buzz("medium")
+	if self.all[name] == one then
+		one.critter:Do(if news.joined then "cheer" elseif news.food then "eat" else "proud")
+		one.next = self.clock + 2.5
+	end
+	return true, news
+end
+
+function Folk:_treats(): boolean
+	for _, n in self.ctx.Store:Get("profile.Bag.treat") or {} do
+		if n > 0 then
+			return true
+		end
+	end
+	return false
+end
+
+-- One offer: over the nearest one that holds something.
+function Folk:_ask(at: Vector3)
+	local Hud = self.ctx:Get("Hud")
+	if not Hud or not self.yard.own then
+		return
+	end
+	local treats, best, found = self:_treats(), 11, nil
+	for name, one in self.all do
+		local far = ((one.critter.place.Position - at) * Vector3.new(1, 0, 1)).Magnitude
+		local wants = one.row.gift or treats and not one.row.size and not one.row.fed
+		if wants and far < best then
+			best, found = far, name
+		end
+	end
+	local icon = if found and self.all[found].row.gift then "gift" else "bowl"
+	if (self.offer and self.offer.name) == found and (not found or self.offer.icon == icon) then
+		return
+	end
+	if self.offer then
+		self.offer.stop()
+		self.offer = nil
+	end
+	if found then
+		local one = self.all[found]
+		self.offer = {
+			name = found,
+			icon = icon,
+			stop = Hud:Offer("home.visitor", {
+				icon = icon,
+				at = function()
+					return if one.critter.place
+						then one.critter.place.Position + Vector3.new(0, STUDS + 2, 0)
+						else nil
+				end,
+				x = one.critter.place.X,
+				z = one.critter.place.Z,
+				reach = 12,
+				order = 4,
+				fn = function()
+					task.spawn(function()
+						self:Greet(found)
+					end)
+				end,
+			}),
+		}
+	end
+end
+
+function Folk:Near(at: Vector3, far: number, most: number): { any }
+	local list = {}
+	for _, one in self.all do
+		if #list < most and not one.guest and one.state == "looks" then
+			if
+				one.size < 2
+				and ((one.critter.place.Position - at) * Vector3.new(1, 0, 1)).Magnitude < far
+			then
+				table.insert(list, one)
+			end
+		end
+	end
+	return list
+end
+
+function Folk:Take(one: any, seconds: number): any
+	if one.guest or self.all[one.name] ~= one then
+		return nil
+	end
+	one.guest, one.back = Guest.pet(self.yard, one.critter), self.clock + seconds
+	return one.guest
+end
+
+function Folk:Step(dt: number)
+	self.clock += dt
+	self.look -= dt
+	local at = self.yard.at
+	if at and self.look <= 0 then
+		self.look = LOOK
+		self:_sync(at)
+		self.near = at
+		self:_ask(at)
+	end
+	for _, one in self.all do
+		if one.present then
+			local critter = one.critter
+			one.present:PivotTo(critter.place * CFrame.new(0, critter.height * 1.04, 0))
+		end
+		if one.guest and self.clock > one.back then
+			one.guest:Free()
+			one.guest = nil
+		end
+		if at and not one.guest and self.clock > one.next and not self.yard.quiet then
+			self:_idle(one, at)
+		end
+	end
+end
+
+function Folk:Destroy()
+	for name in table.clone(self.all) do
+		self:_leave(name)
+	end
+end
+
+return Folk

@@ -254,19 +254,22 @@ Actions  Pocket { key } 2               a kitten-sized thing of a land goes into
          Invite { user, on } 2          may change sizes and pieces here      Visit { site } 1: takes me to its gate
          Greet { guest } 2              thanks a visitor -> { gift, likes, joined? }
          Feed { guest } 2               a treat for it, once a visit -> { food, likes, joined? }
-         after the first evening: Place and Move take on?, at?, n?: a thing stands on or in another one.  Row { slot, to, n 1..10 } 2
-         Copy { slot } 2: with all that stands on and in it.  Away packs a furnished house as one card.  Mood { n 1..3, keep } 0.5
+         Place and Move take on?, at?, n?: a thing stands on or in another one; Place takes case?: a suitcase out of the save
+         Row { slot, to = { { x, z, turn } } at most 10 } 2 -> { slots }: more of it, each at its own place, so a row may bend
+         Copy { slot } 2 -> { slot, slots }: with all that stands on and in it.  Away -> { slot, case? } packs a furnished house as one card
+         Mood { n 1..3, keep } 1 -> { sizes }
 Topics   Greeted { line, likes, joined? }    Placed { recipe, slot, owner } Stepped { step }      Visited { owner }    Moved { site }
          Changed { owner, rev }         something stands, moved, grew, went: whoever counts what stands there looks again
 S  site = id | false, lights, free      lights of the home: all, and those nobody uses
 P  step 1..10, pieces = { p1 = { recipe, x, z, turn, size, on = slot?, at = "top" | "heart" | "shelf" | "corner", n?, stuff?, packed? } },
-   moods = { sizes, sizes, sizes }, next, invited = { u2 = true },
+   moods = { m1..m3 = { [slot] = size } }, cases = { [c1] = { pieces, the carrier first; on = index } }, next, invited = { u2 = true },
    guests = { g1 = { line, stuff, slot, gift } }, likes = { [line] = 1..2 }, came = six-hour period of the last ones
 G  sites = { s1 = false | { user, name, step, rev } }
 Server   Site(player) -> { id, x, z } | nil     Owner(x, z) -> player | nil      Step(player)      Pieces(player)      May(player, owner) -> boolean
          Lights(player) -> lights of the home: friends + 2 a step      RegisterLights(name, fn(player) -> more)
          Spot(player, x, z) -> X, Z     Add(player, recipe, x, z, turn?) -> slot: a present     Find(player, recipe) -> slot, piece
          Pals(player) -> { [id] = row }: friends who laze about at home      RegisterPost(name, fn(player, id) -> boolean): this one has something to do
+         RegisterCalls(name, fn(player) -> boolean): visitors come twice as often      Call(player): they come now
          Hush(player, on)               nobody builds, no visitor comes: a Suction Night
 Client   Root(key)   Placing() -> boolean   Mine() -> site   Yard(user?)   Build(recipe?)
          Rows(fn(recipe) -> { look, act } | nil)     Makes(name, { list, make }): what else is made on the hammer shelf

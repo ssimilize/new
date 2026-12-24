@@ -50,6 +50,15 @@ return function(t)
 					List = function(_, p)
 						return friends[p.UserId] or { "m1" }
 					end,
+					Team = function()
+						return { "m1" }
+					end,
+					Get = function(_, _, id)
+						return { line = "budling", stuff = "ink", coat = false, hat = false, id = id }
+					end,
+					Key = function(_, p, id)
+						return "m_" .. p.UserId .. "_" .. string.sub(id, 2)
+					end,
 				},
 			},
 		})

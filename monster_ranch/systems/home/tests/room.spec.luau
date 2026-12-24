@@ -1,0 +1,203 @@
+-- A house from inside: which size of guest it lets in, where the walls are, and that one is out again in every case.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Rules, Rooms = t.Shared("Home", "Rules"), t.Shared("Home", "Rooms")
+	local CFrame, Vector3 = t.Roblox.CFrame, t.Roblox.Vector3
+	local FRAME = 1 / 30
+
+	describe("Home, rooms", function()
+		it("keeps one within its walls and lets one out through the door", function()
+			for _, shape in { "square", "round" } do
+				local frame = CFrame.new(100, 7, -40) * CFrame.Angles(0, 1.1, 0)
+				local world = Rooms.world(frame, shape, 2)
+				local function at(u, v)
+					local p = frame * Vector3.new(u, 0, v)
+					local x, z, wall = world.push(p.X, p.Z, 1, 7, 12, 5)
+					local own = frame:PointToObjectSpace(Vector3.new(x, 7, z))
+					return own.X, own.Z, wall
+				end
+				local u, v, wall = at(3, -2)
+				expect(math.abs(u - 3) < 1e-6 and math.abs(v + 2) < 1e-6 and wall == nil).toBe(true)
+				u, v, wall = at(-30, -4)
+				expect(wall).toBe("wall")
+				expect(math.sqrt(u * u) <= 9.01 and math.abs(v) <= 9.01).toBe(true)
+				_, v = at(8, 14) -- beside the door is wall
+				expect(v <= 9.01).toBe(true)
+				_, v = at(0.5, 12)
+				expect(math.abs(v - 12) < 0.01).toBe(true)
+				expect(Rooms.left(frame, 2, frame * Vector3.new(0, 0, 12))).toBe(true)
+				expect(Rooms.left(frame, 2, frame * Vector3.new(0, 0, 8))).toBe(false)
+				expect(world.ground(0, 0)).toBe(7)
+				expect(world.roof(0, 0)).toBe(22)
+			end
+			expect(Rooms.shape("toon/cottage")).toBe("square")
+			expect(Rooms.shape("fluff_igloo")).toBe("round")
+		end)
+
+		it("opens for who walks up to the door, shows what is inside, and shuts behind", function()
+			local size, worlds, slot, inn = 0, {}, nil, nil
+			local h = t.TestKernel.new({
+				systems = { "big", "bag", "home" },
+				stubs = {
+					Land = {
+						Height = function()
+							return 0
+						end,
+					},
+					Mount = {
+						Where = function()
+							return nil
+						end,
+						Busy = function()
+							return nil
+						end,
+					},
+					Friends = {
+						List = function()
+							return table.create(8, "m1")
+						end,
+						Team = function()
+							return table.create(8, "m1")
+						end,
+					},
+				},
+			})
+			local p = h:Join()
+			local Home = h:System("Home")
+			slot = Home:Add(p, "toon/cottage", 0, 10)
+			local key = Rules.key(p.UserId, slot)
+			expect(h:System("Big"):SetSize(p, key, 1)).toBe(true)
+			h:System("Bag"):Add(p, "thing", "toon/sheep", 1, "test")
+			inn = h:Call(
+				p,
+				"Home.Place",
+				{ recipe = "toon/sheep", x = 0, z = 0, turn = 0, on = slot, at = "heart" }
+			).slot
+			h:Step()
+			local c = t.ClientHarness.new(h, p)
+			local get = c.kernel.Get
+			c.kernel.Get = function(self, name)
+				if name == "Mount" then
+					return {
+						Busy = function() end,
+						Take = function() end,
+						Give = function() end,
+						Size = function()
+							return size
+						end,
+						World = function(_, world)
+							table.insert(worlds, world or false)
+						end,
+						Solids = function()
+							return nil
+						end,
+						Eye = function()
+							return { yaw = 0 }
+						end,
+					}
+				end
+				return get(self, name)
+			end
+			c:Advance(1.2, FRAME)
+			local home = c.kernel:Get("Home")
+			local frame = Rules.frame(home:Mine())
+			local function stand(x, z)
+				c.character.PrimaryPart.CFrame = frame * CFrame.new(x, 3, z)
+				c:Advance(0.8, FRAME)
+			end
+			stand(0, 30)
+			local inner = Rules.key(p.UserId, inn)
+			expect(home:Root(key) ~= nil and home:Root(inner) == nil).toBe(true)
+			size = 1
+			stand(0, 15) -- as large as the house: no
+			expect(#worlds).toBe(0)
+			stand(0, 30)
+			size = 0
+			stand(0, 15)
+			expect(type(worlds[1])).toBe("table")
+			expect(home:Yard().open).toBe(slot)
+			expect(home:Root(inner) ~= nil).toBe(true)
+			local walls = home:Yard().folder:FindFirstChild("HomeRoomLamp")
+			expect(walls ~= nil).toBe(true)
+			stand(0, 30)
+			expect(worlds[2]).toBe(false)
+			expect(home:Yard().open).toBeNil()
+			expect(home:Root(inner)).toBeNil()
+			-- It grows while I am in it: out I pop.
+			c:Advance(1, FRAME)
+			stand(0, 15)
+			expect(#worlds).toBe(3)
+			h:System("Big"):SetSize(p, key, 2)
+			c:Advance(0.3, FRAME)
+			expect(worlds[4]).toBe(false)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("keeps the sizes in a lantern and gives them back in a wave from the gate", function()
+			local h = t.TestKernel.new({
+				systems = { "big", "bag", "home" },
+				stubs = {
+					Land = {
+						Height = function()
+							return 0
+						end,
+					},
+					Mount = {
+						Where = function()
+							return nil
+						end,
+						Busy = function()
+							return nil
+						end,
+					},
+					Friends = {
+						List = function()
+							return table.create(20, "m1")
+						end,
+						Team = function()
+							return table.create(20, "m1")
+						end,
+					},
+				},
+			})
+			local p = h:Join()
+			local Home, Big = h:System("Home"), h:System("Big")
+			h:Section(p, "Home").step = 2
+			local near, far = Home:Add(p, "toon/cottage", 4, 26), Home:Add(p, "toon/cottage", 0, -26)
+			for _, slot in { near, far } do
+				expect(Big:SetSize(p, Rules.key(p.UserId, slot), 2)).toBe(true)
+			end
+			h:Step()
+			local c = t.ClientHarness.new(h, p)
+			c:Advance(0.5, FRAME)
+			local home = c.kernel:Get("Home")
+			c.character.PrimaryPart.CFrame = Rules.frame(home:Mine()) * CFrame.new(0, 3, 44)
+			c:Advance(1.2, FRAME)
+			local moods = home:Yard().extras.moods
+			expect(moods.all[1].lit).toBe(false)
+			moods:Take(1) -- still empty: nothing happens but a word
+			expect(home:Root(Rules.key(p.UserId, near)).grown.Goal > 1).toBe(true)
+			h:Advance(3)
+			moods:Keep(1)
+			c:Advance(0.7, FRAME)
+			expect(moods.all[1].lit).toBe(true)
+			for _, slot in { near, far } do
+				Big:SetSize(p, Rules.key(p.UserId, slot), 0)
+			end
+			h:Step()
+			c:Advance(1, FRAME)
+			local function goal(slot)
+				return home:Root(Rules.key(p.UserId, slot)).grown.Goal
+			end
+			local small = goal(near)
+			expect(small < 1 and goal(far) == small).toBe(true)
+			h:Advance(3)
+			moods:Take(1)
+			c:Advance(0.8, FRAME)
+			expect(goal(near) > small and goal(far) == small).toBe(true)
+			c:Advance(1.2, FRAME)
+			expect(goal(far)).toBe(goal(near))
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+end

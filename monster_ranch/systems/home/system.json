@@ -18,19 +18,23 @@
 		"Home:Step(player) -> number",
 		"Home:Pieces(player) -> { [string]: any }",
 		"Home:May(player, owner) -> boolean",
-		"Home:Lights(player) -> number"
+		"Home:Lights(player) -> number",
+		"Home:Pals(player) -> { [string]: any }",
+		"Home:Add(player, recipe, x, z, turn) -> string?"
 	],
 	"events": [
-		"Topics Placed, Stepped, Visited, Moved",
-		"Actions Pocket, Place, Move, Away, Step, Look, Invite, Visit"
+		"Topics Placed, Stepped, Visited, Moved, Greeted",
+		"Actions Pocket, Place, Move, Away, Make, Step, Look, Invite, Visit, Greet"
 	],
 	"extension_points": [
-		"every recipe that fits into a pocket is a piece"
+		"every recipe that fits into a pocket is a piece",
+		"client: Home:Rows, Home:Makes, Yard:Extra",
+		"server: Home:RegisterLights, Home:RegisterPost"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 2,
 		"instances": 6000,
-		"note": "20 ranches of 300 pieces, shared meshes"
+		"note": "20 ranches of 300 pieces, shared meshes; pieces play on the stage of decor (shared/World)"
 	}
 }

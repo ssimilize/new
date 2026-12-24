@@ -1,0 +1,347 @@
+--[[
+	Day: what work does with the hours, one work a place each time (shared/Tables counts, content/Works says what comes out).
+
+		Save      places = { [place] = { id, size, since, work = 0..1, done = size | nil, on = slot | nil } }
+		          crate = { fruit, flour, bale, stone }     line = { [work id] = uses }     at = unix it was counted
+		          first = the very first great one is still to come, and it is there whenever she comes back
+		Session   lamp = hours, speed = { [place] = n } of those who are at it now: with the save enough to count along (Tables.later)
+		Global    crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, name, size, away?, done?, on? } } }
+
+		Day.new(ctx, systems) -> day
+		day:Count(player, away?)       counts until now with who was at it; what is finished is put where it belongs
+		day:Again(player)              somebody came, left, moved or grew: counts, then looks again who works and how quickly
+		day:Show(player, place, id)    from now on it is she            day:Rest(player, place)
+		day:Take(player) -> { { id, uses } }          all small ones that find a free peg
+		day:Sized(player, place, size), day:Stands(player)       her size has changed; pieces of the home have
+		day:Works(player, place) -> boolean
+
+	A great one is a piece of the home (`made_<work>`): her lights are poured into it in one step, and she sleeps on it as a kitten. When it
+	is made small, put away or used up the lights are free again: she gets up, as large as she was, and goes on. No room for it, or no
+	light: she sits beside it and it is tried again. There is one of each kind: a second one makes the first one grow again.
+]]
+local replicated = game:GetService("ReplicatedStorage")
+local HomeConfig = require(replicated.Systems.Home.Config)
+local HomeRules = require(replicated.Systems.Home.Rules)
+local Lines = require(replicated.Content.Lines)
+local Powers = require(replicated.Content.Powers)
+local Works = require(replicated.Content.Works)
+local Tables = require(replicated.Systems.Work.Tables)
+
+local Day = {}
+Day.__index = Day
+
+local TRICK = 2 -- notes for the one the place is made for
+
+local powers: { [string]: string } = {} -- [place] = power
+for _, power in Powers.List do
+	powers[power.work] = power.id
+end
+
+function Day.new(ctx: any, systems: any): any
+	return setmetatable({
+		ctx = ctx,
+		Home = systems.Home,
+		Friends = systems.Friends,
+		Big = systems.Big,
+		now = {}, -- [player] = { [place] = speed } since `at`
+	}, Day)
+end
+
+function Day:_spots(player: any): { [string]: any }
+	local list = {}
+	for _, piece in self.Home:Pieces(player) do
+		local place = string.match(piece.recipe, "^work_(%l+)$")
+		if place then
+			list[place] = { x = piece.x, z = piece.z }
+		end
+	end
+	return list
+end
+
+-- Who is at it and how quickly. all = also those who walk in the team: so it is while the player is away.
+function Day:_speeds(player: any, all: boolean): { [string]: number }
+	local save = self.ctx:Section(player)
+	local spots, team = self:_spots(player), if all then {} else self.Friends:Team(player)
+	local list = {}
+	for place, row in save.places do
+		if spots[place] and self.Friends:Get(player, row.id) and not table.find(team, row.id) then
+			table.insert(list, { place = place, since = row.since })
+		end
+	end
+	table.sort(list, function(a, b)
+		return if a.since ~= b.since then a.since < b.since else a.place < b.place
+	end)
+	local crew, speeds = {}, {}
+	for index, one in list do
+		if index <= HomeConfig.STEPS[self.Home:Step(player)].places then
+			crew[one.place] = true
+		end
+	end
+	local times = Tables.helped(crew, spots)
+	for place in crew do
+		local monster = self.Friends:Get(player, save.places[place].id)
+		local notes = if Lines.ById[monster.line].trick == powers[place] then TRICK else 0
+		speeds[place] = Tables.speed(notes, times[place])
+	end
+	return speeds
+end
+
+function Day:_lamp(player: any): number
+	return HomeConfig.STEPS[self.Home:Step(player)].hours
+end
+
+-- ─── The great ones ──────────────────────────────────────────────────────────────────
+
+function Day:_key(player: any, id: string): string
+	return self.Friends:Key(player, id)
+end
+
+-- Her lights go into what she has made. false = not now.
+function Day:_pour(player: any, place: string, row: any): boolean
+	local Home, Big = self.Home, self.Big
+	local recipe = "made_" .. Works.At[place][row.done].id
+	local slot = Home:Find(player, recipe)
+	if not slot then
+		local _, stand = Home:Find(player, "work_" .. place)
+		if not stand then
+			return false
+		end
+		-- Where it has room as large as it will be, not only as the kitten it starts as.
+		local x, z =
+			HomeRules.near(Home:Pieces(player), Home:Step(player), recipe, stand.x, stand.z, row.done)
+		slot = x and Home:Add(player, recipe, x, z, stand.turn)
+		if not slot then
+			return false
+		end
+	end
+	local key, her = HomeRules.key(player.UserId, slot), self:_key(player, row.id)
+	if Big:Size(key) >= row.done then
+		row.on = slot
+		return true
+	end
+	local ok = table.find(self.Friends:Team(player), row.id) == nil
+		and Big:Size(her) > 0
+		and Big:Pour(player, her, key, row.done)
+	if ok or Big:SetSize(player, key, row.done) then
+		row.on = slot
+		return true
+	end
+	return false
+end
+
+-- As large as she was when she last worked, or as large as there is light for. She may be out with her player: then she is his affair.
+function Day:_rise(player: any, row: any)
+	if table.find(self.Friends:Team(player), row.id) then
+		return
+	end
+	local key = self:_key(player, row.id)
+	for size = row.size, self.Big:Size(key) + 1, -1 do
+		if self.Big:SetSize(player, key, size) then
+			break
+		end
+	end
+end
+
+function Day:_great(player: any): boolean
+	local any = false
+	for place, row in self.ctx:Section(player).places do
+		if row.done and row.done >= 2 and not row.on then
+			any = self:_pour(player, place, row) or any
+		end
+	end
+	return any
+end
+
+function Day:Stands(player: any)
+	local save, pieces = self.ctx:Section(player), self.Home:Pieces(player)
+	local woke = {}
+	for place, row in save.places do
+		if row.on and row.done then
+			local piece = pieces[row.on]
+			if not piece or piece.size < row.done then
+				table.insert(woke, place)
+			end
+		end
+	end
+	if #woke > 0 then
+		self:Count(player)
+		for _, place in woke do
+			save.places[place].on = nil
+			Tables.wake(save, place)
+			self:_rise(player, save.places[place])
+		end
+	end
+	self:Again(player)
+end
+
+-- ─── Counting ────────────────────────────────────────────────────────────────────────
+
+function Day:Count(player: any, away: boolean?)
+	local ctx = self.ctx
+	local save, now = ctx:Section(player), ctx:Now()
+	local speeds = if away then self:_speeds(player, true) else self.now[player] or {}
+	local state = { lamp = self:_lamp(player), places = {}, crate = save.crate, first = save.first or nil }
+	for place, speed in speeds do
+		local row = save.places[place]
+		if row then
+			state.places[place] = { size = row.size, work = row.work, done = row.done, speed = speed }
+		end
+	end
+	if save.at > 0 then
+		Tables.run(state, (now - save.at) / 3600)
+	end
+	save.at, save.first = now, state.first == true
+	for place, row in state.places do
+		save.places[place].work = math.round(row.work * 1e5) / 1e5
+		save.places[place].done = row.done
+	end
+	for good, n in save.crate do
+		save.crate[good] = math.round(n * 1000) / 1000
+	end
+end
+
+function Day:_tell(player: any)
+	local ctx = self.ctx
+	local save, session = ctx:Section(player), ctx:Session(player)
+	session.lamp, session.speed = self:_lamp(player), self.now[player]
+	for _, key in { "places", "crate", "at", "first" } do
+		ctx:Dirty(player, key)
+	end
+	ctx:DirtySession(player)
+	local team, list = self.Friends:Team(player), {}
+	for place, row in save.places do
+		local monster = self.Friends:Get(player, row.id)
+		if monster then
+			list[place] = {
+				id = row.id,
+				line = monster.line,
+				stuff = monster.stuff,
+				coat = monster.coat,
+				hat = monster.hat,
+				name = monster.name,
+				size = if row.on then 0 else row.size,
+				away = if table.find(team, row.id) then true else nil,
+				done = row.done,
+				on = row.on,
+			}
+		end
+	end
+	local name = "u" .. player.UserId
+	ctx:Global().crews[name] = list
+	ctx:DirtyGlobal("crews", name)
+end
+
+function Day:Again(player: any)
+	if not self.now[player] or self.busy then
+		return -- she is only just arriving, or it is our own hand that moves the lights
+	end
+	self.busy = true
+	self:Count(player)
+	self:_great(player)
+	self.now[player] = self:_speeds(player, false)
+	self:_tell(player)
+	self.busy = false
+end
+
+-- She comes back: everybody was at work, also those who walk with her now.
+function Day:Come(player: any)
+	self.busy = true
+	self:Count(player, true)
+	for _, row in self.ctx:Section(player).places do
+		if not (row.done and row.done >= 2) then
+			self:_rise(player, row)
+		end
+	end
+	self.busy = false
+	self.now[player] = {}
+	self:Again(player)
+end
+
+function Day:Go(player: any)
+	self:Count(player)
+	self.now[player] = nil
+	self.ctx:Dirty(player)
+	local name = "u" .. player.UserId
+	self.ctx:Global().crews[name] = nil
+	self.ctx:DirtyGlobal("crews", name)
+end
+
+-- ─── What a player does ──────────────────────────────────────────────────────────────
+
+function Day:Works(player: any, place: string): boolean
+	return self.now[player] ~= nil and self.now[player][place] ~= nil
+end
+
+function Day:Where(player: any, id: string): string?
+	for place, row in self.ctx:Section(player).places do
+		if row.id == id then
+			return place
+		end
+	end
+	return nil
+end
+
+function Day:Rest(player: any, place: string)
+	local save = self.ctx:Section(player)
+	if save.places[place] then
+		self:Again(player)
+		save.places[place] = nil
+		self:Again(player)
+	end
+end
+
+function Day:Show(player: any, place: string, id: string)
+	local save, size = self.ctx:Section(player), self.Big:Size(self:_key(player, id))
+	self:Again(player) -- what was made until now was made by the one before
+	local old, was = save.places[place], self:Where(player, id)
+	if was then
+		save.places[was] = nil
+	end
+	-- What the one before has finished stays on the table; what was begun goes on, by the hours it had.
+	local row = { id = id, size = size, since = self.ctx:Now(), work = 0 } :: any
+	if old and not old.on and old.id ~= id then
+		row.done = old.done
+		row.work = if old.done
+			then 0
+			else math.min(0.99, old.work * Tables.TIME[old.size + 1] / Tables.TIME[size + 1])
+	end
+	save.places[place] = row
+	self.busy = true
+	if self.Friends.Leave then
+		self.Friends:Leave(player, id) -- it stays; the next one of the team leads
+	end
+	self:_rise(player, row)
+	self.busy = false
+	if not table.find(self.Friends:Team(player), id) then
+		row.size = self.Big:Size(self:_key(player, id)) -- the home may have less light than the hand had
+	end
+	self:Again(player)
+end
+
+function Day:Sized(player: any, place: string, size: number)
+	local row = self.ctx:Section(player).places[place]
+	if self.busy or not row or row.on or table.find(self.Friends:Team(player), row.id) then
+		return
+	end
+	self:Count(player)
+	Tables.resize(self.ctx:Section(player), place, size)
+	self:Again(player)
+end
+
+function Day:Take(player: any): { { id: string, uses: number } }
+	self:Again(player)
+	local save = self.ctx:Section(player)
+	local crew = {}
+	for place in self.now[player] or {} do
+		crew[place] = true
+	end
+	local _, copied = Tables.helped(crew, self:_spots(player))
+	local list = Tables.pegs(save, save.line, copied)
+	if #list > 0 then
+		self.ctx:Dirty(player, "line")
+		self:Again(player)
+	end
+	return list
+end
+
+return Day

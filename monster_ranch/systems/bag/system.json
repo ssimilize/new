@@ -16,7 +16,7 @@
 		"a new kind of good: KINDS in the server file",
 		"Bag:RegisterRoom(name, fn)"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 0.5,
 		"instances": 20,

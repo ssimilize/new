@@ -1,0 +1,210 @@
+--!strict
+--[[
+	Rooms: which things of a ranch are rooms, and which rooms are sewn together (design/wild/home/BUILDING.md 6). Pure.
+
+		Rooms.list(pieces) -> { slot }                at most 24, the largest first: what one can go into just now
+		Rooms.seams(pieces) -> { { a, b, way = "beside" | "above" | "tunnel" } }     b lies above a; at most 6 a room
+		Rooms.house(pieces, slot) -> { slot }         this room and all one can walk to from it: a mansion
+		Rooms.shape(id) -> "square" | "round"         Rooms.guest(size of the shell) -> size that fits through its door
+		Rooms.world(frame, shape, size, solids?, mine?) -> world for Mount:World     Rooms.left(frame, size, at) -> boolean
+		Rooms.heart(pieces, slot) -> slot | nil       what decides what kind of room it is
+]]
+
+local Stack = require(script.Parent.Stack)
+local Things = require(script.Parent.Things)
+
+type Pieces = Stack.Pieces
+export type Seam = { a: string, b: string, way: string }
+
+local Rooms = {
+	MOST = 24,
+	SEAMS = 6, -- for one room
+	GAP = 4, -- studs between two walls that a thread still reaches
+	TUNNEL = 40, -- and through a tunnel
+}
+
+function Rooms.list(pieces: Pieces): { string }
+	local list = {}
+	for slot, piece in pieces do
+		if piece.size >= 1 and Stack.hollow(piece.recipe) and not Stack.tucked(pieces, slot) then
+			table.insert(list, slot)
+		end
+	end
+	table.sort(list, function(a, b)
+		local one, two = pieces[a].size, pieces[b].size
+		return if one ~= two then one > two elseif #a ~= #b then #a < #b else a < b
+	end)
+	return table.move(list, 1, math.min(#list, Rooms.MOST), 1, {})
+end
+
+function Rooms.heart(pieces: Pieces, slot: string): string?
+	return Stack.on(pieces, slot, "heart")[1]
+end
+
+function Rooms.seams(pieces: Pieces): { Seam }
+	local rooms, spots = Rooms.list(pieces), {}
+	for index, slot in rooms do
+		local spot, thing = Stack.spot(pieces, slot), Things.get(pieces[slot].recipe) :: any
+		spots[index] = { spot = spot, wide = thing.radius * spot.scale, high = thing.height * spot.scale }
+	end
+	local found: { any } = {}
+	for i, slot in rooms do
+		local one, piece = spots[i], pieces[slot]
+		for j = i + 1, #rooms do
+			local other, two = pieces[rooms[j]], spots[j]
+			local way, far = nil, 0
+			if other.on == slot and other.at == "top" then
+				table.insert(found, { a = slot, b = rooms[j], way = "above", far = 0 })
+			elseif piece.on == rooms[j] and piece.at == "top" then
+				table.insert(found, { a = rooms[j], b = slot, way = "above", far = 0 })
+			elseif other.on == piece.on and (other.at or "top") == (piece.at or "top") then
+				-- Beside each other, on the same ground.
+				far = math.sqrt((one.spot.x - two.spot.x) ^ 2 + (one.spot.z - two.spot.z) ^ 2)
+					- one.wide
+					- two.wide
+				local tunnel = piece.recipe == "plush_tunnel" or other.recipe == "plush_tunnel"
+				way = if far <= Rooms.GAP
+					then "beside"
+					elseif tunnel and far <= Rooms.TUNNEL then "tunnel"
+					else nil
+				if way then
+					table.insert(found, { a = slot, b = rooms[j], way = way, far = math.max(0, far) })
+				end
+			end
+		end
+	end
+	table.sort(found, function(p, q)
+		if p.far ~= q.far then
+			return p.far < q.far
+		end
+		return if p.a ~= q.a then p.a < q.a else p.b < q.b
+	end)
+	local many: { [string]: number }, seams = {}, {}
+	for _, one in found do
+		local a, b = many[one.a] or 0, many[one.b] or 0
+		if a < Rooms.SEAMS and b < Rooms.SEAMS then
+			many[one.a], many[one.b] = a + 1, b + 1
+			table.insert(seams, { a = one.a, b = one.b, way = one.way })
+		end
+	end
+	return seams
+end
+
+function Rooms.house(pieces: Pieces, slot: string): { string }
+	local list, there, at = { slot }, { [slot] = true }, 1
+	local seams = Rooms.seams(pieces)
+	while at <= #list do
+		for _, seam in seams do
+			local next = if seam.a == list[at] then seam.b elseif seam.b == list[at] then seam.a else nil
+			if next and not there[next] then
+				there[next] = true
+				table.insert(list, next)
+			end
+		end
+		at += 1
+	end
+	return list
+end
+
+-- ─── Inside ──────────────────────────────────────────────────────────────────────────
+
+local SQUARE = {
+	"cottage",
+	"house",
+	"box",
+	"barn",
+	"shed",
+	"theatre",
+	"fort",
+	"shop",
+	"aqua",
+	"clock",
+	"tent",
+	"pianola",
+	"can$",
+}
+
+-- "square" | "round": the lining that suits it.
+function Rooms.shape(id: string): string
+	for _, word in SQUARE do
+		if string.find(id, word) then
+			return "square"
+		end
+	end
+	return "round"
+end
+
+-- Who fits through the door: one size smaller than the house.
+function Rooms.guest(size: number): number
+	return size - 1
+end
+
+-- What Mount:World wants: the floor, four walls (or one round one) with the way out at +z, and the ceiling. `solids` are the
+-- things around (Mount:Solids), `mine(thing)` says which of them stand in here.
+function Rooms.world(frame: CFrame, shape: string, size: number, solids: any?, mine: ((any) -> boolean)?): any
+	local room = Stack.ROOMS[size + 1]
+	local half, high = room[1] / 2, room[2]
+	local door = half * 0.34
+	local base = frame.Position.Y
+	local function wall(u: number, v: number, r: number): (number, number)
+		local most = math.max(half * 0.2, half - r)
+		if v > 0 and math.abs(u) < door then
+			return math.clamp(u, -door, door), math.min(v, half + 6 + r) -- the way out
+		elseif shape == "square" then
+			return math.clamp(u, -most, most), math.clamp(v, -most, most)
+		end
+		local far = math.sqrt(u * u + v * v)
+		if far > most then
+			return u / far * most, v / far * most
+		end
+		return u, v
+	end
+	return {
+		ground = function(): number
+			return base
+		end,
+		floor = function(x: number, z: number, top: number, tall: number): (number?, any)
+			if solids then
+				local y, thing = solids:Floor(x, z, top, tall)
+				if y and thing and mine and mine(thing) then
+					return y, thing
+				end
+			end
+			return nil, nil
+		end,
+		push = function(
+			x: number,
+			z: number,
+			r: number,
+			low: number,
+			top: number,
+			tall: number
+		): (number, number, any, number)
+			local nx, nz, thing, far = x, z, nil, 0
+			if solids then
+				local px, pz, hit, most = solids:Push(x, z, r, low, top, tall)
+				if hit and mine and mine(hit) then
+					nx, nz, thing, far = px, pz, hit, most
+				end
+			end
+			local at = frame:PointToObjectSpace(Vector3.new(nx, base, nz))
+			local u, v = wall(at.X, at.Z, r)
+			local off = math.sqrt((u - at.X) ^ 2 + (v - at.Z) ^ 2)
+			if off < 1e-4 then
+				return nx, nz, thing, far
+			end
+			local to = frame:PointToWorldSpace(Vector3.new(u, 0, v))
+			return to.X, to.Z, if off > far then "wall" else thing, math.max(off, far)
+		end,
+		roof = function(): (number, any)
+			return base + high, "roof"
+		end,
+	}
+end
+
+-- Has gone out through the door.
+function Rooms.left(frame: CFrame, size: number, at: Vector3): boolean
+	return frame:PointToObjectSpace(at).Z > Stack.ROOMS[size + 1][1] / 2 + 0.8
+end
+
+return Rooms

@@ -17,6 +17,7 @@
 		Tables.pegs(state, line, copied?) -> { { id, uses } }       small ones go on the line where a peg is free (changes both), the rest
 		                                                    stays on its table; copied = the place whose sets come out twice
 		Tables.wake(state, place)                           its great work was used, shrunk or put away: she goes on
+		Tables.resize(state, place, size)                   she is another size now: the hours she has worked count, not how far she was
 		Tables.fits(size, free) -> size                     the largest she can have with so many lights
 
 	A finished great one (house, hill) has the lights of whoever made it: she sleeps on it and fills no crate either.
@@ -296,6 +297,16 @@ function Tables.wake(state: State, place: string)
 	local row = state.places[place]
 	if row and row.done then
 		row.done, row.work = nil, 0
+	end
+end
+
+function Tables.resize(state: State, place: string, size: number)
+	local row = state.places[place]
+	if row and row.size ~= size then
+		if not row.done then -- a finished one stays what it is, whatever becomes of her
+			row.work = math.min(0.99, row.work * Tables.TIME[row.size + 1] / Tables.TIME[size + 1])
+		end
+		row.size = size
 	end
 end
 

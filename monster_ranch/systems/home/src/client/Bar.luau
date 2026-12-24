@@ -1,0 +1,257 @@
+--[[
+	Bar: the edge of the screen while one builds. Nothing chosen: a shelf with what is in the bag. Something chosen: the four
+	sizes of that very thing (grey = the lights do not reach), turn it, put it away. No word is needed for any of it.
+
+		Bar(ctx, build, { things = Live list of { id, count }, toys = Live list of { id, stars, stuff, n, can },
+			lights = Live, make = fn(id), full = Live })
+]]
+
+local replicated = game:GetService("ReplicatedStorage")
+local Big = require(replicated.Content.Big)
+local Live = require(replicated.Packages.Live)
+local Picture = require(replicated.Systems.Decor.World.Picture)
+
+local Rows = require(script.Parent.World.Rows)
+
+local WIDE = 484
+local SIZES = { 24, 34, 45, 58 } -- pixels of the four pictures
+
+-- What a Live value is just now, without hearing of its changes.
+local function peek(live: any): any
+	return Live.Untrack(function()
+		return live()
+	end)
+end
+
+return function(ctx: any, build: any, o: any)
+	local UI = ctx.UI
+	-- The arrow of "turn", the other way round.
+	UI.Icons.undo = UI.Icons.undo
+		or {
+			"gold",
+			{
+				{
+					"union",
+					{
+						{ "arc", 0, 5, 28, -70, 200, 11 },
+						{ "poly", { -12, -30, 16, -42, 3, -3 }, 4 },
+					},
+				},
+			},
+		}
+	local making = Live.Value(false)
+
+	local function picture(id: string, size: number, more: any?): any
+		local props = more or {}
+		props.Row = Rows.get(id)
+		props.Size = UDim2.fromOffset(size, size)
+		return Picture(ctx, id, props)
+	end
+
+	local function shelf(): any
+		local list = UI.List({
+			Name = "HomeShelf",
+			Across = true,
+			Cell = Vector2.new(66, 66),
+			Gap = 6,
+			Position = UDim2.fromOffset(4, 4),
+			Items = function()
+				return if making() then o.toys() else o.things()
+			end,
+			Key = function(row)
+				return row.id
+			end,
+			Build = function(row, id)
+				return UI.Card({
+					Name = "Shelf_" .. id,
+					Size = UDim2.fromOffset(66, 66),
+					Pad = 5,
+					Badge = function()
+						local now = row()
+						return if now and (now.count or 0) > 1 then now.count else nil
+					end,
+					Do = function()
+						if peek(making) then
+							o.make(id)
+						else
+							local now = peek(row)
+							build:Take(now and now.recipe or id, now and now.case)
+						end
+					end,
+					Children = {
+						picture(peek(row).recipe or id, 56, {
+							Shadow = function()
+								local now = row()
+								return now ~= nil and now.can == false
+							end,
+						}),
+					},
+				})
+			end,
+		})
+		return UI.Make("ScrollingFrame", {
+			Name = "Shelf",
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ScrollBarThickness = 0,
+			ScrollingDirection = Enum.ScrollingDirection.X,
+			AutomaticCanvasSize = Enum.AutomaticSize.X,
+			CanvasSize = UDim2.new(),
+			Size = UDim2.fromOffset(WIDE - 126, 76),
+			Position = UDim2.fromOffset(60, 2),
+			Children = { list },
+		})
+	end
+
+	local function ladder(): any
+		-- Made again for each thing that is chosen: it shows that thing.
+		return UI.Make("Frame", {
+			Name = "HomeLadder",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(268, 74),
+			Position = UDim2.fromOffset(64, 0),
+			Ref = function(frame)
+				local id = Live.Map(function()
+					local chosen = build.Chosen()
+					return if chosen and not chosen.work then chosen.recipe else ""
+				end)
+				Live.Effect(function()
+					local recipe = id()
+					if recipe == "" then
+						return
+					end
+					local x = 0
+					for size = 0, 3 do
+						local wide = SIZES[size + 1] + 10
+						local cell = UI.Card({
+							Name = "HomeSize" .. size,
+							Pad = 5,
+							Size = UDim2.fromOffset(wide, SIZES[size + 1] + 10),
+							Position = UDim2.fromOffset(x, 70 - SIZES[size + 1] - 10),
+							Kind = function()
+								local chosen = build.Chosen()
+								return if chosen and chosen.size == size then "main" else "card"
+							end,
+							Do = function()
+								build:Size(size)
+							end,
+							Children = {
+								picture(recipe, SIZES[size + 1], {
+									Shadow = function()
+										local chosen = build.Chosen()
+										return chosen ~= false
+											and Big.cost(size) - Big.cost(chosen.size) > o.lights()
+									end,
+								}),
+							},
+						})
+						cell.Parent = frame
+						x += wide + 6
+					end
+					Live.Cleanup(function()
+						for _, child in frame:GetChildren() do
+							child:Destroy()
+						end
+					end)
+				end)
+			end,
+		})
+	end
+
+	local function chosen(): boolean
+		return build.Chosen() ~= false
+	end
+	local function idle(): boolean
+		return build.Chosen() == false
+	end
+
+	return UI.Make("Frame", {
+		Name = "HomeBar",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(WIDE, 80),
+		Visible = build.On,
+		Children = {
+			UI.Make("Frame", {
+				Name = "Idle",
+				BackgroundTransparency = 1,
+				Size = UDim2.fromScale(1, 1),
+				Visible = idle,
+				Children = {
+					UI.Round({
+						Name = "HomeMake",
+						Icon = function()
+							return if making() then "bag" else "hammer"
+						end,
+						Position = UDim2.fromOffset(4, 14),
+						Do = function()
+							making(not peek(making))
+						end,
+					}),
+					shelf(),
+					UI.Round({
+						Name = "HomeBack",
+						Icon = "undo",
+						Position = UDim2.fromOffset(WIDE - 114, 14),
+						Visible = build.Past,
+						Do = function()
+							build:Undo()
+						end,
+					}),
+				},
+			}),
+			UI.Make("Frame", {
+				Name = "Chosen",
+				BackgroundTransparency = 1,
+				Size = UDim2.fromScale(1, 1),
+				Visible = chosen,
+				Children = {
+					UI.Round({
+						Name = "HomeAway",
+						Icon = "bag",
+						Position = UDim2.fromOffset(4, 14),
+						Visible = function()
+							local it = build.Chosen()
+							return it ~= false and not it.work
+						end,
+						Do = function()
+							build:Away()
+						end,
+					}),
+					ladder(),
+					UI.Round({
+						Name = "HomeInto",
+						Icon = "home",
+						Kind = function()
+							return if build.Peeking() then "main" else "soft"
+						end,
+						Position = UDim2.fromOffset(WIDE - 168, 14),
+						Visible = function()
+							local it = build.Chosen()
+							return it ~= false and it.room == true
+						end,
+						Do = function()
+							build:Peek()
+						end,
+					}),
+					UI.Round({
+						Name = "HomeTurn",
+						Icon = "turn",
+						Position = UDim2.fromOffset(WIDE - 114, 14),
+						Do = function()
+							build:Turn()
+						end,
+					}),
+				},
+			}),
+			UI.Round({
+				Name = "HomeDone",
+				Icon = "check",
+				Kind = "main",
+				Position = UDim2.fromOffset(WIDE - 54, 14),
+				Do = function()
+					build:Close()
+				end,
+			}),
+		},
+	})
+end

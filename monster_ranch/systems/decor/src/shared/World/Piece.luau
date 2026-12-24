@@ -14,6 +14,7 @@
 		p:Shift(name, cframe?)         moved by hand, in the frame of the part; nil = back at its place
 		p:Run(seconds, fn(share, t), done) -> stop       every frame for so long; math.huge = until stopped
 		p:After(seconds, fn)           p:Busy(seconds)     p:Flat(share, seconds)
+		p:Carry(x, y, z) -> CFrame    where something stands that this one carries, in the world
 		p:Frame(name) -> CFrame        where it is now     p:Spot(x, y, z) -> Vector3   in the frame of the piece
 		p:Burst(effect, where, options)   where: name, Vector3 of the piece's frame, or nil = its middle
 		p:BurstAt(effect, position, options)     p:Shake(strength)     p:Star(far) -> Vector3?   somebody to look at
@@ -238,6 +239,14 @@ end
 function Piece:Hop(rise: number, tilt: CFrame)
 	self.hop = if rise > 0 then CFrame.new(0, rise, 0) * tilt else nil
 	self.all.moved = true
+end
+
+-- Where something stands that is carried: studs from the foot, in the size this piece was made in. It rides along on every
+-- hop, tilt and squash.
+function Piece:Carry(x: number, y: number, z: number): CFrame
+	local fat = self.all.springs.fat
+	local high = if fat then 1 + math.max(-0.92, fat.Position) else 1
+	return self:Out(whole(self) * CFrame.new(x, y * high, z))
 end
 
 function Piece:Frame(name: string): CFrame

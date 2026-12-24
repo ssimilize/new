@@ -8,6 +8,7 @@
 		Rules.fits(pieces, step, id, x, z, size, except?) -> boolean, slot in the way?
 		Rules.near(pieces, step, id, X, Z, size, except?) -> x, z of the free cell nearest to a point
 		Rules.cost(step, stuffs) -> { stars, stuffs = { [stuff] = n } } | nil     to come to this step; nil: not enough yet
+		Rules.again(id) -> stars, stuff id, n       one more of what stands here; nil: there is only this one
 		Rules.price(id) -> stars, stuff id, n                                     to make a toy; nil: it is found, not made
 ]]
 
@@ -17,7 +18,17 @@ local Lands = require(replicated.Content.Lands)
 local Config = require(script.Parent.Config)
 local Things = require(script.Parent.Things)
 
-export type Piece = { recipe: string, x: number, z: number, turn: number, size: number, by: number? }
+export type Piece = {
+	recipe: string,
+	x: number,
+	z: number,
+	turn: number,
+	size: number,
+	by: number?,
+	on: string?,
+	at: string?,
+	n: number?,
+}
 export type Pieces = { [string]: Piece }
 
 local Rules = {}
@@ -59,12 +70,13 @@ function Rules.fits(
 	if x * x + z * z > edge * edge then
 		return false, nil
 	end
-	local gate = Config.GATE
-	if (x - gate.x) ^ 2 + (z - gate.z) ^ 2 < (gate.r + wide) ^ 2 then
-		return false, nil
+	for _, free in { Config.GATE, Config.NEST, Config.TOWN } do
+		if (x - free.x) ^ 2 + (z - free.z) ^ 2 < (free.r + wide) ^ 2 then
+			return false, nil
+		end
 	end
 	for slot, other in pieces do
-		local thing2 = slot ~= except and Things.get(other.recipe)
+		local thing2 = slot ~= except and not other.on and Things.get(other.recipe) -- what stands on another needs no ground
 		if thing2 then
 			local room = wide + Things.wide(thing2, other.size)
 			if (x - other.x) ^ 2 + (z - other.z) ^ 2 < room * room then
@@ -154,6 +166,93 @@ function Rules.price(id: string): (number?, string?, number?)
 		return nil, nil, nil
 	end
 	return row.hearts * Config.TOY.stars, Lands.ById[row.world].stuff, row.hearts * Config.TOY.stuff
+end
+
+-- One more of what stands here already. nil: there is only this one.
+function Rules.again(id: string): (number?, string?, number?)
+	local thing = Things.get(id)
+	if id == "home_brick" then
+		return Config.BRICK, "", 0
+	elseif not thing or thing.kind == "work" or thing.kind == "dream" or thing.kind == "grown" then
+		return nil, nil, nil
+	elseif thing.kind == "toy" then
+		return Rules.price(id)
+	end
+	local land = Lands.ById[thing.world]
+	if not land then
+		return nil, nil, nil
+	end
+	return Config.COPY.stars, land.stuff, Config.COPY.stuff
+end
+
+-- What a seed becomes: the land of its nearest neighbour.
+function Rules.bloom(pieces: { [string]: any }, slot: string): string
+	local seed = pieces[slot]
+	local best, world = math.huge, "toon"
+	for other, piece in pieces do
+		local thing = Things.get(piece.recipe)
+		if
+			other ~= slot
+			and not piece.on
+			and thing
+			and thing.kind ~= "work"
+			and piece.recipe ~= Config.SEED.id
+		then
+			local far = (piece.x - seed.x) ^ 2 + (piece.z - seed.z) ^ 2
+			if far < best or far == best and thing.world < world then
+				best, world = far, thing.world
+			end
+		end
+	end
+	return "home_bloom_" .. (if Lands.ById[world] then world else "toon")
+end
+
+-- The houses of the village under the doorstep: { slot }, always in the same order.
+function Rules.village(pieces: { [string]: any }): { string }
+	local list, town = {}, Config.TOWN
+	for slot, piece in pieces do
+		if
+			piece.size == 0
+			and not piece.on
+			and (piece.x - town.x) ^ 2 + (piece.z - town.z) ^ 2 < town.street ^ 2
+		then
+			table.insert(list, slot)
+		end
+	end
+	table.sort(list)
+	return list
+end
+
+-- Nobody stands in anybody: the free spot nearest to x, z for something r wide. `spots` = { [who] = { x, z, r } }.
+function Rules.room(
+	spots: { [string]: { number } },
+	who: string,
+	x: number,
+	z: number,
+	r: number
+): (number, number)
+	local function free(u: number, v: number): boolean
+		for name, one in spots do
+			if name ~= who and (one[1] - u) ^ 2 + (one[2] - v) ^ 2 < (one[3] + r) ^ 2 then
+				return false
+			end
+		end
+		return true
+	end
+	if free(x, z) then
+		return x, z
+	end
+	local step = math.max(r, 1)
+	for ring = 1, 8 do
+		for index = 0, 5 + ring * 3 do
+			local a = index / (6 + ring * 3) * 2 * math.pi + ring
+			local u, v = x + ring * step * math.cos(a), z + ring * step * math.sin(a)
+			if free(u, v) then
+				return u, v
+			end
+		end
+	end
+	return x, z
 end
 
 return Rules

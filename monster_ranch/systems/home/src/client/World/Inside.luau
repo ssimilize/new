@@ -1,0 +1,247 @@
+--[[
+	Inside: one house of a ranch from within, only on this phone. Whoever walks up to its door and is a size smaller than the house
+	is in: the shell goes, a lining stands in its place (floor, wallpaper, windows, daylight in the door), what is in the house is
+	there, and the camera looks in over the near wall. Out through the door again, no button anywhere.
+
+		local inside = Inside.new(ctx, yard)      an Extra of the yard
+		inside:Look(slot | nil)                   the same without going in: while one builds
+		inside.slot, inside.here                  which one is open; am I in it
+		yard.open                                 the slot the yard shows the contents of
+]]
+
+local replicated = game:GetService("ReplicatedStorage")
+local Rooms = require(replicated.Systems.Home.Rooms)
+local Stack = require(replicated.Systems.Home.Stack)
+local Things = require(replicated.Systems.Home.Things)
+
+local Inside = {}
+Inside.__index = Inside
+
+local LOOK = 0.1 -- seconds between two looks at the doors
+local WAIT = 1.2 -- after coming out one is not in again at once
+local TILT = math.rad(-38)
+local UP = 0.3 -- the floor lies over the grass
+local PAPER: { [string]: number } = { -- the wallpaper of each land
+	toon = 0x9ED8FF,
+	jelly = 0xBFF5D0,
+	clay = 0xFFD0A8,
+	plush = 0xFFC4DC,
+	foil = 0xD9C8FF,
+	painted = 0xC9E6FF,
+	film = 0xE4DCCB,
+	fluff = 0xFFF0F6,
+	moon = 0xB9C2FF,
+}
+
+function Inside.new(ctx: any, yard: any): any
+	return setmetatable({ ctx = ctx, yard = yard, look = 0, shut = 0, kit = {} }, Inside)
+end
+
+-- ─── The shell ───────────────────────────────────────────────────────────────────────
+
+local function veil(piece: any, on: boolean)
+	for _, part in piece.order do
+		for _, one in part.list or {} do
+			one.part.LocalTransparencyModifier = if on then 1 else 0
+			one.part.CastShadow = not on
+		end
+	end
+end
+
+function Inside:_frame(piece: any): CFrame
+	return piece.At * CFrame.new(0, UP, 0)
+end
+
+function Inside:_open(slot: string, piece: any)
+	local ctx, yard = self.ctx, self.yard
+	local spot = yard.want[slot]
+	local thing = Things.get(spot.recipe) :: any
+	self.slot, self.size, self.piece = slot, spot.size, piece
+	yard.open = slot
+	yard.look = 0
+	local frame, scale = self:_frame(piece), Stack.ROOMS[spot.size + 1][1] / Stack.ROOMS[3][1]
+	local shape = Rooms.shape(spot.recipe)
+	self.kit = {
+		ctx.World.Kit:Put("toon/home_walls_" .. shape, frame, {
+			parent = yard.folder,
+			scale = scale,
+			shadow = false,
+			colour = Color3.fromHex(string.format("%06x", PAPER[thing.world] or PAPER.toon)),
+		}),
+		ctx.World.Kit:Put("toon/home_floor_" .. shape, frame, { parent = yard.folder, scale = scale }),
+	}
+	local lamp = Instance.new("Part")
+	lamp.Name = "HomeRoomLamp"
+	lamp.Shape = Enum.PartType.Ball
+	lamp.Size = Vector3.one * 1.6 * scale
+	lamp.CFrame = frame * CFrame.new(0, 13.4 * scale, 0)
+	lamp.Material, lamp.Color = Enum.Material.Neon, Color3.fromRGB(255, 226, 160)
+	lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.CanTouch, lamp.CastShadow =
+		true, false, false, false, false
+	local light = Instance.new("PointLight")
+	light.Color, light.Range, light.Brightness = lamp.Color, 22 * scale, 0.8
+	light.Shadows = false
+	light.Parent = lamp
+	lamp.Parent = yard.folder
+	self.lamp = lamp
+	veil(piece, true)
+	ctx.Stage.Sound:Play("whoosh", { pitch = 0.8, volume = 0.5, at = frame.Position })
+end
+
+function Inside:_close()
+	local piece = self.piece
+	if not self.slot then
+		return
+	end
+	for _, one in self.kit do
+		self.ctx.World.Kit:Drop(one)
+	end
+	self.lamp:Destroy()
+	if not piece.gone then
+		veil(piece, false)
+		piece:Kick("all", "fat", 0.12)
+	end
+	self.kit, self.slot, self.piece, self.yard.open = {}, nil, nil, nil
+	for slot in table.clone(self.yard.pieces) do
+		local spot = self.yard.want[slot]
+		if spot and spot.on and self.yard:_hidden(spot) and not self.yard.pieces[slot].held then
+			self.yard:_drop(slot)
+		end
+	end
+end
+
+-- ─── In and out ──────────────────────────────────────────────────────────────────────
+
+-- Whose door is it that I stand at?
+function Inside:_door(at: Vector3): (string?, any)
+	local yard = self.yard
+	local tall, size = yard:_tall()
+	for slot, piece in yard.pieces do
+		local spot = yard.want[slot]
+		if
+			spot.size >= 1
+			and size <= Rooms.guest(spot.size)
+			and Stack.hollow(spot.recipe)
+			and not piece.growing
+			and not piece.held
+		then
+			local thing = Things.get(spot.recipe) :: any
+			local own = piece.At:PointToObjectSpace(at)
+			local rim = thing.radius * piece.Scale + tall * 0.6 + 1
+			if
+				own.Z > 0
+				and math.abs(own.X) < math.max(2, rim * 0.3)
+				and own.Z < rim
+				and own.Y > -1
+				and own.Y < tall + 4
+			then
+				return slot, piece
+			end
+		end
+	end
+	return nil, nil
+end
+
+function Inside:_enter(slot: string, piece: any)
+	local ctx, yard = self.ctx, self.yard
+	local Mount = ctx:Get("Mount")
+	self:_open(slot, piece)
+	self.here = true
+	yard.player:Free()
+	local frame, shape, size = self:_frame(piece), Rooms.shape(yard.want[slot].recipe), self.size
+	self.frame = frame
+	if Mount and Mount.World then
+		local lead = "home" .. (yard.user or 0)
+		Mount:World(Rooms.world(frame, shape, size, Mount:Solids(), function(thing)
+			local key = type(thing) == "table" and type(thing.id) == "string" and thing.id or ""
+			local spot = string.sub(key, 1, #lead) == lead and yard.want[string.sub(key, #lead + 1)]
+			return spot and spot.on == slot and spot.at ~= "top"
+		end))
+	end
+	local wide = Stack.ROOMS[size + 1][1]
+	local eye = Mount and Mount.Eye and Mount:Eye()
+	local yaw = select(2, frame:ToOrientation())
+	self.camera = ctx.Stage.Camera:Take({
+		name = "Home.Inside",
+		priority = 9,
+		blend = 0.45,
+		step = function()
+			local me = yard.me() or frame.Position
+			local turn = CFrame.fromOrientation(TILT, if eye then eye.yaw else yaw, 0)
+			local target = frame.Position:Lerp(me, 0.4) + Vector3.new(0, wide * 0.14, 0)
+			return CFrame.lookAt(target - turn.LookVector * wide * 1.35, target), 55
+		end,
+	})
+end
+
+function Inside:_leave()
+	if self.here then
+		self.here = false
+		self.shut = self.yard.clock + WAIT
+		self.camera:Release(0.5)
+		self.camera = nil
+		local Mount = self.ctx:Get("Mount")
+		if Mount and Mount.World then
+			Mount:World(nil)
+		end
+	end
+	self:_close()
+end
+
+function Inside:Look(slot: string?)
+	if self.here or slot == self.slot then
+		return
+	end
+	self:_close()
+	local piece = slot and self.yard.pieces[slot]
+	if piece and self.yard.want[slot].size >= 1 and Stack.hollow(self.yard.want[slot].recipe) then
+		self:_open(slot, piece)
+	end
+end
+
+function Inside:Step(dt: number)
+	local yard = self.yard
+	if self.slot then
+		local spot = yard.want[self.slot]
+		if self.piece.gone or not spot or spot.size ~= self.size then
+			self:_leave() -- it was put away, or grew, or shrank with me in it: out one pops
+			return
+		end
+		veil(self.piece, true) -- its meshes may have arrived only now
+		if self.here then
+			local me = yard.me()
+			if
+				not me
+				or select(2, yard:_tall()) > Rooms.guest(self.size)
+				or Rooms.left(self.frame, self.size, me)
+			then
+				self:_leave()
+			end
+		else
+			for _, one in self.kit do
+				one:PivotTo(self:_frame(self.piece))
+			end
+			self.lamp.CFrame = self:_frame(self.piece)
+				* CFrame.new(0, 0.67 * Stack.ROOMS[self.size + 1][1], 0)
+		end
+		return
+	end
+	self.look -= dt
+	if self.look > 0 or yard.quiet or yard.clock < self.shut then
+		return
+	end
+	self.look = LOOK
+	local me = yard.me()
+	if me and not yard.player.ride then
+		local slot, piece = self:_door(me)
+		if slot then
+			self:_enter(slot, piece)
+		end
+	end
+end
+
+function Inside:Destroy()
+	self:_leave()
+end
+
+return Inside

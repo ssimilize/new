@@ -1,16 +1,300 @@
 --[[
-	Work, client: a STUB, as on the server. Get it with ctx:Get("Work"). Cues: shared/Contract.luau.
+	Work, client: who works on the ranches in sight, showing a place to the monster one rides, and what is made.
+
+	Get it with ctx:Get("Work"). Hears global.Work, session.Work, profile.Work and profile.Home.
+	Asks Home: Yard Mine Rows Makes, Mount: Body Lead Busy, Friends: Key Team, Hud: Offer. Cues: shared/Contract.luau.
+
+	One rides to a place and touches the picture over it: both do it once, and it stays there and goes on. Whoever walks up to a heap
+	takes everything along that is ready, from every place at once.
 
 	API
-	  Work:Places() -> { [string]: any }
+	  Work:Places() -> { [place]: { id, size, since } }      mine
+	  Work:Crew(user?) -> Crew | nil                         see Crew.luau; without user mine
+	  Work:Show(place) -> ok, why                            with the monster I ride
 ]]
 
-local Work = { Name = "Work" }
+local replicated = game:GetService("ReplicatedStorage")
+local Live = require(replicated.Packages.Live)
+local HomeConfig = require(replicated.Systems.Home.Config)
+local Config = require(replicated.Systems.Work.Config)
+local Places = require(replicated.Systems.Work.Places)
+local Crew = require(script.Crew)
+
+local Work = { Name = "Work", Dependencies = { "Home" } }
+
+local ctx: any
+local crews: { [any]: any } = {} -- [yard] = crew
+local offer: any = nil -- { place, stop }
+local look, busy, fetched = 0, false, -99
+local heard = ""
+
+local NEAR = 8 -- studs from a heap: it comes along
+local AGAIN = 20 -- seconds until heaps are asked again
+local READY = { treat = true, star = true, block = true, dye = true, letter = true } -- bales too, unless somebody here needs them
 
 function Work:Places(): { [string]: any }
-	return {}
+	return ctx.Store:Get("profile.Work.places") or {}
 end
 
-function Work.Init(_ctx) end
+function Work:Crew(user: number?): any
+	local yard = ctx:Get("Home"):Yard(user)
+	return yard and crews[yard]
+end
+
+local function name(user: number): string
+	return "u" .. user
+end
+
+local function sync()
+	local Home, seen = ctx:Get("Home"), {}
+	local users = { ctx.Player.UserId }
+	for _, row in ctx.Store:Get("global.Home.sites") or {} do
+		if row and row.user ~= ctx.Player.UserId then
+			table.insert(users, row.user)
+		end
+	end
+	for _, user in users do
+		local yard = Home:Yard(user)
+		if yard then
+			seen[yard] = true
+			local crew = crews[yard]
+			if not crew then
+				crew = Crew.new(ctx, yard)
+				crews[yard] = crew
+				yard:Extra("work", crew)
+			end
+			local rows = ctx.Store:Get("global.Work.crews." .. name(user))
+			local heaps = ctx.Store:Get("global.Work.heaps." .. name(user))
+			if rows ~= crew.rows or heaps ~= crew.heaps then
+				crew:Set(rows, heaps)
+			end
+		end
+	end
+	for yard in table.clone(crews) do
+		if not seen[yard] then
+			crews[yard] = nil -- the yard destroys its extras
+		end
+	end
+end
+
+-- All places together are one rhythm on the beat of the song.
+local function rhythm()
+	local list, key = {}, ""
+	for _, crew in crews do
+		for _, one in crew:Rhythm() do
+			table.insert(list, one)
+			key ..= one.place .. one.at.X // 1 .. one.at.Z // 1
+		end
+	end
+	if key ~= heard then
+		heard = key
+		ctx.Stage.Works:Set(list)
+	end
+end
+
+-- ─── Showing ─────────────────────────────────────────────────────────────────────────
+
+local function me(): Vector3?
+	local character = ctx.Player.Character
+	local root = character and character.PrimaryPart
+	return root and root.Position
+end
+
+-- The monster I ride, by its id among mine.
+local function lead(): string?
+	local Mount, Friends = ctx:Get("Mount"), ctx:Get("Friends")
+	local key = Mount and Mount:Lead()
+	for _, id in if Friends and key then Friends:Team() else {} do
+		if Friends:Key(id) == key then
+			return id
+		end
+	end
+	return nil
+end
+
+function Work:Show(place: string): (boolean, any)
+	local crew, id = Work:Crew(), lead()
+	local slot = crew and crew:Slot(place)
+	local piece = slot and crew.yard.pieces[slot]
+	if busy or not id or not piece then
+		return false, "Not just now."
+	end
+	busy = true
+	local Mount = ctx:Get("Mount")
+	local body, size = Mount:Body(), Mount:Size()
+	if body then
+		body:Do(Places.of[place].move)
+	end
+	piece:Busy(1.6)
+	piece:After(0.35, function()
+		Places.of[place].strike(piece, size)
+		ctx.Stage.Buzz("medium")
+	end)
+	crew:Hail(place)
+	local ok, news = ctx.Net:Request("Show", { place = place, id = id })
+	busy = false
+	if ok then
+		piece:Burst("hearts", Vector3.new(0, 6, 0), { size = 1.4 })
+		ctx.Stage.Sound:Play("proud", { at = piece.At.Position })
+	else
+		crew.hail = nil
+		ctx.UI.Toast({ Text = tostring(news), Icon = "paw", Kind = "bad" })
+	end
+	return ok, news
+end
+
+local function quiet()
+	if offer then
+		offer.stop()
+		offer = nil
+	end
+end
+
+local function offers(at: Vector3)
+	local crew, id = Work:Crew(), lead()
+	local Mount, Hud, Home = ctx:Get("Mount"), ctx:Get("Hud"), ctx:Get("Home")
+	local best, found, spot = Config.NEAR - 1, nil, nil
+	if crew and id and Hud and not busy and not Mount:Busy() and not Home:Placing() then
+		local mine = Work:Places()
+		for place in Places.of do
+			local slot, one = crew:Slot(place)
+			local piece = slot and crew.yard.pieces[slot]
+			if piece and not (mine[place] and mine[place].id == id) then
+				local far = ((piece.At.Position - at) * Vector3.new(1, 0, 1)).Magnitude
+				if far < best then
+					best, found, spot = far, place, one
+				end
+			end
+		end
+	end
+	local key = found and (found .. spot.x .. " " .. spot.z)
+	if (offer and offer.key) == key then
+		return
+	end
+	quiet()
+	if found then
+		local place = found
+		local where = crew.yard:Frame(spot).Position
+		offer = {
+			key = key,
+			stop = Hud:Offer("work.show", {
+				icon = Places.of[place].icon,
+				x = where.X,
+				y = where.Y + 9,
+				z = where.Z,
+				reach = Config.NEAR,
+				order = 3,
+				fn = function()
+					task.spawn(function()
+						Work:Show(place)
+					end)
+				end,
+			}),
+		}
+	end
+end
+
+-- ─── Fetching ────────────────────────────────────────────────────────────────────────
+
+local function fetch(at: Vector3)
+	local crew = Work:Crew()
+	if not crew or busy or os.clock() - fetched < AGAIN or ctx:Get("Home"):Placing() then
+		return
+	end
+	local rows, near = crew.rows, false
+	crew:Heaps(function(_, good, _, where)
+		if READY[good] or good == "bale" and not rows.press and not rows.dye then
+			near = near or ((where - at) * Vector3.new(1, 0, 1)).Magnitude < NEAR
+		end
+	end)
+	if near then
+		fetched = os.clock()
+		task.spawn(function()
+			local ok, news = ctx.Net:Request("Fetch", {})
+			if ok and next(news.goods) then
+				crew:Empty(news.goods)
+				ctx.Stage.Buzz("light")
+			end
+		end)
+	end
+end
+
+-- ─── New places, on the shelf of the ranch ───────────────────────────────────────────
+
+local function shelf()
+	local pieces, stars, step =
+		ctx:Use("profile.Home.pieces"), ctx:Use("profile.Bag.star"), ctx:Use("profile.Home.step")
+	ctx:Get("Home"):Makes("work", {
+		list = function(): { any }
+			local stands, have = {}, 0
+			for _, piece in pieces() or {} do
+				local place = string.match(piece.recipe, "^work_(%l+)$")
+				if place then
+					stands[place] = true
+					have += 1
+				end
+			end
+			local list = {}
+			if have < HomeConfig.STEPS[step() or 1].places then
+				local price = Config.PRICE * have
+				for _, row in Config.List do
+					if not stands[row.id] then
+						table.insert(list, {
+							id = "work_" .. row.id,
+							can = ((stars() or {}).all or 0) >= price,
+							price = price,
+						})
+					end
+				end
+			end
+			return list
+		end,
+		make = function(id: string): (boolean, any)
+			local have = 0
+			for _, piece in ctx.Store:Get("profile.Home.pieces") or {} do
+				if string.match(piece.recipe, "^work_") then
+					have += 1
+				end
+			end
+			return ctx.Net:Request("Build", { place = string.sub(id, 6), have = have })
+		end,
+	})
+end
+
+-- ─── Life ────────────────────────────────────────────────────────────────────────────
+
+function Work.Init(context)
+	ctx = context
+	ctx:Get("Home"):Rows(function(id)
+		local place = string.match(id, "^work_(%l+)$")
+		return place and Places.row(place)
+	end)
+end
+
+function Work.Start()
+	ctx.Store:WhenReady(function()
+		Live.Untrack(shelf)
+		ctx:OnStep(function(dt)
+			look -= dt
+			if look > 0 then
+				return
+			end
+			look = 0.25
+			sync()
+			rhythm()
+			local at = me()
+			if at and Work:Crew() then
+				offers(at)
+				fetch(at)
+			else
+				quiet()
+			end
+		end, { name = "Work" })
+		ctx.Bin:Add(function()
+			quiet()
+			ctx.Stage.Works:Set({})
+		end)
+	end)
+end
 
 return Work

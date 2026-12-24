@@ -1,7 +1,8 @@
 --[[
 	Bag, server: stars, stuffs, treats, pocketed things and dream things. The only purse of the game.
 
-	Save      star = { all = n }, stuff = { [stuff id] = n }, treat = { [food id] = n }, thing = { [recipe] = n }, dream = { [id] = n }
+	Save      star = { all = n }, stuff = { [stuff id] = n }, treat = { [food id] = n }, thing = { [recipe] = n }, dream = { [id] = n },
+	          dye = { [coat id] = n }
 	          A recipe is "toon/cottage". Nothing at zero is kept.
 
 	API
@@ -14,14 +15,14 @@
 
 local Providers = require(game:GetService("ReplicatedStorage").Packages.Providers)
 
-local KINDS = { star = math.huge, stuff = 9999, treat = 30, thing = 12, dream = 99 } -- how many of a kind fit
+local KINDS = { star = math.huge, stuff = 9999, treat = 30, thing = 12, dream = 99, dye = 40 } -- how many of a kind fit
 
 local Bag = {
 	Name = "Bag",
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { star = {}, stuff = {}, treat = {}, thing = {}, dream = {} }
+			return { star = {}, stuff = {}, treat = {}, thing = {}, dream = {}, dye = {} }
 		end,
 	},
 }

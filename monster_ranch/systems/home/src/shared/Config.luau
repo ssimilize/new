@@ -12,8 +12,15 @@ return {
 	FENCE = 62, -- so far from the middle a ranch reaches
 	NEAR = 14, -- studs from a thing to pocket it
 	GATE = { x = 0, z = 46, r = 8 },
+	NEST = { x = -36, z = -36, r = 13 }, -- the corner of the cradle (system nests, Config.PLACE)
+	-- The village under the doorstep: a plank on four legs. Things as small as a kitten within `street` are its houses.
+	TOWN = { x = 17, z = 21, r = 5, street = 15 },
 	POCKET = { 12, 18, 24, 30, 36, 42, 48, 54, 60, 60 }, -- things in the bag, by step
 	INVITED = 50,
+	CASES = 20, -- suitcases
+	BRICK = 5, -- stars for one more brick
+	COPY = { stars = 40, stuff = 2 }, -- one more of what was found in a land
+	HILLS = 3, -- things as large as a hill on one ranch
 
 	-- By step. `kinds` stuffs, `n` of each, and stars, bring the home to this step.
 	STEPS = {
@@ -31,6 +38,15 @@ return {
 
 	-- A finished piece of content/Decor is made at home: so much for each heart it cost in the old game.
 	TOY = { stars = 60, stuff = 3 },
+
+	-- Visitors come every so many hours, one for each so many pieces, three at most; a call tower at work calls one more.
+	GUESTS = { hours = 6, each = 6, most = 3, stay = 3 }, -- stay = so often it has to have liked it here
+	-- A gift: { kind, how many, how often }
+	GIFTS = { { "stuff", 12, 5 }, { "treat", 2, 4 }, { "star", 120, 3 }, { "thing", 1, 2 }, { "seed", 1, 2 } },
+
+	-- A slow seed (ACTIVITIES 56) grows as long as a light of the home shines in it, here or away. Hours of light, and how strong
+	-- the light of each size is: 48, 16 or 6 hours. It becomes a bell flower in the stuff of its nearest neighbour.
+	SEED = { id = "home_seed", hours = 48, light = { 0, 1, 3, 8 } },
 
 	-- Which free place a newcomer gets first (lands/toon.md 2): nearest to Washing Street. Then by number.
 	FIRST = { "s20", "s1", "s19", "s2", "s21", "s3", "s22", "s4" },

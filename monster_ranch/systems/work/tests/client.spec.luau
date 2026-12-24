@@ -1,0 +1,254 @@
+-- Showing a place by riding there, who then stands at it, and taking along what is ready; visitors come to say hello.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Rules = t.Shared("Home", "Rules")
+	local Config = t.Shared("Work", "Config")
+	local Vector2, CFrame = t.Roblox.Vector2, t.Roblox.CFrame
+	local FRAME = 1 / 30
+
+	local function boot()
+		local at, state = {}, { lead = "m1", offers = {} }
+		local monsters = {
+			m1 = { line = "staticat", stuff = "ink", coat = false, hat = false, name = "Mama" },
+			m2 = { line = "budling", stuff = "ink", coat = false, hat = false, name = "" },
+		}
+		local function key(p, id)
+			return "m_" .. p.UserId .. "_" .. string.sub(id, 2)
+		end
+		local h = t.TestKernel.new({
+			systems = { "big", "bag", "home", "work" },
+			stubs = {
+				Land = {
+					Height = function()
+						return 0
+					end,
+				},
+				Mount = {
+					Where = function()
+						return at.x and at or nil
+					end,
+					Near = function(_, _, x, z, reach)
+						return at.x ~= nil and (at.x - x) ^ 2 + (at.z - z) ^ 2 < reach * reach
+					end,
+					Busy = function()
+						return nil
+					end,
+					Lead = function(_, p)
+						return state.lead and key(p, state.lead)
+					end,
+				},
+				Friends = {
+					List = function()
+						return { "m1", "m2" }
+					end,
+					Team = function()
+						return state.lead and { state.lead } or {}
+					end,
+					Get = function(_, _, id)
+						return monsters[id]
+					end,
+					Key = function(_, p, id)
+						return key(p, id)
+					end,
+					Of = function()
+						return nil, nil
+					end,
+					Leave = function()
+						state.lead = nil
+						return true
+					end,
+					Join = function()
+						return "m3"
+					end,
+				},
+			},
+		})
+		local p = h:Join()
+		h:Step()
+		local c = t.ClientHarness.new(h, p, { viewport = Vector2.new(568, 320) })
+		-- The client halves of those that are not here.
+		local kernel = c.kernel
+		local get = kernel.Get
+		local others = {
+			Mount = {
+				Lead = function()
+					return state.lead and key(p, state.lead)
+				end,
+				Body = function()
+					return nil
+				end,
+				Size = function()
+					return 1
+				end,
+				Busy = function()
+					return false
+				end,
+			},
+			Friends = {
+				Team = function()
+					return state.lead and { state.lead } or {}
+				end,
+				Key = function(_, id)
+					return key(p, id)
+				end,
+				Holds = function()
+					return 3
+				end,
+				List = function()
+					return { "m1", "m2" }
+				end,
+				Get = function(_, id)
+					return monsters[id]
+				end,
+			},
+			Hud = {
+				Offer = function(_, id, offer)
+					state.offers[id] = offer
+					return function()
+						if state.offers[id] == offer then
+							state.offers[id] = nil
+						end
+					end
+				end,
+			},
+		}
+		kernel.Get = function(self, name)
+			return others[name] or get(self, name)
+		end
+		c:Advance(1.2, FRAME)
+		return h,
+			p,
+			c,
+			state,
+			function(x, z)
+				local site = c.kernel:Get("Home"):Mine()
+				local place = Rules.frame(site) * CFrame.new(x, 3, z)
+				at.x, at.z = place.X, place.Z
+				c.character.PrimaryPart.CFrame = place
+				c:Advance(0.7, FRAME)
+			end
+	end
+	local function take(c, state, id)
+		local offer = state.offers[id] or error("nothing is offered: " .. id)
+		c.world:Run(offer.fn)
+		c:Advance(2.5, FRAME)
+	end
+
+	describe("Work, client", function()
+		it("shows a place by riding there once, and takes along what lies ready", function()
+			local h, p, c, state, stand = boot()
+			local Home, Bag, Work = h:System("Home"), h:System("Bag"), h:System("Work")
+			local _, piece = Home:Find(p, "work_mill")
+			expect(piece ~= nil).toBe(true)
+			stand(0, 45)
+			expect(state.offers["work.show"]).toBeNil()
+			stand(piece.x, piece.z + 4)
+			take(c, state, "work.show")
+			expect(Work:Busy(p, "m1")).toBe("mill")
+			local crew = c.kernel:Get("Work"):Crew()
+			expect(crew.workers.mill.row.id).toBe("m1")
+			c:Advance(6, FRAME)
+			expect(state.offers["work.show"]).toBeNil() -- nobody is ridden now
+			-- What is ready is seen, and comes along as one walks up to it.
+			local save = h:Section(p, "Work")
+			save.store.treat, save.places.oven = 3, nil
+			Home:Add(p, "work_oven", 14, 0)
+			stand(40, 40)
+			h:Advance(31)
+			c:Advance(1, FRAME)
+			local heaps = 0
+			local where
+			crew:Heaps(function(place, good, _, spot)
+				if place == "oven" and good == "treat" then
+					heaps += 1
+					where = spot
+				end
+			end)
+			expect(heaps > 0).toBe(true)
+			local before = Bag:Count(p, "treat")
+			c:Advance(21, FRAME)
+			local _, oven = Home:Find(p, "work_oven")
+			stand(oven.x, oven.z + 5)
+			c:Advance(2, FRAME)
+			expect(where ~= nil).toBe(true)
+			expect(Bag:Count(p, "treat") - before).toBe(3)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("shows workers of all four sizes at all twelve places, and nothing stays when they go", function()
+			local h, p, c, _, stand = boot()
+			local Home = h:System("Home")
+			h:Section(p, "Home").step = 10
+			for index, row in Config.List do
+				if not Home:Find(p, "work_" .. row.id) then
+					Home:Add(p, "work_" .. row.id, -40 + 16 * (index % 6), if index > 6 then 12 else -12)
+				end
+			end
+			local save = h:Section(p, "Work")
+			stand(0, 30)
+			for size = 0, 3 do
+				for _, row in Config.List do
+					save.places[row.id] = { id = "m2", size = size, since = 0 }
+				end
+				for _, good in { "crop", "flour", "bale" } do
+					save.store[good] = 4
+				end
+				h:Advance(31)
+				c:Advance(8, FRAME)
+				local count = 0
+				for _, worker in c.kernel:Get("Work"):Crew().workers do
+					expect(worker.row.size).toBe(size)
+					count += 1
+				end
+				expect(count).toBe(#Config.List)
+				expect(c:Problems()).toEqual({})
+			end
+			table.clear(save.places)
+			h:Advance(31)
+			c:Advance(1, FRAME)
+			expect(next(c.kernel:Get("Work"):Crew().workers)).toBeNil()
+		end)
+	end)
+
+	describe("Home, visitors", function()
+		it("come running with a present and are thanked once; the ground grows with a step", function()
+			local h, p, c, state, stand = boot()
+			local save, Bag = h:Section(p, "Home"), h:System("Bag")
+			local slot = h:System("Home"):Add(p, "toon/cottage", 12, 10)
+			save.guests.g1 =
+				{ line = "budling", stuff = "ink", slot = slot, gift = { kind = "star", id = "all", n = 40 } }
+			h.kernel.State:Dirty(p, { "profile", "Home", "guests" })
+			stand(0, 25)
+			c:Advance(10, FRAME)
+			local yard = c.kernel:Get("Home"):Yard()
+			local one = yard.extras.folk.all.g1
+			expect(one ~= nil and one.present ~= nil).toBe(true)
+			-- The friend who is not in the team lives here, and was glad to see her.
+			expect(yard.extras.folk.all.m2.met).toBe(true)
+			expect(yard.extras.folk.all.m1).toBeNil()
+			local before = Bag:Count(p, "star", "all")
+			c.world:Run(state.offers["home.visitor"].fn)
+			c:Advance(1, FRAME)
+			expect(c.playerGui:FindFirstChild("Got_star", true) ~= nil).toBe(true) -- what came in is seen
+			c:Advance(2, FRAME)
+			expect(c.playerGui:FindFirstChild("Got_star", true)).toBeNil()
+			expect(Bag:Count(p, "star", "all") - before).toBe(40)
+			expect(save.likes.budling).toBe(1)
+			expect(one.present).toBeNil()
+			expect(state.offers["home.visitor"]).toBeNil()
+			-- A step: the eye offers it only when one has enough.
+			local place = yard.extras.place
+			expect(state.offers["home.step"]).toBeNil()
+			local rim = place.pieces.rim
+			local was = rim.Scale
+			Bag:Add(p, "star", "all", 300, "test")
+			Bag:Add(p, "stuff", "ink", 20, "test")
+			c:Advance(1, FRAME)
+			take(c, state, "home.step")
+			expect(save.step).toBe(2)
+			expect(rim.Scale > was).toBe(true)
+			expect(state.offers["home.step"]).toBeNil()
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+end

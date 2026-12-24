@@ -1,0 +1,367 @@
+-- What every ranch has besides what one puts there: its edge, its gate, the eye of the giant, the village under the doorstep,
+-- lanterns for the night and the presents of visitors.
+local Bits = require(game:GetService("ReplicatedStorage").Systems.Decor.Bits)
+
+local V = Vector3.new
+local GOLD, BARK, CREAM = Bits.GOLD, Bits.BARK, Bits.CREAM
+local RED, BLUE, PINK, WHITE, STONE, GRASS = 0xFF5A5F, 0x3FB4FF, 0xFF9FD0, 0xFFFFFF, 0xB9C4D8, 0x4FBF45
+
+local open = Bits.open
+
+local function toon(make, shape, extra, options)
+	local o = options or {}
+	o.unit, o.strokes, o.shine, o.line = o.unit or 5, 0, false, o.line or 0.14
+	local pieces = make.Craft.toon(shape, o)
+	if extra then
+		pieces[1].shape:Add(extra)
+	end
+	return pieces
+end
+
+local Kit: { [string]: any } = {
+	-- The edge, made for 40 studs: stones, grass and flowers in a ring, open towards the gate (+z).
+	["toon/home_rim"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local stones, soft = Shape.new(), Shape.new()
+			for i = 0, 35 do
+				local a = i / 36 * 2 * math.pi
+				local off = math.abs((a - math.pi / 2 + math.pi) % (2 * math.pi) - math.pi)
+				if off > 0.3 then
+					local r = 40 + 0.9 * math.sin(i * 2.7)
+					local x, z = math.cos(a) * r, math.sin(a) * r
+					if i % 3 == 0 then
+						local size = 2.6 + 0.8 * math.sin(i * 1.9)
+						stones:Add(
+							Bits.pebble(Shape, size, if i % 2 == 0 then STONE else 0xD6DEEC, i),
+							x,
+							0,
+							z
+						)
+						soft:Add(Bits.tuft(Shape, 1.3, GRASS, 3, i), x * 0.97, 0, z * 0.97)
+					elseif i % 3 == 1 then
+						soft:Add(Bits.tuft(Shape, 2.2, GRASS, 4, i), x, 0, z)
+					else
+						soft:Add(Bits.tuft(Shape, 1.5, GRASS, 3, i), x, 0, z)
+						soft:Add(
+							Bits.flower(Shape, 2, ({ PINK, WHITE, GOLD, BLUE })[i // 3 % 4 + 1])
+								:Turn(18, i * 40, 0),
+							x,
+							1.4,
+							z
+						)
+					end
+				end
+			end
+			return toon(make, stones, soft, { unit = 8 })
+		end,
+	},
+
+	-- Two crooked trunks with an arch of leaves and a heart; it looks at whoever comes (+z).
+	["toon/home_gate"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local gate = Shape.new()
+			for _, side in { -1, 1 } do
+				gate:Add(Shape.tube({
+					{ side * 6, 0, 0 },
+					{ side * 6.5, 4, 0.2 },
+					{ side * 5.9, 8, 0 },
+					{ side * 4.6, 10.6, 0 },
+				}, function(t)
+					return 1.1 - 0.35 * t
+				end, { sides = 10, smooth = 2, cap = "round", colour = BARK }))
+				gate:Add(Bits.pebble(Shape, 2.8, STONE, side + 3), side * 6.6, 0, 1)
+			end
+			gate:Add(Shape.puff({
+				{ -5, 10.6, 0, 1.9 },
+				{ -2.6, 12, 0, 2.1 },
+				{ 0, 12.6, 0, 2.2 },
+				{ 2.6, 12, 0, 2.1 },
+				{ 5, 10.6, 0, 1.9 },
+			}, { detail = 3, blend = 0.3, colour = 0x74DB4C }))
+			local soft = Shape.new()
+			for i, at in { { -4.4, 11.2, PINK }, { -2, 13, WHITE }, { 2.3, 12.9, GOLD }, { 4.6, 11, PINK } } do
+				soft:Add(Bits.flower(Shape, 1.7, at[3]):Turn(80, i * 20, 0), at[1], at[2], 1.75)
+			end
+			soft:Add(Bits.badge(Shape, "heart", 3, RED, 0.5), 0, 11.4, 2.1)
+			for _, side in { -1, 1 } do
+				soft:Add(Bits.tuft(Shape, 1.8, GRASS, 5, side), side * 7.2, 0, 1.6)
+			end
+			return toon(make, gate, soft, { unit = 7 })
+		end,
+	},
+
+	-- The eye of the one who carries it all: a slope of fur in the grass; its lid is a thing of its own.
+	["toon/home_eye"] = function(make)
+		local Shape = make.Shape
+		local socket = Shape.ball(V(9, 5, 5.4), 4):Soft(180):Paint(0x6CCB58):Move(0, 1.1, 0)
+		local eye = Bits.eye(Shape, 3.6, { lid = false, iris = GOLD, look = { 0, 0.3 } })
+		local face = Bits.on(socket, eye, 0, 1.9, Shape.new(), 0.1)
+		for i = -2, 2 do
+			face:Add(Bits.tuft(Shape, 1.5, GRASS, 3, i + 9), i * 1.6, 3.2 - 0.25 * i * i, 0.4)
+		end
+		return toon(make, socket, face, { unit = 5 })
+	end,
+	["toon/home_eye_lid"] = function(make)
+		local Shape = make.Shape
+		local lid = Shape.ball(V(5.6, 5.4, 2.2), 4):Soft(180):Paint(0x5DBB4B)
+		local seam = Bits.on(lid, Bits.arc(Shape, 3.8, -0.9, 0.24), 0, -0.9, Shape.new(), 0.05)
+		return toon(make, lid, seam, { unit = 4, line = 0.1 })
+	end,
+
+	-- Under a plank by the gate somebody lives: three houses as high as a teacup, a street, a washing line.
+	["toon/home_village"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local plank = Shape.box(V(7.4, 0.7, 4.2), { round = 0.3, steps = 1, colour = BARK })
+				:Move(0, 3.6, 0)
+			for _, x in { -3.2, 3.2 } do
+				for _, z in { -1.6, 1.6 } do
+					plank:Add(open(Shape, { { 0.42, 0 }, { 0.34, 1.6 }, { 0.42, 3.4 } }, STONE, 8), x, 0, z)
+				end
+			end
+			local small = Shape.new()
+			for i, at in { { -1.9, -0.7, RED }, { 0.1, -1.1, BLUE }, { 2, -0.6, GOLD } } do
+				local house = open(Shape, { { 0.62, 0 }, { 0.7, 0.5 }, { 0.55, 1.1 } }, CREAM, 12)
+				house:Add(
+					Bits.pot(
+						Shape,
+						{ { 0, 1.9 }, { 0.5, 1.6 }, { 0.95, 1.05 }, { 0.8, 0.95 }, { 0, 1 } },
+						at[3],
+						12,
+						{ smooth = 1 }
+					)
+				)
+				local face = Shape.new()
+				Bits.on(house, Bits.disc(Shape, 0.34, 0.55, BARK, 8), -0.12, 0.3, face, 0.03)
+				Bits.on(house, Bits.disc(Shape, 0.24, 0.24, 0xFFF1A8, 8), 0.3, 0.72, face, 0.03)
+				house:Add(face)
+				plank:Add(house:Scale(1 + 0.12 * math.sin(i * 2)), at[1], 0, at[2])
+			end
+			small:Add(Bits.line(Shape, { { -2, 1.9, 0.5 }, { 0, 1.6, 0.6 }, { 2, 1.9, 0.5 } }, 0.06))
+			for i, x in { -1.2, -0.3, 0.6, 1.3 } do
+				small:Add(
+					Bits.disc(Shape, 0.4, 0.5, ({ PINK, WHITE, BLUE, GOLD })[i], 6),
+					x,
+					1.42 + 0.06 * math.abs(x),
+					0.62
+				)
+			end
+			for i, at in { { 3.9, 1.6 }, { -3.9, 1.7 }, { -3.8, -1.6 } } do
+				small:Add(Bits.tuft(Shape, 1.2, GRASS, 4, i), at[1], 0, at[2])
+			end
+			return toon(make, plank, small, { unit = 4, line = 0.09 })
+		end,
+	},
+
+	["toon/home_lantern"] = function(make)
+		local Shape = make.Shape
+		local post = Shape.tube(
+			{ { 0, 0, 0 }, { 0.1, 1.6, 0 }, { 0, 2.8, 0 }, { 0.5, 3.4, 0 }, { 1, 3.2, 0 } },
+			0.16,
+			{ sides = 6, smooth = 1, cap = "round", colour = BARK }
+		)
+		local pieces = toon(make, post, nil, { line = 0.07 })
+		local glow = open(
+			Shape,
+			{ { 0, 0 }, { 0.42, 0.15 }, { 0.5, 0.6 }, { 0.36, 1 }, { 0, 1.1 } },
+			0xFFD66B,
+			10
+		):Move(1, 2.05, 0)
+		table.insert(pieces, make.Craft.lamp(glow, { depth = 0.2 }))
+		return pieces
+	end,
+
+	["toon/home_present"] = function(make)
+		local Shape = make.Shape
+		local box = Shape.box(V(1.5, 1.1, 1.5), { round = 0.16, steps = 1, colour = PINK }):Move(0, 0.55, 0)
+		box:Add(Shape.box(V(1.62, 0.3, 1.62), { round = 0.1, steps = 1, colour = RED }), 0, 1.08, 0)
+		box:Add(Shape.box(V(0.34, 1.26, 1.66), { round = 0.04, steps = 1, colour = GOLD }), 0, 0.62, 0)
+		box:Add(Bits.bow(Shape, 1.3, GOLD), 0, 1.4, 0)
+		return toon(make, box, nil, { line = 0.07 })
+	end,
+}
+
+-- A bell flower as high as a house, in the colours of the nine lands: { petal, inside, stalk }.
+local BLOOMS: { [string]: { number } } = {
+	toon = { 0xFF5A5F, 0xFFD23F, 0x4FBF45 },
+	jelly = { 0xFF7AC6, 0xFFE3F4, 0x35C7B4 },
+	clay = { 0xE8794A, 0xFFD9A8, 0x8A9A46 },
+	plush = { 0xB79CF2, 0xFFF3E0, 0x7CBF8E },
+	foil = { 0x4F8DF5, 0xF4F8FF, 0x3AA6A0 },
+	painted = { 0xF2A33A, 0x3B6FD4, 0x3F8F5B },
+	film = { 0x5B5F77, 0xF6E7C1, 0x7D8593 },
+	fluff = { 0xBFE6FF, 0xFFFFFF, 0x8FCF9B },
+	moon = { 0x6C5CE0, 0xFFF1A8, 0x5AA0C8 },
+}
+for land, colour in BLOOMS do
+	Kit["toon/home_bloom_" .. land] = function(make)
+		local Shape = make.Shape
+		local stalk = Shape.tube(
+			{ { 0, 0, 0 }, { 0.5, 3, 0 }, { 0.2, 6, 0 }, { -0.9, 8.4, 0 }, { -2.2, 8.4, 0 } },
+			function(t)
+				return 0.42 - 0.16 * t
+			end,
+			{ sides = 8, smooth = 2, cap = "round", colour = colour[3] }
+		)
+		for i, side in { 1, -1 } do
+			stalk:Add(
+				Shape.ball(V(3, 0.35, 1.3), 3)
+					:Soft(180)
+					:Paint(colour[3])
+					:Move(1.5 * side, 0, 0)
+					:Turn(0, 0, 24 * side),
+				0.3,
+				1.2 + 0.9 * i,
+				0
+			)
+		end
+		-- The bell hangs from the tip, open below.
+		local bell = Bits.pot(Shape, {
+			{ 0, 0 },
+			{ 0.7, -0.15 },
+			{ 1.25, -1 },
+			{ 1.4, -2.2 },
+			{ 2.1, -3.2 },
+			{ 1.7, -3.1 },
+			{ 1.1, -2 },
+			{ 0, -1.2 },
+		}, colour[1], 16, { smooth = 1 })
+		stalk:Add(bell, -2.4, 8.5, 0)
+		local soft = Shape.new()
+		soft:Add(Shape.ball(V(0.8, 0.8, 0.8), 3):Soft(180):Paint(colour[2]), -2.4, 5.4, 0)
+		soft:Add(Bits.tuft(Shape, 1.5, colour[3], 5, 3), 0, 0, 0)
+		return toon(make, stalk, soft, { unit = 4, line = 0.12 })
+	end
+end
+
+-- The three lanterns at the gate: a hammer day, a feast, a night. The glass is a piece of its own, dull while nothing is kept in it.
+local MOODS = { { 0x7FD8FF, 0x3A8DDE }, { 0xFF9CC8, 0xE8487F }, { 0xFFE08A, 0x6C5CE0 } }
+for n, colour in MOODS do
+	Kit["toon/home_mood_" .. n] = function(make)
+		local Shape = make.Shape
+		local post = Shape.tube(
+			{ { 0, 0, 0 }, { 0.12, 2.4, 0 }, { -0.05, 4.4, 0 } },
+			0.2,
+			{ sides = 7, smooth = 1, cap = "round", colour = BARK }
+		)
+		local roof = Bits.pot(
+			Shape,
+			{ { 0, 1 }, { 0.5, 0.75 }, { 1.15, 0.1 }, { 1.05, -0.05 }, { 0, 0 } },
+			colour[2],
+			12,
+			{
+				smooth = 1,
+			}
+		)
+		post:Add(roof, 0, 6.3, 0)
+		post:Add(
+			Bits.pot(Shape, { { 0, 0 }, { 0.8, 0 }, { 0.9, 0.25 }, { 0, 0.3 } }, colour[2], 12),
+			0,
+			4.3,
+			0
+		)
+		return toon(make, post, nil, { line = 0.08 })
+	end
+	for _, lit in { true, false } do
+		Kit["toon/home_mood_" .. n .. (if lit then "_lit" else "_dull")] = function(make)
+			local Shape = make.Shape
+			local glass = Shape.ball(V(1.7, 1.8, 1.7), 3):Soft(180):Paint(if lit then colour[1] else 0xC9C4D8)
+			return if lit
+				then { make.Craft.lamp(glass, { depth = 0.25 }) }
+				else { make.Craft.piece(glass, "SmoothPlastic") }
+		end
+	end
+end
+
+Kit["toon/home_seed"] = function(make)
+	local Shape = make.Shape
+	local pot =
+		open(Shape, { { 0.8, 0 }, { 1.15, 1 }, { 1.4, 1.15 }, { 1.4, 1.45 }, { 1.1, 1.45 } }, 0xE8794A, 14)
+	pot:Add(Shape.ball(V(2.1, 0.5, 2.1), 3):Soft(180):Paint(0x7A4A2C), 0, 1.3, 0)
+	pot:Add(Shape.ball(V(1.2, 1.6, 1.2), 3):Soft(180):Paint(0x53607A), 0, 2.2, 0)
+	local soft = Shape.new()
+	for i = 1, 3 do
+		soft:Add(Bits.tuft(Shape, 0.8, GRASS, 2, i), 0.5 * math.cos(i * 2.1), 1.5, 0.5 * math.sin(i * 2.1))
+	end
+	return toon(make, pot, soft, { unit = 3, line = 0.08 })
+end
+
+-- A house from inside, 20 studs across and 15 high: a lining whose faces all look inwards, so whatever wall is nearer to the
+-- camera than the room is not drawn, and one looks in over it as into a doll's house. The way out is at +z.
+for shape, square in { square = true, round = false } do
+	local WALL, HIGH = 10, 15
+	local function on(turn: number): number -- how far the wall is in this direction
+		return if square and turn % 90 == 45 then WALL * 1.38 else WALL * 0.985
+	end
+	local function hang(into, thing, turn: number, y: number, off: number?)
+		local a, far = math.rad(turn), on(turn) - (off or 0)
+		into:Add(thing:Turn(0, turn + 180, 0), math.sin(a) * far, y, math.cos(a) * far)
+	end
+
+	Kit["toon/home_walls_" .. shape] = function(make)
+		local Shape = make.Shape
+		local wall = if square
+			then Shape.lathe(
+				{ { 0, HIGH }, { WALL * 1.4142, HIGH }, { WALL * 1.4142, 0 } },
+				{ sides = 4, open = true, colour = 0xFFFFFF, soft = 0 }
+			):Turn(0, 45, 0)
+			else Shape.lathe(
+				{ { 0, HIGH }, { WALL * 0.7, HIGH - 0.6 }, { WALL, HIGH - 4 }, { WALL, 0 } },
+				{ sides = 24, open = true, colour = 0xFFFFFF }
+			)
+		wall:Split(function(x, y, z) -- wide stripes of wallpaper
+			local along = if square
+				then (if math.abs(x) > math.abs(z) then z else x)
+				else math.atan2(x, z) * WALL
+			return if y > HIGH - 0.1 then -1 else math.sin(along * math.pi / 2)
+		end, 0xF1E7F6)
+		wall:Split(function(_, y)
+			return 2.2 - y
+		end, 0xB98A5E)
+		wall:Split(function(_, y)
+			return 0.35 - math.abs(y - 2.3)
+		end, 0xFFFDF5)
+		wall:Flip()
+		local frames, light = Shape.new(), Shape.new()
+		for _, turn in { 90, 180, 270 } do
+			hang(frames, Bits.disc(Shape, 5.6, 5.6, CREAM, 20), turn, 8.2, 0.05)
+			hang(light, Bits.disc(Shape, 4.6, 4.6, 0xFFE9A8, 20, 0xFFC070), turn, 8.2, 0.12)
+			hang(frames, Bits.disc(Shape, 0.5, 4.7, CREAM, 8), turn, 8.2, 0.2)
+			hang(frames, Bits.disc(Shape, 4.7, 0.5, CREAM, 8), turn, 8.2, 0.2)
+		end
+		-- The door: daylight in a round frame.
+		hang(frames, Bits.disc(Shape, 7.6, 13.4, 0xC98A4B, 24), 0, 4.2, 0.05)
+		hang(light, Bits.disc(Shape, 6.2, 12, 0xFFF6CF, 24, 0xFFE08A), 0, 4.2, 0.12)
+		return {
+			make.Craft.piece(wall, "SmoothPlastic"),
+			make.Craft.piece(frames, "SmoothPlastic"),
+			make.Craft.piece(light, "Neon", { light = true }),
+		}
+	end
+
+	Kit["toon/home_floor_" .. shape] = function(make)
+		local Shape = make.Shape
+		local floor = if square
+			then Shape.box(V(2 * WALL, 0.4, 2 * WALL), { colour = 0xD9A066 }):Move(0, -0.2, 0)
+			else Shape.lathe(
+				{ { 0, 0 }, { WALL, 0 }, { WALL, -0.4 }, { 0, -0.4 } },
+				{ sides = 24, colour = 0xD9A066 }
+			)
+		floor:Split(function(x) -- planks
+			return math.sin(x * math.pi / 2.5)
+		end, 0xCB8F56)
+		local rug = Shape.new()
+		for index, colour in { CREAM, PINK, CREAM } do
+			local wide = 13 - 2 * index
+			rug:Add(Bits.disc(Shape, wide, wide, colour, 24):Turn(-90, 0, 0), 0, 0.03 * index, 0)
+		end
+		return { make.Craft.piece(floor, "SmoothPlastic"), make.Craft.piece(rug, "SmoothPlastic") }
+	end
+end
+
+return Kit

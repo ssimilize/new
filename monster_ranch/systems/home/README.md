@@ -1,6 +1,53 @@
 # Home
 
-A player's ranch: where it is, what stands there, who may touch it.
+A player's ranch on a sleeping giant: where it is, what stands there, who lives there, who may touch it.
 
 Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: `src/shared/Contract.luau`. State and API: the headers of
-`src/server/init.luau` and `src/client/init.luau`. What the player sees and the rules with their numbers: the lane writes them here.
+`src/server/init.luau` and `src/client/init.luau`. Numbers: `src/shared/Config.luau`.
+
+## What the player sees
+
+1. **Out there** a thing as small as a kitten offers a bag. One touch: it flies into the pocket.
+2. **At home** the hammer: the camera looks down, the bag is a shelf along the lower edge. Tap a thing and it stands. Pull it with a finger, one
+   button turns it, four buttons are its sizes, one puts it back into the bag. Nothing asks "are you sure", nothing gets lost.
+3. **Sizes cost the lights of the home** (0, 1, 3, 8): friends + 2 a step. What does not fit in stays as it is.
+4. **It plays.** Whoever walks into a thing starts its act: 121 toys of `decor` with acts of their own, 1,400 things of the lands by what they are
+   (`Kinds`: house, bounce, ring, leaf, beast, wet, spin). A thing two sizes smaller is a toy to a giant.
+5. **A step of the home** is no menu: the eye of the giant opens beside the gate when one has enough, a touch, the ground heaves, the edge runs out.
+6. **Who is there** (`client/World/Folk`): friends who neither walk with you nor work run to meet you, play, sleep at night; large ones sleep outside and
+   are seen from the horizon. Visitors come every six hours, chosen by what stands there, carry a present, take
+   a treat for it, and stay after the third liking. Where somebody works at the call tower they come every three hours.
+7. **The village under the doorstep:** a plank on four legs. Every thing as small as a kitten near it is a house, and somebody a stud high moves in. With four
+   houses one more visitor comes.
+8. **Others** walk in and play with everything. A hammer over a guest's head: from now on she builds here too, with things out of her own bag, which go
+   back to her.
+9. **At night** each house has a lantern at its door as large as the house, each bell flower a light in its bell, the gate its heart. To the eye a light never
+   gets smaller than a star, so from the horizon a home is a handful of lights. Smoke by day and night.
+10. **Keepsakes of dreams** (bag kind `dream`) stand here too, and each does one small thing: the socks hug, the lamp goes out when one looks.
+
+11. **On and in each other** (`shared/Stack`): let go over the upper half of a thing and it stands on top, over the lower half of a hollow one and it is inside:
+    first the heart in the middle, then shelf and corners. It rides along with every hop of what carries it. 12 on top of each other, 300 studs high.
+12. **More of it:** pull the tail of a chosen thing and beads show where the next ones will stand, also round a bend (`Row`). A finger that rests on it: once more with
+    everything on and in it (`Copy`). The bag gives first, then stars and stuff. The curled arrow takes back the last twenty things done.
+13. **Suitcases:** a furnished house goes into the bag as one card and comes out furnished.
+14. **Rooms** (`shared/Rooms`, `client/World/Inside`): whoever is a size smaller than a house walks in at its door. Only on this phone the shell goes and a lining stands
+    there whose walls face inwards, so one looks in over the near one. Out through the door again, no button. While building, the house button opens it from above.
+15. **Three lanterns at the gate** (`client/World/Moods`), from the second step on: hold one and it keeps how large everything is; touch it and all is that large again, in a
+    wave from the gate to the far edge.
+
+## Decided here
+
+- Nobody stands in anybody: workers, friends and visitors ask the yard for a spot (`Yard:Room`).
+- At most three things as large as hills. Dreams and bell flowers cannot be copied: there is only this one.
+- A pocketed thing of a land is a kitten by nature and costs lights to grow. Toys and workplaces are a horse by nature and cost nothing at that size.
+- Free ground is asked only for setting down and moving. A thing that grows may stand into its neighbour, and pushes out whoever stands in it.
+- A workplace is moved but never put away. Toys are made at home of stuff and stars, on the same shelf.
+- Another system adds things: `Home:Rows` (how it looks and plays), `Home:Makes` (made on the shelf), `Yard:Extra` (somebody who moves there).
+- Who comes as a visitor follows from the ranch, the player and the hour, never from the moment of asking. A visitor with a present waits for ever.
+
+## Checks
+
+`lune run scripts/test -- home`; pictures: `python tools/shot.py home/ranch --strip 3 --size 568x320`,
+on the real ground of the land with towers, rows and a room: `home/hands --strip 3 --size 568x320`;
+two homes that look nothing alike: `home/two --strip 2 --size 1136x640`. `tools/` measures the things of the lands
+(`src/shared/Measure.luau`): run it again when a kit of a land changed.

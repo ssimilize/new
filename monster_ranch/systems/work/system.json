@@ -19,12 +19,12 @@
 	],
 	"events": [
 		"Topics Shown, Fetched",
-		"Actions Show, Rest, Fetch"
+		"Actions Build, Show, Rest, Fetch"
 	],
 	"extension_points": [
 		"content/Powers.luau, column work"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 0.5,
 		"instances": 400,

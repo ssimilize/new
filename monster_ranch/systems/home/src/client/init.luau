@@ -1,23 +1,488 @@
 --[[
-	Home, client: a STUB, as on the server. Get it with ctx:Get("Home"). Cues: shared/Contract.luau.
+	Home, client: the ranches one sees, building with one thumb, and pocketing things out in the lands.
 
+	Hears     profile.Home, global.Home.sites, session.Home, Big.Sized
+	Asks      Big: Size Wish    Land: Height Things    Mount: Busy Take Give Size, Solid if it is there    Hud: Offer
+	Cues      Placing(on)
 	API
-	  Home:Root(key) -> any
-	      instance of a piece
-	  Home:Placing() -> boolean
-	      the player builds
+	  Home:Root(key) -> piece | nil      a thing at a home: .At .Size .Scale (decor/shared/World/Piece)
+	  Home:Placing() -> boolean          the player builds
+	  Home:Build(recipe?)                looks down on the ranch she stands on; with this one in the hand
+	  Home:Yard(user?) -> Yard | nil     a ranch in sight; without user my own
+	  Home:Mine() -> { id, x, z } | nil  my site
+	  Home:Act(user?, slot, guest?) -> seconds       it does its act now
+	  Home:RegisterSizes(name, fn(user, slot) -> size | nil)     drawn in this size for now, whatever is saved
+	  Home:RegisterFrame(name, fn(user, now) -> CFrame | nil)    where the whole ranch is just now
+	  Home:Rows(fn)                      see World/Rows: other systems' things
+	  Home:Makes(name, { list, make })   what else can be made on the shelf: list() -> { { id, can, price } }, Live-aware;
+	                                     make(id) -> ok, { slot }: it stands at once
 ]]
 
-local Home = { Name = "Home", Dependencies = { "Big", "Land" } }
+local replicated = game:GetService("ReplicatedStorage")
+local Decor = require(replicated.Content.Decor)
+local Lands = require(replicated.Content.Lands)
+local Live = require(replicated.Packages.Live)
+local Providers = require(replicated.Packages.Providers)
+local Config = require(replicated.Systems.Home.Config)
+local Rules = require(replicated.Systems.Home.Rules)
+local Things = require(replicated.Systems.Home.Things)
 
-function Home:Root(_key: string): any
-	return nil
+local Bar = require(script.Bar)
+local Invite = require(script.Invite)
+local Build = require(script.World.Build)
+local Folk = require(script.World.Folk)
+local Inside = require(script.World.Inside)
+local Moods = require(script.World.Moods)
+local Place = require(script.World.Place)
+local Pocket = require(script.Pocket)
+local Rows = require(script.World.Rows)
+local Yard = require(script.World.Yard)
+
+local Home = { Name = "Home", Dependencies = { "Big" } } -- Land and Mount are asked while it runs
+
+local ctx: any
+local places: { [string]: any } = {}
+local mine: any = nil -- my yard
+local others: { [number]: any } = {} -- user id -> yard
+local build: any, pocket: any, invite: any
+local here = Live.Value(false) :: any -- the user id of the ranch I stand on, where I may build
+local makers = Live.Value({}) :: any -- [name] = { list, make }
+local look, asking = 0, false
+local sizes, frames = Providers.new("Home.Sizes"), Providers.new("Home.Frames")
+local AGAIN = 12 -- seconds until a far ranch is asked again
+
+-- What a Live value is just now, without hearing of its changes.
+local function peek(live: any): any
+	return Live.Untrack(function()
+		return live()
+	end)
+end
+
+-- ─── Ranches ─────────────────────────────────────────────────────────────────────────
+
+local function body(): Vector3?
+	local character = ctx.Player.Character
+	local root = character and character.PrimaryPart
+	return root and root.Position
+end
+
+-- What every ranch has besides its pieces.
+local function furnish(yard: any)
+	yard.sizes = function(user: number, slot: string): number?
+		return sizes:List(user, slot)[1]
+	end
+	yard.room = Inside.new(ctx, yard)
+	yard:Extra("room", yard.room)
+	yard:Extra("place", Place.new(ctx, yard))
+	yard:Extra("folk", Folk.new(ctx, yard))
+	if yard.own then
+		yard:Extra("moods", Moods.new(ctx, yard))
+	end
+end
+
+-- My friends who neither walk with me nor work nor stand out there somewhere.
+local function pals()
+	local Friends, Big, Work = ctx:Get("Friends"), ctx:Get("Big"), ctx:Get("Work")
+	if not mine or not Friends or not Friends.List then
+		return
+	end
+	local gone, list = {}, {}
+	for _, id in Friends:Team() do
+		gone[id] = true
+	end
+	for _, row in if Work then Work:Places() else {} do
+		gone[row.id] = true
+	end
+	local out = ctx.Store:Get("global.Friends.out") or {}
+	for _, id in Friends:List() do
+		local key, row = Friends:Key(id), Friends:Get(id)
+		if row and not gone[id] and not out[key] then
+			list[id] = {
+				line = row.line,
+				stuff = row.stuff,
+				coat = row.coat,
+				hat = row.hat,
+				size = Big:Size(key, 0),
+			}
+		end
+	end
+	mine.pals = list
+end
+
+local function own()
+	local id = ctx.Store:Get("session.Home.site")
+	if mine and (not id or mine.site.id ~= id) then
+		if build.yard == mine then
+			build:Close()
+		end
+		mine:Destroy()
+		mine = nil
+	end
+	if id and not mine then
+		mine = Yard.new(ctx, places[id], { own = true })
+		mine.user = ctx.Player.UserId
+		mine.may = true
+		furnish(mine)
+	end
+	if mine then
+		mine:Sync(ctx.Store:Get("profile.Home.pieces"))
+		mine.guests = ctx.Store:Get("profile.Home.guests")
+	end
+end
+
+local function far(site: any, at: Vector3): number
+	return math.sqrt((site.x - at.X) ^ 2 + (site.z - at.Z) ^ 2)
+end
+
+-- One question at a time, the nearest ranch first; a far one waits a little.
+local function ask(at: Vector3)
+	if asking then
+		return
+	end
+	local now, best, found, number = os.clock(), math.huge, nil, 0
+	for id, row in ctx.Store:Get("global.Home.sites") or {} do
+		local yard = row and others[row.user]
+		if yard and yard.rev ~= row.rev then
+			local away = far(places[id], at)
+			if (away < 300 or now - (yard.asked or -99) > AGAIN) and away < best then
+				best, found, number = away, yard, row.rev
+			end
+		end
+	end
+	if not found then
+		return
+	end
+	asking = true
+	found.asked = now
+	task.spawn(function()
+		local ok, news = ctx.Net:Request("Look", { site = found.site.id, rev = found.rev or 0 })
+		asking = false
+		if ok and others[found.user] == found then
+			found.rev, found.may = if news.rev > 0 then news.rev else number, news.may
+			if news.pieces then
+				local pieces = {}
+				for _, one in news.pieces do
+					pieces[one[1]] = {
+						recipe = one[2],
+						x = one[3],
+						z = one[4],
+						turn = one[5],
+						on = one[6],
+						at = one[7],
+						n = one[8],
+					}
+				end
+				found:Sync(pieces)
+				found.guests, found.pals = news.guests, news.pals
+			end
+		end
+	end)
+end
+
+local function neighbours(at: Vector3)
+	local sites = ctx.Store:Get("global.Home.sites") or {}
+	local there = {}
+	for id, row in sites do
+		if row and row.user ~= ctx.Player.UserId then
+			there[row.user] = true
+			local yard = others[row.user]
+			if yard and yard.site.id ~= id then
+				yard:Destroy()
+				yard = nil
+			end
+			if not yard then
+				yard = Yard.new(ctx, places[id])
+				yard.user = row.user
+				furnish(yard)
+				others[row.user] = yard
+			end
+		end
+	end
+	for user, yard in others do
+		if not there[user] then
+			if build.yard == yard then
+				build:Close()
+			end
+			others[user] = nil
+			yard:Destroy()
+		end
+	end
+	ask(at)
+	local on: any = false
+	if mine and far(mine.site, at) < Config.FENCE then
+		on = ctx.Player.UserId
+	else
+		for user, yard in others do
+			if yard.may and far(yard.site, at) < Config.FENCE then
+				on = user
+			end
+		end
+	end
+	if peek(here) ~= on then
+		here(on)
+	end
+end
+
+-- ─── Every frame ─────────────────────────────────────────────────────────────────────
+
+local function step(real: number)
+	local dt = real * ctx.Stage.Time()
+	local beat = ctx.Stage.Beat()
+	build:Step(dt)
+	local at = build:Focus() or body()
+	local now = ctx:Now()
+	if mine then
+		mine:Place(frames:List(mine.user, now)[1])
+		mine:Step(dt, beat, at)
+	end
+	for _, yard in others do
+		yard:Place(frames:List(yard.user, now)[1])
+		yard:Step(dt, beat, at)
+	end
+	look -= real
+	if look <= 0 and at then
+		look = 0.25
+		neighbours(at)
+		pals()
+		pocket:Look(if build.On() then nil else at)
+		invite:Look(if not build.On() and here() == ctx.Player.UserId then at else nil)
+	end
+end
+
+-- ─── The bar ─────────────────────────────────────────────────────────────────────────
+
+local function things(
+	bag: { [string]: number },
+	dreams: { [string]: number },
+	cases: { [string]: any }
+): { any }
+	local list = {}
+	for id, case in cases do
+		if case and case[1] and Rows.get(case[1].recipe) then
+			-- "!" sorts first: a furnished house is what one looks for.
+			table.insert(list, { id = "!" .. id, case = id, recipe = case[1].recipe, count = #case })
+		end
+	end
+	for lead, lies in { [""] = bag, dream_ = dreams } do
+		for id, count in lies do
+			if count > 0 and Rows.get(lead .. id) then
+				table.insert(list, { id = lead .. id, count = count })
+			end
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.id < b.id
+	end)
+	return list
+end
+
+-- What can be made of the stuffs one has, the possible ones first, then what is nearest.
+local function toys(stuffs: { [string]: number }, stars: number): { any }
+	local list = {}
+	for _, row in Decor.List do
+		local price, stuff, n = Rules.price(row.id)
+		if price and stuff and n and (stuffs[stuff] or 0) > 0 then
+			local share = math.min(1, stars / price, stuffs[stuff] / n)
+			table.insert(list, { id = row.id, share = share, can = share >= 1, price = price })
+		end
+	end
+	table.sort(list, function(a, b)
+		if a.share ~= b.share then
+			return a.share > b.share
+		end
+		return if a.price ~= b.price then a.price < b.price else a.id < b.id
+	end)
+	return table.move(list, 1, math.min(#list, 40), 1, {})
+end
+
+local function make(id: string)
+	for _, maker in peek(makers) do
+		for _, row in peek(maker.list) do
+			if row.id == id then
+				task.spawn(function()
+					local ok, news = maker.make(id)
+					if ok then
+						ctx.Stage.Sound:Play("unlock", {})
+						for _ = 1, 40 do -- the answer may be quicker than the save
+							if build.yard and build.yard.pieces[news.slot] then
+								build:Choose(news.slot)
+								break
+							end
+							task.wait(0.05)
+						end
+					else
+						ctx.UI.Toast({ Text = tostring(news), Icon = "hammer", Kind = "bad" })
+					end
+				end)
+				return
+			end
+		end
+	end
+	task.spawn(function()
+		local have = ctx.Store:Get("profile.Bag.thing." .. id) or 0
+		local ok, why = ctx.Net:Request("Make", { id = id, have = have })
+		if ok then
+			ctx.Stage.Sound:Play("unlock", {})
+			build:Take(id)
+		else
+			ctx.UI.Toast({ Text = tostring(why), Icon = "hammer", Kind = "bad" })
+		end
+	end)
+end
+
+local function controls()
+	local UI = ctx.UI
+	ctx.Bin:Add(UI.Hud:Add({
+		id = "home_build",
+		slot = "right",
+		order = 6,
+		build = function()
+			return UI.Round({
+				Name = "HomeBuild",
+				Icon = "home",
+				Visible = function()
+					return here() ~= false and not build.On()
+				end,
+				Do = function()
+					Home:Build()
+				end,
+			})
+		end,
+	}))
+	ctx.Bin:Add(UI.Hud:Add({
+		id = "home_bar",
+		slot = "bottom",
+		order = 1,
+		build = function()
+			local bag, stuffs = ctx:Use("profile.Bag.thing"), ctx:Use("profile.Bag.stuff")
+			local dreams, cases = ctx:Use("profile.Bag.dream"), ctx:Use("profile.Home.cases")
+			local stars, free = ctx:Use("profile.Bag.star"), ctx:Use("session.Home.free")
+			return Bar(ctx, build, {
+				things = Live.Map(function()
+					return things(bag() or {}, dreams() or {}, cases() or {})
+				end),
+				toys = Live.Map(function()
+					local list = {}
+					for _, maker in makers() do
+						local more = maker.list()
+						table.move(more, 1, #more, #list + 1, list)
+					end
+					local made = toys(stuffs() or {}, (stars() or {}).all or 0)
+					return table.move(made, 1, #made, #list + 1, list)
+				end),
+				lights = function()
+					return free() or 0
+				end,
+				make = make,
+			})
+		end,
+	}))
+end
+
+-- ─── For others ──────────────────────────────────────────────────────────────────────
+
+function Home:Yard(user: number?): any
+	return if user == nil or user == ctx.Player.UserId then mine else others[user]
+end
+
+function Home:Root(key: string): any
+	local user, slot = Rules.of(key)
+	local yard = user and slot and Home:Yard(user)
+	return yard and yard.pieces[slot]
 end
 
 function Home:Placing(): boolean
-	return false
+	return build ~= nil and peek(build.On)
 end
 
-function Home.Init(_ctx) end
+function Home:Mine(): any
+	return mine and mine.site
+end
+
+function Home:Build(recipe: string?)
+	local user = peek(here)
+	local yard = user and Home:Yard(user)
+	if yard then
+		build:Open(yard, function()
+			local row = ctx.Store:Get("global.Home.sites." .. yard.site.id)
+			return if yard.own then ctx.Store:Get("profile.Home.step") or 1 else row and row.step or 1
+		end)
+		if recipe and Things.get(recipe) then
+			build:Take(recipe)
+		end
+	end
+end
+
+-- For whoever plays with what stands here for a while (chain, night, walk). Each answers nil when it has nothing to say.
+function Home:RegisterSizes(name: string, fn: (number, string) -> number?): () -> ()
+	return sizes:Register(name, fn)
+end
+
+function Home:RegisterFrame(name: string, fn: (number, number) -> CFrame?): () -> ()
+	return frames:Register(name, fn)
+end
+
+function Home:Act(user: number?, slot: string, guest: any?): number
+	local yard = Home:Yard(user)
+	return if yard then yard:Act(slot, guest) else 0
+end
+
+function Home:Rows(fn: (string) -> any)
+	Rows.add(fn)
+end
+
+function Home:Makes(name: string, maker: any)
+	local all = table.clone(peek(makers))
+	all[name] = maker
+	makers(all)
+end
+
+-- For scenes and specs.
+function Home:_parts(): any
+	return { build = build, pocket = pocket, mine = mine, others = others, here = here }
+end
+
+function Home.Init(context)
+	ctx = context
+	for _, site in Lands.SITES do
+		places[site.id] = site
+	end
+end
+
+function Home.Start()
+	ctx.Store:WhenReady(function()
+		build, pocket, invite = Build.new(ctx), Pocket.new(ctx), Invite.new(ctx)
+		controls()
+		own()
+		ctx.Store:Watch("profile.Home.pieces", own)
+		ctx.Store:Watch("profile.Home.guests", own)
+		ctx.Store:Watch("session.Home.site", own)
+		ctx.Cue:Subscribe("Big.Sized", function(key)
+			local user, slot = Rules.of(key)
+			local yard = user and slot and Home:Yard(user)
+			local spot = yard and yard.want[slot]
+			if spot then
+				yard:Size(slot, yard:_sizeOf(slot, spot.recipe))
+				if build.yard == yard then
+					build:Sized(slot)
+				end
+			end
+		end)
+		ctx:OnStep(step, { name = "World" })
+		ctx.Bin:Add(function()
+			build:Close()
+			pocket:Look(nil)
+			invite:Destroy()
+			for user, yard in others do
+				others[user] = nil
+				yard:Destroy()
+			end
+			if mine then
+				mine:Destroy()
+				mine = nil
+			end
+		end)
+	end)
+end
 
 return Home
