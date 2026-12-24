@@ -1,0 +1,31 @@
+{
+	"id": "chords",
+	"name": "Chords",
+	"purpose": "Six ways to a new friend in which several of you together make it right: the yawn, the braggart, the cloud with ears, the twin egg, the missing note, the exchange student.",
+	"lane": "lead",
+	"milestone": "M2",
+	"moscow": "must",
+	"depends_on": [
+		"big",
+		"land",
+		"mount",
+		"friends",
+		"wild"
+	],
+	"api": [
+		"server Chords:Open(player, way) -> boolean",
+		"server Chords:Begin(player, way, at?) -> id | nil",
+		"shared/<Way>.luau: the pure rules of each way"
+	],
+	"events": [
+		"Topics Met"
+	],
+	"extension_points": [
+		"a way is one module on each side and a row in shared/Config OPEN"
+	],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 0.5,
+		"instances": 120
+	}
+}
