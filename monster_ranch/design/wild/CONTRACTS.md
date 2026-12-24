@@ -1,0 +1,378 @@
+# Contracts of the new game
+
+Goes with `DESIGN.md` (what) and `NUMBERS.md` (how much). This page says who owns what, and how systems talk. The rules of
+`ARCHITECTURE.md` hold: a builder edits one folder; systems meet through `ctx` only; the server decides; what no `Contract.luau` declares
+does not travel. **The code is the last word:** `systems/<id>/src/shared/Contract.luau` for messages, the header of `src/server/init.luau` for
+state and API. Change a border = change both, this page, and tell the systems in "read by" (`yard msg`).
+
+**The one question for every system: who should be big now?**
+
+## 1. Words, ids, units (same everywhere)
+
+| Thing | Form | Notes |
+|---|---|---|
+| size | `0 kitten, 1 horse, 2 house, 3 hill` | an integer. `Critters` form = size + 1 |
+| lights | `0, 1, 3, 8` | `Big.cost(size)`; `Big.sizeOf(lights)` = largest size they fill |
+| body | studs high `2, 8, 26, 96` | `Big.SIZES[size + 1]`: also speed `20, 60, 36, 44` studs/s, height of the hero, beat. Old ones asleep: 150 |
+| beat | `1.8, 2.0, 2.2, 2.4` s | by the size the **foe** can still hold; the smaller, the quicker |
+| land | world ids: `toon jelly clay plush foil painted film fluff moon` | `Lands.ById`; its stuff: `ink jelly clay plush foil paint film fluff moon` |
+| line, power, coat | `Lines.ById`, `Powers.ById` (= `line.trick`), `Coats.ById` | nobody invents a second list |
+| monster id | `"m7"` | in one player's save, never used twice |
+| **body key** | one string for everything that has a size; the first letter is its *kind* | `T.id`, at most 40 letters |
+| | `m_<user>_<n>` | somebody's own monster; owner friends |
+| | `w_<n>` | a wild one, n 1 to 65,535; owner wild |
+| | `t_<land>_<n>` | a thing of a land, the same n on every server; owner land |
+| | `h_<user>_<n>` | a piece at a home; owner home |
+| | `g_<land>_<1..3>` | an old one asleep; owner hills |
+| | `f_<id>` | a foe nobody can touch outside the ring (rival's monster); owner folk |
+| in state | user = `"u" .. UserId`, fight `f1`, dream `d1`, site `s1` | never keys of digits only; `false` for empty |
+| time | unix seconds, `ctx:Now()` / `ctx:Exact()`; client `ctx:Now()` | never a duration in state: say when it *ends* |
+
+**World.** x east, **north is -z**, water at y = 0. Middle of the Patchwork is 0, 0; each land 1,300 x 1,300, so -1,950 to 1,950. Seams are 40 wide.
+
+| | x -1300 | x 0 | x 1300 |
+|---|---|---|---|
+| **z -1300** | foil | fluff | moon |
+| **z 0** | plush | toon | painted |
+| **z 1300** | clay | jelly | film |
+
+Twelve seams (`Lands.SEAMS`, id `toon_fluff`), 24 home sites `s1..s24` on a square just inside Toon's border (`Lands.SITES`).
+Dreams stand outside the map: slot 1 to 8 has its middle at `(8000, 0, -7000 + 2000 * (slot - 1))`, 1,000 across.
+
+## 2. What I changed in the cut, one line each
+
+- **No `stuffs` system.** Stuff is a table (`content/Stuffs`); `mount` moves by it, `ring` fights by it, `nests` gives it. A system for it would own nothing.
+- **`powers` stays**, but only for casting in the world. In the ring the power is a rule of `ring`, at home a workplace of `work`.
+- **`hold` out of `ring`/`friends`:** after the fight, eight touch games, and also used by hills, dreams, tasks. Its own one-session job.
+- **`bag` new:** stars, stuffs, treats, pocketed things. Nine systems pay into it; without one owner each would invent a purse.
+- **`work` out of `home`:** building and visiting is one job, workplaces and time away another.
+- **`tasks` out of `folk`:** mouse holes, wrong-size problems, races are rows with a place and an end; folk are people with teams.
+- **`hud` owns the screen edge and the one prompt**, or nineteen systems fight for the right thumb.
+
+## 3. Five rules that keep nineteen systems apart
+
+1. **`big` is the only one that writes a size.** Everybody else asks `Big:SetSize` / `Big:Shake` / `Big:GiveBack` and hears `Big.Sized`. Owners of
+   bodies register their kind once: `Big:RegisterKind("t", { Look = fn })`.
+2. **`mount` is the only one that knows where a player is**, and who may move her. Whoever takes a player over (fight, flight, dream, film) calls
+   `Mount:Take(player, "ring")` and gives her back with `Mount:Give(player, "ring")`. `Take` says no when somebody else has her.
+3. **`friends:Join` is the only door** through which a monster gets an owner, for all thirty ways. **`bag` is the only purse.**
+   **`story` counts the hearts of a land. `big:Grant` makes the pool grow.** Each reason counts once.
+4. **Whoever owns the key draws the body**, on the client, and sets the attribute `Body = <key>` on its root instance. `big` finds what a finger
+   touches by that attribute; nobody else casts rays. Sizes in the picture follow the cue `Big.Sized (key, size, was)`.
+5. **Edges of the screen, the prompt and marks go through `hud`** (`Hud:Slot`, `Hud:Offer`, `Hud:Mark`). The camera belongs to `mount`; a film pushes a
+   take on `Stage.Camera` and releases it.
+
+No system lists another one in `Dependencies` unless the table says so; what is only heard (topics) needs no dependency.
+
+## 4. The systems
+
+`P` profile (saved, version 1 for all), `S` session, `G` global. Rates are calls a second. "Cheat" = the laziest one and the most it gains.
+
+### big: who holds how much Big, and what size everything has now
+Depends on nothing. Reads `content/Big`. Must not know lines, places, homes or fights.
+```
+Actions  Size { key, size 0..3 } 6      the ladder, and the slide on a thing  -> { size, free }
+         Lend { user, n 1..8 } 2        my lights into a friend's hand for 90 s
+Topics   Sized player|nil { key, size, was, user }   Pool player { pool, why }   Home player { key }: a loan ran out
+Cues     Sized key, size, was           Reached key: a finger touched it     Ladder size: the tap itself, same frame
+P  grants = { [reason] = true }         reasons: "friend" (+2), then a land id (+1 for its Hill): 1, 3, 4 ... 12
+S  pool, free, loans = { { key, n, back } }      n > 0 borrowed from key, n < 0 lent to it; a list, sent whole
+G  sizes = { [key] = size }             only keys that differ from their natural size
+Server   Size(key) -> 0..3              Free(player, purse?) -> lights      Pool(player) -> 1..12
+         SetSize(player, key, size) -> boolean, why?        all rules; for the player's own wish
+         May(player, key, size) -> boolean, why?
+         Shake(player, key) -> lights   one body smaller, the lights are hers for 90 s (ring, hills)
+         GiveBack(player, key) -> lights
+         Lend(player, friend, n) -> boolean
+         Grant(player, reason) -> pool
+         Forget(key)                    it is gone from the world (its loans still run out by themselves)
+         RegisterKind(letter, { Look = fn(player?, key) -> nil | { natural, cap, owner = userId | false, purse = "hand" | "home",
+                                may = boolean, x?, z? } })          may = false: awake wild one, a home without invitation
+         RegisterPurse(name, fn(player) -> lights)           home registers "home"
+         RegisterBlock(name, fn(player, key) -> boolean)     true = not now; mount: somebody else stands on it
+         RegisterLimit(name, fn(player) -> lights | nil)     no more than this just now: a dream floor (12, 8, 4, 3, 1), a cup (3, 8)
+Client   Size(key), Free(), Pool(), Wish(key, size)          shows it at once, takes it back when the server says no
+```
+Rules: up needs free lights and `size <= cap`; one hill for each player; at most 8 borrowed; lights go home after 90 s, then own bodies shrink,
+the largest first; a thing somebody else changed in the last 90 s says no. Bodies in the purse `home` cost lights of the home and never go back by themselves.
+Cheat: forged size. The server owns the ledger; gain 0. Budget 0.5 MB, 60 instances (lights that circle 20 players).
+
+### mount: you and your lead monster are one body
+Depends on big, land, friends. Reads `Stuffs[..].move`. Must not decide sizes, or draw monsters nobody rides.
+```
+Actions  Walk { x, y, z, r, on? } 8     sent 5 times a second while moving; on = key she stands on
+         Foot { on } 2                  down from the monster, up again      Climb { user } 2, Off {} 2: behind a friend (house or hill)
+Events   Put { x, y, z, why }           the server moved you: go there now
+Topics   Crossed { land, from }         Dipped { stuff }      Freed { why }
+Cues     Popped size, was   Landed force   Crossed land   Taken why | false
+S  busy = false | reason, dip = false | { stuff, till }
+G  riders = { u1 = { user, key, line, stuff, coat, foot, behind = false | user } }
+Server   Where(player) -> { x, y, z, r, land } | nil        Near(player, x, z, reach) -> boolean     Within(x, z, reach) -> { player }
+         Lead(player) -> key            Stuff(player) -> stuff id (bath before own)
+         Put(player, x, y, z, why)      Take(player, why) -> boolean    Give(player, why)     Busy(player) -> why | nil
+Client   Place() -> CFrame              Body() -> critter | nil     Size()       Take(why) / Give(why)     Of(user) -> critter | nil
+```
+`why`: `ring hold leap dream film hill home`. Others' positions come with their character (the engine sends it, streaming follows it); `Walk` is what the
+server believes. Baths need no action: the server sees where you are. Cheat: forged steps. Faster than 1.5 x the speed of the body = not believed, `Put` sends
+her back; gain: half as fast again. Budget 2 MB, 900 instances.
+
+### land: the Patchwork itself
+Depends on big (kind `t`). Reads `Lands`, `Worlds`, the `Kit` of each `world_*`. Must not spawn monsters or pay anything.
+```
+Actions  none
+Topics   Weather { land, weather }      Hour { hour }: 24 a day of 24 minutes      Regrown { key }     Woken { key, power }: a power woke a thing
+Cues     Built land   Dropped land
+G  weather = { [land] = coat id | "clear" }, gone = { [key] = back }, awake = { [key] = { power, till } }
+Both     At(x, z) -> land id            Height(x, z) -> studs       Hour() -> 0..24 (from the time alone)   Weather(land)
+         Thing(key) -> { key, recipe, land, x, z, r, natural } | nil        Things(x, z, reach) -> { row }
+         Spots(land, kind) -> { { x, z, ... } }      kinds: bath hill print seesaw champion hole gate
+Server   Pocket(player, key) -> recipe | nil, why    only when it is kitten-sized and near; it grows again after 60 s
+Client   Root(key) -> instance | nil    Near() -> { land }
+```
+Where things stand is a pure function of the land id, the same on both sides, so nothing about it is sent. **The ground's height is one function**; the lab in
+`labs/openland` measures it now. Hears `Powers.Cast`. Budget 8 MB with the packs of the lands in sight, 12,000 instances.
+
+### wild: monsters nobody owns
+Depends on big (kind `w`), land, mount. Reads `Lands[..].homes`, `Ways`. Must not fight, pay, or give anybody a monster.
+```
+Actions  Who { ids = { 1..65535 } max 40 } 4         rows of ids the client does not know -> { row }
+Events   Herd buffer                    10 a second to each player: all within 260 studs. 8 bytes each, layout below
+         Who { rows }   Gone { ids }
+Topics   Came { key, line, way }        Left { key, why }
+Server   Get(key) -> { key, id, line, stuff, coat, size, x, z, r, mood, land, way = false | id, only = false | user } | nil
+         Near(x, z, reach) -> { row }   Spawn({ line, stuff, coat?, size, x, z, way?, life?, only? }) -> key | nil    Remove(key, why)
+         Hold(key, why) -> boolean      Free(key)            it stands still for a fight or in your hands
+         Meet(player, key) -> boolean   true the first time today: only then it pays and trusts
+         RegisterWay(id, fn(now))       called every 5 s; the system that owns a way spawns by it
+Client   Row(key)   Body(key) -> critter | nil    Near(position, reach) -> { row }
+```
+Herd, little endian: `id u16, x i16, z i16 (1/16 stud, map only), heading u8 (256 = a turn), size (2 bits) + act (6 bits) u8`. Height comes from `Land:Height`. 600 live, ceiling 1,000.
+A wild one's size = lights it still has; which body it wears *inside* a fight is in `G.Ring`. Cheat: none asked for anything. Budget 4 MB, 2,500 instances (8 full, 22 light).
+
+### ring: battles
+Depends on big, mount, friends, wild. `src/shared/Rules.luau` is pure: server, client and bots use the same. Must not know why a fight is fought.
+```
+Actions  Challenge { key } 1            a wild one near          -> { fight }
+         Answer { fight, beat, size, off -999..999 ms } 4        -> { size }: only a body you may have, once a beat
+         Power { fight, beat } 2        Swap { fight, id } 2     Join { fight } 1       Flee { fight } 1
+         Duel { user, cup 3 | 8 } 1     Accept { user } 1
+Events   Beat { fight, beat, foe, body, sides = { u1 = { body, hit, star } }, shaken, power? }     what the clash did, one a beat
+Topics   Began { fight, kind }          Over player { fight, kind, won, foe = { key, line, stuff, size }, beats }
+G  fights = { f1 = { id, kind, x, z, beat, at, ends, foe = { key, line, stuff, coat, name, body, max, stars },
+              sides = { u1 = { user, key, line, body, stars, charge, answered } } } }      at = when it changed, ends = closing time
+Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival"|"champion"|"friend", team?, brain?, name? }) -> id | nil, why
+         Of(player) -> fight | nil      Stop(id, why)
+Shared   Rules.clash(a, b) -> 1 | 0 | -1      Rules.step(fight, answers) -> hits       Rules.brain(name, view, rng) -> body
+```
+A hidden choice (people, brains) is **never** in G before the beat closes. Two hits on a wild one = `Big:Shake`: its lights are yours. 0 with two stars: over, won.
+Cheat: late or forged answer. Closing time by server clock + 0.15 s; `off` decides ties only and is clamped to what the server saw. Budget 2 MB, 300 instances.
+
+### hold: after the fight it sits in your hands
+Depends on big, wild, friends, mount, bag. Hears `Ring.Over`. Must not give a friend itself: it calls `Friends`.
+```
+Actions  Done { share 0..100 } 1        the touch game is over    Give { back = boolean } 1       Treat { food } 1
+Topics   Held { line, key, right }      Given { key, lights }
+S  now = false | { key, line, stuff, coat, size, game, at, lights, done }
+Server   Offer(player, { key, line, stuff, coat, size, way, hearts? }) -> boolean        hearts: full trust for the other 29 ways
+```
+Eight games (`rub scratch rock lift still tickle hum look`), each family has one. Cheat: `Done` without playing: not before 2 s; gain one heart that playing gives as
+well, once a day for each wild one. Budget 1 MB, 60 instances.
+
+### friends: the monsters you own
+Depends on big (kind `m`). Reads `Lines`, `Memories`. Must not move the body you ride (mount), nor place monsters at work (work).
+```
+Actions  Team { ids 1..3 } 2            the first one is the lead     Name { id, name 0..24 } 0.5     Dress { id, coat?, hat? } 3
+Events   Joined { id, line, stuff, way }          Remembered { id, kind, holds }
+Topics   Joined { id, line, stuff, way, first }   Remembered { id, kind }    Trusted { line, hearts, full }    Team {}
+P  monsters = { m1 = { line, stuff, coat = false, name = "", way, at, start = 0..3, memories = { [kind] = true } } }, next, team = { "m1" },
+   trust = { [line] = hearts }, book = { [line .. "_" .. stuff] = true }
+Server   Join(player, { line, stuff, coat?, way, start? }) -> id | nil      start = what it can hold at once: wild its size, hatched 0, Big Mama 3
+         Get(player, id)   List(player) -> { id }   Team(player) -> { id }   Lead(player) -> id   Key(player, id) -> key   Of(key) -> userId, id
+         Holds(player, id) -> 0..3      the larger of start and memories (3, 8, 20)
+         Remember(player, kind, id?) -> count        without id: the whole team. Each kind once a monster
+         Trust(player, line, hearts, why) -> hearts, full      Knows(player, line) -> boolean
+Client   Body(key) -> critter | nil: the two who walk behind
+```
+A new player owns Big Mama: `staticat`, ink, start 3. At most 400. Cheat: team of monsters she does not have: refused. Budget 3 MB, 400 instances.
+
+### bag: everything you carry
+Depends on nothing. No actions, so nothing to cheat.
+```
+Events   Got { kind, id, n, why }       Topics   Got { kind, id, n, why }
+P  star = { all = n }, stuff = { [stuff] = n }, treat = { [food] = n }, thing = { [recipe] = n }, dream = { [id] = n }
+Server   Add(player, kind, id, n, why) -> added      Take(player, kind, id, n, why) -> boolean       Count(player, kind, id?) -> n
+         Room(player, kind) -> n        kinds: star (id "all") stuff treat thing dream;  RegisterRoom(name, fn(player, kind) -> more)
+```
+Prices are flat; nothing multiplies. Treats 30, things 12 (home makes it 60). Budget 0.5 MB.
+
+### powers: your monster's trick, out in the world
+Depends on big, mount, friends, land. Reads `Powers[..].world`. Must not change things itself: it says what was hit.
+```
+Actions  Cast { x, z, key? } 1          -> { ready }
+Events   Cast { user, key, power, size, x, z, tx, tz, keys }                        to everybody within 600 studs
+Topics   Cast { key, line, power, stuff, size, shape, x, z, tx, tz, reach, keys }     who cares, answers: land, tasks, hills, home, wild
+S  ready = when it may again (8 s)
+Server   RegisterTargets(name, fn(x, z, reach) -> { key })
+```
+Shape by size: kitten one thing (20), horse a line (90), house a ring (120), hill the whole land (650). Cheat: casting afar: only from where mount has you. Budget 2 MB, 250 instances.
+
+### home: your ranch
+Depends on big (kind `h`, purse `home`), land, mount, friends, bag. Takes over building from `decor`. Must not run workplaces.
+```
+Actions  Pocket { key } 2               a kitten-sized thing of a land goes into the bag -> { recipe }
+         Place { recipe, x, z, turn 0..7 } 6    Move { slot, x, z, turn } 6    Away { slot } 6       x, z = studs from the middle, -48..48
+         Step {} 1                      the next home step       Look { site, rev } 2: what stands there -> { rev, pieces }
+         Invite { user, on } 2          may change sizes and pieces here      Visit { site } 1
+Topics   Placed { recipe, slot }        Stepped { step }      Visited { owner }    Moved { site }
+P  step 1..10, pieces = { p1 = { recipe, x, z, turn, size } }, next, invited = { u2 = true }
+G  sites = { s1 = false | { user, name, step, rev } }
+Server   Site(player) -> { id, x, z } | nil     Owner(x, z) -> player | nil      Step(player)      Pieces(player)      May(player, owner) -> boolean
+         Lights(player) -> lights of the home: friends + 2 a step
+Client   Root(key)   Placing() -> boolean
+```
+Claims a site when you join, leaves it when you go. Pieces of others come with `Look` when `rev` moved, never through G. Cheat: building what you do not have:
+`Bag:Take` first. Budget 4 MB, 6,000 instances (300 pieces x 20).
+
+### work: shown once, done for ever
+Depends on home, friends, bag, big, mount. Reads `Powers[..].work`.
+```
+Actions  Show { place, id } 1           rode it there, did it once     Rest { place } 2       Fetch {} 1: the store into the bag -> { goods }
+Topics   Shown { place, id }            Fetched { goods }
+P  places = { garden = { id, size, since } }, store = { [good] = n }, seconds
+Server   Rate(player, place) -> units an hour      Store(player)     Busy(player, id) -> place | nil
+```
+Same speed there or away, until the store is full. A worker's size costs lights of the home. Cheat: clock: server time only; gain 0. Budget 1 MB, 400 instances.
+
+### hills: the whole server against a mountain
+Depends on big (kind `g`), land, mount, friends, hold, bag, story. Must not use `ring`: a Hill is a place, not a foe.
+```
+Actions  Itch { spot 1..4 } 2     Pull { ms 0..1000 } 2     Call { land } 0.2     Enter {} 1: the Hollow
+Topics   Woke nil { key, land, line }   Popped nil { key, size }     Over player { key, land, share }
+G  next = unix, awake = false | { key, line, land, x, z, phase 1..4, size, lights, till, hollow = false | till }
+Server   Awake() -> row | nil      Wake(key) -> boolean      Friend(player, land) -> boolean: its Hill is hers
+```
+The first friend's Hill of a land: `Big:Grant(player, land)`. Pays by help: right sizes, pulled seconds. Cheat: `Pull` without holding: capped at real time, one part in twenty at most. Budget 2 MB, 500 instances.
+
+### dreams: three sleepers make a dungeon
+Depends on friends, big, mount, bag, hold, wild. Reads `content/Dreams`.
+```
+Actions  Begin { ids 1..3 } 0.5   Enter { dream } 1    Reach { dream, floor, door 0..3 } 2     Call { dream, id } 1: a sleeper's power    Wake {} 1
+Topics   Began { dream, place, trouble, wish }         Floor { dream, floor }      Woke { dream, floors, wish }
+P  depth, seen = { [place] = true }
+G  open = { d1 = { id, slot, seed, place, trouble, wish, floor, allows, ends, users = { userId }, sleepers = { { line, stuff, size, calls } } } }
+Server   Of(player) -> dream | nil      what a floor allows goes to big: Big:RegisterLimit("Dreams", fn)
+```
+Everything of a dream comes from its seed. Cheat: jumping floors: at least 20 s a floor, doors by size. Budget 4 MB, 1,500 instances.
+
+### nests: eggs, and the land gives the stuff
+Depends on friends, home, land, mount, bag.
+```
+Actions  Lay { a, b } 0.5         Carry { egg | "none" } 2     Bed { egg, stuff } 1     Open { egg } 1
+Topics   Laid { egg, line }       Hatched { id, line, stuff }
+P  eggs = { e1 = { line, coat, at, land = false | land, warm = seconds, bed = false | stuff } }, next, carry = false | egg, laid = unix
+Server   Give(player, { line, coat?, way }) -> egg | nil          Carried(player) -> egg | nil
+```
+10 minutes carried in one land, or 40 stuff and 2 hours at home. Cheat: none can choose the land without being there. Budget 1 MB, 60 instances.
+
+### story: the first minute, footprints, hearts, Baron Most
+Depends on big, mount, land, friends, bag. Must not hold rewards of others: it counts.
+```
+Actions  Seen { step } 2
+Events   Film { id }              Topics   Step { step }     Heart { land, hearts }     Print { land }
+P  step = "mama", twelfths = { [land] = 0..120 }, prints = { [land] = true }, seen = { [step] = true }
+Server   Step(player) -> id       Hearts(player, land) -> 0..10          AddHeart(player, land, twelfths, why) -> hearts
+```
+`"friend"` (3 lights) is granted when the first new friend has joined. Cheat: `Seen` skips a film, pays nothing. Budget 2 MB, 200 instances.
+
+### tasks: one to four minutes, and a size they want
+Depends on big, mount, land, bag, story, friends. Mouse holes, wrong-size problems, races, herds: rows in its `Config`.
+```
+Actions  Begin { task } 1         Done { task, found? } 1
+Topics   Done { task, kind, land }
+P  done = { [task] = day }        S  now = false | { task, at }        G  open = { [task] = { kind, land, x, z, till } }
+Server   Open(land) -> { row }    Finish(player, task) -> boolean: the server saw it solved (a size, a power, a place)
+```
+Cheat: `Done` at once: not before its shortest honest time, and she must stand at its end. Budget 2 MB, 500 instances.
+
+### folk: people with teams
+Depends on ring, friends, land, mount, bag, story. Muchlings, rivals, champions, cups 3 and 8.
+```
+Actions  Greet { who } 1          Cup { cup 3 | 8 } 0.5
+Topics   Beaten { who, kind, land }
+P  beaten = { [who] = true }      G  out = { [who] = { who, land, x, z } }
+```
+Fights only through `Ring:Start`. Cheat: `Greet` from afar: near only. Budget 1 MB, 400 instances.
+
+### leap: the seesaw as travel
+Depends on big, mount, land, bag. Copies what it needs from `flight` and `seesaw` into its own folder (they need the old `pets`).
+```
+Actions  Jump { seam, off -999..999 } 1      -> { flight, seconds, to }          Land { flight, stars 0..60 } 1
+Topics   Leapt { seam, to, size }            Landed { to, stars }
+S  now = false | { id, seam, to, at, seconds }
+```
+Cheat: 60 stars each flight: a flight takes 8 s at least and pays 60 at most, less than walking about. Budget 2 MB, 400 instances.
+
+### hud: the edge of the screen (client only)
+Depends on nothing; everything else asks for it with `ctx:Get("Hud")` in `Start` and lives without it.
+```
+Client   Slot(name) -> Frame      ladder (right thumb) team (left top) power (over the ladder) lights prompt map ring (lower middle) toast
+         Offer(id, { icon, x, z, reach, order, fn }) -> function that takes it away       one prompt is shown: highest order, then nearest
+         Mark(id, { icon, x, z, till, order }) -> same       three at most     Quiet(on): a film, a fight: only "ring" stays
+```
+Budget 1 MB, 250 gui objects.
+
+## 5. Shared tables: who may edit
+
+| File | Owner | Others |
+|---|---|---|
+| `content/Big` sizes, costs, pool, memory steps, clash | big | ask |
+| `content/Lands` map, seams, sites, families by floor | land | wild may change `homes` |
+| `content/Stuffs` | mount | ring its `ring` column, nests its `bath` word |
+| `content/Powers` | powers | ring its `ring` column, work its `work` column |
+| `content/Memories` (36), `content/Ways` (30) | friends, wild | each system fills in only rows with its own name in `system` |
+| `Lines`, `Coats`, `Worlds`, `Dreams`, `Release`, `core/**`, `packages/**`, `scripts/**` | lead | say what you need, with the exact change |
+| `default.project.json` | nobody | `lune run scripts/project` after a new folder or a merge |
+| `world_*` kits | their lanes | land only asks for recipes by name |
+
+**Two games in one tree:** `content/Release.luau`, `Set = "sky"` (old) or `"wild"` (new). In "wild" these old systems run on: `bodies things settings hero hero_*
+world_*` (not `hero_studio`). `decor toys band postcards season shop starbirth hero_studio` need `Pets`/`Worlds`: each is moved later by one session.
+
+**Changes wanted in `core` (lead, before the first play in Studio, nobody waits for them in tests):** (a) `ctx.Net:Stream(player, event, buffer)` on an
+`UnreliableRemoteEvent`, for `Wild.Herd` (until then `Fire`); (b) Layout: the new place without the flat `Ground`, with streaming on, 20 players; (c) `Critters.New{ stuff = }`:
+nine skins; (d) the hero at any height (0.25 to 1).
+
+## 6. Order of building
+
+1. **Loop** (together they prove the game): `big`, `mount`, `ring`; beside them `wild`, `friends`, `hold`, `land`, `hud`.
+2. **First evening:** `bag`, `home`, `powers`, `story`, `tasks`, `leap`.
+3. **First hours:** `hills`, `work`, `nests`, `folk`, `dreams`.
+
+Startup order follows from the dependencies: big, bag | land, friends | mount | wild, powers, story, home, leap | ring | hold | work, nests, tasks, folk, hills, dreams.
+
+| System | First useful result | Needs from whom |
+|---|---|---|
+| big | slide on a mushroom, it grows, 90 s later the lights fly home | nobody (land's things to look at) |
+| mount | ride through grass as a kitten, tap, and look over the roofs as a house | big, friends (lead), land (height) |
+| land | Toon and Plush side by side with a seam, walkable, things in four sizes | the lab's ground, kits |
+| wild | sixty monsters graze in Toon, smooth on a phone | land (height, spots), Critters |
+| ring | a won fight against a wild house, all four bodies | big, wild (hold still), friends (team) |
+| hold | rub its belly, give its Big back, a heart | ring (`Over`), friends (trust) |
+| friends | team of three, album with real pictures | big |
+| hud | ladder, team, one prompt, three marks | big, friends (state) |
+| bag | what you got flies to its place | nobody |
+| home | pocket a mushroom house, put it down, make it big | bag, land (`Pocket`), big (purse) |
+| powers | bolt lights one lamp as a kitten, the whole fair as a hill | land (`Woken`), mount |
+| story | minute one, playable | mount (`Take`), friends (Big Mama), ring |
+| tasks | one mouse hole, one gap that wants a house | land (spots), big |
+| leap | from Toon to Fluff Peaks in ten seconds | mount (`Take`, `Put`), land (seams) |
+| hills | a Hill wakes for three players and pops to a kitten | big (`Shake`), hold (`Offer`), land (spots) |
+| work | budling in the garden, treats after a break | home (place), bag |
+| nests | an egg from Toon hatches in the lagoon as jelly | land (`At`), friends (`Join`) |
+| folk | a Muchling with three stolen monsters | ring (`Start` with a team) |
+| dreams | three floors from three sleepers | mount (`Put`), hold (`Offer`), big |
+
+## 7. The contract most likely to be wrong
+
+**`Mount:Take`**: six systems want the player, and one that forgets `Give` leaves her stuck. Test it cheaply now: join, start a fight, leave in the middle, rejoin, be thrown by the
+seesaw; `Busy` must be nil after each. Second: the loan ledger of `big` when fight, thing and friend overlap: a thousand random calls, the sum of all lights must stay the same.
+Third: ground height: server numbers, client terrain and far shell must come from the same function, or wild monsters sink.
