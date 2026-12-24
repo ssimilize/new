@@ -47,6 +47,14 @@ return function(s: any, more: { string }?): any
 		end
 		s:Camera(CFrame.lookAt(point(from), point(to)), wide or 60)
 	end
+	-- As a player sees it: the game's own eye (it goes around walls), turned this way. dx, dz = where it looks, pitch in degrees.
+	function w.view(dx: number, dz: number, pitch: number?)
+		local eye = c.kernel:Get("Mount"):Eye()
+		for _ = 1, 40 do
+			eye.yaw, eye.pitch = math.atan2(-dx, -dz), math.rad(pitch or 0)
+			s:Step(1 / 30)
+		end
+	end
 	-- Beside her, as large as she is.
 	function w.beside(side: number, back: number, up: number, wide: number?)
 		local at = w.at()

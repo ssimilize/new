@@ -17,7 +17,7 @@ return function(s)
 	w.look({ -200, 130, 40 }, { -500, 50, -20 }, 64)
 	s:Shot("she seeks")
 	w.walk(0, 0, 3)
-	w.beside(60, 70, 46)
+	w.view(-1, 0.1)
 	s:Shot("beside a tree")
 	w.put(-280, 20)
 	for i = 1, 200 do
@@ -26,6 +26,6 @@ return function(s)
 			break
 		end
 	end
-	w.beside(50, 80, 50)
+	w.view(-1, 0)
 	s:Shot("found on the meadow")
 end
