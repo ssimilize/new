@@ -46,7 +46,7 @@ local function cup(make: any, lies: boolean): any
 	end
 	if lies then
 		for _, shape in { body, solid } do
-			shape:Turn(0, 0, 78):Move(0, 5.6, 0)
+			shape:Turn(0, 0, 78):Move(0, 4, 0)
 		end
 	end
 	return Goo.glaze(make, body, solid, { unit = 12, glow = Goo.TEAL, gloss = 2 })
