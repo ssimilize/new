@@ -4,7 +4,9 @@
 `evening_day2.md`, stars per minute `pay.md`. Commands: `lune run scripts/evening [-- --day 2 | --players 6 | --try <task> | --pay | --release 14]`.
 
 - First evening, red: `race` only, because the caps do not start: `"Caps"` is missing in the committed `content/Release.luau` (told the lead, #2338). With caps it was 23 of 23.
-- Second evening, red: `gate` (2 things speak in the morning, 3 wanted), `wish` (asks for more Big than she has; folk), `cap` and `sunrise` (Caps, as above), `night` (Big.Size: Not just now).
+- Second evening, red: `gate` (2 things speak in the morning, 3 wanted), `wish` (mended by village 2b637ee8), `cap` and `sunrise` (Caps, as above), `night` (the bot stood too far
+  from the thing: mended). Hills hears every chord since 1b51a5d7. All of this waits for a new run: `sh build/head.sh`, then both evenings from committed code.
+- The bot since fe723ab2 gives each kind of place its two minutes once and says why it gave up; not run yet.
 - Longest stretch without anything new: 7:28 to 13:04 on the first evening, 8:47 to 28:04 on the second. The goal is 90 s: far from it.
 - Minute one: from 1.8 to 3.1 s the hero was out of the picture. The eye now goes with her head on the whole first flight and she stretches less. Measured until 2.95 s: he is in
   the frame. The last change (what the eye looks at behind her head) is worked out on paper only. Not run: `story/film_frames`, `Blind`, any picture.
