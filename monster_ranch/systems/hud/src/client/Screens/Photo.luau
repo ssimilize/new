@@ -58,7 +58,6 @@ local function keep(id: any, fn: (boolean) -> ())
 end
 
 return {
-	Modal = false, -- no veil over the world
 	Build = function(ctx)
 		local Hud = ctx:Get("Hud")
 		local Kit, UI = Hud.Kit, ctx.UI
@@ -317,6 +316,8 @@ return {
 					if not one then
 						return nil
 					end
+					local screen = root.AbsoluteSize -- the print has its shape, so nothing is cut off
+					local high = math.floor(math.clamp(300 * screen.Y / math.max(1, screen.X), 120, 226))
 					return Kit.Patch({
 						Name = "Print",
 						Tone = "page",
@@ -325,16 +326,16 @@ return {
 						Rotation = -3,
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						Position = UDim2.fromScale(0.5, 0.46),
-						Size = UDim2.fromOffset(300, 226),
+						Size = UDim2.fromOffset(332, high + 80),
 						ZIndex = 6,
 						Children = {
 							Make("ImageLabel", {
 								Name = "Picture",
 								BackgroundColor3 = Color3.fromRGB(38, 30, 52),
 								Image = one.id or "",
-								ScaleType = Enum.ScaleType.Crop,
+								ScaleType = Enum.ScaleType.Fit,
 								Position = UDim2.fromOffset(16, 16),
-								Size = UDim2.new(1, -32, 0, 146),
+								Size = UDim2.new(1, -32, 0, high),
 								ZIndex = 2,
 								Children = {
 									not one.id
@@ -398,6 +399,7 @@ return {
 
 		return {
 			Root = root,
+			Modal = false, -- no veil over the world
 			Open = function()
 				stop = stop or UI.Mount(root, page)
 			end,

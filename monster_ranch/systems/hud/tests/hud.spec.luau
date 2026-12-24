@@ -250,6 +250,7 @@ return function(t)
 			end)
 			c.kernel.Router:Open("Hud.Photo")
 			c:Advance(1)
+			expect(c.playerGui.Dim:FindFirstChild("Dim", true).Visible).toBe(false) -- the world is the picture: no veil
 			c:Click(find(c.playerGui, "Shutter"))
 			c:Advance(0.05)
 			expect(find(c.playerGui, "Shutter")).toBeNil()

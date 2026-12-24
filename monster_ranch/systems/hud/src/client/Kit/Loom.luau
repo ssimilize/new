@@ -58,6 +58,9 @@ function Loom.get(key: string, paint: any): any
 	local piece = pieces[key]
 	if not piece then
 		piece = { key = key, paint = paint, held = 0, last = 0, bytes = 0, ready = Live.Value(false) }
+		piece.quick = string.find(key, "^word") ~= nil
+			or string.find(key, "^ribbon") ~= nil
+			or string.find(key, "^cross") ~= nil
 		pieces[key] = piece
 		table.insert(queue, piece)
 	end
@@ -100,7 +103,14 @@ function Loom.step()
 	began = os.clock()
 	repeat
 		if not now then
-			now = table.remove(queue, 1)
+			local first = 1
+			for i, piece in queue do -- a word, a cross or an icon does not wait for the cloth of a page
+				if piece.quick then
+					first = i
+					break
+				end
+			end
+			now = table.remove(queue, first)
 			local piece = now
 			if piece and Loom.On and piece.held > 0 then
 				thread = coroutine.create(function()
