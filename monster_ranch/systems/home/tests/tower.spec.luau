@@ -112,7 +112,25 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 			expect(yard.want[slots[2]] ~= nil).toBe(true)
 			local function tip(slot)
-				local up = yard.pieces[slot].At.UpVector
+				local piece, spot = yard.pieces[slot], yard.want[slot]
+				if not piece then
+					local there = {}
+					for name in yard.pieces do
+						table.insert(there, name)
+					end
+					error(
+						string.format(
+							"%s is not drawn: wanted %s, hidden %s, open %s, drawn are %s, she is at %s",
+							slot,
+							tostring(spot ~= nil),
+							tostring(spot and yard:_hidden(spot)),
+							tostring(yard.open),
+							table.concat(there, " "),
+							tostring(yard.at)
+						)
+					)
+				end
+				local up = piece.At.UpVector
 				return math.deg(math.acos(math.clamp(up.Y, -1, 1)))
 			end
 			local most = 0
