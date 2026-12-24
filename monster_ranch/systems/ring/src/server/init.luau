@@ -484,6 +484,13 @@ local function out(fight: any, uid: string)
 	local person = fight.people[uid]
 	fight.people[uid] = nil
 	inside[person.player] = nil
+	if not fight.cup then
+		for index = 2, #person.team do -- whoever has hopped in walks beside her again, as a kitten; its lights are hers
+			if Big:Size(person.team[index].key) > 0 then
+				Big:SetSize(person.player, person.team[index].key, 0)
+			end
+		end
+	end
 	Mount:Give(person.player, "ring")
 end
 
