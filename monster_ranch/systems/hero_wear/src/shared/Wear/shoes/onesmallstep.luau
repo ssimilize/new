@@ -6,6 +6,7 @@
 local Build = script.Parent.Parent.Parent.Build
 local Foot = require(Build.Foot)
 local Lunar = require(Build.Lunar)
+local Small = require(game:GetService("ReplicatedStorage").Systems.HeroHair.Build.Small)
 local V = Vector3.new
 local rad, sin, cos, abs, clamp = math.rad, math.sin, math.cos, math.abs, math.clamp
 
@@ -142,7 +143,8 @@ return {
 				for i, one in { { 40, 0.44, 0.075, 0.02 }, { 205, 0.4, 0.05, 0.14 } } do
 					local a = rad(one[1])
 					put(
-						w.Shape.new():Add(
+						Small.move(
+							w,
 							Lunar.crumb(w, one[3], { seed = i + 5 * side, side = side }),
 							CFrame.new(cx + sin(a) * one[2] * side, 0.5 + one[4], -cos(a) * one[2])
 								* CFrame.Angles(i, 1, i)

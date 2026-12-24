@@ -14,6 +14,7 @@ local Wear = game:GetService("ReplicatedStorage").Systems.HeroWear.Build
 local Egg = require(Wear.Egg)
 local Lay = require(Wear.Lay)
 local Stud = require(Wear.Stud)
+local Small = require(game:GetService("ReplicatedStorage").Systems.HeroHair.Build.Small)
 
 local V = Vector3.new
 local abs, max, min, sin, cos, rad, clamp =
@@ -525,7 +526,7 @@ return {
 				return if z < 0.08 then -0.3 else min(0.016 - abs(x + 0.05), 0.42 - abs(y + 0.12))
 			end, mix(c.main, 0xFFFFFF, 0.45))
 		end
-		put(w.Shape.new():Add(block, BRUSH * CFrame.new(BLOCK, 0, 0)), "block", stick, {
+		put(Small.move(w, block, BRUSH * CFrame.new(BLOCK, 0, 0)), "block", stick, {
 			drawn = function(x: number, y: number, z: number): number
 				return max((HOME * V(x, y, z)).X - BLOCK - 0.05, lower(x, y, z) - 0.56)
 			end,

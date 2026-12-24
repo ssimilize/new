@@ -145,6 +145,7 @@ return {
 			end, mix(green, moss, 0.5))
 			-- Its tip goes down with the berry.
 			local bent = w.Shape.new():Add(leaf, CFrame.identity)
+			bent.rules = leaf.rules -- (they ask across and up, and only the depth is bent)
 			for k = 1, #bent.x do
 				local y = math.max(bent.y[k], 0)
 				bent.z[k] += 0.42 * y * y - 0.05

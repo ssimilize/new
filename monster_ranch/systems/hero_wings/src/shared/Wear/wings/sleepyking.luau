@@ -8,6 +8,7 @@
 local Build = script.Parent.Parent.Parent.Build
 local Sweep = require(Build.Sweep)
 local Tint = require(Build.Tint)
+local Small = require(game:GetService("ReplicatedStorage").Systems.HeroHair.Build.Small)
 
 local V = Vector3.new
 
@@ -454,7 +455,7 @@ return {
 		w.Cut.split(crown, function(_, y)
 			return 0.055 - math.abs(y - 0.06)
 		end, w.Cut.shade(c.metal, 0.5))
-		crown = w.Shape.new():Add(crown, place)
+		crown = Small.move(w, crown, place)
 		local bone = w.Bind.bone(top[4])
 		w:Put(crown, { name = "crown", finish = "gold", bind = bone, line = 0.026, far = true })
 		for n = 0, 4 do

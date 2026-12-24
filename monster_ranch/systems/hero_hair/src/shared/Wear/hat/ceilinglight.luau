@@ -166,7 +166,7 @@ return {
 		end, mix(gold, 0x8A4A10, 0.55))
 		put(
 			"tassel",
-			w.Shape.new():Add(tassel, CFrame.new(top + V(-0.12, -0.82, -0.1))),
+			Small.move(w, tassel, CFrame.new(top + V(-0.12, -0.82, -0.1))),
 			{ tones = false, far = false, bind = act.tassel }
 		)
 	end,

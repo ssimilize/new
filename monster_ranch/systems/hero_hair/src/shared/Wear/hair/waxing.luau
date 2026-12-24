@@ -13,6 +13,7 @@ local Mane = require(Build.Mane)
 local Slick = require(Build.Slick)
 local Tone = require(Build.Tone)
 local Tube = require(Build.Tube)
+local Small = require(Build.Small)
 local rad, sin, cos, clamp, abs, min, max, atan2, pi =
 	math.rad, math.sin, math.cos, math.clamp, math.abs, math.min, math.max, math.atan2, math.pi
 
@@ -230,7 +231,7 @@ return {
 			}
 		do
 			local p = HEAD + on(1) + V(-one[1] - 0.06, one[2], 0.03 * sin(i * 2))
-			w:Put(w.Shape.new():Add(Lunar.crumb(w, one[3], { seed = i, flat = 1 }), CFrame.new(p)), {
+			w:Put(Small.move(w, Lunar.crumb(w, one[3], { seed = i, flat = 1 }), CFrame.new(p)), {
 				name = "dust",
 				bind = w.Hair.pin(chain, 3),
 				home = "neck",

@@ -178,7 +178,7 @@ return {
 			local bind = w.Bind.limb("arm", side, 0.5)
 			local plain = if side > 0 then k.day else k.night
 			local function place(shape: any): any
-				return w.Shape.new():Add(shape, arm)
+				return Small.move(w, shape, arm)
 			end
 			local sleeve = place(w.Loft.make(SLEEVE, {
 				sides = if far then 7 else 14,
@@ -216,7 +216,8 @@ return {
 				for i, one in { { 0.33, -0.66, -0.1, 0.05 }, { 0.36, -0.52, 0.1, 0.034 } } do
 					put(
 						place(
-							w.Shape.new():Add(
+							Small.move(
+								w,
 								Lunar.crumb(w, one[4], { seed = i + 4 * side, side = side }),
 								CFrame.new(one[1] * side, one[2], one[3])
 							)
@@ -266,7 +267,7 @@ return {
 			end
 			local z = -(if y > 2.6 then 0.47 elseif y > 2.3 then 0.51 else 0.46)
 			put(
-				w.Shape.new():Add(button, CFrame.new(0.0, y, z)),
+				Small.move(w, button, CFrame.new(0.0, y, z)),
 				"button",
 				Torso.bind(w),
 				{ finish = "gold", line = 0.022 }
@@ -304,7 +305,8 @@ return {
 				local a = rad(one[1])
 				local x = sin(a) * one[3]
 				put(
-					w.Shape.new():Add(
+					Small.move(
+						w,
 						Lunar.crumb(w, one[4], { seed = i * 3, side = if x > 0 then 1 else -1 }),
 						CFrame.new(x, one[2], -cos(a) * one[3] * 0.9) * CFrame.Angles(i, i * 2, 0)
 					),
