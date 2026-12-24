@@ -52,6 +52,9 @@ function Eye:_take()
 			return self:_camera()
 		end,
 		fov = 46,
+		subject = (self.place.At * CFrame.new(0, 2.3, 0)).Position,
+		size = 5,
+		film = true,
 	})
 end
 

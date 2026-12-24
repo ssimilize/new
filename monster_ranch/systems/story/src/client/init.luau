@@ -25,6 +25,7 @@
 	  Story:Hour() -> 0..24 | nil               the first evening's own time of day, on this screen; nil = the clock of the world
 	  Story:Opening() -> boolean                the film waits under the cover of the start
 	  Story:Film() -> phase, seconds | nil      the first minute is running, and since when it is in this phase
+	  Story:Skip()                              puts the film away, as a finger on "I know this" does; test scenes begin after it
 	  Story:Reel() -> Minute | nil              the film itself, for specs that look at its pictures
 	  Story:Mill() -> mill                      the mill and the washing of Toon (Minute/Mill): their size is mine alone
 	Cues   Minute (phase | false)
@@ -205,6 +206,15 @@ local function broke(why: any)
 	seen("mama")
 end
 
+function Story:Skip()
+	if minute and not minute.told then
+		local fine, why = pcall(minute.Skip, minute)
+		if not fine then
+			broke(why)
+		end
+	end
+end
+
 local function begin()
 	minute = Minute.new(ctx, folder, mill, function()
 		handing = 0.001
@@ -221,10 +231,7 @@ local function begin()
 		hop:Lay(name)
 	end
 	skip = Skip.new(ctx, function()
-		local fine, why = pcall(minute.Skip, minute)
-		if not fine then
-			broke(why)
-		end
+		Story:Skip()
 	end)
 end
 
