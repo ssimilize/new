@@ -319,3 +319,32 @@ Who: somebody new in minutes 10 to 20, somebody at hour 2, at hour 3, at hour 10
 **E. Not now:** the giant who goes to the stars and comes back (parked). The thirtieth way to a friend is *the cloud with two ears* instead (`WAYS.md` 30).
 
 **F. What the simulation asks from now on:** a second measure, *the first time of a kind* (no levels, no counters, no daily rows): one every 45 minutes until hour 12, for all three players; the table of the regular one goes on to hour 12; guests cost their own meetings; one run of 130 days with what is left over at the end.
+
+## 22. Decided after the gates of three lands, the friends, and evenings seven and thirty (23:20Z)
+
+Sources: `previews/reports/gate_{toon,plush,jelly}.md`, `together.md`, `DAY7.md`, `DAY30.md`. Where this section says something else than an earlier one, this one counts.
+
+**A. Together from the first minute**
+
+1. **Friends find each other.** Every Roblox friend on the server stands on the map with her face, where she is now; one tap and I stand beside her. "Come!" reaches her wherever she is, a cheer back means yes. When she arrives, her face shows once.
+2. **The first day is closed for strangers only.** Roblox friends may ask each other for a play fight or a swap from the first minute (changes 21.17), and a friend who stands at the bridge walks into the first fight as a kitten beside mine. The fight stays mine, the friend gets the same stars as elsewhere; a helper never makes a fight harder.
+3. **Two pairs of hands fill one thing.** What a friend pours counts on top of what I pour, the size follows the sum. Each light stays its owner's and flies home at the usual time.
+4. **Whoever is out of a fight still helps:** a slide on a friend's monster lends light into it.
+5. **A guest leaves a light burning** on the gatepost, with her face on it: the owner may use it that evening. Taking back an invitation sets back what the guest moved in the last ten minutes.
+6. **A night asks at the gate** (Home:Open) before it lets anybody in and lets go the moment the gate closes. Only the owner and whom she has invited may shrink something or move somebody else's light.
+
+**B. Size, once more**
+
+7. **The dark hole says what fits it.** The last empty place on the bow around her thumb shows, small, what is nearest: an egg, the book, a lamp of the giant, a sash.
+8. **A nose is the way to the light one lacks.** With one light too few for the hill, the first at the fire stretches its neck when she rides by. Nobody says anything.
+9. **Who stands there counts,** in every game with a weight: friends set down on the cushion of the flower weigh as much as at the zip.
+10. **A house opens the lining of Plush** as far as a kitten needs, a hill opens it wide. The kitten floor of a land is never behind a hill.
+
+**C. Never run out, part two**
+
+11. **Every row of `Firsts` has a place.** 34 of 62 sleepers had none and would never have woken: camps, wonders, clouds, night, dusk say where they are (`Caps:Register`). With all of them the caps last until about day 27, and each new land hangs up its own.
+12. **When nobody sleeps any more, the sunrise dyes** (for the update of day 21, parked until the gates are green). At each sunrise one known place in every open land has a small weather of its own over it until the next one, the same for everybody on the server, chosen from the time alone. Inside its circle that weather's law holds. Whoever wins there has her flag dyed: one stripe for each of the ten weathers. No more stars than ever. 69 places and ten weathers are 690 stripes.
+13. **A light given to somebody for their first hill leaves a picture with two faces** on both walls (as a night does).
+14. **Champions walk only the roads of open lands** (built: `Calendar.champions`).
+15. **The heart "the game only this land has" is never sewn by a race.**
+16. **Two minutes stay two minutes.** The evening bot's longest quiet stretches (4:13 on the first evening, 6:31 on the second) are faults, not a rest; day seven may have five minutes, day thirty nine.
