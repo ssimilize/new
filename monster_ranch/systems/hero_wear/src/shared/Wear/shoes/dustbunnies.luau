@@ -51,6 +51,10 @@ return {
 					end
 					w:Put(shape, own)
 				end
+				-- (No hair of one may lie on the side of the other foot: it would hang between the two as a thread.)
+				local function apart(shape: any): any
+					return Foot.apart(shape, 0.03, if side < 0 then CFrame.Angles(0, math.pi, 0) else nil)
+				end
 				local heap = Fluff.new(w, {
 					{ 0.03, 0.2, 0.3, 0.2, cx, -0.05 },
 					{ 0.06, 0.28, 0.43, 0.3, cx, -0.05 },
@@ -97,13 +101,13 @@ return {
 						return if z > EZ or v > 0 then -0.1 else 0.008 - abs(sqrt(u * u + v * v) - 0.03)
 					end, black)
 					put(
-						heap:Tufts({ every = 4, long = 0.09, colour = lint }),
+						apart(heap:Tufts({ every = 4, long = 0.09, colour = lint })),
 						"tufts",
 						Foot.bind(w, { ankle = 0.52, soft = 0.1, toe = 0.2 }),
 						{ line = 0.02 }
 					)
 				end
-				put(ball, "bunny", Foot.bind(w, { ankle = 0.52, soft = 0.1, toe = 0.2 }))
+				put(apart(ball), "bunny", Foot.bind(w, { ankle = 0.52, soft = 0.1, toe = 0.2 }))
 
 				-- ── Ears ──
 				local root = V(cx, 0.5, -0.3)

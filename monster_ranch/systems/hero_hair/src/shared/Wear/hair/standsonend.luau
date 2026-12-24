@@ -15,7 +15,7 @@ local Shell = require(Build.Shell)
 local Tone = require(Build.Tone)
 local rad, sin, cos, clamp, max = math.rad, math.sin, math.cos, math.clamp, math.max
 
-local OWN = 0xFFD9C2 -- the hair it was drawn in
+local OWN = 0xFFE07A -- the hair it was drawn in
 
 -- Clean over the brow, high before the ears and in the neck: it all went up.
 local LINE = Shell.line({

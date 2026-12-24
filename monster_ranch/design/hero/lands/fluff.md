@@ -12,7 +12,7 @@ A child says "she is a cloud, and there is a washing machine on her back, and it
 | accent, apricot | FF8A66 | pompoms, socks, noses |
 | metal, chrome | C6D2E4 | the ring of the door, the handle of the roller |
 | glow, static | 6FE3FF | sparks, the glass |
-| hair, tip | FFD9C2, C9B4F6 | peach wool, lilac in its shade |
+| hair, tip | FFE07A, C9B4F6 | lemon wool, lilac in its shade (peach was too near to skin: from afar a bare head) |
 | skin | F7CDB2 | |
 | eyes | 8E63E0, 7FF0FF | |
 

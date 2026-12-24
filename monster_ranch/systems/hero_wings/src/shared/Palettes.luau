@@ -632,7 +632,7 @@ return {
 	tumbledry = {
 		colours = {
 			skin = 0xF7CDB2,
-			hair = 0xFFD9C2,
+			hair = 0xFFE07A,
 			tip = 0xC9B4F6,
 			main = 0xFFF1E2,
 			second = 0xBFA8F2,
