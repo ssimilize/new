@@ -280,6 +280,14 @@ export function patchShaders() {
 	swap('fog_fragment', 'float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );', `
 		float fogFactor = fogFar > 0.0 ? saturate((vFogDepth - fogNear) / max(fogFar - fogNear, 0.01)) : 1.0 - exp(min(0.0, (vFogDepth - fogNear) * fogFar));
 		`);
+	// The shine takes its share of the light from above, and the surroundings give it back. A small picture (ViewportFrame) has none:
+	// there it was lost, and what turned away from the camera lost up to a seventh of its colour. In white light it looks as it is painted.
+	swap('lights_physical_pars_fragment', '( 1.0 - singleScattering - multiScattering );', `
+	#ifdef USE_ENVMAP
+		( 1.0 - singleScattering - multiScattering );
+	#else
+		1.0;
+	#endif`);
 	// The sky lights through the lamps below, so the surroundings only make reflections.
 	swap('lights_fragment_maps', /iblIrradiance \+= getIBLIrradiance\( geometryNormal \);/, '');
 }
