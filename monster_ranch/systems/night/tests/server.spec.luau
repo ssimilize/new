@@ -56,6 +56,13 @@ return function(t)
 				},
 			},
 		})
+		-- The harness makes one beat of a second; the night has ten.
+		local beat = h.Advance
+		function h:Advance(seconds)
+			for _ = 1, math.max(1, math.floor(seconds / Config.STEP + 0.5)) do
+				beat(self, Config.STEP)
+			end
+		end
 		local w = { h = h, at = at }
 		local Home = h:System("Home")
 		function w.join()

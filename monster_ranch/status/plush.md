@@ -1,4 +1,4 @@
-# plush (lane dreams, since 24 Dec 2026) - state of 24 Dec, 19:15
+# plush (lane dreams, since 24 Dec 2026) - state of 24 Dec, 19:00
 - Played by the bot on the servers of the whole game: all nine stops (labs/plush/tour), before the changes of tonight; `tour toe zip` runs again.
 - The hands: server spec was 22 of 22 green at 18:25; client spec 3 of 6 red, all three explained and mended: the sling threw only 3 studs high (now 10 to 58, labs/plush/fling),
   the toe lay inside the foot's solid leg (moved out), the eyes were the test's own fault. The proving run stands in the line, so not proven yet.
