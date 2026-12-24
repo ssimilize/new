@@ -254,7 +254,7 @@ end
 
 -- Its whole body in one colour (a rim: the engine draws it over whatever it is made of). who = a fighter or a double.
 function Magic:Tint(who, colour: Color3, see: number, line: Color3?)
-	local model = if who.body then who.body.model else who
+	local model = if typeof(who) == "Instance" then who else who.body.model
 	local one = self.rims[model]
 	if not one then
 		if see > 0.97 and not line then
