@@ -10,3 +10,4 @@
 - Never run: `hers client_won client_wildpages client_wildwords`, the cases for hands; never seen: the shops, the tailors, Chester, the tablet.
 - Next: read the line (`python tools/line.py studio --show`), mend, film of the tailor (`previews/wild/studio_tailor.mp4`), wish to engine (creator, five choices, back on the monster),
   the missing piece seen in the world, show and photo studio in the new look, portraits for others.
+- 2026-12-24T19:56:28Z doing: studio: review wardrobe mended in code, Chester's shop; specs and pictures wait in the line
