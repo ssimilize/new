@@ -42,8 +42,11 @@ local PATIENCE, LONGEST = 1.5, 3 -- so many seconds it waits for hands that are 
 -- The hand that strokes: its face is what one looks at, never the back of a glove. Two fingers, a third as wide as it is.
 local SMALL = 0.62
 local FROM = 62 -- degrees: the hand comes from its own side and a little from below
-local WIDE = 0.46 -- studs from the middle of its face to the outer end of an eye
-local THICK = 0.24 -- half as thick as the two fingers
+local SLANT = math.tan(math.rad(90 - FROM)) -- so much lower do the fingers lie, a stud nearer to her side
+local THICK = 0.24 / math.sin(math.rad(FROM)) -- half as thick as the two fingers, straight up
+local EYES = 0.3 -- studs from the middle of its face to the middle of an eye
+local OUT = 0.16 -- ... and from there to its outer end
+
 -- Her hands by what they do; each is there twice, _l and _r. Real ones (hero) are written in here and nowhere else.
 local HANDS = { cup = "toon/hold_cup", stroke = "toon/hold_touch" }
 local THINGS = { HANDS.cup .. "_l", HANDS.cup .. "_r", HANDS.stroke .. "_l", HANDS.stroke .. "_r" }
@@ -341,19 +344,32 @@ function Lap:_skin(x: number, y: number, side: number): Vector3
 			return seat:PointToObjectSpace(self.put * self.body:Local(name).Position)
 		end
 		local mouth, head, neck = mark("mouth"), mark("head"), mark("neck")
-		local low, high = mouth.Y - 0.08 - THICK, mouth.Y + (head.Y - mouth.Y) * 0.62 + THICK
-		local Y = y + HALF * 0.84
-		-- The fingers lie from their tips outwards: whatever is on that side of the tips counts.
-		if Y > low and Y < high and (x - mouth.X) * side < WIDE then
-			local out = WIDE - (x - mouth.X) * side
-			if Y - low <= out and Y - low <= high - Y then
-				y -= Y - low
-			elseif high - Y < out then
-				y += high - Y
+		-- The fingers lie from their tips outwards and down: its mouth and both eyes, as far as they are on that side of the tips, stay
+		-- free along the whole line. Over them, under them or beside them, whichever is nearest.
+		local Y, brow = y + HALF * 0.84, head.Y - mouth.Y
+		local over, under, out, hit = 0, 0, 0, false
+		for eye = -1, 1 do
+			local half = if eye == 0 then 0.08 else 0.22 * brow
+			local ahead = (mouth.X + eye * EYES - x) * side + OUT
+			if ahead > 0 then
+				local at = Y
+					- SLANT * max(0, ahead - OUT)
+					- (if eye == 0 then mouth.Y else mouth.Y + 0.4 * brow)
+				local need = THICK + half
+				hit = hit or abs(at) < need
+				over, under, out = max(over, need - at), max(under, need + at), max(out, ahead)
+			end
+		end
+		if hit then
+			if under <= out and under <= over then
+				y -= under
+			elseif over < out then
+				y += over
 			else
 				x += side * out
 			end
 		end
+
 		-- The belly lies behind the chin, and everything goes back towards the sides.
 		local up = clamp((y + HALF * 0.84 - neck.Y) / max(0.2, mouth.Y - neck.Y), 0, 1)
 		z = (neck.Z + 0.24) * (1 - up) + (mouth.Z - 0.02) * up

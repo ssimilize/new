@@ -342,8 +342,9 @@ return function(t)
 						local at = lap:_skin(x, y, side)
 						local Y = at.Y - (lap.MIDDLE.Y - 3.42)
 						for _, face in { { 0, mouth.Y }, { -0.3, eyes }, { 0.3, eyes } } do
-							-- They reach from their tips to her side, 0.2 studs up and down.
-							local over = math.abs(Y - face[2]) < 0.2 and (at.X - mouth.X - face[1]) * side < 0
+							-- They reach from their tips to her side, sinking by half a stud a stud, 0.2 studs up and down.
+							local ahead = (mouth.X + face[1] - at.X) * side
+							local over = ahead > 0 and math.abs(Y - 0.53 * ahead - face[2]) < 0.2
 							expect(over).toBe(false)
 						end
 					end
