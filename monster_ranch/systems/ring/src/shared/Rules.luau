@@ -21,8 +21,9 @@
 	A side: team, act = index of the one in the ring (0 = nobody yet: the next answer names one, with any body), last = its
 	body (-1 = none yet), most = the largest size its lights allow, need = stars until one rests. shrinks = a wild one: it does
 	not rest but becomes one body smaller, and its lights fly to the others; stars left over count for the next body. Shrunk to a
-	kitten it needs one star less. single = the first one of the team that rests ends it (against a wild one that is no hill).
+	kitten one star is enough, however many it was before. single = the first one of the team that rests ends it (against a wild one that is no hill).
 	Everybody of `sides` meets the foe alone: two right answers are two stars. A duel is one side against the other's as foe.
+	In the wild a power is ready after two beats (load), and a hit made with it counts one star more on whoever shrinks.
 
 	A result: { beat, foe = body, sides = { [id] = { body, won = 1 | -1, tie, stars = mine now, gain, power?, spared? } },
 	            lost = stars the foe got, power? = the foe's, shaken = how many bodies smaller, rests = { [id] = index }, over = nil | "us" | "foe" | "both" }
@@ -63,6 +64,7 @@ export type Side = {
 	trap: number, -- the body of its echo, -1 = none
 	spill: boolean, -- a comet had a star left over: it falls on the next one that comes in
 	kept: boolean, -- its last star never falls: the very first fight
+	load: number, -- beats until a power of this team is ready
 }
 -- owner = whose fight it is: when hers are all out it is over, whoever of her helpers still stands
 export type Fight = { sides: { [string]: Side }, foe: Side, beat: number, over: string?, owner: string? }
@@ -80,6 +82,7 @@ local Rules = {
 	SHAKE = 2, -- of a wild one, until it shrinks
 	OLD = 3, -- of an old hill
 	CHARGE = 3, -- beats until a power is ready
+	WILD = 2, -- ... of somebody who has met a wild one
 	HOPS = 2, -- swaps in a fight that one makes of one's own will
 	ALL = ALL,
 	clash = Big.clash,
@@ -117,6 +120,7 @@ function Rules.side(team: { any }, options: any?): Side
 		trap = -1,
 		spill = false,
 		kept = o.kept == true,
+		load = o.load or Rules.CHARGE,
 	}
 end
 
@@ -192,7 +196,7 @@ function Rules.ready(side: Side, index: number?): (boolean, { number })
 	local who = index or Rules.next(side)
 	local monster = side.team[who]
 	local row = monster and power(monster)
-	if not row or monster.uses < 1 or monster.charge < Rules.CHARGE then
+	if not row or monster.uses < 1 or monster.charge < side.load then
 		return false, {}
 	elseif row.stood and who ~= side.act then
 		return false, {}
@@ -450,6 +454,9 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		local up, down = if pair.won > 0 then me else foe, if pair.won > 0 then foe else me
 		local upTrick, downTrick = if pair.won > 0 then mine else its, if pair.won > 0 then its else mine
 		local n = if upTrick.heavy then 2 else 1
+		if down.side.shrinks and upTrick ~= NONE then
+			n += 1 -- a wild one feels it: a power that wins nothing is no power (NUMBERS.md 19.7)
+		end
 		if downTrick.shield or pair.even then
 			n = 0
 		end
@@ -548,7 +555,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		end
 		side.act, side.last = one.index, one.body
 		if not one.trick then
-			monster.charge = min(Rules.CHARGE, monster.charge + 1)
+			monster.charge = min(side.load, monster.charge + 1)
 		end
 		if monster.stars < side.need then
 			return
@@ -564,7 +571,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 			end
 			side.last = min(side.last, side.most)
 			if side.most == 0 then
-				side.need = max(1, side.need - 1)
+				side.need = 1
 			end
 			monster.stars = min(monster.stars, side.need - 1) -- its last body always gets a beat of its own
 			side.mask, side.small, side.stuck = ALL, 0, 0

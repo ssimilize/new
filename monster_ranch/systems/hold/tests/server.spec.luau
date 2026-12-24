@@ -249,6 +249,19 @@ return function(t)
 			expect(friends(w, p, "inklet")).toBe(1)
 		end)
 
+		it("nobody is held when the ranch is full, and she is told so", function()
+			local w = world()
+			local p = w.h:Join()
+			lacks(w, p, "budling", 2)
+			w.Friends.Full = function()
+				return true
+			end
+			win(w, { p }, "w_1", { line = "budling", size = 2 })
+			expect(w.Hold:Now(p)).toBeNil()
+			expect(w.busy[p]).toBeNil()
+			expect(w.h:LastEvent(p, "Kernel.Notify").payload.text).toBe("Your ranch is full of friends.")
+		end)
+
 		it("four hold the same one, each for himself, and it is there until the last has let go", function()
 			local w = world()
 			local a, b = w.h:Join(), w.h:Join()

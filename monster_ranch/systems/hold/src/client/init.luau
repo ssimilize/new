@@ -20,6 +20,8 @@ local Touch = require(ReplicatedStorage.Systems.Hold.Touch)
 local Choice = require(script.Choice)
 local Lap = require(script.Lap)
 
+local DEEP = -60 -- so far down she stands in a hollow under a Hill
+
 local Hold = {
 	Name = "Hold",
 	Dependencies = { "Big" },
@@ -29,7 +31,8 @@ local Hold = {
 local ctx: any
 local now: any = nil -- the row
 local lap: any, choice: any = nil, nil
-local held: any = nil -- the input that is my finger
+local held: any = nil -- the finger on the glass that is mine
+local unglass: (() -> ())? = nil -- closes it
 local finger = { down = false, x = 0, y = 0 }
 local stick = { x = 0, y = 0, on = false } -- from a pad or keys, on its body
 local over: number? = nil -- seconds until the picture closes
@@ -47,42 +50,58 @@ end
 
 -- ─── The finger ──────────────────────────────────────────────────────────────────────
 
-local function at(input: any): (number, number)
+local function at(one: any): (number, number)
 	local inset = GuiService:GetGuiInset()
-	return input.Position.X + inset.X, input.Position.Y + inset.Y
+	return one.At.X + inset.X, one.At.Y + inset.Y
 end
 
-local function down(input: any, taken: boolean)
-	if not lap or lap.phase ~= "play" then
-		return
-	end
-	local kind = input.UserInputType
+local function down(input: any)
 	if
-		(kind == Enum.UserInputType.Touch or kind == Enum.UserInputType.MouseButton1)
-		and not taken
-		and not held
+		lap
+		and lap.phase == "play"
+		and (input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA)
 	then
-		held = input
-		finger.down = true
-		finger.x, finger.y = at(input)
-	elseif input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA then
 		stick.on = true
 	end
 end
 
 local function moved(input: any)
-	local mouse = held and held.UserInputType == Enum.UserInputType.MouseButton1
-	if held and (input == held or mouse and input.UserInputType == Enum.UserInputType.MouseMovement) then
-		finger.x, finger.y = at(input)
-	elseif input.KeyCode == Enum.KeyCode.Thumbstick1 then
+	if input.KeyCode == Enum.KeyCode.Thumbstick1 then
 		stick.px, stick.py = input.Position.X, input.Position.Y
 	end
 end
 
+-- While it is played the whole screen is one glass over everything: also where the stick of the game would be.
+local function glass(on: boolean)
+	if on == (unglass ~= nil) then
+		return
+	elseif unglass then
+		unglass()
+		unglass, held, finger.down = nil, nil, false
+		return
+	end
+	unglass = ctx.UI.Glass({
+		Down = function(one)
+			if not held then
+				held, finger.down = one, true
+				finger.x, finger.y = at(one)
+			end
+		end,
+		Move = function(one)
+			if one == held then
+				finger.x, finger.y = at(one)
+			end
+		end,
+		Up = function(one)
+			if one == held then
+				held, finger.down = nil, false
+			end
+		end,
+	})
+end
+
 local function up(input: any)
-	if input == held then
-		held, finger.down = nil, false
-	elseif input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA then
+	if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA then
 		stick.on = false
 	end
 end
@@ -135,10 +154,17 @@ local function place(): any
 			look = way
 		end
 	end
-	return { x = here.X, z = here.Z, yaw = math.atan2(-look.X, -look.Z), there = there and there.Position }
+	return {
+		x = here.X,
+		z = here.Z,
+		y = if here.Y < DEEP then here.Y else nil, -- the land's own height is that of the Hill above
+		yaw = math.atan2(-look.X, -look.Z),
+		there = there and there.Position,
+	}
 end
 
 local function close(joined: any)
+	glass(false)
 	lap:Destroy(0.5)
 	leaving = lap.room
 	choice:Destroy()
@@ -302,6 +328,7 @@ local function step(dt: number)
 	if body then
 		body:Place(CFrame.new(0, -9000, 0))
 	end
+	glass(lap.phase == "play" and not over)
 	lap:Step(dt * ctx.Stage.Time(), if finger.down then finger else other(dt))
 	choice:Step(dt)
 	if lap.phase == "play" then

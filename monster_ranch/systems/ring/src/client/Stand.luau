@@ -37,15 +37,16 @@ function Stand.pick(land: any, x: number, z: number, size: number?): (number, nu
 		-- The foe's place in the picture is where it stands now.
 		local hx, hz = turned(yaw, 0.2 * deep * 0.92, -deep)
 		local ox, oz = x - hx, z - hz
-		local base = land:Height(ox, oz)
+		local base = Room.floor(land, ox, oz)
 		local worst, sum = 0, 0
 		for row = 0, 3 do
 			local away = Places.deep(row)
 			for _, across in { -0.6, 0, 0.4 } do
 				local px, pz = turned(yaw, across * away, -away)
-				local h = land:Height(ox + px, oz + pz)
+				local h = Room.floor(land, ox + px, oz + pz)
+				local wet = land:Height(ox + px, oz + pz) < 0
 				-- A step counts by how much of the picture it is.
-				local off = abs(h - base) / away + (if h < 0 then 1 else 0)
+				local off = abs(h - base) / away + (if wet then 1 else 0)
 				worst, sum = max(worst, off), sum + off
 			end
 		end
@@ -122,7 +123,7 @@ function Stand.new(ctx, options)
 end
 
 function Stand:_height(x: number, z: number): number
-	return if self.land and self.land.Height then self.land:Height(x, z) else 0
+	return Room.floor(self.land, x, z)
 end
 
 function Stand:World(point: Vector3): Vector3

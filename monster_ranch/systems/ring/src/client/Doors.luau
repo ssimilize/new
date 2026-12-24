@@ -96,7 +96,7 @@ function Doors:Fights(fights: any, uid: string)
 		for _ in row.sides do
 			n += 1
 		end
-		if row.kind == "wild" and not row.over and not busy and n < self.Config.MOST then
+		if row.kind == "wild" and not row.over and not row.endless and not busy and n < self.Config.MOST then
 			seen["ring_" .. id] = true
 			if not self.open["ring_" .. id] then
 				self:_set("ring_" .. id, {

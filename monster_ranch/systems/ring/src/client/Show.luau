@@ -54,6 +54,14 @@ local function has(bits: number, size: number): boolean
 	return math.floor((bits or 0) / 2 ^ size) % 2 == 1
 end
 
+-- What a word needs on its way beyond what the server waits for it.
+local function farOff(player: any): number
+	local ok, ping = pcall(function()
+		return player:GetNetworkPing()
+	end)
+	return if ok and type(ping) == "number" then math.clamp(ping - 0.12, 0, 0.2) else 0
+end
+
 function Show.new(ctx, uid: string, row)
 	local land = ctx:Get("Land")
 	local folder = Instance.new("Folder")
@@ -83,6 +91,8 @@ function Show.new(ctx, uid: string, row)
 		lights = Big.cost(row.foe.max),
 		foeAct = row.foe.act or 1,
 		missed = 0, -- beats in a row in which I said nothing
+		far = farOff(ctx.Player), -- on a slow line my last word has to leave a little earlier
+		dressed = 0, -- the beat for which whoever stands there has been looked up
 		over = nil :: string?,
 		phase = "wait", -- wait, run, show, over
 		t = -9,
@@ -260,6 +270,9 @@ function Show:Row(row)
 			}
 		end
 	end
+	if row.beat == self.beat and self.phase == "wait" and self.dressed ~= row.beat then
+		self:_dress() -- the row of this beat has come after the clash was seen to its end
+	end
 	self:_tell()
 end
 
@@ -388,7 +401,7 @@ function Show:Team(): any
 end
 
 function Show:_open(): boolean
-	return self.phase == "wait" and self.t < -Config.CLOSE and self.plans[self.beat] ~= nil
+	return self.phase == "wait" and self.t < -Config.CLOSE - self.far and self.plans[self.beat] ~= nil
 end
 
 -- Her power goes with this beat; from now on the ladder asks for the bodies that go with it. Pressed again: it does not.
@@ -887,6 +900,7 @@ end
 -- Whoever stands there now by the word of the server: after a rest, a swap, a lasso.
 function Show:_dress()
 	local row = self.row
+	self.dressed = row.beat
 	if row.foe.act and row.foe.act ~= self.foeAct and row.foe.act > 0 then
 		self:_dressFoe(row.foe.act)
 		self:_popFoe(0) -- in it hops
@@ -951,6 +965,14 @@ function Show:_next()
 	self.magic:Beat()
 	self.nose:End()
 	self.noses[self.beat - 1] = nil
+	-- What the server has taken for my answer is what I am, also when my last tap has come too late.
+	local event = self.clashes[self.beat - 1]
+	for uid, person in self.people do
+		local side = event and event.sides[uid]
+		if side and side.body ~= person.size and not event.rests[uid] then
+			self:_pop(person, side.body)
+		end
+	end
 	if self.row.beat == self.beat then
 		self:_dress()
 	end

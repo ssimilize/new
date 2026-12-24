@@ -2,7 +2,7 @@
 	Bar: what the glass shows of a fight beside the ladder: her power (the button of `powers`, lent), and the two of her team
 	who wait, and the way out. No numbers, no words, no bar of health: stars are round the heads.
 
-		Bar.new(ctx, show, { Power = fn(), Swap = fn(index), Leave = fn() }) -> bar      bar:Refresh()      bar:Destroy()
+		Bar.new(ctx, show, { Power = fn(), Swap = fn(index), Leave = fn() }) -> bar      bar:Refresh()      bar:Pull(seconds)      bar:Destroy()
 		bar.live = { line, size, free, states = { 4 }, hint }        Live, for the ladder of `big`
 ]]
 
@@ -22,6 +22,7 @@ function Bar.new(ctx, show, does)
 		does = does,
 		power = Live.Value(nil :: string?),
 		fill = Live.Value(0),
+		pull = Live.Value(0), -- how far the ribbon is pulled down
 		bench = {}, -- [n] = Live { index, line, stars, may }
 		live = {
 			line = Live.Value("staticat"),
@@ -70,7 +71,7 @@ function Bar.new(ctx, show, does)
 		table.insert(
 			self.backs,
 			Hud:Put("wake", function()
-				return Hud.Kit.Ribbon({ Do = does.Leave })
+				return Hud.Kit.Ribbon({ Do = does.Leave, Pull = self.pull })
 			end)
 		)
 	end
@@ -168,9 +169,8 @@ function Bar:Refresh()
 	end
 	live.hint(show:Hint())
 	self.power(lead and lead.power or nil)
-	self.fill(
-		if show:CanPower() then 1 else math.min(0.99, (lead and lead.charge or side.charge) / Rules.CHARGE)
-	)
+	local load = if show.row.kind == "wild" then Rules.WILD else Rules.CHARGE
+	self.fill(if show:CanPower() then 1 else math.min(0.99, (lead and lead.charge or side.charge) / load))
 	local n = 0
 	for index, monster in side.team do
 		if index ~= now and n < 2 then
@@ -187,7 +187,21 @@ function Bar:Refresh()
 	end
 end
 
+-- Once is not enough to leave a fight on a pad: the ribbon hangs down for so long and asks for the second time.
+function Bar:Pull(seconds: number)
+	self.pulls = (self.pulls or 0) + 1
+	local mine = self.pulls
+	self.pull(1)
+	self.ctx.Stage.Sound:Play("size.no", { volume = 0.5 })
+	task.delay(seconds, function()
+		if self.pulls == mine then
+			self.pull(0)
+		end
+	end)
+end
+
 function Bar:Destroy()
+	self.pulls = -1
 	for _, link in self.links do
 		link:Disconnect()
 	end

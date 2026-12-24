@@ -23,6 +23,15 @@ Room.__index = Room
 local whose: { [string]: any } = {} -- [key of a thing] = the room it has made
 local rooms = 0
 
+-- The ground, or the water over it: swimmers are met on the water.
+function Room.floor(land: any, x: number, z: number): number
+	if not (land and land.Height) then
+		return 0
+	end
+	local ground = land:Height(x, z)
+	return if land.Water then math.max(ground, land:Water(x, z)) else ground
+end
+
 function Room.new(land: any, base: CFrame): any
 	return setmetatable({
 		land = if land and land.Things then land else nil,

@@ -59,8 +59,8 @@ function Lap.Soon(ctx): boolean
 end
 
 function Lap.new(ctx, now, at)
-	local land = ctx:Get("Land")
-	local y = if land and land.Height then land:Height(at.x, at.z) else 0
+	local land = if at.y then nil else ctx:Get("Land") -- in a hollow under a Hill there is no land, only its floor
+	local y = at.y or Room.floor(land, at.x, at.z)
 	local self = setmetatable({
 		ctx = ctx,
 		now = now,
@@ -635,8 +635,7 @@ function Lap:_leave(dt: number)
 end
 
 function Lap:_ground(at: Vector3): Vector3
-	local y = if self.land and self.land.Height then self.land:Height(at.X, at.Z) else 0
-	return V(at.X, y, at.Z)
+	return V(at.X, if self.land then Room.floor(self.land, at.X, at.Z) else self.base.Y, at.Z)
 end
 
 function Lap:Destroy(seconds: number?)

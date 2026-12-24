@@ -40,6 +40,7 @@ local Bout = require(script.Bout)
 local Brains = require(ReplicatedStorage.Systems.Ring.Brains)
 local Config = require(ReplicatedStorage.Systems.Ring.Config)
 local Rules = require(ReplicatedStorage.Systems.Ring.Rules)
+local TableUtil = require(ReplicatedStorage.Packages.TableUtil)
 
 local Ring = {
 	Name = "Ring",
@@ -56,6 +57,7 @@ local Ring = {
 local ctx, Big, Mount, Friends, Wild, Bag
 local fights: { [string]: any } = {} -- [id] = { bout, foe, x, z, people = { [uid] = { player, ids, keys, shown } }, first }
 local inside: { [any]: any } = {} -- [player] = fight
+local asked: { [string]: number } = {} -- ["u1u2"] = until when u1 may not ask u2 again
 local count = 0
 local ORDER = {} -- land ids in the order in which they open: the later, the quicker and the cleverer are its wild ones
 for _, list in { Lands.FIRST, Lands.NEXT } do
@@ -78,6 +80,30 @@ local function set(bodies: { number }): number
 	return bits
 end
 
+-- Only what is new since the last time goes out to everybody on the server: ten fights somewhere else cost her phone nothing.
+local function differ(row: any, was: any, ...: any)
+	for key, value in row do
+		if type(value) == "table" and type(was[key]) == "table" then
+			local path = table.pack(...)
+			table.insert(path, key)
+			differ(value, was[key], table.unpack(path))
+		elseif not TableUtil.equal(value, was[key]) then
+			was[key] = TableUtil.deepCopy(value)
+			local path = table.pack(...)
+			table.insert(path, key)
+			ctx:DirtyGlobal("fights", table.unpack(path))
+		end
+	end
+	for key in table.clone(was) do
+		if row[key] == nil then
+			was[key] = nil
+			local path = table.pack(...)
+			table.insert(path, key)
+			ctx:DirtyGlobal("fights", table.unpack(path))
+		end
+	end
+end
+
 local function show(fight: any)
 	local bout = fight.bout
 	local row = ctx:Global().fights[bout.id]
@@ -85,6 +111,7 @@ local function show(fight: any)
 		return
 	end
 	row.beat, row.at, row.ends = bout.beat, bout.at, bout.ends
+	row.patient = bout.patient or bout.endless -- with a second player nobody waits any more
 	row.over = if bout.phase ~= "over"
 		then false
 		elseif bout.draw then "draw"
@@ -151,7 +178,12 @@ local function show(fight: any)
 			end
 		end
 	end
-	ctx:DirtyGlobal("fights", bout.id)
+	if fight.told then
+		differ(row, fight.told, bout.id)
+	else
+		fight.told = TableUtil.deepCopy(row)
+		ctx:DirtyGlobal("fights", bout.id)
+	end
 end
 
 -- ─── Who fights ──────────────────────────────────────────────────────────────────────
@@ -212,6 +244,7 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 		act = 1,
 		single = fight.single,
 		kept = fight.first,
+		load = if fight.bout.kind == "wild" then Rules.WILD else nil,
 	})
 	if fight.first then
 		side.mask = 1 -- on the bridge only the kitten is lit in the first beat
@@ -221,7 +254,7 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 	end
 	-- How it would love to be beaten: whoever cannot be that big yet sees the heart on the largest body she can be.
 	local love = if fight.loves then math.min(fight.loves, Rules.limit(side, 1)) else false
-	fight.people[uid] = { player = player, team = list, uid = uid, love = love, hearts = 0 }
+	fight.people[uid] = { player = player, team = list, uid = uid, love = love, hearts = 0, hopped = {} }
 	fight.bout:Add(uid, side, if cup then 0 else Big:Size(list[1].key))
 	inside[player] = fight
 	local save = ctx:Section(player)
@@ -302,6 +335,7 @@ function hooks.size(bout, uid: string, index: number, size: number): (boolean, s
 	end
 	local person = fight.people[uid]
 	local player, key = person.player, person.team[index].key
+	person.hopped[index] = true
 	for n, other in person.team do
 		if n ~= index and Big:Size(other.key) > 0 and bout.members[uid].side.act == n then
 			Big:SetSize(player, other.key, 0)
@@ -375,10 +409,20 @@ function hooks.beat(bout, result, answers)
 		for index, player in players do
 			had[index] = Big:Free(player)
 		end
-		lights = Big:Shake(players, fight.foe.key)
+		-- On the bridge the next beat waits without end, so these must not fly home meanwhile; `out` sees to them.
+		lights = Big:Shake(players, fight.foe.key, if fight.first then Config.HOURS else nil)
 		for index, uid in names do -- each of them, for whoever holds it afterwards
 			local person = fight.people[uid]
 			person.got = (person.got or 0) + Big:Free(players[index]) - had[index]
+		end
+	end
+	-- Whoever sits down lets go of its lights: the next one of hers may need them.
+	if not result.over and not fight.cup then
+		for uid, index in result.rests do
+			local person = fight.people[uid]
+			if person and Big:Size(person.team[index].key) > 0 then
+				Big:SetSize(person.player, person.team[index].key, 0)
+			end
 		end
 	end
 	-- First times. Whoever hits while a friend is hit has saved the friend.
@@ -488,10 +532,18 @@ local function out(fight: any, uid: string)
 	inside[person.player] = nil
 	if not fight.cup then
 		for index = 2, #person.team do -- whoever has hopped in walks beside her again, as a kitten; its lights are hers
-			if Big:Size(person.team[index].key) > 0 then
+			if person.hopped[index] and Big:Size(person.team[index].key) > 0 then
 				Big:SetSize(person.player, person.team[index].key, 0)
 			end
 		end
+	end
+	if fight.first then -- hold gives them back when it is won; if that does not come about, they go home like all others
+		local player, key = person.player, fight.foe.key
+		ctx:After(Config.LOAN, function()
+			if ctx:PlayerByUserId(player.UserId) == player then
+				Big:GiveBack(player, key)
+			end
+		end)
 	end
 	Mount:Give(person.player, "ring")
 end
@@ -879,8 +931,11 @@ function Ring.Init(context)
 		for _ in fight and fight.people or {} do
 			inThere += 1
 		end
+		local it = fight and fight.held and Wild:Get(fight.foe.key)
 		if not fight or fight.bout.phase ~= "open" or fight.bout.kind ~= "wild" then
 			ctx:Fail("This fight is over.")
+		elseif fight.first or it and it.only and it.only ~= player.UserId then
+			ctx:Fail("Not just now.") -- her first friend of all: that is between those two
 		elseif inThere >= Config.MOST then
 			ctx:Fail("Four against one is enough.")
 		elseif not Mount:Near(player, fight.x, fight.z, Config.REACH * 2) then
@@ -910,9 +965,13 @@ function Ring.Init(context)
 			return
 		end
 		local to = uidOf(friend)
+		local pair = uid .. to
 		if asks[to] then
 			ctx:Fail("Somebody is asking already.")
+		elseif (asked[pair] or 0) > ctx:Now() then
+			ctx:Fail("Not just now.") -- she has let it pass; the one place for a question is not mine alone
 		end
+		asked[pair] = ctx:Now() + Config.AGAIN
 		local ask = { user = player.UserId, cup = args.cup, till = ctx:Now() + Config.ASK }
 		asks[to] = ask
 		ctx:DirtyGlobal("asks", to)
@@ -932,19 +991,27 @@ function Ring.Init(context)
 		local friend = ctx:PlayerByUserId(args.user)
 		ctx:Global().asks[uid] = nil
 		ctx:DirtyGlobal("asks", uid)
-		check(friend ~= nil, "She has gone.")
+		check(friend ~= nil, "Your friend has gone.")
+		asked[uidOf(friend) .. uid] = nil
 		local id, why = Ring:Duel(friend, player, ask.cup)
 		check(id ~= nil, why)
 		return { fight = id }
 	end)
 	ctx.Net:Handle("Flee", function(player, args)
-		mine(player, args.fight)
-		leave(player)
+		-- The last clash is decided before anybody has seen it: whoever leaves then has won all the same.
+		if mine(player, args.fight).bout.phase ~= "over" then
+			leave(player)
+		end
 	end)
 end
 
 function Ring.PlayerRemoving(player)
 	leave(player, true)
+	for pair in asked do
+		if string.find(pair, uidOf(player), 1, true) then
+			asked[pair] = nil
+		end
+	end
 	local asks = ctx:Global().asks
 	for uid, ask in asks do
 		if ask.user == player.UserId or uid == uidOf(player) then

@@ -35,12 +35,17 @@ local Config = {
 	SHOW = 1.7, -- somebody becomes smaller or sits down: the next beat waits for it
 	REST = 2, -- one of a team sits down and the next one hops in
 	OVER = 1.4, -- the last star turns round its head, then the fight is gone
+	FILM = 0.8, -- ... and so much later when the film has run back
 	MOST = 4, -- players against one
 	REACH = 46, -- studs from the wild one's skin to the player
 	SILENT = 4, -- beats in a row without an answer: she has gone
 	ASLEEP = 3, -- beats in a row in which nobody at all has answered: both laugh, nobody has won
+	TWICE = 2.5, -- seconds in which B has to be pressed again to leave
 	LONGEST = 30, -- beats: the same
 	ASK = 25, -- seconds a friend has to say yes to a fight
+	AGAIN = 60, -- until I may ask the same one once more
+	LOAN = 90, -- seconds the lights of a wild one stay with her
+	HOURS = 3600, -- ... in the very first fight, which waits for her without end
 	-- The first win over a wild one each day, by the size it began with.
 	STARS = { 15, 30, 50, 90 },
 	STUFF = 2,

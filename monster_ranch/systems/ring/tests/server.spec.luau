@@ -348,6 +348,29 @@ return function(t)
 			challenge(m, p, key)
 		end)
 
+		it("she leaves while the last clash is still on its way to her: she has won", function()
+			local m = Meadow.new()
+			local p = m:Join(nil, 3)
+			local id, said = challenge(m, p, m:Wild({ size = 2 })), 0
+			for _ = 1, 900 do
+				local row = m:Row(p)
+
+				if row.over then
+					break
+				end
+				if row.foe.turn == row.beat and row.beat > said then
+					said = row.beat
+					m.h:Call(p, "Ring.Answer", { fight = id, beat = row.beat, size = m:Right(p) })
+				end
+				m.h:Advance(0.05)
+			end
+			m.h:Call(p, "Ring.Flee", { fight = id })
+			m.h:Advance(3)
+			expect(m.log[#m.log].detail.won).toBe(true)
+			expect(m.log[#m.log].detail.first).toBe(true)
+			expect(m:Row(p)).toBeNil()
+		end)
+
 		it("her line breaks in the middle", function()
 			local m = Meadow.new()
 			local p = m:Join(nil, 3)
@@ -474,6 +497,42 @@ return function(t)
 			expect(m.busy[list[5]]).toBeNil()
 		end)
 
+		it("a house that sits down lets go of its lights for the next one", function()
+			local m = Meadow.new()
+			local p = m:Join({ { stuff = "clay" }, { line = "budling" }, { line = "inklet" } }, 3)
+			m.Ring:Start({ p }, {
+				key = "rival",
+				line = "budling",
+				stuff = "ink",
+				size = 3,
+				kind = "rival",
+				brain = "giantkitten",
+			})
+			local uid = "u" .. p.UserId
+			local function key(n: number): string
+				return "m_" .. p.UserId .. "_" .. n
+			end
+			for _ = 1, 60 do
+				local row = m:Seen(p)
+				if row.sides[uid].team[1].stars >= 3 then
+					break
+				end
+				local side, wrong = row.sides[uid], m:Wrong(p)
+				-- as a house, whenever that is not right
+				local house = math.floor(side.may / 4) % 2 == 1 and row.foe.body ~= 1
+				m.h:Invoke(
+					p,
+					"Ring.Answer",
+					{ fight = row.id, beat = row.beat, size = if house then 2 else wrong }
+				)
+				m:Next(p)
+			end
+			local row = m:Seen(p)
+			expect(row.sides[uid].team[1].stars).toBe(3)
+			expect(m.Big:Size(key(1))).toBe(0)
+			expect(row.sides[uid].most).toBe(2)
+		end)
+
 		it("another one of her team hops in, as a kitten", function()
 			local m = Meadow.new()
 			local p = m:Join({ {}, { line = "budling" } }, 3)
@@ -538,15 +597,44 @@ return function(t)
 				return events(m, p)[#events(m, p)].payload.sides[uid]
 			end
 			expect(m:Seen(p).sides[uid].team[2].can).toBe(0) -- no light yet
-			for _ = 1, 3 do
+			for _ = 1, 2 do
 				beat()
 			end
 			beat("m2")
 			local row = m:Seen(p)
-			expect(row.sides[uid].team[1].charge).toBe(3) -- they stay lit on the bench
+			expect(row.sides[uid].team[1].charge).toBe(2) -- they stay lit on the bench
 			expect(row.sides[uid].team[1].can).toBe(1) -- as a kitten
 			expect(beat("m1", true).power).toBe("bolt")
 			expect(m:Seen(p).sides[uid].team[2].may).toBe(false) -- two hops, no more
+		end)
+	end)
+
+	describe("What goes out to everybody", function()
+		it("is only what is new, and it adds up to the whole", function()
+			local m = Meadow.new()
+			local p, q = m:Join({ {}, { line = "budling" } }, 3), m:Join(nil, 3)
+			local id = challenge(m, p, m:Wild({ size = 3 }))
+			local state = m.h.kernel.State
+			local paths, dirty = {}, state.DirtyGlobal
+			function state.DirtyGlobal(self, parts)
+				if parts[1] == "Ring" then
+					table.insert(paths, table.concat(parts, "."))
+				end
+				return dirty(self, parts)
+			end
+			for n = 1, 6 do
+				local row = m:Seen(p)
+				m.h:Invoke(p, "Ring.Answer", { fight = id, beat = row.beat, size = m:Right(p) })
+				if n == 3 then
+					m.h:Call(q, "Ring.Join", { fight = id })
+				end
+				m:Next(p)
+			end
+			for _, path in paths do
+				expect(path ~= "Ring.fights." .. id).toBe(true)
+			end
+			m.h:Advance(0.5)
+			expect(m.h:Client(q).global.Ring.fights[id]).toEqual(m.h.kernel.State._global.Ring.fights[id])
 		end)
 	end)
 
@@ -632,6 +720,32 @@ return function(t)
 			end
 			expect(m.log[#m.log].detail.won).toBe(true)
 			expect(m.log[#m.log].detail.own).toBe(true)
+		end)
+
+		it("nobody else walks into it, and its lights wait as long as she does", function()
+			local m = Meadow.new()
+			local p, q = m:Join(nil, 1), m:Join(nil, 3)
+			local key = m:Wild({ size = 2, only = p.UserId })
+			local id = m.Ring:Start(
+				{ p },
+				{ key = key, line = "budling", stuff = "ink", size = 2, kind = "wild", brain = "first" }
+			)
+			m:Seen(p)
+			m.h:Reject(q, "Ring.Join", { fight = id })
+			expect(m.busy[q]).toBeNil()
+			local size = m.Big:Size(key)
+			while m.Big:Size(key) == size do
+				local row = m:Seen(p)
+				m.h:Call(p, "Ring.Answer", { fight = id, beat = row.beat, size = m:Right(p) })
+				m:Next(p)
+			end
+			local free = m.Big:Free(p)
+			m.h:Advance(300) -- the phone lies on the table
+			expect(m:Row(p).id).toBe(id)
+			expect(m.Big:Free(p)).toBe(free)
+			m.h:Call(p, "Ring.Flee", { fight = id })
+			m.h:Advance(100)
+			expect(#m.h:Session(p, "Big").loans).toBe(0) -- nobody has held it: they have gone home
 		end)
 	end)
 end

@@ -95,7 +95,9 @@ function Bout:Add(uid: string, side, body: number?)
 	end
 	if uid ~= self.foeUser then
 		if next(self.rules.sides) ~= nil then
-			self.foe.need += self.more
+			if self.foe.need > 1 then -- shaken down to a kitten one star is enough, whoever comes in
+				self.foe.need += self.more
+			end
 			self.patient = false
 		end
 		self.rules.sides[uid] = side
@@ -586,7 +588,12 @@ function Bout:_judge(answers, gone)
 		self.won = if self.draw then nil else result.over == "us"
 		self.token += 1
 		self.hooks.changed(self)
-		self.hooks.after(math.max(0, self.ends - self.hooks.now()) + Config.OVER, function()
+		local film = result.shows == "film" -- it runs once more, backwards: that has to be seen to its end
+		for _, side in result.sides do
+			film = film or side.shows == "film"
+		end
+		local long = Config.OVER + (if film then Config.FILM else 0)
+		self.hooks.after(math.max(0, self.ends - self.hooks.now()) + long, function()
 			self.hooks.over(self, self.won)
 		end)
 		return

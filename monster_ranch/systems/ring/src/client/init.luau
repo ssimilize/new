@@ -37,6 +37,7 @@ local leaving: any = nil -- the stand of the last fight, while the plants hop ho
 local uid: string
 local whole: any = nil -- the row as the server has it; the show sees it from my side (Mirror)
 local early: { any } = {} -- clashes that came before the row
+local pulled = -9 -- when B has pulled at the ribbon: the second time leaves
 local doors: any = nil -- the prompts
 local backs: { () -> () } = {} -- what this fight has lent
 
@@ -214,6 +215,11 @@ local function begin(row)
 	if Mount then
 		Mount:Take("ring")
 	end
+	if Mount and Mount.Veil then -- whoever fights here is in my picture already
+		Mount:Veil("ring", function(user)
+			return show ~= nil and show.row.sides["u" .. user] ~= nil
+		end)
+	end
 	if Mount and Mount.Stand then
 		Mount:Stand(show:Hero())
 	end
@@ -266,6 +272,9 @@ local function finish()
 		Hud:Quiet("fight", false)
 	end
 	if Mount then
+		if Mount.Veil then
+			Mount:Veil("ring", nil)
+		end
 		if Mount.Stand then
 			Mount:Stand(nil)
 		end
@@ -344,8 +353,13 @@ function Ring.Start()
 		doors:Asked(asks and asks[uid])
 	end)
 	ctx.Bin:Add(UserInputService.InputBegan:Connect(function(input, taken)
-		if show and not taken and input.KeyCode == Enum.KeyCode.ButtonB then
-			Ring:Leave()
+		if show and not taken and input.KeyCode == Enum.KeyCode.ButtonB and not show:Nosing() then
+			local now = os.clock()
+			if now - pulled < Config.TWICE then
+				Ring:Leave()
+			end
+			pulled = now
+			bar:Pull(Config.TWICE)
 		elseif show and TAPS[input.UserInputType.Name] then
 			shove()
 		end

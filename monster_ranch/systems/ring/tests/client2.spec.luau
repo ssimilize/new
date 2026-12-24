@@ -125,6 +125,55 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
+	it("a tap that comes too late on a slow line: I see what has really fought", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join(nil, 12)
+		local c, ring = phone(m, p)
+		m.h:Section(p, "Ring").fights = 20 -- nobody waits for her any more
+		m.h:Call(p, "Ring.Challenge", { key = m:Wild({ size = 3 }) })
+		c:Advance(0.2)
+		local show = ring:Show()
+		show.far = 0 -- as if nobody had measured the line
+		c.network = { lag = 0.7 }
+		expect(until_(c, 10, function()
+			local plan = show.plans[show.beat]
+			return plan ~= nil and plan.turned and show.t > -0.27 and show:May(3)
+		end)).toBe(true)
+		local beat = show.beat
+		taps(c, 3)
+		expect(show:_me().size).toBe(3)
+		expect(until_(c, 5, function()
+			return show.beat > beat
+		end)).toBe(true)
+		local told = m.h:LastEvent(p, "Ring.Beat").payload.sides["u" .. p.UserId]
+		expect(told.body ~= 3).toBe(true)
+		expect(show:_me().size).toBe(told.body)
+		-- Whoever has such a line is asked a little earlier.
+		show.far, show.phase, show.t = 0.2, "wait", -0.3
+		expect(show:_open()).toBe(false)
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("on a pad the first B pulls at the ribbon, the second one leaves", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join(nil, 4)
+		local c, ring = phone(m, p)
+		m.h:Call(p, "Ring.Challenge", { key = m:Wild({ size = 2 }) })
+		c:Advance(0.4)
+		c:Press("ButtonB")
+		c:Advance(0.5)
+		expect(m:Row(p) ~= nil).toBe(true)
+		c:Advance(3) -- she has thought better of it
+		c:Press("ButtonB")
+		c:Advance(0.5)
+		expect(m:Row(p) ~= nil).toBe(true)
+		c:Press("ButtonB")
+		expect(until_(c, 3, function()
+			return ring:Show() == nil
+		end)).toBe(true)
+		expect(c:Problems()).toEqual({})
+	end)
+
 	it("a friend fights beside me, and the way out is one press", function()
 		local m = Meadow.new({ systems = { "big", "ring" } })
 		local p, friend = m:Join({ { line = "staticat" } }, 4), m:Join({ { line = "inklet" } }, 4)

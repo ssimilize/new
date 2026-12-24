@@ -62,7 +62,12 @@ local function trust(player: any, now: any, n: number)
 end
 
 function Hold:Offer(player: any, row: any): boolean
-	if hands[player] or not Lines.ById[row.line] or not Mount:Take(player, "hold") then
+	if hands[player] or not Lines.ById[row.line] then
+		return false
+	elseif Friends:Full(player) then
+		ctx:Notify(player, "Your ranch is full of friends.")
+		return false
+	elseif not Mount:Take(player, "hold") then
 		return false
 	end
 	local key = row.key
