@@ -39,6 +39,7 @@ local Wish = require(World.Wish)
 local Dreams = { Name = "Dreams", Dependencies = { "Big", "Mount", "Friends", "Hud" } }
 
 local ASK = 1.2 -- seconds between two knocks at a door
+local AIM = { 2.5, 12, 14, 10 } -- by her size: studs the eye looks over her, so that the sleeper is the picture and not the floor
 
 local ctx: any
 local lids: any
@@ -141,6 +142,7 @@ local function open(row: any)
 			return ground.wind(px - x, py, pz - z, size)
 		end,
 	}
+	now.world = world
 	local Mount = ctx:Get("Mount")
 	if Mount and Mount.World then
 		Mount:World(world)
@@ -302,6 +304,7 @@ local function step(dt: number)
 	local late = math.clamp((ctx:Now() - row.ends + 10) / 10, 0, 1)
 	lids:Heavy(late * (0.5 + 0.5 * math.sin(seconds * 1.6)))
 	knock(x, z, size)
+	now.world.aim = AIM[size + 1]
 end
 
 -- ─── What one can do ────────────────────────────────────────────────────────────────
