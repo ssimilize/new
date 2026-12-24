@@ -397,7 +397,7 @@ Make.lights = function(given, take)
 	local low, high = math.min(count, was), math.min(math.max(count, was), #CHORD)
 	local layers = {}
 	local many = math.max(1, high - low)
-	local each = math.min(5, many) -- so many are heard one by one
+	local each = math.min(4, many) -- so many are heard one by one
 	local gap = if came then 0.055 else 0.07
 	local up = if high <= 6 then 12 else 0 -- a few of them are heard where a phone hears
 	for index = 1, each do

@@ -178,7 +178,8 @@ meanwhile, and four beats are one beat of the ring. No `Hush`, `Drop` or `Bang` 
 | Name | Options | When |
 |---|---|---|
 | `ring.ready` | `power, at` | it goes with this beat |
-| `ring.power` | `power, body, slid, at` | second 0 of the hit, beside `clash`. `slid`: aimed at foil. What comes later is in the sound: the comet lands at 0.22 s, the black hole swallows at 0.92 s, the lasso cracks at 0.21 s, the flower shuts at 0.4 s |
+| `ring.power` | `power, body, slid, at` | second 0 of the hit, beside `clash`. `slid`: aimed at foil. What comes later is in the sound: the comet lands at 0.21 s, the lasso closes at 0.17 s, the black hole swallows at 1.12 s, the bubble bursts at 1.14 s, the flower shuts at 1.2 s, the whirlwind sets down at 1.38 s |
+| `ring.stuff` | `stuff, body, at` | what one is made of shows itself (`Magic:Shows`); quieter than a power |
 
 **Powers, Hills, lands, home** (`Wilds.luau`):
 
