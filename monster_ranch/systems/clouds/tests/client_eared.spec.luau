@@ -27,8 +27,7 @@ return function(t)
 			c:Advance(1, FRAME)
 			expect(Clouds:Eared("toon")).toBe("toon_1")
 			local giggles = 0
-			local Sound = c.kernel.ctx and c.kernel.ctx.Stage.Sound
-				or require(c.world.game.ReplicatedStorage.Core.Stage).Sound
+			local Sound = c.kernel.Core.Stage.Sound
 			local real = Sound.Play
 			Sound.Play = function(self, name, ...)
 				if name == "giggle" then
@@ -52,7 +51,8 @@ return function(t)
 			c:Advance(10, FRAME)
 			local one = server:Eared("toon")
 			expect(one.waits).toBe(true)
-			expect((Clouds:Where("toon_1") - Vector3.new(one.x, one.y, one.z)).Magnitude < 6).toBe(true)
+			local seen = Clouds:Where("toon_1")
+			expect((seen.X - one.x) ^ 2 + (seen.Y - one.y) ^ 2 + (seen.Z - one.z) ^ 2 < 36).toBe(true)
 			Mount:Put(p, one.x, 4, one.z + Config.HEAD, "test", 0)
 			c:Advance(1, FRAME)
 			h:Call(p, "Clouds.Take", { id = "toon_1" })
@@ -61,7 +61,7 @@ return function(t)
 			c:Advance(1, FRAME)
 			expect(Clouds:Eared("toon")).toBe(nil)
 			Sound.Play = real
-			expect(#c:Problems()).toBe(0)
+			expect(table.concat(c:Problems(), " | ")).toBe("")
 		end)
 	end)
 end

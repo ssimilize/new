@@ -514,11 +514,12 @@ function Clouds.Start()
 		end
 		wrung = nil
 		if sky then
+			-- a skyburst is made for a hill already: three rings over each other, the sky between them stays blue
 			for n, colour in sky.dye do
 				Stage.Fx:Burst(
 					"skyburst",
 					at + Vector3.new(0, n * 14 - 20, 0),
-					{ size = 10 + n * 4, colour = colour }
+					{ size = 0.35 + n * 0.12, colour = colour }
 				)
 			end
 			Stage.Camera:Shake(0.5, at)

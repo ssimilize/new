@@ -106,7 +106,7 @@ return function(t)
 			local before = Clouds:Where("toon_1")
 			c:Advance(2, FRAME)
 			expect((Clouds:Where("toon_1") - before).Magnitude > 60).toBe(true)
-			expect(#c:Problems()).toBe(0)
+			expect(table.concat(c:Problems(), " | ")).toBe("")
 		end)
 	end)
 end

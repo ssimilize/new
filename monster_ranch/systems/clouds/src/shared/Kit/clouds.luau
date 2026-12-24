@@ -51,7 +51,7 @@ local function plush(n: number): (Any) -> Any
 				)
 			)
 		end
-		return { make.Craft.piece(body:Soft(180), "Fabric") }
+		return { make.Craft.piece(body:Soft(180), "Snow") } -- not Fabric: Roblox draws it almost black
 	end
 end
 
@@ -125,7 +125,7 @@ local function ear(land: string): (Any) -> Any
 				{ unit = 40, line = 0.8, strokes = 0, seed = 9, shine = false, shade = 0.25, level = 0 }
 			)
 		end
-		return { make.Craft.piece(body:Soft(180), if land == "plush" then "Fabric" else "SmoothPlastic") }
+		return { make.Craft.piece(body:Soft(180), if land == "plush" then "Snow" else "SmoothPlastic") }
 	end
 end
 
