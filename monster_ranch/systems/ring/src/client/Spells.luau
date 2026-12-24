@@ -15,7 +15,7 @@
 
 	A row: long = seconds after the hit; light = what the light of the world becomes, lit = { in, stays, out } in seconds;
 	still = { when, how long } the picture holds its breath; on = "it" who is held in the next beat; beats = how long;
-	ready(m, s)  round its body from the tap until the clash      use(m, s)  from the hit on      hold(m, s)  who is held
+	ready(m, s)  round its body from the tap until the clash      use(m, s)  from the hit on      hold(m, s)  who is held, for 0.7 s (`stays`: the whole beat)
 	s = { me, it, t, won, slid, pulls }.
 
 	The test for a row: a picture 200 pixels wide, and a stranger says its name. So each has ONE drawing as large as a third of
@@ -54,6 +54,7 @@ local Spells: { [string]: any } = {}
 -- ─── Bolt: night falls, a bolt as thick as a leg, and somebody is black ─────────────
 
 Spells.bolt = {
+	stays = true,
 	on = "it",
 	long = 1.45,
 	light = {
@@ -205,6 +206,7 @@ local function whirl(m, s, f, h: number, rows: number, tall: number, grow: (numb
 end
 
 Spells.updraft = {
+	stays = true,
 	on = "it",
 	beats = 2,
 	long = 1.45,

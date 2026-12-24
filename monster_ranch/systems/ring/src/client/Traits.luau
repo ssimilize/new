@@ -20,7 +20,7 @@ end
 
 local WHITE, INK, SKY = Color3.new(1, 1, 1), rgb(0x1A1446), rgb(0x8FD6FF)
 local PINK, WOOL = rgb(0xFF7FC4), rgb(0xCDA6FF)
-local PAINTS = { rgb(0xFF4B4B), rgb(0x3FA2FF), rgb(0xFFD23B) }
+local PAINTS = { rgb(0xFF6FC8), rgb(0x3FA2FF), rgb(0xFFD23B) } -- never red: red splats on a body are no paint any more
 
 local function eyes(f): Vector3
 	return f:Mouth():Lerp(f:Head(), 0.5)

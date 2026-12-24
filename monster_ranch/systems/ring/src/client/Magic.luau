@@ -30,6 +30,7 @@ local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local sin, max, clamp, pi = math.sin, math.max, math.clamp, math.pi
 local UP = Vector3.yAxis
 local FLAT = A(-pi / 2, 0, 0) -- a drawing that lies on the ground, its face up
+local QUIET = 0.7 -- so long into the next beat one still sees what holds somebody; rows that say `stays` show it to the end
 local KEEPS = { Bone = true, Motor6D = true, Weld = true, WeldConstraint = true } -- what holds a body together
 
 local function rgb(hex: number): Color3
@@ -108,7 +109,7 @@ end
 
 function Magic:Sign(s, key: string, name: string, base: Vector3, offset: Vector3, size: any, how: any?)
 	local o = how or {}
-	local see = o.see or 0
+	local see = 1 - (1 - (o.see or 0)) * (s.left or 1)
 	if see > 0.98 then
 		return
 	end
@@ -152,7 +153,7 @@ function Magic:Loop(
 		"loop",
 		C(self.stand:World(middle)) * self.stand.base.Rotation * A(x, turn, z),
 		V(k, k * (thick or 1), k),
-		0,
+		1 - (s.left or 1),
 		colour
 	)
 end
@@ -196,7 +197,7 @@ function Magic:Rope(s, key: string, points: { Vector3 }, thick: number, colour: 
 			n += 1
 			local wide = share * (middle - eye).Magnitude / 1.56
 			local frame = CFrame.fromMatrix(middle, y:Cross(z), y, z)
-			self.signs:Put(s.k .. key .. n, "rope", frame, V(wide, step / 4, wide), 0, colour)
+			self.signs:Put(s.k .. key .. n, "rope", frame, V(wide, step / 4, wide), 1 - (s.left or 1), colour)
 			was = now
 		end
 	end
@@ -554,7 +555,10 @@ function Magic:Step(dt: number)
 	end
 	for _, list in self.holds do
 		for _, s in list do
-			if s.fresh then
+			if s.fresh and not s.row.stays then
+				s.left = clamp((QUIET - s.t) / 0.25, 0, 1)
+			end
+			if s.fresh and s.left ~= 0 then
 				run(s, "hold")
 			end
 		end
