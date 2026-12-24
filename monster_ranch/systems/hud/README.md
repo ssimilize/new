@@ -68,14 +68,15 @@ The page steps in, hides the ladder and the team and gives them back; Escape, B 
 ## A place on the glass
 
 ```lua
-local remove = Hud:Put("power", function(info) return Kit.Button({ ... }) end)      -- ladder power lights team map ring toast
+local remove = Hud:Put("power", function(info) return Kit.Button({ ... }) end)      -- ladder power lights team map ring toast tool tray
 local stop = Hud:Offer("nest_1", { icon = "egg", x = x, z = z, up = 3, reach = 12, fn = open })   -- the one prompt: E, Y or a finger
 local gone = Hud:Mark("friend", { icon = "heart", x = x, z = z })                   -- a pin in the world and on the map; three at most
 Hud:Toast({ Text = "New land", Icon = "flag" })      Hud:Quiet("film", true)      -- "fight" and "film" have their own rules
 ```
 
 `info.mirror`: the thumb is on the left. `info.centre`: the middle of its bow, from its corner. More: the header of
-`src/client/init.luau`. A new place is a row in `src/client/Places.luau`: ask, I decide, and I may say no.
+`src/client/init.luau`. `tool`: one button beside the map, only where it
+is needed (build at home); `tray`: one row in the lower middle, at most 190 wide on a phone. A new place is a row in `src/client/Places.luau`: ask, I decide, and I may say no.
 
 ## Rules that a picture does not show
 

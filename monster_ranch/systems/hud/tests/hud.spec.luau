@@ -2,10 +2,10 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 
-	local function boot()
+	local function boot(viewport)
 		local h = t.TestKernel.new({ systems = {} })
 		local p = h:Join()
-		local c = t.ClientHarness.new(h, p, { clients = { "hud" } })
+		local c = t.ClientHarness.new(h, p, { clients = { "hud" }, viewport = viewport })
 		c:Advance(1)
 		local Hud = c.kernel:Get("Hud")
 		return c, Hud, Hud.Kit
@@ -372,6 +372,35 @@ return function(t)
 			second()
 			c:Advance(0.1)
 			expect(gui.Visible).toBe(false)
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+
+	describe("Tool and tray", function()
+		it("stand clear of ladder, power, team and map on a phone, and step aside for a fight", function()
+			local c, Hud, Kit = boot(t.Roblox.Vector2.new(568, 320))
+			local function button()
+				return Kit.Button({ Icon = "hammer", Size = 52, Do = function() end })
+			end
+			Hud:Put("ladder", function(info)
+				return Kit.Ladder({ Line = "cometkit", Size = 1, Free = 2, Centre = info.centre })
+			end)
+			Hud:Put("power", button)
+			Hud:Put("tool", button)
+			Hud:Put("tray", button)
+			c:Advance(1)
+			local function box(id)
+				local gui = Hud:Find(id)
+				return gui.AbsolutePosition, gui.AbsolutePosition + gui.AbsoluteSize
+			end
+			local low, high = box("tool")
+			for _, other in { "ladder", "power", "map" } do
+				local a, b = box(other)
+				expect(low.X >= b.X or high.X <= a.X or low.Y >= b.Y or high.Y <= a.Y).toBe(true)
+			end
+			Hud:Quiet("fight", true)
+			c:Advance(1)
+			expect(c:IsShown(Hud:Find("tool"))).toBe(false)
 			expect(c:Problems()).toEqual({})
 		end)
 	end)

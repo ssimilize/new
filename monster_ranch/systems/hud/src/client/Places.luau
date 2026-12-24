@@ -54,6 +54,10 @@ local Places = {
 		hides = Vector2.new(0, 160),
 		stays = { fight = true, film = true, dream = true, hold = true },
 	},
+	-- what is there only at one place or for one job: ONE button beside the map (build at home, the studio of the hero) ...
+	tool = { at = Vector2.new(1, 0), off = Vector2.new(80, 12), hides = Vector2.new(0, -120) },
+	-- ... and one tray in the lower middle (the pieces to build with, a swap). At most 190 wide on a phone: thumbs left and right
+	tray = { at = Vector2.new(0.5, 1), off = Vector2.new(0, 10), hides = Vector2.new(0, 200) },
 	toast = {
 		at = Vector2.new(0.5, 0),
 		off = Vector2.new(0, 12),
