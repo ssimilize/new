@@ -459,8 +459,15 @@ function Clouds.Init(context)
 		end
 	end
 	-- for specs and scenes
-	Clouds._row = function(which: string): Any
-		return rows()[which]
+	Clouds._row = function(which: string, change: Any?): Any
+		local row = rows()[which]
+		for key, value in change or {} do
+			row[key] = value
+		end
+		if change then
+			dirty(which)
+		end
+		return row
 	end
 	Clouds._now = function(): number
 		return ctx:Exact()

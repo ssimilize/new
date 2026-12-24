@@ -12,8 +12,8 @@ return function(s)
 		h:System("Big"):Play(player, 8, "scene")
 		h:System("Big"):SetSize(player, h:System("Mount"):Lead(player), 3)
 		h:System("Mount"):Put(player, X, 4, Z, "scene", 0)
-		local row = h:System("Clouds")._row("toon_1")
-		row.x, row.z, row.at = X, Z - Config.HEAD - 30, h:System("Clouds")._now()
+		local Rains = h:System("Clouds")
+		Rains._row("toon_1", { x = X, z = Z - Config.HEAD - 30, at = Rains._now() })
 		c:Advance(1)
 	end)
 	local Clouds, Mount = c.kernel:Get("Clouds"), c.kernel:Get("Mount")
@@ -41,9 +41,8 @@ return function(s)
 	shot("between her paws")
 	look({ 150, 40, -90 }, { 0, 55, -20 })
 	shot("from the side")
-	local row = server._row("toon_1")
 	for _, share in { 0.35, 0.7, 1 } do
-		row.coat, row.full, row.since = "golden", share, false
+		server._row("toon_1", { coat = "golden", full = share, since = false })
 		h.kernel.State:FlushAll()
 		c:Advance(0.1)
 		s:Step(0.6)
@@ -68,8 +67,7 @@ return function(s)
 	end
 	-- One of each land beside each other, asleep.
 	for index, land in { "toon", "plush", "jelly" } do
-		local one = server._row(land .. "_2")
-		one.x, one.z, one.at = X - 90 + index * 70 - 50, Z - 420, server._now()
+		server._row(land .. "_2", { x = X - 90 + index * 70 - 50, z = Z - 420, at = server._now() })
 		h.kernel.State:FlushAll()
 	end
 	s:Step(1)

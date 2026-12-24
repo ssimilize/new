@@ -15,6 +15,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
+local Front = require(ReplicatedStorage.Systems.Land.Front)
+local Lands = require(ReplicatedStorage.Content.Lands)
 local Skies = require(ReplicatedStorage.Content.Skies)
 local Shared = ReplicatedStorage.Systems.Clouds
 local Config = require(Shared.Config)
@@ -34,6 +36,10 @@ local touch: any = nil
 local near: string? = nil
 local offered: { id: string, away: () -> () }? = nil
 local laughs: { [string]: number } = {}
+local gulps: { [string]: number } = {} -- [id] = the second of its drink one has heard
+local wrung: string? = nil -- the one I am twisting
+local hearts = 0
+local told, met = 0, 0 -- the front I have heard coming; when two last met
 
 local function rows(): { [string]: any }
 	return ctx.Store:Get("global.Clouds.clouds") or {}
@@ -102,7 +108,8 @@ local function bat(id: string)
 		puff:Kick("bat")
 	end
 	act("shove", { seconds = 0.5 })
-	ctx.Stage.Sound:Play("bounce", { at = at, pitch = 0.6 })
+	local land = Lands.ById[rows()[id].land]
+	ctx.Stage.Sound:Play("cloud.pat", { stuff = land.stuff, at = at })
 	ctx.Stage.Fx:Burst("feathers", at - way * 20, { size = 12 })
 	ctx.Stage.Buzz("light")
 	task.spawn(function()
@@ -116,7 +123,8 @@ local function wring(id: string)
 		puff:Kick("wring")
 	end
 	act("shake", { seconds = Config.WRING })
-	ctx.Stage.Sound:Play("squeak", { at = spots[id], pitch = 0.4 })
+	ctx.Stage.Sound:Play("cloud.wring", { at = spots[id] })
+	wrung = id
 	task.spawn(function()
 		local ok, why = ctx.Net:Request("Wring")
 		if not ok and why then
@@ -130,7 +138,7 @@ local function take(id: string)
 	if puff then
 		puff:Kick("take")
 	end
-	ctx.Stage.Sound:Play("squeak", { at = spots[id], pitch = 0.7 })
+	ctx.Stage.Sound:Play("cloud.take", { at = spots[id] })
 	ctx.Stage.Buzz("light")
 	task.spawn(function()
 		ctx.Net:Request("Take", { id = id })
@@ -152,7 +160,7 @@ local function hold(id: string)
 		return
 	elseif Clouds:Held() == id then
 		puffs[id]:Kick("drop")
-		ctx.Stage.Sound:Play("breath", { at = spots[id] })
+		ctx.Stage.Sound:Play("cloud.drop", { at = spots[id] })
 		task.spawn(function()
 			ctx.Net:Request("Drop")
 		end)
@@ -220,11 +228,61 @@ local function offer(id: string?, row: any, now: number)
 	}
 end
 
+-- While it drinks: a gulp a second, and the monsters of this land begin to get their other coat ready.
+local function drink(id: string, row: any, full: number, here: boolean)
+	if row.since == false or not row.coat then
+		gulps[id] = nil
+		return
+	end
+	local gulp = math.min(8, math.floor(full * 8) + 1)
+	if gulps[id] == gulp or full >= 1 and gulps[id] == nil then
+		return
+	end
+	gulps[id] = gulp
+	ctx.Stage.Sound:Play("cloud.drink", { count = gulp, at = spots[id] })
+	if here and ctx.Critters and ctx.Critters.Ahead then
+		ctx.Critters.Ahead(row.coat, 20)
+	end
+end
+
+-- The wall of colour, a breath before it is here.
+local function listen(now: number, me: Vector3, land: string?)
+	local Land = ctx:Get("Land")
+	local front = land and Land and Land.Front and Land:Front(land)
+	if front and front.at ~= told and now >= Front.reaches(land :: string, front, me.X, me.Z) - 1.1 then
+		told = front.at
+		if now < Front.reaches(land :: string, front, me.X, me.Z) + 0.5 then
+			ctx.Stage.Sound:Play("cloud.front", { at = me })
+		end
+	end
+end
+
+local function meet(now: number, all: { [string]: any })
+	if now - met < 1.5 then
+		return
+	end
+	for a, one in all do
+		for b, other in all do
+			if a < b and one.land == other.land and spots[a] and spots[b] and not one.by and not other.by then
+				local gap = ((spots[a] - spots[b]) * Vector3.new(1, 0, 1)).Magnitude
+				local moves = not Sky.rests(one, now) or not Sky.rests(other, now)
+				if moves and gap < Config.TOUCH + 4 then
+					met = now
+					ctx.Stage.Sound:Play("cloud.meet", { at = (spots[a] + spots[b]) / 2 })
+					return
+				end
+			end
+		end
+	end
+end
+
 local function step(dt: number)
 	local now, all = ctx:Now(), rows()
 	local camera = Workspace.CurrentCamera
 	local eye = camera and camera.CFrame.Position or Vector3.zero
 	local mine, best, close = giant(), nil, Config.REACH
+	local me = Mount:Place().Position
+	local here = Lands.at(me.X, me.Z)
 	for id, row in all do
 		local x, y, z, speed = Sky.at(row, now)
 		local at, front = Vector3.new(x, y, z), (eye - Vector3.new(x, y, z)) * Vector3.new(1, 0, 1)
@@ -270,6 +328,7 @@ local function step(dt: number)
 			drinks = drinks,
 		})
 		spots[id] = puff.at
+		drink(id, row, full, row.land == here)
 		if mine then
 			local far = if row.by and table.find(row.by, ctx.Player.UserId) then -1 else reach(id)
 			if far < close and (far < 0 or not row.by or #row.by < 2) then
@@ -277,6 +336,8 @@ local function step(dt: number)
 			end
 		end
 	end
+	listen(now, me, here)
+	meet(now, all)
 	near = best
 	offer(best, best and all[best], now)
 	if touch then
@@ -306,7 +367,12 @@ function Clouds.Start()
 			puff:Kick("wring")
 		end
 		Stage.Fx:Burst("splash", at - Vector3.new(0, 26, 0), { size = 30, colour = sky and sky.dye[1] })
-		Stage.Sound:Play("splash", { at = at, pitch = 0.5 })
+		if not sky then
+			Stage.Sound:Play("splash", { at = at, pitch = 0.5 })
+		elseif what.id ~= wrung then -- my own twisting is to be heard already
+			Stage.Sound:Play("cloud.wring", { at = at })
+		end
+		wrung = nil
 		if sky then
 			for n, colour in sky.dye do
 				Stage.Fx:Burst(
@@ -315,7 +381,6 @@ function Clouds.Start()
 					{ size = 10 + n * 4, colour = colour }
 				)
 			end
-			Stage.Sound:Play("fanfare", { at = at })
 			Stage.Camera:Shake(0.5, at)
 		end
 	end)
@@ -324,7 +389,8 @@ function Clouds.Start()
 		if at then
 			ctx.Stage.Fx:Burst("hearts", at + Vector3.new(0, 100, 0), { size = 12 })
 		end
-		ctx.Stage.Sound:Play("heart")
+		hearts += 1
+		ctx.Stage.Sound:Play("cloud.thanks", { count = math.min(hearts, 12) })
 	end)
 	ctx:OnStep(step, { name = "Clouds" })
 	ctx.Bin:Add(function()
