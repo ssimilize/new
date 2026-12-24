@@ -7,6 +7,7 @@
 	  Judge.wakes(room, body, power?) -> boolean                     this step wakes the little sleepers of a hush
 	  Judge.guard(room, turn, size) -> "won" | "lost" | "same"        against his body number `turn`
 	  Judge.past(room, body) -> boolean                              out at the other end
+	  Judge.over(room, body) -> boolean                              whoever needs no gate: hill, plush, moon
 ]]
 
 local Big = require(game:GetService("ReplicatedStorage").Content.Big)
@@ -69,6 +70,11 @@ end
 
 function Judge.past(_room: any, body: any): boolean
 	return body.ahead >= Config.ROOM.long - 6 and math.abs(body.right) <= Config.ROOM.wide
+end
+
+-- Who needs no gate: a hill strides over the wall of a weight room, plush climbs any wall, moon jumps over it.
+function Judge.over(room: any, body: any): boolean
+	return room.weight ~= nil and body.size == 3 or body.stuff == "plush" or body.stuff == "moon"
 end
 
 return Judge

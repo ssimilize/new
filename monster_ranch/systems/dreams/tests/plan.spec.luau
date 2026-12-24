@@ -101,6 +101,31 @@ return function(t)
 			end
 		end)
 
+		it("has rich floors that stand out from their walls and from the water", function()
+			local function bright(hex)
+				local r, g, b = hex // 65536 / 255, hex // 256 % 256 / 255, hex % 256 / 255
+				return 0.2126 * r ^ 2.2 + 0.7152 * g ^ 2.2 + 0.0722 * b ^ 2.2, { r, g, b }
+			end
+			local wrong = {}
+			for _, place in shared("Places").List do
+				local light, floor = bright(place.floor[1])
+				if light > 0.64 then
+					table.insert(wrong, place.id .. ": pale floor")
+				end
+				for name, hex in { wall = place.wall[1], water = place.water } do
+					local _, other = bright(hex)
+					local far = 0
+					for i = 1, 3 do
+						far += (floor[i] - other[i]) ^ 2
+					end
+					if far < 0.09 then
+						table.insert(wrong, place.id .. ": floor like " .. name)
+					end
+				end
+			end
+			expect(table.concat(wrong, "; ")).toBe("")
+		end)
+
 		it("has doors that fit one size each", function()
 			for index, door in Plan.DOORS do
 				expect(door.wide >= Config.BODY.wide[index] or index == 4).toBe(true)

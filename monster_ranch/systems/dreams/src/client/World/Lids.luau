@@ -40,7 +40,7 @@ function Lids.new(ctx: any): any
 		setmetatable({ _gui = gui, _halves = halves, _at = nil, _fn = nil, _heavy = 0, _hang = 0 }, Lids)
 	ctx:OnStep(function(dt)
 		self:_step(dt)
-	end, { name = "Dreams.Lids" })
+	end, { name = "Lids" })
 	return self
 end
 

@@ -139,6 +139,30 @@ local function dress(list: { any }, place: any, rng: any, free: ((number, number
 	end
 end
 
+-- What has come loose: big things of the place hang in the sky, some of them upside down, and drift by far below. Never at the height of a room.
+local function drift(list: { any }, place: any, rng: any)
+	for index = 1, 5 do
+		local side = if index % 2 == 0 then 1 else -1
+		local above = index <= 3
+		local size = rng:Float(46, 96)
+		piece(
+			list,
+			place,
+			rng:Pick(place.far),
+			side * rng:Float(150, 250),
+			if above then rng:Float(70, 170) else rng:Float(-190, -110) - size,
+			rng:Float(-10, LONG + 10),
+			size,
+			{
+				turn = rng:Float(0, 360),
+				tilt = if above and rng:Chance(0.6) then 180 + rng:Float(-16, 16) else rng:Float(-20, 20),
+				phase = rng:Next(),
+				role = "drift",
+			}
+		)
+	end
+end
+
 local function toy(list: { any }, room: any, right: number, up: number, ahead: number, more: any?)
 	local one: any =
 		{ role = "toy", size = BODY.high[room.toy.natural + 1], natural = room.toy.natural, top = false }
@@ -174,6 +198,23 @@ local BUILD: { [string]: (any, any, { any }, any) -> () } = {
 			92,
 			{ wide = 7, high = room.crack, long = 12, solid = false, role = "hole" }
 		)
+		-- A mouse hole one sees from the door: a frame around it.
+		for _, one in
+			{
+				{ hole - 4.4, 0, 1.8, room.crack },
+				{ hole + 4.4, 0, 1.8, room.crack },
+				{ hole, room.crack, 10.6, 1.8 },
+			}
+		do
+			item(
+				list,
+				"block",
+				one[1],
+				one[2],
+				85.4,
+				{ wide = one[3], high = one[4], long = 1.4, tone = "edge", solid = false }
+			)
+		end
 		dress(list, place, rng)
 	end,
 	gap = function(room, place, list, rng)
@@ -415,6 +456,7 @@ function Plan.room(room: any, place: any): { any }
 			kind = room.shelter,
 		})
 	end
+	drift(list, place, Rng.new(Rng.seed(room.look, "drift")))
 	-- The seam to the next room.
 	local half = ROOM.wide / 2
 	if room.bend == 0 then

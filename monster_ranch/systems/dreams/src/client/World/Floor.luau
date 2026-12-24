@@ -101,6 +101,7 @@ function Floor:_plan(list: { any }, frame: any, room: number)
 		local cframe = base
 			* CFrame.new(item.right, item.up, -item.ahead)
 			* CFrame.Angles(0, math.rad(item.turn), 0)
+			* CFrame.Angles(0, 0, math.rad(item.tilt or 0))
 		local thing = { item = item, room = room, cframe = cframe, up = 0, home = cframe }
 		table.insert(self._things, thing)
 		table.insert(self._waiting, thing)

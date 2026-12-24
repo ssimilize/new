@@ -364,8 +364,14 @@ function Dreams.Start()
 	end)
 	ctx:OnStep(function(dt)
 		bed:Step(dt, now ~= nil or mine(ctx.Store:Get("global.Dreams.open")) ~= nil)
-	end, { name = "Dreams.Bed", hz = 10 })
-	ctx:OnStep(step, { name = "Dreams.Step" })
+	end, { name = "Bed", hz = 10 })
+	-- Another size hears another music; in a dream riding leaves that to me.
+	ctx.Cue:Subscribe("Mount.Popped", function(size)
+		if now then
+			ctx.Stage.Listen({ body = size, dream = now.row.place })
+		end
+	end)
+	ctx:OnStep(step, { name = "Step" })
 	ctx.Bin:Add(close)
 end
 

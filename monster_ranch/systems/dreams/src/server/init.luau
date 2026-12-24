@@ -540,7 +540,7 @@ local function look(row: any)
 			if
 				body.rider
 				and Judge.past(room, body)
-				and (row.gate[index] or room.id ~= "guard" and (not room.weight or body.size == 3))
+				and (row.gate[index] or room.id ~= "guard" and not room.weight or Judge.over(room, body))
 			then
 				row.done[index], row.gate[index] = true, true
 				if room.id == "guard" then

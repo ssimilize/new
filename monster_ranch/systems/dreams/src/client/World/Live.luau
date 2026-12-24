@@ -238,6 +238,19 @@ function Live:_jump(dt: number)
 	end
 end
 
+function Live:_drift(seconds: number)
+	for _, thing in self._floor:Of("drift") do
+		if thing.up >= 1 then
+			local slow = seconds * 0.35 + thing.item.phase * 6.28
+			thing.set(
+				CFrame.new(0, math.sin(slow) * 7, 0)
+					* thing.home
+					* CFrame.Angles(math.sin(slow * 0.7) * 0.07, slow * 0.12, 0)
+			)
+		end
+	end
+end
+
 -- Little sleepers breathe; one that was woken sits up.
 function Live:_nap(seconds: number)
 	if self._hop > 0 then
@@ -301,6 +314,7 @@ function Live:Step(dt: number, seconds: number, row: any, me: any)
 	self:_wall(dt)
 	self:_jump(dt)
 	self:_nap(seconds)
+	self:_drift(seconds)
 	self:_plate(dt, row)
 end
 

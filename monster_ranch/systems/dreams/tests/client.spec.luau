@@ -16,8 +16,8 @@ return function(t)
 		local ids = { Friends:Lead(p) }
 		for _, new in
 			{
-				{ line = "pebblet", stuff = "clay", way = "wild", start = 2 },
-				{ line = "mochibun", stuff = "plush", way = "wild", start = 2 },
+				{ line = "pebblet", stuff = "clay", way = "visitor", start = 2 },
+				{ line = "mochibun", stuff = "plush", way = "visitor", start = 2 },
 			}
 		do
 			table.insert(ids, (Friends:Join(p, new)))
@@ -71,6 +71,31 @@ return function(t)
 			w.c:Advance(1.5)
 			expect(w.Client:Now()).toBeNil()
 			expect(w.c.world.workspace:FindFirstChild("Dream")).toBeNil()
+			expect(w.c:Problems()).toEqual({})
+		end)
+
+		it("rides with the thumb over the first tile into the first room", function()
+			local w = start()
+			w.c.world:Run(function()
+				w.Client:Fall(w.ids)
+			end)
+			w.c:Advance(1.5)
+			local row = w.Dreams:Of(w.p)
+			local made = Make.floor(row, row.floor, row.door or nil)
+			local human = w.c.character:FindFirstChildOfClass("Humanoid")
+			local x, _, z = w.Client:At()
+			local gx, gz = Make.point(made.rooms[1], 0, 12)
+			local far = math.sqrt((gx - x) ^ 2 + (gz - z) ^ 2)
+			human.MoveDirection = w.c.globals.Vector3.new((gx - x) / far, 0, (gz - z) / far)
+			w.c:Advance(3)
+			local nx, ny, nz = w.Client:At()
+			local left = math.sqrt((gx - nx) ^ 2 + (gz - nz) ^ 2)
+			expect(left < far - 20).toBe(true)
+			expect(ny > Config.HIGH - 2).toBe(true)
+			-- The server believes it.
+			local at = w.h:System("Mount"):Where(w.p)
+			local sx, sz = Config.slot(row.slot)
+			expect(math.abs(at.x - sx - nx) + math.abs(at.z - sz - nz) < 40).toBe(true)
 			expect(w.c:Problems()).toEqual({})
 		end)
 
