@@ -154,8 +154,10 @@ return function(t)
 			local camera = c.world.workspace.CurrentCamera
 			local at = camera:WorldToViewportPoint(egg.Host.Position)
 			if at.Z > 0 then
-				c:Finger(Vector2.new(at.X, at.Y)):Up()
-				c:Advance(0.5)
+				local finger = c:Finger(Vector2.new(at.X, at.Y))
+				expect(finger.Button and finger.Button.Name).toBe("NestBack")
+				finger:Up()
+				c:Advance(1)
 				expect(c.kernel:Get("Nests"):Back()).toBeNil()
 			end
 			expect(c:Problems()).toEqual({})

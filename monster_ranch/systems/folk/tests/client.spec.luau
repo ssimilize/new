@@ -1,4 +1,5 @@
 -- The folk on the screen: they come, greet, laugh; a sack is opened by hand. Without any neighbour's client.
+local RobloxMock = require("../../../scripts/runtime/RobloxMock")
 local World = require("./World")
 
 return function(t)
@@ -14,6 +15,21 @@ return function(t)
 	end
 	local function find(c, name)
 		return c.world.workspace:FindFirstChild(name, true)
+	end
+
+	-- The test client knows nobody but its own player: another one who stands there has to be put in.
+	local function other(c, player, x, z)
+		local guest = RobloxMock.newInstance(c.world, "Player")
+		RobloxMock.rawSet(guest, "Name", player.Name)
+		RobloxMock.rawSet(guest, "UserId", player.UserId)
+		local character = c.Instance.new("Model")
+		local root = c.Instance.new("Part")
+		root.Name = "HumanoidRootPart"
+		root.CFrame = c.globals.CFrame.new(x, 3, z)
+		root.Parent = character
+		character.Parent = c.world.workspace
+		RobloxMock.rawSet(guest, "Character", character)
+		RobloxMock.rawSet(guest, "Parent", c.world.game:GetService("Players"))
 	end
 
 	-- What is built over several frames comes later when this computer has much to do: it is waited for, not timed.
@@ -241,7 +257,9 @@ return function(t)
 			local folder = find(c, "Folk_baron")
 			expect(folder ~= nil).toBe(true)
 			local function hat()
-				return folder:FindFirstChild("toon/baron_hat", true):GetPivot().Position.Y
+				-- its parts are moved, not its pivot (World/Thing)
+				local it = folder:FindFirstChild("toon/baron_hat", true)
+				return (if it:IsA("BasePart") then it else it:FindFirstChildWhichIsA("BasePart", true)).Position.Y
 			end
 			expect(hat() > 0).toBe(true)
 			sewn = true
@@ -310,6 +328,7 @@ return function(t)
 			w.at[q] = { x = 8, z = 0 }
 			local c = screen(w, p, { "hud", "folk" }) -- the tray has its place on the real screen
 			stand(w, c, p, 0, 0)
+			other(c, q, 8, 0)
 			-- One prompt over her, and in the tray what we can do together.
 			c:Advance(0.5)
 			c:Click(soon(c, "player"))

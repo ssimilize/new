@@ -24,6 +24,7 @@ Systems: `nests`, `folk`, `village`, `stowaway`. Newest last. A session that tak
   **All written and committed, NO spec and NO picture of it has run**: wishes only in sizes she can make, a neighbour lends the rest; rule of the week
   (`2a589843`): server, belt in the save, `shared/Turns`, pictures on lanterns, champions (`pin` in Looks) and heroes (`World/Belt`), es/pt.
   Put into the line when there is power: test `systems/folk/tests systems/nests/tests`, shot `folk/folk_belt --strip 3 --size 1136x640`.
-  Known red before: nests/client (tap on the egg on the back does not open it), folk/client (sack: no Bubble after the pull; Baron: hat not above the ground).
+  Red before: Baron's hat and the prompt over another player were faults of the specs (mended, not run). Still without a reason: folk/client, no
+  Bubble after a pull at the sack with the wrong size; nests/client, a tap on the warm egg on the back (the spec now says which button lies there).
   Waits for ring: a law for folk with a brain (message #2347, ring/server/init.luau:883), else a cup against folk has no rule.
   To send to the lead when seen: pictures of Baron, row of fires, egg on her back.
