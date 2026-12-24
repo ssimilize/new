@@ -508,6 +508,10 @@ end
 
 local function carries(user: number): boolean
 	local row, body = riders["u" .. user], bodies[user]
+	local Hud = ctx:Get("Hud")
+	if Hud and Hud.Hidden and Hud:Hidden(ctx.Player, { UserId = user }) then
+		return false -- one of the two wants nothing to do with the other
+	end
 	return body ~= nil
 		and row ~= nil
 		and row.line ~= nil
@@ -704,6 +708,16 @@ local function makeWorld()
 	end
 	world.trail = function(x: number, z: number, size: number): boolean
 		return trail:On(ctx.Player.UserId, x, z, size)
+	end
+	-- Four looks a second are enough for a front that walks over the land; Motion asks in every frame.
+	local coat, asked = "clear", -1
+	world.weather = function(x: number, z: number): string
+		local now = os.clock()
+		if abs(now - asked) > 0.25 then
+			local Land = ctx:Get("Land")
+			coat, asked = if Land.WeatherAt then Land:WeatherAt(x, z) else "clear", now
+		end
+		return coat
 	end
 	local Powers = ctx:Get("Powers")
 	if Powers and Powers.Air then

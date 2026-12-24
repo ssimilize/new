@@ -22,11 +22,13 @@ return {
 	FLING = 58, -- shrinking what one stands on, or oneself on a thing: studs/s upwards for every size
 	OVER = 0.9, -- seconds in which too much speed fades on the ground (a horse that becomes a kitten is a rocket)
 	OVER_AIR = 6,
+	AURORA = 0.5, -- what everything weighs in an aurora: twice as high, twice as far
+	ICE = { turn = 0.4, rush = 0.55, stands = 5, over = 3.5 }, -- frozen water: shares of what the ground gives; seconds until she stands
 	GROW = 0.16, -- seconds until a body fills its new size for walls and floors (the eye sees a spring, Critter:Pop)
 	SEAT = 0.9, -- where the rider sits, share of the height: in the air he stays there when the body changes
 	COYOTE = 0.13, -- still jumps so long after an edge
 	BUFFER = 0.16, -- and a press so long before the ground counts
-	SOLID = 0.42, -- a thing taller than this share of the body is a wall and a floor, a smaller one is stepped over
+	SOLID = 0.46, -- a thing taller than this share of the body is a wall and a floor, a smaller one is stepped over
 	FLOAT = 0.55, -- how deep one swims, share of the height
 	WADE = 0.45, -- how much of the speed deep water takes
 	RAMP = 1.5, -- off the end of a ramp she flies so many times as fast upwards as it lifted her

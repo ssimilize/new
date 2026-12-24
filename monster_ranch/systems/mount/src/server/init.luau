@@ -41,6 +41,7 @@ local Noses = require(script.Noses)
 local Mount = {
 	Name = "Mount",
 	Dependencies = { "Big", "Land", "Friends" },
+	OptionalDependencies = { "Hud", "Clouds" },
 }
 
 local ctx, Big, Land, Friends
@@ -269,6 +270,25 @@ local function rewound(player: any, here: any, args: any, now: number): boolean
 	return false
 end
 
+-- The law of the weather was good for something: she stands on frozen water, or is higher than anybody jumps by himself.
+local function weathered(player: any, args: any)
+	local Clouds = ctx:GetSystem("Clouds")
+	if not Clouds or not Land.Water then
+		return
+	end
+	local size, ground = sizeOf(player), Land:Height(args.x, args.z)
+	local water = Land:Water(args.x, args.z)
+	local over = args.y - math.max(ground, water)
+	local jump = Config.FEEL[size + 1].jump
+	if size < 3 and water - ground > 1 and math.abs(over) < 0.3 then
+		if Land:WeatherAt(args.x, args.z) == "frost" then
+			Clouds:Use(player, "frost")
+		end
+	elseif over > 1.3 * jump * jump / (2 * Config.GRAVITY) and Land:WeatherAt(args.x, args.z) == "aurora" then
+		Clouds:Use(player, "aurora")
+	end
+end
+
 local function walk(player: any, args: any): any
 	local here, busy = at[player], Mount:Busy(player)
 	if not here or (busy and busy ~= "dream") or Mount:Behind(player) then
@@ -318,6 +338,7 @@ local function walk(player: any, args: any): any
 		end
 	end
 	stand(player, args.x, args.y, args.z, args.r, on)
+	weathered(player, args)
 	return {}
 end
 
@@ -368,11 +389,16 @@ local function near(a: any, b: any, reach: number): boolean
 	return Mount:Near(a, at[b].x, at[b].z, reach + half(b))
 end
 
+local function hidden(player: any, other: any): boolean
+	local Hud = ctx:GetSystem("Hud")
+	return Hud ~= nil and Hud:Hidden(player, other)
+end
+
 local function climb(player: any, friend: any?): string?
 	local row, his = rider(player), friend and rider(friend)
 	if not friend or friend == player or not row or not his or not at[friend] or not at[player] then
 		return "Not just now."
-	elseif Mount:Busy(player) or Mount:Busy(friend) or his.behind or his.foot then
+	elseif Mount:Busy(player) or Mount:Busy(friend) or his.behind or his.foot or hidden(player, friend) then
 		return "Not just now."
 	elseif sizeOf(friend) < 2 then
 		return "Your friend is too small for that."

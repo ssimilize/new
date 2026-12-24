@@ -464,6 +464,8 @@ function Feel:Did(me: any, what: any)
 			if name == "flat" then "splat" else "whoosh",
 			{ at = at, volume = 0.5, pitch = 1.3 - me.size * 0.2 }
 		)
+	elseif name == "ice" then
+		Stage.Sound:Play("clink", { at = at, pitch = ({ 1.3, 1, 0.7, 0.5 })[me.size + 1] })
 	elseif name == "splash" then
 		Stage.Fx:Burst("splash", V3(me.x, 0.2, me.z), { size = max(me.tall / 6, 0.6) })
 		Stage.Sound:Play("splash", { at = at, pitch = ({ 1.4, 1, 0.75, 0.5 })[me.size + 1] })

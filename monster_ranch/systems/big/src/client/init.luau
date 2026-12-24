@@ -24,6 +24,7 @@
 	                                                :Lay(name, { at, count, size }) lights that lie there, in the grass or in a bag
 	  Big:Glow(size) -> light | nil                 one golden light to move yourself: :Put(at, size?) every frame, :Tail(on), :Show(share),
 	                                                :Stop(). nil when too many are out. Whoever shows a light of the game takes this one
+	  Big:Giver(key, at) -> user id | nil           whose lights are in it: mine when I asked, else whoever stands nearest (hero: who reaches)
 	  Big:Dizzy(key) -> seconds | nil               it has not lived enough for its size and holds it so much longer (content/Big, DIZZY)
 	  Cues  Sized (key, size | nil, was | nil)      Tapped (size)      Refused (key, size, why, lights that are missing)
 ]]
@@ -357,6 +358,10 @@ local function giverOf(key: string, at: Vector3): number?
 		end
 	end
 	return best
+end
+
+function Big:Giver(key: string, at: Vector3): number?
+	return giverOf(key, at)
 end
 
 local function fly(key: string, size: number?, was: number?)

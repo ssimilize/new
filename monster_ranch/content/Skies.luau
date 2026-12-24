@@ -35,6 +35,7 @@ local List: { Sky } = {
 		how = "hill",
 		dye = { rgb(0x8FD8FF), rgb(0xBFEBFF), rgb(0xF2FCFF) },
 		says = "Up on a sleeping Hill it is cold",
+		law = "Water carries everybody but a hill",
 	},
 	{
 		coat = "ember",
@@ -76,6 +77,7 @@ local List: { Sky } = {
 		hours = { { 22, 24 }, { 0, 2 } },
 		dye = { rgb(0x36D6A0), rgb(0x4FE8B5), rgb(0xB18CFF) },
 		says = "Held up against the moon",
+		law = "Everybody jumps twice as high",
 	},
 	{
 		coat = "thunder",

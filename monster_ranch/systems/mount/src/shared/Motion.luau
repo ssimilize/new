@@ -16,7 +16,11 @@
 
 	world = { ground(x, z, feet) -> y,  floor(x, z, top, tall) -> y | nil, thing,  push(x, z, r, low, high, tall) -> x, z, thing, far,
 	          roof(x, z, r, low, tall) -> y, thing,  air? = (x, z) -> lift, light, slow (0 to 1),
-	          wind? = (x, y, z, size) -> wx, wz in studs a second,  water? = (x, z) -> how high it stands there, else 0 }      (the client puts it together; dreams bring their own)
+	          wind? = (x, y, z, size) -> wx, wz in studs a second,  water? = (x, z) -> how high it stands there, else 0,
+	          weather? = (x, z) -> coat of content/Skies }      (the client puts it together; dreams bring their own)
+
+	A weather is a law (design/wild/NUMBERS.md 21.2): in an aurora everything weighs half, so every jump, throw and bounce goes twice as
+	high and twice as far; in frost water carries everybody but a hill, and on it one slides (me.ice).
 
 	me.law = the law of nature of what she is made of (content/Stuffs, `move`) or nil:
 	  runOn    over an edge she runs on in the air, as long as she runs, and falls when she stops or the time is up
@@ -30,6 +34,7 @@
 
 	What happened in a step comes back as a list of { name, ... }:
 	  jump            left    (an edge)        land force(0..1+) thing        bounce thing force        bump thing speed
+	  ice (frozen water is under her)
 	  splash depth    runs (over the edge)    looks (down, and falls)    climbs    over (the top of a wall)    flat    glides
 
 	Changing is a move. Speed stays: a horse at a gallop that becomes a kitten shoots along and slows down over a second.
@@ -64,6 +69,7 @@ export type State = {
 	slam: boolean,
 	on: any, -- the thing she stands on
 	swim: number, -- 0 dry .. 1 swims
+	ice: boolean, -- she stands on frozen water, or did when she left the ground
 	level: number, -- the ground under her
 	peak: number, -- how high she was since the ground
 	law: any, -- of the stuff she is made of
@@ -111,6 +117,7 @@ function Motion.new(x: number, y: number, z: number, yaw: number, size: number):
 		slam = false,
 		on = nil,
 		swim = 0,
+		ice = false,
 		level = y,
 		peak = y,
 		law = nil,
@@ -325,6 +332,9 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 		toz -= into * me.wallZ
 		towards = min(sqrt(tox * tox + toz * toz), 1)
 	end
+	local weather = if world.weather and not world.inside then world.weather(me.x, me.z) else nil
+	local weight = if weather == "aurora" then Config.AURORA else 1
+	local slick = me.ice and not me.air
 	local law = me.law
 	local act = law and law.act
 	local top = rule.speed * (1 - Config.WADE * me.swim) * (1 - 0.5 * slow)
@@ -343,7 +353,7 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 		local way = if v > 1.5 then atan2(-me.vx, -me.vz) else me.yaw
 		local angle = wrap(want - way)
 		local share = min(v / rule.speed, 1)
-		local rate = feel.turn * (3 - 2 * share) * grip
+		local rate = feel.turn * (3 - 2 * share) * (if slick then Config.ICE.turn else grip)
 		-- far off the way: brake first, then turn on the spot
 		local off = abs(angle)
 		-- no room to turn beside a wall: she stops, and goes the other way
@@ -358,19 +368,31 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 			* towards
 			* (if halts then 0 elseif off > 1.9 then 0.12 elseif off > 1 then 1 - (off - 1) * 0.55 else 1)
 		if v > top and pace >= top * towards * 0.99 then -- too fast is a gift: it only fades
-			local over = if me.air then Config.OVER_AIR else Config.OVER
+			local over = if me.air then Config.OVER_AIR elseif slick then Config.ICE.over else Config.OVER
 			v = max(top, v - (v - top * 0.6) * min(dt / over, 1))
 		elseif v < pace then
-			v = min(pace, v + (if me.glides then Config.DIVE else feel.rush * grip) * dt)
+			v = min(
+				pace,
+				v
+					+ (
+							if me.glides
+								then Config.DIVE
+								else feel.rush * (if slick then Config.ICE.rush else grip)
+						)
+						* dt
+			)
 		else
-			v = max(pace, v - feel.stop * grip * dt)
+			v = max(pace, v - (if slick then rule.speed / Config.ICE.stands else feel.stop * grip) * dt)
 		end
 		me.vx, me.vz = -sin(way) * v, -cos(way) * v
 		local look = clamp(wrap(way - me.yaw), -14 * dt, 14 * dt)
 		me.yaw = wrap(me.yaw + look)
 	elseif v > 0 then
 		local over = if v > top and not me.air then feel.stop * 0.5 else feel.stop
-		local now = max(0, v - over * (if me.air then 0.12 else 1) * dt)
+		local now = max(
+			0,
+			v - (if slick then rule.speed / Config.ICE.stands else over * (if me.air then 0.12 else 1)) * dt
+		)
 		me.vx *= now / v
 		me.vz *= now / v
 	end
@@ -414,7 +436,7 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 		me.vy = law.studs
 		me.y += me.vy * dt
 	elseif me.air then
-		local g = Config.GRAVITY * (1 - 0.65 * light)
+		local g = Config.GRAVITY * (1 - 0.65 * light) * weight
 		if me.vy > 0 then
 			if not input.hold and me.vy < feel.jump * 1.02 then
 				me.cut = true
@@ -430,7 +452,7 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 		else
 			me.vy -= g * dt
 		end
-		local most = feel.fall * (1 - 0.6 * light)
+		local most = feel.fall * (1 - 0.6 * light) * sqrt(weight)
 		if glides then
 			most = law.fall[size + 1]
 			-- it carries her where she looks, even when she only fell
@@ -550,7 +572,15 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 	end
 	local deep = 0
 	local water = if world.water then world.water(me.x, me.z) else 0
-	if level < water and not world.inside then -- a room under the land is dry
+	local ice = weather == "frost" and size < 3 and level < water
+	local stands = ice and (not me.air or me.y <= water)
+	if stands and not me.ice then
+		table.insert(did, { "ice" })
+	end
+	me.ice = stands
+	if ice then
+		level, thing = water, nil -- it carries her; whoever was in it stands on it
+	elseif level < water and not world.inside then -- a room under the land is dry
 		local float = Config.FLOAT * tall
 		deep = min((water - level) / float, 1)
 		level = max(level, water - float)

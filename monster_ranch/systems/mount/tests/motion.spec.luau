@@ -551,6 +551,62 @@ return function(t)
 			expect(math.abs(me.x) < 0.01).toBe(true)
 		end)
 
+		-- A weather is a law (design/wild/NUMBERS.md 21.2).
+		it("in an aurora every size jumps twice as high and twice as far", function()
+			local function jump(size: number, coat: string): (number, number)
+				local world = meadow({})
+				function world.weather()
+					return coat
+				end
+				local me, top = Motion.new(0, 0, 0, 0, size), 0
+				run(me, world, GO, 2)
+				local from = me.z
+				run(me, world, { x = 0, z = -1, hold = true, press = true }, DT)
+				run(me, world, { x = 0, z = -1, hold = true }, 8, function(one)
+					top = math.max(top, one.y)
+					return not one.air
+				end)
+				return top, from - me.z
+			end
+			for size = 0, 3 do
+				local high, far = jump(size, "clear")
+				local up, out = jump(size, "aurora")
+				expect(up / high > 1.8 and up / high < 2.2).toBe(true)
+				expect(out / far > 1.7 and out / far < 2.3).toBe(true)
+			end
+		end)
+
+		it("in frost water carries everybody but a hill, and on it one slides", function()
+			for size = 0, 3 do
+				local world, coat = meadow({}), "frost"
+				world.ground = function()
+					return -30
+				end
+				world.water = function()
+					return 0
+				end
+				world.weather = function()
+					return coat
+				end
+				local me = Motion.new(0, 0, 0, 0, size)
+				run(me, world, GO, 3)
+				if size == 3 then
+					expect(me.y < -10 and not me.ice).toBe(true) -- she breaks through and wades
+					continue
+				end
+				expect(me.y).toBe(0)
+				expect(me.ice and me.swim == 0).toBe(true)
+				local fast = -me.vz
+				run(me, world, STAY, 1)
+				expect(-me.vz > fast * 0.4).toBe(true) -- she lets go, and it goes on
+				run(me, world, STAY, 12)
+				expect(math.abs(me.vz) < 1).toBe(true)
+				coat = "clear" -- it thaws: she is in the water, softly
+				run(me, world, STAY, 1)
+				expect(me.y < 0 and me.swim > 0).toBe(true)
+			end
+		end)
+
 		it("a bale is a wall for a kitten and nothing for a house", function()
 			local world = meadow({ { "toon/bale", 0, -14, 0.7 } })
 			local kitten = Motion.new(0, 0, 0, 0, 0)

@@ -646,6 +646,69 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
+	it("nobody climbs up behind somebody who has hidden him", function()
+		local h, Mount = game(12)
+		local hides = true
+		local other = h.kernel._systemApi
+		function h.kernel:_systemApi(name)
+			return if name == "Hud"
+				then {
+					Hidden = function()
+						return hides
+					end,
+				}
+				else other(self, name)
+		end
+		local a, b = h:Join(), h:Join()
+		h:System("Big"):SetSize(b, Mount:Lead(b), 2)
+		h:Advance(2)
+		h:Reject(a, "Mount.Climb", { user = b.UserId })
+		expect(Mount:Behind(a)).toBe(nil)
+		hides = false
+		h:Advance(2)
+		h:Call(a, "Mount.Climb", { user = b.UserId })
+		expect(Mount:Behind(a)).toBe(b)
+	end)
+
+	it("a weather was good for something: frozen water under her, a jump nobody jumps by himself", function()
+		local h, Mount = game(12)
+		local Land, used = h:System("Land"), {}
+		local coat, water = "clear", -100
+		function Land:WeatherAt()
+			return coat
+		end
+		function Land:Water()
+			return water
+		end
+		local other = h.kernel._systemApi
+		function h.kernel:_systemApi(name)
+			return if name == "Clouds"
+				then {
+					Use = function(_, _, what)
+						used[what] = (used[what] or 0) + 1
+					end,
+				}
+				else other(self, name)
+		end
+		local p = h:Join()
+		local here = Mount:Where(p)
+		local ground = Land:Height(here.x, here.z)
+		local function walk(y: number)
+			h:Advance(0.2)
+			h:Call(p, "Mount.Walk", { x = here.x, y = y, z = here.z, r = 0 })
+		end
+		coat = "aurora"
+		walk(ground)
+		expect(used.aurora).toBe(nil)
+		walk(ground + 60)
+		expect(used.aurora).toBe(1)
+		coat, water = "frost", ground + 5
+		walk(ground + 5)
+		expect(used.frost).toBe(1)
+		walk(ground + 1)
+		expect(used.frost).toBe(1)
+	end)
+
 	it("nobody gets dizzy in a fight: the twelve seconds begin when it is over", function()
 		local h, Mount = game(12)
 		local Big, Friends = h:System("Big"), h:System("Friends")
