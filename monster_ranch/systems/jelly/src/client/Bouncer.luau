@@ -23,7 +23,8 @@ local Bounce = require(Shared.Bounce)
 local Bouncer = {}
 Bouncer.__index = Bouncer
 
-local STAND = 0.6 -- so near over the ground one stands on it
+local STAND = 0.6 -- so near over the ground one stands on it ..
+local CALM = 0.08 -- .. when one has not come down for so many seconds: the last frame of a fall is no standing
 
 function Bouncer.new(host: any): any
 	return setmetatable({
@@ -33,6 +34,7 @@ function Bouncer.new(host: any): any
 		pressed = nil, -- the last press at all
 		tap = nil, -- the last one that counts
 		peak = -math.huge,
+		calm = 0, -- seconds since one last came down
 		against = 0,
 		last = nil, -- the landing before this flight, for a press that comes a little late
 	}, Bouncer)
@@ -141,12 +143,15 @@ function Bouncer:Step(dt: number)
 	local at = host.place()
 	local flight = self.flight
 	if not host.free() then
-		self.flight, self.last, self.count, self.peak = nil, nil, 0, at.Y
+		self.flight, self.last, self.count, self.peak, self.high = nil, nil, 0, at.Y, nil
 		return
 	end
 	if not flight then
 		local y = host.under(at.X, at.Y, at.Z)
-		self.peak = if y and at.Y - y < STAND then at.Y else math.max(self.peak, at.Y)
+		self.calm = if self.high and self.high - at.Y > 0.1 then 0 else self.calm + dt
+		self.high = at.Y
+		local stands = y and at.Y - y < (if self.calm < CALM then 0.02 else STAND)
+		self.peak = if stands then at.Y else math.max(self.peak, at.Y)
 		return
 	end
 	self.peak = math.max(self.peak, at.Y)
