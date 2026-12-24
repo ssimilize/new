@@ -27,6 +27,9 @@
 				"Bodies": {
 					"$path": "systems/bodies/src/shared"
 				},
+				"Chain": {
+					"$path": "systems/chain/src/shared"
+				},
 				"Decor": {
 					"$path": "systems/decor/src/shared"
 				},
@@ -81,6 +84,9 @@
 				"Leap": {
 					"$path": "systems/leap/src/shared"
 				},
+				"Made": {
+					"$path": "systems/made/src/shared"
+				},
 				"Milestones": {
 					"$path": "systems/milestones/src/shared"
 				},
@@ -89,6 +95,9 @@
 				},
 				"Nests": {
 					"$path": "systems/nests/src/shared"
+				},
+				"Night": {
+					"$path": "systems/night/src/shared"
 				},
 				"Opening": {
 					"$path": "systems/opening/src/shared"
@@ -140,6 +149,12 @@
 				},
 				"Toys": {
 					"$path": "systems/toys/src/shared"
+				},
+				"Village": {
+					"$path": "systems/village/src/shared"
+				},
+				"Walk": {
+					"$path": "systems/walk/src/shared"
 				},
 				"Wild": {
 					"$path": "systems/wild/src/shared"
@@ -241,6 +256,9 @@
 				},
 				"Bodies": {
 					"$path": "systems/bodies/src/server"
+				},
+				"Chain": {
+					"$path": "systems/chain/src/server"
 				},
 				"Decor": {
 					"$path": "systems/decor/src/server"
@@ -376,6 +394,9 @@
 					},
 					"Big": {
 						"$path": "systems/big/src/client"
+					},
+					"Chain": {
+						"$path": "systems/chain/src/client"
 					},
 					"Decor": {
 						"$path": "systems/decor/src/client"
@@ -565,21 +586,14 @@
 		},
 		"Workspace": {
 			"$properties": {
-				"StreamingEnabled": false,
-				"SignalBehavior": "Deferred"
-			},
-			"Ground": {
-				"$className": "Part",
-				"$properties": {
-					"Anchored": true,
-					"Size": [2048, 4, 2048],
-					"CFrame": {
-						"CFrame": {
-							"position": [0, -2, 0],
-							"orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
-						}
-					}
-				}
+				"StreamingEnabled": true,
+				"StreamingMinRadius": 64,
+				"StreamingTargetRadius": 1024,
+				"StreamOutBehavior": "Opportunistic",
+				"StreamingIntegrityMode": "PauseOutsideLoadedArea",
+				"ModelStreamingBehavior": "Improved",
+				"SignalBehavior": "Deferred",
+				"FallenPartsDestroyHeight": -2000
 			}
 		},
 		"Lighting": {
@@ -595,10 +609,62 @@
 		},
 		"Players": {
 			"$properties": {
-				"RespawnTime": 1
+				"RespawnTime": 1,
+				"CharacterAutoLoads": false
 			}
 		},
-		"MaterialService": {},
+		"MaterialService": {
+			"LandClay": {
+				"$className": "MaterialVariant",
+				"$properties": {
+					"BaseMaterial": "Sandstone",
+					"StudsPerTile": 40,
+					"NormalMap": "rbxassetid://14108671870",
+					"RoughnessMap": "rbxassetid://14108672378"
+				}
+			},
+			"LandFelt": {
+				"$className": "MaterialVariant",
+				"$properties": {
+					"BaseMaterial": "Snow",
+					"StudsPerTile": 18,
+					"NormalMap": "rbxassetid://14108663154",
+					"RoughnessMap": "rbxassetid://14108663726"
+				}
+			},
+			"LandFlat": {
+				"$className": "MaterialVariant",
+				"$properties": {
+					"BaseMaterial": "Grass",
+					"StudsPerTile": 6,
+					"RoughnessMap": "rbxassetid://9873282563"
+				}
+			},
+			"LandRock": {
+				"$className": "MaterialVariant",
+				"$properties": {
+					"BaseMaterial": "Rock",
+					"StudsPerTile": 6,
+					"RoughnessMap": "rbxassetid://9873282563"
+				}
+			},
+			"LandSand": {
+				"$className": "MaterialVariant",
+				"$properties": {
+					"BaseMaterial": "Sand",
+					"StudsPerTile": 6,
+					"RoughnessMap": "rbxassetid://9873282563"
+				}
+			},
+			"LandWay": {
+				"$className": "MaterialVariant",
+				"$properties": {
+					"BaseMaterial": "Ground",
+					"StudsPerTile": 6,
+					"RoughnessMap": "rbxassetid://9873282563"
+				}
+			}
+		},
 		"StarterGui": {
 			"$properties": {
 				"ScreenOrientation": "LandscapeSensor"

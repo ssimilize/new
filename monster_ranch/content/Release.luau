@@ -10,7 +10,7 @@
 		Release.choose("wild")      fills Off again, in place (specs; the game itself only reads Set)
 ]]
 
-local Set = "sky" -- change this word to play the new game
+local Set = "wild" -- "sky" plays the old game; after a change: lune run scripts/project
 
 local CLOSED = {
 	"Shop", -- Robux: the owner decides when, and makes the products first (content/Shop.luau)
@@ -23,7 +23,6 @@ local ONLY: { [string]: { string } } = {
 		"Decor",
 		"Eggs",
 		"Flight",
-		"HeroStudio",
 		"Milestones",
 		"Opening",
 		"Pets",
