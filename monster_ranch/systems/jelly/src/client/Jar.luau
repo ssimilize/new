@@ -1,8 +1,9 @@
 --[[
 	Jar: the glass jar one of the four heads sits on, from inside: a mouse door for kittens, a round wall, a floor. What is in it says
-	the toy that has it (Frog, Sock).
+	the toy that has it (Frog, Sock, Fish).
 
-		local jar = Jar.new(ctx, { x, z }, { id, within = fn(x, z) -> y, recipe | nil, wall = fn(x, z, r, low) -> x, z, went = fn(inside) })
+		local jar = Jar.new(ctx, { x, z }, { id, within = fn(x, z) -> y, recipe | nil, wall = fn(x, z, r, low) -> x, z, went = fn(inside),
+		                                       free = fn() -> boolean | nil: the glass holds nobody just now })
 		                                       all of it in studs of the jar: its middle, its front +z, y over its plate
 		jar:Frame() -> CFrame | nil            where the land has put it
 		jar:Step(at) -> mine | nil, far        every frame; mine = where I am in it; nil: too far away to be drawn
@@ -86,6 +87,9 @@ function Jar:_world(): any
 			return nil, nil
 		end,
 		push = function(x: number, z: number, r: number, low: number): (number, number, any, number)
+			if room.free and room.free() then
+				return x, z, nil, 0
+			end
 			local at = frame:PointToObjectSpace(V(x, base, z))
 			local nx, nz = at.X, at.Z
 			local u, v = door(nx, nz)

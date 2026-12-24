@@ -6,6 +6,7 @@
 	  whoever has the hiccups, in every land: way 7 (Hiccups)
 
 	Save      day = the last day she has been in the bubble (Calendar.day); toe = the last day she made the toe in the sock laugh;
+	          look = the last day she has looked from between the feathers
 	          sugar = the last day she built the ants their castle; toes = which of the five, a bit each: all five are a foot, 50 stars, and it begins again
 	Session   nothing; who is down there and since when is only known here
 ]]
@@ -16,6 +17,7 @@ local Bell = require(Shared.Bell)
 local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Clock = require(Shared.Clock)
 local Piano = require(Shared.Piano)
+local Lift = require(Shared.Lift)
 local Place = require(Shared.Place)
 local Sugar = require(Shared.Sugar)
 local Toe = require(Shared.Toe)
@@ -35,7 +37,7 @@ local Jelly = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { day = 0, toe = 0, toes = 0, sugar = 0 }
+			return { day = 0, toe = 0, toes = 0, sugar = 0, look = 0 }
 		end,
 	},
 }
@@ -99,6 +101,24 @@ function Jelly.Init(context)
 			save.sugar = today
 			ctx:Dirty(player, "sugar")
 			stars = Bag:Add(player, "star", "all", Sugar.STARS, "sugar")
+		end
+		return { stars = stars }
+	end)
+
+	ctx.Net:Handle("Look", function(player)
+		local at, spot = Mount:Where(player), Place.AXOLOTL
+		if
+			not at
+			or not Mount:Near(player, spot.x, spot.z, HEARS)
+			or at.y < Land:Height(spot.x, spot.z) + Lift.HIGH
+		then
+			ctx:Fail("Not now.")
+		end
+		local save, today, stars = ctx:Section(player), Calendar.day(ctx:Now()), 0
+		if save.look ~= today then
+			save.look = today
+			ctx:Dirty(player, "look")
+			stars = Bag:Add(player, "star", "all", Lift.STARS, "look")
 		end
 		return { stars = stars }
 	end)

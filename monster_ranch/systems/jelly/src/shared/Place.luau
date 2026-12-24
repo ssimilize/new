@@ -6,7 +6,8 @@
 	  Place.deck(x, z) -> studs | nil      the two spoons of the bridge
 	  Place.STEPS  { { x, z, r } }         the five gumdrops, small to large;  Place.GATE { x, y, z } over which the last one throws
 	  Place.RIBS   { x }                   the five ribs across the ring road, from west to east;  Place.bridge(x, z) -> boolean
-	  Place.FROG   { x, z }                he sits on the jar with the piano (client/Frog); Place.HIPPO on the one with the sock (client/Sock)
+	  Place.FROG   { x, z }                he sits on the jar with the piano (client/Frog); Place.HIPPO on the one with the sock (client/Sock),
+	                                       Place.AXOLOTL on the one with the goldfish (client/Fish)
 	  Place.TUBS   { x, z }                around here somebody has the hiccups (server/Hiccups)
 	  Place.MOUTH  { x, z, r }             Place.water(x, z) -> boolean     the lagoon itself, not the ponds of the land
 	  Place.step(x, z) -> 1..5 | nil       which gumdrop is this
@@ -35,6 +36,7 @@ local Place = {
 	GATE = { x = X + 60, z = Z - 612, high = 95 },
 	FROG = { x = X - 340, z = Z - 340 },
 	HIPPO = { x = X + 340, z = Z - 340 },
+	AXOLOTL = { x = X + 345, z = Z + 335 },
 	TUBS = { x = X + 195, z = Z - 480 }, -- the shore side of the steaming tubs
 	RIBS = { X - 52, X - 26, X, X + 26, X + 52 },
 }
