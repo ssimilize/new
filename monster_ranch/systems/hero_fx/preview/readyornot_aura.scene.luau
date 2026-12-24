@@ -9,7 +9,7 @@ return function(s)
 	end
 	look(Vector3.new(0, 4.4, -16), Vector3.new(0, 3.9, 0), 38)
 	local clock = 0
-	for _, time in { 1.5, 2.6, 4.2, 5.2, 5.8, 8.6, 10.3, 11.4, 14.8, 16.6 } do
+	for _, time in { 4.2, 10.3, 16.6 } do
 		P.run(s, hero, time - clock)
 		clock = time
 		s:Shot(string.format("%.1f", time))

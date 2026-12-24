@@ -47,7 +47,7 @@ Colours: what is drawn here shines by itself and is seen darker than it was pain
 
 State: built, judged (by this lane, by day and night), passed (by the lead).
 
-26 aura, 30 entrance, 26 awakening, 33 trail, 26 steps.
+31 aura, 35 entrance, 31 awakening, 33 trail, 26 steps.
 
 | Set | Slot | Id | Name | Tier | In one sentence | State |
 |---|---|---|---|---|---|---|
@@ -162,20 +162,35 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | stitches | trail | stitches | Mended | 3 | The sky had a tear. You had a needle. | judged |
 | stitches | steps | cactus | Free Hugs | 3 | It has practised all week. Nobody has said yes so far. | judged |
 | byhand | aura | byhand | Work in Progress | 3 | Three lumps are kneaded into animals by nobody. Each one bows, and is a lump again. | judged |
+| dontletgo | aura | dontletgo | Static | 3 | Lost balloons drift by, get a shock and stick to you until you shake them off. | built |
+| fallsup | aura | fallsup | Falls Up | 3 | Crumbs leave the ground around you and rise. A very small moon lives on them. | built |
+| nearlydone | aura | nearlydone | Touching Up | 3 | Three brushes paint flowers around you. Two of them cannot agree on a colour. | built |
 | readyornot | aura | readyornot | Sewn Into the Air | 3 | A needle nobody holds sews a rabbit, a star and a cloud. A real rabbit would love to see them, but does not dare to look. | judged |
 | stillwet | aura | stillwet | It Won't Stay Put | 3 | Somebody climbs out of the puddle, runs once round you and jumps back in. | judged |
+| taketwo | aura | taketwo | Old Stock | 3 | Scratches, dust, and a light that is always late. A cat has noticed the light. | built |
+| tumbledry | aura | tumbledry | Cling | 3 | Four balls of lint get a shock from you, cling together, and sneeze apart. | built |
 | wobble | aura | wobble | Hold Still | 3 | Five cubes of jelly try to stand in a row for a photograph. One of them has hiccups. | judged |
 | - | entrance | anvil | Look Out | 3 | Something very heavy falls from the sky. It is made of foam. | judged |
 | byhand | entrance | byhand | Made to Order | 3 | Two very large thumbs press you into shape. They are quite pleased with it. | judged |
 | - | entrance | cannon | Dramatic Pause | 4 | Three, two, one, pff. Wait for it. | judged |
+| dontletgo | entrance | dontletgo | Some Air, Please | 3 | A dog pumps you up. An arm, a leg, the head, and then a little too much. | built |
+| fallsup | entrance | fallsup | Soft Landing, Twice | 3 | A shadow, for a long time. Then you, and after you bounce, everything that was lying there. | built |
 | - | entrance | letter | Special Delivery | 3 | Sent by air, stamped too hard, and you were inside. | judged |
+| nearlydone | entrance | nearlydone | Hold Still, Please | 3 | Somebody paints you, sighs, and turns the picture round. You do not have a moustache. | built |
 | readyornot | entrance | readyornot | Found You | 3 | There is a lump under the blanket. It giggles. Its two pigs look out at the bottom. | judged |
 | - | entrance | saucer | Lost Property | 4 | They bring back a cow. Then they look at the list again. | judged |
 | stillwet | entrance | stillwet | Splat | 3 | A blot. By accident it looks like you. Then it gets up. | judged |
+| taketwo | entrance | taketwo | Three, Two, One | 3 | Old films count down before they begin. You do not wait for the zero. | built |
+| tumbledry | entrance | tumbledry | Cycle Complete | 3 | A dryer opens in the air. Ping. First the socks fall out, then you do, warm. | built |
 | wobble | entrance | wobble | Turned Out | 3 | Upside down on a plate, one knock with the spoon, and hope that all of you comes out. | judged |
 | byhand | awakening | byhand | Mended with Gold | 5 | You crack a little in the oven. The Big Hands mend you, and they do not use glue. | judged |
+| dontletgo | awakening | dontletgo | Loose Ends | 5 | Both knots come undone. You grow as large as a hill, and then you whizz off. | built |
+| fallsup | awakening | fallsup | Total Eclipse | 5 | Day goes out. Everything rises. You take a bite of the moon, and the light comes back on the other side. | built |
+| nearlydone | awakening | nearlydone | By Numbers | 5 | The tree is blue, the sun is violet. One stroke across the whole sky, and it opens an eye. | built |
 | readyornot | awakening | readyornot | Ready or Not | 5 | You count to three with your eyes shut. Then you look. The ground giggles. | judged |
 | stillwet | awakening | stillwet | Coloured In | 5 | An empty page, and you are only a line. Then somebody dips the pen. | judged |
+| taketwo | awakening | taketwo | Take Two | 5 | A house, a piano, a pie, a train. The film runs back, and you do it again, all at once, dancing. | built |
+| tumbledry | awakening | tumbledry | High Voltage | 5 | You rub your feet, and every lost sock comes flying. Some find their other one. | built |
 | wobble | awakening | wobble | Second Helping | 5 | Somebody knocks on the plate. The third time you come down, somebody is under you. | judged |
 | - | trail | ants | Picnic Thieves | 3 | They have the cake, and they are leaving by air. | judged |
 | - | trail | bean | Growth Spurt | 4 | One bean, one second, and no gardener. | judged |

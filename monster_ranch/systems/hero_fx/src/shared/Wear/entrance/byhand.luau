@@ -146,7 +146,11 @@ return {
 
 		if clock > POP then
 			local e = clock - POP
-			come:She(0, max(0, 1.5 * Ease.hop(at(e, 0, 0.42)) + 0.05 * exp(-e * 6) * sin(e * 30)))
+			if e < 0.9 then
+				come:She(0, max(0, 1.5 * Ease.hop(at(e, 0, 0.42)) + 0.05 * exp(-e * 6) * sin(e * 30)))
+			else
+				come:Home()
+			end
 		end
 		kit:Put(state.spot, come:At(0, 2.4, 0.9))
 		if come:Once("drops", 0.02) then

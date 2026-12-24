@@ -271,9 +271,10 @@ function Draw:Bubble(x: number, y: number, z: number, r: number)
 end
 
 local function slice(card: Any, k: Any, x: number, y: number, r: number, colour: number, turn: number?)
-	card:Fill(oval(x, y, r * 1.12, r * 1.12), k.ink)
-	card:Fill(oval(x, y, r, r), colour)
-	card:Fill(oval(x, y, r * 0.84, r * 0.84), k.mix(colour, 0xFFFFFF, 0.85))
+	local round = if r < 0.2 then Brush.oval else oval -- (small ones of a large thing)
+	card:Fill(round(x, y, r * 1.12, r * 1.12), k.ink)
+	card:Fill(round(x, y, r, r), colour)
+	card:Fill(round(x, y, r * 0.84, r * 0.84), k.mix(colour, 0xFFFFFF, 0.85))
 	for i = 1, 7 do
 		local a = i / 7 * 2 * pi + (turn or 0.2)
 		local h = pi / 7 * 0.76
@@ -613,8 +614,8 @@ function Mould.fish(kit: Any): Any
 			draw:Light(-34, 0.2, 0.27, 0.03)
 			-- Where others have four rings, it has a lunch.
 			local card = draw:Card(0.1)
-			card:Fill(oval(0, 0.38, 0.6, 0.3), k.mix(k.second, k.main, 0.2))
-			card:Fill(oval(0, 0.4, 0.5, 0.22), k.mix(k.second, k.main, 0.5))
+			card:Fill(Brush.oval(0, 0.38, 0.6, 0.3), k.mix(k.second, k.main, 0.2))
+			card:Fill(Brush.oval(0, 0.4, 0.5, 0.22), k.mix(k.second, k.main, 0.5))
 			draw:Slice(0, 0.7, 0.42, 0.13, k.accent)
 			for _, f in
 				{
@@ -627,13 +628,14 @@ function Mould.fish(kit: Any): Any
 				}
 			do
 				local z = sqrt(max(0.02, 1 - f[1] * f[1] - (f[2] / 0.95) ^ 2))
-				draw:Card(z + 0.04):Fill(oval(f[1], f[2], f[3], f[3]), k.mix(k.accent, 0xFFFFFF, 0.35))
+				draw:Card(z + 0.04):Fill(Brush.oval(f[1], f[2], f[3], f[3]), k.mix(k.accent, 0xFFFFFF, 0.35))
 			end
-			local eyes = draw:Card(0.99)
-			local y = 0.27
+			-- Awake it rolls its eyes up to where she stands, and all of its face goes with them.
+			local eyes = draw:Card(if mood == "sleep" then 0.99 else 0.96)
+			local y = if mood == "sleep" then 0.27 else 0.44
 			for side = -1, 1, 2 do
 				local x = side * 0.27
-				eyes:Fill(oval(x + side * 0.17, y - 0.15, 0.09, 0.05), 0xFFB3C4)
+				eyes:Fill(Brush.oval(x + side * 0.17, y - 0.15, 0.09, 0.05), 0xFFB3C4)
 				if mood == "sleep" then
 					eyes:Line(
 						{ { x - 0.12, y + 0.02 }, { x, y - 0.06 }, { x + 0.12, y + 0.02 } },
@@ -650,15 +652,15 @@ function Mould.fish(kit: Any): Any
 					)
 				else
 					-- It looks at what stands on its forehead, with both eyes, and they meet.
-					eyes:Fill(oval(x, y + 0.02, 0.165, 0.195), k.ink)
-					eyes:Fill(oval(x, y + 0.02, 0.14, 0.17), 0xFFFFFF)
-					eyes:Fill(oval(x - side * 0.06, y + 0.1, 0.07, 0.08), k.ink)
-					eyes:Fill(oval(x - side * 0.075, y + 0.125, 0.025, 0.028), 0xFFFFFF)
+					eyes:Fill(Brush.oval(x, y + 0.02, 0.165, 0.195), k.ink)
+					eyes:Fill(Brush.oval(x, y + 0.02, 0.14, 0.17), 0xFFFFFF)
+					eyes:Fill(Brush.oval(x - side * 0.06, y + 0.1, 0.07, 0.08), k.ink)
+					eyes:Fill(Brush.oval(x - side * 0.075, y + 0.125, 0.025, 0.028), 0xFFFFFF)
 				end
 			end
 			if mood == "up" then
-				eyes:Fill(oval(0, y - 0.15, 0.05, 0.055), k.ink)
-				eyes:Fill(oval(0, y - 0.165, 0.03, 0.03), 0xFF5B6E)
+				eyes:Fill(Brush.oval(0, y - 0.15, 0.05, 0.055), k.ink)
+				eyes:Fill(Brush.oval(0, y - 0.165, 0.03, 0.03), 0xFF5B6E)
 			elseif mood == "happy" then
 				eyes:Fill(
 					Brush.smooth(
@@ -668,7 +670,7 @@ function Mould.fish(kit: Any): Any
 					),
 					k.ink
 				)
-				eyes:Fill(oval(0, y - 0.18, 0.04, 0.025), 0xFF5B6E)
+				eyes:Fill(Brush.oval(0, y - 0.18, 0.04, 0.025), 0xFF5B6E)
 			else
 				eyes:Line({ { -0.05, y - 0.13 }, { 0, y - 0.16 }, { 0.05, y - 0.13 } }, 0.03, k.ink, 3)
 			end

@@ -36,9 +36,13 @@ local function rise(t: number): (Vector3, Vector3, number)
 	local s = soft(clamp(t / 1.1, 0, 1))
 	return V(-1.4 + 1.4 * s, 3.2 + 6 * s, 19.5 + 4 * s - 0.35 * t), V(0, 6.2 + 4 * s, 0), 60
 end
+-- (Its forehead is nine studs nearer to us than she is: from above, or one sees no eyes.)
+local function meet(t: number): (Vector3, Vector3, number)
+	return V(-1.6 + 0.8 * t, 15.5, 20 - 0.5 * t), V(0, 12.6, 0), 56
+end
 local function born(t: number): (Vector3, Vector3, number)
-	local s = 1 - exp(-t * 5)
-	return V(0.9 - 0.5 * t, 13.8, 15 + 4 * s + 0.3 * t), V(0, 14.4, 0), 57
+	local s = 1 - exp(-t * 3.4)
+	return V(0.9 - 0.5 * t, 15.6, 10.5 + 9 * s + 0.2 * t), V(0, 16 - 3.2 * s, 0), 56
 end
 
 local piece: any = {
@@ -136,10 +140,10 @@ local function short(state: any, t: number)
 	local kit = state.kit
 	local flight = state.as == "flight"
 	local own = Toon.upright(kit, kit.hero:Feet().Position)
-	local size, hem = 2.75, 5.0
+	local size, hem = 3.1, 5.0
 	local up, eyes, lit, full, last = 0.1, 0.56, 0.62, 0.86, 1.52
 	if flight then
-		size, hem = 2.0, 3.6
+		size, hem = 2.6, 3.7
 		up, eyes, lit, full, last = 0.02, 0.3, 0.32, 0.55, 1.28
 	end
 	local s = pop(t - up, 0.62)
@@ -167,7 +171,9 @@ local function short(state: any, t: number)
 	end
 	if t >= full and state.done == true then
 		state.done = "all"
-		state.bubbles:Burst(6)
+		if not flight then -- (in the flight they would come at the camera)
+			state.bubbles:Burst(6)
+		end
 		state.drops[1]:Burst(4)
 		state.drops[3]:Burst(4)
 	end
@@ -418,6 +424,7 @@ piece.rows = {
 		EYES,
 		function(s)
 			s:Sound("blip")
+			Away.camera(s, "wobble.meet", meet)
 			s.hero:Face("o")
 			s.hero:Pose("stand")
 		end,
@@ -448,7 +455,7 @@ piece.rows = {
 	{
 		NAME,
 		function(s)
-			Away.title(s, SHUT - NAME - 0.04, 20.6)
+			Away.title(s, SHUT - NAME - 0.04, 20.8)
 			s:Sound("cheer")
 		end,
 	},

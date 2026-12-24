@@ -198,6 +198,6 @@ return {
 			end
 		end
 		kit:Put(state.spot, CFrame.new(if air then lies else ground))
-		state.bubbles:Rate(if size0 > 0.5 then 4 else 0)
+		state.bubbles:Rate(if size0 > 0.5 then 1 else 0)
 	end,
 }
