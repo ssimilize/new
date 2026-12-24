@@ -14,6 +14,7 @@
 	  Land:Ask(hour?, coat?)                only this hour and weather on this screen (pictures, films); nothing: by the clock
 	  Land:Roof(id, { x, z, r, low, high } | nil)    a room stands there (low, high: floor and ceiling): no tuft in it, and nothing
 	                                        falls on whoever looks from inside, the rain is only heard. nil: it is gone
+	  Land:Round(id, { x, z, r } | nil)     the grass in there bows outward and lies flat: a ring for a fight; nil: it rises again
 	Cues      Built (land), Dropped (land): one is near its border, or not any more      Cloud: I was thrown back by the cloud over a folded land
 	The ground itself is terrain, made by the server; near the eye it is drawn once more with clean edges (Drawn).
 ]]
@@ -46,6 +47,7 @@ local Land = { Name = "Land", Dependencies = { "Big" } }
 local ctx: any
 local stream: any
 local hound: any
+local rounds: { [string]: any } = {} -- grass that lies
 local express: any
 local grass: any
 local drawn: any
@@ -150,6 +152,13 @@ function Land:Roof(id: string, room: any)
 	end
 	if grass and room then
 		grass:Again(room.x, room.z, room.r)
+	end
+end
+
+function Land:Round(id: string, round: any)
+	rounds[id] = round
+	if grass then
+		grass:Round(id, round)
 	end
 end
 
@@ -305,6 +314,9 @@ function Land.Start()
 		express = Express.new(ctx)
 		grass = Grass.new(ctx)
 		Land._grass = grass -- for specs
+		for id, round in rounds do
+			grass:Round(id, round)
+		end
 		drawn = Drawn.new(ctx)
 		glitter = Glitter.new(ctx)
 		local hem = Hem.new(ctx)

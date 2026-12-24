@@ -7,6 +7,8 @@
 
 		Grass.new(ctx) -> grass      grass:Step(eye, dt?, her?)      grass:Count() -> tufts that stand      grass:Destroy()
 		grass:Again(x, z, r)         something was built there, or taken away (Roof)
+		grass:Round(id, { x, z, r } | nil)     what stands inside bows outward and lies flat until nil: a ring for a fight. Said again with a
+		                             larger r more of it bows. Whoever is set down in it later lies already.
 	her = what must be seen: whatever stands between the eye and her makes way, to the side it stands on, and comes back behind her. The camera
 	cannot walk round a blade of grass, and nine tenths of a kitten's picture was two of them (24 Dec 2026).
 ]]
@@ -65,6 +67,8 @@ local LEAN = math.rad(38) -- how far a tuft bends that stood right in it
 local BEND = 0.09 -- seconds to two thirds of the way
 local FARTHEST = 60 -- studs between eye and her; further away nobody looks for her
 local BESIDE = 14 -- studs beside a road with half as many tufts: a way has to look like a way from far
+-- A round of grass that lies: seconds until the wave is at its edge, and for one tuft to fall; to rise again; studs it may still be high.
+local WAVE, FALL, RISE, FLAT = 0.2, 0.16, 0.6, 0.8
 local HOME = 54 -- studs around a site where nothing of this grows
 
 local Grass = {}
@@ -80,6 +84,9 @@ function Grass.new(ctx: any)
 		_count = 0,
 		_bent = {},
 		_old = {},
+		_rounds = {}, -- [id] = { x, z, r }
+		_falls = {}, -- [slot] = true: it is on its way down or up
+		_time = 0,
 	}, Grass)
 end
 
@@ -93,7 +100,87 @@ local function clear(self: any)
 	table.clear(self._slots)
 	table.clear(self._todo)
 	table.clear(self._bent)
+	table.clear(self._falls)
 	self._count = 0
+end
+
+-- How a tuft lies that has fallen away from x, z: share 0 = it stands, 1 = it is down.
+function Grass.fallen(at: CFrame, x: number, z: number, half: number, tall: number, share: number): CFrame
+	local p = at.Position
+	local dx, dz = p.X - x, p.Z - z
+	local far = math.sqrt(dx * dx + dz * dz)
+	if far < 0.05 then
+		dx, dz, far = 1, 0, 1
+	end
+	dx, dz = dx / far, dz / far
+	-- along the ground there, its top a little over it
+	local drop = Ground.Height(p.X + dx * tall, p.Z + dz * tall) - p.Y
+	local lean = math.pi / 2 - math.atan2(drop, tall) - math.rad(9)
+	-- a bush on its side is as thick as it was wide: it goes into the ground until only its upper blades are left
+	local sink = max(0, tall * math.cos(lean) + half * math.sin(lean) - max(0, drop) - FLAT)
+	return CFrame.new(p.X, p.Y - sink * share, p.Z)
+		* CFrame.fromAxisAngle(Vector3.new(dz, 0, -dx), lean * share)
+		* at.Rotation
+end
+
+function Grass:_inside(slot: any): any
+	local p = slot.at.Position
+	for _, round in self._rounds do
+		if (p.X - round.x) ^ 2 + (p.Z - round.z) ^ 2 < round.r * round.r then
+			return round
+		end
+	end
+	return nil
+end
+
+function Grass:Round(id: string, round: any)
+	local was = self._rounds[id]
+	self._rounds[id] = round and table.clone(round) or nil
+	if not was and not round then
+		return
+	end
+	for _, slot in self._slots do
+		if not slot.thing or slot.waits then
+			continue
+		end
+		local now = self:_inside(slot)
+		if now and not slot.lies then
+			local p = slot.at.Position
+			local far = math.sqrt((p.X - now.x) ^ 2 + (p.Z - now.z) ^ 2)
+			slot.lies, slot.low = { x = now.x, z = now.z }, slot.low or 0
+			slot.waves = self._time + WAVE * far / now.r
+			slot.up = nil
+			self._bent[slot], self._falls[slot] = nil, true
+		elseif slot.lies and not now then
+			slot.up = slot.lies
+			slot.lies = nil
+			slot.waves = self._time + 0.3 * ((slot.gx * 7 + slot.gz * 13) % 5) / 5 -- not all at once, as grass does
+			self._falls[slot] = true
+		end
+	end
+end
+
+function Grass:_fall(dt: number)
+	for slot in self._falls do
+		if self._time < slot.waves then
+			continue
+		end
+		local from = slot.lies or slot.up
+		slot.low = if slot.lies then min(1, slot.low + dt / FALL) else max(0, slot.low - dt / RISE)
+		local u = slot.low
+		-- down like a mown one, faster and faster; up with a swing over its place
+		local share = if slot.lies
+			then u * u
+			else u * u * (3 - 2 * u) - 0.16 * math.sin(math.pi * u) * (1 - u)
+		slot.thing:PivotTo(Grass.fallen(slot.at, from.x, from.z, slot.half, slot.tall, share))
+		if slot.lies and u >= 1 or slot.up and u <= 0 then
+			self._falls[slot] = nil
+			slot.up = nil
+			if u <= 0 then
+				slot.thing:PivotTo(slot.at)
+			end
+		end
+	end
 end
 
 -- At the door of a mouse?
@@ -217,7 +304,8 @@ local function place(self: any, slot: any, step: any)
 		self._count -= 1
 	end
 	slot.at, slot.push = at, 0
-	self._bent[slot] = nil
+	slot.lies, slot.up, slot.low = nil, nil, 0
+	self._bent[slot], self._falls[slot] = nil, nil
 	if name then
 		local kind = string.match(name, "/(.+)$")
 		slot.half, slot.tall = (WIDE[kind] or SLIM) * scale, (HIGH[kind] or TUFT) * scale
@@ -227,6 +315,11 @@ local function place(self: any, slot: any, step: any)
 			slot.thing = self._kit:Put(name, at, { scale = scale, shadow = false })
 			slot.name = name
 			self._count += 1
+		end
+		local round = next(self._rounds) and self:_inside(slot)
+		if round then -- it lies already
+			slot.lies, slot.low = { x = round.x, z = round.z }, 1
+			slot.thing:PivotTo(Grass.fallen(slot.at, round.x, round.z, slot.half, slot.tall, 1))
 		end
 	end
 end
@@ -266,7 +359,15 @@ function Grass:_part(eye: Vector3, her: Vector3?, dt: number)
 			for gx = floor(x0 / step.cell), floor(x1 / step.cell) do
 				for gz = floor(z0 / step.cell), floor(z1 / step.cell) do
 					local slot = self._slots[gx % many * many + gz % many]
-					if slot and slot.thing and slot.gx == gx and slot.gz == gz and not bent[slot] then
+					if
+						slot
+						and slot.thing
+						and slot.gx == gx
+						and slot.gz == gz
+						and not bent[slot]
+						and not slot.lies
+						and not slot.up
+					then
 						if Grass.aside(eye, her, slot.at.Position, slot.half, slot.tall) > 0 then
 							bent[slot] = true
 							slot.side = nil
@@ -377,6 +478,8 @@ function Grass:Step(eye: Vector3, dt: number?, her: Vector3?)
 		slot.waits = nil
 		place(self, slot, step)
 	end
+	self._time += dt or 1
+	self:_fall(dt or 1)
 	self:_part(eye, her, dt or 1)
 	self:_tidy()
 end
