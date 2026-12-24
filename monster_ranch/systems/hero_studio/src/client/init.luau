@@ -160,7 +160,6 @@ function HeroStudio.Init(context)
 		end
 	end, { name = "Studio" })
 	HeroStudio.Moves = Moves.new(ctx)
-	HeroStudio.Won = Won.new(ctx, HeroStudio)
 	ctx.Net:On("Moved", function(news)
 		ctx.Cue:Publish("Moved", news.user, news.path)
 	end)
@@ -175,7 +174,7 @@ function HeroStudio.Init(context)
 			return
 		elseif HeroStudio.Wild then
 			if news.why ~= "tailor" and news.why ~= "shop" then -- those she sees on herself already
-				HeroStudio.Won:Add(news.paths)
+				Won(ctx, HeroStudio, news.paths)
 			end
 			return
 		end
