@@ -31,6 +31,9 @@ return {
 	THANKS = { stars = 20, most = 10 },
 	COMET = 2, -- lights the sky lends to everybody in the land
 	WRING = 1.2,
+	-- The cloud with two ears: a push sends it so far; at the third it lies down so high over a hilltop, which is looked for in a grid of
+	-- so many studs, so far inside its land; whoever stands so near is under the shower.
+	EARS = { push = 40, pushes = 3, high = 24, grid = 60, rim = 150, shower = 90 },
 	FRONT = 8, -- seconds until it has run over the land
 	TICK = 0.5,
 }

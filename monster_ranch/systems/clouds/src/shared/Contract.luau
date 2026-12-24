@@ -20,6 +20,9 @@ return function(T)
 			"Shower", -- player, { land, x, z }: a white one: what lies under it is wet
 			"Used", -- player, { coat, by = { userId } }: the first time this weather was good for something she did; by = who made it, {} = the land
 			"Thanked", -- player, { n }
+			"Pushed", -- player, { land, id, n = 1..3, waits, x, z }: she has batted the one with the ears; it drifts there. waits: it lies on a hilltop
+			"Soaked", -- player, { land, id, coat | false, x, z, by = { userId }, under = { userId } }: she has wrung out the one with the ears.
+			-- under = everybody the rain falls on, the wringers too: the whole land under a weather, 90 studs under a shower
 		},
 		State = { global = true, profile = true },
 	}

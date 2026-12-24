@@ -5,7 +5,9 @@
 	A row  { land, x, z      where it set out          path = { { x, z } } | false    the corners it rolls along, the last one is where it rests
 	         at              when, unix                hop = how much higher than usual it flies, in taps
 	         coat, full      what is in it, 0..1       since = unix | false           it has been drinking since then
-	         by = { userId } | false                   who holds it: then it is where the first of them is }
+	         by = { userId } | false                   who holds it: then it is where the first of them is
+	         ears = 0..3 | false                       somebody is asleep in it; so often it was pushed
+	         low = y | false                           it lies down where its way ends, its middle so high }
 
 		Sky.homes(land) -> { { x, z } }                       where the three hang
 		Sky.at(row, now) -> x, y, z, speed                    its middle; y over the zero of the land
@@ -77,6 +79,10 @@ function Sky.at(row: Any, now: number): (number, number, number, number)
 			x, z = to[1], to[2]
 		end
 		t = max(0, t - whole)
+		if row.low then
+			local down = u * u * (3 - 2 * u)
+			return x, y + (row.low - Config.HIGH) * down + sin(t * 0.7) * 0.8, z, speed
+		end
 	end
 	-- It drifts: a slow round that begins where it lies.
 	local drift = Config.DRIFT

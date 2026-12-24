@@ -17,6 +17,12 @@
 	  Clouds:Use(player, coat)                                         the law of this weather was good for something she did: whoever
 	                                                                   makes the law says it, every time; the first one is told (Used)
 	  Clouds:Held(player) -> id | nil
+	  Clouds:Ear(land, on?) -> id | nil                                somebody is asleep in one of them (WAYS 30): it gets two ears, for everybody.
+	                                                                   One a land; that it has one already, or none is free, does no harm. false: off
+	  Clouds:Eared(land) -> { id, x, y, z, coat, full, pushed, waits, by } | nil      by = player | nil: who holds it
+
+	The cloud with two ears is wrung out like every other one; whoever was in it sits in the puddle then (Soaked). Batted, it goes forty
+	studs on and says so (Pushed); the third time it lies down on a hilltop and waits. Who it is and when the next one comes is not known here.
 
 	A weather is a law (design/wild/NUMBERS.md 21.2). Here is that of the comet: who is in the land has two lights more (Big:Shine). Thunder is
 	in powers, the others where they work.
@@ -113,9 +119,9 @@ local function settle(row: Any, now: number)
 	row.since = false
 end
 
-local function send(id: string, x: number, z: number, now: number, path: Any, hop: number)
+local function send(id: string, x: number, z: number, now: number, path: Any, hop: number, low: number?)
 	local row = rows()[id]
-	row.x, row.z, row.at, row.path, row.hop = x, z, now, path, hop
+	row.x, row.z, row.at, row.path, row.hop, row.low = x, z, now, path, hop, low or false
 	dirty(id)
 end
 
@@ -156,6 +162,42 @@ local function id(player: Any, args: Any): string
 	return args.id
 end
 
+-- The highest place of the land that is not far from here: there the one with the ears lies down.
+local function top(land: string, x: number, z: number): (number, number, number)
+	local row, half = Lands.ById[land], Lands.SIDE / 2 - Config.EARS.rim
+	local best, bx, bz, by = -math.huge, x, z, 0
+	for gx = row.x - half, row.x + half, Config.EARS.grid do
+		for gz = row.z - half, row.z + half, Config.EARS.grid do
+			local y = Land:Floor(gx, gz)
+			local worth = y - math.sqrt((gx - x) ^ 2 + (gz - z) ^ 2) * 0.06
+			if worth > best then
+				best, bx, bz, by = worth, gx, gz, y
+			end
+		end
+	end
+	return bx, bz, by
+end
+
+-- Pushed instead of caught: it giggles and drifts on. The third time it waits.
+local function push(player: Any, which: string, args: Any, now: number): Any
+	local row = rows()[which]
+	local x, _, z = Sky.at(row, now)
+	row.ears = math.min(row.ears + 1, Config.EARS.pushes)
+	local waits = row.ears == Config.EARS.pushes
+	local ex, ez
+	if waits then
+		local y
+		ex, ez, y = top(row.land, x, z)
+		send(which, x, z, now, { { ex, ez } }, 0, y + Config.EARS.high)
+	else
+		local path = Sky.push(row.land, x, z, args.x, args.z, Config.EARS.push)
+		ex, ez = path[#path][1], path[#path][2]
+		send(which, x, z, now, path, 0)
+	end
+	ctx.Bus:Publish("Pushed", player, { land = row.land, id = which, n = row.ears, waits = waits, x = ex, z = ez })
+	return { taps = 0, other = false, ears = row.ears }
+end
+
 local function bat(player: Any, args: Any): Any
 	local which, now = id(player, args), ctx:Exact()
 	local row = rows()[which]
@@ -169,6 +211,9 @@ local function bat(player: Any, args: Any): Any
 		if meets[index].id == which or meets[index].other == which then
 			table.remove(meets, index)
 		end
+	end
+	if row.ears then
+		return push(player, which, args, now)
 	end
 	local others = {}
 	for other, one in rows() do
@@ -214,14 +259,11 @@ local function meet(now: number)
 						a.coat, a.full = coat, 1
 						dirty(one.id)
 					end
-					send(
-						one.other,
-						bx,
-						bz,
-						now,
-						Sky.push(b.land, bx, bz, bx - ax + one.dx, bz - az + one.dz, Config.PUSH),
-						0
-					)
+					if not b.low then
+						local far = if b.ears then Config.EARS.push else Config.PUSH
+						local path = Sky.push(b.land, bx, bz, bx - ax + one.dx, bz - az + one.dz, far)
+						send(one.other, bx, bz, now, path, 0)
+					end
 				end
 			end
 		end
@@ -375,6 +417,98 @@ function Clouds:Thank(maker: Any, player: Any): boolean
 	return false
 end
 
+-- ─── Somebody is asleep in one ───────────────────────────────────────────────────────
+
+local function eared(land: string): string?
+	for which, row in rows() do
+		if row.land == land and row.ears then
+			return which
+		end
+	end
+	return nil
+end
+
+function Clouds:Ear(land: string, on: boolean?): string?
+	local which = eared(land)
+	if on == false then
+		if which then
+			local row = rows()[which]
+			row.ears = false
+			if row.low then -- up it goes, from where it lay
+				send(which, row.path[#row.path][1], row.path[#row.path][2], ctx:Exact(), false, 0)
+			end
+			dirty(which)
+		end
+		return nil
+	elseif which then
+		return which
+	end
+	-- a white one before one that has drunk; the one farthest from any rider, so that nobody sees ears grow on it
+	local best, now = -1, ctx:Exact()
+	for other, row in rows() do
+		if row.land == land and not row.by then
+			local x, _, z = Sky.at(row, now)
+			local near = 1e6
+			for _, player in ctx:Players() do
+				local at = Mount:Where(player)
+				near = if at then math.min(near, (at.x - x) ^ 2 + (at.z - z) ^ 2) else near
+			end
+			local worth = near + if row.full <= 0 then 2e6 else 0
+			if worth > best then
+				best, which = worth, other
+			end
+		end
+	end
+	if which then
+		rows()[which].ears = 0
+		dirty(which)
+	end
+	return which
+end
+
+function Clouds:Eared(land: string): Any
+	local which = eared(land)
+	if not which then
+		return nil
+	end
+	local row, now = rows()[which], ctx:Exact()
+	local x, z = spot(which, now)
+	local _, y = Sky.at(row, now)
+	return {
+		id = which,
+		x = x,
+		y = y,
+		z = z,
+		coat = row.coat,
+		full = Sky.full(row, now),
+		pushed = row.ears,
+		waits = row.ears == Config.EARS.pushes,
+		by = if row.by then ctx:PlayerByUserId(row.by[1]) else nil,
+	}
+end
+
+-- Wrung out: whoever was in it sits below. Under a weather is the whole land, under a shower who stands there.
+local function soak(player: Any, which: string, land: string, x: number, z: number, coat: Any, whole: boolean)
+	local row = rows()[which]
+	if not row.ears then
+		return
+	end
+	local by, under = table.clone(row.by), {}
+	for _, other in ctx:Players() do
+		local at = Mount:Where(other)
+		local far = at and (at.x - x) ^ 2 + (at.z - z) ^ 2 or math.huge
+		if
+			table.find(by, other.UserId)
+			or at and Lands.at(at.x, at.z) == land and (whole or far <= Config.EARS.shower ^ 2)
+		then
+			table.insert(under, other.UserId)
+		end
+	end
+	row.ears = false
+	dirty(which)
+	ctx.Bus:Publish("Soaked", player, { land = land, id = which, coat = coat, x = x, z = z, by = by, under = under })
+end
+
 -- Whoever is in a land of the comet has two lights more, as long as both last.
 local function shine()
 	if not Big.Shine then
@@ -405,7 +539,9 @@ local function take(player: Any, args: Any): Any
 		table.insert(row.by, player.UserId) -- two hills on one cloud
 	else
 		settle(row, now)
-		row.by, row.hop, row.path = { player.UserId }, 0, false
+		local x, z = spot(which, now)
+		row.x, row.z, row.at = x, z, now
+		row.by, row.hop, row.path, row.low = { player.UserId }, 0, false, false
 	end
 	held[player] = which
 	dirty(which)
@@ -425,6 +561,7 @@ local function wring(player: Any): Any
 		-- The land takes no other weather yet: a few drops, and the cloud keeps what is in it.
 		ctx.Net:FireAll("Wrung", { id = which, land = land, coat = false, x = x or at.x, z = z })
 		ctx.Bus:Publish("Shower", player, { land = land, x = x or at.x, z = z })
+		soak(player, which, land, x or at.x, z, row.coat, false)
 		return { stars = 0, later = true }
 	elseif Sky.full(row, now) >= 1 then
 		local coat, by = row.coat, {}
@@ -460,11 +597,13 @@ local function wring(player: Any): Any
 			ctx.Bus:Publish("Made", who, { coat = coat, first = first })
 		end
 		ctx.Net:FireAll("Wrung", { id = which, land = land, coat = coat, x = x or at.x, z = z })
+		soak(player, which, land, x or at.x, z, coat, true)
 	else
 		row.coat, row.full, row.since = false, 0, false
 		dirty(which)
 		ctx.Net:FireAll("Wrung", { id = which, land = land, coat = false, x = x or at.x, z = z })
 		ctx.Bus:Publish("Shower", player, { land = land, x = x or at.x, z = z })
+		soak(player, which, land, x or at.x, z, false, false)
 	end
 	return { stars = stars }
 end
@@ -496,6 +635,8 @@ function Clouds.Init(context)
 					full = 0,
 					since = false,
 					by = false,
+					ears = false,
+					low = false,
 				}
 			end
 		end
