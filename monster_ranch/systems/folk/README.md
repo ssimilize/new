@@ -16,6 +16,9 @@ People with teams of monsters, and what friends do for each other. Contract: `sr
   bodies in pairs (first and third the same), Sir Thimble gets braver with every star. **Three of Jelly Lagoon:** Moo is no kitten while her
   ring holds, Custard has nerves (hit: a kitten; has hit: one larger), Pulpino juggles horse, house, kitten, the other way round after a star.
   Their brains are `shared/Habits`, rows added to those of `ring`; what gives them away on the body is `Person:_tell`.
+- **Banners** (`client/World/Banner`): a champion is ten pixels tall from fifty steps, so a pole of 21 studs stands beside him, with a cloth in his colour
+  (`flag` in Looks) and the rule of the week on it, turned to whoever comes. It hangs down while he has something for her, else it is rolled up.
+- **He knows her** (`Rules.back`, `back` in Cast): new words after a win, after a loss, for a hill, for a monster of his own family; each once a visit.
 - **Cups** (`server/Cups`): eight lanterns on the square of each land. Small Cup 3 lights, Great Cup 8. Everybody rings everybody once,
   folk fill up to four, everybody goes home with a sash for something she has really done.
 - **The rule of the week** (`shared/Turns`, played by `ring`: `Laws.ByCup`): every Saturday another one, the same on every server; one that ring has

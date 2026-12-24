@@ -6,6 +6,7 @@
 	  eyes     over the neck                                arm     shoulder { out, up, forward }; reach = shoulder to hand
 	  foot     ankle { out, up }                            holds   a recipe in the right hand
 	  pin      on the chest, from the hips: there a champion wears the picture of the rule of the week
+	  flag     colour of the cloth on his pole (client World/Banner)
 	  wears    { hat | nose = { recipe, at = from the neck, sinks = so much lower the larger it is } }: Body:Grow
 ]]
 return {
@@ -80,6 +81,7 @@ return {
 		arm = { 1.45, 1.85 },
 		reach = 1.7,
 		foot = { 0.75, 0.2 },
+		flag = Color3.fromHex("FF6FA0"),
 		pin = Vector3.new(0.55, 1.5, 1.52),
 		seed = 2,
 	},
@@ -93,6 +95,7 @@ return {
 		arm = { 1.55, 1.55 },
 		reach = 1.6,
 		foot = { 0.75, 0.4 },
+		flag = Color3.fromHex("FFB52E"),
 		pin = Vector3.new(0.62, 1.35, 1.72),
 		seed = 3,
 	},
@@ -107,6 +110,7 @@ return {
 		reach = 1.6,
 		foot = { 0.6, 0.35 },
 		holds = "folk/bean_stick",
+		flag = Color3.fromHex("F0633C"),
 		pin = Vector3.new(0.34, 1.75, 1.2),
 		seed = 4,
 	},
@@ -120,6 +124,7 @@ return {
 		arm = { 1.75, 2.2 },
 		reach = 2.3,
 		foot = { 0.95, 0.35 },
+		flag = Color3.fromHex("FF5D7E"),
 		pin = Vector3.new(-0.62, 1.62, 2.05),
 		seed = 8,
 	},
@@ -132,6 +137,7 @@ return {
 		arm = { 1.35, 1.9 },
 		reach = 1.9,
 		foot = { 0.6, 0.2 },
+		flag = Color3.fromHex("7C6BE8"),
 		pin = Vector3.new(0.5, 1.75, 1.36),
 		seed = 9,
 	},
@@ -146,6 +152,7 @@ return {
 		reach = 1.25,
 		foot = { 0.45, 0.3 },
 		holds = "plush/folk_pin",
+		flag = Color3.fromHex("2FA8D8"),
 		pin = Vector3.new(0.36, 1.0, 1.1),
 		seed = 10,
 	},
@@ -159,6 +166,7 @@ return {
 		arm = { 1.55, 2.15 },
 		reach = 1.6,
 		foot = { 0.8, 0.35 },
+		flag = Color3.fromHex("FF7DB0"),
 		pin = Vector3.new(0.62, 2.05, 1.47),
 		seed = 11,
 	},
@@ -171,6 +179,7 @@ return {
 		arm = { 1.5, 1.35 },
 		reach = 1.5,
 		foot = { 0.7, 0.25 },
+		flag = Color3.fromHex("FFC23A"),
 		pin = Vector3.new(-0.66, 1.36, 1.76),
 		seed = 12,
 	},
@@ -183,6 +192,7 @@ return {
 		arm = { 1.15, 1.0 },
 		reach = 2.2,
 		foot = { 0.65, 0.4 },
+		flag = Color3.fromHex("8C5BE0"),
 		pin = Vector3.new(0.5, 1.02, 1.2),
 		seed = 13,
 	},

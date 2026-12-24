@@ -4,7 +4,9 @@
 
 	  folk/patch_1 .. _12
 	  folk/belt        a wide belt with a copper buckle, origin = the middle of the waist, front +z; the patches sit on BELT (client World/Belt)
-	  folk/rosette     two tails of ribbon and a frill: behind the patch on the chest of a champion
+	  folk/pole, folk/cloth        the banner of a champion (client World/Banner): 21 studs, a bar across at 19.4; the cloth hangs from its origin,
+                               white, so that it takes the colour of the champion
+  folk/rosette     two tails of ribbon and a frill: behind the patch on the chest of a champion
 ]]
 local INK, CREAM = 0x33204A, 0xFFF6E0
 local SUN, ROSE, SKY, LEAF = 0xFFC52E, 0xFF5D8F, 0x5CC8E8, 0x55C04B
@@ -227,6 +229,37 @@ kit["folk/belt"] = function(make)
 	all:Scale(1, 1, 0.86)
 	all:Add(Shape.box(Vector3.new(0.78, 0.74, 0.16), { round = 0.06, steps = 1, colour = SUN }), 0, 0, -1.0)
 	return dress(make, all, 0.05)
+end
+
+kit["folk/pole"] = function(make)
+	local Shape = make.Shape
+	local all = Shape.lathe(
+		{ { 0, 1 }, { 0.7, 0.8 }, { 1.3, 0 }, { 0, 0 } },
+		{ sides = 8, smooth = 1, colour = PLUM }
+	)
+	all:Add(Shape.tube({ { 0, 0.4, 0 }, { 0, 20.6, 0 } }, 0.3, { sides = 6, smooth = 0, colour = CREAM }))
+	all:Add(
+		Shape.tube(
+			{ { -3.7, 19.4, 0.42 }, { 3.7, 19.4, 0.42 } },
+			0.24,
+			{ sides = 6, smooth = 0, colour = SUN }
+		)
+	)
+	for _, side in { -1, 1 } do
+		all:Add(Shape.ball(Vector3.new(0.9, 0.9, 0.9), 1):Paint(SUN), side * 3.8, 19.4, 0.42)
+	end
+	all:Add(Shape.ball(Vector3.new(1.7, 1.7, 1.7), 1):Paint(SUN), 0, 21.2, 0)
+	return dress(make, all, 0.1)
+end
+
+kit["folk/cloth"] = function(make)
+	local Shape = make.Shape
+	local function cut(w: number, h: number, notch: number): { any }
+		return { { -w, 0 }, { -w, -h }, { 0, -h + notch }, { w, -h }, { w, 0 } }
+	end
+	local all = Shape.slab(cut(3.2, 9.6, 2), 0.16, { colour = 0xFFFFFF })
+	all:Add(Shape.slab(cut(2.7, 8.6, 1.8), 0.1, { colour = 0xD9D2E4 }), 0, -0.3, 0.1)
+	return dress(make, all, 0.1)
 end
 
 kit["folk/rosette"] = function(make)

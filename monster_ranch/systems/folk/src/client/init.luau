@@ -22,8 +22,10 @@ local Looks = require(ReplicatedStorage.Systems.Folk.Looks)
 local Rules = require(ReplicatedStorage.Systems.Folk.Rules)
 local Turns = require(ReplicatedStorage.Systems.Folk.Turns)
 local Spots = require(ReplicatedStorage.Systems.Land.Spots)
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Lands = require(ReplicatedStorage.Content.Lands)
 
+local Banner = require(script.World.Banner)
 local Baron = require(script.World.Baron)
 local Belt = require(script.World.Belt)
 local Beside = require(script.World.Beside)
@@ -56,6 +58,7 @@ local barons: { [string]: Any } = {} -- [land]
 local blanket: Any = nil
 local beside: Any = nil -- another player near me, and what we can do together
 local belts: Any = nil
+local banners: { [string]: Any } = {} -- [champion]
 local said: { [string]: { [string]: boolean } } = {} -- [champion] = words he has said to me this visit
 local offers: { [string]: () -> () } = {}
 local jars: { Any } = {} -- on their way from somebody to me
@@ -293,6 +296,33 @@ local function thieves(feet: Vector3)
 	end
 end
 
+-- Has he something for her: the hearts he asks for are there, and he has not paid yet this week.
+local function worth(who: string): boolean
+	local one, Story = Cast.Champions[who], ctx:Get("Story")
+	local met = save and save.met[who]
+	return (not Story or Story:Hearts(one.land) >= one.hearts)
+		and not (met and met.week == Calendar.week(ctx:Now()))
+end
+
+local function flags()
+	for who in Cast.Champions do
+		local person, banner = people[who], banners[who]
+		if banner and not person then
+			banner:Destroy()
+			banners[who] = nil
+		elseif person then
+			if not banner then
+				local at = spots[who]
+				banner = Banner.new(ctx, at.x, at.z, Looks[who].flag)
+				banners[who] = banner
+			end
+			banner:Up(worth(who))
+			banner:Turn(Turns.now(ctx:Now()))
+			banner:Hide(person._fight ~= nil)
+		end
+	end
+end
+
 -- The fires of today near me, and who sits there.
 local function camping(feet: Vector3, busy: boolean)
 	local Ring = ctx:Get("Ring")
@@ -388,6 +418,7 @@ local function around(feet: Vector3)
 	places(feet)
 	camping(feet, busy)
 	thieves(feet)
+	flags()
 	beside:Step(feet, busy or blanket:Open())
 	local open = sack and not sack._freed and not busy and ((sack:At() - feet) * FLAT).Magnitude < TALK
 	offer("sack", open and {
@@ -483,6 +514,9 @@ local function step(dt: number)
 	end
 	for _, den in dens do
 		den:Step(dt)
+	end
+	for _, banner in banners do
+		banner:Step(dt, feet.Position)
 	end
 	for _, fire in fires do
 		fire:Step(dt, feet.Position)

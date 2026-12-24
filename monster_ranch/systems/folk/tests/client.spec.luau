@@ -120,6 +120,20 @@ return function(t)
 					return heard
 				end
 				expect(comes()).toBe("hill")
+				-- His banner hangs down, and is rolled up when he has paid this week.
+				local folder = find(c, "Folk_banner")
+				local function long()
+					local cloth = folder:FindFirstChild("folk/cloth", true)
+					return (if cloth:IsA("BasePart")
+						then cloth
+						else cloth:FindFirstChildWhichIsA("BasePart", true)).Size.Y
+				end
+				local whole = long()
+				save.met.honk.week = t.Content("Calendar").week(w.h.adapters.Clock.Unix())
+				w.h.kernel.State:Dirty(p, { "profile", "Folk" })
+				c:Advance(3)
+				expect(c:Problems()).toEqual({})
+				expect(long() < whole * 0.3).toBe(true)
 				expect(comes()).toBe("family")
 				expect(comes()).toBe("lost")
 				expect(comes()).toBeNil()
