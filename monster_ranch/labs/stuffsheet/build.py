@@ -1,6 +1,8 @@
 """Sheets of the stuffs in a Studio of their own, the real engine.
 
-  python labs/stuffsheet/build.py open      builds build/labs/stuffsheet.rbxl and opens it; closes only the Studio it opened last time
+  python tools/slot.py heavy python labs/stuffsheet/build.py sit [minutes = 20]    in the background: waits for memory, builds
+                                            build/labs/stuffsheet.rbxl, opens it, closes it when the time is up or `close` is called
+  python labs/stuffsheet/build.py open      the same without the queue; closes only the Studio it opened last time
   python labs/stuffsheet/build.py lease <studio id> [seconds to wait]     the Foundry lease of this Studio, right after opening it
   python labs/stuffsheet/build.py close     closes that Studio and gives the lease back
 
@@ -72,14 +74,20 @@ if __name__ == "__main__":
             pid = fh.read().strip()
         sys.exit(lease("acquire", "--holder", "stuff", "--session", "stuff sheets", "--studio", sys.argv[2], "--studio-pid", pid, "--mode", "edit",
                        "--ttl", "1500", "--reason", "sheets of nine materials, in a Studio of its own", "--wait", sys.argv[3] if len(sys.argv) > 3 else "0"))
-    elif what == "open":
+    elif what in ("open", "sit"):
         close()
         build()
         exe = max(glob.glob(os.path.expandvars(r"%LOCALAPPDATA%\Roblox\Versions\*\RobloxStudioBeta.exe")), key=os.path.getmtime)
         started = subprocess.Popen(f'"{exe}" -task EditFile -localPlaceFile "{PLACE}"', creationflags=0x8)
         with open(NOTE, "w") as fh:
             fh.write(str(started.pid))
-        print("studio", started.pid)
+        print("studio", started.pid, flush=True)
+        if what == "sit":
+            try:
+                started.wait(60 * float(sys.argv[2] if len(sys.argv) > 2 else 20))
+            except subprocess.TimeoutExpired:
+                close()
+                lease("release", "--holder", "stuff")
     elif what == "close":
         close()
         lease("release", "--holder", "stuff")

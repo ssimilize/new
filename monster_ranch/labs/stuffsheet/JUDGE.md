@@ -33,3 +33,8 @@ What each stuff must say at once:
 
 Not a fault: the pose, a shut eye, the light, what a family has around it (rings, lightning).
 At the end: the three worst, the three best, and one sentence on whether the whole sheet looks as if one hand had made it.
+
+## Before anybody looks
+
+`lune run labs/stuffsheet/faces -- ink plush jelly --form 2` finds what lies over an eye or a mouth in all 36 families by numbers (three seconds
+a body, through `tools/line.py <lane> + view !`), the most triangles and where colour gets lost. What it names is looked at first.

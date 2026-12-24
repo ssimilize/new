@@ -10,6 +10,9 @@
 		Recipes.make(line, stage, name, far, rest, slices?) -> template     what Shapes.make gives, so Puppet:Wear takes it; yields
 		    also: frames = { picture }  (film has three)   triangles, bytes, seconds, parts[i].look = { Material, Reflectance ... }
 
+		Recipes.shape(line, stage, name, far, rest) -> { k, body, groups .. }     only the numbers, before anything is painted or built:
+		                                                  labs/stuffsheet/faces.luau looks for what lies over a face
+
 	A RECIPE (all lengths in body heights, colours Vector3 0..1; `k` is described at `context`):
 	  colours   { most, apart }   snaps the coat to so many colours; nil = it keeps its soft changes
 	  tint      fn(colour) -> colour                   the coat's colours in this stuff
@@ -1275,18 +1278,10 @@ end
 
 local function nothing() end
 
-function Recipes.make(
-	line: string,
-	stage: string,
-	name: string,
-	far: boolean,
-	rest: (() -> ())?,
-	slices: number?
-): any
+function Recipes.shape(line: string, stage: string, name: string, far: boolean, rest: (() -> ())?): any
 	local pause: () -> () = rest or nothing
 	local recipe = Of[name]
 	assert(recipe, "there is no stuff called " .. tostring(name))
-	local began = os.clock()
 	local rig = Shapes.rig(line, stage)
 	local names = table.create(#rig.bones)
 	for i, bone in rig.bones do
@@ -1467,6 +1462,23 @@ function Recipes.make(
 			alone = true,
 		})
 	end
+
+	return { recipe = recipe, rig = rig, k = k, body = body, inner = inner, groups = groups }
+end
+
+function Recipes.make(
+	line: string,
+	stage: string,
+	name: string,
+	far: boolean,
+	rest: (() -> ())?,
+	slices: number?
+): any
+	local pause: () -> () = rest or nothing
+	local began = os.clock()
+	local shape = Recipes.shape(line, stage, name, far, pause)
+	local recipe, rig, k = shape.recipe, shape.rig, shape.k
+	local body, inner, groups = shape.body, shape.inner, shape.groups
 
 	-- The pictures. A core and a shell of light share the one of the skin they were made from.
 	local pictures, seen, own = {}, {}, {}
