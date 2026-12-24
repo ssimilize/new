@@ -6,7 +6,9 @@
 	  folk/thought    a flat cloud, 8 wide and 5.4 high, origin in its middle, front +z; two puffs lead down to whoever thinks it
 ]]
 local TAU = math.pi * 2
-local WOOL, CREAM, TEAL, ROSE, SUN = 0xF2B35E, 0xFFF6E0, 0x5CC8E8, 0xFF8FB3, 0xFFD84D
+local WOOL, TEAL, ROSE, SUN = 0xF2B35E, 0x5CC8E8, 0xFF8FB3, 0xFFD84D
+
+local PALE = 0xF4F1E6 -- the thought
 
 local kit = {}
 
@@ -102,8 +104,13 @@ kit["folk/thought"] = function(make)
 	}, { detail = 3 }):Scale(1, 1, 0.2)
 	cloud:Add(Shape.ball(Vector3.new(1.1, 0.95, 0.3), 2), -0.9, -3.3, 0)
 	cloud:Add(Shape.ball(Vector3.new(0.62, 0.55, 0.22), 2), -0.45, -4.15, 0)
-	cloud:Paint(CREAM)
-	return dress(make, cloud, 3, 0.1)
+	cloud:Paint(PALE)
+	-- It is drawn, not lit: with the sun behind it a cloud of cloth was grey, and one could hardly read it.
+	local list = make.Craft.toon(cloud, { unit = 3, line = 0.1, strokes = 0, shine = false, shade = 0.08 })
+	for _, one in list do
+		one.material, one.light = "Neon", true
+	end
+	return list
 end
 
 return kit

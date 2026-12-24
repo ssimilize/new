@@ -84,7 +84,11 @@ end
 function Caller:_point(x: number, z: number): Vector3
 	local at = (self:_plot() * CFrame.new(x, 0, z)).Position
 	local Land = self._ctx:Get("Land")
-	return Vector3.new(at.X, if Land then Land:Height(at.X, at.Z) else at.Y, at.Z)
+	local yard = self:_yard()
+	if Land and not (yard and yard.walks) then -- on his back the floor is the ranch itself
+		at = Vector3.new(at.X, Land:Height(at.X, at.Z), at.Z)
+	end
+	return at
 end
 
 -- Middle and half width of the thing it means.
@@ -116,7 +120,7 @@ function Caller:_think(row: Any)
 	local wish = Wishes.ById[row.wish]
 	local size = row.size or Wishes.size(wish, row.g)
 	local thing, body = Shown.pair(size, row.g)
-	local recipe = row.thing or Shown.recipe(wish)
+	local recipe = row.thing or Shown.recipe(wish, row.wants)
 	local mark = table.concat({ row.wish, tostring(recipe), tostring(size) }, "|")
 	if mark == self._mark then
 		return
@@ -229,7 +233,12 @@ function Caller:_walk(dt: number, me: Vector3?)
 	local speed = if far > 0.1 then math.min(far / math.max(dt, 1e-3), math.min(pace, far * 4 + 1)) else 0
 	local at = if far > 0.01 then was + gap.Unit * math.min(far, speed * dt) else was
 	local Land = self._ctx:Get("Land")
-	at = Vector3.new(at.X, if Land then Land:Height(at.X, at.Z) else at.Y, at.Z)
+	local yard = self:_yard()
+	if yard and yard.walks then
+		at = goal -- it is carried along
+	else
+		at = Vector3.new(at.X, if Land then Land:Height(at.X, at.Z) else at.Y, at.Z)
+	end
 	self._at = at
 	local eye = if me and ((me - at) * FLAT).Magnitude < NEAR then me + Vector3.new(0, 3, 0) else nil
 	if state == "comes" and far < 1 then

@@ -29,7 +29,9 @@ Decided here, because the page leaves it open:
 - A wish that fits already when the guest arrives is not asked for: it would be a present for nothing.
 - `stage` wants something flat: a thing at least as broad to each side as it is high.
 
-Not built: the wishes `view`, `sea` and `seek` (they are not asked for yet), shops, birds and the cards of section 7.
+- `view` (he carries it, and her) and `sea` (he sleeps in the land it has named) are asked for once he has got up for the first time.
+
+Not built: the wish `seek` (it is not asked for yet), shops, birds and the cards of section 7.
 
 Whoever wakes the shops up asks `Opening.open("shops", now, { step = Home:Step(player) })` first (from home step 5 on, NUMBERS.md 20.5): the rules here
 know no date.

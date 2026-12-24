@@ -2,7 +2,7 @@
 	Village, server: whoever visits a ranch brings a wish, a picture over the head: make that one fit. When it fits for ten seconds it
 	happens, whoever made it fit. Rows: shared/Wishes, what fits: shared/Fits. Messages: shared/Contract.luau.
 
-	Save      asks = { [name] = { wish, g, who? | line?, stuff? } }     who still waits: f1 = one of the folk (Callers), g<n> = a guest of home
+	Save      asks = { [name] = { wish, g, who? | line?, stuff?, wants? = land } }     who still waits: f1 = one of the folk (Callers), g<n> = a guest of home
 	          thanks = { [wish] = true }     met once           past = { wish }     the last nine, newest last
 	          owed = { { what, id, n } }: presents that had no room yet, they come later
 	          came = period of six hours of the last caller     visit = how many so far
@@ -28,6 +28,7 @@ local Lines = require(replicated.Content.Lines)
 local Providers = require(replicated.Packages.Providers)
 local HomeConfig = require(replicated.Systems.Home.Config)
 local HomeRules = require(replicated.Systems.Home.Rules)
+local WalkRules = require(replicated.Systems.Walk.Walk)
 local Callers = require(replicated.Systems.Village.Callers)
 local Config = require(replicated.Systems.Village.Config)
 local Fits = require(replicated.Systems.Village.Fits)
@@ -36,7 +37,7 @@ local Wishes = require(replicated.Systems.Village.Wishes)
 local Village = {
 	Name = "Village",
 	Dependencies = { "Big", "Home", "Bag", "Mount", "Friends" },
-	OptionalDependencies = { "Work" },
+	OptionalDependencies = { "Work", "Walk" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -64,10 +65,11 @@ end
 -- ─── What only the moment knows ──────────────────────────────────────────────────────
 
 local function near(owner: any): { any }
-	local site, list = Home:Site(owner), {}
+	local x, z = Home:Spot(owner, 0, 0) -- where the ranch is just now
+	local list = {}
 	for _, player in ctx:Players() do
-		local at = site and Mount:Where(player)
-		if at and (at.x - site.x) ^ 2 + (at.z - site.z) ^ 2 <= Config.REACH ^ 2 then
+		local at = x and Mount:Where(player)
+		if at and (at.x - x) ^ 2 + (at.z - z) ^ 2 <= Config.REACH ^ 2 then
 			table.insert(list, { player = player, at = at })
 		end
 	end
@@ -119,7 +121,15 @@ local function lives(owner: any, now: number): any
 	for _ in ctx:Section(owner).asks do
 		count += 1
 	end
-	local live = { pals = pals, guests = count, looks = looks, works = works, here = here }
+	local live: any = { pals = pals, guests = count, looks = looks, works = works, here = here }
+	-- The one underneath: on his feet with her on his back, or asleep in some land.
+	local Walk = ctx:GetSystem("Walk")
+	if Walk then
+		local row = Walk:Row(owner)
+		local walking = row and WalkRules.up(row, now)
+		live.up = walking and table.find(Walk:On(owner), owner) ~= nil
+		live.land = if walking then nil else Walk:Land(owner)
+	end
 	moments:List(owner, live)
 	return live
 end
@@ -147,6 +157,7 @@ local function choose(player: any, name: string, g: number, first: string?): str
 	local pieces, live = Home:Pieces(player), lives(player, ctx:Exact())
 	local function good(wish: string): boolean
 		return not Config.SOON[wish]
+			and not (Config.RIDES[wish] and (not live.land or Home:Giant(player) < 3))
 	end
 	if first and not table.find(save.past, first) then
 		local answer = Fits.now(first, g, pieces, live)
@@ -163,6 +174,21 @@ local function choose(player: any, name: string, g: number, first: string?): str
 		end
 	end
 	return nil
+end
+
+-- Which land it would like to see: an open one in which he does not lie now.
+local function elsewhere(player: any, wish: string): string?
+	local Walk = ctx:GetSystem("Walk")
+	if Wishes.ById[wish].live ~= "land" or not Walk then
+		return nil
+	end
+	local list = {}
+	for _, land in Lands.List do
+		if Lands.open(land.id) and land.id ~= Walk:Land(player) then
+			table.insert(list, land.id)
+		end
+	end
+	return list[ctx:Section(player).visit % math.max(1, #list) + 1]
 end
 
 local function ask(player: any, name: string, row: any)
@@ -184,7 +210,7 @@ function Village:Call(player: any): string?
 	save.came = ctx:Now() // (Config.EVERY * 3600)
 	ctx:Dirty(player, "visit")
 	ctx:Dirty(player, "came")
-	ask(player, FOLK, { wish = wish, g = 0, who = caller.id })
+	ask(player, FOLK, { wish = wish, g = 0, who = caller.id, wants = elsewhere(player, wish) })
 	return FOLK
 end
 
@@ -201,11 +227,13 @@ local function guests(player: any)
 		if not save.asks[name] and not guest.wished then
 			local wish = choose(player, name, guest.body or 0)
 			if wish then
-				ask(
-					player,
-					name,
-					{ wish = wish, g = guest.body or 0, line = guest.line, stuff = guest.stuff }
-				)
+				ask(player, name, {
+					wish = wish,
+					g = guest.body or 0,
+					line = guest.line,
+					stuff = guest.stuff,
+					wants = elsewhere(player, wish),
+				})
 			end
 		end
 	end
@@ -349,7 +377,9 @@ local function put(owner: any, name: string, row: any)
 	local was = all[key(owner)][name]
 	if was then
 		local same = true
-		for _, field in { "wish", "g", "who", "line", "thing", "slot", "pal", "size", "wait", "since" } do
+		for _, field in
+			{ "wish", "g", "who", "line", "thing", "slot", "pal", "size", "wait", "since", "wants" }
+		do
 			same = same and was[field] == row[field]
 		end
 		if same then
@@ -379,6 +409,7 @@ local function look(owner: any)
 		if was and was.met then
 			continue -- the one before is still glad
 		end
+		live.wants = ask.wants
 		local answer: any = Fits.now(ask.wish, ask.g, pieces, live)
 		if answer and answer.wait == "turn" and turned(owner, answer.slot, live.here) then
 			answer = { met = true, slot = answer.slot }
@@ -391,6 +422,7 @@ local function look(owner: any)
 			who = ask.who,
 			line = ask.line,
 			stuff = ask.stuff,
+			wants = ask.wants,
 			thing = piece and piece.recipe,
 			slot = answer.slot,
 			pal = answer.pal,

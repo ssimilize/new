@@ -2,7 +2,8 @@
 --[[
 	Shown: the picture of a wish: a thing, and beside it the one who wishes, so large that one sees at once which is the larger.
 
-		Shown.recipe(row) -> recipe | nil        a thing of the kind it means, for when none stands here; nil = a monster is meant
+		Shown.recipe(row, land?) -> recipe | nil    a thing of the kind it means, for when none stands here; nil = a monster is meant;
+		                                         land = where it would like to go
 		Shown.kit(id) -> Kit name                what one thing (not a toy of many parts) is drawn with
 		Shown.pair(size | nil, g) -> thing, body       how high each is drawn, 0..1; no size: only the thing
 ]]
@@ -24,12 +25,15 @@ local SAMPLES = {
 	tidy = "toon/sunflower",
 	wrong = "toon/sunflower",
 	lookout = "toon/mill",
+	view = "folk/umble_up",
 	smell = "toon/mill",
 }
 
-function Shown.recipe(row: Wishes.Row): string?
+function Shown.recipe(row: Wishes.Row, land: string?): string?
 	if row.pal then
 		return nil
+	elseif row.live == "land" then
+		return "folk/umble_" .. (land or "jelly")
 	elseif known[row.id] then
 		return known[row.id]
 	end

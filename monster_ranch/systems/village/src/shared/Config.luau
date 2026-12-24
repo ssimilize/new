@@ -28,7 +28,8 @@ return {
 	GIVES = { stuff = 12, treat = 2, star = 120, thing = 1, seed = 1, photo = 1, like = 1 },
 	HELPER = { star = 60, treat = 1 }, -- for a stranger who gave the light
 	EVERY = 6, -- hours: so often one of the folk comes by with a wish, if nobody waits already
-	SOON = { view = true, sea = true, seek = true }, -- until he can get up and walk (walk), and somebody can hide (the client)
+	SOON = { seek = true }, -- until somebody can hide (the client)
+	RIDES = { view = true, sea = true }, -- only where he has got up once (home, Giant)
 	STAND = { x = 11, z = 53 }, -- beside the gate: there one of the folk waits
 	REACH = 62, -- studs from the middle: who is at this ranch
 	WAS = 10, -- seconds a size is remembered, for a wish that wants to see something grow

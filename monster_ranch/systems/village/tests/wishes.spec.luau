@@ -3,45 +3,46 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Rules, Fits = t.Shared("Home", "Rules"), t.Shared("Village", "Fits")
 
-	local function boot(more)
+	local function boot(more, others)
 		local at = {}
-		local h = t.TestKernel.new({
-			systems = { "big", "bag", "home", "village" },
-			stubs = {
-				Land = {
-					Height = function()
-						return 0
-					end,
-				},
-				Mount = {
-					Where = function(_, player)
-						return at[player.UserId]
-					end,
-					Near = function(_, player, x, z, reach)
-						local here = at[player.UserId]
-						return here ~= nil and (here.x - x) ^ 2 + (here.z - z) ^ 2 <= reach ^ 2
-					end,
-					Lead = function(_, player)
-						return "m_" .. player.UserId .. "_1"
-					end,
-				},
-				Friends = {
-					List = function()
-						return { "m1", "m2" }
-					end,
-					Team = function()
-						return { "m1" }
-					end,
-					Get = function(_, _, id)
-						return { line = "line_" .. id, stuff = "ink", coat = false, hat = false }
-					end,
-					Key = function(_, player, id)
-						return "m_" .. player.UserId .. "_" .. string.sub(id, 2)
-					end,
-					Remember = function() end,
-				},
+		local stubs: any = {
+			Land = {
+				Height = function()
+					return 0
+				end,
 			},
-		})
+			Mount = {
+				Where = function(_, player)
+					return at[player.UserId]
+				end,
+				Near = function(_, player, x, z, reach)
+					local here = at[player.UserId]
+					return here ~= nil and (here.x - x) ^ 2 + (here.z - z) ^ 2 <= reach ^ 2
+				end,
+				Lead = function(_, player)
+					return "m_" .. player.UserId .. "_1"
+				end,
+			},
+			Friends = {
+				List = function()
+					return { "m1", "m2" }
+				end,
+				Team = function()
+					return { "m1" }
+				end,
+				Get = function(_, _, id)
+					return { line = "line_" .. id, stuff = "ink", coat = false, hat = false }
+				end,
+				Key = function(_, player, id)
+					return "m_" .. player.UserId .. "_" .. string.sub(id, 2)
+				end,
+				Remember = function() end,
+			},
+		}
+		for name, stub in others or {} do
+			stubs[name] = stub
+		end
+		local h = t.TestKernel.new({ systems = { "big", "bag", "home", "village" }, stubs = stubs })
 		local p = h:Join()
 		local Home = h:System("Home")
 		local site = Home:Site(p)
@@ -116,6 +117,40 @@ return function(t)
 			expect(Home:Guests(p).g9.wished).toBe(true)
 			h:Advance(60)
 			expect(h:Section(p, "Village").asks.g9).toBeNil()
+		end)
+
+		it("for another land is asked for when he can walk, and met when he sleeps there", function()
+			local walk = { land = "toon", row = nil, on = {} }
+			local h, p = boot(nil, {
+				Walk = {
+					Row = function()
+						return walk.row
+					end,
+					Land = function()
+						return walk.land
+					end,
+					On = function()
+						return walk.on
+					end,
+				},
+			})
+			local village = h:Section(p, "Village")
+			village.asks.f1 = { wish = "sea", g = 0, who = "porter", wants = "jelly" }
+			h:Advance(14)
+			expect(asks(h, p).f1.wait).toBe("land")
+			expect(asks(h, p).f1.wants).toBe("jelly")
+			walk.land = "jelly"
+			h:Advance(13)
+			expect(asks(h, p).f1.met ~= nil).toBe(true)
+			-- he sleeps: nobody asks for a ride
+			local Config = t.Shared("Village", "Config")
+			expect(h:System("Home"):Giant(p) < 3).toBe(true)
+			for _ = 1, 12 do
+				h:Section(p, "Village").asks.f1 = nil
+				h:System("Village"):Call(p)
+				local one = h:Section(p, "Village").asks.f1
+				expect(one == nil or Config.RIDES[one.wish] == nil).toBe(true)
+			end
 		end)
 
 		it("a full bag eats nothing: what has no room comes later", function()
