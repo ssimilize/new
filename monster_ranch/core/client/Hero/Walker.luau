@@ -54,6 +54,7 @@ local Workspace = game:GetService("Workspace")
 
 local Avatar = require(script.Parent.Avatar)
 local Feet = require(script.Parent.Feet)
+local Hang = require(script.Parent.Hang)
 local Mind = require(script.Parent.Mind)
 local Ride = require(script.Parent.Ride)
 local Star = require(script.Parent.Star)
@@ -115,6 +116,7 @@ function Walker.new(Hero: any, options: any): any
 		_facing = nil,
 		_world = options.world,
 		_worn = Worn.new(hero, { own = options.own }),
+		_hang = Hang.new(hero),
 		Doing = "stand",
 		_feet = Feet.new(hero),
 		_foot = { full = 18, speed = 0, turn = 0, vy = 0, air = false },
@@ -185,6 +187,11 @@ function Walker:Carry(how: any)
 		self:_dismounts()
 	end
 	self._carried = how
+end
+
+-- What hangs on her and is moved by itself (Hang): the scarf of wins.
+function Walker:Hang(piece: any?, others: { any }?)
+	self._hang:Wear(piece, others)
 end
 
 function Walker:Carried(): any
@@ -505,6 +512,7 @@ function Walker:Step(dt: number)
 		self._place = nil
 		if self._worn.look then
 			self._worn:Step(dt, { seen = false })
+			self._hang:Step(dt, false)
 		end
 		return
 	end
@@ -649,6 +657,7 @@ function Walker:Step(dt: number)
 	hero.Floor = if ground or rides and worn.coming then place.Y else nil
 	hero:Place(place)
 	worn:Under(if rides then carried.ride else nil, dt)
+	self._hang:Step(dt, seen > 0.5 and not lent and not worn.coming, if rides then carried.ride else nil)
 	hero:Step(dt)
 	self._under = if rides then carried.ride.critter else nil
 	self._underAt = if rides then carried.ride.critter.place else nil
@@ -663,6 +672,7 @@ end
 function Walker:Destroy()
 	self._avatar:Destroy()
 	self._worn:Stop(true)
+	self._hang:Stop()
 	if self._star then
 		self._star:Destroy()
 	end

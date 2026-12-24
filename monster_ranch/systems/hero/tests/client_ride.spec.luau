@@ -131,7 +131,20 @@ return function(t)
 					return wet
 				end
 				w.go(1.5)
-				expect(w.hero.Bond.now.swim > 0.9).toBe(true)
+				if w.hero.Bond.now.swim <= 0.9 then
+					local now, at = w.hero.Bond.now, w.Mount:Body().place.Position
+					error(
+						string.format(
+							"swims only %.2f (told %s): she is at %.1f, the water at %.1f, falls %.1f, air %s",
+							now.swim,
+							tostring(w.walker:Carried().ride.swim),
+							at.Y,
+							wet,
+							w.walker:Carried().ride.vy,
+							tostring(w.walker:Carried().ride.air)
+						)
+					)
+				end
 				expect(w.hero.Bond:_name(w.hero.Bond.now, 0, FRAME)).toBe("rideswim")
 				Land.Water = was
 				w.go(1.5)
@@ -251,7 +264,7 @@ return function(t)
 			for place in w.c:require(w.c.world.game:GetService("ReplicatedStorage").Systems.Work.Places).of do
 				table.insert(words, { "job", { id = place } })
 			end
-			for id in { wave = 1, laugh = 1, dance = 1, sit = 1, cheer = 1, thank = 1, sorry = 1, sleep = 1 } do
+			for id in { wave = 1, laugh = 1, dance = 1, sit = 1, cheer = 1, help = 1, thank = 1, hide = 1 } do
 				table.insert(words, { "feel", { id = id } })
 			end
 			for _, word in words do

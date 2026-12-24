@@ -36,6 +36,7 @@ local Door = require(script.Door)
 local Enters = require(script.Enters)
 local Feels = require(script.Feels)
 local Ringside = require(script.Ringside)
+local Rows = require(script.Rows)
 local Saddle = require(script.Saddle)
 local Tools = require(script.Tools)
 local Wheel = require(script.Wheel)
@@ -322,6 +323,47 @@ local function free(walker: any): boolean
 		and not walker.Stance
 		and (walker.Doing == "stand" or walker:Riding())
 end
+-- One looks at the other one and says hello.
+local function hail(who: any, whom: any, after: number)
+	task.delay(after, function()
+		local walker, other = walkers[who], walkers[whom]
+		if walker and other and not walker.Hero._gone and free(walker) then
+			walker.Mind:Notice(function()
+				return if other.Hero._gone then nil else other.Hero:Head().Position
+			end, 2.6, 0.7)
+			walker:Pose("hello")
+		end
+	end)
+end
+-- The noses of two monsters touch (Mount.Nosed): whoever sits on them bends over to look, and then they greet, on every screen.
+-- A rider of the land greets by itself; there it is only she.
+local function nosed(user: number, other: any, at: Vector3)
+	local a, b = Players:GetPlayerByUserId(user), nil
+	if type(other) == "number" then
+		b = Players:GetPlayerByUserId(other)
+	end
+	for _, player in { a, b } do
+		local walker = walkers[player]
+		if walker and walker:Riding() then
+			met[player] = os.clock() + 90
+			walker.Mind:Notice(at, 1.1, 0.9)
+		end
+	end
+	if a and b then
+		if a ~= ctx.Player and b ~= ctx.Player or not hidden(if a == ctx.Player then b else a) then
+			hail(a, b, 1.1)
+			hail(b, a, 1.4)
+		end
+	elseif a and walkers[a] then
+		task.delay(1.1, function()
+			local walker = walkers[a]
+			if walker and not walker.Hero._gone and free(walker) then
+				walker.Mind:React("love")
+				walker:Pose("hello")
+			end
+		end)
+	end
+end
 local function greet(now: number)
 	local mine = walkers[ctx.Player]
 	if now < greeted or not mine or not free(mine) then
@@ -340,19 +382,8 @@ local function greet(now: number)
 				if enters:Meets(mine, walker) then
 					return
 				end
-				local function face(of: any): () -> Vector3?
-					return function()
-						return if of.Hero._gone then nil else of.Hero:Head().Position
-					end
-				end
-				mine.Mind:Notice(face(walker), 2.6, 0.7)
-				mine:Pose("hello")
-				task.delay(0.55, function()
-					if walkers[player] == walker and not walker.Hero._gone and free(walker) then
-						walker.Mind:Notice(face(mine), 2.4, 0.7)
-						walker:Pose("hello")
-					end
-				end)
+				hail(ctx.Player, player, 0)
+				hail(player, ctx.Player, 0.55)
 				return
 			end
 		end
@@ -427,6 +458,7 @@ local function begin()
 	end)
 	Feels.start(ctx, System)
 	Feels.looks(ctx, System)
+	ctx.Cue:Subscribe("Mount.Nosed", nosed)
 	ringside = Ringside.start(ctx, System)
 	around = Around.start(ctx, System)
 	wheel = Wheel.new(ctx, System)
@@ -471,6 +503,7 @@ local function walk(dt: number)
 		greet(os.clock())
 		enters:Step(0.5)
 		sleeves()
+		Rows.step(ctx, walkers)
 		for player, wears in table.clone(later) do
 			dress(player, wears)
 		end

@@ -50,13 +50,18 @@ return function(t)
 			function walker:Destroy()
 				table.insert(b.gone, options.character)
 			end
+			function walker:Hang(piece, others)
+				self.hangs, self.others = piece and piece.id, others and #others or 0
+			end
+			function walker:Riding()
+				return b.rides == true
+			end
 			for _, name in
 				{
 					"Step",
 					"Carry",
 					"Carried",
 					"Shows",
-					"Riding",
 					"Hopping",
 					"Rests",
 					"Leaps",
@@ -167,6 +172,83 @@ return function(t)
 				end
 				b.c:Advance(100)
 				expect(#b.did).toBe(4)
+				expect(b.c:Problems()).toEqual({})
+			end
+		)
+
+		it(
+			"greets when the noses of two monsters touch, once, and nobody whom one does not want to see",
+			function()
+				local b = bench()
+				local CF, V3 = b.c.globals.CFrame, b.c.globals.Vector3
+				local guest = b.join(501)
+				local me = b.c.localPlayer.UserId
+				-- Behind her back: by themselves they would not greet.
+				b.at = { [b.c.character] = CF.new(0, 0, 0), [guest.Character] = CF.new(0, 0, 9) }
+				b.rides = true
+				local function touch(other: any)
+					b.c.world:Run(function()
+						b.c.kernel:_cue("Mount.Nosed"):Fire(me, other, V3.new(0, 1, 4))
+					end)
+					b.c:Advance(3)
+				end
+				touch(501)
+				expect(b.did).toEqual({ { "me", "hello" }, { "guest", "hello" } })
+				-- A rider of the land greets by itself.
+				b.did = {}
+				touch("camp_toon")
+				expect(b.did).toEqual({ { "me", "love" }, { "me", "hello" } })
+				b.did = {}
+				b.c.kernel._systems.Hud = {
+					state = "ready",
+					module = {
+						Hidden = function(_, _, other)
+							return other == guest
+						end,
+					},
+				}
+				touch(501)
+				expect(b.did).toEqual({})
+				b.c.kernel._systems.Hud = nil
+				expect(b.c:Problems()).toEqual({})
+			end
+		)
+
+		it(
+			"wears the scarf of wins as long as the longest row, and has it round the neck of who is near",
+			function()
+				local b = bench()
+				local CF = b.c.globals.CFrame
+				local guest = b.join(501)
+				local me, other = b.walkers[b.c.character], b.walkers[guest.Character]
+				b.at = { [b.c.character] = CF.new(0, 0, 0), [guest.Character] = CF.new(0, 0, -4) }
+				local rows = { ["u" .. b.c.localPlayer.UserId] = 1, u501 = 7 }
+				local Rows = b.c:require(b.c.systems.Hero.Rows)
+				local Players = b.c.world.game:GetService("Players")
+				local walkers = { [Players.LocalPlayer] = me, [guest] = other }
+				local ctx = {
+					Player = Players.LocalPlayer,
+					Store = {
+						Get = function(_, path)
+							return rows[string.match(path, "u%d+$")]
+						end,
+					},
+				}
+				local function look()
+					b.c.world:Run(function()
+						Rows.step(ctx, walkers)
+					end)
+					return { me.hangs or false, me.others, other.hangs or false, other.others }
+				end
+				-- Nobody wears it.
+				me.Hero._look, other.Hero._look = { pieces = {} }, { pieces = {} }
+				expect(look()).toEqual({ false, 0, false, 0 })
+				-- One hand is the roll by itself.
+				me.Hero._look, other.Hero._look =
+					{ pieces = { "neck/onemore" } }, { pieces = { "neck/onemore" } }
+				expect(look()).toEqual({ false, 0, "onemore", 0 })
+				rows["u" .. b.c.localPlayer.UserId] = 24
+				expect(look()).toEqual({ "onemore", 1, "onemore", 0 })
 				expect(b.c:Problems()).toEqual({})
 			end
 		)

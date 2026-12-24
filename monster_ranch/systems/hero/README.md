@@ -55,8 +55,8 @@ stands where she belongs when she is back. Nobody else hides her or the characte
 **The eight signs** are this wheel (NUMBERS 21.18). `help` = the paw as high as it goes: in a fight of mine everybody may walk in from then on
 (`Ring:Help`), and Ring lets it go up by itself when a fight lasts too long; key 6 at any time, and in a fight a tap on yourself. `hide` = hands over
 her ears: with somebody near, the wheel first shows their faces, a tap on one hides the two from each other (`Hud:Hide`), and nobody is told.
-Who is hidden sees no sign, no greeting and no entrance of the other one. **Decided here:** of the eight in HERO.md `sorry` went (a bow says it) and
-`sleep` is one of the two ways to sit; both are still acts for whoever asks for them.
+Who is hidden sees no sign, no greeting and no entrance of the other one. **Decided here:** of the eight in HERO.md `sorry` and `sleep` went: a bow says the
+one, and to doze is one of the two ways to sit.
 
 **The wheel** (`src/client/Wheel`): a tap on your monster, a finger resting on her, G, or the right stick pressed opens the eight feelings in a ring around her; a choice, a tap beside it or
 six seconds close it. Nothing stands on the glass, no finger is taken from the camera, and it stays shut in a fight, a film, a dream and on a page.
