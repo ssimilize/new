@@ -45,3 +45,18 @@ Newest last. A session that takes this lane over reads the tail first.
   9. NOT done: nothing seen in Studio, thirty not measured there. Both wait for the bus (#1694): `--lua hero 1 95`, `--lua heroes 1 60`.
      NOT run yet: `client_one client_ride client_ringside client_wheel client_around client_crowd Wear`; they stand in `python tools/line.py hero --show`.
   10. Next: read those and mend; the rival of a duel (asked ring for `show:Rival()`, #1742); then Studio.
+- 2026-12-24T18:52:52Z doing: hero: stance, calls, stars and end of a fight by herself; wheel of eight feelings (needs place 'feel' in hud); weather and water reach her; specs and Studio films wait
+- 2026-12-24T19:45:00Z OPEN WORLD, second stretch, ten true lines (last commit before this: the frame of hers costs less):
+  1. Since 18:55Z: she reaches for what the finger holds (`Big.Held`), only the one whose hand it was pulls (`Big:Giver`), light goes from hand to hand between friends (`give`),
+     a deed can bring its own face, rain is four beats, `Hero:Hands()` gives the colours of her hands, `hero:Rides` seats the hero of a film.
+  2. Two who meet wave to each other from the saddle, too. She answers the dog of Toon, a cloud that throws her back, stones and strings that have sung, a pile that laughs.
+  3. The wheel of feelings stands on hud's place `feel`; hud's way back closes it. Picture `hero/wheel` waits in the line.
+  4. Reviews: frame 14 (a Bin for each guest) and cheaters 12 (clothes changed seven times a second: sewn every other second here) are mended.
+  5. Riders far away slid about on their backs between two steps; now they go along with the monster (`Hero:Along`, spec in `core/tests/HeroRide`).
+  6. Her frame (`Hero.Walk` 0.8 ms on this PC, 4.8 on a phone) costs less: hair and cloth 30 times a second from 14 studs on, taking turns; bones reckoned once for skin, ink, gold;
+     my own hero every other frame from 40 studs on; thirty never think in the same frame. In Lune the hair takes 1.8 instead of 3.1 ms. NOT measured in Studio.
+  7. Lua memory: a hero keeps 3 to 7 MB while she is being sewn; `hero_studio/Rows` reads all 521 pieces for their names and keeps 21 MB: told studio (#1886). `tools/heap`.
+  8. Green: `client_crowd client_everybody client_memory` 10 of 10 (14:00, before 5 and 6), the pure specs of hair, hands, bones and poses 13 of 13 (after 6). All 36 lines carry her as a
+     horse (`build/shots/bond_seats1.png`); four of them are looked at again from the front.
+  9. NOT green yet: `client_ride` (14:34: a system was half written in that minute, runs again). NOT run: `client_guests client_give client_ringside client_wheel client_around HeroRide`.
+  10. Wait for others: Studio (bus: scenes `hero`, `heroes`), games (one line in `Work:Show`, #1908), ring (`show:Rival()`).
