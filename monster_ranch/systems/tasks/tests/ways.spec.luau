@@ -111,6 +111,47 @@ return function(t)
 		end)
 	end)
 
+	describe("The herd one has led", function()
+		local ID = "goose_crossing"
+		local function lead(w, p)
+			local place = w.Tasks:Place(ID)
+			w:Go(p, place.x, place.z)
+			w.h:Advance(3)
+			w:Play(p, ID, 150)
+		end
+
+		it("one of them turns round and wants somebody of its own size who stays", function()
+			local w, given, p = world(13)
+			lead(w, p)
+			local wait = w.h:Session(p, "Tasks").ways.herd.wait
+			w:Go(p, wait.x, wait.z)
+			w:Size(p, wait.size + 1)
+			w.h:Advance(4)
+			expect(given).toEqual({}) -- far too large
+			w:Size(p, wait.size)
+			for step = 1, 8 do -- and nobody runs circles around it
+				w:Go(p, wait.x + step % 2 * 4, wait.z)
+				w.h:Advance(0.4)
+			end
+			expect(given).toEqual({})
+			w.h:Advance(2)
+			expect(given).toEqual({ "herd mossbun ink " .. wait.size })
+			expect(w.h:Session(p, "Tasks").ways.herd).toBeNil()
+		end)
+
+		it("goes on with the herd when nobody comes, and turns round again the next time", function()
+			local w, given, p = world(13)
+			lead(w, p)
+			w:Go(p, 0, 0)
+			w.h:Advance(80)
+			expect(given).toEqual({})
+			expect(w.h:Session(p, "Tasks").ways.herd.wait).toBeNil()
+			w.h:Advance(120)
+			lead(w, p)
+			expect(w.h:Session(p, "Tasks").ways.herd.wait ~= nil).toBe(true)
+		end)
+	end)
+
 	describe("The footprint pond", function()
 		local Pond = t.Shared("Tasks", "Kinds.Pond")
 		local ID = "soft_ground"

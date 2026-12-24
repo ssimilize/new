@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
 local Shared = ReplicatedStorage.Systems.Tasks
 local Plan = require(Shared.Kinds.Herd)
+local Turner = require(script.Parent.Parent.Turner)
 
 local V, CF, TURN = Vector3.new, CFrame.new, CFrame.Angles
 
@@ -25,6 +26,10 @@ function Herd:_clear()
 	if self.pen then
 		self.shelf.Kit:Drop(self.pen)
 		self.pen = nil
+	end
+	if self.turner then
+		self.turner:Destroy()
+		self.turner = nil
 	end
 	self.crowd = {}
 end
@@ -53,6 +58,7 @@ function Herd:Show(state: any)
 				step = 0,
 			}
 		end
+		self.turner = Turner.new(shelf, plan.size)
 		local at = CF(plan.pen.x, shelf.Ground(plan.pen.x, plan.pen.z), plan.pen.z)
 		self.pen = shelf.Kit:Put(
 			"toon/task_pen",
@@ -117,6 +123,17 @@ function Herd:Step(dt: number)
 				* TURN(lean, 0, if moving then math.sin(one.step) * 0.08 else 0)
 		)
 	end
+	-- The one that is none of them walks last.
+	local last = #self.crowd + 1
+	local a, r = last * 2.4, math.sqrt(last - 0.6) * studs * 0.95 * apart
+	local first = self.crowd[1]
+	self.turner:Step(
+		dt,
+		self.x + math.sin(a + time * 0.05) * r,
+		self.z + math.cos(a + time * 0.05) * r,
+		first.turn,
+		false
+	)
 	if self.mood == "dream" and time - (self.puffed or -9) > 1.6 then
 		self.puffed = time
 		shelf.Stage.Fx:Burst("petals", V(self.x, shelf.Ground(self.x, self.z) + 2, self.z), { size = 0.7 })

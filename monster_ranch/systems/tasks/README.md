@@ -28,8 +28,9 @@ section tasks. State and API: the headers of `src/server/init.luau` and `src/cli
 | `hat` | a hat runs round a small hill, a bald man after it | into the hole as a kitten; make the hat fit the thief or the thief fit the hat, three times | it wobbles into the hat stand | all hats fly out, one of them lands on him |
 | `pond` | soft ground with an old print in it | stamp your own print, come back when it is full (two hours, or 40 minutes of play), sit at its edge as a kitten and keep still | who is large makes a splash; a kitten leaves no print | somebody in the size of the print, or a duck |
 
-**Ways to a friend** hide in five of them (`src/server/Ways.luau`, `Config.WAYS`; `design/wild/WAYS.md` 8, 15, 25, 26, 27): the shy one on the scales, the one with
-the short cuts at the race, the one stuck behind the cork, the hat thief, who lives in the footprint. A way opens with so many friends or so many hours,
+**Ways to a friend** hide in six of them (`src/server/Ways.luau`, `Config.WAYS`; `design/wild/WAYS.md` 8, 15, 23, 25, 26, 27): the shy one on the scales, the one with
+the short cuts at the race, the one stuck behind the cork, the hat thief, who lives in the footprint, and the one that walks
+with the herd and turns round when it is home (`client/Turner`: she waits for somebody of her own size who sits down). A way opens with so many friends or so many hours,
 rests for two hours of play when it has given somebody, and is certain.
 
 What a kind pays and how long it rests: `src/shared/Config.luau`, KINDS. Paid once a game day (24 minutes) for each place; played as often

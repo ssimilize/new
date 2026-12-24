@@ -524,6 +524,7 @@ function Tasks.PlayerAdded(player)
 end
 
 function Tasks.PlayerRemoving(player)
+	Ways.Gone(player)
 	leave(player)
 end
 

@@ -421,7 +421,7 @@ Events   Solved { task, kind, stars }        Oops { task, what }        Boo { x,
 Topics   Done { task, kind, land, problem, paid }        Opened { task, kind, land, x, z }
 P  done = { [task] = game day }, boo = { day, n }, tries = { [way] = n }, ponds = { [task] = { size, at, play, full } }: my footprints
 S  now = false | { task, kind, at, ... }: own rounds (race, copy) live here; dash, sumo, seek, cork and hat are one for all in G
-   ways = { [way] = { line, stuff, tries } }: who waits for me here (plank, race, cork, hat, pond)      run = { [task] = unix }: mouse holes of late
+   ways = { [way] = { line, stuff, tries } }: who waits for me here (plank, race, cork, hat, pond, herd; herd: + wait = { x, z, near, size, till })      run = { [task] = unix }: mouse holes of late
 G  open = { [task] = { kind, land, x, z, seed, till, now } }
 Server   Open(land) -> { row }    Place(task) -> row    Finish(player, task) -> boolean    Hint(player, task?) -> what to do next
 Bodies   p_<task>_<n>_<which time>: a thing of a task (letter `p`)

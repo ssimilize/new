@@ -46,7 +46,11 @@ function Herd.Tick(shelf: any, place: any, now: any, seconds: number)
 		shelf.Move(place.id, now.x, now.z)
 	end
 	if Plan.home(plan, now) then
-		shelf.Solve(place.id, shelf.Mount:Within(now.x, now.z, 130))
+		local helpers = shelf.Mount:Within(now.x, now.z, 130)
+		for _, player in helpers do
+			shelf.Ways.Turn(player, "herd", now.x, now.z, plan.size)
+		end
+		shelf.Solve(place.id, helpers)
 	elseif (now.x - place.x) ^ 2 + (now.z - place.z) ^ 2 > FAR ^ 2 then
 		shelf.Again(place.id)
 	end
