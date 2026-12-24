@@ -9,6 +9,13 @@ local Stone = require(script.Parent.Parent.Stone)
 local RED, WINE, BELLY = 0xF0405A, 0xB81F56, 0xFFD08A
 local HORN, HIDE, HEM = 0xFFF0CE, 0xFF9E45, 0xE5376E -- HIDE, HEM: the skin of the wings, near the bone and at the edge
 
+-- From above one sees his back, before a night of indigo: the moon lies on it.
+local function moonlit(shape: any): any
+	return shape:Paint(function(_, _, _, _, ny, _, old)
+		return shape.Colour.mix(old, 0xFF9A7A, math.clamp(ny - 0.15, 0, 1) * 0.5)
+	end)
+end
+
 -- Scales: a second red in soft spots along the back, so that a large surface is not empty.
 local function scales(body: any, where: (number, number, number) -> number)
 	body:Split(function(x, y, z)
@@ -62,7 +69,7 @@ local function head(make)
 		return WINE
 	end)
 	Skin.smooth(skull, field, 0.25)
-	Stone.lit(skull, { calm = 0.7, deep = 0.6 })
+	moonlit(Stone.lit(skull, { calm = 0.7, deep = 0.6 }))
 	local more = Shape.new()
 	for side = -1, 1, 2 do
 		local eye = Stone.eye(Shape, 3.1, { iris = 0x1FCFA4, points = 22, look = { -side * 0.6, -0.3 } })
@@ -169,7 +176,7 @@ local function jaw(make)
 		return RED
 	end)
 	Skin.smooth(out, field, 0.12)
-	Stone.lit(out, { calm = 0.7, deep = 0.55 })
+	moonlit(Stone.lit(out, { calm = 0.7, deep = 0.55 }))
 	local more = Shape.new()
 	more:Add(Shape.ball(Vector3.new(2.9, 1.1, 7.2), 4):Paint(Stone.TONGUE), 0, 0.1, 5)
 	for side = -1, 1, 2 do
@@ -220,7 +227,7 @@ local function link(make)
 	end, function()
 		return BELLY
 	end)
-	Stone.lit(out, { calm = 0.7, deep = 0.55 })
+	moonlit(Stone.lit(out, { calm = 0.7, deep = 0.55 }))
 	local spike = cone(Shape, 0.95, 2.6, HORN, 7):Scale(0.7, 1, 1.25)
 	return Stone.with(make, out, Stone.lit(spike, { deep = 0.4 }):Turn(-32, 0, 0):Move(0, 2.7, -0.4))
 end
@@ -275,7 +282,7 @@ local function body(make)
 		return y - 1.6
 	end)
 	Skin.smooth(out, field, 0.25)
-	Stone.lit(out, { calm = 0.7, deep = 0.6 })
+	moonlit(Stone.lit(out, { calm = 0.7, deep = 0.6 }))
 	local more = Shape.new()
 	for i = 0, 5 do
 		local z = 6 - i * 3
@@ -305,7 +312,7 @@ local function leg(make)
 		{ sides = 10, smooth = 3, colour = RED }
 	)
 	out:Add(Shape.ball(Vector3.new(3.6, 2, 4), 4):Paint(RED), 0, -6.9, 3)
-	Stone.lit(out, { calm = 0.7, deep = 0.6 })
+	moonlit(Stone.lit(out, { calm = 0.7, deep = 0.6 }))
 	local more = Shape.new()
 	for i = -1, 1 do
 		more:Add(Shape.ball(Vector3.new(1.35, 1.3, 2.2), 3):Paint(RED), i * 1.15, -7, 4.6)

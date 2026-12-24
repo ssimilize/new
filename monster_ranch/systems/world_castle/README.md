@@ -50,4 +50,4 @@ alone, so he is the first thing one sees; white is only for marshmallows and the
 
 ## Measured
 
-58,921 of 60,000 triangles.
+59,221 of 60,000 triangles. Flashes in the worst second: 1 on the way up, 1 on the way home (`tools/flashes.py`).

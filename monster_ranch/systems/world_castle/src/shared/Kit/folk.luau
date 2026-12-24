@@ -198,22 +198,28 @@ local function mallow(done: boolean)
 				)
 			end)
 		else
-			out:Paint(function(_, y, _, nx, ny, nz)
+			-- Rose below and cream above, twisted: nobody shall take a white thing on a pole for a skull.
+			out:Split(function(x, y)
+				return -y - 0.35 + x * 0.22
+			end, function()
+				return 0xFF9DBE
+			end)
+			out:Paint(function(_, _, _, nx, ny, nz, old)
 				local light = nx * -0.4 + ny * 0.6 + nz * 0.5
-				return Shape.Colour.mix(0xD9C2FF, 0xFFFDF8, math.clamp(light * 1.1 + 0.5 + y * 0.04, 0, 1))
+				return Shape.Colour.mix(old, 0xB48AE6, math.clamp(0.4 - light, 0, 1) * 0.5)
 			end)
 		end
 		out:Calm(0.8)
 		local more = Shape.new()
 		Stone.face(Shape, out, more, {
-			size = 1.25,
-			apart = 0.95,
-			y = 0.45,
+			size = if done then 1.25 else 1,
+			apart = if done then 0.95 else 0.85,
+			y = 0.62,
 			iris = 0x6A4AE0,
 			look = { 0, 0.6 },
 			eyes = if done then "happy" else "open",
-			mouth = if done then "sing" else "oh",
-			wide = if done then 1.3 else 0.75,
+			mouth = if done then "sing" else "smile",
+			wide = if done then 1.3 else 0.8,
 			low = if done then 0.75 else 1.2,
 			points = 14,
 			cheek = if done then 0xFF7A5A else Stone.CHEEK,

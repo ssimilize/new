@@ -147,6 +147,9 @@ function Dragon.Pose(dragon: Any, body: CFrame, head: CFrame, beat: number, opti
 	local arm = (0.22 + 0.5 * down * flap) * (1 - fold) + 0.85 * fold
 	local hand = (-0.06 + 0.42 * math.sin(wave - 0.9) * flap) * (1 - fold) - 1.15 * fold
 	for i, wing in dragon.wings do
+		-- tuck = { left, right }: how far one wing alone is folded.
+		local own = if o.tuck then o.tuck[i] * (1 - fold) else 0
+		local arm, hand = arm + (0.95 - arm) * own, hand + (-1.35 - hand) * own
 		local root = body * C((if i == 1 then 4 else -4) * b, 3.4 * b, 4 * b)
 		local bone = if i == 1 then root * A(0, 0, arm) else root * A(0, 0, math.pi - arm)
 		wing.arm:PivotTo(bone)
@@ -191,6 +194,7 @@ function Dragon.Step(place: Any, beat: number)
 	local face = CFrame.lookAt(neck.Position, neck.Position * 2 - eye)
 	local head = neck:Lerp(face, 0.75) * A(0, 0, math.sin(beat * math.pi / 4) * 0.08)
 	local open, angry, flap, away = 0, 0.2, 0, 0
+	local tuck
 	for _, lent in data.lent do
 		local share = lent.share
 		body, head = body:Lerp(lent.body, share), head:Lerp(lent.head, share)
@@ -198,6 +202,7 @@ function Dragon.Step(place: Any, beat: number)
 		angry += ((lent.angry or 0) - angry) * share
 		flap += ((lent.flap or 1) - flap) * math.min(1, share * 3)
 		away = math.max(away, share)
+		tuck = lent.tuck or tuck
 	end
 	table.clear(data.lent)
 	Dragon.Pose(data.dragon, body, head, beat, {
@@ -205,6 +210,7 @@ function Dragon.Step(place: Any, beat: number)
 		angry = angry,
 		flap = flap,
 		fold = 1 - math.min(1, away * 3),
+		tuck = tuck,
 		coil = {
 			cframe = top,
 			radius = data.radius or 40,

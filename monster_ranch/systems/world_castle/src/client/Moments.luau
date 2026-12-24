@@ -183,9 +183,9 @@ local fire = {
 		for _, p in
 			{ { -20, -40, -150 }, { -110, -40, -150 }, { 90, 0, -150 }, { 170, -20, -150 }, { 60, 30, -260 } }
 		do
-			place:Clear((here * C(side * p[1], p[2] + 100, p[3])).Position, 120)
+			place:Clear((here * C(side * p[1], p[2] + 126, p[3] + 10)).Position, 120)
 		end
-		at.data.wall = here * C(-side * 52, 66, -142) * A(0, side * 0.12, 0) * A(0.16, 0, 0)
+		at.data.wall = here * C(-side * 46, 98, -128) * A(0, side * 0.12, 0) * A(0.16, 0, 0)
 		place:Put("castle/wall", at.data.wall, { scale = 1.15, shadow = false })
 		at.data.guards = {}
 		for index = 1, GUARDS do
@@ -206,9 +206,9 @@ local fire = {
 			}
 		end
 		-- He hangs in the air beside the wall and blows along it.
-		at.data.body = here * C(side * 176, 74, -182) * A(0, -side * 1.1, 0) * A(-0.75, 0, 0)
-		at.data.spot = (here * C(side * 100, 130, -140)).Position
-		at.data.goal = (here * C(-side * 176, 132, -146)).Position
+		at.data.body = here * C(side * 170, 104, -168) * A(0, -side * 1.1, 0) * A(-0.75, 0, 0)
+		at.data.spot = (here * C(side * 100, 163, -126)).Position
+		at.data.goal = (here * C(-side * 170, 165, -132)).Position
 		at.data.jets = {}
 		for index, size in JETS do
 			at.data.jets[index] = place:Put("castle/jet", AWAY, { scale = size, shadow = false })
@@ -224,7 +224,7 @@ local fire = {
 			place.Stage.Sound:Play("rocket", { at = at.data.spot, volume = 0.6 })
 		end
 		if once(at, "toasty", since, -0.3) then
-			shout(place, at.data.wall * C(-side * 34, 74, 16), "TOASTY!", GOLD, 1.3, 0.8)
+			shout(place, at.data.wall * C(-side * 20, 122, 0), "TOASTY!", GOLD, 1.3, 0.8)
 			place.Stage.Sound:Play("cheer", { at = at.data.wall.Position, volume = 0.7 })
 		end
 		local head = toward(at.data.spot, at.data.goal) * A(0, side * 0.3, 0)
@@ -323,10 +323,16 @@ local race = {
 		local look = soft((since + 1.1) / 0.4) * (1 - soft((since - 0.3) / 0.4))
 		local neck = body * C(-side * 46 * look, 40, 88)
 		local head = neck:Lerp(toward(neck.Position, here.Position), 0.8 * look)
-		Dragon.Lend(
-			place,
-			{ body = body, head = head, share = share, open = 0.45 * look, angry = 0, flap = 0.62 }
-		)
+		Dragon.Lend(place, {
+			body = body,
+			head = head,
+			share = share,
+			open = 0.45 * look,
+			angry = 0,
+			flap = 0.5,
+			-- The wing beside the flyer is folded, or it would sweep through the picture.
+			tuck = if side > 0 then { 0.85, 0 } else { 0, 0.85 },
+		})
 		Guard.Pose(at.data.rider, if share > 0.98 then body * C(0, 25, 12) else AWAY, A(-0.5, 0, 0.3))
 	end,
 }

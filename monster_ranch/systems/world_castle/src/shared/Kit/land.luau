@@ -45,7 +45,7 @@ local function stones(
 		local a = (i * 0.381966 + seed) % 1 * TAU
 		local y = low + (high - low) * ((i * 0.6180 + seed * 0.7) % 1)
 		local wide = 3.4 + (i % 3) * 1.2
-		local brick = Stone.box(Shape, wide, 2.4, 1.2, if i % 2 == 0 then 0xBDB2FF else 0x8C7DE0)
+		local brick = Stone.box(Shape, wide, 2.4, 1.2, if i % 2 == 0 then 0xBDB2FF else 0xA092EE)
 		put(out, brick, a, radius - 0.1, y)
 	end
 end
@@ -326,7 +326,7 @@ local function wall(make)
 		out:Add(tower(Shape, 13, 62, { sides = 14, teeth = 8 }), side * 80, -44, 0)
 	end
 	for i = 0, 15 do
-		local brick = Stone.box(Shape, 7, 3, 1.4, if i % 2 == 0 then 0xBDB2FF else 0x8C7DE0)
+		local brick = Stone.box(Shape, 7, 3, 1.4, if i % 2 == 0 then 0xBDB2FF else 0xA092EE)
 		out:Add(brick, (i * 47 % 132) - 66, -11 - (i * 29 % 24), 7)
 	end
 	Stone.lit(out, { deep = 0.6 })
@@ -547,9 +547,9 @@ local function gate(sign: string)
 					0.25
 				)
 				-- The coat of arms: a marshmallow that is very proud.
-				crest:Add(Stone.flat(Shape, Shape.Outline.rect(11, 9.6, 3, 3), 0xFFFAF2), 0, 0.6, 0.5)
+				crest:Add(Stone.flat(Shape, Shape.Outline.rect(11, 9.6, 3, 3), 0xFFB6CC), 0, 0.6, 0.5)
 				for side = -1, 1, 2 do
-					crest:Add(Stone.disc(Shape, 1.6, 2.2, Stone.INK, 10), side * 2.4, 1.4, 0.75)
+					crest:Add(Stone.eye(Shape, 2.7, { iris = 0x8A5BFF, points = 12 }), side * 2.4, 1.4, 0.75)
 					crest:Add(Stone.disc(Shape, 1.6, 1, Stone.CHEEK, 8), side * 4, -0.6, 0.75)
 				end
 				crest:Add(Stone.bowl(Shape, 2.8, 1.9, Stone.MOUTH, 10), 0, -0.4, 0.75)
