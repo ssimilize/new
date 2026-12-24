@@ -9,6 +9,7 @@ return {
 	REACH = 18, -- cells the finger may be off: the piece looks for the nearest free spot
 	WIDE = 14, -- a large thing keeps only so much ground for itself: one walks under a mushroom as high as a hill
 	ROUND = { 3, 11, 24, 40 }, -- half the width a thing may have at most, by its size
+	FAMILIES = 36, -- so many of them are a light of the home at most
 	FENCE = 62, -- so far from the middle a ranch reaches
 	NEAR = 14, -- studs from a thing to pocket it
 	GATE = { x = 0, z = 46, r = 8 },

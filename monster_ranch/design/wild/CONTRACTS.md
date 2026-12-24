@@ -277,7 +277,7 @@ P  step 1..10, pieces = { p1 = { recipe, x, z, turn, size, on = slot?, at = "top
    guests = { g1 = { line, stuff, slot, gift } }, likes = { [line] = 1..2 }, came = six-hour period of the last ones
 G  sites = { s1 = false | { user, name, step, rev } }
 Server   Site(player) -> { id, x, z } | nil     Owner(x, z) -> player | nil      Step(player)      Pieces(player)      May(player, owner) -> boolean
-         Lights(player) -> lights of the home: friends + 2 a step      RegisterLights(name, fn(player) -> more)
+         Lights(player) -> lights of the home: families living there (36 at most) + 2 a step + Big:Over      RegisterLights(name, fn(player) -> more)
          Spot(player, x, z) -> X, Z     Add(player, recipe, x, z, turn?) -> slot: a present     Find(player, recipe) -> slot, piece
          Pals(player) -> { [id] = row }: friends who laze about at home      RegisterPost(name, fn(player, id) -> boolean): this one has something to do
          RegisterCalls(name, fn(player) -> boolean): visitors come twice as often      Call(player): they come now

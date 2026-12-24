@@ -57,7 +57,8 @@ for id in
 		"toon_box toon_tree jelly_pudding jelly_whale jelly_soda jelly_aqua jelly_gumball jelly_clam clay_kiln clay_volcano clay_totem "
 			.. "clay_snail plush_roo plush_tunnel plush_fort plush_theatre plush_zip plush_clock foil_popcorn foil_ferris painted_falls "
 			.. "painted_can film_pianola film_gramophone film_door fluff_globe fluff_pit fluff_cocoa fluff_igloo fluff_snowman moon_rocket "
-			.. "moon_ufo moon_cheese moon_helmets lantern_lighthouse spring_bee spring_mole",
+			.. "moon_ufo moon_cheese moon_helmets lantern_lighthouse spring_bee spring_mole "
+			.. "made_cake made_pumpkin",
 		"%S+"
 	)
 do

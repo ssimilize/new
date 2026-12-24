@@ -4,6 +4,15 @@ return function(t)
 	local Rules, Config = t.Shared("Home", "Rules"), t.Shared("Home", "Config")
 	local HOUSE = "toon/cottage"
 
+	-- So many friends, each of another family: that many lights of the home.
+	local function names(count)
+		local list = {}
+		for index = 1, count do
+			list[index] = "m" .. index
+		end
+		return list
+	end
+
 	local function boot(friends)
 		local h = t.TestKernel.new({
 			systems = { "big", "bag", "home" },
@@ -23,10 +32,16 @@ return function(t)
 				},
 				Friends = {
 					List = function()
-						return table.create(friends or 0, "m1")
+						return names(friends or 0)
 					end,
 					Team = function()
-						return table.create(friends or 0, "m1")
+						return names(friends or 0)
+					end,
+					Get = function(_, _, id)
+						return { line = "line_" .. id, stuff = "ink", coat = false, hat = false }
+					end,
+					Key = function(_, p, id)
+						return "m_" .. p.UserId .. "_" .. string.sub(id, 2)
 					end,
 				},
 			},

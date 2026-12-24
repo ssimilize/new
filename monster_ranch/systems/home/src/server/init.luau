@@ -16,7 +16,8 @@
 	  Home:Site(player) -> { id, x, z } | nil        Home:Owner(x, z) -> player | nil     whose ranch is here
 	  Home:Step(player) -> 1..10                     Home:Pieces(player) -> { [slot] = piece }
 	  Home:May(player, owner) -> boolean             may change things there: the owner and who is invited
-	  Home:Lights(player) -> number                  Big of the home: friends + 2 a step + RegisterLights (purse "home")
+	  Home:Lights(player) -> number                  lights of the home: families that live there (36 at most) + 2 a step + Big:Over
+	                                                 + RegisterLights (purse "home")
 	  Home:RegisterLights(name, fn(player) -> more)  a light somebody left burning
 	  Home:RegisterPost(name, fn(player, id) -> boolean)    this friend has something to do: it does not laze about at home
 	  Home:Pals(player) -> { [id] = { line, stuff, coat, hat, size } }     who does
@@ -33,6 +34,7 @@
 
 local replicated = game:GetService("ReplicatedStorage")
 local Foods = require(replicated.Content.Foods)
+local Table = require(replicated.Content.Big)
 local Lands = require(replicated.Content.Lands)
 local Providers = require(replicated.Packages.Providers)
 local Config = require(replicated.Systems.Home.Config)
@@ -181,8 +183,31 @@ function Home:Pals(player: any): { [string]: any }
 	return list
 end
 
+-- Families, not friends: the first of each one that lives here is a light. What the own pool cannot hold any more shines here too.
 function Home:Lights(player: any): number
-	return #Friends:List(player) + 2 * Home:Step(player) + more:Sum(player)
+	local known, families = {}, 0
+	for _, id in Friends:List(player) do
+		local row = Friends:Get(player, id)
+		if row and not known[row.line] then
+			known[row.line] = true
+			families += 1
+		end
+	end
+	return math.min(families, Config.FAMILIES)
+		+ 2 * Home:Step(player)
+		+ (if Big.Over then Big:Over(player) else 0)
+		+ more:Sum(player)
+end
+
+-- With some steps the giant below hands one of his lights up: it is hers for ever. content/Big says which.
+local function gifts(player: any): boolean
+	local before = Big:Pool(player) + (if Big.Over then Big:Over(player) else 0)
+	for step = 2, Home:Step(player) do
+		if Table.GRANTS["step_" .. step] then
+			Big:Grant(player, "step_" .. step)
+		end
+	end
+	return Big:Pool(player) + (if Big.Over then Big:Over(player) else 0) > before
 end
 
 function Home:May(player: any, owner: any): boolean
@@ -646,10 +671,11 @@ local function step(player: any, args: any)
 	save.step = args.to
 	ctx:Dirty(player, "step")
 	changed(player)
+	local light = gifts(player)
 	lights(player)
 	ctx.Bus:Publish("Stepped", player, { step = save.step })
 	ctx:RequestSave(player)
-	return { step = save.step }
+	return { step = save.step, light = light or nil }
 end
 
 -- ─── Others ──────────────────────────────────────────────────────────────────────────
@@ -1002,6 +1028,7 @@ function Home.PlayerAdded(player)
 		end
 	end
 	sprout(player)
+	gifts(player) -- for steps she took before there was such a gift
 	ctx:Dirty(player)
 	lights(player)
 	ctx:DirtySession(player)

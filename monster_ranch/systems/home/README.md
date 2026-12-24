@@ -10,7 +10,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 1. **Out there** a thing as small as a kitten offers a bag. One touch: it flies into the pocket.
 2. **At home** the hammer: the camera looks down, the bag is a shelf along the lower edge. Tap a thing and it stands. Pull it with a finger, one
    button turns it, four buttons are its sizes, one puts it back into the bag. Nothing asks "are you sure", nothing gets lost.
-3. **Sizes cost the lights of the home** (0, 1, 3, 8): friends + 2 a step. What does not fit in stays as it is.
+3. **Sizes cost the lights of the home** (0, 1, 3, 8): the families that live there (36 at most, a second friend of the same family is no second light) + 2 a step + what the own pool cannot hold. Steps 3, 5 and 7 give the player a light of her own (`content/Big` GRANTS `step_3|5|7`). What does not fit in stays as it is.
 4. **It plays.** Whoever walks into a thing starts its act: 121 toys of `decor` with acts of their own, 1,400 things of the lands by what they are
    (`Kinds`: house, bounce, ring, leaf, beast, wet, spin). A thing two sizes smaller is a toy to a giant.
 5. **A step of the home** is no menu: the eye of the giant opens beside the gate when one has enough, a touch, the ground heaves, the edge runs out.

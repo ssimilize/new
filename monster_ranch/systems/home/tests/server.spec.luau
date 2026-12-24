@@ -5,7 +5,7 @@ return function(t)
 		t.Shared("Home", "Rules"), t.Shared("Home", "Things"), t.Shared("Home", "Config")
 
 	local function boot()
-		local at, friends = {}, {}
+		local at, friends, kin = {}, {}, {}
 		local things =
 			{ t_toon_1 = { key = "t_toon_1", recipe = "toon/cottage", natural = 2, x = 300, z = 40 } }
 		local big
@@ -54,7 +54,13 @@ return function(t)
 						return { "m1" }
 					end,
 					Get = function(_, _, id)
-						return { line = "budling", stuff = "ink", coat = false, hat = false, id = id }
+						return {
+							line = kin[id] or id, -- each of a family of its own, unless the case says something else
+							stuff = "ink",
+							coat = false,
+							hat = false,
+							id = id,
+						}
 					end,
 					Key = function(_, p, id)
 						return "m_" .. p.UserId .. "_" .. string.sub(id, 2)
@@ -70,7 +76,7 @@ return function(t)
 					and { natural = row.natural, cap = 3, owner = false, may = true, x = row.x, z = row.z }
 			end,
 		})
-		return h, at, things.t_toon_1
+		return h, at, things.t_toon_1, friends, kin
 	end
 
 	describe("Home, server", function()
@@ -161,6 +167,46 @@ return function(t)
 			h:Advance(2)
 			expect(h:Reject(p, "Home.Step", { to = 2 })).toBe("Not enough for that yet.")
 			expect(Bag:Count(p, "thing", "toon/cottage")).toBe(1)
+		end)
+
+		it("counts families and not friends", function()
+			local h, _, _, friends, kin = boot()
+			local p, Home = h:Join(), h:System("Home")
+			local base = Home:Lights(p) - 1 -- one friend, one family
+			friends[p.UserId] = { "m1", "m2", "m3" }
+			expect(Home:Lights(p)).toBe(base + 3)
+			kin.m2, kin.m3 = "budling", "budling"
+			expect(Home:Lights(p)).toBe(base + 2)
+			kin.m1 = "budling"
+			expect(Home:Lights(p)).toBe(base + 1)
+			local many = {}
+			for index = 1, 50 do
+				many[index], kin["m" .. index] = "m" .. index, nil
+			end
+			friends[p.UserId] = many
+			expect(Home:Lights(p)).toBe(base + Config.FAMILIES)
+		end)
+
+		it("hands up a light with the third step, once and for ever", function()
+			local grants = t.Content("Big").GRANTS
+			local was = grants.step_3
+			grants.step_3 = 1
+			local h = boot()
+			local p, Bag, Big = h:Join(), h:System("Bag"), h:System("Big")
+			Bag:Add(p, "star", "all", 5000, "test")
+			for _, stuff in { "ink", "jelly", "clay" } do
+				Bag:Add(p, "stuff", stuff, 200, "test")
+			end
+			local pool = Big:Pool(p)
+			expect(h:Call(p, "Home.Step", { to = 2 }).light).toBeNil()
+			expect(Big:Pool(p)).toBe(pool)
+			h:Advance(2)
+			expect(h:Call(p, "Home.Step", { to = 3 }).light).toBe(true)
+			expect(Big:Pool(p)).toBe(pool + 1)
+			h:Advance(2)
+			p = h:Rejoin(p, 60)
+			expect(Big:Pool(p)).toBe(pool + 1)
+			grants.step_3 = was
 		end)
 
 		it("makes a toy once, also when the answer got lost, and takes a step", function()

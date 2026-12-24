@@ -22,10 +22,10 @@ return function(s)
 			},
 			Friends = {
 				List = function()
-					return table.create(26, "m1")
+					return {}
 				end,
 				Team = function()
-					return table.create(26, "m1")
+					return {}
 				end,
 				Get = function()
 					return nil
@@ -39,6 +39,9 @@ return function(s)
 		host, me = h, player
 		local Bag, Home, Big = h:System("Bag"), h:System("Home"), h:System("Big")
 		h:Section(player, "Home").step = 5
+		Home:RegisterLights("scene", function()
+			return 26
+		end)
 		Bag:Add(player, "star", "all", 5000, "test")
 		Bag:Add(player, "thing", "toon/sheep", 9, "test")
 		Bag:Add(player, "thing", "plush_bed", 1, "test")

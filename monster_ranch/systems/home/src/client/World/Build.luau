@@ -33,6 +33,7 @@ local AHEAD = 13 -- studs in front of the player a new thing appears
 local TAP = 9 -- pixels of the thumb: less is a tap
 local GRAB = 5 -- studs beside a thing that still take it, at zoom 1
 local LIFT = 1.1
+local TAIL, REACH = 46, 28 -- pixels: from the thing to its tail; around the tail for a thumb
 local PAST = 20 -- steps back
 local HOLD = 0.5 -- seconds of a still finger: a second one
 local BEADS = 10 -- in one pull of the tail
@@ -879,7 +880,9 @@ function Build:_down(finger: any)
 	local pulls, tail, foot = false, false, nil
 	if it then
 		foot = self:_foot(it.piece)
-		tail = it.tail ~= nil and (pixels(it.tail.Position) - finger.At).Magnitude < 24
+		-- The tail only when the finger is nearer to it than to the thing itself.
+		local off = if it.tail then (pixels(it.tail.Position) - finger.At).Magnitude else math.huge
+		tail = off < REACH and off < (pixels(it.piece.At.Position) - finger.At).Magnitude
 		local reach = Things.wide(Things.get(it.recipe) :: any, it.spot.size) + GRAB * self.zoom
 		pulls = (grass.X - foot.X) ^ 2 + (grass.Z - foot.Z) ^ 2 < reach * reach
 			or it.slot ~= nil and self:_under(finger.At) == it.slot
@@ -1003,8 +1006,10 @@ function Build:Step(dt: number)
 		local right = workspace.CurrentCamera.CFrame.RightVector
 		local size = 1.7 * self.zoom * (1 + 0.12 * math.sin(self.clock * 5))
 		it.tail.Size = Vector3.one * size
-		it.tail.CFrame =
-			CFrame.new(goal.Position + right * (wide / 2 + size * 0.8) + Vector3.new(0, size / 2, 0))
+		-- Never closer to the thing than a thumb is wide, however small that is.
+		local stud = (pixels(goal.Position + right) - pixels(goal.Position)).Magnitude
+		local off = math.max(wide / 2 + size * 0.8, TAIL / math.max(stud, 1))
+		it.tail.CFrame = CFrame.new(goal.Position + right * off + Vector3.new(0, size / 2, 0))
 	end
 end
 

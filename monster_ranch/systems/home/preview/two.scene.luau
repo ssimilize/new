@@ -76,7 +76,7 @@ return function(s)
 			},
 			Friends = {
 				List = function()
-					return table.create(60, "m1")
+					return { "m1", "m2", "m3", "m4" }
 				end,
 				Team = function()
 					return {}
@@ -100,6 +100,9 @@ return function(s)
 		},
 	}, function(c, h, player)
 		local Home = h:System("Home")
+		Home:RegisterLights("scene", function()
+			return 60
+		end)
 		local other = h:Join()
 		giants = Home:Site(other)
 		for owner, list in { [player] = VILLAGE, [other] = GIANTS } do

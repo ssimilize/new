@@ -181,6 +181,31 @@ function Place:_can(): boolean
 	return cost ~= nil and (store:Get("profile.Bag.star.all") or 0) >= cost.stars
 end
 
+-- He gives one of his lights: it rises from beside his eye and goes to her.
+function Place:_gift(from: Vector3)
+	local ctx, yard = self.ctx, self.yard
+	self:Look(12)
+	ctx.Stage.Fx:Burst("stars", from + V(0, 4, 0), { size = 3 })
+	ctx.Stage.Fx:Fly({
+		from = from + V(0, 5, 0),
+		to = function()
+			return (yard.me() or from) + V(0, 2, 0)
+		end,
+		count = 1,
+		kind = "star",
+		size = 64,
+		seconds = 1.2,
+		done = function()
+			ctx.Stage.Sound:Play("light", { count = 5 })
+			ctx.Stage.Buzz("heavy")
+			local me = yard.me()
+			if me then
+				ctx.Stage.Fx:Burst("sparkle", me + V(0, 3, 0), { size = 2.5 })
+			end
+		end,
+	})
+end
+
 function Place:Grow(): (boolean, any)
 	if self.busy then
 		return false, "Not just now."
@@ -192,6 +217,9 @@ function Place:Grow(): (boolean, any)
 		self.ctx.UI.Toast({ Text = tostring(news), Icon = "home", Kind = "bad" })
 	else
 		self.ctx.Stage.Buzz("heavy")
+		if news.light and self.pieces.eye then
+			self:_gift(self.pieces.eye.At.Position)
+		end
 	end
 	return ok, news
 end

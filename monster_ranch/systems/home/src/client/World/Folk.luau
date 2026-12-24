@@ -261,7 +261,7 @@ function Folk:Greet(name: string): (boolean, any)
 	ctx.Stage.Fx:Burst("hearts", at, { size = 1 + 0.4 * news.likes })
 	ctx.Stage.Sound:Play(if news.joined then "duet" elseif news.food then "gulp" else "unwrap", { at = at })
 	if news.food then
-		ctx.Stage.Fx:Fly({ from = self.near, to = at, count = 3, kind = "crumb", size = 0.8, seconds = 0.5 })
+		ctx.Stage.Fx:Fly({ from = self.near, to = at, count = 3, kind = "crumb", seconds = 0.5 })
 	end
 	ctx.Stage.Buzz("medium")
 	if self.all[name] == one then

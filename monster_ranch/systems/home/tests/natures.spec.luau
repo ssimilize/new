@@ -42,6 +42,12 @@ return function(t)
 						Team = function()
 							return { "m1" }
 						end,
+						Get = function(_, _, id)
+							return { line = "line_" .. id, stuff = "ink", coat = false, hat = false }
+						end,
+						Key = function(_, p, id)
+							return "m_" .. p.UserId .. "_" .. string.sub(id, 2)
+						end,
 					},
 				},
 			})

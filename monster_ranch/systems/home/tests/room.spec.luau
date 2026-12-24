@@ -5,6 +5,15 @@ return function(t)
 	local CFrame, Vector3 = t.Roblox.CFrame, t.Roblox.Vector3
 	local FRAME = 1 / 30
 
+	-- So many friends, each of another family: that many lights of the home.
+	local function names(count)
+		local list = {}
+		for index = 1, count do
+			list[index] = "m" .. index
+		end
+		return list
+	end
+
 	describe("Home, rooms", function()
 		it("keeps one within its walls and lets one out through the door", function()
 			for _, shape in { "square", "round" } do
@@ -64,10 +73,16 @@ return function(t)
 					},
 					Friends = {
 						List = function()
-							return table.create(8, "m1")
+							return names(8)
 						end,
 						Team = function()
-							return table.create(8, "m1")
+							return names(8)
+						end,
+						Get = function(_, _, id)
+							return { line = "line_" .. id, stuff = "ink", coat = false, hat = false }
+						end,
+						Key = function(_, p, id)
+							return "m_" .. p.UserId .. "_" .. string.sub(id, 2)
 						end,
 					},
 				},
@@ -173,10 +188,16 @@ return function(t)
 					},
 					Friends = {
 						List = function()
-							return table.create(20, "m1")
+							return names(20)
 						end,
 						Team = function()
-							return table.create(20, "m1")
+							return names(20)
+						end,
+						Get = function(_, _, id)
+							return { line = "line_" .. id, stuff = "ink", coat = false, hat = false }
+						end,
+						Key = function(_, p, id)
+							return "m_" .. p.UserId .. "_" .. string.sub(id, 2)
 						end,
 					},
 				},
@@ -231,10 +252,16 @@ return function(t)
 					},
 					Friends = {
 						List = function()
-							return table.create(20, "m1")
+							return names(20)
 						end,
 						Team = function()
-							return table.create(20, "m1")
+							return names(20)
+						end,
+						Get = function(_, _, id)
+							return { line = "line_" .. id, stuff = "ink", coat = false, hat = false }
+						end,
+						Key = function(_, p, id)
+							return "m_" .. p.UserId .. "_" .. string.sub(id, 2)
 						end,
 					},
 				},
