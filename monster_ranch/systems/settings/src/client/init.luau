@@ -1,6 +1,7 @@
 --[[
 	Settings, client: what the save holds goes into ctx.Prefs once; from then on every change of Prefs is sent, whoever made it.
-	And the round button More with its fan (Screens/More).
+	And the round button More with its fan (Screens/More): in the old game only. The open world has its page in systems/hud
+	(Hud.Settings, behind the gear on the map) and no round button; this system keeps the numbers for it.
 
 	Reads     profile.Settings        Actions   Set
 	Screens   More, Settings
@@ -10,6 +11,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Live = require(ReplicatedStorage.Packages.Live)
+local Release = require(ReplicatedStorage.Content.Release)
 local Config = require(ReplicatedStorage.Systems.Settings.Config)
 local Rules = require(ReplicatedStorage.Systems.Settings.Rules)
 
@@ -115,9 +117,17 @@ function Settings.Init(context)
 end
 
 function Settings.Start()
-	ctx.Bin:Add(
-		ctx.UI.Hud:Add({ id = "settings_more", slot = "left", order = 4, modes = { "ranch" }, build = button })
-	)
+	if Release.Set ~= "wild" then
+		ctx.Bin:Add(
+			ctx.UI.Hud:Add({
+				id = "settings_more",
+				slot = "left",
+				order = 4,
+				modes = { "ranch" },
+				build = button,
+			})
+		)
+	end
 	ctx.Store:WhenReady(function()
 		local save = ctx.Store:Get("profile.Settings") or {}
 		Live.Batch(function()

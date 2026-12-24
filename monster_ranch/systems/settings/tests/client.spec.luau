@@ -17,6 +17,7 @@ return function(t)
 			viewport = o.viewport or Vector2.new(568, 320),
 			touch = true,
 			network = o.network,
+			set = o.set or "sky", -- the round button and its fan belong to the old game
 		})
 		c:Advance(1, FRAME)
 		local w = { h = h, p = p, c = c, Prefs = c.kernel.Prefs, Router = c.kernel.Router }
@@ -40,6 +41,15 @@ return function(t)
 			expect(w.find("More_Shop")).toBeNil() -- there is no shop: no button
 			w.click("More_Settings")
 			expect(w.Router:Current()).toBe("Settings.Settings")
+			expect(w.c:Problems()).toEqual({})
+		end)
+
+		it("the open world has no round button: its gear is on the map", function()
+			local w = start({ set = "wild" })
+			expect(w.c.kernel.Core.UI.Hud:Find("settings_more")).toBeNil()
+			w.Prefs.Haptics(false) -- the page of the hud writes Prefs, and this keeps them
+			w.c:Advance(3, FRAME)
+			expect(w.c:Store("profile.Settings").buzz).toBe(false)
 			expect(w.c:Problems()).toEqual({})
 		end)
 
