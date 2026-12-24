@@ -69,7 +69,8 @@ return function(t)
 		for i = #rows, 1, -1 do
 			local row = rows[i]
 			for old, name in row.names do
-				if Bodies[(string.gsub(string.lower(name), " ", ""))].kind == kind then
+				local body = Bodies[(string.gsub(string.lower(name), " ", ""))] -- none for a mega: they came with the workshop
+				if body and body.kind == kind then
 					pets:FindFirstChild(row.id):Destroy()
 					return row.id, old
 				end
