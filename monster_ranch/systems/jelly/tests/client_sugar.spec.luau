@@ -2,7 +2,7 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Place, Rules = t.Shared("Jelly", "Place"), t.Shared("Jelly", "Sugar")
-	local FRAME = 1 / 60
+	local FRAME = 1 / 30
 
 	describe("Sugar on the screen", function()
 		it(

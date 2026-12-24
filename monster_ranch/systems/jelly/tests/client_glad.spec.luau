@@ -3,14 +3,11 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Place, Glad = t.Shared("Jelly", "Place"), t.Shared("Jelly", "Glad")
 	local FRAME = 1 / 30
-	local FOREIGN = "is made twice" -- names other systems have both given
 
 	local function mine(c: any): string
 		local list = {}
 		for _, one in c:Problems() do
-			if not string.find(tostring(one), FOREIGN, 1, true) then
-				table.insert(list, tostring(one))
-			end
+			table.insert(list, tostring(one))
 		end
 		return table.concat(list, " | ")
 	end

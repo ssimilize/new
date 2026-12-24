@@ -3,14 +3,20 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Lift, Place = t.Shared("Jelly", "Lift"), t.Shared("Jelly", "Place")
 	local RobloxMock = require("../../../scripts/runtime/RobloxMock")
-	local FRAME = 1 / 60
+	local FRAME = 1 / 30
 
+	local all: any = nil
 	local function game(): (any, any, any, any, any)
-		local h = t.TestKernel.new({ systems = { "bag", "big", "land", "friends", "mount", "jelly" } })
-		local p = h:Join()
-		local c =
-			t.ClientHarness.new(h, p, { clients = { "big", "land", "friends", "mount", "hud", "jelly" } })
-		c:Advance(0.5)
+		if not all then -- one game for both cases: to set the land up takes most of the time
+			local h = t.TestKernel.new({ systems = { "bag", "big", "land", "friends", "mount", "jelly" } })
+			local p = h:Join()
+			local c =
+				t.ClientHarness.new(h, p, { clients = { "big", "land", "friends", "mount", "hud", "jelly" } })
+			c:Advance(0.5)
+			all = { h, p, c }
+		end
+		local h, p, c = all[1], all[2], all[3]
+		h:Advance(2)
 		local fish = c.kernel:Get("Jelly")._fish
 		h:System("Mount"):Put(p, Place.AXOLOTL.x, 18, Place.AXOLOTL.z - 80, "test")
 		c:Advance(0.5, FRAME)
@@ -24,7 +30,7 @@ return function(t)
 		expect(fish:In()).toBe(true)
 		put(Lift.SPOT.x, 1, Lift.SPOT.z)
 		local guard = 0
-		while not fish:Rides() and guard < 60 * 6 do
+		while not fish:Rides() and guard < 30 * 6 do
 			guard += 1
 			c:Advance(FRAME, FRAME)
 		end
@@ -38,12 +44,12 @@ return function(t)
 			local Bag, Mount = h:System("Bag"), c.kernel:Get("Mount")
 			local stars = Bag:Count(p, "star", "all")
 			local guard = 0
-			while fish:Rides() and guard < 60 * 15 do
+			while fish:Rides() and guard < 30 * 15 do
 				guard += 1
 				c:Advance(FRAME, FRAME)
 			end
 			local mine = frame:PointToObjectSpace(Mount:Place().Position)
-			expect(guard > 60 * 8).toBe(true) -- all the way, not dropped on the way
+			expect(guard > 30 * 8).toBe(true) -- all the way, not dropped on the way
 			expect(mine.Y > Lift.HIGH).toBe(true)
 			c:Advance(2, FRAME)
 			mine = frame:PointToObjectSpace(Mount:Place().Position)

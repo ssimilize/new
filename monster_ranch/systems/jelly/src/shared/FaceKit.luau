@@ -81,7 +81,8 @@ local function mouth(make: Any, rim: (number) -> number, corner: number): Any
 		to: (number) -> number,
 		high: (number) -> number,
 		cells: number,
-		colour: Any
+		colour: Any,
+		flat: boolean? -- its outer edge lies on her skin again
 	): Any
 		return Shape.sheet(1, 1, {
 			cells = { 48, cells },
@@ -91,15 +92,15 @@ local function mouth(make: Any, rim: (number) -> number, corner: number): Any
 				local a, r0, r1 = -u * 2 * pi, from(1 - u), to(1 - u)
 				local r = r0 + (r1 - r0) * v
 				local x, z = sin(a) * r, cos(a) * r
-				return x, skin(x, z) + high(v) + up(x), z
+				return x, skin(x, z) + high(v) + up(x) * (if flat then (1 - v) ^ 2 else 1), z
 			end,
 		}):Soft(180)
 	end
 	local out = ring(far, function(u)
-		return far(u) + 13
+		return far(u) + 17
 	end, function(v)
-		return 6.4 * cos(v * pi / 2) ^ 1.3 - 1.6 * v
-	end, 6, PINK)
+		return 6.4 * (0.5 + 0.5 * cos(v * pi)) - 3.6 * v ^ 2 -- it goes under, so that no edge is seen
+	end, 10, PINK, true)
 	out:Paint(function(x, _, z)
 		return own(mix, x, z)
 	end)
