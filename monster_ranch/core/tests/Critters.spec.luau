@@ -6,7 +6,6 @@ return function(t)
 
 	local Help = require("./CrittersHelp")(t)
 	local client, steps, problems, lineOf = Help.client, Help.steps, Help.problems, Help.lineOf
-	local KINDS = Help.KINDS
 	-- Where a leg's foot is in the world, worked out from the bones' own numbers, as the engine would.
 	local function footOf(pet, leg): any
 		local rig = pet.rig
@@ -102,7 +101,7 @@ return function(t)
 
 		it("arrives exactly, facing where she was told, and says so", function()
 			local c, Critters, g = client()
-			for _, kind in KINDS do
+			for _, kind in Help.kinds(c) do
 				local line, form = lineOf(c, kind)
 				local pet = Critters.New({ line = line, form = form, size = 3 })
 				pet:Place(g.CFrame.new(0, 0, 0))
@@ -195,7 +194,7 @@ return function(t)
 			table.sort(names)
 			local QUICK = { jump = true, land = true, shake = true, roll = true, trick = true }
 			local worst, where = 0, ""
-			for _, kind in KINDS do
+			for _, kind in Help.kinds(c) do
 				local line, form = lineOf(c, kind)
 				local pet = Critters.New({ line = line, form = form, size = 3, still = true })
 				pet:Place(g.CFrame.new(0, 0, 0))

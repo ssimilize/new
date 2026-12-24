@@ -42,8 +42,8 @@ return function(t)
 		return table.concat(ours, " | ")
 	end
 	Help.KINDS = { "fox", "bunny", "golem", "blob", "slug", "moth", "bug", "sprite" }
-	-- The first line and form with this kind of body, among the old meshes.
-	function Help.lineOf(c, kind: string): (string, number)
+	-- The first line and form with this kind of body, among the old meshes; nothing when no line wears that body any more.
+	local function wears(c, kind: string): (string?, number?)
 		local Bodies = c:require(c.core.Critters.Bodies)
 		local Shapes = c:require(c.core.Critters.Shapes)
 		for _, line in t.Content("Lines").List do
@@ -53,7 +53,24 @@ return function(t)
 				end
 			end
 		end
-		error("no line of kind " .. kind)
+		return nil, nil
+	end
+	function Help.lineOf(c, kind: string): (string, number)
+		local line, form = wears(c, kind)
+		if not line then
+			error("no line of kind " .. kind)
+		end
+		return line, form :: number
+	end
+	-- The kinds that a line still wears: a kind drops out when its last line has come from the workshop (moth: Frostfly, 24 Dec 2026).
+	function Help.kinds(c): { string }
+		local out = {}
+		for _, kind in Help.KINDS do
+			if wears(c, kind) then
+				table.insert(out, kind)
+			end
+		end
+		return out
 	end
 	return Help
 end
