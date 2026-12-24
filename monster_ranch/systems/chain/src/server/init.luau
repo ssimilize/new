@@ -1,0 +1,115 @@
+--[[
+	Chain, server: keeps the first touch and tells everybody near; what falls when, each phone works out itself (shared/Chain).
+
+	Save      best = { slot, kinds = { recipe } } | false      the chain with the most different things: its flags hang over the gate
+	          played = { [recipe] = true }                     has been part of a chain and has paid its 15 stars
+	Hears     Home.Changed
+	API
+	  Chain:Tickle(player, site, slot) -> { at }      as the action; fails in words
+
+	The laziest cheats: tickling from afar (Mount says where she is); stars for ever (each kind of thing pays its owner once, and
+	only in a row of two or more). Gain: about 2,000 stars in a life, for things one has.
+]]
+
+local replicated = game:GetService("ReplicatedStorage")
+local Lands = require(replicated.Content.Lands)
+local Row = require(replicated.Systems.Chain.Chain)
+
+local REST = 5 -- seconds from one touch to the next at a home, at least; and never before all stand again
+local AFTER = 2.9 -- they lie for two seconds, then get up four times as fast as they fell
+local NEAR = 90 -- studs from the middle of the ranch
+local SEEN = 620
+local STARS = 15
+
+local Chain = {
+	Name = "Chain",
+	Dependencies = { "Home", "Mount", "Bag" },
+	Profile = {
+		Version = 1,
+		Default = function()
+			return { best = false, played = {} }
+		end,
+	},
+}
+
+local ctx, Home, Mount, Bag
+local places: { [string]: any } = {}
+local revs: { [number]: number } = {} -- [user id] = how often her pieces have changed
+local free: { [string]: number } = {} -- [site] = when the next one may begin
+
+function Chain:Tickle(player: any, site: string, slot: string): any
+	local place = places[site]
+	local owner = place and Home:Owner(place.x, place.z)
+	local pieces = owner and Home:Pieces(owner)
+	if not pieces or not pieces[slot] or not Mount:Near(player, place.x, place.z, NEAR) then
+		ctx:Fail("It is too far away.")
+	end
+	local now = ctx:Exact()
+	if now < (free[site] or 0) then
+		ctx:Fail("It is still getting up.")
+	end
+	local links = Row.run(pieces, slot)
+	local sum = Row.sum(pieces, links)
+	free[site] = now + math.max(REST, sum.seconds * 1.25 + AFTER)
+	local told = {
+		site = site,
+		slot = slot,
+		user = owner.UserId,
+		by = player.UserId,
+		rev = revs[owner.UserId] or 0,
+		at = now,
+	}
+	for _, other in ctx:Players() do
+		local at = Mount:Where(other)
+		if other == player or at and (at.x - place.x) ^ 2 + (at.z - place.z) ^ 2 < SEEN * SEEN then
+			ctx.Net:Fire(other, "Chain", told)
+		end
+	end
+	if #links > 1 then
+		local save, stars = ctx:Section(owner), 0
+		for _, id in sum.kinds do
+			if not save.played[id] then
+				save.played[id] = true
+				ctx:Dirty(owner, "played", id)
+				stars += STARS
+			end
+		end
+		if stars > 0 then
+			Bag:Add(owner, "star", "all", stars, "chain")
+		end
+		if not save.best or #sum.kinds > #save.best.kinds or not pieces[save.best.slot] then
+			save.best = { slot = slot, kinds = sum.kinds }
+			ctx:Dirty(owner, "best")
+		end
+		ctx.Bus:Publish("Ran", player, {
+			owner = owner.UserId,
+			by = player.UserId,
+			kinds = sum.kinds,
+			links = sum.links,
+			hill = sum.hill,
+			laugh = sum.laugh,
+			seconds = sum.seconds,
+		})
+	end
+	return { at = now }
+end
+
+function Chain.Init(context)
+	ctx = context
+	Home, Mount, Bag = ctx:Get("Home"), ctx:Get("Mount"), ctx:Get("Bag")
+	for _, site in Lands.SITES do
+		places[site.id] = site
+	end
+	ctx.Bus:Subscribe("Home.Changed", function(_, news)
+		revs[news.owner] = news.rev
+	end)
+	ctx.Net:Handle("Tickle", function(player, args)
+		return Chain:Tickle(player, args.site, args.slot)
+	end)
+end
+
+function Chain.PlayerRemoving(player)
+	revs[player.UserId] = nil
+end
+
+return Chain

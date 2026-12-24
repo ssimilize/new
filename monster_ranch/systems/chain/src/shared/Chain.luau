@@ -5,9 +5,10 @@
 
 		Chain.run(pieces, start) -> { Link }, in the order in which they go off
 		  Link = { slot, at = seconds after the touch, verb, size, to = { slots it set off }, dx, dz = which way it goes, lasts,
-		           base = the foot of the tower it falls with?, far = studs to what it leans on?, tink = what was too heavy for it? }
+		           edge, tall = where it tips over and how high it is, in studs, base = the foot of the tower it falls with?, far = studs to what it leans on?, tink = what was too heavy for it? }
 		Chain.sum(pieces, links) -> { seconds, links, kinds = { recipe }, hill, laugh }     laugh = seconds the one below laughs, 0 = it twitches
 		Chain.shape(id, size) -> high, half its width, half its depth (towards its front), in studs
+		Chain.share(gap, high) -> when it touches what stands so far away, 1 = the usual time
 		Chain.falls(id) -> boolean      a verb of it says so, or it is at least 1.3 times as high as wide
 		Chain.topples(high, other) -> boolean         the one law: at most four times as high as itself; a tower counts with all it carries
 
@@ -32,6 +33,8 @@ export type Link = {
 	dx: number,
 	dz: number,
 	lasts: number,
+	edge: number, -- of a fall: how far before its middle it tips over
+	tall: number, -- how high it is, a tower with all it carries
 	base: string?,
 	far: number?,
 	tink: string?,
@@ -89,6 +92,11 @@ end
 
 function Chain.topples(high: number, other: number): boolean
 	return other <= high * Chain.TOPPLE + 0.01
+end
+
+-- When it touches something so far away, as a share of the usual time.
+function Chain.share(gap: number, high: number): number
+	return 0.6 + 0.8 * min(1, gap / high)
 end
 
 -- ─── What stands there ───────────────────────────────────────────────────────────────
@@ -321,6 +329,8 @@ function Chain.run(pieces: any, start: string): { Link }
 			dx = event.dx,
 			dz = event.dz,
 			lasts = wait * 1.4,
+			edge = half(foot, event.dx, event.dz),
+			tall = high,
 		}
 		table.insert(links, link)
 		-- All that stands on it falls with it, as one long brick.
@@ -338,6 +348,8 @@ function Chain.run(pieces: any, start: string): { Link }
 					dx = event.dx,
 					dz = event.dz,
 					lasts = link.lasts,
+					edge = link.edge,
+					tall = high,
 					base = foot.slot,
 				})
 			end
@@ -346,16 +358,18 @@ function Chain.run(pieces: any, start: string): { Link }
 		end
 		local reach = min(high, Chain.PUSH)
 		local found, heavy = near(foot, "push", high, reach, AHEAD, event.dx, event.dz, true)
-		link.tink = heavy and heavy.slot
+		if heavy then
+			link.tink, link.far = heavy.slot, (between(foot, heavy))
+		end
 		local side = max(half(foot, event.dz, -event.dx), 0.5)
 		for _, one in found do
 			-- The nearest stops it; whoever stands beside that one, within its width, is hit as well.
 			if one.gap > found[1].gap + side then
 				break
 			end
-			local share = 0.6 + 0.8 * min(1, one.gap / high)
+			local share = Chain.share(one.gap, high)
 			table.insert(link.to, one.body.slot)
-			link.far = link.far or one.gap
+			link.far = min(link.far or math.huge, one.gap)
 			wake(event.at + wait * share, one.body, one.verb, one.x, one.z)
 		end
 		-- Over the edge of a table: it drops down in front of it, as anything that flies.
@@ -404,6 +418,8 @@ function Chain.run(pieces: any, start: string): { Link }
 			dx = dx,
 			dz = dz,
 			lasts = max(wait, 0.8),
+			edge = 0,
+			tall = body.high,
 		}
 		table.insert(links, link)
 		local at, says = event.at + wait, rule.says

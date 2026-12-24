@@ -1,0 +1,93 @@
+-- Four bricks from kitten to hill on a bare yard, touched once; then a row of thirty round a curve, seen from the side.
+-- python tools/shot.py chain/bricks --size 568x320 --scale 1 --strip 6
+return function(s)
+	local replicated = s.game:GetService("ReplicatedStorage")
+	local slots = {}
+	local none = function()
+		return nil
+	end
+	local c = s:Play({
+		systems = { "big", "bag", "home", "chain" },
+		clients = { "big", "bag", "home", "chain" },
+		stubs = {
+			Land = {
+				Height = function()
+					return 0
+				end,
+				Hour = function()
+					return 13
+				end,
+			},
+			Mount = {
+				Where = none,
+				Near = function()
+					return true
+				end,
+				Lead = none,
+				Busy = none,
+			},
+			Friends = {
+				List = function()
+					return {}
+				end,
+				Team = function()
+					return {}
+				end,
+				Get = none,
+				Of = none,
+			},
+		},
+	}, function(c, h, player)
+		local Home = h:System("Home")
+		h:Section(player, "Home").step = 6
+		local function put(x, z, size, turn)
+			local slot = Home:Add(player, "home_brick", x, z)
+			local piece = Home:Pieces(player)[slot]
+			piece.x, piece.z, piece.size, piece.turn = x, z, size, turn or 0
+			return slot
+		end
+		for index, x in { -34, -32, -26, -6 } do
+			slots[index] = put(x, 0, index - 1, 2)
+		end
+		for index = 1, 24 do
+			local a = index / 24 * math.pi * 1.5
+			slots[4 + index] = put(
+				math.round(math.cos(a) * 14) - 20,
+				math.round(math.sin(a) * 14) + 34,
+				1,
+				math.round(-a / math.pi * 4) % 8
+			)
+		end
+		h.kernel.State:Dirty(player, { "profile", "Home" })
+		h.kernel.State:FlushAll()
+		c:Advance(0.1)
+	end)
+	local Rules = require(replicated.Systems.Home.Rules)
+	local Home = c.kernel:Get("Home")
+	local frame = Rules.frame(Home:Mine())
+	local function look(from, to, lens)
+		s:Camera(CFrame.lookAt(frame * from, frame * to), lens)
+	end
+	local function film(slot, name, stops)
+		c.world:Run(function()
+			Home:Yard():Act(slot)
+		end)
+		local at = 0
+		for _, stop in stops do
+			s:Step(stop - at)
+			at = stop
+			s:Shot(string.format("%s %.2f s", name, stop))
+		end
+	end
+	c.character.PrimaryPart.CFrame = frame * CFrame.new(-40, 3, 14)
+	look(Vector3.new(-36, 6, 15), Vector3.new(-31, 4, 0), 60)
+	s:Step(3)
+	s:Shot("asleep")
+	film(slots[1], "near", { 0.12, 0.3, 0.6, 1.1, 2.6, 5.4 })
+	s:Step(3)
+	look(Vector3.new(-60, 60, 170), Vector3.new(0, 34, 0), 50)
+	film(slots[1], "all", { 0.4, 0.9, 1.4, 1.9, 2.4, 3.2, 4.8, 5.1, 6.5 })
+	s:Step(3)
+	look(Vector3.new(-20, 40, 86), Vector3.new(-20, 0, 34), 50)
+	film(slots[5], "row", { 1, 3, 5, 7, 9.5, 10.5 })
+end
