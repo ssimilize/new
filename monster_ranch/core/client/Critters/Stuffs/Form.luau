@@ -454,7 +454,7 @@ end
 local OTHER = { volt = true }
 local WINDOW = { gel = true, glint = true, inside = true }
 local HUE = 0.14 -- so far apart two colours of the same height are when they are no longer light and shadow of one
-local THIN = 2 -- dots to each side within which a stroke ends
+local THIN = 256 -- a stroke ends within the width of the picture / THIN to each side
 local LOOSE = 0.075 -- so far from an eye or a mouth nothing is lifted, or the skin would come through the drawing
 
 function Form.read(parts: { any }, names: { string }, rest: (() -> ())?, window: boolean?): Body
@@ -806,7 +806,7 @@ function Form.paint(
 	-- The corners know which region has which colour, but not where exactly it ends, and nothing of a window in a castle. Where the
 	-- picture she came with has another hue than the corners say, the picture is right. A darker tone of the same hue is a shadow
 	-- somebody painted in, something dark is an outline, something thin a stroke: these stay out as before.
-	local first, own = nil, {}
+	local first, own, thin = nil, {}, max(1, floor(width / THIN))
 	if tint and not part.swatch then
 		if not part.first then
 			part.first = buffer.create(buffer.len(pixels))
@@ -817,7 +817,7 @@ function Form.paint(
 	local function read(value: number): any
 		local c = v3(value % 256, value // 256 % 256, value // 65536 % 256) / 255
 		local high = max(c.X, c.Y, c.Z)
-		local one = if luma(c) < 0.2 or high < 0.3 then false else { hue = c / high, coat = (tint :: any)(c) }
+		local one = if luma(c) < 0.3 then false else { hue = c / high, coat = (tint :: any)(c) }
 		own[value] = one
 		return one
 	end
@@ -839,8 +839,8 @@ function Form.paint(
 		local same = 0
 		for k = 1, 4 do
 			local nx, ny =
-				x + (if k == 1 then THIN elseif k == 2 then -THIN else 0),
-				y + (if k == 3 then THIN elseif k == 4 then -THIN else 0)
+				x + (if k == 1 then thin elseif k == 2 then -thin else 0),
+				y + (if k == 3 then thin elseif k == 4 then -thin else 0)
 			if nx >= 0 and ny >= 0 and nx < width and ny < width then
 				local near = readu32(first, (ny * width + nx) * 4)
 				local other = own[near]

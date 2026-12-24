@@ -151,8 +151,8 @@ local function check(line: string, form: string, stuff: string, plain: any)
 		before.add(skin.part.places, skin.faces, skin.name)
 	end
 	for _, group in shape.groups do
-		if group.alone or (group.look and (group.look.Transparency or 0) > 0) then
-			continue
+		if group.alone or group.name == "burr" or (group.look and (group.look.Transparency or 0) > 0) then
+			continue -- burr: all fur on end, only while she is cross
 		end
 		for _, entry in group.entries do
 			if not entry.whole then
