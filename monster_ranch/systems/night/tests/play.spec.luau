@@ -35,7 +35,7 @@ return function(t)
 				table.insert(things, { x = places[id].x, z = places[id].z, size = 0 })
 			end
 		end
-		local lights = Light.awake(12, 0)
+		local lights = Light.awake(12, 0, night)
 		local book = Light.new({ hands = { me = lights }, things = natural })
 		local play = Play.new({
 			plan = plan,
@@ -176,7 +176,21 @@ return function(t)
 				end
 			end
 			assert(book:Sum() == book.total, "a light was made or lost")
-			assert(play.t < 900, "a night without an end")
+			if play.t >= 900 then
+				local left = {}
+				for id, one in play.crowd do
+					table.insert(
+						left,
+						`{id} {one.kind.id} size {one.size} trick {one.trick} d {math.floor(one.d)} out {one.out} thing {one.thing}`
+					)
+				end
+				error(
+					`{who} {night}/{seed}: no end, wave {play.wave}, queue {#play.queue}, crowd [{table.concat(
+						left,
+						"; "
+					)}]`
+				)
+			end
 			if play.t > bump then
 				bump = play.t + 3.8
 				local near, far = nil, math.huge
@@ -222,13 +236,26 @@ return function(t)
 			expect(moved >= 1).toBe(true)
 		end)
 
-		it("looking wins more than tapping and than sitting there, and the later the harder", function()
-			local early, late = won("well", { 6, 8, 10 }, 4), won("well", { 90, 120 }, 5)
-			local never, mash = won("never", { 15, 18, 24, 30 }, 4), won("mash", { 15, 18, 24, 30 }, 4)
-			local clever = won("well", { 15, 18, 24, 30 }, 4)
-			expect(clever > never and clever > mash).toBe(true)
-			expect(early >= 0.8).toBe(true)
-			expect(late <= early).toBe(true)
-		end)
+		it(
+			"looking hands win most nights, tapping and sitting there hardly any later on; and each night ends",
+			function()
+				for _, nights in { { 7, 9, 12 }, { 16, 20, 24 }, { 28, 35, 45 }, { 55, 80, 120 } } do
+					local well, never, mash =
+						won("well", nights, 8), won("never", nights, 8), won("mash", nights, 8)
+					local say = string.format(
+						"nights %d-%d: looks %.2f, sits %.2f, taps %.2f",
+						nights[1],
+						nights[3],
+						well,
+						never,
+						mash
+					)
+					print(say)
+					assert(well >= 0.58 and well <= 0.95, say)
+					assert(well > never and well > mash, say)
+					assert(nights[1] < 16 or never <= 0.3, say)
+				end
+			end
+		)
 	end)
 end

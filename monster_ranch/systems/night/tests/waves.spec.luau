@@ -42,9 +42,12 @@ return function(t)
 									head.way >= 1
 										and head.way <= one.ways
 										and head.size >= 0
-										and head.size <= 2
+										and (head.size <= 2 or head.trick == "cousin")
 								).toBe(true)
 								expect(one.rule.size == nil or head.size == one.rule.size).toBe(true)
+								expect(head.trick == nil or Rules.TrickById[head.trick].from <= night).toBe(
+									true
+								)
 								before = head.at
 							end
 						end
@@ -100,9 +103,7 @@ return function(t)
 						end
 						expect(cost <= Rules.AWAKE).toBe(true)
 					end
-					expect(#one.traits).toBe(
-						if night < 5 then 0 elseif night < 15 then 1 elseif night < 50 then 2 else 3
-					)
+					expect(#one.traits).toBe(if night < 5 then 0 elseif night < 15 then 1 else 2)
 					for index, id in one.traits do
 						expect(table.find(one.traits, id)).toBe(index)
 						local other = Rules.TraitById[id].not_with

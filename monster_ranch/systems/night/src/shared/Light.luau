@@ -2,7 +2,8 @@
 	Light: the ledger of a night. Every light is in a thing, in a hand, in the air, in a sack or in the Baron's cart, and their sum never
 	changes: that sum is the home, there is no other score. Pure; the server keeps one, the lab as well. It never writes into the home.
 
-	  Light.awake(lights of the home, guests) -> n        how many are awake tonight (the giant lends a small home some)
+	  Light.awake(lights of the home, guests, night?) -> n    how many are awake tonight (the giant lends a small home some; one more from
+	                                                      night 25, two from 50)
 	  Light.new({ hands = { [user] = lights }, things = { [id] = natural size } }) -> book
 	  book.things[id] = { natural, size, lights, awake, by = whose light it is | nil, coming = lights on their way to it }
 	  book.hands[user]  book.sacks[who]  book.cart  book.air = { { at, to, lights, size, by } }
@@ -27,8 +28,10 @@ local Rules = require(script.Parent.Rules)
 local Light = {}
 Light.__index = Light
 
-function Light.awake(home: number, guests: number): number
-	return math.min(Rules.AWAKE, home + Rules.LENT) + Rules.GUEST * math.clamp(guests, 0, Rules.RIDERS - 1)
+function Light.awake(home: number, guests: number, night: number?): number
+	return math.min(Rules.AWAKE, home + Rules.LENT)
+		+ math.min(2, (night or 1) // 25)
+		+ Rules.GUEST * math.clamp(guests, 0, Rules.RIDERS - 1)
 end
 
 function Light.price(natural: number, size: number): number

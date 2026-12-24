@@ -3,7 +3,7 @@
 
 	  Waves.of(night, guests?) -> {
 	      night, traits = { id }, rule = Rules.traits(...), ways = how many, machine = { id, asks = { { size, ... }, ... } },
-	      waves = { { w, form, list = { { at = seconds, way, kind, size } } } } }          five of them, three in the first night
+	      waves = { { w, form, list = { { at = seconds, way, kind, size, trick = id | nil } } } } }          five of them, three in the first night
 	A guest adds heads and ways; the traits, the machine and the kinds stay the same.
 	A new kind comes in the night it is `from`, in every wave; a new machine ends the night it is `from`.
 ]]
@@ -27,7 +27,7 @@ local FIRST = {
 }
 
 local function traits(night: number): { string }
-	local count = if night < 5 then 0 elseif night < 15 then 1 elseif night < 50 then 2 else 3
+	local count = if night < 5 then 0 elseif night < 15 then 1 else 2 -- two at most: three nobody can hold in his head
 	local rng = Rng.new(Rng.seed("traits", night))
 	local list, left = {}, table.clone(Rules.TRAITS)
 	while #list < count do
@@ -129,6 +129,29 @@ local function wave(w: number, step: number, night: number, count: number, guest
 		table.insert(list, { at = at, way = way % count + 1, kind = row.id, size = size })
 		points -= if rule.size then math.max(0.8, POINTS[size + 1]) else POINTS[size + 1]
 		at += rng:Float(0.3, 1) * arrive / (4 + math.max(points, 0))
+	end
+	-- One trick a wave; whichever is new is in every wave of its first night.
+	local tricks, fresh = {}, nil
+	for _, row in Rules.TRICKS do
+		if row.from <= night and not (row.size and rule.size) then
+			table.insert(tricks, row)
+			fresh = if row.from == night then row else fresh
+		end
+	end
+	if #tricks > 0 and #list > 1 then
+		local trick = fresh or tricks[rng:Int(1, #tricks)]
+		local one = list[rng:Int(1, #list - 1)]
+		one.trick = trick.id
+		if trick.size then
+			one.size = trick.size
+		end
+		if trick.id == "rope" then -- the two of them: same way, one step apart
+			local other = list[(table.find(list, one) :: number) + 1]
+			other.trick, other.way, other.at = "rope", one.way, one.at + 0.7
+			table.sort(list, function(a, b)
+				return a.at < b.at
+			end)
+		end
 	end
 	return { w = w, form = form, list = list }
 end

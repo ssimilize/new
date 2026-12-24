@@ -8,7 +8,7 @@ helper of the lead); when that says what is fun, these rules take it over.
 
 | Module | What it is |
 |---|---|
-| `Rules` | all numbers: 14 kinds, 10 machines, the 9 traits that were played through, speed, breath, reach, laughs |
+| `Rules` | all numbers: 14 kinds, 10 machines, 7 tricks, the 9 traits that were played through, speed, breath, reach, laughs |
 | `Waves` | `Waves.of(night, guests?)`: who comes, when, on which way, in which size. Out of the number alone |
 | `Light` | the ledger: thing, hand, air, sack, cart. `book:Sum() == book.total`, always |
 | `Yard` | the ways from the gates to the bell, round what stands there: one for small feet, one for large |
@@ -51,8 +51,19 @@ Specs: `lune run labs/dreams/quick night/waves night/light night/yard night/acts
 - All light of a machine that laughs goes into one hand (`book:Tip(user)`): the server says whose.
 - `Yard.new` takes about 20 ms on this PC for six gates and forty things: not in one frame on a phone or a full server. Split it when it is wired.
 
-- `Play` in a true yard (`tests/play.spec`), nights won by hands that look: 6-10 all, 15-30 four of five, 90 and later two of three; hands that tap
-  anywhere: one of sixteen; hands that never move a light: none from night 15 on. The shape of the page, without any power as a post yet.
+- `Play` in a true yard (`tests/play.spec`, 24 to 30 nights a cell), nights won: hands that look three of four from night 7 to 120; hands that
+  never move a light half at 7-12, one in eight at 16-24, none after; hands that tap anywhere like those. No power as a post yet.
+- **From the browser night** (`labs/webnight`), in `Rules` and `Play`:
+  - *Beside itself*: a thing whose light lands while somebody it makes laugh is within 28 studs jokes further, one laugh stronger, for one
+    more, and is hardly out of breath. Whom it sends down the hill bowls over all of his size and smaller behind him. Blind drawing gives nothing.
+  - They come close before the joke (0.6 of its reach, never less than 4.8 studs); a hill and what is beside itself do not wait.
+  - He polishes a thing as large as himself for two seconds first. The next wave comes 5 s after the yard is empty.
+  - Two traits a night at most. One light more from night 25, two from 50.
+- **A joke nobody laughed at stops the same one only once.** Else two old jokes hold the last one for ever and the night never ends.
+- **Something new to see every five nights from 20 to 50** (`Rules.TRICKS`, one in each wave), all on bodies we have: 20 the umbrella (the first
+  joke runs off it), 25 two on a rope (one rolls, so does the other), 30 the pillow (the thing dozes 8 s), 35 the sheet (halfway up stands a
+  chair that was not there: bump it), 40 the parcel (runs, sucks nothing; who makes him laugh gets what is in it), 45 the big cousin (a hill:
+  only a kitten tickles him), 50 the baron on foot (all hurry; he walks past every joke that is not beside itself).
 - What stands beside a way reaches along it; over the grass it reaches as far as the straight line.
 - Lights set before the first wave do not count as moved: the wave pays who plays, not who has set the table.
 

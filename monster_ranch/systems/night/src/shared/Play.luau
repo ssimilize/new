@@ -8,6 +8,7 @@
 	        come { who, kind, size, way } | laugh { who, thing, act, double } | dull { thing } (the crowd knows that one) | roll { who, thing?, user, lights }
 	        suck { who, thing, lights, size } | grab { who, user } | home { who, lights } | land { thing, size } | wave { n, moved = { [user] = true } }
 	        ask { sizes } | met | take { thing, lights } | tip { user, lights } | full | over { won, kept }
+	        hot { thing } | bowl { way } | polish { who, thing } | umbrella { who } | pillow { who, thing } | sheet { who } | parcel { user }
 	  play:Draw(user, from, to, size) -> flight | nil, why        play:Shrink(user, id) -> boolean
 	  play:Bump(user, who) -> "laugh" | "stop" | nil              she rides into one of them
 	  play.crowd[who] = { who, kind, born, size, x, z, way, d, need, hold, slow, out, thing }        play.t = seconds since the first bell
@@ -15,6 +16,7 @@
 
 	From night.py, played there: a joke is not funny twice running to the same one, the fourth telling in a row makes nobody laugh, a thing is out of
 	breath after its joke but its light is not. Here the yard is a yard, so "near" is studs and no longer "on the same way".
+	From the browser (labs/webnight/make/parts/rules.js): beside itself, bowling, he comes close before the joke, polishing, no waiting for an empty yard.
 	Powers as posts are not in it yet.
 ]]
 
@@ -44,7 +46,7 @@ function Play.new(options: any): any
 		acts = options.acts,
 		places = options.places,
 		rng = Rng.new(Rng.seed("play", options.seed or plan.night)),
-		fast = plan.rule.pace * (1 + math.min(0.5, first / 900)),
+		fast = plan.rule.pace * (1 + math.min(Rules.RUSH, first / 900)),
 		crowd = {},
 		count = 0,
 		queue = {},
@@ -61,6 +63,9 @@ function Play.new(options: any): any
 		asked = 0,
 		grabs = 0,
 		near = {},
+		hot = {}, -- [id] = true: beside itself
+		balls = {},
+		quiet = 0,
 		news = {},
 		over = false,
 	}, Play)
@@ -114,11 +119,63 @@ function Play:_nearest(x: number, z: number): any
 	return best
 end
 
-function Play:_roll(one: any, thing: any)
+function Play:_roll(one: any, thing: any, bowls: boolean?)
+	if not self.crowd[one.who] then
+		return -- the other one on the rope has pulled him along already
+	end
 	local user = self:_nearest(one.x, one.z)
+	if bowls then
+		table.insert(self.balls, {
+			way = one.way,
+			d = one.d,
+			size = one.size,
+			at = self.t + Rules.BOWL.after,
+			v = Rules.BOWL.from,
+		})
+		self:_tell("bowl", { way = one.way, who = one.who })
+	end
+	if one.trick == "parcel" then
+		self:_tell("parcel", { user = user })
+	end
 	local lights = self.book:Burst(one.who, user)
 	self.crowd[one.who] = nil
 	self:_tell("roll", { who = one.who, thing = thing, user = user, lights = lights })
+	if one.trick == "rope" then
+		for _, other in self.crowd do
+			if other.trick == "rope" and other.wave == one.wave then
+				self:_roll(other, thing)
+				break
+			end
+		end
+	end
+end
+
+-- He rolls down his way and takes along who is no larger than he.
+function Play:_bowl(dt: number)
+	for i = #self.balls, 1, -1 do
+		local ball = self.balls[i]
+		if ball.at <= self.t then
+			ball.v = math.min(Rules.BOWL.most, ball.v + Rules.BOWL.gain * dt)
+			local from, long = ball.d, 0
+			ball.d += ball.v * dt
+			for _, one in table.clone(self.crowd) do
+				if one.way == ball.way and not one.to then
+					long = self:_way(one).long
+					if
+						one.size <= ball.size
+						and one.d > from - 1.5
+						and one.d <= ball.d + 1.5
+						and one.d < long - 1
+					then
+						self:_roll(one, nil)
+					end
+				end
+			end
+			if ball.d > 120 then
+				table.remove(self.balls, i)
+			end
+		end
+	end
 end
 
 -- ─── Who comes ───────────────────────────────────────────────────────────────────────
@@ -132,7 +189,10 @@ end
 
 function Play:_come()
 	local waves = self.plan.waves
-	if self.wave < #waves and self.t >= self.next then
+	-- The next wave does not wait for an empty yard.
+	local empty = self.wave > 0 and next(self.crowd) == nil and #self.queue == 0
+	self.quiet = if empty then self.quiet else self.t
+	if self.wave < #waves and (self.t >= self.next or empty and self.t - self.quiet >= Rules.PAUSE) then
 		self:_over(self.wave)
 		self.wave += 1
 		self.next = self.t + (if self.plan.night == 1 then FIRST_GAP else Rules.GAP)
@@ -168,17 +228,37 @@ function Play:_enter(row: any)
 		slow = 0,
 		sucks = 0,
 		out = false,
+		trick = row.trick,
+		wave = self.wave,
+		pace = 1,
+		met = {},
+		knows = {},
 	}
 	one.d = self:_way(one).long
+	local trick = Rules.TrickById[row.trick]
+	if trick then
+		one.pace = trick.pace or 1
+		if trick.waits then -- a chair with a sheet over it, halfway up the hill. Was that there before?
+			one.d *= trick.at
+			one.hold = self.t + trick.waits
+			one.sheet = one.hold
+		end
+	end
 	one.x, one.z = Yard.at(self:_way(one), one.d)
 	self.crowd[one.who] = one
-	self:_tell("come", { who = one.who, kind = row.kind, size = row.size, way = one.way })
+	self:_tell("come", { who = one.who, kind = row.kind, size = row.size, way = one.way, trick = row.trick })
 end
 
 -- ─── What the yard does by itself ────────────────────────────────────────────────────
 
-function Play:_laugh(one: any, points: number, act: string): boolean
+function Play:_laugh(one: any, points: number, act: string, hot: boolean?): boolean
 	if one.last == act or points <= 0 then
+		return false
+	elseif one.trick == "umbrella" and not one.wet then
+		one.wet = true -- it runs off, and there it flies
+		self:_tell("umbrella", { who = one.who })
+		return false
+	elseif one.trick == "baron" and not hot then
 		return false
 	end
 	one.last = act
@@ -202,17 +282,23 @@ function Play:_jokes()
 			continue
 		end
 		local name = self.acts[id]
-		local act, size = Acts.ById[name], thing.size
-		local reach = (Rules.REACH[size + 1] + act.reach) * rule.reach
+		local act, size, hot = Acts.ById[name], thing.size, self.hot[id] == true
+		local reach = (Rules.REACH[size + 1] + act.reach) * rule.reach * (if hot then Rules.HOT.far else 1)
+		-- It lets them come close: a joke is funny within a body's width. What is beside itself cannot wait, nor can a hill.
+		local front = if hot or size == 3 then reach else math.max(Rules.CLOSEST, reach * Rules.CLOSE)
 		local near = {}
 		for _, one in self.crowd do
 			if
 				one.last ~= name
+				and not one.knows[name]
 				and one.kind.never ~= name
+				and (hot or one.trick ~= "baron") -- he walks past every joke that is not beside itself
 				and one.hold <= self.t + 3
 				and Rules.beats(size, one.size)
 			then
-				if self:_far(id, one) <= reach then
+				local place = self.near[id][one.way][form(one.size)]
+				local comes = not one.out and not one.to and place and one.d > place
+				if not one.sheet and self:_far(id, one) <= (if comes then front else reach) then
 					table.insert(near, one)
 				end
 			end
@@ -224,11 +310,19 @@ function Play:_jokes()
 			return if a.d ~= b.d then a.d < b.d else a.who < b.who
 		end)
 		local told = self.told[name] or 0
-		local stale = told >= Rules.STALE
+		local stale = told >= Rules.STALE and not hot
 		if stale then
 			self:_tell("dull", { thing = id })
 		end
-		for i = 1, math.min(#near, math.max(1, Rules.MOST[size + 1] + (if size > 0 then act.more else 0))) do
+		for i = 1, math.min(
+			#near,
+			math.max(
+				1,
+				Rules.MOST[size + 1]
+					+ (if size > 0 then act.more else 0)
+					+ (if hot then Rules.HOT.more else 0)
+			)
+		) do
 			local one = near[i]
 			if not one.to then
 				one.d = math.min(self:_way(one).long - 2, one.d + act.push)
@@ -236,23 +330,29 @@ function Play:_jokes()
 			one.hold = math.max(one.hold, self.t + act.hold)
 			one.slow = math.max(one.slow, self.t + act.slow)
 			if act.dull or stale then
+				one.knows[name] = true -- what he did not laugh at stops him once; else two old jokes hold the last one there for ever
 				continue
 			end
 			local double = one.kind.loves == name
-			local rolls = self:_laugh(one, if double then 2 else 1, name)
-			self:_tell("laugh", { who = one.who, thing = id, act = name, double = double })
+			local rolls =
+				self:_laugh(one, if double then 2 else 1 + (if hot then Rules.HOT.joy else 0), name, hot)
+			self:_tell("laugh", { who = one.who, thing = id, act = name, double = double, hot = hot })
 			if rolls then
-				self:_roll(one, id)
+				self:_roll(one, id, hot)
 			end
 		end
 		self.told[name] = told + 1
-		self.ready[id] = self.t + Rules.BREATH[size + 1] * rule.breath
+		self.ready[id] = self.t + Rules.BREATH[size + 1] * rule.breath * (if hot then Rules.HOT.breath else 1)
+		self.hot[id] = nil
 	end
 end
 
 -- ─── What they do ────────────────────────────────────────────────────────────────────
 
 function Play:_goal(one: any): any
+	if one.trick == "parcel" then
+		return nil
+	end
 	if one.to then
 		local thing = self.book.things[one.to]
 		local place = self.places[one.to]
@@ -279,6 +379,17 @@ end
 
 function Play:_suck(one: any, id: any, dt: number)
 	one.thing = id
+	if one.trick == "pillow" and not one.wet then
+		one.wet = true
+		self.ready[id] = math.max(self.ready[id], self.t + Rules.TrickById.pillow.sleep)
+		self:_tell("pillow", { who = one.who, thing = id })
+	end
+	if self.book.things[id].size == one.size and not one.met[id] then
+		one.met[id] = true
+		one.hold = math.max(one.hold, self.t + Rules.POLISH)
+		self:_tell("polish", { who = one.who, thing = id })
+		return
+	end
 	one.sucks += dt
 	if one.sucks < Rules.SUCK then
 		return
@@ -305,6 +416,10 @@ end
 
 -- At the bell: out of the fullest hand, else what still shines somewhere, else home with nothing.
 function Play:_bell(one: any)
+	if one.trick == "parcel" then
+		self:_leave(one)
+		return
+	end
 	local best, most = nil, 0
 	for user, lights in self.book.hands do
 		if lights > most then
@@ -335,14 +450,24 @@ function Play:_bell(one: any)
 end
 
 function Play:_walk(dt: number)
+	local haste = 1
+	for _, one in self.crowd do
+		haste = if one.trick == "baron" then Rules.TrickById.baron.haste else haste
+	end
 	for who, one in table.clone(self.crowd) do
 		one.thing = nil
+		if one.sheet and one.sheet <= self.t then
+			one.sheet = nil
+			self:_tell("sheet", { who = who })
+		end
 		if one.hold > self.t then
 			continue
 		end
 		local pace = Rules.PACE[one.size + 1]
 			* one.kind.pace
 			* self.fast
+			* one.pace
+			* haste
 			* (if one.slow > self.t then 0.5 else 1)
 			* dt
 		if one.out then
@@ -452,6 +577,25 @@ function Play:_machine()
 	end
 end
 
+-- Woken for somebody who is already coming it is beside itself. Blind drawing earns nothing.
+function Play:_wakes(id: any)
+	local thing, HOT = self.book.things[id], Rules.HOT
+	for _, one in self.crowd do
+		local d = not one.to and self.near[id][one.way][form(one.size)]
+		if
+			d
+			and Rules.beats(thing.size, one.size)
+			and one.last ~= self.acts[id]
+			and one.d - d < HOT.sees
+			and one.d - d > -HOT.behind
+		then
+			self.hot[id] = true
+			self:_tell("hot", { thing = id })
+			return
+		end
+	end
+end
+
 -- ─── One step, and the hands ─────────────────────────────────────────────────────────
 
 function Play:Step(dt: number): { any }
@@ -464,11 +608,13 @@ function Play:Step(dt: number): { any }
 		self.ready[one.id] =
 			math.max(self.ready[one.id], self.t + Rules.GROW[one.size + 1] * self.plan.rule.grow)
 		self:_tell("land", { thing = one.id, size = one.size })
+		self:_wakes(one.id)
 	end
 	self:_jokes()
 	for act, much in self.told do
 		self.told[act] = math.max(0, much - dt / Rules.OLD)
 	end
+	self:_bowl(dt)
 	self:_walk(dt)
 	self:_machine()
 	local home = self.book:Home()
@@ -498,6 +644,7 @@ function Play:Draw(user: any, from: any, to: any, size: number): (any, string?)
 	end
 	local flight, why = self.book:Draw(user, from, to, size, self.t)
 	if flight then
+		self.hot[from] = nil
 		self:_touch(user)
 	end
 	return flight, why
@@ -508,6 +655,7 @@ function Play:Shrink(user: any, id: any): boolean
 		return false
 	end
 	self.ready[id] = math.max(self.ready[id], self.t + Rules.GROW[1] * self.plan.rule.grow)
+	self.hot[id] = nil
 	self:_touch(user)
 	return true
 end
@@ -518,6 +666,10 @@ function Play:Bump(user: any, who: number): string?
 		return nil
 	end
 	self.bumps[user] = self.t + Rules.BUMP
+	if one.sheet then
+		one.sheet, one.hold = nil, self.t + 1.5 -- so that is no chair
+		self:_tell("sheet", { who = who })
+	end
 	if one.size == 1 then
 		one.hold = math.max(one.hold, self.t + 1) -- as large as she: they only stop and stare
 		return "stop"

@@ -5,6 +5,7 @@
 	                 REACH studs along the way   MOST how many one joke hits   LAUGHS until somebody rolls down the hill
 	  KINDS          { id, size, pace, loves, never (acts: Acts.luau), from = first night, wants }
 	  MACHINES       { id, name, from, asks = { { sizes that must be awake at once }, ... } }
+	  TRICKS         { id, from, ... } what one of them can do besides walking and sucking: a new one every five nights from 20 to 50
 	  TRAITS         { id, name, many, ... } what a night does to all of them; what is not said is as always
 	  Rules.beats(a, b)   does a thing of size a make somebody of size b laugh: the rule of the ring (content/Big)
 	  Rules.traits(list) -> { pace, sight, breath, reach, grow, size = 0..3 | nil, ways, many, tough }     all of a night in one
@@ -35,6 +36,22 @@ local Rules = {
 	BUMP = 2.6, -- seconds between two bumps of a rider
 
 	GAP = 50, -- seconds from wave to wave
+	PAUSE = 5, -- but no longer than this when nobody is left
+	POLISH = 2, -- seconds he polishes a thing as large as himself before he sucks at it
+
+	-- Beside itself: a thing that wakes for somebody who is already coming. Found in the browser (labs/webnight): the best moment of the night.
+	HOT = {
+		sees = 28, -- studs before it, so near somebody has to be
+		behind = 4,
+		far = 1.5, -- its joke reaches so much further
+		joy = 1, -- one laugh more
+		more = 1, -- one more of them at once
+		breath = 0.35, -- and it is hardly out of breath
+	},
+	BOWL = { after = 0.55, from = 9, gain = 42, most = 46 }, -- whom it sends down the hill takes along all of his size and smaller
+	CLOSE = 0.6, -- of its reach: so near he comes before a thing makes its joke
+	CLOSEST = 4.8,
+	RUSH = 0.25, -- the later the night the faster, up to so much
 	ARRIVE = 20, -- so long they keep coming
 	MOST_AT_ONCE = 40,
 	WISH = 14, -- seconds a machine waits for its sizes
@@ -72,6 +89,17 @@ Rules.MACHINES = {
 	{ id = "bath", name = "The Baron's Bath", from = 27, asks = { { 0 }, { 1 }, { 2 }, { 0, 1, 2 } } },
 } :: { any }
 
+-- One in each wave has one. All of it is seen on bodies that are there already: a hat, a sheet, a rope between two.
+Rules.TRICKS = {
+	{ id = "umbrella", name = "The Umbrella", from = 20 }, -- the first joke runs off it, then it flies away
+	{ id = "rope", name = "Two on a Rope", from = 25 }, -- one rolls, so does the other
+	{ id = "pillow", name = "The Pillow", from = 30, sleep = 8 }, -- lays it on a thing: that one dozes
+	{ id = "sheet", name = "Under a Sheet", from = 35, waits = 7, at = 0.5 }, -- stands halfway up the hill and is a chair. Bump it
+	{ id = "parcel", name = "The Parcel", from = 40, pace = 1.5 }, -- sucks nothing, runs: who makes him laugh gets what is in it
+	{ id = "cousin", name = "The Big Cousin", from = 45, size = 3 }, -- as large as a hill, and only kittens tickle
+	{ id = "baron", name = "The Baron on Foot", from = 50, size = 2, haste = 1.25 }, -- all hurry; he laughs only at what is beside itself
+} :: { any }
+
 -- The nine that were played through; the other fourteen of the page come in when their rule is built.
 Rules.TRAITS = {
 	{ id = "fog", name = "Fog", pace = 0.9, sight = 7, many = 1 },
@@ -92,8 +120,8 @@ local function byId(list: { any }): { [string]: any }
 	end
 	return map
 end
-Rules.KindById, Rules.MachineById, Rules.TraitById =
-	byId(Rules.KINDS), byId(Rules.MACHINES), byId(Rules.TRAITS)
+Rules.KindById, Rules.MachineById, Rules.TraitById, Rules.TrickById =
+	byId(Rules.KINDS), byId(Rules.MACHINES), byId(Rules.TRAITS), byId(Rules.TRICKS)
 
 function Rules.beats(a: number, b: number): boolean
 	return Big.clash(a, b) == 1
