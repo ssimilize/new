@@ -39,7 +39,7 @@ local Sets = {
 			"jelly",
 			0xFF4F93,
 			"stars",
-			"A dessert that got out of the mould too early"
+			"A dessert that got out of the mold too early"
 		),
 		set("byhand", "By Hand", "clay", 0xDD6B3C, "stars", "A knight kneaded by somebody with big thumbs"),
 		set(
@@ -238,7 +238,7 @@ local Sets = {
 		),
 		set(
 			"pawcorps",
-			"Paw Corps",
+			"Fluff Scouts",
 			"fluff",
 			0x2B7F86,
 			"feathers",

@@ -59,7 +59,7 @@ local STEPS = {
 		end,
 	},
 	{
-		title = "Your colours?",
+		title = "Your colors?",
 		view = "whole",
 		photo = "now",
 		make = function(look: any, n: number): any
@@ -89,7 +89,7 @@ local LONG = {
 		end,
 	},
 	{
-		title = "Your colours?",
+		title = "Your colors?",
 		view = "whole",
 		photo = "now",
 		make = function(look: any, n: number): any

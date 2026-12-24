@@ -369,7 +369,7 @@ function Show.start(ctx: any): () -> ()
 							round({
 								Name = "ShowMe",
 								Text = function()
-									return if place() > 1 then "Next!" else "Show me!"
+									return if place() > 1 then "Almost!" else "Show me!"
 								end,
 								Icon = "star",
 								Kind = "main",

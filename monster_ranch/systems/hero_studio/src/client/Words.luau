@@ -7,7 +7,7 @@ return {
 	off = { "Gulp. Gone!", "Tasty!", "I will keep it warm." },
 	dice = { "Bleargh! Look what came up!", "Surprise from my belly!", "I shook myself for you!" },
 	set = { "The whole set! I am so full!", "Now THAT is a hero." },
-	wear = { "I pressed it with my tongue!", "One of my favourites!" },
+	wear = { "I pressed it with my tongue!", "One of my favorites!" },
 	hang = { "A copy on a new hanger!", "Hung up. Now change it!" },
 	code = { "That word tastes wrong. A letter is missing!" },
 	burp = { "BUUURP! Excuse me.", "Hey! That tickles my lid!", "Careful, I bite. A little." },
