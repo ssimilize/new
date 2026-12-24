@@ -1633,6 +1633,14 @@ define("ParticleEmitter", {
 	},
 })
 
+define("Trail", { methods = { Clear = function() end } })
+
+define("Beam", {
+	methods = {
+		SetTextureOffset = function(_, _offset: number?) end,
+	},
+})
+
 define("Sound", {
 	events = { "Ended", "Played", "Loaded", "Stopped", "Paused", "Resumed" },
 	methods = {
