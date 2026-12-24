@@ -234,6 +234,7 @@ S  ready = when it may again (8 s)      G  airs = { [id] = { power, size, shape,
 Server   Cast(player, x, z, key?)       Airs(x, z, reach) -> { air }      RegisterTargets(name, fn(x, z, reach) -> { { key, x, z, size, nature? } })
          RegisterRule(name, fn(player, x, z) -> boolean): false = not here (somebody's home)
 Client   Ready()   Cast(x?, z?, key?)   Aim()   Air(x, z) -> lift, light, slow: for whoever moves there (mount)   RegisterSpot(name, fn(key) -> x, z, high)
+         Lend({ Power, Fill, Do }) -> back(): the button and its keys for a while (ring)      Stage({ kit, stage, parent?, height? }) -> shows on a stage of one's own
 ```
 Shape by size: kitten one thing (20), horse a line (90), house a ring (120), hill the whole land (650). Cheat: casting afar: only from where mount has you. Budget 1 MB, 250 instances.
 
@@ -246,6 +247,7 @@ Actions  Pocket { key } 2               a kitten-sized thing of a land goes into
          Step { to } 1                  the next home step       Look { site, rev } 4: what stands there -> { rev, may, pieces, guests, pals }
          Invite { user, on } 2          may change sizes and pieces here      Visit { site } 1: takes me to its gate
          Greet { guest } 2              thanks a visitor -> { gift, likes, joined? }
+         Feed { guest } 2               a treat for it, once a visit -> { food, likes, joined? }
 Topics   Greeted { line, likes, joined? }    Placed { recipe, slot, owner } Stepped { step }      Visited { owner }    Moved { site }
 S  site = id | false, lights, free      lights of the home: all, and those nobody uses
 P  step 1..10, pieces = { p1 = { recipe, x, z, turn, size } }, next, invited = { u2 = true },
@@ -306,18 +308,18 @@ Everything of a dream comes from its seed. Cheat: jumping floors: at least 20 s 
 Depends on big, friends, home, land, mount, bag.
 ```
 Actions  Lay { a, b } 0.5         Carry { egg | "none" } 2     Bed { egg, stuff } 1     Open { egg } 1     Adopt {} 1: the egg that hops after me
-         Pour { egg, coat } 1     a jar of weather over it
-Events   Liked { egg, land, n, x, z }     Sat { egg, sits, well }     Born { user, id, line, stuff, coat, x, z } to all within 300 studs
+         Pour { egg, coat } 1     a jar of weather over it              Stroke {} 2 -> { wish }: the one on my back thinks of something
+Events   Liked { egg, kind, granted, x, z }     Dyed { egg, coat }     Sat { egg, sits, well }     Born { user, id, line, stuff, coat, x, z } to all within 300 studs
 Topics   Laid { egg, line, way }          Hatched { id, line, stuff, coat, way }
-P  eggs = { e1 = { line, coat, way, at, seed, warm = { [land] = seconds }, likes = { [land] = n }, bed = false | stuff, till, of?, sits?, wish?, ask? } },
-   next, carry = false | egg, tail = false | egg, laid = { unix } one a nest
+P  eggs = { e1 = { line, coat, way, at, seed, warm = { [land] = seconds }, likes = { [land] = n }, bed = false | stuff, till, of?, sits?, ask } },
+   next, carry = false | egg, tail = false | egg
 S  stray = false | { x, z, line, till }, place = false | { x, z, count }
 G  backs = { [u<id>] = { user, line, coat, land = false | land, stage = 0..3 } }
-   egg also: wish = false | { kind, at? }, granted = n, sky = { [coat] = seconds }      jars = { [coat] = n }      lived = { ["m1 m4"] = { n, n } }
+   egg also: wish = false | { kind, land, at }, granted = n, seen = { [kind] = n }, dyed = false | "sky" | "jar", sky = { [coat] = seconds }      jars = { [coat] = n }      lived = { ["m1 m4"] = { n, n } }
 Server   Give(player, { line, coat?, way }) -> egg     Carried(player) -> egg | nil     Eggs(player)     Stray(player, line?) -> boolean
          Jar(player, coat) -> n: she won a weather
 ```
-10, 15 or 20 minutes carried in one land (rarity in `Lines`), counted for each land, 2.5 less for each wish granted, or 40 stuff and 2 hours at home. **Wishes** are things one does: a ring won
+40, 60 or 80 minutes carried in one land (rarity in `Lines`), counted for each land; three wishes in its life, a sixth of that off for each one granted; or 40 stuff and a night at home, one egg a real day, the one beside the biggest sleeper. **Wishes** are things one does: a ring won
 here, a mouse hole, the head of a hill, a song in three sizes, wet, another egg close by, a place. One at a time, a new one when one strokes it. **No nest rests:** two who share three
 first times lay, and again when each of them has a new one (`lived`). **Look:** a whole minute under a great weather (`Land:Weather`) with it on the back, or a jar, else the second
 parent's. No dice: the first parent gives the family, the second the coat. The corner 36 west and 36 north of the middle of a ranch, 13 studs around, belongs to the nests. Cheat: none can choose the land without being there; who does not move warms nothing. Budget 0.5 MB, 60 instances.
@@ -334,29 +336,39 @@ Server   Step(player) -> id       Hearts(player, land) -> 0..10     Sewn(player,
 ```
 `"friend"` (3 lights) is granted when the first new friend has joined. Cheat: `Seen` skips a film, pays nothing. Budget 1 MB, 200 instances.
 
-### tasks: one to four minutes, and a size they want
-Depends on big, mount, land, bag, story, friends. Mouse holes, wrong-size problems, races, herds: rows in its `Config`.
+### tasks: half a minute to a quarter of an hour, and a size they want
+Depends on big, mount, land, bag, story, friends; wild if there. Mouse holes, wrong-size problems, races, trails: rows in its `Config`, one module for each kind.
 ```
-Actions  Begin { task } 1         Done { task, found? } 1
-Topics   Done { task, kind, land }
-P  done = { [task] = day }        S  now = false | { task, at }        G  open = { [task] = { kind, land, x, z, till } }
-Server   Open(land) -> { row }    Finish(player, task) -> boolean: the server saw it solved (a size, a power, a place)
+Actions  Begin { task } 2         Act { task, what, n? } 6         Leave {} 2
+Events   Solved { task, kind, stars }        Oops { task, what }        Boo { x, z, studs, stars }
+Topics   Done { task, kind, land, problem, paid }        Opened { task, kind, land, x, z }
+P  done = { [task] = game day }, boo = { day, n }        S  now = false | { task, kind, at, ... }
+G  open = { [task] = { kind, land, x, z, seed, till, now } }
+Server   Open(land) -> { row }    Place(task) -> row    Finish(player, task) -> boolean    Hint(player, task?) -> what to do next
+Bodies   p_<task>_<n>_<which time>: a thing of a task (letter `p`)
 ```
-Cheat: `Done` at once: not before its shortest honest time, and she must stand at its end. Budget 1 MB, 500 instances.
+Cheat: nobody can say "done": the server sees sizes, places and powers itself. Paid once a game day for each place. Budget 1 MB, 500 instances.
 
-### folk: people with teams
-Depends on ring, friends, land, mount, bag, story. Muchlings, rivals, champions, cups 3 and 8.
+### folk: people with teams, and what friends do for each other
+Depends on ring, big, friends, land, mount, bag, story, home. Muchlings with sacks, champions, cups 3 and 8, swaps and gifts.
 ```
-Actions  Greet { who } 1          Cup { cup 3 | 8 } 0.5
-Topics   Beaten { who, kind, land }
-P  beaten = { [who] = true }, met = { { look, won } } at most five: whom her three have met since she was last here
-G  out = { [who] = { who, land, x, z } }, camp = { [land] = { x, z, team = { { line, stuff, coat, hat } x3 }, coat, day } }
-Server   Beaten(player, who) -> boolean
+Actions  Greet { who } 1 -> { fight }       Untie {} 4 -> { step } | { slip = size | still } | { id, line, stuff, legend }
+         Cup { cup 3 | 8 } 0.5              at the lanterns of a square; again while they wait: out
+         Offer { user } 1   Put { id | none } 2   Shake {} 2   Leave {} 1   Return { n } 1          swaps
+Events   Met { who, won, sack, prize, stars }      Swapped { user, got }
+Topics   Beaten { who, kind, land }   Freed { id, line, stuff, legend }   Swapped { user, got }   Cup { cup, sash, wins }
+P  beaten = { [who] = n }, met, sack = false | row, opened, things, swaps = { row }, cup = { day, paid, sashes }
+S  swap = false | { user, name, mine, theirs, ready, theirReady, opens, x, z, turn, first }      asked = false | { user, name, till }
+G  out = { [who] = { x, z, till } }: only who stands still for somebody; else both sides compute the road
+   cups = { [id] = { land, x, z, cup, phase, till, round, rounds, who = { [u<id> | f_<who>] = { name, user, wins, sash, out } } } }
+Server   Beaten(player, who) -> boolean     Where(who) -> x, z     Sack(player)          Client  Near(), Where(who)
 ```
 **A camp is a real team:** when somebody leaves, folk puts her three and `Ring:Habit` into one shared shelf (no name, no user id shown); every land has one camp a day, drawn from it by
 strength, made up while the shelf is empty. Whoever wins gets `Nests:Jar(player, camp.coat)`; the other one loses nothing and finds the meeting in `met`. **Champions of the week:**
 `Calendar.champions(week)` walk the roads again under the turned rule, for a jar and a silver piece.
-Fights only through `Ring:Start`. Cheat: `Greet` from afar: near only. Budget 0.5 MB, 400 instances.
+Fights only through `Ring:Start` and `Ring:Duel`; monsters change hands only through `Friends:Move`. Cheats with a spec: from afar, a sack
+twice a day, a body changed in the last moment, the same one given away twice, half a swap, gifts of the only one, stars for rings that
+were none. Budget 1 MB, 500 instances.
 
 ### leap: the seesaw as travel
 Depends on big, mount, land, bag. Copies what it needs from `flight` and `seesaw` into its own folder (they need the old `pets`).
@@ -438,6 +450,13 @@ Startup order follows from the dependencies: big, bag | land, friends | mount | 
 | dreams | three floors from three sleepers | mount (`Put`), hold (`Offer`), big |
 
 ## 6b. Changes since the lanes started (newest first; lane named = please build it)
+
+- 16:35Z **two numbers from the simulated players** (`NUMBERS.md` 1, 5, 13.14). **nests** (folk): an egg takes 40, 60 or 80 minutes in one land, has exactly
+  three wishes, each granted one takes a sixth off and is a memory for lead and egg family; warmth beside a big lead 1, 1, 1.25, 1.5; at home one egg a real day
+  hatches over night, the one beside the biggest sleeper. **story** (start): `Story:Needed(player, land) -> 6..10` = min(10, 6 + lands already sewn), and
+  `Heart` says when a land has enough; the Hill of that land may be called then. All ten stay to be sewn, the patch shows them. Champions come at 2, 4 and 6 hearts.
+  **Weekly, not for the first evening:** a guest held for the first time that week gives a piece of `content/Decor` in the stuff of the land it visits
+  (`Bag:Give`, recipe `<piece>@<stuff>`) (wild, home); ribbons count three a week (ring, folk).
 
 - 15:55Z **the long run** (`NUMBERS.md` 13, from the simulated players; the blocks above say it already). Two shared tables are in: `content/Hearts.luau`,
   `content/Calendar.luau` (day, week, guests, champions; hills adds wonders and the turned rules), spec `core/tests/LongRun`.
