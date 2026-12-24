@@ -38,7 +38,9 @@ function Saddle:Step(player: any, walker: any, dt: number)
 	local how = walker:Carried()
 	local now = self.list[player]
 	local given = how and how.ride and not (now and how.ride == now.ride) -- mine of the frame before is none of theirs
-	if not how or given or how.pose ~= "sit" and how.pose ~= "stand" then
+	-- Mount carries her up in a straight line, in the pose of a hop; she leaps it herself.
+	local leaps = how ~= nil and how.pose == "hop" and walker:Leaps()
+	if not how or given or not leaps and how.pose ~= "sit" and how.pose ~= "stand" then
 		self.list[player] = nil
 		return
 	end

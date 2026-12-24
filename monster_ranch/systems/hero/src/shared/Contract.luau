@@ -22,9 +22,12 @@ return function(T, _Content)
 				}),
 				rate = 2,
 			},
+			-- She comes with the entrance she wears (client Enters)
+			Enter = { args = T.none, rate = 1 },
 		},
 		Events = {
 			"Felt", -- { user, id, n }: somebody shows a feeling
+			"Entered", -- { user }: somebody comes with her entrance
 		},
 		Cues = {
 			"Felt", -- userId, id: the same, also of my own

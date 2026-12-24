@@ -17,6 +17,7 @@
 		Poses.Styles, Poses.Acts            ways to stand, go and fly; what there is of scenes and dances
 		Poses.Stances.LIST                  poses held for a picture
 		Poses.Rides                         on a monster in four sizes, and thrown up and down by a pop (Hero/Ride)
+		Poses.Feet                          off her monster and on again, and down from a hill on wings (Hero/Feet)
 		Poses.Jobs                          the twelve jobs, shown by hand
 		Poses.Holds                         a kitten in her arms, eight games, a sneeze
 		Poses.Calls                         behind her monster in a fight: four sizes, twelve powers, won and not
@@ -1277,6 +1278,7 @@ Poses.Styles = require(script.Parent.Styles)(Poses)
 Poses.Acts = require(script.Parent.Acts)(Poses)
 Poses.Stances = require(script.Parent.Stances)(Poses, Poses.Acts.P)
 Poses.Rides = require(script.Parent.Rides)(Poses)
+Poses.Feet = require(script.Parent.Feet)(Poses)
 Poses.Calls = require(script.Parent.Calls)(Poses)
 Poses.Jobs = require(script.Parent.Jobs)(Poses)
 Poses.Life = require(script.Parent.Life)(Poses)

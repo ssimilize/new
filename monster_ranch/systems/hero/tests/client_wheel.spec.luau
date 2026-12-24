@@ -37,6 +37,14 @@ return function(t)
 				Busy = function()
 					return b.busy
 				end,
+				Afoot = function()
+					return b.afoot
+				end,
+				Foot = function(_, off)
+					b.hops = b.hops or {}
+					table.insert(b.hops, off)
+					return true
+				end,
 				Lead = function()
 					return "m_1_1"
 				end,
@@ -163,13 +171,13 @@ return function(t)
 				local at = camera:WorldToViewportPoint(b.V3.new(x, y, z))
 				return b.wheel:_hits(b.V3.new(at.X - inset.X, at.Y - inset.Y, 0))
 			end
-			expect(tap(0, 10, 0)).toBe(true)
-			expect(tap(1, 2, 0)).toBe(true)
-			expect(tap(12, 3, 0)).toBe(false)
+			expect(tap(0, 10, 0)).toBe("hero")
+			expect(tap(1, 2, 0)).toBe("monster")
+			expect(tap(12, 3, 0)).toBe(nil)
 			b.thing = { key = "t_toon_1", at = b.V3.new(0, 5, 10) } -- a mushroom in front of them
-			expect(tap(0, 4, 0)).toBe(false)
+			expect(tap(0, 4, 0)).toBe(nil)
 			b.thing.at = b.V3.new(0, 5, -40)
-			expect(tap(0, 4, 0)).toBe(true)
+			expect(tap(0, 4, 0)).toBe("monster")
 			b.busy = "ring"
 			b.wheel:Toggle(true)
 			expect(b.wheel.Open).toBe(false)

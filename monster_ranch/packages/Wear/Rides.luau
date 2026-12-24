@@ -1155,6 +1155,70 @@ return function(Poses: any): any
 		},
 	}
 
+	-- While she comes with her entrance: up on its back, whatever size it is.
+	ROWS.stage = table.clone(ROWS.stand)
+	ROWS.stage.ground, ROWS.stage.high = true, 0
+
+	-- Her own way to stand (look.idle), while her monster rests: on a house and a hill as on the ground; in the saddle of a horse all of
+	-- her above the belt. On a kitten she lies, and stands in no way at all.
+	local LEGS = {
+		lefthip = true,
+		righthip = true,
+		leftknee = true,
+		rightknee = true,
+		leftankle = true,
+		rightankle = true,
+	}
+	function Rides.own(still: string, idle: string): string
+		local a, b = ROWS[still], ROWS[idle]
+		if not b or a.lay then
+			return still
+		elseif a.ground then
+			return idle
+		end
+		local name = still .. "_" .. idle
+		if ROWS[name] then
+			return name
+		end
+		local out = table.clone(a)
+		out.hold = nil
+		for _, key in { "hand", "arm", "elbow", "neck", "face", "wings", "quick", "damp" } do
+			out[key] = b[key]
+		end
+		local more = {}
+		for joint, way in a.more or {} do
+			if LEGS[joint] then
+				more[joint] = way
+			end
+		end
+		for joint, way in b.more or {} do
+			if not LEGS[joint] then
+				more[joint] = way
+			end
+		end
+		local function back(row: any): Vector3
+			return row.more and row.more.waist or v(row.waist or 0)
+		end
+		more.waist = back(a) + back(b) * 0.6
+		out.more = more
+		local move = b.move or a.move
+		out.move = move
+			and function(t: number, add: any, share: number)
+				move(t, function(joint: string, x: number, y: number?, z: number?)
+					if joint == "waist" then
+						add(joint, x * 0.7, (y or 0) * 0.7, (z or 0) * 0.7)
+					elseif
+						joint == "neck"
+						or not LEGS[joint] and joint ~= "high" and joint ~= "tilt" and joint ~= "roll"
+					then
+						add(joint, x, y, z)
+					end
+				end, share)
+			end
+		ROWS[name] = out
+		return name
+	end
+
 	local pi = math.pi
 	local turn = CFrame.Angles
 	-- spin(u) is her turn around her own middle, u = 0 when she is thrown, 1 when she lands. hang: she stays up there a moment.

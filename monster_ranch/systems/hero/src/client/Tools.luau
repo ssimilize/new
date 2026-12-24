@@ -5,6 +5,7 @@
 
 		local tools = Tools.new(ctx)
 		tools:Begin(walker, place)      she starts to show the work of this place
+		tools:Glides(walker)            whoever has nothing on her back sails down on a leaf; when she is down it flies on without her
 		tools:Step(dt)                  every frame, after the walkers
 		tools:Drop(walker?)             one, or all of them
 		Tools.OF[place] = { row }       row = { thing, on, from, to, ... }
@@ -14,6 +15,7 @@
 	  on = "both"              between the two fists, +X from the left one to the right one, upright. stretch = studs it is long as drawn:
 	                           it reaches from hand to hand. to = "pivot": its -Y looks at the place `pivot` before her (feet, ahead,
 	                           up), so that a paddle stirs around one place and a crank turns around its axle
+	                           hangs: she hangs from it, and it stands over both fists as her arms go
 	  on = "mouth"             before her lips, -Z ahead
 	  spin                     radians a second around the arm    flies = Vector3 studs a second at the end of it (right, up, ahead)
 ]]
@@ -62,6 +64,7 @@ Tools.OF = {
 	dynamo = { { thing = "crank", on = "both", from = 0, to = 1.12, pivot = V3(0, 2.1, 1.75) } },
 	copier = { { thing = "dolls", on = "both", from = 0.02, to = 1.55, stretch = 2 } },
 	tower = { { thing = "horn", on = "mouth", from = 0, to = 1 } },
+	leaf = { { thing = "leaf", on = "both", hangs = true, from = 0, to = math.huge, flies = V3(-3, 9, 16) } },
 }
 
 function Tools.new(ctx: any): any
@@ -81,6 +84,25 @@ function Tools:Begin(walker: any, place: string)
 	end
 	self.ctx.Kit:Expect(names)
 	self.shows[walker] = { time = 0, act = "job" .. place, things = things }
+end
+
+function Tools:Glides(walker: any)
+	local by, open = walker:Glide()
+	local show = self.shows[walker]
+	local leaf = show and show.act == "jobleaf"
+	if by == "leaf" and walker.Legs and not self.expects then
+		self.expects = true -- made before she jumps
+		self.ctx.Kit:Expect({ "toon/tool_leaf" })
+	end
+	if open and by == "leaf" and not leaf then
+		self:Begin(walker, "leaf")
+		self.shows[walker].leaf = true
+	elseif leaf and not open and show.leaf then
+		show.leaf = false
+		local one = show.things[1]
+		one.row = table.clone(one.row)
+		one.row.to = show.time
+	end
 end
 
 function Tools:Drop(walker: any?)
@@ -112,7 +134,7 @@ local function place(hero: any, row: any, time: number): (CFrame, number)
 	elseif row.on == "both" then
 		local a, b = fist("left").Position, fist("right").Position
 		local middle, way = a:Lerp(b, 0.5), b - a
-		local x = if way.Magnitude > 0.05 * k then way.Unit else feet.RightVector
+		local x = if way.Magnitude > 0.05 * k and not row.hangs then way.Unit else feet.RightVector
 		if row.stretch then
 			size = clamp(way.Magnitude / row.stretch, 0.35 * k, 1.3 * k)
 		end
@@ -122,6 +144,8 @@ local function place(hero: any, row: any, time: number): (CFrame, number)
 			local to = middle - feet * V3(p.X, p.Y, -p.Z)
 			up = if to.Magnitude > 0.05 * k then to.Unit else up
 			x = feet.RightVector
+		elseif row.hangs then
+			up = (middle - hero:Middle().Position).Unit
 		end
 		local z = x:Cross(up)
 		z = if z.Magnitude > 0.05 then z.Unit else -feet.LookVector
@@ -145,7 +169,7 @@ function Tools:Step(dt: number)
 		local hero = walker.Hero
 		show.time += dt
 		local now = show.time
-		local busy = walker._gesture == show.act or hero:Deeds() == show.act
+		local busy = walker._gesture == show.act or hero:Deeds() == show.act or show.leaf ~= nil
 		local left = 0
 		for _, one in show.things do
 			local row = one.row

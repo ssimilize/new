@@ -21,7 +21,72 @@ local function loop(Shape, points, radius, colour)
 	return Shape.tube(points, radius, { sides = 5, smooth = 1, colour = colour })
 end
 
+-- The leaf she sails down on: v from its stalk (0) to its tip ahead (1), s from side to side (-1 .. 1).
+local function blade(s, v)
+	local half = 2.35 * math.max(math.sin(math.pi * v ^ 0.6), 0) ^ 0.7
+	local tip = math.max(v - 0.78, 0)
+	local y = 2.15
+		- 0.8 * s * s * (half / 2.35)
+		- 0.55 * (2 * v - 0.9) ^ 2
+		+ 6 * tip * tip
+		+ 0.09 * math.sin(v * 24) * math.abs(s) ^ 3
+		+ 0.16 * math.abs(s)
+	return s * half, y, 2.2 - 5.2 * v + 1.1 * math.abs(s) * (1 - v) ^ 4
+end
+
 return {
+	-- Down from a hill, for whoever has nothing on her back: a leaf as wide as she is long, its stalk in both fists. Somebody was asleep
+	-- on it.
+	["toon/tool_leaf"] = function(make)
+		local Shape = make.Shape
+		local leaf = Shape.sheet(1, 1, {
+			cells = { 10, 14 },
+			thick = 0.07,
+			colour = GREEN,
+			at = function(u, v)
+				return blade(2 * u - 1, 0.02 + 0.98 * v)
+			end,
+		}):Soft(180)
+		-- Its ribs, light as in a leaf the sun shines through, below and above.
+		local function rib(from, to, radius)
+			for _, side in { 0.05, -0.05 } do
+				local points = {}
+				for i = 0, 5 do
+					local u = i / 5
+					local x, y, z = blade(from[1] + (to[1] - from[1]) * u, from[2] + (to[2] - from[2]) * u)
+					points[i + 1] = { x, y + side, z }
+				end
+				leaf:Add(Shape.tube(points, function(t)
+					return radius * (1.1 - 0.8 * t)
+				end, { sides = 5, smooth = 1, colour = 0xB9F07E }))
+			end
+		end
+		rib({ 0, 0.03 }, { 0, 0.97 }, 0.085)
+		for _, side in { -1, 1 } do
+			for i = 1, 3 do
+				local v = 0.02 + i * 0.19
+				rib({ 0, v }, { side * 0.86, v + 0.17 }, 0.05)
+			end
+		end
+		local x, y, z = blade(0, 0.05)
+		leaf:Add(
+			Shape.tube(
+				{ { 0, -0.55, 0.08 }, { 0, 0, 0 }, { 0, 0.9, 0.35 }, { 0, 1.35, 1.35 }, { x, y, z } },
+				0.1,
+				{ sides = 7, smooth = 3, cap = "round", colour = LEAF }
+			)
+		)
+		-- The ladybird does not know yet.
+		local bug = ball(Shape, 0.44, 0.3, 0.5, RED)
+		bug:Add(ball(Shape, 0.26, 0.22, 0.2, 0x3A2A4A, 1), 0, 0, -0.26)
+		for _, at in { { 0.12, 0.05 }, { -0.12, 0.05 }, { 0.09, 0.17 }, { -0.09, 0.17 }, { 0, -0.07 } } do
+			bug:Add(ball(Shape, 0.09, 0.05, 0.09, 0x3A2A4A, 1), at[1], 0.13, at[2])
+		end
+		local bx, by, bz = blade(0.42, 0.42)
+		leaf:Add(bug:Turn(0, 38, -14), bx, by + 0.16, bz)
+		return toon(make, leaf)
+	end,
+
 	-- Garden: a carrot as long as her arm, across both fists; its leaves to the left.
 	["toon/tool_carrot"] = function(make)
 		local Shape = make.Shape

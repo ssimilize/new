@@ -115,6 +115,10 @@ local SAID: { [string]: any } = {
 	snore = { sound = "snore", volume = 0.25, burst = "zzz", size = 0.6, at = "head" },
 	sneeze = { sound = "sneeze", volume = 0.6, burst = "dust", size = 0.6, at = "head" },
 	whoa = { sound = "wobble", volume = 0.4 },
+	-- Down from a hill (core/client/Hero/Feet): it opens, it beats, she is down
+	open = { sound = "hop.open", volume = 0.9, burst = "impact", size = 0.9, at = "chest" },
+	beat = { sound = "hop.flap", volume = 0.5 },
+	down = { sound = "hop.down", volume = 0.8, burst = "dust", size = 1.3 },
 }
 
 function Feels.world(ctx: any, system: any): () -> any
@@ -133,9 +137,9 @@ function Feels.world(ctx: any, system: any): () -> any
 	end
 end
 
-function Feels.said(ctx: any, walker: any, own: boolean): (string) -> ()
+function Feels.said(ctx: any, walker: any, own: boolean): (string, any) -> ()
 	local names: { [string]: boolean }? = nil
-	return function(word: string)
+	return function(word: string, more: any)
 		local row = SAID[word]
 		local hero = walker.Hero
 		if not row or not hero:Ready() or walker._lent then
@@ -154,10 +158,11 @@ function Feels.said(ctx: any, walker: any, own: boolean): (string) -> ()
 			end
 		end
 		if row.sound and (names :: any)[row.sound] then
-			ctx.Stage.Sound:Play(
-				row.sound,
-				{ at = place, volume = (row.volume or 0.5) * (if own then 1 else 0.5) }
-			)
+			ctx.Stage.Sound:Play(row.sound, {
+				at = place,
+				volume = (row.volume or 0.5) * (if own then 1 else 0.5),
+				kind = type(more) == "table" and more.by or nil,
+			})
 		end
 		if row.burst then
 			ctx.Stage.Fx:Burst(

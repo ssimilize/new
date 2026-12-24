@@ -6,6 +6,8 @@
 
 		local worn = Worn.new(hero, { own? })
 		worn:Step(dt, { seen, ground, moving, near? = studs to who looks, hot? = the fever of a flight })
+		worn:Under(ride, dt)            before the step of the hero: she rides, and her footsteps come from under its paws (Paws);
+		                                nil: she does not
 		worn:Arrive() -> boolean        her entrance, once; false when she wears none
 		worn:Awaken({ short?, done? }) -> show?      the film for herself, the cheap one for others, short = 1.6 s for the flight
 		worn:Free()                     an entrance ends now: she walks away
@@ -20,6 +22,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Make = require(script.Parent.Make)
+local Paws = require(script.Parent.Paws)
 
 type Any = any
 
@@ -82,8 +85,14 @@ function Worn:Stop(at_once: boolean?)
 	self:_count(false)
 end
 
-function Worn:_keep(slot: string, path: string?, want: boolean, dt: number, strength: number)
+-- as: whom it takes for her (Paws). Another one, and it begins anew; what lies there may fade.
+function Worn:_keep(slot: string, path: string?, want: boolean, dt: number, strength: number, as: Any?)
 	local one = self.on[slot]
+	if one and one.as ~= as then
+		self.on[slot] = nil
+		one.effect:Stop()
+		one = nil
+	end
 	if want and path then
 		if not one then
 			local piece = find(path)
@@ -91,7 +100,12 @@ function Worn:_keep(slot: string, path: string?, want: boolean, dt: number, stre
 				return
 			end
 			local quality = if self.own then Worn.Quality() else 1
-			one = { effect = self.hero:Effect(version(piece, nil, quality), true), left = 0, strength = 0 }
+			one = {
+				effect = self.hero:Effect(version(piece, nil, quality), true, as),
+				as = as,
+				left = 0,
+				strength = 0,
+			}
 			self.on[slot] = one
 		end
 		one.left = LEAVES
@@ -110,8 +124,23 @@ function Worn:_keep(slot: string, path: string?, want: boolean, dt: number, stre
 	end
 end
 
+function Worn:Under(ride: Any?, dt: number)
+	local paws = self.paws
+	if not ride or not self.look or not self.look.effects or not self.look.effects.steps then
+		self.paws, self.treads = nil, false
+		return
+	end
+	if not paws or paws.size ~= ride.size then
+		paws = Paws.new(self.hero, ride.size)
+		self.paws = paws
+	end
+	paws:Step(dt, ride)
+	self.treads = ride.speed > 3 and not ride.air and not ride.climbs and (ride.swim or 0) < 0.3
+end
+
 function Worn:Step(dt: number, now: Any)
 	local hero = self.hero
+	local paws = self.paws
 	-- An awakened hero keeps her own effects; only the aura is that of her awakening.
 	local show = hero._show
 	local look = if show then show._own else hero._look
@@ -125,7 +154,7 @@ function Worn:Step(dt: number, now: Any)
 	end
 	local seen = now.seen and hero:Ready() and not (show and not show.Done) and not self.coming
 	if seen and not self.own then
-		local near = (now.near or 0) < FAR
+		local near = (now.near or 0) < FAR * (if paws then math.max(1, Paws.LARGE[paws.size + 1]) else 1)
 		seen = near and (self.counted or wearing < OTHERS[Worn.Quality()])
 		self:_count(seen and next(effects) ~= nil)
 	end
@@ -133,7 +162,11 @@ function Worn:Step(dt: number, now: Any)
 	-- An aura is for whoever stands and shows herself; while she runs it only smoulders. In a flight the fever wakes it.
 	local loud = if flying then (if now.hot then 1 else 0) elseif now.moving then 0.5 else 1
 	self:_keep("aura", effects.aura, seen and loud > 0 and not show, dt, loud)
-	self:_keep("steps", effects.steps, seen and now.ground and now.moving, dt, 1)
+	if paws then
+		self:_keep("steps", effects.steps, seen and self.treads, dt, 1, paws)
+	else
+		self:_keep("steps", effects.steps, seen and now.ground and now.moving, dt, 1)
+	end
 	self:_keep("trail", effects.trail, seen and not now.ground, dt, 1)
 
 	local coming = self.coming
@@ -152,6 +185,7 @@ function Worn:Arrive(): boolean
 		return false
 	end
 	self:Stop(true)
+	self.hero:Show(0) -- every entrance shows her itself, when it is her moment: not one frame of her before it
 	local quality = if self.own then Worn.Quality() else 1
 	self.coming = { effect = self.hero:Effect(version(piece, nil, quality), true), left = piece.seconds or 2 }
 	return true

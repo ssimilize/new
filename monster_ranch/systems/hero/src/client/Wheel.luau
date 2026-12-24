@@ -1,7 +1,9 @@
 --[[
-	Wheel: the eight feelings (shared/Feelings) in a ring around her. Nothing of it stands on the glass: a tap on you two, the hero or the
-	monster she rides, G, or the right stick pressed opens it; a feeling, a tap beside it or six seconds close it. The finger is not taken
-	away from anybody: who slides, turns the camera as ever, and a thing in front of you two is touched first.
+	Wheel: the eight feelings (shared/Feelings) in a ring around her. Nothing of it stands on the glass: a finger that rests on her, a tap
+	on the monster she rides, G, or the right stick pressed opens it; a feeling, a tap beside it or six seconds close it. A tap on her
+	while she rides: she hops off (Mount:Foot); while she is on her own feet it opens the wheel, and a tap on her monster is not for us:
+	Mount takes it, and she is on it again. The finger is not taken away from anybody: who slides, turns the camera as ever, and a thing
+	in front of you two is touched first.
 	The ninth disc, in the middle, opens the strip of her own dances and poses (hero_studio, Moves), when there is a studio.
 	In a fight, a film, a dream or on a page it does not open. Parts and place: systems/hud (Kit.Button, place "feel").
 
@@ -27,6 +29,8 @@ local SIDE = 2 * RADIUS + DISC
 local STAYS = 6 -- seconds
 local OUT, AFTER = 0.26, 0.022 -- seconds until a disc is in its place, and between two
 local TAP, STILL = 0.32, 14 -- seconds, points: longer or further is no tap
+local RESTS = 0.35 -- seconds: from there on it rests on her
+local THUMB = 22 -- points around her that are still her: at the size of a kitten she is as small as a pea
 
 local function finger(input: any): boolean
 	return input.UserInputType == Enum.UserInputType.Touch
@@ -58,9 +62,16 @@ function Wheel.new(ctx: any, system: any): any
 		local down = self.downs[input]
 		self.downs[input] = nil
 		if down and os.clock() - down.t < TAP and (input.Position - down.at).Magnitude < STILL then
+			local hit = not self.Open and self:_hits(input.Position)
+			local Mount = ctx:Get("Mount")
+			local afoot = Mount and Mount.Afoot and Mount:Afoot()
 			if self.Open then
 				self:Toggle(false)
-			elseif self:_hits(input.Position) then
+			elseif hit == "hero" then
+				if afoot or not (Mount and Mount.Foot and self:_may() and Mount:Foot(true)) then
+					self:Toggle(true)
+				end
+			elseif hit and not afoot then
 				self:Toggle(true)
 			end
 		end
@@ -71,36 +82,54 @@ function Wheel.new(ctx: any, system: any): any
 	return self
 end
 
--- Is that a tap on you two? The line from the feet of her monster to her head, as thick as the monster.
-function Wheel:_hits(point: Vector3): boolean
+-- "hero" or "monster": is that a finger on you two? The line from the feet of her monster to her head, as thick as the monster; and she
+-- herself, from her feet to her head, as thick as she is and a thumb more.
+function Wheel:_hits(point: Vector3): string?
 	local ctx, walker, camera = self.ctx, self.system:Of(), Workspace.CurrentCamera
 	if not walker or not walker.Hero:Ready() or not camera then
-		return false
+		return nil
 	end
 	local inset = GuiService:GetGuiInset()
 	local ray = camera:ViewportPointToRay(point.X + inset.X, point.Y + inset.Y)
 	local Mount, Big = ctx:Get("Mount"), ctx:Get("Big")
 	local critter = Mount and Mount.Body and Mount:Body()
-	local head = walker.Hero:Head().Position
-	local feet = if critter then critter.place.Position else walker.Hero:Feet().Position
-	local thick = math.max(if critter then critter.height * 0.42 else 0, walker.Hero:Tall() * 0.35)
-	-- The point of the line that comes nearest to the ray.
-	local best, far = math.huge, 0
-	for i = 0, 6 do
-		local at = feet:Lerp(head, i / 6)
-		local along = (at - ray.Origin):Dot(ray.Direction)
-		local beside = (ray.Origin + ray.Direction * along - at).Magnitude
-		if along > 0 and beside < best then
-			best, far = beside, along
+	local head, own = walker.Hero:Head().Position, walker.Hero:Feet().Position
+	local afoot = Mount and Mount.Afoot and Mount:Afoot()
+	local feet = if critter and not afoot then critter.place.Position else own
+	local tall = walker.Hero:Tall()
+	-- The point of a line that comes nearest to the ray: how far beside it, and how far away.
+	local function near(from: Vector3): (number, number)
+		local best, far = math.huge, 0
+		for i = 0, 6 do
+			local at = from:Lerp(head, i / 6)
+			local along = (at - ray.Origin):Dot(ray.Direction)
+			local beside = (ray.Origin + ray.Direction * along - at).Magnitude
+			if along > 0 and beside < best then
+				best, far = beside, along
+			end
+		end
+		return best, far
+	end
+	local hit
+	local beside, far = near(own)
+	local stud = 2 * far * math.tan(math.rad(camera.FieldOfView) / 2) / math.max(camera.ViewportSize.Y, 1) -- studs, there
+	if beside < math.max(tall * 0.3, THUMB * stud) then
+		hit = "hero"
+	else
+		beside, far = near(feet)
+		if beside < math.max(if critter and not afoot then critter.height * 0.42 else 0, tall * 0.35) then
+			hit = "monster"
 		end
 	end
-	if best > thick then
-		return false
+	local thing = hit and Big and Big.Under and Big:Under(ray.Origin, ray.Direction)
+	if
+		thing
+		and thing.key ~= (Mount and Mount.Lead and Mount:Lead())
+		and (thing.at - ray.Origin).Magnitude <= far
+	then
+		return nil
 	end
-	local thing = Big and Big.Under and Big:Under(ray.Origin, ray.Direction)
-	return not thing
-		or thing.key == (Mount and Mount.Lead and Mount:Lead())
-		or (thing.at - ray.Origin).Magnitude > far
+	return hit
 end
 
 function Wheel:_may(): boolean
@@ -201,6 +230,14 @@ end
 
 function Wheel:Step(dt: number)
 	if not self.Open then
+		for input, down in self.downs do
+			if not down.rests and os.clock() - down.t > RESTS then
+				down.rests = true -- asked once
+				if (input.Position - down.at).Magnitude < STILL and self:_hits(input.Position) == "hero" then
+					self:Toggle(true)
+				end
+			end
+		end
 		return
 	end
 	self.time += dt

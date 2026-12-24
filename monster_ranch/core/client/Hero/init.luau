@@ -756,12 +756,12 @@ end
 	A piece is { start = function(kit) -> state, step = function(state, dt)?, stop = function(state)?, budget }. start may take
 	its time; state.kit is the kit. What comes back can be turned up and down: one.kit.strength = 1.4.
 ]]
--- later = true: it is made in the background and begins when it is ready.
-function Hero:Effect(piece: Any, later: boolean?): Any
+-- later = true: it is made in the background and begins when it is ready. as: whom it takes for her (Paws), nil = herself.
+function Hero:Effect(piece: Any, later: boolean?, as: Any?): Any
 	if type(piece) == "string" then
 		piece = Make.piece(piece)
 	end
-	local kit = Kit.new(self, self._look.colours, piece.budget)
+	local kit = Kit.new(as or self, self._look.colours, piece.budget)
 	local one: Any = { kit = kit, piece = piece, on = true }
 	self._effects[one] = true
 	function one.Stop(_, at_once: boolean?)

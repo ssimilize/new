@@ -8,6 +8,9 @@
 		lune run systems/hero/tools/bond film <line> "<script>" [pictures] [yaw] [out] [zoom]
 			script: size:0..3  go:<share of its speed>  turn:<radians a second>  jump:<studs>  pop:<row>  at:<ahead,right,up>  do:<deed>  is:<climbs glides swims ducks no>  mood:<won lost>  calm:<so long it has stood still>  and seconds as numbers:
 			"size:0 0.6 go:1 1.2 size:1 2 jump:9 1.2 go:0 1"
+		                off:1  she gets off  on:1  and up again  walk:<studs a second>  brow:<studs high>  over the brow
+		                of a hill with what she has on her back (HERO=storm: wings; BY=cape|umbrella|leaf)
+		TRACE=1 .. film ..      only the numbers, light enough to run beside everything
 		lune run systems/hero/tools/bond hold <line> "<deed> seconds <deed> seconds .." [pictures] [yaw] [out] [zoom]
 			a kitten in her arms, she stands on the ground: "hold 1 holdrub 1.5 holdsneeze 2"
 			POSE=sit: she sits on the ground instead
@@ -28,6 +31,7 @@ local Wear = Loader.get("Packages.Wear")
 local Fur = Loader.get("ClientCore.Hero.Fur")
 local Ride = Loader.get("ClientCore.Hero.Ride")
 local Deed = Loader.get("ClientCore.Hero.Deed")
+local Feet = Loader.get("ClientCore.Hero.Feet")
 local Forms = Loader.get("ClientCore.Critters.Kit.Forms")
 local Player = Loader.get("ClientCore.Critters.Kit.Player")
 local Solver = Loader.get("ClientCore.Critters.Kit.Solver")(CFrame, V3)
@@ -203,6 +207,54 @@ local function pair(line: string, size: number): any
 	}
 end
 
+local MOUNT = require("../../mount/src/shared/Config").FOOT
+
+-- The hero as far as Feet asks for her.
+local function feet(p: any): any
+	return Feet.new({
+		_mover = p.mover,
+		_k = p.k,
+		_look = if process.env.BY then { pieces = { process.env.BY .. "/some" } } else look,
+		Wind = function(_, way)
+			p.wind = way
+		end,
+	})
+end
+
+-- Where Mount would have her on her own feet.
+local function strolls(p: any, dt: number): (CFrame, string, number)
+	local foot = p.foot
+	local open = p.feet.Open
+	local want = if foot.air and open then 34 elseif foot.air then foot.speed else p.walk or 0
+	foot.speed += (want - foot.speed) * (1 - math.exp(
+		-dt * (if foot.air then 1.6 elseif want == 0 then 9 else 7)
+	))
+	foot.turn += ((p.turn or 0) - foot.turn) * (1 - math.exp(-dt * 5))
+	p.stand *= CFrame.Angles(0, foot.turn * dt, 0)
+	local at = p.stand.Position + p.stand.LookVector * foot.speed * dt
+	if foot.air then
+		-- As Mount does it: Motion, Config.FOOT.
+		at += p.aside * dt
+		p.aside *= math.exp(-dt * 1.2)
+		local g = 140 * (if foot.vy > 0 then 1 elseif open then 0.35 else 1.25)
+		foot.vy = math.max(foot.vy - g * dt, if open then -MOUNT.glide.fall[1] else -MOUNT.feel.fall)
+		foot.glides = p.sails and foot.vy < 0
+		at += V3.new(0, foot.vy * dt, 0)
+		if at.Y <= 0 then
+			at = V3.new(at.X, 0, at.Z)
+			foot.air = false
+			p.mover:Press(math.clamp((-foot.vy - 10) / 60, 0.15, 1.05))
+			foot.vy = 0
+		end
+	end
+	p.stand = p.stand.Rotation + at
+	local flat = foot.speed
+	if foot.air then
+		return p.stand, if foot.vy > -26 then "hop" else "fall", 1
+	end
+	return p.stand, if flat > 8.5 then "run" elseif flat > 1.2 then "walk" else "stand", 1
+end
+
 local function step(p: any, dt: number)
 	local beast = p.beast
 	local rule = SIZES[beast.size + 1]
@@ -226,7 +278,7 @@ local function step(p: any, dt: number)
 
 	local fur = Fur.of(beast.line, beast.size + 1)
 	local frame, stud = Fur.frame(beast, fur)
-	local place, shift, name = p.ride:Step(dt, {
+	local now = {
 		critter = beast,
 		fur = fur,
 		frame = frame,
@@ -242,13 +294,29 @@ local function step(p: any, dt: number)
 		glides = p.is == "glides",
 		swim = if p.is == "swims" then 1 else 0,
 		flat = p.is == "ducks",
-	})
+	}
+	local place, shift, name, share, grown
+	p.wind = nil
+	if p.foot then
+		place, name, share = strolls(p, dt)
+		place, shift, name, share, grown = p.feet:Step(dt, place, p.foot, name, share)
+		p.k = grown or 1
+	else
+		if p.leaps then
+			p.ride:Leap(now, p.leaps)
+			p.leaps = nil
+		end
+		place, shift, name = p.ride:Step(dt, now)
+	end
 	local mover = p.mover
-	mover:Set(name)
+	mover.Speed = if p.foot then p.foot.speed else nil
+	mover:Set(name, share)
 	mover:Step(dt)
 	local root = mover:Root(if shift then place * shift else place)
 	local angles = table.clone(mover.angles)
-	p.ride:More(angles)
+	if not p.foot then
+		p.ride:More(angles)
+	end
 	if p.spirit then -- how the last fight went (Hero:Spirit)
 		local busy = p.deed.Now or p.ride.row.lay or p.ride.Flying or not Wear.Mood.Quiet(mover.face)
 		local want = if busy then 0 elseif p.spirit == "won" then 1 else -1
@@ -258,18 +326,20 @@ local function step(p: any, dt: number)
 		p.mood:Step(dt, { look = mover.face, spirit = p.spirit })
 	end
 	p.ride.Free = p.deed.Free
-	p.deed:Step(dt, place, p.k, p.ride)
+	p.deed:Step(dt, place, p.k, if p.foot then nil else p.ride)
 	p.deed:More(angles)
 	local out = p.out
 	-- as she is at size 1 around the place
 	Figure.solve(root, angles, out)
 	p.about = place.Position
-	p.ride:Solve(out, p.about, dt)
+	if not p.foot then
+		p.ride:Solve(out, p.about, dt)
+	end
 	p.deed:Solve(out, p.about, dt)
 	p.sway:Step(
 		dt,
 		out,
-		{ wings = p.wings or mover.wings, hands = p.deed:Hands(mover.hands), wind = p.ride.wind }
+		{ wings = p.wings or mover.wings, hands = p.deed:Hands(mover.hands), wind = p.wind or p.ride.wind }
 	)
 	p.name = name .. (if p.deed.Now then "+" .. p.deed.Now else "")
 	p.place = place
@@ -469,6 +539,20 @@ else
 			p.ride.calm = tonumber(value)
 		elseif key == "pop" then
 			p.ride:Pop(value)
+		elseif key == "walk" then
+			p.walk = tonumber(value)
+		elseif key == "off" or key == "brow" then
+			local seat, size = p.ride.place, if key == "brow" then 3 else p.beast.size
+			local hop, level = MOUNT.off[size + 1], p.beast.place.Rotation
+			p.feet = feet(p)
+			p.foot = { speed = hop[3], turn = 0, vy = hop[1], air = true, glides = false }
+			p.feet:Off(seat, p.beast, size)
+			p.aside, p.sails = level.RightVector * hop[2], key == "brow"
+			local from = seat.Position
+			p.stand = level
+				+ (if key == "brow" then V3.new(from.X, tonumber(value) :: number, from.Z) else from)
+		elseif key == "on" then
+			p.leaps, p.foot = p.stand, nil
 		elseif key == "at" then
 			-- a thing in the world, from where she is now: ahead, to her right, up
 			local n = string.split(value, ",")
@@ -492,6 +576,38 @@ else
 				time += 1 / 60
 				if time >= next - 1e-6 and #list < pictures then
 					next += long / pictures
+					if process.env.TRACE then -- only numbers: where she is, how she is turned, what her hands are doing
+						local at, up, face = p.place.Position, p.place.UpVector, p.place.LookVector
+						table.insert(list, false)
+						print(
+							string.format(
+								"%.2f %-14s at %6.1f %6.1f %6.1f  up %.2f %.2f %.2f  look %.2f %.2f  k %.2f  beast %6.1f %6.1f %6.1f  %s",
+								time,
+								p.name,
+								at.X,
+								at.Y,
+								at.Z,
+								up.X,
+								up.Y,
+								up.Z,
+								face.X,
+								face.Z,
+								p.k,
+								p.beast.place.Position.X,
+								p.beast.place.Position.Y,
+								p.beast.place.Position.Z,
+								if p.foot
+									then string.format(
+										"v %.0f %.0f %s",
+										p.foot.speed,
+										p.foot.vy,
+										tostring(p.feet.Open)
+									)
+									else ""
+							)
+						)
+						continue
+					end
 					local canvas = Canvas.new(270, 270)
 					camera(p, canvas, yaw, zoom, process.env.WHOLE ~= nil)
 					draw(p, canvas, process.env.ONLY == "hero")
@@ -500,6 +616,9 @@ else
 				end
 			end
 		end
+	end
+	if process.env.TRACE then
+		process.exit(0)
 	end
 	print(table.concat(said, " | "))
 	sheet(list, 270, 270, math.min(8, pictures), args[6] or "bond_film")

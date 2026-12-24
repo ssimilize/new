@@ -23,7 +23,11 @@
 		ride:Asleep() -> boolean
 		ride:Pop(name)                  the next pop is this one (pictures, tests)
 
-		Ride.carry(hero, ride, dt, awake?) -> place?, name      one step of a hero on a monster: hero.Bond is her Ride from then on.
+		ride.Stage = true               an entrance plays: she stands on its back, and what it does to her place and pose is its own
+		ride:Leap(now, from)            she comes from there, on her own feet, and leaps on (Poses.Feet.ON)
+
+		Ride.carry(hero, ride, dt, awake?, from?) -> place?, name      one step of a hero on a monster: hero.Bond is her Ride from then
+		                                    on; from = CFrame in the frame in which she gets on.
 		                                    ride = { critter, size, speed, full, turn?, vy?, air?, .. }. For Walker and Hero:Rides
 
 	Everything in studs of the rider and seconds, so a kitten's rider is as heavy for her size as a hill's.
@@ -50,6 +54,7 @@ local PRESS = 0.085 -- and so long she is pressed into the seat before
 local SLIDES = 1.35 -- of its full speed: so fast nobody runs
 local THROWN = { 52, 80, 104, 182 } -- studs a second upwards, a third more than each can jump: something has thrown them both
 local NAP = 40 -- seconds it stands still: she falls asleep on it
+local OWN = 1.2 -- seconds of rest until she sits there in her own way (look.idle)
 local JUMP = 30 -- studs of hers in one frame: another place, no movement
 local SOLE = 0.35
 local MIDDLE = 2.3 -- her middle over her feet: what she turns around in the air
@@ -90,7 +95,7 @@ function Ride:Pop(name: string)
 	self.next = name
 end
 
-function Ride.carry(hero: Any, ride: Any, dt: number, awake: boolean?): (CFrame?, string?)
+function Ride.carry(hero: Any, ride: Any, dt: number, awake: boolean?, from: CFrame?): (CFrame?, string?)
 	local critter = ride.critter
 	local fur = Fur.of(critter.line, ride.size + 1)
 	if not fur or not critter.body then
@@ -107,8 +112,14 @@ function Ride.carry(hero: Any, ride: Any, dt: number, awake: boolean?): (CFrame?
 	ride.frame, ride.stud = Fur.frame(critter, fur)
 	ride.full, ride.turn, ride.vy = ride.full or 60, ride.turn or 0, ride.vy or 0
 	now.Awake = awake == true
+	now.Idle = hero._look and hero._look.idle
+	if from then
+		now:Leap(ride, from)
+	end
 	local place, shift, name = now:Step(dt, ride)
-	hero.Shift = shift
+	if not now.Stage then -- an entrance moves her itself
+		hero.Shift = shift
+	end
 	hero:Wind(now.wind)
 	return place, name
 end
@@ -167,6 +178,25 @@ function Ride:_throw(now: Any, up: boolean)
 	end
 end
 
+-- Up on it from her own feet: a leap that ends in the saddle, however it moves meanwhile.
+function Ride:Leap(now: Any, from: CFrame)
+	local how = Poses.Feet.ON[now.size + 1]
+	local way = how.way or self:_pick(Rides.UP)
+	self.Flying = {
+		way = way,
+		up = true,
+		leap = true,
+		time = 0,
+		long = how.long,
+		high = how.high * (way.high or 1),
+		from = now.critter.place:PointToObjectSpace(from.Position),
+		turned = from.Rotation,
+	}
+	self.size, self.soon = now.size, nil
+	self.Landed = math.huge
+	self.vy, self.y = 0, 0
+end
+
 -- How high she is at a place of the map, seen from above.
 local function top(fur: Any, x: number, z: number): number?
 	for j = 0, 44 do
@@ -178,6 +208,8 @@ local function top(fur: Any, x: number, z: number): number?
 	end
 	return nil
 end
+
+Ride.top = top
 
 -- The last place before the head goes down in front: there she sits when it is quiet. In studs of the map.
 local function edge(fur: Any): Vector3
@@ -220,7 +252,9 @@ end
 
 function Ride:_name(now: Any, share: number, dt: number): string
 	local on = Rides.ON[now.size + 1]
-	if self.Landed < 0.26 then
+	if self.Stage then
+		return "stage"
+	elseif self.Landed < 0.26 then
 		return on.grab
 	end
 	if now.flat and on.duck then
@@ -266,6 +300,9 @@ function Ride:_name(now: Any, share: number, dt: number): string
 		self.calm = min(self.calm, 6)
 	elseif self.calm > NAP then
 		return on.nap
+	end
+	if self.Idle and self.calm > OWN then
+		return Rides.own(on.still, self.Idle)
 	end
 	return if on.rest and self.calm > 5 then on.rest else on.still
 end
@@ -415,7 +452,7 @@ function Ride:Step(dt: number, now: Any): (CFrame, CFrame?, string)
 			local e = u * u * (3 - 2 * u)
 			local base = from:Lerp(place.Position, e)
 			local floor = place.Position.Y
-			if base.Y < floor then
+			if base.Y < floor and not fly.leap then
 				base = V3(base.X, floor + (base.Y - floor) * exp(-fly.time * 26), base.Z)
 			end
 			point = base + UP * (4 * fly.high * k * u * (1 - u))
@@ -424,7 +461,9 @@ function Ride:Step(dt: number, now: Any): (CFrame, CFrame?, string)
 			local e = if u < hang then 0 else ((u - hang) / (1 - hang)) ^ 2
 			point = from:Lerp(place.Position, e) + UP * (4 * fly.high * k * u * (1 - u))
 		end
-		place = place.Rotation + point
+		local e = min(1, u * 1.7)
+		place = (if fly.leap then fly.turned:Lerp(place.Rotation, e * e * (3 - 2 * e)) else place).Rotation
+			+ point
 		if fly.way.spin then
 			shift = CFrame.new(0, MIDDLE * k, 0) * fly.way.spin(u) * CFrame.new(0, -MIDDLE * k, 0)
 		end

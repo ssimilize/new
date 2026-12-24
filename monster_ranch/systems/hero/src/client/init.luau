@@ -3,7 +3,8 @@
 	their feet (core/client/Hero/Walker). What each one wears says HeroStudio; without it everybody stays as Roblox has them.
 
 	Hears     HeroStudio.Changed (userId, look)      HeroStudio.Moved (userId, path): somebody shows a pose, a dance, an awakening
-	          Flight.Fever, Ranch.CameHome           she awakens in the fever, she comes home with her entrance
+	          Flight.Fever                           she awakens in the fever
+	          Mount.Afoot, Dreams.Closed, Entered    she comes with her entrance (Enters)
 	          what else happens on the ranch: Feels, the table CUES
 	Asks      HeroStudio:Look(userId?)                 Cue  Felt (userId, id): somebody shows a feeling
 	API       Hero:Do(name, how?, userId?) -> boolean      the one door: "pull" "pour" "call" "power" "won" "feel" ... or any
@@ -29,6 +30,7 @@ local Bin = require(ReplicatedStorage.Packages.Bin)
 local Around = require(script.Around)
 local Crowd = require(script.Crowd)
 local Door = require(script.Door)
+local Enters = require(script.Enters)
 local Feels = require(script.Feels)
 local Ringside = require(script.Ringside)
 local Saddle = require(script.Saddle)
@@ -53,6 +55,7 @@ local tools: any
 local ringside: ((number) -> ())?
 local around: ((number) -> ())?
 local wheel: any
+local enters: any
 local met: { [Player]: number } = {} -- before this moment she does not wave to them again
 local greeted = 0 -- and to nobody: in a crowd she has other things to do
 local dancing = 0 -- until the pets around are asked again
@@ -266,6 +269,9 @@ local function greet(now: number)
 				and way.Unit:Dot(here.LookVector) > 0.2
 			then
 				met[player], greeted = now + 90, now + 8
+				if enters:Meets(mine, walker) then
+					return
+				end
 				local function face(of: any): () -> Vector3?
 					return function()
 						return if of.Hero._gone then nil else of.Hero:Head().Position
@@ -351,17 +357,12 @@ local function begin()
 			flyer:Hot(on)
 		end
 	end)
-	ctx.Cue:Subscribe("Ranch.CameHome", function()
-		local mine = System:Of()
-		if mine and not mine:Arrive() then
-			mine.Mind:React("phew")
-		end
-	end)
 	Feels.start(ctx, System)
 	Feels.looks(ctx, System)
 	ringside = Ringside.start(ctx, System)
 	around = Around.start(ctx, System)
 	wheel = Wheel.new(ctx, System)
+	enters = Enters.new(ctx, System)
 	door:Start()
 	-- Of others the studio says nothing by itself: their look comes with their plot.
 	ctx.Store:Watch("global.Ranch.plots", function()
@@ -389,6 +390,7 @@ local function walk(dt: number)
 			)
 			saddle:Step(player, walker, dt)
 			walker:Step(dt)
+			tools:Glides(walker)
 		else
 			leave(player)
 		end
@@ -399,6 +401,7 @@ local function walk(dt: number)
 	if wait <= 0 then
 		wait = 0.5
 		greet(os.clock())
+		enters:Step(0.5)
 		for player, wears in table.clone(later) do
 			dress(player, wears)
 		end
