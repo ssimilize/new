@@ -381,7 +381,7 @@ local function lead(player: any, args: any)
 	local guest = ctx:PlayerByUserId(args.user)
 	local at = guest and guest ~= player and Mount:Where(guest)
 	if not at or Home:Owner(at.x, at.z, at.y) ~= player then
-		ctx:Fail("She is not here just now.")
+		ctx:Fail("They are not here just now.")
 	elseif not out(guest, player) then
 		ctx:Fail("Not just now.")
 	end
@@ -1269,7 +1269,7 @@ local function invite(player: any, args: any)
 	local invited, name = ctx:Section(player).invited, "u" .. args.user
 	if args.on and not invited[name] then
 		if args.user == player.UserId or not ctx:PlayerByUserId(args.user) then
-			ctx:Fail("She is not here just now.")
+			ctx:Fail("They are not here just now.")
 		elseif Rules.count(invited) >= Config.INVITED then
 			ctx:Fail("So many friends! Take one off the list first.")
 		end
@@ -1351,7 +1351,7 @@ local function light(player: any, args: any)
 		row, site = rowOf(owner)
 	end
 	if not row then
-		ctx:Fail("She is not here just now.")
+		ctx:Fail("They are not here just now.")
 	end
 	local x, z = Home:Spot(owner, Config.GATE.x, Config.GATE.z)
 	if not x or not Mount:Near(player, x, z, Config.NEAR) then
