@@ -191,6 +191,9 @@ function Contracts:Name(kind: Kind, system: string, name: string, own: boolean?)
 	if own and prefix ~= system then
 		error(string.format("%s: the %s %s belongs to %s", system, WORD[kind], full, tostring(prefix)), 0)
 	end
+	if prefix == "Kernel" and kind == "Events" then
+		return full -- what the kernel itself tells a client (Kernel.Notify, Kernel.Saves): anybody may listen
+	end
 	if (self :: any)[kind][full] == nil then
 		self:Undeclared(
 			string.format("%s: the %s %s is not declared in a Contract.luau", system, WORD[kind], full)

@@ -538,6 +538,24 @@ function Hud:Knows(land: string): boolean
 	return false
 end
 
+-- Two savings in a row have failed (Kernel.Saves): a clock hangs on the map, and one label says so, until one goes through again.
+local unsaved: any
+
+local function saves()
+	unsaved = Live.Value(false)
+	ctx.Net:On("Kernel.Saves", function(one: any)
+		local bad = one.ok == false
+		if bad ~= Env.peek(unsaved) then
+			unsaved(bad)
+			Hud:Toast(
+				if bad
+					then { Text = "Saving is slow right now. Stay a little!", Icon = "clock", Seconds = 5 }
+					else { Text = "Everything is saved", Icon = "check" }
+			)
+		end
+	end)
+end
+
 local function map()
 	local colours = {}
 	for _, row in Lands.List do
@@ -578,6 +596,19 @@ local function map()
 				On = on,
 				Children = {
 					art,
+					function()
+						return if unsaved()
+							then Kit.Icon("clock", {
+								Name = "Unsaved",
+								Size = 28,
+								On = "page",
+								AnchorPoint = Vector2.new(0.5, 0.5),
+								Position = UDim2.fromOffset(48, 46),
+								Rotation = -8,
+								ZIndex = 5,
+							})
+							else nil
+					end,
 					function()
 						if not Keys.typing(Env) then
 							return nil
@@ -934,6 +965,7 @@ end
 
 function Hud.Start()
 	team()
+	saves()
 	map()
 	ctx.Store:WhenReady(blocks)
 end
