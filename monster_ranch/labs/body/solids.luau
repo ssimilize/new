@@ -86,7 +86,8 @@ local function squares(result: any): ({ { [number]: true } }, any)
 				for j = 0, n - i do
 					local u, v = i / n, j / n
 					local x, y, z = ax + bx * u + cx * v, ay + by * u + cy * v, az + bz * u + cz * v
-					out[math.clamp(y // 1 + 1, 1, SLICES)][x // 1 * 100 + z // 1] = true
+					-- on the rim it can be a hair below 0: that would be a square 1300 studs away
+					out[math.clamp(y // 1 + 1, 1, SLICES)][math.max(x // 1, 0) * 100 + math.max(z // 1, 0)] = true
 					local at = math.clamp(z * mapz // 1, 0, MAP - 1) * MAP
 						+ math.clamp(x * mapx // 1, 0, MAP - 1)
 						+ 1
