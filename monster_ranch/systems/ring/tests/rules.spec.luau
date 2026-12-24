@@ -47,6 +47,22 @@ return function(t)
 			end
 		)
 
+		it("friends bring it down to its last star, the pop is the owner's", function()
+			local foe = wild(2)
+			local fight = Rules.fight({ a = own(), b = own(), c = own() }, foe)
+			fight.owner = "a"
+			-- a loses, both others are right: two stars would be a pop
+			local result = Rules.step(fight, { a = a(1), b = a(0), c = a(3), foe = a(2) })
+			expect(result.shaken).toBe(0)
+			expect(result.lost).toBe(1)
+			expect(result.sides.b.gain + result.sides.c.gain).toBe(1)
+			expect(foe.team[1].stars).toBe(1)
+			result = Rules.step(fight, { a = a(0), b = a(1), c = a(1), foe = a(2) })
+			expect(result.shaken).toBe(1) -- hers
+			expect(result.lost).toBe(1)
+			expect(foe.most).toBe(1)
+		end)
+
 		it("is never shaken out of its last body in the beat that brought it there", function()
 			local foe = wild(1)
 			local sides, go = {}, { foe = a(1) }

@@ -97,6 +97,10 @@ return function(t)
 		c.world:Run(function()
 			c.character:PivotTo(t.Roblox.CFrame.new(row.x, c.character:GetPivot().Position.Y, row.z))
 		end)
+		c:Advance(0.5)
+		expect(prompt(c)).toBeNil() -- nobody I know: I stand at the rope
+		m.h:Call(friend, "Ring.Help")
+
 		expect(comes(c, function()
 			return prompt(c) ~= nil
 		end)).toBe(true)

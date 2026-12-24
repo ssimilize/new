@@ -9,8 +9,9 @@ return function(t)
 		{ line = "gravitoad", stuff = "clay", start = 0 },
 	}
 
-	local function pair(cup: number)
-		local m = Meadow.new()
+	local function pair(cup: number, options: any?)
+		local m = Meadow.new(options)
+
 		local a, b = m:Join(TEAM, 1), m:Join(TEAM, 12)
 		m.at[b] = { x = 30, z = 0 }
 		m.h:Advance(1)
@@ -21,7 +22,7 @@ return function(t)
 		local m, a, b = pair(cup)
 		m.h:Call(a, "Ring.Duel", { user = b.UserId, cup = cup })
 		expect(m.h:System("Ring"):Of(a)).toBeNil() -- it takes two
-		m.h:Call(b, "Ring.Accept", { user = a.UserId })
+		m.h:Call(b, "Ring.Duel", { user = a.UserId, cup = 3 })
 		return m, a, b
 	end
 
@@ -175,7 +176,7 @@ return function(t)
 			local function again()
 				m.h:Advance(30)
 				m.h:Call(a, "Ring.Duel", { user = b.UserId, cup = 3 })
-				m.h:Call(b, "Ring.Accept", { user = a.UserId })
+				m.h:Call(b, "Ring.Duel", { user = a.UserId, cup = 3 })
 				return over(true)
 			end
 			told = again()
@@ -197,7 +198,7 @@ return function(t)
 			m.at[b] = { x = 30, z = 0 }
 			m.h:Advance(1)
 			m.h:Call(a, "Ring.Duel", { user = b.UserId, cup = 8 })
-			m.h:Call(b, "Ring.Accept", { user = a.UserId })
+			m.h:Call(b, "Ring.Duel", { user = a.UserId, cup = 3 })
 			for _ = 1, 3 do
 				local row = table.clone(m:Row(a))
 				local odd = row.beat % 2
@@ -219,21 +220,51 @@ return function(t)
 			expect(m.h:LastEvent(b, "Ring.Sees")).toBeNil()
 		end)
 
-		it("a question is not repeated, runs out, and goes with whoever asked", function()
+		it("a question runs out, goes with whoever asked, and nobody pushes in between", function()
 			local m, a, b = pair(3)
 			local c = m:Join(TEAM, 1)
-			m.h:Call(a, "Ring.Duel", { user = b.UserId, cup = 3 })
-			expect(m.h:Invoke(c, "Ring.Duel", { user = b.UserId, cup = 3 }).ok).toBe(false)
-			expect(m.h:Invoke(b, "Ring.Accept", { user = c.UserId }).ok).toBe(false)
+			local function asks(from, to)
+				return m.h:Invoke(from, "Ring.Duel", { user = to.UserId, cup = 3 }).ok
+			end
+			expect(asks(a, b)).toBe(true)
+			expect(asks(c, b)).toBe(false)
 			m.h:Advance(26)
-			expect(m.h:Invoke(b, "Ring.Accept", { user = a.UserId }).ok).toBe(false)
-			-- She has let it pass: the same one may ask again after a minute, somebody else at once.
-			expect(m.h:Invoke(a, "Ring.Duel", { user = b.UserId, cup = 3 }).ok).toBe(false)
-			m.h:Advance(35)
-			m.h:Call(a, "Ring.Duel", { user = b.UserId, cup = 3 })
+			expect(asks(b, a)).toBe(true) -- too late for a yes: this is a question of his own
+			expect(m:Row(a)).toBeNil()
+			m.h:Advance(26)
+			expect(asks(a, b)).toBe(true)
 			m.h:Leave(a)
-			m.h:Advance(1)
-			expect(next(m.h:Client(b).global.Ring.asks)).toBeNil()
+			m.h:Advance(1.1)
+			expect(asks(c, b)).toBe(true)
+			expect(m:Row(b)).toBeNil()
+		end)
+
+		it("who may ask whom is folk's to say, and folk hears the yes", function()
+			local told, open = {}, false
+			local folk = {
+
+				MayAsk = function()
+					return open, "Not just now."
+				end,
+				Ask = function(_, from, to, kind, seconds, more)
+					table.insert(told, { from, to, kind, seconds > 10, more.cup })
+				end,
+				Said = function(_, from, to, yes)
+					table.insert(told, { from, to, yes })
+				end,
+			}
+			local m, a, b = pair(3, { folk = folk })
+			expect(m.h:Invoke(a, "Ring.Duel", { user = b.UserId, cup = 8 }).ok).toBe(false)
+			open = true
+
+			m.h:Advance(1.1)
+			m.h:Call(a, "Ring.Duel", { user = b.UserId, cup = 8 })
+			m.h:Call(b, "Ring.Duel", { user = a.UserId, cup = 3 })
+			expect(#told).toBe(2)
+			expect(told[1][3]).toBe("ring")
+			expect(told[1][5]).toBe(8)
+			expect(told[2][1] == a and told[2][2] == b and told[2][3]).toBe(true)
+			expect(m:Row(a).foe.cup).toBe(8) -- the cup of whoever has asked
 		end)
 
 		it("both see themselves on their own side", function()

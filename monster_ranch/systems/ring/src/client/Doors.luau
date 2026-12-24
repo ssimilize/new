@@ -1,13 +1,16 @@
 --[[
 	Doors: how a fight begins on the screen. One prompt over the wild one that has bowed to me, one over a fight of somebody else
-	near me (I walk in and am in), one over a friend who asks me. The prompt itself is Hud's: E, Y or a finger.
+			near me: a friend of Roblox walks in, everybody else while the owner holds up the paw. The prompt itself is Hud's: E, Y or a finger. Whoever wants to play against me is folk's prompt.
+
 
 		Doors.new(ctx, Config) -> doors
-		doors:Fights(fights, uid)      the rows of the world        doors:Asked(ask | nil)      { user, cup, till }
+				doors:Fights(fights, uid)      the rows of the world
+
 ]]
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
 local BigRows = require(ReplicatedStorage.Content.Big)
 
 local Doors = {}
@@ -20,7 +23,9 @@ function Doors.new(ctx, Config)
 		open = {}, -- [name] = stop
 		busy = false, -- I am in a fight myself
 		bowed = nil :: any,
+		friends = {}, -- [user id] = is she a friend of Roblox, asked once
 	}, Doors) :: any
+
 	ctx.Cue:Subscribe("Wild.Bowed", function(row)
 		self.bowed = row
 		self:_bow()
@@ -98,8 +103,34 @@ function Doors:_bow()
 	} or nil)
 end
 
+-- May I walk in? Roblox takes a moment to say who is a friend; then the doors are looked at again.
+function Doors:_welcome(row: any): boolean
+	local side = row.owner and row.sides[row.owner]
+	local Hud = self.ctx:Get("Hud")
+	local owner = side and Players:GetPlayerByUserId(side.user)
+	if not side or owner and Hud and Hud.Hidden and Hud:Hidden(self.ctx.Player, owner) then
+		return false
+	elseif row.help then
+		return true
+	elseif self.friends[side.user] == nil then
+		self.friends[side.user] = false
+		task.spawn(function()
+			local ok, friend = pcall(function()
+				return self.ctx.Player:IsFriendsWith(side.user)
+			end)
+			if ok and friend then
+				self.friends[side.user] = true
+				self:Fights(self.fights, self.uid)
+			end
+		end)
+	end
+	return self.friends[side.user]
+end
+
 function Doors:Fights(fights: any, uid: string)
+	self.fights, self.uid = fights, uid
 	local busy = false
+
 	for _, row in fights do
 		busy = busy or row.sides[uid] ~= nil
 	end
@@ -109,7 +140,14 @@ function Doors:Fights(fights: any, uid: string)
 		for _ in row.sides do
 			n += 1
 		end
-		if row.kind == "wild" and not row.over and not row.endless and not busy and n < self.Config.MOST then
+		if
+			row.kind == "wild"
+			and not row.over
+			and not row.endless
+			and not busy
+			and n < self.Config.MOST
+			and self:_welcome(row)
+		then
 			seen["ring_" .. id] = true
 			if not self.open["ring_" .. id] then
 				self:_set("ring_" .. id, {
@@ -134,28 +172,6 @@ function Doors:Fights(fights: any, uid: string)
 	if busy ~= self.busy then
 		self.busy = busy
 		self:_bow()
-	end
-end
-
-function Doors:Asked(ask: any)
-	local friend = ask and Players:GetPlayerByUserId(ask.user)
-	self:_set("ring_ask", friend and {
-		icon = "ring",
-		x = 0,
-		z = 0,
-		at = function()
-			local figure = friend.Character
-			return figure and figure:GetPivot().Position
-		end,
-		up = 4,
-		reach = self.Config.REACH * 2,
-		order = 45,
-		fn = function()
-			self:_go("Accept", { user = ask.user })
-		end,
-	} or nil)
-	if friend then
-		self.ctx.Stage.Sound:Play("asks", {})
 	end
 end
 

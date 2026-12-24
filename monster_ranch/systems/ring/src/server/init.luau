@@ -5,7 +5,7 @@
 	Save      fights = how many she has begun: with the first ten the beat waits for her thumb
 	          ties = how many she has met: the first two are slow and cost nothing
 	          habit = { 68 numbers }: what she chooses after what (Brains.learn)
-	          	          duels = { day, ["<user>"] = true }: with whom she has fought today
+	          duels = { day, ["<user>"] = true }: with whom she has fought today
 	          tricks = { [stuff] = true }: against which stuffs she has won or lost, so she knows their habit (Ring.Trick)
 
 
@@ -14,10 +14,11 @@
 	                             trick = it has the habit of its stuff: whoever knows it may be reminded },
 
 	                     sides = { [u<id>] = { user, key, line, stuff, coat, body, stars, charge, may, can, answered, act, stands, team = { row } } } } }
+	          	          owner = "u<id>": whose fight it is; help = she holds up the paw: not only friends of Roblox may walk in
 	          at = the foe changes, ends = the clash, foe.turn = the beat its body is for; foe.glows, use: its trick comes
 	          next beat, in this one; foe.yawns: a dreamer, it is about to be a kitten. A hidden choice is in none of them.
 	          stay = what she is if she says nothing. stands = who of hers stands there (0 = nobody), act = who answers. may = the bodies she may take now, can = those her power goes with (0: not now), both as sets: bit 0 kitten to bit 3 hill
-	          asks = { [u<id>] = { user, cup, till } }        a friend wants to fight her
+	          
 
 	Hears     nothing. Whoever starts a fight hears Ring.Over.
 
@@ -49,7 +50,7 @@ local TableUtil = require(ReplicatedStorage.Packages.TableUtil)
 local Ring = {
 	Name = "Ring",
 	Dependencies = { "Big", "Mount", "Friends", "Wild" },
-	OptionalDependencies = { "Bag", "Dew" },
+	OptionalDependencies = { "Bag", "Dew", "Folk", "Hud" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -62,7 +63,8 @@ local ctx, Big, Mount, Friends, Wild, Bag, Dew
 
 local fights: { [string]: any } = {} -- [id] = { bout, foe, x, z, people = { [uid] = { player, ids, keys, shown } }, first }
 local inside: { [any]: any } = {} -- [player] = fight
-local asked: { [string]: number } = {} -- ["u1u2"] = until when u1 may not ask u2 again
+local asked: { [any]: any } = {} -- [player] = { from = player, cup, till }: who wants to play against her
+
 local count = 0
 local ORDER = {} -- land ids in the order in which they open: the later, the quicker and the cleverer are its wild ones
 for _, list in { Lands.FIRST, Lands.NEXT } do
@@ -117,6 +119,8 @@ local function show(fight: any)
 	end
 	row.beat, row.at, row.ends = bout.beat, bout.at, bout.ends
 	row.patient = bout.patient or bout.endless -- with a second player nobody waits any more
+	row.owner, row.help = bout.rules.owner or false, fight.help == true
+
 	row.over = if bout.phase ~= "over"
 		then false
 		elseif bout.draw then "draw"
@@ -254,7 +258,11 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 		side = if given then given.side else cupSide(list, cup)
 	end
 	-- How it would love to be beaten: whoever cannot be that big yet sees the heart on the largest body she can be.
-	local love = if fight.loves then math.min(fight.loves, Rules.limit(side)) else false
+	-- It asks only the one whose fight it is.
+	local love = if fight.loves and next(fight.people) == nil
+		then math.min(fight.loves, Rules.limit(side))
+		else false
+
 	fight.people[uid] = { player = player, team = list, uid = uid, love = love, hearts = 0, hopped = {} }
 	fight.bout:Add(uid, side, if cup then 0 else Big:Size(list[1].key))
 	inside[player] = fight
@@ -416,8 +424,12 @@ end
 
 function hooks.beat(bout, result, answers)
 	local fight = fights[bout.id]
+	if bout.kind == "wild" and not fight.alone and ctx:Exact() - fight.began > Config.HELP then
+		fight.help = true -- so long: the paw goes up by itself
+	end
 	local lights = 0
 	local names, players = {}, {}
+
 	for uid in result.sides do
 		table.insert(names, uid)
 	end
@@ -700,7 +712,11 @@ local function open(foe: any, side: any, at: any, how: any): string
 			size = size,
 		},
 		held = how.held,
+		began = ctx:Exact(),
+		alone = how.endless == true or foe.brain ~= nil, -- one of the story: nobody walks into it
+		help = false, -- she holds up the paw: everybody may come
 		trick = trick,
+
 		cup = foe.cup,
 		list = foe.team or { foe },
 		x = at.x,
@@ -742,6 +758,8 @@ local function open(foe: any, side: any, at: any, how: any): string
 		hidden = how.hidden == true,
 		patient = how.patient == true or how.endless == true,
 		endless = how.endless == true,
+		owner = false,
+		help = false,
 		foe = {
 			key = foe.key or false,
 			line = foe.line,
@@ -780,7 +798,9 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 	end
 	local wild = foe.kind == "wild" and foe.key ~= nil and string.sub(foe.key, 1, 2) == "w_"
 	local at = wild and Wild:Get(foe.key)
-	if wild and not (at and Wild:Hold(foe.key, "ring")) then
+	if wild and Wild.Waits and Wild:Waits(players[1], foe.key) then
+		return nil, "Not just now." -- it lies under a blanket for her: not due yet (NUMBERS.md 21.4)
+	elseif wild and not (at and Wild:Hold(foe.key, "ring")) then
 		return nil, "It is busy with somebody."
 	end
 	at = at or Mount:Where(players[1]) or { x = 0, z = 0 }
@@ -905,6 +925,16 @@ local function mine(player: any, id: string): any
 	return fight
 end
 
+-- Friends of Roblox walk in; everybody else stands at the rope until the owner holds up the paw (NUMBERS.md 21.15).
+local function welcome(fight: any, player: any): boolean
+	local owner = fight.people[fight.bout.rules.owner]
+	local Hud = ctx:GetSystem("Hud")
+	if not owner or Hud and Hud:Hidden(player, owner.player) then
+		return false
+	end
+	return fight.help or ctx.Services.Players.IsFriendsWith(player, owner.player.UserId)
+end
+
 local function check(ok: boolean, why: string?)
 	if not ok then
 		ctx:Fail(why or "Not just now.")
@@ -918,7 +948,6 @@ function Ring.Init(context)
 	Bag, Dew = ctx:GetSystem("Bag"), ctx:GetSystem("Dew")
 
 	ctx:Global().fights = {}
-	ctx:Global().asks = {}
 
 	ctx.Net:Handle("Challenge", function(player, args)
 		local row = Wild:Get(args.key)
@@ -962,17 +991,34 @@ function Ring.Init(context)
 		end
 		ctx:Fail("Not just now.")
 	end)
+	-- The paw of the wheel: only whose fight it is can call, and anywhere else it is just a sign.
+	ctx.Net:Handle("Help", function(player)
+		local fight = inside[player]
+		if
+			fight
+			and fight.bout.kind == "wild"
+			and not fight.alone
+			and fight.bout.rules.owner == uidOf(player)
+		then
+			fight.help = true
+			show(fight)
+		end
+	end)
 	ctx.Net:Handle("Join", function(player, args)
-		local fight = fights[args.fight]
+		local may = fights[args.fight] and welcome(fights[args.fight], player)
+		local fight = fights[args.fight] -- asking Roblox has taken a moment
 		local inThere = 0
+
 		for _ in fight and fight.people or {} do
 			inThere += 1
 		end
 		local it = fight and fight.held and Wild:Get(fight.foe.key)
 		if not fight or fight.bout.phase ~= "open" or fight.bout.kind ~= "wild" then
 			ctx:Fail("This fight is over.")
-		elseif fight.first or it and it.only and it.only ~= player.UserId then
-			ctx:Fail("Not just now.") -- her first friend of all: that is between those two
+		elseif fight.alone or it and it.only and it.only ~= player.UserId then
+			ctx:Fail("Not just now.") -- one of the story: that is between those two
+		elseif not may then
+			ctx:Fail("Wait until you are called.")
 		elseif inThere >= Config.MOST then
 			ctx:Fail("Four against one is enough.")
 		elseif not Mount:Near(player, fight.x, fight.z, Config.REACH * 2) then
@@ -993,47 +1039,32 @@ function Ring.Init(context)
 		if not at or not Mount:Near(player, at.x, at.z, Config.REACH * 2) then
 			ctx:Fail("Go nearer.")
 		end
-		local asks = ctx:Global().asks
-		local hers = asks[uid]
-		if hers and hers.user == friend.UserId and hers.cup == args.cup then
-			asks[uid] = nil -- she has asked me the same: that is a yes
-			ctx:DirtyGlobal("asks", uid)
-			check(Ring:Duel(friend, player, args.cup) ~= nil)
-			return
-		end
-		local to = uidOf(friend)
-		local pair = uid .. to
-		if asks[to] then
-			ctx:Fail("Somebody is asking already.")
-		elseif (asked[pair] or 0) > ctx:Now() then
-			ctx:Fail("Not just now.") -- she has let it pass; the one place for a question is not mine alone
-		end
-		asked[pair] = ctx:Now() + Config.AGAIN
-		local ask = { user = player.UserId, cup = args.cup, till = ctx:Now() + Config.ASK }
-		asks[to] = ask
-		ctx:DirtyGlobal("asks", to)
-		ctx:After(Config.ASK, function()
-			if asks[to] == ask then
-				asks[to] = nil
-				ctx:DirtyGlobal("asks", to)
+		-- How a question looks, how often it may come and whom nobody may ask, that is folk's (NUMBERS.md 21.17).
+		local Folk = ctx:GetSystem("Folk")
+		local now = ctx:Exact()
+		local hers = asked[player]
+		if hers and hers.from == friend and hers.till > now then
+			asked[player] = nil -- she has asked me the same: that is a yes, to the cup she has named
+			if Folk then
+				Folk:Said(friend, player, true)
 			end
-		end)
-	end)
-	ctx.Net:Handle("Accept", function(player, args)
-		local uid = uidOf(player)
-		local ask = ctx:Global().asks[uid]
-		if not ask or ask.user ~= args.user then
-			ctx:Fail("Too late.")
+			local id, why = Ring:Duel(friend, player, hers.cup)
+			check(id ~= nil, why)
+			return { fight = id }
 		end
-		local friend = ctx:PlayerByUserId(args.user)
-		ctx:Global().asks[uid] = nil
-		ctx:DirtyGlobal("asks", uid)
-		check(friend ~= nil, "Your friend has gone.")
-		asked[uidOf(friend) .. uid] = nil
-		local id, why = Ring:Duel(friend, player, ask.cup)
-		check(id ~= nil, why)
-		return { fight = id }
+		local waits = asked[friend]
+		if waits and waits.from ~= player and waits.till > now then
+			ctx:Fail("Somebody is asking already.")
+		elseif Folk then
+			check(Folk:MayAsk(player, friend))
+		end
+		asked[friend] = { from = player, cup = args.cup, till = now + Config.ASK }
+		if Folk then
+			Folk:Ask(player, friend, "ring", Config.ASK, { cup = args.cup })
+		end
+		return {}
 	end)
+
 	ctx.Net:Handle("Flee", function(player, args)
 		-- The last clash is decided before anybody has seen it: whoever leaves then has won all the same.
 		if mine(player, args.fight).bout.phase ~= "over" then
@@ -1044,16 +1075,9 @@ end
 
 function Ring.PlayerRemoving(player)
 	leave(player, true)
-	for pair in asked do
-		if string.find(pair, uidOf(player), 1, true) then
-			asked[pair] = nil
-		end
-	end
-	local asks = ctx:Global().asks
-	for uid, ask in asks do
-		if ask.user == player.UserId or uid == uidOf(player) then
-			asks[uid] = nil
-			ctx:DirtyGlobal("asks", uid)
+	for to, ask in asked do
+		if to == player or ask.from == player then
+			asked[to] = nil
 		end
 	end
 end

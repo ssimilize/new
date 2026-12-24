@@ -535,6 +535,20 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 			end
 		end
 	end
+	-- What helpers do never pops a body: they bring it down to its last star, the pop is the owner's (NUMBERS.md 21.15).
+	local mine = fight.owner and result.sides[fight.owner]
+	if foe.side.shrinks and fight.owner and not (mine and mine.gain > 0) then
+		local over = foe.monster.stars - (foe.side.need - 1)
+		for i = #ids, 1, -1 do
+			local one = result.sides[ids[i]]
+			local less = min(max(over, 0), one and one.gain or 0)
+			if less > 0 then
+				one.gain -= less
+				over -= less
+				foe.monster.stars -= less
+			end
+		end
+	end
 	result.lost = foe.monster.stars - foeWas
 
 	-- 4. Who rests, who shrinks, who is next.

@@ -19,13 +19,13 @@
 		"Server Ring:Habit(player) -> { 68 numbers }",
 		"Client Ring:Fight() -> row?",
 		"Client Ring:Show()",
-		"Client Ring:Ask(user, cup)",
+		"Client Ring:Ask(user, cup): a question, or the yes to hers",
 		"Client Ring:Leave()"
 	],
 	"events": [
-		"Topics Began, Over",
-		"Events Beat, Sees",
-		"Actions Challenge, Answer, Power, Swap, Join, Flee, Duel, Accept",
+		"Topics Began, Over, Trick",
+		"Events Beat, Sees, Nose",
+		"Actions Challenge, Answer, Shove, Power, Swap, Join, Flee, Duel",
 		"Cues Began, Changed, Ended"
 	],
 	"extension_points": [

@@ -9,7 +9,10 @@
 	API
 	  Ring:Fight() -> row | nil         my fight: a row of `fights`
 	  Ring:Show() -> Show | nil         what one sees of it (hold takes the picture over from it)
-	  Ring:Ask(user, cup) -> ok, why    a friend: shall we? 3 or 8 Big for both. She sees a prompt over my head
+	  	  	  Ring:Help()                       I hold up the paw: from now on everybody may walk into my fight
+	  Ring:Ask(user, cup) -> ok, why     another player: shall we? 3 or 8 Big for both. When she has asked me: yes. Who may ask whom, and
+	                                    the picture over a head, is folk's
+
 	Begins with a prompt over the wild one that has bowed (Wild.Bowed), joins with one over a fight near me. Out: the button at
 	the upper right, or Escape and B.
 	Cues   Began (row)   Changed ()   Ended (won | nil)
@@ -288,6 +291,15 @@ function Ring:Ask(user: number, cup: number): (boolean, any)
 	return ctx.Net:Request("Duel", { user = user, cup = cup })
 end
 
+-- The paw of the wheel. Anywhere else than in a fight of mine it is just a sign, and nobody is asked.
+function Ring:Help()
+	if show and not show.over then
+		task.spawn(function()
+			ctx.Net:Request("Help")
+		end)
+	end
+end
+
 -- Out of it: her monster is with her again, the wild one runs off. Nothing is lost but the fight.
 function Ring:Leave()
 	local mine = show
@@ -394,11 +406,14 @@ function Ring.Start()
 	Big:OnTap("Ring", tap)
 	doors = Doors.new(ctx, Config)
 	ctx.Store:Watch("global.Ring.fights", watch)
-	ctx.Store:Watch("global.Ring.asks", function(asks)
-		doors:Asked(asks and asks[uid])
-	end)
+
 	ctx.Bin:Add(UserInputService.InputBegan:Connect(function(input, taken)
-		if show and not taken and input.KeyCode == Enum.KeyCode.ButtonB and not show:Nosing() then
+		if
+			show
+			and not taken
+			and (input.KeyCode == Enum.KeyCode.ButtonB or input.KeyCode == Enum.KeyCode.Backspace)
+			and not show:Nosing()
+		then
 			local now = os.clock()
 			if now - pulled < Config.TWICE then
 				Ring:Leave()

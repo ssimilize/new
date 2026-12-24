@@ -13,7 +13,9 @@ return {
 		["Somebody is asking already."] = "Ya hay alguien preguntando.",
 		["This fight is over."] = "Este combate ha terminado.",
 		["Too late."] = "Demasiado tarde.",
+		["Wait until you are called."] = "Espera a que te llamen.",
 		["You need a monster for that."] = "Necesitas un monstruo para eso.",
+
 		["Your friend has gone."] = "Tu amigo se ha ido.",
 	},
 	pt = {
@@ -29,7 +31,9 @@ return {
 		["Somebody is asking already."] = "Alguém já está chamando.",
 		["This fight is over."] = "Esta luta acabou.",
 		["Too late."] = "Tarde demais.",
+		["Wait until you are called."] = "Espere até ser chamado.",
 		["You need a monster for that."] = "Você precisa de um monstro para isso.",
+
 		["Your friend has gone."] = "Seu amigo foi embora.",
 	},
 }

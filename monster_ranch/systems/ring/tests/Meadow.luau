@@ -25,7 +25,9 @@ return function(t)
 			shove = {},
 			shoved = {},
 			count = 0,
+			strangers = options.strangers == true, -- nobody is a friend of anybody
 		}, Meadow)
+
 		local stubs = {
 			Mount = {
 				Where = function(_, player)
@@ -64,9 +66,7 @@ return function(t)
 				Key = function(_, player, id)
 					return "m_" .. player.UserId .. "_" .. string.sub(id, 2)
 				end,
-				Holds = function(_, player, id)
-					return self.teams[player][tonumber(string.sub(id, 2))].start
-				end,
+
 				Remember = function(_, player, kind, id)
 					self.memories["u" .. player.UserId .. " " .. id .. " " .. kind] = true
 					return 1
@@ -111,6 +111,7 @@ return function(t)
 				end,
 			}
 		end
+		stubs.Folk = options.folk
 		self.h = t.TestKernel.new({ systems = options.systems or { "big", "ring" }, stubs = stubs })
 		self.Ring = self.h:System("Ring")
 		local big = self.h:System("Big")
@@ -128,7 +129,8 @@ return function(t)
 					if tostring(player.UserId) == user then
 						return {
 							natural = 0,
-							cap = team[tonumber(n)].start,
+							cap = 3,
+
 							owner = player.UserId,
 							may = true,
 						}
@@ -148,6 +150,15 @@ return function(t)
 	function Meadow:Join(team: { any }?, lights: number?)
 		local p = self.h:Join()
 		self.at[p] = { x = 0, z = 0 }
+		if not self.strangers then -- all of them are friends of Roblox
+			local friends = self.h.adapters.friends
+			friends[p.UserId] = friends[p.UserId] or {}
+			for other in self.at do
+				friends[other.UserId] = friends[other.UserId] or {}
+				friends[p.UserId][other.UserId], friends[other.UserId][p.UserId] = true, true
+			end
+		end
+
 		self.teams[p] = {}
 		for index, row in team or { { line = "staticat", stuff = "ink", start = 3 } } do
 			self.teams[p][index] = {

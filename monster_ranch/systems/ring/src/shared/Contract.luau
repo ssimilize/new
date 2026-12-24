@@ -27,9 +27,14 @@ return function(T, _Content)
 			Power = { args = T.struct({ fight = fight, beat = beat }), rate = 2 },
 			-- Another one of my three; the one that stands there: back again
 			Swap = { args = T.struct({ fight = fight, id = T.id }), rate = 2 },
+			-- Walk into the fight of a friend of Roblox, or of anybody who holds up the paw
 			Join = { args = T.struct({ fight = fight }), rate = 1 },
+			-- I hold up the paw: everybody may come. Outside of a fight it is only a sign
+			Help = { args = T.none, rate = 1 },
+
 			Flee = { args = T.struct({ fight = fight }), rate = 1 },
-			-- Against a friend; cup = the Big both may use
+			-- Against another player; cup = the Big both may use. When she has asked me: yes -> { fight? }
+
 			Duel = {
 				args = T.struct({
 					user = T.userId,
@@ -39,7 +44,6 @@ return function(T, _Content)
 				}),
 				rate = 1,
 			},
-			Accept = { args = T.struct({ user = T.userId }), rate = 1 },
 		},
 		Events = {
 			-- { fight, beat, kitten = boolean } or { fight, beat, body }: only for whoever may know it, in a hidden fight

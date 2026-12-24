@@ -528,6 +528,51 @@ return function(t)
 			expect(m.held).toEqual({})
 		end)
 
+		it("a stranger waits at the rope until the paw goes up", function()
+			local m = Meadow.new({ strangers = true })
+			local p, q, r = m:Join(nil, 3), m:Join(nil, 3), m:Join(nil, 3)
+			local id = challenge(m, p, m:Wild({ size = 3 }))
+			local row = m:Row(p)
+			expect(row.owner).toBe("u" .. p.UserId)
+			expect(row.help).toBe(false)
+			m.h:Reject(q, "Ring.Join", { fight = id })
+			m.h:Call(q, "Ring.Help") -- somebody who only waves is not asked
+			m.h:Advance(1.1)
+			expect(m:Row(p).help).toBe(false)
+			m.h:Reject(q, "Ring.Join", { fight = id })
+			m.h:Call(p, "Ring.Help")
+			m.h:Advance(1.1)
+			expect(m.h:Client(q).global.Ring.fights[id].help).toBe(true)
+			m.h:Call(q, "Ring.Join", { fight = id })
+			m.h:Call(q, "Ring.Help") -- a helper cannot call either, but it costs nothing now
+			m.h:Call(r, "Ring.Join", { fight = id })
+			expect(m:Row(q).sides["u" .. q.UserId].love).toBe(false) -- the heart asks only the owner
+		end)
+
+		it("when it takes long the paw goes up by itself", function()
+			local long = Config.HELP
+			expect(long).toBe(60)
+			Config.HELP = 6
+			local m = Meadow.new({ strangers = true })
+			local p, q = m:Join(nil, 3), m:Join(nil, 3)
+			local id = challenge(m, p, m:Wild({ size = 3 }))
+			local began = m.h.kernel.Clock.Unix()
+			local function plays()
+				local row = m:Seen(p)
+				local size = if row.beat % 2 == 0 then m:Right(p) else m:Wrong(p)
+				m.h:Invoke(p, "Ring.Answer", { fight = id, beat = row.beat, size = size })
+				m:Next(p)
+			end
+			plays()
+			expect(m:Row(p).help).toBe(false)
+			while m.h.kernel.Clock.Unix() - began < 7 do
+				plays()
+			end
+			expect(m:Row(p).help).toBe(true)
+			m.h:Call(q, "Ring.Join", { fight = id })
+			Config.HELP = long
+		end)
+
 		it("four against one is enough", function()
 			local m = Meadow.new()
 			local list = {}
