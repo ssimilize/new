@@ -279,6 +279,15 @@ function Deed:Solve(out: { CFrame }, about: Vector3, dt: number)
 		return own(frame * (spot * stud)), frame:VectorToWorldSpace(n)
 	end
 
+	-- The same of a monster beside which she stands on the ground.
+	function d.flank(point: Vector3): (Vector3?, Vector3)
+		if not how or not how.critter or not how.critter.body then
+			return nil, UP
+		end
+		local spot, n = Fur.side(how.critter, about + (point - about) * k)
+		return spot and own(spot), n
+	end
+
 	local touch = one.touch
 	for side = -1, 1, 2 do
 		if touch then

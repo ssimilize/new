@@ -22,6 +22,7 @@
 		Poses.Holds                         a kitten in her arms, eight games, a sneeze
 		Poses.Calls                         behind her monster in a fight: four sizes, twelve powers, won and not
 		Poses.Deeds                         what her hands do meanwhile: pull light, pour it (Hero/Deed)
+		Poses.Fond                          on the ground beside her own monster: she strokes it, in four sizes
 		Poses.with(row, more) -> row        a row like another one; .mirror(row) -> row   left for right
 
 	What a body has that numbers have not. All of it comes by itself; a mover without a holder who tells it these moves as before:

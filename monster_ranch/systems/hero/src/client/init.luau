@@ -495,6 +495,7 @@ local function walk(dt: number)
 			leave(player)
 		end
 	end
+	door:Step(dt)
 	tools:Step(dt)
 	Crowd.step(dt, walkers)
 	wait -= dt

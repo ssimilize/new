@@ -16,6 +16,7 @@ return function(T, _Content)
 						"help",
 						"thank",
 						"hide",
+						"fond", -- no disc of the wheel: she strokes her own monster
 						"none",
 					}),
 					n = T.integer(1, 8),

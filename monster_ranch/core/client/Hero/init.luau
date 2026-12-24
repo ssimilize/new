@@ -73,6 +73,7 @@ local Alive = require(script.Alive)
 local Awaken = require(script.Awaken)
 local Deed = require(script.Deed)
 local Flyer = require(script.Flyer)
+local Fur = require(script.Fur)
 local Hands = require(script.Hands)
 local Kit = require(script.Kit)
 local Live = require(script.Live)
@@ -272,6 +273,17 @@ function Hero:Size(k: number)
 	for one in self._effects do
 		one.kit:_scale()
 	end
+end
+
+-- A monster beside her on the ground: how far its fur is from the middle of her, and where; nil: nobody measured it (Fur.side).
+function Hero:Side(critter: Any): (number?, Vector3?)
+	local from = self:Feet() * Vector3.new(0, 3.5 * self._k, 0)
+	local spot = Fur.side(critter, from)
+	if not spot then
+		return nil, nil
+	end
+	local way = spot - from
+	return Vector3.new(way.X, 0, way.Z).Magnitude, spot
 end
 
 function Hero:Tall(): number

@@ -18,6 +18,7 @@
 			whole = act                     what the whole of her does when nothing else keeps her legs busy
 			next = name                     what comes after it
 		}
+		(Fond has some more of them: she strokes her own monster, and there d.flank is its fur)
 		d = { t, long, u = 0..1, how = what was said with it, count, at = the thing, dir = the way there from her chest, knot = where
 		      a rope ends at her, right, up, look, palm(side), near(point) -> point, way out (her monster's skin, or nil) }
 		      all of it in her own size, before her palms are where they should be
@@ -615,6 +616,12 @@ return function(Poses: any): any
 		long = 0.75,
 		turn = 0.4,
 	}
+
+	-- What she does with her own monster beside her.
+	Poses.Fond = require(script.Parent.Fond)(Poses)
+	for name, one in Poses.Fond.LIST do
+		LIST[name] = one
+	end
 
 	-- Which of them for so many lights.
 	local function step(count: number): number

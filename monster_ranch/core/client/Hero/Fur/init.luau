@@ -13,6 +13,10 @@
 		                                    p in studs of the rider, seen from the seat
 		Fur.near(fur, p) -> Vector3, Vector3  the place on her skin that is next to p, and the way out of it there
 
+		Fur.side(critter, at) -> Vector3?, Vector3      for whoever stands beside her on the ground: the place on her fur next to `at`, at the
+		                                    height of a hand, and the way out of it, all in the world. Measured by
+		                                    systems/hero/tools/flank.luau; nil: nobody measured her
+
 	A stud of the map is a stud of a rider of that size: 1/8 of a kitten or a horse, 1/26 of a house, 1/96 of a hill.
 ]]
 
@@ -104,6 +108,56 @@ function Fur.skin(fur: Any, p: Vector3): (number, Vector3)
 		value += rest
 	end
 	return value, out
+end
+
+-- Two rings of 16 places round her in every size, from her nose over her right, two letters each (tools/flank).
+local ROUND, BASE, FINE = 16, 88, 7000
+local TALL = { 2, 8, 26, 96 }
+local HIGH = { { 0.9, 1.4 }, { 3, 4 }, { 3, 4 }, { 3, 4 } } -- studs over the ground
+local flanks: Any = nil
+
+local function letter(text: string, i: number): number
+	local c = string.byte(text, i)
+	return if c > 92 then c - 36 else c - 35
+end
+local function ring(text: string, from: number, a: number): number
+	local at = a / (2 * math.pi) * ROUND % ROUND
+	local i = floor(at)
+	local function one(k: number): number
+		local n = from + k % ROUND * 2
+		return (letter(text, n + 1) * BASE + letter(text, n + 2)) / FINE
+	end
+	return one(i) + (one(i + 1) - one(i)) * (at - i)
+end
+
+function Fur.side(critter: Any, at: Vector3): (Vector3?, Vector3)
+	if flanks == nil then
+		local file = script:FindFirstChild("flank")
+		flanks = file and require(file) :: any or false
+	end
+	local text = flanks and flanks[critter.line]
+	local form = clamp(critter.form or 1, 1, 4)
+	if not text then
+		return nil, V3(0, 1, 0)
+	end
+	local place, tall = critter.place, critter.height
+	local p = place:PointToObjectSpace(at) / tall
+	local a = math.atan2(p.X, -p.Z)
+	local low, top = HIGH[form][1] / TALL[form], HIGH[form][2] / TALL[form]
+	local high = clamp((p.Y - low) / (top - low), 0, 1)
+	local from = (form - 1) * 4 * ROUND
+	local function skin(angle: number): (Vector3, number)
+		local under, over = ring(text, from, angle), ring(text, from + 2 * ROUND, angle)
+		local r = under + (over - under) * high
+		return V3(math.sin(angle) * r, low + (top - low) * high, -math.cos(angle) * r), over - under
+	end
+	local spot, wider = skin(a)
+	-- The way out: across what lies beside it, and up where she gets thinner above.
+	local along = (skin(a + 0.2)) - (skin(a - 0.2))
+	local out = V3(-along.Z, 0, along.X)
+	out = if out.Magnitude > 1e-5 then out.Unit else V3(math.sin(a), 0, -math.cos(a))
+	out = (out - V3(0, clamp(wider / (top - low), -1.5, 1.5), 0)).Unit
+	return place * (spot * tall), place:VectorToWorldSpace(out)
 end
 
 function Fur.near(fur: Any, p: Vector3): (Vector3, Vector3)

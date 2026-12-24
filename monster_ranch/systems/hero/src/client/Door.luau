@@ -17,11 +17,15 @@ local Feelings = require(ReplicatedStorage.Systems.Hero.Feelings)
 local Poses = require(ReplicatedStorage.Packages.Wear).Poses
 local Calls, Deeds, Holds, Jobs = Poses.Calls, Poses.Deeds, Poses.Holds, Poses.Jobs
 
+local Fond = require(script.Parent.Fond)
+
 local Door = {}
 Door.__index = Door
 
 local THROW, FLIES = 0.24, 28 -- seconds before a light leaves her hand; and how fast it is, studs a second, at most so long:
 local LATE = 0.9
+local RESTS = 0.2 -- seconds after Big has the finger: now it is no tap any more, but a hand in the fur
+local SLIDES = 0.25 -- so far it has gone, and it wants another size
 local AGAIN = 60 -- seconds: a fight is not won twice (Ringside shows it when it happens, Ring.Ended comes when the picture goes)
 
 -- Never the same of a list twice in a row, and on every screen the same one when somebody says which.
@@ -79,7 +83,21 @@ local WORDS: { [string]: (any, any) -> string? } = {
 }
 
 function Door.new(ctx: any, system: any, tools: any): any
-	return setmetatable({ ctx = ctx, system = system, tools = tools, random = Random.new(), last = {} }, Door)
+	local self = { ctx = ctx, system = system, tools = tools, random = Random.new(), last = {} }
+	self.fond = Fond.new(ctx, system)
+	return setmetatable(self, Door)
+end
+
+function Door:Step(dt: number)
+	self.fond:Step(dt)
+	local now = self.fond:On()
+	if now ~= (self.strokes == true) then
+		self.strokes = now
+		self.ctx.Cue:Publish("Felt", self.ctx.Player.UserId, if now then "fond" else "none")
+		task.spawn(function()
+			self.ctx.Net:Request("Feel", { id = if now then "fond" else "none", n = 1 })
+		end)
+	end
 end
 
 function Door:Do(name: string, how: any?, userId: number?): boolean
@@ -89,6 +107,7 @@ function Door:Do(name: string, how: any?, userId: number?): boolean
 	end
 	local options = how or {}
 	if name == "stop" then
+		self.fond:End(userId)
 		walker:Pose(nil)
 		walker.Hero:Do(nil)
 		return true
@@ -99,6 +118,9 @@ function Door:Do(name: string, how: any?, userId: number?): boolean
 		end
 		walker.Mind:Notice(options.at, options.seconds or 2.5, options.much)
 		return true
+	end
+	if name == "fond" then -- her own monster beside her, until "stop"
+		return self.fond:Begin(userId)
 	end
 	if name == "give" then -- { to = userId, count }
 		return self:Give(userId or self.ctx.Player.UserId, options.to, options.count or 1)
@@ -235,6 +257,24 @@ function Door:_lead(): string?
 	return Mount and Mount.Lead and Mount:Lead()
 end
 
+-- The finger on her own monster beside her: it rests, or it has gone or wants to change its size.
+function Door:_rests(on: boolean)
+	if on == (self.rests ~= nil) then
+		return
+	elseif not on then
+		self.rests = nil
+		self.fond:End()
+		return
+	end
+	local rests = {}
+	self.rests = rests
+	task.delay(RESTS, function()
+		if self.rests == rests then
+			self.fond:Begin()
+		end
+	end)
+end
+
 --[[
 	A finger lies on a thing: she has it by its light, two fingers or both hands. want = 0..1, how far it is pulled; at, tall = where it is,
 	if Big does not know it. key = false: let go. What she is doing with light already is not disturbed.
@@ -247,12 +287,18 @@ function Door:Held(key: string | boolean, at: Vector3?, tall: number?, want: num
 	local now = walker.Hero:Deeds()
 	local holds = now == "reach" or now == "reachboth"
 	if not key then
+		self:_rests(false)
 		if holds then
 			walker.Hero:Do(nil)
 		end
 		return
 	end
-	if key == self:_lead() or now and not holds then
+	if key == self:_lead() then
+		local Mount = self.ctx:Get("Mount")
+		self:_rests(Mount.Afoot ~= nil and Mount:Afoot() and (want or 0) < SLIDES)
+		return
+	end
+	if now and not holds then
 		return
 	end
 	local system = self.ctx:Get("Big")
@@ -277,6 +323,8 @@ function Door:Start()
 		if news.user ~= ctx.Player.UserId and self.system:Of(news.user) then
 			if news.id == "none" then
 				self:Do("stop", nil, news.user)
+			elseif news.id == "fond" then
+				self:Do("fond", nil, news.user)
 			else
 				self:Do("feel", { id = news.id, n = news.n }, news.user)
 			end
