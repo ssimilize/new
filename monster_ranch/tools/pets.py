@@ -433,6 +433,8 @@ def marks(rig, d, q):
     out["neckHalf"] = [float(np.percentile(np.abs(ring[:, 0]), 88)), float(rear - front) / 2]
     trunk = q[(np.abs(q[:, 0]) < 0.06) & np.isin(of, ["spine", "chest", "hips"])]
     middle = float((at["chest"][2] + at["hips"][2]) / 2)
+    if not len(trunk):  # a sheet without a back (a ghost): what she carries sits where her neck begins
+        trunk = np.array([[0.0, float(neck[1]), middle]])
     near = trunk[np.abs(trunk[:, 2] - middle) < 0.07]
     out["back"] = [0.0, float((near if len(near) else trunk)[:, 1].max()), middle]
     if "face" in rig["parts"] and "openL" in at:

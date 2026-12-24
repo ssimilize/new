@@ -35,7 +35,7 @@ return function(t)
 			for err, args in
 				{
 					NoSuchPiece = { line = "staticat", copy = "1", from = 300 },
-					NoSuchBody = { line = "wyrmlet", copy = "1", from = 1 },
+					NoSuchBody = { line = "mossbun", copy = "4", from = 1 }, -- three forms, no mega
 				}
 			do
 				expect(h:Reject(p, "Bodies.Get", args)).toBe(err)

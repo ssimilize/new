@@ -57,6 +57,11 @@ return function(t)
 	end
 	function Help.lineOf(c, kind: string): (string, number)
 		local line, form = wears(c, kind)
+		for _, other in { "golem", "bug", "blob", "slug" } do -- nobody is a fox any more: whoever still has an old body does
+			if not line then
+				line, form = wears(c, other)
+			end
+		end
 		if not line then
 			error("no line of kind " .. kind)
 		end
@@ -71,6 +76,16 @@ return function(t)
 			end
 		end
 		return out
+	end
+	-- A line whose bodies did not come from the workshop yet; nil when all of them have.
+	function Help.early(c): string?
+		local Shapes = c:require(c.core.Critters.Shapes)
+		for _, line in t.Content("Lines").List do
+			if not Shapes.has(line.id) then
+				return line.id
+			end
+		end
+		return nil
 	end
 	return Help
 end
