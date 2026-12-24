@@ -1,5 +1,5 @@
 -- Somebody under a blanket beside the road: still many days, then its own day: the wool flies off and they tumble out.
--- python tools/shot.py wild/blanket --strip 3 --size 960x540
+-- python tools/shot.py wild/blanket --strip 3 --size 568x320 --limit 900
 return function(s)
 	local c = s:Play({
 		systems = { "big", "land", "friends", "mount", "wild" },
@@ -40,11 +40,14 @@ return function(s)
 		s:Camera(CFrame.lookAt(eye, Vector3.new(x, y + 3, z)), 45)
 		return Vector3.new(x, y, z), front
 	end
-	there(late, 20, 7, 6)
-	go(1)
+	there(late, 17, 7, 6)
+	go(12) -- the wool is a big recipe
 	s:Shot(late.line .. ", " .. late.knots .. " days")
-	local at, front = there(soon, 26, 10, 9)
-	local stand = at + front * 18
+	local at, front = there(soon, 44, 17, 14)
+	local stand = at + front * 60 -- still too far for it to notice
+	h:System("Mount"):Put(s.player, stand.X, Land:Height(stand.X, stand.Z), stand.Z, "film", 0)
+	go(10)
+	stand = at + front * 18
 	h:System("Mount"):Put(s.player, stand.X, Land:Height(stand.X, stand.Z), stand.Z, "film", 0)
 	c.character.PrimaryPart.CFrame = CFrame.new(stand + Vector3.new(0, 3, 0))
 	go(0.2)

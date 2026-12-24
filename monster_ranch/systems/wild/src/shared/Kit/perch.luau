@@ -65,7 +65,7 @@ return {
 		end
 	end),
 	["wild/ink_star"] = picture(function(Shape, add)
-		add(Shape.Outline.star(5, 1, 0.52, 3), 0.15, INK)
+		add(Shape.Outline.star(5, 1, 0.52, 0.55), 0.15, INK)
 		eyes(Shape, add, 0, -0.08, 0.2, 0.14)
 	end),
 	["wild/ink_heart"] = picture(function(Shape, add)
@@ -99,13 +99,14 @@ return {
 	end),
 	["wild/ink_smile"] = picture(function(Shape, add)
 		add(Shape.Outline.circle(0.9, 26), 0.14, INK)
-		eyes(Shape, add, 0, -0.2, 0.3, 0.17)
-		add(Shape.Outline.crescent(0.46, 0.2, 16), 0.19, PAPER, 0, 0.22, -90)
+		eyes(Shape, add, 0, -0.3, 0.3, 0.17)
+		add(Shape.Outline.crescent(0.46, 0.3, 16), 0.19, PAPER, 0, 0.12, 90)
 	end),
 
 	["wild/star"] = function(make)
 		local Shape = make.Shape
-		local star = Shape.slab(Shape.Outline.star(5, 0.5, 0.27, 3), 0.24, { round = 0.1, colour = 0xFFE27A })
+		local star =
+			Shape.slab(Shape.Outline.star(5, 0.52, 0.23, 0.4), 0.2, { puff = 0.5, colour = 0xFFE27A })
 		return { make.Craft.piece(star:Soft(180), "Neon", { light = true }) }
 	end,
 
@@ -282,7 +283,7 @@ return {
 			local x, y, z = turf(math.pi + 1.5 * math.sin(i / 16 * 2.6), d)
 			way[i + 1] = { x, y - 0.004, z }
 		end
-		whole:Add(Shape.tube(way, 0.014, { sides = 6, smooth = 2, soft = 180, colour = 0xE8C48A }))
+		whole:Add(Shape.tube(way, 0.02, { sides = 6, smooth = 2, soft = 180, colour = 0xE8C48A }))
 		-- Its hem: torn turf with a bit of earth.
 		for i = 0, 25 do
 			local a = i / 26 * TAU
@@ -317,19 +318,52 @@ return {
 			)
 		end
 		for i = 1, 46 do
-			local a, d = i * 2.39996, 0.25 + 0.68 * ((i * 0.618) % 1)
+			local a, d = i * 2.39996, 0.25 + 0.68 * ((i * 0.7549) % 1)
 			local x, y, z = turf(a, d)
 			local colour = ({ 0xFFFFFF, 0xFFD23F, 0xFF7FAA, 0xFFFFFF, 0xB08CFF })[i % 5 + 1]
 			for k = 0, 4 do
 				local b = k / 5 * TAU
 				whole:Add(
-					Shape.ball(Vector3.new(0.012, 0.005, 0.012), 1):Paint(colour),
-					x + math.cos(b) * 0.009,
+					Shape.ball(Vector3.new(0.015, 0.006, 0.015), 1):Paint(colour),
+					x + math.cos(b) * 0.011,
 					y + 0.012,
-					z + math.sin(b) * 0.009
+					z + math.sin(b) * 0.011
 				)
 			end
 			whole:Add(Shape.ball(Vector3.new(0.009, 0.008, 0.009), 1):Paint(0xFFB92E), x, y + 0.014, z)
+		end
+		-- The tree on its head: from afar it says "hill"; when it sneezes it nods.
+		do
+			local x, y, z = turf(0.5, 0.2)
+			whole:Add(
+				Shape.tube(
+					{ { x, y - 0.02, z }, { x + 0.012, y + 0.07, z }, { x - 0.004, y + 0.14, z } },
+					{ 0.02, 0.013, 0.012 },
+					{ sides = 7, smooth = 2, soft = 180, colour = 0x9A5B34 }
+				)
+			)
+			whole:Add(
+				Shape.puff({
+					{ 0, 0, 0, 0.075 },
+					{ 0.062, -0.022, 0.01, 0.052 },
+					{ -0.06, -0.018, -0.012, 0.055 },
+					{ 0.012, -0.02, -0.06, 0.05 },
+					{ -0.01, -0.024, 0.058, 0.052 },
+					{ 0.01, 0.055, 0.004, 0.05 },
+				}, { colour = 0x3FA84A }):Soft(180),
+				x - 0.004,
+				y + 0.19,
+				z
+			)
+			for i = 0, 6 do -- apples
+				local b = i * 2.4
+				whole:Add(
+					Shape.ball(Vector3.new(0.022, 0.022, 0.022), 2):Paint(0xFF4D5E),
+					x + 0.085 * math.cos(b),
+					y + 0.16 + 0.012 * i,
+					z + 0.085 * math.sin(b)
+				)
+			end
 		end
 		for i = 0, 5 do
 			local x, y, z = turf(3.7 + i * 0.13, 0.62)

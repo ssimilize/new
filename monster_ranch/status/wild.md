@@ -12,3 +12,4 @@
 10. **For others:** `Wild:Waits`, `Wild:Veil`, `Friends:Has/Worn/Order/Perch`, `Calendar.due/creeps`; ways end with `Wild:Give`.
 - 2026-12-24T21:07:35Z doing: wild: blankets, album hanger and bowl, eleven first times, tricks and weather pages, weekly gift, law of shadow written and committed; specs and two films wait in the queue
 - 2026-12-24T21:49:45Z doing: wild: guests three days, leaf over whoever has no body, Wild:Soon, cap from the egg committed; specs and four films wait in the line
+- 2026-12-24T23:42:56Z doing: wild: roofs, lamps, strings, scarf, pockets, storm herd and the hill that is none are committed; specs and three films wait in the line
