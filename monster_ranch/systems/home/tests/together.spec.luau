@@ -158,6 +158,55 @@ return function(t)
 		end)
 	end)
 
+	describe("Home, the second step", function()
+		it("is not offered before she has been under a Hill", function()
+			local h = t.TestKernel.new({
+				systems = { "big", "bag", "home" },
+				stubs = {
+					Land = {
+						Height = function()
+							return 0
+						end,
+					},
+					Mount = {
+						Where = function()
+							return nil
+						end,
+						Busy = function()
+							return nil
+						end,
+					},
+					Friends = {
+						List = function()
+							return {}
+						end,
+						Team = function()
+							return {}
+						end,
+						Get = function()
+							return nil
+						end,
+						Key = function(_, p, id)
+							return "m_" .. p.UserId .. "_" .. id
+						end,
+					},
+					Hills = {},
+				},
+			})
+			local p = h:Join()
+			h:Advance(1.1)
+			local why = "First look under a Hill."
+			expect(h:Session(p, "Home").held).toBe(why)
+			expect(h:Reject(p, "Home.Step", { to = 2 })).toBe(why)
+			h.kernel.Bus:Publish("Friends.Remembered", p, { id = "m1", kind = "hollow" })
+			h:Advance(1.1)
+			expect(h:Session(p, "Home").held).toBe(false)
+			p = h:Rejoin(p, 60)
+			h:Advance(1.1)
+			expect(h:Session(p, "Home").held).toBe(false)
+		end)
+	end)
+
 	describe("Home, tucked in", function()
 		it("keeps the blanket until the owner takes it off, also over night, and says who it was", function()
 			local h, a, b = boot()

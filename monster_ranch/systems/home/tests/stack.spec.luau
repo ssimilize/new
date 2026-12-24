@@ -3,6 +3,7 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Stack, Rooms = t.Shared("Home", "Stack"), t.Shared("Home", "Rooms")
 	local Things, Rules = t.Shared("Home", "Things"), t.Shared("Home", "Rules")
+	local Vector3 = t.Roblox.Vector3
 	local HOUSE = "toon/cottage"
 
 	local function piece(recipe, x, z, size, more)

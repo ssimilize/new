@@ -89,6 +89,9 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 34. **An invitation taken back** (`shared/Undo`) sets back what the guest did in the last ten minutes, the newest first: moved, put down, put away, resized. What
     somebody else has touched since stays, and so does what finds its place taken. Only as long as the server lives.
 
+35. **The second step waits for her first Hollow** (the bible, round twelve): `Home:RegisterStep("hollow")`, only where the system hills runs. Home hears it from
+    `Friends.Remembered` (kind hollow) and keeps `down` in the save. Until then his lid stays shut and the sign shows what the step brings and a lock, no sums.
+
 ## Decided here
 
 - Her body belongs to the mount: toys throw and carry her through `Mount:Fling` and `Mount:Carry` (`client/World/Me`), never through her character.

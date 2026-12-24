@@ -666,9 +666,9 @@ Kit["toon/home_hearth"] = function(make)
 		{ 1.6, 4.2 },
 		{ 1.75, 4.3 },
 		{ 1.75, 4.6 },
-	}, RED, 18)
-	body:Add(Bits.pot(Shape, { { 0, 4.4 }, { 1.7, 4.4 }, { 1.7, 4.65 }, { 0, 4.7 } }, 0x5A4A5E, 16))
-	body:Add(Bits.pot(Shape, { { 0, 0.7 }, { 1.6, 0.7 }, { 1.6, 0.95 }, { 0, 0.95 } }, 0x5A4A5E, 16))
+	}, RED, 16)
+	body:Add(Bits.pot(Shape, { { 0, 4.4 }, { 1.7, 4.4 }, { 1.7, 4.65 }, { 0, 4.7 } }, 0x5A4A5E, 14))
+	body:Add(Bits.pot(Shape, { { 0, 0.7 }, { 1.6, 0.7 }, { 1.6, 0.95 }, { 0, 0.95 } }, 0x5A4A5E, 12))
 	for index = 0, 2 do
 		local a = math.rad(60 + index * 120)
 		body:Add(
@@ -678,9 +678,10 @@ Kit["toon/home_hearth"] = function(make)
 			math.cos(a) * 1.2
 		)
 	end
-	body:Add(Shape.tube({ { 0, 4.5, -0.9 }, { 0, 16, -0.9 } }, 0.5, {
-		sides = 10,
-		colour = 0x5A4A5E,
+	-- Up, and round the corner into the wall.
+	body:Add(Shape.tube({ { 0, 4.5, -0.9 }, { 0, 10.4, -0.9 }, { 0, 11.5, -1.8 }, { 0, 11.6, -3.6 } }, 0.38, {
+		sides = 7,
+		colour = 0x7A6A80,
 	}))
 	local kettle = open(Shape, { { 0.6, 0 }, { 0.8, 0.35 }, { 0.7, 0.85 }, { 0.3, 1.1 } }, BLUE, 12)
 	kettle:Add(Shape.ball(V(0.34, 0.34, 0.34), 1):Soft(180):Paint(GOLD), 0, 1.2, 0)
@@ -1065,19 +1066,15 @@ for shape, square in { square = true, round = false } do
 	Kit["toon/home_sun_" .. shape] = function(make)
 		local Shape = make.Shape
 		local light = Shape.new()
-		for _, spot in { { -3.6, 1.6, 64 }, { 1.7, -4.2, -26 } } do
-			for _, sx in { -1, 1 } do
-				for _, sz in { -1, 1 } do -- four panes
-					local pane = Shape.lathe(
-						{ { 0, 0.04 }, { 1.1, 0.04 }, { 1.1, 0 } },
-						{ sides = 16, colour = 0xFFF3B8, open = true }
-					)
-						:Scale(1, 1, 1.35)
-						:Move(sx * 1.2, 0, sz * 1.6)
-					light:Add(pane:Turn(0, spot[3], 0), spot[1], 0.1, spot[2])
-				end
+		-- One window of four panes, drawn long by a low sun, from the back wall towards the door.
+		for _, sx in { -1, 1 } do
+			for _, sz in { -1, 1 } do
+				light:Add(
+					Shape.box(V(2.1, 0.04, 3.1), { colour = 0xFFF3B8 }):Move(sx * 1.25, 0.12, sz * 1.75)
+				)
 			end
 		end
+		light:Turn(0, 24, 0):Move(1.6, 0, 3)
 		return { make.Craft.piece(light, "SmoothPlastic", { transparency = 0.5 }) }
 	end
 

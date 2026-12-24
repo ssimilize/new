@@ -53,8 +53,9 @@ end
 
 function Sign:_sheet(plate: any)
 	local ctx, UI = self.ctx, self.ctx.UI
-	local step, bag, star, laid =
+	local step, held, bag, star, laid =
 		ctx:Use("profile.Home.step"),
+		ctx:Use("session.Home.held"),
 		ctx:Use("profile.Bag.stuff"),
 		ctx:Use("profile.Bag.star"),
 		ctx:Use("session.Home.stones")
@@ -83,6 +84,17 @@ function Sign:_sheet(plate: any)
 							Position = UDim2.new(x, 0, 0, 4),
 						})
 					)
+				end
+				if held() then -- it waits for something she has not done yet: no sums before that
+					table.insert(
+						list,
+						UI.Icon("lock", {
+							Size = 58,
+							AnchorPoint = Vector2.new(0.5, 1),
+							Position = UDim2.new(0.5, 0, 1, -8),
+						})
+					)
+					return list
 				end
 				local stars, each, kinds = Rules.share(to)
 				local have = bag() or {}

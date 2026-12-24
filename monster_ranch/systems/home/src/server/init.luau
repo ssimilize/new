@@ -15,13 +15,14 @@
 	          gate = "all" | "friends" | "none": who may come in
 	          weekly = { week, got = { [line] = true } }: which guests of this week have given her their piece
 	          mail = { { id, from = name } }: lies in the letterbox      posted = { [u<id>] = day }: into whose she has put something today
+	          down = true: she has been inside a Hollow; before that the second step is not offered
 	          tucks = { [m<n>] = { user, from = name } }: a guest has tucked this sleeper in; until she takes the blanket off
 	Session   site = id | false, lights, free, stones, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning),
 	          pranks = { { id, who = { m<n> }, x, z, done? } }: what those at home did over night (shared/Pranks), x and z in the frame of the ranch
 	          friends = { [u<id>] = true }: friends on Roblox who are here; they live beside each other, and carry a lantern for each other
 	Global    sites = { [s<n>] = false | { user, name, step, rev } }        rev grows with every change of pieces
 	          sites[..].left = { { user, till, found? } }: lights guests have left at the gate      .tucks = { [m<n>] = user id }
-	Hears     Hold.Held, Big.Sized, Friends.Team, Friends.Home, Hills.Up
+	Hears     Hold.Held, Big.Sized, Friends.Team, Friends.Home, Friends.Remembered, Hills.Up
 
 	API
 	  Home:Site(player) -> { id, x, z } | nil        Home:Owner(x, z, y?) -> player | nil     whose ranch is here
@@ -71,7 +72,7 @@ local Undo = require(replicated.Systems.Home.Undo)
 local Home = {
 	Name = "Home",
 	Dependencies = { "Big", "Land", "Mount", "Friends", "Bag" },
-	OptionalDependencies = { "Story", "Dew", "Hud" }, -- Story asks here as well: only while the game runs
+	OptionalDependencies = { "Story", "Dew", "Hud", "Hills" }, -- Story asks here as well: only while the game runs
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -93,6 +94,7 @@ local Home = {
 				weekly = { week = 0, got = {} },
 				posted = {},
 				tucks = {},
+				down = false,
 			}
 		end,
 	},
@@ -1947,6 +1949,19 @@ function Home.Init(context)
 	ctx.Bus:Subscribe("Friends.Team", function(player)
 		if ctx:Session(player) then
 			changed(player) -- somebody else stays at home now
+		end
+	end)
+	-- His lid stays shut until she has seen what lies under a Hill (the bible, first evening): else it opens before its minute.
+	if ctx:GetSystem("Hills") then
+		Home:RegisterStep("hollow", function(player, to)
+			return if to == 2 and not ctx:Section(player).down then "First look under a Hill." else nil
+		end)
+	end
+	ctx.Bus:Subscribe("Friends.Remembered", function(player, news)
+		if news.kind == "hollow" and ctx:Session(player) and not ctx:Section(player).down then
+			ctx:Section(player).down = true
+			ctx:Dirty(player, "down")
+			lights(player)
 		end
 	end)
 	ctx.Bus:Subscribe("Hold.Held", brings)

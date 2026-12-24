@@ -266,18 +266,27 @@ return function(t)
 			c.world:Run(function()
 				yard.room:Climb(high, true)
 			end)
-			c:Advance(5, FRAME)
-			expect(yard.open).toBe(high)
+			-- The mount of this spec carries nobody: she is put where the pole has brought her as soon as that room opens.
+			local function carried(slot)
+				for _ = 1, 60 do
+					if yard.open == slot then
+						break
+					end
+					c:Advance(0.1, FRAME)
+				end
+				expect(yard.open).toBe(slot)
+				local feet = yard.pieces[slot].At.Position.Y + 3
+				c.character.PrimaryPart.CFrame = frame * CFrame.new(0, feet, 11)
+				c:Advance(3, FRAME)
+				expect(yard.open).toBe(slot)
+			end
+			carried(high)
 			expect(yard.room.here).toBe(true)
 			expect(yard.player.ride).toBeNil()
-			local feet = yard.pieces[high].At.Position.Y + 3
-			c.character.PrimaryPart.CFrame = frame * CFrame.new(0, feet, 11)
-			c:Advance(0.3, FRAME)
 			c.world:Run(function()
 				yard.room:Climb(low, false)
 			end)
-			c:Advance(5, FRAME)
-			expect(yard.open).toBe(low)
+			carried(low)
 			stand(30)
 			expect(yard.open).toBeNil()
 			expect(#yard.room.touches).toBe(0)
