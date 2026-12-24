@@ -111,7 +111,6 @@ return function(s)
 	ground.Anchored, ground.Size, ground.Position = true, Vector3.new(4000, 2, 4000), Vector3.new(0, -0.96, 0)
 	ground.Color, ground.Material = Color3.fromHex("7FCF62"), Enum.Material.SmoothPlastic
 	ground.Parent = workspace
-	Kit:Ready(Kit:Names("toon"), 100)
 	-- The light of the hour, as the land makes it.
 	local Air = require(replicated.Systems.Land.Air)
 	s.Core.Stage.Light:Hours(function(base)
@@ -125,6 +124,7 @@ return function(s)
 	stand(-6, 20)
 	s:Avatar(frame * CFrame.new(-6, 0, 20))
 	s:Step(3)
+	Kit:Ready(nil, 60)
 	local function look(from, to, wide)
 		s:Camera(frame * CFrame.lookAt(from, to), wide or 60)
 		s:Step(0.05)

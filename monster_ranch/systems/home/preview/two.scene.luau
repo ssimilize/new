@@ -140,9 +140,6 @@ return function(s)
 	ground.Anchored, ground.Size, ground.Position = true, Vector3.new(6000, 2, 6000), Vector3.new(0, -0.96, 0)
 	ground.Color, ground.Material = Color3.fromHex("7FCF62"), Enum.Material.SmoothPlastic
 	ground.Parent = workspace
-	for _, world in { "toon", "jelly", "film", "painted", "moon", "foil", "pixel", "meadow", "sugar", "toys" } do
-		Kit:Ready(Kit:Names(world), 100)
-	end
 	-- The light of the hour, as the land makes it.
 	local Air = require(replicated.Systems.Land.Air)
 	s.Core.Stage.Light:Hours(function(base)
@@ -156,6 +153,8 @@ return function(s)
 		s:Avatar(frame * CFrame.new(-4, 0, 36))
 		hour = 13
 		s:Step(4)
+		Kit:Ready(nil, 60) -- only what stands there: whole worlds are more than a scene may wait for
+		s:Step(1)
 		s:Camera(frame * CFrame.lookAt(Vector3.new(4, 34, 82), Vector3.new(4, 8, 0)), 60)
 		s:Step(0.05)
 		s:Shot(name)
