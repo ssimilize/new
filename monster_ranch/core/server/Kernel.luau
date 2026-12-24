@@ -33,6 +33,7 @@ Kernel.__index = Kernel
 
 Kernel.AutosaveSeconds = 90
 Kernel.FlushSeconds = 0.1
+Kernel.CloseSeconds = 25 -- the engine gives a closing server 30
 
 --[[
 	options = {
@@ -65,7 +66,7 @@ function Kernel.new(options)
 	self._systems = {} -- [name] = { module, ctx, state = "added"|"ready"|"failed", error }
 	self._order = {}
 	self._stubs = {}
-	self._players = {} -- [player] = { ready, session, joinedAt }
+	self._players = {} -- [player] = { ready, session, joinedAt, missed = failed autosaves in a row, leaving }
 	self._started = false
 	return self
 end
@@ -331,7 +332,7 @@ function Kernel:_onPlayerAdded(player)
 	if self._players[player] then
 		return
 	end
-	local record = { ready = false, session = {}, joinedAt = self.Clock.Now() }
+	local record = { ready = false, session = {}, joinedAt = self.Clock.Now(), missed = 0, leaving = false }
 	self._players[player] = record
 
 	local data, err = self.Data:Load(player)
@@ -340,9 +341,10 @@ function Kernel:_onPlayerAdded(player)
 		self.Adapters.Players.Kick(player, err or "Your data could not be loaded. Please rejoin.")
 		return
 	end
-	if self._players[player] ~= record then
+	if record.leaving then
 		-- Player left while loading: release the lock we just took.
 		self.Data:Save(player, true)
+		self._players[player] = nil
 		return
 	end
 
@@ -370,6 +372,10 @@ function Kernel:_onPlayerAdded(player)
 	meta.joins += 1
 	meta.lastSeen = now
 	record.ready = true
+	if record.leaving then -- she left while the hooks ran
+		self:_leave(player, record)
+		return
+	end
 	self.State:SendSnapshot(player)
 	self.Bus:Publish("Kernel.PlayerReady", player, info)
 	self.Analytics.Custom(player, "Session_Start", info.awaySeconds, { firstJoin = tostring(info.firstJoin) })
@@ -388,27 +394,35 @@ function Kernel:_beforeSave(player)
 	end
 end
 
+-- Comes twice when the server closes (from the engine and from Shutdown); only the first counts. Whoever is still being
+-- loaded or greeted is let go by _onPlayerAdded.
 function Kernel:_onPlayerRemoving(player)
 	local record = self._players[player]
-	if not record then
+	if not record or record.leaving then
 		return
 	end
+	record.leaving = true
 	if record.ready then
-		self.Bus:Publish("Kernel.PlayerLeaving", player, {})
-		for i = #self._order, 1, -1 do
-			local name = self._order[i]
-			local entry = self._systems[name]
-			if entry.state == "ready" and entry.module.PlayerRemoving then
-				runHook(name .. ".PlayerRemoving", entry.module.PlayerRemoving, player)
-			end
-		end
-		local data = self.Data:Get(player)
-		if data and data._meta then
-			data._meta.playSeconds += self.Clock.Now() - record.joinedAt
-		end
-		self:_beforeSave(player)
-		self.Data:Save(player, true)
+		self:_leave(player, record)
 	end
+end
+
+function Kernel:_leave(player, record)
+	self.Bus:Publish("Kernel.PlayerLeaving", player, {})
+	for i = #self._order, 1, -1 do
+		local name = self._order[i]
+		local entry = self._systems[name]
+		if entry.state == "ready" and entry.module.PlayerRemoving then
+			runHook(name .. ".PlayerRemoving", entry.module.PlayerRemoving, player)
+		end
+	end
+	record.ready = false -- the last save may take minutes: no loop over the players names her any more
+	local data = self.Data:Get(player)
+	if data and data._meta then
+		data._meta.playSeconds += self.Clock.Now() - record.joinedAt
+	end
+	self:_beforeSave(player)
+	self.Data:Save(player, true)
 	self._players[player] = nil
 	self.State:Forget(player)
 	self.Net:Forget(player)
@@ -422,15 +436,50 @@ function Kernel:SaveAll(release: boolean)
 			self.Data:Save(player, true)
 		else
 			self.Adapters.Spawn(function()
-				self.Data:Save(player, false)
+				if self.Data:Save(player, false) == false then
+					self:_onMissed(player)
+				end
 			end)
 		end
 	end
 end
 
+-- After two failed autosaves in a row the client hears "Kernel.Saves" { ok = false }, and { ok = true } after the next good
+-- save of any kind. How that looks is the interface's business.
+function Kernel:_onMissed(player)
+	local record = self._players[player]
+	if record and record.ready and self.Data:IsLoaded(player) then
+		record.missed += 1
+		if record.missed == 2 then
+			self.Net:Fire(player, "Kernel.Saves", { ok = false })
+		end
+	end
+end
+
+function Kernel:_onSaved(player)
+	local record = self._players[player]
+	if record and record.ready then
+		if record.missed >= 2 then
+			self.Net:Fire(player, "Kernel.Saves", { ok = true })
+		end
+		record.missed = 0
+	end
+end
+
+-- Everybody leaves at the same time; returns when all are saved, or when the engine would not wait any longer.
 function Kernel:Shutdown()
-	for _, player in self:ReadyPlayers() do
-		self:_onPlayerRemoving(player)
+	self.Data.Closing = true
+	local began = self.Clock.Precise()
+	for _, player in TableUtil.keys(self._players) do
+		self.Adapters.Spawn(function()
+			self:_onPlayerRemoving(player)
+		end)
+	end
+	for _ = 1, Kernel.CloseSeconds * 10 do
+		if not self.Data:IsBusy() or self.Clock.Precise() - began >= Kernel.CloseSeconds then
+			break
+		end
+		self.Adapters.Wait(0.1)
 	end
 end
 
