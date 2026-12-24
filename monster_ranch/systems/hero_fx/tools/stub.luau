@@ -31,6 +31,12 @@ local function names(file: string, from: string, to: string?): { [string]: boole
 end
 local SPRITES = names("core/client/Stage/Sprites.luau", "local LIST", "Sprites.List")
 local SOUNDS = names("core/client/Stage/Sounds.luau", "\n\ttap = ")
+-- The sound lane's own rise and hit for every awakening: rise.<id>, awake.<id>.
+if fs.isFile("core/client/Stage/Awakes.luau") then
+	for name in string.gmatch(fs.readFile("core/client/Stage/Awakes.luau"), '\nAwakes%["([%w%.]+)"%] = ') do
+		SOUNDS[name] = true
+	end
+end
 type Any = any
 
 -- ─── Instances ───────────────────────────────────────────────────────────────────────
@@ -270,7 +276,8 @@ return function(root: string, ready: boolean?): Any
 	Loader.setGlobal("game", game)
 	Loader.setGlobal("workspace", workspace)
 	Loader.setGlobal("Instance", Instance)
-	local still = "local M={} function M.new() return setmetatable({}, { __index = function() return function() end end }) end return M"
+	local still =
+		"local M={} function M.new() return setmetatable({}, { __index = function() return function() end end }) end return M"
 	for _, name in { "Shade", "Lamp" } do
 		Loader.setSource(root .. "/core/client/Hero/" .. name .. ".luau", still)
 	end
@@ -320,7 +327,10 @@ return function(root: string, ready: boolean?): Any
 			Take = function(_, row)
 				-- The real one needs 0.35 seconds to take it: up to the room it would fly through 1400 studs.
 				local first = row.step(0)
-				assert(math.abs(first.Position.Y - camera.CFrame.Position.Y) < 200, "the camera is taken too late: Away.here(s) at 0")
+				assert(
+					math.abs(first.Position.Y - camera.CFrame.Position.Y) < 200,
+					"the camera is taken too late: Away.here(s) at 0"
+				)
 				taken = row
 				return {
 					Release = function()
@@ -403,8 +413,15 @@ return function(root: string, ready: boolean?): Any
 		for _, trail in world.trails() do
 			local a, b = trail.Attachment0, trail.Attachment1
 			local frame = trail.Parent.CFrame
-			table.insert(trail._points, 1, { time = world.time, a = frame * a.Position, b = frame * b.Position })
-			while #trail._points > 0 and world.time - trail._points[#trail._points].time > (trail.Lifetime or 1) do
+			table.insert(
+				trail._points,
+				1,
+				{ time = world.time, a = frame * a.Position, b = frame * b.Position }
+			)
+			while
+				#trail._points > 0
+				and world.time - trail._points[#trail._points].time > (trail.Lifetime or 1)
+			do
 				table.remove(trail._points)
 			end
 		end
@@ -423,8 +440,20 @@ return function(root: string, ready: boolean?): Any
 	end
 
 	function world.run(file: string)
-		local env: Any = { game = game, workspace = workspace, Instance = Instance, task = task, require = Loader.require }
-		for _, name in { "Color3", "Enum", "Vector2", "Vector3", "UDim2", "NumberRange", "NumberSequence", "ColorSequence" } do
+		local env: Any =
+			{ game = game, workspace = workspace, Instance = Instance, task = task, require = Loader.require }
+		for _, name in
+			{
+				"Color3",
+				"Enum",
+				"Vector2",
+				"Vector3",
+				"UDim2",
+				"NumberRange",
+				"NumberSequence",
+				"ColorSequence",
+			}
+		do
 			env[name] = (roblox :: any)[name]
 		end
 		env.CFrame = CFrame

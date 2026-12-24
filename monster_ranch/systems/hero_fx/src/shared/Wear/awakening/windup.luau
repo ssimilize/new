@@ -11,7 +11,7 @@ local Away = require(Build.Away)
 local Ease = require(Build.Ease)
 local Reel = require(Build.Reel)
 local Toon = require(Build.Toon)
-local Toys = require(Build.Toys)
+local Tin = require(Build.Tin)
 require(Build.Moves)
 
 local V = Vector3.new
@@ -103,16 +103,16 @@ function piece.start(kit: any): any
 		spin = { -260, 260 },
 	})
 	for i = 1, 3 do
-		state.gears[i] = Toys.gear(kit, i)
+		state.gears[i] = Tin.gear(kit, i)
 	end
 	for i = 1, if film then 6 else 2 do
 		local kind = if i % 2 == 1 then "horse" else "duck"
-		state.rides[i] = Toon.flip(kit, { Toys.ride(kit, kind, 1), Toys.ride(kit, kind, -1) })
+		state.rides[i] = Toon.flip(kit, { Tin.ride(kit, kind, 1), Tin.ride(kit, kind, -1) })
 		Toon.rest()
 	end
-	state.roof = Toon.flip(kit, { Toys.roof(kit, 1), Toys.roof(kit, 2) })
+	state.roof = Toon.flip(kit, { Tin.roof(kit, 1), Tin.roof(kit, 2) })
 	Toon.rest()
-	state.key = Toys.key(kit)
+	state.key = Tin.key(kit)
 	if not film then
 		return state
 	end
@@ -127,27 +127,27 @@ function piece.start(kit: any): any
 		drag = 2.5,
 	})
 	state.reel = Reel.new(kit, { HALL, BORN, HOME, { SHUT, DAY } })
-	state.rooms = Toon.flip(kit, { Toys.room(kit, 1), Toys.room(kit, 2) })
+	state.rooms = Toon.flip(kit, { Tin.room(kit, 1), Tin.room(kit, 2) })
 	Toon.rest()
-	state.drum = Toys.drum(kit)
+	state.drum = Tin.drum(kit)
 	for i, kind in KINDS do
 		state.band[i] = Toon.flip(kit, {
-			Toys.band(kit, kind, 1, "sleep"),
-			Toys.band(kit, kind, 1, "oh"),
-			Toys.band(kit, kind, 1, "happy"),
-			Toys.band(kit, kind, 2, "happy"),
+			Tin.band(kit, kind, 1, "sleep"),
+			Tin.band(kit, kind, 1, "oh"),
+			Tin.band(kit, kind, 1, "happy"),
+			Tin.band(kit, kind, 2, "happy"),
 		})
 		Toon.rest()
 	end
 	state.mouse = Toon.flip(kit, {
-		Toys.mouse(kit, "stand"),
-		Toys.mouse(kit, "push"),
-		Toys.mouse(kit, "idea"),
-		Toys.mouse(kit, "tired"),
+		Tin.mouse(kit, "stand"),
+		Tin.mouse(kit, "push"),
+		Tin.mouse(kit, "idea"),
+		Tin.mouse(kit, "tired"),
 	})
 	state.gauge, state.needle, state.screw, state.spring =
-		Toys.gauge(kit), Toys.needle(kit), Toys.screw(kit), Toys.spring(kit)
-	state.sign = { Toys.sign(kit, "open"), Toys.sign(kit, "sleep") }
+		Tin.gauge(kit), Tin.needle(kit), Tin.screw(kit), Tin.spring(kit)
+	state.sign = { Tin.sign(kit, "open"), Tin.sign(kit, "sleep") }
 	state.all = {
 		state.gears,
 		state.rides,
@@ -563,7 +563,7 @@ piece.rows = {
 		HALL,
 		function(s)
 			Away.go(s)
-			Away.camera(s, "toys.hall", hall)
+			Away.camera(s, "tin.hall", hall)
 			s.hero:Pose("still")
 			s.hero:Face("sleepy")
 			s:Sound("whoosh")
@@ -593,7 +593,7 @@ piece.rows = {
 	{
 		IDEA,
 		function(s)
-			Away.camera(s, "toys.idea", idea)
+			Away.camera(s, "tin.idea", idea)
 			s:Sound("ding")
 			s:Sound("giggle")
 		end,
@@ -601,7 +601,7 @@ piece.rows = {
 	{
 		FAST,
 		function(s)
-			Away.camera(s, "toys.fast", fast)
+			Away.camera(s, "tin.fast", fast)
 			s:Sound("ratchet")
 			s:Sound("rewind")
 			s.hero:Pose("brace")
@@ -630,7 +630,7 @@ piece.rows = {
 	{
 		PING - 0.12,
 		function(s)
-			Away.camera(s, "toys.ping", ping)
+			Away.camera(s, "tin.ping", ping)
 		end,
 	},
 	{
@@ -647,7 +647,7 @@ piece.rows = {
 			s:Awake()
 			s.hero:Pose("cheer")
 			s.hero:Face("laugh")
-			Away.camera(s, "toys.born", born)
+			Away.camera(s, "tin.born", born)
 			s:Flash(0xFFF4DC, 0.1, 0.35)
 			s:Shake(0.7)
 			s:Lift(0.7, 0.2)
@@ -678,7 +678,7 @@ piece.rows = {
 	{
 		HOME,
 		function(s)
-			Away.camera(s, "toys.home", home)
+			Away.camera(s, "tin.home", home)
 			s:Lift(0, 0.05)
 			s.hero:Pose("still")
 			s.hero:Face("dizzy")

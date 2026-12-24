@@ -7,7 +7,7 @@ local Build = script.Parent.Parent.Parent.Build
 local Ease = require(Build.Ease)
 local Pack = require(Build.Pack)
 local Toon = require(Build.Toon)
-local Toys = require(Build.Toys)
+local Tin = require(Build.Tin)
 
 local V = Vector3.new
 local sin, cos, floor, abs, max, pi = math.sin, math.cos, math.floor, math.abs, math.max, math.pi
@@ -32,16 +32,16 @@ return {
 		local state: any = { kit = kit, band = {}, shades = {}, rows = {}, walk = 0, clock = 0 }
 		for i, kind in KINDS do
 			state.band[i] = Toon.flip(kit, {
-				Toys.band(kit, kind, 1, "happy"),
-				Toys.band(kit, kind, 2, "happy"),
-				Toys.band(kit, kind, 1, "sleep"),
+				Tin.band(kit, kind, 1, "happy"),
+				Tin.band(kit, kind, 2, "happy"),
+				Tin.band(kit, kind, 1, "sleep"),
 			})
 			state.shades[i] = Toon.shade(kit)
 			state.rows[i] = { at = V(-2, 0, i - 2), air = V((i - 2) * 1.5, -1.6 - 0.3 * abs(i - 2), 2.2) }
 			Toon.rest()
 		end
 		state.mouse =
-			Toon.flip(kit, { Toys.mouse(kit, "stand"), Toys.mouse(kit, "push"), Toys.mouse(kit, "idea") })
+			Toon.flip(kit, { Tin.mouse(kit, "stand"), Tin.mouse(kit, "push"), Tin.mouse(kit, "idea") })
 		state.pack = Pack.new(kit, state.rows, "glide")
 		state.spot = kit:Point()
 		state.note = kit:Spray(state.spot, {

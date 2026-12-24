@@ -7,7 +7,7 @@ local Build = script.Parent.Parent.Parent.Build
 local Come = require(Build.Come)
 local Ease = require(Build.Ease)
 local Toon = require(Build.Toon)
-local Toys = require(Build.Toys)
+local Tin = require(Build.Tin)
 require(Build.Moves)
 
 local V = Vector3.new
@@ -35,16 +35,16 @@ return {
 		local state: any = { kit = kit, come = Come.new(kit), heap = {}, shades = {} }
 		for i, kind in { "bear", "duck", "cat" } do
 			state.heap[i] = Toon.flip(kit, {
-				Toys.band(kit, kind, 1, "open"),
-				Toys.band(kit, kind, 2, "oh"),
-				Toys.band(kit, kind, 1, "happy"),
-				Toys.band(kit, kind, 2, "happy"),
+				Tin.band(kit, kind, 1, "open"),
+				Tin.band(kit, kind, 2, "oh"),
+				Tin.band(kit, kind, 1, "happy"),
+				Tin.band(kit, kind, 2, "happy"),
 			})
 			state.shades[i] = Toon.shade(kit)
 			Toon.rest()
 		end
-		state.claw = Toon.flip(kit, { Toys.claw(kit, 1), Toys.claw(kit, 2) })
-		state.cable = Toys.cable(kit)
+		state.claw = Toon.flip(kit, { Tin.claw(kit, 1), Tin.claw(kit, 2) })
+		state.cable = Tin.cable(kit)
 		state.under = Toon.shade(kit)
 		state.spot = kit:Point()
 		state.puff = kit:Spray(state.spot, {
