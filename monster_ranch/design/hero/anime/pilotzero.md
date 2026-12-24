@@ -7,7 +7,7 @@ Never: a suit in one known colour with a number, two red hair clips, a cross or 
 Same axes as always: front is -Z, her right is +X, hips turn at y 1.8, shoulders at y 2.85, neck at y 3.07, ground at 0.
 
 Colours (`HeroWings.Palettes`, id `pilotzero`): main = cream (plates, boots), second = soft lilac (suit), accent = slate grey (sides,
-belt, gloves), metal = golden lamp, glow = mint light, hair = lilac, tip = white. Hard parts: `Build/Mech` (it made Comet Unit), glossy with one hard glint; soft parts: padded
+belt, gloves), metal = golden lamp, glow = mint light, hair = apricot, tip = cream. Hard parts: `Build/Mech` (it made Comet Unit), glossy with one hard glint; soft parts: padded
 cloth in cushions, a drawn line between two of them.
 
 ## top `paddedsuit`, Pilot's Leave (4), at most 5500

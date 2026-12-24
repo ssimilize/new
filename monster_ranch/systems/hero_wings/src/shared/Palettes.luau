@@ -445,8 +445,8 @@ return {
 	limitbreaker = {
 		colours = {
 			skin = 0xF6D3B5,
-			hair = 0x2A9D96,
-			tip = 0xF4FBF8,
+			hair = 0x5A2F24,
+			tip = 0xD9B27A,
 			main = 0x7A2338,
 			second = 0xF1E4CC,
 			accent = 0x2FD0C0,
@@ -456,7 +456,7 @@ return {
 		face = {
 			eye = 0x1FA59A,
 			eye2 = 0xA5F2E6,
-			brow = 0x1F6F6C,
+			brow = 0x4A261D,
 		},
 	},
 	setpoint = {
@@ -496,8 +496,8 @@ return {
 	pilotzero = {
 		colours = {
 			skin = 0xFBE1D0,
-			hair = 0xB9A3DC,
-			tip = 0xF8F4FF,
+			hair = 0xF28B4B,
+			tip = 0xFFE9C9,
 			main = 0xF5EDDC,
 			second = 0xBCA9DE,
 			accent = 0x4C5568,
@@ -507,7 +507,7 @@ return {
 		face = {
 			eye = 0xD9A21E,
 			eye2 = 0xFFE79A,
-			brow = 0x8E79B4,
+			brow = 0xB45E2C,
 		},
 	},
 	stillwet = {
@@ -576,6 +576,23 @@ return {
 			eye = 0x1F7F86,
 			eye2 = 0x6FE0C8,
 			brow = 0xC93A56,
+		},
+	},
+	dontletgo = {
+		colours = {
+			skin = 0xC68A62,
+			hair = 0xFF7AC6,
+			tip = 0xFFC4E8,
+			main = 0xE8274B,
+			second = 0xFFC83D,
+			accent = 0x35B4FF,
+			metal = 0xDCE6FA,
+			glow = 0xFFF2C2,
+		},
+		face = {
+			eye = 0x7A3FD0,
+			eye2 = 0xFFB3F2,
+			brow = 0xC2418E,
 		},
 	},
 }

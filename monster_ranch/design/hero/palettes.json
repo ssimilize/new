@@ -132,9 +132,9 @@
    "what": "hair = peach, tip = cream ends, main = raspberry satin, second = cream gloves and boots, accent = peach bodice, metal = gold star, glow = warm star light"
   },
   "limitbreaker": {
-   "colours": { "skin": "F6D3B5", "hair": "2A9D96", "tip": "F4FBF8", "main": "7A2338", "second": "F1E4CC", "accent": "2FD0C0", "metal": "8E939C", "glow": "D6FFF6" },
-   "face": { "eye": "1FA59A", "eye2": "A5F2E6", "brow": "1F6F6C" },
-   "what": "hair = teal root, tip = white ends, main = wine training suit, second = cream belt and wraps, accent = teal flames, metal = grey stone, glow = white core of the flames"
+   "colours": { "skin": "F6D3B5", "hair": "5A2F24", "tip": "D9B27A", "main": "7A2338", "second": "F1E4CC", "accent": "2FD0C0", "metal": "8E939C", "glow": "D6FFF6" },
+   "face": { "eye": "1FA59A", "eye2": "A5F2E6", "brow": "4A261D" },
+   "what": "hair = dark chestnut, tip = sand ends, main = wine training suit, second = cream belt and wraps, accent = teal flames, metal = grey stone, glow = white core of the flames"
   },
   "setpoint": {
    "colours": { "skin": "F8D9BF", "hair": "8A4B2C", "tip": "C98352", "main": "4FB3E8", "second": "FCFCF8", "accent": "F58A2C", "metal": "2B2F3A", "glow": "FFE68A" },
@@ -147,9 +147,9 @@
    "what": "hair = sand, main = teal canvas jacket, second = cream fleece and sail cloth, accent = brick red half cape, metal = brass and mustard, glow = foam"
   },
   "pilotzero": {
-   "colours": { "skin": "FBE1D0", "hair": "B9A3DC", "tip": "F8F4FF", "main": "F5EDDC", "second": "BCA9DE", "accent": "4C5568", "metal": "F0B63C", "glow": "8CF0C8" },
-   "face": { "eye": "D9A21E", "eye2": "FFE79A", "brow": "8E79B4" },
-   "what": "hair = lilac, tip = white, main = cream plates, second = lilac suit, accent = slate, metal = golden lamp, glow = mint strips"
+   "colours": { "skin": "FBE1D0", "hair": "F28B4B", "tip": "FFE9C9", "main": "F5EDDC", "second": "BCA9DE", "accent": "4C5568", "metal": "F0B63C", "glow": "8CF0C8" },
+   "face": { "eye": "D9A21E", "eye2": "FFE79A", "brow": "B45E2C" },
+   "what": "hair = apricot, tip = cream, main = cream plates, second = lilac suit, accent = slate, metal = golden lamp, glow = mint strips"
   },
   "stillwet": {
    "colours": { "skin": "FFE0C8", "hair": "1D1A38", "tip": "4A5BD8", "main": "FFF8E6", "second": "211C3E", "accent": "FF5B45", "metal": "FFC52E", "glow": "39C6FF" },
@@ -170,6 +170,11 @@
    "colours": { "skin": "F6C7A4", "hair": "FF5470", "tip": "FF8E8A", "main": "35B6A6", "second": "FFF1D8", "accent": "FFC531", "metal": "E3A23A", "glow": "FFE9A8" },
    "face": { "eye": "1F7F86", "eye2": "6FE0C8", "brow": "C93A56" },
    "what": "land Plush Hills, a cuddly toy: main = teal plush, second = warm milk (stuffing, lining, the rabbit in the zip), accent = thread of the stitches and the button, metal = brass of zip, needles and pin; hair = a ball of raspberry wool"
+  },
+  "dontletgo": {
+   "colours": { "skin": "C68A62", "hair": "FF7AC6", "tip": "FFC4E8", "main": "E8274B", "second": "FFC83D", "accent": "35B4FF", "metal": "DCE6FA", "glow": "FFF2C2" },
+   "face": { "eye": "7A3FD0", "eye2": "FFB3F2", "brow": "C2418E" },
+   "what": "land Foil Fair, a balloon: main = cherry foil (gown), second = gold foil (crown, star, bow, soles), accent = sky foil (sleeves, sword), metal = silver foil (welded edges, weights, strings), glow = lamps in the mirror; hair = pink modelling balloon, the only thing that is rubber"
   }
  }
 }
