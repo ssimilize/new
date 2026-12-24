@@ -4,7 +4,12 @@ return function(t)
 	local Touch, Config = t.Shared("Hold", "Touch"), t.Shared("Hold", "Config")
 	local FRAME = 1 / 30
 
-	local function phone(row: any, treats: any?)
+	local function need(line: string): number
+		return t.Shared("Friends", "Config").HEARTS[t.Content("Lines").ById[line].rarity]
+	end
+
+	-- lacks: she has met this family before, so many hearts are missing until it comes along.
+	local function phone(row: any, treats: any?, lacks: number?)
 		local h = t.TestKernel.new({
 			systems = { "big", "bag", "friends", "hold" },
 			stubs = {
@@ -22,6 +27,9 @@ return function(t)
 		local p = h:Join()
 		for food, n in treats or {} do
 			h:System("Bag"):Add(p, "treat", food, n, "test")
+		end
+		if lacks then
+			h:System("Friends"):Trust(p, row.line, need(row.line) - lacks)
 		end
 		local c = t.ClientHarness.new(h, p, {
 			clients = { "big", "bag", "friends", "hud", "hold" },
@@ -98,7 +106,8 @@ return function(t)
 		local food = Config.favourite("inklet")
 		local h, p, c, hold = phone(
 			{ line = "inklet", stuff = "ink", size = 2, way = "giveBack", lights = 3 },
-			{ [food] = 1 }
+			{ [food] = 1 },
+			3
 		)
 		local lap = plays(c, hold)
 		expect(#lap.lights).toBe(3)
@@ -113,7 +122,7 @@ return function(t)
 		end
 		c:Click(root:FindFirstChild("Treat"))
 		c:Advance(2.5)
-		expect(c:Store("profile.Friends.trust.inklet")).toBe(2)
+		expect(c:Store("profile.Friends.trust.inklet")).toBe(need("inklet") - 1)
 		root = c.kernel:Get("Hud"):Find("ring")
 		expect(root:FindFirstChild("Treat")).toBeNil()
 		c:Click(root:FindFirstChild("Back"))
@@ -166,7 +175,7 @@ return function(t)
 
 	it("a lost word is said again", function()
 		local h, p, c, hold =
-			phone({ line = "budling", stuff = "ink", size = 2, way = "giveBack", lights = 3 })
+			phone({ line = "budling", stuff = "ink", size = 2, way = "giveBack", lights = 3 }, nil, 2)
 		local lap = hold:Lap()
 		c:Advance(0.8)
 		lap.touch.good, lap.touch.full = 0.99, 0.999 -- sooner than the server believes, and then the answer gets lost

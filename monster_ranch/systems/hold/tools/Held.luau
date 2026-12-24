@@ -23,7 +23,7 @@ function Held.open(s, options)
 		Bag:Add(f.p, "treat", options.food, 1, "scene")
 	end
 	-- In the game a fight goes before, and the hands are made while it lasts.
-		local Lap = require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Hold.Lap)
+	local Lap = require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Hold.Lap)
 	for _ = 1, 300 do
 		if f.c.kernel.Core.World.Kit:Expect(Lap.THINGS, 60) then
 			break
