@@ -1,7 +1,7 @@
 -- Four bricks from kitten to hill on a bare yard, touched once; then a row of thirty round a curve, seen from the side.
 -- python tools/shot.py chain/bricks --size 568x320 --scale 1 --strip 6
 return function(s)
-	local replicated = s.game:GetService("ReplicatedStorage")
+	local replicated = game:GetService("ReplicatedStorage")
 	local slots = {}
 	local none = function()
 		return nil
@@ -63,15 +63,36 @@ return function(s)
 		c:Advance(0.1)
 	end)
 	local Rules = require(replicated.Systems.Home.Rules)
+	local get = c.kernel.Get
+	c.kernel.Get = function(self, name)
+		if name == "Land" then
+			return {
+				Height = function()
+					return 0
+				end,
+				Hour = function()
+					return 13
+				end,
+				Things = function()
+					return {}
+				end,
+			}
+		end
+		return get(self, name)
+	end
+	local Kit = s.Core.World.Kit
+	local ground = Instance.new("Part")
+	ground.Anchored, ground.Size, ground.Position = true, Vector3.new(4000, 2, 4000), Vector3.new(0, -0.96, 0)
+	ground.Color, ground.Material = Color3.fromHex("7FCF62"), Enum.Material.SmoothPlastic
+	ground.Parent = workspace
+	Kit:Ready(Kit:Names("toon"), 100)
 	local Home = c.kernel:Get("Home")
 	local frame = Rules.frame(Home:Mine())
 	local function look(from, to, lens)
 		s:Camera(CFrame.lookAt(frame * from, frame * to), lens)
 	end
 	local function film(slot, name, stops)
-		c.world:Run(function()
-			Home:Yard():Act(slot)
-		end)
+		Home:Yard():Act(slot)
 		local at = 0
 		for _, stop in stops do
 			s:Step(stop - at)
