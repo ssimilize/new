@@ -431,7 +431,10 @@ end
 
 -- Where she stands on the feet of her character.
 function Walker:_afoot(root: any, human: any, dt: number): CFrame
-	local up = if human.RigType == Enum.HumanoidRigType.R6 then 3 else human.HipHeight + root.Size.Y / 2
+	-- On her own feet Mount has put the root there itself, and for every kind of body in the same way.
+	local up = if human.RigType == Enum.HumanoidRigType.R6 and not self.Legs
+		then 3
+		else human.HipHeight + root.Size.Y / 2
 	local place = root.CFrame * CFrame.new(0, -up, 0)
 	-- She stands upright, whatever pushes the body.
 	local ahead = place.LookVector * V3(1, 0, 1)
