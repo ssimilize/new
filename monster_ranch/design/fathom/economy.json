@@ -64,7 +64,8 @@
   "looks": "n_look + n_first_gold",
   "pressprice": "(150 if o_press < 10-0.02 else (300 if o_press < 20-0.02 else 600))",
   "stepstars": "0 if home > 8.5 else homestars",
-  "hemfree": "min(40, floor(max(0, stars - stepstars)/500))"
+  "hemfree": "min(40, floor(max(0, stars - stepstars)/500))",
+  "hemlights": "stitches"
  },
  "resources": {
   "stars": {
@@ -468,9 +469,6 @@
    "start": 0
   },
   "stitches": {
-   "start": 0
-  },
-  "hemstars": {
    "start": 0
   }
  },
@@ -1583,7 +1581,8 @@
    "requires": "t >= 31",
    "when": "mylands < world - 0.5 and day - lastopen >= 7 and (light >= mylands - 0.02 or day >= 22)",
    "resets": [
-    "lastopen"
+    "lastopen",
+    "stitches"
    ],
    "yields": {
     "mylands": 1,
@@ -1627,7 +1626,7 @@
   },
   {
    "id": "sew_hem",
-   "system": "lands",
+   "system": "home",
    "label": "Sews stitches in her own colour into the hem of the next folded land",
    "kind": "active",
    "seconds": 60,
@@ -1641,8 +1640,7 @@
    ],
    "yields": {
     "o_hem": 1,
-    "stitches": "hemfree",
-    "hemstars": "500*hemfree"
+    "stitches": "hemfree"
    }
   }
  ],
