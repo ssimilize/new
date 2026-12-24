@@ -1,0 +1,373 @@
+-- Every sunrise wakes somebody: one at a time, one a day for whoever comes for a quarter of an hour, never one she has met already.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Rules = t.Shared("Caps", "Rules")
+	local Firsts, Lands = t.Content("Firsts"), t.Content("Lands")
+	local SUN, DAY = Lands.DAY, 86400
+	-- 08:00 UTC, five minutes of the land after a sunrise.
+	local START = 20000 * DAY + 8 * 3600 + (Firsts.SUNRISE / 24 * SUN) + 300
+
+	local function boot(options: any?)
+		local o = options or {}
+		local w =
+			{ at = {}, pool = 3, friends = 1, step = 1, did = {}, home = {}, rose = {}, woke = {}, ever = {} }
+		local stubs = {
+			Mount = {
+				Where = function(_, player)
+					return w.at[player]
+				end,
+				Near = function(_, player, x, z, reach)
+					local at = w.at[player]
+					return at ~= nil and (at.x - x) ^ 2 + (at.z - z) ^ 2 <= reach * reach
+				end,
+			},
+		}
+		if not o.bare then
+			stubs.Big = {
+				Pool = function()
+					return w.pool
+				end,
+			}
+			stubs.Friends = {
+				List = function()
+					return table.create(w.friends, "f1")
+				end,
+				Get = function()
+					return { memories = {} }
+				end,
+			}
+			stubs.Home = {
+				Step = function()
+					return w.step
+				end,
+				Pieces = function()
+					return {}
+				end,
+				Owner = function(_, x)
+					for player, at in w.at do
+						if w.home[player] and at.x == x then
+							return player
+						end
+					end
+					return nil
+				end,
+			}
+			stubs.Story = {
+				Did = function(_, player)
+					return w.did[player.UserId] == true
+				end,
+				Hearts = function()
+					return 0
+				end,
+			}
+			stubs.Tasks = {
+				Ever = function(_, _, kind)
+					return w.ever[kind] == true
+				end,
+			}
+		end
+		w.h = t.TestKernel.new({ systems = { "caps" }, stubs = stubs, startTime = START })
+		w.Caps = w.h:System("Caps")
+		w.h.kernel.Bus:Subscribe("Caps.Rose", function(player, news)
+			table.insert(w.rose, { user = player.UserId, id = news.id, land = news.land })
+		end)
+		w.h.kernel.Bus:Subscribe("Caps.Woke", function(_, news)
+			table.insert(w.woke, news)
+		end)
+		function w.Join(user: number, housed: boolean?)
+			w.did[user] = housed ~= false
+			local p = w.h:Join(user)
+			w.at[p] = { x = 9, y = 0, z = -9000 }
+			return p
+		end
+		function w.Come(p)
+			local up = w.Caps:Up(p)
+			w.at[p] = { x = up.x + 30, y = 0, z = up.z }
+			w.h:Advance(1)
+			w.at[p] = { x = 9, y = 0, z = -9000 }
+		end
+		function w.Done(p, topic, news)
+			w.h.kernel.Bus:Publish(topic, p, news or {})
+		end
+		return w
+	end
+
+	describe("Caps, the first one", function()
+		it("flies two minutes after her house stands, and not before", function()
+			local w = boot()
+			local p = w.Join(1, false)
+			w.h:Advance(600)
+			expect(#w.rose).toBe(0)
+			w.did[1] = true
+			w.h:Advance(Firsts.AFTER_HOUSE - 5)
+			expect(#w.rose).toBe(0)
+			w.h:Advance(10)
+			expect(#w.rose).toBe(1)
+			expect(w.Caps:Up(p).id).toBe(Firsts.List[1].id)
+			expect(w.Caps:Up(p).land).toBe(Firsts.List[1].land)
+		end)
+
+		it("flies at once for whoever had a house before there were caps", function()
+			local w = boot()
+			w.Join(1)
+			w.h:Advance(2)
+			expect(#w.rose).toBe(1)
+		end)
+
+		it("needs none of the other systems to run", function()
+			local w = boot({ bare = true })
+			local p = w.Join(1)
+			w.h:Advance(3 * SUN)
+			expect(#w.rose).toBe(0) -- without tasks nothing has a place
+			w.Caps:Register("stalk", function()
+				return { x = 100, z = 100 }
+			end)
+			w.h:Advance(SUN)
+			expect(w.Caps:Up(p).id).toBe("stalk")
+		end)
+	end)
+
+	describe("Caps, every sunrise", function()
+		it("a real day of sunrises without playing brings one, and it waits", function()
+			local w = boot()
+			local p = w.Join(1)
+			w.h:Advance(20 * 3600)
+			expect(#w.rose).toBe(1)
+			expect(w.Caps:Up(p).id).toBe(w.rose[1].id)
+		end)
+
+		it("comes down when she is there; the next sunrise brings the next one, played or not", function()
+			local w = boot()
+			local p = w.Join(1)
+			w.h:Advance(2)
+			local first = w.Caps:Up(p).id
+			w.Come(p)
+			expect(w.Caps:Up(p)).toBe(nil)
+			expect(w.h:Section(p, "Caps").been).toEqual({ [first] = true })
+			expect(#w.woke).toBe(0)
+			w.h:Advance(SUN / 2)
+			expect(#w.rose).toBe(1)
+			w.h:Advance(SUN / 2)
+			expect(#w.rose).toBe(2)
+			expect(w.rose[2].id ~= first).toBe(true)
+		end)
+
+		it("a quarter of an hour a day brings exactly one a day, as soon as she leaves her ranch", function()
+			local w = boot()
+			for _, row in Firsts.List do -- enough for all these days, however the list grows
+				w.Caps:Register(row.id, function()
+					return { x = 100, z = 100 }
+				end)
+			end
+			local p = w.Join(1)
+			w.h:Advance(2)
+			w.Come(p)
+			for n = 1, 12 do
+				p = w.h:Rejoin(p, DAY - 900)
+				w.home[p], w.at[p] = true, { x = 500 + n, y = 0, z = 0 }
+				w.h:Advance(300)
+				expect(#w.rose).toBe(n) -- she is still at home
+				w.home[p], w.at[p] = nil, { x = 9, y = 0, z = -9000 }
+				w.h:Advance(2)
+				expect(#w.rose).toBe(n + 1)
+				w.Come(p)
+				w.h:Advance(900 - 303)
+			end
+			local seen = {}
+			for _, one in w.rose do
+				expect(seen[one.id]).toBe(nil)
+				seen[one.id] = true
+			end
+		end)
+
+		it("leaving and coming back keeps the one that hangs", function()
+			local w = boot()
+			local p = w.Join(1)
+			w.h:Advance(2)
+			local up = w.Caps:Up(p)
+			p = w.h:Rejoin(p, 3 * DAY + 77)
+			w.at[p] = { x = 9, y = 0, z = -9000 }
+			w.h:Advance(60)
+			expect(w.Caps:Up(p)).toEqual(up)
+			expect(#w.rose).toBe(1)
+			expect(w.h:Client(p).profile.Caps.up).toEqual(up)
+		end)
+
+		it("two players have each their own", function()
+			local w = boot()
+			local a, b = w.Join(1), w.Join(2)
+			w.Done(b, "Tasks.Done", { kind = Firsts.List[1].id })
+			w.h:Advance(2)
+			expect(w.Caps:Up(a).id ~= w.Caps:Up(b).id).toBe(true)
+			local hers = w.Caps:Up(b)
+			w.Come(a)
+			expect(w.Caps:Up(a)).toBe(nil)
+			expect(w.Caps:Up(b)).toEqual(hers)
+		end)
+	end)
+
+	describe("Caps, whom they skip", function()
+		it("what was done before never hangs, and what is done far from its cap takes it down", function()
+			local w = boot()
+			local p = w.Join(1)
+			w.Done(p, "Tasks.Done", { kind = "race", task = "x" })
+			w.Done(p, "Tasks.Done", { kind = "race", task = "x" })
+			w.Done(p, "Tasks.Done", { kind = "hole" })
+			expect(w.woke).toEqual({ { id = "race", n = 1 } })
+			w.h:Advance(2)
+			expect(w.Caps:Up(p).id).toBe("herd") -- the next of the list that has a place and that three lights can do
+			w.Done(p, "Tasks.Done", { kind = "herd" })
+			expect(w.Caps:Up(p)).toBe(nil)
+			expect(w.woke[2]).toEqual({ id = "herd", n = 2 })
+		end)
+
+		it("follows a place that moves, and gives another one when nobody knows it any more", function()
+			local w = boot()
+			local p = w.Join(1)
+			w.Done(p, "Tasks.Done", { kind = "race" })
+			w.Done(p, "Tasks.Done", { kind = "herd" })
+			local spot = { x = 200, z = 200 }
+			local lands = {}
+			w.Caps:Register("stalk", function(_, land)
+				table.insert(lands, land or "any")
+				return spot
+			end)
+			w.h:Advance(2)
+			expect(w.Caps:Up(p)).toEqual({ id = "stalk", land = "toon", x = 200, z = 200 })
+			expect(lands[1]).toBe("toon") -- where the row wants it, first
+			spot = { x = 260, z = 200 }
+			w.h:Advance(6)
+			expect(w.Caps:Up(p).x).toBe(260)
+			spot = nil
+			w.h:Advance(10)
+			expect(w.Caps:Up(p).id).toBe("stalk") -- it may only be between two fires
+			w.h:Advance(30)
+			expect(w.Caps:Up(p).id ~= "stalk").toBe(true)
+			expect(w.h:Section(p, "Caps").been).toEqual({})
+		end)
+
+		it("never one over a folded land, also when it has hung there for days", function()
+			local w = boot()
+			local p = w.Join(1)
+			w.Done(p, "Tasks.Done", { kind = "race" })
+			w.Done(p, "Tasks.Done", { kind = "herd" })
+			w.Caps:Register("stalk", function()
+				return { x = Lands.ById.moon.x, z = Lands.ById.moon.z }
+			end)
+			w.h:Advance(2)
+			expect(w.Caps:Up(p).id ~= "stalk").toBe(true)
+			w.h:Section(p, "Caps").up =
+				{ id = "stalk", land = "moon", x = Lands.ById.moon.x, z = Lands.ById.moon.z }
+			w.h:Advance(6)
+			expect(Lands.open(w.Caps:Up(p).land)).toBe(true)
+		end)
+
+		it("a neighbour that breaks hurts nobody", function()
+			local w = boot()
+			local p = w.Join(1)
+			w.Done(p, "Tasks.Done", { kind = "race" })
+			w.Done(p, "Tasks.Done", { kind = "herd" })
+			w.Caps:Register("stalk", function()
+				error("broken")
+			end)
+			w.h:Advance(2)
+			expect(w.Caps:Up(p) ~= nil).toBe(true)
+			expect(function()
+				w.Caps:Register("nobody", function() end)
+			end).toThrow()
+		end)
+	end)
+
+	describe("Caps, who sleeps", function()
+		it("every row that sleeps does so from the first second; everything else is awake", function()
+			local w = boot()
+			local p = w.Join(1, false)
+			expect(next(Firsts.kinds()) ~= nil).toBe(true)
+			for _, row in Firsts.List do
+				expect(w.Caps:Awake(p, row.id)).toBe(Firsts.kinds()[row.id] == nil)
+			end
+			expect(w.Caps:Awake(p, "whatever")).toBe(true)
+		end)
+
+		it("awake because she came, because she did it, or did it before there were caps", function()
+			local w = boot()
+			w.ever.sumo = true
+			local p = w.Join(1)
+			expect(w.Caps:Awake(p, "sumo")).toBe(true)
+			w.h:Advance(2)
+			expect(w.Caps:Up(p).id).toBe("race")
+			expect(w.Caps:Awake(p, "race")).toBe(false) -- it hangs, she has not come yet
+			w.Come(p)
+			expect(w.Caps:Awake(p, "race")).toBe(true)
+			expect(w.Caps:Awake(p, "seek")).toBe(false)
+			w.Done(p, "Tasks.Done", { kind = "seek" })
+			expect(w.Caps:Awake(p, "seek")).toBe(true)
+		end)
+
+		it("stamped awake, and that takes the next sunrise's place, once", function()
+			local w = boot()
+			local p = w.Join(1)
+			w.h:Advance(2)
+			w.Come(p)
+			expect(w.Caps:Wake(p, "bell")).toBe(true)
+			expect(w.Caps:Awake(p, "bell")).toBe(true)
+			expect(w.Caps:Wake(p, "bell")).toBe(false)
+			expect(w.Caps:Wake(p, "hole")).toBe(false)
+			expect(w.Caps:Wake(p, "bubble")).toBe(true) -- two in one day cost one sunrise
+			w.h:Advance(SUN)
+			expect(#w.rose).toBe(1)
+			w.h:Advance(SUN)
+			expect(#w.rose).toBe(2)
+		end)
+
+		it("stamped awake under its own cap takes the cap down", function()
+			local w = boot()
+			local p = w.Join(1)
+			w.h:Advance(2)
+			expect(w.Caps:Wake(p, "race")).toBe(true)
+			expect(w.Caps:Up(p)).toBe(nil)
+		end)
+	end)
+
+	describe("Caps, what it costs", function()
+		it("two hundred players a second are next to nothing", function()
+			local w = boot()
+			for user = 1, 200 do
+				w.Join(user)
+			end
+			w.h:Advance(3)
+			expect(#w.rose).toBe(200)
+			local began = os.clock()
+			w.h:Advance(60)
+			local each = (os.clock() - began) / 60 * 1000
+			print(string.format("caps: 200 players, %.2f ms a second of the server, all that runs", each))
+			expect(each < 20).toBe(true)
+			expect(#w.rose).toBe(200)
+		end)
+	end)
+
+	describe("Caps, the rules", function()
+		it("a cap is thirty pixels high from everywhere, on a phone and on a large screen", function()
+			for _, high in { 320, 768, 1440 } do
+				for _, far in { 60, 400, 2600 } do
+					local tall = Rules.tall(far, 70, high)
+					local pixels = tall / (2 * far * math.tan(math.rad(35))) * high
+					expect(pixels > 28).toBe(true)
+				end
+			end
+		end)
+
+		it("every row has a band, and a pattern nobody knows is dots", function()
+			local used = {}
+			for _, row in Firsts.List do
+				local band = Rules.band(row.cap[3])
+				used[band] = true
+				expect(table.find(Rules.Bands, band) ~= nil).toBe(true)
+			end
+			expect(Rules.band("something new")).toBe("dots")
+			for _, band in Rules.Bands do
+				expect(used[band]).toBe(true)
+			end
+		end)
+	end)
+end
