@@ -126,14 +126,16 @@ return {
 		{ far = 62, up = 0.95, pitch = 17, fov = 60, lag = 0.14, rush = 6 },
 		{ far = 165, up = 0.9, pitch = 16, fov = 58, lag = 0.2, rush = 5 },
 	},
-	-- A house and a hill that run are seen from right behind the hero on her head, a sixth of the picture high, and of herself there are
+	-- A house and a hill are seen from right behind the hero on her head, a sixth of the picture high, and of herself there are
 	-- only the ears: studs behind him, over his feet, degrees down, field of view. Every monster has her own, measured (Seats); these are
-	-- for whoever has none. Standing still, turning round or a finger take the eye out to EYE again.
+	-- for whoever has none. A change of size, turning round or a finger take the eye out to EYE again.
 	NEAR = { [2] = { 18, 12, 10, 56 }, [3] = { 19, 16, 14, 62 } },
 	NOD = { 0.3, 0.3, 0.05, 0.08 }, -- seconds behind the nodding of her head: a hill lifts him by twice his own height with every step
 	SWAY = 0.35, -- the same sideways: she looks around, the picture follows her slowly
 	NEAR_LAG = 0.05, -- seconds the eye is behind there: he is close, more would throw him about in the picture
-	REST = 1.5, -- seconds of standing still until then
+	LEFT = 1.7, -- studs the hero on a house is left of the middle, the width of a head: one sees where one goes
+	WHOLE = 2.6, -- seconds one sees all of her when she has become a house or a hill
+	REST = 3, -- seconds after a finger has looked around until the eye of one who stands goes back behind him
 	LIFTS = { 0, 14, 28, 42 }, -- degrees the eye may rise to look over what is in its way
 	SEE = 0.15, -- seconds until a thing in the way is seen through
 	GLASS = 0.82, -- and how much

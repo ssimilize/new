@@ -1,13 +1,13 @@
 --[[
 	Eye: the camera behind the body. An arm's length in the grass as a kitten, over the clouds as a hill. One looks around with a
 	finger anywhere on the right half, with the right mouse button or the right stick; when one does not, it comes round behind
-	her by itself, so that one thumb is enough. A house or a hill that runs is seen from right behind the hero on her head; standing
-	still, turning round or a finger take the eye out until one sees all of her. Nothing stands between eye and rider: shared/Sight.
+	her by itself, slowly, so that one thumb is enough. On a house or a hill it is right behind the hero on her head; a change of size,
+	turning round or a finger take it out until one sees all of her. Nothing stands between eye and rider: shared/Sight.
 
 		local eye = Eye.new(ctx, height(x, z) -> studs, look() -> look of shared/Sight, see({ [thing] = true }))
 		eye:Follow(who)       who() -> { at = feet (Vector3), yaw, size, tall, speed (share of the full one), moving,
 		                      head = where her head is from her feet (Vector3, front -z) | nil,
-		                      aside = degrees of shared/Asides, seats = her row of shared/Seats | nil, aim = studs higher | nil, critter = the body } | nil
+		                      seats = her row of shared/Seats | nil, aim = studs higher | nil, critter = the body } | nil
 		eye:Look(yaw, pitch)  turns it (radians); eye:Behind() at once behind her
 		eye:Take(on)          somebody else has her, and films over this one (Mount:Take)
 		eye.yaw, eye.pitch, eye.free (somebody looks around right now)
@@ -52,7 +52,7 @@ function Eye.new(ctx: any, height: any, look: any, see: any): any
 		fast = 0,
 		share = 1,
 		near = 0, -- 1: right behind the hero on the head of a house or a hill
-		still = 9, -- seconds she has been standing
+		whole = 0, -- seconds that one still sees all of her
 		rise = 0, -- degrees higher, to look over what is in the way: wanted, and now
 		lift = 0,
 		wait = 0,
@@ -140,6 +140,7 @@ function Eye:Behind()
 	if who then
 		self.yaw, self.pitch, self.focus, self.as, self.asV = who.yaw, 0, nil, who.size, 0
 		self.share, self.lift, self.rise, self.near, self.wait = 1, 0, 0, 0, 0
+		self.was, self.whole = who.size, 0
 	end
 end
 
@@ -224,22 +225,18 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 		table.clear(self.chase)
 	end
 
-	-- behind the hero on the head of her who runs, or so far out that one sees all of her
+	-- Behind the hero on the head of a house or a hill, whether she runs or stands. All of her one sees for a moment when she has
+	-- become so large, and as long as a finger looks around. The picture never goes round to her side by itself.
 	local off = abs(wrap(who.yaw - self.yaw))
-	self.still = if who.moving then 0 else self.still + dt
-	if who.size < 2 or not who.head or self.still > Config.REST or self.idle < 0.9 or off > 1.6 then
-		self.near += (0 - self.near) * (1 - exp(-dt * 1.4))
-	elseif who.moving and off < 1.1 then
-		self.near += (1 - self.near) * (1 - exp(-dt * 1.7))
+	if who.size ~= self.was then
+		self.was, self.whole = who.size, Config.WHOLE
 	end
-	-- and a little round to her side: from right behind the tail of a house or a hill hides her and him. Not when a finger has
-	-- turned the picture since she stands, or somebody looks at her from the front.
-	local rests = self.still - Config.REST
-	local aside = rad(who.aside or 0)
-	if rests > 0 and self.idle > self.still and who.size >= 2 and who.head and off < aside then
-		local side = if wrap(self.yaw - who.yaw) < -0.05 then -1 else 1
-		local way = wrap(who.yaw + side * aside - self.yaw)
-		self.yaw = wrap(self.yaw + way * (1 - exp(-dt * min(rests, 1.2))))
+	self.whole -= dt
+	local looks = self.idle < (if who.moving then 0.9 else Config.REST)
+	if who.size < 2 or not who.head or self.whole > 0 or looks or off > 1.6 then
+		self.near += (0 - self.near) * (1 - exp(-dt * 1.4))
+	elseif off < 1.1 then
+		self.near += (1 - self.near) * (1 - exp(-dt * 1.7))
 	end
 
 	local tall = who.tall

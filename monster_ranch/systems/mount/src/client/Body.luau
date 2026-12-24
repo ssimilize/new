@@ -28,7 +28,8 @@ local Seats = require(ReplicatedStorage.Systems.Mount.Seats) :: any
 local abs, clamp, exp, log, min, max, sqrt =
 	math.abs, math.clamp, math.exp, math.log, math.min, math.max, math.sqrt
 
-local GLANCE = 0.4 -- radians to either side she looks while she runs with somebody on her head
+-- Radians to either side she looks with somebody on her head: on a hill more than nine degrees put a tuft of her crown before him.
+local GLANCE = { [2] = 0.4, [3] = 0.16 }
 local SWING = 0.12 -- a change swings this share past its goal, whatever the two sizes are
 
 local LIMBO = Instance.new("Folder") -- never in the world
@@ -249,11 +250,13 @@ function Body:Nose(at: Vector3)
 end
 
 -- He sits on her head and the eye right behind him: she looks where she runs and a little to both sides. Left to herself she turns up
--- to 63 degrees to whatever there is, and her ear sweeps through the eye (start has seen it). Standing she looks at what she likes.
+-- to 63 degrees to whatever there is, and her ear sweeps through the eye (start has seen it). Others look at what they like when they
+-- stand. body.eyed = when the eye was last behind her (init).
 function Body:_ahead(dt: number, ridden: boolean, speed: number)
 	local critter = self.critter
 	self.stands = if speed > 1 then 0 else self.stands + dt
-	local wants = ridden and self.size >= 2 and self.stands < Config.REST + 1 and not self.nose
+	local eyed = os.clock() - (self.eyed or -9) < 1
+	local wants = ridden and self.size >= 2 and (eyed or self.stands < 2.5) and not self.nose
 	if not wants then
 		if self.ahead == critter then
 			self.ahead = nil
@@ -267,7 +270,8 @@ function Body:_ahead(dt: number, ridden: boolean, speed: number)
 	critter:LookAt(function()
 		local her, tall = self.at, critter.height
 		return her:PointToWorldSpace(
-			CFrame.Angles(0, GLANCE * math.sin(os.clock() * 0.9), 0) * Vector3.new(0, tall * 0.8, -tall * 3)
+			CFrame.Angles(0, GLANCE[max(self.size, 2)] * math.sin(os.clock() * 0.9), 0)
+				* Vector3.new(0, tall * 0.8, -tall * 3)
 		)
 	end)
 end
@@ -372,7 +376,9 @@ function Body:Step(dt: number, now: any)
 		critter:Drive(now.speed, now.turn)
 		self:_ahead(dt, not legs, now.speed)
 		if critter.Trail then
-			critter:Trail(if self.size > 0 and now.speed > 2 and not legs then 1 else 0) -- out of the picture
+			-- out of the picture: he looks past it, on a house and a hill also when she stands
+			local low = now.speed > 2 or self.size >= 2 and os.clock() - (self.eyed or -9) < 1
+			critter:Trail(if self.size > 0 and low and not legs then 1 else 0)
 		end
 		if now.flat and now.flat > 0.02 then
 			critter:Squash(now.flat * 2.4 * dt) -- held against her own spring: about half as high as she is

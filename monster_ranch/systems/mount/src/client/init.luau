@@ -57,7 +57,6 @@ local Lines = require(ReplicatedStorage.Content.Lines)
 local Stuffs = require(ReplicatedStorage.Content.Stuffs)
 local Config = require(ReplicatedStorage.Systems.Mount.Config)
 local Seats = require(ReplicatedStorage.Systems.Mount.Seats) :: any
-local Asides = require(ReplicatedStorage.Systems.Mount.Asides) :: any
 local Frames = require(ReplicatedStorage.Systems.Mount.Frames)
 local Motion = require(ReplicatedStorage.Systems.Mount.Motion)
 local Solids = require(ReplicatedStorage.Systems.Mount.Solids)
@@ -1751,6 +1750,8 @@ function Mount.Start()
 			local front = row and row.behind and bodies[row.behind]
 			local size = if front then front.size else me.size
 			local tall = if front then front.tall elseif body then body.tall else me.tall
+			local seen = front or body or {}
+			seen.eyed = os.clock()
 			return {
 				at = V3(me.x, me.y, me.z),
 				yaw = me.yaw,
@@ -1760,10 +1761,9 @@ function Mount.Start()
 					/ (if me.foot then Config.FOOT.speed else Rules.SIZES[size + 1].speed),
 				moving = Motion.speed(me) > 2,
 				air = me.air,
-				head = if size >= 2 and not me.foot then headOf(front or body) else nil,
-				seats = Seats[(front or body or {}).line],
-				aside = (Asides[(front or body or {}).line] or {})[size - 1],
-				critter = (front or body or {}).critter,
+				head = if size >= 2 and not me.foot then headOf(seen) else nil,
+				seats = Seats[seen.line],
+				critter = seen.critter,
 				aim = if elsewhere then elsewhere.aim else nil,
 			}
 		end)

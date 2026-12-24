@@ -436,7 +436,7 @@ return function(t)
 	)
 
 	it(
-		"the client: right behind the hero on a hill that runs, out again when she stands, and through what is in the way",
+		"the client: right behind the hero on a hill, running or standing, out while a finger looks around, and through what is in the way",
 		function()
 			local h = game(12)
 			local p = h:Join()
@@ -470,18 +470,22 @@ return function(t)
 			local ahead = mine:Place():PointToObjectSpace(looks())
 			expect(math.abs(math.deg(math.atan2(ahead.X, -ahead.Z))) < 26).toBe(true)
 			RobloxMock.rawSet(human, "MoveDirection", V3.zero)
+			c:Advance(1)
+			local yaw = mine:Eye().yaw
 			c:Advance(6)
 			far, over = eye()
-			if far < 100 then
+			if far > 34 then
 				error(
-					string.format(
-						"she stands and the eye is %.0f behind the ears, %.0f over them, at ",
-						far,
-						over
-					) .. tostring(mine:Place().Position)
+					string.format("she stands and the eye is %.0f behind him, %.0f over his feet", far, over)
 				)
 			end
-			expect(mine:Body().looking).toBe(nil)
+			expect(math.abs(mine:Eye().yaw - yaw) < 0.02).toBe(true) -- the picture never turns by itself
+			expect(type(mine:Body().looking)).toBe("function")
+			mine:Eye():Look(0.5, 0)
+			c:Advance(2.5)
+			expect(eye() > 80).toBe(true)
+			c:Advance(6)
+			expect(eye() < 34).toBe(true)
 			-- a sign between eye and rider, on open ground
 			c.world:Run(function()
 				Big:Tap(0)
