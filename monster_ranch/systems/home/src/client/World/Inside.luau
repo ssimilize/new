@@ -358,7 +358,7 @@ function Inside:Step(dt: number)
 		return
 	end
 	self.look -= dt
-	if self.look > 0 or yard.quiet or yard.clock < self.shut then
+	if self.look > 0 or yard.quiet or yard.walks or yard.clock < self.shut then
 		return
 	end
 	self.look = LOOK
@@ -371,6 +371,13 @@ function Inside:Step(dt: number)
 		if slot and slot ~= self.left then
 			self:_enter(slot, piece)
 		end
+	end
+end
+
+-- He gets up, or lies down: out of the house one comes, to see it.
+function Inside:Moved(begins: boolean)
+	if begins and self.here then
+		self:_leave()
 	end
 end
 

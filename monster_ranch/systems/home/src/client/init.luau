@@ -134,20 +134,16 @@ local function own()
 	end
 end
 
-local function far(site: any, at: Vector3): number
-	return math.sqrt((site.x - at.X) ^ 2 + (site.z - at.Z) ^ 2)
-end
-
 -- One question at a time, the nearest ranch first; a far one waits a little.
 local function ask(at: Vector3)
 	if asking then
 		return
 	end
 	local now, best, found, number = os.clock(), math.huge, nil, 0
-	for id, row in ctx.Store:Get("global.Home.sites") or {} do
+	for _, row in ctx.Store:Get("global.Home.sites") or {} do
 		local yard = row and others[row.user]
 		if yard and yard.rev ~= row.rev then
-			local away = far(places[id], at)
+			local away = yard:Far(at)
 			if (away < 300 or now - (yard.asked or -99) > AGAIN) and away < best then
 				best, found, number = away, yard, row.rev
 			end
@@ -213,11 +209,11 @@ local function neighbours(at: Vector3)
 	end
 	ask(at)
 	local on: any = false
-	if mine and far(mine.site, at) < Config.FENCE then
+	if mine and mine:Has(at) then
 		on = ctx.Player.UserId
 	else
 		for user, yard in others do
-			if yard.may and far(yard.site, at) < Config.FENCE then
+			if yard.may and yard:Has(at) then
 				on = user
 			end
 		end
@@ -226,6 +222,60 @@ local function neighbours(at: Vector3)
 		here(on)
 	end
 end
+
+-- ─── For a finger ────────────────────────────────────────────────────────────────────
+
+-- What stands on the ranches is touched like what stands in the lands (big).
+local function everyone(fn: (any) -> ())
+	if not build or peek(build.On) then
+		return -- the hammer has its own fingers
+	end
+	if mine then
+		fn(mine)
+	end
+	for _, yard in others do
+		fn(yard)
+	end
+end
+
+local FINGER = { -- for big
+	Near = function(x: number, z: number, reach: number): { any }
+		local list, at = {}, Vector3.new(x, 0, z)
+		everyone(function(yard)
+			if yard:Far(at) < Config.FENCE + reach + 40 then
+				for slot, piece in yard.pieces do
+					local way = (piece.At.Position - at) * Vector3.new(1, 0, 1)
+					if way.Magnitude < reach + piece.Size * piece.Scale then
+						table.insert(list, (yard:Touchable(slot)))
+					end
+				end
+			end
+		end)
+		return list
+	end,
+	-- An egg around it is good enough for a finger.
+	Under = function(from: Vector3, way: Vector3): (any, number?)
+		local best, near = nil, 700
+		everyone(function(yard)
+			for slot, piece in yard.pieces do
+				if (piece.At.Position - from).Magnitude > near + 200 then
+					continue
+				end
+				local thing = yard:Touchable(slot)
+				local far = thing and Rules.hit(from, way, thing.at, thing.wide, thing.tall / 2)
+				if far and far < near then
+					best, near = thing, far
+				end
+			end
+		end)
+		return best, near
+	end,
+	Find = function(key: string): any
+		local user, slot = Rules.of(key)
+		local yard = user and slot and Home:Yard(user)
+		return yard and yard:Touchable(slot)
+	end,
+}
 
 -- ─── Every frame ─────────────────────────────────────────────────────────────────────
 
@@ -374,7 +424,8 @@ local function controls()
 				return table.move(made, 1, #made, #list + 1, list)
 			end),
 			lights = function()
-				return free() or 0
+				local hand = ctx:Use("session.Big.free")() -- counts for it as well, for a while
+				return (free() or 0) + (hand or 0)
 			end,
 			make = make,
 		})
@@ -516,7 +567,11 @@ end
 
 function Home.Start()
 	ctx.Store:WhenReady(function()
-		build, pocket, invite = Build.new(ctx), Pocket.new(ctx), Invite.new(ctx)
+		build, pocket, invite =
+			Build.new(ctx), Pocket.new(ctx), Invite.new(ctx, function()
+				local gate = Config.GATE
+				return mine and mine:Frame({ x = gate.x, z = gate.z, turn = 0 }).Position
+			end)
 		controls()
 		own()
 		ctx.Store:Watch("profile.Home.pieces", own)
@@ -544,6 +599,7 @@ function Home.Start()
 				mine.extras.place:Lights(news.families)
 			end
 		end)
+		ctx:Get("Big"):RegisterThings("home", FINGER)
 		ctx:OnStep(step, { name = "World" })
 		ctx.Bin:Add(function()
 			build:Close()

@@ -24,6 +24,7 @@ local EVENING, MORNING = 20.5, 6.2
 local STUDS = 3.6 -- of a visitor: small enough to pet, large enough to see from the gate
 local COME = 34 -- studs: it runs to meet the owner
 local LOOK = 0.25
+local ABOARD = { "sit", "wave", "sit", "cheer", "doze" }
 
 function Folk.new(ctx: any, yard: any): any
 	return setmetatable(
@@ -34,6 +35,9 @@ end
 
 function Folk:_at(x: number, z: number): Vector3
 	local at = (self.yard.plot * CFrame.new(x, 0, z)).Position
+	if self.yard.walks then
+		return at
+	end
 	local Land = self.ctx:Get("Land")
 	return Vector3.new(at.X, if Land then Land:Height(at.X, at.Z) else 0, at.Z)
 end
@@ -69,7 +73,7 @@ function Folk:_enter(name: string, row: any, index: number)
 		local out = if size >= 2 then 40 + 10 * size else 14 + 2 * index
 		at = self:_at(out * math.cos(index * 2.4), out * math.sin(index * 2.4))
 	end
-	at = self.yard:Room(name, at, studs)
+	at = if self.yard.walks then at else self.yard:Room(name, at, studs)
 	critter:Place(CFrame.new(at) * CFrame.Angles(0, index, 0))
 	critter:Mood("happy")
 	local one = {
@@ -89,6 +93,41 @@ function Folk:_enter(name: string, row: any, index: number)
 		})
 	end
 	self.all[name] = one
+	self:_aboard(one, self.yard.plot)
+end
+
+-- While the ranch walks everybody sits where they are, and is carried along; else they are on their own feet.
+function Folk:_aboard(one: any, before: CFrame)
+	local critter = one.critter
+	if self.yard.walks and not one.deck then
+		if one.guest then
+			one.guest:Free()
+			one.guest = nil
+		end
+		one.state, one.asleep = "looks", false
+		local own = before:ToObjectSpace(critter.place)
+		local _, yaw = own:ToOrientation()
+		one.deck = CFrame.new(own.X, 0, own.Z) * CFrame.Angles(0, yaw, 0)
+		one.next = self.clock + 0.2 * (own.X % 5)
+		critter:Drive(0, 0)
+	elseif not self.yard.walks and one.deck then
+		local own = one.deck
+		one.deck = nil
+		critter:Drive(nil)
+		critter:Place(self.yard.plot.Rotation * own.Rotation + self:_at(own.X, own.Z))
+		one.next = self.clock + 1
+	end
+end
+
+function Folk:Moved(begins: boolean, before: CFrame)
+	for _, one in self.all do
+		if begins then
+			self:_aboard(one, before)
+		end
+		if one.deck then
+			one.critter:Place(self.yard.plot * one.deck)
+		end
+	end
 end
 
 function Folk:_leave(name: string)
@@ -380,7 +419,13 @@ function Folk:Step(dt: number)
 			one.guest:Free()
 			one.guest = nil
 		end
-		if at and not one.guest and self.clock > one.next and not self.yard.quiet then
+		if one.deck then
+			if self.clock > one.next then -- they look about, wave to those below, nod off
+				local act = if one.size >= 2 then "sit" else ABOARD[self.rng:NextInteger(1, #ABOARD)]
+				one.critter:Do(act, { seconds = 5 })
+				one.next = self.clock + 6 + self.rng:NextNumber() * 3
+			end
+		elseif at and not one.guest and self.clock > one.next and not self.yard.quiet then
 			self:_idle(one, at)
 		end
 	end

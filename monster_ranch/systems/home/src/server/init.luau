@@ -5,7 +5,8 @@
 	          guests = { g1.. = { line, stuff, slot, gift = { kind, id, n } | false } }, likes = { [line] = n }, came = period of the last
 	          glow = hours of light a seed has had, lit = until when they are counted
 	          on, at, n = what it stands on or in (shared/Stack)
-	          cases = { [c<n>] = { pieces, the carrier first; on = index in this list } }     packed with all that was in them
+	          cases = { [c<n>] = { pieces, the carrier first; on = index in this list; size, glow, moods = as it was } }     packed with all
+	          that was in them
 	          moods = { m1..m3 = { [slot] = size } }      only what was not as by nature
 	          by = user id of a guest who gave it; whoever puts it away while she is here gets her own things back
 	          giant = { at, day, played }: the one underneath. at = 0 asleep, 1 = eye open and eight lights: he waits for a Hill to get up,
@@ -15,7 +16,7 @@
 	Hears     Big.Sized, Friends.Team, Friends.Home, Hills.Up
 
 	API
-	  Home:Site(player) -> { id, x, z } | nil        Home:Owner(x, z) -> player | nil     whose ranch is here
+	  Home:Site(player) -> { id, x, z } | nil        Home:Owner(x, z, y?) -> player | nil     whose ranch is here
 	  Home:Step(player) -> 1..10                     Home:Pieces(player) -> { [slot] = piece }
 	  Home:May(player, owner) -> boolean             may change things there: the owner and who is invited
 	  Home:Lights(player) -> number                  lights of the home: families whose land is open (Friends:Families, 36 at most) + 2 a step + Big:Over
@@ -23,7 +24,9 @@
 	  Home:RegisterLights(name, fn(player) -> more)  a light somebody left burning
 	  Home:RegisterPost(name, fn(player, id) -> boolean)    this friend has something to do: it does not laze about at home
 	  Home:Pals(player) -> { [id] = { line, stuff, coat, hat, size } }     who does
-	  Home:Spot(player, x, z) -> X, Z                from the frame of the ranch into the world
+	  Home:Spot(player, x, z) -> X, Z                from the frame of the ranch into the world, wherever it is just now
+	  Home:Frame(player) -> cframe | nil, walks      the ranch: its gate at +z. walks = it is on the way, y = its deck
+	  Home:RegisterFrame(name, fn(player, now) -> cframe | nil)     it is not on its hill just now (walk); the phones have the same
 	  Home:Add(player, recipe, x, z, turn?) -> slot | nil     a present: stands on the free place nearest to there
 	  Home:Find(player, recipe) -> slot, piece       the first one of this kind
 	  Home:RegisterCalls(name, fn(player) -> boolean)    true = visitors come twice as often (a call tower somebody works at)
@@ -72,12 +75,13 @@ local Home = {
 }
 
 local ctx, Big, Land, Mount, Friends, Bag
-local more, posts, calls, hands, waits =
+local more, posts, calls, hands, waits, frames =
 	Providers.new("Home.Lights"),
 	Providers.new("Home.Posts"),
 	Providers.new("Home.Calls"),
 	Providers.new("Home.Hands"),
-	Providers.new("Home.Steps")
+	Providers.new("Home.Steps"),
+	Providers.new("Home.Frames")
 local places: { [string]: any } = {} -- [site id] = row of Lands.SITES
 local owners: { [number]: any } = {} -- user id -> player; the kernel knows her only when PlayerAdded is over, Big asks before
 local hushed: { [number]: boolean } = {}
@@ -91,22 +95,50 @@ function Home:Site(player: any): any
 	return session and session.site and places[session.site] or nil
 end
 
-function Home:Owner(x: number, z: number): any
-	for id, row in ctx:Global().sites do
-		local site = places[id]
-		if row and (site.x - x) ^ 2 + (site.z - z) ^ 2 < Config.FENCE ^ 2 then
-			return ctx:PlayerByUserId(row.user)
+function Home:RegisterFrame(name: string, fn: (any, number) -> CFrame?)
+	return frames:Register(name, fn)
+end
+
+function Home:Frame(player: any): (CFrame?, boolean)
+	local site = Home:Site(player)
+	if not site then
+		return nil, false
+	end
+	local walks = frames:List(player, ctx:Now())[1]
+	return walks or Rules.frame(site), walks ~= nil
+end
+
+-- Under a ranch that walks one is not on it: y says so, where somebody knows it.
+function Home:Owner(x: number, z: number, y: number?): any
+	for _, row in ctx:Global().sites do
+		local owner = row and ctx:PlayerByUserId(row.user)
+		local frame, walks = nil :: CFrame?, false
+		if owner then
+			frame, walks = Home:Frame(owner)
+		end
+		if
+			frame
+			and (frame.X - x) ^ 2 + (frame.Z - z) ^ 2 < Config.FENCE ^ 2
+			and not (walks and y and y < frame.Y - Config.UNDER)
+		then
+			return owner
 		end
 	end
 	return nil
 end
 
+-- Is she at this ranch, within `reach` of its middle?
+local function near(player: any, owner: any, reach: number): boolean
+	local frame = Home:Frame(owner)
+	return frame ~= nil and Mount:Near(player, frame.X, frame.Z, reach)
+end
+
 function Home:Spot(player: any, x: number, z: number): (number?, number?)
-	local site = Home:Site(player)
-	if not site then
+	local frame = Home:Frame(player)
+	if not frame then
 		return nil, nil
 	end
-	local at = (Rules.frame(site) * CFrame.new(x, 0, z)).Position
+	local at = (frame * CFrame.new(x, 0, z)).Position
 	return at.X, at.Z
 end
 
@@ -259,10 +291,14 @@ end
 
 -- ─── Building ────────────────────────────────────────────────────────────────────────
 
--- The ranch she stands on when she may build there; else her own.
-local function here(player: any): any
+-- The ranch she stands on when she may build there; else her own. `user` = whose she means: a question that is late never touches
+-- another one (every ranch has a p1).
+local function here(player: any, user: number?): any
 	local at = Mount:Where(player)
-	local owner = at and Home:Owner(at.x, at.z)
+	local owner = at and Home:Owner(at.x, at.z, at.y)
+	if user and (owner or player).UserId ~= user then
+		ctx:Fail("It is too far away.")
+	end
 	if hushed[(owner or player).UserId] then
 		ctx:Fail("Not just now.")
 	end
@@ -345,7 +381,7 @@ local function unpack(player: any, owner: any, args: any): any
 	end
 	save.cases[args.case] = nil
 	ctx:Dirty(owner, "cases")
-	local slots = {}
+	local slots, wanted = {}, {}
 	for index, one in list do
 		slots[index] = put(
 			owner,
@@ -355,10 +391,27 @@ local function unpack(player: any, owner: any, args: any): any
 				else { x = one.x, z = one.z, turn = one.turn, on = slots[one.on], at = one.at, n = one.n },
 			one.by
 		)
+		local slot = slots[index]
+		if one.size and one.size ~= save.pieces[slot].size then
+			wanted[Rules.key(owner.UserId, slot)] = one.size
+		end
+		save.pieces[slot].glow = one.glow
+		for name, size in one.moods or {} do
+			if save.moods[name] then
+				save.moods[name][slot] = size
+				ctx:Dirty(owner, "moods")
+			end
+		end
+	end
+	if next(wanted) then
+		Big:Sizes(owner, wanted) -- as it was packed, the largest first, as far as the lights reach
+		lights(owner)
 	end
 	ctx.Bus:Publish("Placed", player, { slot = slots[1], recipe = args.recipe, owner = owner.UserId })
 	return { slot = slots[1] }
 end
+
+local sprout: (player: any) -> ()
 
 -- The first go of the day shakes the dew off and warms the egg on her back.
 local function dew(player: any, kind: string)
@@ -369,7 +422,7 @@ local function dew(player: any, kind: string)
 end
 
 local function place(player: any, args: any)
-	local owner = here(player)
+	local owner = here(player, args.user)
 	if args.case then
 		return unpack(player, owner, args)
 	end
@@ -393,7 +446,7 @@ local function place(player: any, args: any)
 end
 
 local function move(player: any, args: any)
-	local owner = here(player)
+	local owner = here(player, args.user)
 	local save = ctx:Section(owner)
 	local piece = save.pieces[args.slot]
 	if not piece then
@@ -436,8 +489,19 @@ local function pack(owner: any, slots: { string }): string
 	for at, slot in slots do
 		local piece = save.pieces[slot]
 		index[slot] = at
+		local moods
+		for name, mood in save.moods do
+			if mood[slot] then
+				moods = moods or {}
+				moods[name] = mood[slot]
+			end
+		end
+		local natural = (Things.get(piece.recipe) or {} :: any).natural
 		list[at] = {
 			recipe = piece.recipe,
+			size = if piece.size ~= natural then piece.size else nil,
+			glow = piece.glow,
+			moods = moods,
 			x = piece.x,
 			z = piece.z,
 			turn = piece.turn,
@@ -456,7 +520,7 @@ local function pack(owner: any, slots: { string }): string
 end
 
 local function away(player: any, args: any)
-	local owner = here(player)
+	local owner = here(player, args.user)
 	local save = ctx:Section(owner)
 	local piece = save.pieces[args.slot]
 	if not piece then
@@ -467,7 +531,9 @@ local function away(player: any, args: any)
 		ctx:Fail("A workplace stays. You can move it.")
 	end
 	local slots = Stack.all(save.pieces, args.slot)
-	if #slots > 1 then
+	sprout(owner) -- the hours of a seed count until now
+	piece = save.pieces[args.slot]
+	if #slots > 1 or piece.glow then -- a seed keeps the light it has had
 		local case = pack(owner, slots)
 		changed(owner)
 		lights(owner)
@@ -531,7 +597,7 @@ local function sized(owner: any, like: { [string]: string })
 end
 
 local function row(player: any, args: any)
-	local owner = here(player)
+	local owner = here(player, args.user)
 	local piece = Home:Pieces(owner)[args.slot]
 	if not piece then
 		ctx:Fail("It is not there any more.")
@@ -558,7 +624,7 @@ local function row(player: any, args: any)
 end
 
 local function copy(player: any, args: any)
-	local owner = here(player)
+	local owner = here(player, args.user)
 	local save = ctx:Section(owner)
 	local pieces = save.pieces
 	local piece = pieces[args.slot]
@@ -765,9 +831,14 @@ local function visit(player: any, args: any)
 	elseif Mount:Busy(player) then
 		ctx:Fail("Not just now.")
 	end
-	local at = Rules.frame(site) * CFrame.new(0, 0, Config.GATE.z - 10) * CFrame.Angles(0, math.pi, 0)
+	local owner = ctx:PlayerByUserId(row.user)
+	local frame, walks = Rules.frame(site), false
+	if owner then
+		frame, walks = Home:Frame(owner)
+	end
+	local at = frame * CFrame.new(0, 0, Config.GATE.z - 10)
 	local x, z = at.Position.X, at.Position.Z
-	Mount:Put(player, x, Land:Height(x, z), z, "home")
+	Mount:Put(player, x, if walks then at.Y + 1 else Land:Height(x, z), z, "home")
 	return { x = x, z = z }
 end
 
@@ -863,7 +934,7 @@ local function giant(player: any, seconds: number, seen: boolean)
 		and site
 		and not hushed[player.UserId]
 		and not Mount:Busy(player)
-		and Mount:Near(player, site.x, site.z, Config.FENCE)
+		and near(player, player, Config.FENCE)
 	then
 		stirs(player, 3)
 		ctx.Net:FireAll("Rises", { user = player.UserId })
@@ -873,7 +944,7 @@ local function giant(player: any, seconds: number, seen: boolean)
 end
 
 -- Seeds drink light. Counted by the clock, so it is the same whether she is here or away.
-local function sprout(player: any)
+function sprout(player: any)
 	local save, now = ctx:Section(player), ctx:Now()
 	for slot, piece in save.pieces do
 		if piece.recipe == Config.SEED.id then
@@ -941,8 +1012,10 @@ local function greet(player: any, args: any)
 		ctx:Fail("It is not there any more.")
 	elseif not guest.gift then
 		return { likes = save.likes[guest.line] or 0 } -- thanked already, the answer got lost
-	elseif not Mount:Near(player, site.x, site.z, Config.FENCE) then
+	elseif not near(player, player, Config.FENCE) then
 		ctx:Fail("It is too far away.")
+	elseif Bag:Room(player, guest.gift.kind) < 1 then
+		ctx:Fail("The bag is full.") -- it waits with its present as long as it takes
 	end
 	local gift = guest.gift
 	local n = Bag:Add(player, gift.kind, gift.id, gift.n, "visitor")
@@ -958,7 +1031,7 @@ local function feed(player: any, args: any)
 		ctx:Fail("Not just now.")
 	elseif guest.fed then
 		return { likes = ctx:Section(player).likes[guest.line] or 0, food = guest.fed }
-	elseif not Mount:Near(player, site.x, site.z, Config.FENCE) then
+	elseif not near(player, player, Config.FENCE) then
 		ctx:Fail("It is too far away.")
 	end
 	local food, most = nil, 0
@@ -978,13 +1051,14 @@ end
 
 -- Who walked in somewhere: told once a day for each ranch.
 local function guests()
+	local today = Calendar.day(ctx:Now())
 	for _, player in ctx:Players() do
 		local at = Mount:Where(player)
-		local owner = at and Home:Owner(at.x, at.z)
+		local owner = at and Home:Owner(at.x, at.z, at.y)
 		if owner and owner ~= player then
 			local pair = player.UserId .. "_" .. owner.UserId
-			if visited[pair] ~= ctx:Day() then
-				visited[pair] = ctx:Day()
+			if visited[pair] ~= today then
+				visited[pair] = today
 				ctx.Bus:Publish("Visited", player, { owner = owner.UserId })
 			end
 		end
@@ -1142,9 +1216,12 @@ function Home.PlayerAdded(player)
 	end)
 	for _, row in order do
 		if row.size ~= row.natural then
-			if not Big:SetSize(player, Rules.key(player.UserId, row.slot), row.size) then
-				save.pieces[row.slot].size = row.natural
+			-- A light that somebody had lent is gone: as large as her own ones make it.
+			local size = row.size
+			while size ~= row.natural and not Big:SetSize(player, Rules.key(player.UserId, row.slot), size) do
+				size = if size > row.natural then size - 1 else row.natural
 			end
+			save.pieces[row.slot].size = size
 		end
 	end
 	sprout(player)

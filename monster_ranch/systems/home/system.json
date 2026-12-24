@@ -14,7 +14,8 @@
 	],
 	"api": [
 		"Home:Site(player) -> any",
-		"Home:Owner(x, z) -> any",
+		"Home:Owner(x, z, y) -> any",
+		"Home:Frame(player) -> (CFrame?, boolean)",
 		"Home:Step(player) -> number",
 		"Home:Pieces(player) -> { [string]: any }",
 		"Home:May(player, owner) -> boolean",
@@ -29,7 +30,7 @@
 	"extension_points": [
 		"every recipe that fits into a pocket is a piece",
 		"client: Home:Rows, Home:Makes, Yard:Extra",
-		"server: Home:RegisterLights, Home:RegisterPost"
+		"server: Home:RegisterLights, Home:RegisterPost, Home:RegisterFrame, Home:RegisterStep"
 	],
 	"status": "building",
 	"budget": {

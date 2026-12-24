@@ -19,8 +19,8 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
    a treat for it, and stay after the third liking. Where somebody works at the call tower they come every three hours.
 7. **The village under the doorstep:** a plank on four legs. Every thing as small as a kitten near it is a house, and somebody a stud high moves in. With four
    houses one more visitor comes.
-8. **Others** walk in and play with everything. A hammer over a guest's head: from now on she builds here too, with things out of her own bag, which go
-   back to her.
+8. **Others** walk in and play with everything. A hammer over a guest's head, one question with her face: from now on she builds here too, with things out
+   of her own bag, which go back to her. At my gate are the faces of all who may; a touch and the check mark take one off.
 9. **At night** each house has a lantern at its door as large as the house, each bell flower a light in its bell, the gate its heart. To the eye a light never
    gets smaller than a star, so from the horizon a home is a handful of lights. Smoke by day and night.
 10. **Keepsakes of dreams** (bag kind `dream`) stand here too, and each does one small thing: the socks hug, the lamp goes out when one looks.
@@ -29,7 +29,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
     first the heart in the middle, then shelf and corners. It rides along with every hop of what carries it. 12 on top of each other, 300 studs high.
 12. **More of it:** pull the tail of a chosen thing and beads show where the next ones will stand, also round a bend (`Row`). A finger that rests on it: once more with
     everything on and in it (`Copy`). The bag gives first, then stars and stuff. The curled arrow takes back the last twenty things done.
-13. **Suitcases:** a furnished house goes into the bag as one card and comes out furnished.
+13. **Suitcases:** a furnished house goes into the bag as one card and comes out furnished, in its sizes, as far as the lights reach. A seed keeps its light.
 14. **Rooms** (`shared/Rooms`, `client/World/Inside`): whoever is a size smaller than a house walks in at its door. Only on this phone the shell goes and a lining stands
     there whose walls face inwards, so one looks in over the near one. Out through the door again, no button. While building, the house button opens it from above.
     Two houses that stand closer than four studs are sewn together with a golden thread (`client/World/Seams`), and inside an arch leads on into the next one.
@@ -43,7 +43,15 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
     hour of play or on another day. He waits until she is at home; then the eye opens wide and a wave runs over the ranch (`Home:Giant`, topic `Rises`; walking is `walk`).
 18. **The first visitor** comes within twenty seconds of the first thing one puts down, and tries that thing, also in the evening.
 
+19. **A finger** works at home as out there, without the hammer: slide on a thing and it grows or shrinks, tap it and it plays (`Yard:Touchable`, `Big:RegisterThings`).
+20. **He walks** (`Home:RegisterFrame`, server and phones): the frame is the ranch's own, gate at +z, y = the deck. All of it goes along: pieces, edge, gate, eye,
+    lamps, lanterns, threads. Friends and visitors sit and wave, the village holds on inside, houses are shut, ropes and swaying rest. What is solid lies in
+    the moving ground `h_<user>_0` (`Mount:Frames`, set by walk **before** the first frame).
+
 ## Decided here
+
+- Her body belongs to the mount: toys throw and carry her through `Mount:Fling` and `Mount:Carry` (`client/World/Me`), never through her character.
+- A question about a ranch says whose (`user`): one that arrives late does nothing, instead of touching the same slot at my own home.
 
 - In Toon Meadows every ranch has its gate to the middle of the land, because one comes from there; he turns round once before he sets off. In the beds the ranch lies along `Line.out`.
 - From inside a room nothing of the neighbours is seen that reaches through its walls.

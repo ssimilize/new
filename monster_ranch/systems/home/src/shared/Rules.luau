@@ -5,6 +5,7 @@
 
 		Rules.frame(site) -> CFrame        the ranch in the world at y 0: +z looks to the gate and to the middle of the land
 		Rules.key(user, slot) -> "h_7_3"   Rules.of(key) -> user, "p3"
+		Rules.need(natural, from, to) -> lights    Rules.hit(from, way, at, wide, high) -> studs | nil     a line meets an egg
 		Rules.fits(pieces, step, id, x, z, size, except?) -> boolean, slot in the way?
 		Rules.near(pieces, step, id, X, Z, size, except?) -> x, z of the free cell nearest to a point
 		Rules.cost(step, stuffs) -> { stars, stuffs = { [stuff] = n } } | nil     to come to this step; nil: not enough yet
@@ -13,6 +14,7 @@
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
+local Big = require(replicated.Content.Big)
 local Decor = require(replicated.Content.Decor)
 local Lands = require(replicated.Content.Lands)
 local Config = require(script.Parent.Config)
@@ -45,9 +47,31 @@ function Rules.key(user: number, slot: string): string
 	return "h_" .. user .. "_" .. string.sub(slot, 2)
 end
 
+-- How far along a line it meets an egg: its middle, half its width, half its height. `way` is one stud long.
+function Rules.hit(from: Vector3, way: Vector3, at: Vector3, wide: number, high: number): number?
+	local flat = Vector3.new(1 / math.max(wide, 0.6), 1 / math.max(high, 0.6), 1 / math.max(wide, 0.6))
+	local o, d = (from - at) * flat, way * flat
+	local a, b, c = d:Dot(d), o:Dot(d), o:Dot(o) - 1
+	local root = b * b - a * c
+	if a < 1e-9 or root < 0 then
+		return nil
+	end
+	local far = (-b - math.sqrt(root)) / a
+	return if far > 0 then far elseif c < 0 then 0 else nil
+end
+
+-- Lights that going from one size to the other takes; what a thing is by nature costs nothing. Less than 0: so many come home.
+function Rules.need(natural: number, from: number, to: number): number
+	local own = Big.cost(natural)
+	return math.max(0, Big.cost(to) - own) - math.max(0, Big.cost(from) - own)
+end
+
 function Rules.of(key: string): (number?, string?)
 	local user, n = string.match(key, "^h_(%d+)_(%d+)$")
-	return tonumber(user), n and "p" .. n
+	if tostring(tonumber(n)) ~= n or tostring(tonumber(user)) ~= user then
+		return nil, nil -- one thing, one name: "h_7_03" would be a second one of "h_7_3"
+	end
+	return tonumber(user), "p" .. n
 end
 
 -- ─── Places ──────────────────────────────────────────────────────────────────────────

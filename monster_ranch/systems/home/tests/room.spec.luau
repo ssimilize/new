@@ -111,6 +111,9 @@ return function(t)
 						end,
 						Take = function() end,
 						Give = function() end,
+						Fling = function() end,
+						Carry = function() end,
+						Body = function() end,
 						Size = function()
 							return size
 						end,

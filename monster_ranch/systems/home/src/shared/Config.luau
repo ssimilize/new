@@ -11,6 +11,7 @@ return {
 	ROUND = { 3, 11, 24, 40 }, -- half the width a thing may have at most, by its size
 	FAMILIES = 36, -- so many of them are a light of the home at most
 	FENCE = 62, -- so far from the middle a ranch reaches
+	UNDER = 12, -- studs: so far below its deck one is not on a ranch that walks, but under it
 	NEAR = 14, -- studs from a thing to pocket it
 	GATE = { x = 0, z = 46, r = 8 },
 	NEST = { x = -36, z = -36, r = 13 }, -- the corner of the cradle (system nests, Config.PLACE)

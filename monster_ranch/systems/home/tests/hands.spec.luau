@@ -92,6 +92,7 @@ return function(t)
 				"It is not in your bag."
 			)
 			local again = call(h, p, "Place", { recipe = HOUSE, case = "c1", x = -10, z = 4, turn = 1 }).slot
+			expect(Home:Pieces(p)[again].size).toBe(2) -- the furnished house, and no teacup
 			local seen = {}
 			for slot, piece in Home:Pieces(p) do
 				table.insert(seen, piece.recipe .. "|" .. tostring(piece.at))

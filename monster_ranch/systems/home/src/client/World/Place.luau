@@ -96,6 +96,7 @@ function Place.new(ctx: any, yard: any): any
 		ctx = ctx,
 		yard = yard,
 		pieces = {},
+		spots = {}, -- where they stand, in the frame of the ranch
 		lamps = {},
 		tenants = {},
 		clock = 0,
@@ -119,6 +120,7 @@ function Place:_build()
 	self.step = self:_step()
 	local gate = Config.GATE
 	local function put(name: string, what: any, spot: any, scale: number?)
+		self.spots[name] = spot
 		self.pieces[name] =
 			Piece.new(yard, what.id, yard:Frame(spot), { row = what, act = TOUCH[name] or {}, scale = scale })
 	end
@@ -155,7 +157,8 @@ function Place:_heave(step: number)
 		return
 	end
 	rim:Resize(edge / MADE)
-	self.pieces.eye:Move(self.yard:Frame(brow(edge)))
+	self.spots.eye = brow(edge)
+	self.pieces.eye:Move(self.yard:Frame(self.spots.eye))
 	local at = rim.At.Position
 	ctx.Stage.Ground:Jolt(at, 1)
 	ctx.Stage.Camera:Shake(0.35, at)
@@ -307,8 +310,11 @@ function Place:_ask()
 		local at = self.pieces.eye.At.Position
 		self.offer = Hud:Offer("home.step", {
 			icon = "home",
+			at = function()
+				local eye = self.pieces.eye
+				return eye and eye.At.Position + V(0, 7, 0)
+			end,
 			x = at.X,
-			y = at.Y + 7,
 			z = at.Z,
 			reach = 16,
 			order = 3,
@@ -418,6 +424,16 @@ function Place:_dark(slot: string)
 	self.lamps[slot] = nil
 end
 
+-- The lamp where its piece is now.
+function Place:_hold(lamp: any)
+	local at = lamp.piece.At
+	lamp.at = at
+	lamp.bead.CFrame = CFrame.new((at * CFrame.new(lamp.spot * lamp.scale)).Position)
+	if lamp.thing then
+		lamp.thing:PivotTo(at * lamp.foot)
+	end
+end
+
 function Place:_lamps(at: Vector3)
 	local yard, Land = self.yard, self.ctx:Get("Land")
 	local hour = if Land and Land.Hour then Land:Hour() else 12
@@ -428,7 +444,7 @@ function Place:_lamps(at: Vector3)
 		if
 			not night
 			or piece ~= lamp.piece
-			or piece.At ~= lamp.at and lamp.thing
+			or piece.At ~= lamp.at and lamp.thing and not yard.walks
 			or math.abs(piece.grown.Goal - lamp.scale) > 0.01
 			or yard.open == slot
 		then
@@ -436,8 +452,7 @@ function Place:_lamps(at: Vector3)
 		else
 			count += 1
 			if piece.At ~= lamp.at then -- it sways
-				lamp.at = piece.At
-				lamp.bead.CFrame = CFrame.new((piece.At * CFrame.new(lamp.spot * lamp.scale)).Position)
+				self:_hold(lamp)
 			end
 		end
 	end
@@ -452,7 +467,9 @@ function Place:_lamps(at: Vector3)
 		local grow = math.clamp(piece.Size / 7, 0.4, 3)
 		local one = bead(yard.folder, colour)
 		one.CFrame = CFrame.new((piece.At * CFrame.new(spot * scale)).Position)
+		local foot = CFrame.new((spot - V(grow, 2.6 * grow, 0)) * scale)
 		self.lamps[slot] = {
+			foot = foot,
 			piece = piece,
 			at = piece.At,
 			scale = scale,
@@ -461,7 +478,7 @@ function Place:_lamps(at: Vector3)
 			bead = one,
 			thing = post and self.ctx.World.Kit:Put(
 				"toon/home_lantern",
-				piece.At * CFrame.new((spot - V(grow, 2.6 * grow, 0)) * scale),
+				piece.At * foot,
 				{ parent = yard.folder, scale = scale * grow, shadow = false }
 			),
 		}
@@ -506,6 +523,18 @@ function Place:_chimney()
 end
 
 -- ─── Every frame ─────────────────────────────────────────────────────────────────────
+
+-- The ranch is on its way (Yard:Place): edge, gate, eye, village and lamps go with it.
+function Place:Moved()
+	for name, piece in self.pieces do
+		piece:Move(self.yard:Frame(self.spots[name]))
+	end
+	for _, lamp in self.lamps do
+		if not lamp.piece.gone then
+			self:_hold(lamp)
+		end
+	end
+end
 
 function Place:_walk(at: Vector3)
 	for _, name in { "gate", "town", "eye" } do
@@ -558,7 +587,7 @@ function Place:Step(dt: number, beat: number, parts: any, places: any)
 		end
 		self:_ask()
 		self:_lamps(at)
-		self:_tenants(if self.yard.quiet then nil else at)
+		self:_tenants(if self.yard.quiet or self.yard.walks then nil else at) -- they hold on inside while he walks
 	end
 	self.smoke -= dt
 	if self.smoke <= 0 then

@@ -7,9 +7,9 @@
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
-local Big = require(replicated.Content.Big)
 local Live = require(replicated.Packages.Live)
 local Picture = require(replicated.Systems.Decor.World.Picture)
+local Rules = require(replicated.Systems.Home.Rules)
 
 local Rows = require(script.Parent.World.Rows)
 
@@ -207,7 +207,7 @@ return function(ctx: any, build: any, o: any)
 									Shadow = function()
 										local chosen = build.Chosen()
 										return chosen ~= false
-											and Big.cost(size) - Big.cost(chosen.size) > o.lights()
+											and Rules.need(chosen.natural, chosen.size, size) > o.lights()
 									end,
 								}),
 							},

@@ -25,6 +25,9 @@ end
 function Moods:_frame(n: number): CFrame
 	local gate = Config.GATE
 	local flat = self.yard.plot * CFrame.new(gate.x + 8.5 + APART * (n - 1), 0, gate.z + 4 - 0.6 * n)
+	if self.yard.walks then
+		return flat
+	end
 	local Land, at = self.ctx:Get("Land"), flat.Position
 	return flat.Rotation + Vector3.new(at.X, if Land then Land:Height(at.X, at.Z) else 0, at.Z)
 end
@@ -54,7 +57,7 @@ function Moods:_put(n: number)
 	self:_glass(one, self:_kept(n))
 	one.stop = ctx.UI.Touch({
 		At = function()
-			return frame * GLASS
+			return one.frame * GLASS
 		end,
 		Size = 3,
 		Near = 16,
@@ -106,6 +109,14 @@ function Moods:Keep(n: number)
 		ctx.Stage.Fx:Burst("stars", one.frame * GLASS, { size = 1.6 })
 		ctx.Stage.Sound:Play("unlock", { at = one.frame.Position })
 		ctx.Stage.Buzz("medium")
+	end
+end
+
+function Moods:Moved()
+	for n, one in self.all do
+		one.frame = self:_frame(n)
+		one.post:PivotTo(one.frame)
+		one.glass:PivotTo(one.frame * CFrame.new(GLASS))
 	end
 end
 

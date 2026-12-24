@@ -164,6 +164,15 @@ return function(t)
 				+ Bag:Count(p, "stuff")
 				+ Bag:Count(p, "treat")
 				+ Bag:Count(p, "thing")
+			local gift = save.guests.g1.gift
+			local room = Bag:Room(p, gift.kind)
+			if room < 1000 then -- a full bag: it waits with its present
+				Bag:Add(p, gift.kind, gift.id, room, "test")
+				expect(h:Reject(p, "Home.Greet", { guest = "g1" })).toBe("The bag is full.")
+				expect(save.guests.g1.gift).toBe(gift)
+				Bag:Take(p, gift.kind, gift.id, room, "test")
+				h:Advance(1.1)
+			end
 			local got = h:Call(p, "Home.Greet", { guest = "g1" })
 			expect(got.gift.n > 0 and got.likes == 1).toBe(true)
 			h:Advance(1.1)

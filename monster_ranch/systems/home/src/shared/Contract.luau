@@ -11,6 +11,7 @@ return function(T, _Content)
 		more.x, more.z, more.turn = cell, cell, turn
 		more.on, more.at = T.optional(slot), T.optional(T.enum({ "top", "heart", "shelf", "corner" }))
 		more.n = T.optional(T.integer(1, 8))
+		more.user = T.optional(T.userId) -- whose ranch I mean: elsewhere it does nothing
 		return T.struct(more)
 	end
 	return {
@@ -21,17 +22,18 @@ return function(T, _Content)
 			Place = { args = where({ recipe = T.string(48, 3), case = T.optional(slot) }), rate = 6 },
 			Move = { args = where({ slot = slot }), rate = 6 },
 			-- Into the bag -> { slot, case? }: what carries something goes as a suitcase, furnished
-			Away = { args = T.struct({ slot = slot }), rate = 6 },
+			Away = { args = T.struct({ slot = slot, user = T.optional(T.userId) }), rate = 6 },
 			-- More of the same, one after the other as long as bag, stars and ground reach -> { slots }
 			Row = {
 				args = T.struct({
 					slot = slot,
+					user = T.optional(T.userId),
 					to = T.array(T.struct({ x = cell, z = cell, turn = turn }), 10, 1),
 				}),
 				rate = 2,
 			},
 			-- A second one beside it, with all that is on and in it, as large as the lights allow -> { slot, slots }
-			Copy = { args = T.struct({ slot = slot }), rate = 2 },
+			Copy = { args = T.struct({ slot = slot, user = T.optional(T.userId) }), rate = 2 },
 			-- One of three sets of sizes for the whole ranch; keep = this is how it is now -> { sizes = n }
 			Mood = { args = T.struct({ n = T.integer(1, 3), keep = T.boolean }), rate = 1 },
 			-- A finished piece of content/Decor, made of stuff and stars, into the bag -> { count }. have = how many I know of,

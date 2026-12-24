@@ -287,15 +287,18 @@ Actions  Pocket { key } 2               a kitten-sized thing of a land goes into
          Row { slot, to = { { x, z, turn } } at most 10 } 2 -> { slots }: more of it, each at its own place, so a row may bend
          Copy { slot } 2 -> { slot, slots }: with all that stands on and in it.  Away -> { slot, case? } packs a furnished house as one card
          Mood { n 1..3, keep } 1 -> { sizes }
+         Place, Move, Away, Row, Copy take user?: whose ranch is meant; elsewhere they do nothing
 Topics   Greeted { line, likes, joined? }    Placed { recipe, slot, owner } Stepped { step }      Visited { owner }    Moved { site }
          Changed { owner, rev }         something stands, moved, grew, went: whoever counts what stands there looks again
 S  site = id | false, lights, free      lights of the home: all, and those nobody uses
 P  step 1..10, pieces = { p1 = { recipe, x, z, turn, size, on = slot?, at = "top" | "heart" | "shelf" | "corner", n?, stuff?, packed? } },
-   moods = { m1..m3 = { [slot] = size } }, cases = { [c1] = { pieces, the carrier first; on = index } }, next, invited = { u2 = true },
+   moods = { m1..m3 = { [slot] = size } }, cases = { [c1] = { pieces, the carrier first; on = index; size, glow, moods } }, next, invited = { u2 = true },
    guests = { g1 = { line, stuff, slot, body = 0..2, gift } }, likes = { [line] = 1..2 }, came = six-hour period of the last ones
 G  sites = { s1 = false | { user, name, step, rev } }
-Server   Site(player) -> { id, x, z } | nil     Owner(x, z) -> player | nil      Step(player)      Pieces(player)      May(player, owner) -> boolean
+Server   Site(player) -> { id, x, z } | nil     Owner(x, z, y?) -> player | nil  Step(player)      Pieces(player)      May(player, owner) -> boolean
          Lights(player) -> lights of the home: Friends:Families (land open, 36 at most) + 2 a step + Big:Over      RegisterLights(name, fn(player) -> more)
+         Frame(player) -> cframe, walks      RegisterFrame(name, fn(player, now) -> cframe | nil): the ranch is not on its hill just now; the same on phones
+         (fn(user, now)). Gate at +z, y = the deck; Owner, Spot, Visit and all distances ask it. Solid things lie in Mount:Frames("h_<user>_0") meanwhile
          Spot(player, x, z) -> X, Z     Add(player, recipe, x, z, turn?) -> slot: a present     Find(player, recipe) -> slot, piece
          Pals(player) -> { [id] = row }: friends who laze about at home      RegisterPost(name, fn(player, id) -> boolean): this one has something to do
          RegisterCalls(name, fn(player) -> boolean): visitors come twice as often      Call(player): they come now

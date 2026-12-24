@@ -155,6 +155,74 @@ return function(t)
 			expect(h:Call(b, "Home.Look", { site = site, rev = 0 }).pieces).toEqual({})
 		end)
 
+		it("goes with the one underneath: who is on it, how far, where a step leads", function()
+			local h, at = boot()
+			local a, b = h:Join(), h:Join()
+			local Home = h:System("Home")
+			local home, on = Home:Frame(a)
+			expect(on).toBe(false)
+			local walks = nil
+			Home:RegisterFrame("walk", function(player)
+				return if player == a then walks else nil
+			end)
+			walks = home * t.Roblox.CFrame.new(400, 64, 0)
+			local x, z = Home:Spot(a, 0, 10)
+			expect(math.abs(x - walks.X) + math.abs(z - walks.Z) < 11).toBe(true)
+			expect(Home:Owner(x, z)).toBe(a)
+			expect(Home:Owner(x, z, 64)).toBe(a)
+			expect(Home:Owner(x, z, 0)).toBeNil() -- under him one is out in the land
+			expect(Home:Owner(home.X, home.Z)).toBeNil()
+			h:Call(b, "Home.Visit", { site = Home:Site(a).id })
+			expect(Home:Owner(at[b.UserId].x, at[b.UserId].z)).toBe(a)
+			walks = nil
+			expect(Home:Owner(home.X, home.Z)).toBe(a)
+		end)
+
+		it("never takes my own things for those of a friend I have left", function()
+			local h, at = boot()
+			local a, b = h:Join(), h:Join()
+			local Home, Bag = h:System("Home"), h:System("Bag")
+			Bag:Add(a, "thing", "toon/cottage", 1, "test")
+			Bag:Add(b, "thing", "toon/cottage", 1, "test")
+			local mine = h:Call(a, "Home.Place", { recipe = "toon/cottage", x = 10, z = 8, turn = 0 }).slot
+			local yours = h:Call(b, "Home.Place", { recipe = "toon/cottage", x = 10, z = 8, turn = 0 }).slot
+			expect(mine).toBe(yours)
+			h:Call(a, "Home.Invite", { user = b.UserId, on = true })
+			h:Advance(1)
+			h:Call(b, "Home.Visit", { site = Home:Site(a).id })
+			local args = { slot = mine, x = -10, z = 8, turn = 2, user = a.UserId }
+			h:Call(b, "Home.Move", args)
+			expect(Home:Pieces(a)[mine].turn).toBe(2)
+			h:Advance(1)
+			at[b.UserId] = nil
+			expect(h:Reject(b, "Home.Move", args)).toBe("It is too far away.")
+			expect(h:Reject(b, "Home.Away", { slot = mine, user = a.UserId })).toBe("It is too far away.")
+			expect(Home:Pieces(b)[yours].turn).toBe(0)
+		end)
+
+		it("comes back as large as the lights of the home make it, when a lent one is gone", function()
+			local h, _, _, families = boot()
+			local p, Big = h:Join(), h:System("Big")
+			local Home = h:System("Home")
+			families[p.UserId] = 6
+			local slot = Home:Add(p, "toon/cottage", 10, 8)
+			local key = Rules.key(p.UserId, slot)
+			expect(Big:SetSize(p, key, 3)).toBe(true)
+			families[p.UserId] = 1
+			p = h:Rejoin(p, 3600)
+			expect(Big:Size(key)).toBe(2)
+			expect(Home:Pieces(p)[slot].size).toBe(2)
+		end)
+
+		it("knows every thing by one name only", function()
+			expect(Rules.of("h_7_3")).toBe(7)
+			expect(Rules.of("h_7_03")).toBeNil()
+			expect(Rules.of("h_07_3")).toBeNil()
+			expect(Rules.need(1, 0, 1)).toBe(0) -- itself again costs nothing
+			expect(Rules.need(1, 1, 2)).toBe(2)
+			expect(Rules.need(0, 2, 0)).toBe(-3)
+		end)
+
 		it("gives nothing to whoever makes it up", function()
 			local h = boot()
 			local p, Bag = h:Join(), h:System("Bag")

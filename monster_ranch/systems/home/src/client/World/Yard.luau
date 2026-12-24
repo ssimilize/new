@@ -12,6 +12,8 @@
 		yard:Arrived(piece, slot, spot)  now it does        yard:Forget(piece)   it said no
 		yard:Quiet(on)                   while somebody builds nothing plays
 		yard:Drawn(slot) -> size         as one sees it; yard.sizes = fn(user, slot) -> size | nil says another one for a while
+		yard:Has(at) -> boolean          is that on this ranch, wherever it is just now?      yard:Far(at) -> studs from its middle, flat
+		yard:Touchable(slot) -> thing    for a finger (Big:RegisterThings)
 		yard:Place(cframe | nil)         the whole ranch stands there now        yard:Act(slot, guest?) -> seconds
 		yard:Extra(name, thing | nil)    somebody who is moved in the same step: { Step(self, dt, beat, parts, places) }
 		yard:Destroy()
@@ -22,14 +24,15 @@
 
 local replicated = game:GetService("ReplicatedStorage")
 local Big = require(replicated.Content.Big)
-local Guest = require(replicated.Systems.Decor.World.Guest)
 local Piece = require(replicated.Systems.Decor.World.Piece)
+local Body = require(replicated.Systems.Mount.Config)
 local Config = require(replicated.Systems.Home.Config)
 local Rules = require(replicated.Systems.Home.Rules)
 local Solids = require(replicated.Systems.Mount.Solids)
 local Stack = require(replicated.Systems.Home.Stack)
 local Things = require(replicated.Systems.Home.Things)
 
+local Me = require(script.Parent.Me)
 local Rows = require(script.Parent.Rows)
 local Towers = require(script.Parent.Towers)
 
@@ -55,6 +58,8 @@ function Yard.new(ctx: any, site: any, options: any?)
 		site = site,
 		own = o.own == true,
 		plot = Rules.frame(site),
+		walks = false,
+		deck = nil, -- the name of the moving ground while it walks
 		folder = folder,
 		want = {},
 		spots = {}, -- who stands where on the lawn: Room
@@ -63,6 +68,8 @@ function Yard.new(ctx: any, site: any, options: any?)
 		timers = {},
 		inside = {},
 		since = {},
+		walls = {}, -- [slot] = { from, to, t }: what grows takes its walls with it
+		touches = {},
 		extras = {},
 		parts = {},
 		places = {},
@@ -73,7 +80,7 @@ function Yard.new(ctx: any, site: any, options: any?)
 		settled = false,
 	}, Yard)
 	self:_stage()
-	self.player = self:_me()
+	self.player = Me.new(self)
 	self.towers = Towers.new(ctx, self)
 	return self
 end
@@ -164,32 +171,6 @@ function Yard:_stage()
 	function self.time(): any
 		return os.date("*t")
 	end
-end
-
--- The player as a guest of a piece. While a piece carries her, nobody else may (Mount:Take).
-function Yard:_me(): any
-	local ctx = self.ctx
-	local guest = Guest.player(self)
-	guest.Ride = function(me, fn, seconds, options)
-		local o = table.clone(options or {})
-		if me.Studs > 12 then
-			return -- too big for the seat
-		end
-		local Mount, done = ctx:Get("Mount"), o.done
-		o.done = function(cut)
-			if Mount then
-				Mount:Give("home")
-			end
-			if done then
-				done(cut)
-			end
-		end
-		Guest.Ride(me, fn, seconds, o)
-		if me.ride and Mount then
-			Mount:Take("home")
-		end
-	end
-	return guest
 end
 
 function Yard:_tall(): (number, number)
@@ -316,6 +297,7 @@ function Yard:_drop(slot: string, seen: boolean?)
 		piece:Burst("smoke", nil, { size = piece.Size / 3 })
 	end
 	self:_solid(slot, nil)
+	self.walls[slot] = nil
 	piece.still()
 	piece:Destroy()
 end
@@ -328,12 +310,15 @@ function Yard:_solid(slot: string, piece: any?)
 		return
 	end
 	if piece then
-		piece.put = piece.At
+		piece.put = self:_local(piece.At)
 	end
 	local key = "home" .. (self.user or 0) .. slot
 	local thing = piece and Things.get(piece.Id) :: any
 	if not thing then
 		solids:Drop(key)
+		if self.deck then
+			Mount:Solid(key, nil, nil, nil, nil, self.deck)
+		end
 		return
 	end
 	-- Toys are walked into: their acts carry the player. Things of the lands and workplaces are as solid as out there.
@@ -343,18 +328,19 @@ function Yard:_solid(slot: string, piece: any?)
 		else nil
 	local shape = recipe and Solids.Shape(recipe)
 	if shape then
-		local scale = piece.grown.Goal
-		local at, _, yaw = piece.At.Position, piece.At:ToOrientation()
-		solids:Set(
-			key,
-			recipe,
-			at.X,
-			at.Y + (thing.lift + shape.foot) * scale,
-			at.Z,
-			yaw,
-			scale,
-			{ home = self.user }
-		)
+		local wall = self.walls[slot]
+		local scale = if wall then wall.now else piece.grown.Goal
+		local put = piece.put
+		local at, _, yaw = put.Position, put:ToOrientation()
+		local y = at.Y + (thing.lift + shape.foot) * scale
+		if self.deck then -- in the numbers of the back that carries it
+			local there = CFrame.new(at.X, y, at.Z) * CFrame.Angles(0, yaw, 0)
+			Mount:Solid(key, recipe, there, scale, piece.order[1].thing, self.deck)
+			return
+		end
+		-- The key: nobody shrinks what somebody else stands on (mount asks for it).
+		local tag = { home = self.user, key = Rules.key(self.user or 0, slot) }
+		solids:Set(key, recipe, at.X, y, at.Z, yaw, scale, tag)
 	end
 end
 
@@ -426,8 +412,10 @@ end
 
 function Yard:_pop(piece: any, spot: any, was: number)
 	local size = spot.size
-	piece:Resize(Things.scale(Things.get(spot.recipe) :: any, size))
-	self:_solid(piece.Slot, piece)
+	local thing, before = Things.get(spot.recipe) :: any, piece.grown.Goal
+	piece:Resize(Things.scale(thing, size))
+	self.walls[piece.Slot] = { from = before, to = piece.grown.Goal, now = before, t = 0 }
+	self:_aside(piece, thing, was, size)
 	local ctx, at = self.ctx, piece.At.Position
 	ctx.Stage.Sound:Play("size", { body = size, was = was, at = at })
 	local studs = Big.SIZES[size + 1].studs
@@ -437,23 +425,44 @@ function Yard:_pop(piece: any, spot: any, was: number)
 			ctx.Stage.Ground:Jolt(at, (size - 1) / 2)
 			ctx.Stage.Camera:Shake(0.12 * size, at)
 		end
-		self:_aside(piece, Things.wide(Things.get(spot.recipe) :: any, size))
 	end
 end
 
--- Nobody is swallowed: who stands where it grows is thrown up and out, softly.
-function Yard:_aside(piece: any, wide: number)
-	local body = root(self)
-	if not body or self.away() or self.quiet then
+-- The walls grow as fast as those of the things out there.
+function Yard:_walls(dt: number)
+	for slot, wall in self.walls do
+		local piece = self.pieces[slot]
+		wall.t += dt
+		local share = math.min(1, wall.t / Body.CHANGE)
+		wall.now = wall.from + (wall.to - wall.from) * (1 - (1 - share) ^ 3)
+		if piece then
+			self:_solid(slot, piece)
+		end
+		if share >= 1 or not piece then
+			self.walls[slot] = nil
+		end
+	end
+end
+
+-- Nobody is swallowed: who stands where it grows is thrown up and out, softly; who stands on it goes up like in an elevator, and when
+-- it shrinks it leaves from under her. The same throws as from the things out there.
+function Yard:_aside(piece: any, thing: any, was: number, size: number)
+	local Mount = self.ctx:Get("Mount")
+	if not Mount or not root(self) or self.away() then
 		return
 	end
-	local way = (body.Position - piece.At.Position) * Vector3.new(1, 0, 1)
-	if way.Magnitude > wide + 2 then
-		return
+	local at = Mount:Place().Position
+	local way = (at - piece.At.Position) * Vector3.new(1, 0, 1)
+	local before, wide = Things.wide(thing, was), Things.wide(thing, size)
+	local high = at.Y - piece.At.Position.Y
+	local tall = thing.height * Things.scale(thing, was)
+	if way.Magnitude < before and high > tall * 0.4 and high < tall * 1.2 + 1 then
+		Mount:Fling(Body.FLING * (if size > was then (size - was) * 0.8 else was - size))
+	elseif size > was and way.Magnitude < wide + 2 and high < tall + 4 then
+		local out = if way.Magnitude > 0.3 then way.Unit else piece.At.LookVector * -1
+		out *= math.min(90, (wide + 3 - way.Magnitude) * 2.4 + 10)
+		Mount:Fling(55, out.X, out.Z)
 	end
-	local out = if way.Magnitude > 0.3 then way.Unit else piece.At.LookVector * -1
-	local far = wide + 3 - way.Magnitude
-	body.AssemblyLinearVelocity = out * math.min(90, far * 2.4 + 10) + Vector3.new(0, 55, 0)
 end
 
 -- How large it is drawn just now: its own size, or what somebody else says for a while (a night, a row that falls).
@@ -479,16 +488,104 @@ function Yard:_draw()
 	end
 end
 
--- The whole ranch stands somewhere else for this frame: the giant below it walks. nil = back on its hill.
+-- The whole ranch stands somewhere else for this frame: the giant below it walks. nil = back on its hill. Its solids lie still in the
+-- numbers of the ranch then: Mount:Frames("h_<user>_0") is who moves them.
 function Yard:Place(cframe: CFrame?)
 	if cframe == nil and not self.walks or cframe ~= nil and cframe == self.plot then
 		return
 	end
-	self.walks = cframe ~= nil
-	self.plot = cframe or Rules.frame(self.site)
-	for slot, piece in self.pieces do
-		piece:Move(self:Frame(self.want[slot]))
+	local begins, before = (cframe ~= nil) ~= self.walks, self.plot
+	if begins then
+		for slot in self.pieces do
+			self:_solid(slot, nil)
+		end
 	end
+	self.walks = cframe ~= nil
+	self.deck = if cframe then Rules.key(self.user or 0, "p0") else nil
+	self.plot = cframe or Rules.frame(self.site)
+	local done = {}
+	local function move(slot: string)
+		if done[slot] then
+			return
+		end
+		done[slot] = true
+		local spot, piece = self.want[slot], self.pieces[slot]
+		if spot.on and self.want[spot.on] then
+			move(spot.on) -- what carries it first
+		end
+		if piece and not piece.held then
+			piece:Move(self:Frame(spot))
+			if begins then
+				self:_solid(slot, piece)
+			end
+		end
+	end
+	for slot in self.want do
+		move(slot)
+	end
+	for _, extra in self.extras do
+		if extra.Moved then
+			extra:Moved(begins, before)
+		end
+	end
+end
+
+function Yard:_local(cframe: CFrame): CFrame
+	return if self.walks then self.plot:ToObjectSpace(cframe) else cframe
+end
+
+function Yard:Far(at: Vector3): number
+	return ((self.plot.Position - at) * Vector3.new(1, 0, 1)).Magnitude
+end
+
+function Yard:Has(at: Vector3): boolean
+	return self:Far(at) < Config.FENCE and not (self.walks and at.Y < self.plot.Y - Config.UNDER)
+end
+
+-- What a finger finds: the same slider as out there (big). The lights are those of the home.
+function Yard:Touchable(slot: string): any
+	local spot, piece = self.want[slot], self.pieces[slot]
+	local thing = spot and Things.get(spot.recipe)
+	if not piece or not thing or thing.kind == "work" or not self.user then
+		return nil
+	end
+	local found = self.touches[slot]
+	if not found or found.piece ~= piece then
+		found = {
+			piece = piece,
+			key = Rules.key(self.user, slot),
+			purse = "home",
+			root = function()
+				return if piece.gone then nil else piece.order[1].thing
+			end,
+			nod = function(how: string, much: number?)
+				if piece.gone then
+					return
+				elseif how == "no" then
+					piece:Kick("all", "roll", 6)
+				elseif how == "hold" then
+					piece:Kick("all", "fat", 0.12)
+				elseif how == "soon" then
+					piece:Kick("all", "roll", 1 + 2 * (much or 0))
+				else
+					piece:Kick("all", "up", piece.Size * 0.15)
+				end
+			end,
+		}
+		-- A tap plays with it, from afar as well: then it plays alone.
+		found.tap = function()
+			if not piece.gone and piece.busy <= piece.clock then
+				self:Act(slot)
+			end
+		end
+		self.touches[slot] = found
+	end
+	found.rim = self.may == true -- elsewhere a finger that slides looks around, and only one that rests asks
+	found.natural = thing.natural
+	found.tall = thing.height * piece.Scale
+	found.wide = thing.radius * piece.Scale
+	found.at = piece.At.Position + Vector3.new(0, found.tall / 2, 0)
+	return found
 end
 
 function Yard:Size(slot: string, size: number)
@@ -659,6 +756,7 @@ function Yard:Step(dt: number, beat: number, at: Vector3?)
 			self:_walk(me)
 		end
 	end
+	self:_walls(dt)
 	self.towers:Step(dt, beat)
 	for slot, piece in self.pieces do
 		local spot = self.want[slot]
@@ -675,7 +773,7 @@ function Yard:Step(dt: number, beat: number, at: Vector3?)
 			piece.put
 			and not piece.held
 			and not self.loose[slot]
-			and (piece.put.Position - piece.At.Position).Magnitude > 0.3
+			and (piece.put.Position - self:_local(piece.At).Position).Magnitude > 0.3
 		then
 			self:_solid(slot, piece) -- one stands on it where it is now
 		end

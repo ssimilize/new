@@ -46,7 +46,9 @@ function Seams:_sync()
 		local open = yard.open == seam.a or yard.open == seam.b
 		if seam.way ~= "above" and a and b and not open and not a.held and not b.held then
 			local spot, scale = self:_spot(a, b)
-			local name, key = seam.a .. " " .. seam.b, tostring(spot) .. scale
+			local name, own = seam.a .. " " .. seam.b, yard:_local(spot)
+			local at = own.Position
+			local key = string.format("%.1f %.1f %.1f %.2f", at.X, at.Y, at.Z, scale)
 			there[name] = true
 			local one = self.all[name]
 			if not one or one.key ~= key then
@@ -55,6 +57,7 @@ function Seams:_sync()
 				end
 				self.all[name] = {
 					key = key,
+					own = own,
 					thing = ctx.World.Kit:Put(
 						"toon/home_stitches",
 						spot,
@@ -82,6 +85,12 @@ function Seams:_sync()
 		end
 	end
 	self.before = yard.settled -- what was sewn when one came is no news
+end
+
+function Seams:Moved()
+	for _, one in self.all do
+		one.thing:PivotTo(self.yard.plot * one.own)
+	end
 end
 
 function Seams:Step(dt: number)

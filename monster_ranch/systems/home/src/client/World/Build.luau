@@ -16,7 +16,6 @@
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
-local Big = require(replicated.Content.Big)
 local Config = require(replicated.Systems.Home.Config)
 local Live = require(replicated.Packages.Live)
 local Rules = require(replicated.Systems.Home.Rules)
@@ -79,7 +78,7 @@ function Build:Open(yard: any, step: () -> number)
 	self.seen, self.zoom, self.tall = self.look, 1, 5
 	local Land = ctx:Get("Land")
 	if Land then
-		self.ground = Land:Height(yard.site.x, yard.site.z)
+		self.ground = if yard.walks then 0 else Land:Height(yard.site.x, yard.site.z)
 	end
 	self.On(true)
 	yard:Quiet(true)
@@ -186,6 +185,7 @@ end
 -- Every answer may get lost once or twice on a train.
 function Build:_ask(action: string, args: any): (boolean, any)
 	local ok, data
+	args.user = self.yard.user -- whose ranch I mean, also when I am elsewhere by the time it arrives
 	for try = 1, 3 do
 		ok, data = self.ctx.Net:Request(action, args)
 		if ok or string.sub(tostring(data), 1, #LOST) ~= LOST then
@@ -230,6 +230,9 @@ function Build:_send(it: any)
 			it.sent = now
 		elseif same(it.spot, now) then -- back to where the server has it
 			apply(it.spot, it.sent)
+			if not it.piece.held and not it.piece.gone then
+				it.piece:Move(self.yard:Frame(it.spot))
+			end
 			self:_say(why)
 		end
 		self:_send(it)
@@ -284,7 +287,7 @@ function BACK.away(self: any, one: any): boolean
 	local ok, answer = self:_ask("Place", with(one.was, { recipe = one.recipe, case = one.case }))
 	if ok then
 		self.alias[self:_slot(one.it) :: string] = answer.slot
-		if one.size > (Things.get(one.recipe) :: any).natural then
+		if not one.case and one.size ~= (Things.get(one.recipe) :: any).natural then -- a suitcase keeps its sizes itself
 			self:_resize({ slot = answer.slot }, one.size)
 		end
 	end
@@ -549,17 +552,20 @@ function Build:_resize(it: any, size: number)
 	end
 end
 
--- Any of the four, if the lights of the home reach.
+-- Lights there are for it: those of the home, and for a while those in my own hand.
+function Build:Lights(): number
+	local system = self.ctx:Get("Big")
+	return (self.ctx.Store:Get("session.Home.free") or 0) + (if system then math.max(0, system:Free()) else 0)
+end
+
+-- Any of the four, if the lights reach.
 function Build:Size(size: number)
 	local it = self.it
 	local thing = it and Things.get(it.recipe) :: any
 	if not it or it.spot.size == size or thing.kind == "work" or size > thing.cap then
 		return
 	end
-	if
-		Big.cost(size) - Big.cost(it.spot.size) > (self.ctx.Store:Get("session.Home.free") or 0)
-		and self.yard.own
-	then
+	if self.yard.own and Rules.need(thing.natural, it.spot.size, size) > self:Lights() then
 		self.ctx.Stage.Sound:Play("size.no", { body = size })
 		it.piece:Kick("all", "roll", 6)
 		return
@@ -972,6 +978,9 @@ function Build:Step(dt: number)
 		return
 	end
 	self.clock += dt
+	if self.yard.walks then
+		self.ground = 0 -- the back that carries it
+	end
 	local finger = self.finger
 	if
 		finger

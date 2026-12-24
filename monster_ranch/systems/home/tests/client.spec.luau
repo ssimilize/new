@@ -5,6 +5,43 @@ return function(t)
 	local Vector2, Vector3, CFrame = t.Roblox.Vector2, t.Roblox.Vector3, t.Roblox.CFrame
 	local FRAME = 1 / 30
 
+	-- The body as the mount has it, without its laws: what throws her, what carries her, where she is.
+	local function mount(c)
+		local told = { flings = {}, carried = {}, busy = nil }
+		local stand = {
+			Busy = function()
+				return told.busy
+			end,
+			Lead = function() end,
+			Size = function()
+				return 0
+			end,
+			Body = function() end,
+			Place = function()
+				return c.character.PrimaryPart.CFrame * CFrame.new(0, -3, 0)
+			end,
+			Take = function(_, why)
+				told.busy = why
+			end,
+			Give = function()
+				told.busy, told.carry = nil, nil
+			end,
+			Fling = function(_, y, x, z)
+				table.insert(told.flings, Vector3.new(x or 0, y, z or 0))
+			end,
+			Carry = function(_, carry)
+				told.carry = carry
+				table.insert(told.carried, carry.hero)
+				c.character.PrimaryPart.CFrame = carry.hero * CFrame.new(0, 3, 0)
+			end,
+		}
+		local get = c.kernel.Get
+		c.kernel.Get = function(self, name)
+			return if name == "Mount" then stand else get(self, name)
+		end
+		return told
+	end
+
 	local function boot(before)
 		local h = t.TestKernel.new({
 			systems = { "big", "bag", "home" },
@@ -175,6 +212,7 @@ return function(t)
 				h:System("Bag"):Add(p, "thing", "toon_bouncer", 1, "test")
 				h:System("Home"):Add(p, "toon_bouncer", 10, 0)
 			end)
+			local told = mount(c)
 			stand(c, home:Mine(), 30, 20)
 			c:Advance(1, FRAME)
 			local slot = h:System("Home"):Find(p, "toon_bouncer")
@@ -188,12 +226,17 @@ return function(t)
 			})
 			stand(c, home:Mine(), spot.x, spot.z)
 			expect(played).toBe(1)
+			c:Advance(1, FRAME)
+			expect(#told.flings >= 1).toBe(true) -- a trampoline throws her body, not only her picture
+			expect(told.flings[1].Y > 30).toBe(true)
+			table.clear(told.flings)
 			stand(c, home:Mine(), 40, 20)
 			c:Advance(4, FRAME)
 			stand(c, home:Mine(), spot.x + 1, spot.z)
 			h:Call(p, "Big.Size", { key = Rules.key(p.UserId, slot), size = 2 })
 			c:Advance(0.2, FRAME)
-			expect(c.character.PrimaryPart.AssemblyLinearVelocity.Magnitude > 20).toBe(true)
+			c:Advance(1, FRAME)
+			expect(#told.flings >= 1).toBe(true)
 			c:Advance(2, FRAME)
 			expect(piece.Scale > 2).toBe(true)
 			expect(
@@ -203,6 +246,85 @@ return function(t)
 					spot.z
 				))).Magnitude < 0.1
 			).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("carries her through the mount, and lets her down where the toy says", function()
+			local _, _, c, home, parts = boot(function(h, p)
+				h:System("Home"):Add(p, "toon/cottage", 10, 0)
+			end)
+			local told = mount(c)
+			stand(c, home:Mine(), 10, 4)
+			local yard = parts.mine
+			local slot, piece = next(yard.pieces)
+			for other, one in yard.pieces do
+				if one.Id == "toon/cottage" then
+					slot, piece = other, one
+				end
+			end
+			expect(slot ~= nil).toBe(true)
+			local guest, done = yard.player, nil
+			c.character.PrimaryPart.CFrame = piece.At * CFrame.new(0, 3, 2)
+			inside(c, function()
+				guest.piece = piece
+				guest.tall = 1
+				guest:Ride(
+					function(share)
+						return piece.At * CFrame.new(0, 10 * share, 0)
+					end,
+					1,
+					{
+						act = "stand",
+						out = (piece.At * CFrame.new(0, 0, 8)).Position,
+						done = function(cut)
+							done = cut
+						end,
+					}
+				)
+			end)
+			expect(told.busy).toBe("home")
+			c:Advance(0.8, FRAME)
+			expect(told.carry ~= nil and told.carry.pose).toBe("stand")
+			expect(done).toBeNil()
+			c:Advance(1, FRAME)
+			expect(done).toBe(false)
+			expect(told.busy).toBeNil()
+			local last = told.carried[#told.carried].Position
+			local off = piece:Out((piece.At * CFrame.new(0, 0, 8)).Position)
+			expect((last - off).Magnitude < 1).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("gives a finger what stands there, only while she does not build", function()
+			local _, p, c, home, parts = boot(function(h, p)
+				h:System("Home"):Add(p, "toon_bouncer", 10, 0)
+			end)
+			stand(c, home:Mine(), 20, 10)
+			c:Advance(1, FRAME)
+			local Big = c.kernel:Get("Big")
+			local slot, piece
+			for other, one in parts.mine.pieces do
+				if one.Id == "toon_bouncer" then
+					slot, piece = other, one
+				end
+			end
+			local key = Rules.key(p.UserId, slot)
+			local thing = Big:Find(key)
+			expect(thing.key).toBe(key)
+			expect(thing.purse).toBe("home")
+			expect(thing.natural).toBe(1)
+			expect(thing.rim).toBe(true)
+			local eye = piece.At.Position + Vector3.new(0, 30, 40)
+			expect(Big:Under(eye, (thing.at - eye).Unit)).toBe(thing)
+			expect(Big:Under(eye, Vector3.yAxis)).toBeNil()
+			expect(table.find(Big:Near(piece.At.X, piece.At.Z, 5), thing) ~= nil).toBe(true)
+			inside(c, function()
+				Big:Nod(thing, "hold")
+				thing.tap()
+			end)
+			expect(piece.busy >= piece.clock).toBe(true)
+			press(c, "HomeBuild")
+			expect(#Big:Near(piece.At.X, piece.At.Z, 5)).toBe(0)
 			expect(c:Problems()).toEqual({})
 		end)
 	end)
