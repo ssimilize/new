@@ -11,7 +11,7 @@ Newest last. A session that takes this lane over reads the tail first.
 - 2026-12-23T18:34:16Z doing: hero: the glow map is in the game (24e2644f and the commit after it): a surface with a white glow map at strength 3, all flat colours in the sheets, her face one live picture, pictures counted and freed, smaller or lit without memory, 1.5 at night (core/client/Hero/Live). All hero specs green. Open: seen in Studio by the lead, night to judge in the Deep Sky, memory on a real phone.
 - 2026-12-24T04:11:13Z doing: takes over hero and hero-studio: first NIGHT=2, far T-shirt, studio pictures; then movement, reactions, photo mode
 - 2026-12-24T05:57:13Z One session has hero and hero-studio since 24 Dec 04:10Z. She moves like a film (9de77de5): weight in the knees (`Poses:Press`),
-  a wind-up before large things, hands and head that come later, steps as long as she is fast, 37 scenes, 14 dances, 16 held poses, 28 ways to
+  a wind-up before large things, hands and head that come later, steps as long as she is fast, 37 scenes, 14 dances, 18 held poses, 28 ways to
   stand, go and fly; a mind of her own (`packages/Wear/Mood`: glances at the pet, sits down, answers what happens). All of it is in design/HERO.md 5d.
   Kit: pieces with colours of their own (`look.paints`), live pieces, and fabrics (`packages/Wear/Stuff`, seventeen: stripes to gold and galaxy; paint only,
   0.1 to 0.5 s more for a whole outfit at 0.9 s). A lane that builds pieces has nothing to do for them, as long as its colours come from `w.colours`.
