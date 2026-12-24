@@ -1,7 +1,7 @@
 -- The tower with the sheep awake, the bear with a horse in his arms, the crane, and what is under the bed.
 -- python tools/shot.py plush/pals --size 568x320 --scale 1 --strip 3
 return function(s)
-	local w = require("./Setup")(s)
+	local w = require("../../../labs/plush/Setup")(s)
 	local C = w.Config
 	local Pals = require(s.game:GetService("ReplicatedStorage").Systems.Plush.Pals)
 	w.size(1)

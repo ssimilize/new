@@ -1,7 +1,7 @@
 -- What Plush asks of the hands, on the real ground: a line pulled taut, the flight, the zip, the sheep, the foot, the washing machine, the giggle.
 -- python tools/shot.py plush/hands --size 568x320 --scale 1 --strip 4
 return function(s)
-	local w = require("./Setup")(s)
+	local w = require("../../../labs/plush/Setup")(s)
 	local C = w.Config
 	local row = C.ById.line_spools
 	w.size(1)

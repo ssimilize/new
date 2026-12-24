@@ -1,7 +1,7 @@
 -- Under the quilt: the open zip, the street, a pocket turned out, the knot, daylight at her chin.
 -- python tools/shot.py plush/lining --size 568x320 --scale 1 --strip 3
 return function(s)
-	local w = require("./Setup")(s)
+	local w = require("../../../labs/plush/Setup")(s)
 	local C, L = w.Config, w.Config.LINING
 	local row = C.ById.zip
 	w.size(3)

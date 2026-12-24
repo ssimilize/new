@@ -1,7 +1,7 @@
 -- Hide and seek: her whisker, her eyes, the light on the quilt, a horse that passes for a tree, and one who does not.
 -- python tools/shot.py plush/seek --size 568x320 --scale 1 --strip 3
 return function(s)
-	local w = require("./Setup")(s)
+	local w = require("../../../labs/plush/Setup")(s)
 	local C = w.Config
 	w.size(1)
 	w.put(C.ById.whisker.x, C.ById.whisker.z)
