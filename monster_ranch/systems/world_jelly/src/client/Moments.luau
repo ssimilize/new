@@ -27,7 +27,7 @@ local function note(place: Any, step: number, volume: number)
 end
 
 -- Eight gummy bears, 45 studs tall, hold hands around the way and do the wave.
-local BEARS, RING, SIZE = 8, 46, 7.2
+local BEARS, RING, SIZE = 8, 48, 0.72
 local bears = {
 	name = "bears",
 	at = 0.13,
@@ -36,7 +36,7 @@ local bears = {
 		for index = 1, BEARS do
 			at.data.ring[index] = place:Put("jelly/bear", at.cframe, {
 				scale = SIZE,
-				colour = Color3.fromHSV((index * 3 % BEARS) / BEARS, 0.62, 1),
+				colour = Color3.fromHSV((index * 3 % BEARS) / BEARS, 0.66, 1),
 				shadow = false,
 			})
 		end
@@ -51,6 +51,11 @@ local bears = {
 			end
 			place.Stage.Sound:Play("wobble", { at = at.cframe.Position })
 		end
+		if once(at, "small", since, 0.3) then
+			for index, bear in at.data.ring do
+				at.data.ring[index] = place:Swap(bear, "jelly/gummy_glad")
+			end
+		end
 		-- When the flyer is through they throw their arms up and tumble away, still smiling.
 		local free = math.max(0, since - 0.15)
 		for index, bear in at.data.ring do
@@ -61,6 +66,8 @@ local bears = {
 				at.cframe
 					* CFrame.Angles(0, 0, a)
 					* CFrame.new(0, out, wave - 18 * free * math.sin(index * 2.4))
+					-- Heads inwards, and a little forward: they want to see who comes.
+					* CFrame.Angles(0.35, 0, math.pi)
 					* CFrame.Angles(free * (1.5 + index % 3), 0, free * math.sin(index * 5))
 			)
 		end
@@ -103,7 +110,7 @@ local whale = {
 		at.data.body = place:Put("jelly/whale", start, { shadow = false })
 		at.data.lid = place:Put("jelly/whale_lid", start, { shadow = false })
 		at.data.heart = place:Put("jelly/whale_heart", start, { shadow = false })
-		at.data.guest = place:Put("jelly/octo", start, { shadow = false, scale = 0.9 })
+		at.data.guest = place:Put("jelly/octo", start, { shadow = false, scale = 0.2 })
 		at.data.fins = {}
 		for side = 1, 2 do
 			at.data.fins[side] = place:Put("jelly/whale_fin", start, { shadow = false })

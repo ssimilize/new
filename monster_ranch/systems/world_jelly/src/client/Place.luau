@@ -1,156 +1,110 @@
 --[[
 	Jelly Lagoon, the second world. What a pack is: core/client/World/README.md, how to make one: systems/world_toon/README.md.
 
-	The tower is six moulds turned over one on another, each with something in it that should not be there: a grand piano
-	that plays when somebody comes near, a sleeping goldfish, a cow in a swimming ring. Around it islands of goo and cake,
-	bubbles with rooms in them, jellyfish; far out young whales go round. Everything wobbles on the beat.
+	Everything here is jelly, all of it is alive, and in every belly sits something that should not be there. The tower is four
+	heads one on another, each on a mould one can look into: a frog that has swallowed a grand piano (it plays when somebody comes
+	near), an axolotl with a goldfish, a hippo with somebody's sock, a pufferfish with a duck. The ground is a jellyfish
+	(Medusa.luau). At each height one slice of cake with a bear on it, and far out one bubble with somebody in it; young whales go
+	round. Never more than twelve large things in the picture. Everything wobbles on the beat.
 ]]
 
-local Ceiling = require(script.Parent.Ceiling)
+local Medusa = require(script.Parent.Medusa)
 local Moments = require(script.Parent.Moments)
 
 type Any = any
 
 local TAU = 2 * math.pi
 local C = Color3.fromRGB
-local TIERS = 6
-local TINTS = {
-	C(255, 130, 196),
-	C(110, 240, 226),
-	C(255, 214, 110),
-	C(190, 255, 140),
-	C(190, 160, 255),
-	C(255, 160, 130),
-}
-local INSIDE = {
-	{ "jelly/piano", 1.15, 42 },
-	{ "jelly/fish", 1.35, 50 },
-	{ "jelly/cow", 1.5, 46 },
-	{ "jelly/sock", 1.25, 46 },
-	{ "jelly/bear", 9, 46 },
-	{ "jelly/duck", 1.6, 34 },
+local HAT = 40 -- the tower stands on her head: so high over the floor
+local BEARS = { C(255, 86, 120), C(96, 226, 92), C(255, 190, 60), C(110, 200, 255), C(196, 130, 255) }
+-- Head, colour of its belly, what is in it, how large that is, how high.
+local HERD = {
+	{ "jelly/frog", C(168, 255, 110), "jelly/piano", 1.1, 30 },
+	{ "jelly/axolotl", C(255, 158, 205), "jelly/fish", 1.35, 34 },
+	{ "jelly/hippo", C(130, 180, 255), "jelly/sock", 1.05, 34 },
+	{ "jelly/puffer", C(255, 200, 96), "jelly/duck", 1.35, 26 },
 }
 -- What the piano plays, an eighth each; false = a rest.
 local SONG = { 4, false, 7, 4, 9, 7, false, 4, 2, false, 4, 2, 7, 4, false, false }
 
 local function tower(place: Any)
-	local tall = place.Height / TIERS
-	local size = tall / 107
-	for index = 0, TIERS - 1 do
-		local base = place:At(index / TIERS, 0.02 + index * 0.13, 0)
-		place:Put("jelly/plate", base, { scale = 0.94, shadow = false })
-		-- The shells breathe with the bass, one after another.
-		place:Put(if index % 2 == 0 then "jelly/mould" else "jelly/mould_step", base, {
-			scale = size,
-			colour = TINTS[index + 1],
+	local tall = (place.Height - HAT) / #HERD
+	local size = tall / 122
+	local base = place:At(0, 0, 0)
+	for index, row in HERD do
+		local foot = base * CFrame.new(0, HAT + (index - 1) * tall, 0) * CFrame.Angles(0, index * 2.4, 0)
+		place:Put("jelly/plate", foot, { scale = 0.94 * size, shadow = false })
+		-- Belly and head wobble as one.
+		local phase = index * 0.17
+		place:Put("jelly/mould", foot, {
+			scale = size * 0.98,
+			colour = row[2],
 			shadow = false,
-			live = { breathe = 0.018, period = 2, phase = index * 0.17, far = 700 },
+			live = { breathe = 0.02, period = 2, phase = phase, far = 700 },
 		})
-		local what = INSIDE[index + 1]
-		local cframe = base * CFrame.new(0, what[3] * size, 0)
-		local thing, life = place:Put(what[1], cframe, {
-			scale = what[2],
-			colour = if what[1] == "jelly/bear" then C(255, 90, 120) else nil,
+		local cframe = foot * CFrame.new(0, row[5] * size, 0)
+		local thing, life = place:Put(row[3], cframe, {
+			scale = row[4] * size,
 			shadow = false,
 			live = { bob = 3, sway = 5, period = 8, far = 700 },
 		})
-		if what[1] == "jelly/piano" then
+		if row[3] == "jelly/piano" then
 			place.Data.keys = {}
 			for k = 0, 1 do
 				place.Data.keys[k + 1] = {
-					at = cframe * CFrame.new((3.5 * k - 0.4) * what[2], 0, 17 * what[2]),
-					thing = place:Put("jelly/keys", cframe, { scale = what[2], shadow = false }),
+					at = cframe * CFrame.new((3.5 * k - 0.4) * row[4] * size, 0, 17 * row[4] * size),
+					thing = place:Put("jelly/keys", cframe, { scale = row[4] * size, shadow = false }),
 				}
 			end
 			life:Stop() -- its keys must stay where its keyboard is
 			thing:PivotTo(cframe)
 			place.Data.piano = cframe.Position
-		else
-			place:Watch(thing, {
-				life = life,
-				near = 330,
-				turn = 1.6,
-				tilt = 0.3,
-				hop = 6,
-				seen = function(on)
-					if what[1] == "jelly/bear" then
-						place:Swap(thing, if on then "jelly/bear_glad" else "jelly/bear")
-					end
-				end,
-			})
 		end
-		-- Somebody sticks to the glass and watches.
-		for k = 0, 1 do
-			local angle = index * 0.31 + k * 0.45
-			local stuck = place:At((index + 0.34 + 0.3 * k) / TIERS, angle, 52.5 - 7 * k)
-				* CFrame.Angles(-0.12, 0, k * 0.5)
-			place:Put("jelly/starfish", stuck, {
-				scale = 1.3,
-				shadow = false,
-				live = { sway = 9, period = 4, far = 420 },
-			})
-		end
+		local head, hers = place:Put(row[1], foot * CFrame.new(0, 90 * size, 0), {
+			scale = size * 1.02,
+			shadow = false,
+			live = { breathe = 0.026, sway = 2, period = 2, phase = phase, far = 900 },
+		})
+		place:Watch(head, { life = hers, near = 480, turn = 3, hop = 7 })
 	end
 end
 
-local ROOMS = { "jelly/room_bed", "jelly/room_bath", "jelly/room_tea" }
-
-local function bubble(place: Any, cframe: CFrame, size: number, index: number, near: number)
-	local live = { bob = 4, drift = 3, period = 12, phase = index * 0.37, far = 700 }
-	place:Put("jelly/bubble", cframe, { scale = size, shadow = false, live = live })
-	local thing, life = place:Put(
-		ROOMS[index % 3 + 1],
-		cframe * CFrame.new(0, -8 * size, 0),
-		{ scale = size, shadow = false, live = live }
-	)
-	place:Watch(thing, { life = life, near = near, turn = 2 })
-end
-
-local PLANTS = { "jelly/tree", "jelly/lolly", "jelly/cane" }
-
+-- One island for each two hundred studs, on the side the one below it is not.
 local function near(place: Any)
 	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 43))
+	local count = place:Few(math.floor(place.Height / 200))
 	for index = 1, count do
-		local share = 0.12 + (index - 0.5) / count * 0.82
-		local angle = index * 0.382 + 0.1
-		if index % 3 == 0 then
-			bubble(place, place:At(share, angle, rng:Float(110, 158)), rng:Float(0.8, 1.15), index // 3, 240)
-			continue
-		end
-		local size = rng:Float(0.8, 1.35)
-		local radius = rng:Float(98, 182 - 19 * size)
-		local cframe = place:At(share, angle, radius) * CFrame.Angles(0, rng:Float(0, 6), 0)
-		place:Put(if index % 2 == 0 then "jelly/isle_cake" else "jelly/isle_drip", cframe, {
-			scale = size,
-			shadow = false,
-			live = { breathe = 0.02, period = 2, far = 420 },
-		})
-		place:Put(PLANTS[index % 3 + 1], cframe * CFrame.new(-6 * size, 1.6 * size, -4 * size), {
-			scale = size * rng:Float(0.8, 1.1),
-			live = { sway = 6, period = 2, far = 420 },
-		})
-		if index % 2 == 0 then
-			local thing, life = place:Put("jelly/crab", cframe * CFrame.new(3 * size, 5.6 * size, 7 * size), {
-				scale = 1.1,
-				live = { hop = 1.4, period = 1, far = 360 },
+		local size = rng:Float(1.25, 1.55)
+		local share = 0.1 + (index - 0.5) / count * 0.8
+		local cframe = place:At(share, index * 0.382 + 0.2, rng:Float(120, 178 - 20 * size))
+		local live = { breathe = 0.02, period = 2, phase = index * 0.3, far = 420 }
+		place:Put("jelly/isle_cake", cframe, { scale = size, shadow = false, live = live })
+		local side = index % 2 * 2 - 1
+		place:Put(
+			if index % 2 == 0 then "jelly/lolly" else "jelly/cane",
+			cframe * CFrame.new(-8 * side * size, 2.4 * size, -4 * size),
+			{ scale = size * 1.5, live = { sway = 6, period = 2, phase = index * 0.3, far = 500 } }
+		)
+		local thing, life =
+			place:Put("jelly/gummy", cframe * CFrame.new(5 * side * size, 14.4 * size, 5 * size), {
+				scale = 0.42 * size,
+				colour = BEARS[index % #BEARS + 1],
+				live = { hop = 1.4, period = 1, far = 420 },
 			})
-			place:Watch(thing, { life = life, near = 160, turn = 8 })
-		else
-			for k = -1, 1, 2 do
-				local thing, life = place:Put(
-					"jelly/worm",
-					cframe * CFrame.new(k * 9 * size, -5 * size, 6 * size),
-					{ scale = 1.2 + 0.2 * k, live = { swing = 16, period = 4, far = 360 } }
-				)
-				place:Watch(thing, { life = life, near = 160 })
-			end
-		end
+		place:Watch(thing, {
+			life = life,
+			near = 200,
+			turn = 4,
+			hop = 5,
+			seen = function(on)
+				place:Swap(thing, if on then "jelly/gummy_glad" else "jelly/gummy")
+			end,
+		})
 	end
-	for index = 1, place:Few(8) do
-		local cframe = place:At(0.1 + index * 0.1, index * 0.618, if index % 2 == 0 then 150 else 100)
+	for index = 1, place:Few(4) do
+		local cframe = place:At(0.06 + index * 0.2, index * 0.618 + 0.45, if index % 2 == 0 then 152 else 104)
 		local live = { bob = 9, period = 4, phase = index * 0.3, far = 600 }
-		local size = 1.1 + 0.5 * (index % 3)
+		local size = 1.5 + 0.5 * (index % 3)
 		place:Put("jelly/medusa", cframe, { scale = size, shadow = false, live = live })
 		place:Put("jelly/arms", cframe, {
 			scale = size,
@@ -160,59 +114,51 @@ local function near(place: Any)
 	end
 end
 
+-- Large and far: a bubble with somebody in it. One bathes, one is a whale that has not found out yet.
 local function far(place: Any)
 	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 32))
+	local count = place:Few(math.floor(place.Height / 200))
 	for index = 1, count do
-		local share = 0.07 + (index - 0.5) / count * 0.9
-		local angle = index * 0.382 + 0.3
-		local kind = index % 4
-		if kind == 0 then
-			bubble(place, place:At(share, angle, 366), rng:Float(1.8, 2.3), index // 4, 330)
-			continue
-		end
-		local size = if kind == 1 then rng:Float(1.1, 1.5) else rng:Float(1.8, 2.5)
-		local cframe = place:At(share, angle, (if kind == 1 then 366 else 320 + 18 * size) + rng:Float(0, 50))
-		place:Put(
-			if kind == 1 then "jelly/isle_syrup" elseif kind == 2 then "jelly/isle_drip" else "jelly/isle_cake",
-			cframe,
-			{ scale = size, shadow = false, live = { bob = 2, breathe = 0.02, period = 2, far = 900 } }
+		local size = rng:Float(2.7, 3.3)
+		local cframe = place:At(
+			0.05 + (index - 0.5) / count * 0.88,
+			index * 0.382 + 0.05,
+			330 + 22 * size + rng:Float(0, 30)
 		)
-		if kind ~= 1 then
-			place:Put(PLANTS[index % 3 + 1], cframe * CFrame.new(3 * size, 1.4 * size, 0), {
-				scale = size * 1.1,
-				shadow = false,
-				live = { sway = 5, period = 2, far = 600 },
-			})
-		end
-		if kind == 3 then
-			local thing, life = place:Put("jelly/octo", cframe * CFrame.new(-6 * size, 5 * size, 4 * size), {
-				scale = size * 0.7,
-				shadow = false,
-				live = { breathe = 0.04, period = 2, far = 600 },
-			})
-			place:Watch(thing, { life = life, near = 300, hop = 6 })
+		local live = { bob = 5, drift = 3, period = 12, phase = index * 0.37, far = 1000 }
+		place:Put("jelly/bubble", cframe, { scale = size, shadow = false, live = live })
+		if index % 2 == 1 then
+			-- Bather and bath turn as one: only the bubble stays.
+			place:Put(
+				"jelly/tub",
+				cframe * CFrame.new(0, -12 * size, 0),
+				{ scale = size, shadow = false, live = live }
+			)
+			local thing, life =
+				place:Put("jelly/gummy_glad", cframe * CFrame.new(0, 0.6 * size, -0.4 * size), {
+					scale = 0.36 * size,
+					colour = BEARS[index % #BEARS + 1],
+					shadow = false,
+					live = live,
+				})
+			place:Watch(thing, { life = life, near = 460, turn = 2, hop = 2 })
+		else
+			local thing, life =
+				place:Put("jelly/calf", cframe, { scale = 0.44 * size, shadow = false, live = live })
+			place:Watch(thing, { life = life, near = 460, turn = 2, tilt = 0.4 })
 		end
 	end
-	-- Young whales on their round, one behind another.
-	place.Data.calves = {}
-	for index = 1, place:Few(5) do
-		place.Data.calves[index] = place:Put("jelly/calf", place:At(0.2 * index, 0, 330), {
-			scale = 1 + 0.35 * (index % 3),
-			shadow = false,
-		})
-	end
+	-- A young whale on its round.
+	place.Data.calf = place:Put("jelly/calf", place:At(0.38, 0, 330), { scale = 1.35, shadow = false })
 end
 
 return {
 	Id = "jelly",
 
-	Floor = Ceiling.Build,
-	Ceiling = Ceiling.Build,
-	Gate = Ceiling.Gate,
-	Burst = Ceiling.Burst,
-	Lid = true,
-	FloorStep = Ceiling.Step,
+	Floor = Medusa.Build,
+	Gate = Medusa.Gate,
+	Burst = Medusa.Burst,
+	FloorStep = Medusa.Step,
 
 	Build = function(place: Any)
 		tower(place)
@@ -222,21 +168,15 @@ return {
 
 	Step = function(place: Any, beat: number)
 		local data = place.Data
-		for index, calf in data.calves or {} do
-			local a = -beat * 0.024 + index * 1.7
-			local radius = 352 + 26 * (index % 2)
-			local at = place:At(
-				0.1 + 0.18 * index,
-				a / TAU,
-				radius,
-				12 * math.sin(beat * math.pi / 4 + index)
-			).Position
-			-- They look where they swim.
-			calf:PivotTo(
+		if data.calf then
+			local a = 1.7 - beat * 0.024
+			local at = place:At(0.27, a / TAU, 378, 12 * math.sin(beat * math.pi / 4 + 1)).Position
+			-- It looks where it swims.
+			data.calf:PivotTo(
 				CFrame.new(at)
 					* CFrame.Angles(0, -a + math.pi, 0)
 					* CFrame.Angles(
-						-0.2 * math.cos(beat * math.pi / 4 + index),
+						-0.2 * math.cos(beat * math.pi / 4 + 1),
 						0,
 						0.12 * math.sin(beat * math.pi / 2)
 					)
@@ -263,24 +203,22 @@ return {
 		end
 	end,
 
-	-- From far away: the tower, two islands, the pools of the floor. At most 12 parts, both together.
+	-- From far away: the jellyfish and her light; two heads and a bubble. At most 12 parts, both together.
 	Outline = function(place: Any, kind: string)
+		local over = CFrame.Angles(-math.pi / 2, 0, 0)
 		if kind == "floor" then
-			for index = 0, 3 do
-				place:Put("jelly/ceil", place:At(0, index / 4, 215), { scale = 1.7, shadow = false })
+			for _, name in { "jelly/bell", "jelly/bell_light" } do
+				place:Put(name, place:At(0, 0, 0, -40) * over, { scale = 2.6, shadow = false })
 			end
-		else
-			for index = 0, 2 do
-				place:Put("jelly/plate", place:At((index + 0.4) / 3, 0, 0), { scale = 1, shadow = false })
-			end
-			for index = 0, 3 do
-				place:Put(
-					if index % 2 == 0 then "jelly/isle_drip" else "jelly/isle_cake",
-					place:At(0.2 + index * 0.2, index * 0.382, 250),
-					{ scale = 2.6, shadow = false }
-				)
-			end
+			return
 		end
+		local tall = (place.Height - HAT) / #HERD
+		for index = 1, #HERD, 2 do
+			local at = place:At(0, index * 0.3, 0, HAT + (index - 0.3) * tall)
+			place:Put(HERD[index][1], at, { scale = 1.5, shadow = false })
+		end
+		place:Put("jelly/plate", place:At(0.52, 0, 0), { scale = 1, shadow = false })
+		place:Put("jelly/isle_cake", place:At(0.3, 0.38, 200), { scale = 2.2, shadow = false })
 	end,
 
 	-- For the Tower screen: the lowest 300 studs, seen from +x.
@@ -289,18 +227,17 @@ return {
 		for index, row in
 			{
 				{ "jelly/plate", 0, 0, 0, 0.94 },
-				{ "jelly/mould", 0, 0, 0, 1, TINTS[1] },
-				{ "jelly/piano", 0, 40, 6, 1.05 },
-				{ "jelly/plate", 0, 107, 0, 0.94 },
-				{ "jelly/mould_step", 0, 107, 0, 1, TINTS[2] },
-				{ "jelly/fish", 0, 158, 0, 1.3 },
-				{ "jelly/plate", 0, 214, 0, 0.94 },
-				{ "jelly/mould", 0, 214, 0, 1, TINTS[3] },
-				{ "jelly/bear", 0, 262, 0, 9, C(255, 90, 120) },
+				{ "jelly/mould", 0, 0, 0, 0.98, HERD[1][2] },
+				{ "jelly/piano", 0, 30, 0, 1.1 },
+				{ "jelly/frog", 0, 90, 0, 1.02 },
+				{ "jelly/plate", 0, 122, 0, 0.94 },
+				{ "jelly/mould", 0, 122, 0, 0.98, HERD[2][2] },
+				{ "jelly/fish", 0, 156, 0, 1.35 },
+				{ "jelly/axolotl", 0, 212, 0, 1.02 },
 				{ "jelly/medusa", -92, 190, 40, 2.6 },
 				{ "jelly/arms", -92, 190, 40, 2.6 },
 				{ "jelly/isle_cake", 104, 82, 0, 1.4 },
-				{ "jelly/bear_glad", 104, 110, 10, 6, C(120, 230, 90) },
+				{ "jelly/gummy_glad", 104, 104, 10, 0.6, BEARS[2] },
 			}
 		do
 			local turn = if index % 2 == 0 then 0.3 else -0.2

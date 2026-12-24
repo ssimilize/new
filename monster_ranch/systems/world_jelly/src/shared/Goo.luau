@@ -72,6 +72,51 @@ function Goo.eye(Shape: Any, size: number, white: boolean?, round: number?): Any
 	return out:Minor()
 end
 
+-- An eye that is a ball: white, a large iris, a pupil, two lights; for whoever is small but has to be alive. About 90 triangles.
+function Goo.ball(Shape: Any, size: number, iris: number): Any
+	local out = Shape.new()
+	local function high(x: number, y: number): number
+		return size * 0.3 * math.sqrt(math.max(0, 1 - (x / (size * 0.5)) ^ 2 - (y / (size * 0.56)) ^ 2))
+	end
+	local function spot(x: number, y: number, rx: number, ry: number, colour: number, up: number, n: number)
+		local tint = Shape.Colour.of(colour)
+		local middle = out:Vertex(x, y, high(x, y) + size * up * 1.2)
+		for i = 1, n do
+			local a = i / n * 2 * math.pi
+			local px, py = x + math.cos(a) * rx, y + math.sin(a) * ry
+			out:Vertex(px, py, high(px, py) + size * up)
+		end
+		for i = 1, n do
+			out:Triangle(middle, middle + i, middle + i % n + 1, tint, -1, 0)
+		end
+	end
+	local rim = Shape.Colour.of(Goo.INK)
+	local n = 12
+	local first = out:Vertex(0, 0, high(0, 0))
+	for _, r in { 0.7, 1, 1.12 } do
+		for i = 1, n do
+			local a = i / n * 2 * math.pi
+			local x, y = math.cos(a) * size * 0.5 * r, math.sin(a) * size * 0.56 * r
+			out:Vertex(x, y, if r > 1 then -size * 0.16 else high(x, y))
+		end
+	end
+	for i = 1, n do
+		local k = i % n + 1
+		out:Triangle(first, first + i, first + k, 0xFFFFFF, -1, 0)
+		for ring = 0, 1 do
+			local at = first + ring * n
+			local tint = if ring == 0 then 0xFFFFFF else rim
+			out:Triangle(at + i, at + n + i, at + n + k, tint, -1, 0)
+			out:Triangle(at + i, at + n + k, at + k, tint, -1, 0)
+		end
+	end
+	spot(0, -size * 0.02, size * 0.4, size * 0.45, iris, 0.02, 12)
+	spot(0, 0, size * 0.29, size * 0.34, Goo.INK, 0.04, 10)
+	spot(-size * 0.12, size * 0.17, size * 0.11, size * 0.12, 0xFFFFFF, 0.06, 6)
+	spot(size * 0.13, -size * 0.15, size * 0.06, size * 0.06, 0xFFFFFF, 0.06, 5)
+	return out:Calm(0.6):Minor()
+end
+
 -- Half a disc, flat side up, with a tongue.
 function Goo.mouth(Shape: Any, width: number, tall: number): Any
 	local out = Shape.new()

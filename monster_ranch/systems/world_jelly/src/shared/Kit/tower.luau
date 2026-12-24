@@ -1,50 +1,38 @@
--- The tower of Jelly Lagoon: moulds turned over one on another, each with something in it that should not be there.
+-- The tower of Jelly Lagoon: four heads, and each sits on a mould one can look into: there is what it has swallowed.
+local Critter = require(script.Parent.Parent.Critter)
 local Goo = require(script.Parent.Parent.Goo)
 
--- 100 tall, foot at 0, ribs all around.
-local function mould(Shape, profile: any, ribs: number, deep: number, colour: any): any
-	return Shape.lathe(profile, {
-		sides = ribs * 3,
-		colour = colour,
-		soft = 180,
-		wave = function(a, t)
-			return 1 + deep * math.sin(a * ribs) * math.sin(math.min(1, t * 1.35) * math.pi)
+local function head(kind: string)
+	return {
+		landmark = true,
+		make = function(make)
+			return Critter.make(make, kind)
 		end,
-	})
+	}
 end
 
 return {
-	-- One like a crown, 100 tall, 108 across.
+	["jelly/frog"] = head("frog"),
+	["jelly/axolotl"] = head("axolotl"),
+	["jelly/hippo"] = head("hippo"),
+	["jelly/puffer"] = head("puffer"),
+
+	-- The belly: a mould with nine ribs, 70 tall, foot at 0, 108 across. White: the colour is a tint.
 	["jelly/mould"] = {
 		landmark = true,
 		make = function(make)
-			local shape = mould(
-				make.Shape,
-				{ { 0, 0 }, { 44, 0 }, { 52, 5 }, { 50, 34 }, { 45, 70 }, { 40, 90 }, { 31, 98 }, { 0, 96 } },
-				9,
-				0.055,
-				0xFFFFFF
+			local shape = make.Shape.lathe(
+				{ { 0, 0 }, { 44, 0 }, { 53, 5 }, { 51, 26 }, { 46, 50 }, { 38, 66 }, { 26, 70 }, { 0, 68 } },
+				{
+					sides = 18, -- two for each rib: one on it, one between
+					colour = 0xFFFFFF,
+					soft = 180,
+					wave = function(a, t)
+						return 1 + 0.055 * math.cos(a * 9) * math.sin(math.min(1, t * 1.35) * math.pi)
+					end,
+				}
 			)
-			return Goo.clear(make, shape, nil, { unit = 60, clear = 0.5, gloss = 5, wobble = 0.006 })
-		end,
-	},
-	-- One in three steps, like a wedding cake.
-	["jelly/mould_step"] = {
-		landmark = true,
-		make = function(make)
-			local shape = mould(make.Shape, {
-				{ 0, 0 },
-				{ 46, 0 },
-				{ 53, 5 },
-				{ 52, 32 },
-				{ 47, 38 },
-				{ 46, 64 },
-				{ 41, 70 },
-				{ 39, 92 },
-				{ 32, 98 },
-				{ 0, 97 },
-			}, 7, 0.07, 0xFFFFFF)
-			return Goo.clear(make, shape, nil, { unit = 60, clear = 0.5, gloss = 5, wobble = 0.006 })
+			return Goo.clear(make, shape, nil, { unit = 60, clear = 0.42, gloss = 5, wobble = 0.006 })
 		end,
 	},
 	-- What they stand on: a biscuit with a ruff of cream that runs over. 124 across, its top at 0.
@@ -53,7 +41,8 @@ return {
 		make = function(make)
 			local Shape = make.Shape
 			local plate = Shape.lathe({ { 0, 0 }, { 52, 0 }, { 58, -3 }, { 55, -7 }, { 0, -7 } }, {
-				sides = 20,
+				sides = 18,
+				smooth = 1,
 				colour = 0xF2B36B,
 				wave = function(a)
 					return 1 + 0.025 * math.sin(a * 10)
@@ -61,16 +50,17 @@ return {
 			})
 			Goo.around(10, function(a, i)
 				plate:Add(
-					Shape.ball(Vector3.new(19, 12, 13), 2)
+					Shape.ball(Vector3.new(22, 13, 16), 1)
 						:Paint(if i % 2 == 0 then Goo.CREAM else 0xFFC4DE)
+						:Soft(180)
 						:Turn(0, 90 - math.deg(a), 0),
 					math.cos(a) * 52,
 					0,
 					math.sin(a) * 52
 				)
-				if i % 2 == 0 then
+				if i % 3 == 0 then
 					plate:Add(
-						Goo.drip(Shape, 2.6, 13 + 5 * (i % 3), Goo.CREAM, 6):Minor(),
+						Goo.drip(Shape, 2.6, 13 + 5 * (i % 3), Goo.CREAM, 4):Minor(),
 						math.cos(a) * 52,
 						-4,
 						math.sin(a) * 52
@@ -120,7 +110,7 @@ return {
 		return Goo.glaze(make, fish, solid, { unit = 26, glow = 0xFFE27A })
 	end,
 
-	-- Somebody's sock, 46 tall, striped, with a hole at the toe.
+	-- Somebody's sock, 46 tall, with the toe still in it.
 	["jelly/sock"] = function(make)
 		local Shape = make.Shape
 		local sock = Shape.tube(
@@ -181,7 +171,9 @@ return {
 			6,
 			0
 		)
-		body:Add(Shape.tube({ { 10, 5, -6 }, { 7, 25, -6 } }, 0.7, { sides = 4, colour = INSIDE }))
+		body:Add(
+			Shape.tube({ { 10, 5, -6 }, { 7, 25, -6 } }, 0.7, { sides = 4, smooth = 1, colour = INSIDE })
+		)
 		for _, leg in { { -20, 9 }, { 20, 9 }, { -10, -20 } } do
 			body:Add(
 				Shape.lathe(
@@ -216,69 +208,7 @@ return {
 		return { make.Craft.piece(keys:Shade(), "SmoothPlastic") }
 	end,
 
-	-- A cow in a swimming ring, 40 long. Nobody has asked her.
-	["jelly/cow"] = function(make)
-		local Shape = make.Shape
-		local cow = Shape.ball(Vector3.new(21, 19, 29), 3, 2.4):Paint(0xFFFFFF)
-		cow:Split(function(x, y, z)
-			return math.noise(x * 0.09 + 4, y * 0.09, z * 0.09 + 2) - 0.09
-		end, 0x6B4A8E)
-		local head = Shape.ball(Vector3.new(14, 14, 13), 3, 2.3):Paint(0xFFFFFF)
-		local solid = Shape.new()
-		local snout = Shape.ball(Vector3.new(13, 7.6, 7), 2):Paint(0xFFB3C9)
-		for _, side in { -1, 1 } do
-			Goo.on(head, Goo.eye(Shape, 3, true), side * 3.4, 2.4, solid, 0.4)
-			head:Add(
-				Shape.ball(Vector3.new(7, 2.4, 3.6), 2):Paint(0x6B4A8E):Turn(0, 0, side * -16),
-				side * 9,
-				4.4,
-				-1
-			)
-			head:Add(
-				Shape.tube(
-					{ { side * 3.4, 6, 0 }, { side * 5.4, 9, 0 }, { side * 4.4, 11.6, 0 } },
-					{ 1.3, 1, 0.4 },
-					{ sides = 5, colour = 0xFFE9A8 }
-				)
-			)
-			solid:Add(Goo.disc(Shape, 1.6, 2, 0xB34C78, 7):Minor(), side * 2.4, -2.4, 8.7)
-			for _, z in { -9, 9 } do
-				cow:Add(
-					Shape.lathe(
-						{ { 0, 2 }, { 3, 2 }, { 2.7, -8 }, { 0, -8 } },
-						{ sides = 7, colour = 0xFFFFFF, soft = 180 }
-					),
-					side * 6.4,
-					-8,
-					z
-				)
-			end
-		end
-		head:Add(snout, 0, -3, 5)
-		cow:Add(head, 0, 9, 18)
-		solid:Move(0, 9, 18)
-		local swim = Shape.tube(
-			Goo.arc(14, function()
-				return 14
-			end),
-			5,
-			{ closed = true, sides = 7, colour = Goo.RED }
-		)
-		swim:Split(function(x, y)
-			return math.sin(math.atan2(y, x) * 4)
-		end, 0xFFFFFF)
-		cow:Add(swim:Scale(1, 0.92, 1), 0, -1, 1)
-		cow:Add(
-			Shape.tube(
-				{ { 0, 4, -14 }, { 3, 8, -19 }, { -2, 13, -20 } },
-				{ 1, 0.8, 1.6 },
-				{ sides = 5, smooth = 1, colour = 0x6B4A8E }
-			)
-		)
-		return Goo.glaze(make, cow, solid, { unit = 24, gloss = 2 })
-	end,
-
-	-- A lighthouse keeper's hat? No: a rubber duck with a crown, 30 tall, on top of everything.
+	-- A rubber duck with a hat.
 	["jelly/duck"] = function(make)
 		local Shape = make.Shape
 		local duck = Shape.ball(Vector3.new(24, 17, 30), 3, 2.2):Paint(0xFFD84D)

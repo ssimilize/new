@@ -48,11 +48,11 @@ local cow = {
 		at.data.board = board
 		place:Clear(board.Position, 80)
 		at.data.plate = place:Put("jelly/plate", board, { scale = 0.72, shadow = false })
-		at.data.cow = place:Put("jelly/cow", board, { scale = 1.5, shadow = false })
+		at.data.cow = place:Put("jelly/cow", board, { scale = 1.05, shadow = false })
 		at.data.bears = {}
 		for index = 1, 3 do
-			at.data.bears[index] = place:Put("jelly/bear", board, {
-				scale = 5,
+			at.data.bears[index] = place:Put("jelly/gummy", board, {
+				scale = 0.5,
 				colour = Color3.fromHSV(index / 3, 0.62, 1),
 				shadow = false,
 			})
@@ -74,7 +74,7 @@ local cow = {
 		if once(at, "past", since, -0.2) then
 			place.Stage.Sound:Play("whoosh", { at = at.cframe.Position })
 			for index, bear in d.bears do
-				d.bears[index] = place:Swap(bear, "jelly/bear_glad")
+				d.bears[index] = place:Swap(bear, "jelly/gummy_glad")
 			end
 		end
 		if once(at, "splash", since, 0.6) then
@@ -118,10 +118,10 @@ local TUNE = { 0, 4, 7, 12, 9, 7, 4 }
 local THROWN = {
 	{ "jelly/cherry", 2.6 },
 	{ "jelly/duck", 0.75 },
-	{ "jelly/bear", 4.4 },
+	{ "jelly/gummy", 0.44 },
 	{ "jelly/lolly", 1.5 },
 	{ "jelly/fish", 0.8 },
-	{ "jelly/crab", 1.7 },
+	{ "jelly/medusa", 1.5 },
 	{ "jelly/sock", 0.6 },
 }
 local juggler = {
@@ -129,12 +129,12 @@ local juggler = {
 	at = 0.5,
 	build = function(place: Any, _: Any, at: Any)
 		place:Clear(at.cframe.Position, 96)
-		at.data.octo = place:Put("jelly/octo", at.cframe, { scale = 6.4, shadow = false })
+		at.data.octo = place:Put("jelly/octo", at.cframe, { scale = 1.35, shadow = false })
 		at.data.thrown = {}
 		for index, row in THROWN do
 			at.data.thrown[index] = place:Put(row[1], at.cframe, {
 				scale = row[2],
-				colour = if row[1] == "jelly/bear" then Color3.fromRGB(255, 170, 70) else nil,
+				colour = if row[1] == "jelly/gummy" then Color3.fromRGB(255, 170, 70) else nil,
 				shadow = false,
 			})
 		end
@@ -193,8 +193,8 @@ local swimmers = {
 		at.data.team = {}
 		for index = 1, TEAM do
 			at.data.team[index] = if index == COW
-				then place:Put("jelly/cow", at.cframe, { scale = 1.15, shadow = false })
-				else place:Put("jelly/calf", at.cframe, { scale = 0.72, shadow = false })
+				then place:Put("jelly/cow", at.cframe, { scale = 0.8, shadow = false })
+				else place:Put("jelly/calf", at.cframe, { scale = 0.6, shadow = false })
 		end
 	end,
 	step = function(place: Any, at: Any, since: number, beat: number)

@@ -1,4 +1,4 @@
--- The climb through Jelly Lagoon and its ceiling. python tools/shot.py world_jelly/climb --strip 4 --size 1136x640
+-- The climb through Jelly Lagoon. python tools/shot.py world_jelly/climb --strip 4 --size 1136x640
 -- The real client of worlds flies here, without the flight: way, camera and flyer are made below.
 local function start(s, slot: number)
 	local out

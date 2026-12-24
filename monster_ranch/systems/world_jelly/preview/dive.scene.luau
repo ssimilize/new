@@ -1,4 +1,4 @@
--- The dive home through the ceiling and Jelly Lagoon. python tools/shot.py world_jelly/dive --strip 4 --size 1136x640
+-- The dive home through Jelly Lagoon. python tools/shot.py world_jelly/dive --strip 4 --size 1136x640
 -- The real client of worlds flies here, without the flight: way, camera and flyer are made below.
 local function start(s, slot: number)
 	local out

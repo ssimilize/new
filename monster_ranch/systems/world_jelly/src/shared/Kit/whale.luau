@@ -18,7 +18,7 @@ local function rib(lit: boolean)
 			function(t)
 				return 1.9 + 0.8 * math.abs(math.sin(t * 6 * math.pi))
 			end,
-			{ closed = true, sides = 5, colour = bone }
+			{ closed = true, sides = 5, smooth = 1, colour = bone, soft = 180 }
 		)
 		-- Two strings on each side: it is a harp.
 		for _, side in { -1, 1 } do
@@ -28,7 +28,7 @@ local function rib(lit: boolean)
 					Shape.tube(
 						{ { side * x, -high, 0 }, { side * x, high, 0 } },
 						0.55 - 0.1 * k,
-						{ sides = 4, colour = if lit then 0xFFFFFF else Goo.GOLD }
+						{ sides = 4, smooth = 1, colour = if lit then 0xFFFFFF else Goo.GOLD }
 					)
 				)
 			end
@@ -50,7 +50,7 @@ return {
 			local Shape = make.Shape
 			local skin = Shape.lathe(
 				{ { 53, 100 }, { 62, 90 }, { 67, 52 }, { 65, 0 }, { 55, -50 }, { 42, -86 }, { 36, -97 } },
-				{ sides = 28, smooth = 2, colour = SKIN, soft = 180, open = true }
+				{ sides = 22, smooth = 1, colour = SKIN, soft = 180, open = true }
 			):Turn(90, 0, 0)
 			skin:Split(function(_, y, z)
 				return -14 - y + 0.12 * z
@@ -61,7 +61,7 @@ return {
 			local all = Goo.glaze(make, skin, nil, { unit = 90, glow = 0x7CF5FF, gloss = 5, wobble = 0.004 })
 			local inside = Shape.lathe(
 				{ { 35, -97 }, { 40, -86 }, { 52, -50 }, { 59, 0 }, { 59, 52 }, { 54, 90 }, { 53, 100 } },
-				{ sides = 24, colour = GOLD, soft = 180, open = true }
+				{ sides = 20, smooth = 1, colour = GOLD, soft = 180, open = true }
 			):Turn(90, 0, 0)
 			-- Folds of light, and darker towards the mouth like a throat.
 			inside:Paint(function(x, y, z)
@@ -81,13 +81,13 @@ return {
 						return 55
 					end),
 					5,
-					{ closed = true, sides = 7, colour = 0xFF7FA8 }
+					{ closed = true, sides = 7, smooth = 1, colour = 0xFF7FA8, soft = 180 }
 				),
 				0,
 				0,
 				98
 			)
-			face:Add(Shape.ball(Vector3.new(52, 13, 96), 3):Paint(0xFF4F7E), 0, -50, 62)
+			face:Add(Shape.ball(Vector3.new(52, 13, 96), 2):Paint(0xFF4F7E):Soft(180), 0, -50, 62)
 			for i = -5, 5 do
 				local a = math.rad(90 + i * 12)
 				face:Add(
@@ -100,15 +100,30 @@ return {
 					95
 				)
 			end
-			-- Eyes like two balloons on its head.
+			-- Eyes under brows of her own skin, wide apart, and cheeks.
+			local Faces = make.Craft.Faces
 			for _, side in { -1, 1 } do
-				face:Add(Shape.ball(32, 3):Paint(0xFFFFFF), side * 27, 64, 72)
-				face:Add(Goo.eye(Shape, 17):Turn(-6, side * 8, 0), side * 28.6, 63, 88.6)
+				local brow = Shape.ball(Vector3.new(46, 44, 40), 2):Paint(SKIN):Soft(180)
+				face:Add(brow, side * 31, 62, 68)
 				face:Add(
-					Goo.disc(Shape, 17, 10, Goo.CHEEK, 10):Turn(0, side * 34, 0):Minor(),
-					side * 58,
-					24,
-					92
+					Faces.eye(33, {
+						side = side,
+						iris = 0x7A2FB0,
+						pupil = 0.68,
+						ring = 0.43,
+						lid = 0.12,
+						skin = 0x57DCEC,
+						sides = 14,
+					}):Turn(-4, side * 7, 0),
+					side * 32,
+					63,
+					85
+				)
+				face:Add(
+					Shape.ball(Vector3.new(20, 13, 8), 2):Paint(Goo.CHEEK):Soft(180):Turn(0, side * 30, 0),
+					side * 60,
+					20,
+					90
 				)
 			end
 			all[1].shape:Add(face)
@@ -129,7 +144,7 @@ return {
 			end, BELLY)
 			for _, side in { -1, 1 } do
 				lid:Add(
-					Shape.ball(Vector3.new(62, 9, 32), 3):Paint(SKIN):Turn(0, side * 28, side * 10),
+					Shape.ball(Vector3.new(62, 9, 32), 2):Paint(SKIN):Soft(180):Turn(0, side * 28, side * 10),
 					side * 27,
 					8,
 					-90

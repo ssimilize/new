@@ -75,7 +75,7 @@ return function(t)
 				end
 			end
 			print(string.format("Jelly Lagoon in full: %d parts, everything that stands: %d", full, all))
-			expect(full > 150).toBe(true)
+			expect(full > 60).toBe(true)
 			expect(full <= 320).toBe(true)
 			-- Coming home from far above.
 			Stack:Show(4.5)
@@ -100,7 +100,7 @@ return function(t)
 			local function awake(): number
 				local count = 0
 				for _, record in Stack._rows[2].layers.body.things do
-					if record.instance and record.instance.Name == "jelly/bear_glad" then
+					if record.instance and record.instance.Name == "jelly/gummy_glad" then
 						count += 1
 					end
 				end
@@ -110,7 +110,12 @@ return function(t)
 			Stack:Show(1.1)
 			run(c, 240)
 			local before = awake()
-			camera.CFrame = t.Roblox.CFrame.new(120, 1220, 0)
+			for _, record in Stack._rows[2].layers.body.things do
+				if record.instance and record.instance.Name == "jelly/gummy" then
+					camera.CFrame = record.instance:GetPivot() * t.Roblox.CFrame.new(0, 0, 60)
+					break
+				end
+			end
 			run(c, 30)
 			expect(awake() > before).toBe(true)
 			camera.CFrame = t.Roblox.CFrame.new(2000, 0, 0)
@@ -119,27 +124,30 @@ return function(t)
 			expect(#c:Problems()).toBe(0)
 		end)
 
-		it("breaks open where the flyer goes through, wobbles, and comes to rest", function()
+		it("bursts the bubble she blows, shuts her eyes, and blows the next one", function()
 			local c, Stack = client()
 			Stack:Show(1.1)
 			run(c, 240)
-			local at = t.Roblox.CFrame.new(262, 800, 0)
-			local function holes(): number
-				local count = 0
+			local function where(name: string): any
 				for _, record in Stack._rows[2].layers.floor.things do
-					if record.instance and record.instance.Name == "jelly/ceil_hole" then
-						count += 1
+					if record.instance and record.instance.Name == name then
+						return record.instance:GetPivot().Position
 					end
 				end
-				return count
+				return nil
 			end
-			expect(holes()).toBe(0)
-			Stack:Burst(2, at, true)
+			local floor = Stack._rows[2].place.Floor
+			c.world.workspace.CurrentCamera.CFrame = t.Roblox.CFrame.new(240, floor - 60, 0)
 			run(c, 30)
-			expect(holes()).toBe(1)
-			expect(Stack._rows[2].place.Data.blow ~= nil).toBe(true)
-			run(c, 260)
-			expect(Stack._rows[2].place.Data.blow).toBe(nil)
+			local gum = where("jelly/gum")
+			expect(math.abs(gum.Y - floor) < 40).toBe(true)
+			Stack:Burst(2, t.Roblox.CFrame.new(gum), true)
+			run(c, 20)
+			expect(where("jelly/gum").Y < floor - 1000).toBe(true) -- out of the way
+			expect(math.abs(where("jelly/bell_lids").Y - floor) < 60).toBe(true) -- eyes shut
+			run(c, 240)
+			expect(math.abs(where("jelly/gum").Y - floor) < 40).toBe(true)
+			expect(Stack._rows[2].place.Data.medusa.since).toBe(nil)
 			expect(table.concat(c:Problems(), "; ")).toBe("")
 		end)
 	end)
