@@ -47,6 +47,30 @@ return function(t)
 			expect(#c:Problems()).toBe(0)
 		end)
 
+		it("X on a pad casts and touches nothing beside her, and touches again while she rests", function()
+			local h, p, c, Powers = game()
+			beside(h, p, c)
+			c:Advance(0.5)
+			local touched = 0
+			local stop = c.kernel.Core.UI.Touch({
+				At = function()
+					return c.kernel:Get("Mount"):Place().Position
+				end,
+				Do = function()
+					touched += 1
+				end,
+			})
+			c:Advance(0.3)
+			c:Press("ButtonX")
+			c:Advance(0.3)
+			expect({ Powers._play:Count(), touched }).toEqual({ 1, 0 })
+			c:Press("ButtonX")
+			c:Advance(0.3)
+			expect({ Powers._play:Count(), touched }).toEqual({ 1, 1 })
+			stop()
+			expect(#c:Problems()).toBe(0)
+		end)
+
 		it("lends its button and keys, and gets them back", function()
 			local _, _, c, Powers = game()
 			local pressed = 0

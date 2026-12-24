@@ -341,6 +341,11 @@ function Powers.Start()
 				remove = nil
 			end
 		end, { name = "Button", hz = 10 })
+		-- While a power is ready X casts it and touches nothing beside her.
+		local Touch = require(ctx.Player.PlayerScripts.Core.UI.Touch) :: any
+		ctx.Bin:Add(Touch.Keep("ButtonX", function(): boolean
+			return (lent ~= nil or hers() ~= nil) and fill() >= 1
+		end))
 		ctx.Bin:Add(UserInputService.InputBegan:Connect(function(input, taken)
 			if not taken and (input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.ButtonX) then
 				press()
