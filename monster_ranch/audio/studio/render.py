@@ -162,6 +162,16 @@ def room_tail(decay, dull, low=300):
     return ir / np.sqrt((ir**2).sum())
 
 
+def held(steps):
+    """A volume stays until the next one is noted: without these points it would slide there, over half a minute at worst."""
+    out = []
+    for at, volume in steps:
+        if out and at - out[-1][0] > 0.03:
+            out.append((at - 0.017, out[-1][1]))
+        out.append((at, volume))
+    return out
+
+
 def mix(score, only=None, wet=True, stems=None):
     """The whole score as one signal (before the limiter). `stems`: a dict that gets each part dry."""
     n = int((score["seconds"] + 2.5) * SR)
@@ -184,8 +194,8 @@ def mix(score, only=None, wet=True, stems=None):
     out = np.zeros(n)
     t = np.arange(n) / SR
     for bus, y in busses.items():
-        steps = [c for c in score["volumes"] if c["bus"] == bus]
-        loud = np.interp(t, [c["t"] for c in steps], [c["volume"] for c in steps]) if steps else BUS[bus]
+        steps = held([(c["t"], c["volume"]) for c in score["volumes"] if c["bus"] == bus])
+        loud = np.interp(t, *zip(*steps)) if steps else BUS[bus]
         out += y * loud
     if wet:
         rooms = score["rooms"] or [{"t": 0, "decay": 1, "wet": -16, "dull": 6000}]
