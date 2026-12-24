@@ -607,6 +607,50 @@ return function(t)
 			expect(ids(sky._done)).toEqual({ "clay", "plush" })
 		end)
 
+		it("makes the sky over her head fine before it sketches the neighbours'", function()
+			local c, Stage, sky = painter()
+			Stage.World("jelly", 0)
+			for _, id in { "clay", "plush", "toon" } do
+				Stage.Sketch(id)
+			end
+			until_(c, function()
+				return sky._done.jelly ~= nil
+			end, 10)
+			expect(ids(sky._drafts)).toEqual({ "jelly" })
+			until_(c, function()
+				return not sky._busy
+			end, 10)
+			expect(ids(sky._drafts)).toEqual({ "clay", "jelly", "plush", "toon" })
+			expect(ids(sky._done)).toEqual({ "jelly" })
+		end)
+
+		it("shows the fine faces before the sun has his, and then the sun too", function()
+			local c, Stage, sky, Sky = painter()
+			local sun, wait = Sky.Sun, c.world.task.wait
+			Sky.Sun = function(look, share, pause)
+				if share >= 0.5 then
+					for _ = 1, 64 do
+						wait(1 / 64)
+						pause()
+					end
+				end
+				return sun(look, math.min(share, 0.1))
+			end
+			Sky.SIDES = { 64, 64, 64 }
+			Stage.World("jelly", 0)
+			until_(c, function()
+				return sky._sharp == true
+			end, 10)
+			local before = sky._sun._what
+			expect(before).toBe(sky._drafts.jelly.sun)
+			until_(c, function()
+				return not sky._busy
+			end, 10)
+			expect(sky._sun._what == before).toBe(false)
+			expect(sky._sun._what).toBe(sky._done.jelly.sun)
+			expect(problems(c)).toEqual({})
+		end)
+
 		it("keeps few fine skies in memory, and a draft of the others", function()
 			local c, Stage, sky, Sky = painter()
 			Sky.KEEP = { 2, 2, 2 }

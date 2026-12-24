@@ -16,8 +16,10 @@
 		Sky.Paint(look, side, pause?) -> canvas        Sky.Sun(look, share?, pause?) -> sun         for tools and specs
 
 	A sky costs about a second of work: 3 ms of a frame while it is waited for, 2 ms while only its draft is seen, 1 ms when
-	it is for later. So a draft is always painted first, and shown until the fine picture takes its place. Until there is
-	one the wash stays in front. Where pictures may not be made it always does: a plain gradient, as good as any.
+	it is for later, 8 ms behind the cover of the start. So a draft is always painted first, and shown until the fine picture
+	takes its place: faces first, then the sun, who costs as much again. The order: a draft for whoever waits, the fine
+	picture of what one sees, the drafts of the others, what is for later. Until there is a draft the wash stays in front.
+	Where pictures may not be made it always does: a plain gradient, as good as any.
 ]]
 
 local Lighting = game:GetService("Lighting")
@@ -27,6 +29,7 @@ local Release = require(game:GetService("ReplicatedStorage").Content.Release)
 local Ease = require(Packages.Ease)
 local Rng = require(Packages.Rng)
 
+local Cover = require(script.Parent.Parent.Cover)
 local Picture = require(script.Parent.Picture)
 local Brushes = require(script.Brushes)
 local Canvas = require(script.Canvas)
@@ -48,6 +51,7 @@ Sky.DRAFT = 128
 Sky.DRAFTS = 16
 
 local WANTED, SOON, LATER = 0.003, 0.002, 0.001 -- seconds of a frame
+local COVERED = 0.008 -- and behind the cover of the start, so that the first sky is sharp when she opens her eyes
 local FACES = { "Front", "Back", "Left", "Right", "Up", "Down" }
 local FAR = 1500 -- studs to the wash
 local HIGH = FAR * math.pi -- its gradient: from straight down to straight up, one stud an arc
@@ -150,7 +154,7 @@ function Sky.new(steps: any, beat: any)
 		_level = 2,
 		_rough = {}, -- looks that need a draft, the next one first
 		_queue = {}, -- { look, ahead } to paint finely
-		_drafts = {}, -- [id] = { faces, sun, turn, used }
+		_drafts = {}, -- [id] = { faces?, sun?, turn, used }
 		_done = {}, -- the same, fine
 		_wanted = nil :: any, -- the look whose sky shall be seen
 		_shown = nil :: string?, -- the id of the one that is
@@ -259,25 +263,36 @@ function Sky:_order(look: any, first: boolean, ahead: boolean)
 	end
 end
 
-function Sky:_try(look: any, draft: boolean, pause: () -> ()): any
-	local ok, made = pcall(self._make, self, look, draft, pause)
+local function try(look: any, what: string, make: () -> any): any
+	local ok, made = pcall(make)
 	if not ok then
-		warn("[Stage] the sky of " .. look.id .. ": " .. tostring(made))
-		made = {}
+		warn("[Stage] the " .. what .. " of " .. look.id .. ": " .. tostring(made))
+		return nil
 	end
-	made.used = os.clock()
-	made.turn = (painterOf(look) or {}).Turn or 0
 	return made
 end
 
 function Sky:_paint()
 	local started = os.clock()
 	local pause
-	local function drafts()
+	-- The one somebody waits for first. The others only when the sky one sees is as sharp as it gets (or when nothing else is
+	-- left): with three neighbours before it the clouds over the first land had steps for half a minute (bus 4).
+	local function drafts(all: boolean?)
 		while #self._rough > 0 do
-			local look = table.remove(self._rough, 1).look
+			local wish, at = self:_wish(), 1
+			if wish and not self._done[wish.id] then
+				local waits
+				for index, entry in self._rough do
+					waits = if entry.look.id == wish.id then index else waits
+				end
+				if not waits and not all and self:_best(wish.id) then
+					return
+				end
+				at = waits or 1
+			end
+			local look = table.remove(self._rough, at).look
 			self._drafting = look.id
-			local made = self:_try(look, true, pause)
+			local made = self:_draft(look, pause)
 			self._drafts[look.id] = made
 			if not made.faces then
 				self._done[look.id] = made -- there will be no better one
@@ -292,7 +307,7 @@ function Sky:_paint()
 			then LATER
 			elseif self:_best(wanted.id) then SOON
 			else WANTED
-		if os.clock() - started > slice then
+		if os.clock() - started > Cover.Share(slice, COVERED) then
 			task.wait()
 			started = os.clock()
 			if not self._drafting then
@@ -304,15 +319,18 @@ function Sky:_paint()
 		drafts()
 		local job = table.remove(self._queue, 1)
 		if not job then
-			break
+			if #self._rough == 0 then
+				break
+			end
+			drafts(true)
+			continue
 		end
-		local id = job.look.id
 		-- Somebody flew through it so fast that the draft was enough?
-		local wish = self:_wish()
+		local id, wish = job.look.id, self:_wish()
 		local seen = job.ahead or (wish and wish.id == id)
 		if seen and not self._done[id] then
 			self._doing = id
-			self._done[id] = self:_try(job.look, false, pause)
+			self:_fine(job.look, pause)
 			self._doing = nil
 			self:_trim(self._done, Sky.KEEP[self._level])
 		end
@@ -320,24 +338,56 @@ function Sky:_paint()
 	self._busy = false
 end
 
--- { faces?, sun }: without faces the gradient has to do.
-function Sky:_make(look: any, draft: boolean, pause: () -> ()): any
-	local side = if draft then math.min(Sky.DRAFT, Sky.SIDES[self._level]) else Sky.SIDES[self._level]
-	local share = if side < 64 then 0.1 elseif draft then 0.3 elseif self._level == 1 then 0.5 else 1
-	local sun = Sky.Sun(look, share, pause)
-	local canvas = Sky.Paint(look, side, pause)
-	local pixels = canvas:Faces(side)
-	canvas:Destroy()
-	local faces = {}
-	for _, name in FACES do
-		local content = Picture.from(pixels[name], if name == "Up" or name == "Down" then side // 2 else side)
-		if not content then
-			return { sun = sun }
+-- The six faces; nil where pictures may not be made: then the gradient has to do.
+function Sky:_faces(look: any, side: number, pause: () -> ()): any
+	return try(look, "sky", function()
+		local canvas = Sky.Paint(look, side, pause)
+		local pixels = canvas:Faces(side)
+		canvas:Destroy()
+		local faces = {}
+		for _, name in FACES do
+			local content =
+				Picture.from(pixels[name], if name == "Up" or name == "Down" then side // 2 else side)
+			if not content then
+				return nil
+			end
+			faces[name] = content
+			pause()
 		end
-		faces[name] = content
-		pause()
+		return faces
+	end)
+end
+
+local function sunOf(look: any, share: number, pause: () -> ()): any
+	return try(look, "sun", function()
+		return Sky.Sun(look, share, pause)
+	end)
+end
+
+local function turnOf(look: any): number
+	return (painterOf(look) or {}).Turn or 0
+end
+
+function Sky:_draft(look: any, pause: () -> ()): any
+	local side = math.min(Sky.DRAFT, Sky.SIDES[self._level])
+	local sun = sunOf(look, if side < 64 then 0.1 else 0.3, pause)
+	local faces = self:_faces(look, side, pause)
+	return { faces = faces, sun = sun, turn = turnOf(look), used = os.clock() }
+end
+
+-- Shown as soon as its faces are there. It keeps the sun of its draft until his fine face is ready.
+function Sky:_fine(look: any, pause: () -> ())
+	local id, side = look.id, Sky.SIDES[self._level]
+	local faces = self:_faces(look, side, pause)
+	local made = { faces = faces, sun = (self._drafts[id] or {}).sun, turn = turnOf(look), used = os.clock() }
+	self._done[id] = made
+	local sun = sunOf(look, if side < 64 then 0.1 elseif self._level == 1 then 0.5 else 1, pause)
+	if sun then
+		made.sun = sun
+		if self._shown == id and self._sharp then
+			self._sun:Wear(sun)
+		end
 	end
-	return { faces = faces, sun = sun }
 end
 
 function Sky:_trim(skies: { [string]: any }, most: number)

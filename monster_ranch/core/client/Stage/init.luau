@@ -336,6 +336,11 @@ function Stage.Attach(kernel: any)
 		light:Quality(level)
 	end)
 
+	-- Nearly everybody opens her eyes in Toon: its sky is painted behind the cover, before anybody asks for it.
+	if Release.Set == "wild" and Cover.Closed() then
+		light.Sky:Ahead(Looks.toon)
+	end
+
 	-- Without the window the music stops; it comes back on the grid.
 	UserInputService.WindowFocusReleased:Connect(function()
 		band:Pause(true)
