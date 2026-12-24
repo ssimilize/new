@@ -176,6 +176,114 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("climbs the pole from one room into the one on top of it, and slides down again", function()
+			local h = t.TestKernel.new({
+				systems = { "big", "bag", "home" },
+				stubs = {
+					Land = {
+						Height = function()
+							return 0
+						end,
+					},
+					Mount = {
+						Where = function()
+							return nil
+						end,
+						Busy = function()
+							return nil
+						end,
+					},
+					Friends = {
+						List = function()
+							return names(20)
+						end,
+						Team = function()
+							return names(20)
+						end,
+						Get = function(_, _, id)
+							return { line = "line_" .. id, stuff = "ink", coat = false, hat = false }
+						end,
+						Key = function(_, p, id)
+							return "m_" .. p.UserId .. "_" .. string.sub(id, 2)
+						end,
+					},
+				},
+			})
+			local p = h:Join()
+			local Home, Big = h:System("Home"), h:System("Big")
+			h:System("Bag"):Add(p, "thing", "toon/cottage", 1, "test")
+			local low = Home:Add(p, "toon/cottage", 0, 10)
+			expect(Big:SetSize(p, Rules.key(p.UserId, low), 1)).toBe(true)
+			h:Advance(1.2)
+			local high = h:Call(
+				p,
+				"Home.Place",
+				{ recipe = "toon/cottage", x = 0, z = 0, turn = 0, on = low, at = "top" }
+			).slot
+			expect(Big:SetSize(p, Rules.key(p.UserId, high), 1)).toBe(true)
+			h:Step()
+			local c = t.ClientHarness.new(h, p)
+			local get = c.kernel.Get
+			c.kernel.Get = function(self, name)
+				if name == "Mount" then
+					return {
+						Busy = function() end,
+						Lead = function() end,
+						Place = function()
+							return c.character.PrimaryPart.CFrame
+						end,
+						Take = function() end,
+						Give = function() end,
+						Fling = function() end,
+						Carry = function() end,
+						Body = function() end,
+						Size = function()
+							return 0
+						end,
+						World = function() end,
+						Solids = function()
+							return nil
+						end,
+						Eye = function()
+							return { yaw = 0 }
+						end,
+					}
+				end
+				return get(self, name)
+			end
+			c:Advance(1.2, FRAME)
+			local yard = c.kernel:Get("Home"):Yard()
+			local frame = Rules.frame(yard.site)
+			local function stand(z)
+				c.character.PrimaryPart.CFrame = frame * CFrame.new(0, 3, z)
+				c:Advance(0.8, FRAME)
+			end
+			stand(30)
+			stand(15)
+			expect(yard.open).toBe(low)
+			expect(#yard.room.touches).toBe(1)
+			stand(11)
+			c.world:Run(function()
+				yard.room:Climb(high, true)
+			end)
+			c:Advance(5, FRAME)
+			expect(yard.open).toBe(high)
+			expect(yard.room.here).toBe(true)
+			expect(yard.player.ride).toBeNil()
+			local feet = yard.pieces[high].At.Position.Y + 3
+			c.character.PrimaryPart.CFrame = frame * CFrame.new(0, feet, 11)
+			c:Advance(0.3, FRAME)
+			c.world:Run(function()
+				yard.room:Climb(low, false)
+			end)
+			c:Advance(5, FRAME)
+			expect(yard.open).toBe(low)
+			stand(30)
+			expect(yard.open).toBeNil()
+			expect(#yard.room.touches).toBe(0)
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("walks from one house into the next one it is sewn to", function()
 			local h = t.TestKernel.new({
 				systems = { "big", "bag", "home" },

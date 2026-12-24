@@ -9,6 +9,7 @@
 		Rooms.nooks(shape) -> { { recipe, frame, wall = turn | nil, n?, r, nights?, picture? } }     what stands and hangs in every house, in a room of twenty
 		                                 studs; n = the place on the shelf it makes room for, r = so wide it stands in the way
 		Rooms.furnish(pieces, slot, nights, ways) -> { nook }     those of them that are there just now
+		Rooms.poles(pieces, slot, guest) -> above, below     slots; Rooms.POLE and .HATCH = where they stand
 		Rooms.shape(id) -> "square" | "round"         Rooms.guest(size of the shell) -> size that fits through its door
 		Rooms.world(frame, shape, size, solids?, mine?, ways?, posts?) -> world for Mount:World     Rooms.left(frame, size, at) -> boolean
 		Rooms.heart(pieces, slot) -> slot | nil       what decides what kind of room it is
@@ -212,6 +213,25 @@ function Rooms.furnish(pieces: Pieces, slot: string, nights: boolean, ways: { an
 		end
 	end
 	return list
+end
+
+-- Where the pole to the room above stands, and where the one to the room below comes up, in a room of twenty studs.
+Rooms.POLE = Vector3.new(4.2, 0, 4.2)
+Rooms.HATCH = Vector3.new(-4.2, 0, 4.2)
+
+-- The rooms right above and below this one that somebody of this size gets into.
+function Rooms.poles(pieces: Pieces, slot: string, guest: number): (string?, string?)
+	local above, below = nil, nil
+	for _, seam in Rooms.seams(pieces) do
+		if seam.way == "above" then
+			if seam.a == slot and not above and guest <= Rooms.guest(pieces[seam.b].size) then
+				above = seam.b
+			elseif seam.b == slot and guest <= Rooms.guest(pieces[seam.a].size) then
+				below = seam.a
+			end
+		end
+	end
+	return above, below
 end
 
 -- Who fits through the door: one size smaller than the house.

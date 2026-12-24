@@ -9,4 +9,4 @@
 7. Pictures: doll's house seen once (16:27), before it got straight paper, stove, bed, flowers, picture and sunlight; those are **not seen yet**, nor morning, first evening, waking, letterbox, sign, bell, lanterns.
 8. **Nothing has been played in Studio.** Home is first on bus 3. Growing cost up to 281 ms once there: to be measured.
 9. `Land:Stitch` is in, home does not use it yet. Waits for others: wearing a nightcap (wild), near look of cottage, mill, oven (land, games), lands on the evening lantern (walk or games).
-10. Open: pole between rooms on top of each other; 300 pieces x 20 measured in Studio; bow, flags and paw with tools (GAPS B).
+10. New, not run yet: pole between rooms on top of each other. Open: 300 pieces x 20 measured in Studio; bow, flags and paw with tools (GAPS B).

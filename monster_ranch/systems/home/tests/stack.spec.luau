@@ -181,6 +181,13 @@ return function(t)
 			end
 			expect(ways).toEqual({ p1p2 = "beside", p2p3 = "above" })
 			expect(Rooms.house(pieces, "p3")).toEqual({ "p3", "p2", "p1" })
+			local above, below = Rooms.poles(pieces, "p2", 1)
+			expect(above).toBe("p3")
+			expect(below).toBeNil()
+			above, below = Rooms.poles(pieces, "p3", 1)
+			expect(above).toBeNil()
+			expect(below).toBe("p2")
+			expect((Rooms.poles(pieces, "p2", 2))).toBeNil() -- too large for up there
 			expect(Rooms.house(pieces, "p4")).toEqual({ "p4" })
 			pieces.p2.size = 0
 			expect(#Rooms.seams(pieces)).toBe(0)

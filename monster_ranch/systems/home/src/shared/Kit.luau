@@ -623,6 +623,38 @@ Kit["toon/home_scarf"] = function(make)
 	return toon(make, scarf, nil, { unit = 4, line = 0.07 })
 end
 
+-- Two rooms on top of each other: a pole to the hole in the ceiling, and up there the hole in the floor with the end of the pole.
+for name, long in { home_pole = 14.6, home_hatch = 4.2 } do
+	Kit["toon/" .. name] = function(make)
+		local Shape = make.Shape
+		local up = name == "home_pole"
+		local pole, soft = Shape.new(), Shape.new()
+		local count = math.round(long / 2.4)
+		for index = 0, count - 1 do
+			local low, high = index * long / count, (index + 1) * long / count
+			local colour = if index % 2 == 0 then RED else CREAM
+			pole:Add(Bits.pot(Shape, { { 0, low }, { 0.3, low }, { 0.3, high }, { 0, high } }, colour, 10))
+		end
+		local y = if up then 14.6 else 0.02
+		pole:Add(
+			open(
+				Shape,
+				{ { 1.7, y }, { 2.15, y }, { 2.15, y + 0.3 }, { 1.7, y + 0.3 }, { 1.7, y } },
+				GOLD,
+				20
+			)
+		)
+		local hole = Bits.disc(Shape, 3.5, 3.5, 0x4A3358, 20):Turn(if up then 90 else -90, 0, 0)
+		soft:Add(hole, 0, y + 0.08, 0)
+		if up then
+			pole:Add(Bits.pot(Shape, { { 0, 0 }, { 0.9, 0 }, { 0.7, 0.3 }, { 0, 0.3 } }, GOLD, 14))
+		else
+			pole:Add(Shape.ball(V(0.9, 0.9, 0.9), 2):Soft(180):Paint(GOLD), 0, long + 0.2, 0)
+		end
+		return toon(make, pole, soft, { unit = 4, line = 0.07 })
+	end
+end
+
 -- A little stove who is at home: warm in the belly, a kettle on his head, and he looks into the room.
 Kit["toon/home_hearth"] = function(make)
 	local Shape = make.Shape

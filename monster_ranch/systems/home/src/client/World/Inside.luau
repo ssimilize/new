@@ -72,6 +72,7 @@ function Inside.new(ctx: any, yard: any): any
 		walls = {},
 		nooks = {},
 		posts = {},
+		touches = {},
 		floors = {},
 		ways = {},
 		veiled = {},
@@ -80,13 +81,36 @@ end
 
 -- ─── The shell ───────────────────────────────────────────────────────────────────────
 
--- What reaches through the walls from next door, or stands between them and the eye, is not seen from inside.
+-- Is it one of the things in this room, or on one of them?
+function Inside:_within(slot: string): boolean
+	local want = self.yard.want
+	for _ = 1, 40 do
+		local spot = want[slot]
+		if not spot or not spot.on then
+			return false
+		elseif spot.on == self.slot then
+			return (spot.at or "top") ~= "top"
+		end
+		slot = spot.on
+	end
+	return false
+end
+
+-- What stands on its roof, reaches through the walls from next door, or stands between them and the eye, is not seen from inside.
 function Inside:_near(): { any }
 	local yard, list = self.yard, {}
 	local half = Stack.ROOMS[self.size + 1][1] / 2
+	local under, below = {}, yard.want[self.slot]
+	for _ = 1, 40 do -- what carries this house stays
+		if not below or not below.on then
+			break
+		end
+		under[below.on] = true
+		below = yard.want[below.on]
+	end
 	for slot, piece in yard.pieces do
 		local spot = yard.want[slot]
-		if spot and slot ~= self.slot and not spot.on and not piece.gone then
+		if spot and slot ~= self.slot and not under[slot] and not piece.gone and not self:_within(slot) then
 			local thing = Things.get(spot.recipe)
 			local at = self.frame:PointToObjectSpace(piece.At.Position)
 			local reach = half + (if thing then thing.radius * piece.Scale else 1)
@@ -345,6 +369,10 @@ function Inside:_close()
 	for _, one in self.kit do
 		self.ctx.World.Kit:Drop(one)
 	end
+	for _, stop in self.touches do
+		stop()
+	end
+	table.clear(self.touches)
 	self:_strip()
 	if self.sun then
 		self.ctx.World.Kit:Drop(self.sun)
@@ -474,6 +502,99 @@ function Inside:_walls()
 	end, self.ways, self.posts))
 end
 
+-- From this room into that one, without a door between.
+function Inside:_go(slot: string, piece: any)
+	local middle = self.middle
+	self:_close()
+	self:_open(slot, piece)
+	self.deep, self.middle = true, middle
+	self:_passages()
+	self:_furnish(self.ways)
+	self:_poles()
+	self:_walls()
+end
+
+-- To the room above and to the one below.
+function Inside:_poles()
+	local ctx, yard = self.ctx, self.yard
+	local above, below = Rooms.poles(yard.want, self.slot, select(2, yard:_tall()))
+	for index, slot in { above or false, below or false } do
+		local piece = slot and yard.pieces[slot]
+		if piece then
+			local scale = Stack.ROOMS[self.size + 1][1] / Stack.ROOMS[3][1]
+			local at = self.frame * CFrame.new((if index == 1 then Rooms.POLE else Rooms.HATCH) * scale)
+			table.insert(
+				self.kit,
+				ctx.World.Kit:Put(
+					if index == 1 then "toon/home_pole" else "toon/home_hatch",
+					at,
+					{ parent = yard.folder, scale = scale, shadow = false }
+				)
+			)
+			table.insert(
+				self.touches,
+				ctx.UI.Touch({
+					At = function()
+						return at.Position + Vector3.new(0, 2.5 * scale, 0)
+					end,
+					Size = 3 * scale,
+					Near = 9 * scale,
+					Far = 40 * scale,
+					Icon = "tower",
+					Name = "HomePole" .. slot,
+					On = function()
+						return self.here and not yard.player.ride
+					end,
+					Do = function()
+						self:Climb(slot, index == 1)
+					end,
+				})
+			)
+		end
+	end
+end
+
+-- Hand over hand up, whee down; in the hole one room shuts and the other opens.
+function Inside:Climb(slot: string, up: boolean)
+	local ctx, yard = self.ctx, self.yard
+	local piece, other = self.piece, yard.pieces[slot]
+	if not self.here or not other or not yard.want[slot] then
+		return
+	end
+	local function hold(frame: CFrame, size: number, spot: Vector3): Vector3
+		return frame * (spot * Stack.ROOMS[size + 1][1] / Stack.ROOMS[3][1])
+	end
+	local next, size = self:_frame(other), yard.want[slot].size
+	local from = hold(self.frame, self.size, if up then Rooms.POLE else Rooms.HATCH)
+	local to = hold(next, size, if up then Rooms.HATCH else Rooms.POLE)
+	local off = to:Lerp(next.Position, 0.45)
+	local face = CFrame.lookAt(Vector3.zero, (self.frame.Position - from) * Vector3.new(1, 0, 1)).Rotation
+	local guest, gone = yard.player, false
+	guest.piece, guest.tall = piece, (yard:_tall())
+	guest:Free()
+	guest:Ride(
+		function(share)
+			if share > 0.55 and not gone and self.here and self.piece == piece and not other.gone then
+				gone = true
+				self:_go(slot, other)
+			end
+			return CFrame.new(piece:In(from:Lerp(to, if up then share else share * share))) * face
+		end,
+		math.clamp(math.abs(to.Y - from.Y) / (if up then 26 else 44), 0.6, 4),
+		{
+			act = "stand",
+			out = piece:In(off),
+			done = function()
+				ctx.Stage.Sound:Play("land", { pitch = 1.2 })
+			end,
+		}
+	)
+	if guest.ride then
+		ctx.Stage.Sound:Play(if up then "whoosh" else "launch", { pitch = 1.2, volume = 0.6 })
+		ctx.Stage.Buzz("medium")
+	end
+end
+
 -- More in the next house than in this one: that one opens, this one shuts.
 function Inside:_onward(me: Vector3)
 	local yard = self.yard
@@ -485,12 +606,7 @@ function Inside:_onward(me: Vector3)
 	for _, way in self.ways do
 		local piece = yard.pieces[way.slot]
 		if piece and share(way.to, way.shell) < mine - 0.12 then
-			self:_close()
-			self:_open(way.slot, piece)
-			self.deep = true
-			self:_passages()
-			self:_furnish(self.ways)
-			self:_walls()
+			self:_go(way.slot, piece)
 			return
 		end
 	end
@@ -503,8 +619,10 @@ function Inside:_enter(slot: string, piece: any)
 	self.here = true
 	yard.player:Free()
 	self.step, self.deep = self.frame:PointToObjectSpace(yard.me()).Z, false
+	self.middle = self.frame.Position
 	self:_passages()
 	self:_furnish(self.ways)
+	self:_poles()
 	self:_walls()
 	local eye = Mount and Mount.Eye and Mount:Eye()
 	local yaw = select(2, self.frame:ToOrientation())
@@ -525,7 +643,7 @@ function Inside:_enter(slot: string, piece: any)
 			local frame, wide = self.frame, Stack.ROOMS[self.size + 1][1]
 			local me = yard.me() or frame.Position
 			local turn = CFrame.fromOrientation(TILT, if eye then eye.yaw else yaw, 0)
-			local target = frame.Position:Lerp(me, 0.4) + Vector3.new(0, wide * 0.14, 0)
+			local target = self.middle:Lerp(me, 0.4) + Vector3.new(0, wide * 0.14, 0)
 			return CFrame.lookAt(target - turn.LookVector * wide * 1.35, target), 55
 		end,
 	})
@@ -598,6 +716,10 @@ function Inside:Step(dt: number)
 		end
 		if self.here then
 			local me = yard.me()
+			self.middle = self.middle:Lerp(self.frame.Position, 1 - math.exp(-7 * dt)) -- the picture follows to the next room
+			if yard.player.ride then
+				return -- on the pole between two rooms
+			end
 			if not me or select(2, yard:_tall()) > Rooms.guest(self.size) or self:_out(me) then
 				self:_leave()
 			else
