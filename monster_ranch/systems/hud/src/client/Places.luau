@@ -34,7 +34,7 @@ local Places = {
 	},
 	team = { at = Vector2.new(0, 0), off = Vector2.zero, bar = true, hides = Vector2.new(0, -120) },
 	map = { at = Vector2.new(1, 0), off = Vector2.new(12, 10), hides = Vector2.new(0, -120) },
-	-- in a dream (systems/dreams): the three sleepers where the team stands, and waking up where the map is
+	-- in a dream (systems/dreams): the three sleepers where the team stands, and waking up where the map is; the way out of a fight too
 	dream = {
 		at = Vector2.new(0, 0),
 		off = Vector2.zero,
@@ -46,7 +46,7 @@ local Places = {
 		at = Vector2.new(1, 0),
 		off = Vector2.new(12, 10),
 		hides = Vector2.new(0, -120),
-		stays = { dream = true },
+		stays = { dream = true, fight = true },
 	},
 	ring = {
 		at = Vector2.new(0.5, 1),

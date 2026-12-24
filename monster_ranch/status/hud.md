@@ -1,7 +1,7 @@
 # Lane hud: running note
 
 1. Done: the cloth kit in nine stuffs, ladder, lights, team, prompt, marks, toasts, ring place, map (M / cross right) with book, photo and settings beside it; felt monsters with glass eyes.
-2. Done: photo mode (`Hud.Photo`, cue `Hud.Photo { land, size }`), settings (`Hud.Settings`), large text, keys and pad, left hand. 17 specs green, 568x320 to 1024x768 seen in pictures.
+2. Done: photo mode (`Hud.Photo`, cue `Hud.Photo { land, size }`), settings (`Hud.Settings`), large text, keys and pad, left hand. 18 specs green, 568x320 to 1024x768 seen in pictures.
 3. Seen in Studio once (24 Dec, Play, Release "wild"): kit, team, map, settings in English and Spanish, photo mode with Roblox's own camera. Not seen there: ladder, prompt and marks (no ground: Land.Start failed), pad, large text (read-only in Play), and what was mended after it: veil in photo mode, whole print, words painted first.
 4. NOT done: outlines of yetikit, pebblet, castlet, scarabit, floelet are being baked; mudpuff waits for lane pets-last: `python labs/hud/outlines.py <line>`, then look with `python labs/hud/dry.py felt --size 1280x960 --strip 0`.
 5. Wished from others: `systems/settings` without its blue "More" button in the wild game (lead); committed `big` with the ladder (body).

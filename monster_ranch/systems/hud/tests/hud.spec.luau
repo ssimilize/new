@@ -201,6 +201,46 @@ return function(t)
 			expect(taps).toEqual({ 2, 0 })
 			expect(c:Problems()).toEqual({})
 		end)
+
+		it("lets a fight say which sizes may be taken, and keeps its way out on the glass", function()
+			local c, Hud, Kit = boot()
+			local Live = c:require(c.world.game:GetService("ReplicatedStorage").Packages.Live)
+			local closed = Live.Value(true)
+			local taps, out = {}, 0
+			Hud:Put("ladder", function(info)
+				return Kit.Ladder({
+					Line = "cometkit",
+					Size = 1,
+					Free = 9,
+					Centre = info.centre,
+					State = function(size)
+						return if size == 2 and closed() then "no" else nil
+					end,
+					Tap = function(to)
+						table.insert(taps, to)
+					end,
+				})
+			end)
+			Hud:Put("wake", function()
+				return Kit.Ribbon({
+					Do = function()
+						out += 1
+					end,
+				})
+			end)
+			Hud:Quiet("fight", true)
+			c:Advance(1)
+			c:Click(find(Hud:Find("ladder"), "Size2"))
+			expect(taps).toEqual({})
+			closed(false)
+			c:Advance(0.3)
+			c:Click(find(Hud:Find("ladder"), "Size2"))
+			expect(taps).toEqual({ 2 })
+			expect(c:IsShown(Hud:Find("wake"))).toBe(true)
+			c:Click(find(layerOf(c), "Close"))
+			expect(out).toBe(1)
+			expect(c:Problems()).toEqual({})
+		end)
 	end)
 
 	describe("Pages", function()

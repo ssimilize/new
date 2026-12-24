@@ -7,7 +7,8 @@
 	  a size she can     in colour                 one she grew, but lights are missing     grey
 	  one she never was  chalk
 
-		Kit.Ladder{ Line, Size = 0 to 3, Cap = 0 to 3, Free = lights, Loans = lights, Tap = fn(size), Centre?, Mirror? }
+		Kit.Ladder{ Line, Size = 0 to 3, Cap = 0 to 3, Free = lights, Loans = lights, Tap = fn(size), Centre?, Mirror?,
+		            State? = fn(size) -> "now" | "can" | "no" | "chalk" | nil }      a fight has its own rules; nil: as above
 	All Live. The frame stands in the lower right corner; Centre is the middle of the bow, from that corner.
 ]]
 
@@ -52,6 +53,10 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any): any
 			return free() + Big.cost(now())
 		end
 		local function state(size: number): string
+			local given = props.State and props.State(size)
+			if given then
+				return given
+			end
 			if size == now() then
 				return "now"
 			elseif size > (read(props.Cap) or 3) then
