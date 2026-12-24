@@ -75,35 +75,29 @@ return {
 				return min(y + 0.56, sqrt(x * x + z * z) + max(0, -0.1 - y) * 3 + 0.02), atan2(x, -z) * 0.32
 			end,
 		})
-		w:Put(
-			ball,
-			{
-				name = "sleeve",
-				on = "arm",
-				bind = "limb",
-				line = 0.034,
-				thin = false,
-				tones = false,
-				far = true,
-			}
-		)
+		w:Put(ball, {
+			name = "sleeve",
+			on = "arm",
+			bind = "limb",
+			line = 0.034,
+			thin = false,
+			tones = false,
+			far = true,
+		})
 		local cuff = {}
 		for i = 0, (if far then 7 else 13) do
 			local a = rad(i * 360 / (if far then 8 else 14))
 			cuff[i + 1] = V(math.sin(a) * 0.235, -0.575, -math.cos(a) * 0.235)
 		end
-		w:Put(
-			Clay.roll(w, cuff, 0.05, { closed = true, colour = silver, uneven = 0, sides = 5 }),
-			{
-				name = "cuff",
-				on = "arm",
-				bind = "limb",
-				line = 0.026,
-				thin = false,
-				tones = false,
-				far = true,
-			}
-		)
+		w:Put(Clay.roll(w, cuff, 0.05, { closed = true, colour = silver, uneven = 0, sides = 5 }), {
+			name = "cuff",
+			on = "arm",
+			bind = "limb",
+			line = 0.026,
+			thin = false,
+			tones = false,
+			far = true,
+		})
 		local back = w.Figure.bind("rightshoulder"):Inverse()
 		w:Cover(function(x, y, z)
 			local p = back * V(abs(x), y, z)

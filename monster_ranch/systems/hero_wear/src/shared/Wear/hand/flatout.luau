@@ -44,21 +44,16 @@ return {
 
 		-- ── The handles: rolls with a fat end, the lower one is the one she holds ──
 		held:Put(
-			Clay.roll(
-				w,
-				{
-					V(0, -0.95, 0),
-					V(0, -0.86, 0),
-					V(0, -0.7, 0),
-					V(0, -0.2, 0),
-					V(0.01, 0.2, 0),
-					V(0, 0.46, 0),
-				},
-				function(t)
-					return if t < 0.45 then 0.135 - 0.05 * max(0, t * 2.6 - 0.35) else 0.09
-				end,
-				{ colour = c.accent, sides = 7, seed = 41, uneven = 0.08, ends = 0.75 }
-			),
+			Clay.roll(w, {
+				V(0, -0.95, 0),
+				V(0, -0.86, 0),
+				V(0, -0.7, 0),
+				V(0, -0.2, 0),
+				V(0.01, 0.2, 0),
+				V(0, 0.46, 0),
+			}, function(t)
+				return if t < 0.45 then 0.135 - 0.05 * max(0, t * 2.6 - 0.35) else 0.09
+			end, { colour = c.accent, sides = 7, seed = 41, uneven = 0.08, ends = 0.75 }),
 			own("handle")
 		)
 		held:Put(

@@ -174,25 +174,20 @@ return {
 		for i, one in { { 0.0, 0.36, 0.02 }, { 0.12, 0.26, 0.06 }, { -0.1, 0.28, -0.05 } } do
 			local x, high, z = one[1], one[2], one[3]
 			local foot = V(HOLE[1], -0.04, HOLE[2])
-			local lock = Clay.roll(
-				w,
-				{
-					foot + V(x * 0.3, 0, z),
-					foot + V(x * 0.6, high * 0.45, z * 1.4),
-					foot + V(x * 1.2, high * 0.85, z * 2),
-					foot + V(x * 2.2 + 0.05, high * 1.1, z * 2.6),
-				},
-				function(t)
-					return 0.075 * cos(t * 1.45) + 0.004
-				end,
-				{
-					colour = if i == 1 then c.hair else mix(c.hair, shade, 0.4),
-					uneven = 0,
-					sides = 6,
-					ink = 4,
-					ends = 0.8,
-				}
-			)
+			local lock = Clay.roll(w, {
+				foot + V(x * 0.3, 0, z),
+				foot + V(x * 0.6, high * 0.45, z * 1.4),
+				foot + V(x * 1.2, high * 0.85, z * 2),
+				foot + V(x * 2.2 + 0.05, high * 1.1, z * 2.6),
+			}, function(t)
+				return 0.075 * cos(t * 1.45) + 0.004
+			end, {
+				colour = if i == 1 then c.hair else mix(c.hair, shade, 0.4),
+				uneven = 0,
+				sides = 6,
+				ink = 4,
+				ends = 0.8,
+			})
 			put(lock, "tuft", CFrame.identity, { bind = act.wobble, line = 0.024 })
 		end
 	end,
