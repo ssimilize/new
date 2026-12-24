@@ -88,6 +88,15 @@ function B.bones(s: any, g: any, W: any, dt: number, soft: number)
 			M[n], was, now, i = new, old, new, i + 1
 		end
 	end
+	-- the bow lies right under her chin: when she sits down or looks at her feet the chin comes down on it, so it slides down her chest by as much and never lies over her mouth
+	if M.bib and off.loopL1 and s.at.mOpen then
+		local up = W.UpVector
+		local knot = (s.at.loopL1 + s.at.loopR1) / 2
+		local nearer = (M.bib * (knot - s.at.bib) - M.head * (s.at.mOpen - s.at.head)):Dot(up)
+			- (knot.Y - s.at.mOpen.Y)
+		local down = clamp(nearer - 0.008, 0, 0.26)
+		M.bib = M.bib + (W.LookVector * (if off.antlerL1 then 0.85 else 0.30) - up) * down -- the mega's fur bulges further out down there
+	end
 	for _, k in { "L", "R" } do
 		local o = if k == "L" then -1 else 1
 		hang("loop" .. k .. 1, { 5.2, 0.30, 26 }, ANG(rad(8 * open), 0, o * rad(bow - 62 * open)))
