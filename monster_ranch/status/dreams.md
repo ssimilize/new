@@ -1,7 +1,9 @@
-# dreams (lane dreams; also plush and night), 24 Dec 2026, 19:45Z
+# dreams (lane dreams; also plush and night), 24 Dec 2026, 20:22Z
 - Order of the lead: Plush to the end, then Suction Night (day 14), then dreams (day 35).
 - Plush: see `status/plush.md`.
 - Night: rules follow the toy in the browser now (a6342de3), first night cannot be lost, a finger of light shows the pull (dae87aa0). Server, client, recipes, texts, specs and two scenes written and committed; none of these has run yet, nothing seen.
-- Night asks: big for `Big:Fingers` (#1931, a finger that pulls is not Touch's); until then `Big:Refuse` holds Touch off, with a wrong "no" sound.
-- Dreams open from her own day 15, guests from the first (spec waits). Before that: server 17 of 17 (floor pay once a day). Client spec mended by the body lane, second run waits; two newest server specs not run.
+- Night: bell from home step 3 and `content/Opening` day 14, hangs by day and trembles until first rung; `Big:Fingers` used (2 new specs wait).
+- Dreams ask `content/Opening` (own day 15, guests from the first). First dream of a real day sews `dream1..4` (content/Hearts). Before these: server 17 of 17.
+- Dream of the week (792c9646): on her own ranch, `shared/Weekly`, lamps of friends; 4 pure specs green, server and client specs wait. Not seen.
+- Open: `Leaderboards.Of(key, users)` in core/server/Adapters (lead), else only friends here or in the top 100 have a lamp.
 - In my line: plush seek, lining, pals, hands; dreams/rooms; dreams/client, plush/client, night/server, night/client; night/kit, night/night; the tour.

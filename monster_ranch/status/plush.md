@@ -6,4 +6,5 @@
 - Lining: walls, pockets, drifts, knot are land's recipes now. The slider of the zip is baked into land's mesh: left, a slit of light shows the opening.
 - 24 Dec 19:47Z, played by reading: ten faults mended (c37653a1). The worst: taken out of the land from under the quilt, her phone stayed locked in that room.
   Two new server specs for it and all specs of the client stand in the queue; the pure ones are green.
+- The great round of hide and seek follows `content/Wonders`, pays once a real day.
 - Later: way 11 (carried off by the bear), behind Suction Night.
