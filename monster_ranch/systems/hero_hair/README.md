@@ -263,6 +263,7 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hat/onepeg` | Held by a Peg | - | 3 | 3120 | 904 | built, waits for its judge |
 | `hat/ontheminute` | On the Minute | - | 3 | 2708 | 892 | built, waits for its judge |
 | `hat/othersock` | The Other One | - | 3 | 3740 | 1000 | built, waits for its judge |
+| `hat/undies` | Long Story | - | 3 | 3760 | 1136 | built, waits for its judge |
 
 ## Not done
 

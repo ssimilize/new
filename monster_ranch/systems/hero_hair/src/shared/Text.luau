@@ -213,6 +213,7 @@ return {
 		["Any Moment Now"] = "En cualquier momento",
 		["The Other One"] = "El otro calcetín",
 		["Is It Deep Here?"] = "¿Está hondo aquí?",
+		["Long Story"] = "Es una larga historia",
 	},
 	pt = {
 		["Sleepy Frog"] = "Sapo sonolento",
@@ -426,5 +427,6 @@ return {
 		["Any Moment Now"] = "A qualquer momento",
 		["The Other One"] = "A outra meia",
 		["Is It Deep Here?"] = "É fundo aqui?",
+		["Long Story"] = "É uma longa história",
 	},
 }
