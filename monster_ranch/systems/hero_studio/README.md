@@ -47,6 +47,7 @@ Scenes: `hero_studio/wild_shop`, `wild_tailors`; spec `client_shop`.
 - A piece lane wear has not sewn yet may have its place already: `Wardrobe.COMING`. It is shown nowhere, and the spec says when it has to leave that list.
 - The tailors sew one piece a day for a player, all of them together, the shop sells one a week (NUMBERS.md 20); the first is there at once, up to three wait, counted from the first visit (`Rules.hands`). Everything may be tried on at any time; the hands on his sign show how many he sews.
 - Others hear of a new look at most once a second, the last one wins.
+- What the game must know of all 550 pieces (name, set, tier, ...) stands in `shared/Index.luau`, written by `lune run systems/hero_studio/tools/index`; a piece itself is loaded when somebody wears it. After a new or changed piece: run it (spec `index`). A file that is not in it yet is read as before, only slower.
 - Trying on costs nothing, also not her own hat: under a borrowed piece the studio remembers what she wore there of her own, and that goes to the hanger (`shared/Hers`). Of a set that is partly borrowed only the pieces she owns stay on; her other colours and her fabric stay. A friend's code is meant: its colours stay, borrowed pieces do not.
 - A piece she wins is a card of the hud with one button (`Hud:Gift`, `client/Won`). Bought ones have none: she sees herself in them. Unworn ones sparkle in the wardrobe also on another day (`fresh` in the save).
 - The mirror sells only what lies in the window of the shop today. A wish is offered only for what is made at a place that stays (tailors): it puts a mark there (`client/Wished`). For all else the card says who has it, and has no button.
@@ -100,7 +101,7 @@ studs of walking end it, and the camera, the HUD and the character come back.
 **Photos.** Until one is drawn its card shows a head in the shade. `Portrait` keeps the last 40; `Portrait.ahead(list)` makes what will be asked next
 (the first visit does so for every answer one may give, and `HeroStudio:Ready()` for its first question). She always wears a top and trousers.
 
-Specs: `look server show sets wardrobe wild client_wild client_wildpages client_wildwords client_tailor client_visit client_shop client_won hers` (`sets` compares names and ideas with design/hero/sets.json and anime-sets.json), and `client_first wear play moves hangers pages pages2 pages3 parcel photos fit sky show rounds words story`.
+Specs: `look server show sets wardrobe wild client_wild client_wildpages client_wildwords client_tailor client_visit client_shop client_won hers index` (`sets` compares names and ideas with design/hero/sets.json and anime-sets.json), and `client_first wear play moves hangers pages pages2 pages3 parcel photos fit sky show rounds words story`.
 Scenes of the open world: `hero_studio/wild_studio`, `hero_studio/wild_first`. Of the old game: `python tools/shot.py hero_studio/studio_tour --size 568x320 --strip 2` (also `_first _unpack _show _hair _sets _try _motion _film _photo _friends _fabric _hand _friend`); in a scene `play.slot(id)` finds a kind behind the arrow and `Gallery.wear(server, player, save, { set, first, more })` dresses her: show her in a set, not in the clothes of the first day.
 
 ## Not done

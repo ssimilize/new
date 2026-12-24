@@ -1,6 +1,10 @@
 --[[
 	Rows: everything one can put on, found from the files themselves. A new file in Wear/<slot>/ of any system whose name begins
 	with hero is a new piece here, in the book, in the parcels and in the short code; no line changes anywhere else.
+	What is said here of a piece stands in Index.luau, so that nobody loads 650 of them to know their names: a piece itself is
+	loaded when somebody wears it (core/client/Hero/Make). After a new piece, or another name, set or tier:
+		lune run systems/hero_studio/tools/index
+	A file that is not in the index yet is read here, so it is never lost.
 
 		Rows.List          { row } in the order of slots, then tier, then name
 		Rows.ById[path]    path = "wings/starfeather"
@@ -9,6 +13,7 @@
 		Rows.From[id]      the rows of one source of content/Wardrobe, in the order in which they come
 		Rows.use(game)     "wild": the ways are those of the open world (content/Wardrobe); "sky": those of the old game. Both
 		                   sides say it when they start
+		Rows.files() -> { [path] = ModuleScript }      every file        Rows.read(piece) -> what the index keeps of it
 
 	row = { path, id, slot, name, line?, set?, tier = 1..5, channels, first, icon, way = { kind, n?, world? }, sound? }
 	sound      what one hears when she uses it (slot hand)
@@ -29,6 +34,7 @@ local Release = require(ReplicatedStorage.Content.Release)
 local Wardrobe = require(ReplicatedStorage.Content.Wardrobe)
 local Wear = require(ReplicatedStorage.Packages.Wear)
 local Fabrics = require(script.Parent.Fabrics)
+local Index = require(script.Parent.Index) :: any
 local Motions = require(script.Parent.Motions)
 local Sets = require(script.Parent.Sets)
 local Slots = require(script.Parent.Slots)
@@ -81,26 +87,55 @@ local function add(slot: string, id: string, from: Any)
 	table.insert(Rows.List, row)
 end
 
-for _, system in ReplicatedStorage.Systems:GetChildren() do
-	local folder = string.sub(system.Name, 1, 4) == "Hero" and system:FindFirstChild("Wear")
-	for _, slot in if folder then folder:GetChildren() else {} do
-		if not Slots.ById[slot.Name] then
-			warn("[HeroStudio] nobody knows the slot " .. slot.Name)
-			continue
-		end
-		for _, file in slot:GetChildren() do
-			if file:IsA("ModuleScript") then
-				-- One broken file is one piece less, never a hero less.
-				local fine, piece = pcall(require :: any, file)
-				if fine and type(piece) == "table" and piece.hidden then
-					continue -- it comes by itself (aura/glitter)
-				elseif fine and type(piece) == "table" then
-					add(slot.Name, file.Name, piece)
-				else
-					warn("[HeroStudio] left out " .. slot.Name .. "/" .. file.Name .. ": " .. tostring(piece))
+function Rows.files(): { [string]: ModuleScript }
+	local out = {}
+	for _, system in ReplicatedStorage.Systems:GetChildren() do
+		local folder = string.sub(system.Name, 1, 4) == "Hero" and system:FindFirstChild("Wear")
+		for _, slot in if folder then folder:GetChildren() else {} do
+			if not Slots.ById[slot.Name] then
+				warn("[HeroStudio] nobody knows the slot " .. slot.Name)
+				continue
+			end
+			for _, file in slot:GetChildren() do
+				if file:IsA("ModuleScript") then
+					local path = slot.Name .. "/" .. file.Name
+					assert(not out[path], "two pieces are called " .. path)
+					out[path] = file
 				end
 			end
 		end
+	end
+	return out
+end
+
+function Rows.read(piece: Any): Any
+	return {
+		name = piece.name,
+		line = if type(piece.line) == "string" then piece.line else nil,
+		set = piece.set,
+		tier = piece.tier,
+		channels = piece.channels,
+		first = piece.first,
+		sound = piece.sound,
+		icon = if type(piece.icon) == "string" then piece.icon else nil,
+		way = piece.way,
+		hidden = piece.hidden,
+	}
+end
+
+for path, file in Rows.files() do
+	local piece = Index[path]
+	if not piece then
+		-- One broken file is one piece less, never a hero less.
+		local fine, made = pcall(require :: any, file)
+		if fine and type(made) == "table" then
+			piece = Rows.read(made)
+		else
+			warn("[HeroStudio] left out " .. path .. ": " .. tostring(made))
+		end
+	end
+	if piece and not piece.hidden then -- hidden: it comes by itself (aura/glitter)
+		add(string.match(path, "^%w+") :: any, file.Name, piece)
 	end
 end
 -- What the face is painted with: rows of packages/Wear/Face, as soon as they are there.
