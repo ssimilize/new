@@ -149,14 +149,14 @@ return function(t)
 					},
 				})
 				local p, q = h:Join(), h:Join()
-				local id = Friends:Join(p, wild("staticat"))
+				local id = Friends:Join(p, wild("mossbun"))
 				busy = q
 				expect({ Friends:MayMove(p, id, q) }).toEqual({ false, "team" })
 				expect({ Friends:Move(p, id, q) }).toEqual({ nil, "team" })
 				busy = nil
 				expect(Friends:MayMove(p, id, q)).toBe(true)
 				local new = Friends:Move(p, id, q)
-				local page = "staticat_" .. Friends:Get(q, new).stuff
+				local page = "mossbun_" .. Friends:Get(q, new).stuff
 				expect(h:Client(q).profile.Friends.book[page]).toBe(nil)
 				h:Advance(61)
 				expect(h:Client(q).profile.Friends.book[page]).toBe(nil)

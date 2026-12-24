@@ -73,8 +73,7 @@ return function(s)
 		h:System("Mount"):Put(s.player, fx, ground.Y, fz, "film", 0)
 		local away = (ground - middle) * Vector3.new(1, 0, 1)
 		s:Camera(CFrame.lookAt(middle + away.Unit * 26 + Vector3.new(0, 6, 0), middle), 55)
-		go(3)
-		s:Shot(set.line)
+		go(1.4)
 		-- One of them looks up, to its home under the cloud.
 		local one = Wild:Near(at.x, at.z, 60)
 		for _, row in one do
@@ -85,8 +84,8 @@ return function(s)
 				break
 			end
 		end
-		go(2)
-		s:Shot(set.line .. " looks home")
+		go(1.4)
+		s:Shot(set.line)
 		local mine, theirs = c.kernel:Get("Wild"):Stats(), Wild:Stats()
 		print(
 			string.format(

@@ -101,7 +101,7 @@ end
 -- ─── Rows for others ─────────────────────────────────────────────────────────────────
 
 -- What it wears now: its own look, else that of the great weather where it stands. In a fight or in her hands it stays as it was.
-local function look(m): string | false
+local function wears(m): string | false
 	if m.coat then
 		return m.coat
 	elseif m.held then
@@ -117,7 +117,7 @@ local function row(m): any
 		id = m.id,
 		line = m.line,
 		stuff = m.stuff,
-		coat = look(m),
+		coat = wears(m),
 		size = m.size,
 		studs = m.studs,
 		x = m.x,
@@ -230,7 +230,7 @@ function Wild:Hold(key: string, why: string): boolean
 	if not m or m.held then
 		return false
 	end
-	m.sky = look(m)
+	m.sky = wears(m)
 	m.held, m.notice, m.v = why, nil, 0
 	life:Alone(m)
 	Life.Halt(m)
@@ -536,7 +536,7 @@ local function golden()
 							and not m.held
 							and not m.way
 							and not m.only
-							and look(m)
+							and wears(m)
 						then
 							best, near = m, d
 						end
