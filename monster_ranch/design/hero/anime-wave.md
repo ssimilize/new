@@ -19,10 +19,10 @@ Order: after the 22 sets of `sets.json`. Each needs a drawn sheet of four views 
 | 4 | Ribbon Vow | magical girl | short layered dress, big chest bow, long gloves, boots with small wings | a bow as large as she is, its ends are the wings | the bow is tied by two star kittens |
 | 5 | Limit Breaker | power-up fighter | torn sleeveless training suit, weighted wristbands, knotted belt | an aura of bright flames with a tail of sparks | the weights are real: they read her weight on the seesaw |
 | 6 | Last Set Point | sports anime | volleyball shirt and shorts, knee pads, warm-up jacket round her hips | the sleeves of the jacket as streamers, a ball with a comet's tail | the number on her back is her best height |
-| 7 | Wall Breaker | soldiers against giants | short leather jacket, straps over a shirt, tall boots, half cape | two gas canisters and cables with hooks | the giants are our pets: the cape has a paw print on it |
+| 7 | Paw Corps | soldiers against giants | short canvas jacket with a fleece collar, breeches, tall rubber boots, half cape | a folding ladder whose halves swing out as wings, canvas between the rungs | the giants are our pets: the corps washes and brushes them, a brush where others carry a sword |
 | 8 | Pilot Zero | giant-robot pilot | tight padded suit with hard shoulder and collar plates, light strips, big boots | folded robot hands, one on each side, that open into wings | the hands wave at people she passes |
 
-Checked while writing: number 7 must have an emblem of its own and no green cape with crossed wings; number 5 no
+Checked while writing: number 7 must have an emblem of its own, no green cape with crossed wings, no straps over the whole body and no canisters with cables and hooks (that gear belongs to one show); number 5 no
 orange suit, no blue shirt, no golden spikes of one known fighter; number 4 no sailor collar and no two buns; number 8
 no plug suit in one known colour with a number; number 2 no checked green and black, no flame hem.
 
@@ -39,7 +39,7 @@ joke, like the first 22. Tier in brackets. The head (hair, hat, face) goes to la
 | `ribbonvow` | `vowdress` First Vow (4) | `petallayers` Petal Layers (2) | `heelwings` Heel Wings (3) | `longvow` Long Vow Gloves (2) | `starchoker` Star Choker (2) | wings `greatbow` Tied by Two Kittens (4) |
 | `limitbreaker` | `tornjacket` Tenth Year (3) | `mendedknee` Mended Knee (2) | `stonerings` Stone Rings (2) | `wristweights` Honest Weights (3) | `ropebelt` Rope Belt (2) | wings `aura` Almost There (4) |
 | `setpoint` | `matchshirt` Match Shirt (3) | `lastminute` Last Minute Shorts (2) | `courtsqueaks` Court Squeaks (2) | `tapedfingers` Taped Fingers (1) | `hipjacket` Jacket for Later (2) | wings `sleeves` Sleeves in the Wind (4) |
-| `wallbreaker` | `scoutjacket` Scout Jacket (3) | `strapped` Strapped In (2) | `tallboots` Tall Order (2) | | `halfcape` Paw Corps (3) | wings `hooks` Hook and Cable (4) |
+| `pawcorps` | `scoutjacket` Scout Jacket (3) | `bathday` Bath Day Breeches (2) | `tallboots` Tall Order (2) | | `halfcape` Paw Print (3) | wings `longwayup` Long Way Up (4) |
 | `pilotzero` | `paddedsuit` Pilot's Leave (4) | `lightstrips` Runway Lights (2) | `cockpitboots` Cockpit Boots (2) | `switchgloves` Switch Gloves (2) | `collarring` Collar Ring (2) | wings `robothands` Hands Off (4) |
 
 Belts, sashes and a jacket round the hips are `neck` pieces, as the swim ring of the Yellow Rooms is: the slot is for everything that hangs on her body.
