@@ -8,7 +8,8 @@ return function(t)
 	-- ─── A player on paper ───────────────────────────────────────────────────────────
 
 	local function player()
-		local me = { save = { owned = {}, hands = {}, since = 86400 + 18000 }, stuff = {}, stars = 0, new = 0 }
+		local me =
+			{ save = { owned = {}, hands = {}, since = 86400 + 18000 }, stuff = {}, stars = 0, new = 0 }
 		local function put(path)
 			if path then
 				assert(not Rules.owns(me.save, path), "twice " .. path)
