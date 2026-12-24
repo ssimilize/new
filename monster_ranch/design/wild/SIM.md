@@ -1,133 +1,147 @@
-# Fifth round: the game as it comes out (24 Dec 2026)
+# Sixth round: the weather is hers (24 Dec 2026)
 
-`design/fathom/economy.json` now holds the rules of NUMBERS 17 and the calendar of NUMBERS 16, played from release day. `calendar` at the top is the switch: 1 = release, 0 = all nine lands at once. Regular 2 x 26 min a day (130 days, 113 h; once 260 days), casual 15 min (130 days, 32 h), heavy 3 h (14 days here, 30 in Fathom's report). Hours are hours *played*, d = day. Proposals are only tried, none is in the file.
+`design/fathom/economy.json` holds NUMBERS 18 and `CLOUDS.md` on the calendar of the release. Regular 2 x 26 min a day, casual 15 min, 130 days each (regular once 230), heavy 3 h, 20 days (30 in Fathom's report). Hours are hours *played*, d = days since release. Nobody has played any of this.
+
+## What is new on each of the first 21 days (day 1 = release day)
+
+| Day | regular, 52 min | casual, 15 min |
+|---|---|---|
+| 1 | Mama, three friends, mouse hole, home, first gong, champion, the eye | Mama, two friends, mouse hole, chain, home, first work |
+| 2 | cake at home, all 18 guests won, own game of the land, **first friend out of a weather** | first gong, first champion and his hat, bath |
+| 3 | **first Hill called**, first egg from another land, the giant walks, step 3 | borrowed hill, cake at home, the eye, first rival |
+| 4 | second Hill, 12 families, step 4 | the fence, first tailor's pieces, six guests |
+| 5 | ninth champion, **own hill**, first cloud | six more guests, two new ways to a friend |
+| 6 | third Hill, three finds with clouds, first scarves | the last guests |
+| 7 | step 5, two finds, 50 pages | *thin:* a champion's piece, tailor |
+| 8 | sixth find, rain cape, champions of the new week | four families, first egg, jelly child, 25 pages |
+| 9 | seventh find, a Hill's back to wear | the giant walks, first works as a horse |
+| 10 | eighth find, a chain trick | **step 3 and his light**, twelve great works |
+| 11 | ninth find, step 6 with 14 great works | *thin:* only guests' pieces |
+| 12 | *thin:* a great work, tailor, new looks | step 4, three families |
+| 13 | **tenth find, first full page** | 50 pages, a family |
+| 14 | 75 pages and their light, next full page | *thin:* tailor |
+| 15 | **Suction Night opens** | **Suction Night opens** |
+| 16 | step 7, **twelfth light**, full page | first night won, two Muchlings, first machine, 12 families |
+| 17 | first night won, two Muchlings, first machine | two great works |
+| 18 | full page, a Hill's back | step 5, a dance |
+| 19 | *thin:* tailor, a new way | *thin:* a chapter of the book, tailor |
+| 20 | 18 wins over champions and their light | first friend out of a weather, two backs of Hills |
+| 21 | step 8, three Muchlings, a machine | calls the first Hill (it stands on day 22, the own hill comes on day 23) |
+
+Day 22: the fourth land. Small things (guests' pieces, looks new to the book) come on top nearly every day.
+**The second week now holds for the regular player.** The casual one meets the clouds only on day 23; his second week lives from step 3, eggs and Suction Night.
 
 ## The wishes
 
-| Regular | wanted | as decided | |
+| | wanted | as decided | |
 |---|---|---|---|
-| own hill | 5 to 7 h | **3.9 h, d4** | **missed, early** |
-| third Hill | not before 4 h | 4.1 h, d4 | met, just |
-| 12 families | about 4 h | **1.5 h, d1** | **missed, early** |
-| 24 families | not before 10 h | 54.7 h, d63 | met; the calendar holds it (sixth land) |
-| casual: own hill | before d45 | 5.0 h, d19 | met |
-| no two empty days running to d45 | | none (casual: one pair, d30) | met |
-| no three empty days running to d126 | | **five runs: d52 (3), d57 (6), d72 (5), d93 (5), d123 (3)** | **missed** |
-| largest single kind, hours 8 to 12 | at most 35 % | race 33 % | met, not firm |
-| largest single kind, hours 50 to 70 | at most 35 % | cup 22 %, dream 21 % | met |
-
-"Empty" = nothing one-off. With the small things (guests' pieces, hats, weekly things) there is something every day to d130. The race share moves between 25 and 43 % in games that differ by one small number, so read it as "about a third". Casual in hours 8 to 12: guests 37 %.
+| own hill, regular / casual | about h 4 / before d45 | 4.2 h, d4 / 5.5 h, d22 | met |
+| 12 families | about 4 h | 3.2 h (casual 3.9 h, d15) | met |
+| third Hill, regular | not before 4 h | 4.9 h, d5 | met |
+| 24 families | not before 10 h | d63 | met |
+| no two empty days to d45 | | none, both | met |
+| no three empty days to d126 | | regular one run: d115 (3); casual none | **missed by one** |
+| the same without counting clothes | | regular the same run; casual one pair before d45, five runs after (up to 6 days) | |
+| largest kind, h 8 to 12 / 50 to 70 | at most 35 % | wins in the rain 26 % / dreams 35 % | met / at the limit |
+| **casual: the land's Hills** | round five: three in 130 days | **one** | **worse** |
 
 | Reached | regular | casual | heavy |
 |---|---|---|---|
-| Hills 1 / 2 / 3 | 2.0 / 3.3 / 4.1 h | 3.7 / 8.3 / 21.1 h (d84) | 1.9 / 2.5 / 3.1 h |
-| Hills 4 to 9 | d22, 44, 65, 86, 107, 128: one to three days after each land opens | not in 130 days | - |
-| 25 / 50 / 75 pages | 1.1 / 5.1 / 9.9 h | 1.1 / 2.4 / 5.4 h | 0.9 / 9.5 / 20.7 h |
-| 9 / 18 / 27 champions | 3.9 / 6.8 / 12.9 h | 5.0 / 7.5 / 10.3 h | 2.9 / 21.7 h / - |
-| home step 3 / 7 / 9 / 10 | 1.5 / 16.0 / 33.0 / 47.8 h | 1.6 h / d123 / - / - | 1.3 / 39.1 h / - / - |
-| twelve lights | 9.9 h, d11 | 10.3 h, d41 | 21.7 h, d7 |
-| 36 families / book full | d126 / **d139** (121 h) | d126 / - | - |
+| Hills 1 / 2 / 3 | 1.8 / 3.0 / 4.9 h | 5.4 h, d21 / - / - | 2.2 / 2.8 / 3.7 h |
+| Hills 4 to 9 | d24, 62, 80, 103, 119, 144 | - | - |
+| home step 3 / 5 / 7 / 9 / 10 | 2.2 / 5.3 / 13.2 / 28.1 / 42.3 h | 2.3 / 4.3 / 14.7 h (d58) / - / - | 1.3 / 9.0 / 36.0 h / - / - |
+| twelve lights | 13.2 h, d15 | - | 24.3 h, d8 |
+| ten finds and first full page | 11.0 h, d12 | 9.8 h, d38 | 11.5 h, d3 |
+| tailors' pieces (105) / dreams' (118) | all / all | all / 108 | - |
+| book full | 126.6 h, d145 | - | - |
 
-After d140 nothing one-off is left for the regular player.
+## The first release alone (three lands, no update), regular pace, 60 days
 
-## The first release alone (three lands, no update ever), regular pace, 60 days
-
-| Plays | own hill | with which five of the twelve chances |
+| Plays | own hill | which five of the twelve chances |
 |---|---|---|
-| everything | 3.9 h, d4 | 25 pages, step 3, Hill 1, Hill 2, 9 champions |
+| everything | 4.2 h, d4 | Hill 1, 25 pages, step 3, Hill 2, 9 champions |
 | collects and fights | 10.6 h, d12 | 25, 50, 75 pages, 9 and 18 champions |
-| builds and calls Hills | 15.1 h, d17 | Hills 1, 2, 3, steps 3 and 7 |
-| builds and collects | 18.2 h, d20 | 25, 50, 75 pages, steps 3 and 7 |
+| builds and calls Hills | 11.3 h, d13 (was d17) | step 3, Hills 1, 2, 3, step 7 |
+| builds and collects | 13.0 h, d15 (was d20) | 25, 50, 75 pages, steps 3 and 7 |
 
-- **Any two kinds are enough: true,** for the three pairs tried. One kind alone ends at six lights, by arithmetic.
-- **Never needed for anybody's own hill: step 9 and 27 champions.** The mixed player does collect all twelve in the end, the last (step 9) at 34.6 h, d39.
-- For both builders everything waits for **step 7**. It is the slowest of the twelve chances that count.
-- With no update the first run of empty days starts on **d28** (7 days). Land four on d21 comes in time.
+Step 9 and 27 champions are still needed by nobody for the own hill. With no update the first empty run of the mixed player starts on **d35** (11 days); in round five it was d28.
 
-## Smallest changes, one number each
+## Smallest changes, tried
 
-| Tried | own hill | 12 families | third Hill | walk / step 3 | empty runs of 3 to d126 |
-|---|---|---|---|---|---|
-| as decided: hearts 2, 2, 3, 5 | 3.9 h | 1.5 h | 4.1 h | 1.5 / 1.5 h | 5 |
-| **hearts 3, 3, 5, 8** (guests 3, 5) | 4.0 h | **3.7 h** | 4.7 h | 2.4 / 2.4 h | not run |
-| hearts 4, 4, 6, 10 (guests 4, 6) | 4.9 h | 5.5 h | 5.2 h | 3.3 h | not run |
-| each Hill one or two hearts more | 4.0 / 4.2 h | 1.5 h | 4.7 / 5.2 h | 1.5 h | not run |
-| pages 30, 60, 90 (with hearts 4, 4, 6, 10) | 4.9 h | 5.5 h | 5.2 h | 3.3 h | not run |
-| clothes 60 instead of 30 | 3.9 h | 1.5 h | 4.1 h | 1.5 h | 3 |
-| **clothes 120 instead of 30** | 3.9 h | 1.5 h | 4.1 h | 1.5 h | **none** |
-| both bold rows together | 4.0 h | 3.7 h | 4.4 h | 2.4 / 2.5 h | none |
+1. **A quarter heart for each win in the rain that brings a look new to the book, at most eight in a land** (two hearts). The clouds take the casual player away from his land, and a win in the rain sews nothing.
 
-1. **Hearts 3, 3, 5, 8** mend the twelve families and bring the giant's light to 2.5 h. They differ by family, never by count.
-2. **120 clothes**, opened three with each home step and one every second day, mend the empty days. **Price:** the casual player spends his stars on them and his home stays at step 3 for all 130 days (step 4 at 6.7 h without). So clothes should be *found*, not bought; that is not simulated.
-3. **The own hill at 5 h: no single number does it without harm.** Nine champions are simply the first win over each of the nine, and that comes by the way. Hearts 4, 4, 6, 10 reach 4.9 h, but push the walk to 3.3 h. I would let the promise be "about hour 4".
+| | casual | regular |
+|---|---|---|
+| Hills 2 / 3 | never → **d28 / d34** | 3.0 → 3.6 h / 4.9 → 4.5 h |
+| fifth Hill | - | d62 → d49 |
+| twelve lights | never → d55 | 13.2 → **11.4 h** (back inside act `out`) |
+| empty runs of three | none | d115 → d106: moved, not closed |
 
-## All nine lands at once (`calendar` 0), regular, 120 days
+2. **The last empty run** (three days from d115, between Film City on d105 and the Great Cup on d119) is not closed. The Great Cup four days earlier would do it by the calendar; not tried.
+3. **The tailor must not come before the giant.** Tailor and home take the same stuff. Whoever buys clothes first gets step 3 at 11.4 h instead of 2.2, the own hill at 6.2 h. In the file the player pays the home first. As a rule of the game: the tailor opens after step 3, or shows what the home still needs.
+4. **The shops must not open with the release.** The calendar has "shops of the village" on d77 and I took that. Open from day one, step 4 slips from 3.4 to 21 h, because 1,000 stars a piece eats every star. `CALENDAR.md` and `HERO.md` give no date.
 
-| own hill | Hills 1 / 3 / 9 | 12 / 24 / 36 families | twelve lights | home 7 / 10 | book full | nothing new from | largest kind, h 8 to 12 / 50 to 70 |
+## Fathom: S1 to S5 without a block
+
+Only S6 is open: the paper playtests and critics nobody has run.
+**Save points for the playtests are there:** `sim/results.json` keeps them at 10 min, 1, 2, 5 and 10 h for every player, and `fathom trial brief playtest-early`, `-mid` and `-late` print theirs (regular at minute 10 and hour 2, heavy at hour 10, day 4).
+
+## `spine.json`: `at`, `marker`, order; what no longer fits
+
+New markers: `golden_land` = `find >= 3`, `fourth_land` = `open >= 4`. Missing ids `clouds` and `first_look` are unlocks in `economy.json`. The beats now stand in order of time.
+
+| Beat | now | | Beat | now | | Beat | now |
 |---|---|---|---|---|---|---|---|
-| 5.2 h | 3.7 / 7.7 / 39.4 h | 1.1 / 2.0 / 3.1 h | 7.7 h | 21.1 / 67.2 h | d79 | d81 | Suction Night 38 % / dusk giants 23 % |
+| toon_hill | 1.8 h | | mama_hill | 4.2 h | | hundred | 20.5 h |
+| walk | 2.1 h | | clouds | 4.5 h | | giants_bath | 30 h (lived 28.1) |
+| giants_light | 2.2 h | | golden_land | 5 h | | dream / floor9 | 31 / 32 h |
+| two_rooms | 2.3 h | | twelve | 13 h | | floor27 | 35 h |
+| jelly_cat | 3 h (lived 1.9) | | night_bell | 14.5 h | | all36 | 110 h |
+| chains | 3.5 h | | fourth_land | 18.3 h | | baron / book | 125 / 127 h |
 
-The calendar alone carries the game from d81 to d140.
+- **twelve** is in act `out` (3 to 12 h) and lives at 13.2 h. With proposal 1 it fits (11.4 h).
+- **golden_land** says `first_look` is new there. It is not: the first friend out of a weather comes after a gong, at 1.5 h (day 2). New at 5 h is only that *she* made the weather.
+- **fourth_land**: "six guests run past you: they are home". From under the cloud come three families of each land, so three friends are home.
+- `CLOUDS.md` promises the golden friend at minute 34. The simulated player gets it at 1.5 h, because he does not know that he should run.
 
-## Beats of `spine.json`: only `at` and `marker` changed
+## Clothes: what the file says
 
-All beats up to `fence` untouched (31 s to 52 min lived). `book` 78 h could not be: the ninth land opens at 109 h.
-
-| Beat | was | now | regular lives it | | Beat | was | now | regular lives it |
-|---|---|---|---|---|---|---|---|---|
-| toon_hill | 75 m | 1.6 h | 2.0 h | | twelve | 12 h | 10 h | 9.9 h |
-| walk | 1.5 h | 1.7 h | 1.5 h | | hundred | 21 h | 21 h | 20.9 h |
-| two_rooms | 1.8 h | 1.8 h | 1.8 h | | dream | 2.3 h | 31 h | 30.6 h, d35 |
-| giants_light | 2.3 h | 2.3 h | 1.5 h | | floor9 | 10 h | 32 h | 31.9 h |
-| jelly_cat | 3.8 h | 3 h | 1.8 h | | giants_bath | 50 h | 33 h | 33.0 h |
-| mama_hill | 6.5 h | 5 h | 3.9 h | | floor27 | 23 h | 35 h | 34.9 h |
-| chains | 7.5 h | 5.5 h | 4.4 h | | all36 | 24 h | 109 h | 109.3 h, d126 |
-| night_bell | 3 h | 12.5 h | 12.5 h, d14 | | baron / book | 13 / 78 h | 112 / 121 h | 111.5 / 120.7 h |
-
-Markers: `twelve` = `big >= 12`. `two_rooms` = `home >= 1 and w_house >= 3`: the marker I had named (`>= 2`) is now met at 53 min. It is a stand-in: joining two houses is not in the simulator.
-
-Beats that no longer fit act or text:
-- **dream** (act `toon`, 1 to 3 h): lives at 31 h; the act's question "what does it dream?" has no answer before d35.
-- **night_bell** (act `out`): d14, half an hour after the act ends. **floor9** (`out`): 32 h.
-- **floor27, all36, baron** (act `around`, 12 to 30 h): 35, 109, 112 h, all in `forever`.
-- **twelve** (`around`): the lights are there at 10 h, still in `out`; its text says "the ninth Hill lies down", and that is d128.
-- **book**: its text has a guest on the last page (a snail of moon). Guests are families of folded lands, and from d126 none is folded.
-
-## Fathom, S5: three blocks left, all one design question
-
-Regular, nothing new for 39, 42 and 33 minutes at 6.2, 8.0 and 9.0 h (d7 to d11; limit 30). Three lands are used up and Suction Night is not there yet. Clothes 120 closes two of the three; both bold rows leave one (41 min at 7.2 h). **Question: what is new in the second week?**
-`homecoming` no longer blocks: it is now once each real morning and pays only when something was made; a second visit in the evening is not counted. After the 48 works (d24) it brings nothing new. For the casual player it stays a warning (his day is 15 minutes).
+Sewn 104 (34 in the first three lands), Hills 27, friends 36, wonders 18: as you wrote. Different: the tailors sell **105** pieces (Toon 18, Plush 16, Jelly 10, Painted 8, Fluff 7, Clay 14, Foil 7, Film 7, Moon 18), three to nine a set after what is free and what comes by itself; a piece costs 33 stuff on average. Dreams give **118**. The shop has five sets beside its 18, so 49 pieces. The kind "sky" (13) is not in `content/Wardrobe.luau` yet.
 
 ## How it was counted, and what is a guess
 
-- **Mended in the model:** the bot used to stand before a ready Hill for hours, and wins over champions had no goal. Both now happen at once, and that alone moved the own hill from 5.2 to 3.9 h (casual 5.2 to 5.0 h). So the hour hangs on how eager the player is: **about 4 to 5 h is the honest range.**
-- **The fourth round's "pure finder leaves most guests standing" was the engine,** which shuns anything with a limited stock. Used places are now counted upwards instead.
-- The giant gets up 25 minutes after the eighth light of the home. Losing three times (one heart a week), helping in somebody else's ring and dew kept for a later egg are not in it.
-- Shut in the model because no date is decided: weather, carrying looks, patches, corners, invited friends.
-- Guesses of mine: places per land and game day from ACTIVITIES; shops 800 stars, one a day from d77. 45,000 stars lie idle at 70 h.
+- A great weather gives three wins; at most one made weather for each game day played (paid once in the land one is in). Whoever makes them in every land has the ten finds at 9.4 h instead of about 11. Two wins a weather change almost nothing.
+- Looks: chance of a new one = share still missing. **First full page = ten finds and 30 looks: my estimate,** each further page 8 more. Thanks: one a weather. The sky's own weathers and eggs that take a look are not in it, so looks come a little too slowly.
+- Clothes are taken along the way, never chased. Whoever chases every piece dreams 42 % of hours 50 to 70 and has the fifth Hill on d123.
+- Mind: the bot prefers what comes soon. That is why every small thing one adds costs it a long goal; people do it less.
 
 ---
 
 # What still holds from the earlier rounds
 
-Tables of rounds two to four are in git (8afa2f51, 98b96b52); their hours are out of date.
+Tables of rounds two to five are in git (98b96b52, 8afa2f51, 0d9fb951); where they differ, the hours above count.
 
-**Second (hearts, eggs)**
-- The egg clock, wishes and bed eggs decide when the book is full, not the families.
-- One rule that pays for a single goal draws the simulated player to that one thing. Shares of time are the softest numbers here, days to a goal the firmest.
-- As built, `systems/nests` (`HEAT`) warmed the egg 1.5 times as fast beside a house and twice beside a hill. That is not in any run.
-
-**Third (the home)**
-- Stones never hold a step up, stars do.
-- The purse is never hopeless (eight lights after 45 minutes) and never enough for all wishes (50 % at 30 and 60 h). From about hour 25 a modest evening is free.
-- With kittens as the only workers the steps hardly come later: who is big tonight matters little for them.
-- 18 guests spread over the week are better than all on Saturday: one empty day at most instead of five.
-- Casual: the things of the week cost about 56 minutes, he has 68.
+**Fifth (calendar, twelve chances)**
+- Any two of the four kinds of play are enough for the own hill; one alone ends at six lights. For builders everything waits for step 7.
+- Land four on d21 comes in time. All nine lands at once would leave the regular player without news from d81.
+- After the book is full (now d145) nothing one-off is left.
+- `homecoming` counts once each real morning; after the 48 works it brings nothing new.
+- The own hill hangs on how eager the player is: about 4 to 5 h is the honest range.
 
 **Fourth (four sources of light)**
 - The locked lands are the only real brake on making friends; trust alone is none.
 - One more land is worth about 2 h to the regular player and 3.3 h to the casual one.
-- Hearts are counted for each land; leftovers of one never pay for the next.
 - Full pay for 15 waves a day closes the endless bell without moving any other time.
 
-**Always:** greedy players without taste, friends or seasons. Nobody has played any of this. Read times as "about", an hour either way, more after day 60.
+**Third (the home)**
+- Stones never hold a step up, stars do.
+- The purse is never hopeless and never enough for all wishes; from about hour 25 a modest evening is free.
+- Kittens as the only workers hardly slow the steps: who is big tonight matters little for them.
+- 18 guests spread over the week are better than all on Saturday.
+
+**Second (hearts, eggs)**
+- The egg clock, wishes and bed eggs decide when the book is full, not the families.
+- One rule that pays for a single goal draws the simulated player to that one thing. Shares of time are the softest numbers here, days to a goal the firmest.
+- As built, `systems/nests` (`HEAT`) warmed the egg faster beside a house or a hill. That is not in any run.
+
+**Always:** greedy players without taste, friends or seasons. Read times as "about", an hour either way, more after day 60.

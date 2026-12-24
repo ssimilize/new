@@ -347,7 +347,7 @@
     },
     {
       "id": "toon_hill",
-      "at": "1.6h",
+      "at": "1.8h",
       "act": "toon",
       "doing": "Play Toon's chord on ten hearts; its own Hill gets up for you and at most five friends.",
       "goals": {
@@ -378,7 +378,7 @@
     },
     {
       "id": "walk",
-      "at": "1.7h",
+      "at": "2.1h",
       "act": "toon",
       "doing": "Eight lights of the home slide into the slope beside the door. He gets up with the house, the tower and yesterday's cake on his back; you run between your own things while the meadow goes by below, and point at the land where he shall lie down.",
       "goals": {
@@ -402,57 +402,8 @@
       "marker": "walk"
     },
     {
-      "id": "two_rooms",
-      "at": "1.8h",
-      "act": "toon",
-      "doing": "Push two houses against each other until they sew themselves together: one room more, with a door in the seam. Put a fan into the bed.",
-      "goals": {
-        "now": "What does a drum do inside a cottage?",
-        "session": "A room for each of the three.",
-        "long": "A house nobody else has, with twenty-four rooms."
-      },
-      "new": [
-        "build",
-        "corner"
-      ],
-      "brings": [
-        "rooms that belong together",
-        "a heart in every room that changes what it does"
-      ],
-      "friction": "Two houses are six lights, and he below wants eight.",
-      "decision": "A palace that stays at home or small things that walk along.",
-      "feeling": "Mine, and I thought of it myself.",
-      "marker": "home >= 1 and w_house >= 3"
-    },
-    {
-      "id": "dream",
-      "at": "31h",
-      "act": "forever",
-      "doing": "With its update (day 35 of the release): lay three friends into a heap, watch the bubble grow and jump in.",
-      "goals": {
-        "now": "Reach the door of floor two.",
-        "session": "Bring home one thing that cannot exist.",
-        "long": "The floor where only a kitten may go on."
-      },
-      "new": [
-        "dreams",
-        "dreams_open",
-        "dream",
-        "corner"
-      ],
-      "brings": [
-        "dungeons",
-        "dream things",
-        "a mark on the bed"
-      ],
-      "friction": "Every third floor takes lights away: who was a hill up here is a horse down there.",
-      "decision": "Who sleeps first (place), second (trouble), third (wish).",
-      "feeling": "It dreamt of our bridge!",
-      "marker": "n_dream >= 0.99"
-    },
-    {
       "id": "giants_light",
-      "at": "2.3h",
+      "at": "2.2h",
       "act": "toon",
       "doing": "Finish the third step of the home. Beside his eye a light comes out of the grass and flies into your hand: his own.",
       "goals": {
@@ -473,29 +424,27 @@
       "marker": "home >= 2"
     },
     {
-      "id": "night_bell",
-      "at": "12.5h",
-      "act": "around",
-      "doing": "With its update: ring the dinner bell. The Muchlings come up the hill with vacuum cleaners, and all you ever built does its act to them. Pull the light out of what is out of breath, into what they come to next.",
+      "id": "two_rooms",
+      "at": "2.3h",
+      "act": "toon",
+      "doing": "Push two houses against each other until they sew themselves together: one room more, with a door in the seam. Put a fan into the bed.",
       "goals": {
-        "now": "Not one of them reaches the lamp.",
-        "session": "The machine that comes last wants sizes. Which?",
-        "long": "Ten machines as toys in the yard."
+        "now": "What does a drum do inside a cottage?",
+        "session": "A room for each of the three.",
+        "long": "A house nobody else has, with twenty-four rooms."
       },
       "new": [
-        "ring_night",
-        "night",
-        "set_muchlings",
-        "set_machines"
+        "build",
+        "corner"
       ],
       "brings": [
-        "the home as a toy that defends itself",
-        "toys that were machines"
+        "rooms that belong together",
+        "a heart in every room that changes what it does"
       ],
-      "friction": "Twelve lights are awake, whoever has built more has to choose.",
-      "decision": "Light to the trampoline by the gate or to the fan on the slope.",
-      "feeling": "They rolled down the whole hill!",
-      "marker": "nightwin >= 0.9"
+      "friction": "Two houses are six lights, and he below wants eight.",
+      "decision": "A palace that stays at home or small things that walk along.",
+      "feeling": "Mine, and I thought of it myself.",
+      "marker": "home >= 1 and w_house >= 3"
     },
     {
       "id": "jelly_cat",
@@ -525,8 +474,32 @@
       "marker": "foreign_child"
     },
     {
+      "id": "chains",
+      "at": "3.5h",
+      "act": "out",
+      "doing": "Garden to oven to treats: bake the favourite snack of the one friend who has not lived anything new, so that the pair lays again.",
+      "goals": {
+        "now": "See whether they lay an egg tonight.",
+        "session": "The whole row of plush.",
+        "long": "Step ten: twelve workplaces."
+      },
+      "new": [
+        "chain",
+        "home"
+      ],
+      "brings": [
+        "three-step chains",
+        "favourite snacks as memories",
+        "pressed blocks"
+      ],
+      "friction": "Five workplaces and lights for one hill and one house.",
+      "decision": "Blocks for the next step of the hill, or treats for a pair that should lay.",
+      "feeling": "The evening's choice from yesterday paid.",
+      "marker": "home >= 3 and total_treats >= 10"
+    },
+    {
       "id": "mama_hill",
-      "at": "5h",
+      "at": "4.2h",
       "act": "out",
       "doing": "Pour all eight lights into her. She is as tall as in the first minute, and this time you did it.",
       "goals": {
@@ -552,7 +525,7 @@
     },
     {
       "id": "clouds",
-      "at": "5.3h",
+      "at": "4.5h",
       "act": "out",
       "doing": "On her back, as tall as a hill. A cloud bumps against her nose and she bats it like a ball of wool. It rolls over half the land into another one, and it thunders.",
       "goals": {
@@ -575,7 +548,7 @@
     },
     {
       "id": "golden_land",
-      "at": "7h",
+      "at": "5h",
       "act": "out",
       "doing": "Hold a cloud against the low sun until it is full, wring it out, and a wave of gold runs over the meadow. Every wild one in it turns golden, and everybody on the server rides over.",
       "goals": {
@@ -595,31 +568,150 @@
       "friction": "Four minutes, and she has to come down for it.",
       "decision": "Win one yourself, or stay up and fill the next cloud for the others.",
       "feeling": "They all came because of my cat.",
-      "marker": "n_look >= 1"
+      "marker": "find >= 3"
     },
     {
-      "id": "chains",
-      "at": "5.5h",
+      "id": "twelve",
+      "at": "13h",
       "act": "out",
-      "doing": "Garden to oven to treats: bake the favourite snack of the one friend who has not lived anything new, so that the pair lays again.",
+      "doing": "The last light that can be yours flies in. Hill, house, horse: a body for each of the three.",
       "goals": {
-        "now": "See whether they lay an egg tonight.",
-        "session": "The whole row of plush.",
-        "long": "Step ten: twelve workplaces."
+        "now": "Try all three big at once.",
+        "session": "Find the last footprint.",
+        "long": "Everything twelve lights can do."
       },
       "new": [
-        "chain",
-        "home"
+        "light"
       ],
       "brings": [
-        "three-step chains",
-        "favourite snacks as memories",
-        "pressed blocks"
+        "twelve lights, for ever",
+        "from now on a new light belongs to the home"
       ],
-      "friction": "Five workplaces and lights for one hill and one house.",
-      "decision": "Blocks for the next step of the hill, or treats for a pair that should lay.",
-      "feeling": "The evening's choice from yesterday paid.",
-      "marker": "home >= 3 and total_treats >= 10"
+      "friction": "From here on nothing makes the pool grow.",
+      "decision": "Three bodies in the open or one hill and four lights in reserve.",
+      "feeling": "Complete, and at the beginning.",
+      "marker": "big >= 12"
+    },
+    {
+      "id": "night_bell",
+      "at": "14.5h",
+      "act": "around",
+      "doing": "With its update: ring the dinner bell. The Muchlings come up the hill with vacuum cleaners, and all you ever built does its act to them. Pull the light out of what is out of breath, into what they come to next.",
+      "goals": {
+        "now": "Not one of them reaches the lamp.",
+        "session": "The machine that comes last wants sizes. Which?",
+        "long": "Ten machines as toys in the yard."
+      },
+      "new": [
+        "ring_night",
+        "night",
+        "set_muchlings",
+        "set_machines"
+      ],
+      "brings": [
+        "the home as a toy that defends itself",
+        "toys that were machines"
+      ],
+      "friction": "Twelve lights are awake, whoever has built more has to choose.",
+      "decision": "Light to the trampoline by the gate or to the fan on the slope.",
+      "feeling": "They rolled down the whole hill!",
+      "marker": "nightwin >= 0.9"
+    },
+    {
+      "id": "fourth_land",
+      "at": "18.3h",
+      "act": "around",
+      "doing": "Saturday, three o'clock. The whole server takes hold of the thread and pulls. The cloud rolls up, the Painted Forest unfolds, and six guests run past you: they are home.",
+      "goals": {
+        "now": "Ride along the seam where the colour is still running.",
+        "session": "The first of its four families.",
+        "long": "Its Hill."
+      },
+      "new": [
+        "set_lands"
+      ],
+      "brings": [
+        "a law of walking one did not know",
+        "the lights of the guests who already live with you, all at once",
+        "a new law for every egg"
+      ],
+      "friction": "Twenty hills can pull the thread, but the new mouse holes want kittens.",
+      "decision": "On to the new Hill, or home, where the lights come flying.",
+      "feeling": "I was there when it opened.",
+      "marker": "open >= 4"
+    },
+    {
+      "id": "hundred",
+      "at": "20.5h",
+      "act": "around",
+      "doing": "Leaf through the book: a hundred pages, and whole rows begin to close.",
+      "goals": {
+        "now": "The one gap in the row of clay.",
+        "session": "Tonight's two eggs into the right two lands.",
+        "long": "A chapter that is full: invite one page as your own guest for a week."
+      },
+      "new": [
+        "page100",
+        "chapter"
+      ],
+      "brings": [
+        "a guest of your choice for a week",
+        "looks from ten weathers"
+      ],
+      "friction": "The fewer pages are missing, the fewer walk past by themselves.",
+      "decision": "Egg for the certain page or dream for a surprising one.",
+      "feeling": "I know them all by name.",
+      "marker": "book >= 100"
+    },
+    {
+      "id": "giants_bath",
+      "at": "30h",
+      "act": "forever",
+      "doing": "Build a bath for giants from teacups, invite two friends, scrub a Hill's cub.",
+      "goals": {
+        "now": "Fill the bath.",
+        "session": "Who comes to bathe tomorrow?",
+        "long": "A valley that people visit."
+      },
+      "new": [
+        "set_props",
+        "home",
+        "page200"
+      ],
+      "brings": [
+        "step nine: ten workplaces",
+        "building with big things"
+      ],
+      "friction": "The bath as a hill takes eight of the home's lights for as long as it stands.",
+      "decision": "The bath big for the evening, or the press big for the night.",
+      "feeling": "People come to see it.",
+      "marker": "home >= 8"
+    },
+    {
+      "id": "dream",
+      "at": "31h",
+      "act": "forever",
+      "doing": "With its update (day 35 of the release): lay three friends into a heap, watch the bubble grow and jump in.",
+      "goals": {
+        "now": "Reach the door of floor two.",
+        "session": "Bring home one thing that cannot exist.",
+        "long": "The floor where only a kitten may go on."
+      },
+      "new": [
+        "dreams",
+        "dreams_open",
+        "dream",
+        "corner"
+      ],
+      "brings": [
+        "dungeons",
+        "dream things",
+        "a mark on the bed"
+      ],
+      "friction": "Every third floor takes lights away: who was a hill up here is a horse down there.",
+      "decision": "Who sleeps first (place), second (trouble), third (wish).",
+      "feeling": "It dreamt of our bridge!",
+      "marker": "n_dream >= 0.99"
     },
     {
       "id": "floor9",
@@ -645,97 +737,6 @@
       "marker": "depth9"
     },
     {
-      "id": "twelve",
-      "at": "10h",
-      "act": "out",
-      "doing": "The last light that can be yours flies in. Hill, house, horse: a body for each of the three.",
-      "goals": {
-        "now": "Try all three big at once.",
-        "session": "Find the last footprint.",
-        "long": "Everything twelve lights can do."
-      },
-      "new": [
-        "light"
-      ],
-      "brings": [
-        "twelve lights, for ever",
-        "from now on a new light belongs to the home"
-      ],
-      "friction": "From here on nothing makes the pool grow.",
-      "decision": "Three bodies in the open or one hill and four lights in reserve.",
-      "feeling": "Complete, and at the beginning.",
-      "marker": "big >= 12"
-    },
-    {
-      "id": "baron",
-      "at": "112h",
-      "act": "forever",
-      "doing": "Baron Most is as big as the moon. Everything you own is too small. The smallest thing in the world climbs off your shoulder.",
-      "goals": {
-        "now": "Hold the hand nobody can hold any more.",
-        "session": "Bring Mama's light home.",
-        "long": "A neighbour with a very large vacuum cleaner."
-      },
-      "new": [
-        "baron"
-      ],
-      "brings": [
-        "the end of the story",
-        "his shop next door",
-        "the light he took comes back as a lamp"
-      ],
-      "friction": "No size wins against him.",
-      "decision": "Give or keep: the last light is offered, not taken.",
-      "feeling": "A lump in the throat, then laughing.",
-      "marker": "baron"
-    },
-    {
-      "id": "fourth_land",
-      "at": "18h",
-      "act": "around",
-      "doing": "Saturday, three o'clock. The whole server takes hold of the thread and pulls. The cloud rolls up, the Painted Forest unfolds, and six guests run past you: they are home.",
-      "goals": {
-        "now": "Ride along the seam where the colour is still running.",
-        "session": "The first of its four families.",
-        "long": "Its Hill."
-      },
-      "new": [
-        "set_lands"
-      ],
-      "brings": [
-        "a law of walking one did not know",
-        "the lights of the guests who already live with you, all at once",
-        "a new law for every egg"
-      ],
-      "friction": "Twenty hills can pull the thread, but the new mouse holes want kittens.",
-      "decision": "On to the new Hill, or home, where the lights come flying.",
-      "feeling": "I was there when it opened.",
-      "marker": "TODO"
-    },
-    {
-      "id": "hundred",
-      "at": "21h",
-      "act": "around",
-      "doing": "Leaf through the book: a hundred pages, and whole rows begin to close.",
-      "goals": {
-        "now": "The one gap in the row of clay.",
-        "session": "Tonight's two eggs into the right two lands.",
-        "long": "A chapter that is full: invite one page as your own guest for a week."
-      },
-      "new": [
-        "page100",
-        "chapter"
-      ],
-      "brings": [
-        "a guest of your choice for a week",
-        "looks from ten weathers"
-      ],
-      "friction": "The fewer pages are missing, the fewer walk past by themselves.",
-      "decision": "Egg for the certain page or dream for a surprising one.",
-      "feeling": "I know them all by name.",
-      "marker": "book >= 100"
-    },
-    {
       "id": "floor27",
       "at": "35h",
       "act": "forever",
@@ -759,7 +760,7 @@
     },
     {
       "id": "all36",
-      "at": "109h",
+      "at": "110h",
       "act": "forever",
       "doing": "The last silhouette in the book gets its colours: the family you had only heard of answers your whistle.",
       "goals": {
@@ -781,32 +782,31 @@
       "marker": "all_families"
     },
     {
-      "id": "giants_bath",
-      "at": "33h",
+      "id": "baron",
+      "at": "125h",
       "act": "forever",
-      "doing": "Build a bath for giants from teacups, invite two friends, scrub a Hill's cub.",
+      "doing": "Baron Most is as big as the moon. Everything you own is too small. The smallest thing in the world climbs off your shoulder.",
       "goals": {
-        "now": "Fill the bath.",
-        "session": "Who comes to bathe tomorrow?",
-        "long": "A valley that people visit."
+        "now": "Hold the hand nobody can hold any more.",
+        "session": "Bring Mama's light home.",
+        "long": "A neighbour with a very large vacuum cleaner."
       },
       "new": [
-        "set_props",
-        "home",
-        "page200"
+        "baron"
       ],
       "brings": [
-        "step nine: ten workplaces",
-        "building with big things"
+        "the end of the story",
+        "his shop next door",
+        "the light he took comes back as a lamp"
       ],
-      "friction": "The bath as a hill takes eight of the home's lights for as long as it stands.",
-      "decision": "The bath big for the evening, or the press big for the night.",
-      "feeling": "People come to see it.",
-      "marker": "home >= 8"
+      "friction": "No size wins against him.",
+      "decision": "Give or keep: the last light is offered, not taken.",
+      "feeling": "A lump in the throat, then laughing.",
+      "marker": "baron"
     },
     {
       "id": "book",
-      "at": "121h",
+      "at": "127h",
       "act": "forever",
       "doing": "The last page: a snail of moon. It hatches tonight, up there, on your back, and it can hold a hill.",
       "goals": {

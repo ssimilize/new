@@ -13,7 +13,7 @@ Why this page: thirty simulated days (`design/fathom/sim/REPORT.md`) say that a 
 | 20 min | the gong: one of 27 Hills; 90 s after it got up it wrings out its own weather over the land, four minutes long, and the wild ones wear it (`CLOUDS.md`) | seed; never the same land twice in a row | hills, clouds |
 | 24 min, a game day | hours of each land (its page, section 9), weather, four ways awake in each land, routes of the races, where the herds are | seed | land, wild, games |
 | 72 min | a dusk giant out of a dream, on every third sunset | 15 giants, 12 wishes | hills |
-| a real day | **the wonder of the day**, the plan of the Lost Halls, which families are guests in which land, six pieces in the shops of the folk, one foreign stuff out in the world | table below, seed | hills, games, wild, folk |
+| a real day | **the wonder of the day**, the plan of the Lost Halls, which families are guests in which land, six pieces in the window of the shops of the folk (she takes one a *week*), one new piece from every tailor, one foreign stuff out in the world | table below, seed | hills, games, wild, folk |
 | your own day | what ripened at home: works, egg, slow seed, traveller's postcard, a visitor, the bowl at the gate, who lived in last night's dream | the player's save | home, nests, wild |
 | a week | one rule of the cups turned round, a new course for "Three lights, nine lands", what the Big Hands made, the picture of Varnishing Day | tables, players | folk, games, land |
 | about a month | the great patch: all servers sew one new piece of land together. It stays for ever, with the threads of everybody who helped | players | land |

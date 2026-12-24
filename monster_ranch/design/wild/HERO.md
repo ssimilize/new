@@ -31,14 +31,14 @@ Always certain, never chance, nothing twice: each place knows the next piece you
 
 | Where | What |
 |---|---|
-| **the tailor of each land** (one of the folk) | nine new outfits, each *made of its land*: ink and paper, jelly, clay, plush, foil, wet paint, film, fluff, moon; six pieces each, for 20 to 60 units of that stuff |
+| **the tailor of each land** (one of the folk) | nine new outfits, each *made of its land*: ink and paper, jelly, clay, plush, foil, wet paint, film, fluff, moon; six pieces each, for 20 to 60 units of that stuff; **one piece a day**, what she did not take waits, up to three (`NUMBERS.md` 19.2) |
 | the 27 champions | the piece one sees on them: a hat, a cloak, a thing in the hand |
 | dreams | the sets of the fifteen dream worlds: a piece at floor 3, 6, 9 of that place |
 | the nine Hills that are your friends | wings, tails, capes: one Hill, one back |
 | hat thief, mouse holes, travellers | hats, things for the hand, companions |
 | silver sewing of a land | thread: dyes, glow, fabrics |
 | wonders of the week | auras, steps, trails |
-| shops of the folk | six looks a day for 1,000 stars |
+| shops of the folk | six looks in the window, others tomorrow; **she takes one a week**, 1,000 stars, up to three wait (`NUMBERS.md` 19.3) |
 
 A whole set has an entrance, an aura and its awakening: **when your monster becomes a hill, you awaken with it.** Two seconds, for everybody to see.
 

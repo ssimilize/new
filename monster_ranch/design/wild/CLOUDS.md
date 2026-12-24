@@ -60,6 +60,12 @@ a hill is worth asking.
 
 **Thanks.** Whoever wins a look that is new to her book in a weather somebody made sends a heart up to the maker: both see it fly.
 
+**It sews.** The same win sews a quarter of a heart at the patch of that land, at most eight in a land, in the weathers of the sky too
+(`NUMBERS.md` 19.1). So a day of golden friends brings the land's own Hill closer.
+
+**The first one comes by herself.** The first time a great weather runs over a player whose book has no look yet, the nearest wild one
+of a family she lacks, one she could win now, runs towards her as soon as the front has passed it. Nobody has to tell her what gold means.
+
 ## Numbers
 
 - Reach: 70 studs from her head to the middle of the cloud, flat. Bat 60 studs/s, at most one a second. Wring 1.2 s.
