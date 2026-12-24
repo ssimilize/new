@@ -28,8 +28,12 @@ Newest last. A session that takes this lane over reads the tail first.
   Both ran with their real rules and views against stand-ins; specs `night`, `parcel` and films have not run.
 - Toon of Tasks is full (59,954 of 60,000 triangles): new shapes only under `plush/` and `jelly/`.
 - 16:50, battery: the worker of my line is stopped, the line itself is kept (`python tools/line.py games` takes it up again; put `tasks/tests/parcel` in as well).
-  A helper builds `fetch` in `work`; afterwards dye, tower, post (shapes are made, `systems/made_more`).
+  `fetch` is open (state and what has not run: `systems/work/README.md`); next dye, tower, post, with the press as model (shapes are made, `systems/made_more`).
 - Next: read the line, mend, evening bot, Studio.
 - Labs that help (build/labs, not in git): `tasks_check` (is every place flat, dry, free), `tasks_spot <land> <radius> <steepness>`, `tasks_hide`, `tasks_dress`,
   `tasks_pure <spec>` (specs without a kernel, no queue).
 - 2026-12-24T17:56:24Z doing: games: 15 kinds in Toon, Plush, Jelly; evening, morning, leaves; runs and films in one line
+- Pay (24 Dec, 17:05): plug and keyhole 40, cork 60, seek 120, trail 150. The evening table said herd, bell, lamps, rope, boats, picnic, flower, bubble, sumo, trail are never
+  finished: they were asleep under their nightcaps, the bot of that hour only woke what it begins. The bot does now; run the evenings again.
+- When power is back, in this order: line (`python tools/line.py games`), `tasks/tests/parcel`, `tasks/tests/phone_ways --limit 600`, evenings `--seed 4`, `--players 6 --seed 7`, films.
+- Open question: `stump_count` paid 0 stars in `phone_run`. `build/shots/tasks-hole` is from 11:18, before its mends: do not judge it.
