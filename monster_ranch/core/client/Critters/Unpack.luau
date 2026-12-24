@@ -4,12 +4,14 @@
 
 		Unpack.open({ StringValue }) -> buffer                     base64 and zstd undone
 		Unpack.inflate(buffer) -> buffer                           only zstd
-		Unpack.parts(data, rest?) -> { part }                      in the order they lie in the file
+		Unpack.parts(data, rest?, lift?) -> { part }               in the order they lie in the file; lift: see Unpack.lit
 		    part = { name, rigid, width, pixels (RGBA), places, normals, uvs, faces, bones, weights, low, high, triangles }
 		    places normals uvs   one entry a corner: Vector3, Vector3, Vector2;  1 = body height
 		    faces                { a, b, c } numbers of corners;  the ink comes after the skin, with corners of its own
 		    bones, weights       one list a corner: numbers of the rig's bones, shares that add up to 1 (nil for a rigid part)
 
+		Unpack.lit(r, g, b, lift) -> number                        a colour (0 to 255 each) with light of its own, as a pixel:
+		                                                           `lift` times as bright, the same hue, never quite white
 	rest() is called every few hundred corners and may yield: a form is unpacked a little per frame.
 	The format is written down in tools/pets.py.
 ]]
@@ -38,9 +40,35 @@ function Unpack.inflate(packed: buffer): buffer
 	return EncodingService:DecompressBuffer(packed, (Enum :: any).CompressionAlgorithm.Zstd)
 end
 
+-- How bright each byte of a picture is.
+local BRIGHT = table.create(256)
+for i = 0, 255 do
+	BRIGHT[i + 1] = if i <= 10 then i / 255 / 12.92 else ((i / 255 + 0.055) / 1.055) ^ 2.4
+end
+local KNEE = 0.75 -- from here on it rises less and less: a pale coat in the sun keeps its folds
+
+local function byte(bright: number): number
+	local v = if bright <= 0.0031308 then bright * 12.92 else 1.055 * bright ^ (1 / 2.4) - 0.055
+	return math.clamp(math.floor(v * 255 + 0.5), 0, 255)
+end
+
+function Unpack.lit(r: number, g: number, b: number, lift: number): number
+	if lift ~= 1 then
+		local x, y, z = BRIGHT[r + 1], BRIGHT[g + 1], BRIGHT[b + 1]
+		local most = math.max(x, y, z)
+		local goal = most * lift
+		if goal > KNEE then
+			goal = math.max(most, KNEE + (1 - KNEE) * (1 - math.exp((KNEE - goal) / (1 - KNEE))))
+		end
+		local k = if most > 0 then goal / most else 1
+		r, g, b = byte(x * k), byte(y * k), byte(z * k)
+	end
+	return r + g * 256 + b * 65536 + 255 * 16777216
+end
+
 local function nothing() end
 
-function Unpack.parts(data: buffer, rest: (() -> ())?): { any }
+function Unpack.parts(data: buffer, rest: (() -> ())?, lift: number?): { any }
 	local pause: () -> () = rest or nothing
 	local at = 0
 
@@ -262,10 +290,7 @@ function Unpack.parts(data: buffer, rest: (() -> ())?): { any }
 
 		local palette = table.create(colours)
 		for i = 0, colours - 1 do
-			palette[i] = readu8(data, at)
-				+ readu8(data, at + 1) * 256
-				+ readu8(data, at + 2) * 65536
-				+ 255 * 16777216
+			palette[i] = Unpack.lit(readu8(data, at), readu8(data, at + 1), readu8(data, at + 2), lift or 1)
 			at += 3
 		end
 		local pixels = buffer.create(width * width * 4)

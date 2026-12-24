@@ -66,5 +66,53 @@ return function(t)
 				end
 			end
 		end)
+
+		-- The workshop gives cloth, hair and jelly some light of their own; here it goes into the colours (Shapes, LIFT).
+		it(
+			"light of her own: brighter in the same hue, ink stays black, a pale coat never turns white",
+			function()
+				local h = t.TestKernel.new({ systems = {} })
+				local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
+				local Unpack = c:require(c.core.Critters.Unpack)
+				local function lit(r: number, g: number, b: number, lift: number): { number }
+					local n = Unpack.lit(r, g, b, lift)
+					expect(n // 16777216).toBe(255)
+					return { n % 256, n // 256 % 256, n // 65536 % 256 }
+				end
+				expect(lit(120, 60, 30, 1)).toEqual({ 120, 60, 30 })
+				expect(lit(0, 0, 0, 1.4)).toEqual({ 0, 0, 0 })
+				local moss = lit(120, 60, 30, 1.3)
+				expect(moss[1] >= 134 and moss[1] <= 137 and moss[2] >= 67 and moss[2] <= 69).toBe(true)
+				local last = 0
+				for shade = 0, 255 do
+					local grey = lit(shade, shade, shade, 1.4)[1]
+					expect(grey >= shade and grey >= last and grey < 255 or shade == 255).toBe(true) -- a fold stays a fold
+					last = grey
+				end
+				local cream = lit(229, 203, 187, 1.25)
+				expect(cream[1] < 250 and cream[1] - cream[3] >= 40).toBe(true) -- still cream
+			end
+		)
+
+		it("every line that comes from the workshop has a look the game knows", function()
+			local h = t.TestKernel.new({ systems = {} })
+			local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
+			local Lines = c:require(c.core.Critters.Kit.Lines)
+			local known = {
+				plush = 1,
+				fluff = 1,
+				jelly = 1,
+				film = 1,
+				painted = 1,
+				foil = 1,
+				toon = 1,
+				clay = 1,
+				original = 1,
+			}
+			for _, line in c.globals.game:GetService("ReplicatedStorage").Content.pets:GetChildren() do
+				local kind = Lines.get(line.Name)
+				expect({ line.Name, kind ~= nil and known[kind.look] == 1 }).toEqual({ line.Name, true })
+			end
+		end)
 	end)
 end

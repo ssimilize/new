@@ -25,6 +25,7 @@
 local AssetService = game:GetService("AssetService") :: any
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Lines = require(script.Parent.Kit.Lines)
 local Unpack = require(script.Parent.Unpack)
 
 local Shapes = {}
@@ -37,6 +38,11 @@ Shapes.Fetched = 0 -- bytes that came from the server
 local CHUNK = 900 -- corners or triangles handed over at a time: about a millisecond
 local MOST = 1024 -- pixels, the largest picture there is
 local GLOWS = { volt = true }
+
+-- The light a pet has of its own, by her look. The workshop, where she was painted, gives her that: cloth and hair let light
+-- through, jelly is bright inside, an old film is its own lamp. Here she has one plain picture in the shade of the day, so it
+-- goes into her colours. Ink stays black, and the pets of the plastic world look right as they are.
+local LIFT = { plush = 1.25, fluff = 1.3, jelly = 1.4, film = 1.3, painted = 1.2, foil = 1.12 }
 
 local function store(): any
 	local content = ReplicatedStorage:FindFirstChild("Content")
@@ -398,7 +404,8 @@ local function open(
 		data = Unpack.inflate(packed)
 	end
 	rest()
-	local parts = Unpack.parts(data, rest)
+	local kind = Lines.get(line)
+	local parts = Unpack.parts(data, rest, kind and LIFT[kind.look] or 1)
 	local rig = Shapes.rig(line, stage)
 	for _, one in parts do
 		one.clear = rig and rig.clear and rig.clear[one.name]
