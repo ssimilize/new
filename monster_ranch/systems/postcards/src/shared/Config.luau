@@ -1,16 +1,17 @@
 -- Postcards: what can be chosen, and how the picture is taken.
 return {
 	-- act: what the pets do (core/client/Critters); nil = they stand and look. A short act is done again and again.
+	-- hero: what the player's hero does with them (packages/Wear: Poses, Acts, Stances).
 	POSES = {
-		{ id = "look", icon = "heart" },
-		{ id = "wave", icon = "hand", act = "wave", again = 1.6 },
-		{ id = "cheer", icon = "star", act = "cheer" },
-		{ id = "sit", icon = "paw", act = "sit" },
-		{ id = "proud", icon = "crown", act = "proud" },
-		{ id = "dance", icon = "music", act = "dance" },
-		{ id = "hop", icon = "jump", act = "hop", again = 0.9 },
-		{ id = "sleep", icon = "moon", act = "sleep" },
-	} :: { { id: string, icon: string, act: string?, again: number? } },
+		{ id = "look", icon = "heart", hero = "stand" },
+		{ id = "wave", icon = "hand", act = "wave", again = 1.6, hero = "wave" },
+		{ id = "cheer", icon = "star", act = "cheer", hero = "cheer" },
+		{ id = "sit", icon = "paw", act = "sit", hero = "sit" },
+		{ id = "proud", icon = "crown", act = "proud", hero = "flex" },
+		{ id = "dance", icon = "music", act = "dance", hero = "paws" },
+		{ id = "hop", icon = "jump", act = "hop", again = 0.9, hero = "leap" },
+		{ id = "sleep", icon = "moon", act = "sleep", hero = "nap" },
+	} :: { { id: string, icon: string, act: string?, again: number?, hero: string } },
 	STICKERS = {
 		"star",
 		"heart",

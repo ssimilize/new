@@ -168,8 +168,19 @@ function Group:Free(far: number): number
 	return best
 end
 
+-- The hero of the player, where there is one, takes the pose with them and looks into the camera.
+function Group:_hero(name: string?)
+	local Hero = self.ctx:Get("Hero")
+	local mine = Hero and Hero:Of()
+	if mine then
+		mine:Pose(name, math.huge)
+		mine.Mind:Notice(self.eye, if name then 3600 else 0, 1)
+	end
+end
+
 function Group:Pose(row: any)
 	self.pose = row
+	self:_hero(row.hero)
 	for index, pet in self.pets do
 		if pet.there then
 			pet.wait = 0.07 * index
@@ -216,6 +227,7 @@ function Group:Destroy()
 		return
 	end
 	self.gone = true
+	self:_hero(nil)
 	self.lamp:Destroy()
 	local Pets = self.ctx:Get("Pets")
 	for _, pet in self.pets do

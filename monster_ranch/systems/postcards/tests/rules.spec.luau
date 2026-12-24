@@ -7,6 +7,15 @@ return function(t)
 	local Worlds = t.Content("Worlds")
 
 	describe("Postcards rules", function()
+		it("knows a pose of the hero for every pose of the pets", function()
+			local Poses = t.Package("Wear").Poses
+			for _, row in t.Shared("Postcards", "Config").POSES do
+				if not (Poses.ROWS[row.hero] or Poses.ACTS[row.hero]) then
+					error("the hero does not know " .. tostring(row.hero))
+				end
+			end
+		end)
+
 		it("nobody stands in the player or in front of a smaller one, whatever they weigh", function()
 			local sizes = { 1.2, 1.4, 2, 3, 4.9, 5.1, 8, 14, 22 }
 			local rng = t.Package("Rng").new(7)

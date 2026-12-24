@@ -4,9 +4,10 @@
 	Reads     profile.Postcards.stamps, profile.Worlds.open        Actions   Taken
 	Borrows   pets from Pets, as "Postcards"; gives them back when the page closes
 	API       Postcards:OpenMore()    Postcards:Stamp(place) -> boolean, Live-aware
+	          Postcards.Shutter       takes a picture and asks whether it may be kept (also for the hero studio)
 ]]
 
-local Postcards = { Name = "Postcards", Screens = { "Photo" } } :: any
+local Postcards = { Name = "Postcards", Screens = { "Photo" }, Shutter = require(script.Shutter) } :: any
 
 local ctx: any
 
