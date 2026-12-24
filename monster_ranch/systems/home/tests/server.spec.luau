@@ -576,15 +576,57 @@ return function(t)
 			local few, whole = sums(), { 20, 60, 120, 200, 325, 480, 700, 1000, 1530 }
 			local short = Rules.cost(5, { ink = 60, jelly = 70, plush = 70 })
 			local enough = Rules.cost(5, { ink = 67, jelly = 70, plush = 70 })
+			local stones = Rules.cost(5, { ink = 60, jelly = 70, plush = 70 }, 3) -- seven units are missing
+			local toofew = Rules.cost(5, { ink = 60, jelly = 70, plush = 70 }, 2)
 			Lands.choose(before)
 			for index, sum in few do
 				expect(sum >= whole[index] and sum < whole[index] + 3).toBe(true)
 			end
 			expect(short).toBeNil()
 			expect(enough.stuffs.ink).toBe(67)
+			expect(enough.stones).toBe(0)
+			expect(stones.stones).toBe(3)
+			expect(stones.stuffs.ink).toBe(60)
+			expect(toofew).toBeNil()
 			for step = 2, #Config.STEPS do
 				expect(Config.BRINGS[step] ~= nil).toBe(true)
 			end
+		end)
+
+		it("lets the stones of a press lie down where stuff is missing", function()
+			local h = boot()
+			local p, Bag, Home = h:Join(), h:System("Bag"), h:System("Home")
+			local laid = 5
+			Home:RegisterStones("test", function()
+				return laid
+			end, function(_, n)
+				laid -= n
+				return true
+			end)
+			Bag:Add(p, "star", "all", 5000, "test")
+			Bag:Add(p, "stuff", "ink", 10, "test") -- twenty are asked: four stones for the other ten
+			h:Advance(1)
+			expect(h:Client(p).session.Home.stones).toBe(5)
+			h:Call(p, "Home.Step", { to = 2 })
+			expect(Home:Step(p)).toBe(2)
+			expect(laid).toBe(1)
+			expect(Bag:Count(p, "stuff", "ink")).toBe(0)
+		end)
+
+		it("carries things on an island up in the air", function()
+			local Stack = t.Shared("Home", "Stack")
+			local high, wide = Stack.top("made_island")
+			local pieces = {
+				p1 = { recipe = "made_island", x = 0, z = 0, turn = 0, size = 2 },
+				p2 = { recipe = "toon/cottage", x = 1, z = 0, turn = 0, size = 1, on = "p1", at = "top" },
+			}
+			expect(high).toBe(8)
+			local scale = Things.scale(Things.get("made_island"), 2)
+			expect(wide * scale > 13).toBe(true)
+			expect(Stack.spot(pieces, "p2").y > 20).toBe(true)
+			expect((Stack.may(pieces, nil, "toon/cottage", 1, { on = "p1", at = "top", x = -1, z = 0 }))).toBe(
+				true
+			)
 		end)
 
 		it("makes a step wait as long as somebody says why", function()

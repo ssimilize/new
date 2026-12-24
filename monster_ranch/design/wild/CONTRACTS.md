@@ -303,6 +303,7 @@ Server   Site(player) -> { id, x, z } | nil     Owner(x, z, y?) -> player | nil 
          (fn(user, now)). Gate at +z, y = the deck; Owner, Spot, Visit and all distances ask it. Solid things lie in Mount:Frames("h_<user>_0") meanwhile
          Spot(player, x, z) -> X, Z     Add(player, recipe, x, z, turn?) -> slot: a present     Find(player, recipe) -> slot, piece
          Pals(player) -> { [id] = row }: friends who laze about at home      RegisterPost(name, fn(player, id) -> boolean): this one has something to do
+         RegisterStones(name, count(player) -> n, take(player, n) -> boolean): stones laid by; in a step one stands for three units of stuff that are missing
          RegisterCalls(name, fn(player) -> boolean): visitors come twice as often      Call(player): they come now
          Guests(player) -> { [g1] = row }: who visits, a copy     Like(player, name) -> likes, joined?: it likes it here once more
          RegisterHand(name, fn(player, owner, slot) -> 0..3 | nil): so large may somebody who is not invited fill this thing out of her own hand

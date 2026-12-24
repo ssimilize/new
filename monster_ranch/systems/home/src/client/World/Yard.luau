@@ -327,7 +327,9 @@ function Yard:_solid(slot: string, piece: any?)
 	-- Toys are walked into: their acts carry the player. Things of the lands and workplaces are as solid as out there.
 	local recipe = if thing.kind == "land"
 		then piece.Id
-		elseif thing.kind == "work" then piece.Row.parts[1].recipe
+		elseif
+			thing.kind == "work" or thing.kind == "grown"
+		then piece.Row.parts[1].recipe -- of the grown those mount has a shape for
 		else nil
 	local shape = recipe and Solids.Shape(recipe)
 	if shape then

@@ -15,7 +15,7 @@
 	          gate = "all" | "friends" | "none": who may come in
 	          weekly = { week, got = { [line] = true } }: which guests of this week have given her their piece
 	          mail = { { id, from = name } }: lies in the letterbox      posted = { [u<id>] = day }: into whose she has put something today
-	Session   site = id | false, lights, free, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning),
+	Session   site = id | false, lights, free, stones, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning),
 	          friends = { [u<id>] = true }: friends on Roblox who are here; they live beside each other, and carry a lantern for each other
 	Global    sites = { [s<n>] = false | { user, name, step, rev } }        rev grows with every change of pieces
 	Hears     Hold.Held, Big.Sized, Friends.Team, Friends.Home, Hills.Up
@@ -38,6 +38,8 @@
 	  Home:Hush(player, on)                          nobody builds, no visitor comes: a Suction Night
 	  Home:Giant(player) -> 0..3                     see giant.at; topic Rises when he gets up
 	  Home:RegisterStep(name, fn(player, to) -> why | nil)     the next step has to wait (walk: he has not walked yet)
+	  Home:RegisterStones(name, count(player) -> n, take(player, n) -> boolean)     stones laid by: in a step each stands for three units of
+	                                                 stuff that are missing (Rules.cost, session.Home.stones)
 	  Home:Wished(player, name)                      the wish of this visitor came true: it has no other one while it is here (village)
 	  Home:Morning(name, fn(player) -> { x, z, y?, act? } | nil)      something happened while she was away: when she wakes at home it says so,
 	                                                 four at most; the phones hear cue Tells { name, act, at }
@@ -102,6 +104,7 @@ local more, posts, calls, hands, waits, frames =
 local places: { [string]: any } = {} -- [site id] = row of Lands.SITES
 local owners: { [number]: any } = {} -- user id -> player; the kernel knows her only when PlayerAdded is over, Big asks before
 local hushed: { [number]: boolean } = {}
+local quarry: { [string]: { count: (any) -> number, take: (any, number) -> boolean } } = {}
 local stood: { [any]: { at: Vector3, goes: boolean } } = {} -- where each ranch was a second ago
 local friendly: { [string]: boolean } = {} -- "guest_owner": friends on Roblox, asked once
 local wakes: { [any]: any } = {} -- who has just come in: { left = seconds until she stands somewhere, away = seconds she was not here }
@@ -387,6 +390,13 @@ function Home:RegisterStep(name: string, fn: (any, number) -> string?)
 	return waits:Register(name, fn)
 end
 
+function Home:RegisterStones(name: string, count: (any) -> number, take: (any, number) -> boolean): () -> ()
+	quarry[name] = { count = count, take = take }
+	return function()
+		quarry[name] = nil
+	end
+end
+
 function Home:RegisterPost(name: string, fn)
 	return posts:Register(name, fn)
 end
@@ -457,14 +467,40 @@ local function held(player: any, to: number): string | false
 	return false
 end
 
+-- What her press has laid by, all presses together.
+local function stones(player: any): number
+	local sum = 0
+	if not ctx:IsReady(player) then
+		return 0 -- work may not know her yet
+	end
+	for _, one in quarry do
+		sum += math.max(0, one.count(player))
+	end
+	return sum
+end
+
+local function lay(player: any, n: number): boolean
+	if n > stones(player) then
+		return false
+	end
+	for _, one in quarry do
+		local some = math.min(n, one.count(player))
+		if some > 0 and one.take(player, some) then
+			n -= some
+		end
+	end
+	return n == 0
+end
+
 local function lights(player: any)
 	local session = ctx:Session(player)
 	if not session then
 		return
 	end
 	local all, free, wait = Home:Lights(player), Big:Free(player, "home"), held(player, Home:Step(player) + 1)
-	if session.lights ~= all or session.free ~= free or session.held ~= wait then
-		session.lights, session.free, session.held = all, free, wait
+	local n = stones(player)
+	if session.lights ~= all or session.free ~= free or session.held ~= wait or session.stones ~= n then
+		session.lights, session.free, session.held, session.stones = all, free, wait, n
 		ctx:DirtySession(player)
 	end
 end
@@ -1072,8 +1108,11 @@ local function step(player: any, args: any)
 	for _, land in Lands.List do
 		stuffs[land.stuff] = Bag:Count(player, "stuff", land.stuff)
 	end
-	local cost = Rules.cost(args.to, stuffs)
+	local cost = Rules.cost(args.to, stuffs, stones(player))
 	if not cost or Bag:Count(player, "star", "all") < cost.stars then
+		ctx:Fail("Not enough for that yet.")
+	end
+	if not lay(player, (cost :: any).stones) then
 		ctx:Fail("Not enough for that yet.")
 	end
 	Bag:Take(player, "star", "all", (cost :: any).stars, "step")

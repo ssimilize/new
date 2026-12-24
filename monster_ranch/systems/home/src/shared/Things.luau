@@ -78,7 +78,8 @@ local function grown(id: string, natural: number, radius: number, height: number
 end
 grown(Config.SEED.id, 0, 1.6, 3, "toon")
 grown("home_brick", 1, 2.5, 8, "toon") -- what it does and looks like: systems/chain
-local WIDE = { cake = 5.4, pumpkin = 5.4 } -- the two one can live in
+-- The two one can live in; and the island, whose lawn is thirty studs across as a house and carries others (Stack).
+local WIDE = { cake = 5.4, pumpkin = 5.4, island = 4.6 }
 for _, work in Works.List do -- what comes out of a workplace, made 8 studs high; its look and act: systems/work
 	grown("made_" .. work.id, 0, WIDE[work.id] or 4, 8, "toon")
 end

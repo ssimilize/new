@@ -10,7 +10,7 @@
 		Rules.near(pieces, step, id, X, Z, size, except?) -> x, z of the free cell nearest to a point
 		Rules.bricks(pieces, step, X, Z) -> { { x, z, turn, size } } | nil      where the four of the present stand in a row, nearest to there
 		Rules.share(step) -> stars, units of each, kinds      the whole sum of its row, spread over the kinds of the open lands
-		Rules.cost(step, stuffs) -> { stars, stuffs = { [stuff] = n } } | nil     to come to this step; nil: not enough yet
+		Rules.cost(step, stuffs, stones?) -> { stars, stuffs = { [stuff] = n }, stones } | nil     to come to this step; nil: not enough yet
 		Rules.again(id) -> stars, stuff id, n       one more of what stands here; nil: there is only this one
 		Rules.price(id) -> stars, stuff id, n                                     to make a toy; nil: it is found, not made
 ]]
@@ -234,30 +234,36 @@ end
 
 function Rules.cost(
 	step: number,
-	stuffs: { [string]: number }
-): { stars: number, stuffs: { [string]: number } }?
+	stuffs: { [string]: number },
+	stones: number?
+): { stars: number, stuffs: { [string]: number }, stones: number }?
 	local row = Config.STEPS[step]
 	if not row then
 		return nil
 	end
 	local stars, each, kinds = Rules.share(step)
 	local order = {}
-	for id, n in stuffs do
-		if n >= each then
-			table.insert(order, id)
-		end
-	end
-	if #order < kinds then
-		return nil
+	for id in stuffs do
+		table.insert(order, id)
 	end
 	table.sort(order, function(a, b)
 		return if stuffs[a] ~= stuffs[b] then stuffs[a] > stuffs[b] else a < b
 	end)
-	local take = {}
+	-- Of what she has most, first; what is missing there her press has laid by: a stone is three units of any kind.
+	local take, short = {}, 0
 	for index = 1, kinds do
-		take[order[index]] = each
+		local id = order[index]
+		local n = if id then math.min(each, stuffs[id]) else 0
+		if n > 0 then
+			take[id] = n
+		end
+		short += each - n
 	end
-	return { stars = stars, stuffs = take }
+	local need = math.ceil(short / Config.STONE)
+	if need > (stones or 0) then
+		return nil
+	end
+	return { stars = stars, stuffs = take, stones = need }
 end
 
 function Rules.price(id: string): (number?, string?, number?)

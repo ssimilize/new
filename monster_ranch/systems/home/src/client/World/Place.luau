@@ -223,7 +223,7 @@ function Place:_can(): boolean
 	for _, land in Lands.List do
 		stuffs[land.stuff] = store:Get("profile.Bag.stuff." .. land.stuff) or 0
 	end
-	local cost = Rules.cost(step + 1, stuffs)
+	local cost = Rules.cost(step + 1, stuffs, store:Get("session.Home.stones"))
 	return cost ~= nil and (store:Get("profile.Bag.star.all") or 0) >= cost.stars
 end
 

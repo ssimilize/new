@@ -13,6 +13,7 @@ return {
 	FENCE = 62, -- so far from the middle a ranch reaches
 	UNDER = 12, -- studs: so far below its deck one is not on a ranch that walks, but under it
 	NEAR = 14, -- studs from a thing to pocket it
+	STONE = 3, -- units of stuff one stone of the press stands for in a step
 	GATE = { x = 0, z = 46, r = 8 },
 	NEST = { x = -36, z = -36, r = 13 }, -- the corner of the cradle (system nests, Config.PLACE)
 	-- The village under the doorstep: a plank on four legs. Things as small as a kitten within `street` are its houses.

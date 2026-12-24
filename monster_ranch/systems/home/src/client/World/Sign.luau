@@ -53,8 +53,11 @@ end
 
 function Sign:_sheet(plate: any)
 	local ctx, UI = self.ctx, self.ctx.UI
-	local step, bag, star =
-		ctx:Use("profile.Home.step"), ctx:Use("profile.Bag.stuff"), ctx:Use("profile.Bag.star")
+	local step, bag, star, laid =
+		ctx:Use("profile.Home.step"),
+		ctx:Use("profile.Bag.stuff"),
+		ctx:Use("profile.Bag.star"),
+		ctx:Use("session.Home.stones")
 	return UI.Mount(plate, function()
 		return UI.Make("SurfaceGui", {
 			Name = "HomeSign",
@@ -90,22 +93,20 @@ function Sign:_sheet(plate: any)
 				table.sort(rows, function(a, b)
 					return if a.n ~= b.n then a.n > b.n else a.land < b.land
 				end)
+				local spare = (laid() or 0) * Config.STONE -- the stones of her press lie down where something is missing
 				for index = 1, kinds do
 					local row = rows[index]
 					local left, top = 8 + (index - 1) % 3 * 74, 88 + (index - 1) // 3 * 26
+					local short = math.max(0, each - row.n)
+					local filled = math.min(short, spare)
+					short, spare = short - filled, spare - filled
 					local tint = if row.n > 0
 						then colour(Config.HUE[row.land])
 						else Color3.fromRGB(190, 184, 176)
 					table.insert(list, coin(UI, tint, UDim2.fromOffset(left, top)))
 					table.insert(
 						list,
-						word(
-							UI,
-							tostring(math.max(0, each - row.n)),
-							UDim2.fromOffset(left + 32, top),
-							42,
-							row.n >= each
-						)
+						word(UI, tostring(short), UDim2.fromOffset(left + 32, top), 42, short == 0)
 					)
 				end
 				local mine = (star() or {}).all or 0
