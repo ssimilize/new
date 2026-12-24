@@ -437,6 +437,8 @@ function Magic:Shows(stuff: string, me, it)
 	local row = Traits.of[stuff]
 	if row then
 		self:_light(row)
+		local place = self.stand:World(me.at)
+		self.ctx.Stage.Sound:Play("ring.stuff", { stuff = stuff, body = me.size, at = place })
 		table.insert(self.uses, self:_new(row, stuff, me, it))
 	end
 end

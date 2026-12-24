@@ -347,7 +347,6 @@ Spells.copy = {
 		})
 		if m:Past(s, 0.24) then
 			m:Shake(0.3)
-			m:Sound("bounce", it.at, 1.5, 0.7)
 		elseif m:Past(s, 0.98) then
 			m:Burst("poof", there + UP * h * 0.5, h / 9, PINK)
 		end
@@ -442,9 +441,6 @@ Spells.comet = {
 					)
 				end
 			end
-			if m:Past(s, 0.22) then
-				m:Sound("deflate", f.at, 1.4)
-			end
 			return
 		end
 		m:Sign(s, "rays", "rays", f.at, V(0, 0.6, 0) * h, 0.9 * u, {
@@ -497,7 +493,6 @@ Spells.comet = {
 		if m:Past(s, 0.21) then
 			m:Shake(0.8)
 			m:Buzz("heavy")
-			m:Sound("thud", f.at, 0.8)
 		end
 	end,
 }
@@ -588,11 +583,8 @@ Spells.bubble = {
 			lean = 0.4 * arc(back),
 			press = at(t, { 0, 1, "out", 0.06, 0.72, 0.2, 1.16, 0.64, 1 }),
 		})
-		if m:Past(s, 0.02) then
-			m:Sound("bounce", f.at, 0.8)
-		elseif m:Past(s, 1.14) then
+		if m:Past(s, 1.14) then
 			m:Burst("bubbles", f.at + UP * h * 0.9, g / 9, rgb(0x9BE4FF))
-			m:Sound("pop", f.at, 1.3)
 		end
 	end,
 }
@@ -693,7 +685,6 @@ Spells.float = {
 			f:Act("fall", 0.3)
 		elseif m:Past(s, 0.68) then
 			m:Shake(0.4)
-			m:Sound("bounce", f.at, 0.7)
 		end
 	end,
 }
@@ -796,7 +787,6 @@ Spells.blackhole = {
 		if m:Past(s, 0.05) then
 			f:Act("fall", 1.1)
 		elseif m:Past(s, 1.2) then
-			m:Sound("squeak", f.at + hole, 0.5, 0.7)
 			m:Shake(0.3)
 		end
 	end,
@@ -990,7 +980,6 @@ Spells.lasso = {
 		local near = place + V(-wide * 0.9, 0, 0)
 		m:Rope(s, "b", { from, from:Lerp(near, 0.5) - UP * slack, near }, thick, RED)
 		if m:Past(s, 0.17) then
-			m:Sound(if s.pulls then "whoosh" else "squeak", f.at, 1.1)
 			if s.pulls then
 				f:Act("fall", 0.8)
 			end
@@ -1198,8 +1187,6 @@ Spells.bloom = {
 		})
 		if m:Past(s, 0.1) then
 			f:Act("cheer", 1.2)
-		elseif m:Past(s, 0.3) then
-			m:Sound("pop", f.at, 1.4)
 		end
 	end,
 }

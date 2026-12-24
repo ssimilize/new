@@ -106,9 +106,6 @@ of.ink = {
 				)
 			end
 		end
-		if m:Past(s, 0.12) or m:Past(s, 0.5) then
-			m:Sound("splash", f.at, if t < 0.3 then 0.9 else 1.2, 0.7)
-		end
 		if m:Past(s, 0) then
 			m:_hold("drips", f, f, 1)
 		end
@@ -205,10 +202,6 @@ of.jelly = {
 				)
 			end
 		end
-		if m:Past(s, 0) then
-			m:Sound("wobble", f.at)
-			m:Sound("bounce", f.at, 0.7, 0.7)
-		end
 	end,
 }
 
@@ -280,9 +273,6 @@ of.clay = {
 		end
 		if m:Past(s, 0.16) then
 			m:Shake(0.3)
-			m:Sound("thud", f.at, 1.3, 0.8)
-		elseif m:Past(s, 0.76) then
-			m:Sound("pop", f.at, 0.8)
 		end
 	end,
 }
@@ -455,9 +445,6 @@ of.foil = {
 			f,
 			{ press = at(t, { 0, 1, "out", 0.1, 1.18, 0.3, 0.92, 0.5, 1 }), lean = -0.12 * arc(t / 0.5) }
 		)
-		if m:Past(s, 0.02) then
-			m:Sound("ring.star", f.at, 1.8, 0.8) -- ping
-		end
 	end,
 }
 
@@ -525,11 +512,6 @@ of.paint = {
 			m:_hold("wet", f, s.me, 1)
 			f:Act("fall", 0.8)
 		end
-		for i = 1, 3 do
-			if m:Past(s, rows[i][4] + 0.02) then
-				m:Sound("splat", f.at, 0.9 + 0.2 * i, 0.7)
-			end
-		end
 	end,
 }
 -- Whatever it becomes, one sees the prints.
@@ -593,9 +575,6 @@ of.film = {
 			lean = 0.12 * sin(step * 21) * (1 - min(1, t)),
 			press = 1 + 0.07 * sin(step * 40) * (1 - min(1, t)),
 		})
-		if m:Past(s, 0) then
-			m:Sound("rewind", f.at)
-		end
 	end,
 }
 
@@ -757,7 +736,6 @@ of.moon = {
 			)
 		end
 		if m:Past(s, 0.02) then
-			m:Sound("ring.star", f.at, 0.7, 0.6)
 			f:Act("fly", 1.4)
 		end
 	end,
