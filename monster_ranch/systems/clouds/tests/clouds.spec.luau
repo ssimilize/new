@@ -84,6 +84,8 @@ return function(t)
 			expect(Sky.clash(row({ full = 1, coat = "frost" }), row())).toBe(nil)
 			for _, sky in Skies.List do
 				expect(t.Content("Coats").ById[sky.coat] ~= nil).toBe(true)
+				expect(type(sky.law)).toBe("string") -- the book says what each changes
+				expect(#sky.law <= 45).toBe(true)
 			end
 		end)
 	end)

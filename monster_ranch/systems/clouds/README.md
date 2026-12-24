@@ -36,7 +36,7 @@ Tap = bat (or wring out the one she holds), hold = take (or let it float); on a 
 | frost, aurora | water carries; everything weighs half | `mount` |
 | candy | every treat is a favorite treat | `hold` |
 | shadow | who wakes at night is out | `wild` |
-| golden | crumbs as big as apples, three for one | `crumbs`: still missing |
+| golden | crumbs as big as apples, every size sees them, three for one | `crumbs` |
 
 Whoever makes a law says `Clouds:Use(player, coat)` each time it was good for something; the first time is told (`Used`).
 

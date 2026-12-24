@@ -65,6 +65,7 @@ local List: { Sky } = {
 		hours = { { 6, 8 }, { 17, 19 } },
 		dye = { rgb(0xFFB020), rgb(0xFFC93C), rgb(0xFFE88A) },
 		says = "Held up against the low sun",
+		law = "Crumbs as big as apples, three for one",
 	},
 	{
 		coat = "shadow",
