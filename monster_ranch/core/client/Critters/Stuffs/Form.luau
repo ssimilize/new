@@ -14,7 +14,8 @@
 		Form.near(points, cell) -> find                find(place) -> the nearest point and how far it is
 		Form.push(skin, height)                        moves every corner by height(place, normal, corner) along its normal
 		Form.unwrap(part, faces)                       a place in the picture of its own for each triangle (bodies painted from swatches)
-		Form.paint(part, faces, corner, shade, wash, rest)   runs over the picture: shade(place, normal, colour, hollow) -> colour
+		Form.paint(skin, shade, tint?, rest)           runs over the picture: shade(place, normal, colour, hollow, still) -> colour; with
+		                                               tint each dot has the hue it had in the picture she came with (windows, markings)
 		Form.ball / Form.Extra                         small pieces that go into one more mesh
 
 	1 = the body's height, she looks along -Z, colours are Vector3 0..1 as they are written in a picture.
@@ -452,6 +453,8 @@ end
 
 local OTHER = { volt = true }
 local WINDOW = { gel = true, glint = true, inside = true }
+local HUE = 0.14 -- so far apart two colours of the same height are when they are no longer light and shadow of one
+local THIN = 2 -- dots to each side within which a stroke ends
 local LOOSE = 0.075 -- so far from an eye or a mouth nothing is lifted, or the skin would come through the drawing
 
 function Form.read(parts: { any }, names: { string }, rest: (() -> ())?, window: boolean?): Body
@@ -790,7 +793,7 @@ end
 function Form.paint(
 	skin: Skin,
 	shade: (Vector3, Vector3, Vector3, number, number) -> Vector3,
-	wash: ((Vector3) -> Vector3)?,
+	tint: ((Vector3) -> Vector3)?,
 	rest: (() -> ())?
 )
 	local part, weld = skin.part, skin.weld
@@ -800,6 +803,57 @@ function Form.paint(
 	part.covered = covered
 	local pause: () -> () = rest or nothing
 	local writeu8 = buffer.writeu8
+	-- The corners know which region has which colour, but not where exactly it ends, and nothing of a window in a castle. Where the
+	-- picture she came with has another hue than the corners say, the picture is right. A darker tone of the same hue is a shadow
+	-- somebody painted in, something dark is an outline, something thin a stroke: these stay out as before.
+	local first, own = nil, {}
+	if tint and not part.swatch then
+		if not part.first then
+			part.first = buffer.create(buffer.len(pixels))
+			buffer.copy(part.first, 0, pixels)
+		end
+		first = part.first
+	end
+	local function read(value: number): any
+		local c = v3(value % 256, value // 256 % 256, value // 65536 % 256) / 255
+		local high = max(c.X, c.Y, c.Z)
+		local one = if luma(c) < 0.2 or high < 0.3 then false else { hue = c / high, coat = (tint :: any)(c) }
+		own[value] = one
+		return one
+	end
+	local function exact(x: number, y: number, colour: Vector3): Vector3
+		local value = readu32(first, (y * width + x) * 4)
+		local one = own[value]
+		if one == nil then
+			one = read(value)
+		end
+		if not one then
+			return colour
+		end
+		local coat = one.coat
+		local high, mine = max(colour.X, colour.Y, colour.Z, 0.01), max(coat.X, coat.Y, coat.Z, 0.01)
+		local apart = (coat / mine - colour / high).Magnitude
+		if apart < HUE then
+			return colour
+		end
+		local same = 0
+		for k = 1, 4 do
+			local nx, ny =
+				x + (if k == 1 then THIN elseif k == 2 then -THIN else 0),
+				y + (if k == 3 then THIN elseif k == 4 then -THIN else 0)
+			if nx >= 0 and ny >= 0 and nx < width and ny < width then
+				local near = readu32(first, (ny * width + nx) * 4)
+				local other = own[near]
+				if other == nil then
+					other = read(near)
+				end
+				if other and (other.hue - one.hue).Magnitude < 0.2 then
+					same += 1
+				end
+			end
+		end
+		return if same >= 3 then colour:Lerp(coat, min(1, (apart - HUE) / HUE)) else colour
+	end
 	local due = 0 -- dots since the last rest: one large triangle costs as much as a hundred small ones
 	for _, f in skin.faces do
 		local a, b, c = f[1], f[2], f[3]
@@ -829,10 +883,11 @@ function Form.paint(
 						local inside = wa >= 0 and wb >= 0 and wc >= 0
 						if inside or readu8(covered, row + x) == 0 then
 							writeu8(covered, row + x, if inside then 2 else 1)
+							local coat = ca * wa + cb * wb + cc * wc
 							local colour = shade(
 								pa * wa + pb * wb + pc * wc,
 								(na * wa + nb * wb + nc * wc).Unit,
-								ca * wa + cb * wb + cc * wc,
+								if first then exact(x, y, coat) else coat,
 								ha * wa + hb * wb + hc * wc,
 								sa * wa + sb * wb + sc * wc
 							)
@@ -854,9 +909,6 @@ function Form.paint(
 			due = 0
 			pause()
 		end
-	end
-	if wash then
-		skin.wash = wash
 	end
 end
 

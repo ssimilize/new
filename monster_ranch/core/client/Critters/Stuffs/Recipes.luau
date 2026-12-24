@@ -1521,7 +1521,7 @@ function Recipes.make(
 		end
 		local shade = recipe.shade(k)
 		for _, skin in body.skins do
-			Form.paint(skin, shade, nil, pause)
+			Form.paint(skin, shade, recipe.tint, pause)
 		end
 		for _, skin in inner.skins do
 			Form.paint(skin, shade, nil, pause)
