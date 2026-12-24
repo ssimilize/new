@@ -31,16 +31,17 @@ Newest last. A session that takes this lane over reads the tail first.
 - 2026-12-24T11:46:00Z STOPPED on the lead's word (weekly usage). Everything of this lane is committed, and so is the lead's light change
   (eb667c94: Live, Awaken, Fill, client_memory). Next: only the pictures and the preview page of the studio (status/hero-studio.md), then the report.
 - 2026-12-24T16:08:19Z doing: hero: reads done; first arms that reach a point (grip fur, rope of light, kitten), then the ride in four sizes and the pops; wild has no hero without HeroStudio, mending that in systems/hero
-- 2026-12-24T18:23:43Z OPEN WORLD, first stretch. Commits ef9cc3ce, 6d4e4f42, 998ba3b7. True now:
+- 2026-12-24T18:55:00Z OPEN WORLD, first stretch. All of it is committed (last: c89b3afe). True now:
   1. She rides kitten, horse, house and hill, each with its own way to sit, stand, brake, jump, climb, swim, glide, slide, duck and sleep; six pops up, six down;
-     a trampoline throws her out of the saddle. Seats measured on the fur of all 35 lines (`tools/saddle`), looked at in `build/shots/bond_seats1.png`.
+     a trampoline throws her out of the saddle. Film in the real land looked at (`build/shots/hero-bond/hero-bond-strip.png`, 28 pictures): nothing looks glued on.
   2. Light goes through her hands: pull, pour, feed (`Big.Sized`). One door for all lanes, `Hero:Do(name, how)`, table in `systems/hero/README.md`.
-  3. Four calls of the sizes, twelve of the powers. In the open world `Powers.Cast` does them; in a fight lane ring has to say it (#1518, #1519, no answer yet).
-  4. After a fight one sees for a minute who won, from behind and with the monster hidden (`hero:Spirit`, `Wear.Mood.Bear`; `Ring.Ended`).
-  5. A kitten in her arms with the eight holding games, sneeze and cheek (`hold`); scene `hero/arms`. Minute one still poses her itself (`story/Minute/Rider`).
-  6. Twelve jobs with a tool in her hands (14 recipes, 8,503 triangles); eight feelings (`Hero:Feel(id)`), the wheel for them does not exist yet (hud, #1423).
-  7. Others in three steps of detail: 5 painted (0.75 MB of pictures each), the rest a crowd (0.06 MB). Numbers of meshes are let go after the bake (8.2 MB own, 1.75 MB each).
-  8. NOT done: nothing of this has been seen in Studio; frame time of thirty is not measured (`python labs/play/play.py --lua heroes 1 60` is ready).
-  9. NOT done: client specs `HeroRide client_ride Wear client_crowd client_memory client_everybody` and the scenes `hero/bond tools crowd arms` wait in my line
-     (`python tools/line.py hero --show`, results in `build/line/hero/`). Last run: 37 passed, 4 failed; those four are mended, not run again.
-  10. Next: read those results and mend; Studio after body, start, land and dreams; then the ring's side with lane ring.
+  3. In a fight she needs nobody: `Ringside` hears the thumb and the show. Fighting stance, four calls, shove, stars, won or lost in the same frame. Twelve powers by `Powers.Cast`.
+  4. After a fight one sees for a minute who won, from behind and with the monster hidden (`hero:Spirit`).
+  5. A kitten in her arms with the eight holding games, sneeze and cheek. Whoever draws a hero of their own (story) calls `Hero:Lend(true)`: never two of them again.
+     (The second hero of film 1: `Story.Minute` threw at 18:02Z because Mount was a stub, its rider stayed in the pond. `client_one` counts heroes in every frame.)
+  6. Eight feelings in a ring around her (`Wheel`: tap on you two, G, right stick), a ninth disc for the studio's dances. Waits for one row `feel` in hud's Places (#1718).
+  7. Twelve jobs with a tool; games has to call them (#1709). Rain, frost, night, a swim, a dream reach her (`Around`).
+  8. Others in three steps of detail, 5 painted, the rest a crowd. `client_memory` 6 of 6 and `client_everybody` 2 of 2 green at 18:48Z.
+  9. NOT done: nothing seen in Studio, thirty not measured there. Both wait for the bus (#1694): `--lua hero 1 95`, `--lua heroes 1 60`.
+     NOT run yet: `client_one client_ride client_ringside client_wheel client_around client_crowd Wear`; they stand in `python tools/line.py hero --show`.
+  10. Next: read those and mend; the rival of a duel (asked ring for `show:Rival()`, #1742); then Studio.
