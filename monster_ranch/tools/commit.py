@@ -3,9 +3,9 @@
   python tools/commit.py "What changed, in plain words" <file or folder> ...
 
 Paths are relative to where you stand. Files outside the list stay as they are, also when somebody has staged them.
-Never pushes.
+Never pushes. After the commit it says which of these Luau files are not formatted or have an error selene finds: mend them with the next step.
 """
-import msvcrt, os, subprocess, sys, tempfile, time
+import msvcrt, os, re, subprocess, sys, tempfile, time
 
 TRAILER = "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 
@@ -35,6 +35,25 @@ def main():
         if done.returncode:
             sys.exit(done.stderr or done.stdout)
         print(subprocess.run(["git", "log", "--oneline", "-1", "--stat"], capture_output=True, text=True).stdout[-1500:])
+        mine = subprocess.run(["git", "show", "--format=", "--name-only", "--relative", "HEAD"], capture_output=True, text=True).stdout.split("\n")
+    unclean([p for p in mine if p.endswith(".luau") and os.path.exists(p)])
+
+
+def unclean(files):
+    """Gate M1.1 is red as long as one file is not formatted or has an error; whoever commits hears it at once (24 Dec 2026: 8 and 11 at a time)."""
+    home = os.path.join(os.path.expanduser("~"), ".rokit", "bin")
+    if not files or len(files) > 120:
+        return
+    try:
+        said = subprocess.run([os.path.join(home, "stylua.exe"), "--check"] + files, capture_output=True, text=True, encoding="utf-8", timeout=20).stdout
+        loose = sorted(set(re.findall(r"^Diff in (.+?):?$", said or "", re.M)))
+        if loose:
+            print("not formatted, run: stylua " + " ".join('"%s"' % p for p in loose))
+        said = subprocess.run([os.path.join(home, "selene.exe"), "--display-style", "quiet"] + files, capture_output=True, text=True, encoding="utf-8", timeout=20)
+        for line in [l for l in (said.stdout or "").split("\n") if ": error" in l][:12]:
+            print(line[:220])
+    except (OSError, subprocess.TimeoutExpired):
+        pass
 
 
 main()
