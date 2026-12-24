@@ -5,6 +5,22 @@
 local Moves = require(script and script.Parent.Moves or "./Moves") :: any
 local V: any = if Vector3 then Vector3.new else function() end -- only Studio asks for the places
 
+-- Their neck is stiff, so the whole body turns along when they look round. Lying, that would push the rump off the hind feet: then it is the head and the eyes that turn.
+local STAYS = 0.75
+local function resting(self: any, pose: any, dt: number)
+	local w = self.loaf or 0
+	w += ((if self.posture == "lie" then 1 else 0) - w) * (1 - math.exp(-dt * 5))
+	self.loaf = w
+	if w < 0.01 then
+		return
+	end
+	local less = 1 - STAYS * w
+	pose.lookX = (pose.lookX or 0) + (pose.turn or 0) * (1 - less) / 40
+	for _, k in { "turn", "yaw", "side", "hx" } do
+		pose[k] = (pose[k] or 0) * less
+	end
+end
+
 return {
 	names = { "Twinklet", "Starlop", "Constellhare" },
 	world = "moon",
@@ -31,6 +47,7 @@ return {
 			meal = 0.42,
 			tall = 0.5,
 			carry = {},
+			life = resting,
 		},
 		twinklet_adult = {
 			studs = 6.4,
@@ -41,6 +58,7 @@ return {
 			back = 0.62,
 			solid = 0.6,
 			carry = {},
+			life = resting,
 		},
 	},
 	sounds = {

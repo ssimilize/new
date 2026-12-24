@@ -15,6 +15,8 @@ local B = {}
 
 -- Sitting, lying and fainting pull the haunches down; what would go into the ground lifts the whole pet by as much (rig.keel: the lowest places of its skin, from stick.py)
 local GIVE = 0.008 -- so far it may sink in: the grass hides it
+local THICK = 0.064 -- the skin of a lying strip hangs that far below its bone
+local ACROSS = { { 0.40, 0, 0.90 }, { 0.40, 0, 0.90 }, { 0.32, 0.07, 0.94 }, { 0.50, -0.22, 0.84 } } -- the width of each strip in rest (x: outwards)
 local function lift(s: any, M: any, V: any, ground: number)
 	if not s.skids then
 		s.skids = {}
@@ -26,7 +28,7 @@ local function lift(s: any, M: any, V: any, ground: number)
 			end
 		end
 	end
-	local low = 9
+	local low = math.huge
 	for _, p in s.skids do
 		if M[p[1]] then
 			low = min(low, (M[p[1]] * p[2]).Y)
@@ -161,12 +163,26 @@ function B.bones(s: any, g: any, W: any, dt: number, soft: number)
 					d = R * arm.Unit
 				end
 				local e = p + d * len
-				if e.Y < floor + 0.010 and rope <= 0 then -- it lies down on the ground, away from the pet
+				if e.Y < floor + 0.010 + THICK * (1 - math.abs(d.Y)) and rope <= 0 then -- it lies down on the ground, away from the pet
 					local y = max(-1, min(1, (floor + 0.010 - p.Y) / len))
+					for _ = 1, 3 do
+						y = max(-1, min(1, (floor + 0.010 + THICK * (1 - math.abs(y)) - p.Y) / len))
+					end
 					local flat = V(d.X, 0, d.Z) + (W.Rotation * V(o, 0, -0.15)) * 0.35
 					flat = V(flat.X, 0, flat.Z)
 					local d2 = flat.Unit * math.sqrt(max(0, 1 - y * y)) + V(0, y, 0)
 					R = s.align(d, d2) * R
+					local wide = ACROSS[i]
+					local across = R * V(o * wide[1], wide[2], wide[3]).Unit -- its width: level as soon as the strip lies, or one edge cuts into the ground
+					across -= d2 * across:Dot(d2)
+					local level = V(0, 1, 0):Cross(d2)
+					if level.Magnitude > 0.05 and across.Magnitude > 0.05 then
+						level = level.Unit
+						if level:Dot(across) < 0 then
+							level = -level
+						end
+						R = CF(0, 0, 0):Lerp(s.align(across.Unit, level), 1 - math.abs(y)) * R
+					end
 					e = p + d2 * len
 				end
 				M[n] = CF(p) * R

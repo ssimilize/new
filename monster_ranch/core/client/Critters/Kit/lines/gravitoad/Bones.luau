@@ -72,7 +72,7 @@ function B.bones(s: any, g: any, _W: any, _dt: number, _soft: number)
 			end
 		end
 	end
-	local low = 9
+	local low = math.huge
 	for _, p in s.skids do
 		if M[p[1]] then
 			low = min(low, (M[p[1]] * p[2]).Y)

@@ -1781,7 +1781,7 @@ local function lying(
 		},
 	}
 end
-Moves.teen.lie = lying(-36, 5, 24, 1.0, 1.0)
-Moves.adult.lie = lying(-28, 3, 18, 0.9, -0.3)
+Moves.teen.lie = lying(-32, 5, 20, 0.45, 0.35)
+Moves.adult.lie = lying(-28, 3, 18, 0.45, -0.1)
 
 return Moves
