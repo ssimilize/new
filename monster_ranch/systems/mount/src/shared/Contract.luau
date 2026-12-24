@@ -19,7 +19,8 @@ return function(T, _Content)
 			-- Down from the monster, or up again
 			Foot = { args = T.struct({ on = T.boolean }), rate = 2 },
 			-- Up behind a friend who rides a house or a hill, and down again
-			Climb = { args = T.struct({ user = T.userId }), rate = 2 },
+			Climb = { args = T.struct({ user = T.userId }), rate = 2 }, -- { asked = true }: she has to say yes first
+			Lift = { args = T.struct({ user = T.userId }), rate = 2 }, -- yes, up with you
 			Off = { args = T.none, rate = 2 },
 		},
 		Events = {

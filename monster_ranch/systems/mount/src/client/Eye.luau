@@ -58,6 +58,9 @@ function Eye.new(ctx: any, height: any, look: any, see: any): any
 		wait = 0,
 		focus = nil :: Vector3?,
 		chase = {}, -- Sight.follow
+		seeks = false, -- she has just become smaller: is there air where the eye wants to be?
+		tight = 0, -- seconds that somebody large has been pressing the eye against her neck
+		turn = 0, -- radians it still has to go round to where there is air
 		seeing = {}, -- the things that are glass just now
 		stick = Vector2.zero,
 		fingers = {},
@@ -189,6 +192,26 @@ end
 
 local PULL = 140 -- of the spring from size to size
 
+-- Smaller beside somebody large, or somebody has grown over her: first it looks where there is air for an eye as she is now, then it goes
+-- round there in one move while it comes in. The only time the picture turns by itself, and never against a finger.
+function Eye:_air(dt: number, look: any, who: any)
+	if self.seeks or self.tight > 0.5 and self.idle > 1 and abs(self.turn) < 0.01 then
+		self.seeks, self.tight = false, 0
+		if #look.bodies > 0 then
+			local rig = Sight.rig(who.size, 0, who.tall, nil, nil)
+			local at = Vector3.new(who.at.X, who.at.Y + (rig.up + (who.aim or 0)), who.at.Z)
+			self.turn = wrap(Sight.air(look, rig, at, self.yaw, self.pitch) - self.yaw)
+		end
+	end
+	if self.idle < 0.1 then
+		self.turn = 0
+	elseif self.turn ~= 0 then
+		local part = self.turn * (1 - exp(-dt * 9))
+		self.yaw = wrap(self.yaw + part)
+		self.turn = if abs(self.turn - part) < 0.002 then 0 else self.turn - part
+	end
+end
+
 function Eye:_step(real: number): (CFrame?, number, Vector3?)
 	if self.away and self.take and not self.take.Filming() then
 		if next(self.seeing) then
@@ -229,6 +252,9 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 	-- become so large, and as long as a finger looks around. The picture never goes round to her side by itself.
 	local off = abs(wrap(who.yaw - self.yaw))
 	if who.size ~= self.was then
+		if who.size < self.was then
+			self.seeks = true
+		end
 		self.was, self.whole = who.size, Config.WHOLE
 	end
 	self.whole -= dt
@@ -260,6 +286,11 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 
 	self.fast += (clamp(who.speed, 0, 1.6) - self.fast) * (1 - exp(-dt * 3.5))
 	local look = self.look(who)
+	if Sight.inside(look, focus) and not Sight.inside(look, want) then
+		focus = want -- on its way down through somebody
+		self.focus = focus
+	end
+	self:_air(dt, look, who)
 	self.wait -= dt
 	if self.wait <= 0 then
 		self.wait = 0.12
@@ -269,11 +300,13 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 	rig.far *= 1 + 0.1 * self.fast
 	local from = Sight.from(rig, focus, self.yaw, self.pitch + rad(self.lift), self.height)
 	-- in at once, out slowly
-	local share, see = Sight.clear(look, focus, from)
+	local share, see, least, most = Sight.clear(look, focus, from)
 	self.share += (share - self.share) * (1 - exp(-dt * (if share < self.share then 34 else 2.6)))
+	self.share = max(min(self.share, most), least) -- not for one frame inside anybody
+	self.tight = if share < 0.4 and most < 1 or least > 1 then self.tight + dt else 0
 	self.seeing = see
 	self.see(see)
-	from = focus:Lerp(from, clamp(self.share, 0.05, 3))
+	from = focus:Lerp(from, max(self.share, 0.05))
 	local fov = rig.fov + rig.rush * self.fast
 	return self.ctx.Stage.Camera.look(
 		from,

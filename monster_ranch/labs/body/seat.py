@@ -206,7 +206,7 @@ def main():
         return
     with open("systems/mount/src/shared/Seats.luau", "w", encoding="utf-8", newline="\n") as f:
         f.write("--[[\n\tSeats: from where one sees the hero while she runs as a house or as a hill, for every monster. Made by labs/body/seat.py from the\n"
-                "\tpoints of her own body; do not write in here. { studs behind the hero, over his feet, degrees down, field of view }; false = no seat\n\tnear him is good, she is seen from as far as when she stands.\n\tA fifth: he is not on her head but on this bone, at x, y, z in shares of her height (labs/body/steady: it does not swing)\n]]\n\nreturn {\n")
+                "\tpoints of her own body; do not write in here. { studs behind the hero, over his feet, degrees down, field of view }; false = no seat\n\tnear him is good, she is seen from as far as when she stands.\n\tA fifth: he is not on her head but on this bone, at x, y, z in shares of her height (labs/body/steady: it does not swing)\n]]\n\n-- stylua: ignore\nreturn {\n")
         for line, row in rows:
             seats = ["[%d] = %s" % (int(form) - 1, "{ %s%s }" % (", ".join("%g" % v for v in row[form][0]),
                      ', { "%s", %g, %g, %g }' % tuple(round(v, 3) if i else v for i, v in enumerate(row[form][1])) if row[form][1] else "")

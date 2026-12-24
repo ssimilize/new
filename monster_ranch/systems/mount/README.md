@@ -48,9 +48,13 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
   rises. When somebody beside me grows, the eye is out of the way first.
 - **On a house and on a hill he is on her head.** Behind a tail, wings or drums nobody sees him. While she runs the eye is right behind him: he is in the
   middle, a sixth of the picture high, only tips of her in the lower edge. Every monster has a seat of its own, searched with rays against her measured
-  parts; the eye is never in one of them. `false` in Seats: a shell or a high back hides him from everywhere near, she is seen from far out (scarabit,
-  eclipsette, pebblet, ...). When she stands for a moment the eye goes out until one sees all of her, and as far round
-  to her side as this monster needs (`Asides.luau`, written by `python labs/body/cover.py`): from right behind, the castle on Big Mama's tail stands before both of them. A finger that has turned the picture is never overruled.
+  parts; the eye is never in one of them. Where a lantern, a sun or a tower would hide him or the way, he stands on top of it (a fifth in the row of
+  `Seats.luau`: the bone and the place on it, only what does not swing, `labs/body/steady`). The eye stays there when she stands. All of her one sees for
+  2.6 seconds after she has become so large, and as long as a finger looks around; the picture never goes round to her side by itself. On a house he is
+  a head's width left of the middle. `python labs/body/cover.py` measures how much of the picture she covers herself: at most a quarter of its middle.
+- **Nobody's body is before the eye, or around it.** `Hulls.luau` (from `python labs/body/hulls.py`) knows every monster as at most twelve upright drums:
+  a kitten's eye is free between the legs of a hill and never in one. When she shrinks beside somebody, the eye first looks for the way nearest to
+  its own in which there is air, and goes round there in one move while it comes in. The same when somebody has grown over her.
 - **The eye of the ride is always there,** in the lowest place. Whoever has her films over it; when he has let go and she is not given back yet, one sees
   the land where she stands.
 - **On her own feet** (`design/wild/HERO.md` 7) one is off and on with one tap, never asked for it, and never lost. She keeps no more than 26 studs a
@@ -75,6 +79,7 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
   for 90 seconds. Any two sizes can: a kitten at the foot of a hill gets her nose. Each other one counts once a day of the land, and it lends at most
   two. `Mount:RegisterNoses` lets those of the village do it as well.
 - **She sways when she is larger than she has lived for** (Big, dizzy): slowly, more in the last second and a half, then hic, and she is smaller.
-- **Climbing up behind a friend** is one of the four pictures over another player (folk, `Mount:Carries`, `Mount:Climb`), or a tap on his monster. Not when
+- **Climbing up behind a friend** asks him first, once as long as the server lives (folk, kind `ride`; his yes is `Mount:Lift`). It is one of the four
+  pictures over another player (folk, `Mount:Carries`, `Mount:Climb`), or a tap on his monster. Not when
   one of the two has hidden the other.
 - **Water stands as high as `Land:Water` says.** `Mount:Floor` lays ground over it for one player.

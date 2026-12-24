@@ -43,7 +43,7 @@ local Noses = require(script.Noses)
 local Mount = {
 	Name = "Mount",
 	Dependencies = { "Big", "Land", "Friends" },
-	OptionalDependencies = { "Hud", "Clouds" },
+	OptionalDependencies = { "Hud", "Clouds", "Folk" },
 }
 
 local ctx, Big, Land, Friends
@@ -410,7 +410,11 @@ local function hidden(player: any, other: any): boolean
 	return Hud ~= nil and Hud:Hidden(player, other)
 end
 
-local function climb(player: any, friend: any?): string?
+-- Who may come up is asked once, and as long as this server lives it is known: [carrier's id][rider's id].
+local lets: { [number]: { [number]: boolean } } = {}
+local ASK = 20 -- seconds a question hangs there
+
+local function climb(player: any, friend: any?, ask: boolean?): (string?, boolean?)
 	local row, his = rider(player), friend and rider(friend)
 	if not friend or friend == player or not row or not his or not at[friend] or not at[player] then
 		return "Not just now."
@@ -432,6 +436,15 @@ local function climb(player: any, friend: any?): string?
 	end
 	if count >= Config.SEATS[sizeOf(friend) + 1] then
 		return "There is no room left up there."
+	end
+	local Folk = ctx:GetSystem("Folk") -- it asks one question at a time, whoever wants something
+	if ask and Folk and not (lets[friend.UserId] or {})[player.UserId] then
+		local may, why = Folk:MayAsk(player, friend)
+		if not may then
+			return why or "Not just now."
+		end
+		Folk:Ask(player, friend, "ride", ASK)
+		return nil, true
 	end
 	if row.key and Big:Size(row.key) > 0 then
 		Big:SetSize(player, row.key, 0) -- a kitten in her arms; the lights are free again
@@ -484,11 +497,24 @@ function Mount.Init(context)
 		return {}
 	end)
 	ctx.Net:Handle("Climb", function(player, args)
-		local why = climb(player, ctx:PlayerByUserId(args.user))
+		local why, asked = climb(player, ctx:PlayerByUserId(args.user), true)
 		if why then
 			ctx:Fail(why)
 		end
-		return {}
+		return { asked = asked }
+	end)
+	ctx.Net:Handle("Lift", function(player, args)
+		local friend, Folk = ctx:PlayerByUserId(args.user), ctx:GetSystem("Folk")
+		if not friend or friend == player then
+			ctx:Fail("Not just now.")
+		end
+		lets[player.UserId] = lets[player.UserId] or {}
+		lets[player.UserId][friend.UserId] = true
+		if Folk then
+			Folk:Said(friend, player, true)
+		end
+		-- he may have walked off meanwhile: the next time he only jumps up
+		return { up = climb(friend, player) == nil }
 	end)
 	ctx.Net:Handle("Off", function(player)
 		off(player)

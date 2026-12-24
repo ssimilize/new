@@ -43,6 +43,7 @@
 	  Mount:Cuddle(on, user?) -> boolean   on foot: it comes until her hand is in its fur, and both turn to each other. Ends when she
 	                                       walks; false: not now
 	  Mount:Carries(user) -> boolean       a friend's house or hill, near enough to climb up behind him: Mount:Climb(user)
+	                                       He is asked first, once (Folk, kind "ride"); his yes is Mount:Lift(user)
 	  Mount:Stand(cframe | nil)            the same, but only the hero, on foot there; my monster is out of the world meanwhile
 	Cues  Popped (size, was)   Landed (force)   Crossed (land)   Taken (why | false)   Afoot (user, on)
 ]]
@@ -57,6 +58,7 @@ local Lines = require(ReplicatedStorage.Content.Lines)
 local Stuffs = require(ReplicatedStorage.Content.Stuffs)
 local Config = require(ReplicatedStorage.Systems.Mount.Config)
 local Seats = require(ReplicatedStorage.Systems.Mount.Seats) :: any
+local Sight = require(ReplicatedStorage.Systems.Mount.Sight)
 local Frames = require(ReplicatedStorage.Systems.Mount.Frames)
 local Motion = require(ReplicatedStorage.Systems.Mount.Motion)
 local Solids = require(ReplicatedStorage.Systems.Mount.Solids)
@@ -500,8 +502,10 @@ local hands: { [number]: any } = {} -- [user] = what a finger finds there
 
 local function climb(user: number)
 	task.spawn(function()
-		local ok = ctx.Net:Request("Climb", { user = user })
-		if ok then
+		local ok, answer = ctx.Net:Request("Climb", { user = user })
+		if ok and answer and answer.asked then
+			ctx.UI.Toast({ Text = "You have asked. Wait a moment.", Icon = "arrowUp" })
+		elseif ok then
 			ctx.Stage.Sound:Play("whoosh", { pitch = 1.3 })
 		else
 			feel:No(bodies[ctx.Player.UserId], me)
@@ -663,6 +667,14 @@ end
 
 function Mount:Climb(user: number)
 	climb(user)
+end
+
+function Mount:Lift(user: number)
+	task.spawn(function()
+		if ctx.Net:Request("Lift", { user = user }) then
+			ctx.Stage.Sound:Play("whoosh", { pitch = 1.3 })
+		end
+	end)
 end
 
 -- ─── The world as Motion wants it ────────────────────────────────────────────────────
@@ -1599,7 +1611,7 @@ local function headOf(body: any): Vector3?
 	return now * critter.height
 end
 
-local FUR = 0.46 -- how far a body reaches around its feet, share of its height
+local PLAIN = { rows = { { x = 0, z = 0, r = 0.42, low = 0, high = 1 } }, r = 0.42, low = 0, high = 1 } -- nobody has measured it
 local line: any = { tall = 2, bodies = {} } -- as shared/Sight wants it
 
 -- The others that could stand before the eye. A rider who is about to be a hill counts as one before her fur arrives.
@@ -1620,15 +1632,16 @@ local function look(who: any): any
 				end
 			end
 			if tall > who.tall * 0.5 then
-				local at = critter.place.Position
+				local at, right = critter.place.Position, critter.place.RightVector
 				table.insert(list, {
 					x = at.X,
+					y = at.Y,
 					z = at.Z,
-					r = tall * FUR,
-					-- one looks through under the belly of somebody that large
-					low = at.Y + (if tall > who.tall * 3 then tall * 0.28 else 0),
-					high = at.Y + tall,
+					rx = right.X,
+					rz = right.Z,
+					tall = tall,
 					large = tall > who.tall * 1.6,
+					hull = Sight.hull(critter.line, critter.form) or PLAIN,
 				})
 			end
 		end

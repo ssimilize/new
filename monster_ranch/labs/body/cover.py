@@ -1,13 +1,13 @@
 """How much of the picture does she cover herself? Every monster as a house and as a hill, running and standing, with the eye where the game has it
-(Config.EYE, Seats, ASIDE), from the measured points of her body. The rule of the lead: she runs to a point one can see, and what she carries (a castle,
+(Config.EYE, Seats), from the measured points of her body. The rule of the lead: she runs to a point one can see, and what she carries (a castle,
 a wheel, a tree) never hides him or the way. First: lune run labs/body/outline
 
-    python labs/body/cover.py              the table build/body/cover.txt, the sheet of the five worst build/body/cover.png, and Asides.luau
+    python labs/body/cover.py              the table build/body/cover.txt, the sheet of the five worst build/body/cover.png
     python labs/body/cover.py staticat     only her, four pictures, large
 
   mid     share of the middle third of the picture that is her while she runs           way    the same of the window round the point she runs to
   hero    how much of him one sees, running / standing                                  head   how much of her head one sees, standing
-  aside   the smallest turn round to her side at which both can be seen, standing (degrees)"""
+  A monster without a seat is seen from far, there: aside = the smallest turn round to her side at which both can be seen (degrees)"""
 import math, re, sys
 sys.path.insert(0, "labs/body")
 import seat as S
@@ -24,7 +24,7 @@ PERCH = {}  # where he is, when not on her head
 
 def seats():
     out = {}
-    for line, row in re.findall(r"^\t(\w+) = \{ (.*) \},$", open("systems/mount/src/shared/Seats.luau", encoding="utf-8").read(), re.M):
+    for line, row in re.findall(r"^\t(\w+) = \{ (.*?) \},$", re.sub(r"(?<!\},)\n\t\t+|(?<=\},)\n\t\t+", " ", open("systems/mount/src/shared/Seats.luau", encoding="utf-8").read()).replace(",\n\t}", " }"), re.M):
         for form, what, on in re.findall(r"\[(\d)\] = (?:false|\{ ([-\d., ]+?)(?:, \{ \"\w+\", ([-\d., ]+) \})? \})", row):
             out[line + str(int(form) + 1)] = [float(v) for v in what.split(",")] if what else None
             PERCH[line + str(int(form) + 1)] = [float(v) for v in on.split(",")] if on else None
@@ -116,15 +116,16 @@ def main():
         names = [name for name, *_ in stands[0]]
         heads = [i for i, name in enumerate(names) if name in ("head", "crown")]
         best, pose = None, None
-        for turn in TURNS:
-            shot = shoot(stands, *eye_of(stands, key, None, math.radians(turn)), *size)
+        seat = all_seats.get(key)  # the eye stays there when she stands
+        for turn in (0,) if seat else TURNS:
+            shot = shoot(stands, *eye_of(stands, key, seat, math.radians(turn)), *size)
             alone = stands[0], stands[1], stands[2], stands[3]
             n, off, starts, free = alone[3]
             ends = list(starts[1:]) + [len(off)]
             keep = np.concatenate([np.arange(starts[i], ends[i]) for i in heads]) if heads else np.arange(1)
             first = np.cumsum([0] + [ends[i] - starts[i] for i in heads])[:-1] if heads else np.array([0])
             only = shoot(([stands[0][i] for i in heads], stands[1], stands[2], (n[keep], off[keep], first, np.zeros(len(first), bool))),
-                         *eye_of(stands, key, None, math.radians(turn)), *size)[0] >= 0
+                         *eye_of(stands, key, seat, math.radians(turn)), *size)[0] >= 0
             him = shot[2].sum() / max(shot[1].sum(), 1)
             her = (np.isin(shot[0], heads) | shot[2])[only].mean() if only.any() else 0
             if pose is None or min(him, 0.85) + min(her, 0.4) > min(pose[0], 0.85) + min(pose[1], 0.4) + 0.02:
@@ -141,14 +142,6 @@ def main():
                 f.write("%-14s mid %.2f  way %.2f  hero %.2f / %.2f  head %.2f  aside %s\n" % r)
         print("\nover 0.25 in the middle:", sum(r[1] > 0.25 for r in rows), "of", len(rows), "| way covered over 0.1:", [r[0] for r in rows if r[2] > 0.1],
               "\nstanding, he or her head hidden from everywhere:", [r[0] for r in rows if r[4] < 0.85 or r[5] < 0.4])
-        with open("systems/mount/src/shared/Asides.luau", "w", encoding="utf-8", newline="\n") as f:
-            f.write("--!strict\n--[[\n\tAsides: how far round to her side the eye goes while a house or a hill stands, for every monster: the smallest turn at which one\n"
-                    "\tsees him and her head past her own tail, wings and drums. Made by labs/body/cover.py; do not write in here. { house, hill }, degrees\n]]\n\n"
-                    "return {\n")
-            turn = {r[0]: r[6] for r in rows}
-            for line in sorted({k[:-1] for k in turn}):
-                f.write("\t%s = { %d, %d },\n" % (line, turn.get(line + "3", 0), turn.get(line + "4", 0)))
-            f.write("} :: { [string]: { number } }\n")
     show = rows if large else rows[:5]
     w, h = (844, 390) if large else (422, 194)
     sheet = Image.new("RGB", (w * 2, h * len(show)), (255, 255, 255))

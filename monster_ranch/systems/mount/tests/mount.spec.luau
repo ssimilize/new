@@ -197,6 +197,45 @@ return function(t)
 			expect(t.warnings).toEqual({})
 		end)
 
+		it("he is asked first, once: one tap, and from then on the friend only jumps up", function()
+			local h, Mount = game(8)
+			local asked, may = {}, true
+			local other = h.kernel._systemApi
+			local Folk = {
+				MayAsk = function()
+					return may, if may then nil else "You have just asked. Wait a little."
+				end,
+				Ask = function(_, from, to, kind)
+					table.insert(asked, { from.UserId, to.UserId, kind })
+				end,
+				Said = function(_, from, to, yes)
+					table.insert(asked, { from.UserId, to.UserId, yes })
+				end,
+			}
+			function h.kernel:_systemApi(name)
+				return if name == "Folk" then Folk else other(self, name)
+			end
+			local a, b = h:Join(), h:Join()
+			size(h, a, 2)
+			h:Advance(1)
+			expect(call(h, b, "Mount.Climb", { user = a.UserId }).asked).toBe(true)
+			expect(Mount:Behind(b)).toBe(nil)
+			expect(asked).toEqual({ { b.UserId, a.UserId, "ride" } })
+			may = false
+			h:Advance(1)
+			expect(h:Reject(b, "Mount.Climb", { user = a.UserId })).toBe(
+				"You have just asked. Wait a little."
+			)
+			expect(call(h, a, "Mount.Lift", { user = b.UserId }).up).toBe(true)
+			expect(asked[2]).toEqual({ b.UserId, a.UserId, true })
+			expect(Mount:Behind(b)).toBe(a)
+			call(h, b, "Mount.Off")
+			h:Advance(1)
+			expect(call(h, b, "Mount.Climb", { user = a.UserId }).asked).toBe(nil)
+			expect(Mount:Behind(b)).toBe(a)
+			expect(t.warnings).toEqual({})
+		end)
+
 		it("another one goes in front and takes the size over", function()
 			local h, Mount = game()
 			local Big, Friends = h:System("Big"), h:System("Friends")
@@ -843,6 +882,67 @@ return function(t)
 			expect(told).toEqual({ 12, "over" })
 			expect(moods).toEqual({ "dizzy", "calm" })
 			expect(sway(1) < 0.02).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end
+	)
+
+	it(
+		"the client: between the feet of a hill she becomes a kitten, and in no picture is the eye inside anybody",
+		function()
+			local h, Mount = game(24)
+			local p = h:Join()
+			local c = t.ClientHarness.new(h, p)
+			c:Advance(1)
+			local mine, Big = c.kernel:Get("Mount"), c.kernel:Get("Big")
+			local Sight = c:require(c.world.game:GetService("ReplicatedStorage").Systems.Mount.Sight)
+			local camera = c.world.game:GetService("Workspace").CurrentCamera
+			local CF, body = t.Roblox.CFrame, nil
+			c.world:Run(function()
+				body = c.kernel.Core.Critters.New({ line = "staticat", form = 4, size = 96, still = true })
+			end)
+			local worst = {}
+			for try, at in { { 0, 0 }, { 12, 10 }, { -30, 4 }, { 0, 44 } } do
+				c.world:Run(function()
+					body:Place(CF.new(-40, 8, 250) * CF.Angles(0, try * 1.3, 0))
+					Big:Tap(if try % 2 == 0 then 2 else 3)
+				end)
+				c:Advance(1.5)
+				Mount:Put(p, -40 + at[1], 8, 250 + at[2], "spec", 0.4)
+				c:Advance(3)
+				c.world:Run(function()
+					Big:Tap(0)
+				end)
+				for frame = 1, 90 do
+					c:Advance(1 / 30, 1 / 30)
+					local place = body.place
+					local look = {
+						bodies = {
+							{
+								x = place.X,
+								y = place.Y,
+								z = place.Z,
+								rx = place.RightVector.X,
+								rz = place.RightVector.Z,
+								tall = body.height,
+								large = true,
+								hull = Sight.hull(body.line, body.form),
+							},
+						},
+					}
+					expect(look.bodies[1].hull ~= nil).toBe(true)
+					if Sight.inside(look, camera.CFrame.Position) then
+						table.insert(worst, string.format("%d: %.2f s", try, frame / 30))
+					end
+					if frame == 90 then
+						-- and in the end one sees her, not her neck and not a leg
+						local far = (camera.CFrame.Position - mine:Place().Position).Magnitude
+						if far < 4 or far > 14 then
+							table.insert(worst, string.format("%d: the eye rests %.1f away", try, far))
+						end
+					end
+				end
+			end
+			expect(worst).toEqual({})
 			expect(c:Problems()).toEqual({})
 		end
 	)
