@@ -38,6 +38,7 @@ local Rng = require(ReplicatedStorage.Packages.Rng)
 local Dog = require(script.Parent.Dog)
 local Fold = require(script.Parent.Fold)
 local Ground = require(script.Parent.Ground)
+local Seam = require(script.Parent.Seam)
 local Sizes = require(script.Parent.Sizes)
 local Spots = require(script.Parent.Spots)
 local Words = require(script.Parent.Words)
@@ -596,11 +597,10 @@ function Things.seams(given: (() -> ())?): { any }
 			local z = seam.z + (if seam.along == "z" then along else 0)
 			local clear = true
 			for d = -10, 10, 5 do
-				local _, road = Ground.Fine(
-					x + (if seam.along == "x" then d else 0),
-					z + (if seam.along == "z" then d else 0)
-				)
-				clear = clear and road < 0.1
+				local px, pz =
+					x + (if seam.along == "x" then d else 0), z + (if seam.along == "z" then d else 0)
+				local _, road = Ground.Fine(px, pz)
+				clear = clear and road < 0.1 and not Ground.Patch(px, pz)
 			end
 			if clear then
 				-- a zigzag, as one sews by hand: not two alike
@@ -616,6 +616,31 @@ function Things.seams(given: (() -> ())?): { any }
 					1.02
 				)
 			end
+		end
+		for _, patch in Seam.patches(seam) do
+			rest()
+			Seam.hems(patch, 12, function(x, z, turn)
+				local h, road = Ground.Fine(x, z)
+				if road < 0.1 and h > 1 then
+					add(
+						"toon/patch_stitch",
+						seam.a,
+						x,
+						z,
+						turn + 0.3 * math.noise(x / 9, z / 9, 2.5),
+						10,
+						3,
+						1
+					)
+				end
+			end)
+		end
+		for _, one in Seam.lost(seam) do
+			local size = Sizes[one.recipe]
+			add(one.recipe, seam.a, one.x, one.z, one.turn, max(size[1], size[3]), size[2], one.scale)
+			local row = list[#list]
+			row.up += one.up
+			row.pitch = one.pitch
 		end
 	end
 	for _, x in { -Lands.SIDE / 2, Lands.SIDE / 2 } do

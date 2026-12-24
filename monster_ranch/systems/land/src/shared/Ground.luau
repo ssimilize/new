@@ -38,6 +38,7 @@ local Skies = require(ReplicatedStorage.Content.Skies)
 local Fold = require(script.Parent.Fold)
 local Pages = require(script.Parent.Pages)
 local Palette = require(script.Parent.Palette)
+local Seam = require(script.Parent.Seam)
 local Words = require(script.Parent.Words)
 
 local noise, abs, clamp, floor, min, max, sqrt =
@@ -378,9 +379,16 @@ function Ground.Look(x: number, z: number, h: number, slope: number, road: numbe
 		return if Fold.depth(x, z) < Ground.SEAM - 3 then SEAM else Fold.look(x, z, look)
 	elseif road > 0.95 then
 		return look.road
-	elseif near < Ground.SEAM - 3 then
-		return SEAM
-	elseif h < -1.2 then
+	end
+	if near < Seam.REACH then
+		local inside, cloth, within, pattern = Seam.patch(x, z)
+		if inside > 0 and h > 0.5 then
+			return if within > 0 then pattern else cloth
+		elseif near < Ground.SEAM - 3 then
+			return SEAM
+		end
+	end
+	if h < -1.2 then
 		return BED
 	elseif h < bank(slope) - 2.5 * slope then
 		return look.shore
@@ -411,7 +419,13 @@ function Ground.Look(x: number, z: number, h: number, slope: number, road: numbe
 	return if look.clover and light(x, z) > INNER then look.clover else look.top
 end
 
--- Keys: 100 greens, 200 what blooms, 290 the field of blossoms, 300 prints in it, 400 the bank, 500 the road, each lies over those before it; + the slot where it is one of several.
+-- A patch on the seam: nothing grows on cloth.
+function Ground.Patch(x: number, z: number): boolean
+	local _, _, _, near = where(x, z)
+	return near < Seam.REACH and (Seam.patch(x, z)) > -1
+end
+
+-- Keys: 600 a patch over the seam and 700 its pattern; 100 greens, 200 what blooms, 290 the field of blossoms, 300 prints in it, 400 the bank, 500 the road, each lies over those before it; + the slot where it is one of several.
 function Ground.Draw(
 	x: number,
 	z: number,
@@ -429,6 +443,13 @@ function Ground.Draw(
 	local seam = near - Ground.SEAM + 3
 	local steep = max(slope, 0.2)
 	put(500, 0.8 - edge, look.road)
+	if near < Seam.REACH then
+		local inside, cloth, within, pattern = Seam.patch(x, z)
+		if inside > -1e8 then
+			put(600, min(inside, edge - 3, 2 * h - 1), cloth)
+			put(700, min(within, edge - 5, 2 * h - 3), pattern)
+		end
+	end
 	put(400, min((bank(slope) - h) / steep, (h + 2.5) / steep, seam), look.shore)
 	-- a cliff has a colour of its own, but the bank of a brook is none
 	local cliff = min((slope - 1.05) * 0.4, (h - look.low) * 0.1)

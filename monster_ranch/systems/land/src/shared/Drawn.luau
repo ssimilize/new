@@ -19,7 +19,7 @@ local noise, abs, max, min, clamp, sqrt = math.noise, math.abs, math.max, math.m
 
 local STUD, CELLS = 4, 32
 local SIZE, W = STUD * CELLS, CELLS + 1
-local LIFT = { 0.08, 0.11, 0.14, 0.17, 0.2 } -- greens, blooms, prints, banks, roads
+local LIFT = { 0.08, 0.11, 0.14, 0.17, 0.2, 0.24, 0.28 } -- greens, blooms, prints, banks, roads, patches, their pattern
 local INK = 0.02 -- the line lies over what it goes around
 
 -- The line around a thing: colour, studs wide, dashed? One for each layer: greens, blooms, prints, banks, roads.
@@ -91,6 +91,11 @@ local LINES: { [string]: { any } } = {
 		line(0xFFF8D8, 0.7),
 	},
 }
+
+for _, lines in LINES do -- cloth is cloth in every land: a dark fold around it, a running stitch around what is sewn on
+	lines[6] = line(0x8A4A3C, 0.6)
+	lines[7] = line(0xFFF6E6, 0.7, true)
+end
 
 local Drawn = { SIZE = SIZE }
 

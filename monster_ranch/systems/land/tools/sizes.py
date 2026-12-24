@@ -17,6 +17,7 @@ for path in (LAND / "Rows").glob("*.luau"):
     for names in re.findall(r"^(?:at|on|or|ring|line|strew) (\S+)", path.read_text(encoding="utf8"), re.M):
         for name in names.split(","):
             used.add(name if "/" in name else f"{'toon' if path.stem == 'homes' else path.stem}/{name}")
+used |= set(re.findall(r"\"(\w+/lost_\w+)\"", (LAND / "Seam.luau").read_text(encoding="utf8")))  # what lies on the seams
 used |= {name for name in sizes if name.endswith("/bath")}  # they stand at the Spots (shared/Things.seams), not in rows
 toys = (ROOT / "content/Decor.luau").read_text(encoding="utf8")  # the other parts of a toy come with it (shared/Things.whole)
 parts = {name for name in sizes if "/decor_" in name and f'"{name.split("/decor_")[1]}"' in toys}

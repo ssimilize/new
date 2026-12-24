@@ -141,7 +141,14 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 	end
 	local look = Palette.Of[id]
 	local h, road, edge = Ground.Fine(x, z)
-	if road > 0 or h < 1.5 or Ground.Top(x, z) or (id == "toon" and Dog.lying(x, z)) or Roof.floor(x, z) then
+	if
+		road > 0
+		or h < 1.5
+		or Ground.Patch(x, z)
+		or Ground.Top(x, z)
+		or (id == "toon" and Dog.lying(x, z))
+		or Roof.floor(x, z)
+	then
 		return nil
 	end
 	local slot = Ground.Look(x, z, h, Ground.Slope(x, z), road)
