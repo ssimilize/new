@@ -104,11 +104,19 @@ return {
 			end
 			return one[4](d * 0.0175 * sqrt(x * x + z * z), y - one[3] - 0.235)
 		end
+		-- A line pressed in along the lower edge, with the back of a knife.
+		Cut.split(flaps, function(x, y, z)
+			local one = which(x, z)
+			return if one then 0.013 - abs(y - one[3] - 0.06) else -0.1
+		end, mix(c.main, w.ink, 0.85))
 		if not far then
 			Cut.split(flaps, function(x, y, z)
 				return hole(x, y - 0.012, z) + 0.026
 			end, mix(c.main, 0xFFFFFF, 0.36))
-			Cut.split(flaps, hole, mix(c.second, w.ink, 0.62))
+			Cut.split(flaps, function(x, y, z)
+				return hole(x, y, z) + 0.014
+			end, w.ink)
+			Cut.split(flaps, hole, mix(c.second, w.ink, 0.72))
 			Cut.split(flaps, function(x, y, z)
 				return min(hole(x, y, z), hole(x, y - 0.035, z) - 0.004)
 			end, mix(c.second, w.ink, 0.25))
@@ -176,7 +184,7 @@ return {
 		w.Cut.split(rolls, function(_, y)
 			local t = (y - 0.36) / 1.14 * N
 			local i = math.floor(t + 0.5)
-			return if i < 1 or i > N - 1 then -0.1 else 0.015 - math.abs(t - i) * 1.14 / N
+			return if i < 1 then -0.1 else (if far then 0.03 else 0.015) - math.abs(t - i) * 1.14 / N
 		end, w.ink)
 		w:Put(rolls, {
 			name = "leg",
