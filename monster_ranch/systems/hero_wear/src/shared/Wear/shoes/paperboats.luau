@@ -92,7 +92,7 @@ return {
 		local down = V(0, 9, 0)
 		local axis = at(0, 0, -0.08)
 		-- Along the keel from bow to stern: { x, y, z } of the sole, of the edge above it.
-		local BOW, STERN = at(0, 0.52, -0.86), at(0, 0.47, 0.6)
+		local BOW, STERN = at(0, 0.48, -0.86), at(0, 0.42, 0.6)
 		local K1, K2 = at(0, 0.035, -0.55), at(0, 0.03, 0.38)
 		local soles, walls = {}, {}
 		for side = 1, -1, -2 do
@@ -109,11 +109,11 @@ return {
 			boat:Panel({ K2, g3, STERN }, own)
 			soles[side], walls[side] = { s1, s2 }, { g1, g2, g3 }
 		end
-		-- The sail: it stands before her leg, broad, one crease down its middle, leaning ahead so that no shin meets it.
-		local peak, mast = at(0, 0.7, -0.44), at(0, 0.24, -0.41)
+		-- The sail: half a pyramid around her shin, its crease ahead: from the side it is as broad as from the front. (Flat it was a spike.)
+		local peak, mast = at(0, 0.66, -0.47), at(0, 0.24, -0.66)
 		for side = 1, -1, -2 do
 			boat:Panel(
-				{ mast, at(0.27 * side, 0.27, -0.35), peak },
+				{ mast, at(0.29 * side, 0.28, -0.2), peak },
 				{ from = at(0, 0.4, 0.2), level = if side > 0 then 0 else 2, name = "sail" }
 			)
 		end
@@ -129,7 +129,7 @@ return {
 			on = "leg",
 			at = w.Figure.bind("righthip"):Inverse(),
 			bind = bind,
-			line = 0.032,
+			line = 0.027,
 		})
 
 		-- ── It has taken in ink: her leg stands in it ──
@@ -177,7 +177,7 @@ return {
 			finish = "satin",
 		})
 		w:Cover(Field.pair(function(x: number, y: number, z: number): number
-			return math.max(math.abs(x - X) - 0.3, math.abs(z + 0.1) - 0.6, y - 0.25)
+			return math.max(math.abs(x - X) - 0.3, math.abs(z + 0.1) - 0.6, y - 0.36)
 		end))
 	end,
 }

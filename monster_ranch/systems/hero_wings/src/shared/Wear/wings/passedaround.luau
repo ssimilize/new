@@ -139,7 +139,7 @@ return {
 				local bob = Move.spring(own, "bob", math.clamp(-s.jolt.Y * 0.004, -0.1, 0.16), 15, 0.22, dt)
 				local look = Move.spring(own, "look", math.clamp(-s.turn * 0.3, -40, 40), 6, 0.6, dt)
 				look += (1 - flat) * 24 * math.clamp(math.sin(t * 0.5) * 2.4, -1, 1)
-				local out = AWAY * (1.42 * R * (1 - flat))
+				local out = AWAY * (1.9 * R * (1 - flat))
 					+ V(0, bob - 0.02 * strong * Move.beat(s.phase - 0.3), 0)
 				return CFrame.new(out) * Move.turn(8 * flat, look, 5 * math.sin(t * 1.7) * (1 - 0.5 * flat))
 			end

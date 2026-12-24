@@ -230,10 +230,11 @@ return {
 			move = function(i, s)
 				local own, dt, t = s.own, s.dt, s.time
 				local joy = PEEPS[s.event]
-				-- It cannot stand it and looks out with one eye. Now and then it remembers that this is not how one hides.
+				-- It cannot stand it and looks out over one paw. (Taken away altogether it was a rabbit that waves.)
+				-- Now and then it remembers that this is not how one hides.
 				local own_way = (t * 0.11) % 1
 				local all = joy and s.since < joy
-				local peep = if all then 1 elseif own_way < 0.8 and s.flat < 0.5 then 0.92 else 0
+				local peep = if all then 1 elseif own_way < 0.7 and s.flat < 0.5 then 0.4 else 0
 				-- In the air, and when she lands hard, it ducks.
 				local duck = math.clamp(0.7 * s.flat + abs(s.jolt.Y) * 0.012, 0, 1) * (if all then 0 else 1)
 				if i == 1 then
@@ -358,10 +359,10 @@ return {
 			lay(ear, "ear", if side > 0 then 4 else 5)
 			lay(
 				w.Loft.make({
-					{ -0.1, 0.03, 0.032, 0.03 },
-					{ -0.03, 0.04, 0.036, 0.034 },
-					{ 0.028, 0.05, 0.04, 0.036 },
-					{ 0.066, 0.02 },
+					{ -0.11, 0.032, 0.034, 0.032 },
+					{ -0.03, 0.046, 0.04, 0.036 },
+					{ 0.03, 0.062, 0.044, 0.04 },
+					{ 0.078, 0.024 },
 				}, { sides = if far then 4 else 6, crisp = 180, colour = mix(cream, blush, 0.3) }),
 				"paw",
 				if side > 0 then 2 else 3,

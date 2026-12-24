@@ -36,7 +36,7 @@ return {
 
 		local held
 		held = Held.new(w, {
-			lean = 9,
+			lean = 30, -- away from her skirt and her mouth
 			bones = {
 				{ at = TIP },
 				{ at = TIP + V(0, -0.3, 0), from = 2 },
@@ -143,12 +143,18 @@ return {
 			{ LOW + R * 1.85, R * 0.52, nil, nil, 0, TIP.Z },
 			{ LOW + R * 2.35, R * 0.24, nil, nil, 0, TIP.Z },
 		}, { sides = if far then 7 else 18, crisp = 180, colour = ink })
-		Wet.paint(w, drop)
 		if not far then
+			-- (Its light sits at the right rim, below: the usual one ran into the eye beside it and made a six of it.)
+			for side = -1, 1, 2 do
+				Cut.split(drop, function(x, y, z)
+					local u, v = x * side - 0.13, y - LOW - 0.1
+					return if z * side > 0 then -0.1 else 0.085 - sqrt(u * u + v * v)
+				end, blue)
+			end
 			-- Two eyes that look down, brows that say so, a mouth as small as a pea.
 			local middle = LOW + R * 1.02
 			for side = -1, 1, 2 do
-				local ex = side * 0.112
+				local ex = side * 0.104
 				local function eye(wide: number, high: number, dx: number, dy: number): any
 					return function(x: number, y: number, _: number): number
 						-- (Before and behind: whoever follows her is looked at too.)
@@ -156,8 +162,8 @@ return {
 						return (1 - sqrt(p * p + q * q)) * wide
 					end
 				end
-				Cut.split(drop, eye(0.108, 0.136, 0, 0.01), 0xFFFFFF)
-				Cut.split(drop, eye(0.064, 0.084, -side * 0.012, -0.012), ink)
+				Cut.split(drop, eye(0.096, 0.12, 0, 0.02), 0xFFFFFF)
+				Cut.split(drop, eye(0.066, 0.086, -side * 0.01, -0.004), ink)
 				Cut.split(drop, eye(0.022, 0.026, -side * 0.012 + 0.022, 0.026), 0xFFFFFF)
 			end
 			Cut.split(drop, function(x, y, _)

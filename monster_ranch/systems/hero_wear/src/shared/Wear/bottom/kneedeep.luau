@@ -87,15 +87,15 @@ return {
 		-- Its edge: tongues that ran up, round between them.
 		-- (Few and very different: even ones were the hem of a sock.)
 		local TONGUES = {
-			{ 24, 0.42, 15 },
-			{ 118, 0.18, 24 },
-			{ 196, 0.36, 14 },
-			{ 262, 0.05, 12 },
+			{ 24, 0.24, 15 },
+			{ 118, 0.14, 24 },
+			{ 196, 0.2, 14 },
+			{ 322, 0.1, 11 },
 		}
 		local function edge(x: number, z: number): number
 			local a = math.deg(math.atan2(x - L, -z))
-			-- It stands higher at the outside, as she has stepped in aslant.
-			local high = 0.6 + 0.07 * math.sin(math.rad(a - 20))
+			-- It stands higher at the outside, as she has stepped in aslant; over the knee, or from the front it is a pair of white tights.
+			local high = 0.84 + 0.05 * math.sin(math.rad(a - 20))
 			for _, one in TONGUES do
 				local off = math.abs((a - one[1] + 180) % 360 - 180) / one[3]
 				high += one[2] * math.exp(-off * off * 1.4)

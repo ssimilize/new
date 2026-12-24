@@ -17,7 +17,8 @@
 		Act.heap(w, { quick, much, move?, share? }) -> bind, whole     hair that wobbles: what lies on the head stays, the further out
 		                           the more it goes; the crown, both sides and the back quiver after the rest, each in its own
 		                           time. whole(place) = the binding of one curl that shall keep its form. Front and back of a
-		                           head share one heap. move: another move of the whole; share(a, b, c): how loose a place is
+		                           head share one heap. move: another move of the whole; share(a, b, c): how loose a place is;
+		                           more = { { name, at, move }, ... }: bones that hang on it, their bindings are the third result
 		Act.nose({ drop = fn(s, own)? })     a move for the "hat" of glasses: they slip down her nose, bit by bit, are pushed
 		                           up again, and hop when she lands
 		Act.swing(w, { path, bones = 3, stiff, heavy, damp, wind, from })    a real pendulum (ears, plumes, tips of hats) -> binding,
@@ -163,14 +164,14 @@ local function quiver(i: number, way: Vector3, quick: number, much: number): (an
 	end
 end
 
-function Act.heap(w: any, o: any?): (any, (Vector3) -> any)
+function Act.heap(w: any, o: any?): (any, (Vector3) -> any, any)
 	if w.far then
 		return "neck", function()
 			return "neck"
-		end
+		end, Act.new(w, {})
 	end
 	if w.heap then
-		return w.heap[1], w.heap[2]
+		return w.heap[1], w.heap[2], w.heap[3]
 	end
 	local near, HEAD, neck = w.Head.near, w.M.head, w.Figure.INDEX.neck
 	local quick, much = o and o.quick or 9, o and o.much or 1
@@ -182,7 +183,11 @@ function Act.heap(w: any, o: any?): (any, (Vector3) -> any)
 	for i, way in LUMPS do
 		list[i + 1] = { "lump" .. i, way * 1.2, quiver(i, way, quick, much), "mass" }
 	end
-	local bones = Act.new(w, list).chain.bones
+	for _, one in o and o.more or {} do
+		table.insert(list, { one[1], one[2], one[3], "mass" })
+	end
+	local act = Act.new(w, list)
+	local bones = act.chain.bones
 	local function bind(x: number, y: number, z: number, out: { number }): number
 		local a, b, c = x - HEAD.X, y - HEAD.Y - 0.2, z - HEAD.Z - 0.1
 		local loose = clamp(share(a, b + 0.2, c + 0.1), 0, 1)
@@ -213,8 +218,8 @@ function Act.heap(w: any, o: any?): (any, (Vector3) -> any)
 			return bind(place.X, place.Y, place.Z, out)
 		end
 	end
-	w.heap = { bind, whole }
-	return bind, whole
+	w.heap = { bind, whole, act }
+	return bind, whole, act
 end
 
 function Act.nose(o: any?): (any, any) -> CFrame
