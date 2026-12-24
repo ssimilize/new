@@ -55,6 +55,17 @@ It stacks bales for the press, and its four works are these (`server/Fetching`, 
 - Not yet: two friends riding along in the cart (mount has no call for a seat behind a small monster), and nobody can stand on the island
   until mount has a shape for `toon/made_island`.
 
+## Fetching post: state on 24 Dec 2026, 16:45
+
+- Stands: open; cap, cart, hammock and island wired on both sides; stones go into a home's next step; wings, lid, clapper and net are drawn.
+- Checked: stylua and selene clean, kit without WRONG, the three blocks of `tests/fetch.spec` without a kernel and the client lab
+  (`build/labs/work_fetch.luau`) pass.
+- Not run: the four blocks of `tests/fetch.spec` with a kernel, the changed line in `tests/work.spec`, any picture, anything in Studio.
+- Half done: friends cannot ride along in the cart (mount needs a seat behind a small monster); nobody stands on the island (mount needs
+  its shape); only the maker sleeps in the hammock.
+- Next, first: read `build/line/games/*fetch*` and `*made_made*` and mend what is red; then look at the cart, the hammock and the island.
+- Then: ask mount for the two things above (`lune run labs/body/solids -- --of Made toon/made_island` writes the shape).
+
 ## Decided here
 
 - Whoever walks in the team pauses at its place and works while the player is away, as large as the home has light for.
