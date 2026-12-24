@@ -71,7 +71,7 @@ local List: { Way } = {
 	},
 	{
 		id = "carriedOff",
-		system = "tasks",
+		system = "plush",
 		sign = "It picks you up as its pet",
 		act = "Play along until it sleeps",
 	},
