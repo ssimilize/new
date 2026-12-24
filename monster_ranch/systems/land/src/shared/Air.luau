@@ -66,36 +66,41 @@ end
 -- ─── Light ───────────────────────────────────────────────────────────────────────────
 
 -- What an hour does to the light of a land. sun, dense, bloom: times. exposure, colour, contrast: added. The colours pull theirs to
--- themselves by `pull` (sky), `cast` (shade and tint of the sun). wash: how much of the painted sky they cover.
+-- themselves by `pull` (sky), `cast` (shade and tint of the sun). wash: how much of the painted sky they cover. water, glass: the colour of
+-- the water and how much it mirrors; its colour is multiplied with the shade, so by night it has to be paler than it shall look.
 type Hour = { [string]: any }
+-- Violet above, teal at the horizon, never pure blue: what is blue AND saturated glows like neon as soon as the grade adds colour (first
+-- film in Studio, 24 Dec 2026: water of 0, 40, 215). So a night takes colour out of the picture, and its lamps bring the gold.
 local NIGHT: Hour = {
 	sun = 0.62,
-	exposure = -0.04,
-	colour = 0.16,
-	contrast = 0.08,
+	exposure = 0,
+	colour = -0.41,
+	contrast = 0,
 	dense = 0.9,
 	pull = 1,
-	cast = 0.9,
+	cast = 1,
 	wash = 0.94,
 	stars = 1,
 	sunSize = 0,
 	sunGlow = 0,
 	rays = 0,
-	tint = rgb(0xD6DCFF),
-	shade = rgb(0x6A76CC),
-	shift = rgb(0xB9C8FF),
-	top = rgb(0x0E1748),
-	high = rgb(0x27338A),
-	low = rgb(0x5F63C8),
-	ground = rgb(0x2C3272),
-	air = rgb(0x3A459C),
+	tint = rgb(0xE8F2FF),
+	shade = rgb(0x7378B2),
+	shift = rgb(0xC4DCFF),
+	top = rgb(0x34335E),
+	high = rgb(0x4B4F8C),
+	low = rgb(0x6A9AA6),
+	ground = rgb(0x4A6C84),
+	air = rgb(0x587A96),
+	water = rgb(0x7CB8A4),
+	glass = 0.3,
 	bloom = 2,
 	from = 1.1,
 }
 local DAWN: Hour = {
 	sun = 0.75,
 	exposure = 0,
-	colour = 0.08,
+	colour = -0.04,
 	contrast = 0.03,
 	dense = 1.25,
 	pull = 1,
@@ -113,13 +118,15 @@ local DAWN: Hour = {
 	low = rgb(0xFFD49A),
 	ground = rgb(0xDDA6C0),
 	air = rgb(0xFFC4C4),
+	water = rgb(0x5FA6C8),
+	glass = 0.2,
 	bloom = 1.4,
 	from = 1.4,
 }
 local GOLD: Hour = {
 	sun = 1,
 	exposure = 0.02,
-	colour = 0.08,
+	colour = 0.02,
 	contrast = 0.03,
 	dense = 1.1,
 	pull = 0.75,
@@ -137,6 +144,8 @@ local GOLD: Hour = {
 	low = rgb(0xFFE2A6),
 	ground = rgb(0xF0C89C),
 	air = rgb(0xFFE0B0),
+	water = rgb(0x35ACD2),
+	glass = 0.15,
 	bloom = 1.2,
 	from = 1.6,
 }
@@ -161,13 +170,15 @@ local DAY: Hour = {
 	low = GOLD.low,
 	ground = GOLD.ground,
 	air = GOLD.air,
+	water = rgb(0x26B0E0),
+	glass = 0.12,
 	bloom = 1,
 	from = 1.8,
 }
 local DUSK: Hour = {
 	sun = 0.7,
 	exposure = 0,
-	colour = 0.12,
+	colour = -0.06,
 	contrast = 0.05,
 	dense = 1.2,
 	pull = 1,
@@ -185,6 +196,8 @@ local DUSK: Hour = {
 	low = rgb(0xFFAE6E),
 	ground = rgb(0xB06CA8),
 	air = rgb(0xF59AA8),
+	water = rgb(0x6A8FBE),
+	glass = 0.25,
 	bloom = 1.6,
 	from = 1.3,
 }
@@ -375,6 +388,7 @@ function Air.light(base: any, hour: number, coat: string?, share: number?): any
 	for _, key in { "top", "high", "low", "ground", "air" } do
 		now[key] = mix(base[key], at(key), pull)
 	end
+	now.water, now.glass = at("water"), at("glass")
 	now.wash = own.wash or math.max(base.wash, at("wash"))
 	now.dense = own.dense or WIDE.dense * at("dense")
 	now.clear = WIDE.clear
@@ -404,6 +418,7 @@ function Air.light(base: any, hour: number, coat: string?, share: number?): any
 		now.shade = now.shade:Lerp(NIGHT.shade, (sky.cold or 0) * much)
 		now.indoor = now.indoor:Lerp(NIGHT.shade, (sky.cold or 0) * much)
 		now.tint = now.tint:Lerp(sky.tint or now.tint, much)
+		now.water = now.water:Lerp(high:Lerp(low, 0.5), cover * 0.35)
 		now.colour += (sky.colour or 0) * much
 		now.contrast += (sky.contrast or 0) * much
 		now.exposure += (sky.exposure or 0) * much

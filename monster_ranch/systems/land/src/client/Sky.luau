@@ -128,6 +128,15 @@ function Sky:_turn(coat: string?)
 	self._next = self._time + 6
 end
 
+-- The water of this screen; the server makes it as it is by day.
+function Sky:_water(look: any)
+	if look and look.water and (look.water ~= self._wet or look.glass ~= self._glass) then
+		self._wet, self._glass = look.water, look.glass
+		local terrain = workspace.Terrain
+		terrain.WaterColor, terrain.WaterReflectance = look.water, look.glass
+	end
+end
+
 function Sky:_leave()
 	if self._land then
 		self._land = nil
@@ -182,6 +191,7 @@ function Sky:Step(dt: number, eye: Vector3)
 		else nil
 	self:_fall(row, Roof.inside(eye))
 	self._host.CFrame = CFrame.new(eye + Vector3.new(0, 6, 0))
+	self:_water(Stage.Light.Now)
 	if self._coat == "thunder" and self._share == 1 and self._time > self._next then
 		-- Far away, and round: nobody is frightened.
 		self._next = self._time + 11 + 7 * math.abs(math.sin(self._time * 5))
