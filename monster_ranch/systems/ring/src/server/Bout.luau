@@ -341,8 +341,8 @@ function Bout:_close()
 		end)
 		return
 	end
-	local show = result.shaken > 0 or next(result.rests) ~= nil
-	self:_open(if show then Config.SHOW else 0)
+	local rests = next(result.rests) ~= nil
+	self:_open(if rests then Config.REST elseif result.shaken > 0 then Config.SHOW else 0)
 	for _, uid in gone do
 		self.hooks.silent(self, uid)
 	end

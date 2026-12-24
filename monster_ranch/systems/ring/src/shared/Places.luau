@@ -13,7 +13,7 @@
 
 		Places.home(who, mine, its, seat?) -> Vector3, turn   who = "me" | "it"; turn in degrees, 0 = looks at the lens, positive =
 		                                                      towards the right; seat 1 to 3 = a friend who fights beside me
-		Places.lens(mine, its) -> { y, z, pitch }
+		Places.lens(mine, its) -> { y, z, pitch }             Places.hero() -> Vector3, turn     she who plays, on foot
 		Places.see(lens, point, aspect) -> x, y, away         -1 to 1 over the picture, y up
 		Places.box(who, mine, its, aspect) -> { left, right, top, bottom, share }    share = height, 1 = the picture
 		Places.deep(size) -> how far this row is away
@@ -43,6 +43,9 @@ local NOD = {
 	{ 14, 14, 13, 13 },
 }
 -- Friends beside me: farther out and a little behind, so that their faces look out between.
+-- She herself, on foot at the left edge, in front of the house and behind the kitten.
+Places.HERO = { across = -0.9, away = 13, turn = 118 }
+
 local SEATS = { { -0.3, 1.16 }, { -0.06, 1.3 }, { -0.5, 1.42 } }
 
 local function studs(size: number): number
@@ -76,6 +79,11 @@ function Places.home(who: string, mine: number, its: number, seat: number?): (Ve
 	end
 	local face = FACE[size + 1]
 	return Vector3.new(across * T * Places.PHONE * away, 0, -away), if me then face else -face
+end
+
+function Places.hero(): (Vector3, number)
+	local hero = Places.HERO
+	return Vector3.new(hero.across * T * Places.PHONE * hero.away, 0, -hero.away), hero.turn
 end
 
 function Places.see(lens: Lens, point: Vector3, aspect: number): (number, number, number)

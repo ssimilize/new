@@ -1,0 +1,165 @@
+-- The rest of a fight on the screen: how it begins and ends, a team, a friend beside me, two people against each other.
+return function(t)
+	local it, expect = t.it, t.expect
+	local Meadow = require("./Meadow")(t)
+	local FRAME = 1 / 30
+	local Rules = t.Shared("Ring", "Rules")
+
+	local function until_(c, seconds: number, fn: () -> boolean): boolean
+		for _ = 1, seconds / FRAME do
+			if fn() then
+				return true
+			end
+			c:Advance(FRAME)
+		end
+		return false
+	end
+
+	local function phone(m, p)
+		local c = t.ClientHarness.new(m.h, p, { viewport = t.Roblox.Vector2.new(568, 320) })
+		c:Advance(0.3)
+		return c, c.kernel:Get("Ring")
+	end
+
+	local function taps(c, size: number)
+		c.world:Run(function()
+			c.kernel:Get("Big"):Tap(size)
+		end)
+	end
+
+	-- Answers as soon as the foe has changed: with what wins, or with what loses.
+	local function answers(c, ring, wins: boolean)
+		local show = ring:Show()
+		local plan = show and show.plans[show.beat]
+		if not plan or show.answer or show.phase ~= "wait" or not (plan.turned or show.row.foe.user) then
+			return
+		end
+		local best, value = nil, -9
+		for size = 0, 3 do
+			local worth = Rules.clash(size, show.its) * (if wins then 1 else -1)
+			if show:May(size) and worth > value then
+				best, value = size, worth
+			end
+		end
+		if best then
+			taps(c, best)
+		end
+	end
+
+	it("a rival's second monster hops in when the first sits down", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join({ { line = "staticat" } }, 12)
+		local c, ring = phone(m, p)
+		local id = m.Ring:Start({ p }, {
+			key = "f_pip",
+			line = "budling",
+			stuff = "ink",
+			size = 2,
+			kind = "rival",
+			brain = "first",
+			cup = 3,
+			team = { { line = "budling" }, { line = "inklet" } },
+		})
+		expect(id ~= nil).toBe(true)
+		c:Advance(0.2)
+		local show = ring:Show()
+		expect(show.it.line).toBe("budling")
+		local rested = false
+		expect(until_(c, 40, function()
+			answers(c, ring, true)
+			rested = rested or show.rested
+			return show.it.line == "inklet"
+		end)).toBe(true)
+		expect(rested).toBe(true)
+		expect(show.stars).toBe(0)
+		expect(until_(c, 40, function()
+			answers(c, ring, true)
+			return ring:Show() == nil
+		end)).toBe(true)
+		expect(m.log[#m.log].detail.won).toBe(true)
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("the next one of my three stands there when one has sat down", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join({ { line = "staticat" }, { line = "inklet" } }, 4)
+		local c, ring = phone(m, p)
+		m.h:Call(p, "Ring.Challenge", { key = m:Wild({ line = "budling", size = 2 }) })
+		c:Advance(0.2)
+		local show = ring:Show()
+		local me = show.people["u" .. p.UserId]
+		expect(me.fighter.line).toBe("staticat")
+		expect(until_(c, 50, function()
+			answers(c, ring, false)
+			return me.fighter.line == "inklet"
+		end)).toBe(true)
+		expect(me.stars).toBe(0)
+		expect(until_(c, 8, function()
+			return show.phase == "wait" and show:State(0) ~= "no"
+		end)).toBe(true)
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("two people: both hide it, both change on the beat", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local a, b = m:Join({ { line = "staticat" } }, 1), m:Join({ { line = "inklet" } }, 1)
+		local c, ring = phone(m, b) -- the one who was asked
+		m.Ring:Duel(a, b, 3)
+		c:Advance(0.2)
+		local show = ring:Show()
+		expect(show.it.line).toBe("staticat")
+		expect(show.people["u" .. b.UserId].fighter.line).toBe("inklet")
+		local row = m:Row(b)
+		local beat = row.beat
+		m.h:Call(a, "Ring.Answer", { fight = row.id, beat = beat, size = 2, off = 0 })
+		local before = show.its
+		taps(c, 0)
+		expect(show.mine).toBe(0)
+		c:Advance(0.1)
+		expect(show.its).toBe(before) -- nothing is given away
+		expect(until_(c, 5, function()
+			return show.beat == beat + 1
+		end)).toBe(true)
+		expect(show.its).toBe(2)
+		expect(show.stars).toBe(1) -- a kitten tickles a house
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("a friend fights beside me, and the way out is one press", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p, friend = m:Join({ { line = "staticat" } }, 4), m:Join({ { line = "inklet" } }, 4)
+		local c, ring = phone(m, p)
+		m.h:Call(p, "Ring.Challenge", { key = m:Wild({ line = "budling", size = 2 }) })
+		c:Advance(0.2)
+		m.h:Call(friend, "Ring.Join", { fight = m:Row(p).id })
+		c:Advance(0.1)
+		local show = ring:Show()
+		local other = show.people["u" .. friend.UserId]
+		expect(other ~= nil).toBe(true)
+		local jumped = false
+		expect(until_(c, 20, function()
+			answers(c, ring, true)
+			local row = m:Row(friend)
+			local side = row and row.sides["u" .. friend.UserId]
+			if side and not side.answered and row.foe.turn == row.beat and row.beat > 0 then
+				m.h:Invoke(friend, "Ring.Answer", {
+					fight = row.id,
+					beat = row.beat,
+					size = m:Right(friend),
+					off = 0,
+				})
+			end
+			jumped = jumped or other.beside ~= nil and other.beside.t > 0.1
+			return show.max < 2
+		end)).toBe(true)
+		expect(jumped).toBe(true)
+		c.world:Run(function()
+			ring:Leave()
+		end)
+		expect(until_(c, 3, function()
+			return ring:Show() == nil
+		end)).toBe(true)
+		expect(m:Row(friend) ~= nil).toBe(true) -- she goes on alone
+		expect(c:Problems()).toEqual({})
+	end)
+end

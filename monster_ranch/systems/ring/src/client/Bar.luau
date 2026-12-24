@@ -1,12 +1,14 @@
 --[[
 	Bar: what the glass shows of a fight beside the ladder: her power (the button of `powers`, lent), and the two of her team
-	who wait. No numbers, no words, no bar of health: stars are round the heads.
+	who wait, and the way out. No numbers, no words, no bar of health: stars are round the heads.
 
-		Bar.new(ctx, show, { Power = fn(), Swap = fn(index) }) -> bar      bar:Refresh()      bar:Destroy()
+		Bar.new(ctx, show, { Power = fn(), Swap = fn(index), Leave = fn() }) -> bar      bar:Refresh()      bar:Destroy()
+		bar.live = { line, size, free, states = { 4 }, hint }        Live, for the ladder of `big`
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local BigRows = require(ReplicatedStorage.Content.Big)
 local Live = require(ReplicatedStorage.Packages.Live)
 local Rules = require(ReplicatedStorage.Systems.Ring.Rules)
 
@@ -21,11 +23,21 @@ function Bar.new(ctx, show, does)
 		power = Live.Value(nil :: string?),
 		fill = Live.Value(0),
 		bench = {}, -- [n] = Live { index, line, stars, may }
+		live = {
+			line = Live.Value("staticat"),
+			size = Live.Value(0),
+			free = Live.Value(0),
+			states = {},
+			hint = Live.Value(nil :: number?),
+		},
 		links = {},
 		backs = {},
 	}, Bar) :: any
 	for n = 1, 2 do
 		self.bench[n] = Live.Value(nil :: any)
+	end
+	for size = 0, 3 do
+		self.live.states[size + 1] = Live.Value("no")
 	end
 	self:Refresh()
 	local Powers, Hud = ctx:Get("Powers"), ctx:Get("Hud")
@@ -51,6 +63,14 @@ function Bar.new(ctx, show, does)
 				then
 					does.Power()
 				end
+			end)
+		)
+	end
+	if Hud and Hud.Put then
+		table.insert(
+			self.backs,
+			Hud:Put("wake", function()
+				return Hud.Kit.Ribbon({ Do = does.Leave })
 			end)
 		)
 	end
@@ -137,7 +157,15 @@ function Bar:Refresh()
 	if not side then
 		return
 	end
-	local lead = side.team[math.max(1, side.act)]
+	local lead = side.team[show.named or math.max(1, side.act)]
+	local live = self.live
+	live.line(lead and lead.line or side.line)
+	live.size(show.mine)
+	live.free(math.max(0, BigRows.cost(side.most) - BigRows.cost(show.mine)))
+	for size = 0, 3 do
+		live.states[size + 1](show:State(size))
+	end
+	live.hint(show:Hint())
 	self.power(lead and lead.power or nil)
 	self.fill(if show:CanPower() then 1 else math.min(0.99, side.charge / Rules.CHARGE))
 	local n = 0

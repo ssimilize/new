@@ -695,6 +695,36 @@ Clashes["33"] = {
 	end,
 }
 
+-- The friends who fight beside me have the same second, but the picture is mine: they jump at it and come back, one
+-- with a somersault and a landing, the other rolling. c = { home, foe (where it stands), tall, turn }
+Clashes.BESIDE = 0.95
+function Clashes.beside(c: any, t: number, won: boolean): any
+	local way = c.foe - c.home
+	local there = c.home + V(way.X, 0, way.Z).Unit * math.min(way.Magnitude * 0.4, c.tall * 1.1)
+	if t < 0 then
+		local u = clamp((t - RUN) / -RUN, 0, 1)
+		return {
+			at = c.home:Lerp(there, u) + up(0.5 * c.tall * arc(u)),
+			turn = c.turn,
+			pitch = -14 * u,
+			press = at(t, { RUN, 0.8, -0.1, 1.15, 0, 1 }),
+		}
+	elseif won then
+		return {
+			at = leap(t, 0.04, 0.5, there, c.home, 0.7 * c.tall),
+			turn = c.turn,
+			pitch = at(t, { 0.04, 0, "line", 0.48, 360 }),
+			press = at(t, { 0, 0.85, 0.06, 1.1, 0.48, 1, "out", 0.54, 0.7, 0.64, 1.1, 0.76, 1 }),
+		}
+	end
+	return {
+		at = leap(t, 0.02, 0.62, there, c.home + V(-0.12 * c.tall, 0, 0), 0.35 * c.tall),
+		turn = c.turn,
+		roll = at(t, { 0.02, 0, "out", 0.7, 720 }),
+		press = at(t, { 0, 0.6, 0.08, 1.05, 0.62, 1, "out", 0.7, 0.6, 0.8, 1.12, 0.92, 1 }),
+	}
+end
+
 function Clashes.of(winner: number, loser: number): any
 	return Clashes[winner .. "" .. loser]
 end

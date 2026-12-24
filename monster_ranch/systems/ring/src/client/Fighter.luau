@@ -9,6 +9,7 @@
 		fighter:Pop(size, home, turn)              big's pop: 60 ms squash, too tall at 160, settled at 340; down leaves a golden skin
 		fighter.pose = { at, turn, pitch, roll, spin, press, mid } | nil      a clash moves it (Clashes); nil = at home
 		fighter:Act(name, seconds)                 an act of its body
+		fighter.hint = 0.7 | nil                   pressed flat (or stretched) as long as it stands at home: it gives itself away
 		fighter:Stars(count)                       how many circle its head        fighter:Lights(count) how many lights circle it
 		fighter:Step(dt, eye)                      fighter:Destroy()
 		fighter.body, .size, .tall (studs right now), .at      fighter:Head(), fighter:Mouth()
@@ -169,7 +170,7 @@ function Fighter:Pop(size: number, home: Vector3, turn: number)
 		landed = false,
 	}
 	self.body:Stop()
-	self.pose = nil
+	self.pose, self.hint = nil, nil
 	self.size, self.home, self.turn = size, home, turn
 	if size == was then
 		self.pop.same = true
@@ -324,7 +325,7 @@ function Fighter:Step(dt: number, eye: Vector3)
 		self.wasTall = pose.tall
 	end
 	self.at = pose.at
-	body.press = pose.press or 1
+	body.press = pose.press or self.hint and self.hint + 0.03 * sin(self.t * 11) or 1
 	if pose.run then
 		body.speed = pose.run
 	end

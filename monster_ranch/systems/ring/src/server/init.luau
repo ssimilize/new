@@ -79,6 +79,7 @@ local function show(fight: any)
 		local index = math.max(1, Rules.next(side))
 		local dress = fight.list[index]
 		foe.act, foe.line, foe.stuff, foe.coat = index, dress.line, dress.stuff, dress.coat or false
+		foe.stars = side.team[index].stars
 		for n, one in side.team do
 			foe.team[n].stars = one.stars
 		end

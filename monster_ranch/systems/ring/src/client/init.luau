@@ -9,11 +9,17 @@
 	API
 	  Ring:Fight() -> row | nil         my fight: a row of `fights`
 	  Ring:Show() -> Show | nil         what one sees of it (hold takes the picture over from it)
+	  Ring:Ask(user, cup) -> ok, why    a friend: shall we? 3 or 8 Big for both. She sees a prompt over my head
+	Begins with a prompt over the wild one that has bowed (Wild.Bowed), joins with one over a fight near me. Out: the button at
+	the upper right, or Escape and B.
 	Cues   Began (row)   Changed ()   Ended (won | nil)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local Bar = require(script.Bar)
+local Config = require(ReplicatedStorage.Systems.Ring.Config)
+local Doors = require(script.Doors)
 local Mirror = require(ReplicatedStorage.Systems.Ring.Mirror)
 local Show = require(script.Show)
 
@@ -29,6 +35,8 @@ local bar: any = nil
 local uid: string
 local whole: any = nil -- the row as the server has it; the show sees it from my side (Mirror)
 local early: { any } = {} -- clashes that came before the row
+local doors: any = nil -- the prompts
+local backs: { () -> () } = {} -- what this fight has lent
 
 function Ring:Fight(): any
 	return show and show.row
@@ -94,7 +102,13 @@ end
 
 local function begin(row)
 	show = Show.new(ctx, uid, row)
-	bar = Bar.new(ctx, show, { Power = power, Swap = swap })
+	bar = Bar.new(ctx, show, {
+		Power = power,
+		Swap = swap,
+		Leave = function()
+			Ring:Leave()
+		end,
+	})
 	show.Changed = function()
 		bar:Refresh()
 		ctx.Cue:Publish("Changed")
@@ -112,7 +126,41 @@ local function begin(row)
 	if Mount then
 		Mount:Take("ring")
 	end
+	if Mount and Mount.Stand then
+		Mount:Stand(show:Hero())
+	end
+	-- The ladder says what may be taken in this beat, and the first time what wins.
+	local Big = ctx:Get("Big")
+	if Big.LendLadder then
+		local live = bar.live
+		table.insert(
+			backs,
+			Big:LendLadder({
+				Line = live.line,
+				Size = live.size,
+				Free = live.free,
+				State = function(size)
+					return live.states[size + 1]()
+				end,
+				Wants = live.hint,
+			})
+		)
+	end
 	ctx.Cue:Publish("Began", row)
+end
+
+function Ring:Ask(user: number, cup: number): (boolean, any)
+	return ctx.Net:Request("Duel", { user = user, cup = cup })
+end
+
+-- Out of it: her monster is with her again, the wild one runs off. Nothing is lost but the fight.
+function Ring:Leave()
+	local mine = show
+	if mine and not mine.over then
+		task.spawn(function()
+			ctx.Net:Request("Flee", { fight = mine.row.id })
+		end)
+	end
 end
 
 local function finish()
@@ -120,11 +168,18 @@ local function finish()
 	show = nil
 	bar:Destroy()
 	bar = nil
+	for _, back in backs do
+		back()
+	end
+	table.clear(backs)
 	local Hud, Mount = ctx:Get("Hud"), ctx:Get("Mount")
 	if Hud then
 		Hud:Quiet("fight", false)
 	end
 	if Mount then
+		if Mount.Stand then
+			Mount:Stand(nil)
+		end
 		Mount:Give("ring")
 	end
 	old:Destroy(0.35)
@@ -147,11 +202,17 @@ local function watch(fights)
 	elseif mine then
 		show:Row(mine)
 	end
+	doors:Fights(fights or {}, uid)
 end
 
 function Ring.Init(context)
 	ctx = context
 	uid = "u" .. ctx.Player.UserId
+	ctx.Net:On("Sees", function(event)
+		if show and event.fight == show.row.id then
+			show:Sees(event)
+		end
+	end)
 	ctx.Net:On("Beat", function(event)
 		if show and event.fight == show.row.id then
 			show:Beat(Mirror.beat(event, whole, uid))
@@ -182,7 +243,16 @@ end
 function Ring.Start()
 	local Big = ctx:Get("Big")
 	Big:OnTap("Ring", tap)
+	doors = Doors.new(ctx, Config)
 	ctx.Store:Watch("global.Ring.fights", watch)
+	ctx.Store:Watch("global.Ring.asks", function(asks)
+		doors:Asked(asks and asks[uid])
+	end)
+	ctx.Bin:Add(UserInputService.InputBegan:Connect(function(input, taken)
+		if show and not taken and input.KeyCode == Enum.KeyCode.ButtonB then
+			Ring:Leave()
+		end
+	end))
 	ctx:OnStep(function(dt)
 		if show then
 			hide()
