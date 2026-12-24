@@ -1,7 +1,7 @@
 --[[
 	Gains: what the home steps leave standing, on every ranch one can see, as his sign promised it (Config.BRINGS): from step 3 a bell at the
 	gate, whoever touches it calls all who live here; from 6 a hem around the lawn, sewn from the cloth of the nine lands; from 8 the flag of
-	the parade over the gate; at 10 a little one asleep on his head. (Rooms, shops and the letterbox are at home elsewhere.)
+	the parade beside the gate; at 10 a little one asleep on his head. (Rooms, shops and the letterbox are at home elsewhere.)
 
 		local gains = Gains.new(ctx, yard)      an Extra of every yard
 ]]
@@ -35,7 +35,7 @@ local ROWS: { any } = {
 		id = "flag",
 		from = 8,
 		at = function()
-			return Config.GATE.x, 13.6, Config.GATE.z + 3, 1
+			return Config.GATE.x - 10.5, 0, Config.GATE.z - 1, 1.7 -- beside the gate: over it hang the flags of her chains
 		end,
 	},
 	{

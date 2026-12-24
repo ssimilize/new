@@ -20,7 +20,7 @@ local ICONS =
 	{ star = "star", stuff = "drop", treat = "bowl", thing = "gift", dye = "rainbow", dream = "moon" }
 local GATHER, SHOW = 0.3, 1.7 -- seconds: what comes together is shown together
 -- Whoever gives these shows it himself: it flew into the bag from where it stood, or it lies on the shelf.
-local SILENT = { pocket = true, home = true, made = true, test = true }
+local SILENT = { pocket = true, home = true, made = true, guest = true, test = true }
 
 function Bag:Count(kind: string, id: string?): number
 	local sum = 0

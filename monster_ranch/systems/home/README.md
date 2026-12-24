@@ -64,11 +64,14 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 27. **Friends side by side:** two friends on Roblox get ranches as near to each other as are free, and a small lantern over each other's head
     (`client/World/Beacons`, `session.Home.friends`, for the map as well).
 28. **What the steps leave standing** (`client/World/Gains`), as his sign promised it: 3 a bell at the gate that calls all who live here, 6 the hem round the lawn,
-    7 the letterbox (`client/World/Box`), 8 the flag over the gate, 10 a little one asleep on his head.
+    7 the letterbox (`client/World/Box`), 8 the flag beside the gate, 10 a little one asleep on his head.
 29. **The letterbox:** one thing a day for each neighbour; its flag is up while something lies in it. It works while its owner is in the same server.
 30. **The washing line** (`client/World/Line`): the nightcaps she has won hang there.  **Over the windows** hang the nights won with somebody (`client/World/Nights`).
 31. **With a pad** (`client/World/Pad`): the right stick pushes the thing, the left one the picture; A sets down, X turns, Y makes a second one, B puts away, LB and RB
     go to the next thing.
+
+32. **Something new every Saturday:** a family that is a guest in a land, held there for the first time that week, gives a toy of another land sewn out of the stuff of
+    the land it visits (`Rules.brings`, the same for everybody). It hangs over her head for four seconds and lies in the bag.
 
 ## Decided here
 

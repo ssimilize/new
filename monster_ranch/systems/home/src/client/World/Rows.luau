@@ -25,17 +25,26 @@ function Rows.add(fn: (string) -> any)
 end
 
 local function toy(id: string): any
-	local row = Rig.Row(id)
+	local plain, stuff = string.match(id, "^([^@]+)@?(%l*)$")
+	local row = Rig.Row(plain :: string)
 	if books[row.world] == nil then
 		local module = replicated.Systems.Decor.Acts:FindFirstChild(row.world)
 		books[row.world] = if module then require(module) :: any else {}
+	end
+	local parts = row.parts
+	if stuff ~= "" then -- the same toy, sewn out of the stuff of another land
+		parts = {}
+		for index, part in row.parts do
+			parts[index] = table.clone(part)
+			parts[index].as, parts[index].recipe = Rig.Name(part), Rig.Recipe(row, part) .. "@" .. stuff
+		end
 	end
 	return {
 		id = id,
 		world = row.world,
 		size = row.size,
-		parts = row.parts,
-		act = books[row.world][string.sub(id, #row.world + 2)],
+		parts = parts,
+		act = books[row.world][string.sub(plain :: string, #row.world + 2)],
 	}
 end
 

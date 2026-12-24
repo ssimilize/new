@@ -85,7 +85,7 @@ function Stack.top(id: string): (number, number)
 		return 0, 0
 	end
 	local high, wide = thing.height, thing.radius
-	local row = Decor.ById[id]
+	local row = Decor.ById[string.match(id, "^[^@]+") or id] -- also one in a foreign stuff
 	if row then
 		high = 0
 		for _, part in row.parts do

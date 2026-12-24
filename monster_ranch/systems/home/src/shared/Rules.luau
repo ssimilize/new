@@ -261,11 +261,32 @@ function Rules.cost(
 end
 
 function Rules.price(id: string): (number?, string?, number?)
-	local row = Decor.ById[id]
+	local plain, foreign = string.match(id, "^([^@]+)@?(%l*)$")
+	local row = Decor.ById[plain or id]
 	if not row or row.hearts == 0 or not Lands.ById[row.world] then
 		return nil, nil, nil
 	end
-	return row.hearts * Config.TOY.stars, Lands.ById[row.world].stuff, row.hearts * Config.TOY.stuff
+	local stuff = if foreign ~= "" then foreign :: string else Lands.ById[row.world].stuff
+	return row.hearts * Config.TOY.stars, stuff, row.hearts * Config.TOY.stuff
+end
+
+-- Something new every Saturday, for ever (NUMBERS.md 13.14): what the family that is a guest in this land brings in this week, a toy of another land
+-- sewn out of the stuff of the one it visits. The same for everybody, so that friends can swap; only toys of lands that are open.
+function Rules.brings(week: number, line: string, land: string): string?
+	local toys = {}
+	for _, row in Decor.List do
+		if row.world ~= land and Rules.price(row.id) and (not Lands.open or Lands.open(row.world)) then
+			table.insert(toys, row.id)
+		end
+	end
+	if #toys == 0 then
+		return nil
+	end
+	local sum = 0
+	for i = 1, #line do
+		sum = (sum * 31 + string.byte(line, i)) % 65521
+	end
+	return toys[(sum + week * 211) % #toys + 1] .. "@" .. Lands.ById[land].stuff
 end
 
 -- One more of what stands here already. nil: there is only this one.

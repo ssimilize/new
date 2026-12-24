@@ -13,11 +13,12 @@
 	          2 = he has seen it (or dreamt of it) and gets up as soon as she is at home, 3 = he has got up (NUMBERS.md 17.6)
 	          bricks = false | { x, z }: a present lies there | true: given      spot = { x, z } | false: where she was, for a line that breaks
 	          gate = "all" | "friends" | "none": who may come in
+	          weekly = { week, got = { [line] = true } }: which guests of this week have given her their piece
 	          mail = { { id, from = name } }: lies in the letterbox      posted = { [u<id>] = day }: into whose she has put something today
 	Session   site = id | false, lights, free, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning),
 	          friends = { [u<id>] = true }: friends on Roblox who are here; they live beside each other, and carry a lantern for each other
 	Global    sites = { [s<n>] = false | { user, name, step, rev } }        rev grows with every change of pieces
-	Hears     Big.Sized, Friends.Team, Friends.Home, Hills.Up
+	Hears     Hold.Held, Big.Sized, Friends.Team, Friends.Home, Hills.Up
 
 	API
 	  Home:Site(player) -> { id, x, z } | nil        Home:Owner(x, z, y?) -> player | nil     whose ranch is here
@@ -82,6 +83,7 @@ local Home = {
 				spot = false,
 				gate = "all",
 				mail = {},
+				weekly = { week = 0, got = {} },
 				posted = {},
 			}
 		end,
@@ -158,6 +160,28 @@ function Home:Spot(player: any, x: number, z: number): (number?, number?)
 	end
 	local at = (frame * CFrame.new(x, 0, z)).Position
 	return at.X, at.Z
+end
+
+-- Held for the first time this week, a family that is a guest where she stands gives a piece for the home.
+local function brings(player: any, news: any)
+	local at = ctx:Session(player) and Mount:Where(player)
+	local now = ctx:Now()
+	local land = at and Calendar.visits(Calendar.day(now), news.line)
+	if not land or Lands.at(at.x, at.z) ~= land then
+		return
+	end
+	local save, week = ctx:Section(player).weekly, Calendar.week(now)
+	if save.week ~= week then
+		save.week, save.got = week, {}
+	end
+	local recipe = Rules.brings(week, news.line, land)
+	if save.got[news.line] or not recipe then
+		return
+	elseif Bag:Add(player, "thing", recipe, 1, "guest") > 0 or Home:Add(player, recipe, 0, -20) then
+		save.got[news.line] = true
+		ctx:Dirty(player, "weekly")
+		ctx.Net:Fire(player, "Brings", { recipe = recipe, line = news.line })
+	end
 end
 
 -- Said once, when the ranch sets off or is somewhere else all at once (its frame is walk's; the site stays hers).
@@ -1540,6 +1564,7 @@ function Home.Init(context)
 			changed(player) -- somebody else stays at home now
 		end
 	end)
+	ctx.Bus:Subscribe("Hold.Held", brings)
 	ctx.Bus:Subscribe("Hills.Up", function()
 		for _, player in ctx:Players() do
 			giant(player, true)

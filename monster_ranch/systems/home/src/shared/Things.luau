@@ -109,7 +109,7 @@ local make: (id: string) -> Thing | false
 -- As large as the plain one; its walls inside, its lamp and what a second one costs are those of the land of its stuff.
 local function foreign(plain: string, stuff: string): Thing | false
 	local row, thing = Stuffs.ById[stuff], make(plain)
-	if not row or not thing or thing.kind ~= "land" or thing.world == row.land then
+	if not row or not thing or thing.kind ~= "land" and thing.kind ~= "toy" or thing.world == row.land then
 		return false
 	end
 	local other = table.clone(thing)

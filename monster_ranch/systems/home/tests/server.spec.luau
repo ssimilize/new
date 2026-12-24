@@ -448,6 +448,38 @@ return function(t)
 			expect(told).toBe(2)
 		end)
 
+		it(
+			"gets one piece a week from each guest who is held in the land it visits, sewn from the stuff of that land",
+			function()
+				local h, at = boot()
+				local Calendar, Lands = t.Content("Calendar"), t.Content("Lands")
+				local Rules, Things = t.Shared("Home", "Rules"), t.Shared("Home", "Things")
+				local p, Bag = h:Join(), h:System("Bag")
+				local now = h.kernel.Clock.Now()
+				local day, week = Calendar.day(now), Calendar.week(now)
+				local line = Calendar.guests(day, "toon")[1]
+				local other = Calendar.guests(day, "toon")[2]
+				local where = Lands.ById.toon
+				local recipe = Rules.brings(week, line, "toon")
+				expect(string.match(recipe, "@(%l+)$")).toBe(where.stuff)
+				expect(Things.get(recipe).kind).toBe("toy")
+				at[p.UserId] = { x = where.x, z = where.z }
+				expect(Lands.at(where.x, where.z)).toBe("toon")
+				h.kernel.Bus:Publish("Hold.Held", p, { key = "w_1", line = line, right = true })
+				expect(Bag:Count(p, "thing", recipe)).toBe(1)
+				h.kernel.Bus:Publish("Hold.Held", p, { key = "w_1", line = line, right = true }) -- once a week
+				expect(Bag:Count(p, "thing", recipe)).toBe(1)
+				h.kernel.Bus:Publish("Hold.Held", p, { key = "w_2", line = other, right = false })
+				expect(Bag:Count(p, "thing")).toBe(2)
+				-- Next week another one, and every one there can be has a look and a name short enough for the net.
+				expect(Rules.brings(week + 1, line, "toon") ~= recipe).toBe(true)
+				for n = 1, 200 do
+					local one = Rules.brings(week + n, line, "toon")
+					expect(#one <= 48 and Things.get(one) ~= nil).toBe(true)
+				end
+			end
+		)
+
 		it("opens its gate for everybody, for friends or for nobody", function()
 			local h = boot()
 			local a, b = h:Join(), h:Join()
