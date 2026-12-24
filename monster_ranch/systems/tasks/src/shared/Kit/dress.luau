@@ -3,6 +3,7 @@
 local Bedtime = require(script.Parent.bedtime)
 local Bell = require(script.Parent.bell)
 local Keyhole = require(script.Parent.keyhole)
+local Shut = require(script.Parent.shut)
 
 local function plush(recipe: any, coarse: number): any
 	return function(make)
@@ -30,5 +31,6 @@ return {
 	["plush/task_gate"] = plush(Bell["toon/task_gate"], 3.4),
 	["plush/task_bell"] = plush(Bell["toon/task_bell"], 4),
 	["plush/task_blower"] = plush(Bell["toon/task_blower"], 2),
+	["plush/task_cart"] = plush(Shut["toon/task_cart"], 2.2),
 	["plush/task_mat"] = plush(Bell["toon/task_mat"], 2),
 }

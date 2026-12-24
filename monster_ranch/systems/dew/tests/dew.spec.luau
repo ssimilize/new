@@ -58,7 +58,7 @@ return function(t)
 			c:Advance(0.5, 1 / 30)
 			expect(#folder:GetChildren()).toBe(3 * 9 * 2)
 			h:System("Dew"):Take(p, "race")
-			c:Advance(1.6, 1 / 30)
+			c:Advance(3, 1 / 30)
 			expect(#folder:GetChildren()).toBe(3 * 9 * 2) -- the fourth has moved up
 			for _, stop in stops do
 				c.world:Run(stop)

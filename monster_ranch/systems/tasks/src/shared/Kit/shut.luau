@@ -149,13 +149,7 @@ return {
 					z
 				)
 			end
-			cart:Add(
-				Shape.lathe({ { 0.35, 0 }, { 0.6, 0.15 }, { 0.35, 0.3 } }, { sides = 8, colour = 0xFFD447 })
-					:Turn(90, 0, 0),
-				0,
-				1.9,
-				side * 4
-			)
+			cart:Add(Shape.ball(Vector3.new(1, 1, 0.7), 1):Paint(0xFFD447), 0, 1.9, side * 4)
 		end
 		local soft = {
 			{ 0xFF9FD0, -0.9, 4.4, 1.9, 8 },

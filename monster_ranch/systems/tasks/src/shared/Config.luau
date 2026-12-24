@@ -629,6 +629,8 @@ return {
 			{ id = "hem_hole", kind = "hole", x = 460, z = 460 },
 			{ id = "soft_belly", kind = "pond", x = -320, z = 0 },
 			{ id = "bonnet_den", kind = "hat", x = -40, z = -480 },
+			{ id = "yarn_rope", kind = "rope", x = -60, z = 180 },
+			{ id = "night_buttons", kind = "lamps", x = 100, z = -400 },
 			{ id = "high_bell", kind = "bell", x = -60, z = 490, turn = math.pi },
 		},
 		-- design/wild/lands/jelly.md: around the ring road
@@ -709,6 +711,8 @@ return {
 			{ id = "wobble_hole", kind = "hole", x = -400, z = -240 },
 			{ id = "soft_jam", kind = "pond", x = -500, z = 240 },
 			{ id = "jelly_hats", kind = "hat", x = -320, z = -440 },
+			{ id = "shy_blossom", kind = "flower", x = 520, z = -280 },
+			{ id = "sweet_table", kind = "picnic", x = -240, z = -440 },
 			{ id = "snore_path", kind = "bubble", x = -400, z = 190, turn = 2 },
 		},
 	} :: { [string]: { Place } },
