@@ -556,12 +556,13 @@ return function(t)
 		it("has every sound on the list to be judged by ear", function()
 			local c = client()
 			local list = require("@lune/fs").readFile(t.Root .. "/tools/listen.md")
+			local rows, missing = string.gsub(list, "[|/,]", " "), {}
 			for _, name in c.kernel.Core.Stage.Sound:Names() do
-				local rows = string.gsub(list, "[|/,]", " ")
-				expect(name .. (if string.find(rows, " " .. name .. " ", 1, true) then "" else " is missing")).toBe(
-					name
-				)
+				if not string.find(rows, " " .. name .. " ", 1, true) then
+					table.insert(missing, name)
+				end
 			end
+			expect(table.concat(missing, " ")).toBe("")
 		end)
 
 		it("plays every sound of the table, and a missing one is silence", function()

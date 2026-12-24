@@ -303,9 +303,10 @@ the thirtieth time?
 | [ ] | heart.fly | count, over | two beats, a kiss that whistles, it lands | |
 | [ ] | ring.power / ring.ready | power, slid | the twelve powers in the ring, with the hit / the beat before | name all twelve with closed eyes |
 | [ ] | giant.look / giant.stand / giant.step / giant.breath | at | whoever lies under the home | the cups in the cupboard |
+| [ ] | ring.stuff | stuff | what the stuff of a body does in the ring, nine of them | told apart from the powers? |
 | [ ] | poke | stuff, body | a pen's cap, a wobble, a dent, a squeak, a crackle, a smack, a reel, nothing, a bell | |
-| [ ] | cloud.pat / take / drop / drink / wring / front / meet / thanks | stuff, count | wool as large as a field; a glass filled from below, hic; wrung out; a wall runs past; thunder of wool; a heart goes up | |
-| [ ] | law.golden / shadow / aurora / thunder / comet / candy / frost / ember / rainbow / prism | | one bar each | with closed eyes: which weather? |
+| [ ] | cloud.pat / cloud.take / cloud.drop / cloud.drink / cloud.wring / cloud.front / cloud.meet / cloud.thanks | stuff, count | wool as large as a field; a glass filled from below, hic; wrung out; a wall runs past; thunder of wool; a heart goes up | |
+| [ ] | law.golden / law.shadow / law.aurora / law.thunder / law.comet / law.candy / law.frost / law.ember / law.rainbow / law.prism | | one bar each | with closed eyes: which weather? |
 | [ ] | crumb | stuff | nine tiny ones, three takes are a chord | after thirty of them? |
 | [ ] | hop.off / hop.open / hop.flap / hop.down / hop.on / hop.catch | body, kind | off a kitten, a horse, a house, a hill; wings, cape, umbrella, leaf; on again; picked up at a gallop | |
 | [ ] | morning / morning.tells / learnt / learnt.again | count | the sun is there; what happened; aha | |
