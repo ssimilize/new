@@ -818,6 +818,9 @@ function Puppet:Destroy()
 	self.tale, self.own, self.player.extra = nil, nil, nil
 	if self.sparks then
 		self.sparks.dizzy, self.sparks.ball = false, false -- what turns round her head ends
+		if self.critter then
+			self.critter.world.sparks:Gone(self.sparks)
+		end
 	end
 	self.critter = nil
 end

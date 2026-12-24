@@ -226,6 +226,37 @@ return function(t)
 	end)
 
 	describe("Critters: drawn effects", function()
+		it("lets nothing of her hang in the air when she goes in the middle of a trick", function()
+			local c, Critters, g = client()
+			-- What is in the air: all of it, or only what holds on to a pet and never ends by itself.
+			local function air(pet, held: boolean): string
+				local out = {}
+				for _, o in pet.world.sparks.fx.live do
+					if not held or o.follow or o.life > 100 then
+						table.insert(out, `{o.name} {o.t} of {o.life}`)
+					end
+				end
+				return table.concat(out, ", ")
+			end
+			-- The first one only orders the drawings.
+			for round = 1, 2 do
+				local pet = Critters.New({ line = "bubblin", form = 2, size = 4, own = true, still = true })
+				pet:Place(g.CFrame.new(0, 0, -14))
+				steps(c, 3)
+				pet:Own("geyser")
+				steps(c, 2.6)
+				if round == 2 then
+					expect(air(pet, true) ~= "").toBe(true)
+				end
+				pet:Destroy()
+				steps(c, 0.4)
+				expect(air(pet, true)).toBe("")
+				steps(c, 5) -- drops fall, the puddle dries
+				expect(air(pet, false)).toBe("")
+			end
+			expect(problems(c)).toBe("")
+		end)
+
 		it("never has more in the air than the quality allows, and goes with the critters", function()
 			for quality, most in { 24, 60, 110 } do
 				local c, Critters, g = client({ Quality = quality, Motion = true, Effects = true })

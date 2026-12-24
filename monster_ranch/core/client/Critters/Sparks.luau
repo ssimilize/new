@@ -69,6 +69,7 @@ function Lazy:_want(name: string)
 end
 
 function Lazy:Add(name: string, o)
+	o.owner = self.owner
 	if not self.made[name] then
 		if (o.life or 0) > STAYS and self.recipes[name] and not self.tried[name] then
 			-- A bowl: it comes as soon as it is made, or her first meal is one without. Noted before it is wanted: it may be made at once.
@@ -157,14 +158,41 @@ end
 
 function Sparks:Mark(pet, name: string, ...)
 	self:Ready(pet.style)
-	if self.fx then
-		self.fx:Mark(pet, name, ...)
+	local fx = self.fx
+	if fx then
+		fx.owner = pet
+		fx:Mark(pet, name, ...)
+		fx.owner = nil
 	end
 end
 
 function Sparks:Alive(pet, pose, face, dt: number)
-	if self.fx then
-		self.fx:Alive(pet, pose, face, dt)
+	local fx = self.fx
+	if fx then
+		fx.owner = pet
+		fx:Alive(pet, pose, face, dt)
+		fx.owner = nil
+	end
+end
+
+-- She is taken away, perhaps in the middle of a trick: what holds on to her goes with her. A jet of water asks its pet how high
+-- it lifts her, and would ask for ever. What only flies through the air may finish.
+function Sparks:Gone(pet)
+	local fx = self.fx
+	if not fx then
+		return
+	end
+	for _, o in fx.live do
+		if o.owner == pet and (o.follow or o.life > STAYS) then
+			o.follow, o.life = nil, o.t + 0.25
+		end
+	end
+	for _, late in fx.late do
+		for i = #late, 1, -1 do
+			if late[i].owner == pet then
+				table.remove(late, i)
+			end
+		end
 	end
 end
 
