@@ -229,6 +229,57 @@ return function(t)
 			expect(w.c:Problems()).toEqual({})
 		end)
 
+		it("sits up, and she sledges down the quilt from her lap to Toon", function()
+			local w = start(1, 200, 0)
+			local Slope, SLOPE = t.Shared("Plush", "Slope"), Config.SLOPE
+			local Wonders, clock = t.Content("Wonders"), w.h.adapters.Clock
+			local function things()
+				local count = {}
+				for _, one in w.c.world.workspace:GetDescendants() do
+					count[one.Name] = (count[one.Name] or 0) + 1
+				end
+				return count
+			end
+			local lies = w.at().Y
+			Wonders.Force("plush", clock.Unix() - Config.SEEK.rounds.week[1] - 1)
+			w.walk(0, 0, SLOPE.rises - 0.5)
+			-- The quilt has taken her up with it.
+			local lifted = w.at().Y
+			local there = things()
+			local run = w.till(0, 0, 5, function()
+				return w.h:Client(w.p).global.Plush.sledges["u" .. w.p.UserId]
+			end)
+			assert(run, w.say("nobody pulls her up"))
+			expect(lifted > lies + 25).toBe(true)
+			expect((there["plush/slope"] or 0) >= 16 and (there["plush/sleeper_sit"] or 0) == 1).toBe(true)
+			local pulled, all = Slope.long(run)
+			w.walk(0, 0, 0.5)
+			local body = w.c.kernel:Get("Mount"):Body()
+			local high = 0
+			w.till(0, 0, pulled, function()
+				high = math.max(high, body.place.Position.Y)
+				return nil
+			end)
+			expect(high > SLOPE.top.up - 25).toBe(true)
+			-- A finger before the third seam: at once here, a moment later on the server.
+			local crest = run.began + pulled + SLOPE.sits + Slope.crest(1, 3)
+			w.till(0, 0, 20, function()
+				return clock.Unix() > crest - 0.3
+			end)
+			w.c.world:Run(function()
+				expect(w.Client:Tap()).toBe(true)
+			end)
+			w.walk(0, 0, 0.4)
+			expect(w.h:Client(w.p).global.Plush.sledges["u" .. w.p.UserId].hops.k3).toBe(true)
+			w.walk(0, 0, math.max(run.began + all - clock.Unix(), 0) + 1)
+			expect(w.Mount:Busy(w.p)).toBe(nil)
+			expect(w.at().X > (Config.at(SLOPE.foot.x, 0))).toBe(true)
+			Wonders.Force(nil)
+			w.walk(0, 0, 0.5)
+			expect(things()["plush/slope"]).toBe(nil)
+			expect(w.c:Problems()).toEqual({})
+		end)
+
 		it("is gone when one leaves the land", function()
 			local w = start(1, -480, 292)
 			local function balls()
