@@ -14,6 +14,9 @@
 		lune run systems/hero/tools/bond hold <line> "<deed> seconds <deed> seconds .." [pictures] [yaw] [out] [zoom]
 			a kitten in her arms, she stands on the ground: "hold 1 holdrub 1.5 holdsneeze 2"
 			POSE=sit: she sits on the ground instead
+		lune run systems/hero/tools/bond fond <line> <size 0..3> "<scene or deed> seconds .." [pictures] [yaw] [out] [zoom]
+			on her own feet beside it, as near as her hands are long (tools/flank first): "beckon 1.3 nosehorse 1.35 fondhorse 3"
+			FROM=<degrees from its nose over its right>: where she stands (default 25)
 	HERO=<look> (default storm; born12 = whom the dice of user 12 make), ONLY=hero hides the monster: can one tell from him alone what he rides?
 	yaw: 180 from the front, 90 from her right side, 0 from behind. Pictures land in build/shots/<out>.png
 ]]
@@ -476,6 +479,98 @@ local function arms(line: string, script: string, pictures_: number, yaw: number
 	sheet(list, 270, 270, math.min(8, pictures_), out)
 end
 
+-- She stands beside it, and strokes it.
+local function strokes(
+	line: string,
+	size: number,
+	script: string,
+	pictures_: number,
+	yaw: number,
+	out: string,
+	zoom: number
+)
+	local p = pair(line, size)
+	local beast, mover, out_, list = p.beast, p.mover, p.out, {}
+	beast.place = CFrame.new()
+	for _ = 1, 20 do
+		beast:Step(1 / 60, V3.zero)
+	end
+	local fond = Wear.Poses.Fond
+	local critter = { body = beast.body, place = beast.place, height = beast.k, line = line, form = size + 1 }
+	local a = rad(tonumber(process.env.FROM) or 25)
+	local way = V3.new(math.sin(a), 0, -math.cos(a))
+	local function side(from: any): (number, any)
+		local spot = Fur.side(critter, from)
+		assert(spot, "run tools/flank first")
+		return ((spot - from) * V3.new(1, 0, 1)).Magnitude, spot
+	end
+	local far = beast.k * 1.2
+	far -= (side(way * far + V3.new(0, 3.5, 0))) - fond.REACH[size + 1] + 0.5
+	local at = way * far
+	local place = CFrame.lookAt(at, V3.zero)
+	print(
+		string.format(
+			"she stands %.1f from its middle, %.2f from its fur",
+			far,
+			(side(at + V3.new(0, 3.5, 0)))
+		)
+	)
+	p.k, p.place, p.about = 1, place, at
+	local words, long = string.split(script, " "), 0
+	for _, word in words do
+		long += tonumber(word) or 0
+	end
+	local time, next, name = 0, 0, "stand"
+	for _, word in words do
+		local seconds = tonumber(word)
+		if not seconds then
+			name = word
+			p.deed:Stop()
+			if fond.LIST[word] then
+				p.deed:Do(word, {
+					critter = critter,
+					seconds = math.huge,
+					at = function()
+						local _, spot = side(at + V3.new(0, 3.5, 0))
+						return spot
+					end,
+				})
+			end
+			continue
+		end
+		local ends = time + seconds
+		while time < ends - 1e-6 do
+			local dt = 1 / 60
+			beast:Step(dt, V3.zero)
+			mover:Set(name)
+			mover:Step(dt)
+			local angles = table.clone(mover.angles)
+			p.deed:Step(dt, place, 1, nil)
+			p.deed:More(angles)
+			Figure.solve(mover:Root(place), angles, out_)
+			p.deed:Solve(out_, at, dt)
+			p.sway:Step(dt, out_, { wings = mover.wings, hands = p.deed:Hands(mover.hands) })
+			time += dt
+			if time >= next - 1e-6 and #list < pictures_ then
+				next += long / pictures_
+				local canvas = Canvas.new(300, 300)
+				canvas:Camera(
+					CFrame.new(at - way * 0.8 + V3.new(0, 2.6, 0))
+						* place.Rotation
+						* CFrame.Angles(0, rad(yaw), 0)
+						* CFrame.Angles(rad(-6), 0, 0)
+						* CFrame.new(0, 0, 15 * zoom),
+					30
+				)
+				canvas:Floor(0)
+				draw(p, canvas, process.env.ONLY == "hero")
+				table.insert(list, canvas:Done())
+			end
+		end
+	end
+	sheet(list, 300, 300, math.min(6, pictures_), out)
+end
+
 local args = process.args
 local began = os.clock()
 if args[1] == "seats" then
@@ -498,6 +593,16 @@ if args[1] == "seats" then
 	end
 	print(table.concat(names, " "))
 	sheet(list, 300, 300, math.min(6, #list), args[4] or "bond_seats")
+elseif args[1] == "fond" then
+	strokes(
+		args[2],
+		tonumber(args[3]) or 1,
+		args[4],
+		tonumber(args[5]) or 6,
+		tonumber(args[6]) or 100,
+		args[7] or "bond_fond",
+		tonumber(args[8]) or 1
+	)
 elseif args[1] == "hold" then
 	arms(
 		args[2],

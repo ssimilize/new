@@ -236,7 +236,7 @@ local function paint(shape: any, field: any, colours: any, more: any?, last: any
 		local out = known[key]
 		if not out then
 			local row = colours[colour]
-			out = tone(colour, row.dark, row.lit, values[n])
+			out = tone(row.body or colour, row.dark, row.lit, values[n])
 			out = if last and row.last then last(x[n], y[n], z[n], out) else out
 			known[key] = out
 		end
@@ -244,8 +244,13 @@ local function paint(shape: any, field: any, colours: any, more: any?, last: any
 	end
 end
 
-local function row(id: number, dark: number, lit: number, last: boolean?): any
-	return { id = id, dark = dark, lit = lit, last = last }
+local function row(id: number, dark: number, lit: number, last: boolean?, body: number?): any
+	return { id = id, dark = dark, lit = lit, last = last, body = body }
+end
+
+-- The least of red, green and blue: high = pale.
+local function least(value: number): number
+	return math.min(value // 65536, value // 256 % 256, value % 256)
 end
 
 -- Where a nail sits: the end of a finger, on its back. In studs from its edge, above 0 on it.
@@ -353,7 +358,12 @@ local function skinned(o: Any, long: boolean, bones: any): any
 	shape = Thin.shape(shape, FINE, { bind = bones, soft = 0.3 })
 	local dark = Cut.shade(colour, if bare then 0.62 else 0.72)
 	local lit = Cut.lit(colour, 0.5)
-	local colours = { [colour] = row(0, dark, lit, bare) }
+	local body = colour
+	if not bare and least(colour) > 214 then
+		-- White cloth has no lighter colour than itself: it is a little shaded all over, and its light is the white.
+		body, dark, lit = Colour.mix(colour, 0xB7B2E8, 0.16), Cut.shade(colour, 1.28), colour
+	end
+	local colours = { [colour] = row(0, dark, lit, bare, body) }
 	if bare then
 		local all, plate = nails(), Colour.mix(Cut.lit(colour, 0.62), 0xFFB9B4, 0.45)
 		local edge = Colour.mix(colour, Cut.shade(colour, 1), 0.75)
