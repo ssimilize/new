@@ -1,33 +1,488 @@
 --[[
-	Hud, client: a STUB, as on the server. Get it with ctx:Get("Hud"). Cues: shared/Contract.luau.
+	Hud, client: the edge of the screen, the one prompt, the marks, and the Kit: the cloth everything on the glass is sewn
+	from. Get it with ctx:Get("Hud"). Cues: shared/Contract.luau. With pictures: README.md.
 
 	API
-	  Hud:Put(id, build: () -> any) -> () -> ()
-	      a control into its place on ctx.UI.Hud, by the table PLACES; -> takes it away
+	  Hud.Kit
+	      the parts for every page and control (Kit/init.luau)
+	  Hud:Put(id, build: (info) -> gui) -> () -> ()
+	      a control into its place (Places.luau); -> takes it away. info = { mirror, centre }: is the thumb on the left, and
+	      where the middle of its bow is, in points from its corner. Built again when that changes
 	  Hud:Offer(id, offer) -> () -> ()
-	      { icon, x, z, reach, order, fn }: one prompt is shown, highest order, then nearest
+	      { icon, x, z, y?, at = fn() -> Vector3?, up?, reach?, order?, fn, new? }: one prompt is shown, highest order, then nearest
 	  Hud:Mark(id, mark) -> () -> ()
-	      { icon, x, z, till, order }: three at most
+	      { icon, x, z, y?, at?, up?, till?, order?, colour? }: three at most
 	  Hud:Quiet(why, on)
-	      a film, a fight: only what PLACES says stays
+	      a film, a fight, a page: only what Places says stays. why = "fight" and "film" have their own rules
+	  Hud:Find(id) -> gui?
+	      the control in this place, for what flies into it
+	  Hud:Where() -> Vector3?      where I am        Hud:Lead() -> { id, line, ... }?     whom I ride
+	  Hud:Marks() -> { { x, z, icon, colour } }      the pins that are shown, for the map
+	  Hud:Knows(land) -> boolean   have I been there, or found somebody who lives there?   Hud:Found(line) -> boolean
+	  Hud:Toast{ Text, Icon?, Seconds? }
+	      a woven label comes down for a moment; the same words twice are one
 ]]
 
-local Hud = { Name = "Hud" }
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
-function Hud:Put(_id: string, _build: () -> any): () -> ()
-	return function() end
+local Live = require(ReplicatedStorage.Packages.Live)
+
+local Kit = require(script.Kit) :: any
+local Places = require(script.Places) :: any
+local World = require(script.World) :: any
+
+local Lands = require(ReplicatedStorage.Content.Lands) :: any
+local Stuffs = require(script.Kit.Stuffs) :: any
+
+local Hud = { Name = "Hud", Kit = Kit, Screens = { "Map" } }
+
+local ctx: any
+local Env: any, Make: any, Motion: any
+local layer: any
+local world: any
+local puts: { [string]: any } = {}
+local quiet: { [string]: boolean } = {}
+local info = Live.Value(nil :: any) -- { mirror, centre }
+
+-- A piece of the hud belongs to the hud, not to the effect that happens to ask for it.
+local function free(fn: () -> ())
+	task.spawn(fn)
 end
 
-function Hud:Offer(_id: string, _offer: any): () -> ()
-	return function() end
+local function scaleOf(): number
+	return layer.UIScale.Scale
 end
 
-function Hud:Mark(_id: string, _mark: any): () -> ()
-	return function() end
+local function sizeOf(): Vector2
+	return layer.AbsoluteSize / scaleOf()
 end
 
-function Hud:Quiet(_why: string, _on: boolean): () end
+local function hushed(id: string): boolean
+	local place = Places[id]
+	for why in quiet do
+		if not (place and place.stays and place.stays[why]) then
+			return true
+		end
+	end
+	return false
+end
 
-function Hud.Init(_ctx) end
+-- Where the middle of the thumb's bow is, from its corner: on Roblox's own jump button, when there is one.
+local function centreOf(): Vector2
+	local screen = layer.AbsoluteSize
+	if not UserInputService.TouchEnabled then
+		return Vector2.new(52, 46)
+	elseif math.min(screen.X, screen.Y) <= 500 then
+		return Vector2.new(60, 55) / scaleOf()
+	end
+	return Vector2.new(110, 150) / scaleOf()
+end
+
+local function thumb(): Rect?
+	local put = puts.ladder
+	if not put or put.out > 0.5 then
+		return nil
+	end
+	local size, whole = put.root.Size, sizeOf()
+	local wide, high = size.X.Offset, size.Y.Offset
+	local power = puts.power
+	if power and power.root and power.out < 0.5 then -- it sits on top
+		high += power.root.Size.Y.Offset + 4
+	end
+	local x = if info().mirror then 0 else whole.X - wide
+	return Rect.new(x, whole.Y - high, x + wide, whole.Y)
+end
+
+local function arrange(put: any)
+	local place = Places[put.id]
+	local root = put.root
+	if not root then
+		return
+	end
+	local at, off, hides = place.at, place.off, place.hides
+	if place.thumb and Env.peek(info).mirror then
+		at, hides = Vector2.new(1 - at.X, at.Y), Vector2.new(-hides.X, hides.Y)
+	end
+	local inward = Vector2.new(if at.X > 0.5 then -1 else 1, if at.Y > 0.5 then -1 else 1)
+	if place.over then
+		local ladder = puts.ladder
+		off += Vector2.new(0, if ladder and ladder.root then ladder.root.Size.Y.Offset - 4 else 8)
+	end
+	if place.bar then -- beside Roblox's own buttons
+		off += Vector2.new((Env.topbar().Min.X - layer.AbsolutePosition.X) / scaleOf(), 0)
+	end
+	local p = off * inward + hides * put.out
+	root.AnchorPoint = at
+	root.Position = UDim2.new(at.X, p.X, at.Y, p.Y)
+	root.Visible = put.out < 0.98
+end
+
+local function everything()
+	for _, put in puts do
+		arrange(put)
+	end
+end
+
+local function fit()
+	Kit.Fit(layer.AbsoluteSize, scaleOf())
+	local mirror = ctx.Prefs.LeftHanded() == true
+	local centre = centreOf()
+	local now = Env.peek(info)
+	if not now or now.mirror ~= mirror or (now.centre - centre).Magnitude > 0.5 then
+		info({ mirror = mirror, centre = centre })
+	end
+	everything()
+end
+
+function Hud:Put(id: string, build: (any) -> any): () -> ()
+	assert(
+		Places[id],
+		"Hud:Put: there is no place called " .. tostring(id) .. " (systems/hud/src/client/Places.luau)"
+	)
+	if puts[id] then
+		puts[id].remove()
+	end
+	local put: any = { id = id, out = 1 }
+	local destroy: (() -> ())?
+	function put.remove()
+		if puts[id] == put then
+			puts[id] = nil
+		end
+		if destroy then
+			destroy()
+			destroy = nil
+		end
+		everything()
+	end
+	puts[id] = put
+	free(function()
+		destroy = Make.mount(nil, function()
+			put.spring = Motion.spring(1, 2.4, 0.66, function(out)
+				put.out = out
+				arrange(put)
+			end)
+			Live.Effect(function()
+				local how = info()
+				Live.Untrack(function()
+					put.root = build(how)
+					put.root.ZIndex = 2
+					put.root.Parent = layer
+					return nil
+				end)
+				put.root:GetPropertyChangedSignal("Size"):Connect(everything)
+				arrange(put)
+			end)
+			return nil
+		end)
+		put.spring:To(if hushed(id) then 1 else 0)
+		everything()
+	end)
+	return put.remove
+end
+
+function Hud:Find(id: string): any
+	return puts[id] and puts[id].root
+end
+
+function Hud:Offer(id: string, offer: any): () -> ()
+	return world.Offer(id, offer)
+end
+
+function Hud:Mark(id: string, mark: any): () -> ()
+	return world.Mark(id, mark)
+end
+
+function Hud:Quiet(why: string, on: boolean)
+	if (quiet[why] or false) == (on == true) then
+		return
+	end
+	quiet[why] = if on then true else nil
+	for id, put in puts do
+		if put.spring then
+			put.spring:To(if hushed(id) then 1 else 0)
+		end
+	end
+	world.step()
+end
+
+-- ─── The map ─────────────────────────────────────────────────────────────────────────
+
+local been: { [string]: boolean } = { toon = true }
+
+function Hud:Where(): Vector3?
+	return world.Me()
+end
+
+function Hud:Marks(): { any }
+	return world.Shown()
+end
+
+function Hud:Lead(): any
+	local Friends = ctx:Get("Friends")
+	local id = Friends and Friends:Team()[1]
+	return id and Friends:Get(id)
+end
+
+function Hud:Found(line: string): boolean
+	local Friends = ctx:Get("Friends")
+	for id in ctx.Store:Get("profile.Friends.book") or {} do
+		if string.match(id, "^([^_]+)_") == line then
+			return true
+		end
+	end
+	for _, id in if Friends and Friends.List then Friends:List() else {} do
+		local one = Friends:Get(id)
+		if one and one.line == line then
+			return true
+		end
+	end
+	return false
+end
+
+function Hud:Knows(land: string): boolean
+	if been[land] then
+		return true
+	end
+	for _, line in Lands.ById[land].homes do
+		if Hud:Found(line) then
+			return true
+		end
+	end
+	return false
+end
+
+local function map()
+	local colours = {}
+	for _, row in Lands.List do
+		colours[(row.at[2] + 1) * 3 + row.at[1] + 2] = Stuffs.ById[row.stuff].main.base
+	end
+	local at = Live.Value(Vector2.new(0.5, 0.5))
+	Hud:Put("map", function()
+		return Kit.Pressable({
+			Do = function()
+				ctx.Router:Open("Map")
+			end,
+		}, function(on)
+			local art = Make("Frame", {
+				Name = "Art",
+				BackgroundTransparency = 1,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromOffset(52, 52),
+				Rotation = 4,
+				Children = {
+					Kit.Quilt({ Size = 52, Colours = colours }),
+					Kit.Pin({
+						Size = 26,
+						Position = function()
+							return UDim2.fromScale(at().X, at().Y)
+						end,
+						ZIndex = 2,
+					}),
+				},
+			})
+			return Make("TextButton", {
+				Name = "Map",
+				Size = UDim2.fromOffset(56, 56),
+				SelectionImageObject = Env.ClothRing,
+				On = on,
+				Children = { art },
+			}),
+				art
+		end)
+	end)
+	ctx:OnStep(function()
+		local here = world.Me()
+		if here then
+			been[Lands.at(here.X, here.Z)] = true
+			local u = math.clamp((here.X / 1300 + 1.5) / 3, 0.08, 0.92)
+			local v = math.clamp((here.Z / 1300 + 1.5) / 3, 0.08, 0.92)
+			at(Vector2.new(math.floor(u * 60) / 60, math.floor(v * 60) / 60))
+		end
+	end, { name = "Map", hz = 2 })
+end
+
+-- ─── Toasts ──────────────────────────────────────────────────────────────────────────
+
+local waiting: { any } = {}
+local toast: any = nil
+
+local function nextToast()
+	local one = table.remove(waiting, 1)
+	toast = one
+	if not one then
+		return
+	end
+	free(function()
+		local destroy
+		local spring
+		destroy = Make.mount(layer, function()
+			local label = Kit.Label({
+				Name = "Toast",
+				Text = one.Text,
+				Raw = one.Raw,
+				Icon = one.Icon,
+				Tall = 12,
+				Most = sizeOf().X * 0.62,
+				AnchorPoint = Vector2.new(0.5, 0),
+				ZIndex = 12,
+			})
+			-- between the team and the map when there is room, else below them
+			local whole = sizeOf()
+			local from = if puts.team and puts.team.root
+				then puts.team.root.Position.X.Offset + puts.team.root.Size.X.Offset
+				else 0
+			local to = whole.X - 76
+			local wide = label.Size.X.Offset
+			local x, y = whole.X / 2, 16
+			if x - wide / 2 < from + 8 then
+				x = (from + to) / 2
+				if to - from < wide + 16 then
+					x, y = whole.X / 2, 92
+				end
+			end
+			spring = Motion.spring(0, 2.8, 0.5, function(p)
+				label.Position = UDim2.fromOffset(x, -50 + p * (y + 50))
+				label.Rotation = (1 - p) * -8
+			end)
+			return label
+		end)
+		Env.sound("toast")
+		spring:To(1)
+		Motion.after(one.Seconds or 2.6, function()
+			spring:To(-0.1)
+			Motion.after(0.3, function()
+				destroy()
+				nextToast()
+			end)
+		end)
+	end)
+end
+
+function Hud:Toast(one: any)
+	local new = if type(one) == "string" then { Text = one } else one
+	for _, old in { toast, table.unpack(waiting) } do
+		if old and old.Text == new.Text then
+			return
+		end
+	end
+	if #waiting < 4 then
+		table.insert(waiting, new)
+	end
+	if not toast then
+		nextToast()
+	end
+end
+
+-- ─── The team ────────────────────────────────────────────────────────────────────────
+
+local function team()
+	local tick = Live.Value(0)
+	local function rows(): { any }
+		tick()
+		local list = {}
+		local Friends, Sizes = ctx:Get("Friends"), ctx:Get("Big")
+		for index, id in if Friends then Friends:Team() else {} do
+			local one = Friends:Get(id)
+			if one and index <= 3 then
+				table.insert(list, {
+					id = id,
+					line = one.line,
+					size = if Sizes then Sizes:Size(Friends:Key(id), 0) else 0,
+				})
+			end
+		end
+		return list
+	end
+	local last = ""
+	Hud:Put("team", function()
+		return Kit.Team({
+			Rows = rows,
+			Do = function(id)
+				ctx.Net:Request("Friends.Whistle", { id = id })
+			end,
+		})
+	end)
+	ctx:OnStep(function()
+		local text = {}
+		for _, one in Live.Untrack(rows) do
+			table.insert(text, one.id .. one.line .. one.size)
+		end
+		local now = table.concat(text, ",")
+		if now ~= last then
+			last = now
+			tick(Env.peek(tick) + 1)
+		end
+	end, { name = "Team", hz = 4 })
+end
+
+function Hud.Init(context)
+	ctx = context
+	local Core = Players.LocalPlayer.PlayerScripts:WaitForChild("Core") :: any
+	Env, Make, Motion = require(Core.UI.Env), require(Core.UI.Make), require(Core.UI.Motion)
+	layer = Env.Layer.Hud
+	Kit.Attach(ctx)
+	fit()
+	layer:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	Live.Effect(function()
+		ctx.Prefs.LeftHanded()
+		Live.Untrack(function()
+			fit()
+			return nil
+		end)
+	end)
+
+	world = World(ctx, Kit, {
+		Live = Live,
+		Make = Make,
+		Motion = Motion,
+		Env = Env,
+		free = free,
+		scale = scaleOf,
+		size = sizeOf,
+		thumb = thumb,
+		layer = function()
+			return layer
+		end,
+		quiet = function()
+			return next(quiet) ~= nil
+		end,
+		keys = function()
+			return UserInputService.KeyboardEnabled or Env.Pad()
+		end,
+		pad = function()
+			return UserInputService.GamepadEnabled
+		end,
+	})
+	ctx:OnStep(world.step, { name = "World", hz = 8 })
+
+	UserInputService.InputBegan:Connect(function(input, taken)
+		if not taken and (input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonY) then
+			world.Press(true)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonY then
+			world.Press(false)
+		end
+	end)
+	ctx.Router.Opened:Connect(function()
+		if ctx.Router:Current() then
+			Hud:Quiet("page", true)
+		end
+	end)
+	ctx.Router.Closed:Connect(function()
+		if not ctx.Router:Current() then
+			Hud:Quiet("page", false)
+		end
+	end)
+end
+
+function Hud.Start()
+	team()
+	map()
+end
 
 return Hud

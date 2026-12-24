@@ -1,0 +1,1388 @@
+--[[
+	Kit: the screen is sewn from the cloth of the world. For every lane: local Kit = ctx:Get("Hud").Kit
+	With pictures: README.md of systems/hud.
+
+	What means what, everywhere:   chalk = not yet   thread = done, yours   golden bead = a light (Big)
+	                               pin = a place     button = press         woven label = words
+
+	  Kit.Patch{ Tone = "page"|"bit", Round, Seed, Stuff, Children } cloth to put things on; fills any Size. Stuff = always this one
+	  Kit.Button{ Icon | Form | Text, Size = 56 | Width, Tone = "main"|"soft"|"no", Do, Off, Wants, New, Down, Up }
+	  Kit.Label{ Text, Tall, Icon }                                  a woven label over the world, as long as its words
+	  Kit.Letters{ Text, Tall, On }                                  sewn capitals: a title, a number
+	  Kit.Text{ Text, Style = "body"|"small"|"head", On }            words to read, on cloth
+	  Kit.Icon(name, { Size, On, Chalk })                            a drawing of UI.Icons, cut from felt
+	  Kit.Thread{ Value = 0 to 1, Width }                            progress: a seam that is being sewn
+	  Kit.Outline{ Line, Form, Size, State = "now"|"can"|"no"|"chalk", Loop = colour }   a monster, cut from felt
+	  Kit.Picture{ Line, Form, Size, Act, ... }                      a living critter in an embroidery hoop
+	  Kit.Ladder{ Line, Size, Cap, Free, Tap }                       four sizes and the lights (Ladder.luau); big has it
+	  Kit.Team{ Rows, Do }                                           the three with you (Team.luau); hud has it
+	  Kit.Page{ Title, Width, Height, Close, Children }              a page of the cloth book; its ribbon closes it
+	  Kit.Bead{ Size, Free, Hollow }   Kit.Pin{ Size, Colour }   Kit.Needle{ Size }   Kit.Pennant{ Width, Height, Tone }
+	  Kit.Line{ From, To, Bend, Sewn }   Kit.Quilt{ Size, Colours }
+
+	Every option may be a Live value or a function that reads one. The place is given as for any instance: Position,
+	AnchorPoint, LayoutOrder, ZIndex, Rotation, Visible, Name. On = the tone of what lies below, for the right colours.
+	  Kit.Stuff() -> the row of Stuffs on the screen now (Live-aware)      Kit.Press(gui, down)    from a key
+	  Kit.Attach(ctx)      once, by hud
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Live = require(ReplicatedStorage.Packages.Live)
+local Core = Players.LocalPlayer.PlayerScripts:WaitForChild("Core") :: any
+local Env = require(Core.UI.Env) :: any
+local Make = require(Core.UI.Make) :: any
+local Motion = require(Core.UI.Motion) :: any
+local Say = require(Core.UI.Say) :: any
+local Shapes = require(Core.UI.Shapes) :: any
+local Pictures = require(Core.UI.Pictures) :: any
+
+local Forms = require(script.Forms)
+local Letters = require(script.Letters)
+local Loom = require(script.Loom)
+local Painter = require(script.Painter) :: any
+local Shape = require(script.Shape) :: any
+local Stuffs = require(script.Stuffs) :: any
+
+local Kit = { Loom = Loom, Painter = Painter, Shape = Shape, Alphabet = Letters, Forms = Forms }
+
+local AIR = Painter.AIR
+local CENTRE = Vector2.new(0.5, 0.5)
+local MIDDLE = UDim2.fromScale(0.5, 0.5)
+local FULL = UDim2.fromScale(1, 1)
+local TOUCH = 44 -- no target is smaller
+local read = Env.read
+
+-- lands name their craft, stuffs name what it is made of
+local STUFF = { toon = "ink", painted = "paint" }
+
+local ctx: any = nil
+Kit.Density = Live.Value(2)
+
+function Kit.Stuff(): any
+	local land = Env.World()
+	return Stuffs.ById[STUFF[land] or land] or Stuffs.ById.ink
+end
+
+local function hex(colour: Color3): string
+	return colour:ToHex()
+end
+
+local function place(props: any, own: any): any
+	for _, key in { "Position", "AnchorPoint", "LayoutOrder", "ZIndex", "Visible", "Name", "Rotation", "Ref" } do
+		if own[key] == nil then
+			own[key] = props[key]
+		end
+	end
+	return own
+end
+
+-- ─── Cloth ───────────────────────────────────────────────────────────────────────────
+
+--[[
+	A painted picture. what() -> { key, paint(density, pause) -> pixels, w, h, density?; air, at = Vector2? } or nil; Live-aware.
+	air = points around the thing in the picture. The old one stays until the new one is ready.
+]]
+local function painted(what: () -> any, own: any?): any
+	local label = Make("ImageLabel", own or {})
+	label.Image = ""
+	label.Visible = false
+	local shown: any = nil
+	Live.Cleanup(function()
+		if shown then
+			Loom.drop(shown)
+			shown = nil
+		end
+	end)
+	Live.Effect(function()
+		local one = what()
+		local density = Kit.Density()
+		if not one or not Loom.On then
+			label.Visible = false
+			return
+		end
+		local piece = Loom.get(one.key .. "@" .. density, function(pause)
+			local pixels, w, h, k = one.paint(density, pause)
+			return pixels, w, h, k or density
+		end)
+		Loom.hold(piece)
+		Live.Cleanup(function()
+			Loom.drop(piece)
+		end)
+		if piece.ready() then
+			if shown then
+				Loom.drop(shown)
+			end
+			shown = piece
+			Loom.hold(piece)
+			label.ImageContent = piece.content
+			local at = one.at or Vector2.zero
+			label.Position = UDim2.fromOffset(at.X - one.air, at.Y - one.air)
+			label.Size = UDim2.fromOffset(piece.size.X / piece.k, piece.size.Y / piece.k)
+			label.Visible = true
+		end
+	end)
+	return label
+end
+Kit.Painted = painted
+
+-- A piece cut in a shape. shape() -> key, function that makes it
+local function cloth(shape: () -> (string, any), look: () -> any, own: any?, stuff: string?): any
+	return painted(function()
+		local key, build = shape()
+		if not key then
+			return nil
+		end
+		local how = look()
+		how.stuff = if stuff then Stuffs.ById[stuff] else Kit.Stuff()
+		local parts = { key, how.stuff.id }
+		for _, name in
+			{ "tone", "kind", "seed", "chalk", "dim", "sewn", "inset", "pitch", "lift", "rim", "id" }
+		do
+			table.insert(parts, tostring(how[name]))
+		end
+		if how.thread then
+			table.insert(parts, hex(how.thread))
+		end
+		return {
+			key = table.concat(parts, "|"),
+			air = AIR,
+			paint = function(density: number, pause: any)
+				local cut = build()
+				-- no picture is larger than 1024
+				local most = 1020 / (math.max(cut.w, cut.h) + AIR * 2)
+				if density > most then
+					density = most
+				end
+				local pixels, w, h = Painter.paint(cut, how, density, pause)
+				return pixels, w, h, density
+			end,
+		}
+	end, own)
+end
+
+local function rounds(number: number): number
+	return math.max(4, math.floor(number + 0.5))
+end
+
+-- The size of a frame in points, Live: from its offsets, or measured when it depends on what is around it.
+local function sizeOf(size: any): (any, (any) -> ())
+	local now = Live.Value(Vector2.zero)
+	local function given(value: any): boolean
+		if typeof(value) == "UDim2" and value.X.Scale == 0 and value.Y.Scale == 0 then
+			now(Vector2.new(rounds(value.X.Offset), rounds(value.Y.Offset)))
+			return true
+		end
+		return false
+	end
+	local measured = false
+	return now,
+		function(frame)
+			Live.Effect(function()
+				measured = not given(read(size) or FULL)
+			end)
+			local turn = 0
+			local function measure()
+				if not measured then
+					return
+				end
+				turn += 1
+				local mine = turn
+				local function take()
+					local scale = 1
+					local up = frame
+					while up and up:IsA("GuiObject") do -- the real size, whatever it is scaled by right now
+						for _, child in up:GetChildren() do
+							if child:IsA("UIScale") then
+								scale *= child.Scale
+							end
+						end
+						up = up.Parent
+					end
+					local real = frame.AbsoluteSize / math.max(scale, 0.01)
+					if real.X > 3 and real.Y > 3 then
+						now(Vector2.new(rounds(real.X), rounds(real.Y)))
+					end
+				end
+				if now().X == 0 then
+					take()
+				else
+					Motion.after(0.1, function() -- not while it is still being pulled
+						if mine == turn then
+							take()
+						end
+					end)
+				end
+			end
+			frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(measure)
+			Live.Untrack(function()
+				measure()
+				return nil
+			end)
+		end
+end
+
+-- Plain colour below a piece until it is painted, or for good where there are no pictures.
+local function ground(tone: () -> any): any
+	return function()
+		return tone().base
+	end
+end
+
+-- ─── Patch ───────────────────────────────────────────────────────────────────────────
+
+function Kit.Patch(props: any): any
+	local now, watch = sizeOf(props.Size)
+	local function tone(): any
+		return (if props.Stuff then Stuffs.ById[props.Stuff] else Kit.Stuff())[read(props.Tone) or "page"]
+	end
+	local seed, round = props.Seed or 1, props.Round or 16
+	local art = cloth(function()
+		local size = now()
+		if size.X == 0 then
+			return nil :: any, nil
+		end
+		return string.format("rect%d,%d,%d,%d", size.X, size.Y, round, seed),
+			function()
+				return Shape.rect(size.X, size.Y, round, seed)
+			end
+	end, function()
+		return { tone = read(props.Tone) or "page", seed = seed, sewn = props.Sewn }
+	end, { Name = "Cloth", ZIndex = 0 }, props.Stuff)
+	local frame = Make(
+		"Frame",
+		place(props, {
+			Size = props.Size or FULL,
+			BackgroundColor3 = ground(tone),
+			Active = props.Active,
+			Children = {
+				Make("UICorner", { CornerRadius = UDim.new(0, round) }),
+				art,
+				props.Children,
+			},
+		})
+	)
+	local function bare()
+		frame.BackgroundTransparency = if art.Visible then 1 else 0.06
+	end
+	art:GetPropertyChangedSignal("Visible"):Connect(bare)
+	bare()
+	watch(frame)
+	return frame
+end
+
+-- ─── Words ───────────────────────────────────────────────────────────────────────────
+
+local STYLES = { small = 16, body = 19, head = 24 }
+local HAND = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.ExtraBold)
+Kit.Font = HAND
+
+local ALIGN = {
+	left = Enum.TextXAlignment.Left,
+	center = Enum.TextXAlignment.Center,
+	right = Enum.TextXAlignment.Right,
+}
+
+local function say(props: any): string
+	return if props.Raw then tostring(read(props.Text) or "") else Say.resolve(props.Text)
+end
+
+local function inkOf(props: any): any
+	return props.Colour or function()
+		return Kit.Stuff()[read(props.On) or "page"].text
+	end
+end
+
+function Kit.Text(props: any): any
+	local size = STYLES[props.Style or "body"] or error("Kit.Text: no style " .. tostring(props.Style), 2)
+	return Make(
+		"TextLabel",
+		place(props, {
+			Name = props.Name or "Text",
+			Size = props.Size or UDim2.new(1, 0, 0, math.ceil(size * 1.3)),
+			AutomaticSize = props.AutomaticSize,
+			Text = function()
+				return say(props)
+			end,
+			TextColor3 = inkOf(props),
+			TextTransparency = props.Transparency,
+			FontFace = HAND,
+			TextSize = size,
+			TextWrapped = props.Wrap ~= false,
+			LineHeight = 0.94,
+			TextXAlignment = ALIGN[props.Align or "center"],
+			TextYAlignment = props.Top and Enum.TextYAlignment.Top or Enum.TextYAlignment.Center,
+		})
+	)
+end
+
+--[[
+	Sewn capitals. The words are also in the TextLabel, unseen, so translation, screen readers and tests find them; where a
+	name has signs our alphabet does not know, they are shown as they are. width(points) is called with the length.
+]]
+function Kit.Letters(props: any): any
+	local tall = props.Tall or 18
+	local width = Live.Value(0)
+	local function words(): string
+		return say(props)
+	end
+	local function sewn(): boolean
+		return Loom.On and Letters.has(words())
+	end
+	local function colour(): Color3
+		if props.Colour then
+			return read(props.Colour)
+		end
+		return Kit.Stuff()[read(props.On) or "page"].text
+	end
+	-- a title too long for its place is sewn smaller, never cut off
+	local function real(): number
+		local most = read(props.Most)
+		local wide = Letters.width(words(), tall)
+		return if most and wide > most then math.max(9, math.floor(tall * most / wide * 2) / 2) else tall
+	end
+	local art = painted(function()
+		if not sewn() then
+			return nil
+		end
+		local text, high, stuff, ink = words(), real(), Kit.Stuff(), colour()
+		if text == "" then
+			return nil
+		end
+		return {
+			key = string.format("word%s|%s|%s|%s", text, high, hex(ink), stuff.id),
+			air = Letters.AIR,
+			at = Vector2.new(0, -Letters.HAT * high),
+			paint = function(density: number, pause: any)
+				local most = 1020 / (Letters.width(text, high) + Letters.AIR * 2)
+				local flat = props.Flat or stuff.edge == "ink"
+				local k = math.min(density, most)
+				local pixels, w, h = Letters.paint(text, high, ink, stuff.shade, k, { ink = flat }, pause)
+				return pixels, w, h, k
+			end,
+		}
+	end, { Name = "Sewn" })
+	local align = if props.Align == "left" then 0 elseif props.Align == "right" then 1 else 0.5
+	local label
+	label = Make(
+		"TextLabel",
+		place(props, {
+			Name = props.Name or "Letters",
+			Size = function()
+				local high = tall * 1.05
+				if sewn() then
+					return UDim2.fromOffset(math.ceil(Letters.width(words(), real())), real())
+				end
+				return UDim2.fromOffset(math.max(20, width()), high)
+			end,
+			AnchorPoint = props.AnchorPoint or Vector2.new(align, 0.5),
+			Text = words,
+			TextColor3 = colour,
+			FontFace = HAND,
+			TextSize = math.max(15, tall * 1.3),
+			TextWrapped = false,
+			Children = { art },
+		})
+	)
+	local function bare()
+		label.TextTransparency = if art.Visible then 1 else 0
+	end
+	art:GetPropertyChangedSignal("Visible"):Connect(bare)
+	bare()
+	label:GetPropertyChangedSignal("TextBounds"):Connect(function()
+		width(math.ceil(label.TextBounds.X))
+	end)
+	width(math.ceil(label.TextBounds.X))
+	return label
+end
+
+-- A woven label. It is as long as its words.
+function Kit.Label(props: any): any
+	local tall = props.Tall or 11
+	local high = math.max(props.Height or 0, math.ceil(tall * 1.36 + 15))
+	local lead = if props.Icon then high * 0.86 else 0
+	local pad = math.ceil(high * 0.42)
+	local long = Live.Value(20)
+	local letters = Kit.Letters({
+		Text = props.Text,
+		Raw = props.Raw,
+		Tall = tall,
+		On = "tag",
+		Flat = true,
+		Most = props.Most and (props.Most - lead - pad * 2) or nil,
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, pad + lead, 0.5, tall * 0.1),
+		ZIndex = 2,
+	})
+	letters:GetPropertyChangedSignal("Size"):Connect(function()
+		long(letters.Size.X.Offset)
+	end)
+	long(letters.Size.X.Offset)
+	local seed = props.Seed or 1
+	local art = cloth(function()
+		local wide = rounds((long() + lead + pad * 2) / 4) * 4 -- in steps, so counting numbers use the same cloth
+		return string.format("tag%d,%d,%d", wide, high, seed),
+			function()
+				return Shape.tag(wide, high, seed)
+			end
+	end, function()
+		return { tone = "tag", kind = "tag", seed = seed }
+	end, { Name = "Cloth", ZIndex = 0 })
+	local frame = Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Label",
+			Size = function()
+				return UDim2.fromOffset(rounds((long() + lead + pad * 2) / 4) * 4, high)
+			end,
+			BackgroundColor3 = function()
+				return Kit.Stuff().tag.base
+			end,
+			Children = {
+				art,
+				letters,
+				props.Icon and Kit.Icon(props.Icon, {
+					Size = high * 0.92,
+					AnchorPoint = CENTRE,
+					Position = UDim2.new(0, pad * 0.5 + lead * 0.55, 0.5, 0),
+					Rotation = -6,
+					ZIndex = 3,
+					On = "tag",
+				}) or nil,
+			},
+		})
+	)
+	local function bare()
+		frame.BackgroundTransparency = if art.Visible then 1 else 0.05
+	end
+	art:GetPropertyChangedSignal("Visible"):Connect(bare)
+	bare()
+	return frame
+end
+
+-- ─── Felt ────────────────────────────────────────────────────────────────────────────
+
+local LINES: any = nil -- systems/hud/src/shared/Outlines
+
+local known: { [string]: any } = {}
+local lately: { string } = {}
+
+-- Unpacked bodies are 4096 numbers twice: only the last few stay.
+local function keep(key: string, make: () -> any): any
+	local form = known[key]
+	if form == nil then
+		form = make() or false
+		known[key] = form
+		table.insert(lately, key)
+		if #lately > 12 then
+			known[table.remove(lately, 1) :: string] = nil
+		end
+	end
+	return form
+end
+
+local function rowOf(line: string, form: number): any
+	local module = LINES and LINES:FindFirstChild(line)
+	if not module then
+		return nil
+	end
+	local rows = require(module) :: any
+	return rows[math.min(form, #rows)]
+end
+
+function Kit.HasForm(line: string): boolean
+	return LINES ~= nil and LINES:FindFirstChild(line) ~= nil
+end
+
+local function iconForm(name: string, on: string, stuff: any): any
+	return keep("icon" .. name .. on .. stuff.id, function()
+		local drawing = Pictures[name] or error("Kit.Icon: there is no icon called " .. name)
+		local tone = stuff[on]
+		local own = tone.text
+		local light = own:Lerp(tone.base, 0.45)
+		-- the lines inside: dark on a light piece, light on a dark one
+		local line = if own.R + own.G + own.B > 1.7 then tone.base:Lerp(stuff.shade, 0.75) else tone.base
+		return Forms.icon(drawing[2], { own, light, line }, Shapes.raster)
+	end)
+end
+
+-- State: "now" in full colour, "can" the same a little calmer, "no" in the shade, "chalk" only drawn.
+-- loop = a colour: a loop of thread around it while it is "now".
+local RIM = 4.6 -- points of felt around a figure that stands on the world and not on a patch
+
+local function felt(
+	id: () -> (string?, any),
+	size: () -> number,
+	state: () -> string,
+	own: any,
+	loop: any?
+): any
+	return cloth(function()
+		local key, form = id()
+		local side = size()
+		if not key then
+			return nil :: any, nil
+		end
+		return string.format("%s,%d", key, side),
+			function()
+				local body = form()
+				return Shape.mask(body.cover, body.side, side)
+			end
+	end, function()
+		local key, form = id()
+		local how = state()
+		return {
+			id = key,
+			kind = "cut",
+			tone = if not loop then "bit" elseif how == "now" then "main" else "page",
+			sewn = how == "now" and loop ~= nil,
+			inset = if loop then RIM / 2 else nil,
+			rim = if loop and how ~= "chalk" then RIM else nil,
+			thread = loop,
+			chalk = how == "chalk",
+			dim = if how == "no" then 0.72 else 0,
+			lift = if how == "now" then 0.9 else 0.5,
+			picture = if key and how ~= "chalk" then form() else nil,
+		}
+	end, own)
+end
+
+local function silhouette(props: any): any
+	return function(): (string?, any)
+		local line, form = read(props.Line), read(props.Form) or 1
+		if not line then
+			return nil, nil
+		end
+		local row = rowOf(line, form)
+		if row then
+			return line .. form,
+				function()
+					return keep(line .. form, function()
+						return Forms.monster(row)
+					end)
+				end
+		end
+		local stuff = Kit.Stuff() -- not packed yet: a paw stands for it
+		return "paw" .. stuff.id, function()
+			return iconForm("paw", "bit", stuff)
+		end
+	end
+end
+
+function Kit.Outline(props: any): any
+	local function side(): number
+		return read(props.Size) or 48
+	end
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Outline",
+			BackgroundTransparency = 1,
+			Size = function()
+				return UDim2.fromOffset(side(), side())
+			end,
+			Children = {
+				felt(silhouette(props), side, function()
+					return read(props.State) or "now"
+				end, { Name = "Felt" }, props.Loop),
+			},
+		})
+	)
+end
+
+function Kit.Icon(name: any, props: any?): any
+	local p = props or {}
+	local function side(): number
+		return rounds(read(p.Size) or 32)
+	end
+	return Make(
+		"Frame",
+		place(p, {
+			Name = p.Name or "Icon",
+			BackgroundTransparency = 1,
+			Size = function()
+				return UDim2.fromOffset(side(), side())
+			end,
+			Children = {
+				felt(
+					function(): (string?, any)
+						local which = read(name)
+						if not which then
+							return nil, nil
+						end
+						local stuff, on = Kit.Stuff(), read(p.On) or "main"
+						return which .. on .. stuff.id,
+							function()
+								return iconForm(which, on, stuff)
+							end
+					end,
+					side,
+					function()
+						return if read(p.Chalk) then "chalk" else read(p.State) or "now"
+					end,
+					{ Name = "Felt" }
+				),
+			},
+		})
+	)
+end
+
+-- ─── Small things ────────────────────────────────────────────────────────────────────
+
+-- A light. Free: it shines. Not free: it is gold, sewn on. Hollow: its place.
+function Kit.Bead(props: any): any
+	local size = props.Size or 12
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Bead",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(size, size),
+			Children = {
+				painted(function()
+					local how = if read(props.Hollow)
+						then "hollow"
+						elseif read(props.Free) == false then "gold"
+						else "free"
+					return {
+						key = "bead" .. size .. how,
+						air = size * 0.55,
+						paint = function(density: number)
+							return Painter.bead(
+								size,
+								{ glow = if how == "free" then 1 else 0, hollow = how == "hollow" },
+								density
+							)
+						end,
+					}
+				end),
+			},
+		})
+	)
+end
+
+-- A dressmaker's pin: here. Its point is at the lower middle: AnchorPoint (0.5, 1).
+function Kit.Pin(props: any): any
+	local size = props.Size or 34
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Pin",
+			BackgroundTransparency = 1,
+			AnchorPoint = props.AnchorPoint or Vector2.new(0.5, 1),
+			Size = UDim2.fromOffset(size / 2, size),
+			Children = {
+				painted(function()
+					local colour = read(props.Colour) or Kit.Stuff().main.base
+					return {
+						key = "pin" .. size .. hex(colour),
+						air = 3,
+						paint = function(density: number)
+							return Painter.steel(size, { head = colour }, density)
+						end,
+					}
+				end),
+			},
+		})
+	)
+end
+
+function Kit.Needle(props: any): any
+	local size = props.Size or 20
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Needle",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(size, 6),
+			Children = {
+				painted(function()
+					return {
+						key = "needle" .. size,
+						air = 3,
+						paint = function(density: number)
+							return Painter.steel(size, {}, density)
+						end,
+					}
+				end),
+			},
+		})
+	)
+end
+
+-- A small flag on a thread.
+function Kit.Pennant(props: any): any
+	local wide, high = rounds(props.Width or 48), rounds(props.Height or 58)
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Pennant",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(wide, high),
+			Children = {
+				cloth(function()
+					return "pennant" .. wide .. "," .. high,
+						function()
+							return Shape.pennant(wide, high)
+						end
+				end, function()
+					return { tone = read(props.Tone) or "bit", kind = "tag", inset = 4.5 }
+				end, { Name = "Cloth", ZIndex = 0 }),
+				props.Children,
+			},
+		})
+	)
+end
+
+local function wave(long: number, swing: number, middle: number): { number }
+	local points = {}
+	for i = 0, math.ceil(long / 2) do
+		local x = math.min(long, i * 2)
+		table.insert(points, x)
+		table.insert(points, middle + math.sin(x * 0.075) * swing)
+	end
+	return points
+end
+
+--[[
+	Progress: the seam is drawn in chalk first, then sewn, and the needle sits where the hand is now. The thread runs after
+	its value; a jump back is there at once.
+]]
+function Kit.Thread(props: any): any
+	local wide = props.Width or 160
+	local high = 16
+	local function seam(chalk: boolean): any
+		return cloth(function()
+			return "wave" .. wide,
+				function()
+					return Shape.line(wave(wide, 1.3, high / 2), wide, high)
+				end
+		end, function()
+			local stuff = Kit.Stuff()
+			return {
+				kind = "thread",
+				chalk = chalk,
+				pitch = 9,
+				thread = if props.Colour then read(props.Colour) else stuff[read(props.On) or "page"].thread,
+			}
+		end)
+	end
+	local far = Motion.follow(function()
+		return math.clamp(read(props.Value) or 0, 0, 1)
+	end, { speed = 1.6, damping = 0.9 })
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Thread",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(wide, high),
+			Children = {
+				seam(true),
+				Make("Frame", {
+					Name = "Sewn",
+					BackgroundTransparency = 1,
+					ClipsDescendants = true,
+					Position = UDim2.fromOffset(-2, -4),
+					Size = function()
+						return UDim2.fromOffset(far() * wide + 2, high + 8)
+					end,
+					Children = {
+						Make("Frame", {
+							BackgroundTransparency = 1,
+							Position = UDim2.fromOffset(2, 4),
+							Children = { seam(false) },
+						}),
+					},
+				}),
+				props.Needle ~= false and Kit.Needle({
+					Visible = function()
+						return far() < 0.999
+					end,
+					Position = function()
+						local x = far() * wide
+						return UDim2.fromOffset(x - 2, high / 2 + math.sin(x * 0.075) * 1.3 - 3)
+					end,
+					Rotation = -9,
+				}) or nil,
+			},
+		})
+	)
+end
+
+--[[
+	A seam from one place to another inside its parent (points, Vector2), bent sideways by Bend points: what belongs
+	together. Sewn (Live): thread; otherwise chalk.
+]]
+function Kit.Line(props: any): any
+	local from, to, bend = props.From, props.To, props.Bend or 0
+	local low = Vector2.new(math.min(from.X, to.X), math.min(from.Y, to.Y)) - Vector2.one * math.abs(bend)
+	local size = Vector2.new(math.abs(from.X - to.X), math.abs(from.Y - to.Y))
+		+ Vector2.one * math.abs(bend) * 2
+	local way = to - from
+	local side = Vector2.new(-way.Y, way.X).Unit * bend
+	local points = {}
+	local steps = math.max(3, math.ceil(way.Magnitude / 2))
+	for i = 0, steps do
+		local u = i / steps
+		local p = from + way * u + side * (4 * u * (1 - u)) - low
+		table.insert(points, p.X)
+		table.insert(points, p.Y)
+	end
+	local art = cloth(function()
+		return string.format("line%d,%d,%d,%d,%d", way.X, way.Y, bend, from.X - low.X, from.Y - low.Y),
+			function()
+				return Shape.line(points, size.X, size.Y)
+			end
+	end, function()
+		return {
+			kind = "thread",
+			chalk = not read(props.Sewn),
+			pitch = props.Pitch or 8,
+			thread = if props.Colour then read(props.Colour) else nil,
+			tone = "page",
+		}
+	end)
+	return Make("Frame", {
+		Name = props.Name or "Line",
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(low.X, low.Y),
+		Size = UDim2.fromOffset(size.X, size.Y),
+		ZIndex = props.ZIndex,
+		Children = { art },
+	})
+end
+
+-- ─── Buttons ─────────────────────────────────────────────────────────────────────────
+
+local hands: { [any]: (boolean) -> () } = {}
+
+--[[
+	What is pressed. build(on, state) -> root TextButton, art: art is what moves. It is sewn on a little loose: it dips under
+	the finger, tilts towards the place that was touched and swings back when it is let go. It answers in the frame of the
+	touch and acts when the finger lifts.
+]]
+function Kit.Pressable(props: any, build: (any) -> (any, any)): any
+	local root, art
+	local down, hover = false, false
+	local breath, tilt = 1, 0
+	local lean, sway = 0, 0
+	local scale: any
+
+	local function off(): any
+		return read(props.Off) or false
+	end
+	local depth = Motion.spring(0, 5.5, 0.38, function(p)
+		lean = p
+		if art then
+			art.Position = UDim2.new(0.5, 0, 0.5, p * 2.5)
+			scale.Scale = (1 - p * 0.07) * breath * (if hover then 1.04 else 1)
+		end
+	end)
+	local swing = Motion.spring(0, 4, 0.16, function(degrees)
+		sway = degrees
+		if art then
+			art.Rotation = degrees + tilt
+		end
+	end)
+	local function look()
+		art.Rotation = sway + tilt
+		scale.Scale = (1 - lean * 0.07) * breath * (if hover then 1.04 else 1)
+	end
+
+	local function begin(input: any?)
+		if down then
+			return
+		end
+		down = true
+		Env.Origin = { gui = root, at = os.clock() }
+		depth:Jump(0.8)
+		depth:To(1)
+		if off() then
+			Env.sound("error")
+			return
+		end
+		if input and root.AbsoluteSize.X > 0 then
+			local side = (input.Position.X - root.AbsolutePosition.X) / root.AbsoluteSize.X * 2 - 1
+			swing:Kick(math.clamp(side, -1, 1) * 70)
+		end
+		Env.sound(props.Sound or "press", { pitch = props.Pitch })
+		Env.buzz(if props.Heavy then "medium" else "light")
+		if props.Down then
+			props.Down(root)
+		end
+	end
+	local function finish()
+		if not down then
+			return
+		end
+		down = false
+		depth:To(0)
+		depth:Kick(-5)
+		if props.Up then
+			props.Up(root)
+		end
+	end
+	local function act()
+		Env.Origin = { gui = root, at = os.clock() }
+		local why = off()
+		if why then
+			swing:Kick(150)
+			if why ~= true then
+				Kit.Tip(root, why)
+			end
+		elseif props.Do then
+			props.Do(root)
+		end
+	end
+	local function presses(input: InputObject): boolean
+		local kind = input.UserInputType
+		return kind == Enum.UserInputType.Touch
+			or kind == Enum.UserInputType.MouseButton1
+			or input.KeyCode == Enum.KeyCode.ButtonA
+			or input.KeyCode == Enum.KeyCode.Return
+	end
+
+	root, art = build({
+		InputBegan = function(input: InputObject)
+			if presses(input) then
+				begin(if input.KeyCode == Enum.KeyCode.None then input else nil)
+			end
+		end,
+		InputEnded = function(input: InputObject)
+			if presses(input) then
+				finish()
+			end
+		end,
+		MouseEnter = function()
+			hover = true
+			look()
+		end,
+		MouseLeave = function()
+			hover = false
+			look()
+			finish()
+		end,
+		Activated = act,
+	})
+	scale = Make("UIScale", { Parent = art })
+	hands[root] = function(on: boolean)
+		if on then
+			begin()
+		elseif down then
+			finish()
+			act()
+		end
+	end
+	Live.Cleanup(function()
+		hands[root] = nil
+		if down and props.Up then
+			props.Up(root)
+		end
+	end)
+	-- something new behind it: it swings once on its threads, no red dot
+	if props.New ~= nil then
+		Live.Effect(function()
+			if read(props.New) and Env.moving() then
+				swing:Kick(200)
+			end
+		end)
+	end
+	-- "press me next": it breathes on the beat
+	if props.Wants ~= nil then
+		Live.Effect(function()
+			if read(props.Wants) == true and not off() and Env.moving() then
+				Motion.run(function()
+					local beat = Env.beat()
+					breath = 1 + 0.07 * math.max(0, math.sin(beat * math.pi))
+					tilt = 2.4 * math.sin(beat * math.pi / 2)
+					look()
+					return true
+				end)
+				Live.Cleanup(function()
+					breath, tilt = 1, 0
+					look()
+				end)
+			end
+		end)
+	end
+	return root
+end
+
+function Kit.Press(gui: any, down: boolean)
+	local hand = hands[gui]
+	if hand then
+		hand(down)
+	end
+end
+
+-- Which button a pad or the keys stand on: a loop of thread around it, not Roblox's blue frame.
+local function chosen(): any
+	return Env.ClothRing
+end
+
+function Kit.Button(props: any): any
+	local long = props.Text ~= nil
+	local high = props.Size or (if long then 46 else 56)
+	assert(
+		type(high) == "number",
+		"Kit.Button: Size is one number, the height; Width is for buttons with words"
+	)
+	local tone = function(): string
+		return if read(props.Off) then "no" else read(props.Tone) or (if long then "main" else "soft")
+	end
+	local tall = math.floor(high * 0.31)
+	local lead = if long and (props.Icon or props.Form) then high * 0.72 else 0
+	local wide = if long then props.Width or 160 else high
+	local target = math.max(TOUCH, high)
+	return Kit.Pressable(props, function(on)
+		local art = Make("Frame", {
+			Name = "Art",
+			BackgroundColor3 = function()
+				return Kit.Stuff()[tone()].base
+			end,
+			AnchorPoint = CENTRE,
+			Position = MIDDLE,
+			Size = UDim2.fromOffset(wide, high),
+			Children = { Make("UICorner", { CornerRadius = UDim.new(0.5, 0) }) },
+		})
+		local skin = cloth(function()
+			return (if long then "toggle" else "disc") .. wide .. "," .. high,
+				function()
+					return if long then Shape.toggle(wide, high) else Shape.disc(high)
+				end
+		end, function()
+			return { tone = tone(), kind = "button" }
+		end, { Name = "Cloth", ZIndex = 0 })
+		local function bare()
+			art.BackgroundTransparency = if skin.Visible then 1 else 0
+		end
+		skin:GetPropertyChangedSignal("Visible"):Connect(bare)
+		bare()
+		local inside = {}
+		if props.Icon then
+			table.insert(
+				inside,
+				Kit.Icon(props.Icon, {
+					Size = if long then high * 0.62 else high * 0.66,
+					On = tone,
+					AnchorPoint = CENTRE,
+					Position = if long then UDim2.new(0, 14 + lead * 0.5, 0.5, 0) else MIDDLE,
+					ZIndex = 2,
+				})
+			)
+		end
+		if long then
+			table.insert(
+				inside,
+				Kit.Letters({
+					Text = props.Text,
+					Raw = props.Raw,
+					Tall = tall,
+					On = tone,
+					Most = wide - 36 - lead,
+					AnchorPoint = CENTRE,
+					Position = UDim2.new(0.5, lead * 0.5, 0.5, 0),
+					ZIndex = 2,
+				})
+			)
+		end
+		Make.adopt(art, { skin, inside, props.Children })
+		local root = Make(
+			"TextButton",
+			place(props, {
+				Name = props.Name or "Button",
+				Size = UDim2.fromOffset(math.max(wide, target), target),
+				Text = "",
+				SelectionImageObject = chosen(),
+				On = on,
+				Children = { art },
+			})
+		)
+		return root, art
+	end)
+end
+
+-- ─── A few words at a thing of the screen ────────────────────────────────────────────
+
+local endTip: (() -> ())? = nil
+
+function Kit.Tip(gui: any, text: any)
+	if endTip then
+		endTip()
+	end
+	local layer = Kit.Layer or Env.Layer.Top
+	local scale = layer:FindFirstChildWhichIsA("UIScale")
+	local s = if scale then scale.Scale else 1
+	local at = (gui.AbsolutePosition - layer.AbsolutePosition + Vector2.new(gui.AbsoluteSize.X / 2, 0)) / s
+	local whole = layer.AbsoluteSize / s
+	local destroy
+	destroy = Make.mount(layer, function()
+		local label = Kit.Label({
+			Name = "Tip",
+			Text = text,
+			Most = whole.X - 40,
+			ZIndex = 40,
+			AnchorPoint = Vector2.new(0.5, 1),
+		})
+		local half = label.Size.X.Offset / 2 + 8
+		local x = math.clamp(at.X, half, math.max(half, whole.X - half))
+		local y = if at.Y < 60 then at.Y + gui.AbsoluteSize.Y / s + 44 else at.Y - 6
+		local spring = Motion.spring(0, 3.4, 0.5, function(p)
+			label.Position = UDim2.fromOffset(x, y + (1 - p) * 14)
+			label.Rotation = (1 - p) * -7
+		end)
+		spring:To(1)
+		return label
+	end)
+	local function stop()
+		if endTip == stop then
+			endTip = nil
+		end
+		destroy()
+	end
+	endTip = stop
+	Motion.after(2, function()
+		if endTip == stop then
+			stop()
+		end
+	end)
+end
+
+-- ─── Pictures and pages ──────────────────────────────────────────────────────────────
+
+--[[
+	An embroidery hoop with a living critter in it. Costs a body in a ViewportFrame: a few on a page, never a grid of them
+	(there Kit.Outline). Still = true: the felt piece instead of the critter, in the same hoop.
+]]
+function Kit.Picture(props: any): any
+	local size = props.Size or 96
+	local ring = size * 0.075
+	local hoop = painted(function()
+		local stuff = Kit.Stuff()
+		return {
+			key = "hoop" .. size .. stuff.id,
+			air = AIR,
+			paint = function(density: number, pause: any)
+				return Painter.hoop(size, { stuff = stuff }, density, pause)
+			end,
+		}
+	end, { Name = "Hoop", ZIndex = 0 })
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Picture",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(size, size),
+			Children = {
+				hoop,
+				function()
+					local line, form = read(props.Line), read(props.Form) or 1
+					if not line then
+						return nil
+					end
+					local inner = size - ring * 2.6
+					local critter
+					if props.Still or not ctx.Critters then
+						critter = Kit.Outline({
+							Line = line,
+							Form = form,
+							Size = rounds(inner * 0.8),
+							State = props.State,
+							AnchorPoint = CENTRE,
+							Position = MIDDLE,
+						})
+					else
+						critter = ctx.Critters.Portrait(line, form, {
+							coat = props.Coat,
+							stuff = props.Stuff,
+							rank = props.Rank,
+							outfit = props.Outfit,
+							act = props.Act,
+							turn = props.Turn,
+							zoom = props.Zoom,
+						})
+						critter.AnchorPoint = CENTRE
+						critter.Position = MIDDLE
+						critter.Size = UDim2.fromOffset(inner, inner)
+						Live.Cleanup(function()
+							critter:Destroy()
+						end)
+					end
+					critter.ZIndex = 2
+					return critter
+				end,
+			},
+		})
+	)
+end
+
+--[[
+	A page of the cloth book. Its title is sewn at the top; a ribbon hangs out at the upper right corner: a tap on it, B or
+	Escape closes the page, on every page of the game at the same place. Children lie below the title, inside the seam.
+]]
+function Kit.Page(props: any): any
+	local wide, high = props.Width or 480, props.Height or 270
+	local head = if props.Title then 48 else 18
+	return Kit.Patch(place(props, {
+		Name = props.Name or "Page",
+		Size = UDim2.fromOffset(wide, high),
+		Round = 20,
+		Seed = props.Seed or 3,
+		Active = true,
+		Children = {
+			props.Title and Kit.Letters({
+				Name = "Title",
+				Text = props.Title,
+				Raw = props.Raw,
+				Tall = 20,
+				Most = wide - 130,
+				Colour = function()
+					local stuff = Kit.Stuff()
+					return stuff.page.text:Lerp(stuff.main.base, if stuff.edge == "ink" then 0 else 0.35)
+				end,
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.fromOffset(24, 30),
+			}) or nil,
+			Make("Frame", {
+				Name = "Inside",
+				BackgroundTransparency = 1,
+				Position = UDim2.fromOffset(20, head),
+				Size = UDim2.fromOffset(wide - 40, high - head - 18),
+				Children = props.Children,
+			}),
+			props.Close and Kit.Ribbon({
+				Do = props.Close,
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(1, -42, 0, -8),
+				ZIndex = 9,
+			}) or nil,
+		},
+	}))
+end
+
+function Kit.Ribbon(props: any): any
+	return Kit.Pressable(props, function(on)
+		local art = Make("Frame", {
+			Name = "Art",
+			BackgroundTransparency = 1,
+			AnchorPoint = CENTRE,
+			Position = MIDDLE,
+			Size = UDim2.fromOffset(30, 58),
+			Children = {
+				painted(function()
+					local stuff = Kit.Stuff()
+					return {
+						key = "ribbon" .. stuff.id,
+						air = AIR,
+						paint = function(density: number, pause: any)
+							return Painter.paint(Shape.ribbon(30, 58), {
+								stuff = stuff,
+								tone = "main",
+								kind = "tag",
+								inset = 3.4,
+							}, density, pause)
+						end,
+					}
+				end, { Name = "Cloth" }),
+				Kit.Icon("cross", {
+					Size = 20,
+					On = "main",
+					AnchorPoint = CENTRE,
+					Position = UDim2.new(0.5, 0, 0.5, 3),
+					ZIndex = 2,
+				}),
+			},
+		})
+		return Make(
+			"TextButton",
+			place(props, {
+				Name = props.Name or "Close",
+				Size = UDim2.fromOffset(TOUCH + 4, 66),
+				SelectionImageObject = chosen(),
+				On = on,
+				Children = { art },
+			})
+		),
+			art
+	end)
+end
+
+-- The quilt of all lands, small: nine scraps in one piece. colours[row * 3 + column + 1]
+function Kit.Quilt(props: any): any
+	local size = props.Size or 52
+	local colours = props.Colours
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Quilt",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(size, size),
+			Children = {
+				cloth(function()
+					return "quilt" .. size, function()
+						return Shape.rect(size, size, 9, 4)
+					end
+				end, function()
+					local cells = table.create(144, 0)
+					for i = 0, 143 do
+						cells[i + 1] = i // 12 // 4 * 3 + i % 12 // 4 + 1
+					end
+					return {
+						kind = "cut",
+						tone = "page",
+						inset = 3,
+						lift = 0.9,
+						picture = { side = 12, cells = cells, colours = colours },
+					}
+				end, { Name = "Cloth", ZIndex = 0 }),
+				props.Children,
+			},
+		})
+	)
+end
+
+-- ─── The ladder ──────────────────────────────────────────────────────────────────────
+
+local ladder: any = nil
+
+function Kit.Ladder(props: any): any
+	ladder = ladder
+		or (require(script.Ladder) :: any)(Kit, Live, Make, Env, require(ReplicatedStorage.Content.Big))
+	return ladder.build(props)
+end
+
+function Kit.Team(props: any): any
+	local Big = require(ReplicatedStorage.Content.Big)
+	return (require(script.Team) :: any).build(Kit, { Live = Live, Make = Make, Env = Env, Big = Big }, props)
+end
+
+-- ─── Start ───────────────────────────────────────────────────────────────────────────
+
+function Kit.Attach(context: any)
+	ctx = context
+	LINES = ReplicatedStorage.Systems.Hud:FindFirstChild("Outlines")
+	ctx:OnStep(Loom.step, { name = "Hud.Loom" })
+	-- The thread around what the pad stands on: one for all, Roblox moves it.
+	Env.ClothRing = Make("Frame", {
+		Name = "Chosen",
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 10, 1, 10),
+		Position = UDim2.fromOffset(-5, -5),
+		Children = {
+			Make("UICorner", { CornerRadius = UDim.new(0.5, 0) }),
+			Make("UIStroke", {
+				Color = Color3.fromRGB(255, 214, 92),
+				Thickness = 3.5,
+			}),
+		},
+	})
+end
+
+-- scale = points to pixels of the layer the kit lies on; small screens have more real pixels than they say
+function Kit.Fit(screen: Vector2, scale: number)
+	local want = if screen.X < 1000 then math.max(2, scale * 1.6) else scale * 1.1
+	Kit.Density(math.clamp(math.ceil(want * 4) / 4, 1, 2.5))
+end
+
+return Kit

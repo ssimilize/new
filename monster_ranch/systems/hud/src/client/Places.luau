@@ -1,0 +1,50 @@
+--[[
+	Places: where things stand on the glass. One table: whoever wants a control on the screen has its place here.
+	Nearly nothing is there: the thumb has the ladder, the upper left corner the team, the rest is world.
+
+	  at      the corner or edge of the screen (0 to 1)       off   points from there, inward
+	  hides   which way it slides when it steps aside         stays for these reasons it does not step aside
+	  thumb   it changes sides for left-handed players
+	  A place that is not built in this table: Hud:Put says so and does nothing.
+]]
+
+local Places = {
+	ladder = {
+		at = Vector2.new(1, 1),
+		off = Vector2.zero,
+		hides = Vector2.new(240, 60),
+		thumb = true,
+		stays = { fight = true },
+	},
+	power = {
+		at = Vector2.new(1, 1),
+		off = Vector2.new(14, 0),
+		over = true,
+		hides = Vector2.new(120, 0),
+		thumb = true,
+		stays = { fight = true },
+	},
+	lights = {
+		at = Vector2.new(1, 1),
+		off = Vector2.new(96, 0),
+		over = true,
+		hides = Vector2.new(120, 0),
+		thumb = true,
+	},
+	team = { at = Vector2.new(0, 0), off = Vector2.zero, bar = true, hides = Vector2.new(0, -120) },
+	map = { at = Vector2.new(1, 0), off = Vector2.new(12, 10), hides = Vector2.new(0, -120) },
+	ring = {
+		at = Vector2.new(0.5, 1),
+		off = Vector2.new(0, 10),
+		hides = Vector2.new(0, 160),
+		stays = { fight = true, film = true },
+	},
+	toast = {
+		at = Vector2.new(0.5, 0),
+		off = Vector2.new(0, 12),
+		hides = Vector2.new(0, -140),
+		stays = { fight = true },
+	},
+}
+
+return Places

@@ -1,0 +1,405 @@
+--[[
+	World: what the hud hangs on places of the world: the one prompt and the three pins. Both are found on the glass
+	every frame while there is one, and cost nothing otherwise.
+
+	  The prompt is a button on a thread that ends at the thing itself. Among all offers in reach the one with the highest
+	  order wins, then the nearest; the one that is there gives way only to one that is clearly nearer.
+	  A mark is a scrap of cloth with a picture, pinned to its place. Out of sight it waits at the edge of the screen and
+	  its needle shows the way.
+]]
+
+return function(ctx: any, Kit: any, tools: any): any
+	local Live, Make, Motion, Env = tools.Live, tools.Make, tools.Motion, tools.Env
+	local World = { Prompted = Live.Value(nil :: string?), Reach = 14 }
+
+	local offers: { [string]: any } = {}
+	local marks: { [string]: any } = {}
+	local quiet = tools.quiet -- () -> boolean
+	local V2 = Vector2.new
+
+	local function ground(one: any): Vector3
+		local x, z = one.x, one.z
+		local y = one.y
+		if type(one.at) == "function" then
+			local at = one.at()
+			if at then
+				return at
+			end
+		end
+		if not y then
+			local Land = ctx:Get("Land")
+			local ok, height = pcall(function()
+				return Land and Land.Height and Land:Height(x, z)
+			end)
+			y = if ok and type(height) == "number" then height else 0
+		end
+		return Vector3.new(x, y, z)
+	end
+
+	local function me(): Vector3?
+		local Mount = ctx:Get("Mount")
+		if Mount and Mount.Place and Mount:Lead() then
+			return Mount:Place().Position
+		end
+		local body = ctx.Player.Character
+		local root = body and body:FindFirstChild("HumanoidRootPart")
+		return root and root.Position
+	end
+
+	World.Me = me
+
+	-- A place of the world on the layer: points, and whether it lies before the camera.
+	local function onGlass(at: Vector3): (Vector2, boolean)
+		local camera = workspace.CurrentCamera
+		if not camera then
+			return Vector2.zero, false
+		end
+		local p = camera:WorldToScreenPoint(at)
+		local layer = tools.layer()
+		return (V2(p.X, p.Y) - layer.AbsolutePosition) / tools.scale(), p.Z > 0
+	end
+
+	-- ─── The prompt ──────────────────────────────────────────────────────────────────
+
+	local shown: any = nil -- { id, frame, button, destroy, spring }
+
+	local function away(point: Vector3, one: any): number
+		local dx, dz = point.X - one.x, point.Z - one.z
+		return math.sqrt(dx * dx + dz * dz)
+	end
+
+	local function best(): string?
+		local here = me()
+		if not here or quiet() then
+			return nil
+		end
+		local found, order, near = nil, -math.huge, math.huge
+		for id, one in offers do
+			local place = if type(one.at) == "function" then one.at() else nil
+			if place then
+				one.x, one.z = place.X, place.Z
+			end
+			local far = away(here, one)
+			local own = one.order or 0
+			local reach = (one.reach or World.Reach) * (if shown and shown.id == id then 1.1 else 1)
+			if far <= reach then
+				local felt = if shown and shown.id == id then far * 0.8 else far
+				if own > order or own == order and (felt < near or felt == near and id < (found :: any)) then
+					found, order, near = id, own, felt
+				end
+			end
+		end
+		return found
+	end
+
+	local LONG = 24 -- the thread below the button
+
+	local function build(id: string, one: any): any
+		local made: any = { id = id }
+		made.destroy = Make.mount(tools.layer(), function()
+			made.button = Kit.Button({
+				Name = "Offer",
+				Icon = one.icon,
+				Tone = "main",
+				Size = 54,
+				Wants = true,
+				New = one.new,
+				Do = function()
+					local now = offers[id]
+					if now and now.fn then
+						now.fn()
+					end
+				end,
+				AnchorPoint = V2(0.5, 1),
+				Position = UDim2.new(0.5, 0, 1, -LONG),
+				ZIndex = 2,
+			})
+			made.frame = Make("Frame", {
+				Name = "Prompt",
+				BackgroundTransparency = 1,
+				AnchorPoint = V2(0.5, 1),
+				Size = UDim2.fromOffset(60, 54 + LONG),
+				ZIndex = 3,
+				Children = {
+					Kit.Line({
+						From = V2(30, 54 - 4),
+						To = V2(30, 54 + LONG),
+						Bend = 3,
+						Sewn = true,
+						Pitch = 6,
+						ZIndex = 1,
+					}),
+					made.button,
+					function()
+						if not tools.keys() then
+							return nil
+						end
+						return Kit.Label({
+							Name = "Key",
+							Text = if Env.Pad() and tools.pad() then "Y" else "E",
+							Raw = true,
+							Tall = 9,
+							AnchorPoint = V2(0.5, 0.5),
+							Position = UDim2.fromOffset(56, 44),
+							ZIndex = 4,
+						})
+					end,
+				},
+			})
+			made.scale = Make("UIScale", { Parent = made.frame })
+			made.spring = Motion.spring(0.3, 3.6, 0.45, function(p)
+				made.scale.Scale = math.max(0.01, p)
+			end)
+			made.spring:To(1)
+			return made.frame
+		end)
+		return made
+	end
+
+	local function choose()
+		local id = best()
+		if (shown and shown.id) ~= id then
+			if shown then
+				shown.destroy()
+				shown = nil
+			end
+			if id then
+				shown = build(id, offers[id])
+				Env.sound("tick")
+			end
+			World.Prompted(id)
+			ctx.Cue:Publish("Prompted", id)
+			World.follow()
+		end
+	end
+
+	function World.Offer(id: string, offer: any): () -> ()
+		assert(offer.icon and (offer.at or (offer.x and offer.z)), "Hud:Offer needs an icon and a place")
+		offers[id] = offer
+		if shown and shown.id == id then -- the same place offers something else now
+			shown.destroy()
+			shown = nil
+		end
+		return function()
+			if offers[id] == offer then
+				offers[id] = nil
+				if shown and shown.id == id then
+					choose()
+				end
+			end
+		end
+	end
+
+	-- The key of the prompt: E, or Y on a pad.
+	function World.Press(down: boolean): boolean
+		if not shown then
+			return false
+		end
+		Kit.Press(shown.button, down)
+		return true
+	end
+
+	-- ─── The pins ────────────────────────────────────────────────────────────────────
+
+	local pinned: { [string]: any } = {}
+	local PIN = 62 -- it goes through the cloth: its head stands out above, its point below
+
+	local function pin(id: string, one: any): any
+		local made: any = { id = id, one = one }
+		made.destroy = Make.mount(tools.layer(), function()
+			local size = 34
+			made.away = Live.Value(false)
+			made.turn = Live.Value(0)
+			made.frame = Make("Frame", {
+				Name = "Mark_" .. id,
+				BackgroundTransparency = 1,
+				AnchorPoint = V2(0.5, 1),
+				Size = UDim2.fromOffset(size, size + 28),
+				ZIndex = 1,
+				Children = {
+					Kit.Patch({
+						Tone = "page",
+						Sewn = false, -- too small for a seam and a picture
+						Round = 7,
+						Seed = #id + 2,
+						Size = UDim2.fromOffset(size, size),
+						Position = UDim2.fromOffset(0, 12),
+						Rotation = -5,
+						ZIndex = 1,
+						Children = {
+							Kit.Icon(one.icon, {
+								On = "page",
+								Size = 27,
+								AnchorPoint = V2(0.5, 0.5),
+								Position = UDim2.fromScale(0.5, 0.54),
+								ZIndex = 2,
+							}),
+						},
+					}),
+					Kit.Pin({
+						Size = PIN,
+						Colour = one.colour,
+						AnchorPoint = V2(0.5, 1),
+						Position = UDim2.fromScale(0.5, 1),
+						Visible = function()
+							return not made.away()
+						end,
+						ZIndex = 0,
+					}),
+					Make("Frame", {
+						Name = "Way",
+						BackgroundTransparency = 1,
+						AnchorPoint = V2(0.5, 0.5),
+						Position = UDim2.fromOffset(size / 2, 12 + size / 2),
+						Size = UDim2.fromOffset(size * 2 + 22, 6),
+						Rotation = made.turn,
+						ZIndex = 0,
+						Visible = made.away,
+						Children = {
+							Kit.Needle({
+								Size = 26,
+								AnchorPoint = V2(1, 0.5),
+								Position = UDim2.fromScale(1, 0.5),
+							}),
+						},
+					}),
+				},
+			})
+			local scale = Make("UIScale", { Parent = made.frame })
+			Motion.spring(1.9, 3.4, 0.5, function(p)
+				scale.Scale = math.max(0.01, p)
+			end):To(1)
+			return made.frame
+		end)
+		return made
+	end
+
+	-- The three that count: highest order, then the newest.
+	local function sort()
+		local list = {}
+		local now = ctx:Now()
+		for id, one in marks do
+			if one.till and one.till <= now then
+				marks[id] = nil
+			else
+				table.insert(list, { id = id, order = one.order or 0, born = one.born })
+			end
+		end
+		table.sort(list, function(a, b)
+			return if a.order ~= b.order then a.order > b.order else a.born > b.born
+		end)
+		local keep = {}
+		for i = 1, if quiet() then 0 else math.min(3, #list) do
+			keep[list[i].id] = true
+		end
+		for id, made in pinned do
+			if not keep[id] or made.one ~= marks[id] then
+				made.destroy()
+				pinned[id] = nil
+			end
+		end
+		for id in keep do
+			if not pinned[id] then
+				pinned[id] = pin(id, marks[id])
+			end
+		end
+		World.follow()
+	end
+	local born = 0
+
+	function World.Mark(id: string, mark: any): () -> ()
+		assert(mark.icon and (mark.at or (mark.x and mark.z)), "Hud:Mark needs an icon and a place")
+		born += 1
+		mark.born = born
+		marks[id] = mark
+		sort()
+		return function()
+			if marks[id] == mark then
+				marks[id] = nil
+				sort()
+			end
+		end
+	end
+
+	function World.Shown(): { any }
+		local list = {}
+		for _, made in pinned do
+			table.insert(list, made.one)
+		end
+		return list
+	end
+
+	-- ─── Every frame, while there is something to follow ─────────────────────────────
+
+	local following = false
+
+	local function frame(): boolean
+		local size = tools.size()
+		if shown then
+			local one = offers[shown.id]
+			if one then
+				local at = ground(one)
+				local p, before = onGlass(at + Vector3.new(0, one.up or 3, 0))
+				-- never out of sight, never below the thumb
+				local x = math.clamp(p.X, 40, size.X - 40)
+				local y = math.clamp(p.Y, 92, size.Y - 14)
+				local box = tools.thumb()
+				if box and x > box.Min.X - 34 and x < box.Max.X + 34 and y > box.Min.Y then
+					x = if box.Min.X > size.X / 2 then box.Min.X - 34 else box.Max.X + 34
+				end
+				shown.frame.Visible = before
+				shown.frame.Position = UDim2.fromOffset(x, y)
+			end
+		end
+		for _, made in pinned do
+			local at = ground(made.one)
+			local p, before = onGlass(at + Vector3.new(0, made.one.up or 5, 0))
+			local inside = before and p.X > 24 and p.X < size.X - 24 and p.Y > 60 and p.Y < size.Y - 12
+			local x, y = p.X, p.Y
+			if not inside then
+				-- on a bow around the middle, in the direction one has to turn
+				local middle = size / 2
+				local way = p - middle
+				if not before then
+					way = -way
+					way = V2(way.X, math.abs(way.Y) + size.Y * 0.2)
+				end
+				if way.Magnitude < 1 then
+					way = V2(0, 1)
+				end
+				local room = V2(size.X / 2 - 52, size.Y / 2 - 52)
+				local fit = 1 / math.max(math.abs(way.X) / room.X, math.abs(way.Y) / room.Y)
+				local edge = middle + way * fit
+				x, y = edge.X, edge.Y + 25
+				local box = tools.thumb()
+				if box and x > box.Min.X - 30 and x < box.Max.X + 30 and y > box.Min.Y - 6 then
+					y = box.Min.Y - 6
+				end
+				made.turn(math.floor(math.deg(math.atan2(way.Y, way.X)) + 0.5))
+			end
+			made.away(not inside)
+			made.frame.Position = UDim2.fromOffset(x, y)
+		end
+		following = shown ~= nil or next(pinned) ~= nil
+		return following
+	end
+
+	function World.follow()
+		if (shown or next(pinned)) and not following then
+			following = true
+			tools.free(function()
+				Motion.run(frame)
+			end)
+		end
+		if shown or next(pinned) then
+			frame()
+		end
+	end
+
+	function World.step()
+		choose()
+		sort()
+	end
+
+	return World
+end

@@ -1,0 +1,256 @@
+-- The edge of the screen: what stands there, what gives way, and that the cloth is really painted.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+
+	local function boot()
+		local h = t.TestKernel.new({ systems = {} })
+		local p = h:Join()
+		local c = t.ClientHarness.new(h, p, { clients = { "hud" } })
+		c:Advance(1)
+		local Hud = c.kernel:Get("Hud")
+		return c, Hud, Hud.Kit
+	end
+
+	local function find(root, name)
+		return root:FindFirstChild(name, true)
+	end
+
+	local function layerOf(c)
+		return c.playerGui.Hud.Layer
+	end
+
+	describe("Hud", function()
+		it("puts a control into its place, takes it away, and knows no other places", function()
+			local c, Hud = boot()
+			local made = 0
+			local remove = Hud:Put("ladder", function(info)
+				made += 1
+				expect(info.mirror).toBe(false)
+				return Hud.Kit.Ladder({ Line = "cometkit", Size = 1, Free = 2, Centre = info.centre })
+			end)
+			c:Advance(1)
+			local root = Hud:Find("ladder")
+			expect(root.AnchorPoint.X).toBe(1)
+			expect(root.Visible).toBe(true)
+			for size = 0, 3 do
+				local button = find(root, "Size" .. size)
+				expect(button.Size.X.Offset >= 44 and button.Size.Y.Offset >= 44).toBe(true)
+			end
+			remove()
+			expect(Hud:Find("ladder")).toBeNil()
+			expect(root.Parent).toBeNil()
+			expect(made).toBe(1)
+			expect(pcall(function()
+				Hud:Put("shop", function() end)
+			end)).toBe(false)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("changes sides for the left hand", function()
+			local c, Hud = boot()
+			local mirror
+			Hud:Put("ladder", function(info)
+				mirror = info.mirror
+				return Hud.Kit.Ladder({ Line = "cometkit", Size = 1, Free = 0, Mirror = info.mirror })
+			end)
+			c:Advance(1)
+			c.kernel.Prefs.LeftHanded(true)
+			c:Advance(1)
+			expect(mirror).toBe(true)
+			expect(Hud:Find("ladder").AnchorPoint.X).toBe(0)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("steps aside for a film, but keeps the ladder in a fight", function()
+			local c, Hud = boot()
+			local Kit = Hud.Kit
+			Hud:Put("ladder", function()
+				return Kit.Ladder({ Line = "cometkit", Size = 1, Free = 0 })
+			end)
+			Hud:Put("map", function()
+				return Kit.Button({ Icon = "feather" })
+			end)
+			c:Advance(1)
+			Hud:Quiet("fight", true)
+			c:Advance(2)
+			expect(Hud:Find("ladder").Visible).toBe(true)
+			expect(Hud:Find("map").Visible).toBe(false)
+			Hud:Quiet("film", true)
+			c:Advance(2)
+			expect(Hud:Find("ladder").Visible).toBe(false)
+			Hud:Quiet("fight", false)
+			Hud:Quiet("film", false)
+			c:Advance(2)
+			expect(Hud:Find("map").Visible).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("shows one prompt: the highest order, then the nearest; a key presses it", function()
+			local c, Hud = boot()
+			local said = {}
+			local root = c.character.HumanoidRootPart
+			local at = root.Position
+			local function offer(id, x, order)
+				return Hud:Offer(id, {
+					icon = "egg",
+					x = at.X + x,
+					z = at.Z,
+					reach = 20,
+					order = order,
+					fn = function()
+						table.insert(said, id)
+					end,
+				})
+			end
+			offer("far", 9)
+			local near = offer("near", 4)
+			offer("away", 60, 9)
+			c:Advance(0.5)
+			local layer = layerOf(c)
+			expect(find(layer, "Prompt") ~= nil).toBe(true)
+			c:Press("E")
+			c:Advance(0.3)
+			expect(said).toEqual({ "near" })
+			local loud = offer("loud", 12, 3)
+			c:Advance(0.5)
+			c:Press("E")
+			c:Advance(0.3)
+			expect(said).toEqual({ "near", "loud" })
+			loud()
+			near()
+			c:Advance(0.5)
+			c:Press("E")
+			c:Advance(0.3)
+			expect(said).toEqual({ "near", "loud", "far" })
+			Hud:Quiet("film", true)
+			c:Advance(0.5)
+			expect(find(layer, "Prompt")).toBeNil()
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("pins three marks at most, the important ones first, and forgets old ones", function()
+			local c, Hud = boot()
+			local layer = layerOf(c)
+			local function pinned()
+				local list = {}
+				for _, child in layer:GetChildren() do
+					local id = string.match(child.Name, "^Mark_(.+)$")
+					if id then
+						table.insert(list, id)
+					end
+				end
+				table.sort(list)
+				return list
+			end
+			for index, id in { "a", "b", "c", "d" } do
+				Hud:Mark(id, { icon = "star", x = index * 50, z = 0 })
+			end
+			expect(pinned()).toEqual({ "b", "c", "d" })
+			Hud:Mark("e", { icon = "heart", x = 0, z = 0, order = 5, till = c.kernel:Now() + 3 })
+			expect(pinned()).toEqual({ "c", "d", "e" })
+			c:Advance(5)
+			expect(pinned()).toEqual({ "b", "c", "d" })
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("says a thing once, one after the other", function()
+			local c, Hud = boot()
+			Hud:Toast({ Text = "3 / 8", Raw = true })
+			Hud:Toast({ Text = "3 / 8", Raw = true })
+			Hud:Toast({ Text = "4 / 8", Raw = true })
+			c:Advance(1)
+			expect(find(layerOf(c), "Letters").Text).toBe("3 / 8")
+			c:Advance(3)
+			expect(find(layerOf(c), "Letters").Text).toBe("4 / 8")
+			c:Advance(4)
+			expect(find(layerOf(c), "Toast")).toBeNil()
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("counts what the ladder can do from the free lights", function()
+			local c, Hud, Kit = boot()
+			local Live = c:require(c.world.game:GetService("ReplicatedStorage").Packages.Live) -- the client's own copy
+			local size, free = Live.Value(1), Live.Value(0)
+			local taps = {}
+			Hud:Put("ladder", function(info)
+				return Kit.Ladder({
+					Line = "cometkit",
+					Size = size,
+					Free = free,
+					Cap = 2,
+					Centre = info.centre,
+					Tap = function(to)
+						table.insert(taps, to)
+						size(to)
+					end,
+				})
+			end)
+			c:Advance(1)
+			local function tap(to)
+				c:Click(find(Hud:Find("ladder"), "Size" .. to))
+				c:Advance(0.3)
+			end
+			tap(2) -- a house costs three lights, she has one
+			expect(taps).toEqual({})
+			free(2)
+			c:Advance(0.2)
+			tap(2)
+			free(0)
+			tap(3) -- she has never been a hill
+			tap(0)
+			expect(taps).toEqual({ 2, 0 })
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+
+	describe("Kit", function()
+		it("paints once for all who want the same, and lets go of what nobody holds", function()
+			local c, Hud, Kit = boot()
+			local UI = c.kernel.Core.UI
+			local Loom = Kit.Loom
+			Loom.Share = 5
+			local before = Loom.bytes()
+			local stop = UI.Mount(layerOf(c), function()
+				return { Kit.Button({ Icon = "egg" }), Kit.Button({ Icon = "egg" }) }
+			end)
+			c:Advance(0.5)
+			expect(Loom.waiting()).toBe(0)
+			local one = Loom.bytes()
+			expect(one > before).toBe(true)
+			local stopMore = UI.Mount(layerOf(c), function()
+				return Kit.Button({ Icon = "egg" })
+			end)
+			c:Advance(0.5)
+			expect(Loom.bytes()).toBe(one)
+			stop()
+			stopMore()
+			Loom.Room = 0
+			UI.Mount(layerOf(c), function()
+				return Kit.Bead({ Size = 21 })
+			end)
+			c:Advance(0.5)
+			expect(Loom.bytes() < one).toBe(true)
+			local _ = Hud
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("reads its words in three languages and finds them as text", function()
+			local c, Hud, Kit = boot()
+			local label
+			Hud:Put("map", function()
+				label = Kit.Label({ Text = "Later" })
+				return label
+			end)
+			c:Advance(0.5)
+			local words = find(label, "Letters")
+			expect(words.Text).toBe("Later")
+			c.kernel.Prefs.Language("es")
+			c:Advance(0.5)
+			expect(words.Text).toBe("Luego")
+			expect(Kit.Alphabet.has("¿Mañana? ÇÃÕ ÁÉÍÓÚ ÂÊÔ ÀÜ 0123456789 + - / : ! ,.")).toBe(
+				true
+			)
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+end
