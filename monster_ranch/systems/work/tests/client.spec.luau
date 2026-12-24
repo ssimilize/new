@@ -335,7 +335,13 @@ return function(t)
 				expect(c:Problems()).toEqual({})
 				expect(save.line.flower).toBeNil()
 				expect(h.kernel.State:GlobalRoot("Work").out["u" .. p.UserId].id).toBe("flower")
-				expect(Work:Uses().worn["u" .. p.UserId].id).toBe("flower")
+				c.world.workspace.CurrentCamera.CFrame = CFrame.new(at.X, 8, at.Z + 24)
+				c:Advance(0.3, FRAME)
+				local worn = Work:Uses().worn["u" .. p.UserId]
+				expect({ c.kernel.World.Kit:Has("toon/made_flower"), worn and worn.id }).toEqual({
+					true,
+					"flower",
+				})
 				c.character.PrimaryPart.CFrame = CFrame.new(at.X, 3, at.Z + 190)
 				c:Advance(0.7, FRAME)
 				expect(state.offers["work.use"] ~= nil).toBe(true)
@@ -376,7 +382,13 @@ return function(t)
 			local one = yard.extras.folk.all.g1
 			expect(one ~= nil and one.present ~= nil).toBe(true)
 			-- The friend who is not in the team lives here, and was glad to see her.
-			expect(yard.extras.folk.all.m2.met).toBe(true)
+			for _ = 1, 20 do
+				if yard.extras.folk.all.m2 and yard.extras.folk.all.m2.met then
+					break
+				end
+				c:Advance(1, FRAME)
+			end
+			expect({ yard.extras.folk.all.m2 ~= nil, yard.extras.folk.all.m2.met }).toEqual({ true, true })
 			expect(yard.extras.folk.all.m1).toBeNil()
 			local before = Bag:Count(p, "star", "all")
 			c.world:Run(state.offers["home.visitor"].fn)

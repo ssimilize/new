@@ -20,7 +20,7 @@
 	],
 	"events": [
 		"Topics Shown, Fetched",
-		"Actions Build, Show, Rest, Fetch"
+		"Actions Build, Show, Rest, Fetch, Tonight, Use, Woken"
 	],
 	"extension_points": [
 		"content/Powers.luau, column work",

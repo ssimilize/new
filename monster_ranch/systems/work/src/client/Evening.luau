@@ -32,6 +32,7 @@ function Evening.new(ctx: any, yard: any, crew: any, thoughts: any): any
 		On = false,
 		look = 0,
 		wish = {}, -- [place] = the size just asked for
+		sent = {}, -- [place] = { size, at }: granted, not seen in the rows yet
 	}, Evening)
 end
 
@@ -94,7 +95,11 @@ end
 -- As the player sees it at once; the server says it a moment later.
 function Evening:Size(place: string): number
 	local row = self.crew.rows[place]
-	return self.wish[place] or row and row.size or 0
+	local sent = self.sent[place] -- the server has said yes, its rows are on their way
+	if sent and (os.clock() - sent.at > 1.5 or row and row.size == sent.size) then
+		self.sent[place], sent = nil, nil
+	end
+	return self.wish[place] or sent and sent.size or row and row.size or 0
 end
 
 function Evening:Open()
@@ -247,7 +252,9 @@ function Evening:Slide(place: string, size: number): boolean
 				local ok = ctx.Net:Request("Tonight", { place = one, size = want })
 				if self.wish[one] == want then
 					self.wish[one] = nil
-					if not ok then
+					if ok then
+						self.sent[one] = { size = want, at = os.clock() }
+					else
 						self.crew:Nod(one, true)
 						if self.hold and self.hold.place == one then
 							self.hold = nil

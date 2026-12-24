@@ -20,6 +20,8 @@ section tasks. State and API: the headers of `src/server/init.luau` and `src/cli
 | `trail` | a warm print in the grass, a column of light | stand in ten prints in the body that made them | it tickles | who made them sits at the end and trusts you |
 | `dash` | a sack that runs on two boots | cut it off in the body that fits where it stops: in the grass, on the road, on a perch | it jumps over you and laughs | it tips over and gives back what it had |
 | `copy` | three rocks, as high as a kitten, a horse and a house; one growls | give their row of sizes back with your own body, four rounds | they laugh and sing it once more | all three hop |
+| `sumo` | a pan as wide as a pond, steam, a giant spatula, somebody round who stamps in it | step onto the pancake; he leans back, butter runs ahead of him: be two sizes smaller (he slides over you), larger (a wall) or not there; a nudge while he rows with his arms on the rim | one size smaller flies out of the pan | best of three, he lies in the grass and laughs |
+| `seek` | five who sit around a stump with a blindfold | count, then find the thing that is one too many, and touch it as large as it is | the wrong size makes it giggle | all sit at the stump again and cheer |
 | `plug` | washing on a jet of steam | sit on it as a house | a horse flies, a kitten flies higher | the washing sails onto its line |
 
 What a kind pays and how long it rests: `src/shared/Config.luau`, KINDS. Paid once a game day (24 minutes) for each place; played as often
@@ -29,7 +31,8 @@ most. Rows with `later = true` have rules but no face yet, so they stay shut.
 
 ## A new activity
 
-1. A row in `KINDS`, one in `PLACES`. Look for free ground with `Land:Spots(land, "clear")` first.
+1. A row in `KINDS`, one in `PLACES` of each land. Look for free ground with `Land:Spots(land, "clear")` first. Its things are drawn once, for
+   Toon (`toon/task_*`); `client/Dress` has them made of plush or jelly there. One that gets too heavy in plush is sewn coarser: `Kit/dress`.
 2. What both sides must know as pure functions of the seed: `src/shared/Kinds/<Module>.luau`. The tenth time is another one: that is the seed.
 3. `src/server/Kinds/<Module>.luau`: `Open` puts it there, `Tick` looks whether it is right, `Hint` says what somebody who knows the game does
    next (the evening bot and the specs play by it). The server never believes "done".

@@ -17,6 +17,10 @@ rules, for both sides: `src/shared/Tables.luau`.
 - **Crates:** garden, mill and fetching fill one beside themselves. A maker runs there and carries it on her head, a large one has it thrown. Crate
   empty: she runs to the meadow and picks it herself, which takes twice as long. Nothing ever stands still or spoils.
 
+- **Evening:** the lantern at the gate. The eye rises, it gets dark, every work floats as a thought over its place, and a finger on a sleeper makes it large or small
+  for the night (`Evening`). **Morning:** what was made in the night stands dark against the sun, its maker asleep on it, and all come running (`Morning`).
+- **Out in the land:** buns bring a herd, the flower shy ones, a biscuit shows what somebody loves; jump again high in the air and the leaves carry you (`Uses`).
+
 ## Decided here
 
 - Whoever walks in the team pauses at its place and works while the player is away, as large as the home has light for.
