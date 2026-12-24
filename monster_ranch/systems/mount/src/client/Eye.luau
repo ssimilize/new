@@ -7,7 +7,7 @@
 		local eye = Eye.new(ctx, height(x, z) -> studs, look() -> look of shared/Sight, see({ [thing] = true }))
 		eye:Follow(who)       who() -> { at = feet (Vector3), yaw, size, tall, speed (share of the full one), moving,
 		                      head = where her head is from her feet (Vector3, front -z) | nil,
-		                      seats = her row of shared/Seats | nil, aim = studs higher | nil } | nil
+		                      seats = her row of shared/Seats | nil, aim = studs higher | nil, critter = the body } | nil
 		eye:Look(yaw, pitch)  turns it (radians); eye:Behind() at once behind her
 		eye:Take(on)          somebody else films (Mount:Take)
 		eye.yaw, eye.pitch, eye.free (somebody looks around right now)
@@ -25,6 +25,7 @@ local pi = math.pi
 local Eye = {}
 Eye.__index = Eye
 
+local HIM = 5 -- studs, the hero
 local TOUCH, MOUSE, STICK = 0.0062, 0.0055, 2.6 -- radians a pixel, a pixel, a second
 
 local function wrap(a: number): number
@@ -56,6 +57,7 @@ function Eye.new(ctx: any, height: any, look: any, see: any): any
 		lift = 0,
 		wait = 0,
 		focus = nil :: Vector3?,
+		seeing = {}, -- the things that are glass just now
 		stick = Vector2.zero,
 		fingers = {},
 		claimed = {},
@@ -151,6 +153,7 @@ function Eye:Take(away: boolean)
 		self.take:Release(0.6)
 		self.take = nil
 		self:_letGo()
+		self.seeing = {}
 		self.see({})
 	elseif not away and not self.take then
 		self.take = self.ctx.Stage.Camera:Take({
@@ -159,6 +162,17 @@ function Eye:Take(away: boolean)
 			blend = 0.5,
 			step = function(dt)
 				return self:_step(dt)
+			end,
+			-- for the guard behind every camera (Stage/Guard): him on the head of a house or a hill, else all of her
+			subject = function(): (Vector3?, number, any)
+				local now = self.who and self.who()
+				if not now or not self.focus then
+					return nil, 0, nil
+				end
+				return self.focus, if self.near > 0.5 then HIM else now.tall, now.critter
+			end,
+			through = function(thing: any): boolean
+				return self.seeing[thing] == true
 			end,
 		})
 	end
@@ -236,6 +250,7 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 	-- in at once, out slowly
 	local share, see = Sight.clear(look, focus, from)
 	self.share += (share - self.share) * (1 - exp(-dt * (if share < self.share then 34 else 2.6)))
+	self.seeing = see
 	self.see(see)
 	from = focus:Lerp(from, clamp(self.share, 0.05, 3))
 	local fov = rig.fov + rig.rush * self.fast

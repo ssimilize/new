@@ -1598,6 +1598,12 @@ function Mount.Start()
 		end, function(see: any)
 			feel:See(see)
 		end)
+		local Camera = ctx.Stage.Camera
+		if Camera.Solids then -- for the guard of every camera: what is a wall here
+			Camera:Solids(function(from: Vector3, way: Vector3, far: number, fat: number, fn: any)
+				(if elsewhere or world.inside then all else solids):Cast(from, way, far, fat, fn)
+			end)
+		end
 		ctx:OnStep(function(dt)
 			rises(dt)
 			step(min(dt, 0.1))
@@ -1622,6 +1628,7 @@ function Mount.Start()
 				air = me.air,
 				head = if size >= 2 and not me.foot then headOf(front or body) else nil,
 				seats = Seats[(front or body or {}).line],
+				critter = (front or body or {}).critter,
 				aim = if elsewhere then elsewhere.aim else nil,
 			}
 		end)
