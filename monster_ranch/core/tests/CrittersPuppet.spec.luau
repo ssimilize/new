@@ -360,6 +360,35 @@ return function(t)
 			end
 		)
 
+		it("lays a long body behind the head again when she is put back a step", function()
+			local c, Critters, g = client()
+			local Pose = c:require(c.core.Critters.Pose)
+			for _, line in { "wyrmlet", "gulperling" } do
+				local pet = Critters.New({ line = line, form = 2, size = 4, still = true, detail = "full" })
+				local at = g.CFrame.new(0, 0, 0)
+				pet:Place(at)
+				steps(c, 1)
+				local function tail(): number -- how far she reaches behind her head, in heights
+					local head, most = pet:Anchor("head").WorldPosition, 0
+					for _, p in Pose.outline(pet.body, pet.puppet) do
+						most = math.max(most, (head - p):Dot(at.LookVector) / 4)
+					end
+					return most
+				end
+				local rest = tail()
+				for _, back in { 3, 5, 8 } do
+					pet:WalkTo((at * g.CFrame.new(0, 0, -back)).Position)
+					steps(c, 1.2)
+					pet:Stop()
+					pet:Place(at)
+					steps(c, 0.6)
+					expect(tail() > rest * 0.8).toBe(true) -- it lay through her own face: 0.9 instead of 2.3
+				end
+				pet:Destroy()
+			end
+			expect(problems(c)).toBe("")
+		end)
+
 		it("looks at what she is told to look at", function()
 			local c, Critters, g = client()
 			local pet = Critters.New({ line = "staticat", form = 1, size = 4, still = true })

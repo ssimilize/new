@@ -851,6 +851,25 @@ local function solver(T: any): any
 		local move = now - c.last
 		local step = move.Magnitude
 		c.last, c.ahead = now, ahead
+		if step > 0.12 and move:Dot(ahead) < 0 then -- put back in one go (a landing, a slow phone): what it has walked lies in front of it now, its body would go through its own face
+			local near, from = 0.25, nil
+			for i = 2, #t - 1 do
+				local way = t[i + 1] - t[i]
+				local u = max(0, min(1, (now - t[i]):Dot(way) / max(way:Dot(way), 1e-9)))
+				local d = (t[i] + way * u - now).Magnitude
+				if d < near then
+					near, from = d, i
+				end
+			end
+			if from then
+				for _ = 2, from do
+					table.remove(t, 2)
+				end -- on its own way: it goes on from there
+			else
+				t = { now, now - ahead * (c.long + 0.5) }
+				c.trail = t
+			end
+		end
 		while #t > 2 and (now - t[3]).Magnitude < (t[2] - t[3]).Magnitude do
 			table.remove(t, 2)
 		end -- going back it takes up its way again

@@ -40,6 +40,84 @@ return function(t)
 			expect(problems(c)).toBe("")
 		end)
 
+		it(
+			"lets a part of her own grow, shrink and go (Mossbun's garden, her channel size_garden)",
+			function()
+				local c, Critters, g = client()
+				local pet = Critters.New({
+					line = "mossbun",
+					form = 3,
+					size = 4,
+					own = true,
+					still = true,
+					detail = "full",
+				})
+				pet:Place(g.CFrame.new())
+				steps(c, 1)
+				local function garden()
+					for _, one in pet.puppet.rigid do
+						if one.name == "garden" then
+							return one
+						end
+					end
+					return nil
+				end
+				local one = garden()
+				expect(one ~= nil).toBe(true)
+				local rest = one.size * pet.body.k
+				local low, high = 9, 0
+				for _, name in pet:Tricks() do
+					pet:Own(name)
+					for _ = 1, 240 do
+						steps(c, 1 / 20, 20)
+						if one.part.Transparency < 1 then
+							local as = one.part.Size.Y / rest.Y
+							low, high = math.min(low, as), math.max(high, as)
+						end
+						if pet:Doing() == nil then
+							break
+						end
+					end
+				end
+				expect(low < 0.75).toBe(true) -- she shears it off ...
+				expect(high > 1.2 and high < 2).toBe(true) -- ... and it grows back with a jump
+				steps(c, 1)
+				expect(one.part.Transparency).toBe(0)
+				expect(math.abs(one.part.Size.Y / rest.Y - 1) < 0.1).toBe(true)
+				-- a body that has just hatched begins without it
+				pet.puppet.player.pose.size_garden = -1
+				pet.puppet:Put()
+				expect(one.part.Transparency).toBe(1)
+				pet:Destroy()
+				expect(problems(c)).toBe("")
+			end
+		)
+
+		it(
+			"shows what lasts the very first time as well: Inklet turned into a blot is a blot, not nothing",
+			function()
+				local c, Critters, g = client()
+				local pet = Critters.New({
+					line = "inklet",
+					form = 1,
+					size = 4,
+					own = true,
+					still = true,
+					detail = "full",
+				})
+				pet:Place(g.CFrame.new())
+				steps(c, 1)
+				pet:Own("blot")
+				steps(c, 1.5)
+				local home = c.world.workspace:FindFirstChild("Sparks", true)
+				expect(home ~= nil and home:FindFirstChild("inklet_blot") ~= nil).toBe(true)
+				pet:Destroy()
+				steps(c, 1)
+				expect(home:FindFirstChild("inklet_blot") == nil).toBe(true)
+				expect(problems(c)).toBe("")
+			end
+		)
+
 		it("goes through them in turn, and a body without any does a trick instead", function()
 			local c, Critters = client()
 			local kitten = Critters.New({ line = "staticat", form = 2, size = 4, still = true })

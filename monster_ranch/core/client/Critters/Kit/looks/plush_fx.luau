@@ -29,6 +29,7 @@ local function thing(
 	m.MeshType, m.Parent = shape or Enum.MeshType.Sphere, p
 	return p
 end
+-- No Fabric here: Roblox draws that material almost black, cotton looked like coal; Snow is soft and keeps its colour (monster_ranch/design/engine-facts.md, section 8).
 local function ready(fx)
 	if fx.made.plush_wool then
 		return
@@ -36,13 +37,13 @@ local function ready(fx)
 	local M = Enum.Material
 	for _, p in
 		{
-			thing("plush_wool", "fff6e8", M.Fabric),
+			thing("plush_wool", "fff6e8", M.Snow),
 			thing("plush_button", "f2b0b2", M.SmoothPlastic, nil, V(2, 0.5, 2), 0.04),
 			thing("plush_gold", "f0c04c", M.SmoothPlastic, nil, V(2, 0.5, 2), 0.16),
-			thing("plush_thread", "d09a72", M.Fabric),
+			thing("plush_thread", "d09a72", M.SmoothPlastic),
 			thing("plush_bead", "ffffff", M.SmoothPlastic, nil, nil, 0.10),
 			thing("plush_glow", "ffe9a8", M.Neon),
-			thing("plush_felt", "5e9440", M.Fabric, nil, V(2, 0.3, 2)),
+			thing("plush_felt", "5e9440", M.Snow, nil, V(2, 0.3, 2)),
 		}
 	do
 		fx.made[p.Name], fx.pool[p.Name] = p, {}

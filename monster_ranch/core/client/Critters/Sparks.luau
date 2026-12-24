@@ -9,8 +9,9 @@
 		sparks:Ready(line?)                   makes the usual drawings ahead of time, one after the other
 		sparks:Step(dt)   sparks:Quality(1..3)   sparks:Destroy()
 
-	A drawing is a small mesh made on the device. It is made when it is wanted for the first time, one at a time, and
-	left out until it is there. Unused pieces are thrown away after eight seconds.
+	A drawing is a small mesh made on the device. It is made when it is wanted for the first time, one at a time. A short
+	spark is left out until then; what lasts (a bowl, the blot a whole pet has turned into) comes as soon as it is there.
+	Unused pieces are thrown away after eight seconds.
 ]]
 
 local Forms = require(script.Parent.Kit.Forms)
@@ -22,6 +23,8 @@ Sparks.__index = Sparks
 local MOST = { 24, 60, 110 } -- pieces in the air at once, by quality
 local IDLE = 8
 local STAYS = 1e6 -- seconds: a piece that is there until somebody ends it
+local LASTS = 0.9 -- seconds: who is seen that long is worth waiting for
+local LEAST = 0.4 -- of them left when the drawing is ready, or it does not come at all
 local USUAL =
 	{ "spark", "star", "puff", "burst", "wave", "dust", "zap", "bolt1", "bolt2", "bolt3", "drop", "smoke" }
 
@@ -59,7 +62,10 @@ function Lazy:_want(name: string)
 			self.late[next] = nil
 			if self.made[next] and not self.dead then
 				for _, o in late do
-					Fx.Add(self, next, o)
+					o.life -= if o.life > STAYS then 0 else self.clock - o.asked
+					if o.life > LEAST and #self.live < self.most then
+						Fx.Add(self, next, o)
+					end
 				end
 			end
 			task.wait(0.05)
@@ -71,8 +77,10 @@ end
 function Lazy:Add(name: string, o)
 	o.owner = self.owner
 	if not self.made[name] then
-		if (o.life or 0) > STAYS and self.recipes[name] and not self.tried[name] then
-			-- A bowl: it comes as soon as it is made, or her first meal is one without. Noted before it is wanted: it may be made at once.
+		o.t = o.t or 0
+		if (o.life or 0) > LASTS and self.recipes[name] and not self.tried[name] then
+			-- It comes as soon as it is made, or her first meal is one without a bowl. Noted before it is wanted: it may be made at once.
+			o.asked = self.clock
 			self.late[name] = self.late[name] or {}
 			table.insert(self.late[name], o)
 		end
@@ -133,6 +141,7 @@ function Sparks:_open()
 		fx.folder:Destroy()
 		fx.folder = self.home
 		fx.recipes, fx.asked, fx.queue, fx.late, fx.tried = recipes, {}, {}, {}, {}
+		fx.clock = 0
 		fx.most, fx.light = self.most, self.light
 		self.fx = setmetatable(fx, Lazy)
 		for _, name in USUAL do
@@ -202,6 +211,7 @@ function Sparks:Step(dt: number)
 		return
 	end
 	fx.flash = 0 -- the light of the world belongs to the stage
+	fx.clock += dt
 	if #fx.live > 0 then
 		if self.home.Parent ~= self.folder then
 			self.home.Parent = self.folder

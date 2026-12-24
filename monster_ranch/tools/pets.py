@@ -157,7 +157,7 @@ def ink_of(F, n, P):
     return to
 
 
-def pack_part(d, name, most):
+def pack_part(d, name, most, stiff=RIGID):
     P, N, UV, F, B, W, im = (d[f"{name}_{k}"] for k in ("P", "N", "UV", "F", "B", "W", "image"))
     n = int(d[f"{name}_ink"])
     P, N, B = P @ TO.T, N @ TO.T, B.astype(int)
@@ -203,7 +203,7 @@ def pack_part(d, name, most):
         spot = U[hull]
         assert (spot == spot[0]).all(), name + ": the ink has a drawing of its own"
         out.append(struct.pack("<2H", *spot[0]))
-    rigid = name in RIGID
+    rigid = name in stiff
     if not rigid:
         counts, pairs, weights = bytearray(), bytearray(), bytearray()
         for v in order.tolist() + list(np.array(hull, int)):
@@ -510,7 +510,7 @@ def thin(m, keep, over):
 def fit(name, rig, d):
     """The near copy, no heavier than one mesh may be. All that bends is one EditableMesh in the game (Critters/Shapes.luau); over 20,000 triangles the engine makes none, and she would
     wear her far copy for ever. The drawings of the face stay as they are; the rest gives what is missing, each part the same share."""
-    bends = [p for p in rig["parts"] if p not in RIGID and p not in OWN]
+    bends = [p for p in rig["parts"] if p not in stiff(rig) and p not in OWN]
     count = lambda: sum(len(d[f"{p}_F"]) for p in bends)  # noqa: E731
     had = count()
     for _ in range(4):
@@ -528,6 +528,11 @@ def fit(name, rig, d):
         print(f"{name}: {had} triangles are too many for one mesh, {count()} are packed. Lighter drawings in the workshop save her shape (face: {len(d['face_F'])})")
     assert count() <= MESH, f"{name}: {count()} triangles in one mesh, the engine takes 20,000"
     return d
+
+
+def stiff(rig):
+    """What is a mesh of its own because it may grow, shrink or be gone: the workshop's own names and what the line says itself, rig["rigid"] = { part = bone } (its size: channel size_<part>, Puppet.luau)."""
+    return RIGID | set(rig.get("rigid") or {})
 
 
 def far_of(rig, d):
@@ -570,7 +575,8 @@ def pack_form(job):
                 d.update({k: z[k] for k in z.files})
     else:
         d = fit(name, rig, d)
-    raw = b"".join([bytes([len(rig["parts"])]), *(pack_part(d, p, MOST[far]) for p in rig["parts"])])
+    own = RIGID if far else stiff(rig)  # from afar everything a line has itself stays one mesh
+    raw = b"".join([bytes([len(rig["parts"])]), *(pack_part(d, p, MOST[far], own) for p in rig["parts"])])
     return rig, len(raw), squeeze(raw)
 
 

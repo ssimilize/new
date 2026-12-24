@@ -538,6 +538,23 @@ local STIFF: { [string]: any } = {
 	},
 }
 
+-- A stiff part of the line itself: rig.rigid = { part = bone }, how large it is says the channel size_<part> (0: as it was
+-- built, -1: gone). Mossbun's garden is sheared off and grows back, Twinklet's moon comes off his tail.
+local function own(rig: any, name: string): any
+	local bone = rig.rigid and rig.rigid[name]
+	if not bone then
+		return nil
+	end
+	local channel = "size_" .. name
+	return {
+		bone = bone,
+		size = function(pose)
+			local size = 1 + (pose[channel] or 0)
+			return if size > 0.03 then size else 0
+		end,
+	}
+end
+
 function Puppet:Wear(template: any)
 	self:Strip()
 	local critter = self.critter
@@ -557,7 +574,7 @@ function Puppet:Wear(template: any)
 			clear = one.clear or 0, -- glass stays glass, also after she was hidden
 		}
 		if one.rigid then
-			mine.stiff = STIFF[one.name] or { bone = "root" }
+			mine.stiff = STIFF[one.name] or own(rig.kit.data, one.name) or { bone = "root" }
 			mine.at = self.solver.at[mine.stiff.bone] or ZERO
 			mine.scaled = 1
 			table.insert(self.rigid, mine)
