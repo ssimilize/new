@@ -36,6 +36,11 @@ A flight meets three; its height picks one of each pair (`Moments.Pick`, `Moment
 | 0.57 | **The bear** catches the flyer in both arms | **Something in the dark** comes closer, then somebody finds the switch: a bunny |
 | 0.84 | **The washing machine**: in at the door, through the drum, out clean | **The cat** bats a ball of yarn around the way |
 
+## Numbers
+
+55 recipes with about 69,000 triangles (limit 72,000: `Recipes.CARVED`), at most 80,000 of them (45,000 on average over a flight) and twelve large things in one picture (`tests/crowd.spec.luau`);
+at most 320 parts in full, 12 as a silhouette.
+
 ## Traps
 
 - **The picture stands still for one second in the floor** (`HOLD` in systems/worlds, first visit): a floor that is closed then is a wall

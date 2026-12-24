@@ -28,7 +28,7 @@ Fifth world: a fair at night, blown up and full of light. A pack for the Stack (
 
 ## Numbers
 
-43 recipes with 51,899 triangles; at most 320 parts with moments, 12 as a silhouette. 22 studs around the way stay free, 16 in the moving moments (`tests/way.spec.luau`, slow and fast flights). `tests/client.spec.luau`: budget, puck and bell, animals, ten rounds without a leak.
+37 recipes with about 66,000 triangles (limit 75,000: `Recipes.CARVED`), at most 80,000 of them (45,000 on average over a flight) and twelve large things in one picture (`tests/crowd.spec.luau`); at most 320 parts with moments, 12 as a silhouette. 22 studs around the way stay free, 16 in the moving moments (`tests/way.spec.luau`, slow and fast flights). `tests/client.spec.luau`: budget, puck and bell, animals, ten rounds without a leak.
 
 Pictures: `python tools/shot.py world_foil/climb --strip 3 --size 1136x640` (first moments), `climb2` (second), `dive`, `gallery`, `items`.
 

@@ -36,6 +36,11 @@ A flight meets three; its height picks one of each pair (`Moments.Pick`, `Moment
 | 0.58 | **The wall** has a nose and is proud of it, then comes a thumb | **A snail in a hurry** overtakes the flyer, passengers on its house |
 | 0.84 | **The goat** practises throwing and hits the llama | **The armadillo** bowls with himself; one pin stays |
 
+## Numbers
+
+55 recipes with about 67,000 triangles (limit 80,000: `Recipes.CARVED`), at most 80,000 of them (45,000 on average over a flight) and fourteen large things in one picture (`tests/crowd.spec.luau`);
+at most 320 parts in full, 12 as a silhouette.
+
 ## Traps
 
 - **The picture stands still for one second in the floor** (`HOLD` in systems/worlds, first visit): a floor that is closed then is a wall

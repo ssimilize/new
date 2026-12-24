@@ -22,7 +22,7 @@ A pack has no server and no contract; it gives `src/client/Place.luau` to the St
 | `src/client/Moments.luau` | three acts, two plays each; the height of the flight picks (`Moments.Pick`): geese at 0.2, windmill at 0.5, underpants at 0.78 |
 | `src/client/More.luau` | the second plays, all from animals that are there already: counting sheep at 0.27, the train that chases itself at 0.5, the door of sunflowers at 0.76 |
 
-Numbers: at most 320 parts in full, 12 as a silhouette, 66 recipes with about 62,000 triangles, at most 80,000
+Numbers: at most 320 parts in full, 12 as a silhouette, 66 recipes with about 64,000 triangles, at most 80,000
 triangles (45,000 on average over a flight) and twelve large things in one picture (`tests/crowd.spec.luau`).
 Specs: `tests/client.spec.luau` (budget, who wakes up, gone without a trace), `tests/way.spec.luau` (22 free studs from every ranch, the gap in the mill, the second plays while they move), `tests/sight.spec.luau` (nothing fills the picture right before the lens).
 
