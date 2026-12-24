@@ -17,6 +17,7 @@ local HELD, FREE = -0.22, -0.46 -- as near to the cloth as this a lock lies stil
 local CUT = 0.34 -- so large a share of a bun may stick into the hat; of a bead or an ember nothing
 local SCALP = 0.3 -- a piece with more than this share of it on the scalp is the hair itself, not a lock that stands off
 local TEAR = 0.3 -- studs a hat may pull two neighbours apart
+local PULLED = 0.05 -- where a hat pulls the outline of a lock farther than this, it has none
 local SMALL = 1.2 -- a bow or the end of a bun is smaller than this; a tail is not, and stays when its band is gone
 
 local function press(w: any, cloth: (number, number, number) -> number, keep: boolean?)
@@ -256,12 +257,44 @@ local function press(w: any, cloth: (number, number, number) -> number, keep: bo
 				what:Touch()
 				return what
 			end
+			-- The outline of what lies under the hat is not needed, and at the rim, half pressed, it stood out of the lock as black splinters.
+			local function bare(ink: any, more: number): any
+				local x, y, z, f = ink.x, ink.y, ink.z, ink.f
+				local before = { table.clone(x), table.clone(y), table.clone(z) }
+				down(ink, more)
+				local gone_ = {}
+				for i = 1, #x do
+					local far = (x[i] - before[1][i]) ^ 2
+						+ (y[i] - before[2][i]) ^ 2
+						+ (z[i] - before[3][i]) ^ 2
+					gone_[i] = far > PULLED * PULLED
+				end
+				local n = 0
+				for t = 1, #f // 3 do
+					if gone_[f[t * 3 - 2]] or gone_[f[t * 3 - 1]] or gone_[f[t * 3]] then
+						continue
+					end
+					n += 1
+					for e = 2, 0, -1 do
+						f[n * 3 - e], ink.c[n * 3 - e] = f[t * 3 - e], ink.c[t * 3 - e]
+					end
+					ink.k[n], ink.g[n], ink.o[n] = ink.k[t], ink.g[t], ink.o[t]
+				end
+				for t = #f // 3, n + 1, -1 do
+					for e = 2, 0, -1 do
+						f[t * 3 - e], ink.c[t * 3 - e] = nil, nil
+					end
+					ink.k[t], ink.g[t], ink.o[t] = nil, nil, nil
+				end
+				ink:Touch()
+				return ink
+			end
 			down(shape, 0)
 			-- A lock brings its own outline.
 			local hull = shape._hull
 			if hull then
 				shape._hull = function(line)
-					return down(hull(line), 0.04) -- a little deeper, or it would come through
+					return bare(hull(line), 0.04) -- a little deeper, or it would come through
 				end
 			end
 			local bind = options.bind

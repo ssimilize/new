@@ -203,14 +203,36 @@ return {
 			CFrame.new(0.42 + 0.05, 1.5 + 0.07, 0.1 - 0.1),
 			{ finish = "glow", line = false }
 		)
-		put(
-			"flake",
-			Small.ball(w, 0.13, foam, { sides = 9, rows = 5, flat = 0.75, front = 0.6 }),
-			act.flake,
-			CFrame.new(0.18, 0.62, 1.2),
-			{
-				line = 0.028,
-			}
+		-- (A blob of foam with a tail, shaded like the heap: a single round flake looked like a hole in her hair.)
+		local drops = {
+			{ 0, 0, 0, 0.15 },
+			{ 0.13, 0.08, -0.01, 0.1 },
+			{ -0.12, 0.09, -0.01, 0.11 },
+			{ 0.03, 0.22, -0.02, 0.08 },
+		}
+		local lumps = {}
+		for i, one in drops do
+			lumps[i] = F.egg(one[1], one[2], one[3], one[4], one[4], one[4] * 0.7)
+		end
+		local flake = w.Skin.over(
+			F.join(0.03, table.unpack(lumps)),
+			{ -0.27, -0.19, -0.14, 0.27, 0.34, 0.14 },
+			0.09,
+			{ colour = foam }
 		)
+		w.Cut.split(flake, function(x, y)
+			local low = -1
+			for _, one in drops do
+				low = max(
+					low,
+					one[4] * 0.95
+						- sqrt((x - one[1]) ^ 2 + (y - one[2]) ^ 2)
+						- (y - one[2]) * 0.9
+						- one[4] * 0.95
+				)
+			end
+			return low * 0.5
+		end, shade)
+		put("flake", flake, act.flake, CFrame.new(0.18, 0.62, 1.2), { line = 0.028 })
 	end,
 }
