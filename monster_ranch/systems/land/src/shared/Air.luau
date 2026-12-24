@@ -259,6 +259,12 @@ function Air.golden(hour: number): number
 	return math.clamp((mix(from.sunGlow, to.sunGlow, u) - DAY.sunGlow) / 0.4, 0, 1) * (1 - Air.dark(hour))
 end
 
+-- How dark it is under this weather, as far as a lamp cares: with the shadow it is night at noon, and in the rain people light theirs.
+local GLOOM: { [string]: number } = { shadow = 1, thunder = 0.62 }
+function Air.gloom(hour: number, coat: string?, share: number?): number
+	return math.max(Air.dark(hour), (coat and GLOOM[coat] or 0) * (share or 1))
+end
+
 function Air.dark(hour: number): number
 	local from, to, u = between(hour % 24)
 	return math.clamp((mix(from.stars, to.stars, u) - 0.15) / 0.6, 0, 1)

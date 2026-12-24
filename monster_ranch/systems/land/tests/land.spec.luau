@@ -102,9 +102,15 @@ return function(t)
 			local night = Light.Now
 			expect(night.stars).toBe(1)
 			expect(night.bright < noon.bright).toBe(true)
-			Land:Ask(12, "thunder")
+			expect(Land:Dark()).toBe(1)
+			Land:Ask(12, "shadow")
+			c:Advance(1.5)
+			expect(Land:Dark() > 0.9).toBe(true) -- night at noon: the lamps burn
+			Land:Ask(12, "frost")
 			c:Advance(1.5)
 			expect(Light.Now.wash > 0.6).toBe(true)
+			expect(Light.Now.ice).toBe(1)
+			expect(Land:Dark()).toBe(0)
 			-- under a roof one only hears it
 			local at = c.world.workspace.CurrentCamera.CFrame.Position
 			local function drops(): number

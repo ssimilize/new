@@ -9,6 +9,7 @@
 	  Land:Express(index) -> Model | nil    0 the engine, 1 to 4 a wagon of the train on the dog (shared/Express has the way)
 	  Land:Settled() -> boolean             all that is to be seen from here stands (pictures, the cover)
 	  Land:WeatherAt(x, z) -> coat | "clear"      what it is there now: clear until the front has passed (shared/Front)
+	  Land:Dark() -> 0..1                   do lamps and windows burn on this screen: by night, in the rain, under the shadow at noon too
 	  Land:Front(land) -> { x, z, at } | nil      how its weather came in
 	  Land:Sees(land) -> coat | "clear"      what her sky shows: the sky's own weather only at its hours, none on her first evening
 	  Land:Ask(hour?, coat?)                only this hour and weather on this screen (pictures, films); nothing: by the clock
@@ -66,6 +67,10 @@ function Land:Hour(): number
 	local Story = ctx:Get("Story")
 	local own = if Story and Story.Hour then Story:Hour() else nil
 	return own or Ground.Hour(ctx:Now())
+end
+
+function Land:Dark(): number
+	return if sky then sky:Dark() else Air.dark(Land:Hour())
 end
 
 function Land:Water(x: number, z: number): number
@@ -341,7 +346,7 @@ function Land.Start()
 			local camera = workspace.CurrentCamera
 			if camera then
 				local hour, eye = sky:Hour(), camera.CFrame.Position
-				lamps:Step(Air.dark(hour), eye)
+				lamps:Step(sky:Dark(), eye)
 				local ice = sky:Ice()
 				-- a matt sheet has no strokes of light on it
 				glitter:Step(eye, Air.dark(hour) * (1 - ice), Air.golden(hour), 1 - ice)

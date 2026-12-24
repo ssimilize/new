@@ -5,12 +5,13 @@
 		local sky = Sky.new(ctx, hour, weather, front)       hour() -> 0..24, weather(land) -> coat | "clear", front(land) -> { x, z, at } | nil
 	A weather comes with a front (shared/Front, Wall): the light turns when it goes over the eye, not before.
 		sky:Step(dt, camera)      camera: CFrame      sky:Land() -> land     sky:Destroy()
-		sky:Hour() -> 0..24      sky:Ice() -> 0..1, how much the water is frozen
+		sky:Hour() -> 0..24      sky:Ice() -> 0..1, how much the water is frozen      sky:Dark() -> 0..1, do lamps burn
 		sky:Ask(hour?, coat?)  only this, from now on (pictures, films, specs); nothing: by the clock
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Skies = require(ReplicatedStorage.Content.Skies)
 local Air = require(ReplicatedStorage.Systems.Land.Air)
 local Front = require(ReplicatedStorage.Systems.Land.Front)
 local Rain = require(script.Parent.Rain)
@@ -172,6 +173,20 @@ function Sky:Ice(): number
 	return self._ice or 0
 end
 
+-- 0..1: do lamps burn now? By night, in the rain, and when the shadow has made a night of the day.
+function Sky:Dark(): number
+	return Air.gloom(self:Hour(), self._coat, self._share)
+end
+
+-- A law of the weather begins (content/Skies): she hears which one it is. One that only paints goes by like wind.
+function Sky:_hail(coat: string)
+	local sky = Skies.ByCoat[coat]
+	if sky and sky.law then
+		self._ctx.Stage.Sound:Play("law." .. coat)
+	end
+	return sky and sky.law ~= nil
+end
+
 function Sky:_leave()
 	if self._land then
 		self._land = nil
@@ -236,7 +251,9 @@ function Sky:Step(dt: number, camera: CFrame)
 			wish = nil -- it is still coming: what was before goes meanwhile
 		elseif self._coat ~= wish then
 			self:_turn(wish) -- here it is, all at once
-			Stage.Sound:Play("whoosh", { pitch = 0.8 })
+			if not self:_hail(wish :: string) then
+				Stage.Sound:Play("whoosh", { pitch = 0.8 })
+			end
 			Stage.Buzz("light")
 		end
 	end
@@ -244,6 +261,9 @@ function Sky:Step(dt: number, camera: CFrame)
 		self._share -= dt / BLEND * 2
 		if self._share <= 0 then
 			self:_turn(wish)
+			if wish and not self._askCoat then -- it was so already in the land she has come into
+				self:_hail(wish)
+			end
 		end
 	elseif self._coat then
 		self._share = math.min(1, self._share + dt / (if fast then OVER else BLEND))
