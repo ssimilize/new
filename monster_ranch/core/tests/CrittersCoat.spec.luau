@@ -168,5 +168,82 @@ return function(t)
 			expect(one.R).toBeNear(1, 0.01)
 			expect(one.G).toBeNear(0, 0.01)
 		end)
+
+		it("keeps a pattern readable in gold, also one that is only of hue", function()
+			local c, _, g = client()
+			local Kept = c:require(c.core.Critters.Kept)
+			local Looks = c:require(c.core.Critters.Looks)
+			local side = 32
+			local pixels = buffer.create(side * side * 4)
+			local bud, belly = { 250, 140, 185 }, { 170, 205, 70 } -- a pink and a lime that are as bright
+			for y = 0, side - 1 do
+				for x = 0, side - 1 do
+					local one = if x < side / 2 then bud else belly
+					buffer.writeu32(
+						pixels,
+						(y * side + x) * 4,
+						one[1] + one[2] * 256 + one[3] * 65536 + 0xFF000000
+					)
+				end
+			end
+			local function rest() end
+			local kept = Kept.new(pixels, side, {}, side, rest)
+			local ramp = Kept.ramp(Looks.skin(t.Content("Coats").ById.golden), kept.middle, kept.spread)
+			local out = Kept.paint(kept, ramp, rest)
+			local function light(x: number): (number, number)
+				local r, gr, b =
+					buffer.readu8(out, x * 4), buffer.readu8(out, x * 4 + 1), buffer.readu8(out, x * 4 + 2)
+				expect(r > gr and gr > b).toBe(true) -- gold, both of them
+				return (r * 77 + gr * 141 + b * 38) / 65536
+			end
+			expect(light(24) - light(8) > 0.12).toBe(true)
+			-- What is painted for a lid is what is painted for the skin around it.
+			local lid = Kept.toned(ramp, g.Color3.fromRGB(bud[1], bud[2], bud[3]))
+			expect(lid.R).toBeNear(buffer.readu8(out, 8 * 4) / 255, 0.03)
+			expect(lid.G).toBeNear(buffer.readu8(out, 8 * 4 + 1) / 255, 0.03)
+		end)
+
+		it("golden: a sun only when she shows off, no blocks, and no glitter before the lens", function()
+			local c, Critters, g = client({ Quality = 3, Motion = true, Effects = true })
+			local pet = Critters.New({ line = "aurowl", form = 1, size = 20, own = true, still = true })
+			pet:Place(g.CFrame.new(0, 0, -60))
+			local camera = c.world.workspace.CurrentCamera
+			camera.CFrame = g.CFrame.new(0, 6, 0)
+			steps(c, 8, 30)
+			pet:Coat("golden")
+			steps(c, 1, 30)
+			local function count(name: string): number
+				local n = 0
+				for _, one in pet.model:GetDescendants() do
+					n += if one.Name == name then 1 else 0
+				end
+				return n
+			end
+			expect(count("Bit")).toBe(0)
+			expect(count("sun")).toBe(0)
+			local glitter = pet.looks.kits[1].glitter[1].emitter
+			expect(glitter.Enabled).toBe(true)
+			local peak = 0
+			for _, key in glitter.Size.Keypoints do
+				peak = math.max(peak, key.Value)
+			end
+			pet:Do("cheer")
+			steps(c, 0.3, 30)
+			local sun = pet.model:FindFirstChild("sun", true)
+			expect(sun ~= nil).toBe(true)
+			expect(sun:FindFirstChildWhichIsA("ParticleEmitter").Enabled).toBe(true)
+			steps(c, 8, 30)
+			expect(sun:FindFirstChildWhichIsA("ParticleEmitter").Enabled).toBe(false)
+			camera.CFrame = g.CFrame.new(0, 10, -52) -- a kitten before a giant
+			steps(c, 0.6, 30)
+			expect(glitter.Enabled).toBe(false)
+			camera.CFrame = g.CFrame.new(0, 10, -40)
+			steps(c, 0.6, 30)
+			expect(glitter.Enabled).toBe(true)
+			for _, key in glitter.Size.Keypoints do
+				expect(key.Value <= peak and key.Value < 1).toBe(true)
+			end
+			expect(problems(c)).toBe("")
+		end)
 	end)
 end

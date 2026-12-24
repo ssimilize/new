@@ -94,8 +94,8 @@ local function dump(line: string, stuff: string)
 	end
 	if coat then -- as Skins lays it over the whole picture
 		local look = Looks.skin(Coats.ById[coat])
-		local middle = Kept.new(shape.k.main.part.pixels, shape.k.main.part.width, {}, 512, none).middle
-		local ramp = Kept.ramp(look, middle)
+		local own = Kept.new(shape.k.main.part.pixels, shape.k.main.part.width, {}, 512, none)
+		local ramp = Kept.ramp(look, own.middle, own.spread)
 		local seen = {}
 		for _, group in ipairs(shape.groups) do
 			for _, entry in group.entries do

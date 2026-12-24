@@ -834,36 +834,70 @@ COATS.hue = function(critter, folder)
 	}
 end
 
--- Golden: the sun of a winner's card turns behind her.
-COATS.metal = function(critter, folder, coat, full: boolean)
+-- Golden: the sun of a winner's card, a soft disc with slow rays. Only when there is a reason: she shows off, wakes up or wins.
+local SHOWS =
+	{ proud = true, cheer = true, dance = true, own = true, trick = true, yawn = true, stretch = true }
+local SUN = 0.72 -- how clear it is where it is strongest: she is what shines, not it
+
+COATS.metal = function(critter, folder, coat)
 	local h = critter.height
-	local count = if full then 14 else 10
-	local rays = {}
-	for i = 1, count do
-		local long = if i % 2 == 0 then 0.42 else 0.28
-		local part = piece(
-			"ball",
-			v3(0.06, long, 0.025) * h,
-			if i % 2 == 0 then rich(coat.colour, 1) else rich(coat.colour:Lerp(rgb(0xFF8A1E), 0.5), 1),
-			NEON,
-			folder
-		)
-		part.Transparency = 0.15
-		rays[i] = { part = part, long = long }
+	local wide = max(critter.rig.size.X * critter.body.k, h) * 1.15
+	local behind = critter.rig.size.Z * critter.body.k * 0.45
+	local part = nil
+	local lights = {}
+	-- Made when it is needed for the first time.
+	local function make()
+		part = Instance.new("Part")
+		part.Name = "sun"
+		part.Anchored, part.Transparency, part.Size = true, 1, Vector3.one * 0.05
+		part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow = false, false, false, false
+		part.Parent = folder
+		local stage = critter.world:Stage()
+		for i, row in { { "glow", 1.35, coat.glow, 0 }, { "rays", 1.9, coat.colour, 9 } } do
+			local one = Instance.new("ParticleEmitter")
+			one.Enabled = false
+			one.Rate, one.Lifetime, one.Speed = 0.9, NumberRange.new(2.4), NumberRange.new(0)
+			one.Size = NumberSequence.new(row[2] * wide)
+			one.Color = ColorSequence.new(row[3])
+			one.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.35, SUN),
+				NumberSequenceKeypoint.new(0.65, SUN),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			one.RotSpeed = NumberRange.new(row[4])
+			one.LightEmission, one.LightInfluence, one.LockedToPart = 0.6, 0, true
+			one.ZOffset = -behind
+			one.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+			if stage and stage.Fx then
+				stage.Fx:Sprite(one, row[1])
+			end
+			one.Parent = part
+			lights[i] = one
+		end
 	end
-	local reach = max(critter.rig.size.X, 0.8) * 0.5 * critter.body.k
+	local on = false
 	return {
 		step = function()
-			local b = critter.body
-			local t = b.t
-			local middle = v3(b.ro.X * b.k, h * 0.56 + b.ro.Y * b.k, 0)
-			local base = facing(critter, middle)
-				* cf3(0, 0, critter.rig.size.Z * b.k * 0.4)
-				* CFrame.Angles(0, 0, t * 0.35)
-			for i, ray in rays do
-				local push = reach + (0.1 + ray.long * 0.5 + 0.035 * sin(t * 4 + i * 2)) * h
-				critter:_put(ray.part, base * CFrame.Angles(0, 0, i / count * TAU) * cf3(0, push, 0))
+			local doing = critter:Doing()
+			local shows = doing ~= nil and SHOWS[doing] == true
+			if shows and not part then
+				make()
 			end
+			if not part then
+				return
+			end
+			if shows ~= on then
+				on = shows
+				for _, one in lights do
+					one.Enabled = on
+					if on then
+						one:Emit(1) -- at once, not when its turn comes
+					end
+				end
+			end
+			local b = critter.body
+			critter:_put(part, cf3(b.ro.X * b.k, h * 0.56 + b.ro.Y * b.k, 0))
 		end,
 	}
 end

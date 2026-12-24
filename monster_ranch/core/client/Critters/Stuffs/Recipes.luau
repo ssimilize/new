@@ -288,7 +288,7 @@ Of.ink = {
 			-- the colour changes: a wide field that lies between two colours is no line and stays without ink.
 			-- Not on her face, that would be stripes of war, and not between two tones of one colour.
 			if still < 0.5 then
-				one = if near > 0.035 then c else one
+				one = mix(one, c, smooth(0, 0.035, near)) -- softly, or the rays of a foil face stand around her mouth like stripes
 			elseif two ~= one and slope > 0.8 then
 				local apart = (one - two).Magnitude
 				if apart > 0.3 and sqrt(next) - sqrt(near) < min(2 * slope * STROKE, 0.4 * apart) then

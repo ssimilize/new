@@ -5,6 +5,7 @@
 
 	RECIPES[look] = { skin, reflect, clear, light, build(kit) }; `kit` makes the pieces and gives them back at the end:
 	  kit:Emit(props, box)      an emitter in the body's volume (box: how much of it)
+	                            Sprite: one of Stage's little pictures; what glitters never gets larger on the screen than CAP
 	  kit:Beam(props)           a ribbon with two ends to move
 	  kit.step(dt, t)           set by the recipe: called with every pose
 	critter.glow says how much of it she gets: 2 all, 1 the first emitter and that thin, 0 only her colours (World:_shine).
@@ -55,6 +56,9 @@ local function colours(...): ColorSequence
 	end
 	return ColorSequence.new(keys)
 end
+
+local CAP, CLOSE = 0.055, 3 -- a glitter is no larger than this share of how far it is, and nearer than so many studs there is none
+local WANDER, SWEEP = 4.6, 1.5 -- seconds from one sheen to the next, and how long it takes over her body
 
 local FADE = { 0, 0, 0.7, 0.1, 1, 1 }
 
@@ -156,14 +160,6 @@ RECIPES.snow = {
 			Color = colours(WHITE),
 			LightEmission = 0.4,
 		}, 0.8)
-		kit:Shards(5, 0.085, kit.colour, Enum.Material.Neon, function(i, t, at)
-			-- Ice needles that ride on her back.
-			local u = i / 6
-			local top = kit:Skin(0.5 + 0.09 * (i % 2 * 2 - 1), 0.72 + 0.1 * u, 1)
-			return cf3(top.X * 0.55, top.Y, (u - 0.35) * kit.size.Z * 0.7)
-				* CFrame.Angles(0.25 + 0.04 * sin(t + i), 0, (i % 2 * 2 - 1) * 0.4)
-				* at
-		end)
 	end,
 }
 
@@ -220,43 +216,39 @@ RECIPES.hue = {
 	end,
 }
 
+-- The rarest thing one meets of an evening: her own pattern in three golds, dark in the folds, pale on the belly.
 RECIPES.metal = {
-	light = 1.1,
-	reflect = 0.22, -- on smooth plastic: the material Metal turns her brown
-	skin = function(c, g)
+	light = 2.2,
+	sheen = true,
+	reflect = 0.1, -- on smooth plastic: the material Metal turns her brown, and more of it washes the pattern out
+	skin = function()
 		return {
-			strength = 0.95,
-			middle = 0.62,
+			strength = 0.94,
+			middle = 0.56,
+			hue = true,
 			stops = {
-				{ 0, Color3.fromRGB(110, 54, 6) },
-				{ 0.24, Color3.fromRGB(206, 112, 8) },
-				{ 0.5, Color3.fromRGB(255, 176, 26) },
-				{ 0.66, c },
-				{ 0.8, g },
-				{ 1, pale(g, 0.7) },
+				{ 0, Color3.fromRGB(150, 76, 6) },
+				{ 0.2, Color3.fromRGB(202, 110, 8) },
+				{ 0.4, Color3.fromRGB(226, 140, 14) },
+				{ 0.56, Color3.fromRGB(246, 176, 34) },
+				{ 0.72, Color3.fromRGB(255, 210, 88) },
+				{ 0.88, Color3.fromRGB(255, 226, 128) },
+				{ 1, Color3.fromRGB(255, 240, 188) },
 			},
 		}
 	end,
 	build = function(kit)
 		kit:Emit({ -- a glint here and there
-			Texture = SPARK,
+			Sprite = "glint",
 			Rate = 5,
-			Lifetime = range(0.35, 0.6),
-			Speed = range(0, 0.1),
-			Size = kit:Seq({ 0, 0, 0.5, 0.24, 1, 0 }),
+			Lifetime = range(0.4, 0.8),
+			Speed = range(0, 0.05),
+			Size = kit:Seq({ 0, 0, 0.5, 0.13, 1, 0 }),
 			Color = colours(WHITE, kit.glow),
 			LightEmission = 1,
-			RotSpeed = range(60, 140),
+			RotSpeed = range(-30, 30),
 			LockedToPart = true,
-		}, 1.05)
-		-- Coins of light going round her.
-		kit:Shards(4, 0.07, kit.colour, Enum.Material.Neon, function(i, t, at)
-			local a = t * 0.9 + i * TAU / 4
-			local r = kit.reach * 0.62
-			return cf3(cos(a) * r, kit.h * (0.5 + 0.22 * sin(a * 2 + i)), sin(a) * r)
-				* CFrame.Angles(0, t * 4 + i, 0)
-				* at
-		end, v3(1, 1, 0.22))
+		}, 1.1)
 	end,
 }
 
@@ -503,28 +495,22 @@ RECIPES.glass = {
 		}
 	end,
 	build = function(kit)
-		kit:Shards(
-			6,
-			0.11,
-			WHITE,
-			Enum.Material.Neon,
-			function(i, t, at)
-				local a = t * 0.7 + i * TAU / 6
-				local r = kit.reach * (0.62 + 0.08 * sin(t + i))
-				return cf3(cos(a) * r, kit.h * (0.55 + 0.35 * sin(a + i * 1.1)), sin(a) * r)
-					* CFrame.Angles(t + i, t * 1.3, i)
-					* at
-			end,
-			v3(0.45, 1.3, 0.45),
-			{
+		kit:Emit({ -- splinters of light in all colours
+			Sprite = "glint",
+			Rate = 7,
+			Lifetime = range(0.6, 1.1),
+			Speed = range(0.05, 0.2),
+			Size = kit:Seq({ 0, 0, 0.4, 0.15, 1, 0 }),
+			Color = colours(
 				Color3.fromRGB(255, 150, 200),
 				Color3.fromRGB(255, 225, 130),
 				Color3.fromRGB(140, 240, 190),
 				Color3.fromRGB(130, 200, 255),
-				Color3.fromRGB(200, 150, 255),
-				WHITE,
-			}
-		)
+				Color3.fromRGB(200, 150, 255)
+			),
+			LightEmission = 0.9,
+			RotSpeed = range(-40, 40),
+		}, 1.2)
 		kit:Emit({
 			Texture = SPARK,
 			Rate = 6,
@@ -584,7 +570,23 @@ function Kit:Emit(props, box: number)
 	emitter.Transparency = curve(FADE)
 	emitter.LightInfluence = 0
 	for key, value in props do
-		(emitter :: any)[key] = value
+		if key ~= "Sprite" then
+			(emitter :: any)[key] = value
+		end
+	end
+	if props.Sprite then
+		local stage = self.critter.world:Stage()
+		emitter.Texture = SPARK
+		if stage and stage.Fx then
+			stage.Fx:Sprite(emitter, props.Sprite)
+		end
+	end
+	if props.Sprite or props.Texture == SPARK then
+		local peak = 0
+		for _, key in emitter.Size.Keypoints do
+			peak = max(peak, key.Value)
+		end
+		table.insert(self.glitter, { emitter = emitter, size = emitter.Size, peak = peak, share = 1 })
 	end
 	local speed = emitter.Speed
 	emitter.Speed = range(speed.Min * self.h, speed.Max * self.h)
@@ -638,6 +640,9 @@ function Kit:Shards(
 	for i = 1, count do
 		local part = Instance.new("Part")
 		part.Name = "Bit"
+		local round = Instance.new("SpecialMesh") -- no corners: up close a block is only a block
+		round.MeshType = Enum.MeshType.Sphere
+		round.Parent = part
 		part.Anchored = true
 		part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow = false, false, false, false
 		part.Material = material
@@ -781,6 +786,10 @@ function Looks:_clear()
 		self.light:Destroy()
 		self.light = nil
 	end
+	if self.spot then
+		self.spot:Destroy()
+		self.spot = nil
+	end
 end
 
 function Looks:_build(recipe, colour: Color3, glow: Color3)
@@ -802,6 +811,7 @@ function Looks:_build(recipe, colour: Color3, glow: Color3)
 		thin = critter.world:Thin() * (if critter.glow < 2 then 0.4 else 1),
 		volumes = {},
 		emitters = {},
+		glitter = {},
 		shards = {},
 		force = Vector3.zero,
 	}, Kit)
@@ -816,7 +826,16 @@ function Looks:_build(recipe, colour: Color3, glow: Color3)
 		light.Brightness = recipe.light
 		light.Range = math.clamp(critter.height * 1.9, 6, 60)
 		light.Shadows = false
-		light.Parent = critter:Anchor("back")
+		if recipe.sheen then -- it has a place of its own to wander about
+			local spot = Instance.new("Attachment")
+			spot.Name = "Sheen"
+			spot.Parent = critter:Anchor("back").Parent
+			light.Range = math.clamp(critter.height * 1.1, 4, 40)
+			light.Parent = spot
+			self.spot = spot
+		else
+			light.Parent = critter:Anchor("back")
+		end
 		self.light = light
 		self.recipe = recipe
 	end
@@ -834,6 +853,46 @@ function Looks:Level(level: string)
 	if coat and critter.glow > 0 then
 		self:_build(RECIPES[coat.look], coat.colour, coat.glow)
 	end
+end
+
+-- A giant's glitter before the lens of a kitten would be as large as a tree.
+function Looks:_glitter()
+	local critter = self.critter
+	if critter.portrait then
+		return
+	end
+	local eye = critter.place:PointToObjectSpace(critter.world.eye)
+	for _, kit in self.kits do
+		local far = (eye - v3(0, kit.h * 0.5, 0)).Magnitude - kit.reach * 0.5
+		for _, one in kit.glitter do
+			local on = far > CLOSE
+			if one.emitter.Enabled ~= on then
+				one.emitter.Enabled = on
+			end
+			local share = math.min(1, CAP * max(far, CLOSE) / max(one.peak, 1e-3))
+			if on and math.abs(share / one.share - 1) > 0.2 then
+				one.share = share
+				local keys = {}
+				for i, key in one.size.Keypoints do
+					keys[i] = NumberSequenceKeypoint.new(key.Time, key.Value * share)
+				end
+				one.emitter.Size = NumberSequence.new(keys)
+			end
+		end
+	end
+end
+
+-- Light that wanders over her every few seconds, from the hip over the back to the cheek.
+function Looks:_sheen(kit: any, t: number)
+	local u = (t % WANDER) / SWEEP
+	local light = self.light
+	if u >= 1 then
+		light.Brightness = 0
+		return
+	end
+	light.Brightness = self.recipe.light * sin(pi * u)
+	local at = v3((u - 0.5) * 1.5 * kit.size.X, kit.h * (0.35 + 0.75 * u), -kit.size.Z * (0.35 + 0.35 * u))
+	self.spot.Position = self.critter.hitLocal:PointToObjectSpace(at)
 end
 
 function Looks:Step(dt: number)
@@ -866,8 +925,15 @@ function Looks:Step(dt: number)
 			kit.step(dt, t)
 		end
 	end
+	self.look4 = (self.look4 or 0) - dt
+	if self.look4 <= 0 then
+		self.look4 = 0.25
+		self:_glitter()
+	end
 	local light, recipe = self.light, self.recipe
-	if light and recipe.flicker then
+	if light and recipe.sheen then
+		self:_sheen(self.kits[1], t)
+	elseif light and recipe.flicker then
 		light.Brightness = recipe.light * (0.8 + 0.25 * sin(t * 11) + 0.15 * sin(t * 17.3))
 	elseif light and recipe.turning then
 		light.Color = Color3.fromHSV((t * 0.06) % 1, 0.45, 1)

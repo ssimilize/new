@@ -156,7 +156,11 @@ end
 function Skins:_get(skin: any, fn: (any, { number }) -> (), ahead: boolean?): () -> ()
 	if not self.made[skin.key] then
 		skin.ramp, skin.users, skin.waiting, skin.mb, skin.ahead =
-			Kept.ramp(skin.look, skin.kept and skin.kept[1].middle), 0, {}, 0, true
+			Kept.ramp(skin.look, skin.kept and skin.kept[1].middle, skin.kept and skin.kept[1].spread),
+			0,
+			{},
+			0,
+			true
 		self.made[skin.key] = skin
 		table.insert(self.queue, skin)
 	end

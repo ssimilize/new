@@ -11,6 +11,9 @@
 		Kept.ramp(look, middle?) -> ramp                what each brightness becomes; middle = kept.middle: how bright most of this body
 		                                                is. That is what gets the colour of the coat: a white one turns golden, too
 		Kept.toned(ramp, colour) -> colour              the same for one colour
+		    A look with `hue` asks for more than brightness: red and violet count as darker, yellow and green as lighter, and what
+		    lies between the darkest and the lightest of this body is stretched (kept.spread). A pink bud on a lime belly is as
+		    bright as it is, and would be one flat gold; so its pattern stays, in three tones.
 
 	How bright a pixel is stands there for each one, its hue once for four: a third of the room, and how bright it is is all a
 	look asks for. 256 wide = 96 KB, 512 wide = 384 KB.
@@ -25,11 +28,22 @@ export type Look = {
 	strength: number, -- 1 = nothing of the old colours is left
 	eyes: number?, -- below this brightness a pixel stays what it is
 	middle: number?, -- the brightness with the colour the coat is known by
+	hue: boolean?, -- the pattern stays readable: by hue, too, and stretched
 }
-export type Kept = { side: number, light: buffer, hue: buffer, bare: { any }, middle: number }
+export type Kept = {
+	side: number,
+	light: buffer,
+	hue: buffer,
+	bare: { any },
+	middle: number,
+	spread: { number }, -- of `hue`: the tone half of the body is darker than, and how far its tones lie apart
+}
 
 local DARK, LINE = 0.17, 0.16 -- darker than that is a black body; darker than that is an outline on any other
-local floor = math.floor
+local WARM, COLD = -0.34, -0.15 -- how much red and blue, over their brightness, count for a look with `hue`
+local APART, STRETCH = 0.62, 1.9 -- so far apart the tones of a body shall lie, but nothing is stretched more than that
+local HUE = 1025 -- where a ramp says that it wants the hue
+local floor, clamp = math.floor, math.clamp
 local EVERY = 8 -- rows between two looks at the clock
 
 -- The brightness half of the body is darker than, without its face and, if she is not black herself, without her outlines.
@@ -63,6 +77,42 @@ local function middleOf(light: buffer, side: number, bare: { any }): number
 	end
 	local all = half(1)
 	return if all < DARK then all else half(floor(LINE * 255))
+end
+
+-- The same for looks with `hue`: { middle, spread }, without face and outlines.
+local function spreadOf(light: buffer, hue: buffer, side: number, bare: { any }): { number }
+	local count, all = table.create(256, 0), 0
+	for y = 0, side - 1, 4 do
+		for x = 0, side - 1, 4 do
+			local l = buffer.readu8(light, y * side + x)
+			local free = l > LINE * 255
+			for _, one in bare do
+				free = free
+					and not (x >= one.x and x < one.x + one.side and y >= one.y and y < one.y + one.side)
+			end
+			if free then
+				local at = (y // 2) * side + x
+				local cr, cb = (buffer.readu8(hue, at) - 128) * 2, (buffer.readu8(hue, at + 1) - 128) * 2
+				local key = clamp(floor(l + cr * WARM + cb * COLD), 0, 255)
+				count[key + 1] += 1
+				all += 1
+			end
+		end
+	end
+	if all == 0 then
+		return { 0.5, 0.5 }
+	end
+	local function share(of: number): number
+		local sum = 0
+		for i = 1, 256 do
+			sum += count[i]
+			if sum >= all * of then
+				return (i - 1) / 255
+			end
+		end
+		return 1
+	end
+	return { share(0.5), share(0.92) - share(0.08) }
 end
 
 function Kept.new(pixels: buffer, side: number, bare: { any }, most: number, rest: () -> ()): Kept
@@ -105,12 +155,20 @@ function Kept.new(pixels: buffer, side: number, bare: { any }, most: number, res
 	for i, one in bare do
 		squares[i] = { x = one.x // step, y = one.y // step, side = one.side // step }
 	end
-	return { side = small, light = light, hue = hue, bare = squares, middle = middleOf(light, small, squares) }
+	return {
+		side = small,
+		light = light,
+		hue = hue,
+		bare = squares,
+		middle = middleOf(light, small, squares),
+		spread = spreadOf(light, hue, small, squares),
+	}
 end
 
 local function lay(kept: Kept, out: buffer, ramp: { number }?, square: any, rest: () -> ())
 	local side, light, hue = kept.side, kept.light, kept.hue
 	local read8, write32 = buffer.readu8, buffer.writeu32
+	local hued = ramp and ramp[HUE] ~= nil
 	for y = square.y, square.y + square.side - 1 do
 		local hues = (y // 2) * side
 		for x = square.x, square.x + square.side - 1 do
@@ -121,7 +179,16 @@ local function lay(kept: Kept, out: buffer, ramp: { number }?, square: any, rest
 			if ramp then
 				local i = l * 4
 				local stay = ramp[i + 1]
-				r, g, b = r * stay + ramp[i + 2], g * stay + ramp[i + 3], b * stay + ramp[i + 4]
+				if hued then
+					i = clamp(floor(l + cr * WARM + cb * COLD), 0, 255) * 4
+					local new = 1 - stay
+					r, g, b =
+						r * stay + ramp[i + 2] * new,
+						g * stay + ramp[i + 3] * new,
+						b * stay + ramp[i + 4] * new
+				else
+					r, g, b = r * stay + ramp[i + 2], g * stay + ramp[i + 3], b * stay + ramp[i + 4]
+				end
 			end
 			r = if r < 0 then 0 elseif r > 255 then 255 else r // 1
 			g = if g < 0 then 0 elseif g > 255 then 255 else g // 1
@@ -144,17 +211,24 @@ function Kept.paint(kept: Kept, ramp: { number }?, rest: () -> ()): (buffer, num
 	return out, side
 end
 
--- What each brightness 0..255 becomes: how much of the old colour stays, and what is added to red, green and blue.
-function Kept.ramp(look: Look, middle: number?): { number }
+-- What each brightness 0..255 becomes: how much of the old colour stays, and what is added to red, green and blue. With `hue` the
+-- first is asked by brightness and the colour by tone, so there the colour stands in full.
+function Kept.ramp(look: Look, middle: number?, spread: { number }?): { number }
 	local out = table.create(1024)
 	local stops, strength, eyes = look.stops, look.strength, look.eyes or 0.13
 	local shift = if middle then ((look.middle or 0.58) - middle) * 0.85 else 0
+	local from, gain = 0, 1
+	if look.hue and spread then
+		from = spread[1]
+		gain = clamp(APART / math.max(spread[2], 0.01), 0.8, STRETCH)
+		shift = (look.middle or 0.58) - from
+	end
 	if middle and middle < DARK then
 		eyes = 0.03
 	end
 	for i = 0, 255 do
 		local raw = i / 255
-		local t = math.clamp(raw + shift, 0, 1)
+		local t = clamp(from + (raw - from) * gain + shift, 0, 1)
 		local colour = stops[#stops][2]
 		for s = 2, #stops do
 			if t <= stops[s][1] then
@@ -166,20 +240,29 @@ function Kept.ramp(look: Look, middle: number?): { number }
 		-- Softly from "leave it" to "all new", or the eyes would get a hard ring.
 		local share = strength * math.clamp((raw - eyes) / 0.08, 0, 1)
 		table.insert(out, 1 - share)
+		share = if look.hue then 1 else share
 		table.insert(out, colour.R * 255 * share)
 		table.insert(out, colour.G * 255 * share)
 		table.insert(out, colour.B * 255 * share)
+	end
+	if look.hue then
+		out[HUE] = 1
 	end
 	return out
 end
 
 function Kept.toned(ramp: { number }, colour: Color3): Color3
-	local i = math.clamp((colour.R * 77 + colour.G * 141 + colour.B * 38) * 255 // 256, 0, 255) * 4
-	local stay = ramp[i + 1]
+	local l = (colour.R * 77 + colour.G * 141 + colour.B * 38) / 256
+	local i = clamp(floor(l * 255), 0, 255) * 4
+	local stay, new = ramp[i + 1], 1 / 255
+	if ramp[HUE] then
+		i = clamp(floor((l + (colour.R - l) * WARM + (colour.B - l) * COLD) * 255), 0, 255) * 4
+		new *= 1 - stay
+	end
 	return Color3.new(
-		math.clamp(colour.R * stay + ramp[i + 2] / 255, 0, 1),
-		math.clamp(colour.G * stay + ramp[i + 3] / 255, 0, 1),
-		math.clamp(colour.B * stay + ramp[i + 4] / 255, 0, 1)
+		clamp(colour.R * stay + ramp[i + 2] * new, 0, 1),
+		clamp(colour.G * stay + ramp[i + 3] * new, 0, 1),
+		clamp(colour.B * stay + ramp[i + 4] * new, 0, 1)
 	)
 end
 
