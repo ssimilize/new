@@ -14,6 +14,8 @@ end
 local lab = ReplicatedStorage:WaitForChild("PlayLab")
 local Play = require(lab.Play)
 local scene = require(lab.Scenes:WaitForChild(args.play)) :: any
+workspace:SetAttribute("PlayHour", args.hour or scene.hour or 10) -- a film is at ten in the morning
+Play.Hour(workspace:GetAttribute("PlayHour"))
 
 local bridge = ServerStorage:WaitForChild("QABridge") :: BindableFunction
 local function call(command: string, more: any?): any
@@ -70,6 +72,6 @@ local result = {
 	everybody = all and count(reports) >= clients,
 	joined = ready,
 	clients = reports,
-	server = { traffic = call("traffic"), memory = Play.Memory() },
+	server = { traffic = call("traffic"), memory = Play.Memory(), problems = Play.Problems() },
 }
 StudioTestService:EndTest(HttpService:JSONEncode(result))

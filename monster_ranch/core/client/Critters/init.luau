@@ -15,9 +15,12 @@
 	Critters.Near(position, radius) -> { critter }
 	Critters.Thump(position, power)          the ground shakes here: small pets hop (0 to 1)
 	Critters.List() -> { critter }           Critters.Stats() -> { all, full, light, bones, writes, sizes,
-	                                         mb, bodies = memory of the workshop bodies here (computed), how many }
+	                                         mb, bodies = memory of the workshop bodies here (computed), how many,
+	                                         coats, painted = the same for the pictures of coats }
 	Critters.Floor(fn?)                      fn(x, z) -> studs or nil: the ground of the world, everybody who walks stays on it
 	Critters.Preload(line, form, stuff?)     fetches a body before it is needed
+	Critters.Ahead(coat, seconds? = 20)      a weather comes: the pictures of this coat are painted for every body in sight and for
+	                                         those that come into sight meanwhile, so that `Coat` changes them in the same frame
 	Critters.Height(kg) -> studs
 
 	critter:Place(cframe)                    where her feet stand, at once (also every frame, to carry her)
@@ -45,7 +48,9 @@
 	critter:Trail(0 .. 1 | nil)              a long tail lies out behind her instead of up: somebody sits on her
 	critter:Role(role?)                      as in New, when it changes
 	critter:Quiet(on)                        no sound, dust or shaking from her for a while
-	critter:Dress(outfit)  critter:Coat(id?)  critter:Rank(number)
+	critter:Dress(outfit)  critter:Rank(number)
+	critter:Coat(id?, show?)                 the look of a weather, at once if it was painted ahead; show = with a shake and glitter.
+	                                         Lamp, sparks and companion only on the nearest ones (GLOW)
 	critter:Stuff(id?)                       what she is made of, an id of content/Stuffs; nil = as she was built. The body she
 	                                         has stays until the new one is made
 	critter:Poke(from?, power? = 1)          a finger from there: she gives way as her stuff does, with its sound
@@ -70,11 +75,13 @@ local Bin = require(ReplicatedStorage.Packages.Bin)
 local Pool = require(ReplicatedStorage.Packages.Pool)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 
+local Coats = require(ReplicatedStorage.Content.Coats)
 local Critter = require(script.Critter)
 local Pose = require(script.Pose)
 local Picture = require(script.Picture)
 local Rig = require(script.Rig)
 local Limits = require(script.Limits)
+local Looks = require(script.Looks)
 local Skins = require(script.Skins)
 local Shapes = require(script.Shapes)
 local Sparks = require(script.Sparks)
@@ -87,6 +94,7 @@ local Critters = {}
 local THIN = { 0.35, 0.7, 1 }
 local FAR = 420 -- studs, for a pet of 3 studs; bigger ones are seen from further away
 local RANK_EVERY = 0.25
+local TIDY = 10 -- seconds between two looks at what nobody wears
 -- A body from the workshop costs about eight times what an old one does (its solver), so small ones move at a lower rate
 -- and use their far copy, and only so many are moved in one frame; whoever is large on the screen is always among them.
 local PUPPETS = { 4, 8, 14 }
@@ -298,6 +306,7 @@ local CUES: { [string]: { any } } = {
 	bump = { "bump", "stars", 0.5, "mouth" },
 	trick = { "whoosh" },
 	bathe = { "splash", "splash", 1, "feet" },
+	coat = { nil, "sparkle", 0.8, "back" }, -- thirty at once: whoever brings the weather is heard, not they
 }
 -- Which landing and step she makes: "light", "heavy" or "giant".
 local function weight(height: number): string
@@ -362,9 +371,16 @@ function World:_cue(stage, name: string, critter, power: number, show: boolean?)
 		end
 	else
 		local cue = CUES[name]
-		stage.Sound:Play(cue[1], sound)
-		if cue[2] then
-			stage.Fx:Burst(cue[2], critter.place * critter:Local(cue[4]), { size = size * cue[3] })
+		if cue[1] then
+			stage.Sound:Play(cue[1], sound)
+		end
+		if cue[2] and not (name == "coat" and critter.glow == 0) then
+			local how = { size = size * cue[3], colour = critter.coat and critter.coat.glow }
+			stage.Fx:Burst(
+				cue[2],
+				critter.place * critter:Local(cue[4]),
+				if name == "coat" then how else { size = how.size }
+			)
 		end
 	end
 end
@@ -403,7 +419,7 @@ local HILL = 200 -- studs; further away a woken hill is one of the many, too
 function World:_crowded(list: { any }, limits: any): boolean
 	local seen, ridden = 0, {}
 	for _, critter in list do
-		critter.simple = false
+		critter.simple, critter.named = false, false
 		if critter.score > 0 then
 			seen += 1
 			if critter.role == "ridden" and not critter.own then
@@ -429,11 +445,81 @@ function World:_crowded(list: { any }, limits: any): boolean
 			critter.score = -1
 		elseif role == "close" or role == "hill" and critter.away < HILL or table.find(ridden, critter) then
 			critter.score *= 4
+			critter.named = true
 		else
 			critter.simple = true
 		end
 	end
 	return true
+end
+
+-- How many, the nearest first, have all of what a coat brings (2), and up to which one there is a thin glitter (1).
+local GLOW = { { 3, 8 }, { 8, 20 }, { 14, 40 } }
+
+-- list: the nearest first, with their levels.
+function World:_shine(list: { any })
+	local most, thin = GLOW[self.quality][1], GLOW[self.quality][2]
+	local n = 0
+	for _, critter in list do
+		if critter.coat and critter.level ~= "off" then
+			n += 1
+			local held = if critter.glow == 2 then 2 else 0 -- a little late, or it flickers at the edge
+			local glow = if critter.portrait or n <= most + held then 2 elseif n <= thin then 1 else 0
+			if glow ~= critter.glow then
+				critter.glow = glow
+				critter.looks:Level(critter.level)
+				critter.wear:Level(critter.level)
+			end
+		end
+	end
+end
+
+-- Paints a coat for all who are in sight, before they need it.
+function World:Ahead(id: string, seconds: number?)
+	local coat = Coats.ById[id]
+	assert(coat, "Critters: there is no coat called " .. tostring(id))
+	local ahead = self.ahead
+	if not ahead or ahead.coat ~= coat then
+		self:_behind()
+		self.ahead = { coat = coat, till = 0, backs = {} }
+	end
+	self.ahead.till = math.max(self.ahead.till, self.now + (seconds or 20))
+	self.rankIn = 0
+end
+
+function World:_behind()
+	for _, back in self.ahead and self.ahead.backs or {} do
+		back()
+	end
+	self.ahead = nil
+end
+
+function World:_paintAhead(list: { any })
+	local ahead = self.ahead
+	if not ahead then
+		return
+	elseif self.now > ahead.till then
+		self:_behind()
+		return
+	end
+	local look = Looks.skin(ahead.coat)
+	for _, critter in list do
+		local puppet = critter.puppet
+		local from = puppet and puppet.parts[1] and puppet.parts[1].from
+		if from and critter.level ~= "off" and not critter.portrait and not ahead.backs[from.key] then
+			local kept = self.meshes:Kept(from)
+			if kept then
+				ahead.backs[from.key] = self.skins:Over(
+					from.key,
+					kept,
+					ahead.coat.id,
+					look,
+					function() end,
+					true
+				)
+			end
+		end
+	end
 end
 
 -- Who may have a full body, who a light one, and how often each is posed.
@@ -474,7 +560,7 @@ function World:_rank()
 	local fulls = if self.crowd then limits.named else limits.full
 	local lights = if self.crowd then limits.crowd else limits.light
 	-- No room for one more full body: whoever wears a light one keeps it until somebody has gone.
-	local packed = self.meshes:Weight() > limits.mb
+	local packed = self.meshes:Weight() + self.skins:Weight() > limits.mb
 	for _, critter in list do
 		local level = critter.detail
 		if critter.portrait then
@@ -499,7 +585,8 @@ function World:_rank()
 		elseif
 			critter.puppet
 			and level ~= "full"
-			and critter.pixels < (if critter.level == "light" and critter.ranked then 72 else 50)
+			and critter.pixels
+				< (if critter.level == "light" and critter.ranked and not critter.named then 72 else 50)
 		then
 			level = "light" -- in the place of a full one when all light ones are given away
 			if lights > 0 then
@@ -553,6 +640,8 @@ function World:_rank()
 			critter.every = 1 / 30
 		end
 	end
+	self:_shine(list)
+	self:_paintAhead(list)
 end
 
 function World:_step(dt: number)
@@ -572,10 +661,11 @@ function World:_step(dt: number)
 		end
 		self.sparks:Quality(quality)
 	end
-	self.tidyIn = (self.tidyIn or 10) - dt
+	self.tidyIn = (self.tidyIn or TIDY) - dt
 	if self.tidyIn <= 0 then
-		self.tidyIn = 10
+		self.tidyIn = TIDY
 		self.meshes:Tidy(self.list, self.limits[quality])
+		self.skins:Tidy(TIDY)
 	end
 	self.rankIn -= dt
 	if self.rankIn <= 0 then
@@ -865,6 +955,12 @@ function Critters.Preload(line: string, form: number, stuff: string?)
 	end
 end
 
+function Critters.Ahead(coat: string, seconds: number?)
+	if world then
+		world:Ahead(coat, seconds)
+	end
+end
+
 function Critters.Height(kg: number): number
 	return Laws.bodyStuds(kg)
 end
@@ -879,6 +975,7 @@ function Critters.Stats()
 	stats.mb, stats.bodies = 0, 0
 	if world then
 		stats.mb, stats.bodies = world.meshes:Weight()
+		stats.coats, stats.painted = world.skins:Weight()
 	end
 	return stats
 end

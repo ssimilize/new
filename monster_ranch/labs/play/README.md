@@ -21,6 +21,7 @@ python labs/play/play.py --close         # closes only the Studio it opened
 ```lua
 return {
 	seconds = 40,
+	hour = 10,                                      -- the hour the film begins at; 10 when the scene says nothing
 	server = function(stage) stage.call("system", { system = "Mount", method = "Where", ... }) end,   -- core/server/QABridge
 	client = function(stage)                         -- stage.index: 1, 2 .. who is who; stage.seconds
 		stage.call("request", { action = "Big.Set", payload = { ... } })                                 -- core/client/QABridge

@@ -39,13 +39,19 @@ if game:GetService("RunService"):IsStudio() then
 end
 
 -- The opening takes the cover away (boot/first) when there is something to see. Without it nobody would. In the open world that
--- is when she has a body and the things around her stand; a system that shows something of its own first sets Ready itself.
+-- is when she has a body and the things around her stand; a system that shows something of its own first sets Ready itself, and
+-- while the film of the first minute says that it does (Story:Opening), the cover waits for it.
 if not kernel:Get("Opening") then
 	local first = game:GetService("ReplicatedFirst")
 	local land = kernel:Get("Land")
+	local story = kernel:Get("Story")
 	local till = os.clock() + SETTLES
 	while land and land.Settled and os.clock() < till and not first:GetAttribute("Ready") do
-		if kernel.Player.Character and land:Settled() then
+		if
+			kernel.Player.Character
+			and land:Settled()
+			and not (story and story.Opening and story:Opening())
+		then
 			break
 		end
 		task.wait(0.1)

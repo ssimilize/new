@@ -11,6 +11,7 @@ if not remote then
 	return -- somebody plays by hand
 end
 local Play = require(lab.Play)
+Play.Hour(workspace:GetAttribute("PlayHour") or 10)
 local player = Players.LocalPlayer
 local times: any = { script = time() }
 
@@ -86,6 +87,7 @@ remote:FireServer(
 		long = call("long"),
 		critters = call("bodies"),
 		notes = notes,
+		problems = Play.Problems(),
 		err = if worked then nil else why,
 	})
 )

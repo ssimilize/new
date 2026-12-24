@@ -81,8 +81,18 @@ return function(t)
 				end
 				steps(c, 1, 30)
 				expect(world.crowd).toBe(true)
-				for _, one in { mine, foe, riders[1], riders[2], riders[3] } do
-					expect(one.level).toBe("full")
+				for index, one in { mine, foe, riders[1], riders[2], riders[3] } do
+					if one.level ~= "full" then
+						error(
+							string.format(
+								"%d is %s, %.0f px, %.0f away",
+								index,
+								one.level,
+								one.pixels,
+								one.away
+							)
+						)
+					end
 				end
 				for _, one in { riders[4], riders[5], near, hill, many[1], many[24] } do
 					expect(one.level).toBe("light")

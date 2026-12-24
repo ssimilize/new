@@ -470,6 +470,11 @@ end
 -- The game this client plays (options.set), before anything of it runs.
 function ClientHarness:_release(): any
 	local Release = self:require(self.world.game:GetService("ReplicatedStorage").Content.Release)
+	for _, name in Release.Only.sky do -- a system of the old game brings its game: how many pets, how much memory
+		if self.systems:FindFirstChild(name) then
+			Release.Set = "sky"
+		end
+	end
 	Release.Set = self.options.set or Release.Set
 	return Release
 end
@@ -477,11 +482,6 @@ end
 -- Runs boot/client/Main.client.luau, capturing the client kernel it creates.
 function ClientHarness:Boot()
 	local Release = self:_release()
-	for _, name in Release.Only.sky do -- a system of the old game brings its game: how many pets, how much memory
-		if self.systems:FindFirstChild(name) then
-			Release.Set = "sky"
-		end
-	end
 	table.clear(Release.Off)
 	local kernelModule = self:require(self.core.ClientKernel)
 	self:require(self.core.Steps).Clock = os.clock
