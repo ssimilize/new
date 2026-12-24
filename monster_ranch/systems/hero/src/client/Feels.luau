@@ -294,6 +294,19 @@ function Feels.looks(ctx: any, system: any)
 			end, 3, 0.85)
 		end
 	end)
+	-- Three rocks sing their sizes and she gives them back: each with the call of that size, as in a fight.
+	local task: string? = nil
+	ctx.Cue:Subscribe("Tasks.Began", function(kind: string)
+		task = kind
+	end)
+	ctx.Cue:Subscribe("Tasks.Ended", function()
+		task = nil
+	end)
+	ctx.Cue:Subscribe("Big.Tapped", function(size: number)
+		if task == "copy" then
+			system:Do("call", { size = size })
+		end
+	end)
 	-- The dog of Toon: first his tail, then his face, as high as he has it now.
 	ctx.Cue:Subscribe("Land.Hound", function(what: string)
 		local mine, Land = me(), ctx:Get("Land")
