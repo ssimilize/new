@@ -33,6 +33,7 @@
 	  Home:Hush(player, on)                          nobody builds, no visitor comes: a Suction Night
 	  Home:Giant(player) -> 0..3                     see giant.at; topic Rises when he gets up
 	  Home:RegisterStep(name, fn(player, to) -> why | nil)     the next step has to wait (walk: he has not walked yet)
+	  Home:Wished(player, name)                      the wish of this visitor came true: it has no other one while it is here (village)
 	  Home:Call(player)                              visitors come now, whatever the hour (the first evening, a call tower)
 
 	The laziest cheats: placing what one has not (Bag:Take first), placing at somebody's home (only when invited, and it stays a thing
@@ -50,6 +51,7 @@ local Guests = require(replicated.Systems.Home.Guests)
 local Rules = require(replicated.Systems.Home.Rules)
 local Stack = require(replicated.Systems.Home.Stack)
 local Things = require(replicated.Systems.Home.Things)
+local Body = require(replicated.Systems.Mount.Config)
 
 local Home = {
 	Name = "Home",
@@ -85,6 +87,7 @@ local more, posts, calls, hands, waits, frames =
 local places: { [string]: any } = {} -- [site id] = row of Lands.SITES
 local owners: { [number]: any } = {} -- user id -> player; the kernel knows her only when PlayerAdded is over, Big asks before
 local hushed: { [number]: boolean } = {}
+local wakes: { [any]: number } = {} -- who has just come in: so many seconds until she stands at her own gate
 local ROW = 3 -- so many at once are a row
 local visited: { [string]: number } = {} -- "guest_owner" = day
 
@@ -824,6 +827,47 @@ local function invite(player: any, args: any)
 	return { on = args.on }
 end
 
+-- Inside this gate, looking over the ranch, wherever it is.
+local function enter(player: any, frame: CFrame, walks: boolean): (number, number)
+	local at = (frame * CFrame.new(0, 0, Config.GATE.z - 10)).Position
+	local ground = Land:Height(at.X, at.Z)
+	local way = at - frame.Position
+	Mount:Put(
+		player,
+		at.X,
+		if walks then math.max(at.Y, ground) + 1 else ground,
+		at.Z,
+		"home",
+		math.atan2(way.X, way.Z)
+	)
+	return at.X, at.Z
+end
+
+-- Whoever comes back wakes at home, and not in the middle of the land. The first evening belongs to the story; two seconds, so that walk
+-- has laid him where he went to yesterday; and not when she has already gone somewhere.
+local function wake(player: any)
+	local left = wakes[player]
+	if not left then
+		return
+	elseif left > 1 then
+		wakes[player] = left - 1
+		return
+	end
+	wakes[player] = nil
+	local Story = ctx:GetSystem("Story")
+	local at, frame, walks = Mount:Where(player), Home:Frame(player)
+	if
+		Story
+		and Story:Did(player, "mama")
+		and at
+		and frame
+		and (at.x - Body.START[1]) ^ 2 + (at.z - Body.START[2]) ^ 2 < 64
+		and not Mount:Busy(player)
+	then
+		enter(player, frame, walks)
+	end
+end
+
 local function visit(player: any, args: any)
 	local site, row = places[args.site], ctx:Global().sites[args.site]
 	if not site or not row then
@@ -836,15 +880,7 @@ local function visit(player: any, args: any)
 	if owner then
 		frame, walks = Home:Frame(owner)
 	end
-	local at = frame * CFrame.new(0, 0, Config.GATE.z - 10)
-	local x, z = at.Position.X, at.Position.Z
-	Mount:Put(
-		player,
-		x,
-		if walks then math.max(at.Y, Land:Height(x, z)) + 1 else Land:Height(x, z),
-		z,
-		"home"
-	)
+	local x, z = enter(player, frame, walks)
 	return { x = x, z = z }
 end
 
@@ -1001,6 +1037,15 @@ function Home:Guests(player: any): { [string]: any }
 		list[name] = table.clone(guest)
 	end
 	return list
+end
+
+-- It had a wish and it came true: one for each visit.
+function Home:Wished(player: any, name: string)
+	local guest = ctx:Section(player).guests[name]
+	if guest and not guest.wished then
+		guest.wished = true
+		ctx:Dirty(player, "guests", name)
+	end
 end
 
 function Home:Like(player: any, name: string): (number?, string?)
@@ -1184,6 +1229,7 @@ function Home.Init(context)
 	end)
 	ctx:Every(1, function()
 		for _, player in ctx:Players() do
+			wake(player)
 			lights(player) -- also workers and new friends count
 		end
 	end)
@@ -1199,7 +1245,7 @@ end
 
 function Home.PlayerAdded(player)
 	local save, session = ctx:Section(player), ctx:Session(player)
-	owners[player.UserId] = player
+	owners[player.UserId], wakes[player] = player, 2
 	session.site = claim()
 	if session.site then
 		ctx:Global().sites[session.site] =
@@ -1244,7 +1290,7 @@ function Home.PlayerRemoving(player)
 	for slot in Home:Pieces(player) do
 		Big:Forget(Rules.key(player.UserId, slot)) -- the save keeps how large it was
 	end
-	owners[player.UserId] = nil
+	owners[player.UserId], wakes[player] = nil, nil
 	local site = Home:Site(player)
 	if site then
 		ctx:Global().sites[site.id] = false

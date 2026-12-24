@@ -217,6 +217,36 @@ return function(t)
 			expect(Home:Pieces(p)[slot].size).toBe(2)
 		end)
 
+		it(
+			"wakes her at her own gate, wherever he lies, but never out of the first film or from where she went",
+			function()
+				local h, at, _, _, did = boot()
+				local p = h:Join()
+				local Home = h:System("Home")
+				at[p.UserId] = { x = 0, z = 60 }
+				h:Advance(4)
+				expect(at[p.UserId].z).toBe(60) -- the film has not been seen yet
+				did[p.UserId] = "mama"
+				p = h:Rejoin(p, 20 * 3600)
+				at[p.UserId] = { x = 0, z = 60 }
+				local bed = t.Roblox.CFrame.new(1500, 6, 300)
+				local off = Home:RegisterFrame("walk", function()
+					return bed
+				end)
+				h:Advance(4)
+				expect(Home:Owner(at[p.UserId].x, at[p.UserId].z)).toBe(p)
+				expect(at[p.UserId].x).toBe(1500)
+				off()
+				at[p.UserId] = { x = 0, z = 60 } -- later she is where she wants to be
+				h:Advance(4)
+				expect(at[p.UserId].z).toBe(60)
+				p = h:Rejoin(p, 3600)
+				at[p.UserId] = { x = 90, z = 60 }
+				h:Advance(4)
+				expect(at[p.UserId].x).toBe(90)
+			end
+		)
+
 		it("knows every thing by one name only", function()
 			expect(Rules.of("h_7_3")).toBe(7)
 			expect(Rules.of("h_7_03")).toBeNil()

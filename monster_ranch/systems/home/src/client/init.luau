@@ -10,6 +10,8 @@
 	  Home:Build(recipe?)                looks down on the ranch she stands on; with this one in the hand
 	  Home:Yard(user?) -> Yard | nil     a ranch in sight; without user my own
 	  Home:Mine() -> { id, x, z } | nil  my site
+	  Home:Where() -> Vector3 | nil      the middle of my ranch, also when he has carried it to another land
+	  Home:Go() -> ok, why               takes me to my gate
 	  Home:Act(user?, slot, guest?) -> seconds       it does its act now
 	  Home:RegisterSizes(name, fn(user, slot) -> size | nil)     drawn in this size for now, whatever is saved
 	  Home:RegisterFrame(name, fn(user, now) -> CFrame | nil)    where the whole ranch is just now
@@ -504,6 +506,17 @@ end
 
 function Home:Mine(): any
 	return mine and mine.site
+end
+
+function Home:Where(): Vector3?
+	return mine and mine.plot.Position
+end
+
+function Home:Go(): (boolean, any)
+	if not mine then
+		return false, "You have no ranch here."
+	end
+	return ctx.Net:Request("Visit", { site = mine.site.id })
 end
 
 function Home:Build(recipe: string?)
