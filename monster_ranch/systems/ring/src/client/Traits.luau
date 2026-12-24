@@ -228,28 +228,25 @@ of.clay = {
 	use = function(m, s)
 		local f, h, t = s.me, s.me.tall, s.t
 		local u = h / 10
-		local flat = at(
-			t,
-			{
-				0.05,
-				1,
-				"in",
-				0.2,
-				0.16,
-				"hold",
-				0.74,
-				0.16,
-				"back",
-				0.92,
-				1.28,
-				1.05,
-				0.92,
-				1.18,
-				1.04,
-				1.28,
-				1,
-			}
-		)
+		local flat = at(t, {
+			0.05,
+			1,
+			"in",
+			0.2,
+			0.16,
+			"hold",
+			0.74,
+			0.16,
+			"back",
+			0.92,
+			1.28,
+			1.05,
+			0.92,
+			1.18,
+			1.04,
+			1.28,
+			1,
+		})
 		m:Act(f, { press = flat })
 		if t < 0.6 then
 			-- From above, once to and fro, and away again.
@@ -342,7 +339,7 @@ of.plush = {
 			f.at,
 			ball,
 			0.68 * u,
-			{ near = (0.15 + 0.5 * -sin(a)) * h, turn = -a * 1.4 }
+			{ colour = WOOL, near = (0.15 + 0.5 * -sin(a)) * h, turn = -a * 1.4 }
 		)
 		wound(m, s, f, min(4, floor(t / 0.13) + 1), at(t, { 0, 1.25, "out", 0.5, 0.96 }))
 		local paw = me.at + V(0.2, 0.45, 0) * me.tall
@@ -350,8 +347,8 @@ of.plush = {
 		m:Rope(
 			s,
 			"r",
-			{ paw, paw:Lerp(belly, 0.5) - UP * 0.1 * h * (1 - v), belly },
-			0.02 * (h + me.tall),
+			{ paw, m:As(belly, paw):Lerp(paw, 0.5) - UP * 0.12 * me.tall * (1 - v), belly },
+			0.035 * h,
 			WOOL
 		)
 		m:Act(f, {
@@ -378,10 +375,10 @@ holds.wool = {
 			f.at,
 			V(0.74, 0.18, 0) * h,
 			0.6 * h / 10,
-			{ near = 0.4 * h, turn = 0.2 * sin(s.t * 2) }
+			{ colour = WOOL, near = 0.4 * h, turn = 0.2 * sin(s.t * 2) }
 		)
-		local a, b = f.at + UP * 0.45 * h, by.at + UP * 0.45 * by.tall
-		m:Rope(s, "r", { a, a:Lerp(b, 0.5) - UP * 0.12 * h, b }, 0.016 * (h + by.tall), WOOL)
+		local a, b = by.at + UP * 0.45 * by.tall, f.at + V(-0.4, 0.45, 0) * h
+		m:Rope(s, "r", { a, m:As(b, a):Lerp(a, 0.5) - UP * 0.14 * by.tall, b }, 0.03 * h, WOOL)
 		m:Act(f, { lean = 0.05 * sin(s.t * 6) })
 	end,
 }

@@ -674,20 +674,21 @@ R["toon/sign_lump"] = sign(function(card)
 	card:Fill(oval(-0.3, 0.3, 0.5, 0.36, 0.5), 0xF6A878)
 end)
 
+-- White: it has the colour of the wool that comes from it.
 R["toon/sign_yarn"] = sign(function(card)
 	card:Fill(oval(0, 0, 3.6), INK)
-	card:Fill(oval(0, 0, 3.15), 0xF7C9A0)
+	card:Fill(oval(0, 0, 3.15), 0xE2E2E2)
 	for i = -2, 2 do
 		local k = i * 1.05
 		card:Line(
 			{ { -2.7 + 0.25 * i * i, k - 0.9 }, { 0, k + 0.55 }, { 2.7 - 0.25 * i * i, k - 0.5 } },
 			{ 0, 0.4, 0 },
-			0xD98A5C,
+			0x9E9E9E,
 			3
 		)
 	end
-	card:Line({ { -1.6, 2.3 }, { 0.6, 0.4 }, { 2.2, -1.9 } }, { 0.7, 0.8, 0.5 }, 0xFFE6CC, 3)
-	card:Line({ { -2.4, 1.2 }, { -0.4, -0.7 }, { 0.9, -2.7 } }, { 0.6, 0.7, 0.4 }, 0xFFE6CC, 3)
+	card:Line({ { -1.6, 2.3 }, { 0.6, 0.4 }, { 2.2, -1.9 } }, { 0.7, 0.8, 0.5 }, WHITE, 3)
+	card:Line({ { -2.4, 1.2 }, { -0.4, -0.7 }, { 0.9, -2.7 } }, { 0.6, 0.7, 0.4 }, WHITE, 3)
 end)
 
 -- A bar of light that runs over a mirror.

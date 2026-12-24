@@ -157,32 +157,47 @@ function Magic:Loop(
 	)
 end
 
--- A rope through these places, in short twisted pieces.
+-- How far a place of the picture is from the lens.
+function Magic:Away(point: Vector3): number
+	local eye = workspace.CurrentCamera.CFrame
+	return max(0.1, (self.stand:World(point) - eye.Position):Dot(eye.LookVector))
+end
+
+-- The place as far away as `like` that looks as if it were at `point`: from a kitten to a hill, in the picture.
+function Magic:As(point: Vector3, like: Vector3): Vector3
+	local eye = self.stand.base:PointToObjectSpace(workspace.CurrentCamera.CFrame.Position)
+	eye -= V(0, self.stand:World(Vector3.zero).Y, 0)
+	return eye + (point - eye) * (self:Away(like) / self:Away(point))
+end
+
+-- A rope through these places, in short twisted pieces; thick: at its far end. In the picture it is as thick everywhere.
 function Magic:Rope(s, key: string, points: { Vector3 }, thick: number, colour: Color3)
 	local eye = workspace.CurrentCamera.CFrame.Position
 	local n = 0
+	local share = thick / self:Away(points[#points])
 	for i = 1, #points - 1 do
 		local a, b = self.stand:World(points[i]), self.stand:World(points[i + 1])
-		local far = (b - a).Magnitude
-		if far < 0.01 then
+		local near, far = self:Away(points[i]), self:Away(points[i + 1])
+		local long = (self:As(points[i + 1], points[i]) - points[i]).Magnitude
+		if long < 0.01 then
 			continue
 		end
-		local y = (b - a) / far
-		local pieces = clamp(math.ceil(far / (thick * 3.4)), 1, 5)
+		local pieces = clamp(math.ceil(long / (share * near * 3.4)), 1, 5)
+		local was = a
 		for p = 1, pieces do
-			local middle = a:Lerp(b, (p - 0.5) / pieces)
+			local u = p / pieces -- of the way in the picture; of the way in the world it is
+			local now = a:Lerp(b, u * near / (u * near + (1 - u) * far))
+			local middle, y = was:Lerp(now, 0.5), now - was
+			local step = y.Magnitude
+			y /= step
 			local z = eye - middle
 			z -= y * z:Dot(y)
 			z = if z.Magnitude > 0.01 then z.Unit else Vector3.zAxis
 			n += 1
-			self.signs:Put(
-				s.k .. key .. n,
-				"rope",
-				CFrame.fromMatrix(middle, y:Cross(z), y, z),
-				V(thick / 1.56, far / pieces / 4, thick / 1.56),
-				0,
-				colour
-			)
+			local wide = share * (middle - eye).Magnitude / 1.56
+			local frame = CFrame.fromMatrix(middle, y:Cross(z), y, z)
+			self.signs:Put(s.k .. key .. n, "rope", frame, V(wide, step / 4, wide), 0, colour)
+			was = now
 		end
 	end
 end

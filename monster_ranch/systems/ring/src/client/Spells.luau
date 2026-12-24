@@ -8,6 +8,8 @@
 		m:Act(fighter, { lift, x, lean, spin, press })      its body does this now: shares of its height, radians
 		m:Tint(fighter, colour, see, line?)                 its whole body has this colour now; see = 1 is not at all
 		m:Up(fighter, lift) -> lift                         so high it goes without leaving the picture (Act does it by itself)
+		m:Room(fighter)                                     how much of its height is free above it: 0 for a hill
+		m:As(point, like)                                   looks as if it were at point, and is as near as `like`
 		m:Double(s, fighter) -> model                       it stands there twice; m:PutDouble places it
 		m:Past(s, t)                                        true in the one frame in which it is that old
 
@@ -382,7 +384,7 @@ Spells.comet = {
 			"a",
 			"comet",
 			f.at,
-			V(cos(a) * 0.52, 1.02 + 0.16 * sin(a), 0) * h,
+			V(cos(a) * 0.52, min(1.02, 0.72 + m:Room(f)) + 0.16 * sin(a), 0) * h,
 			0.038 * h * min(1, s.t / 0.2),
 			{
 				near = sin(a) * -0.5 * h,
@@ -396,7 +398,7 @@ Spells.comet = {
 		local f = if s.won then s.it else s.me
 		local h = f.tall
 		local u = h / 10
-		local spot = V(0, 0.82, 0) * h
+		local spot = V(0, min(0.82, 0.6 + m:Room(f)), 0) * h
 		local far = V(-2.2, 1.5, 0) * h
 		if t < 0.24 then
 			local v = at(t, { 0, 1, "in", 0.22, 0 })
@@ -566,11 +568,19 @@ Spells.bubble = {
 			)
 		end
 		-- Boing.
-		m:Sign(s, "hit", "burst", f.at, V(0.72, 0.6, 0) * h, 0.4 * u * show(t, 0, 0.08, 0.18, 0.34), {
-			near = 0.6 * h,
-			turn = t * 3,
-			colour = rgb(0x8FE6FF),
-		})
+		m:Sign(
+			s,
+			"hit",
+			"burst",
+			it.at,
+			V(-0.42, 0.45, 0) * g,
+			0.036 * min(g, 1.4 * h * m:Away(it.at) / m:Away(f.at)) * show(t, 0, 0.08, 0.18, 0.34),
+			{
+				near = 0.5 * g + max(0, m:Away(it.at) - m:Away(f.at)),
+				turn = t * 3,
+				colour = rgb(0x8FE6FF),
+			}
+		)
 		local back = (t - 0.04) / 0.6
 		m:Act(it, {
 			x = 0.34 * arc(back),
@@ -597,6 +607,9 @@ local BALLOONS = {
 -- lift: where it hangs; away: 0 to 1, they are let go and fly off.
 local function balloons(m, s, f, lift: number, away: number)
 	local h = f.tall
+	-- No room above a hill: they are tied to its middle and stand beside it.
+	local free = clamp(m:Room(f) / 0.35, 0, 1)
+	local low, spread, aside = 0.2 + 0.4 * free, 1.1 - 0.7 * free, 0.12 * (1 - free)
 	for i, row in BALLOONS do
 		local sway = 0.07 * sin(s.t * 2.7 + i * 2)
 		m:Sign(
@@ -604,10 +617,10 @@ local function balloons(m, s, f, lift: number, away: number)
 			"b" .. i,
 			"balloon",
 			f.at,
-			V(row[1] * (0.4 + 2 * away), 0.6 + lift + away * (0.9 + 0.16 * i), 0) * h,
+			V(row[1] * (spread + 2 * away) + aside, low + lift + away * (0.9 + 0.16 * i), 0) * h,
 			0.062 * h * row[4],
 			{
-				near = (if i == 3 then -0.24 else -0.32) * h,
+				near = (if i == 3 then -0.24 else -0.32) * h * (if free < 0.5 then -1.4 else 1),
 				turn = row[2] + sway,
 				colour = row[3],
 				see = clamp(away * 3 - 2, 0, 1),
@@ -640,7 +653,7 @@ Spells.float = {
 	end,
 	-- The other one hits the air under it. Then it lets go.
 	use = function(m, s)
-		local f, it, h, g, t = s.me, s.it, s.me.tall, s.it.tall, s.t
+		local f, it, h, t = s.me, s.it, s.me.tall, s.t
 		local wish = at(t, { 0, 0.3, "out", 0.16, 0.6, 0.5, 0.56, "in", 0.68, 0 })
 		balloons(
 			m,
@@ -713,16 +726,16 @@ Spells.blackhole = {
 			"a",
 			"hole",
 			f.at,
-			V(0, 1.3, 0) * h,
+			V(0.45 * (1 - min(1, m:Room(f))), min(1.3, 0.8 + m:Room(f)), 0) * h,
 			0.03 * h * at(s.t, { 0, 0, "back", 0.3, 1 }),
-			{ turn = -s.t * 4 }
+			{ near = 0.3 * h, turn = -s.t * 4 }
 		)
 		m:Act(f, { press = 1.06 + 0.03 * sin(s.t * 6) })
 	end,
 	use = function(m, s)
 		local f, h, t = s.it, s.it.tall, s.t
 		local u = h / 10
-		local hole = V(0.84, min(1.05, 0.58 + m:Room(f)), 0) * h
+		local hole = V(0.5 + 0.34 * min(1, m:Room(f) * 5), min(1.05, 0.58 + m:Room(f)), 0) * h
 		local grow = show(t, 0, 0.2, 1.05, 1.22)
 		m:Sign(
 			s,
@@ -925,14 +938,14 @@ Spells.lasso = {
 	ready = function(m, s)
 		local f, h = s.me, s.me.tall
 		local a = s.t * 8
-		local over = f.at + V(0.12 * cos(a), 1.36, 0) * h
+		local over = f.at + V(0.12 * cos(a), min(1.36, 0.66 + m:Room(f)), 0) * h
 		m:Loop(s, "a", over, 0.42 * h * min(1, s.t / 0.2), RED, 0.16 * sin(a), 0.16 * cos(a), s.t * 9)
-		m:Rope(s, "b", { f.at + UP * 0.8 * h, over + V(0.4 * cos(a), 0, 0) * h }, 0.05 * h, RED)
+		m:Rope(s, "b", { f.at + V(0.2, 0.5, -0.3) * h, over + V(0.4 * cos(a), 0, 0) * h }, 0.05 * h, RED)
 	end,
 	use = function(m, s)
 		local me, f, t = s.me, s.it, s.t
 		local h = f.tall
-		local thick = 0.03 * (h + me.tall)
+		local thick = 0.05 * h * clamp(m:Away(f.at) / m:Away(me.at) * me.tall / h, 0.6, 1.6)
 		local from = me.at + V(0.1, 0.62, 0) * me.tall
 		if t > 1.15 then
 			return
@@ -997,7 +1010,7 @@ Spells.lasso = {
 
 -- It sits on the head like a hat, and the eyes look out below.
 local function over(m, f): number
-	return min(1.04, 0.92 + m:Room(f))
+	return min(1.04, 0.8 + m:Room(f))
 end
 
 Spells.cloud = {
@@ -1201,9 +1214,9 @@ local function call(m, s, f, from: Vector3, to: Vector3, v: number, key: string,
 	if v <= 0 or v >= 1 then
 		return
 	end
-	local way = to - from
+	local way = m:As(to, from) - from
 	m:Sign(s, key, "wave", from, V(way.X, way.Y, 0) * v, f.tall / 10 * big * (0.4 + 0.75 * v), {
-		near = 0.35 * f.tall - way.Z * v,
+		near = 0.35 * f.tall + max(0, m:Away(from) - m:Away(to)),
 		turn = 0.6 * math.atan2(way.Y, way.X),
 		see = clamp(v * 3 - 2, 0, 1),
 		colour = TEAL,
@@ -1246,7 +1259,16 @@ Spells.echo = {
 		local h, g = me.tall, it.tall
 		local mouth, to = me.home + V(0.25, 0.62, 0) * h, it.at + UP * g * 0.55
 		for i = 0, 3 do
-			call(m, s, me, mouth, to, (t - i * 0.14) / 0.6, "a" .. i, 0.85 * max(1, 0.45 * g / h))
+			call(
+				m,
+				s,
+				me,
+				mouth,
+				to,
+				(t - i * 0.14) / 0.6,
+				"a" .. i,
+				0.85 * clamp(g / h * m:Away(me.at) / m:Away(it.at), 0.7, 1.3)
+			)
 		end
 		-- It stands there three times, one paler than the other: what an echo looks like.
 		if m:Past(s, 0) then
@@ -1306,7 +1328,7 @@ Spells.slid = {
 		local f, h, t = s.it, s.it.tall, s.t
 		local u = h / 10
 		local hit = V(-0.18, 0.62, 0) * h
-		local from = s.me.at + UP * s.me.tall * 0.8 - f.at
+		local from = m:As(s.me.at + UP * s.me.tall * 0.8, f.at) - f.at
 		if t < 0.75 then
 			local place = if t < 0.12
 				then V(from.X, from.Y, 0):Lerp(hit, t / 0.12)
