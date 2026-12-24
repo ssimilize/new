@@ -326,7 +326,8 @@ function Floor:_make(thing: any)
 	else
 		MAKE[item.shape](self, thing, item, self._place)
 	end
-	if self._now then
+	local Prefs = self._ctx.Prefs
+	if self._now or Prefs and not Prefs.Motion() then -- reduced motion: it is there, nothing shoots up
 		thing.up = 1
 		thing.set(thing.cframe)
 	else

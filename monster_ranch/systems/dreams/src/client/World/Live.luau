@@ -253,6 +253,10 @@ function Live:_jump(dt: number)
 end
 
 function Live:_drift(seconds: number)
+	local Prefs = self._ctx.Prefs
+	if Prefs and not Prefs.Motion() then
+		return
+	end
 	for _, thing in self._floor:Of("drift") do
 		if thing.up >= 1 then
 			local slow = seconds * 0.35 + thing.item.phase * 6.28

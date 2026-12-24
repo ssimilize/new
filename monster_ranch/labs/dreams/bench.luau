@@ -268,6 +268,7 @@ function Kit:Drop(one)
 end
 
 local clock = 100
+local calm = false
 local me = { x = 0, y = 60, z = 0, size = 1 }
 local body = pet({ line = "staticat" })
 seen.pets = 0
@@ -323,6 +324,11 @@ local open = {}
 local asked = {}
 ctx = {
 	Player = Player,
+	Prefs = {
+		Motion = function()
+			return calm ~= true
+		end,
+	},
 	Stage = Stage,
 	Critters = Critters,
 	World = { Kit = Kit },
@@ -397,6 +403,7 @@ assert(asked.Begin and #asked.Begin.ids == 3, "the moon does not ask to begin")
 local worst, start, most = 0, os.clock(), 0
 local quiet
 for turn = 1, 24 do
+	calm = turn % 6 == 0
 	local lines = Lines.List
 	local row = {
 		id = "d" .. turn,
