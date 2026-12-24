@@ -11,7 +11,13 @@ local Config = {
 	CLOSE = 0.2, -- answers close so long before the clash: both run at each other
 	GRACE = 0.15, -- a tap that was on its way when they closed still counts
 	LEAD = 0.3, -- the server says what the wild one becomes so long before it does: it pops on the music everywhere
-	LAG = { 0.5, 1.4 }, -- seconds after the clash until the wild one changes: in the first hour, and with twelve lights
+	-- Seconds after the clash until a wild one shows its new body: in the first, the third and the last land; old hills later.
+	LAG = { 0.5, 0.7, 1 },
+	OLD = { 1, 1.3, 1.6 },
+	TRICKS = 3, -- from this land on wild ones use the power of their family
+	PEOPLE = 2.4, -- the beat of two people, of cups and champions: hidden, both change on it
+	FIRST = 10, -- so many fights long the beat waits for the thumb of somebody new
+	PATIENCE = 1, -- for so many seconds
 	LEAST = 0.8, -- seconds between its change and the closing, however short the beat is
 	SHOW = 1.7, -- somebody becomes smaller or sits down: the next beat waits for it
 	REST = 2, -- one of a team sits down and the next one hops in
@@ -19,6 +25,8 @@ local Config = {
 	MOST = 4, -- players against one
 	REACH = 46, -- studs from the wild one's skin to the player
 	SILENT = 4, -- beats in a row without an answer: she has gone
+	ASLEEP = 3, -- beats in a row in which nobody at all has answered: both laugh, nobody has won
+	LONGEST = 30, -- beats: the same
 	ASK = 25, -- seconds a friend has to say yes to a fight
 	-- The first win over a wild one each day, by the size it began with.
 	STARS = { 15, 30, 50, 90 },
@@ -30,10 +38,11 @@ function Config.beat(size: number): number
 	return Big.SIZES[size + 1].beat
 end
 
--- The more Big a player has, the later the wild one shows what it becomes.
-function Config.lag(pool: number): number
-	local share = math.clamp((pool - Big.START) / (Big.MOST - Big.START), 0, 1)
-	return Config.LAG[1] + (Config.LAG[2] - Config.LAG[1]) * share
+-- The how manieth land it is (1 to 9) says how late a wild one shows what it becomes.
+function Config.lag(land: number, old: boolean?): number
+	local row = if old then Config.OLD else Config.LAG
+	local third, last = (land - 1) / 2, (land - 3) / 6
+	return if land <= 3 then row[1] + (row[2] - row[1]) * third else row[2] + (row[3] - row[2]) * last
 end
 
 return Config

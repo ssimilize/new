@@ -70,9 +70,9 @@ return function(t)
 			expect(changed).toEqual({ ".sides.u" .. b.UserId .. ".answered=true" })
 			expect(m.h:Client(a).global.Big and text(m.h:Client(a).global.Big) or {}).toEqual(sizes)
 			expect(#m.h:Events(a)).toBe(events)
-			-- both have answered: now it is open
+			-- the beat is over: now it is open
 			m.h:Call(a, "Ring.Answer", { fight = row.id, beat = 1, size = 3, off = 0 })
-			m.h:Advance(0.2)
+			m:Next(a)
 			local told = m.h:LastEvent(a, "Ring.Beat").payload
 			expect(told.foe).toBe(2)
 			expect(told.sides["u" .. a.UserId].won).toBe(1)

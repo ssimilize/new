@@ -56,14 +56,16 @@ return function(t)
 		end)
 		expect(show.mine).toBe(0)
 		expect(show.people["u" .. p.UserId].fighter.pop ~= nil).toBe(true)
-		-- once a beat, however fast the thumb is
-		c.world:Run(function()
-			c.kernel:Get("Big"):Tap(1)
-		end)
-		expect(show.mine).toBe(0)
-		c:Advance(0.2)
-		expect(m:Row(p).beat).toBe(2) -- all have answered: the server knows what comes of it before it is seen
-		expect(show.beat).toBe(1)
+		-- she thinks better of it, twice: the last word counts
+		for _, size in { 1, 0 } do
+			c:Advance(0.2)
+			c.world:Run(function()
+				c.kernel:Get("Big"):Tap(size)
+			end)
+			expect(show.mine).toBe(size)
+		end
+		c:Advance(0.1)
+		expect(m:Row(p).beat).toBe(1) -- nothing is decided before the beat closes
 		expect(show.stars).toBe(0)
 		expect(until_(c, 3, function()
 			return show.beat == 2
@@ -116,14 +118,31 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
-	it("chooses by itself when I do not, and the server counts that as silence", function()
+	it("the beat waits for the first tap of somebody new, on both sides alike", function()
+		local m, p, c, ring = phone(2, 1)
+		local show = ring:Show()
+		expect(until_(c, 6, function()
+			return show.plans[1] ~= nil and show.plans[1].held > 0.5
+		end)).toBe(true)
+		expect(show.phase).toBe("wait")
+		c.world:Run(function()
+			c.kernel:Get("Big"):Tap(0)
+		end)
+		expect(until_(c, 2, function()
+			return show.stars == 1
+		end)).toBe(true)
+		expect(m:Row(p).beat).toBe(2)
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("stays as it is when I say nothing, and after three such beats both laugh", function()
 		local m, p, c, ring = phone(2, 1)
 		expect(until_(c, 30, function()
 			return ring:Show() == nil
 		end)).toBe(true)
 		expect(m.log[#m.log].topic).toBe("Over")
-		expect(m.log[#m.log].detail.won).toBe(false)
-		expect(m.log[#m.log].detail.beats <= 6).toBe(true)
+		expect(m.log[#m.log].detail.draw).toBe(true)
+		expect(m.log[#m.log].detail.beats).toBe(3)
 		expect(c:Problems()).toEqual({})
 	end)
 end

@@ -191,6 +191,31 @@ return function(t)
 		return best
 	end
 
+	-- What loses against it.
+	function Meadow:Wrong(player): number
+		local row = self:Row(player)
+		local mine = row.sides["u" .. player.UserId]
+		for size = 0, 3 do
+			if bit32.band(mine.may, 2 ^ size) ~= 0 and Big.clash(size, row.foe.body) < 0 then
+				return size
+			end
+		end
+		return self:Right(player)
+	end
+
+	-- Until the beat that runs now has been decided.
+	function Meadow:Next(player)
+		local row = self:Row(player)
+		local beat = row and row.beat
+		for _ = 1, 200 do
+			row = self:Row(player)
+			if not row or row.over or row.beat > beat then
+				return
+			end
+			self.h:Advance(0.05)
+		end
+	end
+
 	-- Until the wild one has changed for this beat.
 	function Meadow:Seen(player)
 		for _ = 1, 200 do

@@ -9,17 +9,19 @@
 		Rules.bodies(us, us.act) -> { size }           what it may become now
 		Rules.why(us, us.act, size) -> nil | why       nil = yes; "lights" "holds" "same" "trick"
 		Rules.ready(us) -> boolean                     its power may be used in this beat
+		Rules.stay(us, index, was) -> size             nobody has said anything: it stays as it is, if it may
 		Rules.step(fight, { u1 = { body = 0, off = 0.02 }, foe = { body = 2, off = 0.1 } }) -> result
 	    an answer: { body, off, use = boolean?, monster = index?, pull = index? }
 	    off = how far beside the beat, 0 to 1, decides ties; pull = whom of the other team a lasso brings in
 
 	A side: team, act = index of the one in the ring (0 = nobody yet: the next answer names one, with any body), last = its
 	body (-1 = none yet), most = the largest size its lights allow, need = stars until one rests. shrinks = a wild one: it does
-	not rest but becomes one body smaller, and its lights fly to the others; stars left over count for the next body.
+	not rest but becomes one body smaller, and its lights fly to the others; stars left over count for the next body. Shrunk to a
+	kitten it needs one star less.
 	Everybody of `sides` meets the foe alone: two right answers are two stars. A duel is one side against the other's as foe.
 
 	A result: { beat, foe = body, sides = { [id] = { body, won = 1 | -1, tie, stars = mine now, gain, power?, spared? } },
-	            lost = stars the foe got, power? = the foe's, shaken = how many bodies smaller, rests = { [id] = index }, over = nil | "us" | "foe" }
+	            lost = stars the foe got, power? = the foe's, shaken = how many bodies smaller, rests = { [id] = index }, over = nil | "us" | "foe" | "both" }
 ]]
 
 local Big = require(game:GetService("ReplicatedStorage").Content.Big)
@@ -62,6 +64,7 @@ export type Answer = { body: number, off: number, use: boolean?, monster: number
 local Rules = {
 	STARS = 3, -- of one's own, until it rests
 	SHAKE = 2, -- of a wild one, until it shrinks
+	OLD = 3, -- of an old hill
 	CHARGE = 3, -- beats until a power is ready
 	HOPS = 2, -- swaps in a fight that one makes of one's own will
 	ALL = ALL,
@@ -148,10 +151,24 @@ function Rules.bodies(side: Side, index: number): { number }
 	end
 	if #list == 0 then
 		-- Nothing it may change into: it stays, or it is a kitten.
-		local stays = side.last >= 0 and band(side.mask, lshift(1, side.last)) ~= 0
+		local stays = side.last >= 0
+			and side.last <= Rules.limit(side, index)
+			and band(side.mask, lshift(1, side.last)) ~= 0
 		list[1] = if stays then side.last else 0
 	end
 	return list
+end
+
+-- No tap: it stays what it is (`was`, while it has fought in no body yet), or the next smaller one that a power allows.
+function Rules.stay(side: Side, index: number, was: number?): number
+	if index ~= side.act then
+		return 0
+	end
+	local body = min(if side.last >= 0 then side.last else was or 0, Rules.limit(side, index))
+	while body > 0 and (band(side.mask, lshift(1, body)) == 0 or side.small > 0 and body > 1) do
+		body -= 1
+	end
+	return if band(side.mask, lshift(1, body)) ~= 0 then body else Rules.bodies(side, index)[1]
 end
 
 -- The bodies its power goes with in this beat; empty = not now.
@@ -297,6 +314,9 @@ local function tap(a: Role, b: Role): number
 	elseif q and not p and x <= y then
 		b.monster.spent = true
 		y *= q
+	end
+	if math.abs(x - y) < 0.02 and a.monster.stars ~= b.monster.stars then
+		return if a.monster.stars > b.monster.stars then 1 else -1 -- both at once: whoever has more stars gets it
 	end
 	return if x <= y then 1 else -1
 end
@@ -494,6 +514,9 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 				result.shaken += 1
 			end
 			side.last = min(side.last, side.most)
+			if side.most == 0 then
+				side.need = max(1, side.need - 1)
+			end
 			monster.stars = min(monster.stars, side.need - 1) -- its last body always gets a beat of its own
 			side.mask, side.small, side.stuck = ALL, 0, 0
 			pulled[side] = nil
@@ -524,7 +547,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		standing += Rules.left(side)
 	end
 	if Rules.left(fight.foe) == 0 then
-		result.over = "us"
+		result.over = if standing == 0 then "both" else "us"
 	elseif standing == 0 then
 		result.over = "foe"
 	end

@@ -2,11 +2,14 @@
 	Ring, server: monster battles. Who may fight, with whom, and what the world has of it; the beats themselves run in Bout, the
 	rules in shared/Rules. It never asks why a fight is fought. Contract: design/wild/CONTRACTS.md; messages: shared/Contract.luau.
 
-	Global    fights = { [f<n>] = { id, kind, x, z, beat, at, ends, over = false | "won" | "lost" | "left",
+	Save      fights = how many she has begun: with the first ten the beat waits for her thumb
+	          habit = { 68 numbers }: what she chooses after what (Brains.learn)
+
+	Global    fights = { [f<n>] = { id, kind, x, z, beat, at, ends, over = false | "won" | "lost" | "draw" | "left", patient, hidden,
 	                     foe = { key, line, stuff, coat, name, body, turn, max, stars, need, brain, user = false | user id },
 	                     sides = { [u<id>] = { user, key, line, stuff, coat, body, stars, charge, may, can, answered, team = { row }, act } } } }
 	          at = the foe changes, ends = the clash, foe.turn = the beat its body is for. A hidden choice is in none of them.
-	          may = the bodies she may take now, can = those her power goes with (0: not now), both as sets: bit 0 kitten to bit 3 hill
+	          stay = what she is if she says nothing. may = the bodies she may take now, can = those her power goes with (0: not now), both as sets: bit 0 kitten to bit 3 hill
 	          asks = { [u<id>] = { user, cup, till } }        a friend wants to fight her
 
 	Hears     nothing. Whoever starts a fight hears Ring.Over.
@@ -14,13 +17,18 @@
 	API
 	  Ring:Start(players, foe) -> id | nil, why     foe = { key, line, stuff, coat?, size, kind = "wild" | "rival" | "champion" | "friend",
 	                                                team? = { { line, stuff, coat?, power? } }, brain? = a row of Brains, name?, cup? = 3 | 8,
-	                                                early? = seconds its new body is seen before its time (0 to 0.8) }
+	                                                early? = seconds its new body is seen before its time (0 to 0.8),
+	                                                hops? = swaps out whoever is tired; a team row may have a `brain` of its own }
+	                                                habit? = Ring:Habit of somebody: it fights as she does
+	                                                a champion plays hidden, like people. Against a wild one that is no hill
+	                                                each player has only the one she rides (RING.md 1)
 	  Ring:Duel(a, b, cup) -> id | nil, why         two players, hidden, the lights of the cup for both; nobody's Big moves
-	  Ring:Of(player) -> row of fights | nil        Ring:Stop(id, why)
+	  Ring:Of(player) -> row of fights | nil        Ring:Stop(id, why)        Ring:Habit(player) -> { 68 numbers }
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BigRules = require(ReplicatedStorage.Content.Big)
+local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Memories = require(ReplicatedStorage.Content.Memories)
 local Bout = require(script.Bout)
@@ -32,12 +40,22 @@ local Ring = {
 	Name = "Ring",
 	Dependencies = { "Big", "Mount", "Friends", "Wild" },
 	OptionalDependencies = { "Bag" },
+	Profile = {
+		Version = 1,
+		Default = function()
+			return { fights = 0, habit = table.create(68, 0) }
+		end,
+	},
 }
 
 local ctx, Big, Mount, Friends, Wild, Bag
 local fights: { [string]: any } = {} -- [id] = { bout, foe, x, z, people = { [uid] = { player, ids, keys, shown } }, first }
 local inside: { [any]: any } = {} -- [player] = fight
 local count = 0
+local ORDER = {} -- land ids, from the first to the last
+for index, land in Lands.List do
+	ORDER[index] = land.id
+end
 
 local function uidOf(player: any): string
 	return "u" .. player.UserId
@@ -62,6 +80,7 @@ local function show(fight: any)
 	row.beat, row.at, row.ends = bout.beat, bout.at, bout.ends
 	row.over = if bout.phase ~= "over"
 		then false
+		elseif bout.draw then "draw"
 		elseif bout.won == nil then "left"
 		elseif bout.won then "won"
 		else "lost"
@@ -74,9 +93,11 @@ local function show(fight: any)
 	elseif bout.phase == "over" and side.last >= 0 then
 		foe.body = side.last
 	end
-	foe.max, foe.stars = side.most, if at then at.stars else side.need
+	foe.max, foe.stars, foe.need = side.most, if at then at.stars else side.need, side.need
+	foe.glows = bout.glows
 	if not bout.foeUser then
-		local index = math.max(1, Rules.next(side))
+		local open_ = bout.turned and not bout.hidden and bout.phase == "open" and bout.go
+		local index = if open_ then bout.go.monster else math.max(1, Rules.next(side))
 		local dress = fight.list[index]
 		foe.act, foe.line, foe.stuff, foe.coat = index, dress.line, dress.stuff, dress.coat or false
 		foe.stars = side.team[index].stars
@@ -104,6 +125,7 @@ local function show(fight: any)
 			local _, tricks = Rules.ready(member.side)
 			mine.may = if asked then set(Rules.bodies(member.side, index)) else 0
 			mine.can = if asked then set(tricks) else 0
+			mine.stay = if asked then Rules.stay(member.side, index, member.body) else 0
 			mine.answered = member.go ~= nil
 			-- Hidden: that a trick comes is heard when the beat is open to all.
 			mine.use = if member.use and not bout.hidden then monster.power else false
@@ -177,8 +199,10 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 		side = if given then given.side else cupSide(list, cup)
 	end
 	fight.people[uid] = { player = player, team = list, uid = uid }
-	fight.bout:Add(uid, side)
+	fight.bout:Add(uid, side, if cup then 0 else Big:Size(list[1].key))
 	inside[player] = fight
+	local save = ctx:Section(player)
+	save.fights += 1
 	local shown = {}
 	for index, monster in list do
 		shown[index] = {
@@ -202,6 +226,7 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 		charge = 0,
 		may = 0,
 		can = 0,
+		stay = 0,
 		answered = false,
 		stands = true,
 		use = false,
@@ -343,12 +368,13 @@ local function pay(player: any, foe: any)
 	Bag:Add(player, "stuff", foe.stuff, Config.STUFF, "ring")
 end
 
-local function say(fight: any, player: any, won: boolean, first: boolean, lights: number?)
+local function say(fight: any, player: any, won: boolean, first: boolean, lights: number?, draw: boolean?)
 	local foe = fight.foe
 	ctx.Bus:Publish("Over", player, {
 		fight = fight.bout.id,
 		kind = fight.bout.kind,
 		won = won,
+		draw = draw == true, -- both laugh, nobody has won
 		first = first, -- the first time today that she wins over this one: only then it pays and trusts
 		beats = fight.bout.beat,
 		lights = lights or 0,
@@ -405,7 +431,7 @@ function hooks.over(bout, won: boolean?)
 				pay(person.player, foe)
 			end
 		end
-		say(fight, person.player, mine == true, first, person.got)
+		say(fight, person.player, mine == true, first, person.got, bout.draw)
 	end
 end
 
@@ -423,6 +449,14 @@ local function leave(player: any, silent: boolean?)
 		if not silent then
 			say(fight, player, false, false)
 		end
+	end
+end
+
+function hooks.learn(bout, uid: string, was: number, had: number, body: number)
+	local person = fights[bout.id].people[uid]
+	local save = person and ctx:Section(person.player)
+	if save then
+		Brains.learn(save.habit, was, had, body)
 	end
 end
 
@@ -444,8 +478,14 @@ local function open(foe: any, side: any, at: any, how: any): string
 	end
 	count += 1
 	local id = "f" .. count
-	local brain = foe.brain or Brains.of(foe.line)
+	local brain = if foe.habit then "herself" else foe.brain or Brains.of(foe.stuff)
 	local size = foe.size or side.most
+	local brains = {}
+	for index, one in foe.team or {} do
+		brains[index] = one.brain
+	end
+	local old = foe.kind == "wild" and size == 3
+	local land = table.find(ORDER, Lands.at(at.x, at.z)) or 1
 	local fight = {
 		foe = {
 			key = foe.key or false,
@@ -464,13 +504,20 @@ local function open(foe: any, side: any, at: any, how: any): string
 			id = id,
 			kind = foe.kind,
 			hidden = how.hidden,
+			patient = how.patient,
 			seed = ctx.Rng:Int(1, 1e9),
 			foe = {
 				side = side,
 				brain = brain,
 				user = how.user,
 				early = foe.early,
-				lag = Config.lag(if brain == "first" or not how.first then 1 else Big:Pool(how.first)),
+				brains = brains,
+				habit = foe.habit,
+				hops = foe.hops,
+				moody = old,
+				tells = foe.kind == "wild",
+				more = if old then 2 elseif foe.kind == "wild" then 1 else 0,
+				lag = Config.lag(if brain == "first" then 1 else land, old),
 			},
 		}),
 	}
@@ -484,6 +531,8 @@ local function open(foe: any, side: any, at: any, how: any): string
 		at = 0,
 		ends = 0,
 		over = false,
+		hidden = how.hidden == true,
+		patient = how.patient == true,
 		foe = {
 			key = foe.key or false,
 			line = foe.line,
@@ -500,6 +549,7 @@ local function open(foe: any, side: any, at: any, how: any): string
 			cup = foe.cup or false,
 			act = 1,
 			use = false,
+			glows = false,
 			team = shown,
 		},
 		sides = {},
@@ -526,23 +576,32 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 	local size = foe.size or at.size or 1
 	local list = foe.team or { { line = foe.line, stuff = foe.stuff, coat = foe.coat } }
 	local shy = foe.kind == "wild"
-	if not shy then -- monsters of somebody have learnt their trick
+	-- Monsters of somebody have learnt their trick. Wild ones have it from the third land on, once, the old hills always,
+	-- once in every body.
+	local land = table.find(ORDER, Lands.at(at.x, at.z)) or 1
+	local clever = foe.brain ~= "first" and (size == 3 or size > 0 and land >= Config.TRICKS)
+	if not shy or clever then
 		for index, one in list do
 			list[index] = table.clone(one)
 			list[index].power = one.power or Lines.ById[one.line] and Lines.ById[one.line].trick
+			list[index].uses = if shy and size == 3 then 4 else 1
 		end
 	end
 	local side = Rules.side(list, {
 		act = 1,
 		most = if wild then Big:Size(foe.key) else size,
-		need = if shy then Rules.SHAKE else Rules.STARS,
+		need = if not shy then Rules.STARS elseif size == 3 then Rules.OLD else Rules.SHAKE,
 		shrinks = shy,
 	})
-	local id = open(foe, side, at, { held = wild, first = players[1] })
+	local id = open(foe, side, at, {
+		held = wild,
+		hidden = foe.kind == "champion",
+		patient = shy and #players == 1 and ctx:Section(players[1]).fights < Config.FIRST,
+	})
 	local fight = fights[id]
 	local why
 	for index, player in players do
-		local ok, no = enter(fight, player, index > 1)
+		local ok, no = enter(fight, player, index > 1 or shy and size < 3)
 		why = why or no
 		if not ok and index == 1 then
 			fights[id] = nil
@@ -598,6 +657,10 @@ function Ring:Duel(a: any, b: any, cup: number): (string?, string?)
 	end
 	fight.bout:Begin()
 	return id
+end
+
+function Ring:Habit(player: any): { number }
+	return table.clone(ctx:Section(player).habit)
 end
 
 function Ring:Of(player: any): any
@@ -660,7 +723,7 @@ function Ring.Init(context)
 		-- Beside the beat of the music: four of them to a beat of the ring, so half of one is the farthest one can be.
 		local half = fight.bout.long / 8
 		local off = math.abs(args.off)
-		check(fight.bout:Answer(uidOf(player), args.beat, args.size, off / 1000 / half, off == 999))
+		check(fight.bout:Answer(uidOf(player), args.beat, args.size, off / 1000 / half))
 		return { size = args.size }
 	end)
 	ctx.Net:Handle("Power", function(player, args)

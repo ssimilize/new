@@ -2,21 +2,26 @@
 	Bout: one fight on its clock. It asks, waits, closes, lets Rules play the beat and tells what came of it. It knows nothing
 	of players, lights or lands: `hooks` do (server/init.luau).
 
-		local bout = Bout.new(hooks, { id, kind, hidden = boolean, foe = { side, brain, lag } })
-		bout:Add(uid, side)                      in from the next change on        bout:Begin()
+		local bout = Bout.new(hooks, { id, kind, hidden = boolean, patient = boolean, foe = { side, brain, lag, more, ... } })
+		bout:Add(uid, side, body)                in from the next change on        bout:Begin()
 		bout:Answer(uid, beat, size, off)        bout:Use(uid, beat)        bout:Name(uid, beat, index)        each -> ok, why
+	    the last word before the clash counts, for what and for when; Use and Name a second time take it back
 		bout:Remove(uid)                         she has left                      bout:Stop()
 
 	hooks   now() -> seconds       after(seconds, fn)       most(bout, uid) -> the largest size her lights allow now
 	        size(bout, uid, index, size) -> ok, why         she becomes this: said to `big`, or refused
 	        changed(bout)          the row in the state is old
 	        beat(bout, result)     a clash is decided; it is seen at bout.ends
-	        over(bout, won)        won = the side of `sides` has won; nil = it was stopped
+	        over(bout, won)        won = the side of `sides` has won; nil = it was stopped, or bout.draw: both laugh
 	        silent(bout, uid)      she has not answered for some beats
+	        learn(bout, uid, was, had, body)   she chose this, after she was `was` and the other one `had`
 	        sees(bout, uid, what)  only she hears: { kitten = boolean } or { body = 0..3 } of the other one, in a hidden fight
 
 	bout.beat, bout.at (the foe changes), bout.ends (the clash), bout.turned (its body for this beat is public).
 	`hidden`: nobody hears anything of the others before the beat has closed.
+	`patient`: somebody new plays: the beat waits a moment for the first tap.
+	foe     habit = somebody's own (Brains.learn)? brains = { habit of each monster }? moody = another habit with every body (old hills)? hops = it swaps like a master?
+	        tells = its power is announced one beat before (bout.glows)? more = stars a body more for every friend
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -39,6 +44,16 @@ function Bout.new(hooks, options)
 		foe = foe.side,
 		foeUser = foe.user, -- a person sits there, not a brain
 		brain = foe.brain or "even",
+		habit = foe.habit,
+		brains = foe.brains or {},
+		moody = foe.moody,
+		hops = foe.hops,
+		tells = foe.tells,
+		more = foe.more or 0,
+		glows = false,
+		patient = options.patient == true,
+		asleep = 0, -- beats in which nobody has answered
+		draw = false,
 		lag = foe.lag or Config.LAG[1],
 		early = foe.early or 0, -- it shows its new body so many seconds earlier
 		rng = Rng.new(options.seed or 1),
@@ -57,12 +72,16 @@ function Bout.new(hooks, options)
 	}, Bout)
 end
 
-function Bout:Add(uid: string, side)
-	local member = { uid = uid, side = side, from = self.beat + 1, silent = 0 }
+function Bout:Add(uid: string, side, body: number?)
+	local member = { uid = uid, side = side, from = self.beat + 1, silent = 0, body = body }
 	if self.phase == "open" and not self.turned and not self.hidden then
 		member.from = self.beat
 	end
 	if uid ~= self.foeUser then
+		if next(self.rules.sides) ~= nil then
+			self.foe.need += self.more
+			self.patient = false
+		end
 		self.rules.sides[uid] = side
 	end
 	self.members[uid] = member
@@ -85,7 +104,9 @@ end
 
 function Bout:Begin()
 	self.phase = "open"
-	self.ends = self.hooks.now() + Config.BOW - Config.beat(math.min(3, self.foe.most))
+	self.ends = self.hooks.now()
+		+ Config.BOW
+		- (if self.hidden then Config.PEOPLE else Config.beat(math.min(3, self.foe.most)))
 	self:_open(0)
 end
 
@@ -98,13 +119,14 @@ function Bout:_open(show: number)
 	self.from = self.ends
 	local largest = self.foe.most
 	for uid, member in self.members do
-		member.go, member.use, member.named, member.told = nil, nil, nil, nil
+		member.go, member.use, member.named, member.told, member.locked = nil, nil, nil, nil, nil
 		member.side.most = self.hooks.most(self, uid) or member.side.most
 		if self.foeUser then
 			largest = math.max(largest, member.side.most)
 		end
 	end
-	self.long = Config.beat(math.min(3, largest))
+	self.waiting = false
+	self.long = if self.hidden then Config.PEOPLE else Config.beat(math.min(3, largest))
 	self.ends = from + self.long
 	self.at = if self.hidden
 		then from
@@ -115,7 +137,7 @@ function Bout:_open(show: number)
 	if not self.foeUser then
 		self:_choose()
 		for _, member in self.members do
-			if member.side.see then -- it has slipped on paint: everybody sees at once what it becomes
+			if member.side.see and not self.hidden then -- it has slipped on paint: everybody sees at once what it becomes
 				self.at = math.min(self.at, from + 0.2)
 			end
 		end
@@ -124,25 +146,68 @@ function Bout:_open(show: number)
 		self:_plan(self.at - Config.LEAD, function()
 			self.turned = true
 			self.hooks.changed(self)
-			self:_early()
 		end)
 	end
 	self:_plan(self.ends - Config.CLOSE + Config.GRACE, function()
-		self:_close()
+		if not self.patient or self:_heard() then
+			self:_close()
+			return
+		end
+		self.waiting = true
+		self:_plan(self.ends - Config.CLOSE + Config.GRACE + Config.PATIENCE, function()
+			self.ends += Config.PATIENCE
+			self:_close()
+		end)
 	end)
 	self.hooks.changed(self)
+	if self.hidden then
+		self:_hint()
+	end
+end
+
+-- Has anybody said something in this beat?
+function Bout:_heard(): boolean
+	for _, member in self.members do
+		if member.go then
+			return true
+		end
+	end
+	return false
+end
+
+-- A master sends the tired one out before its last star. -> the index of the one who hops in
+function Bout:_hop(side): number?
+	local now = side.team[side.act]
+	if not self.hops or not now or now.stars < side.need - 1 or self.rng:Next() < 0.3 then
+		return nil
+	end
+	local best = nil
+	for index, monster in side.team do
+		if index ~= side.act and Rules.may(side, index) and monster.stars < now.stars then
+			if not best or monster.stars < side.team[best].stars then
+				best = index
+			end
+		end
+	end
+	return best
 end
 
 -- The brain chooses when the beat opens, long before anybody has answered.
 function Bout:_choose()
 	local side = self.foe
-	local index = Rules.next(side)
 	self.changes += 1
+	local other = self:_hop(side)
+	if other then
+		self.go = { monster = other, body = 0, off = Brains.off(self.brain, self.rng) }
+		return
+	end
+	local index = Rules.next(side)
+	local brain = self.brains[index] or self.brain
 	self.up = side.last > (self.older or -1) -- the last step was upwards
 	self.older = side.last
 	self.go = {
 		monster = index,
-		body = Brains.pick(self.brain, {
+		body = Brains.pick(brain, {
 			bodies = Rules.bodies(side, index),
 			last = side.last,
 			most = Rules.limit(side, index),
@@ -150,12 +215,26 @@ function Bout:_choose()
 			mine = self.mine,
 			hit = self.hit,
 			up = self.up,
+			habit = self.habit,
 		}, self.rng),
-		off = Brains.off(self.brain, self.rng),
+		off = Brains.off(brain, self.rng),
 	}
-	-- A rival uses the trick of his monster as soon as it helps with the body he has chosen.
 	local ready, fits = Rules.ready(side)
-	if ready and side.act == index and table.find(fits, self.go.body) and self.rng:Next() < 0.6 then
+	if not ready or side.act ~= index then
+		self.glows = false
+	elseif self.tells then
+		-- A wild one: it glows for one beat, then it does it, whatever it has to become for that. A kitten never.
+		if self.glows then
+			self.go.use = true
+			self.glows = false
+			if not table.find(fits, self.go.body) then
+				self.go.body = fits[self.rng:Int(1, #fits)]
+			end
+		else
+			self.glows = side.most > 0
+		end
+	elseif table.find(fits, self.go.body) and self.rng:Next() < 0.6 then
+		-- A rival uses the trick of his monster as soon as it goes with the body he has chosen.
 		self.go.use = true
 	end
 end
@@ -171,10 +250,13 @@ function Bout:_hint()
 		local trick = self:_trick(member)
 		local sees = trick and trick.sees or (if member.side.see then "kitten" else nil)
 		if sees and not member.go and member.told ~= sees then
-			local other = nil
+			local other = self.go
 			for name, one in self.members do
-				if name ~= uid then
+				if name ~= uid and (name == self.foeUser or uid == self.foeUser) then
 					other = one.go
+					if other then
+						one.locked = true -- it has been seen: now it stands
+					end
 				end
 			end
 			if other then
@@ -203,24 +285,21 @@ function Bout:_member(uid: string, beat: number): (any, string?)
 	local member = self.members[uid]
 	if not member or self.phase ~= "open" then
 		return nil, "This fight is over."
-	elseif beat ~= self.beat or self.hooks.now() > self.ends - Config.CLOSE + Config.GRACE then
+	elseif
+		beat ~= self.beat
+		or self.hooks.now()
+			> self.ends - Config.CLOSE + Config.GRACE + (if self.waiting then Config.PATIENCE else 0)
+	then
 		return nil, "Too late."
 	elseif not self:Asked(member) or self.hooks.now() < self.from - Config.GRACE then
 		return nil, "Not just now." -- the clash before this beat has not been seen yet
-	elseif member.go then
-		return nil, "Once a beat."
+	elseif member.locked then
+		return nil, "It has been seen."
 	end
 	return member
 end
 
--- itself = nobody has tapped, her screen lets the monster choose: that is silence as well.
-function Bout:Answer(
-	uid: string,
-	beat: number,
-	size: number,
-	off: number,
-	itself: boolean?
-): (boolean, string?)
+function Bout:Answer(uid: string, beat: number, size: number, off: number): (boolean, string?)
 	local member, why = self:_member(uid, beat)
 	if not member then
 		return false, why
@@ -241,24 +320,45 @@ function Bout:Answer(
 		return false, no
 	end
 	member.go = { monster = index, body = size, off = math.clamp(off, 0.01, 1), use = member.use }
-	member.silent = if itself then member.silent + 1 else 0
+	member.silent = 0
+	if self.waiting then
+		self.ends = math.max(self.ends, self.hooks.now() + Config.CLOSE)
+		self:_close()
+		return true
+	end
 	self.hooks.changed(self)
 	if self.hidden then
 		self:_hint()
 	end
-	self:_early()
 	return true
 end
 
--- Her monster does its trick in this beat. Before the answer: the trick may ask for certain bodies.
+-- Her monster does its trick in this beat: the trick may ask for certain bodies. Once more: it does not.
 function Bout:Use(uid: string, beat: number): (boolean, string?)
 	local member, why = self:_member(uid, beat)
 	if not member then
 		return false, why
-	elseif member.use or member.named or not Rules.ready(member.side) then
+	elseif member.use then
+		if member.told or (self:_trick(member) :: any).sees then
+			return false, "It is on its way."
+		end
+		member.use = nil
+		if member.go then
+			member.go.use = nil
+		end
+		self.hooks.changed(self)
+		return true
+	end
+	local ready, fits = Rules.ready(member.side)
+	if member.named or not ready then
 		return false, "Not just now."
+	elseif member.go and not table.find(fits, member.go.body) then
+		member.go = nil -- it does not go with that body: she is asked again
 	end
 	member.use = true
+	if member.go then
+		member.go.use = true
+	end
 	if self.hidden then
 		self:_hint()
 	elseif (self:_trick(member) :: any).sees then
@@ -268,7 +368,8 @@ function Bout:Use(uid: string, beat: number): (boolean, string?)
 	return true
 end
 
--- Another one of her team, for this beat. It hops in as a kitten, or in any body when the last one has sat down.
+-- Another one of her team, for this beat. It hops in as a kitten, or in any body when the last one has sat down. The one that
+-- stands there already: she has thought better of it.
 function Bout:Name(uid: string, beat: number, index: number): (boolean, string?)
 	local member, why = self:_member(uid, beat)
 	if not member then
@@ -276,38 +377,20 @@ function Bout:Name(uid: string, beat: number, index: number): (boolean, string?)
 	elseif member.use or not Rules.may(member.side, index) then
 		return false, "Not just now."
 	end
-	member.named = index
+	member.named = if index ~= member.side.act then index else nil
+	member.go = nil
 	return true
-end
-
--- Everybody has answered: what comes of it is known before the clash is seen.
-function Bout:_early()
-	if self.phase ~= "open" or not (self.turned or self.hidden) then
-		return
-	end
-	local some = false
-	for _, member in self.members do
-		if self:Asked(member) then
-			some = true
-			if not member.go then
-				return
-			end
-		end
-	end
-	if some then
-		self:_close()
-	end
 end
 
 function Bout:_close()
 	local answers, gone = {}, {}
+	self.asleep = if self:_heard() then 0 else self.asleep + 1
 	for uid, member in self.members do
 		if self:Asked(member) then
 			if not member.go then
-				-- Nobody has said anything: it chooses by itself, and it is not on the beat.
+				-- Nobody has said anything: it stays as it is, and it is not on the beat.
 				local index = self:_index(member)
-				local bodies = Rules.bodies(member.side, index)
-				local body = bodies[self.rng:Int(1, #bodies)]
+				local body = Rules.stay(member.side, index, member.body)
 				self.hooks.size(self, uid, index, body)
 				member.go = { monster = index, body = body, off = 1 }
 				member.silent += 1
@@ -323,6 +406,14 @@ function Bout:_close()
 	local result = Rules.step(self.rules, answers)
 	result.beat = self.beat
 	self.hit = result.lost > 0
+	for uid, member in self.members do -- what she herself chose after what
+		local body = member.go and member.silent == 0 and member.go.body
+		if body and self.hooks.learn then
+			self.hooks.learn(self, uid, member.was or -1, member.had or -1, body)
+		end
+		local other = answers[if uid == self.foeUser then next(self.rules.sides) else "foe"]
+		member.was, member.had = member.go and member.go.body, other and other.body
+	end
 	self.mine = -1
 	for uid in self.rules.sides do
 		if answers[uid] then
@@ -330,10 +421,17 @@ function Bout:_close()
 			break
 		end
 	end
+	if result.shaken > 0 and self.moody then
+		self.brain = Brains.HABITS[self.rng:Int(1, #Brains.HABITS)]
+	end
+	if not result.over and (self.asleep >= Config.ASLEEP or self.beat >= Config.LONGEST) then
+		result.over = "both"
+	end
 	self.hooks.beat(self, result, answers)
 	if result.over then
 		self.phase = "over"
-		self.won = result.over == "us"
+		self.draw = result.over == "both"
+		self.won = if self.draw then nil else result.over == "us"
 		self.token += 1
 		self.hooks.changed(self)
 		self.hooks.after(math.max(0, self.ends - self.hooks.now()) + Config.OVER, function()
@@ -354,6 +452,11 @@ function Bout:Remove(uid: string)
 	end
 	self.members[uid] = nil
 	self.rules.sides[uid] = nil
+	if self.phase ~= "over" and next(self.rules.sides) ~= nil then
+		for _, monster in self.foe.team do
+			self.foe.need = math.max(monster.stars + 1, self.foe.need - self.more)
+		end
+	end
 	if self.phase == "over" then
 		return
 	elseif uid == self.foeUser or next(self.rules.sides) == nil then
@@ -371,7 +474,6 @@ function Bout:Remove(uid: string)
 		return
 	end
 	self.hooks.changed(self)
-	self:_early()
 end
 
 function Bout:Stop()

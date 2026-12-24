@@ -18,7 +18,7 @@ return function(t)
 	end
 
 	describe("A wild one", function()
-		it("becomes one body smaller after two stars, and rests as a kitten after two more", function()
+		it("becomes one body smaller after two stars, and rests as a kitten after one more", function()
 			local foe, me = wild(1), own()
 			local fight = Rules.fight({ u = me }, foe)
 			expect(Rules.step(fight, { u = a(2), foe = a(1) }).shaken).toBe(0)
@@ -29,8 +29,8 @@ return function(t)
 			expect(fight.over).toBeNil()
 			Rules.step(fight, { u = a(2, 0.1), foe = a(0) }) -- a kitten beats a house
 			expect(me.team[1].stars).toBe(1)
-			Rules.step(fight, { u = a(1), foe = a(0) })
-			result = Rules.step(fight, { u = a(0, 0.1), foe = a(0, 0.5) })
+			expect(foe.need).toBe(1)
+			result = Rules.step(fight, { u = a(1), foe = a(0) })
 			expect(result.over).toBe("us")
 		end)
 
@@ -56,7 +56,7 @@ return function(t)
 			local result = Rules.step(Rules.fight(sides, foe), go)
 			expect(result.over).toBeNil()
 			expect(foe.most).toBe(0)
-			expect(foe.team[1].stars).toBe(1)
+			expect(foe.team[1].stars).toBe(0)
 		end)
 
 		it("with ink fights on for one beat, but only as a kitten", function()
@@ -64,9 +64,61 @@ return function(t)
 			local fight = Rules.fight({ u = own() }, foe)
 			Rules.step(fight, { u = a(2), foe = a(1) })
 			expect(Rules.step(fight, { u = a(1), foe = a(0) }).shaken).toBe(1)
-			Rules.step(fight, { u = a(0, 0.1), foe = a(0, 0.9) })
-			expect(Rules.step(fight, { u = a(1), foe = a(0) }).over).toBeNil()
+			expect(Rules.step(fight, { u = a(0, 0.1), foe = a(0, 0.9) }).over).toBeNil()
 			expect(Rules.step(fight, { u = a(2), foe = a(0) }).over).toBe("us")
+		end)
+	end)
+
+	describe("Nobody has tapped", function()
+		it("it stays as it is, unless a power does not let it", function()
+			local me = own()
+			expect(Rules.stay(me, 1, 2)).toBe(2) -- it has fought in no body yet: the one it came in
+			me.last = 3
+			expect(Rules.stay(me, 1)).toBe(3)
+			me.small = 1
+			expect(Rules.stay(me, 1)).toBe(1)
+			me.small, me.most = 0, 2
+			expect(Rules.stay(me, 1)).toBe(2)
+			me.mask = 8 -- held where it is, and the lights for that are gone
+			expect(Rules.stay(me, 1)).toBe(0)
+		end)
+	end)
+
+	describe("A habit", function()
+		it("is what somebody has done after what, and is played as she plays", function()
+			local habit = table.create(68, 0)
+			for _ = 1, 200 do
+				Brains.learn(habit, 0, 2, 3) -- after a kitten that has tickled a house she makes a hill
+				Brains.learn(habit, -1, -1, 1)
+			end
+			for _, n in habit do
+				expect(n <= 64).toBe(true)
+			end
+			local rng, hills, horses = Rng.new(4), 0, 0
+			for _ = 1, 200 do
+				local view = { bodies = { 1, 2, 3 }, last = 0, mine = 2, most = 3, beat = 2, habit = habit }
+				hills += if Brains.pick("herself", view, rng) == 3 then 1 else 0
+				view.last, view.mine, view.bodies = -1, -1, { 0, 1, 2, 3 }
+				horses += if Brains.pick("herself", view, rng) == 1 then 1 else 0
+			end
+			expect(hills > 180 and horses > 180).toBe(true)
+		end)
+	end)
+
+	describe("Both at once", function()
+		it("gives the tap to the one with more stars", function()
+			local me, foe = own(), own()
+			me.team[1].stars = 1
+			local fight = Rules.fight({ u = me }, foe)
+			expect(Rules.step(fight, { u = a(1, 0.31), foe = a(1, 0.3) }).sides.u.won).toBe(1)
+		end)
+
+		it("is a draw when the last two sit down in the same beat", function()
+			local me, foe = own(nil, "ink"), own()
+			me.team[1].stars, foe.team[1].stars = 2, 2
+			local fight = Rules.fight({ u = me }, foe)
+			expect(Rules.step(fight, { u = a(1), foe = a(2) }).over).toBeNil() -- ink has not noticed yet
+			expect(Rules.step(fight, { u = a(2), foe = a(1) }).over).toBe("both")
 		end)
 	end)
 

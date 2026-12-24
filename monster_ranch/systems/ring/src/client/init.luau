@@ -52,7 +52,7 @@ local function answer(asks)
 	task.spawn(function()
 		local ok =
 			ctx.Net:Request("Answer", { fight = fight, beat = asks.beat, size = asks.size, off = asks.off })
-		if not ok and show == mine and asks.off ~= Show.ITSELF then
+		if not ok and show == mine and mine.answer and mine.answer.body == asks.size then
 			mine:Back(asks.beat)
 		end
 	end)
@@ -256,10 +256,7 @@ function Ring.Start()
 	ctx:OnStep(function(dt)
 		if show then
 			hide()
-			local asks = show:Step(dt * ctx.Stage.Time(), ctx:Now())
-			if asks then
-				answer(asks)
-			end
+			show:Step(dt * ctx.Stage.Time(), ctx:Now())
 		end
 	end, { name = "Ring" })
 end

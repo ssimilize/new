@@ -14,12 +14,14 @@ return function(t)
 
 	-- Plays to the end with the right answer each time. Returns the number of beats.
 	local function win(m, p)
-		for n = 1, 40 do
+		local beats = 0
+		for _ = 1, 200 do
 			local row = m:Seen(p)
 			if not row then
-				return n - 1
+				return beats
 			end
-			if not row.over then
+			if not row.over and row.beat > beats then
+				beats = row.beat
 				local r = m.h:Invoke(
 					p,
 					"Ring.Answer",
@@ -44,7 +46,7 @@ return function(t)
 			expect(row.id).toBe(id)
 			expect(row.foe.body).toBe(2)
 			local beats = win(m, p)
-			expect(beats >= 6 and beats <= 16).toBe(true)
+			expect(beats >= 5 and beats <= 16).toBe(true)
 			m.h:Advance(3)
 			expect(m:Row(p)).toBeNil()
 			expect(m.busy[p]).toBeNil()
@@ -54,6 +56,11 @@ return function(t)
 			expect(over.detail.won).toBe(true)
 			expect(over.detail.first).toBe(true)
 			expect(over.detail.foe.size).toBe(2)
+			local chosen = 0
+			for _, n in m.Ring:Habit(p) do
+				chosen += n
+			end
+			expect(chosen).toBe(beats)
 			-- House to horse 2 lights, horse to kitten 1: they are hers for a while.
 			expect(m.Big:Size(key)).toBe(0)
 			expect(m.h:Session(p, "Big").pool).toBe(3)
@@ -84,8 +91,9 @@ return function(t)
 		it("shows its body before the clash, and only shortly before it has it", function()
 			local m = Meadow.new()
 			local p = m:Join(nil, 3)
+			m.h:Section(p, "Ring").fights = 99 -- nobody waits for her
 			challenge(m, p, m:Wild({ size = 3 }))
-			for _ = 1, 4 do
+			for _ = 1, 3 do -- a fourth without a tap: both laugh and go
 				local row = m:Seen(p)
 				if not row then
 					break
@@ -94,7 +102,7 @@ return function(t)
 				expect(now >= row.at - Config.LEAD - 0.01).toBe(true)
 				expect(now < row.at + 0.1).toBe(true)
 				expect(row.ends - row.at > 0.55).toBe(true)
-				m.h:Advance(row.ends - now + 0.2)
+				m.h:Advance(row.ends - now + 0.1)
 			end
 		end)
 
@@ -108,11 +116,64 @@ return function(t)
 			expect(m.busy[p]).toBeNil()
 			expect(m.held[key]).toBeNil()
 			expect(m.log[#m.log].detail.won).toBe(false)
+			expect(m.log[#m.log].detail.draw).toBe(true) -- both laugh
+			expect(m.log[#m.log].detail.beats).toBe(Config.ASLEEP)
+		end)
+
+		it("waits for the first tap of somebody new, and only for hers", function()
+			local m = Meadow.new()
+			local p = m:Join(nil, 3)
+			challenge(m, p, m:Wild({ size = 1 }))
+			local row = m:Seen(p)
+			local beat, ends = row.beat, row.ends
+			expect(row.patient).toBe(true)
+			m.h:Advance(ends + 0.5 - m.h.kernel.Clock.Unix())
+			m.h:Call(p, "Ring.Answer", { fight = row.id, beat = beat, size = m:Right(p), off = 0 })
+			expect(#events(m, p)).toBe(1)
+			expect(events(m, p)[1].payload.sides["u" .. p.UserId].won).toBe(1)
+			expect(m:Row(p).ends > ends + 0.5 + 1.5).toBe(true) -- the next one begins after that
+			m.h:Section(p, "Ring").fights = Config.FIRST
+			m.h:Call(p, "Ring.Flee", { fight = row.id })
+			m.h:Advance(3)
+			challenge(m, p, m:Wild({ size = 1 }))
+			expect(m:Row(p).patient).toBe(false)
+		end)
+
+		it("in a land farther out it shows itself later, and glows before it does its trick", function()
+			local lag = Config.lag
+			expect(lag(1)).toBe(0.5)
+			expect(lag(3)).toBe(0.7)
+			expect(lag(9)).toBe(1)
+			expect(lag(9, true)).toBe(1.6)
+			local m = Meadow.new()
+			local p = m:Join(nil, 3)
+			m.at[p] = { x = 1300, z = 0 }
+			challenge(m, p, m:Wild({ x = 1310, size = 2, line = "silklet", stuff = "paint" }))
+			local glowed, used = nil, nil
+			for _ = 1, 60 do
+				local row = m:Row(p)
+				if not row or used then
+					break
+				end
+				if row.foe.glows then
+					glowed = glowed or row.beat
+				end
+				if row.foe.turn == row.beat and row.foe.use then
+					used = row.beat
+				elseif row.foe.turn == row.beat then
+					-- the wrong answer each time would end it too early: one and one
+					local size = if row.beat % 2 == 0 then m:Right(p) else m:Wrong(p)
+					m.h:Invoke(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = size, off = 0 })
+				end
+				m.h:Advance(0.25)
+			end
+			expect(glowed ~= nil).toBe(true)
+			expect(used).toBe(glowed + 1)
 		end)
 	end)
 
 	describe("The laziest cheats", function()
-		it("a body she has no lights for, the one she has, two in one beat, another beat", function()
+		it("a body she has no lights for, the one she has, another beat; and the last word counts", function()
 			local m = Meadow.new()
 			local p = m:Join(nil, 1)
 			challenge(m, p, m:Wild({ size = 3 }))
@@ -129,10 +190,12 @@ return function(t)
 			expect(answer(3).ok).toBe(false)
 			expect(answer(1, row.beat + 1).ok).toBe(false)
 			expect(answer(1).ok).toBe(true)
-			expect(answer(0).ok).toBe(false)
-			m.h:Advance(1)
+			expect(answer(0).ok).toBe(true) -- she has thought better of it
+			expect(answer(1).ok).toBe(true)
+			m:Next(p)
 			row = table.clone(m:Seen(p))
 			expect(row.beat).toBe(2)
+			expect(events(m, p)[1].payload.sides["u" .. p.UserId].body).toBe(1)
 			expect(answer(0, 3).ok).toBe(false)
 			expect(answer(1).ok).toBe(false) -- she is one already
 			expect(answer(0).ok).toBe(true)
@@ -141,6 +204,10 @@ return function(t)
 		it("a tap after the beat has closed, or from outside the fight", function()
 			local m = Meadow.new()
 			local p, q = m:Join(nil, 3), m:Join(nil, 3)
+			challenge(m, p, m:Wild({ size = 3 }))
+			m.h:Section(p, "Ring").fights = 99
+			m.h:Call(p, "Ring.Flee", { fight = m:Row(p).id })
+			m.h:Advance(3)
 			challenge(m, p, m:Wild({ size = 3 }))
 			local row = m:Seen(p)
 			local beat, ends = row.beat, row.ends
@@ -240,7 +307,8 @@ return function(t)
 							)
 						end
 					end
-					m.h:Advance(0.2)
+					expect(row.foe.need).toBe(5) -- two more for a friend: an old hill
+					m:Next(q)
 					local last = events(m, q)
 					two = two or (#last > 0 and last[#last].payload.lost == 2)
 				end
@@ -276,46 +344,53 @@ return function(t)
 			for _ = 1, 2 do
 				local row = m:Seen(p)
 				m.h:Call(p, "Ring.Answer", { fight = id, beat = row.beat, size = m:Right(p), off = 10 })
-				m.h:Advance(1)
+				m:Next(p)
 			end
 			local row = m:Seen(p)
 			m.h:Call(p, "Ring.Swap", { fight = id, id = "m2" })
 			m.h:Reject(p, "Ring.Answer", { fight = id, beat = row.beat, size = 1, off = 0 })
 			m.h:Call(p, "Ring.Answer", { fight = id, beat = row.beat, size = 0, off = 0 })
-			m.h:Advance(0.3)
+			m:Next(p)
 			expect(m:Row(p).sides["u" .. p.UserId].line).toBe("budling")
 			expect(m.Big:Size("m_" .. p.UserId .. "_1")).toBe(0)
 		end)
 	end)
 
 	describe("The first fight", function()
-		it("is house, kitten, horse, kitten, and she can win every beat of it with one light", function()
-			local m = Meadow.new()
-			local p = m:Join(nil, 1)
-			local key = m:Wild({ size = 2, only = p.UserId })
-			local id = m.Ring:Start(
-				{ p },
-				{ key = key, line = "budling", stuff = "ink", size = 2, kind = "wild", brain = "first" }
-			)
-			expect(type(id)).toBe("string")
-			local seen = {}
-			for _ = 1, 20 do
-				local row = m:Seen(p)
-				if not row then
-					break
+		it(
+			"is house, kitten, horse, then a kitten that has not noticed yet, and one light wins every beat of it",
+			function()
+				local m = Meadow.new()
+				local p = m:Join(nil, 1)
+				local key = m:Wild({ size = 2, only = p.UserId })
+				local id = m.Ring:Start(
+					{ p },
+					{ key = key, line = "budling", stuff = "ink", size = 2, kind = "wild", brain = "first" }
+				)
+				expect(type(id)).toBe("string")
+				local seen = {}
+				for _ = 1, 60 do
+					local row = m:Seen(p)
+					if not row then
+						break
+					end
+					if not row.over and seen[row.beat] == nil then
+						seen[row.beat] = row.foe.body
+						m.h:Call(
+							p,
+							"Ring.Answer",
+							{ fight = id, beat = row.beat, size = m:Right(p), off = 900 }
+						)
+					end
+					m.h:Advance(0.4)
 				end
-				if not row.over and seen[row.beat] == nil then
-					seen[row.beat] = row.foe.body
-					m.h:Call(p, "Ring.Answer", { fight = id, beat = row.beat, size = m:Right(p), off = 900 })
+				expect(seen).toEqual({ 2, 0, 1, 0, 0, 0 })
+				m.h:Advance(3)
+				for _, event in events(m, p) do
+					expect(event.payload.sides["u" .. p.UserId].won).toBe(1)
 				end
-				m.h:Advance(0.4)
+				expect(m.log[#m.log].detail.won).toBe(true)
 			end
-			expect({ seen[1], seen[2], seen[3], seen[4] }).toEqual({ 2, 0, 1, 0 })
-			m.h:Advance(3)
-			for _, event in events(m, p) do
-				expect(event.payload.sides["u" .. p.UserId].won).toBe(1)
-			end
-			expect(m.log[#m.log].detail.won).toBe(true)
-		end)
+		)
 	end)
 end

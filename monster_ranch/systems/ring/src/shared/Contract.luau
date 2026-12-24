@@ -8,8 +8,7 @@ return function(T, _Content)
 		Actions = {
 			-- A wild one near me -> { fight }
 			Challenge = { args = T.struct({ key = T.id }), rate = 1 },
-			-- My body for this beat, once a beat; off = milliseconds beside the beat -> { size }. 999: nobody has tapped,
-			-- the monster chose by itself
+			-- My body for this beat, the last word counts; off = milliseconds beside the beat -> { size }
 			Answer = {
 				args = T.struct({
 					fight = fight,
@@ -17,10 +16,11 @@ return function(T, _Content)
 					size = T.integer(0, 3),
 					off = T.integer(-999, 999),
 				}),
-				rate = 4,
+				rate = 6,
 			},
+			-- My monster does its trick in this beat; once more: it does not
 			Power = { args = T.struct({ fight = fight, beat = beat }), rate = 2 },
-			-- Another one of my three
+			-- Another one of my three; the one that stands there: back again
 			Swap = { args = T.struct({ fight = fight, id = T.id }), rate = 2 },
 			Join = { args = T.struct({ fight = fight }), rate = 1 },
 			Flee = { args = T.struct({ fight = fight }), rate = 1 },

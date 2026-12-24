@@ -6,12 +6,13 @@
 		Brains.pick(name, view, rng) -> body
 	    view = { bodies = what it may become, last = the body it has (-1: none), most = the largest it can still have,
 	             beat = its how manieth change, mine = the body its (first) opponent had in the last beat, or -1,
-	             hit = it got a star just now, up = the last step of its size was upwards }
+	             hit = it got a star just now, up = the last step of its size was upwards, habit = of whom it plays }
 		Brains.off(name, rng) -> how far beside the beat it is, 0 to 1: decides ties
-		Brains.of(line) -> the habit of this family
+		Brains.learn(habit, mine, its, body)     somebody chose this body, after that beat (-1, -1: the first one)
+	    habit = 68 numbers: 17 rows of four bodies, the first for the first beat, then one for every pair of last bodies
+		Brains.of(stuff) -> the habit of everybody made of this: who knows jelly knows all jelly ones
 ]]
 
-local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
 local Answers: any = require(script.Parent.Answers)
 
 export type View = {
@@ -22,6 +23,7 @@ export type View = {
 	mine: number,
 	hit: boolean?,
 	up: boolean?,
+	habit: { number }?,
 }
 export type Brain = {
 	pick: (View, any) -> number?, -- a body it may not have, or nil: a random one of those it may
@@ -30,16 +32,23 @@ export type Brain = {
 
 local BEATEN_BY = { [0] = 1, [1] = 2, [2] = 0, [3] = 0 } -- the smallest body that beats this one
 
+local HALF = 64 -- a row of a habit over this is halved: what she did long ago fades
+
+local function place(mine: number, its: number): number
+	return if mine < 0 or its < 0 then 0 else (mine * 4 + its + 1) * 4
+end
+
 local function script(list: { number }): (View, any) -> number?
 	return function(view)
 		return list[(view.beat - 1) % #list + 1]
 	end
 end
 
-local Rows: { [string]: Brain } = {
+local Rows: { [string]: Brain }
+Rows = {
 	-- The very first fight (NUMBERS 11): two surprises, a kitten beats a house and a horse catches a kitten. It never
 	-- wins a tie.
-	first = { pick = script({ 2, 0, 1, 0 }), off = { 1, 1 } },
+	first = { pick = script({ 2, 0, 1, 0 }), off = { 2, 2 } },
 	-- A champion: as often as a perfect player would, as the solver found it. Nobody beats this in the long run by
 	-- guessing; what beats it are powers, traits and the tap.
 	even = {
@@ -57,7 +66,26 @@ local Rows: { [string]: Brain } = {
 		end,
 		off = { 0.2, 0.9 },
 	},
-	-- ─── The nine habits of wild ones (design/wild/solver/wild.py) ───
+	-- The champion of a land: the same, and one beat in five anything, so that it can be beaten.
+	champion = {
+		pick = function(view, rng)
+			return if rng:Next() < 0.2 then nil else (Rows :: any).even.pick(view, rng)
+		end,
+		off = { 0.2, 0.9 },
+	},
+	-- Somebody who has gone: as she would, by what she has done after what (Ring:Habit).
+	herself = {
+		pick = function(view, rng)
+			local from, weights, all = place(view.last, view.mine), {}, 0
+			for index, body in view.bodies do
+				weights[index] = (view.habit and view.habit[from + body + 1] or 0) + 0.25
+				all += weights[index]
+			end
+			return if all > 0 then view.bodies[rng:Weighted(weights)] else nil
+		end,
+		off = { 0.2, 0.9 },
+	},
+	-- ─── The nine habits of wild ones (design/wild/RING.md 5, solver/wild.py) ───
 	-- Up and down, step by step.
 	stairs = {
 		pick = function(view)
@@ -166,13 +194,38 @@ local Rows: { [string]: Brain } = {
 
 Rows.stubborn = Rows.answerer
 
-local WILD =
-	{ "stairs", "giantkitten", "copycat", "sulker", "hider", "careful", "song", "answerer", "dreamer" }
+local WILD: { [string]: string } = {
+	ink = "sulker",
+	jelly = "stairs",
+	clay = "careful",
+	plush = "copycat",
+	foil = "giantkitten",
+	paint = "answerer",
+	film = "song",
+	fluff = "hider",
+	moon = "dreamer",
+}
+local HABITS = {}
+for _, name in WILD do
+	table.insert(HABITS, name)
+end
+table.sort(HABITS)
 
-local Brains = { Rows = Rows, WILD = WILD }
+local Brains = { Rows = Rows, WILD = WILD, HABITS = HABITS }
 
-function Brains.of(line: string): string
-	return WILD[Rng.hash(line) % #WILD + 1]
+function Brains.learn(habit: { number }, mine: number, its: number, body: number)
+	local from = place(mine, its)
+	habit[from + body + 1] += 1
+	local all = habit[from + 1] + habit[from + 2] + habit[from + 3] + habit[from + 4]
+	if all > HALF then
+		for index = from + 1, from + 4 do
+			habit[index] //= 2
+		end
+	end
+end
+
+function Brains.of(stuff: string): string
+	return WILD[stuff] or "dreamer"
 end
 
 function Brains.pick(name: string, view: View, rng: any): number

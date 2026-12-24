@@ -15,7 +15,8 @@
 		show:Hero() -> CFrame                     where she herself stands
 
 	One beat:   the foe pops at `at` ── I pop when I tap ── both run at ends - 0.2 ── clash at `ends` ── stars, or somebody shrinks
-	What nobody has said by then the monster chooses itself (Tap by Step), off = 999: the server counts that as silence.
+	The last tap before the run counts. Whoever says nothing stays as she is. With somebody new (row.patient) the beat itself
+	waits a moment, just before the run.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -30,6 +31,7 @@ local Rng = require(ReplicatedStorage.Packages.Rng)
 local Rules = require(ReplicatedStorage.Systems.Ring.Rules)
 local Spot = require(script.Parent.Spot)
 local Stand = require(script.Parent.Stand)
+local Tricks = require(ReplicatedStorage.Systems.Ring.Tricks)
 
 local RUN = -0.2 -- the run-in of every clash
 local PATIENCE = 0.7 -- seconds they stand nose to nose when the word of the server is late
@@ -38,7 +40,6 @@ local REST = 1.1 -- seconds for whoever sits down, before the next one of the te
 
 local Show = {}
 Show.__index = Show
-Show.ITSELF = 999
 
 local function has(bits: number, size: number): boolean
 	return math.floor((bits or 0) / 2 ^ size) % 2 == 1
@@ -212,7 +213,7 @@ function Show:Row(row)
 	if row.beat > 0 and not row.over then
 		local plan = self.plans[row.beat]
 		if not plan then
-			plan = {}
+			plan = { held = 0 }
 			self.plans[row.beat] = plan
 			self.ctx.Stage.Band:Ring({
 				closes = row.ends,
@@ -224,12 +225,14 @@ function Show:Row(row)
 		plan.at, plan.ends = row.at, row.ends
 		if row.foe.turn == row.beat then
 			plan.foe = row.foe.body
+			plan.foeAct = row.foe.act
 		end
 		plan.sides = {}
 		for uid, side in row.sides do
 			plan.sides[uid] = {
 				may = side.may,
 				can = side.can,
+				stay = side.stay,
 				body = if side.answered then side.body else nil,
 				act = side.act,
 			}
@@ -275,7 +278,7 @@ function Show:State(size: number): string
 	local side = self:Side()
 	if not side then
 		return "no"
-	elseif self.phase == "wait" and not self.answer then
+	elseif self.phase == "wait" then
 		if self:May(size) then
 			return if size == self.mine then "now" else "can"
 		end
@@ -329,33 +332,50 @@ function Show:Team(): any
 end
 
 function Show:_open(): boolean
-	return self.phase == "wait"
-		and self.answer == nil
-		and self.t < -Config.CLOSE
-		and self.plans[self.beat] ~= nil
+	return self.phase == "wait" and self.t < -Config.CLOSE and self.plans[self.beat] ~= nil
 end
 
--- Her power goes with this beat; from now on the ladder asks for the bodies that go with it.
+-- Her power goes with this beat; from now on the ladder asks for the bodies that go with it. Pressed again: it does not.
 function Show:CanPower(): boolean
 	local plan = self.plans[self.beat]
 	local side = plan and plan.sides[self.uid]
-	return side ~= nil and self:_open() and not self.power and not self.named and side.can > 0
+	if side == nil or not self:_open() then
+		return false
+	elseif self.power then
+		return not self:_sees() -- what looks ahead has looked already
+	end
+	return not self.named and side.can > 0
+end
+
+function Show:_sees(): boolean
+	local side = self:Side()
+	local monster = side and side.team[math.max(1, side.act)]
+	local trick = monster and Tricks.Powers[monster.power or ""]
+	return trick ~= nil and trick.sees ~= nil
 end
 
 function Show:Power(): number?
 	if not self:CanPower() then
 		return nil
 	end
-	self.power = true
 	local me = self.people[self.uid]
-	me.fighter:Act("trick", 0.7)
+	if self.power then
+		self.power = nil
+	else
+		self.power = true
+		me.fighter:Act("trick", 0.7)
+		local side = self.plans[self.beat].sides[self.uid]
+		if self.answer and not has(side.can, self.answer.body) then
+			self.answer = nil -- that body does not go with it: she is asked again
+		end
+	end
 	self:_tell()
 	return self.beat
 end
 
 function Show:PowerBack(beat: number)
-	if self.beat == beat and not self.answer then
-		self.power = nil
+	if self.beat == beat and self.phase == "wait" then
+		self.power = not self.power or nil
 		self:_tell()
 	end
 end
@@ -363,8 +383,10 @@ end
 -- Another one of my three, for this beat: it hops in as a kitten; after somebody has sat down, in any body.
 function Show:MaySwap(index: number): boolean
 	local side = self:Side()
-	if not side or not self:_open() or self.power or index == side.act then
+	if not side or not self:_open() or self.power then
 		return false
+	elseif index == side.act or index == self.named then
+		return self.named ~= nil and index == side.act -- back again
 	end
 	local monster = side.team[index]
 	return monster ~= nil and monster.stars < Rules.STARS and side.swap ~= false
@@ -375,7 +397,8 @@ function Show:Swap(index: number): number?
 		return nil
 	end
 	local me = self.people[self.uid]
-	self.named = index
+	self.named = if index ~= self:Side().act then index else nil
+	self.answer = nil
 	self:_swap(me, index)
 	self:_tell()
 	return self.beat
@@ -393,9 +416,11 @@ function Show:Tap(size: number, off: number?): any
 		return nil
 	end
 	local me = self.people[self.uid]
-	self.answer = { beat = self.beat, body = size, was = me.size }
+	self.answer = { beat = self.beat, body = size, was = me.size, before = self.answer }
 	self.missed = 0
-	self:_pop(me, size)
+	if size ~= me.size or not self.answer.before then
+		self:_pop(me, size)
+	end
 	self:_tell()
 	return { beat = self.beat, off = off or self:_off() }
 end
@@ -403,7 +428,7 @@ end
 function Show:Back(beat: number)
 	local answer = self.answer
 	if answer and answer.beat == beat and self.beat == beat and self.phase == "wait" then
-		self.answer = nil
+		self.answer = answer.before
 		self:_pop(self.people[self.uid], answer.was)
 		self:_tell()
 	end
@@ -532,6 +557,33 @@ function Show:_meeting(dt: number)
 	end
 end
 
+-- Its power is ready and comes with the next beat: it trembles, and sparks run up it.
+function Show:_glow(dt: number)
+	local on = self.row.foe.glows == true and self.phase == "wait"
+	if on ~= (self.glowing ~= nil) then
+		self.glowing = if on then 0 else nil
+		if on then
+			self.it:Act("proud", 0.8)
+			self.stand.stage.Sound:Play("ring.pick", { body = self.its, at = self.it.home, pitch = 0.7 })
+		elseif self.it.hint then
+			self.it.hint = nil
+		end
+	end
+	if self.glowing then
+		self.glowing -= dt
+		self.it.hint = 1.05
+		if self.glowing <= 0 then
+			self.glowing = 0.3
+			local tall = self.it.tall
+			self.stand.stage.Fx:Burst(
+				"sparks",
+				self.it.at + Vector3.new(0, tall * self.rng:Float(0.2, 0.9), 0),
+				{ size = tall / 9, count = 8 }
+			)
+		end
+	end
+end
+
 -- The friends beside me, in the same second.
 function Show:_beside(dt: number)
 	for uid, person in self.people do
@@ -630,18 +682,23 @@ function Show:_rest(event)
 	end
 end
 
+function Show:_dressFoe(index: number)
+	local one = self.row.foe.team[index]
+	self.foeAct = index
+	self.it:Wear(one)
+	self.it:Want(self.max)
+	self.stars = one.stars or 0
+	self.it:Stars(self.stars)
+	self.it.hint = nil
+	self.ctx.Stage.Sound:Play("ring.swap", { body = 0, stuff = one.stuff, line = one.line })
+end
+
 -- Whoever stands there now by the word of the server: after a rest, a swap, a lasso.
 function Show:_dress()
 	local row = self.row
 	if row.foe.act and row.foe.act ~= self.foeAct and row.foe.act > 0 then
-		self.foeAct = row.foe.act
-		self.it:Wear(row.foe)
-		self.it:Want(self.max)
-		self.stars = row.foe.stars
-		self.it:Stars(self.stars)
-		self.it.hint = nil
+		self:_dressFoe(row.foe.act)
 		self:_popFoe(0) -- in it hops
-		self.ctx.Stage.Sound:Play("ring.swap", { body = 0, stuff = row.foe.stuff, line = row.foe.line })
 	end
 	for uid, person in self.people do
 		local side = row.sides[uid]
@@ -660,6 +717,19 @@ function Show:_finish(event)
 	local won = event.over == "us"
 	local me = self:_me()
 	local mine = me and me.fighter
+	if event.over == "both" then -- nobody has won, and both find it funny
+		for _, fighter in { self.it, mine } do
+			fighter:Act("roll", 3)
+			self.stand.stage.Sound:Voice(
+				fighter.line,
+				"giggle",
+				{ body = fighter.size, stuff = fighter.stuff, at = fighter.home }
+			)
+		end
+		self.ctx.Stage.Band:RingOver("won")
+		self:_tell()
+		return
+	end
 	local up, down = if won then mine else self.it, if won then self.it else mine
 	if down then
 		down:Act("sit")
@@ -729,19 +799,28 @@ function Show:Step(dt: number, now: number): any
 	self.clock += dt
 	self.now = now
 	local plan = self.plans[self.beat]
-	local asks: any = nil
 	if self.phase == "wait" and self.row.beat > self.beat and (not plan or now - plan.ends > PATIENCE) then
 		self:_catch()
 		plan = self.plans[self.beat]
 	end
+	if self.phase == "wait" and plan and self.row.patient and plan.turned and not self.answer then
+		-- Somebody new: the music holds its breath until she has tapped, for a second at most.
+		local late = now - (plan.ends + plan.held) + Config.CLOSE + 0.04
+		if late > 0 and plan.held < Config.PATIENCE then
+			plan.held = math.min(Config.PATIENCE, plan.held + late)
+		end
+	end
 	if plan then
-		self.t = now - plan.ends
+		self.t = now - plan.ends - plan.held
 	elseif self.phase ~= "wait" then
 		self.t += dt
 	end
 	if self.phase == "wait" and plan then
 		if not plan.turned and plan.foe and now >= plan.at then
 			plan.turned = true
+			if plan.foeAct and plan.foeAct > 0 and plan.foeAct ~= self.foeAct then
+				self:_dressFoe(plan.foeAct) -- its people have sent in another one
+			end
 			self:_popFoe(plan.foe)
 			self.stand.stage.Sound:Voice(
 				self.it.line,
@@ -754,14 +833,14 @@ function Show:Step(dt: number, now: number): any
 		for uid, person in self.people do
 			local side = plan.sides[uid]
 			local event = self.clashes[self.beat]
-			local body = side and side.body
+			local body, act = side and side.body, side and side.act
 			if event and event.sides[uid] then
-				body = event.sides[uid].body
+				body, act = event.sides[uid].body, event.sides[uid].monster or act
 			end
-			if body and not person.done and (uid ~= self.uid or not self.answer) then
-				person.done = true
-				if side and side.act ~= person.act and side.act > 0 then
-					self:_swap(person, side.act)
+			if body and person.done ~= body and (uid ~= self.uid or not self.answer) then
+				person.done = body
+				if act and act ~= person.act and act > 0 then
+					self:_swap(person, act)
 				end
 				self:_pop(person, body)
 				if uid == self.uid then
@@ -770,27 +849,21 @@ function Show:Step(dt: number, now: number): any
 			end
 		end
 		if self.t >= -Config.CLOSE - 0.02 and not self.answer and self.people[self.uid] then
-			-- Nobody has said anything: she chooses by herself, in time for a pop.
-			local bodies = {}
+			-- Nobody has said anything: she stays as she is, or smaller if a power wants that. The server does the same.
+			local me = self.people[self.uid]
 			local side = plan.sides[self.uid]
-			for size = 0, 3 do
-				if side and has(if self.power then side.can else side.may, size) then
-					table.insert(bodies, size)
-				end
-			end
-			if #bodies > 0 then
-				local size = bodies[self.rng:Int(1, #bodies)]
-				local me = self.people[self.uid]
-				self.answer = { beat = self.beat, body = size, was = me.size, itself = true }
-				self.missed += 1
+			local size = if self.named then 0 else side and side.stay or me.size
+			self.answer = { beat = self.beat, body = size, was = me.size, itself = true }
+			self.missed += 1
+			if size ~= me.size then
 				self:_pop(me, size)
-				asks = { beat = self.beat, size = size, off = Show.ITSELF }
 			end
 		end
 		if self.t >= RUN and plan.turned and (not plan.late or now - plan.late >= LATE) then
 			self:_run()
 		elseif self.t >= 0 and self.clashes[self.beat] and plan.foe == nil then
 			plan.foe = self.clashes[self.beat].foe
+			plan.foeAct = self.clashes[self.beat].foeIndex
 			plan.at, plan.late = now, now
 		end
 	elseif self.phase == "run" and self.t >= 0 then
@@ -816,6 +889,7 @@ function Show:Step(dt: number, now: number): any
 			self:_next()
 		end
 	end
+	self:_glow(dt)
 	self:_meeting(dt)
 	self:_beside(dt)
 
@@ -849,7 +923,6 @@ function Show:Step(dt: number, now: number): any
 		self.spot:Hide()
 	end
 	self.spot:Step(dt)
-	return asks
 end
 
 -- Another one of her team stands here now.
