@@ -8,9 +8,7 @@ return function(s)
 	W.put("toon/cottage", 34, 0, -20, -20, 0.8)
 	W.put("toon/lolly", -46, 0, -40, 0, 1.4)
 	W.ready()
-	local ids = {}
-	for _, r in s.Content.Worlds.List do table.insert(ids, r.id) end
-	for _, r in (s.Content.Dreams.List or {}) do table.insert(ids, r.id) end
+	local ids = { "castle", "toys", "sugar", "mecha", "pirate", "pixel", "meadow", "academy", "deep" }
 	for _, id in ids do
 		s.Core.Stage.World(id, 0)
 		s:Step(1.2)

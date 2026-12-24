@@ -237,3 +237,25 @@ function W.ghost(line: string, form: number, size: number, at: CFrame, clear: nu
 	return pet
 end
 
+-- Three heroes for a crowd.
+function W.looks()
+	local function other(base, colours, face, drop)
+		local look = { colours = table.clone(base.colours), face = table.clone(base.face), pieces = {}, body = base.body }
+		for key, value in colours do
+			look.colours[key] = value
+		end
+		for key, value in face or {} do
+			look.face[key] = value
+		end
+		for _, piece in base.pieces do
+			if piece ~= drop then
+				table.insert(look.pieces, piece)
+			end
+		end
+		return look
+	end
+	W.storm, W.fall = W.Looks.storm, W.Looks.fall
+	W.mint = other(W.Looks.storm, { skin = 0xB97A4E, hair = 0x2B2440, tip = 0x35D0B5, main = 0xFFF1C9, second = 0x1F8A7A, accent = 0xFFB52E, glow = 0x8CFFD2 }, { eye = 0x2FA88F, eye2 = 0xB9FF8A }, "wings/starfeather")
+	W.sun = other(W.Looks.fall, { skin = 0xFFE0C8, hair = 0xFFC145, tip = 0xFF7A3D, main = 0xFFFFFF, second = 0xE0476B, accent = 0x4FC3FF }, { eye = 0x3C6FD1, eye2 = 0x8FD6FF })
+end
+

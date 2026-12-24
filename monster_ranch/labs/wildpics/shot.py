@@ -1,10 +1,10 @@
 """python labs/wildpics/shot.py <scene> [--full] [--keep]    one picture of labs/wildpics/scenes/<scene>.luau
 Without --full: 960 x 540, for a look. --full: 1600 x 900 at two pixels a point, made half as large, a JPG in out/."""
-import subprocess, sys, tempfile
+import os, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image, ImageFilter
 here = Path(__file__).resolve().parent
-root = here.parents[1]
+root = Path(os.environ.get('WILDPICS_ROOT', here.parents[1]))  # another copy of the game, while somebody works on this one
 name, full = sys.argv[1], "--full" in sys.argv
 tmp = Path(tempfile.gettempdir()) / "wildpics"; tmp.mkdir(exist_ok=True)
 scene = tmp / f"wp_{name}.luau"
