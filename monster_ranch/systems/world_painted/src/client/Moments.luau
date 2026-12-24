@@ -2,10 +2,10 @@
 	Moments of the Painted Forest: three on every flight, each of them one of two. Which one follows from the flight itself,
 	so it is the same for everybody who watches.
 
-		0.22   the brush, or the fireflies     0.5   the picture, or the paper birds     0.8   the deer, or the lake
+		0.22   the fox, or the fireflies     0.5   the picture, or the paper birds     0.8   the deer, or the wave
 
 	Everything follows `since` (seconds until the flyer is there). 22 studs around the way stay free, or are free when
-	the flyer comes; canvas and water are soft. Moments.Force = 1 or 2 picks for scenes and specs.
+	the flyer comes; canvas is soft. Moments.Force = 1 or 2 picks for scenes and specs.
 ]]
 
 local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
@@ -42,15 +42,17 @@ local function near(since: number): boolean
 	return since < 5 and since > -9
 end
 
--- ─── The brush: as long as a church, and it lays a tunnel of paint around the way, just ahead of the flyer ──
+-- ─── The fox: she holds her own tail like a brush and paints a tunnel around the way, just ahead of the flyer ──
 local TONES = { 0xFF5A3C, 0xFF9A2E, 0xFFD23E, 0x62C95A, 0x3E9BEA, 0x8A6BE0 }
+local FOX = 1.15 -- how large she is
 local STROKES, STEP = 14, 14 -- pieces of a sixth of a round, studs along the way from one to the next
 local brush = {
-	name = "brush",
+	name = "fox",
 	build = function(place: Any, way: Any, at: Any)
 		local data = at.data
 		data.way, data.t, data.speed = way, at.t, speed(way, at)
-		data.brush = place:Put("painted/brush", at.cframe, { shadow = false })
+		data.brush = place:Put("painted/fox_body", at.cframe, { shadow = false, scale = FOX })
+		data.face = place:Put("painted/fox_head", at.cframe, { shadow = false, scale = 0.46 * FOX })
 		data.strokes = {}
 		-- Where the paint waits: nobody looks into the trunk.
 		data.pot = CFrame.new(0, place.Floor + 180, 0)
@@ -104,9 +106,17 @@ local brush = {
 		local along = on:VectorToWorldSpace(V(-math.sin(turn), math.cos(turn), 0))
 		local far = 41 + 60 * smooth((head - last - 26) / 120) + 60 * smooth((first - 20 - head) / 60)
 		local tip = on.Position + out * far
-		-- Its handle stands away from the way and leans back from where it goes; its face looks at the one who comes.
+		-- She hangs outside of the way and leans back from where the paint goes; her face looks at the one who comes.
 		local up = (out - along * 0.45 + Vector3.yAxis * 0.35).Unit
-		data.brush:PivotTo(CFrame.lookAt(tip, tip + on.LookVector, up) * CFrame.Angles(0, math.pi, 0))
+		local body = CFrame.lookAt(tip, tip + on.LookVector, up) * CFrame.Angles(0, math.pi, 0)
+		data.brush:PivotTo(body)
+		local neck = body * CFrame.new(0, 100 * FOX, 0)
+		local want = neck:PointToObjectSpace(place:Eye())
+		data.face:PivotTo(
+			neck
+				* CFrame.Angles(0, math.clamp(math.atan2(want.X, want.Z), -0.7, 0.7), 0)
+				* CFrame.Angles(0.25, 0, 0.12 * math.sin(since * 9))
+		)
 	end,
 }
 
@@ -187,7 +197,7 @@ local fireflies = {
 			data.dusk = nil
 		end
 		-- When all are in their places, the line between them lights up.
-		if form > 0.97 and since < 0.25 then
+		if form > 0.97 and since < 0.25 and place:Eye().Y > place.Floor + 6 then
 			if not data.line then
 				data.line = place:Put("painted/cat_line", data.frame, { shadow = false })
 				place.Stage.Sound:Play("bell", { at = data.frame.Position, pitch = 1.5, volume = 0.7 })
@@ -237,8 +247,8 @@ local picture = {
 		data.stand = data.frame * CFrame.Angles(math.pi / 2, 0, 0)
 		data.thing = place:Put("painted/picture", data.stand, { shadow = false, scale = 1.15 })
 		data.guests = {}
-		for index, name in { "painted/owl", "painted/mouse" } do
-			data.guests[index] = place:Put(name, data.frame, { shadow = false, scale = 1.6 })
+		for index, name in { "painted/cub", "painted/hedgehog" } do
+			data.guests[index] = place:Put(name, data.frame, { shadow = false, scale = 1.9 })
 		end
 	end,
 	step = function(place: Any, at: Any, since: number, beat: number)
@@ -299,7 +309,7 @@ local birds = {
 				right = piece("painted/crane_wing"),
 			}
 		end
-		data.rider = place:Put("painted/fox", at.cframe, { shadow = false, scale = 1.5 })
+		data.rider = place:Put("painted/cub", at.cframe, { shadow = false, scale = 1.7 })
 	end,
 	step = function(_: Any, at: Any, since: number, beat: number)
 		if not near(since) then
@@ -358,7 +368,7 @@ local deer = {
 		place:Clear((data.body * CFrame.new(0, 40, 0)).Position, 74)
 		place:Clear(at.cframe.Position, 72)
 		place:Put("painted/deer", data.body, { shadow = false, scale = DEER })
-		place:Put("painted/isle", data.body, { shadow = false, scale = 2.1, colour = colour(0xE4EEFF) })
+		place:Put("painted/isle", data.body, { shadow = false, scale = 2.1, colour = colour(0xDCE9FF) })
 		data.head =
 			place:Put("painted/deer_head", CFrame.new(joint) * body, { shadow = false, scale = DEER * 1.15 })
 		data.antlers = place:Put("painted/antlers", data.root, { shadow = false, scale = DEER })
@@ -391,41 +401,45 @@ local deer = {
 	end,
 }
 
--- ─── The lake: from below a town of cubes hangs down from it, one dives up through the water, and it stands there in oil ──
-local OPENS = -0.35 -- seconds: the water jumps aside before the flyer is there, or it would be a wall before the lens
-local lake = {
-	name = "lake",
+-- ─── The great wave: it rises beside the way, bends over it, and one flies through while it breaks ────────────────
+local WAVE = 1.25
+local wave = {
+	name = "wave",
 	build = function(place: Any, _: Any, at: Any)
 		local data = at.data
-		data.at = CFrame.new(at.cframe.Position)
-			* CFrame.Angles(0, math.atan2(at.cframe.LookVector.X, at.cframe.LookVector.Z), 0)
+		-- Along the way; its foot is on the outer side, its claws come down on the inner one.
+		data.frame = straight(at) * CFrame.Angles(0, math.pi, 0)
 		place:Clear(at.cframe.Position, 100)
-		data.water = place:Put("painted/lake", data.at, { shadow = false, scale = 1.2 })
-		data.cubes = place:Put("painted/lake_cubes", data.at, { shadow = false, scale = 1.2 })
-		data.town = place:Put("painted/lake_town", data.at, { shadow = false, scale = 1.2 })
+		data.wave = place:Put("painted/wave", data.frame, { shadow = false, scale = WAVE })
 	end,
 	step = function(place: Any, at: Any, since: number, beat: number)
 		if not near(since) then
 			return
 		end
 		local data = at.data
-		if since > OPENS and not data.wet then
-			data.wet = true
-			data.water = place:Swap(data.water, "painted/lake_open")
-			local fx = place.Stage.Fx
-			fx:Burst("splash", at.cframe.Position, { size = 9, colour = colour(0x9FDCFF) })
-			fx:Wave(at.cframe.Position + V(0, 1, 0), { size = 8, normal = Vector3.yAxis })
-			place.Stage.Sound:Play("splash", { at = at.cframe.Position, pitch = 0.8, volume = 1 })
-		end
-		-- The cubes move as cubes do: in steps. The town above rocks like boats.
-		local rock = if data.wet then 0.07 * math.exp(-since * 0.9) * math.sin(since * 7) else 0
-		data.water:PivotTo(data.at * CFrame.new(0, 1.2 * math.sin(beat * math.pi / 4), 0))
-		data.cubes:PivotTo(data.at * CFrame.new(0, -1.5 * (math.floor(beat * 2) % 2), 0))
-		data.town:PivotTo(
-			data.at
-				* CFrame.new(0, 1.2 * math.sin(beat * math.pi / 4), 0)
-				* CFrame.Angles(rock, 0, rock * 0.6)
+		-- It rolls towards the one who comes, stands for the moment they are in it, and breaks behind them.
+		local roll = 1.9 * (1 - smooth((since + 2.6) / 2.4)) - 2.6 * smooth((since - 0.12) / 0.9) ^ 1.4
+		local sink = 60 * smooth((since - 0.5) / 1.2)
+		data.wave:PivotTo(
+			data.frame
+				* CFrame.new(0, -sink, 0)
+				* CFrame.Angles(0, 0, roll + 0.05 * math.sin(beat * math.pi / 2))
 		)
+		if since > -0.1 and not data.wet then
+			data.wet = true
+			local fx = place.Stage.Fx
+			fx:Burst("splash", at.cframe.Position, { size = 9, colour = colour(0xBFE9FF) })
+			fx:Wave(at.cframe.Position, { size = 8, normal = at.cframe.LookVector })
+			for index = 0, 2 do
+				local a = 0.4 + index * 0.9
+				fx:Burst(
+					"splash",
+					(data.frame * CFrame.new(math.cos(a) * 60, math.sin(a) * 60, 10)).Position,
+					{ size = 7, colour = colour(0xFFFFFF) }
+				)
+			end
+			place.Stage.Sound:Play("splash", { at = at.cframe.Position, pitch = 0.6, volume = 1 })
+		end
 	end,
 }
 
@@ -451,9 +465,9 @@ local function either(name: string, at: number, act: number, list: { Any }): Any
 end
 
 Moments.List = {
-	either("brush or fireflies", 0.22, 1, { brush, fireflies }),
+	either("fox or fireflies", 0.22, 1, { brush, fireflies }),
 	either("picture or birds", 0.5, 2, { picture, birds }),
-	either("deer or lake", 0.8, 3, { deer, lake }),
+	either("deer or wave", 0.8, 3, { deer, wave }),
 }
 
 return Moments

@@ -14,9 +14,7 @@ return function(t)
 			"picture_torn",
 			"antlers",
 			"antlers_bloom",
-			"lake",
-			"lake_town",
-			"lake_cubes",
+			"wave",
 			"stroke",
 			"cat_line",
 		}
@@ -25,7 +23,9 @@ return function(t)
 	end
 	-- They come to the way on purpose and are gone when the flyer comes: the case below flies past them.
 	local MOVES = {}
-	for _, name in { "brush", "firefly", "crane", "crane_wing", "fox", "owl", "mouse", "deer_head" } do
+	for _, name in
+		{ "fox_body", "fox_head", "firefly", "crane", "crane_wing", "cub", "hedgehog", "deer_head" }
+	do
 		MOVES["painted/" .. name] = true
 	end
 	local FREE = 22 -- studs around the way
@@ -156,8 +156,8 @@ return function(t)
 						end
 						local far = math.huge
 						local p = thing:GetPivot():PointToObjectSpace(here)
-						if thing.Name == "painted/picture" or thing.Name == "painted/lake" then
-							continue -- cloth and water
+						if thing.Name == "painted/picture" then
+							continue -- cloth
 						elseif thing.Name == "painted/picture_torn" then
 							-- A hole of 26, face along y.
 							far = math.sqrt(math.max(0, 28 - math.sqrt(p.X ^ 2 + p.Z ^ 2)) ^ 2 + p.Y ^ 2)
@@ -172,13 +172,10 @@ return function(t)
 							-- A round room of 27 between them.
 							local out = math.sqrt(p.X ^ 2 + (p.Y - 46 * 1.05) ^ 2)
 							far = math.sqrt(math.max(0, 28 - out) ^ 2 + math.max(0, math.abs(p.Z) - 8) ^ 2)
-						elseif string.find(thing.Name, "lake_", 1, true) then
-							-- Nothing within 26 studs of its middle nor on a lane along z, twelve tenths as large.
-							local out = math.sqrt(p.X ^ 2 + p.Z ^ 2)
-							far = math.max(31 - out, 28 - math.abs(p.X), math.abs(p.Y) - 45)
-							if far < 0 then
-								far = 0
-							end
+						elseif thing.Name == "painted/wave" then
+							-- A round room of 30 in it, a quarter larger than drawn, 24 thick to both sides.
+							local out = math.sqrt(p.X ^ 2 + p.Y ^ 2)
+							far = math.sqrt(math.max(0, 37 - out) ^ 2 + math.max(0, math.abs(p.Z) - 30) ^ 2)
 						else
 							for _, part in parts(thing) do
 								local p, half = part.CFrame:PointToObjectSpace(here), part.Size / 2

@@ -1,4 +1,6 @@
--- The tower of the Painted Forest: a tree that is a brush. It stands in a glass, its crowns are the seasons, its tip paints the sky.
+-- The tower of the Painted Forest: a tree that is a brush. It stands in a glass, its crowns are
+-- the seasons, and the seasons are alive (Beast); its tip paints the sky.
+local Beast = require(script.Parent.Parent.Beast)
 local Brush = require(script.Parent.Parent.Brush)
 
 -- One piece of the trunk, 100 high, 15 thick, three rivers of paint climbing it (a third of a turn a piece).
@@ -24,36 +26,6 @@ local function trunk(Shape, colour, rivers)
 	return out
 end
 
--- A crown around the trunk, about 100 across: balls of leaves, a face on its front.
-local BALLS = {
-	{ 0, 2, 26, 24 },
-	{ 27, -2, 10, 21 },
-	{ -27, 0, 9, 21 },
-	{ 18, 3, -20, 22 },
-	{ -19, 4, -19, 21 },
-	{ 0, 17, 0, 23 },
-}
-local function crown(Shape, colour, detail: number?)
-	return Shape.puff(BALLS, { detail = detail or 5, blend = 0.3, colour = colour })
-end
-local function painted(make, tones, accents, o)
-	local Shape = make.Shape
-	local body = crown(Shape, tones[3])
-	o.y, o.apart, o.size = 3, 9, 10
-	o.low, o.lift = o.low or 11, 2.4
-	local face = Brush.face(Shape, body, o)
-	return Brush.paint(make, body, {
-		unit = 62,
-		seed = o.seed,
-		strokes = 48,
-		size = 0.27,
-		tones = tones,
-		drips = 3,
-		accents = accents,
-		keep = { { 0, -2, 50, 25 } },
-	}, face)
-end
-
 return {
 	["painted/trunk"] = {
 		landmark = true,
@@ -70,96 +42,56 @@ return {
 			})
 		end,
 	},
-	["painted/trunk_sketch"] = function(make)
-		local Shape = make.Shape
-		return Brush.sketch(
-			make,
-			trunk(Shape, 0xFFFFFF, { 0xFFFFFF }),
-			{ unit = 42, hatch = 26, line = 0.016 }
-		)
-	end,
-
-	["painted/crown_spring"] = {
+	-- Spring.
+	["painted/rabbit"] = {
 		landmark = true,
 		make = function(make)
-			return painted(
-				make,
-				{ 0xC2407F, 0xE8709F, 0xFF9CC0, 0xFFD6E2 },
-				{ 0xFFF6E8, 0xFFE08A, 0x9BD48A },
-				{
-					seed = 2,
-					mouth = "laugh",
-					iris = 0x3FA66B,
-					cheek = 0xF2608E,
-				}
-			)
+			return Beast.painted(make, "rabbit")
 		end,
 	},
-	["painted/crown_summer"] = {
+	["painted/rabbit_sketch"] = {
 		landmark = true,
 		make = function(make)
-			return painted(
-				make,
-				{ 0x155A5C, 0x2B8A50, 0x55B14E, 0xB4DB5A },
-				{ 0xD8E85A, 0xF6C445, 0x2E8FA5 },
-				{
-					seed = 5,
-					mouth = "smile",
-					iris = 0xB5651D,
-					cheek = 0xF0905A,
-				}
-			)
+			return Beast.sketch(make, "rabbit")
 		end,
 	},
-	["painted/crown_autumn"] = {
+	-- Summer.
+	["painted/bear"] = {
 		landmark = true,
 		make = function(make)
-			return painted(
-				make,
-				{ 0x9A2C3A, 0xD94F2A, 0xF2872E, 0xFFC94A },
-				{ 0xFFD24A, 0x8A3E7E, 0xE4572E },
-				{
-					seed = 7,
-					mouth = "o",
-					mood = "wide",
-					look = { 0.2, -0.5 },
-					lash = false,
-					cheek = 0xC9402E,
-				}
-			)
+			return Beast.painted(make, "bear")
 		end,
 	},
-	["painted/crown_winter"] = {
+	["painted/bear_sketch"] = {
 		landmark = true,
 		make = function(make)
-			return painted(
-				make,
-				{ 0x5F7FCB, 0x9DB9EC, 0xD6E6FA, 0xFFFFFF },
-				{ 0xBFD8F5, 0xF7B7C8, 0xFFFFFF },
-				{
-					seed = 9,
-					mouth = "smile",
-					mood = "shut",
-					cheek = 0xF7A8B8,
-				}
-			)
+			return Beast.sketch(make, "bear")
 		end,
 	},
-	["painted/crown_sketch"] = {
+	-- Autumn.
+	["painted/lion"] = {
 		landmark = true,
 		make = function(make)
-			local Shape = make.Shape
-			local body = crown(Shape, 0xFFFFFF, 4)
-			local face = Brush.face(Shape, body, {
-				y = 3,
-				apart = 9,
-				size = 10,
-				low = 11,
-				lift = 1.4,
-				mood = "shut",
-				cheek = false,
-			})
-			return Brush.sketch(make, body, { unit = 62, hatch = 16 }, face)
+			return Beast.painted(make, "lion")
+		end,
+	},
+	["painted/lion_sketch"] = {
+		landmark = true,
+		make = function(make)
+			return Beast.sketch(make, "lion")
+		end,
+	},
+	-- Winter.
+	["painted/owl"] = {
+		landmark = true,
+		make = function(make)
+			return Beast.painted(make, "owl")
+		end,
+	},
+	["painted/owl_sketch"] = {
+		landmark = true,
+		make = function(make)
+			return Beast.sketch(make, "owl")
 		end,
 	},
 
@@ -247,7 +179,7 @@ return {
 			end)
 			local pieces = Brush.paint(make, hair, {
 				unit = 48,
-				strokes = 70,
+				strokes = 44,
 				size = 0.42,
 				accents = { 0xFFF3C8 },
 				flow = function(x, _, z)

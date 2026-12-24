@@ -30,20 +30,20 @@ return function(t)
 			run(c, 300)
 			local function sketches(): number
 				local n = 0
-				for _, record in Stack._rows[PLACE].layers.body.things do
-					if record.instance and string.find(record.instance.Name, "_sketch", 1, true) then
+				for _, row in Stack._rows[PLACE].place.Data.rows do
+					if row.drawn then
 						n += 1
 					end
 				end
 				return n
 			end
 			local all = sketches()
-			expect(all > 30).toBe(true)
+			expect(all >= 10).toBe(true)
 			-- Half-way up: what stands lower is painted, the winter above is not.
 			camera.CFrame = C(240, low + 200, 0)
 			run(c, 200)
 			local half = sketches()
-			expect(half < all and half > 3).toBe(true)
+			expect(half < all and half > 2).toBe(true)
 			camera.CFrame = C(240, low + 590, 0)
 			run(c, 240)
 			expect(sketches()).toBe(0)
@@ -73,8 +73,14 @@ return function(t)
 				local names = {}
 				for _, record in Stack._rows[PLACE].layers.body.things do
 					local name = record.instance and record.instance.Name
-					if name and string.find(name, "crown", 1, true) then
-						table.insert(names, { string.sub(name, 15), record.instance:GetPivot().Position.Y })
+					if
+						name
+						and table.find(
+							{ "painted/rabbit", "painted/bear", "painted/lion", "painted/owl" },
+							name
+						)
+					then
+						table.insert(names, { string.sub(name, 9), record.instance:GetPivot().Position.Y })
 					end
 				end
 				table.sort(names, function(a, b)
@@ -86,12 +92,12 @@ return function(t)
 				end
 				return table.concat(out, " ")
 			end
-			expect(crowns()).toBe("spring summer autumn winter")
+			expect(crowns()).toBe("rabbit bear lion owl")
 			local Season = c:require(c.systems:FindFirstChild("WorldPainted").Season)
 			local place = Stack._rows[PLACE].place
 			Season.Turn(place, 2)
 			run(c, 420)
-			expect(crowns()).toBe("autumn winter spring summer")
+			expect(crowns()).toBe("lion owl rabbit bear")
 			expect(table.concat(c:Problems(), "; ")).toBe("")
 		end)
 

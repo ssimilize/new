@@ -32,97 +32,71 @@ return function(s)
 		{ "nest", -2, -11 },
 		{ "cell", 15, -9 },
 	}, V(0, 0, 40), V(0, 0, 0), 60)
+	shot("spring and summer", {
+		{ "rabbit", -58, 0, 0, 16 },
+		{ "bear", 58, 0, 0, -16 },
+	}, V(0, 4, 190), V(0, 8, 0), 60)
+	shot("autumn and winter", {
+		{ "lion", -58, 0, 0, 16 },
+		{ "owl", 58, 0, 0, -16 },
+	}, V(0, 4, 190), V(0, 4, 0), 60)
+	shot("before anybody came", {
+		{ "rabbit_sketch", -110, 0, -60 },
+		{ "bear_sketch", -38, 0, 0 },
+		{ "lion_sketch", 42, 0, 0 },
+		{ "owl_sketch", 120, 0, -60 },
+	}, V(0, 4, 200), V(0, 4, 0), 62)
 	shot("tower", {
 		{ "glass", 0, -90 },
 		{ "trunk", 0, -90 },
-		{ "crown_spring", 0, 10 },
-		{ "crown_autumn", -110, 0 },
 		{ "tip", 105, -50 },
-	}, V(0, -70, 210), V(0, -14, 0), 66)
+	}, V(0, -70, 210), V(20, -14, 0), 66)
+	shot("she who paints", {
+		{ "fox_head", -46, 0, 0, 22 },
+		{ "fox_body", 60, -60, 0, -14 },
+		{ "fox_head", 60, 40, 0, -8, 0.46 },
+		{ "stroke", 60, -60, 0, 0, 1, "FF9A2E" },
+	}, V(0, 0, 170), V(4, -6, 0), 62)
+	shot("palette", {
+		{ "palette", 0, 0 },
+		{ "film", 0, 0, 91 },
+		{ "heap", -80, 3, 10, 40, 1, "FF4A38" },
+		{ "heap_face", -80, 3, 10, 40 },
+		{ "heap", 74, 3, -40, -20, 1, "3796F2" },
+		{ "heap_face", 74, 3, -40, -20 },
+		{ "fox_paw", 96, 14, 74, -140 },
+	}, V(0, 150, 210), V(0, 0, 10), 62)
 	shot(
-		"the hole",
-		{ { "canvas_torn", -62, 60 }, { "cloud", 40, 40 }, { "leaf", 75, 46 }, { "cat_line", 60, 60, -80 } },
-		V(0, -60, 100),
-		V(0, 45, 0),
-		72
-	)
-	shot(
-		"land",
-		{ { "hut", -40, 0 }, { "haystack", 0, -4 }, { "cypress", 26, -8 }, { "clock", 50, 6 } },
-		V(0, 6, 80),
-		V(4, 6, 0),
+		"palette from below",
+		{ { "palette", 0, 0 }, { "film", 0, 0, 91 } },
+		V(0, -130, 210),
+		V(0, 0, 10),
 		62
 	)
-	shot("crowns", {
-		{ "crown_spring", -60, 60 },
-		{ "crown_summer", 60, 60 },
-		{ "crown_sketch", -60, -20 },
-		{ "crown_winter", 60, -20 },
-		{ "trunk_sketch", -60, -120 },
-	}, V(0, -20, 190), V(0, 22, 0), 58)
-	shot(
-		"ceiling from below",
-		{ { "canvas", -62, 60 }, { "puddle", 62, 60 } },
-		V(0, -60, 100),
-		V(0, 45, 0),
-		72
-	)
-	shot("from above", { { "picture_torn", -62, 0 }, { "picture", 62, 0 } }, V(0, 120, 90), V(0, 0, 0), 60)
-	shot("islands", {
-		{ "isle", -46, 0, 0, 0, 1, "FFB8D4" },
-		{ "tree", -52, 1, -4, 0, 1, "FF9CC4" },
-		{ "bridge", -40, 1, 6 },
-		{ "isle_sketch", 0, -4 },
-		{ "tree_sketch", -4, -3 },
-		{ "isle", 46, 0, 0, 0, 1, "FFB04A" },
-		{ "haystack", 46, 1 },
-	}, V(0, -14, 90), V(0, 4, 0), 66)
-	shot(
-		"pictures",
-		{ { "portrait_cat", -34, 0 }, { "portrait_dog", 0, 0 }, { "sunflowers", 32, -12 } },
-		V(0, -8, 62),
-		V(0, 0, 0),
-		66
-	)
-	shot("wave", { { "wave", 0, 0 } }, V(0, -6, 66), V(0, 4, 0), 56)
-	shot("folk", {
-		{ "owl", -20, 0, 0, 20 },
-		{ "fox", -5, 0, 0, 14 },
-		{ "hedgehog", 22, 0, 0, -16 },
-	}, V(0, 8, 42), V(1, 8, 0), 62)
-	shot("folk 2", {
-		{ "snail", -20, 0, 0, 40 },
-		{ "caterpillar", -5, 0, 0, 40 },
-		{ "frog", 8, 0 },
-		{ "mouse", 21, 3, 0, -40 },
-		{ "crane", 0, 18, 0, 50 },
-		{ "crane_wing", 0, 19, 0, 50 },
-	}, V(0, 9, 42), V(1, 9, 0), 62)
-	shot(
-		"brush",
-		{ { "brush", 0, -60 }, { "stroke", -40, 0, 0, 0, 1, "3E86D8" }, { "firefly", 12, 0, 30 } },
-		V(0, 0, 120),
-		V(0, 0, 0),
-		66
-	)
+	shot("land", {
+		{ "isle", -30, 0, 0, 0, 1, "FFB8D4" },
+		{ "tree", -39, 1, -4, 0, 1, "FF9CC4" },
+		{ "cub", -22, 1.6, 8, 10 },
+		{ "isle", 30, 0, 0, 0, 1, "FFC05A" },
+		{ "tree", 39, 1, -4, 0, 1, "FF9A3A" },
+		{ "hedgehog", 22, 1.6, 8, -10 },
+	}, V(0, 4, 84), V(0, 8, 0), 62)
+	shot("portraits", { { "lady", -46, 0, 0, 14 }, { "hat", 46, 0, 0, -14 } }, V(0, 0, 140), V(0, 0, 0), 62)
+	shot("air", {
+		{ "cloud", -26, 0 },
+		{ "leaf", 6, 6 },
+		{ "crane", 26, 0, 0, 30 },
+		{ "crane_wing", 26, 1, 0, 30 },
+		{ "crane_wing", 26, 1, 0, 210 },
+		{ "firefly", 6, -8 },
+	}, V(0, 6, 60), V(0, 0, 0), 60)
+	shot("a spring", { { "picture_torn", -62, 0 }, { "picture", 62, 0 } }, V(0, 120, 90), V(0, 0, 0), 60)
+	shot("wave", { { "wave", 0, 0 } }, V(0, -20, 170), V(0, 6, 0), 62)
 	shot("deer", {
 		{ "deer", 0, -80, 0, -30 },
 		{ "deer_head", -17, 8, 29.5, -20 },
 		{ "antlers_bloom", -17, 20, 29.5, -20 },
 		{ "antlers", 90, 0 },
 	}, V(20, -10, 150), V(14, 10, 0), 66)
-	shot(
-		"lake from below",
-		{ { "lake", 0, 0 }, { "lake_town", 0, 0 }, { "lake_cubes", 0, 0 } },
-		V(0, -60, 110),
-		V(0, -6, 0),
-		66
-	)
-	shot(
-		"lake from above",
-		{ { "lake", 0, 0 }, { "lake_town", 0, 0 }, { "lake_cubes", 0, 0 } },
-		V(0, 70, 100),
-		V(0, 4, 0),
-		66
-	)
+	shot("cat of light", { { "cat_line", 0, 0 } }, V(0, 0, 150), V(0, 0, 0), 62)
 end

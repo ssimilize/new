@@ -68,7 +68,7 @@ return function(t)
 						counts.body or 0,
 						counts.moments or 0
 					)
-					expect(if full > 200 and full <= 320 then "" else said).toBe("")
+					expect(if full > 60 and full <= 320 then "" else said).toBe("")
 				end
 				Stack:On(nil)
 				Stack:Show(PLACE + 2.5)

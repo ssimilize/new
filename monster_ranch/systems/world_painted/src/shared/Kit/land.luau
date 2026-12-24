@@ -1,527 +1,557 @@
--- What stands around in the Painted Forest. Islands and trees are painted pale: the season that uses them gives the colour.
-local Brush = require(script.Parent.Parent.Brush)
+--[[
+	What stands beside the way in the Painted Forest. Islands, trees and clouds are painted pale: the season that uses them gives
+	the colour, and before that they are what they are here: linen. Those who live here have a brush at one end. Far out hang two portraits everybody knows, and both of them have
+	come out of their frames to see who is flying there.
+]]
+local Beast = require(script.Parent.Parent.Beast)
 
-local PALE = { 0xBFA6D4, 0xE2CFE6, 0xFFF0E4, 0xFFFFFF }
+local PALE = { 0xB59CD0, 0xDCC8E6, 0xFFF0E4, 0xFFFFFF }
+local GOLD, SHINE, WHITE, NIGHT = 0xF2B63A, 0xFFE28A, 0xFFF8EE, 0x2C2140
 
 local function isle(Shape, sides: number, teeth: number)
 	return Shape.isle(
 		22,
-		22,
-		{ top = 0xFFFFFF, side = 0xE6CFE0, seed = 5, dome = 2, lip = 6, teeth = teeth, sides = sides }
+		20,
+		{ top = 0xFFFFFF, side = 0xFFFFFF, seed = 5, dome = 2.4, lip = 6.5, teeth = teeth, sides = sides }
 	)
 end
--- A tree 34 high, leaning a little; the crown leaves its trunk brown whatever the season.
+
+-- A tree 36 high, leaning a little; the crown leaves its trunk brown whatever the season.
 local function tree(Shape, detail: number)
-	local wood = Shape.tube({ { 0, -1, 0 }, { -1.6, 7, 0 }, { 1, 14, 0.6 }, { 0.4, 21, 0 } }, function(t)
-		return 2.3 - 1.1 * t + math.max(0, 0.16 - t) * 7
-	end, { sides = 7, smooth = 2, colour = 0x6B4A5A })
+	local wood = Shape.tube({ { 0, -1, 0 }, { -2, 7, 0 }, { 1.4, 14, 0.6 }, { 0.4, 21, 0 } }, function(t)
+		return 2.8 - 1.3 * t + math.max(0, 0.16 - t) * 9
+	end, { sides = 7, smooth = 2, colour = 0x7A4A5E, soft = 180 })
 	wood:Add(Shape.tube({ { 0, 11, 0 }, { 5, 15, 1 }, { 8, 20, 2 } }, function(t)
-		return 1.1 - 0.5 * t
-	end, { sides = 5, smooth = 1, colour = 0x6B4A5A }))
+		return 1.3 - 0.5 * t
+	end, { sides = 5, smooth = 1, colour = 0x7A4A5E, soft = 180 }))
 	local crown = Shape.puff({
-		{ 0, 24, 0, 8 },
-		{ 7.4, 23, 1.6, 6.2 },
-		{ -7.2, 21.6, 1, 6 },
-		{ 2.4, 30, -1, 6 },
-		{ -1.4, 23, 5, 6 },
-	}, { detail = detail, blend = 0.3, colour = 0xF6F2F6 })
+		{ 0, 26, 0, 10 },
+		{ 8.4, 23, 1.6, 7 },
+		{ -8.4, 22, 1, 7 },
+		{ 1, 33, -1, 7 },
+		{ -1.4, 23, 7, 6.4 },
+	}, { detail = detail, blend = 0.26, colour = 0xFFFFFF })
 	return wood, crown
 end
 
--- A gold frame standing up, w by h inside, its back closed.
-local function frame(Shape, w, h, thick)
-	local out = Shape.new()
+-- ─── Pictures ───────────────────────────────────────────────────────────────────────
+
+-- One dab of paint on a flat picture that looks along +z: six corners, a ridge in the middle.
+local function dab(
+	out: any,
+	x: number,
+	y: number,
+	z: number,
+	turn: number,
+	long: number,
+	wide: number,
+	colour: number
+)
+	local c, s = math.cos(turn), math.sin(turn)
+	local function at(u: number, v: number, up: number): number
+		return out:Vertex(
+			x + c * u * long / 2 - s * v * wide / 2,
+			y + s * u * long / 2 + c * v * wide / 2,
+			z + up
+		)
+	end
+	local middle = at(0.1, 0, 0.5)
+	local ring = {
+		at(-1, -0.2, 0.1),
+		at(-0.5, -1, 0.1),
+		at(0.7, -0.8, 0.1),
+		at(1, 0.3, 0.1),
+		at(0.5, 1, 0.1),
+		at(-0.7, 0.9, 0.1),
+	}
+	for i = 1, 6 do
+		out:Triangle(middle, ring[i], ring[i % 6 + 1], colour, -1, 0)
+	end
+end
+
+-- A picture w by h in a gold frame, standing up, its front at +z. scene(u, v) -> colour, direction; u and v from 0 to 1.
+local function picture(make: any, w: number, h: number, seed: number, scene: any): (any, any)
+	local Shape = make.Shape
+	local canvas = Shape.box(Vector3.new(w + 2, h + 2, 2), { colour = scene(0.5, 0.5) }):Move(0, 0, -1)
+	local random = Shape.stream(seed)
+	local across, up = 9, 11
+	for n = 0, across * up - 1 do
+		local u = (n % across + 0.15 + 0.7 * random()) / across
+		local v = (n // across + 0.15 + 0.7 * random()) / up
+		local colour, turn = scene(u, v)
+		dab(
+			canvas,
+			(u - 0.5) * w * 0.94,
+			(v - 0.5) * h * 0.95,
+			0.1 + 0.12 * (n % 5),
+			turn + (random() - 0.5) * 0.5,
+			w * (0.15 + 0.07 * random()),
+			h * 0.085,
+			Shape.Colour.vary(colour, random() * 2 - 1, 0.12)
+		)
+	end
+	local frame = Shape.new()
 	for _, side in { -1, 1 } do
-		out:Add(
-			Shape.box(Vector3.new(thick, h + thick * 2, thick * 1.2), { colour = 0xF2BE4A }),
-			side * (w + thick) / 2,
-			0,
-			0
-		)
-		out:Add(
-			Shape.box(Vector3.new(w + thick, thick, thick * 1.2), { colour = 0xF2BE4A }),
-			0,
-			side * (h + thick) / 2,
-			0
-		)
-		for _, up in { -1, 1 } do
-			out:Add(
-				Shape.slab(Shape.Outline.star(6, thick * 1.5, thick, 0), thick * 1.5, { colour = 0xFFD76A }),
-				side * (w + thick) / 2,
-				up * (h + thick) / 2,
+		for _, row in { { h + 16, side * (w / 2 + 3), 0, 0 }, { w + 16, 0, side * (h / 2 + 3), 90 } } do
+			frame:Add(
+				Shape.lathe({
+					{ 0, -row[1] / 2 },
+					{ 5.4, -row[1] / 2 },
+					{ 5.4, row[1] / 2 },
+					{ 0, row[1] / 2 },
+				}, { sides = 6, colour = GOLD, soft = 60 }):Turn(0, 0, row[4]),
+				row[2],
+				row[3],
 				0
 			)
 		end
+		for _, top in { -1, 1 } do
+			frame:Add(
+				Shape.slab(Shape.Outline.star(6, 11, 8, 0), 8, { colour = SHINE }),
+				side * (w / 2 + 3),
+				top * (h / 2 + 3),
+				1.4
+			)
+			frame:Add(Shape.ball(6, 1):Paint(0xE4572E), side * (w / 2 + 3), top * (h / 2 + 3), 5)
+		end
 	end
-	return out
+	frame:Paint(function(_, _, _, nx, ny, nz, colour)
+		if colour ~= GOLD then
+			return colour
+		end
+		return Shape.Colour.mix(colour, if ny + nz * 0.6 - nx * 0.4 > 0.2 then SHINE else 0xB5662A, 0.55)
+	end)
+	return canvas, frame
+end
+
+-- Far hills, a road that winds, a river: behind the lady.
+local function valley(u: number, v: number): (number, number)
+	local road = math.abs(u - 0.5 - 0.3 * math.sin(v * 13)) < 0.07
+	if v > 0.74 then
+		return if v > 0.88 then 0x6FB9C9 else 0xE9D98A, 0.1
+	elseif v > 0.46 then
+		return if road then 0xBFE6E0 else 0x5E9FA0, 0.5 * math.cos(u * 9)
+	end
+	return if road then 0xF0C98A else 0x7FA05A, 0.4 * math.sin(u * 7)
+end
+
+-- Night sky that turns around two stars: behind the one with the hat.
+local function whirl(u: number, v: number): (number, number)
+	local best, turn, near = 9, 0.2, 0
+	for _, star in { { 0.2, 0.78, 1 }, { 0.84, 0.6, -1 }, { 0.42, 0.24, 1 } } do
+		local dx, dy = u - star[1], (v - star[2]) * 1.3
+		local far = math.sqrt(dx * dx + dy * dy)
+		if far < best then
+			best, turn, near = far, math.atan2(dy, dx) + math.pi / 2 * star[3], far
+		end
+	end
+	if near < 0.09 then
+		return 0xFFE27A, turn
+	end
+	return if math.sin(near * 46) > 0.1 then 0x5FB4E8 else 0x2A4FB8, turn
 end
 
 return {
-	-- 44 across, its top at 0, pale: colour comes from the season.
+	-- 44 across, its top at 0, pale: colour comes from the season. One thick dab, and what ran down from it.
 	["painted/isle"] = {
 		landmark = true,
 		make = function(make)
-			return Brush.paint(make, isle(make.Shape, 14, 3), {
-				unit = 32,
-				strokes = 44,
-				size = 0.34,
-				drips = 4,
+			return make.Craft.painted(isle(make.Shape, 14, 3), {
+				unit = 34,
+				strokes = 48,
+				size = 0.36,
+				cells = { 2, 3 },
+				drips = 6,
+				under = 0.2,
+				base = 0xFFFFFF,
 				tones = PALE,
-				mix = 0.5,
-				accents = { 0xFFE9A8, 0xBFD0F5 },
+				accents = { 0xFFE9A8, 0xC5D4F7 },
 			})
-		end,
-	},
-	["painted/isle_sketch"] = {
-		landmark = true,
-		make = function(make)
-			return Brush.sketch(make, isle(make.Shape, 9, 1), { unit = 32, hatch = 14 })
 		end,
 	},
 	["painted/tree"] = function(make)
 		local wood, crown = tree(make.Shape, 4)
 		wood:Add(crown)
-		return Brush.paint(make, wood, {
-			unit = 20,
-			strokes = 52,
-			size = 0.3,
+		return make.Craft.painted(wood, {
+			unit = 22,
+			strokes = 60,
+			size = 0.34,
+			thin = 0.9,
+			cells = { 2, 3 },
 			drips = 3,
+			under = 0.2,
+			base = 0xFFFFFF,
 			tones = PALE,
-			mix = 0.5,
-			accents = { 0xFFE9A8, 0xFFC9C9 },
+			accents = { 0xFFE9A8, 0xFFC9D4 },
 			where = function(_, y)
 				return y > 15
 			end,
 		})
 	end,
-	["painted/tree_sketch"] = function(make)
-		local wood, crown = tree(make.Shape, 3)
-		wood:Add(crown)
-		return Brush.sketch(make, wood, { unit = 20, hatch = 10, line = 0.016 })
+	-- A cub of the painter, sitting, 24 high. Her tail has been in the blue, his nose too.
+	["painted/cub"] = function(make)
+		local Shape = make.Shape
+		local base = 0xF47A2C
+		local out = Shape.puff({
+			{ 0, 6, 0, 6.4 },
+			{ 0, 15, 1.5, 7.6 },
+			{ 4.6, 13, 3.4, 4 },
+			{ -4.6, 13, 3.4, 4 },
+			{ 0, 11.6, 8, 3 },
+		}, { detail = 5, blend = 0.3, colour = base })
+		out:Split(function(x, y, z)
+			return if y > 9
+				then 11.6 - y + 0.34 * math.abs(x) - 0.05 * z
+				else 4.4 - math.abs(x) + (z - 5) * 0.8
+		end, WHITE)
+		for _, side in { -1, 1 } do
+			local ear = Shape.lathe(
+				{ { 2.6, -1 }, { 2.7, 3 }, { 1.4, 7 }, { 0, 9 } },
+				{ sides = 8, smooth = 1, colour = base, soft = 180 }
+			):Scale(1, 1, 0.45)
+			ear:Paint(NIGHT, function(_, y)
+				return y > 5.6
+			end)
+			out:Add(ear:Turn(-6, side * 14, side * -20), side * 5, 20.4, 0)
+			out:Add(Shape.ball(Vector3.new(4.4, 3.4, 6), 2):Paint(NIGHT):Soft(180), side * 4, 1.4, 5)
+		end
+		-- Her tail stands behind her like a brush in a glass.
+		out:Add(
+			Shape.tube(
+				{ { 0, 3, -4 }, { 5, 3, -10 }, { 10, 9, -10 }, { 10, 19, -8 }, { 7, 26, -7 } },
+				function(t)
+					return 1.6 + 3.4 * math.sin(math.min(1, t * 1.15) * math.pi) ^ 0.8
+				end,
+				{ sides = 9, smooth = 2, cap = "point", colour = base, soft = 180 }
+			)
+		)
+		out:Split(function(x, y, z)
+			return if z < -5 then y - 17.5 - 0.6 * math.sin(x * 2) else -1
+		end, 0x2F7FE8)
+		local pieces = make.Craft.painted(out, {
+			unit = 22,
+			strokes = 44,
+			size = 0.26,
+			thin = 0.8,
+			cells = { 2, 3 },
+			drips = 0,
+			under = 0.2,
+			base = base,
+			tones = Beast.Kinds.fox.tones,
+			accents = { 0xFFD98A },
+			face = {
+				cute = true,
+				cell = 1,
+				sides = 12,
+				y = 15.6,
+				size = 4.6,
+				apart = 0.9,
+				mouth = false,
+				iris = 0x35A06A,
+				cheeks = false,
+				lid = 0,
+			},
+		})
+		pieces[1].shape:Add(
+			Shape.ball(Vector3.new(3, 2.2, 2), 2):Paint(0x2F7FE8):Soft(180),
+			0,
+			12.6,
+			out:Front(0, 12.6) or 11
+		)
+		return pieces
 	end,
 
-	-- Spring: a round bridge over lilies.
-	["painted/bridge"] = function(make)
+	-- A hedgehog. Others have quills; this one has brushes, and each has been in another colour. 20 across.
+	["painted/hedgehog"] = function(make)
 		local Shape = make.Shape
-		local out = Shape.lathe(
-			{ { 0, 0.6 }, { 12, 0.6 }, { 13, 0 }, { 0, -0.6 } },
-			{ sides = 16, colour = 0x5FA8D8 }
-		)
-			:Scale(1, 1, 0.62)
-		local green = 0x3E9F7F
-		for _, z in { -2.6, 2.6 } do
-			for _, up in { 0, 4 } do
-				local points = {}
-				for i = 0, 5 do
-					local t = i / 5 * 2 - 1
-					points[i + 1] = { t * 14, 5.4 * (1 - t * t) + 1 + up, z }
-				end
-				out:Add(Shape.tube(points, if up == 0 then 0.9 else 0.6, { sides = 4, colour = green }))
-			end
-			for i = 1, 5 do
-				local t = i / 3 - 1
-				local y = 5.4 * (1 - t * t) + 1
-				out:Add(Shape.box(Vector3.new(0.9, 4.2, 0.9), { colour = green }), t * 14, y + 2, z)
+		local base = 0xF2D2A8
+		local out = Shape.puff({
+			{ 0, 8, 0, 8 },
+			{ 0, 6.6, 6, 6 },
+			{ 0, 6, 11.4, 2.6 },
+		}, { detail = 5, blend = 0.32, colour = base })
+		out:Split(function(x, y, z)
+			return y + 1.2 * math.abs(x) * 0.3 - 0.9 * z - 7
+		end, 0x7A4A3A)
+		for _, side in { -1, 1 } do
+			out:Add(Shape.ball(Vector3.new(4, 4, 2), 2):Paint(base):Soft(180), side * 5.4, 12.4, 4.4)
+			for _, z in { 5, -3 } do
+				out:Add(Shape.ball(Vector3.new(4, 3, 5), 2):Paint(0xC98A6A):Soft(180), side * 4.4, 0.4, z)
 			end
 		end
-		out:Add(Shape.sheet(27, 5, {
-			cells = { 5, 1 },
-			thick = 0.5,
-			colour = 0x6FBF9A,
-			height = function(u)
-				local t = u * 2 - 1
-				return 5.4 * (1 - t * t) + 1.2
-			end,
-		}))
-		for i = 0, 5 do
-			local a = i * 1.05 + 0.3
-			local x, z = math.cos(a) * 9, math.sin(a) * 5.4
-			out:Add(
-				Shape.lathe({ { 0, 0.4 }, { 1.7, 0.3 }, { 0, 0 } }, { sides = 5, colour = 0x7FC86A }),
-				x,
-				0.7,
-				z
-			)
-			if i % 2 == 0 then
-				out:Add(Shape.ball(1.6, 1):Paint(0xFF9CC0), x, 1.6, z)
-			end
-		end
-		return Brush.paint(
-			make,
-			out,
-			{ unit = 16, strokes = 18, size = 0.26, accents = { 0xFFF3C8, 0xB388E0 } }
-		)
-	end,
-	-- Summer: five sunflowers, their heads turn to whoever flies by. 26 high.
-	["painted/sunflowers"] = function(make)
-		local Shape = make.Shape
-		local out, face = Shape.new(), Shape.new()
-		local moods = { "laugh", "smile", "o" }
-		for i, row in { { 0, 22, 5, 5.4 }, { -9, 15, 7, 4.4 }, { 9.4, 16.5, 5, 4.6 } } do
-			local x, y, z, r = row[1], row[2], row[3], row[4]
-			out:Add(Shape.tube({ { x * 0.4, -1, 0 }, { x * 0.8, y * 0.5, -1 }, { x, y, z - 2 } }, 0.75, {
-				sides = 5,
-				smooth = 2,
-				colour = 0x3E8F4A,
-			}))
-			for _, side in { -1, 1 } do
-				out:Add(
-					Shape.slab(Shape.Outline.leaf(6, 3, 5), 0.5, { colour = 0x5FB04E }):Turn(60, side * 60, 0),
-					x * 0.75 + side * 1.6,
-					y * 0.42,
+		local pieces = make.Craft.painted(out, {
+			unit = 18,
+			strokes = 14,
+			size = 0.28,
+			cells = { 2, 3 },
+			drips = 0,
+			under = 0.2,
+			base = base,
+			tones = { 0xC98A6A, 0xE9BE92, 0xF6DCB8, 0xFFF3DC },
+			face = {
+				cute = true,
+				cell = 1,
+				sides = 12,
+				y = 9,
+				size = 4,
+				apart = 0.86,
+				mouth = false,
+				iris = 0x8A5A2E,
+				cheeks = 0xF28C8C,
+				lid = 0,
+			},
+		})
+		local shape = pieces[1].shape
+		shape:Add(Shape.ball(Vector3.new(2.8, 2.4, 2.4), 2):Paint(NIGHT):Soft(180), 0, 7, 13.8)
+		-- Its brushes: a stick, a collar of tin, hair that is wet.
+		local wet = { 0xFF4A38, 0xFFD834, 0x3796F2, 0x4CC86A, 0x9A5CEB, 0xFF8AB8 }
+		local count = 0
+		for ring, row in { { 78, 1 }, { 50, 5 }, { 18, 5 } } do
+			for i = 0, row[2] - 1 do
+				count += 1
+				local tilt = math.rad(row[1])
+				local turn =
+					math.rad(180 + (if row[2] == 1 then 0 else (i / (row[2] - 1) - 0.5) * (150 + 12 * ring)))
+				local dx, dy, dz =
+					math.sin(turn) * math.cos(tilt), math.sin(tilt), math.cos(turn) * math.cos(tilt)
+				local one = Shape.lathe({
+					{ 0.8, 0 },
+					{ 0.8, 5.2 },
+					{ 1.3, 6.8 },
+					{ 1.4, 8.6 },
+					{ 0, 11.6 },
+				}, { sides = 4, colour = 0xE9A860, open = true, soft = 60 })
+				local ink = wet[count % #wet + 1]
+				one:Paint(function(_, y)
+					return if y > 7 then ink elseif y > 5.1 then 0xE6E9F2 else 0xE9A860
+				end)
+				make.Craft.Details.stand(
+					shape,
+					one,
+					{ dx * 6.8, 8 + dy * 6.8, dz * 6.8, dx, dy, dz },
+					1,
+					1,
+					0,
+					0,
 					0
 				)
 			end
-			local head = Shape.new()
-			for k = 0, 8 do
-				local a = k / 9 * 360
-				head:Add(
-					Shape.slab(
-						Shape.Outline.leaf(r * 0.95, r * 0.7, 4),
-						0.4,
-						{ colour = if k % 2 == 0 then 0xFFDC4A else 0xFFB52E }
-					):Turn(0, 0, a - 90),
-					math.cos(math.rad(a)) * r * 0.92,
-					math.sin(math.rad(a)) * r * 0.92,
-					0.2 * (k % 2)
-				)
-			end
-			local middle = Shape.ball(Vector3.new(r * 1.45, r * 1.45, r * 0.8), 2):Paint(0xA85E2E)
-			local print = Brush.face(Shape, middle, {
-				y = r * 0.16,
-				apart = r * 0.27,
-				size = r * 0.32,
-				mood = "wide",
-				mouth = moods[i],
-				low = r * 0.36,
-				lash = false,
-				cheek = 0xE4704E,
-			})
-			local tilt = -6 + 8 * i
-			out:Add(head:Turn(tilt, 0, 0), x, y, z - 0.6)
-			out:Add(middle:Turn(tilt, 0, 0), x, y, z)
-			face:Add(print:Turn(tilt, 0, 0), x, y, z)
 		end
-		out:Shade({ top = 0.1, bottom = 0.1, hollow = 0.4, contact = 0.35, fall = 0.05, under = 0.4 })
-		Brush.lit(out)
-		out:Add(face)
-		return { make.Craft.piece(out, "SmoothPlastic") }
-	end,
-	-- Autumn: a haystack that would like to go on sleeping. 20 high.
-	["painted/haystack"] = function(make)
-		local Shape = make.Shape
-		local body = Shape.lathe(
-			{ { 0, 21 }, { 3.4, 17.6 }, { 10, 9.6 }, { 9, 8.4 }, { 9.6, 0 }, { 0, 0 } },
-			{ sides = 12, smooth = 1, colour = 0xF0B04A }
-		)
-		local face = Brush.face(Shape, body, {
-			y = 5.2,
-			apart = 2.9,
-			size = 2.7,
-			mood = "shut",
-			mouth = "o",
-			low = 2.8,
-			lift = 0.8,
-			cheek = 0xE4704E,
-		})
-		return Brush.paint(make, body, {
-			unit = 16,
-			strokes = 60,
-			size = 0.3,
-			tones = { 0x9A4E5A, 0xD98A2E, 0xF6BE4E, 0xFFE9A0 },
-			accents = { 0x7A5BA8, 0xF7A07A },
-			keep = { { 0, 3.6, 9.6, 5.6 } },
-			flow = function(x, _, z)
-				return x * 0.05, -1, z * 0.05
-			end,
-		}, face)
-	end,
-	-- Winter: a hut under far too much snow, light in its window. 24 high.
-	["painted/hut"] = function(make)
-		local Shape = make.Shape
-		local out = Shape.box(Vector3.new(16, 11, 13), { colour = 0x8A5A6B, cells = 2 }):Move(0, 5.5, 0)
-		out:Add(Shape.lathe({ { 0, 24 }, { 3, 20.6 }, { 9, 15.4 }, { 13.6, 11 }, { 12.6, 9 }, { 0, 11 } }, {
-			sides = 12,
-			smooth = 2,
-			colour = 0xF4F8FF,
-		}))
-		out:Add(Shape.box(Vector3.new(3, 9, 3), { colour = 0x8A5A6B }), 6.4, 18.6, -1)
-		out:Add(
-			Shape.box(Vector3.new(4.4, 2, 4.4), { round = 0.8, steps = 1, colour = 0xF4F8FF }),
-			6.4,
-			23.6,
-			-1
-		)
-		local smoke = Shape.puff(
-			{ { 6.4, 28, -1, 2.2 }, { 8.6, 31.4, -1, 2.8 }, { 12, 34, -1, 3.4 } },
-			{ detail = 3, blend = 0.4, colour = 0xDDE6F8 }
-		)
-		out:Add(smoke)
-		local light = Shape.new()
-		light:Add(Shape.box(Vector3.new(4.4, 4.4, 0.6), { colour = 0xFFC95A }), -3.4, 6, 6.6)
-		light:Add(Shape.box(Vector3.new(0.6, 4, 4), { colour = 0xFFC95A }), 8.1, 6, 0)
-		out:Add(
-			Shape.box(Vector3.new(4, 7.4, 0.8), { round = 0.6, steps = 1, colour = 0x3E6FB0 }),
-			3.4,
-			3.8,
-			6.6
-		)
-		local pieces = Brush.paint(make, out, {
-			unit = 18,
-			seed = 3,
-			strokes = 36,
-			size = 0.27,
-			accents = { 0xBFD8F5, 0xF7B7C8 },
-			where = function(x, y, z)
-				return y > 11 or z < 6 and x < 7.9
-			end,
-		})
-		table.insert(pieces, make.Craft.piece(light, "Neon", { light = true }))
 		return pieces
 	end,
 
-	-- A dark flame of a tree, as they grow in the south of the picture. 40 high.
-	["painted/cypress"] = function(make)
-		local Shape = make.Shape
-		local body = Shape.lathe({ { 0, 41 }, { 1.6, 34 }, { 4.6, 22 }, { 6.4, 10 }, { 4.4, 2 }, { 0, 0 } }, {
-			sides = 12,
-			smooth = 2,
-			colour = 0x2E7F5E,
-			wave = function(a, t)
-				return 1 + 0.2 * math.sin(a * 3 + t * 7)
-			end,
-			shift = function(t)
-				return 1.4 * math.sin(t * 6), 0
-			end,
-		})
-		return Brush.paint(make, body, {
-			unit = 22,
-			strokes = 48,
-			size = 0.42,
-			tones = { 0x173E4E, 0x1F6B5A, 0x3E9F5E, 0xA8CF5A },
-			accents = { 0x2E4FA5 },
-			flow = function(x, y, z)
-				return -z * 0.05 + 0.3 * math.sin(y * 0.3), 1, x * 0.05
-			end,
-		})
-	end,
-
-	-- Somebody had their portrait painted. The eyes follow one, naturally. 30 by 38, faces +z.
-	["painted/portrait_cat"] = function(make)
-		local Shape = make.Shape
-		local out, late = Shape.new(), frame(Shape, 24, 31, 4)
-		late:Add(Shape.box(Vector3.new(26, 33, 1.6), { colour = 0x6B8F6B, cells = 3 }), 0, 0, -0.6)
-		late:Paint(function(_, y, _, _, _, nz, colour)
-			if colour ~= 0x6B8F6B or nz < 0.5 then
-				return colour
-			end
-			return if y > 2 then 0xC9DBA0 else 0x7FB0A8
-		end)
-		-- A lady with folded paws and a small smile.
-		out:Add(
-			Shape.lathe(
-				{ { 0, 0 }, { 5, -2 }, { 9.6, -10 }, { 10, -15.5 }, { 0, -15.5 } },
-				{ sides = 12, smooth = 1, colour = 0x5A2E4E }
-			):Scale(1, 1, 0.35),
-			0,
-			0,
-			0
-		)
-		local head = Shape.ball(Vector3.new(14, 12.6, 6), 3):Paint(0xF2C08A)
-		for _, side in { -1, 1 } do
-			head:Add(
-				Shape.lathe({ { 0, 4.4 }, { 2.3, 0 }, { 0, -1 } }, { sides = 5, colour = 0xF2C08A })
-					:Scale(1, 1, 0.6)
-					:Turn(0, 0, -side * 18),
-				side * 4.4,
-				5.6,
-				0
-			)
-			out:Add(
-				Shape.lathe(
-					{ { 0, -5 }, { 2.4, -4 }, { 2.8, 6 }, { 0, 8 } },
-					{ sides = 6, colour = 0x3A2030 }
-				)
-					:Scale(1, 1, 0.5),
-				side * 7,
-				3,
-				0
-			)
-		end
-		local face = Brush.face(
-			Shape,
-			head,
-			{ y = 0.8, apart = 3, size = 2.5, mood = "wide", mouth = "cat", low = 2.8, cheek = 0xE8907A }
-		)
-		out:Add(head, 0, 5.4, 1.4)
-		for _, side in { -1, 1 } do
-			out:Add(
-				Shape.ball(Vector3.new(7, 3, 3), 2):Paint(0xF2C08A):Turn(0, 0, side * 14),
-				side * 2.4,
-				-9.6,
-				3.4
-			)
-		end
-		local pieces = Brush.paint(make, out, {
-			unit = 18,
-			seed = 4,
-			strokes = 16,
-			size = 0.3,
-			accents = { 0xF6E3A0 },
-			keep = { { 0, 5.4, 4, 9 }, { 0, -9.6, 4, 6 } },
-		}, face:Move(0, 5.4, 1.4), late)
-		return pieces
-	end,
-	-- And this one is painted with everything on the wrong side. It is very proud.
-	["painted/portrait_dog"] = function(make)
-		local Shape = make.Shape
-		local out, late = Shape.new(), frame(Shape, 24, 31, 4)
-		late:Add(Shape.box(Vector3.new(26, 33, 1.6), { colour = 0xF2D06B, cells = 3 }), 0, 0, -0.6)
-		local function flat(list, colour, z)
-			out:Add(Shape.slab(list, 1.2, { colour = colour }), 0, 0, z)
-		end
-		flat({ { -9, -9 }, { 2, -13 }, { 3, 11 }, { -7, 10 } }, 0x3E86D8, 1)
-		flat({ { 2, -13 }, { 10, -6 }, { 8.4, 9 }, { 3, 11 } }, 0xE4572E, 1.2)
-		flat({ { -7, 10 }, { -12, 13 }, { -12, 0 }, { -8, 0 } }, 0x1F3E8A, 1.6)
-		flat({ { 8.4, 9 }, { 12, 14 }, { 12, 2 }, { 9.2, 1 } }, 0x5FB873, 1.6)
-		flat({ { 0, 3 }, { 8, -5 }, { 0, -6 } }, 0xFFF3D6, 2.2)
-		local face = Shape.new()
-		face:Add(Brush.eye(Shape, 3.4, -1, { mood = "wide" }), -3.6, 4.6, 2.2)
-		face:Add(Brush.eye(Shape, 2.6, 1, { mood = "wide" }):Turn(0, 0, 40), 5, 6.4, 2.6)
-		face:Add(Brush.disc(Shape, 3, 2.4, Brush.INK, 8), 7.4, -4.4, 3.2)
-		face:Add(Brush.mouth(Shape, 7, 4), -1.6, -7, 2.4)
-		return Brush.paint(
-			make,
-			out,
-			{ unit = 18, strokes = 14, size = 0.28, accents = { 0xFFF3D6 }, keep = { { 0, 0, 2, 13 } } },
-			face,
-			late
-		)
-	end,
-
-	-- A clock that has been hanging here for so long that it went soft. Asleep. 22 across.
-	["painted/clock"] = function(make)
-		local Shape = make.Shape
-		local branch = Shape.tube(
-			{ { -15, 1, -3 }, { -5, 2.4, -1 }, { 6, 1.4, 0 }, { 15, 4, -2 } },
-			function(t)
-				return 1.6 - 0.8 * t
-			end,
-			{ sides = 6, smooth = 2, colour = 0x8A6A52 }
-		)
-		-- Its upper half lies on the branch, the rest runs down in front.
-		local function soft(r, thick, lift)
-			local disc = Shape.lathe(
-				{ { 0, thick }, { r * 0.5, thick }, { r, thick * 0.8 }, { r, 0 }, { 0, 0 } },
-				{ sides = 16, colour = 0xFFFFFF, soft = 40 }
-			)
-			disc:Fine(5.6)
-			return disc:Warp(function(x, y, z)
-				local s = z + 5
-				local h = 2.6 + y + lift
-				if s < 0 then
-					return x, h, s
-				end
-				local a = math.min(s / 4, math.pi / 2)
-				local rest = math.max(0, s - 4 * math.pi / 2)
-				local drop = rest * (1 + 0.24 * math.sin(x * 0.5))
-				return x, math.cos(a) * (h + 1.4) - 1.4 - drop, math.sin(a) * (h + 1.4)
-			end)
-		end
-		branch:Add(soft(10.6, 1, 0):Paint(0xF2BE4A))
-		branch:Add(soft(9, 1, 0.5):Paint(0xBFE3F5))
-		local face = Brush.face(
-			Shape,
-			branch,
-			{ y = -3.4, apart = 3, size = 2.6, mood = "shut", mouth = "o", low = 3.2, lift = 0.3 }
-		)
-		return Brush.paint(make, branch, {
-			unit = 16,
-			strokes = 14,
-			size = 0.24,
-			drips = 3,
-			accents = { 0xFFF3C8 },
-			keep = { { 0, -4, 4, 7 } },
-		}, face)
-	end,
-
-	-- The great wave, with a boat of brave ducks. 50 across.
-	["painted/wave"] = {
+	--[[
+		A lady with a small smile, and everybody asks what she is smiling at: a cat. She leans out of her frame. 76 by 94,
+		looks along +z.
+	]]
+	["painted/lady"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local out = Shape.lathe(
-				{ { 0, 2 }, { 20, 1 }, { 23, -3 }, { 12, -11 }, { 3, -17 }, { 0, -18 } },
-				{ sides = 18, smooth = 1, colour = 0x2E5FA8 }
-			)
-			-- It rises on the left and bends over.
-			local crest = Shape.tube(
-				{ { -14, -4, 0 }, { -19, 9, 0 }, { -14, 22, 0 }, { -2, 27, 0 }, { 6, 21, 0 }, { 5, 16, 0 } },
-				function(t)
-					return 9 * (1 - t) ^ 0.8 + 1.2
-				end,
-				{ sides = 8, smooth = 1, flat = 1.5, up = Vector3.zAxis, colour = 0x2E5FA8 }
-			)
-			crest:Paint(function(_, _, z, _, ny, _, colour)
-				return if math.sin(z * 0.9) > 0.35 then 0x8FC4EA elseif ny < -0.2 then 0x1F3E8A else colour
-			end)
-			out:Add(crest)
-			for i = 0, 12 do
-				local a = i * 0.62
-				local on = { -13 + i * 1.7, 24.5 - 0.17 * (i - 7) ^ 2, math.sin(i * 2.3) * 6 }
-				out:Add(Shape.ball(3 + 1.4 * (i % 3), 1):Paint(0xFFFFFF), on[1], on[2], on[3])
-				if i < 9 then
-					out:Add(Shape.ball(3, 1):Paint(0xF2F8FF), 21 * math.cos(a), 1.6, 21 * math.sin(a))
-				end
-			end
-			local boat = Shape.lathe(
-				{ { 0, 3 }, { 6, 3 }, { 5, 0 }, { 0, -1 } },
-				{ sides = 10, colour = 0xC98A4E }
-			)
-				:Scale(1.4, 1, 0.7)
-			local face = Shape.new()
-			for i = -1, 1 do
-				local duck = Shape.ball(Vector3.new(4, 5, 4), 2):Paint(0xFFD24A)
-				duck:Add(Shape.ball(Vector3.new(2, 1, 2), 1):Paint(0xF08A2E), 0, 0.2, 2)
-				local print = Brush.face(
-					Shape,
-					duck,
-					{ y = 1.2, apart = 0.9, size = 0.95, mood = "wide", lash = false, mouth = "o", low = 9 }
+			local canvas, frame = picture(make, 58, 74, 7, valley)
+			local fur, hair = 0xF4C48C, 0x4A2430
+			local bust = Shape.lathe(
+				{ { 0, 0 }, { 8, -2 }, { 19, -13 }, { 23, -30 }, { 22, -38 }, { 0, -38 } },
+				{ sides = 16, smooth = 2, colour = 0x4F3A66, soft = 180 }
+			):Scale(1, 1, 0.52)
+			-- Folded paws on the edge of the frame.
+			for _, side in { -1, 1 } do
+				bust:Add(
+					Shape.ball(Vector3.new(21, 9, 9), 3):Paint(fur):Soft(180):Turn(0, side * 12, side * 9),
+					side * 6,
+					-30 + side,
+					12 + side
 				)
-				boat:Add(duck, i * 4.4, 5.4 + (i % 2), 0)
-				face:Add(print, i * 4.4, 5.4 + (i % 2), 0)
 			end
-			boat:Turn(0, 0, 14)
-			face:Turn(0, 0, 14)
-			face:Add(boat)
-			return Brush.paint(make, out, {
-				unit = 32,
-				strokes = 30,
-				size = 0.34,
-				drips = 4,
-				tones = { 0x1F3E8A, 0x2E5FA8, 0x5F9FD8, 0xBFE3F5 },
-				mix = 0.6,
-				accents = { 0xF2F8FF, 0x3E8FA8 },
-				keep = { { 8, 7, 11, 11 } },
-			}, face:Move(8, 3, 9))
+			local head = Shape.puff({
+				{ 0, 0, 0, 15 },
+				{ 7, -5, 4, 8.4 },
+				{ -7, -5, 4, 8.4 },
+			}, { detail = 5, blend = 0.4, colour = fur })
+			head:Split(function(x, y, z)
+				return math.min(1 - (x / 8.4) ^ 2 - ((y + 7) / 5.4) ^ 2, (z - 6) / 4)
+			end, WHITE)
+			for _, side in { -1, 1 } do
+				local ear = Shape.lathe(
+					{ { 5.4, -2 }, { 5, 3 }, { 2.6, 8 }, { 0, 11 } },
+					{ sides = 8, smooth = 1, colour = fur, soft = 180 }
+				):Scale(1, 1, 0.5)
+				ear:Add(
+					Shape.lathe(
+						{ { 3.4, 0 }, { 3, 3.4 }, { 0, 8 } },
+						{ sides = 6, smooth = 1, colour = 0xF2A0A0, soft = 180 }
+					):Scale(1, 1, 0.4),
+					0,
+					0,
+					2
+				)
+				head:Add(ear:Turn(-6, side * 10, side * -22), side * 8.6, 11, 0)
+				-- Long dark hair, parted.
+				head:Add(Shape.tube({
+					{ side * 1, 16, -3 },
+					{ side * 13, 11, -3 },
+					{ side * 17, -4, -3 },
+					{ side * 15, -22, -2 },
+				}, function(t)
+					return 4 + 3.4 * math.sin(t * math.pi)
+				end, { sides = 8, smooth = 2, cap = "round", colour = hair, soft = 180 }))
+			end
+			local pieces = make.Craft.painted(head, {
+				unit = 34,
+				seed = 4,
+				strokes = 40,
+				size = 0.26,
+				thin = 0.8,
+				cells = { 2, 3 },
+				drips = 0,
+				under = 0.2,
+				base = fur,
+				tones = { 0xC97A52, 0xE8A86A, 0xF8CE98, 0xFFEBC4 },
+				accents = { 0xF7A07A },
+				face = {
+					cute = true,
+					cell = 1,
+					sides = 14,
+					y = 2.4,
+					size = 8.6,
+					apart = 0.92,
+					mouth = "smirk",
+					wide = 0.9,
+					iris = 0x8A5A2E,
+					pupil = 0.6,
+					nose = { colour = 0xD85A6A, wide = 0.3, tall = 0.2, y = 0.56 },
+					cheeks = false,
+					lid = 0.28,
+					look = { 0, 0 },
+				},
+			})
+			local out = pieces[1].shape
+			out:Move(0, 14, 17)
+			out:Add(bust, 0, 2, 6)
+			out:Add(canvas)
+			out:Add(frame)
+			return pieces
+		end,
+	},
+	-- And one with a straw hat, a blue coat and a night behind him that turns. A dog: his ears did not fit into the picture.
+	["painted/hat"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local canvas, frame = picture(make, 58, 74, 11, whirl)
+			local fur = 0xE98A3E
+			local bust = Shape.lathe(
+				{ { 0, 0 }, { 8, -2 }, { 20, -12 }, { 25, -30 }, { 24, -38 }, { 0, -38 } },
+				{ sides = 16, smooth = 2, colour = 0x2F62C8, soft = 180 }
+			):Scale(1, 1, 0.52)
+			bust:Paint(0x4FA08A, function(x, y, z)
+				return z > 4 and math.abs(x) < 0.34 * -y
+			end)
+			for i = 0, 2 do
+				bust:Add(Shape.ball(4, 2):Paint(0xFFD24A), 0, -14 - i * 8, 10 + i * 0.8)
+			end
+			local head = Shape.puff({
+				{ 0, 1, 0, 15 },
+				{ 0, -6, 11, 9 },
+			}, { detail = 5, blend = 0.4, colour = fur })
+			head:Split(function(x, y, z)
+				return math.min(1 - (x / 9.4) ^ 2 - ((y + 7) / 8) ^ 2, (z - 9) / 4)
+			end, 0xFFE9C4)
+			for _, side in { -1, 1 } do
+				head:Add(Shape.tube({
+					{ side * 10, 8, 0 },
+					{ side * 19, 6, 1 },
+					{ side * 24, -6, 3 },
+					{ side * 23, -20, 6 },
+				}, function(t)
+					return 3 + 4 * math.sin(math.min(1, t * 1.1) * math.pi * 0.8)
+				end, { sides = 8, smooth = 2, cap = "round", flat = 0.5, colour = 0xB5522A, soft = 180 }))
+			end
+			local pieces = make.Craft.painted(head, {
+				unit = 34,
+				seed = 6,
+				strokes = 48,
+				size = 0.28,
+				thin = 0.8,
+				cells = { 2, 3 },
+				drips = 0,
+				under = 0.2,
+				base = fur,
+				tones = { 0xB5482A, 0xE0702E, 0xF29A48, 0xFFC97A },
+				accents = { 0x5FB4A0, 0xFFE08A },
+				face = {
+					cute = true,
+					cell = 1,
+					sides = 14,
+					y = 4,
+					size = 8.2,
+					apart = 0.96,
+					mouth = "smile",
+					wide = 1.2,
+					iris = 0x2F8FC8,
+					pupil = 0.56,
+					nose = { colour = NIGHT, wide = 0.72, tall = 0.46, y = 0.62 },
+					muzzle = 0.4,
+					cheeks = false,
+					lid = 0.16,
+					angle = -0.4,
+				},
+			})
+			local out = pieces[1].shape
+			-- The straw hat, its brim wavy with age.
+			local hat = Shape.lathe({
+				{ 0, 13 },
+				{ 9, 12 },
+				{ 12.4, 8 },
+				{ 13.6, 1 },
+				{ 26, -2 },
+				{ 26, -3.6 },
+				{ 13, -1 },
+				{ 0, -1 },
+			}, {
+				sides = 18,
+				smooth = 1,
+				colour = 0xFFD45A,
+				soft = 60,
+				wave = function(a)
+					return 1 + 0.03 * math.sin(a * 5)
+				end,
+			})
+			hat:Paint(function(x, y, z)
+				local r = math.sqrt(x * x + z * z)
+				return if y > 1 and y < 5
+					then 0x2F62C8
+					elseif math.sin(r * 2.4 + y) > 0.2 then 0xE9A93A
+					else 0xFFDC6E
+			end)
+			out:Add(hat:Turn(-12, 0, 6), 0, 14.6, -2)
+			out:Move(0, 13, 17)
+			out:Add(bust, 0, 2, 6)
+			out:Add(canvas)
+			out:Add(frame)
+			return pieces
 		end,
 	},
 
-	-- A cloud of six strokes, pale; it takes the colour it is given. 40 across.
+	-- A cloud, pale; it takes the colour it is given. One whirl beside the other. 40 across.
 	["painted/cloud"] = function(make)
 		local Shape = make.Shape
 		local out = Shape.puff({
-			{ 0, 0.4, 0, 8 },
-			{ 11, -1, 1, 6.4 },
-			{ -11, -0.6, 1, 6.6 },
-			{ 19, -2.4, 0, 3.8 },
-			{ -4, 6, 0, 6 },
-		}, { detail = 5, blend = 0.3, colour = 0xFFFFFF })
-		return Brush.paint(make, out, {
-			unit = 24,
-			strokes = 44,
-			size = 0.36,
-			tones = { 0x8FA8D8, 0xC9D6F0, 0xF6F2EC, 0xFFFFFF },
+			{ 0, 0.4, 0, 9 },
+			{ 11, -1, 1, 7 },
+			{ -11, -0.6, 1, 7 },
+			{ 19, -2.4, 0, 4 },
+			{ -4, 7, 0, 6.4 },
+		}, { detail = 4, blend = 0.26, colour = 0xFFFFFF })
+		return make.Craft.painted(out, {
+			unit = 26,
+			strokes = 40,
+			size = 0.4,
+			cells = { 2, 3 },
+			drips = 0,
+			under = 0.2,
+			base = 0xFFFFFF,
+			tones = { 0x9FB4E0, 0xCFDCF4, 0xF8F4EE, 0xFFFFFF },
 			accents = { 0xF7C9B8, 0xFFE9A8 },
 			-- Swirls, like wind.
 			flow = function(x, y, z)
@@ -535,7 +565,7 @@ return {
 	["painted/leaf"] = function(make)
 		local Shape = make.Shape
 		local leaf =
-			Shape.slab(Shape.Outline.leaf(7, 4.4, 12), 0.3, { puff = 0.5, rings = 2, colour = 0xFFFFFF })
+			Shape.slab(Shape.Outline.leaf(7, 4.4, 8), 0.3, { puff = 0.5, rings = 1, colour = 0xFFFFFF })
 		leaf:Paint(0xD8CFE0, function(x)
 			return x > 0.1
 		end)
@@ -543,7 +573,7 @@ return {
 			Shape.tube(
 				{ { 0, -4.6, 0 }, { 0, 0, 0.3 }, { 0, 3, 0.2 } },
 				0.16,
-				{ sides = 4, colour = 0xB59A9A }
+				{ sides = 3, colour = 0xB59A9A }
 			)
 		)
 		leaf:Warp(function(x, y, z)

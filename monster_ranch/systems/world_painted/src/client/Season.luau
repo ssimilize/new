@@ -35,7 +35,7 @@ function Season.at(place: Any, share: number): number
 end
 
 --[[
-	row = { sketch = recipe or nil, real = recipe or { four recipes }, tint = "leaves" ..., share, cframe, scale, live, reach,
+	row = { sketch = recipe, { four recipes } or nil, real = recipe or { four recipes }, tint = "leaves" ..., share, cframe, scale, live, reach,
 	watch = options of Place:Watch, done = true: painted from the start }
 ]]
 function Season.Put(place: Any, row: Any): Any
@@ -54,7 +54,8 @@ function Season._show(place: Any, row: Any)
 		place:Drop(row.thing)
 	end
 	local real = row.real
-	local name = if row.drawn then row.sketch elseif type(real) == "table" then real[row.season] else real
+	local from = if row.drawn then row.sketch else real
+	local name = if type(from) == "table" then from[row.season] else from
 	row.thing, row.life = place:Put(name, row.cframe, {
 		scale = row.scale,
 		shadow = false,

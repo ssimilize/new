@@ -19,6 +19,7 @@ return {
 				return 0.62 * (1 - 0.5 * t)
 			end, {
 				sides = 5,
+				smooth = 1,
 				flat = 0.3,
 				up = Vector3.zAxis,
 				colour = ({ 0x2E4FA5, 0x4F7BD0, 0x2E4FA5, 0x7FA6E8, 0x3B62BC })[i + 1],
@@ -55,9 +56,9 @@ return {
 			end
 			out:Add(Shape.tube(points, function(t)
 				return 0.72 * math.min(1, 0.45 + t * 4) * (1 - 0.45 * t)
-			end, { sides = 6, colour = colour, soft = 180 }))
+			end, { sides = 6, smooth = 2, colour = colour, soft = 180 }))
 		end
-		return Brush.paint(make, out, { unit = 7, strokes = 14, size = 0.24, accents = { 0xFFF3C8 } })
+		return { make.Craft.piece(out, "SmoothPlastic", { tile = "painted", unit = 7, reflectance = 0.06 }) }
 	end,
 
 	-- The glow ring of the dive: a sunflower without a middle. 9 studs across.
@@ -78,14 +79,14 @@ return {
 				return 3.3
 			end),
 			0.24,
-			{ closed = true, sides = 4, colour = 0xFFF3B0 }
+			{ closed = true, sides = 4, smooth = 1, colour = 0xFFF3B0 }
 		))
 		dark:Add(Shape.tube(
 			Brush.ring(14, function()
 				return 3.85
 			end),
 			0.52,
-			{ closed = true, sides = 4, colour = 0x7A3E1E }
+			{ closed = true, sides = 4, smooth = 2, colour = 0x7A3E1E }
 		))
 		return {
 			make.Craft.piece(dark, "SmoothPlastic"),
@@ -180,7 +181,7 @@ return {
 				math.sin(a) * 3.15
 			)
 		end
-		return Brush.paint(make, nest, { strokes = 16, size = 0.24, accents = { 0xFFE3A0 } })
+		return { make.Craft.piece(nest, "SmoothPlastic", { tile = "painted", unit = 7 }) }
 	end,
 
 	-- The weather beside the way, before eggs dresses it: a small swirl of the big sky. Radius 5.
@@ -197,7 +198,7 @@ return {
 			end
 			out:Add(Shape.tube(points, function(t)
 				return 0.62 * math.sin((0.12 + t * 0.8) * math.pi)
-			end, { sides = 5, flat = 0.5, up = Vector3.zAxis, colour = colour, soft = 180 }))
+			end, { sides = 5, smooth = 2, flat = 0.5, up = Vector3.zAxis, colour = colour, soft = 180 }))
 		end
 		return { make.Craft.piece(out, "SmoothPlastic", { reflectance = 0.03 }) }
 	end,
