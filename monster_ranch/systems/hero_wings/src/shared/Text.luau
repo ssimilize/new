@@ -28,6 +28,7 @@ return {
 		["Hands Off"] = "Manos libres",
 		["Passed Around in Class"] = "De mano en mano en clase",
 		["Late Again"] = "Otra vez tarde",
+		["Helping Hands"] = "Manos a la obra",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -55,5 +56,6 @@ return {
 		["Hands Off"] = "Mãos livres",
 		["Passed Around in Class"] = "De mão em mão na aula",
 		["Late Again"] = "Atrasada de novo",
+		["Helping Hands"] = "Mãos à obra",
 	},
 }

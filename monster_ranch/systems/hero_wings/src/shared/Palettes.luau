@@ -544,4 +544,21 @@ return {
 			brow = 0x2F7F8C,
 		},
 	},
+	byhand = {
+		colours = {
+			skin = 0xE9B48C,
+			hair = 0x86C740,
+			tip = 0xD4EE6A,
+			main = 0xDD6B3C,
+			second = 0x3F7FD0,
+			accent = 0xF8C63E,
+			metal = 0xFBEAD2,
+			glow = 0xFFB347,
+		},
+		face = {
+			eye = 0xB5472A,
+			eye2 = 0xFFC76A,
+			brow = 0x4C7A22,
+		},
+	},
 }

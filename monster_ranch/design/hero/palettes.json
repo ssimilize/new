@@ -160,6 +160,11 @@
    "colours": { "skin": "A8694A", "hair": "58DCD0", "tip": "FF8AC6", "main": "FF4F93", "second": "5B2A9E", "accent": "FFE24D", "metal": "DCE6FF", "glow": "62F5D8" },
    "face": { "eye": "FF5FA2", "eye2": "FFE24D", "brow": "2F7F8C" },
    "what": "land Jelly Lagoon, jelly: main = the clear raspberry shell, second = the solid grape inside, accent = lemon slices, metal = spoon, glow = bubbles and the light in every edge; hair = a bell of mint jelly, tip = its pink arms"
+  },
+  "byhand": {
+   "colours": { "skin": "E9B48C", "hair": "86C740", "tip": "D4EE6A", "main": "DD6B3C", "second": "3F7FD0", "accent": "F8C63E", "metal": "FBEAD2", "glow": "FFB347" },
+   "face": { "eye": "B5472A", "eye2": "FFC76A", "brow": "4C7A22" },
+   "what": "land Clay Canyon, modelling clay: main = fired clay, second = blue clay (rolled rings), accent = yellow rolls along the edges, metal = white clay, glow = the oven in the cracks; hair = strings out of a garlic press"
   }
  }
 }

@@ -128,6 +128,10 @@ return {
 		["Out of the Mould"] = "Recién desmoldada",
 		["Squelch"] = "Chof chof",
 		["Just a Taste"] = "Solo una probadita",
+		["Dented with Pride"] = "Abolladuras con orgullo",
+		["Leftover Dough"] = "Masa sobrante",
+		["First Try"] = "Primer intento",
+		["Flat Out"] = "A todo rodillo",
 	},
 	pt = {
 		["Meltaway Tunic"] = "Túnica de cera derretida",
@@ -256,5 +260,9 @@ return {
 		["Out of the Mould"] = "Recém-desenformada",
 		["Squelch"] = "Chuá-chuá",
 		["Just a Taste"] = "Só uma provinha",
+		["Dented with Pride"] = "Amassada com orgulho",
+		["Leftover Dough"] = "Sobra de massa",
+		["First Try"] = "Primeira tentativa",
+		["Flat Out"] = "A todo rolo",
 	},
 }

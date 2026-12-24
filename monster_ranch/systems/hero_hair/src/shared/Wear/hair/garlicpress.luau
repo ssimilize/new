@@ -1,0 +1,112 @@
+--!native
+--[[
+	Garlic Press: hair pushed through holes. Fat round strings come out of her head, bend over and are cut off blunt; no lock, no
+	point, no parting. All of it shakes after her head on twos. Page: design/hero/lands/clay.md.
+]]
+local Systems = game:GetService("ReplicatedStorage").Systems
+local Build = script.Parent.Parent.Parent.Build
+local Act = require(Build.Act)
+local Tone = require(Build.Tone)
+local Clay = require(Systems.HeroWear.Build.Clay)
+local V = Vector3.new
+local rad, sin, cos, max = math.rad, math.sin, math.cos, math.max
+
+local OWN = 0x86C740 -- the hair it was drawn in
+
+-- Rows of holes: { height (degrees up the head), how many, first turn, how long, how far out }. The front ones are shorter: they end over
+-- the brows.
+local ROWS = {
+	{ 82, 3, 20, 0.95, 0.4 },
+	{ 62, 8, 0, 1.12, 0.42 },
+	{ 40, 12, 14, 1.15, 0.36 },
+	{ 18, 11, 0, 1.05, 0.28 },
+	{ -6, 8, 10, 0.86, 0.2 },
+}
+
+return {
+	id = "garlicpress",
+	slot = "hair",
+	name = "Garlic Press",
+	set = "byhand",
+	tier = 3,
+	channels = { "hair", "tip" },
+	line = { front = 0.72, side = 0.08, shade = 0.12 },
+	cap = { back = -0.72, lift = 0.05, cell = 0.24, ink = false, ring = 200, ears = false },
+	back = function(w, _hair)
+		local c, HEAD = w.colours, w.M.head
+		local far, near = w.far, w.Head.near
+		local _, whole = Act.heap(w, { quick = 11, much = 0.9 })
+		local shade = Tone.mix(w, OWN, c.hair, Clay.tone(c.hair), 1)
+		local n = 0
+		for r, row in ROWS do
+			local many = if far then math.ceil(row[2] / 2) else row[2]
+			for i = 1, many do
+				local turn = row[3] + 360 * (i - 1) / many
+				local a = (turn + 180) % 360 - 180
+				-- Low down there are none before her face.
+				if (r == 4 and math.abs(a) < 62) or (r == 5 and math.abs(a) < 84) then
+					continue
+				end
+				n += 1
+				local odd = sin(n * 2.4)
+				local e = rad(row[1] + 4 * odd)
+				local way = V(sin(rad(a)) * cos(e), sin(e), -cos(rad(a)) * cos(e))
+				local front = math.clamp((-way.Z - 0.35) / 0.4, 0, 1)
+				local long = row[4] * (1 + 0.13 * sin(n * 1.7)) * (1 - 0.5 * front)
+				local out = row[5] * (1 + 0.2 * odd)
+				-- From the scalp straight out, then over, then down; never into the head.
+				local foot = w.Hair.at(a, row[1] + 4 * odd, -0.02) - HEAD
+				local flat = V(way.X, 0, way.Z)
+				flat = if flat.Magnitude > 0.1 then flat.Unit else V(sin(n * 2), 0, cos(n * 2))
+				local lean = flat:Cross(V(0, 1, 0)) * (0.12 * odd)
+				local up = max(way.Y, 0)
+				local path = {
+					foot,
+					foot + way * (out * 0.75) + V(0, 0.14 + 0.12 * up, 0),
+					foot + flat * (out * (0.8 + 0.7 * up)) + way * (out * 0.35) + V(0, 0.13 * up, 0) + lean,
+					foot + flat * (out * (1.0 + 1.0 * up)) + V(0, -long * 0.42, 0) + lean * 1.6,
+					foot + flat * (out * (0.95 + 1.0 * up)) + V(0, -long * 0.85, 0) + lean * 1.8,
+				}
+				for k = 3, 5 do
+					local p = path[k]
+					for _ = 1, 6 do
+						local d = near(p.X, p.Y, p.Z)
+						if d > 0.13 then
+							break
+						end
+						p += V(p.X, 0, p.Z).Unit * (0.14 - d)
+					end
+					if front > 0.4 and p.Y < 0.47 then
+						p = V(p.X, 0.47 + 0.03 * odd, p.Z)
+					end
+					path[k] = p
+				end
+				local places = {}
+				for k, p in w.Lock.along(w.Lock.soft(path, 4), if far then 3 else 6) do
+					places[k] = HEAD + p
+				end
+				local tone = if n % 5 == 0 then c.tip elseif n % 5 == 3 then shade else c.hair
+				w:Put(
+					Clay.roll(w, places, 0.125 * (1 + 0.1 * odd), {
+						colour = tone,
+						sides = if n % 2 == 0 then 6 else 5,
+						ink = 4,
+						ends = 0.96,
+						uneven = 0.07,
+						seed = n,
+					}),
+					{
+						name = "string",
+						bind = whole(places[#places - 1]),
+						home = "neck",
+						tones = { tint = Clay.tone },
+						line = 0.026,
+						thin = false,
+						far = true,
+					}
+				)
+			end
+		end
+	end,
+	front = function() end, -- (all of it is one mop)
+}

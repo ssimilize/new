@@ -183,6 +183,8 @@ return {
 		["Yesterday's News"] = "Noticias de ayer",
 		["Jellyfish Cut"] = "Corte medusa",
 		["Emergency Pudding"] = "Flan de emergencia",
+		["Pot Luck"] = "Maceta de la suerte",
+		["Garlic Press"] = "Prensa de ajos",
 	},
 	pt = {
 		["Sleepy Frog"] = "Sapo sonolento",
@@ -366,5 +368,7 @@ return {
 		["Yesterday's News"] = "Notícias de ontem",
 		["Jellyfish Cut"] = "Corte água-viva",
 		["Emergency Pudding"] = "Pudim de emergência",
+		["Pot Luck"] = "Vaso da sorte",
+		["Garlic Press"] = "Espremedor de alho",
 	},
 }
