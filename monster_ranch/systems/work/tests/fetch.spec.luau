@@ -139,7 +139,7 @@ return function(t)
 	local function made(w, p, size)
 		local h = w.h
 		local row = h:Section(p, "Work").places.fetch
-		row.size, row.done, row.work, row.on = size, nil, 0, nil
+		row.size, row.done, row.work, row.on = size, nil, 0.9, nil -- a hill alone would take all of a lamp
 		h:System("Work"):_night(p, 9 * 3600)
 		h:Advance(1.1)
 		return h:Call(p, "Work.Fetch").works
