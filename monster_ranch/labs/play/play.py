@@ -1,26 +1,47 @@
 """Several players in Studio with one line. How: labs/play/README.md
 
-  python labs/play/play.py                  build and open
+  python labs/play/play.py                  build from the last commit (the scenes as they are now) and open
+  python labs/play/play.py --now            the same with every file as it is now
   python labs/play/play.py --build          build only
   python labs/play/play.py --lua idle 2 20  the line for execute_luau (Edit): scene, clients, seconds
   python labs/play/play.py --show out.json  the answer as tables
   python labs/play/play.py --close
 """
 import glob
+import io
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tarfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(ROOT, "build", "labs")
 NOTE = os.path.join(OUT, "play_studio.pid")
 PLACE = os.path.join(OUT, "play.rbxl")
+TREE = os.path.join(OUT, "play_tree")
+KEEP = ("boot", "content", "core", "packages", "scripts", "systems")
 
 
-def build():
-    with open(os.path.join(ROOT, "default.project.json"), encoding="utf8") as fh:
+def committed():
+    """The game as the last commit has it: nobody's half-finished edit is in the test."""
+    shutil.rmtree(TREE, ignore_errors=True)
+    os.makedirs(TREE)
+    blob = subprocess.run(["git", "archive", "--format=tar", "HEAD", "."], cwd=ROOT, capture_output=True, check=True)
+    with tarfile.open(fileobj=io.BytesIO(blob.stdout)) as tar:
+        tar.extractall(TREE, members=[m for m in tar.getmembers() if m.name.split("/")[0] in KEEP or "/" not in m.name], filter="data")
+    subprocess.run(["lune", "run", "scripts/project"], cwd=TREE, check=True)
+    head = subprocess.run(["git", "log", "-1", "--format=%h %s"], cwd=ROOT, capture_output=True, text=True, encoding="utf8").stdout
+    print("from", head.strip()[:100])
+
+
+def build(now):
+    source = "../../" if now else "play_tree/"
+    if not now:
+        committed()
+    with open(os.path.join(ROOT if now else TREE, "default.project.json"), encoding="utf8") as fh:
         project = json.load(fh)
     tree = project["tree"]
     project["name"] = "play"
@@ -36,7 +57,8 @@ def build():
     def lift(node):
         if isinstance(node, dict):
             if "$path" in node:
-                node["$path"] = "../../" + node["$path"]
+                path = node["$path"]
+                node["$path"] = ("../../" if path.startswith("labs/play/") else source) + path
             for value in node.values():
                 lift(value)
 
@@ -97,21 +119,24 @@ def show(path):
     print("\n| Server work | ms a second | Longest | Calls a second |\n|---|---|---|---|")
     for row in traffic["work"][:14]:
         print(f"| {row['name']} | {row['ms']:.2f} | {row['peak']:.1f} | {row['calls'] / traffic['seconds']:.1f} |")
-    print(f"\nServer memory {data['server']['memory']['total']:.0f} MB")
+    heaps = ", ".join(f"{name} {one['memory'].get('heap', 0):.0f}" for name, one in sorted(data["clients"].items()))
+    print(f"\nLua memory in MB: server {data['server']['memory'].get('heap', 0):.0f}, {heaps}")
 
 
 if __name__ == "__main__":
     word = sys.argv[1] if len(sys.argv) > 1 else ""
     if word == "--lua":
         scene, clients, seconds = (sys.argv[2:] + ["idle", "2", "20"][len(sys.argv) - 2:])[:3]
-        print(f'return game:GetService("StudioTestService"):ExecuteMultiplayerTestAsync({clients}, '
-              f'{{ play = "{scene}", clients = {clients}, seconds = {seconds} }})')
+        args = f'{{ play = "{scene}", clients = {clients}, seconds = {seconds} }}'
+        # one client plays in the open Studio itself, which saves the memory of two more
+        start = f"ExecutePlayModeAsync({args})" if clients == "1" else f"ExecuteMultiplayerTestAsync({clients}, {args})"
+        print(f'return game:GetService("StudioTestService"):{start}')
     elif word == "--show":
         show(sys.argv[2])
     elif word == "--build":
-        build()
+        build("--now" in sys.argv)
     else:
         close()
         if word != "--close":
-            build()
+            build("--now" in sys.argv)
             launch()

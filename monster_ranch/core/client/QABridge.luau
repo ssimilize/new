@@ -18,6 +18,7 @@
 	  costs      {}                            what every step job costs
 	  long       {}                            the long frames since the start, each with its dearest job (Steps:Long)
 	  bodies     {}                            how many pets stand in which body, and what these weigh (Critters.Stats)
+	  pref       { name, value }               sets a preference: { name = "Quality", value = 1 } (with Auto = false first)
 	  content    { path, value }               sets a content value on this client only
 	Every command but store, costs, long and bodies needs the Workspace attribute QA_MemoryProfiles (the server then
 	runs on in-memory stores, so nothing a check does reaches the real save).
@@ -85,6 +86,11 @@ end
 
 function commands.request(kernel, args)
 	return table.pack(kernel.Net:Request(args.action, args.payload))
+end
+
+function commands.pref(kernel, args)
+	kernel.Prefs[args.name](args.value)
+	return kernel.Prefs[args.name]()
 end
 
 function commands.content(_kernel, args)

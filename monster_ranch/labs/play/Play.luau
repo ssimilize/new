@@ -2,7 +2,7 @@
 	What a running test of labs/play measures, on both sides. Scenes: scenes/<name>.luau, how to use it all: README.md.
 
 		Play.Frames() -> stop() -> { fps, ms, p95, worst, over33 }     every drawn frame from now on
-		Play.Memory() -> { total, tags = { [tag] = MB } }               tags from 4 MB
+		Play.Memory() -> { total, heap, tags = { [tag] = MB } }         tags from 4 MB, of the whole program; heap = Lua of this side
 ]]
 
 local RunService = game:GetService("RunService")
@@ -37,7 +37,7 @@ function Play.Frames()
 end
 
 function Play.Memory()
-	local memory = { total = Stats:GetTotalMemoryUsageMb(), tags = {} }
+	local memory = { total = Stats:GetTotalMemoryUsageMb(), heap = gcinfo() / 1024, tags = {} }
 	for _, tag in Enum.DeveloperMemoryTag:GetEnumItems() do
 		local fine, mb = pcall(Stats.GetMemoryUsageMbForTag, Stats, tag)
 		if fine and mb >= 4 then

@@ -5,7 +5,7 @@ Without Studio and with twenty players: `lune run scripts/crowd` (network and se
 
 ```sh
 yard ram --wait                          # every client is a Studio of 1 to 2 GB: 8 GB free for two of them
-python labs/play/play.py                 # builds build/labs/play.rbxl (all of the game + this folder) and opens it in a Studio of its own
+python labs/play/play.py                 # builds the game of the last commit + this folder as it is into build/labs/play.rbxl and opens it (--now: every file as it is)
 python labs/play/play.py --lua roam 3 40 # prints the line to run in it: scene, clients, seconds
 python labs/play/play.py --show out.json # the answer as tables
 python labs/play/play.py --close         # closes only the Studio it opened
@@ -34,7 +34,9 @@ return {
 | `idle` | what joining and standing there costs |
 | `roam` | a normal minute: walking about, changing size |
 | `sizes` | one monster through all sizes; `PlayStep` changes when a picture is worth taking |
+| `heroes` | thirty different heroes around the player: memory, frame time, what is left when they go |
 | `wire` | how large an unreliable packet may be and how many get lost |
+| `gong` | twenty bots who ride, sixty monsters, twenty hills at the weakest quality: frames, draws, memory (NUMBERS 14.11) |
 
 The clients share this PC: their frames say which system is dear and whether something jumps, not how fast a phone is. Windows that are not in front
 draw less often. A film: start the recording of the window (`video_capture`) after `PlayScene` is set.
