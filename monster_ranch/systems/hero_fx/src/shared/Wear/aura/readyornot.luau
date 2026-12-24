@@ -103,19 +103,16 @@ local function star(): { number }
 end
 
 local BUMPS = {
-	{ 0, 5.9, 1.9 },
-	{ -2.5, 4.8, 1.5 },
-	{ 2.7, 4.7, 1.5 },
-	{ -3.7, 2.5, 1.6 },
-	{ 3.8, 2.5, 1.6 },
-	{ -1.6, 1.7, 1.35 },
-	{ 1.6, 1.7, 1.35 },
+	{ -3.5, 2.3, 1.8 },
+	{ -2.0, 5.1, 1.75 },
+	{ 1.5, 5.7, 2.2 },
+	{ 3.7, 2.4, 1.9 },
 }
 local function cloud(): { number }
 	local path = {}
 	for i = 0, 119 do
 		local a = i / 120 * 2 * pi
-		local dx, dy, far = cos(a), sin(a), 0
+		local dx, dy, far = cos(a), sin(a), if sin(a) < -0.1 then min(-2.5 / sin(a), 3.4) else 0 -- flat below
 		for _, c in BUMPS do
 			-- How far a ray from her middle goes until it leaves this one.
 			local px, py = c[1], c[2] - 3

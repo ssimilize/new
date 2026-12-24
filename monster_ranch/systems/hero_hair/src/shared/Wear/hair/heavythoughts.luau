@@ -33,7 +33,8 @@ local X, Z = 1.4, 0.2
 local ROOT, MIDDLE, END, RING = -0.24, -0.92, -1.6, -1.98
 local MOST = 28 -- degrees they swing at the most: they weigh too much for more, and beyond that lie her arms and the fire
 
--- Two pendulums and a stone below them. They hang down along her body, whatever her head does. Slow to set off, slow to come to rest: every piece a little later than the one above it.
+-- Two pendulums and a stone below them. They hang down along her body, whatever her head does. Slow to set off, slow to come to
+-- rest: every piece a little later than the one above it.
 local function hang(w: any, side: number): any
 	local head, Move = w.M.head, w.Move
 	local points = {}
@@ -112,10 +113,18 @@ return {
 			knots = { { 115, 4 }, { 245, 4 } },
 			both = true,
 			lit = lit,
-			step = 11,
-			back = 13,
-			rows = 7,
-			from = { { 74, 10 }, { 100, -14 }, { 124, -34 }, { 150, -38 }, { 172, -30 }, { 176, 10 }, { 176, 40 } },
+			step = 13,
+			back = 15,
+			rows = 6,
+			from = {
+				{ 74, 10 },
+				{ 100, -14 },
+				{ 124, -34 },
+				{ 150, -38 },
+				{ 172, -30 },
+				{ 176, 10 },
+				{ 176, 40 },
+			},
 			partingOf = hair.line,
 			parting = function(a, b, _)
 				return if b < -0.62 then -0.1 else 0.017 - math.abs(a)
@@ -162,9 +171,10 @@ return {
 				* CFrame.Angles(math.rad(90), 0, 0)
 			local ring, drawn = Stone.ring(w, at, {
 				r = 0.46,
+				count = 7,
 				high = 0.27,
 				thick = 0.2,
-				chips = { { 2, 1, 0.045 }, { 7, 1, 0.05 }, { 12, 1, 0.04 } },
+				chips = { { 2, 1, 0.045 }, { 7, 1, 0.05 }, { 11, 1, 0.04 } },
 				cracks = { 62, -118 },
 				tally = 20,
 			})
@@ -177,27 +187,24 @@ return {
 				thin = false,
 				tones = { drawn = drawn },
 			})
-			-- Rope holds it: twice round the braid's end and through the hole.
-			for k = 0, 1 do
-				local y = END + 0.06 - 0.15 * k
-				local loop = {}
-				for i = 0, 7 do
-					local a = i / 7 * 2 * math.pi
-					loop[i + 1] = head
-						+ V(X * s + 0.21 * math.sin(a), y + 0.02 * math.cos(a), Z + 0.2 * math.cos(a))
-				end
-				local cord = Tube.make(w, { path = loop, wide = 0.085, sides = 5, rings = 9, colour = rope })
-				twist(w, cord, 0.12, groove)
-				w:Put(cord, {
-					name = "cord",
-					bind = w.Hair.pin(chain, 3),
-					home = "neck",
-					line = 0.024,
-					tones = false,
-					far = k == 0,
-					thin = if far then false else nil,
-				})
+			-- Rope holds it: once round the braid's end and through the hole.
+			local loop = {}
+			for i = 0, 7 do
+				local a = i / 7 * 2 * math.pi
+				loop[i + 1] = head
+					+ V(X * s + 0.22 * math.sin(a), END - 0.02 + 0.03 * math.cos(a), Z + 0.21 * math.cos(a))
 			end
+			local cord = Tube.make(w, { path = loop, wide = 0.12, sides = 5, rings = 10, colour = rope })
+			twist(w, cord, 0.13, groove)
+			w:Put(cord, {
+				name = "cord",
+				bind = w.Hair.pin(chain, 3),
+				home = "neck",
+				line = 0.024,
+				tones = false,
+				far = true,
+				thin = if far then false else nil,
+			})
 		end
 		-- The rope round her brow; it lies lower behind, over the parting.
 		local band = {}
@@ -207,7 +214,7 @@ return {
 			local r = require(Build.Band).head(w, turn, y) + 0.17
 			band[i + 1] = head + V(math.sin(math.rad(turn)) * r, y, -math.cos(math.rad(turn)) * r)
 		end
-		local cord = Tube.make(w, { path = band, wide = 0.095, sides = 5, rings = 26, colour = rope })
+		local cord = Tube.make(w, { path = band, wide = 0.095, sides = 5, rings = 22, colour = rope })
 		twist(w, cord, 0.16, groove)
 		w:Put(cord, {
 			name = "band",

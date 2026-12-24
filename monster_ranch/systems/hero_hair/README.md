@@ -60,6 +60,8 @@ A style of hair is a cap, a back and a front. None of the three looks at the oth
 | `hair/starfallhair` | stars twinkle, one falls now and then | star dust | | a constellation is drawn from star to star |
 | `hair/bluestreak` | a light runs along the white streak | | at a star, a gift | hardly rests |
 | `hair/saltcurls` | a drop now and then | sprays, still wet from the last wave | a splash at a star or a bump | sprays all around |
+| `hair/heavythoughts` | two stone rings hang plumb, late and slow after every turn | the braids lie along her | | |
+| `hair/landingpad` | a flash runs round the brim, light after light | the brim gives in the wind | | |
 | `hair/chickfluff` | down comes loose | more down | a handful when she is petted, loved or bumps into something | a cloud of down |
 | `hair/honeyloaf` | honey drips, slowly | | drips when she gets a gift | more |
 | `hair/moonveil`, `hair/sunwave` | moon dust, gold dust | much more behind her | a handful at a star, a gift, love | many |
@@ -232,6 +234,10 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hat/potluck` | Pot Luck | byhand | 3 | 3807 | 418 | built, waits for its judge |
 | `hair/knitwit` | Knit Wit | readyornot | 4 | 4994 | 638 | built, waits for its judge |
 | `hat/missingbutton` | The Missing One | readyornot | 2 | 906 | 284 | built, waits for its judge |
+| `hair/heavythoughts` | Heavy Thoughts | limitbreaker | 3 | 5522 | 1026 | built, waits for its judge |
+| `hair/landingpad` | Landing Pad | pilotzero | 3 | 5908 | 1174 | built, waits for its judge |
+| `hair/doubleknot` | Double Knot | ribbonvow | 3 | 6916 | 1546 | built, waits for its judge |
+| `hair/lopsided` | Lopsided | nightschool | 3 | 4510 | 1120 | built, waits for its judge |
 
 ## Not done
 

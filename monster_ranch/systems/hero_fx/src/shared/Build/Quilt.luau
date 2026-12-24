@@ -332,6 +332,19 @@ local function patches(
 	end
 end
 
+-- Her blanket: always the same one, so one knows it again when it lies on somebody else.
+local function blanket(k: Any): (number, number) -> (number, string?)
+	return function(i: number, j: number): (number, string?)
+		local n = (i * 2 + j) % 5
+		if n == 1 then
+			return k.rose, nil
+		elseif n == 3 then
+			return k.milk, "heart"
+		end
+		return if n == 0 then k.light else k.teal, nil
+	end
+end
+
 -- ─── Who hides ───────────────────────────────────────────────────────────────────────
 
 local function rabbit(card: Any, k: Any, x: number, y: number, s: number, turn: number, how: string)
@@ -559,7 +572,7 @@ function Quilt.lump(kit: Any, how: string): Any
 				y += 0.55 * much
 			end
 			return x, y
-		end, 4, 3, patches(k, 3, 0.45), { rim = 0.12, stitch = 0.075 })
+		end, 4, 3, blanket(k), { rim = 0.12, stitch = 0.075 })
 	end)
 end
 
@@ -583,7 +596,7 @@ function Quilt.cloth(kit: Any, step: number): Any
 		local s = if step == 1 then 1 else -1
 		cloth(card, k, function(a, b)
 			return a * 2.5 + 0.34 * s * sin(b * 5 + 0.6), (b - 0.5) * 3.3 + 0.45 * s * sin(a * 3.2 + b)
-		end, 4, 3, patches(k, 3, 0.45), { rim = 0.12, stitch = 0.075 })
+		end, 4, 3, blanket(k), { rim = 0.12, stitch = 0.075 })
 	end)
 end
 

@@ -19,8 +19,8 @@ local at, soft, into, pop, hop = Ease.at, Ease.soft, Ease.into, Ease.pop, Ease.h
 local ROWS = {
 	{
 		kind = "dog",
-		run = V(-2.1, 0, 1.9),
-		air = V(-2.5, 0.2, 2.4),
+		run = V(-2.5, 0, 1.9),
+		air = V(-3.4, 0.7, 2.4),
 		pace = 9,
 		hop = 0.26,
 		sway = 0.1,
@@ -28,8 +28,8 @@ local ROWS = {
 	},
 	{
 		kind = "fish",
-		run = V(2.2, 0, 1.6),
-		air = V(2.6, 0.5, 2.0),
+		run = V(2.7, 0, 1.6),
+		air = V(3.4, 1.1, 2.0),
 		pace = 7,
 		hop = 0.1,
 		sway = 0.2,
@@ -37,8 +37,8 @@ local ROWS = {
 	},
 	{
 		kind = "bird",
-		run = V(-0.6, 0, 3.5),
-		air = V(-0.9, -0.9, 3.6),
+		run = V(-1.2, 0, 4.1),
+		air = V(-2.3, -1.9, 3.6),
 		pace = 6,
 		hop = 0.14,
 		sway = 0.07,
@@ -46,15 +46,15 @@ local ROWS = {
 	},
 	{
 		kind = "snail",
-		run = V(1.6, 0, 3.4),
-		air = V(1.5, -1.1, 3.2),
+		run = V(1.9, 0, 4.1),
+		air = V(2.6, -1.7, 3.2),
 		pace = 12,
 		hop = 0.05,
 		sway = 0.05,
 		size = 0.98,
 	},
 }
-local PUDDLE = { at = V(0, 0, 0), run = V(0, 0, 1.5), air = V(0.3, -0.4, 3.2) }
+local PUDDLE = { at = V(0, 0, 0), run = V(0, 0, 1.5), air = V(0.1, -0.6, 4.0) }
 
 -- One of them, from the bump to the drop that is spat out.
 local LATE, UP, OFF, BACK, IN, SPIT, DOWN, HOME, GONE = 2.6, 0.32, 0.72, 5.0, 5.42, 5.75, 6.35, 6.6, 7.0

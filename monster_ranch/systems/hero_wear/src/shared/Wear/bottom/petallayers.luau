@@ -1,8 +1,8 @@
 --!native
 --[[
 	Petal Layers: three layers of round petals over each other, cream, peach and raspberry, eight petals in each; along the edge of
-	a petal runs a line in the colour of the next layer. Below them raspberry bloomers with a cream edge, a golden star on
-	each side behind. All places come from the shape sketch (build/tailor/ribbonvow/SKETCH.md).
+	a petal runs a line in the colour of the next layer. Below them a cream petticoat, raspberry bloomers with a cream edge, a golden
+	star on each side behind, and cream stockings with raspberry rings: with a knee up no layer opens on a bare thigh. All places come from the shape sketch (build/tailor/ribbonvow/SKETCH.md).
 ]]
 local Build = script.Parent.Parent.Parent.Build
 local Lay = require(Build.Lay)
@@ -85,7 +85,7 @@ return {
 		local above: any = nil
 		for i, o in LAYERS do
 			local own = table.clone(o) :: any
-			own.colour, own.inside = colours[i], Lay.tone(colours[i])
+			own.colour, own.inside = colours[i], Lay.tone(if i == 3 then c.second else colours[i])
 			own.lobes, own.half, own.round = LOBES, true, 0.55
 			own.up, own.pull, own.per, own.far = 0.115, 0.075, 6, 3
 			own.thick = 0.03
@@ -156,18 +156,57 @@ return {
 			above = row
 		end
 		-- Inside, from the last layer up to the bloomers: nobody looks into black.
-		w:Put(
-			Loft.make({
-				{ 1.7, 0.42, 0.36, 0.36 },
-				{ 1.34, 0.62, 0.59, 0.57 },
-				{ 1.075, 0.82, 0.78, 0.76 },
-			}, {
-				sides = if w.far then 12 else 16,
-				bottom = false,
-				top = false,
-				colour = Lay.tone(Lay.tone(berry)),
-			}),
-			{ name = "lining", line = false, tones = false, bind = hang }
+		local petticoat = Loft.make({
+			{ 1.7, 0.42, 0.36, 0.36 },
+			{ 1.34, 0.62, 0.59, 0.57 },
+			{ 1.075, 0.82, 0.78, 0.76 },
+		}, {
+			sides = if w.far then 12 else 16,
+			bottom = false,
+			top = false,
+			colour = Lay.tone(c.second),
+		})
+		if not w.far then
+			-- Its gathers, and a raspberry line above its edge.
+			Cut.split(petticoat, function(x, _, z)
+				local t = math.atan2(x, -z) * 26 / (2 * math.pi)
+				return 0.008 - abs(t - math.floor(t) - 0.5) * 0.15
+			end, Lay.tone(Lay.tone(c.second)))
+			Cut.split(petticoat, function(_, y)
+				return 0.014 - abs(y - 1.15)
+			end, berry)
+		end
+		w:Put(petticoat, { name = "petticoat", line = false, tones = false, bind = hang })
+
+		-- ── The stockings: from the boots up into the bloomers ──
+		local stocking = Loft.make(
+			if w.far
+				then { { 0.6, 0.2, 0.21, 0.22, X - 0.02 }, { 1.2, 0.25, 0.27, 0.27, X - 0.02 } }
+				else {
+					{ 0.6, 0.206, 0.216, 0.226, X - 0.018 },
+					{ 0.78, 0.224, 0.24, 0.24, X - 0.015 },
+					{ 0.95, 0.24, 0.256, 0.252, X - 0.013 },
+					{ 1.2, 0.262, 0.276, 0.276, X - 0.02 },
+				},
+			{ sides = if w.far then 8 else 16, bottom = false, top = false, crisp = 80, colour = c.second }
+		)
+		for _, y in { 0.82, 0.93, 1.04 } do
+			Cut.split(stocking, function(_, v)
+				return (if w.far then 0.024 else 0.019) - abs(v - y)
+			end, berry)
+		end
+		w:Put(stocking, {
+			name = "stocking",
+			on = "leg",
+			at = w.Figure.bind("righthip"):Inverse(),
+			bind = "limb",
+			far = true,
+			line = if w.far then 0.02 else 0.03,
+			thin = if w.far then false else nil,
+			tones = false,
+		})
+		w:Cover(
+			Field.pair(Field.column({ { 0.66, 0.29, 0.31, 0.31, X }, { 1.3, 0.32, 0.34, 0.34, X } }, 0.02))
 		)
 
 		-- ── The bloomers ──

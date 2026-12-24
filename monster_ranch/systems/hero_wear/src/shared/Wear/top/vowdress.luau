@@ -1,7 +1,7 @@
 --!native
 --[[
-	First Vow: a fitted peach bodice with a heart-shaped edge over a cream yoke, puffed short sleeves, a raspberry band round the
-	waist and a big satin bow on the chest that is held by a plain golden star with a happy face. The bow nods when she lands.
+	First Vow: a fitted bodice of dark raspberry with cream seams and a heart-shaped edge over a cream yoke, puffed short sleeves, a
+	peach band round the waist and a big satin bow on the chest that is held by a plain golden star with a happy face. The bow nods when she lands.
 	All places come from the shape sketch (build/tailor/ribbonvow/SKETCH.md).
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -28,8 +28,8 @@ return {
 		local abs, max, min, clamp, soft = math.abs, math.max, math.min, math.clamp, w.Bind.soft
 		local c = w.colours
 		local berry, done = Lay.night(w, c.main)
-		-- (A little deeper than the accent: beside her skin peach must read as cloth.)
-		local peach, cream = w.Colour.mix(c.accent, c.main, 0.13), c.second
+		-- (Raspberry and no peach: beside her skin that was a bare midriff. A little deeper than the bow, which lies on it.)
+		local bodied, cream = w.Colour.mix(berry, w.ink, 0.26), c.second
 		local satin = Bow.satin(w, berry)
 		local trunk = Skirt.close(w)
 
@@ -115,7 +115,7 @@ return {
 			crisp = 65,
 			colour = function(row)
 				local i = bodiceOf(row)
-				return if i <= 2 then berry elseif i == 3 and not w.far then w.ink else peach
+				return if i <= 2 then c.accent elseif i == 3 and not w.far then w.ink else bodied
 			end,
 			lift = function(degrees, i)
 				return (edge(degrees) - 2.75) * (SHARE[bodiceOf(i)] or 0)
@@ -127,16 +127,19 @@ return {
 		end
 		if not w.far then
 			Cut.split(bodice, function(x, y)
-				return if y < 2.075 then -0.3 else 0.03 - seam(x, y)
-			end, berry)
+				return if y < 2.075 then -0.3 else 0.021 - seam(x, y)
+			end, cream)
 			Cut.split(bodice, function(_, y)
 				return 0.013 - abs(y - 2.07)
 			end, w.ink)
-			-- The heart-shaped edge is bound in the same colour.
+			-- The heart-shaped edge is bound in cream too.
 			Cut.split(bodice, function(x, y, z)
 				local a = math.deg(math.atan2(x, -z))
-				return y - edge(a) + 0.045
-			end, berry)
+				return y - edge(a) + 0.055
+			end, cream)
+			Cut.split(bodice, function(x, y, z)
+				return 0.0095 - abs(y - edge(math.deg(math.atan2(x, -z))) + 0.055)
+			end, w.ink)
 			-- Behind three golden buttons.
 			Cut.split(
 				bodice,

@@ -179,19 +179,20 @@ return {
 			end, mix(slate, w.ink, 0.75))
 		end
 		local hang, index, soft = Haori.hang(w, SPLIT), w.Figure.INDEX, w.Bind.soft
+		-- Below the knee the cloth goes with the shin for the most part: it is wide, and swings a little less.
+		local function follow(x: number, y: number, z: number, out: { number }): number
+			hang(x, y, z, out)
+			local shin = soft(1.16, 0.8, y) * (if z < 0 then 0.62 else 0.55)
+			out[9], out[10] = index.rightknee, out[6] * shin
+			out[11], out[12] = index.leftknee, out[8] * shin
+			out[6] *= 1 - shin
+			out[8] *= 1 - shin
+			return 6
+		end
 		w:Put(shape, {
 			name = "trousers",
 			pair = true,
-			-- Below the knee the cloth goes with the shin for the most part: it is wide, and swings a little less.
-			bind = function(x: number, y: number, z: number, out: { number }): number
-				hang(x, y, z, out)
-				local shin = soft(1.16, 0.8, y) * (if z < 0 then 0.62 else 0.55)
-				out[9], out[10] = index.rightknee, out[6] * shin
-				out[11], out[12] = index.leftknee, out[8] * shin
-				out[6] *= 1 - shin
-				out[8] *= 1 - shin
-				return 6
-			end,
+			bind = follow,
 			line = INK,
 			far = true,
 			thin = if far then false else 0.6,
@@ -211,6 +212,22 @@ return {
 				end,
 			},
 		})
+		-- Closed inside, above the hem: whoever looks up into them, when she sits or flies, sees cloth in the shade and no shell.
+		w:Put(
+			Loft.make({
+				{ 0.78, 0.375, 0.57, 0.59, 0.42 },
+				{ 0.82, 0.34, 0.52, 0.54, 0.42 },
+			}, { sides = if far then 8 else 14, crisp = 60, colour = Lay.tone(dark) }),
+			{
+				name = "floor",
+				pair = true,
+				bind = follow,
+				line = false,
+				far = true,
+				thin = false,
+				tones = false,
+			}
+		)
 		local whole = {}
 		for i, row in ROWS do
 			whole[i] = { row[1], row[2], row[3], row[4] }

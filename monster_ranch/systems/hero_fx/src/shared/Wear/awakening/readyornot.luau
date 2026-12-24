@@ -409,7 +409,7 @@ function piece.step(state: any, dt: number)
 				then Ease.bump(t, LOOK + 0.02, LOOK + 0.17, 0.05)
 				elseif i == 6 then Ease.bump(t, LOOK + 0.19, LOOK + 0.35, 0.05)
 				else 0
-			if e > 0.05 then
+			if e > 0.3 then
 				one:Put(spot(if i == 5 then -3.6 else 3.7, 0.2, -4), V(1.5 * (1.3 - 0.3 * e), 1.5 * e, 0.3))
 			else
 				one:Hide()
@@ -678,7 +678,7 @@ piece.rows = {
 		function(s)
 			Away.title(s, SHUT - NAME - 0.02, -0.5)
 			s.hero:Face("love")
-			s.hero:Pose("clasp")
+			s.hero:Pose("star")
 			s:Sound("heart")
 		end,
 	},

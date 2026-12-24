@@ -1,7 +1,8 @@
 --!native
 --[[
 	Scout Jacket: a short jacket of teal canvas for cold mornings in front of large animals, a collar and cuffs of thick fleece, a
-	mustard jumper that somebody knitted. One strap over the shoulder holds what she draws when it gets serious: a scrubbing brush.
+	mustard jumper that somebody knitted. One strap over the shoulder is for what she draws when it gets serious: the scrubbing
+	brush of `longwayup`, too large to be a part of this.
 	Places come from the shape sketch of the set (design/hero/anime/pawcorps.md).
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -542,80 +543,6 @@ return {
 			},
 		})
 
-		-- ── The scrubbing brush on her back ──
-		local TOP, LOW = V(0.5, 3.16, 0.5), V(0.1, 2.36, 0.53)
-		local along = (TOP - LOW).Unit
-		local across = along:Cross(V(0, 0.03, 1)).Unit
-		local out = across:Cross(along)
-		if out.Z < 0 then
-			out = -out
-		end
-		local wood = mix(c.metal, 0xF2C894, 0.55)
-		local function at(t: number, side: number?, n: number?): Vector3
-			return LOW + along * t + across * (side or 0) + out * (n or 0)
-		end
-		local HEAD = 0.42
-		local brush = Sweep.make({
-			path = { at(0), at(HEAD), at(HEAD + 0.12), at(0.9) },
-			wide = { 0.09, 0.1, 0.1, 0.1, 0.045, 0.036, 0.038, 0.044 },
-			deep = { 0.038, 0.04, 0.04, 0.04, 0.036, 0.034, 0.034, 0.038 },
-			out = out,
-			sides = if far then 5 else 8,
-			rings = if far then 5 else 8,
-			ends = { 0.5, 0.8 },
-			colour = wood,
-			place = true,
-		})
-		if not far then
-			Cut.split(brush, function(_, _, _, _, _, _, p)
-				return 0.03 - abs(p - 0.6)
-			end, w.ink)
-			Cut.split(brush, function(_, _, _, _, _, _, p)
-				return 0.018 - abs(p - 0.6)
-			end, brass)
-		end
-		w:Put(brush, {
-			name = "brush",
-			bind = "waist",
-			far = true,
-			line = if far then 0.018 else 0.03,
-			thin = false,
-			tones = {
-				tint = Lay.tone,
-				drawn = function(x: number, y: number, z: number): number
-					return (V(x, y, z) - LOW):Dot(across) * (if across.X > 0 then -1 else 1) - 0.03
-				end,
-			},
-		})
-		local bristles = Loft.make({
-			{ 0.02, 0.078, 0.185, 0.185, 0, 0, 4 },
-			{ 0.075, 0.088, 0.196, 0.196, 0, 0, 4 },
-			{ 0.105, 0.094, 0.204, 0.204, 0, 0, 4 },
-		}, { sides = if far then 6 else 14, bottom = false, crisp = 60, colour = fleece })
-		local place = CFrame.fromMatrix(at(HEAD * 0.5), across, out, across:Cross(out))
-		local whole = w.Shape.new():Add(bristles, place)
-		if not far then
-			-- Tufts in rows; seen from the side they are hairs.
-			local back = place:Inverse()
-			Cut.split(whole, function(x, y, z)
-				local p = back * V(x, y, z)
-				if p.Y > 0.1 then
-					local u, v = p.X / 0.058, p.Z / 0.062
-					u, v = (u - math.floor(u + 0.5)) * 0.058, (v - math.floor(v) - 0.5) * 0.062
-					return 0.014 - sqrt(u * u + v * v)
-				end
-				local s = (p.X + p.Z) / 0.036
-				return min(0.006 - abs(s - math.floor(s) - 0.5) * 0.036, p.Y - 0.045)
-			end, curl)
-		end
-		w:Put(whole, {
-			name = "bristles",
-			bind = "waist",
-			far = true,
-			line = if far then false else 0.028,
-			thin = false,
-			tones = { tint = Lay.tone, drawn = false },
-		})
 		done()
 	end,
 }

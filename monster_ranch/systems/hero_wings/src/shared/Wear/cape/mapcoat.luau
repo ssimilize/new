@@ -48,7 +48,7 @@ local EDGE = {
 	{ 1, 0.75 },
 }
 -- The sail in the flight: degrees for each bone of a strand, for a strand at the edge; its middle takes a tenth of it.
-local FILL = { 56, 12, 6, -4 }
+local FILL = { 62, 12, 4, -4 }
 local ACROSS = 1.6 -- studs for one u: distances to the edge are measured with it
 
 local function egg(x: number, y: number, cx: number, cy: number, rx: number, ry: number): number
@@ -363,11 +363,14 @@ return {
 			end
 		end
 		-- What the wind of the flight adds to a strand at u: every beat is a gust that fills it once more. In a dive it lies back.
-		local function fill(i: number, s: any, u: number): number
+		-- (The sides rise backwards more than to the side: only so whoever flies behind her sees their lining.)
+		local function fill(i: number, s: any, u: number): CFrame
 			local dive = math.clamp((s.sweep - 26) / 16, 0, 1) * s.flat
 			local gust = w.Move.beat(s.phase - i * 0.7) * s.beat / 24 * (1 - dive) * (if i == 1 then 5 else 6)
 			local much = 0.1 + 0.9 * soft(0.12, 0.8, abs(u))
-			return s.flat * much * (FILL[i] * (1 - 0.72 * dive) + gust)
+			local turn = rad(u * 88 * (0.2 + 0.7 * dive))
+			local side = -(UP:Cross(V(sin(turn), 0, cos(turn)))).Unit
+			return CFrame.fromAxisAngle(side, rad(s.flat * much * (FILL[i] * (1 - 0.72 * dive) + gust)))
 		end
 		local plain: { any } = {} -- how each strand moves without it
 		local strands = if far then 3 else 5
@@ -379,10 +382,8 @@ return {
 				local u = (n - 1) / (strands - 1) * 2 - 1
 				local move = options.move
 				plain[n] = move
-				local turn = rad(u * (NECK[3] + (ROUND - NECK[3]) * 0.6))
-				local side = -(UP:Cross(V(sin(turn), 0, cos(turn)))).Unit
 				options.move = function(i: number, s: any): CFrame
-					return move(i, s) * CFrame.fromAxisAngle(side, rad(fill(i, s, u)))
+					return move(i, s) * fill(i, s, u)
 				end
 				return w:Chain(options)
 			end,
@@ -414,7 +415,7 @@ return {
 			outer = plum,
 			inner = paper,
 			paint = paint,
-			fly = { lift = 4, curl = 1, spread = 24, ripple = 4 },
+			fly = { lift = 4, curl = 1, spread = 14, ripple = 4 },
 		})
 
 		-- ── The collar: stands up behind her neck, its corners fall outwards, its ends lie on the shoulders in front ──
@@ -518,7 +519,7 @@ return {
 					local flutter = sin(s.time * 13 - late * 1.7 + side) * (1 + 1.4 * i) * flying
 					local calm = sin(s.time * 1.3 - late + side) * 1.2 * (1 - flying)
 					local rise = max(up + flap + flutter + calm + 4 * flying, if i == 1 then 0 else -5)
-					return host(i, s) * CFrame.fromAxisAngle(axis, rad(rise + fill(i, s, AT)))
+					return host(i, s) * CFrame.fromAxisAngle(axis, rad(rise)) * fill(i, s, AT * side)
 				end,
 			})
 		end

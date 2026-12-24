@@ -154,14 +154,14 @@ local function short(state: any, t: number)
 	local kit = state.kit
 	local flight = state.as == "flight"
 	local own = Toon.upright(kit, kit.hero:Feet().Position)
-	local size = if flight then 0.52 else 1
+	local size = if flight then 0.74 else 1
 	local hit, line, dots, full = 0.34, 0.5, 0.68, 0.84
 	if flight then
 		hit, line, dots, full = 0.24, 0.34, 0.45, 0.55
 	end
 	local last = if flight then 1.28 else 1.52
 	local gone = 1 - into(at(t, last, last + 0.24))
-	local foot = if flight then 1.0 else 0
+	local foot = if flight then 0.8 else 0
 	local n = if t < hit then 1 elseif t < line then 2 elseif t < dots then 3 elseif t < full then 4 else 5
 	local since = t - ({ 0, hit, line, dots, full })[n]
 	local jump = if n > 1 then 0.07 * exp(-since * 9) * cos(since * 30) else 0

@@ -2,8 +2,8 @@
 --[[
 	Pilot: what the pieces of set pilotzero share: the suit of somebody who steers a giant robot, and the two hands that are left of it.
 
-		local p, done = Pilot.paint(w)     { cream, lilac, slate, gold, mint, pale }: plates, padded cloth, sides and joints, switches, lights,
-		                                   a paler cream for glints. done() at the end of the piece (Lay.night)
+		local p, done = Pilot.paint(w)     { cream, lilac, deep, slate, gold, mint, pale }: plates, padded cloth, the same for her back (darker: the cream
+		                                   hands lie before it), sides and joints, switches, lights, a paler cream for glints. done() at the end of the piece (Lay.night)
 		Pilot.tint(w) -> tint              for `tones`: Lay.tone, and slate keeps its colour in the shade
 		Pilot.hinge(w, { at, axis, out, half, r, sides }, colour) -> Shape     the drum of a joint: flat at both ends
 		Pilot.palm(w, r) -> { ring, sand, sea, trunk, leaves }     rules of two numbers (u, v), above 0 inside: the sticker of the holiday,
@@ -24,6 +24,7 @@ function Pilot.paint(w: any): (any, () -> ())
 	return {
 		cream = cream,
 		lilac = c.second,
+		deep = w.Colour.rich(mix(c.second, w.ink, 0.36), 0.55),
 		slate = c.accent,
 		gold = c.metal,
 		mint = c.glow,

@@ -77,7 +77,7 @@ return {
 			bottom = false,
 			top = false,
 			crisp = 100,
-			colour = p.lilac,
+			colour = p.deep,
 		})
 		-- Studs around her from the middle of the front, and from the middle of her side.
 		local function around(x: number, z: number): number

@@ -1,12 +1,11 @@
 --!native
 -- Detention Coat: the long, stiff coat of a school that is open at night only. A high collar with plum inside, three large square
 -- brass buttons down a slanting closing line, a skirt that stands out like a bell and is open in front and slit behind, plum cuffs.
--- On the chest a badge: a moon that sleeps, in its nightcap.
+-- Behind a plum half belt with two buttons. On the chest a badge: a sickle moon that sleeps, in its nightcap.
 -- All places come from the shape sketch (build/tailor/nightschool/SKETCH.md).
 local Hem = require(script.Parent.Parent.Parent.Build.Hem)
 local Lay = require(script.Parent.Parent.Parent.Build.Lay)
 local Skirt = require(script.Parent.Parent.Parent.Build.Skirt)
-local Sleeve = require(script.Parent.Parent.Parent.Build.Sleeve)
 local Square = require(script.Parent.Parent.Parent.Build.Square)
 local Torso = require(script.Parent.Parent.Parent.Build.Torso)
 local V = Vector3.new
@@ -80,7 +79,13 @@ return {
 			buttons[i] =
 				{ at = chest(x, y), out = V(x * 1.3, 0.04, -0.5), half = 0.088, high = 0.05, turn = 0 }
 		end
-		local BADGE = chest(0.31, 2.61)
+		local studs = {}
+		for i, x in { 0.31, -0.31 } do
+			local deep = 0.43 * sqrt(1 - (x / 0.553) ^ 2)
+			studs[i] =
+				{ at = V(x, 2.075, deep), out = V(x * 0.6, 0, deep), half = 0.05, high = 0.036, turn = 0 }
+		end
+		local BADGE = chest(0.31, 2.6)
 		local LOOK = V(0.6, 0.08, -1).Unit
 		-- The plum border along the closing line, then its edge.
 		Cut.split(
@@ -90,7 +95,6 @@ return {
 			end),
 			plum
 		)
-		-- Where her arms hang down lies a line.
 		local ARM = {
 			{ -1.0, 0.2, 0.245, 0.245 },
 			{ -0.62, 0.196, 0.238, 0.238 },
@@ -116,15 +120,18 @@ return {
 				local bow = 0.25 + 0.2 * math.clamp((y - 2.3) / 0.45, 0, 1) ^ 2
 				return max(0.009 - abs(x), min(0.007 - abs(abs(x) - bow), 2.75 - y))
 			end, seam)
-			Sleeve.line(w, body, ARM)
 			Cut.split(body, Square.ring(buttons, 0.03), w.ink)
 			Cut.split(body, function(x, y, z)
-				return 0.19 - (V(x, y, z) - BADGE).Magnitude
+				return 0.222 - (V(x, y, z) - BADGE).Magnitude
 			end, w.ink)
-			-- The waist: a thin seam.
-			Cut.split(body, function(_, y)
-				return WAIST + 0.007 - y
+			-- The half belt behind; in front no seam crosses her: the line of the buttons runs on into the opening.
+			Lay.on(w, body, function(x, y, z)
+				return if z < 0 then -0.3 else min(0.06 - abs(y - 2.075), 0.41 - abs(x))
+			end, plum, 0.022)
+			Cut.split(body, function(_, y, z)
+				return if z < 0 then -0.3 else WAIST + 0.007 - y
 			end, seam)
+			Cut.split(body, Square.ring(studs, 0.024), w.ink)
 		end
 		w:Put(body, {
 			name = "coat",
@@ -165,12 +172,12 @@ return {
 		end
 		local OPEN = {
 			{ WAIST, 0.03 },
-			{ 1.8, 0.045 },
-			{ 1.6, 0.085 },
-			{ 1.4, 0.14 },
-			{ 1.2, 0.21 },
-			{ 1.0, 0.295 },
-			{ LOW, 0.37 },
+			{ 1.8, 0.035 },
+			{ 1.6, 0.05 },
+			{ 1.4, 0.075 },
+			{ 1.2, 0.105 },
+			{ 1.0, 0.145 },
+			{ LOW, 0.185 },
 		}
 		local function half(y: number): number
 			for i = 2, #OPEN do
@@ -184,7 +191,7 @@ return {
 		local FROM = 13
 		local SIDES = if w.far then 28 else 40
 		local PART = (360 - 2 * FROM) / SIDES -- (the corners of the slit lie on columns of the net)
-		local TOP = 1.36
+		local TOP = 1.24
 		local size = { wide = 0.9, deep = 0.8 }
 		local hem = Hem.new({
 			{ -180, TOP },
@@ -278,7 +285,9 @@ return {
 			Cut.split(
 				skirt,
 				outer(function(x, y, z)
-					return max(if z > 0 and y > TOP - 0.01 then 0.009 - abs(x) else -0.3, y - WAIST + 0.007)
+					return if z < 0
+						then -0.3
+						else max(if y > TOP - 0.01 then 0.009 - abs(x) else -0.3, y - WAIST + 0.007)
 				end),
 				seam
 			)
@@ -286,9 +295,32 @@ return {
 		-- In front it lies on her thighs. Behind it stays with her hips as far down as the seat of the trousers: it would sink into
 		-- them when she sits or crouches; only from there on it goes with her legs.
 		local soft = w.Bind.soft
-		local hang = w.Bind.mix(Skirt.hang(w), Torso.bind(w), function(_, y, z)
+		local back = w.Bind.mix(Skirt.hang(w, nil, 0.3), Torso.bind(w), function(_, y, z)
 			return soft(0, 0.3, z) * (1 - soft(1.7, 1.1, y))
 		end)
+		local index = w.Figure.INDEX
+		-- (It is open in front: there each half belongs to its own leg, or the knee would come through between them.)
+		local function hang(x: number, y: number, z: number, out: { number }): number
+			local count = back(x, y, z, out)
+			local own = soft(0.1, 0.35, -z) * soft(1.95, 1.6, y)
+			local mine, other =
+				if x > 0 then index.righthip else index.lefthip,
+				if x > 0 then index.lefthip else index.righthip
+			local here, there
+			for i = 1, count * 2, 2 do
+				if out[i] == mine then
+					here = i + 1
+				elseif out[i] == other then
+					there = i + 1
+				end
+			end
+			if own > 0 and here and there then
+				local move = out[there] * own
+				out[here] += move
+				out[there] -= move
+			end
+			return count
+		end
 		w:Put(skirt, {
 			name = "coatskirt",
 			bind = hang,
@@ -311,6 +343,16 @@ return {
 		})
 
 		-- ── Buttons and badge ──
+		if not w.far then
+			w:Put(Square.make(w, studs, { colour = brass, light = pale }), {
+				name = "beltbutton",
+				bind = Torso.bind(w),
+				line = 0.024,
+				far = false,
+				thin = false,
+				tones = false,
+			})
+		end
 		w:Put(Square.make(w, buttons, { colour = brass, line = groove, light = pale }), {
 			name = "button",
 			bind = Torso.bind(w),
@@ -331,7 +373,7 @@ return {
 				end,
 			},
 		})
-		local R = 0.168
+		local R = 0.2
 		local up = LOOK
 		local across = V(0, 1, 0):Cross(up).Unit
 		local AT = CFrame.fromMatrix(BADGE, across, up, across:Cross(up))
@@ -340,6 +382,9 @@ return {
 			{ 0.028, R },
 			{ 0.045, R - 0.022 },
 		}, { sides = if w.far then 8 else 16, bottom = false, crisp = 100, colour = brass })
+		local function sickle(u: number, v: number): number
+			return min(0.142 - sqrt(u * u + (v + 0.008) ^ 2), sqrt((u - 0.075) ^ 2 + (v - 0.022) ^ 2) - 0.112)
+		end
 		if not w.far then
 			-- Local: X to her left as one sees it from the front (to the right), Z down.
 			local function on(rule: (number, number) -> number): any
@@ -357,54 +402,43 @@ return {
 				night,
 				0.012
 			)
-			-- The moon sleeps: round, a sickle of shade at its side, the nightcap askew with a red tassel.
-			local function moon(u: number, v: number): number
-				return 0.106 - sqrt(u * u + (v + 0.022) ^ 2)
-			end
-			Lay.on(w, badge, on(moon), paper, 0.012)
-			Cut.split(
-				badge,
-				on(function(u, v)
-					return min(moon(u, v) - 0.006, sqrt((u + 0.034) ^ 2 + (v + 0.008) ^ 2) - 0.106)
-				end),
-				Lay.tone(paper)
-			)
+			-- A sickle, its nightcap hangs over the upper horn, a round tassel at the end of it; one eye, shut.
+			Lay.on(w, badge, on(sickle), paper, 0.012)
 			local cap = Cut.poly({
-				{ -0.102, 0.024 },
-				{ -0.064, 0.09 },
-				{ -0.004, 0.121 },
-				{ 0.06, 0.111 },
-				{ 0.122, 0.026 },
-				{ 0.07, 0.048 },
-				{ 0, 0.06 },
-				{ -0.052, 0.05 },
+				{ -0.118, 0.03 },
+				{ -0.095, 0.105 },
+				{ -0.02, 0.15 },
+				{ 0.06, 0.135 },
+				{ 0.118, 0.05 },
+				{ 0.045, 0.082 },
+				{ 0.02, 0.072 },
+				{ -0.045, 0.062 },
 			})
-			Lay.on(w, badge, on(cap), mix(plum, 0xFFFFFF, 0.42), 0.012)
+			Lay.on(w, badge, on(cap), c.accent, 0.012)
 			Lay.on(
 				w,
 				badge,
 				on(function(u, v)
-					return 0.021 - sqrt((u - 0.112) ^ 2 + (v - 0.016) ^ 2)
+					return 0.027 - sqrt((u - 0.115) ^ 2 + (v - 0.035) ^ 2)
 				end),
-				c.accent,
+				paper,
 				0.01
 			)
-			local eyes = Cut.strokes({
-				Lay.arc(-0.049, -0.008, 0.034, 0.02, 0.0095),
-				Lay.arc(0.044, -0.008, 0.034, 0.02, 0.0095),
-				Lay.arc(-0.002, -0.072, 0.03, 0.013, 0.0075),
-			})
+			local eye = Cut.strokes({ Lay.arc(-0.078, -0.03, 0.04, 0.024, 0.011) })
 			Cut.split(
 				badge,
 				on(function(u, v)
-					return eyes(u, v, 0)
+					return eye(u, v, 0)
 				end),
 				w.ink
 			)
 		else
 			Cut.split(badge, function(x, y, z)
-				return if y < 0.02 then -0.3 else R - 0.06 - sqrt(x * x + z * z)
+				return if y < 0.02 then -0.3 else sickle(x, -z)
 			end, paper)
+			Cut.split(badge, function(x, y, z)
+				return if y < 0.02 then -0.3 else min(R - 0.05 - sqrt(x * x + z * z), 0.012 - sickle(x, -z))
+			end, cloth)
 		end
 		w:Put(badge, {
 			name = "badge",

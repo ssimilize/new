@@ -1,6 +1,6 @@
 --!native
 --[[
-	Tonight's Moon: the open coat of somebody who guards the moon, over a buttoned uniform jacket. On its back stands the moon as it is
+	Tonight's Moon: the open coat of somebody who guards the moon, over a jacket that is laid over itself in front, its band teal. On its back stands the moon as it is
 	tonight (hero_wings Build/Moon), along its hem and the ends of its wide sleeves grows silver grass with a few white rabbits.
 	Night outside, moonlight inside. Measures: build/tailor/moonpatrol/SKETCH.md and hero_wings Build/Haori (the sash and the sheath lie on it).
 ]]
@@ -12,7 +12,6 @@ local Tint = require(Wings.Build.Tint)
 local Lay = require(script.Parent.Parent.Parent.Build.Lay)
 local Skirt = require(script.Parent.Parent.Parent.Build.Skirt)
 local Sleeve = require(script.Parent.Parent.Parent.Build.Sleeve)
-local Stud = require(script.Parent.Parent.Parent.Build.Stud)
 local Torso = require(script.Parent.Parent.Parent.Build.Torso)
 local V = Vector3.new
 
@@ -27,7 +26,7 @@ return {
 	name = "Tonight's Moon",
 	set = "moonpatrol",
 	tier = 4,
-	channels = { "main", "second", "accent", "metal", "glow" },
+	channels = { "main", "second", "accent", "metal", "glow", "tip" },
 	make = function(w)
 		local Field, Cut, Loft, mix = w.Field, w.Cut, w.Loft, w.Colour.mix
 		local abs, min, max, sqrt, atan2 = math.abs, math.min, math.max, math.sqrt, math.atan2
@@ -42,7 +41,8 @@ return {
 		end
 		local trunk = Torso.bind(w)
 
-		-- ── The jacket: only what the open coat shows, and the stand collar all around ──
+		-- ── The jacket: only what the open coat shows. Her left front lies over her right one, one band runs along both of
+		-- them and round the neck (no buttons and no standing collar: those are the uniform of a known show) ──
 		local JACKET = {
 			{ 1.9, 0.43, 0.395, 0.38 },
 			{ 2.1, 0.425, 0.4, 0.37 },
@@ -52,7 +52,12 @@ return {
 			{ 2.93, 0.315, 0.305, 0.3 },
 			{ 3.0, 0.29, 0.285, 0.28 },
 		}
-		local form = Field.column(JACKET, 0.02)
+		local teal = Tint.seen(c.tip or c.main, slate, 0.16)
+		local shirt = mix(c.accent, 0xFFFFFF, 0.7)
+		-- Studs behind the edge of the front that begins at her left (side = 1) or right (-1) of the neck.
+		local function lap(x: number, y: number, side: number): number
+			return -0.853 * (x * side + 0.2) - 0.521 * (y - 3.02)
+		end
 		local jacket = Loft.make(JACKET, {
 			sides = if w.far then 6 else 14,
 			from = -84,
@@ -62,28 +67,33 @@ return {
 			crisp = 100,
 			colour = slate,
 		})
-		local list = {}
-		for i, y in { 2.83, 2.68, 2.53, 2.2 } do
-			local a, b = -1, 0
-			for _ = 1, 16 do
-				local m = (a + b) / 2
-				if form(0, y, m) > 0 then
-					a = m
-				else
-					b = m
+		local WIDTH = 0.09
+		Cut.split(jacket, function(x, y)
+			return min(-lap(x, y, 1), -lap(x, y, -1))
+		end, shirt)
+		for side = -1, 1, 2 do
+			local function on(rule: any): any
+				return function(x: number, y: number): number
+					local d = rule(lap(x, y, side))
+					return if side < 0 then min(d, -lap(x, y, 1)) else d
 				end
 			end
-			list[i] =
-				{ at = V(0, y, a), out = V(0, if y > 2.7 then 0.3 else 0.02, -1), r = 0.055, high = 0.04 }
-		end
-		if not w.far then
-			Cut.split(jacket, function(x, y)
-				local best = 0.0105 - abs(x - 0.075)
-				for _, one in list do
-					best = max(best, one.r + 0.03 - sqrt(x * x + (y - one.at.Y) ^ 2))
-				end
-				return best
-			end, w.ink)
+			Cut.split(
+				jacket,
+				on(function(d)
+					return min(d, WIDTH - d)
+				end),
+				teal
+			)
+			if not w.far then
+				Cut.split(
+					jacket,
+					on(function(d)
+						return 0.0105 - min(abs(d), abs(d - WIDTH))
+					end),
+					w.ink
+				)
+			end
 		end
 		w:Put(jacket, {
 			name = "jacket",
@@ -97,43 +107,25 @@ return {
 				end,
 			},
 		})
-		w:Put(Stud.make(w, list, { colour = silver, light = mix(silver, 0xFFFFFF, 0.6) }), {
-			name = "button",
-			bind = trunk,
-			line = false,
-			thin = false,
-			far = true,
-			tones = {
-				tint = Lay.tone,
-				drawn = function(x: number, y: number): number
-					local best = -1
-					for _, one in list do
-						if abs(y - one.at.Y) < 0.08 then
-							best = sqrt((x - 0.014) ^ 2 + (y - one.at.Y - 0.018) ^ 2) - one.r * 0.86
-						end
-					end
-					return best
-				end,
-			},
-		})
 		local collar = Loft.make({
-			{ 2.88, 0.315, 0.31, 0.315 },
-			{ 2.94, 0.31, 0.308, 0.315 },
-			{ 3.05, 0.3, 0.3, 0.315 },
-			{ 3.15, 0.302, 0.31, 0.325 },
-			{ 3.16, 0.285, 0.29, 0.305 },
-			{ 3.02, 0.27, 0.27, 0.28 },
+			{ 2.9, 0.322, 0.317, 0.32 },
+			{ 2.96, 0.316, 0.314, 0.32 },
+			{ 3.04, 0.308, 0.308, 0.322 },
+			{ 3.11, 0.306, 0.31, 0.33 },
+			{ 3.12, 0.288, 0.292, 0.31 },
+			{ 3.0, 0.272, 0.272, 0.282 },
 		}, {
-			sides = if w.far then 10 else 22,
-			from = 6,
-			to = 354,
+			sides = if w.far then 10 else 20,
+			from = 40,
+			to = 320,
 			bottom = false,
 			top = false,
 			crisp = 60,
-			colour = { slate, slate, slate, slate, Lay.tone(slate) },
-			lift = function(degrees, row)
-				local near = math.clamp(1 - min(degrees, 360 - degrees) / 24, 0, 1)
-				return if row >= 4 then -0.05 * near ^ 2 else 0
+			colour = { teal, teal, teal, teal, Lay.tone(teal) },
+			lift = function(degrees)
+				-- It comes down to where the bands on the jacket begin.
+				local near = math.clamp((105 - min(degrees, 360 - degrees)) / 65, 0, 1)
+				return -0.085 * near * near
 			end,
 		})
 		w:Put(collar, {
@@ -263,11 +255,11 @@ return {
 				end),
 				w.ink
 			)
-			-- A slit at each side.
+			-- A slit at each side: the sash that holds the sheath goes into it (hero_wings cape/sashend) and passes under both fronts.
 			Cut.split(
 				coat,
 				outer(function(_, y, z)
-					return min(0.02 * math.clamp((1.5 - y) / 0.2, 0, 1) + 0.002 - abs(z - 0.03), 1.5 - y)
+					return min(0.022 * math.clamp((1.76 - y) / 0.1, 0, 1) + 0.002 - abs(z - 0.03), 1.76 - y)
 				end),
 				w.ink
 			)

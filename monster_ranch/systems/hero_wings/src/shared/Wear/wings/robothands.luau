@@ -1,7 +1,8 @@
 --!native
 --[[
 	Hands Off: the robot has gone on holiday and left only its hands. Two of them, each as large as her head, on jointed arms that plug into
-	her back. While she stands they hang half closed behind her shoulders and tap their fingers, bored; now and then the right one waves.
+	her back. While she stands they hang half closed on both sides of her and tap their fingers, bored, her head is free; now and then the
+	right one waves, in the flight too.
 	Running they pump like fists. In the flight they open and paddle: fingers spread on the way down, closed on the way up. In a dive two
 	fists stream behind her. When she lands they slap the ground and then give a thumbs up. Measures: design/hero/anime/pilotzero.md.
 ]]
@@ -21,6 +22,8 @@ local clamp, max, min, sin, cos, rad, sqrt =
 -- The right arm: where it plugs in, its elbow, its wrist. The hand: where the fingers point, where its back looks.
 local SOCKET, ELBOW, WRIST = V(0.34, 2.62, 0.42), V(1.04, 2.88, 0.88), V(1.62, 3.06, 0.95)
 local UP, OUT = V(0.72, 0.69, 0.04).Unit, V(0, 0, 1)
+-- How they hang while she stands (the places above are those they are drawn in): wrist, fingers, back.
+local HANG, LIMP, SHOWN = V(1.5, 2.06, 0.74), V(0.52, -0.85, 0.02), V(0.16, 0.05, 1)
 local A_, B_ = (ELBOW - SOCKET).Magnitude, (WRIST - ELBOW).Magnitude
 
 -- On the hand, from the wrist: u to the outside, v to the fingertips. { u, v of the knuckle, degrees it fans out, lengths of both links }
@@ -126,9 +129,9 @@ return {
 			local calm = (1 - fly) * (1 - run) * (1 - slap) * (1 - good) * (1 - wave)
 
 			-- Where the wrist is, where fingers and back look.
-			local wrist = WRIST
-				+ V(0.03 * s.open, 0.05 * sin(t * 1.7 - (if k > 0 then 0 else 1.2)) - 0.05 * (1 - s.open), 0)
-			local up, back = UP:Lerp(V(0.45, 0.89, 0.05), 0.35 * calm * (1 - s.open)), OUT
+			local wrist = HANG
+				+ V(0.05 * s.open, 0.045 * sin(t * 1.7 - (if k > 0 then 0 else 1.2)) + 0.1 * s.open, 0)
+			local up, back = LIMP:Lerp(V(0.9, -0.4, 0.02), 0.5 * s.open), SHOWN
 			local function go(share: number, place: Vector3, way: Vector3, face: Vector3)
 				if share > 0.001 then
 					wrist, up, back = wrist:Lerp(place, share), up:Lerp(way, share), back:Lerp(face, share)
@@ -150,6 +153,14 @@ return {
 				V(1.52 - 0.03 * beat, 2.45, 1.08 + 0.26 * beat),
 				V(0.86, 0.3, 0.42 + 0.34 * Move.beat(lag - 0.5) * strong),
 				V(0, -0.86, 0.5)
+			)
+			-- (Up and back: so whoever flies behind her sees it over her shoulder.)
+			local salute = ease("salute", hello * flat * (1 - dive), 10) * (1 - fall)
+			go(
+				salute,
+				V(1.62, 2.86, 1.12),
+				V(0.42 + 0.42 * sin(t * 9.5) * salute, 0.42, 0.86),
+				V(0.1, -0.86, 0.42)
 			)
 			go(fall, V(1.5, 2.12, 0.92), V(0.3, -0.92, 0.26), V(0.35, 0.2, 1))
 			go(slap, V(1.2, 1.5, 0.45), V(0.74, -0.6, -0.38), V(0.45, 1, 0.1))
@@ -185,6 +196,7 @@ return {
 				goal += (0.02 - goal) * wave
 				goal += (1 - goal) * max(run, good)
 				goal += (0.05 + 0.5 * closing + 0.04 * n * closing - goal) * fly
+				goal += (0.02 - goal) * salute
 				goal += (1 - goal) * fall
 				goal += (0.03 - goal) * slap
 				own.curls[n] = Move.spring(own, n, goal, 17 - n, 0.6, dt)
@@ -193,6 +205,7 @@ return {
 			local fold = 0.25 + 0.05 * sin(t * 0.9)
 			fold += (0 - fold) * max(wave, slap)
 			fold += (-0.12 + 0.5 * closing - fold) * fly
+			fold += (0 - fold) * salute
 			fold += (1 - fold) * max(run, fall)
 			own.folded = Move.spring(own, "fold", fold * (1 - good), 14, 0.6, dt)
 			own.raised = good
@@ -379,7 +392,8 @@ return {
 		}, { sides = if few then 8 else 16, bottom = false, crisp = 70, colour = p.lilac })
 		-- (Local: x to the outside, z to the wrist, y out of the hand.)
 		local card = Pilot.palm(w, 0.215)
-		local TILT = rad(-10)
+		-- (Upright when the fingers point outwards: between how the hand hangs and how it flies.)
+		local TILT = rad(-100)
 		local function sticker(rule: (number, number) -> number): any
 			return function(x: number, y: number, z: number): number
 				if y < 0.02 then

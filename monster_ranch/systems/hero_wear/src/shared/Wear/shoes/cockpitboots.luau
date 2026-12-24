@@ -1,7 +1,7 @@
 --!native
 --[[
 	Cockpit Boots: big rounded boots for heavy pedals: a cream shell, a slate gap to bend in at the ankle, a thick lilac sole with two notches. A
-	mint lamp sits outside of each ankle and a grip at the heel, to hang them up by. Under the sole an arrow and four studs: this way, please.
+	mint lamp sits outside of each ankle and a golden rear light at each heel. Under the sole an arrow and four studs: this way, please.
 	Measures: design/hero/anime/pilotzero.md.
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -9,7 +9,6 @@ local Foot = require(Build.Foot)
 local Lay = require(Build.Lay)
 local Pilot = require(Build.Pilot)
 local Puff = require(game:GetService("ReplicatedStorage").Systems.HeroWings.Build.Puff)
-local V = Vector3.new
 
 local INK = 0.036
 local X = 0.41
@@ -22,7 +21,7 @@ return {
 	name = "Cockpit Boots",
 	set = "pilotzero",
 	tier = 2,
-	channels = { "main", "second", "accent", "glow" },
+	channels = { "main", "second", "accent", "metal", "glow" },
 	make = function(w)
 		local Field, Cut, Loft = w.Field, w.Cut, w.Loft
 		local far = w.far
@@ -171,7 +170,7 @@ return {
 				end,
 			},
 		})
-		-- ── The lamp outside of the ankle, the grip at the heel ──
+		-- ── The lamp outside of the ankle, the light at the heel ──
 		local lamp = Loft.make(
 			{ { -0.05, 0.085 }, { 0.022, 0.085 }, { 0.03, 0.062 }, { 0.046, 0.045 }, { 0.052, 0 } },
 			{
@@ -193,25 +192,20 @@ return {
 			thin = false,
 		})
 		if not far then
-			local Sweep = require(game:GetService("ReplicatedStorage").Systems.HeroWings.Build.Sweep)
-			local grip = Sweep.make({
-				path = {
-					V(X, 0.24, 0.41),
-					V(X, 0.27, 0.55),
-					V(X, 0.37, 0.585),
-					V(X, 0.45, 0.52),
-					V(X, 0.43, 0.34),
-				},
-				wide = 0.052,
-				deep = 0.03,
-				out = V(0, -1, 0),
-				sides = 6,
-				rings = 7,
-				ends = { 0, 0 },
-				colour = p.slate,
-			})
-			w:Put(grip, {
-				name = "grip",
+			-- A rear light: round, slate rim, as large as the lamp at the ankle.
+			local rear = Loft.make(
+				{ { -0.08, 0.115 }, { 0.026, 0.115 }, { 0.036, 0.085 }, { 0.05, 0.06 }, { 0.056, 0 } },
+				{
+					sides = 12,
+					bottom = false,
+					top = false,
+					crisp = 50,
+					colour = { p.slate, p.slate, p.gold, p.gold },
+				}
+			)
+			w:Put(Puff.at(rear, CFrame.new(X, 0.31, 0.462) * CFrame.Angles(rad(90), 0, 0)), {
+				name = "rear",
+				finish = "glow",
 				on = "leg",
 				at = at,
 				bind = function(x, _, _, out)
@@ -221,7 +215,7 @@ return {
 				end,
 				line = 0.026,
 				thin = false,
-				tones = { tint = tint },
+				tones = false,
 			})
 		end
 		w:Cover(Field.pair(Field.column({

@@ -45,26 +45,19 @@ end
 
 -- Two tongues of fire: { where it stands, high, wide, tip to the side }.
 local FIRES = {
-	{ V(0.225, -0.42, 0) * S, 0.54, 0.31, 0.06 },
-	{ V(-0.225, -0.56, 0) * S, 0.38, 0.23, -0.05 },
+	{ V(0.225, -0.42, 0) * S, 0.56, 0.37, 0.06 },
+	{ V(-0.225, -0.56, 0) * S, 0.41, 0.28, -0.05 },
 }
--- The outline of a flame that is 1 high and 1 wide, its foot at 0.
-local FLAME = {
-	{ 0, -0.12 },
-	{ 0.3, -0.05 },
-	{ 0.5, 0.17 },
-	{ 0.44, 0.38 },
-	{ 0.33, 0.52 },
-	{ 0.3, 0.66 },
-	{ 0.14, 0.52 },
-	{ 0.12, 0.74 },
-	{ 0.03, 0.98 },
-	{ -0.1, 0.74 },
-	{ -0.32, 0.52 },
-	{ -0.5, 0.26 },
-	{ -0.42, 0.02 },
-	{ -0.22, -0.1 },
-}
+-- The outline of a flame that is 1 high and 1 wide, its foot at 0: a round drop whose tip licks to one side.
+local FLAME = {}
+for i = 0, 17 do
+	local a = math.pi * (1 - i / 9)
+	local up = (math.cos(a) + 1) / 2
+	FLAME[i + 1] = {
+		0.62 * math.sin(a) * math.abs(math.sin(a / 2)) ^ 1.3 + 0.13 * math.sin(up * 5.2) * up,
+		-0.12 + 1.12 * up,
+	}
+end
 
 return {
 	id = "slips",
@@ -320,9 +313,9 @@ return {
 				end
 				local flame = Puff.make({
 					line = out,
-					deep = if w.far then 0.1 else 0.13,
-					rim = 0.3,
-					steps = if w.far then {} else { 0.6 },
+					deep = if w.far then 0.12 else 0.2,
+					rim = 0.22,
+					steps = if w.far then {} else { 0.62 },
 					middle = { 0, high * 0.24 },
 					colour = rim,
 				})

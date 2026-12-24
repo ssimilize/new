@@ -175,6 +175,11 @@
    "colours": { "skin": "C68A62", "hair": "FF7AC6", "tip": "FFC4E8", "main": "E8274B", "second": "FFC83D", "accent": "35B4FF", "metal": "DCE6FA", "glow": "FFF2C2" },
    "face": { "eye": "7A3FD0", "eye2": "FFB3F2", "brow": "C2418E" },
    "what": "land Foil Fair, a balloon: main = cherry foil (gown), second = gold foil (crown, star, bow, soles), accent = sky foil (sleeves, sword), metal = silver foil (welded edges, weights, strings), glow = lamps in the mirror; hair = pink modelling balloon, the only thing that is rubber"
+  },
+  "nearlydone": {
+   "colours": { "skin": "7E4C34", "hair": "A8602F", "tip": "FF5F52", "main": "2B50D6", "second": "FFBE1A", "accent": "FF5F52", "metal": "C2CDD8", "glow": "FBEFD6" },
+   "face": { "eye": "1FA37A", "eye2": "D8FF9A", "brow": "6E3B1C" },
+   "what": "land Painted Forest, wet paint: second = sunflower (shoulders, poured on), accent = coral (middle of the coat), main = ultramarine (hem, drips), glow = linen that nobody has painted yet (trousers, canvas), metal = tin (paint tins, band of the brush, tube); hair = bristles, tip = the paint they are dipped in"
   }
  }
 }

@@ -151,10 +151,8 @@ return {
 		end
 		local paw = Paw.print(BIG)
 		local middle = long(MID)
-		Cut.split(cape, function(x, y, z, a, _, k)
-			if not outer(x, z, a, k) then
-				return -0.3
-			end
+		Cut.split(cape, function(x, y, z)
+			-- (On the lining too: in the flight that is the side one sees.)
 			local _, q, turn = where(x, y, z)
 			return paw(long(turn) - middle, q - HIGH)
 		end, cream)
@@ -176,11 +174,26 @@ return {
 				-- To her left there is room for it; behind her stands the ladder.
 				local goal = clamp(s.jolt.X * 0.08 - s.jolt.Y * 0.07, -4, 22) + 6 * run + 5 * s.flat
 				local side = Move.spring(own, i, goal, 8 - i, 0.22, dt)
-				local lift = Move.spring(own, 10 + i, clamp(s.jolt.Z * 0.03, 0, 5) + 2 * run, 7 - i, 0.25, dt)
+				local lift = Move.spring(
+					own,
+					10 + i,
+					clamp(s.jolt.Z * 0.03, 0, 5)
+						+ 2 * run
+						+ (19 + 3 * Move.beat(s.phase - 0.45 * i))
+							* s.flat
+							* (1 - clamp((s.sweep - 26) / 16, 0, 1)),
+					7 - i,
+					0.25,
+					dt
+				)
 				local late = i * 0.9
 				local flutter = sin(s.time * 12 - late * 1.6) * (0.8 + 1.1 * i) * (s.flat + 0.6 * run)
 				local calm = sin(s.time * 1.4 - late) * 0.9 * (1 - s.flat)
-				return Move.turn(-min(lift, 6), 0, -(max(side, -3) * (0.5 + 0.25 * i) + flutter + calm))
+				return Move.turn(
+					-min(lift, 6 + 18 * s.flat),
+					0,
+					-(max(side, -3) * (0.5 + 0.25 * i) + flutter + calm)
+				)
 			end,
 		})
 		local bones = chain.bones
@@ -189,7 +202,7 @@ return {
 			local count = drape.bind(x, y, z, out)
 			local u, q = where(x, y, z)
 			-- What the arm does not hold and lies below the shoulder blade, belongs to the chain.
-			local free = (out[2] + out[4]) * soft(0.5, 0.78, u) * soft(0, 0.4, 2.86 - q)
+			local free = (out[2] + out[4]) * soft(0.42, 0.68, u) * soft(0, 0.4, 2.86 - q)
 			if free <= 0.001 then
 				return count
 			end

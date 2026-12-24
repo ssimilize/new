@@ -53,7 +53,7 @@ return {
 			half,
 			{ -0.08, 0.36, -0.55, 0.72, 2.14, 0.58 },
 			if far then 0.13 else 0.132,
-			{ colour = p.lilac }
+			{ colour = p.deep }
 		)
 		-- Degrees around the leg: 0 in front, 90 outside, 180 behind, below 0 inside; higher up around the hips.
 		local function around(x: number, y: number, z: number): number

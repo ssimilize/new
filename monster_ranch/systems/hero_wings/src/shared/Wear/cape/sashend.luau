@@ -53,7 +53,7 @@ return {
 		local print = Tint.seen(c.main, yellow, 0.3)
 		local hang = Haori.hang(w)
 
-		-- ── The band: from one edge of the coat around her back to the other ──
+		-- ── The band: from the slit at one side of the coat around her back to the other; in front it is under the coat ──
 		local rows = {}
 		for i, one in
 			{
@@ -77,9 +77,9 @@ return {
 			end
 			rows[i] = row
 		end
-		local from = math.deg(math.asin((Haori.half(1.56) + 0.11) / rows[3][2])) + 1
+		local from = 91
 		local band = Loft.make(rows, {
-			sides = if few then 12 else 24,
+			sides = if few then 7 else 13,
 			from = from,
 			to = 360 - from,
 			bottom = false,
@@ -98,7 +98,7 @@ return {
 				local two = 0.0055
 					- abs(y - middle + (0.045 - 0.01 * math.sin(a * 2.3 + 1)) * near)
 					- max(0, 0.02 * math.sin(a * 2))
-				return max(one, two, if z < 0 then abs(x) * -1 + Haori.half(1.56) + 0.128 else -0.3)
+				return max(one, two, 0.022 - z)
 			end, mix(deep, w.ink, 0.55))
 		end
 		w:Put(band, {

@@ -1,9 +1,10 @@
 --!native
 --[[
-	Long Way Up: a folding ladder for whoever washes giants. Its two halves hang on one brass hinge at her back; standing they are a
-	narrow V. In the flight it clacks open as a ladder does: first the halves, then the outer rungs, then the cloth between them
-	snaps tight, and it beats. A wet cloth dries on its peg, a bubble wand swings below the other half and blows as it likes.
-	Places come from the shape sketch of the set (design/hero/anime/pawcorps.md).
+	Long Way Up: what one needs to wash a giant: half a ladder and a scrubbing brush as long as she is, on one brass hinge at her back.
+	Standing, the ladder leans away over her right shoulder and the brush lies slanting across her back like a sword, its head with the
+	foam above her left shoulder. In the flight both swing out and beat as if they were a pair of wings: the ladder clacks open and the
+	cloth between its outer rungs snaps tight, the brush scrubs the air, its bristles bend. A wet cloth dries on the ladder, bubbles
+	leave the foam. Places come from the shape sketch of the set (design/hero/anime/pawcorps.md).
 ]]
 local Build = script.Parent.Parent.Parent.Build
 local Leaf = require(Build.Leaf)
@@ -12,7 +13,6 @@ local Tint = require(Build.Tint)
 local Wear = game:GetService("ReplicatedStorage").Systems.HeroWear.Build
 local Egg = require(Wear.Egg)
 local Lay = require(Wear.Lay)
-local Paw = require(Wear.Paw)
 local Stud = require(Wear.Stud)
 
 local V = Vector3.new
@@ -28,6 +28,10 @@ local PLACE = CFrame.fromMatrix(HINGE + V(0.12, 0.07, 0.02), ALONG, UP, OUT)
 local BACK = PLACE:Inverse()
 local RUNGS = { 0.24, 0.79, 1.35, 1.92, 2.48 }
 local JOINT, LONG = 3, 2.62
+-- The brush, on her left, lies outside of the ladder: X from the hinge to the bristles, Z out to whoever is behind.
+local M = V(-1, 1, 1)
+local BRUSH = CFrame.fromMatrix(HINGE + V(0, 0, 0.17), ALONG * M, UP * -M, OUT * M)
+local TAIL, BLOCK, HAIR, END = -0.62, 1.84, 1.96, 2.5
 local WIDE, DEEP = 0.082, 0.07 -- half of a rail
 local function half(x: number): number
 	return 0.15 + 0.115 * x
@@ -55,22 +59,25 @@ return {
 		local twine = Tint.seen(mix(mix(c.metal, 0x8A4A2A, 0.7), c.accent, 0.12), canvas, 0.3)
 		local patch = Tint.seen(c.main, canvas, 0.2)
 		local red = Tint.seen(c.accent, canvas, 0.22)
+		local foam = mix(c.glow, 0xFFFFFF, 0.6)
 		local rubber = mix(c.main, w.ink, 0.45)
 
-		-- ── Bones: 1 a half, 2 its outer part, 3 to 6 the fields of cloth, 7 and 8 what hangs from the lower rail ──
+		-- ── Bones: 1 the ladder or the brush, 2 its outer part or the bristles, 3 to 6 the fields of cloth, 7 and 8 what hangs below ──
 		local HANG = on(1.1, -half(1.1) - WIDE - 0.02, 0)
-		local WAND = on(1.72, -half(1.72) - WIDE - 0.02, 0) -- far out: the paw on the half cape stays free
 		local chains = {}
 		for side = 1, -1, -2 do
 			local function own(p: Vector3): Vector3
 				return p * V(side, 1, 1)
 			end
-			local points = { HINGE, own(on(RUNGS[JOINT], 0)) }
-			for i = 1, 4 do
+			local points = { HINGE, own(on(if side > 0 then RUNGS[JOINT] else HAIR, 0)) }
+			for i = 1, if side > 0 then 4 else 0 do
 				points[i + 2] = own(on((RUNGS[i] + RUNGS[i + 1]) / 2, 0))
 			end
-			local low = if side > 0 then HANG else WAND
-			points[7], points[8], points[9] = own(low), own(low - V(0, 0.28, 0)), own(low - V(0, 0.6, 0))
+			if side > 0 then
+				points[7], points[8], points[9] = HANG, HANG - V(0, 0.28, 0), HANG - V(0, 0.6, 0)
+			else
+				points[3] = own(on(END, 0))
+			end
 			local out = own(OUT)
 			local hinge = V(UP.X, UP.Y * side, UP.Z * side) -- (an axis in the mirror)
 			chains[side] = w:Chain({
@@ -79,7 +86,7 @@ return {
 				side = side,
 				above = "waist",
 				points = points,
-				from = { 0, 1, 1, 1, 2, 2, if side > 0 then 1 else 2, 7 },
+				from = if side > 0 then { 0, 1, 1, 1, 2, 2, 1, 7 } else { 0, 1 },
 				move = function(i: number, s: any): CFrame
 					local mine, dt, k, t = s.own, s.dt, s.side, s.time
 					local dive = clamp((s.sweep - 26) / 16, 0, 1) * s.flat
@@ -98,9 +105,10 @@ return {
 						local tilt = 13 * rest
 							+ 52 * (if s.flat > 0.02 then open * s.flat else 0) * (1 - down)
 						-- In a dive both halves are blown back and lie along her back, their tips at her heels.
-						local roll = 24 * rest * (1 - down)
+						-- (The brush stands steeper than the ladder; in the flight it scrubs.)
+						local roll = (if k > 0 then 9 else 17 * rest + 7 * sin(s.phase + 1.2) * strong)
+								* (1 - down)
 							- 92 * down
-							+ (1 - rest) * (1 - down) * 2
 							+ rattle
 							+ lean * (1 - down)
 							+ 19 * stroke
@@ -118,6 +126,19 @@ return {
 						local goal = if open > 0.75 then 0 else 1
 						local fold = Move.spring(mine, "fold", goal, 17, 0.24, dt)
 						local late = Move.beat(s.phase - 0.75) * strong
+						if k < 0 then
+							-- Bristles: they bend after the stroke.
+							local bend = Move.spring(
+								mine,
+								"bend",
+								15 * late + 0.5 * (mine.rattle and mine.rattle[1] or 0),
+								15,
+								0.25,
+								dt
+							)
+							return CFrame.fromAxisAngle(hinge, rad(-bend))
+								* Move.turn(0, 0, -6 * sin(s.phase) * strong)
+						end
 						return CFrame.fromAxisAngle(
 							hinge,
 							rad(-(17 * fold * (1 - down) + 9 * late - 3 * down))
@@ -146,19 +167,12 @@ return {
 				end,
 			})
 		end
-		local function stiff(bone: number): any
-			return function(x: number, _: number, _: number, to: { number }): number
-				to[1], to[2] = chains[if x > 0 then 1 else -1].bones[bone], 1
-				return 1
-			end
-		end
-		local inner, outer = stiff(1), stiff(2)
+		local inner, outer = w.Bind.bone(chains[1].bones[1]), w.Bind.bone(chains[1].bones[2])
 		local line = if few then 0.018 else 0.034
 		local function put(shape: any, name: string, bind: any, more: any?)
 			local o = more or {}
 			w:Put(shape, {
 				name = name,
-				pair = o.pair ~= false,
 				bind = bind,
 				far = o.far ~= false,
 				line = if o.line == nil then line else o.line,
@@ -223,7 +237,7 @@ return {
 		end
 
 		-- ── The rungs, with the twine that holds the cloth ──
-		local STITCH = 0.135
+		local STITCH = 0.2
 		local function near(v: number): number
 			return abs(v / STITCH - math.floor(v / STITCH) - 0.5) * STITCH
 		end
@@ -256,7 +270,7 @@ return {
 			})
 		end
 
-		-- ── The cloth between them ──
+		-- ── The cloth between the outer ones: what is nearer to her stays a ladder ──
 		-- The last field on her right is torn at its upper corner.
 		local TORN = {
 			{ 0, 1 },
@@ -268,23 +282,21 @@ return {
 			{ 0.86, 0.56 },
 			{ 1, 0.63 },
 		}
-		local paw = Paw.print(0.42)
 		local sails = {}
-		for i = 1, 4 do
+		for i = JOINT, 4 do
 			sails[i] = function(x: number, y: number, z: number, to: { number }): number
-				local bones = chains[if x > 0 then 1 else -1].bones
+				local bones = chains[1].bones
 				local p = flat(x, y, z)
 				local u = clamp((p.X - RUNGS[i]) / (RUNGS[i + 1] - RUNGS[i]), 0, 1)
 				local free = sin(math.pi * u) ^ 0.8 * (0.72 + 0.28 * cos(p.Y / half(p.X) * math.pi / 2))
-				to[1], to[2], to[3], to[4] = bones[if i < JOINT then 1 else 2], 1 - free, bones[i + 2], free
+				to[1], to[2], to[3], to[4] = bones[2], 1 - free, bones[i + 2], free
 				return 2
 			end
 		end
-		for side = 1, -1, -2 do
-			local mirror = V(side, 1, 1)
-			for i = 1, 4 do
+		do
+			for i = JOINT, 4 do
 				local a, b = RUNGS[i], RUNGS[i + 1]
-				local torn = i == 4 and side > 0
+				local torn = i == 4
 				local vs = {}
 				for n, one in TORN do
 					vs[n] = one[1]
@@ -310,7 +322,6 @@ return {
 						local y = (v * 2 - 1) * high
 						local curl = if torn then 0.1 * max(0, (v - 0.55) / 0.45) * u ^ 2 else 0
 						return on(x, y, 0.08 * sin(math.pi * s) * (1 - 0.35 * (v * 2 - 1) ^ 2) + curl)
-							* mirror
 					end,
 					cells = if few
 						then { 2, if torn then { 0, 0.62, 1 } else 1 }
@@ -356,18 +367,7 @@ return {
 						Lay.tone(Lay.tone(canvas))
 					)
 				end
-				if side < 0 and i == 4 then
-					-- A paw: somebody was up here with wet feet. It stands upright when the ladder is folded.
-					local turn = rad(-34)
-					Cut.split(
-						cloth,
-						print_(function(x, y)
-							local p, q = x - mx + 0.01, y
-							return paw(p * cos(turn) + q * sin(turn), q * cos(turn) - p * sin(turn))
-						end),
-						red
-					)
-				elseif side > 0 and i == 3 then
+				if i == 3 then
 					-- A teal square, sewn on askew.
 					local turn = rad(12)
 					local function square(x: number, y: number): number
@@ -410,7 +410,6 @@ return {
 					Cut.split(cloth, thread(0), twine)
 				end
 				put(cloth, "canvas", sails[i], {
-					pair = false,
 					line = if few then 0.016 else 0.03,
 					drawn = print_(function(x, y)
 						-- What the rung throws, and the hollow along its lower edge.
@@ -445,7 +444,6 @@ return {
 			end
 			local bone = w.Bind.bone(chains[side].bones[1])
 			put(whole, "hinge", bone, {
-				pair = false,
 				drawn = function(x: number, y: number): number
 					return HINGE.Y - 0.06 - y - 0.4 * x
 				end,
@@ -454,7 +452,7 @@ return {
 				put(
 					Stud.make(
 						w,
-						{ { at = HINGE + V(0, 0, 0.1), out = V(0, 0, 1), r = 0.088, high = 0.06 } },
+						{ { at = HINGE + V(0, 0, 0.235), out = V(0, 0, 1), r = 0.088, high = 0.06 } },
 						{
 							colour = brass,
 							light = mix(brass, 0xFFFFFF, 0.45),
@@ -462,8 +460,8 @@ return {
 						}
 					),
 					"bolt",
-					bone,
-					{ pair = false, line = 0.026, drawn = false }
+					w.Bind.bone(chains[-1].bones[1]),
+					{ line = 0.026, drawn = false }
 				)
 			end
 		end
@@ -479,8 +477,128 @@ return {
 			}),
 			"pad",
 			"waist",
-			{ pair = false, far = false, drawn = false }
+			{ far = false, drawn = false }
 		)
+
+		-- ── The brush: a long handle, a block with a brass collar, eight tufts of bristles, foam ──
+		local stick, hair = w.Bind.bone(chains[-1].bones[1]), chains[-1].bones[2]
+		local HOME = BRUSH:Inverse()
+		local function lower(x: number, y: number, z: number): number
+			return (HOME * V(x, y, z)).Y -- (its Y looks down)
+		end
+		local handle = Sweep.make({
+			path = { BRUSH * V(TAIL, 0, 0), BRUSH * V(BLOCK - 0.1, 0, 0) },
+			wide = if few then 0.1 else { 0.095, 0.075, 0.072, 0.075, 0.085 },
+			out = BRUSH.ZVector,
+			sides = if few then 5 else 9,
+			rings = if few then 3 else 8,
+			ends = { 1, 0 },
+			colour = wood,
+		})
+		Cut.split(handle, function(x, y, z)
+			local u = (HOME * V(x, y, z)).X
+			return max(TAIL + 0.24 - u, 0.13 - abs(u - (BLOCK - 0.24)))
+		end, brass)
+		if not few then
+			Cut.split(handle, function(x, y, z)
+				local u = (HOME * V(x, y, z)).X
+				return 0.013 - min(abs(u - TAIL - 0.24), abs(u - BLOCK + 0.37), abs(u - BLOCK + 0.24))
+			end, w.ink)
+		end
+		put(handle, "handle", stick, {
+			drawn = function(x: number, y: number, z: number): number
+				return lower(x, y, z) - 0.02
+			end,
+		})
+		local rows = {
+			{ -0.7, 0.09, 0.09, 0.09, 0, 0, 4 },
+			{ -0.66, 0.145, 0.145, 0.145, 0, 0, 4 },
+			{ 0.66, 0.145, 0.145, 0.145, 0, 0, 4 },
+			{ 0.7, 0.09, 0.09, 0.09, 0, 0, 4 },
+		}
+		local block = w.Loft.make(rows, { sides = if few then 6 else 12, crisp = 50, colour = c.main })
+		if not few then
+			-- One long glint, worn off at its end.
+			Cut.split(block, function(x, y, z)
+				return if z < 0.08 then -0.3 else min(0.016 - abs(x + 0.05), 0.42 - abs(y + 0.12))
+			end, mix(c.main, 0xFFFFFF, 0.45))
+		end
+		put(w.Shape.new():Add(block, BRUSH * CFrame.new(BLOCK, 0, 0)), "block", stick, {
+			drawn = function(x: number, y: number, z: number): number
+				return max((HOME * V(x, y, z)).X - BLOCK - 0.05, lower(x, y, z) - 0.56)
+			end,
+		})
+		local function bends(x: number, y: number, z: number, to: { number }): number
+			local u = clamp(((HOME * V(x, y, z)).X - HAIR) / (END - HAIR), 0, 1)
+			to[1], to[2], to[3], to[4] = chains[-1].bones[1], 1 - u, hair, u
+			return 2
+		end
+		local bristle = mix(c.second, 0xFFFFFF, 0.25)
+		local tufts = if few then 3 else 8
+		for n = 1, tufts do
+			local v = (n - 0.5) / tufts * 2 - 1
+			local long = END + 0.05 * sin(n * 2.4) - 0.08 * v * v
+			local broad = 0.62 / tufts
+			local tuft = Sweep.make({
+				path = { BRUSH * V(HAIR - 0.02, 0.6 * v, 0), BRUSH * V(long, 0.72 * v, 0) },
+				wide = { broad * 0.92, broad * 1.05, broad * 1.24 },
+				deep = { 0.1, 0.12, 0.155 },
+				out = BRUSH.ZVector,
+				square = 4,
+				sides = if few then 5 else 8,
+				rings = if few then 1 else 3,
+				ends = { 0, if few then 0 else 0.35 },
+				colour = bristle,
+			})
+			-- Wet at the tips, a hair drawn here and there.
+			Cut.split(tuft, function(x, y, z)
+				return (HOME * V(x, y, z)).X - long + 0.15 + 0.02 * sin(n * 1.9)
+			end, mix(c.glow, c.main, 0.3))
+			if not few then
+				Cut.split(tuft, function(x, y, z)
+					local p = HOME * V(x, y, z)
+					local across = p.Y / (1 + 0.2 * clamp((p.X - HAIR) / (END - HAIR), 0, 1)) - 0.6 * v
+					return min(0.005 - abs(abs(across) - 0.026), p.X - HAIR - 0.1)
+				end, Lay.tone(Lay.tone(bristle)))
+			end
+			put(tuft, "tuft", bends, {
+				line = if few then 0.016 else 0.026,
+				drawn = function(x: number, y: number, z: number): number
+					local p = HOME * V(x, y, z)
+					return max(HAIR + 0.07 - p.X, p.Y - 0.72 * v - broad * 0.45)
+				end,
+			})
+		end
+		if not few then
+			local lumps = {}
+			for n, one in
+				{
+					{ 1.9, -0.42, 0.14, 0.17 },
+					{ 2.02, -0.19, 0.15, 0.135 },
+					{ 1.92, 0.02, 0.15, 0.1 },
+					{ 2.13, -0.5, 0.12, 0.125 },
+					{ 2.2, -0.31, 0.15, 0.1 },
+					{ 2.06, 0.47, 0.14, 0.13 },
+					{ 1.93, 0.6, 0.12, 0.095 },
+				}
+			do
+				lumps[n] =
+					{ at = BRUSH * V(one[1], one[2], one[3]), r = { one[4], one[4] * 0.9, one[4] * 0.8 } }
+			end
+			put(Egg.make(w, lumps, { colour = foam, sides = 8, rings = 5 }), "foam", stick, {
+				line = 0.024,
+				drawn = function(x: number, y: number, z: number): number
+					local best = -0.3
+					for _, one in lumps do
+						local away = V(x, y, z) - one.at
+						if away.Magnitude < one.r[1] * 1.06 then
+							best = max(best, -away.Y - 0.35 * one.r[1])
+						end
+					end
+					return best
+				end,
+			})
+		end
 
 		-- Brass where the two parts of a rail meet, and a rivet on it.
 		if not few then
@@ -570,7 +688,7 @@ return {
 			}),
 			"peg",
 			w.Bind.bone(bones[7]),
-			{ pair = false, line = 0.026, drawn = false }
+			{ line = 0.026, drawn = false }
 		)
 		-- Two drops that have had enough.
 		local drops = {}
@@ -585,77 +703,13 @@ return {
 			"drop",
 			w.Bind.bone(bones[8]),
 			{
-				pair = false,
 				line = false,
 				drawn = false,
 			}
 		)
 
-		-- ── On her left the bubble wand, on a loop of twine: a ring with two ears, a skin of soap in it ──
-		local at = WAND * V(-1, 1, 1)
-		local swing = w.Bind.bone(chains[-1].bones[7])
-		local ring = at + V(0.02, -0.31, 0)
-		local round = {}
-		for k = 0, 17 do
-			local a = k / 18 * 2 * math.pi
-			local ear = max(0, 1 - abs(math.deg(a) - 50) / 19, 1 - abs(math.deg(a) - 130) / 19)
-			round[k + 1] = ring + V(cos(a), sin(a), 0) * (0.165 + 0.085 * ear)
-		end
-		put(
-			w.Shape.tube(round, 0.03, { closed = true, smooth = 1, sides = 5, colour = red }),
-			"wand",
-			swing,
-			{
-				pair = false,
-				line = 0.026,
-				drawn = false,
-			}
-		)
-		put(
-			Sweep.make({
-				path = { ring + V(0, -0.17, 0), ring + V(0, -0.26, 0), ring + V(0, -0.52, 0) },
-				wide = { 0.03, 0.03, 0.044 },
-				sides = 6,
-				rings = 3,
-				ends = { 0, 0 },
-				colour = function(t)
-					return if t > 0.3 then canvas else red
-				end,
-			}),
-			"stem",
-			swing,
-			{ pair = false, line = 0.026, drawn = false }
-		)
-		put(
-			Sweep.make({
-				path = { at + V(0.0, 0.03, 0), at + V(0.015, -0.06, 0), at + V(0.02, -0.17, 0) },
-				wide = 0.013,
-				sides = 4,
-				rings = 2,
-				ends = { 0, 0 },
-				colour = twine,
-			}),
-			"twine",
-			swing,
-			{ pair = false, line = 0.016, drawn = false }
-		)
-		local soap = Egg.make(w, { { at = ring, r = { 0.155, 0.155, 0.012 } } }, {
-			colour = mix(mix(c.glow, 0x9FE6FF, 0.5), 0xFFC9F4, 0.4),
-			sides = 10,
-			rings = 3,
-		})
-		w:Put(soap, {
-			name = "soap",
-			bind = swing,
-			finish = "clear",
-			line = false,
-			sheet = false,
-			thin = false,
-			far = false,
-		})
-
-		-- ── Three bubbles: they leave the wand, drift up beside her, and are gone ──
-		local START = V(-1.65, 2.85, 1.0)
+		-- ── Three bubbles: they leave the foam, drift up beside her, and are gone ──
+		local START = V(-1.6, 3.45, 1.3)
 		local SIZES = { 0.15, 0.085, 0.115 }
 		local chain = w:Chain({
 			name = "bubbles",

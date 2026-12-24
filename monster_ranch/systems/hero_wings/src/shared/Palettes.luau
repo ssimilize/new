@@ -595,4 +595,21 @@ return {
 			brow = 0xC2418E,
 		},
 	},
+	nearlydone = {
+		colours = {
+			skin = 0x7E4C34,
+			hair = 0xA8602F,
+			tip = 0xFF5F52,
+			main = 0x2B50D6,
+			second = 0xFFBE1A,
+			accent = 0xFF5F52,
+			metal = 0xC2CDD8,
+			glow = 0xFBEFD6,
+		},
+		face = {
+			eye = 0x1FA37A,
+			eye2 = 0xD8FF9A,
+			brow = 0x6E3B1C,
+		},
+	},
 }

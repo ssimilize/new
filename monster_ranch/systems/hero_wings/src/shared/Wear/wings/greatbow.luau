@@ -1,6 +1,6 @@
 --!native
 --[[
-	Tied by Two Kittens: one enormous satin bow on her back, tied by two tiny kittens with ears like the points of a star. While she
+	Tied by Two Kittens: one enormous satin bow on her back, tied by two kittens with ears like the points of a star. While she
 	stands they pull in turn, and the knot gives a little towards whoever pulls. In the flight the big loops are her wings: they beat
 	from the knot, the two long ends stream behind her and the kittens hold on with their ears laid back; in a dive the loops
 	fold back along her. All places come from the shape sketch (build/tailor/ribbonvow/SKETCH.md).
@@ -25,6 +25,12 @@ local TAIL = { V(0.06, 2.26, 0.74), V(0.2, 1.8, 0.97), V(0.36, 1.28, 1.13), V(0.
 local JOINTS = { 0, 0.27, 0.52, 0.77, 1 } -- four bones along an end
 local HEAD, BODY = V(0.41, 2.63, 0.99), V(0.37, 2.36, 0.93)
 local R = 0.19
+-- The kittens are drawn as the sketch has them and then made larger round the place where they hold the knot: small, on a phone, they
+-- were two white lumps.
+local HOLD, SIZE = V(0.17, 2.62, 0.83), 1.45
+local function large(at: Vector3): Vector3
+	return HOLD + (at - HOLD) * SIZE
+end
 
 return {
 	id = "greatbow",
@@ -78,8 +84,8 @@ return {
 				bone("end" .. i .. tag, at * m, if i == 1 then 0 else #points)
 			end
 			bone("cat" .. tag, V(0.2, 2.42, 0.82) * m, 1)
-			bone("ears" .. tag, (HEAD + V(-0.02, 0.1, 0)) * m, #points)
-			bone("wag" .. tag, (BODY + V(0.06, -0.13, 0.05)) * m, #points - 1)
+			bone("ears" .. tag, large(HEAD + V(-0.02, 0.1, 0)) * m, #points)
+			bone("wag" .. tag, large(BODY + V(0.06, -0.13, 0.05)) * m, #points - 1)
 		end
 		table.insert(points, V(0, 4, 0.8))
 		local names = {}
@@ -110,7 +116,7 @@ return {
 					local lay = Move.spring(own, "lay", flat * (50 - 38 * dive), 8, 0.55, dt)
 					local nod = Move.spring(own, "nod", math.clamp(-s.jolt.Y * 0.05, -7, 9), 13, 0.25, dt)
 					local lean = Move.spring(own, "lean", math.clamp(s.turn * 0.05, -10, 10), 7, 0.45, dt)
-					return CFrame.new(0, 0, 0.1 * flat) * Move.turn(lay + nod, 2.5 * pull, lean - 3.5 * pull)
+					return CFrame.new(0, 0, 0.1 * flat) * Move.turn(lay + nod, 4 * pull, lean - 6 * pull)
 				elseif what == "loop" then
 					local hop = Move.spring(own, i, math.clamp(s.jolt.Y * 0.08, -13, 16), 12, 0.25, dt)
 					local fold = Move.spring(own, i + 100, 82 * dive - 5 * s.open * still, 8, 0.6, dt)
@@ -156,12 +162,12 @@ return {
 						aside + k * (if n == 1 then 9 * flat - 5 * dive else -2 * flat)
 					)
 				elseif what == "cat" then
-					-- It leans back by twelve degrees when it is its turn; holds tight in the flight; bounces when she lands.
+					-- It leans far back when it is its turn; holds tight in the flight; bounces when she lands.
 					local mine = math.max(0, pull * k)
-					local lean = Move.spring(own, i, 13 * mine - 5 * flat, 10, 0.4, dt)
+					local lean = Move.spring(own, i, 21 * mine - 5 * flat, 10, 0.4, dt)
 					local hop =
 						Move.spring(own, i + 100, math.clamp(-s.jolt.Y * 0.004, -0.02, 0.12), 14, 0.22, dt)
-					return CFrame.new(0.02 * k * mine, hop, 0) * Move.turn(-4 * mine, 0, -k * lean)
+					return CFrame.new(0.05 * k * mine, hop, 0) * Move.turn(-5 * mine, 0, -k * lean)
 				elseif what == "ears" then
 					local twitch = math.max(0, math.sin(t * 0.9 + k * 1.4) - 0.96) * 25 * math.sin(t * 40)
 					local back = Move.spring(own, i, math.clamp(s.speed * 0.8, 0, 32) * flat, 12, 0.4, dt)
@@ -186,7 +192,7 @@ return {
 		end
 
 		-- ── The loops ──
-		local small = Bow.loop(w, {
+		local lower = Bow.loop(w, {
 			path = SMALL,
 			wide = { 0.07, 0.17, 0.27, 0.32, 0.33, 0.27 },
 			deep = { 0.06, 0.09, 0.11, 0.11, 0.1, 0.08 },
@@ -197,7 +203,7 @@ return {
 			sides = if few then 7 else 13,
 			rings = if few then 4 else 8,
 		})
-		w:Put(small, {
+		w:Put(lower, {
 			name = "small",
 			finish = "satin",
 			pair = true,
@@ -291,6 +297,25 @@ return {
 		-- ── A kitten, her right one; the other is its mirror image ──
 		local fur, blush = c.second, mix(c.accent, c.main, 0.18)
 		local place = CFrame.new(HEAD) * CFrame.Angles(math.rad(-6), 0, math.rad(13))
+		local function small(x: number, y: number, z: number): (number, number, number)
+			return HOLD.X + (x - HOLD.X) / SIZE, HOLD.Y + (y - HOLD.Y) / SIZE, HOLD.Z + (z - HOLD.Z) / SIZE
+		end
+		-- The shape larger, and what is painted on it: a rule is asked where the point was before.
+		local function grown(shape: any): any
+			local new = Puff.at(shape, CFrame.identity)
+			for n = 1, #new.x do
+				local p = large(V(new.x[n], new.y[n], new.z[n]))
+				new.x[n], new.y[n], new.z[n] = p.X, p.Y, p.Z
+			end
+			for _, rule in new.rules or {} do
+				local field = rule.field
+				rule.field = function(x: number, y: number, z: number, ...: any): number
+					local a, b, d = small(x, y, z)
+					return field(a, b, d, ...) * SIZE
+				end
+			end
+			return new:Touch()
+		end
 		local function cat(shape: any, name: string, bind: string, more: any?)
 			local o: any = {
 				name = name,
@@ -301,17 +326,17 @@ return {
 				thin = if few then false else nil,
 				tones = {
 					tint = Lay.tone,
-					drawn = function(x: number, y: number): number
-						return if y > HEAD.Y - 0.18
-							then HEAD.Y - 0.115 - y - 0.12 * (math.abs(x) - 0.4)
-							else 2.27 - y
+					drawn = function(x: number, y: number, z: number): number
+						x, y = small(math.abs(x), y, z)
+						return (if y > HEAD.Y - 0.18 then HEAD.Y - 0.115 - y - 0.12 * (x - 0.4) else 2.27 - y)
+							* SIZE
 					end,
 				},
 			}
 			for key, value in more or {} do
 				o[key] = value
 			end
-			w:Put(shape, o)
+			w:Put(grown(shape), o)
 		end
 		if not few then
 			local belly = w.Loft.make({

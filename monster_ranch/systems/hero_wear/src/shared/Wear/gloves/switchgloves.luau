@@ -63,9 +63,9 @@ return {
 				* CFrame.new(0.163, -1.34, 0.0)
 				* CFrame.Angles(0, 0, rad(-90 + 7))
 			local plate = Loft.make({
-				{ -0.05, 0.095, 0.115, 0.115, 0, 0, 3.6 },
-				{ 0.022, 0.095, 0.115, 0.115, 0, 0, 3.6 },
-				{ 0.042, 0.075, 0.095, 0.095, 0, 0, 3.6 },
+				{ -0.05, 0.125, 0.15, 0.15, 0, 0, 3.6 },
+				{ 0.022, 0.125, 0.15, 0.15, 0, 0, 3.6 },
+				{ 0.042, 0.105, 0.13, 0.13, 0, 0, 3.6 },
 			}, { sides = 12, bottom = false, crisp = 60, colour = p.cream })
 			w:Put(Puff.at(plate, AT), {
 				name = "plate",
@@ -80,7 +80,7 @@ return {
 				w:Put(
 					Stud.make(
 						w,
-						{ { at = AT * V(x, 0.04, z), out = AT.YVector, r = 0.034, high = 0.026 } },
+						{ { at = AT * V(x, 0.04, z), out = AT.YVector, r = 0.05, high = 0.034 } },
 						{ colour = colour, sides = 6 }
 					),
 					{
@@ -94,20 +94,20 @@ return {
 					}
 				)
 			end
-			button(-0.032, -0.048, p.gold, "gold")
-			button(-0.032, 0.048, p.mint, "glow")
+			button(-0.044, -0.064, p.gold, "gold")
+			button(-0.044, 0.064, p.mint, "glow")
 			-- The lever: a thin rod with a dark foot, a gold knob on it.
 			local lever = w.Shape.new()
 			lever:Add(
 				Loft.make(
-					{ { 0.035, 0.03 }, { 0.05, 0.022 }, { 0.052, 0.011 }, { 0.1, 0.011 } },
+					{ { 0.035, 0.04 }, { 0.052, 0.03 }, { 0.055, 0.017 }, { 0.125, 0.017 } },
 					{ sides = 6, bottom = false, colour = p.slate }
 				),
 				CFrame.new(0.04, 0, 0) * CFrame.Angles(rad(16), 0, 0)
 			)
 			lever:Add(
-				w.Shape.ball(0.024, 1):Paint(p.gold),
-				CFrame.new(0.04, 0, 0) * CFrame.Angles(rad(16), 0, 0) * CFrame.new(0, 0.115, 0)
+				w.Shape.ball(0.036, 1):Paint(p.gold),
+				CFrame.new(0.04, 0, 0) * CFrame.Angles(rad(16), 0, 0) * CFrame.new(0, 0.145, 0)
 			)
 			lever:Touch()
 			w:Put(Puff.at(lever, AT), {
