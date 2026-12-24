@@ -82,6 +82,9 @@ function Real:Follow(task: string): boolean
 	if hint.size and self.Big:Size(self.Mount:Lead(self.p)) ~= hint.size then
 		self:Size(hint.size)
 	end
+	if hint.what then
+		self.h:Invoke(self.p, "Tasks.Act", { task = task, what = hint.what, n = hint.n })
+	end
 	return false
 end
 
