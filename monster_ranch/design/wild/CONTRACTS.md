@@ -390,6 +390,15 @@ Bodies   p_<task>_<n>_<which time>: a thing of a task (letter `p`)
 ```
 Cheat: nobody can say "done": the server sees sizes, places and powers itself. Paid once a game day for each place. Budget 1 MB, 500 instances.
 
+### dew: the first go of every kind each morning counts twice
+Depends on nothing: anybody may name it in `OptionalDependencies`, on both sides. How to use it: `systems/dew/README.md`.
+```
+P  day, kinds = { [kind] = true }          a day begins at 05:00 UTC (`Calendar.day`); the drops wait all day
+Server   Take(player, kind) -> 1 | 2: times the stars, only where stars are paid       Fresh(player, kind) -> boolean
+Client   Drops(thing | place | fn, kind, wide?) -> stop: nine drops in the grass around it until the save says it is done       Fresh(kind)
+```
+Words: every kind of `tasks` by its id (done); asked for: ring, hill, chain, bath, work, nest, leap, folk. Only servers can take. Budget 0.2 MB, 60 instances.
+
 ### folk: people with teams, and what friends do for each other
 Depends on ring, big, friends, land, mount, bag, story, home. Muchlings with sacks, champions, cups 3 and 8, swaps and gifts.
 ```

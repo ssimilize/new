@@ -29,19 +29,13 @@ return {
 			return if y > 5.4 then 0.16 - math.min(math.abs(r - 1), math.abs(r - 2)) else -1
 		end, 0xC98A4E)
 		-- the scarf: over the edge, tied behind, one end hanging down
-		stump:Add(
-			Shape.tube(
-				{
-					{ -3.9, 4.4, 0.4 },
-					{ -2.8, 3.9, 2.9 },
-					{ 0, 3.7, 4.05 },
-					{ 2.8, 3.9, 2.9 },
-					{ 3.9, 4.4, 0.4 },
-				},
-				0.95,
-				{ sides = 6, smooth = 2, colour = 0xFF6B9A }
-			)
-		)
+		stump:Add(Shape.tube({
+			{ -3.9, 4.4, 0.4 },
+			{ -2.8, 3.9, 2.9 },
+			{ 0, 3.7, 4.05 },
+			{ 2.8, 3.9, 2.9 },
+			{ 3.9, 4.4, 0.4 },
+		}, 0.95, { sides = 6, smooth = 2, colour = 0xFF6B9A }))
 		stump:Add(
 			Shape.tube(
 				{ { 3.7, 4.5, 0.4 }, { 4.7, 3.7, 0.2 }, { 5.3, 1.9, 0.9 } },

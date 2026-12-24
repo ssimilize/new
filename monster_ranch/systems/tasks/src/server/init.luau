@@ -2,7 +2,8 @@
 	Tasks, server: the shelf of everything one can do for half a minute to a quarter of an hour. It knows the places, whose turn it is,
 	what is solved and what that pays; how each kind is played is in Kinds/<module>.
 
-	Save      done = { [task] = game day }        paid once a game day (24 minutes); playing it for fun is always open
+	Save      done = { [task] = game day }        paid once a game day (24 minutes), the first of its kind each real day twice (system
+	                                            dew); playing it for fun is always open
 	          boo = { day, n }                    wild ones startled for stars today (Boo)
 	Session   now = false | { task, kind, at, ... }      what I am in the middle of; a kind adds its own words (a race: gate)
 	Global    open = { [task] = { kind, land, x, z, seed, till = false | unix, now } }
@@ -46,7 +47,7 @@ local Boo = require(script.Boo)
 local Tasks = {
 	Name = "Tasks",
 	Dependencies = { "Big", "Mount", "Land", "Bag", "Story", "Friends" },
-	OptionalDependencies = { "Wild" },
+	OptionalDependencies = { "Wild", "Dew" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -264,10 +265,13 @@ function Tasks:Finish(player: any, task: string): boolean
 	end
 	local done, day = ctx:Section(player).done, Rules.day(ctx:Exact())
 	local pays, new = done[task] ~= day, done[task] == nil
+	local stars = 0
 	if pays then
 		done[task] = day
 		ctx:Dirty(player, "done", task)
-		Bag:Add(player, "star", "all", kind.stars, place.kind)
+		local Dew = ctx:GetSystem("Dew")
+		stars = kind.stars * (if Dew then Dew:Take(player, place.kind) else 1) -- the first of its kind this morning
+		Bag:Add(player, "star", "all", stars, place.kind)
 		if kind.stuff then
 			Bag:Add(player, "stuff", Lands.ById[place.land].stuff, kind.stuff, place.kind)
 		end
@@ -278,7 +282,7 @@ function Tasks:Finish(player: any, task: string): boolean
 	if kind.memory then
 		shelf.Friends:Remember(player, kind.memory)
 	end
-	ctx.Net:Fire(player, "Solved", { task = task, kind = place.kind, stars = if pays then kind.stars else 0 })
+	ctx.Net:Fire(player, "Solved", { task = task, kind = place.kind, stars = stars })
 	ctx.Bus:Publish("Done", player, {
 		task = task,
 		kind = place.kind,

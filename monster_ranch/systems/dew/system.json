@@ -1,0 +1,24 @@
+{
+	"id": "dew",
+	"name": "Dew",
+	"purpose": "Whatever one has not done yet today glitters: the first go of every kind counts twice in stars.",
+	"lane": "games",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": [],
+	"api": [
+		"Server Dew:Take(player, kind) -> 1 | 2",
+		"Server and client Dew:Fresh(player?, kind) -> boolean",
+		"Client Dew:Drops(thing, kind, wide?) -> stop"
+	],
+	"events": [],
+	"extension_points": [
+		"whoever pays for something a player does calls Take with a word of his own; no list anywhere"
+	],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 0.2,
+		"instances": 60,
+		"note": "client: the three nearest things with nine drops each"
+	}
+}

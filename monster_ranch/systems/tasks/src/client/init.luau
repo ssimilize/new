@@ -22,16 +22,22 @@ local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Boo = require(script.Boo)
 local Dress = require(script.Dress)
 local Tug = require(script.Tug)
+local Wet = require(script.Wet)
 
 local SEE, GONE = 420, 500 -- studs at which something is built, and taken away again
 
-local Tasks = { Name = "Tasks", Dependencies = { "Big", "Mount", "Land", "Hud", "Friends" } }
+local Tasks = {
+	Name = "Tasks",
+	Dependencies = { "Big", "Mount", "Land", "Hud", "Friends" },
+	OptionalDependencies = { "Dew" },
+}
 
 local ctx: any
 local shelf: any = {}
 local kinds: { [string]: any } = {}
 local places: { [string]: any } = {}
 local views: { [string]: any } = {}
+local wet: { [string]: () -> () } = {} -- [task] = takes its dew away
 local offers: { [string]: any } = {} -- [task] = { icon, stop }
 
 function Tasks:Now(): any
@@ -80,6 +86,10 @@ local function drop(task: string)
 		offers[task].stop()
 		offers[task] = nil
 	end
+	if wet[task] then
+		wet[task]()
+		wet[task] = nil
+	end
 	views[task]:Destroy()
 	views[task] = nil
 end
@@ -94,6 +104,7 @@ local function look()
 			drop(task)
 		elseif not view and far < SEE and place and kinds[place.kind] then
 			views[task] = kinds[place.kind].new(Dress.of(shelf, place.land), place, state)
+			wet[task] = Wet.hang(shelf, place, views[task], state) :: any
 		end
 	end
 end
