@@ -52,7 +52,8 @@ Specs: `lune run labs/dreams/quick night/waves night/light night/yard night/acts
   painted_sunflowers spring_bee spring_cherry · hug: clay_copy plush_roo foil_robot fluff_sheep lantern_stove spring_mole
 - What is a kitten by nature costs one light to be awake; what one shrinks on purpose is free (`HOME.md` 4). A sleeping house may be slid down
   into a free kitten.
-- Anybody may shrink anybody's thing: the light flies to whose it is. A guest who leaves takes what is hers, never more than she brought.
+- The owner and whoever may build there (`Home:May`) may shrink anybody's thing: the light flies to whose it is. A stranger moves only her own
+  light (`Light:Strange`), and what she lets go of is as she found it. A guest who leaves takes what is hers, never more than she brought.
 - All light of a machine that laughs goes into one hand (`book:Tip(user)`): the server says whose.
 - `Yard.new` takes about 20 ms on this PC for six gates and forty things: not in one frame on a phone or a full server. Split it when it is wired.
 
@@ -74,7 +75,8 @@ Specs: `lune run labs/dreams/quick night/waves night/light night/yard night/acts
 
 - **The picture rises while she stands still** and is hers again when she walks or looks around: back and up the more the larger the largest
   thing is, so that gong and piano stay in it on a phone.
-- A guest is whoever rides in: no invitation, no question. She takes her light home when she goes.
+- A guest is whoever rides in through a gate that is open for her: `Home:Open` is asked at every step and at every touch. When it says no she is out
+  in the same moment; walked out through an open gate (80 studs, `Config.PUT` 72) she can touch nothing and is out after 3 s. Her light goes with her.
 - A thing that is a kitten by nature sleeps without a light, so the first size a pull gives it is 0; everything else gets 1.
 - The small bell plays three waves of the last won night and pays half.
 

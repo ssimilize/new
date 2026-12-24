@@ -16,10 +16,12 @@
 	  book:Burst(who, user) -> lights       he laughs: all of it into a hand                    book:Cart(who) he is home with it
 	  book:Tip(user) -> lights              the machine laughs: the cart into a hand            book:Take(id) -> lights   the machine's own grip
 	  book:Join(user, lights)   book:Leave(user, brought, heir) -> lights she takes with her
+	  book:Strange(user, on)                she is a stranger: her fingers move her own light and nobody else's
 	  book:Sum() == book.total, always   book:Home() = all that is neither in a sack nor in the cart
 
 	What it costs to be awake: 0, 1, 3, 8. A thing that is a kitten by nature costs one light too; what one shrinks on purpose is free.
-	Whose light it is, only she pulls it out for herself; anybody may shrink it, then it flies to her.
+	Whose light it is, only she pulls it out for herself; anybody may shrink it, then it flies to her. Not a stranger (why = "theirs"):
+	she lights what sleeps and has no light yet, and what she lets go of is as it was before her.
 ]]
 
 local Big = require(game:GetService("ReplicatedStorage").Content.Big)
@@ -40,7 +42,8 @@ end
 local price = Light.price
 
 function Light.new(options: any): any
-	local self: any = setmetatable({ things = {}, hands = {}, sacks = {}, cart = 0, air = {} }, Light)
+	local self: any =
+		setmetatable({ things = {}, hands = {}, sacks = {}, cart = 0, air = {}, strange = {} }, Light)
 	for user, lights in options.hands do
 		self.hands[user] = lights
 	end
@@ -100,8 +103,16 @@ local function settle(self: any, thing: any, want: number)
 	end
 end
 
+function Light:Strange(user: any, on: boolean)
+	self.strange[user] = if on then true else nil
+end
+
 function Light:Shrink(by: any, id: any): boolean
 	local thing = self.things[id]
+	local strange = self.strange[by]
+	if strange and thing and thing.by ~= by then
+		return false
+	end
 	if not thing or thing.coming > 0 or thing.lights == 0 and (thing.size == 0 or not self.hands[by]) then
 		return false
 	end
@@ -110,7 +121,11 @@ function Light:Shrink(by: any, id: any): boolean
 		thing.lights = 0
 	end
 	thing.by = nil
-	thing.size, thing.awake = 0, thing.natural > 0
+	if strange then
+		thing.size, thing.awake = thing.natural, false
+	else
+		thing.size, thing.awake = 0, thing.natural > 0
+	end
 	return true
 end
 
@@ -119,6 +134,13 @@ function Light:Draw(by: any, from: any, to: any, size: number, now: number): (an
 	local giver, taker = self.things[from], self.things[to]
 	if hands[by] == nil or from == to or from ~= "me" and not giver or to ~= "me" and not taker then
 		return nil, "thing"
+	end
+	if self.strange[by] then
+		for _, thing in { giver or false, taker or false } do
+			if thing and thing.by ~= by and (thing.by ~= nil or thing.awake) then
+				return nil, "theirs"
+			end
+		end
 	end
 	if to == "me" then
 		local lights, whose = giver.lights, giver.by
@@ -226,7 +248,7 @@ function Light:Leave(user: any, brought: number, heir: any): number
 	end
 	local took = math.min(brought, self.hands[user])
 	self.hands[heir] += self.hands[user] - took
-	self.hands[user] = nil
+	self.hands[user], self.strange[user] = nil, nil
 	self.total -= took
 	return took
 end

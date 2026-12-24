@@ -121,6 +121,23 @@ local function into(player: any, user: number | false)
 	end
 end
 
+-- May she be here at all? The gate of the home says so, every time anew. It may have to ask Roblox whether the two are friends: until it
+-- knows, she may not, and nobody waits for it here.
+local function open(at: any, player: any): boolean
+	if player == at.owner then
+		return true
+	elseif at.asking[player] then
+		return false
+	end
+	local yes = false
+	at.asking[player] = true
+	ctx.Services.Spawn(function()
+		yes = Home:Open(player, at.owner) == true
+		at.asking[player] = nil
+	end)
+	return yes
+end
+
 local function join(at: any, player: any)
 	local owner = player == at.owner
 	at.riders[player] = { brought = if owner then 0 else Rules.GUEST, off = 0, moved = false }
@@ -144,7 +161,12 @@ local function riders(at: any, dt: number)
 	local count = 0
 	for player, rider in at.riders do
 		local x, z = inside(at, player)
-		if not x or not z or x * x + z * z > Config.OUT ^ 2 then
+		if not open(at, player) then
+			leave(at, player) -- the gate has closed for her: at once
+			continue
+		end
+		local far = if player == at.owner then Config.OUT else Config.PUT
+		if not x or not z or x * x + z * z > far ^ 2 then
 			rider.off += dt
 			-- Her own ranch she may look at from outside; a night without its owner is still a night.
 			if rider.off > Config.GONE and player ~= at.owner then
@@ -170,7 +192,7 @@ local function riders(at: any, dt: number)
 		end
 		if not at.riders[player] and ctx:IsReady(player) and not ctx:Session(player).night then
 			local x, z = inside(at, player)
-			if x and z and x * x + z * z < Config.IN ^ 2 then
+			if x and z and x * x + z * z < Config.IN ^ 2 and open(at, player) then
 				join(at, player)
 				count += 1
 			end
@@ -403,6 +425,7 @@ local function begin(player: any, site: any, night: number, short: boolean): any
 		frame = HomeRules.frame(site),
 		short = short,
 		riders = {},
+		asking = {},
 		knows = {},
 		told = {},
 		paid = {},
@@ -688,9 +711,20 @@ end
 
 local function mine(player: any, user: number): any
 	local at = live[user]
+	if at and at.riders[player] and not open(at, player) then
+		leave(at, player)
+	end
 	if not at or not at.play or not at.riders[player] then
 		ctx:Fail("You are not in this night.")
 	end
+	if player ~= at.owner then
+		local x, z = inside(at, player)
+		if not x or not z or x * x + z * z > Config.PUT ^ 2 then
+			ctx:Fail("You are not in this night.")
+		end
+	end
+	-- Whoever may build here may move the light of others as well. A stranger helps with her own.
+	at.book:Strange(player.UserId, not Home:May(player, at.owner))
 	return at
 end
 

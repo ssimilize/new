@@ -142,6 +142,28 @@ return function(t)
 			end
 		)
 
+		it("lets a stranger move her own light and nobody else's", function()
+			local one = book()
+			one:Join("mira", 6)
+			one:Strange("mira", true)
+			one:Draw("me", "me", "bed", 2, 0)
+			one:Land(5)
+			expect(one:Shrink("mira", "bed")).toBe(false)
+			for _, way in { { "bed", "me", 0 }, { "bed", "slide", 1 }, { "me", "bed", 1 } } do
+				local flight, why = one:Draw("mira", way[1], way[2], way[3], 5)
+				expect(flight).toBe(nil)
+				expect(why).toBe("theirs")
+			end
+			expect(one.things.bed.size).toBe(2)
+			local was = table.clone(one.things.slide)
+			expect(one:Draw("mira", "me", "slide", 2, 6) ~= nil).toBe(true)
+			one:Land(9)
+			expect(one:Shrink("mira", "slide")).toBe(true)
+			expect(one.things.slide).toEqual(was) -- as she found it
+			expect(one:Leave("mira", 6, "me")).toBe(6)
+			expect(one:Sum()).toBe(12)
+		end)
+
 		it("lets a guest shrink my thing but not take my light, and take her own lantern home", function()
 			local one = book()
 			one:Join("mira", 6)

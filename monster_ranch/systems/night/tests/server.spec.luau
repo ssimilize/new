@@ -209,6 +209,77 @@ return function(t)
 			expect(list[1].size).toBe(0)
 		end)
 
+		it("a stranger rides up to the gate and can do nothing", function()
+			local w = boot()
+			local p, q = w.join(), w.join()
+			local Home = w.h:System("Home")
+			local OUTSIDE = "You are not in this night."
+			local mine = { user = p.UserId, id = "l1" }
+			local function gate(who)
+				w.h:Advance(2)
+				w.h:Call(p, "Home.Gate", { who = who })
+			end
+			local function tries()
+				w.h:Advance(2)
+				expect(w.h:Reject(q, "Night.Shrink", mine)).toBe(OUTSIDE)
+				expect(w.h:Reject(q, "Night.Bump", { user = p.UserId, who = 1 })).toBe(OUTSIDE)
+				expect(w.h:Reject(q, "Night.Draw", { user = p.UserId, from = "l1", to = "me", size = 0 })).toBe(
+					OUTSIDE
+				)
+			end
+			gate("none")
+			w.stand(q, p, 0, 50)
+			w.ring(p)
+			w.h:Advance(3)
+			expect(w.h:Session(q, "Night").night).toBe(false)
+			tries()
+			-- For friends only, and she is none.
+			gate("friends")
+			w.h:Advance(1)
+			expect(w.h:Session(q, "Night").night).toBe(false)
+			tries()
+			-- Open: she is in, helps with her own light, and what is the owner's she leaves alone.
+			gate("all")
+			w.h:Advance(1)
+			expect(w.h:Session(q, "Night").night).toBe(p.UserId)
+			w.till(30, function()
+				return w.row(p).phase == "on"
+			end)
+			local id
+			for one, thing in w.h:Call(p, "Night.Look", { user = p.UserId }).things do
+				id = if thing.lights + thing.coming == 0 and thing.cap > 0 then one else id
+			end
+			expect(w.h:Call(p, "Night.Draw", { user = p.UserId, from = "me", to = id, size = 1 }).ok).toBe(
+				true
+			)
+			w.h:Advance(2)
+			expect(w.h:Call(q, "Night.Shrink", { user = p.UserId, id = id }).ok).toBe(false)
+			expect(w.h:Call(q, "Night.Draw", { user = p.UserId, from = id, to = "me", size = 0 }).why).toBe(
+				"theirs"
+			)
+			-- Whoever may build here may do that too.
+			w.h:Section(p, "Home").invited["u" .. q.UserId] = true
+			w.h:Advance(2)
+			expect(w.h:Call(q, "Night.Shrink", { user = p.UserId, id = id }).ok).toBe(true)
+			w.h:Section(p, "Home").invited["u" .. q.UserId] = nil
+			-- The gate closes while she stands inside: out in the same moment, and her light with her.
+			gate("none")
+			expect(w.h:Reject(q, "Night.Shrink", mine)).toBe(OUTSIDE)
+			expect(w.h:Session(q, "Night").night).toBe(false)
+			expect(w.h:Call(p, "Night.Look", { user = p.UserId }).hands["u" .. q.UserId]).toBe(nil)
+			tries()
+			-- Walked out through an open gate, 80 studs away: she can do nothing there either.
+			w.stand(q, p, 0, 10)
+			gate("all")
+			w.h:Advance(1)
+			expect(w.h:Session(q, "Night").night).toBe(p.UserId)
+			w.h:Call(p, "Home.Out", { user = q.UserId })
+			tries()
+			w.h:Advance(Config.GONE + 1)
+			expect(w.h:Session(q, "Night").night).toBe(false)
+			expect(Home:Open(q, p)).toBe(true)
+		end)
+
 		it("leaves the ranch as it was: nothing of it is saved, and it ends with its owner", function()
 			local w = boot()
 			local p, q = w.join(), w.join()

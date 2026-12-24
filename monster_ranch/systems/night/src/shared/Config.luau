@@ -4,6 +4,7 @@ return {
 	REACH = 12, -- studs from the bell to ring it
 	IN = 64, -- so near to the middle of a ranch one is in its night
 	OUT = 84, -- and so far away one has left it; between the two one stays what one is
+	PUT = 72, -- the same for a guest: whoever is walked out stands 80 studs away, before the gate, and is out of the night as well
 	GONE = 3, -- seconds out there until the light goes with her
 	SEES = 280, -- studs: so far one hears of everything
 	BUMP = 14, -- studs to somebody one rides into
