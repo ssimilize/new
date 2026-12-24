@@ -134,6 +134,9 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 		return nil
 	end
 	local id = Ground.At(x, z)
+	if id == "plush" and not tiny and not bloom and d < 0.4 then -- a carpet with room to walk in it
+		return nil
+	end
 	local look = Palette.Of[id]
 	local h, road, edge = Ground.Fine(x, z)
 	if road > 0 or h < 1.5 or Ground.Top(x, z) or (id == "toon" and Dog.lying(x, z)) or Roof.floor(x, z) then
@@ -179,11 +182,18 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 			name = "toon/tuft_tall"
 		end
 	end
+	if id == "plush" and not blossoms then
+		d = 0.45 + 0.55 * d -- loops of one size, more or less
+	end
 	local scale = step.low + (step.high - step.low) * d * d
 	if mown then
 		scale = math.min(scale, OVER / (HIGH[string.match(name, "/(.+)$")] or TUFT))
 	end
-	return name, CFrame.new(x, Ground.Height(x, z), z) * CFrame.Angles(0, a * 6.28, 0), scale
+	-- The loops of the carpet lie in rows, which wind slowly over the hills; everything else looks where it likes.
+	local turn = if id == "plush" and not blossoms
+		then 2.4 * noise(x / 90, z / 90, 5.3) + 0.25 * (a - 0.5)
+		else a * 6.28
+	return name, CFrame.new(x, Ground.Height(x, z), z) * CFrame.Angles(0, turn, 0), scale
 end
 
 local function place(self: any, slot: any, step: any)

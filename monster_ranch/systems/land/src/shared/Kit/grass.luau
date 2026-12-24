@@ -210,20 +210,29 @@ return {
 			),
 		}
 	end,
-	-- Loops of yarn.
+	-- Loops of yarn, fat and round, three behind each other as in a row of a carpet: wide, not tall, and all look the same way.
 	["plush/tuft"] = function(make)
 		local Shape = make.Shape
 		local out = Shape.new()
-		for i, l in { { 2.2, 0 }, { 1.7, 70 }, { 1.5, 130 } } do
-			local r = l[1] * 0.36
-			local loop = Shape.tube({
-				{ -r * 0.6, -0.3, 0 },
-				{ -r, l[1] * 0.6, 0 },
-				{ 0, l[1], 0 },
-				{ r, l[1] * 0.6, 0 },
-				{ r * 0.6, -0.3, 0 },
-			}, 0.2, { sides = 3, smooth = 1, soft = 180, colour = if i == 2 then 0xFFD3E2 else 0xFF9DBE })
-			out:Add(loop:Turn(0, l[2], 0), (i - 2) * 0.5, 0, (i % 2) * 0.4)
+		for i, l in { { 1, 0, 0 }, { 0.84, 0.3, -0.85 }, { 0.7, -0.28, 0.8 } } do
+			local k = l[1]
+			local loop = Shape.tube(
+				{
+					{ -k, -0.35, 0 },
+					{ -1.05 * k, 0.55 * k, 0 },
+					{ 0, 1.3 * k, 0 },
+					{ 1.05 * k, 0.55 * k, 0 },
+					{ k, -0.35, 0 },
+				},
+				0.42 * (0.7 + 0.3 * k),
+				{
+					sides = if i == 1 then 5 else 4,
+					smooth = if i == 1 then 2 else 1,
+					soft = 180,
+					colour = if i == 2 then 0xFFD3E2 else 0xFF9DBE,
+				}
+			)
+			out:Add(loop, l[2], 0, l[3])
 		end
 		return { make.Craft.piece(out, "SmoothPlastic") }
 	end,
