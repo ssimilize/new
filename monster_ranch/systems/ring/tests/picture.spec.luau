@@ -143,122 +143,164 @@ return function(t)
 		end
 	end)
 
-	it("in every clash both faces are in the picture nearly all the time", function()
-		local c, scripts = client()
-		local Clashes, Lens = c:require(scripts.Clashes), c:require(scripts.Lens)
-		local bad = {}
-		c.world:Run(function()
-			for mine = 0, 3 do
-				for its = 0, 3 do
-					for n = 0, 3 do
-						local wins, times = n % 2 == 0, n // 2
-						local a, turnA = Places.home("me", mine, its)
-						local b, turnB = Places.home("it", mine, its)
-						local w, l = if wins then mine else its, if wins then its else mine
-						local row = Clashes.of(w, l, times)
-						local hw, hl = if wins then a else b, if wins then b else a
-						local function body(tall: number, at)
-							return {
-								at = at,
-								tall = tall,
-								body = {
-									Local = function()
-										return CF.new(0, tall * 0.7, 0)
+	it(
+		"in every clash both faces are in the picture nearly all the time, and whoever was hit is not behind the other",
+		function()
+			local c, scripts = client()
+			local Clashes, Lens = c:require(scripts.Clashes), c:require(scripts.Lens)
+			local bad = {}
+			c.world:Run(function()
+				for mine = 0, 3 do
+					for its = 0, 3 do
+						for n = 0, 3 do
+							local wins, times = n % 2 == 0, n // 2
+							local a, turnA = Places.home("me", mine, its)
+							local b, turnB = Places.home("it", mine, its)
+							local w, l = if wins then mine else its, if wins then its else mine
+							local row = Clashes.of(w, l, times)
+							local hw, hl = if wins then a else b, if wins then b else a
+							local function body(tall: number, at)
+								return {
+									at = at,
+									tall = tall,
+									body = {
+										Local = function()
+											return CF.new(0, tall * 0.7, 0)
+										end,
+									},
+									Head = function(self)
+										return self.at + V.new(0, tall * 0.8, 0)
 									end,
-								},
-								Head = function(self)
-									return self.at + V.new(0, tall * 0.8, 0)
-								end,
-								Mouth = function(self)
-									return self.at + V.new(0, tall * 0.7, 0)
-								end,
-								Mark = function()
-									return V.new(0, tall * 0.7, -tall * 0.18)
-								end,
+									Mouth = function(self)
+										return self.at + V.new(0, tall * 0.7, 0)
+									end,
+									Mark = function()
+										return V.new(0, tall * 0.7, -tall * 0.18)
+									end,
 
-								Act = nothing,
-							}
-						end
-						local case = {
-							hw = hw,
-							hl = hl,
-							m = hl:Lerp(hw, row.meet or 0.5),
-							tw = if wins then turnA else turnB,
-							tl = if wins then turnB else turnA,
-							dw = Places.studs(w),
-							dl = Places.studs(l),
-							side = if wins then 1 else -1,
-							stage = quiet,
-							gone = {},
-						} :: any
-						case.w, case.l = body(case.dw, hw), body(case.dl, hl)
-						local lens = Lens.new({
-							Stage = {
-								Camera = {
-									Take = function()
-										return { Release = nothing }
-									end,
-								},
-							},
-						})
-						lens:Go(mine, its, true)
-						local out, all = { 0, 0 }, 0
-						for step = -6, row.long / FRAME do
-							local one, two = row.pose(case, step * FRAME)
-							case.w.at, case.l.at = one.at, two.at
-							local heads = {
-								one.at + V.new(
-									0,
-									case.dw * (one.tall or 1) * (one.press or 1) * (EYES + 0.05),
-									0
-								),
-								two.at + V.new(
-									0,
-									case.dl * (two.tall or 1) * (two.press or 1) * (EYES + 0.05),
-									0
-								),
-							}
-							all += 1
-							for index, pose in { one, two } do
-								local tall = (if index == 1 then case.dw else case.dl) * (pose.tall or 1)
-								local x, y = Places.see(
-									lens.at,
-									pose.at + V.new(0, tall * EYES * (pose.press or 1), 0),
-									Places.PHONE
-								)
-								if math.abs(x) > 1 or math.abs(y) > 1 then
-									out[index] += 1
-								end
+									Act = nothing,
+								}
 							end
-							lens:Step(FRAME, if row.flies then nil else heads)
-						end
-						-- And whoever has been anywhere is at home again when it ends: there is no jump in the picture.
-						local one, two = row.pose(case, row.long)
-						local far =
-							math.max((one.at - hw).Magnitude / case.dw, (two.at - hl).Magnitude / case.dl)
-						if far > 0.06 or (one.press or 1) < 0.9 or (two.press or 1) < 0.9 then
-							table.insert(bad, string.format("%s ends %.2f from home", row.name, far))
-						end
-						-- Only the catapult throws somebody out of the picture: that is its joke.
-						if not row.flies and math.max(out[1], out[2]) / all > 0.1 then
-							table.insert(
-								bad,
-								string.format(
-									"%s: mine %d its %d, winner %d%%, loser %d%%",
-									row.name,
-									mine,
-									its,
-									out[1] / all * 100,
-									out[2] / all * 100
+							local case = {
+								hw = hw,
+								hl = hl,
+								m = hl:Lerp(hw, row.meet or 0.5),
+								tw = if wins then turnA else turnB,
+								tl = if wins then turnB else turnA,
+								dw = Places.studs(w),
+								dl = Places.studs(l),
+								side = if wins then 1 else -1,
+								stage = quiet,
+								gone = {},
+							} :: any
+							case.w, case.l = body(case.dw, hw), body(case.dl, hl)
+							local lens = Lens.new({
+								Stage = {
+									Camera = {
+										Take = function()
+											return { Release = nothing }
+										end,
+									},
+								},
+							})
+							lens:Go(mine, its, true)
+							local out, all = { 0, 0 }, 0
+							local hidden, large, looks = 0, 0, 0 -- for the half second after the hit
+							for step = -6, row.long / FRAME do
+								local one, two = row.pose(case, step * FRAME)
+								case.w.at, case.l.at = one.at, two.at
+								local heads = {
+									one.at + V.new(
+										0,
+										case.dw * (one.tall or 1) * (one.press or 1) * (EYES + 0.05),
+										0
+									),
+									two.at + V.new(
+										0,
+										case.dl * (two.tall or 1) * (two.press or 1) * (EYES + 0.05),
+										0
+									),
+								}
+								all += 1
+								for index, pose in { one, two } do
+									local tall = (if index == 1 then case.dw else case.dl) * (pose.tall or 1)
+									local x, y = Places.see(
+										lens.at,
+										pose.at + V.new(0, tall * EYES * (pose.press or 1), 0),
+										Places.PHONE
+									)
+									if math.abs(x) > 1 or math.abs(y) > 1 then
+										out[index] += 1
+									end
+								end
+								if step > 0 and step * FRAME <= 0.5 then
+									local tall, high =
+										case.dl * (two.tall or 1) * (two.press or 1), Places.PHONE
+									local x, y = Places.see(lens.at, two.at + V.new(0, tall * 0.68, 0), high)
+									local _, top =
+										Places.see(lens.at, two.at + V.new(0, tall * 0.88, 0), high)
+									local wide = case.dw * (one.tall or 1)
+									local at, foot = Places.see(lens.at, one.at, high)
+									local _, crown = Places.see(
+										lens.at,
+										one.at + V.new(0, wide * (one.press or 1), 0),
+										high
+									)
+									local r, half = (top - y) / high, (crown - foot) / high * 0.42 -- across, in shares of half the picture
+									looks += 1
+									large += (top - y) * (if (two.press or 1) < 0.5
+										then 1 / (two.press or 1)
+										else 1)
+									if one.at.Z > two.at.Z + 0.02 * case.dl then
+										local across = math.min(x + r, at + half) - math.max(x - r, at - half)
+										local down = math.min(top, crown) - math.max(y - (top - y), foot)
+										hidden += math.max(0, across) * math.max(0, down) / (4 * r * (top - y))
+									end
+								end
+								lens:Step(FRAME, if row.flies then nil else heads)
+							end
+							-- And whoever has been anywhere is at home again when it ends: there is no jump in the picture.
+							local one, two = row.pose(case, row.long)
+							local far =
+								math.max((one.at - hw).Magnitude / case.dw, (two.at - hl).Magnitude / case.dl)
+							if far > 0.06 or (one.press or 1) < 0.9 or (two.press or 1) < 0.9 then
+								table.insert(bad, string.format("%s ends %.2f from home", row.name, far))
+							end
+							if not row.flies and (hidden / looks > 0.25 or large / looks < 0.075) then
+								local text = "%s: mine %d its %d, %d%% of the head is hidden, it is %.2f high"
+								table.insert(
+									bad,
+									string.format(
+										text,
+										row.name,
+										mine,
+										its,
+										hidden / looks * 100,
+										large / looks
+									)
 								)
-							)
+							end
+							-- Only the catapult throws somebody out of the picture: that is its joke.
+							if not row.flies and math.max(out[1], out[2]) / all > 0.1 then
+								table.insert(
+									bad,
+									string.format(
+										"%s: mine %d its %d, winner %d%%, loser %d%%",
+										row.name,
+										mine,
+										its,
+										out[1] / all * 100,
+										out[2] / all * 100
+									)
+								)
+							end
 						end
 					end
 				end
-			end
-		end)
-		expect(bad).toEqual({})
-	end)
+			end)
+			expect(bad).toEqual({})
+		end
+	)
 
 	it("what stands in the ring steps aside, stays away for the whole fight and comes home", function()
 		local c, scripts = client()

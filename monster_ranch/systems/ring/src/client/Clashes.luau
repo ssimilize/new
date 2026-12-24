@@ -1,6 +1,8 @@
 --[[
 	Clashes: the ten meetings everybody knows and the six a power makes possible, as pure functions of time. t = 0 is the hit, on the one; the run-in begins at -0.2.
-	They use only what every body has: place, turning, tilting, pressing flat, and the acts all families know.
+		They use only what every body has: place, turning, tilting, pressing flat, and the acts all families know.
+	Whoever is hit is the clearest thing in the picture for the half second after it: before the winner and not behind it, the
+	face to the lens, large enough to be read (picture.spec measures it).
 
 		Clashes.of(winnerSize, loserSize, times?) -> { name, long, cues = { { t, fn(c) } }, pose = fn(c, t) -> winner, loser }
 		c = { w, l = fighters; hw, hl = their homes; m = where they meet; tw, tl = their turns; dw, dl = heights in studs;
@@ -54,9 +56,9 @@ local function act(who: string, name: string, seconds: number?)
 	end
 end
 
--- Dust of the size of whoever makes it.
+-- Dust of the size of whoever makes it, and behind the two: for half a second whoever was hit is what one looks at.
 local function land(c, where: Vector3, studs: number, shake: number)
-	c.stage.Fx:Burst("land", where, { size = studs / 5 })
+	c.stage.Fx:Burst("land", where - V(0, 0, 0.35 * studs), { size = studs / 5 })
 	c.stage.Fx:Wave(where, { size = studs / 8 })
 	c.stage.Camera:Shake(shake)
 	c.stage.Buzz(if shake > 0.3 then "heavy" else "medium")
@@ -78,21 +80,46 @@ Clashes["32"] = {
 				land(c, c.m, c.dw, 0.7)
 			end,
 		},
-		{ 0.66, sound("pop", 0.8) },
-		{ 0.62, act("w", "proud", 0.9) },
+		{ 0.14, sound("deflate", 0.8) },
+		{ 0.6, sound("pop", 0.8) },
+		{ 0.5, act("w", "proud", 0.9) },
 	},
 	pose = function(c, t)
-		local flat = at(
-			t,
-			{ -0.05, 1, "in", 0, 0.1, "hold", 0.62, 0.1, "out", 0.72, 1.45, 0.84, 0.75, 0.96, 1.1, 1.08, 1 }
-		)
-		if t > 0.02 and t < 0.62 then
-			flat += 0.035 * wobble(t / 0.6, 4)
+		local flat = at(t, {
+			-0.05,
+			1,
+			"in",
+			0,
+			0.1,
+			"hold",
+			0.1,
+			0.1,
+			"out",
+			0.2,
+			0.34,
+			0.3,
+			0.2,
+			"hold",
+			0.56,
+			0.24,
+			"out",
+			0.68,
+			1.45,
+			0.82,
+			0.75,
+			0.95,
+			1.1,
+			1.08,
+			1,
+		})
+		if t > 0.3 and t < 0.56 then
+			flat += 0.05 * wobble((t - 0.3) / 0.26, 3)
 		end
+		local front = c.m + V(c.side * 0.12, 0, 0.42) * c.dl -- it slides out from under the foot, towards us
 		return {
-			at = if t < 0.12
+			at = if t < 0.06
 				then leap(t, RUN, 0, c.hw, c.m, c.dw * 0.35)
-				else leap(t, 0.12, 0.42, c.m, c.hw, c.dw * 0.1),
+				else leap(t, 0.06, 0.36, c.m, c.hw, c.dw * 0.1),
 			turn = c.tw,
 			press = at(t, {
 				RUN,
@@ -115,14 +142,16 @@ Clashes["32"] = {
 				1,
 			}),
 		}, {
-			at = c.hl:Lerp(
-				c.m,
-				at(
-					t,
-					{ RUN, 0, "both", 0, 1, "hold", 0.14, 1, "out", 0.4, 0.42, "hold", 0.64, 0.42, 0.92, 0 }
-				)
-			) + up(c.dl * 0.35 * arc((t - 0.64) / 0.28)),
-			turn = c.tl,
+			at = if t < 0.02
+				then c.hl:Lerp(c.m, at(t, { RUN, 0, "both", 0, 1 }))
+				else c.m
+					:Lerp(front, at(t, { 0.02, 0, "out", 0.24, 1 }))
+					:Lerp(c.hl, at(t, { 0.24, 0, "out", 0.46, 0.4, "hold", 0.58, 0.4, 0.9, 1 })) + up(
+					c.dl * 0.35 * arc((t - 0.6) / 0.3)
+				),
+			turn = c.tl * at(t, { 0, 1, 0.1, 0.35, "hold", 0.6, 0.35, 0.9, 1 }),
+			roll = if t > 0.24 and t < 0.6 then 5 * sin(t * 40) else 0,
+			mid = 0,
 			press = flat,
 		}
 	end,
@@ -175,7 +204,7 @@ Clashes["31"] = {
 	end,
 }
 
--- ─── House sits on horse: only the head looks out ───────────────────────────────────
+-- ─── House sits on horse: the front half is squeezed out before it, and looks at us ───
 Clashes["21"] = {
 	name = "sofa",
 	long = 1.15,
@@ -194,8 +223,8 @@ Clashes["21"] = {
 		{ 0.85, sound("pop", 1.1) },
 	},
 	pose = function(c, t)
-		local seat = c.m + V(0, 0.05, -0.26) * c.dw
-		local out = c.m + V(-c.side * 0.03, 0, 0.13) * c.dw
+		local seat = c.m + V(-c.side * 0.04, 0.05, -0.3) * c.dw
+		local out = c.m + V(c.side * 0.1, 0, 0.36) * c.dw
 		return {
 			at = if t < 0.6
 				then leap(t, RUN, 0, c.hw, seat, c.dw * 0.5)
@@ -231,15 +260,37 @@ Clashes["21"] = {
 			at = c.hl:Lerp(out, at(t, { RUN, 0, 0, 1, "hold", 0.82, 1, 1.08, 0 }))
 				+ up(c.dl * 0.6 * arc((t - 0.82) / 0.26)),
 			turn = at(t, { -0.05, c.tl, 0.02, c.tl * 0.2, "hold", 0.8, c.tl * 0.2, 1.1, c.tl }),
-			press = at(
-				t,
-				{ -0.03, 1, "in", 0.02, 0.45, "hold", 0.8, 0.45, "out", 0.9, 1.4, 1, 0.8, 1.12, 1 }
-			) + (if t > 0.1 and t < 0.8 then 0.03 * sin(t * 30) else 0),
+			roll = if t > 0.1 and t < 0.8 then 4 * sin(t * 24) else 0,
+			mid = 0,
+			-- Whatever is squeezed out in front is large and round.
+			tall = if t < 0.98 then at(t, { -0.02, 1, "out", 0.08, 1.4, "hold", 0.8, 1.4, 0.96, 1 }) else nil,
+			press = at(t, {
+				-0.03,
+				1,
+				"in",
+				0.02,
+				0.5,
+				"out",
+				0.12,
+				0.72,
+				0.2,
+				0.62,
+				"hold",
+				0.8,
+				0.62,
+				"out",
+				0.9,
+				1.4,
+				1,
+				0.8,
+				1.12,
+				1,
+			}) + (if t > 0.2 and t < 0.8 then 0.04 * sin(t * 30) else 0),
 		}
 	end,
 }
 
--- ─── Horse catches kitten: by the scruff, once round ────────────────────────────────
+-- ─── Horse catches kitten: by the scruff, and shows us what it has got ──────────────
 Clashes["10"] = {
 	name = "scruff",
 	long = 1.15,
@@ -259,32 +310,31 @@ Clashes["10"] = {
 	},
 	pose = function(c, t)
 		local mouth = c.w:Mark("mouth")
-		-- It stops where its mouth is at the kitten's neck, then trots a round before the lens.
+		local big = 1.6 -- a kitten that hangs there with its eyes wide open
+		-- It stops where its mouth is at the kitten's neck, then prances towards the lens and swings it to the left and right.
 		local grab = c.m + V(-c.side * 0.5, 0, -0.2) * c.dw
-		local mid = c.hw:Lerp(c.hl, 0.35)
 		local w, turn, run
 		if t < 0 then
 			local u = clamp((t - RUN) / 0.2, 0, 1)
 			w, turn, run = c.hw:Lerp(grab, u) + up(0.2 * c.dw * arc(u)), c.tw + 20 * u * c.side, 5 * c.dw
 		elseif t < 0.72 then
-			local u = at(t, { 0.04, 0, "both", 0.72, 1 })
-			local off = grab - mid
-			local a = u * 2 * pi * c.side
-			local round = V(off.X * cos(a) - off.Z * sin(a) * 0.8, 0, off.Z * cos(a) + off.X * sin(a) * 0.8)
-			w = (mid + round):Lerp(c.hw, at(t, { 0.5, 0, 0.72, 1 }))
-			turn = c.tw + 20 * c.side * (1 - u) - math.deg(a)
-			run = if u > 0.01 and u < 0.98 then 5 * c.dw else nil
-			w += up(0.1 * c.dw * math.abs(sin(t * 16)))
+			local u = clamp((t - 0.04) / 0.68, 0, 1)
+			w = grab:Lerp(c.hw, at(t, { 0.3, 0, "both", 0.72, 1 }))
+				+ V(0, 0.1 * math.abs(sin(t * 16)), 0.3 * arc(u)) * c.dw
+			turn = (c.tw + 20 * c.side) * at(t, { 0, 1, "out", 0.14, 0.45, "hold", 0.56, 0.45, 0.72, 1 })
+				+ 26 * sin(u * 4 * pi) * at(t, { 0.1, 0, 0.2, 1, 0.5, 1, 0.6, 0 })
+				- 20 * c.side * at(t, { 0.5, 0, 0.72, 1 })
+			run = if u > 0.01 and u < 0.98 then 4 * c.dw else nil
 		else
-			w, turn = c.hw, c.tw - 360 * c.side
+			w, turn = c.hw, c.tw
 		end
 		local facing = CFrame.new(w) * CFrame.Angles(0, math.rad(turn) + pi, 0)
-		local held = (facing * mouth) - up(c.dl * 0.86)
+		local held = (facing * mouth) - up(c.dl * 0.86 * big)
 		local l, roll, lturn = c.hl:Lerp(c.m, clamp((t - RUN) / 0.2, 0, 1)), 0, c.tl
 		if t >= 0 and t < 0.7 then
-			l, roll, lturn = held, 24 * sin(t * 18), turn - 70 * c.side
+			l, roll, lturn = held + V(0, 0, 0.12) * c.dw, 24 * sin(t * 18), 14 * sin(t * 9)
 		elseif t >= 0.7 then
-			l = leap(t, 0.7, 0.92, held, c.hl, c.dl)
+			l = leap(t, 0.7, 0.92, held + V(0, 0, 0.12) * c.dw, c.hl, c.dl)
 			roll = at(t, { 0.7, 0, "line", 0.92, 360 })
 		end
 		return { at = w, turn = turn, run = run, pitch = if t > 0 and t < 0.7 then 10 else 0, mid = 0 }, {
@@ -292,6 +342,7 @@ Clashes["10"] = {
 			turn = lturn,
 			roll = roll,
 			mid = if t < 0.7 then 0.9 else 0.45,
+			tall = if t < 0.92 then at(t, { -0.02, 1, "out", 0.12, big, "hold", 0.7, big, 0.9, 1 }) else nil,
 			press = at(t, { 0, 1, 0.05, 1.3, 0.7, 1.22, 0.9, 1.1, "out", 0.95, 0.55, 1.04, 1.15, 1.13, 1 }),
 		}
 	end,
@@ -694,7 +745,7 @@ Clashes["33"] = {
 			press = at(t, { -0.03, 1, 0.04, 0.85, 0.3, 0.92, 0.5, 1.05, 0.7, 1 }),
 		}, {
 			at = (if t < 0.3 then c.hl:Lerp(b, go) else b:Lerp(c.hl, at(t, { 0.28, 0, "out", 0.78, 1 })))
-				+ V(shake, 0, 0),
+				+ V(shake, 0, 0.16 * c.dl * at(t, { RUN, 0, 0, 1, 0.4, 1, 0.9, 0 })),
 			turn = c.tl - 22 * c.side * go * at(t, { 0.5, 1, 0.9, 0 }),
 			pitch = at(t, { RUN, 0, 0, -9, 0.3, -7, "out", 0.5, 8, 0.8, 0 }),
 			mid = 0,

@@ -322,7 +322,7 @@ return function(Clashes: any, kit: any)
 				at = l,
 				turn = turn,
 				roll = roll,
-				tall = if t < 1.02 then at(t, { 0, 1, 0.3, 1.5, "hold", 0.8, 1.5, 1.02, 1 }) else nil,
+				tall = if t < 1.02 then at(t, { 0, 1, 0.3, 1.8, "hold", 0.8, 1.8, 1.02, 1 }) else nil,
 				press = at(t, {
 					0,
 					0.8,
