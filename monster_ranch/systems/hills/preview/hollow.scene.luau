@@ -49,7 +49,10 @@ return function(s)
 			s:Step(0.1)
 			s:Shot(name)
 		end
-		kitten:Place(frame * CFrame.new(-4, 0, 26))
+		kitten:Place(
+			frame
+				* CFrame.new(-4, if Hollow.DENS[row.key] then Hollow.DENS[row.key].height(-4, 26) else 0, 26)
+		)
 		cave:Step(ctx:Now(), {}, 100)
 		look(row.name .. ", coming in", Vector3.new(0, 10, 48), Vector3.new(0, 13, -40), 74)
 		-- Once round along the wall, and everything has heard her.
@@ -59,10 +62,17 @@ return function(s)
 			cave:Step(ctx:Now(), {}, 100)
 			s:Step(1 / 15)
 		end
-		kitten:Place(place)
+		local den = Hollow.DENS[row.key]
+		local own = frame:PointToObjectSpace(place.Position)
+		kitten:Place(place * CFrame.new(0, if den then den.height(own.X, own.Z) else 0, 0))
 		cave.lit = ctx:Now()
 		cave:Step(ctx:Now(), {}, 100)
 		look(row.name .. ", awake", Vector3.new(20, 14, 22), Vector3.new(-10, 9, -30), 78)
+		if Hollow.DENS[row.key] then
+			-- What is only in this one: down the shaft, and the little one at its slipper.
+			look(row.name .. ", down the shaft", Vector3.new(0, 13, -14), Vector3.new(0, -112, -26), 70)
+			look(row.name .. ", the slipper", Vector3.new(-17, 9, 40), Vector3.new(-41, 4, 26), 64)
+		end
 		kitten:Destroy()
 		cave:Destroy()
 	end

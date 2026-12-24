@@ -18,6 +18,7 @@ round one embarrassed kitten, give its Big back, and it lies down again.
 | `client/Actor` | the one that is awake, drawn from the state and the server's time: late comers see what all see |
 | `client/Ways` | what one Hill does on its way and no other: hops, ink, rain, rolling, sliding, flying, drifting; what a kitten hides under |
 | `client/Cave` | the Hollow: door, room, picture, shy ones; what stands in which one is a row of `shared/Rooms` |
+| `shared/Den`, `Kit/bolster`, `client/Bolster` | the first Hollow that is finished: a floor of 33 cushions, ribs that breathe, a shaft down to his heart, Fluff the lamplighter. A finished one stands in `Hollow.DENS` and in `Cave`'s `DENS`; the others are still a row of `Rooms` |
 | `client/Chord` | three stones before the nose of a friend: kitten, horse, house play them, and it wakes |
 | `client/Tufts` | the itch: fur that stands up as tall as the body that can scratch it |
 | `client/Ribbons`, `Birds`, `Pillar` | who pulls; who notices first; what one sees from far away |
@@ -50,7 +51,14 @@ round one embarrassed kitten, give its Big back, and it lies down again.
 - Extra fields in `awake` beside the contract: `mood at till spots pulled caught leg hands people called`; beside it `coming`; events `Fact`,
   `Thanks`; action `Shy`; global `hollow`; session `hollow shy`; profile `helped friends owed egg`.
 
+- **In Bolster's Hollow one falls into his heart on purpose**: 112 studs down, it throws her back over the rim in two beats. Nobody can be stuck there.
+- **Lamps go out by themselves and Fluff lights the darkest**; a kitten that touches one helps. All seven burning: his heart beats faster, the picture shines.
+  Only on the own screen: nothing to win, nothing for the server.
+
 ## See it
+
+`lune run labs/hollow/dump Hills bolster/,hollow/door,hollow/picture build/hollow.json` then `python labs/hollow/view.py build/hollow.json room` (or `sheet`):
+the Hollow in two minutes, without a slot. Light only roughly.
 
 `python tools/shot.py hills/pairs --strip 6 --size 480x360` all nine: asleep, one eye, awake, up · `hills/waking` the gong · `hills/twenty` · `hills/hollow` ·
 `lune run scripts/kit -- --of Hills` triangles

@@ -15,6 +15,8 @@ local Config = require(Hills.Config)
 local Hollow = require(Hills.Hollow)
 local Rooms = require(Hills.Rooms)
 
+local DENS = { g_toon_1 = require(script.Parent.Bolster) } -- finished ones move by themselves
+
 local Cave = {}
 Cave.__index = Cave
 
@@ -104,10 +106,15 @@ function Cave:Go(inside: boolean)
 	ctx.Stage.Sound:Play("hill.hollow", {})
 	local light = colour(self.room.light)
 	local room = self.room
-	self:_put(room.room, CFrame.new())
-	-- Turned a little further in each of them, so that no two have the same spots.
-	self:_put("hollow/shell", CFrame.Angles(0, self.row.x, 0), { colour = colour(room.wall) })
-	self:_put("hollow/path", CFrame.new(), { colour = colour(room.path) })
+	local den = Hollow.DENS[self.row.key]
+	if den then
+		self.den = DENS[self.row.key].new(self)
+	else
+		self:_put(room.room, CFrame.new())
+		-- Turned a little further in each of them, so that no two have the same spots.
+		self:_put("hollow/shell", CFrame.Angles(0, self.row.x, 0), { colour = colour(room.wall) })
+		self:_put("hollow/path", CFrame.new(), { colour = colour(room.path) })
+	end
 	self:_put(
 		"hollow/door",
 		CFrame.new(0, 0, Hollow.WIDE + 1) * CFrame.Angles(0, math.pi, 0),
@@ -116,10 +123,15 @@ function Cave:Go(inside: boolean)
 	self.socks = {}
 	local soft = room.soft
 	for i, t in Hollow.things(self.row) do
-		local at = CFrame.new(t.x, 0, t.z) * CFrame.Angles(0, math.rad(t.turn), 0)
+		local at = CFrame.new(t.x, if den then den.height(t.x, t.z) * 0.5 else 0, t.z)
+			* CFrame.Angles(0, math.rad(t.turn), 0)
 		local tint = if soft[3] then colour(soft[3][i % #soft[3] + 1]) else nil
 		self.socks[i] = {
-			thing = self:_put(soft[1], at, { scale = soft[2], colour = tint }),
+			thing = self:_put(
+				if i % 2 == 0 and soft.other then soft.other else soft[1],
+				at,
+				{ scale = soft[2], colour = tint }
+			),
 			at = at,
 			t = t,
 			hit = -9,
@@ -137,11 +149,17 @@ function Cave:Go(inside: boolean)
 		table.insert(self.things, one)
 	end
 	if room.picture then
-		self.picture = self:_put("hollow/picture", CFrame.new(0, 17, -46) * CFrame.Angles(math.rad(8), 0, 0))
+		self.picture = self:_put(
+			"hollow/picture",
+			CFrame.new(0, if den then 20 else 17, if den then -49.5 else -46)
+				* CFrame.Angles(math.rad(8), 0, 0)
+		)
 	end
 	self.halo = glow(
 		Vector3.new(0.5, 40, 40),
-		self.frame * CFrame.new(0, 17, -48.5) * CFrame.Angles(0, math.pi / 2, 0),
+		self.frame
+			* CFrame.new(0, if den then 20 else 17, if den then -51.5 else -48.5)
+			* CFrame.Angles(0, math.pi / 2, 0),
 		60,
 		light
 	)
@@ -164,12 +182,20 @@ function Cave:Go(inside: boolean)
 	end
 	for n, p in Hollow.shy(self.row) do
 		local pet = ctx.Critters.New({ line = self.row.line, form = 1, size = 2.2, still = true })
-		pet:Place(self.frame * CFrame.new(p.x, 0, p.z) * CFrame.Angles(0, math.pi, 0))
+		pet:Place(
+			self.frame
+				* CFrame.new(p.x, if den then den.height(p.x, p.z) else 0, p.z)
+				* CFrame.Angles(0, math.pi, 0)
+		)
 		self.shyOnes[n] = { pet = pet, x = p.x, z = p.z }
 	end
 end
 
 function Cave:_empty()
+	if self.den then
+		self.den:Destroy()
+		self.den = nil
+	end
 	for _, thing in self.kit do
 		self.ctx.World.Kit:Drop(thing)
 	end
@@ -297,6 +323,9 @@ function Cave:Step(now: number, shy: any, left: number)
 		)
 	end
 	self:_live(now, at)
+	if self.den then
+		self.den:Step(now, at)
+	end
 	local bright = math.clamp(1 - (now - (self.lit or -9)) / 5, 0, 1)
 	self.halo.Transparency = if self.room.picture then 0.9 - 0.75 * bright else 1
 	self.halo.PointLight.Brightness = 0.5 + 3 * bright

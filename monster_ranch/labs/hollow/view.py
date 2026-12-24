@@ -1,0 +1,180 @@
+"""A Hollow drawn on the processor, in seconds and without a slot: form, colour, where things stand. Light only roughly; films say the rest.
+
+    lune run labs/hollow/dump Hills bolster/,hollow/door,hollow/picture build/hollow.json
+    python labs/hollow/view.py build/hollow.json room|sheet [out.jpg]
+"""
+import json, math, sys
+import numpy as np
+from numba import njit
+from PIL import Image
+
+W, H, AA = 800, 450, 1
+
+
+@njit(cache=True)
+def draw(P, N, C, G, neon, clear, eye, R, foc, w, h, img, zb, L, LC, LR, amb):
+    n = P.shape[0]
+    sx = np.empty(3); sy = np.empty(3); iz = np.empty(3)
+    for t in range(n):
+        ok = True
+        for k in range(3):
+            d0 = P[t, k, 0] - eye[0]; d1 = P[t, k, 1] - eye[1]; d2 = P[t, k, 2] - eye[2]
+            x = R[0, 0] * d0 + R[0, 1] * d1 + R[0, 2] * d2
+            y = R[1, 0] * d0 + R[1, 1] * d1 + R[1, 2] * d2
+            z = R[2, 0] * d0 + R[2, 1] * d1 + R[2, 2] * d2
+            if z < 0.3:
+                ok = False
+                break
+            sx[k] = w / 2 + x / z * foc; sy[k] = h / 2 - y / z * foc; iz[k] = 1 / z
+        if not ok:
+            continue
+        area = (sx[1] - sx[0]) * (sy[2] - sy[0]) - (sx[2] - sx[0]) * (sy[1] - sy[0])
+        if area >= -1e-9:
+            continue
+        x0 = max(0, int(min(sx[0], sx[1], sx[2]))); x1 = min(w - 1, int(max(sx[0], sx[1], sx[2])) + 1)
+        y0 = max(0, int(min(sy[0], sy[1], sy[2]))); y1 = min(h - 1, int(max(sy[0], sy[1], sy[2])) + 1)
+        for py in range(y0, y1 + 1):
+            for px in range(x0, x1 + 1):
+                a = ((sx[1] - px) * (sy[2] - py) - (sx[2] - px) * (sy[1] - py)) / area
+                b = ((sx[2] - px) * (sy[0] - py) - (sx[0] - px) * (sy[2] - py)) / area
+                c = 1 - a - b
+                if a < 0 or b < 0 or c < 0:
+                    continue
+                z = a * iz[0] + b * iz[1] + c * iz[2]
+                if z <= zb[py, px]:
+                    continue
+                wa = a * iz[0] / z; wb = b * iz[1] / z; wc = c * iz[2] / z
+                q = np.zeros(3); m = np.zeros(3); col = np.zeros(3)
+                for i in range(3):
+                    q[i] = wa * P[t, 0, i] + wb * P[t, 1, i] + wc * P[t, 2, i]
+                    m[i] = wa * N[t, 0, i] + wb * N[t, 1, i] + wc * N[t, 2, i]
+                    col[i] = wa * C[t, 0, i] + wb * C[t, 1, i] + wc * C[t, 2, i]
+                if neon[t]:
+                    for i in range(3):
+                        col[i] = min(1.0, col[i] * 1.25 + 0.05)
+                else:
+                    li = np.zeros(3)
+                    for i in range(3):
+                        li[i] = amb[i] * (0.72 + 0.28 * m[1])
+                    for l in range(L.shape[0]):
+                        e0 = L[l, 0] - q[0]; e1 = L[l, 1] - q[1]; e2 = L[l, 2] - q[2]
+                        far = math.sqrt(e0 * e0 + e1 * e1 + e2 * e2) + 1e-6
+                        if far < LR[l]:
+                            dot = max(0.0, (m[0] * e0 + m[1] * e1 + m[2] * e2) / far)
+                            dot = dot * (1 - G[t]) + G[t] * 0.6
+                            s = dot * (1 - far / LR[l]) ** 1.3
+                            for i in range(3):
+                                li[i] += LC[l, i] * s
+                    for i in range(3):
+                        col[i] = 1 - math.exp(-col[i] * li[i] * 1.5)
+                if clear[t] > 0:
+                    for i in range(3):
+                        img[py, px, i] = img[py, px, i] * clear[t] + col[i] * (1 - clear[t])
+                else:
+                    zb[py, px] = z
+                    for i in range(3):
+                        img[py, px, i] = col[i]
+
+
+def turn(y, x=0.0, z=0.0):
+    cy, sy, cx, sx, cz, sz = (f(math.radians(v)) for v in (y, x, z) for f in (math.cos, math.sin))
+    return np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]]) @ np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+
+
+class Scene:
+    def __init__(self, data):
+        self.data, self.parts, self.late = data, [], []
+
+    def put(self, name, at=(0, 0, 0), rot=None, scale=1.0):
+        rot = np.eye(3) if rot is None else rot
+        for piece in self.data[name]:
+            p = np.array(piece["p"], float).reshape(-1, 3) * scale @ rot.T + np.array(at, float)
+            n = np.array(piece["n"], float).reshape(-1, 3) @ rot.T
+            c = np.array(piece["c"], np.int64)
+            c = np.stack([c >> 16, c >> 8 & 255, c & 255], 1) / 255.0
+            t = len(p) // 3
+            one = (p.reshape(-1, 3, 3), n.reshape(-1, 3, 3), c.reshape(-1, 3, 3) ** 1.6, np.array(piece["g"], float),
+                   np.full(t, piece["material"] == "Neon"), np.full(t, float(piece["clear"])))
+            (self.late if piece["clear"] > 0 else self.parts).append(one)
+
+    def shot(self, eye, to, fov, lights, amb=(0.42, 0.33, 0.4), w=W, h=H, sky=(0.1, 0.05, 0.12)):
+        eye, to = np.array(eye, float), np.array(to, float)
+        f = (to - eye) / np.linalg.norm(to - eye)
+        r = np.cross(f, [0, 1, 0]) if abs(f[1]) < 0.999 else np.array([1.0, 0, 0])
+        r /= np.linalg.norm(r)
+        R = np.stack([r, np.cross(r, f), f])
+        w, h = w * AA, h * AA
+        img, zb = np.ones((h, w, 3)) * np.array(sky), np.zeros((h, w))
+        foc = h / 2 / math.tan(math.radians(fov) / 2)
+        L = np.array([l[0] for l in lights], float); LC = np.array([l[1] for l in lights], float); LR = np.array([l[2] for l in lights], float)
+        for one in self.parts + self.late:
+            draw(*one, eye, R, foc, w, h, img, zb, L, LC, LR, np.array(amb, float))
+        out = Image.fromarray((np.clip(img, 0, 1) ** (1 / 1.6) * 255).astype(np.uint8))
+        return out.resize((w // AA, h // AA), Image.LANCZOS)
+
+
+def paste(pics, cols, out):
+    w, h = pics[0].size
+    sheet = Image.new("RGB", (w * cols, h * math.ceil(len(pics) / cols)))
+    for i, p in enumerate(pics):
+        sheet.paste(p, (i % cols * w, i // cols * h))
+    sheet.save(out, quality=88)
+    print(out, sheet.size)
+
+
+if __name__ == "__main__":
+    data = json.load(open(sys.argv[1]))
+    what = sys.argv[2]
+    AA = 2 if what == "sheet" else 1
+    out = sys.argv[3] if len(sys.argv) > 3 else f"build/shots/hollow_{what}.jpg"
+    if what == "sheet":
+        names = [n for n in sorted(data) if n[0] != "." and n.split("/")[1] not in ("shell", "ribs", "spine", "lights", "floor1", "floor2", "seams", "rim", "shaft", "scarf", "door", "picture")]
+        pics = []
+        for n in names:
+            s = Scene(data)
+            s.put(n)
+            p = np.concatenate([x[0].reshape(-1, 3) for x in s.parts])
+            lo, hi = p.min(0), p.max(0)
+            mid, size = (lo + hi) / 2, np.linalg.norm(hi - lo)
+            eye = mid + np.array([0.45, 0.38, 1.0]) * size * 1.35
+            light = [(mid + np.array([-1, 1.4, 1.2]) * size, (1.5, 1.4, 1.25), size * 5)]
+            pics.append(s.shot(eye, mid, 36, light, (0.6, 0.6, 0.7), 320, 320, (0.75, 0.8, 0.85)))
+        paste(pics, 6, out)
+    else:
+        den, floor = data[".den"], data[".floor"]
+        s = Scene(data)
+        y = lambda x, z: floor.get(f"{round(x / 2) * 2} {round(z / 2) * 2}", 0)
+        for n in ("shell", "ribs", "spine", "lights", "floor1", "floor2", "seams", "rim", "shaft", "scarf"):
+            s.put("bolster/" + n)
+        s.put("hollow/door", (0, 0, 55), turn(180), 1.4)
+        s.put("hollow/picture", (0, 19, -50), turn(0, 8))
+        well = den["WELL"]
+        s.put("bolster/heart", (well["x"], -well["deep"] + 3, well["z"] + 1))
+        for i, t in enumerate(den["THROWS"]):
+            s.put(f"bolster/sock{i % 2 + 1}", (t["x"], y(t["x"], t["z"]) * 0.5, t["z"]), turn(t["turn"]), 0.95)
+        lamps = []
+        for name, x, z, a, k in den["Lost"]:
+            s.put(name, (x, y(x, z), z), turn(a), k)
+            lamps.append(((x, y(x, z) + 6, z), (1.1, 0.75, 0.35), 24))
+        for name, x, z, a, k in den["Crumbs"]:
+            s.put(name, (x, y(x, z) - 0.15, z), turn(a), k)
+        for name, a, share, yy, k in den["Hung"]:
+            wide = well["r"] * share
+            at = (well["x"] + math.cos(math.radians(a)) * wide, yy, well["z"] + math.sin(math.radians(a)) * wide)
+            s.put(name, at, turn(a * 2), k)
+            lamps.append(((at[0], yy + 5, at[2]), (1.0, 0.7, 0.35), 20))
+        h = den["HOME"]
+        s.put("bolster/slipper", (h["x"], y(h["x"], h["z"]) - 0.6, h["z"]), turn(h["turn"]), h["scale"])
+        s.put("bolster/fluff", (-18, y(-18, 33), 33), turn(20), 1)
+        s.put("bolster/fluff_glad", (-6, y(-6, 22), 22), turn(-30), 1)
+        lights = [((0, -90, -24), (2.4, 0.9, 0.8), 75), ((0, -34, -24), (1.7, 0.85, 0.6), 60), ((0, 5, -24), (1.6, 0.9, 0.55), 60),
+                  ((0, 30, 24), (0.75, 0.6, 0.42), 60), ((0, 30, -26), (0.6, 0.45, 0.4), 60), ((0, 8, 54), (0.8, 0.75, 0.6), 50)] + lamps
+        e = lambda *a: s.shot(*a, lights)
+        paste([
+            e((0, 10, 48), (0, 12, -40), 74),
+            e((4, 14, 4), (0, -22, -30), 66),
+            e((0, 12, -14), (0, -112, -26), 70),
+            e((-17, 8, 38), (-42, 3, 26), 66),
+            e((20, 16, 22), (-12, 5, -30), 78),
+            e((9, 3.4, 30), (34, 4, 2), 70),
+        ], 2, out)

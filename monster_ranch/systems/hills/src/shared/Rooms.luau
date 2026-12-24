@@ -7,6 +7,7 @@
 	  light    the colour of its lamps
 	  soft     { recipe, scale, tints? }                     what lies on the five places that throw
 	  picture  true: the wall that lights up when somebody lands hard
+	  den      true: this one has a floor, walls and a life of its own, the rows here are only what it shares
 	  things   { { recipe, x, y, z, turn, scale, kind?, more? } }
 
 	Kinds, all of them only a picture on each screen:
@@ -16,6 +17,8 @@
 	  pal      comes along with whoever has touched it, as far as the door; more = how high it floats
 	  rain     something falls out of it, more = the name of the burst
 ]]
+
+local Hollow = require(script.Parent.Hollow)
 
 type Any = any
 
@@ -54,22 +57,13 @@ local function all(...: { Any }): { Any }
 end
 
 local Rooms: { [string]: Any } = {
-	-- Lost socks that crackle, and the wall a bolt lights up.
+	-- Finished: ribs that breathe, a hundred years of cushions, a shaft down to his heart (shared/Den, client/Bolster).
 	g_toon_1 = {
-		room = "hollow/room_roots",
-		wall = 0xC07A48,
-		path = 0xF2D29A,
+		den = true,
 		light = 0xFFD68C,
-		soft = { "hollow/sock", 1.25, TINTS },
+		soft = { "bolster/sock1", 0.95, other = "bolster/sock2" },
 		picture = true,
-		things = {
-			{ "hollow/sock", 40, 0, 24, 60, 0.8, tint = 0xB9F29A },
-			{ "hollow/sock", -44, 0, 6, 10, 0.7, tint = 0xD6B4FF },
-			{ "toon/star", -30, 27, -28, 0, 1.6, "swing" },
-			{ "toon/star", 27, 30, -20, 40, 1.3, "swing" },
-			{ "toon/star", 6, 33, 18, 80, 1.5, "swing" },
-			{ "toon/mole", 43, 0, -14, -70, 1, "hop" },
-		},
+		things = {},
 	},
 	-- A greenhouse: what she has sown comes up while one watches.
 	g_toon_2 = {
@@ -247,10 +241,17 @@ function Rooms.names(key: string): { string }
 		end
 	end
 	want("hollow/door")
-	want("hollow/shell")
-	want("hollow/path")
-	want(room.room)
+	if room.den then
+		for _, name in Hollow.DENS[key].names() do
+			want(name)
+		end
+	else
+		want("hollow/shell")
+		want("hollow/path")
+		want(room.room)
+	end
 	want(room.soft[1])
+	want(room.soft.other)
 	want(if room.picture then "hollow/picture" else nil)
 	for _, one in room.things do
 		want(one[1])

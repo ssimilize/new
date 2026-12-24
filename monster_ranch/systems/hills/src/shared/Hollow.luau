@@ -10,11 +10,15 @@
 		Hollow.things(row) -> { { x, z, r, high, throw } }      soft things that throw one up, in the frame of the cave
 		Hollow.shy(row) -> { { x, z } }                where the shy ones sit, in the frame of the cave
 		Hollow.world(row) -> world                     for Mount:World: floor, walls, ceiling
+		Hollow.DENS[key]                               the ones that are finished: a floor and a shaft of their own (shared/Den)
 ]]
+
+local Den = require(script.Parent.Den)
 
 type Any = any
 
 local Hollow = {}
+local DENS: { [string]: Any } = { g_toon_1 = Den } -- a floor of its own, and a shaft in it
 
 local DEEP = 120 -- below the terrain, which goes 32 under its lowest point near by
 local WIDE = 54 -- where the wall is for feet
@@ -39,7 +43,14 @@ end
 -- The room under the ground, for Land:Roof.
 function Hollow.roof(row: Any): { x: number, z: number, r: number, low: number, high: number }
 	local floor = Hollow.frame(row).Position.Y
-	return { x = row.x, z = row.z, r = WIDE + 8, low = floor, high = floor + HIGH + 6 }
+	local den = DENS[row.key]
+	return {
+		x = row.x,
+		z = row.z,
+		r = WIDE + 8,
+		low = floor - (if den then den.WELL.deep + 6 else 0),
+		high = floor + HIGH + 6,
+	}
 end
 
 function Hollow.into(row: Any, x: number, z: number): (number, number)
@@ -51,7 +62,8 @@ end
 
 function Hollow.inside(row: Any): (number, number, number, number)
 	local _, _, turn = Hollow.door(row)
-	local p = Hollow.frame(row) * Vector3.new(0, 0, WIDE - 18)
+	local den = DENS[row.key]
+	local p = Hollow.frame(row) * Vector3.new(0, if den then den.height(0, WIDE - 18) else 0, WIDE - 18)
 	return p.X, p.Y, p.Z, turn -- a body looks along -z: into the cave
 end
 
@@ -60,7 +72,11 @@ function Hollow.leaves(row: Any, x: number, z: number): boolean
 	return math.abs(u) < EXIT and v > WIDE - 7
 end
 
-function Hollow.things(_row: Any): { Any }
+function Hollow.things(row: Any): { Any }
+	local den = DENS[row.key]
+	if den then
+		return den.Throws
+	end
 	return {
 		{ x = -24, z = 14, r = 10, high = 5, throw = 58, turn = 30 },
 		{ x = 22, z = 20, r = 10, high = 5, throw = 58, turn = -50 },
@@ -70,24 +86,29 @@ function Hollow.things(_row: Any): { Any }
 	}
 end
 
-function Hollow.shy(_row: Any): { Any }
-	return { { x = -18, z = -32 }, { x = 20, z = -31 } }
+function Hollow.shy(row: Any): { Any }
+	local den = DENS[row.key]
+	return if den then den.Shy else { { x = -18, z = -32 }, { x = 20, z = -31 } }
 end
 
 function Hollow.world(row: Any): Any
 	local base = Hollow.frame(row).Position.Y
 	local _, _, turn = Hollow.door(row)
 	local c, s = math.cos(turn), math.sin(turn)
-	local things = Hollow.things(row)
+	local things, den = Hollow.things(row), DENS[row.key]
 	local function floor(x: number, z: number): (number, Any)
 		local u, v = Hollow.into(row, x, z)
+		if den and den.over(u, v) then
+			return base + den.bottom(u, v), nil
+		end
 		for _, t in things do
 			local d = ((u - t.x) ^ 2 + (v - t.z) ^ 2) / (t.r * t.r)
 			if d < 1 then
-				return base + t.high * (1 - d) ^ 0.5, t
+				local y = t.high * (1 - d) ^ 0.5
+				return base + (if den then math.max(y, den.height(u, v)) else y), t
 			end
 		end
-		return base, nil
+		return base + (if den then den.height(u, v) else 0), nil
 	end
 	return {
 		inside = true, -- dry: without this Motion lets her float at the height of the sea, 120 studs above
@@ -101,8 +122,18 @@ function Hollow.world(row: Any): Any
 			end
 			return nil, nil
 		end,
-		push = function(x: number, z: number, r: number): (number, number, Any, number)
+		push = function(x: number, z: number, r: number, low: number): (number, number, Any, number)
 			local u, v = Hollow.into(row, x, z)
+			if den and low < base - 0.3 then -- in the shaft: its blankets are the wall
+				local a, b = u - den.WELL.x, v - den.WELL.z
+				local out = math.sqrt(a * a + b * b)
+				local wide = math.max(2, den.wide(low - base) - r)
+				if out <= wide then
+					return x, z, nil, 0
+				end
+				u, v = den.WELL.x + a / out * wide, den.WELL.z + b / out * wide
+				return row.x + u * c + v * s, row.z - u * s + v * c, "wall", out - wide
+			end
 			local far = math.sqrt(u * u + v * v)
 			-- The way out is a gap in the wall, a few steps deep.
 			local most = if v > 0 and math.abs(u) < EXIT then WIDE + 4 else WIDE - math.min(r, 12)
@@ -119,6 +150,7 @@ function Hollow.world(row: Any): Any
 	}
 end
 
+Hollow.DENS = DENS
 Hollow.DEEP, Hollow.WIDE, Hollow.HIGH, Hollow.EXIT = DEEP, WIDE, HIGH, EXIT
 
 return Hollow
