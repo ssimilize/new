@@ -52,8 +52,8 @@ It stacks bales for the press, and its four works are these (`server/Fetching`, 
   three things more find room in the bag meanwhile. Everybody sees it. Three rides.
 - **Great hammock** (house): a piece of the yard. Whoever runs or falls into it is thrown on; its maker sleeps in the net.
 - **Island on a rope** (hill): a piece of the yard that carries others: home has 25 places on its lawn.
-- Not yet: two friends riding along in the cart (mount has no call for a seat behind a small monster), and nobody can stand on the island
-  until mount has a shape for `toon/made_island`.
+- The cart carries things, nobody rides in it: seats behind a small monster are not in the first release. The island is solid
+  (`toon/made_island` in mount's shapes): one stands on it.
 
 ## Fetching post: state on 24 Dec 2026, 16:45
 
@@ -61,10 +61,9 @@ It stacks bales for the press, and its four works are these (`server/Fetching`, 
 - Checked: stylua and selene clean, kit without WRONG, the three blocks of `tests/fetch.spec` without a kernel and the client lab
   (`build/labs/work_fetch.luau`) pass.
 - Not run: the four blocks of `tests/fetch.spec` with a kernel, the changed line in `tests/work.spec`, any picture, anything in Studio.
-- Half done: friends cannot ride along in the cart (mount needs a seat behind a small monster); nobody stands on the island (mount needs
-  its shape); only the maker sleeps in the hammock.
+- Half done: only the maker sleeps in the hammock.
 - Next, first: read `build/line/games/*fetch*` and `*made_made*` and mend what is red; then look at the cart, the hammock and the island.
-- Then: ask mount for the two things above (`lune run labs/body/solids -- --of Made toon/made_island` writes the shape).
+- Mount has the shape of the island since 24 Dec; seats in the cart are not in the first release.
 
 ## Decided here
 

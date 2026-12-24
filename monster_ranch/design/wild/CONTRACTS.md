@@ -464,12 +464,16 @@ Actions  Begin { task } 2         Act { task, what, n? } 6         Leave {} 2
 Events   Solved { task, kind, stars }        Oops { task, what }; what = "yawn": 15 s more without a deed and she is outside        Boo { x, z, studs, stars }
 Topics   Done { task, kind, land, problem, paid }        Opened { task, kind, land, x, z }
 P  done = { [task] = game day }, boo = { day, n }, tries = { [way] = n }, ponds = { [task] = { size, at, play, full } }: my footprints
-S  now = false | { task, kind, at, ... }: own rounds (race, copy) live here; dash, sumo, seek, cork and hat are one for all in G
+S  hitch = false | { seed, land, x, z, act = waits rides off, wish, glad?, to? }: who rides along with me (`Hitch(player)`)
+   now = false | { task, kind, at, ... }: own rounds (race, copy) live here; dash, sumo, seek, cork and hat are one for all in G
    ways = { [way] = { line, stuff, tries } }: who waits for me here (plank, race, cork, hat, pond, herd; herd: + wait = { x, z, near, size, till })      run = { [task] = unix }: mouse holes of late
 G  open = { [task] = { kind, land, x, z, seed, till, now } }
 Server   Open(land) -> { row }    Place(task) -> row    Finish(player, task) -> boolean    Hint(player, task?) -> what to do next
 Bodies   p_<task>_<n>_<which time>: a thing of a task (letter `p`)
 ```
+For two: `Tasks.Rules.two(land?) -> { { id, kind, x, z } }` (shared): the games for two, for a pin on the map while a friend is here. They wake by
+themselves when two stand at them. `through` on a hole: it comes out somewhere else. `inside`: who lives in it. `Config.OWN[land]`: the kinds only
+this land has; the first of them she solves sews its piece `game`, a race never.
 Cheat: nobody can say "done": the server sees sizes, places and powers itself. Paid once a game day for each place. Six mouse holes in every land; all within 20 minutes sew the silver piece `run`. Budget 1 MB, 500 instances.
 
 ### dew: the first go of every kind each morning warms the egg on your back
