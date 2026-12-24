@@ -84,7 +84,7 @@ return function(t)
 				local w = world()
 				w.go(1)
 				expect(w.walker:Riding()).toBe(true)
-				expect(w.walker:Carried().ride.size).toBe(w.Mount:Size())
+				expect(w.hero.Bond.now.size).toBe(w.Mount:Size())
 				w.run(function()
 					w.Big:Tap(1)
 				end)
@@ -98,7 +98,7 @@ return function(t)
 				-- At a gallop a horse makes two studs a frame: a rider who is a frame late or early is that far from her saddle.
 				w.push(1, 0)
 				w.go(2)
-				local ride = w.walker:Carried().ride
+				local ride = w.hero.Bond.now
 				expect(ride.speed > 40).toBe(true)
 				expect(ride.air).toBe(false)
 				local sum, n = 0, 0
@@ -109,7 +109,7 @@ return function(t)
 				expect(math.abs(sum / n - still)).toBeLessThan(0.9)
 				w.push(0, 0)
 				w.go(1)
-				expect(w.walker:Carried().ride.speed).toBeLessThan(3)
+				expect(w.hero.Bond.now.speed).toBeLessThan(3)
 				-- Flat in a gap she lies on its neck; on her own paint, faster than anybody runs, she takes her hands off.
 				local bond = w.hero.Bond
 				expect(bond:_name({ size = 1, flat = true, turn = 0, vy = 0 }, 0, FRAME)).toBe("rideduck")
@@ -121,8 +121,7 @@ return function(t)
 				end)
 				local air, out = false, 0
 				w.go(3, function()
-					local now = w.walker:Carried()
-					air = air or now.ride ~= nil and now.ride.air
+					air = air or w.hero.Bond.now.air
 					out += if w.hero.Bond.Flying then 1 else 0
 				end)
 				expect(air).toBe(true)
@@ -135,7 +134,7 @@ return function(t)
 				w.go(2.5, function()
 					expect(w.hero.Bond.Flying).toBe(nil)
 				end)
-				expect(w.walker:Carried().ride.air).toBe(false)
+				expect(w.hero.Bond.now.air).toBe(false)
 				expect(w.c:Problems()).toEqual({})
 			end
 		)
@@ -158,7 +157,8 @@ return function(t)
 			function w.Big:Find()
 				return thing
 			end
-			for _, row in { { 0, 1, "pull1" }, { 1, 0, "pour1" }, { 1, 2, "pour3" } } do
+			-- { it was, it is now, what her hands do }
+			for _, row in { { 1, 0, "pull1" }, { 0, 1, "pour1" }, { 1, 2, "pour3" } } do
 				w.run(function()
 					w.c.kernel:_cue("Big.Sized"):Fire("somewhere", row[2], row[1])
 				end)

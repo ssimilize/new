@@ -11,6 +11,7 @@
 	          Hero:Held(key | false, at?, tall?, want?)      a finger lies on a thing: she has it by its light
 	          Hero:Feel(id)                    one of the eight Feelings (src/shared/Feelings), for everybody to see
 	          Hero:Of(userId?) -> walker?      the hero of a player who is here: .Hero:Face(...), :Pose("wave", 2)
+	          Hero:Lend(on)                    a film shows me with a figure of its own: mine is not seen until Lend(false)
 	          Hero:Mine() -> hero?             mine, for a spec, a photo, a cheer
 	          Hero:All() -> { walker }
 	          Hero:Move(path, userId?) -> boolean      "pose/star", "dance/paws", "awakening/..", "hand/.." (she uses what she
@@ -40,6 +41,7 @@ local saddle: any
 local tools: any
 local met: { [Player]: number } = {} -- when she last waved to somebody
 local dancing = 0 -- until the pets around are asked again
+local lent = false -- a film shows me with a figure of its own
 local waited = 0 -- how long my character has been there without a hero, in the first seconds of the game
 
 function System:Of(userId: number?): any
@@ -119,6 +121,18 @@ function System:Move(path: string, userId: number?): boolean
 	return true
 end
 
+--[[
+	A film shows me with a figure of its own (story): on = true, and neither the one that walks nor the character of Roblox is seen,
+	whatever happens to them meanwhile; false: they are there again in the same frame. There is one of me (tests/client_one).
+]]
+function System:Lend(on: boolean)
+	lent = on
+	local mine = walkers[ctx.Player]
+	if mine then
+		mine:Lend(on)
+	end
+end
+
 -- The same look has the same code, whatever table it comes in.
 local function name(wears: any): any
 	return wears.code or wears
@@ -158,6 +172,9 @@ local function come(player: Player, character: any)
 		waited = 0
 	end
 	walkers[player] = walker
+	if mine and lent then
+		walker:Lend(true)
+	end
 	walker.Hero._mover.Said = Feels.said(ctx, walker, mine)
 end
 
@@ -306,11 +323,11 @@ end
 local function veil(dt: number, comes: boolean)
 	local character = ctx.Player.Character
 	local Hero = require(ctx.Player.PlayerScripts.Core.Hero) :: any
-	if not character or waited >= Hero.WAIT then
+	if not character or waited >= Hero.WAIT and not lent then
 		return
 	end
 	waited = if comes then waited + dt else Hero.WAIT
-	Hero.Hide(character, waited < Hero.WAIT)
+	Hero.Hide(character, lent or waited < Hero.WAIT)
 end
 
 function System.Start()

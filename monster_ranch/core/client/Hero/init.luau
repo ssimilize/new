@@ -36,6 +36,7 @@
 		hero.Bond                   her Ride, while she sits on a monster (Walker)
 		hero.More = { [joint] = Vector3 }?   degrees over those of the pose: she leans into a turn, her legs come after
 		hero:Show(much)             1 = there, 0 = nothing of her to see; also after a change of clothes
+		hero:Lend(on)               a film shows this player with a figure of its own: she is not seen, whatever Show says meanwhile
 		hero:Awaken(id?) -> show    systems/hero: the second everybody waits for
 		hero:Effect(piece) -> { Stop }       an aura, a trail, a footstep
 		hero:As("far" | "crowd")    another hero comes near, or goes back into the crowd: the same clothes, drawn as one sees them
@@ -448,8 +449,18 @@ function Hero:Place(cframe: CFrame)
 	end
 end
 
+-- Somebody else shows this player (a film with a figure of its own): nothing of her is seen, whoever says Show meanwhile (an entrance that
+-- ends, the walker): what they said last counts again when she is back.
+function Hero:Lend(on: boolean)
+	if on ~= (self._lent == true) then
+		self._lent = on
+		self:Show(self._shows or 1)
+	end
+end
+
 function Hero:Show(much: number)
-	self._seen = clamp(much, 0, 1)
+	self._shows = clamp(much, 0, 1)
+	self._seen = if self._lent then 0 else self._shows
 	for _, part in self.Parts do
 		part.LocalTransparencyModifier = 1 - self._seen
 	end

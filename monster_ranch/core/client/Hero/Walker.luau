@@ -21,6 +21,7 @@
 		                           (Mind:Notice, Mind:React). world() says what it is like here, see Mind
 		Walker.Seconds(name) Walker.Dances(name)       how long a scene takes; is it a dance?
 		walker:Riding() -> boolean      on a monster (Ride): a pose is then only for her arms, back and head
+		walker:Lend(on)            a film shows this player with another figure: neither she nor her character is seen until Lend(false)
 		walker:Away() -> studs?         from the camera; nil = nobody sees her. Others begin as the crowd (Hero:As): who of them
 		                           gets painted clothes says systems/hero (Crowd)
 		walker.Doing               "stand" "walk" "run" "hop" "fall" "sit": what the body does
@@ -151,6 +152,12 @@ end
 function Walker:Look(look: any)
 	self._worn:Home()
 	self.Hero:Look(look)
+end
+
+function Walker:Lend(on: boolean)
+	self._lent = on
+	self.Hero:Lend(on)
+	self._left = 0 -- her character is asked for at once
 end
 
 function Walker:Size(k: number)
@@ -379,6 +386,7 @@ function Walker:Step(dt: number)
 	-- Somebody else shows the player, and hides the name with the character.
 	local taken = human.DisplayDistanceType == Enum.HumanoidDisplayDistanceType.None
 	local made = hero:Ready()
+	local lent = self._lent == true -- unseen she goes on, so that she is where she belongs when the film lets her go
 	local away = taken or not made
 	self._making += if made then 0 else dt
 	local camera = Workspace.CurrentCamera
@@ -394,9 +402,11 @@ function Walker:Step(dt: number)
 	if far > FAR then
 		away = true
 	end
-	self:_shines(dt, eye)
+	if not lent then
+		self:_shines(dt, eye)
+	end
 	self._left -= dt
-	local hides = not away or (self._own and not taken and not made and self._making < WAIT)
+	local hides = not away or lent or (self._own and not taken and not made and self._making < WAIT)
 	if hides and (self._left <= 0 or not self._hides) then
 		self._left = AGAIN
 		self:_hide(true)
@@ -529,7 +539,7 @@ function Walker:Step(dt: number)
 	hero:Place(place)
 	hero:Step(dt)
 	worn:Step(dt, {
-		seen = seen > 0.5,
+		seen = seen > 0.5 and not lent,
 		ground = ground,
 		moving = self.Doing == "run" or self.Doing == "walk",
 		near = far,

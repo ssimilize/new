@@ -46,6 +46,10 @@ on the ground all of her does it. It begins in the frame it is asked for. `Hero:
 | `notice` | `at` a place or a function, `seconds`? `much`? 0..1 | she looks there, eyes first, then head, then chest; asleep on her monster she wakes for it (from 0.5 on) |
 | any act or pose | `seconds`? | `packages/Wear`: `amazed`, `lookout`, `hug`, ... |
 
+**A film with a figure of its own** (story): `Hero:Lend(true)` when it begins, `Hero:Lend(false)` in the frame in which its own figure goes. Meanwhile neither
+my hero nor the character of Roblox is seen, whatever else calls `Show` (an entrance that ends, the walker itself), and she goes on moving, so that she
+stands where she belongs when she is back. Nobody else hides her or the character: there is one of me in every frame (`tests/client_one`).
+
 `at` as a function is asked every frame, so she keeps hold of what moves. `done` = fn, called once when it is over.
 By herself she hears `Big.Sized` (pull, pour, feed) and `Big.Refused` (no): nobody calls her for light. Whoever has the finger on a thing says
 `Hero:Held(key, at?, tall?, want?)`, and `Hero:Held(false)` when it lets go; she reaches for it, and what she is doing with light already goes on.
