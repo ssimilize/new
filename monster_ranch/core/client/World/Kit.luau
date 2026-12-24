@@ -84,6 +84,7 @@ local GUESS = 0.1 -- megabytes of a thing that is not here yet
 local LOST = 40 -- seconds until something the server sent and that never came is baked here
 local NEAR = 6 -- a thing wears its relief up to so many times its own size from its rim, ...
 local NEAR_MIN, NEAR_MAX = 24, 90 -- ... but at least and at most so many studs
+local NEAR_SPAN = 4 -- and no further than so many pictures of its tile: a live picture has no small ones, far fur turns to grit
 local FAR = 1.2 -- and takes it off this much farther away
 local COATS = 12 -- so many things change their coat in one look
 local AGAIN = 10 -- seconds until the server is asked once more for what it was still baking
@@ -565,6 +566,7 @@ local function formOf(template: Any): Any
 	end
 	local pivot = template:GetPivot():Inverse()
 	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
+	local span = math.huge
 	for index, part in list do
 		parts[index] = {
 			template = part,
@@ -574,11 +576,12 @@ local function formOf(template: Any): Any
 			shadow = part.CastShadow,
 			tile = part:GetAttribute("Tile"),
 		}
+		span = math.min(span, part:GetAttribute("Span") or math.huge)
 		local middle, half = parts[index].offset.Position, part.Size / 2
 		low, high = low:Min(middle - half), high:Max(middle + half)
 	end
 	local size = high - low
-	return { template = template, parts = parts, largest = math.max(size.X, size.Y, size.Z) }
+	return { template = template, parts = parts, largest = math.max(size.X, size.Y, size.Z), span = span }
 end
 
 function Kit:_computed(entry: Any, result: Any)
@@ -825,7 +828,8 @@ function Kit:_coats(most: number?, turn: number?)
 			continue
 		end
 		local size = form.largest * record.scale
-		local reach = math.clamp(size * NEAR, NEAR_MIN, NEAR_MAX)
+		local most = math.clamp(form.span * record.scale * NEAR_SPAN, NEAR_MIN, NEAR_MAX)
+		local reach = math.clamp(size * NEAR, NEAR_MIN, most)
 		local far = (instance:GetPivot().Position - eye).Magnitude - size / 2
 		if record.near then
 			if not allowed or far > reach * FAR then

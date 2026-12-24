@@ -144,7 +144,7 @@ end
 
 local project = {
 	{ "name", "monster_ranch" },
-	{ "globIgnorePaths", { list = { "**/*.spec.luau" } } },
+	{ "globIgnorePaths", { list = { "**/*.spec.luau", "core/client/Critters/Bodies.luau" } } },
 	{
 		"tree",
 		{

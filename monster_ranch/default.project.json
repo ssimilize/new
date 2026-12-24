@@ -1,6 +1,6 @@
 {
 	"name": "monster_ranch",
-	"globIgnorePaths": ["**/*.spec.luau"],
+	"globIgnorePaths": ["**/*.spec.luau", "core/client/Critters/Bodies.luau"],
 	"tree": {
 		"$className": "DataModel",
 		"ReplicatedFirst": {

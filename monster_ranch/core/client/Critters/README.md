@@ -175,7 +175,8 @@ python tools/pets.py staticat       # shapes, bones, moves and the shared runtim
 The shapes stay on the server (`systems/bodies`) and are sent when a client is about to see them: the light copy first, then the full
 one; her next form while she still eats. Bodies nobody wears go after a minute, except the last ten.
 
-A line without a folder keeps its old mesh: one entry in `Bodies.luau`, written by `python tools/bodies.py`.
+A line without a folder keeps its old mesh: one entry in `Bodies.luau`, written by `python tools/bodies.py`. All 36 lines have a folder, so the
+file only serves the specs: `scripts/project` leaves it out of the place.
 
 ### What it weighs (Staticat, measured 23 Dec 2026; 36 lines are 36 times that)
 

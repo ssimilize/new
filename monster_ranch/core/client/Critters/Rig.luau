@@ -16,7 +16,6 @@
 ]]
 
 local Lines = require(game:GetService("ReplicatedStorage").Content.Lines)
-local Bodies = require(script.Parent.Bodies)
 local Puppet = require(script.Parent.Puppet)
 local Shapes = require(script.Parent.Shapes)
 
@@ -353,7 +352,9 @@ function Rig.get(form: string): Rig
 			cache[form] = rig
 			return rig
 		end
-		local body = (Bodies :: any)[form]
+		-- The meshes from before the workshop: no line wears one any more, so a built place comes without them (scripts/project).
+		local old = script.Parent:FindFirstChild("Bodies")
+		local body = old and (require :: any)(old)[form]
 		assert(body, "Critters: there is no body called " .. tostring(form))
 		rig = Rig.of(form, body)
 		cache[form] = rig

@@ -176,6 +176,7 @@ function Bake:_piece(piece: Any): BasePart
 	end
 	if piece.tile then
 		part:SetAttribute("Tile", piece.tile) -- the client lays the picture on (core/client/World/Skins)
+		part:SetAttribute("Span", piece.span) -- how many studs one picture covers
 	end
 	return part
 end

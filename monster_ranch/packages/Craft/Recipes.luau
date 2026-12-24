@@ -10,7 +10,7 @@
 		    the start of a phone); in the working tree there is none, so a new recipe is never missing
 		Recipes.dressed(entry, stuff) -> entry | nil      the same thing made of another stuff (an id of content/Stuffs), "toon/barn@jelly"
 		Recipes.compute(entry) -> { name, landmark, pieces, plain, triangles }
-		    pieces = { { mesh = numbers for an EditableMesh, material, transparency, reflectance, light, blink, tile } }
+		    pieces = { { mesh = numbers for an EditableMesh, material, transparency, reflectance, light, blink, tile, span } }
 		    plain = { { kind, cframe-ready numbers, size, colour, material, ... } } at most Recipes.PLAIN
 		Recipes.judge(result) -> { "what is wrong", ... }
 
@@ -228,7 +228,8 @@ function Recipes.compute(entry: Any): Any
 				})
 			end
 		end
-		local mesh = one.shape:Finish(if one.tile then Craft.Tiles.span(one) else nil)
+		local span = if one.tile then Craft.Tiles.span(one) else nil
+		local mesh = one.shape:Finish(span)
 		if mesh.triangles == 0 then
 			continue -- an empty mesh (a second material that nothing took): the engine refuses to bake it, and the whole thing with it
 		end
@@ -241,6 +242,7 @@ function Recipes.compute(entry: Any): Any
 			light = one.light,
 			blink = one.blink,
 			tile = one.tile or nil,
+			span = span, -- studs, one picture of it
 			problems = nil,
 			shape = one.shape,
 		})
