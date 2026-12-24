@@ -169,3 +169,25 @@ Missing only without a finger:
 | A friend | Slide up: lend light. Tap: climb on. | Slide or tap. |
 | A flag, top left | First flag: album. Others: set down or whistle. Hold: album. | Which flag, and how long. |
 | At night, on a glowing thing | Pull light, or slide it larger. | The night. (`night/init.luau:468-476`) |
+
+## 4. Decided (lead, 24 Dec, 20:30Z)
+
+Rule for all: a deed that a finger can do has a key and a pad button too, and the tray at the bottom middle is where pictures to choose from appear. Never a page for one choice.
+
+| Gap | From now on | Who |
+|---|---|---|
+| Let a held wild one go early | The ribbon of the fight stays while it sits in the hands: pull it = it hops off, no hard feelings, half a treat's stars | ring |
+| Hop to another monster in a fight | Keyboard Z and C, pad LB and RB; the felt pictures show the letter | ring |
+| Set a friend down, whistle it back | Keyboard F2 and F3 (the flags show them), pad LB and RB outside a fight | hud |
+| Everything one does with another player | **One** prompt over a player: her own face. A tap opens the tray with at most four pictures: gift (swap), ring (a play fight, `Ring:Ask`), saddle (come up behind me), ear (hide). It ranks above egg and lantern, below a villager with a wish. The other one gets the same picture and taps it | folk builds the prompt and the tray, ring the answer to a play fight, hero the ear |
+| Take a worker off | The prompt over a workplace that has a worker shows the worker's face: tap = it hops down and comes along. A different one ridden there swaps with it | games (`work.Rest`) |
+| Coat and hat on a monster | In the album under Ride: a hanger; the tray shows the coats and hats she has, tap = on, tap again = off. At the washing line: tap a nightcap = it sits on the lead's head | wild (`friends.Dress`), home |
+| Own monster a treat | In the album the bowl beside the hanger, the tray shows the three treats it likes best of those in the basket. Sharing by hand from the ground stays | wild (`hold.Treat`) |
+| Go and see somebody's ranch | On the map every ranch has the face of its owner; tap = `home.Visit`. Friends of Roblox first | hud |
+| A present for somebody who is away | The letterbox at the gate (step 7): prompt, the tray shows the last six small things she has; one a day for each ranch | home |
+| Up to a giant who already walks | His tail trails on the ground: touch it, and it lifts her onto his back | hills |
+| Pad in build mode | Left stick walks, right stick moves the thing in front of her on the grid, A sets it down, X turns, Y copies, B puts it back into the bag, LB and RB choose the thing next to it | home |
+| Pad at the lantern of the evening | Left and right choose the worker, up and down drag it, A lets go | games |
+| Help! | One of the eight signs: the paw held up (`NUMBERS.md` 21.18), key 6 of the wheel; by itself when a fight has lasted longer than a minute | hero |
+
+Meant like this: no bag page (things lie on the shelf, in the album, in the wardrobe, where one uses them), no button for walking on and off a giant at home, none for calling a Hill, a wild one always bows first.
