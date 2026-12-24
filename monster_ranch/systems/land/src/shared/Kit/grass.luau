@@ -47,6 +47,40 @@ local GRASS = {
 	{ 2, 0.3, 1.5, 300 },
 }
 
+-- Three flowers of one swathe on their stalks, with a few blades: each a star of flat petals that looks up.
+local function blossoms(colours: { number }, petals: number, size: number): any
+	return function(make)
+		local Shape = make.Shape
+		local out = tuft(Shape, { GRASS[2], GRASS[5] }, 0x2FA338, 0x7FDC4C)
+		for i, f in { { 0.1, 2.7, 0.2, 14 }, { 1.2, 1.9, -0.7, -18 }, { -0.9, 2.1, 0.9, 20 } } do
+			out:Add(
+				Shape.tube(
+					{ { f[1] * 0.4, 0, f[3] * 0.4 }, { f[1], f[2], f[3] } },
+					0.1,
+					{ sides = 3, smooth = 1, colour = 0x3DB548 }
+				)
+			)
+			local star = Shape.lathe(
+				{ { 0, 0.34 }, { 0.3, 0.2 }, { 1, 0.42 }, { 0, -0.06 } },
+				{ sides = petals * 2, soft = 180, colour = colours[1] }
+			)
+			star:Warp(function(x, y, z)
+				local deep = 0.72 + 0.28 * math.cos(math.atan2(z, x) * petals)
+				return x * deep, y, z * deep
+			end)
+			star:Paint(function(x, _, z)
+				local out = math.sqrt(x * x + z * z)
+				return if out < 0.2
+					then 0xFFF3B0
+					else Shape.Colour.mix(colours[1], colours[2], math.clamp(out * 1.2 - 0.15, 0, 1))
+			end)
+			local much = size * (1.1 - 0.12 * i)
+			out:Add(star:Scale(much, much, much):Turn(f[4], i * 40, f[4] * 0.6), f[1], f[2], f[3])
+		end
+		return { make.Craft.piece(out, "SmoothPlastic") }
+	end
+end
+
 return {
 	["toon/tuft"] = function(make)
 		return { make.Craft.piece(tuft(make.Shape, GRASS, 0x2FA338, 0x9BEF58), "SmoothPlastic") }
@@ -70,6 +104,9 @@ return {
 		out:Add(Shape.ball(Vector3.new(0.75, 0.5, 0.75), 1):Paint(0xFFC23A):Soft(180), 0, 3.55, 0.4)
 		return { make.Craft.piece(out, "SmoothPlastic") }
 	end,
+	["toon/tuft_pink"] = blossoms({ 0xFF6FB0, 0xFFB7DA }, 5, 0.95),
+	["toon/tuft_sun"] = blossoms({ 0xFFB21E, 0xFFE75C }, 7, 0.85),
+	["toon/tuft_lilac"] = blossoms({ 0x7E55E8, 0xC9A4FF }, 4, 1.05),
 	-- Three drops that stand up.
 	["jelly/tuft"] = function(make)
 		local Shape = make.Shape

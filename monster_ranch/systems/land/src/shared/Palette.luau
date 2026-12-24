@@ -2,7 +2,10 @@
 	Palette: what the ground of each land is made of. Terrain has slots; 23 to 63 are free for looks of our own.
 
 	  Palette.Slots[slot] = { material, variant, colour }     what the server lays into the terrain
-	  Palette.Of[land] = { top, patch, cliff, road, shore }   slots; painted also { summer, autumn, winter }
+	  Palette.Of[land] = { top, patch, cliff, road, shore, bloom = { slots }, weave, rare }   painted also { summer, autumn, winter }
+	                                                          bloom: what else lies in the meadow; weave: how (Ground.Look): spots of
+	                                                          flowers, the squares of a quilt, strokes of a brush
+	  Palette.Flower[slot] = "pink" | "sun" | "lilac"         what blooms on this ground of Toon
 	  Palette.BED, Palette.SEAM, Palette.HEM                  the ground under water, the cloth of the seams and its hem
 	  Palette.Variants[name] = { base, StudsPerTile, maps }   Roblox's own maps, nothing uploaded. Without a colour map the
 	                                                          ground has exactly the colour of its slot
@@ -38,7 +41,7 @@ local ROWS: { { any } } = {
 	{ "clay", C, 0xE07A4B, C, 0xCF6240, C, 0xB54A32, C, 0xF6C47C },
 	{ "plush", F, 0xF7A1BF, F, 0xB6A0EA, F, 0xE8789E, F, 0xFFEFD2 },
 	{ "foil", R, 0x3B2A8C, R, 0x55309C, R, 0x24185E, W, 0xFFD35A },
-	{ "painted", G, 0x9CD66B, G, 0xFFB3C6, R, 0x3E8F63, W, 0xE9AE4C },
+	{ "painted", G, 0x9CD66B, G, 0xFF9CC4, R, 0x3E8F63, W, 0xE9AE4C },
 	{ "film", W, 0xDAD4C6, W, 0xB9B3A6, R, 0x55534F, R, 0x232326 },
 	{ "fluff", F, 0xFFFFFF, F, 0xE4DAFF, F, 0xC7B8F4, F, 0xFFD9BE },
 	{ "moon", C, 0xCBC3E2, C, 0xA99FCB, C, 0x74699E, C, 0xF6E7B4 },
@@ -63,11 +66,20 @@ for _, row in ROWS do
 end
 of.painted.summer = slot(G, 0xF2D24B)
 of.painted.autumn = slot(G, 0xF08A3C)
-of.painted.winter = slot(F, 0xEEF4FF)
+of.painted.winter = of.fluff.top -- there are 41 slots and no more: what is nearly the same colour is the same
+
+local LILAC = slot(G, 0xB690FF)
+of.toon.bloom, of.toon.weave = { of.painted.patch, of.painted.summer, LILAC }, "spots"
+of.jelly.bloom, of.jelly.weave = { of.painted.patch, LILAC }, "spots"
+of.plush.bloom, of.plush.weave = { of.plush.patch, of.plush.road, slot(F, 0x8FD6F2) }, "quilt"
+of.painted.bloom, of.painted.weave = { of.toon.top, of.painted.summer }, "strokes"
+of.fluff.bloom, of.fluff.weave, of.fluff.rare = { of.plush.top, of.plush.patch }, "spots", 0.14
+of.moon.bloom, of.moon.weave, of.moon.rare = { of.moon.road }, "spots", 0.1
+Palette.Flower = { [of.painted.patch] = "pink", [of.painted.summer] = "sun", [LILAC] = "lilac" }
 
 Palette.Slots = slots
 Palette.Of = of
 Palette.BED = slot(S, 0x2C9FC4)
-Palette.SEAM = slot(F, 0xFFF1DC)
+Palette.SEAM = of.plush.road
 
 return Palette

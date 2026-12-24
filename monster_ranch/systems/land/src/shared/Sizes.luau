@@ -77,6 +77,7 @@ return {
 	["toon/bale"] = { 11, 15, 15, -7.4 },
 	["toon/balloon"] = { 27, 43, 27, -25.8 },
 	["toon/bird"] = { 2, 2, 4, -0 },
+	["toon/boulder"] = { 19, 14, 17, -1.4 },
 	["toon/cottage"] = { 23, 23, 26, -0.4 },
 	["toon/daisies"] = { 5, 2, 5, -0.1 },
 	["toon/daisies_blue"] = { 6, 2, 5, -0.1 },
@@ -120,4 +121,9 @@ return {
 	["toon/steps"] = { 44, 1, 103, -0.3 },
 	["toon/sunflower"] = { 25, 29, 5, -1.8 },
 	["toon/treehouse"] = { 14, 21, 11, -2.2 },
+	["toon/wetstone_1"] = { 9, 5, 9, -0.9 },
+	["toon/wetstone_2"] = { 9, 6, 8, -0.9 },
+	["toon/wetstone_3"] = { 8, 6, 8, -0.9 },
+	["toon/wetstone_4"] = { 9, 6, 9, -0.9 },
+	["toon/wetstone_5"] = { 10, 7, 9, -0.9 },
 } :: { [string]: { number } }

@@ -4,6 +4,7 @@
 
 		local sky = Sky.new(ctx, hour, weather)       hour() -> 0..24, weather(land) -> coat | "clear"
 		sky:Step(dt, eye)      sky:Land() -> land     sky:Destroy()
+		sky:Hour() -> 0..24
 		sky:Ask(hour?, coat?)  only this, from now on (pictures, films, specs); nothing: by the clock
 ]]
 
@@ -58,7 +59,7 @@ function Sky.new(ctx: any, hour: () -> number, weather: (string) -> string): any
 		_time = 0,
 	}, Sky)
 	self._light = function(base: any): any
-		return Air.light(base, self._askHour or hour(), self._coat, self._share)
+		return Air.light(base, self:Hour(), self._coat, self._share)
 	end
 	return self
 end
@@ -67,10 +68,15 @@ function Sky:Land(): string?
 	return self._land
 end
 
+-- What the screen shows, also when somebody has asked for another one.
+function Sky:Hour(): number
+	return self._askHour or self._hour()
+end
+
 function Sky:Ask(hour: number?, coat: string?)
 	self._askHour, self._askCoat = hour, coat
-	if coat and FALLS[coat] then
-		self:_turn(coat)
+	if coat then
+		self:_turn(if FALLS[coat] then coat else nil)
 		self._share = 1
 	end
 	if self._land then
@@ -155,7 +161,7 @@ function Sky:Step(dt: number, eye: Vector3)
 	elseif self._coat then
 		self._share = math.min(1, self._share + dt / BLEND)
 	end
-	local hour = self._askHour or self._hour()
+	local hour = self:Hour()
 	local row = if self._coat and self._share > 0.3
 		then FALLS[self._coat]
 		elseif Air.dark(hour) > 0.8 then NIGHT

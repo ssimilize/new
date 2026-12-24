@@ -14,9 +14,11 @@ local Rules = require(ReplicatedStorage.Content.Big)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
+local Air = require(ReplicatedStorage.Systems.Land.Air)
 local Far = require(script.Far)
 local Grass = require(script.Grass)
 local Hound = require(script.Hound)
+local Lamps = require(script.Lamps)
 local Sky = require(script.Sky)
 local Stream = require(script.Stream)
 
@@ -27,6 +29,7 @@ local stream: any
 local hound: any
 local grass: any
 local sky: any
+local lamps: any
 local near: { [string]: boolean } = {}
 
 require(ReplicatedStorage.Systems.Land.Api)(Land)
@@ -80,6 +83,7 @@ end
 
 function Land.Init(context)
 	ctx = context
+	lamps = Lamps.new(ctx)
 	stream = Stream.new(ctx, {
 		factor = function(row)
 			if not row.key then
@@ -90,6 +94,12 @@ function Land.Init(context)
 		end,
 		gone = function(key)
 			return ctx.Store:Get("global.Land.gone." .. key) ~= nil
+		end,
+		shown = function(one)
+			lamps:Shown(one)
+		end,
+		hidden = function(one)
+			lamps:Hidden(one)
 		end,
 	})
 	ctx.Cue:Subscribe("Big.Sized", function(key)
@@ -138,6 +148,9 @@ local function shell()
 end
 
 function Land.Start()
+	ctx.Critters.Floor(function(x, z) -- everybody who walks stays on it and leans into the slope
+		return Land:Height(x, z)
+	end)
 	ctx.Store:WhenReady(function()
 		task.delay(Config.SHELL, shell)
 		ctx:OnStep(look, { name = "Near", hz = 2 })
@@ -148,6 +161,12 @@ function Land.Start()
 		end, function(land)
 			return Land:Weather(land)
 		end)
+		ctx:OnStep(function()
+			local camera = workspace.CurrentCamera
+			if camera then
+				lamps:Step(Air.dark(sky:Hour()), camera.CFrame.Position)
+			end
+		end, { name = "Lamps", hz = 3 })
 		ctx:OnStep(function(dt)
 			stream:Step()
 			local camera = workspace.CurrentCamera

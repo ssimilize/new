@@ -3,9 +3,11 @@
 --[[
 	Stream: the things of all lands near by, each as far away as it is large, a little work every frame.
 
-		Stream.new(ctx, { factor = fn(row) -> number, gone = fn(key) -> boolean }) -> stream
+		Stream.new(ctx, { factor = fn(row) -> number, gone = fn(key) -> boolean, shown = fn(one), hidden = fn(one) }) -> stream
+		                             one = { row, at, factor, long }: a thing that stands now, or not any more
 		stream:Step()
-		stream:Again(key, was?)      its size or being there has changed; it goes from `was` (a factor) to its size with a swing
+		stream:Again(key, was?)      its size or being there has changed; it goes from `was` (a factor) to its size with a swing.
+		                             One that was gone and is seen from here comes up out of the ground; one that goes, goes with a puff
 		stream:Root(row) -> instance | nil
 		stream:Waiting() -> count    how many are wanted and not down yet
 		stream:Count() -> all, shown
@@ -20,6 +22,7 @@ local SEAMS = "seams" -- read like a land, after the last one
 local LOOKS = 8 -- all are looked at once in so many frames
 local STAY = 1.12 -- shown until so much farther
 local BUCKETS = 6
+local LOOK = 160 -- studs in which going and coming is shown
 local SWING = 0.45 -- seconds in which a thing takes its new size
 local clamp, max, floor = math.clamp, math.max, math.floor
 
@@ -82,10 +85,12 @@ function Stream:_put(one: any)
 		one.life = World.Life:Add(thing, { far = one.long * 12 })
 		self._wheels[one] = true
 	end
+	self._ask.shown(one)
 end
 
 function Stream:_drop(one: any)
 	if one.thing then
+		self._ask.hidden(one)
 		self._ctx.World.Kit:Drop(one.thing)
 		one.thing, one.life = nil, nil
 		self._wheels[one] = nil
@@ -107,6 +112,23 @@ function Stream:Count(): (number, number)
 	return #self._all, self._shown
 end
 
+-- Near enough that somebody may be looking at it.
+function Stream:_seen(one: any): boolean
+	local camera = workspace.CurrentCamera
+	return camera ~= nil and (one.at.Position - camera.CFrame.Position).Magnitude < max(LOOK, one.long * 12)
+end
+
+function Stream:_burst(name: string, one: any, factor: number)
+	if self:_seen(one) then
+		local size = max(one.row.wide, one.row.tall) * factor
+		self._ctx.Stage.Fx:Burst(
+			name,
+			one.at.Position + Vector3.new(0, size * 0.3, 0),
+			{ size = clamp(size / 5, 0.5, 6) }
+		)
+	end
+end
+
 function Stream:Again(key: string, was: number?)
 	local row = Things.get(key)
 	local one = row and self._of[row]
@@ -115,10 +137,20 @@ function Stream:Again(key: string, was: number?)
 	end
 	for _, part in { row, table.unpack(row.parts or {}) } do
 		local it = self._of[part]
-		local before, shown = it.factor, it.thing ~= nil
+		local before, shown, gone = it.factor, it.thing ~= nil, it.gone
 		self:_drop(it)
 		measure(self, it)
-		if shown and not it.gone then
+		if shown and it.gone and part == row then
+			self:_burst("poof", it, before)
+		end
+		local grows = gone and not it.gone and self:_seen(it)
+		if grows then
+			before = 0.03 * it.factor
+			if part == row then
+				self:_burst("petals", it, it.factor)
+			end
+		end
+		if (shown or grows) and not it.gone then
 			self:_put(it)
 			local from = (was or before) / it.factor
 			if math.abs(from - 1) > 0.01 then

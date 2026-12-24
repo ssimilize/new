@@ -1,0 +1,156 @@
+--[[
+	Lamps: what burns at night. A lamp is a thing of the lands whose recipe has a row here; in the evening they go on one after the
+	other, in the morning out. The glass is a piece of its own, dark or of light; only the nearest few throw real light.
+
+		Lamps.new(ctx) -> lamps       lamps:Shown(one)  lamps:Hidden(one)     Stream says which stand: one = { row, at, factor, long }
+		lamps:Step(dark, eye)         a few times a second; dark = Air.dark(hour)          lamps:Count() -> all, burning
+]]
+
+local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
+
+local function rgb(hex: number): Color3
+	return Color3.fromRGB(hex // 65536, hex // 256 % 256, hex % 256)
+end
+
+-- at: the middle of the glass, before scaling. WARM is as yellow as the bulb, or it would turn white over the blue of the night.
+local WARM = rgb(0xFFA63D)
+local ROWS: { [string]: any } = {
+	["toon/lantern"] = {
+		at = Vector3.new(1.7, 5.4, 0),
+		on = "toon/lantern_light",
+		off = "toon/lantern_glass",
+		lit = rgb(0xFFE08A),
+		dark = rgb(0xE4DDF2),
+		range = 26,
+	},
+}
+local REAL = { 0, 4, 8 } -- real lights by quality
+local HEAR = 110
+
+local Lamps = {}
+Lamps.__index = Lamps
+Lamps.Rows = ROWS
+
+function Lamps.new(ctx: any): any
+	return setmetatable({ _ctx = ctx, _all = {}, _count = 0 }, Lamps)
+end
+
+local function glass(self: any, lamp: any)
+	local Kit, row, one = self._ctx.World.Kit, lamp.row, lamp.one
+	if lamp.glass then
+		Kit:Drop(lamp.glass)
+	end
+	local size = one.row.scale * one.factor
+	lamp.glass = Kit:Put(if lamp.on then row.on else row.off, one.at * CFrame.new(row.at * size), {
+		scale = size,
+		colour = if lamp.on then row.lit else row.dark,
+		shadow = false,
+	})
+	if lamp.light then
+		lamp.light:Destroy()
+		lamp.light = nil
+	end
+	if lamp.glow then
+		lamp.glow:Destroy()
+		lamp.glow = nil
+	end
+	if not lamp.on then
+		return
+	end
+	local where = Instance.new("Attachment")
+	where.Name = "LampGlow"
+	where.Parent = workspace.Terrain
+	where.WorldPosition = (one.at * CFrame.new(row.at * size)).Position
+	local glow = Instance.new("ParticleEmitter") -- one slow ball of light at a time: it breathes
+	self._ctx.Stage.Fx:Sprite(glow, "glow")
+	glow.Color = ColorSequence.new(WARM)
+	glow.LightEmission, glow.LightInfluence = 0.45, 0
+	glow.Size = NumberSequence.new(7 * size)
+	glow.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, 0.35),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	glow.Lifetime = NumberRange.new(2.4)
+	glow.Rate = 2 / 2.4
+	glow.Speed = NumberRange.new(0)
+	glow.Parent = where
+	lamp.glow = where
+end
+
+function Lamps:Shown(one: any)
+	local row = ROWS[one.row.recipe]
+	if not row then
+		return
+	end
+	local n = Rng.seed("lamp", one.row.x, one.row.z)
+	local lamp = { one = one, row = row, when = 0.25 + n % 100 / 100 * 0.45, on = (self._dark or 0) > 0.5 }
+	self._all[one] = lamp
+	glass(self, lamp)
+end
+
+function Lamps:Hidden(one: any)
+	local lamp = self._all[one]
+	if not lamp then
+		return
+	end
+	self._all[one] = nil
+	self._ctx.World.Kit:Drop(lamp.glass)
+	if lamp.glow then
+		lamp.glow:Destroy() -- and the light in it
+	end
+end
+
+function Lamps:Step(dark: number, eye: Vector3)
+	self._dark = dark
+	local near = {}
+	for one, lamp in self._all do
+		local away = (one.at.Position - eye).Magnitude
+		local on = dark > lamp.when
+		if on ~= lamp.on then
+			lamp.on = on
+			glass(self, lamp)
+			if away < HEAR then
+				local Stage = self._ctx.Stage
+				local at = one.at.Position + Vector3.new(0, 5, 0)
+				Stage.Sound:Play(
+					if on then "ding" else "clink",
+					{ at = at, pitch = 0.85 + lamp.when * 0.5, volume = 0.5 }
+				)
+				if on then
+					Stage.Fx:Burst("sparks", at, { size = 0.8, colour = lamp.row.lit })
+				end
+			end
+		end
+		if on then
+			table.insert(near, { away, lamp })
+		end
+	end
+	table.sort(near, function(a, b)
+		return a[1] < b[1]
+	end)
+	local real = REAL[self._ctx.Prefs.Quality()] or 4
+	for i, entry in near do
+		local lamp = entry[2]
+		if i <= real and not lamp.light then
+			local light = Instance.new("PointLight")
+			light.Color, light.Range, light.Brightness, light.Shadows = WARM, lamp.row.range, 2.6, false
+			light.Parent = lamp.glow
+			lamp.light = light
+		elseif i > real + 2 and lamp.light then
+			lamp.light:Destroy()
+			lamp.light = nil
+		end
+	end
+end
+
+function Lamps:Count(): (number, number)
+	local all, burning = 0, 0
+	for _, lamp in self._all do
+		all += 1
+		burning += if lamp.on then 1 else 0
+	end
+	return all, burning
+end
+
+return Lamps

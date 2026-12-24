@@ -22,6 +22,30 @@ local STEPS = {
 	{ up = 34, cell = 9.5, many = { 12, 22, 30 }, low = 0.7, high = 1.6 },
 	{ up = 1e9, cell = 24, many = { 0, 18, 26 }, low = 1.4, high = 2.6 },
 }
+local TALL = Vector3.new(335, 0, 330) -- Tall Grass (design/wild/lands/toon.md)
+-- What lies between the blades for a kitten: { recipe, share of the cells, scale }.
+local TINY: { [string]: { any } } = {
+	toon = {
+		{ "toon/tiny_clover", 0.09, 1.1 },
+		{ "toon/tiny_shroom", 0.045, 1.2 },
+		{ "toon/tiny_dew", 0.05, 1 },
+		{ "toon/tiny_lady", 0.018, 0.9 },
+		{ "toon/tiny_crumb", 0.014, 1 },
+		{ "toon/tiny_luck", 0.001, 1.1 },
+	},
+	jelly = { { "jelly/decor_gum", 0.08, 1.4 }, { "jelly/star", 0.012, 0.5 }, { "jelly/cherry", 0.03, 0.25 } },
+	clay = { { "clay/clod", 0.08, 0.4 }, { "clay/star", 0.01, 0.4 } },
+	plush = { { "plush/decor_pin", 0.05, 1.2 }, { "plush/yarn", 0.03, 0.35 }, { "plush/star", 0.01, 0.5 } },
+	foil = { { "foil/star", 0.04, 0.6 } },
+	painted = { { "painted/decor_dab", 0.05, 0.8 }, { "painted/star", 0.012, 0.4 } },
+	film = { { "film/flower", 0.04, 0.4 }, { "film/star", 0.01, 0.4 } },
+	fluff = {
+		{ "fluff/feather", 0.06, 0.6 },
+		{ "fluff/decor_mallow", 0.03, 0.9 },
+		{ "fluff/star", 0.01, 0.5 },
+	},
+	moon = { { "moon/rock", 0.05, 0.25 }, { "moon/star", 0.02, 0.5 } },
+}
 local PUT = 0.0008 -- seconds a frame
 local HOME = 54 -- studs around a site where nothing of this grows
 
@@ -51,13 +75,27 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 	local n = Rng.seed("tuft", gx, gz, step.cell)
 	local a, b, c, d = n % 997 / 997, n // 997 % 991 / 991, n // 13 % 983 / 983, n // 89 % 977 / 977
 	local x, z = (gx + 0.15 + 0.7 * a) * step.cell, (gz + 0.15 + 0.7 * b) * step.cell
-	-- in tufts and glades, not as if somebody had sown them
+	local bloom = Ground.Bloom(x, z)
+	local tiny: any = nil
+	if step.cell < 5 then
+		local at = (a * 31 + b * 17) % 1
+		for _, row in TINY[Ground.At(x, z)] do
+			at -= row[2]
+			if at < 0 then
+				tiny = row
+				break
+			end
+		end
+	end
+	-- in tufts and glades, not as if somebody had sown them; close together where it blooms
 	if
-		c
-		> 0.3
-			+ 1.1 * noise(x / 37, z / 37, 3.1)
-			+ 0.5 * noise(x / 11, z / 11, 7.7)
-			+ (if step.cell < 5 then 0.25 else 0)
+		not tiny
+		and c
+			> (if bloom then 0.75 else 0.34) + 1.1 * noise(x / 37, z / 37, 3.1) + 0.5 * noise(
+				x / 11,
+				z / 11,
+				7.7
+			) + (if step.cell < 5 then 0.25 else 0)
 	then
 		return nil
 	end
@@ -78,7 +116,21 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 			end
 		end
 	end
-	local name = if id == "toon" and d < 0.13 then "toon/tuft_bud" else id .. "/tuft"
+	if tiny then
+		return tiny[1], CFrame.new(x, h, z) * CFrame.Angles(0, a * 6.28, 0), tiny[3] * (0.75 + 0.5 * d)
+	end
+	local name = id .. "/tuft"
+	if id == "toon" and step.cell < 5 and (x - TALL.X) ^ 2 + (z - TALL.Z) ^ 2 < 82 * 82 then -- the jungle, only for a kitten
+		return "toon/blades", CFrame.new(x, h, z) * CFrame.Angles(0, a * 6.28, 0), 0.75 + 0.5 * d
+	end
+	if id == "toon" then
+		local flower = bloom and slot == bloom and Palette.Flower[bloom]
+		if flower and d < 0.8 then
+			name = "toon/tuft_" .. flower
+		elseif d < 0.13 then
+			name = "toon/tuft_bud"
+		end
+	end
 	local scale = step.low + (step.high - step.low) * d * d
 	return name, CFrame.new(x, Ground.Height(x, z), z) * CFrame.Angles(0, a * 6.28, 0), scale
 end

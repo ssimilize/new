@@ -13,6 +13,7 @@ at duck 30,6 float x1 turn300 bob0.3
 at duck 88,74 float x0.8 turn20 bob0.3
 ring daisies 16 0,18 118 x1.6-2.4
 
+at boulder -120,362 horse x1.3 turn40
 at goose -62,432 y20 horse x1 turn180 breathe0.03
 at goose -146,404 horse x1 turn60 breathe0.03
 at goose -138,416 horse x0.8 turn100 breathe0.03
@@ -126,4 +127,10 @@ strew molehill 12 0,0 600 kitten x0.5-0.9
 strew sunflower 14 0,0 600 house x0.6-1 sway3
 strew bale 9 0,0 560 horse x0.6-0.8
 strew sheep 8 0,0 560 horse x0.9-1.1 breathe0.04
+
+at wetstone_1 -114,72 turn20
+at wetstone_2 -60,114 turn80
+at wetstone_4 0,128 turn200
+at wetstone_3 60,122 x0.25
+at wetstone_5 114,72 turn300
 ]]

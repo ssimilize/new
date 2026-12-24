@@ -1,5 +1,5 @@
 -- The land as one sees it, without Studio: python tools/shot.py systems/land/preview/land_view.scene.luau --strip 2 --size 960x540
--- Which views: build/labs/land_view.txt, one a line: name  x z height-of-the-eye  x z height-to-look-at  [field of view]
+-- Which views: build/labs/land_view.txt, one a line: name  x z height-of-the-eye  x z height-to-look-at  [field of view] [hour] [weather]
 return function(s)
 	local RS = s.game:GetService("ReplicatedStorage")
 	local text = VIEWS -- set by view.py, as CLIENTS and REACH below
@@ -24,10 +24,15 @@ return function(s)
 	sea.Parent = s.workspace
 	for line in string.gmatch(text, "[^\n]+") do
 		local name, rest = string.match(line, "^(%S+)%s+(.+)$")
-		local n = {}
+		local n, coat = {}, "clear"
 		for word in string.gmatch(rest, "%S+") do
-			table.insert(n, tonumber(word))
+			if tonumber(word) then
+				table.insert(n, tonumber(word))
+			else
+				coat = word
+			end
 		end
+		Land:Ask(n[8] or 11, coat)
 		local eye = Vector3.new(n[1], Ground.Height(n[1], n[2]) + n[3], n[2])
 		local goal = Vector3.new(n[4], Ground.Height(n[4], n[5]) + n[6], n[5])
 		for _, part in tiles do

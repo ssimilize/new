@@ -3,11 +3,11 @@
 
 -- A stone that has lain in the sun for a thousand years: fat, with one flat place to stand on.
 local function stone(Shape, size: Vector3, seed: number, colours: { number }): any
-	local shape = Shape.ball(size, 3, 0.35):Lumps(size.Y * 0.09, size.X * 0.42, seed):Move(0, size.Y * 0.36, 0)
+	local shape = Shape.ball(size, 5, 2.7):Lumps(size.Y * 0.09, size.X * 0.42, seed):Move(0, size.Y * 0.36, 0)
 	shape:Warp(function(x, y, z)
 		-- its belly lies in the ground, its top is trodden flat
 		local top = size.Y * 0.8
-		return x, if y > top then top + (y - top) * 0.3 else math.max(y, -0.6), z
+		return x, if y > top then top + (y - top) * 0.3 elseif y < -0.6 then -0.6 + (y + 0.6) * 0.12 else y, z
 	end)
 	return shape:Paint(function(x, y, z)
 		local up = math.clamp(y / (size.Y * 0.8), 0, 1)
@@ -20,28 +20,28 @@ end
 local function wet(number: number, size: Vector3, colours: { number }): any
 	return function(make)
 		local Shape = make.Shape
-		local shape = stone(Shape, size, number * 7.3, colours)
+		local shape = stone(Shape, size, number * 5.1 + 2, colours)
 		return make.Craft.toon(shape, { unit = 5, line = 0.16, strokes = 0, shade = 0.22, shine = true })
 	end
 end
 
 local function reed(Shape, long: number, thick: number, lean: number, turn: number): any
-	local shape = Shape.tube(
-		{
-			{ 0, -1, 0 },
-			{ lean * 0.08, long * 0.35, 0 },
-			{ lean * 0.36, long * 0.72, 0 },
-			{ lean * 0.8, long * 0.96, 0 },
-			{ lean * 1.25, long * 0.93, 0 },
-		},
-		function(t)
-			return thick * (0.7 + 0.45 * math.sin(math.min(t * 1.5, 1) * math.pi)) * (1 - t ^ 3 * 0.95)
-		end,
-		{ sides = 5, smooth = 2, colour = 0x6FD64A, soft = 180, flat = 0.4 }
-	)
+	local shape = Shape.tube({
+		{ 0, -1, 0 },
+		{ lean * 0.08, long * 0.35, 0 },
+		{ lean * 0.36, long * 0.72, 0 },
+		{ lean * 0.8, long * 0.96, 0 },
+		{ lean * 1.25, long * 0.93, 0 },
+	}, function(t)
+		return thick * (0.7 + 0.45 * math.sin(math.min(t * 1.5, 1) * math.pi)) * (1 - t ^ 3 * 0.95)
+	end, { sides = 5, smooth = 2, colour = 0x6FD64A, soft = 180, flat = 0.4 })
 	shape:Paint(function(_, y)
 		local up = math.clamp(y / long, 0, 1)
-		return Shape.Colour.mix(Shape.Colour.mix(0x1F8A3C, 0x4FCB45, up * 2), 0xC2F76B, math.max(0, up * 2 - 1))
+		return Shape.Colour.mix(
+			Shape.Colour.mix(0x1F8A3C, 0x4FCB45, up * 2),
+			0xC2F76B,
+			math.max(0, up * 2 - 1)
+		)
 	end)
 	return shape:Turn(0, turn, 0)
 end

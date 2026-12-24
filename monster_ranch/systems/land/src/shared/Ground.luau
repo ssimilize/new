@@ -200,6 +200,37 @@ end
 
 local BED, SEAM = Palette.BED, Palette.SEAM
 
+-- What else lies in a meadow, seen from a hill as a swathe of colour. A swathe is speckled, voxel by voxel, as flowers are.
+local function woven(look: any, x: number, z: number): number?
+	local bloom, weave = look.bloom, look.weave
+	if weave == "quilt" then -- squares of 60 studs, a little askew; a quarter of them is plain
+		local u, v = (x * 0.966 + z * 0.259) / 60, (z * 0.966 - x * 0.259) / 60
+		local n = (floor(u) * 7 + floor(v) * 13 + floor(u) * floor(v) * 5) % 8
+		return if n < 2 then nil else bloom[n % #bloom + 1]
+	end
+	local across, along = 46, 46
+	if weave == "strokes" then
+		x, z = x * 0.8 + z * 0.6, z * 0.8 - x * 0.6
+		across, along = 120, 15
+	end
+	for i, slot in bloom do
+		local much = noise(x / across + 31.7 * i, z / along - 17.3 * i, 2.9 * i) - 0.3 - (look.rare or 0)
+		if much > 0 then
+			-- one number for each voxel
+			local a, b = floor(x / 4), floor(z / 4)
+			local dice = (a * 12.9898 + b * 78.233) % 1 * 43.7585 % 1
+			return if weave == "strokes" or dice < 0.35 + much * 4 then slot else nil
+		end
+	end
+	return nil
+end
+
+-- The colour that blooms here, or nil.
+function Ground.Bloom(x: number, z: number): number?
+	local look = Palette.Of[Ground.At(x, z)]
+	return if look.bloom then woven(look, x, z) else nil
+end
+
 function Ground.Look(x: number, z: number, h: number, slope: number, road: number): number
 	local east, south = clamp(floor(x / SIDE + 0.5), -1, 1), clamp(floor(z / SIDE + 0.5), -1, 1)
 	local lx, lz = x - east * SIDE, z - south * SIDE
@@ -231,7 +262,8 @@ function Ground.Look(x: number, z: number, h: number, slope: number, road: numbe
 			return if patch and season == "summer" then look.top else look[season]
 		end
 	end
-	return if patch then look.patch else look.top
+	local bloom = look.bloom and h > 4 and woven(look, x, z)
+	return bloom or if patch then look.patch else look.top
 end
 
 -- ─── What was asked once ────────────────────────────────────────────────────────

@@ -286,8 +286,8 @@ function Things.keyed(id: string): { [number]: any }
 	return get(id).keyed
 end
 
--- What holds the lands together (Kit/seam): the thread over every seam, except where a road crosses, and a button at the four
--- corners inside the map. Rows as above, without a key; `land` is the one north or west of it.
+-- What holds the lands together (Kit/seam): the thread over every seam, except where a road crosses, a button at the four
+-- corners inside the map, and the clouds around it. Rows as above, without a key; `land` is the one north or west of it.
 local sewn: { any }?
 function Things.seams(): { any }
 	if sewn then
@@ -351,6 +351,22 @@ function Things.seams(): { any }
 		for _, z in { -Lands.SIDE / 2, Lands.SIDE / 2 } do
 			add("toon/button", Ground.At(x - 1, z - 1), x, z, 0.4, 46, 12, 1)
 		end
+	end
+	-- Below the hanging edge lie the clouds one looks over from a hill: a ring of them, two deep.
+	local count = 40
+	for i = 0, count * 2 - 1 do
+		local outer = i >= count
+		local side = i % 4
+		local along = ((i % count) // 4 + 0.5) / (count / 4) * 2 - 1
+		local rng = Rng.new(Rng.seed("cloud", i))
+		local off = Lands.HALF + (if outer then 420 else 130) + rng:Float(0, 90)
+		local at = (along + rng:Float(-0.06, 0.06)) * (Lands.HALF + (if outer then 480 else 160))
+		local x = if side == 0 then at elseif side == 1 then off elseif side == 2 then -at else -off
+		local z = if side == 0 then -off elseif side == 1 then at elseif side == 2 then off else -at
+		local scale = rng:Float(34, 58) * (if outer then 1.5 else 1)
+		add("toon/cloud", "toon", x, z, rng:Float(0, 6.28), 7, 6, scale)
+		local row = list[#list]
+		row.up, row.far, row.flat = rng:Float(-130, -60) - (if outer then 70 else 0), true, true
 	end
 	sewn = list
 	return list
