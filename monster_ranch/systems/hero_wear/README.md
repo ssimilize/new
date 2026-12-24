@@ -55,6 +55,8 @@ where there is armour or fur, which nobody has tried this way yet.
 | `Strap` | flat leather straps that lie on a form: harness, braces |
 | `Ruffle` | big ruffled rows of a gown, closed below |
 | `Marble` | cloth of stone: shade, creases, cracks mended with gold |
+| `Square` | big square buttons and buckles of metal, and their ink on the cloth |
+| `Grump` | a round red stamp with a grumpy face |
 | `Wallpaper` | old wallpaper as cloth: stripes, faded flowers, brass studs |
 
 ## What went wrong before, so that it does not again
@@ -70,6 +72,8 @@ where there is armour or fur, which nobody has tried this way yet.
   disc of its own (`disc` in `Wallpaper.stud`).
 - **Far version.** Automatic thinning made teeth in hems, a boxy duck and slanted soles. Build few rows and set
   `thin = if w.far then false else nil`; mind that `thin` also acts near.
+- **Far, a skirt with two walls** needs 28 sides and walls 0.06 apart, or the ink of the inner one shows through at the hem: every far
+  shape is thinned to 30 % of its triangles. Near, double the lowest row of a flared skirt, or the ink of its hem vanishes at the sides.
 - **Level edges** (sleeve, bracer, band) get almost no ink from the hull: give the loft a lip of 0.025 in ink there. In the far version
   `line` must be a number, a function gives none.
 - **A thin painted line beside a shade** comes out dotted when their edges nearly meet: let the shade cover it by 0.01 or more.
@@ -189,7 +193,7 @@ where there is armour or fur, which nobody has tried this way yet.
 | encoregloves | gloves | gemqueen | 2 | 512 | with ink; over the elbow |
 | chandelier | neck | gemqueen | 3 | 451 | with ink; a ring of cut stones |
 | offduty | top | laurel | 3 | 4654 | with ink; marble cloth from `Build/Marble`, a sash with a brooch over one shoulder |
-| shortnotice | bottom | laurel | 2 | 1584 | with ink; the skirt of the tunic, shorts below it |
+| shortnotice | bottom | laurel | 2 | 1584 | with ink; the skirt of the tunic, pale shorts below it |
 | pedestals | shoes | laurel | 3 | 3044 | with ink; sandals on a cracked marble block, leaf wings at the heel |
 | heavypromise | gloves | laurel | 2 | 888 | with ink; golden cuffs, the hand stays bare |
 | wallflower | top | yellowrooms | 3 | 4718 | with ink; the pattern of the wallpaper from `Build/Wallpaper`, straps from `Build/Strap` |
@@ -197,6 +201,10 @@ where there is armour or fur, which nobody has tried this way yet.
 | exitseekers | shoes | yellowrooms | 2 | 2312 | with ink |
 | knobturners | gloves | yellowrooms | 1 | 440 | with ink |
 | duckonduty | neck | yellowrooms | 3 | 2366 | with ink; a swim ring with a duck |
+| detention | top | nightschool | 4 | 5262 | with ink; anime set 1, sewn from words: a long school coat, slit behind, a sleeping moon for a badge |
+| hallpass | bottom | nightschool | 2 | 1452 | with ink; the paper pass shows below shorter tops |
+| latebells | shoes | nightschool | 2 | 2668 | with ink; buckles from `Build/Square`, a stamp from `Build/Grump` under each sole |
+| halfasleep | gloves | nightschool | 2 | 1480 | with ink; one white glove, on her right hand only |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |

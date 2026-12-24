@@ -17,6 +17,10 @@ return {
 		["Branch Office"] = "Sucursal de ramas",
 		["Lost Luggage"] = "Equipaje perdido",
 		["Exit, Maybe"] = "Salida, quizás",
+		["Overdue Slips"] = "Avisos pendientes",
+		["Nothing to Draw"] = "Nada que desenvainar",
+		["Long Farewell"] = "Largo adiós",
+		["Map in the Lining"] = "Mapa en el forro",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -33,5 +37,9 @@ return {
 		["Branch Office"] = "Filial dos ramos",
 		["Lost Luggage"] = "Bagagem perdida",
 		["Exit, Maybe"] = "Saída, talvez",
+		["Overdue Slips"] = "Avisos atrasados",
+		["Nothing to Draw"] = "Nada para desembainhar",
+		["Long Farewell"] = "Longo adeus",
+		["Map in the Lining"] = "Mapa no forro",
 	},
 }
