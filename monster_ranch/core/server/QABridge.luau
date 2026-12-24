@@ -92,7 +92,11 @@ function commands.set(kernel, args)
 end
 
 function commands.call(kernel, args)
-	return kernel.Net:Invoke(playerFor(kernel, args.userId), args.action, args.payload)
+	local player = playerFor(kernel, args.userId)
+	local answer = kernel.Net:Invoke(player, args.action, args.payload)
+	-- What changed left with this answer, and her client never sees it: once more by the ordinary way.
+	kernel.State:Again(player, 1)
+	return answer
 end
 
 function commands.system(kernel, args)

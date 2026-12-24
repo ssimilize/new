@@ -73,7 +73,9 @@ def build(now):
     target = os.path.join(OUT, "play.project.json")
     with open(target, "w", encoding="utf8", newline="\n") as fh:
         json.dump(project, fh, indent="\t")
-    subprocess.run(["rojo", "build", target, "-o", PLACE], check=True)
+    fresh = PLACE.replace("play.rbxl", "play_new.rbxl")
+    subprocess.run(["rojo", "build", target, "-o", fresh], check=True)
+    os.replace(fresh, PLACE)  # whoever opens it meanwhile gets a whole one
 
 
 def close():

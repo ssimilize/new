@@ -99,6 +99,9 @@ return function(t)
 				{ userId = p.UserId, action = "FixtureCounter.Add", payload = { amount = 2 } }
 			)
 			expect(call.result.data.count).toBe(2)
+			-- And her client hears of it, though the answer went to somebody else.
+			h:Advance(1)
+			expect(h:Client(p).profile.FixtureCounter.count).toBe(2)
 			expect(QABridge.Run(h.kernel, "system", { system = "FixtureCounter", method = "Nope" }).ok).toBe(
 				false
 			)

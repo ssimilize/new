@@ -32,6 +32,18 @@ return {
 			return a.Name < b.Name
 		end)
 		for index, player in stage.players do
+			-- The film lets go of her first, or it would put her back to where the evening begins (bus 4: a home nobody was at).
+			pcall(
+				stage.call,
+				"call",
+				{ userId = player.UserId, action = "Story.Seen", payload = { step = "mama" } }
+			)
+			for _ = 1, 80 do
+				if not system("Mount", "Busy", player) then
+					break
+				end
+				task.wait(0.1)
+			end
 			stage.call("set", { userId = player.UserId, path = { "Home", "step" }, value = 8 })
 			for _, reason in { "friend", "toon", "jelly", "clay", "plush", "foil", "painted", "film" } do
 				system("Big", "Grant", player, reason)
@@ -48,7 +60,23 @@ return {
 			end
 			local site = system("Home", "Site", player)
 			local at = Rules.frame(site) * Vector3.new(0, 0, 34)
-			system("Mount", "Put", player, at.X, 60, at.Z, "lab")
+			-- Her phone ends the film later than the server and sets her where that ends: sent home until she stays there.
+			local stays = 0
+			for _ = 1, 60 do
+				-- Her own body, which the phone moves: the server alone believes it at once.
+				local root = player.Character and player.Character.PrimaryPart
+				local off = root and (root.Position - at) * Vector3.new(1, 0, 1)
+				if off and off.Magnitude < 40 then
+					stays += 0.5
+					if stays >= 3 then
+						break
+					end
+				else
+					stays = 0
+					system("Mount", "Put", player, at.X, 60, at.Z, "lab")
+				end
+				task.wait(0.5)
+			end
 		end
 		workspace:SetAttribute("PlayHome", true)
 	end,
