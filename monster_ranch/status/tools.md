@@ -5,7 +5,7 @@
 4. `leap`, client: first pictures seen (9.0 s, 45 stars, she catches up, pops under one). Mended after them: ring, stars, seat, tilt; second pictures queued.
 5. A friend on the same board: who leaps within 6 s flies as far as the larger one, through the same stars. On the server; not seen yet.
 6. Waiting in the queue: `client_powers`, `client_leap`, `leap.spec`, scenes `powers/power_bolt`, `leap/leap_flight`.
-7. Next: read `powers/sheet_a..d` and `powers/wonders_all` (queued), then the leap again.
+7. Next: read `powers/sheet_a` and `_b` and `powers/wonders_all` (queued), then the leap again.
 8. Then Studio: lease, play Toon to Fluff Peaks, film it, count instances against 250 and 400.
 9. `Mount:Carry` is there and used. For ring: `Powers:Lend`, `Powers:Stage`. Both unrun.
 10. Contracts of both are in `design/wild/CONTRACTS.md`; new in them: airs, `Met`, `Powers:Air`, `aim` in Jump.
