@@ -284,7 +284,7 @@ return {
 		local chain = w:Chain({
 			name = "crumbs",
 			kind = "own",
-			above = "hips",
+			above = "root",
 			points = { V(0.6, 2.1, 0), V(-0.6, 2.1, 0), V(0, 2.6, 0) },
 			from = { 0, 0, 0 },
 			move = function(i, s)

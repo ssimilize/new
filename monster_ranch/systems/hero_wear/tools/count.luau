@@ -114,6 +114,13 @@ for _, far in { false, true } do
 			os.clock() - start
 		)
 	)
+	-- A joint that does not exist (hips): the specs do not see it, and in the game she cannot be shown at all.
+	for _, chain in hero.chains do
+		if not chain.above then
+			wrong[tostring(chain.name) .. " hangs on " .. tostring(chain.joint) .. ", there is no such joint"] =
+				true
+		end
+	end
 	for _, why in hero.failed or {} do
 		print("  FAILED " .. why)
 	end

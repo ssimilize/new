@@ -35,7 +35,7 @@ return {
 				function(s, own)
 					local joy = HAPPY[s.event]
 					local rate = if joy and s.since < joy then 420 else 32 + min(s.speed or 0, 30) * 6
-					own.pace = Act.spring(own, "pace", rate, 3, 0.8, s.dt)
+					own.pace = Act.spring(own, "spin", rate, 3, 0.8, s.dt)
 					own.turn = (own.turn or 0) + own.pace * min(s.dt, 0.1)
 					local up = Act.spring(own, "far", clamp(-s.jolt.Y * 0.003, -0.08, 0.3), 5, 0.25, s.dt)
 					return CFrame.new(AXIS * (up + 0.03 * sin(s.time * 1.2)))
