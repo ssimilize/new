@@ -64,7 +64,7 @@ function Press:_medal(player: any): (boolean, any)
 	end
 	local monster = user == player.UserId and tools.Friends:Get(player, id)
 	if not monster then
-		return false, "Ride the one who shall wear it."
+		return false, "Ride the one who will wear it."
 	end
 	local medals = save.medals or {}
 	if medals[id] then

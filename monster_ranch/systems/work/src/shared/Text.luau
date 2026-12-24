@@ -1,12 +1,12 @@
 -- Work: its words in Spanish and Portuguese. English is the key.
 return {
 	es = {
-		["Ride it there first."] = "Primero llévalo montado hasta ahí.",
+		["Ride it there first."] = "Primero ve montado.",
 		["That is not your friend yet."] = "Todavía no es tu amigo.",
 		["There is no such place here."] = "Aquí no hay un lugar así.",
 		["Nobody is here to smell it."] = "Aquí no hay nadie que lo huela.",
 		["Your home has to grow first."] = "Tu casa tiene que crecer primero.",
-		["Ride the one who shall wear it."] = "Monta al que la va a llevar.",
+		["Ride the one who will wear it."] = "Monta al que la va a llevar.",
 		["It wears one already."] = "Ya lleva una.",
 		["It has no picture yet."] = "Todavía no tiene ninguna foto.",
 		["Only on your own ranch."] = "Solo en tu propio rancho.",
@@ -24,7 +24,7 @@ return {
 		["There is no such place here."] = "Não existe esse lugar aqui.",
 		["Nobody is here to smell it."] = "Não há ninguém aqui para sentir o cheiro.",
 		["Your home has to grow first."] = "Sua casa precisa crescer primeiro.",
-		["Ride the one who shall wear it."] = "Monte em quem vai usar.",
+		["Ride the one who will wear it."] = "Monte em quem vai usar.",
 		["It wears one already."] = "Já está usando uma.",
 		["It has no picture yet."] = "Ainda não tem nenhuma foto.",
 		["Only on your own ranch."] = "Só no seu próprio rancho.",
