@@ -11,6 +11,7 @@ return function(T, _Content)
 		},
 		Events = {
 			"Fitted", -- { user, name, wish, first, gives = { [stuff | treat | star | thing | seed] = n }, helped }: paid to me
+			"Lent", -- { n }: a neighbour has lent me so many lights for a wish; n < 0: they fly home again
 		},
 		Topics = {
 			"Fitted", -- player, { owner, by = false | user id, wish, first }: once for the owner, once for who helped

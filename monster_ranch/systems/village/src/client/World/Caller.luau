@@ -6,6 +6,7 @@
 		local caller = Caller.new(ctx, site, user, name, row)      row = global.Village.wishes[u<user>][name]
 		caller:Row(row | nil)       the server says it has changed; nil = it goes
 		caller:Step(dt, me) -> boolean       false: it is gone, forget it
+		caller:Wish() -> its row
 		caller:Target() -> Vector3 | nil     the wished thing, when a light is what is missing
 		caller:At() -> Vector3               caller:Destroy()
 ]]
@@ -105,6 +106,10 @@ function Caller:_thing(): (Vector3?, number, number)
 		return self:_point(spot.x, spot.z), 5, 5
 	end
 	return nil, 0, 0
+end
+
+function Caller:Wish(): Any
+	return self._row
 end
 
 function Caller:Target(): Vector3?

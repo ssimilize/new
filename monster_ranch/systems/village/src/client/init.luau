@@ -2,8 +2,8 @@
 	Village, client: whoever stands at a ranch with a wish, at mine and at those I pass, and the one button of it: my light is the one
 	that is missing. Whoever lives there makes it fit with the ladder, like any thing.
 
-	Hears     Fitted      Store   global.Village.wishes, global.Home.sites
-	Asks      Home (Yard), Folk (Body, Thing), Land (Height), Hud (Offer, Toast), Big (Free), Mount
+	Hears     Fitted, Lent      Store   global.Village.wishes, global.Home.sites
+	Asks      Home (Yard), Folk (Body, Thing), Land (Height), Hud (Offer, Toast), Mount
 
 	API
 	  Village:Near() -> { caller }        those that are drawn (scenes, specs)
@@ -97,20 +97,38 @@ local function give(one: Any)
 	ctx.Stage.Buzz("medium")
 end
 
--- Somebody else's ranch, and a thing there that is one light short.
+-- Where the light of a neighbour comes from: the window of the ranch next door, or as far towards it as one can see.
+local function window(me: Vector3): Vector3
+	local best, away = Vector3.new(1, 0, 0), math.huge
+	local mine = nil
+	for _, place in places do
+		local way = (Vector3.new(place.x, me.Y, place.z) - me) * FLAT
+		if way.Magnitude < 90 then
+			mine = place -- the ranch she stands on is not next door
+		elseif way.Magnitude < away then
+			best, away = way, way.Magnitude
+		end
+	end
+	return me + best.Unit * math.min(70, if mine then away - 60 else away) + Vector3.new(0, 14, 0)
+end
+
+-- A thing at somebody else's ranch that is some lights short; at my own one only when mine lie in other things.
+local function open(one: Any): boolean
+	local row = one:Wish()
+	return if one.User == ctx.Player.UserId then row.lack ~= nil else not row.less
+end
+
 local function ask(me: Vector3)
-	local Hud, Big = ctx:Get("Hud"), ctx:Get("Big")
+	local Hud = ctx:Get("Hud")
 	if not Hud then
 		return
 	end
 	local best, away = nil, REACH
-	if Big and Big:Free() > 0 then
-		for _, one in callers do
-			local at = one.User ~= ctx.Player.UserId and one:Target()
-			local far = if at then ((at - me) * FLAT).Magnitude else math.huge
-			if far < away then
-				best, away = one, far
-			end
+	for _, one in callers do
+		local at = open(one) and one:Target()
+		local far = if at then ((at - me) * FLAT).Magnitude else math.huge
+		if far < away then
+			best, away = one, far
 		end
 	end
 	if (offer and offer.one) == best then
@@ -180,6 +198,24 @@ function Village.Init(context)
 		local one = callers[ctx.Player.UserId .. "_f1"]
 		if tell.name == "village" and one then
 			one:Wave()
+		end
+	end)
+	ctx.Net:On("Lent", function(told)
+		local me = feet()
+		if not me then
+			return
+		end
+		local house, hand = window(me), me + Vector3.new(0, 4, 0)
+		ctx.Stage.Fx:Fly({
+			from = if told.n > 0 then house else hand,
+			to = if told.n > 0 then hand else house,
+			count = math.min(math.abs(told.n), 8),
+			kind = "star",
+			seconds = 0.8,
+		})
+		local Hud = ctx:Get("Hud")
+		if told.n > 0 and Hud then
+			Hud:Toast({ Text = "A neighbour lends you the light.", Icon = "sparkle" })
 		end
 	end)
 	ctx.Net:On("Fitted", function(told)

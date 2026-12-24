@@ -2,6 +2,7 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Rules, Fits = t.Shared("Home", "Rules"), t.Shared("Village", "Fits")
+	local Content = t.Content("Big")
 
 	local function boot(more, others)
 		local at = {}
@@ -184,11 +185,110 @@ return function(t)
 			expect(asks(h, p).f1.wish).toBe(wish)
 		end)
 
+		it("never asks for more than she can make, and never says no", function()
+			local all = {
+				{ "toon_fountain", 10, -8 },
+				{ "toon_fountain", -14, -10 },
+				{ "toon_fountain", 22, 8 },
+				{ "toon_fountain", -24, 10 },
+			}
+			local ids = {}
+			for id in t.Shared("Village", "Wishes").ById do
+				table.insert(ids, id)
+			end
+			table.sort(ids)
+			local shown, borrowed = 0, 0
+			for _, lights in { 1, 3, 6, 8, 12 } do
+				local h, p, _, Home = boot(all)
+				local Big, Village = h:System("Big"), h:Section(p, "Village")
+				Big.Pool = function()
+					return lights
+				end
+				Home.Lights = function()
+					return 0
+				end
+				for _, id in ids do
+					Village.asks.f1 = { wish = id, g = 0, who = "washer" }
+					-- Her lights lie somewhere else: in the first thing that takes them.
+					local first = Rules.key(p.UserId, (Home:Find(p, "toon_fountain")))
+					for size = 3, 0, -1 do
+						if Big:SetSize(p, first, size, true) then
+							break
+						end
+					end
+					h:Advance(1.2)
+					for _ = 1, 4 do
+						local row = asks(h, p).f1
+						if not row or row.met or not row.size then
+							break
+						end
+						local cost = Content.cost(row.size)
+						if row.pal then
+							expect(cost <= lights).toBe(true)
+							break
+						end
+						expect(cost - 1 <= lights).toBe(true) -- a fountain is a horse by nature
+						shown += 1
+						borrowed += if row.lack then 1 else 0
+						expect(h:Call(p, "Village.Fit", { user = p.UserId, name = "f1" }).size).toBe(row.size)
+						h:Advance(1.2)
+					end
+				end
+				h:Advance(95)
+				expect(Big:Free(p) <= lights and Big:Free(p) >= 0).toBe(true) -- what was lent has gone home
+				expect(h:Session(p, "Big").loans).toEqual({})
+			end
+			expect(shown > 40).toBe(true)
+			expect(borrowed > 0).toBe(true)
+		end)
+
+		it("thinks of something else when she has fewer lights than before", function()
+			local h, p, _, Home = boot()
+			local Big = h:System("Big")
+			Home.Lights = function()
+				return 0
+			end
+			Big.Pool = function()
+				return 12
+			end
+			h:Section(p, "Village").asks.f1 = { wish = "boat", g = 0, who = "washer" }
+			h:Advance(1.2)
+			expect(asks(h, p).f1.size).toBe(3)
+			Big.Pool = function()
+				return 1
+			end
+			h:Advance(1.2)
+			local row = asks(h, p).f1
+			expect(row.wish ~= "boat").toBe(true)
+			expect((row.size or 0) < 2).toBe(true)
+			expect(h:Section(p, "Village").asks.f1.wish).toBe(row.wish)
+		end)
+
+		it("a helper who has too few is lent the rest, and it flies home when the wish is met", function()
+			local h, p, at, Home = boot()
+			local Big = h:System("Big")
+			Big.Pool = function(_, player)
+				return if player == p then 12 else 1
+			end
+			h:Section(p, "Village").asks.f1 = { wish = "boat", g = 0, who = "washer" }
+			h:Advance(1.2)
+			local q = h:Join()
+			local site = Home:Site(p)
+			at[q.UserId] = { x = site.x, z = site.z, r = 0 }
+			expect(h:Call(q, "Village.Fit", { user = p.UserId, name = "f1" }).size).toBe(3)
+			expect(h:LastEvent(q, "Village.Lent").payload.n).toBe(6)
+			h:Advance(13)
+			expect(asks(h, p).f1.met ~= nil).toBe(true)
+			expect(h:LastEvent(q, "Village.Lent").payload.n).toBe(-6)
+			expect(Big:Free(q)).toBe(1)
+		end)
+
 		it("lets a stranger give exactly the light that is missing, and nothing else", function()
 			local h, p, at, Home = boot()
 			local Big = h:System("Big")
 			local slot = Home:Find(p, "toon_fountain")
 			local key = Rules.key(p.UserId, slot)
+			Big:Grant(p, "friend")
 			h:Advance(17)
 			-- She wants to swim: as large as a house, two lights more than the fountain has by nature.
 			h:Section(p, "Village").asks.f1.wish = "swim"

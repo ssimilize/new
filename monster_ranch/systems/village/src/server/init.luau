@@ -7,7 +7,8 @@
 	          owed = { { what, id, n } }: presents that had no room yet, they come later
 	          came = period of six hours of the last caller     visit = how many so far
 	Global    wishes = { u<user id> = { [name] = { wish, g, who?, line?, stuff?, thing?, slot?, pal?, size?, wait?, since?, met? } } }
-	            slot, size = this thing has to become that large; wait = only the moment is missing; since = it fits since then;
+	            slot, size = this thing has to become that large; lack = so many of the lights for it she has in other things;
+	            less = it has to become smaller: only friends of the house may do that; wait = only the moment is missing; since = it fits since then;
 	            met = it has happened, at this time: everybody sees the joy, then the row goes
 	Hears     Big.Sized (whose light it was; how large a monster was just before)
 
@@ -21,6 +22,7 @@
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
+local BigRules = require(replicated.Content.Big)
 local Decor = require(replicated.Content.Decor)
 local Foods = require(replicated.Content.Foods)
 local Lands = require(replicated.Content.Lands)
@@ -51,6 +53,7 @@ local Big: any, Home: any, Bag: any, Mount: any, Friends: any
 local moments = Providers.new("Village.Live")
 local grown: { [string]: any } = {} -- [key of a monster] = { was, at }: what it was a moment ago
 local hands: { [number]: { [string]: number } } = {} -- [owner][name] = who gave the light
+local lent: { [number]: { [string]: { n: number, till: number } } } = {} -- [who has them][why]: lights of a neighbour, for a wish
 local FOLK = "f1"
 local NAMES = { "stuff", "treat", "star", "thing", "seed" }
 
@@ -122,6 +125,15 @@ local function lives(owner: any, now: number): any
 		count += 1
 	end
 	local live: any = { pals = pals, guests = count, looks = looks, works = works, here = here }
+	-- Nobody asks for more than she can make with all her lights, wherever they are just now.
+	live.hand = Big:Pool(owner)
+	live.lights = Home:Lights(owner) + live.hand
+	live.may = function(slot, size)
+		local seen = Big:Look(HomeRules.key(owner.UserId, slot), owner)
+		return seen ~= nil
+			and size <= seen.cap
+			and BigRules.cost(size) - BigRules.cost(seen.natural) <= live.lights
+	end
 	-- The one underneath: on his feet with her on his back, or asleep in some land.
 	local Walk = ctx:GetSystem("Walk")
 	if Walk then
@@ -308,6 +320,30 @@ local function pay(player: any, gives: { [string]: number }, world: string): { [
 	return got
 end
 
+-- So many lights are missing in the hand of `player` for this thing of `owner`: they lie in other things just now.
+local function lacks(player: any, owner: any, slot: string, size: number): number?
+	local id = HomeRules.key(owner.UserId, slot)
+	local seen = Big:Look(id, player)
+	if not seen then
+		return nil
+	end
+	local function price(of: number): number
+		return math.max(0, BigRules.cost(of) - BigRules.cost(seen.natural))
+	end
+	local own = if seen.may then math.max(Big:Free(owner, "home"), 0) else 0
+	local n = price(size) - price(Big:Size(id)) - own - math.max(Big:Free(player), 0)
+	return if n > 0 then n else nil
+end
+
+local function back(player: any, why: string)
+	local mine = lent[player.UserId]
+	if mine and mine[why] then
+		ctx.Net:Fire(player, "Lent", { n = -mine[why].n })
+		mine[why] = nil
+		Big:Shine(player, 0, why)
+	end
+end
+
 local function met(owner: any, name: string, row: any, seen: any)
 	local save, wish = ctx:Section(owner), Wishes.ById[row.wish]
 	-- Gone before anything is given.
@@ -355,6 +391,16 @@ local function met(owner: any, name: string, row: any, seen: any)
 		owner,
 		{ owner = owner.UserId, by = by or false, wish = row.wish, first = first }
 	)
+	-- What a neighbour has lent flies home: first out of the thing, then out of the hand.
+	local loan = "wish_" .. owner.UserId .. "_" .. name
+	for _, player in { owner, helper or owner } do
+		if lent[player.UserId] and lent[player.UserId][loan] then
+			if seen.slot then
+				Big:GiveBack(player, HomeRules.key(owner.UserId, seen.slot))
+			end
+			back(player, loan)
+		end
+	end
 	if helper and helper ~= owner then
 		if seen.slot then
 			Big:GiveBack(helper, HomeRules.key(owner.UserId, seen.slot))
@@ -378,7 +424,21 @@ local function put(owner: any, name: string, row: any)
 	if was then
 		local same = true
 		for _, field in
-			{ "wish", "g", "who", "line", "thing", "slot", "pal", "size", "wait", "since", "wants" }
+			{
+				"wish",
+				"g",
+				"who",
+				"line",
+				"thing",
+				"slot",
+				"pal",
+				"size",
+				"lack",
+				"less",
+				"wait",
+				"since",
+				"wants",
+			}
 		do
 			same = same and was[field] == row[field]
 		end
@@ -411,6 +471,16 @@ local function look(owner: any)
 		end
 		live.wants = ask.wants
 		local answer: any = Fits.now(ask.wish, ask.g, pieces, live)
+		if not answer and not Fits.fair(ask.wish, ask.g, live) then
+			-- She has fewer lights than when it was asked: it thinks of something else.
+			local other = choose(owner, name, ask.g)
+			if other then
+				ask.wish, ask.wants = other, elsewhere(owner, other)
+				ctx:Dirty(owner, "asks")
+				live.wants = ask.wants
+				answer = Fits.now(other, ask.g, pieces, live)
+			end
+		end
 		if answer and answer.wait == "turn" and turned(owner, answer.slot, live.here) then
 			answer = { met = true, slot = answer.slot }
 		end
@@ -427,6 +497,10 @@ local function look(owner: any)
 			slot = answer.slot,
 			pal = answer.pal,
 			size = answer.size,
+			lack = answer.slot and answer.size and lacks(owner, owner, answer.slot, answer.size) or nil,
+			less = answer.slot and answer.size and answer.size < Big:Size(
+				HomeRules.key(owner.UserId, answer.slot)
+			) or nil,
 			wait = answer.wait,
 			since = if answer.met then was and was.since or now else nil,
 		})
@@ -447,6 +521,19 @@ local function fit(player: any, args: any): any
 		return { size = Big:Size(HomeRules.key(owner.UserId, row.slot)) } -- it fits already, somebody was quicker
 	elseif not row.slot or not row.size then
 		ctx:Fail("Not just now.")
+	end
+	-- A wish is never refused for want of light: a neighbour lends the rest, until it is met or 90 seconds are over.
+	local lack = lacks(player, owner, row.slot, row.size)
+	if lack then
+		local why = "wish_" .. owner.UserId .. "_" .. args.name
+		local mine = lent[player.UserId] or {}
+		lent[player.UserId] = mine
+		-- What was lent before for the same wish has come home by itself when its time was over.
+		local before = mine[why]
+		local n = lack + (if before and before.till > ctx:Exact() then before.n else 0)
+		mine[why] = { n = n, till = ctx:Exact() + Config.HAND + 2 }
+		Big:Shine(player, n, why, Config.HAND + 2) -- the hand lets go of the thing first
+		ctx.Net:Fire(player, "Lent", { n = lack })
 	end
 	local ok, why = Big:SetSize(player, HomeRules.key(owner.UserId, row.slot), row.size, true)
 	if not ok then

@@ -4,7 +4,9 @@
 	it, the server pays by it.
 
 	  live = { pals = { { id, size, was? } }, guests = n, turned = boolean, looks = n, up = boolean, land = id, wants = id,
-	           seek = seconds, works = { [work id] = true } }          what no layout knows; everything may be missing
+	           seek = seconds, works = { [work id] = true },           what no layout knows; everything may be missing
+	           lights = all her lights, hand = those that are hers alone, may = fn(slot, size) -> boolean }      so that nobody asks for
+	                                                                   more than she can make; without them: whatever there is
 
 		Fits.now(wish id, g, pieces, live?) ->
 			{ met = true, slot? }                it fits
@@ -13,8 +15,10 @@
 			nil                                  not with what stands here: it has shown something new
 		Fits.pick(user, visit, index, g, pieces, live, past) -> wish id | nil      which wish the `index`th guest of this visit brings.
 			Two of three can be met with what one has, the third shows something new. past = { id }, the newest last
+		Fits.fair(wish id, g, live) -> boolean     could she make it out of nothing, with all her lights?
 ]]
 
+local BigRules = require(game:GetService("ReplicatedStorage").Content.Big)
 local systems = game:GetService("ReplicatedStorage").Systems
 local Stack = require(systems.Home.Stack)
 local Things = require(systems.Home.Things)
@@ -29,8 +33,24 @@ export type Answer = { met: boolean?, slot: string?, pal: string?, size: number?
 local Fits = {}
 local MET: Answer = { met = true }
 
+-- What her lights allow in the question that is answered just now (nothing in here ever waits): set by `with`.
+local allows: ((string, number) -> boolean)? = nil
+
+local function with<T>(live: Live, fn: () -> T): T
+	allows = live.may
+	local ok, answer = pcall(fn)
+	allows = nil
+	if not ok then
+		error(answer, 0)
+	end
+	return answer
+end
+
 -- May it become that large? A workplace never does, and what lies in a room only as large as the room.
 local function able(pieces: Pieces, slot: string, size: number): boolean
+	if allows and not allows(slot, size) then
+		return false
+	end
 	local piece = pieces[slot]
 	local thing = Things.get(piece.recipe)
 	if not thing or thing.kind == "work" or size > thing.cap then
@@ -237,6 +257,9 @@ local LIVE: { [string]: (Live) -> boolean } = {
 
 local function pals(row: Wishes.Row, g: number, live: Live): Answer?
 	local size, best, far = Wishes.size(row, g) :: number, nil, math.huge
+	if live.hand and BigRules.cost(size) > live.hand then
+		return nil
+	end
 	for _, pal in live.pals or {} do
 		if row.live == "grow" then
 			-- It has to be a kitten first, and then suddenly a house.
@@ -345,7 +368,25 @@ end
 
 function Fits.now(id: string, g: number, pieces: Pieces, live: Live?): Answer?
 	local row = Wishes.ById[id]
-	return if row then look(row, g, pieces, Match.yard(pieces), live or {}) else nil
+	local now = live or {}
+	return if row
+		then with(now, function()
+			return look(row, g, pieces, Match.yard(pieces), now)
+		end)
+		else nil
+end
+
+-- The largest size that is in it: what the picture shows must be within her reach, also when nothing of it stands here yet.
+local LARGE = { tidy = 3, wrong = 3, largest = 3 }
+
+function Fits.fair(id: string, g: number, live: Live): boolean
+	local row = Wishes.ById[id]
+	local most = if row.rule then LARGE[row.rule] or g elseif row.sizes then 2 else Wishes.size(row, g) or 0
+	if row.beside and row.beside.add then
+		most = math.max(most, Wishes.size(row.beside, g) or 0)
+	end
+	local lights = if row.pal then live.hand else live.lights
+	return lights == nil or BigRules.cost(most) <= lights
 end
 
 -- ─── Which one ───────────────────────────────────────────────────────────────────────
@@ -367,9 +408,13 @@ function Fits.pick(
 			old = old or past[back] == row.id
 		end
 		if not old and Wishes.may(row, g) then
-			local answer = look(row, g, pieces, yard, now)
+			local answer = with(now, function()
+				return look(row, g, pieces, yard, now)
+			end)
 			if not answer then
-				table.insert(new, row.id)
+				if Fits.fair(row.id, g, now) then
+					table.insert(new, row.id)
+				end
 			elseif not answer.met then -- what fits already is no wish
 				table.insert(can, row.id)
 			end
