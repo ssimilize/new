@@ -111,7 +111,7 @@ return function(t)
 		expect(show.people["u" .. b.UserId].fighter.line).toBe("inklet")
 		local row = m:Row(b)
 		local beat = row.beat
-		m.h:Call(a, "Ring.Answer", { fight = row.id, beat = beat, size = 2, off = 0 })
+		m.h:Call(a, "Ring.Answer", { fight = row.id, beat = beat, size = 2 })
 		local before = show.its
 		taps(c, 0)
 		expect(show.mine).toBe(0)
@@ -146,7 +146,6 @@ return function(t)
 					fight = row.id,
 					beat = row.beat,
 					size = m:Right(friend),
-					off = 0,
 				})
 			end
 			jumped = jumped or other.beside ~= nil and other.beside.t > 0.1

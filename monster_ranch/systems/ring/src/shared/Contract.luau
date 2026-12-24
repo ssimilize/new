@@ -8,15 +8,20 @@ return function(T, _Content)
 		Actions = {
 			-- A wild one near me -> { fight }
 			Challenge = { args = T.struct({ key = T.id }), rate = 1 },
-			-- My body for this beat, the last word counts; off = milliseconds beside the beat -> { size }
+			-- My body for this beat, the last word counts -> { size }
 			Answer = {
 				args = T.struct({
 					fight = fight,
 					beat = beat,
 					size = T.integer(0, 3),
-					off = T.integer(-999, 999),
+					off = T.optional(T.integer(-999, 999)), -- means nothing any more: a tie has a moment of its own
 				}),
 				rate = 6,
+			},
+			-- A tie: I have tapped; off = milliseconds beside the touch of the ring, before it below zero
+			Shove = {
+				args = T.struct({ fight = fight, beat = beat, off = T.integer(-2000, 2000) }),
+				rate = 4,
 			},
 			-- My monster does its trick in this beat; once more: it does not
 			Power = { args = T.struct({ fight = fight, beat = beat }), rate = 2 },
@@ -39,9 +44,12 @@ return function(T, _Content)
 		Events = {
 			-- { fight, beat, kitten = boolean } or { fight, beat, body }: only for whoever may know it, in a hidden fight
 			"Sees",
-			-- { fight, beat, at, foe = body, sides = { u<id> = { body, won, tie, spared, power?, gain, got, stars, id, monster, shows?, slid?, sprung? } },
+			-- A tie: they stand nose to nose. { fight, beat, at = the ring touches them, long = seconds it takes, foe = body, foeIndex,
+			-- who = { [u<id>] = true } may tap, sides = { u<id> = { body, monster } } }. Then comes Beat
+			"Nose",
+			-- { fight, beat, at, foe = body, sides = { u<id> = { body, won, tie, even?, spared, power?, gain, got, stars, id, monster, shows?, slid?, sprung? } },
 			-- lost, shaken, lights, rests, power | false, shows?, slid?, sprung?, over | false, foeStars, foeIndex }
-			-- shows = its stuff did what it does; slid = its power slid off foil; sprung = its echo hit
+			-- even = a tie that cost nobody a star; shows = its stuff did what it does; slid = its power slid off foil; sprung = its echo hit
 			"Beat",
 		},
 		Topics = {

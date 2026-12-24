@@ -5,7 +5,7 @@
 
 	THE GROUP PHOTO. Small ones stand in the front row, big ones at the back. Every size has its own row, so far from the
 	lens that this size always takes the same share of the picture (SHARE), whoever stands beside it: a kitten a third, a
-	horse half, a house three quarters, a hill more than all of it. So the size on the screen says the size, although the
+	horse half, a house two thirds, a hill nearly all of it: every face is in the picture, that is where the joke is. So the size on the screen says the size, although the
 	bodies are 48 to 1. The lens never turns to a side and never zooms: between two pairs it only rises, sinks and nods.
 	Mine is always left, the other one always right. Of two equal ones mine stands nearer.
 
@@ -29,18 +29,18 @@ Places.WIDE = 0.72 -- how wide a body is, of its height, seen half from the side
 Places.FOV = 55
 Places.PHONE = 568 / 320 -- the narrowest screen: across is measured on this one
 
-local SHARE = { 0.34, 0.5, 0.74, 1.08 }
+local SHARE = { 0.34, 0.5, 0.68, 0.92 }
 local T = math.tan(math.rad(Places.FOV / 2))
 local ACROSS = { me = -0.56, it = 0.2 } -- share of half the small picture (the ladder has the lower right corner)
 local FACE = { 46, 44, 40, 34 } -- how far each turns from the lens to the other one: 90 = from the side, 0 = full face
-local EYES = 0.7 -- the lens stands so high, of the smaller one's height, but never above HIGH
+local EYES = 0.6 -- the lens stands so high, of the smaller one's height, but never above HIGH
 local HIGH = 9
 -- How far the lens looks up, for mine (row) against its (column).
 local NOD = {
-	{ -1, 3, 9, 14 },
-	{ 3, 2, 8, 14 },
-	{ 9, 8, 7, 13 },
-	{ 14, 14, 13, 13 },
+	{ -1, 3, 10.5, 15 },
+	{ 3, 2.5, 10, 13.5 },
+	{ 10.5, 10, 9.5, 15 },
+	{ 15, 13.5, 15, 16 },
 }
 -- She herself, on foot at the left edge, in front of the house and behind the kitten.
 Places.HERO = { across = -0.9, away = 13, turn = 118 }

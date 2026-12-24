@@ -1,7 +1,9 @@
 -- For the scenes of the ring: the real server on real land, one player on a monster, one wild one, and a thumb that plays.
 --		local Fight = require("systems/ring/tools/Fight")   (loaded by path, see house.scene.luau)
 --		local f = Fight.open(s, { mine = "staticat", stuff = "ink", lights = 4, wild = { line, stuff, size }, x, z })
---		f:Begin()                 the bow            f:Play(seconds, every?)     plays, a picture every so many seconds
+--		f:Begin()                 the bow; wild.brain = "first": the fight on the bridge, by the word of the story
+--		f:Play(seconds, every?)   plays, a picture every so many seconds
+--		f:Until(seconds, fn(show) -> boolean, name?, idle?)     plays (idle: does nothing) until then, and takes that picture
 local Fight = {}
 Fight.__index = Fight
 
@@ -30,6 +32,7 @@ function Fight.open(s, options)
 	end
 	Mount:Put(p, x, Land:Height(x, z), z, "scene", 0)
 	local wild = options.wild or {}
+	self.wild = wild
 	self.key = Wild:Spawn({
 		line = wild.line or "budling",
 		stuff = wild.stuff or "ink",
@@ -56,7 +59,20 @@ function Fight:Ground(x: number, z: number)
 end
 
 function Fight:Begin()
-	self.h:Call(self.p, "Ring.Challenge", { key = self.key })
+	self.c.kernel:Get("Land"):Ask(10, "clear")
+	local wild = self.wild
+	if wild.brain then
+		self.Ring:Start({ self.p }, {
+			key = self.key,
+			line = wild.line or "budling",
+			stuff = wild.stuff or "ink",
+			size = wild.size or 2,
+			kind = "wild",
+			brain = wild.brain,
+		})
+	else
+		self.h:Call(self.p, "Ring.Challenge", { key = self.key })
+	end
 	self.s:Step(0.1)
 	local ring = self.c.kernel:Get("Ring")
 	self.ring = ring
@@ -70,6 +86,11 @@ end
 
 -- What beats the foe; `silly` = sometimes the wrong one, by the number of the beat.
 function Fight:_think(show)
+	-- A tie: a tap when the ring touches.
+	if show:Nosing() and show.now >= show.nose.event.at - 0.03 then
+		self.c:Press("ButtonA")
+		return
+	end
 	local Big = self.s.Content.Big
 	local plan = show.plans[show.beat]
 	if not (plan and plan.turned) or show.answer or show.phase ~= "wait" then
@@ -92,15 +113,28 @@ function Fight:_think(show)
 			end
 		end
 	end
-	-- As big as the foe: whoever taps closer to the beat has it.
-	if best == show.its and self.s.Content.Big.clash(best, show.its) == 0 and show.t < -0.27 then
-		return
-	end
 	if best then
 		self.c.world:Run(function()
 			self.c.kernel:Get("Big"):Tap(best)
 		end)
 	end
+end
+
+function Fight:Until(seconds: number, fn, name: string?, idle: boolean?): boolean
+	for _ = 1, seconds * 30 do
+		local show = self.ring:Show()
+		if show and fn(show) then
+			if name then
+				self.s:Shot(name)
+			end
+			return true
+		elseif show and not idle then
+			self:_think(show)
+		end
+		self.s:Step(1 / 30, 1 / 30)
+		self.clock += 1 / 30
+	end
+	return false
 end
 
 function Fight:Play(seconds: number, every: number?)

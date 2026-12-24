@@ -781,6 +781,33 @@ for _, pair in { "01", "12", "13", "23" } do
 	}
 end
 
+-- A tie that nobody has pushed: both bounce off each other, look at each other, and nothing has happened.
+Clashes.EVEN = {
+	name = "even",
+	long = 0.8,
+	cues = {
+		{ 0.01, sound("bounce", 0.9) },
+		{ 0.12, sound("squeak", 1.1, 0.7) },
+		{ 0.5, act("w", "shake", 0.7) },
+		{ 0.5, act("l", "shake", 0.7) },
+	},
+	pose = function(c, t)
+		local _, a, b = middle(c)
+		local press = at(t, { -0.03, 0.8, "out", 0.1, 1.15, 0.4, 1, "out", 0.46, 0.7, 0.58, 1.1, 0.7, 1 })
+		return {
+			at = leap(t, 0, 0.44, a, c.hw, 0.35 * c.dw),
+			turn = c.tw,
+			pitch = at(t, { 0, 0, "out", 0.15, 24, 0.44, 0 }),
+			press = press,
+		}, {
+			at = leap(t, 0, 0.44, b, c.hl, 0.35 * c.dl),
+			turn = c.tl,
+			pitch = at(t, { 0, 0, "out", 0.15, 24, 0.44, 0 }),
+			press = press,
+		}
+	end,
+}
+
 -- The friends who fight beside me have the same second, but the picture is mine: they jump at it and come back, one
 -- with a somersault and a landing, the other rolling. c = { home, foe (where it stands), tall, turn }
 Clashes.BESIDE = 0.95

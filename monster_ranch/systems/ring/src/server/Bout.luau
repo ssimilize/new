@@ -19,7 +19,7 @@
 
 	bout.beat, bout.at (the foe changes), bout.ends (the clash), bout.turned (its body for this beat is public).
 	`hidden`: nobody hears anything of the others before the beat has closed.
-	`patient`: somebody new plays: the beat waits a moment for the first tap.
+	`patient`: somebody new plays: the beat waits a moment for the first tap. `endless`: the very first fight, it waits for good.
 	foe     habit = somebody's own (Brains.learn)? brains = { habit of each monster }? moody = another habit with every body (old hills)? hops = it swaps like a master?
 	        tells = its power is announced one beat before (bout.glows)? more = stars a body more for every friend
 	        feints = 0..1, how often it shows a wrong body first (bout.shown, while that stands there)
@@ -54,6 +54,8 @@ function Bout.new(hooks, options)
 		glows = false,
 		yawns = false, -- a dreamer: it will be a kitten in this beat, and shows that it is getting sleepy
 		patient = options.patient == true,
+		endless = options.endless == true,
+		nose = nil, -- a tie: { answers, gone, who = { [uid] = true }, kind, taps = { [uid] = 0..1 }, at, long }
 		asleep = 0, -- beats in which nobody has answered
 		draw = false,
 		feints = foe.feints or 0,
@@ -170,10 +172,12 @@ function Bout:_open(show: number)
 			return
 		end
 		self.waiting = true
-		self:_plan(self.ends - Config.CLOSE + Config.GRACE + Config.PATIENCE, function()
-			self.ends += Config.PATIENCE
-			self:_close()
-		end)
+		if not self.endless then
+			self:_plan(self.ends - Config.CLOSE + Config.GRACE + Config.PATIENCE, function()
+				self.ends += Config.PATIENCE
+				self:_close()
+			end)
+		end
 	end)
 	self.hooks.changed(self)
 	if self.hidden then
@@ -323,7 +327,10 @@ function Bout:_member(uid: string, beat: number): (any, string?)
 	elseif
 		beat ~= self.beat
 		or self.hooks.now()
-			> self.ends - Config.CLOSE + Config.GRACE + (if self.waiting then Config.PATIENCE else 0)
+			> self.ends - Config.CLOSE + Config.GRACE + (if not self.waiting
+				then 0
+				elseif self.endless then math.huge
+				else Config.PATIENCE)
 	then
 		return nil, "Too late."
 	elseif not self:Asked(member) or self.hooks.now() < self.from - Config.GRACE then
@@ -334,7 +341,7 @@ function Bout:_member(uid: string, beat: number): (any, string?)
 	return member
 end
 
-function Bout:Answer(uid: string, beat: number, size: number, off: number): (boolean, string?)
+function Bout:Answer(uid: string, beat: number, size: number): (boolean, string?)
 	local member, why = self:_member(uid, beat)
 	if not member then
 		return false, why
@@ -354,7 +361,7 @@ function Bout:Answer(uid: string, beat: number, size: number, off: number): (boo
 	if not ok then
 		return false, no
 	end
-	member.go = { monster = index, body = size, off = math.clamp(off, 0.01, 1), use = member.use }
+	member.go = { monster = index, body = size, off = 1, use = member.use }
 	member.silent = 0
 	if self.waiting then
 		self.ends = math.max(self.ends, self.hooks.now() + Config.CLOSE)
@@ -458,7 +465,79 @@ function Bout:_close()
 	end
 	answers.foe = answers.foe or self.go
 	self:_pull(answers)
-	self.turned = true
+	self.turned, self.waiting = true, false
+	local who = Rules.nose(self.rules, answers)
+	if #who > 0 then
+		self:_nose(answers, gone, who)
+	else
+		self:_judge(answers, gone)
+	end
+end
+
+-- Nose to nose. The bodies are known now, to everybody; what is asked is one tap.
+function Bout:_nose(answers, gone, who: { string })
+	self.token += 1
+	local nose =
+		{ answers = answers, gone = gone, who = {}, kind = {}, taps = {}, long = Config.RING, at = 0 }
+	if self.foeUser then
+		table.insert(who, self.foeUser)
+	end
+	for _, uid in who do
+		nose.who[uid] = true
+		if self.hooks.ties(self, uid) < Config.KIND then
+			nose.kind[uid], nose.long = true, Config.SLOW
+		end
+	end
+	nose.at = self.ends + (if self.hidden then Config.LATE else 0) + Config.NOSE + nose.long
+	self.nose = nose
+	self.hooks.nose(self, nose)
+	self:_plan(nose.at + Config.WIDE + Config.GRACE, function()
+		self:_shoved()
+	end)
+end
+
+-- off = seconds beside the touch of the ring, before it below zero, as her device has seen it. It cannot have been later than now, nor
+-- much longer ago than a message takes.
+function Bout:Shove(uid: string, beat: number, off: number): (boolean, string?)
+	local nose = self.nose
+	if not nose or self.phase ~= "open" or beat ~= self.beat or not nose.who[uid] or nose.taps[uid] then
+		return false, "Too late."
+	end
+	local late = self.hooks.now() - nose.at
+	nose.taps[uid] = math.min(1, math.abs(math.clamp(off, late - Config.PING, late + 0.05)) / Config.WIDE)
+	self.members[uid].silent = 0
+	for other in nose.who do
+		if not nose.taps[other] and self.members[other] then
+			return true
+		end
+	end
+	self:_shoved()
+	return true
+end
+
+function Bout:_shoved()
+	local nose = self.nose
+	self.nose = nil
+	self.token += 1
+	self.ends = math.max(self.ends, self.hooks.now())
+	local its = self.foeUser
+	for uid in nose.who do
+		local answer = nose.answers[if uid == its then "foe" else uid]
+		local tap = nose.taps[uid]
+		answer.off = if tap and nose.kind[uid] then 0 else tap or 1
+		if not tap and (nose.kind[uid] or its and not nose.taps[its]) and nose.answers.foe.off <= 1 then
+			answer.even = true
+		end
+	end
+	if its and nose.answers.foe.even then -- a duel: one of them is new and has not tapped
+		for uid in self.rules.sides do
+			nose.answers[uid].even = true
+		end
+	end
+	self:_judge(nose.answers, nose.gone)
+end
+
+function Bout:_judge(answers, gone)
 	local result = Rules.step(self.rules, answers)
 	result.beat = self.beat
 	self.hit = result.lost > 0

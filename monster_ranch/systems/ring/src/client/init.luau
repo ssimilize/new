@@ -50,8 +50,7 @@ local function answer(asks)
 	local fight = show.row.id
 	local mine = show
 	task.spawn(function()
-		local ok =
-			ctx.Net:Request("Answer", { fight = fight, beat = asks.beat, size = asks.size, off = asks.off })
+		local ok = ctx.Net:Request("Answer", { fight = fight, beat = asks.beat, size = asks.size })
 		if not ok and show == mine and mine.answer and mine.answer.body == asks.size then
 			mine:Back(asks.beat)
 		end
@@ -62,6 +61,8 @@ end
 local function tap(size: number): boolean
 	if not show then
 		return false
+	elseif show:Nosing() then
+		return true -- a tie: every tap is a shove, wherever it lands
 	end
 	local asks = show:Tap(size)
 	if asks then
@@ -72,6 +73,35 @@ local function tap(size: number): boolean
 		ctx.Stage.Sound:Play("size.no", { volume = 0.5 })
 	end
 	return true
+end
+
+-- A tie: any tap, anywhere, on anything one plays with.
+local TAPS = { Touch = true, MouseButton1 = true, Keyboard = true, Gamepad1 = true }
+
+local function shove()
+	local asks = show and show:Shove()
+	if asks then
+		local fight = show.row.id
+		task.spawn(function()
+			ctx.Net:Request("Shove", { fight = fight, beat = asks.beat, off = asks.off })
+		end)
+	end
+end
+
+-- The very first fight waits without end: after a while a finger of light taps the right silhouette.
+local pointing: number?, unpoint = nil, nil :: (() -> ())?
+local function point(size: number?)
+	if size ~= pointing then
+		pointing = size
+		if unpoint then
+			unpoint()
+			unpoint = nil
+		end
+		local Hud = ctx:Get("Hud")
+		if size and Hud and Hud.Finger then
+			unpoint = Hud:Finger("tap", size, Config.POINT)
+		end
+	end
 end
 
 -- Her power, before the answer: the server hears it first.
@@ -111,7 +141,16 @@ local function begin(row)
 	})
 	show.Changed = function()
 		bar:Refresh()
+		point(show:Wants())
 		ctx.Cue:Publish("Changed")
+	end
+	show.Landed = function()
+		-- The first lights of her life: a house glows on the ladder until she takes it.
+		local Hud = ctx:Get("Hud")
+		if row.endless and Hud and Hud.Lit then
+			bar:Refresh()
+			Hud:Lit(show:Side().most)
+		end
 	end
 	for _, event in early do
 		if event.fight == row.id then
@@ -166,6 +205,7 @@ end
 local function finish()
 	local old = show
 	show = nil
+	point(nil)
 	bar:Destroy()
 	bar = nil
 	for _, back in backs do
@@ -213,6 +253,11 @@ function Ring.Init(context)
 			show:Sees(event)
 		end
 	end)
+	ctx.Net:On("Nose", function(event)
+		if show and event.fight == show.row.id then
+			show:Nose(Mirror.nose(event, whole, uid))
+		end
+	end)
 	ctx.Net:On("Beat", function(event)
 		if show and event.fight == show.row.id then
 			show:Beat(Mirror.beat(event, whole, uid))
@@ -251,6 +296,8 @@ function Ring.Start()
 	ctx.Bin:Add(UserInputService.InputBegan:Connect(function(input, taken)
 		if show and not taken and input.KeyCode == Enum.KeyCode.ButtonB then
 			Ring:Leave()
+		elseif show and TAPS[input.UserInputType.Name] then
+			shove()
 		end
 	end))
 	ctx:OnStep(function(dt)

@@ -20,6 +20,17 @@ local Config = {
 	PEOPLE = 2.4, -- the beat of two people, of cups and champions: hidden, both change on it
 	FIRST = 10, -- so many fights long the beat waits for the thumb of somebody new
 	PATIENCE = 1, -- for so many seconds
+	HIC = 2.2, -- in the very first fight the beat waits without end, and so often it hiccups meanwhile
+	SWELL = 6, -- seconds of waiting there until the right silhouette breathes
+	POINT = 12, -- ... and until a finger of light taps it
+	-- A tie: they stand nose to nose, a ring closes round them, and whoever taps nearest to its touch pushes the other one over.
+	NOSE = 0.15, -- seconds they stand there before the ring begins to close
+	RING = 0.6, -- seconds until it touches them
+	SLOW = 1.2, -- ... in the first ties of a player
+	KIND = 2, -- so many of them: whoever taps wins, whoever does not loses nothing
+	WIDE = 0.4, -- a tap so many seconds beside the touch is as good as none
+	PING = 0.4, -- seconds a tap may have been on its way
+	LATE = 0.34, -- in a hidden fight both pop on the beat: the clash waits until one has seen it
 	LEAST = 0.8, -- seconds between its change and the closing, however short the beat is
 	SHOW = 1.7, -- somebody becomes smaller or sits down: the next beat waits for it
 	REST = 2, -- one of a team sits down and the next one hops in

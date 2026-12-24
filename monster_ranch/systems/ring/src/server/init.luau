@@ -3,6 +3,7 @@
 	rules in shared/Rules. It never asks why a fight is fought. Contract: design/wild/CONTRACTS.md; messages: shared/Contract.luau.
 
 	Save      fights = how many she has begun: with the first ten the beat waits for her thumb
+	          ties = how many she has met: the first two are slow and cost nothing
 	          habit = { 68 numbers }: what she chooses after what (Brains.learn)
 
 	Global    fights = { [f<n>] = { id, kind, x, z, beat, at, ends, over = false | "won" | "lost" | "draw" | "left", patient, hidden,
@@ -44,7 +45,7 @@ local Ring = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { fights = 0, habit = table.create(68, 0) }
+			return { fights = 0, ties = 0, habit = table.create(68, 0) }
 		end,
 	},
 }
@@ -201,7 +202,12 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 	local uid = uidOf(player)
 	local cup = fight.cup
 	-- `last` stays empty: with the first change after the bow she may be anything, also what she is.
-	local side = Rules.side(list, { most = most(player, list[1].key), act = 1, single = fight.single })
+	local side = Rules.side(list, {
+		most = most(player, list[1].key),
+		act = 1,
+		single = fight.single,
+		kept = fight.first,
+	})
 	if cup then
 		side = if given then given.side else cupSide(list, cup)
 	end
@@ -308,6 +314,38 @@ function hooks.sees(bout, uid: string, what: any)
 		body = what.body,
 		kitten = what.kitten,
 	})
+end
+
+-- How many ties she has met before this one.
+function hooks.ties(bout, uid: string): number
+	local save = ctx:Section(fights[bout.id].people[uid].player)
+	save.ties = (save.ties or 0) + 1
+	return save.ties - 1
+end
+
+-- A tie. Both bodies stand there now, so everybody hears of them, also in a hidden fight.
+function hooks.nose(bout, nose)
+	local fight = fights[bout.id]
+	local its = nose.answers.foe
+	local told = {
+		fight = bout.id,
+		beat = bout.beat,
+		at = nose.at,
+		long = nose.long,
+		foe = its.body,
+		foeIndex = its.monster or 1,
+		who = nose.who,
+		sides = {},
+	}
+	for uid in bout.rules.sides do
+		local answer = nose.answers[uid]
+		if answer then
+			told.sides[uid] = { body = answer.body, monster = answer.monster }
+		end
+	end
+	for _, person in fight.people do
+		ctx.Net:Fire(person.player, "Nose", told)
+	end
 end
 
 function hooks.beat(bout, result, answers)
@@ -486,13 +524,15 @@ end
 local function open(foe: any, side: any, at: any, how: any): string
 	local shown = {}
 	for index, one in foe.team or { foe } do
-		shown[index] = { line = one.line, stuff = one.stuff, coat = one.coat or false, stars = 0 }
+		shown[index] =
+			{ line = one.line, stuff = one.stuff, coat = one.coat or false, stars = one.stars or 0 }
 	end
 	count += 1
 	local id = "f" .. count
 	local brain = if foe.habit then "herself" else foe.brain or Brains.of(foe.stuff)
 	local size = foe.size or side.most
 	local brains = {}
+	local star = side.team[1].stars
 	for index, one in foe.team or {} do
 		brains[index] = one.brain
 	end
@@ -516,7 +556,8 @@ local function open(foe: any, side: any, at: any, how: any): string
 			id = id,
 			kind = foe.kind,
 			hidden = how.hidden,
-			patient = how.patient,
+			patient = how.patient or how.endless,
+			endless = how.endless,
 			seed = ctx.Rng:Int(1, 1e9),
 			foe = {
 				side = side,
@@ -545,7 +586,8 @@ local function open(foe: any, side: any, at: any, how: any): string
 		ends = 0,
 		over = false,
 		hidden = how.hidden == true,
-		patient = how.patient == true,
+		patient = how.patient == true or how.endless == true,
+		endless = how.endless == true,
 		foe = {
 			key = foe.key or false,
 			line = foe.line,
@@ -555,7 +597,7 @@ local function open(foe: any, side: any, at: any, how: any): string
 			body = side.most,
 			turn = 0,
 			max = side.most,
-			stars = 0,
+			stars = star,
 			need = side.need,
 			brain = if how.user then false else brain,
 			user = foe.user or false,
@@ -593,7 +635,12 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 	-- Monsters of somebody have learnt their trick. Wild ones have it from the third land on, once, the old hills always,
 	-- once in every body.
 	local land = table.find(ORDER, Lands.at(at.x, at.z)) or 1
-	local clever = foe.brain ~= "first" and (size == 3 or size > 0 and land >= Config.TRICKS)
+	local first = shy and foe.brain == "first" -- the fight on the bridge: it has bumped its head, and it waits for her
+	if first then
+		list[1] = table.clone(list[1])
+		list[1].stars, list[1].spent = 1, true -- four beats, no fifth one
+	end
+	local clever = not first and (size == 3 or size > 0 and land >= Config.TRICKS)
 	if not shy or clever then
 		for index, one in list do
 			list[index] = table.clone(one)
@@ -611,13 +658,15 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 		held = wild,
 		hidden = foe.kind == "champion",
 		patient = shy and #players == 1 and ctx:Section(players[1]).fights < Config.FIRST,
+		endless = first,
 	})
 	local fight = fights[id]
+	fight.first = first
 	fight.single = shy and size < 3
 	local why
 	for index, player in players do
 		-- In her very first fight nobody waits on the bench.
-		local ok, no = enter(fight, player, index > 1 or foe.brain == "first")
+		local ok, no = enter(fight, player, index > 1 or first)
 		why = why or no
 		if not ok and index == 1 then
 			fights[id] = nil
@@ -736,11 +785,11 @@ function Ring.Init(context)
 	end)
 	ctx.Net:Handle("Answer", function(player, args)
 		local fight = mine(player, args.fight)
-		-- Beside the beat of the music: four of them to a beat of the ring, so half of one is the farthest one can be.
-		local half = fight.bout.long / 8
-		local off = math.abs(args.off)
-		check(fight.bout:Answer(uidOf(player), args.beat, args.size, off / 1000 / half))
+		check(fight.bout:Answer(uidOf(player), args.beat, args.size))
 		return { size = args.size }
+	end)
+	ctx.Net:Handle("Shove", function(player, args)
+		check(mine(player, args.fight).bout:Shove(uidOf(player), args.beat, args.off / 1000))
 	end)
 	ctx.Net:Handle("Power", function(player, args)
 		check(mine(player, args.fight).bout:Use(uidOf(player), args.beat))

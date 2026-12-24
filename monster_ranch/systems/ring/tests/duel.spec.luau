@@ -58,7 +58,7 @@ return function(t)
 			local sizes = m.h:Client(a).global.Big and text(m.h:Client(a).global.Big) or {}
 			local before = seen()
 			local events = #m.h:Events(a)
-			m.h:Call(b, "Ring.Answer", { fight = row.id, beat = 1, size = 2, off = 0 })
+			m.h:Call(b, "Ring.Answer", { fight = row.id, beat = 1, size = 2 })
 			m.h:Advance(0.2)
 			local after = seen()
 			local changed = {}
@@ -71,7 +71,7 @@ return function(t)
 			expect(m.h:Client(a).global.Big and text(m.h:Client(a).global.Big) or {}).toEqual(sizes)
 			expect(#m.h:Events(a)).toBe(events)
 			-- the beat is over: now it is open
-			m.h:Call(a, "Ring.Answer", { fight = row.id, beat = 1, size = 3, off = 0 })
+			m.h:Call(a, "Ring.Answer", { fight = row.id, beat = 1, size = 3 })
 			m:Next(a)
 			local told = m.h:LastEvent(a, "Ring.Beat").payload
 			expect(told.foe).toBe(2)
@@ -85,12 +85,10 @@ return function(t)
 			expect(row.sides["u" .. a.UserId].may).toBe(7) -- kitten, horse, house
 			expect(row.sides["u" .. b.UserId].may).toBe(7)
 			local free = m.Big:Free(b)
-			m.h:Call(a, "Ring.Answer", { fight = row.id, beat = 1, size = 2, off = 0 })
-			expect(m.h:Invoke(b, "Ring.Answer", { fight = row.id, beat = 1, size = 3, off = 0 }).ok).toBe(
-				false
-			)
+			m.h:Call(a, "Ring.Answer", { fight = row.id, beat = 1, size = 2 })
+			expect(m.h:Invoke(b, "Ring.Answer", { fight = row.id, beat = 1, size = 3 }).ok).toBe(false)
 			m.h:Advance(0.3)
-			m.h:Call(b, "Ring.Answer", { fight = row.id, beat = 1, size = 1, off = 0 })
+			m.h:Call(b, "Ring.Answer", { fight = row.id, beat = 1, size = 1 })
 			expect(m.Big:Free(b)).toBe(free)
 			expect(m.Big:Size("m_" .. a.UserId .. "_1")).toBe(0)
 		end)
@@ -117,8 +115,8 @@ return function(t)
 						end
 					end
 				end
-				m.h:Call(a, "Ring.Answer", { fight = row.id, beat = row.beat, size = x, off = 0 })
-				m.h:Call(b, "Ring.Answer", { fight = row.id, beat = row.beat, size = y, off = 200 })
+				m.h:Call(a, "Ring.Answer", { fight = row.id, beat = row.beat, size = x })
+				m.h:Call(b, "Ring.Answer", { fight = row.id, beat = row.beat, size = y })
 				m.h:Advance(row.ends - m.h.kernel.Clock.Unix() + 0.1)
 			end
 			m.h:Advance(3)
@@ -151,11 +149,10 @@ return function(t)
 			m.h:Call(b, "Ring.Accept", { user = a.UserId })
 			for _ = 1, 3 do
 				local row = table.clone(m:Row(a))
-				local size = if row.beat % 2 == 0 then 1 else 2
+				local odd = row.beat % 2
 				m.h:Advance(0.3)
-				for _, p in { a, b } do
-					m.h:Call(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = size, off = 10 })
-				end
+				m.h:Call(a, "Ring.Answer", { fight = row.id, beat = row.beat, size = 1 + odd })
+				m.h:Call(b, "Ring.Answer", { fight = row.id, beat = row.beat, size = 2 - odd })
 				m.h:Advance(row.ends - m.h.kernel.Clock.Unix() + 0.1)
 			end
 			local row = m:Row(a)
@@ -164,7 +161,7 @@ return function(t)
 			m.h:Advance(0.2)
 			expect(m.h:LastEvent(a, "Ring.Sees")).toBeNil() -- he has not chosen yet
 			expect(m.h:Client(b).global.Ring.fights[row.id].sides["u" .. a.UserId].use).toBe(false)
-			m.h:Call(b, "Ring.Answer", { fight = row.id, beat = 4, size = 0, off = 10 })
+			m.h:Call(b, "Ring.Answer", { fight = row.id, beat = 4, size = 0 })
 			local seen = m.h:LastEvent(a, "Ring.Sees").payload
 			expect(seen.kitten).toBe(true)
 			expect(seen.body).toBeNil()

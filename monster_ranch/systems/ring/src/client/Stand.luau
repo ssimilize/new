@@ -156,7 +156,7 @@ function Stand:Clear(far: number)
 	for _, thing in land:Things(mid.X, mid.Z, far * 0.75) do
 		local p = self.base:PointToObjectSpace(Vector3.new(thing.x, 0, thing.z))
 		local r = thing.r or 1
-		if p.Z < r and p.Z > -far - r and abs(p.X) < -p.Z * 0.62 + r + 2 then
+		if p.Z < r and p.Z > -far - r and abs(p.X) < -p.Z * 0.95 + r + 2 then
 			wanted[thing.key] = true
 		end
 	end

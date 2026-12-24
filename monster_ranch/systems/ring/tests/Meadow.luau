@@ -20,7 +20,9 @@ return function(t)
 			met = {},
 			memories = {}, -- "u1 m1 fight"
 			bag = {}, -- "u1 star all" = n
-			log = {}, -- what Ring published: { topic, player, detail }
+			log = {},
+			shove = {},
+			shoved = {}, -- what Ring published: { topic, player, detail }
 			count = 0,
 		}, Meadow)
 		local stubs = {
@@ -203,6 +205,25 @@ return function(t)
 		return self:Right(player)
 	end
 
+	-- Whoever stands nose to nose taps when the ring touches them: m.shove[player] = milliseconds beside it, false = not at all.
+	function Meadow:Shoves()
+		for player in self.teams do
+			local told = self.h:LastEvent(player, "Ring.Nose")
+			local nose = told and told.payload
+			local off = self.shove[player]
+			if
+				nose
+				and off ~= false
+				and self.shoved[player] ~= nose
+				and nose.who["u" .. player.UserId]
+				and self.h.kernel.Clock.Unix() >= nose.at
+			then
+				self.shoved[player] = nose
+				self.h:Invoke(player, "Ring.Shove", { fight = nose.fight, beat = nose.beat, off = off or 20 })
+			end
+		end
+	end
+
 	-- Until the beat that runs now has been decided.
 	function Meadow:Next(player)
 		local row = self:Row(player)
@@ -212,6 +233,7 @@ return function(t)
 			if not row or row.over or row.beat > beat then
 				return
 			end
+			self:Shoves()
 			self.h:Advance(0.05)
 		end
 	end
@@ -219,6 +241,7 @@ return function(t)
 	-- Until the wild one has changed for this beat.
 	function Meadow:Seen(player)
 		for _ = 1, 200 do
+			self:Shoves()
 			local row = self:Row(player)
 			if not row or row.foe.turn == row.beat and row.beat > 0 then
 				return row

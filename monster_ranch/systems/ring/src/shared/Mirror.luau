@@ -5,6 +5,7 @@
 
 		Mirror.row(row, uid) -> row         a row of `fights`; what is not a duel comes back as it is
 		Mirror.beat(event, row, uid) -> event
+		Mirror.nose(event, row, uid) -> event          a tie
 ]]
 
 local Mirror = {}
@@ -92,6 +93,7 @@ function Mirror.beat(event: Any, row: Any, uid: string): Any
 			body = event.foe,
 			won = -one.won,
 			tie = one.tie,
+			even = one.even,
 			spared = one.spared,
 			power = event.power or nil,
 			gain = one.got,
@@ -108,6 +110,17 @@ function Mirror.beat(event: Any, row: Any, uid: string): Any
 		new.rests[if name == "foe" then uid else "foe"] = index
 	end
 	new.over = WORDS[event.over] or event.over
+	return new
+end
+
+function Mirror.nose(event: Any, row: Any, uid: string): Any
+	local _, one = next(event.sides)
+	if not one or not row.foe.user or uid ~= "u" .. row.foe.user then
+		return event
+	end
+	local new = table.clone(event)
+	new.foe, new.foeIndex = one.body, one.monster
+	new.sides = { [uid] = { body = event.foe, monster = event.foeIndex } }
 	return new
 end
 

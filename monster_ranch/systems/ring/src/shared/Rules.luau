@@ -12,8 +12,11 @@
 		                                               in or comes next may use his at once
 		Rules.stay(us, index, was) -> size             nobody has said anything: it stays as it is, if it may
 		Rules.step(fight, { u1 = { body = 0, off = 0.02 }, foe = { body = 2, off = 0.1 } }) -> result
-	    an answer: { body, off, use = boolean?, monster = index?, pull = index? }
-	    off = how far beside the beat, 0 to 1, decides ties; pull = whom of the other team a lasso brings in
+	    an answer: { body, off, use = boolean?, monster = index?, pull = index?, even = boolean? }
+	    off = how far beside the moment of the shove, 0 to 1, decides ties; pull = whom of the other team a lasso brings in;
+	    even = a tie costs nobody a star
+		Rules.nose(fight, answers) -> { id }           who of `sides` stands nose to nose with the foe, so that the shove decides.
+		                                               Changes nothing
 
 	A side: team, act = index of the one in the ring (0 = nobody yet: the next answer names one, with any body), last = its
 	body (-1 = none yet), most = the largest size its lights allow, need = stars until one rests. shrinks = a wild one: it does
@@ -59,9 +62,17 @@ export type Side = {
 	stuck: number, -- 1 = no swap, 2 = it may stay as it is
 	trap: number, -- the body of its echo, -1 = none
 	spill: boolean, -- a comet had a star left over: it falls on the next one that comes in
+	kept: boolean, -- its last star never falls: the very first fight
 }
 export type Fight = { sides: { [string]: Side }, foe: Side, beat: number, over: string? }
-export type Answer = { body: number, off: number, use: boolean?, monster: number?, pull: number? }
+export type Answer = {
+	body: number,
+	off: number,
+	use: boolean?,
+	monster: number?,
+	pull: number?,
+	even: boolean?,
+}
 
 local Rules = {
 	STARS = 3, -- of one's own, until it rests
@@ -83,10 +94,10 @@ function Rules.side(team: { any }, options: any?): Side
 			power = one.power or nil,
 			stuff = one.stuff or nil,
 			holds = one.holds or 3,
-			stars = 0,
+			stars = one.stars or 0,
 			charge = 0,
 			uses = one.uses or 1,
-			spent = false,
+			spent = one.spent == true,
 		}
 	end
 	return {
@@ -104,6 +115,7 @@ function Rules.side(team: { any }, options: any?): Side
 		stuck = 0,
 		trap = -1,
 		spill = false,
+		kept = o.kept == true,
 	}
 end
 
@@ -346,7 +358,7 @@ local function star(side: Side, monster: Monster, n: number): number
 	local was = monster.stars
 	monster.stars = was + n
 	if not (side.shrinks and side.most > 0) then
-		monster.stars = min(side.need, monster.stars)
+		monster.stars = min(if side.kept then side.need - 1 else side.need, monster.stars)
 	end
 	return monster.stars - was
 end
@@ -398,7 +410,15 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		if tie then
 			won = tap(me, foe)
 		end
-		table.insert(pairs_, { id = id, me = me, mine = mine, its = its, won = won, tie = tie })
+		table.insert(pairs_, {
+			id = id,
+			me = me,
+			mine = mine,
+			its = its,
+			won = won,
+			tie = tie,
+			even = tie and answers[id].even,
+		})
 	end
 
 	-- 2. The next beat begins clean; what this one leaves behind is written into it below.
@@ -429,7 +449,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		local up, down = if pair.won > 0 then me else foe, if pair.won > 0 then foe else me
 		local upTrick, downTrick = if pair.won > 0 then mine else its, if pair.won > 0 then its else mine
 		local n = if upTrick.heavy then 2 else 1
-		if downTrick.shield then
+		if downTrick.shield or pair.even then
 			n = 0
 		end
 		local spared = n == 0
@@ -478,6 +498,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 			body = me.body,
 			won = pair.won,
 			tie = pair.tie,
+			even = pair.even or nil,
 			spared = spared,
 			power = me.name,
 			gain = gain,
@@ -583,6 +604,29 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 	end
 	fight.over = result.over
 	return result
+end
+
+local function copy(of: any): any
+	if type(of) ~= "table" then
+		return of
+	end
+	local new = {}
+	for key, value in of do
+		new[key] = copy(value)
+	end
+	return new
+end
+
+-- With powers a tie is not only two of the same size: so it is played, on a copy.
+function Rules.nose(fight: Fight, answers: { [string]: Answer }): { string }
+	local list = {}
+	for id, one in Rules.step(copy(fight), copy(answers)).sides do
+		if one.tie then
+			table.insert(list, id)
+		end
+	end
+	table.sort(list)
+	return list
 end
 
 return Rules

@@ -1,0 +1,132 @@
+-- A tie: nose to nose, a ring closes, one tap. And the very first fight, which waits for her.
+return function(t)
+	local it, expect = t.it, t.expect
+	local Meadow = require("./Meadow")(t)
+	local Config = t.Shared("Ring", "Config")
+	local FRAME = 1 / 30
+
+	local function until_(c, seconds: number, fn: () -> boolean): boolean
+		for _ = 1, seconds / FRAME do
+			if fn() then
+				return true
+			end
+			c:Advance(FRAME)
+		end
+		return false
+	end
+
+	local function phone(m, p)
+		local c = t.ClientHarness.new(m.h, p, { viewport = t.Roblox.Vector2.new(568, 320) })
+		c:Advance(0.3)
+		return c, c.kernel:Get("Ring")
+	end
+
+	local function taps(c, size: number)
+		c.world:Run(function()
+			c.kernel:Get("Big"):Tap(size)
+		end)
+	end
+
+	-- A show-off: always its biggest body, then a kitten. She is a house as well.
+	local function tie(ties: number)
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join({ { line = "staticat" } }, 4)
+		m.h:Section(p, "Ring").ties = ties
+		local c, ring = phone(m, p)
+		m.Ring:Start({ p }, {
+			key = m:Wild({ size = 2 }),
+			line = "budling",
+			stuff = "ink",
+			size = 2,
+			kind = "wild",
+			brain = "giantkitten",
+		})
+		c:Advance(0.2)
+		local show = ring:Show()
+		expect(until_(c, 6, function()
+			return show:May(show.its) and show.plans[show.beat].turned == true
+		end)).toBe(true)
+		taps(c, show.its)
+		expect(until_(c, 4, function()
+			return show.nose.event ~= nil
+		end)).toBe(true)
+		return m, p, c, show
+	end
+
+	local function last(m, p)
+		return m.h:LastEvent(p, "Ring.Beat").payload.sides["u" .. p.UserId]
+	end
+
+	it("whoever taps as the ring touches pushes the other over", function()
+		local m, p, c, show = tie(0)
+		local nose = show.nose.event
+		expect(nose.long).toBe(Config.SLOW)
+		expect(m.h:LastEvent(p, "Ring.Beat")).toBeNil()
+		c:Press(t.Roblox.Enum.KeyCode.ButtonA) -- far too early: that was the ladder, it does not count
+		expect(show:Nosing()).toBe(true)
+		until_(c, 3, function()
+			return show.now >= nose.at - 0.05
+		end)
+		c:Press(t.Roblox.Enum.KeyCode.ButtonA)
+		expect(show:Nosing()).toBe(false)
+		c:Advance(0.2)
+		expect(last(m, p).tie).toBe(true)
+		expect(last(m, p).won).toBe(1)
+		expect(until_(c, 4, function()
+			return show.beat == 2
+		end)).toBe(true)
+		expect(show.stars).toBe(1)
+		expect(show.nose.event).toBeNil()
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("the first two cost nothing, the third does", function()
+		for _, ties in { 1, 2 } do
+			local m, p, c, show = tie(ties)
+			expect(show.nose.event.long).toBe(if ties < Config.KIND then Config.SLOW else Config.RING)
+			expect(until_(c, 5, function()
+				return show.beat == 2
+			end)).toBe(true)
+			expect(last(m, p).even == true).toBe(ties < Config.KIND)
+			expect(last(m, p).stars).toBe(if ties < Config.KIND then 0 else 1)
+			expect(show.stars).toBe(0)
+			expect(c:Problems()).toEqual({})
+		end
+	end)
+
+	it("the first fight waits as long as she likes", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join(nil, 1)
+		local c, ring = phone(m, p)
+		m.Ring:Start({ p }, {
+			key = m:Wild({ size = 2, only = p.UserId }),
+			line = "budling",
+			stuff = "ink",
+			size = 2,
+			kind = "wild",
+			brain = "first",
+		})
+		c:Advance(0.2)
+		local show = ring:Show()
+		expect(show.stars).toBe(1) -- it has bumped its head
+		expect(until_(c, 4, function()
+			return show.plans[1].turned == true
+		end)).toBe(true)
+		expect(show:Wants()).toBe(0)
+		expect(show:Hint()).toBeNil()
+		c:Advance(Config.SWELL + 0.1)
+		expect(show:Hint()).toBe(0)
+		c:Advance(12)
+		expect(m:Row(p).beat).toBe(1)
+		expect(show.plans[1].hics >= 7).toBe(true)
+		taps(c, 0)
+		expect(until_(c, 2, function()
+			return show.meeting ~= nil and show.beat == 1 -- and the clash is seen, however long that was
+		end)).toBe(true)
+		expect(until_(c, 6, function()
+			return show.beat == 2
+		end)).toBe(true)
+		expect(show.max).toBe(1) -- the very first hit pops it
+		expect(c:Problems()).toEqual({})
+	end)
+end

@@ -5,18 +5,22 @@
 
 		Show.new(ctx, uid, row) -> show           uid = "u<user>"; the seat of the picture. nobody of that name in it = a watcher
 		show:Row(row)                             the row has changed          show:Beat(event)        a clash is decided
-		show:May(size) -> boolean                 may I become this now?       show:Tap(size, off?) -> { beat, off } | nil    I do, at once
+		show:May(size) -> boolean                 may I become this now?       show:Tap(size) -> { beat } | nil    I do, at once
 		show:Back(beat)                           the server said no to that one
 		show:Step(dt, now)                        show:Destroy(seconds?)
 		show.beat, show.mine, show.its (sizes), show.stars, show.over ("us" | "foe" | nil), show.t (seconds to the clash, below 0)
+		show:Nose(event)                          a tie                        show:Shove() -> { beat, off } | nil    I tap in it
+		show:Wants() -> size | nil                the very first fight waits for a tap, and this one is right
 		show.Changed                              fn(): what one may tap is another now
+		show.Landed                               fn(): the lights of a shaken one have arrived with me
 		show:State(size) -> "now" | "can" | "no" | "chalk"     for the ladder        show:Hint() -> size | nil     teaching: this one
 		show:Sees(what)                           { beat, kitten = boolean } or { beat, body }: my trick has seen ahead
 		show:Hero() -> CFrame                     where she herself stands
 
 	One beat:   the foe pops at `at` ── I pop when I tap ── both run at ends - 0.2 ── clash at `ends` ── stars, or somebody shrinks
 	The last tap before the run counts. Whoever says nothing stays as she is. With somebody new (row.patient) the beat itself
-	waits a moment, just before the run.
+	waits a moment, just before the run; in the very first fight (row.endless) for good: it hiccups, the right silhouette
+	breathes, a finger of light taps it. A tie: they stand nose to nose until the event Nose has been answered (Nose.luau).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,6 +30,7 @@ local Config = require(ReplicatedStorage.Systems.Ring.Config)
 local Fighter = require(script.Parent.Fighter)
 local Lens = require(script.Parent.Lens)
 local Magic = require(script.Parent.Magic)
+local Nose = require(script.Parent.Nose)
 local Places = require(ReplicatedStorage.Systems.Ring.Places)
 local Ribbon = require(script.Parent.Ribbon)
 local Rng = require(ReplicatedStorage.Packages.Rng)
@@ -36,7 +41,8 @@ local Tricks = require(ReplicatedStorage.Systems.Ring.Tricks)
 
 local RUN = -0.2 -- the run-in of every clash
 local PATIENCE = 0.7 -- seconds they stand nose to nose when the word of the server is late
-local LATE = 0.34 -- in a hidden fight both pop on the beat: the clash waits until one has seen it
+local LATE = Config.LATE
+local HOLD = -0.03 -- the second of a clash in which they touch
 local REST = 1.1 -- seconds for whoever sits down, before the next one of the team comes
 
 local Show = {}
@@ -64,6 +70,7 @@ function Show.new(ctx, uid: string, row)
 		stand = stand,
 		plans = {}, -- [beat] = { at, ends, foe = body, may, can }
 		clashes = {}, -- [beat] = event
+		noses = {}, -- [beat] = event
 		people = {}, -- [uid] = { fighter, size, stars, act, seat }
 		beat = math.max(1, row.beat),
 		answer = nil :: any, -- { beat, body } of mine in this beat
@@ -90,6 +97,7 @@ function Show.new(ctx, uid: string, row)
 	self.spot = Spot.new(stand, folder)
 	self.lens = Lens.new(ctx, stand)
 	self.magic = Magic.new(ctx, stand, folder)
+	self.nose = Nose.new(stand, folder)
 	self:Row(row)
 	for _, person in self.people do
 		person.fighter:Set(person.size, self:_home(person))
@@ -256,6 +264,17 @@ function Show:Beat(event)
 	end
 end
 
+function Show:Nose(event)
+	if event.beat >= self.beat then
+		self.noses[event.beat] = event
+	end
+end
+
+-- What the server has told of this beat: both bodies stand in either.
+function Show:_known(beat: number?): any
+	return self.clashes[beat or self.beat] or self.noses[beat or self.beat]
+end
+
 function Show:_tell()
 	if self.Changed then
 		self.Changed()
@@ -309,11 +328,22 @@ function Show:State(size: number): string
 	return if monster and size > (monster.holds or 3) then "chalk" else "no"
 end
 
--- In the very first fight, and for whoever has let two beats pass: the silhouette that wins breathes.
+-- For whoever has let two beats pass, and in the very first fight after a while: the silhouette that wins breathes.
 function Show:Hint(): number?
 	local plan = self.plans[self.beat]
-	local teaches = self.row.foe.brain == "first" or self.missed >= 2
-	if not teaches or not plan or not plan.turned or self.answer then
+	if self.row.endless then
+		return if plan and plan.turned and self.now - plan.at >= Config.SWELL then self:Wants() else nil
+	end
+	return if self.missed >= 2 then self:_right() else nil
+end
+
+function Show:Wants(): number?
+	return if self.row.endless and self.phase == "wait" then self:_right() else nil
+end
+
+function Show:_right(): number?
+	local plan = self.plans[self.beat]
+	if not plan or not plan.turned or self.answer then
 		return nil
 	end
 	local best, value = nil, -1
@@ -435,14 +465,7 @@ function Show:Swap(index: number): number?
 	return self.beat
 end
 
--- How far beside the music that was, in milliseconds: four beats of the song are one of the ring.
-function Show:_off(): number
-	local long = Config.beat(math.min(3, self.max)) / 4
-	local beside = self.t - math.round(self.t / long) * long
-	return math.clamp(math.round(beside * 1000), -998, 998)
-end
-
-function Show:Tap(size: number, off: number?): any
+function Show:Tap(size: number): any
 	if not self:May(size) then
 		return nil
 	end
@@ -453,7 +476,18 @@ function Show:Tap(size: number, off: number?): any
 		self:_pop(me, size)
 	end
 	self:_tell()
-	return { beat = self.beat, off = off or self:_off() }
+	return { beat = self.beat }
+end
+
+-- Nose to nose: does a tap mean something now?
+function Show:Nosing(): boolean
+	local event = self.nose.event
+	return event ~= nil and event.who[self.uid] == true and not self.nose.tapped
+end
+
+function Show:Shove(): any
+	local off = if self:Nosing() then self.nose:Tap(self.now) else nil
+	return if off then { beat = self.nose.event.beat, off = math.round(off * 1000) } else nil
 end
 
 function Show:Back(beat: number)
@@ -484,7 +518,7 @@ function Show:_meet(person, wins: boolean, of: any?)
 		wins = wins,
 		person = person,
 		beat = if of then of.beat else self.beat,
-		ends = if of then of.ends else self.plans[self.beat].ends,
+		ends = if of then of.ends else self.plans[self.beat].ends + self.plans[self.beat].held,
 		c = {
 			w = w,
 			l = l,
@@ -527,7 +561,7 @@ function Show:_run()
 			person.beside = {
 				t = RUN,
 				beat = self.beat,
-				ends = self.plans[self.beat].ends,
+				ends = self.plans[self.beat].ends + self.plans[self.beat].held,
 				home = self:_home(person),
 				foe = self.it.home,
 				tall = Places.studs(person.size),
@@ -549,10 +583,22 @@ function Show:_meeting(dt: number)
 	if not m.back then
 		m.t = if before then math.max(m.t, math.min(self.now - m.ends, m.t + dt * 2)) else m.t + dt
 	end
-	if before and m.t >= -0.03 and not event and self.now - m.ends < PATIENCE then
-		m.t = -0.03 -- nose to nose: who won is still on its way
+	local nose = self.noses[m.beat]
+	local patience = if nose then nose.at - m.ends + Config.WIDE + Config.GRACE + 1 else PATIENCE
+	if before and m.t >= HOLD and not event and self.now - m.ends < patience then
+		m.t = HOLD -- nose to nose: who won is still on its way
+		if nose and self.nose.event ~= nose then
+			local size = math.max(m.c.dw, m.c.dl)
+			local low = math.min(m.c.dw, m.c.dl)
+			self.nose:Begin(nose, (m.c.w.at + m.c.l.at) / 2 + Vector3.new(0, low * 0.62, 0), size)
+			self:_tell()
+		end
 	elseif before and event then
 		local side = event.sides[m.person.uid]
+		self.nose:End()
+		if side and side.even and m.row ~= Clashes.EVEN then
+			m.row, m.cue = Clashes.EVEN, 1
+		end
 		-- Film: first it is seen as it would have been without.
 		m.film = side ~= nil and not m.again and (side.shows == "film" or event.shows == "film")
 		if side and m.wins ~= ((side.won > 0) ~= m.film) then
@@ -594,6 +640,12 @@ function Show:_meeting(dt: number)
 	if not done then
 		w, l = row.pose(c, m.t)
 	end
+	if w and self.nose.event and m.t == HOLD then
+		local lean, press = self.nose:Lean(self.now)
+		w.at += Vector3.new(lean * c.dw, 0, 0)
+		l.at += Vector3.new(lean * c.dl, 0, 0)
+		w.press, l.press = (w.press or 1) * press, (l.press or 1) * press
+	end
 	if not c.gone.w then
 		c.w.pose = w
 	end
@@ -606,6 +658,28 @@ function Show:_meeting(dt: number)
 end
 
 -- Its power is ready and comes with the next beat: it trembles, and sparks run up it.
+-- The very first one has swallowed three lights: it hiccups for as long as nobody taps.
+function Show:_hic(plan)
+	if not self.row.endless then
+		return
+	end
+	local count = math.floor((self.now - plan.at) / Config.HIC)
+	if count > (plan.hics or 0) then
+		plan.hics = count
+		self.it:Jolt()
+		self.stand.stage.Sound:Voice(
+			self.it.line,
+			"squeak",
+			{ body = self.its, stuff = self.it.stuff, at = self.it.home }
+		)
+		self.stand.stage.Fx:Burst("bubbles", self.it:Mouth(), { size = self.it.tall / 9 })
+	end
+	if count ~= (plan.told or 0) then
+		plan.told = count
+		self:_tell()
+	end
+end
+
 function Show:_glow(dt: number)
 	local on = self.row.foe.glows == true and self.phase == "wait"
 	if on ~= (self.glowing ~= nil) then
@@ -641,6 +715,9 @@ function Show:_beside(dt: number)
 			local before = c.t < 0
 			c.t = if before then math.max(c.t, math.min(self.now - c.ends, c.t + dt * 2)) else c.t + dt
 			local event = self.clashes[c.beat]
+			if before and not event and self.noses[c.beat] then
+				c.t = math.min(c.t, HOLD) -- a tie: everybody waits for it
+			end
 			local side = event and event.sides[uid]
 			if before and c.t >= 0 then
 				c.won = if side then side.won > 0 else self:_wins(person) ~= false
@@ -753,6 +830,9 @@ function Show:_shrink(event)
 		self.ribbon:Fly(self.it, me.fighter, free, function(left, arrived)
 			self.it:Lights(self.lights + left)
 			me.fighter:Lights(had + arrived)
+			if arrived == free and self.Landed then
+				self.Landed()
+			end
 		end)
 	end
 end
@@ -852,6 +932,8 @@ function Show:_next()
 		person.done = nil
 	end
 	self.magic:Beat()
+	self.nose:End()
+	self.noses[self.beat - 1] = nil
 	if self.row.beat == self.beat then
 		self:_dress()
 	end
@@ -895,16 +977,22 @@ function Show:Step(dt: number, now: number): any
 	self.clock += dt
 	self.now = now
 	local plan = self.plans[self.beat]
-	if self.phase == "wait" and self.row.beat > self.beat and (not plan or now - plan.ends > PATIENCE) then
+	if
+		self.phase == "wait"
+		and self.row.beat > self.beat
+		and (not plan or now - plan.ends - plan.held > PATIENCE)
+	then
 		self:_catch()
 		plan = self.plans[self.beat]
 	end
 	if self.phase == "wait" and plan and self.row.patient and plan.turned and not self.answer then
 		-- Somebody new: the music holds its breath until she has tapped, for a second at most.
 		local late = now - (plan.ends + plan.held) + Config.CLOSE + 0.04
-		if late > 0 and plan.held < Config.PATIENCE then
-			plan.held = math.min(Config.PATIENCE, plan.held + late)
+		local most = if self.row.endless then math.huge else Config.PATIENCE
+		if late > 0 and plan.held < most then
+			plan.held = math.min(most, plan.held + late)
 		end
+		self:_hic(plan)
 	end
 	if plan then
 		self.t = now - plan.ends - plan.held
@@ -951,7 +1039,7 @@ function Show:Step(dt: number, now: number): any
 		-- the others, as soon as they have answered
 		for uid, person in self.people do
 			local side = plan.sides[uid]
-			local event = self.clashes[self.beat]
+			local event = self:_known()
 			local body, act = side and side.body, side and side.act
 			if event and event.sides[uid] then
 				body, act = event.sides[uid].body, event.sides[uid].monster or act
@@ -982,9 +1070,9 @@ function Show:Step(dt: number, now: number): any
 		end
 		if self.t >= RUN and plan.turned and (not plan.late or now - plan.late >= LATE) then
 			self:_run()
-		elseif self.t >= 0 and self.clashes[self.beat] and plan.foe == nil then
-			plan.foe = self.clashes[self.beat].foe
-			plan.foeAct = self.clashes[self.beat].foeIndex
+		elseif self.t >= 0 and self:_known() and plan.foe == nil then
+			plan.foe = self:_known().foe
+			plan.foeAct = self:_known().foeIndex
 			plan.at, plan.late = now, now
 		end
 	elseif self.phase == "run" and self.t >= 0 then
@@ -1041,6 +1129,7 @@ function Show:Step(dt: number, now: number): any
 	self.it:Step(dt, eye)
 	self.ribbon:Step(dt)
 	self.magic:Step(dt)
+	self.nose:Step(self.now, eye)
 	if self.phase == "wait" and plan and plan.turned and self.t < 0 then
 		local where, wide = self:_middle()
 		self.spot:Show(where, wide, math.clamp(self.t / (plan.at - plan.ends), 0, 1))

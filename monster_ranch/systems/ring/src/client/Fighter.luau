@@ -8,7 +8,7 @@
 		fighter:Set(size, home, turn)              is that size there, at once
 		fighter:Pop(size, home, turn)              big's pop: 60 ms squash, too tall at 160, settled at 340; down leaves a golden skin
 		fighter.pose = { at, turn, pitch, roll, spin, press, mid } | nil      a clash moves it (Clashes); nil = at home
-		fighter:Act(name, seconds)                 an act of its body
+		fighter:Act(name, seconds)                 an act of its body      fighter:Jolt()      a hiccup
 		fighter.hint = 0.7 | nil                   pressed flat (or stretched) as long as it stands at home: it gives itself away
 		fighter.lift = studs                       it hangs so high over its place (nil, 0 = it stands)
 		fighter:Ghost(colour, see, was?) -> model | nil    its outline as it is now (or `was`), for whoever takes it: place and destroy it
@@ -27,6 +27,7 @@ local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local rad, pi, sin, cos = math.rad, math.pi, math.sin, math.cos
 local AWAY = CFrame.new(0, -9000, 0)
 local GOLD = Color3.fromRGB(255, 200, 60)
+local KEEPS = { Bone = true, Motor6D = true, Weld = true, WeldConstraint = true } -- what holds a body together
 local SKIN = 0.18 -- seconds the old outline hangs in the air
 
 local Fighter = {}
@@ -138,20 +139,14 @@ function Fighter:Ghost(colour: Color3, see: number, was: any?): any
 		return nil
 	end
 	for _, piece in copy:GetDescendants() do
-		if piece:IsA("BasePart") then
+		-- What nobody sees on the body, its root and its sleeping effects, is not in its outline either.
+		if piece:IsA("BasePart") and piece.Transparency < 0.9 then
 			piece.Material, piece.Color, piece.Transparency = Enum.Material.Neon, colour, see
 			piece.Anchored, piece.CastShadow = true, false
 			if piece:IsA("MeshPart") then
 				piece.TextureID = ""
 			end
-		elseif
-			not (
-				piece:IsA("Bone")
-				or piece:IsA("Motor6D")
-				or piece:IsA("Weld")
-				or piece:IsA("WeldConstraint")
-			)
-		then
+		elseif not KEEPS[piece.ClassName] then
 			piece:Destroy()
 		end
 	end
@@ -240,7 +235,7 @@ function Fighter:_popping(dt: number): any
 	if t >= 0.22 and not pop.landed then
 		pop.landed = true
 		if pop.up then
-			stage.Fx:Burst("land", self.home, { size = h1 / 4.5 })
+			stage.Fx:Burst("land", self.home, { size = h1 / 8 })
 			stage.Fx:Wave(self.home, { size = h1 / 9 })
 			stage.Camera:Shake(0.05 + 0.13 * pop.to, self.home)
 			stage.Camera:Kick({ fov = 1 + pop.to })
@@ -286,6 +281,11 @@ function Fighter:_popping(dt: number): any
 		turn = pop.turn + (turn - pop.turn) * go,
 		press = press,
 	}
+end
+
+-- Hic: it leaves the ground for a moment, all four feet at once, and does not know why.
+function Fighter:Jolt()
+	self.jolt = 0
 end
 
 function Fighter:Stars(count: number)
@@ -353,6 +353,14 @@ function Fighter:Step(dt: number, eye: Vector3)
 	body.press = pose.press or self.hint and self.hint + 0.03 * sin(self.t * 11) or 1
 	if pose.run then
 		body.speed = pose.run
+	end
+	if self.jolt then
+		self.jolt += dt
+		body.press *= at(self.jolt, { 0, 1, "out", 0.05, 0.8, 0.13, 1.2, "in", 0.27, 0.86, 0.36, 1 })
+		place += V(0, 0.13 * tall * Track.arc((self.jolt - 0.05) / 0.22), 0)
+		if self.jolt > 0.4 then
+			self.jolt = nil
+		end
 	end
 	local tilt = CFrame.identity
 	if (pose.pitch or 0) ~= 0 or (pose.roll or 0) ~= 0 then
