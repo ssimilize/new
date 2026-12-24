@@ -97,7 +97,9 @@ return function(ctx: any, build: any, o: any)
 			ScrollingDirection = Enum.ScrollingDirection.X,
 			AutomaticCanvasSize = Enum.AutomaticSize.X,
 			CanvasSize = UDim2.new(),
-			Size = UDim2.fromOffset(WIDE - 126, 76),
+			Size = function()
+				return UDim2.fromOffset(WIDE - (if build.Past() then 180 else 126), 76) -- the arrow back needs its place
+			end,
 			Position = UDim2.fromOffset(60, 2),
 			Children = { list },
 		})

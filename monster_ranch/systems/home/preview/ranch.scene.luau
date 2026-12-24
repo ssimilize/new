@@ -160,7 +160,7 @@ return function(s)
 		s:Step(2.2)
 		s:Shot("work " .. index)
 	end
-	look(Vector3.new(4, 7, 50), Vector3.new(14, 2, 18), 50)
+	look(Vector3.new(0, 7, 38), Vector3.new(14, 2, 14), 60)
 	s:Step(3)
 	s:Shot("visitors, and the village under the doorstep")
 	hour = 22

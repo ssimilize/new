@@ -15,6 +15,7 @@ local Lines = require(replicated.Content.Lines)
 local Piece = require(replicated.Systems.Decor.World.Piece)
 local Config = require(replicated.Systems.Home.Config)
 local Kinds = require(replicated.Systems.Home.Kinds)
+local Stack = require(replicated.Systems.Home.Stack)
 local Rules = require(replicated.Systems.Home.Rules)
 
 local Place = {}
@@ -331,12 +332,15 @@ local function bead(folder: any, colour: Color3): any
 end
 
 -- What shines on this piece: where (before scaling), how large, which colour, with a lantern or not.
-local function shine(piece: any): (any, number, Color3?, boolean)
+local function shine(piece: any, high: boolean): (any, number, Color3?, boolean)
 	local bloom = string.match(piece.Id, "^home_bloom_(%a+)")
 	if bloom then
 		return V(-2.4, 5.4, 0), 1.6, SHINE[bloom] or WARM, false
-	elseif Kinds.of(piece.Id) == "house" or string.find(piece.Id, "^work_") then
+	elseif Stack.hollow(piece.Id) or Kinds.of(piece.Id) == "house" or string.find(piece.Id, "^work_") then
 		local grow = math.clamp(piece.Size / 7, 0.4, 3)
+		if high then -- up in a tower a post would stand on air: a lit window
+			return V(0, piece.Size * 0.55, piece.Size), 0.9 * grow, WARM, false
+		end
 		return V(piece.Size * 0.62 + grow, 2.6 * grow, piece.Size * 0.8), 0.9 * grow, WARM, true
 	end
 	return nil, 0, nil, false
@@ -361,13 +365,17 @@ function Place:_lamps(at: Vector3)
 		if
 			not night
 			or piece ~= lamp.piece
-			or piece.At ~= lamp.at
+			or piece.At ~= lamp.at and lamp.thing
 			or math.abs(piece.grown.Goal - lamp.scale) > 0.01
 			or yard.open == slot
 		then
 			self:_dark(slot)
 		else
 			count += 1
+			if piece.At ~= lamp.at then -- it sways
+				lamp.at = piece.At
+				lamp.bead.CFrame = CFrame.new((piece.At * CFrame.new(lamp.spot * lamp.scale)).Position)
+			end
 		end
 	end
 	if not night then
@@ -386,6 +394,7 @@ function Place:_lamps(at: Vector3)
 			at = piece.At,
 			scale = scale,
 			wide = wide * scale,
+			spot = spot,
 			bead = one,
 			thing = post and self.ctx.World.Kit:Put(
 				"toon/home_lantern",
@@ -399,13 +408,14 @@ function Place:_lamps(at: Vector3)
 		light("gate", self.pieces.gate, V(0, 9, 1), 1.2, HEART, false)
 	end
 	for slot, piece in yard.pieces do
-		local spot, wide, colour, post = shine(piece)
+		local spot, wide, colour, post = shine(piece, yard.want[slot].on ~= nil)
 		if spot then
 			light(slot, piece, spot, wide, colour, post)
 		end
 	end
+	local eye = if workspace.CurrentCamera then workspace.CurrentCamera.CFrame.Position else at
 	for _, lamp in self.lamps do
-		local wide = math.max(lamp.wide, (lamp.bead.Position - at).Magnitude * STAR)
+		local wide = math.max(lamp.wide, (lamp.bead.Position - eye).Magnitude * STAR)
 		if math.abs(lamp.bead.Size.X - wide) > wide * 0.05 then
 			lamp.bead.Size = Vector3.one * wide
 		end
