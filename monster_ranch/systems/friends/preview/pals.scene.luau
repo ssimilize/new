@@ -24,6 +24,9 @@ return function(s)
 			Body = function()
 				return lead
 			end,
+			Place = function()
+				return lead.place
+			end,
 			Lead = function()
 				return nil
 			end,
