@@ -1,6 +1,6 @@
 // ── Painting ──
 const GRADE = [null, null, '#fff0dc', '#ffe3c8', '#b9b6ff'];
-function round(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+function round(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, Math.max(0, r)); }
 
 function sprite(c, line, size, name, x, y, height, dir = 1, o = {}) { // feet at x, y; height in pixels
 	const f = frame(line, size, name);

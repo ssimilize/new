@@ -2,12 +2,12 @@
 const Watch = { ms: [], worst: 0 };
 function step(dt) { now += dt; seenReal = performance.now(); update(dt); } // tests move the time by hand (webring.held = true)
 function tick() {
-	if (window.webring.held) { seenReal = performance.now(); requestAnimationFrame(tick); return; }
+	requestAnimationFrame(tick); // first: an error in one picture must not stop the game
+	if (window.webring.held) { seenReal = performance.now(); return; }
 	const real = performance.now(), dt = Math.min(0.1, (real - seenReal) / 1000) * SPEED;
 	seenReal = real; now += dt;
 	if (G.mode !== 'load') { for (let left = dt; left > 0; left -= 0.034) update(Math.min(left, 0.034)); paint(); }
 	const ms = performance.now() - real; Watch.ms.push(ms); if (Watch.ms.length > 600) Watch.ms.shift();
-	requestAnimationFrame(tick);
 }
 canvas.addEventListener('pointerdown', (e) => {
 	touch = e.pointerType === 'touch'; Sound.wake(); G.woke = true;

@@ -1,7 +1,7 @@
 // ── Pictures ── loading, small drawings made in code, particles
 const FRAMES = /*FRAMES*/{};
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, u) => a + (b - a) * u, TAU = Math.PI * 2;
-const ease = { out: (u) => 1 - (1 - u) ** 3, in: (u) => u * u * u, io: (u) => (u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2), back: (u) => 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2, hop: (u) => 4 * u * (1 - u) };
+const ease = { out: (u) => 1 - (1 - u) ** 3, in: (u) => u * u * u, io: (u) => (u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2), back: (u) => Math.max(0, 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2), hop: (u) => 4 * u * (1 - u) };
 const INK = '#2b1a4a', GOLD = '#ffc21f', PAPER = '#fff3d6';
 
 const HOUR = ['', '', '_evening', '_evening', '_night'];
