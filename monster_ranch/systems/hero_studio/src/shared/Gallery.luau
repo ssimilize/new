@@ -1,4 +1,4 @@
--- For systems/hero_studio/preview only. What the scenes of the studio share: a player at home with the studio open, and fingers.
+-- For systems/hero_studio/preview only (wild = true: in the open world, sewn). What the scenes of the studio share: a player at home with the studio open, and fingers.
 local Gallery = {}
 
 -- A scene has few frames, so heroes are made at once in it and not a slice in every frame.
@@ -39,14 +39,20 @@ end
 function Gallery.open(s, options)
 	local o = options or {}
 	local c, h = s:Play({
-		systems = { "pets", "worlds", "eggs", "flight", "seesaw", "ranch", "decor", "hero_studio" },
-		clients = { "pets", "flight", "seesaw", "ranch", "hero_studio" },
+		systems = if o.wild
+			then { "bag", "hero_studio" }
+			else { "pets", "worlds", "eggs", "flight", "seesaw", "ranch", "decor", "hero_studio" },
+		clients = if o.wild
+			then { "bag", "hud", "hero_studio" }
+			else { "pets", "flight", "seesaw", "ranch", "hero_studio" },
 		startTime = 86400 * 20000 + 3600,
 		save = function(server, player)
 			local save = server:Section(player, "HeroStudio")
 			save.first = o.first ~= true
 			save.bag = { o.unpack }
-			server:System("Pets"):AddHearts(player, "staticat", 60)
+			if not o.wild then
+				server:System("Pets"):AddHearts(player, "staticat", 60)
+			end
 			if o.save then
 				o.save(server, player, save)
 			end
@@ -73,6 +79,8 @@ function Gallery.open(s, options)
 	end
 	if o.unpack then
 		c.kernel.Router:Open("HeroStudio.Unpack")
+	elseif o.tailor then
+		own:Tailor(o.tailor)
 	elseif o.first then
 		own:First()
 	else

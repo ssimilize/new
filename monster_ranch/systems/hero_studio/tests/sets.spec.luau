@@ -4,7 +4,7 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local fs, serde = require("@lune/fs"), require("@lune/serde")
 	local Sets, Text = t.Shared("HeroStudio", "Sets"), t.Shared("HeroStudio", "Text")
-	local OURS = { stormstar = true } -- the first hero, older than the page of the sets
+	local OURS = { stormstar = true, stillwet = true, wobble = true, byhand = true, readyornot = true } -- older than the page of the sets; design/hero/lands
 
 	describe("HeroStudio sets", function()
 		it("are called and described as in the design, in three languages", function()

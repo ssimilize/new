@@ -16,6 +16,33 @@ end
 
 local Sets = {
 	List = {
+		-- Made of a land itself (design/hero/lands); the tailor there sews them first. Those of the three lands of the first release lead.
+		set(
+			"stillwet",
+			"Still Wet",
+			"toon",
+			0xFFF8E6,
+			"stars",
+			"A drawing that got up before the ink was dry"
+		),
+		set(
+			"readyornot",
+			"Ready or Not",
+			"plush",
+			0x35B6A6,
+			"stars",
+			"Somebody is hiding in the zip of a cuddly toy"
+		),
+		set(
+			"wobble",
+			"One Wobble Behind",
+			"jelly",
+			0xFF4F93,
+			"stars",
+			"A dessert that got out of the mould too early"
+		),
+		set("byhand", "By Hand", "clay", 0xDD6B3C, "stars", "A knight kneaded by somebody with big thumbs"),
+		-- The others.
 		set(
 			"stormstar",
 			"Star Storm",

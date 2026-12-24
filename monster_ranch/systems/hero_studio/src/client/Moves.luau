@@ -3,7 +3,10 @@
 	dances, her poses, her awakening, a camera and the way into the studio. A tap shows it, everybody around sees it; the same one again, or walking
 	on, ends it. A tap on somebody else's hero says hello, or joins in when that one dances: dances may be borrowed for that.
 
+	In the open world the strip lies in the tray of systems/hud, 190 wide, and only while it is open.
+
 		local moves = Moves.new(ctx)
+		moves:Start(wild)          once, when all systems are there
 		moves.Open                 Live: is the strip there?
 		moves:Show(path)           "dance/paws", "pose/star", "awakening/..", or "none"
 ]]
@@ -14,8 +17,11 @@ local shared = ReplicatedStorage.Systems.HeroStudio
 local Rows = require(shared.Rows)
 local Rules = require(shared.Rules)
 
+local Cloth = require(script.Parent.Cloth)
+
 local WIDTH, CELL = 330, 50
 local KINDS = { { "dance", "note" }, { "pose", "pose" } }
+local TRAY = 190 -- what the lower middle of a phone has between two thumbs
 local STAYS = 14 -- seconds the strip stays when nobody touches it
 
 -- What it says now, without listening to it.
@@ -38,11 +44,34 @@ function Moves.new(ctx: any): any
 		left = 0,
 		touches = {},
 	}, Moves)
-	ctx.Bin:Add(self:_strip())
 	ctx:OnStep(function(dt)
 		self:_step(dt)
 	end, { name = "Moves", hz = 6 })
 	return self
+end
+
+function Moves:Start(wild: boolean)
+	self.wild = wild
+	if not wild then
+		self.ctx.Bin:Add(self:_strip())
+	end
+end
+
+function Moves:_open(on: boolean)
+	if peek(self.Open) == on then
+		return
+	end
+	self.Open(on)
+	if self.tray then
+		self.tray()
+		self.tray = nil
+	end
+	local Hud = self.wild and self.ctx:Get("Hud")
+	if on and Hud then
+		self.tray = Hud:Put("tray", function()
+			return self:_tray()
+		end)
+	end
 end
 
 function Moves:Show(path: string)
@@ -61,14 +90,90 @@ function Moves:Show(path: string)
 	self.Said(row and row.name or nil)
 	ctx.Stage.Sound:Play(if uses then row.sound or "pop" elseif row then "pop" else "tap")
 	if row and row.slot == "awakening" then
-		self.Open(false)
+		self:_open(false)
 	end
 	task.spawn(function()
 		local fine, answer = ctx.Net:Request("Move", { path = path })
 		if not fine and type(answer) == "string" and answer ~= "TooFast" then
-			ctx.UI.Toast({ Text = answer, Icon = "hanger", Kind = "info" })
+			Cloth(ctx).Toast({ Text = answer, Icon = "hanger", Kind = "info" })
 		end
 	end)
+end
+
+-- Hers, what she has put on first.
+function Moves:_mine(): () -> { any }
+	local save = self.ctx:Use("profile.HeroStudio")
+	return function()
+		local now, kind = save(), self.Kind()
+		local out = {}
+		if not now then
+			return out
+		end
+		local worn = Rules.look(now).wear
+		for _, row in Rows.Slot[kind] do
+			if Rules.owns(now, row.path) then
+				table.insert(out, if worn[kind] == row.id then 1 else #out + 1, row)
+			end
+		end
+		local special = worn.awakening and Rows.ById["awakening/" .. worn.awakening]
+		if special and kind == "pose" then
+			table.insert(out, 1, special)
+		end
+		for _, slot in { "friend", "hand" } do
+			local thing = worn[slot] and Rows.ById[slot .. "/" .. worn[slot]]
+			if thing then
+				table.insert(out, 1, thing)
+			end
+		end
+		return out
+	end
+end
+
+-- In the open world: two rows of cloth between the thumbs. Above, dances or poses; below, hers, to pull to the side.
+function Moves:_tray(): any
+	local UI = Cloth(self.ctx)
+	return UI.Make("Frame", {
+		Name = "Moves",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(TRAY, 100),
+		Children = {
+			UI.Tabs({
+				Name = "Kinds",
+				Tabs = { { id = "dance", text = "Dances" }, { id = "pose", text = "Poses" } },
+				Value = self.Kind,
+				Wide = TRAY,
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.fromScale(0.5, 0),
+			}),
+			UI.List({
+				Name = "List",
+				Items = self:_mine(),
+				Key = function(row)
+					return row.path
+				end,
+				Across = true,
+				Cell = Vector2.new(CELL, 50),
+				Position = UDim2.fromOffset(0, 50),
+				Size = UDim2.fromOffset(TRAY, 50),
+				Build = function(_, path)
+					local row = Rows.ById[path]
+					return UI.Round({
+						Name = "Move_" .. row.slot .. "_" .. row.id,
+						Icon = if row.slot == "awakening" then "bolt" else row.icon,
+						Size = 44,
+						Kind = function()
+							return if self.Now() == path then "main" else "soft"
+						end,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Do = function()
+							self:Show(path)
+						end,
+					})
+				end,
+			}),
+		},
+	})
 end
 
 function Moves:_strip(): any
@@ -79,32 +184,7 @@ function Moves:_strip(): any
 		order = 3,
 		modes = { "ranch" },
 		build = function()
-			local save = ctx:Use("profile.HeroStudio")
-			-- Hers, what she has put on first.
-			local function list(): { any }
-				local now, kind = save(), self.Kind()
-				local out = {}
-				if not now then
-					return out
-				end
-				local worn = Rules.look(now).wear
-				for _, row in Rows.Slot[kind] do
-					if Rules.owns(now, row.path) then
-						table.insert(out, if worn[kind] == row.id then 1 else #out + 1, row)
-					end
-				end
-				local special = worn.awakening and Rows.ById["awakening/" .. worn.awakening]
-				if special and kind == "pose" then
-					table.insert(out, 1, special)
-				end
-				for _, slot in { "friend", "hand" } do
-					local thing = worn[slot] and Rows.ById[slot .. "/" .. worn[slot]]
-					if thing then
-						table.insert(out, 1, thing)
-					end
-				end
-				return out
-			end
+			local list = self:_mine()
 			return UI.Make("Frame", {
 				Name = "Moves",
 				BackgroundTransparency = 1,
@@ -208,7 +288,7 @@ end
 
 function Moves:Toggle()
 	local open = not peek(self.Open)
-	self.Open(open)
+	self:_open(open)
 	self.left = STAYS
 	self.Said(nil)
 	self.ctx.Stage.Sound:Play(if open then "open" else "close")
@@ -256,7 +336,7 @@ function Moves:_step(dt: number)
 	if peek(self.Open) then
 		self.left -= if peek(self.Now) == "none" then dt else 0
 		if not mine or mine.Doing ~= "stand" and not mine:Shows() or self.left <= 0 then
-			self.Open(false)
+			self:_open(false)
 		end
 	end
 	for walker, stop in self.touches do

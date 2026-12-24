@@ -13,13 +13,19 @@
 		Rules.wish(save, hearts, day) -> share, what, n?      how near the wish is, 0..1; what = "hearts" "sky" "throws"
 		                                  "tomorrow" "set" "book", n = how much is still missing
 
-	Parcels, never by chance: both sides know before the flight what hangs in the sky, and it is always something new.
+	The open world (content/Wardrobe; the way of each row):
+		Rules.from(save, id) -> path?     what this source gives next: the first of its pieces she lacks
+		Rules.offer(save, id, day) -> { path }      what a tailor (the next piece of each of his sets) or the shop shows now
+
+	Parcels of the old game, never by chance: both sides know before the flight what hangs in the sky, and it is always something new.
 		Rules.due(save, day) -> n         how many may still hang in the sky now
 		Rules.parcel(save, day, highest) -> path?      what the next flight carries; highest = the highest open world
 		Rules.fly(save, day, highest) -> path?         a flight came home: counts it and puts the parcel into the bag
 ]]
 
-local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
+local Content = game:GetService("ReplicatedStorage").Content
+local Wardrobe = require(Content.Wardrobe)
+local Worlds = require(Content.Worlds)
 local Config = require(script.Parent.Config)
 local Look = require(script.Parent.Look)
 local Rows = require(script.Parent.Rows)
@@ -85,6 +91,39 @@ function Rules.look(save: Any): Any
 	return if look then (Look.clean(look, Rules.can(save))) else Look.first(1)
 end
 
+-- ─── The open world ──────────────────────────────────────────────────────────────────
+
+function Rules.from(save: Any, id: string): string?
+	for _, row in Rows.From[id] or {} do
+		if not Rules.owns(save, row.path) then
+			return row.path
+		end
+	end
+	return nil
+end
+
+function Rules.offer(save: Any, id: string, day: number): { string }
+	local out, list = {}, Rows.From[id] or {}
+	local from = Wardrobe.ById[id]
+	if from and from.kind == "tailor" then
+		local shown = {}
+		for _, row in list do
+			if not shown[row.set] and not Rules.owns(save, row.path) then
+				shown[row.set] = true
+				table.insert(out, row.path)
+			end
+		end
+	else
+		for i = 1, #list do
+			local row = list[(day * Wardrobe.SHELF + i - 1) % #list + 1]
+			if #out < Wardrobe.SHELF and not Rules.owns(save, row.path) then
+				table.insert(out, row.path)
+			end
+		end
+	end
+	return out
+end
+
 -- ─── Parcels ─────────────────────────────────────────────────────────────────────────
 
 local function floor(world: string): number
@@ -105,6 +144,8 @@ function Rules.near(save: Any, path: string, hearts: number, highest: number): b
 	elseif way.kind == "set" then
 		local found, all = Rules.set(save, row.set)
 		return found * 2 >= all
+	elseif way.from then
+		return Rules.from(save, way.from) == path or way.kind == "shop"
 	end
 	return floor(way.world) <= highest
 end
@@ -183,6 +224,8 @@ function Rules.wish(save: Any, hearts: number, day: number): (number, string, nu
 	elseif way.kind == "book" then
 		local found = Rules.found(save)
 		return math.min(1, found / way.n), "book", math.max(0, way.n - found)
+	elseif way.from then
+		return 0, way.kind
 	elseif Rules.due(save, day) > 0 then
 		return 0.95, "sky"
 	end

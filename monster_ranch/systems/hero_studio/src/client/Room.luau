@@ -23,7 +23,7 @@
 		room.Hero  room.Head                   the hero; a point over Gulp for words
 		room:Destroy()
 		Room.ready(ctx) -> boolean             are Gulp, the stage and the parcel made? Asked once, they begin to be
-		Room.open(ctx, dress)                  the same for a screen: hides the HUD, steps, and ends with the scope it is made in
+		Room.open(ctx, dress, tailor?)         the same for a screen: hides the HUD, steps, and ends with the scope it is made in
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,12 +33,15 @@ local Rows = require(shared.Rows)
 
 local Wear = require(ReplicatedStorage.Packages.Wear)
 
+local Booth = require(script.Parent.Booth)
 local Gulp = require(script.Parent.Gulp)
 local Portrait = require(script.Parent.Portrait)
 
 local HOME = CFrame.new(-5200, 900, 5200)
 local STAND = CFrame.new(0, 0.58, 4.6) -- on the tongue
 local AWAY = CFrame.new(0, -5000, 0) -- until the tongue is there
+local IN = CFrame.new(0, 0.28, 0.6) -- the shop of a tailor around her
+local BESIDE = CFrame.new(-3.5, 0.3, 2.2) * CFrame.Angles(0, math.rad(52), 0) -- and he, turned to her
 local LENS = 34
 local TAN = math.tan(math.rad(LENS / 2))
 
@@ -63,12 +66,19 @@ local VIEWS = {
 
 local FRONT = CFrame.Angles(0, math.pi, 0) -- a hero looks along -z
 
+-- In Gulp's place, where there is no Gulp.
+local NOBODY: any = {}
+for _, name in { "Bite", "Spit", "Love", "Step", "Destroy" } do
+	NOBODY[name] = function() end
+end
+
 local Room = {}
 Room.__index = Room
 
 local exp, rad, sin = math.exp, math.rad, math.sin
 
-function Room.new(ctx: any, dress: any): any
+-- tailor = a row of shared/Tailors: she stands in his shop, he beside her, and Gulp is at home.
+function Room.new(ctx: any, dress: any, tailor: any?): any
 	local Hero = require(ctx.Player.PlayerScripts.Core.Hero)
 	local folder = Instance.new("Folder")
 	folder.Name = "HeroStudio"
@@ -85,7 +95,10 @@ function Room.new(ctx: any, dress: any): any
 		eye = { at = 3.05, far = 26, yaw = -24, up = 10, side = 0, share = 0.36 },
 		effects = {},
 	}, Room)
-	self.gulp = Gulp.new(ctx, HOME, folder)
+	if tailor then
+		self.booth = Booth.new(ctx, HOME * IN, folder, tailor, { stand = BESIDE })
+	end
+	self.gulp = if tailor then NOBODY else Gulp.new(ctx, HOME, folder)
 	self.alone, self.down = false, 0
 	-- A soft lamp from the front left, so that no face lies in the shade whatever the sky does.
 	local lamp = Instance.new("Attachment")
@@ -516,6 +529,9 @@ function Room:Step(dt: number)
 			then (HOME * STAND * CFrame.new(0, 4.4, 0)).Position
 			else eye.CFrame.Position
 	)
+	if self.booth then
+		self.booth:Step(dt, self.Hero:Middle().Position)
+	end
 	local hero = self.Hero
 	local director = self.director
 	if director then
@@ -557,6 +573,9 @@ end
 
 function Room:Destroy()
 	self:_dawn()
+	if self.booth then
+		self.booth:Destroy()
+	end
 	self.camera:Release(0)
 	self.Hero:Destroy()
 	self.gulp:Destroy()
@@ -571,11 +590,15 @@ function Room.ready(ctx: any): boolean
 	return ctx.World.Kit:Expect(THINGS)
 end
 
-function Room.open(ctx: any, dress: any): any
+function Room.open(ctx: any, dress: any, tailor: any?): any
 	local UI, own = ctx.UI, ctx:Get("HeroStudio")
 	UI.Hud:Mode("off")
+	local Hud = ctx:Get("Hud") -- of the open world: its edge of the screen goes, too
+	if Hud then
+		Hud:Quiet("studio", true)
+	end
 	ctx.Cue:Publish("Open", true)
-	local room = Room.new(ctx, dress)
+	local room = Room.new(ctx, dress, tailor)
 	own.Room = room
 	room.idle = dress.idle
 	room:Pose()
@@ -584,6 +607,9 @@ function Room.open(ctx: any, dress: any): any
 	end
 	Live.Cleanup(function()
 		own.Step, own.Room = nil, nil
+		if Hud then
+			Hud:Quiet("studio", false)
+		end
 		room:Destroy()
 		Portrait.clear()
 		ctx.Cue:Publish("Open", false)

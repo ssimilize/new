@@ -1,6 +1,6 @@
 --!strict
 --[[
-	The things of the dressing room: Gulp, a wardrobe that eats what one takes off and spits out what one wants. Its tongue is
+	The things of the dressing room (the tailor and his shop: tailor.luau): Gulp, a wardrobe that eats what one takes off and spits out what one wants. Its tongue is
 	the red carpet she stands on. The front is +z. Everything that moves by itself is a thing of its own, its origin where it turns.
 
 		toon/gulp_body    the cupboard with its open mouth: bun feet and no roof

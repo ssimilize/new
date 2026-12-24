@@ -3,29 +3,29 @@
 	clothes lines, one for every piece, each on her own body. A tap puts it on: Gulp eats the old one, she shows herself.
 	Nothing is ever locked away: what one does not have yet is borrowed for the mirror, and a ticket says how to get it.
 
-	The board is the inside of Gulp's mouth. Pages below: face, hair, outfit, wings, effects, motion, sets. Over the lines: the slots of the page, the paint, the filter.
+	The board is the inside of Gulp's mouth, in the open world a page of cloth. Pages below: face, hair, outfit, wings, effects, motion, sets. Over the lines: the slots of the page, the paint, the filter.
 	There is no button to save. Who leaves wears what is hers.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Live = require(ReplicatedStorage.Packages.Live)
-local Worlds = require(ReplicatedStorage.Content.Worlds)
 local shared = ReplicatedStorage.Systems.HeroStudio
 local Colours = require(shared.Colours)
 local Config = require(shared.Config)
 local Look = require(shared.Look)
 local Rows = require(shared.Rows)
 local Rules = require(shared.Rules)
-local Sets = require(shared.Sets)
 local Slots = require(shared.Slots)
 
 local client = script.Parent.Parent
+local Cloth = require(client.Cloth)
 local Line = require(client.Line)
 local Photo = require(client.Photo)
 local Room = require(client.Room)
 local Shoot = require(client.Shoot)
 local State = require(client.State)
 local Swatch = require(client.Swatch)
+local Ways = require(client.Ways)
 local Words = require(client.Words)
 
 local rgb = Color3.fromHex
@@ -36,7 +36,6 @@ end
 -- How rare: the colour of the peg and of the wall behind her in the photo.
 local TIERS = { 0x9FB0C8, 0x54B9FF, 0xA06BFF, 0xFF9A2E, 0xFF5FA8 }
 local WALLS = { 0xDCE6F2, 0xBFE4FF, 0xDCC8FF, 0xFFDDA8, 0xFFC4DE }
-local WAYS = { hearts = "heart", parcel = "gift", set = "crown", book = "book" }
 
 local PAINTS = {
 	face = { { "skin", "Skin" }, { "eye", "Eyes" }, { "eye2", "Glow in them" }, { "brow", "Brows" } },
@@ -60,7 +59,7 @@ local LIP, LIP2, THROAT, DEEP = 0x5AD0C3, 0x2F98A0, 0xE0557A, 0x9A2A58
 
 return {
 	Build = function(ctx)
-		local UI, Stage = ctx.UI, ctx.Stage
+		local UI, Stage = Cloth(ctx), ctx.Stage
 		local Make, Motion = UI.Make, UI.Motion
 		local root = Make("Frame", {
 			Name = "HeroStudio",
@@ -382,7 +381,7 @@ return {
 						Size = UDim2.new(1, 0, 0, 20),
 						ZIndex = 4,
 						Children = {
-							UI.Icon(WAYS[way.kind] or "gift", { Size = 19, LayoutOrder = 1 }),
+							UI.Icon(Ways.icon(row), { Size = 19, LayoutOrder = 1 }),
 							way.n and UI.Text({
 								Text = tostring(way.n),
 								Raw = true,
@@ -591,6 +590,7 @@ return {
 									Raw = true,
 									Position = UDim2.new(0, 7, 1, -27),
 									Size = UDim2.new(1, -14, 0, 20),
+									Wide = 90,
 									ZIndex = 4,
 								}),
 							},
@@ -790,7 +790,7 @@ return {
 										ZIndex = 3,
 									})
 								elseif row and not state:Owns(row.path) then
-									return UI.Icon(WAYS[row.way.kind] or "gift", {
+									return UI.Icon(Ways.icon(row), {
 										Size = 18,
 										AnchorPoint = Vector2.new(1, 1),
 										Position = UDim2.new(1, 1, 1, 1),
@@ -923,6 +923,7 @@ return {
 						Value = part,
 						Position = UDim2.fromOffset(0, 60),
 						Size = UDim2.new(1, 0, 0, 40),
+						Wide = math.floor(peek(board)) - 24,
 						Tabs = (function()
 							local list = {}
 							for i, channel in channels do
@@ -1091,8 +1092,9 @@ return {
 								tostring(found),
 								tostring(all),
 							},
-						Position = UDim2.fromOffset(6, 11),
-						Size = UDim2.new(1, -62, 0, 28),
+						Position = UDim2.fromOffset(6, if UI.Kit then 6 else 11),
+						Size = UDim2.new(1, -62, 0, if UI.Kit then 38 else 28),
+						Wide = math.floor(board()) - 84,
 					}),
 					UI.Round({
 						Name = "OpenBook",
@@ -1183,6 +1185,23 @@ return {
 				})
 			end
 
+			-- In the open world it is a page of cloth, as every page there.
+			local function surface(props: any): any
+				if UI.Kit then
+					props.Seed, props.Round, props.Active = 5, 20, true
+					return UI.Kit.Patch(props)
+				end
+				props.BackgroundColor3 = Color3.new(1, 1, 1)
+				props.Children = {
+					Make("UICorner", { CornerRadius = UDim.new(0, 24) }),
+					Make("UIGradient", { Rotation = 90, Color = ColorSequence.new(hex(LIP), hex(LIP2)) }),
+					Make("UIStroke", { Color = UI.Colours().ink, Thickness = 4 }),
+					throat(),
+					props.Children,
+				}
+				return Make("Frame", props)
+			end
+
 			local boardRoot = Make("Frame", {
 				Name = "Board",
 				BackgroundTransparency = 1,
@@ -1193,18 +1212,10 @@ return {
 				end,
 				ZIndex = 3,
 				Children = {
-					Make("Frame", {
+					surface({
 						Name = "Mouth",
 						Size = UDim2.new(1, 0, 1, -58),
-						BackgroundColor3 = Color3.new(1, 1, 1),
 						Children = {
-							Make("UICorner", { CornerRadius = UDim.new(0, 24) }),
-							Make(
-								"UIGradient",
-								{ Rotation = 90, Color = ColorSequence.new(hex(LIP), hex(LIP2)) }
-							),
-							Make("UIStroke", { Color = UI.Colours().ink, Thickness = 4 }),
-							throat(),
 							Make("Frame", {
 								Name = "Top",
 								BackgroundTransparency = 1,
@@ -1295,20 +1306,6 @@ return {
 
 			-- ─── Beside her ──────────────────────────────────────────────────────
 
-			-- Beside the sign it has on its card (WAYS), so few words that they stay on one line in every language.
-			local function how(row: any): any
-				local way = row.way
-				if way.kind == "hearts" then
-					return { "%s hearts", tostring(way.n) }
-				elseif way.kind == "book" then
-					return { "%s pieces", tostring(way.n) }
-				elseif way.kind == "set" then
-					return Sets.ById[row.set].name
-				end
-				local world = Worlds.ById[way.world]
-				return if world then world.name else "Dream worlds"
-			end
-
 			local function borrowed(): any
 				local list = state:Borrowed()
 				local row = list[1]
@@ -1336,14 +1333,14 @@ return {
 							Size = UDim2.new(1, -66, 0, 21),
 							Wrap = false,
 						}),
-						UI.Icon(WAYS[row.way.kind] or "gift", {
+						UI.Icon(Ways.icon(row), {
 							Name = "Way",
 							Size = 18,
 							Position = UDim2.fromOffset(10, 29),
 						}),
 						UI.Text({
 							Name = "How",
-							Text = how(row),
+							Text = Ways.how(row),
 							Style = "small",
 							On = "paper",
 							Muted = true,
@@ -1354,13 +1351,16 @@ return {
 						}),
 						UI.Round({
 							Name = "Get",
-							Icon = if row.way.kind == "hearts" then "heart" else "star",
+							Icon = if not UI.Kit
+								then (if row.way.kind == "hearts" then "heart" else "star")
+								elseif Ways.buy(row) then "star"
+								else "eye",
 							Size = 44,
 							Kind = "main",
 							AnchorPoint = Vector2.new(1, 0.5),
 							Position = UDim2.new(1, -6, 0.5, 0),
 							Do = function()
-								if row.way.kind == "hearts" then
+								if Ways.buy(row) then
 									own:Buy(row.path)
 								else
 									own:Wish(row.path)

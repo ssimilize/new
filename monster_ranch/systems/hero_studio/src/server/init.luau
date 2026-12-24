@@ -2,10 +2,13 @@
 	HeroStudio, server: which pieces a player has, the eight outfits, what is worn.
 	Save      { looks = { code or false }, on, owned = { [path] = true }, first, wish = path or false, bag = { path },
 	            throws, got, day, left, loved, given }      throws .. left are the pace of the parcels: shared/Rules
-	Global    stage: the show on the plaza, Show.luau
+	Global    looks = { ["u" .. id] = code }: what everybody here wears        stage: the show, Show.luau
 	Actions   Save, Wear, Buy, Wish, Unpack, Move, Show, Love, Shine      Events   Got, Moved      Topics   Changed, Got
 	A look comes in as a short code and is read, cleaned and written again here: colours and pieces that do not exist or are not
-	owned never get into a save. Hearts are counted and spent by Decor. Others see the look through Ranch (`hero` in a plot).
+	owned never get into a save.
+	Where pieces come from: in the open world Wild.luau (content/Wardrobe), in the old game Parcels.luau. Bag says which it is.
+	API       Has(player, path)  Code(player) -> code  Give(player, path, why?) -> new?  Earn(player, source) -> new?: "wonder/toon"
+	Needs no other system: whatever is not there gives nothing.
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -15,12 +18,26 @@ local Look = require(shared.Look)
 local Rows = require(shared.Rows)
 local Rules = require(shared.Rules)
 
+local Parcels = require(script.Parcels)
 local Show = require(script.Show)
+local Wild = require(script.Wild)
 
 local Server = {
 	Name = "HeroStudio",
-	Dependencies = { "Decor", "Worlds" },
-	OptionalDependencies = { "Ranch", "Flight" },
+	OptionalDependencies = {
+		-- the open world
+		"Bag",
+		"Mount",
+		"Friends",
+		"Story",
+		"Hills",
+		"Dreams",
+		-- the old game
+		"Decor",
+		"Worlds",
+		"Ranch",
+		"Flight",
+	},
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -46,7 +63,14 @@ local Server = {
 	},
 }
 
-local ctx, Decor, Worlds, show
+local ctx, show
+local from: any -- Wild or Parcels: who gives pieces
+
+-- Everybody here sees what she wears now.
+local function tell(player: any)
+	ctx:Global().looks["u" .. player.UserId] = Server:Code(player)
+	ctx:DirtyGlobal("looks", "u" .. player.UserId)
+end
 
 function Server:Has(player, path: string): boolean
 	return Rules.owns(ctx:Section(player), path)
@@ -85,6 +109,11 @@ function Server:Give(player, path: string, why: string?): boolean
 	return true
 end
 
+-- A source of content/Wardrobe has something for her: the next piece she lacks from there. False when she has all of them.
+function Server:Earn(player, id: string): boolean
+	return from.earn(player, id)
+end
+
 local function save(player, args)
 	local look = Look.read(args.code)
 	if not look then
@@ -100,6 +129,7 @@ local function save(player, args)
 		ctx:Dirty(player, "looks")
 		ctx:Dirty(player, "on")
 		ctx:Dirty(player, "first")
+		tell(player)
 		ctx.Bus:Publish("Changed", player, { code = code })
 	end
 	return { code = code, dropped = dropped }
@@ -113,6 +143,7 @@ local function wear(player, args)
 	if own.on ~= args.outfit then
 		own.on = args.outfit
 		ctx:Dirty(player, "on")
+		tell(player)
 		ctx.Bus:Publish("Changed", player, { code = Server:Code(player) })
 	end
 	return { on = args.outfit }
@@ -122,17 +153,7 @@ local function buy(player, args)
 	if not Rows.ById[args.path] then
 		ctx:Fail("Nobody knows this piece.")
 	end
-	if not Server:Has(player, args.path) then
-		local price = Rules.price(args.path)
-		if not price then
-			ctx:Fail("This one cannot be bought. It waits in the sky.")
-		end
-		if not Decor:SpendHearts(player, price, "hero") then
-			ctx:Fail("Wishes and pats bring more hearts.")
-		end
-		Server:Give(player, args.path, "hearts")
-	end
-	return { hearts = Decor:Hearts(player) }
+	return from.buy(player, args.path)
 end
 
 local function wish(player, args)
@@ -180,44 +201,17 @@ local function move(player, args)
 	return { path = args.path }
 end
 
--- A flight came home. Its parcel was known on both sides before it began; here it is counted.
-local function landed(player, result)
-	local own = ctx:Section(player)
-	if not own or not Config.THROWS[result.by] then
-		return
-	end
-	local path = Rules.fly(own, ctx:Day(), Worlds:Highest(player))
-	for _, key in { "throws", "got", "day", "left" } do
-		ctx:Dirty(player, key)
-	end
-	if path then
-		ctx:Dirty(player, "bag")
-	end
-end
-
--- Opens the oldest parcel -> { path }
-local function unpack_(player)
-	local own = ctx:Section(player)
-	local path = own.bag[1]
-	if not path then
-		ctx:Fail("There is no parcel. Look up in the sky!")
-	end
-	table.remove(own.bag, 1)
-	ctx:Dirty(player, "bag")
-	Server:Give(player, path, "parcel")
-	return { path = path }
-end
-
 function Server.Init(context)
 	ctx = context
-	Decor, Worlds = ctx:GetSystem("Decor"), ctx:GetSystem("Worlds")
+	ctx:Global().looks = {}
 	ctx.Net:Handle("Save", save)
 	ctx.Net:Handle("Wear", wear)
 	ctx.Net:Handle("Buy", buy)
 	ctx.Net:Handle("Wish", wish)
-	ctx.Net:Handle("Unpack", unpack_)
+	ctx.Net:Handle("Unpack", function(player)
+		return from.unpack(player)
+	end)
 	ctx.Net:Handle("Move", move)
-	ctx.Bus:Subscribe("Flight.Landed", landed)
 	ctx:Global().stage = false
 	show = Show(ctx, function(player)
 		return Server:Code(player)
@@ -230,6 +224,10 @@ function Server.Init(context)
 end
 
 function Server.Start()
+	-- Only now is every system there; none of those above is waited for.
+	local wild = ctx:HasSystem("Bag")
+	Rows.use(if wild then "wild" else "sky")
+	from = (if wild then Wild else Parcels)(ctx, Server)
 	if ctx:HasSystem("Ranch") then
 		ctx:GetSystem("Ranch"):RegisterVisitorView("hero", function(player)
 			return Server:Code(player)
@@ -242,6 +240,8 @@ function Server.PlayerAdded(player)
 	if own.wish and Rules.owns(own, own.wish) or own.wish and not Rows.ById[own.wish] then
 		own.wish = false
 	end
+	from.come(player, own)
+	tell(player)
 	-- A piece that is no longer in the game leaves the bag quietly; another one takes its place in the sky.
 	for i = #own.bag, 1, -1 do
 		if not Rows.ById[own.bag[i]] or Rules.owns(own, own.bag[i]) then
@@ -253,6 +253,9 @@ end
 function Server.PlayerRemoving(player)
 	shone[player], dances[player] = nil, nil
 	show.Leave(player)
+	from.leave(player)
+	ctx:Global().looks["u" .. player.UserId] = nil
+	ctx:DirtyGlobal("looks", "u" .. player.UserId)
 end
 
 return Server

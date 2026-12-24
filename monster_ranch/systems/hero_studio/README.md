@@ -20,7 +20,36 @@ Gulp, a hungry wardrobe, eats what one takes off and spits out what one wants.
 | Studio, first visit ("Who are you?"), unpacking a parcel | `client/Screens/` |
 | Parcel in the flight, button on the ranch, stage on the plaza | `client/Sky`, `client/Hud`, `client/Show` |
 
-## How pieces are found
+## Two games, one studio
+
+`content/Release.Set` decides; at run time the server asks `ctx:HasSystem("Bag")`, the client `ctx:Get("Bag")`: only the open world has a bag.
+
+| | Old game (`sky`) | Open world (`wild`) |
+|---|---|---|
+| Where pieces come from | `server/Parcels`: parcels, hearts | `server/Wild` and the table `content/Wardrobe.luau` |
+| Way in | a button on the ranch | Gulp at home (`client/Visit`): hops in on the first evening after the story step `place` |
+| Dances and poses (`client/Moves`) | a strip at the lower edge | the `tray` of hud, 190 wide, only while it is open |
+| Look of the screens | `core/client/UI` | the cloth kit (`client/Cloth`: same names and options, so a screen is written once) |
+| First visit | three questions | four: face, hair, clothes, colours; one begins as the person `Look.born(userId)` threw |
+
+**A new piece needs a place**: a word in `content/Wardrobe.luau`. `lune run systems/hero_studio/tools/census` (ten seconds) prints what has none; the
+spec `wardrobe` fails on it. `row.way` is the way of the game that runs, `Rows.From[source]` the pieces of a source in their order.
+
+**The tailor** (`client/Screens/Tailor`, opened by `HeroStudio:Tailor(land)`): the next piece of each of his sets on a line, tried on for nothing, sewn for the stuff of
+his land. **His shop** (`client/Shop`, drawn by `client/Booth`, things in `shared/Kit/tailor.luau`) stands in the street: one walks in and sees oneself on three reels
+of thread, each doll with the own face and hair in one of his outfits; inside, `Room` has his shop around her in place of Gulp. A tailor is a row in
+`shared/Tailors.luau` (place, things, rig of the folk; `Folk:Body` moves him) and stands there from then on. Toon has one: Snip, whose face is a pair of
+scissors, on the west side of Washing Street. Scene: `hero_studio/wild_shop`, spec `client_shop`.
+
+**Decided here**
+- Who one is costs nothing: skins, colours, plain faces and all natural hair are free.
+- The first friend of a family teaches a face; each of the 27 Hills gives one thing for the back; a dream gives a piece for every three floors *done*.
+- Aura, entrance and awakening of a set come by themselves when the rest is there.
+- The dolls keep her own hair and face: she is to recognise herself. They are only on her screen.
+- Until the shops of the folk stand, the mirror sells what they will have (1000 stars a look). A tailor sews only in his land.
+- No picture, film or stage says the name of the account: under her stands the set she wears, or the rarest piece (`Shoot.title`).
+
+## How pieces are found in the old game
 
 - Parcels in flights 2, 5, 10, 17 and 26, then two a day; up to six wait for somebody who was away. Never by chance, never
   a duplicate: the wish first, then the set nearest to whole. The piece that makes a set whole waits for ten parcels if
@@ -62,8 +91,8 @@ studs of walking end it, and the camera, the HUD and the character come back.
 **Photos.** Until one is drawn its card shows a head in the shade. `Portrait` keeps the last 40; `Portrait.ahead(list)` makes what will be asked next
 (the first visit does so for every answer one may give, and `HeroStudio:Ready()` for its first question). She always wears a top and trousers.
 
-Specs: `look server show sets` (`sets` compares names and ideas with design/hero/sets.json and anime-sets.json), and `client_first wear play moves hangers pages pages2 pages3 parcel photos fit sky show rounds words story`.
-Scenes: `python tools/shot.py hero_studio/studio_tour --size 568x320 --strip 2` (also `_first _unpack _show _hair _sets _try _motion _film _photo _friends _fabric _hand _friend`); in a scene `play.slot(id)` finds a kind behind the arrow and `Gallery.wear(server, player, save, { set, first, more })` dresses her: show her in a set, not in the clothes of the first day.
+Specs: `look server show sets wardrobe wild client_wild client_visit client_shop` (`sets` compares names and ideas with design/hero/sets.json and anime-sets.json), and `client_first wear play moves hangers pages pages2 pages3 parcel photos fit sky show rounds words story`.
+Scenes of the open world: `hero_studio/wild_studio`, `hero_studio/wild_first`. Of the old game: `python tools/shot.py hero_studio/studio_tour --size 568x320 --strip 2` (also `_first _unpack _show _hair _sets _try _motion _film _photo _friends _fabric _hand _friend`); in a scene `play.slot(id)` finds a kind behind the arrow and `Gallery.wear(server, player, save, { set, first, more })` dresses her: show her in a set, not in the clothes of the first day.
 
 ## Not done
 

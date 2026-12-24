@@ -1,0 +1,125 @@
+-- HeroStudio in the open world, the server: what deeds give, what the tailor and the shop take, what the others see.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Look, Rows, Rules =
+		t.Shared("HeroStudio", "Look"), t.Shared("HeroStudio", "Rows"), t.Shared("HeroStudio", "Rules")
+
+	local function start(sewn, friends)
+		local at = {}
+		local h = t.TestKernel.new({
+			systems = { "bag", "hero_studio" },
+			stubs = {
+				Mount = {
+					Where = function(_, p)
+						return at[p]
+					end,
+				},
+				Story = {
+					Sewn = function(_, _, land, piece)
+						return (sewn or {})[land .. "/" .. piece] == true
+					end,
+				},
+				Friends = {
+					List = function()
+						local ids = {}
+						for id in friends or {} do
+							table.insert(ids, id)
+						end
+						return ids
+					end,
+					Get = function(_, _, id)
+						return { line = (friends or {})[id] }
+					end,
+				},
+				Dreams = {},
+				Hills = {},
+			},
+		})
+		local p = h:Join()
+		return h, p, h:System("HeroStudio"), h:Section(p, "HeroStudio"), at
+	end
+	local function tell(h, topic, p, what)
+		h.kernel.Bus:Publish(topic, p, what)
+	end
+
+	describe("HeroStudio in the open world", function()
+		it("somebody new is a whole person before the first choice, and everybody a different one", function()
+			local h, p, studio = start()
+			local q = h:Join()
+			local mine = Look.read(studio:Code(p))
+			expect(mine.wear.top ~= nil and mine.wear.bottom ~= nil).toBe(true)
+			expect(studio:Code(p) ~= studio:Code(q)).toBe(true)
+			expect(h:Client(q).global.HeroStudio.looks["u" .. p.UserId]).toBe(studio:Code(p))
+		end)
+
+		it("deeds give their piece, once", function()
+			local h, p, studio, save = start()
+			for _ = 1, 2 do
+				tell(h, "Hills.Over", p, { key = "g_toon_1", land = "toon", share = 1 })
+				tell(h, "Friends.Joined", p, { id = "m1", line = "budling", way = "ring" })
+				tell(h, "Story.Heart", p, { land = "toon", hearts = 1, piece = "champion1" })
+			end
+			for _, id in { "hill/g_toon_1", "friend/budling", "sewn/toon/champion1" } do
+				expect(studio:Has(p, Rows.From[id][1].path)).toBe(true)
+			end
+			local count = 0
+			for _ in save.owned do
+				count += 1
+			end
+			expect(count).toBe(3)
+		end)
+
+		it("a dream pays for floors that are done, not for falling asleep", function()
+			local h, p, studio = start()
+			local function dream(floors)
+				tell(h, "Dreams.Began", p, { dream = "d", place = "neon", trouble = "x", wish = "y" })
+				tell(h, "Dreams.Woke", p, { dream = "d", floors = floors })
+			end
+			local list = Rows.From["dream/neon"]
+			dream(2)
+			expect(studio:Has(p, list[1].path)).toBe(false)
+			dream(6)
+			expect(studio:Has(p, list[2].path)).toBe(true)
+			expect(studio:Has(p, list[3].path)).toBe(false)
+		end)
+
+		it("the tailor sews in his land, what he shows, for stuff", function()
+			local h, p, studio, save, at = start()
+			local list = Rows.From["tailor/toon"]
+			local path = list[1].path
+			local function buy(what)
+				h:Advance(2)
+				return h:Reject(p, "HeroStudio.Buy", { path = what })
+			end
+			expect(buy(path)).toContain("in his land")
+			at[p] = { x = 0, y = 0, z = 0, land = "jelly" }
+			expect(buy(path)).toContain("in his land")
+			at[p].land = "toon"
+			expect(buy(path)).toContain("more of it")
+			expect(buy(list[#list].path)).toContain("comes first")
+			expect(buy(Rows.From["dream/neon"][1].path)).toContain("cannot be bought")
+			h:System("Bag"):Add(p, "stuff", t.Content("Lands").ById.toon.stuff, list[1].way.n + 5, "test")
+			h:Advance(2)
+			expect(h:Call(p, "HeroStudio.Buy", { path = path }).left).toBe(5)
+			expect(studio:Has(p, path)).toBe(true)
+			expect(table.find(Rules.offer(save, "tailor/toon", 1), path)).toBeNil()
+		end)
+
+		it("the shop takes stars", function()
+			local h, p, studio, save = start()
+			local day = t.Content("Calendar").day(h.kernel.Clock.Now())
+			local path = Rules.offer(save, "shop", day)[1]
+			expect(h:Reject(p, "HeroStudio.Buy", { path = path })).toContain("stars")
+			h:System("Bag"):Add(p, "star", "all", 1000, "test")
+			h:Advance(2)
+			h:Call(p, "HeroStudio.Buy", { path = path })
+			expect(studio:Has(p, path)).toBe(true)
+		end)
+
+		it("what was done before the piece had a place is there at the next visit", function()
+			local _, p, studio = start({ ["toon/hole2"] = true }, { m1 = "budling" })
+			expect(studio:Has(p, Rows.From["sewn/toon/hole2"][1].path)).toBe(true)
+			expect(studio:Has(p, Rows.From["friend/budling"][1].path)).toBe(true)
+		end)
+	end)
+end

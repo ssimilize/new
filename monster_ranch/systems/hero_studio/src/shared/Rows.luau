@@ -6,20 +6,27 @@
 		Rows.ById[path]    path = "wings/starfeather"
 		Rows.Slot[slot]    the rows of one slot             Rows.Set[set]    the rows of one set, in the order they are found
 		Rows.Sets          the sets that have pieces, in the order of Sets.List
+		Rows.From[id]      the rows of one source of content/Wardrobe, in the order in which they come
+		Rows.use(game)     "wild": the ways are those of the open world (content/Wardrobe); "sky": those of the old game. Both
+		                   sides say it when they start
 
 	row = { path, id, slot, name, line?, set?, tier = 1..5, channels, first, icon, way = { kind, n?, world? }, sound? }
 	sound      what one hears when she uses it (slot hand)
 	first      its file says first = true: it leads its slot, and a new hero wears it
-	way.kind   "start"     everybody has it
+	way.kind   "start"     everybody has it                    "set"    comes when the rest of its set is found
+	           in the open world: "tailor" "dream" "hill" "sewn" "friend" "wonder" "shop", with from = id of its source and n = what
+	           it costs there
+	           in the old game:
 	           "parcel"    in a parcel over the world `world`, in the order of the set
-	           "set"       comes when the rest of its set is found
 	           "hearts"    n hearts of the ranch
 	           "book"      n pieces in the book
-	A file may say its own `way`; else it follows from set, slot and tier. The first piece of a slot that is never empty is always
+	There a file may say its own `way`; else it follows from set, slot and tier. The first piece of a slot that is never empty is always
 	there from the start.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Release = require(ReplicatedStorage.Content.Release)
+local Wardrobe = require(ReplicatedStorage.Content.Wardrobe)
 local Wear = require(ReplicatedStorage.Packages.Wear)
 local Fabrics = require(script.Parent.Fabrics)
 local Motions = require(script.Parent.Motions)
@@ -34,6 +41,7 @@ local Rows = {
 	Slot = {} :: { [string]: { Any } },
 	Set = {} :: { [string]: { Any } },
 	Sets = {} :: { Any },
+	From = {} :: { [string]: { Any } },
 }
 
 local HEARTS = { 0, 15, 40, 90, 180 } -- of the ranch, by tier
@@ -67,7 +75,7 @@ local function add(slot: string, id: string, from: Any)
 		icon = if type(from.icon) == "string" then from.icon else Slots.ById[slot].icon,
 		way = nil :: Any,
 	}
-	row.way = from.way or way(row)
+	row.sky = from.way or way(row)
 	assert(not Rows.ById[row.path], "two pieces are called " .. row.path)
 	Rows.ById[row.path] = row
 	table.insert(Rows.List, row)
@@ -140,7 +148,7 @@ end
 for _, slot in Slots.LIST do
 	local row = slot.must and Rows.Slot[slot.id][1]
 	if row then
-		row.way = { kind = "start" }
+		row.sky = { kind = "start" }
 	end
 end
 for _, set in Sets.List do
@@ -153,5 +161,54 @@ for _, set in Sets.List do
 		table.insert(Rows.Sets, set)
 	end
 end
+
+-- ─── Where they come from in the open world ──────────────────────────────────────────
+
+for _, from in Wardrobe.List do
+	local list = {}
+	Rows.From[from.id] = list
+	for _, path in from.pieces do
+		local row = Rows.ById[path]
+		if row and not Wardrobe.free(path, row.slot, row.tier, row.set) then
+			table.insert(list, row)
+			row.wild =
+				{ kind = from.kind, from = from.id, n = if from.kind == "shop" then Wardrobe.STARS else nil }
+		end
+	end
+	for _, set in from.sets or {} do
+		for _, row in Rows.Set[set] or {} do
+			if not Wardrobe.free(row.path, row.slot, row.tier, set) and not Wardrobe.FINALE[row.slot] then
+				table.insert(list, row)
+				row.wild = {
+					kind = from.kind,
+					from = from.id,
+					n = if from.kind == "tailor"
+						then Wardrobe.STUFF[row.tier]
+						elseif from.kind == "shop" then Wardrobe.STARS
+						else nil,
+				}
+			end
+		end
+	end
+end
+for _, row in Rows.List do
+	if row.wild then
+		continue
+	elseif Wardrobe.free(row.path, row.slot, row.tier, row.set) or row.sky.kind == "start" then
+		row.wild = { kind = "start" }
+	elseif row.set and Wardrobe.FINALE[row.slot] and Rows.Set[row.set] then
+		row.wild = { kind = "set" }
+	else -- a new piece nobody has given a place yet (the spec names it): the shop has it, so that it is not lost
+		row.wild = { kind = "shop", from = "shop", n = Wardrobe.STARS, lost = true }
+		table.insert(Rows.From.shop, row)
+	end
+end
+
+function Rows.use(game: string)
+	for _, row in Rows.List do
+		row.way = if game == "wild" then row.wild else row.sky
+	end
+end
+Rows.use(Release.Set)
 
 return Rows

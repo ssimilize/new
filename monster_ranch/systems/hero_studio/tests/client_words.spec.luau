@@ -49,6 +49,22 @@ return function(t)
 					has(text)
 				end
 			end
+			for file, pattern in
+				{
+					["server/Wild.luau"] = '"(%u[^"\n]+%.)"',
+					["server/Parcels.luau"] = 'Fail%(%s*"([^"\n]+)"',
+					["client/Ways.luau"] = '"(%u[^"\n]+)"',
+				}
+			do
+				for text in string.gmatch(fs.readFile("systems/hero_studio/src/" .. file), pattern) do
+					if
+						not string.find(text, "Service", 1, true)
+						and not string.find(text, "ReplicatedStorage", 1, true)
+					then
+						has(text)
+					end
+				end
+			end
 			expect(lists > 25).toBe(true)
 			expect(missing).toEqual({})
 			for text, es in Text.es do

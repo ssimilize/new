@@ -3,7 +3,7 @@
 
 		Shoot.view(UI, ctx, room, look, mode, leave) -> children for the page
 			look    the look she wears (shared/Look)
-			mode    Live: "film" (Film.luau, sixteen seconds, then her name) or "photo"
+			mode    Live: "film" (Film.luau, sixteen seconds, then what she wears) or "photo"
 			leave() back to the board
 
 	Photo: a finger to the side walks the camera around her, up and down lifts it. Poses and dances she has, all her faces,
@@ -17,6 +17,7 @@ local Worlds = require(ReplicatedStorage.Content.Worlds)
 local shared = ReplicatedStorage.Systems.HeroStudio
 local Rows = require(shared.Rows)
 local Rules = require(shared.Rules)
+local Sets = require(shared.Sets)
 
 local Film = require(script.Parent.Film)
 
@@ -78,6 +79,20 @@ function Shoot.best(look: any): { any }
 		return if a.tier == b.tier then a.path < b.path else a.tier > b.tier
 	end)
 	return out
+end
+
+-- What stands under her: never the name of the account. The set she wears the most of, else the rarest she has on.
+function Shoot.title(look: any, best: { any }): string
+	local counts, most = {}, nil
+	for _, row in best do
+		if row.set and look.wear[row.slot] == row.id and Sets.ById[row.set] then
+			counts[row.set] = (counts[row.set] or 0) + 1
+			if counts[row.set] >= 3 and (not most or counts[row.set] > counts[most]) then
+				most = row.set
+			end
+		end
+	end
+	return if most then Sets.ById[most].name elseif best[1] then best[1].name else "That is me!"
 end
 
 -- ─── The camera of the photographer ──────────────────────────────────────────────────
@@ -188,7 +203,6 @@ function FRAME.instant(UI: any, name: any): any
 		bar(0, 0.8, 1, 0.2),
 		UI.Text({
 			Text = name,
-			Raw = true,
 			Style = "title",
 			On = "paper",
 			Position = UDim2.fromScale(0.08, 0.815),
@@ -257,7 +271,6 @@ function FRAME.cover(UI: any, name: any, best: { any }): any
 		}),
 		UI.Text({
 			Text = name,
-			Raw = true,
 			Style = "huge",
 			On = "sky",
 			AnchorPoint = V2(0.5, 1),
@@ -306,7 +319,6 @@ function FRAME.card(UI: any, name: any, best: { any }): any
 					Children = {
 						UI.Text({
 							Text = name,
-							Raw = true,
 							Style = "head",
 							On = "dark",
 							Size = UDim2.new(1, 0, 0, 26),
@@ -336,7 +348,7 @@ function Shoot.view(UI: any, ctx: any, room: any, look: any, mode: any, leave: (
 		end)
 	end
 	local best = Shoot.best(look)
-	local name = ctx.Player.DisplayName or ctx.Player.Name
+	local name = Shoot.title(look, best)
 	local save = ctx.Store:Get("profile.HeroStudio")
 	local reached = ctx.Store:Get("profile.Worlds.open") or 1
 
@@ -414,7 +426,6 @@ function Shoot.view(UI: any, ctx: any, room: any, look: any, mode: any, leave: (
 					Children = {
 						UI.Text({
 							Text = name,
-							Raw = true,
 							Style = "title",
 							On = "dark",
 							Position = UDim2.fromOffset(10, 5),

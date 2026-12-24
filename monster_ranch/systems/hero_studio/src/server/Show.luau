@@ -30,7 +30,6 @@ return function(ctx: any, code: (any) -> string?)
 		ctx:Global().stage = if player
 			then {
 				user = player.UserId,
-				name = player.DisplayName or player.Name,
 				code = code(player),
 				at = ctx:Now(),
 				hearts = 0,

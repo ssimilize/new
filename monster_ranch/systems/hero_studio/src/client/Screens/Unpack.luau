@@ -13,6 +13,7 @@ local Rules = require(shared.Rules)
 local Sets = require(shared.Sets)
 local Slots = require(shared.Slots)
 
+local Cloth = require(script.Parent.Parent.Cloth)
 local Room = require(script.Parent.Parent.Room)
 
 local PLACE = CFrame.new(4.2, 1.5, 5.6) -- beside her, on the stage
@@ -21,7 +22,7 @@ local RARE, STAYS = 4, 1.5 -- stars; seconds her moment takes before the card co
 
 return {
 	Build = function(ctx)
-		local UI, Stage = ctx.UI, ctx.Stage
+		local UI, Stage = Cloth(ctx), ctx.Stage
 		local Make, Motion = UI.Make, UI.Motion
 		local root = Make("Frame", {
 			Name = "HeroUnpack",

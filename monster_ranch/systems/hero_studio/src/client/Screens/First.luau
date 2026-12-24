@@ -10,8 +10,10 @@ local shared = ReplicatedStorage.Systems.HeroStudio
 local Colours = require(shared.Colours)
 local Look = require(shared.Look)
 local Rows = require(shared.Rows)
+local Rules = require(shared.Rules)
 
 local client = script.Parent.Parent
+local Cloth = require(client.Cloth)
 local Photo = require(client.Photo)
 local Portrait = require(client.Portrait)
 local Room = require(client.Room)
@@ -70,6 +72,32 @@ local STEPS = {
 	},
 }
 
+-- The open world has room for one more: first the clothes, then their colours. One starts as whom one has been so far.
+local LONG = {
+	STEPS[1],
+	STEPS[2],
+	{
+		title = "Your clothes?",
+		view = "whole",
+		photo = "now",
+		make = function(look: any, n: number): any
+			for i, slot in { "top", "bottom", "shoes" } do
+				local list = starts(slot)
+				look.wear[slot] = list[(n * (if i == 2 then 2 else 1) - 1) % #list + 1].id
+			end
+			return look
+		end,
+	},
+	{
+		title = "Your colours?",
+		view = "whole",
+		photo = "now",
+		make = function(look: any, n: number): any
+			return put(look, Colours.CLOTHES[(n * 7 - 7) % #Colours.CLOTHES + 1], Look.CLOTHES)
+		end,
+	},
+}
+
 local function pathOf(step: any, look: any): string
 	return if step.photo == "now" then "look/now" else "hair/" .. look.wear.hair
 end
@@ -85,7 +113,7 @@ return {
 		Portrait.ahead(list)
 	end,
 	Build = function(ctx)
-		local UI, Stage = ctx.UI, ctx.Stage
+		local UI, Stage = Cloth(ctx), ctx.Stage
 		local Make, Motion = UI.Make, UI.Motion
 		local root = Make("Frame", {
 			Name = "HeroFirst",
@@ -97,7 +125,8 @@ return {
 		local chosen: any
 
 		local function page(): any
-			chosen = Look.first(1)
+			local steps = if ctx:Get("HeroStudio").Wild then LONG else STEPS
+			chosen = if steps == LONG then Rules.look(ctx.Store:Get("profile.HeroStudio")) else Look.first(1)
 			local step = Live.Value(1)
 			local turn = Live.Value(0) -- how often the dice were thrown in this step
 			local picked = Live.Value(0)
@@ -113,7 +142,7 @@ return {
 			-- The pictures of the next question, while one looks at this one: for every answer she may give, the first cards
 			-- first. Once she has chosen, only those that follow from it.
 			local function ahead(number: number, looks: { any })
-				local following, list = STEPS[number + 1], {}
+				local following, list = steps[number + 1], {}
 				for i = 1, if following then 3 else 0 do
 					for _, look in looks do
 						local one = following.make(Look.copy(look), i)
@@ -151,8 +180,8 @@ return {
 					picked(0)
 					turn(0)
 					step(now + 1)
-					room:View(if STEPS[now + 1] then STEPS[now + 1].view else "whole")
-					if now == #STEPS then
+					room:View(if steps[now + 1] then steps[now + 1].view else "whole")
+					if now == #steps then
 						room:Pose("star", "joy", 2)
 						room:Love()
 					end
@@ -160,7 +189,7 @@ return {
 			end
 
 			local function question(): any
-				local at = STEPS[step()]
+				local at = steps[step()]
 				if not at then
 					return nil
 				end
@@ -231,7 +260,7 @@ return {
 			return {
 				question,
 				function()
-					return step() > #STEPS
+					return step() > #steps
 							and UI.Button({
 								Name = "Done",
 								Text = "That is me!",

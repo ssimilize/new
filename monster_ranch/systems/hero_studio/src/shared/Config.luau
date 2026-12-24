@@ -4,6 +4,7 @@ return {
 	LOOKS = 8, -- outfits one can keep
 	SPARK = 3, -- pieces of a set that give its glitter
 	UNDO = 30,
+	GULP = { x = 25, z = -8, r = 7 }, -- where Gulp stands at home, in the frame of the ranch, until home's Config has a GULP
 	NEAR = 20, -- hearts one may still lack for a piece that counts as near
 	-- Parcels. The first ones by throws, so that five are found within the first hour; then so many a day. A day one does not
 	-- play is not lost: up to KEEP of them wait.

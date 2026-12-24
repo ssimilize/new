@@ -7,6 +7,8 @@
 		         fabric than the rest }
 
 		Look.first(n?)              a good one to begin with (three of them)
+		Look.born(n)                whoever comes for the first time: thrown together by the dice of her user id, always the same
+		                            and always good: colours come as palettes, clothes from what everybody has
 		Look.clean(any, owns?)      -> look, dropped   whatever comes in, a whole look comes out: what is no colour, no piece or not
 		                            owned (owns(path) -> boolean) gives way to what she had to begin with
 		Look.code(look) -> string   13 to 26 letters, some more with colours and fabrics of its own on single pieces; the
@@ -532,6 +534,38 @@ function Look.dress(look: Look): Any
 		dressed[table.remove(kept, 1) :: string] = nil
 	end
 	return out
+end
+
+-- ─── Whoever is new ──────────────────────────────────────────────────────────────────
+
+local CALM = { eyes = true, brows = true, mouth = true } -- of the face: the rest she chooses herself
+function Look.born(n: number): Look
+	local seed = n % 0x7FFFFFFF
+	local function pick(list: Any): Any
+		seed = (seed * 48271 + 11) % 0x7FFFFFFF
+		return list[seed // 7 % #list + 1]
+	end
+	local out = Look.first(1)
+	out.skin = table.find(Colours.SKINS, pick(Colours.SKINS)) or 1
+	for _, both in { { HAIR, Colours.HAIR }, { EYES, Colours.EYES }, { CLOTHES, Colours.CLOTHES } } :: Any do
+		local row = pick(both[2])
+		for _, part in both[1] do
+			out[part] = row[part]
+		end
+	end
+	out.wear = {}
+	for _, slot in Slots.LIST do
+		if slot.must or CALM[slot.id] then
+			local list = {}
+			for _, row in Rows.Slot[slot.id] do
+				if row.way.kind == "start" and row.tier <= (if slot.kind == "face" then 1 else 5) then
+					table.insert(list, row.id)
+				end
+			end
+			out.wear[slot.id] = if #list > 0 then pick(list) else nil
+		end
+	end
+	return Look.clean(out)
 end
 
 -- ─── Dice ────────────────────────────────────────────────────────────────────────────
