@@ -1846,7 +1846,7 @@
       "what": "The ten steps of the home",
       "system": "home",
       "count": 10,
-      "rule": "Units grow by half, lands by one, stars follow the list; from step 5 on in pressed blocks.",
+      "rule": "Units grow by half, lands by one, stars follow the list; from step 5 on in stones, one stone is three units pressed at home.",
       "rows": [
         {
           "n": 1,
@@ -1854,10 +1854,10 @@
           "units": "-",
           "paid_in": "raw units",
           "workplaces": 2,
-          "store_hours": 2,
           "pieces": 40,
           "home_lights_with_all_36": "36 + 2",
-          "egg_beds": 1
+          "egg_beds": 1,
+          "crates_hours": 2
         },
         {
           "n": 2,
@@ -1865,10 +1865,10 @@
           "units": "20 of 1 lands",
           "paid_in": "raw units",
           "workplaces": 3,
-          "store_hours": 3,
           "pieces": 60,
           "home_lights_with_all_36": "36 + 4",
-          "egg_beds": 1
+          "egg_beds": 1,
+          "crates_hours": 3
         },
         {
           "n": 3,
@@ -1876,10 +1876,10 @@
           "units": "30 of 2 lands",
           "paid_in": "raw units",
           "workplaces": 4,
-          "store_hours": 4,
           "pieces": 80,
           "home_lights_with_all_36": "36 + 6",
-          "egg_beds": 2
+          "egg_beds": 2,
+          "crates_hours": 4
         },
         {
           "n": 4,
@@ -1887,76 +1887,76 @@
           "units": "40 of 3 lands",
           "paid_in": "raw units",
           "workplaces": 5,
-          "store_hours": 5,
           "pieces": 110,
           "home_lights_with_all_36": "36 + 8",
-          "egg_beds": 2
+          "egg_beds": 2,
+          "crates_hours": 5
         },
         {
           "n": 5,
           "stars": 4000,
-          "units": "50 of 4 lands",
-          "paid_in": "pressed blocks",
+          "units": "67 stones of 4 lands",
+          "paid_in": "stones",
           "workplaces": 6,
-          "store_hours": 6,
           "pieces": 140,
           "home_lights_with_all_36": "36 + 10",
-          "egg_beds": 2
+          "egg_beds": 2,
+          "crates_hours": 6
         },
         {
           "n": 6,
           "stars": 7000,
-          "units": "65 of 5 lands",
-          "paid_in": "pressed blocks",
+          "units": "109 stones of 5 lands",
+          "paid_in": "stones",
           "workplaces": 7,
-          "store_hours": 7,
           "pieces": 170,
           "home_lights_with_all_36": "36 + 12",
-          "egg_beds": 3
+          "egg_beds": 3,
+          "crates_hours": 7
         },
         {
           "n": 7,
           "stars": 11000,
-          "units": "80 of 6 lands",
-          "paid_in": "pressed blocks",
+          "units": "160 stones of 6 lands",
+          "paid_in": "stones",
           "workplaces": 8,
-          "store_hours": 8,
           "pieces": 200,
           "home_lights_with_all_36": "36 + 14",
-          "egg_beds": 3
+          "egg_beds": 3,
+          "crates_hours": 8
         },
         {
           "n": 8,
           "stars": 16000,
-          "units": "100 of 7 lands",
-          "paid_in": "pressed blocks",
+          "units": "234 stones of 7 lands",
+          "paid_in": "stones",
           "workplaces": 9,
-          "store_hours": 9,
           "pieces": 230,
           "home_lights_with_all_36": "36 + 16",
-          "egg_beds": 3
+          "egg_beds": 3,
+          "crates_hours": 9
         },
         {
           "n": 9,
           "stars": 24000,
-          "units": "125 of 8 lands",
-          "paid_in": "pressed blocks",
+          "units": "334 stones of 8 lands",
+          "paid_in": "stones",
           "workplaces": 10,
-          "store_hours": 10,
           "pieces": 260,
           "home_lights_with_all_36": "36 + 18",
-          "egg_beds": 4
+          "egg_beds": 4,
+          "crates_hours": 10
         },
         {
           "n": 10,
           "stars": 36000,
-          "units": "170 of 9 lands",
-          "paid_in": "pressed blocks",
+          "units": "510 stones of 9 lands",
+          "paid_in": "stones",
           "workplaces": 12,
-          "store_hours": 12,
           "pieces": 300,
           "home_lights_with_all_36": "36 + 20",
-          "egg_beds": 4
+          "egg_beds": 4,
+          "crates_hours": 12
         }
       ]
     },
@@ -1996,6 +1996,1413 @@
           "n": 12,
           "id": "giantsbath",
           "calls": "stowaways, families of the hill floor"
+        }
+      ]
+    },
+    {
+      "id": "set_works",
+      "what": "What comes out of a workplace",
+      "system": "home",
+      "count": 48,
+      "rule": "Twelve places, four sizes of the worker: the kitten makes something fine for one adventure, the horse a handful, the house a machine for the yard, the hill one thing as large as a hill that keeps its worker's lights until it is used.",
+      "rows": [
+        {
+          "n": 1,
+          "place": "Garden",
+          "worker": "kitten",
+          "work": "Scent flower, tucked behind an ear",
+          "for": "W M: for ten minutes the shy ones of one family (the flower has their colour) come to you instead of running"
+        },
+        {
+          "n": 2,
+          "place": "Garden",
+          "worker": "horse",
+          "work": "Basket of fruit, three of the 27 foods, always one that somebody you met lately loves",
+          "for": "M: feed from the hand; the favourite one is a heart"
+        },
+        {
+          "n": 3,
+          "place": "Garden",
+          "worker": "house",
+          "work": "Beanstalk, coiled up; plant it and it shoots up to the roofs, a leaf for every step 1x",
+          "for": "W: up to a ledge, a nest, a roof. N *leaf*: it lifts them off their feet"
+        },
+        {
+          "n": 4,
+          "place": "Garden",
+          "worker": "hill",
+          "work": "Pumpkin with a door, three floors, beds of seeds; at night it glows",
+          "for": "B: a house to live in, a lantern seen from the next land"
+        },
+        {
+          "n": 5,
+          "place": "Mill",
+          "worker": "kitten",
+          "work": "Pinwheel for the scarf",
+          "for": "W: turns by itself when one of the thirty ways is within 120 studs, and quicker the nearer"
+        },
+        {
+          "n": 6,
+          "place": "Mill",
+          "worker": "horse",
+          "work": "Three gliding leaves",
+          "for": "W: jump off anything and glide once like foil, on any monster"
+        },
+        {
+          "n": 7,
+          "place": "Mill",
+          "worker": "house",
+          "work": "Bellows with two handles; whoever jumps on it blows",
+          "for": "B: a cushion of air for everybody. N *throw*: blows against the suction"
+        },
+        {
+          "n": 8,
+          "place": "Mill",
+          "worker": "hill",
+          "work": "Balloon striped like your scarf, basket for six 1x",
+          "for": "W O: one flight from your roof to any land, with friends, and a stop wherever you pull the rope"
+        },
+        {
+          "n": 9,
+          "place": "Oven",
+          "worker": "kitten",
+          "work": "Lace biscuit, one can see the sun through it",
+          "for": "M: whoever eats it sits still, and a thought shows what it loves most; a heart. Even a legend"
+        },
+        {
+          "n": 10,
+          "place": "Oven",
+          "worker": "horse",
+          "work": "Tray of buns, steaming",
+          "for": "W: a herd walks after the smell. O: put it on the table at home and the whole crew hums (section 6)"
+        },
+        {
+          "n": 11,
+          "place": "Oven",
+          "worker": "house",
+          "work": "Party cake, five layers, somebody jumps out 1x",
+          "for": "O: five minutes of dancing, tomorrow's visitors come now, all who eat have lived something new together (nests). N *room*: they sit down and eat"
+        },
+        {
+          "n": 12,
+          "place": "Oven",
+          "worker": "hill",
+          "work": "Cake one lives in: icing for a roof, a sponge staircase, a cherry as a lamp; a bite out of the wall grows back",
+          "for": "B: a house. Visitors with a sweet tooth move in"
+        },
+        {
+          "n": 13,
+          "place": "Fetching",
+          "worker": "kitten",
+          "work": "Egg cap, knitted",
+          "for": "M: the egg wears it, its next wish counts twice, and the little one hatches with the cap on"
+        },
+        {
+          "n": 14,
+          "place": "Fetching",
+          "worker": "horse",
+          "work": "Cart for the monster you ride, good for three rides",
+          "for": "W O: two friends ride along, or three things more come home than the bag holds"
+        },
+        {
+          "n": 15,
+          "place": "Fetching",
+          "worker": "house",
+          "work": "Great hammock of rope, for eight",
+          "for": "B: swings, throws, sleeps. N *music*: it rocks them until they snore"
+        },
+        {
+          "n": 16,
+          "place": "Fetching",
+          "worker": "hill",
+          "work": "Island on a rope: she has pulled a piece of land out of the lagoon and tied it to your roof",
+          "for": "B: 30 x 30 studs more to build on, up in the air"
+        },
+        {
+          "n": 17,
+          "place": "Press",
+          "worker": "kitten",
+          "work": "Medal pressed from one picture of her album",
+          "for": "M O: hangs on her chest for ever, everybody can look at the picture"
+        },
+        {
+          "n": 18,
+          "place": "Press",
+          "worker": "horse",
+          "work": "Twelve dominoes",
+          "for": "B: bricks for the chain in the yard (BUILDING)"
+        },
+        {
+          "n": 19,
+          "place": "Press",
+          "worker": "house",
+          "work": "Giant spring",
+          "for": "B W: 60 studs straight up. N *bounce*"
+        },
+        {
+          "n": 20,
+          "place": "Press",
+          "worker": "hill",
+          "work": "Bridge of 120 studs, your paw on the middle stone 1x",
+          "for": "W O: lay it over any gap; everybody walks on it for a game day, and each new one who crosses waves to you in a picture"
+        },
+        {
+          "n": 21,
+          "place": "Dye tub",
+          "worker": "kitten",
+          "work": "Pot of one dye",
+          "for": "Y M: hair, scarf, saddle, coat pattern"
+        },
+        {
+          "n": 22,
+          "place": "Dye tub",
+          "worker": "horse",
+          "work": "War paint for three",
+          "for": "R: she makes a face, the other flinches and shows its next body early, once"
+        },
+        {
+          "n": 23,
+          "place": "Dye tub",
+          "worker": "house",
+          "work": "Paint fountain",
+          "for": "B O: whoever runs through wears its colours until tomorrow and leaves a trail. N *slide*"
+        },
+        {
+          "n": 24,
+          "place": "Dye tub",
+          "worker": "hill",
+          "work": "A new colour for the whole hill: grass, trees and sky over your home 1x (stays until the next)",
+          "for": "B: pink meadow, turquoise trees, seen from everywhere"
+        },
+        {
+          "n": 25,
+          "place": "Call tower",
+          "worker": "kitten",
+          "work": "Lullaby shell",
+          "for": "W: hold it to a sleeper's ear and choose what its dream wishes for. It also sings in three heights, which every egg wants to hear"
+        },
+        {
+          "n": 26,
+          "place": "Call tower",
+          "worker": "horse",
+          "work": "Three fanfares",
+          "for": "R: this fight goes to your own song and every beat is a quarter second longer"
+        },
+        {
+          "n": 27,
+          "place": "Call tower",
+          "worker": "house",
+          "work": "Dinner bell as big as a house 1x",
+          "for": "O N *ring*: friends on all servers hear it once; Suction Night comes with a great wave. (The small bell at the gate always rings a normal one)"
+        },
+        {
+          "n": 28,
+          "place": "Call tower",
+          "worker": "hill",
+          "work": "Horn: one long note over nine lands 1x",
+          "for": "W O: the next gong's Hill wakes in front of your gate, and the server knows whose it was"
+        },
+        {
+          "n": 29,
+          "place": "Collector",
+          "worker": "kitten",
+          "work": "Lost button with a thread on it",
+          "for": "W: follow the thread to the one who has lost it: a folk, a wild one, a statue. It always has a story and a thank-you"
+        },
+        {
+          "n": 30,
+          "place": "Collector",
+          "worker": "horse",
+          "work": "Three pinches of stardust",
+          "for": "R: her power is ready on the first beat instead of the third"
+        },
+        {
+          "n": 31,
+          "place": "Collector",
+          "worker": "house",
+          "work": "Hole in a net, humming 1x",
+          "for": "W: everything loose within 120 studs comes to you. N *spin*: their hoses tie themselves into a knot"
+        },
+        {
+          "n": 32,
+          "place": "Collector",
+          "worker": "hill",
+          "work": "A moon of your own over the house",
+          "for": "B O: in your yard one jumps three times as high; it is full when a friend is there"
+        },
+        {
+          "n": 33,
+          "place": "Dynamo",
+          "worker": "kitten",
+          "work": "Glow-worm in a jar",
+          "for": "W: one lamp more in a mouse hole or a den"
+        },
+        {
+          "n": 34,
+          "place": "Dynamo",
+          "worker": "horse",
+          "work": "String of twelve lamps",
+          "for": "B: from roof to roof; at night visitors find the way along it"
+        },
+        {
+          "n": 35,
+          "place": "Dynamo",
+          "worker": "house",
+          "work": "Thunder ball, everybody's hair stands up 1x",
+          "for": "B: roll it through the yard and every machine wakes, the start of a great chain. N *roll*"
+        },
+        {
+          "n": 36,
+          "place": "Dynamo",
+          "worker": "hill",
+          "work": "Big wheel with twelve cabins",
+          "for": "B O: turns as long as somebody sits in it, seen from three lands"
+        },
+        {
+          "n": 37,
+          "place": "Post",
+          "worker": "kitten",
+          "work": "Invitation in a flying envelope",
+          "for": "O: choose among the faces you have met who shall come next as a visitor"
+        },
+        {
+          "n": 38,
+          "place": "Post",
+          "worker": "horse",
+          "work": "Three parcels",
+          "for": "O: to friends, here or not: one treat and a picture; one comes back"
+        },
+        {
+          "n": 39,
+          "place": "Post",
+          "worker": "house",
+          "work": "Flying chest with ears",
+          "for": "W: whistle, and it comes down wherever you are and holds six things more. N *beast*: snaps at hats"
+        },
+        {
+          "n": 40,
+          "place": "Post",
+          "worker": "hill",
+          "work": "Camp in the air: one of your houses hangs on balloons and comes along 1x (a game day)",
+          "for": "W O: let it down in any land: bed, table, door, a place friends can find you"
+        },
+        {
+          "n": 41,
+          "place": "Copier",
+          "worker": "kitten",
+          "work": "Paper you, a cut-out with your face",
+          "for": "W: a second pair of eyes to look at: Boo, hide and seek, the one who copies you (way 16); weighs nothing"
+        },
+        {
+          "n": 42,
+          "place": "Copier",
+          "worker": "horse",
+          "work": "Three of a kind",
+          "for": "B: lay one piece on it, three more come out"
+        },
+        {
+          "n": 43,
+          "place": "Copier",
+          "worker": "house",
+          "work": "Mirror: your own team steps out of it",
+          "for": "R: a fight against yourself, with your own habits (Ring:Habit), so you see them. N *light*: they stare"
+        },
+        {
+          "n": 44,
+          "place": "Copier",
+          "worker": "hill",
+          "work": "Home in a glass ball: your whole ranch, moving, as small as a fist",
+          "for": "O: put it on a friend's shelf; whoever touches it stands at your gate. It snows when you shake it"
+        },
+        {
+          "n": 45,
+          "place": "Rain",
+          "worker": "kitten",
+          "work": "Dew drop, a lens on a stalk of grass",
+          "for": "W: what is not what it seems wobbles in it (ways 9, 13, 14, 16, 17, 28)"
+        },
+        {
+          "n": 46,
+          "place": "Rain",
+          "worker": "horse",
+          "work": "Three watering cans",
+          "for": "W: fills a footprint pond at once, wakes a slow seed for a day"
+        },
+        {
+          "n": 47,
+          "place": "Rain",
+          "worker": "house",
+          "work": "Bath cloud on a string 1x",
+          "for": "M: showers a giant who lies down; who hides in the fur comes out (way 6). N *wet*: soap"
+        },
+        {
+          "n": 48,
+          "place": "Rain",
+          "worker": "hill",
+          "work": "Weather on a string: lead the cloud where you like and let go 1x",
+          "for": "W O: ten minutes of rain on that land for everybody, ponds, water families; then a rainbow stands for two minutes, and an egg that is carried through it wears it"
+        }
+      ]
+    },
+    {
+      "id": "set_verbs",
+      "what": "What a thing at home does, by its size against yours",
+      "system": "home",
+      "count": 22,
+      "rule": "A thing has one verb; the verb says what it does as a crumb, a playmate, a room or a place, what it hears and what it says to the next thing in a row.",
+      "rows": [
+        {
+          "n": 1,
+          "verb": "bounce",
+          "kitten": "your steps go boing",
+          "horse": "throws you 12, 17, 22, 27 studs",
+          "house": "45, all who stand on it at once",
+          "hill": "120; steer in the air",
+          "hears_says": "body > body, on in the same direction"
+        },
+        {
+          "n": 2,
+          "verb": "slide",
+          "kitten": "a soap: you skid 10",
+          "horse": "finished ride",
+          "house": "70 studs/s, jump of 40 at its foot",
+          "hill": "lands you 200 out in the meadow",
+          "hears_says": "body > push at its foot"
+        },
+        {
+          "n": 3,
+          "verb": "spin",
+          "kitten": "a whirligig on your hat",
+          "horse": "seat, round, dizzy",
+          "house": "six seats; tap = let go, 45 outward",
+          "hill": "carries what stands on it round, 60 s a turn",
+          "hears_says": "push, wind, water > push to all it touches"
+        },
+        {
+          "n": 4,
+          "verb": "ride",
+          "kitten": "wound up, runs behind you",
+          "horse": "once along its way",
+          "house": "carries four round the rim of the hill",
+          "hill": "goes round with rooms on its back, 60 s",
+          "hears_says": "push, sound > push where it stops"
+        },
+        {
+          "n": 5,
+          "verb": "throw",
+          "kitten": "a pea, *tick*",
+          "horse": "its finished shot",
+          "house": "you, 120 studs, a ring shows where",
+          "hill": "650: over the land, soft landing",
+          "hears_says": "push > body to where it points"
+        },
+        {
+          "n": 6,
+          "verb": "water",
+          "kitten": "a cup, *splash*",
+          "horse": "a tub to sit in",
+          "house": "a pool: kittens need a boat",
+          "hill": "a lake: a house floats, things float",
+          "hears_says": "water > when full, water; body > water"
+        },
+        {
+          "n": 7,
+          "verb": "pour",
+          "kitten": "wets your nose",
+          "horse": "a shower",
+          "house": "fills every water thing within 62",
+          "hill": "rain on the whole ranch, 20 s",
+          "hears_says": "push, light > water"
+        },
+        {
+          "n": 8,
+          "verb": "wind",
+          "kitten": "ruffles your fur",
+          "horse": "blows you 8",
+          "house": "a cone of 40: kites, kittens, balls",
+          "hill": "everybody floats for 6 s",
+          "hears_says": "push > wind"
+        },
+        {
+          "n": 9,
+          "verb": "roll",
+          "kitten": "a ball to kick",
+          "horse": "run on top of it",
+          "house": "rolls across, bumps, stops",
+          "hill": "once round the rim, friends on top",
+          "hears_says": "push, wind, water > push to what it meets"
+        },
+        {
+          "n": 10,
+          "verb": "ring",
+          "kitten": "a note for each of your steps",
+          "horse": "the next note of its song",
+          "house": "its parts are steps: run a tune",
+          "hill": "one note, heard in the next land; all things tremble",
+          "hears_says": "push, body > sound"
+        },
+        {
+          "n": 11,
+          "verb": "light",
+          "kitten": "a lamp on your head",
+          "horse": "on, off, moths",
+          "house": "a beam of 60 in front of it",
+          "hill": "seen from every land",
+          "hears_says": "push, light > light"
+        },
+        {
+          "n": 12,
+          "verb": "rest",
+          "kitten": "a cushion on your back",
+          "horse": "its finished seat",
+          "house": "the whole team sleeps, a yawn goes round",
+          "hill": "a meadow of cloth: a second floor",
+          "hears_says": "sound > one bar of quiet, then sound"
+        },
+        {
+          "n": 13,
+          "verb": "room",
+          "kitten": "a hat with a lit window",
+          "horse": "a house for kittens",
+          "house": "a room for a horse",
+          "hill": "a hall for a house, stairs to a balcony",
+          "hears_says": "sound > light in all windows, door flies open: push"
+        },
+        {
+          "n": 14,
+          "verb": "tunnel",
+          "kitten": "a ring on your tail",
+          "horse": "gulp, pop",
+          "house": "a road through, joins two rooms",
+          "hill": "a road for houses",
+          "hears_says": "body > body at the other end, a beat later"
+        },
+        {
+          "n": 15,
+          "verb": "bridge",
+          "kitten": "a hairpin",
+          "horse": "a plank, a seesaw",
+          "house": "spans 40",
+          "hill": "the ramp to the top of a tower",
+          "hears_says": "push on one end > body from the other"
+        },
+        {
+          "n": 16,
+          "verb": "hide",
+          "kitten": "something rattles in it",
+          "horse": "somebody pops out",
+          "house": "*you* are the one who pops out",
+          "hill": "a cave for eight",
+          "hears_says": "sound, push > push upward: what lies on it flies"
+        },
+        {
+          "n": 17,
+          "verb": "feed",
+          "kitten": "a snack",
+          "horse": "finished meal",
+          "house": "one swims in it, it is never empty",
+          "hill": "a slope of food",
+          "hears_says": "push > body: something rolls out"
+        },
+        {
+          "n": 18,
+          "verb": "paint",
+          "kitten": "a dab on your nose",
+          "horse": "coloured until it rains",
+          "house": "all who go through are coloured",
+          "hill": "dips the ranch's prints in colour until dawn",
+          "hears_says": "body, water > coloured water"
+        },
+        {
+          "n": 19,
+          "verb": "wear",
+          "kitten": "is a hat itself",
+          "horse": "gives you one for 30 s",
+          "house": "the whole team, all the same",
+          "hill": "drops one onto the nearest house",
+          "hears_says": "push > body: a hat flies"
+        },
+        {
+          "n": 20,
+          "verb": "show",
+          "kitten": "whispers from your head",
+          "horse": "its finished piece",
+          "house": "you are on the stage",
+          "hill": "the ranch is its audience, seen from the road",
+          "hears_says": "light > sound: applause"
+        },
+        {
+          "n": 21,
+          "verb": "call",
+          "kitten": "your team does it",
+          "horse": "all at home do it",
+          "house": "neighbours as well",
+          "hill": "the land does it",
+          "hears_says": "sound, push > sound to all at once"
+        },
+        {
+          "n": 22,
+          "verb": "fall",
+          "kitten": "a brick of 2",
+          "horse": "8",
+          "house": "26",
+          "hill": "96, and the giant catches it",
+          "hears_says": "push, wind, body > push"
+        }
+      ]
+    },
+    {
+      "id": "set_guest_wishes",
+      "what": "What a visitor wishes for",
+      "system": "home",
+      "count": 46,
+      "rule": "Always the same sentence: make that one so big that I fit. A kind of thing, a size measured against the guest's own body, ten seconds; whoever lacks a light may take it from a stranger's hand.",
+      "rows": [
+        {
+          "n": 1,
+          "wish": "tub",
+          "fits": "wet, g+1",
+          "one_sees": "foam beard, wrinkled paws"
+        },
+        {
+          "n": 2,
+          "wish": "swimming ring",
+          "fits": "wet, g+2, a kitten or horse guest",
+          "one_sees": "lengths, a dive from the edge"
+        },
+        {
+          "n": 3,
+          "wish": "paper boat",
+          "fits": "wet, hill size, guest a kitten",
+          "one_sees": "sails across the teacup"
+        },
+        {
+          "n": 4,
+          "wish": "foot bath",
+          "fits": "wet, g-1",
+          "one_sees": "one foot, blissful"
+        },
+        {
+          "n": 5,
+          "wish": "drinking straw",
+          "fits": "wet, g, two guests",
+          "one_sees": "both drink, foreheads meet"
+        },
+        {
+          "n": 6,
+          "wish": "bed",
+          "fits": "cushion or bed, g+1",
+          "one_sees": "sleeps an hour, snores in tune"
+        },
+        {
+          "n": 7,
+          "wish": "bed far too large",
+          "fits": "cushion, g+2",
+          "one_sees": "rolls from edge to edge"
+        },
+        {
+          "n": 8,
+          "wish": "pillow under the head",
+          "fits": "cushion, g-1",
+          "one_sees": "puts it there itself, sighs"
+        },
+        {
+          "n": 9,
+          "wish": "jumping",
+          "fits": "bounce, g+1",
+          "one_sees": "somersault"
+        },
+        {
+          "n": 10,
+          "wish": "jumping up to a roof",
+          "fits": "bounce, g, next to a house, g+1",
+          "one_sees": "sits up there and looks"
+        },
+        {
+          "n": 11,
+          "wish": "jumping in turn",
+          "fits": "three bounces in three sizes in a row",
+          "one_sees": "tack, tack, boing"
+        },
+        {
+          "n": 12,
+          "wish": "house",
+          "fits": "house, g+1",
+          "one_sees": "looks out of the window"
+        },
+        {
+          "n": 13,
+          "wish": "hide in it",
+          "fits": "house, g, nobody looks (all turn away)",
+          "one_sees": "only the tail sticks out"
+        },
+        {
+          "n": 14,
+          "wish": "wear it",
+          "fits": "house, g-1",
+          "one_sees": "walks about with it as a hat"
+        },
+        {
+          "n": 15,
+          "wish": "doll's house",
+          "fits": "house, kitten size, guest a house",
+          "one_sees": "peeps in with one eye, a tenant peeps out"
+        },
+        {
+          "n": 16,
+          "wish": "parasol",
+          "fits": "leaf, g+2",
+          "one_sees": "sits in the shade"
+        },
+        {
+          "n": 17,
+          "wish": "flower behind the ear",
+          "fits": "leaf, kitten size",
+          "one_sees": "turns its head for you"
+        },
+        {
+          "n": 18,
+          "wish": "swing in the tree",
+          "fits": "leaf, g+2, beside something that spins",
+          "one_sees": "both creak"
+        },
+        {
+          "n": 19,
+          "wish": "hide and seek",
+          "fits": "five leaves, g+1",
+          "one_sees": "you seek, 40 s"
+        },
+        {
+          "n": 20,
+          "wish": "bell",
+          "fits": "rings, g+1",
+          "one_sees": "hangs on the rope"
+        },
+        {
+          "n": 21,
+          "wish": "little bell",
+          "fits": "rings, kitten size",
+          "one_sees": "round its neck, all day"
+        },
+        {
+          "n": 22,
+          "wish": "chord",
+          "fits": "three that ring in three sizes",
+          "one_sees": "conducts"
+        },
+        {
+          "n": 23,
+          "wish": "giant's bell",
+          "fits": "rings, hill size",
+          "one_sees": "everything trembles, his eye opens"
+        },
+        {
+          "n": 24,
+          "wish": "carousel",
+          "fits": "spins, g+1",
+          "one_sees": "round, and dizzy"
+        },
+        {
+          "n": 25,
+          "wish": "spinning top",
+          "fits": "spins, kitten size, guest a house",
+          "one_sees": "plays with a finger"
+        },
+        {
+          "n": 26,
+          "wish": "weather cock",
+          "fits": "spins, g+1, on top of another thing",
+          "one_sees": "it knows tomorrow's weather"
+        },
+        {
+          "n": 27,
+          "wish": "friend as large as I am",
+          "fits": "one of your monsters, size g",
+          "one_sees": "they walk arm in arm"
+        },
+        {
+          "n": 28,
+          "wish": "somebody to carry me",
+          "fits": "one of yours, g+1",
+          "one_sees": "once around the ranch"
+        },
+        {
+          "n": 29,
+          "wish": "somebody to carry",
+          "fits": "one of yours, g-1",
+          "one_sees": "proud, careful"
+        },
+        {
+          "n": 30,
+          "wish": "be frightened, nicely",
+          "fits": "one of yours goes from kitten to house behind it",
+          "one_sees": "hiccups gone"
+        },
+        {
+          "n": 31,
+          "wish": "tickle",
+          "fits": "you or yours a kitten, guest a house",
+          "one_sees": "falls over"
+        },
+        {
+          "n": 32,
+          "wish": "statue of a beast",
+          "fits": "beast thing, size g",
+          "one_sees": "stands beside it exactly the same"
+        },
+        {
+          "n": 33,
+          "wish": "pat",
+          "fits": "beast thing, g-1",
+          "one_sees": "talks to it"
+        },
+        {
+          "n": 34,
+          "wish": "ride",
+          "fits": "beast thing, g+1",
+          "one_sees": "gallops on the spot"
+        },
+        {
+          "n": 35,
+          "wish": "table",
+          "fits": "something plain, g, and something to eat on it",
+          "one_sees": "napkin"
+        },
+        {
+          "n": 36,
+          "wish": "stage",
+          "fits": "something flat, g+1, two who look on",
+          "one_sees": "sings one line, bows long"
+        },
+        {
+          "n": 37,
+          "wish": "look-out",
+          "fits": "highest top of the ranch free, a way of steps no higher than g",
+          "one_sees": "looks home"
+        },
+        {
+          "n": 38,
+          "wish": "bridge",
+          "fits": "something lying over water or a gap, g",
+          "one_sees": "goes over, back, over"
+        },
+        {
+          "n": 39,
+          "wish": "night light",
+          "fits": "a lamp, kitten size, next to a bed",
+          "one_sees": "the lamp breathes too"
+        },
+        {
+          "n": 40,
+          "wish": "sun lamp",
+          "fits": "a lamp, hill size",
+          "one_sees": "sunglasses"
+        },
+        {
+          "n": 41,
+          "wish": "smell",
+          "fits": "the oven works, any size",
+          "one_sees": "nose first, eyes shut"
+        },
+        {
+          "n": 42,
+          "wish": "tidy row",
+          "fits": "four equal things in four sizes in a row",
+          "one_sees": "walks along, touches each"
+        },
+        {
+          "n": 43,
+          "wish": "wrong row",
+          "fits": "the same thing twice: one kitten, one hill",
+          "one_sees": "looks from one to the other for a long time"
+        },
+        {
+          "n": 44,
+          "wish": "window with a view",
+          "fits": "he stands up (3 lights) while the guest is on board",
+          "one_sees": "nose over the rim"
+        },
+        {
+          "n": 45,
+          "wish": "sea, snow, stars (one of nine lands)",
+          "fits": "he sleeps in that land, now or later",
+          "one_sees": "it stays on board until then, at the prow"
+        },
+        {
+          "n": 46,
+          "wish": "the largest one there is",
+          "fits": "anything as a hill, everything else small",
+          "one_sees": "takes off its hat"
+        }
+      ]
+    },
+    {
+      "id": "set_shops",
+      "what": "Who moves in and what their shop has",
+      "system": "home",
+      "count": 18,
+      "rule": "Move in when what they need stands beside a house with a door; nine at a time. What is on the shelf depends on how large the house is tonight.",
+      "rows": [
+        {
+          "n": 1,
+          "who": "Washer-goose (goose, Toon)",
+          "needs": "something wet",
+          "kitten": "a clean spot: your coat shines for a day",
+          "horse": "scarf with your trail's colour",
+          "house": "a line across the street to walk on",
+          "hill": "a sheet as a sail: he walks 18 without humming"
+        },
+        {
+          "n": 2,
+          "who": "Lamp-mole (mole, Toon)",
+          "needs": "a leaf thing",
+          "kitten": "finds your lost thing",
+          "horse": "a hole from here to there (two ends)",
+          "house": "a cellar with a door for kittens",
+          "hill": "a well through him: fall out below on a pillow"
+        },
+        {
+          "n": 3,
+          "who": "Milk-cow (cow, Jelly)",
+          "needs": "a bouncing thing",
+          "kitten": "a sip: hiccups for a minute",
+          "horse": "shake for the herd: 5 treats",
+          "house": "a paddling pool of milk",
+          "hill": "a wave of cocoa down the main street, surf it"
+        },
+        {
+          "n": 4,
+          "who": "Juggler (octo, Jelly)",
+          "needs": "something that spins",
+          "kitten": "juggles three of your kitten things",
+          "horse": "juggles three guests",
+          "house": "juggles monsters (up to horse)",
+          "hill": "hangs eight lanterns, one an arm, over the ranch"
+        },
+        {
+          "n": 5,
+          "who": "Pot-lady (llama, Clay)",
+          "needs": "a workplace",
+          "kitten": "a whistle in the shape of your lead",
+          "horse": "a pot with a face that opens for one friend",
+          "house": "a jar to live in",
+          "hill": "a bath tub for him: he smells of roses, visitors sniff"
+        },
+        {
+          "n": 6,
+          "who": "Bowler (dillo, Clay)",
+          "needs": "a flat free place of 20",
+          "kitten": "marbles",
+          "horse": "he rolls, you jump",
+          "house": "nine-pins with bales",
+          "hill": "*you* are the ball down the tail"
+        },
+        {
+          "n": 7,
+          "who": "Tailor (pincushion, Plush)",
+          "needs": "the dye tub",
+          "kitten": "a button",
+          "horse": "hat or bow for a monster out of a dye",
+          "house": "a tent out of trousers",
+          "hill": "a scarf for him, in your colours, seen for miles"
+        },
+        {
+          "n": 8,
+          "who": "Bear (bear, Plush)",
+          "needs": "a bed or cushion",
+          "kitten": "a teddy",
+          "horse": "five seconds of hug: his heart beats like yours",
+          "house": "a lap for four, with a story in pictures",
+          "hill": "sleep-over: the whole party in his arms, morning comes at once"
+        },
+        {
+          "n": 9,
+          "who": "Balloon-elephant (elephant, Foil)",
+          "needs": "nothing over it (open sky)",
+          "kitten": "a balloon with a grin",
+          "horse": "balloon that carries a kitten over the street",
+          "house": "hoists a house on a string for a day",
+          "hill": "a balloon as large as the ranch: he walks on tiptoe, no prints"
+        },
+        {
+          "n": 10,
+          "who": "Lamp-giraffe (giraffe, Foil)",
+          "needs": "three lamps",
+          "kitten": "a firework in a cup",
+          "horse": "swing booth",
+          "house": "a carousel out of your own pieces",
+          "hill": "the whole ranch blinks to your band"
+        },
+        {
+          "n": 11,
+          "who": "Painter (cub with a beret, Painted)",
+          "needs": "a pond or a view over the edge",
+          "kitten": "your portrait on a stamp",
+          "horse": "paints a piece in another land's colours",
+          "house": "paints a door on a wall: it opens (into the next house)",
+          "hill": "paints the sky over the ranch for a night"
+        },
+        {
+          "n": 12,
+          "who": "Picnic-hedgehog (hedgehog, Painted)",
+          "needs": "the oven or a table",
+          "kitten": "a biscuit with a wish picture on it",
+          "horse": "picnic blanket that people find wherever it lies",
+          "house": "a table for twelve",
+          "hill": "a table as long as the street, soup for the server"
+        },
+        {
+          "n": 13,
+          "who": "Film-cat (cat, Film)",
+          "needs": "a bed sheet or a flat wall",
+          "kitten": "flicker book of your last fight",
+          "horse": "shadow theatre with your team",
+          "house": "cinema: what happened here today",
+          "hill": "the film on the clouds over the land"
+        },
+        {
+          "n": 14,
+          "who": "Banjo-frog (frog, Film)",
+          "needs": "anything that rings",
+          "kitten": "hums what you hopped",
+          "horse": "a dance step for you and yours",
+          "house": "a dance floor on which tiles light up",
+          "hill": "he dances too: everything hops on two and four"
+        },
+        {
+          "n": 15,
+          "who": "Curler (cria, Fluff)",
+          "needs": "a mirror, or a wet thing",
+          "kitten": "a curl",
+          "horse": "fur of one friend done anew",
+          "house": "a wool slide",
+          "hill": "combs *him*: out fall three stowaways' hats"
+        },
+        {
+          "n": 16,
+          "who": "Snow-man (yeti, Fluff)",
+          "needs": "a slope: slide or tail",
+          "kitten": "a snowball that waits in summer",
+          "horse": "sledge for two",
+          "house": "snowball fort, stands for a day",
+          "hill": "snows on the whole ranch, whatever the land"
+        },
+        {
+          "n": 17,
+          "who": "Baker (baker, Moon)",
+          "needs": "oven or mill",
+          "kitten": "biscuit: float for ten seconds",
+          "horse": "buns: the herd trots after you",
+          "house": "a cake for a party, one slice each",
+          "hill": "a cake one can live in, until it is eaten"
+        },
+        {
+          "n": 18,
+          "who": "Lost-and-found robot (robot, Moon)",
+          "needs": "the copier or the collector",
+          "kitten": "counts something, wrongly",
+          "horse": "copies your smallest thing",
+          "house": "a drawer wall, one drawer opens for each guest",
+          "hill": "builds a statue out of everything that visitors forgot"
+        }
+      ]
+    },
+    {
+      "id": "set_muchlings",
+      "what": "Who comes up the hill on Suction Night",
+      "system": "home",
+      "count": 14,
+      "rule": "One new kind a night until night 13. Same body and laugh; differs in what it wants, how it moves, which act it loves and which does nothing to it.",
+      "rows": [
+        {
+          "n": 1,
+          "kind": "Nib",
+          "night": "1",
+          "size_speed": "horse, 1.0",
+          "wants": "the nearest light",
+          "moves": "walks, looks at everything",
+          "stopped_by": "house, hill",
+          "loves": "bounce",
+          "never": "hug (pats back)"
+        },
+        {
+          "n": 2,
+          "kind": "Pip",
+          "night": "1",
+          "size_speed": "kitten, 1.0",
+          "wants": "light in small things",
+          "moves": "in rows of five, under hedges",
+          "stopped_by": "horse",
+          "loves": "slide",
+          "never": "roll (runs between)"
+        },
+        {
+          "n": 3,
+          "kind": "Tub",
+          "night": "2",
+          "size_speed": "house, 1.0",
+          "wants": "the largest thing",
+          "moves": "a bath on his head, sees only his feet",
+          "stopped_by": "kitten, hill",
+          "loves": "wet: the bath fills up",
+          "never": "spin (too heavy)"
+        },
+        {
+          "n": 4,
+          "kind": "Vroom",
+          "night": "3",
+          "size_speed": "horse, 1.7",
+          "wants": "the farthest light",
+          "moves": "rides his vacuum, straight on, wide bends",
+          "stopped_by": "house, hill",
+          "loves": "spin",
+          "never": "music (too loud himself)"
+        },
+        {
+          "n": 5,
+          "kind": "Snatch",
+          "night": "4",
+          "size_speed": "kitten, 1.3",
+          "wants": "only hats, of things, monsters, players; a thing without its hat is out of breath",
+          "moves": "zigzag, puts them all on",
+          "stopped_by": "horse",
+          "loves": "throw",
+          "never": "light (hat over his eyes)"
+        },
+        {
+          "n": 6,
+          "kind": "Dusty",
+          "night": "5",
+          "size_speed": "horse, 0.9",
+          "wants": "things that are panting; dusts them, they pant longer",
+          "moves": "dusts all he passes",
+          "stopped_by": "house, hill",
+          "loves": "leaf: he sneezes",
+          "never": "wet (wrings it out)"
+        },
+        {
+          "n": 7,
+          "kind": "Drip",
+          "night": "6",
+          "size_speed": "kitten, 0.8",
+          "wants": "whatever is highest",
+          "moves": "floats over hedges and roofs under an umbrella",
+          "stopped_by": "horse",
+          "loves": "light: a moth",
+          "never": "slide (no feet down)"
+        },
+        {
+          "n": 8,
+          "kind": "Coat",
+          "night": "7",
+          "size_speed": "house, 0.9",
+          "wants": "the nearest light",
+          "moves": "three Pips in one coat; one laugh: they fall apart into three kittens",
+          "stopped_by": "kitten, hill",
+          "loves": "music: all three dance differently",
+          "never": "leaf"
+        },
+        {
+          "n": 9,
+          "kind": "Shh",
+          "night": "8",
+          "size_speed": "horse, 0.8",
+          "wants": "light nobody looks at",
+          "moves": "tiptoes, no hum; seen only in the light of something awake",
+          "stopped_by": "house, hill",
+          "loves": "ring: jumps out of his slippers",
+          "never": "throw (ducks)"
+        },
+        {
+          "n": 10,
+          "kind": "Plug",
+          "night": "9",
+          "size_speed": "house, 0.7",
+          "wants": "sucks from 20 studs away",
+          "moves": "a cable trails behind him to the fence; a kitten at the plug counts as a laugh",
+          "stopped_by": "kitten, hill",
+          "loves": "roll: is wound up",
+          "never": "bounce (cable holds him)"
+        },
+        {
+          "n": 11,
+          "kind": "Doze",
+          "night": "10",
+          "size_speed": "house, 0.6",
+          "wants": "a bed",
+          "moves": "lies down in the way for 6 s, others climb over",
+          "stopped_by": "kitten, hill",
+          "loves": "room: at last a bed",
+          "never": "ring (sleeps through it)"
+        },
+        {
+          "n": 12,
+          "kind": "Stamp",
+          "night": "11",
+          "size_speed": "horse, 1.4",
+          "wants": "light in sacks: sends it to the cart by parcel, twice as fast",
+          "moves": "trots from one Muchling to the next",
+          "stopped_by": "house, hill",
+          "loves": "slide: parcels everywhere",
+          "never": "room (never stays)"
+        },
+        {
+          "n": 13,
+          "kind": "Nephew",
+          "night": "12",
+          "size_speed": "house, 1.0",
+          "wants": "to be important; with his whistle all within 20 studs walk a quarter faster",
+          "moves": "struts, top hat, little steps",
+          "stopped_by": "kitten, hill",
+          "loves": "hug: nobody ever did",
+          "never": "slide (beneath him)"
+        },
+        {
+          "n": 14,
+          "kind": "Same",
+          "night": "13",
+          "size_speed": "takes the size of whatever last touched him",
+          "wants": "what you filled last",
+          "moves": "mimics you",
+          "stopped_by": "anything but the last size",
+          "loves": "the second *different* act",
+          "never": "none"
+        }
+      ]
+    },
+    {
+      "id": "set_machines",
+      "what": "The machine that ends a night",
+      "system": "home",
+      "count": 10,
+      "rule": "Asks for sizes at the same moment or one after the other; after four lights it is full and rolls home. Beaten once it stands in the yard as a toy.",
+      "rows": [
+        {
+          "n": 1,
+          "machine": "The Long Nose",
+          "from_night": "1",
+          "is": "a hose as long as the yard, body as tall as a hill behind the edge",
+          "puzzle": "three freckles, one after the other: a kitten must tickle each; the freckles are at three ways",
+          "toy": "slide with a knot"
+        },
+        {
+          "n": 2,
+          "machine": "Box in the Box",
+          "from_night": "3",
+          "is": "a vacuum as big as a hill; laughing it opens, in it a house, in that a horse, a kitten",
+          "puzzle": "kitten, kitten, then house on the horse, then horse on the kitten: grow as it shrinks",
+          "toy": "nesting boxes to hide in, four sizes"
+        },
+        {
+          "n": 3,
+          "machine": "The Wash",
+          "from_night": "6",
+          "is": "a car wash on legs rolls over the yard; what is under its brushes gets a size smaller",
+          "puzzle": "two houses at once, left and right: it gets stuck; then a kitten at the button",
+          "toy": "brushes that tickle whoever walks through"
+        },
+        {
+          "n": 4,
+          "machine": "The Stork",
+          "from_night": "9",
+          "is": "a sack as big as a house on four thin legs as tall as a hill",
+          "puzzle": "four horses at once, one at each foot: it does not know which leg to lift; then a kitten under the wing",
+          "toy": "swing on four legs"
+        },
+        {
+          "n": 5,
+          "machine": "The Fan",
+          "from_night": "12",
+          "is": "a propeller like a mill; blows away everything smaller than a house",
+          "puzzle": "a hill to stand in the wind (8 of 12 lights) and behind it a kitten that pulls the plug",
+          "toy": "wind that lifts you, four strengths"
+        },
+        {
+          "n": 6,
+          "machine": "The Scales",
+          "from_night": "15",
+          "is": "two pans as big as ponds",
+          "puzzle": "the same on both sides: two horses, then two houses, on two different ways",
+          "toy": "seesaw that weighs monsters"
+        },
+        {
+          "n": 7,
+          "machine": "The Organ",
+          "from_night": "18",
+          "is": "vacuum pipes in four lengths",
+          "puzzle": "plays a tune of sizes, you answer in turn: kitten, horse, house, horse; later longer",
+          "toy": "organ, each pipe a size"
+        },
+        {
+          "n": 8,
+          "machine": "The Mirror",
+          "from_night": "21",
+          "is": "a cupboard with a mirror; is as big as your biggest awake thing",
+          "puzzle": "make yourself small: when nothing is bigger than a horse it is one too; a kitten first, then a horse on it",
+          "toy": "mirror that shows you in another size"
+        },
+        {
+          "n": 9,
+          "machine": "The Plughole",
+          "from_night": "24",
+          "is": "a whirl in the middle of the yard; everything slowly slides towards it",
+          "puzzle": "the plug must fit exactly: a house, twice (the first one is spat out)",
+          "toy": "round pond with a whirl"
+        },
+        {
+          "n": 10,
+          "machine": "The Baron's Bath",
+          "from_night": "27, then every tenth",
+          "is": "he himself, tiny, in a bath with nozzles on all sides, as big as a hill",
+          "puzzle": "kitten, horse, house, and at last kitten, horse and house at the same moment. Then he wants a towel",
+          "toy": "his bath: a boat on the grass"
+        }
+      ]
+    },
+    {
+      "id": "set_night_traits",
+      "what": "What is different tonight",
+      "system": "home",
+      "count": 23,
+      "rule": "None to night 4, one to 14, two to 49, then three; some never together. The number of the night is its seed: the same for everybody.",
+      "rows": [
+        {
+          "n": 1,
+          "trait": "fog",
+          "rule": "seen only 7 s ahead (1.0).",
+          "changes": "ears; lamps and ringing things"
+        },
+        {
+          "n": 2,
+          "trait": "wedding",
+          "rule": "they come in pairs; both must laugh within 3 s.",
+          "changes": "two answers at once"
+        },
+        {
+          "n": 3,
+          "trait": "snow",
+          "rule": "they 25 % slower, things breathe 30 % and grow 50 % longer (0.7).",
+          "changes": "few big moves, early"
+        },
+        {
+          "n": 4,
+          "trait": "hat thief",
+          "rule": "a Snatch who cannot be caught as long as he has fewer than seven hats.",
+          "changes": "let him, then all seven at once"
+        },
+        {
+          "n": 5,
+          "trait": "no moon",
+          "rule": "reach of all jokes -20 %, seen 10 s ahead (1.0).",
+          "changes": "where things stand"
+        },
+        {
+          "n": 6,
+          "trait": "backwards",
+          "rule": "they come out of your cellar and walk outward.",
+          "changes": "the last things are the first"
+        },
+        {
+          "n": 7,
+          "trait": "all kittens",
+          "rule": "(1.2).",
+          "changes": "twelve horses instead of anything big"
+        },
+        {
+          "n": 8,
+          "trait": "silent night",
+          "rule": "nobody hums, music and ringing wake the giant: his snore pushes all back once.",
+          "changes": "eyes"
+        },
+        {
+          "n": 9,
+          "trait": "riding boots",
+          "rule": "all are horses (0.6).",
+          "changes": "only houses help: four times three lights"
+        },
+        {
+          "n": 10,
+          "trait": "ball night",
+          "rule": "jokes on the beat (2.4 s) count double.",
+          "changes": "when, not only where"
+        },
+        {
+          "n": 11,
+          "trait": "tail wind",
+          "rule": "a third faster (0.9).",
+          "changes": "what pushes back"
+        },
+        {
+          "n": 12,
+          "trait": "leapfrog",
+          "rule": "every 20 s all Muchlings change size, a drum before.",
+          "changes": "the ring with forty"
+        },
+        {
+          "n": 13,
+          "trait": "sleepy yard",
+          "rule": "breath half as long again (1.0).",
+          "changes": "light must move all the time"
+        },
+        {
+          "n": 14,
+          "trait": "heavy light",
+          "rule": "light flies at half speed.",
+          "changes": "whoever stands near helps"
+        },
+        {
+          "n": 15,
+          "trait": "back door",
+          "rule": "two more ways (1.0).",
+          "changes": "you ride"
+        },
+        {
+          "n": 16,
+          "trait": "loose light",
+          "rule": "a filled thing leaks one size every 12 s, back to your hand.",
+          "changes": "always pouring"
+        },
+        {
+          "n": 17,
+          "trait": "tough crowd",
+          "rule": "everybody one laugh more (0.6).",
+          "changes": "two different acts side by side"
+        },
+        {
+          "n": 18,
+          "trait": "small fry",
+          "rule": "nothing can be bigger than a house.",
+          "changes": "no way out by a hill"
+        },
+        {
+          "n": 19,
+          "trait": "rain",
+          "rule": "*wet* and *leaf* reach twice as far, *light* and *throw* half.",
+          "changes": "another half of your things"
+        },
+        {
+          "n": 20,
+          "trait": "swapped",
+          "rule": "at each wave the things swap acts in a ring; their colour shows it.",
+          "changes": "look at your own home anew"
+        },
+        {
+          "n": 21,
+          "trait": "full moon",
+          "rule": "shadows three sizes too big run ahead of them.",
+          "changes": "look at feet, not at shadows"
+        },
+        {
+          "n": 22,
+          "trait": "birthday",
+          "rule": "all want only the cake on the table: it holds four of your lights and cannot move.",
+          "changes": "one point, all sides"
+        },
+        {
+          "n": 23,
+          "trait": "giants only",
+          "rule": "nobody but houses, a third as many.",
+          "changes": "a night of kittens, 0 lights: where is all your Big? In your own monster"
         }
       ]
     },
@@ -2380,7 +3787,7 @@
       "what": "What an egg wants to see",
       "system": "nests",
       "count": 6,
-      "rule": "One at a time, a new one when it is stroked; 2.5 minutes less each.",
+      "rule": "Three an egg, one after the other; each granted takes a sixth off the way and is a memory for the lead and the egg's family. An egg walks 40, 60 or 80 minutes by how rare it is.",
       "rows": [
         {
           "n": 1,

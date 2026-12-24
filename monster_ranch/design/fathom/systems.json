@@ -468,50 +468,61 @@
       "moscow": "must",
       "points": 8,
       "pillar": "toybox",
-      "purpose": "The player builds with pocketed things, shows friends their work and decides in the evening who is big while he is away.",
+      "purpose": "A second handful of light with four thirsty mouths: things to play with, workers, the giant under the grass and Suction Night. The player decides who is big here tonight, and what for.",
       "owns": [
         "steps 1 to 10",
-        "pieces, their places and sizes",
+        "pieces, their places and sizes, what stands on and in what",
         "the lights of the home",
-        "workplaces, who works there, the store",
-        "corners that visitors like",
-        "where the ranch lies today"
+        "workplaces, their works and crates",
+        "the bed the giant sleeps in",
+        "nights: which one is next",
+        "visitors, their wishes, who has moved in"
       ],
       "rules": [
         {
           "when": "a new family moves in or the home grows a step",
           "then": "the home has more lights of its own",
-          "numbers": "1 for each family that lives here (36 at most, not for each friend) + 2 a step: 7 on the first evening, 56 at the end. Bodies and pieces at home cost 0, 1, 3 or 8 of them."
+          "numbers": "1 for each family that lives here (36 at most, not for each friend) + 2 a step: 8 on the first evening, 12 at hour 2, 56 at the end. Things, workers and the giant cost 0, 1, 3 or 8 of them; at most three things as large as hills."
+        },
+        {
+          "when": "a thing changes size",
+          "then": "it does something else, measured against whoever comes: one smaller is for the hand, the same size plays along, one larger is to get into, two larger is a place",
+          "numbers": "22 verbs, 121 finished pieces and 1,400 things of the lands. A thing may also drink from the owner's or an invited friend's hand, for 90 seconds; from anybody's when a visitor wishes for it in that size."
+        },
+        {
+          "when": "a thing falls, rolls, rings, shines, blows or spills",
+          "then": "it sets off what hears that: a row of dominoes from kitten to hill",
+          "numbers": "six signals; a thing topples what is at most four times as high as itself, towers add up. A hill that falls is caught by a paw, and the giant laughs 2 seconds and one more for each different thing, 14 at most. 15 stars once for each kind."
         },
         {
           "when": "the player rides a friend to a workplace and does its work once",
-          "then": "the friend goes on doing it, online and away, at the same speed, until the store is full",
-          "numbers": "kitten 1, horse 2, house 5, hill 12 units an hour; 2 to 12 workplaces; store for 2 to 12 hours. Copier: neighbour x 2, dynamo: two neighbours x 1.5, rain: garden in half the time."
-        },
-        {
-          "when": "the store is emptied",
-          "then": "ten units are 6 pressed blocks and 0.6 treats",
-          "numbers": "chains of three at most: fetching, press, blocks; garden, oven, treats; fetching, dye tub, dyes."
+          "then": "the friend makes one work each time, online and away, and how big it is decides WHICH",
+          "numbers": "12 places x 4 sizes = 48 works. Kitten 20 minutes, horse 40, house 3 hours, hill 8; 1, 3, 8, 20 armfuls from the crates, which fill 1, 2, 5, 12 an hour. Four notes, a quarter quicker each. The finished work waits; a great one keeps its worker's lights until it is used."
         },
         {
           "when": "a step is built",
-          "then": "it takes stars and units of as many lands as the step says; from step 5 on the units must be pressed blocks",
-          "numbers": "steps 2 to 10: 300, 900, 2,000, 4,000, 7,000, 11,000, 16,000, 24,000, 36,000 stars; 20 of 1, 30 of 2, 40 of 3, 50 of 4, 65 of 5, 80 of 6, 100 of 7, 125 of 8, 170 of 9 lands."
+          "then": "it takes stars and the nine materials of as many lands as the step says; from step 5 on in stones, three units pressed into one",
+          "numbers": "steps 2 to 10: 300, 900, 2,000, 4,000, 7,000, 11,000, 16,000, 24,000, 36,000 stars; 20 units of 1 material, 30 of 2, 40 of 3, then 67, 109, 160, 234, 334, 510 stones of 4 to 9."
+        },
+        {
+          "when": "the player rings the dinner bell",
+          "then": "the Baron's Muchlings come up the hill in five waves to suck up the light, and every thing does its act to them until they roll down laughing",
+          "numbers": "12 lights awake + 6 a guest, everything else sleeps. After its joke a thing is out of breath 4, 6, 9, 12 seconds, its light is free to move. What a Muchling sucks up makes him bigger. The same joke twice does nothing. 4.5 minutes, 75 stars a wave, half from the fourth night of a day; losing costs nothing and the same night starts again at once."
+        },
+        {
+          "when": "the giant holds eight lights",
+          "then": "it stands up with everything on its back and carries the ranch to a bed in another land; when it lies down each thing gets back the size it had",
+          "numbers": "40 seconds to 5.5 minutes along the seams, or asleep while the player is away. From the eye of the first evening on; four beds a land, nine patches."
+        },
+        {
+          "when": "six hours of real time have passed",
+          "then": "one to three visitors come, chosen by what stands there, try it and wish for something that fits",
+          "numbers": "46 wishes, all of the kind 'make that one so big that I fit'; three likes and they stay. 18 shopkeepers move into houses (nine at a time); what they sell depends on how big the house is tonight."
         },
         {
           "when": "a pocketed thing finds its first place at home",
           "then": "it pays once",
           "numbers": "45 stars for each kind; standing about at home pays nothing."
-        },
-        {
-          "when": "six hours of real time have passed",
-          "then": "one to three visitors come, chosen by what stands there",
-          "numbers": "each tries one corner and leaves a gift of 10 units; whoever liked it three times stays: with eight corners about one new friend every nine hours, every second one a page the book lacks."
-        },
-        {
-          "when": "the home has step 7 and the player six land lights",
-          "then": "the hill gets up and carries the ranch to a land of the player's choice",
-          "numbers": "once a day of real time; there it can carry a piece of a server project: 3 plans a week, each 2,500 stars, 120 units and one old thing."
         }
       ],
       "decisions": [
@@ -520,14 +531,35 @@
           "frequency": "at the end of each session",
           "options": [
             {
-              "choice": "The press worker as a hill",
-              "best_when": "The next step lacks blocks: 12 an hour, and the store will be full in the morning.",
-              "cost": "8 lights: the bath and the big house are small tonight, so no visitor will try them."
+              "choice": "Mama as a hill at the oven",
+              "best_when": "Tomorrow friends come over: a cake with doors, big enough to live in.",
+              "cost": "8 of 12 lights, and the cake keeps them until it is eaten: the pool stays a puddle."
             },
             {
-              "choice": "Many small workers and a big bath",
-              "best_when": "Two visitors have liked the bath twice: tonight they may stay.",
-              "cost": "A third of the blocks."
+              "choice": "Many kittens at many places",
+              "best_when": "Tomorrow is for going out: a biscuit for a legend, a pinwheel for a secret way, a leaf to glide with.",
+              "cost": "Nothing grand stands there in the morning."
+            },
+            {
+              "choice": "Lights into the giant",
+              "best_when": "The egg wants jelly: sleep tonight, wake up in the lagoon.",
+              "cost": "The works of tonight are small ones."
+            }
+          ]
+        },
+        {
+          "question": "Which thing gets the light that is free just now?",
+          "frequency": "every five seconds of a Suction Night",
+          "options": [
+            {
+              "choice": "A house by the bend",
+              "best_when": "Horses come up the way, three in a row.",
+              "cost": "Three lights; if a house comes behind them it only stops to polish."
+            },
+            {
+              "choice": "Leave it small",
+              "best_when": "The next ones are houses or have just grown by what they sucked: kittens tickle them.",
+              "cost": "One small horse is enough to get past."
             }
           ]
         },
@@ -537,32 +569,40 @@
           "options": [
             {
               "choice": "The next step",
-              "best_when": "One more workplace and two lights for ever.",
+              "best_when": "One more place that works and two lights for ever.",
               "cost": "One to six days of stars at the later steps."
             },
             {
-              "choice": "A piece from a folk's shop",
-              "best_when": "The hero should look like the friends' picture; three pegs a step.",
-              "cost": "1,000 stars, a third of a server plan's price."
+              "choice": "Copies for the great row",
+              "best_when": "Friends come on Saturday and the giant has never laughed longer than nine seconds.",
+              "cost": "40 stars and 2 units of material a piece."
             }
           ]
         }
       ],
       "evolves": {
-        "early": "Two workplaces and one house; the evening question has two answers.",
-        "mid": "Chains, corners, favourite snacks as memories; three to five things that all want to be big.",
-        "late": "56 lights for 12 workers, baths, stages and guests; the ranch lies where its eggs are needed."
+        "early": "Two workplaces, a cottage one can go into, four bricks, one tiny night: 8 to 12 lights, so one thing at a time is grand.",
+        "mid": "Rooms sewn together, a row of thirty links, stones for the next step, the ranch lies where the egg wants to be; nights with fog and tail wind.",
+        "late": "56 lights for twelve workers, mansions of kitten rooms, a street of nine shops, nights with three rules at once and friends with lanterns; three sets of sizes to switch between."
       },
-      "mastery": "Reads tomorrow's needs in the evening: blocks, treats or guests; has a layout for each; its corners bring exactly the visitors whose pages are missing.",
-      "fail_states": "A full store stops and waits, nothing spoils. A bad layout costs nothing: every piece can be put away at no loss.",
+      "mastery": "Reads tomorrow in the evening and has three moods ready; lays rows in which twelve odd things follow each other; at night pulls light out of a thing before it has finished laughing.",
+      "fail_states": "Nothing spoils and nothing is lost: a finished work waits, a lost night leaves a doll's house for a minute and then everything pops back. A bad layout costs nothing.",
       "exploits": [
         {
           "abuse": "Set the clock of the device forward.",
-          "counter": "Only the server's time counts, up to the store's hours."
+          "counter": "Only the server's time counts; a place makes one work and then waits."
         },
         {
-          "abuse": "Copy a neighbour's rare piece.",
-          "counter": "A piece is in the bag or in a place, never both, and only the server moves it."
+          "abuse": "Ring the easiest night over and over.",
+          "counter": "190 stars for four minutes, half from the fourth of the day: less than walking."
+        },
+        {
+          "abuse": "Fill an old home with light and let the yard win.",
+          "counter": "Twelve lights are awake at night, whatever the home owns."
+        },
+        {
+          "abuse": "Copy one cottage three hundred times.",
+          "counter": "Visitors, chains and the giant count different kinds only."
         }
       ]
     },
@@ -918,9 +958,9 @@
         "nests",
         "roam"
       ],
-      "period": "one day: store, visitors, eggs, walk",
+      "period": "one day: works in the morning, visitors, the egg, who is big tonight",
       "feedback": "positive",
-      "brake": "The home's lights grow by families, not by friends: 56 at most for 12 workplaces, baths and beds; the store stops after 2 to 12 hours."
+      "brake": "The home's lights grow by families, not by friends: 56 at most for 12 workers, 300 things, a giant and a yard; one place makes one work and waits, a great work holds its lights until it is used."
     },
     {
       "id": "deeper",
@@ -969,7 +1009,7 @@
     {
       "a": "big",
       "b": "home",
-      "effect": "The home has its own purse: a guest who pours one of his own lights into your sleeping monster leaves it one size bigger for the night, and it works at that size until morning."
+      "effect": "The home has its own handful, and hands meet: for ninety seconds a thing at home may drink from yours or a friend's, so a roof is raised by three people, and the fourth brick becomes a hill with what you borrowed on the ride home."
     },
     {
       "a": "big",
@@ -999,7 +1039,7 @@
     {
       "a": "roam",
       "b": "home",
-      "effect": "Every prop out there is a building piece, and the ranch can lie down in the land: its beds then get that land's weather and its fetchers bring that land's units."
+      "effect": "Every prop out there is a building piece, a hat, a room or a link in a row; works carry you out again (a leaf to glide with, a pinwheel that finds secret ways), and when the ranch lies in Moon a cup thrown over the fence flies three times as far."
     },
     {
       "a": "roam",
@@ -1024,7 +1064,7 @@
     {
       "a": "ring",
       "b": "home",
-      "effect": "A stage at home is a ring: visitors watch, and the friend who won at the stage goes on teaching there, so kittens at home get the picture 'first fight' without the player."
+      "effect": "Suction Night is the ring with forty foes and your own furniture: whoever knows out there that a kitten beats a house knows here which thing to leave small."
     },
     {
       "a": "ring",
@@ -1044,7 +1084,7 @@
     {
       "a": "friends",
       "b": "home",
-      "effect": "Each family that moves in brings one light, so a player wins a shy beetle not for the ring but because the bath can then be a hill; and a corner that a family likes calls its relatives."
+      "effect": "Each family that moves in brings one light, so one wins a shy beetle because then the baker can be a house; who bakes shows in the work, for each of the 36 families leaves its own mark on it."
     },
     {
       "a": "friends",
@@ -1064,17 +1104,17 @@
     {
       "a": "home",
       "b": "dreams",
-      "effect": "A bed stands somewhere: what is beside it slips into the dream (a bath makes the floor wet), and what comes out of dreams is what visitors come from far away to see."
+      "effect": "What stands beside the bed slips into the dream (a bath makes the floor wet, a cake as large as a house is a room in it), and from the ninth floor on a machine beaten at home waits as a friend."
     },
     {
       "a": "home",
       "b": "hills",
-      "effect": "The ranch lies on a Hill that is awake: when a gong sounds within its land it stands up and carries the beds, the neighbours and you there; and plans of the week are carried on its back."
+      "effect": "Whoever lives on a Hill knows what they like: the giant under the home purrs when scratched as Hills do, and stands up by itself when a gong sounds in its land; giants on their feet hum in time."
     },
     {
       "a": "home",
       "b": "nests",
-      "effect": "Beds for eggs need the same lights and units as everything else: a hill in the nursery hatches for all beds in one hour instead of two, but the press stands still tonight."
+      "effect": "The land where the ranch lies tonight gives the egg its material for nothing, and at home the biggest sleeper hatches one egg a night: the giant's bed and the worker's size are chosen for the egg."
     },
     {
       "a": "dreams",
