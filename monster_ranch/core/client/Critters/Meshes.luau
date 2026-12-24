@@ -6,6 +6,7 @@
 		meshes:Forget(critter)         she is gone: nothing here holds her any more
 		meshes:Drop(key)               lets go of one (Stuffs/Bath, whose slices nobody needs a second time)
 		meshes:Has(form, light, dress?) -> boolean
+		meshes:Kept(template)          the kept pictures of a body, to lay a coat over (Skins); nil for the old ones
 		meshes:Clone(template, k)      -> MeshPart, { Bone }   k = studs for one body height
 		meshes:Tidy(critters, limits)  lets go of workshop bodies that none of these wears and nobody asked for lately; at once
 		                               when all together weigh more than limits.mb
@@ -13,7 +14,7 @@
 		meshes:Destroy()
 
 	For a body from the workshop the template is what Shapes gives, and Puppet puts it on.
-	dress = Stuffs.dress(stuff, coat): the same body made of another stuff (Stuffs), a template of its own. She wears it instead of
+	dress = Stuffs.dress(line, stuff): the same body made of another stuff (Stuffs), a template of its own. She wears it instead of
 	the plain one, so nobody is in memory twice. critter = who waits for it: the largest on the screen is served first, and what
 	nobody waits for any more is not made at all.
 
@@ -179,6 +180,9 @@ function Meshes:_next()
 				ok, part = false, Meshes.NOBODY
 			end
 			if ok then
+				if typeof(part) == "table" then -- in slices it looks as it does in one piece
+					part.key = Meshes.key(job.form, job.light, job.dress)
+				end
 				self.ready[job.key] = part
 				for _, one in waiting or {} do
 					one.fn(part)
@@ -301,6 +305,11 @@ function Meshes:Clone(template: MeshPart, form: string, k: number): (MeshPart, {
 		bones[i] = bone
 	end
 	return part, bones
+end
+
+function Meshes:Kept(template: any): { any }?
+	local whole = self.ready[template.key]
+	return template.kept or whole and whole.kept
 end
 
 -- frames: a body of film has more than one picture.

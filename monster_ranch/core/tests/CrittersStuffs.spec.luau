@@ -64,9 +64,11 @@ return function(t)
 			expect(pet.worn.stuff).toBe("moon")
 			expect(pet.mesh ~= old).toBe(true)
 			local slow = pet.pace
+			local moon, plain = pet.mesh, pet.mesh.TextureContent
 			pet:Coat("golden")
 			steps(c, 2)
-			expect(pet.worn.key).toBe("moon/golden")
+			expect(pet.mesh == moon).toBe(true) -- the same body in other colours
+			expect(pet.looks.painted and pet.mesh.TextureContent ~= plain).toBe(true)
 			pet:Coat(nil):Stuff(nil)
 			steps(c, 2)
 			expect(pet.worn == nil and pet.manner == nil).toBe(true)

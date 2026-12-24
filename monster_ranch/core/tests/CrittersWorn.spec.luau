@@ -113,7 +113,7 @@ return function(t)
 		it("paints a coat over the body's own picture, and never the eyes", function()
 			local c, Critters, g = client()
 			local Skins = c:require(c.core.Critters.Skins)
-			local ramp = Skins.ramp({
+			local ramp = c:require(c.core.Critters.Kept).ramp({
 				strength = 1,
 				stops = {
 					{ 0, g.Color3.new(0, 0, 0) },

@@ -258,7 +258,7 @@ function Wear:Level(level: string)
 	end
 	self.height = critter.height
 	self.coat = critter.coat
-	local companion = self.coat and Wear.COATS[self.coat.look]
+	local companion = self.coat and critter.glow > 1 and Wear.COATS[self.coat.look]
 	if companion then
 		local folder = Instance.new("Folder")
 		folder.Name = "companion"

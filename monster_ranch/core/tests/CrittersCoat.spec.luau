@@ -1,0 +1,156 @@
+-- A coat is a picture laid over a body, one for each shape: a weather dresses thirty wild ones in one frame and undresses them again.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Help = require("./CrittersHelp")(t)
+	local client, steps, problems = Help.client, Help.steps, Help.problems
+
+	local SHAPES = {
+		{ "staticat", 1 },
+		{ "staticat", 2, "jelly" },
+		{ "staticat", 2, "plush" },
+		{ "aurowl", 1 },
+		{ "aurowl", 1, "plush" },
+	}
+
+	-- Thirty of five shapes, all in sight.
+	local function herd(quality: number)
+		local c, Critters, g = client({ Quality = quality, Motion = true, Effects = true })
+		c:require(c.core.Cover).Share = function()
+			return 0.05
+		end
+		local pets = {}
+		for i = 1, 30 do
+			local shape = SHAPES[(i - 1) % #SHAPES + 1]
+			pets[i] = Critters.New({
+				line = shape[1],
+				form = shape[2],
+				stuff = shape[3],
+				size = 4,
+				own = false,
+				still = true,
+				detail = "light",
+			})
+			pets[i]:Place(g.CFrame.new((i - 1) % 6 * 4 - 10, 0, -(i // 6) * 4))
+		end
+		steps(c, 6, 30)
+		return c, Critters, pets
+	end
+	local function pictures(pets)
+		local out = {}
+		for i, pet in pets do
+			out[i] = pet.mesh.TextureContent
+		end
+		return out
+	end
+
+	describe("Critters: the look of a weather", function()
+		it("is painted ahead, once for each shape, and changes thirty in one frame", function()
+			local c, Critters, pets = herd(3)
+			for _, pet in pets do
+				expect(pet.mesh ~= nil).toBe(true)
+			end
+			local plain = pictures(pets)
+			expect(Critters.Stats().painted).toBe(0)
+			Critters.Ahead("golden", 5)
+			steps(c, 2, 30)
+			expect(Critters.Stats().painted).toBe(#SHAPES)
+			expect(Critters.Stats().coats).toBeLessThan(0.36 * #SHAPES) -- MB
+			for i, now in pictures(pets) do
+				expect(now == plain[i]).toBe(true)
+			end
+			for _, pet in pets do
+				pet:Coat("golden", true)
+			end
+			local gold = pictures(pets)
+			for i, pet in pets do
+				expect(pet.looks.painted).toBe(true)
+				expect(gold[i] ~= plain[i]).toBe(true)
+				expect(gold[i] == gold[(i - 1) % #SHAPES + 1]).toBe(true)
+			end
+			steps(c, 1, 30)
+			expect(Critters.Stats().painted).toBe(#SHAPES)
+			for _, pet in pets do
+				pet:Coat(nil, true)
+			end
+			for i, now in pictures(pets) do
+				expect(now == plain[i]).toBe(true)
+			end
+			steps(c, 42, 4)
+			expect(Critters.Stats().painted).toBe(0)
+			expect(problems(c)).toBe("")
+		end)
+
+		it("gives lamp and sparks to the nearest only, and leaves nothing behind", function()
+			local c, _, pets = herd(1)
+			local bare = {}
+			for i, pet in pets do
+				bare[i] = #pet.model:GetDescendants()
+			end
+			for _, pet in pets do
+				pet:Coat("golden")
+			end
+			steps(c, 1, 30)
+			local all, thin, lamps, emitters = 0, 0, 0, 0
+			for _, pet in pets do
+				all += if pet.glow == 2 then 1 else 0
+				thin += if pet.glow == 1 then 1 else 0
+				for _, one in pet.model:GetDescendants() do
+					lamps += if one:IsA("PointLight") then 1 else 0
+					emitters += if one:IsA("ParticleEmitter") then 1 else 0
+				end
+			end
+			expect(all).toBe(3)
+			expect(thin).toBe(5)
+			expect(lamps).toBe(3)
+			expect(emitters <= 8).toBe(true)
+			for _, pet in pets do
+				pet:Coat(nil)
+			end
+			steps(c, 0.5, 30)
+			for i, pet in pets do
+				expect(#pet.model:GetDescendants()).toBe(bare[i])
+			end
+			expect(problems(c)).toBe("")
+		end)
+
+		it("keeps a small copy of a picture true, and never colours the face", function()
+			local c, _, g = client()
+			local Kept = c:require(c.core.Critters.Kept)
+			local side = 64
+			local pixels = buffer.create(side * side * 4)
+			for y = 0, side - 1 do
+				for x = 0, side - 1 do
+					local r, gr, b = 40 + x // 4 * 8, 60 + y // 4 * 8, 90
+					buffer.writeu32(pixels, (y * side + x) * 4, r + gr * 256 + b * 65536 + 0xFF000000)
+				end
+			end
+			local function rest() end
+			local kept = Kept.new(pixels, side, { { x = 32, y = 0, side = 32 } }, 32, rest)
+			expect(kept.side).toBe(32)
+			local function worst(out, fromX: number, toX: number): number
+				local far = 0
+				for y = 0, 15 do
+					for x = fromX, toX do
+						for part = 0, 2 do
+							local now = buffer.readu8(out, (y * 32 + x) * 4 + part)
+							local was = buffer.readu8(pixels, (y * 2 * side + x * 2) * 4 + part)
+							far = math.max(far, math.abs(now - was))
+						end
+					end
+				end
+				return far
+			end
+			expect(worst(Kept.paint(kept, nil, rest), 0, 31)).toBeLessThan(5)
+			local red = Kept.ramp({
+				strength = 1,
+				stops = { { 0, g.Color3.new(0, 0, 0) }, { 1, g.Color3.new(1, 0, 0) } },
+			})
+			local out = Kept.paint(kept, red, rest)
+			expect(worst(out, 16, 31)).toBeLessThan(5) -- the face
+			expect(buffer.readu8(out, 5)).toBe(0) -- no green is left on the skin
+			local one = Kept.toned(red, g.Color3.new(1, 1, 1))
+			expect(one.R).toBeNear(1, 0.01)
+			expect(one.G).toBeNear(0, 0.01)
+		end)
+	end)
+end

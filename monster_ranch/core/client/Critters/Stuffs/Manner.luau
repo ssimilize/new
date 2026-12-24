@@ -64,7 +64,6 @@ function Manner.new(critter: any, stuff: string)
 		critter = critter,
 		row = row,
 		stuff = stuff,
-		template = nil, -- her body when it was made here; Critter says so
 		pace = row.pace or 1,
 		every = row.beat and 1 / row.beat,
 		sway = ZERO,
@@ -72,7 +71,6 @@ function Manner.new(critter: any, stuff: string)
 		lift = 0,
 		side = 1,
 		t = critter.id * 1.7 % 10,
-		frame = 1,
 		hold = 0,
 	}, Manner)
 end
@@ -154,7 +152,6 @@ end
 
 -- Another picture of the same film with every drawing; the strip does not run quite straight.
 function Manner:_film()
-	local frames = self.template and self.template.frames
 	local beat = floor(self.t * 12)
 	if beat == self.beat then
 		return
@@ -164,14 +161,10 @@ function Manner:_film()
 	if noise(beat * 0.37, 9.2, 1) > 0.42 then
 		self.lift += 0.035 -- here somebody glued it
 	end
-	if frames and #frames > 1 and self.critter.level == "full" then
-		local frame = beat % #frames + 1
-		if frame ~= self.frame then
-			self.frame = frame
-			for _, one in self.critter.puppet.parts do
-				if one.name ~= "volt" then
-					one.part.TextureContent = frames[frame]
-				end
+	if self.critter.level == "full" and self.critter.puppet then
+		for _, one in self.critter.puppet.parts do
+			if one.pictured and #one.frames > 1 then
+				one.part.TextureContent = one.frames[beat % #one.frames + 1]
 			end
 		end
 	end

@@ -49,7 +49,7 @@ return function(s)
 		end
 	end
 	for i, pet in pets do
-		local template = pet.manner and pet.manner.template
+		local template = pet.puppet and pet.puppet.parts[1].from
 		print(
 			names[i],
 			template and template.triangles,

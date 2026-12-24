@@ -7,9 +7,9 @@
 		Shapes.rig(line, stage) -> table?       what Rigs.luau says about a form
 		Shapes.make(line, stage, far, rest, slices?) -> template      yields; rest() lets a frame pass when this one had its share;
 		                                        slices: the body cut from the feet up, each piece with its `band` (Stuffs/Bands)
-		    template = { parts = { piece }, picture, side, triangles, Destroy() }
-		    piece    = { name, part, mid, size, rigid, clear, bones = { number of a rig bone } }   1 = body height
-		Shapes.pixels(line, stage, far, rest) -> buffer, side, coat     only the picture, to paint a coat on
+		    template = { parts = { piece }, frames = { picture }, picture, side, triangles, kept = { Kept }?, Destroy() }
+		             kept: each picture once more for the looks (Skins); not when the body is in slices
+		    piece    = { name, part, mid, size, rigid, clear, pictured, bones = { number of a rig bone } }   1 = body height
 		Shapes.paint(pixels, side) -> content   a baked picture
 		Shapes.raw(line, stage, far) -> data    the packed parts of a copy as Unpack.parts wants them; yields (Stuffs)
 		Shapes.fetch(line, stage, far)          sends for them, so that they lie here when somebody makes her
@@ -28,6 +28,7 @@
 local AssetService = game:GetService("AssetService") :: any
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Kept = require(script.Parent.Kept)
 local Lines = require(script.Parent.Kit.Lines)
 local Bands = require(script.Parent.Stuffs.Bands)
 local Unpack = require(script.Parent.Unpack)
@@ -42,6 +43,7 @@ Shapes.Fetched = 0 -- bytes that came from the server
 local CHUNK = 900 -- corners or triangles handed over at a time: about a millisecond
 local MOST = 1024 -- pixels, the largest picture there is
 local GLOWS = { volt = true }
+Shapes.BARE = { face = true, cloud = true } -- parts whose picture no look touches
 
 -- The light a pet has of its own, by her look. The workshop, where she was painted, gives her that: cloth and hair let light
 -- through, jelly is bright inside, an old film is its own lamp. Here she has one plain picture in the shade of the day, so it
@@ -424,7 +426,7 @@ local function open(
 	end
 	local at, side = lay(parts)
 	local pixels = buffer.create(side * side * 4)
-	local coat = {}
+	local bare = {}
 	for _, one in parts do
 		local place = at[one.name]
 		if place then
@@ -433,8 +435,8 @@ local function open(
 				buffer.copy(pixels, ((place.y + y) * side + place.x) * 4, one.pixels, y * row, row)
 			end
 			one.pixels = nil
-			if one.name ~= "face" and one.name ~= "cloud" then
-				table.insert(coat, { x = place.x, y = place.y, side = place.width })
+			if Shapes.BARE[one.name] then
+				table.insert(bare, { x = place.x, y = place.y, side = place.width })
 			end
 			place.x, place.y, place.share = place.x / side, place.y / side, place.width / side
 			rest()
@@ -443,12 +445,7 @@ local function open(
 			one.tint = middle(one.pixels)
 		end
 	end
-	return parts, at, pixels, side, coat
-end
-
-function Shapes.pixels(line: string, stage: string, far: boolean, rest: () -> ()): (buffer, number, { any })
-	local _, _, pixels, side, coat = open(line, stage, far, rest)
-	return pixels, side, coat
+	return parts, at, pixels, side, bare
 end
 
 -- What stays in one piece when a body is cut.
@@ -459,7 +456,7 @@ end
 function Shapes.make(line: string, stage: string, far: boolean, rest: () -> (), slices: number?): any
 	local rig = Shapes.rig(line, stage)
 	assert(rig, "Critters: there is no packed body " .. line .. "/" .. stage)
-	local parts, at, pixels, side = open(line, stage, far, rest)
+	local parts, at, pixels, side, bare = open(line, stage, far, rest)
 	local template: any = { parts = {}, side = side, triangles = 0, live = {} }
 	local groups: { { any } } = { {} }
 	for _, one in parts do
@@ -482,7 +479,12 @@ function Shapes.make(line: string, stage: string, far: boolean, rest: () -> (), 
 	end
 	local fine, problem = pcall(function()
 		template.picture = paint(pixels, side)
+		template.frames = { template.picture }
 		rest()
+		if not slices then
+			local most = if far then Kept.Most.far else Kept.Most.near
+			template.kept = { Kept.new(pixels, side, bare, most, rest) }
+		end
 		template.high = rig.bodyHigh and rig.bodyHigh[2] or 1
 		local function add(group: { any }, name: string, band: number?)
 			if #group > 0 then
@@ -497,7 +499,7 @@ function Shapes.make(line: string, stage: string, far: boolean, rest: () -> (), 
 					one.part.Color, one.part.Transparency = group[1].tint, one.clear
 					one.part.CastShadow = false
 				else
-					one.part.TextureContent = template.picture
+					one.part.TextureContent, one.pictured = template.picture, true
 				end
 			end
 		end

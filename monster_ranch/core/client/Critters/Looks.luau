@@ -7,6 +7,7 @@
 	  kit:Emit(props, box)      an emitter in the body's volume (box: how much of it)
 	  kit:Beam(props)           a ribbon with two ends to move
 	  kit.step(dt, t)           set by the recipe: called with every pose
+	critter.glow says how much of it she gets: 2 all, 1 the first emitter and that thin, 0 only her colours (World:_shine).
 	All sizes are in body heights; kit.h is the height when it was made, kit:Seq(...) scales a size over life.
 ]]
 
@@ -550,7 +551,11 @@ function Kit:Skin(u: number, w: number, r: number): Vector3
 	)
 end
 
+-- small: one thin glitter and nothing else, for those who are not among the nearest.
 function Kit:Emit(props, box: number)
+	if self.small and #self.emitters > 0 then
+		return
+	end
 	local part = self.volume
 	if not part or box ~= 1 then
 		part = Instance.new("Part")
@@ -578,10 +583,12 @@ function Kit:Emit(props, box: number)
 	emitter.Rate = emitter.Rate * self.thin
 	emitter.Parent = part
 	table.insert(self.emitters, emitter)
-	return emitter
 end
 
-function Kit:Beam(props)
+function Kit:Beam(props): any
+	if self.small then
+		return {} -- nothing moves it then
+	end
 	if not self.origin then -- where she stands: the ends of all ribbons are measured from here
 		local origin = Instance.new("Part")
 		origin.Name = "Origin"
@@ -616,6 +623,9 @@ function Kit:Shards(
 	form: Vector3?,
 	tones: { Color3 }?
 )
+	if self.small then
+		return
+	end
 	local parts = {}
 	for i = 1, count do
 		local part = Instance.new("Part")
@@ -635,7 +645,7 @@ end
 -- ─── On a critter ────────────────────────────────────────────────────────────────────
 
 function Looks.new(critter)
-	return setmetatable({ critter = critter, coat = nil, kits = {}, level = "full" }, Looks)
+	return setmetatable({ critter = critter, coat = nil, kits = {}, backs = {}, level = "full" }, Looks)
 end
 
 function Looks:Coat(coat)
@@ -673,54 +683,84 @@ local function megaSkin(colour: Color3, glow: Color3)
 	}
 end
 
--- Dresses the mesh; called whenever there is a new one.
--- What a coat does to the colours of a body (Skins.ramp), for Stuffs.
+-- What a coat does to the colours of a body (Kept.ramp).
 function Looks.skin(coat: any): any
 	local recipe = RECIPES[coat.look]
 	return recipe and recipe.skin(coat.colour, coat.glow)
 end
 
+function Looks:_back()
+	for _, back in self.backs do
+		back()
+	end
+	table.clear(self.backs)
+end
+
+-- Dresses the mesh; called whenever there is a new one or the coat has changed. The colours she has stay until the new ones are
+-- painted; painted ahead (Critters.Ahead) they are there at once.
 function Looks:Paint()
 	local critter = self.critter
 	local mesh = critter.mesh
 	if not mesh then
 		return
 	end
-	if self.giveBack then
-		self.giveBack()
-		self.giveBack = nil
-	end
-	local rig = critter.rig
-	self.painted = false
-	local puppet = critter.puppet
-	if not puppet then
-		mesh.TextureID = "rbxassetid://" .. rig.body.texture
-	end
-	if critter.worn then -- made of a stuff: its picture has the colours of the coat already (Stuffs)
-		mesh.Transparency = if critter.hidden then 1 else 0
-		self.clear, self.look = 0, nil
-		return
-	end
+	local puppet, rig = critter.puppet, critter.rig
 	local coat = self.coat
 	local recipe = coat and RECIPES[coat.look]
-	mesh.Reflectance = recipe and recipe.reflect or 0
-	mesh.Material = recipe and recipe.material or Enum.Material.SmoothPlastic
-	mesh.Transparency = if critter.hidden then 1 else recipe and recipe.clear or 0
-	self.clear = recipe and recipe.clear or 0
-	local name, look
-	if recipe then
-		name, look = coat.id, recipe.skin(coat.colour, coat.glow)
-	elseif critter.form == 4 and not puppet then -- the workshop's megas have a body of their own
-		name, look = "mega", megaSkin(critter.row.colour, critter.row.glow)
-	end
-	self.look = look
-	if look then
-		self.giveBack = critter.world.skins:Get(rig.form, name, look, function(content)
-			if critter.mesh == mesh then
-				self.painted = true
-				(mesh :: any).TextureContent = content
+	local look = recipe and Looks.skin(coat)
+	local had = self.backs
+	self.backs, self.painted, self.look = {}, false, look
+	if puppet then
+		if not critter.worn then -- a stuff keeps its own shine
+			mesh.Reflectance = recipe and recipe.reflect or 0
+		end
+		self.clear = if critter.worn then 0 else recipe and recipe.clear or 0
+		mesh.Transparency = if critter.hidden then 1 else self.clear
+		local done = {}
+		for _, one in puppet.parts do
+			local from = one.from
+			if done[from] then
+				continue
 			end
-		end, puppet ~= nil and critter.light == true)
+			done[from] = true
+			if not look then
+				puppet:Paint(from)
+				continue
+			end
+			local kept = critter.world.meshes:Kept(from)
+			if kept then
+				local function put(frames, ramp)
+					if critter.mesh == mesh and self.coat == coat then
+						self.painted = true
+						puppet:Paint(from, frames, ramp)
+					end
+				end
+				table.insert(self.backs, critter.world.skins:Over(from.key, kept, coat.id, look, put))
+			end
+		end
+	else
+		mesh.TextureID = "rbxassetid://" .. rig.body.texture
+		mesh.Reflectance = recipe and recipe.reflect or 0
+		mesh.Material = recipe and recipe.material or Enum.Material.SmoothPlastic
+		self.clear = recipe and recipe.clear or 0
+		mesh.Transparency = if critter.hidden then 1 else self.clear
+		local name = coat and coat.id
+		if not look and critter.form == 4 then -- the workshop's megas have a body of their own
+			name, look = "mega", megaSkin(critter.row.colour, critter.row.glow)
+			self.look = look
+		end
+		if look then
+			local function put(content)
+				if critter.mesh == mesh and self.look == look then
+					self.painted = true
+					(mesh :: any).TextureContent = content
+				end
+			end
+			table.insert(self.backs, critter.world.skins:Get(rig.form, name, look, put))
+		end
+	end
+	for _, back in had do -- only now: what stays the same is not let go of and asked for again
+		back()
 	end
 end
 
@@ -750,15 +790,19 @@ function Looks:_build(recipe, colour: Color3, glow: Color3)
 		colour = colour,
 		glow = glow,
 		rng = critter.world.rng,
-		thin = critter.world:Thin(),
+		small = critter.glow < 2,
+		thin = critter.world:Thin() * (if critter.glow < 2 then 0.4 else 1),
 		volumes = {},
 		emitters = {},
 		shards = {},
 		force = Vector3.zero,
 	}, Kit)
 	recipe.build(kit)
+	if kit.small then
+		kit.step = nil
+	end
 	self.kits[#self.kits + 1] = kit
-	if recipe.light then
+	if recipe.light and not kit.small then
 		local light = Instance.new("PointLight")
 		light.Color = glow
 		light.Brightness = recipe.light
@@ -779,7 +823,7 @@ function Looks:Level(level: string)
 	end
 	self.height = critter.height
 	local coat = self.coat
-	if coat then
+	if coat and critter.glow > 0 then
 		self:_build(RECIPES[coat.look], coat.colour, coat.glow)
 	end
 end
@@ -835,10 +879,7 @@ end
 
 function Looks:Destroy()
 	self:_clear()
-	if self.giveBack then
-		self.giveBack()
-		self.giveBack = nil
-	end
+	self:_back()
 end
 
 return Looks

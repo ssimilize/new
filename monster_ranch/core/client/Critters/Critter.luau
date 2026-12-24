@@ -164,6 +164,8 @@ function Critter.new(world, options)
 	self.dress = self:Clothe(self.form)
 	self.rank = options.rank or 0
 	self.outfit = options.outfit or {}
+	-- Lamp, sparks and the small companion of a coat: for the nearest ones only (World:_shine).
+	self.glow = if self.coat and (self.portrait or self.own or options.detail == "full") then 2 else 0
 	self.looks:Coat(self.coat)
 	self.wear:Dress()
 	self.model.Parent = options.parent or world.folder
@@ -218,9 +220,7 @@ end
 -- What Meshes makes her body of in this form (Stuffs): nil = as she was built. The old bodies know no stuff yet.
 function Critter:Clothe(form: number, stuff: string?): any
 	stuff = stuff or self.stuff
-	return if stuff and Rig.get(Rig.formOf(self.line, form)).kit
-		then Stuffs.dress(self.line, stuff, self.coat)
-		else nil
+	return if stuff and Rig.get(Rig.formOf(self.line, form)).kit then Stuffs.dress(self.line, stuff) else nil
 end
 
 -- Whether she still waits for this body: Meshes makes none that nobody wants any more.
@@ -336,7 +336,7 @@ function Critter:_fetch()
 		end
 		self.light = copy
 		self.worn = dress
-		self:_behave(dress and template)
+		self:_behave()
 		local b, puppet = self.body, self.puppet
 		local mesh, bones
 		if puppet then
@@ -981,13 +981,27 @@ function Critter:Dress(outfit)
 	return self
 end
 
-function Critter:Coat(id: string?)
-	self.coat = id and Coats.ById[id]
-	self.looks:Coat(self.coat)
+-- show: in front of everybody, as when a weather passes over her.
+function Critter:Coat(id: string?, show: boolean?)
+	local coat = id and Coats.ById[id]
+	if coat == self.coat then
+		return self
+	end
+	self.coat = coat
+	if not coat then
+		self.glow = 0
+	elseif self.own or self.portrait then
+		self.glow = 2
+	end
+	self.looks:Coat(coat)
 	self.looks:Level(self.level)
-	self:_redress()
+	self.wear:Level(self.level)
 	self.looks:Paint()
 	self.now = true
+	if show and self.mesh and self.level ~= "off" then
+		self:Squash(-0.22)
+		self.world:Cue("coat", self, 0.5)
+	end
 	return self
 end
 
@@ -1021,21 +1035,18 @@ function Critter:_redress()
 			self:_fetch()
 		end
 	elseif self.mesh and self.worn == dress then
-		self:_behave(self.manner and self.manner.template)
+		self:_behave()
 	end
 end
 
--- She moves like what she is made of from the moment she wears it. template: a body made here, whose pictures may change.
-function Critter:_behave(template: any)
+-- She moves like what she is made of from the moment she wears it.
+function Critter:_behave()
 	local stuff = if self.puppet then self.stuff else nil
 	local manner = self.manner
 	if (manner and manner.stuff) ~= stuff then
 		manner = stuff and Stuffs.Manner.new(self, stuff)
 		self.manner = manner
 		self:_scale()
-	end
-	if manner then
-		manner.template, manner.frame = template, 1
 	end
 end
 

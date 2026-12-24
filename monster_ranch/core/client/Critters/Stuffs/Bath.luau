@@ -76,23 +76,12 @@ end
 function Bath:_begin()
 	local critter = self.critter
 	self.running = true
-	local painted = critter.mesh
-		and not critter.worn
-		and critter.looks.painted
-		and (critter.mesh :: any).TextureContent
 	critter:_drop()
 	critter.worn = SLICED
 	critter.light = false
 	critter.mesh = critter.puppet:Wear(self.old, self.new)
 	critter.fresh = true
 	self.mesh = critter.mesh
-	if painted then -- the coat of a body as she was built
-		for _, one in critter.puppet.parts do
-			if one.name == "skin" and not one.next then
-				one.part.TextureContent = painted
-			end
-		end
-	end
 	critter.looks:Paint()
 	self.level = 0
 	critter.puppet:Cut(0)

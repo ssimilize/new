@@ -7,8 +7,8 @@
 
 		Recipes.List                                      the nine names, in the order of the book
 		Recipes.Of[name]                                  the recipe, one row (below)
-		Recipes.make(line, stage, name, far, rest, tone?, slices?) -> template     what Shapes.make gives, so Puppet:Wear takes it; yields
-		    also: frames = { picture }  (film)   triangles, bytes, seconds, parts[i].look = { Material, Reflectance ... }
+		Recipes.make(line, stage, name, far, rest, slices?) -> template     what Shapes.make gives, so Puppet:Wear takes it; yields
+		    also: frames = { picture }  (film has three)   triangles, bytes, seconds, parts[i].look = { Material, Reflectance ... }
 
 	A RECIPE (all lengths in body heights, colours Vector3 0..1; `k` is described at `context`):
 	  colours   { most, apart }   snaps the coat to so many colours; nil = it keeps its soft changes
@@ -28,6 +28,7 @@ local Here = script.Parent.Parent
 
 local Bands = require(script.Parent.Bands)
 local Form = require(script.Parent.Form)
+local Kept = require(Here.Kept)
 local Shapes = require(Here.Shapes)
 local Unpack = require(Here.Unpack)
 local Tiles = require(ReplicatedStorage.Packages.Craft.Tiles)
@@ -1280,7 +1281,6 @@ function Recipes.make(
 	name: string,
 	far: boolean,
 	rest: (() -> ())?,
-	tone: ((Vector3) -> Vector3)?,
 	slices: number?
 ): any
 	local pause: () -> () = rest or nothing
@@ -1372,11 +1372,11 @@ function Recipes.make(
 		end
 	end
 
-	-- The coat in the colours of the stuff.
+	-- Her own colours in this stuff.
 	for _, all in { body.skins, inner.skins } do
 		for _, skin in all do
 			for i = 1, skin.count do
-				skin.colours[i] = recipe.tint(if tone then tone(skin.colours[i]) else skin.colours[i])
+				skin.colours[i] = recipe.tint(skin.colours[i])
 			end
 			pause()
 		end
@@ -1538,6 +1538,17 @@ function Recipes.make(
 		end
 		template.frames[frame] = Shapes.paint(pixels, side)
 		pause()
+		if not slices then
+			local bare = {}
+			for _, one in pictures do
+				if Shapes.BARE[one.name] then
+					table.insert(bare, { x = at[one].px, y = at[one].py, side = one.width })
+				end
+			end
+			local most = if far then Kept.Most.far else Kept.Most.near
+			template.kept = template.kept or {}
+			template.kept[frame] = Kept.new(pixels, side, bare, most, pause)
+		end
 	end
 	template.picture, template.side = template.frames[1], side
 	for part, source in own do
@@ -1615,7 +1626,7 @@ function Recipes.make(
 						then Color3.new(result.tint.X, result.tint.Y, result.tint.Z)
 						else tint
 				elseif not (group.look.Material == Enum.Material.ForceField) then
-					result.part.TextureContent = template.picture
+					result.part.TextureContent, result.pictured = template.picture, true
 				end
 				for key, value in result.look do
 					result.part[key] = value

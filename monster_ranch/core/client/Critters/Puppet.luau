@@ -8,6 +8,7 @@
 		Puppet.new(critter) -> puppet
 		puppet:Wear(template, next?)            puts the parts on (Shapes)       puppet:Strip()   takes them off
 		puppet:Cut(level)                       two bodies in slices at once (Stuffs/Bath): `next` up to there, the other above
+		puppet:Paint(from, frames?, ramp?)      the pictures of a coat on every part of that template (Skins); without: her own
 		puppet:Look(point?)                     world space; nil = straight ahead
 		puppet:Step(dt)                         after Critter has set b.sq; moves the bones and fills b.at for the anchors
 		puppet:Put()                            hands every part to critter:_put
@@ -25,6 +26,7 @@ local Kit = script.Parent.Kit
 local Forms = require(Kit.Forms)
 
 local Player = require(Kit.Player)
+local Kept = require(script.Parent.Kept)
 local Pose = require(script.Parent.Pose)
 local Glow = require(game:GetService("ReplicatedStorage").Packages.Craft.Glow)
 local Shapes = require(script.Parent.Shapes)
@@ -623,6 +625,10 @@ function Puppet:_wear(template: any, next: boolean)
 			clear = one.clear or 0, -- glass stays glass, also after she was hidden
 			band = one.band or 1,
 			next = next,
+			from = template,
+			pictured = one.pictured,
+			frames = template.frames,
+			colour = one.part.Color,
 		}
 		if one.rigid then
 			mine.stiff = STIFF[one.name] or own(rig.kit.data, one.name) or { bone = "root" }
@@ -685,6 +691,19 @@ function Puppet:_wear(template: any, next: boolean)
 		part.Parent = critter.model
 		self.mine[part] = true
 		self.parts[#self.parts + 1] = mine
+	end
+end
+
+function Puppet:Paint(from: any, frames: { any }?, ramp: { number }?)
+	for _, one in self.parts do
+		if one.from ~= from then
+			continue
+		elseif one.pictured then
+			one.frames = frames or from.frames
+			one.part.TextureContent = one.frames[1]
+		elseif one.name ~= "volt" then -- glass, a rim of light: one colour and no picture
+			one.part.Color = if ramp then Kept.toned(ramp, one.colour) else one.colour
+		end
 	end
 end
 
