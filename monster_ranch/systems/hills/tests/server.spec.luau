@@ -170,33 +170,25 @@ return function(t)
 				end
 			end
 			local report, stats = Traffic:Report(), w.Hills:Stats()
-			local sum = 0
+			local sum, rows = 0, {}
 			for _, one in report.rows do
 				if string.find(one.name, "Hills", 1, true) then
 					sum += one.perSecond / 20
-					print(
-						string.format(
-							"hills, twenty: %-28s %6.0f bytes a second for each",
-							one.name,
-							one.perSecond / 20
-						)
-					)
+					table.insert(rows, string.format("%s %s %.0f", one.kind, one.name, one.perSecond / 20))
 				end
 			end
-			print(
-				string.format(
-					"hills, twenty: %.0f s, %.0f bytes a second for each, step %.2f ms, worst %.2f ms, %d thanked",
-					report.seconds,
-					sum,
-					stats.ms,
-					stats.most,
-					#w.over
-				)
-			)
 			expect(w.Hills:Awake()).toBe(nil)
 			expect(#w.over).toBe(20)
-			expect(sum > 0 and sum < 1500).toBe(true)
-			expect(stats.ms < 2).toBe(true) -- on this PC, without native code, five times a second
+			-- The numbers stand in the message when it is red. Milliseconds: this PC, without native code, five times a second.
+			local said = string.format(
+				"%.0f s, bytes a second for each %.0f (%s), a step %.2f ms, the worst %.2f",
+				report.seconds,
+				sum,
+				table.concat(rows, ", "),
+				stats.ms,
+				stats.most
+			)
+			expect(if sum > 0 and sum < 1500 and stats.ms < 2 then "light" else said).toBe("light")
 		end)
 
 		it("is ground to stand on, and puts one softly beside it before it gets up", function()

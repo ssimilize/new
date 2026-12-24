@@ -141,18 +141,16 @@ local function tell()
 end
 
 local function hands(now: number)
-	local see, changed = event.see, false
+	local see = event.see
 	local pulling = see.mood == "laugh" or see.mood == "feast"
 	for _, player in ctx:Players() do
 		local me = folk[player]
 		local on = pulling and me ~= nil and now - me.held < 0.8 or nil
 		local id = "u" .. player.UserId
 		if see.hands[id] ~= on then
-			see.hands[id], changed = on, true
+			see.hands[id] = on
+			ctx:DirtyGlobal("awake", "hands", id) -- only who took or let go
 		end
-	end
-	if changed then
-		ctx:DirtyGlobal("awake", "hands")
 	end
 end
 
