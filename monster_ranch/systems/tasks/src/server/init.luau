@@ -17,7 +17,9 @@
 	Hears     Powers.Cast, Big.Sized
 
 	API
-	  Tasks:Open(land) -> { { id, kind, land, x, z, till, needs } }     needs = the size that surely does it, nil = any
+	  Tasks:Open(land, player?) -> { { id, kind, land, x, z, till, needs } }     needs = the size that surely does it, nil = any;
+	              with a player: without what is still asleep for her (Sleep)
+	  Tasks:Ever(player, kind) -> boolean         has she ever finished one of this kind
 	  Tasks:Finish(player, task) -> boolean       the server saw it solved: pays, once a game day
 	  Tasks:Place(task) -> its row in Config.PLACES
 	  Tasks:Hint(player, task?) -> nil | { key?, to?, x?, z?, size?, what?, n? }     what somebody who knows the game does next, in
@@ -34,6 +36,7 @@
 	  Left(shelf, place, now, player)            she goes away in the middle of it; the shelf has freed her already
 	  Hint(shelf, place, now, player, mine)      see Tasks:Hint
 	Its shelf: Big Mount Land Friends Wild; All() -> open; Now() Fail(text) Size(player) Height(x, z) Player(user) Stuff(place) Casts(place)
+	  Still(player, kind): it sleeps for her (Sleep)
 	  Did(player): she has done something        Lost(player) -> boolean: nothing for Config.LOST seconds; before that comes Oops "yawn"
 	  Join(player, place, more?, take?)  Free(player)  Mine(player)  In(task) -> { [player] = mine }  Show(task)  ShowMine(player)
 	  Piece(place, n, look) -> key, a body that belongs to the task   DropPiece(key)
@@ -52,12 +55,13 @@ local Rules = require(ReplicatedStorage.Systems.Tasks.Rules)
 local Watch = require(ReplicatedStorage.Systems.Tasks.Watch)
 local Boo = require(script.Boo)
 local House = require(script.House)
+local Sleep = require(script.Sleep)
 local Ways = require(script.Ways)
 
 local Tasks = {
 	Name = "Tasks",
 	Dependencies = { "Big", "Mount", "Land", "Bag", "Story", "Friends" },
-	OptionalDependencies = { "Wild", "Dew" },
+	OptionalDependencies = { "Wild", "Dew", "Caps" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -75,6 +79,10 @@ local pieces: { [string]: (any?) -> any } = {} -- [key] = what the ledger wants 
 local times: { [string]: number } = {} -- [task] = how often one began here
 
 -- ─── What the kinds are given ────────────────────────────────────────────────────────
+
+function shelf.Still(player: any, kind: string): boolean
+	return Sleep.still(player, kind)
+end
 
 function shelf.Now(): number
 	return ctx:Exact()
@@ -246,10 +254,20 @@ local function needs(place: any): number?
 	return if place.kind == "hole" then 0 else said and said.size or nil
 end
 
-function Tasks:Open(land: string): { any }
+function Tasks:Ever(player: any, kind: string): boolean
+	local save = ctx:Section(player)
+	for task in if save then save.done else {} do
+		if places[task] and places[task].kind == kind then
+			return true
+		end
+	end
+	return false
+end
+
+function Tasks:Open(land: string, player: any?): { any }
 	local list = {}
 	for id, row in ctx:Global().open do
-		if row.land == land then
+		if row.land == land and not (player and Sleep.still(player, row.kind)) then
 			table.insert(list, {
 				id = id,
 				kind = row.kind,
@@ -428,7 +446,12 @@ local function step(seconds: number)
 				open(place)
 			end
 		elseif
-			kinds[place.kind].Tick and (busy[id] or #shelf.Mount:Within(state.x, state.z, Config.LOOK) > 0)
+			kinds[place.kind].Tick
+			and (
+				busy[id]
+				or #shelf.Mount:Within(state.x, state.z, Config.LOOK) > 0
+					and not Sleep.quiet(state, place)
+			)
 		then
 			kinds[place.kind].Tick(shelf, place, state.now, seconds)
 		elseif kinds[place.kind].Idle then
@@ -444,7 +467,8 @@ local function watch()
 		local at = shelf.Mount:Where(player)
 		local near, asleep = {}, {}
 		for id, state in if at then all else {} do
-			if (state.x - at.x) ^ 2 + (state.z - at.z) ^ 2 <= Watch.REACH ^ 2 then
+			local close = (state.x - at.x) ^ 2 + (state.z - at.z) ^ 2 <= Watch.REACH ^ 2
+			if close and not Sleep.still(player, state.kind) then
 				local kind = Config.KINDS[state.kind]
 				local row = { id = id, length = kind.length, mood = kind.mood, since = state.till or 0 }
 				if not state.till then
@@ -524,10 +548,16 @@ function Tasks.Init(context)
 		local state = place and ctx:Global().open[place.id]
 		if state and state.till then
 			ctx:Fail("Just a moment.") -- they still cheer, or it is already coming back
-		elseif not kind or not kind.Begin or shelf.Mine(player) or shelf.Mount:Busy(player) then
+		elseif not kind or shelf.Mine(player) or shelf.Mount:Busy(player) then
 			ctx:Fail("Not just now.")
 		elseif not shelf.Mount:Near(player, place.x, place.z, Config.NEAR + (place.wide or 0) / 2) then
 			ctx:Fail("Go a little nearer.")
+		end
+		local sleeps = Sleep.ask(player, place)
+		if sleeps then
+			return sleeps
+		elseif not kind.Begin then
+			ctx:Fail("Not just now.")
 		end
 		return kind.Begin(shelf, place, state.now, player)
 	end)
@@ -547,6 +577,7 @@ function Tasks.Init(context)
 	Boo.Init(ctx, shelf)
 	Ways.Init(ctx, shelf, places)
 	House.Init(ctx, shelf)
+	Sleep.Init(ctx, shelf)
 
 	local last = ctx:Exact()
 	ctx:Every(Config.STEP, function()

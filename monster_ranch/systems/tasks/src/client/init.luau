@@ -3,6 +3,7 @@
 
 	  Tasks:Now() -> nil | session.Tasks.now         Tasks:View(task) -> the thing that stands there, or nil
 	  Tasks:Ask(task)      what a tap on its prompt does
+	  Tasks:Asleep(kind) -> boolean                  nobody has woken this kind for me yet (Sleep)
 
 	A KIND is `new(shelf, place, state) -> view`, state = open[task]; its view has
 	  Show(state)          the server has said something new        Step(dt)       every frame, stage time
@@ -23,6 +24,7 @@ local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Boo = require(script.Boo)
 local Dress = require(script.Dress)
 local House = require(script.House)
+local Sleep = require(script.Sleep)
 local Tug = require(script.Tug)
 local Wet = require(script.Wet)
 
@@ -33,7 +35,7 @@ local BEHIND = 60 -- studs behind the eye: nobody sees it
 local Tasks = {
 	Name = "Tasks",
 	Dependencies = { "Big", "Mount", "Land", "Hud", "Friends" },
-	OptionalDependencies = { "Dew" },
+	OptionalDependencies = { "Dew", "Caps" },
 }
 
 local ctx: any
@@ -41,6 +43,7 @@ local shelf: any = {}
 local kinds: { [string]: any } = {}
 local places: { [string]: any } = {}
 local views: { [string]: any } = {}
+local naps: { [string]: any } = {} -- [task] = its sleep, as long as it sleeps for me
 local wet: { [string]: () -> () } = {} -- [task] = takes its dew away
 local offers: { [string]: any } = {} -- [task] = { icon, stop }
 local owed: { [string]: any } = {} -- [task] = { time, turn }: stage time a view has not been told yet
@@ -57,11 +60,17 @@ end
 
 function Tasks:Ask(task: string)
 	local view = views[task]
-	if view and view.Ask then
+	if naps[task] then
+		naps[task]:Ask()
+	elseif view and view.Ask then
 		view:Ask()
 	elseif view then
 		shelf.Begin(task)
 	end
+end
+
+function Tasks:Asleep(kind: string): boolean
+	return Sleep.still(shelf, kind)
 end
 
 function shelf.Now(): number
@@ -107,6 +116,15 @@ local function play(dt: number)
 		if mine and mine.task == task or not open[task] or debt.turn >= lazy(open[task], eye) then
 			local time = debt.time
 			debt.time, debt.turn = 0, 0
+			local nap = naps[task]
+			if nap then
+				local dream = nap:Step(time)
+				if dream then
+					time = dream
+				else
+					naps[task] = nil
+				end
+			end
 			view:Step(time)
 		end
 	end
@@ -116,6 +134,10 @@ local function drop(task: string)
 	if offers[task] then
 		offers[task].stop()
 		offers[task] = nil
+	end
+	if naps[task] then
+		naps[task]:Destroy()
+		naps[task] = nil
 	end
 	if wet[task] then
 		wet[task]()
@@ -137,6 +159,9 @@ local function look()
 			views[task] = kinds[place.kind].new(Dress.of(shelf, place.land), place, state)
 			owed[task] = { time = 0, turn = 0 }
 			wet[task] = Wet.hang(shelf, place, views[task], state) :: any
+			if Sleep.still(shelf, place.kind) then
+				naps[task] = Sleep.new(shelf, place, views[task], state)
+			end
 		end
 	end
 end
@@ -144,6 +169,9 @@ end
 local function prompts()
 	for task, view in views do
 		local icon = view.Prompt and view:Prompt() or nil
+		if naps[task] then
+			icon = if naps[task].off then nil else "moon"
+		end
 		local offer = offers[task]
 		if offer and offer.icon ~= icon then
 			offer.stop()
@@ -187,6 +215,13 @@ function Tasks.Init(context)
 			end
 		end
 	end)
+	ctx.Store:Watch("profile.Caps", function()
+		for task, nap in naps do
+			if not Sleep.still(shelf, places[task].kind) then
+				nap:Wake()
+			end
+		end
+	end)
 	local mine: any = false
 	ctx.Store:Watch("session.Tasks.now", function(now)
 		if now and not mine then
@@ -209,7 +244,11 @@ function Tasks.Init(context)
 			ctx.Stage.Sound:Play(if news.what == "yawn" then "yawn" else "whoosh")
 			return
 		end
-		if views[news.task] and views[news.task].Oops then
+		if news.what == "asleep" then
+			if naps[news.task] then
+				naps[news.task]:Snore()
+			end
+		elseif views[news.task] and views[news.task].Oops then
 			views[news.task]:Oops(news.what)
 		end
 	end)

@@ -1,0 +1,51 @@
+--[[
+	Sleep, server: who of the shelf is still asleep for this player (content/Firsts, system caps). Nothing is locked, it sleeps: whoever
+	cannot wait stands beside it as a house and stamps, or joins somebody who plays there already. What she does for others in a place
+	that sleeps for her counts all the same: Done wakes it.
+
+		Sleep.still(player, kind) -> boolean
+		Sleep.ask(player, place) -> nil | answer      nil: it is awake now, go on; else what Begin answers: it only snores
+		Sleep.quiet(state, place) -> boolean          everybody who stands near still lets it sleep: it does not move
+]]
+local Config = require(game:GetService("ReplicatedStorage").Systems.Tasks.Config)
+
+local Sleep = {}
+
+local ctx, shelf
+
+function Sleep.Init(context: any, theShelf: any)
+	ctx, shelf = context, theShelf
+end
+
+function Sleep.still(player: any, kind: string): boolean
+	local Caps = ctx:GetSystem("Caps")
+	return Caps ~= nil and not Caps:Awake(player, kind)
+end
+
+function Sleep.ask(player: any, place: any): any
+	if not Sleep.still(player, place.kind) then
+		return nil
+	end
+	local joins = next(shelf.In(place.id)) ~= nil
+	if joins or shelf.Size(player) >= Config.STAMP then
+		ctx:GetSystem("Caps"):Wake(player, place.kind)
+		-- Whoever has stamped sees it wake first; the next touch begins.
+		return if joins then nil else { fit = "woke" }
+	end
+	shelf.Oops(player, place.id, "asleep")
+	return { fit = "asleep" }
+end
+
+function Sleep.quiet(state: any, place: any): boolean
+	if not ctx:GetSystem("Caps") then
+		return false
+	end
+	for _, player in shelf.Mount:Within(state.x, state.z, Config.LOOK) do
+		if not Sleep.still(player, place.kind) then
+			return false
+		end
+	end
+	return true
+end
+
+return Sleep

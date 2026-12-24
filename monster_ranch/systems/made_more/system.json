@@ -1,0 +1,22 @@
+{
+	"id": "made_more",
+	"name": "Made at home, the later places",
+	"purpose": "How the works of dye tub, call tower, post and the last four places look: the second half of Made, because one system may have 60,000 triangles a world. Shapes only; who makes them and what they do is system work and home.",
+	"lane": "games",
+	"milestone": "M1",
+	"moscow": "should",
+	"depends_on": [],
+	"api": [
+		"Kit: toon/made_<work id>, and toon/made_<work id>_top for a part that turns"
+	],
+	"events": [],
+	"extension_points": [
+		"src/shared/Kit: another module with more works"
+	],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 1,
+		"instances": 0,
+		"note": "recipes only, baked when somebody asks for them"
+	}
+}

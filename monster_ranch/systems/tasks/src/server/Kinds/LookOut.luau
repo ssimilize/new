@@ -15,10 +15,10 @@ local Pick = require(ReplicatedStorage.Systems.Tasks.Kinds.LookOut)
 local LookOut = {}
 LookOut.SIZE = 3
 
-local function sights(shelf: any, place: any): { any }
+local function sights(shelf: any, place: any, player: any): { any }
 	local list = {}
 	for id, state in shelf.All() do
-		if id ~= place.id and not state.till then
+		if id ~= place.id and not state.till and not shelf.Still(player, state.kind) then
 			local icon = Config.KINDS[state.kind].icon
 			table.insert(
 				list,
@@ -62,7 +62,8 @@ function LookOut.Begin(shelf: any, place: any, _now: any, player: any): any
 		shelf.Oops(player, place.id, "low")
 		return { fit = "short" }
 	end
-	local list = Pick.pick(Rng.seed(player.UserId, math.floor(shelf.Now() / 60)), place, sights(shelf, place))
+	local list =
+		Pick.pick(Rng.seed(player.UserId, math.floor(shelf.Now() / 60)), place, sights(shelf, place, player))
 	if #list < Pick.FINDS then
 		shelf.Fail("Not just now.")
 	end

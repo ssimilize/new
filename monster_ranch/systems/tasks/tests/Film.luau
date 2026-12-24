@@ -1,6 +1,7 @@
 --[[
 	Film: a task in its real place in the real game, with a player on a real monster, for the pictures of this folder.
-		local f = Film.new(s, { task, at = { right, ahead }, turn?, size, lights?, sight? = studs of ground around, wild? = with wild ones, coat? = weather })
+		local f = Film.new(s, { task, at = { right, ahead }, turn?, size, lights?, sight? = studs of ground around, wild? = with wild ones, coat? = weather,
+		                       with? = { system } more of them on both sides })
 		f:Go(right, ahead, turn?)   f:Size(size)   f:Slide(key, size)   f:Ask()   f:Now() -> open[task].now   f:View()
 		f:Look({ right, up, ahead }, { right, up, ahead }, fov?)   from outside      f:Eyes()   as the player sees it
 		f:At(task, right, ahead, size)     on to another place of the same land
@@ -21,6 +22,10 @@ function Film.new(s: any, options: any): any
 	if options.wild then
 		table.insert(server, "wild")
 		table.insert(client, "wild")
+	end
+	for _, name in options.with or {} do
+		table.insert(server, name)
+		table.insert(client, name)
 	end
 	local c, h, p = s:Play({ systems = server, clients = client, save = Real.ready })
 	local self = setmetatable({ s = s, task = options.task }, Film) :: any
