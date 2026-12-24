@@ -1,12 +1,12 @@
 # Lane hills: running note
 
-- Written and in git (24 Dec, 19:10Z): all nine Hills of the first release (Toon: Bolster, Posy, Blot; Plush: Mizzle, The Dowager, Uncle Floe; Jelly: Burble, Aunt Pancake, Lamplight), each with its own way of running and hiding, and nine Hollows.
-- Server: gong from one clock, four phases, hands, thanks, cub, +1 Big for a friend, Hollow with egg and shy ones, `Hills.Up` for home and walk; 90 s after a Hill got up four minutes of its own weather (`Land:SetWeather`, later `Clouds:Rain`).
-- Calling: three chord stones before the nose of each friend (`client/Chord`), played with a kitten, a horse and a house. Hearts from `Story:Needed`.
-- Specs green on today's files: whole event on the screen for the three Jelly Hills. Running or waiting: Plush, Toon, places, chord, server (with the weather and twenty weighed players), hollow.
-- Seen in pictures: Posy asleep, itching, sneezing. **Not seen: the other seven new faces, every waking, the way they run, the feast, every Hollow.** Shots stand in the line: pairs (all nine), hollow, twenty, walk/deck.
-- Measured: triangles only (toon 59,979, hollow 52,594, jelly 49,339, plush 37,675 of 60,000 each). Not measured: twenty players (spec written), a client frame, anything in Studio.
-- Nothing played in Studio. `labs/play/scenes/hill.luau` and `walk.luau` wait on the bus.
-- `walk`: only its pure rules. The rest waits for the measurement of day 1 (300 pieces on one frame), as HOME.md 6 says.
-- Runs wait in one line: `python tools/line.py hills --show`. Decisions: `systems/hills/README.md`, "Decided here".
-- Missing: the picture from 1,500 studs, 18 Hills of the six later lands, the wonders (`CALENDAR.md` 2, after the first release).
+- **Hills** (24 Dec, 20:00Z): all nine of the first release wake, run, hide and feast. Films of all nine wakings seen: each reads as the same animal; Posy is the weakest (the sod hides an ear). The grey sleepers of Plush are mended, eyes open 0.6 s apart: both **not seen yet**. No Hollow and no feast seen yet.
+- Specs of hills, run 140422: 31 green, 3 red. All three mended in the code or the spec (chord: started in the gong; Mizzle: a half-saved file of land; server: the story's first film), **not run again yet**.
+- **Wonders:** `content/Wonders`, one clock for dog, Long Breath and "the game is over"; seen once a week = clothes and silver square. Rules green, server half waits. land, tools and dreams still run on their own clocks until they follow it.
+- **Walk:** server, saves, contract, his body, cushions that tell him where, humming, moving ground on both sides. Old rules 6 of 6 green; server and client spec running, **no picture yet**.
+- **Dusk:** King Pudding, four wishes, everybody bounces. Rules 4 of 4 green (1, 3, 20 players); server spec and pictures wait.
+- Waits for the lead: "Walk" and "Dusk" in `content/Release.luau`.
+- Measured: triangles only (toon 59,979, hollow 52,594, jelly 49,339, plush 38,459 of 60,000 each; the giant under the ranch 23,722). Nothing in Studio: no client frame, no 20 players on the wire.
+- Studio scenes ready: `labs/play/scenes/` hill, walk (300 pieces on one frame), carried, dusk. The Studio is with engine; asked for ten minutes after them.
+- Runs wait in one line: `python tools/line.py hills --show`. Decisions: README of hills, walk and dusk, "Decided here".
+- Missing: plank between two giants, 14 more giants at dusk, 18 Hills of the six later lands, dusk giants' own back.

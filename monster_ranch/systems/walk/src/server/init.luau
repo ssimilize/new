@@ -9,7 +9,7 @@
 	API       Walk:Row(player) -> row | nil           Walk:Land(player) -> where the ranch is
 	          Walk:On(player) -> { player }           who is on his back while he is up
 	          Walk:Frame(player, now?) -> CFrame | nil          the ranch, when it is not at home (the client has the same)
-	          Walk:Go(player, land) -> "goes" | "soon" | nil, why
+	          Walk:Go(player, land) -> "goes" | "soon" | nil, why        Walk:Show(player, land)   scenes: also when he is asleep
 
 	Decided here (the pages leave it open or ask for more than the first release needs)
 	  * He costs no lights: whoever has eight has woken him (home), more is not asked. So nothing has to be lent and given back.
@@ -262,6 +262,11 @@ function Walk:Go(player: any, land: string): (string?, string?)
 		yawns(player, land)
 	end
 	return how
+end
+
+-- For scenes in Studio: he goes, asleep or not.
+function Walk:Show(player: any, land: string): string
+	return try(player, land, false)
 end
 
 -- ─── Every second ────────────────────────────────────────────────────────────────────
