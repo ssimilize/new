@@ -32,6 +32,6 @@ within 400 studs. Rows with `later = true` have rules but no face yet, so they s
    next (the evening bot and the specs play by it). The server never believes "done".
 4. `src/client/Kinds/<Module>.luau`: a view (see the header of the client). `Thing` = something one can slide, `Walls` = what mount cannot
    walk through, `Ghost` = the white hand, `Count` = so many of so many.
-5. `tests/<name>.spec.luau`: `World.new():Play(player, task)` solves it by its hints; and one that cheats. `preview/<name>.scene.luau` with `Film`.
+5. `tests/<name>.spec.luau`: `World.new():Play(player, task)` solves it by its hints; and one that cheats. `preview/<name>.scene.luau` with `tests/Film`.
 
 Something in the wrong size that only wants bodies to stand there needs no code on the server: a row in `PROBLEMS` and `client/Problems/<Name>`.

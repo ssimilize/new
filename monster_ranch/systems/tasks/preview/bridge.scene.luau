@@ -1,7 +1,7 @@
 -- The living bridge at its brook, from the queue to the feast. python tools/shot.py tasks/bridge --strip 3 --size 568x320
 -- Another crew: SEED below.
 return function(s)
-	local Film = require("./Film")
+	local Film = require("../tests/Film")
 	local f = Film.new(s, { task = "sheep_bridge", at = { -24, -22 }, turn = -0.6, size = 1, lights = 3 })
 	local c = f.real.c
 	s:Shot("riding up to it")

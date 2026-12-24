@@ -1,6 +1,6 @@
 -- The footprint trail. python tools/shot.py tasks/trail --strip 2 --size 568x320
 return function(s)
-	local Film = require("./Film")
+	local Film = require("../tests/Film")
 	local f = Film.new(s, { task = "lost_prints", at = { 0, 40 }, size = 1, lights = 3, sight = 300 })
 	s:Step(1)
 	s:Shot("a warm print")

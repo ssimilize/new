@@ -1,6 +1,6 @@
 -- The herd crossing. python tools/shot.py tasks/herd --strip 2 --size 568x320
 return function(s)
-	local Film = require("./Film")
+	local Film = require("../tests/Film")
 	local f = Film.new(s, { task = "goose_crossing", at = { 0, 60 }, size = 1, lights = 3, sight = 200 })
 	s:Step(1)
 	s:Shot("a crowd on a meadow")

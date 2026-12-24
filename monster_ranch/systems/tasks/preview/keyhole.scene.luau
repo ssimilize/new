@@ -1,6 +1,6 @@
 -- Through the keyhole, from the wardrobe at the door to the mouse on it. python tools/shot.py tasks/keyhole --strip 3 --size 568x320
 return function(s)
-	local Film = require("./Film")
+	local Film = require("../tests/Film")
 	local f = Film.new(s, { task = "mouse_house", at = { 6, 46 }, turn = 0.6, size = 1, lights = 3 })
 	local plan =
 		require(s.game:GetService("ReplicatedStorage").Systems.Tasks.Kinds.Keyhole).make(f:Now().seed)

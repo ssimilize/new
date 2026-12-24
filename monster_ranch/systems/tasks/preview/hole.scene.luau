@@ -1,6 +1,6 @@
 -- The mouse hole: the entrance, and every room from the eyes of a kitten. python tools/shot.py tasks/hole --strip 3 --size 568x320
 return function(s)
-	local Film = require("./Film")
+	local Film = require("../tests/Film")
 	local f = Film.new(s, { task = "under_the_dog", at = { 5, 16 }, turn = 2.8, size = 0, lights = 1 })
 	s:Shot("a light in a small round hole")
 	f:Look({ -14, 9, 24 }, { 0, 3, 0 }, 50)

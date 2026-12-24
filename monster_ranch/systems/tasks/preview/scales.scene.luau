@@ -1,6 +1,6 @@
 -- Honest scales. python tools/shot.py tasks/scales --strip 2 --size 568x320
 return function(s)
-	local Film = require("./Film")
+	local Film = require("../tests/Film")
 	local f = Film.new(s, { task = "snail_scale", at = { 0, 52 }, size = 1, lights = 3 })
 	s:Step(2)
 	s:Shot("from the saddle")

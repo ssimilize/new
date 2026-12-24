@@ -1,6 +1,6 @@
 -- The steam under the washing. python tools/shot.py tasks/steam --strip 2 --size 568x320
 return function(s)
-	local Film = require("./Film")
+	local Film = require("../tests/Film")
 	local f = Film.new(s, { task = "bale_cork", at = { 0, 60 }, size = 1, lights = 3 })
 	s:Shot("from the road")
 	f:Look({ -34, 22, 62 }, { 0, 15, 6 }, 55)

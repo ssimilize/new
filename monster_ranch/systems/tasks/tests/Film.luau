@@ -1,0 +1,103 @@
+--[[
+	Film: a task in its real place in the real game, with a player on a real monster, for the pictures of this folder.
+		local f = Film.new(s, { task, at = { right, ahead }, turn?, size, lights?, sight? = studs of ground around, wild? = with wild ones })
+		f:Go(right, ahead, turn?)   f:Size(size)   f:Slide(key, size)   f:Ask()   f:Now() -> open[task].now   f:View()
+		f:Look({ right, up, ahead }, { right, up, ahead }, fov?)   from outside      f:Eyes()   as the player sees it
+	All places in the frame of the task, up from its ground.
+]]
+local Real = require("./Real")
+
+local Film = {}
+Film.__index = Film
+
+local TILE = 128
+
+function Film.new(s: any, options: any): any
+	local server, client = table.clone(Real.SERVER), table.clone(Real.CLIENT)
+	if options.wild then
+		table.insert(server, "wild")
+		table.insert(client, "wild")
+	end
+	local c, h, p = s:Play({ systems = server, clients = client, save = Real.ready })
+	local self = setmetatable({ s = s, task = options.task }, Film) :: any
+	self.real = Real.new(h, c, p, options.lights or 3)
+	local Land = self.real.Land
+	h:Advance(((options.hour or 10) - Land:Hour()) % 24 * 60)
+	local place = self.real.Tasks:Place(options.task)
+	self.place = place
+	self.Fit = require(s.game:GetService("ReplicatedStorage").Systems.Tasks.Fit)
+	self.frame = CFrame.new(place.x, Land:Height(place.x, place.z), place.z)
+		* CFrame.Angles(0, place.turn or 0, 0)
+	local Far = require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Land.Far)
+	local reach = options.sight or 256
+	local x0, z0 = math.floor((place.x - reach) / TILE) * TILE, math.floor((place.z - reach) / TILE) * TILE
+	for x = x0, place.x + reach, TILE do
+		for z = z0, place.z + reach, TILE do
+			local tile = Far.tile(x, z, TILE, 48)
+			tile.CastShadow, tile.Parent = true, s.workspace
+		end
+	end
+	local sea = Instance.new("Part")
+	sea.Anchored, sea.Size, sea.Position = true, Vector3.new(1400, 0.4, 1400), Vector3.new(0, -0.2, 0)
+	sea.Color, sea.Transparency, sea.CastShadow = Color3.fromRGB(38, 176, 224), 0.25, false
+	sea.Parent = s.workspace
+	s:PaintedSky()
+	s:Step(0.5)
+	self:Go(options.at[1], options.at[2], options.turn)
+	self:Size(options.size)
+	s:Step(2)
+	return self
+end
+
+function Film:Now(): any
+	return self.real:Now(self.task)
+end
+
+function Film:View(): any
+	return self.real:View(self.task)
+end
+
+-- turn: 0 looks where the front of the place looks
+function Film:Go(right: number, ahead: number, turn: number?)
+	local x, z = self.Fit.out(self.place, right, ahead)
+	self.real:Go(x, z, (self.place.turn or 0) + (turn or 0) + math.pi)
+end
+
+function Film:Size(size: number)
+	self.real:Size(size)
+end
+
+function Film:Slide(key: string, size: number)
+	self.real:Slide(key, size)
+end
+
+function Film:Ask()
+	self.real:Ask(self.task)
+end
+
+function Film:Look(from: any, at: any, fov: number?)
+	local eye = CFrame.lookAt(
+		self.frame * Vector3.new(from[1], from[2], from[3]),
+		self.frame * Vector3.new(at[1], at[2], at[3])
+	)
+	self:Eyes()
+	self.take = self.s.Core.Stage.Camera:Take({
+		name = "Film",
+		priority = 99,
+		blend = 0,
+		step = function()
+			return eye, fov or 55
+		end,
+	})
+	self.s:Step(0.1)
+end
+
+function Film:Eyes()
+	if self.take then
+		self.take:Release(0)
+		self.take = nil
+		self.s:Step(0.1)
+	end
+end
+
+return Film

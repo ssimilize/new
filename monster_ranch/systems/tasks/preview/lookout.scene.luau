@@ -1,6 +1,6 @@
 -- The look-out: painted feet, the view from the head, a find. python tools/shot.py tasks/lookout --strip 3 --size 568x320
 return function(s)
-	local Film = require("./Film")
+	local Film = require("../tests/Film")
 	local f =
 		Film.new(s, { task = "street_look", at = { 0, 30 }, turn = 0.4, size = 1, lights = 8, sight = 560 })
 	f:Look({ -44, 34, 62 }, { 4, 3, 0 }, 58)
