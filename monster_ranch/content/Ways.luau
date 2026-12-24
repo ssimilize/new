@@ -47,7 +47,7 @@ local List: { Way } = {
 	},
 	{
 		id = "hiccups",
-		system = "tasks",
+		system = "jelly",
 		sign = "It hiccups and cannot stop",
 		act = "Grow big behind it",
 	},

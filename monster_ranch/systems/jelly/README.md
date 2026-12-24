@@ -12,6 +12,7 @@ little lower. **Every flight ends on a beat**, so the music says when to tap: no
 | the piano in the frog | `shared/Piano`, `client/Frog` | a kitten goes in at the mouse door of his jar; a gumdrop throws her onto the keys, left for low, right for high; each key is a note, always in time. Eight notes, or four and a rest, are a tune: he hums it for everybody until the next one (`global.Jelly.tune`) |
 | the toe in the sock | `shared/Toe`, `client/Sock` | in the jar of the hippo, every day another of five toes. Under it a gumdrop: no tap is a hop of one beat, a tap in time throws a kitten up to it, two beats. It peeks out on its own beats of eight, so one looks and taps one beat before. Five tickles and it laughs: 10 stars a day, all five toes 50 more |
 | Under the Bell | `shared/Bell`, `client/Hall`, server | fall at least 45 studs into her mouth while it is open: 16 pearls, one tap each, up to the first bubble; the second miss bursts a pearl. 30 stars there once a day; the door leads out at any time. A Hill does not fit |
+| the hiccups (way 7) | `shared/Hic`, `server/Hiccups`, `client/Hics` | in every open land one of Bubblin, Staticat, Mudpuff, Cindlet, here on the shore by the tubs. Creep up behind it as a kitten for six seconds, at half a thumb, then be a house between two hics. Too early, on a hic or seen: it turns round, ten seconds. The third fright always works. A friend in front of it holds its eyes, and gets one too. The rings around the kitten's feet turn gold when it is time |
 | gumdrop steps, harp bridge | `shared/Toys` | five in a row; a miss costs a bounce, never the way |
 
 The clock is `Stage.LandBeat()`, two beats a second, the same number on every phone and on the server. Nothing of all this is sent, only the tune of the frog.
@@ -25,4 +26,4 @@ The clock is `Stage.LandBeat()`, two beats a second, the same number on every ph
 - The bubble and the cow are drawn here as soon as the land no longer puts its own there (`client/Show`).
 
 ## Not there yet
-Nothing has been seen. Still to write: the rest of the kitten floor (doors glass and under_candy), the seven activities (games), ways 7, 22, 27.
+Nothing has been seen. Still to write: the rest of the kitten floor (doors glass and under_candy), the seven activities (games), the crumbs of sugar for the ants. Way 22 is `wild`'s, way 27 `story`'s.

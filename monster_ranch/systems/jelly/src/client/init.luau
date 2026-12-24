@@ -22,6 +22,7 @@ local Toys = require(Shared.Toys)
 local Bouncer = require(script.Bouncer)
 local Frog = require(script.Frog)
 local Hall = require(script.Hall)
+local Hics = require(script.Hics)
 local Show = require(script.Show)
 local Sock = require(script.Sock)
 
@@ -32,7 +33,7 @@ local LIFTS = { 9, 16, 26, 40 } -- how high her heart throws each size
 local WAVE = 45 -- and the wave of the cow, at its splash
 
 local ctx: any, Mount: any, Land: any
-local bouncer: any, show: any, frog: any, sock: any, hall: any
+local bouncer: any, show: any, frog: any, sock: any, hall: any, hics: any
 local steps, harp = Toys.steps(), Toys.harp()
 local was: number? = nil -- the beat of the last frame
 local lastX: number? = nil -- where I was on the bridge
@@ -128,6 +129,7 @@ local function step(dt: number)
 	local beat = ctx.Stage.LandBeat()
 	local before = was or beat
 	was = beat
+	hics:Step(at, beat, before, dt)
 	local far = math.sqrt((at.X - Place.X) ^ 2 + (at.Z - Place.Z) ^ 2)
 	if far > NEAR then
 		show:Clear()
@@ -172,6 +174,7 @@ function Jelly.Init(context)
 	Land:RegisterTide("lagoon", Clock.breath)
 	show = Show.new(ctx)
 	frog, sock, hall = Frog.new(ctx), Sock.new(ctx), Hall.new(ctx)
+	hics = Hics.new(ctx)
 	bouncer = Bouncer.new({
 		place = function()
 			return Mount:Place().Position
@@ -223,6 +226,7 @@ function Jelly.Start()
 		frog:Clear()
 		sock:Clear()
 		hall:Clear()
+		hics:Clear()
 	end)
 end
 

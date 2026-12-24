@@ -1,8 +1,9 @@
 --[[
 	Jelly, server: says with the clients what one stands on in the lagoon, and how much of it Medusa holds in her lungs (Land:RegisterTide).
-	What happens there by itself follows from the clock. Two things are its own:
+	What happens there by itself follows from the clock. Three things are its own:
 	  the tune somebody has played on the piano, for the frog to hum: for all, until the next one (global.Jelly.tune)
 	  the way Under the Bell and out again, and what lies in the bubble up there, once a day
+	  whoever has the hiccups, in every land: way 7 (Hiccups)
 
 	Save      day = the last day she has been in the bubble (Calendar.day); toe = the last day she made the toe in the sock laugh;
 	          toes = which of the five, a bit each: all five are a foot, 50 stars, and it begins again
@@ -18,6 +19,9 @@ local Piano = require(Shared.Piano)
 local Place = require(Shared.Place)
 local Toe = require(Shared.Toe)
 
+local Hic = require(Shared.Hic)
+local Hiccups = require(script.Hiccups)
+
 local HEARS = 60 -- studs from his middle: whoever plays is inside the jar
 local MOUTH = 40 -- she may be so far from the middle of the mouth, by the time we hear of it
 local LATE = 1.5 -- beats
@@ -26,6 +30,7 @@ local BEACH = { x = Place.X + 30, z = Place.Z - 345, up = 40 } -- sneezed out: s
 local Jelly = {
 	Name = "Jelly",
 	Dependencies = { "Bag", "Big", "Land", "Mount" },
+	OptionalDependencies = { "Friends", "Wild" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -42,6 +47,23 @@ function Jelly.Init(ctx)
 	Land:RegisterTop("jelly_bell", Place.face)
 	Land:RegisterTop("jelly_bridge", Place.deck)
 	Land:RegisterTide("lagoon", Clock.breath)
+
+	local Wild, Friends = ctx:GetSystem("Wild"), ctx:GetSystem("Friends")
+	if Wild and Friends then
+		local hiccups = Hiccups.new({ ctx = ctx, Wild = Wild, Big = Big, Mount = Mount, Friends = Friends })
+		Wild:RegisterWay(Hic.WAY, function()
+			hiccups:Look()
+		end)
+		ctx.Bus:Subscribe("Big.Sized", function(player, sized)
+			if player then
+				hiccups:Grew(player, sized.key, sized.was, sized.size)
+			end
+		end)
+		ctx:Every(0.2, function()
+			hiccups:Step(ctx:Exact(), 0.2)
+		end)
+		Jelly._hiccups = hiccups -- for specs
+	end
 
 	ctx:Global().tune = Piano.FIRST
 	ctx.Net:Handle("Tune", function(player, args)
