@@ -1,0 +1,129 @@
+-- For the scenes of the ring: the real server on real land, one player on a monster, one wild one, and a thumb that plays.
+--		local Fight = require("systems/ring/tools/Fight")   (loaded by path, see house.scene.luau)
+--		local f = Fight.open(s, { mine = "staticat", stuff = "ink", lights = 4, wild = { line, stuff, size }, x, z })
+--		f:Begin()                 the bow            f:Play(seconds, every?)     plays, a picture every so many seconds
+local Fight = {}
+Fight.__index = Fight
+
+function Fight.open(s, options)
+	s:Play({
+		systems = options.systems or { "big", "land", "friends", "mount", "wild", "ring" },
+		clients = options.clients or { "big", "land", "ring", "wild" },
+		save = options.save,
+	}, function() end)
+	local h, c, p = s.h, s.c, s.player
+	local self = setmetatable({ s = s, h = h, c = c, p = p, shots = 0, clock = 0 }, Fight)
+	local Big, Friends, Mount, Wild =
+		h:System("Big"), h:System("Friends"), h:System("Mount"), h:System("Wild")
+	local Land = h:System("Land")
+	h:Advance(((10 - Land:Hour()) % 24) * 60)
+	local x, z = options.x or 300, options.z or 300
+	local id = Friends:Lead(p)
+	local monster = Friends:Get(p, id)
+	monster.line, monster.stuff, monster.start = options.mine or monster.line, options.stuff or "ink", 3
+	h.kernel.State:Dirty(p, { "profile", "Friends" })
+	local grants = { "friend", "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon" }
+	for _, reason in grants do
+		if Big:Pool(p) < (options.lights or 1) then
+			Big:Grant(p, reason)
+		end
+	end
+	Mount:Put(p, x, Land:Height(x, z), z, "scene", 0)
+	local wild = options.wild or {}
+	self.key = Wild:Spawn({
+		line = wild.line or "budling",
+		stuff = wild.stuff or "ink",
+		size = wild.size or 2,
+		x = x + 20,
+		z = z - 20,
+		life = 9999,
+	})
+	self.Ring = h:System("Ring")
+	return self
+end
+
+-- The ground of the land as the server makes it: terrain is not drawn by the viewer, so tiles of it.
+function Fight:Ground(x: number, z: number)
+	local s = self.s
+	local Far = require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Land.Far)
+	for tx = -1, 1 do
+		for tz = -1, 1 do
+			local ax, az = (math.floor(x / 256) + tx) * 256, (math.floor(z / 256) + tz) * 256
+			local tile = Far.tile(ax, az, 256, if tx == 0 and tz == 0 then 64 else 32)
+			tile.Parent = s.workspace
+		end
+	end
+end
+
+function Fight:Begin()
+	self.h:Call(self.p, "Ring.Challenge", { key = self.key })
+	self.s:Step(0.1)
+	local ring = self.c.kernel:Get("Ring")
+	self.ring = ring
+	for _ = 1, 200 do
+		if ring:Show() and ring:Show():Ready() then
+			break
+		end
+		self.s:Step(0.1)
+	end
+end
+
+-- What beats the foe; `silly` = sometimes the wrong one, by the number of the beat.
+function Fight:_think(show)
+	local Big = self.s.Content.Big
+	local plan = show.plans[show.beat]
+	if not (plan and plan.turned) or show.answer or show.phase ~= "wait" then
+		return
+	end
+	self.since = if self.seen == show.beat then self.since else self.clock
+	self.seen = show.beat
+	if self.clock - self.since < 0.35 then
+		return
+	end
+	local best, value = nil, -9
+	for size = 0, 3 do
+		if show:May(size) then
+			local v = Big.clash(size, show.its)
+			if self.wrong and self.wrong[show.beat] then
+				v = -v
+			end
+			if v > value then
+				best, value = size, v
+			end
+		end
+	end
+	-- As big as the foe: whoever taps closer to the beat has it.
+	if best == show.its and self.s.Content.Big.clash(best, show.its) == 0 and show.t < -0.27 then
+		return
+	end
+	if best then
+		self.c.world:Run(function()
+			self.c.kernel:Get("Big"):Tap(best)
+		end)
+	end
+end
+
+function Fight:Play(seconds: number, every: number?)
+	local left, wait = seconds, 0
+	while left > 0 do
+		local show = self.ring:Show()
+		if show then
+			self:_think(show)
+		end
+		self.s:Step(1 / 30, 1 / 30)
+		self.clock += 1 / 30
+		left -= 1 / 30
+		wait -= 1 / 30
+		if every and wait <= 1e-6 then
+			wait += every
+			self.shots += 1
+			self.s:Shot(string.format("%03d", self.shots))
+		end
+		if not show and self.was then
+			break
+		end
+		self.was = show
+	end
+end
+
+return Fight

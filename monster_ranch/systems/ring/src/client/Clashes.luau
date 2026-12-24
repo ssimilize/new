@@ -1,5 +1,5 @@
 --[[
-	Clashes: the ten meetings, as pure functions of time. t = 0 is the hit, on the one; the run-in begins at -0.2.
+	Clashes: the ten meetings everybody knows and the six a power makes possible, as pure functions of time. t = 0 is the hit, on the one; the run-in begins at -0.2.
 	They use only what every body has: place, turning, tilting, pressing flat, and the acts all families know.
 
 		Clashes.of(winnerSize, loserSize) -> { name, long, cues = { { t, fn(c) } }, pose = fn(c, t) -> winner, loser }
@@ -694,6 +694,92 @@ Clashes["33"] = {
 		}
 	end,
 }
+
+-- ─── What only a power can do ───────────────────────────────────────────────────────
+
+-- Slam: down comes the big one, and up goes the kitten, higher than it has ever been.
+local function slam(c, t)
+	local fly = c.hl + up(1.15 * c.dw)
+	return {
+		at = c.hw + up(0.3 * c.dw * arc((t - RUN) / 0.2)),
+		turn = c.tw,
+		press = at(t, { RUN, 0.8, -0.1, 1.2, "in", 0, 0.7, "out", 0.12, 1.08, 0.25, 1 }),
+	}, {
+		at = if t < 0.45
+			then c.hl:Lerp(fly, at(t, { 0, 0, "out", 0.45, 1 }))
+			else c.hl:Lerp(fly, at(t, { 0.45, 1, "in", 0.85, 0 })),
+		turn = c.tl + at(t, { 0, 0, "line", 0.85, 900 }),
+		tall = at(t, {
+			0,
+			1,
+			"out",
+			0.3,
+			math.max(1, 0.16 * c.dw / c.dl),
+			0.6,
+			math.max(1, 0.16 * c.dw / c.dl),
+			0.85,
+			1,
+		}),
+		roll = 14 * sin(t * 30) * at(t, { 0, 0, 0.1, 1, 0.8, 1, 0.85, 0 }),
+		press = at(t, { 0, 1.3, 0.8, 1.2, "out", 0.88, 0.5, 0.98, 1.2, 1.08, 1 }),
+	}
+end
+for _, size in { "2", "3" } do
+	Clashes[size .. "0"] = {
+		name = "catapult",
+		long = 1.1,
+		cues = {
+			{ 0.04, sound("whoosh", 1.5) },
+			{ 0.08, sound("squeak", 1.2) },
+			{ 0.86, sound("bounce", 1.6) },
+			{ 0.4, act("w", "proud", 0.7) },
+		},
+		pose = slam,
+	}
+end
+
+-- Copy: somebody small wins, for there are two of it. The big one is bumped from both sides and turns like a top.
+local function both(c, t)
+	local there = c.m + V(-c.side * 0.35 * c.dl, 0, 0.1 * c.dl)
+	return {
+		at = if t < 0
+			then c.hw:Lerp(there, clamp((t - RUN) / 0.2, 0, 1)) + up(0.3 * c.dl * arc((t - RUN) / 0.2))
+			else leap(t, 0.02, 0.45, there, c.hw, 0.35 * c.dl),
+		turn = c.tw,
+		pitch = at(t, { 0.02, 0, "line", 0.42, 360 }),
+		press = at(
+			t,
+			{ RUN, 0.8, -0.1, 1.2, 0, 0.8, 0.08, 1.1, 0.43, 1, "out", 0.5, 0.65, 0.6, 1.1, 0.7, 1 }
+		),
+	}, {
+		at = c.hl + V(c.side * c.dl * (0.12 * arc(t / 0.2) - 0.1 * arc((t - 0.17) / 0.3)), 0, 0) + up(
+			0.07 * c.dl * arc(t / 0.18) + 0.07 * c.dl * arc((t - 0.17) / 0.2)
+		),
+		turn = c.tl + at(t, { 0.17, 0, "out", 0.85, 720 * c.side }),
+		roll = 9 * sin(t * 18) * at(t, { 0, 0, 0.1, 1, 0.8, 1, 0.95, 0 }),
+		mid = 0,
+		press = at(t, { 0, 0.85, 0.1, 1.05, 0.17, 0.85, 0.3, 1.05, 0.85, 1, "in", 0.95, 0.78, 1.08, 1 }),
+	}
+end
+for _, pair in { "01", "12", "13", "23" } do
+	Clashes[pair] = {
+		name = "both",
+		long = 1.1,
+		cues = {
+			{
+				0,
+				function(c)
+					hit(c, c.hl + V(-c.side * 0.4, 0.4, 0.2) * c.dl, c.dl / 7, 4)
+				end,
+			},
+			{ 0.17, sound("bounce", 1.2) },
+			{ 0.2, sound("whoosh", 1) },
+			{ 0.95, sound("thud", 1.1) },
+			{ 0.55, act("w", "cheer", 0.6) },
+		},
+		pose = both,
+	}
+end
 
 -- The friends who fight beside me have the same second, but the picture is mine: they jump at it and come back, one
 -- with a somersault and a landing, the other rolling. c = { home, foe (where it stands), tall, turn }

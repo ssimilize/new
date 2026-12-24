@@ -25,6 +25,7 @@ local Clashes = require(script.Parent.Clashes)
 local Config = require(ReplicatedStorage.Systems.Ring.Config)
 local Fighter = require(script.Parent.Fighter)
 local Lens = require(script.Parent.Lens)
+local Magic = require(script.Parent.Magic)
 local Places = require(ReplicatedStorage.Systems.Ring.Places)
 local Ribbon = require(script.Parent.Ribbon)
 local Rng = require(ReplicatedStorage.Packages.Rng)
@@ -88,6 +89,7 @@ function Show.new(ctx, uid: string, row)
 	self.ribbon = Ribbon.new(ctx, stand, folder)
 	self.spot = Spot.new(stand, folder)
 	self.lens = Lens.new(ctx, stand)
+	self.magic = Magic.new(ctx, stand, folder)
 	self:Row(row)
 	for _, person in self.people do
 		person.fighter:Set(person.size, self:_home(person))
@@ -369,6 +371,7 @@ function Show:Power(): number?
 			self.answer = nil -- that body does not go with it: she is asked again
 		end
 	end
+	self:_ready(me)
 	self:_tell()
 	return self.beat
 end
@@ -376,8 +379,17 @@ end
 function Show:PowerBack(beat: number)
 	if self.beat == beat and self.phase == "wait" then
 		self.power = not self.power or nil
+		self:_ready(self.people[self.uid])
 		self:_tell()
 	end
+end
+
+-- What I have pressed is seen round my monster until the clash.
+function Show:_ready(me)
+	local monster = self:Side().team[math.max(1, me.act)]
+	local power = if self.power then monster.power else nil
+	me.fighter.keeps = power == "copy"
+	self.magic:Ready(me.fighter, power, self.it)
 end
 
 -- Another one of my three, for this beat: it hops in as a kitten; after somebody has sat down, in any body.
@@ -514,18 +526,35 @@ function Show:_meeting(dt: number)
 	end
 	-- Its own beat and its own clock: the next beat may have begun while somebody still lies there flat.
 	local event = self.clashes[m.beat]
-	local before = m.t < 0
-	m.t = if before then math.max(m.t, math.min(self.now - m.ends, m.t + dt * 2)) else m.t + dt
+	local before = m.t < 0 and not m.back
+	if not m.back then
+		m.t = if before then math.max(m.t, math.min(self.now - m.ends, m.t + dt * 2)) else m.t + dt
+	end
 	if before and m.t >= -0.03 and not event and self.now - m.ends < PATIENCE then
 		m.t = -0.03 -- nose to nose: who won is still on its way
 	elseif before and event then
 		local side = event.sides[m.person.uid]
-		if side and (side.won > 0) ~= m.wins then
+		-- Film: first it is seen as it would have been without.
+		m.film = side ~= nil and not m.again and (side.shows == "film" or event.shows == "film")
+		if side and m.wins ~= ((side.won > 0) ~= m.film) then
 			-- It was the other way round (a power, a trait, the beat).
-			local t = m.t
-			self:_meet(m.person, side.won > 0, m)
+			local t, again, film = m.t, m.again, m.film
+			self:_meet(m.person, not m.wins, m)
 			m = self.meeting
-			m.t = t
+			m.t, m.again, m.film = t, again, film
+		end
+	end
+	if m.film and (m.back or m.t > 0.36) then
+		-- Whirr: all of it once more, backwards, and then it comes out differently.
+		if not m.back then
+			m.back = true
+			self.stand.stage.Sound:Play("whoosh", { at = m.c.l.at, pitch = 1.9 })
+		end
+		m.t -= dt * 2.6
+		if m.t <= RUN then
+			self:_meet(m.person, not m.wins, m)
+			m = self.meeting
+			m.again = true
 		end
 	end
 	local c, row = m.c, m.row
@@ -537,7 +566,7 @@ function Show:_meeting(dt: number)
 		self:_hit(m)
 	end
 	local cues = row.cues
-	while cues[m.cue] and cues[m.cue][1] <= m.t do
+	while not m.back and cues[m.cue] and cues[m.cue][1] <= m.t do
 		cues[m.cue][2](c)
 		m.cue += 1
 	end
@@ -613,6 +642,50 @@ function Show:_beside(dt: number)
 	end
 end
 
+-- What powers and stuffs have done with this clash; once, as soon as it is seen and known.
+function Show:_spell(event)
+	if event.spelled then
+		return
+	end
+	event.spelled = true
+	local magic, me = self.magic, self:_me()
+	for uid, side in event.sides do
+		local person = self.people[uid]
+		if person then
+			if side.power then
+				magic:Use(side.power, person.fighter, self.it, { won = side.won > 0, slid = side.slid })
+			end
+			if side.shows then
+				magic:Shows(side.shows, person.fighter, self.it)
+			end
+			if side.sprung then
+				magic:Sprung(person.fighter, self.it)
+			end
+		end
+	end
+	local two = {}
+	for uid, side in event.sides do
+		if side.power and self.people[uid] then
+			table.insert(two, side.power)
+		end
+	end
+	if #two > 1 then
+		magic:Duet(two[1], two[2], self.it)
+	end
+	local mine = me and event.sides[me.uid]
+	if mine then
+		if event.power then
+			magic:Use(event.power, self.it, me.fighter, { won = mine.won < 0, slid = event.slid })
+		end
+		if event.shows then
+			magic:Shows(event.shows, self.it, me.fighter)
+		end
+		if event.sprung then
+			magic:Sprung(self.it, me.fighter)
+		end
+	end
+end
+
 function Show:_hit(m)
 	local c = m.c
 	self.ctx.Stage.Moment("clash", self.stand:World(c.m), {
@@ -640,6 +713,7 @@ end
 -- The foe had its last star: a body smaller, and the lights that body has cost fly over.
 function Show:_shrink(event)
 	self.shrunk = true
+	self.magic:Gone(self.it) -- a new body: nothing holds it any more
 	local before = self.lights
 	self.max = math.max(0, self.max - event.shaken)
 	self.lights = Big.cost(self.max)
@@ -685,6 +759,7 @@ end
 function Show:_dressFoe(index: number)
 	local one = self.row.foe.team[index]
 	self.foeAct = index
+	self.magic:Gone(self.it)
 	self.it:Wear(one)
 	self.it:Want(self.max)
 	self.stars = one.stars or 0
@@ -757,6 +832,7 @@ function Show:_next()
 	for _, person in self.people do
 		person.done = nil
 	end
+	self.magic:Beat()
 	if self.row.beat == self.beat then
 		self:_dress()
 	end
@@ -769,6 +845,7 @@ function Show:_catch()
 	self.beat = row.beat - 1
 	self:_next()
 	self.meeting = nil
+	self.magic:Clear()
 	self.max, self.lights, self.stars = row.foe.max, Big.cost(row.foe.max), row.foe.stars
 	self.its = math.min(row.foe.body, self.max)
 	for uid, person in self.people do
@@ -822,6 +899,10 @@ function Show:Step(dt: number, now: number): any
 				self:_dressFoe(plan.foeAct) -- its people have sent in another one
 			end
 			self:_popFoe(plan.foe)
+			if self.row.foe.use and self.row.beat == self.beat then
+				local me = self:_me()
+				self.magic:Ready(self.it, self.row.foe.use, me and me.fighter or self.it)
+			end
 			self.stand.stage.Sound:Voice(
 				self.it.line,
 				"growl",
@@ -868,6 +949,9 @@ function Show:Step(dt: number, now: number): any
 		end
 	elseif self.phase == "run" and self.t >= 0 then
 		local event = self.clashes[self.beat]
+		if event and not (self.meeting and (self.meeting.t < 0 or self.meeting.film)) then
+			self:_spell(event)
+		end
 		if event and not self.counted and not (self.meeting and self.meeting.t < 0) then
 			self.counted = true
 			self:_count(event)
@@ -916,6 +1000,7 @@ function Show:Step(dt: number, now: number): any
 	end
 	self.it:Step(dt, eye)
 	self.ribbon:Step(dt)
+	self.magic:Step(dt)
 	if self.phase == "wait" and plan and plan.turned and self.t < 0 then
 		local where, wide = self:_middle()
 		self.spot:Show(where, wide, math.clamp(self.t / (plan.at - plan.ends), 0, 1))
@@ -931,6 +1016,7 @@ function Show:_swap(person, act: number)
 	local monster = side and side.team[act]
 	if monster then
 		person.act = act
+		self.magic:Gone(person.fighter)
 		person.fighter:Wear(monster)
 		person.fighter:Want(3)
 		self.ctx.Stage.Sound:Play("ring.swap", { body = 0, stuff = monster.stuff, line = monster.line })
@@ -958,6 +1044,7 @@ function Show:Destroy(seconds: number?)
 	self.lens:Destroy(seconds)
 	self.ribbon:Destroy()
 	self.spot:Destroy()
+	self.magic:Clear()
 	for _, person in self.people do
 		person.fighter:Destroy()
 	end

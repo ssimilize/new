@@ -86,6 +86,7 @@ function Mirror.beat(event: Any, row: Any, uid: string): Any
 	new.foeStars, new.foeIndex = one.stars, one.monster
 	new.power = one.power or false
 	new.lost = one.got
+	new.shows, new.slid, new.sprung = one.shows, one.slid, one.sprung
 	new.sides = {
 		[uid] = {
 			body = event.foe,
@@ -97,6 +98,9 @@ function Mirror.beat(event: Any, row: Any, uid: string): Any
 			got = event.lost,
 			stars = event.foeStars,
 			monster = event.foeIndex,
+			shows = event.shows,
+			slid = event.slid,
+			sprung = event.sprung,
 		},
 	}
 	new.rests = {}

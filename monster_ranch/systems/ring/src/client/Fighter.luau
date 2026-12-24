@@ -10,6 +10,9 @@
 		fighter.pose = { at, turn, pitch, roll, spin, press, mid } | nil      a clash moves it (Clashes); nil = at home
 		fighter:Act(name, seconds)                 an act of its body
 		fighter.hint = 0.7 | nil                   pressed flat (or stretched) as long as it stands at home: it gives itself away
+		fighter.lift = studs                       it hangs so high over its place (nil, 0 = it stands)
+		fighter:Ghost(colour, see, was?) -> model | nil    its outline as it is now (or `was`), for whoever takes it: place and destroy it
+		fighter.keeps = true                       its body of now is kept in fighter.before when it pops
 		fighter:Stars(count)                       how many circle its head        fighter:Lights(count) how many lights circle it
 		fighter:Step(dt, eye)                      fighter:Destroy()
 		fighter.body, .size, .tall (studs right now), .at      fighter:Head(), fighter:Mouth()
@@ -126,18 +129,17 @@ function Fighter:Act(name: string, seconds: number?)
 	return self.body:Do(name, { seconds = seconds })
 end
 
--- The old outline, thin and golden, for 180 ms; then it is dust.
-function Fighter:_skin()
-	local model = self.body.model
+function Fighter:Ghost(colour: Color3, see: number, was: any?): any
+	local model = was or self.body.model
 	local ok, copy = pcall(function()
 		return model:Clone()
 	end)
 	if not ok or not copy then
-		return
+		return nil
 	end
 	for _, piece in copy:GetDescendants() do
 		if piece:IsA("BasePart") then
-			piece.Material, piece.Color, piece.Transparency = Enum.Material.Neon, GOLD, 0.55
+			piece.Material, piece.Color, piece.Transparency = Enum.Material.Neon, colour, see
 			piece.Anchored, piece.CastShadow = true, false
 			if piece:IsA("MeshPart") then
 				piece.TextureID = ""
@@ -154,7 +156,28 @@ function Fighter:_skin()
 		end
 	end
 	copy.Parent = self.folder
-	table.insert(self.skins, { model = copy, t = 0, at = self.at, tall = self.tall })
+	return copy
+end
+
+-- The old outline, thin and golden, for 180 ms; then it is dust.
+function Fighter:_skin()
+	local copy = self:Ghost(GOLD, 0.55)
+	if copy then
+		table.insert(self.skins, { model = copy, t = 0, at = self.at, tall = self.tall })
+	end
+end
+
+function Fighter:_keep()
+	if self.before then
+		self.before:Destroy()
+		self.before = nil
+	end
+	if self.keeps then
+		self.before = self:Ghost(GOLD, 0.55)
+		if self.before then
+			self.before.Parent = nil
+		end
+	end
 end
 
 function Fighter:Pop(size: number, home: Vector3, turn: number)
@@ -176,6 +199,7 @@ function Fighter:Pop(size: number, home: Vector3, turn: number)
 		self.pop.same = true
 		return
 	end
+	self:_keep()
 	if size < was then
 		self:_skin()
 		self:_swap()
@@ -325,6 +349,7 @@ function Fighter:Step(dt: number, eye: Vector3)
 		self.wasTall = pose.tall
 	end
 	self.at = pose.at
+	local place = pose.at + V(0, if self.pose then 0 else self.lift or 0, 0)
 	body.press = pose.press or self.hint and self.hint + 0.03 * sin(self.t * 11) or 1
 	if pose.run then
 		body.speed = pose.run
@@ -334,7 +359,7 @@ function Fighter:Step(dt: number, eye: Vector3)
 		local mid = tall * (pose.mid or 0.45)
 		tilt = C(0, mid, 0) * A(rad(pose.pitch or 0), 0, rad(pose.roll or 0)) * C(0, -mid, 0)
 	end
-	body:Place(stand:Frame(C(pose.at) * A(0, rad(pose.turn) + pi, 0) * tilt))
+	body:Place(stand:Frame(C(place) * A(0, rad(pose.turn) + pi, 0) * tilt))
 	body.now = true
 
 	local away = (eye - pose.at).Magnitude
@@ -345,9 +370,9 @@ function Fighter:Step(dt: number, eye: Vector3)
 			local a = self.t * 3.4 + i / self.starCount * 2 * pi
 			local r = math.max(0.36 * tall, away * 0.05)
 			local size = away * 0.026 * at(self.t - one.born, { 0, 0.1, "back", 0.25, 1 })
-			local place = head + V(cos(a) * r, away * 0.03 + 0.012 * away * sin(self.t * 6 + i), sin(a) * r)
+			local star = head + V(cos(a) * r, away * 0.03 + 0.012 * away * sin(self.t * 6 + i), sin(a) * r)
 			one.thing:PivotTo(
-				stand:Frame(C(place) * A(0, 0.7 * sin(self.t * 3 + i), rad(12) * cos(self.t * 5 + i)))
+				stand:Frame(C(star) * A(0, 0.7 * sin(self.t * 3 + i), rad(12) * cos(self.t * 5 + i)))
 			)
 			if math.abs((one.scale or 0) - size) > 0.02 * size then
 				one.scale = size
@@ -386,6 +411,8 @@ function Fighter:Step(dt: number, eye: Vector3)
 end
 
 function Fighter:Destroy()
+	self.keeps = nil
+	self:_keep()
 	self.body:Destroy()
 	for _, one in self.stars do
 		self.ctx.World.Kit:Drop(one.thing)

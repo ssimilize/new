@@ -1,0 +1,147 @@
+-- What one sees of powers, stuffs and all sixteen pairs of bodies: nothing throws, nothing stays behind.
+return function(t)
+	local it, expect = t.it, t.expect
+	local Meadow = require("./Meadow")(t)
+	local Tricks = t.Shared("Ring", "Tricks")
+	local FRAME = 1 / 30
+
+	-- The powers are here only to be drawn with: that their own client half has no Mount is meant.
+	local function problems(c)
+		local list = {}
+		for _, one in c:Problems() do
+			if not string.find(one, "Powers disabled", 1, true) then
+				table.insert(list, one)
+			end
+		end
+		return list
+	end
+
+	local function fight()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join({ { line = "staticat" } }, 12)
+		local c = t.ClientHarness.new(m.h, p, {
+			viewport = t.Roblox.Vector2.new(568, 320),
+			clients = { "big", "ring", "powers" },
+		})
+		c:Advance(0.3)
+		local scripts = c.world.game:GetService("Players").LocalPlayer.PlayerScripts.Systems
+		local Play = c:require(scripts.Powers.Play)
+		local function nothing() end
+		c.kernel._systems.Powers = {
+			state = "ready",
+			module = {
+				Stage = function(_, options)
+					options.say = function(text)
+						return text
+					end
+					options.thing, options.root = nothing, nothing
+					return Play.new(options)
+				end,
+			},
+		}
+		m.h:Call(p, "Ring.Challenge", { key = m:Wild({ line = "budling", size = 2 }) })
+		c:Advance(0.3)
+		local show = c.kernel:Get("Ring"):Show()
+		expect(show ~= nil).toBe(true)
+		return c, show, show.people["u" .. p.UserId].fighter
+	end
+
+	it("shows the twelve powers", function()
+		local c, show, me = fight()
+		expect(show.magic.hand ~= nil).toBe(true)
+		for power in Tricks.Powers do
+			for _, told in { { won = true }, { won = false, slid = true }, { won = false } } do
+				c.world:Run(function()
+					show.magic:Ready(me, power, show.it)
+				end)
+				c:Advance(0.2, FRAME)
+				expect(show.magic.ready[me] ~= nil).toBe(true)
+				c.world:Run(function()
+					show.magic:Use(power, me, show.it, told)
+				end)
+				c:Advance(0.4, FRAME)
+				c.world:Run(function()
+					show.magic:Beat()
+				end)
+				c:Advance(0.1, FRAME)
+			end
+		end
+		c.world:Run(function()
+			show.magic:Clear()
+		end)
+		c:Advance(0.1, FRAME)
+		expect(next(show.magic.uses)).toBe(nil)
+		expect(next(show.magic.hand._things)).toBe(nil)
+		expect(problems(c)).toEqual({})
+	end)
+
+	it("shows the nine stuffs, echoes and wonders", function()
+		local c, show, me = fight()
+		c.world:Run(function()
+			for stuff in Tricks.Traits do
+				show.magic:Shows(stuff, me, show.it)
+				show.magic:Shows(stuff, show.it, me)
+			end
+			show.magic:_trap(me, t.Roblox.Color3.new(1, 1, 1))
+			show.magic:Duet("bolt", "cloud", show.it)
+			show.magic:Duet("bolt", "slam", show.it) -- no pair
+			show.magic:Beat()
+		end)
+		c:Advance(0.4, FRAME)
+		expect(show.magic.traps[me] ~= nil).toBe(true)
+		c.world:Run(function()
+			show.magic:Sprung(me, show.it)
+			show.magic:Beat()
+		end)
+		expect(show.magic.traps[me]).toBe(nil)
+		expect(next(show.magic.holds)).toBe(nil)
+		c:Advance(0.2, FRAME)
+		expect(problems(c)).toEqual({})
+	end)
+
+	it("every pair of bodies has a meeting, and both are home when it ends", function()
+		local c, show, me = fight()
+		local Clashes =
+			c:require(c.world.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Ring.Clashes)
+		local V = t.Roblox.Vector3.new
+		c.world:Run(function()
+			for w = 0, 3 do
+				for l = 0, 3 do
+					local row = Clashes.of(w, l)
+					assert(row, w .. " against " .. l)
+					local hw, hl = V(-5, 0, -30), V(8, 0, -40)
+					local case = {
+						w = me,
+						l = show.it,
+						hw = hw,
+						hl = hl,
+						m = hl:Lerp(hw, row.meet or 0.5),
+						tw = 40,
+						tl = -40,
+						dw = ({ 2, 8, 26, 96 })[w + 1],
+						dl = ({ 2, 8, 26, 96 })[l + 1],
+						side = 1,
+						stage = show.stand.stage,
+						gone = {},
+					}
+					for step = -6, row.long / FRAME do
+						row.pose(case, step * FRAME)
+					end
+					for _, cue in row.cues do
+						cue[2](case)
+					end
+					local a, b = row.pose(case, row.long)
+					assert(
+						(a.at - hw).Magnitude < 0.06 * case.dw + 0.1,
+						row.name .. ": the winner is not home"
+					)
+					assert(
+						(b.at - hl).Magnitude < 0.06 * case.dl + 0.1,
+						row.name .. ": the loser is not home"
+					)
+				end
+			end
+		end)
+		expect(problems(c)).toEqual({})
+	end)
+end

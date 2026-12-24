@@ -258,6 +258,10 @@ type Role = {
 	pull: number?,
 	trick: Tricks.Trick?,
 	trait: Tricks.Trait,
+	-- for the picture only
+	shows: string?, -- its stuff has just done what it does
+	slid: boolean?, -- its power has slid off
+	sprung: boolean?, -- its echo has hit
 }
 
 local NONE: Tricks.Trick = {}
@@ -290,7 +294,8 @@ local function reaches(one: Role, other: Role): Tricks.Trick
 	if not trick then
 		return NONE
 	elseif trick.aimed and other.trait.bounces then
-		other.monster.spent = true -- for the picture: it has shown what it can
+		other.monster.spent = true
+		other.shows, one.slid = other.monster.stuff, true
 		return NONE
 	end
 	return trick
@@ -310,10 +315,15 @@ local function tap(a: Role, b: Role): number
 	local p, q = again(a), again(b)
 	if p and not q and x > y then
 		a.monster.spent = true
+		a.shows = a.monster.stuff
 		x *= p
 	elseif q and not p and x <= y then
 		b.monster.spent = true
+		b.shows = b.monster.stuff
 		y *= q
+	elseif (x <= y) ~= (a.off <= b.off) then
+		local clay = if x <= y then a else b
+		clay.shows = clay.monster.stuff
 	end
 	if math.abs(x - y) < 0.02 and a.monster.stars ~= b.monster.stars then
 		return if a.monster.stars > b.monster.stars then 1 else -1 -- both at once: whoever has more stars gets it
@@ -355,6 +365,9 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		foeStars = 0,
 		foeIndex = 1,
 		over = nil :: string?,
+		shows = nil :: string?,
+		slid = nil :: boolean?,
+		sprung = nil :: boolean?,
 	}
 
 	-- 1. Who meets whom with what, and who wins.
@@ -414,11 +427,11 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		local gain, got = 0, 0
 		if me.side.trap >= 0 and Rules.clash(me.side.trap, foe.body) > 0 and not its.shield then
 			gain += star(foe.side, foe.monster, 1)
-			sprung[me.side] = true
+			sprung[me.side], me.sprung = true, true
 		end
 		if foe.side.trap >= 0 and Rules.clash(foe.side.trap, me.body) > 0 and not mine.shield then
 			got += star(me.side, me.monster, 1)
-			sprung[foe.side] = true
+			sprung[foe.side], foe.sprung = true, true
 		end
 		if n > 0 then
 			local room = down.side.need - down.monster.stars
@@ -434,10 +447,12 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 			end
 			if down.trait.hurt and not down.monster.spent then
 				down.monster.spent = true
+				down.shows = down.monster.stuff
 				down.trait.hurt(down.side, down.monster)
 			end
 			if up.trait.won and not up.monster.spent then
 				up.monster.spent = true
+				up.shows = up.monster.stuff
 				up.trait.won(up.side, down.side, up.body, down.body)
 			end
 		end
@@ -496,6 +511,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 			if trait(out).rests and out.stars > 0 and out.stars < side.need then
 				out.stars -= 1
 				out.spent = true
+				one.shows = out.stuff
 			end
 		end
 		side.act, side.last = one.index, one.body
@@ -506,6 +522,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 			return
 		elseif one.trait.lastBeat and not monster.spent and not (side.shrinks and side.most > 0) then
 			monster.spent = true
+			one.shows = monster.stuff
 			return
 		elseif side.shrinks and side.most > 0 then
 			while side.most > 0 and monster.stars >= side.need do
@@ -528,9 +545,12 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 	end
 	close(foe, "foe")
 	result.foeStars, result.foeIndex = foe.monster.stars, foe.index
+	result.shows, result.slid, result.sprung = foe.shows, foe.slid, foe.sprung
 	for _, id in ids do
 		close(us[id], id)
-		result.sides[id].stars = us[id].monster.stars
+		local one, told = us[id], result.sides[id]
+		told.stars = one.monster.stars
+		told.shows, told.slid, told.sprung = one.shows, one.slid, one.sprung
 	end
 	for side, index in pulled do
 		local one = side.team[index] -- being pulled is no swap of one's own: it is not counted

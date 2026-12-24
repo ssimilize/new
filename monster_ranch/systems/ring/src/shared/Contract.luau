@@ -39,7 +39,10 @@ return function(T, _Content)
 		Events = {
 			-- { fight, beat, kitten = boolean } or { fight, beat, body }: only for whoever may know it, in a hidden fight
 			"Sees",
-			"Beat", -- { fight, beat, foe, body, sides = { u<id> = { body, hit, star } }, shaken, powers }
+			-- { fight, beat, at, foe = body, sides = { u<id> = { body, won, tie, spared, power?, gain, got, stars, id, monster, shows?, slid?, sprung? } },
+			-- lost, shaken, lights, rests, power | false, shows?, slid?, sprung?, over | false, foeStars, foeIndex }
+			-- shows = its stuff did what it does; slid = its power slid off foil; sprung = its echo hit
+			"Beat",
 		},
 		Topics = {
 			"Began", -- player, { fight, kind }
