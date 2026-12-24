@@ -10,6 +10,11 @@ return function(t)
 		end
 	end
 
+	-- How the things of a land look has its own specs.
+	local function problems(c)
+		return c:Problems({ "^%[Kit%]" })
+	end
+
 	local function world()
 		local at = {}
 		local h = t.TestKernel.new({
@@ -56,7 +61,7 @@ return function(t)
 		it("shows everybody who is near, where they are", function()
 			local _, _, Wild, c, stand = world()
 			go(c, 3)
-			expect(c:Problems()).toEqual({})
+			expect(problems(c)).toEqual({})
 			local mine = c.kernel:Get("Wild")
 			local near = Wild:Near(335, 330, Config.SEEN[1] - 15)
 			expect(#near > 4).toBe(true)
@@ -68,10 +73,11 @@ return function(t)
 			end
 			expect(mine:Stats().all >= #near).toBe(true)
 			-- Far away nobody of them is left, neither as a row nor as a body.
+			Wild:Spawn({ line = "staticat", stuff = "ink", size = 1, x = -600, z = -570 })
 			stand(-600, -600)
 			go(c, 3)
 			expect(mine:Row(near[1].key)).toBe(nil)
-			expect(c:Problems()).toEqual({})
+			expect(problems(c)).toEqual({})
 		end)
 
 		it("moves without a jump, also when packets are lost or late", function()
@@ -97,6 +103,24 @@ return function(t)
 			expect(h ~= nil).toBe(true)
 		end)
 
+		it("lets nobody vanish while the server stutters", function()
+			local h, _, Wild, c = world()
+			go(c, 3)
+			local mine = c.kernel:Get("Wild")
+			local before = mine:Stats()
+			expect(before.bodies > 0).toBe(true)
+			-- Four seconds in which the server says nothing at all.
+			local tick = h.adapters._step
+			h.adapters._step = nil
+			go(c, 4)
+			expect(mine:Stats().all).toBe(before.all)
+			expect(mine:Stats().bodies >= before.bodies).toBe(true)
+			h.adapters._step = tick
+			go(c, 1)
+			expect(mine:Row(Wild:Near(335, 330, 60)[1].key) ~= nil).toBe(true)
+			expect(problems(c)).toEqual({})
+		end)
+
 		it("tells the ring who wants to play, and when it has given up", function()
 			local _, _, Wild, c = world()
 			local told = {}
@@ -114,7 +138,7 @@ return function(t)
 			go(c, 4)
 			expect(table.find(told, "bowed " .. one.key) ~= nil).toBe(true)
 			expect(table.find(told, "rested " .. one.key) ~= nil).toBe(true)
-			expect(c:Problems()).toEqual({})
+			expect(problems(c)).toEqual({})
 		end)
 	end)
 end

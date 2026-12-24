@@ -11,23 +11,27 @@ return function(s)
 	local Far = require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Land.Far)
 	h:Advance(((10 - Land:Hour()) % 24) * 60)
 
-	-- A wide and quiet place: the fewest things around it, and even ground.
+	-- A wide and quiet place: nothing large in the picture, and even ground.
 	local X, Z, best = 0, 0, math.huge
-	for x = -240, 240, 60 do
-		for z = -180, 240, 60 do
+	for x = -520, 520, 40 do
+		for z = -480, 520, 40 do
 			local y = Ground.Height(x, z)
 			local bad = if y < 2 then 1e6 else 0
-			for _, thing in Land:Things(x, z - 40, 90) do
-				bad += thing.r or 0
+			for _, thing in Land:Things(x, z - 30, 120) do
+				bad += (thing.r or 0) ^ 2
 			end
-			for _, d in { { 60, 0 }, { -60, 0 }, { 0, -90 } } do
-				bad += math.abs(Ground.Height(x + d[1], z + d[2]) - y)
+			for dx = -90, 90, 45 do
+				for dz = -130, 50, 45 do
+					local there = Ground.Height(x + dx, z + dz)
+					bad += (there - y) ^ 2 * 0.5 + (if there < 1 then 300 else 0)
+				end
 			end
 			if bad < best then
 				X, Z, best = x, z, bad
 			end
 		end
 	end
+	print("at", X, Z, "how bad", math.floor(best))
 	for _, herd in
 		{
 			{ line = "staticat", x = X - 40, z = Z - 20, r = 28, n = { 6, 4, 0, 0 } },
@@ -52,7 +56,6 @@ return function(s)
 	s.game:GetService("Players").LocalPlayer.Character = body
 
 	h:System("Mount"):Put(s.player, eye.X, eye.Y, eye.Z, "film", 0)
-	print("at", X, Z)
 	s:PaintedSky()
 	for x = -512, 512, 256 do
 		for z = -512, 256, 256 do
@@ -64,9 +67,24 @@ return function(s)
 	-- The picture tool lets the server tick once a second; then the herds would fall silent and vanish. Here it ticks at its true
 	-- beat, a third of the herds every thirtieth of a second.
 	local function go(seconds)
-		for _ = 1, math.round(seconds * 30) do
+		for i = 1, math.round(seconds * 30) do
 			s:Step(1 / 30)
 			h.adapters._step()
+			if i % 30 == 0 then
+				local mine = c.kernel:Get("Wild"):Stats()
+				print(
+					"second",
+					i / 30,
+					"of",
+					seconds,
+					"all",
+					mine.all,
+					"bodies",
+					mine.bodies,
+					"shapes",
+					mine.shapes
+				)
+			end
 		end
 	end
 	local function look(from, to, fov)

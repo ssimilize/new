@@ -34,9 +34,11 @@ local rows: { [number]: any } = {}
 local list: { any } = {}
 local bodies = 0
 local spent = 0
+local newest = 0 -- server time of the last packet about anybody
 local asked: { [number]: number } = {} -- [id] = when the server was asked who that is
 
-local SILENT = 2.5 -- seconds without a word: it is far away
+local SILENT = 2.5 -- seconds without a word while others are told: it is far away
+local STILL = 9 -- seconds without a word about anybody. Before that the server only stutters, and nobody vanishes for it
 local BOWS = 46 -- studs: so far one can be asked to play
 local HELD, BOW = Herd.CODE.held, Herd.CODE.bow
 local ACTS = Herd.ACTS
@@ -145,6 +147,7 @@ local function viewer(row): (Vector3?, any)
 end
 
 local function told(data: buffer, at: number)
+	newest = max(newest, at)
 	for from = 0, buffer.len(data) - Herd.ROW, Herd.ROW do
 		local id, x, z, r, size, act = Herd.read(data, from)
 		local row = rows[id]
@@ -220,7 +223,7 @@ local function rank()
 	local now = ctx:Now()
 	for i = #list, 1, -1 do
 		local row = list[i]
-		if now - row.track.last > SILENT then
+		if newest - row.track.last > SILENT or now - row.track.last > STILL then
 			drop(row)
 			continue
 		end
@@ -356,7 +359,7 @@ function Wild.Init(context)
 	table.clear(rows)
 	table.clear(list)
 	table.clear(asked)
-	bodies = 0
+	bodies, newest = 0, 0
 	far = Far.new(ctx)
 	Bowl.start(ctx)
 	ctx.Net:On("Herd", told)
