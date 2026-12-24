@@ -152,6 +152,7 @@ def main() -> int:
     parser.add_argument("--gif", action="store_true", help="also make a GIF, at the scene's own speed")
     parser.add_argument("--size", default="1136x640", help="the screen in points (default 1136x640; small phone 568x320)")
     parser.add_argument("--scale", type=float, help="pixels a point (default 2 below 700 points wide, else 1)")
+    parser.add_argument("--limit", type=int, default=LUNE_LIMIT, help=f"seconds the scene may take (default {LUNE_LIMIT}); a tour of many places needs more")
     parser.add_argument("--time", action="store_true", help="say how long each step took")
     options = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -181,7 +182,7 @@ def main() -> int:
         with slot("shot", slots.usual("shot", what)) as (place, waited):
             began += waited
             work.mkdir()
-            code, lines = run([lune, "run", "scripts/scene", "--", file, work.as_posix(), str(width), str(height)], LUNE_LIMIT, place, what, cwd=ROOT)
+            code, lines = run([lune, "run", "scripts/scene", "--", file, work.as_posix(), str(width), str(height)], options.limit, place, what, cwd=ROOT)
         failed = tell(lines) or code != 0
         if code == 75:
             return 75

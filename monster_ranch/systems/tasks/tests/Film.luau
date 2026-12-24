@@ -17,7 +17,26 @@ Film.__index = Film
 local TILE = 128
 local BAKED = 40 -- seconds of the scene at most until every thing is there
 
+-- A tour: many scenes with one start of the game, for a start costs more than all their pictures.
+--		return Film.tour({ require("./cork.scene"), ... })      the first one says which systems there are
+local running: { [any]: any } = {}
+
+function Film.tour(scenes: { (any) -> () }): (any) -> ()
+	return function(s)
+		for n, scene in scenes do
+			local ok, why = pcall(scene, s)
+			if not ok then
+				print("film: scene " .. n .. " of the tour stopped: " .. tostring(why))
+			end
+		end
+	end
+end
+
 function Film.new(s: any, options: any): any
+	local before = running[s]
+	if before then
+		return before:_next(options)
+	end
 	local server, client = table.clone(Real.SERVER), table.clone(Real.CLIENT)
 	if options.wild then
 		table.insert(server, "wild")
@@ -40,6 +59,7 @@ function Film.new(s: any, options: any): any
 	sea.Position = Vector3.new(self.place.world.x, -0.2, self.place.world.z)
 	sea.Color, sea.Transparency, sea.CastShadow = Color3.fromRGB(38, 176, 224), 0.25, false
 	sea.Parent = s.workspace
+	self.sea = sea
 	s:PaintedSky()
 	self.real:Run(function() -- no rain in a picture that does not ask for it
 		c.kernel:Get("Land"):Ask(nil, options.coat or "clear")
@@ -49,6 +69,25 @@ function Film.new(s: any, options: any): any
 	self:Size(options.size)
 	s:Step(2)
 	self:_baked()
+	running[s] = self
+	return self
+end
+
+function Film:_next(options: any): any
+	self:Eyes()
+	self.sight = math.max(options.sight or 256, self.sight)
+	self:Size(0)
+	self.real:Lights(options.lights or 3)
+	self:_at(options.task)
+	self.sea.Position = Vector3.new(self.place.world.x, -0.2, self.place.world.z)
+	self:Go(options.at[1], options.at[2], options.turn)
+	self:Size(options.size)
+	self.s:Step(3)
+	self:_baked()
+	self.real:Run(function()
+		self.real.c.kernel:Get("Mount"):Eye():Behind()
+	end)
+	self.s:Step(0.5)
 	return self
 end
 

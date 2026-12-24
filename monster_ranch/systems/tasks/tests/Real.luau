@@ -29,12 +29,17 @@ function Real.new(h: any, c: any, p: any, lights: number?): any
 	Solid.on(c)
 	self.Big, self.Mount = h:System("Big"), h:System("Mount")
 	self.Tasks, self.Land = h:System("Tasks"), h:System("Land")
+	self:Lights(lights or 1)
+	return self
+end
+
+-- So many of her own at least.
+function Real:Lights(lights: number)
 	for _, why in { "friend", "toon", "jelly", "clay", "plush", "foil" } do
-		if self.Big:Pool(p) < (lights or 1) then
-			self.Big:Grant(p, why)
+		if self.Big:Pool(self.p) < lights then
+			self.Big:Grant(self.p, why)
 		end
 	end
-	return self
 end
 
 function Real:Run(fn: () -> ())
