@@ -20,6 +20,9 @@
 	Critters.Scene() -> { height, bodies }     for the guard of the camera
 	Critters.Floor(fn?)                      fn(x, z) -> studs or nil: the ground of the world, everybody who walks stays on it
 	Critters.Preload(line, form, stuff?)     fetches a body before it is needed
+	Critters.Mine(line?, stuff?, form? = 1) -> are they here     the monster she rides: its four bodies come before all others, this form
+	                                         first, and stay until the next Mine; ask again whenever you like. While it says false keep
+	                                         the one she has, so nobody sees a ball instead of a monster
 	Critters.Ahead(coat, seconds? = 20)      a weather comes: the pictures of this coat are painted for every body in sight and for
 	                                         those that come into sight meanwhile, so that `Coat` changes them in the same frame
 	Critters.Height(kg) -> studs
@@ -990,6 +993,27 @@ function Critters.Preload(line: string, form: number, stuff: string?)
 		local name = Rig.formOf(line, form)
 		world.meshes:Get(name, false, nil, if Rig.get(name).kit then Stuffs.dress(line, stuff) else nil)
 	end
+end
+
+function Critters.Mine(line: string?, stuff: string?, form: number?): boolean
+	if not world then
+		return false
+	end
+	local list = {}
+	if line then
+		local first = form or 1
+		for i = 0, 3 do
+			local name = Rig.formOf(line, (first - 1 + i) % 4 + 1)
+			table.insert(list, { name, if Rig.get(name).kit then Stuffs.dress(line, stuff) else nil })
+		end
+	end
+	world.meshes:Mine(list)
+	for _, one in list do
+		if not world.meshes:Has(one[1], false, one[2]) then
+			return false
+		end
+	end
+	return true
 end
 
 function Critters.Ahead(coat: string, seconds: number?)

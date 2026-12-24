@@ -10,6 +10,7 @@
 		meshes:Clone(template, k)      -> MeshPart, { Bone }   k = studs for one body height
 		meshes:Tidy(critters, limits)  lets go of workshop bodies that none of these wears and nobody asked for lately; at once
 		                               when all together weigh more than limits.mb
+		meshes:Mine({ { form, dress? } })   these are the player's own: they come before all others and are never let go of
 		meshes:Weight() -> MB, count   what the workshop bodies here weigh, computed: triangles and pictures
 		meshes:Destroy()
 
@@ -39,7 +40,7 @@ local SLICE, COVERED = 0.003, 0.012 -- seconds a frame for all bodies that are b
 
 function Meshes.new()
 	return setmetatable(
-		{ ready = {}, asked = {}, waiting = {}, jobs = {}, queue = {}, busy = 0, dead = false },
+		{ ready = {}, asked = {}, waiting = {}, jobs = {}, queue = {}, busy = 0, dead = false, mine = {} },
 		Meshes
 	)
 end
@@ -55,8 +56,8 @@ end
 
 -- While the cover sleeps one body after the other, in the order they were asked for: the first one is what it waits for.
 local building = false
-local function build(kit: any, light: boolean, slices: number?): any
-	while building and Cover.Share(0, 1) == 1 do
+local function build(kit: any, light: boolean, slices: number?, mine: boolean): any
+	while building and not mine and Cover.Share(0, 1) == 1 do
 		task.wait()
 	end
 	building = true
@@ -86,12 +87,19 @@ local function sew(kit: any, light: boolean, dress: any, slices: number?, wanted
 	return if ok then made else error(made, 0)
 end
 
-local function make(form: string, light: boolean, dress: any, slices: number?, wanted: () -> boolean): any
+local function make(
+	form: string,
+	light: boolean,
+	dress: any,
+	slices: number?,
+	wanted: () -> boolean,
+	mine: boolean
+): any
 	local rig = Rig.get(form)
 	if rig.kit and dress then
 		return sew(rig.kit, light, dress, slices, wanted)
 	elseif rig.kit then
-		return build(rig.kit, light, slices)
+		return build(rig.kit, light, slices, mine)
 	end
 	local body = rig.body
 	local id = if light then body.light or body.mesh else body.mesh
@@ -130,11 +138,11 @@ local function wish(job: any): number?
 	return best
 end
 
--- The next one to make. Plain bodies come in the order they were asked for.
+-- The next one to make: her own, then plain bodies in the order they were asked for, then the others.
 function Meshes:_pick(): any
 	local best, most = nil, -1
 	for i, job in self.queue do
-		local much = if job.dress then wish(job) else math.huge
+		local much = if self.mine[job.key] then math.huge elseif job.dress then wish(job) else 1e9
 		if much and much > most then
 			best, most = i, much
 		end
@@ -142,8 +150,18 @@ function Meshes:_pick(): any
 	return best and table.remove(self.queue, best)
 end
 
+-- Her own do not wait for a place in the line either.
+function Meshes:_hers(): boolean
+	for _, job in self.queue do
+		if self.mine[job.key] then
+			return true
+		end
+	end
+	return false
+end
+
 function Meshes:_next()
-	while self.busy < AT_ONCE and #self.queue > 0 and not self.dead do
+	while (self.busy < AT_ONCE or self:_hers()) and #self.queue > 0 and not self.dead do
 		local job = self:_pick()
 		if not job then -- nobody waits for any of them now
 			for _, one in self.queue do
@@ -157,8 +175,8 @@ function Meshes:_next()
 			local ok, part
 			for try = 1, TRIES do
 				ok, part = pcall(make, job.form, job.light, job.dress, job.slices, function()
-					return not self.dead and wish(job) ~= nil
-				end)
+					return not self.dead and (self.mine[job.key] or wish(job) ~= nil)
+				end, self.mine[job.key] == true)
 				if ok or self.dead or part == Meshes.NOBODY then
 					break
 				end
@@ -277,6 +295,28 @@ function Meshes:Get(
 	return nil
 end
 
+-- list = { { form, dress } }: the small copy of the first one is there soonest, then the four as they are.
+function Meshes:Mine(list: { any })
+	local before = self.mine
+	self.mine = {}
+	for _, one in list do
+		for _, light in { true, false } do
+			local key = Meshes.key(one[1], light, one[2])
+			self.mine[key] = true
+			if before[key] == nil and not self.ready[key] and self.jobs[key] then
+				self.jobs[key].free = true
+			end
+		end
+	end
+	if list[1] then
+		self:Get(list[1][1], true, nil, list[1][2])
+	end
+	for _, one in list do
+		self:Get(one[1], false, nil, one[2])
+	end
+	self:_next()
+end
+
 -- Lets go of one at once; who wears it keeps it.
 function Meshes:Drop(key: string)
 	local template = self.ready[key]
@@ -336,7 +376,7 @@ function Meshes:Tidy(critters: { any }, limits: any)
 	end
 	local spare = {}
 	for key, template in self.ready do
-		if typeof(template) == "table" and template.parts and not worn[key] then
+		if typeof(template) == "table" and template.parts and not worn[key] and not self.mine[key] then
 			table.insert(spare, key)
 		end
 	end
