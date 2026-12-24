@@ -24,6 +24,7 @@ local HomeConfig = require(replicated.Systems.Home.Config)
 local HomeRules = require(replicated.Systems.Home.Rules)
 local Lines = require(replicated.Content.Lines)
 local Powers = require(replicated.Content.Powers)
+local Big = require(replicated.Content.Big)
 local Works = require(replicated.Content.Works)
 local Tables = require(replicated.Systems.Work.Tables)
 
@@ -122,6 +123,9 @@ function Day:_pour(player: any, place: string, row: any): boolean
 	local ok = table.find(self.Friends:Team(player), row.id) == nil
 		and Big:Size(her) > 0
 		and Big:Pour(player, her, key, row.done)
+	if ok then
+		Big:SetSize(player, her, 0) -- also when there was light to spare: she sleeps as a kitten
+	end
 	if ok or Big:SetSize(player, key, row.done) then
 		row.on = slot
 		return true
@@ -130,7 +134,9 @@ function Day:_pour(player: any, place: string, row: any): boolean
 end
 
 -- As large as she was when she last worked, or as large as there is light for. She may be out with her player: then she is his affair.
-function Day:_rise(player: any, row: any)
+function Day:_rise(player: any, place: string)
+	local save = self.ctx:Section(player)
+	local row = save.places[place]
 	if table.find(self.Friends:Team(player), row.id) then
 		return
 	end
@@ -140,6 +146,7 @@ function Day:_rise(player: any, row: any)
 			break
 		end
 	end
+	Tables.resize(save, place, self.Big:Size(key)) -- nobody works as a hill without the lights of one
 end
 
 function Day:_great(player: any): boolean
@@ -168,7 +175,7 @@ function Day:Stands(player: any)
 		for _, place in woke do
 			save.places[place].on = nil
 			Tables.wake(save, place)
-			self:_rise(player, save.places[place])
+			self:_rise(player, place)
 		end
 	end
 	self:Again(player)
@@ -247,9 +254,10 @@ end
 function Day:Come(player: any)
 	self.busy = true
 	self:Count(player, true)
-	for _, row in self.ctx:Section(player).places do
+	self:_great(player) -- first what is finished, then who goes on
+	for place, row in self.ctx:Section(player).places do
 		if not (row.done and row.done >= 2) then
-			self:_rise(player, row)
+			self:_rise(player, place)
 		end
 	end
 	self.busy = false
@@ -260,6 +268,15 @@ end
 function Day:Go(player: any)
 	self:Count(player)
 	self.now[player] = nil
+	-- Who walks with her goes to work as soon as she is away: as large as the home has light for.
+	local save, team, free =
+		self.ctx:Section(player), self.Friends:Team(player), self.Big:Free(player, "home")
+	for place, row in save.places do
+		if not row.on and table.find(team, row.id) then
+			Tables.resize(save, place, Tables.fits(row.size, free))
+			free -= Big.cost(row.size)
+		end
+	end
 	self.ctx:Dirty(player)
 	local name = "u" .. player.UserId
 	self.ctx:Global().crews[name] = nil
@@ -285,6 +302,10 @@ function Day:Rest(player: any, place: string)
 	local save = self.ctx:Section(player)
 	if save.places[place] then
 		self:Again(player)
+		local row = save.places[place]
+		if not table.find(self.Friends:Team(player), row.id) then
+			self.Big:SetSize(player, self:_key(player, row.id), 0) -- while it is still the home that pays
+		end
 		save.places[place] = nil
 		self:Again(player)
 	end
@@ -310,11 +331,8 @@ function Day:Show(player: any, place: string, id: string)
 	if self.Friends.Leave then
 		self.Friends:Leave(player, id) -- it stays; the next one of the team leads
 	end
-	self:_rise(player, row)
+	self:_rise(player, place)
 	self.busy = false
-	if not table.find(self.Friends:Team(player), id) then
-		row.size = self.Big:Size(self:_key(player, id)) -- the home may have less light than the hand had
-	end
 	self:Again(player)
 end
 
