@@ -507,6 +507,8 @@ end
 
 -- ─── A clash ─────────────────────────────────────────────────────────────────────────
 
+local seen: { [number]: number } = {} -- how often these two sizes have met on this screen
+
 function Show:_meet(person, wins: boolean, of: any?)
 	local me, it = person.fighter, self.it
 	local w, l = if wins then me else it, if wins then it else me
@@ -516,9 +518,14 @@ function Show:_meet(person, wins: boolean, of: any?)
 		hw, tw, hl, tl = hl, tl, hw, tw
 	end
 	local sw, sl = if wins then person.size else self.its, if wins then self.its else person.size
-	local row = Clashes.of(sw, sl)
+	local pair = sw * 4 + sl
+	local times = if of and of.pair == pair then of.times else seen[pair] or 0
+	seen[pair] = times + 1
+	local row = Clashes.of(sw, sl, times)
 	self.meeting = {
 		row = row,
+		pair = pair,
+		times = times,
 		t = RUN,
 		cue = 1,
 		wins = wins,

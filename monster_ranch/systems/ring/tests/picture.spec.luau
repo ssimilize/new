@@ -32,11 +32,12 @@ return function(t)
 		c.world:Run(function()
 			for mine = 0, 3 do
 				for its = 0, 3 do
-					for _, wins in { true, false } do
+					for n = 0, 3 do
+						local wins, times = n % 2 == 0, n // 2
 						local a, turnA = Places.home("me", mine, its)
 						local b, turnB = Places.home("it", mine, its)
 						local w, l = if wins then mine else its, if wins then its else mine
-						local row = Clashes.of(w, l)
+						local row = Clashes.of(w, l, times)
 						local hw, hl = if wins then a else b, if wins then b else a
 						local function body(tall: number, at)
 							return {

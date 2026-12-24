@@ -2,7 +2,7 @@
 	Clashes: the ten meetings everybody knows and the six a power makes possible, as pure functions of time. t = 0 is the hit, on the one; the run-in begins at -0.2.
 	They use only what every body has: place, turning, tilting, pressing flat, and the acts all families know.
 
-		Clashes.of(winnerSize, loserSize) -> { name, long, cues = { { t, fn(c) } }, pose = fn(c, t) -> winner, loser }
+		Clashes.of(winnerSize, loserSize, times?) -> { name, long, cues = { { t, fn(c) } }, pose = fn(c, t) -> winner, loser }
 		c = { w, l = fighters; hw, hl = their homes; m = where they meet; tw, tl = their turns; dw, dl = heights in studs;
 		      side = 1 when the loser is right of the winner; stage (Stand); gone = { w?, l? } (popped into something else since) }
 
@@ -838,8 +838,19 @@ function Clashes.beside(c: any, t: number, won: boolean): any
 	}
 end
 
-function Clashes.of(winner: number, loser: number): any
-	return Clashes[winner .. "" .. loser]
+require(script.Parent.Seconds)(Clashes, {
+	up = up,
+	leap = leap,
+	hit = hit,
+	sound = sound,
+	act = act,
+	land = land,
+})
+
+-- `times` = how often she has seen these two meet: the first one first, then in turns.
+function Clashes.of(winner: number, loser: number, times: number?): any
+	local row = Clashes[winner .. "" .. loser]
+	return if row and row.other and (times or 0) % 2 == 1 then row.other else row
 end
 
 return Clashes
