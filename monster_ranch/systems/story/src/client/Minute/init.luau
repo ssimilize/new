@@ -358,9 +358,15 @@ function Minute:Tap(size: number): boolean
 end
 
 function Minute:Hint(): (string?, Vector3?)
-	if self.Phase == "ride" and self.pushed < 0.4 and self.time > 0.6 then
-		return "drag"
-	elseif self.Phase == "ride" and self.tapped == 0 and self.pushed > 4 then
+	if self.Phase == "ride" then
+		-- First how one steers, then that the four beside her can be tapped; five seconds each, and who has understood sees neither.
+		local steers, taps = self.pushed > 0.4, self.tapped > 0
+		local turn = math.floor((self.time - 0.6) / 5)
+		if self.time < 0.6 or steers and (taps or self.pushed < 4) then
+			return nil
+		elseif not steers and (taps or turn % 2 == 0) then
+			return if turn % 3 < 2 then "drag" else nil
+		end
 		return "size"
 	elseif self.Phase == "catch" and not self.caught and self.time > 0.8 then
 		local first = select(2, next(self.loose))
@@ -1064,7 +1070,8 @@ function Minute:_catches(dt: number)
 		self.rider:Face("sad")
 		self.rider:Look(nil)
 		self.mama:Mood("sad")
-		self:_mow(true)
+		self:_mow("face")
+		self:_sun(true)
 	end)
 	self:_sits(dt)
 	self:_at(0.15, "looks", function()
@@ -1120,10 +1127,14 @@ function Minute:_lightStep(dt: number)
 	end
 	self.sparkAt = at
 	self.spark:At(CFrame.new(at) * CFrame.Angles(0, t * 3, 0), 0.34 + 0.03 * sin(t * 9))
-	-- It is in her: she looks at him. Then at the light, and he does too.
-	local his = self.Phase == "sneeze" and not self.sneezed
-	self.mama:LookAt(if his then self.rider:Head() else at)
-	self.rider:Look(if self.Phase == "flight" then at else nil)
+	-- It is in her: she looks at him. She has sneezed: with big eyes at whoever sits before the screen. Then at the light, and he too.
+	local sneeze = self.Phase == "sneeze"
+	self.mama:LookAt(
+		if sneeze and not self.sneezed then self.rider:Head() elseif sneeze then self:_lens(1) else at
+	)
+	-- He looks after the thief, and only then at what is left to them.
+	local thief = self.Phase == "flight" and self.time < AWAY * 0.75 and self.most
+	self.rider:Look(if thief then thief:At("seat").Position elseif self.Phase == "flight" then at else nil)
 end
 
 function Minute:_sneeze(dt: number)
@@ -1217,9 +1228,8 @@ end
 
 function Minute:_away(dt: number)
 	self:_at(0, "off", function()
-		if self.rider then
-			self.rider:Look(nil)
-		end
+		self:_mow("back")
+		self:_sun(false)
 		self:_play("giggle", { at = self.baron, pitch = 0.7 })
 	end)
 	if not self.told then
@@ -1243,7 +1253,8 @@ function Minute:_release(seconds: number)
 		self.light = nil
 	end
 	self:_ladder(false)
-	self:_mow(false)
+	self:_mow(nil)
+	self:_sun(false)
 	self:_dry()
 	local Hud = self.ctx:Get("Hud")
 	if Hud then
@@ -1524,12 +1535,25 @@ function Minute:_lens(k: number): Vector3
 	return V(at.X, max(self.lap.Y + 2.5, self.height(at.X, at.Z) + 1.4), at.Z)
 end
 
--- No blade of grass between the eye and the two of them.
-function Minute:_mow(on: boolean)
+-- In the morning the eye looks at the two of them against the sun, and she, whom one has to love now, would be a dark lump. So for these
+-- two pictures, between two cuts, it stands behind the lens.
+function Minute:_sun(on: boolean)
+	if on and not self.sun then
+		self.sun = self.ctx.Stage.Light:Push("face", { clock = 16.1 }, 0)
+	elseif not on and self.sun then
+		self.sun:Release(0)
+		self.sun = nil
+	end
+end
+
+-- No blade of grass between the eye and the two of them: "face", "back" (over his shoulder) or nil.
+function Minute:_mow(where: string?)
 	local Land = self.ctx:Get("Land")
 	if Land and Land.Roof then
-		local at = self.lap.Position:Lerp(self:_lens(0), 0.6)
-		Land:Roof("minute", if on then { x = at.X, z = at.Z, r = 5.5, low = -1e6, high = -1e6 } else nil)
+		local at = if where == "back"
+			then (self.lap * CFrame.new(1, 0, 1.5)).Position
+			else self.lap.Position:Lerp(self:_lens(0), 0.6)
+		Land:Roof("minute", if where then { x = at.X, z = at.Z, r = 5.5, low = -1e6, high = -1e6 } else nil)
 	end
 end
 
@@ -1573,12 +1597,10 @@ function Minute:_eye(dt: number): (CFrame, number)
 		local k = smooth((if phase == "catch" then t else t + CATCH) / (CATCH + SNEEZE))
 		return look(self:_lens(k), (self.lap * CFrame.new(0.05, 2.1, -0.45)).Position), 41 - 6 * k
 	end
-	-- Over his shoulder: the thief gets smaller, the light goes round.
+	-- From behind his shoulder, along his own gaze: the head lower left, the thief over the land, higher and smaller.
 	local k = smooth(t / AWAY)
-	local from = (self.lap * CFrame.new(2.6, 4.9 + k * 1.2, 8.5 + k * 2.4)).Position
-	local him = self.most and self.most:At("seat").Position or self.baron
-	local goal = (self.lap * CFrame.new(0, 3.4, -4)).Position:Lerp(him, 0.55)
-	return look(from, goal), 58
+	local from = self.lap * CFrame.new(2, 3.5 + 0.3 * k, 4.5 + 1.3 * k)
+	return from * CFrame.Angles(0, rad(2), 0) * CFrame.Angles(rad(3 + 11 * smooth(t / 1.8)), 0, 0), 58
 end
 
 function Minute:Destroy()
