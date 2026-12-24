@@ -193,9 +193,11 @@ return {
 					end, w.ink)
 				end
 				held:Put(
-					w.Shape
-						.new()
-						:Add(button, out * CFrame.new(0, -long * 0.62, 0.3) * CFrame.Angles(0, math.pi, 0)),
+					Small.move(
+						w,
+						button,
+						out * CFrame.new(0, -long * 0.62, 0.3) * CFrame.Angles(0, math.pi, 0)
+					),
 					own("medal", { line = 0.024 }),
 					3
 				)

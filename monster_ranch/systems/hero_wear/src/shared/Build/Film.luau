@@ -17,7 +17,9 @@
 		Film.scratch(w) -> fn(u, v) -> boolean      a thin line straight down, here and there
 		Film.bow(w, { size = 1, colour, line = colour of its pleats }) -> Shape      a tied bow around its knot, looks to -Z, 0.72 wide
 ]]
-local Colour = require(game:GetService("ReplicatedStorage").Packages.Shape).Colour
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Colour = require(ReplicatedStorage.Packages.Shape).Colour
+local Small = require(ReplicatedStorage.Systems.HeroHair.Build.Small)
 type Any = any
 type Over = (number, number, number, number, number, number, number) -> number
 local floor, abs, sin, cos, min, max, clamp, rad =
@@ -295,7 +297,7 @@ function Film.bow(w: Any, o: Any): Any
 				return 0.009 - min(abs(x - 0.07 * k * t), abs(x + 0.075 * k * t))
 			end, line)
 		end
-		shape:Add(wing, CFrame.Angles(0, 0, rad(-90 * side)))
+		Small.join(shape, wing, CFrame.Angles(0, 0, rad(-90 * side)))
 	end
 	shape:Add(
 		w.Loft.make({

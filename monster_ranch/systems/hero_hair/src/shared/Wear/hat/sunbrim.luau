@@ -250,11 +250,6 @@ return {
 				middle = { 0, 0.42 },
 				colour = if layer == 1 then amber else gold,
 			})
-			if layer == 2 or w.far then
-				cut(one, function(x, y)
-					return 0.014 - math.abs(x) - math.max(y - 0.52, 0) * 0.2
-				end, amber)
-			end
 			for i = 1, many do
 				ring:Add(
 					one,
@@ -264,6 +259,15 @@ return {
 				)
 			end
 		end
+		-- A crease down the middle of every petal in front (one rule for all of them, folded round the ring).
+		local many = if w.far then 7 else 12
+		local turn = math.pi * 2 / many
+		cut(ring, function(x, y)
+			local r = math.sqrt(x * x + y * y)
+			local a = math.atan2(-x, y) - (if w.far then turn * 0.5 else 0)
+			local side = r * math.sin(a - turn * math.floor(a / turn + 0.5))
+			return 0.014 - math.abs(side) - math.max(r - 0.52, 0) * 0.2
+		end, amber)
 		put("petals", ring, at, 0.02, false)
 		local brown = 0x7A3E1C
 		local heart =

@@ -303,4 +303,59 @@ function Small.move(w: any, shape: any, place: CFrame): any
 	return new
 end
 
+-- One shape into another, and its paint with it: its rules are asked only inside the box it fills there.
+function Small.join(into: any, shape: any, place: CFrame): any
+	local rules = shape.rules
+	into:Add(shape, place)
+	if not rules then
+		return into
+	end
+	local back, near = place:Inverse(), 0.004
+	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
+	for n = 1, #shape.x do
+		local at = Vector3.new(shape.x[n], shape.y[n], shape.z[n])
+		low, high = low:Min(at), high:Max(at)
+	end
+	local function asked(what: any, off: (any) -> any): any
+		if type(what) ~= "function" then
+			return what
+		end
+		return function(x: number, y: number, z: number, a: number?, b: number?, c: number?, ...: any): any
+			local at = back * Vector3.new(x, y, z)
+			if
+				at.X < low.X - near
+				or at.Y < low.Y - near
+				or at.Z < low.Z - near
+				or at.X > high.X + near
+				or at.Y > high.Y + near
+				or at.Z > high.Z + near
+			then
+				return off(...)
+			end
+			local way = back:VectorToWorldSpace(Vector3.new(a or 0, b or 0, c or 0))
+			return what(at.X, at.Y, at.Z, way.X, way.Y, way.Z, ...)
+		end
+	end
+	local function same(colour: any): any
+		return colour
+	end
+	into.rules = into.rules or {}
+	for _, rule in rules do
+		local one = table.clone(rule)
+		local none = if rule.half then 1 else -1 -- (a line is where the field is 0, a patch where it is above 0)
+		one.field = asked(rule.field, function()
+			return none
+		end)
+		one.inside, one.outside = asked(rule.inside, same), asked(rule.outside, same)
+		if rule.outside ~= nil and type(rule.outside) ~= "function" then
+			local colour = rule.outside
+			one.outside = asked(function()
+				return colour
+			end, same)
+		end
+		table.insert(into.rules, one)
+	end
+	return into
+end
+
 return Small

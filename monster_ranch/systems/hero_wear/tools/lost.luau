@@ -3,7 +3,8 @@
 
 	What is painted on a piece (Cut in a painted slot) is a rule, asked for every pixel in the space the shape had then. `Shape:Add(shape, place)`
 	moves the corners and leaves the rules behind: craters, glints and eyes are gone, no spec fails, and only a picture shows it. This names every
-	line that does it. The way out: HeroHair.Build.Small.move(shape, place), which takes them along, or `on` and `at` in w:Put.
+	line that does it. The way out: HeroHair.Build.Small.move(w, shape, place), or Small.join(into, shape, place) for a part of something larger, or `on` and `at`
+	in w:Put. A piece that copies the rules by hand after the Add (berryberet, tapedfingers) is named too, and is right.
 ]]
 local process = require("@lune/process")
 local fs = require("@lune/fs")
@@ -13,6 +14,8 @@ local Wear = Loader.get("Packages.Wear")
 local Shape = Loader.get("Packages.Shape")
 local PALETTES = Loader.get("Systems.HeroWings.Palettes")
 local SKIP = { "aura", "awakening", "entrance", "trail", "steps", "hair" }
+
+local KNOW = { "move", "join", "at" }
 
 local lost: { [string]: boolean } = {}
 local add = Shape.Add
@@ -25,6 +28,10 @@ Shape.Add = function(self: any, other: any, ...: any): any
 			and not string.find(from, "packages/Wear", 1, true)
 		then
 			local upper, above = debug.info(3, "sl")
+			-- (Small.move, Small.join and Puff.at take them along.)
+			if table.find(KNOW, debug.info(2, "n")) then
+				return add(self, other, ...)
+			end
 			lost[string.format("%s:%d  (from %s:%d)", from, line, tostring(upper), above or 0)] = true
 		end
 	end

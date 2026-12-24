@@ -250,7 +250,7 @@ return {
 					return if z > 0 then -0.1 else 0.02 - sqrt((abs(x) - 0.045) ^ 2 + (y - 0.018) ^ 2)
 				end, black)
 			end
-			duck:Add(head, CFrame.new(0, 0.14, -0.08))
+			Small.join(duck, head, CFrame.new(0, 0.14, -0.08))
 			duck:Add(
 				w.Loft.make({ { 0, 0.036, 0.02 }, { 0.05, 0.046, 0.02 }, { 0.08, 0.03, 0.012 } }, {
 					sides = if far then 4 else 7,
