@@ -44,7 +44,7 @@ local Recipes = Loader.get("Packages.Craft.Recipes")
 local folders: any = Loader.game:GetService("ReplicatedStorage").Systems
 local wanted = {}
 for _, folder in folders:GetChildren() do
-	if (string.match(folder.Name, "^World%u") and folder.Name ~= "Worlds") or folder.Name == "Decor" then
+	if (string.match(folder.Name, "^World%u") and folder.Name ~= "Worlds") or folder.Name == "Decor" or folder.Name == "Folk" then
 		table.insert(wanted, folder)
 	end
 end
@@ -57,6 +57,9 @@ local list, problems = Recipes.collect({
 -- The makers of a recipe see what Recipes.compute gives them; the shapes are kept, so nothing is computed twice.
 local rows = {}
 for index, entry in list do
+	if entry.world == "folk" and not string.find(entry.name, "prize_") then
+		continue -- booths and hats stay with folk; what a champion gives away goes home
+	end
 	if (only and entry.world ~= only) or (part and index % of + 1 ~= part) then
 		continue
 	end

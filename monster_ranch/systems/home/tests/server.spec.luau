@@ -231,6 +231,13 @@ return function(t)
 	end)
 
 	describe("Home, rules", function()
+		it("has a place for what every champion gives away", function()
+			for _, id in { "folk/prize_peg", "folk/prize_ticket", "folk/prize_leaf" } do -- Folk's Cast
+				expect((Things.get(id) or {}).kind).toBe("land")
+				expect((Rules.again(id))).toBeNil() -- there is only this one
+			end
+		end)
+
 		it("finds a place for every thing in every size, and the gate stays free", function()
 			for step = 1, 10, 3 do
 				for _, id in { "toon/cottage", "toon_piano", "toon/sheep", "work_oven" } do

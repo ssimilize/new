@@ -1,7 +1,8 @@
 -- One thing on another, more of the same, a second one, suitcases and moods, as the server keeps them.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
-	local Rules, Config = t.Shared("Home", "Rules"), t.Shared("Home", "Config")
+	local Rules, Things, Config =
+		t.Shared("Home", "Rules"), t.Shared("Home", "Things"), t.Shared("Home", "Config")
 	local HOUSE = "toon/cottage"
 
 	-- So many friends, each of another family: that many lights of the home.
@@ -108,9 +109,10 @@ return function(t)
 			local slot = Home:Add(p, HOUSE, -20, 0)
 			expect(h:System("Big"):SetSize(p, Rules.key(p.UserId, slot), 1)).toBe(true)
 			local at = Home:Pieces(p)[slot]
+			local gap = math.ceil(2 * Things.wide(Things.get(HOUSE), 1) + 0.5) -- as the thumb strings them
 			local to = {}
 			for index = 1, 4 do
-				to[index] = { x = at.x + 6 * index, z = at.z, turn = 0 }
+				to[index] = { x = at.x + gap * index, z = at.z, turn = 0 }
 			end
 			expect(no(h, p, "Row", { slot = slot, to = to })).toBe("Not enough for that yet.")
 			Bag:Add(p, "thing", HOUSE, 1, "test")
