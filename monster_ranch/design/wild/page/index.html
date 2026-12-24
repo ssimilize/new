@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Londrina+Solid:wght@400;900&display=swap">
 <link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="edges.css">
 </head>
 <body>
 
@@ -30,12 +31,13 @@
   <div class="cloth"></div>
   <img class="opening" src="img/the_big.webp" width="1600" height="900" alt="A hero pulls golden lights out of a see-through giant as tall as a hill and pours them into a small yellow thunder cat">
   <div class="headline wrap" id="pour">
-    <h1><span class="line">I pulled the <b class="big">BIG</b> out of a giant</span> <span class="line">and gave it to my <b class="kit">kitten.</b></span></h1>
+    <h1><span class="line">I pulled the <b class="big">BIG</b> out of a <b class="gia">giant</b></span> <span class="line">and gave it to my <b class="kit">kitten.</b></span>
+    <span class="cat" aria-hidden="true"><img class="small" src="img/cat_1_stand.webp" alt=""><img class="large" src="img/cat_3_win2.webp" alt=""></span>
+    </h1>
     <div class="under">
       <p>Monster Ranch becomes one open world. Nine lands sewn together, full of wild monsters. Your monster is a kitten, a horse, a house or a hill, whenever you say so.</p>
       <button class="sewn" type="button" id="pourbutton" aria-pressed="false"><i class="knob"></i><span>Pour it into the kitten</span></button>
     </div>
-    <div class="cat" aria-hidden="true"><img class="small" src="img/cat_1_stand.webp" alt=""><img class="large" src="img/cat_3_win2.webp" alt=""></div>
     <div class="lights" aria-hidden="true"></div>
   </div>
 </section>
@@ -69,7 +71,7 @@
   </div>
   <div class="sizes">
     <img src="img/four_sizes.webp" width="1600" height="900" alt="The same thunder cat in four sizes: a kitten on the hero's head, a horse, a house and a hill">
-    <b style="left:20.5%;top:62%">0</b><b style="left:46.6%;top:82%">1</b><b style="left:63.4%;top:82%">3</b><b style="left:83%;top:74%">8</b>
+    <b style="left:6%;top:65%">0</b><b style="left:33.5%;top:87%">1</b><b style="left:55%;top:91%">3</b><b style="left:69.5%;top:86%">8</b>
   </div>
   <div class="wrap rules">
     <p>Take it out of a mushroom, a house, a sleeping monster, and pour it into yours.</p>
@@ -87,7 +89,7 @@
   <div class="wrap"><h2>What you do</h2></div>
   <div class="quilt">
     <article class="ride t-grass">
-      <!--P jungle_of_grass--><img src="img/way_back.webp" alt="A kitten sits on the hero's head"><!--/P-->
+      <!--P jungle_of_grass--><img src="img/studio_eye.webp" alt="Where the green meadow meets pink plush: mushroom houses, trees, a yellow thunder cat"><!--/P-->
       <div><h3>Ride</h3><p>Small: the grass is a jungle.<br>Big: you look over the clouds.</p></div>
     </article>
     <article class="pocket t-red">
@@ -241,9 +243,9 @@
   <div class="cloth"></div>
   <div class="wrap"><h2>Being built now</h2><p class="lead">Fourteen sessions work side by side. The first goal is the first evening in Toon Meadows: 45 minutes of play.</p></div>
   <div class="reel"><div>
-    <figure><img src="img/way_back.webp" alt=""><figcaption>The first second</figcaption></figure>
-    <figure><img src="img/land_toon.webp" alt=""><figcaption>Toon Meadows</figcaption></figure>
-    <figure><img src="img/the_big.webp" alt=""><figcaption>The first Big</figcaption></figure>
+    <figure><img src="img/way_back.webp" alt=""><figcaption>Minute 1: a kitten, and one light</figcaption></figure>
+    <figure><img src="img/land_toon.webp" alt=""><figcaption>The open meadow</figcaption></figure>
+    <figure><img src="img/the_big.webp" alt=""><figcaption>Minute 8: a first friend, and 3 Big</figcaption></figure>
     <figure class="eye"><img src="img/mountain_wakes.webp" alt="The hill opens an eye"><figcaption>Minute 45: the hill under your house opens an eye</figcaption></figure>
   </div></div>
   <div class="wrap"><p class="lead">Nothing is uploaded or published.</p></div>
@@ -253,7 +255,7 @@
 <section class="patch cotton last" id="vote" style="z-index:19">
   <div class="cloth"></div>
   <form class="wrap" id="form" onsubmit="return false">
-    <h2>Now you</h2>
+    <h2>Now you</h2><img class="peek" src="img/cat_1_sneak.webp" alt="">
     <div class="tally" aria-hidden="true"><i id="yarn"></i><svg id="yarnneedle"><use href="#needle"/></svg></div>
     <fieldset class="three-way"><legend>Is this the game you want?</legend>
       <label class="t-grass"><input type="radio" name="game" value="a"><i class="knob"></i><span>Yes, build it</span></label>
@@ -270,7 +272,7 @@
       <label><input type="checkbox" name="love" value="g"><i class="knob"></i><span>Thirty ways to get monsters</span></label>
       <label><input type="checkbox" name="love" value="h"><i class="knob"></i><span>The story</span></label>
     </fieldset>
-    <fieldset class="many"><legend>After the first evening in Toon Meadows, what should come first?</legend>
+    <fieldset class="many five"><legend>After the first evening in Toon Meadows, what should come first?</legend>
       <label><input type="radio" name="next" value="a"><i class="knob"></i><span>More lands</span></label>
       <label><input type="radio" name="next" value="b"><i class="knob"></i><span>Dreams</span></label>
       <label><input type="radio" name="next" value="c"><i class="knob"></i><span>More battles and champions</span></label>

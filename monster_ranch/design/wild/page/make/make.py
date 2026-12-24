@@ -1,6 +1,7 @@
 """python design/wild/page/make/make.py     shrinks the pictures into img/, makes the nine cloths and the seams.
 Real pictures of the game only. Run it again when labs/wildpics/out has something new."""
 import math, random
+from urllib.parse import quote
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -63,7 +64,8 @@ def pictures():
         f = ROOT / f"labs/webring/pics/staticat_{c}.webp"
         if f.is_file():
             im = Image.open(f).convert("RGBA")
-            im = im.crop(im.getchannel("A").point(lambda a: 255 if a > 20 else 0).getbbox())
+            im.putalpha(im.getchannel("A").point(lambda a: 0 if a < 60 else min(255, int((a - 60) * 1.31))))  # a faint veil around it goes
+            im = im.crop(im.getbbox())
             im.thumbnail((520, 520), Image.LANCZOS)
             im.save(IMG / f"cat_{c}.webp", quality=86, method=6)
 
@@ -119,9 +121,11 @@ def cloths():
     u, v = ((x + y) % s) / s, ((x - y) % s) / s
     puff = (np.sin(u * math.pi) * np.sin(v * math.pi)) ** 0.45
     cloth("plush", "#6A3FB8", (puff - 0.75) * 1.0 + 0.10 * noise(2.2), 0.24)
-    # fluff: wool in curls
-    w = noise(26); w2 = noise(9)
-    cloth("fluff", "#DCD3FA", np.sin(w * 3.1 + w2 * .9) * .7 + 0.25 * noise(3), 0.075)
+    # fluff: wool, puff beside puff
+    near = np.full((N, N), 1e9)
+    for px, py in rng.random((70, 2)) * N:
+        near = np.minimum(near, np.hypot((x - px + N / 2) % N - N / 2 + 5 * np.sin(y / N * 14 * math.pi), (y - py + N / 2) % N - N / 2))
+    cloth("fluff", "#DCD3FA", 1 - (near / 34) ** 2 * .9 + 0.14 * noise(3), 0.055)
     # clay: thumb prints
     h = 0.35 * noise(40) + 0.12 * noise(4)
     r = random.Random(5)
@@ -132,18 +136,18 @@ def cloths():
         rr = np.hypot(X, Y * 1.35 + 6 * np.sin(X / 18))
         h += np.exp(-(rr / 42) ** 4) * (np.sin(rr * 1.05) * .55 - .55)
     cloth("clay", "#B5481F", h, 0.11)
-    # foil: crumpled, flat faces
-    pts = rng.random((34, 2)) * N
-    near = np.full((N, N), 1e9); second = near.copy(); idx = np.zeros((N, N), int)
-    for i, (px, py) in enumerate(pts):
-        dd = np.hypot((x - px + N / 2) % N - N / 2, (y - py + N / 2) % N - N / 2)
-        m = dd < near
-        second = np.where(m, near, np.minimum(second, dd)); near = np.where(m, dd, near); idx = np.where(m, i, idx)
-    slope = rng.standard_normal((34, 3))
-    face = slope[idx, 0] * .5 + (slope[idx, 1] * np.sin(x / N * 2 * math.pi) + slope[idx, 2] * np.cos(y / N * 2 * math.pi)) * .3
-    cloth("foil", "#B3166F", face + np.exp(-(second - near) / 2.2) * 1.7, 0.10)
+    # foil: crumpled; every fold is a straight line, the faces between them are flat
+    f = np.zeros((N, N))
+    for k, (a, b) in enumerate([(1, 0), (0, 1), (1, 1), (2, -1), (1, -2), (3, 1), (-1, 3), (2, 3)]):
+        q = (a * x + b * y) / N + rng.random() + 0.10 * np.where((x * (k % 2) + y * (1 - k % 2)) % N < N / 2, 1, -1) * (((x if k % 2 else y) % (N / 2)) / (N / 2) - .5)
+        side = np.where(q % 1 < .5, 1.0, -1.0)
+        f += side * (a * .8 + b * .6) / math.hypot(a, b) * rng.uniform(.5, 1)
+        f += np.exp(-(np.minimum(q % .5, .5 - q % .5) / math.hypot(a, b) * N / 1.6)) * .9
+    cloth("foil", "#B3166F", f, 0.05)
     # paint: strokes of a wide brush on canvas
+    yy = ((y + 16 * np.sin(x / N * 2 * math.pi) + 7 * np.sin(x / N * 4 * math.pi + 1)) % N).astype(int)
     st = noise(5, 9, .5) * .6 + noise(2.2, 30, .8) * .45 + 0.25 * np.sin(x * math.pi / 2) * np.sin(y * math.pi / 2)
+    st = st[yy, x]
     cloth("paint", "#F6EBCF", st, 0.035)
     cloth("blue", "#1E63C9", st, 0.07); cloth("red", "#C5302F", st, 0.07); cloth("green", "#1C7A4C", st, 0.07)
     # film: grain and scratches
@@ -165,6 +169,7 @@ def cloths():
 
 # ---------------------------------------------------------------- seams: a hand sewed them, no two stitches alike
 W, H = 1200, 48
+EDGES = []
 
 
 def edge(kind):
@@ -184,7 +189,9 @@ def seam(name, kind, stitch, thread, dark, step=30, seed=1):
     r = random.Random(seed)
     e = edge(kind)
     p = "M" + " L".join(f"{a:.1f} {b:.1f}" for a, b in e)
-    (IMG / f"edge_{kind}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><path d="{p} L{W} -2 L0 -2 Z"/></svg>')
+    # a mask must come with the page itself: from a file on disk the browser refuses it
+    svg = f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' viewBox='0 0 {W} {H}'><path d='{p} L{W} -2 L0 -2 Z'/></svg>"
+    EDGES.append(f'.seam-{name} {{ --edge: url("data:image/svg+xml,{quote(svg, safe=chr(39) + "/:= ")}"); --seam: url(img/seam_{name}.svg); }}')
     o = [f'<path d="{p}" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="9" transform="translate(0 4)"/>',
          f'<path d="{p}" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="3" transform="translate(0 2)"/>',
          f'<path d="{p}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" transform="translate(0 -1.5)"/>']
@@ -222,6 +229,7 @@ def seams():
     seam("c", "pinked", "run", "#E8392E", "#9A1D16", 40, 3)
     seam("d", "scallop", "zig", "#FFD23F", "#B07F00", 30, 4)
     seam("e", "drip", "ladder", "#FFF9EA", "#A79B80", 40, 5)
+    (HERE / "edges.css").write_text("/* made by make/make.py */\n" + "\n".join(EDGES) + "\n")
     # a straight one for the patches inside a section, lying and standing, and a frame for pictures
     r = random.Random(9)
     def bit(a, b, c, d, t="#FFF9EA", k="#B9A98A"):
@@ -237,7 +245,7 @@ def seams():
           bit(g, 20, 20, g), bit(s - 20, g, s - g, 20), bit(g, s - 20, 20, s - g), bit(s - 20, s - g, s - g, s - 20)]
     (IMG / "frame.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{s}" height="{s}" viewBox="0 0 {s} {s}">{"".join(fr)}</svg>')
     # the thread of a length: it hangs a little
-    pts = "M0 14" + "".join(f" Q{i * 60 + 15} {8 + (i % 3) * 2} {i * 60 + 30} 14 T{i * 60 + 60} 14" for i in range(10))
+    pts = "M" + " L".join(f"{i * 6 - 6} {14 + 3.2 * math.sin(i * math.pi / 10) + 1.6 * math.sin(i * math.pi / 25):.2f}" for i in range(103))
     (IMG / "thread.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="28" viewBox="0 0 600 28"><path d="{pts}" transform="translate(0 3)" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="7"/><path d="{pts}" fill="none" stroke="#8E1D5D" stroke-width="7"/><path d="{pts}" transform="translate(0 -1)" fill="none" stroke="#F0418F" stroke-width="4.2"/></svg>')
 
 
