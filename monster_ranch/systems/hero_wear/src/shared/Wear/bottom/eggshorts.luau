@@ -50,23 +50,18 @@ return {
 				return if row == 8 or row == 9 then 0.085 * math.cos(math.rad(degrees * TEETH)) else 0
 			end,
 			colour = function(row)
-				return if row < 8 then shell elseif row == 8 then w.Colour.mix(shell, inside, 0.4) else inside
+				-- Below, between her legs, it lies in its own shade: nobody could take it for skin.
+				return if row <= 2
+					then w.ink
+					elseif row < 8 then shell
+					elseif row == 8 then w.Colour.mix(shell, inside, 0.4)
+					else inside
 			end,
 		})
-		-- Where she knocked from inside: cracks behind, one long and one short (and nobody could take it for skin).
+		-- Where she knocked from inside: two short cracks behind, down from the broken edge.
 		local CRACKS = {
-			{
-				{ 0.26, 2.0 },
-				{ 0.34, 1.87 },
-				{ 0.17, 1.8 },
-				{ 0.27, 1.66 },
-				{ 0.09, 1.55 },
-				{ 0.17, 1.43 },
-				{ 0.1, 1.34 },
-			},
-			{ { 0.34, 1.87 }, { 0.5, 1.83 }, { 0.53, 1.72 } },
-			{ { 0.17, 1.8 }, { 0.03, 1.8 }, { -0.03, 1.69 }, { -0.14, 1.68 } },
-			{ { 0.27, 1.66 }, { 0.4, 1.6 }, { 0.36, 1.48 }, { 0.46, 1.42 }, { 0.4, 1.34 } },
+			{ { 0.26, 2.0 }, { 0.34, 1.87 }, { 0.25, 1.8 }, { 0.31, 1.7 } },
+			{ { 0.34, 1.87 }, { 0.46, 1.83 } },
 			{ { -0.62, 2.0 }, { -0.54, 1.88 }, { -0.6, 1.8 } },
 		}
 		local strokes = {}
@@ -108,11 +103,11 @@ return {
 
 		-- ── The legs of it: a cuff each ──
 		local cuff = Loft.make({
-			{ 1.34, 0.23, 0.29, 0.29, 0.345 },
-			{ 1.225, 0.265, 0.345, 0.345, 0.35 },
-			{ 1.215, 0.3, 0.395, 0.395, 0.355 },
-			{ 1.25, 0.318, 0.42, 0.42, 0.357 },
-			{ 1.33, 0.318, 0.425, 0.425, 0.355 },
+			{ 1.3, 0.22, 0.27, 0.28, 0.345 },
+			{ 1.11, 0.25, 0.32, 0.325, 0.35 },
+			{ 1.1, 0.29, 0.375, 0.38, 0.355 },
+			{ 1.14, 0.312, 0.41, 0.41, 0.357 },
+			{ 1.29, 0.318, 0.425, 0.425, 0.355 },
 			{ 1.4, 0.29, 0.4, 0.4, 0.34 },
 			{ 1.48, 0.22, 0.32, 0.32, 0.32 },
 		}, {
@@ -124,7 +119,7 @@ return {
 		})
 		-- Its hem.
 		Cut.line(cuff, function(_, y)
-			return y - 1.3
+			return y - 1.185
 		end, 0.022, w.ink)
 		w:Put(cuff, {
 			name = "cuff",

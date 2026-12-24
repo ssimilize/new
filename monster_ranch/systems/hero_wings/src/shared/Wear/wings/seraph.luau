@@ -205,7 +205,7 @@ return {
 			local edges, us = {}, { 0 }
 			local many = #pair.lobes
 			-- Close to a notch on both sides, evenly between.
-			local steps = if w.far then { 0.3, 0.7, 1 } else { 0.06, 0.2, 0.4, 0.6, 0.8, 0.94, 1 }
+			local steps = if w.far then { 0.3, 0.7, 1 } else { 0.07, 0.27, 0.5, 0.74, 0.93, 1 }
 			for i = many, 1, -1 do
 				local one = line(pair.lobes[i], 5)
 				local turned = {}

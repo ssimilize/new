@@ -116,11 +116,12 @@ return {
 			local p, before, after = at(one[1]), at(one[1] - 0.08), at(one[1] + 0.08)
 			local along = (after - before).Unit
 			local bow = (before + after) / 2 - p
-			local way = (V(-0.1, 0.55, 0.5) + bow.Unit * 0.7)
+			-- Up and to the inside of the bow, never straight back: from there a spike would be a flat square.
+			local way = (V(0.42, 0.85, 0.12) + bow.Unit * 0.5)
 			way = (way - along * way:Dot(along)).Unit
 			local n = one[1] * (#wide - 1)
 			local r = wide[n // 1 + 1] + (wide[math.min(n // 1 + 2, #wide)] - wide[n // 1 + 1]) * (n % 1)
-			spike(p + way * (r - 0.06), way, along, one[2] + 0.06, one[2] * 0.68)
+			spike(p + way * (r - 0.07), way, along, one[2] + 0.1, one[2] * 0.6)
 		end
 		-- The last one is the end of the tail.
 		local last = (PATH[7] - PATH[6]).Unit

@@ -14,9 +14,9 @@ local V = Vector3.new
 local JOINT = V(0.85, 2.85, 0.56)
 -- foot and end of each, standing; fly = where it points in the flight, dive = in a dive
 local JETS = {
-	{ V(0.98, 2.98, 0.62), V(2.07, 3.36, 1.16), V(0.72, -0.86, 0.62), V(0.16, -1, 0.3) },
-	{ V(1.0, 2.8, 0.64), V(2.03, 2.68, 1.2), V(0.95, -0.9, 0.1), V(0.24, -1, 0.02) },
-	{ V(0.95, 2.64, 0.62), V(1.73, 2.1, 1.12), V(0.68, -0.94, -0.42), V(0.14, -1, -0.24) },
+	{ V(0.98, 2.98, 0.62), V(2.14, 3.4, 0.8), V(0.72, -0.86, 0.62), V(0.16, -1, 0.3) },
+	{ V(1.0, 2.8, 0.64), V(2.12, 2.7, 0.82), V(0.95, -0.9, 0.1), V(0.24, -1, 0.02) },
+	{ V(0.95, 2.64, 0.62), V(1.8, 2.08, 0.82), V(0.68, -0.94, -0.42), V(0.14, -1, -0.24) },
 }
 
 return {
@@ -191,6 +191,9 @@ return {
 			local long = (tip - foot).Magnitude
 			local face = way:Cross(Vector3.yAxis):Cross(way).Unit -- up on it
 			local near = Near.line({ foot, tip })
+			-- The tubes point to her sides and their mouths a little to the front: so one sees the lights from the front as
+			-- well as from behind, as the drawing has them.
+			local look = (way + V(0, 0, -0.5)).Unit
 			local function on(which: number): any
 				return function(x, _, _, to)
 					to[1], to[2] = chains[if x > 0 then 1 else -1].bones[which], 1
@@ -214,6 +217,15 @@ return {
 					tones = { tint = tone },
 					bind = on(n * 2),
 					after = function(shape)
+						for i = 1, #shape.x do
+							local side = if shape.x[i] < 0 then -1 else 1
+							local p = V(shape.x[i] * side, shape.y[i], shape.z[i])
+							if (p - foot):Dot(way) > long * 0.9 then
+								p -= way * ((p - tip):Dot(look) / look:Dot(way))
+								shape.x[i], shape.y[i], shape.z[i] = p.X * side, p.Y, p.Z
+							end
+						end
+						shape:Touch()
 						-- Plum: the end, cut off aslant, and the belly.
 						w.Cut.split(shape, function(x, y, z)
 							local p = V(math.abs(x), y, z)
@@ -226,8 +238,8 @@ return {
 			)
 			w:Put(
 				Sweep.make({
-					path = { tip - way * 0.06, tip + way * 0.05 },
-					wide = { 0.284, 0.27 },
+					path = { tip - look * 0.09, tip + look * 0.07 },
+					wide = { 0.284, 0.274 },
 					sides = if few then 6 else 13,
 					rings = 2,
 					ends = { 0, 0.12 },
@@ -244,8 +256,8 @@ return {
 						-- A dark edge around the light.
 						w.Cut.split(shape, function(x, y, z)
 							local p = V(math.abs(x), y, z) - tip
-							local up = p:Dot(way)
-							return if up < 0.02 then -0.2 else 0.235 - (p - way * up).Magnitude
+							local up = p:Dot(look)
+							return if up < 0.04 then -0.2 else 0.235 - (p - look * up).Magnitude
 						end, w.ink)
 					end,
 				}
@@ -253,7 +265,7 @@ return {
 			-- The light in the nozzle, a little dome: one sees it from the front as well.
 			w:Put(
 				Sweep.make({
-					path = { tip - way * 0.02, tip + way * 0.2 },
+					path = { tip - look * 0.02, tip + look * 0.24 },
 					wide = { 0.195, 0.19 },
 					sides = if few then 6 else 10,
 					rings = if few then 3 else 5,

@@ -13,8 +13,14 @@
 		Skirt.bind(w, top, hem) -> bind      hangs from the hips and goes with both legs, softly: in front each pulls half. For
 		                                     long skirts. Short tails that lie close on trousers take bind = "body", as the
 		                                     trousers do, or these come through when she crouches
-		Skirt.close(w) -> bind               for those: as "body", but her arms never pull at it. Tails that stand out more than 0.65
-		                                     at her sides come near her hands, and with "body" they went up with them
+		Skirt.hang(w, top?, thick?) -> bind  for skirts that end above or at the knee, narrow or wide: in front each place follows her
+		                                     thigh just so far that it lies on top of it when the knee comes up (running, sitting).
+		                                     So no leg comes through, and a wide skirt does not stand open like a hoop. All layers
+		                                     of one skirt take the same. top: what is above stays with the body (1.98). thick: half
+		                                     as thick as the leg with its trousers (0.175 her own thigh, 0.36 a plush leg)
+		Skirt.close(w, thick?) -> bind       for those: in front as hang, else as "body", but her arms never pull at it. Tails that
+		                                     stand out more than 0.65 at her sides come near her hands, and with "body" they went up
+		                                     with them
 		Skirt.inside(x, z, a, c)             true on the inner wall: for the rules of a painting
 ]]
 type Any = any
@@ -141,17 +147,51 @@ function Skirt.bind(w: Any, top: number, hem: number, most: number?): Any
 	end
 end
 
+-- A thigh turns about the hip (y 1.8): lifted, its upper side lies `thick` above that. A place of the cloth at height y, d before her,
+-- would go up to 1.8 + d when it followed wholly, a wide skirt to her chest; when it stays, the thigh comes through. It follows
+-- by the share that brings it just above the thigh, for a running knee (70 degrees) and a sitting one (90).
+function Skirt.hang(w: Any, top: number?, thick: number?): Any
+	local index = w.Figure.INDEX
+	local root, waist, right, left = index.root, index.waist, index.righthip, index.lefthip
+	local high, lap = top or 1.98, 1.8 + (thick or 0.175)
+	return function(x: number, y: number, z: number, out: { number }): number
+		local chest = soft(1.88, 2.36, y)
+		local d = math.max(-z, 0.05)
+		local run, sit = 1.8 + 0.342 * (y - 1.8) + 0.94 * d, 1.8 + d
+		local front = 0
+		if lap > y then
+			front = math.max(
+				if run > lap then (lap - y) / (run - y) else 1,
+				if sit > lap + 0.06 then (lap + 0.06 - y) / (sit - y) else 1
+			)
+		end
+		front = math.min(front, 0.95) * soft(0, 0.1, high - y)
+		local down = soft(0, 0.34, math.min(high, 1.98) - y)
+		local ahead, behind = soft(0.08, 0.36, -z), soft(0.08, 0.36, z)
+		local legs = ahead * front + (behind * 0.6 + (1 - ahead - behind) * 0.8) * down
+		local side = soft(-0.32, 0.32, x)
+		out[1], out[2] = root, (1 - legs) * (1 - chest)
+		out[3], out[4] = waist, (1 - legs) * chest
+		out[5], out[6] = right, legs * side
+		out[7], out[8] = left, legs * (1 - side)
+		return 4
+	end
+end
+
 local function none(): any
 	return function()
 		return 9
 	end
 end
-function Skirt.close(w: Any): Any
+function Skirt.close(w: Any, thick: number?): Any
 	local fields = table.clone(w._fields)
 	fields.arm = none
 	-- Behind and in front it goes over softly from one leg to the other: a hem that does not tear.
-	return w.Bind.mix(w.Bind.body(fields, -1), w.Bind.body(fields, 1), function(x)
+	local around = w.Bind.mix(w.Bind.body(fields, -1), w.Bind.body(fields, 1), function(x)
 		return soft(-0.32, 0.32, x)
+	end)
+	return w.Bind.mix(around, Skirt.hang(w, 9, thick or 0.27), function(_, y, z)
+		return soft(0.02, 0.26, -z) * (1 - soft(2.2, 2.5, y))
 	end)
 end
 

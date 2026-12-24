@@ -347,7 +347,7 @@ return {
 					path = path,
 					wide = wide,
 					out = OUT,
-					sides = if few then 5 else 8,
+					sides = if few then 5 else 6,
 					rings = if few then 4 else rings,
 					ends = { 0.6, 0.6 },
 					colour = wood,
@@ -368,10 +368,10 @@ return {
 				}
 			)
 		end
-		rod("spar", spar, { 0.083, 0.078, 0.083, 0.095 }, 9, onSpar, function(x, y)
+		rod("spar", spar, { 0.083, 0.078, 0.083, 0.095 }, 6, onSpar, function(x, y)
 			return (height(SPAR, math.abs(x)) - y) * 0.93 - 0.022
 		end)
-		rod("boom", line(BOOM), { 0.034, 0.042, 0.05, 0.054, 0.058, 0.062 }, 9, onBoom, function(x, y)
+		rod("boom", line(BOOM), { 0.034, 0.042, 0.05, 0.054, 0.058, 0.062 }, 7, onBoom, function(x, y)
 			return (height(BOOM, math.abs(x)) - y) * 0.92 - 0.015
 		end)
 
@@ -382,7 +382,7 @@ return {
 					path = { at - along * long / 2, at + along * long / 2 },
 					wide = r,
 					out = OUT,
-					sides = 8,
+					sides = 6,
 					rings = 2,
 					ends = { 0, 0 },
 					colour = colour,
@@ -409,8 +409,8 @@ return {
 					path = { at + V(0, r.Y, 0), at - V(0, r.Y, 0) },
 					wide = r.X,
 					deep = r.Z,
-					sides = if few then 5 else 8,
-					rings = if few then 3 else 6,
+					sides = if few then 5 else 6,
+					rings = if few then 3 else 5,
 					colour = colour,
 				}),
 				{
@@ -455,7 +455,7 @@ return {
 				path = path,
 				wide = wide,
 				out = OUT,
-				sides = 6,
+				sides = 5,
 				rings = rings,
 				ends = { 0.5, 0.5 },
 				colour = colour,
@@ -483,7 +483,7 @@ return {
 				on(1.72, 2.06, 0.07),
 			},
 			0.042,
-			18,
+			11,
 			rope,
 			function(x, y, _, to)
 				local bones = chains[if x > 0 then 1 else -1].bones
@@ -531,7 +531,7 @@ return {
 				})
 			end
 			local right, left = w.Bind.chain(straps[n][1]), w.Bind.chain(straps[n][-1])
-			cord("strap", path, one[2], 8, one[3] :: any, function(x, y, z, to)
+			cord("strap", path, one[2], 6, one[3] :: any, function(x, y, z, to)
 				return (if x > 0 then right else left)(x, y, z, to)
 			end)
 		end

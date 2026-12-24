@@ -77,7 +77,7 @@ return {
 		end
 		w:Put(body, {
 			name = "tin",
-			bind = Skirt.close(w),
+			bind = Skirt.close(w, 0.34),
 			line = INK,
 			tones = {
 				tint = Lay.tone,

@@ -10,12 +10,13 @@ local V = Vector3.new
 
 -- The wing in its own plane: x from her back to the tip, y up, z what is thick.
 local LOBES = {
-	{ { 0.24, -0.01 }, { 0.62, 0 }, 0.29, 0.29 }, -- the ball of down
-	{ { 0.5, 0.16 }, { 0.82, 0.21 }, 0.16, 0.11 },
-	{ { 0.62, 0.02 }, { 0.98, 0.01 }, 0.19, 0.155 },
-	{ { 0.56, -0.15 }, { 0.84, -0.19 }, 0.16, 0.115 },
-	{ { 0.26, -0.2 }, { 0.4, -0.31 }, 0.12, 0.045 },
-	{ { 0.46, -0.22 }, { 0.6, -0.33 }, 0.12, 0.045 },
+	{ { 0.17, -0.03 }, { 0.6, 0 }, 0.27, 0.26 }, -- the ball of down
+	{ { 0.5, 0 }, { 0.99, 0 }, 0.21, 0.155 }, -- the longest feather
+	{ { 0.35, 0.13 }, { 0.78, 0.22 }, 0.16, 0.1 }, -- one above it, four little ones below
+	{ { 0.62, -0.1 }, { 0.87, -0.2 }, 0.12, 0.08 },
+	{ { 0.45, -0.14 }, { 0.65, -0.29 }, 0.12, 0.075 },
+	{ { 0.3, -0.15 }, { 0.42, -0.31 }, 0.12, 0.075 },
+	{ { 0.15, -0.13 }, { 0.2, -0.28 }, 0.12, 0.07 },
 }
 local ROOT = V(0.17, 2.7, 0.44)
 local OUT = V(0.83, 0, 0.56).Unit
@@ -40,21 +41,22 @@ return {
 				PLACE
 			)
 		end
-		local form = Field.join(0.03, table.unpack(forms))
+		local form = Field.join(0.016, table.unpack(forms))
 		local shape = w.Skin.over(
 			form,
 			{ 0.0, 2.2, 0.2, 1.3, 3.2, 1.4 },
-			if w.far then 0.15 else 0.075,
+			if w.far then 0.14 else 0.062,
 			{ colour = down }
 		)
 		local face = PLACE:Inverse()
 		if not w.far then
 			-- Between the feathers a short line runs in from the edge.
 			local LINES = {
-				{ { 1.0, 0.14 }, { 0.74, 0.15 } },
-				{ { 1.0, -0.125 }, { 0.74, -0.1 } },
-				{ { 0.68, -0.3 }, { 0.6, -0.19 } },
-				{ { 0.45, -0.32 }, { 0.4, -0.22 } },
+				{ { 0.95, 0.14 }, { 0.66, 0.1 } },
+				{ { 1.02, -0.14 }, { 0.76, -0.08 } },
+				{ { 0.77, -0.28 }, { 0.62, -0.14 } },
+				{ { 0.54, -0.36 }, { 0.44, -0.19 } },
+				{ { 0.31, -0.35 }, { 0.27, -0.21 } },
 			}
 			w.Cut.split(shape, function(x, y, z)
 				local p = face * V(x, y, z)

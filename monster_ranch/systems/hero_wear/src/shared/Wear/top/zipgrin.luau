@@ -100,7 +100,7 @@ return {
 			Cut.split(body, function(x, y, z)
 				return math.max(
 					if y > 2.6 then 0.03 - roll(x, y, z) else -0.1,
-					if z > 0 then 1.207 - y else -0.1
+					if z > 0 then 0.02 - math.abs(y - 1.2) else -0.1
 				)
 			end, w.ink)
 		end

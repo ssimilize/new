@@ -171,7 +171,7 @@ return {
 			name = "skirt",
 			thin = 1.7,
 			line = INK,
-			bind = Skirt.bind(w, 1.98, 1.25),
+			bind = Skirt.hang(w),
 			tones = { tint = Lay.tone, drawn = outer(shade) },
 		})
 		w:Cover(Field.both(0, Field.grow(over, 0.06), Field.plane(0, -1, 0, -1.55)))

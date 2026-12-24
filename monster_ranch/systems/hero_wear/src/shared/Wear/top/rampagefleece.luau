@@ -96,7 +96,7 @@ return {
 		end
 		w:Put(body, {
 			name = "fleece",
-			bind = Skirt.close(w),
+			bind = Skirt.close(w, 0.36),
 			line = INK,
 			tones = {
 				tint = Lay.tone,

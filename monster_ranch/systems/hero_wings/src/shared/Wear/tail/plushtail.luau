@@ -1,6 +1,6 @@
 --!native
 --[[
-	Dinner Plate: the thick tail of a monster made of fleece, with two round felt plates. It is stuffed too well: it wags
+	Dinner Plate: the thick tail of a monster made of fleece, with three round felt plates. It is stuffed too well: it wags
 	like one piece, comes to rest late, and every step makes it wobble. In the flight it swims.
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -13,12 +13,12 @@ local PATH = {
 	V(0, 1.45, 0.4),
 	V(0, 1.0, 0.88),
 	V(0, 0.67, 1.4),
-	V(0, 0.6, 1.9),
-	V(0, 0.74, 2.32),
-	V(0, 0.94, 2.58),
+	V(0, 0.55, 1.88),
+	V(0, 0.6, 2.32),
+	V(0, 0.71, 2.64),
 }
 local WIDE = { 0.48, 0.58, 0.53, 0.43, 0.32, 0.2 }
-local PLATES = { { 0.44, 0.44, 0.31 }, { 0.68, 0.36, 0.25 } } -- share, height, half its width
+local PLATES = { { 0.36, 0.56, 0.31 }, { 0.585, 0.46, 0.27 }, { 0.775, 0.34, 0.2 } } -- share, height, half its width
 
 return {
 	id = "plushtail",
@@ -102,10 +102,10 @@ return {
 					path = {
 						foot,
 						foot + way * (high + 0.12) * 0.5,
-						foot + way * (high + 0.12) + along * 0.05,
+						foot + way * (high + 0.12) + along * 0.16,
 					},
-					wide = { half * 0.92, half, half * 0.9, half * 0.6 },
-					deep = { half * 0.86, half * 0.84, half * 0.6, half * 0.28 },
+					wide = { half * 0.86, half, half * 0.92, half * 0.58 },
+					deep = { half * 0.62, half * 0.78, half * 0.66, half * 0.36 },
 					out = along,
 					sides = if w.far then 7 else 13,
 					rings = if w.far then 5 else 7,

@@ -117,7 +117,7 @@ return {
 			name = "skirt",
 			thin = 1.6,
 			line = INK,
-			bind = Skirt.bind(w, 1.98, 0.98),
+			bind = Skirt.hang(w),
 			tones = {
 				tint = tint,
 				drawn = outer(function(x, y, z)
@@ -138,7 +138,7 @@ return {
 				top = false,
 				colour = Lay.tone(white),
 			}),
-			{ name = "lining", line = false, tones = false, bind = Skirt.bind(w, 1.98, 0.98) }
+			{ name = "lining", line = false, tones = false, bind = Skirt.hang(w) }
 		)
 
 		-- ── Bodice and upper skirt are one cloth ──
@@ -230,7 +230,7 @@ return {
 			name = "robe",
 			thin = 1.6,
 			line = INK,
-			bind = Skirt.bind(w, 1.9, 1.35, 0.8),
+			bind = Skirt.hang(w),
 			tones = {
 				tint = tint,
 				drawn = outer(function(x, y, z)

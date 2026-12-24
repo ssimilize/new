@@ -28,19 +28,19 @@ local HEAD = {
 local NAPE = V(0, 4.4, 1)
 local EAR, CROWN = V(0.72, 5.95, 0.42), V(0.4, 6.1, 0.3)
 local EYE = V(0.55, 5.8, -0.55)
-local PAW = V(0.98, 3.3, 0.5)
+local PAW = V(0.92, 3.1, 0.6)
 -- Body and tail in one, from the shoulders to the last curl: a round back, then a thin tail near the ground, to her right.
 local BODY = {
 	path = {
-		V(0, 3.95, 1.26),
-		V(0, 3.45, 1.2),
-		V(0, 2.85, 1.1),
-		V(0, 2.25, 1.04),
-		V(0.02, 1.72, 1.03),
-		V(0.24, 1.22, 1.1),
-		V(0.74, 0.84, 1.28),
-		V(1.28, 0.7, 1.58),
-		V(1.72, 0.92, 1.92),
+		V(0, 3.92, 1.2),
+		V(0, 3.45, 1.18),
+		V(0, 2.95, 1.1),
+		V(0.02, 2.42, 1.05),
+		V(0.08, 1.92, 1.04),
+		V(0.3, 1.46, 1.1),
+		V(0.74, 1.06, 1.28),
+		V(1.26, 0.84, 1.56),
+		V(1.7, 0.96, 1.9),
 		V(1.78, 1.3, 2.02),
 		V(1.56, 1.6, 1.86),
 		V(1.54, 1.92, 1.84),
@@ -48,8 +48,8 @@ local BODY = {
 		V(2.14, 2.02, 2.3),
 	},
 	-- (The rim adds 0.155 on every side.)
-	wide = { 0.98, 1.1, 1.15, 1.1, 0.9, 0.56, 0.33, 0.21, 0.17, 0.16, 0.14, 0.11, 0.07, 0 },
-	deep = { 0.48, 0.54, 0.56, 0.54, 0.5, 0.42, 0.3, 0.21, 0.17, 0.16, 0.14, 0.11, 0.07, 0 },
+	wide = { 0.76, 0.92, 0.95, 0.85, 0.62, 0.4, 0.28, 0.21, 0.17, 0.16, 0.14, 0.11, 0.07, 0 },
+	deep = { 0.44, 0.52, 0.54, 0.52, 0.46, 0.36, 0.27, 0.21, 0.17, 0.16, 0.14, 0.11, 0.07, 0 },
 	sides = 20,
 	rings = 42,
 	fine = 0.5,
@@ -234,18 +234,21 @@ return {
 				-- Where its round back lies before its head no rim can shine through: it is painted there.
 				w.Cut.split(shape, function(x, y, z)
 					local round = 1 - (x / 1.02) ^ 2
-					return if round < 0.05
-						then -0.3
-						else math.min(
-							y - 3.02 - 0.79 * math.sqrt(round),
-							(0.9 - math.abs(x)) * 0.5,
-							z - 1.2
-						)
+					if round < 0.05 then
+						return -0.3
+					end
+					-- One line as broad as the rim, and night again above it.
+					local over = y - 3.06 - 0.77 * math.sqrt(round)
+					return math.min(over, 0.15 - over, (0.98 - math.abs(x)) * 0.5, z - 1.1)
 				end, c.accent)
 			end,
 			tones = false, -- one smooth shape of night, as the sheet has it
 			bind = w.Bind.mix(onBody, onTail, function(x, y)
-				return soft(2, 1.3, y - 0.25 * math.max(x, 0)) * soft(-0.5, 0.5, x)
+				-- (Its last curl stands as high as her waist: whatever lies outside of the round back is tail all the same.)
+				return math.max(
+					soft(2, 1.3, y - 0.25 * math.max(x, 0)) * soft(-0.5, 0.5, x),
+					soft(1.3, 1.5, x)
+				)
 			end),
 		})
 
@@ -253,13 +256,13 @@ return {
 		local arm, toes =
 			{
 				path = {
-					V(1.0, 3.34, 0.98),
-					V(1.0, 3.24, 0.62),
-					V(0.98, 3.1, 0.18),
-					V(0.86, 2.96, -0.26),
-					V(0.56, 2.76, -0.62),
+					V(0.86, 3.24, 1.0),
+					V(0.94, 3.14, 0.66),
+					V(0.98, 3.0, 0.3),
+					V(0.92, 2.88, -0.02),
+					V(0.76, 2.76, -0.26),
 				},
-				wide = { 0.25, 0.29, 0.33, 0.36, 0.35 },
+				wide = { 0.22, 0.25, 0.28, 0.31, 0.31 },
 				sides = 14,
 				rings = 12,
 				ends = { 0, 1 },
@@ -268,7 +271,7 @@ return {
 				end,
 			}, {}
 		for n = -1, 1 do
-			local x = 0.62 + n * 0.15
+			local x = 0.78 + n * 0.14
 			table.insert(toes, {
 				{ V(x + 0.05, 2.76 + 0.03 * n, 0), V(x + 0.01, 2.64, 0), V(x + 0.03, 2.45, 0) },
 				{ 0.014, 0.036, 0.05 },
@@ -276,7 +279,7 @@ return {
 		end
 		local strokes = w.Cut.strokes(toes)
 		local function lines(x: number, y: number, z: number): number
-			return if z < -0.35 then strokes(math.abs(x), y, 0) else -0.3
+			return if z < -0.14 then strokes(math.abs(x), y, 0) else -0.3
 		end
 		Sweep.rim(w, arm, { { 0.12, c.accent, 14, 1 } }, {
 			name = "paw",
@@ -293,9 +296,9 @@ return {
 				-- On the side of her neck the rim lies in the coat: a painted one goes on there.
 				w.Cut.split(shape, function(x, y, z)
 					x = math.abs(x)
-					local t = math.clamp(((x - 1) * -0.4 + (y - 3.1) * -0.3) / 0.25, 0, 1)
-					local far = math.sqrt((x - 1 + 0.4 * t) ^ 2 + (y - 3.1 + 0.3 * t) ^ 2)
-					return if z > 0 then -0.3 else math.min(far - 0.24, (0.8 - x) * 0.9 + (y - 2.97) * 0.43)
+					local t = math.clamp(((x - 0.98) * -0.22 + (y - 2.98) * -0.22) / 0.0968, 0, 1)
+					local far = math.sqrt((x - 0.98 + 0.22 * t) ^ 2 + (y - 2.98 + 0.22 * t) ^ 2)
+					return if z > 0.2 then -0.3 else math.min(far - 0.2, (0.84 - x) * 0.7 + (y - 2.9) * 0.7)
 				end, c.accent)
 			end,
 		})
@@ -306,7 +309,7 @@ return {
 		local round = w.Loft.make(HEAD, { sides = 26, colour = night, crisp = 80 })
 		-- When she looks up, the lower edge of its head lies before its back: a rim out there would be hidden, so it is painted.
 		w.Cut.split(round, function(_, y, z)
-			return math.min(4.1 - y, z - 0.95)
+			return math.min(3.98 - y, z - 0.95)
 		end, c.accent)
 		w:Put(round, {
 			name = "head",

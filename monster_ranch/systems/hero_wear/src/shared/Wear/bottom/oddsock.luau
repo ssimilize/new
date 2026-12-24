@@ -152,7 +152,7 @@ return {
 			name = "skirt",
 			line = INK,
 			thin = 1.4,
-			bind = Skirt.bind(w, 1.95, 1.3),
+			bind = Skirt.hang(w),
 			tones = {
 				tint = Lay.tone,
 				drawn = outer(function(x: number, y: number, z: number): number

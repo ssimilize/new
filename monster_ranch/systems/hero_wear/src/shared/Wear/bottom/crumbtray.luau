@@ -1,7 +1,7 @@
 --!native
 -- Crumb Tray: the dark foot of the toaster, round as a bowl, with a small drawer behind for the crumbs. Two short legs look out.
 local Lay = require(script.Parent.Parent.Parent.Build.Lay)
-local Torso = require(script.Parent.Parent.Parent.Build.Torso)
+local Skirt = require(script.Parent.Parent.Parent.Build.Skirt)
 
 local INK = 0.036
 
@@ -57,7 +57,7 @@ return {
 		end, w.ink)
 		w:Put(bowl, {
 			name = "trousers",
-			bind = Torso.bind(w),
+			bind = Skirt.hang(w, 1.95, 0.34),
 			line = INK,
 			tones = {
 				tint = Lay.tone,

@@ -2,6 +2,7 @@
 -- Cardboard Town: baggy fleece trousers of a monster that has already caught a town: a belt of little houses, the light still on.
 -- All places are read off the sheet (tools/cells.py tinyterror grid).
 local Lay = require(script.Parent.Parent.Parent.Build.Lay)
+local Skirt = require(script.Parent.Parent.Parent.Build.Skirt)
 local Torso = require(script.Parent.Parent.Parent.Build.Torso)
 local V = Vector3.new
 
@@ -85,7 +86,9 @@ return {
 			crisp = 40,
 			colour = Lay.tone(card),
 		})
-		w:Put(strip, { name = "strip", bind = Torso.bind(w), line = INK, tones = false, thin = false })
+		-- A belt of card: it tips over the thigh that comes up.
+		local belt = Skirt.hang(w, 2.1, 0.33)
+		w:Put(strip, { name = "strip", bind = belt, line = INK, tones = false, thin = false })
 		-- degrees around (0 = front), half as wide, top of the walls, top of the roof, windows: { across, up }
 		local TOWN = {
 			{ 0, 0.2, 1.76, 1.92, { { -0.075, 1.65 }, { 0.075, 1.65 }, { -0.075, 1.5 }, { 0.075, 1.5 } } },
@@ -155,7 +158,7 @@ return {
 		end, w.ink)
 		w:Put(town, {
 			name = "town",
-			bind = Torso.bind(w),
+			bind = belt,
 			line = not w.far and INK,
 			thin = false,
 			tones = false,
