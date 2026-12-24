@@ -57,3 +57,17 @@ none of them needs another design. Rule from it: **who changes the owner of some
 
 **Replaces** the shares in `systems/ring/src/shared/Places.luau`; first answer to this question.
 
+## 2026-12-24: The open world, riskiest assumption R6, "wide is not samey": KEEP for the first evening, with one change; hour two is still to be measured
+
+**Decided.** The mixture of play stays. New rule (`design/wild/NUMBERS.md` 21.30): no third activity in a row that is solved with the same hands, while another one is within 350 studs.
+
+**Why.** Seven first evenings played by the bot on the real servers, 24 Dec, 20:24 to 20:31Z (`lune run scripts/evening -- --seed 1 2 3 4 5 7` and `--clumsy`), 20 to 30 minutes each, all 20 of 20 steps reached:
+- **Size:** kitten 32 to 45 %, horse 32 to 45 %, house 15 to 19 %, hill 4 to 7 %. The limit was "one size more than half the time": held in all seven.
+- **Different activities in ten minutes:** 24 to 28 in the first ten, 18 to 28 in the second ten (12 in the first ten minutes of the clumsy one).
+- **Longest time without anything new:** 2:14 to 3:45 minutes.
+- **The same trick in a row:** 2, 4, 4, 5, 5, 6 and 7 times "choose a size and walk there". The limit was three: **not held**, that is why the rule above.
+
+**Not answered.** An hour was asked for, the bot plays the first half hour. As soon as it can play the second evening (`--day 2`, lane `start`) the same four numbers are taken again, and the row of the hands must stay below three. Whether it
+*feels* wide only somebody can say who sees and hears it (`labs/eyes`, then the owner).
+
+**Replaces** nothing; first answer to this question.

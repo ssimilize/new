@@ -314,6 +314,8 @@ Who: somebody new in minutes 10 to 20, somebody at hour 2, at hour 3, at hour 10
 28. **One price for a stone at the press:** 300 stars, thirty a day (replaces 150, 300, 600). Workplaces have their own price each, not one that grows. Visitors give things, not stars.
 29. **One table of pay:** what the evening bot measures goes into `economy.json`, and the texts follow. A place pays once a day of the land; what was not used is not saved up.
 
+30. **Never three of a kind in the hands** (from seven evenings of the bot, 20:31Z). In every one of them four to seven small jobs in a row were solved the same way: choose a size, walk there. So each kind of play says in one word what the hands do (`verb` in `Tasks` KINDS: *fit, steer, drive, look, still, time, pull, carry*), and what pulls her on (`Pull`, the marks, the caps) never offers a third one with the verb of the last two while something else is within 350 studs. Fight, building, a Hill, a leap and a cloud count as verbs of their own. The bot's diary counts by these words.
+
 **E. Not now:** the giant who goes to the stars and comes back (parked).
 
 **F. What the simulation asks from now on:** a second measure, *the first time of a kind* (no levels, no counters, no daily rows): one every 45 minutes until hour 12, for all three players; the table of the regular one goes on to hour 12; guests cost their own meetings; one run of 130 days with what is left over at the end.
