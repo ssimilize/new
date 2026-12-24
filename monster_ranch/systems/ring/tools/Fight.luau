@@ -1,6 +1,7 @@
 -- For the scenes of the ring: the real server on real land, one player on a monster, one wild one, and a thumb that plays.
 --		local Fight = require("systems/ring/tools/Fight")   (loaded by path, see house.scene.luau)
 --		local f = Fight.open(s, { mine = "staticat", stuff = "ink", lights = 4, wild = { line, stuff, size }, x, z })
+--		options.friends = { line }: the other two of her team    wild.team = { { line, stuff } }: a champion, hidden, with these
 --		f:Begin()                 the bow; wild.brain = "first": the fight on the bridge, by the word of the story
 --		f:Play(seconds, every?)   plays, a picture every so many seconds
 --		f:Until(seconds, fn(show) -> boolean, name?, idle?)     plays (idle: does nothing) until then, and takes that picture
@@ -23,6 +24,9 @@ function Fight.open(s, options)
 	local id = Friends:Lead(p)
 	local monster = Friends:Get(p, id)
 	monster.line, monster.stuff, monster.start = options.mine or monster.line, options.stuff or "ink", 3
+	for _, line in options.friends or {} do
+		Friends:Join(p, { line = line, stuff = "ink", way = "giveBack", start = 3 })
+	end
 	h.kernel.State:Dirty(p, { "profile", "Friends" })
 	local grants = { "friend", "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon" }
 	for _, reason in grants do
@@ -61,14 +65,16 @@ end
 function Fight:Begin()
 	self.c.kernel:Get("Land"):Ask(10, "clear")
 	local wild = self.wild
-	if wild.brain then
+	if wild.brain or wild.team then
 		self.Ring:Start({ self.p }, {
 			key = self.key,
 			line = wild.line or "budling",
 			stuff = wild.stuff or "ink",
 			size = wild.size or 2,
-			kind = "wild",
+			kind = if wild.team then "champion" else "wild",
 			brain = wild.brain,
+			team = wild.team,
+			name = wild.name,
 		})
 	else
 		self.h:Call(self.p, "Ring.Challenge", { key = self.key })

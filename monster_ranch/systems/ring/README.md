@@ -23,10 +23,12 @@ No health bar, no level, no word on the screen.
 | `server/Bout` | one fight on the clock: who may answer, when it closes, who is hidden |
 | `client/Show` | one fight as one sees it; the row of the state and the event `Beat` are all it knows |
 | `client/Clashes` | sixteen meetings as functions of time. Ten everybody knows, six only a power makes possible |
+| `client/Seconds` | the other end of each of those ten; one sees the first one first, then they take turns |
+| `shared/Room` | what grows in the picture hops aside and home again; a room of its own for `hold` |
 | `client/Magic` | the stage and the clock of powers and stuffs: light of the world, stillness, both bodies act. `Spells` the twelve powers and `Traits` the nine stuffs, a row each; `Signs` puts up the drawings of `shared/Kit/Signs`. The wonders of two friends are drawn by the hand of system `powers` |
 | `client/Doors` | who can be asked, joined, answered |
 
-Pictures: `python tools/shot.py ring/<scene> --size 568x320` with `house` (a whole fight), `try` (the light one), `spells_a`, `spells_b`, `stuffs`. In six seconds and without the queue: `python systems/ring/tools/sketch.py all [mine] [its] [--small]` (powers and stuffs, stand-in bodies), `python systems/ring/tools/board.py` (all drawings).
+Pictures: `python tools/shot.py ring/<scene> --size 568x320` with `first` (the bridge), `house` (a whole fight), `three` (three against three), `clashes` (every second ending; `tools/Pairs` holds any two sizes at any moment), `spells_a`, `spells_b`, `stuffs`. In six seconds and without the queue: `python systems/ring/tools/sketch.py all [mine] [its] [--small]` (powers and stuffs, stand-in bodies), `python systems/ring/tools/board.py` (all drawings).
 `tools/` holds what the scenes share.
 
 ## Decided here
@@ -51,6 +53,11 @@ Pictures: `python tools/shot.py ring/<scene> --size 568x320` with `house` (a who
 - **An old hill feints** from the seventh land on, in every second beat at most: for 0.7 s it is something else, then what it will be, with the
   same time to answer as always. Never in the beat of its trick.
 - **Three silent beats** and both laugh: a draw, nobody has lost.
+- **Helpers.** Only the owner's own three end a fight. The monster of a helper with three stars sits down and watches. Whoever gave no right answer
+  has watched: no pay, no trust, nothing to hold.
+- **Two people** count for each other once a real day, and only when the loser tapped in at least half of the beats (`first`).
+- **Nobody stands before the two.** Plants hop aside on their own feet when it begins, stay away for the whole fight, and hop home. What is too
+  large sinks. Both faces are in the picture in every clash (`tests/picture.spec.luau`: at least 78 % of the time, except for the catapult).
 - **A duet** (two friends' powers in the same beat) is one of the twelve wonders of `powers`, and no star more.
 
 ## What a power is worth (24 Dec 2026, `tests/powers.spec.luau`, 1,200 fights each, the same fights with and without it)

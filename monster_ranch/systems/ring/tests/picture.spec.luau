@@ -88,6 +88,13 @@ return function(t)
 								end
 							end
 						end
+						-- And whoever has been anywhere is at home again when it ends: there is no jump in the picture.
+						local one, two = row.pose(case, row.long)
+						local far =
+							math.max((one.at - hw).Magnitude / case.dw, (two.at - hl).Magnitude / case.dl)
+						if far > 0.06 or (one.press or 1) < 0.9 or (two.press or 1) < 0.9 then
+							table.insert(bad, string.format("%s ends %.2f from home", row.name, far))
+						end
 						-- Only the catapult throws somebody out of the picture: that is its joke.
 						if row.name ~= "catapult" and math.max(out[1], out[2]) / all > 0.22 then
 							table.insert(

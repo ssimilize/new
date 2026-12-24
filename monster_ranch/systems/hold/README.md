@@ -32,4 +32,11 @@ Pad: A holds, the left stick moves the hand. Keys: Space and the arrows. Nobody 
   eyes or its mouth: a finger that is there strokes its cheek or its chin (`Lap:_skin`, with a spec).
 - **Hearts fly into the row** above, into the next one, and stay on the glass. On a second visit the same day they only rise a little.
 
-Pictures: `python tools/shot.py hold/<scene> --size 568x320` with `look`, `eight`, `eight2`, `back`.
+- **Three hearts a meeting at most**: one for holding, up to two for pops in the body it loves, one for its Big, one for a treat, whichever come first.
+  Whoever has beaten it as it loves gets it eager: it jumps into the hands by itself and is half content.
+- **The first friend** (`own`) is only stroked, hiccups one light back and stays. No picture to choose.
+- **Three honest defeats** by one family on one day are a heart (`Comfort`): it comes over and is nice. Once a week, never the heart that makes a friend.
+- **Whoever has only watched** a fight has nothing to hold.
+- **What grows before the hands** hops aside while they are there (`Ring.Room`).
+
+Pictures: `python tools/shot.py hold/<scene> --size 568x320` with `look`, `first`, `eight`, `eight2`, `back`.

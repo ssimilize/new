@@ -175,15 +175,17 @@ Actions  Challenge { key } 1            a wild one near          -> { fight }
          Join { fight } 1               Flee { fight } 1         Duel { user, cup 3 | 8 } 1     Accept { user } 1
 Events   Beat { fight, beat, at, foe, sides = { u1 = { body, won 1 | -1, tie, even?, spared, power?, gain, got, stars, id, monster, hearts?, shows?, slid?, sprung? } }, lost, shaken,
               lights, rests, power | false, shows?, slid?, sprung?, over = false | "us" | "foe" | "both", foeStars, foeIndex }
-              shows = its stuff did what it does, slid = its power slid off foil, sprung = its echo hit
+              shows = its stuff did what it does, slid = its power slid off foil, sprung = its echo hit, in this body
               even = a tie that cost nobody a star, hearts = it popped in the body it loves: so many she has now
          Nose { fight, beat, at, long, foe = body, foeIndex, who = { u1 = true }, sides = { u1 = { body, monster } } }      a tie: they stand nose to nose, a
               white ring closes and touches them at `at` after `long` seconds (1.2 in her first two ties, which cost nothing; then 0.6); whoever of `who`
               taps nearest to that pushes the other one over. Then comes Beat
          Sees { fight, beat, kitten | body }        cloud, float, paint: only to her who may know it
 Topics   Began { fight, kind }          Over player { fight, kind, won, draw, first, foe = { key, line, stuff, coat, size }, beats, lights,
-                                        hearts = pops in the body it loves, loved = all of them, own = the one on the bridge }      first = her first win
-                                        over this one today (Wild:Meet, asked here, once): only then it pays and trusts; draw = both laughed: nobody has lost
+                                        hearts = pops in the body it loves, loved = all of them, own = the one on the bridge, real, helped }      first = her
+                                        first win over this one today (Wild:Meet, asked here, once): only then it pays and trusts; between two players: the first
+                                        ring of the real day with this one, and the loser was there. draw = both laughed: nobody has lost
+                                        real = she tapped in at least half of the beats; helped = her own fight, or she gave a right answer (else she has watched)
 G  fights = { f1 = { id, kind, x, z, beat, at, ends, patient, hidden, over = false | "won" | "lost" | "draw" | "left",
               foe = { key, line, stuff, coat, name, body, turn, max, stars, need, act, team, cup, user, glows, use, yawns },
               sides = { u1 = { user, key, line, stuff, coat, body, stars, charge, may, can, stay, answered, act, stands, love, hearts,
@@ -199,10 +201,12 @@ Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival
               solver's mix. "champion" and people are hidden, 2.4 s a beat. Without a brain it plays the habit of its stuff (`Brains.of`)
               brain "first" = the bridge: it has one star already, every beat waits, only the kitten is lit in beat one, she cannot lose. Against a wild one
               that is no hill two more of hers may hop in, but the first that rests ends it; a friend who walks in brings one monster, and every body needs a star more
+              Only the owner's own three end it; whoever helps and has three stars sits and watches. Afterwards whoever has hopped in is a kitten again
          Duel(player, other, cup) -> id | nil, why
          Of(player) -> fight | nil      Stop(id, why)      Habit(player) -> { 68 numbers }: with `habit` in Start somebody fights as she does
 Client   Fight() -> row | nil     Show()     Ask(user, cup)     Leave()          Cues Began(row) Changed Ended(won | nil)       puts `ring_*` prompts at who can be asked
 Shared   Rules.clash(a, b) -> 1 | 0 | -1      Rules.step(fight, answers) -> result       Brains.pick(name, view, rng) -> body
+         Room.new(land, base) -> room: Clear(deep, wide) Step(dt) Back() Destroy()      what grows before a picture hops aside and home again (hold uses it too)
 ```
 A hidden choice (people, champions) is **never** in G before the beat closes. Stars full on a wild one = `Big:Shake`: its lights are yours. On its last body: over, won.
 Cheat: late or forged answer. Closing time 0.2 s before the clash by server clock + 0.15 s; `off` decides ties only and is clamped to what the server saw (a tap that says it was in time counts as at most 0.4 s early). Budget 1 MB, 300 instances.
@@ -211,6 +215,7 @@ Cheat: late or forged answer. Closing time 0.2 s before the clash by server cloc
 Depends on big, wild, friends, mount, bag. Hears `Ring.Over`. Must not give a friend itself: it calls `Friends`.
 ```
 Actions  Done { share 0..100 } 1        the touch game is over    Give { back = boolean } 1       Treat { food, id? } 1
+Events   Comfort { key | false, line, hearts, need }       it has beaten her three times today (`real`, no draw): one heart, once a week, never the last one
 Topics   Held { line, key, right }      Given { key, lights }
 S  now = false | { key, line, stuff, coat, size, game, at, lights, done, hearts, need, first, fed, seed, left, eager, own }
                  left = hearts this meeting can still give, 3 at most: holding 1, each pop it loved 1 (2 at most), its Big given back 1, a treat 1; eager = it loved
