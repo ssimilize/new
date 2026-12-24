@@ -72,7 +72,7 @@ local Home = {
 				came = 0,
 				cases = {},
 				moods = {},
-				giant = { at = 0, day = 0, played = 0 },
+				giant = { at = 0 },
 				bricks = false,
 				spot = false,
 			}
@@ -1060,22 +1060,18 @@ local function stirs(player: any, at: number)
 	ctx:Dirty(player, "giant")
 end
 
--- He wants to get up as well the first time he sees a Hill do it. If none comes he dreams of it: after an hour of play or on another day.
-local function giant(player: any, seconds: number, seen: boolean)
-	local save, today = ctx:Section(player).giant, Calendar.day(ctx:Now())
+-- As soon as the home has eight lights he wants to get up at the next Hill that does, wherever it is.
+local function giant(player: any, seen: boolean)
+	local save = ctx:Section(player).giant
 	if save.at == 0 then
 		local Story = ctx:GetSystem("Story")
 		if Story and Story:Did(player, "eye") and Home:Lights(player) >= Config.GIANT.lights then
-			save.day, save.played = today, 0
 			stirs(player, 1)
 		end
 	end
-	if save.at == 1 then
-		save.played += seconds
-		if seen or save.played >= Config.GIANT.dream or today > save.day then
-			stirs(player, 2)
-			ctx:RequestSave(player)
-		end
+	if save.at == 1 and seen then
+		stirs(player, 2)
+		ctx:RequestSave(player)
 	end
 	local site = Home:Site(player)
 	if
@@ -1322,7 +1318,7 @@ function Home.Init(context)
 	end)
 	ctx.Bus:Subscribe("Hills.Up", function()
 		for _, player in ctx:Players() do
-			giant(player, 0, true)
+			giant(player, true)
 		end
 	end)
 	-- The land of some of her friends has opened: their lights, which were still at home under the wool, come flying.
@@ -1363,7 +1359,7 @@ function Home.Init(context)
 					remember(player, "nap", id) -- it sleeps at home for the first time
 				end
 			end
-			giant(player, 20, false)
+			giant(player, false)
 		end
 	end)
 end

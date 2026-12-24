@@ -39,8 +39,9 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 16. **Three lanterns at the gate** (`client/World/Moods`), from the second step on: hold one and it keeps how large everything is; touch it and all is that large again, in a
     wave from the gate to the far edge.
 
-17. **The one underneath** wants to get up as well the first time he sees a Hill do it: eye open, eight lights of the home. If none comes he dreams of it, after an
-    hour of play or on another day. He waits until she is at home; then the eye opens wide and a wave runs over the ranch (`Home:Giant`, topic `Rises`; walking is `walk`).
+17. **The one underneath** has eight lamps on his collar, as many burn as the home has lights. With all eight he wants to get up at the next Hill that does,
+    wherever it is. No other waiting. Step 3 comes after his first walk. A sign beside his eye shows as pictures what the next step brings and what is still missing;
+    a step takes the whole sum of its row, spread over the kinds of the open lands (`Rules.share`). He waits until she is at home; then the eye opens wide and a wave runs over the ranch (`Home:Giant`, topic `Rises`; walking is `walk`).
 18. **The first visitor** comes within twenty seconds of the first thing one puts down, and tries that thing, also in the evening.
 
 19. **A finger** works at home as out there, without the hammer: slide on a thing and it grows or shrinks, tap it and it plays (`Yard:Touchable`, `Big:RegisterThings`).

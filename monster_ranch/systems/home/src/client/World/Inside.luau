@@ -10,6 +10,7 @@
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
+local Config = require(replicated.Systems.Home.Config)
 local Rooms = require(replicated.Systems.Home.Rooms)
 local Stack = require(replicated.Systems.Home.Stack)
 local Things = require(replicated.Systems.Home.Things)
@@ -33,17 +34,7 @@ local PAPER: { [string]: number } = { -- the wallpaper of each land
 	moon = 0xB9C2FF,
 }
 
-local ROOF: { [string]: number } = { -- and its roof
-	toon = 0xF0553F,
-	jelly = 0x7FE0B0,
-	clay = 0xD98A5A,
-	plush = 0xFF9CC2,
-	foil = 0xA98CF0,
-	painted = 0x7FB4E8,
-	film = 0x8C8478,
-	fluff = 0xFFC9E6,
-	moon = 0x7D86D8,
-}
+local ROOF: { [string]: number } = table.clone(Config.HUE) -- and its roof
 
 -- The two that grew at work: sponge under pink icing, and the flesh of a pumpkin.
 PAPER.made_cake, ROOF.made_cake = 0xFFE3A8, 0xFF9CC8

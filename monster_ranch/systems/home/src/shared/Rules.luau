@@ -9,6 +9,7 @@
 		Rules.fits(pieces, step, id, x, z, size, except?) -> boolean, slot in the way?
 		Rules.near(pieces, step, id, X, Z, size, except?) -> x, z of the free cell nearest to a point
 		Rules.bricks(pieces, step, X, Z) -> { { x, z, turn, size } } | nil      where the four of the present stand in a row, nearest to there
+		Rules.share(step) -> stars, units of each, kinds      the whole sum of its row, spread over the kinds of the open lands
 		Rules.cost(step, stuffs) -> { stars, stuffs = { [stuff] = n } } | nil     to come to this step; nil: not enough yet
 		Rules.again(id) -> stars, stuff id, n       one more of what stands here; nil: there is only this one
 		Rules.price(id) -> stars, stuff id, n                                     to make a toy; nil: it is found, not made
@@ -198,7 +199,20 @@ function Rules.lands(): { any }
 	return list
 end
 
--- Never more kinds of stuff than there are lands one can go to: otherwise the home stops growing until the next one opens.
+-- Never more kinds of stuff than there are lands one can go to: otherwise the home stops growing until the next one opens. But the sum
+-- stays (NUMBERS.md 21.22): the fewer kinds, the more of each.
+-- Where the lamps of the collar hang, below his eye.
+function Rules.lamp(index: number, most: number): Vector3
+	local a = math.rad(-86 + 172 * (index - 1) / (most - 1))
+	return Vector3.new(math.sin(a) * 5.1, 0.35, math.cos(a) * 3.3)
+end
+
+function Rules.share(step: number): (number, number, number)
+	local row = Config.STEPS[step]
+	local kinds = math.min(row.kinds, #Rules.lands())
+	return row.stars, if kinds > 0 then math.ceil(row.n * row.kinds / kinds) else 0, kinds
+end
+
 function Rules.cost(
 	step: number,
 	stuffs: { [string]: number }
@@ -207,13 +221,13 @@ function Rules.cost(
 	if not row then
 		return nil
 	end
+	local stars, each, kinds = Rules.share(step)
 	local order = {}
 	for id, n in stuffs do
-		if n >= row.n then
+		if n >= each then
 			table.insert(order, id)
 		end
 	end
-	local kinds = math.min(row.kinds, #Rules.lands())
 	if #order < kinds then
 		return nil
 	end
@@ -222,9 +236,9 @@ function Rules.cost(
 	end)
 	local take = {}
 	for index = 1, kinds do
-		take[order[index]] = row.n
+		take[order[index]] = each
 	end
-	return { stars = row.stars, stuffs = take }
+	return { stars = stars, stuffs = take }
 end
 
 function Rules.price(id: string): (number?, string?, number?)

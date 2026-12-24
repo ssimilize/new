@@ -41,6 +41,7 @@ local Pocket = require(script.Pocket)
 local Rows = require(script.World.Rows)
 local Ropes = require(script.World.Ropes)
 local Seams = require(script.World.Seams)
+local Sign = require(script.World.Sign)
 local Wake = require(script.World.Wake)
 local Yard = require(script.World.Yard)
 
@@ -86,6 +87,7 @@ local function furnish(yard: any)
 	if yard.own then
 		yard:Extra("moods", Moods.new(ctx, yard))
 		yard:Extra("gift", Gift.new(ctx, yard))
+		yard:Extra("sign", Sign.new(ctx, yard))
 		yard:Extra("wake", Wake.new(ctx, yard))
 	end
 end

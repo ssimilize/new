@@ -402,17 +402,46 @@ return function(t)
 			expect(rises).toBe(1)
 		end)
 
-		it("lets him dream of it when no Hill gets up, and never before the eye", function()
+		it("wants to get up only with eight lights, and waits for a Hill", function()
 			local h, _, _, families, did = boot()
 			local p, Home = h:Join(), h:System("Home")
 			families[p.UserId] = 9
-			h:Advance(Config.GIANT.dream + 60)
-			expect(Home:Giant(p)).toBe(0)
-			did[p.UserId] = "eye"
 			h:Advance(60)
+			expect(Home:Giant(p)).toBe(0) -- he has not opened his eye yet
+			did[p.UserId] = "eye"
+			h:Advance(3600)
 			expect(Home:Giant(p)).toBe(1)
-			h:Advance(Config.GIANT.dream)
-			expect(Home:Giant(p)).toBe(2)
+		end)
+
+		it("takes the whole sum of a step, spread over the lands that are open", function()
+			local Lands = t.Content("Lands")
+			local before = {}
+			for id in Lands.OPEN do
+				table.insert(before, id)
+			end
+			local function sums(): { number }
+				local list = {}
+				for step = 2, #Config.STEPS do
+					local _, each, kinds = Rules.share(step)
+					table.insert(list, each * kinds)
+				end
+				return list
+			end
+			Lands.choose()
+			expect(sums()).toEqual({ 20, 60, 120, 200, 325, 480, 700, 1000, 1530 })
+			Lands.choose({ "toon", "plush", "jelly" })
+			local few, whole = sums(), { 20, 60, 120, 200, 325, 480, 700, 1000, 1530 }
+			local short = Rules.cost(5, { ink = 60, jelly = 70, plush = 70 })
+			local enough = Rules.cost(5, { ink = 67, jelly = 70, plush = 70 })
+			Lands.choose(before)
+			for index, sum in few do
+				expect(sum >= whole[index] and sum < whole[index] + 3).toBe(true)
+			end
+			expect(short).toBeNil()
+			expect(enough.stuffs.ink).toBe(67)
+			for step = 2, #Config.STEPS do
+				expect(Config.BRINGS[step] ~= nil).toBe(true)
+			end
 		end)
 
 		it("makes a step wait as long as somebody says why", function()

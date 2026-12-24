@@ -112,6 +112,39 @@ local Kit: { [string]: any } = {
 		return toon(make, lid, seam, { unit = 4, line = 0.1 })
 	end,
 
+	-- His collar, under the eye; the eight lamps on it are parts of their own (World/Place).
+	["toon/home_collar"] = function(make)
+		local Shape = make.Shape
+		local points = {}
+		for i = -6, 6 do
+			local a = math.rad(i * 15.6)
+			table.insert(points, { math.sin(a) * 4.8, 0.35, math.cos(a) * 3 })
+		end
+		return toon(
+			make,
+			Shape.tube(points, 0.42, { sides = 7, smooth = 1, cap = "round", colour = RED }),
+			nil,
+			{ line = 0.08 }
+		)
+	end,
+	-- His sign: two posts and a cloth of paper; what is on it draws World/Sign.
+	["toon/home_sign"] = function(make)
+		local Shape = make.Shape
+		local wood = Shape.new()
+		for _, side in { -1, 1 } do
+			wood:Add(
+				Shape.tube(
+					{ { side * 3.5, -1, 0 }, { side * 3.35, 4, 0 }, { side * 3.6, 8, 0 } },
+					0.34,
+					{ sides = 7, smooth = 1, cap = "round", colour = BARK }
+				)
+			)
+		end
+		wood:Add(Shape.box(V(7.6, 0.5, 0.6), { round = 0.2, steps = 1, colour = BARK }), 0, 7.6, 0)
+		local paper = Shape.box(V(6.8, 5, 0.3), { round = 0.12, steps = 1, colour = CREAM }):Move(0, 5, 0.15)
+		return toon(make, wood, paper, { line = 0.09 })
+	end,
+
 	-- Under a plank by the gate somebody lives: three houses as high as a teacup, a street, a washing line.
 	["toon/home_village"] = {
 		landmark = true,

@@ -64,6 +64,8 @@ local GIANT = row("home_eye", 4, {
 	{ "body", 0, 0, 0, recipe = "toon/home_eye" },
 	-- selene: allow(mixed_table)
 	{ "lid", 0, 2, 2.1, recipe = "toon/home_eye_lid" },
+	-- selene: allow(mixed_table)
+	{ "collar", 0, 0, 0, recipe = "toon/home_collar" },
 })
 
 local TOUCH = {
@@ -99,11 +101,42 @@ function Place.new(ctx: any, yard: any): any
 		spots = {}, -- where they stand, in the frame of the ranch
 		lamps = {},
 		tenants = {},
+		beads = {},
 		clock = 0,
 		look = 0,
 		step = nil,
 		smoke = 0,
 	}, Place)
+end
+
+-- Eight lamps on his collar: as many burn as the home has lights. With all of them he gets up at the next Hill that does.
+function Place:_collar()
+	local eye = self.pieces.eye
+	if not eye then
+		for _, bead in self.beads do
+			bead:Destroy()
+		end
+		table.clear(self.beads)
+		return
+	end
+	local most = Config.GIANT.lights
+	local lit = if self.yard.own then self.ctx.Store:Get("session.Home.lights") or 0 else 2 * self:_step() + 1 -- of a neighbour one knows no more than that
+	for index = 1, most do
+		local bead = self.beads[index]
+		if not bead then
+			bead = Instance.new("Part")
+			bead.Name, bead.Shape = "HomeCollarLamp", Enum.PartType.Ball
+			bead.Size = V(1, 1, 1)
+			bead.Anchored, bead.CanCollide, bead.CanQuery, bead.CanTouch, bead.CastShadow =
+				true, false, false, false, false
+			bead.Parent = self.yard.folder
+			self.beads[index] = bead
+		end
+		local on = index <= lit
+		bead.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		bead.Color = if on then Color3.fromRGB(255, 226, 160) else Color3.fromRGB(74, 66, 92)
+		bead.CFrame = eye.At * CFrame.new(Rules.lamp(index, most))
+	end
 end
 
 function Place:_step(): number
@@ -142,6 +175,7 @@ function Place:_clear()
 	end
 	self.inside = {}
 	self:_tenants(nil)
+	self:_collar()
 end
 
 function Place:Look(seconds: number)
@@ -596,6 +630,7 @@ function Place:Step(dt: number, beat: number, parts: any, places: any)
 			self:_walk(at)
 		end
 		self:_ask()
+		self:_collar()
 		self:_lamps(at)
 		self:_tenants(if self.yard.quiet or self.yard.walks then nil else at) -- they hold on inside while he walks
 	end

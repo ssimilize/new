@@ -24,8 +24,33 @@ return {
 	COPY = { stars = 40, stuff = 2 }, -- one more of what was found in a land
 	HILLS = 3, -- things as large as a hill on one ranch
 
-	-- The one underneath gets up when the home has so many lights and he sees a Hill do it, or after so many seconds of play.
-	GIANT = { lights = 8, dream = 3600 },
+	-- The one underneath gets up at the next Hill after the home has so many lights: the lamps on his collar.
+	GIANT = { lights = 8 },
+	-- What a step brings, as pictures on his sign (UI.Icon): room and a workplace; bell and light; rooms; a shop; the hem; light and letterbox;
+	-- the flag of the parade; light; a little one on his back.
+	BRINGS = {
+		[2] = { "hammer", "comet" },
+		[3] = { "note", "comet" },
+		[4] = { "home" },
+		[5] = { "bag" },
+		[6] = { "cut" },
+		[7] = { "comet", "gift" },
+		[8] = { "flag" },
+		[9] = { "comet" },
+		[10] = { "egg" },
+	} :: { [number]: { string } },
+	-- One colour for each land: roofs of its rooms, its stuff on the sign.
+	HUE = {
+		toon = 0xF0553F,
+		jelly = 0x7FE0B0,
+		clay = 0xD98A5A,
+		plush = 0xFF9CC2,
+		foil = 0xA98CF0,
+		painted = 0x7FB4E8,
+		film = 0x8C8478,
+		fluff = 0xFFC9E6,
+		moon = 0x7D86D8,
+	} :: { [string]: number },
 
 	AWAY = 600, -- seconds she has been away: then she wakes at home, else where she was
 	TELLS = 4, -- so many things say something when she wakes
