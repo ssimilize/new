@@ -204,7 +204,7 @@ Den.Throws = {
 -- Two shy ones, on the far side of the shaft.
 Den.Shy = { { x = -26, z = -39 }, { x = 25, z = -40 } }
 -- Where the little one lives: a slipper somebody has been looking for since spring.
-Den.HOME = { x = -39, z = 27, turn = 128, scale = 1.5 }
+Den.HOME = { x = -39, z = 27, turn = 78, scale = 1.5 }
 -- { recipe, x, z, turn, scale }: kittens are about as large as the smallest of them.
 Den.Crumbs = {
 	{ "bolster/biscuit", 33, 6, 30, 1.2 },

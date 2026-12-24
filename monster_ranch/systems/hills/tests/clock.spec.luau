@@ -19,6 +19,17 @@ return function(t)
 			expect(Clock.next("gong", turn.at).at).toBe(turn.at + Config.EVERY)
 		end)
 
+		it("lets every sleeper hear the gong a minute early, the one it wakes first", function()
+			local one = Config.Rows[1]
+			for _, row in Config.Rows do
+				expect(Clock.pricks(one, row, Config.WARN + 1)).toBe(false)
+				expect(Clock.pricks(one, row, 40)).toBe(true)
+				expect(Clock.pricks(one, row, 0)).toBe(false)
+				expect(Clock.pricks(one, row, Config.WARN - 0.1)).toBe(row == one)
+			end
+			expect(Clock.pricks(nil, one, 40)).toBe(false)
+		end)
+
 		it(
 			"never wakes one land twice in a row, and shows all of them to who always comes at the same hour",
 			function()

@@ -233,10 +233,18 @@ end
 -- ─── What lies there ─────────────────────────────────────────────────────────────────
 
 local rested = 0
-local function asleep(now: number, see: any)
+local pricks: { [string]: number } = {} -- 0 to 1: how far its ears are up
+local function asleep(dt: number, now: number, see: any)
 	local camera = workspace.CurrentCamera.CFrame.Position
+	local comes = ctx.Store:Get("global.Hills.coming")
+	local next = ctx.Store:Get("global.Hills.next") or 0
 	rested += 1
 	for key, bed in beds do
+		-- A minute before the gong they hear it coming, all of them: first the one it will wake, then the others, the nearest first.
+		local ear = if Clock.pricks(Config.ByKey[comes], bed.row, next - now) then 1 else 0
+		local was = pricks[key] or 0
+		local up = was + (ear - was) * math.min(1, dt * (if ear > was then 7 else 1.5))
+		pricks[key] = if math.abs(up - ear) < 0.01 then ear else up
 		if see and see.key == key then
 			continue
 		end
@@ -245,24 +253,23 @@ local function asleep(now: number, see: any)
 			bed:Show(false)
 		elseif bed.on or ctx.World.Kit:Expect(bed:Names()) then
 			bed:Show(true)
-			if far < NEAR or rested % 10 == 0 then
-				-- Shortly before the gong it sleeps badly.
-				local next = ctx.Store:Get("global.Hills.coming") == key
-						and ctx.Store:Get("global.Hills.next")
-					or 0
-				local soon = math.clamp(1 - (next - now) / Config.WARN, 0, 1)
-				if next - now > Config.WARN or next < now then
-					soon = 0
-				end
+			if far < NEAR or rested % 10 == 0 or up ~= ear then
+				-- And the one whose turn it is sleeps badly from then on.
+				local soon = if comes == key and next > now
+					then math.clamp(1 - (next - now) / Config.WARN, 0, 1)
+					else 0
 				local breath = Lie.breath(now)
+				local quick = math.sin(now * 23 + bed.root.X) * math.sin(now * 1.9 + bed.root.Z) ^ 8
 				bed:Pose({
 					now = now,
 					face = "asleep",
 					up = breath + soon * math.sin(now * 31) * 0.4,
-					nod = breath * 0.7,
+					nod = breath * 0.7 - up * 2.5,
 					ear = {
-						math.max(0, math.sin(now * 0.31)) ^ 30 * 14 * math.sin(now * 20) + soon * 8,
-						soon * 5,
+						math.max(0, math.sin(now * 0.31)) ^ 30 * 14 * math.sin(now * 20)
+							+ up * (24 + 5 * quick)
+							+ soon * 6,
+						up * (17 - 5 * quick) + soon * 4,
 					},
 				})
 			end
@@ -317,7 +324,7 @@ local function step(dt: number)
 	omen:Step(now, ctx.Store:Get("global.Hills.wonder"))
 	chord(now, see)
 	under(now)
-	asleep(now, see)
+	asleep(dt, now, see)
 	wet()
 	if see then
 		-- Its body only where one can see it; from farther away it is a pillar of light and a gong (one more person building three lands away

@@ -7,6 +7,7 @@
 		Clock.rows                          the gong; a dusk giant, the wonder of the day and the patch are more rows, nothing else
 		Clock.plan(rows, from, till) -> { { id, n, at, till } }       in order of time; n = how often it has come since 1970
 		Clock.next(id, now, rows?) -> { id, n, at, till } | nil       the first that begins after now
+		Clock.pricks(comes, row, left) -> boolean       are the ears of this one up, `left` seconds before the gong wakes `comes`?
 ]]
 
 local Config = require(script.Parent.Config)
@@ -77,6 +78,15 @@ function Clock.next(id: string, now: number, rows: { Row }?): Turn?
 		end
 	end
 	return nil
+end
+
+-- It runs over the skyline like a wind: a second and a half for a whole land.
+function Clock.pricks(comes: any, row: any, left: number): boolean
+	if not comes or left <= 0 or left > Config.WARN then
+		return false
+	end
+	local far = math.sqrt((comes.x - row.x) ^ 2 + (comes.z - row.z) ^ 2)
+	return Config.WARN - left > far / 500
 end
 
 return Clock
