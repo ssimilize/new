@@ -605,44 +605,139 @@ Awakes["awake.firstcheese"] = {
 	line("nose", 40, 0.9, "1.3 0 0 500 | 1.62 1 2 900 | 1.68 0 2 900", { shake = { 24, 0.8 } }),
 }
 
+-- This Way Out: the music of a lift, from a very small loudspeaker, while the wheels of a chair rattle; ding, and it is a band.
+Awakes["rise.yellowrooms"] = {
+	line(
+		"sine",
+		72,
+		0.9,
+		"0 1 4 | 0.14 0.6 4 | 0.15 1 7 | 0.42 0.5 7 | 0.45 1 9 | 0.58 0.6 9 | 0.6 1 7 | 0.95 0.5 7 | 1 0 7",
+		{
+			filter = { "Bandpass", 1500, 2 },
+		}
+	),
+	line("bar", 1.6, 0.6, "0.3 0 | 0.95 1 | 1 0", { shake = { 17, 0.9 } }),
+}
+Awakes["awake.yellowrooms"] = {
+	big = true,
+	ring(88, 0, 0.9, 0.4),
+	line(
+		"sine",
+		48,
+		1.2,
+		"0.1 1 0 | 0.36 0.7 0 | 0.4 1 7 | 0.52 0.7 7 | 0.55 1 0 | 0.86 0.7 0 | 0.9 1 7 | 1.02 0.7 7 | 1.05 1 0 | 1.5 0 0"
+	),
+	line(
+		"horn",
+		72,
+		1.2,
+		"0.1 1 4 1500 | 0.24 0.8 4 | 0.25 1 7 | 0.52 0.8 7 | 0.55 1 9 | 0.68 0.8 9 | 0.7 1 7 | 1 0.8 7 | 1.02 1 12 2200 | 1.4 0.9 12 | 1.6 0 12 1200",
+		{
+			twin = { -5, 0.6 },
+		}
+	),
+	line(
+		"reed",
+		60,
+		0.7,
+		"0.24 0 4 | 0.25 1 4 | 0.34 0 4 | 0.54 0 4 | 0.55 1 4 | 0.64 0 4 | 0.84 0 4 | 0.85 1 4 | 0.94 0 4 | 1.04 0 4 | 1.05 0.8 4 | 1.5 0 4",
+		{
+			twin = { 3, 0.8 },
+		}
+	),
+	line(
+		"hiss",
+		1.3,
+		0.5,
+		"0.1 1 | 0.16 0 | 0.24 0 | 0.25 0.6 | 0.3 0 | 0.39 0 | 0.4 1 | 0.46 0 | 0.54 0 | 0.55 0.6 | 0.6 0 | 0.69 0 | 0.7 1 | 0.76 0 | 0.84 0 | 0.85 0.6 | 0.9 0 | 1.04 0 | 1.05 1 | 1.3 0",
+		{
+			filter = { "Highpass12dB", 5000 },
+		}
+	),
+}
+
+-- Page One: a drum roll in an old cartoon; and the hero's fanfare, ta-ta-ta-taa, ta-TAA, with a flute that runs up the stairs.
+Awakes["rise.comet"] = {
+	line("bar", 1.9, 1.6, "0 0 0 | 0.95 1 4 | 1 0 4", { shake = { 23, 1 } }),
+	line("horn", 72, 0.45, "0.35 0 -5 900 | 0.95 1 -5 1800 | 1 0 -5", { twin = { 7, 0.5 } }),
+}
+Awakes["awake.comet"] = {
+	big = true,
+	line(
+		"horn",
+		72,
+		1.3,
+		"0 1 0 2000 | 0.09 0.5 0 | 0.1 0 0 | 0.12 1 0 | 0.21 0.5 0 | 0.22 0 0 | 0.24 1 0 | 0.33 0.5 0 | 0.34 0 0 | 0.36 1 4 2400 | 0.66 0.7 4 | 0.68 0 4 | 0.7 1 7 | 0.82 0.6 7 | 0.83 0 7 | 0.85 1 12 2800 | 1.4 0.8 12 | 1.65 0 12 1200",
+		{
+			twin = { -5, 0.7 },
+		}
+	),
+	line(
+		"sine",
+		36,
+		1.4,
+		"0 1 7 | 0.1 0.3 0 | 0.24 0.2 0 | 0.36 0 0 | 0.365 1 7 | 0.42 0.8 0 | 0.6 0 0 | 0.845 0 0 | 0.85 1 7 | 0.92 0.8 0 | 1.3 0 0"
+	),
+	line(
+		"pipe",
+		84,
+		0.7,
+		"0.36 0 -12 | 0.4 0.7 -12 | 0.47 0.7 -8 | 0.54 0.8 -5 | 0.61 0.8 0 | 0.68 0.9 4 | 0.76 0.9 7 | 0.85 1 12 | 1.35 0.7 12 | 1.5 0 12",
+		{
+			vibrato = { 0.3, 6, 0.5 },
+		}
+	),
+	line(
+		"hiss",
+		1,
+		0.8,
+		"0 0.6 | 0.1 0 | 0.36 0 | 0.365 0.7 | 0.6 0 | 0.845 0 | 0.85 1 | 1.6 0",
+		{ filter = { "Highpass12dB", 4500 } }
+	),
+}
+
 -- Written by audio/studio/jokes.py awakes --shelf: what brings each to its place on the shelf of loudness.
 local LOUD: { [string]: number } = {
-	["awake.cometunit"] = 1.12,
-	["awake.crosswind"] = 1.33,
-	["awake.dragonlord"] = 0.759,
-	["awake.encore"] = 1.33,
+	["awake.comet"] = 1.05,
+	["awake.cometunit"] = 1.13,
+	["awake.crosswind"] = 1.36,
+	["awake.dragonlord"] = 0.756,
+	["awake.encore"] = 1.3,
 	["awake.firstcheese"] = 1.22,
 	["awake.foxlantern"] = 1.17,
 	["awake.gemqueen"] = 1.47,
 	["awake.hatched"] = 1.08,
 	["awake.lanternmoth"] = 1.74,
-	["awake.moonwitch"] = 1.32,
-	["awake.paperwind"] = 1.71,
-	["awake.shadowking"] = 1.03,
+	["awake.moonwitch"] = 1.34,
+	["awake.paperwind"] = 1.69,
+	["awake.shadowking"] = 1.02,
 	["awake.sixwings"] = 1.02,
-	["awake.streamcat"] = 0.841,
+	["awake.streamcat"] = 0.842,
 	["awake.surge"] = 1.2,
-	["awake.tinyterror"] = 1.25,
+	["awake.tinyterror"] = 1.26,
 	["awake.toasted"] = 1.72,
 	["awake.windup"] = 1.22,
+	["awake.yellowrooms"] = 1.2,
+	["rise.comet"] = 3.24,
 	["rise.cometunit"] = 1.88,
-	["rise.crosswind"] = 2.41,
+	["rise.crosswind"] = 2.43,
 	["rise.dragonlord"] = 1.37,
 	["rise.encore"] = 1.39,
 	["rise.firstcheese"] = 1.4,
 	["rise.foxlantern"] = 3.79,
 	["rise.gemqueen"] = 2.05,
-	["rise.hatched"] = 0.591,
+	["rise.hatched"] = 0.593,
 	["rise.lanternmoth"] = 3.25,
 	["rise.moonwitch"] = 2.02,
-	["rise.paperwind"] = 2.35,
+	["rise.paperwind"] = 2.34,
 	["rise.shadowking"] = 1.77,
 	["rise.sixwings"] = 1.63,
 	["rise.streamcat"] = 1.44,
-	["rise.surge"] = 2.43,
-	["rise.tinyterror"] = 1.07,
-	["rise.toasted"] = 3.2,
+	["rise.surge"] = 2.46,
+	["rise.tinyterror"] = 1.08,
+	["rise.toasted"] = 3.19,
 	["rise.windup"] = 3.73,
+	["rise.yellowrooms"] = 3.96,
 }
 
 for name, loud in LOUD do

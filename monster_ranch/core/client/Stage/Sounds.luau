@@ -167,7 +167,14 @@ local Sounds: { [string]: any } = {
 	close = { loud = 1.5, public(17208405682, 0.3), bar(79, 0, 0.4, 0.05), bar(72, 0.06, 0.4), vary = 0 },
 	tab = { loud = 1.51, bar(76, 0, 0.4, 0.03), noise(0.4, 2, 0.02, 5000) },
 	toggle = { loud = 1.15, bar(79, 0, 0.4, 0.03), bar(84, 0.05, 0.4, 0.04), vary = 0 },
-	error = { loud = 0.831, public(17208353912, 0.35), voice(57, -3, 0.16, 0.8), vary = 0.02 },
+	error = {
+		loud = 0.6,
+		public(17208353912, 0.35),
+		voice(57, -3, 0.16, 0.8),
+		bar(69, 0, 0.75, 0.05),
+		bar(65, 0.11, 0.75, 0.06),
+		vary = 0.02,
+	},
 	toast = { loud = 1.29, public(17208361335, 0.35), bar(79, 0, 0.5), bar(84, 0.09, 0.5), vary = 0 },
 	count = { loud = 1.33, bar(88, 0, 0.25, 0.015) },
 	unlock = {
@@ -515,9 +522,10 @@ local Sounds: { [string]: any } = {
 	},
 	gulp = { loud = 1.59, sweep(55, 9, 0.12, 1.2), thump(2, 1.1, 0.08), vary = 0.08 },
 	burp = {
-		loud = 1.2,
+		loud = 1.02,
 		voice(43, -4, 0.3, 1.2),
 		voice(38, 3, 0.26, 0.7, 0.02),
+		call("nose", 57, 0.32, { { 0, 0 }, { 0.12, 4 }, { 0.32, -5 } }, 1000, 6.5), -- the part a phone can play
 		sweep(48, 7, 0.09, 0.6, 0.26),
 		vary = 0.12,
 	},

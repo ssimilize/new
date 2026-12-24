@@ -37,7 +37,7 @@ the thirtieth time?
 | [ ] | open / close | #15675037413 bar / #17208405682 bar | a drawer: two notes up, two down | the public layer must not whoosh over the notes |
 | [ ] | tab | bar hiss | a card flicked | |
 | [ ] | toggle | bar | a small switch, up | |
-| [ ] | error | #17208353912 vowel | a friendly "uh-uh" | never a scolding buzzer |
+| [ ] | error | #17208353912 vowel bar | a friendly "uh-uh" | never a scolding buzzer |
 | [ ] | toast | #17208361335 bar | someone waves | |
 | [ ] | count | bar | a counter runs; many a second | tiring? |
 | [ ] | unlock | bar hiss | four notes up and glitter | |
@@ -218,6 +218,10 @@ the thirtieth time?
 | [ ] | awake.toasted | sine horn hiss | BOING through the roof, and the radio plays the good morning song | |
 | [ ] | rise.firstcheese | sine vowel | One Small Bite: a theremin far out finds its note | |
 | [ ] | awake.firstcheese | sine vowel nose | a waltz of the stars, a choir, and somebody as big as a planet snores | |
+| [ ] | rise.yellowrooms | sine bar | This Way Out: the music of a lift, from a very small loudspeaker | |
+| [ ] | awake.yellowrooms | sine horn reed hiss | ding, and the lift's little tune is a whole band | |
+| [ ] | rise.comet | bar horn | Page One: a drum roll in an old cartoon | |
+| [ ] | awake.comet | horn sine pipe hiss | the hero's fanfare, ta-ta-ta-taa, and a flute runs up the stairs | |
 | [ ] | rise.gemqueen | sine | Who Else: glass that hums higher and higher | |
 | [ ] | awake.gemqueen | crack hiss sine vowel nose | it breaks, nine feathers open one after the other, and the duck is offended | |
 
@@ -238,7 +242,7 @@ the thirtieth time?
 | | sound | source | should sound like | listen for |
 |---|---|---|---|---|
 | [ ] | eat / gulp / grow | crack thump and her voice / sine thump / sine thump, sometimes her voice | crunch / down it goes / the belly swells | hold Feed for ten seconds |
-| [ ] | burp | vowel vowel sine | the end of a good meal; a giant's goes over the whole meadow | hold Feed for ten seconds |
+| [ ] | burp | vowel vowel nose sine | the end of a good meal; a giant's goes over the whole meadow | hold Feed for ten seconds |
 | [ ] | evolve | boom crack bar hiss | bursts out of the light | |
 | [ ] | step.light / step.heavy / step.giant | thump / thump boom / boom thump hiss | paws / a cow / an earthquake | walk beside her: too much after a minute? |
 | [ ] | squeak / asks / proud | her voice | a word of joy / a question that goes up / a small fanfare | is it speech, or a ringtone? |

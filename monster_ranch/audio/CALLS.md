@@ -633,6 +633,32 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [Reel.luau:92](../systems/hero_fx/src/shared/Build/Reel.luau#L92) | Reel.sound | `Reel.short(when: number, sounds: { string }, face: string?)` |  |
 | [Reel.luau:98](../systems/hero_fx/src/shared/Build/Reel.luau#L98) | Reel.short | `:Sound(sounds[1])` |  |
 | [Reel.luau:109](../systems/hero_fx/src/shared/Build/Reel.luau#L109) | Reel.short | `:Sound(sounds[i])` |  |
+| [comet.luau:501](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L501) | piece.step | `Reel.sound(0.12, "page")` | page |
+| [comet.luau:509](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L509) | piece.step | `:Sound("wind")` | wind |
+| [comet.luau:515](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L515) | piece.step | `:Sound("fall")` | fall |
+| [comet.luau:522](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L522) | piece.step | `:Sound("alarm")` | alarm |
+| [comet.luau:531](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L531) | piece.step | `:Sound("jump")` | jump |
+| [comet.luau:532](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L532) | piece.step | `:Sound("whoosh")` | whoosh |
+| [comet.luau:540](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L540) | piece.step | `:Sound("land")` | land |
+| [comet.luau:549](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L549) | piece.step | `:Sound("rocket")` | rocket |
+| [comet.luau:560](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L560) | piece.step | `:Sound("plink")` | plink |
+| [comet.luau:564](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L564) | piece.step | `Reel.sound(SULK, "sad")` | sad |
+| [comet.luau:568](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L568) | piece.step | `:Sound("crack")` | crack |
+| [comet.luau:572](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L572) | piece.step | `Reel.sound(BORN - 1, "rise.comet")` | rise.comet |
+| [comet.luau:576](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L576) | piece.step | `:Sound("shatter")` | shatter |
+| [comet.luau:577](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L577) | piece.step | `:Sound("squeak")` | squeak |
+| [comet.luau:586](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L586) | piece.step | `:Sound("heart")` | heart |
+| [comet.luau:594](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L594) | piece.step | `:Sound("grow")` | grow |
+| [comet.luau:608](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L608) | piece.step | `:Sound("awake.comet")` | awake.comet |
+| [comet.luau:612](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L612) | piece.step | `Reel.sound(BORN + 0.4, "thunder")` | thunder |
+| [comet.luau:619](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L619) | piece.step | `:Sound("cheer")` | cheer |
+| [comet.luau:629](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L629) | piece.step | `:Sound("page")` | page |
+| [comet.luau:636](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L636) | piece.step | `:Sound("thunder")` | thunder |
+| [comet.luau:645](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L645) | piece.step | `:Sound("heart")` | heart |
+| [comet.luau:651](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L651) | piece.step | `Reel.sound(SHUT - 0.26, "page")` | page |
+| [comet.luau:660](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L660) | piece.step | `:Sound("pop")` | pop |
+| [comet.luau:667](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L667) | piece.step | `Reel.short(0.35, { "charge", "awake.comet" })` | charge, awake.comet |
+| [comet.luau:672](../systems/hero_fx/src/shared/Wear/awakening/comet.luau#L672) | piece.step | `Reel.short(0.55, { "charge", "awake.comet" })` | charge, awake.comet |
 | [cometunit.luau:574](../systems/hero_fx/src/shared/Wear/awakening/cometunit.luau#L574) | ding | `:Sound(sound)` |  |
 | [cometunit.luau:586](../systems/hero_fx/src/shared/Wear/awakening/cometunit.luau#L586) | ding | `:Sound("slide")` | slide |
 | [cometunit.luau:593](../systems/hero_fx/src/shared/Wear/awakening/cometunit.luau#L593) | ding | `:Sound("bang")` | bang |
@@ -706,20 +732,20 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [dragonlord.luau:649](../systems/hero_fx/src/shared/Wear/awakening/dragonlord.luau#L649) | piece.stop | `:Sound("whoosh")` | whoosh |
 | [dragonlord.luau:671](../systems/hero_fx/src/shared/Wear/awakening/dragonlord.luau#L671) | awake | `:Sound("rustle")` | rustle |
 | [dragonlord.luau:681](../systems/hero_fx/src/shared/Wear/awakening/dragonlord.luau#L681) | awake | `:Sound("awake.dragonlord")` | awake.dragonlord |
-| [encore.luau:731](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L731) | number | `:Sound(if n == 3 then "great" elseif n == 2 then "good" else "tick")` | great, good, tick |
-| [encore.luau:745](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L745) | beat | `:Sound(if n % 2 == 0 then "thud" else "land")` | thud, land |
-| [encore.luau:757](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L757) | beat | `:Sound("slide")` | slide |
-| [encore.luau:768](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L768) | beat | `:Sound("clunk")` | clunk |
-| [encore.luau:785](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L785) | beat | `:Sound("rise.encore")` | rise.encore |
-| [encore.luau:812](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L812) | beat | `:Sound("awake.encore")` | awake.encore |
-| [encore.luau:813](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L813) | beat | `:Sound("cheer")` | cheer |
-| [encore.luau:823](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L823) | beat | `:Sound("cheer")` | cheer |
-| [encore.luau:835](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L835) | beat | `:Sound("whoosh")` | whoosh |
-| [encore.luau:836](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L836) | beat | `:Sound("cheer")` | cheer |
-| [encore.luau:845](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L845) | beat | `:Sound("slide")` | slide |
-| [encore.luau:866](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L866) | awake | `:Sound("tick")` | tick |
-| [encore.luau:873](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L873) | awake | `:Sound("tick")` | tick |
-| [encore.luau:888](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L888) | awake | `:Sound("thud")` | thud |
+| [encore.luau:732](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L732) | number | `:Sound(if n == 3 then "great" elseif n == 2 then "good" else "tick")` | great, good, tick |
+| [encore.luau:746](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L746) | beat | `:Sound(if n % 2 == 0 then "thud" else "land")` | thud, land |
+| [encore.luau:758](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L758) | beat | `:Sound("slide")` | slide |
+| [encore.luau:769](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L769) | beat | `:Sound("clunk")` | clunk |
+| [encore.luau:786](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L786) | beat | `:Sound("rise.encore")` | rise.encore |
+| [encore.luau:813](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L813) | beat | `:Sound("awake.encore")` | awake.encore |
+| [encore.luau:814](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L814) | beat | `:Sound("cheer")` | cheer |
+| [encore.luau:824](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L824) | beat | `:Sound("cheer")` | cheer |
+| [encore.luau:836](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L836) | beat | `:Sound("whoosh")` | whoosh |
+| [encore.luau:837](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L837) | beat | `:Sound("cheer")` | cheer |
+| [encore.luau:846](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L846) | beat | `:Sound("slide")` | slide |
+| [encore.luau:867](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L867) | awake | `:Sound("tick")` | tick |
+| [encore.luau:874](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L874) | awake | `:Sound("tick")` | tick |
+| [encore.luau:889](../systems/hero_fx/src/shared/Wear/awakening/encore.luau#L889) | awake | `:Sound("thud")` | thud |
 | [firstcheese.luau:475](../systems/hero_fx/src/shared/Wear/awakening/firstcheese.luau#L475) | piece.step | `Reel.sound(0.14, "sniff")` | sniff |
 | [firstcheese.luau:476](../systems/hero_fx/src/shared/Wear/awakening/firstcheese.luau#L476) | piece.step | `Reel.sound(0.36, "honk")` | honk |
 | [firstcheese.luau:484](../systems/hero_fx/src/shared/Wear/awakening/firstcheese.luau#L484) | piece.step | `:Sound("breath")` | breath |
@@ -836,6 +862,30 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [lanternmoth.luau:819](../systems/hero_fx/src/shared/Wear/awakening/lanternmoth.luau#L819) | awake | `:Sound("breath")` | breath |
 | [lanternmoth.luau:829](../systems/hero_fx/src/shared/Wear/awakening/lanternmoth.luau#L829) | awake | `:Sound("awake.lanternmoth")` | awake.lanternmoth |
 | [lanternmoth.luau:844](../systems/hero_fx/src/shared/Wear/awakening/lanternmoth.luau#L844) | awake | `:Sound("whoosh")` | whoosh |
+| [laurel.luau:488](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L488) | piece.step | `Reel.sound(0.14, "toggle")` | toggle |
+| [laurel.luau:496](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L496) | piece.step | `:Sound("wind")` | wind |
+| [laurel.luau:502](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L502) | piece.step | `:Sound("cheer")` | cheer |
+| [laurel.luau:503](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L503) | piece.step | `:Sound("pop")` | pop |
+| [laurel.luau:511](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L511) | piece.step | `:Sound("record")` | record |
+| [laurel.luau:520](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L520) | piece.step | `:Sound("near")` | near |
+| [laurel.luau:525](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L525) | piece.step | `Reel.sound(BIRD - 0.2, "flap")` | flap |
+| [laurel.luau:529](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L529) | piece.step | `:Sound("purr")` | purr |
+| [laurel.luau:537](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L537) | piece.step | `:Sound("sniff")` | sniff |
+| [laurel.luau:545](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L545) | piece.step | `:Sound("breath")` | breath |
+| [laurel.luau:552](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L552) | piece.step | `:Sound("sneeze")` | sneeze |
+| [laurel.luau:553](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L553) | piece.step | `:Sound("crack")` | crack |
+| [laurel.luau:561](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L561) | piece.step | `Reel.sound(ACHOO + 0.2, "shatter")` | shatter |
+| [laurel.luau:571](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L571) | piece.step | `:Sound("legendary")` | legendary |
+| [laurel.luau:572](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L572) | piece.step | `:Sound("fanfare")` | fanfare |
+| [laurel.luau:576](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L576) | piece.step | `Reel.sound(BORN + 0.34, "thunder")` | thunder |
+| [laurel.luau:583](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L583) | piece.step | `:Sound("cheer")` | cheer |
+| [laurel.luau:593](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L593) | piece.step | `:Sound("cheer")` | cheer |
+| [laurel.luau:600](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L600) | piece.step | `:Sound("record")` | record |
+| [laurel.luau:608](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L608) | piece.step | `:Sound("giggle")` | giggle |
+| [laurel.luau:613](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L613) | piece.step | `Reel.sound(SHUT, "toggle")` | toggle |
+| [laurel.luau:622](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L622) | piece.step | `:Sound("toggle")` | toggle |
+| [laurel.luau:629](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L629) | piece.step | `Reel.short(0.35, { "crack", "fanfare" })` | crack, fanfare |
+| [laurel.luau:634](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L634) | piece.step | `Reel.short(0.55, { "crack", "fanfare" })` | crack, fanfare |
 | [moonwitch.luau:604](../systems/hero_fx/src/shared/Wear/awakening/moonwitch.luau#L604) | sound | `:Sound(name)` |  |
 | [moonwitch.luau:617](../systems/hero_fx/src/shared/Wear/awakening/moonwitch.luau#L617) | sound | `:Sound("slide")` | slide |
 | [moonwitch.luau:629](../systems/hero_fx/src/shared/Wear/awakening/moonwitch.luau#L629) | sound | `:Sound("wind")` | wind |
@@ -887,26 +937,57 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [shadowking.luau:725](../systems/hero_fx/src/shared/Wear/awakening/shadowking.luau#L725) | awake | `:Sound("whoosh")` | whoosh |
 | [shadowking.luau:732](../systems/hero_fx/src/shared/Wear/awakening/shadowking.luau#L732) | awake | `:Sound("thunder")` | thunder |
 | [shadowking.luau:741](../systems/hero_fx/src/shared/Wear/awakening/shadowking.luau#L741) | awake | `:Sound("awake.shadowking")` | awake.shadowking |
-| [sixwings.luau:519](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L519) | chord | `:Sound("gust")` | gust |
-| [sixwings.luau:531](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L531) | chord | `:Sound("poof")` | poof |
-| [sixwings.luau:542](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L542) | chord | `:Sound("duet")` | duet |
-| [sixwings.luau:549](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L549) | chord | `:Sound("miss")` | miss |
-| [sixwings.luau:550](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L550) | chord | `:Sound("wobble")` | wobble |
-| [sixwings.luau:557](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L557) | chord | `:Sound("rewind")` | rewind |
-| [sixwings.luau:558](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L558) | chord | `:Sound("slide")` | slide |
-| [sixwings.luau:567](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L567) | chord | `:Sound("sniff")` | sniff |
-| [sixwings.luau:568](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L568) | chord | `:Sound("sweep")` | sweep |
-| [sixwings.luau:574](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L574) | chord | `:Sound("rise.sixwings")` | rise.sixwings |
-| [sixwings.luau:603](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L603) | chord | `:Sound("awake.sixwings")` | awake.sixwings |
-| [sixwings.luau:611](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L611) | chord | `:Sound("cheer")` | cheer |
-| [sixwings.luau:621](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L621) | chord | `:Sound("flap")` | flap |
-| [sixwings.luau:628](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L628) | chord | `:Sound("miss")` | miss |
-| [sixwings.luau:629](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L629) | chord | `:Sound("wobble")` | wobble |
-| [sixwings.luau:637](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L637) | chord | `:Sound("giggle")` | giggle |
-| [sixwings.luau:643](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L643) | chord | `:Sound("poof")` | poof |
-| [sixwings.luau:671](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L671) | awake | `:Sound("good")` | good |
-| [sixwings.luau:677](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L677) | awake | `:Sound("great")` | great |
-| [sixwings.luau:686](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L686) | awake | `:Sound("awake.sixwings")` | awake.sixwings |
+| [sixwings.luau:520](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L520) | chord | `:Sound("gust")` | gust |
+| [sixwings.luau:532](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L532) | chord | `:Sound("poof")` | poof |
+| [sixwings.luau:543](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L543) | chord | `:Sound("duet")` | duet |
+| [sixwings.luau:550](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L550) | chord | `:Sound("miss")` | miss |
+| [sixwings.luau:551](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L551) | chord | `:Sound("wobble")` | wobble |
+| [sixwings.luau:558](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L558) | chord | `:Sound("rewind")` | rewind |
+| [sixwings.luau:559](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L559) | chord | `:Sound("slide")` | slide |
+| [sixwings.luau:568](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L568) | chord | `:Sound("sniff")` | sniff |
+| [sixwings.luau:569](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L569) | chord | `:Sound("sweep")` | sweep |
+| [sixwings.luau:575](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L575) | chord | `:Sound("rise.sixwings")` | rise.sixwings |
+| [sixwings.luau:604](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L604) | chord | `:Sound("awake.sixwings")` | awake.sixwings |
+| [sixwings.luau:612](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L612) | chord | `:Sound("cheer")` | cheer |
+| [sixwings.luau:622](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L622) | chord | `:Sound("flap")` | flap |
+| [sixwings.luau:629](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L629) | chord | `:Sound("miss")` | miss |
+| [sixwings.luau:630](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L630) | chord | `:Sound("wobble")` | wobble |
+| [sixwings.luau:638](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L638) | chord | `:Sound("giggle")` | giggle |
+| [sixwings.luau:644](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L644) | chord | `:Sound("poof")` | poof |
+| [sixwings.luau:672](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L672) | awake | `:Sound("good")` | good |
+| [sixwings.luau:678](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L678) | awake | `:Sound("great")` | great |
+| [sixwings.luau:687](../systems/hero_fx/src/shared/Wear/awakening/sixwings.luau#L687) | awake | `:Sound("awake.sixwings")` | awake.sixwings |
+| [stitches.luau:511](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L511) | piece.step | `Reel.sound(0.1, "rustle")` | rustle |
+| [stitches.luau:519](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L519) | piece.step | `:Sound("creak")` | creak |
+| [stitches.luau:522](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L522) | piece.step | `Reel.sound(0.64, "plink")` | plink |
+| [stitches.luau:527](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L527) | piece.step | `:Sound("near")` | near |
+| [stitches.luau:532](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L532) | piece.step | `Reel.sound(PEEK + 0.1, "squeak")` | squeak |
+| [stitches.luau:536](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L536) | piece.step | `:Sound("flap")` | flap |
+| [stitches.luau:537](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L537) | piece.step | `:Sound("sad")` | sad |
+| [stitches.luau:545](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L545) | piece.step | `:Sound("thunder")` | thunder |
+| [stitches.luau:546](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L546) | piece.step | `:Sound("weather")` | weather |
+| [stitches.luau:555](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L555) | piece.step | `:Sound("poof")` | poof |
+| [stitches.luau:556](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L556) | piece.step | `:Sound("deflate")` | deflate |
+| [stitches.luau:561](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L561) | piece.step | `Reel.sound(PLOP + 0.26, "bump")` | bump |
+| [stitches.luau:566](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L566) | piece.step | `:Sound("whoosh")` | whoosh |
+| [stitches.luau:571](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L571) | piece.step | `Reel.sound(STITCH[1], "tick")` | tick |
+| [stitches.luau:572](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L572) | piece.step | `Reel.sound(STITCH[2], "tick")` | tick |
+| [stitches.luau:573](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L573) | piece.step | `Reel.sound(STITCH[3], "tick")` | tick |
+| [stitches.luau:577](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L577) | piece.step | `:Sound("heart")` | heart |
+| [stitches.luau:586](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L586) | piece.step | `:Sound("purr")` | purr |
+| [stitches.luau:587](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L587) | piece.step | `:Sound("grow")` | grow |
+| [stitches.luau:602](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L602) | piece.step | `:Sound("launch")` | launch |
+| [stitches.luau:603](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L603) | piece.step | `:Sound("fanfare")` | fanfare |
+| [stitches.luau:607](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L607) | piece.step | `Reel.sound(BORN + 0.4, "giggle")` | giggle |
+| [stitches.luau:614](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L614) | piece.step | `:Sound("cheer")` | cheer |
+| [stitches.luau:624](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L624) | piece.step | `:Sound("close")` | close |
+| [stitches.luau:631](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L631) | piece.step | `:Sound("plink")` | plink |
+| [stitches.luau:636](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L636) | piece.step | `Reel.sound(OUT, "squeak")` | squeak |
+| [stitches.luau:640](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L640) | piece.step | `:Sound("heart")` | heart |
+| [stitches.luau:646](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L646) | piece.step | `Reel.sound(SHUT - 0.28, "rustle")` | rustle |
+| [stitches.luau:655](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L655) | piece.step | `:Sound("poof")` | poof |
+| [stitches.luau:662](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L662) | piece.step | `Reel.short(0.35, { "rustle", "fanfare" })` | rustle, fanfare |
+| [stitches.luau:667](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L667) | piece.step | `Reel.short(0.55, { "rustle", "fanfare" })` | rustle, fanfare |
 | [streamcat.luau:868](../systems/hero_fx/src/shared/Wear/awakening/streamcat.luau#L868) | ping | `:Sound(sound)` |  |
 | [streamcat.luau:881](../systems/hero_fx/src/shared/Wear/awakening/streamcat.luau#L881) | ping | `:Sound("slide")` | slide |
 | [streamcat.luau:894](../systems/hero_fx/src/shared/Wear/awakening/streamcat.luau#L894) | ping | `:Sound("yawn")` | yawn |
@@ -1002,41 +1083,41 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [toasted.luau:695](../systems/hero_fx/src/shared/Wear/awakening/toasted.luau#L695) | piece.step | `:Sound("burp")` | burp |
 | [toasted.luau:702](../systems/hero_fx/src/shared/Wear/awakening/toasted.luau#L702) | piece.step | `Reel.short(0.35, { "ding", "awake.toasted" })` | ding, awake.toasted |
 | [toasted.luau:707](../systems/hero_fx/src/shared/Wear/awakening/toasted.luau#L707) | piece.step | `Reel.short(0.55, { "ding", "awake.toasted" })` | ding, awake.toasted |
-| [windup.luau:557](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L557) | pose | `:Sound("whoosh")` | whoosh |
-| [windup.luau:561](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L561) | pose | `Reel.sound(0.3, "wood")` | wood |
-| [windup.luau:569](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L569) | pose | `:Sound("whoosh")` | whoosh |
-| [windup.luau:572](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L572) | pose | `Reel.sound(CLIMB, "squeak")` | squeak |
-| [windup.luau:576](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L576) | pose | `:Sound("ratchet")` | ratchet |
-| [windup.luau:577](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L577) | pose | `:Sound("creak")` | creak |
-| [windup.luau:582](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L582) | pose | `Reel.sound(TURN + 0.24, "tick")` | tick |
-| [windup.luau:583](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L583) | pose | `Reel.sound(TURN + 0.36, "tick")` | tick |
-| [windup.luau:584](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L584) | pose | `Reel.sound(TURN + 0.48, "tick")` | tick |
-| [windup.luau:588](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L588) | pose | `:Sound("deflate")` | deflate |
-| [windup.luau:597](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L597) | pose | `:Sound("ding")` | ding |
-| [windup.luau:598](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L598) | pose | `:Sound("giggle")` | giggle |
-| [windup.luau:605](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L605) | pose | `:Sound("ratchet")` | ratchet |
-| [windup.luau:606](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L606) | pose | `:Sound("rewind")` | rewind |
-| [windup.luau:611](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L611) | pose | `Reel.sound(FAST + 0.3, "ratchet")` | ratchet |
-| [windup.luau:615](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L615) | pose | `:Sound("ratchet")` | ratchet |
-| [windup.luau:616](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L616) | pose | `:Sound("alarm")` | alarm |
-| [windup.luau:621](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L621) | pose | `Reel.sound(BORN - 1, "rise.windup")` | rise.windup |
-| [windup.luau:625](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L625) | pose | `:Sound("bump")` | bump |
-| [windup.luau:640](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L640) | pose | `:Sound("plink")` | plink |
-| [windup.luau:644](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L644) | pose | `Reel.sound(PING + 0.42, "plink")` | plink |
-| [windup.luau:655](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L655) | pose | `:Sound("awake.windup")` | awake.windup |
-| [windup.luau:659](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L659) | pose | `Reel.sound(BORN + BEAT, "thud")` | thud |
-| [windup.luau:660](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L660) | pose | `Reel.sound(BORN + BEAT * 1.5, "bell")` | bell |
-| [windup.luau:666](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L666) | pose | `:Sound("cheer")` | cheer |
-| [windup.luau:667](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L667) | pose | `:Sound("thud")` | thud |
-| [windup.luau:674](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L674) | pose | `:Sound("deflate")` | deflate |
-| [windup.luau:685](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L685) | pose | `:Sound("clank")` | clank |
-| [windup.luau:688](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L688) | pose | `Reel.sound(HOME + 0.16, "wood")` | wood |
-| [windup.luau:692](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L692) | pose | `:Sound("ratchet")` | ratchet |
-| [windup.luau:697](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L697) | pose | `Reel.sound(AGAIN + 0.22, "giggle")` | giggle |
-| [windup.luau:698](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L698) | pose | `Reel.sound(SHUT - 0.14, "wood")` | wood |
-| [windup.luau:707](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L707) | pose | `:Sound("bell")` | bell |
-| [windup.luau:714](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L714) | pose | `Reel.short(0.35, { "ratchet", "awake.windup" })` | ratchet, awake.windup |
-| [windup.luau:719](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L719) | pose | `Reel.short(0.55, { "ratchet", "awake.windup" })` | ratchet, awake.windup |
+| [windup.luau:560](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L560) | pose | `:Sound("whoosh")` | whoosh |
+| [windup.luau:564](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L564) | pose | `Reel.sound(0.3, "wood")` | wood |
+| [windup.luau:572](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L572) | pose | `:Sound("whoosh")` | whoosh |
+| [windup.luau:575](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L575) | pose | `Reel.sound(CLIMB, "squeak")` | squeak |
+| [windup.luau:579](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L579) | pose | `:Sound("ratchet")` | ratchet |
+| [windup.luau:580](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L580) | pose | `:Sound("creak")` | creak |
+| [windup.luau:585](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L585) | pose | `Reel.sound(TURN + 0.24, "tick")` | tick |
+| [windup.luau:586](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L586) | pose | `Reel.sound(TURN + 0.36, "tick")` | tick |
+| [windup.luau:587](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L587) | pose | `Reel.sound(TURN + 0.48, "tick")` | tick |
+| [windup.luau:591](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L591) | pose | `:Sound("deflate")` | deflate |
+| [windup.luau:600](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L600) | pose | `:Sound("ding")` | ding |
+| [windup.luau:601](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L601) | pose | `:Sound("giggle")` | giggle |
+| [windup.luau:608](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L608) | pose | `:Sound("ratchet")` | ratchet |
+| [windup.luau:609](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L609) | pose | `:Sound("rewind")` | rewind |
+| [windup.luau:614](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L614) | pose | `Reel.sound(FAST + 0.3, "ratchet")` | ratchet |
+| [windup.luau:618](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L618) | pose | `:Sound("ratchet")` | ratchet |
+| [windup.luau:619](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L619) | pose | `:Sound("alarm")` | alarm |
+| [windup.luau:624](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L624) | pose | `Reel.sound(BORN - 1, "rise.windup")` | rise.windup |
+| [windup.luau:628](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L628) | pose | `:Sound("bump")` | bump |
+| [windup.luau:643](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L643) | pose | `:Sound("plink")` | plink |
+| [windup.luau:647](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L647) | pose | `Reel.sound(PING + 0.42, "plink")` | plink |
+| [windup.luau:658](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L658) | pose | `:Sound("awake.windup")` | awake.windup |
+| [windup.luau:662](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L662) | pose | `Reel.sound(BORN + BEAT, "thud")` | thud |
+| [windup.luau:663](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L663) | pose | `Reel.sound(BORN + BEAT * 1.5, "bell")` | bell |
+| [windup.luau:669](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L669) | pose | `:Sound("cheer")` | cheer |
+| [windup.luau:670](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L670) | pose | `:Sound("thud")` | thud |
+| [windup.luau:677](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L677) | pose | `:Sound("deflate")` | deflate |
+| [windup.luau:688](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L688) | pose | `:Sound("clank")` | clank |
+| [windup.luau:691](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L691) | pose | `Reel.sound(HOME + 0.16, "wood")` | wood |
+| [windup.luau:695](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L695) | pose | `:Sound("ratchet")` | ratchet |
+| [windup.luau:700](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L700) | pose | `Reel.sound(AGAIN + 0.22, "giggle")` | giggle |
+| [windup.luau:701](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L701) | pose | `Reel.sound(SHUT - 0.14, "wood")` | wood |
+| [windup.luau:710](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L710) | pose | `:Sound("bell")` | bell |
+| [windup.luau:717](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L717) | pose | `Reel.short(0.35, { "ratchet", "awake.windup" })` | ratchet, awake.windup |
+| [windup.luau:722](../systems/hero_fx/src/shared/Wear/awakening/windup.luau#L722) | pose | `Reel.short(0.55, { "ratchet", "awake.windup" })` | ratchet, awake.windup |
 | [yellowrooms.luau:465](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L465) | piece.step | `Reel.sound(0.14, "slide")` | slide |
 | [yellowrooms.luau:466](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L466) | piece.step | `Reel.sound(0.38, "thud")` | thud |
 | [yellowrooms.luau:474](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L474) | piece.step | `:Sound("creak")` | creak |
@@ -1051,25 +1132,24 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [yellowrooms.luau:505](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L505) | piece.step | `:Sound("poof")` | poof |
 | [yellowrooms.luau:512](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L512) | piece.step | `:Sound("squeak")` | squeak |
 | [yellowrooms.luau:513](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L513) | piece.step | `:Sound("heart")` | heart |
-| [yellowrooms.luau:521](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L521) | piece.step | `:Sound("jump")` | jump |
-| [yellowrooms.luau:530](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L530) | piece.step | `:Sound("whoosh")` | whoosh |
-| [yellowrooms.luau:531](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L531) | piece.step | `:Sound("charge")` | charge |
+| [yellowrooms.luau:518](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L518) | piece.step | `Reel.sound(BORN - 1, "rise.yellowrooms")` | rise.yellowrooms |
+| [yellowrooms.luau:522](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L522) | piece.step | `:Sound("jump")` | jump |
+| [yellowrooms.luau:531](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L531) | piece.step | `:Sound("whoosh")` | whoosh |
 | [yellowrooms.luau:538](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L538) | piece.step | `Reel.sound(RIDE + 0.3, "whoosh")` | whoosh |
-| [yellowrooms.luau:548](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L548) | piece.step | `:Sound("launch")` | launch |
-| [yellowrooms.luau:549](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L549) | piece.step | `:Sound("fanfare")` | fanfare |
-| [yellowrooms.luau:557](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L557) | piece.step | `:Sound("unlock")` | unlock |
-| [yellowrooms.luau:565](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L565) | piece.step | `:Sound("cheer")` | cheer |
-| [yellowrooms.luau:575](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L575) | piece.step | `:Sound("close")` | close |
-| [yellowrooms.luau:582](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L582) | piece.step | `:Sound("squeak")` | squeak |
-| [yellowrooms.luau:583](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L583) | piece.step | `:Sound("thunder")` | thunder |
-| [yellowrooms.luau:591](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L591) | piece.step | `:Sound("squeak")` | squeak |
-| [yellowrooms.luau:592](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L592) | piece.step | `:Sound("plink")` | plink |
-| [yellowrooms.luau:599](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L599) | piece.step | `:Sound("heart")` | heart |
-| [yellowrooms.luau:605](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L605) | piece.step | `Reel.sound(SHUT - 0.3, "slide")` | slide |
-| [yellowrooms.luau:606](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L606) | piece.step | `Reel.sound(SHUT - 0.05, "thud")` | thud |
-| [yellowrooms.luau:615](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L615) | piece.step | `:Sound("toggle")` | toggle |
-| [yellowrooms.luau:622](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L622) | piece.step | `Reel.short(0.35, { "creak", "fanfare" })` | creak, fanfare |
-| [yellowrooms.luau:627](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L627) | piece.step | `Reel.short(0.55, { "creak", "fanfare" })` | creak, fanfare |
+| [yellowrooms.luau:548](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L548) | piece.step | `:Sound("awake.yellowrooms")` | awake.yellowrooms |
+| [yellowrooms.luau:556](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L556) | piece.step | `:Sound("unlock")` | unlock |
+| [yellowrooms.luau:564](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L564) | piece.step | `:Sound("cheer")` | cheer |
+| [yellowrooms.luau:574](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L574) | piece.step | `:Sound("close")` | close |
+| [yellowrooms.luau:581](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L581) | piece.step | `:Sound("squeak")` | squeak |
+| [yellowrooms.luau:582](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L582) | piece.step | `:Sound("thunder")` | thunder |
+| [yellowrooms.luau:590](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L590) | piece.step | `:Sound("squeak")` | squeak |
+| [yellowrooms.luau:591](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L591) | piece.step | `:Sound("plink")` | plink |
+| [yellowrooms.luau:598](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L598) | piece.step | `:Sound("heart")` | heart |
+| [yellowrooms.luau:604](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L604) | piece.step | `Reel.sound(SHUT - 0.3, "slide")` | slide |
+| [yellowrooms.luau:605](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L605) | piece.step | `Reel.sound(SHUT - 0.05, "thud")` | thud |
+| [yellowrooms.luau:614](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L614) | piece.step | `:Sound("toggle")` | toggle |
+| [yellowrooms.luau:621](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L621) | piece.step | `Reel.short(0.35, { "creak", "awake.yellowrooms" })` | creak, awake.yellowrooms |
+| [yellowrooms.luau:626](../systems/hero_fx/src/shared/Wear/awakening/yellowrooms.luau#L626) | piece.step | `Reel.short(0.55, { "creak", "awake.yellowrooms" })` | creak, awake.yellowrooms |
 | [anvil.luau:279](../systems/hero_fx/src/shared/Wear/entrance/anvil.luau#L279) | mouse | `:Sound("fall")` | fall |
 | [anvil.luau:281](../systems/hero_fx/src/shared/Wear/entrance/anvil.luau#L281) | mouse | `:Sound("pop", 0.7)` | pop |
 | [anvil.luau:285](../systems/hero_fx/src/shared/Wear/entrance/anvil.luau#L285) | mouse | `:Sound("thud")` | thud |
@@ -1087,6 +1167,13 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [cannon.luau:402](../systems/hero_fx/src/shared/Wear/entrance/cannon.luau#L402) | duck | `:Sound("bang")` | bang |
 | [cannon.luau:405](../systems/hero_fx/src/shared/Wear/entrance/cannon.luau#L405) | duck | `:Sound("bounce", 0.7)` | bounce |
 | [cannon.luau:409](../systems/hero_fx/src/shared/Wear/entrance/cannon.luau#L409) | duck | `:Sound("cheer", 0.8)` | cheer |
+| [comet.luau:173](../systems/hero_fx/src/shared/Wear/entrance/comet.luau#L173) |  | `:Sound("sweep")` | sweep |
+| [comet.luau:175](../systems/hero_fx/src/shared/Wear/entrance/comet.luau#L175) |  | `:Sound("fall")` | fall |
+| [comet.luau:179](../systems/hero_fx/src/shared/Wear/entrance/comet.luau#L179) |  | `:Sound("thunder")` | thunder |
+| [comet.luau:180](../systems/hero_fx/src/shared/Wear/entrance/comet.luau#L180) |  | `:Sound("land")` | land |
+| [comet.luau:186](../systems/hero_fx/src/shared/Wear/entrance/comet.luau#L186) |  | `:Sound("poof", 0.6)` | poof |
+| [comet.luau:189](../systems/hero_fx/src/shared/Wear/entrance/comet.luau#L189) |  | `:Sound("creak")` | creak |
+| [comet.luau:192](../systems/hero_fx/src/shared/Wear/entrance/comet.luau#L192) |  | `:Sound("sticker")` | sticker |
 | [cometunit.luau:91](../systems/hero_fx/src/shared/Wear/entrance/cometunit.luau#L91) |  | `Sound:Play(name, { at = hero.Parts[1], volume = if kit.own then 1 else 0.35 })` |  |
 | [crosswind.luau:255](../systems/hero_fx/src/shared/Wear/entrance/crosswind.luau#L255) | rays | `:Sound("tick", 0.6)` | tick |
 | [crosswind.luau:363](../systems/hero_fx/src/shared/Wear/entrance/crosswind.luau#L363) | rays | `:Sound(if i == 2 then "wood" else "rustle", 0.9)` | wood, rustle |
@@ -1134,6 +1221,13 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [hatched.luau:262](../systems/hero_fx/src/shared/Wear/entrance/hatched.luau#L262) | snail | `:Sound("bounce", 0.7)` | bounce |
 | [hatched.luau:263](../systems/hero_fx/src/shared/Wear/entrance/hatched.luau#L263) | snail | `:Sound("cheer", 0.5)` | cheer |
 | [lanternmoth.luau:80](../systems/hero_fx/src/shared/Wear/entrance/lanternmoth.luau#L80) |  | `Sound:Play(name, { at = hero.Parts[1], volume = if kit.own then 1 else 0.35 })` |  |
+| [laurel.luau:160](../systems/hero_fx/src/shared/Wear/entrance/laurel.luau#L160) |  | `:Sound(if i == #HITS then "shatter" else "tick")` | shatter, tick |
+| [laurel.luau:163](../systems/hero_fx/src/shared/Wear/entrance/laurel.luau#L163) |  | `:Sound("fanfare", 0.7)` | fanfare |
+| [laurel.luau:167](../systems/hero_fx/src/shared/Wear/entrance/laurel.luau#L167) |  | `:Sound("crack", 0.5)` | crack |
+| [laurel.luau:174](../systems/hero_fx/src/shared/Wear/entrance/laurel.luau#L174) |  | `:Sound("proud")` | proud |
+| [laurel.luau:176](../systems/hero_fx/src/shared/Wear/entrance/laurel.luau#L176) |  | `:Sound("honk", 0.7)` | honk |
+| [laurel.luau:178](../systems/hero_fx/src/shared/Wear/entrance/laurel.luau#L178) |  | `:Sound("whoosh", 0.7)` | whoosh |
+| [laurel.luau:180](../systems/hero_fx/src/shared/Wear/entrance/laurel.luau#L180) |  | `:Sound("poof", 0.6)` | poof |
 | [letter.luau:364](../systems/hero_fx/src/shared/Wear/entrance/letter.luau#L364) | plane | `:Sound("flap")` | flap |
 | [letter.luau:367](../systems/hero_fx/src/shared/Wear/entrance/letter.luau#L367) | plane | `:Sound("thud", 0.6)` | thud |
 | [letter.luau:370](../systems/hero_fx/src/shared/Wear/entrance/letter.luau#L370) | plane | `:Sound("bang", 0.8)` | bang |
@@ -1158,6 +1252,13 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [saucer.luau:337](../systems/hero_fx/src/shared/Wear/entrance/saucer.luau#L337) | cow | `:Sound("whoosh")` | whoosh |
 | [shadowking.luau:78](../systems/hero_fx/src/shared/Wear/entrance/shadowking.luau#L78) |  | `Sound:Play(name, { at = hero.Parts[1], volume = if kit.own then 1 else 0.35 })` |  |
 | [sixwings.luau:68](../systems/hero_fx/src/shared/Wear/entrance/sixwings.luau#L68) |  | `Sound:Play(name, { at = hero.Parts[1], volume = if kit.own then 1 else 0.35 })` |  |
+| [stitches.luau:187](../systems/hero_fx/src/shared/Wear/entrance/stitches.luau#L187) |  | `:Sound("ratchet", 0.6)` | ratchet |
+| [stitches.luau:189](../systems/hero_fx/src/shared/Wear/entrance/stitches.luau#L189) |  | `:Sound("flap")` | flap |
+| [stitches.luau:191](../systems/hero_fx/src/shared/Wear/entrance/stitches.luau#L191) |  | `:Sound("near", 0.7)` | near |
+| [stitches.luau:194](../systems/hero_fx/src/shared/Wear/entrance/stitches.luau#L194) |  | `:Sound("pop")` | pop |
+| [stitches.luau:195](../systems/hero_fx/src/shared/Wear/entrance/stitches.luau#L195) |  | `:Sound("fanfare", 0.7)` | fanfare |
+| [stitches.luau:199](../systems/hero_fx/src/shared/Wear/entrance/stitches.luau#L199) |  | `:Sound("plink")` | plink |
+| [stitches.luau:203](../systems/hero_fx/src/shared/Wear/entrance/stitches.luau#L203) |  | `:Sound("poof", 0.4 + 0.2 * i)` | poof |
 | [streamcat.luau:71](../systems/hero_fx/src/shared/Wear/entrance/streamcat.luau#L71) |  | `Sound:Play(name, { at = hero.Parts[1], volume = if kit.own then 1 else 0.35 })` |  |
 | [surge.luau:142](../systems/hero_fx/src/shared/Wear/entrance/surge.luau#L142) | cap | `Sound:Play(name, { at = hero.Parts[1], volume = if kit.own then 1 else 0.35 })` |  |
 | [tinyterror.luau:93](../systems/hero_fx/src/shared/Wear/entrance/tinyterror.luau#L93) |  | `Sound:Play(name, { at = hero.Parts[1], volume = if kit.own then 1 else 0.35 })` |  |
@@ -1215,38 +1316,40 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [Film.luau:145](../systems/hero_studio/src/client/Film.luau#L145) | Film:_does | `Sound:Play("jump")` | jump |
 | [Film.luau:151](../systems/hero_studio/src/client/Film.luau#L151) | Film:_does | `Sound:Play("legendary")` | legendary |
 | [Film.luau:152](../systems/hero_studio/src/client/Film.luau#L152) | Film:_does | `Buzz("heavy")` |  |
-| [Moves.luau:61](../systems/hero_studio/src/client/Moves.luau#L61) | Moves:Show | `Sound:Play(if row then "pop" else "tap")` | pop, tap |
-| [Moves.luau:125](../systems/hero_studio/src/client/Moves.luau#L125) | Moves:_strip | `Sound:Play("page")` | page |
-| [Moves.luau:203](../systems/hero_studio/src/client/Moves.luau#L203) | Moves:Toggle | `Sound:Play(if open then "open" else "close")` | open, close |
+| [Moves.luau:62](../systems/hero_studio/src/client/Moves.luau#L62) | Moves:Show | `Sound:Play(if uses then row.sound or "pop" elseif row then "pop" else "tap")` | pop, tap |
+| [Moves.luau:132](../systems/hero_studio/src/client/Moves.luau#L132) | Moves:_strip | `Sound:Play("page")` | page |
+| [Moves.luau:214](../systems/hero_studio/src/client/Moves.luau#L214) | Moves:Toggle | `Sound:Play(if open then "open" else "close")` | open, close |
 | [Room.luau:14](../systems/hero_studio/src/client/Room.luau#L14) |  | `Moment(row)` |  |
-| [Room.luau:228](../systems/hero_studio/src/client/Room.luau#L228) | Room: | `Moment(row: any)` |  |
-| [Room.luau:272](../systems/hero_studio/src/client/Room.luau#L272) | Room:Moment | `Sound:Play("ready")` | ready |
-| [Room.luau:301](../systems/hero_studio/src/client/Room.luau#L301) | Room:_moment | `Sound:Play(if moment.much then "legendary" else "rare")` | legendary, rare |
-| [Room.luau:303](../systems/hero_studio/src/client/Room.luau#L303) | Room:_moment | `Buzz("heavy")` |  |
-| [Room.luau:406](../systems/hero_studio/src/client/Room.luau#L406) | Room:Alone | `Sound:Play(if on then "whoosh" else "pop")` | whoosh, pop |
-| [Room.luau:453](../systems/hero_studio/src/client/Room.luau#L453) | Room:Step | `Sound:Play("wobble")` | wobble |
+| [Room.luau:239](../systems/hero_studio/src/client/Room.luau#L239) | Room: | `Moment(row: any)` |  |
+| [Room.luau:283](../systems/hero_studio/src/client/Room.luau#L283) | Room:Moment | `Sound:Play("ready")` | ready |
+| [Room.luau:312](../systems/hero_studio/src/client/Room.luau#L312) | Room:_moment | `Sound:Play(if moment.much then "legendary" else "rare")` | legendary, rare |
+| [Room.luau:314](../systems/hero_studio/src/client/Room.luau#L314) | Room:_moment | `Buzz("heavy")` |  |
+| [Room.luau:434](../systems/hero_studio/src/client/Room.luau#L434) | Room:Alone | `Sound:Play(if on then "whoosh" else "pop")` | whoosh, pop |
+| [Room.luau:481](../systems/hero_studio/src/client/Room.luau#L481) | Room:Step | `Sound:Play("wobble")` | wobble |
 | [First.luau:143](../systems/hero_studio/src/client/Screens/First.luau#L143) | pathOf | `Sound:Play("pop")` | pop |
 | [First.luau:144](../systems/hero_studio/src/client/Screens/First.luau#L144) | pathOf | `Buzz("light")` |  |
 | [First.luau:224](../systems/hero_studio/src/client/Screens/First.luau#L224) | pathOf | `Sound:Play("pop")` | pop |
-| [Studio.luau:196](../systems/hero_studio/src/client/Screens/Studio.luau#L196) | hex | `Moment(row)` |  |
-| [Studio.luau:218](../systems/hero_studio/src/client/Screens/Studio.luau#L218) | hex | `Sound:Play("pop")` | pop |
-| [Studio.luau:219](../systems/hero_studio/src/client/Screens/Studio.luau#L219) | hex | `Buzz("light")` |  |
-| [Studio.luau:231](../systems/hero_studio/src/client/Screens/Studio.luau#L231) | hex | `Sound:Play("nope")` | nope |
-| [Studio.luau:249](../systems/hero_studio/src/client/Screens/Studio.luau#L249) | hex | `Sound:Play("gulp")` | gulp |
-| [Studio.luau:290](../systems/hero_studio/src/client/Screens/Studio.luau#L290) | hex | `Sound:Play( if what == "colour" then "splash" elseif what == "off" then "gulp" el...)` | splash, gulp, pop |
-| [Studio.luau:293](../systems/hero_studio/src/client/Screens/Studio.luau#L293) | hex | `Buzz("light")` |  |
-| [Studio.luau:633](../systems/hero_studio/src/client/Screens/Studio.luau#L633) | hex | `Sound:Play("nope")` | nope |
-| [Studio.luau:762](../systems/hero_studio/src/client/Screens/Studio.luau#L762) | hex | `Sound:Play("page")` | page |
-| [Studio.luau:921](../systems/hero_studio/src/client/Screens/Studio.luau#L921) | hex | `Sound:Play("page")` | page |
-| [Studio.luau:940](../systems/hero_studio/src/client/Screens/Studio.luau#L940) | hex | `Sound:Play("page")` | page |
-| [Studio.luau:991](../systems/hero_studio/src/client/Screens/Studio.luau#L991) | hex | `Sound:Play("page")` | page |
-| [Studio.luau:1017](../systems/hero_studio/src/client/Screens/Studio.luau#L1017) | hex | `Sound:Play("page")` | page |
-| [Studio.luau:1123](../systems/hero_studio/src/client/Screens/Studio.luau#L1123) | hex | `Sound:Play("page")` | page |
-| [Studio.luau:1286](../systems/hero_studio/src/client/Screens/Studio.luau#L1286) | hex | `Sound:Play("lock")` | lock |
-| [Studio.luau:1297](../systems/hero_studio/src/client/Screens/Studio.luau#L1297) | hex | `Sound:Play("page")` | page |
-| [Studio.luau:1323](../systems/hero_studio/src/client/Screens/Studio.luau#L1323) | hex | `Sound:Play("burp")` | burp |
-| [Studio.luau:1326](../systems/hero_studio/src/client/Screens/Studio.luau#L1326) | hex | `Sound:Play( if what == "head" then "heart" elseif what == "belly" then "giggle" e...)` | heart, giggle, squeak |
-| [Studio.luau:1411](../systems/hero_studio/src/client/Screens/Studio.luau#L1411) | hex | `Sound:Note(i, { volume = 0.5 })` |  |
+| [Studio.luau:197](../systems/hero_studio/src/client/Screens/Studio.luau#L197) | hex | `Moment(row)` |  |
+| [Studio.luau:219](../systems/hero_studio/src/client/Screens/Studio.luau#L219) | hex | `Sound:Play("pop")` | pop |
+| [Studio.luau:220](../systems/hero_studio/src/client/Screens/Studio.luau#L220) | hex | `Buzz("light")` |  |
+| [Studio.luau:232](../systems/hero_studio/src/client/Screens/Studio.luau#L232) | hex | `Sound:Play("nope")` | nope |
+| [Studio.luau:250](../systems/hero_studio/src/client/Screens/Studio.luau#L250) | hex | `Sound:Play("gulp")` | gulp |
+| [Studio.luau:301](../systems/hero_studio/src/client/Screens/Studio.luau#L301) | hex | `Sound:Play( if what == "colour" then "splash" elseif what == "off" then "gulp" el...)` | splash, gulp, pop |
+| [Studio.luau:304](../systems/hero_studio/src/client/Screens/Studio.luau#L304) | hex | `Buzz("light")` |  |
+| [Studio.luau:650](../systems/hero_studio/src/client/Screens/Studio.luau#L650) | hex | `Sound:Play("nope")` | nope |
+| [Studio.luau:861](../systems/hero_studio/src/client/Screens/Studio.luau#L861) | hex | `Sound:Play("page")` | page |
+| [Studio.luau:875](../systems/hero_studio/src/client/Screens/Studio.luau#L875) | hex | `Sound:Play("page")` | page |
+| [Studio.luau:1038](../systems/hero_studio/src/client/Screens/Studio.luau#L1038) | hex | `Sound:Play("page")` | page |
+| [Studio.luau:1057](../systems/hero_studio/src/client/Screens/Studio.luau#L1057) | hex | `Sound:Play("page")` | page |
+| [Studio.luau:1108](../systems/hero_studio/src/client/Screens/Studio.luau#L1108) | hex | `Sound:Play("page")` | page |
+| [Studio.luau:1134](../systems/hero_studio/src/client/Screens/Studio.luau#L1134) | hex | `Sound:Play("page")` | page |
+| [Studio.luau:1240](../systems/hero_studio/src/client/Screens/Studio.luau#L1240) | hex | `Sound:Play("page")` | page |
+| [Studio.luau:1403](../systems/hero_studio/src/client/Screens/Studio.luau#L1403) | hex | `Sound:Play("lock")` | lock |
+| [Studio.luau:1414](../systems/hero_studio/src/client/Screens/Studio.luau#L1414) | hex | `Sound:Play("page")` | page |
+| [Studio.luau:1440](../systems/hero_studio/src/client/Screens/Studio.luau#L1440) | hex | `Sound:Play("burp")` | burp |
+| [Studio.luau:1444](../systems/hero_studio/src/client/Screens/Studio.luau#L1444) | hex | `Sound:Play(row and row.sound or "pop")` |  |
+| [Studio.luau:1446](../systems/hero_studio/src/client/Screens/Studio.luau#L1446) | hex | `Sound:Play( if what == "head" then "heart" elseif what == "belly" then "giggle" e...)` | heart, giggle, squeak |
+| [Studio.luau:1531](../systems/hero_studio/src/client/Screens/Studio.luau#L1531) | hex | `Sound:Note(i, { volume = 0.5 })` |  |
 | [Unpack.luau:115](../systems/hero_studio/src/client/Screens/Unpack.luau#L115) |  | `Sound:Play("bounce")` | bounce |
 | [Unpack.luau:117](../systems/hero_studio/src/client/Screens/Unpack.luau#L117) |  | `Buzz("light")` |  |
 | [Unpack.luau:121](../systems/hero_studio/src/client/Screens/Unpack.luau#L121) |  | `Sound:Play("rustle")` | rustle |
@@ -1257,14 +1360,14 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [Unpack.luau:145](../systems/hero_studio/src/client/Screens/Unpack.luau#L145) |  | `Moment(row)` |  |
 | [Unpack.luau:149](../systems/hero_studio/src/client/Screens/Unpack.luau#L149) |  | `Sound:Play("star")` | star |
 | [Unpack.luau:199](../systems/hero_studio/src/client/Screens/Unpack.luau#L199) |  | `Sound:Play("pop")` | pop |
-| [Shoot.luau:476](../systems/hero_studio/src/client/Shoot.luau#L476) | Shoot.view | `Sound:Play("pop")` | pop |
-| [Shoot.luau:521](../systems/hero_studio/src/client/Shoot.luau#L521) | Shoot.view | `Sound:Play("pop")` | pop |
-| [Shoot.luau:558](../systems/hero_studio/src/client/Shoot.luau#L558) | Shoot.view | `Sound:Play("page")` | page |
-| [Shoot.luau:601](../systems/hero_studio/src/client/Shoot.luau#L601) | Shoot.view | `Sound:Play("ready")` | ready |
-| [Shoot.luau:609](../systems/hero_studio/src/client/Shoot.luau#L609) | Shoot.view | `Sound:Play("click")` | click |
-| [Shoot.luau:610](../systems/hero_studio/src/client/Shoot.luau#L610) | Shoot.view | `Buzz("medium")` |  |
-| [Shoot.luau:709](../systems/hero_studio/src/client/Shoot.luau#L709) | Shoot.view | `Sound:Play("whoosh")` | whoosh |
-| [Shoot.luau:744](../systems/hero_studio/src/client/Shoot.luau#L744) | Shoot.view | `Sound:Play("page")` | page |
+| [Shoot.luau:477](../systems/hero_studio/src/client/Shoot.luau#L477) | Shoot.view | `Sound:Play("pop")` | pop |
+| [Shoot.luau:537](../systems/hero_studio/src/client/Shoot.luau#L537) | Shoot.view | `Sound:Play("pop")` | pop |
+| [Shoot.luau:574](../systems/hero_studio/src/client/Shoot.luau#L574) | Shoot.view | `Sound:Play("page")` | page |
+| [Shoot.luau:617](../systems/hero_studio/src/client/Shoot.luau#L617) | Shoot.view | `Sound:Play("ready")` | ready |
+| [Shoot.luau:625](../systems/hero_studio/src/client/Shoot.luau#L625) | Shoot.view | `Sound:Play("click")` | click |
+| [Shoot.luau:626](../systems/hero_studio/src/client/Shoot.luau#L626) | Shoot.view | `Buzz("medium")` |  |
+| [Shoot.luau:725](../systems/hero_studio/src/client/Shoot.luau#L725) | Shoot.view | `Sound:Play("whoosh")` | whoosh |
+| [Shoot.luau:760](../systems/hero_studio/src/client/Shoot.luau#L760) | Shoot.view | `Sound:Play("page")` | page |
 | [Show.luau:229](../systems/hero_studio/src/client/Show.luau#L229) | Show.start | `Sound:Play("cheer", { at = Spots.STAGE.Position })` | cheer |
 | [Show.luau:247](../systems/hero_studio/src/client/Show.luau#L247) | Show.start | `Sound:Play("star", { at = Spots.STAGE.Position })` | star |
 | [Sky.luau:44](../systems/hero_studio/src/client/Sky.luau#L44) | Sky.start | `Sound:Play("star")` | star |
@@ -1607,6 +1710,18 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [Meal.luau:258](../systems/toys/src/client/World/Meal.luau#L258) | Meal:_refuse | `Sound:Play("bump", { at = self.hand.plot * lies })` | bump |
 | [Stand.luau:81](../systems/toys/src/client/World/Stand.luau#L81) | new | `Sound:Play("page")` | page |
 
+## world_academy
+
+| where | in | call | sound |
+|---|---|---|---|
+| [Moments.luau:107](../systems/world_academy/src/client/Moments.luau#L107) | stage | `Sound:Play("whoosh", { at = data.top.Position, volume = 0.9 })` | whoosh |
+| [Moments.luau:170](../systems/world_academy/src/client/Moments.luau#L170) | stage | `Sound:Play("purr", { at = data.home.Position, volume = 0.6 })` | purr |
+| [Moments.luau:174](../systems/world_academy/src/client/Moments.luau#L174) | stage | `Sound:Play("pop", { at = data.home.Position, volume = 0.9 })` | pop |
+| [Moments.luau:273](../systems/world_academy/src/client/Moments.luau#L273) | stage | `Sound:Play("rocket", { at = here.Position, volume = 0.5 })` | rocket |
+| [Moments.luau:277](../systems/world_academy/src/client/Moments.luau#L277) | stage | `Sound:Play("pop", { at = data.home.Position, volume = 0.9 })` | pop |
+| [Moments.luau:278](../systems/world_academy/src/client/Moments.luau#L278) | stage | `Sound:Play("clunk", { at = data.home.Position, volume = 0.7 })` | clunk |
+| [Moments.luau:369](../systems/world_academy/src/client/Moments.luau#L369) | stage | `Sound:Play("purr", { at = here.Position, volume = 0.6 })` | purr |
+
 ## world_castle
 
 | where | in | call | sound |
@@ -1638,6 +1753,18 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [Moments.luau:348](../systems/world_comic/src/client/Moments.luau#L348) | lid | `Sound:Play("page", { at = at.data.spot, volume = 1 })` | page |
 | [Pages.luau:127](../systems/world_comic/src/client/Pages.luau#L127) | Pages.Lid | `:Own(function() if place.Data.lidPage == page then place.Data.lidPage = nil...)` |  |
 
+## world_deep
+
+| where | in | call | sound |
+|---|---|---|---|
+| [Moments.luau:109](../systems/world_deep/src/client/Moments.luau#L109) | move | `Sound:Play("whoosh", { at = here.Position, volume = 0.8 })` | whoosh |
+| [Moments.luau:113](../systems/world_deep/src/client/Moments.luau#L113) | move | `Sound:Play("bounce", { at = here.Position, volume = 0.8 })` | bounce |
+| [Moments.luau:167](../systems/world_deep/src/client/Moments.luau#L167) | move | `Sound:Play("heart", { at = data.home.Position, volume = 0.6 })` | heart |
+| [Moments.luau:171](../systems/world_deep/src/client/Moments.luau#L171) | move | `Sound:Play("squeak", { at = data.home.Position, volume = 1 })` | squeak |
+| [Moments.luau:238](../systems/world_deep/src/client/Moments.luau#L238) | move | `Sound:Play("toggle", { at = data.home.Position, volume = 0.9 })` | toggle |
+| [Moments.luau:247](../systems/world_deep/src/client/Moments.luau#L247) | move | `Sound:Note(index // 3 + 1, { volume = 0.45 })` |  |
+| [Moments.luau:306](../systems/world_deep/src/client/Moments.luau#L306) | move | `Sound:Play("fanfare", { at = here.Position, volume = 0.5 })` | fanfare |
+
 ## world_film
 
 | where | in | call | sound |
@@ -1648,10 +1775,11 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [Moments.luau:149](../systems/world_film/src/client/Moments.luau#L149) | room | `Sound:Play("wood", { at = at.cframe.Position, volume = 1.2, pitch = 0.7 })` | wood |
 | [Moments.luau:213](../systems/world_film/src/client/Moments.luau#L213) | room | `Sound:Play("breath", { at = at.cframe.Position, volume = 0.8, pitch = 1.4 })` | breath |
 | [Moments.luau:252](../systems/world_film/src/client/Moments.luau#L252) | room | `Sound:Play("cheer", { at = at.cframe.Position, volume = 0.5 + 0.2 * index })` | cheer |
-| [Moments.luau:293](../systems/world_film/src/client/Moments.luau#L293) | room | `Sound:Play("whoosh", { at = at.cframe.Position, volume = 0.9 })` | whoosh |
-| [Moments.luau:338](../systems/world_film/src/client/Moments.luau#L338) | room | `Sound:Play("toggle", { at = at.data.home.Position })` | toggle |
-| [Place.luau:170](../systems/world_film/src/client/Place.luau#L170) | step | `:Own(function() if data.air then data.air:Release(0.25) data.air = nil end ...)` |  |
-| [Place.luau:191](../systems/world_film/src/client/Place.luau#L191) | step | `Sound:Play("rip", { volume = 0.9 })` | rip |
+| [Moments.luau:294](../systems/world_film/src/client/Moments.luau#L294) | room | `Sound:Play("whoosh", { at = at.cframe.Position, volume = 0.9 })` | whoosh |
+| [Moments.luau:345](../systems/world_film/src/client/Moments.luau#L345) | room | `Sound:Play("toggle", { at = at.data.home.Position })` | toggle |
+| [Place.luau:228](../systems/world_film/src/client/Place.luau#L228) | step | `:Own(function() if data.air then data.air:Release(0.25) data.air = nil end ...)` |  |
+| [Place.luau:250](../systems/world_film/src/client/Place.luau#L250) | step | `Sound:Play("rip", { volume = 0.9 })` | rip |
+| [Reel.luau:164](../systems/world_film/src/client/Reel.luau#L164) | Reel.Step | `Sound:Play( "toggle", { at = V(eye.X, place.Floor, eye.Z), pitch = 0.7 + 0.2 * (3...)` | toggle |
 
 ## world_fluff
 
@@ -1708,9 +1836,9 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 |---|---|---|---|
 | [Moments.luau:26](../systems/world_jelly/src/client/Moments.luau#L26) | note | `Sound:Note(step, { volume = volume, grid = 0.25 })` |  |
 | [Moments.luau:52](../systems/world_jelly/src/client/Moments.luau#L52) | note | `Sound:Play("wobble", { at = at.cframe.Position })` | wobble |
-| [Moments.luau:187](../systems/world_jelly/src/client/Moments.luau#L187) | note | `Sound:Play("wobble", { volume = 0.9 })` | wobble |
-| [Moments.luau:197](../systems/world_jelly/src/client/Moments.luau#L197) | note | `Sound:Play("splash")` | splash |
-| [Moments.luau:229](../systems/world_jelly/src/client/Moments.luau#L229) | note | `Sound:Play("wobble", { at = d.home.Position })` | wobble |
+| [Moments.luau:192](../systems/world_jelly/src/client/Moments.luau#L192) | note | `Sound:Play("wobble", { volume = 0.9 })` | wobble |
+| [Moments.luau:202](../systems/world_jelly/src/client/Moments.luau#L202) | note | `Sound:Play("splash")` | splash |
+| [Moments.luau:234](../systems/world_jelly/src/client/Moments.luau#L234) | note | `Sound:Play("wobble", { at = d.home.Position })` | wobble |
 | [More.luau:72](../systems/world_jelly/src/client/More.luau#L72) | beside | `Sound:Play("bounce", { at = d.board.Position })` | bounce |
 | [More.luau:75](../systems/world_jelly/src/client/More.luau#L75) | beside | `Sound:Play("whoosh", { at = at.cframe.Position })` | whoosh |
 | [More.luau:81](../systems/world_jelly/src/client/More.luau#L81) | beside | `Sound:Play("splash", { volume = 0.8 })` | splash |
@@ -1733,10 +1861,35 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [Moments.luau:517](../systems/world_kaiju/src/client/Moments.luau#L517) | closer | `Sound:Play("bell", { at = at.cframe.Position, volume = 0.8, pitch = 0.8 })` | bell |
 | [Place.luau:267](../systems/world_kaiju/src/client/Place.luau#L267) | weather | `:Own(function() weather(place, false) data.owned = nil end)` |  |
 
+## world_meadow
+
+| where | in | call | sound |
+|---|---|---|---|
+| [Moments.luau:111](../systems/world_meadow/src/client/Moments.luau#L111) | stage | `Sound:Note(index * 2 - 1, { volume = 0.5 })` |  |
+| [Moments.luau:112](../systems/world_meadow/src/client/Moments.luau#L112) | stage | `Sound:Play("thud", { at = here.Position, volume = 0.5 })` | thud |
+| [Moments.luau:170](../systems/world_meadow/src/client/Moments.luau#L170) | stage | `Sound:Play("creak", { at = data.home.Position, volume = 0.6 })` | creak |
+| [Moments.luau:174](../systems/world_meadow/src/client/Moments.luau#L174) | stage | `Sound:Play("pop", { at = data.home.Position, volume = 0.9 })` | pop |
+| [Moments.luau:248](../systems/world_meadow/src/client/Moments.luau#L248) | stage | `Sound:Play("whoosh", { at = here.Position, volume = 0.6 })` | whoosh |
+| [Moments.luau:249](../systems/world_meadow/src/client/Moments.luau#L249) | stage | `Sound:Play("cheer", { at = here.Position, volume = 0.6 })` | cheer |
+| [Moments.luau:307](../systems/world_meadow/src/client/Moments.luau#L307) | stage | `Sound:Play("whoosh", { at = here.Position, volume = 0.6 })` | whoosh |
+
+## world_mecha
+
+| where | in | call | sound |
+|---|---|---|---|
+| [Moments.luau:101](../systems/world_mecha/src/client/Moments.luau#L101) | stage | `Sound:Note(index + 1, { volume = 0.5 })` |  |
+| [Moments.luau:161](../systems/world_mecha/src/client/Moments.luau#L161) | stage | `Sound:Play("rocket", { at = here.Position, volume = 0.6 })` | rocket |
+| [Moments.luau:173](../systems/world_mecha/src/client/Moments.luau#L173) | stage | `Sound:Play("pop", { at = spot(1, since), volume = 0.8 })` | pop |
+| [Moments.luau:174](../systems/world_mecha/src/client/Moments.luau#L174) | stage | `Sound:Play("cheer", { at = spot(1, since), volume = 0.6 })` | cheer |
+| [Moments.luau:289](../systems/world_mecha/src/client/Moments.luau#L289) | stage | `Sound:Play("fanfare", { at = spot.Position, volume = 0.6 })` | fanfare |
+| [Moments.luau:295](../systems/world_mecha/src/client/Moments.luau#L295) | stage | `Sound:Play("thud", { at = at.data.goal, volume = 0.8 })` | thud |
+
 ## world_moon
 
 | where | in | call | sound |
 |---|---|---|---|
+| [Biscuit.luau:176](../systems/world_moon/src/client/Biscuit.luau#L176) | Biscuit.Step | `Sound:Play( "surprised", { at = V(eye.X, place.Floor, eye.Z), volume = 0.9, pitch...)` | surprised |
+| [Biscuit.luau:195](../systems/world_moon/src/client/Biscuit.luau#L195) | Biscuit.Step | `Sound:Play("surprised", { at = V(0, place.Floor, 0), volume = 1, pitch = 0.5 })` | surprised |
 | [Flag.luau:74](../systems/world_moon/src/client/Flag.luau#L74) | Flag.Raise | `:Own(function() gui:Destroy() board:Destroy() end)` |  |
 | [Moments.luau:28](../systems/world_moon/src/client/Moments.luau#L28) | outside | `place:Say(at, since, -1.7, "moo")` | moo |
 | [Moments.luau:82](../systems/world_moon/src/client/Moments.luau#L82) | outside | `place:Say(at, since, -2.1, "ding")` | ding |
@@ -1777,6 +1930,31 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [Place.luau:243](../systems/world_painted/src/client/Place.luau#L243) | Pack.Bump | `Sound:Play("splat", { pitch = 0.6, volume = 0.9 })` | splat |
 | [Season.luau:130](../systems/world_painted/src/client/Season.luau#L130) | Season.Step | `Sound:Play( "splat", { at = at, pitch = ({ 0.8, 0.9, 1, 1.2, 1.35 })[data.note], ...)` | splat |
 
+## world_pirate
+
+| where | in | call | sound |
+|---|---|---|---|
+| [Moments.luau:113](../systems/world_pirate/src/client/Moments.luau#L113) | stage | `Sound:Play("thud", { at = data.ships[1].Position, volume = 0.7 })` | thud |
+| [Moments.luau:114](../systems/world_pirate/src/client/Moments.luau#L114) | stage | `Sound:Play("pop", { at = data.ships[-1].Position, volume = 0.7 })` | pop |
+| [Moments.luau:196](../systems/world_pirate/src/client/Moments.luau#L196) | stage | `Sound:Play("splash", { at = at.cframe.Position, volume = 0.8 })` | splash |
+| [Moments.luau:277](../systems/world_pirate/src/client/Moments.luau#L277) | stage | `Sound:Play("creak", { at = spot, volume = 0.7 })` | creak |
+| [Moments.luau:281](../systems/world_pirate/src/client/Moments.luau#L281) | stage | `Sound:Play("squeak", { at = spot, volume = 0.8 })` | squeak |
+| [Moments.luau:282](../systems/world_pirate/src/client/Moments.luau#L282) | stage | `Sound:Play("heart", { at = spot, volume = 0.7 })` | heart |
+| [Moments.luau:328](../systems/world_pirate/src/client/Moments.luau#L328) | stage | `Sound:Play("whoosh", { at = here.Position, volume = 0.6 })` | whoosh |
+
+## world_pixel
+
+| where | in | call | sound |
+|---|---|---|---|
+| [Moments.luau:114](../systems/world_pixel/src/client/Moments.luau#L114) | square | `Sound:Play("squeak", { at = here.Position, volume = 0.7 })` | squeak |
+| [Moments.luau:115](../systems/world_pixel/src/client/Moments.luau#L115) | square | `Sound:Play("toggle", { at = here.Position, volume = 0.6 })` | toggle |
+| [Moments.luau:189](../systems/world_pixel/src/client/Moments.luau#L189) | square | `Sound:Play("thud", { at = data.home.Position, volume = 0.8 })` | thud |
+| [Moments.luau:193](../systems/world_pixel/src/client/Moments.luau#L193) | square | `Sound:Play("cheer", { at = data.home.Position, volume = 0.7 })` | cheer |
+| [Moments.luau:194](../systems/world_pixel/src/client/Moments.luau#L194) | square | `Sound:Play("heart", { at = data.home.Position, volume = 0.7 })` | heart |
+| [Moments.luau:299](../systems/world_pixel/src/client/Moments.luau#L299) | square | `Sound:Play("toggle", { at = data.pad.Position, volume = 0.9 })` | toggle |
+| [Moments.luau:300](../systems/world_pixel/src/client/Moments.luau#L300) | square | `Sound:Play("bounce", { at = data.pad.Position, volume = 0.7 })` | bounce |
+| [Moments.luau:357](../systems/world_pixel/src/client/Moments.luau#L357) | square | `Sound:Play("heart", { at = here.Position, volume = 0.6 })` | heart |
+
 ## world_plush
 
 | where | in | call | sound |
@@ -1803,11 +1981,11 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | where | in | call | sound |
 |---|---|---|---|
 | [Moments.luau:104](../systems/world_sugar/src/client/Moments.luau#L104) | stage | `Sound:Play("toggle", { at = arc.Position, volume = 0.6 })` | toggle |
-| [Moments.luau:165](../systems/world_sugar/src/client/Moments.luau#L165) | stage | `Sound:Play("thud", { at = at.data.home.Position, volume = 0.7 })` | thud |
-| [Moments.luau:169](../systems/world_sugar/src/client/Moments.luau#L169) | stage | `Sound:Play("wobble", { at = at.data.home.Position, volume = 0.8 })` | wobble |
-| [Moments.luau:285](../systems/world_sugar/src/client/Moments.luau#L285) | stage | `Sound:Play("splat", { at = seat.Position, volume = 0.8 })` | splat |
-| [Moments.luau:286](../systems/world_sugar/src/client/Moments.luau#L286) | stage | `Sound:Play("cheer", { at = seat.Position, volume = 0.6 })` | cheer |
-| [Moments.luau:354](../systems/world_sugar/src/client/Moments.luau#L354) | stage | `Sound:Play("splash", { at = here.Position, volume = 0.7 })` | splash |
+| [Moments.luau:167](../systems/world_sugar/src/client/Moments.luau#L167) | stage | `Sound:Play("thud", { at = at.data.home.Position, volume = 0.7 })` | thud |
+| [Moments.luau:171](../systems/world_sugar/src/client/Moments.luau#L171) | stage | `Sound:Play("wobble", { at = at.data.home.Position, volume = 0.8 })` | wobble |
+| [Moments.luau:287](../systems/world_sugar/src/client/Moments.luau#L287) | stage | `Sound:Play("splat", { at = seat.Position, volume = 0.8 })` | splat |
+| [Moments.luau:288](../systems/world_sugar/src/client/Moments.luau#L288) | stage | `Sound:Play("cheer", { at = seat.Position, volume = 0.6 })` | cheer |
+| [Moments.luau:356](../systems/world_sugar/src/client/Moments.luau#L356) | stage | `Sound:Play("splash", { at = here.Position, volume = 0.7 })` | splash |
 
 ## world_temple
 
@@ -1825,7 +2003,8 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 
 | where | in | call | sound |
 |---|---|---|---|
-| [Meadow.luau:104](../systems/world_toon/src/client/Meadow.luau#L104) | Meadow.Ground | `:Own(function() was.count -= 1 if was.count == 0 then ground.Color, ground....)` |  |
+| [Dog.luau:149](../systems/world_toon/src/client/Dog.luau#L149) | Hound.Step | `Sound:Play("yawn", { at = own.home.Position, volume = 1, pitch = 0.55 })` | yawn |
+| [Meadow.luau:107](../systems/world_toon/src/client/Meadow.luau#L107) | Meadow.Ground | `:Own(function() was.count -= 1 if was.count == 0 then ground.Color, ground....)` |  |
 | [Moments.luau:32](../systems/world_toon/src/client/Moments.luau#L32) |  | `place:Say(at, since, -3, "honk", { volume = 0.6 })` | honk |
 | [Moments.luau:33](../systems/world_toon/src/client/Moments.luau#L33) |  | `place:Say(at, since, -0.55, "honk", { pitch = 1.25 })` | honk |
 | [Moments.luau:34](../systems/world_toon/src/client/Moments.luau#L34) |  | `place:Say(at, since, -0.35, "flap")` | flap |
