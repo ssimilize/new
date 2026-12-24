@@ -13,6 +13,10 @@ return {
 		["Lunar Lunch"] = "Almuerzo lunar",
 		["Sun Catchers"] = "Cazasoles",
 		["Burning Hem"] = "Dobladillo en llamas",
+		["Peacock of Glass"] = "Pavo real de cristal",
+		["Branch Office"] = "Sucursal de ramas",
+		["Lost Luggage"] = "Equipaje perdido",
+		["Exit, Maybe"] = "Salida, quizás",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -25,5 +29,9 @@ return {
 		["Lunar Lunch"] = "Lanche lunar",
 		["Sun Catchers"] = "Caça-sóis",
 		["Burning Hem"] = "Barra em chamas",
+		["Peacock of Glass"] = "Pavão de vidro",
+		["Branch Office"] = "Filial dos ramos",
+		["Lost Luggage"] = "Bagagem perdida",
+		["Exit, Maybe"] = "Saída, talvez",
 	},
 }

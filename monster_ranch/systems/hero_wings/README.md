@@ -108,7 +108,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | koitail | Slow Water | tail | free | 4 | The tail of an ornamental fish, scales on its root and two long fins like veils |
 | monkeytail | Swing By | tail | free | 1 | A long thin tail that ends in a curl, as if it held on to something |
 | plug | Unplugged | tail | streamcat | 2 | A black cable for a tail, a round plug at its end |
-| plushtail | Dinner Plate | tail | tinyterror | 3 | The thick tail of a monster made of fleece, with two round felt plates |
+| plushtail | Dinner Plate | tail | tinyterror | 3 | The thick tail of a monster made of fleece, with three round felt plates |
 | squirreltail | Nut Fund | tail | free | 3 | A squirrel's tail that is larger than any squirrel |
 | wolftail | Long Winter | tail | free | 2 | A wolf's tail, heavy and low, its under side pale, its fur in broad tufts |
 | burninghem | Burning Hem | cape | comet | 4 | A short blue cape, wide as a tent, that turns to fire at its edge |

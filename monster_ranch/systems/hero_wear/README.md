@@ -35,7 +35,7 @@ where there is armour or fur, which nobody has tried this way yet.
 | part (`src/shared/Build`) | for |
 |---|---|
 | `Arm` | trunk, sleeves and the one even line around the armhole |
-| `Skirt` | everything open below: skirts, tunics, coat tails; `hem` cuts it to shape |
+| `Skirt` | everything open below: skirts, tunics, coat tails; `hem` cuts it to shape; `hang` and `close` make way for a lifted knee |
 | `Hem` | a lower edge given as a few places; borders of even width around its corners |
 | `Ribbon` | ends of sashes, bows, scarves: flat, cut off askew, with their line |
 | `Lay` | layers: a colour over another with its ink and shade; `Lay.tone` is the shade the sheets use |
@@ -52,9 +52,20 @@ where there is armour or fur, which nobody has tried this way yet.
 | `Stud` | round metal buttons and rivets: only the half one sees |
 | `Mitt` | mittens: one round hand with a thumb that lies against it and a cuff |
 | `Mech` | armour of a robot: its colours, a box with round corners |
+| `Strap` | flat leather straps that lie on a form: harness, braces |
+| `Ruffle` | big ruffled rows of a gown, closed below |
+| `Marble` | cloth of stone: shade, creases, cracks mended with gold |
+| `Wallpaper` | old wallpaper as cloth: stripes, faded flowers, brass studs |
 
 ## What went wrong before, so that it does not again
 
+- **A lifted knee.** Most of what two outside judges found was one thing: when she runs, hops or sits the thigh comes up through
+  the cloth in front, or a wide hem stands open like a hoop. `Skirt.hang` (skirts, belts, bowls of trousers) and `Skirt.close`
+  (hoodies, coats, bags) let each place in front follow just so far that it lies on the thigh. Thick trousers say how thick
+  (0.27 is the rule of `close`, 0.36 a plush leg). Look at run, sit and hop in the film, not only at the walk.
+- **A long wide gown** keeps `Skirt.bind`: `hang` lifted its front to her hips. Make the bloomers under it the colour of the gown:
+  a knee that comes through is then hardly seen. Folds stay right on bent cloth when height and angle of each corner are kept in
+  its `p, q, h` and the painting asks those.
 - **Ink.** 0.034 to 0.036, one hull for a piece. Where cloth ends on skin or on other cloth no hull shows: paint the line there.
   The line under a hem is the hull of the inner wall: a thin wall (0.03), and what is below stays 0.04 inside of it.
 - **One thing under another.** What lies below must be smaller than what lies over it by its own ink (0.034) and a little.
@@ -165,6 +176,11 @@ where there is armour or fur, which nobody has tried this way yet.
 | speedstripes | bottom | comet | 2 | 1804 | with ink; one stripe outside each leg, belt with buckle |
 | skidstoppers | shoes | comet | 2 | 1672 | with ink; an arrow under each sole |
 | daysavers | gloves | comet | 2 | 1560 | with ink; mittens from `Build/Mitt` |
+| ruffleroyal | top | gemqueen | 4 | 5456 | with ink; three rows from `Build/Ruffle`; they give way to her hands and open again in the flight |
+| petticoat | bottom | gemqueen | 2 | 1832 | with ink; bloomers in the colour of the gown over tights |
+| sparklesteps | shoes | gemqueen | 3 | 1552 | with ink; buckles are cut stones (`hero_wings` `Build/Gem`) |
+| encoregloves | gloves | gemqueen | 2 | 512 | with ink; over the elbow |
+| chandelier | neck | gemqueen | 3 | 451 | with ink; a ring of cut stones |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |
