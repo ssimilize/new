@@ -4,6 +4,7 @@
 
 		Feels.start(ctx, system)
 		Feels.said(ctx, walker, own) -> fn(word)
+		Feels.looks(ctx, system)                     a hill that wakes, a friend who waves, a wild one that bows: she sees it first
 		Feels.world(ctx) -> fn() -> { night, music, clock, ... }        what the ranch is like now, for Mind
 ]]
 
@@ -31,7 +32,22 @@ local CUES: { [string]: any } = {
 	["Toys.Ate"] = "laugh",
 	["Decor.Played"] = "laugh",
 	["Worlds.Opened"] = "won",
+	-- The open world
+	["Wild.Bowed"] = "dared",
+	["Mount.Crossed"] = "awe",
+	["Dreams.Opened"] = "awe",
+	["Tasks.Ended"] = function(_, solved: boolean)
+		return if solved then "won" else "missed"
+	end,
+	["Leap.Landed"] = function(landed: any)
+		return if type(landed) == "table" and (landed.stars or 0) >= 3 then "won" else "yes"
+	end,
 }
+
+local HILL = 3 -- a size
+local WAKES = 420 -- studs: a hill that rises there is worth a look, whatever she does
+local GREETS = 60 -- studs: so far she sees that a friend waves
+local WAVES = { ["pose/hello"] = true, ["pose/wave"] = true, ["pose/call"] = true }
 
 -- What the scenes say: { sound?, volume?, burst?, size?, at = "feet" | "head" | "chest" }
 local SAID: { [string]: any } = {
@@ -149,6 +165,86 @@ function Feels.start(ctx: any, system: any)
 		for _, walker in system:All() do
 			if walker.Doing == "stand" and walker.Hero:Ready() then
 				walker.Hero._mover:Press(heavy)
+			end
+		end
+	end)
+end
+
+-- What is worth a look: she finds it before the player does, and the player follows her eyes.
+function Feels.looks(ctx: any, system: any)
+	local function me(): (any, Vector3?)
+		local mine = system:Of()
+		if not mine or not mine.Hero:Ready() then
+			return nil, nil
+		end
+		return mine, mine.Hero:Feet().Position
+	end
+	-- Something becomes a hill, or stops being one.
+	ctx.Cue:Subscribe("Big.Sized", function(key: string, size: number?, was: number?)
+		if size ~= HILL and was ~= HILL then
+			return
+		end
+		local mine, here = me()
+		local Big, Mount = ctx:Get("Big"), ctx:Get("Mount")
+		if not mine or Mount and Mount.Lead and Mount:Lead() == key then
+			return
+		end
+		local user = tonumber(string.match(key, "^m_(%d+)_"))
+		local body = user and Mount and Mount.Body and Mount:Body(user)
+		local thing = Big and Big.Find and Big:Find(key)
+		local function top(): Vector3?
+			if body and not body.gone then
+				return body.place.Position + Vector3.new(0, body.height * 0.8, 0)
+			end
+			return thing and thing.at + Vector3.new(0, (thing.tall or 8) * 0.8, 0)
+		end
+		local at = top()
+		if at and (at - here :: Vector3).Magnitude < WAKES then
+			mine.Mind:Notice(top, 3.4, 0.9)
+			if size == HILL then
+				mine.Mind:React("awe")
+			end
+		end
+	end)
+	-- The light flies ahead: she looks where it goes, and points.
+	local led: any = nil
+	ctx.Cue:Subscribe("Story.Lead", function(lead: any)
+		local mine, here = me()
+		if not mine or type(lead) ~= "table" or not lead.x or lead.id == led then
+			return
+		end
+		led = lead.id
+		mine.Mind:Notice(Vector3.new(lead.x, (here :: Vector3).Y + 6, lead.z), 2.4, 0.8)
+		mine.Mind:React("there")
+	end)
+	-- A wild one asks her to play.
+	ctx.Cue:Subscribe("Wild.Bowed", function(row: any)
+		local mine = me()
+		local Wild = ctx:Get("Wild")
+		if mine and Wild and type(row) == "table" then
+			mine.Mind:Notice(function()
+				local at = Wild:At(row.key)
+				return at and at.Position + Vector3.new(0, 1.5, 0)
+			end, 3, 0.85)
+		end
+	end)
+	-- A friend shows something: she looks, and whoever waves gets a wave.
+	ctx.Cue:Subscribe("HeroStudio.Moved", function(userId: number, path: string)
+		local mine, here = me()
+		local other = userId ~= ctx.Player.UserId and system:Of(userId)
+		if not mine or not other or not other.Hero:Ready() or path == "none" then
+			return
+		end
+		if (other.Hero:Feet().Position - here :: Vector3).Magnitude < GREETS then
+			mine.Mind:Notice(function()
+				return if other.Hero._gone then nil else other.Hero:Head().Position
+			end, 2.8, 0.75)
+			if WAVES[path] and not mine:Shows() then
+				task.delay(0.5, function()
+					if system:Of() == mine and not mine:Shows() then
+						mine:Pose("hello")
+					end
+				end)
 			end
 		end
 	end)

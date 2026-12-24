@@ -4,7 +4,8 @@
 	own face, packages/Wear), so this one is painted: small and dark when she stands, wide and pale the higher she is.
 
 		local shade = Shade.new(parent, skip)       skip: what the ray to the ground passes through
-		shade:Step(dt, feet, often, floor?)         feet: a CFrame between the soles; often = false looks for the ground
+		shade:Step(dt, feet, often, floor?, k?)     k: her size, 1 = normal
+		                                                   feet: a CFrame between the soles; often = false looks for the ground
 		                                            eight times a second only; floor: its height, where it is known
 		shade:Hide()                                until the next step
 		shade:Destroy()
@@ -91,7 +92,7 @@ function Shade:Hide()
 	self._part.CFrame = AWAY
 end
 
-function Shade:Step(dt: number, feet: CFrame, often: boolean, floor: number?)
+function Shade:Step(dt: number, feet: CFrame, often: boolean, floor: number?, k: number?)
 	if not self._ready then
 		return
 	end
@@ -116,7 +117,7 @@ function Shade:Step(dt: number, feet: CFrame, often: boolean, floor: number?)
 		ahead = feet.UpVector - up * feet.UpVector:Dot(up)
 	end
 	self._part.CFrame = CFrame.lookAt(at, at + ahead, up)
-	local wide = WIDE * (1 + 0.7 * high)
+	local wide = WIDE * (1 + 0.7 * high) * (k or 1)
 	self._part.Size = V3(wide, 0.05, wide * 0.92)
 	self._decal.Transparency = high
 end

@@ -11,6 +11,9 @@
 		mind:Notice(where, seconds, much?)              a place, or a function that gives one, is worth a look for so long.
 		                                                much: 0..1, the higher one wins
 		mind:React(name)                                something happened: a row of Mind.REACT
+		mind:Rides(critter?)                            the monster she sits on: she looks past it, and as far as it is high.
+		                                                What happens she then answers with arms, back and head: mind:Answer()
+		mind:Answer() -> act?                           the act she owes to something that happened; asked for once, it is gone
 		mind:Busy()                                     she plays a scene of her own just now
 ]]
 
@@ -45,12 +48,16 @@ Mind.REACT = {
 	what = { act = "shrug" },
 	dizzy = { act = "dizzy" },
 	star = { feel = "star" },
+	awe = { act = "amazed", feel = "star" },
+	dared = { act = "bow", feel = "proud" }, -- a wild one bows to her: she bows as well
+	missed = { act = "shrug", feel = "laugh" },
 }
 
 local FIRST, NEXT = 6, 11 -- seconds she stands before the first scene, and between two
 local LONG = 50 -- seconds: now she sits down
 local GLANCE = 17 -- studs: a pet further away is not looked at
 local CLOSE = 5.2
+local HIGH = 2.6 -- times the height of her monster: so much further she sees from up there
 
 function Mind.new(hero: Any, options: Any?): Any
 	local o = options or {}
@@ -77,6 +84,16 @@ function Mind:Notice(where: any, long: number, much: number?)
 		return
 	end
 	self.watch = { where = where, left = long, much = much or 0.5 }
+end
+
+function Mind:Rides(critter: Any?)
+	self.mount = critter
+end
+
+function Mind:Answer(): string?
+	local act = self.want
+	self.want = nil
+	return act
 end
 
 function Mind:React(name: string)
@@ -109,9 +126,14 @@ end
 -- The pets around her, those that do something first.
 function Mind:_near(place: CFrame): (Any, number, Any)
 	local critters = self.critters
-	local near = if critters and critters.Near then critters.Near(place.Position, GLANCE) else {}
+	local mount = self.mount
+	local reach = GLANCE + (if mount then HIGH * (mount.height or 0) else 0)
+	local near = if critters and critters.Near then critters.Near(place.Position, reach) else {}
 	local best, score, count, close = nil, 0, #near, nil
 	for _, critter in near do
+		if critter == mount then
+			continue
+		end
 		local front = ahead(place, critter.place.Position)
 		local far = (critter.place.Position - place.Position).Magnitude
 		if front < -0.25 then
@@ -120,7 +142,7 @@ function Mind:_near(place: CFrame): (Any, number, Any)
 		if far < CLOSE and front > 0.7 and (critter.height or 9) < 4.5 then
 			close = close or critter
 		end
-		local worth = (1.4 - far / GLANCE)
+		local worth = (1.4 - far / reach)
 			* (0.6 + 0.4 * front)
 			* (if critter:Doing() then 1.8 else 1)
 			* (if critter == self.last then 0.35 else 1)
@@ -223,7 +245,9 @@ end
 function Mind:Step(dt: number, place: CFrame, doing: string, speed: number): string?
 	if doing ~= "stand" then
 		self.stood, self.next, self.act = 0, FIRST + self.chance:NextNumber(0, 4), nil
-		self.want = nil
+		if not self.mount then
+			self.want = nil
+		end
 	else
 		self.stood += dt
 	end

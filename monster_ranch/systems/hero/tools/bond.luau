@@ -1,0 +1,480 @@
+--!native
+--!optimize 2
+--[[
+	Hero and monster together, in seconds and without a browser: her real shape, fur map and movement (Kit), his real ride
+	(core/client/Hero/Ride). For looking at a pose, a pop, a gallop while it is being made; the last word has tools/shot.py.
+
+		lune run systems/hero/tools/bond seats <line,line|all> <size 0..3> [out] [yaw]       everybody sits still
+		lune run systems/hero/tools/bond film <line> "<script>" [pictures] [yaw] [out] [zoom]
+			script: size:0..3  go:<share of its speed>  turn:<radians a second>  jump:<studs>  pop:<row>  at:<ahead,right,up>  do:<deed>  is:<climbs glides swims no>  and seconds as numbers:
+			"size:0 0.6 go:1 1.2 size:1 2 jump:9 1.2 go:0 1"
+		lune run systems/hero/tools/bond hold <line> "<deed> seconds <deed> seconds .." [pictures] [yaw] [out] [zoom]
+			a kitten in her arms, she stands on the ground: "hold 1 holdrub 1.5 holdsneeze 2"
+	HERO=<look> (default storm; born12 = whom the dice of user 12 make), ONLY=hero hides the monster: can one tell from him alone what he rides?
+	yaw: 180 from the front, 90 from her right side, 0 from behind. Pictures land in build/shots/<out>.png
+]]
+local fs = require("@lune/fs")
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local Loader = require("../../../scripts/runtime/Loader")
+local png = require("./png")
+
+local V3, CFrame = roblox.Vector3, require("../../../scripts/runtime/FixedCFrame")
+Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
+local Bodies = require("./bodies")
+local Canvas = require("./canvas")
+local Wear = Loader.get("Packages.Wear")
+local Fur = Loader.get("ClientCore.Hero.Fur")
+local Ride = Loader.get("ClientCore.Hero.Ride")
+local Deed = Loader.get("ClientCore.Hero.Deed")
+local Forms = Loader.get("ClientCore.Critters.Kit.Forms")
+local Player = Loader.get("ClientCore.Critters.Kit.Player")
+local Solver = Loader.get("ClientCore.Critters.Kit.Solver")(CFrame, V3)
+local Stunts = Loader.get("ClientCore.Critters.Stunts")
+local SIZES = Loader.get("Content.Big").SIZES
+local Figure = Wear.Figure
+local rad = math.rad
+
+-- ─── The hero ────────────────────────────────────────────────────────────────────────
+
+local systems = {}
+for _, folder in fs.readDir("systems") do
+	if string.sub(folder, 1, 4) == "hero" and fs.isDir("systems/" .. folder .. "/src/shared/Wear") then
+		table.insert(systems, folder)
+	end
+end
+table.sort(systems)
+local function piece(path: string): any
+	for _, system in systems do
+		if fs.isFile("systems/" .. system .. "/src/shared/Wear/" .. path .. ".luau") then
+			local name = string.gsub("_" .. system, "_(%l)", string.upper)
+			return Loader.get("Systems." .. name .. ".Wear." .. string.gsub(path, "/", "."))
+		end
+	end
+	error("no system hero* has a piece " .. path, 0)
+end
+local wanted = process.env.HERO or "storm"
+local look = Loader.get("Systems.Hero.Looks")[wanted]
+local born = string.match(wanted, "^born(%d+)$")
+if born then
+	local Look = Loader.get("Systems.HeroStudio.Look")
+	look = Look.dress(Look.born(tonumber(born)))
+end
+if not look then
+	for _, system in systems do
+		if fs.isFile("systems/" .. system .. "/preview/looks/" .. wanted .. ".luau") then
+			look = require("../../" .. system .. "/preview/looks/" .. wanted)(
+				Wear,
+				piece,
+				Loader.get("Systems.Hero.Looks")
+			)
+			break
+		end
+	end
+end
+local hero = Wear.dress(look, piece, false, 256)
+local painted, faces = {}, {}
+
+local function pictures(face: any): (any) -> buffer?
+	return function(group)
+		if group.name == "face" then
+			local which = face or "neutral"
+			faces[which] = faces[which] or Wear.Face.paint(hero.face, which, 256)
+			return faces[which]
+		elseif group.sheet then
+			local one = painted[group.sheet]
+			if not one then
+				one = hero.sheets[group.sheet]:Paint(function(value)
+					return value // 65536 / 255, value // 256 % 256 / 255, value % 256 / 255
+				end, function() end)
+				painted[group.sheet] = one
+			end
+			return one
+		end
+		return nil
+	end
+end
+
+-- ─── The monster: what Critters gives, as far as Ride asks for it ────────────────────
+
+local Beast = {}
+Beast.__index = Beast
+
+local shapes = {}
+local function shape(line: string, size: number): any
+	local stage = size + 1
+	while stage > 1 and not Bodies.rig(line, stage) do
+		stage -= 1
+	end
+	local key = line .. stage
+	local one = shapes[key]
+	if not one then
+		local rig = Bodies.rig(line, stage)
+		local solver = Forms.tune(Solver.new(rig), rig.form)
+		solver.back = Forms.back(rig.form) or rig.marks.back[2]
+		local index, p = {}, {}
+		for i, bone in rig.bones do
+			index[bone.name], p[i] = i, V3.new(bone.at[1], bone.at[2], bone.at[3])
+		end
+		one = {
+			rig = rig,
+			solver = solver,
+			index = index,
+			p = p,
+			parts = Bodies.parts(line, stage),
+			clips = Stunts.clips(Forms.clips(rig.form, rig), solver, rig.outline),
+		}
+		shapes[key] = one
+	end
+	return one
+end
+
+function Beast.new(line: string, size: number): any
+	local self = setmetatable({
+		line = line,
+		place = CFrame.new(),
+		speed = 0,
+		turn = 0,
+		body = { scale = V3.new(1, 1, 1), at = {} },
+	}, Beast)
+	self:Size(size, true)
+	return self
+end
+
+function Beast:Size(size: number, now: boolean?)
+	self.size = size
+	self.shape = shape(self.line, size)
+	local s = self.shape
+	self.body.rig = { index = s.index, p = s.p, head = s.index.head, core = {} }
+	self.goal = SIZES[size + 1].studs
+	if now then
+		self.k = self.goal
+	end
+	self.player = Player.new(s.solver, s.clips, { seed = 5 })
+	self.player.life, self.player.calm = Forms.life(s.rig.form), Forms.calm(s.rig.form)
+	table.clear(s.solver.state)
+	self.home = V3.zero
+end
+
+function Beast:Step(dt: number, moved: any)
+	self.k += (self.goal - self.k) * (1 - math.exp(-dt * 11))
+	local s, k = self.shape, self.k
+	local pace = (3 / k) ^ 0.5 -- a big one is slow
+	self.home += moved / k
+	self.player:Move(self.speed / (s.solver.leg * k * pace), math.deg(self.turn) / pace)
+	local home = self.place.Rotation + self.home
+	s.solver.floor = if self.air then self.home.Y - 4 else nil
+	self.player:Step(dt * pace, home)
+	local back = home:Inverse()
+	local bones = {}
+	for i, bone in s.rig.bones do
+		bones[i] = back * s.solver.M[bone.name]
+	end
+	self.bones = bones
+	self.body.at, self.body.k, self.body.body = bones, k, CFrame.new()
+	self.body.scale = V3.new(1, 1, 1)
+end
+
+-- Pose.on takes the bone's frame as it is here: at the joint, turned; the rest places are in rig.p.
+
+-- ─── Both, moved ─────────────────────────────────────────────────────────────────────
+
+local function pair(line: string, size: number): any
+	local mover = Wear.Poses.new("stand")
+	return {
+		beast = Beast.new(line, size),
+		mover = mover,
+		ride = Ride.new(mover, { seed = tonumber(process.env.SEED) or 3 }),
+		sway = Wear.Sway.new(hero.chains),
+		deed = Deed.new({
+			-- what the game makes of light, here only lines and a ball
+			Set = function(rope, points, strength, ball, size)
+				rope.points, rope.strength, rope.ball, rope.size = points, strength, ball, size
+			end,
+		}),
+		k = SIZES[size + 1].hero,
+		y = 0,
+		vy = 0,
+		go = 0,
+		out = Figure.rest(),
+	}
+end
+
+local function step(p: any, dt: number)
+	local beast = p.beast
+	local rule = SIZES[beast.size + 1]
+	beast.speed += (p.go * rule.speed - beast.speed) * (1 - math.exp(-dt * (if p.go == 0 then 9 else 3)))
+	beast.turn += ((p.turn or 0) - beast.turn) * (1 - math.exp(-dt * 5))
+	local was = beast.place.Position
+	beast.place *= CFrame.Angles(0, beast.turn * dt, 0)
+	local at = was + beast.place.LookVector * beast.speed * dt
+	if p.air then
+		p.vy -= 190 * dt
+		p.y += p.vy * dt
+		if p.y <= 0 then
+			p.y, p.vy, p.air = 0, 0, false
+		end
+	end
+	beast.air = p.air
+	at = V3.new(at.X, p.y, at.Z)
+	beast.place = beast.place.Rotation + at
+	beast:Step(dt, at - was)
+	p.k += (rule.hero - p.k) * (1 - math.exp(-dt * 14))
+
+	local fur = Fur.of(beast.line, beast.size + 1)
+	local frame, stud = Fur.frame(beast, fur)
+	local place, shift, name = p.ride:Step(dt, {
+		critter = beast,
+		fur = fur,
+		frame = frame,
+		stud = stud,
+		k = p.k,
+		size = beast.size,
+		speed = beast.speed,
+		full = rule.speed,
+		turn = beast.turn,
+		vy = p.vy,
+		air = p.air,
+		climbs = p.is == "climbs",
+		glides = p.is == "glides",
+		swim = if p.is == "swims" then 1 else 0,
+	})
+	local mover = p.mover
+	mover:Set(name)
+	mover:Step(dt)
+	local root = mover:Root(if shift then place * shift else place)
+	local angles = table.clone(mover.angles)
+	p.ride:More(angles)
+	p.ride.Free = p.deed.Free
+	p.deed:Step(dt, place, p.k, p.ride)
+	p.deed:More(angles)
+	local out = p.out
+	-- as she is at size 1 around the place
+	Figure.solve(root, angles, out)
+	p.about = place.Position
+	p.ride:Solve(out, p.about, dt)
+	p.deed:Solve(out, p.about, dt)
+	p.sway:Step(dt, out, { wings = mover.wings, hands = p.deed:Hands(mover.hands), wind = p.ride.wind })
+	p.name = name .. (if p.deed.Now then "+" .. p.deed.Now else "")
+	p.place = place
+end
+
+local function draw(p: any, canvas: any, hides: boolean?)
+	local beast = p.beast
+	if not hides then
+		canvas:Beast(beast.shape.parts, beast.shape.rig, beast.bones, beast.place, beast.k)
+	end
+	local warps = table.clone(p.sway.warps)
+	for i = 1, #Figure.JOINTS do
+		warps[i] = Figure.warp(p.out, CFrame.new(), i)
+	end
+	canvas:Hero(hero, warps, Figure.INDEX, p.about, p.k, pictures(p.deed:Face(p.mover.face)))
+	local rope = p.deed.rope
+	if rope.points and rope.strength > 0 then
+		for i = 2, #rope.points do
+			canvas:Line(rope.points[i - 1], rope.points[i], 0.09 * p.k * rope.strength ^ 0.5)
+		end
+	end
+	if rope.ball and rope.size > 0.02 then
+		canvas:Ball(rope.ball, rope.size)
+	end
+	if p.thing then
+		canvas:Ball(p.thing, 0.7 * p.k, 0xD84A3A)
+	end
+end
+
+local function camera(p: any, canvas: any, yaw: number, zoom: number, whole: boolean?)
+	local beast = p.beast
+	local k = p.k
+	local middle = p.place.Position + V3.new(0, 1.7 * k, 0)
+	local tall = 8.6 * k * zoom
+	if whole then
+		middle = beast.place.Position + V3.new(0, beast.k * 0.75, 0)
+		tall = beast.k * 1.9 * zoom
+	end
+	local far = tall / 2 / math.tan(rad(15))
+	local _, heading = beast.place:ToOrientation()
+	canvas:Camera(
+		CFrame.new(middle)
+			* CFrame.Angles(0, heading + rad(yaw), 0)
+			* CFrame.Angles(rad(-9), 0, 0)
+			* CFrame.new(0, 0, far),
+		30
+	)
+	canvas:Floor(0)
+end
+
+local function sheet(list: { buffer }, wide: number, tall: number, columns: number, out: string)
+	local rows = math.ceil(#list / columns)
+	local all = buffer.create(columns * wide * rows * tall * 4)
+	for i, one in list do
+		local x, y = (i - 1) % columns * wide, (i - 1) // columns * tall
+		for r = 0, tall - 1 do
+			buffer.copy(all, ((y + r) * columns * wide + x) * 4, one, r * wide * 4, wide * 4)
+		end
+	end
+	png("build/shots/" .. out .. ".png", all, columns * wide, rows * tall)
+	print("build/shots/" .. out .. ".png")
+end
+
+-- She stands, and has it in her arms.
+local function arms(line: string, script: string, pictures_: number, yaw: number, out: string, zoom: number)
+	local p = pair(line, 0)
+	local beast = p.beast
+	local low, high = V3.new(9, 9, 9), V3.new(-9, -9, -9)
+	for _, part in beast.shape.parts do
+		for i = 1, #part.places do
+			low, high = low:Min(part.places[i]), high:Max(part.places[i])
+		end
+	end
+	local size = (high - low) * SIZES[1].studs
+	local critter = {
+		height = SIZES[1].studs,
+		Bounds = function()
+			return CFrame.new(), size
+		end,
+	}
+	local words, long = string.split(script, " "), 0
+	for _, word in words do
+		long += tonumber(word) or 0
+	end
+	local place = CFrame.new()
+	local mover, out_, list = p.mover, p.out, {}
+	p.k, p.place, p.about = 1, place, V3.zero
+	local function one(dt: number)
+		mover:Set("stand")
+		mover:Step(dt)
+		local angles = table.clone(mover.angles)
+		p.deed:Step(dt, place, 1, nil)
+		p.deed:More(angles)
+		Figure.solve(mover:Root(place), angles, out_)
+		p.deed:Solve(out_, V3.zero, dt)
+		p.sway:Step(dt, out_, { wings = mover.wings, hands = p.deed:Hands(mover.hands) })
+		beast.place = p.deed.Cradle or CFrame.new(0, -50, 0)
+		beast:Step(dt, V3.zero)
+	end
+	local time, next = 0, 0
+	for _, word in words do
+		local seconds = tonumber(word)
+		if not seconds then
+			assert(p.deed:Do(word, { critter = critter }), word)
+			continue
+		end
+		local ends = time + seconds
+		while time < ends - 1e-6 do
+			one(1 / 60)
+			time += 1 / 60
+			if time >= next - 1e-6 and #list < pictures_ then
+				next += long / pictures_
+				local canvas = Canvas.new(270, 270)
+				canvas:Camera(
+					CFrame.new(0, 3, -0.3)
+						* CFrame.Angles(0, rad(yaw), 0)
+						* CFrame.Angles(rad(-7), 0, 0)
+						* CFrame.new(0, 0, 13.5 * zoom),
+					30
+				)
+				canvas:Floor(0)
+				draw(p, canvas, process.env.ONLY == "hero")
+				table.insert(list, canvas:Done())
+			end
+		end
+	end
+	sheet(list, 270, 270, math.min(8, pictures_), out)
+end
+
+local args = process.args
+local began = os.clock()
+if args[1] == "seats" then
+	local lines = if args[2] == "all" then Bodies.lines() else string.split(args[2], ",")
+	local size = tonumber(args[3]) or 1
+	local yaw = tonumber(args[5]) or 120
+	local list, names = {}, {}
+	for _, line in lines do
+		local p = pair(line, size)
+		p.go = tonumber(process.env.GO) or 0
+		for _ = 1, 70 do
+			step(p, 1 / 60)
+		end
+		local canvas = Canvas.new(300, 300)
+		camera(p, canvas, yaw, tonumber(process.env.ZOOM) or 1, process.env.WHOLE ~= nil)
+		draw(p, canvas, process.env.ONLY == "hero")
+		table.insert(list, canvas:Done())
+		table.insert(names, line)
+		shapes = {}
+	end
+	print(table.concat(names, " "))
+	sheet(list, 300, 300, math.min(6, #list), args[4] or "bond_seats")
+elseif args[1] == "hold" then
+	arms(
+		args[2],
+		args[3],
+		tonumber(args[4]) or 16,
+		tonumber(args[5]) or 150,
+		args[6] or "bond_hold",
+		tonumber(args[7]) or 1
+	)
+else
+	local pictures, yaw, zoom = tonumber(args[4]) or 16, tonumber(args[5]) or 120, tonumber(args[7]) or 1
+	local words, long, first = string.split(args[3], " "), 0, 0
+	for _, word in words do
+		long += tonumber(word) or 0
+	end
+	first = tonumber(string.match(args[3], "size:(%d)")) or 0
+	local p = pair(args[2], first)
+	for _ = 1, 40 do
+		step(p, 1 / 60)
+	end
+	local list, time, next, said = {}, 0, 0, {}
+	for _, word in words do
+		local key, value = string.match(word, "^(%w+):(%S+)$")
+		if key == "size" then
+			if tonumber(value) ~= p.beast.size then
+				p.beast:Size(tonumber(value) :: number)
+			end
+		elseif key == "go" then
+			p.go = tonumber(value)
+		elseif key == "turn" then
+			p.turn = tonumber(value)
+		elseif key == "jump" then
+			p.vy, p.air = math.sqrt(2 * 190 * (tonumber(value) :: number)), true
+		elseif key == "is" then
+			p.is = value
+		elseif key == "pop" then
+			p.ride:Pop(value)
+		elseif key == "at" then
+			-- a thing in the world, from where she is now: ahead, to her right, up
+			local n = string.split(value, ",")
+			p.thing = p.place
+				* V3.new(
+					(tonumber(n[2]) or 0) * p.k,
+					(tonumber(n[3]) or 0) * p.k,
+					-(tonumber(n[1]) or 6) * p.k
+				)
+		elseif key == "do" then
+			if value == "none" then
+				p.deed:Stop()
+			else
+				local name, count = string.match(value, "^(%w+),?(%d*)$")
+				assert(p.deed:Do(name, { at = p.thing, count = tonumber(count) or 1 }), value)
+			end
+		else
+			local ends = time + (tonumber(word) :: number)
+			while time < ends - 1e-6 do
+				step(p, 1 / 60)
+				time += 1 / 60
+				if time >= next - 1e-6 and #list < pictures then
+					next += long / pictures
+					local canvas = Canvas.new(270, 270)
+					camera(p, canvas, yaw, zoom, process.env.WHOLE ~= nil)
+					draw(p, canvas, process.env.ONLY == "hero")
+					table.insert(list, canvas:Done())
+					table.insert(said, string.format("%.2f %s", time, p.name))
+				end
+			end
+		end
+	end
+	print(table.concat(said, " | "))
+	sheet(list, 270, 270, math.min(8, pictures), args[6] or "bond_film")
+end
+print(string.format("%.1f s", os.clock() - began))

@@ -6,7 +6,9 @@
 	          Flight.Fever, Ranch.CameHome           she awakens in the fever, she comes home with her entrance
 	          what else happens on the ranch: Feels, the table CUES
 	Asks      HeroStudio:Look(userId?)
-	API       Hero:Of(userId?) -> walker?      the hero of a player who is here: .Hero:Face(...), :Pose("wave", 2)
+	API       Hero:Do(name, how?, userId?) -> boolean      the one door: "pull" "pour" "call" "power" "won" "feel" ... or any
+	                                           pose there is. README, "Hero:Do"
+	          Hero:Of(userId?) -> walker?      the hero of a player who is here: .Hero:Face(...), :Pose("wave", 2)
 	          Hero:Mine() -> hero?             mine, for a spec, a photo, a cheer
 	          Hero:All() -> { walker }
 	          Hero:Move(path, userId?) -> boolean      "pose/star", "dance/paws", "awakening/..", "hand/.." (she uses what she
@@ -19,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Bin = require(ReplicatedStorage.Packages.Bin)
+local Door = require(script.Door)
 local Feels = require(script.Feels)
 
 local System = { Name = "Hero" } :: any
@@ -27,6 +30,7 @@ local ctx: any
 local walkers: { [Player]: any } = {}
 local worn: { [Player]: any } = {}
 local folder: Folder?
+local door: any
 local met: { [Player]: number } = {} -- when she last waved to somebody
 local dancing = 0 -- until the pets around are asked again
 local waited = 0 -- how long my character has been there without a hero, in the first seconds of the game
@@ -51,6 +55,10 @@ function System:All(): { any }
 		table.insert(out, walker)
 	end
 	return out
+end
+
+function System:Do(name: string, how: any?, userId: number?): boolean
+	return door ~= nil and door:Do(name, how, userId)
 end
 
 function System:Move(path: string, userId: number?): boolean
@@ -193,6 +201,7 @@ end
 
 function System.Init(context: any)
 	ctx = context
+	door = Door.new(ctx, System)
 end
 
 -- The studio starts after this system, and may not be there at all.
@@ -233,6 +242,8 @@ local function begin()
 		end
 	end)
 	Feels.start(ctx, System)
+	Feels.looks(ctx, System)
+	door:Start()
 	-- Of others the studio says nothing by itself: their look comes with their plot.
 	ctx.Store:Watch("global.Ranch.plots", function()
 		for player, walker in walkers do

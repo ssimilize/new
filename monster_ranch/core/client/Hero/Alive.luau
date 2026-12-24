@@ -122,7 +122,9 @@ function Alive:_feel(dt: number): Any
 		end
 	end
 	local mover = hero._mover
-	state.look, state.held = hero._look_ or mover.face or "neutral", hero._look_ ~= nil
+	state.look, state.held =
+		hero._look_ or (hero._deed and hero._deed:Face(mover.face) or mover.face) or "neutral",
+		hero._look_ ~= nil
 	state.x, state.y = hero.gazeX, hero.gazeY
 	state.speed, state.fall, state.turn = self.speed, self.fall, self.turn
 	state.air = mover._row ~= nil and mover._row.ground == false

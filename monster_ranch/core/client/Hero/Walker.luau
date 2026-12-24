@@ -6,12 +6,20 @@
 		local walker = Hero.Walker({ character, look, own?, stage?, parent?, critters?, world?, waited? })
 		walker:Step(dt)            every frame
 		walker:Look(look)          other clothes
+		walker:Size(k)             1 = as she is made, 0.25 = beside a kitten; every frame if you like (Hero:Size)
+		walker:Carry({ place, pose? = "sit", size? } | nil)     somebody carries her (a monster's back): from now on she is
+		                           at `place` (where her feet, or sitting her seat, would be) instead of on her character,
+		                           in this pose and size; say it every frame, or change .place in the table. nil = she
+		                           walks again, in the size she has.
+		                           With ride = { critter, size, speed, full, turn, vy, air } she rides that monster with all
+		                           she has: place and pose are then her own business (Ride)
 		walker:Pose(name?, seconds?)     a gesture or a scene over what she does by herself (wave, victory, a dance: that one goes
 		                           on until she walks or somebody says Pose(nil)); it ends when she walks
 		walker.Hero                her, for Face, LookAt, Effect, Awaken
 		walker.Mind                her own ideas: where she looks, what she does with nothing to do, how she takes what happens
 		                           (Mind:Notice, Mind:React). world() says what it is like here, see Mind
 		Walker.Seconds(name) Walker.Dances(name)       how long a scene takes; is it a dance?
+		walker:Riding() -> boolean      on a monster (Ride): a pose is then only for her arms, back and head
 		walker.Doing               "stand" "walk" "run" "hop" "fall" "sit": what the body does
 		walker:Arrive()            her entrance, if she wears one: she comes home, or into the game
 		walker:Shows() -> boolean  :Dancing() -> name?  :Standing() -> boolean
@@ -31,7 +39,9 @@
 
 local Workspace = game:GetService("Workspace")
 
+local Fur = require(script.Parent.Fur)
 local Mind = require(script.Parent.Mind)
+local Ride = require(script.Parent.Ride)
 local Worn = require(script.Parent.Worn)
 local Poses = require(game:GetService("ReplicatedStorage").Packages.Wear).Poses
 
@@ -133,6 +143,52 @@ function Walker:Look(look: any)
 	self.Hero:Look(look)
 end
 
+function Walker:Size(k: number)
+	self.Hero:Size(k)
+end
+
+function Walker:Carry(how: any)
+	if how == nil and self._carried then
+		self._place, self._went = nil, nil -- she does not glide from there to her character
+		self:_dismounts()
+	end
+	self._carried = how
+end
+
+-- On a monster (Ride): where she is, and what she does there.
+function Walker:_rides(ride: any, k: number, dt: number): (CFrame?, string?)
+	local critter = ride.critter
+	local fur = Fur.of(critter.line, ride.size + 1)
+	if not fur or not critter.body then
+		return nil, nil
+	end
+	local hero = self.Hero
+	local now = self._ride
+	if not now then
+		now = Ride.new(hero._mover, { seed = math.floor(os.clock() * 1000) })
+		self._ride, hero.Bond = now, now
+	end
+	local frame, stud = Fur.frame(critter, fur)
+	now.plain = hero._mover.plain
+	ride.fur, ride.frame, ride.stud, ride.k = fur, frame, stud, k
+	local place, shift, name = now:Step(dt, ride)
+	hero.Shift = shift
+	hero:Wind(now.wind)
+	return place, name
+end
+
+function Walker:Riding(): boolean
+	return self._ride ~= nil
+end
+
+function Walker:_dismounts()
+	if self._ride then
+		self._ride = nil
+		self.Hero.Bond, self.Hero.Shift = nil, nil
+		self.Hero:Wind(nil)
+	end
+end
+
 function Walker:Pose(name: string?, seconds: number?)
 	self._gesture = name
 	self._ends = seconds or name and Poses.seconds(name) or 2
@@ -217,6 +273,27 @@ function Walker:_lean(place: CFrame, speed: Vector3, dt: number)
 	self._ran += (flat.Magnitude - self._ran) * (1 - exp(-dt * 11))
 end
 
+-- Where she stands on the feet of her character.
+function Walker:_afoot(root: any, human: any, dt: number): CFrame
+	local up = if human.RigType == Enum.HumanoidRigType.R6 then 3 else human.HipHeight + root.Size.Y / 2
+	local place = root.CFrame * CFrame.new(0, -up, 0)
+	-- She stands upright, whatever pushes the body.
+	local ahead = place.LookVector * V3(1, 0, 1)
+	if ahead.Magnitude > 0.05 and not human.Sit then
+		place = CFrame.lookAlong(place.Position, ahead.Unit)
+	end
+	local was = self._place
+	if was and (was.Position - place.Position).Magnitude < JUMP then
+		-- Others arrive in steps of the network, and she turns like somebody with a body.
+		place = was:Lerp(place, 1 - exp(-dt * (if self._own then 40 else 14)))
+		if self._own then
+			place = place.Rotation + (root.CFrame * CFrame.new(0, -up, 0)).Position
+		end
+	end
+	self._place = place
+	return place
+end
+
 function Walker:Step(dt: number)
 	local hero = self.Hero
 	local root, human = self._root, self._human
@@ -231,7 +308,13 @@ function Walker:Step(dt: number)
 	self._making += if made then 0 else dt
 	local camera = Workspace.CurrentCamera
 	local eye = if camera then camera.CFrame.Position else root.Position
-	local far = (eye - root.Position).Magnitude
+	local carried = self._carried
+	if carried and carried.size and carried.size ~= hero._k then
+		hero:Size(carried.size)
+	end
+	local k = hero._k
+	local here = if carried then carried.place.Position else root.Position
+	local far = (eye - here).Magnitude / math.sqrt(k) -- a small one is as good as further away
 	if far > FAR then
 		away = true
 	end
@@ -247,7 +330,10 @@ function Walker:Step(dt: number)
 			self:_hide(false)
 		end
 	end
-	local seen = if away then 0 elseif self._own then clamp((far - 2.2) / 2, 0, 1) else 1
+	local seen = if away
+		then 0
+		elseif self._own then clamp(((eye - here).Magnitude / k - 2.2) / 2, 0, 1)
+		else 1
 	if seen ~= self._seen then
 		self._seen = seen
 		hero:Show(seen)
@@ -268,39 +354,73 @@ function Walker:Step(dt: number)
 	self._wait = if self._own or far < 40 then 1 elseif far < 90 then 2 elseif far < 160 then 4 else 6
 	dt, self._late = self._late, 0
 
-	local up = if human.RigType == Enum.HumanoidRigType.R6 then 3 else human.HipHeight + root.Size.Y / 2
-	local place = root.CFrame * CFrame.new(0, -up, 0)
-	-- She stands upright, whatever pushes the body.
-	local ahead = place.LookVector * V3(1, 0, 1)
-	if ahead.Magnitude > 0.05 and not human.Sit then
-		place = CFrame.lookAlong(place.Position, ahead.Unit)
-	end
-	local was = self._place
-	if was and (was.Position - place.Position).Magnitude < JUMP then
-		-- Others arrive in steps of the network, and she turns like somebody with a body.
-		place = was:Lerp(place, 1 - exp(-dt * (if self._own then 40 else 14)))
-		if self._own then
-			place = place.Rotation + (root.CFrame * CFrame.new(0, -up, 0)).Position
+	local place, speed, name, share, rides
+	if carried then
+		if carried.ride then
+			place, rides = self:_rides(carried.ride, k, dt)
+		elseif self._ride then
+			self:_dismounts()
 		end
+		place = place or carried.place
+		local went = self._went
+		local way = if went and dt > 0 then place.Position - went else Vector3.zero
+		speed = if way.Magnitude < JUMP then way / math.max(dt, 1e-3) / math.sqrt(k) else Vector3.zero
+		self._went = place.Position
+		self._place = place
+		self._air, self._fell, self._ran = 0, 0, 0
+		name, share = rides or carried.pose or "sit", 1
+	else
+		place = self:_afoot(root, human, dt)
+		-- Whoever is a quarter as tall takes twice as many steps for the same way (as a mouse beside a horse).
+		speed = root.AssemblyLinearVelocity / math.sqrt(k)
+		name, share = does(self, human, speed, dt)
 	end
-	self._place = place
-
-	local speed = root.AssemblyLinearVelocity
-	local name, share = does(self, human, speed, dt)
 	self.Doing = name
-	self:_lean(place, speed, dt)
+	self:_lean(place, if rides then Vector3.zero else speed, dt)
+	if rides then
+		hero._mover.Lean = Vector2.zero -- her back says it (Ride)
+	end
+	if carried then
+		self._ran = 0 -- it is not she who runs
+	end
 	local mover = hero._mover
 	mover.plain = not self._own and far > PLAIN
 	local world = self._world and self._world()
 	mover.Clock = world and world.clock
 	local own = self.Mind:Step(dt, place, name, self._ran)
 	local gesture = self._gesture
-	if gesture then
+	self.Mind:Rides(if rides then carried.ride.critter else nil)
+	if rides then
+		-- On a monster her legs have something to do: a wave, a yawn, a laugh is laid over the ride.
+		if not gesture and not hero:Deeds() then
+			local answer = self.Mind:Answer()
+			if answer then
+				self:Pose(answer)
+				gesture = answer
+			end
+		end
+		if gesture and gesture ~= self._over then
+			hero:Do(gesture, { seconds = if self._ends < 1e6 then self._ends else nil })
+			self._over = gesture
+		end
+		if gesture then
+			self._ends -= dt
+			if self._ends <= 0 or hero:Deeds() ~= gesture then
+				self._gesture = nil
+			end
+		end
+		if not self._gesture and self._over then
+			if hero:Deeds() == self._over then
+				hero:Do(nil)
+			end
+			self._over = nil
+		end
+	elseif gesture then
 		self._ends -= dt
 		if
 			self._ends <= 0
 			or mover.Ended == gesture
-			or (name ~= "stand" and gesture ~= "land" and gesture ~= "skid")
+			or (not carried and name ~= "stand" and gesture ~= "land" and gesture ~= "skid")
 		then
 			self._gesture = nil
 		else
@@ -327,7 +447,7 @@ function Walker:Step(dt: number)
 			end
 		end
 	end
-	local ground = self._air == 0
+	local ground = self._air == 0 and not carried
 	hero.Floor = if ground then place.Y else nil
 	hero:Place(place)
 	hero:Step(dt)

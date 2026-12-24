@@ -21,6 +21,8 @@
 		kit:Spots(name) -> { spot }           places on her clothes and hair that a piece has named (Wear: w:Spot)
 		kit:Where(spot, more?) -> Vector3     where one is now; more = a step from there, in the axes of the piece
 		kit:Feel() -> speed, fall, lift       how fast she goes over the ground and down, studs a second; 0..1 awakening
+		An effect never hears of the hero's size (hero:Size): kit.hero is her as if she were of size 1, and what the kit moves,
+		sprays and lights is made smaller around her feet on its way out.
 		kit:Idle() -> boolean                 she just stands there: no dance, no pose, no scene. For what is sleepy or bored
 ]]
 
@@ -54,7 +56,36 @@ end
 
 local FADE = { { 0, 1 }, { 0.12, 0 }, { 0.65, 0.1 }, { 1, 1 } }
 
+-- The hero as an effect sees her: all of her, at size 1.
+local function plain(hero: Any): Any
+	if rawget(hero, "Whole") then
+		return hero
+	end
+	return setmetatable({ Whole = hero }, {
+		__index = function(_, key)
+			if key == "CFrames" then
+				return hero._joints
+			elseif key == "_k" then
+				return 1
+			end
+			return hero[key]
+		end,
+		__newindex = function(_, key, value)
+			hero[key] = value
+		end,
+	})
+end
+
+local function times(list: NumberSequence, k: number): NumberSequence
+	local keys = {}
+	for i, key in list.Keypoints do
+		keys[i] = NumberSequenceKeypoint.new(key.Time, key.Value * k, key.Envelope * k)
+	end
+	return NumberSequence.new(keys)
+end
+
 function Kit.new(hero: Any, colours: Any, budget: Any?): Any
+	hero = plain(hero)
 	local folder = Instance.new("Folder")
 	folder.Name = "Effect"
 	folder.Parent = hero.Model
@@ -73,6 +104,8 @@ function Kit.new(hero: Any, colours: Any, budget: Any?): Any
 		_frames = {},
 		_sprays = {},
 		_trails = {},
+		_sizes = {}, -- what was made here -> how large it is at size 1
+		_k = 1,
 	}, Kit)
 end
 
@@ -179,13 +212,42 @@ function Kit:Put(part: BasePart, cframe: CFrame, size: Vector3?)
 	local n = #self._parts + 1
 	self._parts[n], self._frames[n] = part, cframe
 	if size then
-		part.Size = size
+		self._sizes[part] = size
+		part.Size = size * self._k
+	end
+end
+
+-- Everything in the folder as large as she is now. What an effect made keeps in mind how large it was meant.
+function Kit:_scale()
+	local k = self.hero.Whole._k
+	if k == self._k and k == 1 then
+		return
+	end
+	self._k = k
+	local sizes = self._sizes
+	for _, one in self._folder:GetDescendants() do
+		if one:IsA("BasePart") then
+			sizes[one] = sizes[one] or one.Size
+			one.Size = sizes[one] * k
+		elseif one:IsA("Attachment") then
+			sizes[one] = sizes[one] or one.Position
+			one.Position = sizes[one] * k
+		elseif one:IsA("PointLight") then
+			sizes[one] = sizes[one] or one.Range
+			one.Range = sizes[one] * k
+		elseif one:IsA("ParticleEmitter") then
+			local was = sizes[one] or { size = one.Size, speed = one.Speed, pull = one.Acceleration }
+			sizes[one] = was
+			one.Size = times(was.size, k)
+			one.Speed = NumberRange.new(was.speed.Min * k, was.speed.Max * k)
+			one.Acceleration = was.pull * k
+		end
 	end
 end
 
 function Kit:Facing(place: Vector3): CFrame
 	local camera = Workspace.CurrentCamera
-	local eye = camera and camera.CFrame.Position or place + Vector3.zAxis
+	local eye = camera and self.hero:_unit(camera.CFrame.Position) or place + Vector3.zAxis
 	return if (eye - place).Magnitude > 0.01 then CFrame.lookAt(place, eye) else CFrame.new(place)
 end
 
@@ -317,6 +379,13 @@ end
 
 function Kit:_flush()
 	if #self._parts > 0 then
+		local hero, k = self.hero.Whole, self._k
+		if k ~= 1 then
+			local about = hero._about
+			for i, frame in self._frames do
+				self._frames[i] = frame.Rotation + about + (frame.Position - about) * k
+			end
+		end
 		Workspace:BulkMoveTo(self._parts, self._frames, Enum.BulkMoveMode.FireCFrameChanged)
 		table.clear(self._parts)
 		table.clear(self._frames)

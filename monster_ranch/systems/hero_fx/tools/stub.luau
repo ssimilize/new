@@ -45,6 +45,7 @@ local Thing: Any = {}
 local FIRST: { [string]: Any } = {
 	Part = { Size = V3.new(4, 1, 2), CFrame = CFrame.new(), Transparency = 0 },
 	MeshPart = { Size = V3.one, CFrame = CFrame.new(), Transparency = 0 },
+	Bone = { CFrame = CFrame.new(), Transform = CFrame.new() },
 	ParticleEmitter = { Enabled = true, Rate = 20, _alive = {}, _due = 0, ZOffset = 0, Drag = 0 },
 	Trail = { Enabled = true, _points = {} },
 }

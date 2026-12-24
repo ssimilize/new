@@ -16,6 +16,11 @@
 		Poses.seconds(name) -> number?      how long an act takes; nil for a pose, math.huge for one that goes round
 		Poses.Styles, Poses.Acts            ways to stand, go and fly; what there is of scenes and dances
 		Poses.Stances.LIST                  poses held for a picture
+		Poses.Rides                         on a monster in four sizes, and thrown up and down by a pop (Hero/Ride)
+		Poses.Jobs                          the twelve jobs, shown by hand
+		Poses.Holds                         a kitten in her arms, eight games, a sneeze
+		Poses.Calls                         behind her monster in a fight: four sizes, twelve powers, won and not
+		Poses.Deeds                         what her hands do meanwhile: pull light, pour it (Hero/Deed)
 		Poses.with(row, more) -> row        a row like another one; .mirror(row) -> row   left for right
 
 	What a body has that numbers have not. All of it comes by itself; a mover without a holder who tells it these moves as before:
@@ -1271,5 +1276,10 @@ end
 Poses.Styles = require(script.Parent.Styles)(Poses)
 Poses.Acts = require(script.Parent.Acts)(Poses)
 Poses.Stances = require(script.Parent.Stances)(Poses, Poses.Acts.P)
+Poses.Rides = require(script.Parent.Rides)(Poses)
+Poses.Calls = require(script.Parent.Calls)(Poses)
+Poses.Jobs = require(script.Parent.Jobs)(Poses)
+Poses.Deeds = require(script.Parent.Deeds)(Poses)
+Poses.Holds = require(script.Parent.Holds)(Poses)
 
 return Poses

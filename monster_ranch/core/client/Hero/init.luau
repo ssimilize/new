@@ -8,6 +8,9 @@
 		                            look: { colours, face, pieces = { "hair/spark", ... }, body, head }
 		                            now = true: made at once, in this frame; else it appears when it is made (hero:Ready())
 		hero:Place(cframe)          feet; she looks along -Z. Every frame, by whoever holds her
+		hero:Size(k)                1 = as she is made, 0.25 = beside a kitten. At once and cheap: no other mesh, every frame if
+		                            you like. She grows and shrinks around her feet, and with her what she wears, her shade and
+		                            her effects. hero:Tall() -> studs now. All CFrames she gives are where she is seen
 		hero:Pose(name, share?)     packages/Wear/Poses: stand walk run hop ready brace fly dive tuck fall carry open land cheer
 		                            float power gather wave star sit; in the flight also clasp flare reach hug fist arrow stuck
 		                            knock hide. It blends by itself and brings its own face. Also the name of a scene or a
@@ -26,6 +29,8 @@
 		hero.Holds                  is there something in her right hand? She uses it with Pose("use") and Feel("use")
 		hero.Friend                 is there a companion? hero:Beside() -> Vector3 is where it floats; Feel("love") makes it whirl
 		hero.Laid = true            who places her in the air lays her down himself: her poses there do not tilt her
+		hero:Do(name, how?)         her hands do something while the rest goes on: "pull3" "pour1" "wave" ... (Deed)
+		hero.Bond                   her Ride, while she sits on a monster (Walker)
 		hero.More = { [joint] = Vector3 }?   degrees over those of the pose: she leans into a turn, her legs come after
 		hero:Show(much)             1 = there, 0 = nothing of her to see; also after a change of clothes
 		hero:Awaken(id?) -> show    systems/hero: the second everybody waits for
@@ -54,10 +59,12 @@ local Glow = require(Packages.Craft.Glow)
 local Wear = require(Packages.Wear)
 local Alive = require(script.Alive)
 local Awaken = require(script.Awaken)
+local Deed = require(script.Deed)
 local Flyer = require(script.Flyer)
 local Kit = require(script.Kit)
 local Live = require(script.Live)
 local Make = require(script.Make)
+local Rope = require(script.Rope)
 local Shade = require(script.Shade)
 local Walker = require(script.Walker)
 local Worn = require(script.Worn)
@@ -93,7 +100,10 @@ function Hero.New(options: Any): Any
 		Height = Figure.HEIGHT,
 		Joints = Figure.JOINTS,
 		Index = Figure.INDEX,
-		CFrames = Figure.rest(),
+		CFrames = Figure.rest(), -- where her joints are seen
+		_joints = Figure.rest(), -- the same as if she were of size 1: everything here reckons with these
+		_k = 1,
+		_about = Vector3.zero, -- what stays where it is when she shrinks: her feet
 		Parts = {},
 		Stage = options.stage,
 		Own = options.own == true,
@@ -165,9 +175,13 @@ function Hero:_wear(template: Any, face: Any)
 			bones[n] = {
 				bone = part:FindFirstChild("b" .. id),
 				id = id,
+				rest = Vector3.zero, -- where it lies in the part at size 1
 				to = CFrame.new(-at),
 				back = CFrame.new(at),
 			}
+		end
+		for _, one in bones do
+			one.rest = if one.bone then one.bone.CFrame.Position else one.rest
 		end
 		self.Parts[i], self._groups[i], self._bones[i] = part, group, bones
 		self._cframes[i] = CFrame.identity
@@ -179,6 +193,9 @@ function Hero:_wear(template: Any, face: Any)
 			end
 		end
 		table.insert(self._glows, part:FindFirstChild("Glow"))
+	end
+	if self._k ~= 1 then
+		self:_resize()
 	end
 	self:_light()
 	if self._facePart and not face then
@@ -204,6 +221,41 @@ function Hero:_wear(template: Any, face: Any)
 	if before then
 		Make.leave(before)
 	end
+end
+
+-- Her parts and their bones as large as she is now.
+function Hero:_resize()
+	local k = self._k
+	for i, part in self.Parts do
+		part.Size = self._template.parts[i].Size * k
+		for _, one in self._bones[i] do
+			one.bone.CFrame = one.bone.CFrame.Rotation + one.rest * k
+		end
+	end
+end
+
+function Hero:Size(k: number)
+	k = clamp(k, 0.05, 8)
+	if k == self._k then
+		return
+	end
+	self._k = k
+	if self._template then
+		self:_resize()
+		self:_solve(0)
+	end
+	for one in self._effects do
+		one.kit:_scale()
+	end
+end
+
+function Hero:Tall(): number
+	return Figure.HEIGHT * self._k
+end
+
+-- A place of the world as somebody of size 1 on the same feet would see it.
+function Hero:_unit(place: Vector3): Vector3
+	return self._about + (place - self._about) / self._k
 end
 
 -- As bright as the place she is in.
@@ -258,6 +310,32 @@ end
 local GO = {}
 for _, way in Poses.Styles.OF.go do
 	GO[way.id] = way
+end
+
+-- Her arms, back and head do this while her legs go on; nil = nothing more of it. how as in Deed.
+function Hero:Do(name: string?, how: Any?): boolean
+	local deed = self._deed
+	if not name then
+		if deed then
+			deed:Stop()
+		end
+		return true
+	end
+	if not deed then
+		deed = Deed.new(Rope.new(self.Model))
+		self._deed = deed
+	end
+	return deed:Do(name, how)
+end
+
+-- Where a kitten in her arms has its feet (hero:Do("hold..", { critter })): put it there every frame. nil = she holds none.
+function Hero:Cradle(): CFrame?
+	return self._deed and self._deed.Cradle
+end
+
+-- What her hands do besides, or nil.
+function Hero:Deeds(): string?
+	return self._deed and self._deed.Now
 end
 
 function Hero:Pose(name: string, share: number?)
@@ -356,11 +434,11 @@ end
 
 -- Where her companion floats, over her left shoulder (Systems/Hero/Held: FRIEND).
 function Hero:Beside(): Vector3
-	return self:Feet() * Vector3.new(-2.12, 4.7, -0.28)
+	return self:Feet() * (Vector3.new(-2.12, 4.7, -0.28) * self._k)
 end
 
 function Hero:Head(): CFrame
-	return self.CFrames[NECK] * HEAD
+	return self.CFrames[NECK] * (if self._k == 1 then HEAD else CFrame.new(HEAD.Position * self._k))
 end
 
 -- ─── Every frame ─────────────────────────────────────────────────────────────────────
@@ -370,10 +448,14 @@ function Hero:_solve(dt: number)
 	if not sway then
 		return
 	end
-	local out, mood = self.CFrames, self._alive.mood
+	local out, mood = self._joints, self._alive.mood
+	local k, about = self._k, self._about
+	for i, frame in out do
+		self.CFrames[i] = if k == 1 then frame else frame.Rotation + about + (frame.Position - about) * k
+	end
 	sway:Step(dt, out, {
 		wings = self._mover.wings,
-		hands = self._mover.hands,
+		hands = if self._deed then self._deed:Hands(self._mover.hands) else self._mover.hands,
 		wind = self._wind,
 		lift = self.Lift,
 		event = mood.event,
@@ -386,10 +468,12 @@ function Hero:_solve(dt: number)
 	end
 	for i, group in self._groups do
 		local home = now[Figure.INDEX[group.home]]
-		self._cframes[i] = home * CFrame.new(group.centre)
+		local frame = home * CFrame.new(group.centre)
+		self._cframes[i] = if k == 1 then frame else frame.Rotation + about + (frame.Position - about) * k
 		local back = home:Inverse()
 		for _, one in self._bones[i] do
-			one.bone.Transform = one.to * back * (now[one.id] or warps[one.id]) * one.back
+			local bent = one.to * back * (now[one.id] or warps[one.id]) * one.back
+			one.bone.Transform = if k == 1 then bent else bent.Rotation + bent.Position * k
 		end
 	end
 	Workspace:BulkMoveTo(self.Parts, self._cframes, Enum.BulkMoveMode.FireCFrameChanged)
@@ -398,7 +482,8 @@ end
 -- Somebody else's angles (the flight's Flyer): as Doll:Solve.
 function Hero:Solve(root: CFrame, angles: { [string]: Vector3 })
 	self._own = false
-	Figure.solve(root, angles, self.CFrames)
+	self._about = (root * CFrame.new(0, -Figure.FOOT, 0)).Position
+	Figure.solve(root, angles, self._joints)
 	if self._stepped ~= self._time then
 		self:_solve(self._late or 0)
 		self._stepped, self._late = self._time, 0
@@ -409,8 +494,8 @@ end
 function Hero:_glance(dt: number, root: CFrame, angles: any)
 	local want, there = Vector2.zero, false
 	if self._at then
-		local out = Figure.solve(root, angles, self.CFrames)
-		local seen = out[Figure.INDEX.waist]:PointToObjectSpace(self._at)
+		local out = Figure.solve(root, angles, self._joints)
+		local seen = out[Figure.INDEX.waist]:PointToObjectSpace(self:_unit(self._at))
 			- (Figure.M.head - Vector3.new(0, 2.1, 0))
 		local flat = math.sqrt(seen.X * seen.X + seen.Z * seen.Z)
 		if seen.Z < 0.4 * flat then
@@ -467,14 +552,36 @@ function Hero:Step(dt: number)
 				angles[name] = (angles[name] or Vector3.zero) + more
 			end
 		end
+		self._about = self._place.Position
+		local bond, deed = self.Bond, self._deed
+		if deed and not deed.one then
+			deed = nil
+		end
+		if (bond or deed) and not self.More then
+			angles = table.clone(angles)
+		end
+		if bond then
+			bond.Free = deed and deed.Free
+			bond:More(angles)
+		end
+		if deed then
+			deed:Step(dt, self._place, self._k, bond)
+			deed:More(angles)
+		end
 		self:_glance(dt, root, angles)
-		Figure.solve(root, angles, self.CFrames)
+		Figure.solve(root, angles, self._joints)
+		if bond then
+			bond:Solve(self._joints, self._about, dt)
+		end
+		if deed then
+			deed:Solve(self._joints, self._about, dt)
+		end
 		self:_solve(dt)
 	else
 		self._late = (self._late or 0) + dt
 	end
 	if (self._seen or 1) > 0.5 then
-		self._shade:Step(dt, self:Feet(), self.Own, self.Floor)
+		self._shade:Step(dt, self:Feet(), self.Own, self.Floor, self._k)
 	else
 		self._shade:Hide()
 	end
@@ -519,6 +626,7 @@ function Hero:Effect(piece: Any, later: boolean?): Any
 	local function start()
 		local state = piece.start(kit) or {}
 		state.kit = kit
+		kit:_scale()
 		one.state = state
 		if not one.on or self._gone then
 			kit:Destroy()
