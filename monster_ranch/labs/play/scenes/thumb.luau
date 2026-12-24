@@ -17,6 +17,15 @@ function thumb.start(stage: any, x: number, z: number, yaw: number)
 	do
 		stage.call("system", { system = "Big", method = "Grant", args = { player, reason } })
 	end
+	-- The first minute is a film with a cat, a rider and a camera of its own: it would lie over the whole ride (bus 2 filmed that).
+	pcall(stage.call, "call", { userId = player.UserId, action = "Story.Seen", payload = { step = "mama" } })
+	local till = os.clock() + 20
+	while
+		stage.call("system", { system = "Mount", method = "Busy", args = { player } })[1]
+		and os.clock() < till
+	do
+		task.wait(0.2)
+	end
 	stage.call("system", { system = "Mount", method = "Put", args = { player, x, 30, z, "lab", yaw } })
 	workspace:SetAttribute("PlayRide", true)
 end

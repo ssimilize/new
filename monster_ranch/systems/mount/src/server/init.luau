@@ -46,8 +46,8 @@ local at: { [any]: any } = {}
 local frames: any = Frames.new() -- ground that moves
 local shrunk: { [any]: any } = {} -- [player] = { key, size = before, t }: what her lead was a moment ago
 
-local function rider(player: any): any
-	return ctx:Global().riders["u" .. player.UserId]
+local function rider(player: any): any -- nobody: asked for before he is here, or after he has left
+	return player and ctx:Global().riders["u" .. player.UserId]
 end
 
 function Mount:Lead(player: any): string?
