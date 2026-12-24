@@ -94,8 +94,8 @@ return {
 			local body = Form.mesh(Shape, form, {
 				x = form.middle[1],
 				z = form.middle[2],
-				rings = 16,
-				sides = 50,
+				rings = 14,
+				sides = 44,
 				colour = function(_, y)
 					return if y > 34
 						then Colour.mix(GRASS, FRESH, math.clamp((y - 50) / 70, 0, 0.6))
@@ -359,7 +359,7 @@ return {
 			for i, at in bow do
 				local drum = Shape.lathe(
 					{ { 0, 4.4, true }, { 7.4, 4.4, true }, { 8.4, 3 }, { 8.4, -3 }, { 0, -4.4 } },
-					{ sides = 11, colour = STORM }
+					{ sides = 8, colour = STORM }
 				)
 				drum:Split(function(_, y)
 					return y - 3.6
@@ -427,8 +427,8 @@ return {
 		hole:Split(function(x, _, z)
 			return soft(x, z, 17, 9) - 0.4 - math.max(0, math.sqrt(x * x + z * z) - 60)
 		end, 0x8A5230)
-		for i = 0, 6 do
-			local a = i * 0.9 + 0.3
+		for i = 0, 4 do
+			local a = i * 1.26 + 0.3
 			local c, s = math.cos(a), math.sin(a)
 			hole:Add(Shape.tube({
 				{ c * 80, 3, s * 80 },
@@ -437,7 +437,7 @@ return {
 				{ c * 46, 0, s * 46 },
 			}, function(t)
 				return 2.6 - t * 2
-			end, { sides = 5, smooth = 2, colour = 0xD9A066 }))
+			end, { sides = 4, smooth = 1, colour = 0xD9A066 }))
 		end
 		return toon(make, hole, 90, 0.6)
 	end,

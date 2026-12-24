@@ -35,7 +35,7 @@ return function(t)
 			w.players[n] = { p = p, b = list[n], since = 0 }
 		end
 		local c = t.ClientHarness.new(h, w.players[1].p, {
-			clients = { "big", "land", "friends", "mount", "hud", "world_toon", "hills" },
+			clients = { "big", "land", "friends", "mount", "hud", "world_" .. row.land, "hills" },
 			ground = false,
 		})
 		w.c = c

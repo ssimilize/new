@@ -8,6 +8,7 @@
 		    tap   scratches since the last step                       pull   seconds held since the last step (already capped)
 		    facts, in order: { what = "mood" | "scratched" | "bump" | "ridden" | "found" | "pop" | "given" | "over", ... }
 		Event.at(event.leg, now) -> x, z                     where it is; the client asks the same
+		Event.shakes(row, see, now) -> 0..1          how hard it shakes itself just now (Plush Hills)
 		Event.count(people) -> spots itching at once          Event.share(event, user) -> 0..1
 
 	event.see is all a client is told (state global.Hills.awake):
@@ -33,6 +34,20 @@ local min, max, clamp, sqrt, floor = math.min, math.max, math.clamp, math.sqrt, 
 
 local function dist(ax: number, az: number, bx: number, bz: number): number
 	return sqrt((ax - bx) ^ 2 + (az - bz) ^ 2)
+end
+
+-- The Hills of Plush Hills shake themselves, five seconds, three times in every phase: how hard just now, 0..1.
+function Event.shakes(row: Any, see: Any, now: number): number
+	if not row.shakes or (see.mood ~= "itch" and see.mood ~= "run" and see.mood ~= "hide") then
+		return 0
+	end
+	local since = now - see.at - 11
+	local n = floor(since / 21)
+	if n < 0 or n > 2 then
+		return 0
+	end
+	local t = since - n * 21
+	return if t < 5 then min(1, t / 0.6) * min(1, (5 - t) / 0.6) else 0
 end
 
 -- From the frame of a Hill (front +z) into the world.

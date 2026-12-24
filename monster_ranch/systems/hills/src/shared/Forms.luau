@@ -6,8 +6,32 @@
 	  rings              rows of one thing round it: { recipe, height, from, to (degrees, 90 = front), how many, scale }
 	  load                and is still there when it stands: { recipe, x, y, z from the anchor, scale, anchor of the puppet ("back"), turn,
 	                      leaning forward, leaning aside }; -z is where the pet looks
+	  arms                { points = { { x, middle, z, radius } }, ridge }: only for feet and for the recipe, the body mesh has none
+	  parts               what lies over it and is no place to stand: { recipe, x, y, z, turn about x, y, z }
+	  lights              { y, z } of the eight lights of an itch that wants eight Big (34, 128)
 	  glow                true: it has a recipe _glow and _glow_awake for what lights up when it opens an eye
 ]]
+
+-- An arm of Blot: out of the hill at `angle` (degrees, 90 = front), a tip that swings aside. Each point { x, middle, z, radius }.
+local function arm(angle: number, swing: number, last: { { number } }?): any
+	local points = {}
+	local function at(far: number, turn: number, y: number, r: number)
+		local a = math.rad(angle + turn)
+		table.insert(points, { math.cos(a) * far, y, math.sin(a) * far, r })
+	end
+	at(34, 0, 20, 20)
+	at(62, 0, 10, 18)
+	at(88, swing * 0.12, 6, 14)
+	for _, p in last or { { 108, swing * 0.4, 4, 11 }, { 120, swing, 5, 7.5 }, { 114, swing * 1.6, 9, 4 } } do
+		at(p[1], if last then p[2] else p[2], p[3], p[4])
+	end
+	local top = {}
+	for i, p in points do
+		top[i] = { p[1], p[2] + p[4], p[3] }
+	end
+	return { points = points, ridge = { wide = 15, points = top } }
+end
+
 return {
 	-- A cat like a loaf: hips high, head on the paws, the tail around it as a ramp up to the back.
 	bolster = {
@@ -142,6 +166,177 @@ return {
 			{ "toon/cottage", -4, -30, 180, 0.7, 6 },
 			{ "toon/lolly", 56, -62, 0, 1.3 },
 			{ "toon/lolly", -62, -58, 90, 1.4 },
+		},
+	},
+	-- All hat: it stands in the meadow like a dark hill, and round it lie eight arms.
+	blot = {
+		domes = {
+			{ 0, -4, 66, 62, 40 },
+			{ -30, -34, 34, 30, 34 },
+			{ 32, -30, 36, 32, 32 },
+		},
+		feet = {
+			{ 0, 6, 50, 46, 118 },
+		},
+		arms = {
+			arm(70, -26),
+			-- The tip of this one bends over the way down to him.
+			arm(104, 0, {
+				{ 112, -5, 6, 11 },
+				{ 123, -5, 18, 7 },
+				{ 127, 2, 27, 5.4 },
+				{ 128, 10, 23, 4.4 },
+				{ 128, 15, 11, 3 },
+			}),
+			arm(150, 26),
+			arm(196, -24),
+			arm(238, 24),
+			arm(-68, -24),
+			arm(-22, 26),
+			arm(28, 24),
+		},
+		reach = 78,
+		middle = { 0, -4 },
+		head = { 0, 20, 6, -3, 0, 0 },
+		ears = { { 0, 136, -4, 0, -20, 0 } },
+		paws = { { -30, 26, 52, 0, 26, -18 }, { 30, 26, 52, 0, -26, 18 } },
+		load = {
+			{ "toon/sod_collar", 0, 0, 0, 1, "neck" },
+			{ "toon/lolly", -26, 0, 4, 1.3, "back", 0, 0, 20 },
+			{ "toon/lolly", 28, 0, 8, 1.1, "back", 0, 0, -22 },
+			{ "toon/sunflower", 6, 0, 14, 1.3, "back", 180, 14, 0 },
+		},
+		glow = true,
+		groves = {
+			{ "toon/blot_drawing", 88, 92, 24, 3.4, 0 }, -- he draws somebody else where he is
+			{ "toon/lolly", -44, -34, 20, 1.7 },
+			{ "toon/lolly", 46, -30, 110, 1.9 },
+			{ "toon/lolly", 24, -52, 200, 1.5 },
+			{ "toon/lolly", -22, -56, 300, 1.8 },
+			{ "toon/grove", -2, -52, 40, 0.5, 2 },
+			{ "toon/sunflower", 56, -4, 0, 1.3 },
+			{ "toon/sunflower", -56, -6, 40, 1.4 },
+			{ "toon/flowers", -52, 14, 0, 1.2, 1 },
+			{ "toon/flowers", 52, 18, 60, 1.2, 1 },
+		},
+	},
+	-- A cloud that lies on its belly, the head before it, the rainbow from her crown to her tail.
+	mizzle = {
+		domes = {
+			{ 0, -18, 72, 74, 76 },
+			{ -40, 8, 40, 40, 54 },
+			{ 40, 8, 40, 40, 54 },
+			{ 0, -62, 48, 40, 60 },
+		},
+		feet = { { 0, 60, 48, 44, 78 } },
+		reach = 112,
+		middle = { 0, -14 },
+		head = { 0, 8, 60, 0, 0, 0 },
+		ears = { { -25, 62, 56, 0, 0, 8 }, { 25, 62, 56, 0, 180, -8 } },
+		paws = { { -25, 0, 98, 0, -14, 0 }, { 25, 0, 98, 0, 14, 0 } },
+		parts = { { "plush/mizzle_rainbow", 0, 0, 0, 0, 0, 0 } },
+		load = {
+			{ "plush/quilt_rug", 0, -6, 0, 0.9 },
+			{ "plush/sheep", -26, 6, 4, 0.9, "back", 40, 0, 14 },
+			{ "plush/sheep", 24, 6, 18, 0.8, "back", -70, 0, -16 },
+			{ "plush/tree", -34, 0, 24, 1.1, "back", 0, 0, 24 },
+			{ "plush/tree", 38, 0, 2, 1.2, "back", 0, 0, -22 },
+			{ "plush/flowers", 4, 4, 30, 1.6, "back", 0, 12, 0 },
+		},
+		groves = {
+			{ "plush/sheep", -34, -8, 60, 1, 4 },
+			{ "plush/sheep", 32, -22, -40, 0.9, 4 },
+			{ "plush/sheep", -16, -64, 130, 0.8, 4 },
+			{ "plush/tree", -56, -26, 0, 1.1, 5 },
+			{ "plush/tree", 54, -36, 60, 1.2, 5 },
+			{ "plush/tree", 26, -72, 120, 1, 5 },
+			{ "plush/flowers", -28, 14, 0, 1.3, 2 },
+			{ "plush/flowers", 34, 10, 80, 1.3, 2 },
+			{ "plush/flowers", 48, -8, 160, 1.2, 2 },
+			{ "plush/flowers", -44, -46, 220, 1.3, 2 },
+		},
+	},
+	-- A hare like a loaf under a coat of leaves, the ears laid out to both sides like two roads.
+	dowager = {
+		domes = {
+			{ 0, 14, 56, 50, 68 }, -- shoulders
+			{ 0, -24, 68, 58, 90 },
+			{ 0, -58, 66, 46, 92 }, -- hips
+			{ -48, -46, 38, 44, 56 },
+			{ 48, -46, 38, 44, 56 },
+			{ 0, 48, 42, 32, 42 },
+			{ 0, -106, 20, 20, 26 }, -- the tail
+		},
+		feet = {
+			{ 0, 70, 50, 46, 72 },
+			{ -34, 100, 17, 26, 20 },
+			{ 34, 100, 17, 26, 20 },
+			{ -76, 74, 34, 28, 20 },
+			{ 76, 74, 34, 28, 20 },
+		},
+		reach = 132,
+		middle = { 0, -16 },
+		head = { 0, 0, 68, 0, 0, 0 },
+		ears = { { -18, 60, 64, 0, -66, 0 }, { 18, 60, 64, 0, 66, 0 } },
+		paws = { { -34, 0, 100, 0, -8, 0 }, { 34, 0, 100, 0, 8, 0 } },
+		load = {
+			{ "plush/quilt_rug", 0, -4, 0, 0.95 },
+			{ "plush/tree", -36, 0, 0, 1.2, "back", 0, 0, 22 },
+			{ "plush/tree", 34, 0, 16, 1.1, "back", 0, 0, -24 },
+			{ "plush/sheep", 6, 6, 22, 0.9, "back", 160, 0, 8 },
+			{ "plush/flowers", 16, 4, 2, 1.5, "back", 0, 0, -10 },
+			{ "plush/flowers", -14, 4, 34, 1.4, "back", 60, 10, 6 },
+		},
+		rings = {
+			{ "plush/dowager_leaf", 22, 158, 382, 11, 1.1 },
+			{ "plush/dowager_leaf", 42, 144, 396, 11, 1.05 },
+			{ "plush/dowager_leaf", 60, 150, 390, 9, 1 },
+			{ "plush/dowager_leaf", 76, 172, 368, 6, 1 },
+		},
+		groves = {
+			{ "plush/dowager_moon", 0, -52, 0, 1.1, 1 },
+			{ "plush/tree", -34, -10, 0, 0.9, 3 },
+			{ "plush/tree", 36, -84, 90, 1, 4 },
+			{ "plush/flowers", 26, -14, 30, 1.2, 2 },
+			{ "plush/flowers", -40, -78, 90, 1.2, 2 },
+			{ "plush/sheep", 14, 6, 70, 0.7, 2 },
+		},
+	},
+	-- He sleeps on his feet: a mountain in a robe, the head sunk upon the scarf.
+	floe = {
+		domes = {
+			{ 0, -6, 62, 54, 112 },
+			{ 0, -14, 80, 68, 46 },
+			{ 0, -30, 84, 62, 26 },
+		},
+		feet = {
+			{ 0, 6, 50, 48, 154 },
+			{ 0, 34, 38, 32, 80 },
+			{ -26, 74, 22, 24, 13 },
+			{ 26, 74, 22, 24, 13 },
+		},
+		reach = 100,
+		middle = { 0, -12 },
+		head = { 0, 98, 10, 9, 0, 0 },
+		ears = { { 0, 159, 0, 0, 0, 0 } },
+		paws = { { -26, 0, 70, 0, -12, 0 }, { 26, 0, 70, 0, 12, 0 } },
+		lights = { 96, -62 },
+		load = {
+			{ "plush/quilt_rug", 0, -4, 0, 0.8 },
+			{ "plush/tree", -28, 0, 6, 1.1, "back", 0, 0, 20 },
+			{ "plush/tree", 30, 0, 12, 1.2, "back", 0, 0, -22 },
+			{ "plush/sheep", 0, 6, 16, 0.9, "back", 200, 0, 6 },
+			{ "plush/flowers", -8, 4, 32, 1.4, "back", 0, 12, 0 },
+		},
+		groves = {
+			{ "plush/floe_egg", 0, 94, 0, 1.1, 0 },
+			{ "plush/tree", -56, -44, 0, 1.1, 5 },
+			{ "plush/tree", 58, -36, 90, 1.2, 5 },
+			{ "plush/tree", 6, -78, 30, 1, 4 },
+			{ "plush/sheep", -66, -14, 100, 0.8, 4 },
+			{ "plush/sheep", 32, -66, -20, 0.8, 4 },
+			{ "plush/flowers", 66, -10, 0, 1.3, 2 },
+			{ "plush/flowers", -36, -70, 70, 1.3, 2 },
 		},
 	},
 }

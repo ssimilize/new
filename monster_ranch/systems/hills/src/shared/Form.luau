@@ -7,7 +7,7 @@
 	ridges with a flat top (a tail, a path) that go from place to place.
 
 		Form.top(form, x, z) -> studs            0 beside it
-		Form.feet(form, x, z) -> studs           the same with head and paws: where one stands
+		Form.feet(form, x, z) -> studs           the same with head, paws and arms: where one stands
 		Form.edge(form, angle, x, z) -> studs    how far from x, z it reaches in this direction
 		Form.mesh(Shape, form, { x, z, rings, sides, colour(x, y, z) }) -> shape
 		Form.place(row) -> CFrame                where its frame lies in the world (y = 0)
@@ -62,7 +62,11 @@ function Form.top(form: Any, x: number, z: number): number
 end
 
 function Form.feet(form: Any, x: number, z: number): number
-	return math.max(Form.top(form, x, z), domes(form.feet or {}, x, z) ^ (1 / MELT))
+	local y = math.max(Form.top(form, x, z), domes(form.feet or {}, x, z) ^ (1 / MELT))
+	for _, arm in form.arms or {} do
+		y = math.max(y, ridge(arm.ridge.points, arm.ridge.wide, x, z))
+	end
+	return y
 end
 
 function Form.edge(form: Any, angle: number, x: number, z: number): number

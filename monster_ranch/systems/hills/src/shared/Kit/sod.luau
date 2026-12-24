@@ -30,7 +30,7 @@ local function hang(
 		return -long * 0.27 - py
 	end, EARTH)
 	into:Add(tongue:Turn(0, 90 - math.deg(a), 0), x, y - long * 0.3, z)
-	if i % 3 == 0 then
+	if i % 4 == 0 then
 		local c, s = math.cos(a), math.sin(a)
 		into:Add(Shape.tube({
 			{ x, y - long * 0.6, z },
@@ -71,16 +71,16 @@ return {
 		local Shape = make.Shape
 		local collar = Shape.new()
 		local points = {}
-		for i = 0, 17 do
-			local a = i / 18 * 2 * math.pi
+		for i = 0, 13 do
+			local a = i / 14 * 2 * math.pi
 			-- low on the chest, high on the nape
 			points[i + 1] = { math.cos(a) * 38, -9 + 9 * math.sin(a), 8 + math.sin(a) * 27 }
 		end
 		collar:Add(Shape.tube(points, function(t)
 			return 6.5 + 1.2 * math.sin(t * 40)
 		end, { closed = true, sides = 6, smooth = 1, colour = GRASS }))
-		for i = 0, 13 do
-			local a = i / 14 * 2 * math.pi
+		for i = 0, 11 do
+			local a = i / 12 * 2 * math.pi
 			local x, y, z = math.cos(a) * 41, -9 + 9 * math.sin(a), 8 + math.sin(a) * 30
 			hang(Shape, collar, x, y - 2, z, a, 15 + (i % 3) * 4, i)
 			if i % 2 == 1 then
@@ -109,8 +109,8 @@ return {
 		rug:Split(function(_, y)
 			return -20 - y
 		end, EARTH)
-		for i = 0, 19 do
-			local a = i / 20 * 2 * math.pi
+		for i = 0, 13 do
+			local a = i / 14 * 2 * math.pi
 			hang(Shape, rug, math.cos(a) * 47, -14, 8 + math.sin(a) * 42, a, 26 + (i * 7 % 5) * 4, i)
 		end
 		return toon(make, rug, 90, 0.7)

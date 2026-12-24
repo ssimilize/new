@@ -254,13 +254,15 @@ function Actor:_lying(now: number, see: any)
 		end
 	else
 		-- It cannot reach the place: it squirms, and looks for somebody who can.
+		local shakes = Event.shakes(self.row, see, now)
 		local squirm = max(0, sin(now * 0.9)) ^ 2
 		local open = see.spots
+		self:_shakes(shakes, now)
 		bed:Pose({
 			now = now,
-			face = if now % 5 < 0.18 then "peek" else "awake",
-			up = Lie.breath(now) + squirm * sin(now * 13) * 0.9,
-			roll = squirm * sin(now * 8) * 1.4,
+			face = if shakes > 0 then "asleep" elseif now % 5 < 0.18 then "peek" else "awake",
+			up = Lie.breath(now) + squirm * sin(now * 13) * 0.9 + shakes * (3 + 2 * sin(now * 21)),
+			roll = squirm * sin(now * 8) * 1.4 + shakes * 6.5 * sin(now * 19),
 			nod = 3 * sin(now * 1.3),
 			ear = {
 				if open[1] and open[1] < 100 then 16 * sin(now * 17) * max(0, sin(now * 1.7)) else 0,
@@ -269,6 +271,66 @@ function Actor:_lying(now: number, see: any)
 		})
 	end
 	self.tufts:Step(if laugh then {} else see.spots, now)
+end
+
+-- Whoever is of plush holds on, and holds two others: the ones who are close to her.
+function Actor:_held(mine: Vector3): boolean
+	local Mount = self.ctx:Get("Mount")
+	local dip = self.ctx.Store:Get("session.Mount.dip")
+	if dip and dip.stuff == "plush" then
+		return true
+	end
+	for id, row in self.ctx.Store:Get("global.Mount.riders") or {} do
+		if row.stuff == "plush" and not row.foot then
+			local user = tonumber(string.sub(id, 2))
+			local body = user and Mount:Body(user)
+			if user == self.ctx.Player.UserId then
+				return true
+			elseif body and body.place and (body.place.Position - mine).Magnitude < 12 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Like a wet dog: what is in its wool flies off, and whoever is not of plush.
+function Actor:_shakes(hard: number, now: number)
+	if hard <= 0 then
+		self.shook = nil
+		return
+	end
+	local Stage = self.ctx.Stage
+	local size = STUDS[self.size]
+	if not self.shook then
+		self.shook = now
+		Stage.Sound:Play("rustle", { at = self.at, body = self.size, pitch = 0.5 })
+		Stage.Camera:Shake(0.1 + self.size * 0.1, self.at)
+	end
+	if now > (self.fluff or 0) then
+		self.fluff = now + 0.3
+		local a = now * 7
+		Stage.Fx:Burst(
+			"feathers",
+			self.at + V(math.cos(a) * size * 0.3, size * 0.5, sin(a) * size * 0.3),
+			{ size = 1 + self.size * 1.6, ground = self.at.Y }
+		)
+	end
+	local Mount = self.ctx:Get("Mount")
+	local mine = Mount and Mount:Place()
+	-- One second to see it coming.
+	if mine and now - self.shook > 1 and now > (self.flew or 0) then
+		local out = (mine.Position - self.at) * V(1, 0, 1)
+		local on = if self.size == 3
+			then mine.Position.Y - self.at.Y > 10 and out.Magnitude < 130
+			else out.Magnitude < size * 0.7 and Mount:Size() < self.size
+		if on and not self:_held(mine.Position) then
+			self.flew = now + 6
+			out = if out.Magnitude > 1 then out.Unit else Vector3.xAxis
+			Mount:Fling(54 + self.size * 6, out.X * 46, out.Z * 46)
+			Stage.Buzz("heavy")
+		end
+	end
 end
 
 -- ─── On its feet: house, horse, kitten ───────────────────────────────────────────────
@@ -302,6 +364,11 @@ function Actor:_walk(dt: number, now: number, see: any)
 			self.ctx.Stage.Sound:Play("hill.laugh", { body = see.size, at = self.at, stuff = self.stuff })
 			pet:Do("tumble", { seconds = 1.4 })
 		end
+	end
+	local shakes = Event.shakes(self.row, see, now)
+	self:_shakes(shakes, now)
+	if shakes > 0 and pet:Doing() == nil then
+		pet:Do("shake", { seconds = 1.6 })
 	end
 	pet:Place(place)
 	pet:Drive(speed)

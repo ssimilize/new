@@ -108,7 +108,7 @@ function Skin.eyes(make: Any, skull: Any, o: Any): Any
 	return { make.Craft.piece(out, "SmoothPlastic") }
 end
 
--- { nose = { y, wide, tall, colour }, mouth = { y, wide, drop }, blush = { x, y, size, colour } }, all in studs.
+-- { nose = { y, wide, tall, colour }, mouth = { y, wide, drop, smile }, blush = { x, y, size, colour } }, all in studs.
 function Skin.marks(Shape: Any, skull: Any, o: Any): Any
 	local out = Shape.new()
 	local function on(x: number, y: number, up: number): { number }
@@ -125,11 +125,13 @@ function Skin.marks(Shape: Any, skull: Any, o: Any): Any
 		)
 	end
 	if mouth then
-		-- A cat's: two bows that hang from one point under the nose, the corners up.
+		-- A cat's: two bows that hang from one point under the nose, the corners up. smile = one bow.
 		local points = {}
 		for i = -8, 8 do
 			local u = i / 8
-			local down = mouth.drop * math.abs(math.sin(u * math.pi)) * (1 + 0.25 * math.abs(u))
+			local down = if mouth.smile
+				then mouth.drop * (1 - u * u)
+				else mouth.drop * math.abs(math.sin(u * math.pi)) * (1 + 0.25 * math.abs(u))
 			table.insert(points, on(u * mouth.wide / 2, mouth.y - down + mouth.drop * 0.35 * u * u, 0.25))
 		end
 		local thick = mouth.thick or mouth.wide * 0.028

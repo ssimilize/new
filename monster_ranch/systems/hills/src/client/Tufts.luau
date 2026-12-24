@@ -24,6 +24,7 @@ end
 function Tufts:_open(i: number): any
 	local row, form = self.bed.row, self.bed.form
 	local spot = row.spots[i]
+	local lights = form.lights or { 34, 128 }
 	local list = {}
 	for n = 1, MANY[spot.size] do
 		if spot.kind == "light" then
@@ -36,10 +37,10 @@ function Tufts:_open(i: number): any
 				true, false, false, false, false
 			ball.Parent = workspace
 			local a = math.rad(200 - (n - 1) / 7 * 220)
-			table.insert(
-				list,
-				{ thing = ball, at = Vector3.new(math.cos(a) * 21, 34 + math.sin(a) * 19, 128) }
-			)
+			table.insert(list, {
+				thing = ball,
+				at = Vector3.new(math.cos(a) * 21, lights[1] + math.sin(a) * 19, lights[2]),
+			})
 		else
 			-- Like seeds in a sunflower: even, and never the same distance twice.
 			local a, far = n * 2.4, spot.r * 0.82 * math.sqrt((n - 0.4) / MANY[spot.size])

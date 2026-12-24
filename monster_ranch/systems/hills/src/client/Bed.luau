@@ -86,8 +86,15 @@ function Bed:Names(): { string }
 			table.insert(names, one[1])
 		end
 	end
-	if self.row.ways and self.row.ways.kitten == "tulip" then
-		table.insert(names, name .. "_tulip")
+	for _, one in self.form.parts or {} do
+		table.insert(names, one[1])
+	end
+	local cover = self.row.ways and self.row.ways.cover
+	if cover and not table.find(names, cover) then
+		table.insert(names, cover)
+	end
+	if self.row.ways and self.row.ways.house == "ink" and not table.find(names, name .. "_drawing") then
+		table.insert(names, name .. "_drawing")
 	end
 	if self.form.mill then
 		table.insert(names, self.row.land .. "/mill")
@@ -143,6 +150,9 @@ function Bed:Show(on: boolean)
 	end
 	for i, paw in form.paws do
 		self:_put(name .. "_paw", place(paw), "paw" .. i)
+	end
+	for _, one in form.parts or {} do
+		self:_put(one[1], place({ one[2], one[3], one[4], one[5], one[6], one[7] }), "body")
 	end
 	for _, g in form.groves do
 		self:_put(g[1], grown(g[2], g[3], g[4], g[6] or 1.5), "back", g[5])

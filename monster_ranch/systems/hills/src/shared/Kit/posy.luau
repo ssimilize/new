@@ -38,8 +38,8 @@ return {
 			local body = Form.mesh(Shape, form, {
 				x = form.middle[1],
 				z = form.middle[2],
-				rings = 13,
-				sides = 40,
+				rings = 12,
+				sides = 36,
 				colour = function(_, y, z)
 					local green = Shape.Colour.mix(GRASS, FRESH, math.clamp((y - 40) / 80, 0, 0.6))
 					-- Her belly is warm from below, as if the meadow shone back: one sees it from afar.
