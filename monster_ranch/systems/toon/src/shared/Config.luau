@@ -1,0 +1,97 @@
+--!strict
+--[[
+	Toon, numbers: where the toys stand (studs of the world; the land's middle is 0, 0) and what they do with each size.
+	[1] = kitten .. [4] = hill, as in content/Big. The things themselves are rows of land (Rows/toon).
+]]
+
+local Config = {}
+
+Config.NEAR = 760 -- from the middle of the land: here one is in it
+
+-- Four prints in a row, Mama's four pops made them. Each wants its own body; one hums on for a while after one has left it.
+Config.DENTS = {
+	{ x = 133, z = 359, r = 1.1, scale = 0.34, note = 12 },
+	{ x = 143, z = 367, r = 2.8, scale = 1.1, note = 7 },
+	{ x = 158, z = 380, r = 7, scale = 2.8, note = 4 },
+	{ x = 180, z = 398, r = 17, scale = 6.6, note = 0 },
+}
+Config.HUMS = 20 -- seconds
+Config.RESTS = 8 -- after a chord nothing hums for so long
+Config.CHORD = 40 -- stars, once a day
+Config.THROWN = { 46, 52, 58, 40 } -- how fast the chord throws up each size
+
+Config.CANNON = {
+	x = -552,
+	z = 552,
+	turn = math.rad(135), -- where it looks: 0 = south, 90 = east
+	up = 23, -- the muzzle over the ground
+	out = 15,
+	sway = math.rad(24), -- it looks about while it waits, to both sides
+	round = 16, -- beats
+	reach = 34,
+	fuse = 4, -- beats, if nobody presses
+	-- how far, how high over the higher end, how long. A hill does not fit: the cannon hops and that is all
+	shots = {
+		{ far = 304, high = 96, seconds = 4 },
+		{ far = 190, high = 62, seconds = 2.9 },
+		{ far = 86, high = 40, seconds = 2 },
+	},
+	lend = 125, -- studs a second her client may be as fast
+}
+
+Config.POST = {
+	x = -552,
+	z = -552,
+	reach = 24, -- from a basket
+	baskets = { { -26, -8 }, { 8, -27 }, { 27, 9 }, { -9, 26 } },
+	scale = 1.3,
+	floor = 25.4, -- of the basket, under the middle of the balloon, at scale 1
+	regrows = 10, -- seconds until the next one hangs there
+	seconds = 95,
+	wind = 26, -- studs a second
+	thumb = 15, -- what one can steer against it
+	most = 1, -- the largest body that gets in
+	lend = 46,
+	-- over the ground, by size: small is light. A house sinks, and after `holds` seconds the balloon has had enough; a hill, at once
+	high = { 150, 92, 22, 0 },
+	holds = 5,
+	-- round the land, over what one likes to see from above
+	way = {
+		{ -430, -420 },
+		{ -330, -300 },
+		{ -250, -120 },
+		{ -110, 10 },
+		{ 20, 40 },
+		{ 160, 130 },
+		{ 300, 70 },
+		{ 390, -150 },
+		{ 320, -330 },
+		{ 115, -350 },
+		{ -150, -430 },
+		{ -430, -520 },
+	},
+}
+
+Config.GONG = {
+	x = 552,
+	z = -552,
+	reach = 34,
+	rests = 2, -- seconds
+	-- whoever is smaller than the one who hit it hops, so far away and so high
+	wide = { 26, 70, 170, 360 },
+	throws = 34,
+	warns = 60, -- seconds before a Hill wakes it trembles and leans to where it lies
+}
+
+-- The five wet stones between the toes of the lake (rows wetstone_n): notes from west to east. Three of them are Bolster's chord.
+Config.STONES = {
+	{ x = -114, z = 72, note = 0 },
+	{ x = -60, z = 114, note = 4 },
+	{ x = 0, z = 128, note = 7 },
+	{ x = 60, z = 122, note = 9 },
+	{ x = 114, z = 72, note = 12 },
+}
+Config.STONE = 6 -- studs from the middle of a stone: on it
+Config.SONG = { 1, 3, 5 }
+
+return Config

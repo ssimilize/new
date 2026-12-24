@@ -1,0 +1,18 @@
+{
+	"id": "toon",
+	"name": "Toon",
+	"purpose": "Toon Meadows: every toy asks for the right body in the right moment. Four dents, the hat cannon, the balloon post, the gong stone, the wet stones",
+	"lane": "land",
+	"milestone": "M2",
+	"moscow": "must",
+	"depends_on": ["bag", "big", "land", "mount"],
+	"api": [],
+	"events": ["Topics Dents, Shot, Floated", "Cues Chord"],
+	"extension_points": ["a toy is a module in shared (rules, numbers) and one in client (what one sees and feels)"],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 1,
+		"instances": 60,
+		"note": "client: only while one is in the land"
+	}
+}

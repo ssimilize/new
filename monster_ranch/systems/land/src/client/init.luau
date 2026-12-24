@@ -1,7 +1,7 @@
 --[[
 	Land, client: the things of the lands around the camera, in the size they have now, far view, seams and water's edge.
 
-	API       everything of shared/Api: At, Height, Thing, Things, Spots, All ..; Land:Hour(), Land:Weather(land); and
+	API       everything of shared/Api: At, Height, Thing, Things, Spots, All ..; Land:Hour() (her first evening has its own), Land:Weather(land); and
 	  Land:RootOf(row) -> instance | nil    the same for a row, also one without a key
 	  Land:Root(key) -> instance | nil      Land:Near() -> { land id }
 	  Land:Lay(row, move | nil)             the thing and all that is fastened to it stand at move * their place for now (a plant that
@@ -50,8 +50,12 @@ local near: { [string]: boolean } = {}
 
 require(ReplicatedStorage.Systems.Land.Api)(Land)
 
+-- The hour on this screen. Her first evening has a clock of its own (story, Story:Hour), until it meets the world's; the server's is the
+-- world's always. What pictures and films ask for (Land:Ask) stands above both.
 function Land:Hour(): number
-	return Ground.Hour(ctx:Now())
+	local Story = ctx:Get("Story")
+	local own = if Story and Story.Hour then Story:Hour() else nil
+	return own or Ground.Hour(ctx:Now())
 end
 
 function Land:Water(x: number, z: number): number
