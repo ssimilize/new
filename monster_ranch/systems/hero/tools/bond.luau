@@ -10,6 +10,7 @@
 			"size:0 0.6 go:1 1.2 size:1 2 jump:9 1.2 go:0 1"
 		lune run systems/hero/tools/bond hold <line> "<deed> seconds <deed> seconds .." [pictures] [yaw] [out] [zoom]
 			a kitten in her arms, she stands on the ground: "hold 1 holdrub 1.5 holdsneeze 2"
+			POSE=sit: she sits on the ground instead
 	HERO=<look> (default storm; born12 = whom the dice of user 12 make), ONLY=hero hides the monster: can one tell from him alone what he rides?
 	yaw: 180 from the front, 90 from her right side, 0 from behind. Pictures land in build/shots/<out>.png
 ]]
@@ -364,7 +365,7 @@ local function arms(line: string, script: string, pictures_: number, yaw: number
 	local mover, out_, list = p.mover, p.out, {}
 	p.k, p.place, p.about = 1, place, V3.zero
 	local function one(dt: number)
-		mover:Set("stand")
+		mover:Set(process.env.POSE or "stand")
 		mover:Step(dt)
 		local angles = table.clone(mover.angles)
 		p.deed:Step(dt, place, 1, nil)

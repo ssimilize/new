@@ -649,34 +649,54 @@ return function(Poses: any): any
 			},
 		},
 	}
-	-- It rains: hands for a roof.
+	-- It rains: is that a drop? One palm out and a look up, one on the nose, hands for a roof, and then she likes it.
 	ACTS.roof = {
-		seconds = 3.6,
+		seconds = 4,
 		keys = {
 			{
 				0,
 				P({
-					S = v(152, 0, 38),
-					E = v(40, 0, -30),
-					W = v(-40),
-					w = -7,
-					n = v(10, 16, 0),
-					dip = 8,
-					quick = 18,
-					hand = 0,
+					rs = v(74, 0, 34),
+					re = v(34, 0, 6),
+					rw = v(-46),
+					ls = v(16, 0, 12),
+					le = 34,
+					w = 5,
+					n = v(20, -10, 0),
+					quick = 13,
+					hand = { 0.4, 0 },
 				}),
-				face = "surprised",
+				face = "o",
 			},
 			{
-				0.9,
+				0.95,
+				P({
+					rs = v(66, 0, 26),
+					re = v(48, 0, -8),
+					rw = v(-30),
+					ls = v(30, 0, 14),
+					le = 52,
+					w = -7,
+					n = v(-14, 8, 0),
+					dip = 6,
+					quick = 38,
+					hand = { 0.3, 0.2 },
+					move = function(t, add)
+						add("neck", 0, 13 * sin(t * 38) * max(0, 1 - t / 0.35))
+					end,
+				}),
+				face = "squeeze",
+			},
+			{
+				1.4,
 				P({
 					S = v(152, 0, 38),
 					E = v(40, 0, -30),
 					W = v(-40),
-					w = -9,
-					n = v(-4, -14, 0),
+					w = -10,
+					n = v(-6, -12, 0),
 					dip = 12,
-					quick = 15,
+					quick = 18,
 					hand = 0,
 					move = function(t, add)
 						-- From one foot to the other.
@@ -685,24 +705,20 @@ return function(Poses: any): any
 						add("rightknee", -34 * max(0, p))
 						add("lefthip", 20 * max(0, -p))
 						add("leftknee", -34 * max(0, -p))
+						add("neck", 0, 7 * p)
 					end,
 				}),
 				face = "wobble",
 			},
 			{
-				2.4,
-				P({ S = v(96, 0, 40), E = v(40), W = v(-50), w = 6, n = 18, quick = 14, hand = 0 }),
-				face = "o",
-			},
-			{
-				3,
+				2.6,
 				P({
-					S = v(40, 0, 66),
-					E = v(10),
-					W = v(-60),
-					w = 8,
-					n = 14,
-					quick = 14,
+					S = v(84, 0, 46),
+					E = v(34),
+					W = v(-50),
+					w = 7,
+					n = 20,
+					quick = 13,
 					hand = 0,
 					wings = OPEN,
 				}),

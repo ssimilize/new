@@ -6,7 +6,8 @@
 
 		local deed = Deed.new(rope?)
 		deed:Do(name, how?) -> boolean        how = { at = Vector3 | fn() -> Vector3, count = lights, want = 0..1, seconds?,
-		                                      critter? = the one it is done to, done = fn(name)? }
+		                                      critter? = the one it is done to, face? = instead of the deed's own,
+		                                      done = fn(name)? }
 		deed:Stop(name?)                      only if it is this one
 		deed.Now -> name | nil                deed.Free = { [-1] = left, [1] = right }: these hands are busy, Ride lets them go
 		deed:Step(dt, place, k, ride?)        before More; ride = her Ride, for the fur under her
@@ -346,7 +347,10 @@ function Deed:Solve(out: { CFrame }, about: Vector3, dt: number)
 end
 
 function Deed:Face(face: string?): string?
-	return if self.Now and self.over.face then self.over.face else face
+	if not self.Now then
+		return face
+	end
+	return self.how.face or self.over.face or face
 end
 
 function Deed:Hands(hands: Any): Any
