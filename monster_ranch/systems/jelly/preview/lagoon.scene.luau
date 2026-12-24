@@ -59,6 +59,34 @@ return function(s)
 	s:Step(1.6)
 	s:Camera(CFrame.lookAt(frame * Vector3.new(14, 32, 40), frame * Vector3.new(0, 22, 17)), 60)
 	s:Shot("a kitten on the keys")
+	-- The sock in the jar of the hippo: the toe of the day, and a kitten in the middle of her bounce under it.
+	local Toe = require(replicated.Systems.Jelly.Toe)
+	h:System("Mount"):Put(player, Place.HIPPO.x, 18, Place.HIPPO.z + 57, "scene")
+	s:Step(0.5)
+	local sock = Jelly._sock
+	local jar = sock.jar:Frame()
+	local inside = Vector3.new(math.sin(math.rad(50)), 0, math.cos(math.rad(50)))
+	local way = jar * (inside * 57 + Vector3.new(0, 2, 0))
+	h:System("Mount"):Put(player, way.X, way.Y, way.Z, "scene")
+	s:Step(0.6)
+	local under = jar * Vector3.new(30, 9, 0)
+	h:System("Mount"):Put(player, under.X, under.Y, under.Z, "scene")
+	local shown = false
+	for _ = 1, 900 do
+		local flight = Jelly:Flight()
+		if flight and flight.till - Stage.LandBeat() < 0.12 and Toe.out(sock.n, flight.till + 1) > 0.9 then
+			Jelly._bouncer:Tap()
+		end
+		s:Step(1 / 30)
+		s:Camera(CFrame.lookAt(jar * Vector3.new(40, 14, 30), jar * Vector3.new(25, 13, 0)), 62)
+		if sock.run.count == 2 and not shown then
+			shown = true
+			s:Shot(string.format("toe %d, tickled twice", sock.n))
+		elseif sock.laughs > 0 then
+			s:Shot("the toe laughs")
+			break
+		end
+	end
 	-- The Long Breath: the floor, and the lagoon in her bubble.
 	local Tide = require(replicated.Systems.Land.Tide)
 	local Clock = require(replicated.Systems.Jelly.Clock)

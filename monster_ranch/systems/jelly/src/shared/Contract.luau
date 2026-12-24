@@ -10,6 +10,7 @@ return function(T)
 				args = T.struct({ notes = T.array(T.array(T.integer(0, 48), 2, 2), 8, 4) }),
 				rate = 0.5,
 			},
+			Toe = { args = T.none, rate = 1 }, -- I have made the toe of the day laugh -> { stars, toes }
 			Swallow = { args = T.none, rate = 1 }, -- I have fallen into her mouth: down Under the Bell (shared/Bell)
 			Bubble = { args = T.none, rate = 1 }, -- I am in the first bubble: what lies in it today, and out -> { stars }
 			Out = { args = T.none, rate = 1 }, -- out at the door

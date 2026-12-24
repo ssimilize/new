@@ -152,6 +152,45 @@ return function(t)
 			expect(#c:Problems()).toBe(0)
 		end)
 
+		it("a kitten under the sock taps one beat before the toe peeks out, and it laughs", function()
+			local h, p, c = game()
+			local Jelly, Stage = c.kernel:Get("Jelly"), c.kernel.Core.Stage
+			local Toe, Bag = t.Shared("Jelly", "Toe"), h:System("Bag")
+			expect(h:Reject(p, "Jelly.Toe", {})).toBe("Not now.")
+			h:System("Big"):SetSize(p, h:System("Mount"):Lead(p), 0)
+			h:Advance(2)
+			local sock, stars = Jelly._sock, Bag:Count(p, "star", "all")
+			h:System("Mount"):Put(p, Place.HIPPO.x, 18, Place.HIPPO.z + 57, "test")
+			c:Advance(0.5, FRAME)
+			local frame = sock.jar:Frame()
+			-- in at the door, which is at 50 degrees from his front
+			local door = frame
+				* t.Roblox.Vector3.new(math.sin(math.rad(50)) * 57, 2, math.cos(math.rad(50)) * 57)
+			h:System("Mount"):Put(p, door.X, door.Y, door.Z, "test")
+			c:Advance(0.5, FRAME)
+			expect(sock:In()).toBe(true)
+			local over = frame * t.Roblox.Vector3.new(30, 9, 0)
+			h:System("Mount"):Put(p, over.X, over.Y, over.Z, "test")
+			local guard = 0
+			while sock.laughs < 0 and guard < 60 * 40 do
+				guard += 1
+				local flight = Jelly:Flight()
+				if
+					flight
+					and flight.till - Stage.LandBeat() < 0.12
+					and Toe.out(sock.n, flight.till + 1) > 0.9
+				then
+					tap(c)
+				end
+				c:Advance(FRAME, FRAME)
+			end
+			expect(sock.laughs > 0).toBe(true)
+			expect(sock:In()).toBe(true)
+			c:Advance(1, FRAME)
+			expect(Bag:Count(p, "star", "all")).toBe(stars + Toe.STARS)
+			expect(#c:Problems()).toBe(0)
+		end)
+
 		it("from high up into her mouth, up all the pearls in time, and out with what lies there", function()
 			local h, p, c = game()
 			local Jelly, Mount, Stage = c.kernel:Get("Jelly"), c.kernel:Get("Mount"), c.kernel.Core.Stage

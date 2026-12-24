@@ -6,7 +6,7 @@
 		    host = { place = fn() -> Vector3 (feet), velocity = fn() -> Vector3, size = fn() -> 0..3, tall = fn() -> studs,
 		             fling = fn(vy, dvx, dvz), under = fn(x, y, z) -> y, recipe | "water" | nil, free = fn() -> boolean,
 		             beat = fn() -> beats, stick = fn() -> x, z (where the thumb wants to, up to 1),
-		             aim = fn(what) -> { x, y, z, high? } | nil      a toy that throws to a place
+		             aim = fn(what) -> { x, y, z, high?, exact? } | nil      a toy that throws to a place; high at least, or exactly
 		             swallow = fn(at, fell, beat) -> boolean      she has fallen into something and is not thrown back
 		             bounced = fn(what) }     what = { x, y, z, recipe, tapped, high, count, late }
 		b:Tap()                a press, whenever it comes
@@ -82,7 +82,7 @@ function Bouncer:_throw(last: any, tapped: boolean, late: boolean?)
 	}
 	local to = host.aim(what)
 	if to and to.high then
-		high = math.min(math.max(high, to.high), Bounce.MOST)
+		high = if to.exact then to.high else math.min(math.max(high, to.high), Bounce.MOST)
 		what.high = high
 	end
 	self.flight = Bounce.flight(last.beat, high, { x = last.x, y = last.y, z = last.z }, to)

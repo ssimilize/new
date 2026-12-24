@@ -4,7 +4,8 @@
 	  the tune somebody has played on the piano, for the frog to hum: for all, until the next one (global.Jelly.tune)
 	  the way Under the Bell and out again, and what lies in the bubble up there, once a day
 
-	Save      day = the last day she has been in the bubble (Calendar.day)
+	Save      day = the last day she has been in the bubble (Calendar.day); toe = the last day she made the toe in the sock laugh;
+	          toes = which of the five, a bit each: all five are a foot, 50 stars, and it begins again
 	Session   nothing; who is down there and since when is only known here
 ]]
 
@@ -15,6 +16,7 @@ local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Clock = require(Shared.Clock)
 local Piano = require(Shared.Piano)
 local Place = require(Shared.Place)
+local Toe = require(Shared.Toe)
 
 local HEARS = 60 -- studs from his middle: whoever plays is inside the jar
 local MOUTH = 40 -- she may be so far from the middle of the mouth, by the time we hear of it
@@ -27,7 +29,7 @@ local Jelly = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { day = 0 }
+			return { day = 0, toe = 0, toes = 0 }
 		end,
 	},
 }
@@ -51,6 +53,27 @@ function Jelly.Init(ctx)
 		ctx:Global().tune = args.notes
 		ctx:DirtyGlobal("tune")
 		return {}
+	end)
+
+	ctx.Net:Handle("Toe", function(player)
+		local lead = Mount:Lead(player)
+		if not lead or Big:Size(lead) > 0 or not Mount:Near(player, Place.HIPPO.x, Place.HIPPO.z, HEARS) then
+			ctx:Fail("Not now.")
+		end
+		local save, today, stars = ctx:Section(player), Calendar.day(ctx:Now()), 0
+		if save.toe ~= today then
+			save.toe = today
+			save.toes = Toe.seen(save.toes, Toe.today(today))
+			stars = Toe.STARS
+			if Toe.whole(save.toes) then
+				save.toes = 0
+				stars += Toe.FOOT
+			end
+			ctx:Dirty(player, "toe")
+			ctx:Dirty(player, "toes")
+			Bag:Add(player, "star", "all", stars, "toe")
+		end
+		return { stars = stars, toes = save.toes }
 	end)
 
 	-- Is she in the hall? Somebody else may have taken her out of it.

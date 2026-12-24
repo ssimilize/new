@@ -52,7 +52,63 @@ local function cup(make: any, lies: boolean): any
 	return Goo.glaze(make, body, solid, { unit = 12, glow = Goo.TEAL, gloss = 2 })
 end
 
-return {
+-- The five toes in the sock of the hippo, 18 long, the tip up, the face to +z. Each has a nail in the colour of its day and something
+-- of its own: the big one sleeps, then a plaster, a ring, a loose thread, and a bow on the little one.
+local NAILS = { 0xFF5C7A, 0xFFC846, 0x6EE896, 0x5ABEFF, 0xE278FF }
+local WIDE = { 8.4, 7, 6.8, 6.4, 6 }
+local MOODS = { "sleep", "smile", "oh", "smile", "laugh" }
+local function toe(make: any, n: number): any
+	local Shape = make.Shape
+	local wide = WIDE[n]
+	local body = Shape.ball(Vector3.new(wide, 18, wide), 4, 2.3):Paint(0xFFC79B)
+	local solid = Shape.new()
+	Goo.look(
+		body,
+		solid,
+		Shape,
+		{ y = 0.4, apart = wide * 0.2, size = 1.35, wide = 1.7, low = 1.1, mood = MOODS[n], white = n > 1 }
+	)
+	local z = body:Front(0, 5.4) or wide / 2
+	solid:Add(
+		Shape.ball(Vector3.new(wide * 0.62, 5, 1.1), 3):Paint(NAILS[n]):Turn(-14, 0, 0),
+		0,
+		5.4,
+		z - 0.05
+	)
+	solid:Add(Goo.disc(Shape, 0.7, 1.3, 0xFFFFFF, 8):Turn(-14, 0, 24):Minor(), -wide * 0.14, 6.4, z + 0.5)
+	if n == 2 then
+		local side = Shape.box(Vector3.new(0.5, 1.7, 4.4), { colour = Goo.CREAM, round = 0.2, steps = 1 })
+		solid:Add(side:Turn(24, 0, 0), wide * 0.49, 1.4, 0)
+	elseif n == 3 then
+		local ring = {}
+		for i = 0, 12 do
+			local a = i / 12 * 2 * math.pi
+			ring[i + 1] = { math.cos(a) * wide * 0.5, -3.6, math.sin(a) * wide * 0.5 }
+		end
+		solid:Add(Shape.tube(ring, 0.5, { sides = 6, smooth = 1, colour = Goo.GOLD }))
+		solid:Add(Shape.ball(1.8, 2):Paint(Goo.TEAL), 0, -3.6, wide * 0.55)
+	elseif n == 4 then
+		solid:Add(Shape.tube({ { -2, 8, 0.6 }, { -3.4, 9.6, 1 }, { -2, 11, 1.4 }, { -3.6, 12.2, 1 } }, 0.32, {
+			sides = 5,
+			smooth = 2,
+			cap = "round",
+			colour = Goo.PINK,
+		}))
+	elseif n == 5 then
+		for _, side in { -1, 1 } do
+			solid:Add(
+				Shape.ball(Vector3.new(2.8, 2.1, 1.2), 2):Paint(Goo.PINK):Turn(0, 0, side * 22),
+				side * 1.5,
+				9.1,
+				0.6
+			)
+		end
+		solid:Add(Shape.ball(1.2, 2):Paint(Goo.GOLD), 0, 9, 1)
+	end
+	return Goo.glaze(make, body, solid, { unit = 12, glow = 0xFFE0C0, gloss = 1 })
+end
+
+local kit: { [string]: (any) -> any } = {
 	["jelly/old_cup"] = function(make)
 		return cup(make, false)
 	end,
@@ -100,3 +156,11 @@ return {
 		return Goo.glaze(make, rim, solid, { unit = 6, glow = Goo.GOLD, gloss = 1 })
 	end,
 }
+
+for n = 1, #NAILS do
+	kit["jelly/toe_" .. n] = function(make)
+		return toe(make, n)
+	end
+end
+
+return kit

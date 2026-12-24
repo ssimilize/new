@@ -244,6 +244,59 @@ return function(t)
 		end)
 	end)
 
+	describe("The toe in the sock", function()
+		local Toe = t.Shared("Jelly", "Toe")
+		local Bounce = t.Shared("Jelly", "Bounce")
+		it(
+			"another one every day, each on its own beats, and every one can be tickled five times running",
+			function()
+				local seen = {}
+				for day = 0, 4 do
+					seen[Toe.today(day)] = true
+				end
+				expect(#seen).toBe(5)
+				local spot = { x = 0, y = 0, z = 0 }
+				for n = 1, Toe.COUNT do
+					-- A tap is two beats and touches it in their middle, no tap is one: look one beat ahead.
+					local run, beat, count = Toe.new(), 100, 0
+					while count < Toe.TICKLES and beat < 160 do
+						local tap = Toe.out(n, beat + 1) > 0.9
+						local flight = Bounce.flight(beat, if tap then Toe.HIGH else Toe.HOP, spot, spot)
+						expect(flight.till - beat).toBe(if tap then 2 else 1)
+						if tap then
+							local _, y = Bounce.at(flight, beat + 1)
+							expect(y >= Toe.REACH).toBe(true)
+							count = Toe.tickle(run, n, beat + 1) or count
+						end
+						beat = flight.till
+					end
+					expect(count).toBe(Toe.TICKLES)
+					expect(beat < 128).toBe(true)
+				end
+				expect(Toe.HOP < Toe.REACH).toBe(true)
+			end
+		)
+		it("is ticklish once a peek, not when it is in, and forgets", function()
+			local run = Toe.new()
+			expect(Toe.tickle(run, 5, 3)).toBe(1)
+			expect(Toe.tickle(run, 5, 3.1)).toBe(nil)
+			expect(Toe.tickle(run, 5, 4.5)).toBe(nil)
+			expect(Toe.tickle(run, 5, 6)).toBe(2)
+			expect(Toe.tickle(run, 5, 35)).toBe(1)
+		end)
+		it("five toes are a foot", function()
+			local mask, new = 0, false
+			for n = 1, 5 do
+				expect(Toe.whole(mask)).toBe(false)
+				mask, new = Toe.seen(mask, n)
+				expect(new).toBe(true)
+			end
+			expect(Toe.whole(mask)).toBe(true)
+			local _, again = Toe.seen(mask, 3)
+			expect(again).toBe(false)
+		end)
+	end)
+
 	describe("Under the Bell", function()
 		local Bell = t.Shared("Jelly", "Bell")
 		it("swallows whoever falls from high up between two bubbles, but no hill", function()

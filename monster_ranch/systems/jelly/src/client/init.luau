@@ -1,6 +1,6 @@
 --[[
 	Jelly, client: whoever falls on jelly in the lagoon is thrown back, and flies higher when she taps in time (Bouncer). The five
-	gumdrops, the harp on the bridge and the piano in the frog (Frog) are played with the whole body, Medusa's heart and the wave of the cow lift everybody.
+	gumdrops, the harp on the bridge and the piano in the frog (Frog) are played with the whole body, so is the toe in the sock (Sock). Medusa's heart and the wave of the cow lift everybody.
 
 	Hears     Mount.Landed; the jump button (JumpRequest)
 	Asks      Mount: Place Seen Size Busy Fling Solids World      Land: Floor Top At Water RegisterTop RegisterTide
@@ -23,6 +23,7 @@ local Bouncer = require(script.Bouncer)
 local Frog = require(script.Frog)
 local Hall = require(script.Hall)
 local Show = require(script.Show)
+local Sock = require(script.Sock)
 
 local Jelly = { Name = "Jelly", Dependencies = { "Mount", "Land" } }
 
@@ -31,7 +32,7 @@ local LIFTS = { 9, 16, 26, 40 } -- how high her heart throws each size
 local WAVE = 45 -- and the wave of the cow, at its splash
 
 local ctx: any, Mount: any, Land: any
-local bouncer: any, show: any, frog: any, hall: any
+local bouncer: any, show: any, frog: any, sock: any, hall: any
 local steps, harp = Toys.steps(), Toys.harp()
 local was: number? = nil -- the beat of the last frame
 local lastX: number? = nil -- where I was on the bridge
@@ -55,6 +56,9 @@ local function under(x: number, y: number, z: number): (number?, string?)
 	local tall = BigRows.SIZES[Mount:Size() + 1].studs
 	local reach = y + tall * 0.3 + 0.5
 	local inside, what = frog:Under(x, z, reach)
+	if not inside then
+		inside, what = sock:Under(x, z, reach)
+	end
 	if not inside then
 		inside, what = hall:Under(x, z, reach)
 	end
@@ -80,7 +84,7 @@ local function under(x: number, y: number, z: number): (number?, string?)
 end
 
 local function aim(what: any): any
-	local up = frog:Aim(what.recipe, what.x, what.z) or hall:Aim(what)
+	local up = frog:Aim(what.recipe, what.x, what.z) or sock:Aim(what.recipe, what.tapped) or hall:Aim(what)
 	if up then
 		return up
 	end
@@ -128,6 +132,7 @@ local function step(dt: number)
 	if far > NEAR then
 		show:Clear()
 		frog:Clear()
+		sock:Clear()
 		hall:Clear()
 		return
 	end
@@ -138,6 +143,7 @@ local function step(dt: number)
 		return
 	end
 	frog:Step(at, beat, before)
+	sock:Step(at, beat)
 	bouncer:Step(dt)
 	cross(at, beat)
 	if bouncer.flight then
@@ -165,7 +171,7 @@ function Jelly.Init(context)
 	Land:RegisterTop("jelly_bridge", Place.deck)
 	Land:RegisterTide("lagoon", Clock.breath)
 	show = Show.new(ctx)
-	frog, hall = Frog.new(ctx), Hall.new(ctx)
+	frog, sock, hall = Frog.new(ctx), Sock.new(ctx), Hall.new(ctx)
 	bouncer = Bouncer.new({
 		place = function()
 			return Mount:Place().Position
@@ -197,7 +203,7 @@ function Jelly.Init(context)
 			ctx.Cue:Publish("Bounced", what)
 		end,
 	})
-	Jelly._bouncer, Jelly._frog, Jelly._hall = bouncer, frog, hall -- for specs and scenes
+	Jelly._bouncer, Jelly._frog, Jelly._sock, Jelly._hall = bouncer, frog, sock, hall -- for specs and scenes
 end
 
 function Jelly.Start()
@@ -215,6 +221,7 @@ function Jelly.Start()
 	ctx.Bin:Add(function()
 		show:Clear()
 		frog:Clear()
+		sock:Clear()
 		hall:Clear()
 	end)
 end
