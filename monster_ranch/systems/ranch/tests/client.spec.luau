@@ -58,6 +58,11 @@ return function(t)
 			expect(ranch:Standing()).toBe(true)
 			expect(parts.mama ~= nil or ranch:_parts().mama ~= nil).toBe(true)
 			expect(parts.slices:Busy()).toBe(false)
+			-- Not one plain block in the first picture: the gate, the hill and the lawn are asked for before all the rest.
+			for _, name in ranch:_parts().first do
+				expect(parts.kit:Has(name)).toBe(true)
+				expect(parts.kit:Expect(name)).toBe(true)
+			end
 			expect(c:Problems()).toEqual({})
 		end)
 

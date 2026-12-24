@@ -61,7 +61,8 @@ On the client, for somebody else (the opening, the loading cover):
 ```lua
 Ranch:BorrowMama(who): body?    -- off her hill, quilt away; nil while she is up, walking home or not built yet: ask again next frame
 Ranch:MamaBack()                -- she walks home and lies down. Her own jump of the day is not touched by it
-Ranch:Standing(): boolean        -- everything of the first picture is built; the loading cover opens then
+Ranch:Standing(): boolean        -- everything of the first picture is placed, and what fills it (`FIRST` in client/init) is a model and no plain block any more;
+                                 -- the loading cover opens then (or after `Opening.Config.WAIT`), and only over such a ranch the first arrival flies in
 ```
 
 `Ranch.Mama` calls `Seesaw:Launch` with `by "mama"`, body `bigmama` (fall 1.4 s), the player's crew, `flight = { opens = false, shine = whole team, egg = { size } }`, and returns the launch.
@@ -111,7 +112,7 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
 - **Weight is felt.** Fence, daisies and gnome hop when a giant lands: `own:Put(name, at, { hop = true })` gives a thing that stands still to `Stage.Ground`.
 - **Nothing presses.** No text says how long the player was away, nothing counts down, nothing is lost. A pile that is full just stays.
 - **Day.** 780 seconds of server time: day, from 560 evening, 625 night, 735 dawn, the same for everybody; who has never flown stays in the day. A small pet walks to each lantern and switches it on; without pets they light themselves, and who comes home late finds them burning.
-  A lit lamp (`Sky:_shine`) is a glowing bulb (`toon/lantern_light`, Neon), a ball of light around it, a warm spot on the grass and, on the nearest, a real light; a dark one is pale glass (`toon/lantern_glass`).
+  A lit lamp (`Sky:_shine`) is a glowing bulb (`toon/lantern_light`, Neon), a ball of light around it, a warm spot on the grass and, on the nearest, a real light; a dark one is pale glass (`toon/lantern_glass`). The ball and the light are orange (`WARM`), not yellow: over the blue night the engine turns yellow into white.
   Whoever flies takes neither night nor weather along.
 - **Evening light.** The sun stays at 15.2 o'clock: lower, and the meadow mirrors it as a white sheet. Violet shade, half-orange light: green under full orange looks like army green.
 - **Morning light.** The first minute of a day has the sun at 8.4 o'clock and a cream tint with violet shade; the dawn of the day before it is the same, a little paler (`Morning.GOLD`, `Sky`).

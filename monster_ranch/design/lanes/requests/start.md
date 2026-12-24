@@ -81,3 +81,9 @@ The flight waits for it: `more.quiet` (lane glue), with `Config.QUIET` of the op
 6 not worth it: there is no system wardrobe. A code gives through `row.system:Give(player, id, count, why)`, and decor and toys have it.
 7 open: owner. 8 done (`core/client/Cover.luau`). 9 done: both bars are built when they are opened for the first time.
 The hero's first shot: done by lane start; `more.quiet` instead of a hand in the clock of the flight: done in the flight; `opening/Shot.luau` uses it. The hole of twenty minutes: answered by the lead (paw prints, D23 and D26).
+
+## 24 Dec 2026, from lane ranch
+
+**`Config.WAIT` 2.5 -> 5** (how long a returning player waits behind the cover at most). Seen in Studio on this full PC: at 2.5 s the cover opened over 600 plain blocks (a beige box for the gate, squares for
+sunflowers), and the models came one by one for 13 s, with the flight in over all of it. `Ranch:Standing()` now also asks whether the 23 models of the first picture are real, and has them made before the rest, so
+the cover opens sooner than 5 s wherever the PC is quicker. Your file has open edits of yours: please put the number in with them.

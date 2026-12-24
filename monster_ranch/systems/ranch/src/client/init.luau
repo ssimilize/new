@@ -39,6 +39,33 @@ local Home = { Name = "Ranch", Screens = { "Wishes" } } :: any
 
 local ctx: any
 local plot: CFrame
+-- What fills the first picture and the way there: made before the other sixty things of the ranch.
+local FIRST = {
+	"toon/lawn",
+	"toon/turf",
+	"toon/paths",
+	"toon/hill",
+	"toon/quilt",
+	"toon/gate",
+	"toon/gate_head",
+	"toon/gate_ear",
+	"toon/gate_lid",
+	"toon/gate_pupil",
+	"toon/gate_tail",
+	"toon/fence",
+	"toon/fence_peep",
+	"toon/pad",
+	"toon/petal",
+	"toon/jar",
+	"toon/sunflower",
+	"toon/lantern",
+	"toon/daisies",
+	"toon/daisies_pink",
+	"toon/daisies_blue",
+	"toon/gnome",
+	"toon/pond",
+}
+
 local slices: any, own: any, friends: any, pile: any
 local toss: any, mama: any, wishes: any
 local keepsakes: any, small: any, morning: any, neighbours: any, odd: any
@@ -116,7 +143,7 @@ local function arrive(humanoid: any)
 				if welcome then
 					welcome = false
 					-- The cover does not wait for ever: over a ranch that is still being built nobody flies, she is home.
-					if not slices or slices:Busy() then
+					if not Home:Standing() then
 						flies, coming = false, 1
 						return Home.View(plot), 70
 					end
@@ -284,6 +311,7 @@ local function pages()
 end
 
 local function open()
+	ctx.World.Kit:Expect(FIRST) -- before the first piece is put: the kit makes them in the order in which they are asked for
 	plot = Sky.plot(ctx.Store:Get("session.Ranch.plot") or 1)
 	slices = Slices.new()
 	friends = Friends.new(ctx)
@@ -415,15 +443,17 @@ function Home:MamaBack()
 	end
 end
 
--- Does everything stand that belongs to the first picture? (the loading cover asks)
+-- Does everything stand that belongs to the first picture, and is what fills it more than a plain block? (the loading cover asks)
 function Home:Standing(): boolean
-	return slices ~= nil and not slices:Busy()
+	return slices ~= nil and not slices:Busy() and ctx.World.Kit:Expect(FIRST)
 end
 
 -- For scenes and specs.
 function Home:_parts(): any
 	return {
 		slices = slices,
+		kit = ctx.World.Kit,
+		first = FIRST,
 		own = own,
 		friends = friends,
 		pile = pile,
