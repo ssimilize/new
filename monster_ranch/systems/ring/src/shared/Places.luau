@@ -21,7 +21,8 @@
 		Places.after(lens, share, near) -> lens               the lens gives way: it looks up and steps back. share 0 to 1; near = how far the
 		                                                      nearer of the two is
 		Places.much(lens, heads, near) -> share               so much of it is needed to keep these points in the picture
-				Places.gaze(at, to, turn) -> Vector3                  who has its eyes at `at` and turns its body by `turn` looks there, to see the
+						Places.glass(who, size, other, seat) -> at, turn      where its body of glass stands
+		Places.gaze(at, to, turn) -> Vector3                  who has its eyes at `at` and turns its body by `turn` looks there, to see the
 		                                                      other one at `to`: as actors do, never so far that its face leaves the picture
 		Places.box(who, mine, its, aspect) -> { left, right, top, bottom, share }    share = height, 1 = the picture
 				Places.deep(size) -> how far this row is away
@@ -95,6 +96,15 @@ function Places.home(who: string, mine: number, its: number, seat: number?): (Ve
 	end
 	local face = FACE[size + 1]
 	return Vector3.new(across * T * Places.PHONE * away, 0, -away), if me then face else -face
+end
+
+-- Where the body of glass of this one stands (a sky of prism): to the right of whoever has left it, a step behind. There is room between
+-- the two for mine, and before the ladder for the other one's.
+function Places.glass(who: string, size: number, other: number, seat: number?): (Vector3, number)
+	local at, turn =
+		Places.home(who, if who == "me" then size else other, if who == "me" then other else size, seat)
+	local back = 1.22
+	return Vector3.new(at.X * back + 0.33 * T * Places.PHONE * -at.Z * back, 0, at.Z * back), turn
 end
 
 -- Both stand in rows, often far behind each other: whoever really looked at the other one would show us the back of its head. So the

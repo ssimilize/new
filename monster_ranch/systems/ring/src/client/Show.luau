@@ -30,6 +30,9 @@ local Big = require(ReplicatedStorage.Content.Big)
 local Clashes = require(script.Parent.Clashes)
 local Config = require(ReplicatedStorage.Systems.Ring.Config)
 local Fighter = require(script.Parent.Fighter)
+local Glass = require(script.Parent.Glass)
+local Laws = require(ReplicatedStorage.Systems.Ring.Laws)
+
 local Lens = require(script.Parent.Lens)
 local Magic = require(script.Parent.Magic)
 local Nose = require(script.Parent.Nose)
@@ -111,6 +114,9 @@ function Show.new(ctx, uid: string, row)
 	self.lens = Lens.new(ctx, stand)
 	self.magic = Magic.new(ctx, stand, folder)
 	self.nose = Nose.new(stand, folder)
+	self.glass = Glass.new(stand)
+	self.law = Laws.ByCoat[row.law or ""] or {}
+
 	self:Row(row)
 	for _, person in self.people do
 		person.fighter:Set(person.size, self:_home(person))
@@ -251,6 +257,7 @@ function Show:Row(row)
 	for uid, person in self.people do
 		if not row.sides[uid] and uid ~= self.uid then
 			self:_leave(person.fighter)
+			self.glass:Gone(person.fighter)
 			person.fighter:Destroy()
 			self.people[uid] = nil
 		end
@@ -800,6 +807,7 @@ function Show:_spell(event)
 			end
 			if side.sprung then
 				magic:Sprung(person.fighter, self.it)
+				self.glass:Hit(person.fighter, self.it)
 			end
 		end
 	end
@@ -822,6 +830,7 @@ function Show:_spell(event)
 		end
 		if event.sprung then
 			magic:Sprung(self.it, me.fighter)
+			self.glass:Hit(self.it, me.fighter)
 		end
 	end
 end
@@ -937,6 +946,8 @@ end
 
 function Show:_finish(event)
 	self.phase, self.over = "over", event.over
+	self.glass:End()
+
 	if event.learnt and event.learnt[self.uid] and self.Learnt then
 		self.Learnt()
 	end
@@ -974,6 +985,28 @@ function Show:_finish(event)
 	self:_tell()
 end
 
+-- Under a prism what each of them has just been stays beside it, unless it was shaken or sat down, or an echo of its own hangs there
+-- (as Rules has it).
+function Show:_leave_glass(event)
+	if not self.law.glass or not event then
+		return
+	end
+	local function leave(fighter, who: string, size: number, other: number, gone: boolean, seat: number?)
+		if gone or self.magic.traps[fighter] then
+			self.glass:Gone(fighter)
+		else
+			self.glass:Leave(fighter, who, size, other, seat)
+		end
+	end
+	leave(self.it, "it", event.foe, self.mine, (event.shaken or 0) > 0 or event.rests.foe ~= nil)
+	for uid, person in self.people do
+		local side = event.sides[uid]
+		if side then
+			leave(person.fighter, "me", side.body, event.foe, event.rests[uid] ~= nil, person.seat)
+		end
+	end
+end
+
 -- On to the next beat, as soon as this one has been seen.
 function Show:_next()
 	self.beat += 1
@@ -989,6 +1022,7 @@ function Show:_next()
 	self.noses[self.beat - 1] = nil
 	-- What the server has taken for my answer is what I am, also when my last tap has come too late.
 	local event = self.clashes[self.beat - 1]
+	self:_leave_glass(event)
 	for uid, person in self.people do
 		local side = event and event.sides[uid]
 		if side and side.body ~= person.size and not event.rests[uid] then
@@ -1008,6 +1042,8 @@ function Show:_catch()
 	self:_next()
 	self.meeting = nil
 	self.magic:Clear()
+	self.glass:Clear()
+
 	self.max, self.lights, self.stars = row.foe.max, Big.cost(row.foe.max), row.foe.stars
 	self.its = math.min(row.foe.body, self.max)
 	for uid, person in self.people do
@@ -1203,6 +1239,8 @@ function Show:Step(dt: number, now: number): any
 	self.it:Step(dt, eye)
 	self.ribbon:Step(dt)
 	self.magic:Step(dt)
+	self.glass:Step(dt)
+
 	self.nose:Step(self.now, eye)
 	if self.phase == "wait" and plan and plan.turned and self.t < 0 then
 		local where, wide = self:_middle()
@@ -1248,6 +1286,8 @@ function Show:Destroy(seconds: number?)
 	self.ribbon:Destroy()
 	self.spot:Destroy()
 	self.magic:Clear()
+	self.glass:Clear()
+
 	for _, person in self.people do
 		person.fighter:Destroy()
 	end

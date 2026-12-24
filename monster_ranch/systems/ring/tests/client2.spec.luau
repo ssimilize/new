@@ -159,6 +159,51 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
+	it("under a prism the last bodies stand there as glass, and what hits is the one that is seen", function()
+		local m = Meadow.new({ systems = { "big", "ring" }, weather = "prism" })
+		local p = m:Join(nil, 12)
+		local c, ring = phone(m, p)
+		m.h:Call(p, "Ring.Challenge", { key = m:Wild({ size = 2 }) })
+		c:Advance(0.2)
+		local show = ring:Show()
+		expect(show.row.law).toBe("prism")
+		local me = show.people[show.uid]
+		local seen, hits, checked = 0, 0, 0
+		until_(c, 60, function()
+			m:Shoves()
+			if show.over then
+				return true
+			end
+			local event = show.clashes[show.beat]
+			if event and event.beat > checked and not event.spelled and show.phase ~= "over" then
+				checked = event.beat
+				for _, row in { { event.sides[show.uid].sprung, me.fighter }, { event.sprung, show.it } } do
+					if row[1] then
+						hits += 1
+						expect(show.glass:Has(row[2])).toBe(row[1])
+					end
+				end
+			end
+			if show.phase == "wait" and not show.answer then
+				local size = (show.beat * 2 + 1) % 4
+				if show:May(size) then
+					taps(c, size)
+				end
+			end
+			seen = math.max(
+				seen,
+				(if show.glass:Has(me.fighter) then 1 else 0) + (if show.glass:Has(show.it) then 1 else 0)
+			)
+			return false
+		end)
+		expect(seen).toBe(2)
+		expect(hits > 0).toBe(true)
+		m.h:Call(p, "Ring.Flee", { fight = show.row.id })
+		c:Advance(4)
+		expect(next(show.glass.all)).toBeNil()
+		expect(c:Problems()).toEqual({})
+	end)
+
 	it("a tap that comes too late on a slow line: I see what has really fought", function()
 		local m = Meadow.new({ systems = { "big", "ring" } })
 		local p = m:Join(nil, 12)

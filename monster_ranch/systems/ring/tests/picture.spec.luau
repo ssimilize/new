@@ -105,6 +105,28 @@ return function(t)
 		expect(way.Unit.X > 0.95).toBe(true)
 	end)
 
+	it(
+		"a body of glass stands to the right of whoever has left it and behind both, inside the picture",
+		function()
+			local wide = math.tan(math.rad(Places.FOV / 2)) * Places.PHONE
+			for size = 0, 3 do
+				for other = 0, 3 do
+					for _, who in { "me", "it" } do
+						local at = Places.glass(who, size, other)
+						local x = at.X / (wide * -at.Z)
+						expect(x > -0.5 and x < 0.62).toBe(true)
+						local own = Places.home(
+							who,
+							if who == "me" then size else other,
+							if who == "me" then other else size
+						)
+						expect(x > own.X / (wide * -own.Z) + 0.15).toBe(true)
+						expect(at.Z < own.Z).toBe(true)
+					end
+				end
+			end
+		end
+	)
 	it("the size on the screen says the size: the next one is a good quarter higher", function()
 		for other = 0, 3 do
 			for _, who in { "me", "it" } do
