@@ -1,17 +1,306 @@
 --[[
-	Hold, client: a STUB, as on the server. Get it with ctx:Get("Hold"). Cues: shared/Contract.luau.
+	Hold, client: it sits in my hands. My finger is answered in the same frame (Lap, shared/Touch); the server hears once how it
+	was, and once what becomes of its Big. Cues: shared/Contract.luau.
+
+	  Lap      the picture: two hands, the little one, the lens      Choice   hearts, and the two pictures
 
 	API
-	  Hold:Now() -> any
-	      what sits in my hands
+	  Hold:Now() -> row | nil         what sits in my hands (session.now)
+	  Hold:Lap() -> Lap | nil         what one sees of it
+	Pad: A holds, the left stick moves the hand. Keys: Space holds, the arrows move it. Choosing: left and right as everywhere.
 ]]
 
-local Hold = { Name = "Hold", Dependencies = { "Big" } }
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.Systems.Hold.Config)
+local Touch = require(ReplicatedStorage.Systems.Hold.Touch)
+local Choice = require(script.Choice)
+local Lap = require(script.Lap)
+
+local Hold = {
+	Name = "Hold",
+	Dependencies = { "Big" },
+	OptionalDependencies = { "Mount", "Land", "Wild", "Hud", "Ring", "Bag" },
+}
+
+local ctx: any
+local now: any = nil -- the row
+local lap: any, choice: any = nil, nil
+local held: any = nil -- the input that is my finger
+local finger = { down = false, x = 0, y = 0 }
+local stick = { x = 0, y = 0, on = false } -- from a pad or keys, on its body
+local over: number? = nil -- seconds until the picture closes
+local asked = false -- an answer of the server is on its way
 
 function Hold:Now(): any
-	return nil
+	return now
 end
 
-function Hold.Init(_ctx) end
+function Hold:Lap(): any
+	return lap
+end
+
+-- ─── The finger ──────────────────────────────────────────────────────────────────────
+
+local function at(input: any): (number, number)
+	local inset = GuiService:GetGuiInset()
+	return input.Position.X + inset.X, input.Position.Y + inset.Y
+end
+
+local function down(input: any, taken: boolean)
+	if not lap or lap.phase ~= "play" then
+		return
+	end
+	local kind = input.UserInputType
+	if
+		(kind == Enum.UserInputType.Touch or kind == Enum.UserInputType.MouseButton1)
+		and not taken
+		and not held
+	then
+		held = input
+		finger.down = true
+		finger.x, finger.y = at(input)
+	elseif input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA then
+		stick.on = true
+	end
+end
+
+local function moved(input: any)
+	local mouse = held and held.UserInputType == Enum.UserInputType.MouseButton1
+	if held and (input == held or mouse and input.UserInputType == Enum.UserInputType.MouseMovement) then
+		finger.x, finger.y = at(input)
+	elseif input.KeyCode == Enum.KeyCode.Thumbstick1 then
+		stick.px, stick.py = input.Position.X, input.Position.Y
+	end
+end
+
+local function up(input: any)
+	if input == held then
+		held, finger.down = nil, false
+	elseif input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA then
+		stick.on = false
+	end
+end
+
+-- Pad and keys move a finger of their own over its body.
+local function other(dt: number): any
+	local x, y = stick.px or 0, stick.py or 0
+	for key, way in
+		{
+			[Enum.KeyCode.Left] = { -1, 0 },
+			[Enum.KeyCode.Right] = { 1, 0 },
+			[Enum.KeyCode.Up] = { 0, 1 },
+			[Enum.KeyCode.Down] = { 0, -1 },
+		}
+	do
+		if UserInputService:IsKeyDown(key) then
+			x += way[1]
+			y += way[2]
+		end
+	end
+	stick.x += (math.clamp(x, -1, 1) * 1.1 - stick.x) * (1 - math.exp(-dt * 14))
+	stick.y += (math.clamp(y, -1, 1) * 1.1 - stick.y) * (1 - math.exp(-dt * 14))
+	if not stick.on then
+		return nil
+	end
+	local place = lap.base * Vector3.new(stick.x, Lap.MIDDLE.Y + stick.y, Lap.MIDDLE.Z)
+	local point = Workspace.CurrentCamera:WorldToViewportPoint(place)
+	return { down = true, x = point.X, y = point.Y }
+end
+
+-- ─── From the fight to the good-bye ──────────────────────────────────────────────────
+
+local function wild(): (any, any)
+	local Wild = ctx:Get("Wild")
+	local key = now and now.key
+	return Wild, if Wild and key then key else nil
+end
+
+-- Which way she looks: to where it stood, so that it hops home into the same picture.
+local function place(): any
+	local Mount = ctx:Get("Mount")
+	local figure = ctx.Player.Character
+	local cframe = if Mount then Mount:Place() elseif figure then figure:GetPivot() else CFrame.new()
+	local here, look = cframe.Position, cframe.LookVector
+	local Wild, key = wild()
+	local there = key and Wild.At and Wild:At(key)
+	if there then
+		local way = there.Position - here
+		if Vector3.new(way.X, 0, way.Z).Magnitude > 6 then
+			look = way
+		end
+	end
+	return { x = here.X, z = here.Z, yaw = math.atan2(-look.X, -look.Z), there = there and there.Position }
+end
+
+local function close(joined: any)
+	lap:Destroy(0.5)
+	choice:Destroy()
+	lap, choice, now, over, held, asked = nil, nil, nil, nil, nil, false
+	finger.down, stick.on = false, false
+	local Hud, Mount = ctx:Get("Hud"), ctx:Get("Mount")
+	if Hud then
+		Hud:Quiet("hold", false)
+	end
+	if Mount then
+		Mount:Stand(nil)
+		Mount:Give("hold")
+	end
+	ctx.Stage.Band:RingHold(false)
+	ctx.Cue:Publish("Over", joined or false)
+end
+
+-- What the server says: hearts, whether that was all, and who came along.
+local function said(result: any, back: boolean)
+	if not lap then
+		return
+	end
+	choice:Hearts(result.hearts)
+	if not result.over then
+		return
+	end
+	choice:Done()
+	local joined = result.joined and true or false
+	Hold._joined = result.joined
+	if back then
+		local spot = Hold._spot
+		local ahead = lap.base * Vector3.new(4, 0, ({ -14, -30, -64, -150 })[now.size + 1])
+		over = lap:Back(spot or ahead, now.size, joined)
+	else
+		over = lap:Keep(joined)
+	end
+end
+
+local function request(action: string, args: any, back: boolean, fn: ((any) -> ())?, no: (() -> ())?)
+	if asked then
+		return
+	end
+	asked = true
+	local mine = lap
+	task.spawn(function()
+		local ok, result = ctx.Net:Request(action, args)
+		asked = false
+		if lap ~= mine then
+			return
+		elseif ok then
+			if fn then
+				fn(result)
+			end
+			said(result, back)
+		elseif not (ctx.Store:Get("session.Hold.now")) then
+			over = over or 0
+		elseif no then
+			no()
+		end
+	end)
+end
+
+local function treat(): string?
+	local food = Config.favourite(now.line)
+	local basket = ctx.Store:Get("profile.Bag.treat")
+	return if now.first and not now.fed and basket and (basket[food] or 0) > 0 then food else nil
+end
+
+local function ask()
+	if lap and not over then
+		choice:Ask(if now.hearts < now.need then treat() else nil)
+	end
+end
+
+-- The game is over. A word that got lost, or came too early, is said again: she does not sit there and wait.
+local function full()
+	local mine = lap
+	request("Done", { share = Touch.share(lap.touch) }, false, function(result)
+		now.hearts = result.hearts
+		if not result.over then
+			task.delay(0.9, ask)
+		end
+	end, function()
+		if (ctx.Store:Get("session.Hold.now") or {}).done then
+			ask() -- it had arrived after all
+		else
+			task.delay(0.8, function()
+				if lap == mine then
+					full()
+				end
+			end)
+		end
+	end)
+end
+
+local function begin(row: any)
+	now = table.clone(row)
+	local where = place()
+	Hold._spot, Hold._joined = where.there, false
+	local Hud, Mount = ctx:Get("Hud"), ctx:Get("Mount")
+	if Hud then
+		Hud:Quiet("hold", true)
+	end
+	if Mount then
+		Mount:Take("hold")
+	end
+	lap = Lap.new(ctx, now, where)
+	lap.Full = full
+	choice = Choice.new(ctx, now, {
+		Give = function(back: boolean)
+			request("Give", { back = back }, back)
+		end,
+		Treat = function(food: string)
+			request("Treat", { food = food }, false, function(result)
+				now.fed, now.hearts = true, result.hearts
+				lap:Fed(food)
+				choice:Done()
+				if not result.over then
+					task.delay(1, ask)
+				end
+			end)
+		end,
+	})
+	ctx.Stage.Band:RingHold(true)
+	ctx.Cue:Publish("Taken", now)
+end
+
+-- The fight is shown to its end first: the last star, the pop, the lights.
+local function step(dt: number)
+	local row = ctx.Store:Get("session.Hold.now")
+	if not lap then
+		local Ring = ctx:Get("Ring")
+		if row and not (Ring and Ring:Fight()) then
+			begin(row)
+		end
+		return
+	end
+	local Wild, key = wild()
+	local body = key and Wild:Body(key)
+	if body then
+		body:Place(CFrame.new(0, -9000, 0))
+	end
+	lap:Step(dt * ctx.Stage.Time(), if finger.down then finger else other(dt))
+	if lap.phase == "play" then
+		choice:Fill(if now.first then lap.touch.full else 0)
+	end
+	if over then
+		over -= dt
+		if over <= 0 then
+			close(Hold._joined)
+		end
+	elseif not row and not asked then
+		close(false) -- the server has ended it
+	end
+end
+
+function Hold.Init(context)
+	ctx = context
+end
+
+function Hold.Start()
+	ctx.Bin:Add(UserInputService.InputBegan:Connect(down))
+	ctx.Bin:Add(UserInputService.InputChanged:Connect(moved))
+	ctx.Bin:Add(UserInputService.InputEnded:Connect(up))
+	ctx:OnStep(step, { name = "Hold" })
+end
 
 return Hold

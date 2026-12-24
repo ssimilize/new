@@ -1,0 +1,487 @@
+--[[
+	Lap: the picture of holding it. One looks down at one's own two hands; it sits in them and looks up. Its body says how it
+	wants to be held, the finger strokes it, and what it feels is seen in the same frame.
+
+		Lap.new(ctx, now, { x, z, yaw }) -> lap         now = the row of the session (server)
+		lap:Step(dt, finger)                            finger = { down, x, y } on the screen, nil = none
+		lap.touch                                       the game (shared/Touch), from the moment it sits
+		lap.Full = fn()                                 it is over: it is full
+		lap:Fed(food)                                   it eats out of the hand
+		lap:Back(place, size, joined) -> seconds        its lights go home into it; it hops off, is large again, and thanks her
+		lap:Keep(joined) -> seconds                     it hops down and waves
+		lap:Eye() -> CFrame, fov                        the lens
+		lap:Destroy(seconds)
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local BigRows = require(ReplicatedStorage.Content.Big)
+local Foods = require(ReplicatedStorage.Content.Foods)
+local Touch = require(ReplicatedStorage.Systems.Hold.Touch)
+
+local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
+local rad, sin, cos, pi = math.rad, math.sin, math.cos, math.pi
+local exp, min, max, clamp, abs = math.exp, math.min, math.max, math.clamp, math.abs
+local AWAY = CFrame.new(0, -9000, 0)
+local GOLD = Color3.fromRGB(255, 200, 60)
+
+local EYE, PITCH, FOV = 5, -9, 40 -- studs above the ground, degrees
+local SEAT = V(0, 3.42, -4.6) -- where its feet are
+local TALL = 2
+local SIT = 0.55 -- seconds until it sits
+local HALF = TALL * 0.5
+local TEACH = 2.6 -- seconds without a finger until a hand shows it
+
+local Lap = { MIDDLE = SEAT + V(0, HALF * 0.84, 0) }
+Lap.__index = Lap
+
+local function soft(u: number): number
+	u = clamp(u, 0, 1)
+	return u * u * (3 - 2 * u)
+end
+
+function Lap.new(ctx, now, at)
+	local land = ctx:Get("Land")
+	local y = if land and land.Height then land:Height(at.x, at.z) else 0
+	local self = setmetatable({
+		ctx = ctx,
+		now = now,
+		land = land,
+		base = CFrame.new(at.x, y, at.z) * A(0, at.yaw or 0, 0),
+		touch = Touch.new(now.game, now.seed),
+		t = 0,
+		phase = "sit", -- "play" "wait" "back" "keep"
+		since = 0,
+		idle = 0, -- seconds without a finger
+		wrong = 0, -- 1 to 0: it wriggles
+		hop = 0, -- 1 to 0: a giggle, a thump
+		seen = { wrong = 0, hit = 0 },
+		hand = V(1.5, 2.6, -4),
+		handed = 0, -- how much the right hand strokes instead of carrying
+		lights = {},
+		lean = { x = 0, y = 0 },
+	}, Lap) :: any
+	self.body = ctx.Critters.New({
+		line = now.line,
+		form = 1,
+		size = TALL,
+		stuff = now.stuff,
+		coat = now.coat or nil,
+		still = true,
+		own = true,
+		quiet = true,
+		detail = "full",
+	})
+	self.body:LookAt(function()
+		return (self:Eye()).Position
+	end)
+	local Kit = ctx.World.Kit
+	self.left = Kit:Put("toon/hold_cup_l", AWAY, { shadow = false })
+	self.right = Kit:Put("toon/hold_cup_r", AWAY, { shadow = false })
+	self.stroke = Kit:Put("toon/hold_touch", AWAY, { shadow = false })
+	for n = 1, min(now.lights, 8) do
+		local light = Instance.new("Part")
+		light.Name = "Light" .. n
+		light.Shape = Enum.PartType.Ball
+		light.Size = V(0.2, 0.2, 0.2)
+		light.Material, light.Color = Enum.Material.Neon, GOLD
+		light.Anchored, light.CanCollide, light.CanQuery, light.CastShadow = true, false, false, false
+		light.Parent = Workspace
+		self.lights[n] = { part = light, gone = 0 }
+	end
+	self.take = ctx.Stage.Camera:Take({
+		name = "Hold",
+		priority = 50,
+		blend = 0.35,
+		step = function()
+			return self:Eye()
+		end,
+	})
+	self:_mood()
+	return self
+end
+
+function Lap:Eye(): (CFrame, number)
+	local s = self.touch
+	local far = self.far or 0 -- it is large again: the lens goes back and up
+	local bob = sin(self.t * 1.5) * 0.02
+	local eye = V(0, EYE + s.lift * 0.35 + bob + far * 9, far * 26)
+	return self.base * C(eye) * A(rad(PITCH + s.lift * 3 - far * 2), 0, 0), FOV + far * 14
+end
+
+-- Where a point of the screen lies on its body: 0, 0 its belly, y = 1 the top of its head.
+function Lap:On(x: number, y: number): (number, number)
+	local ray = Workspace.CurrentCamera:ViewportPointToRay(x, y)
+	local middle = self.base * (SEAT + V(0, HALF * 0.84, 0))
+	local across, up = self.base.RightVector, Vector3.yAxis
+	local face = across:Cross(up)
+	local down = ray.Direction:Dot(face)
+	if abs(down) < 1e-4 then
+		return 0, 0
+	end
+	local hit = ray.Origin + ray.Direction * ((middle - ray.Origin):Dot(face) / down)
+	return (hit - middle):Dot(across) / HALF, (hit - middle):Dot(up) / HALF
+end
+
+-- The places of the eight games are those of an upright body; what is wide or flat is asked where it is.
+local MOOD = { still = "scared", look = "scared", rock = "calm", hum = "calm" }
+function Lap:_mood()
+	local s = self.touch
+	local mood
+	if self.phase ~= "play" then
+		mood = if self.phase == "sit" then "calm" else "excited"
+	elseif s.right > 0.55 then
+		mood = if s.game == "rub" or s.game == "rock" or s.game == "still" then "sleepy" else "happy"
+	elseif s.full > 0.6 then
+		mood = "happy"
+	else
+		mood = MOOD[s.game] or "calm"
+	end
+	if mood ~= self.moodName then
+		self.moodName = mood
+		self.body:Mood(mood)
+	end
+end
+
+function Lap:_say(what: string, volume: number?)
+	local at = self.base * (SEAT + V(0, TALL, 0))
+	self.ctx.Stage.Sound:Voice(
+		self.now.line,
+		what,
+		{ body = 0, stuff = self.now.stuff, at = at, volume = volume }
+	)
+end
+
+function Lap:_go(phase: string)
+	self.phase, self.since = phase, 0
+	self:_mood()
+end
+
+-- ─── While she plays ─────────────────────────────────────────────────────────────────
+
+function Lap:_play(dt: number, finger: any)
+	local s, stage = self.touch, self.ctx.Stage
+	local touch = { down = false, x = 0, y = 0 }
+	if finger and finger.down then
+		local x, y = self:On(finger.x, finger.y)
+		touch = { down = true, x = x, y = y }
+		self.idle = 0
+	else
+		self.idle += dt
+	end
+	self.finger = if touch.down then touch else nil
+	local was = s.right
+	Touch.step(s, dt, touch)
+	if s.wrong > self.seen.wrong then
+		self.seen.wrong = s.wrong
+		self.wrong = 1
+		self:_say("surprised", 0.7)
+		stage.Buzz("light")
+	end
+	if s.hit > self.seen.hit then
+		self.seen.hit = s.hit
+		self.hop = 1
+		if s.game == "tickle" or s.game == "scratch" then
+			self:_say("giggle")
+		elseif s.game == "lift" then
+			self:_say(if s.ask.y == 1 then "happy" else "giggle", 0.8)
+		end
+		stage.Buzz("light")
+	end
+	if was < 0.6 and s.right >= 0.6 and s.t > (self.said or 0) then
+		self.said = s.t + 1.6
+		self:_say(if s.game == "hum" then "happy" else "purr")
+	end
+	if s.right > 0.6 and s.t > (self.puff or 0) then
+		self.puff = s.t + 0.9
+		stage.Fx:Burst("hearts", self.base * (SEAT + V(0.5, TALL * 0.95, 0.3)), { size = 0.28, count = 2 })
+	end
+	self:_mood()
+	if s.full >= 1 then
+		self:_go("wait")
+		self.hop = 1
+		self:_say("happy")
+		self.body:Do("cheer", { seconds = 1.2 })
+		stage.Fx:Burst("hearts", self.base * (SEAT + V(0, TALL * 1.1, 0.3)), { size = 0.6, count = 9 })
+		stage.Buzz("medium")
+		if self.Full then
+			self.Full()
+		end
+	end
+end
+
+-- What its body does while it is held: x, y, z, pitch, yaw, roll (degrees), tall.
+function Lap:_ask(): (number, number, number, number, number, number, number)
+	local s, t = self.touch, self.t
+	local x, y, z, pitch, yaw, roll, tall = s.tilt * 0.62, s.lift * 0.75, 0, 0, 0, s.tilt * -17, 1
+	if self.phase ~= "play" then
+		return x, y, z, pitch, yaw, roll, tall
+	end
+	local wants = 1 - soft(s.right * 1.4) -- it asks louder while nobody listens
+	local free = self.finger == nil
+	if s.game == "rub" then
+		pitch = 17 + sin(t * 3) * 2 * wants -- belly up
+		y += abs(sin(t * 4)) * 0.05 * wants
+	elseif s.game == "scratch" then
+		roll += -s.ask.x * 34 * (0.75 + 0.25 * sin(t * 7) * wants)
+		pitch = if s.ask.x == 0 then 15 else 0
+		y += if s.right > 0.4 then abs(sin(t * 26)) * 0.03 else 0 -- its leg drums
+	elseif s.game == "rock" then
+		local by = if free then sin(t * 2.9) * 0.34 else 0
+		x += by
+		roll += by * -26
+	elseif s.game == "lift" then
+		if s.ask.y == 1 and s.lift < 0.7 then
+			y += abs(sin(t * 7)) * 0.16
+			pitch = 9
+		elseif s.ask.y == 0 and s.lift > 0.3 then
+			pitch = -14
+		end
+		roll += if s.lift > 0.7 then sin(t * 5) * 7 else 0
+	elseif s.game == "still" then
+		local shiver = (1 - s.full) * (1 - soft(s.right * 1.3))
+		x += sin(t * 31) * 0.05 * shiver
+		yaw = sin(t * 9) * 16 * shiver
+	elseif s.game == "tickle" then
+		roll += s.ask.x * -30 + sin(t * 8) * 4 * wants -- this is where it wriggles
+		pitch = if s.ask.y < -0.4 then 14 else 0
+	elseif s.game == "hum" then
+		local on = s.ask.on
+		self.breath = (self.breath or 0) + ((if on then 1 else 0) - (self.breath or 0)) * 0.12
+		tall = 1 + self.breath * 0.07
+		roll += if on then sin(t * 4.2) * 7 else 0
+	elseif s.game == "look" then
+		local goal = if s.ask.on then 140 else 0
+		self.shy = (self.shy or 0) + (goal - (self.shy or 0)) * 0.16
+		yaw = self.shy
+	end
+	return x, y, z, pitch, yaw, roll, tall
+end
+
+local CARRIED = { lift = true, rock = true, hum = true } -- both hands stay under it
+
+function Lap:_hands(dt: number, seat: CFrame, spread: number)
+	local s = self.touch
+	local breathe = sin(self.t * 1.6) * 0.02
+	local low = -0.02 + breathe
+	self.left:PivotTo(seat * C(-0.52 - spread, low, 0.1) * A(rad(8), rad(-24), rad(-10)))
+	-- The hand that strokes: under the finger, or by itself when she waits too long.
+	local at, alpha = nil, 0
+	if self.phase == "play" then
+		if self.finger then
+			at = self.finger
+		elseif self.idle > TEACH then
+			local show = Touch.auto(s)
+			at, alpha = show, 0.45
+			if not show.down then
+				at = { x = show.x + 0.5, y = show.y - 0.5, up = true }
+			end
+		end
+	end
+	local strokes = at ~= nil and not CARRIED[s.game]
+	self.handed += ((if strokes then 1 else 0) - self.handed) * (1 - exp(-dt * 22))
+	local place = SEAT + V(1.7, -0.9, 1.4)
+	if strokes then
+		place = SEAT
+			+ V(
+				clamp(at.x, -1.6, 1.8) * HALF,
+				HALF * 0.84 + clamp(at.y, -1.4, 1.6) * HALF,
+				if at.up then 1.5 else 0.95
+			)
+	end
+	self.hand += (place - self.hand) * (1 - exp(-dt * (if alpha > 0 then 12 else 40)))
+	local shown = self.handed > 0.04
+	self.stroke:PivotTo(if shown then self.base * C(self.hand) * A(rad(-14), rad(8), rad(-24)) else AWAY)
+	local away = self.handed
+	self.right:PivotTo(
+		seat * C(0.52 + spread + away * 1.3, low - away * 1.4, 0.1 + away * 0.6) * A(rad(8), rad(24), rad(10))
+	)
+	if self.alpha ~= alpha then
+		self.alpha = alpha
+		for _, piece in { self.stroke, table.unpack(self.stroke:GetDescendants()) } do
+			if piece:IsA("BasePart") then
+				piece.LocalTransparencyModifier = alpha
+			end
+		end
+	end
+end
+
+-- Its lights circle over it until it is decided.
+function Lap:_circle(dt: number)
+	local n = #self.lights
+	for index, light in self.lights do
+		local a = self.t * 1.3 + index / n * 2 * pi
+		local at = self.base
+			* (SEAT + V(cos(a) * 1.45, TALL * 0.86 + sin(self.t * 2 + index) * 0.1, sin(a) * 0.75 + 0.1))
+		if self.phase == "back" then
+			light.gone = min(1, light.gone + dt / 0.28 * (if self.since > (index - 1) * 0.09 then 1 else 0))
+			local into = self.base * (SEAT + V(0, TALL * 0.45, 0))
+			at = at:Lerp(into, light.gone * light.gone)
+			if light.gone >= 1 and not light.done then
+				light.done = true
+				light.part.CFrame = AWAY
+				self.ctx.Stage.Sound:Play("light", { count = index })
+				self.body:Gulp(0.4)
+			end
+		end
+		if not light.done then
+			light.part.CFrame = CFrame.new(at)
+		end
+	end
+end
+
+function Lap:Step(dt: number, finger: any)
+	self.t += dt
+	self.since += dt
+	self.wrong = max(0, self.wrong - dt * 1.9)
+	self.hop = max(0, self.hop - dt * 3.2)
+	if self.phase == "sit" and self.since >= SIT and self.body.mesh ~= nil then
+		self:_go("play")
+	elseif self.phase == "play" then
+		self:_play(dt, finger)
+	end
+	if self.leaving then
+		self:_leave(dt)
+	else
+		local x, y, z, pitch, yaw, roll, tall = self:_ask()
+		local drop = 1 - soft(self.since / SIT)
+		if self.phase == "sit" then
+			y += drop * 2.6 - sin(min(1, self.since / SIT) * pi) * 0.1
+		end
+		y += sin(self.hop * pi) * 0.22
+		roll += sin(self.wrong * 26) * 15 * self.wrong
+		yaw += sin(self.wrong * 21) * 12 * self.wrong
+		local seat = self.base * C(SEAT + V(x, y, z))
+		-- It looks at her: her side is +z.
+		self.body:Place(seat * A(0, pi + rad(yaw), 0) * A(rad(pitch), 0, rad(roll)))
+		if abs(tall - (self.tall or 1)) > 0.004 then
+			self.tall = tall
+			self.body:Resize(TALL * tall, 0)
+		end
+		self:_hands(dt, seat * A(0, 0, rad(roll * 0.35)), 0)
+	end
+	self:_circle(dt)
+end
+
+-- ─── What becomes of it ──────────────────────────────────────────────────────────────
+
+function Lap:Fed(food: string)
+	local thing = self.ctx.World.Kit:Put(
+		Foods.ById[food].world .. "/food_" .. food,
+		self.base * C(SEAT + V(0, TALL * 0.55, 0.9)),
+		{ scale = 0.5 }
+	)
+	self.body:Do("eat", { seconds = 0.9 })
+	self.body:Gulp(1)
+	task.delay(0.7, function()
+		self.ctx.World.Kit:Drop(thing)
+	end)
+end
+
+-- place = where it goes (world), size = how large it is there again
+function Lap:Back(place: Vector3, size: number, joined: boolean): number
+	self:_go("back")
+	self.leaving = {
+		from = 0.2 + #self.lights * 0.09 + 0.28,
+		to = place,
+		size = size,
+		joined = joined,
+		pop = false,
+	}
+	self.ctx.Stage.Sound:Play("hold.back", { body = size, stuff = self.now.stuff, line = self.now.line })
+	return self.leaving.from + 0.75 + (if joined then 2.5 else 1.5)
+end
+
+function Lap:Keep(joined: boolean): number
+	self:_go("keep")
+	self.leaving = { from = 0.25, to = nil, size = 0, joined = joined, pop = true }
+	self.ctx.Stage.Sound:Play("hold.keep")
+	return if joined then 0.9 else 1.7
+end
+
+function Lap:_leave(dt: number)
+	local go, t = self.leaving, self.since
+	local seat = self.base * SEAT
+	local facing = pi
+	if self.phase == "keep" then
+		if go.joined then -- it stays: up to her cheek
+			local u = soft(t / 0.5)
+			self.body:Place(self.base * C(SEAT + V(0.35 * u, 0.55 * u, 1.3 * u)) * A(0, pi, rad(-14 * u)))
+		else
+			-- Down it hops, waves, and is off between the flowers.
+			local down = self:_ground(self.base * V(0.6, 0, -9))
+			local u = clamp((t - go.from) / 0.5, 0, 1)
+			local at = seat:Lerp(down, u) + V(0, sin(u * pi) * 1.2, 0)
+			if u >= 1 and not go.waves then
+				go.waves = true
+				self.body:Do("wave", { seconds = 0.8 })
+			end
+			self.body:Place(CFrame.new(at) * self.base.Rotation * A(0, facing, 0))
+		end
+	else
+		local u = clamp((t - go.from) / 0.75, 0, 1)
+		local down = self:_ground(go.to)
+		local at = seat:Lerp(down, u) + V(0, sin(u * pi) * (4 + (down - seat).Magnitude * 0.18), 0)
+		if u >= 1 and not go.pop then
+			go.pop = true
+			local studs = BigRows.SIZES[go.size + 1].studs
+			self.body:Resize(studs, 0.3)
+			self.ctx.Stage.Moment("size", down, {
+				body = go.size,
+				was = 0,
+				stuff = self.now.stuff,
+				line = self.now.line,
+			})
+			self.body:Do("cheer", { seconds = 1.2 })
+			self.far = 0
+		end
+		if go.pop then
+			-- The lens goes back so that all of it is in the picture.
+			local goal = ({ 0, 0, 0.7, 2.6 })[go.size + 1]
+			self.far += (goal - self.far) * (1 - exp(-dt * 5))
+		end
+		local back = t - go.from - 0.75 - 1.4
+		if go.joined and back > 0 then
+			-- And small again, into her hands: it comes along.
+			if not go.home then
+				go.home = true
+				self.body:Resize(TALL, 0.18)
+				self:_say("happy")
+			end
+			local w = clamp((back - 0.15) / 0.6, 0, 1)
+			at = down:Lerp(seat, soft(w)) + V(0, sin(w * pi) * 5, 0)
+			self.far *= exp(-dt * 9)
+			if w >= 1 and not go.hearts then
+				go.hearts = true
+				self.ctx.Stage.Fx:Burst("hearts", seat + V(0, 2.2, 0), { size = 0.8, count = 14 })
+			end
+		end
+		local to = self.base.Position - down
+		facing = if u > 0.9 and to.Magnitude > 1 then math.atan2(-to.X, -to.Z) else nil
+		local turn = if facing then A(0, facing, 0) else self.base.Rotation * A(0, pi, 0)
+		self.body:Place(CFrame.new(at) * turn)
+	end
+	self:_hands(
+		dt,
+		self.base * C(SEAT + V(0, -0.12 * sin(min(1, t * 3) * pi), 0)),
+		if go.home then 0 else 0.12
+	)
+end
+
+function Lap:_ground(at: Vector3): Vector3
+	local y = if self.land and self.land.Height then self.land:Height(at.X, at.Z) else 0
+	return V(at.X, y, at.Z)
+end
+
+function Lap:Destroy(seconds: number?)
+	self.take:Release(seconds or 0.5)
+	self.body:Destroy()
+	for _, thing in { self.left, self.right, self.stroke } do
+		self.ctx.World.Kit:Drop(thing)
+	end
+	for _, light in self.lights do
+		light.part:Destroy()
+	end
+end
+
+return Lap
