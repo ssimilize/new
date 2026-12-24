@@ -20,6 +20,9 @@
 	  Big:Pour(player, from, to, size, wish?) -> boolean, why?       lights out of one thing into another, in one step or not at all
 	  Big:Sizes(player, { [key] = size }) -> { [key] = size }        many at once: first all that shrink, then the largest first;
 	                                            what does not fit any more stays smaller. Answer: what each became
+	  Big:Shine(player, n, why, seconds?)       the sky (a weather, two noses) has n lights in her hand: until it says 0, or for so many
+	                                            seconds. Not counted as borrowed, not in a round; what stands with them pops at the end.
+	                                            In the session a loan with key = why and sky = true, back = false when nobody knows when
 	  Big:Play(player, lights | nil, why?)      a round with equal lights: exactly this many in her hand, every monster may be
 	                                            anything; her own wait outside. nil = over, everything as before; nil, "stay" = over,
 	                                            and every body stays as large as it is now, as far as her own lights carry it
@@ -58,7 +61,8 @@ local purses: { [string]: any } = {}
 local blocks, limits = Providers.new("Big.Block"), Providers.new("Big.Limit")
 local moved: { [string]: number } = {} -- [slot] = lights more or fewer than a body has by nature
 local owned: { [string]: any } = {} -- [key] = { user, purse, size, natural } of own bodies that are not as by nature
-local loans: { any } = {} -- { user, key = false when it is gone, slot, n, back, play = made in a round }
+-- { user, key = false when it is gone, slot, n, back = false: until somebody says so, play = made in a round, sky = Shine }
+local loans: { any } = {}
 local plays: { [number]: any } = {} -- [user] = { lights, why, was = { [key] = size } }
 local dizzy: { [string]: number } = {} -- [key] = when it sinks back
 local hush: any = nil -- while several changes are tried as one: { sizes = { [slot] = .. }, players = {} }, told afterwards
@@ -137,7 +141,7 @@ end
 local function borrowed(player: any): number
 	local sum = 0
 	for _, loan in loans do
-		if counts(loan, player.UserId) and loan.n > 0 then
+		if counts(loan, player.UserId) and loan.n > 0 and not loan.sky then
 			sum += loan.n
 		end
 	end
@@ -149,7 +153,13 @@ end
 local function gifts(player: any): number
 	local sum = 0
 	for _, loan in loans do
-		if loan.n > 0 and loan.key and string.match(loan.key, "^u") and counts(loan, player.UserId) then
+		if
+			loan.n > 0
+			and not loan.sky
+			and loan.key
+			and string.match(loan.key, "^u")
+			and counts(loan, player.UserId)
+		then
 			sum += loan.n
 		end
 	end
@@ -197,7 +207,7 @@ local function show(player: any)
 		local list = {}
 		for _, loan in loans do
 			if counts(loan, player.UserId) then
-				table.insert(list, { key = loan.key, n = loan.n, back = loan.back })
+				table.insert(list, { key = loan.key, n = loan.n, back = loan.back, sky = loan.sky })
 			end
 		end
 		local play = plays[player.UserId]
@@ -271,7 +281,10 @@ local function yield(player: any, n: number)
 	local me = "u" .. player.UserId
 	for index = 1, #loans do
 		local loan = loans[index]
-		local giver = loan.n > 0 and loan.key and tonumber(string.match(loan.key, "^u(%-?%d+)$"))
+		local giver = loan.n > 0
+			and not loan.sky
+			and loan.key
+			and tonumber(string.match(loan.key, "^u(%-?%d+)$"))
 		if n > 0 and giver and counts(loan, player.UserId) then
 			local back = math.min(n, loan.n)
 			n -= back
@@ -336,7 +349,7 @@ local function fit(player: any)
 			local me = player.UserId
 			settle(function(loan)
 				return loan.n < 0 and counts(loan, me)
-					or loan.n > 0 and loan.key == "u" .. me and not loan.play
+					or loan.n > 0 and not loan.sky and loan.key == "u" .. me and not loan.play
 			end)
 			break
 		end
@@ -391,7 +404,7 @@ function settle(over: (any) -> boolean)
 		local loan = loans[index]
 		if loan and over(loan) then
 			table.remove(loans, index)
-			if loan.key and not string.match(loan.key, "^u") then
+			if loan.key and not loan.sky and not string.match(loan.key, "^u") then
 				if owned[loan.key] then
 					sink(loan.key) -- a hand let go of a thing at a home
 				else
@@ -682,6 +695,30 @@ function Big:Lend(player: any, friend: any, n: number): (boolean, string?)
 	return true
 end
 
+function Big:Shine(player: any, n: number?, why: string, seconds: number?)
+	local count, mine = n or 0, nil
+	for index, loan in loans do
+		if loan.sky and loan.user == player.UserId and loan.key == why then
+			mine = index
+			break
+		end
+	end
+	if count <= 0 then
+		if mine then
+			table.remove(loans, mine)
+		end
+	else
+		local loan = if mine
+			then loans[mine]
+			else { user = player.UserId, key = why, slot = why, play = false, sky = true }
+		loan.n, loan.back = count, if seconds then ctx:Exact() + seconds else false
+		if not mine then
+			table.insert(loans, loan)
+		end
+	end
+	fit(player)
+end
+
 function Big:Play(player: any, lights: number?, why: string?)
 	local user = player.UserId
 	local play = plays[user]
@@ -798,7 +835,7 @@ function Big.Init(context)
 	ctx:Every(1, function()
 		local now = ctx:Exact()
 		settle(function(loan)
-			return loan.back <= now
+			return loan.back and loan.back <= now
 		end)
 		for key, till in table.clone(dizzy) do
 			local body, look = owned[key], Big:Look(key)

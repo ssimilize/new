@@ -397,6 +397,49 @@ return function(t)
 			end
 		)
 
+		it(
+			"the sky lends lights nobody has to give back: a weather until it ends, two noses for their time",
+			function()
+				local h, Big = world()
+				local p, q = h:Join(), h:Join()
+				local mama = "m_" .. p.UserId .. "_1"
+				Big:Shine(p, 2, "ufo") -- a word with a u is no friend
+				expect(Big:Free(p)).toBe(3)
+				expect(h:Client(p).session.Big.loans).toEqual({
+					{ key = "ufo", n = 2, back = false, sky = true },
+				})
+				Big:Shine(p, 2, "ufo") -- twice is once
+				Big:Shine(p, 1, "nose", 90)
+				expect(Big:Free(p)).toBe(4)
+				h:Call(p, "Big.Size", { key = mama, size = 2 })
+				h:Advance(1)
+				h:Call(p, "Big.Size", { key = "t_4", size = 0 }) -- the hand can still borrow all it may
+				expect(Big:Free(p)).toBe(1 + 2 + 1 + 8 - Rules.cost(2))
+				h:Advance(1)
+				h:Call(p, "Big.Size", { key = "t_4", size = 3 })
+				Big:Play(p, 1, "ring") -- none of it in a round
+				expect(Big:Free(p)).toBe(1 - 1)
+				Big:Play(p, nil)
+				h:Advance(1)
+				expect(Big:Size(mama)).toBe(2)
+				h:Advance(90) -- the noses' light goes: one is over, and it still fits
+				expect(Big:Free(p)).toBe(3 - Rules.cost(2))
+				Big:Shine(p, 0, "ufo")
+				expect(Big:Size(mama)).toBe(1)
+				expect(Big:Free(p)).toBe(0)
+				-- lent on to a friend, and then the sky takes them back: they come home early, none is left over
+				Big:SetSize(p, mama, 0)
+				Big:Shine(p, 2, "ufo")
+				expect((Big:Lend(p, q, 3))).toBe(true)
+				Big:Shine(p, nil, "ufo")
+				expect(Big:Free(p)).toBe(1)
+				expect(Big:Free(q)).toBe(1)
+				Big:Shine(q, 2, "ufo")
+				h:Leave(q)
+				expect(Big:Free(p)).toBe(1)
+			end
+		)
+
 		it("grants beyond twelve are not lost: they burn at home", function()
 			local h, Big = world()
 			local p = h:Join()
@@ -518,6 +561,9 @@ return function(t)
 				local sum = Big:Free(owner, "home")
 				for _, p in players do
 					sum += Big:Free(p)
+					for _, loan in h:Session(p, "Big").loans do
+						sum -= if loan.sky then loan.n else 0 -- the sky has its own
+					end
 				end
 				for _, key in keys do
 					local by = home[key]
@@ -528,12 +574,19 @@ return function(t)
 				end
 				return sum
 			end
+			for _, p in players do -- one of each two sinks back whenever it is larger than a kitten
+				holds["m_" .. p.UserId .. "_1"], holds["m_" .. p.UserId .. "_2"] = 0, 3
+			end
+			local fainted = 0
+			h.kernel.Bus:Subscribe("Big.Dizzy", function()
+				fainted += 1
+			end)
 			local before = all()
 			local poured = 0
 			for round = 1, 1000 do
 				local p = players[rng:Int(1, 3)]
 				local key, other = keys[rng:Int(1, #keys)], keys[rng:Int(1, #keys)]
-				local way = rng:Int(1, 10)
+				local way = rng:Int(1, 11)
 				rules.hand = rng:Int(0, 3)
 				if way <= 5 then
 					Big:SetSize(p, key, rng:Int(0, 3), rng:Chance(0.5))
@@ -547,6 +600,13 @@ return function(t)
 					Big:Sizes(p, { [key] = rng:Int(0, 3), [other] = rng:Int(0, 3) })
 				elseif way == 9 then
 					Big:Lend(p, players[rng:Int(1, 3)], 1)
+				elseif way == 10 then
+					Big:Shine(
+						p,
+						rng:Int(0, 2),
+						if rng:Chance(0.5) then "comet" else "nose",
+						if rng:Chance(0.5) then 30 else nil
+					)
 				else
 					h:Advance(rng:Int(1, 60))
 				end
@@ -584,6 +644,12 @@ return function(t)
 				end
 			end
 			expect(poured > 20).toBe(true)
+			expect(fainted > 20).toBe(true)
+			for _, p in players do
+				Big:Shine(p, 0, "comet")
+				Big:Shine(p, 0, "nose")
+				holds["m_" .. p.UserId .. "_1"], holds["m_" .. p.UserId .. "_2"] = nil, nil
+			end
 			h:Advance(200)
 			for key, size in natural do
 				expect(Big:Size(key)).toBe(size)
