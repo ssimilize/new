@@ -109,6 +109,8 @@ return function(t)
 			end
 			stand(0, 3, 30, 3)
 			local yard = home:_parts().mine
+			expect(c:Problems()).toEqual({})
+			expect(yard.want[slots[2]] ~= nil).toBe(true)
 			local function tip(slot)
 				local up = yard.pieces[slot].At.UpVector
 				return math.deg(math.acos(math.clamp(up.Y, -1, 1)))

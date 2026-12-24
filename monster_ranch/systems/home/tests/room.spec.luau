@@ -106,6 +106,9 @@ return function(t)
 					return {
 						Busy = function() end,
 						Lead = function() end,
+						Place = function()
+							return c.character.PrimaryPart.CFrame
+						end,
 						Take = function() end,
 						Give = function() end,
 						Size = function()

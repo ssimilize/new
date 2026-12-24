@@ -41,6 +41,11 @@ return function(t)
 			expect(count >= 8).toBe(true) -- of the lands that are open, without their legends
 			-- Who liked it before comes back sooner.
 			local line = first[1].line
+			for other, n in came do -- the one that came least: the favourites of this ranch are there nearly always
+				if n < came[line] or n == came[line] and other < line then
+					line = other
+				end
+			end
 			local again = 0
 			for period = 1, 300 do
 				for _, guest in Guests.pick(pieces, { [line] = 1 }, 7, period, 0) do
@@ -170,13 +175,14 @@ return function(t)
 			expect(after - before).toBe(got.gift.n)
 			-- A treat for it: of the kind there is most of, once a visit.
 			Bag:Add(p, "treat", "apple", 5, "test")
+			local apples = Bag:Count(p, "treat", "apple") -- its present may have been some
 			h:Advance(1.1)
 			local fed = h:Call(p, "Home.Feed", { guest = "g1" })
 			expect(fed.food).toBe("apple")
 			expect(fed.likes).toBe(2)
 			h:Advance(1.1)
 			expect(h:Call(p, "Home.Feed", { guest = "g1" }).likes).toBe(2)
-			expect(Bag:Count(p, "treat", "apple")).toBe(4)
+			expect(Bag:Count(p, "treat", "apple")).toBe(apples - 1)
 			save.guests.g1.gift = { kind = "star", id = "all", n = 5 }
 			h:Advance(1.1)
 			expect(h:Call(p, "Home.Greet", { guest = "g1" }).joined).toBe("m2")

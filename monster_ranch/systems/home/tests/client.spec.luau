@@ -164,7 +164,7 @@ return function(t)
 			expect(piece.Scale < 0.2).toBe(true)
 			local folder = home:_parts().others[b.UserId].folder
 			h:Leave(b)
-			c:Advance(1, FRAME)
+			c:Advance(2, FRAME) -- the server here steps once a second, and the phone looks four times a second
 			expect(home:Root(key)).toBeNil()
 			expect(folder.Parent).toBeNil()
 			expect(c:Problems()).toEqual({})

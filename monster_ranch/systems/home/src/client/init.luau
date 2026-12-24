@@ -419,6 +419,20 @@ local function controls()
 		return hammer(nil)
 	end))
 	ctx.Bin:Add(put("tray", build.On, bar))
+	-- Nobody rides while she builds: ladder, team and map step aside.
+	local quiet = Live.Effect(function()
+		local on = build.On()
+		Live.Untrack(function()
+			Hud:Quiet("build", on)
+			return nil
+		end)
+	end)
+	ctx.Bin:Add(function()
+		if type(quiet) == "function" then
+			quiet()
+		end
+		Hud:Quiet("build", false)
+	end)
 end
 
 -- ─── For others ──────────────────────────────────────────────────────────────────────
