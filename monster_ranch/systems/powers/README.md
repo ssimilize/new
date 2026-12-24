@@ -37,7 +37,7 @@ the ground (bloom), out and back (echo), sideways and double (copy).
 
 ## Meetings
 
-Nobody has to know them. Each is a row in `Meetings.luau`; `tests/meetings.spec.luau` lets every one of them happen.
+Nobody has to know them. Each is a row in `Meetings.luau`; `tests/{meetings,chains}.spec.luau` let them happen.
 
 **A. Power with power** (rule 3). Twelve pairs have a wonder of their own, the finished duets; every other pair is a heart: both hang half as long again.
 
@@ -62,7 +62,7 @@ Nobody has to know them. Each is a row in `Meetings.luau`; `tests/meetings.spec.
 |---|---|---|---|
 | 13 | mill, wheel, fan | bolt | updraft: it blows |
 | 14 | mill, wheel, fan | updraft | bolt: it is a dynamo, lamps go on |
-| 15 | lamp | bolt | bolt to the next dark lamp, as long as one stands near enough |
+| 15 | lamp that somebody has made larger than it is by nature | bolt | bolt to the next dark lamp |
 | 16 | bell, gong | slam, lasso | echo: hidden things answer |
 | 17 | fountain, pond | comet | slow cloud: steam, and it rains |
 | 18 | fountain, pond | bolt | bubble: it foams over |
@@ -72,7 +72,7 @@ Nobody has to know them. Each is a row in `Meetings.luau`; `tests/meetings.spec.
 | 22 | balloon | comet | float: it takes the things around along |
 
 *The chain of the first evening:* a kitten's bolt, a mill, the mill blows, a cloud hangs there (a friend's), it is spun over the garden, it rains, the garden
-opens. Six answers for one spark. A chain ends after six steps, and no thing answers twice in it.
+opens. Four answers for one spark (`tests/chains.spec.luau`). A chain ends after six steps, and no thing answers twice in it.
 
 **C. Power with stuff**: what the monster is made of bends each of the twelve in the same way.
 

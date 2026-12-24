@@ -9,14 +9,18 @@ return function(T, _Content)
 			Cast = { args = T.struct({ x = place, z = place, key = T.optional(T.id) }), rate = 1 },
 		},
 		Events = {
-			"Cast", -- { user, key, power, size, x, z, tx, tz, keys }: to everybody near
+			-- To everybody who can see it: the topic Cast without line and reach
+			"Cast",
 		},
 		Topics = {
-			"Cast", -- player, { key, line, power, stuff, size, shape, x, z, tx, tz, reach, keys }
+			-- player, { id, key, line, power, stuff, size, shape, x, z, tx, tz, reach, land, keys, step, from = false | key of a thing,
+			-- meet = false | id of Meetings, awake = 1 | 2: how long things stay awake, quiet = boolean }
+			"Cast",
+			"Met", -- player, { meet, users = { userId }, x, z, size }: two powers became a wonder
 		},
 		Cues = {
-			"Cast", -- the same table as the event
+			"Cast", -- the same table as the event; the own one at the touch, with id = 0
 		},
-		State = { session = true },
+		State = { session = true, global = true },
 	}
 end
