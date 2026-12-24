@@ -87,7 +87,12 @@ function Bed:Names(): { string }
 		end
 	end
 	for _, one in self.form.parts or {} do
-		table.insert(names, one[1])
+		if not table.find(names, one[1]) then
+			table.insert(names, one[1])
+		end
+	end
+	if self.row.ways and self.row.ways.lit then
+		table.insert(names, self.row.ways.lit)
 	end
 	local cover = self.row.ways and self.row.ways.cover
 	if cover and not table.find(names, cover) then

@@ -13,6 +13,12 @@
 	  house = "roll"      she rolls like a dumpling
 	  house = "slide"     he slides on his belly        horse = "waddle"   and thinks he is running
 
+	  house = "hop"       in Jelly Lagoon a ring wave runs out from each landing: jump over it on the beat
+	  horse = "skip"      a skip on every beat but the fourth
+	  house = "fly"       low circles over a shadow     horse = "skim"     on the skin of the water
+	  house = "drift"     the wind carries him; a gust turns him inside out and he comes down
+	  horse = "lamps"     the lamp he runs to goes on first
+
 		Ways.new(ctx, row, height) -> way
 		way:Step(place: CFrame, now, see) -> CFrame     where it is drawn       way:Destroy()
 ]]
@@ -26,6 +32,9 @@ local JUMP, HIGH = 46, 24 -- studs of one jump, and how high
 local CLOUD, INKY = 44, Color3.fromRGB(52, 28, 92) -- how wide the ring of drawings is, and what colour its cloud
 local THROW = 24 -- so near one is thrown
 local SNEEZE = 2.6
+local SNEEZES = { plush = "feathers", jelly = "bubbles" }
+local RING, RUN = 18, 40 -- balls in the ring of a wave, studs it runs in a second
+local BEAT = 0.5
 local floor, max, sin, sqrt = math.floor, math.max, math.sin, math.sqrt
 
 function Ways.new(ctx: any, row: any, height: (number, number) -> number): any
@@ -60,8 +69,71 @@ function Ways:_shadow(at: Vector3?, wide: number)
 	end
 end
 
+-- A ring runs out from where she came down; who does not jump over it on the beat is lifted off her feet.
+function Ways:_ring(now: number)
+	local ring = self.ring
+	if not ring then
+		return
+	end
+	local t = now - ring.at
+	local far = t * RUN
+	if t > 2 then
+		for _, ball in ring.balls do
+			ball:Destroy()
+		end
+		self.ring = nil
+		return
+	end
+	local high = 6 * (1 - t / 2) + 0.4
+	for i, ball in ring.balls do
+		local a = i / RING * 2 * math.pi
+		local x, z = ring.x + math.cos(a) * far, ring.z + sin(a) * far
+		ball.Size = Vector3.new(4 + far * 0.36, high, high * 1.4)
+		ball.CFrame = CFrame.new(x, max(0, self.height(x, z)) + high * 0.2, z)
+			* CFrame.Angles(0, -a + math.pi / 2, 0)
+	end
+	local Mount = self.ctx:Get("Mount")
+	local mine = Mount and Mount:Place()
+	if mine and not ring.hit and Mount:Size() <= 1 then
+		local out = (mine.Position - Vector3.new(ring.x, mine.Position.Y, ring.z))
+		local ground = max(0, self.height(mine.Position.X, mine.Position.Z))
+		if math.abs(out.Magnitude - far) < 3 and out.Magnitude > 4 then
+			ring.hit = true
+			if mine.Position.Y - ground < high * 0.7 then
+				Mount:Fling(44, out.Unit.X * 20, out.Unit.Z * 20)
+				self.ctx.Stage.Buzz("medium")
+			end
+		end
+	end
+end
+
+function Ways:_wave(at: Vector3, now: number)
+	local balls = if self.ring then self.ring.balls else {}
+	for i = #balls + 1, RING do
+		local ball = Instance.new("Part")
+		ball.Name = "HillWave"
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = ball
+		ball.Color = if i % 2 == 0 then Color3.fromRGB(232, 253, 255) else Color3.fromRGB(110, 218, 236)
+		ball.Material = Enum.Material.SmoothPlastic
+		ball.Anchored, ball.CastShadow = true, false
+		ball.CanCollide, ball.CanQuery, ball.CanTouch = false, false, false
+		ball.Parent = workspace
+		balls[i] = ball
+	end
+	self.ring = { at = now, x = at.X, z = at.Z, balls = balls }
+end
+
 function Ways:_land(at: Vector3, now: number)
 	local Stage = self.ctx.Stage
+	if self.row.land == "jelly" then
+		at = Vector3.new(at.X, max(0, at.Y), at.Z)
+		Stage.Fx:Burst("splash", at, { size = 6, ground = at.Y })
+		Stage.Sound:Play("step.giant", { at = at })
+		self:_wave(at, now)
+		return
+	end
 	Stage.Fx:Burst("petals", at + Vector3.new(0, 4, 0), { size = 5, ground = at.Y })
 	Stage.Fx:Burst("dust", at, { size = 5, ground = at.Y })
 	Stage.Sound:Play("step.giant", { at = at })
@@ -107,7 +179,12 @@ function Ways:_garden(now: number, see: any)
 	if on and #self.covers == 0 then
 		for i, p in self.row.hides do
 			local at = CFrame.new(p[1], self.height(p[1], p[2]), p[2]) * CFrame.Angles(0, i * 1.9, 0)
-			table.insert(self.covers, { thing = self:_kit(self.ways.cover, at), at = at })
+			local lit = self.ways.lit
+			table.insert(self.covers, {
+				thing = self:_kit(self.ways.cover, at, self.ways.scale),
+				lit = lit and self:_kit(lit, at * CFrame.new(0, -200, 0)),
+				at = at,
+			})
 		end
 	elseif not on then
 		self:_mow()
@@ -116,7 +193,8 @@ function Ways:_garden(now: number, see: any)
 	local sits = now >= see.leg.till
 	for i, one in self.covers do
 		local lean, up = 0.05 * sin(now * 1.4 + i), 0
-		if sits and (one.at.X - x) ^ 2 + (one.at.Z - z) ^ 2 < 9 then
+		local here = sits and (one.at.X - x) ^ 2 + (one.at.Z - z) ^ 2 < 9
+		if here then
 			-- It tickles, it tickles more, atchoo.
 			local t = (now - see.leg.till) % SNEEZE / SNEEZE
 			lean = sin(now * 34) * 0.12 * t * t
@@ -125,22 +203,26 @@ function Ways:_garden(now: number, see: any)
 			if count > 0 and count ~= self.sneezed then
 				self.sneezed = count
 				local at = one.at.Position + Vector3.new(0, 9, 0)
-				self.ctx.Stage.Fx:Burst(
-					if self.row.land == "toon" then "petals" else "feathers",
-					at,
-					{ size = 1.4 }
-				)
+				self.ctx.Stage.Fx:Burst(SNEEZES[self.row.land] or "petals", at, { size = 1.4 })
 				self.ctx.Stage.Sound:Play("poof", { at = at })
 				self.ctx.Stage.Sound:Voice(self.row.line, "surprised", { kg = 1, at = at })
 			end
 		end
-		one.thing:PivotTo(one.at * CFrame.new(0, up * 1.6, 0) * CFrame.Angles(lean - up * 0.3, 0, lean))
+		local at = one.at * CFrame.new(0, up * 1.6, 0) * CFrame.Angles(lean - up * 0.3, 0, lean)
+		if one.lit then -- the lamp he sits under is the only one that is on
+			one.lit:PivotTo(if here then at else at * CFrame.new(0, -200, 0))
+			at = if here then at * CFrame.new(0, -200, 0) else at
+		end
+		one.thing:PivotTo(at)
 	end
 end
 
 function Ways:_mow()
 	for _, one in self.covers do
 		self.ctx.World.Kit:Drop(one.thing)
+		if one.lit then
+			self.ctx.World.Kit:Drop(one.lit)
+		end
 	end
 	table.clear(self.covers)
 	self.sneezed = nil
@@ -326,7 +408,73 @@ end
 
 -- ─────────────────────────────────────────────────────────────────────────────────────
 
+-- ─── jelly ───────────────────────────────────────────────────────────────────────────
+
+-- Where there is water a house wades, and what is smaller swims.
+local WADE = { ["0"] = -0.5, ["1"] = -2, ["2"] = -9 }
+
+function Ways:_wet(place: CFrame, now: number, see: any): CFrame
+	local ways, leg = self.ways, see.leg
+	local deep = WADE[tostring(see.size)]
+	if deep and place.Y < deep then
+		place += Vector3.new(0, deep - place.Y, 0)
+	end
+	local away = see.mood == "run" and now < leg.till
+	local since, left = now - leg.at, leg.till - now
+	if see.size == 2 and (ways.house == "fly" or ways.house == "drift") then
+		if not away then
+			self:_shadow(nil, 0)
+			return place
+		end
+		local x, z = Event.at(leg, now)
+		self:_shadow(Vector3.new(x, max(0, self.height(x, z)), z), 24)
+		local up = math.min(1, since / 0.8, left / 0.8)
+		up = up * up * (3 - 2 * up)
+		if ways.house == "fly" then
+			-- Low circles over her own shadow.
+			local a = now * 2.2
+			return place
+				* CFrame.new(math.cos(a) * 7 * up, (15 + 3 * sin(now * 1.7)) * up, sin(a) * 7 * up)
+				* CFrame.Angles(0, 0, 0.3 * sin(a) * up)
+		end
+		-- The wind carries him; at the last gust he turns inside out, and down he comes.
+		local gust = math.clamp((1.4 - left) / 1.1, 0, 1)
+		return place
+			* CFrame.new(5 * sin(now * 0.9) * up, 26 * up + 13 * up, 0)
+			* CFrame.Angles(gust * 2 * math.pi, 0, 0.22 * sin(now * 1.3) * up)
+			* CFrame.new(0, -13 * up, 0)
+	end
+	if see.size == 1 and away then
+		if ways.horse == "skip" then
+			local n = floor(now / BEAT)
+			return if n % 4 == 3
+				then place
+				else place + Vector3.new(0, 4.5 * sin(now / BEAT % 1 * math.pi), 0)
+		elseif ways.horse == "skim" then
+			if now > (self.squirt or 0) then
+				self.squirt = now + 0.25
+				self.ctx.Stage.Fx:Burst("splash", place.Position, { size = 2, ground = max(0, place.Y) })
+			end
+			local lift = max(0, 1.5 - place.Y)
+			return place
+				* CFrame.new(0, lift + 0.5 * sin(now * 5), 0)
+				* CFrame.Angles(0, 0, 0.16 * sin(now * 2.6))
+		elseif ways.horse == "lamps" and leg.at ~= self.lamp then
+			-- He runs to the next lamp because it is on.
+			self.lamp = leg.at
+			local y = self.height(leg.x1, leg.z1)
+			local at = Vector3.new(leg.x1 + 4, y, leg.z1 + 4)
+			table.insert(self.beds, { thing = self:_kit(ways.lit, CFrame.new(at)), at = at, since = now })
+		end
+	end
+	return place
+end
+
 function Ways:Step(place: CFrame, now: number, see: any): CFrame
+	self:_ring(now)
+	if self.row.land == "jelly" then
+		place = self:_wet(place, now, see)
+	end
 	if self.ways.house == "ink" then
 		if see.size == 2 and see.mood ~= "home" then
 			self:_ink(place, now)
@@ -361,6 +509,10 @@ function Ways:Step(place: CFrame, now: number, see: any): CFrame
 end
 
 function Ways:Destroy()
+	for _, ball in if self.ring then self.ring.balls else {} do
+		ball:Destroy()
+	end
+	self.ring = nil
 	self:_cut()
 	self:_mow()
 	self:_cards(0, 0)

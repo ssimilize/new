@@ -339,4 +339,138 @@ return {
 			{ "plush/flowers", -36, -70, 70, 1.3, 2 },
 		},
 	},
+	-- Flat on her belly with all fours out, a wave of water from her back over her brow, a little sea on top.
+	burble = {
+		domes = {
+			{ 0, 12, 60, 56, 62 }, -- shoulders
+			{ 0, -36, 70, 62, 68 },
+			{ 0, -78, 52, 44, 50 }, -- hips
+			{ -54, 34, 30, 34, 32 },
+			{ 54, 34, 30, 34, 32 },
+			{ -54, -70, 32, 36, 34 },
+			{ 54, -70, 32, 36, 34 },
+			{ 0, 50, 44, 34, 40 },
+		},
+		feet = {
+			{ 0, 70, 50, 42, 68 },
+			{ -26, 106, 16, 22, 18 },
+			{ 26, 106, 16, 22, 18 },
+			{ 86, -22, 20, 20, 24 },
+		},
+		reach = 124,
+		middle = { 0, -18 },
+		head = { 0, 4, 68, 0, 0, 0 },
+		ears = { { 40, 44, 58, 0, 14, 0 }, { -40, 44, 58, 0, 166, 0 } },
+		paws = { { -28, 0, 104, 0, -10, 0 }, { 28, 0, 104, 0, 10, 0 } },
+		parts = {
+			{ "jelly/burble_wave", 0, 0, 0, 0, 0, 0 },
+			{ "jelly/burble_fan", 0, 24, -108, 0, 0, 0 },
+			{ "jelly/burble_chest", 86, 4, -22, 0, 70, -7 },
+		},
+		load = {
+			{ "jelly/shore_rug", 0, -6, 6, 0.86 },
+			{ "jelly/lolly", -32, 0, 10, 1.1, "back", 0, 0, 24 },
+			{ "jelly/lolly", 34, 0, 22, 1, "back", 90, 0, -20 },
+			{ "jelly/cane", 22, 0, 36, 1, "back", 40, 14, -10 },
+			{ "jelly/burble_chest", -24, 4, 32, 0.7, "back", 200, 0, 14 },
+		},
+		groves = {
+			{ "jelly/burble_sea", 0, -38, 20, 1, 5 },
+			{ "jelly/lolly", -46, -8, 30, 1.1, 5 },
+			{ "jelly/lolly", 44, -14, 200, 1.2, 5 },
+			{ "jelly/lolly", 28, -86, 120, 1, 5 },
+			{ "jelly/cane", -30, -84, 60, 1.1, 5 },
+			{ "jelly/cane", 46, -54, 160, 1, 5 },
+			{ "jelly/cherry", -50, -42, 0, 1, 4 },
+		},
+	},
+	-- Flat on the water, the wings out to both sides, the ends rolled up.
+	pancake = {
+		domes = {
+			{ 0, -4, 66, 58, 32 },
+			{ 0, 24, 46, 34, 28 },
+			{ -58, -6, 52, 40, 23 },
+			{ 58, -6, 52, 40, 23 },
+			{ -94, -14, 34, 28, 15 },
+			{ 94, -14, 34, 28, 15 },
+		},
+		feet = {
+			{ 0, -14, 40, 40, 66 }, -- the glass
+			{ 0, 44, 42, 32, 46 },
+			{ 46, -84, 26, 18, 13 },
+			{ -114, -12, 16, 18, 34 },
+			{ 114, -12, 16, 18, 34 },
+		},
+		reach = 132,
+		middle = { 0, -4 },
+		head = { 0, 2, 44, 0, 0, 0 },
+		ears = { { -24, 40, 40, 0, -10, 18 }, { 24, 40, 40, 0, 10, -18 } },
+		paws = { { -104, 2, -12, 0, 180, 0 }, { 104, 2, -12, 0, 0, 0 } },
+		parts = {
+			{ "jelly/pancake_dome", 0, 27, -14, 0, 0, 0 },
+			{ "jelly/pancake_tail", 0, 2, -52, 0, 0, 0 },
+		},
+		lights = { 30, 112 },
+		load = {
+			{ "jelly/shore_rug", 0, -10, 26, 0.7 },
+			{ "jelly/lolly", -34, -4, 24, 1.1, "back", 0, 0, 26 },
+			{ "jelly/lolly", 36, -4, 34, 1, "back", 80, 0, -24 },
+			{ "jelly/cane", 12, -4, 50, 1.1, "back", 0, 18, 6 },
+			{ "jelly/cherry", -14, -2, 48, 1, "back", 0, 12, 10 },
+		},
+		groves = {
+			{ "jelly/lolly", -50, -6, 0, 1.1, 3 },
+			{ "jelly/lolly", 54, -14, 120, 1.2, 3 },
+			{ "jelly/lolly", -74, -18, 60, 0.9, 3 },
+			{ "jelly/cane", 74, -4, 20, 1, 3 },
+			{ "jelly/cane", -42, -32, 220, 1.1, 3 },
+			{ "jelly/cherry", 42, -36, 0, 1, 2 },
+			{ "jelly/cherry", -60, 10, 90, 0.8, 2 },
+		},
+	},
+	-- Furled and upright on the cape, the face in the lowest fold, the handle out into the surf.
+	lamplight = {
+		domes = {
+			{ 0, -8, 24, 24, 146 },
+			{ 0, -8, 37, 37, 112 },
+			{ 0, -8, 50, 50, 70 },
+			{ 0, -8, 62, 60, 30 },
+		},
+		feet = { { 0, 34, 44, 36, 58 }, { -30, 74, 24, 20, 9 }, { 30, 74, 24, 20, 9 } },
+		arms = {
+			{
+				ridge = {
+					wide = 12,
+					points = {
+						{ 0, 18, -44 },
+						{ 0, 17, -72 },
+						{ 2, 17, -98 },
+						{ 12, 17, -122 },
+						{ 34, 17, -132 },
+						{ 54, 17, -120 },
+						{ 58, 17, -100 },
+					},
+				},
+			},
+		},
+		reach = 80,
+		middle = { 0, -8 },
+		glow = true,
+		head = { 0, 4, 34, 0, 0, 0 },
+		ears = { { 24, 54, 34, 0, 0, 0 }, { -24, 54, 34, 0, 180, 0 } },
+		paws = { { -30, 0, 78, 0, -14, 0 }, { 30, 0, 78, 0, 14, 0 } },
+		parts = { { "jelly/lamplight_handle", 0, 0, 0, 0, 0, 0 } },
+		lights = { 90, -52 },
+		load = {
+			{ "jelly/shore_rug", 0, -8, 10, 0.6 },
+			{ "jelly/cane", -22, 0, 10, 1.1, "back", 0, 0, 24 },
+			{ "jelly/lolly", 24, 0, 18, 1, "back", 0, 0, -24 },
+			{ "jelly/lamplight_lamp_on", 0, 2, 28, 1.6, "back", 0, 10, 8 },
+		},
+		groves = {
+			{ "jelly/cane", -48, -34, 0, 1.1, 5 },
+			{ "jelly/lolly", 48, -36, 90, 1.1, 5 },
+			{ "jelly/cherry", -56, 6, 0, 0.9, 4 },
+		},
+	},
 }

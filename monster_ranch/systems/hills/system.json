@@ -14,7 +14,8 @@
 		"bag",
 		"story",
 		"nests",
-		"world_plush"
+		"world_plush",
+		"world_jelly"
 	],
 	"api": [
 		"Hills:Awake() -> any",
