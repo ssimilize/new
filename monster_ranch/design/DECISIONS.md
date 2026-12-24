@@ -46,3 +46,14 @@ nine stuffs stay as they are written there.
 none of them needs another design. Rule from it: **who changes the owner of something asks first whether both ends can be done, then does both.**
 
 **Replaces** nothing; first answer to this question.
+
+## 2026-12-24: The open world, riskiest assumption R3, "a kitten and a hill fit into one picture on a phone": KEEP, with one change
+
+**Decided.** The group photo: small ones in front, big ones behind, every size in its own row, so its size on the screen says its size. The hill stays 96 studs. New: **every body is scaled in the ring by its real head** (`Places.fit(crown, top, floats)` of `labs/ring`), and the shares of the picture's height become 28 / 38 / 52 / 76 %, measured to the top of the head, not of the crown. What must hold for all 36 families in all sixteen pairs, at rest: both eyes of both in the picture and not behind a button; neighbours in size differ by at least a third; a hill fills at least two thirds of the height, a crown or a wing of it may leave the picture. Under each fighter lies a patch of light, golden mine, blue the other one.
+
+**Why.** On 568 x 320 all sixteen pairs show who is who with whole heads (`labs/ring/shots/sixteen_pairs.jpg`, shares 28 / 36 / 46 / 64). The ring as built (34 / 50 / 68 / 92, bodies up to 1.7 tall with crown) cut off the head of most families as house and hill: eyes in the picture for 5 of 36 families when a hill meets a kitten (`lune run labs/ring/real`). The lab's own shares were changed a little by the lead: at 64 % a hill looks only twice as tall as a kitten, and the size is what the game is about.
+
+**Not answered.** Judged on still pictures, not by a child with a clock; not seen in Studio or on a phone. The hardest call is horse or house of the same family.
+
+**Replaces** the shares in `systems/ring/src/shared/Places.luau`; first answer to this question.
+

@@ -229,3 +229,17 @@ What it found (`SIM.md`): the second week holds for the regular player. Whoever 
 6. **Whoever comes later** (day 60, day 150) begins like everybody: three lands are open, each further one opens for her when she has the light of the one before it or three weeks after her own first day, whichever is first. The calendar of the world (gong, wonders, dreams, Suction Night) is the same for all.
 7. **In the wild a hit made with a power counts one star more** (asked by `ring`; never against people). Tried in the solver with four kinds of players: nobody wins more often (wild tapping 38 to 39 % against a house, as before), but a fight against a house is over one beat sooner (6.2 to 5.0 beats for a new player). The power is felt, and it is no short cut.
 8. **In the wild the power is ready after two beats, not three.** With three, a good player never got to use it in 61 % of the fights against a horse, a new one in 26 %; with two, everybody does in every fight, and again nobody wins more often. In duels and cups it stays three.
+
+## 20. Decided after the seventh simulation and the sixteen pairs (19:30Z)
+
+What it found (`SIM.md`): the regular player has no three empty days in a row up to day 126, and something new on every day of the cup week; the casual one gets the own hill on day 20 and three Hills in 130 days. But whoever has a quarter of an hour a day and dresses first waits 6.5 hours longer for step 4 of the home, and whoever starts on day 60 or 150 gets dreams, cups and lands all in the first two weeks.
+
+1. **One tailor's piece a day in all** (instead of 19.2, one from each tailor). Whichever tailor she goes to; what she did not take waits, up to three. The casual one who dresses first then has step 4 after 3.0 hours instead of 10.0.
+2. **Later starters: never two new lands within seven days** (adds to 19.6). Otherwise on her day 21 the whole world opens at once.
+3. **Dreams from her own day 15.** Whoever is taken along by a friend may come from the first day: a guest in somebody else's dream, and what she finds is hers.
+4. **Cups open by what she has done.** The Small Cup from her own day 8 on, with three friends who have each won a fight; the Great Cup after three evenings of the Small Cup. The seats around the ring are open to everybody from the first day, with a lantern to wave.
+5. **The village asks for stars for its shops only from step 5 of her home on.** Before that the boxes are not there.
+6. **Suction Night stays as it is:** the bell hangs from step 3 on, whoever comes along helps from the first evening.
+7. **The Baron's problem comes in three evenings in the six later lands:** what he has taken, what came of it, how it is put right. In Film City nearly everything new fell on two days.
+8. **Two new beats:** the Small Cup (hour 49) and the Great Cup (hour 104), `design/fathom/spine.json`.
+
