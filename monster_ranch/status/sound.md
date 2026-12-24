@@ -9,7 +9,7 @@ Newest last. A session that takes this lane over reads the tail first.
 1. **No human ear has heard any of this.** It is measured: loudness, length, spectrum, what a phone speaker loses, how far two sounds are apart.
 2. Bodies are heard: `size`, `step`, `drop` (four sizes x nine stuffs), `clash`, `lights`, `ring.*`, `hold.*` in `Stage/Sizes.luau`; the light itself (`light`, `light.pour|fly|lies`), `heart.fly` and the giant under the home in `Golden.luau`; growls of all 36 families in four octaves in `Voices.luau`.
 3. Powers (twelve, four bodies), Hills (`hill.gong`: far away late, soft, dull), `call` (chords of the nine lands), minute one (`shape.out`, `shape.lit`, `light.catch`, `shloop`), `topple`, `home.*`, `work` in `Stage/Wilds.luau`. In the ring the twelve powers have sounds of their own: `ring.power`, `ring.ready` in `Duels.luau`; a film with them: `labs/heard`.
-   Every day (`Days.luau`: crumbs, off and on, the jump, morning, trick learnt, nightcap, dizzy, stitch, egg, bow, flags, paw), pokes and clouds (`Touches.luau`), ten laws of the weather in one bar each (`Weathers.luau`, `law.<coat>`). **Their loudness is not measured yet**, nor that of ring.*, light.*, heart and giant.
+   Every day (`Days.luau`: crumbs, off and on, the jump, morning, trick learnt, nightcap, dizzy, stitch, egg, bow, flags, paw), pokes and clouds (`Touches.luau`), ten laws of the weather in one bar each (`Weathers.luau`, `law.<coat>`). Loudness set and measured (24 Dec).
 4. Fight music `Stage/Ring.luau` (`Band:Ring`): the bar line falls on every clash at 2.4 / 2.2 / 2.0 / 1.8 s, also when the net tells it 20 to 90 ms late. Toon, Plush, Jelly and Moon are measured.
 5. `Stage.Listen({ body, dream })`: the song of the land on the ground (`Land.luau`, 16 s, then 24 to 60 s of rest), the air for these ears and at night (`Rooms.luau`; Toon, Plush, Jelly have one for each of the four bodies), in dreams the tune played wrong. `Stage.LandBeat()` is one clock for everybody in the land; the music on the ground drifts to its bar lines.
 6. `Stage.Works:Set`: all workplaces are one rhythm. Direction: whatever has `at` comes from left, right or behind (`Audio.luau`); **never run in the real engine**, only its class list and documents were checked.
@@ -19,9 +19,8 @@ Newest last. A session that takes this lane over reads the tail first.
 10. Callers: hills, home, mount, ring, hold and chain play the sounds, story those of minute one, ring the fight music, jelly the clock of the land; `Stage.Listen` see `grep`: without it nobody hears the music of the ground.
 
 ## Half done (24 Dec, 16:50, PC on battery: no new runs until the lead says so)
-- Everything written is committed. All 263 sounds of `wilds` measured once: none shrill, none lost on a phone, one click (egg.knock/3, softened, not measured again).
-- Loudness of the newest (pokes, clouds, Days, Weathers, ring.*, light.*, heart, giant) is NOT in `SizesShelf.luau`. `build/sound/new3.sh` was writing it; if it died: `python tools/line.py sound + view ! bash build/sound/new3.sh`, then commit SizesShelf.luau.
-- Then the film with sound, all pictures are there: `+ view ! bash build/sound/film2.sh` -> `build/heard/powers.mp4`, look, listen to the levels, ONE line to the lead.
+- Everything written is committed. Loudness of all 263 sounds of `wilds` is set and measured again: every one within 1.5 dB of its place, no click, nothing shrill, nothing lost on a phone. Four have a voice at its limit (poke/3/paint, ring.power/float, ring.stuff/ink, ring.stuff/paint): lower their other layers or lift that one.
+- Next: the film with sound, all pictures are there: `+ view ! bash build/sound/film2.sh` -> `build/heard/powers.mp4`, look, listen to the levels, ONE line to the lead.
 - Then `+ test StageMusic --jobs 1 --limit 1200` (red before: names missing on tools/listen.md, now there; and out of time on a slow PC). StageSizes 15 of 15.
 
 ## The old game: what exists (24 Dec 2026)
