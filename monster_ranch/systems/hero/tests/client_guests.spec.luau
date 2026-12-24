@@ -1,0 +1,120 @@
+-- Others come and go (src/client/init): whoever leaves takes everything along, and whoever changes clothes ten times a second is
+-- dressed here every other second, in the last ones. A studio and walkers made of tables.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local RobloxMock = require("../../../scripts/runtime/RobloxMock")
+
+	local function bench()
+		local h = t.TestKernel.new({ systems = {} })
+		local c = t.ClientHarness.new(h, h:Join(), { clients = { "hero" } })
+		local b: any = { c = c, looks = {}, sewn = {}, gone = {}, made = 0 }
+		c:require(c.core.Hero).Walker = function(options)
+			b.made += 1
+			local walker = {
+				Hero = {
+					_mover = {},
+					Ready = function()
+						return false
+					end,
+				},
+				Mind = {},
+				character = options.character,
+			}
+			function walker:Look(wears)
+				table.insert(b.sewn, wears.code)
+			end
+			function walker:Destroy()
+				table.insert(b.gone, options.character)
+			end
+			for _, name in { "Step", "Carry", "Carried", "Away", "Lend", "Shows", "Riding" } do
+				walker[name] = function() end
+			end
+			return walker
+		end
+		c.kernel._systems.HeroStudio = {
+			state = "ready",
+			module = {
+				Look = function(_, user)
+					return { code = b.looks[user or 0] or "first" }
+				end,
+			},
+		}
+		c:Advance(0.2)
+		local Players = c.world.game:GetService("Players")
+		function b.join(user: number): any
+			local guest = RobloxMock.newInstance(c.world, "Player")
+			RobloxMock.rawSet(guest, "Name", "Guest" .. user)
+			RobloxMock.rawSet(guest, "UserId", user)
+			RobloxMock.rawSet(guest, "Parent", Players)
+			local character = c.Instance.new("Model")
+			character.Parent = c.world.workspace
+			RobloxMock.rawSet(guest, "Character", character)
+			c.world:Run(function()
+				RobloxMock.fire(Players, "PlayerAdded", guest)
+			end)
+			c:Advance(0.1)
+			return guest
+		end
+		function b.leave(guest: any)
+			c.world:Run(function()
+				RobloxMock.fire(Players, "PlayerRemoving", guest)
+			end)
+			c:Advance(0.1)
+		end
+		function b.wears(user: number, code: string)
+			b.looks[user] = code
+			c.world:Run(function()
+				c.kernel:_cue("HeroStudio.Changed"):Fire(user, { code = code })
+			end)
+		end
+		return b
+	end
+
+	describe("Hero: others come and go", function()
+		it("keeps nothing of whoever has left", function()
+			local b = bench()
+			expect(b.made).toBe(1) -- me
+			local bin = b.c.kernel._systems.Hero.ctx.Bin
+			local before = bin:Count()
+			for user = 501, 506 do
+				local guest = b.join(user)
+				expect(b.c.kernel:Get("Hero"):Of(user) ~= nil).toBe(true)
+				b.leave(guest)
+				expect(b.c.kernel:Get("Hero"):Of(user)).toBe(nil)
+			end
+			expect(#b.gone).toBe(6)
+			expect(bin:Count()).toBe(before)
+			expect(b.c:Problems()).toEqual({})
+		end)
+
+		it("sews for others every other second, the last ones they put on, and mine at once", function()
+			local b = bench()
+			local guest = b.join(501)
+			b.c:Advance(3)
+			for n = 1, 10 do
+				b.wears(501, "look" .. n)
+				b.c:Advance(0.1)
+			end
+			expect(b.sewn).toEqual({ "look1" })
+			b.c:Advance(2.6)
+			expect(b.sewn).toEqual({ "look1", "look10" })
+			-- To and fro, and at the end it is what they wear already: nothing to sew.
+			b.wears(501, "look1")
+			b.wears(501, "look10")
+			b.c:Advance(4)
+			expect(b.sewn).toEqual({ "look1", "look10" })
+			-- They leave with something still to sew.
+			b.wears(501, "a")
+			b.wears(501, "b")
+			b.leave(guest)
+			b.c:Advance(4)
+			expect(b.sewn[#b.sewn]).toBe("a")
+			b.sewn = {}
+			for n = 1, 3 do
+				b.wears(b.c.localPlayer.UserId, "mine" .. n)
+			end
+			expect(b.sewn).toEqual({ "mine1", "mine2", "mine3" })
+			expect(b.c:Problems()).toEqual({})
+		end)
+	end)
+end

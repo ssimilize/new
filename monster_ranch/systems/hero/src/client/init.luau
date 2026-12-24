@@ -35,11 +35,16 @@ local Saddle = require(script.Saddle)
 local Tools = require(script.Tools)
 local Wheel = require(script.Wheel)
 
+local CHANGES = 2 -- seconds: others may change their clothes as fast as they like, here it is every so often at most
+
 local System = { Name = "Hero" } :: any
 
 local ctx: any
 local walkers: { [Player]: any } = {}
 local worn: { [Player]: any } = {}
+local sewn: { [Player]: number } = {} -- before this moment they get no other clothes
+local later: { [Player]: any } = {} -- what they have put on meanwhile
+local bins: { [Player]: any } = {}
 local folder: Folder?
 local door: any
 local saddle: any
@@ -165,6 +170,7 @@ local function leave(player: Player)
 	local walker = walkers[player]
 	if walker then
 		walkers[player], worn[player], met[player] = nil, nil, nil
+		sewn[player], later[player] = nil, nil
 		saddle:Leave(player)
 		tools:Drop(walker)
 		walker:Destroy()
@@ -196,8 +202,36 @@ local function come(player: Player, character: any)
 	walker.Hero._mover.Said = Feels.said(ctx, walker, mine)
 end
 
+-- What somebody puts on: mine at once, others' the last ones there are when their time has come.
+local function dress(player: Player, wears: any)
+	local walker = walkers[player]
+	if not walker then
+		return
+	elseif player ~= ctx.Player and os.clock() < (sewn[player] or 0) then
+		later[player] = wears
+		return
+	end
+	later[player] = nil
+	if player == ctx.Player or name(wears) ~= worn[player] then
+		sewn[player], worn[player] = os.clock() + CHANGES, name(wears)
+		walker:Look(wears)
+	end
+end
+
+-- Off the server for good: nothing of them stays, and nothing waits for them.
+local function part(player: Player)
+	leave(player)
+	local bin = bins[player]
+	if bin then
+		bins[player] = nil
+		ctx.Bin:Remove(bin)
+		bin:Destroy()
+	end
+end
+
 local function meet(player: Player)
 	local bin = ctx.Bin:Add(Bin.new())
+	bins[player] = bin
 	bin:Add(player.CharacterAdded:Connect(function(character)
 		come(player, character)
 	end))
@@ -268,11 +302,13 @@ local function begin()
 		meet(player)
 	end
 	ctx.Bin:Add(Players.PlayerAdded:Connect(meet))
-	ctx.Bin:Add(Players.PlayerRemoving:Connect(leave))
+	ctx.Bin:Add(Players.PlayerRemoving:Connect(part))
 	ctx.Cue:Subscribe("HeroStudio.Changed", function(userId: number, wears: any)
-		local walker = System:Of(userId)
-		if walker then
-			walker:Look(wears)
+		for player in walkers do
+			if player.UserId == userId then
+				dress(player, wears)
+				break
+			end
 		end
 	end)
 	local Hero = require(ctx.Player.PlayerScripts.Core.Hero) :: any
@@ -304,13 +340,9 @@ local function begin()
 	door:Start()
 	-- Of others the studio says nothing by itself: their look comes with their plot.
 	ctx.Store:Watch("global.Ranch.plots", function()
-		for player, walker in walkers do
+		for player in walkers do
 			if player ~= ctx.Player then
-				local wears = look(player)
-				if name(wears) ~= worn[player] then
-					worn[player] = name(wears)
-					walker:Look(wears)
-				end
+				dress(player, (look(player)))
 			end
 		end
 	end)
@@ -336,6 +368,9 @@ local function walk(dt: number)
 	if wait <= 0 then
 		wait = 0.5
 		greet(os.clock())
+		for player, wears in table.clone(later) do
+			dress(player, wears)
+		end
 	end
 	along(dt)
 end
