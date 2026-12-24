@@ -9,6 +9,8 @@
 		    mouth  "smile" "open" "teeth" "o" "sad" "none"            wide   of the mouth in sizes (1.6)
 		    paper  true: the mouth is drawn light, for black bodies   brow   degrees, plus = angry
 		    nap    true: the eyes are shut                            nose   size of a black nose, or nil
+		Cel.eye(Shape, size, { look, lid, skin, paper })   one eyeball that stands out, with a pie-cut pupil and a lid
+		Cel.mug(make, body, into, options)                 the face of a giant, laid on the front of its body (see there)
 		Cel.on(body, thing, x, y, into, lift)             lays a flat thing on the front of a body
 		Cel.hose(Shape, points, thick, colour?)           a rubber arm or leg
 		Cel.hand(make, size, turn, mirror?)               a glove, its wrist at the origin, fingers up, turned about z
@@ -23,7 +25,8 @@ type Any = any
 
 local Cel = {}
 
-Cel.INK, Cel.BLACK, Cel.DARK = 0x0B0B0C, 0x1C1C1F, 0x3A3A3E
+-- The blacks are warm: old film is brown in its shadows, and the sky lays blue over them.
+Cel.INK, Cel.BLACK, Cel.DARK = 0x0D0A08, 0x241D17, 0x443B33
 Cel.MID, Cel.PALE, Cel.PAPER = 0x8C8982, 0xEFEBE0, 0xF4EFE2
 Cel.GOLD = 0xE0B84C
 
@@ -87,6 +90,156 @@ function Cel.line(Shape: Any, points: { { number } }, thick: number, colour: any
 		:Minor()
 end
 
+-- An eyeball: a dome of paper, a pupil with a slice missing, a rim of ink, a lid in the colour of its owner. Back at z = 0.
+function Cel.eye(Shape: Any, size: number, options: Any?): Any
+	local o = options or {}
+	local a, b, deep = size * 0.42, size * 0.56, size * (o.deep or 0.3)
+	local sides = o.sides or 10
+	local fine = sides > 12
+	local out = Shape.lathe(
+		if fine
+			then { { 0, 1 }, { 0.42, 0.91 }, { 0.75, 0.66 }, { 0.95, 0.3 }, { 1, -0.1 } }
+			else { { 0, 1 }, { 0.62, 0.8 }, { 1, 0 } },
+		{ sides = sides, colour = Cel.PAPER, soft = 180, open = true }
+	)
+		:Turn(90, 0, 0)
+		:Scale(a, b, deep)
+	local rim = if o.paper then Cel.PAPER else Cel.INK
+	if fine then
+		-- The socket: a soft ring it lies in.
+		out:Add(Shape.tube(
+			Cel.ring(sides, function()
+				return 1.02
+			end),
+			0.09,
+			{ closed = true, smooth = 1, sides = 4, colour = rim, soft = 180 }
+		):Scale(a, b, deep))
+	else
+		out:Add(Cel.disc(Shape, a * 2.3, b * 2.24, rim, 12))
+	end
+	local function height(x: number, y: number): number
+		return deep * math.sqrt(math.max(0, 1 - (x / a) ^ 2 - (y / b) ^ 2)) + size * 0.02
+	end
+	-- The pupil looks a little to where its slice is.
+	local look = math.rad(o.look or -35)
+	local cx, cy = math.cos(look) * a * 0.14, math.sin(look) * b * 0.14
+	local rx, ry = a * 0.56, b * 0.62
+	local ink = Shape.Colour.of(Cel.INK)
+	local rows, steps = 2, if fine then 14 else 9
+	local before
+	for i = 0, steps do
+		local at = look + math.rad(26) + i / steps * math.rad(308)
+		local now = {}
+		for k = 0, rows do
+			local x, y = cx + math.cos(at) * rx * k / rows, cy + math.sin(at) * ry * k / rows
+			now[k] = out:Vertex(x, y, height(x, y))
+		end
+		if before then
+			out:Triangle(before[0], before[1], now[1], ink, -1, 0)
+			for k = 2, rows do
+				out:Triangle(before[k - 1], before[k], now[k], ink, -1, 0)
+				out:Triangle(before[k - 1], now[k], now[k - 1], ink, -1, 0)
+			end
+		end
+		before = now
+	end
+	if o.lid then
+		-- From its edge up and back: a shell that lies on the ball.
+		local low = math.rad(90 - 180 * o.lid)
+		local lid = Shape.sheet(1, 1, {
+			cells = { 8, 3 },
+			thick = size * 0.03,
+			colour = o.skin or Cel.MID,
+			at = function(u, v)
+				local lon, lat = (u - 0.5) * math.pi, low + (math.pi * 0.485 - low) * v
+				return a * 1.1 * math.sin(lon) * math.cos(lat),
+					b * 1.1 * math.sin(lat),
+					deep * 1.12 * math.cos(lon) * math.cos(lat)
+			end,
+		}):Outward()
+		out:Add(lid:Soft(180):Turn(0, 0, o.lean or 0))
+	end
+	return out:Calm(0.8):Minor()
+end
+
+--[[
+	The face of a giant on the front of its body, all in ink and paper; the muzzle, when there is one, belongs into the body before
+	(Cel.muzzle). size = of one eye; y = height of the eyes; apart = of an eye from the middle, in sizes.
+	mouth = a kind of Craft.Faces.mouth or false, wide and drop in sizes, teeth; nose in sizes; brow = degrees, plus = angry.
+]]
+function Cel.mug(make: Any, body: Any, into: Any, o: Any): Any
+	local Shape, Faces = make.Shape, make.Craft.Faces
+	local size = o.size
+	local x0 = o.x or 0
+	for side = -1, 1, 2 do
+		local x = x0 + side * size * (o.apart or 0.52)
+		local z = body:Front(x, o.y) or 0
+		into:Add(
+			Cel.eye(Shape, size, {
+				look = o.look,
+				lid = o.lid,
+				lean = -side * (o.brow or 0) * 0.7,
+				skin = o.skin,
+				paper = o.paper,
+				sides = o.sides or 16,
+			}),
+			x,
+			o.y,
+			z - size * 0.05
+		)
+		if o.brow then
+			local line = Shape.tube({
+				{ -size * 0.42, -size * 0.07, 0 },
+				{ 0, size * 0.07, size * 0.04 },
+				{ size * 0.42, -size * 0.07, 0 },
+			}, function(t)
+				return size * (0.05 + 0.06 * math.sin(t * math.pi))
+			end, {
+				sides = 5,
+				smooth = 1,
+				cap = "round",
+				colour = if o.paper then Cel.PAPER else Cel.INK,
+				soft = 180,
+			})
+			into:Add(
+				line:Turn(0, 0, side * o.brow):Calm(0.9):Minor(),
+				x + side * size * 0.08,
+				o.y + size * (o.lift or 0.82),
+				z + size * 0.14
+			)
+		end
+	end
+	if o.mouth then
+		local mouth = Faces.mouth(size * (o.wide or 1.9), {
+			kind = o.mouth,
+			lip = if o.paper then Cel.PAPER else Cel.INK,
+			deep = 0x2B2521,
+			tongue = Cel.MID,
+			teeth = o.teeth,
+			tall = o.tall and o.tall * size,
+		})
+		into:Add(Faces.lay(mouth, body, x0, o.y - size * (o.drop or 1), size * 0.03):Minor())
+	end
+	if o.nose then
+		local wide = o.nose * size
+		local y = o.y - size * (o.snout or 0.62)
+		local z = body:Front(x0, y) or 0
+		into:Add(
+			Shape.ball(Vector3.new(wide * 1.3, wide, wide), 3):Paint(Cel.INK):Soft(180):Calm(0.7):Minor(),
+			x0,
+			y,
+			z + wide * 0.24
+		)
+		into:Add(
+			Cel.disc(Shape, wide * 0.36, wide * 0.22, Cel.PAPER, 9),
+			x0 - wide * 0.24,
+			y + wide * 0.24,
+			z + wide * 0.72
+		)
+	end
+	return into
+end
+
 function Cel.face(make: Any, size: number, options: Any?): Any
 	local Shape, Details = make.Shape, make.Craft.Details
 	local o = options or {}
@@ -107,16 +260,7 @@ function Cel.face(make: Any, size: number, options: Any?): Any
 				0
 			)
 		else
-			out:Add(
-				Details.eye(size, { look = o.look or -35, ink = Cel.INK, white = Cel.PAPER }),
-				side * apart,
-				0,
-				0
-			)
-			if o.paper then
-				-- A light rim, or the eyes would fall into the black.
-				out:Add(Cel.disc(Shape, size, size * 1.35, Cel.PAPER, 16), side * apart, 0, -size * 0.02)
-			end
+			out:Add(Cel.eye(Shape, size, { look = o.look, paper = o.paper, deep = 0.2 }), side * apart, 0, 0)
 		end
 		if o.brow then
 			out:Add(

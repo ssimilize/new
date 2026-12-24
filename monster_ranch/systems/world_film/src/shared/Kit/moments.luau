@@ -213,24 +213,26 @@ return {
 		)
 	end,
 
-	-- One of twelve blades of the iris: a black sheet, its tip at the origin, 110 long towards +y.
+	-- One of twelve blades of the iris: a black sheet, its tip at the origin, 88 long towards +y.
+	-- It shines black (Neon): a black that mirrors nothing, as the edge of a picture.
 	["film/blade"] = function(make)
 		local Shape = make.Shape
-		local blade = Shape.slab(
-			{ { -14, 0 }, { 14, 0 }, { 34, 40 }, { 40, 78 }, { 0, 88 }, { -40, 78 }, { -34, 40 } },
-			1.2,
-			{ colour = Cel.INK }
-		)
-		local extra = Shape.new()
+		local form = { { -14, 0 }, { 14, 0 }, { 34, 40 }, { 40, 78 }, { 0, 88 }, { -40, 78 }, { -34, 40 } }
+		local blade = Shape.slab(form, 1.2, { colour = 0x0B0A09 })
 		for side = -1, 1, 2 do
-			extra:Add(
-				Cel.flat(Shape, 28, 0.9, Cel.PAPER):Turn(0, if side > 0 then 0 else 180, 0),
-				0,
-				0.8,
-				side * 0.7
-			)
+			local turn = if side > 0 then 0 else 180
+			-- Its edge, then rays towards the hole: as in the last picture of every cartoon.
+			blade:Add(Cel.flat(Shape, 28, 1.6, Cel.PAPER):Turn(0, turn, 0), 0, 1.2, side * 0.7)
+			for i = -1, 1 do
+				blade:Add(
+					Cel.flat(Shape, 0.9, 16 - 5 * math.abs(i), Cel.MID):Turn(0, turn, i * -16),
+					i * 11,
+					15 - 2 * math.abs(i),
+					side * 0.7
+				)
+			end
 		end
-		return Cel.done(make, blade, { unit = 60, rim = 0.3, shine = false, ink = 0x050506 }, extra)
+		return { make.Craft.piece(blade:Calm(1), "Neon") }
 	end,
 
 	-- The projector that runs the whole show. 40 long, its lens towards +z at the origin.

@@ -2,145 +2,215 @@
 	Film City: an old cartoon that somebody has wound up again. Everything is ink and paper; only the player, the pets and
 	the stars have a colour (Cel.AIR takes the grey filter off as long as somebody is in here).
 
-	The tower: houses on each other's heads that dance, a wave runs up through them on the beat. Around it tins of film and
-	torn-off streets with somebody at home, behind the way the skyline, which dances too. Everything moves in the twelve
-	drawings a second of the old film. The rule of the world: the film skips. Now and then by itself, and always when the
-	flyer hits a torn frame: the picture stands, jumps, and scratches run through it.
+	It is night, the lamps are on, and the city makes music. The tower: four houses on each other's heads, the palace, the baker,
+	the watchman, the clock; they dance, a wave runs up through them on the beat, and when somebody comes near they throw their
+	arms up. Around it streets that have come loose, behind the way houses on legs that march past, and search lights. All of it
+	is wound on one reel (Reel.luau). Everything moves in the twelve drawings a second of the old film. The rule of the world:
+	the film skips. Now and then by itself, and always when the flyer hits a torn frame: the picture stands, jumps, and scratches
+	run through it.
 ]]
 
 local Cel = require(game:GetService("ReplicatedStorage").Systems.WorldFilm.Cel)
 
-local Ceiling = require(script.Parent.Ceiling)
 local Moments = require(script.Parent.Moments)
+local Reel = require(script.Parent.Reel)
 
 type Any = any
 
-local HOUSES = { "film/house_baker", "film/house_night", "film/house_cinema", "film/house_clock" }
-local HOUSE = 4.6 -- times as big as drawn
-local STOREY = 10.6 * HOUSE
+local TAU = 2 * math.pi
+local HOUSES = { "film/house_cinema", "film/house_baker", "film/house_night", "film/house_clock" }
+-- Where its shoulders are, and what it does with its arms: rest, swing in radians, beats.
+local ARMS = {
+	{ 46, 34, 14, 0.5, 0.35, 2 }, -- the palace shows people in
+	{ 44, 44, 4, -0.5, 0.5, 1 }, -- the baker kneads
+	{ 40, 52, 4, 0.1, 0.25, 4 }, -- the watchman holds his tie
+	{ 32, 44, 14, 0.7, 0.6, 1 }, -- the clock swings with every beat
+}
+
+-- The old film has twelve pictures a second.
+local function drawn(x: number): number
+	return math.floor(x * 6) / 6
+end
 
 local function tower(place: Any)
-	local count = math.ceil(place.Height / STOREY)
-	local size = place.Height / count
-	for index = 0, count - 1 do
-		local cframe = place:At(index / count, index * 0.13, 0)
-		local thing, life = place:Put(HOUSES[index % 4 + 1], cframe, {
-			scale = HOUSE * size / STOREY * (0.96 + 0.05 * (index % 3)),
-			shadow = false,
-			-- One beat of delay from storey to storey: the dance climbs.
-			live = { sway = 6, breathe = 0.025, period = 2, phase = -index * 0.19, poses = 12, far = 1000 },
-		})
-		place:Watch(thing, { life = life, near = 420, turn = 3, hop = 5 })
+	local tall = (place.Height - 24) / #HOUSES
+	local size = tall / 100
+	place.Data.houses = {}
+	for index, name in HOUSES do
+		local home = place:At(0, index * 0.13, 0, 8 + (index - 1) * tall)
+		local house = {
+			home = home.Position,
+			turn = index * 1.3,
+			size = size * (1 + 0.04 * (index % 2)),
+			up = 0,
+			row = ARMS[index],
+			arms = {},
+		} :: Any
+		house.thing = place:Put(name, home, { scale = house.size, shadow = false, stay = true })
+		for side = 1, 2 do
+			house.arms[side] = place:Put("film/arm", home, { scale = size, shadow = false, stay = true })
+		end
+		place.Data.houses[index] = house
 	end
 end
 
-local FOLK = { "cat", "bulldog", "frog", "teapot", "postbox", "flower", "alarm", "phone" }
-local STUFF = { "lamp", "hydrant", "gramophone", "searchlight", "megaphone" }
-
--- Somebody at home. Upside down or not: they look at the flyer.
-local function guest(place: Any, name: string, cframe: CFrame, scale: number)
-	local thing, life = place:Put("film/" .. name, cframe, {
-		scale = scale,
-		live = { sway = 7, breathe = 0.05, period = 2, phase = scale, poses = 12 },
-	})
-	place:Watch(thing, { life = life, near = 150, hop = 4 * scale, tilt = 0.3 })
-end
-
-local function near(place: Any)
-	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 46))
-	for index = 1, count do
-		local size = rng:Float(1, 1.5)
-		local street = index % 2 == 0
-		local share = 0.1 + (index - 0.5) / count * 0.82
-		local angle = index * 0.382 + 0.1
-		local cframe = place:At(share, angle, rng:Float(100, 178 - 18 * size))
-		place:Put(if street then "film/street" else "film/tin", cframe, {
-			scale = size,
-			shadow = false,
-			live = { bob = 1.5, sway = 2, period = 8, poses = 12, far = 700 },
-		})
-		local folk = FOLK[(index - 1) % #FOLK + 1]
-		local stuff = STUFF[(index - 1) % #STUFF + 1]
-		if street then
-			place:Put("film/hut", cframe * CFrame.new(-7 * size, 0, -3 * size), {
-				scale = size * 1.2,
-				live = { sway = 5, breathe = 0.04, period = 2, poses = 12 },
-			})
+-- They dance, a quarter of a beat later from storey to storey, and turn to whoever flies here. Whoever comes near gets both arms.
+local function dance(place: Any, beat: number, dt: number)
+	local eye = place:Eye()
+	local b = drawn(beat)
+	for index, house in place.Data.houses or {} do
+		local away = eye - house.home
+		if math.abs(away.Y) > 1100 then
+			continue
 		end
-		guest(place, folk, cframe * CFrame.new(5 * size, 0.2, 5 * size), size * 1.35)
-		place:Put("film/" .. stuff, cframe * CFrame.new(-4 * size, 0.2, 7 * size), {
-			scale = size,
-			live = { sway = 3, period = 4, poses = 12 },
-		})
-		-- Those who climb see the undersides: somebody always hangs there.
-		if index % 2 == 1 then
-			guest(
-				place,
-				FOLK[(index + 3) % #FOLK + 1],
-				cframe * CFrame.new(-8 * size, -7.2 * size, 3 * size) * CFrame.Angles(math.pi, 0, 0),
-				size * 1.1
+		local late = b - index * 0.25
+		local want = math.atan2(away.X, away.Z)
+		local left = (want - house.turn + math.pi) % TAU - math.pi
+		house.turn += left * math.min(1, dt * 3)
+		local close = math.abs(away.Y - 60) < 190
+		house.up += ((if close then 1 else 0) - house.up) * math.min(1, dt * 7)
+		-- The feet stay where they are, the head goes left and right; on every beat a bend of the knees.
+		local bend = math.abs(math.sin(late * math.pi))
+		local base = CFrame.new(house.home + Vector3.yAxis * 3 * bend * (1 + house.up))
+			* CFrame.Angles(0, house.turn + 0.1 * math.sin(late / 2 * TAU), 0)
+			* CFrame.Angles(0, 0, 0.045 * math.sin(late / 2 * TAU))
+		house.thing:PivotTo(base)
+		local row, size = house.row, house.size
+		for index2, arm in house.arms do
+			local side = index2 * 2 - 3
+			local swing = math.sin((late / row[6] + (if side > 0 then 0 else 0.5)) * TAU)
+			local rest = row[4] + row[5] * swing
+			local cheer = 1.05 + 0.22 * math.sin(late * TAU)
+			arm:PivotTo(
+				base
+					* CFrame.new(row[1] * size * side, row[2] * size, row[3] * size)
+					* CFrame.Angles(0, if side < 0 then math.pi else 0, 0)
+					* CFrame.Angles(0, 0, rest + (cheer - rest) * house.up)
 			)
 		end
 	end
 end
 
-local function far(place: Any)
+local FOLK = { "cat", "bulldog", "frog", "teapot", "postbox", "flower", "alarm", "phone" }
+local STUFF = { "lamp", "gramophone", "hydrant" }
+
+-- Somebody at home. Upside down or not: they look at the flyer.
+local function guest(place: Any, name: string, cframe: CFrame, scale: number)
+	local thing, life = place:Put("film/" .. name, cframe, {
+		scale = scale,
+		shadow = false,
+		live = { sway = 7, breathe = 0.05, period = 2, phase = scale, poses = 12 },
+	})
+	place:Watch(thing, { life = life, near = 200, hop = 3 * scale, tilt = 0.3 })
+end
+
+-- One street for each hundred and twenty studs, on the side the one below it is not.
+local function near(place: Any)
 	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 26))
+	local count = place:Few(math.floor(place.Height / 120))
 	for index = 1, count do
-		local share = 0.03 + (index - 0.5) / count * 0.88
-		local angle = index * 0.382 + 0.3
-		local size = rng:Float(2.1, 3.3)
-		local cframe = place:At(share, angle, 322 + 9 * size + rng:Float(0, 60))
-		if index % 3 == 0 then
-			place:Put("film/tin", cframe, {
-				scale = size * 0.85,
-				shadow = false,
-				live = { bob = 3, sway = 3, period = 8, poses = 12, far = 900 },
-			})
-			place:Put("film/hut", cframe * CFrame.new(0, 0, 3 * size), { scale = size * 1.1, shadow = false })
-		else
-			-- The skyline on its own legs: it stands on nothing at all until somebody tells it.
-			local thing, life =
-				place:Put(if index % 3 == 1 then "film/block_chimney" else "film/block_bowler", cframe, {
-					scale = size,
-					shadow = false,
-					live = {
-						sway = 8,
-						bob = 3,
-						breathe = 0.02,
-						period = 2,
-						phase = index * 0.37,
-						poses = 12,
-						far = 900,
-					},
-				})
-			place:Watch(thing, { life = life, near = 330, turn = 3, hop = 9 })
-		end
+		local size = rng:Float(1.5, 1.9)
+		local cframe = place:At(
+			0.12 + (index - 0.5) / count * 0.78,
+			index * 0.382 + 0.2,
+			rng:Float(112, 176 - 18 * size)
+		)
+		place:Put("film/street", cframe, {
+			scale = size,
+			shadow = false,
+			live = { bob = 1.5, sway = 2, period = 8, poses = 12, far = 700 },
+		})
+		place:Put("film/hut", cframe * CFrame.new(-8 * size, 0, -4 * size), {
+			scale = size * 1.4,
+			shadow = false,
+			live = { sway = 5, breathe = 0.04, period = 2, poses = 12 },
+		})
+		guest(place, FOLK[(index + 5) % #FOLK + 1], cframe * CFrame.new(4 * size, 0.2, 5 * size), size * 2)
+		place:Put("film/" .. STUFF[index % #STUFF + 1], cframe * CFrame.new(-6 * size, 0.2, 9 * size), {
+			scale = size * 1.4,
+			shadow = false,
+			live = { sway = 3, period = 4, poses = 12 },
+		})
 	end
-	for index = 1, 6 do
-		local cframe = place:At(0.08 + index * 0.14, index * 0.29 + 0.05, if index % 2 == 0 then 165 else 318)
+end
+
+local AWAY = CFrame.new(0, -4000, 0)
+local BEAM = 2.6 -- times the recipe: 5 wide at the lamp, 30 after 160 studs
+local function wide(far: number): number
+	return BEAM * 5 + far * 25 / 160
+end
+
+-- Far out: search lights that look for somebody, steam, ducks on their way home, and the march of the houses.
+local function far(place: Any)
+	local data = place.Data
+	data.lights = {}
+	for index = 1, place:Few(3) do
+		local home = place:At(0.02 + index * 0.24, index * 0.382 + 0.1, 372)
+		data.lights[index] = {
+			home = home,
+			phase = index * 1.7,
+			lamp = place:Put("film/searchlight", home, { scale = 9, shadow = false, stay = true }),
+			beam = place:Put("film/beam", home, { scale = BEAM, shadow = false, stay = true }),
+		}
+		place:Put("film/steam", home * CFrame.new(0, -4, 0), {
+			scale = 3.6,
+			shadow = false,
+			live = { breathe = 0.04, period = 16, poses = 12, far = 900 },
+		})
+	end
+	data.march = {}
+	for index = 1, place:Few(4) do
+		data.march[index] = {
+			at = index,
+			thing = place:Put(
+				if index % 2 == 0 then "film/block_bowler" else "film/block_chimney",
+				place:At(0.2 * index, 0, 378),
+				{ scale = 4.4, shadow = false, stay = true }
+			),
+		}
+	end
+	for index = 1, place:Few(3) do
+		local cframe = place:At(0.12 + index * 0.22, index * 0.29 + 0.05, if index % 2 == 0 then 165 else 318)
 		local thing, life = place:Put("film/duck", cframe, {
-			scale = 2 + 0.5 * (index % 3),
+			scale = 3,
+			shadow = false,
 			live = { bob = 7, drift = 9, sway = 10, period = 8, poses = 12, far = 900 },
 		})
 		place:Watch(thing, { life = life, near = 260, turn = 2 })
 	end
 end
 
-local function steam(place: Any)
-	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 40))
-	for index = 1, count do
-		local outer = index % 3 ~= 0
-		local size = if outer then rng:Float(1.8, 3.6) else rng:Float(0.7, 1.2)
-		local radius = if outer then 315 + 10 * size + rng:Float(0, 80) else rng:Float(84, 165)
-		place:Put("film/steam", place:At(0.05 + (index - 0.5) / count * 0.86, index * 0.618, radius), {
-			scale = size,
-			shadow = false,
-			live = { drift = 6, breathe = 0.04, period = 16, poses = 12, far = 900 },
-		})
+local function lively(place: Any, beat: number, dt: number)
+	dance(place, beat, dt)
+	local b = drawn(beat)
+	local eye = place:Eye()
+	for _, one in place.Data.lights or {} do
+		-- They sweep, and hold still on whoever comes near.
+		local away = eye - one.home.Position
+		local sweep = CFrame.new(one.home.Position + Vector3.yAxis * 50)
+			* CFrame.Angles(0, one.phase + 0.7 * math.sin(b / 16 * TAU + one.phase), 0)
+			* CFrame.Angles(-0.7 + 0.35 * math.sin(b / 12 * TAU + one.phase * 2), 0, 0)
+		local from = sweep.Position
+		if away.Magnitude < 420 and away.Magnitude > 140 then
+			-- They point right under whoever flies there: the light passes the lens, it never fills it.
+			sweep = CFrame.lookAt(from, from - (eye - Vector3.yAxis * (wide(away.Magnitude) + 30) - from))
+		end
+		-- From inside a cone one sees its open end as a hard edge across the picture: then it is off.
+		local seen = sweep:PointToObjectSpace(eye)
+		local inside = seen.Z > 0
+			and seen.Z < BEAM * 160
+			and math.sqrt(seen.X ^ 2 + seen.Y ^ 2) < wide(seen.Z) + 10
+		one.beam:PivotTo(if inside then AWAY else sweep)
+	end
+	-- One step a beat, left and right; the whole street goes round in ninety-six beats.
+	local step = math.floor(beat) + math.clamp(beat % 1 / 0.4, 0, 1)
+	for _, one in place.Data.march or {} do
+		local tread = math.abs(math.sin(beat * math.pi))
+		one.thing:PivotTo(
+			place:At(0.06 + 0.21 * one.at, one.at * 0.29 + step / 96, 378)
+				* CFrame.new(0, 26 + 7 * tread, 0)
+				* CFrame.Angles(0, 0, 0.09 * math.sin((step + one.at) * math.pi))
+		)
 	end
 end
 
@@ -154,7 +224,7 @@ local function inside(place: Any): boolean
 	return y > place.Floor - 4 and y < place.Top
 end
 
-local function step(place: Any, beat: number)
+local function step(place: Any, beat: number, dt: number)
 	local data = place.Data
 	local on = inside(place)
 	if on ~= (data.air ~= nil) then
@@ -175,6 +245,7 @@ local function step(place: Any, beat: number)
 			data.owned = nil
 		end)
 	end
+	lively(place, beat, dt)
 	if not on then
 		return
 	end
@@ -201,39 +272,37 @@ end
 return {
 	Id = "film",
 
-	Floor = Ceiling.Build,
-	Gate = Ceiling.Gate,
-	Burst = Ceiling.Burst,
+	Floor = Reel.Build,
+	Gate = Reel.Gate,
+	Burst = Reel.Burst,
+	FloorStep = Reel.Step,
 
 	Build = function(place: Any)
 		tower(place)
 		near(place)
 		far(place)
-		steam(place)
 	end,
 	Step = step,
 
-	-- From far away: a stack of dancing houses, two of the skyline, the reels. At most 12 parts, both together.
+	-- From far away: the reel and its two eyes, the four houses. At most 12 parts, both together.
 	Outline = function(place: Any, kind: string)
 		if kind == "floor" then
-			for index = 0, 2 do
-				place:Put("film/reel", place:At(0, index / 3, 215), { scale = 3.2, shadow = false })
+			place:Put("film/reel", place:At(0, 0, 0), { scale = 2.6, shadow = false })
+			for side = -1, 1, 2 do
+				place:Put("film/eyeball", place:At(0, side * 0.2, 213) * CFrame.Angles(-math.pi / 2, 0, 0), {
+					scale = 2.6,
+					shadow = false,
+				})
 			end
-		else
-			for index = 0, 3 do
-				place:Put(
-					HOUSES[index + 1],
-					place:At(index / 4, 0, 0),
-					{ scale = place.Height / 4 / 10.6, shadow = false }
-				)
-			end
-			for index = 0, 1 do
-				place:Put(
-					if index == 0 then "film/block_chimney" else "film/block_bowler",
-					place:At(0.3 + index * 0.35, index * 0.5 + 0.2, 330),
-					{ scale = 4.4, shadow = false }
-				)
-			end
+			return
+		end
+		local tall = (place.Height - 24) / #HOUSES
+		for index, name in HOUSES do
+			place:Put(
+				name,
+				place:At(0, index * 0.13, 0, 8 + (index - 1) * tall),
+				{ scale = tall / 100, shadow = false }
+			)
 		end
 	end,
 

@@ -61,7 +61,7 @@ return function(t)
 				end
 			end
 			print(string.format("Film City in full: %d parts, everything that stands: %d", full, all))
-			expect(full > 150).toBe(true)
+			expect(full > 60).toBe(true)
 			expect(full <= 320).toBe(true)
 			-- Coming home from far above.
 			Stack:Show(9.5)
@@ -80,30 +80,57 @@ return function(t)
 			expect(#c:Problems()).toBe(0)
 		end)
 
-		it("opens the eyes of its moons when somebody comes, and closes them again", function()
+		it("counts down for whoever comes, bursts, blinks, and hangs up the next countdown", function()
 			local c, Stack = client()
 			local camera = c.world.workspace.CurrentCamera
-			local function awake(): number
-				local count = 0
-				for _, layer in Stack._rows[7].layers do
-					for _, record in layer.things do
-						if record.instance and record.instance.Name == "film/moon" then
-							count += 1
+			Stack:Show(6.1)
+			run(c, 240)
+			local floor = Stack._rows[7].place.Floor
+			local function there(name: string): boolean
+				for _, record in Stack._rows[7].layers.floor.things do
+					if record.instance and record.instance.Name == name then
+						if math.abs(record.instance:GetPivot().Position.Y - floor) < 60 then
+							return true
 						end
 					end
 				end
-				return count
+				return false
 			end
-			camera.CFrame = t.Roblox.CFrame.new(3000, 0, 0)
-			Stack:Show(6.1)
+			local seen = ""
+			for index = 0, 110 do
+				-- 260 studs a second, from below.
+				camera.CFrame = t.Roblox.CFrame.new(236, floor - 480 + index * 260 / 60, 0)
+				run(c, 1)
+				for number = 3, 1, -1 do
+					if there("film/lead_" .. number) and string.sub(seen, -1) ~= tostring(number) then
+						seen ..= number
+					end
+				end
+			end
+			expect(seen).toBe("321")
+			Stack:Burst(7, t.Roblox.CFrame.new(236, floor, 0), true)
+			run(c, 10)
+			expect(there("film/lead_1")).toBe(false)
+			expect(there("film/lead_torn")).toBe(true)
+			expect(there("film/eyeball_shut")).toBe(true)
+			camera.CFrame = t.Roblox.CFrame.new(236, floor + 300, 0)
+			run(c, 200)
+			expect(there("film/lead_torn")).toBe(false)
+			expect(there("film/lead_3")).toBe(true)
+			expect(table.concat(c:Problems(), "; ")).toBe("")
+		end)
+
+		it("throws its arms up when somebody comes by", function()
+			local c, Stack = client()
+			local camera = c.world.workspace.CurrentCamera
+			camera.CFrame = t.Roblox.CFrame.new(3000, 800 + 600 * 5 + 300, 0)
+			Stack:Show(6.3)
 			run(c, 240)
-			expect(awake()).toBe(0)
-			camera.CFrame = t.Roblox.CFrame.new(200, 800 + 600 * 5 + 20, 60)
-			run(c, 30)
-			expect(awake() > 0).toBe(true)
-			camera.CFrame = t.Roblox.CFrame.new(3000, 0, 0)
-			run(c, 30)
-			expect(awake()).toBe(0)
+			local houses = Stack._rows[7].place.Data.houses
+			camera.CFrame = t.Roblox.CFrame.new(236, houses[4].home.Y + 60, 0)
+			run(c, 60)
+			expect(houses[4].up > 0.9).toBe(true)
+			expect(houses[1].up < 0.1).toBe(true)
 			expect(#c:Problems()).toBe(0)
 		end)
 

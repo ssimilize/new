@@ -1,14 +1,14 @@
 --!native
--- Film City: the whole sky is a title card of 1930. Rings on one side, art deco rays on the other, a skyline that dances,
--- stars and clouds that hang on strings, the countdown of the reel, and a strip of film that got away.
+-- Film City: night at the pictures, 1930. The dome is the title card itself: dark rings one behind the other, each with a lit
+-- edge, and in the middle, straight overhead, the moon winks. A skyline that dances, stars and clouds that hang on strings, a
+-- strip of film that got away; underneath the streets of the city at night, wound like a reel.
 
 local Brushes = require(script.Parent.Parent.Brushes)
 
 local sin, cos, rad, floor, clamp, exp = math.sin, math.cos, math.rad, math.floor, math.clamp, math.exp
 
-local RINGS = { 24, 36 } -- where the title card has its middle: azimuth, elevation
-local FAN = { 204, -9 } -- and the rays
-local COUNT = { 292, 37 } -- the countdown
+local MOON = 13 -- degrees from its middle to its edge
+local RING = 9.5 -- from one ring of the card to the next
 
 local function smooth(from: number, to: number, x: number): number
 	local u = clamp((x - from) / (to - from), 0, 1)
@@ -67,40 +67,78 @@ return {
 		local haze = look.ground
 
 		-- ─── The card ───────────────────────────────────────────────────────────
-		local rx, ry, rz = Brushes.way(RINGS[1], RINGS[2])
-		local fx, fy, fz = Brushes.way(FAN[1], FAN[2])
-		local ux, uy, uz = 0, 1, 0
-		local along = fx * ux + fy * uy + fz * uz
-		ux, uy, uz = ux - fx * along, uy - fy * along, uz - fz * along
-		local long = math.sqrt(ux * ux + uy * uy + uz * uz)
-		ux, uy, uz = ux / long, uy / long, uz / long
-		local sx, sy, sz = fy * uz - fz * uy, fz * ux - fx * uz, fx * uy - fy * ux
 		c:Sweep({ { -90, haze }, { 0, haze }, { 90, look.top } })
-		c:Field(-24, 90, 0.7, function(az, el)
-			local x, y, z = Brushes.way(az, el)
-			local far = math.deg(math.acos(clamp(x * rx + y * ry + z * rz, -1, 1)))
-			-- Each ring is light at its inner edge and falls into the dark of the next.
-			local step = far / 9.5
-			local share = step - floor(step)
-			local ring = (1 - share) ^ 1.3 * smooth(0, 0.11, share)
-			local light = exp(-(far / 46) ^ 2)
-			local tone = 0.03 + light * 0.5 + ring * (0.07 + 0.36 * light)
-			-- The rays, wide and narrow in turn, brightest at their foot.
-			local a = math.atan2(x * sx + y * sy + z * sz, x * ux + y * uy + z * uz)
-			local d = math.deg(math.acos(clamp(x * fx + y * fy + z * fz, -1, 1)))
-			local wave = sin(a * 13) + 0.45 * sin(a * 26 + 1.2)
-			local ray = 0.05
-				+ (0.16 + 0.42 * exp(-d / 30)) * smooth(-0.22, 0.22, wave)
-				+ 0.4 * exp(-(d / 17) ^ 2)
-			tone += (ray - tone) * smooth(58, 82, far)
+		-- The moon's face, seen from below; +y is where its forehead is. Tone of a spot, or nothing outside.
+		local function moon(x: number, y: number): number?
+			local far = math.sqrt(x * x + y * y)
+			if far > MOON + 0.55 then
+				return nil
+			elseif far > MOON - 0.25 then
+				return 0.02
+			end
+			-- Its shaded side.
+			local tone = 0.97 - 0.3 * smooth(MOON * 0.7, MOON * 1.05, math.sqrt((x + 3) ^ 2 + (y - 3) ^ 2))
+			for side = -1, 1, 2 do
+				local ex, ey = (x - side * 4.1) / 2.3, (y - 2.6) / 3.7
+				if side < 0 then
+					local eye = ex * ex + ey * ey
+					if eye < 1.22 then
+						tone = if eye < 1 then 1 else 0.02
+						local px, py = (x + 3.8) / 1.45, (y - 1.8) / 2.5
+						-- A pie eye: the slice that is missing looks up.
+						local slice = math.atan2(py, px)
+						if px * px + py * py < 1 and not (slice > 0.35 and slice < 1.15) then
+							tone = 0.02
+						end
+					end
+				else
+					-- The other one winks.
+					local lid = y - (1.6 + 1.5 * math.sqrt(math.max(0, 1 - ((x - 4.2) / 2.9) ^ 2)))
+					if math.abs(x - 4.2) < 2.9 and math.abs(lid) < 0.36 then
+						tone = 0.02
+					end
+				end
+				local cx, cy = x - side * 7.6, y + 2.4
+				if cx * cx + cy * cy < 3.2 then
+					tone = 0.66
+				end
+			end
+			local nose = (x / 1.5) ^ 2 + ((y + 0.6) / 1.05) ^ 2
+			if nose < 1 then
+				tone = if nose > 0.62 then 0.02 else 0.55
+			end
+			-- A grin that goes up on the side that winks, open.
+			local bow = -4.2 + 0.06 * x * x + 0.05 * x
+			local low = -7.8 + 0.155 * x * x
+			if math.abs(x) < 6 and y < bow and y > low then
+				tone = if y < low + 1.3 and math.abs(x) < 3 then 0.6 else 0.03
+			elseif math.abs(x) < 6.8 and math.abs(y - bow) < 0.32 then
+				tone = 0.02
+			end
+			return tone
+		end
+		c:Field(-24, 90, 0.35, function(az, el)
+			local far, a = 90 - el, rad(az)
+			local face = far < MOON + 1 and moon(far * sin(a), -far * cos(a)) or nil
+			local tone
+			if face then
+				tone = face
+			else
+				-- Each ring is light at its inner edge and falls into the dark of the next.
+				local out = far - MOON
+				local step = out / RING
+				local share = step - floor(step)
+				local light = exp(-(out / 34) ^ 2)
+				tone = 0.035 + (1 - share) ^ 1.7 * smooth(0, 0.05, share) * (0.05 + 0.62 * light)
+				-- Rays behind it, wide and narrow in turn.
+				local wave = sin(a * 12) + 0.45 * sin(a * 24 + 1.2)
+				tone *= 0.72 + 0.5 * smooth(-0.15, 0.15, wave)
+			end
 			-- Lamplight of the city along the horizon.
-			tone += (0.62 - tone) * 0.55 * exp(-((el + 4) / 10) ^ 2)
+			tone += (0.6 - tone) * 0.75 * exp(-((el + 4) / 9) ^ 2)
 			local colour = look.top:Lerp(paper, clamp(tone, 0, 1))
 			return colour.R, colour.G, colour.B, 1
 		end)
-		for i = 1, 5 do
-			c:Arc(RINGS[1], RINGS[2], i * 9.5, 0.26, 0, 360, ink, 0.75)
-		end
 
 		-- ─── Lamps that search the sky ──────────────────────────────────────────
 		for i = 1, 7 do
@@ -169,39 +207,6 @@ return {
 			end
 		end
 
-		-- ─── The countdown ──────────────────────────────────────────────────────
-		do
-			local az, el = COUNT[1], COUNT[2]
-			local plate = {}
-			for k = 0, 47 do
-				local a = k / 48 * 2 * math.pi
-				local n = (math.abs(cos(a)) ^ 5 + math.abs(sin(a)) ^ 5) ^ (-1 / 5)
-				table.insert(plate, cos(a) * 17.5 * n)
-				table.insert(plate, sin(a) * 13.6 * n)
-			end
-			c:Shape(az, el, plate, paper, 1, 4, 1.045)
-			c:Shape(az, el, plate, ink, 1, 4, 1.02)
-			c:Shape(az, el, plate, mid:Lerp(paper, 0.45), 1, 4)
-			-- The hand has wiped a third of it.
-			local wedge = { 0, 0 }
-			for k = 0, 16 do
-				local a = rad(94 - k * 7.2)
-				table.insert(wedge, cos(a) * 12.6)
-				table.insert(wedge, sin(a) * 12.6)
-			end
-			c:Shape(az, el, wedge, mid:Lerp(ink, 0.25), 0.7)
-			c:Shape(az, el, { -17, -0.16, 17, -0.16, 17, 0.16, -17, 0.16 }, ink, 1, 4)
-			c:Shape(az, el, { -0.16, -13, 0.16, -13, 0.16, 13, -0.16, 13 }, ink, 1, 4)
-			c:Arc(az, el, 11.6, 0.5, 0, 360, paper)
-			c:Arc(az, el, 9.7, 0.5, 0, 360, paper)
-			for _, pass in { { 2.9, paper }, { 2.2, ink } } do
-				local a, e = c:At(az, el, 0, 2.9)
-				c:Arc(a, e, 2.7, pass[1], -78, 165, pass[2])
-				a, e = c:At(az, el, 0, -2.9)
-				c:Arc(a, e, 3.1, pass[1], -165, 82, pass[2])
-			end
-		end
-
 		-- ─── What hangs from the ceiling ────────────────────────────────────────
 		-- Up there they are lost in the dark.
 		local function hang(az: number, el: number)
@@ -211,7 +216,7 @@ return {
 			end
 		end
 		for i = 1, 7 do
-			local az, el, size = i * 51.4 + rng:Float(-9, 9), rng:Float(17, 30), rng:Float(4.6, 8)
+			local az, el, size = i * 51.4 + rng:Float(-9, 9), rng:Float(19, 32), rng:Float(4.6, 8)
 			for side = -1, 1, 2 do
 				hang(az + side * size * 0.5, el + 1)
 			end
@@ -238,7 +243,7 @@ return {
 		end
 		for i = 1, 30 do
 			local az = i * 12 + rng:Float(-3, 3)
-			local el, size = rng:Float(26, 70), rng:Float(0.9, 2.9)
+			local el, size = rng:Float(26, 64), rng:Float(0.9, 2.9)
 			hang(az, el)
 			c:Glow(az, el, size * 2.4, size * 2.4, paper, 0.4)
 			local turn = rng:Float(-14, 14)
@@ -337,67 +342,79 @@ return {
 		end
 
 		-- ─── Underneath ─────────────────────────────────────────────────────────
-		-- Steam out of the streets, then the reel on which all of this is wound.
-		Brushes.sea(c, rng, -10, haze:Lerp(paper, 0.4), haze:Lerp(mid, 0.6))
-		for i = 1, 16 do
-			-- Roofs that look out of it, with a chimney or a water tank, and curls in the steam.
-			local az, el, size = i * 22.5 + rng:Float(-6, 6), rng:Float(-41, -17), rng:Float(2.6, 4.6)
-			size *= 1 + (-17 - el) / 24
-			if i % 2 == 0 then
-				local at, points = house(rng, size * 1.5, size * 2.6)
-				local lean = rng:Float(-9, 9)
-				c:Shape(az, el - size * 0.35, points, paper, 0.9, lean, 1.05)
-				c:Shape(az, el - size * 0.35, points, ink, 1, lean)
-				for side = -1, 1 do
-					local x, y = at(side * size * 0.42, size * 1.05)
-					local a, e = c:At(az, el - size * 0.35, x - y * sin(rad(lean)), y)
-					c:Shape(a, e, { -0.13, -0.2, 0.13, -0.2, 0.13, 0.2, -0.13, 0.2 }, paper, 0.95, lean, size)
-				end
-				Brushes.cloud(c, az, el - size * 0.45, size * 1.7, Brushes.puffs(rng, 5), {
-					body = haze:Lerp(paper, 0.4),
-					shade = haze:Lerp(mid, 0.6),
-				})
+		-- The city from above: blocks in the dark, streets around and outwards, lamps along them, windows, a few cars.
+		c:Field(-90, -10, 0.35, function(az, el)
+			local far, a = 90 + el, (az % 360) / 360
+			local row = floor(far / 9.5)
+			local inner = far / 9.5 - row
+			local tone
+			if row == 0 then
+				-- The square in the middle, with a fountain of light.
+				tone = 0.2 + 0.75 * exp(-(far / 2.6) ^ 2) + (if inner > 0.88 then 0.35 else 0)
 			else
-				local curl = {}
-				for k = 0, 22 do
-					local t = k / 22
-					local a, e = c:At(
-						az,
-						el,
-						size * (0.75 * (1 - t * 0.85) * cos(t * 9 + 2.4)),
-						size * (0.6 * (1 - t * 0.85) * sin(t * 9 + 2.4))
-					)
-					table.insert(curl, a)
-					table.insert(curl, e)
+				local blocks = 5 * 2 ^ math.min(3, row // 2 + 1)
+				local along = a * blocks
+				local column = floor(along)
+				along -= column
+				-- Degrees to the next street outwards.
+				local wide = 2 * math.pi * far / blocks
+				local side = math.min(along, 1 - along) * wide
+				local round = math.min(inner, 1 - inner) * 9.5
+				local street = math.min(side, round)
+				local x, y = (along - 0.5) * wide, inner * 9.5
+				if street < 0.8 then
+					tone = 0.17
+					-- Two lamps a block on the kerb, and the light they throw.
+					local lamp = if round < side
+						then ((along * 2) % 1 - 0.5) * wide / 2
+						else ((inner * 2) % 1 - 0.5) * 9.5 / 2
+					tone += 0.8 * exp(-(lamp * lamp + (street - 0.45) ^ 2) / 0.3)
+				else
+					-- Whoever looks straight down at towers sees them lean away: first a wall with its windows, then the roof.
+					local seed = (row * 37 + column * 101) % 17
+					local wall = 0.8 + 7.9 * (0.3 + 0.12 * (seed % 4))
+					local edge = 0.8 + 0.3
+					if y < wall then
+						tone = 0.05
+						local wx, wy = (x + 40) / 1.25, (y - 0.8) / 1.35
+						local lit = (floor(wx) * 7 + floor(wy) * 13 + seed * 5) % 5 < 3
+						if
+							math.abs(wx % 1 - 0.5) < 0.3
+							and math.abs(wy % 1 - 0.5) < 0.32
+							and side > 1.2
+							and wall - y > 0.5
+						then
+							tone = if lit then 0.86 else 0.16
+						end
+					else
+						tone = 0.2 + 0.07 * (seed % 3)
+						-- A water tank, or a hatch.
+						local tx, ty = x - (seed % 5 - 2) * 0.6, y - (wall + 8.7) / 2
+						local tank = tx * tx + ty * ty
+						if seed % 3 == 0 and tank < 1.7 then
+							tone = if tank > 1 then 0.03 else 0.5
+						end
+						if y - wall < 0.4 then
+							tone = 0.72
+						end
+					end
+					if street < edge then
+						tone = 0.42 -- the rim of the block, as everything here has one
+					end
 				end
-				c:Line(curl, size * 0.075, ink:Lerp(mid, 0.25), 0.85)
 			end
-		end
-		c:Field(-90, -57, 0.35, function(az, el)
-			local far, a = 90 + el, rad(az)
-			if far > 31.5 then
-				return 0, 0, 0, 0
-			end
-			local tone = 0.13 + 0.1 * smooth(-0.3, 0.3, sin(far * 3.1))
-			if far > 28.5 or far < 3 then
-				tone = 0.9
-			elseif far > 27 or (far > 7.5 and far < 8.4) then
-				tone = 0.03
-			elseif far < 7.5 then
-				tone = 0.6
-			end
-			-- Five holes.
-			local turn = (a / (2 * math.pi) * 5 + 0.5) % 1 - 0.5
-			local w = turn / 5 * 2 * math.pi
-			local hx, hy = far * cos(w) - 17.6, far * sin(w)
-			local hole = math.sqrt(hx * hx + hy * hy)
-			if hole < 6.4 then
-				tone = 0.78
-			elseif hole < 7.2 then
-				tone = 0.03
-			end
-			local colour = look.top:Lerp(paper, tone)
+			-- Far streets sink into the steam.
+			local colour = look.top:Lerp(paper, clamp(tone, 0, 1)):Lerp(haze, smooth(-34, -14, el))
 			return colour.R, colour.G, colour.B, 1
 		end)
+		-- Steam between the last roofs and the houses on the horizon.
+		c:Ridge({
+			top = Brushes.bank(rng, 34, -17, -13),
+			low = -40,
+			colour = haze:Lerp(paper, 0.22),
+			below = haze:Lerp(ink, 0.3),
+			fade = 9,
+			alpha = 0.75,
+		})
 	end,
 }

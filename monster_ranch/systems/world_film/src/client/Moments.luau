@@ -272,6 +272,7 @@ local applause = {
 -- ─── Act 3 ──────────────────────────────────────────────────────────────────────────
 
 local BLADES = 12
+local AWAY = CFrame.new(0, -4000, 0)
 local FREE = 25 -- the hole, when it is smallest
 local iris = {
 	name = "iris",
@@ -295,7 +296,13 @@ local iris = {
 		-- Closes until the flyer is through, then springs open: not yet!
 		local t = drawn(since)
 		local hole = if t < 0 then FREE + 50 * soft(-t / 0.95) else FREE + 80 * soft((t - 0.15) / 0.3)
-		-- Before its turn it is folded away: one sees only the edges of the blades.
+		-- Before its turn it is not there; then twelve edges swing into a wall.
+		if t < -1.35 then
+			for _, blade in at.data.blades do
+				blade:PivotTo(AWAY)
+			end
+			return
+		end
 		local folded = math.pi / 2 * (1 - soft((t + 1.35) / 0.4))
 		for index, blade in at.data.blades do
 			local a = index / BLADES * TAU

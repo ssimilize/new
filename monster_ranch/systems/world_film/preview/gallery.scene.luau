@@ -44,17 +44,22 @@ return function(s)
 		{ "house_cinema", 13, -11, 0, 10 },
 		{ "house_clock", 13, -1, 0, -12 },
 	}, V(2, -6, 34), V(2, 0, 0), 55)
-	shot("ceiling", {
-		{ "reel", -36, 60, 0 },
-		{ "reel_torn", 40, 60, -10 },
-		{ "moon_nap", 0, 60, 46 },
-		{ "moon", 8, 60, -56 },
-	}, V(0, -30, 70), V(0, 40, 0), 75)
+	shot("the reel from above", {
+		{ "reel", 0, 0, 0 },
+		{ "lead_torn", 0, 0, 82 },
+		{ "strip", -150, 0, 60 },
+	}, V(0, 170, 170), V(0, 0, 10), 70)
+	shot("what lies in its holes", {
+		{ "eyeball", -70, 0, 0, 10 },
+		{ "eyeball_shut", 70, 0, 0, -10 },
+		{ "lead_3", -66, 64, 0 },
+		{ "lead_2", 0, 64, 0 },
+		{ "lead_1", 66, 64, 0 },
+	}, V(0, 30, 190), V(0, 30, 0), 55)
 	shot("islands and horizon", {
-		{ "tin", -20, 10, 0 },
-		{ "street", 14, 8, 0 },
-		{ "hut", 10, 8.4, 4, -20 },
-		{ "searchlight", 20, 8.4, 2, 10 },
+		{ "street", 6, 8, 0 },
+		{ "hut", 2, 8.4, 4, -20 },
+		{ "searchlight", 12, 8.4, 2, 10 },
 		{ "steam", -24, -12, 0 },
 		{ "block_chimney", 40, -10, -20, -10 },
 		{ "block_bowler", -48, -10, -20, 10 },
