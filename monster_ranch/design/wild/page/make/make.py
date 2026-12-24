@@ -41,6 +41,10 @@ PICS = [(w, ROOT / f"labs/wildpics/out/{w}.jpg", None) for w in WILD] + [
     ("land_film", SHOTS / "world_film-look/world_film-look-03.png", (0.15, 0.05, 0.85, 0.98)),
     ("way_house", ROOT / "labs/wildpics/out/four_sizes.jpg", (0.17, 0.47, 0.365, 0.81)),
     ("way_back", ROOT / "labs/wildpics/out/four_sizes.jpg", (0.045, 0.575, 0.235, 0.99)),
+    *[(f"line_{n}", ROOT / f"build/shots/lines/lines-{i}.png", c) for i, n, c in [
+        ("08", "cindlet", (0.1, 0, 1, 0.9)), ("03", "gravitoad", (0.1, 0.02, 1, 0.92)), ("05", "inklet", (0.1, 0.12, 0.9, 0.92)), ("07", "budling", (0.1, 0.12, 0.9, 0.92)),
+        ("02", "mossbun", (0.1, 0, 1, 0.9)), ("06", "tempestray", (0.1, 0, 1, 0.9)), ("01", "staticat", (0.1, 0, 1, 0.9))]],
+    ("hud", ROOT / "build/hud_sheet.png", None),
     ("dream_shrine", SHOTS / "world_shrine-poster/world_shrine-poster.png", None),
     ("dream_pirate", SHOTS / "world_pirate-poster/world_pirate-poster.png", None),
     ("dream_sugar", SHOTS / "world_sugar-poster/world_sugar-poster.png", None),
@@ -59,7 +63,7 @@ def pictures():
         if part:
             w, h = im.size
             im = im.crop((int(part[0] * w), int(part[1] * h), int(part[2] * w), int(part[3] * h)))
-        save(im, name, size=(900, 900) if name.startswith(("land", "way", "dream_")) else (1600, 1600))
+        save(im, name, size=(900, 900) if name.startswith(("land", "way", "dream_", "line", "hud")) else (1600, 1600))
     for c in CUT:
         f = ROOT / f"labs/webring/pics/staticat_{c}.webp"
         if f.is_file():
@@ -121,11 +125,13 @@ def cloths():
     u, v = ((x + y) % s) / s, ((x - y) % s) / s
     puff = (np.sin(u * math.pi) * np.sin(v * math.pi)) ** 0.45
     cloth("plush", "#6A3FB8", (puff - 0.75) * 1.0 + 0.10 * noise(2.2), 0.24)
-    # fluff: wool, puff beside puff
+    # fluff: wool, small soft tufts
     near = np.full((N, N), 1e9)
-    for px, py in rng.random((70, 2)) * N:
-        near = np.minimum(near, np.hypot((x - px + N / 2) % N - N / 2 + 5 * np.sin(y / N * 14 * math.pi), (y - py + N / 2) % N - N / 2))
-    cloth("fluff", "#DCD3FA", 1 - (near / 34) ** 2 * .9 + 0.14 * noise(3), 0.055)
+    for gy in range(16):
+        for gx in range(16):
+            px, py = (gx + .5 * (gy % 2) + rng.uniform(.1, .7)) * 32, (gy + rng.uniform(.1, .7)) * 32
+            near = np.minimum(near, np.hypot((x - px + N / 2) % N - N / 2, (y - py + N / 2) % N - N / 2))
+    cloth("fluff", "#DCD3FA", .35 - (near / 26) ** 2 + 0.12 * noise(2.5), 0.05)
     # clay: thumb prints
     h = 0.35 * noise(40) + 0.12 * noise(4)
     r = random.Random(5)
