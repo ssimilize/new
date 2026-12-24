@@ -9,6 +9,7 @@
 		Camp.made(land, day, again?) -> row       somebody made up, as long as the shelf is empty; the same everywhere
 		Camp.up(n) -> 0..                         how much stronger the n-th team in a row is        Camp.band_of(land, n) -> 0..2
 		Camp.coat(land, day) -> coat id           the weather in the jar beside the fire
+		Camp.seat(camp, n) -> x, z                where the n-th of the three sits
 		Camp.places(land, day) -> { { x, z, turn } }      beside the roads, free of everything the page names; the first one is the best
 ]]
 
@@ -150,6 +151,12 @@ function Camp.places(land: string, day: number): { { x: number, z: number, turn:
 		end
 	end
 	return list
+end
+
+-- Where the n-th of the three sits: the first one across from the open side, the others to its left and right.
+function Camp.seat(at: { x: number, z: number, turn: number }, n: number): (number, number)
+	local a = math.rad(180 + at.turn + (if n == 1 then 0 elseif n == 2 then -1 else 1) * 78)
+	return at.x + math.sin(a) * Config.SEAT, at.z + math.cos(a) * Config.SEAT
 end
 
 return Camp

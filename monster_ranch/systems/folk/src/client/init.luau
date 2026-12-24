@@ -485,6 +485,12 @@ end
 function Folk.Start()
 	blanket = Blanket.new(ctx, ask)
 	beside = Beside.new(ctx, { offer = offer, ask = ask })
+	ctx.Cue:Subscribe("Mount.Nosed", function(_, other, at)
+		local fire = type(other) == "string" and fires[string.match(other, "^camp_(%a+)$") or ""]
+		if fire then
+			fire:Nose(at)
+		end
+	end)
 	ctx.Cue:Subscribe("Home.Tells", function(tell)
 		if tell.name == "sack" and sack then
 			sack:Hop()

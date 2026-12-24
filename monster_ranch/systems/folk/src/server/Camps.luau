@@ -5,6 +5,7 @@
 		camps:Step(now)            at 05:00 UTC the next nine sit down
 		camps:Leave(player)        she goes: her three stay out here
 		camps:At(land) -> row, global.Folk.camps[land] | nil
+		camps:Noses(x, z, reach)   for Mount: the first of the three can be touched with the nose
 		camps:Warm(band)           fetches some teams of this strength, for whoever is about to win
 		camps:Next(land, user, n) -> row        the n-th team in a row for her: from what was fetched, else made up
 
@@ -122,6 +123,18 @@ function Camps:Step(now: number)
 			end
 		end
 	end)
+end
+
+-- Whose noses can be touched here (Mount:RegisterNoses, NUMBERS 21.13): the first one at the fire, so an empty server has it as well.
+function Camps:Noses(x: number, z: number, reach: number): { Any }
+	local list = {}
+	for land, camp in self._ctx:Global().camps do
+		local sx, sz = Camp.seat(camp, 1)
+		if (sx - x) ^ 2 + (sz - z) ^ 2 < reach * reach then
+			table.insert(list, { id = "camp_" .. land, x = sx, z = sz, tall = Config.BODY })
+		end
+	end
+	return list
 end
 
 function Camps:At(land: string): (Any, Any)

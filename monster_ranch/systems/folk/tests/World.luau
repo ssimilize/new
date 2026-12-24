@@ -136,6 +136,9 @@ function World.new(t, more)
 			Busy = function(_, player)
 				return w.away[player]
 			end,
+			RegisterNoses = function(_, _, fn)
+				w.noses = fn
+			end,
 		},
 		Bag = {
 			Add = function(_, player, kind, id, n)

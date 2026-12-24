@@ -6,11 +6,14 @@
 		fire:Row(row)                        somebody else sits there now
 		fire:Jar(on)       is there still a jar for me      fire:Away(on)       they are in the ring just now
 		fire:Count(n)      so many fires I have won in a row: a number over the flames
+		fire:Nose(at)      a nose has touched the first of them
 		fire:Won(won)      fire:Step(dt, feet)     fire:At() -> Vector3     fire:Destroy()
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lines = require(ReplicatedStorage.Content.Lines)
+local Camp = require(ReplicatedStorage.Systems.Folk.Camp)
+local Config = require(ReplicatedStorage.Systems.Folk.Config)
 
 local Me = require(script.Parent.Me)
 local Thing = require(script.Parent.Thing)
@@ -20,8 +23,6 @@ type Any = any
 local Fire = {}
 Fire.__index = Fire
 
-local BODY = 4.6 -- studs of each of them
-local SEAT = 6.2
 local SEES = 26
 local PACK, COMES = 1.6, 0.9 -- seconds: they wave and go, the next ones come
 local sin = math.sin
@@ -47,6 +48,7 @@ function Fire.new(ctx: Any, row: Any): Any
 		_ctx = ctx,
 		_folder = folder,
 		_place = place,
+		_row = row,
 		_light = light,
 		_time = 0,
 		_look = 0,
@@ -189,13 +191,13 @@ function Fire:_sit()
 	end
 	local ctx = self._ctx
 	for index, one in self._team do
-		local a = math.rad(180 + (if index == 1 then 0 elseif index == 2 then -1 else 1) * 78)
-		local spot = self._place * CFrame.new(math.sin(a) * SEAT, 0.36, math.cos(a) * SEAT)
+		local x, z = Camp.seat(self._row, index)
+		local spot = CFrame.new(x, self._place.Y + 0.36, z)
 		local line = Lines.ById[one.line]
 		local critter = ctx.Critters.New({
 			line = one.line,
 			form = 1,
-			size = BODY * (if line and line.rarity == 4 then 1.15 else 1),
+			size = Config.CAMP.BODY * (if line and line.rarity == 4 then 1.15 else 1),
 			coat = one.coat or nil,
 			stuff = one.stuff,
 			still = true,
@@ -243,6 +245,16 @@ function Fire:Won(won: boolean)
 		critter:Do(if won then "cheer" else "hop", { seconds = 2 })
 	end
 	self._ctx.Stage.Sound:Play("giggle", { at = self.Host })
+end
+
+-- Somebody's nose has touched the first of them (Mount.Nosed): it leans over and is glad.
+function Fire:Nose(at: Vector3)
+	local critter = self._bodies[1]
+	if critter and not critter.gone and not self._goes then
+		critter:LookAt(at)
+		critter:Squash(0.4)
+		critter:Do("cheer", { seconds = 1.4 })
+	end
 end
 
 function Fire:At(): Vector3

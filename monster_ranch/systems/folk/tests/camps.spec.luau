@@ -181,6 +181,19 @@ return function(t)
 			expect(fire.habit).toBeNil() -- nobody can read on the phone how they play
 		end)
 
+		it("the first one at the fire has a nose that can be touched", function()
+			local w = World.new(t)
+			w:Join()
+			w.h:Advance(2)
+			local at = fire(w, "toon")
+			local x, z = Camp.seat(at, 1)
+			expect(math.abs((x - at.x) ^ 2 + (z - at.z) ^ 2 - Config.CAMP.SEAT ^ 2) < 0.01).toBe(true)
+			expect(w.noses(x + 6, z, 20)).toEqual({
+				{ id = "camp_toon", x = x, z = z, tall = Config.CAMP.BODY },
+			})
+			expect(w.noses(x + 60, z, 20)).toEqual({})
+		end)
+
 		it("whoever leaves is there the next day, on every server, without a name", function()
 			local network = MockAdapters.network()
 			local w = World.new(t, { network = network })

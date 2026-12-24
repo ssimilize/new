@@ -67,6 +67,8 @@ return {
 		STEEP = 3, -- studs up or down within that
 		INSIDE = 560, -- studs from the middle of the land
 		NEAR = 15,
+		SEAT = 6.2, -- studs from the flames to each of the three
+		BODY = 4.6, -- how tall they are
 		-- From fire to fire
 		EACH = 3, -- each third team is a band stronger
 		HOPS = 2, -- from so many bands on they swap out whoever is tired

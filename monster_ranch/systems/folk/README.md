@@ -21,7 +21,7 @@ People with teams of monsters, and what friends do for each other. Contract: `sr
 - **Camps** (`shared/Camp`, `server/Camps`): one fire a day in every land, beside a road, somewhere else each day. Around it sits the real
   team of somebody who has gone home, and it plays as she plays (`Ring:Habit`). The first win of the day is the jar beside the fire. Whoever
   leaves with three monsters and 40 choices behind her goes onto a shared shelf (`Services.Shelf`), without name or user id; so nobody can
-  be told whom her own three met. While the shelf is empty, somebody made up sits there.
+  be told whom her own three met. The first of the three can be touched with the nose (`Mount:RegisterNoses`): a light more for 90 seconds. While the shelf is empty, somebody made up sits there.
 - **From fire to fire** (`server/Rows`): after a win the next team hops in at the same fire, a little stronger every third time. A lost ring or ten
   minutes elsewhere end the row; the best one stays, as hands on her scarf (`global.Folk.rows`) and as topic `Row` from the second fire on.
 - **One prompt over another player** (`client/World/Beside`): her face; it opens the tray with gift, ring, saddle and ear.

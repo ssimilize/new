@@ -187,6 +187,11 @@ return function(t)
 				expect(#c.kernel.Core.Critters.List()).toBe(3)
 				expect(c:Problems()).toEqual({})
 			end
+			-- a nose touches the first of them: it is glad
+			c.kernel:_cue("Mount.Nosed"):Fire(p.UserId, "camp_toon", t.Roblox.Vector3.new(at.x, 3, at.z))
+			c.kernel:_cue("Mount.Nosed"):Fire(p.UserId, "u1002", t.Roblox.Vector3.new(at.x, 3, at.z)) -- not for us
+			c:Advance(1)
+			expect(c:Problems()).toEqual({})
 			stand(w, c, p, 5000, 5000)
 			c:Advance(2)
 			expect(find(c, "Folk_camp")).toBeNil()
