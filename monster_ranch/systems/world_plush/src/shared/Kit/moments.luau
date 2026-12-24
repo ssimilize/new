@@ -415,9 +415,9 @@ return {
 				.carve(head, {
 					cute = true,
 					y = 5,
-					size = 31,
-					apart = 0.8,
-					sink = 0.2,
+					size = 28,
+					apart = 0.68,
+					sink = 0.42,
 					lid = 0,
 					ring = 0.3,
 					lashes = false,

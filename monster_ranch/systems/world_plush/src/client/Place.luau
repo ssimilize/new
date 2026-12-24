@@ -145,10 +145,10 @@ local function clouds(place: Any)
 	end
 end
 
--- Nine sheep, one after the other, hop on the beat. Do not count them.
+-- Five sheep, one after the other, hop on the beat, far enough apart to be counted.
 local function sheep(place: Any)
 	local flock = {}
-	for index = 1, place:Few(9) do
+	for index = 1, place:Few(5) do
 		flock[index] = place:Put("plush/sheep", place:At(0.5, 0, 172), { scale = 1.15, shadow = false })
 	end
 	place.Data.sheep = flock
@@ -159,9 +159,9 @@ local function hop(place: Any, beat: number)
 		return
 	end
 	for index, one in place.Data.sheep do
-		local jump = beat / 2 - index * 0.2
+		local jump = beat / 2 - index * 0.35
 		local air = math.abs(math.sin(jump * math.pi))
-		local a = beat * 0.02 - index * 0.036
+		local a = beat * 0.02 - index * 0.075
 		one:PivotTo(
 			place:At(0.46 + 0.22 * math.sin(beat * 0.03), a, 172, 24 * air)
 				* CFrame.Angles(0, math.pi / 2, 0)

@@ -26,7 +26,7 @@ local function smooth(t: number): number
 end
 
 -- A needle as long as a train sews the way ahead; one flies through the spiral of its thread.
-local STITCHES = 24
+local STITCHES = 14 -- it ends well before the bear, or it lies across his face
 local needle = {
 	build = function(place: Any, way: Any, at: Any)
 		local data = at.data

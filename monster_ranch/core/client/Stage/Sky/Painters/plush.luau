@@ -1,6 +1,6 @@
 --!native
 -- Plush Hills: the sky is a clear blue quilt, padded, every pad lit from the upper left. A few clouds of cotton are sewn on it,
--- two of them nap. Hills of rose and blue pillows at the horizon, a wide pale blanket underneath. Calm on purpose: what flies
+-- two of them nap. Hills of rose and blue pillows at the horizon, a wide stuffed blanket underneath. Calm on purpose: what flies
 -- in front of it is rose and butter yellow.
 
 local WHITE = Color3.new(1, 1, 1)
@@ -253,16 +253,32 @@ return {
 			below = far,
 			fade = 26,
 		})
-		-- Its seams run away in every direction, as on a floor.
-		local BED, EDGE = 1.35, 2 -- a pad in heights of the eye, how many of them
-		for i = -EDGE, EDGE do
+		-- It is stuffed as well: wide pads in rose and blue, no seam of them straight, for somebody lies under it.
+		local BED, EDGE, WAVE = 1.25, 2, 0.18 -- a pad in heights of the eye, how many of them, how far a seam wanders
+		c:Field(-90, -13, 1.4, function(az, el)
+			local away = 1 / math.tan(rad(math.max(-el, 1)))
+			local x, z = sin(rad(az)) * away, cos(rad(az)) * away
+			local u, v = (x + WAVE * sin(z * 2.1)) / BED + 0.5, (z + WAVE * sin(x * 1.7 + 1)) / BED + 0.5
+			local p, q = u % 1 - 0.5, v % 1 - 0.5
+			local round = cos(pi * p) * cos(pi * q)
+			local fade = math.clamp((-el - 13) / 14, 0, 1)
+			local light = math.exp(-((p + 0.14) ^ 2 + (q - 0.16) ^ 2) * 7) * math.min(1, round * 2.4) * 0.62
+			local shade = (1 - round) ^ 2.4 * 0.34
+			local tone = if (math.floor(u) + math.floor(v)) % 2 == 0
+				then rose:Lerp(WHITE, 0.42)
+				else blue:Lerp(far, 0.25)
+			tone = tone:Lerp(dim, shade):Lerp(WHITE, light * 0.6)
+			return tone.R, tone.G, tone.B, 0.86 * fade
+		end)
+		for i = -EDGE, EDGE + 1 do
 			for _, turned in { false, true } do
 				local points = {}
-				for k = -30, 30 do
-					local s, t = (i + 0.5) * BED, k / 30 * (EDGE + 0.5) * BED
-					local x, z = if turned then t else s, if turned then s else t
+				for k = -36, 36 do
+					local s, t = (i - 0.5) * BED, k / 36 * (EDGE + 0.5) * BED
+					local x = if turned then t else s - WAVE * sin(t * 2.1)
+					local z = if turned then s - WAVE * sin(t * 1.7 + 1) else t
 					local deep = -math.deg(math.atan2(1, sqrt(x * x + z * z)))
-					if deep < -15 then
+					if deep < -17 then
 						table.insert(points, math.deg(math.atan2(x, z)))
 						table.insert(points, deep)
 					end
@@ -270,9 +286,9 @@ return {
 				for n = 3, #points, 2 do -- never the long way round
 					points[n] += math.round((points[n - 2] - points[n]) / 360) * 360
 				end
-				c:Line(points, 2.6, top:Lerp(WHITE, 0.4), 0.22)
-				c:Line(points, 1.2, top:Lerp(WHITE, 0.4), 0.3)
-				sew(c, points, 1.8, 0.24, WHITE, 0.6)
+				if #points >= 4 then
+					sew(c, points, 1.8, 0.26, thread, 0.75)
+				end
 			end
 		end
 	end,
