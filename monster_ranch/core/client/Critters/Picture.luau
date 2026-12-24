@@ -104,6 +104,8 @@ function Picture:_worn(points: { Vector3 })
 			-- What only hangs about her in a coat may be cut off at the edge: she stays large.
 			and part.Parent.Name ~= "companion"
 			and part.Parent.Name ~= "Look"
+			-- The egg that stands in while her body is on its way: below one that hovers it would make her small for good.
+			and part.Parent.Name ~= "Egg"
 			and not (critter.puppet and critter.puppet:Owns(part))
 			and part.Transparency < 1
 		then
