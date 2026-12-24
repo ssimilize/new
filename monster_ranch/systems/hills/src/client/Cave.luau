@@ -105,6 +105,14 @@ function Cave:Go(inside: boolean)
 	local light = colour(self.room.light)
 	local room = self.room
 	self:_put(room.room, CFrame.new())
+	-- Turned a little further in each of them, so that no two have the same spots.
+	self:_put("hollow/shell", CFrame.Angles(0, self.row.x, 0), { colour = colour(room.wall) })
+	self:_put("hollow/path", CFrame.new(), { colour = colour(room.path) })
+	self:_put(
+		"hollow/door",
+		CFrame.new(0, 0, Hollow.WIDE + 1) * CFrame.Angles(0, math.pi, 0),
+		{ scale = 1.4 }
+	)
 	self.socks = {}
 	local soft = room.soft
 	for i, t in Hollow.things(self.row) do
@@ -131,7 +139,13 @@ function Cave:Go(inside: boolean)
 	if room.picture then
 		self.picture = self:_put("hollow/picture", CFrame.new(0, 17, -46) * CFrame.Angles(math.rad(8), 0, 0))
 	end
-	self.halo = glow(Vector3.new(44, 30, 0.5), self.frame * CFrame.new(0, 17, -48.5), 60, light)
+	self.halo = glow(
+		Vector3.new(0.5, 40, 40),
+		self.frame * CFrame.new(0, 17, -48.5) * CFrame.Angles(0, math.pi / 2, 0),
+		60,
+		light
+	)
+	self.halo.Shape = Enum.PartType.Cylinder
 	self.halo.Transparency = if room.picture then 0.9 else 1
 	table.insert(self.own, self.halo)
 	-- The way out: daylight.
@@ -143,8 +157,11 @@ function Cave:Go(inside: boolean)
 			60
 		)
 	)
-	table.insert(self.own, glow(Vector3.one * 3, self.frame * CFrame.new(-26, 30, 8), 60, light))
-	table.insert(self.own, glow(Vector3.one * 2.4, self.frame * CFrame.new(28, 27, -8), 60, light))
+	for _, at in { Vector3.new(-26, 30, 8), Vector3.new(28, 27, -8) } do
+		local lamp = glow(Vector3.one, self.frame * CFrame.new(at), 60, light)
+		lamp.Transparency = 1 -- only its light: the stars hang there already
+		table.insert(self.own, lamp)
+	end
 	for n, p in Hollow.shy(self.row) do
 		local pet = ctx.Critters.New({ line = self.row.line, form = 1, size = 2.2, still = true })
 		pet:Place(self.frame * CFrame.new(p.x, 0, p.z) * CFrame.Angles(0, math.pi, 0))

@@ -3,7 +3,8 @@
 	Rooms: what is in the Hollow of each Hill. The cave itself (walls, way out, five soft things that throw, two shy ones) is the same for all
 	and stands in Hollow.luau; here is what one finds. Its frame: +z is the way out, the floor at 0, the wall at 54, the ceiling at 44.
 
-	  room     the recipe of walls, floor and ribs           light    the colour of its lamps
+	  room     the recipe of its ribs and what is on the wall   wall, path   the colours of walls and floor, and of the path
+	  light    the colour of its lamps
 	  soft     { recipe, scale, tints? }                     what lies on the five places that throw
 	  picture  true: the wall that lights up when somebody lands hard
 	  things   { { recipe, x, y, z, turn, scale, kind?, more? } }
@@ -56,6 +57,8 @@ local Rooms: { [string]: Any } = {
 	-- Lost socks that crackle, and the wall a bolt lights up.
 	g_toon_1 = {
 		room = "hollow/room_roots",
+		wall = 0xC07A48,
+		path = 0xF2D29A,
 		light = 0xFFD68C,
 		soft = { "hollow/sock", 1.25, TINTS },
 		picture = true,
@@ -71,6 +74,8 @@ local Rooms: { [string]: Any } = {
 	-- A greenhouse: what she has sown comes up while one watches.
 	g_toon_2 = {
 		room = "hollow/room_green",
+		wall = 0xBFEBB2,
+		path = 0xF0CE94,
 		light = 0xFFF3B8,
 		soft = { "hollow/bloom", 1, TINTS },
 		things = all(
@@ -91,6 +96,8 @@ local Rooms: { [string]: Any } = {
 	-- A cave full of drawings that do not stay on the wall. One of them comes along.
 	g_toon_3 = {
 		room = "hollow/room_paper",
+		wall = 0xF8F0DE,
+		path = 0xCDB8F0,
 		light = 0xD9C2FF,
 		soft = { "hollow/blot", 1 },
 		things = {
@@ -105,6 +112,8 @@ local Rooms: { [string]: Any } = {
 	-- The laundry room of rain: every kind has its own tub, and the clouds hang on the line to dry.
 	g_plush_1 = {
 		room = "hollow/room_wash",
+		wall = 0xA9C8F4,
+		path = 0xFFFBF4,
 		light = 0xCFE4FF,
 		soft = { "hollow/tub", 1, { 0x8FC6FF, 0xFFB3D1, 0xFFE07A, 0xB9F29A, 0xD6B4FF } },
 		things = {
@@ -123,6 +132,8 @@ local Rooms: { [string]: Any } = {
 	-- A chest of blankets. Under the last one lie some who were thought lost.
 	g_plush_2 = {
 		room = "hollow/room_chest",
+		wall = 0xD9995F,
+		path = 0xF3A3AE,
 		light = 0xFFE1A6,
 		soft = { "hollow/blankets", 1 },
 		things = {
@@ -139,6 +150,8 @@ local Rooms: { [string]: Any } = {
 	-- A warm hall of eggs that other people forgot. They hear who comes.
 	g_plush_3 = {
 		room = "hollow/room_wool",
+		wall = 0xF4E6C8,
+		path = 0x8DBBEA,
 		light = 0xFFC98A,
 		soft = { "plush/nest", 2.6 },
 		things = all(
@@ -158,8 +171,10 @@ local Rooms: { [string]: Any } = {
 	-- The inside of a sea chest: toys as large as ships, and somebody sleeps in every cup.
 	g_jelly_1 = {
 		room = "hollow/room_sea",
+		wall = 0x45C0E2,
+		path = 0xFFE7B0,
 		light = 0x9BEFFF,
-		soft = { "jelly/wall", 2.6 },
+		soft = { "hollow/gum", 1, { 0x8BE36A, 0xFF9CC2, 0xFFE07A, 0xC9A0FF, 0xFF9E7A } },
 		things = {
 			{ "hollow/cup", -40, 0, 4, 60, 1, tint = 0xFFB3D1 },
 			{ "hollow/cup", 41, 0, 8, -60, 1, tint = 0xB9F29A },
@@ -175,8 +190,10 @@ local Rooms: { [string]: Any } = {
 	-- A hangar of weather. The small sun and the small storm are glad about anybody who takes them as far as the door.
 	g_jelly_2 = {
 		room = "hollow/room_sky",
+		wall = 0x7FC9FA,
+		path = 0xFFE9BC,
 		light = 0xFFE6B0,
-		soft = { "jelly/pancake_crumb", 2 },
+		soft = { "hollow/cake", 1 },
 		things = {
 			{ "hollow/sun", -14, 0, -22, 0, 1, "pal", 7 },
 			{ "hollow/storm", 15, 0, -20, 0, 1, "pal", 8 },
@@ -190,8 +207,10 @@ local Rooms: { [string]: Any } = {
 	-- What he has collected against the dark. All of it is out until somebody walks by.
 	g_jelly_3 = {
 		room = "hollow/room_night",
+		wall = 0x4A42A0,
+		path = 0x7C72CE,
 		light = 0x8F86D8,
-		soft = { "jelly/wall", 2.6 },
+		soft = { "hollow/gum", 1, { 0xC9B8FF, 0x9FE0FF, 0xFFE9A0 } },
 		things = all(
 			round(20, -232, 52, 47, function(i)
 				local n = i % 3 + 1
@@ -228,6 +247,8 @@ function Rooms.names(key: string): { string }
 		end
 	end
 	want("hollow/door")
+	want("hollow/shell")
+	want("hollow/path")
 	want(room.room)
 	want(room.soft[1])
 	want(if room.picture then "hollow/picture" else nil)

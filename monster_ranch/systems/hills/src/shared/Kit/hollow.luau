@@ -4,48 +4,37 @@ local Skin = require(script.Parent.Parent.Skin)
 
 type Any = any
 
-local soft, toon = Skin.soft, Skin.toon
-local SOIL, DARK, ROOT, LIT = 0xA8683A, 0x7A4526, 0xD9A066, 0xFFE3A0
+local toon = Skin.toon
+local ROOT, LIT = 0xD9A066, 0xFFE3A0
 
 local function root(Shape: Any, points: { { number } }, thick: number, colour: number): Any
 	return Shape.tube(points, function(t)
 		return thick * (1 - t * 0.75)
-	end, { sides = 6, smooth = 2, colour = colour })
+	end, { sides = 6, smooth = 3, colour = colour })
 end
 
 local WALL, TOP = Hollow.WIDE + 5, Hollow.HIGH + 5
 
--- { walls, darker, path }, how large its spots are, what runs along its walls.
-local function room(colours: { number }, wave: number, more: (Any) -> Any): Any
+-- What is different from room to room; walls, floor and path are the same everywhere (hollow/shell, hollow/path) and take the room's colours.
+local function room(more: (Any, Any) -> (Any, Any?)): Any
 	return {
 		landmark = true,
 		make = function(make: Any)
-			local Shape = make.Shape
-			local profile = { { 0, TOP } }
-			for i = 1, 9 do
-				local a = i / 9 * math.pi / 2
-				table.insert(profile, { math.sin(a) * WALL, math.cos(a) * TOP })
+			local drawn, painted = more(make.Shape, make)
+			local pieces = toon(make, drawn, 40, 0.4)
+			if painted then
+				table.insert(pieces, make.Craft.piece(painted, "SmoothPlastic"))
 			end
-			table.insert(profile, { WALL * 0.97, -3 })
-			local walls = Shape.lathe(profile, { sides = 30, open = true, colour = colours[1] })
-			walls:Split(function(x, y, z)
-				return soft(x + y, z, wave, 4) - 0.35
-			end, colours[2])
-			walls:Flip()
-			local floor = Shape.lathe(
-				{ { 0, 0 }, { WALL, 0 }, { WALL, -2 }, { 0, -2 } },
-				{ sides = 30, colour = colours[1] }
-			)
-			floor:Split(function(x, _, z)
-				-- A path from the way out into the middle.
-				return 7 + 2 * soft(x, z, 9, 2) - math.abs(x) - math.max(0, -z - 20)
-			end, colours[3])
-			local pieces = toon(make, more(Shape), 40, 0.4)
-			table.insert(pieces, make.Craft.piece(walls, "SmoothPlastic"))
-			table.insert(pieces, make.Craft.piece(floor, "SmoothPlastic"))
 			return pieces
 		end,
 	}
+end
+
+-- A place on the wall, looking into the middle.
+local function wall(angle: number, high: number, off: number): CFrame
+	local far = WALL * math.sqrt(1 - (high / TOP) ^ 2) - off
+	local at = Vector3.new(math.cos(angle) * far, high, math.sin(angle) * far)
+	return CFrame.lookAt(at, Vector3.new(0, high * 0.35, 0)) * CFrame.Angles(0, math.pi, 0)
 end
 
 -- From the ceiling down the walls: fn(n) -> thickness, colour, how crooked.
@@ -160,15 +149,58 @@ return {
 		end
 		return toon(make, arch, 14, 0.35)
 	end,
-	["hollow/room_roots"] = room({ SOIL, DARK, 0xE8C48A }, 19, function(Shape)
+	-- White and a little less white: the clone brings the colour of the room.
+	["hollow/shell"] = {
+		landmark = true,
+		make = function(make: Any)
+			local Shape = make.Shape
+			local profile = { { 0, TOP } }
+			for i = 1, 16 do
+				local a = i / 16 * math.pi / 2
+				table.insert(profile, { math.sin(a) * WALL, math.cos(a) * TOP })
+			end
+			table.insert(profile, { WALL * 0.97, -3 })
+			local walls = Shape.lathe(profile, { sides = 52, open = true, colour = 0xFFFFFF, soft = 180 })
+			walls:Split(function(x, y, z)
+				return math.noise(x / 26, y / 20, z / 26) * 2 - 0.3
+			end, 0xDDD6D6)
+			walls:Flip()
+			walls:Add(
+				Shape.lathe(
+					{ { 0, 0 }, { WALL, 0 }, { WALL, -2 }, { 0, -2 } },
+					{ sides = 52, colour = 0xF4EEEE }
+				)
+			)
+			return { make.Craft.piece(walls, "SmoothPlastic") }
+		end,
+	},
+	-- From the way out into the middle, and there a round place. White, too.
+	["hollow/path"] = function(make: Any)
+		local line = {}
+		for i = 0, 8 do -- up on the right
+			line[#line + 1] = { 7 + math.sin(i * 1.7) * 0.9, -59 + i * 6 }
+		end
+		for i = 0, 14 do -- round the middle
+			local a = math.rad(-52 + i / 14 * 284)
+			line[#line + 1] = { math.cos(a) * 13, 4 + math.sin(a) * 13 }
+		end
+		for i = 8, 0, -1 do
+			line[#line + 1] = { -7 + math.sin(i * 1.3) * 0.9, -59 + i * 6 }
+		end
+		local path = make.Shape
+			.slab(make.Shape.Outline.smooth(line, 2), 0.5, { round = 0.2, steps = 1, colour = 0xFFFFFF })
+			:Turn(-90, 0, 0)
+		return { make.Craft.piece(path, "SmoothPlastic") }
+	end,
+	["hollow/room_roots"] = room(function(Shape)
 		-- Roots hang down from the ceiling and run into the walls.
 		return ribs(Shape, 9, function(n)
 			return 3.2, ROOT, (n * 5) % 4 * 1.6
 		end)
 	end),
 	-- A greenhouse under roots: panes of light between green ribs.
-	["hollow/room_green"] = room({ 0xCDEFC2, 0x9FDDA0, 0xE8C48A }, 30, function(Shape)
-		local out = ribs(Shape, 8, function()
+	["hollow/room_green"] = room(function(Shape)
+		local out = ribs(Shape, 7, function()
 			return 2, 0x4FA35A, 0
 		end)
 		for _, high in { 17, 34 } do
@@ -187,12 +219,12 @@ return {
 					0x5DB85F
 				)
 			)
-			out:Add(Shape.ball(4, 1):Paint(if i % 2 == 0 then 0xFF8FB8 else 0xFFD75E), x, top - long, z)
+			out:Add(Shape.ball(4, 2):Paint(if i % 2 == 0 then 0xFF8FB8 else 0xFFD75E), x, top - long, z)
 		end
 		return out
 	end),
 	-- Paper, and somebody has drawn hills and stars all over it.
-	["hollow/room_paper"] = room({ 0xF6EEDC, 0xE6D8F4, 0xC9B4EA }, 26, function(Shape)
+	["hollow/room_paper"] = room(function(Shape)
 		local out = Shape.new()
 		for n, high in { 9, 20, 30 } do
 			local points = {}
@@ -202,12 +234,12 @@ return {
 				local far = 58 * math.sqrt(1 - (y / 49) ^ 2)
 				points[i + 1] = { math.cos(a) * far, y, math.sin(a) * far }
 			end
-			out:Add(Shape.tube(points, 0.9, { closed = true, sides = 3, colour = 0x4B2A78 }))
+			out:Add(Shape.tube(points, 0.9, { closed = true, sides = 4, smooth = 3, colour = 0x4B2A78 }))
 		end
 		return out
 	end),
 	-- Boards, pipes along the wall, a line to dry clouds on.
-	["hollow/room_wash"] = room({ 0xB7CFF2, 0x9DB9E8, 0xFBF7F2 }, 24, function(Shape)
+	["hollow/room_wash"] = room(function(Shape)
 		local out = ribs(Shape, 8, function()
 			return 2.6, 0xFBF7F2, 0
 		end)
@@ -230,7 +262,7 @@ return {
 		return out
 	end),
 	-- The inside of a chest: planks, and hoops of brass.
-	["hollow/room_chest"] = room({ 0xC98A55, 0xB57746, 0xEE9DA6 }, 40, function(Shape)
+	["hollow/room_chest"] = room(function(Shape)
 		local out = Shape.new()
 		for _, high in { 5, 22, 36 } do
 			out:Add(hoop(Shape, high, 2.4, 0xF2C04E))
@@ -241,7 +273,7 @@ return {
 		return out
 	end),
 	-- Knitted all over, in rings, as the inside of a cap.
-	["hollow/room_wool"] = room({ 0xF1E6CF, 0xE2CFA8, 0x86B4E4 }, 22, function(Shape)
+	["hollow/room_wool"] = room(function(Shape)
 		local out = Shape.new()
 		for n, high in { 4, 13, 22, 30, 37 } do
 			out:Add(hoop(Shape, high, 3, if n % 2 == 0 then 0x86B4E4 else 0xFBF3E2, 9))
@@ -249,19 +281,21 @@ return {
 		return out
 	end),
 	-- Under water that is not wet: ribs of coral, bubbles on the wall.
-	["hollow/room_sea"] = room({ 0x3FB7D9, 0x2A96C4, 0xFFE3A8 }, 21, function(Shape)
+	["hollow/room_sea"] = room(function(Shape)
 		local out = ribs(Shape, 8, function(n)
 			return 3, 0xFF8A5C, (n * 3) % 5 * 1.4
 		end)
-		for i = 0, 25 do
-			local a, high = i * 2.4, 6 + (i * 11) % 34
-			local far = 57 * math.sqrt(1 - (high / 49) ^ 2)
-			out:Add(Shape.ball(3 + i % 4, 1):Paint(0xD9FAFF), math.cos(a) * far, high, math.sin(a) * far)
+		local bubbles = Shape.new()
+		for i = 0, 17 do
+			bubbles:Add(
+				Shape.ball(Vector3.new(1, 1, 0.5) * (2.6 + i * 7 % 5), 2):Paint(0xD9FAFF):Soft(180),
+				wall(i * 2.4, 6 + (i * 11) % 34, 0.6)
+			)
 		end
-		return out
+		return out, bubbles
 	end),
 	-- A hangar, and the sky is painted on its wall.
-	["hollow/room_sky"] = room({ 0x7FC4F6, 0xFFFFFF, 0xFFE3A8 }, 17, function(Shape)
+	["hollow/room_sky"] = room(function(Shape)
 		local out = Shape.new()
 		for n, colour in { 0xFF6B7D, 0xFFB04F, 0xFFE76B, 0x7FE08A, 0x7FB8FF } do
 			local bow = {}
@@ -270,26 +304,36 @@ return {
 				local far = 46 - n * 3
 				bow[i + 1] = { math.cos(a) * far, math.sin(a) * far * 0.8, -26 }
 			end
-			out:Add(Shape.tube(bow, 1.7, { sides = 5, smooth = 1, colour = colour }))
+			out:Add(Shape.tube(bow, 1.7, { sides = 5, smooth = 2, colour = colour }))
 		end
-		return out
+		local clouds = Shape.new()
+		for i = 0, 7 do
+			local at = wall(i * 0.785 + 0.4, 12 + i * 5 % 4 * 6, 0.4)
+			for n, p in { { 0, 0, 9 }, { -5.4, -1, 6 }, { 5.6, -0.8, 6.6 } } do
+				clouds:Add(
+					Shape.ball(Vector3.new(p[3] * 1.25, p[3], 2.4), if n == 1 then 3 else 2)
+						:Paint(0xFFFFFF)
+						:Soft(180),
+					at * CFrame.new(p[1], p[2], 0)
+				)
+			end
+		end
+		return out, clouds
 	end),
 	-- Night. He is not afraid as long as you walk.
-	["hollow/room_night"] = room({ 0x3B3476, 0x2C2760, 0x6B62B8 }, 28, function(Shape)
+	["hollow/room_night"] = room(function(Shape)
 		local out = ribs(Shape, 10, function()
 			return 2.4, 0x7CC24A, 0
 		end)
-		for i = 0, 29 do
-			local a, high = i * 2.4, 12 + (i * 13) % 32
-			local far = 57 * math.sqrt(1 - (high / 49) ^ 2)
-			out:Add(
-				Shape.ball(1.6 + i % 3 * 0.6, 1):Paint(0xFFF2B0),
-				math.cos(a) * far,
-				high,
-				math.sin(a) * far
+		local stars = Shape.new()
+		for i = 0, 23 do
+			local size = 1 + i % 3 * 0.5
+			stars:Add(
+				Shape.slab(Shape.Outline.star(5, size, size * 0.5), 0.4, { colour = 0xFFF2B0 }),
+				wall(i * 2.4, 12 + (i * 13) % 32, 0.5) * CFrame.Angles(0, 0, i)
 			)
 		end
-		return out
+		return out, stars
 	end),
 	-- What one lands on. All about 16 across and flat.
 	["hollow/bloom"] = function(make: Any)
@@ -335,11 +379,13 @@ return {
 			{ -6, 1.2, -2, 4 },
 			{ 2, 1.2, -7, 3 },
 			{ -3, 1.2, 7, 2.6 },
-		}, { detail = 4, blend = 0.6, colour = 0x3A1F66 })
+		}, { detail = 4, blend = 0.6, colour = 0x6A41B8 }):Soft(180)
 		for _, side in { -1, 1 } do
-			blot:Add(Shape.ball(Vector3.new(2.2, 1.6, 2.6), 2):Paint(0xFFFFFF), side * 2.2, 5.6, 1.6)
-			blot:Add(Shape.ball(Vector3.new(1.2, 1.2, 1.4), 2):Paint(0x1B1B2F), side * 2.1, 6.4, 1.9)
+			blot:Add(Shape.ball(Vector3.new(2.4, 2.8, 1.6), 2):Paint(0xFFFFFF), side * 1.9, 4.6, 4.6)
+			blot:Add(Shape.ball(Vector3.new(1.3, 1.6, 1), 2):Paint(0x1B1B2F), side * 1.7, 4.5, 5.3)
 		end
+		blot:Add(Shape.ball(Vector3.new(3, 0.8, 1.8), 2):Paint(0xC9B4FF):Turn(0, 20, 14), -2.6, 6.3, 0.6)
+		blot:Add(Shape.ball(Vector3.new(1.2, 0.5, 1), 2):Paint(0xC9B4FF), -5, 4.3, 1.6)
 		return toon(make, blot, 14, 0.3)
 	end,
 	-- A tub, white so that the clone says which rain it holds.
@@ -365,13 +411,76 @@ return {
 		local Shape = make.Shape
 		local pile = Shape.new()
 		for i, colour in { 0x86C5EA, 0xF59BBB, 0xFBD46D, 0xA5D6A0 } do
-			local one = Shape.ball(Vector3.new(17 - i, 2.6, 14 - i * 0.6), 3, 4):Paint(colour):Soft(180)
+			local one = Shape.ball(Vector3.new(18 - i, 2.7, 15 - i * 0.6), 3, 3.4):Paint(colour):Soft(180)
 			one:Split(function(x)
-				return 1.1 - math.abs(math.abs(x) - 4)
+				return 0.9 - math.abs(math.abs(x) - 4)
 			end, 0xFFF6EA)
-			pile:Add(one:Turn(0, i * 23, 0), (i % 2) * 0.8, 0.2 + i * 1.3, 0)
+			pile:Add(one:Turn(0, i * 23, 0), (i % 2) * 0.8, 0.5 + i * 1.15, 0)
 		end
-		return { make.Craft.piece(pile, "Fabric") }
+		return { make.Craft.piece(pile:Calm(0.3), "SmoothPlastic", { tile = "plush" }) }
+	end,
+	-- Two pancakes, syrup, butter. 18 across, 5 high.
+	["hollow/cake"] = function(make: Any)
+		local Shape = make.Shape
+		local cake = Shape.new()
+		for i = 0, 1 do
+			local one = Shape.lathe(
+				{ { 0, 2.5 }, { 7.6, 2.4 }, { 9, 1.4 }, { 7.8, 0.1 }, { 0, 0 } },
+				{ sides = 24, smooth = 2, colour = 0xF6C27C, soft = 180 }
+			)
+			one:Split(function(x, y, z)
+				return y - 1.7 - 0.2 * math.sin(math.atan2(z, x) * 5)
+			end, 0xD98E48)
+			cake:Add(one:Turn(0, i * 70, 0), i * 0.6, i * 2.2, i * -0.5)
+		end
+		cake:Add(
+			Shape.lathe({ { 0, 0.9 }, { 4.6, 0.7 }, { 6.2, 0 }, { 5.4, -0.5 } }, {
+				sides = 24,
+				smooth = 1,
+				colour = 0xA8501E,
+				soft = 180,
+				open = true,
+				wave = function(a: number)
+					return 1 + 0.12 * math.sin(a * 5)
+				end,
+			}),
+			0.6,
+			4.5,
+			-0.5
+		)
+		cake:Add(
+			Shape.box(Vector3.new(3, 1.2, 3), { round = 0.4, steps = 1, colour = 0xFFF0A0 }):Turn(0, 24, 0),
+			0.8,
+			5.6,
+			-0.6
+		)
+		return toon(make, cake, 14, 0.25)
+	end,
+	-- Jelly that somebody has turned out of a mould, asleep. 18 across, 5 high; white, the clone brings the colour.
+	["hollow/gum"] = function(make: Any)
+		local Shape = make.Shape
+		local gum = Shape.lathe(
+			{ { 0, 5.4 }, { 4.6, 5 }, { 7.4, 3.2 }, { 9, 0.4 }, { 8.6, -0.4 }, { 0, -0.4 } },
+			{ sides = 26, smooth = 2, colour = 0xFFFFFF, soft = 180 }
+		)
+		gum:Split(function(_, y)
+			return y - 4.4
+		end, 0xE8E4EC)
+		for _, side in { -1, 1 } do
+			gum:Add(Shape.tube({
+				{ side * 3.4, 2.9, 7.4 },
+				{ side * 2.5, 2.3, 8 },
+				{ side * 1.6, 2.9, 7.9 },
+			}, 0.26, { sides = 5, smooth = 2, colour = 0x2A1838 }))
+		end
+		gum:Add(
+			Shape.tube(
+				{ { -0.8, 1.9, 8.35 }, { 0, 1.5, 8.6 }, { 0.8, 1.9, 8.35 } },
+				0.2,
+				{ sides = 5, smooth = 2, colour = 0x2A1838 }
+			)
+		)
+		return { make.Craft.piece(gum, "SmoothPlastic", { reflectance = 0.05 }) }
 	end,
 	-- A cup with somebody in it who is asleep, 16 across.
 	["hollow/cup"] = function(make: Any)
