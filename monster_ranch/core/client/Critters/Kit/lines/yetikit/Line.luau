@@ -90,6 +90,9 @@ local function meal(y: number, nod: number, flop: boolean?): any
 		},
 	}
 	if flop then
+		-- the chest lies down as well, as when it rests: only its hem touched the grass, from the side it hung in the air
+		out.eat.pitch = { 0, 0, 0.45, -8, 1.05, -8, 1.35, 0, 1.95, 0, 2.20, -8, 2.70, -8, 3.0, 0, 4.2, 0 }
+		out.drink.pitch = { 0, 0, 0.35, -8, 2.0, -8, 2.4, 0 }
 		out.eat.Hw = { 0, 1, 0.33, 1, 0.50, 0, 1.03, 0, 1.13, 1, 2.08, 1, 2.25, 0, 2.68, 0, 2.78, 1, 4.2, 1 }
 		out.eat.Hp =
 			{ 0, 0, 0.33, 0, 0.50, 40, 1.03, 40, 1.13, 0, 2.08, 0, 2.25, 40, 2.68, 40, 2.78, 0, 4.2, 0 }
@@ -228,7 +231,7 @@ return {
 				false,
 				{ Hz = { 0, 0.55 }, Hx = { 0, -0.05 }, stretch = { 0, 2.4 } }
 			),
-			meal = 0.46,
+			meal = 0.58,
 			soft = true,
 		},
 		yetikit_teen = {
@@ -238,7 +241,7 @@ return {
 			life = Moves.life.teen,
 			tricks = { "comb", "applause", "fringe" },
 			carry = carry(0.28, -20, ROOM.teen),
-			meal = 0.46,
+			meal = 0.82,
 			soft = true,
 		},
 		yetikit_adult = {
@@ -247,8 +250,8 @@ return {
 			own = Moves.adult,
 			life = Moves.life.adult,
 			tricks = { "avalanche", "everyone", "shelter" },
-			carry = carry(1.15, -28, ROOM.adult, true, FLAT),
-			meal = 0.52,
+			carry = carry(1.15, -6, ROOM.adult, true, FLAT),
+			meal = 0.90,
 			solid = 1,
 			broad = 0.12,
 			soft = true,
