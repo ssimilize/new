@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Shared = ReplicatedStorage.Systems.Toon
 local Config = require(Shared.Config)
+local Round = require(Shared.Round)
 local Dents = require(Shared.Dents)
 
 local Toon = {
@@ -162,6 +163,7 @@ function Toon.Init(context)
 	dents, rang = Dents.new(), -math.huge
 	local state = ctx:Global()
 	state.dents, state.floats, state.empty = { 0, 0, 0, 0 }, {}, { 0, 0, 0, 0 }
+	Mount:Frames("dog", Round.where, Round.room) -- once a week he turns round with everybody on his back
 	ctx.Net:Handle("Cannon", cannon)
 	ctx.Net:Handle("Float", float)
 	ctx.Net:Handle("Gong", gong)

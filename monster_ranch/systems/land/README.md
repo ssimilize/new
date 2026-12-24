@@ -25,11 +25,17 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section land. Messages: 
 | `shared/Drawn`, `client/Drawn` | the ground near the eye once more, with clean edges and the line of its land; the terrain below changes colour in steps of 4 studs |
 | `shared/Express`, `client/Express` | the Sheep Express on the dog, by the clock; `Land:Express(0..4)` is a car of it |
 | `shared/Sizes` | generated: how large every recipe is |
-| `shared/Dog` | the dog asleep around Toon's lake: his back is ground one can walk on |
+| `shared/Dog` | the dog asleep around Toon's lake: his back is ground one can walk on. Three times on one day a week he gets up for twelve minutes (`Dog.set(now)`, `Dog.lying`, `Dog.frame`); whoever has put something on him: `Land:Hound() * where it lay` |
 | `server/Writer` | writes the terrain in slices, from the start outward, then sets the Workspace attribute `LandReady` |
 | `client/Stream` | shows each thing as far as it is large, and swings it to a new size |
-| `client/Grass`, `client/Hound`, `client/Far` | tufts, flowers and tiny things around the eye; the dog's body, breath and lids; the far shape of the map |
-| `client/Sky`, `client/Lamps` | light and weather of the hour over the eye (`Land:Ask(hour, coat)` for pictures); lanterns that go on in the evening |
+| `client/Grass`, `client/Hound`, `client/Far` | tufts, flowers and tiny things around the eye, which bend aside between it and a kitten (`Grass.aside`); the dog's body, breath and lids; the far shape of the map |
+| `client/Sky`, `client/Lamps` | light and weather of the hour over the eye (`Land:Ask(hour, coat)` for pictures); lanterns that go on in the evening. By night the painted sky of `Stage/Looks.Night` lies over that of the land (`Air.light` gives `over = "Night"`), the water of the hour comes from Air too (`water`, `glass`) |
+| `shared/Front`, `client/Wall` | how a weather comes: in 8 seconds from one side of the land to the other, behind a wall of its colours. `Land:SetWeather(land, coat, seconds, from?)`; `Land:WeatherAt(x, z)` is clear until it has passed there |
+| `client/Signs`, `Kit/signs` | what hangs in the sky while a weather lasts, so that each of the ten has a name at one glance |
+| `client/Rain` | drops that never fall nearer than 12 studs; rings, dark spots and puddles make the rain, and stay a while (`:Puddle(x, z)`) |
+| `client/Glitter` | the way of light on the water from the eye to the moon, and to a low sun |
+| `server/Lost` | what lies under the dog and is only there while he stands (rows with `lost`) |
+| fields of blossoms | one in each open land, where a cloud becomes candy floss: the place in `content/Skies` BLOOMS, the swirl in `Ground.Field` and `Palette.Field`, the flowers in `Kit/blossom` and at the end of the rows |
 
 ## Looking at it without Studio (from `monster_ranch/`)
 
@@ -42,3 +48,8 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section land. Messages: 
     lune run systems/land/tools/drawn -- toon -20 60 x.ppm      256 x 256 studs of ground, as terrain and as drawn
     python systems/land/tools/view.py <views.txt> --reach 1300  pictures, one line a view
     python systems/land/tools/place.py --open                   a Studio place that holds only the land
+
+A thing that has to make room for a fight or a story steps aside and comes back: `Land:Lay(row, move)` on the client, in every frame if you like.
+A story with an hour of its own: `Land:Hour()` on the client is what this player sees, on the server it is the clock of everybody.
+
+A row that is added goes to the END of its file: things have their number from the order, and what is keyed (`t_toon_132`) would change its name.

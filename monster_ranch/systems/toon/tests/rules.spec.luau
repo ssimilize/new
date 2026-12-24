@@ -125,4 +125,20 @@ return function(t)
 			expect(math.sqrt(vx * vx + vz * vz) < Config.POST.lend).toBe(true)
 		end)
 	end)
+
+	describe("the dog turns round", function()
+		it("carries whoever is on his back, only while he turns, and says nothing where he is not", function()
+			local Dog, Round = t.Shared("Land", "Dog"), t.Shared("Toon", "Round")
+			local at = Dog.rises(Dog.week(86400 * 20000))[2]
+			for _, s in { -5, 60, 640, Dog.TURNS[2] + 1, 719 } do
+				expect(Round.where(at + s)).toBeNil()
+			end
+			local middle = Round.where(at + (Dog.TURNS[1] + Dog.TURNS[2]) / 2) :: any
+			expect(math.abs(middle.Y - Dog.LIFT) < 0.01).toBe(true)
+			local x, y, z = Dog.skin(0.5, 0.5)
+			local top = Round.room.ground(x - Dog.X, z - Dog.Z) :: any
+			expect(math.abs(top - y) < 3).toBe(true)
+			expect(Round.room.ground(0, 0)).toBeNil()
+		end)
+	end)
 end

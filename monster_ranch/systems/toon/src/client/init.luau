@@ -4,6 +4,7 @@
 
 	  Shot     the hat cannon      Float    the balloons, mine and the others'      Prints   four dents and five wet stones
 	  Bell     the gong stone, which knows a minute before who will wake
+	  Round    (shared) once a week the dog turns round three times: his back is ground that moves      Under    and lies down on nobody
 
 	Hears     Fact (server); global.Toon; the jump button
 	Asks      Mount: Place Size Busy Seen Take Give Carry Fling      Land: All Height Lay      Hud: Offer      Hills: global.Hills.next, coming
@@ -17,7 +18,9 @@ local Config = require(Shared.Config)
 local Bell = require(script.Bell)
 local Float = require(script.Float)
 local Prints = require(script.Prints)
+local Round = require(Shared.Round)
 local Shot = require(script.Shot)
+local Under = require(script.Under)
 
 local Toon =
 	{ Name = "Toon", Dependencies = { "Big", "Land", "Mount" }, OptionalDependencies = { "Hud", "Hills" } }
@@ -73,6 +76,8 @@ function Toon.Init(context)
 end
 
 function Toon.Start()
+	Mount:Frames("dog", Round.where, Round.room)
+	local under = Under.new(ctx)
 	ctx.Bin:Add(UserInputService.JumpRequest:Connect(function()
 		shot:Press()
 		float:Press()
@@ -84,6 +89,7 @@ function Toon.Start()
 			shot:Step(dt, at, beat, here)
 			float:Step(dt, at, here)
 			bell:Step(dt, at, here)
+			under:Step(dt, at, ctx:Now())
 		end, { name = "Toys" })
 		ctx:OnStep(function()
 			local at = Mount:Place().Position
