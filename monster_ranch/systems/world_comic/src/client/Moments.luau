@@ -23,7 +23,7 @@ Moments.Flight = { chain = 0, hit = false, broke = false } :: Any
 
 local RED = Color3.fromRGB(255, 59, 63)
 local GOLD = Color3.fromRGB(255, 210, 31)
-local AWAY = CFrame.new(0, -4000, 0)
+local AWAY = CFrame.new(0, 0, 40000)
 
 local function soft(x: number): number
 	x = math.clamp(x, 0, 1)

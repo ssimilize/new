@@ -18,7 +18,7 @@ Moments.Say = function(english: string): string -- init.luau puts the player's l
 end
 
 local CREAM = Color3.fromRGB(255, 246, 218)
-local AWAY = C(0, -9000, 0) -- where things wait that nobody may see yet
+local AWAY = C(0, 0, 40000) -- where things wait that nobody may see yet
 
 local function soft(x: number): number
 	x = math.clamp(x, 0, 1)

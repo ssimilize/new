@@ -149,7 +149,7 @@ local drum = {
 		-- lower while somebody is far away, in the middle, and rises to meet them.
 		data.speed, data.low = speed, facing(at.cframe).LookVector - at.cframe.LookVector
 		data.whole = place:Put("shrine/drum_small", at.cframe, { scale = DRUM, shadow = false })
-		data.torn = place:Put("shrine/drum_torn", at.cframe * CFrame.new(0, -4000, 0), {
+		data.torn = place:Put("shrine/drum_torn", CFrame.new(0, 0, 40000), {
 			scale = DRUM,
 			shadow = false,
 		})
@@ -193,7 +193,7 @@ local drum = {
 		end
 		local shake = if through then math.exp(-(since + data.skin) * 4) * math.sin(since * 40) * 0.06 else 0
 		local sway = CFrame.Angles(shake, shake, 0.03 * math.sin(beat * math.pi / 2))
-		local gone = CFrame.new(0, -4000, 0)
+		local gone = CFrame.new(0, 0, 40000)
 		local home = data.home + data.low * (0.9 * data.speed * math.clamp(-data.skin - since, 0, 0.7))
 		data.whole:PivotTo(if through then home * gone else home * sway)
 		data.torn:PivotTo(if through then home * sway else home * gone)

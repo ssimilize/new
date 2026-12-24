@@ -82,7 +82,7 @@ local function speed(way: Any, at: Any): number
 	return (way:Up(at.t + 0.1).Position - way:Up(at.t - 0.1).Position).Magnitude / 0.2
 end
 
-local GONE = CFrame.new(0, -4000, 0)
+local GONE = CFrame.new(0, 0, 40000)
 
 -- ─── The roofs ──────────────────────────────────────────────────────────────────────
 

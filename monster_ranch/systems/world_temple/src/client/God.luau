@@ -75,7 +75,7 @@ function God.Step(place: Any, beat: number)
 				* hinge:Inverse()
 		)
 	end
-	local away = C(0, -6000, 0)
+	local away = C(0, 0, 40000)
 	for index, one in data.bodies do
 		local at
 		if index == 1 then
