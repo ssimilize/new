@@ -10,6 +10,7 @@
 		Beside.out(pal, x, y, z, tall) -> x, z    her place, out of its fur
 		Beside.put(pal, her, world)               it is at her side now, wherever it was
 		pal.called = why                          it comes to her and does not stop beside her: she wants to be on it
+		pal.cuddle = studs between her and its fur just now: she strokes it. It comes so near that her hand gets there, turns to her and stays
 		pal.mood                                  "goes" "waits" "sits" "asks" (she has stood there for so long: it nudges her)
 		pal.jumps                                 how often it was simply there (too far, stuck): whoever draws it makes a puff
 
@@ -97,12 +98,18 @@ function Beside.step(pal: any, her: any, dt: number, world: any): { any }
 	if pal.called then
 		gx, gz = her.x, her.z
 	end
+	local love = pal.cuddle
+	if love then
+		gx, gz = her.x, her.z
+	end
 	local tox, toz = gx - pal.x, gz - pal.z
-	local off = sqrt(tox * tox + toz * toz)
+	local off = if love then max(love - PAL.touch, 0) else sqrt(tox * tox + toz * toz)
 	local rule = Rules.SIZES[pal.size + 1]
 
 	-- does it get up at all?
-	if pal.goes and not pal.called then
+	if love then
+		pal.goes = love > PAL.touch + (if pal.goes then 0 else 0.5)
+	elseif pal.goes and not pal.called then
 		if off < 1 + gap * 0.15 or walks < 2 and far > gap * 0.75 and far < gap * 1.4 then
 			pal.goes = false
 		end
@@ -112,8 +119,9 @@ function Beside.step(pal: any, her: any, dt: number, world: any): { any }
 
 	input.x, input.z, input.press, input.hold = 0, 0, false, false
 	if pal.goes and off > 1e-3 then
-		local wx, wz = tox / off, toz / off
-		if not pal.called and far < gap and far > 1e-3 then -- round her, not over her
+		local way = max(sqrt(tox * tox + toz * toz), 1e-3)
+		local wx, wz = tox / way, toz / way
+		if not pal.called and not love and far < gap and far > 1e-3 then -- round her, not over her
 			local toward = -(wx * dx + wz * dz) / far
 			if toward > 0 then
 				wx += dx / far * toward * 1.4
@@ -168,13 +176,15 @@ function Beside.step(pal: any, her: any, dt: number, world: any): { any }
 		pal.rests += dt
 		if pal.size < 3 and pal.rests > 0.4 then
 			local want = atan2(pal.x - her.x, pal.z - her.z)
-			-- halfway between her and where she looks
-			local turn = Motion.wrap(Motion.wrap(her.yaw - want) * 0.35 + want - pal.yaw)
+			-- halfway between her and where she looks; the hand that strokes it gets a cheek
+			local aside = if love then (if Motion.wrap(pal.yaw - want) < 0 then -0.5 else 0.5) else nil
+			local turn = Motion.wrap((aside or Motion.wrap(her.yaw - want) * 0.35) + want - pal.yaw)
 			pal.yaw = Motion.wrap(pal.yaw + clamp(turn, -2.4 * dt, 2.4 * dt))
 		end
 		local asks = PAL.asks
-		pal.mood = if pal.rests % (asks * 2) > asks and pal.rests % (asks * 2) < asks + 1.6
-			then "asks"
+		pal.mood = if love
+			then "waits"
+			elseif pal.rests % (asks * 2) > asks and pal.rests % (asks * 2) < asks + 1.6 then "asks"
 			elseif pal.rests > PAL.sits then "sits"
 			else "waits"
 	end

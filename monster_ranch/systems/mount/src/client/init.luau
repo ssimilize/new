@@ -39,6 +39,8 @@
 	  Mount:Foot(on) -> boolean            down from my monster, on my own feet (true), or up again (false): it is called when it is not
 	                                       near, and picks me up. false = not now (somebody has me, a friend carries me, a dream)
 	  Mount:Afoot(user?) -> boolean        is she on her own feet? Mount:Place is the hero then, Body and Size stay the monster's
+	  Mount:Cuddle(on, user?) -> boolean   on foot: it comes until her hand is in its fur, and both turn to each other. Ends when she
+	                                       walks; false: not now
 	  Mount:Carries(user) -> boolean       a friend's house or hill, near enough to climb up behind him: Mount:Climb(user)
 	  Mount:Stand(cframe | nil)            the same, but only the hero, on foot there; my monster is out of the world meanwhile
 	Cues  Popped (size, was)   Landed (force)   Crossed (land)   Taken (why | false)   Afoot (user, on)
@@ -928,6 +930,33 @@ function Mount:Foot(on: boolean): boolean
 	return true
 end
 
+-- She strokes it (hero, Fond): it comes until her hand is in its fur, both turn to each other, and it stays as long as she does.
+-- user: somebody else, whom one sees doing it.
+function Mount:Cuddle(on: boolean, user: number?): boolean
+	local who = user or ctx.Player.UserId
+	local body = bodies[who]
+	local pal = body and body.pal
+	if not pal or not on then
+		if pal then
+			pal.cuddle = nil
+		end
+		return not on
+	end
+	if pal.gone or pal.called or who == ctx.Player.UserId and (Mount:Busy() or elsewhere or me.air) then
+		return false
+	end
+	pal.cuddle = pal.cuddle or math.huge
+	return true
+end
+
+-- How far her middle is from its fur, as the hero measures it.
+local function fur(user: number, body: any): number
+	local Hero = ctx:Get("Hero")
+	local walker = Hero and Hero.Of and Hero:Of(user)
+	local gap = walker and body.critter and walker.Hero:Ready() and walker.Hero:Side(body.critter)
+	return gap or 0 -- nobody can say: it stays where it is
+end
+
 -- Does one walk here? Among houses and at a ranch: there nobody is swept off her feet.
 local function strolls(): boolean
 	for _, site in Lands.SITES do
@@ -981,6 +1010,11 @@ local function follows(body: any, pal: any, dt: number, under: any): boolean
 	if gone then
 		return false
 	end
+	if pal.cuddle then
+		pal.cuddle = fur(ctx.Player.UserId, body)
+		local want = atan2(me.x - pal.x, me.z - pal.z)
+		me.yaw = Motion.wrap(me.yaw + math.clamp(Motion.wrap(want - me.yaw), -6 * dt, 6 * dt))
+	end
 	local jumps, before = pal.jumps, V3(pal.x, pal.y, pal.z)
 	for _, what in Beside.step(pal, me, dt, under) do
 		if what[1] == "land" and pal.size > 0 then
@@ -991,7 +1025,9 @@ local function follows(body: any, pal: any, dt: number, under: any): boolean
 		feel:Puff(before, pal.tall)
 		feel:Puff(V3(pal.x, pal.y, pal.z), pal.tall)
 	end
-	me.x, me.z = Beside.out(pal, me.x, me.y, me.z, me.tall)
+	if not pal.cuddle or pal.cuddle < 0.4 then
+		me.x, me.z = Beside.out(pal, me.x, me.y, me.z, me.tall)
+	end
 	return pal.called and (Beside.near(pal, me) or os.clock() - pal.since > 6)
 end
 
@@ -1282,6 +1318,9 @@ local function step(dt: number)
 				end
 			end
 		end
+		if pal and pal.cuddle and (go.x * go.x + go.z * go.z > 0.01 or me.air) then
+			pal.cuddle = nil -- she walks off
+		end
 		if pal and not elsewhere and not world.inside then
 			sweeps(pal, go, dt)
 		end
@@ -1424,6 +1463,9 @@ local function others_(dt: number)
 					pal.late = (pal.late or 0) + dt
 					-- far away nobody counts its steps
 					local far = me and (move.x - me.x) ^ 2 + (move.z - me.z) ^ 2 > 140 * 140
+					if pal.cuddle then
+						pal.cuddle = if v.X * v.X + v.Z * v.Z > 9 then nil else fur(user, body)
+					end
 					if not far or pal.late > 0.08 then
 						Beside.step(pal, move, min(pal.late, 0.1), world)
 						pal.late = 0

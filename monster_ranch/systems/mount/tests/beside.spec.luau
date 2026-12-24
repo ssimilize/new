@@ -49,6 +49,35 @@ return function(t)
 	end
 
 	describe("On her own feet", function()
+		it(
+			"she strokes it: it comes so near that her hand gets there, turns to her, and stays until she has had enough",
+			function()
+				for size = 0, 3 do
+					local pal, her = off(size)
+					run(pal, her, 9, 0, 0, meadow())
+					local thick = Config.FEEL[size + 1].wide * pal.tall * 1.1 -- how fat it is there
+					pal.cuddle = 9
+					run(pal, her, 5, 0, 0, meadow(), function()
+						pal.cuddle = between(pal, her) - thick
+					end)
+					expect(pal.cuddle < 1.75 and pal.cuddle > 0).toBe(true)
+					expect(pal.mood).toBe("waits")
+					local x, z = pal.x, pal.z
+					run(pal, her, 5, 0, 0, meadow(), function()
+						pal.cuddle = between(pal, her) - thick
+					end)
+					expect(math.abs(pal.x - x) + math.abs(pal.z - z) < 0.2).toBe(true)
+					if size < 3 then
+						local want = math.atan2(pal.x - her.x, pal.z - her.z)
+						expect(math.abs(Motion.wrap(pal.yaw - want)) < 0.7).toBe(true)
+					end
+					pal.cuddle = nil
+					run(pal, her, 5, 0, 0, meadow())
+					expect(pal.goes).toBe(false)
+				end
+			end
+		)
+
 		it("off every size she comes down beside it, and stands", function()
 			for size = 0, 3 do
 				local pal, her = off(size)

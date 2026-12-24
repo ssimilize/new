@@ -104,6 +104,7 @@ return {
 		gap = 3.2, -- studs between her and its fur
 		asks = 20, -- seconds of standing still until it nudges her
 		sits = 4, -- and until it sits down
+		touch = 1.1, -- studs to its fur when she strokes it
 		lost = 260, -- studs, and half its height more: from there it does not run any more, it is there
 		stuck = 4, -- seconds without getting nearer
 		called = 1.35, -- so many times as fast it comes when it is called

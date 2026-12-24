@@ -504,14 +504,11 @@ function Feel:Step(dt: number, me: any, speed: number)
 		self.way = (self.way or 0) + speed * dt
 		if self.way > (if me.foot then PATTER * 2.2 else PATTER) then
 			self.way = 0
-			self.ctx.Stage.Sound:Play(
-				"step",
-				{
-					body = 0,
-					stuff = if me.foot then nil else (dressOf(self)),
-					volume = if me.foot then 0.5 else 0.3,
-				}
-			)
+			self.ctx.Stage.Sound:Play("step", {
+				body = 0,
+				stuff = if me.foot then nil else (dressOf(self)),
+				volume = if me.foot then 0.5 else 0.3,
+			})
 			if speed > 26 then
 				self.ctx.Stage.Fx:Burst("dust", V3(me.x, me.y, me.z), { size = 0.35 })
 			end
