@@ -30,6 +30,7 @@
 		hero.Shift = CFrame?        laid over her place, in her own space: an entrance that falls from the sky or spins. Her
 		                            place, her feet and her shade stay where she is put
 		hero.Holds                  is there something in her right hand? She uses it with Pose("use") and Feel("use")
+		hero:Wrists() -> { hand, sleeve, trim?, skin }?      0xRRGGBB, for her hands from near (Hero.Near)
 		hero:Hands() -> hand, sleeve   their colours, Color3 (skin or glove), for whoever draws only her two hands
 		hero.Friend                 is there a companion? hero:Beside() -> Vector3 is where it floats; Feel("love") makes it whirl
 		hero.Laid = true            who places her in the air lays her down himself: her poses there do not tilt her
@@ -72,6 +73,7 @@ local Alive = require(script.Alive)
 local Awaken = require(script.Awaken)
 local Deed = require(script.Deed)
 local Flyer = require(script.Flyer)
+local Hands = require(script.Hands)
 local Kit = require(script.Kit)
 local Live = require(script.Live)
 local Make = require(script.Make)
@@ -398,6 +400,11 @@ end
 -- The hand in which a rope of somebody else ends while she hauls (hero:Do("haul", { at })), in the world.
 function Hero:Grip(): Vector3?
 	return self._deed and self._deed.Grip
+end
+
+-- The same as numbers, with her skin and the other colour of her sleeve: { hand, sleeve, trim?, skin }, for Hero.Near.
+function Hero:Wrists(): Any
+	return self._template and self._template.hands
 end
 
 -- The colours of her hand (skin or glove) and of her sleeve, for whoever shows only her hands; nil until she is made.
@@ -890,6 +897,7 @@ end
 function Hero.Walker(options: Any): Any
 	return Walker.new(Hero, options)
 end
+Hero.Near = Hands -- her two hands seen from near, for a picture in which one looks down at them
 Hero.Avatar = Avatar -- a character of Roblox before its walker is there
 
 return Hero

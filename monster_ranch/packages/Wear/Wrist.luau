@@ -5,7 +5,8 @@
 	they are to be hers: her skin or her gloves, and the sleeve of what she wears.
 
 		Wrist.see(w, shape, options)          what w:Put calls for everything she puts on, before it is painted
-		Wrist.of(w) -> { hand, sleeve }       0xRRGGBB: what most of it shows. Without a sleeve it is her skin
+		Wrist.of(w) -> { hand, sleeve, trim?, skin }       0xRRGGBB: what most of it shows. Without a sleeve it is her skin;
+		                                      trim: the other colour of a sleeve, if it has one that is seen (a hem, stripes)
 
 	A thing counts by its area: a ring or a hoop does not make a glove. What a fabric makes of a colour nobody knows here.
 ]]
@@ -103,7 +104,20 @@ function Wrist.see(w: any, shape: any, options: any)
 	end
 end
 
-local function most(book: any): (number?, number)
+local function plain(row: any): number
+	local n = row[1]
+	return math.round(row[2] / n) * 65536 + math.round(row[3] / n) * 256 + math.round(row[4] / n)
+end
+
+local function apart(a: number, b: number): number
+	return math.abs(a // 65536 - b // 65536)
+		+ math.abs(a // 256 % 256 - b // 256 % 256)
+		+ math.abs(a % 256 - b % 256)
+end
+
+local LEAST, OTHER = 0.1, 90 -- so much of a sleeve is its other colour, and so different it is
+-- What most of it shows, how much there is at all, and the other colour.
+local function most(book: any): (number?, number, number?)
 	local best, all = nil :: any, 0
 	for _, row in book do
 		all += row[1]
@@ -114,22 +128,32 @@ local function most(book: any): (number?, number)
 	if not best then
 		return nil, 0
 	end
-	local n = best[1]
-	return math.round(best[2] / n) * 65536 + math.round(best[3] / n) * 256 + math.round(best[4] / n), all
+	local colour, second, much = plain(best), nil, all * LEAST
+	for _, row in book do
+		if row[1] > much and apart(plain(row), colour) > OTHER then
+			second, much = plain(row), row[1]
+		end
+	end
+	return colour, all, second
 end
 
 function Wrist.of(w: any): any
 	local out = {}
 	for name in PLACES do
 		local both = w.wrist and w.wrist[name]
-		local colour = nil
+		local colour, trim = nil, nil
 		if both then
-			local worn, much = most(both.worn)
+			local worn, much, other = most(both.worn)
 			local bare, skin = most(both.bare)
-			colour = if worn and much > skin * MOST then worn else bare
+			local dressed = worn ~= nil and much > skin * MOST
+			colour, trim = if dressed then worn else bare, if dressed then other else nil
 		end
 		out[name] = colour or w.colours.skin
+		if name == "sleeve" then
+			out.trim = trim
+		end
 	end
+	out.skin = w.colours.skin
 	return out
 end
 

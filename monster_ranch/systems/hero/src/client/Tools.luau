@@ -82,7 +82,7 @@ function Tools:Begin(walker: any, place: string)
 		names[i] = "toon/tool_" .. row.thing
 		things[i] = { row = row }
 	end
-	self.ctx.Kit:Expect(names)
+	self.ctx.World.Kit:Expect(names)
 	self.shows[walker] = { time = 0, act = "job" .. place, things = things }
 end
 
@@ -92,7 +92,7 @@ function Tools:Glides(walker: any)
 	local leaf = show and show.act == "jobleaf"
 	if by == "leaf" and walker.Legs and not self.expects then
 		self.expects = true -- made before she jumps
-		self.ctx.Kit:Expect({ "toon/tool_leaf" })
+		self.ctx.World.Kit:Expect({ "toon/tool_leaf" })
 	end
 	if open and by == "leaf" and not leaf then
 		self:Begin(walker, "leaf")
@@ -110,7 +110,7 @@ function Tools:Drop(walker: any?)
 		if not walker or who == walker then
 			for _, one in show.things do
 				if one.body then
-					self.ctx.Kit:Drop(one.body)
+					self.ctx.World.Kit:Drop(one.body)
 					one.body = nil
 				end
 			end
@@ -164,7 +164,7 @@ local function place(hero: any, row: any, time: number): (CFrame, number)
 end
 
 function Tools:Step(dt: number)
-	local kit = self.ctx.Kit
+	local kit = self.ctx.World.Kit
 	for walker, show in self.shows do
 		local hero = walker.Hero
 		show.time += dt

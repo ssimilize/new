@@ -193,6 +193,8 @@ return function(t)
 				hero.Laid = true
 			end)
 			local place, flew = nil, false
+			-- A camera looks at them, as in a film: a monster nobody sees has no body.
+			s.go(1)
 			local function film(seconds: number)
 				for _ = 1, math.ceil(seconds / FRAME) do
 					s.c:Advance(FRAME, FRAME)

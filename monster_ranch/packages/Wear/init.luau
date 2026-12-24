@@ -60,6 +60,7 @@ local Front = require(script.Front)
 local Gaze = require(script.Gaze)
 local Hair = require(script.Hair)
 local Hand = require(script.Hand)
+local Hands = require(script.Hands)
 local Head = require(script.Head)
 local Lock = require(script.Lock)
 local Loft = require(script.Loft)
@@ -90,6 +91,7 @@ local Wear = {
 	Figure = Figure,
 	Hair = Hair,
 	Hand = Hand,
+	Hands = Hands,
 	Head = Head,
 	Lock = Lock,
 	Mood = Mood,
@@ -910,15 +912,20 @@ function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?, side: nu
 	if not rest then
 		return sew(look, find, far, side)
 	end
+	return Wear.paced(rest, sew, look, find, far, side)
+end
+
+-- Any long work of these packages in slices, in this thread: gives what `work` gives.
+function Wear.paced(rest: () -> (), work: (...any) -> any, ...: any): any
 	local thread = coroutine.running()
 	resting[thread] = rest
 	listen()
-	local fine, hero = pcall(sew, look, find, far, side)
+	local fine, made = pcall(work, ...)
 	resting[thread] = nil
 	if not fine then
-		error(hero, 0)
+		error(made, 0)
 	end
-	return hero
+	return made
 end
 
 return Wear

@@ -151,7 +151,7 @@ function Door:Give(from: number, to: number, count: number): boolean
 	local way = (where - out).Magnitude
 	task.delay(THROW + math.min(way / FLIES, LATE), function()
 		if self.system:Of(to) == taker and not taker.Hero._gone then
-			self:Do(if count >= 8 then "catchall" elseif count >= 3 then "catch" else "catch1", nil, to)
+			self:Do(if count >= 8 then "catchall" elseif count >= 2 then "catch" else "catch1", nil, to)
 		end
 	end)
 	return true

@@ -16,6 +16,9 @@
 	          Hero:Of(userId?) -> walker?      the hero of a player who is here: .Hero:Face(...), :Pose("wave", 2)
 	          Hero:Lend(on)                    a film shows me with a figure of its own: mine is not seen until Lend(false)
 	          Hero:Mine() -> hero?             mine, for a spec, a photo, a cheer
+	          Hero:Hands(soon?) -> hands?      my two hands from near, in my colours (core/client/Hero/Hands): Pose, Palm, Touch,
+	                                           Clap, Step, Destroy. They follow my clothes. soon = true: only makes them, a
+	                                           second before somebody needs them
 	          Hero:All() -> { walker }
 	          Hero:Move(path, userId?) -> boolean      "pose/star", "dance/paws", "awakening/..", "hand/.." (she uses what she
 	                                           holds), "friend/.." (she plays with it), or "none": she stops. Only on
@@ -57,6 +60,7 @@ local around: ((number) -> ())?
 local wheel: any
 local enters: any
 local met: { [Player]: number } = {} -- before this moment she does not wave to them again
+local near: { any } = {} -- her hands in pictures in which one looks down at them
 local greeted = 0 -- and to nobody: in a crowd she has other things to do
 local dancing = 0 -- until the pets around are asked again
 local lent = false -- a film shows me with a figure of its own
@@ -153,6 +157,39 @@ end
 	A film shows me with a figure of its own (story): on = true, and neither the one that walks nor the character of Roblox is seen,
 	whatever happens to them meanwhile; false: they are there again in the same frame. There is one of me (tests/client_one).
 ]]
+function System:Hands(soon: boolean?): any
+	local Near = (require(ctx.Player.PlayerScripts.Core.Hero) :: any).Near
+	local mine = System:Mine()
+	local colours = mine and mine:Wrists() or nil
+	if soon then
+		if colours then
+			Near.Soon(colours)
+		end
+		return nil
+	end
+	local hands = Near.New({ colours = colours, parent = folder })
+	hands._wears = colours
+	table.insert(near, hands)
+	return hands
+end
+
+-- Other clothes, other sleeves.
+local function sleeves()
+	for i = #near, 1, -1 do
+		local hands = near[i]
+		if hands._gone then
+			table.remove(near, i)
+			continue
+		end
+		local mine = System:Mine()
+		local colours = mine and mine:Wrists() or nil
+		if colours and colours ~= hands._wears then
+			hands._wears = colours
+			hands:Dress(colours)
+		end
+	end
+end
+
 function System:Lend(on: boolean)
 	lent = on
 	local mine = walkers[ctx.Player]
@@ -402,6 +439,7 @@ local function walk(dt: number)
 		wait = 0.5
 		greet(os.clock())
 		enters:Step(0.5)
+		sleeves()
 		for player, wears in table.clone(later) do
 			dress(player, wears)
 		end

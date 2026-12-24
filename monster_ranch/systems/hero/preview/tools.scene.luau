@@ -12,7 +12,7 @@ return function(s)
 	ground.Anchored, ground.Size, ground.Position = true, Vector3.new(400, 2, 400), Vector3.new(0, -1.05, 0)
 	ground.Color, ground.Material = Color3.fromHex("7FCF62"), Enum.Material.SmoothPlastic
 	ground.Parent = workspace
-	local tools = Tools.new({ Kit = Kit })
+	local tools = Tools.new({ World = { Kit = Kit } })
 	local names = {}
 	for _, rows in Tools.OF do
 		for _, row in rows do

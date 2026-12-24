@@ -93,6 +93,32 @@ map of the distance to it around the seat of all four bodies, made by `tools/sad
 When it becomes a hill she awakens with it: the 1.6 s version of what she wears as awakening, without film or camera, and she stays so until it is
 no hill any more. Whoever is too far away to see her sees a star over her (`core/client/Hero/Star`).
 
+## Her hands from near
+For every picture in which one looks down at one's own hands (holding, a treat at home, sewing in the shop). One pair for the
+whole game: `packages/Wear/Hands` (numbers), `core/client/Hero/Hands` (parts), one door:
+
+    local hands = ctx:Get("Hero"):Hands()        her skin or gloves, her sleeves and their hem; they follow her clothes
+    ctx:Get("Hero"):Hands(true)                  only makes them, a second before they are needed (a fight has begun)
+    hands:Pose(1, "stroke", { pace = 0..1, press = 0..1, on = hands.Eggs(critter) })      1 right, -1 left
+    hands:Touch(1, place, 0.64)                  the pads of two fingers lie there; +Y presses on it, -Z is where they point
+    hands:Pose(-1, "cup")   hands:Palm(-1, place)        the middle of the palm is there; +Y up out of it
+    hands:Between(1, palm, touch, share, 1, 0.64)        on its way from carrying to stroking
+    hands:Step(dt)                               every frame, last     hands:Hide(side?)     hands:Destroy()
+
+| Pose | What it is for |
+|---|---|
+| cup | somebody small sits in it; it breathes |
+| stroke | two fingers and what follows them; every finger closes until it lies on the fur (`on`) |
+| scratch, tickle | claws that work; every finger for itself. `pace` = how much |
+| offer, pinch | a treat on the flat hand; a needle, a crumb, a thread between thumb and finger |
+| clap | `hands:Clap(place, t, k, loud)` places both and says when they meet |
+| point, grab, open, hail, rest | a tap; a rope; hello; two fingers up; nothing |
+
+A shape in which the fingers point to +Y and touch towards -Z (as `toon/hold_touch` had it) becomes this space with
+`* CFrame.fromMatrix(Vector3.zero, -Vector3.xAxis, -Vector3.zAxis, -Vector3.yAxis)`.
+Pictures in seconds: `lune run systems/hero/tools/hands poses | hold | film <pose>` (skin glove deep bare). Rules:
+`packages/Wear/Hands.spec`, `tests/client_hands.spec`.
+
 ## On her own feet
 
 Lane `body` says when and where (`Mount:Foot`, `Mount.Afoot`; `walker.Legs = { air, vy, glides, swim }` and her root in every frame), how it looks is

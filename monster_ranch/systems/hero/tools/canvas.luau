@@ -297,7 +297,9 @@ function Canvas:Hero(hero: any, warps: any, home: any, about: any, k: number, pi
 			if sd[i] == 0 or sd[j] == 0 or sd[q] == 0 then
 				continue
 			end
-			local colour = colours[fc[t]] % 16777216
+			-- Soft paint goes from corner to corner: here a triangle has the middle of the three.
+			local c1, c2, c3 =
+				colours[fc[t]] % 16777216, colours[fc[t + 1]] % 16777216, colours[fc[t + 2]] % 16777216
 			tri(
 				self,
 				sx[i],
@@ -320,9 +322,9 @@ function Canvas:Hero(hero: any, warps: any, home: any, about: any, k: number, pi
 				uvs[fu[t + 2] * 2],
 				picture,
 				wide,
-				colour // 65536,
-				colour // 256 % 256,
-				colour % 256,
+				(c1 // 65536 + c2 // 65536 + c3 // 65536) / 3,
+				(c1 // 256 % 256 + c2 // 256 % 256 + c3 // 256 % 256) / 3,
+				(c1 % 256 + c2 % 256 + c3 % 256) / 3,
 				1
 			)
 		end

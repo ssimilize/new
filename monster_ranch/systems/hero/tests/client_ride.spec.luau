@@ -92,13 +92,14 @@ return function(t)
 				expect(w.Mount:Size()).toBe(1)
 				local still = w.before()
 				-- At a gallop a horse makes two studs a frame: a rider who is a frame late or early is that far from her saddle.
-				w.push(1, 0)
-				w.go(2)
+				-- To the south of the first gate lie 120 studs without water.
+				w.push(0, 1)
+				w.go(1.1)
 				local ride = w.hero.Bond.now
 				expect(ride.speed > 40).toBe(true)
 				expect(ride.air).toBe(false)
 				local sum, n = 0, 0
-				w.go(1, function()
+				w.go(0.7, function()
 					sum += w.before()
 					n += 1
 				end)
@@ -307,6 +308,7 @@ return function(t)
 				w.Hero:Do("stop")
 			end)
 			w.go(9)
+			w.walker.shown = nil -- a minute has gone by: this is another fight
 			w.run(function()
 				w.c.kernel:_cue("Ring.Ended"):Fire(false)
 			end)

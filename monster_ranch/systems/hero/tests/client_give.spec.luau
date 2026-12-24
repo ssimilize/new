@@ -84,7 +84,7 @@ return function(t)
 			loan = { key = "u" .. FRIEND, n = -4 }
 			expect(b.say({ loan }, 1.2)).toEqual({ { ME, "pour3" }, { FRIEND, "catch" } })
 			loan = { key = "u" .. FRIEND, n = -2 }
-			expect(b.say({ loan }, 1.2)).toEqual({ { FRIEND, "pour1" }, { ME, "catch1" } })
+			expect(b.say({ loan }, 1.2)).toEqual({ { FRIEND, "pour3" }, { ME, "catch" } })
 			-- Its time is over: it flies home by itself, and nobody throws.
 			expect(b.say({}, 1.2)).toEqual({})
 		end)
