@@ -65,6 +65,9 @@ local EYES = { peep = 0.72, open = 0.86, blink = 1.42, both = 1.75, up = 1.9, ho
 local BLINK, HOP = 0.13, 0.42 -- seconds: of the blink, and of his hop from her brow onto the tip of her crown
 local BROW = Vector3.new(0.031, -0.031, -0.106) -- from her crown to where he sits first, in shares of her height
 local COVERED = 8 -- seconds the cover of the start may lie over the first picture, whatever is still missing
+-- What stands so many studs round the first eye (it hangs 95 above the meadow) has its shape before the cover goes. When all else is
+-- there, that is worth so many seconds more, and not one longer.
+local ROUND, BARE = 170, 3
 local NOD = 0.08 -- seconds the eye is behind the nodding of her head
 -- All of her, when she has become a hill again: radians round to her right and to the front (from behind her castle hides her head and
 -- him), studs away, degrees from above, and for how long.
@@ -542,6 +545,12 @@ function Minute:_covered(dt: number): boolean
 	self.waited = (self.waited or 0) + dt
 	local Land, closed = self.ctx:Get("Land"), Cover.Closed()
 	local stands = self.mama.mesh and self.rider.hero:Ready() and (not Land or Land:Settled())
+	if stands and closed and (self.bare or 0) < BARE then
+		if self.ctx.World.Kit:Plain(ROUND) > 0 or not self.ctx.Stage.Camera:Stands() then
+			self.bare = (self.bare or 0) + dt
+			stands = false
+		end
+	end
 	if stands or self.waited > COVERED then
 		if not closed then
 			self.open = true

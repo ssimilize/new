@@ -433,30 +433,20 @@ return function(bot, t)
 				end
 				bot:Be(1)
 				bot:Walk(row.x, row.z, C.CALL_FROM * 0.7)
-				-- Somebody else may be awake, or the gong is due: she waits beside the stones, as anybody would.
-				local fine, why
-				local noes: { [string]: number } = {}
-				for _ = 1, 40 do
-					fine, why = bot:Try("Hills.Call", { land = TOON })
-					if fine or string.find(tostring(why), "chord", 1, true) then
-						break
-					end
-					noes[tostring(why)] = (noes[tostring(why)] or 0) + 1
-					hands.play(30)
-					free()
-					bot:Be(1)
-					bot:Walk(row.x, row.z, C.CALL_FROM * 0.7)
-				end
-				local all = {}
-				for no, n in noes do
-					table.insert(all, n .. " x " .. no)
-				end
-				table.sort(all)
-				bot:Need(fine, "hills", "Hills.Call says: " .. table.concat(all, " "))
-				local up = bot:Need(bot:Wait(660, function()
-					return hands.up() ~= nil
-				end) and hands.up(), "hills", "it has heard, and does not get up in ten minutes")
-				bot.note = string.format("called at minute %.0f %s", bot:Now() / 60, table.concat(all, " "))
+				-- It always hears. With nobody else up it stands there in the same second; else the stones go on shining, and she plays on.
+				local fine, why = bot:Try("Hills.Call", { land = TOON })
+				bot:Need(fine, "hills", "Hills.Call says: " .. tostring(why))
+				local called = bot:Now()
+				local up = bot:Need(
+					until_(called / 60 + 25, function()
+						local awake = hands.up()
+						return awake and awake.key == row.key and awake
+					end),
+					"hills",
+					"it has heard, and does not get up within 25 minutes"
+				)
+				bot.note =
+					string.format("called at minute %.0f, up %.0f s later", called / 60, bot:Now() - called)
 				hill(up, "the one she has called")
 				bot:Need(Hills:Friend(player(), TOON), "hills", "he had his hug and is no friend")
 			end,
