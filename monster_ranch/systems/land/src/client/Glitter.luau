@@ -4,7 +4,8 @@
 	water in that direction nothing is made at all.
 
 		local glitter = Glitter.new(ctx)
-		glitter:Step(eye, dark, golden)      a few times a second; dark = Air.dark(hour), golden 0..1 = Air.golden(hour)
+		glitter:Step(eye, dark, golden, open?)      a few times a second; dark = Air.dark(hour), golden 0..1 = Air.golden(hour);
+		                                            open = how much of the water is not frozen
 		glitter:Destroy()
 ]]
 
@@ -75,7 +76,7 @@ local function wet(eye: Vector3, way: Vector3, row: any): number
 	return count / LOOKS
 end
 
-function Glitter:Step(eye: Vector3, dark: number, golden: number)
+function Glitter:Step(eye: Vector3, dark: number, golden: number, open: number?)
 	local way = Lighting:GetSunDirection()
 	local moon = way.Y < 0
 	if moon then
@@ -84,7 +85,9 @@ function Glitter:Step(eye: Vector3, dark: number, golden: number)
 	local flat = Vector3.new(way.X, 0, way.Z)
 	-- High over one's head there is no way, only a spot under one's feet.
 	local low = math.clamp((0.86 - way.Y) / 0.3, 0, 1)
-	local strong = low * (if moon then dark else DAY + (1 - DAY) * golden) * MANY[self._ctx.Prefs.Quality()]
+	local strong = low
+		* (if moon then dark else (DAY + (1 - DAY) * golden) * (open or 1))
+		* MANY[self._ctx.Prefs.Quality()]
 	if flat.Magnitude < 0.05 or eye.Y > 400 then
 		strong = 0
 	end

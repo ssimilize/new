@@ -298,6 +298,7 @@ local SKIES: { [string]: any } = {
 		sun = 0.8,
 		tint = rgb(0xEAF4FF),
 		dense = 1.6,
+		ice = 1, -- the water stands still (client/Sky, Frozen)
 	},
 	rainbow = {
 		share = 0.25,
@@ -380,6 +381,7 @@ local MOON = rgb(0xE9F0E2) -- the shine around her
 -- light comes from everywhere, and in Studio a hill as large as a village was a flat spot (24 Dec 2026). So here the sun is about
 -- twice as strong and never overhead, and the shade is no lighter than SHADE, a little to the blue.
 local SHADE = 0.52
+local ICE = rgb(0xD3E8F8)
 local function outdoors(shade: Color3): Color3
 	local k = math.min(1, SHADE / (0.3 * shade.R + 0.59 * shade.G + 0.11 * shade.B))
 	return if k == 1
@@ -459,6 +461,11 @@ function Air.light(base: any, hour: number, coat: string?, share: number?): any
 		now.colour += (sky.colour or 0) * much
 		now.contrast += (sky.contrast or 0) * much
 		now.exposure += (sky.exposure or 0) * much
+		if sky.ice then
+			now.ice = sky.ice * much
+			now.water = now.water:Lerp(ICE:Lerp(NIGHT.shade, 0.55 * Air.dark(hour)), now.ice)
+			now.glass = mix(now.glass, 0.05, now.ice)
+		end
 		if sky.wet then
 			now.mirror = math.max(base.mirror, 0.92 * sky.wet * much)
 			now.glass = math.max(now.glass, 0.3 * sky.wet * much)

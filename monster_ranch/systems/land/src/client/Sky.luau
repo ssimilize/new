@@ -5,7 +5,7 @@
 		local sky = Sky.new(ctx, hour, weather, front)       hour() -> 0..24, weather(land) -> coat | "clear", front(land) -> { x, z, at } | nil
 	A weather comes with a front (shared/Front, Wall): the light turns when it goes over the eye, not before.
 		sky:Step(dt, camera)      camera: CFrame      sky:Land() -> land     sky:Destroy()
-		sky:Hour() -> 0..24
+		sky:Hour() -> 0..24      sky:Ice() -> 0..1, how much the water is frozen
 		sky:Ask(hour?, coat?)  only this, from now on (pictures, films, specs); nothing: by the clock
 ]]
 
@@ -154,13 +154,22 @@ end
 
 -- The water of this screen; the server makes it as it is by day.
 function Sky:_water(look: any)
-	if look and look.water and (look.water ~= self._wet or look.glass ~= self._glass) then
-		self._wet, self._glass = look.water, look.glass
+	local ice = look and look.ice or 0
+	if look and look.water and (look.water ~= self._wet or look.glass ~= self._glass or ice ~= self._ice) then
+		self._wet, self._glass, self._ice = look.water, look.glass, ice
 		local terrain = workspace:FindFirstChildOfClass("Terrain")
 		if terrain then
 			terrain.WaterColor, terrain.WaterReflectance = look.water, look.glass
+			-- as server/Writer made it; frozen it lies still and one does not see through it
+			terrain.WaterTransparency = 0.35 - 0.33 * ice
+			terrain.WaterWaveSize, terrain.WaterWaveSpeed = 0.08 * (1 - ice), 8 * (1 - ice)
 		end
 	end
+end
+
+-- How much the water of this screen is frozen.
+function Sky:Ice(): number
+	return self._ice or 0
 end
 
 function Sky:_leave()

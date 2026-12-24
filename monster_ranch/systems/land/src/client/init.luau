@@ -31,6 +31,7 @@ local Express = require(script.Express)
 local Far = require(script.Far)
 local Fold = require(ReplicatedStorage.Systems.Land.Fold)
 local Front = require(ReplicatedStorage.Systems.Land.Front)
+local Frozen = require(script.Frozen)
 local Glitter = require(script.Glitter)
 local Grass = require(script.Grass)
 local Hem = require(script.Hem)
@@ -54,6 +55,7 @@ local drawn: any
 local sky: any
 local lamps: any
 local glitter: any
+local frozen: any
 local near: { [string]: boolean } = {}
 
 require(ReplicatedStorage.Systems.Land.Api)(Land)
@@ -319,6 +321,7 @@ function Land.Start()
 		end
 		drawn = Drawn.new(ctx)
 		glitter = Glitter.new(ctx)
+		frozen = Frozen.new(ctx)
 		local hem = Hem.new(ctx)
 		Land._hem = hem -- for specs
 		ctx:OnStep(function(dt)
@@ -339,7 +342,10 @@ function Land.Start()
 			if camera then
 				local hour, eye = sky:Hour(), camera.CFrame.Position
 				lamps:Step(Air.dark(hour), eye)
-				glitter:Step(eye, Air.dark(hour), Air.golden(hour))
+				local ice = sky:Ice()
+				-- a matt sheet has no strokes of light on it
+				glitter:Step(eye, Air.dark(hour) * (1 - ice), Air.golden(hour), 1 - ice)
+				frozen:Step(eye, ice, ctx:Now())
 			end
 		end, { name = "Lamps", hz = 3 })
 		ctx:OnStep(function()
