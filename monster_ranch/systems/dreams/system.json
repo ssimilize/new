@@ -11,19 +11,23 @@
 		"mount",
 		"bag",
 		"hold",
-		"wild"
+		"wild",
+		"hud"
 	],
 	"api": [
-		"Dreams:Of(player) -> any"
+		"Dreams:Of(player) -> row | nil (server)",
+		"Dreams:Now, Fall, Enter, Call, Wake, At (client)"
 	],
 	"events": [
 		"Topics Began, Floor, Woke",
-		"Actions Begin, Enter, Reach, Call, Wake"
+		"Actions Begin, Enter, Reach, Call, Wake",
+		"Events Act, Morning",
+		"Cues Opened, Closed"
 	],
 	"extension_points": [
-		"a place, a trouble, a wish is a row each"
+		"a place is a row in Places, a trouble in Troubles, a wish in Wishes, a room in Rooms and Plan"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 2,
 		"instances": 1500,

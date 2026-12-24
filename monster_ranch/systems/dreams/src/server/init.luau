@@ -5,7 +5,7 @@
 	Save      depth = deepest floor, seen = { [place] = true }
 	Global    open = { [d<n>] = { id, slot, seed, place, trouble, wish, first, floor, door = false | 0..3, allows, began, ends, users = { user id },
 	              kit = { lights, team = { { hold, stuff } } },               what the floor was made for (Make.floor)
-	              sleepers = { { id, user, line, stuff, coat, size, calls } }, power = false | { id, till },
+	              sleepers = { { id, user, line, stuff, coat, size, calls, past = { { kind, land, size } } } }, power = false | { id, till },
 	              done = { boolean }, gate = { boolean }, guard = 1.., grown = { 0..3: what the garden made of a toy }, found, wished,
 	              bed = { x, y, z } | false: where the heap lies and the bubble stands } } }
 
@@ -20,6 +20,7 @@ local Shared = ReplicatedStorage.Systems.Dreams
 local Config = require(Shared.Config)
 local Judge = require(Shared.Judge)
 local Make = require(Shared.Make)
+local Past = require(Shared.Past)
 local Places = require(Shared.Places)
 local Solver = require(Shared.Solver)
 local Troubles = require(Shared.Troubles)
@@ -175,6 +176,7 @@ local function lay(row: any, floor: number, door: number | false)
 	local made = Make.floor(row, floor, door or nil)
 	at.made, at.since, at.acts, at.turn, at.late = made, {}, 0, 0, 0
 	at.stage, at.last = 1, {}
+	at.past, at.recalled = Past.of(row, made), false
 	row.done, row.gate, row.guard, row.grown = {}, {}, 1, {}
 	for index in made.rooms do
 		row.done[index], row.gate[index], row.grown[index] = false, false, 0
@@ -551,6 +553,19 @@ local function look(row: any)
 			end
 		end
 	end
+	-- Somebody stops where a sleeper dreams of a day that really was.
+	if at.past and not at.recalled then
+		local past = at.past
+		local x, z = Make.point(made.rooms[past.room], past.side * Past.SIDE, Past.AHEAD)
+		for _, body in list do
+			if body.rider and (body.x - x) ^ 2 + (body.z - z) ^ 2 <= 20 * 20 then
+				at.recalled = true
+				Friends:Trust(body.player, row.sleepers[past.sleeper].line, 1)
+				tell(row, { what = "remembered", user = body.user })
+				break
+			end
+		end
+	end
 	-- The small thing of the wish, and on the last floor its end.
 	if not at.hid then
 		local hide = made.hide
@@ -657,6 +672,7 @@ local function begin(player: any, args: any): any
 			coat = one.coat or false,
 			size = size,
 			calls = Config.CALLS[size + 1],
+			past = Past.bring(one.memories, ctx.Rng),
 		})
 	end
 	local used = {}

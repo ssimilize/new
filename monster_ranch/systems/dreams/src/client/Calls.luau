@@ -83,7 +83,7 @@ function Calls.put(Hud: any, id: string, list: { () -> () }, build: () -> any)
 end
 
 function Calls.wake(Hud: any, fn: () -> ()): any
-	return Hud.Kit.Button({ Name = "Wake", Icon = "eye", Size = 46, Do = fn })
+	return Hud.Kit.Button({ Name = "Wake", Icon = "home", Size = 46, Do = fn })
 end
 
 function Calls.morning(ctx: any, got: any)

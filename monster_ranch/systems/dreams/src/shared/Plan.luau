@@ -15,6 +15,7 @@
 local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
 local Config = require(script.Parent.Config)
 local Judge = require(script.Parent.Judge)
+local Past = require(script.Parent.Past)
 
 local BODY, ROOM = Config.BODY, Config.ROOM
 local WIDE, LONG, THICK = ROOM.wide, ROOM.long, 10
@@ -471,6 +472,21 @@ function Plan.wish(wish: any, size: number, side: number): any
 		turn = 0,
 		solid = false,
 		role = "wish",
+	}
+end
+
+-- A thing from the land where a sleeper lived something once (Past).
+function Plan.past(past: any, place: any): any
+	return {
+		shape = "piece",
+		name = place.world .. "/" .. place.near[1],
+		size = 9,
+		right = past.side * Past.SIDE,
+		up = 0,
+		ahead = Past.AHEAD,
+		turn = 0,
+		solid = false,
+		role = "past",
 	}
 end
 

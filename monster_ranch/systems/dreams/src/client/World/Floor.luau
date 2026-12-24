@@ -2,7 +2,7 @@
 	Floor: one floor of a dream in the world. It is dreamt in front of the rider's feet: nothing is there until she comes near, then ground,
 	walls and things come up out of nothing, one after the other, and stay.
 
-	  Floor.new(ctx, { place, made, x, z, slot, now?, wish?, last? }) -> floor      wish = row of Wishes, last = here it ends; now = everything is there at once (pictures, reduced motion)
+	  Floor.new(ctx, { place, made, x, z, slot, now?, wish?, last?, past? }) -> floor      wish = row of Wishes, last = here it ends; now = everything is there at once (pictures, reduced motion)
 	  floor:Step(dt, seen)       seen = { x, z, size, row = the dream's row or nil }      once a frame
 	  floor:Of(role) -> { thing }      thing = { item, room, cframe, body = instance, up = 0..1, set = fn(cframe) }
 	  floor:Frame(room) -> CFrame      its beginning, looking ahead (-z)
@@ -72,6 +72,11 @@ function Floor.new(ctx: any, options: any): any
 		self:_plan(Plan.room(room, place), room, index)
 	end
 	self:_plan(Plan.doors(place), made.doors, #made.rooms + 1)
+	if options.past then
+		local past = options.past
+		local land = Places.ById[past.land] or place
+		self:_plan({ Plan.past(past, land) }, made.rooms[past.room], past.room)
+	end
 	if options.wish then
 		local hide = made.hide
 		self:_plan({ Plan.wish(options.wish, hide.size, hide.side) }, made.rooms[hide.room], hide.room)

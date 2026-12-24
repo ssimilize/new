@@ -20,6 +20,7 @@ local Body = require(Shared.Body)
 local Config = require(Shared.Config)
 local Ground = require(Shared.Ground)
 local Make = require(Shared.Make)
+local Past = require(Shared.Past)
 local Places = require(Shared.Places)
 local Plan = require(Shared.Plan)
 local Wishes = require(Shared.Wishes)
@@ -28,6 +29,7 @@ local Calls = require(script.Calls)
 local World = script.World
 local Floor = require(World.Floor)
 local Lids = require(World.Lids)
+local Memory = require(World.Memory)
 local Moving = require(World.Live)
 local Sleeper = require(World.Sleeper)
 local Trouble = require(World.Trouble)
@@ -80,6 +82,9 @@ local function close()
 	now.floor:Destroy()
 	now.sleeper:Destroy()
 	now.trouble:Destroy()
+	if now.memory then
+		now.memory:Destroy()
+	end
 	now = nil
 end
 
@@ -89,6 +94,7 @@ local function open(row: any)
 	local made = Make.floor(row, row.floor, row.door or nil)
 	local place = Places.ById[row.place]
 	local ground = Ground.new(made, place)
+	local past = Past.of(row, made)
 	local floor = Floor.new(ctx, {
 		place = row.place,
 		made = made,
@@ -97,6 +103,7 @@ local function open(row: any)
 		slot = row.slot,
 		wish = Wishes.ById[row.wish],
 		last = row.floor == Make.last(row.first),
+		past = past,
 	})
 	now = {
 		row = row,
@@ -137,6 +144,7 @@ local function open(row: any)
 	end
 	now.trouble = Trouble.new(ctx, made, floor)
 	now.wish = Wish.new(ctx, floor, row.found)
+	now.memory = if past then Memory.new(ctx, floor, row, past) else nil
 	ctx.Stage.World(place.world, 0.2)
 	ctx.Stage.Listen({ body = if Mount then Mount:Size() else 0, dream = row.place })
 	-- The bare tile is there when the eyes open; all else comes when she looks.
@@ -268,6 +276,9 @@ local function step(dt: number)
 	end
 	now.trouble:Step(dt, seconds, me, now.body.Out)
 	now.wish:Step(dt, seconds, row, me)
+	if now.memory then
+		now.memory:Step(dt, me)
+	end
 	if now.sleeper:Step(dt, seconds) then
 		now.live:Snore(1)
 		ctx.Stage.Sound:Voice(row.sleepers[1].line, "snore", { body = 3 })
@@ -326,6 +337,8 @@ function Dreams.Init(context)
 			if one then
 				now.wish:True(one.home.Position)
 			end
+		elseif act.what == "remembered" and now.memory then
+			now.memory:Known()
 		elseif act.what == "note" then
 			ctx.Stage.Sound:Note(act.size * 4, {})
 		end

@@ -15,7 +15,7 @@ return function(t)
 
 	local function world(team)
 		team = team or TEAM
-		local where, taken, notes = {}, {}, { memories = {}, offers = {} }
+		local where, taken, notes = {}, {}, { memories = {}, offers = {}, trust = {} }
 		local out = {}
 		local h
 		local Friends = {}
@@ -38,6 +38,10 @@ return function(t)
 		function Friends:Remember(_, kind)
 			notes.memories[kind] = true
 			return 1
+		end
+		function Friends:Trust(_, line, hearts)
+			notes.trust[line] = (notes.trust[line] or 0) + hearts
+			return notes.trust[line], false
 		end
 		function Friends:Out(player)
 			return out[player] or {}
@@ -310,6 +314,25 @@ return function(t)
 			end
 			w.h:Advance(4)
 			expect(w.row(p)).toBe(nil)
+		end)
+
+		it("dreams of a day that really was, and whoever stops there is remembered once", function()
+			local Past = shared("Past")
+			local team = table.clone(TEAM)
+			team[2] = table.clone(team[2])
+			team[2].memories = { swim = "pirate 1 20811", nap = "toon 0 20812" }
+			local w = world(team)
+			local p = w.join(10)
+			w.h:Call(p, "Dreams.Begin", IDS)
+			local row, made = w.row(p), w.made(p)
+			local past = Past.of(row, made)
+			expect(past.sleeper).toBe(2)
+			expect(past.kind == "swim" or past.kind == "nap").toBe(true)
+			expect(past.room ~= made.hide.room).toBe(true)
+			expect(w.notes.trust.pebblet).toBeNil()
+			w.stand(p, made.rooms[past.room], past.side * Past.SIDE, Past.AHEAD)
+			w.h:Advance(3)
+			expect(w.notes.trust.pebblet).toBe(1)
 		end)
 
 		it("strikes the tallest in a storm, unless somebody taller stands about", function()
