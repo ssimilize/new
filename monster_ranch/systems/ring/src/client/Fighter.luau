@@ -152,7 +152,14 @@ end
 function Fighter:Watch(rival)
 	self.rival = rival
 	self.body:LookAt(function()
-		return self.stand:World(rival.at + V(0, rival.tall * 0.75, 0))
+		local pose = self.pose
+		return self.stand:World(
+			Places.gaze(
+				self.at + V(0, self.tall * 0.75, 0),
+				rival.at + V(0, rival.tall * 0.75, 0),
+				pose and pose.turn or self.turn
+			)
+		)
 	end)
 end
 

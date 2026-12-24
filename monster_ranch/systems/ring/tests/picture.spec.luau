@@ -80,6 +80,31 @@ return function(t)
 		expect(bad).toEqual({})
 	end)
 
+	it("they look towards each other, and nobody shows us the back of the head", function()
+		for mine = 0, 3 do
+			for its = 0, 3 do
+				local a, turnA = Places.home("me", mine, its)
+				local b, turnB = Places.home("it", mine, its)
+				a += V.new(0, Places.studs(mine) * 0.75, 0)
+				b += V.new(0, Places.studs(its) * 0.75, 0)
+				for _, row in { { a, b, turnA, 1 }, { b, a, turnB, -1 } } do
+					local at, to, turn, side = row[1], row[2], row[3], row[4]
+					local way = Places.gaze(at, to, turn) - at
+					local front = V.new(-at.X, 0, -at.Z).Unit
+					local flat = V.new(way.X, 0, way.Z).Unit
+					local off = math.deg(math.acos(math.clamp(front:Dot(flat), -1, 1)))
+					expect(off <= math.max(50, math.abs(turn)) + 0.1).toBe(true)
+					expect(front:Cross(flat).Y * side > 0).toBe(true) -- mine to the right, the other one to the left
+					expect(math.abs(math.deg(math.asin(way.Unit.Y))) <= 28.1).toBe(true)
+				end
+			end
+		end
+		-- Nose to nose the body is turned farther, and the face with it.
+		local at, to = V.new(-2, 2, -20), V.new(2, 2, -20)
+		local way = Places.gaze(at, to, 85) - at
+		expect(way.Unit.X > 0.95).toBe(true)
+	end)
+
 	it("the size on the screen says the size: the next one is a good quarter higher", function()
 		for other = 0, 3 do
 			for _, who in { "me", "it" } do

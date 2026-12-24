@@ -70,9 +70,8 @@ function Hold:Offer(player: any, row: any): boolean
 	elseif not Mount:Take(player, "hold") then
 		return false
 	end
-		local key = if Wild() then row.key else nil
+	local key = if Wild() then row.key else nil
 	if key then
-
 		local one = shared[key]
 		if one then
 			one.n += 1

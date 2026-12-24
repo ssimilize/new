@@ -21,6 +21,8 @@
 		Places.after(lens, share, near) -> lens               the lens gives way: it looks up and steps back. share 0 to 1; near = how far the
 		                                                      nearer of the two is
 		Places.much(lens, heads, near) -> share               so much of it is needed to keep these points in the picture
+				Places.gaze(at, to, turn) -> Vector3                  who has its eyes at `at` and turns its body by `turn` looks there, to see the
+		                                                      other one at `to`: as actors do, never so far that its face leaves the picture
 		Places.box(who, mine, its, aspect) -> { left, right, top, bottom, share }    share = height, 1 = the picture
 				Places.deep(size) -> how far this row is away
 		Places.head(data?, leg?) -> { fit, back, eyes, ahead }    of a body (its row in content/pets): so much larger it is built that its head ends
@@ -93,6 +95,21 @@ function Places.home(who: string, mine: number, its: number, seat: number?): (Ve
 	end
 	local face = FACE[size + 1]
 	return Vector3.new(across * T * Places.PHONE * away, 0, -away), if me then face else -face
+end
+
+-- Both stand in rows, often far behind each other: whoever really looked at the other one would show us the back of its head. So the
+-- eyes go towards it, but the face stays half turned to the lens; farther only where the body itself is turned farther (nose to nose).
+local ASIDE, UPWARDS = 50, 28 -- degrees from the way to the lens
+function Places.gaze(at: Vector3, to: Vector3, turn: number): Vector3
+	local way = to - at
+	local flat = math.sqrt(way.X ^ 2 + way.Z ^ 2)
+	local front = math.atan2(-at.X, -at.Z)
+	local off = (math.atan2(way.X, way.Z) - front + math.pi) % (2 * math.pi) - math.pi
+	local most = math.rad(math.max(ASIDE, math.abs(turn)))
+	local yaw = front + math.clamp(off, -most, most)
+	local up = math.clamp(math.atan2(way.Y, flat), -math.rad(UPWARDS), math.rad(UPWARDS))
+	local far = math.max(1, way.Magnitude)
+	return at + Vector3.new(math.sin(yaw) * math.cos(up), math.sin(up), math.cos(yaw) * math.cos(up)) * far
 end
 
 -- A body that is 1 tall by its rig is not 1 tall for the eye: a manta floats, a fire has flames, the yeti is 1.6. In the ring everybody of
