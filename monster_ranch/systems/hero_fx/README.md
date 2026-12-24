@@ -9,7 +9,7 @@ Every set tells **one idea** in all five of its effects (`design/hero/sets.json`
 |---|---|---|
 | `aura`, `trail`, `steps` | `hero:Effect("aura/surge")`, `effect:Stop()` | runs until it is stopped; follows her on the ground and in the air |
 | `entrance` | `hero:Effect("entrance/surge")`, stop it after `piece.seconds` | the piece hides her itself (`hero:Show(0)`) and lets her out when the moment has come; place her first |
-| `awakening`, the film (6 to 8 s) | `hero:Awaken("awakening/surge", { film = true, say = NAME })` | camera, dark, sound, name; told in a painted room far above her place (`Build/Away`), her place stays |
+| `awakening`, the film (6 to 8 s) | `hero:Awaken("awakening/surge", { film = true, say = NAME })` | camera, dark, sound, name; told in a painted room far beside the world (`Build/Away`), her place stays |
 | `awakening` in the flight (1.6 s) | `hero:Awaken(Versions.of(piece, "flight"))` | no camera, no room, nothing in front of her |
 | `awakening` of others (about 2 s) | `hero:Awaken(Versions.of(piece, "far"))` | at most 40 particles |
 | what stays of an awakening | `piece.aura`, a table made by `Build/Glory` | while she is awake, what stood behind her in the film (wings, moon, hen) stands behind her here too, half as large when she walks, and closes after 22.5 s |
@@ -21,7 +21,7 @@ Every set tells **one idea** in all five of its effects (`design/hero/sets.json`
 
 - `src/shared/Wear/<slot>/<set>.luau` the pieces; a new file is a new piece everywhere (book, parcels, specs).
 - `src/shared/Build/` what they are built from. For everything: `Toon` (drawings: flat cards with a rim, bodies with ink and tones, flip books), `Ease`,
-  `Pals` (faces and heads of small somebodies), `Moves` (her extra poses). For films: `Room` (a painted dome with a floor), `Away` (the place far above, cameras,
+  `Pals` (faces and heads of small somebodies), `Moves` (her extra poses). For films: `Room` (a painted dome with a floor), `Away` (the place far beside the world, cameras,
   the name, where she looks), `Reel` (cuts, sounds and the short versions), `Glory` (what stays with her afterwards), `Pack` (somebody who hops after her). For the way behind a flyer: `Wake`. For the ground behind her feet: `Steps`.
   Things of one set: `Candle` `Kittens` `Umbra` `Paper` `Choir` `Fans` `Fox` `Socks` `Unit` `Chat` `Toys` `Moths` `Witch` `Ship` `Gems` `Nest` `Tin` `Toast` `Cheese`
   `Halls` `Comics` `Marble` `Plush`.
@@ -33,7 +33,7 @@ Every set tells **one idea** in all five of its effects (`design/hero/sets.json`
 - `tools/gif.py` a whole awakening as a smooth GIF (15 pictures a second): `python tools/slot.py shot python systems/hero_fx/tools/gif.py comet surge`
   or `all`. It writes `build/gifs/<set>.gif`, and `build/gifs/check/<set>.jpg` with every eighth picture to look it over.
 - `tools/weigh.luau` which drawing costs how many triangles: `lune run systems/hero_fx/tools/weigh aura/surge`.
-- `tools/measure.luau` the budgets, played: every spec in `tests/` is one line. `FX_ONLY=surge FX_SAY=1 lune run scripts/test -- hero_fx` measures one set and prints the numbers.
+- `tools/measure.luau` the budgets, played: every spec in `tests/` is one line. `FX_ONLY=surge FX_SAY=1 lune run scripts/test -- hero_fx` measures one set and prints the numbers. It also fails when a film's name does not fit the picture, when she is not where her film is, and when nothing stays of a film.
   For the films it also looks whether she is where the pictures are, and whether the name fits and lies clear of her face; `FX_CASE=film` runs only that.
 
 ## Budgets (measured by the specs)
