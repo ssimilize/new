@@ -870,22 +870,21 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [laurel.luau:520](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L520) | piece.step | `:Sound("near")` | near |
 | [laurel.luau:525](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L525) | piece.step | `Reel.sound(BIRD - 0.2, "flap")` | flap |
 | [laurel.luau:529](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L529) | piece.step | `:Sound("purr")` | purr |
-| [laurel.luau:537](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L537) | piece.step | `:Sound("sniff")` | sniff |
-| [laurel.luau:545](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L545) | piece.step | `:Sound("breath")` | breath |
+| [laurel.luau:533](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L533) | piece.step | `Reel.sound(BORN - 1, "rise.laurel")` | rise.laurel |
+| [laurel.luau:538](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L538) | piece.step | `:Sound("sniff")` | sniff |
 | [laurel.luau:552](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L552) | piece.step | `:Sound("sneeze")` | sneeze |
 | [laurel.luau:553](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L553) | piece.step | `:Sound("crack")` | crack |
 | [laurel.luau:561](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L561) | piece.step | `Reel.sound(ACHOO + 0.2, "shatter")` | shatter |
-| [laurel.luau:571](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L571) | piece.step | `:Sound("legendary")` | legendary |
-| [laurel.luau:572](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L572) | piece.step | `:Sound("fanfare")` | fanfare |
-| [laurel.luau:576](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L576) | piece.step | `Reel.sound(BORN + 0.34, "thunder")` | thunder |
-| [laurel.luau:583](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L583) | piece.step | `:Sound("cheer")` | cheer |
-| [laurel.luau:593](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L593) | piece.step | `:Sound("cheer")` | cheer |
-| [laurel.luau:600](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L600) | piece.step | `:Sound("record")` | record |
-| [laurel.luau:608](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L608) | piece.step | `:Sound("giggle")` | giggle |
-| [laurel.luau:613](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L613) | piece.step | `Reel.sound(SHUT, "toggle")` | toggle |
-| [laurel.luau:622](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L622) | piece.step | `:Sound("toggle")` | toggle |
-| [laurel.luau:629](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L629) | piece.step | `Reel.short(0.35, { "crack", "fanfare" })` | crack, fanfare |
-| [laurel.luau:634](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L634) | piece.step | `Reel.short(0.55, { "crack", "fanfare" })` | crack, fanfare |
+| [laurel.luau:571](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L571) | piece.step | `:Sound("awake.laurel")` | awake.laurel |
+| [laurel.luau:575](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L575) | piece.step | `Reel.sound(BORN + 0.34, "thunder")` | thunder |
+| [laurel.luau:582](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L582) | piece.step | `:Sound("cheer")` | cheer |
+| [laurel.luau:592](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L592) | piece.step | `:Sound("cheer")` | cheer |
+| [laurel.luau:599](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L599) | piece.step | `:Sound("record")` | record |
+| [laurel.luau:607](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L607) | piece.step | `:Sound("giggle")` | giggle |
+| [laurel.luau:612](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L612) | piece.step | `Reel.sound(SHUT, "toggle")` | toggle |
+| [laurel.luau:621](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L621) | piece.step | `:Sound("toggle")` | toggle |
+| [laurel.luau:628](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L628) | piece.step | `Reel.short(0.35, { "crack", "awake.laurel" })` | crack, awake.laurel |
+| [laurel.luau:633](../systems/hero_fx/src/shared/Wear/awakening/laurel.luau#L633) | piece.step | `Reel.short(0.55, { "crack", "awake.laurel" })` | crack, awake.laurel |
 | [moonwitch.luau:604](../systems/hero_fx/src/shared/Wear/awakening/moonwitch.luau#L604) | sound | `:Sound(name)` |  |
 | [moonwitch.luau:617](../systems/hero_fx/src/shared/Wear/awakening/moonwitch.luau#L617) | sound | `:Sound("slide")` | slide |
 | [moonwitch.luau:629](../systems/hero_fx/src/shared/Wear/awakening/moonwitch.luau#L629) | sound | `:Sound("wind")` | wind |
@@ -971,13 +970,13 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [stitches.luau:561](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L561) | piece.step | `Reel.sound(PLOP + 0.26, "bump")` | bump |
 | [stitches.luau:566](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L566) | piece.step | `:Sound("whoosh")` | whoosh |
 | [stitches.luau:571](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L571) | piece.step | `Reel.sound(STITCH[1], "tick")` | tick |
-| [stitches.luau:572](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L572) | piece.step | `Reel.sound(STITCH[2], "tick")` | tick |
-| [stitches.luau:573](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L573) | piece.step | `Reel.sound(STITCH[3], "tick")` | tick |
-| [stitches.luau:577](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L577) | piece.step | `:Sound("heart")` | heart |
-| [stitches.luau:586](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L586) | piece.step | `:Sound("purr")` | purr |
-| [stitches.luau:587](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L587) | piece.step | `:Sound("grow")` | grow |
-| [stitches.luau:602](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L602) | piece.step | `:Sound("launch")` | launch |
-| [stitches.luau:603](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L603) | piece.step | `:Sound("fanfare")` | fanfare |
+| [stitches.luau:572](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L572) | piece.step | `Reel.sound(BORN - 1, "rise.stitches")` | rise.stitches |
+| [stitches.luau:573](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L573) | piece.step | `Reel.sound(STITCH[2], "tick")` | tick |
+| [stitches.luau:574](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L574) | piece.step | `Reel.sound(STITCH[3], "tick")` | tick |
+| [stitches.luau:578](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L578) | piece.step | `:Sound("heart")` | heart |
+| [stitches.luau:587](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L587) | piece.step | `:Sound("purr")` | purr |
+| [stitches.luau:588](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L588) | piece.step | `:Sound("grow")` | grow |
+| [stitches.luau:603](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L603) | piece.step | `:Sound("awake.stitches")` | awake.stitches |
 | [stitches.luau:607](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L607) | piece.step | `Reel.sound(BORN + 0.4, "giggle")` | giggle |
 | [stitches.luau:614](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L614) | piece.step | `:Sound("cheer")` | cheer |
 | [stitches.luau:624](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L624) | piece.step | `:Sound("close")` | close |
@@ -986,8 +985,8 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [stitches.luau:640](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L640) | piece.step | `:Sound("heart")` | heart |
 | [stitches.luau:646](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L646) | piece.step | `Reel.sound(SHUT - 0.28, "rustle")` | rustle |
 | [stitches.luau:655](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L655) | piece.step | `:Sound("poof")` | poof |
-| [stitches.luau:662](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L662) | piece.step | `Reel.short(0.35, { "rustle", "fanfare" })` | rustle, fanfare |
-| [stitches.luau:667](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L667) | piece.step | `Reel.short(0.55, { "rustle", "fanfare" })` | rustle, fanfare |
+| [stitches.luau:662](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L662) | piece.step | `Reel.short(0.35, { "rustle", "awake.stitches" })` | rustle, awake.stitches |
+| [stitches.luau:667](../systems/hero_fx/src/shared/Wear/awakening/stitches.luau#L667) | piece.step | `Reel.short(0.55, { "rustle", "awake.stitches" })` | rustle, awake.stitches |
 | [streamcat.luau:868](../systems/hero_fx/src/shared/Wear/awakening/streamcat.luau#L868) | ping | `:Sound(sound)` |  |
 | [streamcat.luau:881](../systems/hero_fx/src/shared/Wear/awakening/streamcat.luau#L881) | ping | `:Sound("slide")` | slide |
 | [streamcat.luau:894](../systems/hero_fx/src/shared/Wear/awakening/streamcat.luau#L894) | ping | `:Sound("yawn")` | yawn |
@@ -1845,7 +1844,7 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [More.luau:152](../systems/world_jelly/src/client/More.luau#L152) | beside | `Sound:Note(TUNE[whole % count + 1], { volume = 0.6, grid = 0.25 })` |  |
 | [More.luau:156](../systems/world_jelly/src/client/More.luau#L156) | beside | `Sound:Play("wobble", { at = at.cframe.Position })` | wobble |
 | [More.luau:205](../systems/world_jelly/src/client/More.luau#L205) | beside | `Sound:Play("cheer", { at = at.cframe.Position })` | cheer |
-| [Place.luau:212](../systems/world_jelly/src/client/Place.luau#L212) | far | `Sound:Note(step, { volume = 0.3 })` |  |
+| [Place.luau:200](../systems/world_jelly/src/client/Place.luau#L200) | far | `Sound:Note(step, { volume = 0.3 })` |  |
 
 ## world_kaiju
 
@@ -1891,11 +1890,12 @@ There, but nobody asks for it by name yet: back, pour, release, step.heavy, step
 | [Biscuit.luau:176](../systems/world_moon/src/client/Biscuit.luau#L176) | Biscuit.Step | `Sound:Play( "surprised", { at = V(eye.X, place.Floor, eye.Z), volume = 0.9, pitch...)` | surprised |
 | [Biscuit.luau:195](../systems/world_moon/src/client/Biscuit.luau#L195) | Biscuit.Step | `Sound:Play("surprised", { at = V(0, place.Floor, 0), volume = 1, pitch = 0.5 })` | surprised |
 | [Flag.luau:74](../systems/world_moon/src/client/Flag.luau#L74) | Flag.Raise | `:Own(function() gui:Destroy() board:Destroy() end)` |  |
-| [Moments.luau:28](../systems/world_moon/src/client/Moments.luau#L28) | outside | `place:Say(at, since, -1.7, "moo")` | moo |
-| [Moments.luau:82](../systems/world_moon/src/client/Moments.luau#L82) | outside | `place:Say(at, since, -2.1, "ding")` | ding |
-| [Moments.luau:83](../systems/world_moon/src/client/Moments.luau#L83) | outside | `place:Say(at, since, -0.3, "sizzle")` | sizzle |
-| [Moments.luau:123](../systems/world_moon/src/client/Moments.luau#L123) | outside | `place:Say(at, since, -1.8, "creak", { pitch = 0.8 })` | creak |
-| [Moments.luau:124](../systems/world_moon/src/client/Moments.luau#L124) | outside | `place:Say(at, since, -0.7, "surprised", { pitch = 0.8 })` | surprised |
+| [Moments.luau:29](../systems/world_moon/src/client/Moments.luau#L29) | outside | `place:Say(at, since, -1.7, "moo")` | moo |
+| [Moments.luau:83](../systems/world_moon/src/client/Moments.luau#L83) | outside | `place:Say(at, since, -2.1, "ding")` | ding |
+| [Moments.luau:84](../systems/world_moon/src/client/Moments.luau#L84) | outside | `place:Say(at, since, -0.3, "sizzle")` | sizzle |
+| [Moments.luau:124](../systems/world_moon/src/client/Moments.luau#L124) | outside | `place:Say(at, since, -1.8, "creak", { pitch = 0.8 })` | creak |
+| [Moments.luau:125](../systems/world_moon/src/client/Moments.luau#L125) | outside | `place:Say(at, since, -0.7, "surprised", { pitch = 0.8 })` | surprised |
+| [Moments.luau:180](../systems/world_moon/src/client/Moments.luau#L180) | outside | `place:Say(at, since, moon.wakes, "ding", { pitch = 0.8 + 0.12 * index, volume = ...)` | ding |
 | [Weather.luau:68](../systems/world_moon/src/client/Weather.luau#L68) | Weather:_flash | `Sound:Play("thunder", { volume = 0.35, pitch = 0.85 + self.turn * 0.17 % 0.3 })` | thunder |
 
 ## world_neon

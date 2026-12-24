@@ -696,31 +696,107 @@ Awakes["awake.comet"] = {
 	),
 }
 
+-- After Closing Time: a temple choir sings the "ah, ah" of her sneeze; then it stands solemnly in gold, and tips over into a party.
+Awakes["rise.laurel"] = {
+	line(
+		"vowel",
+		60,
+		1,
+		"0 0 0 | 0.08 0.7 0 | 0.17 0.4 0 | 0.19 0 4 | 0.27 0.85 4 | 0.36 0.5 4 | 0.38 0 7 | 0.48 1 9 | 0.54 0 9",
+		{
+			twin = { 7, 0.7 },
+		}
+	),
+}
+Awakes["awake.laurel"] = {
+	big = true,
+	line("vowel", 60, 1.4, "0 0 0 | 0.05 1 0 | 0.45 0.9 0 | 0.6 0 0", { twin = { 7, 0.8 } }),
+	line(
+		"sine",
+		36,
+		1.5,
+		"0 1 12 | 0.1 0.6 0 | 0.4 0.3 0 | 0.6 0 0 | 0.605 1 14 | 0.65 0.8 0 | 0.78 0 0 | 0.8 1 12 | 0.86 0.8 12 | 0.89 0 12 | 0.9 1 14 | 0.95 0.8 0 | 1.08 0 0 | 1.1 1 7 | 1.18 0 7 | 1.2 1 14 | 1.25 0.8 0 | 1.6 0 0"
+	),
+	line(
+		"horn",
+		72,
+		1.2,
+		"0.6 1 4 2400 | 0.69 0.6 4 | 0.7 0 4 | 0.75 1 4 | 0.84 0.6 4 | 0.85 0 4 | 0.9 1 7 | 1.04 0.7 7 | 1.05 1 9 | 1.18 0.7 9 | 1.2 1 12 2800 | 1.5 0.7 12 | 1.65 0 12 1200",
+		{
+			twin = { -8, 0.6 },
+		}
+	),
+	line(
+		"hiss",
+		1.2,
+		0.8,
+		"0.74 0 | 0.75 1 | 0.82 0 | 0.89 0 | 0.9 0.6 | 0.95 0 | 1.04 0 | 1.05 1 | 1.12 0 | 1.19 0 | 1.2 0.8 | 1.5 0",
+		{
+			filter = { "Highpass12dB", 5000 },
+		}
+	),
+}
+
+-- Needs a Hug: a music box that has lost a tooth is wound up; and then it has all its notes, and something large and warm hums.
+Awakes["rise.stitches"] = {
+	ring(79, 0, 0.45, 0.2),
+	ring(84, 0.42, 0.6, 0.2),
+	ring(86, 0.78, 0.8, 0.09),
+}
+Awakes["awake.stitches"] = {
+	big = true,
+	line(
+		"reed",
+		48,
+		1,
+		"0 0 0 700 | 0.08 1 0 1300 | 0.55 0.8 0 | 0.6 1 5 | 1.05 0.8 5 | 1.1 1 0 | 1.6 0 0 600",
+		{ twin = { 7, 0.7 } }
+	),
+	line(
+		"sine",
+		84,
+		1,
+		"0 1 4 | 0.17 0.25 4 | 0.18 1 7 | 0.36 0.25 7 | 0.37 1 12 | 0.58 0.2 12 | 0.6 1 9 | 0.77 0.25 9 | 0.78 1 12 | 0.94 0.25 12 | 0.95 1 9 | 1.08 0.25 9 | 1.1 1 7 | 1.6 0 7",
+		{
+			twin = { 12, 0.3 },
+		}
+	),
+	line(
+		"sine",
+		36,
+		1.3,
+		"0 1 12 | 0.12 0.7 0 | 0.5 0 0 | 0.595 0 5 | 0.6 0.9 5 | 1 0 5 | 1.095 0 0 | 1.1 0.9 0 | 1.6 0 0"
+	),
+	line("vowel", 60, 0.6, "0.05 0 4 | 0.2 1 4 | 0.55 0.8 4 | 0.65 1 5 | 1.05 0.8 5 | 1.15 1 4 | 1.65 0 4"),
+}
+
 -- Written by audio/studio/jokes.py awakes --shelf: what brings each to its place on the shelf of loudness.
 local LOUD: { [string]: number } = {
 	["awake.comet"] = 1.05,
-	["awake.cometunit"] = 1.13,
-	["awake.crosswind"] = 1.36,
-	["awake.dragonlord"] = 0.756,
-	["awake.encore"] = 1.3,
+	["awake.cometunit"] = 1.11,
+	["awake.crosswind"] = 1.32,
+	["awake.dragonlord"] = 0.759,
+	["awake.encore"] = 1.34,
 	["awake.firstcheese"] = 1.22,
-	["awake.foxlantern"] = 1.17,
+	["awake.foxlantern"] = 1.13,
 	["awake.gemqueen"] = 1.47,
 	["awake.hatched"] = 1.08,
 	["awake.lanternmoth"] = 1.74,
-	["awake.moonwitch"] = 1.34,
-	["awake.paperwind"] = 1.69,
-	["awake.shadowking"] = 1.02,
+	["awake.laurel"] = 1.17,
+	["awake.moonwitch"] = 1.32,
+	["awake.paperwind"] = 1.68,
+	["awake.shadowking"] = 1.03,
 	["awake.sixwings"] = 1.02,
+	["awake.stitches"] = 1.37,
 	["awake.streamcat"] = 0.842,
-	["awake.surge"] = 1.2,
-	["awake.tinyterror"] = 1.26,
+	["awake.surge"] = 1.21,
+	["awake.tinyterror"] = 1.25,
 	["awake.toasted"] = 1.72,
 	["awake.windup"] = 1.22,
 	["awake.yellowrooms"] = 1.2,
 	["rise.comet"] = 3.24,
 	["rise.cometunit"] = 1.88,
-	["rise.crosswind"] = 2.43,
+	["rise.crosswind"] = 2.42,
 	["rise.dragonlord"] = 1.37,
 	["rise.encore"] = 1.39,
 	["rise.firstcheese"] = 1.4,
@@ -728,14 +804,16 @@ local LOUD: { [string]: number } = {
 	["rise.gemqueen"] = 2.05,
 	["rise.hatched"] = 0.593,
 	["rise.lanternmoth"] = 3.25,
+	["rise.laurel"] = 1.69,
 	["rise.moonwitch"] = 2.02,
-	["rise.paperwind"] = 2.34,
+	["rise.paperwind"] = 2.35,
 	["rise.shadowking"] = 1.77,
 	["rise.sixwings"] = 1.63,
+	["rise.stitches"] = 2.74,
 	["rise.streamcat"] = 1.44,
-	["rise.surge"] = 2.46,
+	["rise.surge"] = 2.49,
 	["rise.tinyterror"] = 1.08,
-	["rise.toasted"] = 3.19,
+	["rise.toasted"] = 3.16,
 	["rise.windup"] = 3.73,
 	["rise.yellowrooms"] = 3.96,
 }

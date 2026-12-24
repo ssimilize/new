@@ -222,6 +222,10 @@ the thirtieth time?
 | [ ] | awake.yellowrooms | sine horn reed hiss | ding, and the lift's little tune is a whole band | |
 | [ ] | rise.comet | bar horn | Page One: a drum roll in an old cartoon | |
 | [ ] | awake.comet | horn sine pipe hiss | the hero's fanfare, ta-ta-ta-taa, and a flute runs up the stairs | |
+| [ ] | rise.laurel | vowel | After Closing Time: a temple choir sings the "ah, ah" of her sneeze | |
+| [ ] | awake.laurel | vowel sine horn hiss | the choir stands solemnly in gold, and tips over into a party | |
+| [ ] | rise.stitches | sine | Needs a Hug: a music box that has lost a tooth is wound up | |
+| [ ] | awake.stitches | reed sine vowel | now it has all its notes, and something large and warm hums | |
 | [ ] | rise.gemqueen | sine | Who Else: glass that hums higher and higher | |
 | [ ] | awake.gemqueen | crack hiss sine vowel nose | it breaks, nine feathers open one after the other, and the duck is offended | |
 
