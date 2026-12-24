@@ -5,7 +5,9 @@
 	Save      done = { [task] = game day }        paid once a game day (24 minutes), the first of its kind each real day twice (system
 	                                            dew); playing it for fun is always open
 	          boo = { day, n }                    wild ones startled for stars today (Boo)
+	          tries = { [way] = n }               ways to a friend that have got away (Ways)
 	Session   now = false | { task, kind, at, ... }      what I am in the middle of; a kind adds its own words (a race: gate)
+	          ways = { [way] = { line, stuff, tries } }      who waits for me on this shelf (Ways)
 	Global    open = { [task] = { kind, land, x, z, seed, till = false | unix, now } }
 	              till: it is right and everybody is glad until then, then the next one happens here
 	              now: whatever its kind shows to everybody
@@ -32,6 +34,7 @@
 	  Join(player, place, more?, take?)  Free(player)  Mine(player)  In(task) -> { [player] = mine }  Show(task)  ShowMine(player)
 	  Piece(place, n, look) -> key, a body that belongs to the task   DropPiece(key)
 	  Oops(player, task, what)  Solve(task, players): pays them all and lets the feast begin  Finish(player, task): pays only her
+	  Ways: ways to a friend, see Ways.luau
 	  Again(task): another one lies here at once        Move(task, x, z): it goes on over there
 	Cheat     the server sees every solution by itself; nobody can say "done"
 ]]
@@ -43,6 +46,7 @@ local Config = require(ReplicatedStorage.Systems.Tasks.Config)
 local Rules = require(ReplicatedStorage.Systems.Tasks.Rules)
 local Watch = require(ReplicatedStorage.Systems.Tasks.Watch)
 local Boo = require(script.Boo)
+local Ways = require(script.Ways)
 
 local Tasks = {
 	Name = "Tasks",
@@ -51,7 +55,7 @@ local Tasks = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { done = {}, boo = { day = 0, n = 0 } }
+			return { done = {}, boo = { day = 0, n = 0 }, tries = {} }
 		end,
 	},
 }
@@ -467,6 +471,7 @@ function Tasks.Init(context)
 	end)
 
 	Boo.Init(ctx, shelf)
+	Ways.Init(ctx, shelf, places)
 
 	local last = ctx:Exact()
 	ctx:Every(Config.STEP, function()
@@ -478,7 +483,7 @@ function Tasks.Init(context)
 end
 
 function Tasks.PlayerAdded(player)
-	ctx:Session(player).now = false
+	ctx:Session(player).now, ctx:Session(player).ways = false, {}
 	shelf.ShowMine(player)
 end
 

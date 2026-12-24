@@ -564,6 +564,13 @@ return {
 	UNDER = -240, -- height of the floor inside a mouse hole, right under its entrance
 	PAYS = 110, -- studs from a problem in which a helper is paid
 	CAST = 6, -- seconds a trick counts
+	-- Ways to a new friend that live on this shelf (server/Ways, content/Ways): kind = where it waits; it opens with so many friends, or after
+	-- so many hours of play; lines = who may come, the first that is still missing
+	WAYS = {
+		plank = { kind = "scales", friends = 6, hours = 2, lines = { "mochibun", "drizzlet", "orbiton" } },
+		race = { kind = "race", friends = 9, hours = 3, lines = { "cindlet", "brassling", "cometkit" } },
+	} :: { [string]: { kind: string, friends: number, hours: number, lines: { string } } },
+
 	GATE = 18, -- studs from the middle of a gate that count as through
 	LOST = 180, -- seconds after which a race that nobody runs any more ends
 	STEP = 0.2, -- seconds between two looks

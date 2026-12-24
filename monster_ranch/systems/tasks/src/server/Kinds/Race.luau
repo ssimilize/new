@@ -3,11 +3,12 @@
 	by itself.
 
 	open[task].now = { gates = { { x, z, size, turn } }, day, best = nil | { name, seconds } }       a new course every game day
-	session.now.gate = the next one
+	session.now.gate = the next one      session.now.rival = { line, stuff, tries }: she runs against it (way "race", shared/Kinds/Rival)
 ]]
 local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
 local Config = require(Shared.Config)
 local Course = require(Shared.Kinds.Race)
+local Rival = require(Shared.Kinds.Rival)
 local Rules = require(Shared.Rules)
 
 local Race = {}
@@ -17,7 +18,7 @@ function Race.Open(shelf: any, place: any, seed: number): any
 end
 
 function Race.Begin(shelf: any, place: any, _now: any, player: any): any
-	shelf.Join(player, place, { gate = 1 })
+	shelf.Join(player, place, { gate = 1, rival = shelf.Ways.Of(player, "race") })
 	return {}
 end
 
@@ -40,6 +41,13 @@ function Race.Tick(shelf: any, place: any, now: any)
 					shelf.Show(place.id)
 				end
 				shelf.Finish(player, place.id)
+				if this.rival then
+					if took < Rival.time(place, now.gates, this.rival.tries) then
+						shelf.Ways.Give(player, "race", 1)
+					else
+						shelf.Ways.Slip(player, "race")
+					end
+				end
 			end
 		else
 			anybody = true

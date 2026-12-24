@@ -2,6 +2,7 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Real = require("./Real")
+	local Look = t.Shared("Tasks", "Boo")
 	local FRAME = 1 / 30
 
 	describe("Boo on a phone", function()
@@ -25,7 +26,7 @@ return function(t)
 			local key = Wild:Spawn({ line = "inklet", stuff = "ink", size = 1, x = x, z = z, life = 120 })
 			expect(key ~= nil).toBe(true)
 			c:Advance(1, FRAME)
-			local before, popped, told = r:Stars(), false, {}
+			local before, popped, told, why = r:Stars(), false, {}, {}
 			c.kernel:_cue("Hud.Prompted"):Connect(function(id)
 				if id then
 					told[id] = true
@@ -35,6 +36,19 @@ return function(t)
 				local one = Wild:Get(key)
 				r:Go(one.x + math.sin(one.r) * 12, one.z + math.cos(one.r) * 12, one.r)
 				c:Advance(0.4, FRAME)
+				-- why not, if it does not come off: what her phone knows of it
+				c.world:Run(function()
+					local at = c.kernel:Get("Mount"):Place().Position
+					local seen = c.kernel:Get("Wild"):Near(at, 40)[1]
+					local said = seen and Look.look({ x = at.X, z = at.Z }, seen) or "nothing near"
+					local holds = c.kernel
+						:Get("Friends")
+						:Holds(string.match(c.kernel:Get("Mount"):Lead(), "^m_%-?%d+_(.+)$"))
+					why[`{said} {seen and seen.act} mine {c.kernel:Get("Mount"):Size()} holds {holds} free {c.kernel
+						:Get("Big")
+						:Free()}`] =
+						true
+				end)
 				if c.localPlayer.PlayerGui:FindFirstChild("Prompt", true) then
 					c:Press("E")
 					c:Advance(0.6, FRAME)
@@ -44,7 +58,7 @@ return function(t)
 					break
 				end
 			end
-			expect({ popped = popped, told = told }).toEqual({ popped = true, told = { task_boo = true } })
+			expect({ popped, told, if popped then {} else why }).toEqual({ true, { task_boo = true }, {} })
 			c:Advance(0.5, FRAME)
 			expect(r:Stars() - before).toBe(20) -- a house behind a horse: one size up
 			expect(c:Problems()).toEqual({})

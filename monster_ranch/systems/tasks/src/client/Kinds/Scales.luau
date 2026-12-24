@@ -1,6 +1,7 @@
 --[[
 	Honest scales, as one sees them: a plank over a stone with a face. A snail has laid down golden balls on the left; on the right things
 	lie that weigh what their size weighs. The stone looks to the heavier side. No prompt: one slides things until the plank is level.
+	Sometimes somebody shy sits there instead of the balls (way "plank"): once it is level it tries another size, then it slides over.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Systems.Tasks
@@ -55,6 +56,10 @@ function Scales:_clear()
 	for _, thing in self.things do
 		thing:Destroy()
 	end
+	if self.shy then
+		self.shy:Destroy()
+		self.shy = nil
+	end
 	for _, one in self.balls do
 		one:Destroy()
 	end
@@ -66,11 +71,22 @@ function Scales:Show(state: any)
 	if self.seed ~= state.seed then
 		self.seed = state.seed
 		self:_clear()
-		self.plan = Plan.make(now.seed)
+		self.plan = Plan.make(now.seed, now.shy ~= nil)
+		if now.shy then
+			self.shy = Thing.new(self.shelf, {
+				line = now.shy.line,
+				stuff = now.shy.stuff,
+				form = 2,
+				size = 8,
+				own = false,
+				still = true,
+			}, 1)
+			self.hides, self.slid = 0, nil
+		end
 		for n, row in self.plan.things do
 			self.things[n] = Thing.new(self.shelf, row.recipe, row.high, now.keys[n], row.natural)
 		end
-		for n = 1, self.plan.want do
+		for n = 1, if now.shy then 0 else self.plan.want do
 			self.balls[n] = ball("ScaleLight", Color3.fromRGB(255, 206, 70), Enum.Material.Neon)
 		end
 		self.birdAt = nil
@@ -79,6 +95,39 @@ function Scales:Show(state: any)
 		self.birdAt = self.time
 	end
 	self.now, self.done = now, state.till ~= false
+end
+
+-- It looks away while the plank leans, peeps when it is nearly level, and slides over to me in the end.
+function Scales:_shy(dt: number, hinge: CFrame)
+	local time, shelf, one = self.time, self.shelf, self.shy
+	if self.done and not self.slid then
+		self.slid = time
+		shelf.Stage.Sound:Play("whoosh", { at = hinge.Position, pitch = 1.2 })
+		shelf.Stage.Sound:Voice(self.now.shy.line, "happy", { at = hinge.Position, body = 1 })
+	end
+	local t = if self.slid then math.min(1, (time - self.slid) / 0.9) else 0
+	local studs = one:Grow(if self.done then 1 else self.plan.big[self.now.turn])
+	local x = -20 + 56 * t * t
+	one:Place(
+		hinge
+			* CF(x, TOP + math.sin(t * math.pi) * 5, 0)
+			* TURN(0, -math.pi / 2, -0.25 * math.sin(t * math.pi)),
+		studs
+	)
+	if t >= 1 and self.slid then
+		shelf.Stage.Fx:Burst("hearts", (hinge * CF(x, 5, 0)).Position, { size = 1.4 })
+		one:Destroy()
+		self.shy = nil
+		return
+	end
+	local me = shelf.Mount:Place().Position
+	local level = math.abs(self.angle) < 0.03
+	one.model:LookAt(if level then me + V(0, 4, 0) else (hinge * CF(-60, 4, 30)).Position)
+	self.hides -= dt
+	if self.hides <= 0 and not self.done then
+		self.hides = 3.2
+		one.model:Do(if level then "peek" else "shy", { seconds = 2 })
+	end
 end
 
 function Scales:Step(dt: number)
@@ -119,7 +168,14 @@ function Scales:Step(dt: number)
 	end
 	local glad = time - self.glad < 8
 	local hop = math.abs(math.sin(time * (if glad then 6 else 2.2))) * (if glad then 2.4 else 0.25)
-	self.snail:PivotTo(hinge * CF(-30, TOP + hop, 0) * TURN(0, math.pi / 2 + math.sin(time * 0.9) * 0.2, 0))
+	if self.shy then
+		self:_shy(dt, hinge)
+		self.snail:PivotTo(self.frame * CF(-12, hop, 20) * TURN(0, math.pi + math.sin(time * 0.9) * 0.2, 0))
+	else
+		self.snail:PivotTo(
+			hinge * CF(-30, TOP + hop, 0) * TURN(0, math.pi / 2 + math.sin(time * 0.9) * 0.2, 0)
+		)
+	end
 
 	-- The bird: circles above until it has a reason to sit down.
 	local a = time * 0.8

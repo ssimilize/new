@@ -1,0 +1,154 @@
+-- Ways to a new friend on the shelf: the one with the short cuts at the race, the shy one on the plank.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local World = require("./World")(t)
+	local Rival = t.Shared("Tasks", "Kinds.Rival")
+	local Race = t.Shared("Tasks", "Kinds.Race")
+	local Scales = t.Shared("Tasks", "Kinds.Scales")
+	local Big = t.Content("Big")
+	local Fit = t.Shared("Tasks", "Fit")
+
+	-- friends = how many she has; given = { "way line stuff size" }
+	local function world(friends: number)
+		local w = World.make()
+		local given, rests = {}, {}
+		w.stubs.Friends.List = function()
+			return table.create(friends, "x")
+		end
+		w.stubs.Friends.Wish = function(_, _, lines, land)
+			return { line = lines[1], stuff = land == "toon" and "ink" or "wool" }
+		end
+		w.stubs.Wild = {
+			Ready = function(_, _, way)
+				return not rests[way]
+			end,
+			Played = function()
+				return 0
+			end,
+			Rest = function(_, _, way)
+				rests[way] = true
+			end,
+			Give = function(_, _, way, who, size)
+				table.insert(given, `{way} {who.line} {who.stuff} {size}`)
+			end,
+			Near = function()
+				return {}
+			end,
+		}
+		w:Use(t.TestKernel.new({ systems = World.SYSTEMS, stubs = w.stubs }))
+		return w, given, w:Join(3)
+	end
+
+	local function run(w, p, slow: number)
+		local gates = w:State("round_dog").now.gates
+		w:Go(p, 90, 345)
+		w.h:Advance(3)
+		w.h:Call(p, "Tasks.Begin", { task = "round_dog" })
+		for _, gate in gates do
+			w.h:Advance(slow)
+			w:Go(p, gate.x, gate.z)
+			w:Size(p, gate.size)
+			w.h:Advance(0.4)
+		end
+	end
+
+	describe("The one with the short cuts", function()
+		it(
+			"is slower each time it has won, passes every hoop in its size, and stops at a flower the fifth time",
+			function()
+				local place = World.new().Tasks:Place("round_dog")
+				for seed = 1, 20 do
+					local gates, last = Race.make(seed, place), 0
+					for tries = 0, 3 do
+						local time = Rival.time(place, gates, tries)
+						expect(time > last and time < 60).toBe(true)
+						last = time
+						local passed = 0
+						for s = 0, time, 0.05 do
+							local now = Rival.at(place, gates, tries, s)
+							local gate = gates[passed + 1]
+							if gate and (now.x - gate.x) ^ 2 + (now.z - gate.z) ^ 2 < 9 then
+								expect(now.size).toBe(gate.size)
+								passed += 1
+							end
+						end
+						expect(passed).toBe(#gates)
+						expect(Rival.at(place, gates, tries, time + 1).state).toBe("there")
+					end
+					expect(Rival.time(place, gates, 4)).toBe(math.huge)
+					expect(Rival.at(place, gates, 4, 500).state).toBe("smells")
+				end
+			end
+		)
+
+		it("waits only for whom the way is open", function()
+			local w, _, p = world(3)
+			w:Go(p, 90, 345)
+			w.h:Advance(3)
+			expect(w.h:Session(p, "Tasks").ways).toEqual({})
+		end)
+
+		it("comes along with whoever is there before it, once", function()
+			local w, given, p = world(12)
+			run(w, p, 0.5)
+			expect(given).toEqual({ "race cindlet ink 1" })
+			expect(w.paid.star).toBe(135)
+			w.h:Advance(3)
+			expect(w.h:Session(p, "Tasks").ways.race).toBeNil()
+		end)
+
+		it("laughs when it has won, and is certain the fifth time however slow one is", function()
+			local w, given, p = world(12)
+			for n = 1, 4 do
+				run(w, p, 9)
+				expect(given).toEqual({})
+				expect(w.h:Section(p, "Tasks").tries.race).toBe(n)
+				w.h:Advance(12)
+			end
+			run(w, p, 9)
+			expect(given).toEqual({ "race cindlet ink 1" })
+			expect(w.h:Section(p, "Tasks").tries.race).toBeNil()
+		end)
+	end)
+
+	describe("The shy one on the plank", function()
+		it("never begins level, and is never as heavy the second time", function()
+			for seed = 1, 100 do
+				local plan, sizes = Scales.make(seed, true), {}
+				for n, row in plan.things do
+					sizes[n] = row.natural
+				end
+				expect(Scales.weigh(sizes) ~= plan.want).toBe(true)
+				expect(plan.want).toBe(Big.cost(plan.big[1]))
+				expect(plan.big[1] + plan.big[2]).toBe(3)
+			end
+		end)
+
+		it("has climbed up before she comes near, changes once, and slides over to her", function()
+			local w, given, p = world(12)
+			local place = w.Tasks:Place("snail_scale")
+			w:Go(p, place.x + 200, place.z)
+			w.h:Advance(3)
+			expect(w:State("snail_scale").now.shy).toEqual({ line = "mochibun", stuff = "ink" })
+			w:Go(p, Fit.out(place, 0, 24))
+			w:Play(p, "snail_scale", 40)
+			expect(w:State("snail_scale").now.turn).toBe(2)
+			expect(given).toEqual({ "plank mochibun ink 1" })
+			w.h:Advance(300)
+			expect(w:State("snail_scale").now.shy).toBeNil()
+		end)
+
+		it("gives nobody anything who only stands by while it is not level", function()
+			local w, given, p = world(12)
+			local place = w.Tasks:Place("snail_scale")
+			w:Go(p, place.x + 200, place.z)
+			w.h:Advance(3)
+			w:Go(p, Fit.out(place, 0, 24))
+			w.h:Advance(20)
+			expect(given).toEqual({})
+			w:Go(p, place.x + 900, place.z)
+			w.h:Advance(2)
+			expect(w:State("snail_scale").now.shy).toBeNil() -- climbs down when nobody is there
+		end)
+	end)
+end

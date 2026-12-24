@@ -7,6 +7,7 @@ local Ease = require(ReplicatedStorage.Packages.Ease)
 local Shared = ReplicatedStorage.Systems.Tasks
 local Config = require(Shared.Config)
 local Course = require(Shared.Kinds.Race)
+local Racer = require(script.Parent.Parent.Racer)
 
 local V, CF, TURN = Vector3.new, CFrame.new, CFrame.Angles
 local HOLE = 5 -- radius of the recipe's hole
@@ -24,6 +25,7 @@ function Race.new(shelf: any, place: any, state: any)
 		shelf.Kit:Put("toon/task_snail", self.frame * CF(-7, 0, 0) * TURN(0, 0.5, 0), { scale = 0.8 })
 	shelf.Kit:Expect("toon/task_hoop")
 	self.flag = shelf.Kit:Put("toon/task_flag", self.frame * CF(-3.5, 0, 0))
+	self.racer = Racer.new(shelf, place, self.frame * TURN(0, math.pi, 0))
 	return self
 end
 
@@ -31,9 +33,10 @@ function Race:Show(state: any)
 	self.now = state.now
 end
 
-function Race:_gate(): number?
+-- What the server keeps about my race, while I run here.
+function Race:_mine(): any
 	local this = self.shelf.ctx.Store:Get("session.Tasks.now")
-	return if this and this.task == self.place.id then this.gate else nil
+	return if this and this.task == self.place.id then this else nil
 end
 
 -- Hoop n comes out of the ground.
@@ -84,7 +87,9 @@ end
 function Race:Step(dt: number)
 	self.time += dt
 	local time, stage = self.time, self.shelf.Stage
-	local gate = self:_gate()
+	local this = self:_mine()
+	local gate = this and this.gate
+	self.racer:Step(time, self.now.gates, this)
 	if gate ~= self.gate then
 		local before = self.gate and self.hoops[self.gate]
 		if before and (not gate or gate > self.gate) then
@@ -150,6 +155,7 @@ function Race:Feast(_stars: number)
 end
 
 function Race:Destroy()
+	self.racer:Destroy()
 	self:_mark(nil)
 	for n in self.hoops do
 		self:_drop(n)
