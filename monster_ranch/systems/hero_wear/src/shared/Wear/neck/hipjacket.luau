@@ -1,8 +1,7 @@
 --!native
 --[[
 	Jacket for Later: the warm-up jacket, tied round her hips and forgotten there. It hangs behind her from hip to hip, its zip runs down
-	the edge at her left, and in front it is knotted; two short ends with white cuffs dangle from the knot. Its sleeves have better
-	things to do: they are the wings of this set (HeroWings, wings/sleeves).
+	the edge at her left, and in front it is knotted. Its sleeves have better things to do: they are the wings of this set (HeroWings, wings/sleeves).
 	Measures: design/hero/anime/setpoint.md; the numbers of the cloth: Build/Court.
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -188,11 +187,13 @@ return {
 		-- ── The band: what is left of its shoulders, rolled up and tied ──
 		local BAND = if few
 			then {
+				{ 1.9, 0.46, 0.36, 0.4 },
 				{ 1.85, 0.575, 0.485, 0.515 },
 				{ 1.93, 0.625, 0.54, 0.57 },
 				{ 2.02, 0.545, 0.46, 0.485 },
 			}
 			else {
+				{ 1.9, 0.46, 0.36, 0.4 },
 				{ 1.835, 0.56, 0.475, 0.505 },
 				{ 1.865, 0.604, 0.52, 0.55 },
 				{ 1.925, 0.622, 0.54, 0.572 },
@@ -204,7 +205,7 @@ return {
 			bottom = false,
 			top = false,
 			crisp = 100,
-			colour = orange,
+			colour = { Lay.tone(deep), orange },
 			lift = function(degrees, i)
 				-- Slim at the knot, thick behind.
 				local a = math.rad(degrees)
@@ -244,108 +245,9 @@ return {
 			},
 		})
 
-		-- ── The two short ends ──
 		local function stiff(_: number, _: number, _: number, out: { number }): number
 			return hang(KNOT.X, KNOT.Y, KNOT.Z, out)
 		end
-		if not few then
-			for n, path in
-				{
-					{ V(0.09, 1.9, -0.6), V(0.17, 1.8, -0.69), V(0.215, 1.66, -0.7) },
-					{ V(0.0, 1.9, -0.6), V(-0.08, 1.77, -0.7), V(-0.1, 1.6, -0.71) },
-				}
-			do
-				local chain = w:Chain({
-					name = "end",
-					kind = "cloth",
-					above = "root",
-					points = path,
-					stiff = 0.35,
-					damp = 0.4,
-					heavy = 0.8,
-					wind = 0.8 + 0.3 * n,
-				})
-				local pull = w.Bind.chain(chain, 0.02)
-				local pairs_ = {}
-				local ride = Court.ride(w, KNOT, function(x, y, z)
-					-- The stronger of its two bones: the ends are short.
-					pull(x, y, z, pairs_)
-					return if (pairs_[4] or 0) > pairs_[2] then pairs_[3] else pairs_[1]
-				end)
-				local tube, soft = Sweep.make({
-					path = path,
-					wide = { 0.055, 0.085, 0.095, 0.085 },
-					deep = { 0.045, 0.06, 0.065, 0.06 },
-					out = V(0, 0.3, -1).Unit,
-					sides = 8,
-					rings = 5,
-					ends = { 0, 0 },
-					colour = orange,
-				})
-				local last = soft[#soft] - soft[#soft - 3]
-				local place = Court.place(soft[#soft] - last.Unit * 0.015, last, V(0, 0, -1))
-				w:Put(tube, {
-					name = "end",
-					bind = ride,
-					home = "waist",
-					line = 0.03,
-					thin = false,
-					tones = {
-						tint = Lay.tone,
-						drawn = function(x: number, y: number): number
-							local t = math.clamp((1.9 - y) / 0.27, 0, 1)
-							local middle = path[1].X + (path[3].X - path[1].X) * t ^ 0.7
-							return max(middle - 0.045 - x, 0.05 - (path[1].Y - y) * 0.9)
-						end,
-					},
-				})
-				w:Put(
-					Puff.at(
-						Court.cuff(w, {
-							wide = 0.092,
-							deep = 0.066,
-							long = 0.1,
-							ribs = 11,
-							small = true,
-							colour = white,
-							rib = mix(Lay.tone(white), w.ink, 0.3),
-							inside = deep,
-						}),
-						place
-					),
-					{ name = "cuff", bind = ride, home = "waist", line = 0.028, thin = false, tones = false }
-				)
-			end
-		end
-
-		if few then
-			for _, path in
-				{
-					{ V(0.09, 1.92, -0.6), V(0.215, 1.62, -0.68) },
-					{ V(0.0, 1.92, -0.6), V(-0.1, 1.56, -0.68) },
-				}
-			do
-				local tube = Sweep.make({
-					path = path,
-					wide = { 0.07, 0.1 },
-					deep = { 0.05, 0.06 },
-					out = V(0, 0.3, -1).Unit,
-					sides = 5,
-					rings = 3,
-					ends = { 0, 1 },
-					colour = orange,
-				})
-				local low = path[2].Y
-				Cut.split(tube, function(_, y)
-					return low + 0.1 - y
-				end, white)
-				w:Put(
-					tube,
-					{ name = "end", bind = stiff, far = true, line = 0.02, thin = false, tones = false }
-				)
-			end
-		end
-
 		-- ── The knot ──
 		local knot = if few
 			then Puff.at(

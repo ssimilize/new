@@ -38,8 +38,8 @@ local SHIRT = {
 	{ 2.12, 0.55, 0.5, 0.465 },
 	{ 2.03, 0.525, 0.465, 0.445 },
 	{ 1.95, 0.51, 0.435, 0.435 },
-	{ 1.86, 0.54, 0.46, 0.468 },
-	{ 1.75, 0.585, 0.497, 0.512 },
+	-- (It ends inside of the band: with a hem below it a lifted thigh threw a white rag over the shorts.)
+	{ 1.875, 0.52, 0.44, 0.45 },
 }
 
 return {
@@ -66,16 +66,10 @@ return {
 		local shirt = Skirt.make(w, {
 			rows = SHIRT,
 			sides = if few then 14 else 28,
-			inner = if few then { 9, 11 } else { 8, 9, 10, 11 },
+			inner = if few then { 9, 10 } else { 8, 9, 10 },
 			colour = white,
 			inside = Lay.tone(Lay.tone(white)),
 			thick = 0.03,
-			lift = function(degrees, i)
-				-- Longer behind, and the hem waves a little.
-				local a = math.rad(degrees)
-				return if i == 11 then -0.04 * (1 - math.cos(a)) + 0.012 * math.cos(a * 6) else 0
-			end,
-			wave = nil,
 		})
 		-- ── The sides: a wedge from the armpit to the hem ──
 		local function side(x: number, y: number, z: number): number

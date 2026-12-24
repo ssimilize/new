@@ -79,7 +79,8 @@ return {
 				end,
 			},
 		})
-		w:Cover(Field.grow(Field.join(0.1, hips, Field.pair(pillow)), 0.05))
+		-- (Wide enough for the shorts she wears below everything: they showed at her hips when she turned.)
+		w:Cover(Field.grow(Field.join(0.1, hips, Field.pair(pillow)), 0.13))
 		w:Cover(
 			Field.pair(Field.column({ { 0.76, 0.36, 0.42, 0.42, X }, { 1.1, 0.36, 0.42, 0.42, X } }, 0.01))
 		)

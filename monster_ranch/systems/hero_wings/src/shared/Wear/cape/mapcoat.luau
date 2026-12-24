@@ -2,8 +2,9 @@
 --# selene: allow(mixed_table)
 --[[
 	Map in the Lining: a captain without a ship. Her long coat hangs over her shoulders, nobody is in its sleeves, and the wind takes
-	it for a sail: two broad points, a compass rose on the back with a paw where south should be. Whoever flies behind her sees why
-	she never lost her way: the lining is the map, islands, waves, a dotted path, and a red cross at the end of it.
+	it for a sail: two broad points, a compass rose on the back with a paw where south should be. In the flight the middle stays
+	on her back and both sides fill and rise beside her head, their lining to whoever flies behind her. He sees why she never lost
+	her way: the lining is the map, islands, waves, a dotted path, and a red cross at the end of it.
 	Places come from the shape sketch of the set (build/tailor/grandvoyage/SKETCH.md): x to her right and y up, both in studs, for
 	everything that is printed.
 ]]
@@ -46,6 +47,8 @@ local EDGE = {
 	{ 0.93, 0.82 },
 	{ 1, 0.75 },
 }
+-- The sail in the flight: degrees for each bone of a strand, for a strand at the edge; its middle takes a tenth of it.
+local FILL = { 56, 12, 6, -4 }
 local ACROSS = 1.6 -- studs for one u: distances to the edge are measured with it
 
 local function egg(x: number, y: number, cx: number, cy: number, rx: number, ry: number): number
@@ -359,9 +362,30 @@ return {
 				return count + 1
 			end
 		end
+		-- What the wind of the flight adds to a strand at u: every beat is a gust that fills it once more. In a dive it lies back.
+		local function fill(i: number, s: any, u: number): number
+			local dive = math.clamp((s.sweep - 26) / 16, 0, 1) * s.flat
+			local gust = w.Move.beat(s.phase - i * 0.7) * s.beat / 24 * (1 - dive) * (if i == 1 then 5 else 6)
+			local much = 0.1 + 0.9 * soft(0.12, 0.8, abs(u))
+			return s.flat * much * (FILL[i] * (1 - 0.72 * dive) + gust)
+		end
+		local plain: { any } = {} -- how each strand moves without it
+		local strands = if far then 3 else 5
 		-- The cloth is that of Cape; its last touch is ours: the binding, the shade of the sheets, few pieces from afar.
 		local view: any = setmetatable({
 			far = false,
+			Chain = function(_, options: any): any
+				local n = #plain + 1
+				local u = (n - 1) / (strands - 1) * 2 - 1
+				local move = options.move
+				plain[n] = move
+				local turn = rad(u * (NECK[3] + (ROUND - NECK[3]) * 0.6))
+				local side = -(UP:Cross(V(sin(turn), 0, cos(turn)))).Unit
+				options.move = function(i: number, s: any): CFrame
+					return move(i, s) * CFrame.fromAxisAngle(side, rad(fill(i, s, u)))
+				end
+				return w:Chain(options)
+			end,
 			Put = function(_, shape: any, options: any): any
 				options.bind = worn(options.bind, 0.6)
 				if options.tones then
@@ -372,7 +396,7 @@ return {
 				return w:Put(shape, options)
 			end,
 		}, { __index = w, __newindex = w })
-		local chains, place = Cape.put(view, {
+		local _, place = Cape.put(view, {
 			long = LONG,
 			top = TOP,
 			neck = NECK,
@@ -386,11 +410,11 @@ return {
 			steps = 1,
 			cells = { 0, if far then { 0, 0.07, 0.35, 0.68, 1 } else { 0, 0.03, 0.085, 0.2, 0.42, 0.7, 1 } },
 			thick = if far then 0.08 else 0.036,
-			strands = if far then 3 else 5,
+			strands = strands,
 			outer = plum,
 			inner = paper,
 			paint = paint,
-			fly = { lift = 34, curl = 2, spread = 32, ripple = 13 },
+			fly = { lift = 4, curl = 1, spread = 24, ripple = 4 },
 		})
 
 		-- ── The collar: stands up behind her neck, its corners fall outwards, its ends lie on the shoulders in front ──
@@ -476,7 +500,7 @@ return {
 			for i, p in points do
 				mine[i] = V(p.X * side, p.Y, p.Z)
 			end
-			local host = chains[if far then (if side > 0 then 3 else 1) else (if side > 0 then 4 else 2)]
+			local host = plain[if far then (if side > 0 then 3 else 1) else (if side > 0 then 4 else 2)]
 			local axis = -(UP:Cross(V(out.X * side, 0, out.Z))).Unit
 			local Move = w.Move
 			pair[side] = w:Chain({
@@ -494,7 +518,7 @@ return {
 					local flutter = sin(s.time * 13 - late * 1.7 + side) * (1 + 1.4 * i) * flying
 					local calm = sin(s.time * 1.3 - late + side) * 1.2 * (1 - flying)
 					local rise = max(up + flap + flutter + calm + 4 * flying, if i == 1 then 0 else -5)
-					return host.move(i, s) * CFrame.fromAxisAngle(axis, rad(rise))
+					return host(i, s) * CFrame.fromAxisAngle(axis, rad(rise + fill(i, s, AT)))
 				end,
 			})
 		end
@@ -506,8 +530,9 @@ return {
 				place(AT, 0.36, 0.15),
 				place(AT, 0.64, 0.17),
 			},
-			wide = { 0.12, 0.165, 0.17, 0.172, 0.178, 0.235, 0.25 },
-			deep = { 0.07, 0.11, 0.1, 0.095, 0.1, 0.135, 0.14 },
+			-- (Flat: nobody is in it.)
+			wide = { 0.12, 0.175, 0.19, 0.185, 0.175, 0.205, 0.21 },
+			deep = { 0.07, 0.07, 0.05, 0.045, 0.045, 0.06, 0.055 },
 			out = out,
 			sides = if far then 5 else 9,
 			rings = if far then 4 else 8,
@@ -522,10 +547,10 @@ return {
 			w.Cut.split(sleeve, function(_, _, _, _, _, _, p)
 				return 0.016 - abs(p - CUFF) * 1.55
 			end, w.ink)
-			-- One looks into it from below: dark, with a rim.
+			-- Below, the two sides of the cuff lie on each other.
 			w.Cut.split(sleeve, function(_, _, _, _, b, _, p)
 				return if p < 0.995 or not b or b > -0.6 then -0.1 else 0.1
-			end, mix(plum, w.ink, 0.5))
+			end, mix(Lay.tone(paper), w.ink, 0.35))
 			-- A crease, and three buttons of brass on the cuff.
 			w.Cut.split(sleeve, function(_, _, _, _, _, _, p, q, h)
 				if h < 0 or p > CUFF - 0.02 then

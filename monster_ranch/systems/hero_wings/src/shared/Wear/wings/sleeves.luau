@@ -1,15 +1,15 @@
 --!native
 --[[
-	Sleeves in the Wind: the sleeves of the jacket round her hips never hang still: they stream out to both sides, white stripe and
-	knitted cuff at the end. Over her right shoulder a ball hangs in the air and turns; three stripes trail it like the tail of a
-	comet. In the flight the sleeves beat, the cuffs last, like a whip; the ball runs in a small circle behind her shoulder and draws
-	its own way behind it. When she lands it bounces twice on her shoulder. Measures: design/hero/anime/setpoint.md.
+	Sleeves in the Wind: the sleeves of the jacket round her hips: flat, empty, soft cloth. Standing they hang down and out behind
+	her; when she runs they stream; in the flight they lie out on the wind and beat, the cuffs last, like a whip. Beside her right
+	shoulder a ball hangs in the air, as if it came flying over her head at that moment: one broad tail like that of a comet bends
+	up behind it. In the flight it runs in a small circle beside her and draws the tail behind it. When she lands it bounces twice on her
+	shoulder. Measures: design/hero/anime/setpoint.md.
 ]]
 local HeroWear = game:GetService("ReplicatedStorage").Systems.HeroWear
 local Court = require(HeroWear.Build.Court)
 local Lay = require(HeroWear.Build.Lay)
 local Build = script.Parent.Parent.Parent.Build
-local Leaf = require(Build.Leaf)
 local Near = require(Build.Near)
 local Puff = require(Build.Puff)
 local Sweep = require(Build.Sweep)
@@ -17,39 +17,34 @@ local Sweep = require(Build.Sweep)
 local V = Vector3.new
 local abs, max, min, sin, cos, clamp = math.abs, math.max, math.min, math.sin, math.cos, math.clamp
 
--- The right sleeve, from the shoulder of the jacket (behind her hip) to the cuff.
+-- The right sleeve, from the shoulder of the jacket (behind her hip) down to the cuff.
 local SLEEVE = {
-	V(0.34, 1.9, 0.44),
-	V(0.66, 1.76, 0.74),
-	V(1.05, 1.82, 0.94),
-	V(1.42, 2.13, 1.03),
-	V(1.74, 2.55, 1.02),
-	V(2.02, 2.9, 0.96),
-	V(2.22, 3.08, 0.9),
+	V(0.34, 1.9, 0.47),
+	V(0.66, 1.82, 0.68),
+	V(0.95, 1.55, 0.83),
+	V(1.13, 1.2, 0.9),
+	V(1.3, 0.88, 0.95),
+	V(1.42, 0.55, 1.05),
+	V(1.6, 0.3, 1.2),
 }
-local WIDE = { 0.125, 0.15, 0.17, 0.185, 0.19, 0.185, 0.14 }
-local DEEP = { 0.08, 0.09, 0.1, 0.105, 0.105, 0.1, 0.085 }
--- In a dive: where each piece of it points, in degrees over the level.
+local WIDE = { 0.13, 0.19, 0.215, 0.215, 0.205, 0.19, 0.125 }
+local DEEP = { 0.075, 0.055, 0.042, 0.04, 0.04, 0.045, 0.06 }
+-- Where each piece of it points, in degrees over the level: on the wind of a run, in the flight, in a dive.
+local RUN = { 4, -14, -20, -12, -18, -8 }
+local FLY = { 6, 20, 30, 27, 14, -4 }
 local BACK = { -38, -45, -52, -58, -61, -63 }
 
--- (Farther out than the sketch says: her head is a big ball, and her hair stands around it.)
-local BALL, R = V(1.72, 3.84, 0.96), 0.4
+-- (Well beside her head: it is a big ball, and her hair stands around it.)
+local BALL, R = V(1.98, 3.55, 1.3), 0.4
 local TAIL = {
 	BALL,
-	V(1.86, 3.2, 1.2),
-	V(1.6, 2.5, 1.45),
-	V(1.02, 1.84, 1.62),
-	V(0.3, 1.4, 1.64),
-	V(-0.45, 1.25, 1.52),
-	V(-1.1, 1.36, 1.34),
+	V(2.24, 3.98, 1.4),
+	V(2.4, 4.45, 1.48),
+	V(2.36, 4.95, 1.52),
+	V(2.08, 5.36, 1.52),
 }
-local NODES = 7 -- pieces of the tail
--- Each stripe: how far beside the middle one at the ball and at the end, its pieces { from, to }.
-local STRIPES = {
-	{ 0, 0, { { 0.07, 0.8 }, { 0.845, 1 } } },
-	{ 0.24, 0.17, { { 0.09, 0.5 }, { 0.56, 0.72 } } },
-	{ -0.24, -0.17, { { 0.08, 0.6 }, { 0.655, 0.86 } } },
-}
+local NODES = 5 -- pieces of the tail
+local BROAD = { 0.3, 0.335, 0.315, 0.265, 0.2, 0.12, 0 } -- half its width, along the way
 
 -- How far down on her shoulder the ball is, so many seconds after she landed: a fall, two bounces, up again.
 local function bounce(t: number): number
@@ -78,16 +73,20 @@ return {
 		local few = w.far
 		local orange, white = c.accent, c.second
 		local cream = mix(white, c.glow, 0.34)
-		local deep = Lay.tone(orange)
 
 		-- ─── The sleeves ─────────────────────────────────────────────────────────────
-		local fit, before = {}, 0
-		for i = 1, 6 do
-			local way = SLEEVE[i + 1] - SLEEVE[i]
-			local need = BACK[i] - math.deg(math.atan2(way.Y, way.X))
-			fit[i] = need - before
-			before = need
+		-- How far each piece turns against the one before, so that they point there.
+		local function toward(angles: { number }): { number }
+			local fit, before = {}, 0
+			for i = 1, 6 do
+				local way = SLEEVE[i + 1] - SLEEVE[i]
+				local need = angles[i] - math.deg(math.atan2(way.Y, way.X))
+				fit[i] = need - before
+				before = need
+			end
+			return fit
 		end
+		local running, flying, diving = toward(RUN), toward(FLY), toward(BACK)
 		local chains = {}
 		for side = 1, -1, -2 do
 			local points = {}
@@ -108,7 +107,7 @@ return {
 					local lie = Move.spring(own, "lie", dive, 7, 0.6, dt)
 					-- A wave runs out to the cuff; the two are never at the same place of it.
 					local t = s.time * (1.7 + 2.6 * run + 2.4 * flat + 5 * dive) + (if k > 0 then 0 else 1.9)
-					local much = (2.4 + 1.3 * i) * (1 + 0.5 * run - 0.45 * flat)
+					local much = (1.6 + 1.2 * i) * (1 + 1.1 * run + 0.1 * flat)
 					local wave = sin(t - late) * much
 					-- The stroke: from the hip small, at the cuff large and late.
 					local beat = Move.beat(s.phase - late) * s.beat / 24 * flat * (1 - lie)
@@ -123,12 +122,16 @@ return {
 					)
 					local rudder =
 						Move.spring(own, i + 10, clamp(-s.turn * 0.05, -9, 9) * flat, 9 - i * 0.6, 0.3, dt)
-					local roll = wave + stroke + drop * (if i == 1 then 1 else 0.4) + fit[i] * lie
+					local roll = wave
+						+ stroke
+						+ drop * (if i == 1 then 1 else 0.4)
+						+ running[i] * run
+						+ flying[i] * flat * (1 - lie)
+						+ diving[i] * lie
 					if i == 1 then
 						-- Whoever flies behind her sees them as one sees them standing: broad side to him.
 						local tilt = Move.spring(own, "tilt", flat * (52 - 34 * dive), 8, 0.6, dt)
-						return Move.turn(tilt, 0, 0)
-							* Move.turn(0, -k * 34 * run, k * (roll - 6 * flat * (1 - lie)) + rudder)
+						return Move.turn(tilt, 0, 0) * Move.turn(0, -k * 40 * run, k * roll + rudder)
 					end
 					return Move.turn(wave * 0.45, -k * 5 * run, k * roll + rudder)
 				end,
@@ -152,14 +155,16 @@ return {
 			deep = DEEP,
 			out = V(0.1, 0.25, 1).Unit,
 			square = 2.3,
-			sides = if few then 7 else 12,
-			rings = if few then 11 else 18,
+			sides = if few then 6 else 10,
+			rings = if few then 10 else 20,
 			ends = { 0.6, 0 },
-			-- Soft folds: the cloth swells between them.
+			twist = 24,
+			-- Empty cloth: its two edges run in and out, each in its own way.
 			wave = if few
 				then nil
 				else function(t, degrees)
-					return 1 + 0.05 * sin(t * 34 + 1.6 * sin(math.rad(degrees)))
+					local side = cos(math.rad(degrees))
+					return 1 + 0.085 * sin(t * 27 + 1.9 * side) * abs(side)
 				end,
 			colour = orange,
 			place = true,
@@ -169,9 +174,9 @@ return {
 			local i = min(math.floor(at), #WIDE - 2)
 			return WIDE[i + 1] + (WIDE[i + 2] - WIDE[i + 1]) * (at - i)
 		end
-		-- The white stripe down its broad side, and its two lines.
+		-- The white stripe down its outer edge, and its two lines.
 		local function stripe(p: number, q: number): number
-			return 0.052 + 0.012 * p - abs(q) * wide(p)
+			return 0.05 - abs(q - 0.48) * wide(p)
 		end
 		Cut.split(tube, function(_, _, _, _, _, _, p, q)
 			return stripe(p, q) + (if few then 0.012 else 0)
@@ -179,7 +184,7 @@ return {
 		if not few then
 			-- Its shade: along the lower edge, and where it bends out of the wind.
 			Cut.split(tube, function(_, _, _, _, _, _, p, q)
-				return (-q - 0.52 + 0.14 * sin(p * 17 + 0.6)) * wide(p)
+				return (-q - 0.3 + 0.24 * sin(p * 17 + 0.6)) * wide(p)
 			end, function(_, _, _, _, _, _, colour)
 				return Lay.tone(colour)
 			end)
@@ -226,12 +231,11 @@ return {
 		local place = Court.place(soft[#soft] - last.Unit * 0.02, last, V(0, 0.1, 1))
 		local cuff = Puff.at(
 			Court.cuff(w, {
-				wide = 0.165,
-				deep = 0.125,
-				long = 0.23,
+				wide = 0.15,
+				deep = 0.075,
+				long = 0.22,
 				colour = white,
 				rib = mix(Lay.tone(white), w.ink, 0.3),
-				inside = deep,
 			}),
 			place
 		)
@@ -275,7 +279,7 @@ return {
 		for n = 0, NODES do
 			points[n + 2], from[n + 2] = line[n + 1], 0
 		end
-		points[NODES + 3] = line[NODES + 1] + V(-0.3, 0, 0)
+		points[NODES + 3] = line[NODES + 1] + V(0, 0.3, 0)
 		local comet = w:Chain({
 			name = "comet",
 			kind = "own",
@@ -302,15 +306,15 @@ return {
 							+ V(
 								0.05 * sin(t * 1.3 - u * 4) * (0.4 + u),
 								0.075 * sin(t * 1.7 - u * 3.4),
-								0.05 * cos(t * 1.1 - u * 5) * u + run * (0.12 + 0.5 * u)
+								0.05 * cos(t * 1.1 - u * 5) * u + run * (0.1 + 0.9 * u)
 							)
-						-- Flying: the way it has just flown, a circle behind her right shoulder, drawn out backwards.
-						local angle = t * 2.5 - u * (3.4 - 1.2 * dive)
-						local round = 0.3 + 0.16 * u - 0.12 * dive
+						-- Flying: the way it has just flown, a small circle beside her right shoulder, drawn out backwards.
+						local angle = t * 2.5 - u * (3 - 1.4 * dive)
+						local round = 0.2 + 0.24 * u - (0.08 + 0.1 * u) * dive
 						local air = V(
-							1.3 + 0.35 * dive + round * cos(angle) + 0.3 * u,
-							3.1 + 0.25 * dive - (2.7 + 1.7 * dive) * u,
-							1.72 + 0.1 * dive + round * sin(angle) - 0.1 * u
+							1.95 + 0.2 * dive + round * cos(angle) + 0.45 * u,
+							3.0 + 0.25 * dive - (2.0 + 0.9 * dive) * u,
+							1.45 + 0.1 * dive + round * sin(angle) - 0.25 * u
 						)
 						local goal = rest:Lerp(air, flat)
 						local quick = 13 - 7 * u
@@ -417,11 +421,12 @@ return {
 			},
 		})
 
-		-- ── Three stripes behind it, drawn with a brush: broad, thin, a gap, one more dash ──
-		local middle = Leaf.edge(line, 4)
-		local near = Near.line(line, 28)
+		-- ── Its tail: one broad stroke that runs out in a point ──
+		local near = Near.line(line, 20)
 		local first = comet.bones[2]
-		local bright = w.Colour.rich(mix(orange, c.glow, 0.55), 0.8)
+		-- (Yellow and white, not the orange of the sleeves: small, one could not tell them apart.)
+		local bright = w.Colour.rich(mix(orange, c.glow, 0.68), 0.8)
+		local heart = mix(bright, 0xFFFFFF, 0.72)
 		local function follow(x: number, y: number, z: number, out: { number }): number
 			local _, u = near(x, y, z)
 			local at = clamp(u * NODES, 0, NODES)
@@ -429,45 +434,44 @@ return {
 			out[1], out[2], out[3], out[4] = first + n, 1 - (at - n), first + n + 1, at - n
 			return 2
 		end
-		for _, one in STRIPES do
-			local stop = one[3][2][2]
-			for part, piece in one[3] do
-				if few and part == 2 then
-					continue
-				end
-				local a, b = piece[1], if few then stop else piece[2]
-				local band = Leaf.make({
-					at = function(u, v)
-						local t = a + (b - a) * u
-						local way = (middle(min(t + 0.02, 1)) - middle(max(t - 0.02, 0))).Unit
-						local side = way:Cross(FACE).Unit
-						local far = one[1] + (one[2] - one[1]) * t
-						-- Broad at the ball, thin at the end of the whole stripe; each piece begins with a point.
-						local half = 0.088 * (1 - t / stop) ^ 0.75 + 0.006
-						half *= if part == 1 then min(1, 0.55 + u * 5) else min(1, u * 4 + 0.1)
-						half *= if part == 1 then min(1, (1 - u) * 6 + 0.12) else 1
-						return middle(t) + side * (far + (v - 0.5) * 2 * half)
-					end,
-					cells = { if few then 10 elseif part == 1 then 20 else 6, 1 },
-					thick = 0.022,
-					crisp = 80,
-					colour = orange,
-				})
-				-- It burns out: from tangerine to the light yellow, in one clean step.
-				Cut.split(band, function(x, y, z)
-					local far, t = near(x, y, z)
-					return (t - stop * 0.45) * 4 - abs(far - abs(one[1] + (one[2] - one[1]) * t)) * 1.5
-				end, bright)
-				w:Put(band, {
-					name = "stripe",
-					bind = follow,
-					home = "waist",
-					far = true,
-					line = if few then false else 0.028,
-					thin = false,
-					tones = false,
-				})
-			end
+		local function half(p: number): number
+			local at = clamp(p, 0, 1) * (#BROAD - 1)
+			local i = min(math.floor(at), #BROAD - 2)
+			return BROAD[i + 1] + (BROAD[i + 2] - BROAD[i + 1]) * (at - i)
 		end
+		local flat = {}
+		for i, one in BROAD do
+			flat[i] = one * 0.62
+		end
+		local tail = Sweep.make({
+			path = TAIL,
+			wide = BROAD,
+			deep = flat,
+			out = FACE,
+			sides = if few then 6 else 12,
+			rings = if few then 6 else 12,
+			ends = { 0, 0 },
+			colour = bright,
+			place = true,
+		})
+		-- Its heart: nearly white, a point too, and two short strokes beside it.
+		Cut.split(tail, function(_, _, _, _, _, _, p, q)
+			return (0.52 * (1 - p / 0.8) - abs(q)) * half(p)
+		end, heart)
+		if not few then
+			Cut.split(tail, function(_, _, _, _, _, _, p, q)
+				local side = if q > 0 then 0.34 else 0.46
+				return min(0.02 * (1 - abs(p - side - 0.2) / 0.2), 0.02) - abs(abs(q) - 0.66) * half(p)
+			end, heart)
+		end
+		w:Put(tail, {
+			name = "tail",
+			bind = follow,
+			home = "waist",
+			far = true,
+			line = if few then 0.02 else 0.034,
+			thin = false,
+			tones = false,
+		})
 	end,
 }

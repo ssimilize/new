@@ -6,8 +6,8 @@
 		Court.ROWS                       the jacket's outer wall { y, half wide, front, back } from above to below
 		Court.hang(w) -> bind            how it hangs: before her as Skirt.hang, behind it goes with the seat of the shorts
 		Court.ride(w, at, bone) -> bind  what dangles from it at `at`: bone(x, y, z) -> the bone that takes the share of her hips
-		Court.cuff(w, { wide, deep, long, colour, rib, ribs, inside, small }) -> Shape      a knitted cuff with an open round mouth. It begins at y 0, looks along
-		                                 +Y, its broad side is X; put it in its place with Puff.at: that takes the ribs along
+		Court.cuff(w, { wide, deep, long, colour, rib, ribs }) -> Shape      a knitted cuff, flat and closed: no hand is in it. It begins at y 0,
+		                                 looks along +Y, its broad side is X; put it in its place with Puff.at: that takes the ribs along
 		Court.place(at, way, face) -> CFrame     looks along `way`, its Z to `face`
 		Court.star(r) -> fn(x, y)        the star as a rule, above 0 inside, studs
 ]]
@@ -68,44 +68,32 @@ end
 function Court.cuff(w: any, o: any): any
 	local a, b, long = o.wide, o.deep, o.long
 	local far = w.far
-	local dark = w.Colour.mix(o.inside, w.ink, 0.55)
 	local rows, colours
 	if far then
-		rows = {
-			{ -0.03, a * 0.8, b * 0.8 },
-			{ 0.03, a, b },
-			{ long, a, b },
-			{ long - 0.09, a * 0.6, b * 0.6 },
-		}
-		colours = { o.colour, o.colour, dark }
-	elseif o.small then
-		rows = {
-			{ 0, a * 0.86, b * 0.86 },
-			{ 0.02, a * 1.02, b * 1.02 },
-			{ long, a, b },
-			{ long, a * 0.7, b * 0.66 },
-			{ long - 0.06, a * 0.6, b * 0.56 },
-		}
-		colours = { w.ink, o.colour, o.colour, dark }
+		rows = { { -0.03, a * 0.8, b * 0.8 }, { 0.03, a, b }, { long, a, b * 0.8 } }
+		colours = { o.colour }
 	else
 		rows = {
 			{ -0.04, a * 0.78, b * 0.78 },
 			{ 0, a * 0.94, b * 0.94 },
 			{ 0.04, a * 1.02, b * 1.02 },
-			{ long - 0.045, a * 1.03, b * 1.03 },
-			{ long, a * 0.95, b * 0.93 },
-			{ long, a * 0.74, b * 0.7 },
-			{ long - 0.11, a * 0.62, b * 0.58 },
+			{ long - 0.045, a * 1.03, b * 0.95 },
+			{ long, a * 0.96, b * 0.7 },
+			{ long + 0.008, a * 0.88, b * 0.4 },
 		}
-		colours = { w.ink, o.colour, o.colour, o.colour, o.colour, dark }
+		colours = { w.ink, o.colour, o.colour, o.colour, o.colour, w.Colour.mix(o.colour, w.ink, 0.16) }
 	end
 	local shape = w.Loft.make(rows, {
-		sides = if far then 7 elseif o.small then 10 else 13,
+		sides = if far then 7 else 13,
 		bottom = false,
 		crisp = 70,
 		colour = colours,
 	})
 	if not far then
+		-- The two edges that lie on each other.
+		w.Cut.split(shape, function(x, y, z)
+			return if y < long - 0.004 then -0.1 else math.min(0.011 - math.abs(z), a * 0.8 - math.abs(x))
+		end, w.ink)
 		local many = o.ribs or 16
 		w.Cut.split(shape, function(x, y, z)
 			if y < 0.03 or y > long - 0.03 or (x / a) ^ 2 + (z / b) ^ 2 < 0.75 then
