@@ -93,7 +93,7 @@ return function(t)
 			expect(next(w.h.kernel.State:GlobalRoot("Chords").guests)).toBeNil()
 			w.at[w.p] = nil
 			w.p = p
-			w.Go(p, w.row.x + 40, w.row.z, 0)
+			w.Go(p, w.row.x + 8, w.row.z + 8, 0)
 			w.Live(2)
 			local walk = w.h.kernel.State:GlobalRoot("Chords").guests["u" .. p.UserId]
 			expect(walk.did).toBe(1)

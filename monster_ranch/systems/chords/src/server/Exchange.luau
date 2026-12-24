@@ -129,7 +129,15 @@ function Exchange:_swap(id: string, run: any, player: any, stand: any, now: numb
 		return
 	end
 	local save = self:_save(player)
-	save.guest = { id = friend, line = row.line, stuff = row.stuff, land = row.land, back = false, did = {} }
+	save.guest = {
+		id = friend,
+		line = row.line,
+		stuff = row.stuff,
+		land = row.land,
+		y = math.round(env.Land:Height(row.x, row.z)),
+		back = false,
+		did = {},
+	}
 	env.ctx:Dirty(player, "guest")
 	env.ctx:RequestSave(player)
 	-- Hers sits down where the guest has sat, and they are five again.
@@ -307,7 +315,7 @@ function Exchange:_walk(player: any, guest: any, now: number)
 	-- What it sees by coming along: the water, the view, a giant.
 	if here.y and here.y < -1.5 then
 		self:Did(player, "swim")
-	elseif env.Land:Height(here.x, here.z) > Rules.HIGH then
+	elseif env.Land:Height(here.x, here.z) > (guest.y or 0) + Rules.HIGH then
 		self:Did(player, "view")
 	end
 	local lead = env.Mount:Lead(player)

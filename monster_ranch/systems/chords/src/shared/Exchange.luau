@@ -8,7 +8,7 @@
 		Exchange.deed(topic, payload) -> name | nil      what somebody who comes along has done there
 		Exchange.seat(row, n) -> x, z, r           the five round the fire, 1 = the guest
 
-	Save      guest = false | { id = whom you lent, line, stuff, land, back = is yours home again, did = { [deed] = true } }
+	Save      guest = false | { id = whom you lent, line, stuff, land, y = how high its fire was, back = is yours home again, did = { [deed] = true } }
 	Global    camps[id] = { land, x, z, r, size, line, stuff, keys = { 5 }, by = { [userId as text] = one of his is there },
 	                          lent = somebody has given his, and the guest is gone }
 	          guests["u" .. userId] = { key, did = 0..3, at }
@@ -24,7 +24,7 @@ local Exchange = {
 	LOST = 220, -- studs: farther behind it takes the short way
 	SEES = 90, -- so near it has to be to have seen what you do
 	UNPACKS = 3.4,
-	HIGH = 42, -- studs over the sea: a view it has never had
+	HIGH = 30, -- studs over its own fire: a view it has never had
 	-- topic -> what it is called; a task counts as its kind
 	TOPICS = {
 		["Ring.Over"] = "ring",
