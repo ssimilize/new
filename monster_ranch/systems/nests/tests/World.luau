@@ -5,6 +5,8 @@
 		local w = World.new(t, { p-options })       w.h (TestKernel)   w:Join() -> player
 		w.at[player] = { x, z, r }   w.size[player] = 0..3   w.busy[player] = why   w.pool[player]   w.step[player]
 		w.friends[player] = { m1 = row }   w.bag[player] = { ink = 40 }   w.out[player] = { { size, x, z } }
+		w.sky[land] = coat      w:Learn(player, id, kind)      something new has happened to a friend
+		w.sewn = { { player, land, piece } }
 		w.joined = { { player, new } }   w.remembered = { { player, kind, id } }
 ]]
 
@@ -25,6 +27,7 @@ World.memories = memories
 function World.new(t, options)
 	options = options or {}
 	local w = setmetatable({
+		t = t,
 		at = {},
 		size = {},
 		busy = {},
@@ -35,7 +38,12 @@ function World.new(t, options)
 		out = {},
 		joined = {},
 		remembered = {},
+		sky = {},
+		sewn = {},
 		full = false, -- friends says no
+		ways = {}, -- [id] = what wild calls every five seconds
+		rested = {},
+		played = 0,
 		SITE = SITE,
 		NEST = { x = SITE.x - 36, z = SITE.z - 36 },
 	}, World)
@@ -70,8 +78,21 @@ function World.new(t, options)
 				table.insert(w.remembered, { player = player, kind = kind, id = id })
 				return 1
 			end,
+			Lead = function()
+				return "m1"
+			end,
 			Out = function(_, player)
 				return w.out[player] or {}
+			end,
+			List = function(_, player)
+				local list = {}
+				for id in w.friends[player] or {} do
+					table.insert(list, id)
+				end
+				return list
+			end,
+			Wish = function(_, _, lines)
+				return { line = lines[2], stuff = "ink" } -- she has the first family
 			end,
 		},
 		Home = {
@@ -82,9 +103,37 @@ function World.new(t, options)
 				return w.step[player] or 1
 			end,
 		},
+		Wild = {
+			RegisterWay = function(_, id, fn)
+				w.ways[id] = fn
+			end,
+			Ready = function(_, player)
+				return not w.rested[player]
+			end,
+			Rest = function(_, player)
+				w.rested[player] = true
+			end,
+			Played = function()
+				return w.played
+			end,
+		},
+		Ring = {},
+		Tasks = {},
+		Story = {
+			Sew = function(_, player, land, piece)
+				table.insert(w.sewn, { player = player, land = land, piece = piece })
+				return 10
+			end,
+		},
 		Land = {
+			Weather = function(_, land)
+				return w.sky[land] or "clear"
+			end,
 			Spots = function(_, land, kind)
-				return if land == "jelly" and kind == "bath"
+				if w.spots then
+					return w.spots(land, kind)
+				end
+				return if land == "jelly" and kind == "print"
 					then { { x = 100, z = 1300 }, { x = -100, z = 1300 }, { x = 0, z = 1500 } }
 					else {}
 			end,
@@ -135,6 +184,21 @@ function World.new(t, options)
 	return w
 end
 
+-- Her screen: only the client of nests, so that it has to live without its neighbours.
+function World:Screen(player)
+	local c = self.t.ClientHarness.new(self.h, player, { clients = { "nests" } })
+	self:Stand(c, player)
+	return c
+end
+
+-- The body on the screen stands where the server says she is.
+function World:Stand(c, player)
+	local at = self.at[player]
+	c.character:PivotTo(c.globals.CFrame.new(at.x, 3, at.z) * c.globals.CFrame.Angles(0, -(at.r or 0), 0))
+	-- ... and she is looked at from behind: what is far from the camera is not drawn
+	c.world.workspace.CurrentCamera.CFrame = c.globals.CFrame.new(at.x, 8, at.z + 16)
+end
+
 -- Somebody at her own nest, with two friends who share three memories and one who does not.
 function World:Join(userId)
 	local p = self.h:Join(userId)
@@ -156,6 +220,25 @@ function World:Join(userId)
 	}
 	self:Home(p)
 	return p
+end
+
+function World:Learn(player, id, kind)
+	self.friends[player][id].memories[kind] = true
+end
+
+-- As if the egg had thought of this just now.
+function World:Wish(player, id, kind, land, at)
+	self:Egg(player, id).wish = { kind = kind, land = land, at = at or false }
+end
+
+-- A spec has changed the save by hand: her screen hears of it as of everything else.
+function World:Told(player)
+	self.h.kernel.State:Dirty(player, { "profile", "Nests" })
+	self.h.kernel.State:FlushAll()
+end
+
+function World:Tell(player, topic, detail)
+	self.h.kernel.Bus:Publish(topic, player, detail)
 end
 
 function World:Home(player)

@@ -6,6 +6,7 @@
 	"milestone": "M2",
 	"moscow": "should",
 	"depends_on": [
+		"big",
 		"friends",
 		"home",
 		"land",
@@ -14,16 +15,21 @@
 	],
 	"api": [
 		"Nests:Give(player, egg) -> string?",
-		"Nests:Carried(player) -> string?"
+		"Nests:Carried(player) -> string?",
+		"Nests:Eggs(player)",
+		"Nests:Stray(player, line?) -> boolean",
+		"client Nests:Open(id)",
+		"client Nests:Back() -> egg?"
 	],
 	"events": [
 		"Topics Laid, Hatched",
-		"Actions Lay, Carry, Bed, Open"
+		"Actions Lay, Carry, Bed, Open, Adopt",
+		"Events Liked, Sat, Born"
 	],
 	"extension_points": [
 		"content/Stuffs.luau: a new stuff is a new page of the book"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 0.5,
 		"instances": 60,
