@@ -48,6 +48,7 @@ local duck: any = nil -- { id, body, at, own = the swaps that hide the land's }
 local lies: { [string]: any } = {} -- [cord] = swaps
 local dark = false
 local inland = false -- was I here in the last frame
+local away = 0 -- seconds since the last look from far away
 local wave: any = nil
 local seek: any = nil
 local lining: any = nil
@@ -532,7 +533,18 @@ end
 
 local function step(dt: number)
 	local Mount = ctx:Get("Mount")
-	local at, size, now = Mount:Place().Position, Mount:Size(), ctx:Now()
+	local at = Mount:Place().Position
+	local here = math.max(math.abs(at.X - Config.LAND.x), math.abs(at.Z - Config.LAND.z)) < NEAR
+	if not here and not inland and not ride and not mine and not duck then
+		-- Far away, and nothing of this land with her: four looks a second are enough.
+		away += dt
+		if away < 0.25 then
+			return
+		end
+		dt = away
+	end
+	away = 0
+	local size, now = Mount:Size(), ctx:Now()
 	local wash, has = ctx.Store:Get("global.Plush.wash"), ctx.Store:Get("session.Plush.cord")
 	if ride then
 		-- It ends with the word of the server, as soon as it is flown to its end.
@@ -551,7 +563,6 @@ local function step(dt: number)
 			drop()
 		end
 	end
-	local here = math.max(math.abs(at.X - Config.LAND.x), math.abs(at.Z - Config.LAND.z)) < NEAR
 	follow(dt, at, size)
 	local round = ctx.Store:Get("global.Plush.seek") or nil
 	seek:Step(dt, now, round, if here then { at = at, size = size, moving = moving() } else nil)
@@ -595,7 +606,7 @@ end
 function Plush.Init(context)
 	ctx = context
 	mine, offer, ride, duck, walking, dark, wait = nil, nil, nil, nil, nil, false, 0
-	inland = false
+	inland, away = false, 0
 	table.clear(drawn)
 	table.clear(places)
 	wave, last = Wave.new(ctx), 0
