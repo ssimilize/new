@@ -48,7 +48,7 @@ Shapes.BARE = { face = true, cloud = true } -- parts whose picture no look touch
 -- The light a pet has of its own, by her look. The workshop, where she was painted, gives her that: cloth and hair let light
 -- through, jelly is bright inside, an old film is its own lamp. Here she has one plain picture in the shade of the day, so it
 -- goes into her colours. Ink stays black, and the pets of the plastic world look right as they are.
-local LIFT = { plush = 1.25, fluff = 1.3, jelly = 1.4, film = 1.3, painted = 1.2, foil = 1.12 }
+local LIFT = { plush = 1.25, fluff = 1.3, jelly = 1.4, film = 1.3, clay = 1.25, painted = 1.2, foil = 1.12 }
 
 local function store(): any
 	local content = ReplicatedStorage:FindFirstChild("Content")
