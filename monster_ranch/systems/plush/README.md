@@ -24,5 +24,5 @@ A new cord is a row. What it does at its end is a function of the name `does` in
 - The toe needs no button. Whoever rides about under it tickles.
 
 ## Not there yet
-Client (cord in the mouth, the leash, the kick, the drum), the lining under the zip, giggle as surf (`Land:Lift`), three friends on each other's backs, the
+The leash (asked of `mount`; until then the cord slips from whoever runs too far), the zip that really opens, the lining under the zip, giggle as surf (`Land:Lift`), three friends on each other's backs, the
 mobile as a crane, the bear's arms, underbed, hide and seek once a week, ways 6, 11, 12. Nothing has been seen in the game.
