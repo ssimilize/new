@@ -115,6 +115,86 @@ local kit: { [string]: (any) -> any } = {
 	["jelly/old_cup_lies"] = function(make)
 		return cup(make, true)
 	end,
+	-- A crumb of sugar, 3.8 across: a boulder for a kitten. Its origin is its middle, it rolls.
+	["jelly/sugar"] = function(make)
+		local Shape = make.Shape
+		local crumb =
+			Shape.box(Vector3.new(3.3, 3.1, 3.2), { round = 0.55, steps = 1, cells = 2, colour = 0xFFF4FA })
+		local solid = Shape.new()
+		for i, at in { { 1.1, 1.2, 0.9 }, { -1.1, -0.9, 1.1 }, { 0.9, -1.1, -1.1 }, { -1, 1.1, -1 } } do
+			local bit = Shape.box(Vector3.new(1.5, 1.4, 1.5), {
+				round = 0.25,
+				steps = 1,
+				colour = if i % 2 == 0 then 0xFFD3EA else 0xFFFFFF,
+			})
+			solid:Add(bit:Turn(i * 23, i * 41, 12), at[1], at[2], at[3])
+		end
+		return Goo.glaze(make, crumb, solid, { unit = 4, glow = Goo.PINK, gloss = 1 })
+	end,
+	-- An ant of jelly, 1.7 long, the head to +z: three drops one behind the other, and it is very busy.
+	["jelly/ant"] = function(make)
+		local Shape = make.Shape
+		local body = Shape.ball(Vector3.new(0.85, 0.8, 0.95), 2):Paint(Goo.PINK):Move(0, 0.62, -0.62)
+		body:Add(Shape.ball(Vector3.new(0.55, 0.5, 0.55), 2):Paint(Goo.PINK), 0, 0.56, 0)
+		local head = Shape.ball(Vector3.new(0.78, 0.74, 0.7), 2):Paint(Goo.PINK):Move(0, 0.72, 0.55)
+		body:Add(head)
+		local solid = Shape.new()
+		Goo.look(
+			body,
+			solid,
+			Shape,
+			{ y = 0.78, apart = 0.2, size = 0.17, wide = 0.16, low = 0.14, mood = "smile" }
+		)
+		for _, side in { -1, 1 } do
+			for _, z in { -0.28, 0, 0.26 } do
+				solid:Add(
+					Shape.tube(
+						{ { side * 0.18, 0.5, z }, { side * 0.5, 0.42, z * 1.3 }, { side * 0.6, 0, z * 1.6 } },
+						0.05,
+						{
+							sides = 4,
+							smooth = 0,
+							colour = 0x8E3A86,
+						}
+					)
+				)
+			end
+			solid:Add(Shape.tube({ { side * 0.14, 1, 0.6 }, { side * 0.26, 1.35, 0.8 } }, 0.045, {
+				sides = 4,
+				smooth = 0,
+				colour = 0x8E3A86,
+			}))
+			solid:Add(Shape.ball(0.16, 1):Paint(Goo.GOLD), side * 0.26, 1.38, 0.82)
+		end
+		return Goo.glaze(make, body, solid, { unit = 2, glow = Goo.PINK, gloss = 1 })
+	end,
+	-- Their hill, 3.4 high: a pudding with a door to -x, and room for a castle on top.
+	["jelly/anthill"] = function(make)
+		local Shape = make.Shape
+		local hill = Shape.lathe(
+			{ { 0, 0 }, { 4.6, 0 }, { 4.4, 0.8 }, { 3.6, 2.2 }, { 3.1, 3.2 }, { 2.4, 3.4 }, { 0, 3.3 } },
+			{
+				sides = 18,
+				smooth = 1,
+				colour = Goo.TEAL,
+				wave = function(a)
+					return 1 + 0.04 * math.sin(a * 6)
+				end,
+			}
+		)
+		local solid = Shape.new()
+		solid:Add(Shape.ball(Vector3.new(0.9, 2, 1.7), 2):Paint(0x7A2F78), -4.05, 0.7, 0)
+		for i = 1, 7 do
+			local a = i / 7 * 2 * math.pi
+			solid:Add(
+				Shape.ball(Vector3.new(0.9, 0.7, 0.9), 1):Paint(if i % 2 == 0 then Goo.CREAM else Goo.PINK),
+				math.cos(a) * 2.75,
+				3.35,
+				math.sin(a) * 2.75
+			)
+		end
+		return Goo.glaze(make, hill, solid, { unit = 6, glow = Goo.TEAL, gloss = 1 })
+	end,
 	-- One stone of the first road, 9 across: sugar, and somebody pressed a heart into each.
 	["jelly/old_stone"] = function(make)
 		local Shape = make.Shape

@@ -11,6 +11,7 @@ return function(T)
 				rate = 0.5,
 			},
 			Toe = { args = T.none, rate = 1 }, -- I have made the toe of the day laugh -> { stars, toes }
+			Sugar = { args = T.none, rate = 1 }, -- the ants of the beach have their castle (shared/Sugar) -> { stars }
 			Swallow = { args = T.none, rate = 1 }, -- I have fallen into her mouth: down Under the Bell (shared/Bell)
 			Bubble = { args = T.none, rate = 1 }, -- I am in the first bubble: what lies in it today, and out -> { stars }
 			Out = { args = T.none, rate = 1 }, -- out at the door

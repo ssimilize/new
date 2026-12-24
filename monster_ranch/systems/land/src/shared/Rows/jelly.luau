@@ -158,6 +158,7 @@ at gummy 182,312 horse x0.2 turn-150 breathe0.04
 at decor_cherry 170,318 kitten x1.1
 
 at wall 80,300 horse x1.3 turn0 breathe0.05
+free 140,362 27
 at toy_ball 93,304 kitten x1.5
 
 at cherry -80,299 horse x0.8
