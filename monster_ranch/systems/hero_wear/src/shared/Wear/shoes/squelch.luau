@@ -58,18 +58,18 @@ return {
 		Cut.split(foot, function(_, y)
 			return y - 0.628
 		end, cuff)
-		w:Put(foot, worn("sock", { line = 0.028, tones = { tint = Lay.tone } }))
+		w:Put(Foot.apart(foot, 0.028), worn("sock", { line = 0.028, tones = { tint = Lay.tone } }))
 		w:Cover(Field.pair(Field.grow(sock, 0.03)))
 
 		-- ── The boot ──
-		local boot = Field.column({
+		local boot = Field.column({ -- (its shell is 0.03 larger: together they stay on their side)
 			{ 0.1, 0.285, 0.58, 0.3, X, 0, 2.4 },
-			{ 0.2, 0.325, 0.65, 0.335, X, 0, 2.4 },
-			{ 0.36, 0.32, 0.62, 0.335, X, 0, 2.3 },
+			{ 0.2, 0.3, 0.65, 0.335, X + 0.012, 0, 2.4 },
+			{ 0.36, 0.297, 0.62, 0.335, X + 0.012, 0, 2.3 },
 			{ 0.5, 0.3, 0.44, 0.325, X, 0, 2.1 },
 			{ 0.62, 0.29, 0.335, 0.32, X },
 			{ 0.8, 0.31, 0.34, 0.335, X },
-			{ 0.95, 0.35, 0.375, 0.365, X },
+			{ 0.95, 0.31, 0.375, 0.365, X + 0.012 },
 		}, 0.03)
 		local _, deep, light = Jelly.colours(w, c.main)
 		Jelly.skin(
@@ -98,10 +98,10 @@ return {
 		for i = 1, many do
 			local a = 2 * math.pi * i / many
 			local s, k = math.sin(a), -math.cos(a)
-			rim[i] = V(X + s * 0.35, 0.95 + 0.03 * k, k * (if k < 0 then 0.375 else 0.365))
+			rim[i] = V(X + 0.02 + s * 0.32, 0.95 + 0.03 * k, k * (if k < 0 then 0.375 else 0.365))
 		end
 		w:Put(
-			Jelly.bead(w, rim, true, 0.045, if far then 3 else 5, light),
+			Foot.apart(Jelly.bead(w, rim, true, 0.045, if far then 3 else 5, light), 0.028),
 			worn("rim", { finish = "satin", line = 0.028, tones = { depth = 0.7 }, thin = false })
 		)
 		-- Wet lights: down the shin at both sides, a comma on the toe.
@@ -129,12 +129,12 @@ return {
 			slice.x[i] *= 0.68
 		end
 		slice._hull = nil
+		local under = CFrame.new(X, 0.075, -0.15) * CFrame.Angles(math.rad(-90), 0, 0)
+		Foot.apart(slice, 0.03, under)
 		w:Put(
 			slice,
 			worn("sole", {
-				at = w.Figure.bind("righthip"):Inverse()
-					* CFrame.new(X, 0.075, -0.15)
-					* CFrame.Angles(math.rad(-90), 0, 0),
+				at = w.Figure.bind("righthip"):Inverse() * under,
 				base = base,
 				line = 0.03,
 				tones = false,

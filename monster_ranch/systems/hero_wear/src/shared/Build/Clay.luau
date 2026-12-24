@@ -206,16 +206,16 @@ function Clay.roll(w: Any, places: { Vector3 }, r: any, o: Any?): Any
 				else colour
 			for k = 1, sides do
 				local l = k % sides + 1
-				shape:Quad(one[k], one[l], two[l], two[k], tone, -0.5, owner)
+				shape:Quad(one[k], two[k], two[l], one[l], tone, -0.5, owner)
 			end
 			if i == 1 and one.cap then
 				for k = 1, sides do
-					shape:Triangle(one.cap, one[k % sides + 1], one[k], tone, 0.6, owner)
+					shape:Triangle(one.cap, one[k], one[k % sides + 1], tone, 0.6, owner)
 				end
 			end
 			if i == n - 1 and two.cap then
 				for k = 1, sides do
-					shape:Triangle(two.cap, two[k], two[k % sides + 1], tone, 0.6, owner)
+					shape:Triangle(two.cap, two[k % sides + 1], two[k], tone, 0.6, owner)
 				end
 			end
 		end

@@ -120,18 +120,24 @@ return {
 			end, c.hair)
 		end
 		w:Put(
-			shoe,
+			Foot.apart(shoe, 0.034),
 			{ name = "shoe", on = "leg", at = at, bind = follow, line = 0.034, tones = tones, far = true }
 		)
 		w:Cover(Field.pair(Field.grow(form, 0.03)))
 
 		-- ── The snout ──
 		local snout = w.Loft.make({
-			{ 0.05, 0.1, 0.078, 0.078 },
-			{ 0, 0.142, 0.108, 0.108 },
-			{ -0.07, 0.15, 0.114, 0.114 },
 			{ -0.1, 0.125, 0.092, 0.092 },
-		}, { sides = if far then 6 else 12, crisp = 180, colour = mix(pink, c.hair, 0.4), top = false })
+			{ -0.07, 0.15, 0.114, 0.114 },
+			{ 0, 0.142, 0.108, 0.108 },
+			{ 0.05, 0.1, 0.078, 0.078 },
+		}, {
+			sides = if far then 6 else 12,
+			crisp = 180,
+			colour = mix(pink, c.hair, 0.4),
+			bottom = true,
+			top = false,
+		})
 		if not far then
 			Cut.split(snout, function(x, y, z)
 				return if y > -0.085 then -0.05 else 0.03 - sqrt((abs(x) - 0.052) ^ 2 + (z * 0.62) ^ 2)

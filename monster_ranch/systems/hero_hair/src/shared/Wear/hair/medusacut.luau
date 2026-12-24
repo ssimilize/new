@@ -88,6 +88,27 @@ return {
 				local turn, high = math.deg(math.atan2(a, -k)), math.deg(math.atan2(b, sqrt(a * a + k * k)))
 				return (2.6 + 1.2 * sin(rad(turn * 7)) - abs(high - 50)) * 0.017
 			end, mix(c.hair, 0xFFFFFF, 0.4))
+			-- What one looks for in a jellyfish: four rings around its crown, open towards the middle. They shine through the bell.
+			local inside, pale = Tone.mix(w, OWN, c.hair, c.tip, 0.86), mix(c.tip, 0xFFFFFF, 0.55)
+			local function rings(grow: number): any
+				return function(x: number, y: number, z: number): number
+					local way = V(x - HEAD.X, y - HEAD.Y, z - HEAD.Z).Unit
+					local best = -0.1
+					for turn = 45, 315, 90 do
+						local m =
+							V(sin(rad(turn)) * cos(rad(46)), sin(rad(46)), -cos(rad(turn)) * cos(rad(46)))
+						local d = math.acos(math.clamp(way:Dot(m), -1, 1))
+						-- (Open above: the gap looks at the crown.)
+						local up = (way - m * way:Dot(m)):Dot((V(0, 1, 0) - m * m.Y).Unit)
+						local side = sqrt(max(0, d * d - up * up))
+						local gap = if up > 0 then side - 0.075 else 1
+						best = max(best, min(0.07 + grow - abs(d - 0.2), gap + grow))
+					end
+					return best
+				end
+			end
+			Cut.split(cap, rings(0.035), inside)
+			Cut.split(cap, rings(0), pale)
 		end
 		w:Put(cap, { name = "cap", bind = "neck", finish = "satin", tones = false, line = 0.026, far = true })
 
@@ -95,9 +116,9 @@ return {
 		local bell = Jelly.bell(w, {
 			place = CFrame.new(HEAD),
 			rows = {
-				{ 1.4, 0.05, 0.05, 0.05, 0.06 },
-				{ 1.34, 0.6, 0.52, 0.58, 0.06 },
-				{ 1.02, 1.1, 0.96, 1.08, 0.07 },
+				{ 1.25, 0.05, 0.05, 0.05, 0.06 },
+				{ 1.21, 0.62, 0.54, 0.6, 0.06 },
+				{ 0.96, 1.12, 0.98, 1.1, 0.07 },
 				{ 0.55, 1.36, 1.17, 1.34, 0.09 },
 				{ 0.1, 1.46, 1.24, 1.44, 0.1 },
 				{ -0.3, 1.4, 1.2, 1.4, 0.1 },
@@ -148,13 +169,19 @@ return {
 			for k = 0, 5 do
 				local t = k / 5
 				local wave = 0.12 * sin(t * 6.5 + i * 1.7) * t
+				-- They grow out of the cap, high in the bell, thin as a thread there.
+				local root = max(0, 1 - t * 5)
 				path[k + 1] = HEAD
-					+ under(turn + wave * 40, -0.1 + (low + 0.1) * t, 1.08 + 0.1 * t + wave * 0.6)
+					+ under(
+						turn + wave * 40,
+						-0.1 + 0.42 * root + (low + 0.1) * t,
+						1.08 + 0.1 * t + wave * 0.6 - 0.17 * root
+					)
 			end
 			Curl.put(hair, {
 				name = "arm",
 				path = path,
-				wide = { r, r * 0.9, r * 0.72, r * 0.62, r * 0.85, r * 1.55, r * 1.3, 0.01 },
+				wide = { r * 0.3, r * 0.85, r * 0.75, r * 0.62, r * 0.85, r * 1.55, r * 1.3, 0.01 },
 				rings = if far then 5 else 12,
 				sides = if far then 3 else 6,
 				strands = false,
@@ -180,11 +207,12 @@ return {
 			local spine = {}
 			for k = 0, 6 do
 				local t = k / 6
+				local root = max(0, 1 - t * 6)
 				spine[k + 1] = HEAD
 					+ under(
 						turn + 9 * side * sin(t * 5),
-						-0.05 + (low + 0.05) * t,
-						1.12 + 0.16 * sin(t * 3.2)
+						-0.05 + 0.36 * root + (low + 0.05) * t,
+						1.12 + 0.16 * sin(t * 3.2) - 0.2 * root
 					)
 			end
 			local chain: any = "neck"
@@ -214,7 +242,7 @@ return {
 				local first = #shape.x
 				for i = 0, ROWS do
 					local t = i / ROWS
-					local wide = 0.23 * (0.55 + 0.45 * sin(min(t * 2.2, 1.57))) * (1 - max(0, t - 0.8) * 4.2)
+					local wide = 0.23 * (0.12 + 0.88 * sin(min(t * 4, 1.57))) * (1 - max(0, t - 0.8) * 4.2)
 					for _, q in ACROSS do
 						local ruffle = 0.085
 							* sin(i * 2.1 + (if q > 0 then 0 else 1.6))
@@ -237,7 +265,7 @@ return {
 							elseif k == 2 then c.tip
 							elseif i % 4 < 2 then pale
 							else dark
-						if face == 0 then
+						if face == 1 then
 							shape:Quad(a, b, e, d, tone, 0.6, owner)
 						else
 							shape:Quad(a, d, e, b, tone, 0.6, owner)

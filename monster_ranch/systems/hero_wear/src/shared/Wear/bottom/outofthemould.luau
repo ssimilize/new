@@ -52,7 +52,7 @@ return {
 				end,
 			},
 		})
-		w:Cover(Field.grow(Field.join(0.08, hips, Field.pair(thigh)), 0.04))
+		w:Cover(Field.grow(Field.join(0.08, hips, Field.pair(thigh)), 0.09))
 		local L = 0.3
 		local leg = Field.column({
 			{ 0.16, 0.2, 0.21, 0.215, L },

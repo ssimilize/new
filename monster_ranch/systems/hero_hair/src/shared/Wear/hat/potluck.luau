@@ -73,15 +73,15 @@ return {
 
 		-- ── The pot: a wall that narrows upwards, a broad rim, a chip gone from it at her left temple ──
 		local wall = Field.column({
-			{ -0.2, 1.18, 1.18, 1.18 },
-			{ 0.2, 1.14, 1.14, 1.14 },
-			{ 0.7, 0.98, 0.98, 0.98 },
+			{ -0.2, 1.24, 1.24, 1.24 },
+			{ 0.2, 1.21, 1.21, 1.21 },
+			{ 0.7, 1.01, 1.01, 1.01 },
 			{ HIGH, 0.84, 0.84, 0.84 },
 		}, 0.08)
 		local rim = Field.column({
-			{ -0.02, 1.25, 1.25, 1.25 },
-			{ 0.1, 1.285, 1.285, 1.285 },
-			{ 0.24, 1.265, 1.265, 1.265 },
+			{ -0.02, 1.32, 1.32, 1.32 },
+			{ 0.1, 1.355, 1.355, 1.355 },
+			{ 0.24, 1.335, 1.335, 1.335 },
 		}, 0.06)
 		local chip = Field.egg(-0.86, -0.05, -0.94, 0.27, 0.23, 0.36)
 		local clay = Clay.new(w, {
@@ -109,13 +109,13 @@ return {
 		end)
 		local function form(x: number, y: number, z: number): number
 			-- Hollow below, or one would see a lid from there.
-			local hollow = max(sqrt(x * x + z * z) - 1.1, y - 0.14)
+			local hollow = max(sqrt(x * x + z * z) - 1.17, y - 0.14)
 			return max(shaped(x, y, z), -hollow, -chip(x, y, z), -y)
 		end
 		local pot = w.Skin.over(
 			form,
-			{ -1.4, -0.05, -1.4, 1.4, HIGH + 0.1, 1.4 },
-			if far then 0.33 else 0.188,
+			{ -1.5, -0.05, -1.5, 1.5, HIGH + 0.1, 1.5 },
+			if far then 0.33 else 0.196,
 			{ colour = c.main, rim = 1.25 }
 		)
 		clay:Paint(pot, c.main, {
@@ -152,7 +152,7 @@ return {
 				local r = 0.07 + 0.014 * sin(i * 2.3)
 				local own = Small.at(
 					w,
-					SET * V(sin(a) * 1.275, 0.12 + 0.02 * sin(i * 1.7), -cos(a) * 1.275),
+					SET * V(sin(a) * 1.345, 0.12 + 0.02 * sin(i * 1.7), -cos(a) * 1.345),
 					SET.Rotation * CFrame.Angles(0, -a, 0) * CFrame.Angles(rad(-90), 0, 0)
 				)
 				own.name, own.bind, own.line, own.thin, own.far = "pearl", act.hat, 0.022, false, true

@@ -72,6 +72,37 @@ return {
 			)
 		end)
 
+		-- Short sleeves of the same cloth, one sees them through the balloons.
+		local SLEEVE = 0.41
+		w:Put(
+			w.Loft.make({
+				{ -SLEEVE, 0.262 },
+				{ -SLEEVE + 0.045, 0.272 },
+				{ -0.05, 0.262 },
+				{ 0.06, 0.12 },
+			}, {
+				sides = if far then 5 else 9,
+				crisp = 180,
+				bottom = false,
+				colour = function(row)
+					return if row == 1 then yoke else c.second
+				end,
+			}),
+			{
+				name = "undersleeve",
+				on = "arm",
+				bind = "limb",
+				line = 0.026,
+				tones = { tint = Lay.tone },
+				far = true,
+			}
+		)
+		local rod = w.Figure.bind("rightshoulder"):Inverse()
+		w:Cover(function(x, y, z)
+			local p = rod * V(math.abs(x), y, z)
+			return math.max(math.sqrt(p.X * p.X + p.Z * p.Z) - 0.3, -SLEEVE + 0.05 - p.Y, p.Y - 0.12)
+		end)
+
 		-- ── The jacket ──
 		local late = Jelly.late(w, {
 			name = "jacket",
@@ -109,8 +140,9 @@ return {
 		own.name = "lip"
 		jacket:Lip(own, {
 			path = { { 17, 0 }, { 17, 1 }, { 343, 1 }, { 343, 0 } },
-			r = 0.038,
-			step = 0.105,
+			r = 0.04,
+			sides = 4,
+			step = 0.13,
 		})
 		own.name = "light"
 		jacket:Light(own, {
@@ -135,7 +167,8 @@ return {
 			w:Put(shape, {
 				base = base,
 				name = name,
-				at = at,
+				on = "waist",
+				at = w.Figure.bind("waist"):Inverse() * at,
 				bind = bind,
 				line = line or 0.022,
 				tones = false,

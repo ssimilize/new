@@ -8,7 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Held = require(ReplicatedStorage.Systems.Hero.Held)
 local Jelly = require(script.Parent.Parent.Parent.Build.Jelly)
 local V = Vector3.new
-local sin, cos, min, max, sqrt = math.sin, math.cos, math.min, math.max, math.sqrt
+local sin, cos, min, sqrt = math.sin, math.cos, math.min, math.sqrt
 
 local BOWL = V(0, 1.72, -0.06) -- the middle of the bowl; it is open to the front
 
@@ -21,7 +21,7 @@ return {
 	sound = "splat",
 	channels = { "metal", "main", "hair", "tip", "glow" },
 	make = function(w)
-		local c, mix, Cut, Move, Field = w.colours, w.Colour.mix, w.Cut, w.Move, w.Field
+		local c, mix, Cut, Move = w.colours, w.Colour.mix, w.Cut, w.Move
 		local far = w.far
 		local held
 		held = Held.new(w, {
@@ -62,40 +62,47 @@ return {
 			finish = "satin",
 			line = 0.028,
 		})
-		local function egg(k: number): any
-			return function(x: number, y: number, z: number): number
-				-- Broad below, narrower above, as a soup spoon is.
-				local v = (y - BOWL.Y) / 0.6
-				local wide = 0.44 * (1 - 0.13 * v)
-				return (sqrt((x / wide) ^ 2 + v * v + ((z - BOWL.Z) / 0.3) ^ 2) - k) * 0.3
-			end
-		end
-		local whole, hollow = egg(1), egg(0.84)
-		local bowl = w.Skin.over(
-			function(x: number, y: number, z: number): number
-				return Field.smax(max(whole(x, y, z), -hollow(x, y, z + 0.03)), BOWL.Z - 0.04 - z, 0.03)
-			end,
-			{ -0.52, BOWL.Y - 0.68, BOWL.Z - 0.12, 0.52, BOWL.Y + 0.68, BOWL.Z + 0.36 },
-			if far then 0.2 else 0.145,
+		-- One wall, turned like a cup: up the outside, over the rim, down into the hollow. (It looks up here and is laid over ahead.)
+		local rows = {}
+		for i, row in
 			{
-				colour = silver,
-				rim = 1.35,
+				{ -0.3, 0.08 },
+				{ -0.285, 0.36 },
+				{ -0.2, 0.7 },
+				{ -0.08, 0.94 },
+				{ 0.03, 1 },
+				{ 0.055, 0.965 },
+				{ 0.03, 0.9 },
+				{ -0.07, 0.76 },
+				{ -0.17, 0.45 },
+				{ -0.2, 0.05 },
 			}
-		)
-		if not far then
+		do
+			-- Broad below, narrower above, as a soup spoon is.
+			rows[i] = { row[1], 0.44 * row[2], 0.62 * row[2], 0.56 * row[2] }
+		end
+		local bowl = w.Loft.make(rows, {
+			sides = if far then 8 else 18,
+			crisp = 180,
 			-- The hollow is darker, and takes the colour of what lies in it.
+			colour = function(row)
+				return if row >= 7 then dusk else silver
+			end,
+		})
+		if not far then
 			Cut.split(bowl, function(x, y, z)
-				return 0.02 - hollow(x, y, z + 0.03) - max(0, z - BOWL.Z - 0.4)
-			end, dusk)
-			Cut.split(bowl, function(x, y, z)
-				local a = math.atan2(x / 0.44, (y - BOWL.Y) / 0.6)
-				if z < BOWL.Z + 0.05 or a > -0.5 or a < -2.1 then
-					return -0.1
-				end
-				return 0.035 - math.abs(sqrt((x / 0.44) ^ 2 + ((y - BOWL.Y) / 0.6) ^ 2) - 0.72) * 0.4
+				local a = math.atan2(x / 0.44, z / 0.6)
+				local r = sqrt((x / 0.44) ^ 2 + (z / 0.6) ^ 2)
+				return if y > -0.06 or a < 0.5 or a > 2.1 then -0.1 else 0.03 - math.abs(r - 0.72) * 0.4
 			end, 0xFFFFFF)
 		end
-		held:Put(bowl, { name = "bowl", finish = "satin", far = true, line = 0.032, thin = false })
+		-- (-Z of the cup is the end of the bowl away from the stem.)
+		local ahead = CFrame.new(BOWL)
+			* CFrame.fromMatrix(Vector3.zero, V(-1, 0, 0), V(0, 0, -1), V(0, -1, 0))
+		held:Put(
+			bowl,
+			{ name = "bowl", at = ahead, finish = "satin", far = true, line = 0.032, thin = false }
+		)
 
 		-- ── The mouthful: a puddle of clear jelly in the hollow ──
 		local wet =

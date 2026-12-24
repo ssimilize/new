@@ -99,7 +99,7 @@ function Bell:Shell(options: Any, more: Any?)
 				shape:Vertex(p.X, p.Y, p.Z)
 			end
 		end
-		local flip = ((o.side or 1) < 0) ~= turned
+		local flip = ((o.side or 1) > 0) ~= turned
 		for r = 0, rows - 1 do
 			for i = 0, columns - 1 do
 				local j = if whole then (i + 1) % columns else i + 1
@@ -179,7 +179,7 @@ local function tube(
 		for k = 0, sides - 1 do
 			local l = (k + 1) % sides
 			local tone = if type(colour) == "function" then colour(i / n) else colour
-			shape:Quad(a + k + 1, a + l + 1, b + l + 1, b + k + 1, tone, -0.5, owner)
+			shape:Quad(a + k + 1, b + k + 1, b + l + 1, a + l + 1, tone, -0.5, owner)
 		end
 	end
 	if line then
@@ -239,7 +239,7 @@ function Bell:Light(options: Any, list: { Any }, colour: number?)
 	end
 	local shape = w.Shape.new()
 	local owner = shape:Part("box")
-	local flip = (self.o.side or 1) < 0
+	local flip = (self.o.side or 1) > 0
 	for _, one in list do
 		local steps = max(3, floor(abs(one[3] - one[2]) * 12 + 0.5))
 		local before
@@ -315,7 +315,7 @@ function Jelly.bubbles(w: Any, options: Any, list: { Any })
 	end
 	local mix = w.Colour.mix
 	local shape = w.Shape.new()
-	local body, rim = mix(w.colours.glow, 0xFFFFFF, 0.35), mix(w.colours.glow, w.colours.main, 0.45)
+	local body, rim = mix(w.colours.glow, 0xFFFFFF, 0.6), mix(w.colours.glow, 0xFFFFFF, 0.12)
 	for _, one in list do
 		local owner = shape:Part("ball")
 		local r = one[4]
@@ -411,7 +411,7 @@ function Jelly.slice(w: Any, r: number, o: Any?): Any
 	local front, back = corner(0, 0, -h, 1), corner(0, 0, h, 1)
 	for i = 1, sides do
 		local j = i % sides + 1
-		shape:Quad(rings[2][i], rings[3][i], rings[3][j], rings[2][j], rind, 0.8, owner)
+		shape:Quad(rings[2][i], rings[2][j], rings[3][j], rings[3][i], rind, 0.8, owner)
 		shape:Triangle(front, rings[1][j], rings[1][i], flesh, 0.8, owner)
 		shape:Triangle(back, rings[4][i], rings[4][j], flesh, 0.8, owner)
 	end

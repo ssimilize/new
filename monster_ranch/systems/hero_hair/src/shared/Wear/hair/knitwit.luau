@@ -6,6 +6,7 @@
 local Systems = game:GetService("ReplicatedStorage").Systems
 local Build = script.Parent.Parent.Parent.Build
 local Act = require(Build.Act)
+local Mane = require(Build.Mane)
 local Slick = require(Build.Slick)
 local Tone = require(Build.Tone)
 local Clay = require(Systems.HeroWear.Build.Clay)
@@ -42,6 +43,14 @@ return {
 		local far = w.far
 		local shade = Tone.mix(w, OWN, c.hair, Plush.tone(c.hair), 0.9)
 		local light = Tone.mix(w, OWN, c.hair, c.tip, 0.85)
+		Mane.begin(w, hair, {
+			own = OWN,
+			line = Tone.line(w, OWN, c.hair, 0x7A1C3E, 0.6),
+			shade = function(before)
+				return Tone.mix(w, OWN, before, 0xB8265A, 0.45)
+			end,
+			glint = Tone.glint(w, OWN, 0xFFC9C4),
+		})
 		Slick.put(w, hair, {
 			lift = 0.15,
 			line = Slick.COVER,

@@ -73,7 +73,7 @@ return {
 			streaks = { { X + 0.02, 0.38, -0.44, 0.16, 0.03, 12 } },
 		})
 		w:Put(
-			shoe,
+			Foot.apart(shoe, 0.034),
 			{ name = "shoe", on = "leg", at = at, bind = bind, line = 0.034, tones = tones, far = true }
 		)
 		w:Cover(Field.pair(Field.grow(lump, 0.03)))
@@ -84,16 +84,22 @@ return {
 			local a = 2 * math.pi * i / MANY
 			ring[i] = V(X + sin(a) * 0.275, 0.6 + 0.012 * sin(a * 2), -cos(a) * 0.29)
 		end
-		w:Put(Clay.roll(w, ring, 0.07, { closed = true, colour = c.accent, seed = 12, sides = 5 }), {
-			name = "roll",
-			on = "leg",
-			at = at,
-			bind = bind,
-			line = 0.028,
-			tones = { tint = Clay.tone },
-			thin = false,
-			far = true,
-		})
+		w:Put(
+			Foot.apart(
+				Clay.roll(w, ring, 0.07, { closed = true, colour = c.accent, seed = 12, sides = 5 }),
+				0.03
+			),
+			{
+				name = "roll",
+				on = "leg",
+				at = at,
+				bind = bind,
+				line = 0.028,
+				tones = { tint = Clay.tone },
+				thin = false,
+				far = true,
+			}
+		)
 		-- A button on the outer side, pressed on askew.
 		if not far then
 			local button = w.Loft.make({

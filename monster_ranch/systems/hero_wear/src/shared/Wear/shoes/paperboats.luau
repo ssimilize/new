@@ -21,7 +21,7 @@ return {
 		local c = w.colours
 		local far = w.far
 		local ink, light, blue = Wet.colours(w)
-		local X = 0.33
+		local X = 0.378
 		local bind = Foot.bind(w, { ankle = 1.2, soft = 0.02, toe = 0 })
 		local function at(x: number, y: number, z: number): Vector3
 			return V(X + x, y, z)

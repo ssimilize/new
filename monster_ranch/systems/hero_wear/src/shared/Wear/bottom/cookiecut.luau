@@ -148,7 +148,7 @@ return {
 			),
 			{ name = "trousers", pair = true, bind = "half", line = INK, tones = tones }
 		)
-		w:Cover(Field.grow(Field.join(0.08, hips, Field.pair(thigh)), 0.04))
+		w:Cover(Field.grow(Field.join(0.08, hips, Field.pair(thigh)), 0.09))
 
 		-- ── The legs ──
 		local L, N = 0.3, if far then 4 else 5

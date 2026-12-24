@@ -1,7 +1,7 @@
 --!native
 --[[
-	Helping Hands: two hands of clay, each as long as she is up to the neck. The Big Hands of the canyon left them to her. On the ground
-	they stand behind her, lay their fingers over her shoulders and drum on them when it takes too long. In the air they let go, spread
+	Helping Hands: two hands of white clay, each as long as she is up to the neck. The Big Hands of the canyon left them to her. On the
+	ground they hang down beside her back, every finger to be seen, and drum in the air when it takes too long. In the air they spread
 	every finger and flap. All they do they do on twos. Page: design/hero/lands/clay.md.
 ]]
 local HeroWear = game:GetService("ReplicatedStorage").Systems.HeroWear
@@ -30,7 +30,7 @@ return {
 	name = "Helping Hands",
 	set = "byhand",
 	tier = 4,
-	channels = { "main", "accent", "second" },
+	channels = { "metal", "main", "accent" },
 	make = function(w)
 		local Field, Move = w.Field, w.Move
 		local c, mix = w.colours, w.Colour.mix
@@ -67,9 +67,12 @@ return {
 					local t = Clay.twos(s)
 					if i == 1 then
 						local stroke = Move.beat(s.phase) * much
-						-- Standing: fingers up, leaned to her back; it breathes, and gives when she lands.
-						local up = 62 + 2.5 * sin(t * 1.4 + side) + 12 * s.lift
-						local lean = -9 + clamp(s.jolt.Z * 0.05 + s.air.Z * 0.25, -6, 13)
+						-- Standing: the wrist at her shoulder, the fingers down and away from her; it swings as an arm does.
+						local up = -68
+							+ 3 * sin(t * 1.4 + side)
+							+ 40 * s.lift
+							+ clamp(s.jolt.Y * 0.06, -8, 26)
+						local lean = 3 + clamp(s.jolt.Z * 0.05 + s.air.Z * 0.3, -6, 18)
 						local z = up + (6 + 34 * stroke - 58 * dive - up) * flat
 						local x = lean + (4 - lean) * flat
 						local y = 24 * stroke * 0.4 + 10 * dive
@@ -78,23 +81,23 @@ return {
 						local down = Move.spring(
 							own,
 							"down",
-							(1 - flat) * (-0.72 + clamp(-s.jolt.Y * 0.0012, -0.14, 0.14)) + flat * 0.3,
+							(1 - flat) * (0.72 + clamp(-s.jolt.Y * 0.0012, -0.14, 0.14)) + flat * 0.3,
 							12,
 							0.32,
 							dt
 						)
-						return CFrame.new(-0.02 * side * (1 - flat), down, 0.1 * flat)
+						return CFrame.new(-0.06 * side * (1 - flat), down, 0.1 * flat)
 							* Move.turn(x, y * side * flat, z * side)
 							* Clay.nudge(s, i + side, 1)
 					end
-					-- Fingers: over her shoulder at rest; straight and wide in the air, the outer ones a moment later.
+					-- Fingers: loose at rest, now and then they drum; straight and wide in the air, the outer ones a moment later.
 					local late = Move.beat(s.phase - 0.35 - 0.12 * i) * much
 					local drum = 0
 					local k = (t + (if side > 0 then 0 else 3.1)) % 6.2
-					if k > 4.2 and k < 5.8 and i > 2 then
-						drum = max(0, sin((k - 4.2) * 15 - i * 1.4)) * 20
+					if k > 3.4 and k < 5.8 and i > 2 then
+						drum = max(0, sin((k - 3.4) * 11 - i * 1.4)) * 34
 					end
-					local rest = if i == 2 then 24 else 58 - drum + 26 * s.lift * sin(s.time * 6 + i)
+					local rest = if i == 2 then 6 else 9 + 2.5 * i + drum + 26 * s.lift * sin(s.time * 6 + i)
 					local bend = rest + (-5 + 24 * late + 26 * dive - rest) * flat
 					bend = Move.spring(own, "bend" .. i, bend, 15, 0.34, dt)
 					return CFrame.fromAxisAngle(across[i - 1], rad(bend) * side)
@@ -171,9 +174,9 @@ return {
 			2.3,
 			1.35,
 			0.42,
-		}, if far then 0.27 else 0.165, { colour = c.main, rim = 1.25 })
-		clay:Paint(hand, c.main, {
-			streak = c.accent,
+		}, if far then 0.27 else 0.165, { colour = c.metal, rim = 1.25 })
+		clay:Paint(hand, c.metal, {
+			streak = c.main,
 			streaks = {
 				{ 0.35, 0.26, 0.2, 0.3, 0.05, 30 },
 				{ 1.45, 0.08, 0.2, 0.26, 0.04, 6 },
@@ -182,7 +185,7 @@ return {
 		})
 		if not far then
 			-- The nails: pressed in with a stick, on the back of every finger.
-			local nail, rim = mix(c.main, 0xFFF0DC, 0.5), mix(Clay.tone(c.main), w.ink, 0.25)
+			local nail, rim = mix(c.main, 0xFFF0DC, 0.35), mix(Clay.tone(c.main), w.ink, 0.25)
 			local function nails(grow: number): any
 				return function(x: number, y: number, z: number): number
 					if z < 0.02 then
