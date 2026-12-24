@@ -226,6 +226,9 @@ local function wake(player: any, gone: boolean?)
 	end
 	ctx.Bus:Publish("Woke", player, { dream = row.id, floors = floors, wish = row.wished })
 	Mount:Give(player, "dream")
+	if gone and row.wished and at.guest then
+		Friends:Join(player, at.guest) -- she is off before it could lie at her feet: it goes along with her
+	end
 	if not gone then
 		local back = at.home[player.UserId]
 		if back then
@@ -815,6 +818,10 @@ local function call(player: any, args: any): any
 	end
 	for _, sleeper in row.sleepers do
 		if sleeper.id == args.id and sleeper.calls > 0 then
+			-- Their sleep is their owner's; only when she has woken may the others spend the rest of it.
+			if sleeper.user ~= player.UserId and table.find(row.users, sleeper.user) then
+				ctx:Fail("Only its friend can call it.")
+			end
 			local index = room(row)
 			if not Judge.helps(Dreams.Trick(sleeper.line), live[row.id].made.rooms[index]) then
 				ctx:Fail("Here that is of no use.")
@@ -879,6 +886,9 @@ function Dreams.Init(context)
 		local row = open()[args.dream]
 		if inside[player] or not row or #row.users >= Config.USERS then
 			ctx:Fail("You cannot get in there.")
+		end
+		if row.bed and not Mount:Near(player, row.bed.x, row.bed.z, Config.ENTER) then
+			ctx:Fail("Too far away.")
 		end
 		if not enter(row, player) then
 			ctx:Fail("Not just now.")

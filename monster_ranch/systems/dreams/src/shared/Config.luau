@@ -20,6 +20,7 @@ return {
 	CALLS = { 8, 6, 4, 2 }, -- how often a sleeper lends its power, by its size
 	CALL = 3, -- seconds
 	USERS = 4,
+	ENTER = 40, -- studs from the bubble that one can step into it from; its button is there from 30
 
 	BODY = {
 		high = { 2, 8, 26, 96 },

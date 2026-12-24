@@ -15,7 +15,7 @@ return function(t)
 
 	local function world(team)
 		team = team or TEAM
-		local where, taken, notes = {}, {}, { memories = {}, offers = {}, trust = {} }
+		local where, taken, notes = {}, {}, { memories = {}, offers = {}, trust = {}, joined = {} }
 		local out = {}
 		local h
 		local Friends = {}
@@ -43,12 +43,20 @@ return function(t)
 			notes.trust[line] = (notes.trust[line] or 0) + hearts
 			return notes.trust[line], false
 		end
+		function Friends:Join(_, row)
+			table.insert(notes.joined, row)
+			return "m9"
+		end
 		function Friends:Out(player)
 			return out[player] or {}
 		end
 		local Mount = {}
 		function Mount:Where(player)
 			return where[player]
+		end
+		function Mount:Near(player, x, z, reach)
+			local at = where[player]
+			return (at.x - x) ^ 2 + (at.z - z) ^ 2 <= reach * reach
 		end
 		function Mount:Lead(player)
 			return "m_" .. player.UserId .. "_1"
@@ -315,6 +323,33 @@ return function(t)
 				end
 			end
 		)
+
+		it("lets in only who stands at the bubble, and leaves the sleepers to their friend", function()
+			local w = world()
+			local p, q = w.join(9), w.join(9)
+			local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+			w.where[q] = { x = 900, y = 0, z = 5, r = 0 }
+			expect(w.h:Reject(q, "Dreams.Enter", { dream = id })).toBe("Too far away.")
+			w.where[q] = { x = 20, y = 0, z = 5, r = 0 }
+			w.h:Advance(2)
+			w.h:Call(q, "Dreams.Enter", { dream = id })
+			local before = w.row(p).sleepers[1].calls
+			expect(w.h:Reject(q, "Dreams.Call", { dream = id, id = "m1" })).toBe(
+				"Only its friend can call it."
+			)
+			expect(w.row(p).sleepers[1].calls).toBe(before)
+		end)
+
+		it("does not lose whom she woke kindly when her connection breaks", function()
+			local w = world()
+			local p = w.join(9)
+			w.h:Call(p, "Dreams.Begin", IDS)
+			w.row(p).wished = true
+			w.h:Leave(p)
+			expect(#w.notes.joined).toBe(1)
+			expect(w.notes.joined[1].line).toBe(TEAM[1].line)
+			expect(#w.notes.offers).toBe(0)
+		end)
 
 		it("gives the lights of a floor and not one more", function()
 			local w = world()

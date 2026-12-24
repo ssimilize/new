@@ -166,6 +166,9 @@ local function buttons(row: any)
 	end
 	local here = now and now.key == row.id .. ":" .. row.floor and now.made.rooms[at]
 	for _, sleeper in row.sleepers do
+		if sleeper.user ~= ctx.Player.UserId and table.find(row.users, sleeper.user) then
+			continue -- hers to call as long as she dreams
+		end
 		table.insert(list, {
 			id = sleeper.id,
 			line = sleeper.line,
