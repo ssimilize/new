@@ -43,7 +43,21 @@ A herd nobody is near is not moved at all: it is put where it would be now when 
 - What came for a while leaves only when nobody looks, however late that is.
 - A monster that was told something (`Tell`) finishes it before it notices anybody.
 - The lights of a wild one can be borrowed only while its herd sleeps, or in a fight.
-- `Meet` counts days by the clock of the world (UTC) and by the player's number: leaving and coming back makes no strangers.
+- By day a herd is where one sees it: in one of three clearings around its home, level, without anything tall in it and with a free view to a
+  road (`server/Glade`). Its bed stays at home.
+- Until a player has three lights only kittens bow to them; the larger ones look and go on eating (`NUMBERS.md` 15.3).
+- How a family would love to be beaten is in `content/Loves.luau`; the ring and the hands read it.
+- Nobody lives in a land that is still folded up (`Lands.open`).
+- Eighteen families are guests (`content/Calendar.guests`), in the stuff of the land they visit: five of each, in one of eight open places the
+  server finds by itself (level, dry, away from everybody's home). As long as lands are folded all of them come from there and live in the
+  open ones, six in each of the first three; so every family can be met from the first day. Two or three come each morning at 05:00 UTC and
+  stay seven days. They go when nobody looks. Nobody else wears the stuff of another land, except one that came by a way.
+- A guest has a bit of cloud on its head for everybody who has none of its family yet (`Who` says `cloud`; made in `client/Body`): it crept
+  out under the hem. No legend among them (NUMBERS.md 17).
+- Every family has one gesture that points at something (`Habits.sign`, `Life:Sign`): it turns to somebody big, it hides behind the smallest
+  one from somebody big, or it looks over to another land; a guest looks to its home under the cloud. About every eleventh act.
+- One that somebody leads (`own`) has its home where it is, so it never falls asleep behind her.
+- `Meet` counts days as `content/Calendar.day` does (from 05:00 UTC) and by the player's number: leaving and coming back makes no strangers.
 - The lost baby comes with eight lights, or after ten hours of play without them; one at a time in a land; a rest is two hours of play.
 - The bowl is there after forty minutes of play. Its lights are lent only while you are away, so nobody plays with fewer. The two hours may
   be several absences together. One light brings a horse, three a house. Who sits there is seen by its owner only.

@@ -35,7 +35,9 @@ return function(T, Content)
 		},
 		Topics = {
 			"Joined", -- player, { id, line, stuff, way }
+			"Home", -- player, { families = { line } }: their own land has opened, their lights come home
 			"Remembered", -- player, { id, kind }
+			"Page", -- player, { line, stuff, look = false | coat, first }: new in her book; first = the page itself is new
 			"Trusted", -- player, { line, hearts, full }
 			"Team", -- player, {}: who walks along, or how they look
 			"Out", -- player, { key, on }: one was set down, or came back

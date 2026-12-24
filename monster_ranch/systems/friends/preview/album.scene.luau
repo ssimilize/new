@@ -27,6 +27,13 @@ return function(s)
 				end
 			end
 			Friends:Trust(p, "gulperling", 1)
+			for i, coat in require(s.game:GetService("ReplicatedStorage").Content.Coats).List do
+				Friends:Page(p, "staticat", "jelly", coat.id) -- a full one, a half one, one with a single coat
+				if i % 2 == 0 then
+					Friends:Page(p, "budling", "ink", coat.id)
+				end
+			end
+			Friends:Page(p, "inklet", "moon", "golden")
 			s:Step(1)
 			c.kernel.Router:Open("Friends.Album", { id = id })
 			s:Step(4)

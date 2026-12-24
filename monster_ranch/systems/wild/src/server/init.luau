@@ -8,7 +8,8 @@
 	Hears     Big.Sized
 
 	API
-	  Wild:Get(key) -> row | nil                { key, id, line, stuff, coat, size, x, z, r, act, land, way = false | id, only = false | user id }
+	  Wild:Get(key) -> row | nil                { key, id, line, stuff, coat, size, x, z, r, act, land, way = false | id, only = false | user id,
+	                                              guest = its family visits this land for seven days (content/Calendar) }
 	  Wild:Near(x, z, reach) -> { row }         the nearest first
 	  Wild:Spawn({ line, stuff, coat?, size, x, z, r?, way?, life? = seconds, only? = user id }) -> key | nil
 	  Wild:Herd({ line, x, z, r, n = { kittens, horses, houses, hills }, stuff?, from?, till?, life? }) -> { key }
@@ -27,16 +28,20 @@
 	                                            at once. known = her book has it all: then it leaves one heart
 	  Wild:Played(player) -> seconds
 	  Wild:Mark(player, way, x, z) -> boolean   Wild:Marks(player) -> { mark }        Wild:Unmark(player, mark)
+	  Wild:Clearing(x, z, reach) -> { { x, z, bad, fromX?, fromZ? } }      three open level places at most, the best first, and from
+	                                            where on a road one sees them whole (Glade)
 	  Wild:Stats() -> { all, awake, herds, ms }
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Rules = require(ReplicatedStorage.Content.Big)
 local Config = require(ReplicatedStorage.Systems.Wild.Config)
 local Herd = require(ReplicatedStorage.Systems.Wild.Herd)
 local Herds = require(ReplicatedStorage.Systems.Wild.Herds)
 local Life = require(script.Life)
+local Glade = require(script.Glade)
 local LostBaby = require(script.LostBaby)
 local Bowl = require(script.Bowl)
 local Notice = require(script.Notice)
@@ -55,6 +60,7 @@ local Wild = {
 
 local ctx, Big, Land, Mount
 local life: any
+local clearing: any
 local lost: any
 local bowl: any
 local ways: { [string]: (number) -> () } = {}
@@ -109,6 +115,7 @@ local function row(m): any
 		act = Herd.ACTS[m.act].name,
 		land = m.herd.land,
 		way = m.way,
+		guest = m.herd.guest ~= false,
 		only = m.only,
 		held = m.held,
 	}
@@ -163,6 +170,7 @@ function Wild:Spawn(want): string?
 		z = want.z,
 		r = 10 + 2 * Rules.SIZES[want.size + 1].studs,
 		alone = true,
+		own = true,
 	})
 	local m = life:Add(herd, want.size, {
 		coat = want.coat,
@@ -180,6 +188,10 @@ function Wild:Spawn(want): string?
 	return m.key
 end
 
+function Wild:Clearing(x: number, z: number, reach: number): { any }
+	return clearing(x, z, reach, Land:At(x, z))
+end
+
 function Wild:Remove(key: string, why: string)
 	local m = find(key)
 	if not m then
@@ -187,7 +199,7 @@ function Wild:Remove(key: string, why: string)
 	end
 	local herd = m.herd
 	life:Drop(m)
-	if not herd.alone then
+	if not herd.alone and not herd.leaves then
 		table.insert(herd.lost, { size = m.natural, at = ctx:Exact() + Config.GROW })
 	end
 	for _, p in byUser do
@@ -273,7 +285,7 @@ function Wild:Meet(player: any, key: string): boolean
 		return false
 	end
 	-- By her number, not by her session: leaving and coming back does not make it a stranger.
-	local today = math.floor(ctx:Exact() / 86400)
+	local today = Calendar.day(ctx:Now())
 	if today ~= day then
 		day = today
 		table.clear(met)
@@ -383,6 +395,7 @@ local function look(p, now: number)
 	local lead = Mount:Lead(p.player)
 	p.size = if lead then Big:Size(lead) else 0
 	p.studs = Rules.SIZES[p.size + 1].studs
+	p.pool = Big:Pool(p.player)
 	-- Among sheep nobody sees a sheep: who is a cloud is let much nearer.
 	p.unseen = if Mount.Noticed then Mount:Noticed(p.player) else 1
 	p.busy = Mount:Busy(p.player) ~= nil
@@ -487,11 +500,6 @@ local function tidy()
 	end
 end
 
-local stuffs = {}
-for _, land in Lands.List do
-	table.insert(stuffs, land.stuff)
-end
-
 function Wild:Herd(set): { string }
 	local land = Lands.ById[Land:At(set.x, set.z)]
 	local herd = life:Herd({
@@ -504,18 +512,14 @@ function Wild:Herd(set): { string }
 		from = set.from,
 		till = set.till,
 		alone = set.life ~= nil,
+		guest = set.guest,
 	})
 	herd.lost = {}
 	local keys = {}
 	for size, count in set.n do
 		for _ = 1, count do
 			if life.count < Config.CEILING then
-				local m = life:Add(herd, size - 1, {
-					stuff = if not set.life and ctx.Rng:Int(1, Config.WANDERER) == 1
-						then ctx.Rng:Pick(stuffs)
-						else nil,
-					dies = set.life and ctx:Exact() + set.life,
-				})
+				local m = life:Add(herd, size - 1, { dies = set.life and ctx:Exact() + set.life })
 				table.insert(keys, m.key)
 			end
 		end
@@ -525,10 +529,109 @@ end
 
 local function settle()
 	for _, land in Lands.List do
-		for _, set in Herds[land.id] do
+		for _, set in if Lands.open(land.id) then Herds[land.id] else {} do -- nobody lives in a land that is still folded up
 			local here = table.clone(set)
 			here.x, here.z = land.x + set.x, land.z + set.z
 			Wild:Herd(here)
+		end
+	end
+end
+
+-- ─── Guests ──────────────────────────────────────────────────────────────────────────
+
+local hours: { [string]: { number } } = {} -- [family] = when it is awake at home
+for _, sets in Herds do
+	for _, set in sets do
+		hours[set.line] = hours[set.line] or { set.from, set.till }
+	end
+end
+
+-- The open places in a land for whoever visits it, the same on every server: level, dry, and nobody else's.
+local function places(land): { any }
+	local found, r = {}, Config.GUESTS.r
+	for turn = 1, 200 do
+		local a, d = turn * 2.4, 150 + turn * 97 % 380
+		local x, z = land.x + math.sin(a) * d, land.z + math.cos(a) * d
+		local fine = good(x, z, land.id)
+		for side = 0, 7 do
+			local b = side * math.pi / 4
+			fine = fine and good(x + math.sin(b) * r, z + math.cos(b) * r, land.id)
+		end
+		for _, set in if fine then Herds[land.id] else {} do
+			fine = fine and (set.x + land.x - x) ^ 2 + (set.z + land.z - z) ^ 2 > (set.r + r) ^ 2
+		end
+		for _, other in if fine then found else {} do
+			fine = fine and (other.x - x) ^ 2 + (other.z - z) ^ 2 > (3 * r) ^ 2
+		end
+		if fine then
+			table.insert(found, { x = x, z = z })
+			if #found == Config.GUESTS.places then
+				break
+			end
+		end
+	end
+	return found
+end
+
+-- Every morning two or three families come and as many go, each when nobody looks (tidy).
+local today = -1
+local free: { [string]: { any } } = {}
+local function welcome()
+	local day = Calendar.day(ctx:Now())
+	if day == today then
+		return
+	end
+	today = day
+	local here = {}
+	for _, h in life.herds do
+		if h.guest and not h.leaves then
+			if Calendar.visits(day, h.line) == h.land then
+				here[h.line] = true
+			else
+				h.leaves, h.lost = true, {}
+				for _, m in h.list do
+					m.dies = 0
+				end
+			end
+		end
+	end
+	for _, land in Lands.List do
+		if not Lands.open(land.id) then
+			continue
+		end
+		free[land.id] = free[land.id] or places(land)
+		local list = free[land.id]
+		for slot, line in Calendar.guests(day, land.id) do
+			if not here[line] and #list > 0 then
+				-- Another place every week; where somebody already is, the next one.
+				local _, first = Calendar.visits(day, line)
+				local at, turn = list[1], (first or day) + slot
+				for step = 0, #list - 1 do
+					local one = list[(turn + step) % #list + 1]
+					local taken = false
+					for _, h in life.herds do
+						taken = taken
+							or h.guest
+								and not h.leaves
+								and (h.homeX - one.x) ^ 2 + (h.homeZ - one.z) ^ 2 < 1
+					end
+					if not taken then
+						at = one
+						break
+					end
+				end
+				local open = hours[line] or { 0, 24 }
+				Wild:Herd({
+					line = line,
+					x = at.x,
+					z = at.z,
+					r = Config.GUESTS.r,
+					n = Config.GUESTS.n,
+					from = open[1],
+					till = open[2],
+					guest = first or day,
+				})
+			end
 		end
 	end
 end
@@ -541,6 +644,7 @@ function Wild.Init(context)
 	table.clear(byUser)
 	table.clear(players)
 	part, spent = 0, 0
+	clearing = Glade.new(Land, good)
 	life = Life.new({
 		rng = ctx.Rng,
 		Height = function(x, z)
@@ -548,8 +652,12 @@ function Wild.Init(context)
 		end,
 		Good = good,
 		Blocks = blocks,
+		Glades = clearing,
 	})
 	settle()
+	today = -1
+	table.clear(free)
+	welcome()
 	Big:RegisterKind("w", {
 		Look = function(key)
 			local m = find(key)
@@ -567,32 +675,39 @@ function Wild.Init(context)
 			life:Size(m, sized.size)
 		end
 	end)
+	local Friends = ctx:GetSystem("Friends")
 	ctx.Net:Handle("Who", function(player, args)
 		local found = {}
 		for _, id in args.ids do
 			local m = life:Get(id)
 			if m and (not m.only or m.only == player.UserId) then
-				table.insert(found, { id = m.id, line = m.line, stuff = m.stuff, coat = m.coat, way = m.way })
+				-- Out from under the cloud: whoever has none of its family yet sees a bit of cloud on its head.
+				local cloud = m.herd.guest and not Friends:Knows(player, m.line) or nil
+				table.insert(
+					found,
+					{ id = m.id, line = m.line, stuff = m.stuff, coat = m.coat, way = m.way, cloud = cloud }
+				)
 			end
 		end
 		return { rows = found }
 	end)
 	ctx:Every(1 / (Config.RATE * Config.PARTS), step)
 	ctx:Every(1, tidy)
+	ctx:Every(60, welcome)
 	lost = LostBaby.new({
 		ctx = ctx,
 		Wild = Wild,
 		Big = Big,
 		Land = Land,
 		Mount = Mount,
-		Friends = ctx:GetSystem("Friends"),
+		Friends = Friends,
 	})
 	bowl = Bowl.new({
 		ctx = ctx,
 		Wild = Wild,
 		Big = Big,
 		Mount = Mount,
-		Friends = ctx:GetSystem("Friends"),
+		Friends = Friends,
 		Home = function()
 			return ctx:GetSystem("Home")
 		end,
@@ -637,6 +752,7 @@ function Wild.PlayerAdded(player)
 		speed = 0,
 		size = 0,
 		studs = 2,
+		pool = 1,
 		unseen = 1,
 		busy = false,
 	}

@@ -44,12 +44,36 @@ local PLAIN = {
 	eat = "eat",
 }
 
+-- What a guest still has on its head from creeping out under the hem, as long as one has none of its family: a small heap of cloud,
+-- a little askew. The wardrobe of the critters gets it from here; nobody can buy it.
+local function cloud(ctx)
+	local hats = (require(ctx.Player.PlayerScripts.Core.Critters.Wear) :: any).HATS
+	if hats.cloud then
+		return
+	end
+	local white, shade = Color3.fromRGB(255, 255, 255), Color3.fromRGB(214, 226, 255)
+	local function ball(size: number, x: number, y: number, z: number, colour: Color3)
+		return { "ball", Vector3.new(size, size * 0.82, size), CFrame.new(x, y, z), colour }
+	end
+	hats.cloud = {
+		ball(0.52, 0.04, 0.12, 0.02, white),
+		ball(0.4, -0.25, 0.05, 0.05, shade),
+		ball(0.36, 0.32, 0.06, 0, white),
+		ball(0.3, 0.12, 0.08, -0.24, shade),
+		ball(0.22, 0.48, 0.0, 0.08, shade),
+	}
+end
+
 local function critter(ctx, row, size: number): any
+	if row.cloud then
+		cloud(ctx)
+	end
 	local one = ctx.Critters.New({
 		line = row.line,
 		form = row.size + 1,
 		stuff = row.stuff,
 		coat = row.coat or nil,
+		outfit = if row.cloud then { hat = "cloud" } else nil,
 		size = size,
 		own = false,
 		still = true,

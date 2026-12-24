@@ -39,7 +39,82 @@ return function(t)
 		end)
 	end)
 
+	describe("Calendar with folded lands", function()
+		local function each(number, fn)
+			local order = table.clone(Lands.FIRST)
+			for _, id in Lands.NEXT do
+				table.insert(order, id)
+			end
+			local open = {}
+			for i = 1, number do
+				open[i] = order[i]
+			end
+			Lands.choose(open)
+			fn(open)
+			Lands.choose(Lands.FIRST)
+		end
+
+		it(
+			"sends all eighteen to the open lands, out of the folded ones, each family within 28 days",
+			function()
+				each(3, function(open)
+					for from = 20790, 20790 + 30 do
+						local came, count, lands = {}, 0, {}
+						for day = from, from + 27 do
+							local seen = {}
+							for _, land in Lands.List do
+								local here = Calendar.guests(day, land.id)
+								expect(#here).toBe(if table.find(open, land.id) then 6 else 0)
+								for _, line in here do
+									expect(seen[line]).toBe(nil)
+									expect(Lands.open(Lines.ById[line].world)).toBe(false)
+									expect(Lines.ById[line].rarity < 4).toBe(true) -- a legend stays a secret
+									lands[line .. land.id] = true
+									seen[line] = true
+									count += if came[line] then 0 else 1
+									came[line] = true
+								end
+							end
+						end
+						expect(count).toBe(18) -- three of each folded land
+						local places = 0
+						for _ in lands do
+							places += 1
+						end
+						expect(places >= 36).toBe(true) -- none comes back to one land for ever
+					end
+				end)
+			end
+		)
+
+		it("keeps eighteen, seven days each, two or three a morning, however many are open", function()
+			for number = 3, 8 do
+				each(number, function()
+					for day = 20790, 20790 + 40 do
+						local new, seen, count = Calendar.came(day), {}, 0
+						expect(#new == 2 or #new == 3).toBe(true)
+						for _, one in new do
+							expect({ Calendar.visits(day + 6, one.line) }).toEqual({ one.land, day })
+							expect(select(2, Calendar.visits(day + 7, one.line)) ~= day).toBe(true)
+						end
+						for _, land in Lands.List do
+							for _, line in Calendar.guests(day, land.id) do
+								expect(Lands.open(land.id)).toBe(true)
+								expect(seen[line]).toBe(nil)
+								expect(table.find(land.homes, line)).toBe(nil)
+								seen[line] = true
+								count += 1
+							end
+						end
+						expect(count).toBe(18)
+					end
+				end)
+			end
+		end)
+	end)
+
 	describe("Calendar", function()
+		Lands.choose() -- all nine
 		it("begins a day at five and a week on Saturday", function()
 			local saturday = 1798261200 -- Sat 26 Dec 2026, 05:00 UTC
 			expect(Calendar.week(saturday) - Calendar.week(saturday - 1)).toBe(1)
@@ -48,15 +123,15 @@ return function(t)
 			expect(Calendar.day(saturday + 86399)).toBe(Calendar.day(saturday))
 		end)
 
-		it("sends 18 families visiting each week, none to two places, none to its own land", function()
-			for week = 2970, 2990 do
+		it("has 18 families visiting every day, none in two places, none in its own land", function()
+			for day = 20790, 20790 + 200 do
 				local seen, count = {}, 0
 				for _, land in Lands.List do
-					for _, line in Calendar.guests(week, land.id) do
+					for _, line in Calendar.guests(day, land.id) do
 						expect(Lines.ById[line] ~= nil).toBe(true)
 						expect(seen[line]).toBe(nil)
 						expect(table.find(land.homes, line)).toBe(nil)
-						expect(Calendar.visits(week, line)).toBe(land.id)
+						expect((Calendar.visits(day, line))).toBe(land.id)
 						seen[line] = true
 						count += 1
 					end
@@ -65,15 +140,29 @@ return function(t)
 			end
 		end)
 
+		it("brings two or three new ones every morning, and each stays seven days", function()
+			for day = 20790, 20790 + 60 do
+				local new = Calendar.came(day)
+				expect(#new == 2 or #new == 3).toBe(true)
+				for _, one in new do
+					expect(table.find(Calendar.guests(day - 1, one.land), one.line)).toBe(nil)
+					for later = 0, 6 do
+						expect(table.find(Calendar.guests(day + later, one.land), one.line) ~= nil).toBe(true)
+						expect({ Calendar.visits(day + later, one.line) }).toEqual({ one.land, day })
+					end
+					expect(table.find(Calendar.guests(day + 7, one.land), one.line)).toBe(nil)
+				end
+			end
+		end)
+
 		it("brings every family to every other land within sixteen weeks", function()
 			local pages, count = {}, 0
-			for week = 2970, 2985 do
+			for day = 20790, 20790 + 17 * 7 do
 				for _, land in Lands.List do
-					for _, line in Calendar.guests(week, land.id) do
+					for _, line in Calendar.guests(day, land.id) do
 						local page = line .. " " .. land.id
-						expect(pages[page]).toBe(nil)
+						count += if pages[page] then 0 else 1
 						pages[page] = true
-						count += 1
 					end
 				end
 			end

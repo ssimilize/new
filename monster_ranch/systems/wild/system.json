@@ -27,6 +27,7 @@
 		"Wild:Rest(player, way) -> ()",
 		"Wild:Mark(player, way, x, z) -> boolean",
 		"Wild:Marks(player) -> { any }",
+		"Wild:Clearing(x, z, reach) -> { any }",
 		"Wild:Unmark(player, mark) -> ()"
 	],
 	"events": [

@@ -18,6 +18,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Wild = ReplicatedStorage.Systems.Wild
+local Content = game:GetService("ReplicatedStorage").Content
+local Lands, Lines = require(Content.Lands), require(Content.Lines)
 local Herd = require(Wild.Herd)
 local Habits = require(Wild.Habits)
 local Config = require(Wild.Config)
@@ -51,6 +53,7 @@ local LONG: { [string]: { number } } = {
 	awe = { 3, 6 },
 }
 local OTHER = { 2.6, 3.4 }
+local HIGH = { boing = true, hop = true, cheer = true, spin = true, dance = true } -- not for the big ones: the ground would answer
 local TWO = { tag = true, greet = true, follow = true }
 
 -- The likes of a family as a list one can draw from.
@@ -119,7 +122,12 @@ function Life:Herd(row): any
 		seen = 0,
 		spread = row.r,
 		blocks = {},
+		blockX = row.x,
+		blockZ = row.z,
 		want = row.n,
+		guest = row.guest or false, -- the day it came: a family that visits this land (content/Calendar)
+		leaves = false, -- its week is over: who goes is not made up for
+		own = row.own == true, -- a single one that somebody leads: where it is, there is its home
 		alone = row.alone == true, -- one that came for its own reasons: no scenes, no trips
 	}
 	table.insert(self.herds, herd)
@@ -211,7 +219,7 @@ function Life:Drop(m)
 	local herd = m.herd
 	table.remove(herd.list, table.find(herd.list, m))
 	self:Alone(m)
-	if #herd.list == 0 and herd.alone then
+	if #herd.list == 0 and (herd.alone or herd.leaves) then
 		table.remove(self.herds, table.find(self.herds, herd))
 	else
 		sort(herd)
@@ -541,8 +549,79 @@ function Life:_wander(m, now: number, near: number?)
 	m.till = now + 1
 end
 
+-- The one gesture of its family that points at something: somebody big, a small one to hide behind, another land.
+function Life:Sign(m, now: number): boolean
+	local h, sign = m.herd, m.habit.sign
+	local act = if m.size >= 2 and HIGH[sign.act] then "awe" else sign.act
+	if sign.to == "land" then
+		local at = h.guest and Lands.ById[Lines.ById[m.line].world]
+		if not at then
+			local others = {}
+			for _, land in Lands.List do
+				if land.id ~= h.land and Lands.open(land.id) then
+					table.insert(others, land)
+				end
+			end
+			at = others[self.rng:Int(1, max(1, #others))]
+		end
+		if not at then
+			return false
+		end
+		halt(m)
+		m.face, m.after, m.till = to(m.x, m.z, at.x, at.z), act, now + 5
+		return true
+	end
+	local big, near = nil, Config.SIGN.far ^ 2
+	for _, p in self.players do
+		local d = (p.x - m.x) ^ 2 + (p.z - m.z) ^ 2
+		if p.size >= 2 and p.size > m.size and d < near then
+			big, near = p, d
+		end
+	end
+	if not big then
+		return false
+	end
+	if sign.to == "hill" then
+		halt(m)
+		m.face, m.after, m.till = to(m.x, m.z, big.x, big.z), act, now + 5
+		return true
+	end
+	local small, best = nil, Config.SIGN.small ^ 2
+	local function look(one)
+		local d = (one.x - m.x) ^ 2 + (one.z - m.z) ^ 2
+		if one ~= m and one.size == 0 and d < best then
+			small, best = one, d
+		end
+	end
+	if m.size > 0 then
+		for _, p in self.players do
+			look(p)
+		end
+		for _, other in h.list do
+			if not other.held and not other.notice then
+				look(other)
+			end
+		end
+	end
+	if not small then
+		return false
+	end
+	local dx, dz = small.x - big.x, small.z - big.z
+	local d = max(0.1, sqrt(dx * dx + dz * dz))
+	local back = 0.6 * (m.studs + small.studs)
+	local x, z = small.x + dx / d * back, small.z + dz / d * back
+	if not self.env.Good(x, z, h.land, m.habit.swims) then
+		return false
+	end
+	go(m, x, z, runs(m), act, to(x, z, big.x, big.z), 5)
+	return true
+end
+
 function Life:_feel(m, now: number)
 	local rng, h = self.rng, m.herd
+	if rng:Next() < Config.SIGN.often and self:Sign(m, now) then
+		return
+	end
 	local likes = draw(m.line)
 	local name = likes.names[rng:Weighted(likes.weights)]
 	-- After a few steps it does something, after something it may take a few steps.
@@ -611,17 +690,35 @@ local function sleeper(h, m): string
 	return if h.habit.sleep == "guard" and m.part == 0 and #h.list > 1 then "sit" else "sleep"
 end
 
+-- Where they are together: at home in their sleep; by day in the clearing where one sees them best (Glade).
+function Life:_stage(h)
+	h.x, h.z = h.homeX, h.homeZ
+	if h.asleep or h.alone or not self.env.Glades then
+		return
+	end
+	h.glades = h.glades or self.env.Glades(h.homeX, h.homeZ, h.r, h.land, h.habit.swims)
+	local best = h.glades[1]
+	if best then
+		h.x, h.z = best.x, best.z
+	end
+end
+
+function Life:_blocks(h)
+	h.blockX, h.blockZ = h.x, h.z
+	h.blocks = self.env.Blocks(h.x, h.z, h.r + 60)
+end
+
 -- Somebody comes near for the first time in a while: everybody is where the hour wants it.
 function Life:_settle(h, now: number, hour: number)
 	h.asleep = not within(hour, h.from, h.till)
 	h.scene, h.trip = nil, nil
-	h.x, h.z = h.homeX, h.homeZ
+	self:_stage(h)
 	h.sceneAt = now + 8 + self.rng:Next() * 25
 	h.driftAt = now + 30 + self.rng:Next() * 40
 	h.tripAt = now + 70 + self.rng:Next() * 120
-	h.blocks = self.env.Blocks(h.x, h.z, h.r + 60)
+	self:_blocks(h)
 	for _, m in h.list do
-		if not m.held then
+		if not m.held and not h.own then
 			self:Alone(m)
 			halt(m)
 			m.notice, m.v, m.face = nil, 0, nil
@@ -630,7 +727,9 @@ function Life:_settle(h, now: number, hour: number)
 				say(m, sleeper(h, m))
 			else
 				for _ = 1, 6 do
-					local a, far = self.rng:Next() * TAU, sqrt(self.rng:Next()) * h.r * 0.75
+					local a, far =
+						self.rng:Next() * TAU,
+						sqrt(self.rng:Next()) * (if h.glades then min(h.r * 0.75, 34) else h.r * 0.75)
 					m.x, m.z = h.x + sin(a) * far, h.z + cos(a) * far
 					if self.env.Good(m.x, m.z, h.land, m.habit.swims) then
 						break
@@ -670,7 +769,7 @@ function Life:_plan(h, now: number, hour: number)
 	if asleep ~= h.asleep then
 		h.asleep = asleep
 		h.scene, h.trip = nil, nil
-		h.x, h.z = h.homeX, h.homeZ
+		self:_stage(h)
 		h.woke = now
 		h.sceneAt = now + 25
 		for _, m in h.list do
@@ -749,6 +848,13 @@ function Life:_plan(h, now: number, hour: number)
 	if now >= h.driftAt then
 		-- The grass is greener over there.
 		h.driftAt = now + 35 + rng:Next() * 45
+		local glades = h.glades
+		if glades and #glades > 0 then
+			-- From one clearing to the next; the best one the most often.
+			local there = glades[if rng:Next() < 0.5 then 1 else rng:Int(1, #glades)]
+			h.x, h.z = there.x, there.z
+			return
+		end
 		local a, far = rng:Next() * TAU, sqrt(rng:Next()) * h.r * 0.5
 		h.x, h.z = h.homeX + sin(a) * far, h.homeZ + cos(a) * far
 	end
@@ -940,6 +1046,13 @@ function Life:Step(now: number, hour: number, players: { any }, part: number, pa
 		local h = herds[index]
 		if not h or #h.list == 0 then
 			continue
+		end
+		if h.own then
+			local m = h.list[1]
+			h.x, h.z, h.homeX, h.homeZ = m.x, m.z, m.x, m.z
+			if (m.x - h.blockX) ^ 2 + (m.z - h.blockZ) ^ 2 > 40 ^ 2 then
+				self:_blocks(h)
+			end
 		end
 		local near = 1e9
 		for _, p in players do

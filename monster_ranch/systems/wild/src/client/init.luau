@@ -197,17 +197,20 @@ local function ask()
 	if #ids == 0 then
 		return
 	end
-	local ok, answer = ctx.Net:Request("Who", { ids = ids })
-	for _, id in ids do
-		asked[id] = if ok then nil else asked[id]
-	end
-	for _, one in if ok then answer.rows else {} do
-		local row = rows[one.id]
-		if row then
-			row.line, row.stuff, row.coat, row.way = one.line, one.stuff, one.coat, one.way
-			row.swims = Habits[one.line].swims
+	task.spawn(function()
+		local ok, answer = ctx.Net:Request("Who", { ids = ids })
+		for _, id in ids do
+			asked[id] = if ok then nil else asked[id]
 		end
-	end
+		for _, one in if ok then answer.rows else {} do
+			local row = rows[one.id]
+			if row then
+				row.line, row.stuff, row.coat, row.way = one.line, one.stuff, one.coat, one.way
+				row.cloud = one.cloud
+				row.swims = Habits[one.line].swims
+			end
+		end
+	end)
 end
 
 -- ─── Who gets a body ─────────────────────────────────────────────────────────────────

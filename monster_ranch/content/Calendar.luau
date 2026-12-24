@@ -4,13 +4,19 @@
 	A day begins at 05:00 UTC, a week on Saturday at 05:00 UTC.
 
 	  Calendar.day(unix) -> n            Calendar.week(unix) -> n
-	  Calendar.guests(week, land) -> { line, line }      two families of other lands are here this week, made of the stuff of this
-	                                     land: 18 a week, none in two places; after sixteen weeks each has been in every land
-	  Calendar.visits(week, line) -> land id | nil       where this family is a guest this week
+	  Calendar.guests(day, land) -> { line }             families of other lands that are in this open land on this day, made of its stuff.
+	                                     Eighteen at a time, none in two places; two or three new ones every morning, each stays seven
+	                                     days (NUMBERS.md 14 and 16). With all nine lands open: two in each, and after sixteen weeks each
+	                                     has been in every land. As long as some are folded (Lands.open) all eighteen are in the open
+	                                     ones and come from under the cloud: three families of each folded land, never its
+	                                     legend; every week they move on to another land (17)
+	  Calendar.came(day) -> { { line, land } }           who is new this morning
+	  Calendar.visits(day, line) -> land id | nil, first day       where this family is a guest today, and since when
 	  Calendar.champions(week) -> { { land, n } }        three of the 27 walk the roads: a first, a second and a third one; all in nine weeks
 ]]
 
 local Lands = require(script.Parent.Lands)
+local Lines = require(script.Parent.Lines)
 
 local DAY, FIVE, SATURDAY = 86400, 18000, 172800 -- seconds; the first of January 1970 was a Thursday
 local LANDS = #Lands.List
@@ -30,22 +36,113 @@ function Calendar.week(unix: number): number
 	return (unix - FIVE - SATURDAY) // (7 * DAY)
 end
 
--- One of the two easy families of a land and one of the two rare ones of another land, both change every week.
-function Calendar.guests(week: number, land: string): { string }
-	local here, half = index[land], week // 8 + week
-	local function from(step: number, home: number): string
-		return Lands.List[(here + 1 + step % 8) % LANDS + 1].homes[home]
-	end
-	return { from(week, half % 2 + 1), from(week + 3, (half + 1) % 2 + 3) }
+-- The eighteen places turn on different days: a place is one of the two of a land, the first for its easy families, the second for the
+-- rare ones. In its n-th visit it shows a family of the land `step` further on, by turns the one and the other of the pair. As two
+-- places are at most one visit apart, one family can never be in both. After sixteen visits a place has shown all sixteen.
+local function visit(day: number, here: number, half: number): (number, number)
+	local late = (2 * here + half) % 7
+	local n = (day + late) // 7
+	return n, 7 * n - late
 end
 
-function Calendar.visits(week: number, line: string): string?
+local function guest(day: number, here: number, half: number): string
+	local n = visit(day, here, half) + 3 * half
+	local step = (n + n // 8 % 2) % 8 -- comes round after sixteen visits, so any sixteen in a row are all different
+	return Lands.List[(here + 1 + step) % LANDS + 1].homes[2 * half + n % 2 + 1]
+end
+
+-- While lands are folded: one long row of arrivals, WEEK of them in seven days. Who is here are the last WEEK of the row, and as the
+-- row repeats itself only after WEEK families or more, none of them is here twice. A legend never creeps out from under the cloud.
+local WEEK = 2 * LANDS
+
+local function before(day: number): number
+	return WEEK * day // 7 -- arrivals until this morning
+end
+
+local function visitor(families: { string }, line: string)
+	if Lines.ById[line].rarity < 4 then
+		table.insert(families, line)
+	end
+end
+
+-- { line, land, first }
+local function hidden(day: number): { any }
+	local open, folded = {}, {}
 	for _, row in Lands.List do
-		if table.find(Calendar.guests(week, row.id), line) then
-			return row.id
+		table.insert(if Lands.open(row.id) then open else folded, row)
+	end
+	local families = {}
+	for j = 0, 3 do
+		for i, row in folded do
+			visitor(families, row.homes[(i + j) % 4 + 1])
 		end
 	end
-	return nil
+	for i = #open, 1, -1 do -- few are folded: those of the open lands visit each other as well
+		if #families < WEEK then
+			for _, line in open[i].homes do
+				visitor(families, line)
+			end
+		end
+	end
+	local list = {}
+	for from = day - 6, day do
+		local first, count = before(from), before(from + 1) - before(from)
+		for n = first, first + count - 1 do
+			-- Those of one morning change places every week: with 18 families each would come back to the same land for ever.
+			local line = families[(first + (n - first + from // 7) % count) % #families + 1]
+			local place = n % WEEK
+			local at = place + place // (2 * #open)
+			local land = open[at % #open + 1]
+			if table.find(land.homes, line) then
+				land = open[(at + 1) % #open + 1]
+			end
+			table.insert(list, { line = line, land = land.id, first = from })
+		end
+	end
+	return list
+end
+
+local function all(day: number): { any }
+	local list = {}
+	for i, row in Lands.List do
+		if not Lands.open(row.id) then
+			return hidden(day)
+		end
+		for half = 0, 1 do
+			local _, first = visit(day, i - 1, half)
+			table.insert(list, { line = guest(day, i - 1, half), land = row.id, first = first })
+		end
+	end
+	return list
+end
+
+function Calendar.guests(day: number, land: string): { string }
+	local list = {}
+	for _, one in all(day) do
+		if one.land == land then
+			table.insert(list, one.line)
+		end
+	end
+	return list
+end
+
+function Calendar.came(day: number): { { line: string, land: string } }
+	local new = {}
+	for _, one in all(day) do
+		if one.first == day then
+			table.insert(new, { line = one.line, land = one.land })
+		end
+	end
+	return new
+end
+
+function Calendar.visits(day: number, line: string): (string?, number?)
+	for _, one in all(day) do
+		if one.line == line then
+			return one.land, one.first
+		end
+	end
+	return nil, nil
 end
 
 function Calendar.champions(week: number): { { land: string, n: number } }

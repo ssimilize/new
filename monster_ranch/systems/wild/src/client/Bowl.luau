@@ -12,10 +12,11 @@ local Config = require(ReplicatedStorage.Systems.Wild.Config)
 local Bowl = {}
 
 local NAME = "toon/decor_bowl"
-local SCALE = 2.4
+local SCALE = 1.7
 local GOLD = Color3.fromRGB(255, 208, 74)
 local NEXT = { [0] = 1, [1] = 3, [3] = 0 }
-local AT = { Vector3.new(0, 1.5, 0), Vector3.new(1.1, 1.4, 0.7), Vector3.new(-1, 1.4, 0.8) }
+-- They float over its rim: from the road one sees how many are in it.
+local AT = { Vector3.new(0, 6.4, 0), Vector3.new(2.1, 5.9, 1), Vector3.new(-2, 5.9, 1.2) }
 
 function Bowl.start(ctx: any)
 	local thing: any, folder: any, stop: (() -> ())?
@@ -76,7 +77,7 @@ function Bowl.start(ctx: any)
 			bead.Shape = Enum.PartType.Ball
 			bead.Material = Enum.Material.Neon
 			bead.Color = GOLD
-			bead.Size = Vector3.one * 0.9
+			bead.Size = Vector3.one * 1.5
 			bead.Anchored, bead.CanCollide, bead.CanQuery, bead.CanTouch = true, false, false, false
 			bead.CastShadow = false
 			bead.Transparency = 1
@@ -115,7 +116,7 @@ function Bowl.start(ctx: any)
 			local on = i <= count
 			bead.Transparency = if on then 0 else 1
 			if on then
-				bead.CFrame = place * CFrame.new(AT[i] + Vector3.new(0, 0.12 * math.sin(now * 2 + i * 2), 0))
+				bead.CFrame = place * CFrame.new(AT[i] + Vector3.new(0, 0.3 * math.sin(now * 2 + i * 2), 0))
 			end
 		end
 		if shown >= 0 and count > shown then

@@ -5,7 +5,10 @@ return function(t)
 	local Lands = t.Content("Lands")
 	local CODE = Herd.CODE
 
-	local function world(more)
+	-- With all nine lands, or only with some of them (content/Lands.choose).
+	local function world(more, lands)
+		Lands.choose(lands)
+		t.Shared("Land", "Ground").Forget()
 		local at = {} -- [player] = { x, z, r, size, stuff }
 		local Mount = {
 			Where = function(_, player)
@@ -85,6 +88,80 @@ return function(t)
 			expect(stats.all > 450 and stats.all < 800).toBe(true)
 			for _, row in Wild:Near(0, 0, 5000) do
 				expect(Lands.at(row.x, row.z) == row.land).toBe(true)
+			end
+		end)
+
+		it("has two families visiting every land, and lets them go when their seven days are over", function()
+			local h, Wild = world()
+			local Calendar = t.Content("Calendar")
+			local function guests()
+				local seen, count = {}, 0
+				for _, land in Lands.List do
+					for _, row in Wild:Near(land.x, land.z, Lands.SIDE) do
+						if row.guest and row.land == land.id then
+							seen[row.line] = land.id
+							count += 1
+							expect(row.stuff).toBe(land.stuff)
+						end
+					end
+				end
+				return seen, count
+			end
+			local function check()
+				local day = Calendar.day(h.adapters.Clock.Now())
+				local seen = guests()
+				for _, land in Lands.List do
+					for _, line in Calendar.guests(day, land.id) do
+						expect(seen[line]).toBe(land.id)
+						seen[line] = nil
+					end
+				end
+				expect(next(seen)).toBe(nil) -- nobody has stayed too long
+				return day
+			end
+			local day = check()
+			local n = Config.GUESTS.n
+			expect(select(2, guests())).toBe(18 * (n[1] + n[2] + n[3] + n[4]))
+			h.adapters.setTime(h.adapters.Clock.Unix() + 86400)
+			h:Advance(65)
+			expect(check()).toBe(day + 1)
+		end)
+
+		it("lives only in the lands that are open", function()
+			local h, Wild = world(nil, Lands.FIRST)
+			local open, guests = {}, {}
+			for _, row in Wild:Near(0, 0, 5000) do
+				expect(Lands.open(row.land)).toBe(true)
+				open[row.land] = true
+				if row.guest then
+					guests[row.line] = true
+				end
+			end
+			for _, land in Lands.FIRST do
+				expect(open[land]).toBe(true)
+			end
+			local n = 0
+			for _ in guests do
+				n += 1
+			end
+			expect(n).toBe(18) -- all of them from under the cloud
+			-- Whoever has none of its family sees the cloud on its head.
+			local p = h:Join()
+			local function cloud(key)
+				return h:Call(p, "Wild.Who", { ids = { tonumber(string.match(key, "%d+")) } }).rows[1].cloud
+			end
+			local guest, resident
+			for _, row in Wild:Near(0, 0, 5000) do
+				guest = guest or row.guest and row
+				resident = resident or not row.guest and row
+			end
+			expect(cloud(guest.key)).toBe(true)
+			expect(cloud(resident.key)).toBe(nil)
+			h:System("Friends"):Page(p, guest.line, guest.stuff)
+			h:Advance(2)
+			expect(cloud(guest.key)).toBe(nil)
+			for line in guests do
+				expect(Lands.open(t.Content("Lines").ById[line].world)).toBe(false)
 			end
 		end)
 
@@ -233,13 +310,18 @@ return function(t)
 			for _, reason in { "friend", "jelly", "clay", "plush", "foil", "painted" } do
 				Big:Grant(p, reason)
 			end
+			-- Others of its family may live or visit here: its own herd are those who come with it.
+			local before = {}
+			for _, row in Wild:Near(0, 0, 3000) do
+				before[row.key] = true
+			end
 			h:Advance(60)
 			local one = baby()
 			expect(one ~= nil).toBe(true)
 			expect((one.x ^ 2 + one.z ^ 2) > Config.SEEN[1] ^ 2).toBe(true) -- nobody sees it come
 			local mother
 			for _, row in Wild:Near(one.x, one.z, 480) do
-				if row.line == one.line and row.size == 2 and not mother then
+				if row.line == one.line and row.size == 2 and not before[row.key] and not mother then
 					mother = row
 				end
 			end

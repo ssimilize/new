@@ -18,6 +18,7 @@ return {
 		["Its name"] = "Su nombre",
 		["%s of 324"] = "%s de 324",
 		["Not met yet"] = "Aún no os conocéis",
+		["Still under its cloud"] = "Todavía bajo su nube",
 
 		["First bridge"] = "Primer puente",
 		["First leap over a gap"] = "Primer salto sobre un hueco",
@@ -111,6 +112,7 @@ return {
 		["Its name"] = "Nome dele",
 		["%s of 324"] = "%s de 324",
 		["Not met yet"] = "Vocês ainda não se conhecem",
+		["Still under its cloud"] = "Ainda debaixo da sua nuvem",
 
 		["First bridge"] = "Primeira ponte",
 		["First leap over a gap"] = "Primeiro salto sobre um vão",

@@ -3,7 +3,8 @@
 
 	Save      monsters = { [m<n>] = { line, stuff, coat = false | id, hat = false | id, name = "", way, at, start = 0..3,
 	                                  memories = { [kind] = "<land> <size> <day>" } } },        where it was, how large, which day (unix / 86400)
-	          next, team = { id }, trust = { [line] = hearts }, book = { [line .. "_" .. stuff] = true },
+	          next, team = { id }, trust = { [line] = hearts }, book = { [line .. "_" .. stuff] = bits },
+	                    a page: bit 0 = in its plain coat, then the ten looks in the order of content/Coats
 	          wardrobe = { ["coat_" .. id | "hat_" .. id] = true }
 	Global    out = { [key] = { x, z, r } }          the ones that were set down
 	          packs = { [u<id>] = { { key, line, stuff, coat, hat, name } } }     the other two of every player's team: everybody sees them;
@@ -22,6 +23,9 @@
 	  Friends:Trust(player, line, hearts) -> hearts, full       Friends:Knows(player, line) -> boolean
 	  Friends:Wish(player, { line }, land) -> { line, stuff } | nil      who comes to her by a way (WAYS.md 1, rule 4): the first of
 	                                                            these families she lacks, else one she lacks in the stuff of this land
+	  Friends:Page(player, line, stuff, look?) -> new, first    it is in her book now, in this look (a coat's id); first = the page is new
+	  Friends:Families(player) -> n                             of how many families she has had a friend; only those whose own land is open
+	  Friends:Kin(player, stuff) -> n                           of how many in this stuff; 12, 24 and 36 sew silver into its land
 	  Friends:Own(player, "coat" | "hat", id)                   from now on she may dress them in it
 	  Friends:Out(player) -> { { id, key, x, z, size } }        Friends:By(x, z, reach) -> { key }: who stands there
 	  Friends:Whistle(player, id?)                              it comes back, its lights too
@@ -34,6 +38,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Rules = require(ReplicatedStorage.Content.Big)
+local Coats = require(ReplicatedStorage.Content.Coats)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Memories = require(ReplicatedStorage.Content.Memories)
@@ -45,10 +50,17 @@ local Config = require(ReplicatedStorage.Systems.Friends.Config)
 local Friends = {
 	Name = "Friends",
 	Dependencies = { "Big" },
+	OptionalDependencies = { "Story", "Mount" },
 	Profile = {
-		Version = 1,
+		Version = 2,
+		Migrate = function(old)
+			for page in old.book do
+				old.book[page] = 1 -- it only said that it was there: in its plain coat
+			end
+			return old
+		end,
 		Default = function()
-			return { monsters = {}, next = 1, team = {}, trust = {}, book = {}, wardrobe = {} }
+			return { monsters = {}, next = 1, team = {}, trust = {}, book = {}, wardrobe = {}, under = {} }
 		end,
 	},
 }
@@ -124,7 +136,16 @@ local function changed(player: any)
 	ctx.Bus:Publish("Team", player, {})
 end
 
+-- In the ring all three may take part, and nobody else comes along or goes.
+local function fights(player: any): boolean
+	local Mount = ctx:GetSystem("Mount")
+	return Mount ~= nil and Mount.Busy ~= nil and Mount:Busy(player) == "ring" -- stand-ins in specs may lack it
+end
+
 local function blocked(player: any, what: string): boolean
+	if fights(player) then
+		return true
+	end
 	for _, no in blocks:List(player, what) do
 		if no then
 			return true
@@ -204,7 +225,6 @@ function Friends:Join(player: any, new: any): string?
 		start = math.clamp(new.start or 0, 0, 3),
 		memories = {},
 	}
-	mine.book[new.line .. "_" .. new.stuff] = true
 	if new.coat then
 		mine.wardrobe["coat_" .. new.coat] = true
 	end
@@ -222,6 +242,7 @@ function Friends:Join(player: any, new: any): string?
 	if along then
 		changed(player)
 	end
+	Friends:Page(player, new.line, new.stuff, new.coat or nil)
 	return id
 end
 
@@ -283,12 +304,107 @@ function Friends:Knows(player: any, line: string): boolean
 	return (save(player).trust[line] or 0) >= need(line)
 end
 
+-- ─── The book ────────────────────────────────────────────────────────────────────────
+
+local bitOf: { [string]: number } = {}
+for index, coat in Coats.List do
+	bitOf[coat.id] = 2 ^ index
+end
+
+-- Families she has a friend of whose own land is open. A guest from under the cloud walks along, fights and works like any other, but
+-- its light is still at home; it comes when its land unfolds (NUMBERS.md 17.2).
+local function families(player: any): { [string]: boolean }
+	local seen = {}
+	for page in save(player).book do
+		local line = string.match(page, "^(.+)_")
+		if line and Lines.ById[line] and Lands.open(Lines.ById[line].world) then
+			seen[line] = true
+		end
+	end
+	return seen
+end
+
+function Friends:Families(player: any): number
+	local count = 0
+	for _ in families(player) do
+		count += 1
+	end
+	return count
+end
+
+function Friends:Kin(player: any, stuff: string): number
+	local count = 0
+	for page in save(player).book do
+		if string.match(page, "_([^_]+)$") == stuff then
+			count += 1
+		end
+	end
+	return count
+end
+
+-- Silver for the patch of a land. Story takes it only when the patch is full in thread, so it is asked again then.
+local function silver(player: any, land: string)
+	local Story, kin = ctx:GetSystem("Story"), Friends:Kin(player, Lands.ById[land].stuff)
+	for _, most in Config.KIN do
+		if Story and kin >= most then
+			Story:Sew(player, land, "kin" .. most)
+		end
+	end
+end
+
+function Friends:Page(player: any, line: string, stuff: string, look: string?): (boolean, boolean)
+	local book, page = save(player).book, line .. "_" .. stuff
+	local bit = if look then bitOf[look] else 1
+	assert(bit, "Friends:Page: no such look: " .. tostring(look))
+	local was = book[page]
+	if bit32.band(was or 0, bit) ~= 0 then
+		return false, false
+	end
+	book[page] = (was or 0) + bit
+	ctx:Dirty(player, "book", page)
+	local first = was == nil
+	ctx.Bus:Publish("Page", player, { line = line, stuff = stuff, look = look or false, first = first })
+	if first then
+		-- Lights for pages, each once: Big keeps which.
+		local pages = 0
+		for _ in book do
+			pages += 1
+		end
+		for _, most in Config.PAGES do
+			if pages >= most then
+				Big:Grant(player, "pages_" .. most)
+			end
+		end
+		silver(player, Stuffs.ById[stuff].land)
+		if not Lands.open(Lines.ById[line].world) then
+			save(player).under[line] = true
+			ctx:Dirty(player, "under")
+		end
+	end
+	return true, first
+end
+
+-- Lands have opened since she was here: the lights of the guests from there come flying home, all at once.
+local function unfolded(player: any)
+	local under, came = save(player).under, {}
+	for _, row in Lines.List do
+		if under[row.id] and Lands.open(row.world) then
+			under[row.id] = nil
+			table.insert(came, row.id)
+		end
+	end
+	if #came > 0 then
+		ctx:Dirty(player, "under")
+		ctx.Bus:Publish("Home", player, { families = came })
+	end
+end
+
 function Friends:Wish(player: any, lines: { string }, land: string): any
 	local book, stuff = save(player).book, Lands.ById[land].stuff
 	for _, line in lines do
 		local known = false
 		for _, one in Stuffs.List do
-			known = known or book[line .. "_" .. one.id] == true
+			known = known or book[line .. "_" .. one.id] ~= nil
 		end
 		if not known then
 			return { line = line, stuff = stuff }
@@ -429,9 +545,9 @@ function Friends:Move(from: any, id: string, to: any): (string?, string?)
 	local new = "m" .. taker.next
 	taker.next += 1
 	taker.monsters[new] = monster
-	taker.book[monster.line .. "_" .. monster.stuff] = true
 	ctx:Dirty(from)
 	ctx:Dirty(to)
+	Friends:Page(to, monster.line, monster.stuff, monster.coat or nil)
 	if #taker.team < Config.TEAM and not blocked(to, "team") then
 		table.insert(taker.team, new)
 		changed(to)
@@ -520,6 +636,9 @@ function Friends.Init(context)
 	Big = ctx:GetSystem("Big")
 	blocks, posts = Providers.new("Friends.Block"), Providers.new("Friends.Post")
 	ctx:Global().out, ctx:Global().packs = {}, {}
+	ctx.Bus:Subscribe("Story.Heart", function(player, told)
+		silver(player, told.land)
+	end)
 	Big:RegisterKind("m", {
 		Look = function(body, player)
 			local user, id = Friends:Of(body)
@@ -532,18 +651,30 @@ function Friends.Init(context)
 			local x, z = where(owner)
 			local lead = Friends:Lead(owner) == id
 			local home = works(owner, id)
+			local hops = fights(owner) and table.find(save(owner).team, id) ~= nil
 			return {
 				natural = 0,
 				cap = Friends:Holds(owner, id),
 				owner = user,
 				purse = if home then "home" else "hand",
-				-- A kitten that runs behind her holds no lights: she sets it down first. A system (no wish) may ask without a player.
-				may = player == nil or player == owner and (lead or row ~= nil or home or homeward == body),
+				-- A kitten that runs behind her holds no lights: she sets it down first, or it hops into the ring (then only the ring
+				-- may ask, see the block below). A system (no wish) may ask without a player.
+				may = player == nil
+					or player == owner and (lead or row ~= nil or home or hops or homeward == body),
 				x = if row then row.x else x,
 				z = if row then row.z else z,
 			}
 		end,
 	})
+	Big:RegisterBlock("friends", function(player, body, wish)
+		if not wish or not fights(player) then
+			return false
+		end
+		local user, id = Friends:Of(body)
+		return user == player.UserId
+			and id ~= Friends:Lead(player)
+			and table.find(save(player).team, id) ~= nil
+	end)
 	ctx.Net:Handle("Team", team)
 	ctx.Net:Handle("Name", name)
 	ctx.Net:Handle("Dress", dress)
@@ -552,6 +683,7 @@ function Friends.Init(context)
 		Friends:Whistle(player, args.id)
 		return {}
 	end)
+	ctx.Bus:Subscribe("Kernel.PlayerReady", unfolded)
 	ctx:Every(1, function()
 		for _, player in ctx:Players() do
 			local x, z = where(player)

@@ -204,6 +204,86 @@ return function(t)
 			expect(bowed >= 6).toBe(true)
 		end)
 
+		it("does not lose one that is led far away, nor moves it from its place", function()
+			local w = world(3)
+			local herd = w.herd("mossbun", { 1 }, { alone = true, own = true, from = 0, till = 24, r = 14 })
+			local m = herd.list[1]
+			m.way = "lostBaby"
+			local p = w.player(3, 60, 0)
+			w.live(1)
+			expect(m.x ^ 2 + m.z ^ 2 < 1).toBe(true) -- it stands where it was put
+			t.Server("Wild", "Notice").Begin(m, "follow", p, w.now, 200)
+			p.vx = 8
+			w.live(60)
+			expect(p.x > 500).toBe(true)
+			expect((m.x - p.x) ^ 2 + (m.z - p.z) ^ 2 < 110 ^ 2).toBe(true)
+		end)
+
+		it(
+			"has a gesture for each family that points at somebody big, a small one or another land",
+			function()
+				local Lands, Lines = t.Content("Lands"), t.Content("Lines")
+				for line, habit in Habits do
+					expect(Herd.CODE[habit.sign.act] ~= nil).toBe(true)
+					local w = world(3)
+					local herd = w.herd(line, { 1, 1 }, { guest = 1, land = "toon" })
+					w.live(0.2)
+					local kitten, m = herd.list[1], herd.list[2]
+					kitten.x, kitten.z, m.x, m.z = 0, 10, 12, 10
+					local to = habit.sign.to
+					if to ~= "land" then
+						expect(w.life:Sign(m, w.now)).toBe(false) -- nobody big is here
+					end
+					local p = w.player(3, 0, -150)
+					w.live(0.1)
+					expect(w.life:Sign(m, w.now)).toBe(true)
+					local home = Lands.ById[Lines.ById[line].world]
+					local at = if to == "land" then home else p
+					local dx, dz = at.x - m.x, at.z - m.z
+					if to == "kitten" then
+						expect(m.tz > 10).toBe(true) -- behind it
+					elseif dx ~= 0 or dz ~= 0 then
+						local d = math.sqrt(dx * dx + dz * dz)
+						expect((-math.sin(m.face) * dx - math.cos(m.face) * dz) / d > 0.99).toBe(true)
+					end
+				end
+			end
+		)
+
+		it("lets only kittens ask whoever has not got three lights yet", function()
+			local function bows(size, pool)
+				local w = world(3)
+				local herd = w.herd("staticat", { size == 0 and 6 or 0, size == 1 and 6 or 0 })
+				local p, seen = w.player(size, 0, 0), false
+				p.pool = pool
+				w.live(120, function()
+					for _, m in herd.list do
+						seen = seen or m.notice ~= nil and m.notice.kind == "bow"
+					end
+				end)
+				return seen
+			end
+			expect(bows(0, 1)).toBe(true)
+			expect(bows(1, 1)).toBe(false)
+			expect(bows(1, 3)).toBe(true)
+		end)
+
+		it("does not hear a kitten behind its back, but sees one before its face", function()
+			for _, before in { false, true } do
+				local w = world(3)
+				local herd = w.herd("staticat", { 0, 1, 0, 0 })
+				local m = herd.list[1]
+				local p = w.player(0, 0, 0)
+				local noticed = false
+				w.live(40, function()
+					local side = if before then -1 else 1
+					p.x, p.z = m.x + math.sin(m.r) * 9 * side, m.z + math.cos(m.r) * 9 * side
+					noticed = noticed or m.notice ~= nil
+				end)
+				expect(noticed).toBe(before)
+			end
+		end)
+
 		it("races beside whoever gallops", function()
 			local raced, fastest = 0, 0
 			for seed = 1, 10 do
@@ -264,6 +344,52 @@ return function(t)
 	end)
 
 	describe("Herds", function()
+		it("lives in a clearing that one sees from the road, not among the reeds", function()
+			local Glade = t.Server("Wild", "Glade")
+			-- Reeds all over the west, a wall of them in the south, a road from west to east in the north.
+			local rows = {}
+			for x = -80, 0, 8 do
+				for z = -80, 80, 8 do
+					table.insert(rows, { x = x, z = z, tall = 9, wide = 3 })
+				end
+			end
+			for x = 0, 80, 6 do
+				table.insert(rows, { x = x, z = 40, tall = 9, wide = 3 })
+			end
+			local find = Glade.new({
+				Rows = function()
+					return rows
+				end,
+				Height = function()
+					return 5
+				end,
+				Road = function(_, _, z)
+					return if math.abs(z + 45) < 7 then 1 else 0
+				end,
+			}, function()
+				return true
+			end)
+			local list = find(0, 0, 60, "toon")
+			expect(#list > 0).toBe(true)
+			local best = list[1]
+			expect(best.x > 15 and best.z < 25).toBe(true)
+			expect(best.fromZ ~= nil and math.abs(best.fromZ + 45) < 7).toBe(true)
+			expect(find(0, 0, 60, "toon")[1].x).toBe(best.x)
+		end)
+
+		it("knows how each family would love to be beaten, and each land has all four", function()
+			local Loves, Lines = t.Content("Loves"), t.Content("Lines")
+			for _, lines in Lines.ByWorld do
+				local seen = {}
+				for _, line in lines do
+					local size = Loves[line.id]
+					expect(size ~= nil and size >= 0 and size <= 3).toBe(true)
+					expect(seen[size]).toBe(nil)
+					seen[size] = true
+				end
+			end
+		end)
+
 		it("puts only families there are, inside their land", function()
 			for land, list in Herds do
 				for _, set in list do

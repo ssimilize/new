@@ -21,6 +21,9 @@
 		"Friends:Trust(player, line, hearts) -> (number, boolean)",
 		"Friends:Knows(player, line) -> boolean",
 		"Friends:Wish(player, lines, land) -> any",
+		"Friends:Page(player, line, stuff, look?) -> (boolean, boolean)",
+		"Friends:Families(player) -> number",
+		"Friends:Kin(player, stuff) -> number",
 		"Friends:Own(player, what, id) -> ()",
 		"Friends:Out(player) -> { any }",
 		"Friends:By(x, z, reach) -> { string }",
@@ -31,7 +34,7 @@
 		"Friends:RegisterPost(name, fn)"
 	],
 	"events": [
-		"Topics Joined, Remembered, Trusted, Team, Out",
+		"Topics Joined, Home, Page, Remembered, Trusted, Team, Out",
 		"Actions Team, Name, Dress, Set, Whistle"
 	],
 	"extension_points": [

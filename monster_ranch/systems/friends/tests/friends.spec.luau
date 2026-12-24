@@ -4,8 +4,8 @@ return function(t)
 	local Memories, Lines = t.Content("Memories"), t.Content("Lines")
 	local Config = t.Shared("Friends", "Config")
 
-	local function world()
-		local h = t.TestKernel.new({ systems = { "big", "friends" } })
+	local function world(stubs)
+		local h = t.TestKernel.new({ systems = { "big", "friends" }, stubs = stubs })
 		local Friends, Big = h:System("Friends"), h:System("Big")
 		-- Puts the figure of a player somewhere, as the engine would.
 		local function stand(player, x, z)
@@ -52,7 +52,7 @@ return function(t)
 			expect(Friends:Team(p)).toEqual({ "m1", "m2", "m3" })
 			expect(Friends:List(p)).toEqual({ "m1", "m2", "m3", "m4" })
 			expect(h:LastEvent(p, "Friends.Joined").payload.id).toBe("m4")
-			expect(h:Client(p).profile.Friends.book.budling_ink).toBe(true)
+			expect(h:Client(p).profile.Friends.book.budling_ink).toBe(1)
 		end)
 
 		it("rides only friends, each once", function()
@@ -221,6 +221,96 @@ return function(t)
 			h:Advance(4)
 			h:Reject(p, "Friends.Name", { id = "m7", name = "Mine" })
 		end)
+
+		it(
+			"writes a page for each stuff and a look for each coat; twelve families are a light, twelve kin are silver",
+			function()
+				local h, Friends = world()
+				local Lines = t.Content("Lines")
+				local Coats = t.Content("Coats")
+				local Rules = t.Content("Big")
+				local p = h:Join()
+				expect({ Friends:Page(p, "budling", "ink") }).toEqual({ true, true })
+				expect({ Friends:Page(p, "budling", "ink") }).toEqual({ false, false })
+				expect({ Friends:Page(p, "budling", "ink", Coats.List[2].id) }).toEqual({ true, false })
+				expect(h:Client(p).profile.Friends.book.budling_ink).toBe(1 + 4)
+				local had = Friends:Families(p)
+				Friends:Page(p, "budling", "clay")
+				expect(Friends:Families(p)).toBe(had) -- another stuff is not another family
+				expect(Friends:Kin(p, "clay")).toBe(1)
+				local Big = h:System("Big")
+				local pool, pages = Big:Pool(p), 0
+				for _ in h:Client(p).profile.Friends.book do
+					pages += 1
+				end
+				for _, line in Lines.List do
+					if line.id ~= "budling" and pages < Config.PAGES[1] then
+						expect(Big:Pool(p)).toBe(pool)
+						Friends:Page(p, line.id, "clay")
+						pages += 1
+					end
+				end
+				expect(Big:Pool(p)).toBe(pool + (Rules.GRANTS.pages_25 or 0))
+			end
+		)
+
+		it("keeps the light of a guest from under the cloud at home until its land opens", function()
+			local Lands = t.Content("Lands")
+			local h, Friends = world()
+			local p = h:Join()
+			local had = Friends:Families(p)
+			Friends:Join(p, { line = "scarabit", stuff = "ink", way = wild().way, start = 0 })
+			expect(h:Client(p).profile.Friends.book.scarabit_ink).toBe(1) -- the page at once
+			expect(Friends:Families(p)).toBe(had)
+			local came
+			h.kernel.Bus:Subscribe("Friends.Home", function(who, what)
+				came = { who, what }
+			end)
+			h.kernel.Bus:Publish("Kernel.PlayerReady", p, {})
+			expect(came).toBe(nil)
+			table.insert(Lands.FIRST, "clay")
+			Lands.choose(Lands.FIRST)
+			h.kernel.Bus:Publish("Kernel.PlayerReady", p, {})
+			table.remove(Lands.FIRST)
+			expect(came).toEqual({ p, { families = { "scarabit" } } })
+			expect(Friends:Families(p)).toBe(had + 1)
+			came = nil
+			h.kernel.Bus:Publish("Kernel.PlayerReady", p, {})
+			expect(came).toBe(nil) -- once
+			Lands.choose(Lands.FIRST)
+		end)
+
+		it(
+			"lets the others hop into the ring, for the ring alone, and nobody comes or goes meanwhile",
+			function()
+				local busy
+				local h, Friends, Big, stand = world({
+					Mount = {
+						Busy = function()
+							return busy
+						end,
+					},
+				})
+				local p = h:Join()
+				Friends:Join(p, wild())
+				Friends:Join(p, wild("staticat"))
+				stand(p, 0, 0)
+				local second = Friends:Key(p, "m2")
+				expect((Big:SetSize(p, second, 1))).toBe(false) -- it runs behind her
+				busy = "ring"
+				h:Reject(p, "Big.Size", { key = second, size = 1 })
+				expect(Big:Size(second)).toBe(0)
+				expect((Big:SetSize(p, second, 1))).toBe(true) -- the ring asks
+				expect(Big:Size(second)).toBe(1)
+				expect((Big:SetSize(p, second, 3))).toBe(false) -- not bigger than it can hold
+				h:Advance(2)
+				h:Reject(p, "Friends.Team", { ids = { "m1" } })
+				h:Reject(p, "Friends.Set", { id = "m3" })
+				busy = nil
+				expect((Big:SetSize(p, second, 0))).toBe(true)
+				expect(Big:Free(p)).toBe(Big:Pool(p))
+			end
+		)
 
 		it("keeps four hundred at most", function()
 			local h, Friends = world()

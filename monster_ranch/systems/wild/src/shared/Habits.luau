@@ -9,6 +9,8 @@
 	  bold    0 runs from a leaf, 1 walks up to a hill          play   0 to 1: how much it wants to bow and race
 	  sleep   pile (in a heap), side (next to each other), alone, guard (one stays awake)
 	  swims   goes into water as if it were grass
+	  sign    its one gesture that points at something: "hill" = it turns to somebody big and does this, "kitten" = it hides behind the
+	          smallest one from somebody big, "land" = it looks over to another land (a guest: to its home under the cloud)
 ]]
 
 export type Habit = {
@@ -22,6 +24,7 @@ export type Habit = {
 	play: number,
 	sleep: string,
 	swims: boolean?,
+	sign: { to: string, act: string },
 }
 
 local function habit(row: any): Habit
@@ -34,6 +37,7 @@ local Habits: { [string]: Habit } = {
 	-- ─── Toon Meadows ───
 	budling = habit({
 		far = "Sits in the grass like a flower, and pops out behind you.",
+		sign = { to = "kitten", act = "peek" },
 		scene = "hide",
 		day = {
 			graze = 3,
@@ -51,6 +55,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	staticat = habit({
 		far = "Runs in a line that stops all at once; the last one is always late.",
+		sign = { to = "hill", act = "stretch" },
 		scene = "line",
 		with = { go = 1.7, stop = 1.1, late = true, freeze = "shiver" },
 		day = {
@@ -72,6 +77,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	inklet = habit({
 		far = "One makes a face, and a beat later they all make it.",
+		sign = { to = "kitten", act = "shy" },
 		scene = "copy",
 		with = { list = { "wave", "spin", "shy", "boing", "proud" } },
 		day = { sit = 3, wander = 2, look = 2, shy = 2, trick1 = 2, tilt = 2, peek = 2, greet = 1 },
@@ -82,6 +88,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	cometkit = habit({
 		far = "They press together, count to three and shoot apart like a star.",
+		sign = { to = "land", act = "boing" },
 		scene = "star",
 		with = { act = "cheer" },
 		day = { wander = 3, tag = 3, tailspin = 2, trick1 = 2, stretch = 1, awe = 2, roll = 1, graze = 1 },
@@ -94,6 +101,7 @@ local Habits: { [string]: Habit } = {
 	-- ─── Jelly Lagoon ───
 	bubblin = habit({
 		far = "Stand in a row, and a wave runs through it, there and back.",
+		sign = { to = "hill", act = "awe" },
 		scene = "wave",
 		with = { act = "boing", rest = "stand" },
 		day = {
@@ -114,6 +122,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	jellow = habit({
 		far = "Two and two turn around each other, slowly, without a sound.",
+		sign = { to = "land", act = "awe" },
 		scene = "waltz",
 		day = { wander = 3, awe = 2, spin = 2, look = 1, doze = 2, trick1 = 1, greet = 1 },
 		pace = 0.7,
@@ -124,6 +133,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	tempestray = habit({
 		far = "Draws a great eight into the land, one behind the other, never two in the middle.",
+		sign = { to = "land", act = "call" },
 		scene = "eight",
 		day = { wander = 5, tag = 2, look = 1, trick1 = 1, shake = 1, spin = 1, lie = 1 },
 		pace = 1.2,
@@ -134,6 +144,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	gulperling = habit({
 		far = "One tells a story, the others sit before it with their mouths open.",
+		sign = { to = "hill", act = "wow" },
 		scene = "audience",
 		with = { teller = "trick1", hears = "tilt" },
 		day = { doze = 3, wander = 2, yawn = 2, eat = 1, shy = 1, sit = 2, trick1 = 1 },
@@ -147,6 +158,7 @@ local Habits: { [string]: Habit } = {
 	-- ─── Clay Canyon ───
 	pebblet = habit({
 		far = "Sit still and are stones. Until one has to sneeze.",
+		sign = { to = "hill", act = "proud" },
 		scene = "statues",
 		day = { curl = 4, doze = 2, graze = 1, wander = 2, shove = 1, look = 1, stretch = 1 },
 		pace = 0.65,
@@ -157,6 +169,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	mudpuff = habit({
 		far = "Rolls in the mud one after the other, then all shake at once.",
+		sign = { to = "hill", act = "shake" },
 		scene = "wave",
 		with = { act = "roll", rest = "sit", last = "shake" },
 		day = { roll = 3, shake = 2, wander = 2, drink = 2, lie = 2, graze = 2, sneeze = 1, trick1 = 1 },
@@ -168,6 +181,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	castlet = habit({
 		far = "A caravan: nose to tail, very slowly, and at every stop somebody looks out.",
+		sign = { to = "kitten", act = "peek" },
 		scene = "procession",
 		with = { stop = "peek" },
 		day = { graze = 3, doze = 2, peek = 2, wander = 1, look = 1, yawn = 1 },
@@ -179,6 +193,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	scarabit = habit({
 		far = "Two rings, one in the other, turning against each other around the noon.",
+		sign = { to = "land", act = "proud" },
 		scene = "ring",
 		with = { two = true, last = "cheer" },
 		day = { wander = 3, shove = 2, proud = 2, graze = 1, trick1 = 1, look = 1, tag = 1 },
@@ -189,6 +204,7 @@ local Habits: { [string]: Habit } = {
 	-- ─── Plush Hills ───
 	mochibun = habit({
 		far = "Lie on a heap like dumplings, and the heap breathes.",
+		sign = { to = "kitten", act = "shy" },
 		scene = "pile",
 		with = { act = "doze", last = "boing" },
 		day = { lie = 3, doze = 2, boing = 2, graze = 2, wander = 2, trick1 = 1, yawn = 1, greet = 1 },
@@ -199,6 +215,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	pengling = habit({
 		far = "Stand pressed together, and the ones outside keep pushing in.",
+		sign = { to = "kitten", act = "shiver" },
 		scene = "huddle",
 		day = { shiver = 2, wander = 3, proud = 2, bump = 1, trick1 = 2, look = 1, greet = 1 },
 		pace = 0.75,
@@ -209,6 +226,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	drizzlet = habit({
 		far = "Jumps in a ring, one after the other, as if there were puddles.",
+		sign = { to = "land", act = "hop" },
 		scene = "wave",
 		with = { act = "hop", rest = "stand", ring = true },
 		day = { drink = 2, wander = 3, boing = 2, sit = 1, shake = 2, trick1 = 1, awe = 1 },
@@ -218,6 +236,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	tinselkit = habit({
 		far = "Sings in a half circle; whoever is on steps forward.",
+		sign = { to = "land", act = "call" },
 		scene = "concert",
 		day = { call = 2, wander = 3, tailspin = 2, sit = 1, stretch = 1, trick1 = 2, tag = 2 },
 		pace = 1.1,
@@ -228,6 +247,7 @@ local Habits: { [string]: Habit } = {
 	-- ─── Foil Fair ───
 	nullkit = habit({
 		far = "Runs around nothing in a ring that gets smaller and smaller. Then: plop, and all fly apart.",
+		sign = { to = "land", act = "sit" },
 		scene = "spiral",
 		day = { tailspin = 2, wander = 3, tag = 2, peek = 2, stretch = 1, sit = 1, trick1 = 1, curl = 1 },
 		pace = 1.15,
@@ -238,6 +258,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	lodebug = habit({
 		far = "Creeps apart, and clack: a chain again.",
+		sign = { to = "hill", act = "beg" },
 		scene = "chain",
 		day = { wander = 2, shove = 2, graze = 2, bump = 2, shake = 1, look = 1, trick1 = 1 },
 		pace = 0.8,
@@ -247,6 +268,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	brassling = habit({
 		far = "Walks in a ring by the second: tick, stand, tock, stand.",
+		sign = { to = "land", act = "tilt" },
 		scene = "ring",
 		with = { tick = 0.55, last = "proud" },
 		day = { wander = 3, stretch = 1, proud = 1, trick1 = 2, tilt = 2, tag = 1, sit = 1 },
@@ -256,6 +278,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	lanternling = habit({
 		far = "A chain of lights that wanders over the hills at dusk.",
+		sign = { to = "land", act = "awe" },
 		scene = "procession",
 		with = { stop = "awe" },
 		day = { wander = 3, awe = 2, doze = 1, trick1 = 1, look = 1, graze = 1 },
@@ -267,6 +290,7 @@ local Habits: { [string]: Habit } = {
 	-- ─── Painted Forest ───
 	mossbun = habit({
 		far = "Graze in a ring, and all at once every one of them leaps into the air.",
+		sign = { to = "kitten", act = "peek" },
 		scene = "fairyring",
 		day = { graze = 6, wander = 3, look = 2, lie = 1, boing = 1, greet = 1, trick1 = 1 },
 		bold = 0.3,
@@ -275,6 +299,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	silklet = habit({
 		far = "Two rows walk through each other and back, like needles that knit.",
+		sign = { to = "kitten", act = "shy" },
 		scene = "weave",
 		day = { wander = 3, sit = 2, awe = 1, trick1 = 2, shy = 1, stretch = 1, doze = 1 },
 		pace = 0.6,
@@ -284,6 +309,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	prismite = habit({
 		far = "One flashes, and it runs along the row until the last one, who falls over.",
+		sign = { to = "hill", act = "cheer" },
 		scene = "wave",
 		with = { act = "spin", rest = "stand", topple = true },
 		day = { stand = 2, wander = 2, trick1 = 2, curl = 1, look = 1, tilt = 1, graze = 1 },
@@ -294,6 +320,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	aurowl = habit({
 		far = "Sit in a row at midnight and turn their heads, one after the other.",
+		sign = { to = "land", act = "call" },
 		scene = "wave",
 		with = { act = "tilt", rest = "sit" },
 		day = { sit = 4, tilt = 3, look = 2, wander = 2, trick1 = 1, doze = 1 },
@@ -305,6 +332,7 @@ local Habits: { [string]: Habit } = {
 	-- ─── Film City ───
 	batterfly = habit({
 		far = "An orchestra: one waves its arms in front, the others answer.",
+		sign = { to = "hill", act = "dance" },
 		scene = "audience",
 		with = { teller = "trick1", hears = "dance" },
 		day = { wander = 3, call = 1, spin = 1, trick1 = 2, look = 1, sit = 1, tag = 2 },
@@ -314,6 +342,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	boolet = habit({
 		far = "Creep up behind you in a row, and hide their faces when you turn round.",
+		sign = { to = "kitten", act = "shy" },
 		scene = "creep",
 		day = { peek = 3, wander = 2, shy = 2, trick1 = 2, spin = 1, look = 1 },
 		pace = 0.8,
@@ -323,6 +352,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	wyrmlet = habit({
 		far = "A train: all in one line, with stations and somebody who whistles.",
+		sign = { to = "land", act = "call" },
 		scene = "line",
 		with = { go = 5, stop = 2.2, freeze = "call", tight = true },
 		day = { wander = 3, lie = 2, call = 1, proud = 1, trick1 = 1, stretch = 1, shake = 1 },
@@ -333,6 +363,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	eclipsette = habit({
 		far = "All look at the same spot in the sky and get up one after the other.",
+		sign = { to = "hill", act = "awe" },
 		scene = "gaze",
 		day = { sit = 3, awe = 2, proud = 2, wander = 2, trick1 = 2, look = 1 },
 		pace = 1.05,
@@ -342,6 +373,7 @@ local Habits: { [string]: Habit } = {
 	-- ─── Fluff Peaks ───
 	cindlet = habit({
 		far = "Sit around a fire that is not there; one after the other jumps over it.",
+		sign = { to = "hill", act = "hop" },
 		scene = "campfire",
 		day = { wander = 3, tag = 3, tailspin = 2, sneeze = 1, trick1 = 1, stretch = 1, lie = 1, greet = 1 },
 		pace = 1.15,
@@ -352,8 +384,9 @@ local Habits: { [string]: Habit } = {
 	}),
 	yetikit = habit({
 		far = "Two and two push, belly against belly. Nobody ever wins.",
+		sign = { to = "hill", act = "proud" },
 		scene = "sumo",
-		day = { shove = 2, sit = 2, roll = 2, wander = 2, yawn = 1, giggle = 1, graze = 1, trick1 = 1 },
+		day = { shove = 2, sit = 2, lie = 1, wander = 2, yawn = 2, giggle = 1, graze = 1, trick1 = 1 },
 		pace = 0.8,
 		bold = 0.85,
 		play = 0.8,
@@ -361,6 +394,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	frostfly = habit({
 		far = "Travel in the shape of an arrow, and the point keeps changing.",
+		sign = { to = "land", act = "stretch" },
 		scene = "flock",
 		day = { wander = 3, awe = 1, shiver = 1, spin = 1, trick1 = 1, sit = 1, graze = 1 },
 		pace = 1.1,
@@ -369,6 +403,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	floelet = habit({
 		far = "Winds through the land like a river, one long slow line.",
+		sign = { to = "land", act = "awe" },
 		scene = "line",
 		with = { slow = true, tight = true },
 		day = { wander = 3, doze = 2, drink = 1, awe = 1, trick1 = 1, lie = 1 },
@@ -381,6 +416,7 @@ local Habits: { [string]: Habit } = {
 	-- ─── The Moon ───
 	gravitoad = habit({
 		far = "Leapfrog without end: the last one always wants to be the first.",
+		sign = { to = "hill", act = "boing" },
 		scene = "leapfrog",
 		day = { boing = 3, sit = 3, wander = 2, trick1 = 1, yawn = 1, look = 1 },
 		pace = 0.9,
@@ -389,6 +425,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	twinklet = habit({
 		far = "Run to their places and stand as a star picture; then they twinkle.",
+		sign = { to = "kitten", act = "shiver" },
 		scene = "stars",
 		day = { boing = 2, wander = 3, awe = 2, graze = 1, trick1 = 1, greet = 1, tag = 1 },
 		bold = 0.45,
@@ -397,6 +434,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	orbiton = habit({
 		far = "The biggest sits in the middle, the others circle around it, each on its own path.",
+		sign = { to = "hill", act = "spin" },
 		scene = "orbit",
 		day = { stand = 2, wander = 3, spin = 2, trick1 = 1, look = 1, doze = 1 },
 		pace = 0.85,
@@ -406,6 +444,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	dawnling = habit({
 		far = "Stand in a half circle towards the morning and bow to the sun.",
+		sign = { to = "land", act = "yawn" },
 		scene = "gaze",
 		with = { east = true, act = "stretch" },
 		day = { proud = 3, wander = 3, stretch = 1, sit = 1, trick1 = 1, look = 1, call = 1 },

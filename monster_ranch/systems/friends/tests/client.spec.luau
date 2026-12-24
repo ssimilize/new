@@ -45,6 +45,44 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("shows of others only whom they have set down", function()
+			local h, p, Friends, c = world()
+			local q = h:Join()
+			for _ = 1, 2 do
+				Friends:Join(q, { line = "budling", stuff = "ink", way = "cub", start = 1 })
+			end
+			c:Advance(2)
+			local mine, key = c.kernel:Get("Friends"), Friends:Key(q, "m2")
+			expect(c:Store("global.Friends.packs")["u" .. q.UserId] ~= nil).toBe(true)
+			expect(#mine:Pack(q.UserId)).toBe(0)
+			expect(#mine:Pack(p.UserId)).toBe(2)
+			expect(mine:Body(key)).toBe(nil)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("sets a friend down and calls it back with the same touch", function()
+			local _, p, Friends, c = world()
+			-- Her figure, as the engine shows it to the server.
+			p.Character = {
+				FindFirstChild = function(_, what)
+					return if what == "HumanoidRootPart" then c.character.PrimaryPart else nil
+				end,
+			}
+			c:Advance(2)
+			local mine, key = c.kernel:Get("Friends"), Friends:Key(p, "m2")
+			expect(mine:IsOut("m2")).toBe(false)
+			expect((mine:Place("m2"))).toBe(true)
+			c:Advance(1)
+			expect(mine:IsOut("m2")).toBe(true)
+			expect(#Friends:Out(p)).toBe(1)
+			expect(mine:Body(key) ~= nil).toBe(true)
+			expect((mine:Place("m2"))).toBe(true)
+			c:Advance(1)
+			expect(mine:IsOut("m2")).toBe(false)
+			expect(#Friends:Out(p)).toBe(0)
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("shows a friend in the album: name it, turn the page, let it lead", function()
 			local h, p, Friends, c = world({ "big", "hud", "friends" })
 			Friends:Remember(p, "race", "m2")
@@ -76,6 +114,8 @@ return function(t)
 			expect(called()).toBe("Pip")
 			c:Click(part("First_race"))
 			c:Advance(0.5)
+			local Memories = t.Content("Memories")
+			expect(c:HasText(Memories.ById.race.name)).toBe(true) -- a touch says what it is
 			c:Close("Friends.Album")
 			c:Advance(1)
 			expect(c:Problems()).toEqual({})
@@ -99,6 +139,7 @@ return function(t)
 					end
 				end
 				expect(n).toBe(4)
+				expect(page:FindFirstChild("Closed", true) ~= nil).toBe(not Lands.open(land.id))
 			end
 			expect(c:Problems()).toEqual({})
 			c:Close("Friends.Book")

@@ -21,6 +21,8 @@
 
 local sin, cos, sqrt, min, max = math.sin, math.cos, math.sqrt, math.min, math.max
 
+local Config = require(game:GetService("ReplicatedStorage").Systems.Wild.Config)
+
 local Notice = {}
 
 local MOST = 3 -- of one herd
@@ -72,6 +74,13 @@ local function meet(life, h, m, p, now: number): boolean
 			return true
 		end
 		return false
+	end
+	if p.size == 0 and gap < 0 and not fast then
+		-- Nobody hears a kitten behind its back: that is how one says boo (tasks, shared/Boo has the same angle).
+		local front = -sin(m.r) * (p.x - m.x) - cos(m.r) * (p.z - m.z)
+		if front < 0.35 * far then
+			return false
+		end
 	end
 	if gap >= 2 then
 		if far > reach then
@@ -173,8 +182,11 @@ local function bore(m, p, now: number, seconds: number)
 	return false
 end
 
--- Play with me! One at a time asks one player.
+-- Play with me! One at a time asks one player. Whoever is new is asked by kittens only; the others look, and go on eating.
 local function ask(life, m, p, now: number): boolean
+	if m.size > 0 and p.pool and p.pool < Config.ASKS then
+		return bore(m, p, now, 30)
+	end
 	if (p.asked or 0) > now or life.rng:Next() > 0.25 + 0.75 * m.habit.play or m.size > 2 and p.size == 0 then
 		return bore(m, p, now, 30)
 	end

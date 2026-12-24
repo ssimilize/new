@@ -1,5 +1,5 @@
 --[[
-	Friends, client: what I own, and the two who go along behind every rider near (Pal). The lead belongs to mount.
+	Friends, client: what I own, the two who go along behind me, and whoever others have set down near me (Pal). The lead belongs to mount.
 
 	Get it with ctx:Get("Friends").
 
@@ -10,6 +10,8 @@
 	  Friends:Trust(line) -> hearts, of how many
 	  Friends:Body(key) -> critter | nil              one of those who go along, anybody's
 	  Friends:Pack(user) -> { critter }
+	  Friends:IsOut(id) -> boolean                    it was set down and stands somewhere
+	  Friends:Place(id) -> boolean, why               one touch for both: it stays here, or comes back if it was set down (asks the server)
 	  Friends.Photos                                  the pictures of the first times of this visit
 	Screens   Friends.Album { id }                    Friends.Book { land }
 ]]
@@ -104,6 +106,14 @@ function Friends:Pack(user: number): { any }
 	return list
 end
 
+function Friends:IsOut(id: string): boolean
+	return (ctx.Store:Get("global.Friends.out") or {})[Friends:Key(id)] ~= nil
+end
+
+function Friends:Place(id: string): (boolean, any)
+	return ctx.Net:Request(if Friends:IsOut(id) then "Whistle" else "Set", { id = id })
+end
+
 -- ─── Those who go along ──────────────────────────────────────────────────────────────
 
 local function clear(name: string)
@@ -183,6 +193,10 @@ local function look()
 		local seen = leader and (me or (leader.at - camera.CFrame.Position).Magnitude < SHOWN)
 		local still = {}
 		for index, row in if seen then list else {} do
+			-- Of others one sees only those they have set down: who merely runs behind them is not drawn (NUMBERS.md 14.11).
+			if not me and not out[row.key] then
+				continue
+			end
 			still[row.key] = true
 			local pal = pack.pals[row.key]
 			if pal and not same(pal.row, row) then

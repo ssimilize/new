@@ -17,12 +17,16 @@ return {
 	SCENE = { 32, 70 }, -- seconds between two things the herd does together
 	TRIP = { 150, 320 },
 	GROW = 75, -- seconds until a herd that lost one has a new one, when nobody looks
-	WANDERER = 40, -- one in so many wears the stuff of another land
+	GUESTS = { n = { 2, 2, 1, 0 }, r = 34, places = 8 }, -- a family from another land, here for seven days: how many, how wide, in how many places in turn
 	MARKS = 3,
 	BODIES = { 18, 30, 38 }, -- critters at once by Prefs.Quality, those of others included (Critters/Limits); the rest are shapes
 	TINY = 9, -- pixels: a critter is not worth it below
 	REST = 7200, -- seconds of play a way rests for a player whom it gave a friend
 	-- The bowl of stone beside the gate of a home (frame of the ranch: home/Config.GATE is 0, 46). `after` = seconds of play until it stands there.
 	BOWL = { x = 9, z = 48, reach = 16, away = 7200, after = 2400 },
+	-- The gesture that points at something (Habits.sign): how often instead of an everyday act, how far a big one is seen, and how near
+	-- a small one must be to hide behind it.
+	SIGN = { often = 0.09, far = 260, small = 40 },
+	ASKS = 3, -- lights of her own: before that only kittens ask her for a fight (NUMBERS.md 15.3)
 	WAYS = 5, -- seconds between two looks of a way
 }

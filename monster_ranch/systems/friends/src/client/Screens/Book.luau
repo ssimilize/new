@@ -1,10 +1,13 @@
 --[[
 	Book: 36 families in nine stuffs, 324 patches. One page for each land with the four families at home there: a chalk outline until
 	one of them is your friend, then felt; the hearts of the family; and nine little patches, one for each stuff you have it in.
-	What it is known by stands beside it from the first day: that is how one finds it.
+	A patch wears a band in the colour of every coat she has had it in there: with all ten it shimmers like a rainbow.
+	What it is known by stands beside it from the first day: that is how one finds it. The families of a land that is not open yet
+	are grey shadows, until a guest or an egg has brought one.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Coats = require(ReplicatedStorage.Content.Coats)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Live = require(ReplicatedStorage.Packages.Live)
@@ -14,6 +17,24 @@ local Worlds = require(ReplicatedStorage.Content.Worlds)
 local WIDE, HIGH = 548, 304
 local LEAVE = 0.25
 local ALL = #Lines.List * #Stuffs.List
+
+-- The colours of a page: its stuff first, then each coat that is in it (bit 0 = the plain coat, then content/Coats).
+local function bands(base: Color3, page: number): ColorSequence
+	local list = { base }
+	for index, coat in Coats.List do
+		if bit32.btest(page, 2 ^ index) then
+			table.insert(list, coat.colour)
+		end
+	end
+	local keys = {}
+	for i, colour in list do
+		table.insert(keys, ColorSequenceKeypoint.new(if #list == 1 then 0 else (i - 1) / (#list - 1), colour))
+	end
+	if #keys == 1 then
+		table.insert(keys, ColorSequenceKeypoint.new(1, base))
+	end
+	return ColorSequence.new(keys)
+end
 
 return {
 	Build = function(ctx)
@@ -38,13 +59,13 @@ return {
 			return false
 		end
 
-		local function family(index: number, line: any): any
+		local function family(index: number, line: any, open: boolean): any
 			local x, y = (index - 1) % 2 * 256, (index - 1) // 2 * 98
 			local patches, hearts = {}, {}
 			for i, stuff in Stuffs.List do
 				local world = Worlds.ById[stuff.land]
 				local function mine(): boolean
-					return book()[line.id .. "_" .. stuff.id] == true
+					return book()[line.id .. "_" .. stuff.id] ~= nil
 				end
 				table.insert(
 					patches,
@@ -52,12 +73,18 @@ return {
 						Name = "Stuff_" .. stuff.id,
 						Position = UDim2.fromOffset((i - 1) * 17, 0),
 						Size = UDim2.fromOffset(14, 14),
-						BackgroundColor3 = world.colours.base,
+						BackgroundColor3 = Color3.new(1, 1, 1),
 						BackgroundTransparency = function()
 							return if mine() then 0 else 0.82
 						end,
 						Children = {
 							Make("UICorner", { CornerRadius = UDim.new(0, 4) }),
+							Make("UIGradient", {
+								Rotation = 45,
+								Color = function()
+									return bands(world.colours.base, book()[line.id .. "_" .. stuff.id] or 0)
+								end,
+							}),
 							Make("UIStroke", {
 								Thickness = 1.5,
 								Color = function()
@@ -97,7 +124,7 @@ return {
 						Form = 3,
 						Size = 78,
 						State = function()
-							return if has(line.id) then "now" else "chalk"
+							return if has(line.id) then "now" elseif open then "chalk" else "no"
 						end,
 						Position = UDim2.fromOffset(0, 2),
 					}),
@@ -118,7 +145,9 @@ return {
 					}),
 					Kit.Text({
 						Name = "Known",
-						Text = far[line.id] or "Not met yet",
+						Text = if open or has(line.id)
+							then far[line.id] or "Not met yet"
+							else "Still under its cloud",
 						Style = "small",
 						Align = "left",
 						Top = true,
@@ -165,6 +194,7 @@ return {
 										else UDim2.fromOffset(22, 22)
 								end,
 								BackgroundColor3 = world.colours.base,
+								BackgroundTransparency = if Lands.open(one.id) then 0 else 0.7, -- still folded up
 								Children = {
 									Make("UICorner", { CornerRadius = UDim.new(0.35, 0) }),
 									Make("UIStroke", {
@@ -200,8 +230,11 @@ return {
 								local here, list = land(), {}
 								for _, line in Lines.List do
 									if line.world == here then
-										table.insert(list, family(#list + 1, line))
+										table.insert(list, family(#list + 1, line, Lands.open(here)))
 									end
+								end
+								if not Lands.open(here) then
+									table.insert(list, Make("Frame", { Name = "Closed", Visible = false }))
 								end
 								return Make("Frame", {
 									Name = here,

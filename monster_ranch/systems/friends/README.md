@@ -12,11 +12,18 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section friends. Message
   are a house one sits on your head; when you stand they get off, play with each other, and curl up when you stay long (`client/Pal`).
 - **The album** (`Screens/Album`): one friend a page; its four bodies as outlines that fill (3, 8 and 20 different first times), and the 36
   first times, each on a patch of the land where it was. A real photo lies on it as long as the visit lasts.
+- **A guest from under the cloud** fills its page at once and does everything a friend does, but it counts as a family (`Families`) only
+  when its own land is open. At the first join after that `Home { families }` says whose lights come flying home.
 - **The book** (`Screens/Book`): 36 families in nine stuffs, 324 patches; each family with the sentence it is known by and its hearts.
 
 ## Decided here
 
+- Of other players you see the monster they ride and those they have set down; the two that run behind them are not drawn (`NUMBERS.md` 14.11).
+- A page of the book is a number: bit 0 the plain coat, then the ten coats. A patch gets a band in the colour of each. `Page` writes it; 25, 50
+  and 75 pages give a light of your own (`Big:Grant`; NUMBERS.md 17), 12, 24 and 36 families in one stuff sew silver into the patch of its land (`Story:Sew`).
 - Where a follower runs is up to each screen; only who they are is told (`global.packs`). Their place is never used for a rule.
+- One touch for both (`Friends:Place`): who runs behind you stays here, who was set down comes back.
+- In the ring all three may have lights, but only the ring gives them; nobody joins or leaves the team meanwhile.
 - A set-down friend comes back by itself from 260 studs away. Its lights come back with it.
 - A memory is written as `"<land> <size> <day>"`: enough to draw its patch again; photos are not saved, the engine has no place for them.
 - A friend that goes over to another player (`Move`) takes its name, its first times and its coat along. The coat stays on it.

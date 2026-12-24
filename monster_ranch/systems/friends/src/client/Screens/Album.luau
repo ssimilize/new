@@ -120,15 +120,16 @@ return {
 				return (monster() or { memories = {} }).memories[row.id]
 			end
 			local spot = UDim2.fromOffset((index - 1) % ROW * CELL, (index - 1) // ROW * CELL)
-			return Make("TextButton", {
+			local cell: any
+			cell = Make("TextButton", {
 				Name = "First_" .. row.id,
 				Text = "",
 				BackgroundTransparency = 1,
 				Position = spot,
 				Size = UDim2.fromOffset(CELL - 2, CELL - 2),
 				On = {
-					Activated = function(gui)
-						Kit.Tip(gui, row.name)
+					Activated = function()
+						Kit.Tip(cell, row.name)
 					end,
 				},
 				Children = {
@@ -178,6 +179,7 @@ return {
 					end,
 				},
 			})
+			return cell
 		end
 
 		-- The name is where one writes it: touch it and type. The server has it checked by Roblox before anybody sees it.
