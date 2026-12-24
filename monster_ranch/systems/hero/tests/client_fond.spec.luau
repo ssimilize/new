@@ -18,6 +18,11 @@ return function(t)
 			LookAt = function() end,
 			Own = function(_, name)
 				b.own = name
+				return {
+					Stop = function()
+						b.own = nil
+					end,
+				}
 			end,
 			Local = function()
 				return CF.new(0, 5, b.mouth) -- as far from her face as b.mouth says
@@ -76,7 +81,8 @@ return function(t)
 		}
 		if cuddle then
 			function Mount.Cuddle(_, on)
-				b.cuddles += if on then 1 else -1
+				b.cuddles = if on then 1 else 0
+				b.cheek = on == true
 			end
 		end
 		local ctx = {
@@ -208,11 +214,17 @@ return function(t)
 		end)
 
 		it("touches noses first, if they can, and not again a moment later", function()
-			local b = bench()
+			local b = bench(true)
 			b.mouth = 1
 			b.finger(0)
 			b.go(0.5)
-			expect({ b.walker._gesture, b.own, b.hands or false }).toEqual({ "nosehorse", "boop", false })
+			-- They have touched: its head goes up again, there is a heart, and from now on it gives her a cheek.
+			expect({ b.walker._gesture, b.own or false, b.hands or false }).toEqual({
+				"nosehorse",
+				false,
+				false,
+			})
+			expect({ b.hearts, b.cheek }).toEqual({ 1, true })
 			b.go(1.5)
 			expect(b.hands).toBe("fondhorse")
 			b.finger(nil)
@@ -221,6 +233,26 @@ return function(t)
 			b.finger(0)
 			b.go(0.5)
 			expect(b.poses).toEqual({ "fondhorse" })
+		end)
+
+		it("lets it turn its nose to her first, and goes on without when it does not come near", function()
+			local b = bench(true)
+			b.mouth = 4
+			b.finger(0)
+			b.go(0.6)
+			expect({ b.walker._gesture or false, b.own or false, b.cheek }).toEqual({ false, false, false })
+			b.mouth = 1.8 -- before her now, but still too high up to touch
+			b.go(0.2)
+			expect({ b.walker._gesture, b.own }).toEqual({ "nosehorse", "nose" })
+			b.go(0.2)
+			b.mouth = 1.2
+			b.go(0.1)
+			expect({ b.hearts, b.own or false }).toEqual({ 1, false })
+			local other = bench(true)
+			other.mouth = 4
+			other.finger(0)
+			other.go(2)
+			expect({ other.hands, other.hearts, other.cheek }).toEqual({ "fondhorse", 1, true }) -- the heart is of her hand
 		end)
 
 		it("goes on when it grows under her hand, in the way of the new size", function()

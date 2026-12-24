@@ -11,7 +11,7 @@
 		fond:Has(user?) -> boolean        the same from the first moment on, while she still calls it
 		fond:Step(dt)                     after the walkers
 
-	Mount:Cuddle brings the monster to her and turns the two to each other.
+	Mount:Cuddle brings the monster to her and turns the two to each other: its nose to hers ("nose"), then a cheek for the hand (true).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,7 +22,12 @@ Fond.__index = Fond
 
 local CALLS = 0.8 -- studs further away than her hand: she calls it
 local NOSES = 45 -- seconds until two noses are news again
-local MEETS = 3.4 -- studs between her face and its mouth: nearer, and they can touch
+local MEETS = 1.9 -- studs aside its mouth may be from her head for their noses to touch
+local TURNS = 0.9 -- seconds it may take to turn its nose to her
+local HOPES = 8 -- studs: is its mouth further off than that, it does not try
+local TOUCHES = 1.35 -- studs from the middle of her head: there her nose is
+local KISS = 2.4 -- was it so near, there are hearts
+local DIPS = 2.6 -- seconds its nose would take to the ground and up again
 local COME = 0.7 -- seconds of that call, at least, when it is there at once
 local GROWN = 0.9 -- seconds until she has got over it, and strokes it again
 local COMES = 5 -- seconds it may take until it is beside her
@@ -56,11 +61,15 @@ function Fond:Begin(user: number?): boolean
 		calls = Mount.Cuddle ~= nil,
 	}
 	self:_sized(love)
+	local last = self.nosed[walker]
+	if not last or os.clock() - last >= NOSES then
+		love.nose = Wear.Poses.Fond.NOSE[love.size + 1] or nil
+	end
 	local gap = walker.Hero:Side(critter)
 	if not gap or not love.calls and gap > love.reach then
 		return false
 	end
-	if love.calls and Mount:Cuddle(true, user) == false then
+	if love.calls and Mount:Cuddle(if love.nose then "nose" else true, user) == false then
 		return false
 	end
 	self.list[walker] = love
@@ -89,30 +98,68 @@ function Fond:_shows(walker: any, love: any, name: string)
 	walker:Pose(name)
 end
 
--- Its nose is where hers is: they touch.
-function Fond:_noses(walker: any, love: any): boolean
-	local critter, name = love.critter, Wear.Poses.Fond.NOSE[love.size + 1]
-	local last = self.nosed[walker]
-	if not name or last and os.clock() - last < NOSES then
+local function mouth(critter: any): Vector3
+	return (critter.place * critter:Local("mouth")).Position
+end
+
+-- Two noses, once in a while: it turns its nose to her and brings it down to her face, or she goes down to it. true: that comes first.
+function Fond:_noses(walker: any, love: any, dt: number): boolean
+	local critter, name = love.critter, love.nose
+	if not name then
 		return false
 	end
 	local head = walker.Hero:Head().Position
-	local mouth = (critter.place * critter:Local("mouth")).Position
-	if (mouth - head).Magnitude > MEETS then
+	local way = mouth(critter) - head
+	local aside = math.sqrt(way.X * way.X + way.Z * way.Z)
+	if aside > MEETS then
+		love.turns = (love.turns or 0) + dt
+		if aside < HOPES and love.turns < TURNS then
+			return true
+		end
+		self:_nosed(love)
 		return false
 	end
 	self.nosed[walker] = os.clock()
 	self:_shows(walker, love, name)
-	critter:LookAt(head)
-	critter:Own("boop")
-	task.delay(0.45, function()
-		if self.list[walker] == love and not critter.gone then
-			local at = (critter.place * critter:Local("mouth")).Position
-			self.ctx.Stage.Sound:Play("heart", { at = at })
-			self.ctx.Stage.Fx:Burst("hearts", at, { size = LARGE[love.size + 1] })
-		end
-	end)
+	if love.size > 0 then
+		love.dip = critter:Own("nose", { seconds = DIPS })
+	else
+		critter:LookAt(head)
+		love.dip = critter:Own("boop")
+	end
+	love.touch = { t = 0, least = math.huge }
 	return true
+end
+
+-- From now on it gives her a cheek.
+function Fond:_nosed(love: any)
+	love.nose, love.touch = nil, nil
+	if love.calls then
+		self.ctx:Get("Mount"):Cuddle(true, love.user)
+	end
+end
+
+-- On the way to each other. Where they touch it stays for a breath, and lifts its head again.
+function Fond:_touches(walker: any, love: any, dt: number)
+	local touch, critter = love.touch, love.critter
+	touch.t += dt
+	local at = mouth(critter)
+	local far = (at - walker.Hero:Head().Position).Magnitude
+	local past = touch.t > 0.3 and far > touch.least + 0.02 -- it does not come nearer than that
+	touch.least = math.min(touch.least, far)
+	if far > TOUCHES and not past and touch.t < 1.1 then
+		return
+	end
+	if touch.least < KISS then
+		self.ctx.Stage.Sound:Play("heart", { at = at })
+		self.ctx.Stage.Fx:Burst("hearts", at, { size = LARGE[love.size + 1] })
+	end
+	if love.size > 0 and love.dip then
+		love.dip:Stop()
+		love.dip = nil
+	end
+	love.busy = math.max(love.busy, 0.6)
+	self:_nosed(love)
 end
 
 function Fond:_sized(love: any)
@@ -124,10 +171,13 @@ end
 
 function Fond:_lets(walker: any, love: any)
 	love.on = false
-	if love.act then
-		love.act:Stop()
-		love.act = nil
+	for _, key in { "act", "dip" } do
+		if love[key] then
+			love[key]:Stop()
+			love[key] = nil
+		end
 	end
+	love.touch = nil
 	if walker.Hero._gone then
 		return
 	end
@@ -158,7 +208,7 @@ end
 
 function Fond:_starts(walker: any, love: any)
 	local critter, hero = love.critter, walker.Hero
-	love.on, love.was = true, true
+	love.on, love.was, love.dip = true, true, nil
 	critter:LookAt(nil)
 	walker:Pose(love.name, math.huge)
 	hero:Do(love.name, {
@@ -196,12 +246,16 @@ function Fond:Step(dt: number)
 		end
 		love.t += dt
 		love.busy -= dt
+		if love.touch then
+			self:_touches(walker, love, dt)
+			continue
+		end
 		local gap, spot = hero:Side(critter)
 		if not love.on then
 			if love.busy <= 0 and gap and gap <= love.reach and walker.Doing == "stand" then
 				local way = (spot - hero:Feet().Position) * Vector3.new(1, 0, 1)
 				if way.Magnitude < 0.1 or way.Unit:Dot(hero:Feet().LookVector) > BEHIND then
-					if love.was or not self:_noses(walker, love) then
+					if love.was or not self:_noses(walker, love, dt) then
 						self:_starts(walker, love)
 					end
 				end

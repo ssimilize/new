@@ -42,7 +42,7 @@ on the ground all of her does it. It begins in the frame it is asked for. `Hero:
 | `hold` | `critter`, `game`? | a kitten in her arms. `game`: `rub scratch rock lift still tickle hum look`, or `sneeze` (2.1 s) and `cheek`. Put the kitten at `walker.Hero:Cradle()` every frame. `face` (every deed takes it): hers instead of the one that comes with it, for a sad moment |
 | `job` | `id` = a place of `systems/work` | she shows that work with her own hands and its tool (`client/Tools`, `shared/Kit/tools`); her stroke falls at 0.35 s, when the place itself answers, then she looks: now you |
 | `feel` | `id`, `n`? | the wheel: `wave laugh dance sit cheer help thank hide`. On this screen only; **the button of the wheel calls `Hero:Feel(id)`**: everybody sees it, and one that stays (dance, sit) ends at the second tap. Order and icons: `src/shared/Feelings.LIST` |
-| `fond` | | on her own feet: she strokes her own monster, each size in its own way, and it purrs, until `stop`. By itself for as long as a finger rests on it (`client/Fond`, `Packages/Wear/Fond`; its fur: `Hero/Fur.side`, measured by `tools/flank`). Everybody sees it |
+| `fond` | | on her own feet: she calls her own monster with her hand, once in 45 s a kitten or a horse touches her nose with its nose (it bows, move `nose` of `Critters/Stunts`), and she strokes it, each size in its own way, and it purrs, until `stop`. By itself for as long as a finger rests on it (`client/Fond`, `Packages/Wear/Fond`; its fur: `Hero/Fur.side`, measured by `tools/flank`). Everybody sees it |
 | `sing` | `n` 1..3 | a song in three heights, on the beat, until `stop`: from the belly, hand on the heart, on her toes with an arm in the air |
 | `warm` `stuck` | | hands to a fire; a foot that does not come out of the clay. Both until `stop` |
 | `dunk` | | under in a bath with her monster, up, and she shakes herself. She does it by herself when Mount dips her |
@@ -165,6 +165,8 @@ Lane `body` says when and where (`Mount:Foot`, `Mount.Afoot`; `walker.Legs = { a
 | `bond film <line> "<script>"` | hero and monster together: riding, jumping, popping, pulling light; `bond seats all <0..3>` everybody in the saddle; `bond hold <line> "hold 1 holdrub 1"` a kitten in her arms. The script is in its header |
 | `bond film <line> "size:1 0.3 off:1 1 walk:14 1 on:1 1"` | off and on again with body's numbers; `brow:96 4` is the jump from a hill. `TRACE=1` prints where she is instead of drawing, in 10 s |
 | `saddle <line>` | measures the seat and the skin around it for the four bodies of a line and writes `core/client/Hero/Fur/<line>` |
+| `bond fond <line> <size> "nosehorse 1.35 fondhorse 3"` | she beside her monster on her own feet: two noses, a stroke; `FROM=0` before its face |
+| `flank [line ...]` | where its fur is for somebody beside it, from her hands to her forehead; writes `core/client/Hero/Fur/flank`. A new line, or one with a new body, has to be measured, else nobody can stroke it |
 | `puppet <scene> ...`, then `puppet.py` | the timing of a scene as a row of small figures, a hundred in two seconds |
 | `clear` | hands and feet that go into her own body, in every pose and scene |
 | `reach` | which angles bring a hand to a place |

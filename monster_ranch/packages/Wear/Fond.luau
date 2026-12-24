@@ -99,8 +99,8 @@ return function(Poses: any): any
 	end
 	nose(
 		"nosekitten",
-		fours({ w = -58, n = v(34), ahead = -0.5 }),
-		fours({ w = -92, n = v(26), S = v(94, 0, 26), E = 34, ahead = -0.2, quick = 14 }),
+		fours({ w = -58, n = v(34), ahead = -0.9 }),
+		fours({ w = -92, n = v(26), S = v(94, 0, 26), E = 34, ahead = -0.8, quick = 14 }),
 		kneels({ S = v(52, 0, 14), E = 34, w = -20, n = v(4, 0, 9) })
 	)
 	nose(

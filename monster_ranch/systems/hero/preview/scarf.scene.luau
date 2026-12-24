@@ -57,7 +57,7 @@ return function(s)
 			s:Step(1 / 30)
 		end
 	end
-	local function see(one: any, name: string, side: number, away: number)
+	local function look(one: any, side: number, away: number)
 		local middle = one.walker.Hero:Middle().Position
 		local eye = middle
 			+ (one.at.Rotation * CFrame.Angles(0, math.rad(side), 0)):VectorToWorldSpace(
@@ -67,12 +67,20 @@ return function(s)
 			CFrame.lookAt(eye + Vector3.new(0, away * 0.22, 0), middle - Vector3.new(0, away * 0.08, 0)),
 			48
 		)
+	end
+	-- Whoever is far from the lens is not drawn: it goes along for the last steps.
+	local function see(one: any, name: string, side: number, away: number)
+		for _ = 1, 12 do
+			look(one, side, away)
+			run({ one }, 1 / 30)
+		end
+		look(one, side, away)
 		s:Shot(name)
 	end
 
 	for i, of in { { "cindlet", 1, 8 }, { "mossbun", 2, 26 } } do
 		local one = rider(of[1] :: string, of[2] :: number, of[3] :: number, Looks.storm, true)
-		one.at = CFrame.new(i * 300, 0, 400)
+		one.at = CFrame.new(i * 60, 0, 300)
 		for _, hands in { 3, 12, 32 } do
 			one.walker:Hang(OneMore.of(hands))
 			one.speed = 0

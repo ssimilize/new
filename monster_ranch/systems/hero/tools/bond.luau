@@ -521,11 +521,45 @@ local function strokes(
 		long += tonumber(word) or 0
 	end
 	local time, next, name = 0, 0, "stand"
+	local dip, least = nil, math.huge -- its nose on the way to hers, as client/Fond does it
+	local function meets()
+		local rig = beast.shape.rig
+		local head, mark = beast.shape.index.head, rig.marks.mouth
+		local mouth = beast.place
+			* (
+				(
+					beast.bones[head]
+					* (V3.new(mark[1], mark[2], mark[3]) - V3.new(table.unpack(rig.bones[head].at)))
+				) * beast.k
+			)
+		local face = Figure.warp(out_, CFrame.new(), Figure.INDEX.neck) * Figure.M.head
+		local far = (mouth - face).Magnitude
+		if far < 1.35 or far > least + 0.02 and time > 0.3 then
+			dip.ending = dip.ending or dip.away
+			print(
+				string.format(
+					"%.2f: their noses are %.2f from the middle of her head, %.1f high",
+					time,
+					far,
+					mouth.Y
+				)
+			)
+			dip = nil
+		end
+		least = math.min(least, far)
+	end
 	for _, word in words do
 		local seconds = tonumber(word)
 		if not seconds then
 			name = word
 			p.deed:Stop()
+			if string.sub(word, 1, 4) == "nose" then
+				dip = beast.player:Play(
+					if size > 0 then "nose" else "boop",
+					{ speed = if size > 0 then (beast.k / 3) ^ 0.5 else 1 }
+				)
+				least = math.huge
+			end
 			if fond.LIST[word] then
 				p.deed:Do(word, {
 					critter = critter,
@@ -550,6 +584,9 @@ local function strokes(
 			Figure.solve(mover:Root(place), angles, out_)
 			p.deed:Solve(out_, at, dt)
 			p.sway:Step(dt, out_, { wings = mover.wings, hands = p.deed:Hands(mover.hands) })
+			if dip then
+				meets()
+			end
 			time += dt
 			if time >= next - 1e-6 and #list < pictures_ then
 				next += long / pictures_

@@ -315,6 +315,24 @@ local MOVES = {
 		},
 		face = { { 0, "zap", "mSmile" }, { 0.32, "zap", "mShout" }, { 0.7, "happy", "mOpen" } },
 	},
+	-- its nose comes down to somebody small who stands before it (hero, Fond: stopped where they touch)
+	nose = {
+		len = 2.6,
+		into = 0.15,
+		away = 0.5,
+		keys = {
+			dip = { 0, 0, 1.3, 1, 1.9, 1, 2.6, 0 },
+			ear = { 0, 0, 0.5, 12, 1.9, 12, 2.6, 0 },
+			tailUp = { 0, 0, 0.5, 12, 2.6, 0 },
+			tailWag = sway(2.6, 4, 16),
+		},
+		face = {
+			{ 0, "open", "mSmile" },
+			{ 0.45, "half", "mSmile" },
+			{ 0.62, "shut", "mSmile" },
+			{ 2.1, "happy", "mOpen" },
+		},
+	},
 	peek = {
 		len = 2.4,
 		loop = true,
