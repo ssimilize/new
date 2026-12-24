@@ -53,7 +53,9 @@ function Phone.start(t: any, options: any): any
 		h:System("Friends"):Join(p, { line = "budling", stuff = "ink", way = "giveBack", start = 1 })
 		h:Advance(1)
 	end
-	local c = t.ClientHarness.new(h, p, { clients = client, viewport = t.Roblox.Vector2.new(568, 320) })
+	local c = require("./Mine")(
+		t.ClientHarness.new(h, p, { clients = client, viewport = t.Roblox.Vector2.new(568, 320) })
+	)
 	c:Advance(1, FRAME)
 	local phone = Phone.new(h, c, p)
 	if o.x then

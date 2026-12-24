@@ -69,6 +69,7 @@ local COVERED = 8 -- seconds the cover of the start may lie over the first pictu
 -- there, that is worth so many seconds more, and not one longer.
 local ROUND, BARE = 170, 3
 local NOD = 0.08 -- seconds the eye is behind the nodding of her head
+local GLANCE = 0.5 -- radians to either side
 -- All of her, when she has become a hill again: radians round to her right and to the front (from behind her castle hides her head and
 -- him), studs away, degrees from above, and for how long.
 local WHOLE = { side = 2.3, far = 172, pitch = 3, up = 0.62, fov = 58, long = 0.95 }
@@ -1478,6 +1479,19 @@ function Minute:_behind(dt: number): (Vector3, Vector3, number)
 	return goal:Lerp(from, self.share), goal + V(0, tall * 0.08 * (1 - self.near), 0), rig.fov
 end
 
+-- With him behind her head she looks where she walks and a little to both sides. Left to herself she turns to whatever there is, and
+-- her ear sweeps through the eye.
+function Minute:_ahead()
+	if self.looksAhead == self.mama then
+		return
+	end
+	self.looksAhead = self.mama
+	self.mama:LookAt(function()
+		local a = self.me.yaw + GLANCE * sin(self.time * 0.9)
+		return self.at + V(-sin(a), 0, -cos(a)) * (3 * self.tall) + V(0, 0.8 * self.tall, 0)
+	end)
+end
+
 -- On her: first round her face and over one ear, then behind her head. As a smaller one she is seen from behind; when she
 -- becomes a hill again one sees all of her for a moment, from the front side, and then flies back to the seat. In the lake the eye
 -- goes round to her side once.
@@ -1489,7 +1503,7 @@ function Minute:_rideEye(dt: number): (CFrame, number)
 	local tall = studs(3)
 	local place = CFrame.new(self.at) * CFrame.Angles(0, self.eyeYaw, 0)
 	local from, goal, fov
-	local nods = false -- the whole first flight goes with her head: she breathes and stretches, and he sits on it
+	local nods = 0 -- how much of her nodding the eye goes with: all of it on the first flight, for she breathes and he sits on her
 	if self.size ~= 3 then
 		if self.seated or self.boards then
 			-- She shrank under the eye: down after her.
@@ -1523,14 +1537,19 @@ function Minute:_rideEye(dt: number): (CFrame, number)
 	else
 		self.seated = true
 		self.circled = (self.circled or 0) + dt
+		if self.Phase ~= "wake" or self.time > EYES.both then
+			self:_ahead()
+		end
 		local f, g, wide, on
-		nods = self.wade == nil
+		nods = 1
 		if self.wade then
 			self.wade += dt
 			f, g, wide, on = Flight.wade(self.wade)
 			if self.wade >= Flight.WADE then
 				self.wade = nil
 			end
+			-- Beside her ear all of it, or the eye brushes her skin; far off over the water none, or the lake would rock.
+			nods = 1 - smooth(((f - Flight.CROWN).Magnitude - 0.45) / 0.5)
 		else
 			f, g, wide, on = Flight.first(if self.tapped > 0 then Flight.LONG else self.circled)
 		end
@@ -1540,7 +1559,7 @@ function Minute:_rideEye(dt: number): (CFrame, number)
 	if self.size == 3 then
 		-- Near him the eye goes where her head goes: he is close there, and would nod out of the picture.
 		local head = CFrame.new(self.at) * CFrame.Angles(0, yaw, 0) * (self:_nods(dt) * tall)
-		local off = (head - place * (Flight.CROWN * tall)) * (if nods then 1 else self.on)
+		local off = (head - place * (Flight.CROWN * tall)) * max(nods, self.on)
 		from, goal = from + off, goal + off
 		self.leftFrom, self.leftGoal = place:PointToObjectSpace(from), place:PointToObjectSpace(goal)
 	end

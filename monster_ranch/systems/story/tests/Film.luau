@@ -11,7 +11,9 @@ return function(t)
 		local w = require("./Stage")()
 		w.h = t.TestKernel.new(w.options)
 		w.p = w.h:Join()
-		w.c = t.ClientHarness.new(w.h, w.p, { viewport = t.Roblox.Vector2.new(844, 390), cover = cover })
+		w.c = require("./Mine")(
+			t.ClientHarness.new(w.h, w.p, { viewport = t.Roblox.Vector2.new(844, 390), cover = cover })
+		)
 		w.story = w.c.kernel:Get("Story")
 		w.blind = {}
 		local eyes = require("../../../core/tests/BlindHelp")(w.c)
