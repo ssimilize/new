@@ -24,7 +24,7 @@ local POSES = {
 }
 
 return {
-	seconds = 60,
+	seconds = 75,
 	client = function(stage)
 		if stage.index ~= 1 then
 			return
@@ -45,12 +45,27 @@ return {
 		end
 		-- so many seconds: the frame, and what of it the steps of the heroes are
 		local heroes = {}
-		local function run(name: string, seconds: number)
+		-- game = as Walker deals them out: five near ones in every frame, seven every second, eight every fourth, ten every sixth,
+		-- hair of all of them thirty times a second. Otherwise all of them in every frame, with all they have.
+		local function run(name: string, seconds: number, game: boolean?)
 			local stop, spent, frames, worst = Play.Frames(), 0, 0, 0
+			for _, hero in heroes do
+				hero.Half = game == true
+			end
+			local late = table.create(#heroes, 0)
 			local link = RunService.PreRender:Connect(function(dt)
 				local began = os.clock()
-				for _, hero in heroes do
-					hero:Step(dt)
+				for i, hero in heroes do
+					local every = if not game or i <= NEAR
+						then 1
+						elseif i <= 12 then 2
+						elseif i <= 20 then 4
+						else 6
+					late[i] += dt
+					if (frames + i) % every == 0 then
+						hero:Step(late[i])
+						late[i] = 0
+					end
 				end
 				local took = (os.clock() - began) * 1000
 				spent, frames, worst = spent + took, frames + 1, math.max(worst, took)
@@ -106,7 +121,13 @@ return {
 		end
 		stage.note("made", string.format("%d heroes in %.1f s", MANY, os.clock() - began))
 		Workspace:SetAttribute("PlayStep", 1)
-		run("thirty", 6)
+		run("thirty, everything in every frame", 5)
+		run("thirty, as in the game", 6, true)
+		local all = heroes
+		heroes = { all[1] }
+		run("one, everything in every frame", 4)
+		run("one, as in the game", 4, true)
+		heroes = all
 		local with = weigh("thirty")
 		stage.note("thirty heroes weigh", string.format("%.0f MB", with - before))
 		stage.note("parts", #folder:GetDescendants())
