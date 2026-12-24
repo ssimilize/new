@@ -1,0 +1,192 @@
+-- The law of the lagoon as numbers: in time one flies higher, late one still bounces, and every landing lies on a beat.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Beat, Bounce = t.Shared("Jelly", "Beat"), t.Shared("Jelly", "Bounce")
+	local Clock, Toys = t.Shared("Jelly", "Clock"), t.Shared("Jelly", "Toys")
+	local ZERO = { x = 0, y = 0, z = 0 }
+
+	describe("Jelly: the beat", function()
+		it("is kind to thumbs and hard on hammering", function()
+			expect(Beat.good(Beat.off(7.28))).toBe(true)
+			expect(Beat.good(Beat.off(7.72))).toBe(true)
+			expect(Beat.good(Beat.off(7.5))).toBe(false)
+			expect(Beat.fresh(nil, 3)).toBe(true)
+			expect(Beat.fresh(3, 3.4)).toBe(false)
+			expect(Beat.fresh(3, 3.9)).toBe(true)
+			expect(Beat.passed(7.9, 8.1, 8)).toBe(true)
+			expect(Beat.passed(8.1, 9, 8)).toBe(false)
+		end)
+	end)
+
+	describe("Jelly: the bounce", function()
+		it("knows jelly from glass, and jelly toys of other lands", function()
+			expect(Bounce.skin("jelly/gum")).toBe(Bounce.JELLY)
+			expect(Bounce.skin("jelly/bell")).toBe(Bounce.JELLY)
+			expect(Bounce.skin("toon/tree@jelly")).toBe(Bounce.JELLY)
+			expect(Bounce.skin("jelly/plate")).toBe(nil)
+			expect(Bounce.skin("toon/rock")).toBe(nil)
+		end)
+		it("climbs in time, sinks without, and never goes higher than 130", function()
+			for size = 0, 3 do
+				local high = Bounce.OWN[size + 1]
+				for _ = 1, 20 do
+					local more = Bounce.next(high, true, Bounce.JELLY, size)
+					expect(more > high or more == Bounce.MOST).toBe(true)
+					high = more
+				end
+				expect(high).toBe(130)
+				local count = 0
+				while high do
+					local less = Bounce.next(high, false, Bounce.JELLY, size)
+					expect(less == nil or less < high).toBe(true)
+					high = less
+					count += 1
+				end
+				expect(count > 3 and count < 45).toBe(true)
+			end
+		end)
+		it("the cake is reached by falling: three or four taps from slice to slice", function()
+			local tops = { 30, 60, 95, 140 }
+			for i = 1, 3 do
+				local high, taps = tops[i], 0
+				while high < math.min(tops[i + 1], 130) do
+					high = Bounce.next(high, true, Bounce.WATER, 1)
+					taps += 1
+				end
+				expect(taps <= 4).toBe(true)
+			end
+		end)
+		it("lands on a beat, whatever the height, and is no faster than mount allows", function()
+			for _, high in { 2, 5, 14, 40, 90, 130 } do
+				for _, beat in { 10, 10.2, 10.49, 10.51, 10.9 } do
+					local flight = Bounce.flight(beat, high, ZERO)
+					expect(flight.till % 1).toBe(0)
+					expect(flight.till - beat >= 0.75).toBe(true)
+					local best, last, fastest = 0, 0, 0
+					for i = 1, 400 do
+						local at = beat + (flight.till - beat) * i / 400
+						local _, y = Bounce.at(flight, at)
+						fastest =
+							math.max(fastest, (y - last) / ((flight.till - beat) / 400 / Beat.PER_SECOND))
+						best, last = math.max(best, y), y
+					end
+					expect(math.abs(best - high) < 0.05).toBe(true)
+					expect(math.abs(last) < 1e-6).toBe(true)
+					expect(fastest < 166).toBe(true)
+				end
+			end
+		end)
+		it("goes from one gumdrop to the next, up and down", function()
+			for _, to in { { x = 0, y = 12, z = -25 }, { x = 5, y = -20, z = 40 } } do
+				local flight = Bounce.flight(4, 30, ZERO, to)
+				local x, y, z = Bounce.at(flight, flight.till)
+				expect(math.abs(x - to.x) + math.abs(y - to.y) + math.abs(z - to.z) < 1e-6).toBe(true)
+				local best = 0
+				for i = 0, 200 do
+					local _, h = Bounce.at(flight, 4 + (flight.till - 4) * i / 200)
+					best = math.max(best, h)
+				end
+				expect(math.abs(best - 30) < 0.05).toBe(true)
+				expect(Bounce.judge(flight, flight.till - 0.25)).toBe(true)
+				expect(Bounce.judge(flight, flight.till + 0.4)).toBe(false)
+			end
+		end)
+	end)
+
+	describe("Jelly: what happens by itself", function()
+		it("Medusa opens her mouth only between two bubbles", function()
+			for beat = 0, 63, 0.25 do
+				if Clock.open(beat) then
+					expect(Clock.gum(beat)).toBe(0)
+				end
+				expect(Clock.pulse(beat) >= 0 and Clock.pulse(beat) <= 1).toBe(true)
+			end
+			expect(Clock.pulse(8.35) > 0.99).toBe(true)
+			expect(Clock.gum(15.99) > 0.99).toBe(true)
+		end)
+		it("the wave of the cow passes everybody once, the near ones first", function()
+			for _, far in { 5, 120, 280 } do
+				local hits, at = 0, nil
+				local was = 0
+				for i = 1, 480 * 10 do
+					local now = i / 10
+					if Clock.washed(was, now, far) > 0 then
+						hits += 1
+						at = at or now
+						expect(math.abs((Clock.wave(now) or 0) - far) <= Clock.RUN * 0.11).toBe(true)
+					end
+					was = now
+				end
+				expect(hits).toBe(2)
+				expect(at > 12 and at < 22).toBe(true)
+			end
+			expect((Clock.cow(3))).toBe("wiggles")
+			expect((Clock.cow(10))).toBe("dives")
+			expect((Clock.cow(200))).toBe("waits")
+		end)
+		it(
+			"the Long Breath comes on one day of the week, three times, and she gives everything back",
+			function()
+				local days = {}
+				for week = 2900, 2906 do
+					local list = Clock.breaths(week)
+					expect(#list).toBe(3)
+					expect(list[3] - list[1]).toBe(57600)
+					days[(list[1] - 190800) // 86400 % 7] = true
+					for _, at in list do
+						expect((at - 190800) // 604800).toBe(week)
+						expect(Clock.breath(at - 1)).toBe(0)
+						expect(Clock.breath(at + 100)).toBe(1)
+						expect(Clock.breath(at + 481)).toBe(0)
+					end
+				end
+				local count = 0
+				for _ in days do
+					count += 1
+				end
+				expect(count).toBe(7)
+			end
+		)
+	end)
+
+	describe("Jelly: toys", function()
+		it("five gumdrops in time end over the gate, a miss costs a bounce and not the way", function()
+			local run = Toys.steps()
+			local at, throws = 1, 0
+			for i = 1, 6 do
+				local to = Toys.step(run, at, i ~= 3)
+				if to then
+					at = to
+					throws += 1
+				end
+			end
+			expect(at).toBe(Toys.OVER)
+			expect(throws).toBe(5)
+			expect(Toys.step(run, 9, true)).toBe(nil)
+		end)
+		it("a gallop over the bridge plays the song, from either side; a stumble does not", function()
+			local ribs = { -52, -26, 0, 26, 52 }
+			local function ride(from, to, speed)
+				local run, songs, notes = Toys.harp(), 0, 0
+				local x, beat = from, 0.3
+				local way = if to > from then 1 else -1
+				while (to - x) * way > 0 do
+					local nextX = x + way * speed / 30
+					beat += Beat.PER_SECOND / 30
+					for _, rib in Toys.between(ribs, x, nextX) do
+						local got = Toys.pluck(run, rib, beat)
+						notes += 1
+						songs += if got.song then 1 else 0
+					end
+					x = nextX
+				end
+				return songs, notes
+			end
+			expect((ride(-80, 80, 52))).toBe(1)
+			expect((ride(80, -80, 60))).toBe(1)
+			expect((ride(-80, 80, 20))).toBe(0)
+			local _, notes = ride(-80, 80, 20)
+			expect(notes).toBe(5)
+		end)
+	end)
+end

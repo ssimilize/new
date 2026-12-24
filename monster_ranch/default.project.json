@@ -78,6 +78,9 @@
 				"Hud": {
 					"$path": "systems/hud/src/shared"
 				},
+				"Jelly": {
+					"$path": "systems/jelly/src/shared"
+				},
 				"Land": {
 					"$path": "systems/land/src/shared"
 				},
@@ -104,6 +107,9 @@
 				},
 				"Pets": {
 					"$path": "systems/pets/src/shared"
+				},
+				"Plush": {
+					"$path": "systems/plush/src/shared"
 				},
 				"Postcards": {
 					"$path": "systems/postcards/src/shared"
@@ -278,6 +284,9 @@
 				"Friends": {
 					"$path": "systems/friends/src/server"
 				},
+				"Hero": {
+					"$path": "systems/hero/src/server"
+				},
 				"HeroStudio": {
 					"$path": "systems/hero_studio/src/server"
 				},
@@ -289,6 +298,9 @@
 				},
 				"Home": {
 					"$path": "systems/home/src/server"
+				},
+				"Jelly": {
+					"$path": "systems/jelly/src/server"
 				},
 				"Land": {
 					"$path": "systems/land/src/server"
@@ -310,6 +322,9 @@
 				},
 				"Pets": {
 					"$path": "systems/pets/src/server"
+				},
+				"Plush": {
+					"$path": "systems/plush/src/server"
 				},
 				"Postcards": {
 					"$path": "systems/postcards/src/server"
@@ -355,6 +370,9 @@
 				},
 				"Toys": {
 					"$path": "systems/toys/src/server"
+				},
+				"Village": {
+					"$path": "systems/village/src/server"
 				},
 				"Wild": {
 					"$path": "systems/wild/src/server"
@@ -434,6 +452,9 @@
 					"Hud": {
 						"$path": "systems/hud/src/client"
 					},
+					"Jelly": {
+						"$path": "systems/jelly/src/client"
+					},
 					"Land": {
 						"$path": "systems/land/src/client"
 					},
@@ -454,6 +475,9 @@
 					},
 					"Pets": {
 						"$path": "systems/pets/src/client"
+					},
+					"Plush": {
+						"$path": "systems/plush/src/client"
 					},
 					"Postcards": {
 						"$path": "systems/postcards/src/client"
@@ -496,6 +520,9 @@
 					},
 					"Toys": {
 						"$path": "systems/toys/src/client"
+					},
+					"Village": {
+						"$path": "systems/village/src/client"
 					},
 					"Wild": {
 						"$path": "systems/wild/src/client"

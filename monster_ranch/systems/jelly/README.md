@@ -1,0 +1,22 @@
+# Jelly: what Jelly Lagoon asks of the hands
+
+Page: `design/wild/lands/jelly.md`. Gate: `design/wild/BUILD.md` 6. Ground and things are `land`'s; here is what happens there.
+
+**One verb: tap when you touch it.** Jelly throws everybody back who falls on it. In time she flies a quarter higher than she fell, else a
+little lower. **Every flight ends on a beat**, so the music says when to tap: nobody counts, nothing blinks, no bar on the screen.
+
+| What | Where | What it asks |
+|---|---|---|
+| the bounce | `shared/Bounce` | one tap at the landing; hammering does not count; water gives less back; at most 130 studs |
+| the lagoon by itself | `shared/Clock` | heart every 8 beats, bubble every 16, her mouth open for two, the cow every two minutes, the Long Breath once a week |
+| gumdrop steps, harp bridge | `shared/Toys` | five in a row; a miss costs a bounce, never the way |
+
+The clock is `Stage.LandBeat()`, two beats a second, the same number on every phone and on the server. Nothing of all this is sent.
+
+## Decided here
+- A flight is steered to its place by `Mount:Fling` while it lasts, so it lands on the beat at every size and frame rate.
+- The top slice of the cake is at 140, a flight ends at 130: the third slice is jelly too, one bounces up from there.
+- The footprint pond and the sea in the bathtub are `story`'s; the bath at the tubs is `mount`'s.
+
+## Not there yet
+Everything one sees and hears; Under the Bell; the frog's piano, the sock, the kitten floor; the breath in ground and water (`land`); ways 7, 22, 27.
