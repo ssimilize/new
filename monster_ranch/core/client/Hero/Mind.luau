@@ -1,8 +1,9 @@
 --!native
 --[[
 	Mind: what a hero does when nobody asks anything of her. She looks at what is worth it (a pet that dances, a friend who runs
-	by, whoever sits before the screen), eyes first, then the head, then the chest; when she stands for a while she plays a small
-	scene (packages/Wear/Acts) that fits the hour, the weather and who is near; and what happens to her she answers.
+	by, her companion, whoever sits before the screen), eyes first, then the head, then the chest; when she stands for a while she
+	plays a small scene (packages/Wear/Acts) that fits the hour, the weather, who is near and what she holds; and what happens to
+	her she answers.
 
 		local mind = Mind.new(hero, { own?, critters?, world? = fn() -> { night, rain, cold, music, clock } })
 		mind:Step(dt, place, doing, speed) -> act?      doing = "stand" "walk" "run" ... The act she would like to play now; whoever
@@ -157,7 +158,13 @@ function Mind:_glance(dt: number, place: CFrame, doing: string, speed: number)
 			self.look = self.chance:NextNumber(0.8, if speed > 8 then 1.1 else 2.6)
 			pet = (self:_near(place))
 			self.last = pet or self.last
-			if not pet and self.own and doing == "stand" and self.stood > 4 then
+			if
+				self.hero.Friend
+				and doing == "stand"
+				and self.chance:NextNumber() < (if pet then 0.25 else 0.45)
+			then
+				pet = "friend"
+			elseif not pet and self.own and doing == "stand" and self.stood > 4 then
 				pet = "camera"
 			end
 		end
@@ -167,6 +174,8 @@ function Mind:_glance(dt: number, place: CFrame, doing: string, speed: number)
 	if pet == "camera" then
 		local camera = Workspace.CurrentCamera
 		self.at = camera and ahead(place, camera.CFrame.Position) > 0.2 and camera.CFrame.Position or nil
+	elseif pet == "friend" then
+		self.at = if self.hero.Friend then self.hero:Beside() else nil
 	elseif pet and pet.place and not pet.gone then
 		self.at = head(pet)
 	else
@@ -187,19 +196,24 @@ function Mind:_choose(place: CFrame): string?
 		long = self.stood > LONG,
 		pet = pets > 0 and not close,
 		close = close ~= nil,
+		holds = self.hero.Holds,
+		friend = self.hero.Friend,
 		own = self.own and camera ~= nil and ahead(place, camera.CFrame.Position) > 0.35,
 	}
 	local list, sum = {}, 0
 	for _, row in Acts.IDLE do
 		if (not row.when or fits[row.when]) and row.name ~= self.played then
 			sum += row.weight
-			table.insert(list, { row.name, sum })
+			table.insert(list, { row.name, sum, row.feel or "" })
 		end
 	end
 	local at = self.chance:NextNumber() * sum
 	for _, one in list do
 		if at <= one[2] then
 			self.close = close
+			if one[3] ~= "" then
+				self.hero:Feel(one[3])
+			end
 			return one[1]
 		end
 	end

@@ -194,6 +194,47 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("has ideas of her own about what she holds and who is with her", function()
+			local c = client()
+			local Mind = c:require(c.core.Hero.Mind)
+			-- What a hero with these does in five minutes of standing around: her scenes, what she feels, where she looks.
+			local function stand(has: any): (any, any, any)
+				local played, felt, looked = {}, {}, {}
+				local beside = c.globals.Vector3.new(-2, 5, 0)
+				local hero = {
+					Holds = has.holds == true,
+					Friend = has.friend == true,
+					Feel = function(_, name)
+						felt[name] = true
+					end,
+					LookAt = function(_, at)
+						if at == beside then
+							looked.friend = true
+						end
+					end,
+					Beside = function()
+						return beside
+					end,
+				}
+				c.world:Run(function()
+					local mind = Mind.new(hero, { seed = 3 })
+					for _ = 1, 300 * 10 do
+						local act = mind:Step(0.1, c.globals.CFrame.new(), "stand", 0)
+						if act then
+							played[act] = true
+						end
+					end
+				end)
+				return played, felt, looked
+			end
+			local played, felt, looked = stand({ holds = true, friend = true })
+			expect(played.use and played.tryfriend and felt.use and felt.love and looked.friend).toBe(true)
+			-- With empty hands and nobody beside her she does not pretend.
+			played, felt, looked = stand({})
+			expect(next(played) ~= nil).toBe(true)
+			expect(played.use or played.tryfriend or felt.use or looked.friend).toBe(nil)
+		end)
+
 		it("walks in place of the character, and gives it back", function()
 			local c, Hero, Looks = client()
 			local plain = table.clone(Looks.storm)

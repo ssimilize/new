@@ -5,8 +5,9 @@
 	An act has a name like a pose: hero:Pose("yawn") plays it, and it ends by itself (mover.Ended). The contract of an act and
 	of its keys is in Poses.
 
-		Acts.IDLE = { { name, when?, weight } }       for whoever chooses one (core/client/Hero/Mind); when: "night" "rain"
-		                                              "cold" "music" "long" "pet" "own", or nil for any time
+		Acts.IDLE = { { name, when?, weight, feel? } }  for whoever chooses one (core/client/Hero/Mind); when: "night" "rain"
+		                                              "cold" "music" "long" "pet" "close" "own" "holds" "friend", or nil for any
+		                                              time; feel = a row of Mood.FEEL that goes with it
 		Acts.DANCES = { name, ... }                   go round until somebody ends them; all in the beat of the music, 120 a
 		                                              minute, so whoever dances the same one does it together
 
@@ -2839,6 +2840,8 @@ return function(Poses: any): any
 			{ name = "call", weight = 1.4, when = "pet" },
 			{ name = "pat", weight = 2, when = "close" },
 			{ name = "rest", weight = 6, when = "long" },
+			{ name = "use", weight = 3, when = "holds", feel = "use" },
+			{ name = "tryfriend", weight = 2.2, when = "friend", feel = "love" },
 		},
 	}
 end
