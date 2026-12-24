@@ -39,6 +39,7 @@ return {
 | `heroes` | thirty different heroes around the player: memory, frame time, what is left when they go |
 | `wire` | how large an unreliable packet may be and how many get lost |
 | `home` | with 1 or 2 clients: a house out of the pocket through its four sizes, a tower, the room, the neighbour, night (film two, shots 1, 2, 5, 12) |
+| `bricks` | four bricks from kitten to hill, then forty round a curve, set off by walking into the first: frames while they fall, things (film two, shots 3 and 4; lane tools) |
 | `gong` | twenty bots who ride, sixty monsters, twenty hills at the weakest quality: frames, draws, memory (NUMBERS 14.11) |
 
 The clients share this PC: their frames say which system is dear and whether something jumps, not how fast a phone is. Windows that are not in front
