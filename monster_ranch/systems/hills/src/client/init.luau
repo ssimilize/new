@@ -24,6 +24,7 @@ local Actor = require(script.Actor)
 local Bed = require(script.Bed)
 local Cave = require(script.Cave)
 local Chord = require(script.Chord)
+local Doodle = require(script.Doodle)
 local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
 local Pillar = require(script.Pillar)
 local Omen = require(script.Omen)
@@ -51,6 +52,11 @@ local keys = false -- E, X and R2 are mine: while one pulls, no prompt, power or
 
 function Hills:Awake(): any
 	return ctx.Store:Get("global.Hills.awake") or nil
+end
+
+-- For the scenes of preview/.
+function Hills:Actor(): any
+	return actor
 end
 
 function Hills:Where(): Vector3?
@@ -307,6 +313,41 @@ local function under(now: number)
 	end
 end
 
+local doodles: { [string]: any } = {} -- [u<id>]: what somebody has drawn in Blot's Hollow and brought out
+
+local function drawn(now: number, dt: number)
+	local all, Mount, Land = ctx.Store:Get("global.Hills.drawn") or {}, ctx:Get("Mount"), ctx:Get("Land")
+	for id, one in doodles do
+		if not all[id] or all[id].kind ~= one.kind then
+			one:Away()
+			doodles[id] = nil
+		end
+	end
+	local eye = workspace.CurrentCamera.CFrame.Position
+	for id, row in all do
+		local seen = Mount and Mount:Seen(tonumber(string.sub(id, 2)))
+		local at = seen and seen.at
+		local near = at and (at - eye).Magnitude < 260 and not (cave and cave.inside)
+		local one = doodles[id]
+		if near and not one then
+			one = Doodle.new(ctx, row.kind, CFrame.new(at + Vector3.new(4, 0, 4)), now)
+			doodles[id] = one
+		elseif not near and one then
+			one:Destroy()
+			doodles[id] = nil
+			continue
+		end
+		if one and near then
+			one:Follow(now, dt, at, function(x, z)
+				return math.max(
+					Land:Height(x, z),
+					if math.abs(at.Y - Land:Height(at.X, at.Z)) > 6 then at.Y else -math.huge
+				)
+			end)
+		end
+	end
+end
+
 local pin: any = nil -- { key, till, off }: over whoever has been called and waits
 
 local function waiting(now: number, key: string?)
@@ -355,6 +396,7 @@ local function step(dt: number)
 	omen:Step(now, ctx.Store:Get("global.Hills.wonder"))
 	chord(now, see)
 	under(now)
+	drawn(now, dt)
 	asleep(dt, now, see)
 	wet()
 	if see then
@@ -473,6 +515,10 @@ function Hills.Start()
 			end
 			omen:Destroy()
 			waiting(0, nil)
+			for _, one in doodles do
+				one:Destroy()
+			end
+			table.clear(doodles)
 		end)
 	end)
 end

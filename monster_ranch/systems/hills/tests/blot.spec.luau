@@ -1,0 +1,54 @@
+-- Blot's Hollow on a true client: her paws draw, it gets up, a picture gets its colours, and the last one comes out with her.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Config, Hollow = t.Shared("Hills", "Config"), t.Shared("Hills", "Hollow")
+	local Sketch = t.Shared("Hills", "Sketch")
+	local Vector3 = t.Roblox.Vector3
+	local start = require("./Whole")(t).start
+
+	describe("Blot's Hollow", function()
+		it(
+			"lets her draw, gives a picture its colours, and the last drawing goes home with her until it gets wet",
+			function()
+				local row = Config.ByKey.g_toon_3
+				local w = start(row, 1)
+				local c, me = w.c, w.players[1]
+				local root = w.h.kernel.State:GlobalRoot("Hills")
+				root.hollow = { key = row.key, till = w.h.kernel.Clock.Unix() + 500 }
+				w.h.kernel.State:DirtyGlobal({ "Hills", "hollow" })
+				w.Big:SetSize(me.p, w.Mount:Lead(me.p), 0)
+				me.b.x, me.b.z = row.door[1], row.door[2]
+				w.put(me)
+				c:Advance(3.5)
+				expect(c:Store("session.Hills.hollow")).toBe(row.key)
+				local function to(x, z)
+					local at = Hollow.frame(row) * Vector3.new(x, Sketch.height(x, z), z)
+					w.Mount:Put(me.p, at.X, at.Y, at.Z, "test")
+					c:Advance(0.15)
+				end
+				local function round(x, z, r)
+					to(Sketch.PUDDLE.x, Sketch.PUDDLE.z)
+					for i = 0, math.ceil(2 * math.pi * r / 2) + 1 do
+						local a = i * 2 / r
+						to(x + math.cos(a) * r, z + math.sin(a) * r)
+					end
+					c:Advance(2.5)
+				end
+				round(0, 4, 3.4)
+				round(0, -4, 7)
+				local out = Hollow.frame(row) * Vector3.new(0, 0, Hollow.WIDE - 2)
+				w.Mount:Put(me.p, out.X, out.Y, out.Z, "test")
+				c:Advance(3)
+				expect(c:Store("session.Hills.hollow")).toBe(false)
+				local id = "u" .. me.p.UserId
+				expect(root.drawn[id].kind).toBe("bunny")
+				expect(c:Store("global.Hills.drawn." .. id .. ".kind")).toBe("bunny")
+				c:Advance(2)
+				w.Mount:Put(me.p, me.b.x, -60, me.b.z, "test") -- into the water
+				c:Advance(2.5)
+				expect(root.drawn[id]).toBe(nil)
+				expect(c:Problems()).toEqual({})
+			end
+		)
+	end)
+end

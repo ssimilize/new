@@ -8,6 +8,7 @@
 	          hollow = false | { key, till }: the door in its flank is open; shut five seconds before the next one wakes
 	          waits = false | { key }: these have heard their chord and get up one after the other as soon as the place is free, before any gong
 	          free = unix: the first of them is up by then at the latest
+	          drawn = { [u<id>] = { kind, till } }: a drawing from Blot's Hollow goes after her, until she gets it wet
 	Session   hollow = false | key of the Hill she is under, shy = { [n] = true }: whom she has met there
 	Hears     nothing: it asks Mount and Big five times a second, and only while one is awake
 
@@ -42,6 +43,7 @@ local Forms = require(Shared.Forms)
 local Hollow = require(Shared.Hollow)
 local Lie = require(Shared.Lie)
 local Marvel = require(script.Marvel)
+local Sketch = require(Shared.Sketch)
 
 local Hills = {
 	Name = "Hills",
@@ -72,6 +74,7 @@ local due = 0 -- when that gong comes by the clock alone, before a wonder pushes
 local giants: any = nil -- { till, who = { [player] = true } }: who is as large as he likes for the picture
 local LIGHTS = 8
 local marvel: any -- the wonders of the lands
+local drew: { [any]: string } = {} -- [player] = what got up last, while she is in there
 local woke = 0 -- when the one that is awake heard the gong
 local LONG = Clock.rows[1].long
 
@@ -272,6 +275,12 @@ end
 
 local function out(player: any)
 	local row = Config.ByKey[ctx:Session(player).hollow]
+	if drew[player] then
+		local id = "u" .. player.UserId
+		ctx:Global().drawn[id] = { kind = drew[player], till = ctx:Exact() + Sketch.LASTS }
+		ctx:DirtyGlobal("drawn", id)
+		drew[player] = nil
+	end
 	ctx:Session(player).hollow = false
 	ctx:DirtySession(player, "hollow")
 	local x, z = Hollow.outside(row)
@@ -288,6 +297,25 @@ local function shut()
 		end
 		ctx:Global().hollow = false
 		ctx:DirtyGlobal("hollow")
+	end
+end
+
+-- Ink and water.
+local function runs(now: number)
+	local drawn = ctx:Global().drawn
+	for _, player in ctx:Players() do
+		local id = "u" .. player.UserId
+		local one, at = drawn[id], Mount:Where(player)
+		if
+			one
+			and (
+				now >= one.till
+				or at and at.y < Land:Water(at.x, at.z) - 1 and not ctx:Session(player).hollow
+			)
+		then
+			drawn[id] = nil
+			ctx:DirtyGlobal("drawn", id)
+		end
 	end
 end
 
@@ -563,6 +591,7 @@ local function gong()
 	marvel:Step(now)
 	photo(now)
 	rain(now)
+	runs(now)
 	if global.hollow and now >= global.hollow.till then
 		shut()
 	end
@@ -657,10 +686,10 @@ function Hills.Init(context)
 	Big, Land, Mount = ctx:GetSystem("Big"), ctx:GetSystem("Land"), ctx:GetSystem("Mount")
 	Friends, Hold = ctx:GetSystem("Friends"), ctx:GetSystem("Hold")
 	Bag, Story, Nests = ctx:GetSystem("Bag"), ctx:GetSystem("Story"), ctx:GetSystem("Nests")
-	event, turning, heard, folk, told, slept = nil, nil, {}, {}, {}, {}
+	event, turning, heard, folk, told, slept, drew = nil, nil, {}, {}, {}, {}, {}
 	stats = { ms = 0, most = 0, steps = 0 }
 	local global = ctx:Global()
-	global.awake, global.hollow, global.waits, global.free = false, false, false, 0
+	global.awake, global.hollow, global.waits, global.free, global.drawn = false, false, false, 0, {}
 	marvel = Marvel.new(ctx, {
 		Mount = Mount,
 		Story = Story,
@@ -710,6 +739,14 @@ function Hills.Init(context)
 		return {}
 	end)
 
+	ctx.Net:Handle("Draw", function(player, args)
+		local row = Config.ByKey[ctx:Session(player).hollow]
+		if row and Hollow.DENS[row.key] == Sketch then
+			drew[player] = args.kind
+		end
+		return {}
+	end)
+
 	ctx:Every(0.2, step)
 	ctx:Every(1, gong)
 	ctx:Every(5, waiting)
@@ -725,7 +762,11 @@ end
 
 function Hills.PlayerRemoving(player)
 	marvel:Gone(player)
-	folk[player] = nil
+	folk[player], drew[player] = nil, nil
+	if ctx:Global().drawn["u" .. player.UserId] then
+		ctx:Global().drawn["u" .. player.UserId] = nil
+		ctx:DirtyGlobal("drawn", "u" .. player.UserId)
+	end
 	if giants then
 		giants.who[player] = nil
 	end

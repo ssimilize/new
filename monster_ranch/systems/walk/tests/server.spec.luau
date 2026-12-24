@@ -118,7 +118,7 @@ return function(t)
 			local place = w.Walk:Frame(p) * Vector3.new(0, 0.5, 0)
 			w.Mount:Put(p, place.X, place.Y, place.Z, "test")
 			h:Call(p, "Walk.Hum", { on = true })
-			h:Advance(1)
+			h:Advance(2.5) -- he counts once a second
 			expect(w.at(p).pace).toBe(Rules.HUM)
 		end)
 

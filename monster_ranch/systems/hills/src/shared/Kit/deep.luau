@@ -36,8 +36,8 @@ local function walls(make: Any): Any
 	for i = 0, STEPS - 1 do
 		local t = (i + 0.5) / STEPS
 		local tone = if t < 0.2
-			then mix(0xFFE3B0, 0x7FE3DC, t / 0.2)
-			else mix(0x35C3DC, 0x9BF3EE, (t - 0.2) / 0.8)
+			then mix(0xFFC98A, 0x4FD0DA, t / 0.2)
+			else mix(0x14A6D0, 0x7DF0EA, (t - 0.2) / 0.8)
 		for n = 0, ROUND - 1 do
 			local m = (n + 1) % ROUND
 			out:Quad(rows[i][m], rows[i + 1][m], rows[i + 1][n], rows[i][n], tone, -1, 0)
@@ -95,7 +95,7 @@ local function sand(make: Any): Any
 			math.abs(math.sin(x * 0.21 + 1.3 * math.sin(z * 0.17))),
 			math.abs(math.sin(z * 0.23 + 1.4 * math.sin(x * 0.15 + 1)))
 		)
-		local tone = mix(0xFFDFA8, 0xFFB9A0, 0.5 + 0.5 * Skin.soft(x, z, 19, 4))
+		local tone = mix(0xFFD080, 0xFF9F85, 0.5 + 0.5 * Skin.soft(x, z, 19, 4))
 		tone = if net < 0.16 then mix(tone, 0xFFFBE0, 0.75) else tone
 		local far = math.sqrt((x - GLASS.x) ^ 2 + (z - GLASS.z) ^ 2) - GLASS.r
 		if far < 5 then
@@ -391,9 +391,6 @@ local function surface(make: Any): Any
 			out:Quad(rows[i][m], rows[i][n], rows[i + 1][n], rows[i + 1][m], 0x7FE9F2, -1, 0)
 		end
 	end
-	if select(2, out:Top(5, 5)) ~= nil then
-		out:Flip()
-	end
 	out:Paint(function(x, _, z)
 		local net = math.min(
 			math.abs(math.sin(x * 0.16 + 1.5 * math.sin(z * 0.13))),
@@ -604,7 +601,7 @@ local function sleeper(kind: number, awake: boolean): any
 						{ side * 2.6, i * 0.8, -0.2 },
 						{ side * 3.8, i * 1.3 + lift * 0.6, -0.4 },
 						{ side * 4.8, i * 1.9 + lift, -0.4 },
-					}, 0.36, CORAL, 6))
+					}, 0.36, CORAL, 4))
 					head:Add(Shape.ball(0.95, 1):Paint(PEARL), side * 4.8, i * 1.9 + lift, -0.4)
 				end
 			else
@@ -691,6 +688,18 @@ local function crab(glad: boolean): any
 		house:Split(function(_, y)
 			return 0.32 - math.abs(y - 1)
 		end, 0x55BDEB)
+		for i = 0, 6 do -- painted by hand, a flower and a dot in turn
+			local a = i / 7 * TAU
+			local wide = if i % 2 == 0 then 1.1 else 0.5
+			house:Add(
+				Shape.ball(Vector3.new(wide, wide, 0.3), 1)
+					:Paint(if i % 2 == 0 then 0xFF7FA6 else 0xF2B021)
+					:Turn(0, math.deg(a), 0),
+				math.sin(a) * 2.6,
+				0.1,
+				math.cos(a) * 2.6
+			)
+		end
 		house:Add(
 			Shape.tube(
 				{ { 2.5, 1.6, 0 }, { 3.9, 1.5, 0 }, { 3.9, 0.2, 0 }, { 2.6, 0.1, 0 } },

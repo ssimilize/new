@@ -104,6 +104,40 @@ Bloom.Crumbs = {
 	{ "bloom/ferns", -48, 28, 110, 1 },
 }
 
+-- Small things on the moss, { recipe, x, z, turn, scale }: petals on the path, the rest beside it and nowhere in a brook, a hat or a flower.
+Bloom.Small = {} :: { Any }
+do
+	local function clear(x: number, z: number): boolean
+		if x * x + z * z > 51 * 51 or Bloom.brook(x, z) < 4.4 or (x - EAR.x) ^ 2 + (z - EAR.z) ^ 2 < 25 then
+			return false
+		end
+		for _, p in Bloom.Throws do
+			if (x - p.x) ^ 2 + (z - p.z) ^ 2 < (p.r + 1) ^ 2 then
+				return false
+			end
+		end
+		for _, p in Bloom.Lost :: { Any } do
+			if (x - p[2]) ^ 2 + (z - p[3]) ^ 2 < 25 then
+				return false
+			end
+		end
+		return (x - Bloom.HOME.x) ^ 2 + (z - Bloom.HOME.z) ^ 2 > 64
+	end
+	for i = 1, 150 do
+		local a, far = i * 2.39996, 51 * math.sqrt(i / 150)
+		local x, z = math.cos(a) * far, math.sin(a) * far
+		local path = math.abs(x - 2.2 * math.sin(z * 0.16))
+		if clear(x, z) then
+			local name = if z > -6 and path < 3.5
+				then "fallen"
+				elseif path < 6 and z > -6 then "pebbles"
+				elseif i % 3 == 0 then "clover"
+				else "tuft"
+			table.insert(Bloom.Small, { "bloom/" .. name, x, z, i * 77 % 360, 0.8 + i % 5 * 0.13 })
+		end
+	end
+end
+
 function Bloom.names(): { string }
 	local seen, out = {}, {}
 	for _, name in
@@ -131,11 +165,12 @@ function Bloom.names(): { string }
 			"tulip_open",
 			"daisy_open",
 			"poppy_open",
+			"ray",
 		}
 	do
 		table.insert(out, "bloom/" .. name)
 	end
-	for _, list in { Bloom.Lost, Bloom.Crumbs } do
+	for _, list in { Bloom.Lost, Bloom.Crumbs, Bloom.Small } do
 		for _, row in list :: { Any } do
 			if not seen[row[1]] then
 				seen[row[1]] = true

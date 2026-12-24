@@ -51,11 +51,11 @@ local function petals(from: number, till: number): Any
 			end
 			for i = 0, LONG - 1 do
 				for n = 0, ACROSS - 1 do
-					-- Cream at the foot, rose, then coral; the edge that lies on top is lighter, and beside it the other one lies in shade.
+					-- Deep rose at the foot, light where it falls in from above; the edge that lies on top is lighter, and beside it the other one lies in shade.
 					local t, u = (i + 0.5) / LONG, (n + 0.5) / ACROSS * 2 - 1
-					local tone = if t < 0.3
-						then mix(0xFFE9B0, 0xFF9DBB, t / 0.3)
-						else mix(0xFF9DBB, 0xF0628F, (t - 0.3) / 0.7)
+					local tone = if t < 0.62
+						then mix(0xB4306F, 0xE8588F, t / 0.62)
+						else mix(0xE8588F, 0xFFB98F, (t - 0.62) / 0.38)
 					if k % 3 == 1 then
 						tone = mix(tone, 0xFFB26B, 0.3)
 					end
@@ -186,7 +186,7 @@ local function moss(make: Any): Any
 	local Shape = make.Shape
 	local mix = Shape.Colour.mix
 	local out = Shape.new()
-	local RINGS, ROUND = 30, 72
+	local RINGS, ROUND = 26, 66
 	local rows = {}
 	for i = 1, RINGS do
 		rows[i] = {}
@@ -198,23 +198,22 @@ local function moss(make: Any): Any
 		end
 	end
 	local function tone(x: number, z: number): number
-		local wet = Bloom.brook(x, z)
 		local light = 0.5 + 0.5 * Skin.soft(x, z, 17, 3)
-		local green = mix(DEEP, GREEN, math.clamp(light + 0.25, 0, 1))
-		green = if Skin.soft(x, z, 9, 8) > 0.55 then mix(green, PALE, 0.5) else green
-		-- From the door over the bridge to the vine: petals have been trodden into it.
-		local way = math.abs(x - 2.2 * math.sin(z * 0.16)) - 4.2 - 0.6 * math.sin(z * 1.1)
-		if z > -8 and way < 0 then
-			green = mix(0xFFE0BC, 0xFFC3CF, 0.5 + 0.5 * math.sin(z * 0.9 + x))
-		end
-		if wet < 3.6 then
-			green = if wet < 2.4 then 0x3E9FCF else 0xF3DDA6
-		end
-		-- Dark earth round whatever sleeps.
-		for _, p in Bloom.Lost do
+		local green = mix(0x237A52, GREEN, math.clamp(light + 0.25, 0, 1))
+		green = if Skin.soft(x, z, 9, 8) > 0.55 then mix(green, PALE, 0.35) else green
+		-- Brighter where the light comes down, dark along the petals.
+		local lit = math.clamp(1 - math.sqrt((x - EAR.x) ^ 2 + (z - EAR.z) ^ 2) / 34, 0, 1)
+		green = mix(green, 0xD8F27A, 0.45 * lit)
+		green = mix(green, 0x17604A, 0.6 * math.clamp((math.sqrt(x * x + z * z) - 34) / 22, 0, 1))
+		for _, p in Bloom.Lost do -- dark earth round whatever sleeps
 			local d = math.sqrt((x - p[2]) ^ 2 + (z - p[3]) ^ 2)
 			if d < 4.6 then
-				green = mix(0x7A4630, 0x9C6240, d / 4.6)
+				green = mix(0x6B3A28, 0x8E5636, d / 4.6)
+			end
+		end
+		for _, p in Bloom.Throws do -- and shade under the hats
+			if (x - p.x) ^ 2 + (z - p.z) ^ 2 < (p.r + 1) ^ 2 then
+				green = mix(green, 0x0F4438, 0.7)
 			end
 		end
 		return green
@@ -233,6 +232,19 @@ local function moss(make: Any): Any
 	out:Paint(function(x, _, z)
 		return tone(x, z)
 	end)
+	-- From the door over the bridge to the vine petals have been trodden into it; along the brook there is sand. Both with an edge.
+	out:Split(function(x, _, z)
+		return math.min(4.6 + 0.5 * math.sin(z * 1.1) - math.abs(x - 2.2 * math.sin(z * 0.16)), z + 6)
+	end, 0xD98FA0)
+	out:Split(function(x, _, z)
+		return math.min(3.9 + 0.5 * math.sin(z * 1.1) - math.abs(x - 2.2 * math.sin(z * 0.16)), z + 5.2)
+	end, 0xFFD3C2)
+	out:Split(function(x, _, z)
+		return 3.7 + 0.4 * math.sin(x * 0.7) - Bloom.brook(x, z)
+	end, 0xF3DDA6)
+	out:Split(function(x, _, z)
+		return 2.6 - Bloom.brook(x, z)
+	end, 0x3E9FCF)
 	out:Add(Shape.ball(2, 1):Paint(GREEN), 0, -2, 40)
 	return { make.Craft.piece(tidy(out):Calm(0.25), "SmoothPlastic", { tile = "plush" }) }
 end
@@ -344,7 +356,7 @@ local function bridge(make: Any): Any
 			rail[i + 1] = { side * 4.5, y + 2.6, z }
 			if i % 2 == 0 then
 				body:Add(line(Shape, { { side * 4.3, y, z }, { side * 4.5, y + 2.6, z } }, 0.3, DEEP, 5))
-				body:Add(Shape.ball(1, 2):Paint(0xFFB4C6):Soft(180), side * 4.5, y + 3, z)
+				body:Add(Shape.ball(1, 1):Paint(0xFFB4C6):Soft(180), side * 4.5, y + 3, z)
 			end
 		end
 		body:Add(Shape.tube(rail, 0.24, { sides = 5, smooth = 2, colour = 0x4FAE57 }))
@@ -854,27 +866,48 @@ local function wing(make: Any): Any
 	return { make.Craft.piece(out, "SmoothPlastic", { transparency = 0.25, tile = false }) }
 end
 
+-- A round soft head, eyes on stalks, and her house lies behind her. Front +z, 5 high.
 local function snail(make: Any): Any
 	local Shape = make.Shape
-	local body = Shape.tube({ { 0, 0.5, -2.6 }, { 0, 0.6, 0 }, { 0, 0.8, 2 }, { 0, 2, 2.8 } }, function(t)
-		return 0.35 + 0.65 * t
-	end, { sides = 9, smooth = 3, colour = 0xFFD9A8, soft = 180 })
-	local curl = {}
-	for i = 0, 20 do
-		local a = i / 20 * TAU * 1.6
-		local far = 0.25 + 1.35 * i / 20
-		curl[i + 1] = { 0, 2.6 - math.cos(a) * far, -0.4 + math.sin(a) * far }
-	end
-	body:Add(Shape.tube(curl, function(t)
-		return 0.35 + 0.62 * t
-	end, { sides = 9, smooth = 1, colour = 0xFF8FA8, soft = 180 }))
+	local SKIN = 0xFFD9A8
+	local body = Shape.tube(
+		{ { 0, 0.4, -4 }, { 0, 0.6, -1.5 }, { 0, 0.7, 1.4 }, { 0, 1.5, 2.7 } },
+		function(t)
+			return 0.25 + 0.75 * math.min(1, t * 2)
+		end,
+		{ sides = 9, smooth = 2, colour = SKIN, soft = 180 }
+	)
+	local head = Shape.ball(Vector3.new(2.9, 2.5, 2.5), 3):Paint(SKIN):Soft(180):Move(0, 2.3, 3.2)
+	local plain = head:Clone()
+	body:Add(head)
+	-- The house: round, rolled up on both sides.
+	local house = Shape.ball(Vector3.new(3, 4.2, 4.2), 3):Paint(0xFF8FA8):Soft(180)
+	house:Split(function(x)
+		return 0.35 - math.abs(x)
+	end, 0xFFF1DC)
+	body:Add(house:Turn(-14, 0, 0), 0, 2.7, -1.3)
 	local more = Shape.new()
 	for _, side in { -1, 1 } do
-		body:Add(line(Shape, { { side * 0.35, 2.5, 3 }, { side * 0.65, 3.6, 3.3 } }, 0.16, 0xFFD9A8, 6))
-		more:Add(Shape.ball(0.62, 2):Paint(0xFFFFFF):Soft(180), side * 0.68, 3.8, 3.35)
-		more:Add(Shape.ball(0.36, 1):Paint(INK), side * 0.68, 3.82, 3.58)
+		local curl = {}
+		for i = 0, 9 do
+			local a, far = i / 9 * 8.4, 1.5 * (1 - i / 11)
+			curl[i + 1] = { side * (1.2 + 0.42 * i / 9), 2.7 + math.sin(a) * far, -1.3 + math.cos(a) * far }
+		end
+		more:Add(Shape.tube(curl, 0.16, { sides = 3, smooth = 1, colour = 0xC94F78 }))
+		body:Add(line(Shape, { { side * 0.6, 3.2, 3.2 }, { side * 0.85, 4.6, 3.5 } }, 0.17, SKIN, 5))
+		more:Add(Shape.ball(0.95, 2):Paint(0xFFFFFF):Soft(180), side * 0.88, 4.9, 3.55)
+		more:Add(Shape.ball(0.56, 1):Paint(INK), side * 0.86, 4.92, 3.86)
+		more:Add(
+			disc(Shape, 0.6, 0.38, 0xFF7FA6, 8),
+			side * 0.95,
+			2.1,
+			(plain:Front(side * 0.95, 2.1) or 4) + 0.06
+		)
 	end
-	more:Add(line(Shape, { { -0.25, 1.9, 3.72 }, { 0, 1.75, 3.76 }, { 0.25, 1.9, 3.72 } }, 0.07, INK, 4))
+	local z = (plain:Front(0, 2) or 4.4) + 0.06
+	more:Add(
+		line(Shape, { { -0.36, 2.15, z - 0.04 }, { 0, 1.92, z }, { 0.36, 2.15, z - 0.04 } }, 0.08, INK, 4)
+	)
 	return toon(make, body, 6, 0.13, more)
 end
 
@@ -985,6 +1018,88 @@ local function ferns(make: Any): Any
 	return toon(make, out, 9, 0.15)
 end
 
+-- What lies where one walks, each many times: grass, clover, stones, petals that have come down.
+local function tuft(make: Any): Any
+	local Shape = make.Shape
+	local out = Shape.new()
+	for i = 0, 5 do
+		local a, high = i / 6 * TAU, 1.5 + i % 3 * 0.45
+		local x, z = math.cos(a), math.sin(a)
+		out:Add(
+			Shape.tube(
+				{ { x * 0.2, -0.1, z * 0.2 }, { x * 0.4, high * 0.6, z * 0.4 }, { x * 0.95, high, z * 0.95 } },
+				function(t)
+					return 0.24 * (1 - 0.85 * t)
+				end,
+				{ sides = 3, smooth = 1, colour = if i % 2 == 0 then 0x3FA45F else 0x86D24F, soft = 180 }
+			)
+		)
+	end
+	return { make.Craft.piece(out, "SmoothPlastic") }
+end
+
+local function clover(make: Any): Any
+	local Shape = make.Shape
+	local out = Shape.new()
+	for i, p in { { 0, 0, 1 }, { 1.5, 0.7, 0.75 }, { -0.9, 1.5, 0.85 } } do
+		out:Add(line(Shape, { { p[1] * 0.6, -0.1, p[2] * 0.6 }, { p[1], 0.9 * p[3], p[2] } }, 0.08, DEEP, 3))
+		for k = 0, 2 do
+			local a = k / 3 * TAU + i
+			out:Add(
+				Shape.ball(Vector3.new(0.95, 0.24, 0.95) * p[3], 1)
+					:Paint(if i == 2 then 0x9BD85A else 0x57B765)
+					:Soft(180),
+				p[1] + math.cos(a) * 0.5 * p[3],
+				0.95 * p[3],
+				p[2] + math.sin(a) * 0.5 * p[3]
+			)
+		end
+	end
+	return { make.Craft.piece(out, "SmoothPlastic") }
+end
+
+local function pebbles(make: Any): Any
+	local Shape = make.Shape
+	local out = Shape.new()
+	for i, p in { { 0, 0, 1.3 }, { 1.3, 0.5, 0.8 }, { 0.2, 1.2, 0.6 } } do
+		out:Add(
+			Shape.ball(Vector3.new(p[3] * 1.2, p[3] * 0.75, p[3]), 2)
+				:Paint(({ 0xE7D8F2, 0xC9B6DE, 0xFFE3D0 })[i])
+				:Soft(180),
+			p[1],
+			p[3] * 0.16,
+			p[2]
+		)
+	end
+	return { make.Craft.piece(out, "SmoothPlastic") }
+end
+
+local function fallen(make: Any): Any
+	local Shape = make.Shape
+	local out = Shape.new()
+	for i, p in { { 0, 0 }, { 1.6, 0.9 }, { -0.8, 1.5 } } do
+		out:Add(
+			Shape.ball(Vector3.new(1.3, 0.2, 0.85), 1)
+				:Paint(({ 0xFF9DBB, 0xFFC7D6, 0xF0628F })[i])
+				:Soft(180)
+				:Turn(0, i * 70, 8),
+			p[1],
+			0.12,
+			p[2]
+		)
+	end
+	return { make.Craft.piece(out, "SmoothPlastic") }
+end
+
+-- The light that falls down along the vine: from 0 downwards, 62 long.
+local function ray(make: Any): Any
+	local out = make.Shape.lathe(
+		{ { 8.5, 0 }, { 13, -40 }, { 17, -62 } },
+		{ sides = 20, open = true, colour = 0xFFF1C4, soft = 180 }
+	)
+	return { make.Craft.piece(out:Outward(), "Neon", { transparency = 0.93, tile = false }) }
+end
+
 -- What comes up where a kitten has stepped, 2 high.
 local function sprout(kind: number): any
 	return function(make: Any)
@@ -1057,6 +1172,11 @@ return {
 	["bloom/pod"] = pod,
 	["bloom/can"] = can,
 	["bloom/ferns"] = ferns,
+	["bloom/tuft"] = tuft,
+	["bloom/clover"] = clover,
+	["bloom/pebbles"] = pebbles,
+	["bloom/fallen"] = fallen,
+	["bloom/ray"] = ray,
 	["bloom/sprout1"] = sprout(1),
 	["bloom/sprout2"] = sprout(2),
 	["bloom/sprout3"] = sprout(3),

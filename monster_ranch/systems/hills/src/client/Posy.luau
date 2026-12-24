@@ -59,7 +59,7 @@ function Posy.new(cave: any): any
 	for _, name in { "ear", "moss", "brook", "bridge", "vine" } do
 		cave:_put("bloom/" .. name, C())
 	end
-	self.moon = cave:_put("bloom/moon", C(EAR.x, EAR.high - 3, EAR.z) * A(0, 0, 0) * A(math.rad(90), 0, 0))
+	self.moon = cave:_put("bloom/moon", C(EAR.x, EAR.high - 3, EAR.z) * A(math.rad(90), 0, 0))
 	self.bellAt = C(EAR.x + 4.5, EAR.high - 8, EAR.z)
 	self.bell = cave:_put("bloom/bell", self.bellAt)
 
@@ -67,9 +67,18 @@ function Posy.new(cave: any): any
 	table.insert(self.own, holder)
 	self.ear = {
 		Inside.lamp(holder, frame * Vector3.new(EAR.x, 100, EAR.z), 34, Color3.fromRGB(190, 190, 255)),
-		Inside.lamp(holder, frame * Vector3.new(EAR.x, 62, EAR.z), 44, Color3.fromRGB(255, 170, 210)),
-		Inside.lamp(holder, frame * Vector3.new(EAR.x, 28, EAR.z), 60, Color3.fromRGB(255, 220, 160)),
+		Inside.lamp(holder, frame * Vector3.new(EAR.x, 62, EAR.z), 40, Color3.fromRGB(255, 170, 210)),
+		Inside.lamp(holder, frame * Vector3.new(EAR.x, 26, EAR.z), 60, Color3.fromRGB(255, 205, 170)),
 	}
+	-- One shaft of light down through her ear, along the vine: it alone throws shadows.
+	self.sun = Inside.beam(
+		holder,
+		frame * Vector3.new(EAR.x + 3, 56, EAR.z + 7),
+		60,
+		110,
+		Color3.fromRGB(255, 236, 190)
+	)
+	self.ray = cave:_put("bloom/ray", C(EAR.x, 62, EAR.z))
 	for i, deck in Bloom.decks do
 		local at = C(deck.x, deck.y, deck.z) * A(0, math.rad(deck.turn), 0)
 		self.leaves[i] = {
@@ -92,6 +101,13 @@ function Posy.new(cave: any): any
 			changed = -9,
 			awake = false,
 		}
+	end
+	for _, row in Bloom.Small do
+		cave:_put(
+			row[1],
+			C(row[2], Bloom.height(row[2], row[3]), row[3]) * A(0, math.rad(row[4]), 0),
+			{ scale = row[5] }
+		)
 	end
 	for _, row in Bloom.Crumbs do
 		cave:_put(
@@ -388,7 +404,8 @@ function Posy:Step(now: number, at: Vector3)
 	end
 	self.ear[1].Brightness = 1.5 + 0.2 * sin(now * 1.1)
 	self.ear[2].Brightness = 1.3
-	self.ear[3].Brightness = 1.4 + 0.25 * air + 2.2 * open
+	self.ear[3].Brightness = 0.55 + 0.15 * air + 1.8 * open
+	self.sun.Brightness = 5 + 0.6 * air + 2 * open
 	if open > 0 and now > (self.rain or 0) then
 		self.rain = now + 0.35
 		local a = now * 5.3

@@ -72,21 +72,12 @@ local Rooms: { [string]: Any } = {
 		soft = { "bloom/toadstool1", 1, other = "bloom/toadstool2" },
 		things = {},
 	},
-	-- A cave full of drawings that do not stay on the wall. One of them comes along.
+	-- Finished: a sketchbook from inside, what she draws gets up and gives the walls their colours (shared/Sketch, client/Blot).
 	g_toon_3 = {
-		room = "hollow/room_paper",
-		wall = 0xF8F0DE,
-		path = 0xCDB8F0,
-		light = 0xD9C2FF,
-		soft = { "hollow/blot", 1 },
-		things = {
-			{ "toon/blot_drawing", 0, 0, 0, 0, 1, "walk", 34 },
-			{ "toon/blot_drawing", 0, 0, 0, 120, 0.7, "walk", 34 },
-			{ "toon/blot_drawing", 0, 0, 0, 240, 0.85, "walk", 34 },
-			{ "toon/blot_drawing", -4, 0, -30, 0, 0.4, "pal", 0 },
-			{ "toon/star", -24, 26, -30, 0, 2, "swing" },
-			{ "toon/star", 30, 29, -12, 40, 1.6, "swing" },
-		},
+		den = true,
+		light = 0xFFE2A8,
+		soft = { "sketch/crumple", 1 },
+		things = {},
 	},
 	-- The laundry room of rain: every kind has its own tub, and the clouds hang on the line to dry.
 	g_plush_1 = {
@@ -147,24 +138,12 @@ local Rooms: { [string]: Any } = {
 			{ { "plush/floe_egg", 0, 0, -36, 0, 0.9, "hop" }, { "plush/lamp", 0, 39, -8, 0, 0.35, "swing" } }
 		),
 	},
-	-- The inside of a sea chest: toys as large as ships, and somebody sleeps in every cup.
+	-- Finished: the sea from below, bubbles up to four sleepers, a window over a hundred studs of deep (shared/Deep, client/Burble).
 	g_jelly_1 = {
-		room = "hollow/room_sea",
-		wall = 0x45C0E2,
-		path = 0xFFE7B0,
+		den = true,
 		light = 0x9BEFFF,
-		soft = { "hollow/gum", 1, { 0x8BE36A, 0xFF9CC2, 0xFFE07A, 0xC9A0FF, 0xFF9E7A } },
-		things = {
-			{ "hollow/cup", -40, 0, 4, 60, 1, tint = 0xFFB3D1 },
-			{ "hollow/cup", 41, 0, 8, -60, 1, tint = 0xB9F29A },
-			{ "hollow/cup", -36, 0, -28, 120, 0.8, tint = 0xFFE07A },
-			{ "jelly/duck", 36, 0, -28, -130, 0.5, "hop" },
-			{ "jelly/duck", 0, 0, -44, 180, 0.35, "hop" },
-			{ "jelly/medusa", -18, 24, -10, 0, 0.8, "swing" },
-			{ "jelly/medusa", 20, 27, 2, 0, 0.7, "swing" },
-			{ "jelly/star", 0, 30, -22, 0, 2, "swing" },
-			{ "jelly/burble_bird", -4, 0, -20, 0, 1, "pal", 5 },
-		},
+		soft = { "hollow/gum", 0.9, { 0x8BE36A, 0xFF9CC2, 0xFFE07A, 0xC9A0FF } },
+		things = {},
 	},
 	-- A hangar of weather. The small sun and the small storm are glad about anybody who takes them as far as the door.
 	g_jelly_2 = {

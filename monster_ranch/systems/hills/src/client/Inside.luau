@@ -3,6 +3,7 @@
 
 		Inside.holder(frame) -> part                      one part for all lamps, for nothing else
 		Inside.lamp(holder, at, range, colour) -> light   at = in the world; dark at first
+		Inside.beam(holder, at, range, angle, colour) -> light      straight down, with shadows: one for a room, no more
 		Inside.shine(one, level)                          the Neon of one.thing from dusk (0) to bright (1); cheap when nothing changed
 		Inside.part(name, shape, size, colour) -> part    a plain thing that glows
 		Inside.warm                                       the colour of a small lamp
@@ -34,6 +35,17 @@ function Inside.lamp(holder: Instance, at: Vector3, range: number, colour: Color
 	spot.WorldPosition = at
 	local light = Instance.new("PointLight")
 	light.Range, light.Color, light.Brightness, light.Shadows = range, colour, 0, false
+	light.Parent = spot
+	return light
+end
+
+function Inside.beam(holder: Instance, at: Vector3, range: number, angle: number, colour: Color3): SpotLight
+	local spot = Instance.new("Attachment")
+	spot.Parent = holder
+	spot.WorldPosition = at
+	local light = Instance.new("SpotLight")
+	light.Face = Enum.NormalId.Bottom
+	light.Range, light.Angle, light.Color, light.Brightness, light.Shadows = range, angle, colour, 0, true
 	light.Parent = spot
 	return light
 end

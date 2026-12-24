@@ -15,7 +15,13 @@ local Config = require(Hills.Config)
 local Hollow = require(Hills.Hollow)
 local Rooms = require(Hills.Rooms)
 
-local DENS = { g_toon_1 = require(script.Parent.Bolster), g_toon_2 = require(script.Parent.Posy) } -- finished ones move by themselves
+-- The finished ones, each with a life of its own.
+local DENS = {
+	g_toon_1 = require(script.Parent.Bolster),
+	g_toon_2 = require(script.Parent.Posy),
+	g_toon_3 = require(script.Parent.Blot),
+	g_jelly_1 = require(script.Parent.Burble),
+}
 
 local Cave = {}
 Cave.__index = Cave
@@ -175,7 +181,7 @@ function Cave:Go(inside: boolean)
 			60
 		)
 	)
-	for _, at in { Vector3.new(-26, 30, 8), Vector3.new(28, 27, -8) } do
+	for _, at in if den then {} else { Vector3.new(-26, 30, 8), Vector3.new(28, 27, -8) } do
 		local lamp = glow(Vector3.one, self.frame * CFrame.new(at), 60, light)
 		lamp.Transparency = 1 -- only its light: the stars hang there already
 		table.insert(self.own, lamp)

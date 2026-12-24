@@ -10,6 +10,16 @@ local VIEWS = {
 		{ "up her ear", V(9, 4, -4), V(-1, 60, -21), 80 },
 		{ "down from the daisy", V(9, 99, -12), V(-1, 60, -21), 80 },
 	},
+	g_toon_3 = {
+		{ "the easel", V(3, 9, -8), V(0, 14, -34), 70 },
+		{ "the page", V(14, 7, 20), V(-8, 6, -14), 74 },
+		{ "from above", V(0, 38, 16), V(0, 0, -6), 80 },
+	},
+	g_jelly_1 = {
+		{ "the window", V(0, 17, -6), V(0, -112, -15), 70 },
+		{ "a shelf", V(-20, 16, 14), V(-46, 13, 10), 60 },
+		{ "the ducks", V(0, 6, 20), V(-4, 40, -6), 80 },
+	},
 }
 
 return function(s)

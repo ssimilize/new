@@ -128,7 +128,7 @@ if __name__ == "__main__":
     AA = 2 if what == "sheet" else 1
     out = sys.argv[3] if len(sys.argv) > 3 else f"build/shots/hollow_{what}.jpg"
     if what == "sheet":
-        names = [n for n in sorted(data) if n[0] != "." and n.split("/")[1] not in ("shell", "ribs", "spine", "lights", "petals1", "petals2", "veins", "ear", "moss", "brook", "bridge", "vine", "floor1", "floor2", "seams", "rim", "shaft", "scarf", "door", "picture")]
+        names = [n for n in sorted(data) if n[0] != "." and n.split("/")[1] not in ("shell", "ribs", "spine", "lights", "petals1", "petals2", "veins", "ear", "moss", "brook", "bridge", "vine", "ray", "walls", "sand", "glow", "surface", "floor1", "floor2", "seams", "rim", "shaft", "scarf", "door", "picture")]
         pics = []
         for n in names:
             s = Scene(data)
@@ -151,13 +151,16 @@ if __name__ == "__main__":
         s.put("bloom/bell", (3, 104, -16))
         for d in den["decks"]:
             s.put("bloom/crown" if d.get("top") else "bloom/leaf", (d["x"], d["y"], d["z"]), turn(d["turn"]))
-        lights = [((0, 100, -20), (1.3, 1.1, 1.5), 45), ((0, 60, -20), (1.5, 0.9, 1.0), 50), ((0, 30, -20), (1.6, 1.3, 0.95), 75), ((0, 26, 26), (1.0, 0.85, 0.7), 70), ((0, 8, 54), (0.8, 0.75, 0.6), 50)]
+        lights = [((0, 100, -20), (1.3, 1.1, 1.5), 45), ((0, 60, -20), (1.5, 0.9, 1.0), 50), ((0, 30, -20), (2.3, 1.9, 1.3), 62), ((0, 8, 54), (0.8, 0.75, 0.6), 50)]
         for i, (name, x, z, a, k) in enumerate(den["Lost"]):
             s.put(name + ("_open" if i % 2 == 0 else ""), (x, y(x, z), z), turn(a), k)
             if i % 2 == 0:
                 lights.append(((x, y(x, z) + 9, z), (0.9, 0.7, 0.4), 24))
         for name, x, z, a, k in den["Crumbs"]:
             s.put(name, (x, y(x, z) - 0.15, z), turn(a), k)
+        for name, x, z, a, k in den["Small"]:
+            s.put(name, (x, y(x, z), z), turn(a), k)
+        s.put("bloom/ray", (0, 62, -20))
         for i, t in enumerate(den["THROWS"]):
             s.put(f"bloom/toadstool{i % 2 + 1}", (t["x"], y(t["x"], t["z"]) * 0.5, t["z"]), turn(t["turn"]), t["r"] / 7.2)
         h = den["HOME"]
@@ -169,20 +172,105 @@ if __name__ == "__main__":
             z = 44 - i * 3.3
             x = 3 * math.sin(i * 0.5) + (1.2 if i % 2 else -1.2)
             s.put(f"bloom/sprout{i % 3 + 1}", (x, y(x, z), z), turn(i * 50))
-        e = lambda *a: s.shot(*a, lights, (0.62, 0.52, 0.56))
+        e = lambda *a: s.shot(*a, lights, (0.55, 0.46, 0.5))
         paste([
             e((0, 11, 48), (0, 15, -40), 74),
             e((24, 15, 12), (-14, 8, -26), 78),
             e((9, 4, -4), (-1, 60, -21), 80),
             e((8, 97, -13), (-1, 60, -21), 80),
-            e((-16, 7, 22), (-24, 5, 45), 60),
+            e((-18, 6, 26), (-35, 3, 38), 60),
             e((-7, 96.5, -13), (1, 105, -21), 80),
+        ], 2, out)
+    elif what == "deep":
+        den, floor = data[".den"], data[".floor"]
+        s = Scene(data)
+        y = lambda x, z: floor.get(f"{round(x / 2) * 2} {round(z / 2) * 2}", 0)
+        g = den["GLASS"]
+        for n in ("walls", "sand", "rim", "shaft", "glow"):
+            s.put("burble/" + n)
+        s.put("hollow/door", (0, 0, 55), turn(180), 1.4)
+        s.put("burble/surface", (0, 41.5, 0))
+        s.put("burble/ship", (g["x"] + 15, -47, g["z"] - 7), turn(34, 14, 17))
+        w = np.array([g["x"] - 2, 10 - g["deep"], g["z"]])
+        s.put("burble/whale", w)
+        s.put("burble/whale_open", w + np.array([13, 11.6, -2]), turn(0, 0, -22))
+        lights = [((0, 33, 6), (1.2, 1.35, 1.2), 75), ((g["x"], 6, g["z"]), (0.5, 0.9, 1.0), 26), ((g["x"], -26, g["z"]), (0.7, 1.3, 1.5), 50), ((g["x"], -66, g["z"]), (0.7, 0.9, 1.5), 55), ((g["x"], 26 - g["deep"], g["z"]), (1.6, 1.2, 2.1), 55), ((0, 8, 54), (0.8, 0.75, 0.6), 50)]
+        for i, h in enumerate(den["shelves"]):
+            R = turn(h["turn"])
+            s.put("burble/shelf", (h["x"], h["y"], h["z"]), R)
+            s.put("burble/" + ("pup", "seal")[i % 2] + ("_awake" if i in (0, 3) else ""), np.array([h["x"], h["y"], h["z"]]) + R @ np.array([0, 0, -2.6]), R, 0.85)
+            v = den["vents"][i]
+            lo = y(v["x"], v["z"])
+            s.put("burble/vent", (v["x"], lo - 0.3, v["z"]), turn(math.degrees(math.atan2(-v["x"], -v["z"]))))
+            s.put("burble/bubble", (v["x"], lo + 0.9 + (9 if i == 0 else 0), v["z"]))
+        for name, x, z, a, k in den["Crumbs"]:
+            s.put(name, (x, y(x, z) - 0.2, z), turn(a), k)
+        for i, t in enumerate(den["THROWS"]):
+            s.put("hollow/gum", (t["x"], y(t["x"], t["z"]) * 0.5, t["z"]), turn(t["turn"]), 0.9)
+        for i, (far, _, a, k) in enumerate(den["DUCKS"]):
+            R, at = turn(-math.degrees(a)), np.array([math.cos(a) * far, 40.4, math.sin(a) * far])
+            s.put("burble/duck", at, R, k)
+            for side in (-1, 1):
+                s.put("burble/foot", at + R @ np.array([side * 2 * k, -2.6 * k, -0.6]), R @ turn(0, side * 35), k)
+        for i in range(7):
+            a = i * 2.4
+            s.put("burble/medusa", (g["x"] + math.cos(a) * (8 + i % 3 * 4), -14 - i * 11, g["z"] + math.sin(a) * (8 + i % 3 * 4)), turn(i * 50, 9), 0.8 + i % 3 * 0.35)
+        for i in range(4):
+            a = i * 1.7
+            s.put("burble/ray", (math.cos(a) * (14 + i * 5), 41, math.sin(a) * (12 + i * 5)), turn(0, 6, 5 - i * 3))
+        a = 2.2
+        px, pz = g["x"] + math.cos(a) * (g["r"] - 2), g["z"] + math.sin(a) * (g["r"] - 2)
+        R = turn(math.degrees(math.atan2(g["x"] - px, g["z"] - pz)))
+        s.put("burble/crab", (px, g["y"], pz), R)
+        s.put("burble/sponge", np.array([px, g["y"], pz]) + R @ np.array([2.8, 0, 3]), R)
+        e = lambda *a: s.shot(*a, lights, (0.52, 0.56, 0.62))
+        paste([
+            e((0, 10, 48), (0, 15, -40), 74),
+            e((21, 14, 14), (-22, 9, -22), 78),
+            e((0, 19, -4), (0, -112, -15), 72),
+            e((-22, 17, 16), (-46, 14, 10), 60),
+            e((0, 6, 20), (-4, 40, -6), 80),
+            e((3, 7, 4), (-8, 2, -8), 60),
+        ], 2, out)
+    elif what == "sketch":
+        den = data[".den"]
+        s = Scene(data)
+        for n in ("walls", "page", "ink"):
+            s.put("sketch/" + n)
+        s.put("hollow/door", (0, 0, 55), turn(180), 1.4)
+        s.put("sketch/puddle", (0, 0, 21))
+        lights = [((0, 30, 10), (1.25, 1.15, 1.0), 70), ((0, 20, -24), (1.0, 0.9, 0.75), 40), ((0, 8, 54), (0.8, 0.75, 0.6), 50)]
+        for k in range(1, 7):
+            a = math.radians((k - 3.5) * 34)
+            at = np.array([math.sin(a) * 53, 1.5, -math.cos(a) * 53])
+            s.put(f"sketch/wall{k}" + ("_on" if k in (2, 3, 5) else ""), at, turn(-math.degrees(a), 3))
+        s.put("sketch/easel", (0, 0, -30))
+        s.put("sketch/canvas", (0, 16, -28.4), turn(0, -6))
+        s.put("sketch/arm", (9, 5, -34), turn(-20))
+        for name, x, z, a, k in den["Crumbs"]:
+            s.put(name, (x, 0, z), turn(a), k)
+        for t in den["THROWS"]:
+            s.put("sketch/crumple", (t["x"], 0, t["z"]), turn(t["turn"]), t["r"] / 8)
+        for i, (x, z) in enumerate(((-22, 4), (20, 8), (24, -20), (-15, -16))):
+            s.put("sketch/moon", (x, 27 + i % 2 * 4, z), turn(i * 40))
+        s.put("sketch/bunny", (8, 0, 6), turn(20))
+        s.put("sketch/chick", (-6, 0, 2), turn(200))
+        s.put("sketch/whale", (-18, 0, -8), turn(10))
+        s.put("sketch/worm", (14, 0, -8), turn(-30))
+        e = lambda *a: s.shot(*a, lights, (0.6, 0.55, 0.62))
+        paste([
+            e((0, 10, 48), (0, 13, -40), 74),
+            e((14, 6, 18), (-8, 6, -14), 74),
+            e((3, 9, -8), (0, 14, -34), 70),
+            e((0, 40, 14), (0, 0, -6), 80),
+            e((0, 6, 14), (0, 40, -20), 80),
+            e((-4, 5, 34), (6, 2, 20), 70),
         ], 2, out)
     else:
         den, floor = data[".den"], data[".floor"]
         s = Scene(data)
         y = lambda x, z: floor.get(f"{round(x / 2) * 2} {round(z / 2) * 2}", 0)
-        for n in ("shell", "ribs", "spine", "lights", "petals1", "petals2", "veins", "ear", "moss", "brook", "bridge", "vine", "floor1", "floor2", "seams", "rim", "shaft", "scarf"):
+        for n in ("shell", "ribs", "spine", "lights", "floor1", "floor2", "seams", "rim", "shaft", "scarf"):
             s.put("bolster/" + n)
         s.put("hollow/door", (0, 0, 55), turn(180), 1.4)
         s.put("hollow/picture", (0, 19, -50), turn(0, 8))

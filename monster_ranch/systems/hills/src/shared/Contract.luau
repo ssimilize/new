@@ -14,6 +14,11 @@ return function(T, Content)
 			Enter = { args = T.none, rate = 1 },
 			-- As a kitten, beside one of the shy ones down there
 			Shy = { args = T.struct({ n = T.integer(1, 2) }), rate = 1 },
+			-- In Blot's Hollow a drawing of mine has got up; the last one comes out with me
+			Draw = {
+				args = T.struct({ kind = T.key({ chick = true, bunny = true, whale = true, worm = true }) }),
+				rate = 1,
+			},
 		},
 		Events = {
 			-- { what, user?, spot?, size?, x?, z? }: what Event.step says has happened, for everybody's eyes and ears
