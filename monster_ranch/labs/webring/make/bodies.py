@@ -7,7 +7,15 @@ here = Path(__file__).resolve().parent
 NAMES = "stand blink win1 win2 win3 wind hit yell ouch shock dizzy1 dizzy2 laugh1 laugh2 giggle sneak air".split()
 LINES = "staticat budling inklet boolet yetikit gravitoad".split()
 #        eye  far  middle angle  height of the body in the finished picture
-BODY = {1: (0.55, 5.5, 0.55, 26, 400), 2: (0.42, 4.6, 0.58, 31, 540), 3: (0.20, 3.3, 0.62, 43, 640), 4: (0.10, 2.5, 0.68, 56, 720)}
+BODY = {1: (0.55, 5.5, 0.55, 26, 400), 2: (0.42, 4.6, 0.58, 31, 540), 3: (0.20, 3.3, 0.62, 43, 680), 4: (0.10, 2.5, 0.68, 56, 800)}
+WIDE = {"yetikit": {2: 44, 3: 56, 4: 66}}  # its hat needs a wider angle
+# a pose that jumps out of the raw picture -> another whole one, turned by so many degrees (rolling over = the laughing one upside down)
+SWAP = {("boolet", 1): {"win1": ("win3", 0), "laugh2": ("laugh1", 70), "giggle": ("win2", 0)}, ("boolet", 2): {"win1": ("win3", 0)},
+        ("boolet", 3): {"win1": ("win3", 0), "ouch": ("yell", 0), "laugh1": ("win2", 170), "laugh2": ("win2", 95)},
+        ("boolet", 4): {"win2": ("win1", 0), "win3": ("giggle", 0), "laugh1": ("win1", 170), "laugh2": ("win1", 95)}}  # win3: its door sinks into the wall
+def body(line, form):
+    eye, far, mid, fov, tall = BODY[form]
+    return eye, far, mid, WIDE.get(line, {}).get(form, fov), tall
 ORDER = "stand yell wind hit air blink ouch shock dizzy1 dizzy2 win1 win2 win3 giggle laugh1 laugh2 sneak".split()
 SHEET = 2048
 RAW, PX = 1100, 2  # points and pixels a point of the raw shot
@@ -16,7 +24,7 @@ QUALITY = {1: 82, 2: 78, 3: 74, 4: 70}
 def shoot(line):
     raw = Path(tempfile.gettempdir()) / f"webring/raw/{line}"
     if "--again" in sys.argv and len(list(raw.glob("*.png"))) == 4 * len(NAMES): return
-    args = ",".join([line] + [str(v) for f in (1, 2, 3, 4) for v in BODY[f][:4]])
+    args = ",".join([line] + [str(v) for f in (1, 2, 3, 4) for v in body(line, f)[:4]])
     for _ in range(4):
         r = subprocess.run([sys.executable, str(here / "shots.py"), f"bodies:{args}", str(raw), "--size", f"{RAW}x{RAW}", "--scale", str(PX)], capture_output=True, text=True, encoding="utf-8")
         if r.returncode != 75: break
@@ -24,21 +32,28 @@ def shoot(line):
 
 def one(job):
     line, form = job
-    eye, far, mid, fov, tall = BODY[form]
+    eye, far, mid, fov, tall = body(line, form)
     raw = Path(tempfile.gettempdir()) / f"webring/raw/{line}"
     px = RAW * PX
     # where the feet are in the raw shot, and how many pixels one body height is there
     pitch = math.atan2(mid - eye, far); f = px / 2 / math.tan(math.radians(fov) / 2)
     up, ahead = -eye * math.cos(pitch) - far * math.sin(pitch), far * math.cos(pitch) - eye * math.sin(pitch)
     fx, fy, unit = px / 2, px / 2 - f * up / ahead, f / ahead
-    k, cuts = tall / unit, {}
-    for name, png in zip(NAMES, sorted(raw.glob("*.png"))[(form - 1) * len(NAMES):]):
+    files = sorted(raw.glob("*.png"))[(form - 1) * len(NAMES):]
+    top = Image.open(files[0]).getchannel("A").point(lambda a: 255 if a > 6 else 0).getbbox()[1]
+    k, cuts = tall / (fy - top), {}  # as it stands it is `tall` pixels high, hat and all
+    for name, png in zip(NAMES, files):
         im = Image.open(png).convert("RGBA")
         box = im.getchannel("A").point(lambda a: 255 if a > 6 else 0).getbbox()
         if not box: print("empty", line, form, name); continue
         cut = im.crop(box); size = (max(1, round(cut.width * k)), max(1, round(cut.height * k)))
         cuts[name] = (cut.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA"), round((fx - box[0]) * k), round((fy - box[1]) * k))
-        if min(box[0], box[1], px - box[2], px - box[3]) <= 0: print(line, form, name, box, "CUT")
+        if min(box[0], box[1], px - box[2], px - box[3]) <= 0: print(line, form, name, box, "CUT", "-> " + SWAP[line, form][name][0] if name in SWAP.get((line, form), {}) else "")
+    for name, (other, turn) in SWAP.get((line, form), {}).items():
+        cut, ax, ay = cuts[other]
+        if turn:
+            cut = cut.convert("RGBa").rotate(turn, Image.BICUBIC, expand=True).convert("RGBA"); cut = cut.crop(cut.getbbox()); ax, ay = cut.width // 2, cut.height
+        cuts[name] = (cut, ax, ay)
     # onto sheets, row by row; the frames of the beat itself come first
     out, sheets, x, y, row = {}, [Image.new("RGBA", (SHEET, SHEET))], 0, 0, 0
     for name in ORDER:

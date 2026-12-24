@@ -28,7 +28,7 @@ function silhouette(line, size, colour, px) { // the shape of a body in one colo
 function plate(level, zoom, alpha) {
 	const e = Pics.get(`meadow_${level + 1}${HOUR[G.index]}`);
 	if (!e.ready) return;
-	const w0 = e.image.naturalWidth, h0 = e.image.naturalHeight, ph = Math.max(1.35 * H, (W * 1.06 * h0) / w0) * zoom, pw = (ph * w0) / h0;
+	const w0 = e.w, h0 = e.h, ph = Math.max(1.35 * H, (W * 1.06 * h0) / w0) * zoom, pw = (ph * w0) / h0;
 	g.globalAlpha = alpha;
 	g.drawImage(e.image, W / 2 - pw / 2 + (0.45 - (G.me.x + G.foe.x) / 2) * W * 0.05, G.cam.hy * H - ph * 0.63, pw, ph);
 	g.globalAlpha = 1;
@@ -38,7 +38,7 @@ function front(level, alpha, zoom) { // blades before the eye of a kitten, tree 
 	g.globalAlpha = alpha;
 	for (const [i, x, h, sink] of FRONT[level]) {
 		const e = Pics.get(`prop_${i}`); if (!e.ready) continue;
-		const ph = h * H * zoom, pw = (ph * e.image.naturalWidth) / e.image.naturalHeight;
+		const ph = h * H * zoom, pw = (ph * e.w) / e.h;
 		g.save(); g.translate(x * W + (x - 0.5) * (zoom - 1) * W, H * (1 + Math.abs(sink) * 0.9)); g.transform(1, 0, Math.sin(now * 1.7 + x * 9) * 0.045, 1, 0, 0); g.drawImage(e.image, -pw / 2, -ph, pw, ph); g.restore();
 	}
 	g.globalAlpha = 1;
@@ -221,5 +221,5 @@ function over() {
 }
 function paint() {
 	g.setTransform(canvas.ratio, 0, 0, canvas.ratio, 0, 0); g.imageSmoothingQuality = 'medium';
-	world(); over();
+	Pics.prime(g); world(); over();
 }

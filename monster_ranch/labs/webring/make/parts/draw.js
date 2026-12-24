@@ -10,17 +10,20 @@ const Pics = (() => {
 	function get(name) {
 		if (all.has(name)) return all.get(name);
 		const image = new Image(), entry = { image, ready: false, primed: false };
-		entry.done = new Promise((resolve) => { image.onload = () => { (image.decode ? image.decode().catch(() => {}) : Promise.resolve()).then(() => { entry.ready = true; resolve(true); }); }; image.onerror = () => { console.warn('missing', name); resolve(false); }; });
+		entry.done = new Promise((resolve) => { image.onload = () => { entry.w = image.naturalWidth; entry.h = image.naturalHeight; (image.decode ? image.decode().catch(() => {}) : Promise.resolve()).then(() => window.createImageBitmap ? createImageBitmap(image).then((b) => { entry.image = b; }, () => {}) : null).then(() => { entry.ready = true; resolve(true); }); }; image.onerror = () => { console.warn('missing', name); resolve(false); }; });
 		image.src = `pics/${name}.webp`;
 		all.set(name, entry);
 		return entry;
 	}
+	const image0 = (entry) => { if (entry.image.src) entry.image.src = ''; };
 	const sheets = (line) => Object.entries(FRAMES[line] || {}).flatMap(([form, f]) => Array.from({ length: f.sheets }, (_, i) => `${line}_${form}_${i}`));
 	return {
 		get, sheets, all,
+		// a new picture goes to the graphics card with the first stroke: one a frame, unseen, before it is needed
+		prime(g) { for (const e of all.values()) if (e.ready && !e.primed) { e.primed = true; g.globalAlpha = 0.004; g.drawImage(e.image, 0, 0, 2, 2); g.globalAlpha = 1; return; } },
 		line: (line) => Promise.all(sheets(line).sort((a, b) => a.slice(-1) - b.slice(-1)).map((n) => get(n).done)),
 		meadows: (index) => Promise.all([1, 2, 3, 4].map((n) => get(`meadow_${n}${HOUR[index]}`).done)),
-		forget(keep) { for (const [name, entry] of all) if (!keep.some((k) => name.startsWith(k))) { entry.image.src = ''; all.delete(name); } },
+		forget(keep) { for (const [name, entry] of all) if (!keep.some((k) => name.startsWith(k))) { if (entry.image.close) entry.image.close(); entry.ready = false; image0(entry); all.delete(name); } },
 	};
 })();
 

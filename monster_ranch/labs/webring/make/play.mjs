@@ -14,7 +14,7 @@ async function page(size, more = '') {
 	const p = await browser.newPage({ viewport: size, deviceScaleFactor: size.width < 800 ? 2 : 1 });
 	p.on('pageerror', (e) => console.log('ERROR', e.message.slice(0, 300))); p.on('console', (m) => { if (/error|warning/.test(m.type())) console.log(m.type(), m.text().slice(0, 200)); });
 	await p.goto(`${pathToFileURL(path.join(here, '../index.html'))}?all${more}`);
-	await p.waitForFunction(() => window.webring && window.webring.G.mode === 'title', null, { timeout: 60000 });
+	await p.waitForFunction(() => window.webring && window.webring.G.mode && window.webring.G.mode !== 'load', null, { timeout: 60000 });
 	return p;
 }
 const SCREENS = Object.fromEntries(Object.entries({ pc: { width: 1280, height: 720 }, phone: { width: 740, height: 360 } }).filter(([k]) => !process.env.SCREEN || k === process.env.SCREEN));
@@ -83,7 +83,7 @@ if (what === 'bots') {
 				let won = 0, beats = 0, far = [], secs = 0;
 				for (let i = 0; i < n; i++) {
 					G.friends = []; G.extra = 0; w.enter(index); w.begin(); let plan = null, t0 = w.clock();
-					for (let k = 0; k < 60 * 400; k++) {
+					for (let k = 0; k < 60 * (index === 4 ? 120 : 400); k++) {
 						const b = G.beat;
 						if (G.mode === 'beat' && b.open && !b.closed && plan?.b !== b) {
 							const f = G.fight, may = f.choices(), any = () => may[Math.floor(Math.random() * may.length)], foe = b.p.final.body, seen = Math.random() < (b.p.cloud ? who.reads ?? 0 : 1);
@@ -109,11 +109,16 @@ if (what === 'bots') {
 }
 
 if (what === 'speed') {
-	for (const [screen, size] of Object.entries(SCREENS)) {
-		const p = await page(size, '&fight=d&go');
-		await p.evaluate(() => { setInterval(() => { const w = webring, G = w.G, b = G.beat; if (G.mode === 'beat' && b.open && b.answer === null && w.clock() > b.lastPop + 0.4) w.choose(b.p.right[0] ?? b.p.final.body); if (G.mode === 'lost' && G.step >= 1) w.again(); }, 30); let last = performance.now(); window.gaps = []; const loop = () => { const n = performance.now(); gaps.push(n - last); last = n; requestAnimationFrame(loop); }; loop(); });
-		await p.waitForTimeout(16000);
-		console.log(screen, await p.evaluate(() => { const q = (l, u) => { const s = [...l].sort((a, b) => a - b); return +s[Math.floor(s.length * u)].toFixed(1); }; return `work a frame: middle ${q(webring.Watch.ms, 0.5)} ms, 95 % ${q(webring.Watch.ms, 0.95)} ms, worst ${q(webring.Watch.ms, 0.999)} ms; from frame to frame: middle ${q(gaps, 0.5)}, 95 % ${q(gaps, 0.95)}, worst ${q(gaps, 0.999)}`; }));
+	for (const [screen, size] of Object.entries(SCREENS)) for (const fight of ['d', 'e']) {
+		const t0 = Date.now(), p = await page(size, `&fight=${fight}`), shown = Date.now() - t0;
+		await p.evaluate(async (fight) => {
+			const w = webring; window.gaps = []; window.late = 0; window.big = 0; window.slowest = [];
+			const t0 = performance.now(); await w.open(fight === 'd' ? 3 : 4); window.toFight = performance.now() - t0; w.Watch.ms.length = 0;
+			setInterval(() => { const G = w.G, b = G.beat; if (G.mode === 'beat' && b.open && b.answer === null && w.clock() > b.lastPop + 0.3) { const r = b.p.right, f = b.p.final.body; if (r.length) w.choose(r[0]); else if (w.clock() > b.start + b.T - 0.12) w.choose(f); } if (G.mode === 'lost' && G.step >= 1) w.again(); }, 15);
+			let last = performance.now(); const loop = () => { const n = performance.now(), G = w.G; gaps.push(n - last); if (n - last > 30) slowest.push(`${Math.round(n - last)} ms in ${G.mode} beat ${G.fight.beat} foe ${G.fight.foes}`); last = n; const f = w.frame(G.foe.line, G.foe.size, 'stand'); if (G.mode === 'beat' && !f.entry.ready) late++; big = Math.max(big, w.Pics.all.size); requestAnimationFrame(loop); }; loop();
+		}, fight);
+		await p.waitForTimeout(fight === 'd' ? 15000 : 50000);
+		console.log(screen, fight, await p.evaluate((shown) => { const q = (l, u) => { const s = [...l].sort((a, b) => a - b); return +s[Math.min(s.length - 1, Math.floor(s.length * u))].toFixed(1); }; return `first picture ${shown} ms (browser included), to the fight ${Math.round(toFight)} ms; work a frame: middle ${q(webring.Watch.ms, 0.5)}, 95 % ${q(webring.Watch.ms, 0.95)}, worst ${q(webring.Watch.ms, 1)} ms; frame to frame: middle ${q(gaps, 0.5)}, 95 % ${q(gaps, 0.95)}, worst ${q(gaps, 1)}; foes beaten ${webring.G.fight.foes}; frames without the foe's picture ${late}; pictures in memory at most ${big}; ${slowest.slice(0, 6).join(', ')}`; }, shown));
 		await p.close();
 	}
 }

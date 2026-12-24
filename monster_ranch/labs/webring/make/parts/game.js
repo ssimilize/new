@@ -63,14 +63,19 @@ function fly(from, to, n, start = 0) { // lights from one to the other, one afte
 function enter(index, again) {
 	const def = FIGHTS[index];
 	if (!again) G.tries = 0;
-	Object.assign(G, { index, at: now, logged: false, ahead: false, show: null, beat: null, flights: [], began: now, hadFriend: G.friends.length > 0, comet: null, cloud: null });
+	Object.assign(G, { index, at: now, logged: false, show: null, beat: null, flights: [], began: now, hadFriend: G.friends.length > 0, comet: null, cloud: null });
 	Bits.list.length = 0; timers.length = 0;
 	G.fight = new Fight(def, { extra: def.mine >= 8 ? 0 : G.extra, friend: G.friends.length > 0, tries: G.tries });
 	G.me = new Body('me', MAMA, 0); G.foe = new Body('foe', G.fight.line, G.fight.pool); G.foeSeen = G.foe.size;
 	const h = home(); G.me.x = h.me.x; G.me.lk = Math.log(h.me.k); G.foe.x = h.foe.x; G.foe.lk = Math.log(h.foe.k); G.cam.hy = h.hy; G.cam.lc = Math.log(h.c);
 	G.plate = { now: h.lo, old: h.lo, u: 1 };
 	Object.assign(G.stars, { me: 0, foe: 0 }); document.body.className = 'fight';
-	Pics.line(G.fight.line); Pics.meadows(index);
+	Pics.line(G.fight.line); Pics.meadows(index); later(2.5, ahead);
+}
+function ahead() { // fetches who comes next, lets go of who is done: all six at once would be too much for a phone
+	const f = G.fight, E = Rules.ENDLESS, next = f.def.endless ? E[(f.foes + 1) % E.length].line : FIGHTS[Math.min(4, G.index + 1)].line || E[0].line;
+	Pics.forget([`${MAMA}_`, `${f.line}_`, `${next}_`, 'prop_', ...[1, 2, 3, 4].map((n) => `meadow_${n}${HOUR[G.index]}`), ...FACES.map((l) => `${l}_1_`)]);
+	Pics.line(next); if (!f.def.endless) Pics.meadows(Math.min(4, G.index + 1));
 }
 function begin() { // the bow
 	G.mode = 'intro'; G.at = now; G.began = now; G.vamp = 0;
@@ -185,7 +190,6 @@ function update(dt) {
 		if (!b.closed && t >= b.T - 0.045) close();
 		if (b.closed && now >= G.show.start && !G.show.hit) impact();
 	}
-	if (!G.ahead && G.mode === 'beat' && since > 3) { G.ahead = true; const next = FIGHTS[Math.min(4, G.index + 1)]; Pics.line(next.line || Rules.ENDLESS[0].line); if (f.def.endless) Pics.line(Rules.ENDLESS[(f.foes + 1) % Rules.ENDLESS.length].line); }
 	if (G.mode === 'breath') {
 		vamp(0.3, false);
 		if (G.step === 0 && since > 0.62) { G.step = 1; const was = foe.size, got = COST[f.pool + 1] - COST[f.pool]; G.show.foeFree = true; fly(foe, me, got); pop(foe, Math.min(was, f.pool), { frame: 'shock', hold: 0.7, loud: true }); G.foeSeen = foe.size; G.stars.foe = 0; foe.charged = 0; }
@@ -202,7 +206,7 @@ function update(dt) {
 		vamp(0.3, false);
 		if (G.step === 0 && since > 0.7) { G.step = 1; G.show.foeFree = true; G.show.meFree = true; foe.mood = 'giggle'; me.mood = 'glad'; Sound.giggle(0, 6); Sound.star(4); Bits.confetti(X(foe.x), H * 0.6, H * 0.6, 26); G.stars.me = f.mine; Pics.line(f.line); }
 		if (G.step === 1 && since > 1.5) { G.step = 2; G.leave = now; Sound.whoosh(); }
-		if (G.step === 2 && since > 1.85) { G.step = 3; const old = G.foe; G.foe = new Body('foe', f.line, f.pool); G.foe.x = -0.5; G.foe.lk = old.lk; G.foeSeen = f.pool; G.stars.foe = 0; G.leave = 0; G.show = null; me.mood = null; G.foe.show('yell', 0.8, now); Sound.growl(f.pool); G.cam.shake = 0.006 * f.pool; }
+		if (G.step === 2 && since > 1.85) { G.step = 3; const old = G.foe; G.foe = new Body('foe', f.line, f.pool); G.foe.x = -0.5; G.foe.lk = old.lk; G.foeSeen = f.pool; G.stars.foe = 0; G.leave = 0; G.show = null; me.mood = null; G.foe.show('yell', 0.8, now); later(0.8, ahead); Sound.growl(f.pool); G.cam.shake = 0.006 * f.pool; }
 		if (since > 2.7) { G.vamp = 0; beat(now); }
 	}
 	if (G.mode === 'lost') {

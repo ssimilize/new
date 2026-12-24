@@ -51,7 +51,7 @@ function title() {
 	const done = Log.done, next = FIGHTS.findIndex((f) => !done[f.id]);
 	G.extra = 0; G.friends = []; enter(next < 0 ? 4 : next); G.mode = 'title'; G.vamp = 0; document.body.className = 'title';
 }
-window.webring = { G, step, paint, enter, begin, frame, Rules, Watch, choose, strike, decide, again, open, title, ask, exact, clock: () => now };
+window.webring = { G, Pics, step, paint, enter, begin, frame, Rules, Watch, choose, strike, decide, again, open, title, ask, exact, clock: () => now };
 (async () => {
 	Log.wake();
 	const wanted = FIGHTS.findIndex((f) => f.id === query.get('fight')), done = Log.done, next = FIGHTS.findIndex((f) => !done[f.id]), index = wanted >= 0 ? wanted : next < 0 ? 4 : next;
