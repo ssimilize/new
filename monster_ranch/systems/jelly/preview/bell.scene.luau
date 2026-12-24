@@ -4,13 +4,14 @@ return function(s)
 	local replicated = game:GetService("ReplicatedStorage")
 	local Place = require(replicated.Systems.Jelly.Place)
 	local Bell = require(replicated.Systems.Jelly.Bell)
+	local Clock = require(replicated.Systems.Jelly.Clock)
 	local c, h, player = s:Play({
 		systems = { "bag", "big", "land", "friends", "mount", "jelly" },
 		clients = { "big", "land", "friends", "mount", "hud", "jelly" },
 	}, function(c, h, player)
 		c:Advance(0.5)
-		h:System("Mount"):Put(player, Place.X, Bell.Y + Bell.IN, Place.Z, "scene")
-		c:Advance(0.5)
+		h:System("Mount"):Put(player, Place.MOUTH.x, 80, Place.Z - 140, "scene")
+		c:Advance(1)
 	end)
 	s.Core.World.Kit:Ready(s.Core.World.Kit:Names("jelly"), 100)
 	local Jelly, Mount = c.kernel:Get("Jelly"), c.kernel:Get("Mount")
@@ -26,6 +27,25 @@ return function(s)
 		local out = at * Vector3.new(1, 0, 1)
 		out = if out.Magnitude > 1 then out.Unit else Vector3.zAxis
 		look(out * 66 + Vector3.new(0, at.Y + 16, 0), Vector3.new(0, at.Y + 8, 0), 68)
+	end
+	-- Down from 60 over her lips, so that she touches them while they are open (as in the spec).
+	local mouth = Place.MOUTH
+	for _ = 1, 600 do
+		if Stage.LandBeat() % Clock.GUM >= Clock.GUM - 1.4 then
+			break
+		end
+		s:Step(1 / 30)
+	end
+	h:System("Mount"):Put(player, mouth.x, Place.face(mouth.x, mouth.z) + 60, mouth.z, "scene")
+	for n = 1, 120 do
+		s:Step(1 / 30)
+		if hall:In() then
+			break
+		elseif n == 14 then
+			local at = Vector3.new(mouth.x, 0, mouth.z)
+			s:Camera(CFrame.lookAt(at + Vector3.new(50, 90, -110), at + Vector3.new(0, 55, 0)), 64)
+			s:Shot("falling into her mouth")
+		end
 	end
 	s:Step(1.5)
 	look(Vector3.new(0, 14, 70), Vector3.new(0, 44, 0), 74)
