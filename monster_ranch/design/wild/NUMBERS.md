@@ -6,7 +6,7 @@ Goes with `DESIGN.md`. Starting values for the simulator. Where the simulator sa
 
 | Thing | Source | Use | Ceiling |
 |---|---|---|---|
-| **Own Big** (pool) | story: 1 at the start, 2 after the first friend (about 10 min), 4 after Toon's Hill (60 to 75 min), then +1 for the Hill of each further land | sizes everywhere | 12, for ever |
+| **Own Big** (pool) | story: 1 at the start, 3 with the first new friend (minute 6 to 10), then +1 for the Hill of each land (Toon's at 60 to 75 min); up to 8 more borrowed from things for 90 s | sizes everywhere | 12, for ever |
 | **Friends** | thirty ways | team, work, home Big (+1 each), eggs, dreams | 36 families x 9 stuffs = 324 pages |
 | **Memories** of each friend | the first time you two do a kind of thing (36 kinds); all three of the team get it if they are there | what it can hold: 3 horse, 8 house, 20 hill; turn up in its dreams | 36 |
 | **Trust** of each family | holding it right +1, giving the Big back +1, its favourite treat +1 | full (2, 3 or 5 hearts): it comes along; later ones need one holding | full |
@@ -81,7 +81,14 @@ Forged size: the server owns lights and sizes. Forged answer in the ring: only b
 ## 10. What a player does at...
 
 *Minute 10:* rides a horse-sized budling, has just put a mushroom house into the pocket. Next minute: put it down at home and make it big. Tonight: the hill with the door in its toe. This week: that mountain with the face.
-*Hour 2:* team of three, Toon's Hill is a friend, 4 Big. Fire in the Plush Hills on the horizon. Wants: a cat of jelly. Must decide: Jelly Lagoon with the egg, or home first, because the store is full of treats.
+*Hour 2:* team of three, Toon's Hill is a friend, 4 Big: a house and a horse at once. Fire in the Plush Hills on the horizon. Wants: a cat of jelly. Must decide: Jelly Lagoon with the egg, or home first, because the store is full of treats.
 *Hour 10:* own hill for the first time; six lands; seven workplaces; dream floor 9; the first cup with four Big; two friends come over to wake the Hill of the Moon.
 *Hour 50:* 130 pages; the ranch stands in Foil Fair this week because balloon eggs are wanted; builds a bath for giants; depth 31 with a friend; teaches a newcomer and gets a photo for it.
 *Hour 200, Tuesday, 15 minutes:* visitors at the gate (one wears a stuff the book has never seen on that family), a gong from Clay Canyon, tonight's dream with the memory of last week's Hill, and one light left burning by somebody.
+
+## 11. Changes after the first paper play (14:50Z)
+
+- Pool steps are **1, 3, then 4 to 12** (one for each land's Hill). With 1 or 2 lights a horse cannot be beaten by anything (only a tie), and most wild ones are horses; with 3 the triangle kitten, horse, house is complete from minute 8.
+- The first friend is Big Mama herself, shrunk to a kitten. She can hold a hill from the start; what is missing is Big. Having her at full height again at 8 lights (about hour 7) is the first great wish of every player, shown in minute one.
+- The first fight is written: the big one changes house, kitten, house, kitten; answers kitten, horse, kitten, horse. It teaches the two surprising rules (kitten beats house, horse beats kitten) and never shows a body the player cannot answer.
+- A wild one with one light has two bodies and must change: it can only alternate. That is the training partner. Three lights: a guess or a look. Eight: all four.
