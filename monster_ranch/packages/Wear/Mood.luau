@@ -198,6 +198,7 @@ end
 function Mood:Feel(name: string)
 	local row = Mood.FEEL[name]
 	if row then
+		self.event, self.felt = name, self.time
 		self.scene, self.part, self.left = row, 1, row[1][2]
 	end
 end

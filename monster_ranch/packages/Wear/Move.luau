@@ -17,6 +17,7 @@
 		jolt             Vector3, how suddenly that changes, in her axes: what is loose swings against it
 		high             Vector3, where the sky is, in her axes: what hangs looks the other way, what burns that way
 		lift             0..1 awakening
+		event since      what happened to her last (Mood.FEEL: "star" "bump" "launch" ...) and how many seconds ago; or nil, 99
 		own              a table that stays, one for every chain: springs, how far a wheel has turned
 		side             the chain's own: 1 right, -1 left
 	Never a random number: two screens show the same hero.
@@ -57,6 +58,7 @@ function Move.new(): Any
 		high = Vector3.yAxis,
 		jolt = Vector3.zero,
 		lift = 0,
+		since = 99,
 		side = 1,
 		own = {},
 	}
@@ -65,6 +67,7 @@ end
 function Move.feel(s: Any, dt: number, o: Any)
 	local wings, body: CFrame = o.wings, o.body
 	s.time, s.dt, s.phase, s.lift = o.time, dt, o.phase, o.lift or 0
+	s.event, s.since = o.event, o.since or 99
 	s.up, s.sweep, s.bend, s.beat, s.flat = wings.up, wings.sweep, wings.bend, wings.beat, wings.flat or 0
 	s.open = clamp((s.up + 20) / 32 + 0.75 * s.flat, 0, 1)
 	local at, look = body * MIDDLE, body.LookVector

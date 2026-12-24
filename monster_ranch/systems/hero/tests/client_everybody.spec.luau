@@ -25,7 +25,8 @@ return function(t)
 
 		it("puts my hero on the feet of my character", function()
 			local c, Hero = client(ALL)
-			for _ = 1, 80 do
+			-- (She is made in slices of 4 ms: on a busy PC that takes many frames.)
+			for _ = 1, 400 do
 				local mine = Hero:Mine()
 				if mine and mine:Ready() then
 					break

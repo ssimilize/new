@@ -8,14 +8,16 @@
 		                            look: { colours, face, pieces = { "hair/spark", ... }, body, head }
 		                            now = true: made at once, in this frame; else it appears when it is made (hero:Ready())
 		hero:Place(cframe)          feet; she looks along -Z. Every frame, by whoever holds her
-		hero:Pose(name, share?)     packages/Wear/Poses: stand run hop ready brace fly dive tuck fall carry open land cheer
+		hero:Pose(name, share?)     packages/Wear/Poses: stand walk run hop ready brace fly dive tuck fall carry open land cheer
 		                            float power gather wave star sit; in the flight also clasp flare reach hug fist arrow stuck
-		                            knock hide. It blends by itself and brings its own face
+		                            knock hide. It blends by itself and brings its own face. Also the name of a scene or a
+		                            dance (packages/Wear/Acts): it plays, and ends by itself. "stand" "walk" "run" "fly" she
+		                            does her own way: look.idle, look.go, look.fly
 		hero:Face(name, seconds?)   a look of her own over that of the pose; nil gives it back
 		hero:Feel(name)             something happened to her: "star" "gift" "bump" "launch" "love" "pet" ... (Wear.Mood.FEEL)
 		hero:Say(seconds)           she talks for so long
 		hero.Still = true           her face as painted: no eye moves, no lid falls (for a picture)
-		hero:LookAt(place?)         the head follows a place, as far as a neck goes
+		hero:LookAt(place?)         her eyes go there, then her head, as far as a neck goes, then her chest
 		hero:Wind(way?)             how the air moves, studs a second: hair, scarf and wings stream with it
 		hero:Step(dt)               everything that lives by itself
 		hero.Floor = number?        how high the ground is, where one knows it: spares the ray for her shade
@@ -31,6 +33,8 @@
 		hero:Destroy()
 		Hero.Flyer({ look, own?, critters?, ... }) -> flyer      stands in for the flyer of the flight (Flyer)
 		Hero.Walker({ character, look, own? }) -> walker         in place of a character of Roblox (Walker)
+		Hero.Flying() -> flyer?                                  the own one while she is in the air
+		Hero.Worn          the effects she wears, in the game: aura, steps, trail, entrance, awakening (Worn)
 
 	In place of the Doll of the flight: .Joints .Index .Parts .CFrames .Height .Foot .Model and hero:Solve(root, angles), which
 	poses her with somebody else's angles; Step then only does hair, wings and face.
@@ -54,6 +58,7 @@ local Live = require(script.Live)
 local Make = require(script.Make)
 local Shade = require(script.Shade)
 local Walker = require(script.Walker)
+local Worn = require(script.Worn)
 
 local Figure, Poses, Sway = Wear.Figure, Wear.Poses, Wear.Sway
 
@@ -99,9 +104,13 @@ function Hero.New(options: Any): Any
 		_groups = {},
 		_bones = {},
 		_effects = {},
+		_lives = {},
 		_glows = {},
 		_wind = Vector3.zero,
 		_turn = Vector2.zero,
+		_turning = Vector2.zero,
+		_chest = 0,
+		_care = 1,
 		_time = 0,
 		_serial = 0,
 	}, Hero)
@@ -170,6 +179,10 @@ function Hero:_wear(template: Any, face: Any)
 	if self._facePart and not face then
 		Make.bare(self._facePart, Make.face(template, "neutral", function() end))
 	end
+	for _, one in self._lives do
+		one:Stop()
+	end
+	self._lives, self._livesAt = {}, 0
 	self._alive:Step(0)
 	self:_solve(0)
 	for _, part in self.Parts do
@@ -201,6 +214,10 @@ function Hero:Look(look: Any, now: boolean?)
 	self._serial += 1
 	local serial = self._serial
 	self._look = look
+	local shape = Make.shape(look)
+	if self._template and self._shape == shape then
+		return -- only her effects or her way of moving are others: she has all of it on already
+	end
 	local options = { far = self._far, side = self._side, live = true }
 	local function make()
 		local template = Make.get(look, slices(now), options)
@@ -210,6 +227,7 @@ function Hero:Look(look: Any, now: boolean?)
 			face = mask(template)
 		end
 		if serial == self._serial and not self._gone then
+			self._shape = shape
 			self:_wear(template, face)
 			return
 		end
@@ -231,8 +249,23 @@ end
 
 -- ─── What others say ─────────────────────────────────────────────────────────────────
 
+-- She has her own way to stand, to go and to fly (look.idle, look.go, look.fly: packages/Wear/Styles).
+local GO = {}
+for _, way in Poses.Styles.OF.go do
+	GO[way.id] = way
+end
+
 function Hero:Pose(name: string, share: number?)
 	self._own = true
+	self.Doing = name
+	local look = self._look or {}
+	if name == "walk" or name == "run" then
+		local way = GO[look.go]
+		name = way and way[name] or name
+	elseif name == "stand" or name == "fly" then
+		local own = if name == "stand" then look.idle else look.fly
+		name = if own and Poses.ROWS[own] then own else name
+	end
 	self._mover:Set(name, share)
 end
 
@@ -275,6 +308,31 @@ function Hero:Show(much: number)
 	for _, part in self.Parts do
 		part.LocalTransparencyModifier = 1 - self._seen
 	end
+	self:_lively()
+end
+
+-- What lives on her clothes and in her hair (Wear: live), as long as somebody may see it.
+local NEAR = 45
+function Hero:_lively()
+	local template = self._template
+	if not template or #template.lives == 0 then
+		return
+	end
+	local seen = (self._seen or 1) > 0.5
+	if seen and not self.Own then
+		local camera = Workspace.CurrentCamera
+		seen = camera ~= nil and (camera.CFrame.Position - self._place.Position).Magnitude < NEAR
+	end
+	if seen and #self._lives == 0 then
+		for _, live in template.lives do
+			table.insert(self._lives, self:Effect(live, true))
+		end
+	elseif not seen and #self._lives > 0 then
+		for _, one in self._lives do
+			one:Stop(true)
+		end
+		self._lives = {}
+	end
 end
 
 function Hero:At(joint: string): CFrame
@@ -302,12 +360,15 @@ function Hero:_solve(dt: number)
 	if not sway then
 		return
 	end
-	local out = self.CFrames
-	sway:Step(
-		dt,
-		out,
-		{ wings = self._mover.wings, hands = self._mover.hands, wind = self._wind, lift = self.Lift }
-	)
+	local out, mood = self.CFrames, self._alive.mood
+	sway:Step(dt, out, {
+		wings = self._mover.wings,
+		hands = self._mover.hands,
+		wind = self._wind,
+		lift = self.Lift,
+		event = mood.event,
+		since = if mood.event then mood.time - mood.felt else nil,
+	})
 	local warps, joints = sway.warps, #Figure.JOINTS
 	local now = {}
 	for i = 1, joints do
@@ -334,6 +395,47 @@ function Hero:Solve(root: CFrame, angles: { [string]: Vector3 })
 	end
 end
 
+-- What she looks at: her eyes are there at once, the head comes after them, the chest helps when it is far to the side.
+function Hero:_glance(dt: number, root: CFrame, angles: any)
+	local want, there = Vector2.zero, false
+	if self._at then
+		local out = Figure.solve(root, angles, self.CFrames)
+		local seen = out[Figure.INDEX.waist]:PointToObjectSpace(self._at)
+			- (Figure.M.head - Vector3.new(0, 2.1, 0))
+		local flat = math.sqrt(seen.X * seen.X + seen.Z * seen.Z)
+		if seen.Z < 0.4 * flat then
+			there = true
+			want = Vector2.new(
+				clamp(deg(math.atan2(-seen.X, -seen.Z)), -84, 84),
+				clamp(deg(math.atan2(seen.Y, flat)), -30, 38)
+			)
+		end
+	end
+	if dt > 0 and self._alive then
+		if there then
+			local rest = want - self._turn - Vector2.new(self._chest, 0)
+			self:_gaze(clamp(rest.X / 34, -1, 1), clamp(rest.Y / 26, -1, 1))
+		else
+			self:_gaze(nil)
+			local own = self._alive.mood.out.head -- a glance of her own
+			want = Vector2.new(own[1], own[2])
+		end
+	end
+	-- A head has weight: it starts late, and settles.
+	local spring = 1 + 2 * 0.72 * 11 * dt + 121 * dt * dt
+	local goal = Vector2.new(clamp(want.X * 0.8, -58, 58), clamp(want.Y, -26, 34))
+	self._turning = (self._turning + (goal - self._turn) * (121 * dt)) / spring
+	self._turn += self._turning * dt
+	self._chest += ((if there then clamp(want.X * 0.24, -20, 20) else 0) - self._chest) * (1 - exp(-dt * 4))
+	self._care += ((if there then 0.35 else 1) - self._care) * (1 - exp(-dt * 7))
+	local turn, care = self._turn, self._care
+	if turn.Magnitude > 0.05 or care < 0.99 then
+		local neck, waist = angles.neck, angles.waist
+		angles.neck = Vector3.new(neck.X * care + turn.Y, neck.Y * care + turn.X, neck.Z)
+		angles.waist = waist + Vector3.new(0, self._chest, 0)
+	end
+end
+
 function Hero:Step(dt: number)
 	self._time += dt
 	local time = self._time
@@ -355,26 +457,7 @@ function Hero:Step(dt: number)
 				angles[name] = (angles[name] or Vector3.zero) + more
 			end
 		end
-		-- The head goes after what she looks at.
-		local want = Vector2.zero
-		if self._at then
-			local out = Figure.solve(root, angles, self.CFrames)
-			local seen = out[Figure.INDEX.waist]:PointToObjectSpace(self._at)
-				- (Figure.M.head - Vector3.new(0, 2.1, 0))
-			local flat = math.sqrt(seen.X * seen.X + seen.Z * seen.Z)
-			if seen.Z < 0.4 * flat then
-				want = Vector2.new(
-					clamp(deg(math.atan2(-seen.X, -seen.Z)), -62, 62),
-					clamp(deg(math.atan2(seen.Y, flat)), -26, 34)
-				)
-			end
-		end
-		self._turn += (want - self._turn) * (1 - exp(-dt * 9))
-		if self._turn.Magnitude > 0.05 then
-			local neck = angles.neck
-			local share = if self._at then 0.35 else 1
-			angles.neck = Vector3.new(neck.X * share + self._turn.Y, neck.Y * share + self._turn.X, neck.Z)
-		end
+		self:_glance(dt, root, angles)
 		Figure.solve(root, angles, self.CFrames)
 		self:_solve(dt)
 	else
@@ -384,6 +467,10 @@ function Hero:Step(dt: number)
 		self._shade:Step(dt, self:Feet(), self.Own, self.Floor)
 	else
 		self._shade:Hide()
+	end
+	if time > (self._livesAt or 0) then
+		self._livesAt = time + 0.5
+		self:_lively()
 	end
 	self:_live(dt)
 end
@@ -493,7 +580,12 @@ function Hero:Destroy()
 	end
 end
 
-Hero.Make, Hero.Live = Make, Live
+Hero.Make, Hero.Live, Hero.Worn = Make, Live, Worn
+
+-- The own hero while she flies, or nil.
+function Hero.Flying(): Any
+	return Flyer.Mine
+end
 
 -- She in the hands of the flight: the same functions as its own flyer (Flyer).
 function Hero.Flyer(options: Any): Any

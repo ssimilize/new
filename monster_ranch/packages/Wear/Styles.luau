@@ -374,6 +374,28 @@ return function(Poses: any): any
 	})
 	ROWS.rundream = with("walkdream", { pace = 12 })
 
+	-- She stops, the ground does not agree.
+	ROWS.skid = {
+		hand = 0,
+		arm = { 58, 46 },
+		elbow = 14,
+		leg = { 26, 9 },
+		knee = 16,
+		foot = -8,
+		waist = 13,
+		neck = -7,
+		tilt = 15,
+		quick = 30,
+		damp = 0.5,
+		wings = ROWS.cheer.wings,
+		face = "effort",
+		more = { lefthip = v(44, 0, -8), leftknee = v(-10), leftankle = v(-18) },
+		move = function(t, add)
+			add("leftshoulder", 26 * sin(t * 17))
+			add("rightshoulder", -26 * sin(t * 17))
+		end,
+	}
+
 	-- ─── Standing ────────────────────────────────────────────────────────────────────
 
 	-- On her toes, up and down: she cannot wait.

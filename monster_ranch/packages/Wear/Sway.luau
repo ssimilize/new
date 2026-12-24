@@ -43,6 +43,7 @@ function Sway.new(chains: { Any }): Any
 			calm = 0.16 + 0.7 * (chain.damp or 0.5),
 			heavy = 34 * (chain.heavy or 0.4),
 			wind = chain.wind or 1,
+			dance = chain.dance, -- { how much, how fast }: never still, like fire
 			most = cos(rad((chain.most or MOST[chain.kind or "hair"] or 70) * (1 - 0.6 * stiff))),
 			long = {},
 			at = {},
@@ -210,6 +211,8 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 					wings = wings,
 					wind = wind,
 					lift = lift,
+					event = o.event,
+					since = o.since,
 					body = joint(WAIST),
 				})
 			end
@@ -258,6 +261,14 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 					+ air * (own.wind * 3.4)
 					+ sideways * (flutter * sin(t))
 					+ Vector3.yAxis * (flutter * 0.5 * sin(t * 1.37 + 1))
+				local dance = own.dance
+				if dance then
+					local beat = time * dance[2] + own.turn * 2.3
+					force += (sideways * Move.wave(beat, own.turn) + warp.UpVector * Move.wave(
+						beat * 1.3,
+						own.turn + 2
+					)) * dance[1]
+				end
 				force *= short
 				for _ = 1, steps do
 					speed = (speed + ((rest - x) * k + force) * h) / (1 + c * h + k * h * h)

@@ -17,6 +17,8 @@
 		                                              kept, live ones (12 MB near) for LINGER seconds, then they are let go
 		Make.forget(look)                             lets go of a look at once; who wears it keeps wearing it
 		Make.kept() -> near, far                      so many are there now
+		Make.shape(look) -> look                      what of a look is made at all: look.shape = the same table for all looks
+		                                              that differ only in effects and in how she moves (HeroStudio's Look.dress)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -156,7 +158,21 @@ function Make.bare(part: MeshPart, baked: Any)
 	(part :: any).TextureContent = baked
 end
 
+-- (An awakened look is a copy with other colours: what it says of its shape is not true any more.)
+function Make.shape(look: Any): Any
+	local shape = look.shape
+	return if shape
+			and not look.awake
+			and shape.colours == look.colours
+			and shape.pieces == look.pieces
+			and shape.face == look.face
+			and shape.paints == look.paints
+		then shape
+		else look
+end
+
 function Make.get(look: Any, rest: () -> (), options: Any?): Any
+	look = Make.shape(look)
 	local o: Any = options or {}
 	local key = (if o.far then "far" else "near") .. (if o.live then "Live" else "")
 	local own = known[look]
@@ -189,6 +205,7 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 		rest()
 		template.groups, template.parts = {}, {}
 		template.chains, template.triangles, template.pieces = hero.chains, 0, hero.pieces
+		template.lives, template.spots = hero.lives, hero.spots
 		template.face, template.faces, template.side = hero.face, {}, if o.far then 256 else 512
 		while template.side > 128 and not Live.room(template.side) do
 			template.side //= 2
@@ -281,7 +298,7 @@ function Make.warm(look: Any, far: boolean?, side: number?, done: ((Any) -> ())?
 end
 
 function Make.ready(look: Any, far: boolean?): boolean
-	local own = known[look]
+	local own = known[Make.shape(look)]
 	local template = own and own[if far then "farLive" else "nearLive"]
 	return template ~= nil and template.ready
 end
@@ -400,7 +417,7 @@ function Make.face(template: Any, name: string, rest: () -> ()): Any
 end
 
 function Make.forget(look: Any)
-	for key, template in table.clone(known[look] or {}) do
+	for key, template in table.clone(known[Make.shape(look)] or {}) do
 		if not template.ready then
 			continue
 		end

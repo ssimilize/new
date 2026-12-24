@@ -5,7 +5,7 @@
 
 		kit.hero .colours .stage .time .strength (0..1.5: an effect turns itself up and down with it) .own
 		kit:Mesh(key, make) -> MeshPart       make(w) puts shapes into a worker of Wear; made once for these colours. Yields
-		kit:Spray(place, row) -> { Rate(self, share), Burst(self, count) }
+		kit:Spray(place, row) -> { Rate(self, share), Burst(self, count), share = what the budget gave }
 		                                      place: a part of the kit; row as in Stage/Effects: sprite, rate, life, speed, size,
 		                                      see, colour (0xRRGGBB or { from, to }), from, room, glow, drag, gravity, turn
 		                                      and picture (of kit:Picture), behind = studs behind the figure, stretch = tall (Squash),
@@ -18,6 +18,9 @@
 		kit:Trail(part, { width, life, colour, tip })      kit:Light(part, { range, strength, colour })
 		kit:Facing(place) -> CFrame           there, turned to whoever looks: flat stars are stars from everywhere
 		kit:Put(part, cframe, size?)          moves a part of the kit this frame (all of them go in one call)
+		kit:Spots(name) -> { spot }           places on her clothes and hair that a piece has named (Wear: w:Spot)
+		kit:Where(spot, more?) -> Vector3     where one is now; more = a step from there, in the axes of the piece
+		kit:Feel() -> speed, fall, lift       how fast she goes over the ground and down, studs a second; 0..1 awakening
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -185,6 +188,27 @@ function Kit:Facing(place: Vector3): CFrame
 	return if (eye - place).Magnitude > 0.01 then CFrame.lookAt(place, eye) else CFrame.new(place)
 end
 
+function Kit:Spots(name: string): { Any }
+	local template = self.hero._template
+	return template and template.spots[name] or {}
+end
+
+function Kit:Frame(spot: Any): CFrame
+	local hero = self.hero
+	local warp = hero._sway.warps[spot.bone] or Wear.Figure.warp(hero.CFrames, CFrame.identity, spot.bone)
+	return warp * CFrame.new(spot.at)
+end
+
+function Kit:Where(spot: Any, more: Vector3?): Vector3
+	local frame = self:Frame(spot)
+	return if more then frame * more else frame.Position
+end
+
+function Kit:Feel(): (number, number, number)
+	local alive = self.hero._alive
+	return alive.speed, alive.fall, self.hero.Lift or 0
+end
+
 local SHAPES = Enum.ParticleEmitterShape
 
 function Kit:Spray(place: BasePart, row: Any): Any
@@ -246,7 +270,7 @@ function Kit:Spray(place: BasePart, row: Any): Any
 	emitter.Rate = (row.rate or 0) * share
 	emitter.Enabled = (row.rate or 0) > 0
 	emitter.Parent = place
-	local handle = { emitter = emitter, rate = emitter.Rate, life = life[2] }
+	local handle = { emitter = emitter, rate = emitter.Rate, life = life[2], share = share }
 	table.insert(self._sprays, handle)
 	function handle.Rate(_, much: number)
 		emitter.Rate = handle.rate * much

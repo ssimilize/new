@@ -3,18 +3,33 @@
 	Walker: the hero in place of a character of Roblox. The character stays what walks, what the camera follows and what
 	others ask for (its root, its humanoid); it is only not seen, and she stands on its feet and does what it does.
 
-		local walker = Hero.Walker({ character, look, own?, stage?, parent? })
+		local walker = Hero.Walker({ character, look, own?, stage?, parent?, critters?, world? })
 		walker:Step(dt)            every frame
 		walker:Look(look)          other clothes
-		walker:Pose(name?, seconds?)     a gesture over what she does by herself (wave, cheer); it ends when she walks
+		walker:Pose(name?, seconds?)     a gesture or a scene over what she does by herself (wave, victory, a dance: that one goes
+		                           on until she walks or somebody says Pose(nil)); it ends when she walks
 		walker.Hero                her, for Face, LookAt, Effect, Awaken
+		walker.Mind                her own ideas: where she looks, what she does with nothing to do, how she takes what happens
+		                           (Mind:Notice, Mind:React). world() says what it is like here, see Mind
+		Walker.Seconds(name) Walker.Dances(name)       how long a scene takes; is it a dance?
+		walker.Doing               "stand" "walk" "run" "hop" "fall" "sit": what the body does
+		walker:Arrive()            her entrance, if she wears one: she comes home, or into the game
+		walker:Shows() -> boolean  :Dancing() -> name?  :Standing() -> boolean
+		walker:Awaken(done?) -> boolean       her awakening, if she wears one; she stays awake for AWAKE seconds
 		walker:Destroy()           the character is seen again
+
+	She has weight: she leans into a start and into a bend, skids when she stops, stretches when she leaps and goes into her
+	knees when she lands, as deep as she fell. From very high she lands on her nose, and is fine.
 
 	She steps aside by herself while somebody else shows the player (the flight hides the character and its name), and when
 	the camera is in her head. Others are drawn less often the further away they are, and not at all beyond FAR.
 ]]
 
 local Workspace = game:GetService("Workspace")
+
+local Mind = require(script.Parent.Mind)
+local Worn = require(script.Parent.Worn)
+local Poses = require(game:GetService("ReplicatedStorage").Packages.Wear).Poses
 
 local Walker = {}
 Walker.__index = Walker
@@ -25,6 +40,10 @@ local V3 = Vector3.new
 local AGAIN = 0.3 -- seconds: hats arrive late, and the camera of Roblox writes to the same property
 local FAR = 260 -- studs
 local JUMP = 14 -- studs in one frame: a journey, not a step
+local HURRY = 8.5 -- studs a second: from here on she runs
+local PLAIN = 70 -- studs: from here on nobody sees that a hand comes after its arm
+local AWAKE = 25 -- seconds
+local HARD, SPLAT = 58, 104 -- studs a second downwards: she needs a moment; she lies there
 
 function Walker.new(Hero: any, options: any): any
 	local character = options.character
@@ -49,6 +68,16 @@ function Walker.new(Hero: any, options: any): any
 		_place = nil,
 		_gesture = nil,
 		_ends = 0,
+		_fell = 0, -- how fast she came down
+		_ran = 0, -- how fast she was a moment ago
+		_speed = Vector3.zero,
+		_push = 0,
+		_bend = 0,
+		_facing = nil,
+		_world = options.world,
+		_worn = Worn.new(hero, { own = options.own }),
+		Doing = "stand",
+		Mind = Mind.new(hero, { own = options.own, critters = options.critters, world = options.world }),
 	}, Walker) :: any
 	self:_find()
 	hero:Show(0)
@@ -61,12 +90,46 @@ function Walker:_find()
 	self._root = character:FindFirstChild("HumanoidRootPart") or character.PrimaryPart
 end
 
+Walker.Seconds = Poses.seconds
+
+-- A dance goes on until somebody ends it.
+function Walker.Dances(name: string): boolean
+	return Poses.seconds(name) == math.huge
+end
+
+function Walker:Arrive(): boolean
+	return self._worn:Arrive()
+end
+
+-- What she shows now because somebody asked for it: a pose, a dance, an awakening.
+function Walker:Shows(): boolean
+	return self._gesture ~= nil or self._worn:Busy()
+end
+
+function Walker:Dancing(): string?
+	local name = self._gesture
+	return if name and Walker.Dances(name) then name else nil
+end
+
+function Walker:Standing(): boolean
+	return self.Doing == "stand" and self._place ~= nil and self.Hero:Ready()
+end
+
+function Walker:Awaken(done: (() -> ())?): boolean
+	local show = self._worn:Awaken({ done = done })
+	self._awake = AWAKE
+	return show ~= nil
+end
+
 function Walker:Look(look: any)
+	self._worn:Home()
 	self.Hero:Look(look)
 end
 
 function Walker:Pose(name: string?, seconds: number?)
-	self._gesture, self._ends = name, seconds or 2
+	self._gesture = name
+	self._ends = seconds or name and Poses.seconds(name) or 2
+	self.Hero._mover.Ended = nil
 end
 
 -- The parts of the character; only when she can be seen instead of them.
@@ -83,25 +146,63 @@ end
 local function does(self: any, human: any, speed: Vector3, dt: number): (string, number)
 	local state = human:GetState()
 	local flat = V3(speed.X, 0, speed.Z).Magnitude
+	local mover = self.Hero._mover
 	if human.Sit or state == Enum.HumanoidStateType.Seated then
 		return "sit", 1
 	end
 	if state == Enum.HumanoidStateType.Freefall or state == Enum.HumanoidStateType.Jumping then
+		if self._air == 0 and speed.Y > 20 then
+			mover:Press(-0.4)
+		end
 		self._air += dt
+		self._fell = math.max(self._fell, -speed.Y)
 		-- A curb is not a jump.
 		if self._air > 0.09 then
 			return if speed.Y > -26 then "hop" else "fall", 1
 		end
 	else
-		if self._air > 0.9 then
-			self._gesture, self._ends = "land", 0.32
+		local fell = self._fell
+		if self._air > 0.09 and fell > 12 then
+			mover:Press(clamp((fell - 10) / 60, 0.15, 1.05))
+			if fell > SPLAT and flat < 5 then
+				self._gesture, self._ends = "splat", Poses.seconds("splat")
+				mover.Ended = nil
+			elseif fell > HARD and flat < 5 then
+				self._gesture, self._ends = "land", 0.4
+			end
 		end
-		self._air = 0
+		self._air, self._fell = 0, 0
 	end
 	if flat > 1.2 then
-		return "run", clamp(flat / 15, 0.35, 1)
+		return if flat > HURRY then "run" else "walk", clamp(flat / 2.4, 0.5, 1)
+	end
+	-- The feet stand, the rest of her would like to go on.
+	if self._ran > 13 then
+		self._gesture, self._ends = "skid", 0.3
 	end
 	return "stand", 1
+end
+
+-- Into a start, against a stop, and into the bend she runs.
+function Walker:_lean(place: CFrame, speed: Vector3, dt: number)
+	local mover = self.Hero._mover
+	local look, was = place.LookVector, self._facing or place.LookVector
+	self._facing = look
+	if dt <= 0 then
+		return
+	end
+	local flat = V3(speed.X, 0, speed.Z)
+	local push = clamp((flat - self._speed):Dot(look) / dt * 0.09, -15, 17)
+	local turn = math.deg(math.atan2(was.Z * look.X - was.X * look.Z, was.X * look.X + was.Z * look.Z)) / dt
+	local bend = clamp(-turn * flat.Magnitude * 0.0032, -17, 17)
+	self._speed = flat
+	self._push += (push - self._push) * (1 - exp(
+		-dt * (if math.abs(push) > math.abs(self._push) then 26 else 7)
+	))
+	self._bend += (bend - self._bend) * (1 - exp(-dt * 8))
+	mover.Lean = Vector2.new(self._push, self._bend)
+	mover.Speed = flat.Magnitude
+	self._ran += (flat.Magnitude - self._ran) * (1 - exp(-dt * 11))
 end
 
 function Walker:Step(dt: number)
@@ -137,6 +238,9 @@ function Walker:Step(dt: number)
 	end
 	if away then
 		self._place = nil
+		if self._worn.look then
+			self._worn:Step(dt, { seen = false })
+		end
 		return
 	end
 	-- Hers every frame; others every second to sixth.
@@ -165,24 +269,65 @@ function Walker:Step(dt: number)
 	end
 	self._place = place
 
-	local name, share = does(self, human, root.AssemblyLinearVelocity, dt)
-	if self._gesture then
+	local speed = root.AssemblyLinearVelocity
+	local name, share = does(self, human, speed, dt)
+	self.Doing = name
+	self:_lean(place, speed, dt)
+	local mover = hero._mover
+	mover.plain = not self._own and far > PLAIN
+	local world = self._world and self._world()
+	mover.Clock = world and world.clock
+	local own = self.Mind:Step(dt, place, name, self._ran)
+	local gesture = self._gesture
+	if gesture then
 		self._ends -= dt
-		if self._ends <= 0 or (name ~= "stand" and self._gesture ~= "land") then
+		if
+			self._ends <= 0
+			or mover.Ended == gesture
+			or (name ~= "stand" and gesture ~= "land" and gesture ~= "skid")
+		then
 			self._gesture = nil
 		else
-			name, share = self._gesture, 1
+			name, share = gesture, 1
+		end
+	elseif own then
+		name = own
+	end
+	local worn = self._worn
+	if worn:Busy() then
+		-- It poses her itself; who walks off has seen enough of it.
+		if self._ran > 6 then
+			worn:Free()
+			if hero._show then
+				hero._show:Skip()
+			end
+		end
+	else
+		hero:Pose(name, share)
+		if hero._show then
+			self._awake -= dt
+			if self._awake <= 0 then
+				worn:Home()
+			end
 		end
 	end
-	hero:Pose(name, share)
+	local ground = self._air == 0
+	hero.Floor = if ground then place.Y else nil
 	hero:Place(place)
 	hero:Step(dt)
+	worn:Step(dt, {
+		seen = seen > 0.5,
+		ground = ground,
+		moving = self.Doing == "run" or self.Doing == "walk",
+		near = far,
+	})
 end
 
 function Walker:Destroy()
 	if self._hides and self._character.Parent then
 		self:_hide(false)
 	end
+	self._worn:Stop(true)
 	self.Hero:Destroy()
 end
 

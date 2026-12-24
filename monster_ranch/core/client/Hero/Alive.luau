@@ -126,7 +126,7 @@ function Alive:_feel(dt: number): Any
 	state.x, state.y = hero.gazeX, hero.gazeY
 	state.speed, state.fall, state.turn = self.speed, self.fall, self.turn
 	state.air = mover._row ~= nil and mover._row.ground == false
-	state.idle = mover.name == "stand" and self.speed < 1
+	state.idle = (hero.Doing or mover.name) == "stand" and self.speed < 1
 	state.awake = hero.Lift
 	return state
 end

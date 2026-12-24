@@ -2,38 +2,9 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 
-	local function client()
-		local h = t.TestKernel.new({ systems = {} })
-		local c = t.ClientHarness.new(h, h:Join())
-		c:Advance(1)
-		local Hero = c:require(c.core.Hero)
-		return c, Hero, t.Shared("Hero", "Looks")
-	end
-	local CFrame = nil
-	local function make(c, Hero, options): any
-		local hero
-		CFrame = c.globals.CFrame
-		c.world:Run(function()
-			hero = Hero.New(options)
-			hero:Place(CFrame.new(0, 0, 0))
-		end)
-		for _ = 1, 60 do
-			if hero and hero:Ready() then
-				break
-			end
-			c:Advance(0.1)
-		end
-		assert(hero and hero:Ready(), "the hero is not there after six seconds")
-		return hero
-	end
-	local function run(c, hero, seconds: number)
-		for _ = 1, math.ceil(seconds * 30) do
-			c:Advance(1 / 30, 1 / 30)
-			c.world:Run(function()
-				hero:Step(1 / 30)
-			end)
-		end
-	end
+	local lib = require("./lib/Client")(t)
+	local client, make, run = lib.client, lib.make, lib.run
+
 	describe("Awakening", function()
 		it("awakens, wears the light, and comes home as she was", function()
 			local c, Hero, Looks = client()

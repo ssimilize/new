@@ -13,6 +13,7 @@
 		flyer:Crew({ line })           friends as small as kittens, on her back between and below the wings
 		flyer:Hold(egg?)               in the arms: anything with :Place(cframe)
 		flyer:Seen(boolean)            the whole flyer is there, or not
+		flyer:Hot(boolean)             the fever of a flight: she awakens in 1.6 seconds, and is herself again when it is over
 		flyer:Seat(slot) flyer:Kitten()
 		flyer.Middle() .Back() .Arms() -> CFrame
 		flyer.Hero                     her, for Face, LookAt, Effect, Awaken
@@ -24,6 +25,8 @@ local Workspace = game:GetService("Workspace")
 
 local Bin = require(ReplicatedStorage.Packages.Bin)
 local Wear = require(ReplicatedStorage.Packages.Wear)
+
+local Worn = require(script.Parent.Worn)
 
 local Flyer = {}
 Flyer.__index = Flyer
@@ -91,7 +94,12 @@ function Flyer.new(Hero: any, options: any): any
 		_vx = 0,
 		_vy = 0,
 		_more = {},
+		_own = options.own == true,
+		_worn = Worn.new(hero, { own = options.own }),
 	}, Flyer) :: any
+	if self._own then
+		Flyer.Mine = self
+	end
 	hero.More = self._more
 
 	local scarf = Instance.new("Part")
@@ -188,6 +196,15 @@ function Flyer:Seat(slot: number): CFrame
 	return self.Middle() * SEATS[(slot - 1) % #SEATS + 1] * LYING
 end
 
+function Flyer:Hot(on: boolean)
+	self._hot = on
+	if on then
+		self._worn:Awaken({ short = true })
+	else
+		self._worn:Home()
+	end
+end
+
 function Flyer:Seen(on: boolean)
 	if self._seen ~= on then
 		self._seen = on
@@ -257,6 +274,11 @@ function Flyer:Place(cframe: CFrame)
 	self.Doll.Parts = hero.Parts
 	self._scarf.CFrame = self.Middle() * CFrame.new(0, 0.55, 0.75)
 	self:_friends()
+	local flies = self._wind ~= nil
+	self._worn:Step(
+		dt,
+		{ seen = self._seen, ground = not flies, moving = flies, flying = flies, hot = self._hot }
+	)
 	if self._egg then
 		local ok, why = pcall(self._egg.Place, self._egg, self.Arms())
 		if not ok then -- somebody else's thing: without it the flight goes on
@@ -272,6 +294,10 @@ function Flyer:Destroy()
 	end
 	self:Crew({})
 	self._egg = nil
+	self._worn:Stop(true)
+	if Flyer.Mine == self then
+		Flyer.Mine = nil
+	end
 	self.Hero:Destroy()
 	self._bin:Destroy()
 end

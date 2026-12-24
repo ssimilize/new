@@ -14,6 +14,8 @@
 		Poses.ROWS[name]               add one: a row is all it needs
 		Poses.ACTS[name]               a small scene of rows, one after the other (Acts, Dances): Set(name) plays it as well
 		Poses.seconds(name) -> number?      how long an act takes; nil for a pose, math.huge for one that goes round
+		Poses.Styles, Poses.Acts            ways to stand, go and fly; what there is of scenes and dances
+		Poses.Stances.LIST                  poses held for a picture
 		Poses.with(row, more) -> row        a row like another one; .mirror(row) -> row   left for right
 
 	What a body has that numbers have not. All of it comes by itself; a mover without a holder who tells it these moves as before:
@@ -28,7 +30,7 @@
 	A row: hand = 2 (default): it rests, a small closed mitten; or 0..1, how far closed, for poses that need fingers or a
 	fist; or { left, right }, each a number or Vector3 (two fingers up = 0, 1, 1); arm = { forward, out } elbow, leg = { forward, out } knee, foot, waist, neck: degrees for both sides; more = { [joint] =
 	Vector3 } for one of them. Forward and out are plus; waist and neck: plus is back and up. tilt = the whole body, minus is
-	on her belly, head first. ground = false: in the air, `high` studs up. quick = how fast she gets there.
+	on her belly, head first; roll = onto her left side. ground = false: in the air, `high` studs up. quick = how fast she gets there.
 	damp = how soon she is still there (0.62; 1 = no swing). before = seconds of winding up the other way first. pace = the
 	speed on the ground its steps are drawn for.
 	move(t, add, share) adds what never stands still: add(joint, x, y, z), add("tilt", x), add("high", studs).
@@ -783,6 +785,7 @@ local function row(name: any): Any
 	out = {
 		source = source,
 		tilt = source.tilt or 0,
+		roll = source.roll or 0,
 		high = source.high or 0,
 		ground = source.ground ~= false,
 		quick = source.quick or 16,
@@ -941,6 +944,8 @@ function Poses:Set(name: string, share: number?)
 			end
 		end
 		self:_play(0)
+		local key = act.keys[self._act.next - 1]
+		self.time = if key then self._act.time - key[1] else 0
 		return
 	end
 	self:_to(name, share or 1)
@@ -1132,10 +1137,10 @@ function Poses:Step(dt: number)
 			late(self, i, one, dt, steps)
 		end
 	end
-	spring("tilt", v(now.tilt * share))
+	spring("tilt", v(now.tilt * share, 0, now.roll * share))
 	spring("high", v(now.high * share))
 	local tilt = add.tilt or Vector3.zero
-	self.tilt, self.roll = still.tilt.X + tilt.X, tilt.Z
+	self.tilt, self.roll = still.tilt.X + tilt.X, still.tilt.Z + tilt.Z
 	self.high = still.high.X + (if add.high then add.high.X else 0)
 
 	-- A jump of an act, and once around herself.
@@ -1221,5 +1226,7 @@ function Poses:Root(feet: CFrame, laid: boolean?): CFrame
 end
 
 Poses.Styles = require(script.Parent.Styles)(Poses)
+Poses.Acts = require(script.Parent.Acts)(Poses)
+Poses.Stances = require(script.Parent.Stances)(Poses, Poses.Acts.P)
 
 return Poses

@@ -2,10 +2,15 @@
 	Hero, client: everybody on the ranch is their hero. The characters of Roblox go on walking, unseen; the heroes stand on
 	their feet (core/client/Hero/Walker). What each one wears says HeroStudio; without it everybody stays as Roblox has them.
 
-	Hears     HeroStudio.Changed (userId, look)
+	Hears     HeroStudio.Changed (userId, look)      HeroStudio.Moved (userId, path): somebody shows a pose, a dance, an awakening
+	          Flight.Fever, Ranch.CameHome           she awakens in the fever, she comes home with her entrance
+	          what else happens on the ranch: Feels, the table CUES
 	Asks      HeroStudio:Look(userId?)
 	API       Hero:Of(userId?) -> walker?      the hero of a player who is here: .Hero:Face(...), :Pose("wave", 2)
 	          Hero:Mine() -> hero?             mine, for a spec, a photo, a cheer
+	          Hero:All() -> { walker }
+	          Hero:Move(path, userId?) -> boolean      "pose/star", "dance/paws", "awakening/..", or "none": she stops. Only on
+	                                           this screen; HeroStudio:Move tells the others
 ]]
 
 local Players = game:GetService("Players")
@@ -13,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Bin = require(ReplicatedStorage.Packages.Bin)
+local Feels = require(script.Feels)
 
 local System = { Name = "Hero" } :: any
 
@@ -20,6 +26,8 @@ local ctx: any
 local walkers: { [Player]: any } = {}
 local worn: { [Player]: any } = {}
 local folder: Folder?
+local met: { [Player]: number } = {} -- when she last waved to somebody
+local dancing = 0 -- until the pets around are asked again
 
 function System:Of(userId: number?): any
 	for player, walker in walkers do
@@ -35,6 +43,42 @@ function System:Mine(): any
 	return walker and walker.Hero
 end
 
+function System:All(): { any }
+	local out = {}
+	for _, walker in walkers do
+		table.insert(out, walker)
+	end
+	return out
+end
+
+function System:Move(path: string, userId: number?): boolean
+	local walker = System:Of(userId)
+	local slot, id = string.match(path, "^(%l+)/(%w+)$")
+	if not walker then
+		return false
+	elseif slot == "awakening" then
+		local hud = ctx.UI.Hud
+		local mine = userId == nil
+		local starts = walker:Awaken(function()
+			if mine then
+				hud:Aside("hero_awake", false)
+			end
+		end)
+		if starts and mine then
+			hud:Aside("hero_awake", true)
+		end
+		return starts
+	elseif slot == "dance" then
+		walker:Pose(id, math.huge)
+		dancing = 0
+	elseif slot == "pose" then
+		walker:Pose(id, if walker.Seconds(id) then nil else 4)
+	else
+		walker:Pose(nil)
+	end
+	return true
+end
+
 -- The same look has the same code, whatever table it comes in.
 local function name(wears: any): any
 	return wears.code or wears
@@ -48,7 +92,7 @@ end
 local function leave(player: Player)
 	local walker = walkers[player]
 	if walker then
-		walkers[player], worn[player] = nil, nil
+		walkers[player], worn[player], met[player] = nil, nil, nil
 		walker:Destroy()
 	end
 end
@@ -58,13 +102,17 @@ local function come(player: Player, character: any)
 	local Hero = require(ctx.Player.PlayerScripts.Core.Hero) :: any
 	local wears, mine = look(player)
 	worn[player] = name(wears)
-	walkers[player] = Hero.Walker({
+	local walker = Hero.Walker({
 		character = character,
 		look = wears,
 		own = mine,
 		stage = ctx.Stage,
 		parent = folder,
+		critters = ctx.Critters,
+		world = Feels.world(ctx),
 	})
+	walkers[player] = walker
+	walker.Hero._mover.Said = Feels.said(ctx, walker, mine)
 end
 
 local function meet(player: Player)
@@ -74,6 +122,53 @@ local function meet(player: Player)
 	end))
 	if player.Character then
 		come(player, player.Character)
+	end
+end
+
+-- Two heroes who meet greet each other, once in a while.
+local function greet(now: number)
+	local mine = walkers[ctx.Player]
+	if not mine or mine.Doing ~= "stand" or not mine.Hero:Ready() then
+		return
+	end
+	local here = mine.Hero:Feet()
+	for player, walker in walkers do
+		if player ~= ctx.Player and now > (met[player] or 0) and walker.Hero:Ready() then
+			local way = walker.Hero:Feet().Position - here.Position
+			if way.Magnitude < 13 and way.Unit:Dot(here.LookVector) > 0.2 then
+				met[player] = now + 90
+				local function head()
+					return if walker.Hero._gone then nil else walker.Hero:Head().Position
+				end
+				mine.Mind:Notice(head, 2.6, 0.7)
+				mine:Pose("hello")
+				return
+			end
+		end
+	end
+end
+
+-- Who dances is not alone for long: the pets around her join in.
+local function along(dt: number)
+	local mine = walkers[ctx.Player]
+	dancing -= dt
+	if not mine or dancing > 0 or not ctx.Critters then
+		return
+	end
+	local dance = mine._gesture
+	if dance and mine.Dances(dance) then
+		dancing = 4
+		for i, critter in ctx.Critters.Near(mine.Hero:Feet().Position, 16) do
+			if i > 6 then
+				break
+			elseif not critter:Doing() then
+				task.delay(ctx.Stage.ToBeat(1) + i % 2 * 0.5, function()
+					if not critter.gone and mine._gesture == dance then
+						critter:Do("dance", { seconds = 4.5 })
+					end
+				end)
+			end
+		end
 	end
 end
 
@@ -97,6 +192,28 @@ local function begin()
 			walker:Look(wears)
 		end
 	end)
+	local Hero = require(ctx.Player.PlayerScripts.Core.Hero) :: any
+	Hero.Worn.Quality = function()
+		return ctx.Prefs.Quality()
+	end
+	ctx.Cue:Subscribe("HeroStudio.Moved", function(userId: number, path: string)
+		if userId ~= ctx.Player.UserId then
+			System:Move(path, userId)
+		end
+	end)
+	ctx.Cue:Subscribe("Flight.Fever", function(on: boolean)
+		local flyer = Hero.Flying()
+		if flyer then
+			flyer:Hot(on)
+		end
+	end)
+	ctx.Cue:Subscribe("Ranch.CameHome", function()
+		local mine = System:Of()
+		if mine and not mine:Arrive() then
+			mine.Mind:React("phew")
+		end
+	end)
+	Feels.start(ctx, System)
 	-- Of others the studio says nothing by itself: their look comes with their plot.
 	ctx.Store:Watch("global.Ranch.plots", function()
 		for player, walker in walkers do
@@ -112,7 +229,7 @@ local function begin()
 end
 
 function System.Start()
-	local loaded = false
+	local loaded, wait = false, 1
 	ctx.Store:WhenReady(function()
 		loaded = true
 	end)
@@ -130,6 +247,12 @@ function System.Start()
 				leave(player)
 			end
 		end
+		wait -= dt
+		if wait <= 0 then
+			wait = 0.5
+			greet(os.clock())
+		end
+		along(dt)
 	end, { name = "Walk" })
 	ctx.Bin:Add(function()
 		for player in table.clone(walkers) do

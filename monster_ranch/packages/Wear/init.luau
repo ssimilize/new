@@ -12,6 +12,10 @@
 		w.hairShadow(x, y, z)      set by the hair: from the middle of the head, below 0 where the skin lies in its shade
 		w.fringe                   { { points, widths } }: the shade of the locks, painted into the face
 		w:Make(piece, look)        a piece of clothing (systems/hero*/src/shared/Wear/<slot>/<id>), as the game makes it
+		w:Spot(name, on, at, bone?)      a place an effect of this piece holds on to: the tip of a lock, the wick of a candle.
+		                           on: a joint or a chain (its last bone, or that one), at: in the bind pose. A piece says what
+		                           lives there: live = { budget, start, step, stop }, an effect as those of hero:Effect
+		                           (core/client/Hero/Kit: kit:Where(spot)). hero.spots, hero.lives
 		w:Finish() -> hero         { groups = { group }, chains = { chain }, triangles }
 
 	Put knows
@@ -177,6 +181,7 @@ function Wear.new(colours: Any): Any
 		ink = (colours :: Any).ink or Wear.INK,
 		covers = {},
 		pieces = {},
+		spots = {},
 		inked = true,
 		thin = Wear.THIN,
 		soft = 0.12,
@@ -216,6 +221,13 @@ function Worker:Chain(options: Any): Any
 	return chain
 end
 
+function Worker:Spot(name: string, on: any, at: Vector3, bone: number?)
+	local id = if type(on) == "table" then on.bones[bone or #on.bones] else Figure.INDEX[on]
+	local list = self.spots[name] or {}
+	self.spots[name] = list
+	table.insert(list, { bone = id, at = at })
+end
+
 function Worker:Cover(field: Any)
 	table.insert(self.covers, field)
 end
@@ -239,6 +251,9 @@ function Worker:_binding(bind: Any, limb: string?, side: number): (Any, string)
 	elseif bind == nil or bind == "body" then
 		self._body = self._body or Bind.body(self._fields)
 		return self._body, "waist"
+	end
+	if bind == "neck" and self.loose then
+		return self.loose, "neck" -- a hat that sits loosely: all of it hangs on a bone of its own
 	end
 	local name = if side < 0 then (string.gsub(bind, "^right", "left")) else bind
 	return Bind.bone(Figure.INDEX[name]), if name == "neck" then "neck" else "waist"
@@ -664,7 +679,7 @@ function Worker:Make(piece: Any, look: Any, back: Any?)
 	else
 		piece.make(self, look)
 	end
-	self.piece, self.sheet, self.seat, self.Cut = nil, nil, nil, Cut
+	self.piece, self.sheet, self.seat, self.Cut, self.loose = nil, nil, nil, Cut, nil
 end
 
 function Worker:Finish(): Any
@@ -734,7 +749,7 @@ function Worker:_restOf(id: number): Vector3
 end
 
 --[[
-	A whole hero from a look: { colours, face = { eye, eye2, lash, brow, glow, eyes, mouth, marks }, pieces = { piece or
+	A whole hero from a look: { colours, paints = { [slot] = { main?, second?, accent? } } or nil: a piece in colours of its own, face = { eye, eye2, lash, brow, glow, eyes, mouth, marks }, pieces = { piece or
 	id, of hair also "hair/<id>:front" and "hair/<id>:back" }, body = { gloves, shoes }, head = { ears } }. find(id) -> piece, for looks that hold only names. far: for
 	heroes of others, a sixth of the triangles and no ink. A piece that fails is left out and stands in hero.failed = { why }:
 	she then wears what everybody has under their clothes (Suit), never nothing.
@@ -758,6 +773,15 @@ local function listen()
 	end
 end
 
+-- The same colours, some of them others: what is darker or lighter of them in a piece follows by itself.
+function Wear.over(colours: Any, own: Any): Any
+	local out = table.clone(colours)
+	for key, value in own do
+		out[key] = Shape.Colour.of(value)
+	end
+	return out
+end
+
 local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: number?): Any
 	local w = Wear.new(look.colours)
 	if far then
@@ -769,6 +793,8 @@ local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: num
 	-- "hair/spark:front" and "hair/starfall:back" are two halves of one head of hair; one alone brings its other half.
 	local halves: Any = {}
 	local failed: { string } = {}
+	local lives: { Any } = {}
+	local whole = w.colours
 	local shod: boolean? = nil -- wears shoes that were made: no bare foot inside them; a pair that failed leaves the foot
 	local paused = resting[coroutine.running()] ~= nil
 	local function try(work: () -> ())
@@ -780,7 +806,7 @@ local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: num
 		local fine, why = pcall(work)
 		if not fine then
 			table.insert(failed, tostring(why))
-			w.piece, w.sheet, w.Cut = nil, nil, Cut
+			w.piece, w.sheet, w.Cut, w.loose = nil, nil, Cut, nil
 			while #w.covers > covers do
 				table.remove(w.covers)
 			end
@@ -791,6 +817,14 @@ local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: num
 		if type(piece) == "string" then
 			local path, part = string.match(piece, "^([^:]+):?(%a*)$")
 			piece, half = (find :: any)(path), part
+			-- A piece may have colours of its own.
+			local own = look.paints and look.paints[string.match(path, "^%w+")]
+			if own then
+				w.colours = Wear.over(whole, own)
+			end
+		end
+		if piece.live and not table.find(lives, piece.live) then
+			table.insert(lives, piece.live)
 		end
 		if piece.front then
 			if half ~= "back" then
@@ -811,6 +845,7 @@ local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: num
 		try(function()
 			wear(piece)
 		end)
+		w.colours = whole
 	end
 	if halves.front or halves.back then
 		try(function()
@@ -826,7 +861,7 @@ local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: num
 	w.sheet, w.Cut = nil, Cut
 	Head.make(w, look.head)
 	local hero = w:Finish()
-	hero.failed = failed
+	hero.failed, hero.lives, hero.spots = failed, lives, w.spots
 	hero.face = table.clone(look.face or {})
 	hero.face.skin, hero.face.fringe = w.colours.skin, w.fringe
 	return hero

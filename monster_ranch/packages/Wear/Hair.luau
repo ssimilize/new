@@ -219,6 +219,7 @@ function Hair:Chain(options: Any): Any
 		damp = options.damp or 0.5,
 		heavy = options.heavy or 0.4,
 		wind = options.wind or 1,
+		dance = options.dance, -- { how much, how fast } (Sway)
 		kind = "hair",
 	})
 end
