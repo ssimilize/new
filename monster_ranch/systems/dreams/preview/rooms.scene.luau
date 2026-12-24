@@ -49,7 +49,7 @@ return function(s)
 		end
 		local x, z = Make.point(room, 6, 14)
 		horse:Place(CFrame.new(x, Config.HIGH, z))
-		s:Camera(CFrame.lookAt(V(0, Config.HIGH + 52, 150), V(0, Config.HIGH + 6, 10)), 62)
+		s:Camera(CFrame.lookAt(V(0, Config.HIGH + 58, 185), V(0, Config.HIGH + 50, 0)), 66) -- the sleeper is the picture, not the floor
 		s:Step(0.1)
 		s:Shot(kind.id .. " " .. place)
 		floor:Destroy()
