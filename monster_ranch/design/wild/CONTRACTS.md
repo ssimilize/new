@@ -290,12 +290,13 @@ P  step 1..10, pieces = { p1 = { recipe, x, z, turn, size, on = slot?, at = "top
    guests = { g1 = { line, stuff, slot, body = 0..2, gift } }, likes = { [line] = 1..2 }, came = six-hour period of the last ones
 G  sites = { s1 = false | { user, name, step, rev } }
 Server   Site(player) -> { id, x, z } | nil     Owner(x, z) -> player | nil      Step(player)      Pieces(player)      May(player, owner) -> boolean
-         Lights(player) -> lights of the home: families living there (36 at most) + 2 a step + Big:Over      RegisterLights(name, fn(player) -> more)
+         Lights(player) -> lights of the home: Friends:Families (land open, 36 at most) + 2 a step + Big:Over      RegisterLights(name, fn(player) -> more)
          Spot(player, x, z) -> X, Z     Add(player, recipe, x, z, turn?) -> slot: a present     Find(player, recipe) -> slot, piece
          Pals(player) -> { [id] = row }: friends who laze about at home      RegisterPost(name, fn(player, id) -> boolean): this one has something to do
          RegisterCalls(name, fn(player) -> boolean): visitors come twice as often      Call(player): they come now
          Guests(player) -> { [g1] = row }: who visits, a copy     Like(player, name) -> likes, joined?: it likes it here once more
          RegisterHand(name, fn(player, owner, slot) -> 0..3 | nil): so large may somebody who is not invited fill this thing out of her own hand
+         Giant(player) -> 0..3: asleep, waits for a Hill, has seen it, has got up (topic Rises { site }, once)      RegisterStep(name, fn(player, to) -> why | nil): the next step waits (walk)
          Hush(player, on)               nobody builds, no visitor comes: a Suction Night
 Client   Root(key)   Placing() -> boolean   Mine() -> site   Yard(user?)   Build(recipe?)
          Rows(fn(recipe) -> { look, act } | nil)     Makes(name, { list, make }): what else is made on the hammer shelf
@@ -459,6 +460,17 @@ Client   Playing(user) -> boolean     Laugh(user, seconds)           the one und
 ```
 Nothing is simulated: a fall is a hinge. One law: a thing topples what is at most four times as high as itself, towers add up. One chain at a time on a home, 5 s of
 rest, none while the hammer is out. Two seconds later all stand up again. Budget 0.5 MB, 24 things in motion near you.
+
+### jelly: what the lagoon asks of the hands
+Depends on mount, land, big, bag, friends, wild. Page: `lands/jelly.md`; what is what: `systems/jelly/README.md`. A bounce is only movement (`Mount:Fling`): no message, no pay.
+```
+Actions  Tune { notes } 0.5     Toe {} 1 -> { stars, toes }     Swallow {} 1     Bubble {} 1 -> { stars }     Out {} 1
+Topics   Bubble { stars }: up all the pearls Under the Bell      Cured { line }: way 7, the hiccups
+P  day, toe = the last day of each, toes = bits of five          G  tune = { { key, half beats } }: what the frog hums
+Client   Flight() -> flight | nil     Count() -> landings in time     Cues Bounced { recipe, tapped, high, count .. }  Song
+Shared   Clock (heart, bubble, cow, Long Breath) and every toy are pure and follow `Stage.LandBeat`: nothing is sent, everybody sees the same
+```
+Cheat: `Toe` as a kitten beside the jar without playing: ten stars once a day. Bubble not before 8 s and only up there. The hiccups are judged by the server alone.
 
 ### night: Suction Night (new, after the first evening)
 Depends on big, home, friends, powers, mount, bag, chain (the family of an act). Page and numbers: `home/NIGHT.md`, `home/night.py`.
