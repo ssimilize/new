@@ -51,6 +51,7 @@ return {
 			{ 2.82, 0.375, 0.355, 0.335 },
 			{ 2.93, 0.315, 0.305, 0.3 },
 			{ 3.0, 0.29, 0.285, 0.28 },
+			{ 3.06, 0.284, 0.28, 0.275 }, -- (as high as her neck is left out: or one looks through it at the collar behind)
 		}
 		local teal = Tint.seen(c.tip or c.main, slate, 0.16)
 		local shirt = mix(c.accent, 0xFFFFFF, 0.7)

@@ -36,7 +36,7 @@ joke, like the first 22. Tier in brackets. The head (hair, hat, face) goes to la
 | Set (id) | Top | Bottom | Shoes | Gloves | Neck | Behind |
 |---|---|---|---|---|---|---|
 | `nightschool` | `detention` Detention Coat (4) | `hallpass` Hall Pass Trousers (2) | `latebells` Late Bells (2) | `halfasleep` Half Asleep (2), one glove | | wings `slips` Overdue Slips (4) |
-| `moonpatrol` | `nighthaori` Tonight's Moon (4) | `quietpleats` Quiet Pleats (3) | `strawsteps` Straw Steps (2) | | `whitebelt` White Belt (2) | cape `sashend` Long Farewell (3), pack `sheath` Nothing to Draw (2) |
+| `moonpatrol` | `nighthaori` Tonight's Moon (4) | `quietpleats` Quiet Pleats (3) | `strawsteps` Straw Steps (2) | | `whitebelt` Moon Sash (2) | cape `sashend` Long Farewell (3), pack `sheath` Nothing to Draw (2) |
 | `grandvoyage` | `openshirt` Fair Weather Shirt (3) | `rolledup` Rolled to the Knee (2) | `decksandals` Deck Sandals (2) | | `coralsash` Coral Sash (2) | cape `mapcoat` Map in the Lining (4) |
 | `ribbonvow` | `vowdress` First Vow (4) | `petallayers` Petal Layers (2) | `heelwings` Heel Wings (3) | `longvow` Long Vow Gloves (2) | `starchoker` Star Choker (2) | wings `greatbow` Tied by Two Kittens (4) |
 | `limitbreaker` | `tornjacket` Tenth Year (3) | `mendedknee` Mended Knee (2) | `stonerings` Stone Rings (2) | `wristweights` Honest Weights (3) | `ropebelt` Rope Belt (2) | wings `aura` Almost There (4) |

@@ -54,3 +54,7 @@ Names in three languages:
 First Vow / Primera promesa / Primeira promessa; Petal Layers / Capas de pétalos / Camadas de pétalas; Heel Wings / Alas de talón / Asas de calcanhar;
 Long Vow Gloves / Guantes de la promesa / Luvas da promessa; Star Choker / Gargantilla estrella / Gargantilha estrela; Tied by Two Kittens /
 Atado por dos gatitos / Amarrado por dois gatinhos.
+
+## Mended after the outside judge (24 December 2026)
+- `vowdress`: bodice of dark raspberry with cream seams, a cream edge along the heart line, a peach waistband. `petallayers`: a cream petticoat, cream
+  stockings with three rings from the boots to the bloomers. `greatbow`: kittens 1.45 times as large, they pull harder.

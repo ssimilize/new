@@ -44,3 +44,8 @@ Names in three languages:
 Match Shirt / Camiseta del partido / Camisa do jogo; Last Minute Shorts / Pantalón del último minuto / Calção do último minuto; Court Squeaks / Chirridos de cancha /
 Guinchos de quadra; Taped Fingers / Dedos vendados / Dedos com fita; Jacket for Later / Chaqueta para luego / Jaqueta para depois; Sleeves in the Wind / Mangas al viento /
 Mangas ao vento.
+
+## Mended after the outside judge (24 December 2026)
+- `sleeves`: two flat, limp sleeves closed by their cuffs hang down and out behind her and stream in the wind; the ball flies free of the hair over
+  her right shoulder, behind it ONE broad comet tail (yellow, nearly white heart) that bends over and never crosses her legs.
+- `hipjacket`: the knot has no short ends any more. `matchshirt`: its hem ends inside the band, no white wedge.

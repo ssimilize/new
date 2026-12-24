@@ -48,16 +48,29 @@ local FIRES = {
 	{ V(0.225, -0.42, 0) * S, 0.56, 0.37, 0.06 },
 	{ V(-0.225, -0.56, 0) * S, 0.41, 0.28, -0.05 },
 }
--- The outline of a flame that is 1 high and 1 wide, its foot at 0: a round drop whose tip licks to one side.
-local FLAME = {}
-for i = 0, 17 do
-	local a = math.pi * (1 - i / 9)
-	local up = (math.cos(a) + 1) / 2
-	FLAME[i + 1] = {
-		0.62 * math.sin(a) * math.abs(math.sin(a / 2)) ^ 1.3 + 0.13 * math.sin(up * 5.2) * up,
-		-0.12 + 1.12 * up,
-	}
-end
+-- The outline of a flame that is 1 high and 1 wide, its foot at 0: round below, a small tongue at its side, the tall one bends over. (Without the
+-- small one it is a drop of water.)
+local FLAME = {
+	{ 0, -0.12 },
+	{ 0.24, -0.08 },
+	{ 0.42, 0.03 },
+	{ 0.5, 0.19 },
+	{ 0.49, 0.34 },
+	{ 0.45, 0.47 },
+	{ 0.5, 0.68 },
+	{ 0.31, 0.55 },
+	{ 0.23, 0.53 },
+	{ 0.2, 0.66 },
+	{ 0.22, 0.82 },
+	{ 0.3, 1.04 },
+	{ 0.06, 0.88 },
+	{ -0.12, 0.72 },
+	{ -0.3, 0.52 },
+	{ -0.45, 0.33 },
+	{ -0.49, 0.16 },
+	{ -0.4, 0.01 },
+	{ -0.22, -0.09 },
+}
 
 return {
 	id = "slips",

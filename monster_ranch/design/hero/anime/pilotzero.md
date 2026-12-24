@@ -40,3 +40,9 @@ A hard high ring round the neck: cream, y 2.92 to 3.14, half wide 0.4, 0.07 thic
 Names in three languages:
 Pilot's Leave / Permiso de piloto / Folga do piloto; Runway Lights / Luces de pista / Luzes da pista; Cockpit Boots / Botas de cabina / Botas de cabine; Switch Gloves / Guantes
 de mando / Luvas de comando; Collar Ring / Aro de cuello / Anel de gola; Hands Off / Manos libres / Mãos livres.
+
+## Mended after the outside judge (24 December 2026)
+- `robothands`: at rest they hang beside her hips, palms to her, the head is free; every nine seconds the right one waves, in the flight too.
+- `Build/Pilot`: `deep`, a darker lilac for the back of suit and trousers: the cream hands lie before it.
+- `collarring`: closed all round, a slate groove with a mint light in it, one catch on each side. `cockpitboots`: a golden rear light at the heel in place of
+  the grip. `switchgloves`: plate, buttons and lever a third larger.

@@ -43,7 +43,7 @@ small knot outside. White socks with a split between the big toe and the rest (o
 Straw sandals: sole 0.1 thick with two rows of plaited marks at its side, two teal straps from between the toes to the sides of the
 heel. Under each sole a small moon pressed into the straw.
 
-## neck `whitebelt`, White Belt (2)
+## neck `whitebelt`, Moon Sash (2)
 A wide cream belt over the jacket and under the coat: y 1.92 to 2.12, a square silver buckle in front (0.12), its loose end hangs down
 0.25 on her left. It is seen in the opening of the coat only: build front and sides, leave out what the coat hides behind.
 
@@ -62,5 +62,10 @@ near the end. They never lie over the moon: at rest they keep below y 1.75.
 
 Names in three languages:
 Tonight's Moon / La luna de esta noche / A lua desta noite; Quiet Pleats / Pliegues silenciosos / Pregas silenciosas; Straw Steps /
-Pasos de paja / Passos de palha; White Belt / Cinturón blanco / Cinto branco; Nothing to Draw / Nada que desenvainar / Nada para
+Pasos de paja / Passos de palha; Moon Sash / Fajín de luna / Faixa da lua; Nothing to Draw / Nada que desenvainar / Nada para
 desembainhar; Long Farewell / Largo adiós / Longo adeus.
+
+## Mended after the outside judge (24 December 2026)
+- `nighthaori`: below the coat a wrap-over jacket (cream at the throat, two crossing teal bands), no buttons, no stand collar, no buckle.
+- `whitebelt` is now the Moon Sash (Fajín de luna / Faixa da lua): pale yellow cloth, a flat knot, two short ends. The id has stayed.
+- `sashend` goes through the side slits of the coat, below it. `quietpleats` has a dark floor in each leg, for when she sits.

@@ -40,3 +40,8 @@ large cream paw print (0.62 wide) that is whole when one looks from her left and
 Names in three languages:
 Scout Jacket / Chaqueta de exploración / Jaqueta de batedor; Bath Day Breeches / Bombachos del día de baño / Calções do dia de banho; Tall Order / Encargo alto / Missão alta;
 Paw Print / Huella / Pegada; Long Way Up / Largo camino arriba / Longo caminho acima.
+
+## Mended after the outside judge (24 December 2026)
+- `longwayup` is now half a ladder and one long scrubbing brush on the same hinge: the ladder over her right shoulder (cloth only between its outer rungs), the
+  brush slanting across her back, its head with teal block, cream bristles and foam above her left shoulder. Both beat in the flight. The bubble wand is gone.
+- `scoutjacket` no longer carries a small brush. `halfcape` lifts in the flight and has the paw on its lining too.

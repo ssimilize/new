@@ -56,3 +56,8 @@ little: it points to where she looks, then thinks again.
 Names in three languages:
 Fair Weather Shirt / Camisa de buen tiempo / Camisa de tempo bom; Rolled to the Knee / Hasta la rodilla / Até o joelho; Deck Sandals /
 Sandalias de cubierta / Sandálias de convés; Coral Sash / Fajín coral / Faixa coral; Map in the Lining / Mapa en el forro / Mapa no forro.
+
+## Mended after the outside judge (24 December 2026)
+- `mapcoat`: in the flight its sides swing back and up (`FILL`, a turn for each strand), so that whoever flies behind sees two points and the map.
+  The strands half-way out rise all of it, the edges two thirds: with the edges highest one sees the outside of the coat. Empty
+  sleeves are flat. `rolledup` covers the shorts below it.

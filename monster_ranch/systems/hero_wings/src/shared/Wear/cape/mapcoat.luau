@@ -47,8 +47,9 @@ local EDGE = {
 	{ 0.93, 0.82 },
 	{ 1, 0.75 },
 }
--- The sail in the flight: degrees for each bone of a strand, for a strand at the edge; its middle takes a tenth of it.
-local FILL = { 62, 12, 4, -4 }
+-- The sail in the flight: degrees for each bone of a strand. The middle takes a tenth of it, the strands half-way to the edge all
+-- of it, the edges two thirds: with the edges highest the sheet turns its outside to whoever flies behind her.
+local FILL = { 80, 10, 0, -10 }
 local ACROSS = 1.6 -- studs for one u: distances to the edge are measured with it
 
 local function egg(x: number, y: number, cx: number, cy: number, rx: number, ry: number): number
@@ -367,7 +368,7 @@ return {
 		local function fill(i: number, s: any, u: number): CFrame
 			local dive = math.clamp((s.sweep - 26) / 16, 0, 1) * s.flat
 			local gust = w.Move.beat(s.phase - i * 0.7) * s.beat / 24 * (1 - dive) * (if i == 1 then 5 else 6)
-			local much = 0.1 + 0.9 * soft(0.12, 0.8, abs(u))
+			local much = 0.1 + 0.9 * soft(0.05, 0.45, abs(u)) - 0.35 * soft(0.5, 1, abs(u))
 			local turn = rad(u * 88 * (0.2 + 0.7 * dive))
 			local side = -(UP:Cross(V(sin(turn), 0, cos(turn)))).Unit
 			return CFrame.fromAxisAngle(side, rad(s.flat * much * (FILL[i] * (1 - 0.72 * dive) + gust)))

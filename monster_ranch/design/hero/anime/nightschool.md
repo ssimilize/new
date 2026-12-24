@@ -53,3 +53,8 @@ Names in three languages:
 Detention Coat / Abrigo de castigo / Casaco da detenção; Hall Pass Trousers / Pantalón con permiso / Calças com licença;
 Late Bells / Campanas tardías / Sinos atrasados; Half Asleep / Medio dormido / Meio dormindo; Overdue Slips / Avisos pendientes /
 Avisos atrasados.
+
+## Mended after the outside judge (24 December 2026)
+- `detention`: the front half of its skirt goes with the leg below it and stands less open; no line round the chest and no seam across the waist in front; a plum
+  half belt with two buttons behind; the badge is a sickle moon with a red nightcap and one shut eye.
+- `slips`: the flames are larger and rounder, with a small side tongue; the tall one bends over.
