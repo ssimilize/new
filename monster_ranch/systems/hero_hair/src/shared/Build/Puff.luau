@@ -271,8 +271,8 @@ local function swirl(shape: any, o: any, origin: Vector3, middle: Vector3)
 			local out = math.acos(math.clamp(n:Dot(mine.pole), -1, 1))
 			local around = math.atan2(n:Dot(mine.up), n:Dot(mine.side) * mine.hand) - mine.from
 			around %= math.pi * 2
-			-- A line in the valley between two of them, thinner above, where the light lies.
-			local value = (if n.Y > 0.35 then 0.016 else 0.026) - (next_ - best) * 0.55
+			-- A line in the valley, below each bump and none above it: as one draws curls.
+			local value = 0.03 * math.clamp(0.35 - 1.1 * n:Dot(mine.up), 0, 1) - 0.004 - (next_ - best) * 0.55
 			for k = 0, 1 do
 				local t = (around + k * math.pi * 2) / TURNS
 				if t <= 1 then

@@ -17,7 +17,7 @@ local function start(w: any, hair: any): any
 		dusk = 0xDC9A44,
 		much = 0.28,
 		deep = function(before)
-			return Tone.mix(w, OWN, before, 0xD08A34, 0.32)
+			return Tone.mix(w, OWN, before, 0xD08A34, 0.42)
 		end,
 		lines = 2,
 		calm = 0.06,
@@ -47,7 +47,7 @@ return {
 		throw = 8,
 	}),
 	line = { front = 0.78, side = 0.12, shade = 0.1 },
-	cap = { back = -0.5, lift = 0.12, cell = 0.22, ring = 200 },
+	cap = { back = -0.5, lift = 0.05, cell = 0.22, ink = false, ring = 200 },
 	back = function(w, hair)
 		-- Where it comes loose: all along the lower edge.
 		for i = 0, 6 do
