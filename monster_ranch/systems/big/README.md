@@ -17,12 +17,17 @@ The ledger of all golden lights: who holds how many, what size everything has. A
   darker rim and a soft glow with slow rays at noon and at night. Four instances each; 30, 48 or 64 of them by quality, the own ones always come first.
 - **Several lights that go in are one sound that climbs** (`light.pour`), one alone rings (`light`), out of a thing it is `light.fly`.
 - **A slide starts on a thing, or it is a look.** Up or down first, or a moment of rest on the thing: it slides. Sideways first: the picture turns.
+- **The thumb that walks takes nothing.** A touch in the lower left (42 % of the width, two thirds of the height) is the stick, whatever lies under it.
+- **Over scenery, up and down is looking up and down;** a rest of 0.35 s takes the thing. Over one of the twelve kinds up and down slides at once.
+- **A finger that belongs to somebody else** (`Big:Fingers`): the night pulls lights with it, `Touch` stays out.
 - **One golden line, not twenty.** It is around the thing under the finger or the pointer, else around the nearest one ahead.
 - **A "no" is shown, not written.** Too few lights: those you have fly half the way, shake their heads and come back; the thing shakes its head too.
 - **Lights you have asked for are already gone from the ladder** before the server has answered.
 - **A hand in somebody's home** (`hand` in what a kind's `Look` says): the home pays first, the hand what is missing, for 90 seconds; then the home
   pays or the thing sinks. Who is not invited gives everything out of the own hand and can only make a thing bigger, up to the wished size.
   Several hands may be in one thing. Only a player's wish opens a hand, never a system: a mood or a worker gets what the home has.
+- **What leaves the world gives its lights back at once** (`Big:Forget`); what a hand has put into a thing at a home comes home with `Big:GiveBack`.
+- **`Big:Play(player, nil, "stay")`** ends a round and every body keeps its size, as far as her own lights carry it.
 - **`Big:Pour` takes as little as is enough**, step by step out of the first thing; when it cannot be, nothing has happened and nobody is told.
 - **A golden line only where something happens:** around the twelve kinds of each land (`Land:Rim`) and what belongs to players. A finger may still
   change scenery, and then sees the line.

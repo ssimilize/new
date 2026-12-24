@@ -8,6 +8,7 @@ and believes it, or puts it back softly.
 | `src/shared/Motion.luau` | how a body runs, jumps, falls, changes, and the nine laws of the stuffs, as pure numbers |
 | `src/shared/Solids.luau`, `Shapes.luau` | what it bumps into and stands on: slices of the real meshes, written by `lune run labs/body/solids` |
 | `src/shared/Sight.luau` | where the eye is behind her, and that nothing stands between it and the rider |
+| `src/shared/Beside.luau` | the monster at the side of a hero on foot, as pure numbers; it moves by `Motion` |
 | `src/shared/Frames.luau` | ground that moves (the giant under a home, the dog that gets up), as pure numbers; `Mount:Frames` |
 | `src/shared/Seats.luau` | from where one sees the hero on every house and hill; written by `python labs/body/seat.py` |
 | `src/shared/Config.luau` | how each size feels, what the server lets through, the camera of each size |
@@ -16,7 +17,8 @@ and believes it, or puts it back softly.
 | `src/client/Body.luau`, `Eye.luau`, `Feel.luau` | monster and hero; the camera; dust, wind, things that hop, bend and are flat |
 | `src/client/Rooms.luau`, `Trail.luau` | walls of real parts (dreams, homes); the paint behind a painted one |
 
-`lune run labs/body/quick systems/mount/tests/motion.spec.luau` runs a pure spec in a second (`motion`, `sight`, `frames`). `labs/body/solids -- --missing`
+`lune run labs/body/quick systems/mount/tests/motion.spec.luau` runs a pure spec in a second (`motion`, `sight`, `frames`, `beside`).
+`labs/body/route <way>` runs a way of a film headless (`ride`, `road`, `giant`, `toys`, `brook`, `ink`). `labs/body/solids -- --missing`
 cuts the shape of every new thing in a land, `labs/body/noshape` says which has none, `labs/body/folded` walks every size into a folded land and out.
 
 `lune run labs/body/feel` prints what a number in `Config.FEEL` does: how high, how far, how fast it answers. Try it in Studio: `labs/body`.
@@ -45,6 +47,17 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
   middle, a sixth of the picture high, only tips of her in the lower edge. Every monster has a seat of its own, searched with rays against her measured
   parts; the eye is never in one of them. `false` in Seats: a shell or a high back hides him from everywhere near, she is seen from far out (scarabit,
   eclipsette, pebblet, ...). When she stands for a moment the eye goes out until one sees all of her.
+- **On her own feet** (`design/wild/HERO.md` 7) one is off and on with one tap, never asked for it, and never lost. She keeps no more than 26 studs a
+  second of a gallop when she hops off. From a hill she sails by herself, without a key: 15 studs a second down, 34 ahead. The monster goes by the same
+  laws as you do (`Beside` steers `Motion`), on the side where it is, never through her; every client works it out alone, so it costs no line. More than
+  260 studs away, or stuck for four seconds, it is simply there with a puff. A house or a hill waits outside when she goes into a room. The ladder
+  works on foot: a tap on a size and she is on again. Key C, left stick pressed. In a dream one rides.
+- **A ramp throws.** Whoever leaves its edge keeps half as much again of how fast it lifted her, and a jump at the edge adds to it: a horse flies 98
+  studs off the ink ramp (40 high).
+- **A tiny thing that grows under you lifts you, then throws you.** Stand on a cottage as large as a shoe and slide it up.
+- **Walls of ten thousand things come in slices:** what is within 130 studs at once, the rest nearest first, 500 a second, at most 40 a frame.
+- **A part belongs to its thing** (the cap of a mushroom, the sign of a shop): it grows, throws and goes away with it.
+- **In a film nobody else is in the picture** within 14 studs around her (`Mount:Veil`, `Mount:Hidden`).
 - **Ground that moves carries you.** On a deck she runs in its numbers; only the last step puts her into the world. Who jumps off keeps its speed.
 - **What lies on its side bumps into nobody** (more than 20 degrees): whoever put it there brings its top (`Land:RegisterTop`).
 - **Water stands as high as `Land:Water` says.** `Mount:Floor` lays ground over it for one player.
