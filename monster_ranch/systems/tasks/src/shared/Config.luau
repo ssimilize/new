@@ -441,7 +441,7 @@ return {
 			{ id = "grass_hole", kind = "hole", x = 372, z = 345 },
 			{ id = "fourth_dent", kind = "hole", x = 139, z = 377 },
 			{ id = "posy_root", kind = "hole", x = 262, z = -262 },
-			{ id = "tail_hole", kind = "hole", x = 230, z = 312 },
+			{ id = "tail_hole", kind = "hole", x = 262, z = 332 },
 			{ id = "soft_ground", kind = "pond", x = 120, z = 250 },
 			{ id = "hat_den", kind = "hat", x = -262, z = 424 },
 			{
@@ -463,7 +463,7 @@ return {
 				},
 			},
 			{ id = "stump_count", kind = "seek", x = 320, z = 262, turn = -1.2 },
-			{ id = "stuck_giant", kind = "cork", x = 135, z = -240 },
+			{ id = "stuck_giant", kind = "cork", x = 126, z = -236 },
 			{ id = "big_pan", kind = "sumo", x = 278, z = -124, turn = 0.9 },
 		},
 		-- design/wild/lands/plush.md: on squares of the quilt where nothing else is
