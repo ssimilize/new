@@ -93,21 +93,18 @@ return function(t)
 		it("no two burrows touch", function()
 			local holes = {}
 			for _, row in t.Shared("Tasks", "Rules").places() do
-				if row.kind == "hole" or row.kind == "hat" then
+				if row.kind == "hole" then
 					table.insert(holes, row)
 				end
 			end
-			local function long(row): number
-				return if row.kind == "hat" then 40 else Plan.OUT
-			end
 			for i, a in holes do
 				for j = i + 1, #holes do
-					for n = 0, long(a), 4 do
+					for n = 0, Plan.OUT, 4 do
 						local x, z = Fit.out(Plan.frame(a), 0, n)
 						local right, ahead = Fit.into(Plan.frame(holes[j]), x, z)
 						local far = math.abs(right) > Plan.WIDE + 6
 							or ahead < -Plan.WIDE
-							or ahead > long(holes[j]) + Plan.WIDE
+							or ahead > Plan.OUT + Plan.WIDE
 						expect({ a.id, holes[j].id, n, far }).toEqual({ a.id, holes[j].id, n, true })
 					end
 				end

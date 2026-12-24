@@ -172,6 +172,7 @@ return function(t)
 		it("fills in two hours and gives somebody of the size of the print to who sits still", function()
 			for size, line in { "bubblin", "jellow", "gulperling" } do
 				local w, given, p = world(20)
+				w:Join(8, p) -- as large as a hill
 				expect(stamp(w, p, size)).toBe("fits")
 				wait(w, p, Pond.WAIT / 2)
 				w:Size(p, 0)
@@ -206,6 +207,7 @@ return function(t)
 
 		it("keeps nothing of a kitten, and a second stamp costs no time", function()
 			local w, given, p = world(20)
+			w:Join(8, p) -- as large as a hill
 			expect(stamp(w, p, 0)).toBe("small")
 			stamp(w, p, 1)
 			wait(w, p, Pond.WAIT - 60)

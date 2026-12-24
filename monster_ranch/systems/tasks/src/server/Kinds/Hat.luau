@@ -1,134 +1,140 @@
 --[[
-	The hat thief, server. Only a kitten gets into the den. Rules: shared/Kinds/Hat.
+	The hat thief, server. Nobody has to begin, nobody is held: it listens to whoever is there. Rules: shared/Kinds/Hat.
 
-	open[task].now = { seed, round, hat = key, head = key, fit = false | since when they fit }
-	Begin -> { fit = "big" | "fits" }        Oops "stuck": too big for the hole
-	Way "hat": it goes along with everybody who was there when the last hat fitted, and for whom the way is open.
+	open[task].now = see shared; who = { [u<id>] = true } has been near it or has taken a hat from it
+	Oops "seen": it has seen her        Oops "heard": it has heard her
+	Way "hat": it goes along with everybody who was there when the last hat flew, and for whom the way is open.
 ]]
 local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
-local Config = require(Shared.Config)
-local Fit = require(Shared.Fit)
 local Plan = require(Shared.Kinds.Hat)
 
 local Hat = {}
 
-local function pieces(shelf: any, place: any, now: any)
-	local x, z = Fit.out(Plan.frame(place), 0, Plan.AT)
-	local round = Plan.make(now.seed).rounds[now.round]
-	for i, what in { "hat", "head" } do
-		now[what] = shelf.Piece(place, now.round * 2 - 2 + i, function()
-			return {
-				natural = round[what],
-				cap = 1,
-				owner = false,
-				may = next(shelf.In(place.id)) ~= nil and not now.fit,
-				x = x,
-				z = z,
-			}
-		end)
-	end
-end
+local AROUND = 80 -- studs from the hill within which one belongs to it
+local NEAR = 16
+local last: { [string]: { [any]: any } } = {} -- [task][player] = { x, z, size, grew }: how she was a moment ago
 
 function Hat.Open(shelf: any, place: any, seed: number): any
-	local now = { seed = seed, round = 1, fit = false }
-	pieces(shelf, place, now)
-	return now
+	last[place.id] = {}
+	return {
+		seed = seed,
+		n = 0,
+		a = seed % 7,
+		turn = 0,
+		at = shelf.Now(),
+		caught = 0,
+		bald = false,
+		who = {},
+	}
 end
 
-function Hat.Close(shelf: any, _place: any, now: any)
-	shelf.DropPiece(now.hat)
-	shelf.DropPiece(now.head)
+local function run(shelf: any, place: any, now: any, turn: number)
+	local a = Plan.at(now, shelf.Now())
+	now.a, now.turn, now.at, now.bald = a % (2 * math.pi), turn, shelf.Now(), false
+	now.n += 1
+	shelf.Show(place.id)
 end
 
-local function surface(shelf: any, place: any, player: any)
-	local x, z = Fit.out(place, 0, 12)
-	shelf.Mount:Put(player, x, shelf.Height(x, z), z, "hole")
-end
-
-local function fresh(shelf: any, place: any, now: any)
-	if (now.round > 1 or now.fit) and next(shelf.In(place.id)) == nil then
-		shelf.Again(place.id)
-	end
-end
-
-function Hat.Begin(shelf: any, place: any, _now: any, player: any): any
-	if shelf.Size(player) > 0 then
-		shelf.Oops(player, place.id, "stuck")
-		return { fit = "big" }
-	end
-	shelf.Join(player, place)
-	local x, z = Fit.out(Plan.frame(place), 0, Plan.IN)
-	shelf.Mount:Put(player, x, Config.UNDER, z, "hole", (place.turn or 0) + math.pi)
-	return { fit = "fits" }
-end
-
-local function solved(shelf: any, place: any)
-	local all = {}
-	for player in shelf.In(place.id) do
-		table.insert(all, player)
-	end
-	for _, player in all do
-		shelf.Free(player)
-		surface(shelf, place, player)
-	end
-	shelf.Solve(place.id, all)
-	for _, player in all do
-		shelf.Ways.Give(player, "hat", 0)
-	end
-end
-
-function Hat.Tick(shelf: any, place: any, now: any)
-	local left = false
-	for player, this in shelf.In(place.id) do
-		local at, since = shelf.Mount:Where(player), shelf.Now() - this.at
-		if shelf.Lost(player) or at and at.y > Config.UNDER / 2 and since > 3 then
-			shelf.Free(player)
-			surface(shelf, place, player)
-			left = true
-		end
-	end
-	if left then
-		fresh(shelf, place, now)
-	end
-	if next(shelf.In(place.id)) == nil then
+local function takes(shelf: any, place: any, now: any, player: any)
+	local a = Plan.at(now, shelf.Now())
+	now.a, now.turn, now.at, now.bald = a % (2 * math.pi), 0, shelf.Now(), shelf.Now()
+	now.caught += 1
+	now.who["u" .. player.UserId] = true
+	shelf.Show(place.id)
+	if now.caught < Plan.THINGS then
 		return
 	end
-	if not now.fit then
-		if shelf.Big:Size(now.hat) == shelf.Big:Size(now.head) then
-			now.fit = shelf.Now()
-			for player in shelf.In(place.id) do
-				shelf.Did(player)
-			end
-			shelf.Show(place.id)
+	local all = {}
+	for _, one in shelf.Mount:Within(place.x, place.z, AROUND) do
+		if now.who["u" .. one.UserId] then
+			table.insert(all, one)
 		end
-	elseif shelf.Now() - now.fit >= Plan.SPOON then
-		if now.round == Plan.ROUNDS then
-			solved(shelf, place)
+	end
+	shelf.Solve(place.id, all)
+	for _, one in all do
+		shelf.Ways.Give(one, "hat", 0)
+	end
+end
+
+function Hat.Tick(shelf: any, place: any, now: any, seconds: number)
+	local time, before, here = shelf.Now(), last[place.id], {}
+	local list = shelf.Mount:Within(place.x, place.z, AROUND)
+	local _, runs, hx, hz = Plan.at(now, time)
+	local _, sees = Plan.looks(now, time)
+	local loud, why, best = nil, nil, math.huge
+	for _, player in list do
+		local at = shelf.Mount:Where(player)
+		local x, z = at.x - place.x, at.z - place.z
+		local was = before[player]
+		local size = shelf.Size(player)
+		here[player] = {
+			x = x,
+			z = z,
+			size = size,
+			grew = if was and size > was.size then time elseif was and size == was.size then was.grew else 0,
+		}
+		if now.bald then
+			continue
+		end
+		local far = math.sqrt((x - hx) ^ 2 + (z - hz) ^ 2)
+		local moves = was ~= nil
+			and math.sqrt((x - was.x) ^ 2 + (z - was.z) ^ 2) > Plan.MOVES * math.max(seconds, 0.05)
+		if far < NEAR then
+			now.who["u" .. player.UserId] = true
+		end
+		if not runs and far <= Plan.reach(size) and time - here[player].grew <= Plan.POUNCE then
+			last[place.id] = here
+			takes(shelf, place, now, player)
 			return
 		end
-		Hat.Close(shelf, place, now)
-		now.round += 1
-		now.fit = false
-		pieces(shelf, place, now)
+		local what = if moves and far < Plan.hears(size)
+			then "heard"
+			elseif sees and far < Plan.SEES and (moves or size > 0) then "seen"
+			else nil
+		if what and far < best then
+			loud, why, best = player, what, far
+		end
+	end
+	last[place.id] = here
+	if now.bald then
+		if time - now.bald >= Plan.BALD then
+			run(shelf, place, now, Plan.next(now)) -- and there it has the next hat on
+		end
+	elseif loud and not runs then
+		local at = here[loud]
+		shelf.Oops(loud, place.id, why)
+		run(shelf, place, now, Plan.flees(now, time, at.x, at.z))
+	end
+end
+
+function Hat.Idle(shelf: any, place: any, now: any)
+	last[place.id] = {}
+	if now.caught > 0 then
+		now.caught, now.bald, now.who = 0, false, {}
 		shelf.Show(place.id)
 	end
 end
 
-function Hat.Left(shelf: any, place: any, now: any, player: any)
-	surface(shelf, place, player)
-	fresh(shelf, place, now)
+function Hat.Close(_shelf: any, place: any, _now: any)
+	last[place.id] = nil
 end
 
-function Hat.Hint(_shelf: any, place: any, now: any, _player: any, this: any?): any
-	if not this then
-		return { x = place.x, z = place.z, size = 0 }
+function Hat.Hint(shelf: any, place: any, now: any, player: any): any
+	local _, runs, hx, hz = Plan.at(now, shelf.Now())
+	local lift = Plan.looks(now, shelf.Now())
+	local at = shelf.Mount:Where(player)
+	if not at then
+		return { x = place.x + hx, z = place.z + hz, size = 0 }
 	end
-	local x, z = Fit.out(Plan.frame(place), 0, Plan.AT - 9)
-	if now.fit then
-		return { x = x, z = z, size = 0 }
+	local x, z = place.x + hx - at.x, place.z + hz - at.z
+	local far = math.sqrt(x * x + z * z)
+	if far <= Plan.reach(1) - 0.5 and not now.bald then
+		return { x = at.x, z = at.z, size = 1 }
+	elseif lift > 0 or runs or now.bald or far < 1 then
+		return { x = at.x, z = at.z, size = 0 }
 	end
-	local round = Plan.make(now.seed).rounds[now.round]
-	return { key = if round.hat > round.head then now.hat else now.head, to = 0, x = x, z = z, size = 0 }
+	local step = math.min(3.6, far) -- as fast as a kitten walks in one look
+	return { x = at.x + x / far * step, z = at.z + z / far * step, size = 0 }
 end
 
 return Hat

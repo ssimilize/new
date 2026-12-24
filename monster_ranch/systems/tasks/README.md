@@ -25,7 +25,7 @@ section tasks. State and API: the headers of `src/server/init.luau` and `src/cli
 | `plug` | washing on a jet of steam | sit on it as a house | a horse flies, a kitten flies higher | the washing sails onto its line |
 
 | `cork` | a giant's bottom sticks out of a hill and paddles; a pink nose looks out behind | pull at the rope while he breathes out, let go while he breathes in, five times; a house alone or three horses; a kitten at his nose counts twice | he swells and pulls you against himself | he flies out over your heads, and everything he lay on with him |
-| `hat` | a hat runs round a small hill, a bald man after it | into the hole as a kitten; make the hat fit the thief or the thief fit the hat, three times | it wobbles into the hat stand | all hats fly out, one of them lands on him |
+| `hat` | a hat runs round a small hill, a bald man after it | creep up as a kitten, stand still while the brim is up, grow right beside it: off flies the hat, four times | it hears whoever is large, sees whoever moves, and darts to the other side | every hat lands on the man's head, one on the other; the last ones rain down |
 | `pond` | soft ground with an old print in it | stamp your own print, come back when it is full (two hours, or 40 minutes of play), sit at its edge as a kitten and keep still | who is large makes a splash; a kitten leaves no print | somebody in the size of the print, or a duck |
 
 **Ways to a friend** hide in six of them (`src/server/Ways.luau`, `Config.WAYS`; `design/wild/WAYS.md` 8, 15, 23, 25, 26, 27): the shy one on the scales, the one with

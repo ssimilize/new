@@ -1,8 +1,8 @@
--- Round the hat thief: the little man who has no hat any more, a stand for four hats, and the spoon it looks into.
+-- The little man who has no hat any more.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Ink = require(ReplicatedStorage.Systems.WorldToon.Ink)
 
-local SKIN, SHIRT, WOOD, TIN = 0xFFC79E, 0x5C8DF0, 0x9A6B3E, 0xD5E1F2
+local SKIN, SHIRT = 0xFFC79E, 0x5C8DF0
 
 return {
 	-- 6.6 high without a hat, front +z, both arms in the air. His head ends at y = 6.2; one hair stands on it.
@@ -52,43 +52,5 @@ return {
 		)
 		man:Add(head)
 		return make.Craft.toon(man, { unit = 5, line = 0.16, strokes = 0, shade = 0.2 })
-	end,
-
-	-- 11 high; arms end at (3.4, 6.2, 0), (-3.4, 7.6, 0), (0, 9, 2.6) and its top at y = 11: there hang hats.
-	["toon/task_hatstand"] = function(make)
-		local Shape = make.Shape
-		local stand = Shape.tube({ { 0, 0, 0 }, { 0.3, 4, 0 }, { -0.2, 8, 0 }, { 0, 11, 0 } }, function(u)
-			return 0.62 - 0.28 * u
-		end, { sides = 7, smooth = 2, cap = "round", colour = WOOD })
-		for _, to in { { 3.4, 6.2, 0 }, { -3.4, 7.6, 0 }, { 0, 9, 2.6 } } do
-			stand:Add(Shape.tube({
-				{ 0, to[2] - 1.6, 0 },
-				{ to[1] * 0.7, to[2] - 1.3, to[3] * 0.7 },
-				{ to[1], to[2], to[3] },
-			}, 0.3, { sides = 6, smooth = 2, cap = "round", colour = WOOD }))
-		end
-		for i = 0, 2 do
-			local a = i * math.pi * 2 / 3
-			stand:Add(Shape.tube({
-				{ 0, 1.4, 0 },
-				{ math.cos(a) * 1.8, 0.9, math.sin(a) * 1.8 },
-				{ math.cos(a) * 2.6, 0, math.sin(a) * 2.6 },
-			}, 0.34, { sides = 5, smooth = 2, colour = WOOD }))
-		end
-		return make.Craft.toon(stand, { unit = 6, line = 0.17, strokes = 0, shade = 0.22 })
-	end,
-
-	-- A soup spoon stuck in the ground, 9 high; the bowl looks to +z: somebody's mirror.
-	["toon/task_spoon"] = function(make)
-		local Shape = make.Shape
-		local spoon = Shape.tube(
-			{ { 0, -0.4, 0 }, { 0.1, 2, -0.15 }, { 0, 4, 0 } },
-			0.42,
-			{ sides = 7, smooth = 2, colour = TIN }
-		)
-		spoon:Add(Shape.ball(Vector3.new(4.6, 6, 1), 2):Paint(TIN), 0, 6.4, -0.1)
-		spoon:Add(Ink.disc(Shape, 3.7, 5, 0xF4FAFF, 16), 0, 6.4, 0.46)
-		spoon:Add(Ink.disc(Shape, 0.6, 2.6, 0xFFFFFF, 10):Turn(0, 0, -24), -0.9, 7.1, 0.52)
-		return make.Craft.toon(spoon, { unit = 5, line = 0.17, strokes = 0, shade = 0.16 })
 	end,
 }

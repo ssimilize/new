@@ -166,7 +166,7 @@ return {
 			icon = "paw",
 			length = "short",
 			mood = "wild",
-			seconds = 35,
+			seconds = 10,
 			stars = 100,
 			sew = "game",
 			rest = 60,
