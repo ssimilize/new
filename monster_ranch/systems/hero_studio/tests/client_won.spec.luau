@@ -1,4 +1,4 @@
--- Something new to wear: a card in the tray, one tap, and she has it on. And a wish has a mark where it is made.
+-- Something new to wear: a card, one tap, and she has it on. And a wish has a mark where it is made.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Look = t.Shared("HeroStudio", "Look")
@@ -7,7 +7,7 @@ return function(t)
 
 	describe("HeroStudio client: what she has won", function()
 		it(
-			"lies in the tray and is on her with one tap; a wish is marked; what was tried on goes back",
+			"comes on a card and is on her with one tap; a wish is marked; what was tried on goes back",
 			function()
 				local w = start({ known = true })
 				local studio, Hud = w.h:System("HeroStudio"), w.c.kernel:Get("Hud")
@@ -15,12 +15,12 @@ return function(t)
 				studio:Give(w.p, one.path, "hill")
 				studio:Give(w.p, two.path, "hill")
 				w.c:Advance(1, FRAME)
-				expect(Hud:Find("tray").Name).toBe("Won")
-				w.click("PutOn", 1.5)
+				expect(w.find("Gift") ~= nil).toBe(true)
+				w.click("PutOn", 2.5)
 				expect(Look.read(studio:Code(w.p)).wear[one.slot]).toBe(one.id)
-				expect(Hud:Find("tray").Name).toBe("Won") -- the second one
-				w.click("PutOn", 1.5)
-				expect(Hud:Find("tray")).toBeNil()
+				expect(w.find("Gift") ~= nil).toBe(true) -- the second one
+				w.click("PutOn", 2.5)
+				expect(w.find("Gift")).toBeNil()
 				expect(Look.read(studio:Code(w.p)).wear[two.slot]).toBe(two.id)
 				-- She tries on the first piece of the tailor over it, wishes for it, and closes.
 				local before = studio:Code(w.p)
