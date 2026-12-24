@@ -55,7 +55,10 @@ return function(t)
 		it("rests for eight seconds, and says no when somebody has her", function()
 			local w = World.new(t, { things = street() })
 			local p = w:Join({ line = "staticat", size = 0, x = 0, z = 0 })
-			expect(w:Cast(p, 0, -15).ready > 0).toBe(true)
+			local ready = w:Cast(p, 0, -15).ready
+			expect(ready > 0).toBe(true)
+			w.h:Advance(0.2)
+			expect(w.h:Client(p).session.Powers.ready).toBe(ready) -- the button has to know
 			w.h:Advance(2)
 			expect(w.h:Reject(p, "Powers.Cast", { x = 0, z = -15 })).toBe("It has to catch its breath.")
 			w.h:Advance(Rows.REST)

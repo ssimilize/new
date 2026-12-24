@@ -4,7 +4,8 @@
 
 		local leap = Flight.new(world, board, options)
 			world    = { stage, kit, parent?, ground = { Height }, steer = fn() -> -1..1, host }
-			options  = { studs = her height, size, plan = fn(off) -> Rules.Flight, thrown = fn(flight, off), done = fn(flight, stars) }
+			options  = { studs = her height, size, plan = fn(off) -> Rules.Flight, thrown = fn(flight, off), 
+		             soon = fn(flight, stars), done = fn(flight, stars) }      soon: half a second before the ground
 		leap:Tap()               before the throw: now! In the air: a trick
 		leap:Goal(flight)        the server's word: from now on she flies there
 		leap:Step(dt) -> boolean        false = over
@@ -348,7 +349,12 @@ function Flight:_air(dt: number)
 		self.lines = true
 		world.stage.Fx:Lines(0.25)
 	end
+	if left <= 0.5 and not self.told and flight.id ~= 0 then
+		self.told = true
+		self.options.soon(flight, self.stars)
+	end
 	if left <= 0 then
+		world.host:Player(petAt, "sit", 1) -- from here on she stands where her feet are
 		self:_land()
 	end
 end

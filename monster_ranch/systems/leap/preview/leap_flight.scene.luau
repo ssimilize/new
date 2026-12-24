@@ -17,8 +17,8 @@ return function(s)
 	field(-1625, Color3.fromRGB(214, 224, 246))
 	for i = 1, 40 do
 		local z = -560 - i * 26
-		local what = if z > -650 then "toon/cloudtree" else "fluff/tree"
-		what = if Core.World.Kit:Has(what) then what else "toon/cloudtree"
+		local what = if z > -650 then "toon/treehouse" else "fluff/tree"
+		what = if Core.World.Kit:Has(what) then what else "toon/treehouse"
 		Core.World.Kit:Put(
 			what,
 			CFrame.new((if i % 2 == 0 then 1 else -1) * (46 + (i * 37) % 90), 0, z),
@@ -81,6 +81,7 @@ return function(s)
 				return Rules.flight({ seesaw = seesaw, size = size, off = off, seed = 4, ground = ground })
 			end,
 			thrown = function() end,
+			soon = function() end,
 			done = function(_, stars)
 				over = true
 				print("landed with", stars, "stars after", leap.t)

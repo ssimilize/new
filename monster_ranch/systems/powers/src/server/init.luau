@@ -326,7 +326,7 @@ function Powers:Cast(player: any, x: number, z: number, key: string?): any
 		ctx:Fail("Not now.")
 	end
 	state.ready = ctx:Exact() + PowerRows.REST
-	ctx:DirtySession("ready")
+	ctx:DirtySession(player, "ready")
 	cast(player, {
 		power = line.trick,
 		size = Big:Size(lead),

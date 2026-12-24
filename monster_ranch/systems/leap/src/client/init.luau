@@ -7,8 +7,8 @@
 	Cues  Leapt (flight), Landed ({ to, stars })
 	A tap, the space bar or A: now! before the throw, a trick in the air. Steering is walking to the left and right.
 
-	Mount draws both bodies. While it has no Mount:Carry({ hero = cframe, pose, body = cframe | nil, studs }) the character and the
-	critter are moved from here.
+	Mount draws both bodies where Mount:Carry says. The landing is told half a second early, so that the server has put her there
+	when the hands are free again; then she is flung on at the speed of her size.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -61,45 +61,28 @@ local function base(row: any): CFrame
 	return CFrame.lookAlong(Vector3.new(row.x, row.y, row.z), Vector3.new(-ahead.Z, 0, ahead.X))
 end
 
-local function root(): any
-	local character = ctx.Player.Character
-	return character and character:FindFirstChild("HumanoidRootPart")
-end
-
 local function host(): any
 	local Mount = ctx:Get("Mount")
 	local carry = { hero = nil :: any, pose = "ready", body = nil :: any, studs = 2 }
-	local pet = Mount:Body()
 	local one = {}
 	function one.Player(_, cframe, pose)
 		carry.hero, carry.pose = cframe, pose
-		local part = root()
-		if part then
-			part.CFrame = cframe * CFrame.new(0, 3, 0)
-			part.AssemblyLinearVelocity = Vector3.zero
-		end
-		if Mount.Carry then
-			Mount:Carry(carry)
-		end
+		Mount:Carry(carry)
 	end
 	function one.Pet(_, cframe, studs)
 		carry.body, carry.studs = cframe, studs
-		if pet and not Mount.Carry then
-			if one.studs ~= studs then
-				one.studs = studs
-				pet:Resize(studs, 0)
-			end
-			if one.free ~= true then -- while she jumps by herself nobody places her
-				pet:Place(cframe)
-			end
-		end
 	end
 	function one.Act(_, name, options)
-		pet = Mount:Body() or pet
-		one.free = name == "jump"
-		if pet then
-			pet:Do(name, options)
+		local pet = Mount:Body()
+		if not pet then
+			return
 		end
+		if name == "jump" and carry.body then -- she starts there and jumps by herself: nobody places her on the way
+			pet:Resize(carry.studs, 0)
+			pet:Place(carry.body)
+			carry.body = nil
+		end
+		pet:Do(name, options)
 	end
 	return one
 end
@@ -135,6 +118,15 @@ function Leap:Go(row: any)
 		end,
 	}
 	Mount:Take("leap")
+	local told = false
+	local function land(flight, stars)
+		if not told and flight.id ~= 0 then
+			told = true
+			task.spawn(function()
+				ctx.Net:RequestOnce("Land", { flight = flight.id, stars = math.min(stars, 60) })
+			end)
+		end
+	end
 	local mine
 	mine = Flight.new(
 		{
@@ -162,8 +154,10 @@ function Leap:Go(row: any)
 				ctx.Cue:Publish("Leapt", flight)
 				task.spawn(function()
 					local ok, answer = ctx.Net:Request("Jump", { seam = row.seam, off = off, aim = way })
-					if leap ~= mine then
-						return
+					if leap ~= mine then -- the answer took longer than the flight
+						if ok then
+							land(answer.flight, mine.stars)
+						end
 					elseif ok then
 						mine:Goal(answer.flight)
 					else -- the server knows better: back beside the seesaw, softly
@@ -173,15 +167,13 @@ function Leap:Go(row: any)
 					end
 				end)
 			end,
+			soon = land,
 			done = function(flight, stars)
 				ctx.Cue:Publish("Landed", { to = flight.land, stars = stars })
-				-- The hands are free at once; the server says it a moment later.
+				local ahead, speed = Rules.heading(flight), BigRows.SIZES[size + 1].speed
 				Mount:Give("leap")
-				if flight.id ~= 0 then
-					task.spawn(function()
-						ctx.Net:RequestOnce("Land", { flight = flight.id, stars = math.min(stars, 60) })
-					end)
-				end
+				Mount:Fling(0, ahead.X * speed, ahead.Z * speed)
+				land(flight, stars)
 			end,
 		}
 	)
