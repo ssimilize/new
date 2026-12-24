@@ -22,6 +22,7 @@ OUT = os.path.join(ROOT, "build", "labs")
 NOTE = os.path.join(OUT, "play_studio.pid")
 PLACE = os.path.join(OUT, "play.rbxl")
 TREE = os.path.join(OUT, "play_tree")
+ME = os.environ.get("CLAUDE_CODE_SESSION_ID", "")  # nobody closes the Studio another session opened
 KEEP = ("boot", "content", "core", "packages", "scripts", "systems")
 
 
@@ -74,7 +75,9 @@ def close():
     if not os.path.exists(NOTE):
         return
     with open(NOTE) as fh:
-        pid = fh.read().strip()
+        pid, owner = (fh.read().split() + [""])[:2]
+    if owner and owner != ME and "--force" not in sys.argv:
+        sys.exit(f"Studio {pid} belongs to session {owner[:8]}, who is driving: ask with yard msg. (--force closes it all the same.)")
     name = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], capture_output=True, text=True).stdout
     if "RobloxStudio" in name:
         subprocess.run(["taskkill", "/PID", pid, "/F"], check=True, capture_output=True)
@@ -86,7 +89,7 @@ def launch():
     exe = max(glob.glob(os.path.expandvars(r"%LOCALAPPDATA%\Roblox\Versions\*\RobloxStudioBeta.exe")), key=os.path.getmtime)
     started = subprocess.Popen(f'"{exe}" -task EditFile -localPlaceFile "{PLACE}"', creationflags=0x8)
     with open(NOTE, "w") as fh:
-        fh.write(str(started.pid))
+        fh.write(f"{started.pid} {ME}")
     print("studio", started.pid)
 
 
@@ -135,6 +138,8 @@ if __name__ == "__main__":
         show(sys.argv[2])
     elif word == "--build":
         build("--now" in sys.argv)
+    elif word not in ("", "--now", "--close"):
+        print(__doc__)
     else:
         close()
         if word != "--close":

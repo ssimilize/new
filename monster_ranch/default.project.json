@@ -287,6 +287,9 @@
 				"Crumbs": {
 					"$path": "systems/crumbs/src/server"
 				},
+				"Decor": {
+					"$path": "systems/decor/src/server"
+				},
 				"Dew": {
 					"$path": "systems/dew/src/server"
 				},
@@ -373,6 +376,9 @@
 				},
 				"Work": {
 					"$path": "systems/work/src/server"
+				},
+				"Worlds": {
+					"$path": "systems/worlds/src/server"
 				}
 			},
 			"Boot": {
@@ -409,6 +415,9 @@
 					},
 					"Crumbs": {
 						"$path": "systems/crumbs/src/client"
+					},
+					"Decor": {
+						"$path": "systems/decor/src/client"
 					},
 					"Dew": {
 						"$path": "systems/dew/src/client"
@@ -496,6 +505,18 @@
 					},
 					"Work": {
 						"$path": "systems/work/src/client"
+					},
+					"WorldJelly": {
+						"$path": "systems/world_jelly/src/client"
+					},
+					"WorldPlush": {
+						"$path": "systems/world_plush/src/client"
+					},
+					"WorldSugar": {
+						"$path": "systems/world_sugar/src/client"
+					},
+					"Worlds": {
+						"$path": "systems/worlds/src/client"
 					}
 				},
 				"Boot": {

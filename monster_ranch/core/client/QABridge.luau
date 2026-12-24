@@ -45,6 +45,16 @@ function commands.bodies(kernel)
 	return kernel.Core.Critters.Stats()
 end
 
+-- The film of the first minute ends at once. true: there was one.
+function commands.skip(kernel)
+	local story = kernel:Get("Story")
+	local film = story and story.Reel and story:Reel()
+	if film and film.Skip then
+		film:Skip()
+	end
+	return film ~= nil
+end
+
 function commands.long(kernel)
 	return kernel.Steps:Long()
 end

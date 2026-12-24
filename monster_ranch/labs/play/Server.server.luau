@@ -15,6 +15,7 @@ local lab = ReplicatedStorage:WaitForChild("PlayLab")
 local Play = require(lab.Play)
 local scene = require(lab.Scenes:WaitForChild(args.play)) :: any
 workspace:SetAttribute("PlayHour", args.hour or scene.hour or 10) -- a film is at ten in the morning
+workspace:SetAttribute("PlayFilm", scene.film == true)
 Play.Hour(workspace:GetAttribute("PlayHour"))
 
 local bridge = ServerStorage:WaitForChild("QABridge") :: BindableFunction

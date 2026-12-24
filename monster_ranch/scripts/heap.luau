@@ -4,6 +4,7 @@
 		lune run scripts/heap                    the set of content/Release
 		lune run scripts/heap -- --set sky       the old game
 		lune run scripts/heap -- --side server   one side only
+		lune run scripts/heap -- --modules yes   the modules of the client, too (many minutes)
 
 	Pictures and meshes are mocks here: this is tables, strings and buffers of our own, not what the engine draws. Budgets:
 	budgets.json, luau_heap_mb. In Studio labs/play says the same for each side as `heap`.
@@ -49,17 +50,24 @@ local inner = { 0 } -- what those inside have taken, by depth
 local side = "server"
 local clean = heap() -- at the last full round
 local known: { [string]: boolean } = {}
+local loaded: { [string]: { count: number, bytes: number } } = {} -- what a side has required so far, by folder
 local function measured(path: string?, load: () -> any): any
 	if not path or known[side .. path] then
 		return load()
 	end
 	known[side .. path] = true
+	local short = string.sub(path, #ROOT + 2)
+	local folder = side .. "  " .. (string.match(short, "^[^/]+/[^/]+/[^/]+/[^/]+") or short)
+	local sum = loaded[folder] or { count = 0, bytes = 0 }
+	sum.count, sum.bytes = sum.count + 1, sum.bytes + #(Loader.files[path] or "")
+	loaded[folder] = sum
 	local before, raw = clean, gcinfo()
 	table.insert(inner, 0)
 	local result = load()
 	local inside = table.remove(inner) :: number
 	local mine = 0
-	if gcinfo() - raw > 512 or gcinfo() < raw then -- worth a full round of the collector
+	-- Worth a full round of the collector? On the client it goes over the whole mock engine: only when somebody asks (--modules yes).
+	if (side == "server" or options.modules) and (gcinfo() - raw > 512 or gcinfo() < raw) then
 		clean = heap()
 		mine = clean - before
 	end
@@ -86,11 +94,33 @@ end
 local function names(of: string): { string }
 	local list = {}
 	for _, system in Layout.systems(ROOT) do
-		if (system :: any)[of] and not Release.Off[system.name] then
+		local source = Loader.files[string.format("%s/systems/%s/src/%s/init.luau", ROOT, system.id, of)]
+		local whole = source and string.find(source, 'Name = "', 1, true) -- somebody is writing it just now
+		if (system :: any)[of] and whole and not Release.Off[system.name] then
 			table.insert(list, system.name)
 		end
 	end
 	return list
+end
+
+-- The folders whose code a side holds, the largest first.
+local function told(what: string)
+	local sorted, count, bytes = {}, 0, 0
+	for folder, sum in loaded do
+		if string.find(folder, side, 1, true) == 1 then
+			table.insert(sorted, { folder = folder, count = sum.count, bytes = sum.bytes })
+			count += sum.count
+			bytes += sum.bytes
+		end
+	end
+	table.sort(sorted, function(a, b)
+		return a.bytes > b.bytes
+	end)
+	print(string.format("%s: %d modules, %.1f MB of source", what, count, bytes / 1e6))
+	for i = 1, math.min(30, #sorted) do
+		local row = sorted[i]
+		print(string.format("%7.0f KB in %3d  %s", row.bytes / 1e3, row.count, row.folder))
+	end
 end
 
 local start = heap()
@@ -119,8 +149,10 @@ if options.side ~= "server" then
 	end
 	side = "client"
 	local before = heap()
+	clean = before
 	local c = ClientHarness.new(h, player, { clients = names("client"), ground = Release.Set == "sky" })
 	local begun = heap()
+	told("loaded by the client at the start")
 	c:Advance(options.seconds)
 	print(
 		string.format(

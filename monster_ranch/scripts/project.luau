@@ -13,6 +13,7 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
 
 local Layout = require("./lib/layout")
 local Release = require("../content/Release")
@@ -55,11 +56,23 @@ end
 
 local systems = Layout.systems(".")
 
+-- Of a system that never starts in this game only the shared half is in the place. Except when one that does start uses its
+-- parts, and says so in its system.json: Dusk takes the king of WorldSugar.
+local used: { [string]: boolean } = {}
+for _, system in systems do
+	local about = system.dir .. "/system.json"
+	if not Release.Off[system.name] and fs.isFile(about) then
+		for _, id in (serde.decode("json", fs.readFile(about)) :: any).depends_on or {} do
+			used[Layout.pascal(id)] = true
+		end
+	end
+end
+
 local function side(key: string): { Pair }
 	local node: { Pair } = { { "$className", "Folder" } }
 	for _, system in systems do
 		local source = (system :: any)[key]
-		if source and not (key ~= "shared" and Release.Off[system.name]) then -- no player loads what never starts
+		if source and (key == "shared" or used[system.name] or not Release.Off[system.name]) then -- no player loads what never starts
 			table.insert(node, { system.name, path(source) })
 		end
 	end

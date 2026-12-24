@@ -33,6 +33,10 @@ while not ReplicatedFirst:GetAttribute("Ready") do
 end
 times.ready = time()
 remote:FireServer("ready", string.format("%.1f s", times.ready))
+if not workspace:GetAttribute("PlayFilm") then -- every scene but that of minute one begins behind it
+	task.wait(0.5)
+	call("skip")
+end
 
 while not workspace:GetAttribute("PlayScene") do
 	task.wait()
