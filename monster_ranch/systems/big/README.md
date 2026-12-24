@@ -38,5 +38,10 @@ The ledger of all golden lights: who holds how many, what size everything has. A
   fight (`RegisterSteady`) stop it.
 - **The sky lends too** (`Big:Shine`): two lights in a comet's weather, one for two noses. Nobody has to give them back: they go out by themselves, are not
   counted as borrowed, and what stands with them pops softly. The sum stays right through all of it (spec, a thousand random calls).
+- **A light can stay behind** (`Big:Leave`): it burns at a friend's gatepost, nobody else has it, no clock ends it; it is back when home says 0 or she leaves.
+- **Two friends fill one thing together.** A wish that is too large for one hand puts in what this hand has, when a friend's lights are in the thing already:
+  the size follows the sum, each one's lights fly home by their own clock. On the screen each friend has a glow of his own (the first hand gold, then rose,
+  sky, mint, violet), all of them climb one row of sounds, they circle over the thing, and pale ones show how many are missing. A thing at a home has no such
+  ring: there the home pays. Topic `Big.Together`. A thing counts from its edge: what has become a hill still gives its lights back to who stands before it.
 - **Whose lights are in it** (`Big:Giver`): mine when I have asked, else those of whoever stands nearest. The hero's arm asks that.
 - **Story things** keep a size for each player; when a system sets one, no light moves.

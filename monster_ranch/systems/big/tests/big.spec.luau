@@ -507,6 +507,47 @@ return function(t)
 			end
 		)
 
+		it(
+			"a light stays behind at a friend's gatepost until it is fetched; and who has lent me mine",
+			function()
+				local h, Big = world()
+				local p, q = h:Join(), h:Join()
+				local mama = "m_" .. p.UserId .. "_1"
+				local all = Big:Free(p)
+				Big:Leave(p, 1, "u" .. q.UserId)
+				Big:Leave(p, 1, "u" .. q.UserId) -- twice is once
+				expect(Big:Free(p)).toBe(all - 1)
+				expect(Big:Free(q)).toBe(all) -- nobody else has it
+				h:Advance(500)
+				expect(Big:Free(p)).toBe(all - 1)
+				-- it is no loan to him: what she lends him has its own clock
+				expect(Big:Givers(q)).toEqual({})
+				Big:Shine(p, 2, "ufo")
+				expect((Big:Lend(p, q, 1))).toBe(true)
+				expect(Big:Givers(q)).toEqual({ p.UserId })
+				expect(Big:Givers(p)).toEqual({})
+				Big:Play(q, 3, "ring")
+				expect(Big:Givers(q)).toBe(nil)
+				Big:Play(q, nil)
+				h:Advance(Rules.BACK + 1)
+				expect(Big:Givers(q)).toEqual({})
+				expect(Big:Free(p)).toBe(all + 1)
+				-- in a round it does not count
+				Big:Play(p, 4, "ring")
+				expect(Big:Free(p)).toBe(4)
+				Big:Play(p, nil)
+				-- her horse needs it: it pops smaller, and never is there less than nothing
+				Big:Shine(p, 0, "ufo")
+				Big:Leave(p, 0, "u" .. q.UserId)
+				expect(Big:Free(p)).toBe(all)
+				Big:SetSize(p, mama, 1)
+				Big:Leave(p, 1, "u" .. q.UserId)
+				expect(Big:Free(p) >= 0).toBe(true)
+				expect(Big:Free(p) + Rules.cost(Big:Size(mama))).toBe(all - 1)
+				expect(t.warnings).toEqual({})
+			end
+		)
+
 		it("grants beyond twelve are not lost: they burn at home", function()
 			local h, Big = world()
 			local p = h:Join()
@@ -653,9 +694,9 @@ return function(t)
 			for round = 1, 1000 do
 				local p = players[rng:Int(1, 3)]
 				local key, other = keys[rng:Int(1, #keys)], keys[rng:Int(1, #keys)]
-				local way = rng:Int(1, 11)
+				local way = rng:Int(1, 12)
 				rules.hand = rng:Int(0, 3)
-				if way <= 5 then
+				if way <= 4 then
 					Big:SetSize(p, key, rng:Int(0, 3), rng:Chance(0.5))
 				elseif way <= 7 then
 					-- mostly into one of her own, or hardly anything would ever be allowed
@@ -674,6 +715,8 @@ return function(t)
 						if rng:Chance(0.5) then "comet" else "nose",
 						if rng:Chance(0.5) then 30 else nil
 					)
+				elseif way == 11 then
+					Big:Leave(p, rng:Int(0, 2), "u7")
 				else
 					h:Advance(rng:Int(1, 60))
 				end
@@ -715,6 +758,7 @@ return function(t)
 			for _, p in players do
 				Big:Shine(p, 0, "comet")
 				Big:Shine(p, 0, "nose")
+				Big:Leave(p, 0, "u7")
 				holds["m_" .. p.UserId .. "_1"], holds["m_" .. p.UserId .. "_2"] = nil, nil
 			end
 			h:Advance(200)

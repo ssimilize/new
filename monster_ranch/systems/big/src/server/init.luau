@@ -30,6 +30,9 @@
 	  Big:Shine(player, n, why, seconds?)       the sky (a weather, two noses) has n lights in her hand: until it says 0, or for so many
 	                                            seconds. Not counted as borrowed, not in a round; what stands with them pops at the end.
 	                                            In the session a loan with key = why and sky = true, back = false when nobody knows when
+	  Big:Leave(player, n, key)                 the other way round: n of her lights burn somewhere without her (a friend's gatepost) until it
+	                                            says 0 or she leaves the game. Nobody else has them, no clock ends it; not in a round
+	  Big:Givers(player) -> { user id } | nil   the friends whose lights are in her hand just now; nil in a round
 	  Big:Play(player, lights | nil, why?)      a round with equal lights: exactly this many in her hand, every monster may be
 	                                            anything; her own wait outside. nil = over, everything as before; nil, "stay" = over,
 	                                            and every body stays as large as it is now, as far as her own lights carry it
@@ -796,15 +799,16 @@ function Big:Lend(player: any, friend: any, n: number): (boolean, string?)
 	return true
 end
 
-function Big:Shine(player: any, n: number?, why: string, seconds: number?)
-	local count, mine = n or 0, nil
+-- A place in the sky: n > 0 shines into her hand, n < 0 burns somewhere without her. 0 = over.
+local function sky(player: any, count: number, why: string, seconds: number?)
+	local mine
 	for index, loan in loans do
 		if loan.sky and loan.user == player.UserId and loan.key == why then
 			mine = index
 			break
 		end
 	end
-	if count <= 0 then
+	if count == 0 then
 		if mine then
 			table.remove(loans, mine)
 		end
@@ -818,6 +822,28 @@ function Big:Shine(player: any, n: number?, why: string, seconds: number?)
 		end
 	end
 	fit(player)
+end
+
+function Big:Shine(player: any, n: number?, why: string, seconds: number?)
+	sky(player, math.max(n or 0, 0), why, seconds)
+end
+
+function Big:Leave(player: any, n: number, key: string)
+	sky(player, -math.max(n, 0), "left_" .. key)
+end
+
+function Big:Givers(player: any): { number }?
+	if plays[player.UserId] then
+		return nil
+	end
+	local list = {}
+	for _, loan in loans do
+		local giver = loan.n > 0 and not loan.sky and loan.key and string.match(loan.key, "^u(%-?%d+)$")
+		if giver and counts(loan, player.UserId) then
+			table.insert(list, tonumber(giver) :: number)
+		end
+	end
+	return list
 end
 
 function Big:Play(player: any, lights: number?, why: string?)
