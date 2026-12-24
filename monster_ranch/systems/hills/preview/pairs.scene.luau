@@ -1,5 +1,5 @@
 -- Is it the same animal? Each Hill lying, with its eyes open and on its feet, from the same place. All nine in one run, because the wait for a run is
--- longer than the run. python tools/shot.py hills/pairs --strip 6 --size 480x360. Then look at the strip as small as a thumb: nobody may ask.
+-- longer than the run. python tools/shot.py hills/pairs --strip 5 --size 480x360. Then look at the strip as small as a thumb: nobody may ask.
 local MEADOW = {
 	toon = Color3.fromRGB(99, 201, 69),
 	plush = Color3.fromRGB(143, 206, 140),
@@ -38,7 +38,6 @@ return function(s)
 		for _, shot in
 			{
 				{ 1, "asleep" },
-				{ 3, "one eye" },
 				{ 4.25, "awake" },
 				{ 4.85, "it rises" },
 				{ 9.4, "on its feet" },
@@ -46,8 +45,8 @@ return function(s)
 			}
 		do
 			while ctx:Now() - begin < shot[1] do
-				actor:Step(1 / 20, ctx:Now(), see, {})
-				s:Step(1 / 20)
+				actor:Step(1 / 8, ctx:Now(), see, {})
+				s:Step(1 / 8)
 			end
 			local from = if shot[2] == "the side"
 				then Vector3.new(-262, 60, 90)
