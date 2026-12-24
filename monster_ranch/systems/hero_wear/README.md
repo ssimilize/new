@@ -55,6 +55,8 @@ where there is armour or fur, which nobody has tried this way yet.
 | `Strap` | flat leather straps that lie on a form: harness, braces |
 | `Ruffle` | big ruffled rows of a gown, closed below |
 | `Marble` | cloth of stone: shade, creases, cracks mended with gold |
+| `Paw` | the paw print of the corps, the outline of fleece and its curls |
+| `Pilot` | the parts of the padded suit: seams, plates, strips of light |
 | `Court` | the numbers of the warm-up jacket, how it hangs, its cuff, a star with round points |
 | `Stone` | a ring of stone with chips, cracks and a tally |
 | `Dojo` | the rows of a training suit and the one bind of jacket and trousers |
@@ -92,6 +94,12 @@ where there is armour or fur, which nobody has tried this way yet.
   at a joint; it opens with every step.
 - **A band round the hips** takes the pull of the legs softly, over 0.26 in height, or it stretches like rubber when she runs.
 - **A crease painted round the body** needs whole multiples of the angle, or it breaks at the back. From afar small shapes made by hand need `thin = false`.
+- **A wide trouser leg** with `bind = "half"` ties itself to the hand beside it, a long spike when she waves: `w.Bind.body({ torso, leg, arm = far away }, side)`.
+- **`Sweep` along z** needs its own `out`, or the ink gets corners that are no number and the picture tool dies in `readu8`.
+- **A cape over one arm:** `Build/Drape` for the arm, a chain of its own behind; let it swing to the side, not back into the wings.
+- **A `Loft` that ends in a point** pokes a dark triangle of ink through its middle: end it in a small flat cap.
+- **A strip built by hand that is dark from its own side** is wound the wrong way: `Flip()`. What stands behind the heel goes with the ankle bone alone.
+- **Balls in joints** take the colour of the rods, or they show as shards. `line` as a function also gets z: thin the ink where cloth folds (the seat).
 - **Level edges** (sleeve, bracer, band) get almost no ink from the hull: give the loft a lip of 0.025 in ink there. In the far version
   `line` must be a number, a function gives none.
 - **A thin painted line beside a shade** comes out dotted when their edges nearly meet: let the shade cover it by 0.01 or more.
@@ -246,6 +254,15 @@ where there is armour or fur, which nobody has tried this way yet.
 | courtsqueaks | shoes | setpoint | 2 | 2504 | with ink |
 | tapedfingers | gloves | setpoint | 1 | 1344 | with ink |
 | hipjacket | neck | setpoint | 2 | 2318 | with ink; the warm-up jacket round her hips, its sleeves are the wings |
+| scoutjacket | top | pawcorps | 3 | 5330 | with ink; anime set 7, sewn from words: a fleece jacket over a mustard jumper (`Build/Paw`) |
+| bathday | bottom | pawcorps | 2 | 3922 | with ink; wide breeches, a sponge and a tin bucket at the belt |
+| tallboots | shoes | pawcorps | 2 | 2752 | with ink; rubber boots, a paw under each sole |
+| halfcape | neck | pawcorps | 3 | 1000 | with ink; half a cape over her left shoulder. In the somersault and the landing her thigh comes through it for a moment |
+| paddedsuit | top | pilotzero | 4 | 4142 | with ink; anime set 8, sewn from words: cream plates in front, lilac and slate behind (`Build/Pilot`) |
+| lightstrips | bottom | pilotzero | 3 | 3460 | with ink; a strip of light down each leg |
+| cockpitboots | shoes | pilotzero | 3 | 3134 | with ink; an arrow under each sole |
+| switchgloves | gloves | pilotzero | 2 | 1256 | with ink |
+| collarring | neck | pilotzero | 2 | 1228 | with ink |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |

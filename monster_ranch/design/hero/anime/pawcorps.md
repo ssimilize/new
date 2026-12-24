@@ -33,7 +33,7 @@ large cream paw print (0.62 wide) that is whole when one looks from her left and
   (±0.15, 2.35, 0.6) to (±2.2, 3.9, 0.95) and from (±0.15, 2.05, 0.6) to (±2.35, 3.05, 0.95), and five round rungs between them.
 - Cream canvas is stretched between the rungs, a little loose: each field sags by 0.08 away from the wind, sewn round the rungs with visible big stitches, the outer field torn at one corner, one field with a patch (a teal square) and
   one with a small brick red paw.
-- From the lower rail hang a wet cloth on a peg and one bubble pipe; three soap bubbles (radius 0.08 to 0.16, light ring and glint, clear) drift up beside her and come again.
+- From the lower rail hang a wet cloth on a peg and one bubble wand (a ring with two ears; never a pipe); three soap bubbles (radius 0.08 to 0.16, light ring and glint, clear) drift up beside her and come again.
 - Standing: folded to a narrow V behind her (halves 35 degrees from upright). Flight: it clacks open like a real folding ladder: rail first, then the canvas snaps tight; it beats from the hinge, the outer rungs late; in the glide the canvas swells. In
   a dive it folds flat along her back. On landing it rattles.
 

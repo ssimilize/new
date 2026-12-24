@@ -95,6 +95,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | pixelhearts | Likes | wings | streamcat | 3 | Three hearts of large pixels on each side, big, middle, small |
 | plushbats | Plush Bats | wings | stitches | 3 | Two small bat wings of violet cloth, stuffed, mended with a piece of rose |
 | quarterpast | Quarter Past | wings | free | 4 | Wings from a tower clock |
+| robothands | Hands Off | wings | pilotzero | 4 | The robot has gone on holiday and left only its hands |
 | rosewindow | Rose Window | wings | free | 4 | A butterfly of coloured glass in lead |
 | seraph | Six Wings | wings | sixwings | 5 | Two up, two to the sides, two small ones down, white feathers with ends of sky |
 | skimmer | Skimmer | wings | free | 3 | A dragonfly's four long wings of thin glass with a net of veins and a dark spot at each tip |
