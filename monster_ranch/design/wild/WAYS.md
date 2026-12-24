@@ -9,7 +9,7 @@ Each way is one table row (sign, where, when, families, sizes, seconds) plus one
 2. **A slip is a joke.** It giggles, sneezes, looks puzzled; after at most 20 s it can be tried again, without limit. Nobody is hurt, nothing is lost, walking away is always allowed, the sign stays.
 3. **Everybody gets their own.** Two or more players share the play, never the monster: each who helped takes one home. Nobody can take somebody else's.
 4. **Who comes.** The server reads the book of each player: first a family of the row that is missing. For a family she knows already it brings its **egg**, in the weather of this very moment: where it hatches, and so what it is made of, is up to her. A finished page out of another land comes at most once a real day from all ways together. So a way stays worth walking after all 36 families are known, and the pace of 3 to 4 pages a day (`NUMBERS.md` 5 and 13) holds.
-5. **What it is made of:** the stuff of the land where it is met. Two families of other lands are guests in each land, new ones every Saturday (`content/Calendar.luau`); a way may bring any of its families anywhere: in a version with only Toon Meadows all 36 can come, in ink.
+5. **What it is made of:** the stuff of the land where it is met. Two families of other lands are guests in each land, each for three days (`content/Calendar.luau`); a way may bring any of its families anywhere: in a version with only Toon Meadows all 36 can come, in ink.
 6. **What it can hold:** at once the size at which you met it.
 7. **Where they are:** four ways are awake in each land, drawn from the seed of the game day (24 min), at least one that the players there have not done. A way opens for a player with the number in the row (lights or friends) and may be played earlier beside a friend who has it.
 8. **Honest.** The server chooses place, family and seed, owns all sizes and lights, and checks distance (under 12 studs), size and time by its own clock. The client only draws. A way that has given a friend rests for this player for two hours of play; one friend for each finished run.
@@ -57,7 +57,7 @@ All eight end in the same last picture: it sits in your hands, looks up, its pag
 
 **10 The braggart.** Pebblet, Yetikit, Wyrmlet. S. Opens with friend 16.
 - **Sign:** a kitten with a sash and a puffed-out chest stands on a molehill and stamps.
-- **Do:** a ring in which you must lose: on each beat choose the body that *it* beats, until yours has three stars and falls over nicely. It is so proud that it wants to show you the world.
+- **Do:** a ring in which you must let it win three times: on each beat choose the body that *it* beats, until yours falls over nicely. It is so proud that it wants to show you the world.
 - **Slip, certain:** if you win a beat it sulks for 2 s; the same losing body twice in a row and it frowns. Three lost beats in one ring are enough. **Pity:** whoever has really lost to one family three times in a day gets one heart of it, once a week: it trots along and holds out a treat. Never a friend (`NUMBERS.md` 17.7).
 - **Together, honest:** a friend may fall over as well. The ring's own result decides.
 
@@ -251,7 +251,7 @@ Friends grow as in NUMBERS 4: four in the first hour, then about three an hour. 
 | 5 | 10 braggart, 21 twin egg | 12 | 9 shadow | 19 | 17 on your back |
 | 6 | 8 missing note | 13 | 11 carried off | 20 | 20 exchange student |
 
-After hour 60: 30 star child. The order of the friend numbers in the rows is a starting value; what must hold is the table: at least one new way every hour up to hour 20.
+30, the cloud with two ears, opens with the first own hill (the star child is parked). The order of the friend numbers in the rows is a starting value; what must hold is the table: at least one new way every hour up to hour 20.
 Every family has at least one special way besides 1, 2, 3, 4, 20, 21 and 24. The nine families of the fourth rarity: Cometkit 18, 26; Gulperling 27; Scarabit 25; Tinselkit 8, 29; Lanternling 14; Aurowl 16, 29; Eclipsette 9, 28; Floelet 11, 22; Dawnling 16, 30.
 
 ## 6. Build these ten first
