@@ -1,0 +1,38 @@
+-- Way 28 on a phone, with the shutter of the photo screen.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Phone = require("./Phone")
+
+	describe("The stranger in your photo, on a phone", function()
+		it("two pictures with the shutter, the print in the grass between them", function()
+			local r = Phone.boot(t)
+			local x0, z0 = r:Meadow()
+			r:Go(x0, z0)
+			r.c:Advance(1, 1 / 30)
+			expect(r:Begin("photo")).toBe(true)
+			r.c:Advance(1, 1 / 30)
+			local function shoot()
+				r.c.world:Run(function()
+					r.c.kernel.Router:Open("Hud.Photo")
+				end)
+				r.c:Advance(1, 1 / 30)
+				r.c:Click(r.c.playerGui:FindFirstChild("Shutter", true))
+				r.c:Advance(3, 1 / 30)
+				r.c.world:Run(function()
+					r.c.kernel.Router:Close("Hud.Photo")
+				end)
+				r.c:Advance(1, 1 / 30)
+			end
+			shoot()
+			expect(r.c:Store("profile.Odd.photo").line).toBe("boolet")
+			expect(r:There("odd/photo") + r:There("odd/photo_moon")).toBe(1)
+			shoot()
+			expect(r:Until(function()
+				return r:Friends().photo ~= nil
+			end, 6)).toBe(true)
+			expect(r:Friends().photo).toBe("boolet")
+			expect(r:There("odd/photo") + r:There("odd/photo_moon")).toBe(0)
+			expect(r:Wrong()).toEqual({})
+		end)
+	end)
+end

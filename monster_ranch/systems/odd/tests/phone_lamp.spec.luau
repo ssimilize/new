@@ -1,0 +1,35 @@
+-- Way 14 on a phone, on a ranch with four lamps.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Phone = require("./Phone")
+
+	describe("One lamp too many, on a phone", function()
+		it("four lamps and one that holds on when I grow to a house in the yard", function()
+			local r = Phone.boot(t, { more = { "home" } })
+			local x, z = r:Ranch()
+			r:Go(x, z)
+			r:Tap(1)
+			r.c:Advance(3, 1 / 30)
+			expect(r:Begin("extraLamp")).toBe(true)
+			local lamp = r.Odd:Now(r.p, "extraLamp")
+			expect(lamp.recipe).toBe("film_lamp")
+			r.c:Advance(1, 1 / 30)
+			expect(r:There("odd/hands")).toBe(0)
+			r:Tap(2)
+			expect(r:Until(function()
+				return r:There("odd/hands") == 1
+			end, 3)).toBe(true)
+			local lx, lz = r.h:System("Home"):Spot(r.p, lamp.x, lamp.z)
+			r:Go(lx + 6, lz)
+			r.c:Advance(0.6, 1 / 30)
+			r:Offer()
+			expect(r:Until(function()
+				return r:Friends().extraLamp ~= nil
+			end, 6)).toBe(true)
+			expect(r:Friends().extraLamp).toBe("lanternling")
+			r.c:Advance(1, 1 / 30)
+			expect(r:There("odd/hands")).toBe(0)
+			expect(r:Wrong()).toEqual({})
+		end)
+	end)
+end

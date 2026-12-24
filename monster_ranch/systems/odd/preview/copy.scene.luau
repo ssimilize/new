@@ -1,0 +1,41 @@
+-- Way 16: somebody in my clothes with a tail, a beat late; tangled, over, and who it was.
+--   python tools/shot.py odd/copy --strip 2 --size 568x320
+local Film = require("../tests/Film")
+
+return function(s)
+	local r = Film.new(s, { hour = 11 })
+	local home = {}
+	home.x, home.z = r:Meadow()
+	r:Go(home.x, home.z)
+	r:Ground(home.x, home.z)
+	s:Step(1)
+	r:Begin("extraPlayer")
+	local run = r.Odd:Now(r.p, "extraPlayer")
+	r:Go(run.x + 4, run.z + 24, 0)
+	r:Baked({ "odd/tail" })
+	s:Step(2)
+	s:Shot("somebody in my clothes")
+	local ground = r.Land:Height(run.x, run.z)
+	r:Look(Vector3.new(run.x + 13, ground + 9, run.z - 9), Vector3.new(run.x, ground + 6, run.z), 45)
+	s:Step(1)
+	s:Shot("with a tail")
+	r:Eyes()
+	r:Tap(2)
+	s:Step(1.2)
+	s:Shot("I pop")
+	s:Step(1.4)
+	s:Shot("a beat later it pops")
+	s:Step(1)
+	for _, size in { 0, 1, 2 } do
+		r:Tap(size)
+		s:Step(0.45)
+	end
+	s:Step(0.35)
+	s:Shot("tangled")
+	s:Step(0.6)
+	s:Shot("over")
+	s:Step(0.9)
+	s:Shot("who it was")
+	s:Step(1.2)
+	s:Shot("and laughs")
+end

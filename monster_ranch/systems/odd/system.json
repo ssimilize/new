@@ -1,0 +1,34 @@
+{
+	"id": "odd",
+	"name": "Odd",
+	"purpose": "Five ways to a friend in which one of many is not what it seems: a shadow without an owner, a lamp too many, a player too many, somebody on your back, a stranger in the photo.",
+	"lane": "lead",
+	"milestone": "M2",
+	"moscow": "must",
+	"depends_on": [
+		"big",
+		"land",
+		"mount",
+		"friends",
+		"wild"
+	],
+	"api": [
+		"server Odd:Begin(player, way) -> boolean",
+		"server Odd:Now(player, way) -> run | nil",
+		"shared Rules: what is right and what is a slip, pure"
+	],
+	"events": [
+		"Events Told, Found",
+		"Topics Found",
+		"Actions Point, Snap, Tap"
+	],
+	"extension_points": [
+		"a way is a row in shared/Config WAYS and a module on each side"
+	],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 0.5,
+		"instances": 160,
+		"note": "client: at most two bodies and one hero more than the world has"
+	}
+}
