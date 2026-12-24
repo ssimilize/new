@@ -113,7 +113,7 @@ parts are plain colours and text and still work.
 | lights come, a size is within reach | nobody | they run up the thread, the size flares once |
 | lights go | nobody | their beads go out, the size ducks |
 | `Hud:Lit(2)` | `ring`, in the first fight | the great moment: the lights run, the house glows like a sewn sun, the others step back; it glows until it is taken, 20 seconds at most |
-| `Hud:Finger("drag")` | `story`, second 0 | a finger of light pulls over the steering half and sews golden stitches |
+| `Hud:Finger("drag")` | `story`, second 0 | a finger of light pulls over the steering half and sews golden stitches; who plays with keys sees W A S D pressed there, with a pad a leaning stick |
 | `Hud:Finger("tap", 2)` | `ring`, after 12 seconds | it taps that silhouette. `fn() -> Vector2?` instead of the number: anything else |
 | `Hud:Heart(0)` | `ring`, a wild fight begins | this silhouette wears a small beating heart: so it would love to be beaten. 0 to 3; `nil` when the fight is over |
 | `Hud:Heart(1, { Left, Got, Over })` | the same | over the head of the wild one hang as many dark hearts as it has Bigs to lose. `Hud:Love` sews one in; a pop in another body closes one. They fill and never empty: nobody takes them for lives |
@@ -122,3 +122,12 @@ parts are plain colours and text and still work.
 The finger is gone in the frame something moves and comes back after 3 seconds of nothing; `back()` ends it. One at a time.
 The lights count for the ladder, not `State`: whoever lends it and lets lights go has to lower `Free` too.
 Pictures: `python labs/hud/dry.py minute --size 568x320`. The heart, and a friend that was set down: `love` instead of `minute`.
+
+## Without a finger
+What waits for an answer (places `ring`, `tray`, `feel`) needs nothing from its lane: with a pad its first button is chosen after 0.4 s, B and Backspace
+press the button named under `back` in `Places.luau`, or your own: `Hud:Put("tray", build, { Back = fn })`. In a fight nothing is chosen: the cross is for the sizes.
+`Hud:Door(leave)` hangs the ribbon upper right for something that holds her; for activities (`session.Tasks.now`) it is there by itself and asks `Tasks.Leave`. There B chooses the ribbon
+and a second B pulls it. While `Mount:Busy()` gives a reason the hud does not know, ladder, team and map step aside.
+Letters on buttons come from `Keys.luau` (`keys` in `Places.luau`): on a French keyboard it is the French letter.
+The way out of a fight hangs upper LEFT: at 568x320 it lay over the power button. Roblox's list of players is off, its chat is closed and away while the place `skip` is used.
+`Hud:Weather{ Made, Thanks }`: the last page of the book. `tests/walk.spec.luau` walks through every page and tray with a pad only and with keys only.
