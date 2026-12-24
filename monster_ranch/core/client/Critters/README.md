@@ -92,8 +92,22 @@ pet:Coat("frost")   pet:Rank(6)
 ```
 
 Hats: `party cap flower crown sailor propeller nightcap goggles`. Backs: `wings satchel balloon shell`. New ones are rows of shapes in `Wear.luau`.
-Coats repaint her texture in the game (`Skins.luau`). If the place may not read the texture she keeps her colours, and the
-light, sparks and pieces of the coat are still there; `Critters.World.skins.failed` says why.
+A coat is a second picture for the body she has, no body of its own: `Kept` holds each picture once more in a small form (brightness for
+every point, colour for every four; 96 KB for a light body), `Skins` lays the colours of the coat over it, 1 ms a frame, and all who have the
+same shape share the result (0.33 MB). Face and glowing cloud stay as they are. What nobody wears goes after half a minute.
+If a picture cannot be painted she keeps her colours, with the light and sparks of the coat; `Critters.World.skins.failed` says why.
+
+### A weather that changes everybody
+
+```lua
+Critters.Ahead("golden", 20)   -- about ten seconds before: painted for every body in sight and for who comes into sight meanwhile
+pet:Coat("golden", true)       -- she wears it in the same frame, with a shake and a glitter (without a sound: the weather is heard)
+pet:Coat(nil, true)            -- her own colours, at once
+```
+
+Lamp, beams, pieces and companion of a coat are for the 3, 8 or 14 nearest (by quality), one thin glitter for the next, only the colours for
+the rest (`GLOW` in `init.luau`). What it costs depends on how many shapes there are (line, form, stuff), not on how many monsters: twelve
+shapes in a new look are 4 MB and about a third of a second of work, spread out.
 
 ## What she is made of
 
@@ -109,7 +123,7 @@ cat:Poke(hero.Position, 1)              -- a finger: jelly trembles, foil sails 
 stuff (shape, picture, small pieces, material), `Manner` one row for how it moves. A stuffed body is a template of its own in `Meshes`, shared
 by all who wear it and worn instead of the plain one, so nobody is in memory twice. One is made at a time, the largest on the screen first; what
 nobody waits for any more is not made. A line that the workshop built of that very stuff (Staticat is ink, Jellow jelly ..) keeps its hand-made
-body and only moves that way. Order: her picture, the colours of the coat, the stuff, the coat's light and sparks, Big's gold.
+body and only moves that way. Order: her picture, the stuff, the colours of the coat, the coat's light and sparks, Big's gold.
 
 ## Holding things
 
