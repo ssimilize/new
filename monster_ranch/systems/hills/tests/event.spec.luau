@@ -115,6 +115,41 @@ return function(t)
 			end
 		end)
 
+		it("counts who holds an itch or pulls, and nobody else", function()
+			local most, back, was, mood = 0, 0, 0, ""
+			local function some(count, last)
+				return function(b, see, row, now, dt)
+					if b.user <= count and now < last then
+						Bots.play(b, see, row, now, dt)
+					else -- sixteen look on from right beside it; the others go home
+						b.x, b.z, b.moved, b.tap, b.pull = row.x + 60, row.z + 90, 0, 0, 0
+					end
+				end
+			end
+			Bots.run(20, 3, 7, {
+				play = some(4, 1e9),
+				watch = function(event)
+					local see = event.see
+					most = math.max(most, see.people)
+					-- What is done stays done, whoever comes or goes.
+					if see.mood == mood then
+						back = math.max(back, was - math.max(see.pulled, see.caught))
+					end
+					was, mood = math.max(see.pulled, see.caught), see.mood
+				end,
+			})
+			expect(most).toBe(4)
+			expect(back).toBe(0)
+			local after
+			Bots.run(12, 3, 7, {
+				play = some(12, 60),
+				watch = function(event, _, now)
+					after = after or now > 60 + Config.ACTIVE + 1 and event.see.people or nil
+				end,
+			})
+			expect(after).toBe(1)
+		end)
+
 		it("lies down again when nobody comes", function()
 			local run = Bots.run(0, 3, 1)
 			expect(facts(run, "pop")).toBe(0)

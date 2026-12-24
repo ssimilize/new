@@ -9,7 +9,10 @@
 		    facts, in order: { what = "mood" | "scratched" | "bump" | "ridden" | "found" | "pop" | "given" | "over", ... }
 		Event.at(event.leg, now) -> x, z                     where it is; the client asks the same
 		Event.shakes(row, see, now) -> 0..1          how hard it shakes itself just now (Plush Hills)
-		Event.count(people) -> spots itching at once          Event.share(event, user) -> 0..1
+		Event.count(people) -> spots itching at once
+	    see.people = who held an itch or pulled in the last Config.ACTIVE seconds, one at least (NUMBERS.md 21.16): who only stands
+	    there, or has gone, makes nothing harder. Whatever is done already stays done when that number changes.
+	             Event.share(event, user) -> 0..1
 
 	event.see is all a client is told (state global.Hills.awake):
 	  key, line, land, x, z, size 0..3, phase 1..4 (= 4 - size), lights (of its 8), called, people
@@ -162,7 +165,14 @@ local function itch(event: Any, facts: { Any }, now: number, dt: number, near: {
 	end
 	local left, busy = 0, {}
 	-- Alone, but with a second friend: a pair itches at once for her, too. She sets one of them down at the other foot.
-	local two = see.people < 2 and near[1] ~= nil and (near[1].team or 1) > 1
+	local two = false
+	if see.people < 2 then
+		for _, p in near do
+			two = two
+				or (p.team or 1) > 1
+					and (event.active == 0 or now - (event.last[p.user] or -99) < Config.ACTIVE)
+		end
+	end
 	for i, spot in row.spots do
 		local now_ = see.spots[i]
 		local pair = spot.pair and see.spots[spot.pair]
@@ -260,12 +270,11 @@ local function laugh(event: Any, facts: { Any }, now: number, near: { Any })
 	local reach = if see.size == 3 then Config.PULL_FROM else 110
 	for _, p in near do
 		if p.pull > 0 and dist(p.x, p.z, x, z) <= reach then
-			event.sum += p.pull
+			event.sum += p.pull / (Config.PULL * max(1, Config.PULL_SHARE * see.people))
 			help(event, now, p.user, p.pull * 1.5)
 		end
 	end
-	local need = Config.PULL * max(1, Config.PULL_SHARE * see.people)
-	see.pulled = min(100, floor(event.sum / need * 100))
+	see.pulled = min(100, floor(event.sum * 100 + 1e-6))
 	if see.pulled >= 100 and now >= see.at + Config.LAUGH_LEAST or now >= see.till then
 		pop(event, facts, now)
 	end
@@ -286,12 +295,11 @@ local function storm(event: Any, facts: { Any }, now: number, near: { Any })
 		for _, p in near do
 			if p.user == who and p.size >= 2 and dist(p.x, p.z, x, z) <= S.bump then
 				event.met[p.user] = now
-				event.sum += 1
+				event.sum += 1 / S.needs[Event.crowd(see.people)]
 				help(event, now, p.user, 12)
-				local need = S.needs[Event.crowd(see.people)]
-				see.caught = min(100, floor(event.sum / need * 100))
+				see.caught = min(100, floor(event.sum * 100 + 1e-6))
 				table.insert(facts, { what = "bump", user = p.user })
-				if event.sum >= need then
+				if see.caught >= 100 then
 					return mood(event, facts, now, "laugh", Config.LAUGH)
 				end
 				return stand(event, now, x, z, S.sit)
@@ -302,7 +310,7 @@ local function storm(event: Any, facts: { Any }, now: number, near: { Any })
 	for _, p in near do
 		local d = dist(p.x, p.z, x, z)
 		-- It does not hide behind the same one twice as long as there are others.
-		if p.size >= 2 and d < best and not (event.met[p.user] and see.people > 1) then
+		if p.size >= 2 and d < best and not (event.met[p.user] and #near > 1) then
 			best, to = d, p
 		end
 	end
@@ -457,15 +465,17 @@ function Event.step(event: Any, now: number, dt: number, people: { Any }): { Any
 		return facts
 	end
 	local x, z = Event.at(see.leg, now)
-	local near, count = {}, 0
+	local near, active = {}, 0
 	for _, p in people do
-		-- Who comes from afar counts only once he is there; who has just helped still does when he takes a run-up.
-		if dist(p.x, p.z, x, z) <= Config.NEAR or now - (event.last[p.user] or -99) < 20 then
+		-- Who has just helped is still there when he takes a run-up.
+		local busy = now - (event.last[p.user] or -99) < Config.ACTIVE
+		if busy or dist(p.x, p.z, x, z) <= Config.NEAR then
 			table.insert(near, p)
-			count += 1
+			active += if busy then 1 else 0
 		end
 	end
-	see.people = max(1, count)
+	event.active = active
+	see.people = max(1, active)
 	event.times = if see.called then Config.CALLED.times else 1
 	if see.mood == "wake" then
 		if now >= see.till then

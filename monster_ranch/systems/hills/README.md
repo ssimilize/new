@@ -46,6 +46,7 @@ round one embarrassed kitten, give its Big back, and it lies down again.
   story notice nothing. It opens when the kitten is asleep again, takes kittens and horses only, and shuts five seconds before the next gong.
 - **Two soles that itch together** (`pair`): with two players or more, scratching only one of them counts a third.
 - **Posy itches behind her back**, not at the ears as her page says: a house cannot stand on her head.
+- `people` = who held an itch or pulled in the last 20 s (NUMBERS.md 21.16); done work stays done when that number changes.
 - Extra fields in `awake` beside the contract: `mood at till spots pulled caught leg hands people called`; beside it `coming`; events `Fact`,
   `Thanks`; action `Shy`; global `hollow`; session `hollow shy`; profile `helped friends owed egg`.
 
