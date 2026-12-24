@@ -29,6 +29,7 @@ local args = process.args
 local what = args[1] or "poses"
 local rad = math.rad
 local A = CFrame.Angles
+local WIDE, TALL = 250, 270
 
 local made = {}
 local function hand(look: string, side: number): any
@@ -103,6 +104,10 @@ if what == "poses" or what == "film" then
 		table.sort(list, function(a, b)
 			return a[1] < b[1]
 		end)
+		-- Only one of them, large: ONE=grab
+		if process.env.ONE then
+			list, WIDE, TALL = { { process.env.ONE, 0 } }, 640, 690
+		end
 	end
 	local rows = { {}, {} }
 	for _, one in list do
@@ -116,7 +121,7 @@ if what == "poses" or what == "film" then
 			state:Step(0, true)
 		end
 		for r, from in { V3.new(-0.9, 4.2, 2.6), V3.new(1.2, -4.2, 2.2) } do
-			local canvas = Canvas.new(250, 270)
+			local canvas = Canvas.new(WIDE, TALL)
 			camera(canvas, from, V3.new(0.1, 0, -0.1), 40)
 			draw(canvas, look, state, CFrame.new(), 1)
 			table.insert(rows[r], canvas:Done())
@@ -137,13 +142,13 @@ if what == "poses" or what == "film" then
 	for from = 1, #list, 6 do
 		for _, r in rows do
 			local line = {}
-			for i = from, from + 5 do
-				table.insert(line, r[i] or buffer.create(250 * 270 * 4))
+			for i = from, from + (if process.env.ONE then 0 else 5) do
+				table.insert(line, r[i] or buffer.create(WIDE * TALL * 4))
 			end
 			table.insert(laid, line)
 		end
 	end
-	sheet(laid, 250, 270, args[if what == "film" then 3 else 2] or "hands")
+	sheet(laid, WIDE, TALL, args[if what == "film" then 3 else 2] or "hands")
 elseif what == "hold" then
 	local look, line = args[3] or "skin", args[4] or "staticat"
 	local rig, parts = Bodies.rig(line, 1), Bodies.parts(line, 1)

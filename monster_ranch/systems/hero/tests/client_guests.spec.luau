@@ -50,6 +50,9 @@ return function(t)
 			for _, name in { "Step", "Carry", "Carried", "Shows", "Riding" } do
 				walker[name] = function() end
 			end
+			function walker:Glide()
+				return "wings", false
+			end
 			function walker:Lend(on)
 				self.lent = on
 			end

@@ -315,6 +315,24 @@ local function lined(shape: any): any
 	return thin
 end
 
+-- The ink is thin where two parts of the hand face each other, and stays under the skin where a finger or the thumb folds: there
+-- it would come out as a black sliver as soon as the hand closes.
+local function outline(field: any): any
+	local list = {}
+	return function(x: number, y: number, z: number, nx: number, ny: number, nz: number): number
+		local wide = INK * (0.3 + 0.7 * soft(0.35, 0.95, open(field, x, y, z, nx, ny, nz)))
+		if z > WRIST.Z - 0.2 then
+			return wide
+		end
+		bind(x, y, z, list)
+		local palm = list[2]
+		local crook = 4 * palm * (1 - palm) + 4 * list[4] * list[6] + 4 * list[6] * list[8]
+		-- Towards the palm a finger folds, towards the index finger the thumb does.
+		local inner = soft(-0.1, 0.55, if list[3] == FIRST + 13 then max(-nx * 0.8 - nz * 0.5, ny) else ny)
+		return wide * (1 - 1.7 * min(crook, 1) * inner)
+	end
+end
+
 local function skinned(o: Any, long: boolean, bones: any): any
 	local field = form(long)
 	local bare, colour = o.hand == (o.skin or o.hand), o.hand
@@ -387,74 +405,82 @@ local function skinned(o: Any, long: boolean, bones: any): any
 		end
 		return out
 	end)
-	return shape, ink
+	return shape, ink, outline(field)
 end
 
--- A sleeve with a hem, a little too wide, so that it falls in two soft folds.
-local function sleeve(o: Any, bones: any): any
+-- A sleeve with a rolled hem, a little too wide, so that it falls in two soft folds. Rings laid over each other: its net runs
+-- round and along, so the hem is one clean band and the light on the folds has no corners.
+local AROUND = 40
+local function sleeve(o: Any): any
 	local at, wide = 1.02, 0.5
-	local function radius(z: number, turn: number): number
-		local s = z - at
-		local hem = 0.062 * (1 - soft(0.2, 0.29, s))
-		local fold = 0.026 * sin((s - 0.55) * 7.5 + 0.7 * turn) * soft(0.28, 0.6, s)
-		return wide + hem + fold + 0.075 * max(0, s) - 0.018 * exp(-((s - 0.33) / 0.09) ^ 2)
-	end
-	local function tube(x: number, y: number, z: number): number
-		local b = (y - WRIST.Y) * 1.07
-		local far = sqrt(x * x + b * b)
-		return (far - radius(z, if far > 1e-3 then x / far else 0)) * 0.94
-	end
-	local field = Field.cut(
-		0.05,
-		Field.both(0.09, tube, function(_, _, z)
-			return at - z
-		end),
-		function(x, y, z)
-			local b = (y - WRIST.Y) * 1.07
-			return max(sqrt(x * x + b * b) - wide + 0.095, z - at - 0.2)
-		end
-	)
 	local colour, trim = o.sleeve, o.trim or Cut.lit(o.sleeve, 0.35)
 	if trim == colour then
 		trim = Cut.lit(colour, 0.35)
 	end
-	local shape = Skin.over(field, { -0.95, -1.2, at - 0.1, 0.95, 0.7, LONG }, 0.105, {
-		even = 2,
-		rim = 1.2,
-		colour = colour,
-		keep = function(_, _, z): boolean
-			return z < LONG - 0.12
-		end,
-	})
-	local ink = lined(shape)
-	shape = Thin.shape(shape, FINE * 1.5, { bind = bones, soft = 0.3 })
-	local function out(x: number, y: number, nx: number, ny: number): number
-		return x * nx + (y - WRIST.Y) * 1.07 * ny
-	end
 	local inside, seam = Cut.shade(colour, 1.5), Cut.shade(trim, 1.1)
-	Cut.split(shape, function(_, _, z)
-		return at + 0.245 - z
-	end, trim)
-	Cut.line(shape, function(x, y, z, nx, ny)
-		return if out(x, y, nx, ny) > 0 then z - at - 0.245 else 1
-	end, 0.024, seam)
-	Cut.split(shape, function(x, y, z, nx, ny, nz)
-		return if z < at + 0.24 then -0.12 * nz - out(x, y, nx, ny) - 0.05 else -1
-	end, inside)
-	paint(shape, field, {
+	-- { how far up the arm, how wide, what comes after it }: from inside over the lip, along the hem, over the seam, up the arm
+	local rows = {
+		{ 0.24, wide - 0.105, inside },
+		{ 0.07, wide - 0.1, inside },
+		{ 0.022, wide - 0.082, trim },
+		{ 0, wide - 0.04, trim },
+		{ 0.004, wide + 0.012, trim },
+		{ 0.034, wide + 0.05, trim },
+		{ 0.085, wide + 0.068, trim },
+		{ 0.15, wide + 0.066, trim },
+		{ 0.205, wide + 0.046, trim },
+		{ 0.236, wide + 0.016, seam },
+		{ 0.262, wide + 0.002, colour },
+		{ 0.31, wide + 0.022, colour },
+	}
+	local far = LONG - 0.12 - at
+	for i = 1, 14 do
+		local along = 0.31 + (far - 0.31) * i / 14
+		table.insert(rows, { along, wide + 0.022 + 0.075 * (along - 0.31), colour })
+	end
+	local function fold(along: number, turn: number): number
+		return sin((along - 0.55) * 7.5 + 0.7 * turn)
+	end
+	local shape = Shape.new()
+	local owner = shape:Part("lathe")
+	for _, ring in rows do
+		local along, r = ring[1], ring[2]
+		for i = 0, AROUND - 1 do
+			local a = i / AROUND * 2 * math.pi
+			local out = r + 0.03 * fold(along, cos(a)) * soft(0.3, 0.6, along)
+			shape:Vertex(cos(a) * out, WRIST.Y + sin(a) * out / 1.07, at + along)
+		end
+	end
+	for r = 1, #rows - 1 do
+		local a, b = (r - 1) * AROUND, r * AROUND
+		for i = 1, AROUND do
+			local j = i % AROUND + 1
+			shape:Quad(a + i, a + j, b + j, b + i, rows[r][3], -1, owner)
+		end
+	end
+	shape:Touch()
+	shape.u, shape.v, shape.w = shape:Smooth()
+	shape._settled = shape.f
+	local ink = shape:Clone()
+	ink._settled = ink.f
+	paint(shape, function(x, y, z)
+		-- What makes it dark is the arm in it.
+		local b = (y - WRIST.Y) * 1.07
+		return if z < at + 0.3 then sqrt(x * x + b * b) - 0.37 else 1
+	end, {
 		[colour] = row(0, Cut.shade(colour, 0.85), Cut.lit(colour, 0.3)),
 		[trim] = row(1, Cut.shade(trim, 0.85), Cut.lit(trim, 0.3)),
 		[seam] = row(2, seam, seam),
 		[inside] = row(3, inside, inside),
 	}, function(x, y, z, _, _, _, value)
 		-- Under the hem and in the folds it is darker.
-		local s = z - at
+		local along = z - at
 		local b = (y - WRIST.Y) * 1.07
 		local turn = x / max(sqrt(x * x + b * b), 1e-3)
 		return value
 			+ 0.12
-			- 0.35 * exp(-((s - 0.31) / 0.07) ^ 2)
-			- 0.3 * soft(0.35, 0.95, -sin((s - 0.55) * 7.5 + 0.7 * turn)) * soft(0.28, 0.6, s)
+			- 0.35 * exp(-((along - 0.3) / 0.07) ^ 2)
+			- 0.26 * soft(-0.2, 1, -fold(along, turn)) * soft(0.3, 0.6, along)
 	end)
 	return shape, ink
 end
@@ -465,14 +491,14 @@ function Hands.make(o: Any): Any
 	local armed = o.sleeve ~= nil and o.sleeve ~= (o.skin or o.hand)
 	-- Made and painted once, as her right one; the left one is its mirror image.
 	local pieces = {}
-	local function add(shape: any, ink: any)
-		table.insert(pieces, { shape = shape, ink = Wear.new({}):_hull(ink, INK) })
+	local function add(shape: any, ink: any, line: any?)
+		table.insert(pieces, { shape = shape, ink = Wear.new({}):_hull(ink, line or INK) })
 	end
 	add(skinned(o, bare and not armed, bind))
 	if armed then
-		add(sleeve(o, bind))
+		add(sleeve(o))
 	elseif not bare then
-		add(sleeve({ sleeve = o.hand, trim = Cut.shade(o.hand, 0.35) }, bind))
+		add(sleeve({ sleeve = o.hand, trim = Cut.shade(o.hand, 0.35) }))
 	end
 	local out = {}
 	for _, side in { 1, -1 } do

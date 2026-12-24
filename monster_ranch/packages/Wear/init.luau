@@ -519,7 +519,7 @@ function Worker:_hull(plain: Any, line: Any): Any
 	out.u, out.v, out.w = {}, {}, {}
 	local kx, ky, kz
 	for n = 1, #x do
-		local thick = if made then 0 elseif even then line else line(x[n], y[n], z[n])
+		local thick = if made then 0 elseif even then line else line(x[n], y[n], z[n], nx[n], ny[n], nz[n])
 		local ax, ay, az = nx[n], ny[n], nz[n]
 		if ax * ax + ay * ay + az * az < 0.01 then
 			if not kx then

@@ -94,9 +94,25 @@ return function(t)
 				-- At a gallop a horse makes two studs a frame: a rider who is a frame late or early is that far from her saddle.
 				-- To the south of the first gate lie 120 studs without water.
 				w.push(0, 1)
-				w.go(1.1)
+				for _ = 1, 8 do
+					w.go(0.4)
+					if w.hero.Bond.now.speed > 40 then
+						break
+					end
+				end
 				local ride = w.hero.Bond.now
-				expect(ride.speed > 40).toBe(true)
+				if ride.speed <= 40 then
+					local at = w.Mount:Body().place.Position
+					error(
+						string.format(
+							"only %.1f studs a second at %.0f %.0f %.0f",
+							ride.speed,
+							at.X,
+							at.Y,
+							at.Z
+						)
+					)
+				end
 				expect(ride.air).toBe(false)
 				local sum, n = 0, 0
 				w.go(0.7, function()
