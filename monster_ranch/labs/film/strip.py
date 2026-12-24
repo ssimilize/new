@@ -32,7 +32,7 @@ def main():
         with open(os.path.join(ROOT, scene), "w", encoding="utf-8", newline="\n") as f:
             f.write(text.replace("LINE", a.line).replace("FORM", str(form)))
         out = f"build/strips/{a.line}_{form}"
-        code = subprocess.call([sys.executable, "tools/shot.py", scene, "--strip", "4", "--out", out], cwd=ROOT)
+        code = subprocess.call([sys.executable, "tools/shot.py", scene, "--strip", "5", "--out", out], cwd=ROOT)
         worst = max(worst, code)
         print(f"{out}: {'drawn' if code == 0 else f'ended with {code}'}", flush=True)
     sys.exit(worst)

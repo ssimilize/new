@@ -3,6 +3,8 @@
   python tools/slot.py <kind> <command ...>     waits for a free slot of this kind and for memory, runs the command, gives the slot back
   python tools/slot.py --show                   who holds what
   python tools/slot.py --sizes                  how much memory the last commands took
+  python tools/slot.py --quiet <minutes>        for a film in Studio (the lead): what runs ends, nothing new starts for at most 10 minutes; stop
+                                                it when the film is taken. Nobody loses his place in the line
 
 Kinds: test (lune test runs), shot (a scene for a picture; tools/shot.py takes it by itself), codex (painting), heavy (anything else
 that takes all cores), look (one quick look at one form: under a minute and under 2 GB, one at a time in a lane), view (a light
@@ -24,8 +26,10 @@ import ctypes, msvcrt, os, re, subprocess, sys, tempfile, threading, time
 KINDS = {"test": 5, "shot": 3, "codex": 4, "heavy": 2, "draw": 4, "look": 3, "view": 4}
 NEEDS = {"test": 0.6, "shot": 1.1, "codex": 0.4, "heavy": 2.5, "draw": 0.7, "look": 1.5, "view": 0.35}  # GB; a test run needs this for each of its jobs
 KEEP = 1.8  # GB that stay free when everything that runs has grown to its size
-LEFT = 6.0  # GB Windows must still be able to hand out, page file included
-LAST = (float(os.environ.get("SLOT_LAST", "0.9")), 2.0)  # GB free, GB left to hand out: below either the PC is about to stand still
+LEFT = 3.0  # GB Windows must still be able to hand out, page file included; half of it for a small one (needs below SMALL). Windows makes
+# the page file larger by itself when this runs low (24 Dec: 45.9 GB, 52.4 the day before), so it is a brake and not a wall
+SMALL = 0.5
+LAST = (float(os.environ.get("SLOT_LAST", "0.9")), 1.0)  # GB free, GB left to hand out: below either the PC is about to stand still
 HOME = os.path.join(tempfile.gettempdir(), "monster_ranch_slots")
 YOUNG = 60  # seconds after which a program that never says how large it is counts as grown
 
@@ -139,7 +143,7 @@ def _starts(place, first):
             for name, needs, _, _, waits in notes:
                 if waits and name < place.name and free + back - needs >= KEEP:  # one who would not fit into an empty PC holds up nobody
                     coming += needs
-        if free - coming < (KEEP / 2 if first else KEEP) or left - coming < LEFT / 2:
+        if free - coming < (KEEP / 2 if first else KEEP) or left - coming < (LEFT / 2 if place.needs < SMALL else LEFT):
             return False
         place.tell(0, 0)
         return True
@@ -290,6 +294,23 @@ def run(kind, command):
         return code
 
 
+def quiet(minutes):
+    """Takes every slot the moment it is free and keeps them all. The browser (draw) ends pictures that have begun: it goes on."""
+    os.makedirs(HOME, exist_ok=True)
+    till, open_, told = time.time() + 60 * min(10, minutes), {f"{kind}_{i}.lock" for kind, n in KINDS.items() if kind != "draw" for i in range(n)}, 0
+    mine = []
+    while time.time() < till:
+        for name in sorted(open_):
+            lock = _lock(name)
+            if lock:
+                mine.append(lock)
+                open_.discard(name)
+        if len(open_) != told:
+            told = len(open_)
+            print(f"{time.strftime('%H:%M:%S')} {told} still run: {', '.join(sorted(open_))}" if told else f"{time.strftime('%H:%M:%S')} all quiet", flush=True)
+        time.sleep(0.03 if open_ else 0.5)
+
+
 def show():
     for kind, n in KINDS.items():
         busy = 0
@@ -319,6 +340,8 @@ if __name__ == "__main__":
     elif len(sys.argv) == 2 and sys.argv[1] == "--sizes":
         for kind, peak, seconds, code, command in _sizes()[-40:]:
             print(f"{peak:5.2f} GB {seconds:5.0f} s  {code:>3} {kind:5s} {command[-120:]}")
+    elif len(sys.argv) == 3 and sys.argv[1] == "--quiet":
+        quiet(float(sys.argv[2]))
     elif len(sys.argv) < 3 or sys.argv[1] not in KINDS:
         sys.exit(__doc__)
     else:
