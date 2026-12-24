@@ -97,12 +97,13 @@ end
 
 -- ─── Mother, and three calves ────────────────────────────────────────────────────────
 
--- All of her at this place; flap = the fins, blow = the lid at her back, 0..1.
-function Bay:_whale(where: CFrame, breath: number, flap: number, blow: number)
+-- All of her at this place; flap = the fins, stroke 0..1 = her tail strikes down. The lid at her back is a door (Jelly's second moment):
+-- it never opens here, else one would look at the orange wall of her inside.
+function Bay:_whale(where: CFrame, breath: number, flap: number, stroke: number)
 	local form = V(1 + breath, 1 - breath, 1)
 	local things = self.things
 	things:Put("whale", "jelly/whale"):At(where, 1, form)
-	things:Put("whale_lid", "jelly/whale_lid"):At(where * CFrame.new(0, 36, -96) * A(blow * 0.9, 0, 0), 1)
+	things:Put("whale_lid", "jelly/whale_lid"):At(where * CFrame.new(0, 36, -96) * A(-0.26 * stroke, 0, 0), 1)
 	things:Put("whale_finL", "jelly/whale_fin"):At(where * CFrame.new(62, -22, 18) * A(0, 0, flap), 1)
 	things
 		:Put("whale_finR", "jelly/whale_fin")
@@ -146,15 +147,15 @@ function Bay:_family(dt: number, step: number)
 		self.sighed = sigh
 	else
 		self.round = (self.round or 0.6) + dt * FAST
-		local where, blow = self:_swims(self.round), math.max(0, math.sin(self.time * 0.5)) ^ 8
+		local where, stroke = self:_swims(self.round), 0.5 + 0.5 * math.sin(self.time * 1.4)
 		if rise and rise < RISES then
 			-- One jump, out of the water that has just come.
 			local k = smooth((rise - LEAPS) / (RISES - LEAPS))
 			where = self:_lies():Lerp(where, k) + V(0, 95 * math.sin(k * math.pi), 0)
 			where *= A(-0.5 * math.sin(k * 2 * math.pi), 0, 0)
-			blow = 1
+			stroke = 0.5 + 0.5 * math.sin(self.time * 6)
 		end
-		self:_whale(where, 0, 0.3 * math.sin(self.time * 1.4), blow)
+		self:_whale(where, 0, 0.3 * math.sin(self.time * 1.4), stroke)
 	end
 	for i = 1, 3 do
 		local scale = 0.26 + 0.05 * i

@@ -3,14 +3,18 @@
 
 		Pull.where(state) -> { id, x, z } | nil
 		    state = { seen, hearts, at = { x, z }, open = global.Tasks.open, paid = profile.Tasks.done, day, site = { x, z }?,
-		              hill = { x, z }?, step = how far the story of Toon is, print = found }
-		    id = the step of the first evening it belongs to, or: hill, pants, stolen, print, task
+		              hill = { x, z }?, step = how far the story of Toon is, print = found,
+		              waits = something waits at her ranch and she has not been there since?, came = { land id }? (new this morning) }
+		    id = the step of the first evening it belongs to, or: hill, home, came, pants, stolen, print, task, over
+
+		Pull.waits({ eggs, morning, guests, sack }, now) -> { [name] = true }
+		    what waits at her ranch: a ripe egg, finished work, a guest with a present, somebody in a sack
 
 		Pull.sight(state, reach) -> { { id, x, z, far } }
 		    everything that pulls within so many studs, nearest first. After any end it should be three (scripts/evening counts)
 
-	What is happening now comes first (an old one is awake), then the first evening in its order, then what the Baron did, the
-	footprint, and whatever is open near by.
+	What is happening now comes first (an old one is awake), then the first evening in its order, then what waits at home, the land
+	with a new family, then what the Baron did, the footprint, and whatever is open near by.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -84,6 +88,27 @@ local WAYS: { [string]: (any) -> any } = {
 	end,
 }
 
+function Pull.waits(has: any, now: number): { [string]: boolean }
+	local out = {}
+	for id, egg in has.eggs or {} do
+		if type(egg) == "table" and egg.bed and now >= (egg.till or math.huge) then
+			out["egg " .. id] = true
+		end
+	end
+	for name, guest in has.guests or {} do
+		if type(guest) == "table" and guest.gift then
+			out["gift " .. name] = true
+		end
+	end
+	if has.morning then
+		out.work = true
+	end
+	if has.sack then
+		out.sack = true
+	end
+	return out
+end
+
 function Pull.where(state: any): any
 	local function to(id: string, at: any): any
 		return at and { id = id, x = at.x, z = at.z }
@@ -102,6 +127,20 @@ function Pull.where(state: any): any
 		elseif id == "mama" or id == "horse" then
 			return nil -- she is in a film, or the hand shows it
 		end
+	end
+	if state.waits and state.site then
+		return to("home", state.site)
+	end
+	local new, least = nil, math.huge
+	for _, id in state.came or {} do
+		local land = Lands.ById[id]
+		local far = math.sqrt((land.x - state.at.x) ^ 2 + (land.z - state.at.z) ^ 2)
+		if far < least and Lands.at(state.at.x, state.at.z) ~= id then
+			new, least = land, far
+		end
+	end
+	if new then
+		return to("came", new)
 	end
 	local at, why = deed(state)
 	if at then

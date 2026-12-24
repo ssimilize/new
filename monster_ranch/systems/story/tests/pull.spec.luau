@@ -81,6 +81,36 @@ return function(t)
 			end
 		)
 
+		it("leads home first when something waits there, then to the land with a new family", function()
+			local all = after("eye")
+			local there = Pull.where(state({ seen = all, waits = true, came = { "jelly" } }))
+			expect(there.id).toBe("home")
+			expect(there.x).toBe(-552)
+			expect(id({ seen = all, waits = true, site = false })).toBe("task") -- she has no ranch here
+			expect(id({ seen = all, came = { "jelly" } })).toBe("came")
+			expect(id({ seen = all, came = { "toon" } })).toBe("task") -- it came to where she stands
+			expect(id({ seen = after("touch"), waits = true })).toBe("gap") -- the first evening knows its way
+		end)
+
+		it("knows what waits: a ripe egg, finished work, a present, somebody in a sack", function()
+			local has = {
+				eggs = {
+					e1 = { bed = "ink", till = 50 },
+					e2 = { bed = "ink", till = 500 },
+					e3 = { bed = false, till = 0 },
+				},
+				guests = { g1 = { gift = false }, g2 = { gift = { kind = "treat" } } },
+				morning = false,
+				sack = false,
+			}
+			expect(Pull.waits(has, 100)).toEqual({ ["egg e1"] = true, ["gift g2"] = true })
+			expect(Pull.waits({ morning = { works = {} }, sack = { who = "bo" } }, 100)).toEqual({
+				work = true,
+				sack = true,
+			})
+			expect(Pull.waits({}, 100)).toEqual({})
+		end)
+
 		it("counts what one could go to from here", function()
 			local list = Pull.sight(state({}), 320)
 			expect(list[1].id).toBe("mouse")

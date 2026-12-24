@@ -33,6 +33,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Hearts = require(ReplicatedStorage.Content.Hearts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Story.Config)
@@ -295,19 +296,50 @@ local function point(kind: string?, size: number?)
 end
 
 local stood, led = 0, 0 -- seconds she has stood still; since the light last flew ahead
+local met: { [string]: boolean } = {} -- what waits at her ranch and what she has already come home to in this visit
+local shown = { home = 0, came = 0 } -- so often the light has flown there: it asks, it does not nag
 
 -- The state shared/Pull asks for, as this player's own machine knows it.
 local function where(at: Vector3): any
 	local Store = ctx.Store
 	local Hills = ctx:Get("Hills")
 	local old = Hills and Hills:Where()
-	local id, home = Store:Get("session.Home.site"), nil
-	for _, site in Lands.SITES do
-		if site.id == id then
-			home = site
+	-- Her ranch, wherever he has carried it.
+	local Home = ctx:Get("Home")
+	local spot = Home and Home:Where()
+	local home = spot and { x = spot.X, z = spot.Z }
+	if not home then
+		local id = Store:Get("session.Home.site")
+		for _, site in Lands.SITES do
+			if site.id == id then
+				home = site
+			end
+		end
+	end
+	local waits, there = false, home and (at.X - home.x) ^ 2 + (at.Z - home.z) ^ 2 < Config.LEAD.home ^ 2
+	for name in
+		Pull.waits({
+			eggs = Store:Get("profile.Nests.eggs"),
+			morning = Store:Get("session.Work.morning"),
+			guests = Store:Get("profile.Home.guests"),
+			sack = Store:Get("profile.Folk.sack"),
+		}, ctx:Now())
+	do
+		if there then
+			met[name] = true
+		elseif not met[name] then
+			waits = true
+		end
+	end
+	local came = {}
+	if shown.came < Config.LEAD.most then
+		for _, row in Calendar.came(Calendar.day(ctx:Now())) do
+			table.insert(came, row.land)
 		end
 	end
 	return Pull.where({
+		waits = waits and shown.home < Config.LEAD.most,
+		came = came,
 		seen = save(".seen") or {},
 		hearts = Story:Hearts("toon"),
 		step = Story:Land("toon").step,
@@ -342,6 +374,9 @@ local function lead(dt: number, free: boolean, row: any, at: Vector3?)
 	if next and (next.x - (at :: Vector3).X) ^ 2 + (next.z - (at :: Vector3).Z) ^ 2 > 30 ^ 2 then
 		if spark:Lead(next.x, next.z) then
 			led = 0
+			if shown[next.id] then
+				shown[next.id] += 1
+			end
 			ctx.Cue:Publish("Lead", next)
 		end
 	else
