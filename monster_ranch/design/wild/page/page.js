@@ -105,3 +105,9 @@ document.querySelectorAll(".arena.play").forEach((box) => {
   });
   button.setAttribute("aria-label", "Play: " + box.dataset.title.replace(", to play", ""));
 });
+
+// The labels at the top: pictures above the place may still be loading while it scrolls there, so it looks twice whether it has arrived.
+for (const link of document.querySelectorAll(".fresh a")) link.addEventListener("click", () => {
+  const place = document.querySelector(link.getAttribute("href"));
+  for (const wait of [900, 1700]) setTimeout(() => { if (Math.abs(place.getBoundingClientRect().top) > 4) place.scrollIntoView(); }, wait);
+});
