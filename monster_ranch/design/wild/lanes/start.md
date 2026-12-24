@@ -2,7 +2,7 @@
 
 **What it must be:** nobody ever asks "what now?", and nobody is ever told. Minute one has a giant, a thief and a kitten that sneezes. At minute forty-five the hill under your house opens an eye.
 
-**Yours:** `systems/story`, `systems/tasks`, `scripts/evening.luau` (the bot), the order in which things become possible. You own the first evening as a whole: when another system breaks it, you say so at once.
+**Yours:** `systems/story`, `scripts/evening.luau` (the bot), the order in which things become possible. You own the first evening as a whole: when another system breaks it, you say so at once.
 
 **Read:** `BUILD.md` 1, `DESIGN.md` 9 and 10, `lands/toon.md` (route of the first evening with coordinates), `ACTIVITIES.md` (short ones), `systems/opening` (how the old first minute was built: no word, every control appears when it is needed).
 
