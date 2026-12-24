@@ -1,0 +1,25 @@
+{
+	"id": "bag",
+	"name": "Bag",
+	"purpose": "Everything a player carries, in one purse.",
+	"lane": "bag",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [],
+	"api": [
+		"see the header of src/server/init.luau"
+	],
+	"events": [
+		"Topics Got"
+	],
+	"extension_points": [
+		"a new kind of good: KINDS in the server file",
+		"Bag:RegisterRoom(name, fn)"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 0.5,
+		"instances": 20,
+		"note": ""
+	}
+}

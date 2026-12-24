@@ -1,0 +1,28 @@
+{
+	"id": "land",
+	"name": "Land",
+	"purpose": "The Patchwork: what the ground is and what stands on it, everywhere.",
+	"lane": "land",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [
+		"big"
+	],
+	"api": [
+		"see the header of src/server/init.luau"
+	],
+	"events": [
+		"Topics Weather, clear, Hour, Regrown, Woken"
+	],
+	"extension_points": [
+		"src/shared/Config.luau THINGS: a recipe in a land",
+		"src/shared/Ground.luau SPOTS: a new kind of place",
+		"content/Lands.luau"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 6,
+		"instances": 12000,
+		"note": "client: the lands in sight with their recipe packs"
+	}
+}

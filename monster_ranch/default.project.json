@@ -15,8 +15,14 @@
 			},
 			"Systems": {
 				"$className": "Folder",
+				"Bag": {
+					"$path": "systems/bag/src/shared"
+				},
 				"Band": {
 					"$path": "systems/band/src/shared"
+				},
+				"Big": {
+					"$path": "systems/big/src/shared"
 				},
 				"Bodies": {
 					"$path": "systems/bodies/src/shared"
@@ -24,11 +30,20 @@
 				"Decor": {
 					"$path": "systems/decor/src/shared"
 				},
+				"Dreams": {
+					"$path": "systems/dreams/src/shared"
+				},
 				"Eggs": {
 					"$path": "systems/eggs/src/shared"
 				},
 				"Flight": {
 					"$path": "systems/flight/src/shared"
+				},
+				"Folk": {
+					"$path": "systems/folk/src/shared"
+				},
+				"Friends": {
+					"$path": "systems/friends/src/shared"
 				},
 				"Hero": {
 					"$path": "systems/hero/src/shared"
@@ -48,8 +63,32 @@
 				"HeroWings": {
 					"$path": "systems/hero_wings/src/shared"
 				},
+				"Hills": {
+					"$path": "systems/hills/src/shared"
+				},
+				"Hold": {
+					"$path": "systems/hold/src/shared"
+				},
+				"Home": {
+					"$path": "systems/home/src/shared"
+				},
+				"Hud": {
+					"$path": "systems/hud/src/shared"
+				},
+				"Land": {
+					"$path": "systems/land/src/shared"
+				},
+				"Leap": {
+					"$path": "systems/leap/src/shared"
+				},
 				"Milestones": {
 					"$path": "systems/milestones/src/shared"
+				},
+				"Mount": {
+					"$path": "systems/mount/src/shared"
+				},
+				"Nests": {
+					"$path": "systems/nests/src/shared"
 				},
 				"Opening": {
 					"$path": "systems/opening/src/shared"
@@ -60,11 +99,17 @@
 				"Postcards": {
 					"$path": "systems/postcards/src/shared"
 				},
+				"Powers": {
+					"$path": "systems/powers/src/shared"
+				},
 				"Ranch": {
 					"$path": "systems/ranch/src/shared"
 				},
 				"Rides": {
 					"$path": "systems/rides/src/shared"
+				},
+				"Ring": {
+					"$path": "systems/ring/src/shared"
 				},
 				"Season": {
 					"$path": "systems/season/src/shared"
@@ -81,6 +126,12 @@
 				"Starbirth": {
 					"$path": "systems/starbirth/src/shared"
 				},
+				"Story": {
+					"$path": "systems/story/src/shared"
+				},
+				"Tasks": {
+					"$path": "systems/tasks/src/shared"
+				},
 				"Things": {
 					"$path": "systems/things/src/shared"
 				},
@@ -89,6 +140,12 @@
 				},
 				"Toys": {
 					"$path": "systems/toys/src/shared"
+				},
+				"Wild": {
+					"$path": "systems/wild/src/shared"
+				},
+				"Work": {
+					"$path": "systems/work/src/shared"
 				},
 				"WorldAcademy": {
 					"$path": "systems/world_academy/src/shared"
@@ -173,8 +230,14 @@
 			},
 			"Systems": {
 				"$className": "Folder",
+				"Bag": {
+					"$path": "systems/bag/src/server"
+				},
 				"Band": {
 					"$path": "systems/band/src/server"
+				},
+				"Big": {
+					"$path": "systems/big/src/server"
 				},
 				"Bodies": {
 					"$path": "systems/bodies/src/server"
@@ -182,17 +245,47 @@
 				"Decor": {
 					"$path": "systems/decor/src/server"
 				},
+				"Dreams": {
+					"$path": "systems/dreams/src/server"
+				},
 				"Eggs": {
 					"$path": "systems/eggs/src/server"
 				},
 				"Flight": {
 					"$path": "systems/flight/src/server"
 				},
+				"Folk": {
+					"$path": "systems/folk/src/server"
+				},
+				"Friends": {
+					"$path": "systems/friends/src/server"
+				},
 				"HeroStudio": {
 					"$path": "systems/hero_studio/src/server"
 				},
+				"Hills": {
+					"$path": "systems/hills/src/server"
+				},
+				"Hold": {
+					"$path": "systems/hold/src/server"
+				},
+				"Home": {
+					"$path": "systems/home/src/server"
+				},
+				"Land": {
+					"$path": "systems/land/src/server"
+				},
+				"Leap": {
+					"$path": "systems/leap/src/server"
+				},
 				"Milestones": {
 					"$path": "systems/milestones/src/server"
+				},
+				"Mount": {
+					"$path": "systems/mount/src/server"
+				},
+				"Nests": {
+					"$path": "systems/nests/src/server"
 				},
 				"Opening": {
 					"$path": "systems/opening/src/server"
@@ -203,11 +296,17 @@
 				"Postcards": {
 					"$path": "systems/postcards/src/server"
 				},
+				"Powers": {
+					"$path": "systems/powers/src/server"
+				},
 				"Ranch": {
 					"$path": "systems/ranch/src/server"
 				},
 				"Rides": {
 					"$path": "systems/rides/src/server"
+				},
+				"Ring": {
+					"$path": "systems/ring/src/server"
 				},
 				"Season": {
 					"$path": "systems/season/src/server"
@@ -224,6 +323,12 @@
 				"Starbirth": {
 					"$path": "systems/starbirth/src/server"
 				},
+				"Story": {
+					"$path": "systems/story/src/server"
+				},
+				"Tasks": {
+					"$path": "systems/tasks/src/server"
+				},
 				"Things": {
 					"$path": "systems/things/src/server"
 				},
@@ -232,6 +337,12 @@
 				},
 				"Toys": {
 					"$path": "systems/toys/src/server"
+				},
+				"Wild": {
+					"$path": "systems/wild/src/server"
+				},
+				"Work": {
+					"$path": "systems/work/src/server"
 				},
 				"Worlds": {
 					"$path": "systems/worlds/src/server"
@@ -257,11 +368,20 @@
 				},
 				"Systems": {
 					"$className": "Folder",
+					"Bag": {
+						"$path": "systems/bag/src/client"
+					},
 					"Band": {
 						"$path": "systems/band/src/client"
 					},
+					"Big": {
+						"$path": "systems/big/src/client"
+					},
 					"Decor": {
 						"$path": "systems/decor/src/client"
+					},
+					"Dreams": {
+						"$path": "systems/dreams/src/client"
 					},
 					"Eggs": {
 						"$path": "systems/eggs/src/client"
@@ -269,14 +389,44 @@
 					"Flight": {
 						"$path": "systems/flight/src/client"
 					},
+					"Folk": {
+						"$path": "systems/folk/src/client"
+					},
+					"Friends": {
+						"$path": "systems/friends/src/client"
+					},
 					"Hero": {
 						"$path": "systems/hero/src/client"
 					},
 					"HeroStudio": {
 						"$path": "systems/hero_studio/src/client"
 					},
+					"Hills": {
+						"$path": "systems/hills/src/client"
+					},
+					"Hold": {
+						"$path": "systems/hold/src/client"
+					},
+					"Home": {
+						"$path": "systems/home/src/client"
+					},
+					"Hud": {
+						"$path": "systems/hud/src/client"
+					},
+					"Land": {
+						"$path": "systems/land/src/client"
+					},
+					"Leap": {
+						"$path": "systems/leap/src/client"
+					},
 					"Milestones": {
 						"$path": "systems/milestones/src/client"
+					},
+					"Mount": {
+						"$path": "systems/mount/src/client"
+					},
+					"Nests": {
+						"$path": "systems/nests/src/client"
 					},
 					"Opening": {
 						"$path": "systems/opening/src/client"
@@ -287,11 +437,17 @@
 					"Postcards": {
 						"$path": "systems/postcards/src/client"
 					},
+					"Powers": {
+						"$path": "systems/powers/src/client"
+					},
 					"Ranch": {
 						"$path": "systems/ranch/src/client"
 					},
 					"Rides": {
 						"$path": "systems/rides/src/client"
+					},
+					"Ring": {
+						"$path": "systems/ring/src/client"
 					},
 					"Season": {
 						"$path": "systems/season/src/client"
@@ -308,11 +464,23 @@
 					"Starbirth": {
 						"$path": "systems/starbirth/src/client"
 					},
+					"Story": {
+						"$path": "systems/story/src/client"
+					},
+					"Tasks": {
+						"$path": "systems/tasks/src/client"
+					},
 					"Together": {
 						"$path": "systems/together/src/client"
 					},
 					"Toys": {
 						"$path": "systems/toys/src/client"
+					},
+					"Wild": {
+						"$path": "systems/wild/src/client"
+					},
+					"Work": {
+						"$path": "systems/work/src/client"
 					},
 					"WorldAcademy": {
 						"$path": "systems/world_academy/src/client"

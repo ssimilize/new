@@ -1,0 +1,37 @@
+{
+	"id": "wild",
+	"name": "Wild",
+	"purpose": "Monsters nobody owns, as numbers on the server and as bodies on the screen.",
+	"lane": "wild",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [
+		"big",
+		"land",
+		"mount"
+	],
+	"api": [
+		"Wild:Get(key) -> any",
+		"Wild:Near(x, z, reach) -> { any }",
+		"Wild:Spawn(row) -> string?",
+		"Wild:Remove(key, why) -> ()",
+		"Wild:Hold(key, why) -> boolean",
+		"Wild:Free(key) -> ()",
+		"Wild:Meet(player, key) -> boolean",
+		"Wild:RegisterWay(id, fn) -> ()"
+	],
+	"events": [
+		"Topics Came, Left",
+		"Actions Who"
+	],
+	"extension_points": [
+		"content/Lands.luau homes: who lives where",
+		"content/Ways.luau with Wild:RegisterWay: a new way to a friend"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 3,
+		"instances": 2500,
+		"note": "client: 8 full and 22 light bodies"
+	}
+}

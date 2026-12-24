@@ -1,0 +1,33 @@
+{
+	"id": "ring",
+	"name": "Ring",
+	"purpose": "Monster battles: a beat, a body, a clash.",
+	"lane": "ring",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [
+		"big",
+		"mount",
+		"friends",
+		"wild"
+	],
+	"api": [
+		"Ring:Start(players, foe) -> (string?, string?)",
+		"Ring:Of(player) -> any",
+		"Ring:Stop(fight, why) -> ()"
+	],
+	"events": [
+		"Topics Began, Over",
+		"Actions Challenge, Answer, Power, Swap, Join, Flee, Duel, Accept"
+	],
+	"extension_points": [
+		"content/Powers.luau and Stuffs.luau, column ring",
+		"shared Rules.brain: a new way to think"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 1,
+		"instances": 300,
+		"note": "client: one fight near, stars, the beat"
+	}
+}

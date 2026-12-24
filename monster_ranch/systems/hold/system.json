@@ -1,0 +1,31 @@
+{
+	"id": "hold",
+	"name": "Hold",
+	"purpose": "After the fight it sits in your hands.",
+	"lane": "hold",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [
+		"big",
+		"wild",
+		"friends",
+		"mount",
+		"bag"
+	],
+	"api": [
+		"Hold:Offer(player, row) -> boolean"
+	],
+	"events": [
+		"Topics Held, Given",
+		"Actions Done, Give, Treat"
+	],
+	"extension_points": [
+		"shared Config: a touch game; the game of a family"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 0.5,
+		"instances": 60,
+		"note": "client: one monster, two hands"
+	}
+}

@@ -1,0 +1,27 @@
+{
+	"id": "big",
+	"name": "Big",
+	"purpose": "Holds the ledger of all Big and decides what size everything has now.",
+	"lane": "big",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [],
+	"api": [
+		"see the header of src/server/init.luau"
+	],
+	"events": [
+		"Topics Sized, Pool",
+		"Actions Size, Lend"
+	],
+	"extension_points": [
+		"Big:RegisterKind(letter, { Look }): a new kind of body",
+		"Big:RegisterPurse, RegisterBlock, RegisterLimit",
+		"content/Big.luau: numbers"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 0.5,
+		"instances": 60,
+		"note": "lights that circle 20 players"
+	}
+}

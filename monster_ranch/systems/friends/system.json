@@ -1,0 +1,38 @@
+{
+	"id": "friends",
+	"name": "Friends",
+	"purpose": "The monsters a player owns, and what each of them can hold.",
+	"lane": "friends",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [
+		"big"
+	],
+	"api": [
+		"Friends:Join(player, new) -> string?",
+		"Friends:Get(player, id) -> any",
+		"Friends:List(player) -> { string }",
+		"Friends:Team(player) -> { string }",
+		"Friends:Lead(player) -> string?",
+		"Friends:Key(player, id) -> string",
+		"Friends:Of(key) -> (number?, string?)",
+		"Friends:Holds(player, id) -> number",
+		"Friends:Remember(player, kind, id) -> number",
+		"Friends:Trust(player, line, hearts) -> (number, boolean)",
+		"Friends:Knows(player, line) -> boolean"
+	],
+	"events": [
+		"Topics Joined, Remembered, Trusted, Team",
+		"Actions Team, Name, Dress"
+	],
+	"extension_points": [
+		"content/Memories.luau",
+		"content/Lines.luau: a new family"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 2,
+		"instances": 400,
+		"note": "client: two followers for each player near, the album"
+	}
+}

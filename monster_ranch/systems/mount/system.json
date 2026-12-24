@@ -1,0 +1,37 @@
+{
+	"id": "mount",
+	"name": "Mount",
+	"purpose": "You and your lead monster are one body in four sizes.",
+	"lane": "mount",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [
+		"big",
+		"land",
+		"friends"
+	],
+	"api": [
+		"Mount:Where(player) -> any",
+		"Mount:Near(player, x, z, reach) -> boolean",
+		"Mount:Within(x, z, reach) -> { any }",
+		"Mount:Lead(player) -> string?",
+		"Mount:Stuff(player) -> string",
+		"Mount:Put(player, x, y, z, why) -> ()",
+		"Mount:Take(player, why) -> boolean",
+		"Mount:Give(player, why) -> ()",
+		"Mount:Busy(player) -> string?"
+	],
+	"events": [
+		"Topics Crossed, Dipped, Freed",
+		"Actions Walk, Foot, Climb, Off"
+	],
+	"extension_points": [
+		"content/Stuffs.luau move: how a stuff moves"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 1.5,
+		"instances": 900,
+		"note": "client: 20 riders, 8 of them full"
+	}
+}
