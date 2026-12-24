@@ -17,12 +17,14 @@
 		"Big:RegisterKind(letter, { Look }): a new kind of body",
 		"Big:RegisterPurse, RegisterBlock, RegisterLimit",
 		"content/Big.luau: numbers",
-		"Big:RegisterThings(name, { Near, Under, Find }) on the client: things a finger can take hold of"
+		"Big:RegisterThings(name, { Near, Under, Find }) on the client: things a finger can take hold of",
+		"Big:Glow(size) and Big:Lights():Lay(name, { at, count, size }) on the client: THE LIGHT wherever a system needs it",
+		"content/Light.luau: its colours, rim, glow and breath"
 	],
 	"status": "building",
 	"budget": {
 		"luau_heap_mb": 0.5,
-		"instances": 60,
-		"note": "lights that circle 20 players"
+		"instances": 270,
+		"note": "lights that circle 20 players: 4 instances each, 30 / 48 / 64 of them by quality; two pictures of 128 x 128 for all"
 	}
 }

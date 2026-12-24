@@ -6,11 +6,16 @@ The ledger of all golden lights: who holds how many, what size everything has. A
 |---|---|
 | `src/server/init.luau` | the ledger: purses, loans of 90 seconds, story things, rounds with lights of their own. API in its header |
 | `src/client/init.luau` | sizes as one sees them (at once, taken back when the server says no), the ladder, things one can touch |
-| `src/client/Lights.luau` | the balls that circle, fly out, come home, and try although they are too few |
+| `content/Light.luau` | what THE LIGHT looks like, as pure numbers: `orb` and `glow` for a point of it, `draw` for a whole picture |
+| `src/client/Glow.luau` | the one maker of it in the world: orb, glow with rays, breath, sparks, tail, lamp. `Big:Glow(size)` gives one to everybody |
+| `src/client/Lights.luau` | the balls that circle, fly out, come home, and try although they are too few; `Lay` for those that lie or stand in a bag |
 | `src/client/Touch.luau`, `Rim.luau` | the finger that slides on a thing, and the golden line around what it would take |
 
 ## Decided here
 
+- **THE LIGHT is painted, not a ball of Neon.** Neon is one flat yellow in the sun. A picture that always looks at the eye has a white core, honey, a
+  darker rim and a soft glow with slow rays at noon and at night. Four instances each; 30, 48 or 64 of them by quality, the own ones always come first.
+- **Several lights that go in are one sound that climbs** (`light.pour`), one alone rings (`light`), out of a thing it is `light.fly`.
 - **A slide starts on a thing, or it is a look.** Up or down first, or a moment of rest on the thing: it slides. Sideways first: the picture turns.
 - **One golden line, not twenty.** It is around the thing under the finger or the pointer, else around the nearest one ahead.
 - **A "no" is shown, not written.** Too few lights: those you have fly half the way, shake their heads and come back; the thing shakes its head too.

@@ -49,11 +49,20 @@ function Sight.rig(as: number, near: number, tall: number, head: Vector3?, seats
 		rush = between("rush", as),
 		lag = max(between("lag", as), 0.03),
 	}
-	local k = if head then near * clamp(as - 1, 0, 1) else 0
+	local house, hill = Config.NEAR[2] :: any, Config.NEAR[3] :: any
+	if seats then
+		if seats[2] ~= nil then
+			house = seats[2]
+		end
+		if seats[3] ~= nil then
+			hill = seats[3]
+		end
+	end
+	local up = clamp(as - 2, 0, 1)
+	-- false: from nowhere near does one see him
+	local k = near * clamp(as - 1, 0, 1) * ((if house then 1 - up else 0) + (if hill then up else 0))
 	if k > 0 and head then
-		local house = seats and seats[2] or Config.NEAR[2]
-		local hill = seats and seats[3] or Config.NEAR[3]
-		local up = clamp(as - 2, 0, 1)
+		house, hill = house or hill, hill or house
 		local function own(i: number): number
 			return house[i] + (hill[i] - house[i]) * up
 		end

@@ -33,7 +33,7 @@ def body(key):
             y, z = p[:, 1] - at[1], p[:, 2] - at[2]
             p = np.stack([p[:, 0], at[1] + y * math.cos(TRAIL) - z * math.sin(TRAIL), at[2] + z * math.cos(TRAIL) + y * math.sin(TRAIL)], 1)
             p = np.concatenate([p + (0.05, 0, 0), p - (0.05, 0, 0)])  # it swings
-        p *= tall
+        p = np.unique(np.round(p, 2), axis=0) * tall  # a hundredth of her height is fine enough, and has a tenth of the planes
         try:
             planes = ConvexHull(p).equations
         except Exception:
@@ -44,31 +44,34 @@ def body(key):
     base = np.array([0, seat[1] * tall, seat[2] * tall])
     # a tuft whose hull holds his feet is one he stands in, not one that hides him
     stands = [i for i, (_, n, d, _) in enumerate(parts) if any((n @ (base + (0, h * high, 0)) + d).max() < 0.02 * tall for h in (0.02, 0.2, 0.45))]
-    return parts, base, high, set(stands)
+    starts = np.cumsum([0] + [len(p[1]) for p in parts])[:-1]
+    free = np.isin(np.arange(len(parts)), stands)
+    return parts, base, high, (np.concatenate([p[1] for p in parts]).astype(np.float32), np.concatenate([p[2] for p in parts]).astype(np.float32), starts, free)
 
 
 def draw(what, seat, W=844, H=390, quiet=False):
-    parts, base, high, stands = what
+    parts, base, high, planes = what
     back, over, down, fov = seat
     eye = base + (0, over, back)
     a, k = math.radians(down), math.tan(math.radians(fov / 2))
     v, u = np.meshgrid(1 - (np.arange(H) + 0.5) / H * 2, ((np.arange(W) + 0.5) / W * 2 - 1) * W / H, indexing="ij")
-    ray = np.stack([u * k, v * k * math.cos(a) - math.sin(a), -(math.cos(a) + v * k * math.sin(a))], -1).reshape(-1, 3)
-    near = np.full(len(ray), np.inf)
-    hit = np.full(len(ray), -1)
-    wall = np.full(len(ray), np.inf)  # what can hide him
-    for i, (name, n, d, _) in enumerate(parts):
-        slope, off = ray @ n.T, -(n @ eye + d)
+    ray = np.stack([u * k, v * k * math.cos(a) - math.sin(a), -(math.cos(a) + v * k * math.sin(a))], -1).reshape(-1, 3).astype(np.float32)
+    # every plane of every hull at once, then the last way in and the first way out of each hull
+    n, off, starts, free = planes
+    rest = -(n @ eye + off).astype(np.float32)
+    hit, near, wall = np.empty(len(ray), int), np.empty(len(ray), np.float32), np.empty(len(ray), np.float32)
+    for at in range(0, len(ray), 4000):  # in pieces: a whole picture at once would be gigabytes
+        some = slice(at, at + 4000)
         with np.errstate(divide="ignore", invalid="ignore"):
-            t = off / slope
-        enter = np.where(slope < 0, t, -np.inf).max(1)
-        leave = np.where(slope > 0, t, np.inf).min(1)
-        flat = ((np.abs(slope) < 1e-12) & (off < 0)).any(1)
-        yes = (enter < leave) & (leave > 0.3) & (enter < near) & ~flat
-        near[yes], hit[yes] = np.maximum(enter[yes], 0), i
-        if i not in stands:
-            all_ = (enter < leave) & (leave > 0.3) & ~flat
-            wall[all_] = np.minimum(wall[all_], np.maximum(enter[all_], 0))
+            slope = ray[some] @ n.T
+            t = rest / slope
+        enter = np.maximum.reduceat(np.where(slope < 0, t, -np.inf), starts, 1)
+        leave = np.minimum.reduceat(np.where(slope > 0, t, np.inf), starts, 1)
+        goes = (enter < leave) & (leave > 0.3)
+        enter = np.where(goes, np.maximum(enter, 0), np.inf)
+        hit[some] = np.where(goes.any(1), enter.argmin(1), -1)
+        near[some] = enter.min(1)
+        wall[some] = np.where(free, np.inf, enter).min(1)  # what can hide him
     # the hero: an upright pill that faces the eye
     ahead = back / -ray[:, 2]
     x, y = ray[:, 0] * ahead, eye[1] + ray[:, 1] * ahead - base[1]
@@ -78,6 +81,8 @@ def draw(what, seat, W=844, H=390, quiet=False):
     share = high * math.cos(math.radians(max(math.degrees(math.atan2(over - high / 2, back)), 0))) / (2 * k * math.hypot(back, over))
     horizon = 0.5 - math.tan(a) / k / 2
     if quiet:
+        if np.maximum.reduceat(n @ eye + off, starts).min() < 0.8:  # in her, or so near that the lens cuts her open
+            return 1.0, share, 0.0, horizon
         return float(((hit >= 0) & ~seen).mean()), share, float(seen.sum() / max(hero.sum(), 1)), horizon
     pic = np.where((ray[:, 1] > 0)[:, None], SKY, LAND).astype(float)
     for i, part in enumerate(parts):
@@ -94,18 +99,18 @@ def search(what):
     best = None
     for fov in (50, 56, 62):
         half = math.tan(math.radians(fov / 2))
-        for want in (0.2, 0.166, 0.14):
+        for want in (0.2, 0.166, 0.14, 0.115):
             far = what[2] / (want * 2 * half)
-            for tilt in (10, 16, 22, 28, 34, 40, 46):  # how steeply one looks at his chest
+            for tilt in (10, 16, 22, 28, 34, 40, 46, 53):  # how steeply one looks at his chest
                 back, over = far * math.cos(math.radians(tilt)), far * math.sin(math.radians(tilt)) + what[2] / 2
                 under = math.degrees(math.atan2(over, back))
                 for foot in (0.74, 0.82, 0.9):
                     down = under - math.degrees(math.atan((foot - 0.5) * 2 * half))
-                    if not -2 < down < 28:
+                    if not -2 < down < 34:
                         continue
                     seat = (round(back, 1), round(over, 1), round(down, 1), fov)
                     fur, share, seen, horizon = draw(what, seat, 57, 27, True)
-                    bad = fur + abs(share - 0.166) * 1.5 + max(0, 0.3 - horizon) * 1.2 + max(0, 0.97 - seen) * 3
+                    bad = fur + abs(share - 0.166) * 1.5 + max(0, 0.3 - horizon) * 1.2 + max(0, 0.97 - seen) * 3 + max(0, fur - 0.45) * 2
                     if best is None or bad < best[0]:
                         best = (bad, fur, share, seen, horizon, seat)
     return best
@@ -124,12 +129,11 @@ def main():
             if line + form in DATA:
                 what = body(line + form)
                 bad, fur, share, seen, horizon, seat = search(what)
-                if seen > 0.85:  # else there is none: she is seen from far behind, as before
-                    row[form] = seat
+                row[form] = seat if seen > 0.85 and fur < 0.6 else None  # None: she is seen from far behind, as when she stands
                 print(f"{line}{form}  fur {fur:.2f}  hero {share:.3f}  seen {seen:.2f}  horizon {horizon:.2f}  {seat}", flush=True)
-                img = draw(what, seat)
+                img = draw(what, seat) if args else draw(what, seat, 422, 195)
                 ImageDraw.Draw(img).text((8, 22), f"{line} {form}: fur {fur:.2f}", fill=(0, 0, 0))
-                tiles.append(img if args else img.resize((422, 195), Image.LANCZOS))
+                tiles.append(img)
         rows.append((line, row))
     w, h = tiles[0].size
     across = 2 if args else 6
@@ -141,9 +145,9 @@ def main():
         return
     with open("systems/mount/src/shared/Seats.luau", "w", encoding="utf-8", newline="\n") as f:
         f.write("--[[\n\tSeats: from where one sees the hero while she runs as a house or as a hill, for every monster. Made by labs/body/seat.py from the\n"
-                "\tpoints of her own body; do not write in here. { studs behind the hero, over his feet, degrees down, field of view }\n]]\n\nreturn {\n")
+                "\tpoints of her own body; do not write in here. { studs behind the hero, over his feet, degrees down, field of view }; false = no seat\n\tnear him is good, she is seen from as far as when she stands\n]]\n\nreturn {\n")
         for line, row in rows:
-            seats = ["[%d] = { %s }" % (int(form) - 1, ", ".join("%g" % v for v in row[form])) for form in sorted(row)]
+            seats = ["[%d] = %s" % (int(form) - 1, "{ %s }" % ", ".join("%g" % v for v in row[form]) if row[form] else "false") for form in sorted(row)]
             if seats:
                 f.write("\t%s = { %s },\n" % (line, ", ".join(seats)))
         f.write("}\n")

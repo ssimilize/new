@@ -8,7 +8,8 @@ and believes it, or puts it back softly.
 | `src/shared/Motion.luau` | how a body runs, jumps, falls, changes, and the nine laws of the stuffs, as pure numbers |
 | `src/shared/Solids.luau`, `Shapes.luau` | what it bumps into and stands on: slices of the real meshes, written by `lune run labs/body/solids` |
 | `src/shared/Sight.luau` | where the eye is behind her, and that nothing stands between it and the rider |
-| `src/shared/Frames.luau` | ground that moves (the giant under a home), as pure numbers; not wired yet |
+| `src/shared/Frames.luau` | ground that moves (the giant under a home, the dog that gets up), as pure numbers; `Mount:Frames` |
+| `src/shared/Seats.luau` | from where one sees the hero on every house and hill; written by `python labs/body/seat.py` |
 | `src/shared/Config.luau` | how each size feels, what the server lets through, the camera of each size |
 | `src/server/init.luau` | where everybody is, who has her (`Take` / `Give`), climbing up behind a friend, baths |
 | `src/client/init.luau` | thumb, steps, the others, what stands around |
@@ -39,6 +40,11 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
   her aside. That makes the beanstalk climbable: a hill jumps beside it, is a kitten at the top, 150 studs high, and comes down on the third leaf.
 - **A kitten sinks at exactly its own speed,** a sail at exactly that of its foil; nothing pulls harder.
 - **The eye.** What is thin or small and stands between eye and rider becomes glass in 0.15 s. Before a large thing the eye comes forward, over a hill it
-  rises. A hill that runs is seen from behind her ears, a hill that stands from far out. When somebody beside me grows, the eye is out of the way first.
+  rises. When somebody beside me grows, the eye is out of the way first.
+- **On a house and on a hill he is on her head.** Behind a tail, wings or drums nobody sees him. While she runs the eye is right behind him: he is in the
+  middle, a sixth of the picture high, only tips of her in the lower edge. Every monster has a seat of its own, searched with rays against her measured
+  parts; the eye is never in one of them. `false` in Seats: a shell or a high back hides him from everywhere near, she is seen from far out (scarabit,
+  eclipsette, pebblet, ...). When she stands for a moment the eye goes out until one sees all of her.
+- **Ground that moves carries you.** On a deck she runs in its numbers; only the last step puts her into the world. Who jumps off keeps its speed.
 - **What lies on its side bumps into nobody** (more than 20 degrees): whoever put it there brings its top (`Land:RegisterTop`).
 - **Water stands as high as `Land:Water` says.** `Mount:Floor` lays ground over it for one player.

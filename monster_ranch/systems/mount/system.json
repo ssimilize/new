@@ -23,7 +23,8 @@
 		"Mount:World(world): another world under her feet",
 		"Mount:Carry / Mount:Stand: somebody else moves the bodies",
 		"Mount:Solid(id, recipe, cframe, scale, root): one more thing in the way",
-		"Mount:Floor(name, fn): ground for one player alone; Mount:Leash: a cord; Mount:Lender + server Lend: a move for some seconds"
+		"Mount:Floor(name, fn): ground for one player alone; Mount:Leash: a cord; Mount:Lender + server Lend: a move for some seconds",
+		"Mount:Frames(name, where, room): ground that moves, flat or with a ground of its own"
 	],
 	"status": "building",
 	"budget": {
