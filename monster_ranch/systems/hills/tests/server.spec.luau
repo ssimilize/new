@@ -26,7 +26,9 @@ return function(t)
 				Put = function(_, p, x, y, z, why)
 					w.at[p] = w.at[p] or {}
 					w.at[p].x, w.at[p].z, w.at[p].y = x, z, y
-					w.put[p] = why
+					if why ~= "film" then -- the story begins her first film whenever it can
+						w.put[p] = why
+					end
 				end,
 				Busy = function() end,
 				Behind = function() end,
