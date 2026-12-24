@@ -37,12 +37,11 @@ table 180 398 17 3 7; table 158 380 7 5 4    # the first two of the Four Dents; 
 table 0 20 200 8 40                          # the shore, and where the dog lies
 ridge -34,-8 34,-8 38 -20 20; table 0 -10 48 -22 14                         # Paw Lake: the heel
 table -88 72 15 -9 12; table -32 104 15 -9 12; table 32 104 15 -9 12; table 88 72 15 -9 12      # four toes, they point south
-table -407 -552 62 20 12; table -262 -552 62 20 12; table -117 -552 62 20 12; table 117 -552 62 20 12; table 262 -552 62 20 12; table 407 -552 62 20 12    # homes s1 to s6
-table 552 -407 62 20 12; table 552 -262 62 20 12; table 552 -117 62 20 12; table 552 117 62 20 12; table 552 262 62 20 12; table 552 407 62 20 12    # s7 to s12
-table -407 552 62 20 12; table -262 552 62 20 12; table -117 552 62 20 12; table 117 552 62 20 12; table 262 552 62 20 12; table 407 552 62 20 12    # s13 to s18
-table -552 -407 62 20 12; table -552 -262 62 20 12; table -552 -117 62 20 12; table -552 117 62 20 12; table -552 262 62 20 12; table -552 407 62 20 12    # s19 to s24
-ridge -650,-650 650,-650 20 12 16; ridge -650,-650 -650,650 20 12 16; ridge 650,-650 650,650 20 12 16       # seams; Painted has 12 there too
-ridge -650,650 650,650 20 20 16              # the south seam at 20, as in Jelly
+table -407 -552 52 20 20; table -262 -552 52 20 20; table -117 -552 52 20 20; table 117 -552 52 20 20; table 262 -552 52 20 20; table 407 -552 52 20 20    # homes s1 to s6
+table 552 -407 52 20 20; table 552 -262 52 20 20; table 552 -117 52 20 20; table 552 117 52 20 20; table 552 262 52 20 20; table 552 407 52 20 20    # s7 to s12
+table -407 552 52 20 20; table -262 552 52 20 20; table -117 552 52 20 20; table 117 552 52 20 20; table 262 552 52 20 20; table 407 552 52 20 20    # s13 to s18
+table -552 -407 52 20 20; table -552 -262 52 20 20; table -552 -117 52 20 20; table -552 117 52 20 20; table -552 262 52 20 20; table -552 407 52 20 20    # s19 to s24
+ridge -650,-650 650,-650 20 20 16; ridge -650,-650 -650,650 20 20 16; ridge 650,-650 650,650 20 20 16; ridge -650,650 650,650 20 20 16       # the four seams, y 20 like every seam of the world
 ridge -32,-612 -36,-450 -60,-350 -190,-245 -285,-110 -318,30 -288,170 -238,300 -180,342 -130,340 -60,325 15,305 5 -5 8     # the brook, around the dog
 ridge 32,112 26,165 5,205 10,250 15,305 -10,352 -36,430 -32,612 5 -5 8      # out of the lake, under the bridge, south
 ```

@@ -396,6 +396,13 @@ Startup order follows from the dependencies: big, bag | land, friends | mount | 
 
 ## 6b. Changes since the lanes started (newest last; lane named = please build it)
 
+- 15:15Z after eight land pages. **Every seam lies at y 20**, Toon's too. **Where a road crosses a seam is written in the `gate` rows of the two
+  pages**, not in `Lands.SEAMS` (Fluff to Moon at z -120, Moon to Painted at x 240) (land). **New rows in `spots`:** `place name x z r` (a name on
+  the map, a spot for story and tasks) and `door name x z size` (a passage that wants a body) (land). **Story things have a look for each player
+  too:** `story` keeps `P.lands[land] = { step, done }`, and whoever draws the thing reads that step: pencil lion, flock on the cat, the risen
+  moon are different for everybody (story; hills and land only read) (start).
+- **Footprints:** nine in nine lands (lake, pond, pool, puddle, tub, plate, coin, pea, pinhead). In the book they lie in a row by size, in whatever order
+  one finds them. With nine found a tenth begins to glow under the own doorstep, too small for the eye: only a kitten sees it (start).
 - 15:10Z after the page of Toon Meadows. **Story things have a size for each player:** `mine = true` in what a kind's `Look` returns, `P.mine`
   (body). **`hills:Next / Want`** (hills). **Two seesaws at each seam**, one on either side, 28 studs beside the road: the `seesaw` rows of the
   land pages, no longer one for each `SEAMS` row (land, tools). **Homes:** `Lands.SITES` with `OFF` 552 and -407, -262, -117, 117, 262, 407;
