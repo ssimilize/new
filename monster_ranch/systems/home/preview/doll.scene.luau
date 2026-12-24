@@ -8,6 +8,14 @@ return function(s)
 			table.insert(names, "toon/home_" .. part .. "_" .. shape)
 		end
 	end
+	local rooms = {}
+	for _, shape in { "square", "round" } do
+		table.insert(names, "toon/home_sun_" .. shape)
+		rooms[shape] = Rooms.nooks(shape)
+		for _, nook in rooms[shape] do
+			table.insert(names, nook.recipe)
+		end
+	end
 	Kit:Ready(names, 60)
 	for index, shape in { "square", "round" } do
 		local at = CFrame.new((index - 1.5) * 44, 0.3, 0) -- as in the game: the floor lies over the grass
@@ -29,6 +37,23 @@ return function(s)
 		Kit:Put("toon/home_roof_" .. shape, at, { colour = roof, shadow = false })
 		Kit:Put("toon/home_trim_" .. shape, at, { shadow = false })
 		Kit:Put("toon/home_floor_" .. shape, at, {})
+		Kit:Put("toon/home_sun_" .. shape, at, { shadow = false })
+		for _, nook in rooms[shape] do
+			local thing = Kit:Put(nook.recipe, at * nook.frame, { shadow = false })
+			for _, wall in walls do
+				if wall.frame == at and wall.turn == nook.wall then
+					table.insert(wall.things, thing)
+				end
+			end
+			local warm = if nook.recipe == "toon/home_hearth" then Instance.new("Part") else nil
+			if warm then -- what World/Inside lights in the belly of the stove
+				warm.Transparency, warm.Anchored, warm.Size = 1, true, Vector3.one * 0.2
+				warm.CFrame = at * nook.frame * CFrame.new(0, 2, 2.6)
+				local light = Instance.new("PointLight")
+				light.Color, light.Range, light.Brightness = Color3.fromRGB(255, 150, 70), 11, 1.4
+				light.Parent, warm.Parent = warm, workspace
+			end
+		end
 	end
 	local floor = Instance.new("Part")
 	floor.Size, floor.Color, floor.Anchored = Vector3.new(300, 1, 300), Color3.fromRGB(110, 190, 90), true

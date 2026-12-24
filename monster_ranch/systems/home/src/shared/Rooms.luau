@@ -6,8 +6,9 @@
 		Rooms.seams(pieces) -> { { a, b, way = "beside" | "above" | "tunnel" } }     b lies above a; at most 6 a room
 		Rooms.house(pieces, slot) -> { slot }         this room and all one can walk to from it: a mansion
 		Rooms.walls(shape) -> { turn }        Rooms.before(frame, turn, half, eye) -> boolean      the pieces of its wall; this one hides the room
-		Rooms.nooks(shape) -> { { recipe, frame, wall = turn | nil, n?, r? } }     what stands and hangs in every house, in a room of twenty
+		Rooms.nooks(shape) -> { { recipe, frame, wall = turn | nil, n?, r, nights?, picture? } }     what stands and hangs in every house, in a room of twenty
 		                                 studs; n = the place on the shelf it makes room for, r = so wide it stands in the way
+		Rooms.furnish(pieces, slot, nights, ways) -> { nook }     those of them that are there just now
 		Rooms.shape(id) -> "square" | "round"         Rooms.guest(size of the shell) -> size that fits through its door
 		Rooms.world(frame, shape, size, solids?, mine?, ways?, posts?) -> world for Mount:World     Rooms.left(frame, size, at) -> boolean
 		Rooms.heart(pieces, slot) -> slot | nil       what decides what kind of room it is
@@ -150,28 +151,67 @@ end
 
 function Rooms.nooks(shape: string): { any }
 	local square = shape == "square"
-	local function wall(turn: number, along: number, y: number, off: number): CFrame
+	local list = {}
+	local function wall(recipe: string, turn: number, along: number, y: number, off: number, more: any?)
 		local a = math.rad(turn)
 		local far = 10 * (if square then 1 else 0.985) - off
-		if not square then
+		local nook = more or {}
+		nook.recipe, nook.wall, nook.r = recipe, turn, nook.r or 1.6
+		if square then
+			nook.frame = CFrame.new(
+				math.sin(a) * far + math.cos(a) * along,
+				y,
+				math.cos(a) * far - math.sin(a) * along
+			) * CFrame.Angles(0, a + math.pi, 0)
+		else
 			a += along / 10
-			return CFrame.new(math.sin(a) * far, y, math.cos(a) * far) * CFrame.Angles(0, a + math.pi, 0)
+			nook.wall = math.round(math.deg(a) / 45) % 8 * 45
+			nook.frame = CFrame.new(math.sin(a) * far, y, math.cos(a) * far)
+				* CFrame.Angles(0, a + math.pi, 0)
 		end
-		return CFrame.new(math.sin(a) * far + math.cos(a) * along, y, math.cos(a) * far - math.sin(a) * along)
-			* CFrame.Angles(0, a + math.pi, 0)
+		table.insert(list, nook)
 	end
-	local function corner(turn: number, far: number): CFrame
+	local function corner(recipe: string, turn: number, far: number, n: number, r: number)
 		local a = math.rad(turn)
-		return CFrame.new(math.sin(a) * far, 0, math.cos(a) * far) * CFrame.Angles(0, a + math.pi, 0)
+		local frame = CFrame.new(math.sin(a) * far, 0, math.cos(a) * far) * CFrame.Angles(0, a + math.pi, 0)
+		table.insert(list, { recipe = recipe, frame = frame, n = n, r = r })
 	end
-	return {
-		{ recipe = "toon/home_shelf", frame = wall(180, -6.3, 8.4, 0.85), wall = 180 },
-		{ recipe = "toon/home_sill", frame = wall(270, 0, 4.8, 0.85), wall = 270 },
-		{ recipe = "toon/home_sill", frame = wall(90, 0, 4.8, 0.85), wall = 90 },
-		{ recipe = "toon/home_scarf", frame = wall(90, 6.2, 9.2, 0.45), wall = 90 },
-		{ recipe = "toon/home_hearth", frame = corner(225, if square then 10.4 else 7.3), n = 6, r = 2.1 },
-		{ recipe = "toon/home_bed", frame = corner(130, if square then 9.6 else 7), n = 3, r = 2 },
-	}
+	wall("toon/home_shelf", 180, -6.3, 8.4, 0.85, { r = 2.2 })
+	wall("toon/home_picture", 180, 4.6, 9, 0.12, { picture = true })
+	wall("toon/home_pennants_" .. shape, 180, 0, 0, 0, { r = 0, nights = true })
+	list[#list].frame = CFrame.identity -- made where it hangs, for it follows the wall
+	wall("toon/home_sill", 270, 0, 4.8, 0.85, { r = 2.7 })
+	wall("toon/home_sill", 90, 0, 4.8, 0.85, { r = 2.7 })
+	wall("toon/home_scarf", 90, 6.2, 9.2, 0.45)
+	corner("toon/home_hearth", 225, if square then 10.4 else 7.3, 6, 2.1)
+	corner("toon/home_bed", 130, if square then 9.6 else 7, 3, 2)
+	return list
+end
+
+-- What of it stands there just now: what she put in herself goes first, and nothing hangs in the way to the next house.
+-- `ways` = { { u, v, wide } }: where a passage leaves the room of twenty studs, and half its width.
+function Rooms.furnish(pieces: Pieces, slot: string, nights: boolean, ways: { any }): { any }
+	local taken, list = {}, {}
+	for _, one in Stack.on(pieces, slot, "shelf") do
+		taken[pieces[one].n or 1] = true
+	end
+	for _, nook in Rooms.nooks(Rooms.shape(pieces[slot].recipe)) do
+		local free = not (nook.n and taken[nook.n]) and not (nook.nights and nights)
+		for _, way in ways do
+			local x, z = nook.frame.X, nook.frame.Z
+			if
+				nook.r > 0
+				and x * way.u + z * way.v > 0
+				and math.abs(z * way.u - x * way.v) < way.wide + nook.r
+			then
+				free = false
+			end
+		end
+		if free then
+			table.insert(list, nook)
+		end
+	end
+	return list
 end
 
 -- Who fits through the door: one size smaller than the house.

@@ -396,7 +396,7 @@ for land, colour in BLOOMS do
 		)
 		for i, side in { 1, -1 } do
 			stalk:Add(
-				Shape.ball(V(3, 0.35, 1.3), 3)
+				Shape.ball(V(3, 0.35, 1.3), 2)
 					:Soft(180)
 					:Paint(colour[3])
 					:Move(1.5 * side, 0, 0)
@@ -419,7 +419,7 @@ for land, colour in BLOOMS do
 		}, colour[1], 16, { smooth = 1 })
 		stalk:Add(bell, -2.4, 8.5, 0)
 		local soft = Shape.new()
-		soft:Add(Shape.ball(V(0.8, 0.8, 0.8), 3):Soft(180):Paint(colour[2]), -2.4, 5.4, 0)
+		soft:Add(Shape.ball(V(0.8, 0.8, 0.8), 2):Soft(180):Paint(colour[2]), -2.4, 5.4, 0)
 		soft:Add(Bits.tuft(Shape, 1.5, colour[3], 5, 3), 0, 0, 0)
 		return toon(make, stalk, soft, { unit = 4, line = 0.12 })
 	end
@@ -564,7 +564,7 @@ end
 Kit["toon/home_shelf"] = function(make)
 	local Shape = make.Shape
 	local WOOD = 0xC98A4B
-	local shelf = Shape.box(V(4.4, 0.35, 1.5), { round = 0.12, steps = 1, colour = WOOD })
+	local shelf = Shape.box(V(4.4, 0.35, 1.5), { colour = WOOD })
 	for index, colour in { RED, BLUE, GOLD } do
 		local cup = open(Shape, { { 0.36, 0 }, { 0.46, 0.7 }, { 0.44, 0.85 } }, colour, 12)
 		cup:Add(Shape.tube({ { 0.4, 0.65, 0 }, { 0.75, 0.5, 0 }, { 0.4, 0.2, 0 } }, 0.08, {
@@ -596,9 +596,28 @@ Kit["toon/home_sill"] = function(make)
 	return toon(make, sill, green, { unit = 4, line = 0.07 })
 end
 
+-- A round frame; World/Inside puts the picture of her friend into it, till then there is a paw.
+Kit["toon/home_picture"] = function(make)
+	local Shape = make.Shape
+	local picture = Shape.lathe(
+		{ { 0, 0 }, { 1.7, 0 }, { 1.7, 0.2 }, { 1.4, 0.2 }, { 1.4, 0.06 }, { 0, 0.06 } },
+		{
+			sides = 24,
+			colour = 0xC98A4B,
+		}
+	)
+		:Turn(90, 0, 0)
+	picture:Add(Bits.disc(Shape, 2.8, 2.8, CREAM, 24), 0, 0, 0.08)
+	picture:Add(Bits.disc(Shape, 1, 0.85, PINK, 14), 0, -0.4, 0.14)
+	for index = -1, 1 do
+		picture:Add(Bits.disc(Shape, 0.44, 0.54, PINK, 10), index * 0.54, 0.44 - 0.16 * math.abs(index), 0.14)
+	end
+	return { make.Craft.piece(picture, "SmoothPlastic") }
+end
+
 Kit["toon/home_scarf"] = function(make)
 	local Shape = make.Shape
-	local scarf = Shape.box(V(0.9, 0.35, 0.6), { round = 0.12, steps = 1, colour = BARK })
+	local scarf = Shape.box(V(0.9, 0.35, 0.6), { colour = BARK })
 	scarf:Add(Shape.box(V(0.75, 3.4, 0.34), { round = 0.14, steps = 1, colour = RED }), -0.26, -1.8, 0.1)
 	scarf:Add(Shape.box(V(0.75, 2.6, 0.34), { round = 0.14, steps = 1, colour = CREAM }), 0.34, -1.4, 0.24)
 	return toon(make, scarf, nil, { unit = 4, line = 0.07 })
@@ -621,15 +640,14 @@ Kit["toon/home_hearth"] = function(make)
 	for index = 0, 2 do
 		local a = math.rad(60 + index * 120)
 		body:Add(
-			Shape.ball(V(0.8, 0.9, 0.8), 2):Soft(180):Paint(0x5A4A5E),
+			Shape.ball(V(0.8, 0.9, 0.8), 1):Soft(180):Paint(0x5A4A5E),
 			math.sin(a) * 1.2,
 			0.4,
 			math.cos(a) * 1.2
 		)
 	end
-	body:Add(Shape.tube({ { 0, 4.5, -0.9 }, { 0, 9, -0.9 }, { 0, 16, -0.9 } }, 0.5, {
-		sides = 8,
-		smooth = 1,
+	body:Add(Shape.tube({ { 0, 4.5, -0.9 }, { 0, 16, -0.9 } }, 0.5, {
+		sides = 10,
 		colour = 0x5A4A5E,
 	}))
 	local kettle = open(Shape, { { 0.6, 0 }, { 0.8, 0.35 }, { 0.7, 0.85 }, { 0.3, 1.1 } }, BLUE, 12)
@@ -641,7 +659,7 @@ Kit["toon/home_hearth"] = function(make)
 	}))
 	kettle:Add(Shape.tube({ { -0.5, 0.9, 0 }, { 0, 1.75, 0 }, { 0.5, 0.9, 0 } }, 0.09, {
 		sides = 6,
-		smooth = 2,
+		smooth = 1,
 		colour = GOLD,
 	}))
 	body:Add(kettle, 0.3, 4.68, 0.5)
@@ -670,19 +688,19 @@ end
 Kit["toon/home_bed"] = function(make)
 	local Shape = make.Shape
 	local WOOD = 0xC98A4B
-	local bed = Shape.box(V(3, 0.7, 4), { round = 0.2, steps = 1, colour = WOOD }):Move(0, 0.75, 0)
+	local bed = Shape.box(V(3, 0.7, 3.9), { colour = WOOD }):Move(0, 0.75, 0)
 	for _, sx in { -1, 1 } do
 		for _, sz in { -1, 1 } do
-			bed:Add(Shape.ball(V(0.6, 0.9, 0.6), 2):Soft(180):Paint(WOOD), sx * 1.2, 0.35, sz * 1.7)
+			bed:Add(Shape.ball(V(0.6, 0.9, 0.6), 1):Soft(180):Paint(WOOD), sx * 1.2, 0.35, sz * 1.7)
 		end
 	end
 	bed:Add(Shape.box(V(3.1, 2.3, 0.45), { round = 0.22, steps = 1, colour = WOOD }), 0, 1.7, -1.9)
 	bed:Add(Shape.box(V(3.1, 1.2, 0.4), { round = 0.18, steps = 1, colour = WOOD }), 0, 1.2, 1.9)
-	bed:Add(Shape.box(V(2.7, 0.6, 3.5), { round = 0.25, steps = 1, colour = CREAM }), 0, 1.3, 0)
+	bed:Add(Shape.box(V(2.7, 0.6, 3.5), { colour = CREAM }), 0, 1.3, 0)
 	bed:Add(Shape.ball(V(2, 0.75, 1.1), 2):Soft(180):Paint(WHITE):Turn(-14, 0, 0), 0, 1.8, -1.15)
 	bed:Add(Shape.box(V(2.95, 0.75, 2.3), { round = 0.34, steps = 1, colour = BLUE }), 0, 1.5, 0.6)
 	bed:Add(Shape.box(V(2.98, 0.5, 0.5), { round = 0.2, steps = 1, colour = WHITE }), 0, 1.68, -0.5)
-	local extra = Bits.badge(Shape, "heart", 1, PINK):Move(0, 2.1, -1.66)
+	local extra = Bits.badge(Shape, "star", 1, GOLD):Move(0, 2.1, -1.66)
 	for _, spot in { { -0.8, 0.2 }, { 0.7, 0.5 }, { -0.1, 1.2 } } do
 		extra:Add(Bits.disc(Shape, 0.55, 0.55, 0xFFF1A8, 10):Turn(-90, 0, 0), spot[1], 1.9, spot[2])
 	end
@@ -800,24 +818,25 @@ for shape, square in { square = true, round = false } do
 		end
 	end
 
-	-- The lamp hangs aside, so that no window is behind it; a picture over the hearth, a string of pennants over the window.
+	-- The lamp hangs aside, so that no window is behind it.
 	Kit["toon/home_comfort_" .. shape] = function(make)
 		local Shape = make.Shape
 		local all = Shape.new()
 		all:Add(Shape.box(V(0.16, 6, 0.16), { colour = BARK }), -4.4, 17, -5)
 		all:Add(open(Shape, { { 1.8, 0 }, { 1.45, 0.8 }, { 0.45, 1.4 } }, GOLD, 16), -4.4, 13, -5)
-		local picture = Bits.disc(Shape, 4, 4, 0xC98A4B, 24)
-		picture:Add(Bits.disc(Shape, 3.3, 3.3, CREAM, 24), 0, 0, 0.08)
-		picture:Add(Bits.disc(Shape, 1.2, 1, PINK, 14), 0, -0.45, 0.14)
-		for index = -1, 1 do
-			picture:Add(
-				Bits.disc(Shape, 0.5, 0.62, PINK, 10),
-				index * 0.62,
-				0.5 - 0.18 * math.abs(index),
-				0.14
-			)
+		return { make.Craft.piece(all, "SmoothPlastic") }
+	end
+
+	-- Over the window in the back, until the nights hang there.
+	Kit["toon/home_pennants_" .. shape] = function(make)
+		local Shape = make.Shape
+		local all = Shape.new()
+		for index = -4, 3 do -- the cord, from flag to flag
+			local low, high = 14.4 - 0.9 * (1 - (index / 4) ^ 2), 14.4 - 0.9 * (1 - ((index + 1) / 4) ^ 2)
+			local cord = Shape.box(V(1.85, 0.12, 0.1), { colour = BARK })
+			cord:Turn(0, 0, math.deg(math.atan2(high - low, 1.75)))
+			hung(all, cord, 180, (index + 0.5) * 1.75, (low + high) / 2, 0.14)
 		end
-		hung(all, picture, 180, 6.3, 9, 0.12)
 		for index = -4, 4 do
 			local flag = Bits.disc(Shape, 1.7, 1.9, ({ PINK, GOLD, BLUE, 0x7FDB66 })[(index + 4) % 4 + 1], 3)
 				:Turn(0, 0, 210)

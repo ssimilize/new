@@ -16,6 +16,7 @@ local Stack = require(replicated.Systems.Home.Stack)
 local Things = require(replicated.Systems.Home.Things)
 
 local Nights = require(script.Parent.Nights)
+local Portrait = require(script.Parent.Portrait)
 
 local Inside = {}
 Inside.__index = Inside
@@ -24,6 +25,7 @@ local LOOK = 0.1 -- seconds between two looks at the doors
 local WAIT = 0.6 -- after coming out; and that very door opens again only for who has stepped away from it
 local TILT = math.rad(-38)
 local UP = 0.3 -- the floor lies over the grass
+local LAMP = Vector3.new(-4.4, 13.2, -5) -- in a room of twenty studs: aside, so that no window is behind it
 local PAPER: { [string]: number } = { -- the wallpaper of each land
 	toon = 0x9ED8FF,
 	jelly = 0xBFF5D0,
@@ -68,6 +70,8 @@ function Inside.new(ctx: any, yard: any): any
 		shut = 0,
 		kit = {},
 		walls = {},
+		nooks = {},
+		posts = {},
 		floors = {},
 		ways = {},
 		veiled = {},
@@ -149,7 +153,7 @@ function Inside:_open(slot: string, piece: any)
 	self.walls = {}
 	for _, turn in Rooms.walls(shape) do
 		local at = frame * CFrame.Angles(0, math.rad(turn), 0)
-		local wall: any = { turn = turn, seen = 1, things = {} }
+		local wall: any = { turn = turn, seen = 1, things = {}, hung = {} }
 		for index, name in { "toon/home_wall_", "toon/home_coat_" } do
 			wall.things[index] = ctx.World.Kit:Put(name .. shape, at, {
 				parent = yard.folder,
@@ -160,7 +164,6 @@ function Inside:_open(slot: string, piece: any)
 		end
 		table.insert(self.walls, wall)
 	end
-	self:_cut(math.huge)
 	if yard.own then
 		self.nights = Nights(ctx, yard.folder, self:_hooks(), scale)
 	end
@@ -174,7 +177,7 @@ function Inside:_open(slot: string, piece: any)
 	lamp.Name = "HomeRoomLamp"
 	lamp.Shape = Enum.PartType.Ball
 	lamp.Size = Vector3.one * 1.6 * scale
-	lamp.CFrame = frame * CFrame.new(-4.4 * scale, 13.2 * scale, -5 * scale) -- aside, where its cord hangs
+	lamp.CFrame = frame * CFrame.new(LAMP * scale)
 	lamp.Material, lamp.Color = Enum.Material.Neon, Color3.fromRGB(255, 226, 160)
 	lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.CanTouch, lamp.CastShadow =
 		true, false, false, false, false
@@ -184,6 +187,8 @@ function Inside:_open(slot: string, piece: any)
 	light.Parent = lamp
 	lamp.Parent = yard.folder
 	self.lamp = lamp
+	self:_furnish({})
+	self:_cut(math.huge)
 	veil(piece, true)
 	self.veiled = self:_near()
 	local Land = ctx:Get("Land")
@@ -195,21 +200,139 @@ function Inside:_open(slot: string, piece: any)
 	ctx.Stage.Sound:Play("whoosh", { pitch = 0.8, volume = 0.5, at = frame.Position })
 end
 
+-- A stove, a bed, flowers and pictures; `ways` are the passages of this room (_passages).
+function Inside:_furnish(ways: { any })
+	local ctx, yard = self.ctx, self.yard
+	local scale = Stack.ROOMS[self.size + 1][1] / Stack.ROOMS[3][1]
+	local roads = {}
+	for index, way in ways do
+		local to = self.frame:PointToObjectSpace(way.to)
+		local long = math.sqrt(to.X ^ 2 + to.Z ^ 2)
+		roads[index] = { u = to.X / long, v = to.Z / long, wide = way.wide / scale }
+	end
+	local list, names = Rooms.furnish(yard.want, self.slot, self.nights ~= nil, roads), {}
+	for index, nook in list do
+		names[index] = nook.recipe .. (nook.wall or nook.n) -- the same ones: they stay
+	end
+	local sign = table.concat(names, " ")
+	self.roads = ways
+	if sign == self.sign then
+		return
+	end
+	self:_strip()
+	self.sign = sign
+	for _, nook in list do
+		local at = CFrame.new(nook.frame.Position * scale) * nook.frame.Rotation
+		local thing = ctx.World.Kit:Put(
+			nook.recipe,
+			self.frame * at,
+			{ parent = yard.folder, scale = scale, shadow = false }
+		)
+		table.insert(self.nooks, { thing = thing, at = at })
+		for _, wall in self.walls do
+			if wall.turn == nook.wall then
+				table.insert(wall.hung, thing)
+			end
+		end
+		if nook.recipe == "toon/home_hearth" then -- warm light out of his belly
+			local belly = at * CFrame.new(Vector3.new(0, 2, 2.6) * scale)
+			local warm = Instance.new("Part")
+			warm.Name, warm.Transparency, warm.Size = "HomeHearth", 1, Vector3.one * 0.2
+			warm.Anchored, warm.CanCollide, warm.CanQuery, warm.CanTouch = true, false, false, false
+			warm.CFrame = self.frame * belly
+			local light = Instance.new("PointLight")
+			light.Color, light.Range, light.Brightness = Color3.fromRGB(255, 150, 70), 11 * scale, 1.4
+			light.Shadows, light.Parent = false, warm
+			warm.Parent = yard.folder
+			table.insert(self.nooks, {
+				thing = warm,
+				at = belly,
+				stop = function()
+					warm:Destroy()
+				end,
+			})
+		end
+		if nook.n then
+			table.insert(self.posts, { u = at.X, v = at.Z, r = nook.r * scale })
+		end
+		if nook.picture and yard.own then
+			local board, stop = Portrait(ctx, yard.folder, scale)
+			if board then
+				board.CFrame = self.frame * at * CFrame.new(0, 0, 0.2 * scale)
+				table.insert(
+					self.nooks,
+					{ thing = board, at = at * CFrame.new(0, 0, 0.2 * scale), stop = stop }
+				)
+				for _, wall in self.walls do
+					if wall.turn == nook.wall then
+						wall.board = board
+					end
+				end
+			end
+		end
+	end
+end
+
+function Inside:_strip()
+	for _, nook in self.nooks do
+		if nook.stop then
+			nook.stop()
+		else
+			self.ctx.World.Kit:Drop(nook.thing)
+		end
+	end
+	for _, wall in self.walls do
+		table.clear(wall.hung)
+		wall.board = nil
+	end
+	table.clear(self.nooks)
+	table.clear(self.posts)
+	self.sign = nil
+end
+
+-- By day the sun lies on the floor, by night the stove and the lamp are what one sees by.
+function Inside:_sun()
+	local Land = self.ctx:Get("Land")
+	local hour = if Land and Land.Hour then Land:Hour() else 12
+	local day = hour > 7 and hour < 18.5
+	if day == (self.sun ~= nil) then
+		return
+	elseif self.sun then
+		self.ctx.World.Kit:Drop(self.sun)
+		self.sun = nil
+		return
+	end
+	self.sun = self.ctx.World.Kit:Put(
+		"toon/home_sun_" .. Rooms.shape(self.yard.want[self.slot].recipe),
+		self.frame,
+		{
+			parent = self.yard.folder,
+			scale = Stack.ROOMS[self.size + 1][1] / Stack.ROOMS[3][1],
+			shadow = false,
+		}
+	)
+end
+
 -- The walls between the eye and the room are gone, the others stand: as with a doll's house one walks around.
 function Inside:_cut(dt: number)
 	local eye, half = workspace.CurrentCamera.CFrame.Position, Stack.ROOMS[self.size + 1][1] / 2
 	for _, wall in self.walls do
 		local want = if Rooms.before(self.frame, wall.turn, half, eye) then 0 else 1
 		wall.seen += math.clamp(want - wall.seen, -dt * 6, dt * 6)
-		for _, thing in wall.things do
-			-- One mesh is a part itself, several are a model; they may have arrived only now.
-			local parts = thing:GetDescendants()
-			table.insert(parts, thing)
-			for _, part in parts do
-				if part:IsA("BasePart") then
-					part.LocalTransparencyModifier = 1 - wall.seen
+		for _, list in { wall.things, wall.hung } do
+			for _, thing in list do
+				-- One mesh is a part itself, several are a model; they may have arrived only now.
+				local parts = thing:GetDescendants()
+				table.insert(parts, thing)
+				for _, part in parts do
+					if part:IsA("BasePart") then
+						part.LocalTransparencyModifier = 1 - wall.seen
+					end
 				end
 			end
+		end
+		if wall.board then
+			wall.board.Face.Enabled = wall.seen > 0.5
 		end
 	end
 end
@@ -221,6 +344,11 @@ function Inside:_close()
 	end
 	for _, one in self.kit do
 		self.ctx.World.Kit:Drop(one)
+	end
+	self:_strip()
+	if self.sun then
+		self.ctx.World.Kit:Drop(self.sun)
+		self.sun = nil
 	end
 	if self.nights then
 		self.nights()
@@ -343,7 +471,7 @@ function Inside:_walls()
 		local key = type(thing) == "table" and type(thing.id) == "string" and thing.id or ""
 		local spot = string.sub(key, 1, #lead) == lead and yard.want[string.sub(key, #lead + 1)]
 		return spot and spot.on == slot and spot.at ~= "top"
-	end, self.ways))
+	end, self.ways, self.posts))
 end
 
 -- More in the next house than in this one: that one opens, this one shuts.
@@ -361,6 +489,7 @@ function Inside:_onward(me: Vector3)
 			self:_open(way.slot, piece)
 			self.deep = true
 			self:_passages()
+			self:_furnish(self.ways)
 			self:_walls()
 			return
 		end
@@ -375,6 +504,7 @@ function Inside:_enter(slot: string, piece: any)
 	yard.player:Free()
 	self.step, self.deep = self.frame:PointToObjectSpace(yard.me()).Z, false
 	self:_passages()
+	self:_furnish(self.ways)
 	self:_walls()
 	local eye = Mount and Mount.Eye and Mount:Eye()
 	local yaw = select(2, self.frame:ToOrientation())
@@ -460,6 +590,12 @@ function Inside:Step(dt: number)
 			end
 		end
 		self:_cut(dt)
+		self.look -= dt
+		if self.look <= 0 then
+			self.look = LOOK
+			self:_furnish(self.roads or {})
+			self:_sun()
+		end
 		if self.here then
 			local me = yard.me()
 			if not me or select(2, yard:_tall()) > Rooms.guest(self.size) or self:_out(me) then
@@ -480,8 +616,14 @@ function Inside:Step(dt: number)
 					one:PivotTo(at)
 				end
 			end
-			self.lamp.CFrame = self:_frame(self.piece)
-				* CFrame.new(0, 0.67 * Stack.ROOMS[self.size + 1][1], 0)
+			local at = self:_frame(self.piece)
+			for _, nook in self.nooks do
+				nook.thing:PivotTo(at * nook.at)
+			end
+			if self.sun then
+				self.sun:PivotTo(at)
+			end
+			self.lamp.CFrame = at * CFrame.new(LAMP * Stack.ROOMS[self.size + 1][1] / Stack.ROOMS[3][1])
 		end
 		return
 	end
