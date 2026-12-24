@@ -629,4 +629,21 @@ return {
 			brow = 0x1B1B21,
 		},
 	},
+	tumbledry = {
+		colours = {
+			skin = 0xF7CDB2,
+			hair = 0xFFD9C2,
+			tip = 0xC9B4F6,
+			main = 0xFFF1E2,
+			second = 0xBFA8F2,
+			accent = 0xFF8A66,
+			metal = 0xC6D2E4,
+			glow = 0x6FE3FF,
+		},
+		face = {
+			eye = 0x8E63E0,
+			eye2 = 0x7FF0FF,
+			brow = 0xA9745C,
+		},
+	},
 }

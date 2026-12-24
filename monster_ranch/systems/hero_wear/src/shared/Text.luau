@@ -149,6 +149,10 @@ return {
 		["Take One, Take Two"] = "Toma uno, toma dos",
 		["Wait for It"] = "Espera, espera...",
 		["Take Two"] = "Segunda toma",
+		["Extra Soft"] = "Extrasuave",
+		["Shrunk in the Wash"] = "Encogido en el lavado",
+		["Dust Bunnies"] = "Conejos de pelusa",
+		["Roll with It"] = "Todo se pega",
 	},
 	pt = {
 		["Meltaway Tunic"] = "Túnica de cera derretida",
@@ -298,5 +302,9 @@ return {
 		["Take One, Take Two"] = "Take um, take dois",
 		["Wait for It"] = "Espera só...",
 		["Take Two"] = "Segunda tomada",
+		["Extra Soft"] = "Extra macio",
+		["Shrunk in the Wash"] = "Encolheu na lavagem",
+		["Dust Bunnies"] = "Coelhos de poeira",
+		["Roll with It"] = "Tudo gruda",
 	},
 }

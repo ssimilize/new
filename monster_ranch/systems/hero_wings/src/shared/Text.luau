@@ -34,6 +34,7 @@ return {
 		["Out of the Picture"] = "Se salió del cuadro",
 		["Nearly Done"] = "Casi listo",
 		["Throws Some Shade"] = "Todo son sombras",
+		["Missing Socks"] = "Calcetines perdidos",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -67,5 +68,6 @@ return {
 		["Out of the Picture"] = "Saiu do quadro",
 		["Nearly Done"] = "Quase pronto",
 		["Throws Some Shade"] = "Só sombras",
+		["Missing Socks"] = "Meias perdidas",
 	},
 }

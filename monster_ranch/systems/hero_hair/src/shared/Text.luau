@@ -197,6 +197,8 @@ return {
 		["Thumb Hole"] = "El hueco del pulgar",
 		["Runs in Circles"] = "Corre en círculos",
 		["Permanent Wave"] = "Ondas permanentes",
+		["Stands on End"] = "De punta",
+		["Hung Out to Dry"] = "Tendida al sol",
 	},
 	pt = {
 		["Sleepy Frog"] = "Sapo sonolento",
@@ -394,5 +396,7 @@ return {
 		["Thumb Hole"] = "O furo do polegar",
 		["Runs in Circles"] = "Corre em círculos",
 		["Permanent Wave"] = "Ondas permanentes",
+		["Stands on End"] = "Em pé",
+		["Hung Out to Dry"] = "No varal",
 	},
 }
