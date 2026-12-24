@@ -1,57 +1,660 @@
 --[[
-	Wild, server: a STUB. Monsters nobody owns, as numbers on the server and as bodies on the screen. Every function is there and answers with nothing; the lane that owns
-	Wild fills them in. Rules, cheats, budget: design/wild/CONTRACTS.md. Messages: shared/Contract.luau.
+	Wild, server: monsters nobody owns. The herds and what they do are numbers (Life, Scenes, Notice); this file puts them on the
+	land, tells every player of those near him, and lets other systems take one.
 
-	Hears     Big.Sized, Land.Weather, Land.Hour
+	Save      marks = { { way, land, x, z, at } }       what you left out there, three at most
+	          bowl = false | { lights, away, left }     what waits at the gate of her home (Bowl)
+	          rests = { [way] = seconds of play }       until then this way rests for her
+	Hears     Big.Sized
 
 	API
-	  Wild:Get(key) -> any
-	      { key, id, line, stuff, coat, size, x, z, r, mood, land, way = false | id, only = false | user id }
-	  Wild:Near(x, z, reach) -> { any }
-	      rows
-	  Wild:Spawn(row) -> string?
-	      { line, stuff, coat?, size, x, z, way?, life?, only? } -> key
+	  Wild:Get(key) -> row | nil                { key, id, line, stuff, coat, size, x, z, r, act, land, way = false | id, only = false | user id }
+	  Wild:Near(x, z, reach) -> { row }         the nearest first
+	  Wild:Spawn({ line, stuff, coat?, size, x, z, r?, way?, life? = seconds, only? = user id }) -> key | nil
+	  Wild:Herd({ line, x, z, r, n = { kittens, horses, houses, hills }, stuff?, from?, till?, life? }) -> { key }
+	                                            a herd that stays; with life = seconds it is gone after them, when nobody looks
 	  Wild:Remove(key, why)
-	  Wild:Hold(key, why) -> boolean
-	      it stands still for a fight or in somebody's hands; false = somebody else has it
+	  Wild:Hold(key, why) -> boolean            it stands still for a fight or in somebody's hands; false = somebody else has it
 	  Wild:Free(key)
-	  Wild:Meet(player, key) -> boolean
-	      true the first time today: only then it pays and trusts
-	  Wild:RegisterWay(id, fn)
-	      called every 5 seconds; the system that owns a way (content/Ways) spawns by it
+	  Wild:Meet(player, key) -> boolean         true the first time today: only then it pays and trusts
+	  Wild:Tell(key, act, seconds, x?, z?)      goes there if a place is given, then does an act of shared/Herd; nobody
+	                                            it notices disturbs it meanwhile. For ways, tasks and stories
+	  Wild:Follow(key, player | { x, z, size } | nil, seconds?)      trots after her, or stays at a body that stands there
+	  Wild:RegisterWay(id, fn(now))             called every 5 seconds; the system that owns a way (content/Ways) spawns by it
+	                                            one that came with a way is led by it alone: it takes no notice of anybody and never bows
+	  Wild:Ready(player, way) -> boolean        Wild:Rest(player, way)       it gave a friend: two hours of play until the next
+	  Wild:Give(player, way, { line, stuff, known? }, size)          the end of a way: into her hands (Hold:Offer), or it comes along
+	                                            at once. known = her book has it all: then it leaves one heart
+	  Wild:Played(player) -> seconds
+	  Wild:Mark(player, way, x, z) -> boolean   Wild:Marks(player) -> { mark }        Wild:Unmark(player, mark)
+	  Wild:Stats() -> { all, awake, herds, ms }
 ]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Rules = require(ReplicatedStorage.Content.Big)
+local Config = require(ReplicatedStorage.Systems.Wild.Config)
+local Herd = require(ReplicatedStorage.Systems.Wild.Herd)
+local Herds = require(ReplicatedStorage.Systems.Wild.Herds)
+local Life = require(script.Life)
+local LostBaby = require(script.LostBaby)
+local Bowl = require(script.Bowl)
+local Notice = require(script.Notice)
 
 local Wild = {
 	Name = "Wild",
-	Dependencies = { "Big", "Land", "Mount" },
+	Dependencies = { "Big", "Land", "Mount", "Friends" },
+	OptionalDependencies = { "Hold", "Home" },
+	Profile = {
+		Version = 1,
+		Default = function()
+			return { marks = {}, rests = {}, bowl = false, gate = false }
+		end,
+	},
 }
 
-function Wild:Get(_key: string): any
-	return nil
+local ctx, Big, Land, Mount
+local life: any
+local lost: any
+local bowl: any
+local ways: { [string]: (number) -> () } = {}
+local players: { any } = {} -- what Life knows of them, by turn
+local byUser: { [number]: any } = {}
+local met: { [number]: { [any]: boolean } } = {} -- [user][member]: whom she has met today
+local day = 0
+local spent = 0 -- milliseconds a step, evened out
+
+local MARGIN = Lands.SIDE / 2 - 24
+local STEEP = 1.1
+local HELD = Herd.CODE.held
+
+-- ─── The ground under their feet ─────────────────────────────────────────────────────
+
+local function good(x: number, z: number, land: string, swims: boolean?): boolean
+	local home = Lands.ById[land]
+	if math.abs(x - home.x) > MARGIN or math.abs(z - home.z) > MARGIN then
+		return false
+	end
+	local y = Land:Height(x, z)
+	if y < -0.5 and not swims then
+		return false
+	end
+	return math.abs(Land:Height(x + 3, z) - y) < 3 * STEEP and math.abs(Land:Height(x, z + 3) - y) < 3 * STEEP
 end
 
-function Wild:Near(_x: number, _z: number, _reach: number): { any }
-	return {}
+local function blocks(x: number, z: number, reach: number): { any }
+	local list = {}
+	for _, thing in Land:Things(x, z, reach) do
+		if (thing.r or 0) > 0.8 then
+			table.insert(list, { x = thing.x, z = thing.z, r = thing.r })
+		end
+	end
+	return list
 end
 
-function Wild:Spawn(_row: any): string?
-	return nil
+-- ─── Rows for others ─────────────────────────────────────────────────────────────────
+
+local function row(m): any
+	return {
+		key = m.key,
+		id = m.id,
+		line = m.line,
+		stuff = m.stuff,
+		coat = m.coat,
+		size = m.size,
+		studs = m.studs,
+		x = m.x,
+		z = m.z,
+		r = m.r,
+		act = Herd.ACTS[m.act].name,
+		land = m.herd.land,
+		way = m.way,
+		only = m.only,
+		held = m.held,
+	}
 end
 
-function Wild:Remove(_key: string, _why: string): () end
+local function find(key: any): any
+	local id = if type(key) == "string" then tonumber(string.match(key, "^w_(%d+)$")) else nil
+	return id and life:Get(id)
+end
 
-function Wild:Hold(_key: string, _why: string): boolean
+function Wild:Get(key: string): any
+	local m = find(key)
+	return m and row(m)
+end
+
+function Wild:Near(x: number, z: number, reach: number): { any }
+	local found = {}
+	for _, h in life.herds do
+		if (h.x - x) ^ 2 + (h.z - z) ^ 2 < (reach + h.r + 260) ^ 2 then
+			for _, m in h.list do
+				local d = (m.x - x) ^ 2 + (m.z - z) ^ 2
+				if d < reach * reach then
+					table.insert(found, { d, m })
+				end
+			end
+		end
+	end
+	table.sort(found, function(a, b)
+		return a[1] < b[1]
+	end)
+	for i, one in found do
+		found[i] = row(one[2])
+	end
+	return found
+end
+
+-- ─── Coming and going ────────────────────────────────────────────────────────────────
+
+local function came(m)
+	ctx.Bus:Publish("Came", nil, { key = m.key, line = m.line, way = m.way })
+end
+
+function Wild:Spawn(want): string?
+	if life.count >= Config.CEILING then
+		return nil
+	end
+	local herd = life:Herd({
+		line = want.line,
+		stuff = want.stuff,
+		land = Land:At(want.x, want.z),
+		x = want.x,
+		z = want.z,
+		r = 10 + 2 * Rules.SIZES[want.size + 1].studs,
+		alone = true,
+	})
+	local m = life:Add(herd, want.size, {
+		coat = want.coat,
+		way = want.way,
+		only = want.only,
+		x = want.x,
+		z = want.z,
+		r = want.r,
+		dies = want.life and ctx:Exact() + want.life,
+	})
+	Life.Say(m, "arrive")
+	m.after = "arrive"
+	m.till = ctx:Exact() + 2
+	came(m)
+	return m.key
+end
+
+function Wild:Remove(key: string, why: string)
+	local m = find(key)
+	if not m then
+		return
+	end
+	local herd = m.herd
+	life:Drop(m)
+	if not herd.alone then
+		table.insert(herd.lost, { size = m.natural, at = ctx:Exact() + Config.GROW })
+	end
+	for _, p in byUser do
+		if p.knows[m.id] then
+			p.knows[m.id] = nil
+			ctx.Net:Fire(p.player, "Gone", { ids = { m.id } })
+		end
+	end
+	Big:Forget(key)
+	ctx.Bus:Publish("Left", nil, { key = key, why = why })
+end
+
+function Wild:Hold(key: string, why: string): boolean
+	local m = find(key)
+	if not m or m.held then
+		return false
+	end
+	m.held, m.notice, m.v = why, nil, 0
+	life:Alone(m)
+	Life.Halt(m)
+	m.act, m.tell = HELD, 4
+	return true
+end
+
+function Wild:Free(key: string)
+	local m = find(key)
+	if m and m.held then
+		m.held = false
+		m.act, m.tell = Herd.CODE.shake, 4
+		m.after, m.till = "shake", ctx:Exact() + 2
+	end
+end
+
+function Wild:Tell(key: string, act: string, seconds: number, x: number?, z: number?)
+	local m = find(key)
+	if not m or m.held then
+		return
+	end
+	life:Alone(m)
+	m.notice = nil
+	local way = if x and z then math.sqrt((x - m.x) ^ 2 + (z - m.z) ^ 2) / Life.Walks(m) else 0
+	m.told = ctx:Exact() + seconds + way
+	if x and z then
+		Life.Go(m, x, z, Life.Walks(m) * 1.6, act, nil, seconds)
+	else
+		Life.Halt(m)
+		m.after, m.till = act, ctx:Exact() + seconds
+	end
+end
+
+function Wild:Follow(key: string, player: any?, seconds: number?)
+	local m = find(key)
+	local p
+	if player and player.size then
+		p = {
+			user = 0,
+			x = player.x,
+			z = player.z,
+			r = 0,
+			vx = 0,
+			vz = 0,
+			speed = 0,
+			size = player.size,
+			studs = Rules.SIZES[player.size + 1].studs,
+		}
+	else
+		p = player and byUser[player.UserId]
+	end
+	if m and not m.held then
+		m.notice = nil
+		if p then
+			Notice.Begin(m, "follow", p, ctx:Exact(), seconds or 60)
+		end
+	end
+end
+
+-- ─── Today, ways, marks ──────────────────────────────────────────────────────────────
+
+function Wild:Meet(player: any, key: string): boolean
+	local m = find(key)
+	if not m then
+		return false
+	end
+	-- By her number, not by her session: leaving and coming back does not make it a stranger.
+	local today = math.floor(ctx:Exact() / 86400)
+	if today ~= day then
+		day = today
+		table.clear(met)
+	end
+	local mine = met[player.UserId] or {}
+	met[player.UserId] = mine
+	if mine[m] then
+		return false
+	end
+	mine[m] = true
+	return true
+end
+
+function Wild:RegisterWay(id: string, fn: (number) -> ())
+	assert(ways[id] == nil, "way registered twice: " .. id)
+	ways[id] = fn
+end
+
+-- How long she has played, this visit included.
+function Wild:Played(player: any): number
+	local p = byUser[player.UserId]
+	return ctx:Meta(player).playSeconds + (if p then ctx:Now() - p.came else 0)
+end
+
+function Wild:Ready(player: any, way: string): boolean
+	return Wild:Played(player) >= (ctx:Section(player).rests[way] or 0)
+end
+
+function Wild:Rest(player: any, way: string)
+	ctx:Section(player).rests[way] = math.floor(Wild:Played(player)) + Config.REST
+	ctx:Dirty(player, "rests", way)
+end
+
+function Wild:Give(player: any, way: string, who: any, size: number)
+	local Hold, Friends = ctx:GetSystem("Hold"), ctx:GetSystem("Friends")
+	if who.known then
+		Friends:Trust(player, who.line, 1)
+		return
+	end
+	local row = { line = who.line, stuff = who.stuff, size = size, way = way, hearts = 9 }
+	if not (Hold and Hold:Offer(player, row)) then
+		Friends:Trust(player, who.line, 9)
+		Friends:Join(player, { line = who.line, stuff = who.stuff, way = way, start = size })
+	end
+end
+
+function Wild:Marks(player: any): { any }
+	return ctx:Section(player).marks
+end
+
+function Wild:Mark(player: any, way: string, x: number, z: number): boolean
+	local marks = ctx:Section(player).marks
+	if #marks >= Config.MARKS then
+		return false
+	end
+	table.insert(marks, { way = way, land = Land:At(x, z), x = x, z = z, at = ctx:Exact() })
+	ctx:Dirty(player, "marks")
+	return true
+end
+
+function Wild:Unmark(player: any, mark: any)
+	local marks = ctx:Section(player).marks
+	local i = table.find(marks, mark)
+	if i then
+		table.remove(marks, i)
+		ctx:Dirty(player, "marks")
+	end
+end
+
+function Wild:Stats(): any
+	local awake = 0
+	for _, h in life.herds do
+		awake += if h.awake then #h.list else 0
+	end
+	return { all = life.count, awake = awake, herds = #life.herds, ms = spent }
+end
+
+-- ─── Every tenth of a second ─────────────────────────────────────────────────────────
+
+-- Where everybody is, from the mount or, on foot, from the body the engine moves.
+local function look(p, now: number)
+	local at = Mount:Where(p.player)
+	local x, z, r
+	if at then
+		x, z, r = at.x, at.z, at.r
+	else
+		local body = p.player.Character
+		local root = body and body:FindFirstChild("HumanoidRootPart")
+		if not root then
+			p.x = nil
+			return
+		end
+		local place = root.CFrame
+		x, z = place.X, place.Z
+		r = math.atan2(-place.LookVector.X, -place.LookVector.Z)
+	end
+	local dt = now - p.at
+	if p.x and dt > 0 and dt < 1 and math.abs(x - p.x) + math.abs(z - p.z) < 60 then
+		local k = math.min(1, dt * 6)
+		p.vx += ((x - p.x) / dt - p.vx) * k
+		p.vz += ((z - p.z) / dt - p.vz) * k
+	else
+		p.vx, p.vz = 0, 0
+	end
+	p.x, p.z, p.r, p.at = x, z, r, now
+	p.speed = math.sqrt(p.vx * p.vx + p.vz * p.vz)
+	local lead = Mount:Lead(p.player)
+	p.size = if lead then Big:Size(lead) else 0
+	p.studs = Rules.SIZES[p.size + 1].studs
+	-- Among sheep nobody sees a sheep: who is a cloud is let much nearer.
+	p.unseen = Mount:Noticed(p.player)
+	p.busy = Mount:Busy(p.player) ~= nil
+end
+
+local rows = buffer.create(Config.CEILING * Herd.ROW)
+
+local function stream(p)
+	p.turn += 1
+	local count = 0
+	for _, h in life.herds do
+		if not h.awake then
+			continue
+		end
+		local wide = h.seen + h.r + 180
+		if (h.x - p.x) ^ 2 + (h.z - p.z) ^ 2 > wide * wide then
+			continue
+		end
+		for _, m in h.list do
+			local seen = Config.SEEN[m.size + 1]
+			if (m.x - p.x) ^ 2 + (m.z - p.z) ^ 2 > seen * seen or m.only and m.only ~= p.user then
+				p.knows[m.id] = nil
+			elseif m.tell > 0 or not p.knows[m.id] or (p.turn + m.id) % Config.IDLE == 0 then
+				p.knows[m.id] = true
+				Herd.write(rows, count * Herd.ROW, m.id, m.x, m.z, m.r, m.size, m.act)
+				count += 1
+			end
+		end
+	end
+	if count > 0 then
+		local data = buffer.create(count * Herd.ROW)
+		buffer.copy(data, 0, rows, 0, count * Herd.ROW)
+		ctx.Net:Stream(p.player, "Herd", data, Herd.ROW)
+	end
+end
+
+local part = 0
+local function step()
+	local began = os.clock()
+	local now = ctx:Exact()
+	part = part % Config.PARTS + 1
+	if part == 1 then
+		table.clear(players)
+		for _, p in byUser do
+			look(p, now)
+			if p.x then
+				table.insert(players, p)
+			end
+		end
+	end
+	life:Step(now, Land:Hour(), players, part, Config.PARTS)
+	if part == Config.PARTS then
+		for _, p in players do
+			stream(p)
+		end
+		for _, h in life.herds do
+			if h.awake then
+				for _, m in h.list do
+					if m.tell > 0 then
+						m.tell -= 1
+					end
+				end
+			end
+		end
+	end
+	spent += ((os.clock() - began) * 1000 - spent) * 0.05
+end
+
+-- Nobody vanishes before somebody's eyes.
+local function watched(m): boolean
+	local seen = Config.SEEN[m.size + 1]
+	for _, p in players do
+		if (p.x - m.x) ^ 2 + (p.z - m.z) ^ 2 < seen * seen and not (m.only and m.only ~= p.user) then
+			return true
+		end
+	end
 	return false
 end
 
-function Wild:Free(_key: string): () end
-
-function Wild:Meet(_player: any, _key: string): boolean
-	return false
+-- Once a second: who came for a while goes, a herd that lost one grows when nobody looks.
+local function tidy()
+	local now = ctx:Exact()
+	for i = #life.herds, 1, -1 do
+		local h = life.herds[i]
+		for j = #h.list, 1, -1 do
+			local m = h.list[j]
+			if m.dies and now > m.dies and not m.held and not watched(m) then
+				Wild:Remove(m.key, "time")
+			end
+		end
+		local lost = h.lost and h.lost[1]
+		if lost and now > lost.at and life.count < Config.CEILING then
+			local near = false
+			for _, p in players do
+				near = near or (p.x - h.homeX) ^ 2 + (p.z - h.homeZ) ^ 2 < (h.seen + h.r) ^ 2
+			end
+			if not near then
+				table.remove(h.lost, 1)
+				came(life:Add(h, lost.size))
+			end
+		end
+	end
 end
 
-function Wild:RegisterWay(_id: string, _fn: (number) -> ()): () end
+local stuffs = {}
+for _, land in Lands.List do
+	table.insert(stuffs, land.stuff)
+end
 
-function Wild.Init(_ctx) end
+function Wild:Herd(set): { string }
+	local land = Lands.ById[Land:At(set.x, set.z)]
+	local herd = life:Herd({
+		line = set.line,
+		stuff = set.stuff or land.stuff,
+		land = land.id,
+		x = set.x,
+		z = set.z,
+		r = set.r,
+		from = set.from,
+		till = set.till,
+		alone = set.life ~= nil,
+	})
+	herd.lost = {}
+	local keys = {}
+	for size, count in set.n do
+		for _ = 1, count do
+			if life.count < Config.CEILING then
+				local m = life:Add(herd, size - 1, {
+					stuff = if not set.life and ctx.Rng:Int(1, Config.WANDERER) == 1
+						then ctx.Rng:Pick(stuffs)
+						else nil,
+					dies = set.life and ctx:Exact() + set.life,
+				})
+				table.insert(keys, m.key)
+			end
+		end
+	end
+	return keys
+end
+
+local function settle()
+	for _, land in Lands.List do
+		for _, set in Herds[land.id] do
+			local here = table.clone(set)
+			here.x, here.z = land.x + set.x, land.z + set.z
+			Wild:Herd(here)
+		end
+	end
+end
+
+function Wild.Init(context)
+	ctx = context
+	Big, Land, Mount = ctx:GetSystem("Big"), ctx:GetSystem("Land"), ctx:GetSystem("Mount")
+	table.clear(ways)
+	table.clear(met)
+	table.clear(byUser)
+	table.clear(players)
+	part, spent = 0, 0
+	life = Life.new({
+		rng = ctx.Rng,
+		Height = function(x, z)
+			return Land:Height(x, z)
+		end,
+		Good = good,
+		Blocks = blocks,
+	})
+	settle()
+	Big:RegisterKind("w", {
+		Look = function(key)
+			local m = find(key)
+			if m then
+				-- Lights are taken out of one that sleeps, or in a fight (Big:Shake). Nobody makes them smaller by looking.
+				local calm = not m.held and m.herd.asleep
+				return { natural = m.natural, cap = 3, owner = false, may = calm, x = m.x, z = m.z }
+			end
+			return nil
+		end,
+	})
+	ctx.Bus:Subscribe("Big.Sized", function(_, sized)
+		local m = find(sized.key)
+		if m then
+			life:Size(m, sized.size)
+		end
+	end)
+	ctx.Net:Handle("Who", function(player, args)
+		local found = {}
+		for _, id in args.ids do
+			local m = life:Get(id)
+			if m and (not m.only or m.only == player.UserId) then
+				table.insert(found, { id = m.id, line = m.line, stuff = m.stuff, coat = m.coat, way = m.way })
+			end
+		end
+		return { rows = found }
+	end)
+	ctx:Every(1 / (Config.RATE * Config.PARTS), step)
+	ctx:Every(1, tidy)
+	lost = LostBaby.new({
+		ctx = ctx,
+		Wild = Wild,
+		Big = Big,
+		Land = Land,
+		Mount = Mount,
+		Friends = ctx:GetSystem("Friends"),
+	})
+	bowl = Bowl.new({
+		ctx = ctx,
+		Wild = Wild,
+		Big = Big,
+		Mount = Mount,
+		Friends = ctx:GetSystem("Friends"),
+		Home = function()
+			return ctx:GetSystem("Home")
+		end,
+	})
+	ctx:Every(1, function()
+		bowl:Step()
+	end)
+	ctx.Net:Handle("Bowl", function(player, args)
+		local why = bowl:Put(player, args.lights)
+		if why then
+			ctx:Fail(why)
+		end
+		return {}
+	end)
+	Wild:RegisterWay("lostBaby", function()
+		lost:Look()
+	end)
+	ctx:Every(0.5, function()
+		lost:Step(ctx:Exact())
+	end)
+	ctx:Every(Config.WAYS, function()
+		local now = ctx:Exact()
+		for _, fn in ways do
+			fn(now)
+		end
+	end)
+end
+
+function Wild.PlayerAdded(player)
+	byUser[player.UserId] = {
+		user = player.UserId,
+		player = player,
+		came = ctx:Now(),
+		knows = {},
+		turn = 0,
+		at = 0,
+		x = nil,
+		z = 0,
+		r = 0,
+		vx = 0,
+		vz = 0,
+		speed = 0,
+		size = 0,
+		studs = 2,
+		unseen = 1,
+		busy = false,
+	}
+	bowl:Came(player)
+end
+
+function Wild.PlayerRemoving(player)
+	bowl:Left(player)
+	local p = byUser[player.UserId]
+	if p then
+		p.gone = true
+		byUser[player.UserId] = nil
+	end
+	for i = #life.herds, 1, -1 do -- who came only for him goes with him
+		local m = life.herds[i].list[1]
+		if m and m.only == player.UserId then
+			Wild:Remove(m.key, "left")
+		end
+	end
+end
 
 return Wild

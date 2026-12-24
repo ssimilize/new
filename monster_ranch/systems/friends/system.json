@@ -19,17 +19,26 @@
 		"Friends:Holds(player, id) -> number",
 		"Friends:Remember(player, kind, id) -> number",
 		"Friends:Trust(player, line, hearts) -> (number, boolean)",
-		"Friends:Knows(player, line) -> boolean"
+		"Friends:Knows(player, line) -> boolean",
+		"Friends:Wish(player, lines, land) -> any",
+		"Friends:Own(player, what, id) -> ()",
+		"Friends:Out(player) -> { any }",
+		"Friends:By(x, z, reach) -> { string }",
+		"Friends:Whistle(player, id?) -> ()",
+		"Friends:Leave(player, id) -> boolean",
+		"Friends:Move(from, id, to) -> (string?, string?)",
+		"Friends:RegisterBlock(name, fn)",
+		"Friends:RegisterPost(name, fn)"
 	],
 	"events": [
-		"Topics Joined, Remembered, Trusted, Team",
-		"Actions Team, Name, Dress"
+		"Topics Joined, Remembered, Trusted, Team, Out",
+		"Actions Team, Name, Dress, Set, Whistle"
 	],
 	"extension_points": [
 		"content/Memories.luau",
 		"content/Lines.luau: a new family"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 2,
 		"instances": 400,

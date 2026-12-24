@@ -1,28 +1,384 @@
 --[[
-	Wild, client: a STUB, as on the server. Get it with ctx:Get("Wild"). Cues: shared/Contract.luau.
+	Wild, client: the herds as one sees them. The server says ten times a second where who is and what it does (shared/Herd); Track
+	makes a way of it, the largest in the picture are critters (Body), all others a few balls (Far).
+
+	Get it with ctx:Get("Wild").
 
 	API
-	  Wild:Row(key) -> any
-	  Wild:Body(key) -> any
-	      critter
-	  Wild:Near(at, reach) -> { any }
-	      rows
+	  Wild:Row(key) -> row | nil        { key, id, line, stuff, coat, size, studs, x, y, z, r, act = name, way = false | id }
+	  Wild:Near(position, reach) -> { row }      the nearest first
+	  Wild:Body(key) -> critter | nil   while it is held (a fight, somebody's hands) whoever holds it moves it; it always gets one then
+	  Wild:At(key) -> CFrame | nil      where its feet stand
+	  Wild:Stats() -> { all, bodies, shapes, ms }
+	Cues
+	  Bowed { key, id, line, stuff, size }      this one asks YOU to play        Rested { key }      it has given up asking
 ]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local Config = require(ReplicatedStorage.Systems.Wild.Config)
+local Habits = require(ReplicatedStorage.Systems.Wild.Habits)
+local Herd = require(ReplicatedStorage.Systems.Wild.Herd)
+local Body = require(script.Body)
+local Bowl = require(script.Bowl)
+local Far = require(script.Far)
+local Track = require(script.Track)
 
 local Wild = { Name = "Wild", Dependencies = { "Big", "Land" } }
 
-function Wild:Row(_key: string): any
-	return nil
+local ctx: any
+local Land: any
+local far: any
+local rows: { [number]: any } = {}
+local list: { any } = {}
+local bodies = 0
+local spent = 0
+local asked: { [number]: number } = {} -- [id] = when the server was asked who that is
+
+local SILENT = 2.5 -- seconds without a word: it is far away
+local BOWS = 46 -- studs: so far one can be asked to play
+local HELD, BOW = Herd.CODE.held, Herd.CODE.bow
+local ACTS = Herd.ACTS
+local atan2, max, clamp, exp = math.atan2, math.max, math.clamp, math.exp
+
+local function find(key: any): any
+	local id = if type(key) == "string" then tonumber(string.match(key, "^w_(%d+)$")) else nil
+	local row = id and rows[id]
+	return if row and row.line then row else nil
 end
 
-function Wild:Body(_key: string): any
-	return nil
+local function face(row): any
+	return {
+		key = row.key,
+		id = row.id,
+		line = row.line,
+		stuff = row.stuff,
+		coat = row.coat,
+		way = row.way,
+		size = row.size,
+		studs = row.studs,
+		x = row.x,
+		y = row.y,
+		z = row.z,
+		r = row.r,
+		act = ACTS[row.act].name,
+	}
 end
 
-function Wild:Near(_at: Vector3, _reach: number): { any }
-	return {}
+function Wild:Row(key: string): any
+	local row = find(key)
+	return row and face(row)
 end
 
-function Wild.Init(_ctx) end
+function Wild:At(key: string): CFrame?
+	local row = find(key)
+	return row and CFrame.new(row.x, row.y, row.z) * CFrame.Angles(0, row.r, 0)
+end
+
+function Wild:Body(key: string): any
+	local row = find(key)
+	return row and row.body and row.body.shown and row.body.critter or nil
+end
+
+function Wild:Near(at: Vector3, reach: number): { any }
+	local found = {}
+	for _, row in list do
+		local d = (row.x - at.X) ^ 2 + (row.z - at.Z) ^ 2
+		if row.line and d < reach * reach then
+			table.insert(found, { d, row })
+		end
+	end
+	table.sort(found, function(a, b)
+		return a[1] < b[1]
+	end)
+	for i, one in found do
+		found[i] = face(one[2])
+	end
+	return found
+end
+
+function Wild:Stats(): any
+	local shapes = 0
+	for _, row in list do
+		shapes += if row.shape then 1 else 0
+	end
+	return { all = #list, bodies = bodies, shapes = shapes, ms = spent }
+end
+
+-- ─── Who is there ────────────────────────────────────────────────────────────────────
+
+local function drop(row)
+	if row.body then
+		row.body:Destroy()
+		row.body = nil
+		bodies -= 1
+	end
+	far:Hide(row)
+	if row.bowed then
+		row.bowed = false
+		ctx.Cue:Publish("Rested", { key = row.key })
+	end
+	rows[row.id] = nil
+	local i = table.find(list, row)
+	if i then
+		list[i] = list[#list]
+		list[#list] = nil
+	end
+end
+
+-- Whoever stands nearest to it.
+local function viewer(row): (Vector3?, any)
+	local best, near, who = nil, math.huge, nil
+	for _, player in Players:GetPlayers() do
+		local body = player.Character
+		local root = body and body.PrimaryPart
+		if root then
+			local at = root.Position
+			local d = (at.X - row.x) ^ 2 + (at.Z - row.z) ^ 2
+			if d < near then
+				best, near, who = at + Vector3.new(0, 1.5, 0), d, player
+			end
+		end
+	end
+	return best, who
+end
+
+local function told(data: buffer, at: number)
+	for from = 0, buffer.len(data) - Herd.ROW, Herd.ROW do
+		local id, x, z, r, size, act = Herd.read(data, from)
+		local row = rows[id]
+		if not row then
+			row = {
+				id = id,
+				key = "w_" .. id,
+				size = size,
+				studs = Herd.studs(id, size),
+				track = Track.new(),
+				x = x,
+				y = 0,
+				z = z,
+				r = r,
+				act = act,
+				slope = 0,
+				pixels = 0,
+			}
+			row.sees = function()
+				return (viewer(row))
+			end
+			rows[id] = row
+			table.insert(list, row)
+		end
+		if not ACTS[act] then
+			act = 1
+		end
+		row.track:Told(at, x, z, r, act, ACTS[act].moves == true)
+		if row.size ~= size then
+			row.size, row.studs = size, Herd.studs(id, size)
+			if row.body then
+				row.body:Size()
+			end
+		end
+	end
+end
+
+local function ask()
+	local now = ctx:Now()
+	local ids = {}
+	for _, row in list do
+		if not row.line and now - (asked[row.id] or 0) > 2 and #ids < 40 then
+			asked[row.id] = now
+			table.insert(ids, row.id)
+		end
+	end
+	if #ids == 0 then
+		return
+	end
+	local ok, answer = ctx.Net:Request("Who", { ids = ids })
+	for _, id in ids do
+		asked[id] = if ok then nil else asked[id]
+	end
+	for _, one in if ok then answer.rows else {} do
+		local row = rows[one.id]
+		if row then
+			row.line, row.stuff, row.coat, row.way = one.line, one.stuff, one.coat, one.way
+			row.swims = Habits[one.line].swims
+		end
+	end
+end
+
+-- ─── Who gets a body ─────────────────────────────────────────────────────────────────
+
+local function rank()
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local place = camera.CFrame
+	local eye, look = place.Position, place.LookVector
+	local focal = camera.ViewportSize.Y / 2 / math.tan(math.rad(camera.FieldOfView) / 2)
+	local now = ctx:Now()
+	for i = #list, 1, -1 do
+		local row = list[i]
+		if now - row.track.last > SILENT then
+			drop(row)
+			continue
+		end
+		local to = Vector3.new(row.x, row.y + row.studs / 2, row.z) - eye
+		local away = to.Magnitude
+		local pixels = row.studs * focal / max(1, away - row.studs * 0.5)
+		if away > row.studs * 2 and to:Dot(look) < -row.studs then
+			pixels *= 0.3 -- behind one's back; one may turn round
+		end
+		if row.act == HELD then
+			pixels += 1e5
+		end
+		row.pixels = pixels
+	end
+	table.sort(list, function(a, b)
+		if a.pixels == b.pixels then
+			return a.id < b.id
+		end
+		return a.pixels > b.pixels
+	end)
+	local most = Config.BODIES[clamp(ctx.Prefs.Quality(), 1, 3)]
+	for _, critter in ctx.Critters.List() do
+		if not critter.wildHome and not critter.portrait then
+			most -= 1
+		end
+	end
+	local new = 2 -- a frame has room for so many
+	for i, row in list do
+		local body = row.body
+		if body then
+			if i > most + 4 or row.pixels < Config.TINY * 0.7 then
+				body:Destroy()
+				row.body = nil
+				bodies -= 1
+			end
+		elseif row.line and new > 0 and i <= most and bodies < most and row.pixels > Config.TINY then
+			new -= 1
+			bodies += 1
+			row.body = Body.new(ctx, row)
+		end
+	end
+end
+
+-- ─── Every picture ───────────────────────────────────────────────────────────────────
+
+-- The ground under it, and how much it leans along the slope.
+local function stand(row, dt: number, moved: boolean)
+	if not moved and row.stands then
+		return
+	end
+	local x, z = row.x, row.z
+	local y = Land:Height(x, z)
+	local slope = 0
+	if row.swims and y < 0 then
+		y = max(y, -0.3 * row.studs) -- it swims: what is over the water is its back and head
+	elseif row.pixels > 24 then
+		local reach = 0.4 * row.studs
+		local sx, sz = -math.sin(row.r) * reach, -math.cos(row.r) * reach
+		local ahead, behind = Land:Height(x + sx, z + sz), Land:Height(x - sx, z - sz)
+		slope = clamp(atan2(ahead - behind, 2 * reach) * 0.8, -0.45, 0.45)
+	end
+	if not row.stands then
+		row.y, row.slope = y, slope
+	else
+		local k = 1 - exp(-dt * 12)
+		row.y += (y - row.y) * k
+		row.slope += (slope - row.slope) * k
+	end
+	row.stands = math.abs(y - row.y) < 0.02 and math.abs(slope - row.slope) < 0.005 or nil
+	if row.stands then
+		row.y = y
+	end
+end
+
+local function bows(row)
+	local on = row.act == BOW
+	if on and not row.bowed then
+		local _, who = viewer(row)
+		local root = who == ctx.Player and ctx.Player.Character.PrimaryPart
+		if
+			root
+			and (root.Position.X - row.x) ^ 2 + (root.Position.Z - row.z) ^ 2 < (BOWS + 2 * row.studs) ^ 2
+		then
+			row.bowed = true
+			ctx.Cue:Publish(
+				"Bowed",
+				{ key = row.key, id = row.id, line = row.line, stuff = row.stuff, size = row.size }
+			)
+		end
+	elseif not on and row.bowed then
+		row.bowed = false
+		ctx.Cue:Publish("Rested", { key = row.key })
+	end
+end
+
+local function step(dt: number)
+	local began = os.clock()
+	local now = ctx:Now()
+	for _, row in list do
+		local x, z, r, act, speed, turn = row.track:At(now)
+		local moved = x ~= row.x or z ~= row.z
+		row.x, row.z, row.r, row.act = x, z, r, act
+		if not row.line then
+			continue
+		end
+		stand(row, dt, moved)
+		bows(row)
+		local body = row.body
+		if body then
+			if act == HELD then
+				body:Take()
+			else
+				body:Back()
+			end
+			body:Step(now, x, row.y, z, r, act, speed, turn, row.slope)
+		end
+		if body and body.shown and body.critter.level ~= "off" then
+			far:Hide(row)
+			row.seen = true
+		elseif row.pixels > 3 then
+			far:Show(row, x, row.y, z, r, act, speed, now)
+		else
+			far:Hide(row)
+		end
+	end
+	far:Flush()
+	spent += ((os.clock() - began) * 1000 - spent) * 0.05
+end
+
+function Wild.Init(context)
+	ctx = context
+	Land = ctx:Get("Land")
+	table.clear(rows)
+	table.clear(list)
+	table.clear(asked)
+	bodies = 0
+	far = Far.new(ctx)
+	Bowl.start(ctx)
+	ctx.Net:On("Herd", told)
+	ctx.Net:On("Gone", function(gone)
+		for _, id in gone.ids do
+			if rows[id] then
+				drop(rows[id])
+			end
+		end
+	end)
+	ctx:OnStep(rank, { hz = 5, name = "rank" })
+	ctx:OnStep(ask, { hz = 4, name = "ask" })
+	ctx:OnStep(step, { name = "step" })
+	ctx.Bin:Add(function()
+		for i = #list, 1, -1 do
+			local row = list[i]
+			if row.body then
+				row.body:Destroy()
+			end
+			list[i] = nil
+		end
+	end)
+end
 
 return Wild

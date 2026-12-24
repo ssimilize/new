@@ -1,0 +1,235 @@
+-- The friends of a player: Big Mama from the first minute, the team, names, coats, what each can hold, and what a cheat gets.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Memories, Lines = t.Content("Memories"), t.Content("Lines")
+	local Config = t.Shared("Friends", "Config")
+
+	local function world()
+		local h = t.TestKernel.new({ systems = { "big", "friends" } })
+		local Friends, Big = h:System("Friends"), h:System("Big")
+		-- Puts the figure of a player somewhere, as the engine would.
+		local function stand(player, x, z)
+			local root = { CFrame = t.Roblox.CFrame.new(x, 3, z) }
+			player.Character = {
+				FindFirstChild = function(_, name)
+					return if name == "HumanoidRootPart" then root else nil
+				end,
+			}
+		end
+		return h, Friends, Big, stand
+	end
+	local function wild(line, more)
+		local new = { line = line or "budling", stuff = "ink", way = "giveBack", start = 1 }
+		for k, v in more or {} do
+			new[k] = v
+		end
+		return new
+	end
+
+	describe("Friends", function()
+		it("gives everybody Big Mama, once, without a fuss", function()
+			local h, Friends, Big = world()
+			local p = h:Join()
+			expect(Friends:Team(p)).toEqual({ "m1" })
+			local mama = Friends:Get(p, "m1")
+			expect({ mama.line, mama.stuff, mama.way, mama.start }).toEqual({ "staticat", "ink", "mama", 3 })
+			expect(Friends:Holds(p, "m1")).toBe(3)
+			expect(#h:Events(p, "Friends.Joined")).toBe(0)
+			local key = Friends:Key(p, "m1")
+			expect({ Friends:Of(key) }).toEqual({ p.UserId, "m1" })
+			h:Call(p, "Big.Size", { key = key, size = 1 })
+			expect(Big:Size(key)).toBe(1)
+			p = h:Rejoin(p, 100) or p
+			expect(Friends:List(p)).toEqual({ "m1" })
+		end)
+
+		it("lets a new friend walk along while there is room", function()
+			local h, Friends = world()
+			local p = h:Join()
+			for _ = 1, 3 do
+				Friends:Join(p, wild())
+			end
+			expect(Friends:Team(p)).toEqual({ "m1", "m2", "m3" })
+			expect(Friends:List(p)).toEqual({ "m1", "m2", "m3", "m4" })
+			expect(h:LastEvent(p, "Friends.Joined").payload.id).toBe("m4")
+			expect(h:Client(p).profile.Friends.book.budling_ink).toBe(true)
+		end)
+
+		it("rides only friends, each once", function()
+			local h, Friends = world()
+			local p, q = h:Join(), h:Join()
+			Friends:Join(p, wild())
+			expect(h:Call(p, "Friends.Team", { ids = { "m2", "m1" } }).team).toEqual({ "m2", "m1" })
+			h:Advance(2)
+			h:Reject(p, "Friends.Team", { ids = { "m2", "m2" } })
+			h:Advance(2)
+			h:Reject(p, "Friends.Team", { ids = { "m9" } })
+			h:Advance(2)
+			h:Reject(q, "Friends.Team", { ids = { "m2" } })
+			expect(Friends:Lead(p)).toBe("m2")
+			local no = Friends:RegisterBlock("test", function(_, what)
+				return what == "team"
+			end)
+			h:Advance(2)
+			h:Reject(p, "Friends.Team", { ids = { "m1" } })
+			no()
+		end)
+
+		it("grows with what it has seen: three first times a horse, eight a house, twenty a hill", function()
+			local h, Friends = world()
+			local p = h:Join()
+			local id = Friends:Join(p, wild("budling", { start = 0 }))
+			local holds = {}
+			for n = 1, 20 do
+				expect(Friends:Remember(p, Memories.List[n].id, id)).toBe(n)
+				holds[n] = Friends:Holds(p, id)
+			end
+			expect({ holds[2], holds[3], holds[7], holds[8], holds[19], holds[20] }).toEqual({
+				0,
+				1,
+				1,
+				2,
+				2,
+				3,
+			})
+			expect(Friends:Remember(p, Memories.List[1].id, id)).toBe(20)
+			expect(#h:Events(p, "Friends.Remembered")).toBe(20)
+			expect(h:LastEvent(p, "Friends.Remembered").payload.grew).toBe(true)
+			expect(Friends:Remember(p, "race")).toBe(21) -- the whole team
+			expect(Friends:Get(p, "m1").memories.race ~= nil).toBe(true)
+		end)
+
+		it("leaves the team, never the last one", function()
+			local h, Friends = world()
+			local p = h:Join()
+			local id = Friends:Join(p, wild())
+			expect(Friends:Leave(p, "m9")).toBe(false)
+			expect(Friends:Leave(p, "m1")).toBe(true)
+			expect(Friends:Team(p)).toEqual({ id })
+			expect(Friends:Leave(p, id)).toBe(false)
+			expect(#Friends:List(p)).toBe(2)
+			local posted = Friends:RegisterPost("test", function(_, one)
+				return one == "m1"
+			end)
+			-- At work it may be large without standing anywhere, but the hand does not pay: nobody has opened a purse "home" here.
+			h:Reject(p, "Big.Size", { key = Friends:Key(p, "m1"), size = 1 })
+			posted()
+		end)
+
+		it("goes over to somebody else whole, in one go, and is never there twice", function()
+			local h, Friends = world()
+			local p, q = h:Join(), h:Join()
+			local id = Friends:Join(p, wild("budling", { start = 0 }))
+			Friends:Remember(p, "race", id)
+			h:Call(p, "Friends.Name", { id = id, name = "Pip" })
+			expect({ Friends:Move(p, "m1", q) }).toEqual({ nil, "mama" })
+			expect({ Friends:Move(p, "m7", q) }).toEqual({ nil, "away" })
+			expect({ Friends:Move(p, id, p) }).toEqual({ nil, "away" })
+			local new = Friends:Move(p, id, q)
+			expect(new).toBe("m2")
+			expect(Friends:Get(p, id)).toBe(nil)
+			expect(Friends:Team(p)).toEqual({ "m1" })
+			local got = Friends:Get(q, new)
+			expect({ got.name, got.memories.race ~= nil, got.line }).toEqual({ "Pip", true, "budling" })
+			expect(Friends:Team(q)).toEqual({ "m1", "m2" })
+			expect({ Friends:Move(p, id, q) }).toEqual({ nil, "away" })
+			expect(h:Client(p).profile.Friends.monsters[id]).toBe(nil)
+			expect(h:Client(q).profile.Friends.monsters[new].name).toBe("Pip")
+		end)
+
+		it("cannot be bigger than it can hold", function()
+			local h, Friends = world()
+			local p = h:Join()
+			local id = Friends:Join(p, wild("budling", { start = 0 }))
+			h:Call(p, "Friends.Team", { ids = { id, "m1" } })
+			expect(h:Reject(p, "Big.Size", { key = Friends:Key(p, id), size = 1 })).toBe(
+				"It cannot be that big yet."
+			)
+		end)
+
+		it("sets one down, which keeps its lights until it is whistled for", function()
+			local h, Friends, Big, stand = world()
+			local p = h:Join()
+			Friends:Join(p, wild())
+			local key = Friends:Key(p, "m2")
+			h:Reject(p, "Big.Size", { key = key, size = 1 }) -- it runs behind her: a kitten
+			h:Reject(p, "Friends.Set", { id = "m2" }) -- she stands nowhere yet
+			stand(p, 40, -20)
+			h:Advance(2)
+			h:Call(p, "Friends.Set", { id = "m2" })
+			h:Call(p, "Big.Size", { key = key, size = 1 })
+			expect(Friends:Out(p)).toEqual({ { id = "m2", key = key, x = 40, z = -20, size = 1 } })
+			expect(Friends:By(45, -20, 10)).toEqual({ key })
+			expect(h:Client(p).global.Friends.out[key].x).toBe(40)
+			expect(Big:Free(p)).toBe(0)
+			h:Advance(2)
+			h:Call(p, "Friends.Whistle", {})
+			expect(Friends:Out(p)).toEqual({})
+			expect(Big:Free(p)).toBe(1)
+			h:Advance(2)
+			h:Reject(p, "Friends.Set", { id = "m1" }) -- she rides this one
+			h:Advance(2)
+			h:Call(p, "Friends.Set", { id = "m2" })
+			stand(p, 400, -20)
+			h:Advance(2)
+			expect(Friends:Out(p)).toEqual({}) -- too far: it runs after her
+		end)
+
+		it("takes the lights home when another one leads", function()
+			local h, Friends, Big = world()
+			local p = h:Join()
+			Friends:Join(p, wild())
+			h:Call(p, "Big.Size", { key = Friends:Key(p, "m1"), size = 1 })
+			h:Call(p, "Friends.Team", { ids = { "m2", "m1" } })
+			expect(Big:Size(Friends:Key(p, "m1"))).toBe(0)
+			expect(Big:Free(p)).toBe(1)
+		end)
+
+		it("wins a family by hearts, more of them for the rare ones", function()
+			local h, Friends = world()
+			local p = h:Join()
+			for _, line in Lines.List do
+				local full = Config.HEARTS[line.rarity]
+				for n = 1, full do
+					expect({ Friends:Trust(p, line.id, 1) }).toEqual({ n, n == full })
+				end
+				expect(Friends:Knows(p, line.id)).toBe(true)
+				expect((Friends:Trust(p, line.id, 1))).toBe(full)
+			end
+		end)
+
+		it("wears only what she has", function()
+			local h, Friends = world()
+			local p = h:Join()
+			local coat = next(t.Content("Coats").ById)
+			h:Reject(p, "Friends.Dress", { id = "m1", coat = coat })
+			Friends:Own(p, "coat", coat)
+			h:Advance(1)
+			expect(h:Call(p, "Friends.Dress", { id = "m1", coat = coat }).coat).toBe(coat)
+			h:Advance(1)
+			expect(h:Call(p, "Friends.Dress", { id = "m1", coat = "none" }).coat).toBe(false)
+		end)
+
+		it("has a name, if it is a fit one", function()
+			local h, Friends = world()
+			local p = h:Join()
+			h:Call(p, "Friends.Name", { id = "m1", name = "  Lady   Boom " })
+			expect(Friends:Get(p, "m1").name).toBe("Lady Boom")
+			h:Advance(4)
+			h:Call(p, "Friends.Name", { id = "m1", name = "" })
+			expect(Friends:Get(p, "m1").name).toBe("")
+			h:Advance(4)
+			h:Reject(p, "Friends.Name", { id = "m7", name = "Mine" })
+		end)
+
+		it("keeps four hundred at most", function()
+			local h, Friends = world()
+			local p = h:Join()
+			for _ = 2, Config.MOST do
+				Friends:Join(p, wild())
+			end
+			expect(Friends:Join(p, wild())).toBe(nil)
+			expect(#Friends:List(p)).toBe(Config.MOST)
+		end)
+	end)
+end

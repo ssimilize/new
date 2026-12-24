@@ -8,27 +8,37 @@
 	"depends_on": [
 		"big",
 		"land",
-		"mount"
+		"mount",
+		"friends"
 	],
 	"api": [
 		"Wild:Get(key) -> any",
 		"Wild:Near(x, z, reach) -> { any }",
 		"Wild:Spawn(row) -> string?",
+		"Wild:Herd(set) -> { string }",
 		"Wild:Remove(key, why) -> ()",
 		"Wild:Hold(key, why) -> boolean",
 		"Wild:Free(key) -> ()",
 		"Wild:Meet(player, key) -> boolean",
-		"Wild:RegisterWay(id, fn) -> ()"
+		"Wild:Tell(key, act, seconds, x?, z?) -> ()",
+		"Wild:Follow(key, who, seconds?) -> ()",
+		"Wild:RegisterWay(id, fn) -> ()",
+		"Wild:Ready(player, way) -> boolean",
+		"Wild:Rest(player, way) -> ()",
+		"Wild:Mark(player, way, x, z) -> boolean",
+		"Wild:Marks(player) -> { any }",
+		"Wild:Unmark(player, mark) -> ()"
 	],
 	"events": [
 		"Topics Came, Left",
+		"Cues Bowed, Rested",
 		"Actions Who"
 	],
 	"extension_points": [
 		"content/Lands.luau homes: who lives where",
 		"content/Ways.luau with Wild:RegisterWay: a new way to a friend"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 3,
 		"instances": 2500,

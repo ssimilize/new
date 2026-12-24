@@ -1,0 +1,113 @@
+-- The herds on the screen: who is told is there, stands where the server says, moves smoothly, and is gone when it is far.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Config = t.Shared("Wild", "Config")
+
+	local function world()
+		local at = {}
+		local h = t.TestKernel.new({
+			systems = { "big", "land", "friends", "wild" },
+			stubs = {
+				Mount = {
+					Where = function(_, player)
+						return at[player]
+					end,
+					Lead = function()
+						return nil
+					end,
+					Noticed = function(_, player)
+						return if at[player] and at[player].stuff == "fluff" then 0.25 else 1
+					end,
+					Busy = function()
+						return nil
+					end,
+					Within = function()
+						return {}
+					end,
+				},
+			},
+			startTime = 1_800_000_720,
+		})
+		local p = h:Join()
+		local Wild = h:System("Wild")
+		h:Advance(((12 - h:System("Land"):Hour()) % 24) * 60)
+		at[p] = { x = 335, z = 330, r = 0, land = "toon" }
+		local c = t.ClientHarness.new(h, p, { clients = { "big", "land", "wild" } })
+		local V3, CF = t.Roblox.Vector3, t.Roblox.CFrame
+		local function stand(x, z)
+			at[p] = { x = x, z = z, r = 0, land = "toon" }
+			local y = h:System("Land"):Height(x, z)
+			c.character.PrimaryPart.CFrame = CF.new(x, y + 3, z)
+			c.world.workspace.CurrentCamera.CFrame =
+				CF.lookAt(V3.new(x, y + 16, z + 20), V3.new(x, y, z - 30))
+		end
+		stand(335, 330)
+		return h, p, Wild, c, stand
+	end
+
+	describe("Wild on the screen", function()
+		it("shows everybody who is near, where they are", function()
+			local _, _, Wild, c, stand = world()
+			c:Advance(4)
+			expect(c:Problems()).toEqual({})
+			local mine = c.kernel:Get("Wild")
+			local near = Wild:Near(335, 330, Config.SEEN[1] - 15)
+			expect(#near > 4).toBe(true)
+			for _, row in near do
+				local seen = mine:Row(row.key)
+				expect(seen ~= nil).toBe(true)
+				expect({ seen.line, seen.size, seen.stuff }).toEqual({ row.line, row.size, row.stuff })
+				expect(math.sqrt((seen.x - row.x) ^ 2 + (seen.z - row.z) ^ 2) < 12).toBe(true)
+			end
+			expect(mine:Stats().all >= #near).toBe(true)
+			-- Far away nobody of them is left, neither as a row nor as a body.
+			stand(-600, -600)
+			c:Advance(5)
+			expect(mine:Row(near[1].key)).toBe(nil)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("moves without a jump, also when packets are lost or late", function()
+			local h, _, Wild, c = world()
+			c:Advance(3)
+			local mine = c.kernel:Get("Wild")
+			local key = Wild:Near(335, 330, 100)[1].key
+			local from = Wild:Get(key)
+			Wild:Tell(key, "sit", 5, from.x + 30, from.z)
+			c.network.streams = {}
+			for i = 1, 60 do
+				c.network.streams[i] = if i % 5 == 0 then "lost" elseif i % 7 == 0 then "late" else "fine"
+			end
+			local was, most = mine:At(key).Position, 0
+			for _ = 1, 150 do
+				c:Advance(1 / 30, 1 / 30)
+				local now = mine:At(key).Position
+				most = math.max(most, (now - was).Magnitude)
+				was = now
+			end
+			expect(most < 1.6).toBe(true)
+			expect(math.abs(was.X - Wild:Get(key).x) < 2.5).toBe(true)
+			expect(h ~= nil).toBe(true)
+		end)
+
+		it("tells the ring who wants to play, and when it has given up", function()
+			local _, _, Wild, c = world()
+			local told = {}
+			c.world:Run(function()
+				c.kernel:_cue("Wild.Bowed"):Connect(function(who)
+					table.insert(told, "bowed " .. who.key)
+				end)
+				c.kernel:_cue("Wild.Rested"):Connect(function(who)
+					table.insert(told, "rested " .. who.key)
+				end)
+			end)
+			c:Advance(3)
+			local one = Wild:Near(335, 330, 60)[1]
+			Wild:Tell(one.key, "bow", 3, 337, 326)
+			c:Advance(18)
+			expect(table.find(told, "bowed " .. one.key) ~= nil).toBe(true)
+			expect(table.find(told, "rested " .. one.key) ~= nil).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+end

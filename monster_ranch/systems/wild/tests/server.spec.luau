@@ -1,0 +1,367 @@
+-- The herds on the server: they live, they are told in eight bytes, nobody can ask them for anything.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Herd, Config = t.Shared("Wild", "Herd"), t.Shared("Wild", "Config")
+	local Lands = t.Content("Lands")
+	local CODE = Herd.CODE
+
+	local function world(more)
+		local at = {} -- [player] = { x, z, r, size, stuff }
+		local Mount = {
+			Where = function(_, player)
+				return at[player]
+			end,
+			Lead = function(_, player)
+				return at[player] and "x_" .. player.UserId
+			end,
+			Noticed = function(_, player)
+				return if at[player] and at[player].stuff == "fluff" then 0.25 else 1
+			end,
+			Busy = function()
+				return nil
+			end,
+			Within = function(_, x, z, reach)
+				local list = {}
+				for player, place in at do
+					if (place.x - x) ^ 2 + (place.z - z) ^ 2 < reach * reach then
+						table.insert(list, player)
+					end
+				end
+				return list
+			end,
+		}
+		local h = t.TestKernel.new({
+			systems = { "big", "land", "friends", "wild" },
+			stubs = { Mount = Mount, Home = more and more.Home },
+			startTime = 1_800_000_720,
+		})
+		h:System("Big"):RegisterKind("x", {
+			Look = function(key)
+				for player, place in at do
+					if key == "x_" .. player.UserId then
+						return { natural = place.size or 0, cap = 3, owner = false, may = false }
+					end
+				end
+				return nil
+			end,
+		})
+		local Wild = h:System("Wild")
+		-- To an hour of the day.
+		local function hour(want)
+			local now = h:System("Land"):Hour()
+			h:Advance(((want - now) % 24) * 60)
+		end
+		return h, Wild, at, hour
+	end
+
+	local function rows(h, player)
+		local got = h.adapters.log.streams[player]
+		local packet = got and got["Wild.Herd"]
+		local list = {}
+		if packet then
+			for i = 4, buffer.len(packet.packet) - Herd.ROW, Herd.ROW do
+				local id, x, z, r, size, act = Herd.read(packet.packet, i)
+				list[id] = { id = id, x = x, z = z, r = r, size = size, act = act }
+			end
+		end
+		return list, packet
+	end
+
+	-- A quiet kitten-sized one alone on level ground near the middle of Toon.
+	local function one(h, Wild, more)
+		local row = { line = "staticat", stuff = "ink", size = 1, x = 300, z = 10 }
+		for k, v in more or {} do
+			row[k] = v
+		end
+		local key = Wild:Spawn(row)
+		h:Advance(0.2)
+		return key
+	end
+
+	describe("Wild", function()
+		it("has about six hundred, each family at home in its land", function()
+			local _, Wild = world()
+			local stats = Wild:Stats()
+			expect(stats.all > 450 and stats.all < 800).toBe(true)
+			for _, row in Wild:Near(0, 0, 5000) do
+				expect(Lands.at(row.x, row.z) == row.land).toBe(true)
+			end
+		end)
+
+		it("sleeps where nobody is", function()
+			local h, Wild, at = world()
+			local p = h:Join()
+			h:Advance(1)
+			expect(Wild:Stats().awake).toBe(0)
+			expect((rows(h, p))).toEqual({})
+			at[p] = { x = 335, z = 330, r = 0 }
+			h:Advance(5) -- the herds take turns, one a step
+			expect(Wild:Stats().awake > 0).toBe(true)
+			expect(next((rows(h, p))) ~= nil).toBe(true)
+		end)
+
+		it("tells a player only of those near him, whole again in half a second", function()
+			local h, Wild, at, hour = world()
+			local p = h:Join()
+			hour(12)
+			at[p] = { x = 250, z = 250, r = 0 }
+			h:Advance(2)
+			local told = {}
+			for _ = 1, 6 do
+				h:Advance(0.1)
+				for id, row in rows(h, p) do
+					told[id] = row
+				end
+			end
+			local all = 0
+			for _, row in Wild:Near(250, 250, Config.SEEN[1] - 6) do
+				all += 1
+				expect(told[row.id] ~= nil).toBe(true)
+				expect(math.abs(told[row.id].x - row.x) < 8).toBe(true)
+			end
+			expect(all > 5).toBe(true)
+			for _, row in told do
+				expect((row.x - 250) ^ 2 + (row.z - 250) ^ 2 < (Config.SEEN[row.size + 1] + 6) ^ 2).toBe(true)
+			end
+		end)
+
+		it("stands still in a fight, for one at a time", function()
+			local h, Wild, at = world()
+			local p = h:Join()
+			at[p] = { x = 300, z = 40, r = 0 }
+			local key = one(h, Wild)
+			expect(Wild:Hold(key, "ring")).toBe(true)
+			expect(Wild:Hold(key, "hold")).toBe(false)
+			local x = Wild:Get(key).x
+			h:Advance(20)
+			expect(Wild:Get(key).x).toBe(x)
+			expect(Wild:Get(key).act).toBe("held")
+			Wild:Free(key)
+			h:Advance(1)
+			expect(Wild:Hold(key, "ring")).toBe(true)
+		end)
+
+		it("is met once a day, also by who leaves and comes back", function()
+			local h, Wild = world()
+			local p = h:Join()
+			local key = one(h, Wild)
+			expect(Wild:Meet(p, key)).toBe(true)
+			expect(Wild:Meet(p, key)).toBe(false)
+			p = h:Rejoin(p, 60) or p
+			expect(Wild:Meet(p, key)).toBe(false)
+			h:Advance(86400)
+			expect(Wild:Meet(p, key)).toBe(true)
+		end)
+
+		it("says who they are, but not of one that came for somebody else", function()
+			local h, Wild = world()
+			local p, q = h:Join(), h:Join()
+			local mine = Wild:Get(one(h, Wild, { only = p.UserId, way = "hiccups" }))
+			expect(h:Call(p, "Wild.Who", { ids = { mine.id } }).rows).toEqual({
+				{ id = mine.id, line = "staticat", stuff = "ink", coat = false, way = "hiccups" },
+			})
+			expect(h:Call(q, "Wild.Who", { ids = { mine.id } }).rows).toEqual({})
+			h:Leave(p)
+			expect(Wild:Get(mine.key)).toBe(nil)
+		end)
+
+		it("goes when its time is over and nobody looks", function()
+			local h, Wild, at = world()
+			local p = h:Join()
+			at[p] = { x = 300, z = 40, r = 0 }
+			local key = one(h, Wild, { life = 5 })
+			local id = Wild:Get(key).id
+			h:Advance(7)
+			expect(Wild:Get(key) ~= nil).toBe(true) -- before her eyes nobody vanishes
+			at[p].x = 1500
+			h:Advance(3)
+			expect(Wild:Get(key)).toBe(nil)
+			expect(Wild:Stats().all > 0 and id > 0).toBe(true)
+		end)
+
+		it("gives its lights away only in its sleep", function()
+			local h, Wild, at, hour = world()
+			local Big = h:System("Big")
+			local p = h:Join()
+			hour(12)
+			at[p] = { x = 335, z = 330, r = 0 }
+			h:Advance(1)
+			local big
+			for _, row in Wild:Near(335, 330, 90) do
+				big = big or row.line == "budling" and row.size == 1 and row or nil
+			end
+			expect((Big:May(p, big.key, 0, true))).toBe(false)
+			hour(23)
+			h:Advance(30)
+			expect((Big:May(p, big.key, 0, true))).toBe(true)
+			Big:SetSize(p, big.key, 0, true)
+			expect(Wild:Get(big.key).size).toBe(0)
+			h:Advance(120)
+			expect(Wild:Get(big.key).size).toBe(1)
+		end)
+
+		it("grows a new one when nobody looks", function()
+			local h, Wild, at = world()
+			local p = h:Join()
+			local before = Wild:Stats().all
+			at[p] = { x = 335, z = 330, r = 0 }
+			h:Advance(1)
+			Wild:Remove(Wild:Near(335, 330, 200)[1].key, "friend")
+			h:Advance(Config.GROW + 5)
+			expect(Wild:Stats().all).toBe(before - 1)
+			at[p] = { x = -600, z = -600, r = 0 }
+			h:Advance(5)
+			expect(Wild:Stats().all).toBe(before)
+		end)
+
+		it("loses a baby near who can be a hill, and it finds its herd behind her", function()
+			local h, Wild, at, hour = world()
+			local Big, Friends = h:System("Big"), h:System("Friends")
+			local p = h:Join()
+			hour(10)
+			at[p] = { x = 0, z = 0, r = 0, size = 0, land = "toon" }
+			local function baby()
+				for _, row in Wild:Near(at[p].x, at[p].z, 420) do
+					if row.way == "lostBaby" then
+						return row
+					end
+				end
+				return nil
+			end
+			h:Advance(30)
+			expect(baby()).toBe(nil) -- three lights are no hill yet
+			for _, reason in { "friend", "jelly", "clay", "plush", "foil", "painted" } do
+				Big:Grant(p, reason)
+			end
+			h:Advance(60)
+			local one = baby()
+			expect(one ~= nil).toBe(true)
+			expect((one.x ^ 2 + one.z ^ 2) > Config.SEEN[1] ^ 2).toBe(true) -- nobody sees it come
+			local mother
+			for _, row in Wild:Near(one.x, one.z, 480) do
+				if row.line == one.line and row.size == 2 and not mother then
+					mother = row
+				end
+			end
+			expect(mother ~= nil).toBe(true)
+
+			-- As a kitten one is nobody.
+			at[p].x, at[p].z = one.x + 20, one.z
+			h:Advance(20)
+			local was = Wild:Get(one.key)
+			expect((was.x - one.x) ^ 2 + (was.z - one.z) ^ 2 < 90 ^ 2).toBe(true)
+			expect(#Friends:List(p)).toBe(1)
+
+			-- As a hill one is its mother. She goes to the herd, not faster than small feet.
+			at[p].size = 3
+			for _ = 1, 400 do
+				local dx, dz = mother.x - at[p].x, mother.z - at[p].z
+				local d = math.sqrt(dx * dx + dz * dz)
+				if d > 4 then
+					at[p].x += dx / d * 4
+					at[p].z += dz / d * 4
+				end
+				h:Advance(0.4)
+				if #Friends:List(p) > 1 then
+					break
+				end
+			end
+			local got = Friends:Get(p, "m2")
+			expect({ got.line, got.way, got.stuff, got.start }).toEqual({ one.line, "lostBaby", "ink", 0 })
+			expect(Friends:Knows(p, one.line)).toBe(true)
+			expect(Wild:Get(one.key)).toBe(nil)
+			expect(Wild:Ready(p, "lostBaby")).toBe(false)
+			h:Advance(60)
+			expect(baby()).toBe(nil) -- it rests
+		end)
+
+		it("has a bowl at the gate: lights in, two hours away, and somebody sits in it", function()
+			local h, Wild, at = world({
+				Home = {
+					Spot = function(_, _player, x, z)
+						return x, z
+					end,
+				},
+			})
+			local Friends, Big = h:System("Friends"), h:System("Big")
+			local p = h:Join()
+			at[p] = { x = 0, z = 30, r = 0, land = "toon" }
+			h:Reject(p, "Wild.Bowl", { lights = 1 }) -- the first evening is not over
+			h:Advance(Config.BOWL.after + 5)
+			h:Reject(p, "Wild.Bowl", { lights = 3 }) -- she has only one
+			h:Advance(2)
+			h:Reject(p, "Wild.Bowl", { lights = 2 })
+			h:Advance(2)
+			at[p].z = -40
+			h:Reject(p, "Wild.Bowl", { lights = 1 }) -- from afar
+			at[p].z = 40
+			h:Advance(2)
+			h:Call(p, "Wild.Bowl", { lights = 1 })
+			expect(Big:Free(p)).toBe(1) -- lent only while she is away
+			h:Advance(30)
+			expect(#Friends:List(p)).toBe(1)
+			at[p] = nil
+			local was = p
+			p = h:Rejoin(p, 600) or p
+			at[was], at[p] = nil, { x = 0, z = -40, r = 0, land = "toon" }
+			h:Advance(5)
+			expect(#Wild:Near(9, 48, 30)).toBe(0) -- too early
+			at[p] = nil
+			was = p
+			p = h:Rejoin(p, Config.BOWL.away) or p
+			at[was], at[p] = nil, { x = 0, z = -40, r = 0, land = "toon" }
+			h:Advance(5)
+			local there = Wild:Near(9, 48, 20)[1]
+			expect({ there.way, there.size, there.line, there.only }).toEqual({
+				"puddle",
+				1,
+				"twinklet",
+				p.UserId,
+			})
+			at[p].z = 40
+			h:Advance(3)
+			local got = Friends:Get(p, "m2")
+			expect({ got.line, got.way, got.start }).toEqual({ "twinklet", "puddle", 1 })
+			h:Reject(p, "Wild.Bowl", { lights = 1 }) -- it is still warm
+		end)
+
+		it("leaves one that came with a way alone: it never asks to play by itself", function()
+			local h, Wild, at, hour = world()
+			local p = h:Join()
+			hour(12)
+			at[p] = { x = 30, z = 30, r = 0, land = "toon" }
+			local key =
+				Wild:Spawn({ line = "mossbun", stuff = "ink", size = 0, x = 34, z = 30, way = "hiccups" })
+			for _ = 1, 40 do
+				h:Advance(1)
+				local act = Wild:Get(key).act
+				expect(act ~= "bow" and act ~= "boop").toBe(true)
+			end
+		end)
+
+		it("keeps three marks, and no more", function()
+			local h, Wild = world()
+			local p = h:Join()
+			for i = 1, 3 do
+				expect(Wild:Mark(p, "bowl", i, 0)).toBe(true)
+			end
+			expect(Wild:Mark(p, "bowl", 4, 0)).toBe(false)
+			p = h:Rejoin(p, 100) or p
+			expect(#Wild:Marks(p)).toBe(3)
+			Wild:Unmark(p, Wild:Marks(p)[1])
+			expect(Wild:Marks(p)[1].x).toBe(2)
+			expect(Wild:Marks(p)[1].land).toBe("toon")
+		end)
+	end)
+
+	describe("Herd", function()
+		it("says one monster in eight bytes", function()
+			local data = buffer.create(8)
+			Herd.write(data, 0, 65535, -1949.94, 1200.06, 3.1, 3, CODE.arrive)
+			local id, x, z, r, size, act = Herd.read(data, 0)
+			expect({ id, size, act }).toEqual({ 65535, 3, CODE.arrive })
+			expect(math.abs(x + 1949.94) < 0.04 and math.abs(z - 1200.06) < 0.04).toBe(true)
+			expect(math.abs(r - 3.1) < 0.02).toBe(true)
+		end)
+	end)
+end

@@ -24,17 +24,22 @@ return function(T, Content)
 				}),
 				rate = 3,
 			},
+			-- One of the other two stays where she stands, in the size it has
+			Set = { args = T.struct({ id = T.id }), rate = 2 },
+			-- It comes back, its lights too; without an id all of them
+			Whistle = { args = T.struct({ id = T.optional(T.id) }), rate = 2 },
 		},
 		Events = {
 			"Joined", -- { id, line, stuff, way }
-			"Remembered", -- { id, kind, holds }: a picture for its album
+			"Remembered", -- { id, kind, holds, grew }: a picture for its album; grew = it can hold a bigger body now
 		},
 		Topics = {
 			"Joined", -- player, { id, line, stuff, way }
 			"Remembered", -- player, { id, kind }
 			"Trusted", -- player, { line, hearts, full }
 			"Team", -- player, {}: who walks along, or how they look
+			"Out", -- player, { key, on }: one was set down, or came back
 		},
-		State = { profile = true },
+		State = { profile = true, global = true },
 	}
 end

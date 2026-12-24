@@ -3,4 +3,28 @@
 The monsters a player owns, and what each of them can hold.
 
 Contract, cheat and budget: `design/wild/CONTRACTS.md`, section friends. Messages: `src/shared/Contract.luau`. State and API: the headers of
-`src/server/init.luau` and `src/client/init.luau`. What the player sees and the rules with their numbers: the lane writes them here.
+`src/server/init.luau` and `src/client/init.luau`.
+
+## What the player sees
+
+- **Big Mama** from the first second. She can hold everything.
+- **Three walk together.** You ride the first. The other two are kittens and run behind you; when you gallop they jump on your back, when you
+  are a house one sits on your head; when you stand they get off, play with each other, and curl up when you stay long (`client/Pal`).
+- **The album** (`Screens/Album`): one friend a page; its four bodies as outlines that fill (3, 8 and 20 different first times), and the 36
+  first times, each on a patch of the land where it was. A real photo lies on it as long as the visit lasts.
+- **The book** (`Screens/Book`): 36 families in nine stuffs, 324 patches; each family with the sentence it is known by and its hearts.
+
+## Decided here
+
+- Where a follower runs is up to each screen; only who they are is told (`global.packs`). Their place is never used for a rule.
+- A set-down friend comes back by itself from 260 studs away. Its lights come back with it.
+- A memory is written as `"<land> <size> <day>"`: enough to draw its patch again; photos are not saved, the engine has no place for them.
+- A friend that goes over to another player (`Move`) takes its name, its first times and its coat along. The coat stays on it.
+  Big Mama never goes, nor the last one, nor one that is set down or at work.
+- `Wish` chooses for all ways who comes: first a family she lacks, then one she lacks in the stuff of this land.
+- What works at home is told by `RegisterPost`: then its lights come from the purse `home`.
+
+## Cheats and their specs
+
+Riding what one does not own, the same one twice, a size it cannot hold, a coat she does not have, lights for one that runs behind, a friend
+in two saves: `tests/friends.spec.luau`.

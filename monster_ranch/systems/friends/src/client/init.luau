@@ -1,35 +1,272 @@
 --[[
-	Friends, client: a STUB, as on the server. Get it with ctx:Get("Friends"). Cues: shared/Contract.luau.
+	Friends, client: what I own, and the two who go along behind every rider near (Pal). The lead belongs to mount.
+
+	Get it with ctx:Get("Friends").
 
 	API
-	  Friends:Get(id) -> any
-	      its row in monsters
-	  Friends:Team() -> { string }
-	      ids
-	  Friends:Holds(id) -> number
-	      0 to 3
-	  Friends:Body(key) -> any
-	      critter of the two who walk behind; the lead belongs to mount
+	  Friends:Get(id) -> row in monsters | nil        Friends:List() -> { id }        Friends:Team() -> { id }
+	  Friends:Holds(id) -> 0..3                       Friends:Key(id) -> body key
+	  Friends:Called(id) -> its name, or that of its family at the size it can hold
+	  Friends:Trust(line) -> hearts, of how many
+	  Friends:Body(key) -> critter | nil              one of those who go along, anybody's
+	  Friends:Pack(user) -> { critter }
+	  Friends.Photos                                  the pictures of the first times of this visit
+	Screens   Friends.Album { id }                    Friends.Book { land }
 ]]
 
-local Friends = { Name = "Friends", Dependencies = { "Big" } }
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local Rules = require(ReplicatedStorage.Content.Big)
+local Lines = require(ReplicatedStorage.Content.Lines)
+local Rng = require(ReplicatedStorage.Packages.Rng)
+local Config = require(ReplicatedStorage.Systems.Friends.Config)
+local Pal = require(script.Pal)
+local Photos = require(script.Photos)
 
-function Friends:Get(_id: string): any
-	return nil
+local Friends = { Name = "Friends", Dependencies = { "Big" }, Screens = { "Album", "Book" }, Photos = Photos }
+
+local ctx: any
+local env: any
+local packs: { [string]: any } = {} -- [u<id>] = { user, pals = { [key] = pal }, leader }
+
+local SHOWN = 170 -- studs from the camera: so far the kittens of others are seen
+local BLINK = 0.25 -- above so many seconds between two looks a speed means nothing
+
+local function mine(path: string): any
+	return ctx.Store:Get("profile.Friends." .. path)
+end
+
+function Friends:Get(id: string): any
+	return mine("monsters." .. id)
+end
+
+function Friends:List(): { string }
+	local list = {}
+	for id in mine("monsters") or {} do
+		table.insert(list, id)
+	end
+	table.sort(list, function(a, b)
+		return (tonumber(string.sub(a, 2)) or 0) < (tonumber(string.sub(b, 2)) or 0)
+	end)
+	return list
 end
 
 function Friends:Team(): { string }
-	return {}
+	return table.clone(mine("team") or {})
 end
 
-function Friends:Holds(_id: string): number
-	return 0
+function Friends:Key(id: string): string
+	return "m_" .. ctx.Player.UserId .. "_" .. string.sub(id, 2)
 end
 
-function Friends:Body(_key: string): any
+function Friends:Holds(id: string): number
+	local monster = Friends:Get(id)
+	if not monster then
+		return 0
+	end
+	local count = 0
+	for _ in monster.memories do
+		count += 1
+	end
+	return Rules.holds(count, monster.start)
+end
+
+function Friends:Called(id: string): string
+	local monster = Friends:Get(id)
+	if not monster then
+		return ""
+	elseif monster.name ~= "" then
+		return monster.name
+	end
+	return Lines.ById[monster.line].names[math.clamp(Friends:Holds(id) + 1, 1, 3)]
+end
+
+function Friends:Trust(line: string): (number, number)
+	return mine("trust." .. line) or 0, Config.HEARTS[Lines.ById[line].rarity]
+end
+
+function Friends:Body(key: string): any
+	for _, pack in packs do
+		local pal = pack.pals[key]
+		if pal then
+			return pal.critter
+		end
+	end
 	return nil
 end
 
-function Friends.Init(_ctx) end
+function Friends:Pack(user: number): { any }
+	local list, pack = {}, packs["u" .. user]
+	for _, pal in if pack then pack.pals else {} do
+		table.insert(list, pal.critter)
+	end
+	return list
+end
+
+-- ─── Those who go along ──────────────────────────────────────────────────────────────
+
+local function clear(name: string)
+	local pack = packs[name]
+	if pack then
+		for _, pal in pack.pals do
+			pal:Destroy()
+		end
+		packs[name] = nil
+	end
+end
+
+-- Whom they follow: the body mount shows, or the figure on foot.
+local function lead(pack, now: number): any
+	local Mount = ctx:Get("Mount")
+	local critter = Mount and Mount:Body(pack.user)
+	local at, r, height
+	if critter and critter.place then
+		at, height = critter.place.Position, critter.height
+		local look = critter.place.LookVector
+		r = Pal.angle(look.X, look.Z)
+	else
+		local player = Players:GetPlayerByUserId(pack.user)
+		local root = player and player.Character and player.Character.PrimaryPart
+		if not root then
+			return nil
+		end
+		local look = root.CFrame.LookVector
+		at, r, height = root.Position - Vector3.new(0, 3, 0), Pal.angle(look.X, look.Z), 5
+	end
+	local leader = pack.leader
+	if not leader then
+		leader = { at = at, r = r, height = height, speed = 0, vx = 0, vz = 0, still = 0, seen = now }
+		pack.leader = leader
+	end
+	local dt = now - leader.seen
+	if dt > 0 and dt < BLINK then
+		local k = 1 - math.exp(-dt * 10)
+		leader.vx += ((at.X - leader.at.X) / dt - leader.vx) * k
+		leader.vz += ((at.Z - leader.at.Z) / dt - leader.vz) * k
+		leader.speed = math.sqrt(leader.vx ^ 2 + leader.vz ^ 2)
+		leader.still = if leader.speed < 1 then leader.still + dt else 0
+	end
+	leader.at, leader.r, leader.height, leader.seen = at, r, height, now
+	leader.back = critter and critter:Anchor("back").WorldCFrame
+	leader.head = critter and critter:Anchor("head").WorldCFrame
+	return leader
+end
+
+local function same(a, b): boolean
+	return a.line == b.line and a.stuff == b.stuff and a.coat == b.coat and a.hat == b.hat
+end
+
+-- Who is in sight, who has come, who has gone.
+local function look()
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local now = ctx:Now()
+	local all = ctx.Store:Get("global.Friends.packs") or {}
+	local out = ctx.Store:Get("global.Friends.out") or {}
+	local sizes = ctx.Store:Get("global.Big.sizes") or {}
+	for name in packs do
+		if not all[name] then
+			clear(name)
+		end
+	end
+	for name, list in all do
+		local pack = packs[name]
+		if not pack then
+			pack = { user = tonumber(string.sub(name, 2)), pals = {} }
+			packs[name] = pack
+		end
+		local leader = lead(pack, now)
+		local me = pack.user == ctx.Player.UserId
+		local seen = leader and (me or (leader.at - camera.CFrame.Position).Magnitude < SHOWN)
+		local still = {}
+		for index, row in if seen then list else {} do
+			still[row.key] = true
+			local pal = pack.pals[row.key]
+			if pal and not same(pal.row, row) then
+				pal:Destroy()
+				pal = nil
+			end
+			if not pal then
+				row = table.clone(row)
+				row.mine = me
+				pal = Pal.new(env, row, index)
+				pack.pals[row.key] = pal
+			end
+			pal.index = index
+			local place = out[row.key]
+			if place then
+				pal:Stand(place.x, place.z, place.r, sizes[row.key] or 0)
+			else
+				pal:Stand(nil, nil, nil, 0)
+			end
+		end
+		for key, pal in pack.pals do
+			if not still[key] then
+				pal:Destroy()
+				pack.pals[key] = nil
+			end
+		end
+	end
+end
+
+local function think()
+	local now = ctx:Now()
+	for _, pack in packs do
+		if pack.leader and next(pack.pals) then
+			for key, pal in pack.pals do
+				local other
+				for name, one in pack.pals do
+					if name ~= key then
+						other = one
+					end
+				end
+				pal:Think(now, pack.leader, other)
+			end
+		end
+	end
+end
+
+local function step(dt: number)
+	local now = ctx:Now()
+	for _, pack in packs do
+		if next(pack.pals) then
+			local leader = lead(pack, now)
+			if leader then
+				for _, pal in pack.pals do
+					pal:Step(dt, leader)
+				end
+			end
+		end
+	end
+end
+
+function Friends.Init(context)
+	ctx = context
+	local Land = ctx:Get("Land")
+	env = {
+		Critters = ctx.Critters,
+		rng = Rng.new(Rng.seed("pals", ctx.Player.UserId)),
+		Height = function(x: number, z: number): number
+			Land = Land or ctx:Get("Land")
+			return if Land then Land:Height(x, z) else 0
+		end,
+	}
+	table.clear(packs)
+	Photos.Clear()
+	ctx.Net:On("Remembered", function(first)
+		Photos.Take(first.kind, first.id)
+	end)
+	ctx:OnStep(look, { hz = 4, name = "look" })
+	ctx:OnStep(think, { hz = 6, name = "think" })
+	ctx:OnStep(step, { name = "step" })
+	ctx.Bin:Add(function()
+		for name in packs do
+			clear(name)
+		end
+	end)
+end
 
 return Friends
