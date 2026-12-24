@@ -203,6 +203,82 @@ return function(t)
 		end)
 	end)
 
+	describe("Pages", function()
+		it("open, close and leave nothing behind", function()
+			local c, Hud = boot()
+			Hud.Kit.Loom.Share = 5
+			-- A screen's root stays once it was built; from then on every visit has to leave as much as it found.
+			local function visit(name)
+				c.kernel.Router:Open("Hud." .. name)
+				c:Advance(0.8)
+				expect(c.kernel.Router:IsOpen("Hud." .. name)).toBe(true)
+				expect(find(c.playerGui, "Close") ~= nil).toBe(true)
+				c.kernel.Router:Close("Hud." .. name)
+				c:Advance(1.5)
+				return #c.playerGui:GetDescendants()
+			end
+			for _, name in { "Map", "Settings", "Photo" } do
+				local after = visit(name)
+				visit(name)
+				expect(name .. visit(name)).toBe(name .. after)
+			end
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("sets what one touches: a switch, a patch, a slide by the pad", function()
+			local c = boot()
+			local Prefs = c.kernel.Prefs
+			c.kernel.Router:Open("Hud.Settings")
+			c:Advance(0.6)
+			c:Click(find(c.playerGui, "Left"))
+			expect(Prefs.LeftHanded()).toBe(true)
+			c:Click(find(c.playerGui, "Pick_es"))
+			expect(Prefs.Language()).toBe("es")
+			c:Click(find(c.playerGui, "Pick_1"))
+			expect(Prefs.Auto()).toBe(false)
+			expect(Prefs.Quality()).toBe(1)
+			c:Advance(0.4)
+			expect(c:HasText("Ajustes")).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("takes a photo without anything in the way and tells who remembers", function()
+			local c, Hud = boot()
+			local told
+			c.kernel:_cue("Hud.Photo"):Connect(function(what)
+				told = what
+			end)
+			c.kernel.Router:Open("Hud.Photo")
+			c:Advance(1)
+			c:Click(find(c.playerGui, "Shutter"))
+			c:Advance(0.05)
+			expect(find(c.playerGui, "Shutter")).toBeNil()
+			c:Advance(3)
+			expect(told and told.land).toBe("toon")
+			expect(find(c.playerGui, "Print") ~= nil).toBe(true)
+			c:Click(find(c.playerGui, "Again"))
+			c:Advance(0.3)
+			expect(find(c.playerGui, "Shutter") ~= nil).toBe(true)
+			expect(Hud:Find("map") ~= nil).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+
+	describe("Outlines", function()
+		it("are whole: 64 x 64 cells in every form", function()
+			local c, _, Kit = boot()
+			local folder = c.world.game:GetService("ReplicatedStorage").Systems.Hud.Outlines
+			for _, module in folder:GetChildren() do
+				for form, row in c:require(module) do
+					local ok, made = pcall(Kit.Forms.monster, row)
+					expect(module.Name .. form .. tostring(ok and #made.cells)).toBe(
+						module.Name .. form .. "4096"
+					)
+				end
+			end
+		end)
+	end)
+
 	describe("Kit", function()
 		it("paints once for all who want the same, and lets go of what nobody holds", function()
 			local c, Hud, Kit = boot()

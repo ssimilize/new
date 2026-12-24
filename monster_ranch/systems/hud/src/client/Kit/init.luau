@@ -6,7 +6,7 @@
 	                               pin = a place     button = press         woven label = words
 
 	  Kit.Patch{ Tone = "page"|"bit", Round, Seed, Stuff, Children } cloth to put things on; fills any Size. Stuff = always this one
-	  Kit.Button{ Icon | Form | Text, Size = 56 | Width, Tone = "main"|"soft"|"no", Do, Off, Wants, New, Down, Up,
+	  Kit.Button{ Icon | Form | Text, Size = 56 | Width, Tone = "main"|"soft"|"no", Do, Hold, Off, Wants, New, Down, Up,
 	              Fill = 0 to 1 }  off: grey, still answers with a shake (Off = a text says why). Fill: a thread sewn around it
 	  Kit.Label{ Text, Tall, Icon }                                  a woven label over the world, as long as its words
 	  Kit.Letters{ Text, Tall, On }                                  sewn capitals: a title, a number
@@ -18,9 +18,10 @@
 	  Kit.Picture{ Line, Form, Size, Act, ... }                      a living critter in an embroidery hoop
 	  Kit.Ladder{ Line, Size, Cap, Free, Tap }                       four sizes and the lights (Ladder.luau); big has it
 	  Kit.Team{ Rows, Do }                                           the three with you (Team.luau); hud has it
+	  Kit.Slide{ Value, Width }   Kit.Switch{ Value }   Kit.Pick{ Value, Width, Rows = { { id, text } } }   (Choice.luau) to set things
 	  Kit.Page{ Title, Width, Height, Close, Children }              a page of the cloth book; its ribbon closes it
 	  Kit.Bead{ Size, Free, Hollow }   Kit.Pin{ Size, Colour }   Kit.Needle{ Size }   Kit.Pennant{ Width, Height, Tone }
-	  Kit.Line{ From, To, Bend, Sewn }   Kit.Quilt{ Size, Colours }
+	  Kit.Corner{ Size, Which = 1 to 4 }   Kit.Line{ From, To, Bend, Sewn }   Kit.Quilt{ Size, Colours }
 
 	Every option may be a Live value or a function that reads one. The place is given as for any instance: Position,
 	AnchorPoint, LayoutOrder, ZIndex, Rotation, Visible, Name. On = the tone of what lies below, for the right colours.
@@ -502,6 +503,9 @@ local function iconForm(name: string, on: string, stuff: any): any
 		local drawing = Pictures[name] or error("Kit.Icon: there is no icon called " .. name)
 		local tone = stuff[on]
 		local own = tone.text
+		if stuff.edge == "ink" and own.R + own.G + own.B < 1.2 then -- black on black ink is a blot: the red of the old comics
+			own = stuff.main.base
+		end
 		local light = own:Lerp(tone.base, 0.45)
 		-- the lines inside: dark on a light piece, light on a dark one
 		local line = if own.R + own.G + own.B > 1.7 then tone.base:Lerp(stuff.shade, 0.75) else tone.base
@@ -715,6 +719,29 @@ function Kit.Needle(props: any): any
 end
 
 -- A small flag on a thread.
+-- A corner that holds a photo; Which = 1 upper left, clockwise.
+function Kit.Corner(props: any): any
+	local size, which = props.Size or 56, props.Which or 1
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Corner",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(size, size),
+			Children = {
+				cloth(function()
+					return "corner" .. size .. "," .. which,
+						function()
+							return Shape.corner(size, which)
+						end
+				end, function()
+					return { tone = read(props.Tone) or "main", kind = "tag", inset = 5 }
+				end, { Name = "Cloth" }),
+			},
+		})
+	)
+end
+
 function Kit.Pennant(props: any): any
 	local wide, high = rounds(props.Width or 48), rounds(props.Height or 58)
 	return Make(
@@ -927,6 +954,7 @@ function Kit.Pressable(props: any, build: (any) -> (any, any)): any
 	local breath, tilt = 1, 0
 	local lean, sway = 0, 0
 	local scale: any
+	local turn, held = 0, false -- Hold
 
 	local function off(): any
 		return read(props.Off) or false
@@ -970,6 +998,18 @@ function Kit.Pressable(props: any, build: (any) -> (any, any)): any
 		if props.Down then
 			props.Down(root)
 		end
+		if props.Hold then
+			turn += 1
+			local mine = turn
+			held = false
+			Motion.after(0.45, function()
+				if down and mine == turn then
+					held = true
+					Env.buzz("medium")
+					props.Hold(root)
+				end
+			end)
+		end
 	end
 	local function finish()
 		if not down then
@@ -983,6 +1023,10 @@ function Kit.Pressable(props: any, build: (any) -> (any, any)): any
 		end
 	end
 	local function act()
+		if held then
+			held = false
+			return
+		end
 		Env.Origin = { gui = root, at = os.clock() }
 		local why = off()
 		if why then
@@ -1078,6 +1122,29 @@ end
 -- Which button a pad or the keys stand on: a loop of thread around it, not Roblox's blue frame.
 local function chosen(): any
 	return Env.ClothRing
+end
+
+-- Only the button itself, without a finger on it: for what moves one (Choice).
+function Kit.Disc(props: any): any
+	local size = props.Size or 34
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Disc",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(size, size),
+			Children = {
+				cloth(function()
+					return "disc" .. size .. "," .. size, function()
+						return Shape.disc(size)
+					end
+				end, function()
+					return { tone = read(props.Tone) or "main", kind = "button" }
+				end, { Name = "Cloth" }),
+				props.Children,
+			},
+		})
+	)
 end
 
 function Kit.Button(props: any): any
@@ -1431,6 +1498,14 @@ end
 function Kit.Team(props: any): any
 	local Big = require(ReplicatedStorage.Content.Big)
 	return (require(script.Team) :: any).build(Kit, { Live = Live, Make = Make, Env = Env, Big = Big }, props)
+end
+
+local choice: any = nil
+for _, name in { "Slide", "Switch", "Pick" } do
+	(Kit :: any)[name] = function(props: any): any
+		choice = choice or (require(script.Choice) :: any)(Kit, Live, Make, Env, Motion, place)
+		return choice[name](props)
+	end
 end
 
 -- ─── Start ───────────────────────────────────────────────────────────────────────────

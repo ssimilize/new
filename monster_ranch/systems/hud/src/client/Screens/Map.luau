@@ -10,6 +10,7 @@ local Live = require(ReplicatedStorage.Packages.Live)
 local WIDE, HIGH = 122, 74 -- a patch
 local OVER = 5 -- so far one lies over the next
 local SIDE = 1300
+local Env = require(game:GetService("Players").LocalPlayer.PlayerScripts:WaitForChild("Core").UI.Env) :: any
 local CENTRE = Vector2.new(0.5, 0.5)
 
 return {
@@ -71,7 +72,18 @@ return {
 							Seed = column * 3 + line + 2,
 							Size = UDim2.fromOffset(WIDE, HIGH),
 						}),
-						if known then families else nil,
+						if known
+							then families
+							else Kit.Outline({ -- somebody lives there, and nobody has told you more
+								Name = "Somebody",
+								Line = row.homes[3],
+								Form = 3,
+								Size = 46,
+								State = "chalk",
+								AnchorPoint = CENTRE,
+								Position = UDim2.fromScale(0.5, 0.52),
+								ZIndex = 3,
+							}),
 					},
 				})
 				return UI.Make("TextButton", {
@@ -133,6 +145,34 @@ return {
 					ZIndex = 10,
 				})
 			)
+			-- What else there is hangs beside the quilt, so that the glass outside stays empty.
+			local beside = {
+				{ "book", "Book", "Friends.Book" },
+				{ "camera", "Photo", "Hud.Photo" },
+				{ "gear", "Settings", "Hud.Settings" },
+			}
+			for index, one in beside do
+				table.insert(
+					children,
+					Kit.Button({
+						Name = one[2],
+						Icon = one[1],
+						Size = 52,
+						Do = function()
+							if one[1] == "camera" then
+								ctx.Router:Close()
+							end
+							ctx.Router:Open(
+								one[3],
+								if one[1] == "book" then { land = Env.peek(said) } else nil
+							)
+						end,
+						AnchorPoint = CENTRE,
+						Position = UDim2.new(1, 44, 0, 62 + (index - 1) * 64),
+						ZIndex = 9,
+					})
+				)
+			end
 			table.insert(
 				children,
 				Kit.Ribbon({

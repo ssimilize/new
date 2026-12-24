@@ -203,6 +203,44 @@ function Shape.pennant(w: number, h: number): Shape
 	return { w = w, h = h, dist = dist, walk = walk }
 end
 
+-- A corner to hold a photo: which = 1 upper left, 2 upper right, 3 lower right, 4 lower left.
+function Shape.corner(side: number, which: number): Shape
+	local right, low = which == 2 or which == 3, which >= 3
+	local half = sqrt(0.5)
+	local function dist(x: number, y: number): (number, number, number)
+		local u, v = if right then side - x else x, if low then side - y else y
+		local sx, sy = if right then -1 else 1, if low then -1 else 1
+		local slant = (u + v - side) * half
+		if -u > slant and -u > -v then
+			return -u, -sx, 0
+		elseif -v > slant then
+			return -v, 0, -sy
+		end
+		return slant, half * sx, half * sy
+	end
+	local function walk(inset: number): { number }
+		local out = {}
+		local far = side - inset * (1 + 2 * half) -- where the slanted seam meets the straight ones
+		local steps = max(1, floor((far - inset) / STEP))
+		local function add(u: number, v: number)
+			table.insert(out, if right then side - u else u)
+			table.insert(out, if low then side - v else v)
+		end
+		for i = 0, steps - 1 do
+			add(inset + (far - inset) * i / steps, inset)
+		end
+		for i = 0, steps - 1 do
+			local s = i / steps
+			add(far + (inset - far) * s, inset + (far - inset) * s)
+		end
+		for i = 0, steps - 1 do
+			add(inset, far + (inset - far) * i / steps)
+		end
+		return out
+	end
+	return { w = side, h = side, dist = dist, walk = walk }
+end
+
 -- A line to sew along, not a piece: x, y, x, y ... close together. w, h: the box around it.
 function Shape.line(points: { number }, w: number, h: number): any
 	return {

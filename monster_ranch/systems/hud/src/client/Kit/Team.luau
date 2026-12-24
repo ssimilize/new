@@ -2,7 +2,7 @@
 	Team: the three who are with you, as pennants on a thread across the upper left corner. The first is the one you ride.
 	Under each hang the lights it has in it now, so one sees where they went. A tap whistles it to you.
 
-		Kit.Team{ Rows = fn -> { { id, line, size, away } } (Live), Do = fn(id) } -> gui
+		Kit.Team{ Rows = fn -> { { id, line, size, away } } (Live), Do = fn(id), Hold = fn(id) } -> gui
 ]]
 
 local Team = {}
@@ -31,6 +31,12 @@ function Team.build(Kit: any, tools: any, props: any): any
 			return Live.Untrack(function()
 				return Kit.Pressable({
 					New = props.New,
+					Hold = props.Hold and function()
+						local one = Live.Untrack(row)
+						if one then
+							props.Hold(one.id)
+						end
+					end,
 					Do = function()
 						local one = Live.Untrack(row)
 						if one and props.Do then

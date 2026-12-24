@@ -14,7 +14,7 @@ local Places = {
 		off = Vector2.zero,
 		hides = Vector2.new(240, 60),
 		thumb = true,
-		stays = { fight = true },
+		stays = { fight = true, dream = true },
 	},
 	power = {
 		at = Vector2.new(1, 1),
@@ -30,20 +30,35 @@ local Places = {
 		over = true,
 		hides = Vector2.new(120, 0),
 		thumb = true,
+		stays = { dream = true },
 	},
 	team = { at = Vector2.new(0, 0), off = Vector2.zero, bar = true, hides = Vector2.new(0, -120) },
 	map = { at = Vector2.new(1, 0), off = Vector2.new(12, 10), hides = Vector2.new(0, -120) },
+	-- in a dream (systems/dreams): the three sleepers where the team stands, and waking up where the map is
+	dream = {
+		at = Vector2.new(0, 0),
+		off = Vector2.zero,
+		bar = true,
+		hides = Vector2.new(0, -120),
+		stays = { dream = true },
+	},
+	wake = {
+		at = Vector2.new(1, 0),
+		off = Vector2.new(12, 10),
+		hides = Vector2.new(0, -120),
+		stays = { dream = true },
+	},
 	ring = {
 		at = Vector2.new(0.5, 1),
 		off = Vector2.new(0, 10),
 		hides = Vector2.new(0, 160),
-		stays = { fight = true, film = true },
+		stays = { fight = true, film = true, dream = true, hold = true },
 	},
 	toast = {
 		at = Vector2.new(0.5, 0),
 		off = Vector2.new(0, 12),
 		hides = Vector2.new(0, -140),
-		stays = { fight = true },
+		stays = { fight = true, dream = true, hold = true },
 	},
 }
 

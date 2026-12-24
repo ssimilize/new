@@ -18,11 +18,16 @@ A woven label = words. A patch = a surface. A ribbon at the upper right = close,
 Kit.Button({ Icon = "egg", Do = fn })                                  -- soft: one of several
 Kit.Button({ Icon = "heart", Tone = "main", Wants = true, Do = fn })   -- the one thing to do now; it breathes
 Kit.Button({ Icon = "bolt", Off = function() return left() > 0 end, Fill = charge, Do = fn })   -- a thread is sewn around it, 0 to 1
-Kit.Button({ Text = Text.Feed, Icon = "bowl", Width = 150, Do = fn })
-Kit.Label({ Text = Text.Meadow })            Kit.Label({ Text = "3 / 8", Raw = true, Icon = "egg" })
-Kit.Letters({ Text = Text.Album, Tall = 22, Align = "left", Position = ... })   -- Position is the middle of its left side
-Kit.Text({ Text = Text.Sleeps, Style = "body", Align = "left" })                -- "small" 16, "body" 19, "head" 24
+Kit.Button({ Text = "Feed", Icon = "bowl", Width = 150, Do = fn })
+Kit.Label({ Text = "Giggle Meadow" })            Kit.Label({ Text = "3 / 8", Raw = true, Icon = "egg" })
+Kit.Letters({ Text = "Album", Tall = 22, Align = "left", Position = ... })   -- Position is the middle of its left side
+Kit.Text({ Text = "She sleeps where the hill is warm.", Style = "body", Align = "left" })                -- "small" 16, "body" 19, "head" 24
 Kit.Thread({ Value = share, Width = 130 })   Kit.Ring({ Value = share, Size = 64 })
+```
+
+```lua
+Kit.Slide({ Value = Prefs.Music, Width = 180 })   Kit.Switch({ Value = Prefs.Haptics })     -- they write into the Live value
+Kit.Pick({ Value = Prefs.Language, Width = 320, Rows = { { id = "en", text = "English", raw = true }, ... } })
 ```
 
 ![Monsters](docs/monsters.jpg) ![Small things](docs/small.jpg)
@@ -49,9 +54,9 @@ return {
 	Build = function(ctx)
 		local Kit = ctx:Get("Hud").Kit
 		return Kit.Page({
-			Title = Text.Bag,
+			Title = "Bag",
 			Width = 480, Height = 270,             -- never larger than 540 x 300: that fits 568 x 320
-			Close = function() ctx.Router:Close("Name") end,
+			Close = function() ctx.Router:Close() end,
 			Children = { ... },                    -- inside the seam; the origin is below the title
 		})
 	end,
@@ -66,7 +71,7 @@ The page steps in, hides the ladder and the team and gives them back; Escape, B 
 local remove = Hud:Put("power", function(info) return Kit.Button({ ... }) end)      -- ladder power lights team map ring toast
 local stop = Hud:Offer("nest_1", { icon = "egg", x = x, z = z, up = 3, reach = 12, fn = open })   -- the one prompt: E, Y or a finger
 local gone = Hud:Mark("friend", { icon = "heart", x = x, z = z })                   -- a pin in the world and on the map; three at most
-Hud:Toast({ Text = Text.NewLand, Icon = "flag" })      Hud:Quiet("film", true)      -- "fight" and "film" have their own rules
+Hud:Toast({ Text = "New land", Icon = "flag" })      Hud:Quiet("film", true)      -- "fight" and "film" have their own rules
 ```
 
 `info.mirror`: the thumb is on the left. `info.centre`: the middle of its bow, from its corner. More: the header of
@@ -75,7 +80,7 @@ Hud:Toast({ Text = Text.NewLand, Icon = "flag" })      Hud:Quiet("film", true)  
 ## Rules that a picture does not show
 
 - A finger needs 44 points; the kit's buttons have them even when they look smaller. Words are 15 points or more.
-- Every word in English, Spanish and Portuguese in your `src/shared/Text.luau`. Long names are sewn smaller, never cut.
+- `Text` is English and is said in the player's language: Spanish and Portuguese stand in your `src/shared/Text.luau`. `Raw = true` for names and numbers. Long names are sewn smaller, never cut.
 - Do not colour things yourself. The nine stuffs (ink, jelly, clay, plush, foil, paint, film, fluff, moon) change with the land.
 - 250 gui objects on the glass while one plays, 400 with a page. A grid shows `Outline`, not `Picture`.
 - Never put a `Kit.Ring` or a scrolling part inside something that turns: the engine does not clip in a turned frame.

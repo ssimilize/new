@@ -36,7 +36,7 @@ local World = require(script.World) :: any
 local Lands = require(ReplicatedStorage.Content.Lands) :: any
 local Stuffs = require(script.Kit.Stuffs) :: any
 
-local Hud = { Name = "Hud", Kit = Kit, Screens = { "Map" } }
+local Hud = { Name = "Hud", Kit = Kit, Screens = { "Map", "Settings", "Photo" } }
 
 local ctx: any
 local Env: any, Make: any, Motion: any
@@ -262,7 +262,7 @@ local function map()
 	Hud:Put("map", function()
 		return Kit.Pressable({
 			Do = function()
-				ctx.Router:Open("Map")
+				ctx.Router:Open("Hud.Map")
 			end,
 		}, function(on)
 			local art = Make("Frame", {
@@ -401,7 +401,14 @@ local function team()
 		return Kit.Team({
 			Rows = rows,
 			Do = function(id)
-				ctx.Net:Request("Friends.Whistle", { id = id })
+				if id == ctx:Get("Friends"):Team()[1] then
+					ctx.Router:Open("Friends.Album", { id = id }) -- the one under you needs no whistle
+				else
+					ctx.Net:Request("Friends.Whistle", { id = id })
+				end
+			end,
+			Hold = function(id)
+				ctx.Router:Open("Friends.Album", { id = id })
 			end,
 		})
 	end)
