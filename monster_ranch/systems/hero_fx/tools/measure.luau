@@ -19,6 +19,7 @@ local function measure(t: any, of: string, low: string, high: string)
 	local Hero = world.hero()
 	local Preview = world.get("Systems.HeroFx.Preview")
 	local Versions = world.get("Systems.HeroFx.Versions")
+	local Away = world.get("Systems.HeroFx.Build.Away")
 
 	local SECONDS = { aura = 6, trail = 3, steps = 3, entrance = 4, awakening = 9 }
 	-- Triangles of one effect: own, others.
@@ -104,6 +105,11 @@ local function measure(t: any, of: string, low: string, high: string)
 		local seconds = if stays then 5 elseif as and as ~= "film" then mine.seconds else SECONDS[slot]
 		for count = 1, math.ceil(seconds / dt) + 1 do
 			step(speed)
+			-- In a film she is where the pictures are, also when somebody carries her: a ride once left her out of her own film.
+			if as == "film" and hero.Shift then
+				local off = (hero.Shift.Position - Away.UP.Position).Magnitude
+				assert(off < 60, `{path}: she is {off // 1} studs away from the pictures of her film`)
+			end
 			most.particles = math.max(most.particles, living())
 			if count % 4 > 0 then
 				continue

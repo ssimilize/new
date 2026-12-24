@@ -696,7 +696,7 @@ function piece.step(state: any, dt: number)
 		far = 11.5 * soft(clamp(s / 0.95, 0, 1))
 		high = 1.55 * out(clamp(s / 0.14, 0, 1)) + 0.45 * hop((s / 0.24) % 1)
 		local lies = CFrame.new(-0.0, high + 0.3, -far)
-		hero.Shift = CFrame.new(0, 1400, 0) * lies * CFrame.Angles(rad(-16), 0, 0.12 * sin(s * 13))
+		hero.Shift = Away.UP * lies * CFrame.Angles(rad(-16), 0, 0.12 * sin(s * 13))
 	end
 	for i, fan in state.fans do
 		if inside and loud then

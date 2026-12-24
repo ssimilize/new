@@ -650,7 +650,7 @@ function piece.step(state: any, dt: number)
 		if t >= RIDE then
 			local seat = own * CFrame.new(0, 0.2 * size, -1.3)
 			local lies = ground:ToObjectSpace(seat)
-			hero.Shift = CFrame.new(0, 1400, 0) * CFrame.new(lies.Position) * CFrame.Angles(0, turn, 0)
+			hero.Shift = Away.UP * CFrame.new(lies.Position) * CFrame.Angles(0, turn, 0)
 		end
 	else
 		state.crane:Hide()

@@ -325,7 +325,7 @@ return function(root: string, ready: boolean?): Any
 		},
 		Camera = {
 			Take = function(_, row)
-				-- The real one needs 0.35 seconds to take it: up to the room it would fly through 1400 studs.
+				-- The real one needs 0.35 seconds to take it: up to the room it would fly through 3600 studs.
 				local first = row.step(0)
 				assert(
 					math.abs(first.Position.Y - camera.CFrame.Position.Y) < 200,

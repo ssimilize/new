@@ -32,6 +32,7 @@ local Away = {}
 -- To the side, not up: over the ranch stands the tower of worlds, a floor every 600 studs (Laws.floorStuds), and whatever can be
 -- seen of the world ends 2650 studs from its middle. Low, because what a height means (light, places) is asked of the camera.
 local UP = CFrame.new(0, 300, 3600)
+Away.UP = UP -- whoever carries her through the room himself: hero.Shift = Away.UP * where she is in it
 
 function Away.at(hero: Any): CFrame
 	return if hero.Shift then hero:Feet() * UP else hero:Feet()
