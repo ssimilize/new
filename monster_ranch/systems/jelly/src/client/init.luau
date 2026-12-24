@@ -3,7 +3,7 @@
 	gumdrops and the harp on the bridge are played with the whole body, Medusa's heart and the wave of the cow lift everybody.
 
 	Hears     Mount.Landed; the jump button (JumpRequest)
-	Asks      Mount: Place Seen Size Busy Fling Solids      Land: Floor Top At RegisterTop
+	Asks      Mount: Place Seen Size Busy Fling Solids      Land: Floor Top At Water RegisterTop RegisterTide
 	Cue       Bounced { x, y, z, recipe, tapped, high, count }      Song: the harp was played from end to end in time
 	API
 	  Jelly:Flight() -> flight | nil      what she is in the middle of
@@ -60,11 +60,11 @@ local function under(x: number, y: number, z: number): (number?, string?)
 	if top and top > (best or -math.huge) and y > top - tall * 0.3 - 0.5 then
 		return top, if Place.face(x, z) then "jelly/bell" else "ground"
 	end
-	local ground = Land:Floor(x, z)
+	local ground, water = Land:Floor(x, z), Land:Water(x, z)
 	if best and best > ground then
 		return best, thing.recipe
-	elseif ground < -tall * 0.2 then -- she swims, more or less
-		return math.max(ground, -tall * 0.55), if Place.water(x, z) then "water" else "ground"
+	elseif ground < water - tall * 0.2 then -- she swims, more or less
+		return math.max(ground, water - tall * 0.55), if Place.water(x, z) then "water" else "ground"
 	end
 	return ground, "ground"
 end
@@ -115,7 +115,7 @@ local function step(dt: number)
 		show:Clear()
 		return
 	end
-	show:Step(dt, beat, before)
+	show:Step(dt, beat, before, Clock.breath(ctx:Now()))
 	bouncer:Step(dt)
 	cross(at, beat)
 	if bouncer.flight then
@@ -141,6 +141,7 @@ function Jelly.Init(context)
 	Mount, Land = ctx:Get("Mount"), ctx:Get("Land")
 	Land:RegisterTop("jelly_bell", Place.face)
 	Land:RegisterTop("jelly_bridge", Place.deck)
+	Land:RegisterTide("lagoon", Clock.breath)
 	show = Show.new(ctx)
 	bouncer = Bouncer.new({
 		place = function()

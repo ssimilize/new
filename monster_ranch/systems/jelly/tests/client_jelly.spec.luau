@@ -70,5 +70,52 @@ return function(t)
 				expect(#c:Problems()).toBe(0)
 			end
 		)
+
+		it("five taps on five gumdrops, and the last one throws over the gate", function()
+			local h, p, c = game()
+			local Jelly, Mount, Stage = c.kernel:Get("Jelly"), c.kernel:Get("Mount"), c.kernel.Core.Stage
+			local first = Place.STEPS[1]
+			h:System("Mount"):Put(p, first.x, 60, first.z, "test")
+			local heard = {}
+			c.kernel:_cue("Jelly.Bounced"):Connect(function(what)
+				table.insert(heard, Place.step(what.x, what.z) or 0)
+			end)
+			local far, guard = 0, 0
+			while guard < 60 * 25 and far < 60 do
+				guard += 1
+				local flight = Jelly:Flight()
+				if flight and flight.till - Stage.LandBeat() < 0.12 then
+					tap(c)
+				end
+				c:Advance(FRAME, FRAME)
+				far = Place.STEPS[5].z - Mount:Place().Position.Z
+			end
+			expect(table.concat(heard, " ")).toBe("1 2 3 4 5")
+			expect(far >= 60).toBe(true)
+			expect(#c:Problems()).toBe(0)
+		end)
+
+		it("in the Long Breath the lagoon is dry, and one walks on its floor", function()
+			local Tide, Clock = t.Shared("Land", "Tide"), t.Shared("Jelly", "Clock")
+			local h, p, c = game()
+			local Jelly, Mount, Land = c.kernel:Get("Jelly"), c.kernel:Get("Mount"), c.kernel:Get("Land")
+			local at = Clock.breaths(120)[2]
+			expect(Tide.level("lagoon", at - 5)).toBe(0)
+			expect(Tide.level("lagoon", at + 120)).toBe(-16)
+			expect(Tide.level("lagoon", at + Clock.LONG + 1)).toBe(0)
+			local x, z = Place.X + 20, Place.Z - 170
+			Tide.Register("lagoon", function()
+				return 1
+			end)
+			h:System("Mount"):Put(p, x, Land:Floor(x, z) + 2, z, "test")
+			c:Advance(3, FRAME)
+			local mine = Mount:Place().Position
+			local floor = Land:Floor(mine.X, mine.Z)
+			Tide.Register("lagoon", Clock.breath)
+			expect(floor < -8).toBe(true)
+			expect(math.abs(mine.Y - floor) < 1).toBe(true)
+			expect(Jelly:Flight()).toBe(nil)
+			expect(#c:Problems()).toBe(0)
+		end)
 	end)
 end

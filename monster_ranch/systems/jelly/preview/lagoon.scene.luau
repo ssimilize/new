@@ -3,7 +3,7 @@
 return function(s)
 	local replicated = game:GetService("ReplicatedStorage")
 	local Place = require(replicated.Systems.Jelly.Place)
-	local c, h, player = s:Play({
+	local c = s:Play({
 		systems = { "bag", "big", "land", "friends", "mount", "jelly" },
 		clients = { "big", "land", "friends", "mount", "hud", "jelly" },
 	}, function(c, h, player)
@@ -47,4 +47,19 @@ return function(s)
 	s:Shot("the steps")
 	look({ 40, 150, -20 }, { 190, 150, -190 })
 	s:Shot("the cow")
+	-- The Long Breath: the floor, and the lagoon in her bubble.
+	local Tide = require(replicated.Systems.Land.Tide)
+	local Clock = require(replicated.Systems.Jelly.Clock)
+	local real = Clock.breath
+	Clock.breath = function()
+		return 1
+	end
+	Tide.Register("lagoon", Clock.breath)
+	s:Step(2)
+	look({ -40, 30, -330 }, { 20, -4, -150 }, 66)
+	s:Shot("the floor in the Long Breath")
+	look({ 30, 2, -262 }, { 72, -4, -230 }, 60)
+	s:Shot("a cup from near")
+	Clock.breath = real
+	Tide.Register("lagoon", real)
 end

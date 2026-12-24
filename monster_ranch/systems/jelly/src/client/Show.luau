@@ -3,7 +3,7 @@
 	somebody has touched the skin of a thing.
 
 		local show = Show.new(ctx)
-		show:Step(dt, beat, was)       both only near the lagoon
+		show:Step(dt, beat, was, held) both only near the lagoon; held = Clock.breath: her bubble is the lagoon, as long as she holds it
 		show:Bounced(what)             see Bouncer
 		show:Pluck(rib, got)           a rib of the harp
 		show:Clear()
@@ -16,6 +16,8 @@ local Place = require(Shared.Place)
 
 local Show = {}
 Show.__index = Show
+
+local HELD = 1.9 -- how much larger than ever her bubble is, with the lagoon in it
 
 local PINK, LEMON, MINT =
 	Color3.fromRGB(255, 150, 210), Color3.fromRGB(255, 236, 130), Color3.fromRGB(150, 255, 220)
@@ -82,7 +84,7 @@ local function drop(self: any, one: any)
 	self.ctx.World.Kit:Drop(one.instance)
 end
 
-function Show:_gum(beat: number, was: number)
+function Show:_gum(beat: number, was: number, held: number)
 	local at = Place.BUBBLE
 	if not self.gum then
 		self.gum = thing(self, "jelly/gum", CFrame.new(at.x, at.y, at.z))
@@ -92,8 +94,10 @@ function Show:_gum(beat: number, was: number)
 	-- It trembles before it bursts.
 	local fear = math.max(0, size - 0.97) * 30
 	scale *= 1 + 0.05 * fear * math.sin(beat * 40)
+	-- In the Long Breath it does not burst: it has swallowed the lagoon, and quivers with it.
+	scale += (at.scale * HELD * (1 + 0.012 * math.sin(beat * 2.4)) - scale) * held
 	set(self.gum, CFrame.new(at.x, at.y - 14 + 19 * scale, at.z), scale)
-	if Beat.passed(was, beat, Clock.GUM) then
+	if held == 0 and Beat.passed(was, beat, Clock.GUM) then
 		local middle = Vector3.new(at.x, at.y, at.z)
 		self.ctx.Stage.Fx:Burst("bubbles", middle, { size = 10, colour = PINK })
 		self.ctx.Stage.Sound:Play("pop", { at = middle, pitch = 0.5 })
@@ -134,14 +138,22 @@ function Show:_cow(beat: number, was: number)
 	end
 end
 
-function Show:Step(_dt: number, beat: number, was: number)
+function Show:Step(_dt: number, beat: number, was: number, held: number)
 	if self:_mine("gum") then
-		self:_gum(beat, was)
+		self:_gum(beat, was, held)
 	end
 	if self:_mine("cow") then
 		self:_cow(beat, was)
 	end
-	if Beat.passed(was, beat, Clock.PULSE) then
+	local before = self.held or held
+	self.held = held
+	if before == 0 and held > 0 or before == 1 and held < 1 then
+		-- In, and eight minutes later out.
+		local mouth = Vector3.new(Place.BUBBLE.x, Place.BUBBLE.y, Place.BUBBLE.z)
+		self.ctx.Stage.Sound:Play("breath", { at = mouth, pitch = 0.35, volume = 1.5 })
+		self.ctx.Stage.Camera:Shake(0.5, mouth)
+	end
+	if held == 0 and Beat.passed(was, beat, Clock.PULSE) then
 		self.ctx.Stage.Sound:Play("hill.laugh", { at = Vector3.new(Place.X, 40, Place.Z), volume = 0.15 })
 	end
 end
@@ -179,6 +191,7 @@ function Show:Pluck(rib: number, got: any)
 end
 
 function Show:Clear()
+	self.held = nil
 	for _, name in { "gum", "cow" } do
 		if self[name] then
 			drop(self, self[name])
