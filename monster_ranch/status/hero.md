@@ -77,3 +77,7 @@ Newest last. A session that takes this lane over reads the tail first.
   9. NOT committed, files of engine, changed by me: `scripts/lib/scene_dump.luau`, `tools/snapshot/viewer/materials.js`, `world.js` (painted Neon keeps its own colours in a picture).
      Proof is the picture hero/hands; then engine takes them or I commit them.
   10. Open: which system loads all pieces of the wardrobe on every client (5 MB; probe `build/tmp/who.luau all`, printed nothing yet); Studio: scenes `hero`, `heroes`, thirty measured.
+  Half done, not wired, nothing loads it yet: the finger that STAYS on her monster while she is on foot (HERO.md 7.4). Written: `packages/Wear/Fond` (four deeds, need `d.flank`),
+     `systems/hero/tools/flank.luau` (measures the fur at the height of her hands, writes `core/client/Hero/Fur/flank.luau`), `tools/skin.luau` (taken out of `saddle`, not run since).
+     To do: run flank; `Fur.flank` + `d.flank` in `Hero/Deed`; `require(Fond)` at the end of `Wear/Deeds`; word `fond` in `Door`; a resting finger in `Wheel:Step` (only afoot);
+     body is asked for `Mount:Cuddle(on)` (#2379): the monster comes within an arm's length. Look at all four with `tools/puppet`.
