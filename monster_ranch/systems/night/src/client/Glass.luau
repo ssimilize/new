@@ -17,12 +17,13 @@ function Glass.sign(ctx: any, live: any): any
 			Name = "Want" .. index,
 			LayoutOrder = index,
 			Line = function()
-				return live.line() or "drumbun"
+				return live.line() or "cometkit"
 			end,
 			Form = 1,
+			-- As large on the glass as it is among the four of the ladder.
 			Size = function()
 				local asks = live.asks()
-				return asks and asks[index] or 0
+				return ({ 18, 26, 36, 48 })[(asks and asks[index] or 0) + 1]
 			end,
 			State = "now",
 			Visible = function()
@@ -38,7 +39,6 @@ function Glass.sign(ctx: any, live: any): any
 			Kit.Label({
 				Name = "Wave",
 				Icon = "moon",
-				Tall = 26,
 				Text = function()
 					local waits = live.waits()
 					if waits > 0 then
@@ -56,7 +56,6 @@ function Glass.sign(ctx: any, live: any): any
 			Kit.Label({
 				Name = "Hand",
 				Icon = "sparkle",
-				Tall = 24,
 				Visible = function()
 					return live.hand() > 0
 				end,

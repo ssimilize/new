@@ -1,7 +1,7 @@
 # plush (lane dreams, since 24 Dec 2026)
-- Done: rules of pulling, toe, washer, sheep, hide and seek, the lining under the zip, and the pals (sheep of the tower, bear's hug, mobile as a crane). Pure specs 28 of 28.
-- Mended: the server refused EVERY cord (`T.string(1, 20)` = at most one letter); 12 of 16 server specs were red from it. Second run stands in the queue.
-- Written, never run: the client and its spec. Nothing seen in the game, no picture yet; four scenes wait (hands, seek, lining, pals).
-- Not ours: footprint and sewing are `story`'s; ways 6 and 12 stand in `stowaway` and `tasks`.
-- New: cords end in land's ring or knot, land's own lying cords and ducks step aside; `labs/plush/tour` plays nine stops on the true servers (not run yet).
-- Next: specs green, tour green, pictures looked at; then the slider of the zip, the tug rope that moves, way 11 (carried off).
+- All rules, server, client, sewing of holes are written and committed. Pure specs 28 of 28, server spec 16 of 16 green.
+- NOT playable yet by evidence: the client spec was 5 red, its helpers are mended, second run stands in my line. The tour of the bot (nine stops) has never run.
+- Pictures: one of plush/hands (14:24). Mended after it: the scenes look through the game's own eye (goes around walls), helper lies in labs/plush/Setup.
+- Pink "spider legs" on the ground = land's plush/tuft (three loops crossed); shape proposed to the land lane (#1905).
+- Lining: walls, pockets, drifts, knot are land's recipes now. The slider of the zip is baked into land's mesh: left, a slit of light shows the opening.
+- Later: way 11 (carried off by the bear), behind Suction Night.

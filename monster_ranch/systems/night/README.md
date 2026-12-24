@@ -3,8 +3,8 @@
 Muchlings come up the hill with vacuum cleaners, and everything one ever built makes them laugh until they roll down again. All one does is
 move light. Design: `design/wild/home/NIGHT.md`; where `design/wild/HOME.md` says otherwise, that page wins. Numbers: `design/wild/home/night.py`.
 
-**What is here: the pure half.** No server, no client, nothing to see. The first playable yard is made for the browser (`labs/webnight`, a
-helper of the lead); when that says what is fun, these rules take it over.
+**What is here:** the rules, the server, the client. Rules are stepped by the server ten times a second (`shared/Play`), the client draws what
+`Look`, `News` and `Crowd` say. The ranch is never written to: a night happens in a copy (`shared/Field`, `shared/Light`).
 
 | Module | What it is |
 |---|---|
@@ -13,6 +13,11 @@ helper of the lead); when that says what is fun, these rules take it over.
 | `Light` | the ledger: thing, hand, air, sack, cart. `book:Sum() == book.total`, always |
 | `Yard` | the ways from the gates to the bell, round what stands there: one for small feet, one for large |
 | `Play` | one night step by step: who comes, laughs, sucks, what the machine asks, how it ends. The server and the specs step the same thing |
+| `Field` | a ranch as the field of a night: bell, gates, what plays, what the giant lends, the table one has set |
+| `Crowd` | who is where in twelve bytes, for `Net:Stream`, five times a second |
+| server | the bell, who is in it (six riders at most, a guest brings six lights), news, pay, morning. The field is laid in a coroutine, a piece a step |
+| client `Pull` | a finger on something that glows, and pull; a third of a second longer on the goal is one size more |
+| client `World/Show`, `World/Head` | the quilt of dark, stitched ways, bell, rings of light, the machine; one Muchling: his hat says what makes him laugh |
 | `Pay` | 75 stars a wave for 15 waves of a real day, half for 15 more, then none; only who moved a light in it (NUMBERS 17.4) |
 | `Acts` | what a joke does besides the laugh; the 22 verbs of `chain` in twelve families |
 
@@ -67,5 +72,11 @@ Specs: `lune run labs/dreams/quick night/waves night/light night/yard night/acts
 - What stands beside a way reaches along it; over the grass it reaches as far as the straight line.
 - Lights set before the first wave do not count as moved: the wave pays who plays, not who has set the table.
 
+- **The picture rises while she stands still** and is hers again when she walks or looks around: back and up the more the larger the largest
+  thing is, so that gong and piano stay in it on a phone.
+- A guest is whoever rides in: no invitation, no question. She takes her light home when she goes.
+- A thing that is a kitten by nature sleeps without a light, so the first size a pull gives it is 0; everything else gets 1.
+- The small bell plays three waves of the last won night and pays half.
+
 ## Not done
-Server, client, powers as posts, saves, presents.
+Powers as posts, presents of the machine (toys, hats, beads), the endless bell, the doll's house, music that grows with the crowd.

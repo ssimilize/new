@@ -267,7 +267,7 @@ function ONE.laugh(self, news)
 	if head then
 		head:Do("laugh", if news.double then 1.8 else 1.2)
 		local at, tall = head:At()
-		self.ctx.Stage.Sound:Voice("nib", "laugh", { kg = 8 * head.size ^ 2, at = at })
+		self.ctx.Stage.Sound:Play("giggle", { at = at, pitch = 1.3 / head.size ^ 0.45 })
 		if news.double then
 			self.ctx.Stage.Fx:Burst("stars", at + V(0, tall, 0), { size = head.size })
 		end
