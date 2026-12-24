@@ -21,13 +21,14 @@ over all kinds: who came earlier and waits for memory keeps his room, a small on
 When the PC is nearly full all the same (LAST), a program that was started through this tool is ended with exit code 75 and a line
 that says so, the largest first. Run it again later or in smaller parts.
 """
-import ctypes, msvcrt, os, re, subprocess, sys, tempfile, threading, time
+import ctypes, msvcrt, os, re, shutil, subprocess, sys, tempfile, threading, time
 
 KINDS = {"test": 5, "shot": 3, "codex": 4, "heavy": 2, "draw": 4, "look": 3, "view": 4}
-NEEDS = {"test": 0.6, "shot": 1.1, "codex": 0.4, "heavy": 2.5, "draw": 0.7, "look": 1.5, "view": 0.35}  # GB; a test run needs this for each of its jobs
+NEEDS = {"test": 0.4, "shot": 1.1, "codex": 0.4, "heavy": 2.5, "draw": 0.7, "look": 1.5, "view": 0.35}  # GB; a test run needs this for each of its jobs
 KEEP = 1.8  # GB that stay free when everything that runs has grown to its size
-LEFT = 3.0  # GB Windows must still be able to hand out, page file included; half of it for a small one (needs below SMALL). Windows makes
-# the page file larger by itself when this runs low (24 Dec: 45.9 GB, 52.4 the day before), so it is a brake and not a wall
+LEFT = 3.0  # GB Windows must still be able to hand out, page file included; half of it for a small one (needs below SMALL)
+DISK = 7.0  # GB of the drive that stay free for files. What is free above that counts as left to hand out: Windows makes the page file larger
+# by itself. On 24 Dec 2026 it grew until the drive was full; an hour later 95 programs stood still because only its size of the moment counted
 SMALL = 0.5
 LAST = (float(os.environ.get("SLOT_LAST", "0.9")), 1.0)  # GB free, GB left to hand out: below either the PC is about to stand still
 HOME = os.path.join(tempfile.gettempdir(), "monster_ranch_slots")
@@ -41,11 +42,12 @@ class _Memory(ctypes.Structure):
 
 
 def memory():
-    """GB of memory that are free, and GB Windows can still hand out with the page file."""
+    """GB of memory that are free, and GB Windows can still hand out: with the page file as it is, and as large as the drive lets it become."""
     m = _Memory()
     m.size = ctypes.sizeof(m)
     ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
-    return m.free / 2**30, m.pagefree / 2**30
+    grows = max(0.0, shutil.disk_usage(os.environ.get("SystemDrive", "C:") + "\\").free / 2**30 - DISK)
+    return m.free / 2**30, m.pagefree / 2**30 + grows
 
 
 def free_gb():
