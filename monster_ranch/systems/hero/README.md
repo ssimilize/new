@@ -139,6 +139,8 @@ Lane `body` says when and where (`Mount:Foot`, `Mount.Afoot`; `walker.Legs = { a
   down fast goes on over her shoulder. `core/client/Hero/Gust` is the air around it: two ribbons from the tips, a ring at every beat, sparks. Sounds: `hop.open`,
   `hop.flap`, `hop.down`, `hop.off`, `hop.on`, `hop.catch` (`Feels.SAID`); body plays none of them.
 - **Footsteps** (slot `steps`) lie under the paws of the one she rides, as large as it is (`Paws`: a hero as an effect sees her, in a smaller space). No piece knows of it.
+- **Her eyes are quicker** (`client/Finds`, `Feels.looks`): she sees the wild one that peeps, waves or hides its face before the player does, and
+  points at one in the look of a great weather. The same for a hill that wakes, the light that leads, a friend who shows something.
 - **The way she stands** (`look.idle`) is laid over the seat of a horse after 1.2 s of rest, and is all of her on a house and a hill (`Rides.own`).
 - **Entrance** (`client/Enters`): when she joins, comes home (within 70 studs of her ranch after 260), out of a dream, and the first time each day that she gets on.
   It waits up to 90 s until she can be seen and stands still, never comes twice in 40 s, and ends when she rides on. The server passes it on (action `Enter`, event

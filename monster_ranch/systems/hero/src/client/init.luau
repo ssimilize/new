@@ -35,6 +35,7 @@ local Crowd = require(script.Crowd)
 local Door = require(script.Door)
 local Enters = require(script.Enters)
 local Feels = require(script.Feels)
+local Finds = require(script.Finds)
 local Ringside = require(script.Ringside)
 local Rows = require(script.Rows)
 local Saddle = require(script.Saddle)
@@ -58,6 +59,7 @@ local saddle: any
 local tools: any
 local ringside: ((number) -> ())?
 local around: ((number) -> ())?
+local finds: (() -> ())?
 local wheel: any
 local enters: any
 local met: { [Player]: number } = {} -- before this moment she does not wave to them again
@@ -461,6 +463,7 @@ local function begin()
 	ctx.Cue:Subscribe("Mount.Nosed", nosed)
 	ringside = Ringside.start(ctx, System)
 	around = Around.start(ctx, System)
+	finds = Finds.start(ctx, System)
 	wheel = Wheel.new(ctx, System)
 	enters = Enters.new(ctx, System)
 	door:Start()
@@ -502,6 +505,9 @@ local function walk(dt: number)
 	if wait <= 0 then
 		wait = 0.5
 		greet(os.clock())
+		if finds then
+			finds()
+		end
 		enters:Step(0.5)
 		sleeves()
 		Rows.step(ctx, walkers)
