@@ -5,7 +5,7 @@
 	"lane": "tools",
 	"milestone": "M2",
 	"moscow": "must",
-	"depends_on": ["mount", "land"],
+	"depends_on": ["mount", "land", "big", "bag"],
 	"api": [],
 	"events": [],
 	"extension_points": [],

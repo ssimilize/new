@@ -1,8 +1,23 @@
 --[[
 	Jelly: what happens in the lagoon. A bounce is only movement: nobody asks the server for it, and nobody gets anything for it.
+	The one thing it keeps, as long as the server runs: what the frog hums (global.Jelly.tune, shared/Piano).
 ]]
-return function(_T)
+return function(T)
 	return {
+		Actions = {
+			-- Played on the keys inside him: { { key, half beats since the first } }
+			Tune = {
+				args = T.struct({ notes = T.array(T.array(T.integer(0, 48), 2, 2), 8, 4) }),
+				rate = 0.5,
+			},
+			Swallow = { args = T.none, rate = 1 }, -- I have fallen into her mouth: down Under the Bell (shared/Bell)
+			Bubble = { args = T.none, rate = 1 }, -- I am in the first bubble: what lies in it today, and out -> { stars }
+			Out = { args = T.none, rate = 1 }, -- out at the door
+		},
+		Topics = {
+			"Bubble", -- player, { stars }: up all the pearls; stars = 0 when she was there today already
+		},
+		State = { global = true, profile = true },
 		Cues = {
 			"Bounced", -- { x, y, z, recipe, tapped, high, count, late }: my own body, off a skin of jelly
 			"Song", -- the harp on the bridge, end to end in time

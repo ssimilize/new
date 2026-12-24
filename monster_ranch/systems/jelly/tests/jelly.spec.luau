@@ -189,4 +189,93 @@ return function(t)
 			expect(notes).toBe(5)
 		end)
 	end)
+
+	describe("The piano in the frog", function()
+		local Piano = t.Shared("Jelly", "Piano")
+		it("has seven keys with gaps between them", function()
+			for key = 1, 7 do
+				expect(Piano.key(Piano.x(key))).toBe(key)
+				expect(Piano.key(Piano.x(key) + 1.9)).toBe(key)
+				expect(Piano.key(Piano.x(key) + 3.5)).toBe(nil)
+			end
+			expect(Piano.key(-40)).toBe(nil)
+		end)
+		it("four notes and a bar of nothing are a tune, eight are one at once, three are none", function()
+			local run = Piano.new()
+			for i, key in { 1, 3, 3, 5 } do
+				Piano.press(run, key, 10 + i)
+				expect(Piano.done(run, 10 + i)).toBe(nil)
+			end
+			expect(Piano.done(run, 17)).toBe(nil)
+			expect(Piano.done(run, 18)).toEqual({ { 1, 0 }, { 3, 2 }, { 3, 4 }, { 5, 6 } })
+			for i = 1, 8 do
+				Piano.press(run, i % 7 + 1, 20 + i * 0.1) -- faster than any song: still one after the other
+			end
+			local tune = Piano.done(run, 21)
+			expect(#tune).toBe(8)
+			expect(Piano.valid(tune)).toBe(true)
+			for i = 1, 3 do
+				Piano.press(run, i, 30 + i)
+			end
+			expect(Piano.done(run, 40)).toBe(nil)
+			expect(#run.notes).toBe(0)
+		end)
+		it("he hums every note once a round, and only what is a tune", function()
+			expect(Piano.valid(Piano.FIRST)).toBe(true)
+			local heard = {}
+			for frame = 1, 60 * 16 do
+				local beat = 640 + frame / 30
+				for _, key in Piano.due(Piano.FIRST, beat - 1 / 30, beat) do
+					table.insert(heard, key)
+				end
+			end
+			expect(#heard).toBe(#Piano.FIRST)
+			for _, bad in
+				{
+					{},
+					{ { 1, 0 }, { 2, 1 }, { 3, 2 } },
+					{ { 1, 0 }, { 8, 1 }, { 3, 2 }, { 3, 3 } },
+					{ { 1, 0 }, { 2, 0 }, { 3, 2 }, { 3, 3 } },
+					{ { 1, 1 }, { 2, 2 }, { 3, 3 }, { 3, 4 } },
+				}
+			do
+				expect(Piano.valid(bad)).toBe(false)
+			end
+		end)
+	end)
+
+	describe("Under the Bell", function()
+		local Bell = t.Shared("Jelly", "Bell")
+		it("swallows whoever falls from high up between two bubbles, but no hill", function()
+			expect(Bell.swallows(1, 60, 160.5)).toBe(true)
+			expect(Bell.swallows(1, 20, 160.5)).toBe(false)
+			expect(Bell.swallows(1, 60, 165)).toBe(false)
+			expect(Bell.swallows(3, 90, 160.5)).toBe(false)
+		end)
+		it("a chain of pearls from the floor to the bubble, each within one bounce of the last", function()
+			local before
+			for n, one in Bell.PEARLS do
+				expect(Bell.pearl(one.x, one.y, one.z)).toBe(n)
+				expect(math.sqrt(one.x ^ 2 + one.z ^ 2) + Bell.WIDE < Bell.R).toBe(true)
+				if before then
+					local far = math.sqrt((one.x - before.x) ^ 2 + (one.z - before.z) ^ 2)
+					expect(far > 2 * Bell.WIDE and far < 45).toBe(true)
+					expect(one.y > before.y).toBe(true)
+				end
+				before = one
+			end
+			expect(Bell.BUBBLE.y < Bell.HIGH - Bell.BUBBLE.r).toBe(true)
+		end)
+		it("a miss costs a bounce, the second one the pearl, and the floor brings all back", function()
+			local run = Bell.new()
+			expect(Bell.touch(run, 4, true)).toBe(5)
+			expect(Bell.touch(run, 5, false)).toBe(nil)
+			expect(Bell.gone(run, 5)).toBe(false)
+			expect(Bell.touch(run, 5, false)).toBe(nil)
+			expect(Bell.gone(run, 5)).toBe(true)
+			Bell.floor(run)
+			expect(Bell.gone(run, 5)).toBe(false)
+			expect(Bell.touch(run, #Bell.PEARLS, true)).toBe(#Bell.PEARLS + 1)
+		end)
+	end)
 end

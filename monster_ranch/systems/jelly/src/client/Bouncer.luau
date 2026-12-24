@@ -7,6 +7,7 @@
 		             fling = fn(vy, dvx, dvz), under = fn(x, y, z) -> y, recipe | "water" | nil, free = fn() -> boolean,
 		             beat = fn() -> beats, stick = fn() -> x, z (where the thumb wants to, up to 1),
 		             aim = fn(what) -> { x, y, z, high? } | nil      a toy that throws to a place
+		             swallow = fn(at, fell, beat) -> boolean      she has fallen into something and is not thrown back
 		             bounced = fn(what) }     what = { x, y, z, recipe, tapped, high, count, late }
 		b:Tap()                a press, whenever it comes
 		b:Landed()             I have come down on something
@@ -100,6 +101,10 @@ function Bouncer:Landed()
 	local fell = self.peak - at.Y
 	self.peak = at.Y
 	self.flight, self.last = nil, nil
+	if host.swallow(at, fell, beat) then
+		self.count = 0
+		return
+	end
 	if not skin or fell < 0.5 then
 		self.count = 0
 		return

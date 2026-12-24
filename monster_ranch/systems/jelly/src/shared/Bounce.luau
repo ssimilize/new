@@ -43,6 +43,7 @@ local HARD = {
 	"egg",
 	"plain_isle",
 	"sock",
+	"hall", -- the carpet under the bell: up there only the pearls help
 	"decor_",
 	"toy_",
 }

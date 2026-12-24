@@ -74,4 +74,29 @@ return {
 			{ unit = 9, glow = Goo.GOLD, gloss = 1 }
 		)
 	end,
+	-- The way into the jar of the frog, 5.6 high: a hole with a rim of gum and a note over it. Its front is +z.
+	["jelly/mouse_door"] = function(make)
+		local Shape = make.Shape
+		local rim = Shape.tube({
+			{ -2.9, 0, 0 },
+			{ -3, 2.6, 0 },
+			{ -2, 4.8, 0 },
+			{ 0, 5.6, 0 },
+			{ 2, 4.8, 0 },
+			{ 3, 2.6, 0 },
+			{ 2.9, 0, 0 },
+		}, 0.75, { sides = 7, smooth = 2, cap = "round", colour = Goo.PINK })
+		local solid = Shape.new()
+		solid:Add(
+			Shape.slab(Shape.Outline.rect(5.4, 5.2, 2.4), 0.3, { colour = 0x3A1452 }):Minor(),
+			0,
+			2.7,
+			-0.5
+		)
+		local note = Shape.ball(Vector3.new(1.5, 1.2, 0.7), 2):Paint(Goo.GOLD)
+		note:Add(Shape.box(Vector3.new(0.3, 2.6, 0.4), { colour = Goo.GOLD }), 0.6, 1.3, 0)
+		note:Add(Shape.box(Vector3.new(1.3, 0.5, 0.4), { colour = Goo.GOLD }), 1.1, 2.5, 0)
+		solid:Add(note, -0.4, 7, 0.3)
+		return Goo.glaze(make, rim, solid, { unit = 6, glow = Goo.GOLD, gloss = 1 })
+	end,
 }

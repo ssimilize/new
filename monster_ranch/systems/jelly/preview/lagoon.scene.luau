@@ -3,7 +3,7 @@
 return function(s)
 	local replicated = game:GetService("ReplicatedStorage")
 	local Place = require(replicated.Systems.Jelly.Place)
-	local c = s:Play({
+	local c, h, player = s:Play({
 		systems = { "bag", "big", "land", "friends", "mount", "jelly" },
 		clients = { "big", "land", "friends", "mount", "hud", "jelly" },
 	}, function(c, h, player)
@@ -47,6 +47,18 @@ return function(s)
 	s:Shot("the steps")
 	look({ 40, 150, -20 }, { 190, 150, -190 })
 	s:Shot("the cow")
+	-- The jar of the frog: the door, and the keys with a kitten on them (the camera is inside the glass).
+	h:System("Big"):SetSize(player, h:System("Mount"):Lead(player), 0)
+	h:System("Mount"):Put(player, Place.FROG.x + 57, 18, Place.FROG.z - 5, "scene")
+	s:Step(1.5)
+	look({ -240, 34, -360 }, { -285, 20, -345 }, 50)
+	s:Shot("the mouse door")
+	local frame = Jelly._frog:_frame()
+	local over = frame * Vector3.new(0, 9, 30)
+	h:System("Mount"):Put(player, over.X, over.Y, over.Z, "scene")
+	s:Step(1.6)
+	s:Camera(CFrame.lookAt(frame * Vector3.new(14, 32, 40), frame * Vector3.new(0, 22, 17)), 60)
+	s:Shot("a kitten on the keys")
 	-- The Long Breath: the floor, and the lagoon in her bubble.
 	local Tide = require(replicated.Systems.Land.Tide)
 	local Clock = require(replicated.Systems.Jelly.Clock)
