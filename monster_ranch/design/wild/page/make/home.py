@@ -35,3 +35,26 @@ im.putalpha(mask)
 im = im.crop((46, 50, 1186, 1124)).resize((912, 859), Image.LANCZOS)
 im.save(IMG / "house.webp", quality=88, method=6)
 print("house", im.size, (IMG / "house.webp").stat().st_size // 1024, "KB")
+
+# the blanket on the first day: three lands lie open, six are still under cloud. The clouds are painted in here, the rest is the picture
+import random
+
+X = [[(450, 150), (690, 158), (952, 165), (1195, 163)], [(362, 283), (650, 290), (965, 295), (1262, 298)], [(235, 472), (608, 480), (970, 492), (1332, 500)], [(45, 765), (500, 785), (1000, 815), (1480, 850)]]
+big = Image.open(SRC / "patchwork.jpg").convert("RGB").resize((3200, 1800), Image.LANCZOS)
+rnd = random.Random(4)
+for r, c in [(0, 0), (0, 1), (0, 2), (1, 2), (2, 0), (2, 2)]:  # from far to near; open: Plush (1, 0), Toon (1, 1), Jelly (2, 1)
+    a, b, d, e = X[r][c], X[r][c + 1], X[r + 1][c + 1], X[r + 1][c]
+    puffs = []
+    for i in range(5):
+        for k in range(5):
+            u, v = (k + .5) / 5 + rnd.uniform(-.04, .04), (i + .4) / 5
+            x = (a[0] * (1 - u) + b[0] * u) * (1 - v) + (e[0] * (1 - u) + d[0] * u) * v
+            y = (a[1] * (1 - u) + b[1] * u) * (1 - v) + (e[1] * (1 - u) + d[1] * u) * v
+            wide = (b[0] - a[0]) * (1 - v) + (d[0] - e[0]) * v
+            puffs.append((x, y - wide * (.13 if r == 0 and i == 0 else .05), wide * rnd.uniform(.14, .18)))
+    for grow, colour, down in [(1.04, (120, 186, 220), 8), (1.0, (226, 244, 252), 0), (.86, (255, 255, 255), -8)]:
+        layer = ImageDraw.Draw(big)
+        for x, y, s in puffs:
+            layer.ellipse([2 * (x - s * grow), 2 * (y - s * .74 * grow + down), 2 * (x + s * grow), 2 * (y + s * .74 * grow + down)], fill=colour)
+big.resize((1600, 900), Image.LANCZOS).save(IMG / "three_lands.webp", quality=84, method=6)
+print("three_lands", (IMG / "three_lands.webp").stat().st_size // 1024, "KB")

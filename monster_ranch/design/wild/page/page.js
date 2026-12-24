@@ -24,7 +24,7 @@
 
 // The vote. Every change goes into the page's database at once: answers/u_owner { picks, notes, updatedAt }.
 (() => {
-  const form = document.getElementById("form"), words = document.getElementById("words"), saved = document.getElementById("saved"), yarn = document.getElementById("yarn"), also = document.getElementById("homesaved");
+  const form = document.getElementById("form"), words = document.getElementById("words"), saved = document.getElementById("saved"), yarn = document.getElementById("yarn"), yours = document.getElementById("yours"), gap = document.getElementById("gap");
   const all = (name) => [...document.querySelectorAll(`input[name=${name}]`)], MANY = ["love", "home"];
   let before = {}; // what an earlier version of this page has stored; what this page does not ask stays in it untouched
   const touched = new Set(); // what was answered here before the old answers were back: only that wins over them
@@ -38,7 +38,18 @@
     const notes = { ...before.notes }; delete notes.words; if (words.value.trim()) notes.words = words.value.trim();
     return { ...before, picks, notes, updatedAt: new Date().toISOString() };
   }
+  // What one sends, in words, before one sends it. What is empty says so, and leads back to its question.
+  const ASKS = ["game", "home", "love", "next"].map((n) => { const set = all(n)[0].closest("fieldset"); set.id = set.id || "ask_" + n; return [n, set, set.querySelector("legend").firstChild.textContent.trim()]; });
+  function show() {
+    yours.textContent = ""; let first = null;
+    const row = (ask, put) => { const d = document.createElement("div"), t = document.createElement("dt"), a = document.createElement("dd"); t.textContent = ask; a.append(put); d.append(t, a); yours.append(d); };
+    const back = (to, text) => { const a = document.createElement("a"); a.href = "#" + to; a.textContent = text; return a; };
+    for (const [n, set, ask] of ASKS) { const some = all(n).filter((e) => e.checked).map((e) => e.nextElementSibling.nextElementSibling.textContent); if (!some.length && !first) first = [set.id, ask]; row(ask, some.length ? some.join(", ") : back(set.id, "Still empty")); }
+    if (words.value.trim()) row("Your words", words.value.trim());
+    gap.hidden = !first; if (first) { gap.href = "#" + first[0]; gap.textContent = "Still empty: " + first[1]; }
+  }
   function thread() {
+    show();
     const a = read(), n = Object.keys(a.picks).length + Object.keys(a.notes).length;
     yarn.style.width = `calc((100% - 180px) * ${[.02, .22, .42, .62, .81, 1][Math.min(n, 5)]})`;
   }
@@ -47,7 +58,7 @@
     if (!doc) { saved.textContent = "Not saved yet."; return; }
     const mine = ++turn, data = read();
     saved.textContent = "Saving";
-    chain = chain.then(() => doc.set(data)).then(() => { if (mine === turn) saved.textContent = also.textContent = "Saved."; }, () => { saved.textContent = "Not saved. Change something and it tries again."; });
+    chain = chain.then(() => doc.set(data)).then(() => { if (mine === turn) saved.textContent = "Saved."; }, () => { saved.textContent = "Not saved yet. Trying again."; clearTimeout(later); later = setTimeout(save, 3000); });
   }
   document.addEventListener("change", (e) => { if (e.target.form !== form) return; touched.add(e.target.name || "words"); clearTimeout(later); save(); });
   words.addEventListener("input", () => { touched.add("words"); clearTimeout(later); later = setTimeout(save, 400); });
@@ -64,7 +75,7 @@
       const d = old.data() || {}, p = d.picks || {}; before = d;
       for (const n of ["game", "next", ...MANY]) if (!touched.has(n)) all(n).forEach((e) => { e.checked = [].concat(p[n] || []).includes(e.value); });
       if (!touched.has("words")) words.value = (d.notes || {}).words || "";
-      thread(); saved.textContent = also.textContent = "Saved.";
+      thread(); saved.textContent = "Saved.";
     }
     doc = ref;
     if (touched.size) save();
