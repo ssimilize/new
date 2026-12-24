@@ -1,0 +1,514 @@
+--!strict
+--[[
+	Rules: a fight as a pure machine. No clock, no dice, no Roblox. The server plays it, the client looks ahead with it, bots
+	and specs play it ten thousand times. What each power and trait does: Tricks.luau. Sizes are 0 kitten to 3 hill.
+
+		local us = Rules.side({ { id = "m1", power = "bolt", stuff = "ink", holds = 3 } }, { most = 1 })
+		local foe = Rules.side({ { id = "it", stuff = "plush" } }, { most = 2, need = 2, shrinks = true })
+		local fight = Rules.fight({ u1 = us }, foe)
+		Rules.bodies(us, us.act) -> { size }           what it may become now
+		Rules.why(us, us.act, size) -> nil | why       nil = yes; "lights" "holds" "same" "trick"
+		Rules.ready(us) -> boolean                     its power may be used in this beat
+		Rules.step(fight, { u1 = { body = 0, off = 0.02 }, foe = { body = 2, off = 0.1 } }) -> result
+	    an answer: { body, off, use = boolean?, monster = index?, pull = index? }
+	    off = how far beside the beat, 0 to 1, decides ties; pull = whom of the other team a lasso brings in
+
+	A side: team, act = index of the one in the ring (0 = nobody yet: the next answer names one, with any body), last = its
+	body (-1 = none yet), most = the largest size its lights allow, need = stars until one rests. shrinks = a wild one: it does
+	not rest but becomes one body smaller, and its lights fly to the others.
+	Everybody of `sides` meets the foe alone: two right answers are two stars. A duel is one side against the other's as foe.
+
+	A result: { beat, foe = body, sides = { [id] = { body, won = 1 | -1, tie, stars = { mine now, its gain }, power?, spared? } },
+	            lost = stars the foe got, power? = the foe's, shaken = how many bodies smaller, rests = { [id] = index }, over = nil | "us" | "foe" }
+]]
+
+local Big = require(game:GetService("ReplicatedStorage").Content.Big)
+local Tricks = require(script.Parent.Tricks)
+
+local band, lshift = bit32.band, bit32.lshift
+local min, max = math.min, math.max
+local ALL = 15 -- a set of sizes: bit 0 kitten to bit 3 hill
+
+export type Monster = {
+	id: string,
+	line: string?,
+	power: string?,
+	stuff: string?,
+	holds: number, -- the largest body it can have
+	stars: number,
+	charge: number, -- beats in the ring, up to CHARGE
+	uses: number, -- how often it may still use its power
+	spent: boolean, -- its trait has had its one time
+}
+export type Side = {
+	team: { Monster },
+	act: number,
+	last: number,
+	most: number,
+	need: number,
+	shrinks: boolean,
+	hops: number, -- swaps so far
+	-- What the last beat left behind for this one:
+	mask: number, -- the bodies it may have
+	small: number, -- not bigger than a horse
+	see: boolean, -- it hears whether the other one becomes a kitten
+	stuck: number, -- 1 = no swap, 2 = it may stay as it is
+	trap: number, -- the body of its echo, -1 = none
+}
+export type Fight = { sides: { [string]: Side }, foe: Side, beat: number, over: string? }
+export type Answer = { body: number, off: number, use: boolean?, monster: number?, pull: number? }
+
+local Rules = {
+	STARS = 3, -- of one's own, until it rests
+	SHAKE = 2, -- of a wild one, until it shrinks
+	CHARGE = 3, -- beats until a power is ready
+	HOPS = 2, -- swaps in a fight that one makes of one's own will
+	ALL = ALL,
+	clash = Big.clash,
+}
+
+function Rules.side(team: { any }, options: any?): Side
+	local o = options or {}
+	local list: { Monster } = {}
+	for index, one in team do
+		list[index] = {
+			id = one.id or tostring(index),
+			line = one.line,
+			power = one.power or nil,
+			stuff = one.stuff or nil,
+			holds = one.holds or 3,
+			stars = 0,
+			charge = 0,
+			uses = one.uses or 1,
+			spent = false,
+		}
+	end
+	return {
+		team = list,
+		act = o.act or (if #list == 1 then 1 else 0),
+		last = o.last or -1,
+		most = o.most or 3,
+		need = o.need or Rules.STARS,
+		shrinks = o.shrinks == true,
+		hops = 0,
+		mask = ALL,
+		small = 0,
+		see = false,
+		stuck = 0,
+		trap = -1,
+	}
+end
+
+function Rules.fight(sides: { [string]: Side }, foe: Side): Fight
+	return { sides = sides, foe = foe, beat = 0, over = nil }
+end
+
+local function trait(monster: Monster): Tricks.Trait
+	return Tricks.Traits[monster.stuff or ""] or {}
+end
+
+local function power(monster: Monster): Tricks.Trick?
+	return Tricks.Powers[monster.power or ""]
+end
+
+-- ─── What may be done ───────────────────────────────────────────────────────────────
+
+-- The largest body this one can have in this beat.
+function Rules.limit(side: Side, index: number): number
+	local monster = side.team[index]
+	return min(3, side.most, if monster then monster.holds else 3)
+end
+
+function Rules.why(side: Side, index: number, size: number): string?
+	if side.act == 0 or index == side.act then
+		if size > side.team[index].holds then
+			return "holds"
+		elseif size > Rules.limit(side, index) then
+			return "lights"
+		elseif side.act == 0 then
+			return nil
+		elseif band(side.mask, lshift(1, size)) == 0 or side.small > 0 and size > 1 then
+			return "trick"
+		elseif size == side.last and side.stuck ~= 2 then
+			return "same"
+		end
+		return nil
+	end
+	return if size == 0 then nil else "hop" -- whoever hops in is a kitten
+end
+
+function Rules.bodies(side: Side, index: number): { number }
+	local list = {}
+	for size = 0, 3 do
+		if Rules.why(side, index, size) == nil then
+			table.insert(list, size)
+		end
+	end
+	if #list == 0 then
+		-- Nothing it may change into: it stays, or it is a kitten.
+		local stays = side.last >= 0 and band(side.mask, lshift(1, side.last)) ~= 0
+		list[1] = if stays then side.last else 0
+	end
+	return list
+end
+
+-- The bodies its power goes with in this beat; empty = not now.
+function Rules.ready(side: Side): (boolean, { number })
+	local monster = side.team[side.act]
+	local row = monster and power(monster)
+	if not row or monster.uses < 1 or monster.charge < Rules.CHARGE - (trait(monster).charge or 0) then
+		return false, {}
+	elseif row.ready and not row.ready(side, monster) then
+		return false, {}
+	end
+	local fits = row.bodies
+	if row.sees == "body" and fits then
+		-- It lands late, one step from where it was, whatever it was: the ladder is asked again.
+		local list = {}
+		for size = 0, min(3, side.most, monster.holds) do
+			if
+				side.last >= 0
+				and fits(side, size)
+				and band(side.mask, lshift(1, size)) ~= 0
+				and not (side.small > 0 and size > 1)
+			then
+				table.insert(list, size)
+			end
+		end
+		return #list > 0, list
+	end
+	local list = Rules.bodies(side, side.act)
+	if fits then
+		for i = #list, 1, -1 do
+			if not fits(side, list[i]) then
+				table.remove(list, i)
+			end
+		end
+	end
+	return #list > 0, list
+end
+
+-- May this one of the team come in now?
+function Rules.may(side: Side, index: number): boolean
+	local monster = side.team[index]
+	if not monster then
+		return false
+	elseif index == side.act then
+		return true
+	elseif monster.stars >= side.need then
+		return false
+	elseif side.act == 0 then
+		return true
+	end
+	return side.stuck ~= 1 and side.hops < Rules.HOPS and side.team[side.act].stars < side.need
+end
+
+-- Who comes in when nobody is named: the one in the ring, or the next one with stars to spare.
+function Rules.next(side: Side): number
+	if side.act > 0 then
+		return side.act
+	end
+	for index, monster in side.team do
+		if monster.stars < side.need then
+			return index
+		end
+	end
+	return 0
+end
+
+-- How many of this side can still play.
+function Rules.left(side: Side): number
+	local n = 0
+	for index, monster in side.team do
+		if monster.stars < side.need or index == side.act then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- ─── One beat ───────────────────────────────────────────────────────────────────────
+
+type Role = {
+	side: Side,
+	index: number,
+	monster: Monster,
+	body: number,
+	off: number,
+	name: string?, -- of the power it uses
+	pull: number?,
+	trick: Tricks.Trick?,
+	trait: Tricks.Trait,
+}
+
+local NONE: Tricks.Trick = {}
+
+local function role(side: Side, answer: Answer): Role
+	local index = answer.monster or Rules.next(side)
+	local monster = side.team[index]
+	local trick = nil
+	if answer.use and index == side.act then
+		trick = power(monster)
+		monster.uses -= 1
+		monster.charge = 0
+	end
+	return {
+		side = side,
+		index = index,
+		monster = monster,
+		body = answer.body,
+		off = answer.off,
+		name = if trick then monster.power else nil,
+		pull = answer.pull,
+		trick = trick,
+		trait = trait(monster),
+	}
+end
+
+-- Foil: the first power that is aimed at it bounces off. What is left of that power, for this pair.
+local function reaches(one: Role, other: Role): Tricks.Trick
+	local trick = one.trick
+	if not trick then
+		return NONE
+	elseif trick.aimed and other.trait.bounces and not other.monster.spent then
+		other.monster.spent = true
+		return NONE
+	end
+	return trick
+end
+
+-- Who was nearer the beat: 1 or -1 for a, seen from a. Clay is nearer than it looks; film has a second try.
+local function tap(a: Role, b: Role): number
+	local x = a.off * (1 - (a.trait.close or 0))
+	local y = b.off * (1 - (b.trait.close or 0))
+	local function again(one: Role): number?
+		return if one.trait.again
+				and not one.monster.spent
+				and one.monster.stars == one.side.need - 1
+			then one.trait.again
+			else nil
+	end
+	local p, q = again(a), again(b)
+	if p and not q and x > y then
+		a.monster.spent = true
+		x *= p
+	elseif q and not p and x <= y then
+		b.monster.spent = true
+		y *= q
+	end
+	return if x <= y then 1 else -1
+end
+
+local function star(side: Side, monster: Monster, n: number): number
+	local was = monster.stars
+	monster.stars = min(side.need, was + n)
+	return monster.stars - was
+end
+
+function Rules.step(fight: Fight, answers: { [string]: Answer }): any
+	assert(not fight.over, "this fight is over")
+	fight.beat += 1
+	local foe = role(fight.foe, answers.foe)
+	local ids, us = {}, {} :: { [string]: Role }
+	for id, side in fight.sides do
+		if answers[id] and Rules.left(side) > 0 then
+			table.insert(ids, id)
+			us[id] = role(side, answers[id])
+		end
+	end
+	table.sort(ids)
+
+	local result = {
+		beat = fight.beat,
+		foe = foe.body,
+		sides = {} :: { [string]: any },
+		lost = 0,
+		power = foe.name,
+		shaken = 0,
+		rests = {} :: { [string]: number },
+		over = nil :: string?,
+	}
+
+	-- 1. Who meets whom with what, and who wins.
+	local pairs_ = {}
+	for _, id in ids do
+		local me = us[id]
+		local mine, its = reaches(me, foe), reaches(foe, me)
+		local won = Rules.clash(me.body, foe.body)
+		for turn = 1, 3 do
+			if mine.clash and mine.turn == turn and not (mine.alone and its == mine) then
+				won = mine.clash(won, me.body, foe.body, me.side, its)
+			end
+			if its.clash and its.turn == turn and not (its.alone and its == mine) then
+				won = -its.clash(-won, foe.body, me.body, foe.side, mine)
+			end
+		end
+		local tie = won == 0
+		if tie then
+			won = tap(me, foe)
+		end
+		table.insert(pairs_, { id = id, me = me, mine = mine, its = its, won = won, tie = tie })
+	end
+
+	-- 2. The next beat begins clean; what this one leaves behind is written into it below.
+	local function clean(one: Role)
+		local side = one.side
+		side.mask, side.see, side.stuck = ALL, false, 0
+		side.small = max(0, side.small - 1)
+		if one.trick and one.trick.heals and one.monster.stars > 0 and one.monster.stars < side.need then
+			one.monster.stars -= 1
+		end
+	end
+	clean(foe)
+	for _, id in ids do
+		clean(us[id])
+	end
+
+	-- 3. Stars.
+	local foeWas = foe.monster.stars
+	local ghost = foeWas >= foe.side.need
+	local sprung: { [Side]: boolean } = {} -- echoes that have hit
+	local pulled: { [Side]: number } = {} -- who holds a rope: 0 = the same one again
+	for _, pair in pairs_ do
+		local me: Role, mine: Tricks.Trick, its: Tricks.Trick = pair.me, pair.mine, pair.its
+		local up, down = if pair.won > 0 then me else foe, if pair.won > 0 then foe else me
+		local upTrick, downTrick = if pair.won > 0 then mine else its, if pair.won > 0 then its else mine
+		local n = if upTrick.heavy then 2 else 1
+		if downTrick.shield then
+			n = 0
+		end
+		local spared = n == 0
+		-- An echo in the ring hits whoever has stepped into it with a body it beats.
+		local gain = 0
+		if me.side.trap >= 0 and Rules.clash(me.side.trap, foe.body) > 0 and not its.shield then
+			gain += star(foe.side, foe.monster, 1)
+			sprung[me.side] = true
+		end
+		if foe.side.trap >= 0 and Rules.clash(foe.side.trap, me.body) > 0 and not mine.shield then
+			star(me.side, me.monster, 1)
+			sprung[foe.side] = true
+		end
+		if n > 0 then
+			if down == foe then
+				if not ghost then
+					gain += star(foe.side, foe.monster, n)
+				end
+			elseif down.monster.stars < down.side.need then
+				star(down.side, down.monster, n)
+			end
+			if down.trait.hurt and not down.monster.spent then
+				down.monster.spent = true
+				down.trait.hurt(down.side, down.monster)
+			end
+			if up.trait.won and not up.monster.spent then
+				up.monster.spent = true
+				up.trait.won(up.side, down.side, up.body, down.body)
+			end
+		end
+		if me.body == foe.body then
+			-- The same size: they bounce apart, and everything is open again.
+			for _, one in { me, foe } do
+				if one.side.stuck == 0 then
+					one.side.stuck = 2
+				end
+			end
+		end
+		result.sides[pair.id] = {
+			body = me.body,
+			won = pair.won,
+			tie = pair.tie,
+			spared = spared,
+			power = me.name,
+			gain = gain,
+			stars = 0,
+		}
+	end
+	for _, pair in pairs_ do
+		local me: Role = pair.me
+		if pair.mine.after then
+			pair.mine.after(me.side, foe.side, me.body, foe.body, foe.monster)
+		end
+		if pair.its.after then
+			pair.its.after(foe.side, me.side, foe.body, me.body, me.monster)
+		end
+		if pair.mine.pulls and pair.mine.pulls(me.body, foe.body) then
+			pulled[foe.side] = me.pull or 0
+		end
+		if pair.its.pulls and pair.its.pulls(foe.body, me.body) then
+			pulled[me.side] = foe.pull or 0
+		end
+	end
+	for _, pair in pairs_ do
+		for one, trick in { [pair.me] = pair.mine, [foe] = pair.its } do
+			if trick.trap then
+				one.side.trap = one.body
+			elseif sprung[one.side] then
+				one.side.trap = -1
+			end
+		end
+	end
+	result.lost = foe.monster.stars - foeWas
+
+	-- 4. Who rests, who shrinks, who is next.
+	local function close(one: Role, id: string)
+		local side, monster = one.side, one.monster
+		local before = side.act
+		if before > 0 and before ~= one.index then
+			side.hops += 1
+			local out = side.team[before]
+			if trait(out).rests and not out.spent and out.stars > 0 and out.stars < side.need then
+				out.stars -= 1
+				out.spent = true
+			end
+		end
+		side.act, side.last = one.index, one.body
+		if not one.trick then
+			monster.charge = min(Rules.CHARGE, monster.charge + 1)
+		end
+		if monster.stars < side.need then
+			return
+		elseif one.trait.lastBeat and not monster.spent and not (side.shrinks and side.most > 0) then
+			monster.spent = true
+			return
+		elseif side.shrinks and side.most > 0 then
+			side.most -= 1
+			side.last = min(side.last, side.most)
+			monster.stars = 0
+			result.shaken += 1
+			side.mask, side.small, side.stuck = ALL, 0, 0
+			pulled[side] = nil
+			return
+		end
+		result.rests[id] = one.index
+		side.act, side.last = 0, -1
+		side.mask, side.small, side.stuck = ALL, 0, 0
+	end
+	close(foe, "foe")
+	for _, id in ids do
+		close(us[id], id)
+		result.sides[id].stars = us[id].monster.stars
+	end
+	for side, index in pulled do
+		local one = side.team[index] -- being pulled is no swap of one's own: it is not counted
+		if one and one.stars < side.need then
+			side.act, side.last = index, -1
+		end
+		if side.act > 0 then
+			side.mask, side.stuck = 1, 1
+		end
+	end
+
+	local standing = 0
+	for _, side in fight.sides do
+		standing += Rules.left(side)
+	end
+	if Rules.left(fight.foe) == 0 then
+		result.over = "us"
+	elseif standing == 0 then
+		result.over = "foe"
+	end
+	fight.over = result.over
+	return result
+end
+
+return Rules
