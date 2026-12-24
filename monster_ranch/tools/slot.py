@@ -24,7 +24,7 @@ that says so, the largest first. Run it again later or in smaller parts.
 """
 import ctypes, msvcrt, os, re, shutil, subprocess, sys, tempfile, threading, time
 
-KINDS = {"test": 5, "shot": 3, "codex": 4, "heavy": 2, "draw": 4, "look": 3, "view": 4}
+KINDS = {"test": 7, "shot": 4, "codex": 4, "heavy": 2, "draw": 4, "look": 3, "view": 4}
 NEEDS = {"test": 0.4, "shot": 1.1, "codex": 0.4, "heavy": 1.6, "draw": 0.7, "look": 1.5, "view": 0.35}  # GB; a test run needs this for each of its jobs
 # heavy: 2.5 until 24 Dec 2026, but the largest since that morning took 1.40, and the pet builds stood still for it. A Blender build of 3 GB is known by
 # its words after its first run
@@ -313,13 +313,16 @@ def watch(child, limit=None, place=None, say=True):
         k.CloseHandle(job)
 
 
-def _sizes():
+LEAN = "2026-12-24 17:56:20"  # since then specs and scenes take about half the memory (scripts/runtime/Heap, Loader): what they took before says nothing
+
+
+def _sizes(since=""):
     """The last commands: (kind, peak GB, seconds, exit code, command)."""
     try:
         with open(os.path.join(HOME, "sizes.tsv"), "rb") as f:
             f.seek(max(0, os.path.getsize(f.name) - 200_000))
             rows = [r.split("\t") for r in f.read().decode("utf-8", "replace").splitlines()]  # the first may be cut: it has too few parts then
-        return [(r[1], float(r[2]), float(r[3]), r[4], r[5]) for r in rows if len(r) == 6]
+        return [(r[1], float(r[2]), float(r[3]), r[4], r[5]) for r in rows if len(r) == 6 and r[0] >= since]
     except (OSError, ValueError):
         return []
 
@@ -336,7 +339,7 @@ def _program(text):
 def usual(kind, command):
     """GB this very command took the last times; else what the same program took lately with other words; else what its kind usually takes."""
     text = " ".join(" ".join(command).split())
-    rows = _sizes()
+    rows = _sizes(LEAN if kind in ("test", "shot") else "")
     took = [peak for k, peak, _, _, c in rows if k == kind and c == text][-3:]
     program = _program(text)
     if not took and kind not in ("test", "shot") and program:  # those two run anything: the scene counts, not the tool
