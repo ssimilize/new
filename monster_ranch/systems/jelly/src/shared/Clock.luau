@@ -9,10 +9,12 @@
 	  Clock.cow(beat) -> "waits" | "wiggles" | "dives" | "swims", 0..1       every two minutes she jumps off the highest slice
 	  Clock.wave(beat) -> studs | nil       how far her wave has run
 	  Clock.washed(was, now, far) -> 0..1   the wave went by here between these two beats: how strong; 0 = no
+	  Clock.yawn(hour, n) -> 0..1           at dusk the four heads yawn one after another, clockwise: how wide the n-th is just now
 	  Clock.breath(unix) -> 0..1            the Long Breath: how much of the lagoon she holds in her lungs
 	                                        when it begins says content/Wonders, for all lands
 ]]
 
+local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
 local Wonders = require(game:GetService("ReplicatedStorage").Content.Wonders)
 local Beat = require(script.Parent.Beat)
 
@@ -29,7 +31,20 @@ local Clock = {
 	LONG = Wonders.ById.jelly.long, -- seconds of the breath
 	IN = 25,
 	OUT = 50,
+	DUSK = 19, -- the hour of the first yawn
+	YAWN = 4, -- seconds
+	NEXT = 5, -- seconds from one to the next: it is catching
 }
+
+function Clock.yawn(hour: number, n: number): number
+	local t = (hour - Clock.DUSK) * Lands.DAY / 24 - (n - 1) * Clock.NEXT
+	if t <= 0 or t >= Clock.YAWN then
+		return 0
+	end
+	-- slowly up, a while wide open, quickly shut
+	local u = t / Clock.YAWN
+	return math.clamp(math.min(u / 0.45, (1 - u) / 0.25), 0, 1) ^ 2
+end
 
 function Clock.pulse(beat: number): number
 	local p = beat % Clock.PULSE

@@ -5,6 +5,7 @@
 		local b = Bouncer.new(host)
 		    host = { place = fn() -> Vector3 (feet), velocity = fn() -> Vector3, size = fn() -> 0..3, tall = fn() -> studs,
 		             fling = fn(vy, dvx, dvz), under = fn(x, y, z) -> y, recipe | "water" | nil, free = fn() -> boolean,
+		             sweet = fn() -> boolean: it rains sugar here,
 		             beat = fn() -> beats, stick = fn() -> x, z (where the thumb wants to, up to 1),
 		             aim = fn(what) -> { x, y, z, high?, exact? } | nil      a toy that throws to a place; high at least, or exactly
 		             swallow = fn(at, fell, beat) -> boolean      she has fallen into something and is not thrown back
@@ -60,7 +61,7 @@ end
 
 function Bouncer:_throw(last: any, tapped: boolean, late: boolean?)
 	local host = self.host
-	local high = Bounce.next(last.fell, tapped, last.skin, last.size)
+	local high = Bounce.next(last.fell, tapped, last.skin, last.size, host.sweet and host.sweet())
 	last.tapped = tapped
 	self.tap = nil
 	if tapped then

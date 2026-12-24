@@ -24,6 +24,7 @@ local Bouncer = require(script.Bouncer)
 local Fish = require(script.Fish)
 local Frog = require(script.Frog)
 local Hall = require(script.Hall)
+local Heads = require(script.Heads)
 local Hics = require(script.Hics)
 local Show = require(script.Show)
 local Sock = require(script.Sock)
@@ -37,7 +38,7 @@ local DEEP = -60 -- below this she is in a room under the land
 local WAVE = 45 -- and the wave of the cow, at its splash
 
 local ctx: any, Mount: any, Land: any
-local bouncer: any, show: any, frog: any, sock: any, hall: any, hics: any, sugar: any, fish: any
+local bouncer: any, show: any, frog: any, sock: any, hall: any, hics: any, sugar: any, fish: any, heads: any
 local steps, harp = Toys.steps(), Toys.harp()
 local was: number? = nil -- the beat of the last frame
 local lastX: number? = nil -- where I was on the bridge
@@ -152,9 +153,11 @@ local function step(dt: number)
 		hall:Clear()
 		sugar:Clear()
 		fish:Clear()
+		heads:Clear()
 		return
 	end
 	show:Step(dt, beat, before, Clock.breath(ctx:Now()))
+	heads:Step(Land:Hour())
 	hall:Step(at, beat)
 	if hall:In() then
 		bouncer:Step(dt)
@@ -197,6 +200,7 @@ function Jelly.Init(context)
 	show = Show.new(ctx)
 	frog, sock, hall = Frog.new(ctx), Sock.new(ctx), Hall.new(ctx)
 	hics, sugar, fish = Hics.new(ctx), Sugar.new(ctx), Fish.new(ctx)
+	heads = Heads.new(ctx)
 	bouncer = Bouncer.new({
 		place = function()
 			return Mount:Place().Position
@@ -215,6 +219,10 @@ function Jelly.Init(context)
 		free = function()
 			return not Mount:Busy() and not fish:Rides()
 		end,
+		sweet = function()
+			local at = Mount:Place().Position
+			return Land:WeatherAt(at.X, at.Z) == "candy"
+		end,
 		beat = function()
 			return ctx.Stage.LandBeat()
 		end,
@@ -228,7 +236,7 @@ function Jelly.Init(context)
 			ctx.Cue:Publish("Bounced", what)
 		end,
 	})
-	Jelly._fish = fish
+	Jelly._fish, Jelly._heads = fish, heads
 	Jelly._bouncer, Jelly._frog, Jelly._sock, Jelly._hall, Jelly._sugar = bouncer, frog, sock, hall, sugar -- for specs and scenes
 end
 
@@ -254,6 +262,7 @@ function Jelly.Start()
 		hics:Clear()
 		sugar:Clear()
 		fish:Clear()
+		heads:Clear()
 	end)
 end
 

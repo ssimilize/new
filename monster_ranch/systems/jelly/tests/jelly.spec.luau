@@ -143,6 +143,49 @@ return function(t)
 		end)
 	end)
 
+	describe("The lagoon's own hours", function()
+		it(
+			"in sugar drizzle a tap goes half as high again, a miss costs nothing, and nobody flies off",
+			function()
+				local Bounce = t.Shared("Jelly", "Bounce")
+				for size = 0, 3 do
+					local own = Bounce.OWN[size + 1]
+					local dry = Bounce.next(own, true, Bounce.JELLY, size)
+					local sweet = Bounce.next(own, true, Bounce.JELLY, size, true)
+					expect(math.abs(sweet - math.min(dry * 1.5, Bounce.MOST)) < 0.01).toBe(true)
+					local high = own
+					for _ = 1, 20 do
+						high = Bounce.next(high, false, Bounce.JELLY, size, true)
+					end
+					expect(high).toBe(own)
+					for _ = 1, 20 do
+						high = Bounce.next(high, true, Bounce.JELLY, size, true)
+					end
+					expect(high).toBe(Bounce.MOST)
+				end
+			end
+		)
+		it("at dusk one head yawns after another, and none at any other hour", function()
+			local Clock, Lands = t.Shared("Jelly", "Clock"), t.Content("Lands")
+			local first = {}
+			for tick = 0, 24 * 600 do
+				local hour = tick / 600
+				for n = 1, 4 do
+					local wide = Clock.yawn(hour, n)
+					expect(wide >= 0 and wide <= 1).toBe(true)
+					if wide > 0 then
+						first[n] = first[n] or hour
+						expect(hour > 19 and hour < 20).toBe(true)
+					end
+				end
+			end
+			for n = 2, 4 do
+				local gap = (first[n] - first[n - 1]) * Lands.DAY / 24
+				expect(math.abs(gap - Clock.NEXT) < 0.3).toBe(true)
+			end
+		end)
+	end)
+
 	describe("Jelly: toys", function()
 		it("five gumdrops in time end over the gate, a miss costs a bounce and not the way", function()
 			local run = Toys.steps()

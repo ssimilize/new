@@ -4,7 +4,8 @@
 	she fell. Every flight ends on a beat, so the music tells when to tap, and nobody has to count.
 
 	  Bounce.skin(recipe) -> { hit, miss } | nil           what a thing gives back; nil = it is hard
-	  Bounce.next(fell, tapped, skin, size) -> high | nil      how high she goes now, studs over where she touched it; nil: she stands
+	  Bounce.next(fell, tapped, skin, size, sweet?) -> high | nil      how high she goes now, studs over where she touched it; nil: she
+	                                       stands. sweet = it rains sugar here: half as high again, and a miss costs nothing
 	  Bounce.flight(beat, high, from, to?) -> Flight       from, to = { x, y, z }; without `to` straight up and down again
 	  Bounce.at(flight, beat) -> x, y, z                   where she is then (x, z only mean something with a `to`)
 	  Bounce.done(flight, beat) -> boolean
@@ -29,6 +30,7 @@ local GRAVITY = 130
 local FASTEST = 165 -- studs a second upwards: mount lets nobody fly up faster
 local OWN = { 5.7, 13.7, 22.9, 70 } -- how high each size jumps by herself
 
+local SWEET = 1.5
 local JELLY: Skin = { hit = 1.25, miss = 0.9 }
 local WATER: Skin = { hit = 1.25, miss = 0.5 }
 -- Glass, sugar and wood.
@@ -70,12 +72,12 @@ function Bounce.skin(recipe: string): Skin?
 	return skin or nil
 end
 
-function Bounce.next(fell: number, tapped: boolean, skin: Skin, size: number): number?
-	local own = OWN[size + 1]
+function Bounce.next(fell: number, tapped: boolean, skin: Skin, size: number, sweet: boolean?): number?
+	local own, more = OWN[size + 1], if sweet then SWEET else 1
 	if tapped then
-		return math.min(math.max(fell, own) * skin.hit, Bounce.MOST)
+		return math.min(math.max(fell, own) * skin.hit * more, Bounce.MOST)
 	end
-	local high = math.min(fell * skin.miss, Bounce.MOST)
+	local high = math.min(fell * math.min(skin.miss * more, 1), Bounce.MOST)
 	return if high < own * 0.35 then nil else high
 end
 
