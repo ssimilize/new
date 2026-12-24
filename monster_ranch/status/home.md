@@ -1,12 +1,12 @@
-# Lane home: running note (24 Dec 2026, 20:30Z)
+# Lane home: running note (24 Dec 2026, evening)
 
-1. Mine: `home`, `bag`. `work` and `made` belong to games. All of it is committed on `monster-mania`.
+1. Mine: `home`, `bag`. `work` and `made` belong to games. All of it is committed on `monster-mania`; everything compiles, kit limits hold.
 2. Plays through specs: pocket, place, turn, move, four sizes, rows, copies, suitcases, moods, towers, rooms, guests, visitors, neighbours, the ranch on the walking giant.
-3. New today: she wakes at her gate and up to four things say what happened (`Home:Morning`), the present with four bricks, memories house, nap and visitor, things in a foreign stuff, a roof over the opened room.
-4. Specs green today: hands 4, doors 2, server 18 (all three before the waking went in). Waiting in the line, not run on this code: client, tower, guests, server, room, wake.
-5. The evening bot of start pays home step 2 by herself in minute 7 to 23 on all five seeds.
-6. Seen in pictures: home on its hill, one thing chosen, a tail of three, a tower, a hill, evening (`home/hands`, noon); morning 1 to 4. Not seen yet: the new room, waking, the present, lit lamps by night.
-7. **Nothing has been played in Studio.** Bus 2 ran the scene under the first film; engine puts home first on bus 3. Growing cost up to 281 ms once there: to be measured.
-8. Second evening: the cake becomes a house with one tap and its stairs are eaten (in code, not seen yet). Missing: lands on the lantern (walk or games).
-9. Later (GAPS B, with tools): bow on the first link, flags over the gate, the paw.
-10. Open: a pole between rooms on top of each other; 300 pieces x 20 measured in Studio; a tower as one long brick in a chain.
+3. New (NUMBERS 21): step cost over open kinds, eight collar lamps and his sign, gate with three pictures, toys rest while she builds, friends side by side with lanterns, letterbox, washing line, pad.
+4. New: what the steps leave standing (bell, hem, flag, little one), nights won together over the windows, `Home.Moved`, `Home:Busy`, the opened house as a doll's house.
+5. Green: server 27 (15:49, before friends, Moved and Hud), client 6 (15:35, before the last changes), hands 4, doors 2, guests 3. Waiting in the line: server again, room, tower, bag, client, wake.
+6. Tower was red only for a doubled recipe `toon/task_ant` (games).
+7. Pictures: old ones of noon only (home, one thing chosen, tail, tower, hill, evening). **Not seen yet:** doll's house, morning, first evening, waking, letterbox, sign, bell, lanterns.
+8. **Nothing has been played in Studio.** Home is first on bus 3. Growing cost up to 281 ms once there: to be measured.
+9. Waits for others: `Land:Stitch` (land), wearing a nightcap (wild), lantern on the map (hud), near look of cottage, mill, oven (land, games), lands on the evening lantern (walk or games).
+10. Open: pole between rooms on top of each other; 300 pieces x 20 measured in Studio; bow, flags and paw with tools (GAPS B).

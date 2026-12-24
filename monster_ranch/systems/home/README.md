@@ -57,7 +57,18 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 22. **A present** lies beside the first house that is as large as a house. Touched, four bricks hop out into a row; what they do is `chain`.
 23. **Memories** for `Friends:Remember`: house (the first thing put down at home), nap (a friend sleeps at home by night), visitor (a visitor was thanked).
 24. **A thing in a foreign stuff** (`toon/cottage@jelly`) stands, is lived in and copied like the plain one; inside it has the walls of the land of its stuff.
-25. **An opened house** keeps its far roof with the beams, a stub of its wall and its door. It opens for who walks in, not for who stands before it.
+25. **An opened house** is a doll's house: thick cut walls, their colour outside and paper inside, skirting, a lamp on a cord, a shelf, a picture, a scarf and a
+    kitten's door in the big one. The walls that stand before the camera step aside. It opens for who walks in, not for who stands before it.
+26. **The gate** (`client/Invite`): the mark with the friends opens three pictures that ask who may come in: everybody, friends, nobody (`Home:Open`). Whoever hides from me on the wheel
+    finds it shut. While the hammer is out or a night runs, toys rest for guests (`Home:Busy`). A tap on a guest: "To the gate".
+27. **Friends side by side:** two friends on Roblox get ranches as near to each other as are free, and a small lantern over each other's head
+    (`client/World/Beacons`, `session.Home.friends`, for the map as well).
+28. **What the steps leave standing** (`client/World/Gains`), as his sign promised it: 3 a bell at the gate that calls all who live here, 6 the hem round the lawn,
+    7 the letterbox (`client/World/Box`), 8 the flag over the gate, 10 a little one asleep on his head.
+29. **The letterbox:** one thing a day for each neighbour; its flag is up while something lies in it. It works while its owner is in the same server.
+30. **The washing line** (`client/World/Line`): the nightcaps she has won hang there.  **Over the windows** hang the nights won with somebody (`client/World/Nights`).
+31. **With a pad** (`client/World/Pad`): the right stick pushes the thing, the left one the picture; A sets down, X turns, Y makes a second one, B puts away, LB and RB
+    go to the next thing.
 
 ## Decided here
 

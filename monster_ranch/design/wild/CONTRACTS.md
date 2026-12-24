@@ -282,6 +282,8 @@ Actions  Pocket { key } 2               a kitten-sized thing of a land goes into
          Step { to } 1                  the next home step       Look { site, rev } 4: what stands there -> { rev, may, pieces, guests, pals }
          Invite { user, on } 2          may change sizes and pieces here      Visit { site } 1: takes me to its gate
          Greet { guest } 2              thanks a visitor -> { gift, likes, joined? }
+         Gate { who = all | friends | none } 2     Out { user } 2: a guest to the gate     Hammer { on } 3: so long toys rest for guests (G sites[..].rests)
+         Post { site, id } 2            one thing a day into a neighbour's letterbox (step 7)     Mail 2: all that lies in mine -> { got }
          Feed { guest } 2               a treat for it, once a visit -> { food, likes, joined? }
          Place and Move take on?, at?, n?: a thing stands on or in another one; Place takes case?: a suitcase out of the save
          Row { slot, to = { { x, z, turn } } at most 10 } 2 -> { slots }: more of it, each at its own place, so a row may bend
@@ -290,7 +292,7 @@ Actions  Pocket { key } 2               a kitten-sized thing of a land goes into
          Place, Move, Away, Row, Copy take user?: whose ranch is meant; elsewhere they do nothing
 Topics   Greeted { line, likes, joined? }    Placed { recipe, slot, owner } Stepped { step }      Visited { owner }    Moved { site }
          Changed { owner, rev }         something stands, moved, grew, went: whoever counts what stands there looks again
-S  site = id | false, lights, free      lights of the home: all, and those nobody uses
+S  site = id | false, lights, free, friends = { [u<id>] = true } who are here      lights of the home: all, and those nobody uses
 P  step 1..10, pieces = { p1 = { recipe, x, z, turn, size, on = slot?, at = "top" | "heart" | "shelf" | "corner", n?, stuff?, packed? } },
    moods = { m1..m3 = { [slot] = size } }, cases = { [c1] = { pieces, the carrier first; on = index; size, glow, moods } }, next, invited = { u2 = true },
    guests = { g1 = { line, stuff, slot, body = 0..2, gift } }, likes = { [line] = 1..2 }, came = six-hour period of the last ones
@@ -306,6 +308,7 @@ Server   Site(player) -> { id, x, z } | nil     Owner(x, z, y?) -> player | nil 
          RegisterHand(name, fn(player, owner, slot) -> 0..3 | nil): so large may somebody who is not invited fill this thing out of her own hand
          Giant(player) -> 0..3: asleep, waits for a Hill, has seen it, has got up (topic Rises { site }, once)      RegisterStep(name, fn(player, to) -> why | nil): the next step waits (walk)
          Hush(player, on)               nobody builds, no visitor comes: a Suction Night
+         Busy(player) -> boolean        hammer out or hushed: do not ask her for anything       Open(player, owner) -> boolean: may she come in at the gate
          Morning(name, fn(player) -> { x, z, y?, act? } | nil)      away for ten minutes she wakes at her gate and up to four things say what happened: world
                                         studs, act = what it does then. The phones hear cue Tells { name, act, at }; a light stays over it until she was there
          Wished(player, name)           this visitor's wish came true: one for each visit, then it wishes for nothing more
