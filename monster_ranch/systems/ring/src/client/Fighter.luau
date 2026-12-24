@@ -329,6 +329,11 @@ function Fighter:Head(): Vector3
 	return self.stand:Local((self.body.place * self.body:Local("head")).Position)
 end
 
+-- As high as its face reaches, however it is stretched, thrown and turned just now (ears may leave the picture).
+function Fighter:Brow(): Vector3
+	return self.stand:Local((self.body.place * C(0, (self.body.press or 1) * self.tall * 0.84, 0)).Position)
+end
+
 function Fighter:Mouth(): Vector3
 	return self.stand:Local((self.body.place * self.body:Local("mouth")).Position)
 end

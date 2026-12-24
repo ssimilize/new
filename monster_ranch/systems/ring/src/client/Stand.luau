@@ -73,7 +73,7 @@ function Stand.new(ctx, options)
 	}, Stand) :: any
 	self.y = self:_height(options.x, options.z)
 	self.base = CFrame.new(options.x, 0, options.z) * CFrame.Angles(0, self.yaw, 0)
-	self.room = Room.new(land, self.base)
+	self.room = Room.new(land, self.base * CFrame.new(0, 0, Places.BACK)) -- the lens may step back so far
 
 	local stage = ctx.Stage
 	local function moved(options_: any): any
@@ -152,7 +152,7 @@ function Stand:Clear(far: number)
 	local camera = workspace.CurrentCamera
 	local view = if camera then camera.ViewportSize else nil
 	local aspect = if view and view.Y > 0 then view.X / view.Y else 0
-	self.room:Clear(far * BEHIND, Places.WEDGE * max(Places.PHONE, aspect))
+	self.room:Clear(far * BEHIND + Places.BACK, Places.WEDGE * max(Places.PHONE, aspect))
 end
 
 function Stand:Step(dt: number): boolean

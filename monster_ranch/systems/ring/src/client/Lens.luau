@@ -1,9 +1,10 @@
 --[[
-	Lens: films a fight. It only rises, sinks and nods; it never turns to a side, never zooms by itself. A hit may push it
-	(Stage.Camera's kicks); that is gone after a quarter of a second. It cuts into the ring, and travels out of it.
+	Lens: films a fight. It only rises, sinks and nods; it never turns to a side, never zooms by itself. Whoever jumps high takes it
+	along: it looks up and steps back a little (Places.after). A hit may push it (Stage.Camera's kicks); that is gone after a quarter of
+	a second. It cuts into the ring, and travels out of it.
 
-		Lens.new(ctx, stand) -> lens      lens:Go(mine, its, now?)      lens:Step(dt)      lens.at = { y, z, pitch }
-		lens.slow = 0 to 1                on a win the picture creeps nearer
+		Lens.new(ctx, stand) -> lens      lens:Go(mine, its, now?)      lens.at = { y, z, pitch }
+		lens:Step(dt, heads?)             heads = the points that have to stay in the picture now
 		lens:Destroy(seconds)
 ]]
 
@@ -12,6 +13,7 @@ local Spring = require(ReplicatedStorage.Packages.Spring)
 local Places = require(ReplicatedStorage.Systems.Ring.Places)
 
 local SPEED = 1.5 -- swings a second; without overshoot it is there after about 0.45 s
+local UP, DOWN = 4.5, 1.2 -- after somebody who jumps, and back again
 
 local Lens = {}
 Lens.__index = Lens
@@ -20,8 +22,11 @@ function Lens.new(ctx, stand)
 	local self = setmetatable({
 		at = Places.lens(1, 1),
 		to = Places.lens(1, 1),
+		rest = Places.lens(1, 1), -- where it would be if nobody jumped
 		v = { y = 0, z = 0, pitch = 0 },
-		zoom = 0,
+		near = Places.deep(1),
+		share = 0,
+		rises = 0,
 	}, Lens) :: any
 	self.take = ctx.Stage.Camera:Take({
 		name = "Ring",
@@ -29,7 +34,7 @@ function Lens.new(ctx, stand)
 		blend = 0,
 		step = function()
 			local at = self.at
-			return stand:Eye(at.y, at.z, at.pitch), Places.FOV - self.zoom
+			return stand:Eye(at.y, at.z, at.pitch), Places.FOV
 		end,
 	})
 	return self
@@ -37,16 +42,22 @@ end
 
 function Lens:Go(mine: number, its: number, now: boolean?)
 	self.to = Places.lens(mine, its)
+	self.near = Places.deep(math.min(mine, its))
 	if now then
-		self.at = table.clone(self.to)
+		self.at, self.rest = self.to, table.clone(self.to)
 		self.v = { y = 0, z = 0, pitch = 0 }
+		self.share, self.rises = 0, 0
 	end
 end
 
-function Lens:Step(dt: number)
+function Lens:Step(dt: number, heads: { Vector3 }?)
 	for key, goal in self.to do
-		self.at[key], self.v[key] = Spring.solve(self.at[key], self.v[key], goal, SPEED, 1, dt)
+		self.rest[key], self.v[key] = Spring.solve(self.rest[key], self.v[key], goal, SPEED, 1, dt)
 	end
+	local much = if heads then Places.much(self.rest, heads, self.near) else 0
+	self.share, self.rises =
+		Spring.solve(self.share, self.rises, much, if much > self.share then UP else DOWN, 1, dt)
+	self.at = Places.after(self.rest, self.share, self.near)
 end
 
 function Lens:Destroy(seconds: number?)

@@ -14,10 +14,12 @@
 	run (studs a second: the legs go), tall (share of its height).
 ]]
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Places = require(ReplicatedStorage.Systems.Ring.Places)
 local Track = require(script.Parent.Track)
 local at, arc, wobble = Track.at, Track.arc, Track.wobble
 local V = Vector3.new
-local sin, cos, pi, clamp = math.sin, math.cos, math.pi, math.clamp
+local sin, cos, pi, clamp, min = math.sin, math.cos, math.pi, math.clamp, math.min
 local RUN = -0.2
 
 local function up(y: number): Vector3
@@ -737,6 +739,7 @@ for _, size in { "2", "3" } do
 	Clashes[size .. "0"] = {
 		name = "catapult",
 		long = 1.1,
+		flies = true, -- out of the picture, and the lens does not look after it: that is the joke
 		cues = {
 			{ 0.04, sound("whoosh", 1.5) },
 			{ 0.08, sound("squeak", 1.2) },
@@ -750,10 +753,14 @@ end
 -- Copy: somebody small wins, for there are two of it. The big one is bumped from both sides and turns like a top.
 local function both(c, t)
 	local there = c.m + V(-c.side * 0.35 * c.dl, 0, 0.1 * c.dl)
+	local edge = 0.8 * Places.WEDGE * Places.PHONE * -there.Z -- beside a hill that would be out of the picture
+	there = V(clamp(there.X, -edge, edge), there.Y, there.Z)
+	local high = min(0.35 * c.dl, 1.4 * c.dw)
+
 	return {
 		at = if t < 0
-			then c.hw:Lerp(there, clamp((t - RUN) / 0.2, 0, 1)) + up(0.3 * c.dl * arc((t - RUN) / 0.2))
-			else leap(t, 0.02, 0.45, there, c.hw, 0.35 * c.dl),
+			then c.hw:Lerp(there, clamp((t - RUN) / 0.2, 0, 1)) + up(0.85 * high * arc((t - RUN) / 0.2))
+			else leap(t, 0.02, 0.45, there, c.hw, high),
 		turn = c.tw,
 		pitch = at(t, { 0.02, 0, "line", 0.42, 360 }),
 		press = at(

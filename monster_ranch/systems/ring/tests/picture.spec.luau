@@ -27,7 +27,7 @@ return function(t)
 
 	it("in every clash both faces are in the picture nearly all the time", function()
 		local c, scripts = client()
-		local Clashes = c:require(scripts.Clashes)
+		local Clashes, Lens = c:require(scripts.Clashes), c:require(scripts.Lens)
 		local bad = {}
 		c.world:Run(function()
 			for mine = 0, 3 do
@@ -70,16 +70,29 @@ return function(t)
 							gone = {},
 						} :: any
 						case.w, case.l = body(case.dw, hw), body(case.dl, hl)
-						local lens = Places.lens(mine, its)
+						local lens = Lens.new({
+							Stage = {
+								Camera = {
+									Take = function()
+										return { Release = nothing }
+									end,
+								},
+							},
+						})
+						lens:Go(mine, its, true)
 						local out, all = { 0, 0 }, 0
 						for step = -6, row.long / FRAME do
 							local one, two = row.pose(case, step * FRAME)
 							case.w.at, case.l.at = one.at, two.at
+							local heads = {
+								one.at + V.new(0, case.dw * (one.tall or 1) * (one.press or 1) * 0.84, 0),
+								two.at + V.new(0, case.dl * (two.tall or 1) * (two.press or 1) * 0.84, 0),
+							}
 							all += 1
 							for index, pose in { one, two } do
 								local tall = (if index == 1 then case.dw else case.dl) * (pose.tall or 1)
 								local x, y = Places.see(
-									lens,
+									lens.at,
 									pose.at + V.new(0, tall * 0.74 * (pose.press or 1), 0),
 									Places.PHONE
 								)
@@ -87,6 +100,7 @@ return function(t)
 									out[index] += 1
 								end
 							end
+							lens:Step(FRAME, if row.flies then nil else heads)
 						end
 						-- And whoever has been anywhere is at home again when it ends: there is no jump in the picture.
 						local one, two = row.pose(case, row.long)
@@ -96,7 +110,7 @@ return function(t)
 							table.insert(bad, string.format("%s ends %.2f from home", row.name, far))
 						end
 						-- Only the catapult throws somebody out of the picture: that is its joke.
-						if row.name ~= "catapult" and math.max(out[1], out[2]) / all > 0.22 then
+						if not row.flies and math.max(out[1], out[2]) / all > 0.1 then
 							table.insert(
 								bad,
 								string.format(

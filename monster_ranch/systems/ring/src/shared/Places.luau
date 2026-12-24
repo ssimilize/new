@@ -15,6 +15,9 @@
 		                                                      towards the right; seat 1 to 3 = a friend who fights beside me
 		Places.lens(mine, its) -> { y, z, pitch }             Places.hero() -> Vector3, turn     she who plays, on foot
 		Places.see(lens, point, aspect) -> x, y, away         -1 to 1 over the picture, y up
+		Places.after(lens, share, near) -> lens               the lens gives way: it looks up and steps back. share 0 to 1; near = how far the
+		                                                      nearer of the two is
+		Places.much(lens, heads, near) -> share               so much of it is needed to keep these points in the picture
 		Places.box(who, mine, its, aspect) -> { left, right, top, bottom, share }    share = height, 1 = the picture
 		Places.deep(size) -> how far this row is away
 ]]
@@ -93,6 +96,31 @@ function Places.see(lens: Lens, point: Vector3, aspect: number): (number, number
 	local away = z * math.cos(p) + y * math.sin(p)
 	local up = y * math.cos(p) - z * math.sin(p)
 	return point.X / (away * T * aspect), up / (away * T), away
+end
+
+-- Who jumps high in the back row jumps out of the picture. Up with the lens; and a step back, so that small feet in front stay in it.
+local NODS, STEPS, TOP = 5, 0.7, 0.94 -- degrees; share of the way to the nearer one; where a head has to stay below
+Places.BACK = 8 -- studs, never farther back: Stand keeps so much free behind the lens
+function Places.after(lens: Lens, share: number, near: number): Lens
+	return {
+		y = lens.y,
+		z = lens.z + math.min(STEPS * near, Places.BACK) * share,
+		pitch = lens.pitch + NODS * share,
+	}
+end
+
+function Places.much(lens: Lens, heads: { Vector3 }, near: number): number
+	local share = 0
+	for _, head in heads do
+		while share < 1 do
+			local _, y = Places.see(Places.after(lens, share, near), head, 1)
+			if y <= TOP then
+				break
+			end
+			share = math.min(1, share + 0.05)
+		end
+	end
+	return share
 end
 
 function Places.box(who: string, mine: number, its: number, aspect: number): any

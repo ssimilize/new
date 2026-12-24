@@ -1137,7 +1137,14 @@ function Show:Step(dt: number, now: number): any
 		self.it.home = self.it.home:Lerp(home, soft)
 		self.it.turn += (turn - self.it.turn) * soft
 	end
-	self.lens:Step(dt)
+	local heads = nil
+	if not (self.meeting and self.meeting.row.flies) then
+		heads = { self.it:Brow() } -- with everything a power has done to them in the last frame
+		for _, person in self.people do
+			table.insert(heads, person.fighter:Brow())
+		end
+	end
+	self.lens:Step(dt, heads)
 	self.stand:Step(dt)
 	local eye = Vector3.new(0, self.lens.at.y, self.lens.at.z)
 	for _, person in self.people do
