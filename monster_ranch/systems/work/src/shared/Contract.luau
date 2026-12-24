@@ -26,16 +26,19 @@ return function(T, Content)
 				}),
 				rate = 2,
 			},
+			-- The candles of my party cake: everybody at home dances around it, tomorrow's visitors come now -> { till }
+			Party = { args = T.none, rate = 1 },
 			-- The morning has been seen
 			Woken = { args = T.none, rate = 1 },
 		},
 		Topics = {
 			"Shown", -- player, { place, id }
 			"Fetched", -- player, { works = { { id, uses } } }
+			"Partied", -- player, { owner = user id, till }: she was there until the cake was eaten, once for everybody who was
 		},
 		-- session: { morning = false | { works = { { place, size } }, short }, lamp = hours, speed = { [place] = n } }: with the save enough to count along (Tables.later)
 		-- global: crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, size, name, away?, done?, on? } } }, heaps = { [u<id>] = { [good] = 0..5 } },
-		--          lines = { [u<id>] = { [work id] = uses } }, out = { [u<id>] = { id, till } }: the tray or flower she carries now
+		--          lines = { [u<id>] = { [work id] = uses } }, out = { [u<id>] = { id, till } }: the tray or flower she carries now, party = { [u<id>] = { till, slot } }: they dance around the cake
 		State = { profile = true, session = true, global = true },
 	}
 end

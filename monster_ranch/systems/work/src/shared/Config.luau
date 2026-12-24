@@ -39,5 +39,6 @@ return {
 	OPEN = { garden = true, mill = true, oven = true }, -- the ones whose four works there are: the others cannot be built yet
 	FRUIT = 3, -- treats in a basket
 	NEAR = 16, -- studs from the place to show it something
+	PARTY = { seconds = 300, near = 46, hear = 80 }, -- so long, so near one is part of it, and so far one hears it
 	PRICE = 150, -- stars for each workplace that stands already
 }

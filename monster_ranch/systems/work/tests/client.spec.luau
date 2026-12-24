@@ -302,6 +302,40 @@ return function(t)
 		end)
 	end)
 
+	describe("The party cake", function()
+		it(
+			"its flame is offered at the cake; lit, everybody at home runs up and dances until it is eaten",
+			function()
+				local h, p, c, state, stand = boot()
+				local Home, save = h:System("Home"), h:Section(p, "Work")
+				Home:RegisterLights("spec", function()
+					return 8
+				end)
+				local slot = Home:Add(p, "made_party", 0, 20)
+				h:System("Big"):SetSize(p, Rules.key(p.UserId, slot), 2)
+				save.places.mill, save.cake = { id = "m2", size = 0, since = 1, work = 0 }, "fresh"
+				local cake = Home:Pieces(p)[slot]
+				h:Advance(21)
+				stand(cake.x, cake.z + 30)
+				c:Advance(1.5, FRAME)
+				take(c, state, "work.party")
+				c:Advance(8, FRAME)
+				expect(state.offers["work.party"]).toBeNil()
+				local worker = c.kernel:Get("Work"):Crew().workers.mill
+				local yard = c.kernel:Get("Home"):Yard()
+				local far = (
+					(worker.critter.place.Position - yard:Frame(yard.want[slot]).Position)
+					* t.Roblox.Vector3.new(1, 0, 1)
+				).Magnitude
+				expect({ far < 20, worker.guest ~= nil }).toEqual({ true, true })
+				h:Advance(Config.PARTY.seconds)
+				c:Advance(2, FRAME)
+				expect({ Home:Pieces(p)[slot].size, save.cake == nil }).toEqual({ 0, true })
+				expect(c:Problems()).toEqual({})
+			end
+		)
+	end)
+
 	describe("Out in the land", function()
 		it(
 			"the flower is taken at the line and worn; a biscuit is offered to one beside her, who thinks of what it loves",

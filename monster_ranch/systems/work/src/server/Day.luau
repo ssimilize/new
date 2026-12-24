@@ -18,7 +18,7 @@
 		day:Tonight(player, place, size) -> ok, why     whoever works there, from the lantern, also when it walks with her now
 		day:Take(player) -> { { id, uses } }          all small ones that find a free peg
 		day:Sized(player, place, size), day:Stands(player)       her size has changed; pieces of the home have
-		day:Works(player, place) -> boolean
+		day:Works(player, place) -> boolean          day.Fresh = fn(player, work id): something great has just been finished
 
 	A great one is a piece of the home (`made_<work>`): her lights are poured into it in one step, and she sleeps on it as a kitten. When it
 	is made small, put away or used up the lights are free again: she gets up, as large as she was, and goes on. No room for it, or no
@@ -126,6 +126,7 @@ function Day:_pour(player: any, place: string, row: any): boolean
 	local key, her = HomeRules.key(player.UserId, slot), self:_key(player, row.id)
 	if Big:Size(key) >= row.done then
 		row.on = slot
+		self:_fresh(player, place, row)
 		return true
 	end
 	local ok = table.find(self.Friends:Team(player), row.id) == nil
@@ -136,9 +137,17 @@ function Day:_pour(player: any, place: string, row: any): boolean
 	end
 	if ok or Big:SetSize(player, key, row.done) then
 		row.on = slot
+		self:_fresh(player, place, row)
 		return true
 	end
 	return false
+end
+
+-- A new one of its kind stands in the yard, or the old one is whole again.
+function Day:_fresh(player: any, place: string, row: any)
+	if self.Fresh then
+		self.Fresh(player, Works.At[place][row.done].id)
+	end
 end
 
 -- As large as she was when she last worked, or as large as there is light for. She may be out with her player: then she is his affair.

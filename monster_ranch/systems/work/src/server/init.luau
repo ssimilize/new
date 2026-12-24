@@ -22,6 +22,7 @@ local Lands = require(replicated.Content.Lands)
 local Config = require(replicated.Systems.Work.Config)
 local Tables = require(replicated.Systems.Work.Tables)
 local Day = require(script.Day)
+local Party = require(script.Party)
 local Uses = require(script.Uses)
 
 local Work = {
@@ -56,6 +57,7 @@ local ctx: any
 local Home: any, Friends: any, Bag: any, Mount: any
 local day: any
 local uses: any
+local party: any
 
 local function recipe(place: string): string
 	return "work_" .. place
@@ -178,6 +180,12 @@ function Work.Init(context)
 		ctx:GetSystem("Home"), ctx:GetSystem("Friends"), ctx:GetSystem("Bag"), ctx:GetSystem("Mount")
 	ctx:Global().crews, ctx:Global().heaps, ctx:Global().lines = {}, {}, {}
 	day = Day.new(ctx, { Home = Home, Friends = Friends, Big = ctx:GetSystem("Big") })
+	party = Party.new(ctx, { Home = Home, Mount = Mount, Big = ctx:GetSystem("Big") })
+	function day.Fresh(player, work)
+		if work == "party" then
+			party:Fresh(player)
+		end
+	end
 	ctx:Global().out = {}
 	uses = Uses.new(ctx, {
 		Mount = Mount,
@@ -202,8 +210,16 @@ function Work.Init(context)
 		end
 		return news
 	end)
+	ctx.Net:Handle("Party", function(player)
+		local ok, news = party:Light(player)
+		if not ok then
+			ctx:Fail(news)
+		end
+		return news
+	end)
 	ctx:Every(1, function()
 		uses:Step()
+		party:Step()
 	end)
 	-- Whoever works at home is large with the lights of the home, wherever its player is.
 	local function post(player, id)
@@ -276,6 +292,7 @@ end
 function Work.PlayerRemoving(player)
 	day:Go(player)
 	uses:Go(player)
+	party:Go(player)
 end
 
 return Work

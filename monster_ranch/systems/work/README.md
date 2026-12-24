@@ -19,6 +19,8 @@ rules, for both sides: `src/shared/Tables.luau`.
 
 - **Evening:** the lantern at the gate. The eye rises, it gets dark, every work floats as a thought over its place, and a finger on a sleeper makes it large or small
   for the night (`Evening`). **Morning:** what was made in the night stands dark against the sun, its maker asleep on it, and all come running (`Morning`).
+- **The party cake** (`Party`, both sides): touch its flame and everybody at home dances around it for five minutes, visitors come at once; then only
+  the last small piece is left and the baker bakes the next. One cake, one party. Topic `Partied` for each who was there at the end.
 - **Out in the land:** buns bring a herd, the flower shy ones, a biscuit shows what somebody loves; jump again high in the air and the leaves carry you (`Uses`).
 
 ## Decided here
