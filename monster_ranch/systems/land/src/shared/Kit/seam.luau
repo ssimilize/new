@@ -123,24 +123,26 @@ return {
 	["toon/stitch"] = function(make)
 		local Shape = make.Shape
 		local thread = yarn(Shape, {
-			{ -17, -3, 0 },
-			{ -16, 2.2, 0 },
-			{ -11, 5.4, 0 },
-			{ 0, 6, 0 },
-			{ 11, 5.4, 0 },
-			{ 16, 2.2, 0 },
-			{ 17, -3, 0 },
+			{ -16, -1.5, 0 },
+			{ -15.6, 3.4, 0 },
+			{ -10.5, 5.9, 0 },
+			{ 0, 6.3, 0 },
+			{ 10.5, 5.9, 0 },
+			{ 15.6, 3.4, 0 },
+			{ 16, -1.5, 0 },
 		}, 2.1, 0.62)
 		for _, side in { -1, 1 } do
 			thread:Add(
 				Shape.lathe(
 					{ { 0, 0.25 }, { 2.6, 0.35 }, { 3.7, 1 }, { 5, 0.7 }, { 6.4, -0.8 } },
 					{ sides = 11, smooth = 1, soft = 180, colour = 0xFFE5B8, open = true }
-				):Paint(function(x, _, z)
-					return if x * x + z * z < 7.4 then 0x7A3B3A else 0xFFE5B8
-				end),
-				side * 16.6,
-				0,
+				)
+					:Paint(function(x, _, z)
+						return if x * x + z * z < 7.4 then 0x7A3B3A else 0xFFE5B8
+					end)
+					:Turn(0, 0, -21 * side), -- as the roll falls there
+				side * 15.6,
+				2.1,
 				0
 			)
 		end
