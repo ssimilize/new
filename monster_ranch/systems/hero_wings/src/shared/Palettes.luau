@@ -374,4 +374,21 @@ return {
 			brow = 0x77459A,
 		},
 	},
+	nightschool = {
+		colours = {
+			skin = 0xFBDCC8,
+			hair = 0x989DB2,
+			tip = 0x7A3F82,
+			main = 0x2C3A66,
+			second = 0x5E2E5C,
+			accent = 0xD8473C,
+			metal = 0xCF9F43,
+			glow = 0x7DE8C2,
+		},
+		face = {
+			eye = 0x3FAE92,
+			eye2 = 0xB4F5DD,
+			brow = 0x5A5E74,
+		},
+	},
 }

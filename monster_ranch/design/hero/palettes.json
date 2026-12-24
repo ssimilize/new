@@ -110,6 +110,11 @@
    "colours": { "skin": "FBDECC", "hair": "D3B2F2", "tip": "9671BA", "main": "F18CB2", "second": "BAD6C6", "accent": "77459A", "metal": "E5B020", "glow": "FFE27A" },
    "face": { "eye": "9A6AC8", "eye2": "D9B8F8", "brow": "77459A" },
    "what": "hair = pale lilac, main = pink plush, second = mint plush, accent = violet wing cloth, metal = golden zip, glow = eyes in the belly; stitches are cream F7EBDD"
+  },
+  "nightschool": {
+   "colours": { "skin": "FBDCC8", "hair": "989DB2", "tip": "7A3F82", "main": "2C3A66", "second": "5E2E5C", "accent": "D8473C", "metal": "CF9F43", "glow": "7DE8C2" },
+   "face": { "eye": "3FAE92", "eye2": "B4F5DD", "brow": "5A5E74" },
+   "what": "hair = ash grey, tip = plum strand, main = ink blue coat, second = dark plum lining and trousers, accent = red stamps, metal = brass, glow = mint flames; paper and soles are cream F4EAD2 = metal towards white"
   }
  }
 }

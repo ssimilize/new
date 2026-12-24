@@ -6,7 +6,7 @@ local fs = require("@lune/fs")
 local Loader = require("../../../scripts/runtime/Loader")
 Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
 local Wear = Loader.get("Packages.Wear")
-local Palettes = Loader.get("Systems.HeroHair.Palettes")
+local Palettes = Loader.get("Systems.HeroWings.Palettes")
 local HOMES = { { "hero_wear", "HeroWear" }, { "hero_wings", "HeroWings" }, { "hero_hair", "HeroHair" } }
 local bad = 0
 for _, set in process.args do
@@ -20,7 +20,7 @@ for _, set in process.args do
 				end
 				for _, far in { false, true } do
 					local ok, why = pcall(function()
-						local colours = Palettes[set] or Palettes.sets[set]
+						local colours = Palettes[set].colours
 						local w = Wear.new(colours)
 						if far then
 							w:Far()
