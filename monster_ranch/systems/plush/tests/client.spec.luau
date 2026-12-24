@@ -97,6 +97,76 @@ return function(t)
 			expect(w.c:Problems()).toEqual({})
 		end)
 
+		it("falls into the lining, turns out a pocket, and is back on the quilt", function()
+			local L = Config.LINING
+			local w = start(1, -150, -9)
+			local other = w.h:Join()
+			for _, land in
+				{ "friend", "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon" }
+			do
+				w.h:System("Big"):Grant(other, land)
+			end
+			-- The zip stands open: somebody large was here a moment ago.
+			w.h:System("Big"):SetSize(other, w.Mount:Lead(other), 3)
+			local row = Config.ById.zip
+			local ox, oz = Config.at(row.x + 6, row.z)
+			w.Mount:Put(other, ox, w.h:System("Land"):Height(ox, oz), oz, "test")
+			w.h:Call(other, "Plush.Grab", { cord = "zip" })
+			for i = 1, 12 do
+				local x, z = Config.at(row.x - i * 12, row.z)
+				w.Mount:Put(other, x, w.h:System("Land"):Height(x, z), z, "test")
+				w.c:Advance(0.25)
+			end
+			expect(w.h:Session(w.p, "Plush").lining).toBe(true)
+			w.c:Advance(2)
+			expect(math.abs(w.at().Y - L.y) < 9).toBe(true)
+			local pocket = Config.ById.pocket_2
+			local x, z = Config.at(pocket.x, pocket.z - 4)
+			w.Mount:Put(w.p, x, L.y, z, "test")
+			w.c:Advance(0.5)
+			w.c.world:Run(function()
+				w.Client:Grab("pocket_2")
+			end)
+			w.walk(0, -1, 2)
+			expect(w.h:System("Bag"):Count(w.p, "star") > 0).toBe(true)
+			w.size(2)
+			w.c:Advance(1)
+			expect(w.h:Session(w.p, "Plush").lining).toBe(false)
+			expect(w.at().Y > 0).toBe(true)
+			expect(w.c:Problems()).toEqual({})
+		end)
+
+		it("sees her open her eyes when she seeks, and they are shut again after it", function()
+			local w = start(1, Config.ById.whisker.x, Config.ById.whisker.z)
+			local function awake()
+				for _, one in w.c.world.workspace:GetDescendants() do
+					if one.Name == "plush/sleeper_wake" then
+						return true
+					end
+				end
+				return false
+			end
+			w.c.world:Run(function()
+				w.Client:Grab("whisker")
+			end)
+			w.walk(1, 0, 1.5)
+			w.c.world:Run(function()
+				w.Client:Let()
+			end)
+			expect(w.h:Client(w.p).global.Plush.seek ~= false).toBe(true)
+			w.walk(0, 0, Config.SEEK.rounds.small[2] + 3)
+			expect(awake()).toBe(true)
+			for i = 1, 120 do
+				w.walk(if i % 8 < 4 then 1 else -1, 0, 1)
+				if not w.h:Client(w.p).global.Plush.seek then
+					break
+				end
+			end
+			w.walk(0, 0, 0.5)
+			expect(awake()).toBe(false)
+			expect(w.c:Problems()).toEqual({})
+		end)
+
 		it("is gone when one leaves the land", function()
 			local w = start(1, -480, 292)
 			local function balls()

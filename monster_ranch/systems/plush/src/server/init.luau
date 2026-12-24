@@ -1,13 +1,16 @@
 --[[
 	Plush, server: who has which cord in the mouth, and what comes of it. Where she is comes from Mount, how strong she is from Big; the rules are
-	in shared (Pull, Kick, Wash, Tug, Print). Nothing runs while nobody is in the land.
+	in shared (Pull, Kick, Wash, Tug, Seek). Nothing runs while nobody is in the land. The footprint and the sewing of the hole are story's.
 
-	Save      print = true once she has drawn the footprint shut
+	Save      seek = { small, week }: when hide and seek paid last (Hunt)      pocket, through: what the lining has paid (Lining)
 	Global    cords = { [id] = { out, by = { [u<id>] = true } } }      only those that are held or not at home
 	          wash = false | { shuts, who = { [u<id>] = size } }      tug = { rope, t, heaves, by = { [u<id>] = walks } }
 	          turns, night, lit = unix until when: the mobile turns, the stars are out, there is light under the bed
+	          knot = { seed, loose }: the one in the lining
+	          seek = false | the round of hide and seek (Hunt)
 	          giggle = unix when it ran through the quilt last      sock = unix until when it hangs off
-	Session   cord = false | id | "tug" | "wash" | "kick"      duck = false | id: this one goes along today
+	Session   lining = boolean: under the quilt (Lining)
+	          cord = false | id | "tug" | "wash" | "kick" | "lift" | "hug"      duck = false | id: this one goes along today
 
 	API       Plush:Out(cord) -> 0..1        Plush:Follows(player) -> duck | false
 	Cheats    a cord from afar, two at once, a body she has not: size and place are the server's. Holding all the time in the washer is one try.
@@ -18,18 +21,20 @@ local Shared = ReplicatedStorage.Systems.Plush
 local Config = require(Shared.Config)
 local Giggle = require(Shared.Giggle)
 local Kick = require(Shared.Kick)
-local Print = require(Shared.Print)
 local Pull = require(Shared.Pull)
 local Tug = require(Shared.Tug)
 local Wash = require(Shared.Wash)
+local Hunt = require(script.Hunt)
+local Lining = require(script.Lining)
+local Pals = require(script.Pals)
 
 local Plush = {
 	Name = "Plush",
-	Dependencies = { "Big", "Land", "Mount", "Friends" },
+	Dependencies = { "Bag", "Big", "Land", "Mount", "Friends" },
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { print = false }
+			return { seek = { small = 0, week = 0 }, pocket = { day = 0, got = {} }, through = 0 }
 		end,
 	},
 }
@@ -37,15 +42,18 @@ local Plush = {
 local STEP = 0.1
 local MOVES = 3 -- studs a second: slower than this is standing
 local ANCHOR = 16 -- a friend set down so near the hook pulls as well
+local SNAPS = 150 -- studs a second her client may be as fast as when a cord snaps with her (Config.FLING)
 local GIGGLE = 240 -- the longest one waits for it
 local TURNS, NIGHT, LIT, SOCK = 20, 60, 120, 600
 
 local ctx, Big, Land, Mount, Friends
 local cords: { [string]: any } = {} -- [id] = state of Pull, only while it lives
-local helpers: { [string]: any } = {} -- [body key] = { cord, player }: friends at the footprint
 local folk: { [any]: any } = {} -- [player] = { x, z, rubbed, moves }
 local kicks: { [any]: any } = {} -- [player] = { size, lands }
 local wash: any = nil
+local hunt: any = nil
+local lining: any = nil
+local pals: any = nil
 local tug = Tug.new()
 local walks: { [any]: boolean } = {} -- [player] = who has the thick rope
 local shown = { rope = 0, heaves = false }
@@ -90,9 +98,7 @@ local function show(id: string)
 	end
 	local out, by, same = math.floor(state.out * 100 + 0.5) / 100, {}, all[id] ~= nil
 	for who in state.holders do
-		if type(who) ~= "string" then
-			by[user(who)] = true
-		end
+		by[user(who)] = true
 	end
 	if same then
 		for name in by do
@@ -118,14 +124,6 @@ local function let(player: any)
 	local state = cords[cord]
 	if state then
 		Pull.let(state, player)
-	end
-	for key, one in helpers do
-		if one.player == player then
-			if cords[one.cord] then
-				Pull.let(cords[one.cord], key)
-			end
-			helpers[key] = nil
-		end
 	end
 	has(player, false)
 end
@@ -155,6 +153,16 @@ local function near(player: any, x: number, z: number, reach: number, up: number
 		and (not up or math.abs(at.y - Land:Floor(wx, wz) - up) < 24)
 end
 
+-- One can be under the quilt and right below a cord of the meadow.
+local function level(player: any, row: any): boolean
+	local at = Mount:Where(player)
+	local wx, wz = Config.at(row.x, row.z)
+	if not row.deep and not row.up then
+		return at ~= nil and at.y > Config.LINING.y + 100
+	end
+	return at ~= nil and math.abs(at.y - Config.height(row, Land:Floor(wx, wz))) < 24
+end
+
 local function grab(player: any, args: any): any
 	local row = Config.ById[args.cord]
 	if not (row or args.cord == "tug") then
@@ -174,7 +182,9 @@ local function grab(player: any, args: any): any
 	end
 	local state = cords[row.id] or Pull.new(row)
 	local x, z = Pull.hook(state)
-	if not near(player, x, z, Config.REACH[mine + 1] + Config.WIDE[mine + 1] + 6, row.up) then
+	if
+		not near(player, x, z, Config.REACH[mine + 1] + Config.WIDE[mine + 1] + 6) or not level(player, row)
+	then
 		ctx:Fail("The cord is over there.")
 	end
 	local at = Mount:Where(player)
@@ -193,29 +203,6 @@ local function grab(player: any, args: any): any
 	end
 	cords[row.id] = state
 	has(player, row.id)
-	if row.does == "print" then
-		local standing, taken = {}, {}
-		for _, one in Friends:Out(player) do
-			table.insert(standing, {
-				key = one.key,
-				size = one.size,
-				x = one.x - Config.LAND.x,
-				z = one.z - Config.LAND.z,
-			})
-		end
-		for _, id in Print.CORDS do
-			taken[id] = cords[id] ~= nil and next(cords[id].holders) ~= nil
-		end
-		for id, body in Print.helpers(standing, taken) do
-			local other = cords[id] or Pull.new(Config.ById[id])
-			cords[id] = other
-			-- It leans back as far as the cord goes; where it stands is not looked at again.
-			local reach = Config.REST + other.row.give + Config.TAUT + 1
-			Pull.grab(other, body.key, Config.FORCE[body.size + 1], other.row.x + reach, other.row.z)
-			helpers[body.key] = { cord = id, player = player }
-			show(id)
-		end
-	end
 	show(row.id)
 	return { slips = false }
 end
@@ -245,6 +232,17 @@ function Does.wash()
 		global("wash", { shuts = wash.shuts, who = {} })
 	end
 end
+function Does.pocket(_, row: any, who: { any })
+	lining:Pocket(row.n, who)
+end
+function Does.knot(_, row: any)
+	lining:Knot(row.n)
+end
+function Does.seek()
+	if not hunt:Wake("small") then
+		global("giggle", ctx:Exact())
+	end
+end
 function Does.duck(_, row: any, who: { any })
 	for _, player in who do
 		local session = ctx:Session(player)
@@ -254,43 +252,10 @@ function Does.duck(_, row: any, who: { any })
 	end
 end
 
-local function drawn()
-	if not Print.shut(cords) then
-		return
-	end
-	local who, users = {}, {}
-	for _, id in Print.CORDS do
-		for holder in cords[id].holders do
-			local player = if type(holder) == "string"
-				then helpers[holder] and helpers[holder].player
-				else holder
-			if player and not who[player] then
-				who[player] = true
-				table.insert(users, player.UserId)
-			end
-		end
-	end
-	tell({ what = "print", users = users })
-	for player in who do
-		let(player)
-		local save = ctx:Section(player)
-		if save and not save.print then
-			save.print = true
-			ctx:Dirty(player, "print")
-			ctx.Bus:Publish("Print", player, { land = "plush" })
-			ctx:RequestSave(player)
-		end
-	end
-end
-
 local function pulls()
-	local prints = false
 	for id, state in cords do
 		local row = state.row
 		for holder in state.holders do
-			if type(holder) == "string" then
-				continue
-			end
 			local at, mine = Mount:Where(holder), size(holder)
 			local x, z, far = Pull.leash(state, Config.WIDE[mine + 1])
 			if
@@ -312,9 +277,7 @@ local function pulls()
 		end
 		local who = {}
 		for holder in state.holders do
-			if type(holder) ~= "string" then
-				table.insert(who, holder)
-			end
+			table.insert(who, holder)
 		end
 		for _, news in Pull.step(state, STEP) do
 			if news.what == "full" then
@@ -327,19 +290,15 @@ local function pulls()
 				end
 			elseif news.what == "home" then
 				tell({ what = "home", cord = id })
-			elseif type(news.who) ~= "string" then
+			else
 				let(news.who)
 				tell({ what = "slip", cord = id, user = news.who.UserId })
 			end
 		end
-		prints = prints or row.does == "print"
 		if state.out == 0 and next(state.holders) == nil then
 			cords[id] = nil
 		end
 		show(id)
-	end
-	if prints then
-		drawn()
 	end
 end
 
@@ -505,6 +464,20 @@ local function step()
 		if me.t >= 0.5 then
 			me.moves, me.far, me.t = me.far / me.t > MOVES, 0, 0
 		end
+		-- The wave has just gone through under her: her client flies faster now than she can run.
+		local now = ctx:Exact()
+		if
+			Giggle.throws(
+				ctx:Global().giggle,
+				now - STEP * 2,
+				now,
+				at.x - Config.LAND.x,
+				at.z - Config.LAND.z,
+				size(player)
+			)
+		then
+			Mount:Lend(player, { studs = 80 }, 1.5)
+		end
 		toe(player, me)
 	end
 	flying()
@@ -516,6 +489,9 @@ local function step()
 			global("giggle", ctx:Exact())
 		end
 	end
+	hunt:Step(STEP, folk)
+	lining:Step(folk)
+	pals:Step(STEP, folk)
 end
 
 function Plush:Out(cord: string): number
@@ -529,10 +505,10 @@ end
 
 function Plush.Init(context)
 	ctx = context
+	local Bag = ctx:GetSystem("Bag")
 	Big, Land = ctx:GetSystem("Big"), ctx:GetSystem("Land")
 	Mount, Friends = ctx:GetSystem("Mount"), ctx:GetSystem("Friends")
 	table.clear(cords)
-	table.clear(helpers)
 	table.clear(folk)
 	table.clear(kicks)
 	table.clear(walks)
@@ -540,6 +516,24 @@ function Plush.Init(context)
 	local state = ctx:Global()
 	state.cords, state.wash, state.tug = {}, false, shown
 	state.turns, state.night, state.lit, state.sock, state.giggle = 0, 0, 0, 0, ctx:Exact()
+
+	local shelf: any = {
+		ctx = ctx,
+		Bag = Bag,
+		Mount = Mount,
+		Land = Land,
+		size = size,
+		tell = tell,
+		has = has,
+		wave = function()
+			global("giggle", ctx:Exact())
+		end,
+		out = function(cord)
+			return Plush:Out(cord)
+		end,
+	}
+	hunt, lining, pals = Hunt.new(shelf), Lining.new(shelf), Pals.new(shelf)
+	Plush._lining = lining -- for the pictures
 
 	Land:RegisterTop("giggle", function(x, z)
 		local began = ctx:Global().giggle
@@ -578,6 +572,7 @@ function Plush.Init(context)
 			local after = Config.FORCE[sized.size + 1]
 			if Pull.fling(state.row, state.out, Config.FORCE[sized.was + 1], after, sized.size) then
 				let(player)
+				Mount:Lend(player, { studs = SNAPS }, 3)
 			end
 		end
 	end)
@@ -586,11 +581,14 @@ end
 
 function Plush.PlayerAdded(player)
 	local session = ctx:Session(player)
-	session.cord, session.duck = false, false
+	session.cord, session.duck, session.lining = false, false, false
 end
 
 function Plush.PlayerRemoving(player)
 	let(player)
+	hunt:Gone(player)
+	lining:Gone(player)
+	pals:Gone(player)
 	folk[player], kicks[player], walks[player] = nil, nil, nil
 	if wash and wash.who[player] then
 		wash.who[player] = nil

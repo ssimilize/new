@@ -1,9 +1,10 @@
 --[[
-	Rides: what the land does with me while it has me: the kick of the toe and seven rounds in the washing machine. It moves the bodies and films;
+	Rides: what the land does with me while it has me: the kick of the toe, seven rounds in the washing machine, the crane, the arms of the bear. It moves the bodies and films;
 	the server says when it begins, and puts me down.
 
 	  Rides.kick(ctx, size, from: Vector3, ground) -> ride        ground(x, z) -> height
 	  Rides.wash(ctx, wash = { shuts }, ground) -> ride
+	  Rides.lift(ctx, size, floor), Rides.hug(ctx, size, floor) -> ride
 	  ride:Step(dt, now) -> boolean                                false = over
 	  ride:Destroy()
 ]]
@@ -13,6 +14,7 @@ local Big = require(ReplicatedStorage.Content.Big)
 local Shared = ReplicatedStorage.Systems.Plush
 local Config = require(Shared.Config)
 local Kick = require(Shared.Kick)
+local Pals = require(Shared.Pals)
 local Wash = require(Shared.Wash)
 
 local Rides = {}
@@ -92,6 +94,66 @@ function Rides.wash(ctx: any, wash: any, size: number, ground: (number, number) 
 	return self
 end
 
+-- Along a way of shared/Pals; eye(at) -> where from the camera looks, and at what.
+local function along(
+	self: any,
+	seconds: number,
+	way: (number) -> CFrame,
+	eye: (Vector3) -> (Vector3, Vector3)
+)
+	self.way, self.long = way, seconds
+	carry(self, way(0), "ride")
+	self.film = self.ctx.Stage.Camera:Take({
+		name = "PlushPals",
+		priority = 6,
+		blend = 0.7,
+		step = function()
+			local from, to = eye(self.carry.body.Position)
+			return self.ctx.Stage.Camera.look(from, to), 66, to
+		end,
+	})
+	return self
+end
+
+function Rides.lift(ctx: any, size: number, floor: (number, number) -> number): any
+	local self = new(ctx, "lift", size)
+	local row = Config.LIFT
+	local mx, mz = Config.at(row.x, row.z)
+	local base = floor(mx, mz)
+	ctx.Stage.Sound:Play("whoosh", { at = Vector3.new(mx, base + 8, mz), pitch = 0.8 })
+	return along(self, row.seconds, function(t)
+		local x, up, z = Pals.lift(t)
+		local nx, _, nz = Pals.lift(math.min(t + 0.01, 1))
+		local wx, wz = Config.at(x, z)
+		local look = Vector3.new(nx - x, 0, nz - z)
+		look = if look.Magnitude > 0.01 then look.Unit else Vector3.zAxis
+		-- She hangs out of the bend like on a carousel.
+		return CFrame.lookAlong(Vector3.new(wx, base + up, wz), look)
+			* CFrame.Angles(0, 0, -0.35 * math.sin(math.min(t, 0.9) / 0.9 * math.pi))
+	end, function(at)
+		local out = (at - Vector3.new(mx, at.Y, mz)) * Vector3.new(1, 0, 1)
+		out = if out.Magnitude > 1 then out.Unit else Vector3.zAxis
+		return at + out * (34 + self.carry.studs) + Vector3.new(0, 12, 0), at + Vector3.new(0, 4, 0)
+	end)
+end
+
+function Rides.hug(ctx: any, size: number, floor: (number, number) -> number): any
+	local self = new(ctx, "hug", size)
+	local row = Config.HUG
+	local mx, mz = Config.at(row.to.x, row.to.z)
+	local base = floor(mx, mz)
+	local sx, sz = Config.at(row.x, row.z)
+	local front = (Vector3.new(sx, 0, sz) - Vector3.new(mx, 0, mz)).Unit
+	self.beats = 0
+	return along(self, row.seconds, function(t)
+		local x, up, z, squeeze = Pals.hug(t)
+		local wx, wz = Config.at(x, z)
+		return CFrame.lookAlong(Vector3.new(wx, base + up, wz) - front * 14 * squeeze, front)
+	end, function(at)
+		return at + front * 120 + Vector3.new(0, 36, 0), Vector3.new(mx, base + 80, mz):Lerp(at, 0.55)
+	end)
+end
+
 function Rides:Step(dt: number, now: number): boolean
 	self.t += dt
 	if self.kick then
@@ -122,6 +184,22 @@ function Rides:Step(dt: number, now: number): boolean
 		end
 		-- Down there she waits for the word of the server, not longer than a second.
 		return self.t < self.kick.seconds + 1
+	end
+	if self.way then
+		carry(self, self.way(math.min(self.t / self.long, 1)), "ride")
+		-- His heart beats in the rhythm of hers.
+		if self.beats and self.t < self.long * Config.HUG.lifts and self.t > 0.8 * (self.beats + 1) then
+			self.beats += 1
+			local at = self.carry.body.Position
+			self.ctx.Stage.Sound:Play("heart", { at = at, pitch = 0.7 })
+			self.ctx.Stage.Fx:Burst(
+				"hearts",
+				at + Vector3.new(0, self.carry.studs, 0),
+				{ size = 1 + self.beats * 0.3 }
+			)
+			self.ctx.Stage.Buzz("light")
+		end
+		return self.t < self.long + 1
 	end
 	local phase, round, share = Wash.phase(self.wash, now)
 	if phase == "over" then

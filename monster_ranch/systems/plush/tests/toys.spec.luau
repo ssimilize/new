@@ -150,4 +150,44 @@ return function(t)
 			end
 		)
 	end)
+
+	describe("Pals", function()
+		local Pals = t.Shared("Plush", "Pals")
+		local function smooth(way, seconds)
+			local x0, y0, z0 = way(0)
+			local most = 0
+			for i = 1, 200 do
+				local x, y, z = way(i / 200)
+				most = math.max(most, math.sqrt((x - x0) ^ 2 + (y - y0) ^ 2 + (z - z0) ^ 2) / (seconds / 200))
+				x0, y0, z0 = x, y, z
+			end
+			return most
+		end
+		it("the crane goes up without a jerk and ends on its cloud", function()
+			local L = Config.LIFT
+			expect(smooth(Pals.lift, L.seconds) < 160).toBe(true)
+			local x, up, z = Pals.lift(1)
+			expect(math.abs(x - L.to.x) + math.abs(up - L.up) + math.abs(z - L.to.z) < 0.01).toBe(true)
+		end)
+		it("the bear lifts from his arms onto his head", function()
+			local H = Config.HUG
+			expect(smooth(Pals.hug, H.seconds) < 330).toBe(true)
+			local x, up, z, squeeze = Pals.hug(1)
+			expect(math.abs(x - H.to.x) + math.abs(up - H.up) + math.abs(z - H.to.z) + squeeze < 0.01).toBe(
+				true
+			)
+			local _, _, _, held = Pals.hug(0.5)
+			expect(held).toBe(1)
+		end)
+		it("the sheep warns before she shakes", function()
+			local before
+			for i = 0, 480 do
+				local phase = Pals.sheep(i / 10)
+				if phase == "shakes" and before ~= "shakes" then
+					expect(before).toBe("looks")
+				end
+				before = phase
+			end
+		end)
+	end)
 end

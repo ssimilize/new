@@ -8,6 +8,7 @@
 	  dir       { x, z } it only runs this way (a zip); nil = to wherever one walks
 	  back      seconds to creep home when nobody holds it; false = it stays; nil = it snaps back
 	  springs   whoever turns small while it is taut is shot off by it
+	  deep      it hangs in the lining under the quilt: `up` is measured from the floor down there
 	  does      what happens at `out` = 1 (server, Does)
 ]]
 
@@ -63,10 +64,12 @@ Config.Cords = {
 	{ id = "line_north", x = -45, z = -555, steps = BELL, give = 22, springs = true, does = "ring" },
 	{ id = "bell_hem", x = -320, z = -330, steps = { { 3, 1 } }, give = 26, springs = true, does = "ring" },
 	{ id = "lace", x = 372, z = 40, steps = { { 8, 1 } }, give = 44, springs = true, does = "tickle" },
-	-- The three of the footprint: a thread, a lace, a rope.
-	{ id = "print_1", x = -466, z = 176, steps = { { 0.2, 1 } }, most = 0.9, give = 5, does = "print" },
-	{ id = "print_2", x = -500, z = 212, steps = { { 1, 1 } }, most = 2.9, give = 9, does = "print" },
-	{ id = "print_3", x = -500, z = 138, steps = { { 3, 1 } }, most = 7.9, give = 16, does = "print" },
+	-- The three of the footprint: a thread, a lace, a rope. They only sound; who shuts the pool is the story's (its PRINTS).
+	{ id = "print_1", x = -466, z = 176, steps = { { 0.2, 1 } }, most = 0.9, give = 5, does = "ring" },
+	{ id = "print_2", x = -500, z = 212, steps = { { 1, 1 } }, most = 2.9, give = 9, does = "ring" },
+	{ id = "print_3", x = -500, z = 138, steps = { { 3, 1 } }, most = 7.9, give = 16, does = "ring" },
+	-- One of her whiskers, down over the collar: she cannot bear it, and it is her turn.
+	{ id = "whisker", x = -432, z = -30, steps = { { 1, 1 } }, give = 14, does = "seek" },
 	-- Ducks wait with their string on the ground.
 	{ id = "duck_1", x = 505, z = 42, steps = { { 0.2, 1 } }, give = 4, does = "duck" },
 	{ id = "duck_2", x = 180, z = -232, steps = { { 0.2, 1 } }, give = 4, does = "duck" },
@@ -75,6 +78,77 @@ Config.Cords = {
 	{ id = "duck_5", x = 118, z = 230, steps = { { 0.2, 1 } }, give = 4, does = "duck" },
 	{ id = "duck_6", x = 116, z = 42, steps = { { 0.2, 1 } }, give = 4, does = "duck" },
 } :: { any }
+
+-- The lining under her belly (shared/Lining).
+Config.LINING = {
+	y = -330, -- the burrows of the mouse holes lie at -240
+	east = -112, -- under the zip
+	west = -412, -- under her chin
+	half = 42,
+	high = 40,
+	open = 0.4, -- so far the zip has to be open
+	slit = 9,
+	knot = -296,
+	gap = 11,
+	pockets = 8,
+	drifts = {
+		{ x = -140, z = 24, r = 15, high = 5 },
+		{ x = -168, z = -22, r = 18, high = 7 },
+		{ x = -206, z = 26, r = 13, high = 4 },
+		{ x = -238, z = -25, r = 16, high = 6 },
+		{ x = -262, z = 25, r = 14, high = 6 },
+		{ x = -326, z = 24, r = 17, high = 7 },
+		{ x = -352, z = -24, r = 14, high = 5 },
+		{ x = -388, z = 26, r = 13, high = 5 },
+	},
+	lost = {
+		{ recipe = "plush/decor_sock", scale = 0.5 },
+		{ recipe = "plush/yarn", scale = 0.16 },
+		{ recipe = "plush/spool", scale = 0.1 },
+		{ recipe = "plush/decor_key", scale = 1.6 },
+		{ recipe = "plush/toy_ball", scale = 1.4 },
+		{ recipe = "plush/decor_clock", scale = 0.5 },
+		{ recipe = "plush/big_needle", scale = 0.05 },
+		{ recipe = "plush/hat_nightcap", scale = 1.6 },
+		{ recipe = "plush/decor_hand", scale = 2 },
+	},
+	stars = { pocket = 10, through = 90 }, -- once a game day
+	chin = { x = -392, z = -12 }, -- up again, right under her nose
+}
+for n = 1, Config.LINING.pockets do
+	-- By turns in the left and the right wall, six before the knot and two behind it.
+	local x = if n <= 6 then -132 - (n - 1) * 26 else -322 - (n - 7) * 44
+	table.insert(Config.Cords, {
+		id = "pocket_" .. n,
+		n = n,
+		x = x,
+		z = if n % 2 == 1 then -37 else 37,
+		up = 7,
+		deep = true,
+		steps = { { 0.2, 1 } },
+		give = 7,
+		back = 30, -- it closes by itself
+		does = "pocket",
+	})
+end
+for n = 1, 3 do
+	table.insert(Config.Cords, {
+		id = "knot_" .. n,
+		n = n,
+		x = Config.LINING.knot + 6,
+		z = 13 * math.sin((Config.LINING.knot - Config.LINING.east) / 38) + (n - 2) * 8,
+		up = 6 + n % 2 * 3,
+		deep = true,
+		steps = { { 0.2, 1 } },
+		give = 10,
+		does = "knot",
+	})
+end
+
+-- Where the hook of a row is, in the world; floor = height of the quilt there.
+function Config.height(row: any, floor: number): number
+	return (if row.deep then Config.LINING.y else floor) + (row.up or 5)
+end
 
 Config.ById = {} :: { [string]: any }
 for _, row in Config.Cords do
@@ -139,6 +213,68 @@ Config.TUG = {
 	back = 0.12,
 	calm = 6,
 	dug = 2,
+}
+
+-- Three pals (shared/Pals). The one in the middle of the tower wakes by the clock and shakes herself like a wet dog.
+Config.SHEEP = {
+	x = 330,
+	z = -380,
+	r = 84,
+	low = 108,
+	high = 224,
+	every = 24,
+	looks = 1.8,
+	shakes = 3,
+	throws = { 44, 62 }, -- up and away, whoever does not stick
+}
+
+-- While the mobile turns, its cord takes along whoever comes to hang on it, and puts her down on the lowest cloud.
+Config.LIFT = {
+	x = 200,
+	z = -205,
+	reach = 14,
+	seconds = 7,
+	rounds = 3,
+	wide = 34,
+	up = 262,
+	to = { x = 224, z = -188 },
+}
+
+-- Sit still in front of the bear: he hugs, and one stands on his head.
+Config.HUG = {
+	x = 368,
+	z = 330,
+	reach = 24,
+	still = 1.2,
+	seconds = 6.4,
+	lifts = 0.78, -- so far through it he lifts her
+	seat = 34,
+	up = 222,
+	to = { x = 424, z = 369 },
+	rest = 6, -- before he takes the same one again
+}
+
+-- Hide and seek (shared/Seek).
+Config.SEEK = {
+	face = { x = -530, z = 0, r = 130 },
+	eyes = 118, -- how high they are
+	--         laughs, counts, seeks, comes back
+	rounds = { small = { 0, 12, 90, 6 }, week = { 60, 20, 180, 10 } },
+	stars = { small = 135, week = 270 }, -- once a game day, and once for each round of the week
+	rest = 120, -- after a round nobody wakes her for so long
+	laugh = 8, -- while she laughs a wave goes through the quilt so often
+	look = 7.5, -- one look: the light comes, lies there, goes on
+	moves = 3,
+	lies = 3.5,
+	wide = 46, -- the pool of light
+	sees = 0.6, -- seconds in it, then she has somebody
+	studs = { 2, 8, 26, 96 },
+	as = 0.7, -- a thing must be so high, measured by her
+	hangs = 9,
+	sits = 40, -- so long one can keep it in
+	again = 25,
+	soon = 6,
+	away = 14, -- another place
 }
 
 return Config

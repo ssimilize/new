@@ -5,9 +5,9 @@
 	"lane": "dreams",
 	"milestone": "M2",
 	"moscow": "must",
-	"depends_on": ["big", "land", "mount", "friends"],
+	"depends_on": ["bag", "big", "land", "mount", "friends"],
 	"api": ["Plush:Out(cord) -> 0..1", "Plush:Follows(player) -> duck | false"],
-	"events": ["Topics Pulled, Print, Tug, Kicked, Washed", "Actions Grab, Let, Lean, Hold"],
+	"events": ["Topics Pulled, Sought, Tug, Kicked, Washed", "Actions Grab, Let, Lean, Hold"],
 	"extension_points": ["a cord is a row in shared/Config; what it does at its end is a function of that name in the server's Does"],
 	"status": "building",
 	"budget": {

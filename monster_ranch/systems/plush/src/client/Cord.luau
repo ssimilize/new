@@ -5,6 +5,7 @@
 	  Cord.new(ctx, row, hook: Vector3) -> cord
 	  cord:Step(dt, out, mouth: Vector3?, tight)      out = 0..1 of its way; mouth = where it is held; tight = 0..1
 	  cord:Snap()                                      let go: the pompom whips back and swings
+	  cord:Wiggle()                                    it cannot keep still: take me
 	  cord:End() -> Vector3                            where one takes it
 	  cord:Destroy()
 ]]
@@ -71,6 +72,10 @@ end
 
 function Cord:Snap()
 	self._wild = 1
+end
+
+function Cord:Wiggle()
+	self._wild = math.max(self._wild, 0.35)
 end
 
 function Cord:Step(dt: number, out: number, mouth: Vector3?, tight: number)

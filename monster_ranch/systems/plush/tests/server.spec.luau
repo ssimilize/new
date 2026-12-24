@@ -2,10 +2,10 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Config, Pull = t.Shared("Plush", "Config"), t.Shared("Plush", "Pull")
-	local Print, Wash = t.Shared("Plush", "Print"), t.Shared("Plush", "Wash")
+	local Wash = t.Shared("Plush", "Wash")
 
 	local function world()
-		local where, taken, out, puts = {}, {}, {}, {}
+		local where, taken, out, puts, lent = {}, {}, {}, {}, {}
 		local Mount = {
 			Where = function(_, p)
 				return where[p]
@@ -29,13 +29,19 @@ return function(t)
 					taken[p] = nil
 				end
 			end,
+			Stuff = function()
+				return "jelly"
+			end,
+			Lend = function(_, p, move)
+				lent[p] = move.studs
+			end,
 			Put = function(_, p, x, y, z, why)
 				where[p] = { x = x, y = y, z = z, r = 0, land = "plush" }
 				table.insert(puts, { why = why, x = x, y = y, z = z })
 			end,
 		}
 		local h = t.TestKernel.new({
-			systems = { "big", "plush" },
+			systems = { "bag", "big", "plush" },
 			stubs = {
 				Mount = Mount,
 				Friends = {
@@ -51,6 +57,13 @@ return function(t)
 						return 24
 					end,
 					RegisterTop = function() end,
+					-- One tree as high as a horse, in the middle of the land.
+					Rows = function()
+						return { { x = Config.LAND.x, z = Config.LAND.z, wide = 8, tall = 12 } }
+					end,
+					Place = function(_, row)
+						return { Position = { X = row.x, Y = 24, Z = row.z } }
+					end,
 				},
 			},
 		})
@@ -61,7 +74,7 @@ return function(t)
 				return { natural = 0, cap = 3, owner = tonumber(user), purse = "hand", may = true }
 			end,
 		})
-		local w: any = { h = h, Big = Big, where = where, taken = taken, out = out, puts = puts }
+		local w: any = { h = h, Big = Big, where = where, taken = taken, out = out, puts = puts, lent = lent }
 		local walkers, watcher = {}, nil
 		function w.put(p, x, z, y)
 			local wx, wz = Config.at(x, z)
@@ -155,25 +168,59 @@ return function(t)
 			expect(w.h:Session(p, "Plush").cord).toBe(false)
 		end)
 
-		it("closes the footprint with a kitten and two friends who stand there, once for ever", function()
-			local w = world()
-			local p, prints = w.join(0), 0
-			w.h.kernel.Bus:Subscribe("Plush.Print", function()
-				prints += 1
-			end)
-			local wx, wz = Config.at(0, 0)
-			local a, b = Config.ById.print_2, Config.ById.print_3
-			w.out[p] = {
-				{ id = "2", key = "m_9_2", size = 1, x = wx + a.x + 5, z = wz + a.z },
-				{ id = "3", key = "m_9_3", size = 2, x = wx + b.x, z = wz + b.z - 8 },
-			}
-			for _ = 1, 2 do
-				w.pull(p, Print.CORDS[1], 4)
-				w.stop(p)
-				w.go(3)
+		it(
+			"seeks when somebody pulls her whisker: found on the meadow, not beside a tree, and each is paid once",
+			function()
+				local w = world()
+				local plain, clever, sought = w.join(1), w.join(1), {}
+				w.h.kernel.Bus:Subscribe("Plush.Sought", function(player, news)
+					sought[player] = news
+				end)
+				local Bag = w.h:System("Bag")
+				for round = 1, 2 do
+					w.pull(plain, "whisker", 3)
+					expect(w.global().seek ~= false).toBe(true)
+					w.stop(plain)
+					w.h:Call(plain, "Plush.Let", {})
+					-- One runs about in the open, the other stands beside the tree and changes the side now and then.
+					local side = 8
+					for i = 1, 1100 do
+						w.put(plain, 200 + i % 40, 60)
+						if i % 300 == 0 then
+							side = -side
+						end
+						w.put(clever, side, 0)
+						w.go(0.1)
+					end
+					expect(sought[plain].found).toBe(true)
+					expect(sought[clever].found).toBe(false)
+					expect(w.global().seek).toBe(false)
+					if round == 1 then
+						expect(sought[clever].stars).toBe(Config.SEEK.stars.small)
+						expect(sought[plain].stars < Config.SEEK.stars.small).toBe(true)
+					else
+						expect(sought[clever].stars).toBe(0)
+					end
+					w.go(Config.SEEK.rest + 1)
+				end
+				expect(Bag:Count(clever, "star")).toBe(Config.SEEK.stars.small)
 			end
-			expect(prints).toBe(1)
-			expect(w.h:Section(p, "Plush").print).toBe(true)
+		)
+
+		it("finds whoever never moves from his tree: he has to laugh twice", function()
+			local w = world()
+			local p, laughed = w.join(1), nil
+			w.pull(p, "whisker", 3)
+			w.stop(p)
+			w.h:Call(p, "Plush.Let", {})
+			w.h.kernel.Bus:Subscribe("Plush.Sought", function(_, news)
+				laughed = news
+			end)
+			for _ = 1, 1100 do
+				w.put(p, 8, 0)
+				w.go(0.1)
+			end
+			expect(laughed.found).toBe(true)
 		end)
 
 		it("kicks whoever rubs the toe and puts her down where her size lands", function()
@@ -254,6 +301,128 @@ return function(t)
 			end
 		)
 
+		it(
+			"drops a kitten through the open zip; pockets pay once a day, the knot lets her out at the chin",
+			function()
+				local w = world()
+				local Lining = t.Shared("Plush", "Lining")
+				local Bag = w.h:System("Bag")
+				local big, p = w.join(3), w.join(0)
+				local L = Config.LINING
+				-- shut, nobody falls in
+				w.put(p, -150, -9)
+				w.go(1)
+				expect(w.h:Session(p, "Plush").lining).toBe(false)
+				w.pull(big, "zip", 3)
+				w.go(0.5)
+				expect(w.h:Session(p, "Plush").lining).toBe(true)
+				expect(w.where[p].y < L.y + L.high).toBe(true)
+				w.go(1.5)
+				local function pull(id)
+					local row = Config.ById[id]
+					w.put(p, row.x, row.z, L.y + row.up)
+					w.h:Call(p, "Plush.Grab", { cord = id })
+					for _ = 1, 25 do
+						local state = Pull.new(row)
+						state.out = w.cord(id)
+						local x, z, far = Pull.leash(state, Config.WIDE[1])
+						w.put(p, x, z - (if row.z > 0 then 1 else -1) * far, L.y)
+						w.go(0.1)
+					end
+					w.h:Call(p, "Plush.Let", {})
+					w.go(0.5)
+				end
+				pull("pocket_1")
+				expect(Bag:Count(p, "star")).toBe(L.stars.pocket)
+				w.put(p, -200, 0, L.y)
+				w.go(31) -- it closes again
+				pull("pocket_1")
+				expect(Bag:Count(p, "star")).toBe(L.stars.pocket)
+				-- at the wall of the chin with the knot still tied: nothing
+				w.put(p, L.west + 3, 0, L.y)
+				w.go(0.5)
+				expect(w.h:Session(p, "Plush").lining).toBe(true)
+				local order = Lining.order(w.global().knot.seed)
+				pull("knot_" .. order[1])
+				expect(w.global().knot.loose).toBe(1)
+				pull("knot_" .. order[3])
+				expect(w.global().knot.loose).toBe(0)
+				for i = 1, 3 do
+					pull("knot_" .. order[i])
+				end
+				expect(w.global().knot.loose).toBe(3)
+				w.put(p, L.west + 3, 0, L.y)
+				w.go(0.3)
+				expect(w.h:Session(p, "Plush").lining).toBe(false)
+				expect(w.where[p].y).toBe(24)
+				expect(Bag:Count(p, "star")).toBe(L.stars.pocket + L.stars.through)
+				expect(w.global().knot.loose).toBe(0)
+			end
+		)
+
+		it(
+			"does not let anybody down there take a cord of the meadow, and whoever grows bursts out",
+			function()
+				local w = world()
+				local big, p = w.join(3), w.join(0)
+				w.put(p, -150, -9)
+				w.pull(big, "zip", 3)
+				w.go(2)
+				expect(w.h:Session(p, "Plush").lining).toBe(true)
+				w.put(p, Config.ById.duck_3.x, Config.ById.duck_3.z, Config.LINING.y)
+				w.h:Reject(p, "Plush.Grab", { cord = "duck_3" })
+				w.size(p, 2)
+				w.go(0.3)
+				expect(w.h:Session(p, "Plush").lining).toBe(false)
+				expect(w.where[p].y).toBe(24)
+			end
+		)
+
+		it(
+			"the bear hugs whoever sits still before him and puts her on his head; whoever rides past not",
+			function()
+				local w = world()
+				local p, by = w.join(1), nil
+				w.h.kernel.Bus:Subscribe("Plush.Carried", function(_, news)
+					by = news.by
+				end)
+				for i = 1, 30 do
+					w.put(p, Config.HUG.x + i % 2 * 5, Config.HUG.z)
+					w.go(0.1)
+				end
+				expect(w.taken[p]).toBe(nil)
+				w.put(p, Config.HUG.x, Config.HUG.z)
+				w.go(2.5)
+				expect(w.taken[p]).toBe("hug")
+				w.go(Config.HUG.seconds)
+				expect(w.taken[p]).toBe(nil)
+				expect(by).toBe("bear")
+				expect(w.where[p].y).toBe(24 + Config.HUG.up)
+			end
+		)
+
+		it("the mobile takes along whoever hangs on it while it turns, and only then", function()
+			local w = world()
+			local p, q = w.join(1), w.join(0)
+			w.put(q, Config.LIFT.x + 6, Config.LIFT.z)
+			w.go(1)
+			expect(w.taken[q]).toBe(nil)
+			w.pull(p, "mobile", 3)
+			expect(w.taken[q]).toBe("lift")
+			w.go(Config.LIFT.seconds + 0.5)
+			expect(w.where[q].y).toBe(24 + Config.LIFT.up)
+		end)
+
+		it("believes whoever is shaken off the sheep", function()
+			local w = world()
+			local p = w.join(1)
+			for _ = 1, 250 do
+				w.put(p, Config.SHEEP.x + 40, Config.SHEEP.z, 24 + 160)
+				w.go(0.1)
+			end
+			expect(w.lent[p]).toBe(90)
+		end)
+
 		it("lets go of whoever turns small on a taut cord that springs", function()
 			local w = world()
 			local p = w.join(1)
@@ -261,6 +430,8 @@ return function(t)
 			w.stop(p)
 			w.size(p, 0)
 			expect(w.h:Session(p, "Plush").cord).toBe(false)
+			-- Riding has to believe that she flies.
+			expect(w.lent[p] >= Config.FLING.most * Config.FLING.along).toBe(true)
 		end)
 
 		it("costs nothing while nobody is in the land, and little with twenty", function()

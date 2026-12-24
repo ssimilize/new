@@ -3,6 +3,8 @@
 	server (global.Plush, session.Plush, Fact); my own cord moves in the same frame by the same rules (shared/Pull).
 
 	  Cord     one band with its pompom          Rides    kick and washing machine          Wave     the giggle as a roll of quilt
+	  Seek     hide and seek: her eyes and her look      Lining   the room under the quilt, and the open zip
+	  Pals     the sheep of the tower, the bear, under the bed, the sock
 
 	API   Plush:Grab(id) / Plush:Let()           Plush:Has() -> id | nil
 ]]
@@ -15,7 +17,10 @@ local Config = require(Shared.Config)
 local Giggle = require(Shared.Giggle)
 local Pull = require(Shared.Pull)
 local Cord = require(script.Cord)
+local Pals = require(script.Pals)
 local Rides = require(script.Rides)
+local Lining = require(script.Lining)
+local Seek = require(script.Seek)
 local Wave = require(script.Wave)
 
 local Plush = { Name = "Plush", Dependencies = { "Big", "Land", "Mount", "Hud" } }
@@ -39,6 +44,9 @@ local ride: any = nil
 local duck: any = nil -- { id, body, at }
 local dark = false
 local wave: any = nil
+local seek: any = nil
+local lining: any = nil
+local pals: any = nil
 local last = 0 -- when the wave was looked at last
 local wait = 0
 local walking: boolean? = nil
@@ -59,7 +67,7 @@ local function hook(row: any): Vector3
 	local at = places[row.id]
 	if not at then
 		local x, z = Config.at(row.x, row.z)
-		at = Vector3.new(x, ctx:Get("Land"):Floor(x, z) + (row.up or 5), z)
+		at = Vector3.new(x, Config.height(row, ctx:Get("Land"):Floor(x, z)), z)
 		places[row.id] = at
 	end
 	return at
@@ -80,11 +88,7 @@ local function mouth(user: number): Vector3?
 end
 
 local function leash(x: number?, z: number?, far: number?)
-	-- Until riding has a leash, the cord slips from the mouth of whoever goes too far (step).
-	local Mount = ctx:Get("Mount")
-	if Mount.Leash then
-		Mount:Leash(if x then { x = x, z = z, far = far } else nil)
-	end
+	ctx:Get("Mount"):Leash(if x then { x = x, z = z, far = far } else nil)
 end
 
 function Plush:Has(): string?
@@ -241,7 +245,8 @@ local function offers(at: Vector3, size: number)
 				icon = if letting then "cross" else "hand",
 				x = place.X,
 				z = place.Z,
-				up = place.Y - ground(place.X, place.Z) + 2,
+				y = place.Y,
+				up = 2,
 				reach = 80,
 				fn = function()
 					if letting then
@@ -365,6 +370,21 @@ local function fact(it: any)
 			ride:Destroy()
 		end
 		ride = Rides.kick(ctx, it.size, Vector3.new(it.at.x, it.at.y, it.at.z), ground)
+	elseif it.what == "lift" or it.what == "hug" then
+		if it.what == "hug" then
+			pals:Hug(true)
+			task.delay(Config.HUG.seconds * Config.HUG.lifts, function()
+				pals:Hug(false)
+			end)
+		end
+		if own then
+			if ride then
+				ride:Destroy()
+			end
+			ride = Rides[it.what](ctx, it.size, function(x, z)
+				return ctx:Get("Land"):Floor(x, z)
+			end)
+		end
 	elseif it.what == "out" then
 		local x, z = Config.at(Config.WASH.out.x, Config.WASH.out.z)
 		local at = Vector3.new(x, ground(x, z), z)
@@ -381,11 +401,18 @@ local function fact(it: any)
 			mine, walking = nil, nil
 			leash()
 		end
-	elseif it.what == "print" then
-		local x, z = Config.at(-500, 176)
-		local at = Vector3.new(x, ground(x, z) + 6, z)
-		Stage.Sound:Play("fanfare", { at = at })
-		Stage.Fx:Burst("feathers", at, { size = 4 })
+	elseif it.what == "giggle" or it.what == "found" or it.what == "sought" then
+		local seen = it.user and ctx:Get("Mount"):Seen(it.user)
+		seek:Fact(it, own, seen and seen.at)
+	elseif it.what == "pocket" or it.what == "knot" then
+		lining:Fact(it)
+	elseif it.what == "chin" or it.what == "burst" then
+		-- Up again: lint flies, and she has to giggle.
+		local seen = ctx:Get("Mount"):Seen(it.user)
+		if seen then
+			Stage.Fx:Burst("feathers", seen.at, { size = 3 })
+			Stage.Sound:Play(if it.what == "chin" then "sneeze" else "rip", { at = seen.at })
+		end
 	end
 end
 
@@ -402,6 +429,9 @@ local function clear()
 		drawn[id] = nil
 	end
 	wave:Destroy()
+	seek:Destroy()
+	lining:Destroy()
+	pals:Destroy()
 	if dark then
 		dark = false
 		ctx:Get("Land"):Ask()
@@ -418,7 +448,14 @@ local function laugh(at: Vector3, size: number, now: number)
 	local x, z = at.X - Config.LAND.x, at.Z - Config.LAND.z
 	local up, along = Giggle.throws(began, last, now, x, z, size)
 	last = now
-	if up and along and not mine and not ride and not Mount:Busy() and at.Y < Land:Floor(at.X, at.Z) + 9 then
+	if
+		up
+		and along
+		and not mine
+		and not ride
+		and not Mount:Busy()
+		and math.abs(at.Y - Land:Floor(at.X, at.Z)) < 9
+	then
 		Mount:Fling(up, -along, 0)
 		ctx.Stage.Sound:Play("bounce", { at = at })
 	end
@@ -439,6 +476,9 @@ local function step(dt: number)
 	end
 	local here = math.max(math.abs(at.X - Config.LAND.x), math.abs(at.Z - Config.LAND.z)) < NEAR
 	follow(dt, at, size)
+	local round = ctx.Store:Get("global.Plush.seek") or nil
+	seek:Step(dt, now, round, if here then { at = at, size = size, moving = moving() } else nil)
+	lining:Go(ctx.Store:Get("session.Plush.lining") == true)
 	if not here then
 		if next(drawn) then
 			clear()
@@ -460,6 +500,17 @@ local function step(dt: number)
 		end
 	end
 	cords(dt)
+	local zip = ctx.Store:Get("global.Plush.cords.zip")
+	lining:Slit(if zip then zip.out else 0, now)
+	lining:Step(dt, now, at, drawn)
+	local dip = ctx.Store:Get("session.Mount.dip")
+	local rider = ctx.Store:Get("global.Mount.riders.u" .. ctx.Player.UserId)
+	pals:Step(dt, now, {
+		at = at,
+		size = size,
+		stuff = dip and dip.stuff or rider and rider.stuff,
+		busy = Mount:Busy() ~= nil or mine ~= nil,
+	})
 end
 
 function Plush.Init(context)
@@ -468,6 +519,10 @@ function Plush.Init(context)
 	table.clear(drawn)
 	table.clear(places)
 	wave, last = Wave.new(ctx), 0
+	lining, pals = Lining.new(ctx), Pals.new(ctx)
+	seek = Seek.new(ctx, function(x, z)
+		return ctx:Get("Land"):Floor(x, z)
+	end)
 	ctx:Get("Land"):RegisterTop("giggle", function(x, z)
 		local began, now = ctx.Store:Get("global.Plush.giggle") or 0, ctx:Now()
 		if now - began > Config.GIGGLE.seconds then

@@ -2,7 +2,6 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Config, Pull = t.Shared("Plush", "Config"), t.Shared("Plush", "Pull")
-	local Print = t.Shared("Plush", "Print")
 	local DT = 0.1
 
 	-- Whoever walks away from the hook as far as the leash lets her.
@@ -158,44 +157,5 @@ return function(t)
 				end
 			end
 		)
-	end)
-
-	describe("Print", function()
-		local P = {}
-		for i, id in Print.CORDS do
-			P[i] = Config.ById[id]
-		end
-		it("asks for kitten, horse and house, one each, and no other size will do", function()
-			for i, row in P do
-				for size = 0, 3 do
-					expect(full(row.id, size) >= 0.99).toBe(size == i - 1)
-				end
-			end
-		end)
-
-		it("closes when friends of the right size stand beside the other two", function()
-			local bodies = {
-				{ key = "a", size = 1, x = P[2].x + 6, z = P[2].z },
-				{ key = "b", size = 2, x = P[3].x, z = P[3].z - 9 },
-				{ key = "c", size = 1, x = P[3].x, z = P[3].z },
-			}
-			local found = Print.helpers(bodies, { print_1 = true })
-			expect(found.print_1).toBe(nil)
-			expect(found.print_2.key).toBe("a")
-			expect(found.print_3.key).toBe("b")
-			local states = {}
-			for i, id in Print.CORDS do
-				states[id] = Pull.new(P[i])
-				Pull.grab(states[id], "x", Config.FORCE[i], 0, 0)
-				expect(Print.shut(states)).toBe(false)
-				walk(states[id], "x", Config.FORCE[i], 3)
-			end
-			expect(Print.shut(states)).toBe(true)
-		end)
-
-		it("does not take one body for two cords, nor one from far away", function()
-			local found = Print.helpers({ { key = "a", size = 1, x = P[2].x + 40, z = P[2].z } }, {})
-			expect(next(found)).toBe(nil)
-		end)
 	end)
 end
