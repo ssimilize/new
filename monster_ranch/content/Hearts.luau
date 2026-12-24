@@ -1,7 +1,7 @@
 --!strict
 --[[
-	Hearts: the patch of a land is sewn out of twenty pieces, each of them once (design/wild/NUMBERS.md 13.1). All of them are eleven
-	hearts, ten are enough: one thing may be left out. When the land has given its light the same patch is sewn a second time, in
+	Hearts: the patch of a land is sewn out of twenty-eight pieces, each of them once (design/wild/NUMBERS.md 13.1, 19.1). All of them are
+	thirteen hearts, ten are enough: three may be left out. When the land has given its light the same patch is sewn a second time, in
 	silver: ten more (13.10).
 
 	  Hearts.List     { { id, twelfths, by } }          by = the system that sews it with Story:Sew
@@ -27,6 +27,7 @@ piece("hole", 6, 2, "tasks") -- six different mouse holes
 piece("hill", 1, 12, "hills") -- helped one of its Hills
 piece("game", 1, 12, "tasks") -- the game that only this land has
 piece("shape", 1, 12, "tasks") -- a picture on which one sees what the whole land is
+piece("rain", 8, 3, "friends") -- won here under a great weather, in a look that is new to her book
 
 local Silver = {
 	{ id = "kin12", by = "friends" }, -- so many families in the stuff of this land

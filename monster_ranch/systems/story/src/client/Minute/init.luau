@@ -74,6 +74,9 @@ local THIEF, CATCH, SNEEZE, AWAY = 5.1, 3, 1.7, 2.4 -- 5.1 seconds without hands
 local JUMP = 0.45 -- of the light into the hand
 -- The cuts of the thief, in seconds: the mill, his bag, the washing, both of them.
 local CUTS = { mill = 1.9, bag = 3, washing = 3.55, both = 4.4 }
+-- The ladder has the right third of the glass: so far to the left of the middle is what one shall see, in shares of the width.
+local ASIDE = { ride = 0.1, duel = 0.05 }
+local LADDER = 0.6 -- so many seconds before she walks off it slides in
 -- Both of them while he pulls, by her size: studs away, how far from him to her the picture looks, how high the eye stands, radians
 -- from square to the line between them (towards his back; less than zero = towards hers), and studs the picture looks up. At first she
 -- is the large one; at the end one looks past a kitten in the grass at a machine as big as a house.
@@ -218,7 +221,7 @@ function Minute.new(ctx: any, parent: Instance, mill: any, done: () -> ()): any
 
 	self.light = Stage.Light:Push("morning", nil, 0)
 	Stage.Band:Energy(0.5)
-	self:_ladder(true)
+	self:_ladder(false)
 	self.camera = Stage.Camera:Take({
 		name = "FirstMinute",
 		priority = 60,
@@ -262,7 +265,8 @@ function Minute:_play(name: string, options: any?)
 	self.ctx.Stage.Sound:Play(name, options)
 end
 
--- The four silhouettes are hers from the first second on. Everything else of the hud stays away.
+-- The four silhouettes are hers while she is hers: from the seat on, not over her sleeping face and not over the thief's five
+-- cuts. Everything else of the hud stays away.
 function Minute:_ladder(on: boolean)
 	local Hud, Ladder = self.ctx:Get("Hud"), self.ctx:Get("Big")
 	if Hud then
@@ -609,6 +613,9 @@ function Minute:_wake(dt: number)
 			self.bodies[i - 1] = body
 		end)
 	end
+	self:_at(WAKE - LADDER, "ladder", function()
+		self:_ladder(true)
+	end)
 	self:_at(EYES.both, "purr", function()
 		self.ctx.Stage.Sound:Voice(LINE, "happy", { body = 3, at = self:_head().Position })
 	end)
@@ -820,6 +827,12 @@ function Minute:_thief(dt: number)
 				most:Fill(0.5)
 			end
 		)
+	end)
+	self:_at(0, "alone", function()
+		self:_ladder(false)
+	end)
+	self:_at(CUTS.both, "ladder", function()
+		self:_ladder(true)
 	end)
 	self:_at(CUTS.both + 0.1, "you", function()
 		most:Mood("greedy")
@@ -1495,10 +1508,33 @@ function Minute:_mow(on: boolean)
 end
 
 function Minute:_film(): (CFrame, number)
-	local phase, t = self.Phase, self.time
 	-- The eye has no clock of its own: when the film stands still, so does it.
 	local dt = (self.clock or 0) - (self.filmed or 0)
 	self.filmed = self.clock or 0
+	local at, fov = self:_eye(dt)
+	return self:_makeRoom(at, fov, dt), fov
+end
+
+-- While the ladder is there the eye turns a little to the right: so she stands beside it and not behind it.
+function Minute:_makeRoom(at: CFrame, fov: number, dt: number): CFrame
+	local phase, t = self.Phase, self.time
+	local want = if phase == "ride" or phase == "wake" and t >= WAKE - LADDER
+		then ASIDE.ride
+		elseif phase == "pull" or phase == "thief" and t >= CUTS.both then ASIDE.duel
+		else 0
+	-- These begin with a cut; only on her back it goes slowly.
+	self.aside = if phase == "ride" or phase == "wake"
+		then (self.aside or 0) + (want - (self.aside or 0)) * (1 - exp(-dt * 4))
+		else want
+	if self.aside < 1e-3 then
+		return at
+	end
+	local glass = Workspace.CurrentCamera.ViewportSize
+	return at * CFrame.Angles(0, -math.atan(2 * self.aside * math.tan(rad(fov / 2)) * glass.X / glass.Y), 0)
+end
+
+function Minute:_eye(dt: number): (CFrame, number)
+	local phase, t = self.Phase, self.time
 	local look = self.ctx.Stage.Camera.look
 	if phase == "wake" or phase == "ride" then
 		return self:_rideEye(dt)
