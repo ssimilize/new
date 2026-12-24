@@ -47,7 +47,7 @@ Colours: what is drawn here shines by itself and is seen darker than it was pain
 
 State: built, judged (by this lane, by day and night), passed (by the lead).
 
-22 aura, 26 entrance, 22 awakening, 33 trail, 26 steps.
+26 aura, 30 entrance, 26 awakening, 33 trail, 26 steps.
 
 | Set | Slot | Id | Name | Tier | In one sentence | State |
 |---|---|---|---|---|---|---|
@@ -161,10 +161,22 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | stitches | awakening | stitches | Needs a Hug | 5 | There is something under the bed. It is large, it has teeth, and it is afraid of you. | judged |
 | stitches | trail | stitches | Mended | 3 | The sky had a tear. You had a needle. | judged |
 | stitches | steps | cactus | Free Hugs | 3 | It has practised all week. Nobody has said yes so far. | judged |
+| byhand | aura | byhand | Work in Progress | 3 | Three lumps are kneaded into animals by nobody. Each one bows, and is a lump again. | judged |
+| readyornot | aura | readyornot | Sewn Into the Air | 3 | A needle nobody holds sews a rabbit, a star and a cloud. A real rabbit would love to see them, but does not dare to look. | judged |
+| stillwet | aura | stillwet | It Won't Stay Put | 3 | Somebody climbs out of the puddle, runs once round you and jumps back in. | judged |
+| wobble | aura | wobble | Hold Still | 3 | Five cubes of jelly try to stand in a row for a photograph. One of them has hiccups. | judged |
 | - | entrance | anvil | Look Out | 3 | Something very heavy falls from the sky. It is made of foam. | judged |
+| byhand | entrance | byhand | Made to Order | 3 | Two very large thumbs press you into shape. They are quite pleased with it. | judged |
 | - | entrance | cannon | Dramatic Pause | 4 | Three, two, one, pff. Wait for it. | judged |
 | - | entrance | letter | Special Delivery | 3 | Sent by air, stamped too hard, and you were inside. | judged |
+| readyornot | entrance | readyornot | Found You | 3 | There is a lump under the blanket. It giggles. Its two pigs look out at the bottom. | judged |
 | - | entrance | saucer | Lost Property | 4 | They bring back a cow. Then they look at the list again. | judged |
+| stillwet | entrance | stillwet | Splat | 3 | A blot. By accident it looks like you. Then it gets up. | judged |
+| wobble | entrance | wobble | Turned Out | 3 | Upside down on a plate, one knock with the spoon, and hope that all of you comes out. | judged |
+| byhand | awakening | byhand | Mended with Gold | 5 | You crack a little in the oven. The Big Hands mend you, and they do not use glue. | judged |
+| readyornot | awakening | readyornot | Ready or Not | 5 | You count to three with your eyes shut. Then you look. The ground giggles. | judged |
+| stillwet | awakening | stillwet | Coloured In | 5 | An empty page, and you are only a line. Then somebody dips the pen. | judged |
+| wobble | awakening | wobble | Second Helping | 5 | Somebody knocks on the plate. The third time you come down, somebody is under you. | judged |
 | - | trail | ants | Picnic Thieves | 3 | They have the cake, and they are leaving by air. | judged |
 | - | trail | bean | Growth Spurt | 4 | One bean, one second, and no gardener. | judged |
 | - | trail | bubbles | Handle With Care | 4 | Five passengers, very thin walls, and one of them is a hedgehog. | judged |

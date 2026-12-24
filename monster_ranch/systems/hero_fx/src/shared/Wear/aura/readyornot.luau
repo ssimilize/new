@@ -245,7 +245,7 @@ return {
 			local swing = sin(t * 7)
 			local here = (if pack.air
 				then kit.hero:Feet() * CFrame.new(1.9 + 0.3 * swing, -0.4 + 0.5 * cos(t * 7), 1.2)
-				else feet * CFrame.new(-2.3, 3.4 + 0.45 * swing, 0.4)).Position
+				else kit.hero:Feet() * CFrame.new(-1.2, 1.9 + 0.45 * swing, 2.0)).Position
 			local last = way[1]
 			if last and (last - here).Magnitude > 40 then
 				table.clear(way)

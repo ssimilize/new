@@ -21,7 +21,7 @@ local sin, cos, exp, min, floor, pi, clamp =
 local at, soft, out, into, pop, hop = Ease.at, Ease.soft, Ease.out, Ease.into, Ease.pop, Ease.hop
 
 local HALL, NIB, SWELL, FALL, HIT, DRAW = 0.28, 0.95, 1.2, 1.5, 2.05, 2.16
-local DOTS, SMALL, FINE, FULL = 3.2, 3.46, 3.7, 3.9
+local DOTS, SMALL, FULL = 3.2, 3.54, 3.86
 local RISE, BORN, NAME, TURN, DAY, END = 4.0, 4.3, 4.6, 6.02, 6.34, 7.3
 
 -- Who runs through the picture when everything has a colour: when, how fast, how far back, how large.
@@ -277,8 +277,6 @@ function piece.step(state: any, dt: number)
 	end
 	local stage = 0
 	if t >= FULL then
-		stage = Inkwell.LINES + 4
-	elseif t >= FINE then
 		stage = Inkwell.LINES + 3
 	elseif t >= SMALL then
 		stage = Inkwell.LINES + 2
@@ -287,11 +285,7 @@ function piece.step(state: any, dt: number)
 	elseif t >= DRAW then
 		stage = min(floor((t - DRAW) / 0.12) + 1, Inkwell.LINES)
 	end
-	local since = if t >= FULL
-		then t - FULL
-		elseif t >= FINE then t - FINE
-		elseif t >= SMALL then t - SMALL
-		else t - DOTS
+	local since = if t >= FULL then t - FULL elseif t >= SMALL then t - SMALL else t - DOTS
 	local beat = if t >= DOTS then 0.035 * exp(-since * 10) * cos(since * 32) else 0
 	state.land:Show(stage, spot(0, 0.03, -11), V(1, 1 + beat, 1))
 	state.lawn:Show(if t < DOTS or t >= FULL then 0 elseif t < SMALL then 1 else 2, spot(0, 0.04, 0))
@@ -303,7 +297,7 @@ function piece.step(state: any, dt: number)
 		elseif t < DRAW + 0.58 then 1
 		elseif t < DRAW + 0.72 then 2
 		elseif t < DOTS then 3
-		elseif t < FINE then 4
+		elseif t < SMALL then 4
 		elseif t > 5.2 and t < 5.6 then 6
 		else 5
 	local round = 2.5 * (1 + 2.4 * beat)
@@ -319,7 +313,7 @@ function piece.step(state: any, dt: number)
 		local size = 1.5 * min(pop(t - DRAW - 0.3, 0.8), 1.12)
 		local up = t > NAME + 0.4 and t < NAME + 1.1
 		state.dog:Show(
-			if t < FINE then 1 + boil elseif up then 4 else 3,
+			if t < SMALL then 1 + boil elseif up then 4 else 3,
 			spot(-6.2, 0.03, 0.4),
 			V(size * (1 - breath * 0.5), size * (1 + breath + 2 * beat), 0.3)
 		)
@@ -510,7 +504,6 @@ piece.rows = {
 	},
 	Reel.sound(BORN - 1 + 0.02, "charge"),
 	Reel.sound(SMALL, "pop"),
-	Reel.sound(FINE, "pop"),
 	{
 		FULL,
 		function(s)

@@ -22,7 +22,7 @@
 		Inkwell.stroke(kit) -> thing          one line under a name, 2.5 long to the right of its origin (Reel:Over)
 		Inkwell.sheet(kit) -> thing           the printed back of a page, 4.4 wide, its left edge at the origin (Reel:Over)
 		Inkwell.land(kit) -> flip             hills, a house, trees and flowers: 1 .. LINES the line as it runs outwards, then the
-		                                      dots, too large, right, too small to see, then colour
+		                                      dots, too large, small, then colour
 		Inkwell.page(kit, most?) -> flip      the page she got up from, 7.8 wide, 6.4 high: 1 empty, 2 a blot, 3 lines, 4 dots, 5 colour
 		Inkwell.lawn(kit) -> flip             its dots on the ground, 16 studs to the edge: 1 too large, 2 smaller
 		Inkwell.white(kit) .bright(kit)       the empty page as a room, and the same room when it has colours
@@ -145,7 +145,15 @@ local function ring(u: number, v: number, r: number, sides: number): Path
 end
 
 -- Printer's dots, every one whose middle lies in the path.
-local function dots(card: Any, path: Path, gap: number, r: number, colour: Any, sides: number?)
+local function dots(
+	card: Any,
+	path: Path,
+	gap: number,
+	r: number,
+	colour: Any,
+	sides: number?,
+	hidden: ((number, number) -> boolean)? -- what lies behind something else is not drawn
+)
 	local x0, x1, y0, y1 = math.huge, -math.huge, math.huge, -math.huge
 	for i = 1, #path, 2 do
 		x0, x1 = min(x0, path[i]), max(x1, path[i])
@@ -157,7 +165,7 @@ local function dots(card: Any, path: Path, gap: number, r: number, colour: Any, 
 	for v = y0 + gap * 0.4, y1, gap * 0.866 do
 		row += 1
 		for u = x0 + gap * (0.25 + 0.5 * (row % 2)), x1, gap do
-			if within(path, u, v) then
+			if within(path, u, v) and not (hidden and hidden(u, v)) then
 				-- (a fan, no ears to cut: there may be thousands)
 				local p = ring(u, v, r, many)
 				for i = 2, many - 1 do
@@ -240,6 +248,7 @@ local function draw(card: Any, k: Any, o: Any)
 	end
 end
 
+-- Painted on both sides, twice the triangles: only for who turns round on its heel.
 local function drawing(kit: Any, key: string, fn: (Any, Any, Any) -> ()): Any
 	return Toon.thing(kit, "inkwell." .. key, function(w, c)
 		local card = both(Toon.card(w))
@@ -511,13 +520,16 @@ local WHO: { [string]: (Any, number) -> Any } = {
 
 local function runner(card: Any, k: Any, kind: string, step: number)
 	local o = WHO[kind](k, step)
+	o.steps = 2
 	draw(card, k, o)
 	if o.ear then
-		draw(
-			card,
-			k,
-			{ bodies = { o.ear }, tints = { { o.ear, k.print, k.dot, 0.2 } }, lip = 0, seed = step }
-		)
+		draw(card, k, {
+			bodies = { o.ear },
+			tints = { { o.ear, k.print, k.dot, 0.2 } },
+			lip = 0,
+			seed = step,
+			steps = 2,
+		})
 	end
 end
 
@@ -648,7 +660,7 @@ local function dropPath(r: number, tall: number): Path
 end
 
 function Inkwell.drop(kit: Any, mood: string?): Any
-	return drawing(kit, "drop" .. (mood or ""), function(card, k)
+	return flat(kit, "drop" .. (mood or ""), function(card, k)
 		card.step = 0.01
 		wet(card, k, dropPath(0.6, 1.1), 1)
 		if mood then
@@ -672,7 +684,7 @@ function Inkwell.drop(kit: Any, mood: string?): Any
 end
 
 function Inkwell.bump(kit: Any): Any
-	return drawing(kit, "bump", function(card, k)
+	return flat(kit, "bump", function(card, k)
 		wet(
 			card,
 			k,
@@ -698,7 +710,7 @@ function Inkwell.crown(kit: Any): Any
 	-- { how high, how far out, how thick } of the five tongues; at the end only the drops of them are left.
 	local STEPS = { { 0.75, 0.75, 0.2 }, { 1.6, 1.15, 0.13 }, { 1.75, 1.45, 0 } }
 	for step, row in STEPS do
-		list[step] = drawing(kit, "crown" .. step, function(card, k)
+		list[step] = flat(kit, "crown" .. step, function(card, k)
 			local high, out, thick = row[1], row[2], row[3]
 			if thick > 0 then
 				local points: Points = { { 0.8, 0 }, { 0.86, 0.2 } }
@@ -823,7 +835,7 @@ local HER: Points = {
 
 function Inkwell.shape(kit: Any): Any
 	local function blot(n: number, fn: () -> Path): Any
-		return drawing(kit, "shape" .. n, function(card, k)
+		return flat(kit, "shape" .. n, function(card, k)
 			card.step = 0.02
 			wet(card, k, turned(fn()), 1.35)
 			for i = 1, if n < 3 then 6 else 0 do
@@ -957,7 +969,7 @@ function Inkwell.sun(kit: Any): Any
 	end
 	local list = {}
 	for n = 1, 6 do
-		list[n] = drawing(kit, "sun" .. n, function(card, k)
+		list[n] = flat(kit, "sun" .. n, function(card, k)
 			card.step = 0.012
 			local function first(points: Points, share: number): Points
 				local out: Points = {}
@@ -1041,7 +1053,7 @@ end
 function Inkwell.asleep(kit: Any): Any
 	local list = {}
 	for n = 1, 4 do
-		list[n] = drawing(kit, "asleep" .. n, function(card, k)
+		list[n] = flat(kit, "asleep" .. n, function(card, k)
 			local coloured = n > 2
 			local ear: Points = if n == 4
 				then { { -0.42, 0.9 }, { -0.62, 1.3 }, { -0.5, 1.62 }, { -0.24, 1.5 }, { -0.2, 1.0 } }
@@ -1118,7 +1130,7 @@ end
 function Inkwell.she(kit: Any): Any
 	local list = {}
 	for n = 1, 4 do
-		list[n] = drawing(kit, "she" .. n, function(card, k)
+		list[n] = flat(kit, "she" .. n, function(card, k)
 			local up = n > 2
 			local seed = n
 			local function legs()
@@ -1382,9 +1394,9 @@ end
 
 function Inkwell.lawn(kit: Any): Any
 	local list = {}
-	for n, gap in { 2.2, 1.1 } do
+	for n, gap in { 2.2, 1.25 } do
 		list[n] = lies(kit, "lawn" .. n, function(card, k)
-			dots(card, ring(0, 0, 16, 24), gap, gap * 0.41, k.green, if n == 1 then 12 else 6)
+			dots(card, ring(0, 0, 16, 24), gap, gap * 0.41, k.green, if n == 1 then 10 else 6)
 		end)
 	end
 	return Toon.flip(kit, list)
@@ -1408,7 +1420,7 @@ function Inkwell.sheet(kit: Any): Any
 	return flat(kit, "sheet", function(card, k)
 		card.step = 0.002
 		card:Fill({ 0, -1.24, 4.4, -1.24, 4.4, 1.24, 0, 1.24 }, k.print)
-		dots(card, { 0.06, -1.2, 4.34, -1.2, 4.34, 1.2, 0.06, 1.2 }, 0.2, 0.062, k.dot, 8)
+		dots(card, { 0.06, -1.2, 4.34, -1.2, 4.34, 1.2, 0.06, 1.2 }, 0.2, 0.062, k.dot, 7)
 		-- The corner has been folded over, and somebody was bored.
 		card:Fill({ 4.4, 1.24, 3.86, 1.24, 4.4, 0.7 }, k.ink)
 		card:Fill({ 3.88, 1.24, 3.88, 0.72, 4.4, 0.72 }, k.shade)
@@ -1458,23 +1470,23 @@ end
 local function land(card: Any, k: Any, stage: number)
 	local lines = stage <= #REACH
 	local reach = if lines then REACH[stage] else nil
-	local much = stage - #REACH -- 1 dots too large, 2 smaller, 3 small, 4 colour
-	local GAP, SIZE = { 2.3, 1.25, 0.72 }, { 0.98, 0.54, 0.34 }
+	local much = stage - #REACH -- 1 dots too large, 2 small, 3 so small that they are colour
+	local GAP, SIZE, SIDES = { 2.4, 1.55 }, { 1.03, 0.68 }, { 8, 5 }
 	local colours = { k.print, k.red, k.blue }
 	card.step = 0.03
 
 	-- One thing: its colour as far as it has come, and its line.
 	local function thing(path: Path, colour: number, dot: number?, wide: number, small: number?)
-		if much == 4 then
+		if much == 3 then
 			card:Fill(path, colour)
 			if dot then
-				dots(card, path, 1.1, 0.2, dot, 6)
+				dots(card, path, 1.2, 0.22, dot, 5)
 			end
 		else
 			card:Fill(path, k.paper)
 			if much > 0 then
 				local s = small or 1
-				dots(card, path, GAP[much] * s, SIZE[much] * s, colour, if much == 1 then 12 else 6)
+				dots(card, path, GAP[much] * s, SIZE[much] * s, colour, SIDES[much])
 			end
 		end
 		pen(card, path, wide, k.ink, { closed = true, reach = reach })
@@ -1485,14 +1497,17 @@ local function land(card: Any, k: Any, stage: number)
 	end
 
 	card.z = 0
-	if much > 0 and much < 4 then
+	if much > 0 and much < 3 then
 		dots(
 			card,
 			{ -EDGE, 3, EDGE, 3, EDGE, 25, -EDGE, 25 },
 			GAP[much] * 1.35,
 			SIZE[much] * 1.2,
 			0x6FCBFF,
-			if much == 1 then 12 else 6
+			SIDES[much],
+			function(u, v)
+				return v < high(1, u) - 1.4
+			end
 		)
 	end
 	-- Clouds, two of them, and what goes for birds.
@@ -1513,13 +1528,16 @@ local function land(card: Any, k: Any, stage: number)
 		for _, value in { EDGE, -1, -EDGE, -1 } do
 			table.insert(path, value)
 		end
-		if much == 4 then
+		local function behind(u: number, v: number): boolean
+			return HILLS[n + 1] ~= nil and v < high(n + 1, u) - 1.2
+		end
+		if much == 3 then
 			card:Fill(path, h[6])
-			dots(card, path, 1.15, 0.26, h[7], 6)
+			dots(card, path, 1.8, 0.33, h[7], 5, behind)
 		else
 			card:Fill(path, k.paper)
 			if much > 0 then
-				dots(card, path, GAP[much], SIZE[much], h[6], if much == 1 then 12 else 6)
+				dots(card, path, GAP[much], SIZE[much], h[6], SIDES[much], behind)
 			end
 		end
 		pen(card, top, 0.3, k.ink, { reach = reach, even = true })
@@ -1612,7 +1630,7 @@ end
 
 function Inkwell.land(kit: Any): Any
 	local list = {}
-	for stage = 1, #REACH + 4 do
+	for stage = 1, #REACH + 3 do
 		list[stage] = flat(kit, "land" .. stage, function(card, k)
 			land(card, k, stage)
 		end)
