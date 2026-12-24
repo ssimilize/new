@@ -68,7 +68,7 @@ def pictures():
         f = ROOT / f"labs/webring/pics/staticat_{c}.webp"
         if f.is_file():
             im = Image.open(f).convert("RGBA")
-            im.putalpha(im.getchannel("A").point(lambda a: 0 if a < 60 else min(255, int((a - 60) * 1.31))))  # a faint veil around it goes
+            im.putalpha(im.getchannel("A").point(lambda a: 0 if a < 90 else min(255, int((a - 90) * 1.55))))  # a faint veil around it goes
             im = im.crop(im.getbbox())
             im.thumbnail((520, 520), Image.LANCZOS)
             im.save(IMG / f"cat_{c}.webp", quality=86, method=6)
