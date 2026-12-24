@@ -646,18 +646,32 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
+	it("nobody gets dizzy in a fight: the twelve seconds begin when it is over", function()
+		local h, Mount = game(12)
+		local Big, Friends = h:System("Big"), h:System("Friends")
+		function Friends:Holds()
+			return 0
+		end
+		local p = h:Join()
+		Mount:Take(p, "ring")
+		Big:SetSize(p, Mount:Lead(p), 2)
+		h:Advance(20)
+		expect(Big:Size(Mount:Lead(p))).toBe(2)
+		expect(h:Client(p).global.Big.dizzy).toEqual({})
+		Mount:Give(p, "ring")
+		h:Advance(8)
+		expect(Big:Size(Mount:Lead(p))).toBe(2)
+		h:Advance(6)
+		expect(Big:Size(Mount:Lead(p))).toBe(0)
+	end)
+
 	it(
 		"the client: a size she has not lived for: she sways, her eyes swim, hic, and she is a kitten again",
 		function()
 			local h = game(12)
-			local Big = h:System("Big")
-			local look = Big.Look
-			function Big:Look(key, player)
-				local one = look(self, key, player)
-				if one and string.sub(key, 1, 2) == "m_" then
-					one.cap, one.holds = 3, 0
-				end
-				return one
+			local Friends = h:System("Friends")
+			function Friends:Holds()
+				return 0
 			end
 			local p = h:Join()
 			local c = t.ClientHarness.new(h, p)

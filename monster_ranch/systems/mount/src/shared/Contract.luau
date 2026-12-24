@@ -24,11 +24,15 @@ return function(T, _Content)
 		},
 		Events = {
 			"Put", -- { x, y, z, why }: the server moved you, be there now
+			-- { a = user, b = user | false, rider = id | false, x, z = where the other one stands, lights = { a has one more, b too } }:
+			-- two monsters have touched noses. To everybody
+			"Noses",
 		},
 		Topics = {
 			"Crossed", -- player, { land, from }
 			"Dipped", -- player, { stuff }: a bath
 			"Footed", -- player, { on }: down from her monster, or on again
+			"Nosed", -- player, { other = "u<user>" | id of a rider, light = whether it was worth one }: two noses have touched
 			"Freed", -- player, { why }: nobody holds her any more
 		},
 		Cues = {
@@ -36,6 +40,7 @@ return function(T, _Content)
 			"Landed", -- force, 0 to 1
 			"Crossed", -- land
 			"Taken", -- why, or false
+			"Nosed", -- user, other = user | id of a rider, at: their noses touch (everybody's screen)
 			"Afoot", -- user, on: somebody hops off, or is on again (everybody's screen)
 		},
 		State = { session = true, global = true },

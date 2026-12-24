@@ -141,5 +141,8 @@ return {
 	LEAN = { 0.05, 0.085, 0.07, 0.05 }, -- into the curve, for each radian a second at full speed
 	CHANGE = 0.35, -- seconds of a pop, for body and eye
 	REEL = { 0.17, 0.14, 0.085, 0.045 }, -- radians: who holds a size she has not lived for sways more and more (Big:Dizzy)
+	-- Two monsters of two players that look at each other: from middle to middle so many shares of their two halves and so many studs
+	-- more, and their noses touch; so many times that, and they have parted. most = lights of this kind in one hand (NUMBERS.md 21.13)
+	NOSES = { reach = 1.15, studs = 2, part = 1.5, sees = 0.6, calm = 0.35, most = 2, seconds = 1 },
 	HIC = { warn = 1.5, hic = 0.5 }, -- seconds before she sinks: she wobbles, she hiccups
 }

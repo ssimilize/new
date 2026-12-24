@@ -419,7 +419,9 @@ local function open(
 	local data = Shapes.raw(line, stage, far)
 	rest()
 	local kind = Lines.get(line)
-	local parts = Unpack.parts(data, rest, kind and LIFT[kind.look] or 1)
+	-- The fourth body is a hill of 96 studs, and one rides on it: its line is half as thick, or it is as thick as a person there.
+	local thin = if stage == "4" and not far then 0.5 else 1
+	local parts = Unpack.parts(data, rest, kind and LIFT[kind.look] or 1, thin)
 	local rig = Shapes.rig(line, stage)
 	for _, one in parts do
 		one.clear = rig and rig.clear and rig.clear[one.name]

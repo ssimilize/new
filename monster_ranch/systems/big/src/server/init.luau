@@ -36,6 +36,7 @@
 	  Big:RegisterPurse(name, fn(player) -> lights)             "home"; "hand" is the pool
 	  Big:RegisterBlock(name, fn(player, key, wish) -> boolean) true = not now. key "u<user id>": into this friend's hand; wish: the player asked, not a system
 	  Big:RegisterLimit(name, fn(player) -> lights | nil)       not more than this just now
+	  Big:RegisterSteady(name, fn(player) -> boolean)           true = nobody of hers gets dizzy now, the clock waits (mount: a fight)
 
 	A body with an owner is paid from his purse as long as it is bigger than by nature. Everything else is a loan: it ends after
 	90 seconds. A hand in somebody's home is a loan as well: then the home pays, or the thing sinks back. When a system (not the player's wish) sets a story thing, no light moves: it stays so, and is saved.
@@ -58,7 +59,8 @@ local Big = {
 local ctx
 local kinds: { [string]: any } = {}
 local purses: { [string]: any } = {}
-local blocks, limits = Providers.new("Big.Block"), Providers.new("Big.Limit")
+local blocks, limits, steadies =
+	Providers.new("Big.Block"), Providers.new("Big.Limit"), Providers.new("Big.Steady")
 local moved: { [string]: number } = {} -- [slot] = lights more or fewer than a body has by nature
 local owned: { [string]: any } = {} -- [key] = { user, purse, size, natural } of own bodies that are not as by nature
 -- { user, key = false when it is gone, slot, n, back = false: until somebody says so, play = made in a round, sky = Shine }
@@ -76,6 +78,9 @@ function Big:RegisterPurse(name: string, fn)
 end
 function Big:RegisterBlock(name: string, fn)
 	return blocks:Register(name, fn)
+end
+function Big:RegisterSteady(name: string, fn)
+	return steadies:Register(name, fn)
 end
 function Big:RegisterLimit(name: string, fn)
 	return limits:Register(name, fn)
@@ -246,11 +251,22 @@ local function sized(player: any?, key: string, was: number)
 	end
 end
 
+-- Somebody needs her body as it is (a fight: a hiccup in the middle would be a wrong story). The clock begins when it is over.
+local function steady(user: number): boolean
+	local owner = ctx:PlayerByUserId(user)
+	for _, yes in if owner then steadies:List(owner) else {} do
+		if yes then
+			return true
+		end
+	end
+	return false
+end
+
 -- Larger than it has lived for: twelve seconds, then it hiccups and the light is back in the hand. The first clock counts, whatever
 -- it becomes meanwhile; a memory won in time and it stays.
 local function swoons(key: string)
 	local body = owned[key]
-	local look = body and not plays[body.user] and Big:Look(key) or nil
+	local look = body and not plays[body.user] and not steady(body.user) and Big:Look(key) or nil
 	local faint = look ~= nil and look.holds ~= nil and body.size > look.holds
 	if faint == (dizzy[key] ~= nil) then
 		return
@@ -837,6 +853,9 @@ function Big.Init(context)
 		settle(function(loan)
 			return loan.back and loan.back <= now
 		end)
+		for key in owned do
+			swoons(key) -- a fight has begun or is over, it has won a memory
+		end
 		for key, till in table.clone(dizzy) do
 			local body, look = owned[key], Big:Look(key)
 			local owner = body and ctx:PlayerByUserId(body.user)

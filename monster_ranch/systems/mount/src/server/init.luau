@@ -24,6 +24,8 @@
 	  Mount:Behind(player) -> friend | nil
 	  Mount:Foot(player, on) -> boolean        down from her monster, or on again; false: not now. Mount:Afoot(player) -> boolean.
 	                                           Where and Near mean the hero then; the monster is at her side in the size it had
+	  Mount:RegisterNoses(name, fn(x, z, reach) -> { { id, x, z, r?, tall } })       riders of the land who are near and stand there:
+	                                           monsters that look at each other touch noses (Noses.luau), a light for each for 90 s
 	  Mount:Frames(name, fn(now) -> cframe | nil, room?)       ground that moves (shared/Frames): whoever is on it is carried
 	  Mount:Lend(player, move, seconds)        her client may be as fast as move.studs (a number, or one for each size) for so
 	                                           long: a cord that snaps, a leaf to sail on (client Mount:Lender, Mount:Fling)
@@ -34,6 +36,7 @@ local Rules = require(ReplicatedStorage.Content.Big)
 local Stuffs = require(ReplicatedStorage.Content.Stuffs)
 local Config = require(ReplicatedStorage.Systems.Mount.Config)
 local Frames = require(ReplicatedStorage.Systems.Mount.Frames)
+local Noses = require(script.Noses)
 
 local Mount = {
 	Name = "Mount",
@@ -44,6 +47,7 @@ local ctx, Big, Land, Friends
 -- [player] = { x, y, z, r, land, on, t = when, room = studs she may still go, fast = { speed, till } }
 local at: { [any]: any } = {}
 local frames: any = Frames.new() -- ground that moves
+local noses: any
 local shrunk: { [any]: any } = {} -- [player] = { key, size = before, t }: what her lead was a moment ago
 
 local function rider(player: any): any -- nobody: asked for before he is here, or after he has left
@@ -232,6 +236,10 @@ local function fastest(player: any, here: any): number
 end
 
 -- Ground that moves; the client has the same (its header). fn(now) with the clock of the server.
+function Mount:RegisterNoses(name: string, fn: (number, number, number) -> any)
+	return noses:Register(name, fn)
+end
+
 function Mount:Frames(name: string, where: any, room: any?)
 	frames:Set(name, where, room)
 end
@@ -414,6 +422,18 @@ function Mount.Init(context)
 	ctx = context
 	Big, Land, Friends = ctx:GetSystem("Big"), ctx:GetSystem("Land"), ctx:GetSystem("Friends")
 	ctx:Global().riders = {}
+	noses = Noses.new(ctx, function(player)
+		local row, here = rider(player), at[player]
+		if not row or not row.key or row.foot or row.behind or not here or Mount:Busy(player) then
+			return nil
+		elseif ctx:Exact() - here.t < Config.NOSES.calm then
+			return nil -- on her way: her place comes five times a second
+		end
+		return { x = here.x, y = here.y, z = here.z, r = here.r, tall = Rules.SIZES[sizeOf(player) + 1].studs }
+	end)
+	Big:RegisterSteady("fight", function(player)
+		return Mount:Busy(player) == "ring"
+	end)
 	ctx.Net:Handle("Walk", walk)
 	ctx.Net:Handle("Foot", function(player, args)
 		if not Mount:Foot(player, args.on) then
@@ -490,6 +510,7 @@ function Mount.Init(context)
 		end
 	end)
 	ctx:Every(0.5, function()
+		noses:Look()
 		for player, here in at do
 			local session = ctx:Session(player)
 			if session then
@@ -534,6 +555,7 @@ function Mount.PlayerRemoving(player)
 		end
 	end
 	at[player], shrunk[player] = nil, nil
+	noses:Gone(player)
 	ctx:Global().riders["u" .. player.UserId] = nil
 	dirty(player)
 end

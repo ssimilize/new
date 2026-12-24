@@ -39,6 +39,7 @@
 	  Mount:Foot(on) -> boolean            down from my monster, on my own feet (true), or up again (false): it is called when it is not
 	                                       near, and picks me up. false = not now (somebody has me, a friend carries me, a dream)
 	  Mount:Afoot(user?) -> boolean        is she on her own feet? Mount:Place is the hero then, Body and Size stay the monster's
+	  Mount:Carries(user) -> boolean       a friend's house or hill, near enough to climb up behind him: Mount:Climb(user)
 	  Mount:Stand(cframe | nil)            the same, but only the hero, on foot there; my monster is out of the world meanwhile
 	Cues  Popped (size, was)   Landed (force)   Crossed (land)   Taken (why | false)   Afoot (user, on)
 ]]
@@ -515,6 +516,43 @@ local function carries(user: number): boolean
 		and body.size >= 2
 end
 
+-- Two noses touch: both lean over, hearts, and out of the kiss a light flies to whoever got one.
+local function nosed(what: any)
+	local a, b = bodies[what.a], what.b and bodies[what.b]
+	if not a or not a.critter then
+		return
+	end
+	local from = a.at.Position
+	local to = if b then b.at.Position else V3(what.x, from.Y, what.z)
+	local way = (to - from) * V3(1, 0, 1)
+	local tall, other = a.critter.height, if b and b.critter then b.critter.height else a.critter.height
+	local share = tall / (tall + other)
+	local at = from + way * share + V3(0, min(tall, other) * 0.62, 0)
+	a:Nose(at)
+	if b then
+		b:Nose(at)
+	end
+	feel:Kiss(at, min(tall, other))
+	ctx.Cue:Publish("Nosed", what.a, what.b or what.rider, at)
+	local Lights, count = ctx:Get("Big"):Lights(), 0
+	for index, user in { what.a, what.b } do
+		if user and what.lights[index] then
+			Lights:Fly({
+				from = at,
+				to = user,
+				count = 1,
+				tall = min(tall, other),
+				each = function()
+					if user == ctx.Player.UserId then
+						count += 1
+						ctx.Stage.Sound:Play("light", { count = count })
+					end
+				end,
+			})
+		end
+	end
+end
+
 local function friend(user: number): any
 	local body = bodies[user]
 	if not body or not body.critter or user == ctx.Player.UserId then
@@ -606,48 +644,18 @@ local function register()
 	})
 end
 
--- One prompt at the foot of whoever is large enough to carry somebody.
-local offered: any = nil
-local function offers()
-	local Hud = ctx:Get("Hud")
-	if not Hud or not me then
-		return
+-- For the one prompt over a player (folk): is there a back to climb on, and near enough? The tap on the body itself stays here (friend).
+function Mount:Carries(user: number): boolean
+	local row, body = mine(), bodies[user]
+	if user == ctx.Player.UserId or not me or not row or row.behind or Mount:Busy() or not carries(user) then
+		return false
 	end
-	local best, near = nil, 60
-	local row = mine()
-	if row and not row.behind and not Mount:Busy() then
-		for user, body in bodies do
-			if user ~= ctx.Player.UserId and carries(user) then
-				local far = (body.at.Position - V3(me.x, me.y, me.z)).Magnitude - body.tall * 0.5
-				if far < near then
-					best, near = user, far
-				end
-			end
-		end
-	end
-	if offered and offered.user ~= best then
-		offered.away()
-		offered = nil
-	end
-	if best and not offered then
-		local user = best :: number
-		offered = {
-			user = user,
-			away = Hud:Offer("mount.climb", {
-				icon = "friends",
-				x = 0,
-				z = 0,
-				at = function()
-					return bodies[user] and bodies[user].at.Position
-				end,
-				up = 6,
-				reach = Rules.SIZES[bodies[user].size + 1].studs * 0.5 + Config.CLIMB,
-				fn = function()
-					climb(user)
-				end,
-			}),
-		}
-	end
+	local reach = Rules.SIZES[body.size + 1].studs * 0.5 + Config.CLIMB
+	return (body.at.Position - V3(me.x, me.y, me.z)).Magnitude < reach
+end
+
+function Mount:Climb(user: number)
+	climb(user)
 end
 
 -- ─── The world as Motion wants it ────────────────────────────────────────────────────
@@ -1603,6 +1611,7 @@ function Mount.Init(context)
 		end
 	end)
 	ctx.Net:On("Put", placed)
+	ctx.Net:On("Noses", nosed)
 	-- Is there room? Only this side knows, and it says so before anything has changed.
 	ctx:Get("Big"):Refuse("room", function(key: string, size: number): boolean
 		local who = me and large()
@@ -1708,7 +1717,6 @@ function Mount.Start()
 		end
 		ignore()
 		ctx:OnStep(ignore, { name = "Ignore", hz = 1 })
-		ctx:OnStep(offers, { name = "Offers", hz = 4 })
 	end)
 	-- 1 to 4 and the wheel; the cross on a pad
 	local KEYS = {

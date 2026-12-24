@@ -4,7 +4,8 @@
 
 		Unpack.open({ StringValue }) -> buffer                     base64 and zstd undone
 		Unpack.inflate(buffer) -> buffer                           only zstd
-		Unpack.parts(data, rest?, lift?) -> { part }               in the order they lie in the file; lift: see Unpack.lit
+		Unpack.parts(data, rest?, lift?, thin?) -> { part }        in the order they lie in the file; lift: see Unpack.lit; thin: the
+		                                                           ink line is so many times as thick as it was packed (1)
 		    part = { name, rigid, width, pixels (RGBA), places, normals, uvs, faces, bones, weights, low, high, triangles }
 		    places normals uvs   one entry a corner: Vector3, Vector3, Vector2;  1 = body height
 		    faces                { a, b, c } numbers of corners;  the ink comes after the skin, with corners of its own
@@ -68,7 +69,7 @@ end
 
 local function nothing() end
 
-function Unpack.parts(data: buffer, rest: (() -> ())?, lift: number?): { any }
+function Unpack.parts(data: buffer, rest: (() -> ())?, lift: number?, thin: number?): { any }
 	local pause: () -> () = rest or nothing
 	local at = 0
 
@@ -218,10 +219,11 @@ function Unpack.parts(data: buffer, rest: (() -> ())?, lift: number?): { any }
 				end
 			end
 			local ex, ey, ez = signed(ink), signed(ink), signed(ink)
+			local k = thin or 1
 			for i = 1, ink do
 				local base = under[i]
 				qx[shell + i], qy[shell + i], qz[shell + i] =
-					qx[base] + ex[i], qy[base] + ey[i], qz[base] + ez[i]
+					qx[base] + ex[i] * k, qy[base] + ey[i] * k, qz[base] + ez[i] * k
 			end
 			table.move(bytes(ink, nx, under), 1, ink, shell + 1, nx)
 			table.move(bytes(ink, ny, under), 1, ink, shell + 1, ny)

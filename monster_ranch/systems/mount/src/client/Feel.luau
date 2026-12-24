@@ -380,6 +380,11 @@ function Feel:Rewound(me: any, begins: boolean)
 	self.ctx.Stage.Camera:Kick({ fov = if begins then -10 else 8 })
 end
 
+function Feel:Kiss(at: Vector3, tall: number)
+	self.ctx.Stage.Sound:Play("heart", { at = at })
+	self.ctx.Stage.Fx:Burst("hearts", at, { size = max(tall, 3) / 6 })
+end
+
 function Feel:No(body: any, me: any)
 	self.ctx.Stage.Sound:Play("size.no", { body = me and me.size or 0 })
 	if body and body.critter then

@@ -52,6 +52,7 @@ local DRAGS = 0.16 -- a tail that ends lower than this when she stands is on the
 local GULP = 0.62 -- seconds a mouthful travels
 local WIDEST = 2.1 -- so many times her own width as a pancake, however flat she is
 local TRAIL = 36 -- degrees a tail goes down when she trails it
+local CLOUD = 0.9 -- lengths of her leg that a cloud on it sinks and stays behind then
 
 local function vector(list: { number }): Vector3
 	return v3(list[1], list[2], list[3])
@@ -383,6 +384,9 @@ function Puppet:_over(pose, face, dt: number)
 	if trail > 0 then
 		add("tailUp", -TRAIL * trail)
 		add("tailWag", 9 * trail * sin((player.phase or 0) * 2 * math.pi))
+		-- what floats at its end floats low and far behind, or it swings before the eye and hides who rides her
+		add("cy", -CLOUD * trail)
+		add("cz", -CLOUD * trail)
 	end
 	-- The one spring of the whole body; the parts are stretched a little as well (Step).
 	add("squash", clamp(critter.squashX * 1.6, -1, 1))
