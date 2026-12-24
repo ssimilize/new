@@ -156,8 +156,9 @@ where there is armour or fur, which nobody has tried this way yet.
 - **Holes nobody saw.** Hair hides them: look once with `see.sh <set>-hair-hat wear`.
 - **Trousers without pockets.** `Wear.Seat` looks for the name `"trousers"` in `w:Put`.
 - **A sail that tears from its boom.** Cloth next to a spar is weighted fully to the wood.
-- **Paint does not travel.** What `Cut` and `Lay.on` paint belongs to the place where the shape stood: cut after `Shape:Add`. `Puff.at`
-  takes its paint along.
+- **Paint does not travel.** What `Cut` and `Lay.on` paint belongs to the place where the shape stood, and `Shape:Add` leaves it behind: craters,
+  glints and eyes vanish, and no spec fails. Cut after the `Add`, or move with `Small.move(w, shape, place)` (HeroHair), `Small.join(into, shape, place)`
+  for a part of something larger, `Puff.at`. `lune run systems/hero_wear/tools/lost [ids]` names every place that loses paint; after moving run it.
 - **A button that sits flush on cloth** shows no hull from the front: paint its ink ring on the cloth below. A small dome needs a flat lid
   (`Build/Stud`), or the ink of its many corners sticks out at the tip.
 - **A stiff strap on a hem** needs `Bind.mix(Torso.bind, Skirt.close)` where it lies, or it folds when she walks.
@@ -332,6 +333,9 @@ where there is armour or fur, which nobody has tried this way yet.
 | shadowscarf | neck | - | 4 | 2104 | with ink; Not My Shadow: the scarf of her first eclipse |
 | thunderscarf | neck | - | 4 | 1248 | with ink; Loose Wire: the scarf of the first thunder she has wrung out of a cloud |
 | thunderdrum | hand | - | 4 | 996 | with ink; Count to Three: a drum on a stick, as small children have them: she turns it between her hands, and two balls on cords beat it by themselves |
+| comehereyou | neck | - | 3 | 2368 | with ink; Come Here, You: the scarf of Mister Hold, knitted by himself on needles that were far too large, so every stitch is as thick as a finger |
+| notafraid | hand | - | 3 | 2000 | with ink; Not Afraid at All: the sword of Sir Thimble |
+| oneintheair | hand | - | 3 | 1584 | with ink; One in the Air: three balls, and one hand |
 
 Beside their drawings: `preview/surge.jpg`, `preview/paperwind.jpg`; flying: `preview/surge_flight.jpg`,
 `preview/paperwind_flight.jpg`. Known and left: when she crouches or kneels, the hem of a tunic and the leg below it cut into

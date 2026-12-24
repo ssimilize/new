@@ -118,6 +118,9 @@ What it learned the hard way:
   outside with a dark middle, or lying on its side, it is a leaf.
 - A thing that lies ON the hair (streak, great wave) grows out of it: broad at its root and in the colour of the hair there, its own
   colour only further on. Narrow at the root and coloured from the start it is a ribbon, or a nightcap.
+- Black splinters under the rim of a hat were the outline of a lock, half pressed and half free. `Press` now leaves the outline out where the hat pulls it.
+- One small round thing alone on the hair (a flake of foam, a pearl) reads as a hole. Give it a tail and a shade, or two neighbours.
+- Whatever hangs from the hair is looked at with the wings of its set: the loose yarn of `knitwit` lay across the face of the cat that sleeps on her shoulder.
 
 ## Tools
 
@@ -234,10 +237,10 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hat/potluck` | Pot Luck | byhand | 3 | 3807 | 418 | built, waits for its judge |
 | `hair/knitwit` | Knit Wit | readyornot | 4 | 4994 | 638 | built, waits for its judge |
 | `hat/missingbutton` | The Missing One | readyornot | 2 | 906 | 284 | built, waits for its judge |
-| `hair/heavythoughts` | Heavy Thoughts | limitbreaker | 3 | 5522 | 1026 | built, waits for its judge |
+| `hair/heavythoughts` | Heavy Thoughts | limitbreaker | 3 | 5502 | 958 | built, waits for its judge |
 | `hair/landingpad` | Landing Pad | pilotzero | 3 | 5908 | 1174 | built, waits for its judge |
-| `hair/doubleknot` | Double Knot | ribbonvow | 3 | 6916 | 1546 | built, waits for its judge |
-| `hair/lopsided` | Lopsided | nightschool | 3 | 4510 | 1120 | built, waits for its judge |
+| `hair/doubleknot` | Double Knot | ribbonvow | 3 | 6534 | 1398 | built, waits for its judge |
+| `hair/lopsided` | Lopsided | nightschool | 3 | 4274 | 1066 | built, waits for its judge |
 | `hair/halfmast` | Half Mast | moonpatrol | 3 | 6216 | 1140 | built, waits for its judge |
 | `hair/saltandwind` | Salt and Wind | grandvoyage | 3 | 4624 | 1362 | built, waits for its judge |
 | `hair/timeout` | Time-Out | setpoint | 3 | 5270 | 1500 | built, waits for its judge |
@@ -255,6 +258,11 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hair/waxing` | Waxing | fallsup | 5 | 6786 | 1284 | built, waits for its judge |
 | `hat/followsmehome` | Follows Me Home | fallsup | 5 | 1700 | 144 | built, waits for its judge |
 | `hat/weathercrown` | Mostly Everything | - | 5 | 3984 | 1076 | built, waits for its judge |
+| `hat/deephere` | Is It Deep Here? | - | 3 | 3840 | 884 | built, waits for its judge |
+| `hat/neverfell` | Any Moment Now | - | 3 | 2888 | 640 | built, waits for its judge |
+| `hat/onepeg` | Held by a Peg | - | 3 | 3120 | 904 | built, waits for its judge |
+| `hat/ontheminute` | On the Minute | - | 3 | 2708 | 892 | built, waits for its judge |
+| `hat/othersock` | The Other One | - | 3 | 3740 | 1000 | built, waits for its judge |
 
 ## Not done
 
