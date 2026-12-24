@@ -4,20 +4,28 @@
 return function(T, Content)
 	return {
 		Actions = {
-			-- I scratch where it itches: ear 1, back 2, belly 3, paw 4
+			-- I scratch where it itches: spot 1..4 of the row
 			Itch = { args = T.struct({ spot = T.integer(1, 4) }), rate = 2 },
 			-- I have held for so long since the last call, milliseconds
 			Pull = { args = T.struct({ ms = T.integer(1, 1000) }), rate = 2 },
 			-- With its chord, alone or with friends
 			Call = { args = T.struct({ land = T.key(Content.Lands.ById) }), rate = 0.2 },
-			-- Down into the Hollow
+			-- Through the door of the Hollow, down or up again: who stands before it -> { inside = boolean }
 			Enter = { args = T.none, rate = 1 },
+			-- As a kitten, beside one of the shy ones down there
+			Shy = { args = T.struct({ n = T.integer(1, 2) }), rate = 1 },
+		},
+		Events = {
+			-- { what, user?, spot?, size?, x?, z? }: what Event.step says has happened, for everybody's eyes and ears
+			"Fact",
+			-- { key, share, stars, cub }: for each who has helped
+			"Thanks",
 		},
 		Topics = {
-			"Woke", -- nil, { key, land, line }
+			"Woke", -- nil, { key, land, line, called }
 			"Popped", -- nil, { key, size }
 			"Over", -- player, { key, land, share }: once for everybody who helped; share = his part, 0 to 1
 		},
-		State = { global = true },
+		State = { global = true, profile = true, session = true },
 	}
 end

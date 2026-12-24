@@ -12,7 +12,8 @@
 		"friends",
 		"hold",
 		"bag",
-		"story"
+		"story",
+		"nests"
 	],
 	"api": [
 		"Hills:Awake() -> any",
@@ -21,7 +22,7 @@
 	],
 	"events": [
 		"Topics Woke, Popped, Over",
-		"Actions Itch, Pull, Call, Enter"
+		"Actions Itch, Pull, Call, Enter, Shy"
 	],
 	"extension_points": [
 		"a Hill is a row: land, family, what itches"

@@ -1,17 +1,291 @@
 --[[
-	Hills, client: a STUB, as on the server. Get it with ctx:Get("Hills"). Cues: shared/Contract.luau.
+	Hills, client: the old ones asleep as landscape, and the one that is awake.
 
 	API
-	  Hills:Awake() -> any
-	      the row awake
+	  Hills:Awake() -> any             the row awake (global.Hills.awake), or nil
+	  Hills:Where() -> Vector3 | nil   where it is just now
+	  Hills:Pull(on)                   somebody holds or lets go: hud's button, a key, a finger on the meadow
+
+	Everybody who holds while it laughs has a ribbon in his hand in the same frame; the server counts the seconds. Where it itches one
+	only has to be there with the right body; a tap scratches harder. No word, no arrow: fur that stands up, a laugh, a ribbon.
 ]]
 
-local Hills = { Name = "Hills", Dependencies = { "Big" } }
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local Shared = game:GetService("ReplicatedStorage").Systems.Hills
+local Clock = require(Shared.Clock)
+local Config = require(Shared.Config)
+local Event = require(Shared.Event)
+local Lie = require(Shared.Lie)
+local Actor = require(script.Actor)
+local Bed = require(script.Bed)
+local Cave = require(script.Cave)
+local Pillar = require(script.Pillar)
+
+local Hills = { Name = "Hills", Dependencies = { "Big", "Land" } }
+
+local FAR, NEAR = 1700, 700 -- a bed is there; it breathes thirty times a second
+local KEYS = {
+	[Enum.KeyCode.E] = true,
+	[Enum.KeyCode.ButtonX] = true,
+	[Enum.KeyCode.ButtonR2] = true,
+}
+
+local ctx: any
+local beds: { [string]: any } = {}
+local actor: any = nil
+local pillar: any = nil
+local cave: any = nil
+local holding, sent, tapped = false, 0, 0
 
 function Hills:Awake(): any
+	return ctx.Store:Get("global.Hills.awake") or nil
+end
+
+function Hills:Where(): Vector3?
+	return actor and actor:Where()
+end
+
+-- ─── My hand ─────────────────────────────────────────────────────────────────────────
+
+local function me(): Vector3?
+	local Mount = ctx:Get("Mount")
+	local at = Mount and Mount:Place()
+	if at then
+		return at.Position
+	end
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return root and root.Position
+end
+
+local function size(): number
+	local Mount = ctx:Get("Mount")
+	return Mount and Mount:Size() or 1
+end
+
+-- The spot under my feet that wants a body like mine.
+local function spot(see: any, at: Vector3): number?
+	local row = Config.ByKey[see.key]
+	for i, one in row.spots do
+		local x, z = Event.world(row, one.x, one.z)
+		if see.spots[i] and see.spots[i] < 100 and (at.X - x) ^ 2 + (at.Z - z) ^ 2 <= one.r * one.r then
+			if one.kind == "light" or one.size == size() then
+				return i
+			end
+		end
+	end
 	return nil
 end
 
-function Hills.Init(_ctx) end
+local function tap()
+	local see, at = Hills:Awake(), me()
+	if not see or not at or see.mood ~= "itch" then
+		return
+	end
+	local i = spot(see, at)
+	if i then
+		ctx.Stage.Fx:Burst("dust", at, { size = 0.6 + size() })
+		ctx.Stage.Sound:Play("rustle", { at = at, pitch = 1.4 - size() * 0.2 })
+		if os.clock() - tapped > 0.5 then
+			tapped = os.clock()
+			task.spawn(function()
+				ctx.Net:Request("Itch", { spot = i })
+			end)
+		end
+	end
+end
+
+function Hills:Pull(on: boolean)
+	if on and not holding then
+		sent = os.clock()
+		tap()
+	end
+	holding = on
+end
+
+local function pulls(see: any): boolean
+	return holding and (see.mood == "laugh" or see.mood == "feast")
+end
+
+local function pull(see: any)
+	local gone = os.clock() - sent
+	if pulls(see) and gone >= 0.5 then
+		sent = os.clock()
+		task.spawn(function()
+			ctx.Net:Request("Pull", { ms = math.clamp(math.floor(gone * 1000), 1, 1000) })
+		end)
+		local at = me()
+		if at then
+			ctx.Stage.Sound:Play("hill.pull", { at = at, count = 1 + math.floor(see.pulled / 9) })
+			ctx.Stage.Buzz("light")
+		end
+	end
+end
+
+-- ─── All hands ───────────────────────────────────────────────────────────────────────
+
+local function hand(user: number): Vector3?
+	local Mount = ctx:Get("Mount")
+	local body = Mount and Mount:Body(user)
+	if body and body.place then
+		return body.place.Position + Vector3.new(0, body.height * 0.7, 0)
+	end
+	local player = Players:GetPlayerByUserId(user)
+	local root = player and player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	return root and root.Position
+end
+
+local function riders(see: any): { [number]: Vector3 }
+	local list = {}
+	for id in see.hands or {} do
+		local user = tonumber(string.sub(id, 2))
+		local at = user and user ~= Players.LocalPlayer.UserId and hand(user)
+		if at then
+			list[user] = at
+		end
+	end
+	if pulls(see) then
+		list[Players.LocalPlayer.UserId] = hand(Players.LocalPlayer.UserId) or me()
+	end
+	return list
+end
+
+-- ─── What lies there ─────────────────────────────────────────────────────────────────
+
+local rested = 0
+local function asleep(now: number, see: any)
+	local camera = workspace.CurrentCamera.CFrame.Position
+	rested += 1
+	for key, bed in beds do
+		if see and see.key == key then
+			continue
+		end
+		local far = (bed.root.Position - camera).Magnitude
+		if far > FAR then
+			bed:Show(false)
+		elseif bed.on or ctx.World.Kit:Expect(bed:Names()) then
+			bed:Show(true)
+			if far < NEAR or rested % 10 == 0 then
+				-- Shortly before the gong it sleeps badly.
+				local next = ctx.Store:Get("global.Hills.coming") == key
+						and ctx.Store:Get("global.Hills.next")
+					or 0
+				local soon = math.clamp(1 - (next - now) / Config.WARN, 0, 1)
+				if next - now > Config.WARN or next < now then
+					soon = 0
+				end
+				local breath = Lie.breath(now)
+				bed:Pose({
+					now = now,
+					face = "asleep",
+					up = breath + soon * math.sin(now * 31) * 0.4,
+					nod = breath * 0.7,
+					ear = {
+						math.max(0, math.sin(now * 0.31)) ^ 30 * 14 * math.sin(now * 20) + soon * 8,
+						soon * 5,
+					},
+				})
+			end
+		end
+	end
+end
+
+-- ─── The Hollow ──────────────────────────────────────────────────────────────────────
+
+local function under(now: number)
+	local open = ctx.Store:Get("global.Hills.hollow")
+	local mine = ctx.Store:Get("session.Hills.hollow")
+	local key = mine or open and open.key
+	if cave and cave.row.key ~= key then
+		cave:Destroy()
+		cave = nil
+	end
+	if not key then
+		return
+	elseif not cave then
+		cave = Cave.new(ctx, Config.ByKey[key])
+	end
+	cave:Door(open and open.key == key, now)
+	cave:Go(mine == key)
+	local at = me()
+	if mine then
+		cave:Step(now, ctx.Store:Get("session.Hills.shy"), if open then open.till - now else 0)
+	elseif at then
+		cave:Near(at, size())
+	end
+end
+
+local function step(dt: number)
+	local now, see = ctx:Now(), Hills:Awake()
+	under(now)
+	asleep(now, see)
+	if see then
+		if not actor or actor.row.key ~= see.key then
+			local Land = ctx:Get("Land")
+			actor = Actor.new(ctx, beds[see.key], function(x, z)
+				return Land:Height(x, z)
+			end)
+			pillar = Pillar.new(workspace)
+		end
+		actor:Step(dt, now, see, riders(see))
+		pillar:Step(actor.at, now, see)
+		pull(see)
+	elseif actor then
+		ctx.Stage.Band:Still(Clock.QUIET) -- after something so great nothing starts, the music neither
+		actor:Destroy()
+		pillar:Destroy()
+		actor, pillar = nil, nil
+	end
+end
+
+function Hills.Init(context)
+	ctx = context
+	ctx.Net:On("Fact", function(fact)
+		if actor then
+			actor:Fact(fact)
+		end
+	end)
+	ctx.Net:On("Thanks", function()
+		ctx.Stage.Sound:Play("cheer")
+		ctx.Stage.Fx:Confetti()
+	end)
+	ctx.Bin:Add(UserInputService.InputBegan:Connect(function(input, taken)
+		if taken then
+			return
+		end
+		local kind = input.UserInputType
+		if
+			kind == Enum.UserInputType.Touch
+			or kind == Enum.UserInputType.MouseButton1
+			or KEYS[input.KeyCode]
+		then
+			Hills:Pull(true)
+		end
+	end))
+	ctx.Bin:Add(UserInputService.InputEnded:Connect(function(input)
+		local kind = input.UserInputType
+		if
+			kind == Enum.UserInputType.Touch
+			or kind == Enum.UserInputType.MouseButton1
+			or KEYS[input.KeyCode]
+		then
+			Hills:Pull(false)
+		end
+	end))
+end
+
+function Hills.Start()
+	ctx.Store:WhenReady(function()
+		for _, row in Config.Rows do
+			row.y = ctx:Get("Land"):Floor(row.x, row.z)
+			beds[row.key] = Bed.new(ctx, row)
+		end
+		ctx:Get("Land"):RegisterTop("hills", function(x, z)
+			return Lie.top(Hills:Awake(), ctx:Now(), x, z)
+		end)
+		ctx:OnStep(step, { name = "Hills" })
+	end)
+end
 
 return Hills

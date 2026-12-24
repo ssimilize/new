@@ -1,35 +1,541 @@
 --[[
-	Hills, server: a STUB. Every 20 minutes one of the old ones wakes, for the whole server. Every function is there and answers with nothing; the lane that owns
-	Hills fills them in. Rules, cheats, budget: design/wild/CONTRACTS.md. Messages: shared/Contract.luau.
+	Hills, server: every 20 minutes one of the old ones wakes, for the whole server. What happens then stands in shared/Event (pure);
+	this file knows who is there with what body, tells everybody, and thanks.
 
-	Global    next = unix, awake = false | { key, line, land, x, z, phase = 1..4, size, lights, till, hollow = false | till }
+	Save      egg = { [key] = day }: when she found the lost egg under it, helped = { [key] = n }, friends = { [land] = true }, owed = { { line, stuff } }: cubs whose hands were full, three at most
+	Global    next = unix of the gong, coming = key it will wake,
+	          awake = false | what Event.new says (`see`) and hands = { [u<id>] = true }: who pulls just now
+	          hollow = false | { key, till }: the door in its flank is open; shut five seconds before the next one wakes
+	Session   hollow = false | key of the Hill she is under, shy = { [n] = true }: whom she has met there
+	Hears     nothing: it asks Mount and Big five times a second, and only while one is awake
 
 	API
-	  Hills:Awake() -> any
-	      the row awake
-	  Hills:Wake(key) -> boolean
-	      g_<land>_<n>
-	  Hills:Friend(player, land) -> boolean
-	      the Hill of this land is hers
+	  Hills:Awake() -> any                        the row awake, or nil
+	  Hills:Wake(key, called?) -> boolean         g_<land>_<n>; called = it has less Big; false = one is awake already
+	  Hills:Friend(player, land) -> boolean       the Hill of this land is hers
+	  Hills:Next() -> { land, hill, at }          what the coming gong will wake
+	  Hills:Want(player, land, hill, within) -> at     story: the gong due within that time wakes this one; if none is due it turns over
+	                                              for her alone, soon, as if called; if it was awake just now, another Hill of its land
+	  Hills:Stats() -> { ms, most, steps }
+
+	Cheat     Pull is worth no more seconds than have gone by since the last one; Itch counts only where the right body is (Event);
+	          who stands about gets nothing. Paid is once, at the end, by what he did.
 ]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Costs = require(ReplicatedStorage.Content.Big)
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Shared = ReplicatedStorage.Systems.Hills
+local Clock = require(Shared.Clock)
+local Config = require(Shared.Config)
+local Event = require(Shared.Event)
+local Form = require(Shared.Form)
+local Forms = require(Shared.Forms)
+local Hollow = require(Shared.Hollow)
+local Lie = require(Shared.Lie)
 
 local Hills = {
 	Name = "Hills",
-	Dependencies = { "Big", "Land", "Mount", "Friends", "Hold", "Bag", "Story" },
+	Dependencies = { "Big", "Land", "Mount", "Friends", "Hold", "Bag", "Story", "Nests" },
+	Profile = {
+		Version = 1,
+		Default = function()
+			return { helped = {}, friends = {}, owed = {}, egg = {} }
+		end,
+	},
 }
 
+local FIELDS = { "size", "phase", "lights", "people", "mood", "at", "till", "pulled", "caught", "leg" }
+
+local ctx, Big, Land, Mount, Friends, Hold, Bag, Story, Nests
+local event: any = nil
+local told: any = {}
+local folk: { [any]: any } = {} -- [player] = { x, z, tap, pull, held = when the last Pull came }
+local last = 0
+local slept: { [string]: number } = {} -- when each one was awake last
+local turning: any = nil -- { key, at }: it turns over for one player
+local stats = { ms = 0, most = 0, steps = 0 }
+local giants: any = nil -- { till, who = { [player] = true } }: who is as large as he likes for the picture
+local LIGHTS = 8
+
 function Hills:Awake(): any
-	return nil
+	return ctx:Global().awake or nil
 end
 
-function Hills:Wake(_key: string): boolean
-	return false
+function Hills:Next(): any
+	local row = Config.ByKey[ctx:Global().coming]
+	return { land = row.land, hill = row.n, at = ctx:Global().next }
 end
 
-function Hills:Friend(_player: any, _land: string): boolean
-	return false
+function Hills:Friend(player: any, land: string): boolean
+	local save = ctx:Section(player)
+	return save ~= nil and save.friends[land] == true
 end
 
-function Hills.Init(_ctx) end
+function Hills:Stats(): any
+	return stats
+end
+
+-- ─── Who is there ────────────────────────────────────────────────────────────────────
+
+local function person(player: any): any
+	local me = folk[player]
+	if not me then
+		me = { tap = 0, pull = 0, held = 0, user = player.UserId }
+		folk[player] = me
+	end
+	return me
+end
+
+local function gather(): { any }
+	local list = {}
+	for _, player in ctx:Players() do
+		local at, key = Mount:Where(player), Mount:Lead(player)
+		if at and key then
+			local me = person(player)
+			me.moved = if me.x then math.sqrt((at.x - me.x) ^ 2 + (at.z - me.z) ^ 2) else 0
+			me.x, me.z, me.size = at.x, at.z, Big:Size(key)
+			me.lights = Costs.cost(me.size)
+			table.insert(list, me)
+		end
+	end
+	return list
+end
+
+-- Nobody stands where a mountain gets up or lies down: he is put beside it, softly.
+local function clear(row: any)
+	local form = Forms[row.form]
+	for _, player in ctx:Players() do
+		local at = Mount:Where(player)
+		if at then
+			local x, z = Lie.into(row, at.x, at.z)
+			if Form.feet(form, x, z) > 0 then
+				local fx, fz = Lie.beside(row, form, x, z, 10)
+				Mount:Put(player, fx, Land:Height(fx, fz), fz, "hill")
+			end
+		end
+	end
+end
+
+-- ─── Telling ─────────────────────────────────────────────────────────────────────────
+
+local function tell()
+	local see = event.see
+	for _, field in FIELDS do
+		if told[field] ~= see[field] then
+			told[field] = see[field]
+			ctx:DirtyGlobal("awake", field)
+		end
+	end
+	local spots = ""
+	for _, done in see.spots do
+		spots ..= tostring(done) .. " "
+	end
+	if told.spots ~= spots then
+		told.spots = spots
+		ctx:DirtyGlobal("awake", "spots")
+	end
+end
+
+local function hands(now: number)
+	local see, changed = event.see, false
+	local pulling = see.mood == "laugh" or see.mood == "feast"
+	for _, player in ctx:Players() do
+		local me = folk[player]
+		local on = pulling and me ~= nil and now - me.held < 0.8 or nil
+		local id = "u" .. player.UserId
+		if see.hands[id] ~= on then
+			see.hands[id], changed = on, true
+		end
+	end
+	if changed then
+		ctx:DirtyGlobal("awake", "hands")
+	end
+end
+
+-- ─── Thanks ──────────────────────────────────────────────────────────────────────────
+
+local function cub(player: any, one: any): boolean
+	return Hold:Offer(player, { line = one.line, stuff = one.stuff, size = 0, way = "cub", hearts = true })
+end
+
+-- Six hearts for the first land, one more for each that is sewn; ten until the story says so itself.
+local function needed(player: any, land: string): number
+	return if Story.Needed then Story:Needed(player, land) else Config.CHORD
+end
+
+-- After the last pull everybody who helped is as large as he likes, for the picture: giants round one kitten. Equal lights, no loan.
+local function photo(now: number)
+	if event and event.see.mood == "feast" then
+		giants = giants or { till = event.see.at + Config.PHOTO, who = {} }
+		for _, player in ctx:Players() do
+			if not giants.who[player] and Event.helped(event, player.UserId) and not Mount:Busy(player) then
+				giants.who[player] = true
+				Big:Play(player, LIGHTS, "hill")
+			end
+		end
+	end
+	if giants and now >= giants.till then
+		-- Whoever is in a ring or holds something just now gives them back afterwards.
+		for player in table.clone(giants.who) do
+			if not Mount:Busy(player) then
+				giants.who[player] = nil
+				Big:Play(player, nil)
+			end
+		end
+		if next(giants.who) == nil then
+			giants = nil
+		end
+	end
+end
+
+local function thank(player: any)
+	local row, share = event.row, Event.share(event, player.UserId)
+	local save = ctx:Section(player)
+	save.helped[row.key] = (save.helped[row.key] or 0) + 1
+	ctx:Dirty(player, "helped", row.key)
+	local stars = Config.STARS[1] + (Config.STARS[2] - Config.STARS[1]) * share
+	if event.see.called then
+		stars *= Config.CALLED.stars
+	end
+	stars = Bag:Add(player, "star", "all", math.floor(stars / 10 + 0.5) * 10, "hill")
+	Story:AddHeart(player, row.land, Config.HEART, "hill")
+	Friends:Remember(player, "hill")
+	if
+		row.friend
+		and not save.friends[row.land]
+		and Story:Hearts(player, row.land) >= needed(player, row.land)
+	then
+		save.friends[row.land] = true
+		ctx:Dirty(player, "friends", row.land)
+		Big:Grant(player, row.land)
+	end
+	local one = { line = row.line, stuff = Lands.ById[row.land].stuff }
+	if not cub(player, one) and #save.owed < 3 then
+		table.insert(save.owed, one) -- his hands are full: it waits for him
+		ctx:Dirty(player, "owed")
+	end
+	ctx.Net:Fire(player, "Thanks", { key = row.key, share = share, stars = stars, line = row.line })
+	ctx.Bus:Publish("Over", player, { key = row.key, land = row.land, share = share })
+	ctx:RequestSave(player)
+end
+
+local function waiting()
+	for _, player in ctx:Players() do
+		local owed = ctx:Section(player).owed
+		if owed[1] and cub(player, owed[1]) then
+			table.remove(owed, 1)
+			ctx:Dirty(player, "owed")
+		end
+	end
+end
+
+-- ─── The Hollow ──────────────────────────────────────────────────────────────────────
+
+local function out(player: any)
+	local row = Config.ByKey[ctx:Session(player).hollow]
+	ctx:Session(player).hollow = false
+	ctx:DirtySession(player, "hollow")
+	local x, z = Hollow.outside(row)
+	local _, _, turn = Hollow.door(row)
+	Mount:Put(player, x, Land:Height(x, z), z, "hollow", turn + math.pi)
+end
+
+local function shut()
+	if ctx:Global().hollow then
+		for _, player in ctx:Players() do
+			if ctx:Session(player).hollow then
+				out(player)
+			end
+		end
+		ctx:Global().hollow = false
+		ctx:DirtyGlobal("hollow")
+	end
+end
+
+local function open(row: any)
+	local global = ctx:Global()
+	local till = math.min(ctx:Exact() + Config.HOLLOW, global.next - 5)
+	global.hollow = { key = row.key, till = till }
+	ctx:DirtyGlobal("hollow")
+	for _, player in ctx:Players() do
+		ctx:Session(player).shy = {}
+		ctx:DirtySession(player, "shy")
+	end
+end
+
+local function enter(player: any): any
+	local session = ctx:Session(player)
+	local at = Mount:Where(player)
+	if session.hollow then
+		if at and Hollow.leaves(Config.ByKey[session.hollow], at.x, at.z) then
+			out(player)
+		end
+		return { inside = session.hollow ~= false }
+	end
+	local hollow = ctx:Global().hollow
+	local row = hollow and Config.ByKey[hollow.key]
+	local key = Mount:Lead(player)
+	if not row or ctx:Exact() >= hollow.till then
+		ctx:Fail("The way down is closed.")
+	elseif
+		not Mount:Near(player, row.door[1], row.door[2], 16)
+		or Mount:Busy(player)
+		or Mount:Behind(player)
+	then
+		ctx:Fail("The door is over there.")
+	elseif key and Big:Size(key) > 1 then
+		ctx:Fail("Too much of you for this door.")
+	end
+	session.hollow = row.key
+	ctx:DirtySession(player, "hollow")
+	local x, y, z, turn = Hollow.inside(row)
+	Mount:Put(player, x, y, z, "hollow", turn)
+	Friends:Remember(player, "hollow")
+	-- One lost egg a day under each of them; it hops after whoever finds it.
+	local save, today = ctx:Section(player), ctx:Day()
+	if save.egg[row.key] ~= today then
+		save.egg[row.key] = today
+		ctx:Dirty(player, "egg", row.key)
+		Nests:Give(player, { line = row.line, way = "lostEgg" })
+		ctx:RequestSave(player)
+	end
+	return { inside = true }
+end
+
+local function shy(player: any, n: number)
+	local session = ctx:Session(player)
+	local row, at, key = Config.ByKey[session.hollow], Mount:Where(player), Mount:Lead(player)
+	if not row or not at or not key or session.shy[n] then
+		return
+	end
+	local u, v = Hollow.into(row, at.x, at.z)
+	local place = Hollow.shy(row)[n]
+	if Big:Size(key) == 0 and (u - place.x) ^ 2 + (v - place.z) ^ 2 <= 12 * 12 then
+		if
+			Hold:Offer(
+				player,
+				{ line = row.line, stuff = Lands.ById[row.land].stuff, size = 0, way = "hollow" }
+			)
+		then
+			session.shy[n] = true
+			ctx:DirtySession(player, "shy", n)
+		end
+	end
+end
+
+-- ─── While it is awake ───────────────────────────────────────────────────────────────
+
+function Hills:Wake(key: string, called: boolean?): boolean
+	local row = Config.ByKey[key]
+	if not row or event then
+		return false
+	end
+	shut()
+	local now = ctx:Exact()
+	event = Event.new(row, now, ctx.Rng, called)
+	event.see.hands = {}
+	told, last = {}, now
+	for _, me in folk do
+		me.tap, me.pull = 0, 0
+	end
+	ctx:Global().awake = event.see
+	ctx:DirtyGlobal("awake")
+	ctx.Bus:Publish("Woke", nil, { key = key, land = row.land, line = row.line, called = called == true })
+	return true
+end
+
+local function fact(one: any)
+	if one.what == "pop" then
+		ctx.Bus:Publish("Popped", nil, { key = event.row.key, size = one.size })
+	elseif one.what == "over" and not one.alone then
+		for user in event.help do
+			local player = ctx:PlayerByUserId(user)
+			if player and Event.helped(event, user) then
+				thank(player)
+			end
+		end
+	end
+	ctx.Net:FireAll("Fact", one)
+end
+
+local function step()
+	if not event then
+		return
+	end
+	local began = os.clock()
+	local now = ctx:Exact()
+	local dt = math.clamp(now - last, 0, 1)
+	last = now
+	local see = event.see
+	for _, one in Event.step(event, now, dt, gather()) do
+		fact(one)
+	end
+	for _, me in folk do
+		me.tap, me.pull = 0, 0
+	end
+	-- It gets up, it lies down again, it comes home: each time the ground there changes.
+	local lies = Lie.lies(see, now)
+	local home = see.mood == "home" and now > see.till - 2.5
+	if told.lies ~= nil and lies ~= told.lies or home and not told.home then
+		clear(event.row)
+	end
+	told.lies, told.home = lies, home
+	if event.over then
+		slept[event.row.key] = now
+		if next(event.help) then
+			open(event.row)
+		end
+		event = nil
+		ctx:Global().awake = false
+		ctx:DirtyGlobal("awake")
+	else
+		hands(now)
+		tell()
+	end
+	local ms = (os.clock() - began) * 1000
+	stats.steps += 1
+	stats.ms += (ms - stats.ms) / math.min(stats.steps, 200)
+	stats.most = math.max(stats.most, ms)
+end
+
+-- ─── The gong ────────────────────────────────────────────────────────────────────────
+
+local function plan(now: number)
+	local global = ctx:Global()
+	local turn = Clock.next("gong", now) :: any
+	global.next = turn.at
+	global.coming = Event.pick(Config.Rows, turn.n).key
+	ctx:DirtyGlobal("next")
+	ctx:DirtyGlobal("coming")
+end
+
+local function gong()
+	local global, now = ctx:Global(), ctx:Exact()
+	photo(now)
+	if turning and now >= turning.at then
+		Hills:Wake(turning.key, true)
+		turning = nil
+	end
+	if global.hollow and now >= global.hollow.till then
+		shut()
+	end
+	if now >= global.next then
+		Hills:Wake(global.coming)
+		plan(now)
+	end
+end
+
+function Hills:Want(_player: any, land: string, hill: number, within: number): number
+	local global, now = ctx:Global(), ctx:Exact()
+	if event then
+		return now -- somebody is awake: there is enough to do
+	elseif turning then
+		return turning.at
+	end
+	local key = "g_" .. land .. "_" .. hill
+	if now - (slept[key] or -math.huge) < Config.TIRED then
+		for _, row in Config.Rows do
+			if row.land == land and now - (slept[row.key] or -math.huge) >= Config.TIRED then
+				key = row.key
+				break
+			end
+		end
+	end
+	if not Config.ByKey[key] then
+		return global.next
+	elseif global.next - now <= within then
+		global.coming = key
+		ctx:DirtyGlobal("coming")
+		return global.next
+	end
+	turning = { key = key, at = now + Config.TURNS }
+	return turning.at
+end
+
+local function call(player: any, land: string)
+	local row
+	for _, one in Config.Rows do
+		if one.land == land and one.friend then
+			row = one
+		end
+	end
+	if not row or Story:Hearts(player, land) < needed(player, land) then
+		ctx:Fail("You do not know its chord yet.")
+	elseif event then
+		ctx:Fail("Somebody is awake already.")
+	elseif ctx:Global().next - ctx:Exact() < Config.CALL_LAST then
+		ctx:Fail("The gong is about to sound.")
+	elseif not Mount:Near(player, row.x, row.z, Config.CALL_FROM) then
+		ctx:Fail("It cannot hear you from here.")
+	end
+	Hills:Wake(row.key, true)
+end
+
+function Hills.Init(context)
+	ctx = context
+	Big, Land, Mount = ctx:GetSystem("Big"), ctx:GetSystem("Land"), ctx:GetSystem("Mount")
+	Friends, Hold = ctx:GetSystem("Friends"), ctx:GetSystem("Hold")
+	Bag, Story, Nests = ctx:GetSystem("Bag"), ctx:GetSystem("Story"), ctx:GetSystem("Nests")
+	event, turning, folk, told, slept = nil, nil, {}, {}, {}
+	stats = { ms = 0, most = 0, steps = 0 }
+	local global = ctx:Global()
+	global.awake, global.hollow = false, false
+	plan(ctx:Exact())
+
+	Big:RegisterKind("g", {
+		Look = function(key)
+			local row = Config.ByKey[key]
+			local size = if event and event.row == row then event.see.size else 3
+			return row and { natural = size, cap = size, owner = false, may = false, x = row.x, z = row.z }
+		end,
+	})
+	for _, row in Config.Rows do
+		row.y = Land:Floor(row.x, row.z)
+	end
+	Land:RegisterTop("hills", function(x, z)
+		return Lie.top(global.awake, ctx:Exact(), x, z)
+	end)
+
+	ctx.Net:Handle("Itch", function(player, args)
+		local me = person(player)
+		me.tap = math.min(me.tap + 1, 2)
+		me.spot = args.spot
+		return {}
+	end)
+	ctx.Net:Handle("Pull", function(player, args)
+		local me, now = person(player), ctx:Exact()
+		me.pull = math.min(me.pull + math.min(args.ms / 1000, now - me.held), 1)
+		me.held = now
+		return {}
+	end)
+	ctx.Net:Handle("Call", function(player, args)
+		call(player, args.land)
+		return {}
+	end)
+	ctx.Net:Handle("Enter", enter)
+	ctx.Net:Handle("Shy", function(player, args)
+		shy(player, args.n)
+		return {}
+	end)
+
+	ctx:Every(0.2, step)
+	ctx:Every(1, gong)
+	ctx:Every(5, waiting)
+end
+
+function Hills.PlayerAdded(player)
+	local session = ctx:Session(player)
+	session.hollow, session.shy = false, {}
+	ctx:DirtySession(player, "hollow")
+	ctx:DirtySession(player, "shy")
+end
+
+function Hills.PlayerRemoving(player)
+	folk[player] = nil
+	if giants then
+		giants.who[player] = nil
+	end
+end
 
 return Hills

@@ -1,0 +1,117 @@
+--[[
+	Hollow: the cave under a Hill, as numbers. It lies right below the bed, DEEP studs down, so x and z stay what they are: the server, the
+	land and the story still know where everybody is. Its own frame: +z is the way out, the floor at 0.
+
+		Hollow.frame(row) -> CFrame                    its middle, on its floor
+		Hollow.door(row) -> x, z, turn                 the door outside; turn = the way one walks out
+		Hollow.outside(row) -> x, z                    before the door, for who comes out
+		Hollow.inside(row) -> x, y, z, turn            before the way out, for who comes in
+		Hollow.leaves(row, x, z) -> boolean            stands in the way out
+		Hollow.things(row) -> { { x, z, r, high, throw } }      soft things that throw one up, in the frame of the cave
+		Hollow.shy(row) -> { { x, z } }                where the shy ones sit, in the frame of the cave
+		Hollow.world(row) -> world                     for Mount:World: floor, walls, ceiling
+]]
+
+type Any = any
+
+local Hollow = {}
+
+local DEEP = 120 -- below the terrain, which goes 32 under its lowest point near by
+local WIDE = 54 -- where the wall is for feet
+local HIGH = 44
+local EXIT = 9 -- half the way out
+
+function Hollow.door(row: Any): (number, number, number)
+	local dx, dz = row.door[1] - row.x, row.door[2] - row.z
+	return row.door[1], row.door[2], math.atan2(dx, dz)
+end
+
+function Hollow.outside(row: Any): (number, number)
+	local x, z, turn = Hollow.door(row)
+	return x + math.sin(turn) * 22, z + math.cos(turn) * 22
+end
+
+function Hollow.frame(row: Any): CFrame
+	local _, _, turn = Hollow.door(row)
+	return CFrame.new(row.x, (row.y or 0) - DEEP, row.z) * CFrame.Angles(0, turn, 0)
+end
+
+function Hollow.into(row: Any, x: number, z: number): (number, number)
+	local _, _, turn = Hollow.door(row)
+	local dx, dz = x - row.x, z - row.z
+	local c, s = math.cos(turn), math.sin(turn)
+	return dx * c - dz * s, dx * s + dz * c
+end
+
+function Hollow.inside(row: Any): (number, number, number, number)
+	local _, _, turn = Hollow.door(row)
+	local p = Hollow.frame(row) * Vector3.new(0, 0, WIDE - 18)
+	return p.X, p.Y, p.Z, turn -- a body looks along -z: into the cave
+end
+
+function Hollow.leaves(row: Any, x: number, z: number): boolean
+	local u, v = Hollow.into(row, x, z)
+	return math.abs(u) < EXIT and v > WIDE - 7
+end
+
+function Hollow.things(_row: Any): { Any }
+	return {
+		{ x = -24, z = 14, r = 10, high = 5, throw = 58, turn = 30 },
+		{ x = 22, z = 20, r = 10, high = 5, throw = 58, turn = -50 },
+		{ x = -30, z = -16, r = 9, high = 5, throw = 66, turn = 100 },
+		{ x = 31, z = -10, r = 9, high = 5, throw = 66, turn = 200 },
+		{ x = 4, z = -2, r = 11, high = 6, throw = 74, turn = 10 },
+	}
+end
+
+function Hollow.shy(_row: Any): { Any }
+	return { { x = -18, z = -32 }, { x = 20, z = -31 } }
+end
+
+function Hollow.world(row: Any): Any
+	local base = Hollow.frame(row).Position.Y
+	local _, _, turn = Hollow.door(row)
+	local c, s = math.cos(turn), math.sin(turn)
+	local things = Hollow.things(row)
+	local function floor(x: number, z: number): (number, Any)
+		local u, v = Hollow.into(row, x, z)
+		for _, t in things do
+			local d = ((u - t.x) ^ 2 + (v - t.z) ^ 2) / (t.r * t.r)
+			if d < 1 then
+				return base + t.high * (1 - d) ^ 0.5, t
+			end
+		end
+		return base, nil
+	end
+	return {
+		ground = function(x: number, z: number): number
+			return (floor(x, z))
+		end,
+		floor = function(x: number, z: number, top: number): (number?, Any)
+			local y, thing = floor(x, z)
+			if thing and y <= top + 1 then
+				return y, thing
+			end
+			return nil, nil
+		end,
+		push = function(x: number, z: number, r: number): (number, number, Any, number)
+			local u, v = Hollow.into(row, x, z)
+			local far = math.sqrt(u * u + v * v)
+			-- The way out is a gap in the wall, a few steps deep.
+			local most = if v > 0 and math.abs(u) < EXIT then WIDE + 4 else WIDE - math.min(r, 12)
+			if far <= most then
+				return x, z, nil, 0
+			end
+			u, v = u / far * most, v / far * most
+			return row.x + u * c + v * s, row.z - u * s + v * c, "wall", far - most
+		end,
+		roof = function(x: number, z: number): (number?, Any)
+			local u, v = Hollow.into(row, x, z)
+			return base + HIGH * math.sqrt(math.max(0, 1 - (u * u + v * v) / 3600)), "roof"
+		end,
+	}
+end
+
+Hollow.DEEP, Hollow.WIDE, Hollow.HIGH, Hollow.EXIT = DEEP, WIDE, HIGH, EXIT
+
+return Hollow

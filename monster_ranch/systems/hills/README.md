@@ -1,6 +1,56 @@
-# Hills
+# Hills: the whole server against a mountain
 
-Every 20 minutes one of the old ones wakes, for the whole server.
+Every 20 minutes one of the old ones wakes. It itches where it cannot reach, in places that want different bodies at once. Scratched, it
+laughs; everybody pulls ribbons of light; pop: a house that hides, a horse on the road, a kitten in the grass. Then twenty giants stand
+round one embarrassed kitten, give its Big back, and it lies down again.
 
-Contract, cheat and budget: `design/wild/CONTRACTS.md`, section hills. Messages: `src/shared/Contract.luau`. State and API: the headers of
-`src/server/init.luau` and `src/client/init.luau`. What the player sees and the rules with their numbers: the lane writes them here.
+| File | What |
+|---|---|
+| `shared/Config` | all numbers; one row for each Hill: place, spots, where it runs, rides, hides |
+| `shared/Event` | the whole event as pure rules: people in, facts out. Server, bots and specs drive the same thing |
+| `shared/Clock` | the one clock of the server: the gong now; dusk giant, wonder of the day and patch are more rows |
+| `shared/Hollow` | the cave under the bed as numbers: door, floor, walls, what throws one up |
+| `shared/Form`, `Forms` | the shape of a sleeper as one formula: the mesh is made from it and feet stand on it |
+| `shared/Lie` | is it lying there just now, how high is it here, where is beside it |
+| `shared/Kit/<land>` | its pieces: body, three heads (asleep, one eye, awake), ear, paw, tuft, bird, hole |
+| `server` | who is there with what body, telling, thanks, the gong, the chord |
+| `client/Bed` | the sleeper: one skin without bones, breathing, with everything that grows on it |
+| `client/Actor` | the one that is awake, drawn from the state and the server's time: late comers see what all see |
+| `client/Ways` | what one Hill does on its way and no other: Posy hops, her flowers throw you, she sneezes in a tulip |
+| `client/Cave` | the Hollow: door, room, socks, picture, shy ones |
+| `client/Tufts` | the itch: fur that stands up as tall as the body that can scratch it |
+| `client/Ribbons`, `Birds`, `Pillar` | who pulls; who notices first; what one sees from far away |
+
+**A new Hill** is a row in `Config.Rows`, a form in `Forms` and a kit; `Bed` and `Actor` need no line for it.
+
+## Decided here
+
+- **Two bodies.** Asleep it is a sculpted hill about 100 studs high (ears 115); on its feet the monster of its family at 150. They change places
+  in a cloud of dust. The sleeping pose of the puppet sits upright and makes no hill. So the picture is there (it stands up), and phase one is
+  still a place where twenty can climb about: after a good look round it lies down again, and *then* it itches.
+- **Nobody rides on a mountain that gets up.** At second 4.6 whoever is on it is put softly beside it, on the nearest side (`Mount:Put`, "hill").
+- **Scratching is being there** with the right body (on the back: galloping). Taps make it faster. Nothing to aim at, nothing to miss.
+- **Eight Big at the nose** may come from any bodies together; that place itches only when five or more are there.
+- **How much there is to do follows who is there**, every fifth of a second; whoever leaves takes his share along.
+- **It goes on by itself** when a phase takes too long (200, 75, 80, 75 s): nobody can spoil it by standing still, and one alone always gets
+  through.
+- **Movement is a line with a beginning and an end** (`leg`), a new one every few seconds: no stream of positions.
+- **Whoever only comes to the feast** holds, gives, and has helped: 150 stars and the cub, not nothing.
+- **The cub waits** when somebody's hands are full (`owed`, three at most).
+- **The Hollow lies right under the Hill**, 120 studs down, not far away like a dream: x and z stay true, so the server's walk check, the land and the
+  story notice nothing. It opens when the kitten is asleep again, takes kittens and horses only, and shuts five seconds before the next gong.
+- **Two soles that itch together** (`pair`): with two players or more, scratching only one of them counts a third.
+- **Posy itches behind her back**, not at the ears as her page says: a house cannot stand on her head.
+- Extra fields in `awake` beside the contract: `mood at till spots pulled caught leg hands people called`; beside it `coming`; events `Fact`,
+  `Thanks`; action `Shy`; global `hollow`; session `hollow shy`; profile `helped friends owed egg`.
+
+## See it
+
+`python tools/shot.py hills/asleep --strip 2` · `hills/waking` the gong · `hills/posy` · `lune run scripts/kit -- --of Hills` triangles
+- **The Hill and the pet are one animal.** Asleep it is a model of its own, on its feet a real pet; so the sleeper has the pet's colours and marks,
+  and the pet wears the meadow: `toon/sod_cap`, `sod_collar`, `sod_rug` (Forms.luau, `load`; every Hill of the land can use them). They change
+  places inside a cloud as large as they are. While it is up, `toon/hill_hole` lies where it slept.
+- When it sleeps again the music of the land is still for `Clock.QUIET`.
+- **The feast makes giants.** From the feast on, for `PHOTO` = 90 s, everybody who helped has eight equal lights in his hand (`Big:Play`, no loan). Whoever is in a
+  ring or holds something when the time is over gives them back afterwards. The door of the Hollow stays a mouse hole: first in is who makes himself small.
+- **How many hearts call it** is the story's word (`Story:Needed`); until that exists, `CHORD` = 10.

@@ -1,0 +1,48 @@
+-- One clock for everything great: nothing overlaps, nothing is lost, everybody gets the same answer.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Clock, Config = t.Shared("Hills", "Clock"), t.Shared("Hills", "Config")
+
+	-- What design/wild/CALENDAR.md wants one day.
+	local rows = {
+		{ id = "gong", every = 1200, first = 0, long = 420, rank = 1 },
+		{ id = "dusk", every = 4320, first = 900, long = 480, rank = 2 },
+		{ id = "wonder", every = 3600, first = 0, long = 720, rank = 3 },
+	}
+	local FROM = 1797000000
+
+	describe("The clock of the great things", function()
+		it("keeps the gong every twenty minutes as long as it is alone", function()
+			local turn = Clock.next("gong", FROM)
+			expect(turn.at % Config.EVERY).toBe(0)
+			expect(turn.at - FROM <= Config.EVERY).toBe(true)
+			expect(Clock.next("gong", turn.at).at).toBe(turn.at + Config.EVERY)
+		end)
+
+		it("never lets two of them meet in a week, and the greatest keeps its hour", function()
+			local last, count = nil, {}
+			for _, turn in Clock.plan(rows, FROM, FROM + 7 * 86400) do
+				if last and turn.at < last.till + Clock.QUIET then
+					error(turn.id .. " comes too soon after " .. last.id)
+				end
+				last = turn
+				count[turn.id] = (count[turn.id] or 0) + 1
+				if turn.id == "wonder" then
+					expect(turn.at % 3600).toBe(0)
+				end
+			end
+			expect(count.wonder).toBe(168)
+			expect(count.gong > 250).toBe(true) -- of 504, beside all the others
+			expect(count.dusk > 100).toBe(true) -- of 140
+		end)
+
+		it("says the same whenever one asks", function()
+			for i = 0, 60 do
+				local now = FROM + i * 977
+				local one = Clock.next("gong", now, rows)
+				local again = Clock.next("gong", one.at - 1, rows)
+				expect(again).toEqual(one)
+			end
+		end)
+	end)
+end
