@@ -8,7 +8,11 @@
 			long 2.5     studs from the neck to the hem          top 2.98: how high it begins
 			wide 1.2     half its width at the hem               deep 0.95: how far the hem stands behind her
 			round 72     degrees it goes round her at the hem    folds 5, fold 0.09: how many, how deep at the hem
+			neck         { 0.6, 0.46, 74 }: half its width and depth at the neck, and how many degrees it goes round there
+			bow          { 0.85, 0.8 }: how it widens; 0.6 = at once, like a tent over the shoulders
 			hem          fn(u) -> studs the edge is longer (+) or shorter (-)
+			edge         { { u, v }, ... } from u = -1 to 1, instead of hem: the points of a torn or burning edge, as drawn. One column
+			             of the cloth ends in each, so tips may lean and stay sharp; v may be more than 1. steps 2: columns between two
 			outer inner  a number or fn(u, v) -> number: the colour of its two sides
 			paint        { { fn(u, v, across, down) -> number (inside > 0), colour, side } }: a print, sharp at every size; across
 			             and down are studs from the middle of the neck; side "outer", "inner" or nil = both
@@ -16,7 +20,8 @@
 			strands 5, bones 4       cells { 18, 7 }      line 0.028      finish "matt"
 			collar       { colour, wide 0.085, clasp = colour, finish }: the roll it hangs on, with two buttons in front; nil = none
 			fly          { lift 13, curl 12, spread 20, ripple 9 }: degrees in the flight: at the neck, more with every bone, to the
-			             sides, and the wave that runs through it. Beyond about 32 degrees whoever flies behind sees its inside
+			             sides, and the wave that runs through it; low -2: how far it may close at the neck (one that stands off
+			             closes in the flight: lift -14, low -20). Beyond about 32 degrees whoever flies behind sees its inside
 		}) -> chains, place(u, v, out?) -> Vector3, bind
 ]]
 local Build = script.Parent
@@ -26,7 +31,8 @@ local Tint = require(Build.Tint)
 
 local V = Vector3.new
 local rad, sin, cos, abs = math.rad, math.sin, math.cos, math.abs
-local TOPWIDE, TOPDEEP, TOPROUND, BACK = 0.6, 0.46, 74, 0.02
+local BACK = 0.02
+local NECK, BOW = { 0.6, 0.46, 74 }, { 0.85, 0.8 }
 
 type Any = any
 
@@ -37,6 +43,9 @@ function Cape.put(w: Any, o: Any): (any, any, any)
 	local long, top = o.long or 2.5, o.top or 2.98
 	local wide, deep, round = o.wide or 1.2, o.deep or 0.95, o.round or 72
 	local folds, fold = o.folds or 5, o.fold or 0.09
+	local neck, bow = o.neck or NECK, o.bow or BOW
+	local TOPWIDE, TOPDEEP, TOPROUND = neck[1], neck[2], neck[3]
+	local edge = o.edge
 	local hem = o.hem or function()
 		return 0
 	end
@@ -44,10 +53,10 @@ function Cape.put(w: Any, o: Any): (any, any, any)
 	Tint.paint(w)
 
 	local function rx(v: number): number
-		return TOPWIDE + (wide - TOPWIDE) * v ^ 0.85
+		return TOPWIDE + (wide - TOPWIDE) * v ^ bow[1]
 	end
 	local function rz(v: number): number
-		return TOPDEEP + (deep - TOPDEEP) * v ^ 0.8
+		return TOPDEEP + (deep - TOPDEEP) * v ^ bow[2]
 	end
 	local function angle(u: number, v: number): number
 		return rad(u * (TOPROUND + (round - TOPROUND) * v))
@@ -65,10 +74,12 @@ function Cape.put(w: Any, o: Any): (any, any, any)
 	end
 	-- Back again: where on the cape a point of the bind pose lies.
 	local function flat(x: number, y: number, z: number): (number, number)
-		local v = math.clamp((top - y) / long, 0, 1)
+		local v = math.clamp((top - y) / long, 0, if edge then 2 else 1)
 		local a = math.atan2(x / rx(v), (z - BACK) / rz(v))
 		local u = a / rad(TOPROUND + (round - TOPROUND) * v)
-		v = math.clamp((top - y) / (long + hem(math.clamp(u, -1, 1))), 0, 1)
+		if not edge then
+			v = math.clamp((top - y) / (long + hem(math.clamp(u, -1, 1))), 0, 1)
+		end
 		return u, v
 	end
 
@@ -118,7 +129,10 @@ function Cape.put(w: Any, o: Any): (any, any, any)
 				local shiver = sin(t * 17 - late * 1.6 + u * 3) * (0.8 + 0.7 * i) * dive
 				local side = Move.spring(own, i + 10, math.clamp(-s.turn * 0.07, -13, 13), 8 - i, 0.3, dt)
 				local aside = if i == 1 then u * spread * flat1 * (1 - 0.75 * dive) else u * 3 * strong
-				local rise = math.max(up + air + flap + stream + billow + shiver, if i == 1 then -2 else -14)
+				local rise = math.max(
+					up + air + flap + stream + billow + shiver,
+					if i == 1 then fly.low or -2 else -14
+				)
 				return Move.turn(0, 0, aside + side * (if i == 1 then 0.8 else 0.5))
 					* CFrame.fromAxisAngle(axis, rad(rise))
 			end,
@@ -158,11 +172,24 @@ function Cape.put(w: Any, o: Any): (any, any, any)
 		return if type(what) == "function" then what(u * 2 - 1, v) else what
 	end
 	local cells = o.cells or { 18, 7 }
+	local steps = if few then 1 else o.steps or 2
+	if edge then
+		cells = { (#edge - 1) * steps, (o.cells or { 0, 6 })[2] }
+	end
 	local cloth = Leaf.make({
 		at = function(u, v)
+			if edge then
+				-- Its column runs from its place at the neck to its place on the edge; between two tips the edge hangs in a bow.
+				local s = u * (#edge - 1)
+				local n = math.min(s // 1, #edge - 2)
+				local t = s - n
+				local a, b = edge[n + 1], edge[n + 2]
+				local far = a[2] + (b[2] - a[2]) * t - 0.16 * abs(b[2] - a[2]) * sin(t * math.pi)
+				return place((u * 2 - 1) * (1 - v) + (a[1] + (b[1] - a[1]) * t) * v, v * far)
+			end
 			return place(u * 2 - 1, v)
 		end,
-		cells = if few then { 12, 3 } else cells,
+		cells = if few then { if edge then cells[1] else 12, 3 } else cells,
 		thick = if few then 0.1 else o.thick or 0.035,
 		colour = function(u, v, front)
 			-- The sheet looks to du x dv, that is to her: its front is the inside.
