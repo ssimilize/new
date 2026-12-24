@@ -1,4 +1,6 @@
 -- From the prompt to the first step in the other land, on the real client.
+local RobloxMock = require("../../../scripts/runtime/RobloxMock")
+
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 
@@ -37,9 +39,12 @@ return function(t)
 			local h, p, c, board = game(0.2)
 			local Leap = go(c, board)
 			c:Advance(1)
-			c:Press(Enum.KeyCode.Space)
+			-- What the engine says for the space bar, the jump button of a phone and A on a pad.
+			RobloxMock.fire(c.world.game:GetService("UserInputService"), "JumpRequest")
 			c:Advance(1)
 			expect(Leap:Flying() ~= nil).toBe(true)
+			expect(Leap:Flying().id > 0).toBe(true)
+			expect(Leap:Flying().quality < 3).toBe(true) -- the tap was heard, a quarter of a second early
 			expect(h:System("Mount"):Busy(p)).toBe("leap")
 			c:Advance(8.4)
 			expect(Leap:Flying()).toBe(nil)
