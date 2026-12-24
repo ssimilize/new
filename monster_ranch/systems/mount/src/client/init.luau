@@ -29,7 +29,8 @@
 	  Mount:Frames(name, fn(now) -> cframe | nil, room?)       ground that moves (shared/Frames): whoever stands on it goes with it, runs
 	                                       and jumps there as on ground that lies still. room = { half, low, high }. nil: it is gone
 	  Mount:Deck() -> name | nil           on which one I am
-	  Mount:World(world | nil)             another world under my feet (see Motion); nil = the lands again
+	  Mount:World(world | nil)             another world under my feet (see Motion); nil = the lands again. Its own water(x, z), or it is
+	                                       dry; aim = studs: the eye and what it looks at stand so much higher, she is low in the picture
 	  Mount:Carry(carry | nil)             somebody here has taken me (Take) and moves the bodies himself:
 	                                       { hero = cframe, pose, body = cframe | nil, studs, speed = she runs on with, at Give }
 	  Mount:Stand(cframe | nil)            the same, but only the hero, on foot there; my monster is out of the world meanwhile
@@ -169,12 +170,16 @@ function Mount:Frames(name: string, where: any, room: any?): ()
 	elseif not decks[name] then
 		local own = Solids.new()
 		local half = if room then room.half else 60
+		local back = room and room.ground
 		decks[name] = {
 			solids = own,
 			world = {
 				inside = true, -- no water up there
 				ground = function(x: number, z: number): number
-					return if abs(x) <= half and abs(z) <= half then 0 else -1e4
+					if abs(x) > half or abs(z) > half then
+						return -1e4
+					end
+					return if back then back(x, z) or -1e4 else 0
 				end,
 				floor = function(...)
 					return own:Floor(...)
@@ -1213,6 +1218,7 @@ function Mount.Start()
 				air = me.air,
 				head = if size >= 2 then headOf(front or body) else nil,
 				seats = Seats[(front or body or {}).line],
+				aim = if elsewhere then elsewhere.aim else nil,
 			}
 		end)
 		if taken() then

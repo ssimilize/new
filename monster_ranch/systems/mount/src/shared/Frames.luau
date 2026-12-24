@@ -5,7 +5,9 @@
 
 		local frames = Frames.new()
 		frames:Set("h_17_0", fn(now) -> CFrame | nil, { half = 60, low = -6, high = 260 })
-		                                        how large it is, from its middle: in here one is on board. nil takes it away
+		                                        how large it is, from its middle: in here one is on board. nil takes it away.
+		                                        ground = fn(x, z) -> studs | nil, in its numbers: a back that is no flat deck; nil =
+		                                        nothing there, she falls, and below `low` she is in the world again
 		frames:At(name, now) -> CFrame | nil    where it is, always level: only its place and its turn count, a deck that rocks
 		                                        is a picture, not a floor
 		frames:In(name, now, x, y, z, yaw) -> x, y, z, yaw         from the world into its numbers | nil: it is not there
@@ -17,7 +19,7 @@
 	Getting on takes the speed of the deck off her, getting down gives it to her: who jumps off a walking giant flies on.
 ]]
 
-export type Room = { half: number, low: number, high: number }
+export type Room = { half: number, low: number, high: number, ground: ((x: number, z: number) -> number?)? }
 export type Where = (now: number) -> CFrame?
 
 local STEP = 1 / 30 -- seconds over which the speed of a deck is measured

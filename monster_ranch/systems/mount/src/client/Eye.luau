@@ -7,7 +7,7 @@
 		local eye = Eye.new(ctx, height(x, z) -> studs, look() -> look of shared/Sight, see({ [thing] = true }))
 		eye:Follow(who)       who() -> { at = feet (Vector3), yaw, size, tall, speed (share of the full one), moving,
 		                      head = where her head is from her feet (Vector3, front -z) | nil,
-		                      seats = her row of shared/Seats | nil } | nil
+		                      seats = her row of shared/Seats | nil, aim = studs higher | nil } | nil
 		eye:Look(yaw, pitch)  turns it (radians); eye:Behind() at once behind her
 		eye:Take(on)          somebody else films (Mount:Take)
 		eye.yaw, eye.pitch, eye.free (somebody looks around right now)
@@ -195,6 +195,7 @@ function Eye:_step(dt: number): (CFrame?, number, Vector3?)
 
 	local tall = who.tall
 	local rig = Sight.rig(as, self.near, tall, who.head, who.seats)
+	rig.up += who.aim or 0
 	local want = who.at + Vector3.new(-sin(who.yaw) * rig.ahead, rig.up, -cos(who.yaw) * rig.ahead)
 	local focus = self.focus or want
 	if (focus - want).Magnitude > max(90, tall * 3) then
