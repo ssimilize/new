@@ -523,7 +523,8 @@ function Plush.Init(context)
 	wash, tug, shown = nil, Tug.new(), { rope = 0, heaves = false }
 	local state = ctx:Global()
 	state.cords, state.wash, state.tug = {}, false, shown
-	state.turns, state.night, state.lit, state.sock, state.giggle = 0, 0, 0, 0, ctx:Exact()
+	state.turns, state.night, state.lit, state.sock = 0, 0, 0, 0
+	state.giggle = ctx:Exact() - Config.GIGGLE.seconds -- she does not laugh while the server is still being born
 
 	local shelf: any = {
 		ctx = ctx,
