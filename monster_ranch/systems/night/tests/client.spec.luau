@@ -1,0 +1,121 @@
+-- A night on the screen, on the real ground: the bell, a light pulled with a finger, somebody who laughs, a neighbour who watches, morning.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Config, Field = t.Shared("Night", "Config"), t.Shared("Night", "Field")
+
+	local function boot(options)
+		local h = t.TestKernel.new({
+			systems = { "big", "bag", "land", "friends", "mount", "home", "folk", "night" },
+		})
+		local p = h:Join()
+		local w: any = { h = h, p = p }
+		local Home, Mount = h:System("Home"), h:System("Mount")
+		function w.harness(player)
+			return t.ClientHarness.new(h, player, {
+				clients = { "big", "land", "friends", "mount", "hud", "decor", "home", "folk", "night" },
+				ground = false,
+				touch = options and options.touch,
+			})
+		end
+		local c = w.harness(p)
+		w.c, w.Client = c, c.kernel:Get("Night")
+		function w.stand(player, x, z)
+			local wx, wz = Home:Spot(p, x, z)
+			Mount:Put(player, wx, h:System("Land"):Height(wx, wz), wz, "test")
+			c:Advance(1.5)
+		end
+		function w.ring(bell)
+			local x, z = Field.bell(Home:Pieces(p))
+			w.stand(p, x, z + 5)
+			c.world:Run(function()
+				w.Client:Ring(bell or 1)
+			end)
+			c:Advance(2.5)
+		end
+		function w.row()
+			return h:Client(p).global.Night.open["u" .. p.UserId]
+		end
+		-- Where a thing of the night, or I, is on the glass.
+		function w.point(id)
+			local show, camera = w.Client:Show(), c.world.workspace.CurrentCamera
+			local at = if id == "me"
+				then c.kernel:Get("Mount"):Place().Position + c.globals.Vector3.new(0, 1.2, 0)
+				else show:Where(id) + c.globals.Vector3.new(0, 1.5, 0)
+			local seen, on = camera:WorldToViewportPoint(at)
+			return c.globals.Vector2.new(seen.X, seen.Y), on
+		end
+		c:Advance(1)
+		return w
+	end
+
+	describe("Night on the screen", function()
+		it("rings, shows the ways and the table, and a finger pours light into a thing", function()
+			local w = boot()
+			w.ring()
+			expect(w.row().night).toBe(1)
+			local show = w.Client:Show()
+			assert(show, "nothing to be seen of it")
+			expect(w.Client:Mine()).toBe(true)
+			expect(#show.stitches > 10).toBe(true)
+			w.c:Advance(2) -- she stands, the picture rises
+			local me = w.p.UserId
+			local hand = show.hands[me]
+			-- The table is set already: one goes back into the hand, then into another thing.
+			local from, to
+			for id, thing in show.things do
+				local _, on = w.point(id)
+				if on and thing.lights > 0 then
+					from = from or id
+				elseif on and thing.lights + thing.coming == 0 then
+					to = to or id
+				end
+			end
+			assert(from, "nothing is awake")
+			local finger = w.c:Finger((w.point(from)))
+			finger:Move((w.point("me")))
+			w.c:Advance(0.2)
+			finger:Up()
+			w.c:Advance(1)
+			expect(show.things[from].lights).toBe(0)
+			expect(show.hands[me] > hand).toBe(true)
+			if to then
+				finger = w.c:Finger((w.point("me")))
+				finger:Move((w.point(to)))
+				w.c:Advance(0.2)
+				finger:Up()
+				w.c:Advance(2)
+				expect(show.things[to].lights > 0).toBe(true)
+			end
+			expect(#w.c:Problems()).toBe(0)
+		end)
+
+		it("plays to the morning: they come, laugh, roll away, and nothing stays behind", function()
+			local w = boot()
+			w.ring()
+			local most, laughed = 0, false
+			for _ = 1, 170 do
+				w.c:Advance(1, 1 / 20)
+				local show = w.Client:Show()
+				if not show then
+					break
+				end
+				local count = 0
+				for _, head in show.heads do
+					count += 1
+					laughed = laughed or head.rolls ~= nil
+				end
+				most = math.max(most, count)
+				if w.row() and w.row().phase == "dawn" then
+					break
+				end
+			end
+			expect(most > 0).toBe(true)
+			expect(laughed).toBe(true)
+			expect(w.row().won).toBe(true)
+			w.c:Advance(Config.DAWN + 3)
+			expect(w.Client:Show()).toBe(nil)
+			expect(w.c.world.workspace:FindFirstChild("Night")).toBe(nil)
+			expect(#w.c:Problems()).toBe(0)
+		end)
+	end)
+end

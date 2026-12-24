@@ -1,0 +1,31 @@
+-- What Suction Night says. English is the key.
+return {
+	es = {
+		["You have no ranch yet."] = "Aún no tienes rancho.",
+		["It is night already."] = "Ya es de noche.",
+		["Not just now."] = "Ahora no.",
+		["The Baron is somewhere else tonight. Try again in a minute."] = "El barón está en otro sitio esta noche. Prueba en un minuto.",
+		["Come to the bell."] = "Ven a la campana.",
+		["You are not in this night."] = "No estás en esta noche.",
+		["Put your light where you want it! %d"] = "¡Pon tu luz donde quieras! %d",
+		["%d of %d"] = "%d de %d",
+		["Night %d is won."] = "Noche %d ganada.",
+		["The Baron has it all. In the morning it rolls home again."] = "El barón lo tiene todo. Por la mañana vuelve rodando a casa.",
+		["%d stars"] = "%d estrellas",
+		["They left something in the hedge."] = "Dejaron algo en el seto.",
+	},
+	pt = {
+		["You have no ranch yet."] = "Você ainda não tem um rancho.",
+		["It is night already."] = "Já é noite.",
+		["Not just now."] = "Agora não.",
+		["The Baron is somewhere else tonight. Try again in a minute."] = "O barão está em outro lugar esta noite. Tente em um minuto.",
+		["Come to the bell."] = "Venha até o sino.",
+		["You are not in this night."] = "Você não está nesta noite.",
+		["Put your light where you want it! %d"] = "Ponha sua luz onde quiser! %d",
+		["%d of %d"] = "%d de %d",
+		["Night %d is won."] = "Noite %d vencida.",
+		["The Baron has it all. In the morning it rolls home again."] = "O barão ficou com tudo. De manhã, tudo volta rolando para casa.",
+		["%d stars"] = "%d estrelas",
+		["They left something in the hedge."] = "Deixaram algo na cerca.",
+	},
+}

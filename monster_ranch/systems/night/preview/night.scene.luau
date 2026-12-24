@@ -1,0 +1,84 @@
+-- Suction Night on the real ground, as she sees it: the bell, the table, who comes, a joke, the machine, and the hill from next door.
+-- python tools/shot.py night/night --size 568x320 --scale 1 --strip 4
+return function(s)
+	local RS = s.game:GetService("ReplicatedStorage")
+	local Field = require(RS.Systems.Night.Field)
+	local c, h, player = s:Play({
+		systems = { "big", "bag", "land", "friends", "mount", "home", "folk", "night" },
+		clients = { "big", "land", "friends", "mount", "hud", "decor", "home", "folk", "night" },
+	}, function(c)
+		c:Advance(0.5)
+	end)
+	local Home, Mount, Land = h:System("Home"), h:System("Mount"), h:System("Land")
+	local Night = c.kernel:Get("Night")
+	for _, land in { "friend", "toon", "jelly", "clay", "plush" } do
+		h:System("Big"):Grant(player, land)
+	end
+	h:Section(player, "Night").best = 5 -- some of them are houses by now
+	s.Core.World.Kit:Ready(s.Core.World.Kit:Names("night"), 100)
+	local function stand(x, z)
+		local wx, wz = Home:Spot(player, x, z)
+		Mount:Put(player, wx, Land:Height(wx, wz), wz, "scene")
+		s:Step(1)
+	end
+	local bx, bz = Field.bell(Home:Pieces(player))
+	stand(bx, bz + 5)
+	s:Shot("at the bell")
+	Night:Ring(1)
+	s:Step(4)
+	s:Shot("the table")
+	local function till(seconds, fn)
+		for _ = 1, seconds * 4 do
+			s:Step(0.25, 1 / 20)
+			local show = Night:Show()
+			if show and fn(show) then
+				return show
+			end
+		end
+		return Night:Show()
+	end
+	till(40, function(show)
+		local near = 0
+		for _, head in show.heads do
+			near += if (head:At() - show.bellAt.Position).Magnitude < 45 then 1 else 0
+		end
+		return near >= 2
+	end)
+	s:Shot("they come")
+	till(40, function(show)
+		for _, head in show.heads do
+			if head.rolls and head.rolls.t > 0.7 then
+				return true
+			end
+		end
+		return false
+	end)
+	s:Shot("one rolls")
+	local show = Night:Show()
+	local who = show and show:Nearest(show.bellAt.X, show.bellAt.Z, 200)
+	if who then
+		local at, tall = show.heads[who]:At()
+		s:Camera(
+			CFrame.lookAt(
+				at + Vector3.new(tall * 1.1, tall * 0.8, tall * 1.5),
+				at + Vector3.new(0, tall * 0.5, 0)
+			),
+			50
+		)
+		s:Shot("one of them, near")
+	end
+	till(140, function(now)
+		return now.machine ~= nil
+	end)
+	s:Step(1)
+	s:Shot("the machine")
+	show = Night:Show()
+	if show then
+		local middle = show.frame.Position
+		local out = show.frame.RightVector * 210 + show.frame.LookVector * -60
+		local floor = Land:Height(middle.X + out.X, middle.Z + out.Z)
+		s:Camera(CFrame.lookAt(middle + out + Vector3.new(0, floor + 40, 0), show:World(0, 0, 10)), 60)
+		s:Step(0.05)
+		s:Shot("from the next hill")
+	end
+end

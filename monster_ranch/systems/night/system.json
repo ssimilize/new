@@ -5,11 +5,29 @@
 	"lane": "dreams",
 	"milestone": "M2",
 	"moscow": "should",
-	"depends_on": [],
-	"api": [
-		"shared Waves.of(night, guests?), Light.new, Yard.new, Acts.family"
+	"depends_on": [
+		"home",
+		"chain",
+		"big",
+		"bag",
+		"mount",
+		"hud",
+		"folk",
+		"land",
+		"decor"
 	],
-	"events": [],
+	"api": [
+		"Night:Of(player)",
+		"Night:Best(player)",
+		"client Night:Show()",
+		"client Night:Ring(bell)"
+	],
+	"events": [
+		"Rang",
+		"Waved",
+		"Won",
+		"Laughed"
+	],
 	"extension_points": [
 		"a kind, a machine and a trait are rows in Rules, an act and the family of a verb in Acts"
 	],
@@ -17,6 +35,6 @@
 	"budget": {
 		"luau_heap_mb": 2.5,
 		"instances": 700,
-		"note": "client: 40 Muchlings; pure half only so far"
+		"note": "client: 40 Muchlings of nine pieces, one ranch at a time"
 	}
 }
