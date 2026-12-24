@@ -377,24 +377,23 @@
       "id": "chains",
       "at": "7.5h",
       "act": "out",
-      "doing": "Garden to oven to treats: lay a lure for the one page that is missing and wait behind a bush.",
+      "doing": "Garden to oven to treats: bake the favourite snack of the one friend who has not lived anything new, so that the pair lays again.",
       "goals": {
-        "now": "See who comes to the lure.",
+        "now": "See whether they lay an egg tonight.",
         "session": "The whole row of plush.",
         "long": "Step ten: twelve workplaces."
       },
       "new": [
         "chain",
-        "lure",
         "home"
       ],
       "brings": [
         "three-step chains",
-        "lures",
+        "favourite snacks as memories",
         "pressed blocks"
       ],
       "friction": "Five workplaces and lights for one hill and one house.",
-      "decision": "Blocks for the next step of the hill, or treats for lures.",
+      "decision": "Blocks for the next step of the hill, or treats for a pair that should lay.",
       "feeling": "The evening's choice from yesterday paid.",
       "marker": "home >= 3 and total_treats >= 10"
     },
@@ -423,7 +422,7 @@
     },
     {
       "id": "twelve",
-      "at": "11h",
+      "at": "12h",
       "act": "around",
       "doing": "The ninth Hill lies down. Hill, house, horse: a body for each of the three.",
       "goals": {
@@ -499,15 +498,15 @@
       "goals": {
         "now": "The one gap in the row of clay.",
         "session": "Tonight's two eggs into the right two lands.",
-        "long": "A row that is full: choose tomorrow's outbreak."
+        "long": "A chapter that is full: invite one page as your own guest for a week."
       },
       "new": [
         "page100",
         "chapter"
       ],
       "brings": [
-        "outbreaks of your choice",
-        "coats of both parents"
+        "a guest of your choice for a week",
+        "looks from ten weathers"
       ],
       "friction": "The fewer pages are missing, the fewer walk past by themselves.",
       "decision": "Egg for the certain page or dream for a surprising one.",
@@ -560,11 +559,11 @@
     },
     {
       "id": "book",
-      "at": "110h",
+      "at": "78h",
       "act": "forever",
-      "doing": "The last page: a moon snail that three lures have not brought. It stands at the gate by itself.",
+      "doing": "The last page: a snail of moon. This week it is a guest up there, and it can hold a hill.",
       "goals": {
-        "now": "Open the gate.",
+        "now": "Win the ring, then hold it.",
         "session": "Take the photo.",
         "long": "The land that is being sewn on."
       },
@@ -575,7 +574,7 @@
         "the whole book"
       ],
       "friction": "One page, and nobody can buy it.",
-      "decision": "Lure, egg or patience.",
+      "decision": "The guest in the ring, an egg on the Moon, or an invitation.",
       "feeling": "Quiet pride.",
       "marker": "page324"
     },
@@ -605,11 +604,11 @@
     "what": "At hour 50 the player shares twelve lights among three friends and about 56 at home, owns 130 to 160 pages, stands between floor 27 and 36 and moves the ranch to the land whose eggs are wanted.",
     "loop": "One evening: see what the night made, choose two eggs and their land, one gong or one dream, build, decide who is big tonight. What varies: which pages are missing, 3,456 dreams, nine lands' weather, 27 Hills, who is on the server.",
     "reset": "There is no reset. An old giant may go to the stars and comes back the same, with a little one on her back; nothing is ever taken.",
-    "why_stay": "Four pages a day of which one can say which, a gate at which somebody new stands every six hours, friends whose homes change, one weekly rule of the cups, and a new land that the whole server makes from one kitten."
+    "why_stay": "Three to four pages a day of which one can say which, behind them 3,564 patches, 90 silver stitches, 18 new guests a week, a gate at which somebody new stands every six hours, friends whose homes change, one weekly rule of the cups, and a new land that the whole server makes from one kitten."
   },
   "returns": {
-    "next_session": "An egg that is ready after four hours, a store that is full after two to twelve, and a Hill that is due every 20 minutes with its name on the horizon.",
-    "next_day": "One to three visitors were at the gate, the footprint filled with rain has somebody in it, another land has the outbreak, and the friends you made big have built.",
-    "next_week": "Other weekly rule in both cups, one new plan in every land with room for your name, and the ranch in another land."
+    "next_session": "An egg in its bed that is ready after two hours, a store that is full after two to twelve, and a Hill that is due every 20 minutes with its name on the horizon.",
+    "next_day": "One to three visitors were at the gate, the footprint filled with rain has somebody in it, the first gong and the first dream of the day pay best again, and the friends you made big have built.",
+    "next_week": "Other weekly rule in both cups, 18 other guests, three champions on the road, one new plan in every land with room for your name, and the ranch in another land."
   }
 }

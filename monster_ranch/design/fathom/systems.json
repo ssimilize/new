@@ -131,7 +131,7 @@
         {
           "when": "something of the wrong size stands in the way",
           "then": "it can be put right in at least three ways: by a size, by a material, by a power",
-          "numbers": "8 kinds: gap, wall, plate, plug, balance, flock, noise, light. 100 stars, half a heart; the same place is wrong again the next day, in another way."
+          "numbers": "8 kinds: gap, wall, plate, plug, balance, flock, noise, light. 100 stars; the first three in a land are half a heart each; the same place is wrong again the next day, in another way."
         },
         {
           "when": "a thing has been shrunk to kitten size and is touched once more",
@@ -149,9 +149,24 @@
           "numbers": "0 exceptions."
         },
         {
-          "when": "something is done in a land",
-          "then": "its hearts fill and the land changes",
-          "numbers": "problem 1/2, champion 1, race 1/4, mouse hole 1/6, fight 1/12, Hill 1, first friend or photo of a family 1/3. At 2 a bed for giants, 4 the first champion, 6 weather and wanderers (1 in 15 instead of 1 in 40), 8 the footprint, 10 the chord."
+          "when": "one of a land's twenty pieces is done for the first time",
+          "then": "a little picture is sewn on its patch and its hearts fill; doing it again gives none",
+          "numbers": "eleven hearts are there, ten are enough: what the Baron did here 1 1/2, three small wrong things 1/2 each, three champions 1 each, four families 1/4 each, six mouse holes 1/6 each, one helped Hill 1, its own game 1, the picture of its whole shape 1. At 2 a bed for giants and the first champion, 4 the second, 6 the third and the weather, 8 the footprint, 10 the chord."
+        },
+        {
+          "when": "a land has given its light",
+          "then": "its patch is sewn a second time, in silver",
+          "numbers": "ten goals a land, 90 in all: 12, 24 and 36 families in its material, its three champions under a turned rule, its wonder of the week, somebody born there in its weather, its Hill called and ridden, all six holes in one go."
+        },
+        {
+          "when": "the clock of all servers says so",
+          "then": "a great weather lies over one land, two foreign families are guests in each land, a camp smokes",
+          "numbers": "ten weathers; 18 guests a week, in the material of the land where they are; one rival camp a land, new at each sunrise (24 minutes)."
+        },
+        {
+          "when": "a mouse hole is ridden through",
+          "then": "a rare thing or somebody hidden comes out",
+          "numbers": "90 stars; once a game day a lost egg lies in one of the six."
         },
         {
           "when": "a monster jumps on the high end of a seesaw at a seam",
@@ -187,7 +202,7 @@
           "options": [
             {
               "choice": "Stay",
-              "best_when": "Less than three hearts are missing to its chord and the next light.",
+              "best_when": "Its patch shows which of the twenty little pictures are missing, and one of them is near.",
               "cost": "The egg on your back would hatch in the wrong material."
             },
             {
@@ -201,7 +216,7 @@
       "evolves": {
         "early": "Toon Meadows only, roads and burrows, one obstacle at a time; every law comes from a bath.",
         "mid": "Any land in any order; the team's three materials are chosen for the land; hill floors open at eight lights.",
-        "late": "Places are read as sentences: clay through the gap, jelly up the cliff, a hill's bolt for all; valleys are changed to call certain wanderers."
+        "late": "Places are read as sentences: clay through the gap, jelly up the cliff, a hill's bolt for all; the week's guests, the weather and the smoke of a camp decide the way."
       },
       "mastery": "Crosses three lands without a stop, changing size and material eight times, and knows which wall is a shortcut for whom.",
       "fail_states": "Stuck means: wrong three friends along. Each land's two foreign baths and the 121 borrowable things nearby always hold one answer, and home is one leap away.",
@@ -269,6 +284,16 @@
           "when": "people fight people or enter a cup",
           "then": "both choose hidden and both open on the beat",
           "numbers": "Small Cup with 3 lights each, Great Cup with 8, a rule of the week that turns something round, five wins are a belt. The game hands out equal lights and lifts the limit of what a monster can hold; own lights wait outside. Nothing can be lost."
+        },
+        {
+          "when": "a player fights at a rival's camp",
+          "then": "he meets the real team of another player, which chooses as that player does",
+          "numbers": "habits are counted in 17 situations; 75 to 100 s, 150 stars; the winner gets a jar of the weather the rival's scarf shows, and three wins sew a ribbon."
+        },
+        {
+          "when": "a champion has been beaten",
+          "then": "he walks the roads again in some weeks, under the rule of the week",
+          "numbers": "three of the 27 each week, with a jar."
         }
       ],
       "decisions": [
@@ -308,7 +333,7 @@
       "evolves": {
         "early": "Two bodies, one written fight, then wild horses that alternate; the answer is a look.",
         "mid": "Three and four bodies, families with habits, material traits, the first powers and Muchlings with three.",
-        "late": "Hidden choice against people, a weekly rule, duets with friends, champions who learn from the last fight."
+        "late": "Hidden choice against people, a weekly rule, duets with friends, rivals with the habits of real players, champions who return under a turned rule."
       },
       "mastery": "Counts what the other one still has, wastes its beats with a horse that cannot be beaten by what is left, and keeps the power for the forbidden answer.",
       "fail_states": "Answering the old body instead of the new one loses three beats of four; the new body growls in its octave and flashes, and the third defeat by the same one ends with it moving in out of pity.",
@@ -357,12 +382,12 @@
         {
           "when": "a new day of the world begins",
           "then": "signs wake in each land; one of them is a way a player there has never done",
-          "numbers": "4 signs a land every 24 minutes; three ways open in the first hour, two an hour up to hour 5, one an hour up to hour 20, the thirtieth after hour 60. A way that gave a friend rests for this player for 2 hours of play."
+          "numbers": "4 signs a land every 24 minutes, but at most one way a real day gives this player a page; three ways open in the first hour, two an hour up to hour 5, one an hour up to hour 20, the thirtieth after hour 60. A way that gave a friend rests for this player for 2 hours of play."
         },
         {
           "when": "a way ends",
-          "then": "it brings a family of its row that is missing; then a known one in the material of the land one is in; then a foreign one; then a treat or a thing",
-          "numbers": "foreign ones at most 1 a real day from all ways together."
+          "then": "it brings each of its families once; for a family that is known already it brings that family's egg, in the weather of the moment",
+          "numbers": "at most one a real day; where the egg opens is up to the player."
         },
         {
           "when": "something is left out there: a print that fills, a bowl, a nest",
@@ -377,12 +402,12 @@
         {
           "when": "a friend of a family in a material is new",
           "then": "its page is filled",
-          "numbers": "36 families x 9 materials = 324 pages. Twelve pages are a chapter: the player names the family and material of tomorrow's outbreak."
+          "numbers": "36 families x 9 materials = 324 pages. Twelve pages are a chapter: the player invites one page of his choice, and it is his own guest for a week. Behind the book lie the looks: eleven a page, 3,564 patches."
         },
         {
-          "when": "ten treats of one dish are laid out at a seam",
-          "then": "somebody of that family comes in a material the book still lacks",
-          "numbers": "certain, within 10 minutes; one lure at a time."
+          "when": "a guest of the week is won in the ring and held",
+          "then": "its page is filled",
+          "numbers": "18 foreign pages a week, two families a land, the same on every server; after sixteen weeks every family has been everywhere."
         }
       ],
       "decisions": [
@@ -422,7 +447,7 @@
       "evolves": {
         "early": "Big Mama and one or two families of Toon; one picture after the other, a horse after three.",
         "mid": "About three new families an hour, each land its four; the first legends; ways with footprints and shadows.",
-        "late": "The book: which pair, which land, which lure; albums of old friends complete, a star child."
+        "late": "The book: which guest, which pair, which land, which weather; albums of old friends complete, a star child."
       },
       "mastery": "Knows how 36 families want to be held, plans a day so that three kittens get six pictures each, and always knows the ten pages that are missing.",
       "fail_states": "A legend that leaves is not lost: its hearts stay, its family is at home on one known floor, and the third try is certain.",
@@ -525,7 +550,7 @@
       ],
       "evolves": {
         "early": "Two workplaces and one house; the evening question has two answers.",
-        "mid": "Chains, corners, treats for lures; three to five things that all want to be big.",
+        "mid": "Chains, corners, favourite snacks as memories; three to five things that all want to be big.",
         "late": "56 lights for 12 workers, baths, stages and guests; the ranch lies where its eggs are needed."
       },
       "mastery": "Reads tomorrow's needs in the evening: blocks, treats or guests; has a layout for each; its corners bring exactly the visitors whose pages are missing.",
@@ -581,9 +606,9 @@
           "numbers": "one dream thing for each fulfilled wish, 110 stars a floor."
         },
         {
-          "when": "a dream reaches floor five",
+          "when": "the first dream of a real day ends",
           "then": "who lived in it may lie at your feet in the morning, in a material you do not have",
-          "numbers": "in one dream of two while pages are missing; certain in the third. The original families (Onceling, Usling and those that follow) are dream-born and have places of their own; until they are in the game, these are the 36 families in foreign materials."
+          "numbers": "for certain in the first dream of each real day: a family that is missing, else a page; later dreams of the day bring none. The original families (Onceling, Usling and those that follow) are dream-born and have places of their own; until they are in the game, these are the 36 families in foreign materials."
         },
         {
           "when": "a sleeper has lived something",
@@ -677,7 +702,7 @@
         {
           "when": "somebody helped once or more",
           "then": "he may enter the Hollow, gets the Hill's cub with full hearts and an old thing",
-          "numbers": "500 stars, one heart of the land. The three Hills of a land have its common, its uncommon and its rare family as cubs; who has that page gets what the rule of the ways brings next."
+          "numbers": "500 stars for the first gong of a real day, then 150; one heart, once a land. The three Hills of a land have its common, its uncommon and its rare family as cubs; who has that page gets what the rule of the ways brings next."
         },
         {
           "when": "a player has helped at a gong",
@@ -718,7 +743,7 @@
           "options": [
             {
               "choice": "Go",
-              "best_when": "Its cub is missing, or the land lacks one heart.",
+              "best_when": "Its cub is missing, or it is the first of the day (500 stars instead of 150).",
               "cost": "The dream or the egg waits five minutes and a leap."
             },
             {
@@ -755,20 +780,31 @@
       "pillar": "body",
       "purpose": "The player lets two friends make an egg and chooses the land in which it opens, and with it what the child is made of.",
       "owns": [
-        "eggs, their parents and warmth",
-        "nests at home",
-        "the egg on the player's back"
+        "eggs, their parents, wishes and warmth",
+        "beds at home",
+        "the egg on the player's back",
+        "jars of weather"
       ],
       "rules": [
         {
-          "when": "two friends who live here share three pictures",
+          "when": "two friends who share three pictures have both lived something new since their last egg",
           "then": "they lay an egg",
-          "numbers": "one every 4 hours a nest, and it waits in the nest; nests: 1 at step 2, so before the second land opens; 2 at step 5, 3 at step 7, 4 at step 9."
+          "numbers": "no clock and no nest that rests; up to 9 eggs wait at home."
+        },
+        {
+          "when": "an egg on the back wants to see something",
+          "then": "the player grants it and it needs less time",
+          "numbers": "a ring won here, a mouse hole, the head of a hill, a song in three sizes, getting wet, another egg: 2.5 minutes less each; stroke it and it wishes again."
+        },
+        {
+          "when": "an egg spends a whole minute under a great weather, or a jar is opened over it",
+          "then": "the child wears that look",
+          "numbers": "ten weathers and plain: eleven looks a page."
         },
         {
           "when": "an egg has been warmed",
           "then": "it opens as a kitten of one parent's family with a coat of both",
-          "numbers": "10 minutes of play with the egg on your back in one land, or 2 hours at home in 40 units of a land."
+          "numbers": "10, 15 or 20 minutes of play (common, shy, legend) with the egg on your back in one land, or 2 hours at home in 40 units of a land; beds: 1, and one more at steps 3, 6 and 9."
         },
         {
           "when": "it opens",
@@ -826,12 +862,12 @@
         }
       ],
       "evolves": {
-        "early": "One nest, one egg a day, and the surprise that the lagoon makes jelly.",
-        "mid": "Two nests: the land for the evening is chosen by the egg.",
-        "late": "Four nests, two eggs carried and two laid a day, the ranch itself stands in the land that is needed."
+        "early": "One bed, one egg, and the surprise that the lagoon makes jelly.",
+        "mid": "Two or three beds: the land for the evening is chosen by the egg, its wishes choose the way.",
+        "late": "Four beds; the page is full, so the weather is chased: it is snowing over Clay Canyon, who has an egg?"
       },
       "mastery": "Has a pair and a land ready for each missing page and lets the walk of the ranch, the hearts and the egg fall on the same land.",
-      "fail_states": "The wrong land gives the wrong page and still a new friend; the parents lay again in four hours.",
+      "fail_states": "The wrong land gives the wrong page and still a new friend; the parents lay again as soon as both have lived something new.",
       "exploits": [
         {
           "abuse": "Fetch eggs with second accounts.",
@@ -869,9 +905,9 @@
         "hills",
         "big"
       ],
-      "period": "60 to 90 minutes for a land, nine times",
+      "period": "80 to 150 minutes for a land, nine times",
       "feedback": "positive",
-      "brake": "Each land gives its light once: after the ninth there is no more. It cannot stall because everything done in a land counts for its hearts."
+      "brake": "Each land gives its light once: after the ninth there is no more. It cannot stall: eleven hearts are there and ten are enough."
     },
     {
       "id": "evening",
@@ -909,9 +945,9 @@
         "hills",
         "nests"
       ],
-      "period": "24 chapters; the whole book after 60 to 100 hours",
+      "period": "24 chapters; the whole book after about five weeks (three hours a day) or three months (an hour a day)",
       "feedback": "negative",
-      "brake": "The more pages are filled, the fewer missing ones walk past by themselves: the last ones need a chosen egg, lure or outbreak."
+      "brake": "The more pages are filled, the fewer missing ones walk past by themselves: the last ones need a chosen egg, a guest or an invitation."
     }
   ],
   "interactions": [
@@ -948,7 +984,7 @@
     {
       "a": "big",
       "b": "nests",
-      "effect": "An egg is warmed by a sitter of its size: a hill warms all four nests of the home at once but costs eight of its lights, a kitten one egg at no cost."
+      "effect": "An egg is warmed by a sitter of its size: a hill warms all four beds of the home at once but costs eight of its lights, a kitten one egg at no cost."
     },
     {
       "a": "roam",
@@ -958,7 +994,7 @@
     {
       "a": "roam",
       "b": "friends",
-      "effect": "The hearts of a land decide who dares to come: at six hearts wanderers in foreign materials are at 1 in 15, and the fourth family of each land lives on the hill floor, so it is met only from the head of a hill, own or borrowed."
+      "effect": "The calendar decides who is there: two foreign families are guests in each land for a week, and the fourth family of each land lives on the hill floor, so it is met only from the head of a hill, own or borrowed."
     },
     {
       "a": "roam",
@@ -1038,7 +1074,7 @@
     {
       "a": "home",
       "b": "nests",
-      "effect": "Nests need the same lights and units as everything else: a hill in the nursery hatches for all beds in one hour instead of two, but the press stands still tonight."
+      "effect": "Beds for eggs need the same lights and units as everything else: a hill in the nursery hatches for all beds in one hour instead of two, but the press stands still tonight."
     },
     {
       "a": "dreams",

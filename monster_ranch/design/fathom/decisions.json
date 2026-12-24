@@ -65,8 +65,16 @@
       "kills": "",
       "q": [],
       "at": "2026-12-24T15:17Z",
-      "reopened": 0,
-      "owner_locked": false
+      "reopened": 1,
+      "owner_locked": false,
+      "history": [
+        {
+          "at": "2026-12-24T16:15Z",
+          "was": "From step 5 on ten treats laid out at a seam bring one missing page of the player's choice, certain; one lure at a time",
+          "why": "NUMBERS 13 has no lure any more: a missing page comes as a guest of the week, from an egg, or by invitation.",
+          "evidence": "C:\\Users\\sim\\Documents\\monster ranch\\.claude\\worktrees\\mania\\monster_ranch\\design\\wild\\SIM.md"
+        }
+      ]
     },
     {
       "id": "D5",
@@ -150,8 +158,16 @@
       "kills": "",
       "q": [],
       "at": "2026-12-24T15:17Z",
-      "reopened": 0,
-      "owner_locked": false
+      "reopened": 1,
+      "owner_locked": false,
+      "history": [
+        {
+          "at": "2026-12-24T16:15Z",
+          "was": "From floor 5 on one dream of two brings somebody in a material that is missing, the third is certain",
+          "why": "NUMBERS 13.7: the first dream of a real day brings somebody for certain instead of every second deep dream.",
+          "evidence": "C:\\Users\\sim\\Documents\\monster ranch\\.claude\\worktrees\\mania\\monster_ranch\\design\\wild\\SIM.md"
+        }
+      ]
     },
     {
       "id": "D10",
@@ -201,8 +217,16 @@
       "kills": "",
       "q": [],
       "at": "2026-12-24T15:17Z",
-      "reopened": 0,
-      "owner_locked": false
+      "reopened": 1,
+      "owner_locked": false,
+      "history": [
+        {
+          "at": "2026-12-24T16:15Z",
+          "was": "1 at step 2, 2 at step 5, 3 at step 7, 4 at step 9",
+          "why": "Beds are built as 1 and one more at steps 3, 6 and 9, and no nest rests any more (NUMBERS 13.2).",
+          "evidence": "C:\\Users\\sim\\Documents\\monster ranch\\.claude\\worktrees\\mania\\monster_ranch\\design\\wild\\SIM.md"
+        }
+      ]
     },
     {
       "id": "D13",
@@ -218,8 +242,16 @@
       "kills": "",
       "q": [],
       "at": "2026-12-24T15:17Z",
-      "reopened": 0,
-      "owner_locked": false
+      "reopened": 1,
+      "owner_locked": false,
+      "history": [
+        {
+          "at": "2026-12-24T16:15Z",
+          "was": "24 chapters of 12 pages; a full one names the family and material of tomorrow's outbreak",
+          "why": "NUMBERS 13.11: a full chapter invites one page as a guest instead of naming an outbreak.",
+          "evidence": "C:\\Users\\sim\\Documents\\monster ranch\\.claude\\worktrees\\mania\\monster_ranch\\design\\wild\\SIM.md"
+        }
+      ]
     },
     {
       "id": "D14",
@@ -301,6 +333,81 @@
       "kills": "",
       "q": [],
       "at": "2026-12-24T15:17Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D19",
+      "question": "Lure",
+      "choice": "No lure. A missing page comes as one of 18 guests of the week, out of an egg, or by invitation; treats are favourite snacks and so memories",
+      "why": "NUMBERS 13.4 and 13.11 (the lead). What is certain is won in the ring now, not laid out as bait.",
+      "pillar": "kind",
+      "options": [
+        "lure with ten treats",
+        "guests, eggs and invitation"
+      ],
+      "kills": "",
+      "q": [
+        "Q1"
+      ],
+      "at": "2026-12-24T16:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D20",
+      "question": "First dream of a real day",
+      "choice": "The first dream of a real day brings somebody for certain: a family that is missing, else a page; later dreams of that day bring none",
+      "why": "NUMBERS 13.7 (the lead). A reason to dream each day, without a streak and at any depth.",
+      "pillar": "kind",
+      "options": [
+        "one of two from floor 5",
+        "first of the day, certain",
+        "always"
+      ],
+      "kills": "",
+      "q": [
+        "Q2"
+      ],
+      "at": "2026-12-24T16:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D21",
+      "question": "Beds for eggs by step",
+      "choice": "1 bed, one more at home steps 3, 6 and 9; 40 units and 2 hours each; no nest rests, a pair lays again when both have lived something new",
+      "why": "As built in systems/nests, and NUMBERS 13.2 (the lead). SIM.md: beds and wishes fill the book twice as fast as planned for the heavy player; a limit of one bed egg a day is proposed there, not decided.",
+      "pillar": "toybox",
+      "options": [
+        "nests at steps 2, 5, 7, 9",
+        "beds at 3, 6, 9",
+        "one bed egg a day"
+      ],
+      "kills": "",
+      "q": [
+        "Q3"
+      ],
+      "at": "2026-12-24T16:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D22",
+      "question": "Chapters invite a guest",
+      "choice": "24 chapters of 12 pages; a full one lets the player invite one page of his choice as his own guest for a week",
+      "why": "NUMBERS 13.11 (the lead). It has to be won and held like any other guest.",
+      "pillar": "kind",
+      "options": [
+        "no marks",
+        "named outbreak",
+        "invited guest"
+      ],
+      "kills": "",
+      "q": [
+        "Q4"
+      ],
+      "at": "2026-12-24T16:15Z",
       "reopened": 0,
       "owner_locked": false
     }

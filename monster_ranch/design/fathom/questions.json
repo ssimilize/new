@@ -1,3 +1,52 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "Q1",
+      "question": "Lure",
+      "hole": "reopened D4: NUMBERS 13 has no lure any more: a missing page comes as a guest of the week, from an egg, or by invitation.",
+      "where": "",
+      "severity": "block",
+      "source": "reopen",
+      "status": "decided",
+      "at": "2026-12-24T16:15Z",
+      "closed_at": "2026-12-24T16:15Z",
+      "decision": "D19"
+    },
+    {
+      "id": "Q2",
+      "question": "Foreign pages in deep dreams",
+      "hole": "reopened D9: NUMBERS 13.7: the first dream of a real day brings somebody for certain instead of every second deep dream.",
+      "where": "",
+      "severity": "block",
+      "source": "reopen",
+      "status": "decided",
+      "at": "2026-12-24T16:15Z",
+      "closed_at": "2026-12-24T16:15Z",
+      "decision": "D20"
+    },
+    {
+      "id": "Q3",
+      "question": "Nests by step",
+      "hole": "reopened D12: Beds are built as 1 and one more at steps 3, 6 and 9, and no nest rests any more (NUMBERS 13.2).",
+      "where": "",
+      "severity": "block",
+      "source": "reopen",
+      "status": "decided",
+      "at": "2026-12-24T16:15Z",
+      "closed_at": "2026-12-24T16:15Z",
+      "decision": "D21"
+    },
+    {
+      "id": "Q4",
+      "question": "Chapters of the book",
+      "hole": "reopened D13: NUMBERS 13.11: a full chapter invites one page as a guest instead of naming an outbreak.",
+      "where": "",
+      "severity": "block",
+      "source": "reopen",
+      "status": "decided",
+      "at": "2026-12-24T16:15Z",
+      "closed_at": "2026-12-24T16:15Z",
+      "decision": "D22"
+    }
+  ]
 }

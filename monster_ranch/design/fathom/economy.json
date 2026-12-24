@@ -10,14 +10,21 @@
   "w_house": "min(places - w_hill, floor((workbig - 8*w_hill)/3))",
   "w_horse": "min(places - w_hill - w_house, floor(workbig - 8*w_hill - 3*w_house))",
   "work": "12*w_hill + 5*w_house + 2*w_horse + (places - w_hill - w_house - w_horse)",
-  "nests": "step(home >= 1) + step(home >= 4) + step(home >= 6) + step(home >= 8)",
   "hour": "floor(t/3600)",
   "waysopen": "min(1 + step(t >= 900) + step(t >= 1170), 3) + 2*min(5, hour) + max(0, min(15, hour - 5)) + step(hour >= 8) + step(hour >= 60)",
-  "known": "min(1, family/35)",
-  "novel": "max(0, (324 - book)/324)",
-  "eggnew": "min(1, max(0, 324 - book)/20) * (0.5 + 0.5*novel)",
   "depth": "total_floors",
-  "dreamfloors": "3 + 2*step(depth >= 6)"
+  "dreamfloors": "3 + 2*step(depth >= 6)",
+  "week": "floor((day - 1)/7)",
+  "known": "min(1, family/35)",
+  "missing": "max(0, 324 - book)",
+  "reach": "max(0, min(324, (family + 1)*lands) - book)",
+  "newpage": "min(1, reach/4)",
+  "fresh": "clamp(2*(1 - total_memories/(36*book)), 0, 1)",
+  "eggmin": "13.75",
+  "beds": "1 + step(home >= 2) + step(home >= 5) + step(home >= 8)",
+  "rounds": "1 + step(t > 2000*day)",
+  "hasegg": "step(egg >= 0.05)",
+  "todo": "10*light"
  },
  "resources": {
   "stars": {
@@ -57,7 +64,7 @@
   },
   "egg": {
    "start": 0,
-   "cap": "nests"
+   "cap": 9
   },
   "foreign": {
    "start": 0
@@ -65,13 +72,7 @@
   "floors": {
    "start": 0
   },
-  "dreamthing": {
-   "start": 0
-  },
   "ribbons": {
-   "start": 0
-  },
-  "comfort": {
    "start": 0
   },
   "oldthing": {
@@ -83,6 +84,71 @@
   "sign": {
    "start": 0,
    "cap": 4
+  },
+  "warm": {
+   "start": 0,
+   "cap": 20
+  },
+  "look": {
+   "start": 0
+  },
+  "sky": {
+   "start": 0,
+   "cap": 5
+  },
+  "guestused": {
+   "start": 0
+  },
+  "backused": {
+   "start": 0
+  },
+  "dreamused": {
+   "start": 0
+  },
+  "gongused": {
+   "start": 0
+  },
+  "wayused": {
+   "start": 0
+  },
+  "wonderused": {
+   "start": 0
+  },
+  "bedused": {
+   "start": 0
+  },
+  "daymark": {
+   "start": 0
+  },
+  "weekmark": {
+   "start": 0
+  },
+  "champwin": {
+   "start": 0
+  },
+  "wonderseen": {
+   "start": 0
+  },
+  "giantseen": {
+   "start": 0
+  },
+  "bornown": {
+   "start": 0
+  },
+  "hillagain": {
+   "start": 0
+  },
+  "holerun": {
+   "start": 0
+  },
+  "rivalwin": {
+   "start": 0
+  },
+  "comfort": {
+   "start": 0
+  },
+  "dreamthing": {
+   "start": 0
   }
  },
  "actions": [
@@ -95,10 +161,10 @@
    "yields": {
     "stars": 30,
     "trust": 1.7,
-    "hearts": "1/12 + (0.2 if family < 4*lands - 1 else 0)",
     "material": 6,
-    "memories": 0.4,
-    "foreign": "0.04*novel*step(light >= 1)"
+    "memories": "0.4*fresh*step(n_meet*0.4 < 2*book)",
+    "egg": "0.1333*fresh*step(n_meet*0.4 < 2*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(0.800 + 0.42)"
    },
    "requires": "t >= 780"
   },
@@ -111,9 +177,10 @@
    "yields": {
     "stars": 30,
     "trust": 2.7,
-    "hearts": "1/12",
     "material": 6,
-    "memories": 0.6
+    "memories": "0.6*fresh*step(n_treat_meet*0.6 < 1*book)",
+    "egg": "0.2000*fresh*step(n_treat_meet*0.6 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(0.800 + 0.42)"
    },
    "costs": {
     "treats": 2
@@ -121,17 +188,52 @@
    "requires": "home >= 2"
   },
   {
+   "id": "guest",
+   "system": "ring",
+   "label": "A guest of the week: win, hold, a page",
+   "kind": "active",
+   "seconds": 90,
+   "yields": {
+    "stars": 50,
+    "foreign": "min(1, missing/288)",
+    "guestused": 1,
+    "memories": "0.6*fresh*step(n_guest*0.6 < 1*book)",
+    "egg": "0.2000*fresh*step(n_guest*0.6 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(1.500 + 0.42)"
+   },
+   "requires": "light >= 1 and guestused < 2*lands"
+  },
+  {
+   "id": "invited",
+   "system": "ring",
+   "label": "The guest you invited with a full chapter",
+   "kind": "active",
+   "seconds": 90,
+   "yields": {
+    "stars": 50,
+    "foreign": "min(1, missing/10)",
+    "memories": "0.6*fresh*step(n_invited*0.6 < 1*book)",
+    "egg": "0.2000*fresh*step(n_invited*0.6 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(1.500 + 0.42)"
+   },
+   "requires": "n_invited < chapter"
+  },
+  {
    "id": "rival",
    "system": "ring",
-   "label": "A Muchling and its bag, three against three",
+   "label": "The camp of a rival: a real team with real habits",
    "kind": "active",
-   "seconds": 120,
+   "seconds": 130,
    "yields": {
     "stars": 150,
-    "trust": 3,
-    "memories": 1.5
+    "rivalwin": 1,
+    "sky": 1,
+    "trust": "1.5*(1 - known)",
+    "memories": "1.5*fresh*step(n_rival*1.5 < 1*book)",
+    "egg": "0.5000*fresh*step(n_rival*1.5 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(2.167 + 0.42)"
    },
-   "requires": "family >= 2 and t >= 2000 and n_rival < 2*day"
+   "requires": "family >= 2 and t >= 2000 and n_rival < lands*(1 + t/1440)"
   },
   {
    "id": "champion",
@@ -143,9 +245,28 @@
     "stars": 250,
     "hearts": 1,
     "things": 1,
-    "memories": 2
+    "memories": "2*fresh*step(n_champion*2 < 1*book)",
+    "egg": "0.6667*fresh*step(n_champion*2 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(2.667 + 0.42)"
    },
-   "requires": "bond - 5*light >= 2 and n_champion < 3*lands"
+   "requires": "n_champion < 3*light + min(3, max(0, floor((bond - todo)/2)))"
+  },
+  {
+   "id": "champion_back",
+   "system": "ring",
+   "label": "A champion on the road, under the turned rule",
+   "kind": "active",
+   "seconds": 190,
+   "yields": {
+    "stars": 250,
+    "champwin": 1,
+    "sky": 1,
+    "backused": 1,
+    "memories": "1*fresh*step(n_champion_back*1 < 1*book)",
+    "egg": "0.3333*fresh*step(n_champion_back*1 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(3.167 + 0.42)"
+   },
+   "requires": "light >= 1 and backused < 3"
   },
   {
    "id": "cup",
@@ -155,24 +276,76 @@
    "seconds": 240,
    "yields": {
     "stars": 200,
-    "ribbons": 1
+    "ribbons": 1,
+    "memories": "0.3*fresh*step(n_cup*0.3 < 1*book)",
+    "egg": "0.1000*fresh*step(n_cup*0.3 < 1*book)*step(family >= 2 and t >= 2160)"
    },
    "requires": "small_cup"
   },
   {
-   "id": "mouse",
+   "id": "newhole",
    "system": "roam",
-   "label": "A mouse hole",
+   "label": "A mouse hole you have not been in",
    "kind": "active",
    "seconds": 92,
    "yields": {
-    "stars": 60,
+    "stars": 90,
     "things": 1,
     "hearts": "1/6",
     "material": 8,
-    "memories": 1.2
+    "memories": "1.2*fresh*step(n_newhole*1.2 < 2*book)",
+    "egg": "0.4000*fresh*step(n_newhole*1.2 < 2*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(1.533 + 0.42)"
    },
-   "requires": "t >= 360"
+   "requires": "t >= 360 and n_newhole < 6*lands"
+  },
+  {
+   "id": "mouse",
+   "system": "roam",
+   "label": "A mouse hole again: other rooms, today's lost egg",
+   "kind": "active",
+   "seconds": 92,
+   "yields": {
+    "stars": 90,
+    "things": 0.5,
+    "material": 8,
+    "memories": "0.6*fresh*step(n_mouse*0.6 < 2*book)",
+    "egg": "0.2000*fresh*step(n_mouse*0.6 < 2*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(1.533 + 0.42)"
+   },
+   "requires": "n_newhole >= 5.9"
+  },
+  {
+   "id": "bigproblem",
+   "system": "roam",
+   "label": "What the Baron did here, put right to the end",
+   "kind": "active",
+   "seconds": 740,
+   "yields": {
+    "stars": 1080,
+    "hearts": 1.5,
+    "material": 12,
+    "memories": "3*fresh*step(n_bigproblem*3 < 1*book)",
+    "egg": "1.0000*fresh*step(n_bigproblem*3 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(12.333)"
+   },
+   "requires": "t >= 780 and n_bigproblem < lands"
+  },
+  {
+   "id": "wrong",
+   "system": "roam",
+   "label": "One of a land's three small things of the wrong size",
+   "kind": "active",
+   "seconds": 125,
+   "yields": {
+    "stars": 100,
+    "hearts": 0.5,
+    "material": 10,
+    "memories": "1.6*fresh*step(n_wrong*1.6 < 1*book)",
+    "egg": "0.5333*fresh*step(n_wrong*1.6 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(2.083)"
+   },
+   "requires": "t >= 130 and n_wrong < 3*lands"
   },
   {
    "id": "problem",
@@ -182,11 +355,27 @@
    "seconds": 125,
    "yields": {
     "stars": 100,
-    "hearts": 0.5,
     "material": 10,
-    "memories": 1.6
+    "memories": "1.6*fresh*step(n_problem*1.6 < 3*book)",
+    "egg": "0.5333*fresh*step(n_problem*1.6 < 3*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(2.083)"
    },
-   "requires": "t >= 130"
+   "requires": "n_wrong >= 2.9"
+  },
+  {
+   "id": "owngame",
+   "system": "roam",
+   "label": "The game only this land has",
+   "kind": "active",
+   "seconds": 200,
+   "yields": {
+    "stars": 270,
+    "hearts": 1,
+    "memories": "3*fresh*step(n_owngame*3 < 1*book)",
+    "egg": "1.0000*fresh*step(n_owngame*3 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(3.333)"
+   },
+   "requires": "t >= 780 and n_owngame < lands"
   },
   {
    "id": "race",
@@ -196,23 +385,25 @@
    "seconds": 180,
    "yields": {
     "stars": 225,
-    "hearts": 0.25,
     "material": 8,
-    "memories": 3
+    "memories": "3*fresh*step(n_race*3 < 5*book)",
+    "egg": "1.0000*fresh*step(n_race*3 < 5*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(3.000)"
    },
    "requires": "family >= 1 and t >= 780"
   },
   {
    "id": "photo",
    "system": "friends",
-   "label": "A picture for the book",
+   "label": "The picture of a land's whole shape",
    "kind": "active",
-   "seconds": 30,
+   "seconds": 90,
    "yields": {
-    "stars": 10,
-    "hearts": "1/3"
+    "stars": 20,
+    "hearts": 1,
+    "warm": "hasegg*(1.500)"
    },
-   "requires": "n_photo < 4*lands and t >= 780"
+   "requires": "t >= 780 and n_photo < lands"
   },
   {
    "id": "hill",
@@ -221,14 +412,45 @@
    "kind": "active",
    "seconds": 390,
    "yields": {
-    "stars": 500,
-    "hearts": 1,
-    "trust": 3,
+    "stars": "500 if gongused < 1 else 150",
+    "gongused": 1,
+    "hearts": "0.11*step(n_hill < 27)",
+    "trust": "3*(1 - known)",
     "things": 2,
     "oldthing": 1,
-    "memories": 4
+    "memories": "4*fresh*step(n_hill*4 < 2*book)",
+    "egg": "1.3333*fresh*step(n_hill*4 < 2*book)*step(family >= 2 and t >= 2160)"
    },
    "requires": "first_gong and family >= 1 and n_hill < 1 + (t - 1170)/1200"
+  },
+  {
+   "id": "wonder",
+   "system": "hills",
+   "label": "The wonder of the day",
+   "kind": "active",
+   "seconds": 600,
+   "yields": {
+    "stars": 500,
+    "wonderseen": 1,
+    "wonderused": 1,
+    "memories": "2*fresh*step(n_wonder*2 < 2*book)",
+    "egg": "0.6667*fresh*step(n_wonder*2 < 2*book)*step(family >= 2 and t >= 2160)"
+   },
+   "requires": "family >= 2 and t >= 3120 and wonderused < 1"
+  },
+  {
+   "id": "dusk",
+   "system": "hills",
+   "label": "A dusk giant with its world on its back",
+   "kind": "active",
+   "seconds": 900,
+   "yields": {
+    "stars": 500,
+    "giantseen": 1,
+    "memories": "3*fresh*step(n_dusk*3 < 2*book)",
+    "egg": "1.0000*fresh*step(n_dusk*3 < 2*book)*step(family >= 2 and t >= 2160)"
+   },
+   "requires": "light >= 1 and n_dusk < 1 + t/4320"
   },
   {
    "id": "call_hill",
@@ -240,9 +462,40 @@
     "stars": 600,
     "seed": 1,
     "trust": 2,
-    "memories": 3
+    "memories": "3*fresh*step(n_call_hill*3 < 1*book)",
+    "egg": "1.0000*fresh*step(n_call_hill*3 < 1*book)*step(family >= 2 and t >= 2160)"
    },
-   "requires": "chord >= 1 and floor(bond/5) > light + seed"
+   "requires": "chord >= 1 and floor(bond/10) > light + seed"
+  },
+  {
+   "id": "hill_again",
+   "system": "hills",
+   "label": "Its Hill called and ridden",
+   "kind": "active",
+   "seconds": 440,
+   "yields": {
+    "stars": 600,
+    "hillagain": 1,
+    "memories": "1*fresh*step(n_hill_again*1 < 1*book)",
+    "egg": "0.3333*fresh*step(n_hill_again*1 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(7.333 + 0.42)"
+   },
+   "requires": "n_hill_again < light"
+  },
+  {
+   "id": "six_holes",
+   "system": "roam",
+   "label": "All six mouse holes of a land in one go",
+   "kind": "active",
+   "seconds": 420,
+   "yields": {
+    "stars": 540,
+    "holerun": 1,
+    "memories": "1*fresh*step(n_six_holes*1 < 1*book)",
+    "egg": "0.3333*fresh*step(n_six_holes*1 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(7.000)"
+   },
+   "requires": "n_six_holes < light"
   },
   {
    "id": "build",
@@ -253,7 +506,8 @@
    "yields": {
     "stars": 45,
     "comfort": 1,
-    "memories": 0.5
+    "memories": "0.5*fresh*step(n_build*0.5 < 1*book)",
+    "egg": "0.1667*fresh*step(n_build*0.5 < 1*book)*step(family >= 2 and t >= 2160)"
    },
    "costs": {
     "things": 1
@@ -287,22 +541,6 @@
    "requires": "show_work"
   },
   {
-   "id": "lure",
-   "system": "friends",
-   "label": "Set a lure for a page that is missing (a twentieth of 2 minutes)",
-   "kind": "active",
-   "seconds": 6,
-   "yields": {
-    "foreign": "0.05*min(1, max(0, 324 - book))",
-    "stars": 3,
-    "memories": 0.05
-   },
-   "costs": {
-    "treats": 0.5
-   },
-   "requires": "home >= 4 and light >= 1"
-  },
-  {
    "id": "signs",
    "system": "friends",
    "label": "Four signs are awake in each land, new every day of the world",
@@ -316,19 +554,19 @@
   {
    "id": "way_run",
    "system": "friends",
-   "label": "Follow a sign: one of the thirty ways, to its certain end (a twentieth of 150 s)",
+   "label": "Follow a sign: one of the thirty ways",
    "kind": "active",
-   "seconds": 7.5,
+   "seconds": 150,
    "yields": {
-    "stars": 4.5,
-    "memories": 0.125,
-    "trust": "0.15*(1 - known)",
-    "foreign": "0.05*known*min(1, max(0, 324 - book)/30)"
+    "stars": 90,
+    "memories": "2.5*fresh*step(n_way_run*2.5 < 4*book)",
+    "trust": "3.3*(1 - known)",
+    "egg": "known + 0.8*fresh",
+    "sky": "known",
+    "wayused": 1,
+    "warm": "hasegg*(2.500)"
    },
-   "costs": {
-    "sign": 0.05
-   },
-   "requires": "family >= 1 and t >= 900 and n_way_run < 20*way*(1 + t/7200)"
+   "requires": "family >= 1 and t >= 900 and way >= 1 and wayused < 1"
   },
   {
    "id": "guests",
@@ -337,55 +575,123 @@
    "kind": "passive",
    "seconds": 21600,
    "yields": {
-    "foreign": "0.35*min(1, corner/8)*novel",
-    "trust": "min(1, corner/4)",
+    "trust": "0.35*3*min(1, corner/8)*(1 - known) + 0.2",
     "material": 10
    },
    "requires": "visitor"
   },
   {
-   "id": "nest",
+   "id": "wish",
    "system": "nests",
-   "label": "Two friends make an egg",
-   "kind": "passive",
-   "seconds": "14400/max(1, nests)",
+   "label": "Grant the egg a wish",
+   "kind": "active",
+   "seconds": 70,
    "yields": {
-    "egg": 1
+    "warm": "hasegg*(1.167 + 2.5)",
+    "stars": 15,
+    "memories": "0.2*fresh*step(n_wish*0.2 < 4*book)",
+    "egg": "0.0667*fresh*step(n_wish*0.2 < 4*book)*step(family >= 2 and t >= 2160)"
    },
-   "requires": "nests >= 1"
+   "requires": "light >= 1 and egg >= 0.05"
+  },
+  {
+   "id": "weather",
+   "system": "nests",
+   "label": "Carry the egg through a great weather",
+   "kind": "active",
+   "seconds": 130,
+   "yields": {
+    "sky": 1,
+    "memories": "0.3*fresh*step(n_weather*0.3 < 1*book)",
+    "egg": "0.1000*fresh*step(n_weather*0.3 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(2.167)"
+   },
+   "requires": "light >= 1 and egg >= 0.05 and n_weather < 1 + t/1440"
   },
   {
    "id": "carry_egg",
    "system": "nests",
-   "label": "Carry an egg through another land while playing there (a twentieth of 10 minutes)",
+   "label": "An egg opens: a page (a twentieth)",
    "kind": "active",
-   "seconds": 30,
+   "seconds": 1.5,
    "yields": {
-    "foreign": "eggnew/20",
-    "stars": 34,
-    "material": 2.5,
-    "memories": 0.35,
-    "hearts": 0.05
+    "foreign": "0.05*newpage",
+    "look": "0.05*newpage",
+    "stars": 0.5
    },
    "costs": {
-    "egg": 0.05
+    "egg": 0.05,
+    "warm": "0.05*eggmin"
    },
-   "requires": "nests >= 1 and light >= 1"
+   "requires": "light >= 1 and reach >= 0.5"
+  },
+  {
+   "id": "carry_look",
+   "system": "nests",
+   "label": "An egg opens in a great weather: a patch (a twentieth)",
+   "kind": "active",
+   "seconds": 1.5,
+   "yields": {
+    "look": 0.05,
+    "stars": 0.5
+   },
+   "costs": {
+    "egg": 0.05,
+    "warm": "0.05*eggmin",
+    "sky": 0.05
+   },
+   "requires": "light >= 1"
   },
   {
    "id": "lay_egg",
    "system": "nests",
-   "label": "Lay an egg into 40 units of a land (a twentieth of 45 s)",
+   "label": "An egg into a bed of 40 units: a page (a twentieth)",
    "kind": "active",
    "seconds": 2.25,
    "yields": {
-    "foreign": "eggnew/20"
+    "foreign": "0.05*newpage",
+    "look": "0.05*newpage",
+    "bedused": 0.05
    },
    "costs": {
     "egg": 0.05,
     "material": 2
    },
-   "requires": "nests >= 1 and light >= 1"
+   "requires": "light >= 1 and reach >= 0.5 and bedused < beds*rounds"
+  },
+  {
+   "id": "lay_look",
+   "system": "nests",
+   "label": "An egg into a bed, a jar of weather above it (a twentieth)",
+   "kind": "active",
+   "seconds": 2.25,
+   "yields": {
+    "look": 0.05,
+    "bedused": 0.05
+   },
+   "costs": {
+    "egg": 0.05,
+    "material": 2,
+    "sky": 0.05
+   },
+   "requires": "light >= 1 and bedused < beds*rounds"
+  },
+  {
+   "id": "born_own",
+   "system": "nests",
+   "label": "Somebody born in the land's own weather",
+   "kind": "active",
+   "seconds": 60,
+   "yields": {
+    "bornown": 1,
+    "look": 1
+   },
+   "costs": {
+    "egg": 1,
+    "warm": "eggmin",
+    "sky": 1
+   },
+   "requires": "n_born_own < light"
   },
   {
    "id": "dream",
@@ -397,9 +703,12 @@
     "stars": "110*dreamfloors",
     "dreamthing": 1,
     "things": 1,
-    "memories": 4,
-    "foreign": "0.5*novel*step(depth >= 5)",
-    "floors": "(dreamfloors - 1) * clamp(1.05 - depth/(14 + 0.6*min(grown, 60)), 0.08, 1)"
+    "memories": "4*fresh*step(n_dream*4 < 3*book)",
+    "foreign": "step(dreamused < 1)*step(family >= 35)*min(1, missing/10)",
+    "floors": "(dreamfloors - 1) * clamp(1.05 - depth/(14 + 0.6*min(grown, 60)), 0.08, 1)",
+    "trust": "3.3*step(dreamused < 1)*(1 - known)",
+    "dreamused": 1,
+    "egg": "1.3333*fresh*step(n_dream*4 < 3*book)*step(family >= 2 and t >= 2160)"
    },
    "requires": "dreams_open"
   },
@@ -412,9 +721,45 @@
    "yields": {
     "stars": 15,
     "seam": 1,
-    "memories": 0.2
+    "memories": "0.2*fresh*step(n_leap*0.2 < 1*book)",
+    "egg": "0.0667*fresh*step(n_leap*0.2 < 1*book)*step(family >= 2 and t >= 2160)"
    },
    "requires": "light >= 1 and n_leap < 12*(1 + t/1440)"
+  },
+  {
+   "id": "new_day",
+   "system": "hills",
+   "label": "A new real day",
+   "kind": "active",
+   "seconds": 0.05,
+   "yields": {
+    "daymark": 1
+   },
+   "requires": "t >= 31",
+   "when": "day > daymark",
+   "resets": [
+    "dreamused",
+    "gongused",
+    "wayused",
+    "wonderused",
+    "bedused"
+   ]
+  },
+  {
+   "id": "new_week",
+   "system": "ring",
+   "label": "A new week: other guests, another rule",
+   "kind": "active",
+   "seconds": 0.05,
+   "yields": {
+    "weekmark": 1
+   },
+   "requires": "t >= 31",
+   "when": "week >= weekmark",
+   "resets": [
+    "guestused",
+    "backused"
+   ]
   }
  ],
  "upgrades": [
@@ -432,12 +777,12 @@
   {
    "id": "bond",
    "system": "roam",
-   "label": "Two hearts of a land",
-   "max": 45,
+   "label": "A heart of a land, sewn",
+   "max": 90,
    "cost": {
-    "hearts": 2
+    "hearts": "1 - 0.1*min(1, (family + 1)/(4*lands))"
    },
-   "requires": "t >= 130 and bond < 5*lands",
+   "requires": "t >= 130 and bond < 10*lands",
    "each_level_new": true
   },
   {
@@ -557,7 +902,7 @@
    "id": "project",
    "system": "hills",
    "label": "A server project carries your name",
-   "max": 300,
+   "max": 400,
    "cost": {
     "stars": 2500,
     "material": 120,
@@ -569,13 +914,132 @@
   {
    "id": "chapter",
    "system": "nests",
-   "label": "A chapter of the book (12 pages)",
+   "label": "A chapter of the book: invite one page",
    "max": 24,
    "cost": {
     "foreign": 12
    },
    "requires": "light >= 1",
    "each_level_new": true
+  },
+  {
+   "id": "s_book",
+   "system": "friends",
+   "label": "Silver: 12, 24, 36 families in a land's stuff",
+   "max": 27,
+   "cost": {},
+   "requires": "s_book < light*3 and s_book < clamp(floor((book - 36)/12), 0, 9) + clamp(floor((book - 150)/12), 0, 9) + clamp(floor((book - 222)/11.33), 0, 9)",
+   "each_level_new": true
+  },
+  {
+   "id": "s_champ",
+   "system": "ring",
+   "label": "Silver: a champion under a turned rule",
+   "max": 27,
+   "cost": {
+    "champwin": 1
+   },
+   "requires": "s_champ < 3*light",
+   "each_level_new": true
+  },
+  {
+   "id": "s_wonder",
+   "system": "hills",
+   "label": "Silver: a land's wonder seen",
+   "max": 9,
+   "cost": {
+    "wonderseen": 1
+   },
+   "requires": "s_wonder < light and wonder_first > s_wonder",
+   "each_level_new": true
+  },
+  {
+   "id": "s_born",
+   "system": "nests",
+   "label": "Silver: born there in its own weather",
+   "max": 9,
+   "cost": {
+    "bornown": 1
+   },
+   "requires": "s_born < light",
+   "each_level_new": true
+  },
+  {
+   "id": "s_hill",
+   "system": "hills",
+   "label": "Silver: its Hill called and ridden",
+   "max": 9,
+   "cost": {
+    "hillagain": 1
+   },
+   "requires": "s_hill < light",
+   "each_level_new": true
+  },
+  {
+   "id": "s_holes",
+   "system": "roam",
+   "label": "Silver: all six holes in one go",
+   "max": 9,
+   "cost": {
+    "holerun": 1
+   },
+   "requires": "s_holes < light",
+   "each_level_new": true
+  },
+  {
+   "id": "wonder_first",
+   "system": "hills",
+   "label": "A wonder never seen before",
+   "max": 9,
+   "cost": {
+    "wonderseen": 1
+   },
+   "requires": "t >= 3120",
+   "each_level_new": true
+  },
+  {
+   "id": "giant_first",
+   "system": "hills",
+   "label": "A dusk giant never met before",
+   "max": 15,
+   "cost": {
+    "giantseen": 1
+   },
+   "requires": "light >= 1",
+   "each_level_new": true
+  },
+  {
+   "id": "rule",
+   "system": "ring",
+   "label": "A cup under a rule never played",
+   "max": 12,
+   "cost": {
+    "ribbons": 1
+   },
+   "requires": "small_cup and rule <= week",
+   "each_level_new": true
+  },
+  {
+   "id": "ribbon",
+   "system": "ring",
+   "label": "The next ribbon: three wins on the road",
+   "max": 400,
+   "cost": {
+    "rivalwin": 3
+   },
+   "requires": "t >= 2000 and family >= 2 and ribbon < 10*(1 + floor(day/91))",
+   "each_level_new": false
+  },
+  {
+   "id": "patch",
+   "system": "nests",
+   "label": "Eleven patches of the 3,564",
+   "max": 324,
+   "cost": {
+    "look": 11
+   },
+   "requires": "book >= 323.5",
+   "each_level_new": false
   }
  ],
  "unlocks": [

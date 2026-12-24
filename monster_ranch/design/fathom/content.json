@@ -1133,7 +1133,7 @@
       "what": "Sixty things to do",
       "system": "roam",
       "count": 60,
-      "rule": "Each needs a size, a material or a power in its own way; eight shared behaviours and one table row; 90 stars an active minute, 40 a calm one at home, 100 and half a heart for a problem put right. The same place pays again after 24 minutes.",
+      "rule": "Each needs a size, a material or a power in its own way; eight shared behaviours and one table row; 90 stars an active minute, 40 a calm one at home, 100 for a problem put right. The same place pays again after 24 minutes.",
       "rows": [
         {
           "n": 1,
@@ -1857,7 +1857,7 @@
           "store_hours": 2,
           "pieces": 40,
           "home_lights_with_all_36": "36 + 2",
-          "nests": ""
+          "egg_beds": 1
         },
         {
           "n": 2,
@@ -1868,7 +1868,7 @@
           "store_hours": 3,
           "pieces": 60,
           "home_lights_with_all_36": "36 + 4",
-          "nests": 1
+          "egg_beds": 1
         },
         {
           "n": 3,
@@ -1879,7 +1879,7 @@
           "store_hours": 4,
           "pieces": 80,
           "home_lights_with_all_36": "36 + 6",
-          "nests": ""
+          "egg_beds": 2
         },
         {
           "n": 4,
@@ -1890,7 +1890,7 @@
           "store_hours": 5,
           "pieces": 110,
           "home_lights_with_all_36": "36 + 8",
-          "nests": ""
+          "egg_beds": 2
         },
         {
           "n": 5,
@@ -1901,7 +1901,7 @@
           "store_hours": 6,
           "pieces": 140,
           "home_lights_with_all_36": "36 + 10",
-          "nests": 2
+          "egg_beds": 2
         },
         {
           "n": 6,
@@ -1912,7 +1912,7 @@
           "store_hours": 7,
           "pieces": 170,
           "home_lights_with_all_36": "36 + 12",
-          "nests": ""
+          "egg_beds": 3
         },
         {
           "n": 7,
@@ -1923,7 +1923,7 @@
           "store_hours": 8,
           "pieces": 200,
           "home_lights_with_all_36": "36 + 14",
-          "nests": 3
+          "egg_beds": 3
         },
         {
           "n": 8,
@@ -1934,7 +1934,7 @@
           "store_hours": 9,
           "pieces": 230,
           "home_lights_with_all_36": "36 + 16",
-          "nests": ""
+          "egg_beds": 3
         },
         {
           "n": 9,
@@ -1945,7 +1945,7 @@
           "store_hours": 10,
           "pieces": 260,
           "home_lights_with_all_36": "36 + 18",
-          "nests": 4
+          "egg_beds": 4
         },
         {
           "n": 10,
@@ -1956,7 +1956,7 @@
           "store_hours": 12,
           "pieces": 300,
           "home_lights_with_all_36": "36 + 20",
-          "nests": ""
+          "egg_beds": 4
         }
       ]
     },
@@ -2268,11 +2268,287 @@
       ]
     },
     {
+      "id": "set_silver",
+      "what": "The second sewing",
+      "system": "roam",
+      "count": 90,
+      "rule": "Ten goals a land, open once it has given its light; pays with the thread of the land (dyes, looks) and old things.",
+      "rows": [
+        {
+          "n": 1,
+          "id": "kin12",
+          "goal": "12 families in this material"
+        },
+        {
+          "n": 2,
+          "id": "kin24",
+          "goal": "24 families"
+        },
+        {
+          "n": 3,
+          "id": "kin36",
+          "goal": "all 36"
+        },
+        {
+          "n": 4,
+          "id": "turned1",
+          "goal": "its first champion under a turned rule"
+        },
+        {
+          "n": 5,
+          "id": "turned2",
+          "goal": "the second"
+        },
+        {
+          "n": 6,
+          "id": "turned3",
+          "goal": "the third"
+        },
+        {
+          "n": 7,
+          "id": "wonder",
+          "goal": "its wonder of the week seen"
+        },
+        {
+          "n": 8,
+          "id": "native",
+          "goal": "somebody born here in the weather of this land"
+        },
+        {
+          "n": 9,
+          "id": "ride",
+          "goal": "its Hill called and ridden"
+        },
+        {
+          "n": 10,
+          "id": "run",
+          "goal": "all six holes in one go"
+        }
+      ]
+    },
+    {
+      "id": "set_weathers",
+      "what": "The ten great weathers",
+      "system": "nests",
+      "count": 10,
+      "rule": "The same on every server at the same moment, seen three lands away; a whole minute under one with an egg on the back, or a jar, gives the look.",
+      "rows": [
+        {
+          "n": 1,
+          "id": "thunder"
+        },
+        {
+          "n": 2,
+          "id": "frost"
+        },
+        {
+          "n": 3,
+          "id": "rainbow"
+        },
+        {
+          "n": 4,
+          "id": "golden"
+        },
+        {
+          "n": 5,
+          "id": "shadow"
+        },
+        {
+          "n": 6,
+          "id": "candy"
+        },
+        {
+          "n": 7,
+          "id": "comet"
+        },
+        {
+          "n": 8,
+          "id": "aurora"
+        },
+        {
+          "n": 9,
+          "id": "ember"
+        },
+        {
+          "n": 10,
+          "id": "prism"
+        }
+      ]
+    },
+    {
+      "id": "set_wishes_egg",
+      "what": "What an egg wants to see",
+      "system": "nests",
+      "count": 6,
+      "rule": "One at a time, a new one when it is stroked; 2.5 minutes less each.",
+      "rows": [
+        {
+          "n": 1,
+          "wish": "a ring won here"
+        },
+        {
+          "n": 2,
+          "wish": "a ride through a mouse hole"
+        },
+        {
+          "n": 3,
+          "wish": "standing on the head of a hill"
+        },
+        {
+          "n": 4,
+          "wish": "a song in three sizes"
+        },
+        {
+          "n": 5,
+          "wish": "getting wet"
+        },
+        {
+          "n": 6,
+          "wish": "another egg"
+        }
+      ]
+    },
+    {
+      "id": "set_guests",
+      "what": "Guests of the week",
+      "system": "friends",
+      "count": 18,
+      "rule": "Two foreign families in each land, in its material, new each Saturday 05:00 UTC, the same everywhere (content/Calendar.luau); after sixteen weeks each has been in every land.",
+      "rows": [
+        {
+          "n": 1,
+          "calendar_week": 2972,
+          "land": "Toon Meadows",
+          "family": "mossbun",
+          "material": "ink"
+        },
+        {
+          "n": 2,
+          "calendar_week": 2972,
+          "land": "Toon Meadows",
+          "family": "dawnling",
+          "material": "ink"
+        },
+        {
+          "n": 3,
+          "calendar_week": 2972,
+          "land": "Jelly Lagoon",
+          "family": "boolet",
+          "material": "jelly"
+        },
+        {
+          "n": 4,
+          "calendar_week": 2972,
+          "land": "Jelly Lagoon",
+          "family": "inklet",
+          "material": "jelly"
+        },
+        {
+          "n": 5,
+          "calendar_week": 2972,
+          "land": "Clay Canyon",
+          "family": "cindlet",
+          "material": "clay"
+        },
+        {
+          "n": 6,
+          "calendar_week": 2972,
+          "land": "Clay Canyon",
+          "family": "gulperling",
+          "material": "clay"
+        },
+        {
+          "n": 7,
+          "calendar_week": 2972,
+          "land": "Plush Hills",
+          "family": "gravitoad",
+          "material": "plush"
+        },
+        {
+          "n": 8,
+          "calendar_week": 2972,
+          "land": "Plush Hills",
+          "family": "castlet",
+          "material": "plush"
+        },
+        {
+          "n": 9,
+          "calendar_week": 2972,
+          "land": "Foil Fair",
+          "family": "staticat",
+          "material": "foil"
+        },
+        {
+          "n": 10,
+          "calendar_week": 2972,
+          "land": "Foil Fair",
+          "family": "pengling",
+          "material": "foil"
+        },
+        {
+          "n": 11,
+          "calendar_week": 2972,
+          "land": "Painted Forest",
+          "family": "jellow",
+          "material": "paint"
+        },
+        {
+          "n": 12,
+          "calendar_week": 2972,
+          "land": "Painted Forest",
+          "family": "nullkit",
+          "material": "paint"
+        },
+        {
+          "n": 13,
+          "calendar_week": 2972,
+          "land": "Film City",
+          "family": "mudpuff",
+          "material": "film"
+        },
+        {
+          "n": 14,
+          "calendar_week": 2972,
+          "land": "Film City",
+          "family": "aurowl",
+          "material": "film"
+        },
+        {
+          "n": 15,
+          "calendar_week": 2972,
+          "land": "Fluff Peaks",
+          "family": "tinselkit",
+          "material": "fluff"
+        },
+        {
+          "n": 16,
+          "calendar_week": 2972,
+          "land": "Fluff Peaks",
+          "family": "eclipsette",
+          "material": "fluff"
+        },
+        {
+          "n": 17,
+          "calendar_week": 2972,
+          "land": "The Moon",
+          "family": "brassling",
+          "material": "moon"
+        },
+        {
+          "n": 18,
+          "calendar_week": 2972,
+          "land": "The Moon",
+          "family": "yetikit",
+          "material": "moon"
+        }
+      ]
+    },
+    {
       "id": "set_champions",
       "what": "Champions",
       "system": "ring",
       "count": 27,
-      "rule": "Three a land at 4, 6 and 8 hearts: the first has a habit one can see, the second a material trait, the third remembers your last fight.",
+      "rule": "Three a land at 2, 4 and 6 hearts; three of the 27 return each week under a turned rule, with a jar: the first has a habit one can see, the second a material trait, the third remembers your last fight.",
       "rows": [
         {
           "n": 1,
@@ -2320,17 +2596,17 @@
       "what": "Chapters of the book",
       "system": "nests",
       "count": 24,
-      "rule": "12 pages each; a full one lets the player name tomorrow's outbreak (family and material).",
+      "rule": "12 pages each; a full one lets the player invite one page of his choice as his own guest for a week.",
       "rows": [
         {
           "n": 1,
           "pages": "1 to 12",
-          "gives": "one named outbreak"
+          "gives": "one invitation"
         },
         {
           "n": 12,
           "pages": "133 to 144",
-          "gives": "one named outbreak and the coat of both parents to choose"
+          "gives": "one invitation and the coat of both parents to choose"
         },
         {
           "n": 24,

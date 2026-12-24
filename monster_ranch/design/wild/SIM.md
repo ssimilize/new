@@ -1,50 +1,55 @@
-# What the simulated players lived (24 Dec 2026)
+# What the simulated players lived, second round (24 Dec 2026)
 
-`fathom sim` on `design/fathom/economy.json`, 30 days: casual 15 min a day, regular 2 x 26 min, heavy 3 h. S1 to S5 pass, no target was changed. Later times from longer runs of the same file (regular 120 days, casual 240).
-**What it cannot show:** whether anything is a pleasure; friends, seasons, weather and people as news; the first 50 minutes (clock times from `lands/toon.md` 8, put in by hand). It picks what pays soonest and has no taste. Times below are hours *played*.
+The rules of NUMBERS 1, 4 to 6 and 13 (hearts of twenty pieces as in commit 8d443fe4) in `design/fathom/economy.json`, 120 days, three players: casual 15 min a day (30 h), regular 2 x 26 min (104 h), heavy 3 h (360 h). Casual also 240 days for what lies beyond. Times are hours *played*. No target and no number of the design was moved to fit; what would fit stands under "proposal" and is **not** in the economy.
+
+| Target | casual | regular | heavy |
+|---|---|---|---|
+| nine lights, heavy not before 12 h | 32.2 h, day 129 | 23.7 h, day 28 | **17.1 h, day 6: met** |
+| 36 families, 13 to 22 h | 29.4 h, day 118: **missed, late** | **21.7 h, day 25: met** | **14.9 h, day 5: met** |
+| 324 pages: heavy 5 weeks, regular 3 months | 48.6 h, day 195 (no target) | 53.7 h, day 63: **missed, 4 weeks early** | 53.4 h, day 18: **missed, half the time** |
+| ring at least 15 % in every week | **missed** in weeks 6 and 10 (13 %) | **missed** in weeks 7 to 9 (8, 6, 14 %) | **missed** in weeks 2 and 3 (7, 5 %) |
+| nothing above 35 % after day 14 | **missed**: rival 76 and 57 % (weeks 4, 14) | **missed**: dusk giant 49, race 47, cup 48, meetings 40 % (weeks 8, 10 to 12) | **met**, 30 % at most |
+| never more than 3 days without news | **met**, 3 | **missed**: 6 days from day 72, 34 from day 87 | **missed**: 6 days from day 58, 42 from day 79 |
+
+If each new patch counts as news, the heavy player never has an empty day and the regular one at most 6 in a row. Patches on day 120: 125 / 336 / 1,537 of 3,564.
 
 | Reached | casual | regular | heavy |
 |---|---|---|---|
-| first new friend, 3 lights | 1:35 to 2 min (given) | same | same |
-| Toon's own Hill, 4 lights | 74 min (day 5) | 65 min (day 2) | 55 min |
-| home step 3 / 5 / 7 / 10 | 1.3 / after day 30 | 1.1 / 7.4 / 18.7 / 94 | 1.0 / 9.0 / 18.1 / 56 |
-| first dream | 1.6 | 1.6 | 7.6 |
-| 8 lights: Mama as tall as a hill | 6.4 (day 26) | 5.1 (day 6) | 4.0 (day 2) |
-| all nine lights | 12.3 (day 50) | 10.0 (day 12) | 7.5 (day 3) |
-| all 36 families | 11.1 (day 45) | 8.9 (day 11) | 6.7 (day 3) |
-| dream floor 9 / 18 / 27 / 36 | floor 3 on day 30; 36 at 38 | 10.5 / 14.4 / 23.2 / 32.6 | 8.7 / 15.5 / 26.0 / 30.8 |
-| 100 pages | 16 (day 64) | 17 (day 20) | 27 (day 9) |
-| 324 pages | 56 (day 223) | 55 (day 64) | 55 (day 19) |
+| first land light / five lights (own hill) | 2.3 / 17.6 h | 2.2 / 15.0 h | 1.4 / 9.7 h |
+| first dream | 4.3 h | 4.0 h | 8.6 h |
+| home step 3 / 5 / 7 / 10 | 2.3 / 11.9 / 44 h / not in 60 h | 2.2 / 10.1 / 28.7 h / not in 104 h | 1.5 / 9.0 / 19.3 / 84 h |
+| dream floor 9 / 27 | 13.3 / 50 h | 13.1 / 42 h | 13.6 / 45 h |
+| 45 / 90 silver goals | 26.8 h / not in 60 h | 24.5 h / 89 on day 120 | 36.7 / 168 h (day 57) |
 
-| End of | casual | regular | heavy |
-|---|---|---|---|
-| day 1 | 2 families, 3 lights | 4 families, 3 lights | 15 families, 6 lights, 4 lands |
-| day 7 | 9 families, 4 lights, floor 3 | 26 families, 8 lights, 6 lands, step 4 | everything but the long run: 12 lights, 75 pages, step 7 |
-| day 30 | 26 families, 8 lights, step 4 | 169 pages, 12 lights, step 7, floor 27 | 324 pages, step 10, 94,000 stars left over |
+## Which rule causes the misses
 
-**Longest stretch without anything new (30 days):** casual 0.4 h, regular 1.4 h, heavy 6 h. The heavy player's last new thing comes on day 23, then none.
-**Hour 12 to 60, days without anything new:** regular 22 of 56, from day 47 several in a row (47 to 49, 51 to 52, 54 to 58). Casual 142 of 192 days, the longest run 30 days (178 to 207). Heavy 2 of 16, never two in a row. On 20 more of the regular's days the only news is a chapter or three floors.
-**Only one thing worth doing?** Not before day 14: averaged over day 2 to 7 and 8 to 14, the first choice takes 18 to 46 % of the time. Heavy, day 15 to 30: the gong 62 %, signs 24 %, all else 14 %.
+1. **The book: wishes and beds.** NUMBERS counts on 10 eggs a week (regular) and 35 (heavy). The rules give more: an unlimited chain of wishes at 2.5 minutes each eats the clock, and beds (2 hours, up to four, twice a day) come on top. The heavy player fills 131 pages in week 1.
 
-## What I changed (each a decision in `design/fathom/decisions.json`)
+| Tried, one run each | regular | heavy |
+|---|---|---|
+| as decided | day 63 | day 18 |
+| clock twice as long (20 / 30 / 40 min) | day 68 | day 22 |
+| wishes shorten nothing | day 60 | day 18 |
+| one bed egg a real day | day 75 | day 19 |
+| clock twice as long, wishes shorten nothing | day 64 | day 23 |
+| **all three** | **day 92** | **day 36** |
 
-- **D1** Dreams start on your record: with "three above" and three floors a dream nobody ever passes floor 3.
-- **D2** Home lights count families (56 at the end), not friends (about 150): otherwise everybody is big at home and the evening question is gone.
-- **D3** Home steps 5 to 10 are paid in pressed blocks: nothing the home makes was needed. **D4** Ten treats lure one missing page.
-- **D5** Leap 0 to 30 stars, once a sunrise: at 0 to 60 it paid twice anything else. **D6** Home pays for each new kind of thing, not for minutes.
-- **D7, D8** Sinks: three server plans a week, 30 pieces of clothing: 115,000 stars lay idle.
-- **D9 to D13** Numbers or conditions where the pages are silent: pages in deep dreams, what opens dreams and the walk, how a chord is learnt, nests by step, chapters of twelve pages.
-- Taken over late: NUMBERS 12, WAYS, ACTIVITIES, the first evening. My own cubs from foreign lands went out again (WAYS decides).
+2. **Ring too thin:** all of it falls into the weeks in which eggs and memories pay best. A ring gives a guest's page (18 a week, gone in a day or two) or a jar, and a jar is worth something only with an egg.
+3. **One activity too big (casual, regular):** with little time left over, one rule pays for a single goal (ribbons: rival; twelve cup rules: cup; giants at dusk) and the player does only that. Partly the simulator: it has no taste.
+4. **No news after about day 60:** the only new thing left is the weekly rule of the cups, and there are twelve. After week 12 nothing in the model is new, except patches.
+5. **Casual and the families:** three champions, twelve minutes of the Baron and the hill floors come one land after the other; at 15 minutes a day a land takes two weeks.
 
-## The ten weakest spots, worst first
+## Proposal, in this order
 
-1. **The ways empty the book.** Four certain signs a day of 24 minutes, "stuff of this land any time": the book is full after 55 h, for the heavy player on day 19 instead of after five weeks. The limit of one a day covers only foreign stuffs.
-2. **After the book nothing pulls.** Heavy from day 23, regular from day 64: only step 10, albums, cups, plans. None of these brings anything new in this model.
-3. **All 36 families in 7 to 9 h** (casual 11) instead of 18 to 25. The great find of the design is over in the first or second week.
-4. **The gong is the best-paid thing for whoever has everything.** 62 % of the evening is one event with four fixed phases.
-5. **The ring thins out.** Wild ones pay 38 stars a minute with the way there, the gong 77. All ring play together: casual a third of the time, but the regular 5 % and the heavy 2 % after day 14. Nobody ever chose a rival.
-6. **Casual players stall in dreams and home:** floor 3 and step 4 on day 30, and hardly an egg.
-7. **Lights stop at hour 10.** Twelve is right, but the middle third has no new body, only new sharing.
-8. **All nine lands open after 7 to 9 h** (regular, heavy): a land is finished in about an hour; its page of "hands" is seen once.
-9. **Eggs are too slow to matter beside ways:** at most six a day a nest, 1 to 6 % of the time, nobody carried one.
-10. **Mouse holes pay 39 a minute** with the way there, half of a race; the kitten's world is the least visited.
+- **All three brakes on the egg:** 20 / 30 / 40 minutes; a granted wish gives a memory and a cheer, no minutes; one bed egg a real day. Simulated for 120 days it also keeps lights (heavy 17.1 h) and families (19.7 and 15.5 h), and the ring is above 15 % in every week for all three. It was picked out of the six rows above, after a few rougher trials, so take it as a direction, not as proof. **It has a price:** meetings then take 61 % (regular, week 12) and up to 64 % (heavy, from week 4), and news still ends as before.
+- **News after week 8:** three champions a week, 18 guests and the dream of the week exist but bring nothing *new* once the book is full. Something that is new each week has to hang on them (a stitch of the week, a look only the dream of the week has). Not simulated.
+- **Ribbons** a few a week instead of ten in one go, against the 76 %. Not simulated.
+
+## Still weak, and what this cannot show
+
+- **The own hill comes at 15 h (regular), DESIGN promises about hour 7.** Different hearts make each land 2 to 3 h long. Either the promise moves or the first five lands get shorter. `fathom` stops S5 at this; I left it open.
+- S5 also stops at two gaps of 40 and 50 minutes without news between 4.3 and 5.8 h (regular), and at the walk and floor 27, which lie just beyond its 30 days (walk 19 h designed).
+- Heavy: 350,000 stars lie idle. Nobody ever repeats a mouse hole or waits for a weather.
+- **Assumed by me:** a Baron land story 12 minutes (ACTIVITIES 46), a small wrong thing 125 s, a wish 70 s, one great weather a game day, ten ribbons a season, champions at 2, 4 and 6 hearts (NUMBERS 1 still says the first at 4).
+- Greedy players without taste, friends or seasons; shares of time are the softest numbers here, days to a goal the firmest.
+- **As built the egg is quicker than simulated:** `systems/nests` (`HEAT`) warms it 1.5 times as fast beside a house and twice beside a hill. That is not in these runs; it makes the first miss worse.
