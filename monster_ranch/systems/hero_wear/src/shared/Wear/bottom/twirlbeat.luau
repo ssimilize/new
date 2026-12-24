@@ -17,7 +17,7 @@ return {
 	make = function(w)
 		local Field, Cut = w.Field, w.Cut
 		local c = w.colours
-		local cloth = w.Colour.mix(c.second, c.tip, 0.5)
+		local cloth = w.Colour.mix(c.second, c.tip or c.second, 0.5)
 		local pale = w.Colour.mix(cloth, c.main, 0.4)
 
 		local HEM = 1.455

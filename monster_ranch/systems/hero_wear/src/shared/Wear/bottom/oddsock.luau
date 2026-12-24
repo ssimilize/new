@@ -17,7 +17,6 @@ return {
 	set = "dragonlord",
 	tier = 3,
 	channels = { "second", "metal", "main" },
-	seat = "own",
 	make = function(w)
 		local Field, Cut, Loft = w.Field, w.Cut, w.Loft
 		local c = w.colours
@@ -133,8 +132,22 @@ return {
 				return hem.far(x, y, z) - RIM
 			end),
 			red,
-			0
+			if w.far then 0.034 else 0.02 -- (without it a cream skirt could be skin from behind)
 		)
+		if w.far then
+			-- The slits are not cut there: a line each.
+			Cut.split(
+				skirt,
+				outer(function(x, y, z)
+					local at = math.abs(math.atan2(x, -z))
+					return math.min(
+						0.024 - math.min(math.abs(at - 0.524), math.abs(at - 2.72)) * 0.6,
+						TOP - y
+					)
+				end),
+				w.ink
+			)
+		end
 		w:Put(skirt, {
 			name = "skirt",
 			line = INK,

@@ -23,7 +23,9 @@ Names in Spanish and Portuguese: `src/shared/Text.luau`.
    `poses`, `flight`, `far`, and `INK=gold` / `INK=neon` in front of `sheet`. Edges large:
    `python systems/hero_wear/tools/zoom.py build/shots/hw_<set>_wear.png 60,560 1210,560`.
 6. **Count.** `lune run systems/hero_wear/tools/count <set>`: near at most 5500 for a top, 4500 trousers, 3500 shoes, 1800
-   gloves, a third of that from afar. Then `lune run scripts/test -- hero/pieces_1 .. hero/pieces_8`.
+   gloves, a third of that from afar. Then `lune run systems/hero_wear/tools/check <set> ...`: the spec of the pieces for these
+   sets alone, in seconds (names, limits, nothing over the eyes, trousers that never look like skin). The whole spec has the last
+   word: `lune run scripts/test -- hero/pieces_1 .. hero/pieces_8`, two files at once, or the PC runs out of memory.
 
 Set 1 took long, the tools and parts were made on it. Set 3, the second one, took **15 minutes** from the empty file to four
 pieces and mended pinwheels, and three new parts were made on the way. Then somebody who did not make it looked at it beside
