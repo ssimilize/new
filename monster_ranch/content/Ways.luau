@@ -41,7 +41,7 @@ local List: { Way } = {
 	},
 	{
 		id = "stowaway",
-		system = "home",
+		system = "stowaway",
 		sign = "Your giant scratches itself",
 		act = "Bath day: look through its fur",
 	},

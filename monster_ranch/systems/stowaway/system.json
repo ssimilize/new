@@ -1,0 +1,32 @@
+{
+	"id": "stowaway",
+	"name": "Stowaway",
+	"purpose": "Way 6: somebody rides along in the fur of your giant, and a bath in four sizes brings it into your hands.",
+	"lane": "folk",
+	"milestone": "M2",
+	"moscow": "must",
+	"depends_on": [
+		"big",
+		"land",
+		"mount",
+		"friends",
+		"wild"
+	],
+	"api": [
+		"server Stowaway:Itch(player), Stowaway:Now(player)",
+		"shared Rules.at(row, now), Rules.dry(at)"
+	],
+	"events": [
+		"Events Slip",
+		"Events Found",
+		"Topics Found"
+	],
+	"extension_points": [
+		"who comes from which land is a row in shared/Config FROM"
+	],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 0.5,
+		"instances": 60
+	}
+}
