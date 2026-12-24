@@ -239,8 +239,8 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hat/missingbutton` | The Missing One | readyornot | 2 | 906 | 284 | built, waits for its judge |
 | `hair/heavythoughts` | Heavy Thoughts | limitbreaker | 3 | 5502 | 958 | built, waits for its judge |
 | `hair/landingpad` | Landing Pad | pilotzero | 3 | 5908 | 1174 | built, waits for its judge |
-| `hair/doubleknot` | Double Knot | ribbonvow | 3 | 6534 | 1398 | built, waits for its judge |
-| `hair/lopsided` | Lopsided | nightschool | 3 | 4274 | 1066 | built, waits for its judge |
+| `hair/doubleknot` | Double Knot | ribbonvow | 3 | 6548 | 1414 | built, waits for its judge |
+| `hair/lopsided` | Lopsided | nightschool | 3 | 4518 | 1120 | built, waits for its judge |
 | `hair/halfmast` | Half Mast | moonpatrol | 3 | 6216 | 1140 | built, waits for its judge |
 | `hair/saltandwind` | Salt and Wind | grandvoyage | 3 | 4624 | 1362 | built, waits for its judge |
 | `hair/timeout` | Time-Out | setpoint | 3 | 5270 | 1500 | built, waits for its judge |

@@ -7,14 +7,12 @@
 local Systems = game:GetService("ReplicatedStorage").Systems
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
-local Band = require(Build.Band)
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Shell = require(Build.Shell)
 local Slick = require(Build.Slick)
 local Small = require(Build.Small)
 local Tone = require(Build.Tone)
-local Tube = require(Build.Tube)
 local Bow = require(Systems.HeroWings.Build.Bow)
 local Star = require(Systems.HeroWings.Build.Star)
 
@@ -116,6 +114,7 @@ return {
 					rise = false,
 					rings = 16,
 					thick = 0.24,
+					dark = 0.31, -- the shadow of the combed half above it
 					lines = 2,
 				}
 			)
@@ -141,48 +140,6 @@ return {
 			rows = 6,
 			edge = 0.08,
 			from = { { 84, 12 }, { 108, 14 }, { 134, 16 }, { 160, 18 } },
-		})
-
-		-- Where the two halves part, the hair is twisted into a slim roll, from behind one ear to behind the other.
-		local roll = {}
-		for i = 0, 12 do
-			local turn = 98 + 164 * i / 12
-			local y = 0.13 - 0.15 * (abs(turn - 180) / 82) ^ 1.5
-			local r = Band.head(w, turn, y) + 0.2
-			roll[i + 1] = head + V(sin(math.rad(turn)) * r, y, -math.cos(math.rad(turn)) * r)
-		end
-		local rope = Tube.make(w, { path = roll, wide = 0.13, sides = 5, rings = 16, colour = c.hair })
-		if not far then
-			local long = rope.long
-			local function groove(p: number, q: number, h: number): number
-				local t = p * long / 0.24 - math.atan2(h, q) / (2 * pi) * 2
-				return t - math.floor(t)
-			end
-			rope.rules = {
-				{
-					field = function(_, _, _, _, _, _, p, q, h)
-						return (0.3 - groove(p, q, h)) * 0.24
-					end,
-					inside = shaded(hair, c.hair),
-				},
-				{
-					field = function(_, _, _, _, _, _, p, q, h)
-						local t = groove(p, q, h)
-						return 0.012 - math.min(t, 1 - t) * 0.24
-					end,
-					inside = hair.line,
-				},
-			}
-		end
-		w:Put(rope, {
-			name = "roll",
-			finish = hair.finish,
-			bind = "neck",
-			home = "neck",
-			line = 0.026,
-			tones = false,
-			far = true,
-			thin = if far then false else nil,
 		})
 
 		-- ── The bow ──

@@ -89,11 +89,11 @@ return {
 				local z = (1 - flat) * (rest + 9 * s.lift + 1.6 * sin(t * 0.9 + k * 1.3))
 					+ flat * (7 * Move.beat(s.phase - 0.5 - late) * much - (10 + 6 * k) * dive)
 					+ clamp(s.jolt.Y * 0.05, -9, 16)
-				y = Move.spring(own, "y", y, 12 - k, 0.34, dt)
-				z = Move.spring(own, "z", z, 9 - 0.8 * k, 0.42, dt)
+				y = Move.spring(own, "y" .. i, y, 12 - k, 0.34, dt)
+				z = Move.spring(own, "z" .. i, z, 9 - 0.8 * k, 0.42, dt)
 				local x = Move.spring(
 					own,
-					"x",
+					"x" .. i,
 					(1 - flat) * clamp(s.jolt.Z * 0.07 + s.air.Z * 0.7, -20, 26),
 					8 - k * 0.6,
 					0.14,
@@ -104,9 +104,9 @@ return {
 			local y = 34 * Move.beat(s.phase - 0.9 - late * 0.6) * much - 12 * dive
 			local z = (1 - flat) * ((if k > 2 then 5 else -9) + 3 * sin(t * 1.4 + k * 1.7))
 				+ flat * 6 * sin(t * 2.1 - k)
-			y = Move.spring(own, "y", y, 11 - k, 0.24, dt)
-			z = Move.spring(own, "z", z + clamp(s.turn * 0.07, -12, 12) * side, 7, 0.18, dt)
-			local x = Move.spring(own, "x", (1 - flat) * clamp(s.air.Z * 0.6, -14, 22), 6, 0.12, dt)
+			y = Move.spring(own, "y" .. i, y, 11 - k, 0.24, dt)
+			z = Move.spring(own, "z" .. i, z + clamp(s.turn * 0.07, -12, 12) * side, 7, 0.18, dt)
+			local x = Move.spring(own, "x" .. i, (1 - flat) * clamp(s.air.Z * 0.6, -14, 22), 6, 0.12, dt)
 			return CFrame.Angles(rad(x), 0, 0) * Move.turn(0, y * side, z * side)
 		end
 		local chain = w:Chain({

@@ -107,8 +107,9 @@ return {
 			move = function(i: number, s: any): CFrame
 				local one = LIST[i]
 				local own, dt, t = s.own, s.dt, s.time + i * 1.7
-				local flat = Move.spring(own, "flat", s.flat, 5.5 - i * 0.3, 0.55, dt)
-				local dive = Move.spring(own, "dive", clamp((s.sweep - 26) / 16, 0, 1) * s.flat, 5, 0.6, dt)
+				local flat = Move.spring(own, "flat" .. i, s.flat, 5.5 - i * 0.3, 0.55, dt)
+				local dive =
+					Move.spring(own, "dive" .. i, clamp((s.sweep - 26) / 16, 0, 1) * s.flat, 5, 0.6, dt)
 				local k = if one.rest.X > 0.5 then 1 elseif one.rest.X < -0.5 then -1 else 0
 				local goal = one.rest:Lerp(one.fly, clamp(flat, 0, 1.1)):Lerp(one.dive, clamp(dive, 0, 1.05))
 				-- Every stroke is a pull: outwards and up, the outer ones a beat later.
@@ -126,16 +127,15 @@ return {
 				) * (1 - 0.55 * s.flat)
 				goal += away + V(0.07 * sin(t * 0.9), 0.09 * sin(t * 1.25), 0.06 * sin(t * 0.7))
 				local quick = 6.2 - i * 0.35
-				local x = Move.spring(own, "x", goal.X, quick, 0.24, dt)
-				local y = Move.spring(own, "y", goal.Y, quick, 0.24, dt)
-				local z = Move.spring(own, "z", goal.Z, quick, 0.24, dt)
+				local x = Move.spring(own, "x" .. i, goal.X, quick, 0.24, dt)
+				local y = Move.spring(own, "y" .. i, goal.Y, quick, 0.24, dt)
+				local z = Move.spring(own, "z" .. i, goal.Z, quick, 0.24, dt)
 				-- It turns to and fro on its string and leans away from where it is drawn; in the air its face looks back.
 				local look = (13 * sin(t * 0.55) + 6 * sin(t * 1.3)) * (1 - 0.5 * s.flat)
 				local lean = one.lean * (0.6 + 0.4 * sin(t * 0.8)) - (x - goal.X) * 24
-				local p = points[i]
-				return CFrame.new(V(x, y, z))
+				-- (It turns about its own middle: what is told here begins at its point.)
+				return CFrame.new(V(x, y, z) - points[i])
 					* Move.turn(-38 * flat * (1 - dive) - 60 * dive, look, lean)
-					* CFrame.new(-p)
 			end,
 		})
 		local home = w.Figure.bind("waist"):Inverse()

@@ -33,7 +33,26 @@ local Act = {}
 
 local clamp = math.clamp
 
-Act.spring = Move.spring -- (own, key, goal, quick, calm, dt)
+-- The springs of one hat lie in one table. Two parts that both say "x" would share one, and stand between their two goals: so each
+-- part's keys carry its number. What parts tell each other through `own` stays shared.
+local now = 0
+local keys: { { [any]: string } } = {}
+function Act.spring(own: any, key: any, goal: number, quick: number, calm: number, dt: number): number
+	if now > 0 then
+		local mine = keys[now]
+		if not mine then
+			mine = {}
+			keys[now] = mine
+		end
+		local name = mine[key]
+		if not name then
+			name = now .. ":" .. key
+			mine[key] = name
+		end
+		key = name
+	end
+	return Move.spring(own, key, goal, quick, calm, dt)
+end
 
 local function soft(t: number): number
 	t = clamp(t, 0, 1)
@@ -89,7 +108,10 @@ function Act.new(w: any, list: { any }): any
 		points = points,
 		from = from,
 		move = function(i, s)
-			return list[i][3](s, s.own)
+			now = i
+			local place = list[i][3](s, s.own)
+			now = 0
+			return place
 		end,
 	})
 	local act: any = {}
@@ -113,10 +135,10 @@ function Act.loose(o: any?): (any, any) -> CFrame
 	return function(s, own)
 		local dt, jolt = s.dt, s.jolt
 		local roll =
-			Move.spring(own, "roll", clamp(jolt.X * 0.035 - s.turn * 0.018, -7, 7) * much, 13, 0.24, dt)
-		local nod = Move.spring(own, "nod", clamp(-jolt.Z * 0.035, -7, 7) * much, 13, 0.24, dt)
+			Act.spring(own, "roll", clamp(jolt.X * 0.035 - s.turn * 0.018, -7, 7) * much, 13, 0.24, dt)
+		local nod = Act.spring(own, "nod", clamp(-jolt.Z * 0.035, -7, 7) * much, 13, 0.24, dt)
 		-- What falls on its feet: the hat comes a moment later.
-		local up = Move.spring(own, "up", clamp(math.abs(jolt.Y) * 0.0011, 0, 0.12) * much, 16, 0.22, dt)
+		local up = Act.spring(own, "up", clamp(math.abs(jolt.Y) * 0.0011, 0, 0.12) * much, 16, 0.22, dt)
 		local fast = clamp((s.speed - 14) / 26, 0, 1)
 		up += fast * (0.03 + 0.022 * Move.wave(s.time * 19, 1)) * much + s.lift * 0.05 * (1 + math.sin(
 			s.time * 3
@@ -134,8 +156,8 @@ function Act.mass(o: any?): (any, any) -> CFrame
 		local x = clamp(jolt.X * 0.06 - s.turn * 0.045 + air.X * 0.26, -13, 13) * much
 		local z = clamp(jolt.Z * 0.06 + air.Z * 0.26, -9, 12) * much
 		local y = clamp(air.Y * 0.004 - jolt.Y * 0.0008, -0.1, 0.12) * much
-		x, z = Move.spring(own, "x", x, quick, 0.2, dt), Move.spring(own, "z", z, quick, 0.2, dt)
-		y = Move.spring(own, "y", y, quick * 1.2, 0.17, dt) + s.lift * 0.05 * math.sin(s.time * 3.1)
+		x, z = Act.spring(own, "x", x, quick, 0.2, dt), Act.spring(own, "z", z, quick, 0.2, dt)
+		y = Act.spring(own, "y", y, quick * 1.2, 0.17, dt) + s.lift * 0.05 * math.sin(s.time * 3.1)
 		return CFrame.new(0, y, 0) * Move.turn(z, 0, x)
 	end
 end
@@ -153,9 +175,9 @@ local function quiver(i: number, way: Vector3, quick: number, much: number): (an
 		local x = clamp(air.X * 0.0055 + jolt.X * 0.001, -0.14, 0.14)
 		local y = clamp(air.Y * 0.0048 - jolt.Y * 0.0011, -0.15, 0.17)
 		local z = clamp(air.Z * 0.0055 + jolt.Z * 0.001, -0.11, 0.16)
-		x = Move.spring(own, "x" .. i, x * much, own_, 0.14, dt)
-		y = Move.spring(own, "y" .. i, y * much, own_ * 1.1, 0.12, dt)
-		z = Move.spring(own, "z" .. i, z * much, own_, 0.14, dt)
+		x = Act.spring(own, "x" .. i, x * much, own_, 0.14, dt)
+		y = Act.spring(own, "y" .. i, y * much, own_ * 1.1, 0.12, dt)
+		z = Act.spring(own, "z" .. i, z * much, own_, 0.14, dt)
 		-- It breathes at rest, flutters in the wind, boils in the awakening.
 		local out = 0.01 * math.sin(s.time * 1.9 + i * 1.7)
 			+ fast * 0.036 * math.sin(s.time * 13 + i * 2.1)
@@ -232,8 +254,8 @@ function Act.nose(o: any?): (any, any) -> CFrame
 		if s.speed > 8 or s.lift > 0.1 then
 			slip = 0
 		end
-		local hop = Move.spring(own, "hop", clamp(math.abs(s.jolt.Y) * 0.0007, 0, 0.08), 18, 0.25, s.dt)
-		local tilt = Move.spring(own, "tilt", clamp(s.jolt.X * 0.016 - s.turn * 0.006, -4, 4), 15, 0.25, s.dt)
+		local hop = Act.spring(own, "hop", clamp(math.abs(s.jolt.Y) * 0.0007, 0, 0.08), 18, 0.25, s.dt)
+		local tilt = Act.spring(own, "tilt", clamp(s.jolt.X * 0.016 - s.turn * 0.006, -4, 4), 15, 0.25, s.dt)
 		local place = CFrame.new(0, hop - slip * 0.8, -slip * 0.45) * Move.turn(0, 0, tilt)
 		return if drop then place * drop(s, own) else place
 	end

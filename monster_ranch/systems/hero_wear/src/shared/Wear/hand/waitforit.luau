@@ -47,7 +47,7 @@ return {
 						Move.spring(own, "z", clamp(s.jolt.X * 0.1 - s.turn * 0.12, -30, 30), 12, 0.1, dt)
 					return Move.turn(x + 2 * sin(t * 2.3), 0, z + 2.5 * sin(t * 1.7))
 				end
-				local x = Move.spring(own, "x", clamp(s.jolt.Z * 0.08, -16, 16) - 30 * throw, 17, 0.12, dt)
+				local x = Move.spring(own, "pie", clamp(s.jolt.Z * 0.08, -16, 16) - 30 * throw, 17, 0.12, dt)
 				local up = Move.spring(
 					own,
 					"up",

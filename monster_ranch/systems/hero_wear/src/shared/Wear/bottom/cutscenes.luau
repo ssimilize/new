@@ -91,11 +91,15 @@ return {
 				x += 8 * walk * (1 + sin(t * 13.5 + i * 2.1)) + (2 + 7 * s.flat) * sin(
 					t * (3 + s.flat * 6) + i * 1.9
 				)
-				x = Move.spring(own, "x", x, 8 + i % 3 * 2, 0.16, dt)
+				x = Move.spring(own, "x" .. i, x, 8 + i % 3 * 2, 0.16, dt)
 				local z = clamp(s.turn * 0.09 - s.jolt.X * 0.07, -18, 18) + 5 * walk * sin(t * 6.75 + i)
-				z = Move.spring(own, "z", z, 8, 0.16, dt)
+				z = Move.spring(own, "z" .. i, z, 8, 0.16, dt)
 				-- Each one stands still, and then it is somewhere else.
-				return Move.turn(-max(Film.held(own, "xx", x, s), -2), 0, Film.held(own, "zz", z, s))
+				return Move.turn(
+					-max(Film.held(own, "xx" .. i, x, s), -2),
+					0,
+					Film.held(own, "zz" .. i, z, s)
+				)
 			end,
 		})
 		local bones, soft = chain.bones, w.Bind.soft

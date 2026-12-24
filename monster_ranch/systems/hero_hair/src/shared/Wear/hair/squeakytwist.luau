@@ -15,13 +15,13 @@ local OWN = 0xFF7AC6 -- the hair it was drawn in
 
 -- The pigtail at her right, from the middle of the head: where it is twisted off, and how fat the piece before is.
 local TAIL = {
-	V(0.86, 0.5, 0.16),
-	V(1.36, 0.6, 0.2),
-	V(1.5, 1.14, 0.22),
-	V(1.4, 1.68, 0.2),
-	V(1.56, 2.12, 0.16),
+	V(0.84, 0.52, 0.14),
+	V(1.34, 0.7, 0.18),
+	V(1.5, 1.3, 0.2),
+	V(1.38, 1.92, 0.18),
+	V(1.54, 2.46, 0.14),
 }
-local FAT = { 0.18, 0.2, 0.19, 0.16 }
+local FAT = { 0.21, 0.26, 0.25, 0.21 }
 
 return {
 	id = "squeakytwist",

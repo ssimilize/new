@@ -93,8 +93,8 @@ return {
 				-- The beam is light: it does not wobble, it swings like a lamp that somebody turns.
 				local z = (1 - flat) * (-66 + 7 * s.lift + 1.5 * sin(t * 0.8 + side)) + flat * (9 - 34 * dive)
 				local y = 20 * Move.beat(s.phase - 0.2) * much - 40 * dive
-				z = Move.spring(own, "z", z + clamp(s.turn * 0.06, -10, 10) * side, 9, 0.6, dt)
-				y = Move.spring(own, "y", y + (1 - flat) * -24, 9, 0.6, dt)
+				z = Move.spring(own, "z" .. i, z + clamp(s.turn * 0.06, -10, 10) * side, 9, 0.6, dt)
+				y = Move.spring(own, "y" .. i, y + (1 - flat) * -24, 9, 0.6, dt)
 				return Move.turn(0, y * side, z * side)
 			end
 			-- The shadow beats up and down within the light, and only when a picture changes.
@@ -102,7 +102,7 @@ return {
 			local want = if k == 1
 				then flat * (15 * flap * max(much, 0.25) - 4) + (1 - flat) * (4 + 5 * sin(t * 1.6))
 				else flat * (24 * flap * max(much, 0.25)) + (1 - flat) * (-10 + 8 * sin(t * 1.6 - 0.9))
-			local z = Film.held(own, "z", Move.spring(own, "f", want, 16, 0.4, dt), s)
+			local z = Film.held(own, "h" .. i, Move.spring(own, "f" .. i, want, 16, 0.4, dt), s)
 			return Move.turn(0, 0, z * side)
 		end
 		local chain = w:Chain({

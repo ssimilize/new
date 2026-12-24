@@ -56,11 +56,13 @@ return {
 		local back = SET:Inverse()
 		Press(w, function(a, b, z)
 			local p = back * V(a, b, z)
-			if p.Y < -0.1 then
+			local r = sqrt(p.X * p.X + p.Z * p.Z)
+			-- (It clears only the ring it sits on: whatever stands up beside it, a pigtail or an ear, stays as it is.)
+			if p.Y < -0.1 or r > R + THICK + 0.24 then
 				return -1
 			end
-			return max(sqrt(p.X * p.X + p.Z * p.Z) - 0.72, p.Y - 0.9)
-		end)
+			return max(r - 0.72, p.Y - 0.9)
+		end, true)
 		local function put(shape: any, name: string, at: CFrame, bind: any, line: number)
 			local place = SET * at
 			local own = Small.at(w, place.Position, place.Rotation)
