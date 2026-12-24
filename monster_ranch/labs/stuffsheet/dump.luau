@@ -1,12 +1,19 @@
 -- For sheet.py: the bodies of the recipes as numbers, one file each in build/stuffsheet/. No Studio, no picture slot.
---		lune run labs/stuffsheet/dump -- ink plush jelly [--form 3] [--line staticat] [--side 256] [--coat golden] [--part 1/3]
+--		lune run labs/stuffsheet/dump -- ink plush jelly [--form 3] [--line staticat] [--side 256] [--coat golden] [--part 1/3]   (the stuff "none" = as she comes)
 -- A file: "SHEET1", triangles (u32), then for each triangle 3 x { place, normal, uv } as f32, picture and group as i32; pictures
 -- { width u32, RGBA }; groups { see-through f32, neon u32, red green blue f32 }. The face is the everyday one: open eyes, smile.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 
 local ROOT = string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")
-require("../../scripts/runtime/Loader").init(ROOT)
+local Loader = require("../../scripts/runtime/Loader")
+local Native = require("./native")
+Loader.init(ROOT)
+Native.load(Loader, {
+	"core/client/Critters/Stuffs/Form.luau",
+	"core/client/Critters/Stuffs/Recipes.luau",
+	"core/client/Critters/Unpack.luau",
+})
 local TestKernel = require("../../scripts/runtime/TestKernel")
 local ClientHarness = require("../../scripts/runtime/ClientHarness")
 
@@ -48,6 +55,17 @@ local Kept = c:require(Critters.Kept)
 local Looks = c:require(Critters.Looks)
 local Coats = c:require(c.world.game:GetService("ReplicatedStorage").Content.Coats)
 Recipes.Side = side
+local rigOf = Shapes.rig
+Shapes.rig = function(...)
+	local rig = rigOf(...)
+	return rig and Native.convert(rig)
+end
+Recipes.Of.none = { -- as she comes from the workshop, to compare
+	tint = function(colour)
+		return colour
+	end,
+	look = {},
+}
 
 local function none() end
 local function everyday(name: string): boolean
@@ -62,8 +80,8 @@ local function dump(line: string, stuff: string)
 	local shape = Recipes.shape(line, form, stuff, false, none)
 	local recipe, bones = shape.recipe, shape.rig.bones
 	shape.k.frame = 1
-	local shade = recipe.shade(shape.k)
-	for _, skin in shape.body.skins do
+	local shade = recipe.shade and recipe.shade(shape.k)
+	for _, skin in if shade then shape.body.skins else {} do
 		Form.paint(skin, shade, recipe.tint, none)
 	end
 	for _, skin in shape.inner.skins do

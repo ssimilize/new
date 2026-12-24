@@ -4,6 +4,8 @@
         -> build/stuffsheet/<stuffs>_<form>_<n>.png, six families each, for every stuff: near from the front, from behind, and small
     through the queue:  python tools/line.py stuff + view ! python labs/stuffsheet/sheet.py ink plush jelly --form 2
 
+`none` is a stuff, too: as she comes from the workshop, to compare. A body takes two or three seconds (native.luau).
+
 What it shows truly: shape, colours, drawings, what lies over what. What it does not: the shine of Glass and Foil, shadows, the pose.
 """
 import os, subprocess, sys

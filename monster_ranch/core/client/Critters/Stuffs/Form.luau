@@ -57,11 +57,36 @@ local function luma(c: Vector3): number
 end
 Form.luma = luma
 
+local LINE = 0.28 -- darker than that is ink, if what is around it is not dark, too
+local STROKE = 0.016 -- half as wide a black band is a line somebody drew and no colour of hers; 1 = the height of the body
+
 local function dot(part: Any, u: number, v: number): Vector3
 	local w = part.width
 	local x, y = clamp(floor(u * w), 0, w - 1), clamp(floor(v * w), 0, w - 1)
 	local at = (y * w + x) * 4
 	return v3(readu8(part.pixels, at), readu8(part.pixels, at + 1), readu8(part.pixels, at + 2)) / 255
+end
+
+-- The colour a triangle has, without a black line that only runs through it.
+local PLACES = { { 1 / 3, 1 / 3, 2 }, { 2 / 3, 1 / 6, 1 }, { 1 / 6, 2 / 3, 1 }, { 1 / 6, 1 / 6, 1 } }
+local function coatOf(part: Any, a: Vector2, b: Vector2, c: Vector2): Vector3
+	local seen, high = table.create(4), 0
+	for k, place in PLACES do
+		local wa, wb = place[1], place[2]
+		local uv = a * wa + b * wb + c * (1 - wa - wb)
+		local one = dot(part, uv.X, uv.Y)
+		seen[k] = one
+		high = max(high, luma(one))
+	end
+	local sum, share = ZERO, 0
+	for k, one in seen do
+		local light = luma(one)
+		if light >= LINE or light >= high * 0.5 then
+			sum += one * PLACES[k][3]
+			share += PLACES[k][3]
+		end
+	end
+	return sum / share
 end
 
 -- Jelly and film bodies carry closed skins that look inwards: a rim for one stuff, a black hole for every other. Pieces that
@@ -337,14 +362,7 @@ local function skinOf(part: Any, faces: { any }, swatches: boolean, names: { str
 		if swatch then
 			colour = swatch[a]
 		else
-			local ua, ub, uc = uvs[a], uvs[b], uvs[c]
-			local mid = (ua + ub + uc) / 3
-			colour = (
-				dot(part, mid.X, mid.Y) * 2
-				+ dot(part, (mid.X + ua.X) / 2, (mid.Y + ua.Y) / 2)
-				+ dot(part, (mid.X + ub.X) / 2, (mid.Y + ub.Y) / 2)
-				+ dot(part, (mid.X + uc.X) / 2, (mid.Y + uc.Y) / 2)
-			) / 5
+			colour = coatOf(part, uvs[a], uvs[b], uvs[c])
 		end
 		local ia, ib, ic = weld[a], weld[b], weld[c]
 		local pa, pb, pc = wp[ia], wp[ib], wp[ic]
@@ -385,6 +403,78 @@ local function skinOf(part: Any, faces: { any }, swatches: boolean, names: { str
 		end
 		return to
 	end
+	-- A line drawn along the rim of an ear is none of her colours either, or cloth would have a broad brown hem there (Bloomhare).
+	-- What is dark, but nowhere wider than a stroke, takes the colour from beside it.
+	do
+		local around = colours
+		for _ = 1, 6 do
+			around = soften(around, ZERO)
+		end
+		rest()
+		local far, dark, any = table.create(count, 0), table.create(count, false), false
+		for i = 1, count do
+			local light = luma(colours[i])
+			if light < LINE and light < luma(around[i]) * 0.72 then
+				far[i], dark[i], any = 1, true, true
+			end
+		end
+		if any then
+			local function along(fn: (number, number, number) -> ())
+				for _, f in faces do
+					local a, b, c = weld[f[1]], weld[f[2]], weld[f[3]]
+					if dark[a] or dark[b] or dark[c] then
+						local ab, bc, ca =
+							(wp[a] - wp[b]).Magnitude, (wp[b] - wp[c]).Magnitude, (wp[c] - wp[a]).Magnitude
+						fn(a, b, ab)
+						fn(b, a, ab)
+						fn(b, c, bc)
+						fn(c, b, bc)
+						fn(c, a, ca)
+						fn(a, c, ca)
+					end
+				end
+			end
+			for _ = 1, 6 do
+				along(function(a, b, long)
+					far[a] = min(far[a], far[b] + long)
+				end)
+			end
+			local wide = table.create(count, 1) -- how far the middle of a wide dark field is away
+			for i = 1, count do
+				wide[i] = if far[i] > STROKE then 0 else 1
+			end
+			for _ = 1, 6 do
+				along(function(a, b, long)
+					if dark[a] and dark[b] then
+						wide[a] = min(wide[a], wide[b] + long)
+					end
+				end)
+			end
+			rest()
+			for i = 1, count do
+				dark[i] = dark[i] and wide[i] > STROKE * 1.6
+			end
+			for _ = 1, 8 do
+				local to, n, left = {}, {}, false
+				along(function(a, b)
+					if dark[a] then
+						left = true
+						if not dark[b] then
+							to[a] = (to[a] or ZERO) + colours[b]
+							n[a] = (n[a] or 0) + 1
+						end
+					end
+				end)
+				for i, all in to do
+					colours[i], dark[i] = all / n[i], false
+				end
+				if not left then
+					break
+				end
+			end
+		end
+	end
+	rest()
 	local soft = soften(soften(colours, ZERO), ZERO)
 	rest()
 	-- Folds and rays painted into the picture are no coat. Where the colour jumps to and fro over a whole patch, and not only
@@ -920,7 +1010,7 @@ function Form.paint(
 end
 
 -- What hangs together is one piece: for each corner fn(how wide its piece is: the root of half its surface).
-function Form.pieces(skin: Skin, fn: (number) -> number): { number }
+function Form.pieces(skin: Skin, fn: (number) -> any): { any }
 	local up = table.create(skin.count)
 	for i = 1, skin.count do
 		up[i] = i
@@ -955,6 +1045,93 @@ function Form.pieces(skin: Skin, fn: (number) -> number): { number }
 		out[i] = one
 	end
 	return out
+end
+
+-- How round she is at each corner: the radius there, at most `most`; a bristle has a small one, a belly a large one. An average of
+-- the corners around, so that the sharp rim of a leaf still belongs to the leaf.
+function Form.round(skin: Skin, most: number): { number }
+	local weld, places, normals = skin.weld, skin.places, skin.normals
+	local value, share = table.create(skin.count, 0), table.create(skin.count, 0)
+	local function radius(a: number, b: number): number
+		return (places[a] - places[b]).Magnitude / max(1e-3, (normals[a] - normals[b]).Magnitude)
+	end
+	for _, f in skin.faces do
+		local a, b, c = weld[f[1]], weld[f[2]], weld[f[3]]
+		local area = (places[b] - places[a]):Cross(places[c] - places[a]).Magnitude + 1e-9
+		local r = min(most, radius(a, b), radius(b, c), radius(c, a)) * area
+		value[a] += r
+		value[b] += r
+		value[c] += r
+		share[a] += area
+		share[b] += area
+		share[c] += area
+	end
+	for _ = 1, 3 do
+		local sum, all = table.clone(value), table.clone(share)
+		for _, f in skin.faces do
+			local a, b, c = weld[f[1]], weld[f[2]], weld[f[3]]
+			local v, s = value[a] + value[b] + value[c], share[a] + share[b] + share[c]
+			sum[a] += v
+			sum[b] += v
+			sum[c] += v
+			all[a] += s
+			all[b] += s
+			all[c] += s
+		end
+		for i = 1, skin.count do -- small numbers again, the share between them is what counts
+			local s = max(1e-12, all[i])
+			value[i], share[i] = sum[i] / s * share[i], share[i]
+		end
+	end
+	for i = 1, skin.count do
+		value[i] = if share[i] > 0 then value[i] / share[i] else most
+	end
+	return value
+end
+
+-- The outline of a cartoon body is modelled: black ribbons around ears and folds. Nothing sewn, kneaded or poured has these; there
+-- they become a hem, a darker tone of the colour beside them. Real black (paws, a black cat) is wider and rounder than a ribbon.
+function Form.hems(skins: { Skin })
+	local lines, points = {}, {}
+	for _, skin in skins do
+		local round = Form.round(skin, 0.08)
+		local pieces = {}
+		local of = Form.pieces(skin, function(size): any
+			local one = { size = size, count = 0, light = 0, round = 0 }
+			table.insert(pieces, one)
+			return one
+		end) :: any
+		for i = 1, skin.count do
+			local one = of[i]
+			one.count += 1
+			one.light += luma(skin.colours[i])
+			one.round += round[i]
+			one.head = one.head or skin.group[i] == "head" -- a nose stays a nose
+		end
+		for _, one in pieces do
+			local count = one.count
+			one.line = not one.head
+				and one.light / count < 0.12
+				and (one.round / count < 0.011 or one.size < 0.022)
+		end
+		for i = 1, skin.count do
+			if of[i].line then
+				table.insert(lines, { skin = skin, corner = i })
+			elseif luma(skin.colours[i]) > 0.12 then
+				table.insert(points, { at = skin.places[i], colour = skin.colours[i] })
+			end
+		end
+	end
+	if #lines == 0 or #points == 0 then
+		return
+	end
+	local near = Form.near(points, 0.09)
+	for _, line in lines do
+		local one = near(line.skin.places[line.corner])
+		if one then
+			line.skin.colours[line.corner] = one.colour * 0.74
+		end
+	end
 end
 
 -- Everything of the pictures no skin covers: the drawings of a face, and what lies between the pieces.

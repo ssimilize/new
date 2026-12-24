@@ -238,6 +238,7 @@ local function hull(_k: Any, skin: Any, extra: Any, thick: number, colour: Vecto
 	local fine = Form.pieces(skin, function(size)
 		return clamp(size / WHOLE, 0.12, 1)
 	end)
+	local round = Form.round(skin, thick * 4)
 	for _, f in skin.faces do
 		local ids = table.create(3)
 		for c = 1, 3 do
@@ -246,8 +247,7 @@ local function hull(_k: Any, skin: Any, extra: Any, thick: number, colour: Vecto
 			if not id then
 				-- A line drawn by hand swells and thins out.
 				local p, n = places[i], normals[i]
-				local wide = thick
-					* fine[i]
+				local wide = min(thick * fine[i], round[i] * 0.3)
 					* (1 + 0.45 * noise(p.X * 4, p.Y * 4, p.Z * 4))
 					* (0.45 + 0.55 * skin.still[i])
 				id = extra:Corner(
@@ -560,25 +560,27 @@ Of.plush = {
 				local points = seam.points
 				local own = Form.snap(k.palette, skin.colours[points[#points // 2 + 1].corner])
 				-- Thread one sees, in a colour she wears anyway: a red one would be a wound.
-				local thread, most = vivid(own, 1.6, 0.62), 0.22
+				-- The most colourful one wins: brown and grey stitches look like planks.
+				local thread, most = vivid(own, 1.6, 0.62), 0.05
 				for _, other in k.palette do
 					local d = (other - own).Magnitude
-					if d > most then
-						thread, most = other, d
+					local full = max(other.X, other.Y, other.Z) - min(other.X, other.Y, other.Z)
+					if d > 0.22 and full > 0.2 and d * full > most then
+						thread, most = other, d * full
 					end
 				end
 				thread = if luma(own) > 0.5
 					then mix(vivid(thread, 1.1), thread * 0.6, 0.5)
 					else mix(thread, hex(0xFFF4DE), 0.7)
 				local uv = extra:Colour(thread)
-				local step = if k.far then 11 else 8
+				local step = if k.far then 9 else 6
 				local big = if k.far then 1.35 else 1
 				for i = 3, #points - 2, step do
 					local one = points[i]
 					local at = one.at + one.out * 0.022 -- it bridges the groove
-					local side = one.along:Cross(one.out).Unit * (0.046 * big) + one.along * 0.012
+					local side = one.along:Cross(one.out).Unit * (0.036 * big) + one.along * 0.010
 					local bones, weights = k.hold(skin, one.corner)
-					bar(extra, uv, at - side, at + side, one.out, 0.020 * big, 0.016 * big, bones, weights)
+					bar(extra, uv, at - side, at + side, one.out, 0.0135 * big, 0.013 * big, bones, weights)
 				end
 			end
 		end
@@ -1377,6 +1379,10 @@ function Recipes.shape(line: string, stage: string, name: string, far: boolean, 
 	end
 
 	-- Her own colours in this stuff.
+	if name ~= "ink" and name ~= "none" then
+		Form.hems(body.skins)
+		pause()
+	end
 	for _, all in { body.skins, inner.skins } do
 		for _, skin in all do
 			for i = 1, skin.count do
