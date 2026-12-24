@@ -24,7 +24,7 @@ Others let you grow, or shrink giants and carry them home. We found no game in w
 | | We believe | It is wrong if | How we find out | Answer |
 |---|---|---|---|---|
 | R1 | Making your own giant small is a pleasure, not a loss | by the third fight nobody chooses small on their own | playable fight in the browser with a log, then ten minutes in the meadow | open |
-| R2 | The ring stays a choice when the table is known | at fight 30 two players press the same in the same spot, or a masher wins 40 % | solver with powers and traits; the log | base rule holds (`wild/NUMBERS.md` 3), powers open |
+| R2 | The ring stays a choice when the table is known | at fight 30 two players press the same in the same spot, or a masher wins 40 % | solver with powers and traits; the log | answered 24 Dec: keep, a tie frees both (`DECISIONS.md`) |
 | R3 | A kitten and a hill fit into one picture on a phone | on 568 x 320 one cannot read who is what within half a second | `labs/ring`, sixteen pairs | open |
 | R4 | A phone carries 3,900 x 3,900 studs with four-bodied monsters | under 30 frames or over 1.1 GB on a real one | `labs/openland` on the PC: 60 frames; a real phone is an owner step | half |
 | R5 | The server can own every size while bodies move on the phone | a forged size or light gains anything | specs of `big`, `ring`, `mount` | open |

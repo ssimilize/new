@@ -159,3 +159,8 @@ if __name__ == "__main__":
                 per = k[2]
                 for q in sorted({per + n - 1, per + 2 * (n - 1)}):
                     print(f"{k[0]:24s} {n} players, {q} stars a body: " + "; ".join(f"{p} {a[0]:.0%} in {a[1]:.1f}" for p in PLAYER for a in [avg(k, p, n, q)]), flush=True)
+    if what == "masher":  # taps wildly: never reads, never remembers, a tie is a coin toss; without a power, then with one
+        for k in KINDS:
+            PLAYER["new"] = PLAYER["masher"] = [0.2, 0.1, 0.0, 0.0, 0.5, 0.0]
+            a, b = avg(k, "new"), avg(k, "masher")
+            print(f"{k[0]:24s} {a[0]:4.0%} in {a[1]:4.1f} beats, with a power {b[0]:4.0%}", flush=True)
