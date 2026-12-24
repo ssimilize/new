@@ -55,17 +55,9 @@ return {
 			lift = 0.15,
 			line = Slick.COVER,
 			knots = { KNOT },
-			both = true,
+			wool = 0.125,
 			lit = Tone.glint(w, OWN, 0xFFC9C4),
-			many = 34,
-			from = {
-				{ 22, 40 },
-				{ 52, 30 },
-				{ 78, 14 },
-				{ 100, -14 },
-				{ 128, -34 },
-				{ 158, -40 },
-			},
+			from = {},
 		})
 
 		-- ── The ball ──

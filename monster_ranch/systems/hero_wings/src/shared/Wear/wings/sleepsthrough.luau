@@ -1,7 +1,8 @@
 --!native
 --[[
-	Sleeps Through It: a flying squirrel sewn of patches holds on to her back and is asleep. On the ground its arms lie over her
-	shoulders, everything else hangs. In the air it stretches out all four paws and is a flying quilt. It does not wake up for that.
+	Sleeps Through It: a flying squirrel sewn of patches holds on to her back and is asleep. On the ground one arm lies over her
+	shoulder, the other has slipped down, and everything else hangs. In the air it stretches out all four paws and is a flying quilt.
+	Its head lies beside her hair, the face to whoever comes behind. It does not wake up for any of that.
 	Page: design/hero/lands/plush.md.
 ]]
 local HeroWear = game:GetService("ReplicatedStorage").Systems.HeroWear
@@ -16,19 +17,23 @@ local sin, cos, abs, max, min, sqrt, clamp =
 local SHOULDER, ELBOW, HAND = V(0.27, 2.74, 0.88), V(1.28, 2.95, 0.84), V(2.28, 3.06, 0.82)
 local HIP, FOOT = V(0.2, 1.68, 0.88), V(1.28, 0.86, 0.86)
 local INNER = V(0.22, 2.2, 0.9)
-local FACE = CFrame.Angles(0, math.rad(-142), 0) -- so far its head is turned, asleep
+local FACE = CFrame.Angles(0, math.rad(-168), 0) -- so far its head is turned, asleep
+local K = 1.36 -- its head is larger than one would sew it: it is what one sees of a sleeper
 local HEAD, NECK = V(0, 3.02, 1.14), V(0, 2.74, 0.94)
 local TAIL = { V(0, 1.62, 1.04), V(0, 1.16, 1.14), V(0, 0.7, 1.2), V(0, 0.18, 1.18) }
 -- Where they are when it only holds on: the upper arm up over her shoulder, the lower one down before it like a strap.
-local OVER, DOWN, HANG = V(0.17, 0.34, -0.94).Unit, V(-0.08, -0.84, -0.54).Unit, V(0.66, -0.74, 0.12).Unit
+local OVER, DOWN, HANG = V(0.2, 0.34, -0.94).Unit, V(0.04, -0.86, -0.5).Unit, V(0.66, -0.74, 0.12).Unit
+-- And the other one, which has let go: out and down, the paw dangles.
+local SLIPPED, LOOSE = V(0.62, -0.68, 0.4).Unit, V(0.2, -0.98, 0.02).Unit
 
 -- The quilt: u from its body to the tips, v from the leg to the arm.
 local function quilt(u: number, v: number): Vector3
 	local low = V(0.2, 1.62, 0.88):Lerp(FOOT, u)
 	local high = V(0.24, 2.76, 0.88):Lerp(HAND, u)
 	local p = low:Lerp(high, v)
-	-- Between the paws the cloth is drawn in, and it sags a little.
-	return p
+	-- Between the paws the cloth is drawn in, it sags a little, and its two tips are round: no toy has a point.
+	local tip = max(2 * u - 1, 0) ^ 4 * (2 * v - 1) ^ 4 * 0.15
+	return p:Lerp(V(1.0, 2.1, 0.88), tip)
 		+ V(
 			-0.34 * 4 * v * (1 - v) * u * u,
 			0.2 * 4 * u * (1 - u) * (1 - v) ^ 2 - 0.03 * 4 * u * (1 - u) * v * v,
@@ -106,12 +111,12 @@ return {
 				return CFrame.new(0, down - 0.05 * Move.beat(s.phase) * much, off + 0.012 * breath)
 					* Move.turn(tilt, 0, roll)
 			elseif i == 2 then
-				-- The head lies on her right shoulder, its face turned to whoever comes from behind: that is where one looks at it from.
-				-- In the air it hangs, and nods with every stroke.
+				-- The head lies on her right shoulder, beside the hair, its face turned to whoever comes from behind: that is
+				-- where one looks at it from. In the air it rests on its own arm, and nods with every stroke.
 				local lean = Move.spring(
 					own,
 					"lean",
-					(1 - flat) * (-24 + 2.4 * breath) + clamp(-s.turn * 0.08, -14, 14),
+					-26 + (1 - flat) * 2.4 * breath + clamp(-s.turn * 0.08, -14, 14),
 					6,
 					0.16,
 					dt
@@ -119,18 +124,24 @@ return {
 				local nod = Move.spring(
 					own,
 					"nod",
-					(1 - flat) * 6 + flat * (-14 - 9 * Move.beat(s.phase - 0.9) * much),
+					(1 - flat) * 8 + flat * (40 - 8 * Move.beat(s.phase - 0.9) * much),
 					6,
 					0.18,
 					dt
 				)
-				return CFrame.new((1 - flat) * 0.16, 0.05, 0.06) * Move.turn(nod, 0, lean) * FACE
+				local rest = Move.spring(own, "rest", flat, 7, 0.5, dt)
+				return CFrame.new(0.52 + 0.1 * rest, 0.02 - 0.16 * rest, 0.16 + 0.2 * rest)
+					* Move.turn(nod, 0, lean)
+					* FACE
 			elseif i < 6 then
 				local k = i - 2
 				local x = Move.spring(
 					own,
 					"x" .. i,
-					clamp(s.air.Z * -0.5 + s.air.Y * 0.6, -26, 30) * (0.6 + 0.2 * k),
+					-- (In the air it lies out behind it, broad side up, and a wave runs through it.)
+					clamp(s.air.Z * -0.5 + s.air.Y * 0.6, -26, 30)
+						* (0.6 + 0.2 * k) * (1 - flat)
+						+ flat * ((if k == 1 then 6 else -5) + 7 * sin(t * 3.4 - k * 1.1)),
 					8 - k,
 					0.16,
 					dt
@@ -155,8 +166,8 @@ return {
 				local y = 25 * stroke - 3 * much - 26 * dive
 				local z = -9 * dive + 4 * after
 				if which == 1 then
-					y += (1 - flat) * (-50 + 1.6 * breath + clamp(s.jolt.Z * 0.08, -12, 12))
-					z += (1 - flat) * (-34 + lift + clamp(s.jolt.Y * 0.05, -10, 18))
+					y += (1 - flat) * (-46 + 1.6 * breath + clamp(s.jolt.Z * 0.08, -12, 12))
+					z += (1 - flat) * (-44 + lift + clamp(s.jolt.Y * 0.05, -10, 18))
 				end
 				y = Move.spring(own, "y" .. i, y, 11, 0.34, dt)
 				z = Move.spring(own, "z" .. i, z, 11, 0.34, dt)
@@ -164,8 +175,20 @@ return {
 				if which == 1 then
 					return fly
 				end
-				local at = (ELBOW - SHOULDER).Unit
-				return arc(V(at.X * side, at.Y, at.Z), V(OVER.X * side, OVER.Y, OVER.Z), 1 - flat) * fly
+				local at, to = (ELBOW - SHOULDER).Unit, if side > 0 then OVER else SLIPPED
+				local slip = if side > 0
+					then 0
+					else Move.spring(
+						own,
+						"slip",
+						clamp(s.jolt.Z * 0.07 + s.air.Z * 0.6, -20, 20),
+						7,
+						0.12,
+						dt
+					)
+				return CFrame.Angles(math.rad((1 - flat) * slip), 0, 0)
+					* arc(V(at.X * side, at.Y, at.Z), V(to.X * side, to.Y, to.Z), 1 - flat)
+					* fly
 			elseif which == 2 or which == 4 then
 				local y = 26 * after - 12 * dive
 				if which == 2 then
@@ -173,7 +196,7 @@ return {
 					local z = Move.spring(
 						own,
 						"z" .. i,
-						(1 - flat) * (-20 + lift) + clamp(s.jolt.Y * 0.05, -9, 14),
+						(1 - flat) * (-30 + lift) + clamp(s.jolt.Y * 0.05, -9, 14),
 						9,
 						0.2,
 						dt
@@ -183,8 +206,9 @@ return {
 				end
 				y = Move.spring(own, "y" .. i, y, 12, 0.3, dt)
 				local a, b = (ELBOW - SHOULDER).Unit, (HAND - ELBOW).Unit
-				local up = arc(V(a.X * side, a.Y, a.Z), V(OVER.X * side, OVER.Y, OVER.Z), 1)
-				local to = up:VectorToObjectSpace(V(DOWN.X * side, DOWN.Y, DOWN.Z))
+				local over, down = if side > 0 then OVER else SLIPPED, if side > 0 then DOWN else LOOSE
+				local up = arc(V(a.X * side, a.Y, a.Z), V(over.X * side, over.Y, over.Z), 1)
+				local to = up:VectorToObjectSpace(V(down.X * side, down.Y, down.Z))
 				return arc(V(b.X * side, b.Y, b.Z), to, (1 - flat) * (1 + 0.015 * breath))
 					* Move.turn(0, y * side, 0)
 			end
@@ -241,8 +265,8 @@ return {
 			across = 3,
 			up = 3,
 			cells = 3,
-			thick = 0.05,
-			puff = 0.075,
+			thick = 0.1,
+			puff = 0.135,
 			colour = function(i, k)
 				return PATCH[i][k]
 			end,
@@ -290,6 +314,28 @@ return {
 		put(cloth, "quilt", function(x: number, y: number, z: number, out: { number }): number
 			return folds[if x < 0 then -1 else 1](x, y, z, out)
 		end, { pair = true })
+
+		-- A fat hem along its outer edge, tied off like everything here.
+		for side = 1, -1, -2 do
+			if far then
+				break
+			end
+			local hem = {}
+			for i = 0, 8 do
+				local p = quilt(1, i / 8)
+				hem[i + 1] = V(p.X * side, p.Y, p.Z)
+			end
+			put(
+				Clay.roll(w, hem, function(t)
+					return if math.floor(t * 8 + 0.5) % 2 == 0 then 0.06 else 0.092
+				end, { colour = c.accent, uneven = 0, sides = 6, ink = 4, ends = 0.8 }),
+				"hem",
+				folds[side],
+				{
+					line = 0.028,
+				}
+			)
+		end
 
 		-- ── Body and tail ──
 		local body = w.Loft.make({
@@ -355,37 +401,72 @@ return {
 		end)
 
 		-- ── Arms and legs: rolled, stuffed, a pad on every paw ──
+		local thread = mix(dark, w.ink, 0.5)
+		local function tied(shape: any, waist: (number) -> (number, number, number))
+			if far then
+				return
+			end
+			Cut.split(shape, function(x, y, z)
+				local off, my, mz = waist(x)
+				-- Creases run away from the thread: more in it than fits.
+				local turn = math.atan2(y - my, z - mz) / (2 * math.pi) * 9
+				return (0.17 * (1 - abs(off) / 0.17) * 0.24 - abs(turn - math.floor(turn) - 0.5) * 0.1)
+					* (if abs(off) < 0.17 then 1 else -1)
+			end, dark)
+			Cut.split(shape, function(x)
+				return 0.026 - abs((waist(x)))
+			end, thread)
+			Cut.split(shape, function(x)
+				return 0.014 - abs((waist(x)))
+			end, c.accent)
+		end
 		for side = 1, -1, -2 do
 			local n = first[side]
 			local function own(p: Vector3): Vector3
 				return V(p.X * side, p.Y, p.Z)
 			end
+			-- Stuffed and tied off: sausages, a thread around every waist.
 			local arm = {}
-			local MANY = if far then 4 else 9
+			local MANY = if far then 4 else 8
 			for i = 0, MANY do
 				local t = i / MANY * 2
 				arm[i + 1] = own(if t < 1 then SHOULDER:Lerp(ELBOW, t) else ELBOW:Lerp(HAND, t - 1))
 			end
-			put(
-				Clay.roll(w, arm, function(t)
-					return 0.135 - 0.03 * sin(math.pi * t) + 0.03 * t
-				end, { colour = fur, uneven = 0, sides = 7, ink = 5, ends = 0.8, seed = 2 }),
-				"arm",
-				function(x: number, _: number, _: number, out: { number }): number
-					return two(n + 3, n + 4, soft(ELBOW.X - 0.16, ELBOW.X + 0.16, abs(x)), out)
-				end
+			local function sausage(t: number): number
+				return if far then 0.16 elseif math.floor(t * MANY + 0.5) % 2 == 0 then 0.115 else 0.185
+			end
+			local rope = Clay.roll(
+				w,
+				arm,
+				sausage,
+				{ colour = fur, uneven = 0, sides = 8, ink = 5, ends = 0.9, seed = 2 }
 			)
+			tied(rope, function(x: number): (number, number, number)
+				-- Which waist is the nearest, how far it is, and the middle of the arm there.
+				local u = abs(x)
+				local t = if u < ELBOW.X
+					then (u - SHOULDER.X) / (ELBOW.X - SHOULDER.X)
+					else 1 + (u - ELBOW.X) / (HAND.X - ELBOW.X)
+				local k = clamp(math.floor(t * 2 + 0.5), 1, 3)
+				local mid = if t < 1 then SHOULDER:Lerp(ELBOW, t) else ELBOW:Lerp(HAND, t - 1)
+				return t - k / 2, mid.Y, mid.Z
+			end)
+			put(rope, "arm", function(x: number, _: number, _: number, out: { number }): number
+				return two(n + 3, n + 4, soft(ELBOW.X - 0.16, ELBOW.X + 0.16, abs(x)), out)
+			end)
 			local leg = {}
 			for i = 0, 4 do
 				leg[i + 1] = own(HIP:Lerp(FOOT, i / 4))
 			end
-			put(
-				Clay.roll(w, leg, function(t)
-					return 0.16 - 0.04 * sin(math.pi * t)
-				end, { colour = fur, uneven = 0, sides = 7, ink = 5, ends = 0.8, seed = 3 }),
-				"leg",
-				pin(n + 5)
-			)
+			local limb = Clay.roll(w, leg, function(t)
+				return if far then 0.18 elseif math.floor(t * 4 + 0.5) % 2 == 0 then 0.13 else 0.215
+			end, { colour = fur, uneven = 0, sides = 8, ink = 5, ends = 0.9, seed = 3 })
+			tied(limb, function(x: number): (number, number, number)
+				local t = (abs(x) - HIP.X) / (FOOT.X - HIP.X)
+				local mid = HIP:Lerp(FOOT, t)
+				return (t - 0.5) * 1.3, mid.Y, mid.Z
+			end)
+			put(limb, "leg", pin(n + 5))
 			for i, one in { { HAND, n + 4 }, { FOOT, n + 5 } } do
 				local paw = w.Loft.make({
 					{ -0.13, 0.05, 0.05, 0.05 },
@@ -413,23 +494,33 @@ return {
 			Field.pair(Field.egg(0.29, 0.22, 0.02, 0.15, 0.155, 0.07))
 		)
 		local head = w.Skin.over(
-			skull,
-			{ -0.52, -0.38, -0.42, 0.52, 0.48, 0.4 },
-			if far then 0.2 else 0.105,
-			{ colour = fur, rim = 1.4 }
+			function(x: number, y: number, z: number): number
+				return skull(x / K, y / K, z / K) * K
+			end,
+			{ -0.52 * K, -0.38 * K, -0.42 * K, 0.52 * K, 0.48 * K, 0.4 * K },
+			if far then 0.27 else 0.142,
+			{
+				colour = fur,
+				rim = 1.4,
+			}
 		)
-		if not far then
+		local function drawn(field: (number, number, number) -> number, colour: number)
 			Cut.split(head, function(x, y, z)
+				return field(x / K, y / K, z / K) * K
+			end, colour)
+		end
+		if not far then
+			drawn(function(x, y, z)
 				return if z > -0.05 then -0.1 else 0.155 - sqrt((abs(x) - 0.08) ^ 2 + ((y + 0.08) * 1.15) ^ 2)
 			end, cream)
-			Cut.split(head, function(x, y, z)
+			drawn(function(x, y, z)
 				local d = abs(sqrt((abs(x) - 0.17) ^ 2 + (y - 0.035) ^ 2) - 0.062)
-				return if z > -0.05 or y > 0.03 then -0.1 else 0.014 - d
+				return if z > -0.05 or y > 0.03 then -0.1 else 0.017 - d
 			end, w.ink)
-			Cut.split(head, function(x, y, z)
+			drawn(function(x, y, z)
 				return if z > -0.2 then -0.1 else 0.036 - sqrt(x * x + ((y + 0.055) * 1.4) ^ 2)
 			end, c.hair)
-			Cut.split(head, function(x, y, z)
+			drawn(function(x, y, z)
 				return if z > 0.03 then -0.1 else 0.088 - sqrt((abs(x) - 0.295) ^ 2 + (y - 0.225) ^ 2)
 			end, c.tip)
 		end
@@ -445,12 +536,12 @@ return {
 				V(0.46, 0.13, -0.14),
 			}
 		do
-			cap[i] = HEAD + p
+			cap[i] = HEAD + p * K
 		end
 		local along = w.Lock.along(w.Lock.soft(cap, 4), if far then 4 else 9)
 		put(
 			Clay.roll(w, along, function(t)
-				return 0.205 * (1 - t) ^ 0.8 + 0.045
+				return (0.205 * (1 - t) ^ 0.8 + 0.045) * K
 			end, {
 				colour = function(t)
 					return if (t * 4.5) % 1 < 0.5 then c.hair else cream
@@ -465,7 +556,7 @@ return {
 		)
 		put(
 			w.Loft.make(
-				{ { -0.11, 0.04 }, { -0.06, 0.1 }, { 0.03, 0.115 }, { 0.09, 0.07 }, { 0.115, 0.02 } },
+				{ { -0.15, 0.05 }, { -0.08, 0.135 }, { 0.04, 0.155 }, { 0.12, 0.095 }, { 0.155, 0.03 } },
 				{
 					sides = if far then 5 else 8,
 					crisp = 180,
@@ -474,16 +565,16 @@ return {
 			),
 			"pompom",
 			pin(2),
-			{ at = here * CFrame.new(cap[6] - V(0, 0.08, 0)) }
+			{ at = here * CFrame.new(cap[6] - V(0, 0.11, 0)) }
 		)
 		local band = {}
 		local AROUND = if far then 6 else 11
 		for i = 1, AROUND do
 			local a = 2 * math.pi * i / AROUND
-			band[i] = HEAD + V(sin(a) * 0.225, 0.19 - 0.03 * cos(a), 0.06 - cos(a) * 0.21)
+			band[i] = HEAD + V(sin(a) * 0.225, 0.19 - 0.03 * cos(a), 0.06 - cos(a) * 0.21) * K
 		end
 		put(
-			Clay.roll(w, band, 0.055, { closed = true, colour = cream, uneven = 0.2, sides = 5, seed = 7 }),
+			Clay.roll(w, band, 0.075, { closed = true, colour = cream, uneven = 0.2, sides = 5, seed = 7 }),
 			"band",
 			pin(2),
 			{ line = 0.026 }

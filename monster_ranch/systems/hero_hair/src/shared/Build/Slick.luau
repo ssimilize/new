@@ -12,6 +12,7 @@
 			                                 every third strand of `from` is a stroke of light, 0.045 wide
 			many = 28, ring = 42             how many lines go around a knot; how far from it the ring lies, degrees
 			parting = true                   a straight line of skin (or of partingOf = 0x) from the forehead over the crown (or fn(a, b, c) -> above 0)
+			wool = 0.115                     not hair but threads of wool, so thick; no ring of light
 			colour, step, back, rows, ink, thin, soft
 		})
 ]]
@@ -89,7 +90,7 @@ function Slick.put(w: any, hair: any, o: any)
 			colour = if bright then (o.lit or w.Colour.mix(hair.base, 0xFFFFFF, 0.3)) else hair.line,
 		})
 	end
-	for i, one in o.from do
+	for i, one in if o.wool then {} else o.from do
 		strand(one[1], one[2], i)
 		if o.both then
 			strand(-one[1], one[2], i)
@@ -108,7 +109,24 @@ function Slick.put(w: any, hair: any, o: any)
 			end,
 		},
 	}
-	if not w.far then
+	if o.wool and not w.far then
+		local knots = {}
+		for i, k in o.knots do
+			knots[i] = way(k[1], k[2])
+		end
+		local groove, shade, twist, light = Flow.wool(knots, { thick = o.wool })
+		local mix, lit, line = w.Colour.mix, o.lit or w.Colour.mix(hair.base, 0xFFFFFF, 0.3), hair.line
+		for _, one in
+			{ { shade, line, 0.2 }, { light, lit, 0.55 }, { twist, line, 0.5 }, { groove, line, 0.92 } }
+		do
+			table.insert(shapes, {
+				field = one[1],
+				colour = function(before)
+					return mix(before, one[2], one[3])
+				end,
+			})
+		end
+	elseif not w.far then
 		local knots = {}
 		for i, k in o.knots do
 			knots[i] = way(k[1], k[2])

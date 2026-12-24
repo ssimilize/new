@@ -257,4 +257,57 @@ function Flow.pull(knots: { Vector3 }, options: any?): (any, any, any, any, any)
 	return line, slip, thread, light(1, 0), light(0.42, 0)
 end
 
+-- The same, laid of wool: threads as thick as a finger that all run to the nearest knot, a new one squeezed in wherever there is room.
+-- groove = the dark between two of them, fluff = the twist of the thread, lit = the light on every turn of it.
+function Flow.wool(knots: { Vector3 }, options: any?): (any, any, any, any)
+	local o: any = options or {}
+	local thick, turnLong = o.thick or 0.115, o.twist or 0.15
+	local axes = {}
+	for i, k in knots do
+		local side = if abs(k.Y) < 0.9 then Vector3.yAxis else Vector3.xAxis
+		local u = (side - k * side:Dot(k)).Unit
+		axes[i] = { k, u, k:Cross(u) }
+	end
+	-- How far it is to the middle of the thread (studs), how broad that one is, how far along it, which one.
+	local function place(a: number, b: number, c: number): (number, number, number, number)
+		local far = sqrt(a * a + b * b + c * c)
+		local best, most = axes[1], -9
+		for _, one in axes do
+			local much = a * one[1].X + b * one[1].Y + c * one[1].Z
+			if much > most then
+				best, most = one, much
+			end
+		end
+		local u, v = best[2], best[3]
+		local x, y = a * u.X + b * u.Y + c * u.Z, a * v.X + b * v.Y + c * v.Z
+		local flat = sqrt(x * x + y * y)
+		-- Twice as many as soon as they would be too broad.
+		local many = 14
+		while flat * 2 * PI / many > thick * 1.45 and many < 112 do
+			many *= 2
+		end
+		local cell = atan2(y, x) / (2 * PI) * many
+		local n = floor(cell)
+		local broad = flat * 2 * PI / many
+		return (cell - n - 0.5) * broad, broad, atan2(flat, most) * far, n
+	end
+	local function groove(a: number, b: number, c: number): number
+		local off, broad = place(a, b, c)
+		return abs(off) - broad * 0.5 + 0.012
+	end
+	local function shade(a: number, b: number, c: number): number
+		local off, broad = place(a, b, c)
+		return -off - broad * 0.16
+	end
+	local function stroke(share: number, wide: number): any
+		return function(a: number, b: number, c: number): number
+			local off, broad, long, n = place(a, b, c)
+			local t = (long + off * 0.75) / turnLong + n * 0.37 + share
+			t = abs(t - floor(t) - 0.5) * turnLong
+			return min(wide - t, broad * 0.36 - abs(off))
+		end
+	end
+	return groove, shade, stroke(0, 0.011), stroke(0.5, 0.017)
+end
+
 return Flow

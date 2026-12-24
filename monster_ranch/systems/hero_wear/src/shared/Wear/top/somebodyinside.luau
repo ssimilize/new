@@ -1,7 +1,8 @@
 --!native
 --[[
-	Somebody Inside: a cuddly toy to put on, stuffed fat, its zip open to the belly. In the zip hides the smallest rabbit of the land,
-	both paws before its eyes: who sees nobody is seen by nobody. When she cheers it peeps. Page: design/hero/lands/plush.md.
+	Somebody Inside: a cuddly toy to put on, stuffed fat, its zip open to the belly. In the opening, up to its chin in stuffing, hides
+	the smallest rabbit of the land, a paw before each eye: who sees nobody is seen by nobody. Only one paw always slips. When it
+	flies both are up, when she cheers both are down. Page: design/hero/lands/plush.md.
 ]]
 local Build = script.Parent.Parent.Parent.Build
 local Clay = require(Build.Clay)
@@ -12,10 +13,11 @@ local rad, sin, cos, abs, max, min, sqrt, atan2 =
 	math.rad, math.sin, math.cos, math.abs, math.max, math.min, math.sqrt, math.atan2
 
 local INK = 0.034
-local TOP, SHUT, LOW = 3.0, 2.3, 2.04 -- of the zip: its upper end, where the slider stands, its lower end
+local TOP, SHUT, LOW = 3.0, 2.12, 1.99 -- of the zip: its upper end, where the slider stands, its lower end
+local WIDE = 0.33 -- half the opening where it is widest
 local PEEPS = { cheer = 1.8, star = 1.4, love = 2, laugh = 1.6, gift = 2, use = 1.2 }
-local AT = V(0, 2.72, -0.53) -- the rabbit
-local LARGE = 1.42 -- so much larger than it was drawn: one has to see it from behind the shoulder of a friend
+local AT = V(0.01, 2.6, -0.5) -- the rabbit
+local LARGE = 1.62 -- so much larger than it was drawn: one has to see it from across the meadow
 
 return {
 	id = "somebodyinside",
@@ -40,10 +42,12 @@ return {
 			{ 3.03, 0.36, 0.325, 0.345 },
 		}, 0.08)
 		local function gap(y: number): number -- half the opening of the zip
-			return if y <= SHUT then 0 else 0.215 * ((y - SHUT) / (TOP - SHUT)) ^ 0.62
+			-- (Like a mouth: widest where the rabbit sits, drawn together again under the collar.)
+			local t = (y - SHUT) / (TOP - SHUT)
+			return if t <= 0 then 0 else WIDE * sin(math.pi * 0.8 * min(t, 1.1) ^ 0.8) ^ 0.6
 		end
 		local function opening(x: number, y: number, z: number): number -- above 0 in it
-			return if z > -0.1 then -0.2 else min(gap(y) - abs(x), (y - SHUT) * 0.5)
+			return if z > -0.1 then -0.2 else min(gap(y) - abs(x), (y - SHUT) * 0.5, (3.02 - y) * 0.6)
 		end
 		local plush = Plush.new(w, {
 			thread = c.accent,
@@ -83,14 +87,14 @@ return {
 			local open = opening(x, y, z)
 			if open > -0.1 then
 				-- Where it is open one sees into it: a hollow with round edges, and beside it the cloth stands up.
-				one += 0.16 * math.clamp((open + 0.02) / 0.1, 0, 1)
+				one += 0.19 * math.clamp((open + 0.02) / 0.1, 0, 1)
 			end
 			return one
 		end
 		local body = w.Skin.over(
 			form,
 			{ -0.76, 1.88, -0.7, 0.76, 3.12, 0.66 },
-			if far then 0.2 else 0.126,
+			if far then 0.2 else 0.132,
 			{ colour = c.main, rim = 1.35 }
 		)
 		plush:Paint(body, c.main, {
@@ -102,14 +106,13 @@ return {
 			end,
 		})
 		if not far then
-			-- The lining: warm milk, with small dots of raspberry; in its depth it is dark.
-			local lining = mix(c.second, c.hair, 0.1)
+			-- The lining: raspberry, so that whoever sits in there is seen from afar; in its depth it is dark.
 			Cut.split(body, function(x, y, z)
 				return opening(x, y, z) + 0.012
-			end, lining)
+			end, c.hair)
 			Cut.split(body, function(x, y, z)
-				return opening(x, y, z) - 0.055
-			end, mix(lining, c.hair, 0.34))
+				return opening(x, y, z) - 0.07 - 0.02 * sin(y * 23)
+			end, mix(c.hair, w.ink, 0.42))
 		end
 		w:Put(body, { name = "suit", bind = Torso.bind(w, 2.42, 2.8), line = INK, tones = tones })
 		w:Cover(function(x, y, z)
@@ -138,12 +141,12 @@ return {
 		local torso = Torso.bind(w)
 		if not far then
 			local tape, teeth = Plush.zip(w, places, outs, {
-				size = 0.088,
+				size = 0.105,
 				gap = function(t)
 					return gap(TOP + (LOW - TOP) * t)
 				end,
 				brass = c.metal,
-				tape = mix(c.main, w.ink, 0.42),
+				tape = mix(c.main, w.ink, 0.62),
 				onto = front,
 			})
 			w:Put(tape, { name = "tape", bind = torso, line = false, tones = false, thin = false })
@@ -174,7 +177,7 @@ return {
 			end,
 		})
 		local here = w.Figure.bind("waist"):Inverse()
-		local slider, tab = Plush.slider(w, 0.125, c.metal, c.hair)
+		local slider, tab = Plush.slider(w, 0.14, c.metal, c.accent)
 		w:Put(slider, {
 			name = "slider",
 			at = here * slide,
@@ -195,20 +198,22 @@ return {
 			far = true,
 		})
 
-		-- ── Stuffing that wells out where the zip begins ──
+		-- ── What it sits in: stuffing, which comes out at the lower end ──
 		if not far then
 			local wads = {}
-			for i, one in { { 0.055, 2.36 }, { -0.06, 2.39 }, { 0.125, 2.48 } } do
-				wads[i] = front(V(one[1], one[2], 0)) + V(0, 0, 0.035)
+			for i, one in
+				{ { -0.17, 2.4, 0.05 }, { 0.19, 2.43, 0.05 }, { 0.04, 2.33, 0.02 }, { -0.05, 2.21, 0.0 } }
+			do
+				wads[i] = front(V(one[1], one[2], 0)) + V(0, 0, one[3])
 			end
 			w:Put(
-				Plush.stuffing(w, wads, 0.062, c.second),
-				{ name = "stuffing", bind = torso, line = 0.02, tones = tones, thin = false }
+				Plush.stuffing(w, wads, 0.105, mix(c.second, 0xFFFFFF, 0.7)),
+				{ name = "stuffing", bind = torso, line = 0.024, tones = tones, thin = false }
 			)
 		end
 
 		-- ── Who is inside ──
-		local paw = V(0.066, 0.035, -0.125) * LARGE
+		local paw = V(0.072, 0.03, -0.125) * LARGE
 		local rabbit = w:Chain({
 			name = "rabbit",
 			kind = "own",
@@ -219,22 +224,20 @@ return {
 				AT + paw * V(-1, 1, 1) - V(0, 0.09, 0) * LARGE,
 				AT + V(0.07, 0.1, 0) * LARGE,
 				AT + V(-0.07, 0.1, 0) * LARGE,
-				AT + V(0, 0.4, 0),
+				AT + V(0, 0.5, 0),
 			},
 			from = { 0, 1, 1, 1, 1 },
 			move = function(i, s)
 				local own, dt, t = s.own, s.dt, s.time
 				local joy = PEEPS[s.event]
-				-- Now and then it cannot stand it any longer and peeps by itself, with one eye.
+				-- It cannot stand it and looks out with one eye. Now and then it remembers that this is not how one hides.
 				local own_way = (t * 0.11) % 1
-				local peep = if joy and s.since < joy
-					then 1
-					elseif own_way > 0.6 and s.flat < 0.5 then 0.8
-					else 0
+				local all = joy and s.since < joy
+				local peep = if all then 1 elseif own_way < 0.8 and s.flat < 0.5 then 0.92 else 0
 				-- In the air, and when she lands hard, it ducks.
-				local duck = math.clamp(0.7 * s.flat + abs(s.jolt.Y) * 0.012, 0, 1) * (1 - peep)
+				local duck = math.clamp(0.7 * s.flat + abs(s.jolt.Y) * 0.012, 0, 1) * (if all then 0 else 1)
 				if i == 1 then
-					local up = Move.spring(own, "up", 0.035 * peep - 0.085 * duck, 14, 0.24, dt)
+					local up = Move.spring(own, "up", (if all then 0.07 else 0) - 0.07 * duck, 14, 0.24, dt)
 					local lean = Move.spring(
 						own,
 						"lean",
@@ -247,17 +250,17 @@ return {
 						* CFrame.Angles(0, rad(7 * sin(t * 0.8)), rad(lean + 3 * sin(t * 1.7)))
 				elseif i < 4 then
 					local side = if i == 2 then 1 else -1
-					local mine = if side > 0 or peep == 1 then peep else 0
+					local mine = if side < 0 or all then peep else 0
 					local down = Move.spring(own, "paw" .. i, mine, 16, 0.3, dt)
 					-- (Pressed on tighter with every breath.)
-					return CFrame.new(0.07 * side * down, -0.135 * down, 0.03 * down)
-						* CFrame.Angles(rad(-20 * down), 0, rad(-24 * side * down + 2 * sin(t * 3.1 + 1)))
+					return CFrame.new(0.11 * side * down, -0.25 * down, 0.02 * down)
+						* CFrame.Angles(rad(-20 * down), 0, rad(-34 * side * down + 2 * sin(t * 3.1 + 1)))
 				end
 				local side = if i == 4 then 1 else -1
 				local ear = Move.spring(
 					own,
 					"ear" .. i,
-					(34 * peep - 12 * duck + math.clamp(s.jolt.Y * 0.06, -22, 30)) * side,
+					((if all then -8 else 5) + 26 * duck + math.clamp(s.jolt.Y * 0.06, -22, 30)) * -side,
 					8,
 					0.14,
 					dt
@@ -266,7 +269,7 @@ return {
 			end,
 		})
 		local pin = w.Hair.pin
-		local cream, blush = mix(c.second, 0xFFFFFF, 0.25), mix(c.second, c.hair, 0.5)
+		local cream, blush = mix(c.second, 0xFFFFFF, 0.25), mix(c.second, c.tip, 0.75)
 		local function grown(shape: any): any
 			for i = 1, #shape.x do
 				shape.x[i] *= LARGE
@@ -318,10 +321,10 @@ return {
 					return if z > 0 then -0.1 else r - sqrt((abs(x) - px) ^ 2 + ((y - py) / (high or 1)) ^ 2)
 				end
 			end
-			Cut.split(head, dot(0.105, -0.035, 0.03, 0.7), blush)
-			Cut.split(head, dot(0.062, 0.03, 0.03, 1.25), w.ink)
-			Cut.split(head, dot(0.055, 0.045, 0.011), 0xFFFFFF)
-			Cut.split(head, dot(0, -0.02, 0.018, 0.7), c.hair)
+			Cut.split(head, dot(0.108, -0.045, 0.03, 0.7), blush)
+			Cut.split(head, dot(0.066, 0.028, 0.034, 1.35), w.ink)
+			Cut.split(head, dot(0.058, 0.047, 0.013), 0xFFFFFF)
+			Cut.split(head, dot(0, -0.022, 0.022, 0.72), c.hair)
 			Cut.split(head, function(x, y, z)
 				return if z > 0
 					then -0.1
@@ -333,32 +336,33 @@ return {
 		end
 		lay(head, "rabbit", 1)
 		for side = 1, -1, -2 do
-			-- Ears of felt, too long: they bend over at once and lie on the teeth of the zip.
+			-- Ears of felt, too long for a hiding place: they stand out at the top, and one has a kink.
+			local kink = side < 0
 			local ear = Clay.roll(w, {
-				V(0.06 * side, 0.1, 0.01),
-				V(0.11 * side, 0.19, 0),
-				V(0.185 * side, 0.215, -0.02),
-				V(0.245 * side, 0.14, -0.045),
-				V(0.262 * side, 0.03, -0.055),
+				V(0.055 * side, 0.1, 0.01),
+				V(0.08 * side, 0.18, -0.005),
+				V(0.105 * side, 0.265, -0.02),
+				if kink then V(0.165 * side, 0.3, -0.055) else V(0.115 * side, 0.34, -0.035),
+				if kink then V(0.215 * side, 0.215, -0.085) else V(0.11 * side, 0.4, -0.045),
 			}, function(t)
-				return 0.03 + 0.026 * sin(math.pi * min(t * 0.9 + 0.1, 1))
+				return 0.026 + 0.03 * sin(math.pi * min(t * 0.9 + 0.1, 1))
 			end, { colour = cream, sides = 6, ink = 4, uneven = 0, ends = 0.8 })
 			if not far then
 				Cut.split(ear, function(x, y, z)
-					return if z > -0.02 - 0.03 * y / 0.2
-						then -0.02
-						else 0.022 - 0.12 * abs(y - 0.12) - 0.3 * abs(abs(x) - 0.2) * 0.2
+					if z > -0.02 - 0.03 * y / 0.2 or y < 0.13 or (kink and abs(x) > 0.13) then
+						return -0.02
+					end
+					return 0.022 - abs(abs(x) - 0.075 - (y - 0.14) * 0.17)
 				end, blush)
 			end
 			lay(ear, "ear", if side > 0 then 4 else 5)
 			lay(
 				w.Loft.make({
-					{ -0.1, 0.036, 0.036, 0.034 },
-					{ -0.05, 0.043, 0.04, 0.038 },
-					{ 0.02, 0.058, 0.044, 0.04 },
-					{ 0.062, 0.05, 0.038, 0.036 },
-					{ 0.082, 0.02 },
-				}, { sides = if far then 4 else 7, crisp = 180, colour = mix(cream, blush, 0.45) }),
+					{ -0.1, 0.03, 0.032, 0.03 },
+					{ -0.03, 0.04, 0.036, 0.034 },
+					{ 0.028, 0.05, 0.04, 0.036 },
+					{ 0.066, 0.02 },
+				}, { sides = if far then 4 else 6, crisp = 180, colour = mix(cream, blush, 0.3) }),
 				"paw",
 				if side > 0 then 2 else 3,
 				{
@@ -406,7 +410,7 @@ return {
 			{ -0.13, 0.288 },
 			{ 0.02, 0.205 },
 			{ 0.07, 0.1 },
-		}, { sides = if far then 6 else 14, crisp = 180, colour = c.main, bottom = false })
+		}, { sides = if far then 6 else 13, crisp = 180, colour = c.main })
 		arm:Paint(sleeve, c.main, {
 			nap = Plush.wrap(0, 0, 0.27),
 		})
@@ -423,13 +427,13 @@ return {
 		local MANY = if far then 6 else 9
 		for i = 1, MANY do
 			local a = 2 * math.pi * i / MANY
-			cuff[i] = V(sin(a) * 0.172, -1.04, -cos(a) * 0.172)
+			cuff[i] = V(sin(a) * 0.178, -1.035, -cos(a) * 0.178)
 		end
 		w:Put(
 			Clay.roll(
 				w,
 				cuff,
-				0.068,
+				0.078,
 				{ closed = true, colour = c.second, uneven = 0.26, seed = 4, sides = 5 }
 			),
 			{

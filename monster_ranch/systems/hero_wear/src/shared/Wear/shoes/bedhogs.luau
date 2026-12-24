@@ -54,7 +54,11 @@ return {
 				},
 				{
 					across = function(_, y)
-						return y - 0.075
+						return y - 0.105
+					end,
+					-- (Only around it: under the sole there is no seam.)
+					on = function(_, y)
+						return y - 0.06
 					end,
 					along = function(x, _, z)
 						return math.atan2(x - X, -z) * 0.42
@@ -104,20 +108,64 @@ return {
 					then -0.1
 					else 0.045 - sqrt((abs(x - X) - 0.255) ^ 2 + ((y - 0.235) * 1.4) ^ 2)
 			end, mix(pink, c.hair, 0.55))
-			-- Under the sole: milk, and a heart sewn on.
-			Cut.split(shoe, function(_, y)
-				return 0.035 - y
-			end, c.second)
-			Cut.split(shoe, function(x, y, z)
-				if y > 0.035 then
-					return -0.1
+			-- Under the sole its belly: one sees it whenever she flies. Four trotters, folded, and a heart sewn on.
+			local belly, trotter = mix(c.second, c.tip, 0.35), mix(c.hair, w.ink, 0.35)
+			local function under(field: (number, number) -> number): any
+				return function(x: number, y: number, z: number, _: number, ny: number): number
+					if y > 0.12 or ny > -0.55 then
+						return -0.1
+					end
+					return field(x - X, z + 0.09)
 				end
-				local u, v = abs(x - X), -(z + 0.1)
-				return max(
-					0.075 - sqrt((u - 0.055) ^ 2 + (v - 0.05) ^ 2),
-					min(0.125 - u - max(-v, 0) * 1.0 - 0.0, 0.05 - v)
+			end
+			Cut.split(
+				shoe,
+				under(function()
+					return 1
+				end),
+				mix(pink, c.second, 0.15)
+			)
+			Cut.split(
+				shoe,
+				under(function(u, v)
+					return 0.05 - 0.05 * sqrt((u / 0.2) ^ 2 + (v / 0.36) ^ 2) ^ 2
+				end),
+				belly
+			)
+			for _, one in { { 0.15, -0.27 }, { 0.165, 0.2 } } do
+				local function foot(grow: number): any
+					return under(function(u, v)
+						local a, b = abs(u) - one[1], v - one[2]
+						return 0.062 + grow - sqrt(a * a + (b * 0.72) ^ 2)
+					end)
+				end
+				Cut.split(shoe, foot(0.013), w.ink)
+				Cut.split(shoe, foot(0), pink)
+				Cut.split(
+					shoe,
+					under(function(u, v)
+						local a, b = abs(u) - one[1], v - one[2]
+						-- (The hoof: its lower half, parted in the middle.)
+						return min(
+							0.062 - sqrt(a * a + (b * 0.72) ^ 2),
+							b * (if one[2] > 0 then 1 else -1) - 0.01,
+							abs(a) - 0.008
+						)
+					end),
+					trotter
 				)
-			end, c.hair)
+			end
+			local function heart(grow: number): any
+				return under(function(u, v)
+					u, v = abs(u), 0.02 - v
+					return max(
+						0.066 + grow - sqrt((u - 0.047) ^ 2 + (v - 0.045) ^ 2),
+						min(0.107 + grow * 1.4 - u - max(-v, 0), 0.045 - v)
+					)
+				end)
+			end
+			Cut.split(shoe, heart(0.013), w.ink)
+			Cut.split(shoe, heart(0), c.hair)
 		end
 		w:Put(
 			Foot.apart(shoe, 0.034),
@@ -160,15 +208,10 @@ return {
 		local MANY = if far then 6 else 11
 		for i = 1, MANY do
 			local a = 2 * math.pi * i / MANY
-			ring[i] = V(X + sin(a) * 0.245, 0.575, -cos(a) * 0.265)
+			ring[i] = V(X + 0.01 + sin(a) * 0.255, 0.53, -cos(a) * 0.29)
 		end
 		w:Put(
-			Clay.roll(
-				w,
-				ring,
-				0.076,
-				{ closed = true, colour = c.second, uneven = 0.22, seed = 6, sides = 5 }
-			),
+			Clay.roll(w, ring, 0.09, { closed = true, colour = c.second, uneven = 0.22, seed = 6, sides = 5 }),
 			{
 				name = "cuff",
 				on = "leg",
@@ -180,6 +223,32 @@ return {
 				far = true,
 			}
 		)
+
+		-- ── A curl at the other end ──
+		if not far then
+			local curl = {}
+			for i = 0, 8 do
+				local a = i * 1.05
+				curl[i + 1] = V(X + sin(a) * 0.06, 0.34 + cos(a) * 0.06, 0.34 + 0.024 * i)
+			end
+			w:Put(
+				Clay.roll(
+					w,
+					curl,
+					0.026,
+					{ colour = mix(pink, c.hair, 0.4), uneven = 0, sides = 4, ink = 3, ends = 0.8 }
+				),
+				{
+					name = "curl",
+					on = "leg",
+					at = at,
+					bind = follow,
+					line = 0.02,
+					tones = tones,
+					thin = false,
+				}
+			)
+		end
 
 		-- ── Ears that hang over its eyes, and flap ──
 		for side = 1, -1, -2 do
