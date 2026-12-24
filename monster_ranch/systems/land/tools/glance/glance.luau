@@ -5,20 +5,28 @@ local serde = require("@lune/serde")
 local Loader = require("../../../../scripts/runtime/Loader")
 Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
 local args = {}
-for _, a in process.args do if a ~= "--" then table.insert(args, a) end end
+for _, a in process.args do
+if a ~= "--" then
+table.insert(args, a)
+end
+end
 local REACH = tonumber(args[3]) or 420
 local get = Loader.get
 local Lands = get("Content.Lands")
 local Ground, Things, Drawn, Palette = get("Systems.Land.Ground"), get("Systems.Land.Things"), get("Systems.Land.Drawn"), get("Systems.Land.Palette")
 local Recipes = get("Packages.Craft.Recipes")
-local function hex(c) return math.round(c.R * 255) * 65536 + math.round(c.G * 255) * 256 + math.round(c.B * 255) end
+local function hex(c)
+return math.round(c.R * 255) * 65536 + math.round(c.G * 255) * 256 + math.round(c.B * 255)
+end
 local round = math.round
 local views, used = {}, {}
 for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 	local w = string.split(line, " ")
 	if #w >= 7 then
 		local n = {}
-		for i = 2, 8 do n[i - 1] = tonumber(w[i]) or 60 end
+		for i = 2, 8 do
+n[i - 1] = tonumber(w[i]) or 60
+end
 		local v = { name = w[1], eye = { n[1], n[3], n[2] }, to = { n[4], n[6], n[5] }, fov = n[7], things = {}, ground = {} }
 		local ex, ez = n[1], n[2]
 		local ax, az = n[4] - ex, n[5] - ez
@@ -38,17 +46,25 @@ for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 			if ok and (d < REACH and size / d > 0.012 or size / d > 0.06) then
 				used[row.recipe] = true
 				local a = { at:GetComponents() }
-				for i, k in a do a[i] = round(k * 10000) / 10000 end
+				for i, k in a do
+a[i] = round(k * 10000) / 10000
+end
 				table.insert(v.things, { row.recipe, a, row.scale * f, row.colour and hex(row.colour) or -1 })
 			end
 		end
 		for _, land in Lands.List do
 			if Lands.open(land.id) and math.abs(ex - land.x) < 650 + REACH and math.abs(ez - land.z) < 650 + REACH then
-				for _, row in Things.of(land.id) do take(row) end
+				for _, row in Things.of(land.id) do
+take(row)
+end
 			end
 		end
-		for _, row in Things.seams() do take(row) end
-		for _, row in Things.presents() do take(row) end
+		for _, row in Things.seams() do
+take(row)
+end
+		for _, row in Things.presents() do
+take(row)
+end
 		-- the ground: fine near, coarse far
 		local function grid(x0, z0, cells, step, skip)
 			local g = { x = x0, z = z0, n = cells, step = step, h = {}, c = {} }
@@ -79,10 +95,16 @@ for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 					if tile then
 						local t = { x = (tx + 0.5) * S + 2, z = (tz + 0.5) * S + 2, p = {}, c = {}, f = {} }
 						for i, p in tile.places do
-							table.insert(t.p, round(p.X * 100) / 100); table.insert(t.p, round(p.Y * 100) / 100); table.insert(t.p, round(p.Z * 100) / 100)
+							for _, k in { p.X, p.Y, p.Z } do
+table.insert(t.p, round(k * 100) / 100)
+end
 							t.c[i] = hex(tile.paints[i])
 						end
-						for _, f in tile.faces do table.insert(t.f, f[1]); table.insert(t.f, f[2]); table.insert(t.f, f[3]) end
+						for _, f in tile.faces do
+for k = 1, 3 do
+table.insert(t.f, f[k])
+end
+end
 						table.insert(v.tiles, t)
 					end
 				end
@@ -102,8 +124,12 @@ for _, entry in Recipes.collect(Loader.game:GetService("ReplicatedStorage").Syst
 			for _, one in made.pieces do
 				local s = one.shape
 				local x, y, z, c = {}, {}, {}, {}
-				for i = 1, #s.x do x[i], y[i], z[i] = round(s.x[i] * 100) / 100, round(s.y[i] * 100) / 100, round(s.z[i] * 100) / 100 end
-				for i, k in s.c do c[i] = if type(k) == "number" then k else 0 end
+				for i = 1, #s.x do
+x[i], y[i], z[i] = round(s.x[i] * 100) / 100, round(s.y[i] * 100) / 100, round(s.z[i] * 100) / 100
+end
+				for i, k in s.c do
+c[i] = if type(k) == "number" then k else 0
+end
 				table.insert(pieces, { x = x, y = y, z = z, f = s.f, c = c, glow = one.light or one.material == "Neon" or nil, clear = one.transparency })
 			end
 			kit[full] = pieces
