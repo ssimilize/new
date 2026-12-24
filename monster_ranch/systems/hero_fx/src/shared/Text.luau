@@ -224,6 +224,13 @@ return {
 		["Golden Brown"] = "Bien doradito",
 		["GOLDEN BROWN"] = "BIEN DORADITO",
 		["It is lovely and warm in the toaster. Then the butter finds the dial."] = "En la tostadora se está calentito y a gusto. Entonces la mantequilla encuentra el botón.",
+		["Orbit"] = "En órbita",
+		["Three mice in space suits circle you. One of them never knows which way is up."] = "Tres ratones con traje espacial giran a tu alrededor. Uno nunca sabe dónde está arriba.",
+		["Soft Landing"] = "Aterrizaje suave",
+		["A perfect landing. Then the parachute lands too, on top of you."] = "Un aterrizaje perfecto. Luego aterriza también el paracaídas, encima de ti.",
+		["One Small Bite"] = "Un pequeño mordisco",
+		["ONE SMALL BITE"] = "UN PEQUEÑO MORDISCO",
+		["You take a bite of the moon. Behind the horizon, two ears go up."] = "Le das un mordisco a la luna. Detrás del horizonte se levantan dos orejas.",
 	},
 	pt = {
 		-- surge
@@ -449,5 +456,12 @@ return {
 		["Golden Brown"] = "No ponto certo",
 		["GOLDEN BROWN"] = "NO PONTO CERTO",
 		["It is lovely and warm in the toaster. Then the butter finds the dial."] = "Dentro da torradeira está quentinho e gostoso. Aí a manteiga encontra o botão.",
+		["Orbit"] = "Em órbita",
+		["Three mice in space suits circle you. One of them never knows which way is up."] = "Três ratinhos de traje espacial giram ao seu redor. Um deles nunca sabe para que lado é em cima.",
+		["Soft Landing"] = "Pouso suave",
+		["A perfect landing. Then the parachute lands too, on top of you."] = "Um pouso perfeito. Depois o paraquedas pousa também, em cima de você.",
+		["One Small Bite"] = "Uma pequena mordida",
+		["ONE SMALL BITE"] = "UMA PEQUENA MORDIDA",
+		["You take a bite of the moon. Behind the horizon, two ears go up."] = "Você dá uma mordida na lua. Atrás do horizonte, duas orelhas se levantam.",
 	},
 }

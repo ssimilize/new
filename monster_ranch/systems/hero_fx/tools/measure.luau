@@ -68,6 +68,8 @@ local function measure(t: any, of: string, low: string, high: string)
 			s:Step(d)
 			hero:Step(d)
 		end
+		-- What her clothes do by themselves (a helmet breathes) is measured where the clothes are.
+		function hero._lively() end
 		hero.Floor = if flying then nil else 0
 		hero:Pose(if flying then "fly" elseif slot == "steps" then "run" else "stand")
 		step(0)
