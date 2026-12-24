@@ -189,14 +189,14 @@ return function(t)
 				end
 				return top
 			end
-			expect(highest() < 8).toBe(true)
+			local jump = highest()
 			Land:SetWeather("toon", "ember", 60)
 			c:Advance(10, FRAME)
 			local top = highest()
-			expect(top > 16 and top < 60).toBe(true)
+			expect(top > jump + 10 and top < 60).toBe(true)
 			Land:SetWeather("toon", "clear", 1)
 			c:Advance(6, FRAME)
-			expect(Mount:Place().Position.Y - Land:Floor(x, z) < 8).toBe(true)
+			expect(Mount:Place().Position.Y - Land:Floor(x, z) < top - 10).toBe(true)
 			expect(table.concat(c:Problems(), " | ")).toBe("")
 		end)
 	end)

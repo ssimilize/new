@@ -12,6 +12,7 @@ local Natures = {}
 -- The first word that is found decides; longer and special ones first.
 local WORDS: { { string } } = {
 	{ "beanstalk", "tree" },
+	{ "tentacle", "thing" }, -- not a tent
 	{ "sunflower", "flower" },
 	{ "airballoon", "balloon" },
 	{ "lantern", "lamp" },

@@ -23,7 +23,8 @@ local Warm = {
 }
 
 local NATURES = { lamp = true, oven = true, house = true }
-local WORDS = { "campfire", "steam", "geyser", "kettle", "stove", "candle" }
+-- In the lagoon nobody has a chimney: the jellyfish are its lamps, and a tub and a pudding steam.
+local WORDS = { "campfire", "steam", "geyser", "kettle", "stove", "medusa", "tub", "pudding" }
 local HIGH = { 1, 0.5 } -- by her size
 local LEAST, MOST = 28, 80 -- studs, for a kitten: over a lamp as small as a flower and over a house as large as a hill
 local ROOM = 7 -- studs around the thing itself

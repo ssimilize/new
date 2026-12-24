@@ -9,8 +9,18 @@ return function(t)
 			for _, recipe in { "toon/lantern", "plush/lamp", "toon/baker", "toon/cottage", "toon/campfire" } do
 				expect(Warm.is(recipe)).toBe(true)
 			end
-			for _, recipe in { "toon/tree", "toon/windmill", "toon/rock", "toon/sheep" } do
+			for _, recipe in { "jelly/tentacle", "toon/tree", "toon/windmill", "toon/rock", "toon/sheep" } do
 				expect(Warm.is(recipe)).toBe(false)
+			end
+		end)
+
+		it("has at least eight places in each of the first three lands", function()
+			for _, land in { "toon", "plush", "jelly" } do
+				local n = 0
+				for _, row in t.Shared("Land", "Things").of(land) do
+					n += if row.key and Warm.is(row.recipe) then 1 else 0
+				end
+				expect(n >= 8).toBe(true)
 			end
 		end)
 
