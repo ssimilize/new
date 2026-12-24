@@ -37,6 +37,10 @@ Pad: A holds, the left stick moves the hand. Keys: Space and the arrows. Nobody 
 - **The first friend** (`own`) is only stroked, hiccups one light back and stays. No picture to choose.
 - **Three honest defeats** by one family on one day are a heart (`Comfort`): it comes over and is nice. Once a week, never the heart that makes a friend.
 - **Whoever has only watched** a fight has nothing to hold.
+- **The ribbon** (HANDS.md 4): it may go before it is content. It hops off and waves: no heart, ten stars the first time that day (a loved treat
+  brings a heart, which is worth more than any number of stars, so ten is only a thank you). The first friend of all has no ribbon.
+- **Under a sky of candy** every treat is its favourite; the one she has most of is offered.
+- **Her hands are named once**, `HANDS` in `src/client/Lap.luau`: hero's real ones go in there.
 - **What grows before the hands** hops aside while they are there (`Ring.Room`).
 
 Pictures: `python tools/shot.py hold/<scene> --size 568x320` with `look`, `first`, `eight`, `eight2`, `back`.

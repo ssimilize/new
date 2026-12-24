@@ -172,8 +172,13 @@ Actions  Challenge { key } 1            a wild one near          -> { fight }
          Answer { fight, beat, size } 6                          -> { size }: only a body you may have; the last word before the close counts
          Shove { fight, beat, off -2000..2000 ms } 4             a tie: she has tapped, so far beside the touch of the ring
          Power { fight, beat } 2        once more: taken back    Swap { fight, id } 2   the one who stands there: taken back
-         Join { fight } 1               Flee { fight } 1         Duel { user, cup 3 | 8 } 1     Accept { user } 1
-Events   Beat { fight, beat, at, foe, sides = { u1 = { body, won 1 | -1, tie, even?, spared, power?, gain, got, stars, id, monster, hearts?, shows?, slid?, sprung? } }, lost, shaken,
+         Join { fight } 1               Flee { fight } 1         Duel { user, cup 3 | 8 } 1     Help {} 1
+              Join: a friend of Roblox of whose fight it is; everybody else once `help` is true. Not in a fight of the story (brain). Help: only from whose fight
+              it is, elsewhere it does nothing; by itself after 60 s. Duel: `Folk` puts the question (`MayAsk`, `Ask`); the same action back = yes, to the cup she
+              was asked for (`Folk:Said`). Flee after the end does nothing
+
+Events   Beat { fight, beat, at, foe, sides = { u1 = { body, won 1 | -1, tie, even?, spared, power?, gain, got, stars, id, monster, hearts?, shows?, slid?, sprung?, law? } }, lost, shaken,
+              learnt = { u1 = true }: she knows the habit of this stuff now; law = the weather over them was good for her
               lights, rests, power | false, shows?, slid?, sprung?, over = false | "us" | "foe" | "both", foeStars, foeIndex }
               shows = its stuff did what it does, slid = its power slid off foil, sprung = its echo hit, in this body
               even = a tie that cost nobody a star, hearts = it popped in the body it loves: so many she has now
@@ -181,30 +186,37 @@ Events   Beat { fight, beat, at, foe, sides = { u1 = { body, won 1 | -1, tie, ev
               white ring closes and touches them at `at` after `long` seconds (1.2 in her first two ties, which cost nothing; then 0.6); whoever of `who`
               taps nearest to that pushes the other one over. Then comes Beat
          Sees { fight, beat, kitten | body }        cloud, float, paint: only to her who may know it
-Topics   Began { fight, kind }          Over player { fight, kind, won, draw, first, foe = { key, line, stuff, coat, size }, beats, lights,
+Topics   Trick player { stuff }: a habit learnt, once for each of the nine
+         Began { fight, kind }          Over player { fight, kind, won, draw, first, foe = { key, line, stuff, coat, size }, beats, lights,
                                         hearts = pops in the body it loves, loved = all of them, own = the one on the bridge, real, helped }      first = her
                                         first win over this one today (Wild:Meet, asked here, once): only then it pays and trusts; between two players: the first
                                         ring of the real day with this one, and the loser was there. draw = both laughed: nobody has lost
                                         real = she tapped in at least half of the beats; helped = her own fight, or she gave a right answer (else she has watched)
-G  fights = { f1 = { id, kind, x, z, beat, at, ends, patient, hidden, over = false | "won" | "lost" | "draw" | "left",
-              foe = { key, line, stuff, coat, name, body, turn, max, stars, need, act, team, cup, user, glows, use, yawns },
+G  fights = { f1 = { id, kind, x, z, beat, at, ends, patient (can end: a second one comes in), hidden, owner = "u1", help, law = coat | false, over = false | "won" | "lost" | "draw" | "left",
+              foe = { key, line, stuff, coat, name, body, turn, max, stars, need, act, team, cup, user, glows, use, yawns, trick = a wild one whose habit one can learn },
+
               sides = { u1 = { user, key, line, stuff, coat, body, stars, charge, may, can, stay, answered, act, stands, love, hearts,
                                                                                         team = { { id, line, stuff, coat, stars, charge, may, can } } } } } }
               at = when it changes, ends = the clash, foe.turn = the beat its body is for; may, can (with the power) = sets of bodies as bits; stay = its body if she
               says nothing; patient = the beat waits up to 1 s for her tap (her first ten fights); endless = it waits for good (the bridge);
               stands = who of hers stands there; love = the body with the heart (`content/Loves`; on her largest one if she cannot be that big) | false;
               yawns = a kitten comes (moon); glows = its power comes with the next beat, use = with this one
-   asks = { u<user> = { user, cup, till } }: who has been asked for a duel
-P  fights = n, ties = n, habit = { 68 numbers }: what she chooses after what; row 0 = first beat, else (mine, its) of the last beat; four sizes a row. A row over 64 is halved
-Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival"|"champion"|"friend", team?, brain?, hops?, habit?, name?, cup? }) -> id | nil, why
+   P  fights = n, ties = n, tricks = { [stuff] = true } (the page of nine), habit = { 68 numbers }: what she chooses after what; row 0 = first beat, else (mine, its) of the last beat; four sizes a row. A row over 64 is halved
+Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival"|"champion"|"friend", team?, brain?, hops?, habit?, name?, cup?, law? }) -> id | nil, why
+              law = the number of a turned rule (CALENDAR.md 3; built: 7, 9, 10). Without one the weather over the ring counts, from the bow to the end
+              (`shared/Laws`: one table); a fight with a `brain` has none. Whoever lies under a blanket for her (`Wild:Waits`) cannot be fought
+
               team = { { line, stuff?, coat?, brain? } }, each with a brain of its own; hops = true: one with two stars hops out; brain = "champion" plays the
               solver's mix. "champion" and people are hidden, 2.4 s a beat. Without a brain it plays the habit of its stuff (`Brains.of`)
               brain "first" = the bridge: it has one star already, every beat waits, only the kitten is lit in beat one, she cannot lose. Against a wild one
               that is no hill two more of hers may hop in, but the first that rests ends it; a friend who walks in brings one monster, and every body needs a star more
               Only the owner's own three end it; whoever helps and has three stars sits and watches. Afterwards whoever has hopped in is a kitten again
-         Duel(player, other, cup) -> id | nil, why
+                       Wild ones have their power from the third land on, once; old hills always, once in every body. A wild kitten rests after one star
+              What helpers hit stops at the last star of a body: the pop is the owner's, and so is the heart
+         Duel(player, other, cup, law?) -> id | nil, why
+
          Of(player) -> fight | nil      Stop(id, why)      Habit(player) -> { 68 numbers }: with `habit` in Start somebody fights as she does
-Client   Fight() -> row | nil     Show()     Ask(user, cup)     Leave()          Cues Began(row) Changed Ended(won | nil)       puts `ring_*` prompts at who can be asked
+Client   Fight() -> row | nil     Show()     Ask(user, cup)     Help(): the paw     Leave()          Cues Began(row) Changed Ended(won | nil)       puts `ring_*` prompts at who can be asked
 Shared   Rules.clash(a, b) -> 1 | 0 | -1      Rules.step(fight, answers) -> result       Brains.pick(name, view, rng) -> body
          Room.new(land, base) -> room: Clear(deep, wide) Step(dt) Back() Destroy()      what grows before a picture hops aside and home again (hold uses it too)
 ```
@@ -220,11 +232,12 @@ Topics   Held { line, key, right }      Given { key, lights }
 S  now = false | { key, line, stuff, coat, size, game, at, lights, done, hearts, need, first, fed, seed, left, eager, own }
                  left = hearts this meeting can still give, 3 at most: holding 1, each pop it loved 1 (2 at most), its Big given back 1, a treat 1; eager = it loved
                  every pop: it jumps into the hands by itself, half content; own = the first friend of all: only stroked, one light hops back into it, it stays
-Client   Now() -> row | nil      Cues Taken(row) Over(joined)        waits until the fight has been seen to its end
+Client   Now() -> row | nil      Go(): the ribbon      Treat(food, id) -> ok, { love } (the bowl)      Cues Taken(row) Over(joined)        waits until the fight has been seen to its end
 Server   Offer(player, { key, line, stuff, coat, size, way, hearts?, loves?, eager?, own? }) -> boolean        hearts: full trust for the other 29 ways
 ```
 Eight games (`rub scratch rock lift still tickle hum look`), each family has one. Cheat: `Done` without playing: not before 2 s; gain one heart that playing gives as
-well, once a day for each wild one. Budget 0.5 MB, 60 instances.
+well, once a day for each wild one. `Give { back = false }` before `Done` = the ribbon: it hops off, 10 stars the first time that day. Under a sky of candy every treat
+is a favourite. Budget 0.5 MB, 60 instances.
 
 ### friends: the monsters you own
 Depends on big (kind `m`). Reads `Lines`, `Memories`. Must not move the body you ride (mount), nor place monsters at work (work).

@@ -13,23 +13,25 @@
 	],
 	"api": [
 		"Server Ring:Start(players, foe) -> (id?, why?)",
-		"Server Ring:Duel(player, other, cup) -> (id?, why?)",
+		"Server Ring:Duel(player, other, cup, law?) -> (id?, why?)",
 		"Server Ring:Of(player) -> fight?",
 		"Server Ring:Stop(id, why)",
 		"Server Ring:Habit(player) -> { 68 numbers }",
 		"Client Ring:Fight() -> row?",
 		"Client Ring:Show()",
 		"Client Ring:Ask(user, cup): a question, or the yes to hers",
+		"Client Ring:Help(): the paw, everybody may come",
 		"Client Ring:Leave()"
 	],
 	"events": [
 		"Topics Began, Over, Trick",
 		"Events Beat, Sees, Nose",
-		"Actions Challenge, Answer, Shove, Power, Swap, Join, Flee, Duel",
+		"Actions Challenge, Answer, Shove, Power, Swap, Join, Flee, Duel, Help",
 		"Cues Began, Changed, Ended"
 	],
 	"extension_points": [
 		"shared/Tricks.luau: a new power or stuff",
+		"shared/Laws.luau: what a weather or a cup turns round",
 		"shared/Brains.luau: a new way to choose",
 		"client/Magic.luau: what it looks like",
 		"client/Clashes.luau: a new meeting"

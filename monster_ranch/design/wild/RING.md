@@ -7,7 +7,7 @@ Goes with `DESIGN.md` section 4 and `NUMBERS.md` sections 3 and 11; where they d
 **The clash.** Hill beats house and horse, house beats horse, horse beats kitten, kitten beats house and hill. Same size: the tap that was closer to the beat wins. The loser gets one star.
 
 **Setting up**
-1. Bodies by Big: 0 kitten, 1 horse, 3 house, 8 hill, and never more than this monster can hold. Small Cup: everybody has 3 (three bodies). Great Cup: everybody has 8 (all four). The Big of the ring is not spent, it only opens bodies.
+1. Bodies by Big: 0 kitten, 1 horse, 3 house, 8 hill, and nothing else (`NUMBERS.md` 21.9: no monster is too young for a body in the ring). Small Cup: everybody has 3 (three bodies). Great Cup: everybody has 8 (all four). The Big of the ring is not spent, it only opens bodies.
 2. Rivals, champions, friends: three monsters a side, one of each in the ring. **A wild kitten, horse or house is alone: your friends may hop in, but only your own first one ends it when it is out; a helper's sits down and watches.** Who gave at least one right answer has helped (`NUMBERS.md` 17.8). (With three times three stars nobody would ever lose, see 7.) An old hill takes on all three until the last one sits.
 3. Yours rests at 3 stars until the fight is over. No side has levels, damage or luck.
 
@@ -139,6 +139,7 @@ If a family lives mostly in one stuff, give it a favourite that is not R there. 
 
 - Everybody who walks up sends one monster and answers for himself. Each right answer is a star for the wild one, each wrong one a star for whoever gave it. Powers that hold the other one (bolt, updraft, black hole, lasso, plush, paint, cloud) help all.
 - **One star a body more for each friend.** So it goes quicker and safer together: a new player wins an old hill of the third land alone in 21 % of the fights, with one friend in 60 %, with two in 83 %. A friend whose monster has gone to rest can still pour Big: the one who gets it may take one body more for a beat.
+- **The last star of a body is the owner's** (`NUMBERS.md` 21.15): what helpers do brings it down to one star short; the pop and the heart are hers.
 - *Two powers on the same beat* are one of the twelve duets: both effects, one show, no extra star. It must look like more, not be more; otherwise cups are decided by who has a duet.
 - *Two against two (people):* each fights the one opposite; who has nobody opposite any more helps the partner, and then two answers fall on one.
 - *One against a pair of wild ones:* they hop in and out by themselves, one at a time, each with its own habit. Never two bodies to answer at once on a phone.

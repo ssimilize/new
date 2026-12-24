@@ -61,6 +61,14 @@ starts and fetched when a fight begins (24 Dec 2026, found because the first fil
 - **Two people** count for each other once a real day, and only when the loser tapped in at least half of the beats (`first`).
 - **Nobody stands before the two.** Plants hop aside on their own feet when it begins, stay away for the whole fight, and hop home. What is too
   large sinks. Both faces are in the picture in every clash (`tests/picture.spec.luau`: at least 78 % of the time, except for the catapult).
+- **Who may walk in** (NUMBERS.md 21.15): Roblox friends of whoever began it. Everybody else once she holds up the paw, or once it has lasted a
+  minute. Never into a fight of the story. If the owner leaves, it is the fight of whoever still stands there.
+- **A weather is a law** (`shared/Laws.luau`, 21.2). It is what it was at the bow, to the end. Behind (golden) is what everybody sees: fewer who can
+  still play, then more stars round the head; a wild one never is, its lights have flown off. A tie under candy asks for no tap. Ice holds the body,
+  not the monster: another one may hop in. The glass of a prism hits only what it beats, never the same body. A weather that comes in the middle changes nothing.
+- **The ring is a round of grass** that bows outward and stays down until the end (`Land:Round`).
+- **Asking for a play fight** is folk's: one question at a time, one tray for everything. The ring only knows who asked whom, for 25 s.
+- **Hopping in by keys**: Z and C, LB and RB, the letters stand on the felt.
 - **A duet** (two friends' powers in the same beat) is one of the twelve wonders of `powers`, and no star more.
 
 ## What a power is worth (24 Dec 2026, `tests/powers.spec.luau`, 1,200 fights each, the same fights with and without it)
@@ -79,4 +87,4 @@ narrows its choice says little; and whoever looks wins there anyway.
 
 ## Cheats, each with a spec
 A late, early or forged answer; a body one has no Big for; an answer for somebody else's fight; reading a hidden choice out of the state; asking after
-one has seen (whoever has looked is locked); joining from afar; leaving to keep the lights; the same win paid twice.
+one has seen (whoever has looked is locked); joining from afar, or as a stranger nobody has called; popping somebody else's wild one; leaving to keep the lights; the same win paid twice.

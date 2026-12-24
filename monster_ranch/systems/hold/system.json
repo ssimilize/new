@@ -14,11 +14,14 @@
 	],
 	"api": [
 		"Server Hold:Offer(player, row) -> boolean",
-		"Client Hold:Now() -> row?"
+		"Client Hold:Now() -> row?",
+		"Client Hold:Go(): the ribbon, it hops off early",
+		"Client Hold:Treat(food, id) -> ok, { love }"
 	],
 	"events": [
 		"Topics Held, Given",
 		"Actions Done, Give, Treat",
+		"Events Comfort",
 		"Cues Taken, Over"
 	],
 	"extension_points": [
