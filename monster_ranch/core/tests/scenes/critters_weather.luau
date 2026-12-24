@@ -53,7 +53,12 @@ return function(s)
 		C.Ahead(coat.id, 5)
 		s:Step(2)
 		local stats = C.Stats()
-		print(coat.id, stats.painted, "pictures", string.format("%.1f MB, %.2f s", stats.coats, os.clock() - since))
+		print(
+			coat.id,
+			stats.painted,
+			"pictures",
+			string.format("%.1f MB, %.2f s", stats.coats, os.clock() - since)
+		)
 		if n == 1 then
 			for _, pet in pets do
 				if pet.place.X < 0 then

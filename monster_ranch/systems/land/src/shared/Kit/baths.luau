@@ -510,7 +510,7 @@ return {
 			for i, turn in { 0.5, -0.5 } do
 				local needle = Shape.lathe(
 					{ { 0, 20 }, { 0.9, 19.7 }, { 1.05, 18.8 }, { 0.4, 18 }, { 0.36, 3 }, { 0, 0 } },
-					{ sides = 10, smooth = 1, colour = if i == 1 then 0xFF7FB0 else 0x7FB8FF }
+					{ sides = 7, smooth = 1, colour = if i == 1 then 0xFF7FB0 else 0x7FB8FF }
 				)
 				things:Add(
 					needle,
@@ -518,12 +518,12 @@ return {
 				)
 			end
 			local ball = {}
-			for i = 0, 40 do
-				local u = i / 40
+			for i = 0, 34 do
+				local u = i / 34
 				local a, b = u * TAU * 7, u * TAU * 1.8
 				ball[i + 1] = { cos(a) * 2.5 * cos(b), sin(a) * 2.5, cos(a) * 2.5 * sin(b) }
 			end
-			things:Add(Shape.ball(Vector3.new(2.45, 2.45, 2.45), 3):Paint(0xFF9CC2), -7.6, 8.2, -8.6)
+			things:Add(Shape.ball(Vector3.new(2.45, 2.45, 2.45), 2):Paint(0xFF9CC2), -7.6, 8.2, -8.6)
 			things:Add(Shape.tube(ball, 0.34, { sides = 4, colour = 0xFFB9D3, soft = 180 }), -7.6, 8.2, -8.6)
 			local clouds = {}
 			table.insert(clouds, { 0, -4.3, 0, 6.2 })
