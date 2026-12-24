@@ -41,7 +41,18 @@ return function(t)
 		for index, z in Z do
 			slots[index] = Home:Add(p, "home_brick", 0, z - 20)
 			local piece = Home:Pieces(p)[slots[index]]
-			piece.x, piece.z, piece.size = 0, z - 20, index - 1
+			piece.x, piece.z = 0, z - 20
+		end
+		-- A size is a matter of lights: Big has it, home hears of it.
+		Home:RegisterLights("spec", function()
+			return 60
+		end)
+		for index, slot in slots do
+			if index ~= 2 then
+				local ok, why = h:System("Big"):SetSize(p, Rules.key(p.UserId, slot), index - 1)
+				expect(why or ok).toBe(true)
+			end
+			expect(Home:Pieces(p)[slot].size).toBe(index - 1)
 		end
 		return h, p, slots
 	end
@@ -94,6 +105,9 @@ return function(t)
 			for _, slot in slots do
 				expect(yard.pieces[slot] ~= nil).toBe(true)
 				expect(up(slot) > 0.99).toBe(true)
+			end
+			for index, slot in slots do
+				expect(yard:Drawn(slot)).toBe(index - 1)
 			end
 			c.world:Run(function()
 				yard:Act(slots[1])

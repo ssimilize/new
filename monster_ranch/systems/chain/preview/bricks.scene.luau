@@ -40,10 +40,18 @@ return function(s)
 	}, function(c, h, player)
 		local Home = h:System("Home")
 		h:Section(player, "Home").step = 6
+		table.clear(Home:Pieces(player)) -- the cottage of the first day stands where the camera is
+		Home:RegisterLights("scene", function()
+			return 60
+		end)
 		local function put(x, z, size, turn)
 			local slot = Home:Add(player, "home_brick", x, z)
 			local piece = Home:Pieces(player)[slot]
-			piece.x, piece.z, piece.size, piece.turn = x, z, size, turn or 0
+			piece.x, piece.z, piece.turn = x, z, turn or 0
+			if size ~= piece.size then
+				local key = replicated.Systems.Home.Rules
+				assert(h:System("Big"):SetSize(player, require(key).key(player.UserId, slot), size))
+			end
 			return slot
 		end
 		for index, x in { -34, -32, -26, -6 } do
