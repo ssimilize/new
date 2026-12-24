@@ -274,8 +274,7 @@ local function glow()
 				local u = j / 7
 				local a = n * math.pi + u * 5 - t * 1.7
 				local r = one.r * (0.62 + 0.1 * math.sin(t + j))
-				points[j + 1] = foot
-					+ Vector3.new(math.cos(a) * r, one.top * (u * 0.9 + (t * 0.25) % 0.1), math.sin(a) * r)
+				points[j + 1] = foot + Vector3.new(math.cos(a) * r, one.top * u, math.sin(a) * r)
 			end
 			hand:Rope("warmth" .. n .. one.key, points, 0.45, warmth, 0.55)
 		end

@@ -162,5 +162,42 @@ return function(t)
 			end
 			expect(table.concat(c:Problems(), " | ")).toBe("")
 		end)
+
+		it("under embers a kitten that jumps at a lamp is carried up, and falls when it is over", function()
+			local h, p, c = game()
+			local Warm = t.Shared("Powers", "Warm")
+			local Land, Mount = h:System("Land"), c.kernel:Get("Mount")
+			local lamp
+			for _, row in Land:Things(0, 0, 600) do
+				if Warm.is(row.recipe) and row.natural <= 1 and not row.lost then
+					lamp = row
+					break
+				end
+			end
+			expect(lamp ~= nil).toBe(true)
+			local x, z = lamp.x + 4, lamp.z + 4
+			local function highest(): number
+				h:System("Mount"):Put(p, x, Land:Floor(x, z), z, "test")
+				c:Advance(0.6, FRAME)
+				c.world:Run(function()
+					Mount:Fling(40) -- a kitten's jump
+				end)
+				local top = 0
+				for _ = 1, 24 do
+					c:Advance(0.25, FRAME)
+					top = math.max(top, Mount:Place().Position.Y - Land:Floor(x, z))
+				end
+				return top
+			end
+			expect(highest() < 8).toBe(true)
+			Land:SetWeather("toon", "ember", 60)
+			c:Advance(10, FRAME)
+			local top = highest()
+			expect(top > 16 and top < 60).toBe(true)
+			Land:SetWeather("toon", "clear", 1)
+			c:Advance(6, FRAME)
+			expect(Mount:Place().Position.Y - Land:Floor(x, z) < 8).toBe(true)
+			expect(table.concat(c:Problems(), " | ")).toBe("")
+		end)
 	end)
 end
