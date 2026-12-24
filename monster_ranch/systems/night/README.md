@@ -12,9 +12,11 @@ helper of the lead); when that says what is fun, these rules take it over.
 | `Waves` | `Waves.of(night, guests?)`: who comes, when, on which way, in which size. Out of the number alone |
 | `Light` | the ledger: thing, hand, air, sack, cart. `book:Sum() == book.total`, always |
 | `Yard` | the ways from the gates to the bell, round what stands there: one for small feet, one for large |
+| `Play` | one night step by step: who comes, laughs, sucks, what the machine asks, how it ends. The server and the specs step the same thing |
+| `Pay` | 75 stars a wave for 15 waves of a real day, half for 15 more, then none; only who moved a light in it (NUMBERS 17.4) |
 | `Acts` | what a joke does besides the laugh; the 22 verbs of `chain` in twelve families |
 
-Specs: `lune run labs/dreams/quick night/waves night/light night/yard night/acts` (3 s), or `scripts/test -- night`.
+Specs: `lune run labs/dreams/quick night/waves night/light night/yard night/acts night/play night/pay` (6 s), or `scripts/test -- night`.
 
 ## Decided here
 - **Where the page and the simulation differ, the simulation counts**, because it was played: the wave with the machine has the heads of a wave
@@ -49,5 +51,10 @@ Specs: `lune run labs/dreams/quick night/waves night/light night/yard night/acts
 - All light of a machine that laughs goes into one hand (`book:Tip(user)`): the server says whose.
 - `Yard.new` takes about 20 ms on this PC for six gates and forty things: not in one frame on a phone or a full server. Split it when it is wired.
 
+- `Play` in a true yard (`tests/play.spec`), nights won by hands that look: 6-10 all, 15-30 four of five, 90 and later two of three; hands that tap
+  anywhere: one of sixteen; hands that never move a light: none from night 15 on. The shape of the page, without any power as a post yet.
+- What stands beside a way reaches along it; over the grass it reaches as far as the straight line.
+- Lights set before the first wave do not count as moved: the wave pays who plays, not who has set the table.
+
 ## Not done
-Server, client, jokes and breath as a step (what `night.py` calls `play`), powers as posts, saves, presents.
+Server, client, powers as posts, saves, presents.
