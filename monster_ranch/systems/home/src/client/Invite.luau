@@ -31,6 +31,9 @@ function Invite:_send(user: number, on: boolean): boolean
 	local ok, why = ctx.Net:Request("Invite", { user = user, on = on })
 	if not ok then
 		ctx.UI.Toast({ Text = tostring(why), Icon = "friends", Kind = "bad" })
+	elseif (why.back or 0) > 0 then -- what she did in the last ten minutes
+		ctx.Stage.Sound:Play("rewind", {})
+		ctx.UI.Toast({ Text = "Everything is back in its place.", Icon = "undo", Kind = "good" })
 	end
 	return ok
 end

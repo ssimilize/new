@@ -20,6 +20,7 @@
 	                                     make(id) -> ok, { slot }: it stands at once
 ]]
 
+local Players = game:GetService("Players")
 local replicated = game:GetService("ReplicatedStorage")
 local Decor = require(replicated.Content.Decor)
 local Lands = require(replicated.Content.Lands)
@@ -46,9 +47,11 @@ local Pranks = require(script.World.Pranks)
 local Pocket = require(script.Pocket)
 local Rows = require(script.World.Rows)
 local Ropes = require(script.World.Ropes)
+local Left = require(script.World.Left)
 local Line = require(script.World.Line)
 local Seams = require(script.World.Seams)
 local Sign = require(script.World.Sign)
+local Tuck = require(script.World.Tuck)
 local Wake = require(script.World.Wake)
 local Yard = require(script.World.Yard)
 
@@ -94,6 +97,8 @@ local function furnish(yard: any)
 	yard:Extra("box", Box.new(ctx, yard))
 	yard:Extra("gains", Gains.new(ctx, yard))
 	yard:Extra("near", Near.new(ctx, yard))
+	yard:Extra("left", Left.new(ctx, yard))
+	yard:Extra("tuck", Tuck.new(ctx, yard))
 	if yard.own then
 		yard:Extra("moods", Moods.new(ctx, yard))
 		yard:Extra("gift", Gift.new(ctx, yard))
@@ -647,6 +652,18 @@ function Home.Start()
 			end
 		end)
 		Brings(ctx)
+		-- A friend has found the light I left at the gate.
+		ctx.Net:On("Found", function(news)
+			local friend, character = Players:GetPlayerByUserId(news.user), ctx.Player.Character
+			local root = character and character.PrimaryPart
+			if root then
+				ctx.Stage.Fx:Burst("hearts", root.Position + Vector3.new(0, 3, 0), { size = 1.4 })
+				ctx.Stage.Sound:Play("heart", {})
+			end
+			if friend then
+				ctx.UI.Toast({ Text = { "From %s", friend.DisplayName }, Icon = "heart", Kind = "good" })
+			end
+		end)
 		ctx.Net:On("Lights", function(news)
 			if mine and mine.extras.place then
 				mine.extras.place:Lights(news.families)

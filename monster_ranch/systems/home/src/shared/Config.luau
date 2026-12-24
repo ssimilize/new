@@ -12,6 +12,8 @@ return {
 	FAMILIES = 36, -- so many of them are a light of the home at most
 	FENCE = 62, -- so far from the middle a ranch reaches
 	UNDER = 12, -- studs: so far below its deck one is not on a ranch that walks, but under it
+	LIGHT = { hour = 6, least = 240, most = 3 }, -- a guest's light burns till this hour, at least so many seconds; so many at a gate
+	SLEEP = { 20.5, 6.2 }, -- the hours at which those at home sleep
 	NEAR = 14, -- studs from a thing to pocket it
 	STONE = 3, -- units of stuff one stone of the press stands for in a step
 	GATE = { x = 0, z = 46, r = 8 },

@@ -739,6 +739,28 @@ Kit["toon/home_bed"] = function(make)
 	return toon(make, bed, extra, { unit = 4, line = 0.08 })
 end
 
+-- Over a sleeper four studs high (World/Tuck): thick, stitched, one corner turned back at the head. White: each guest has a colour.
+Kit["toon/home_blanket"] = function(make)
+	local Shape = make.Shape
+	local cloth = open(
+		Shape,
+		{ { 2.75, 0.1 }, { 2.9, 0.5 }, { 2.6, 1.7 }, { 1.9, 2.5 }, { 0.9, 2.85 }, { 0, 2.9 } },
+		0xFFFFFF,
+		20
+	)
+	cloth:Add(
+		Shape.box(V(4.4, 0.6, 1), { round = 0.28, steps = 1, colour = 0xFFF6E3 }):Turn(38, 0, 0),
+		0,
+		1.75,
+		-2.25
+	)
+	local soft = Shape.new()
+	for _, side in { -1, 1 } do
+		soft:Add(Bits.badge(Shape, "heart", 0.9, PINK):Turn(-32, side * 62, 0), side * 2.2, 1.7, 0.9)
+	end
+	return toon(make, cloth, soft, { unit = 4, line = 0.09 })
+end
+
 -- ─── What they did over night (shared/Pranks) ─────────────────────────────────────────
 -- For somebody four studs high; World/Pranks puts them together and moves them.
 

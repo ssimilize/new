@@ -64,12 +64,19 @@ return function(T, _Content)
 			Out = { args = T.struct({ user = T.userId }), rate = 2 },
 			-- I have the hammer out: so long the toys here rest for my guests (global: sites[..].rests)
 			Hammer = { args = T.struct({ on = T.boolean }), rate = 3 },
+			-- At a friend's gate: one of my free lights burns there till the morning; on = false takes it home -> { on }
+			Light = { args = T.struct({ user = T.userId, on = T.boolean }), rate = 2 },
+			-- At mine: I have found the light this friend has left -> { n = treats }
+			Found = { args = T.struct({ user = T.userId }), rate = 2 },
+			-- A blanket over a sleeper of this ranch; at mine: off again -> { from, user } who it was
+			Tuck = { args = T.struct({ user = T.userId, name = T.id }), rate = 2 },
 			-- Takes me to the gate of a ranch
 			Visit = { args = T.struct({ site = T.id }), rate = 1 },
 		},
 		Events = {
 			"Rises", -- { user }: to everybody: the one underneath gets up for the first time
 			"Brings", -- { recipe, line }: a guest of the week gave this, it lies in the bag (or stands at home when that is full)
+			"Found", -- { user }: this friend has found the light I left at the gate
 			"Lights", -- { families = { line } }: a land has opened and the lights of these come home
 		},
 		Topics = {

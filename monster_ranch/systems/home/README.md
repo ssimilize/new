@@ -81,6 +81,14 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 32. **Something new every Saturday:** a family that is a guest in a land, held there for the first time that week, gives a toy of another land sewn out of the stuff of
     the land it visits (`Rules.brings`, the same for everybody). It hangs over her head for four seconds and lies in the bag.
 
+33. **What a guest leaves** (`client/World/Left`, `client/World/Tuck`, spec `together`): at the gate one of her free lights, a lantern with her face. It burns till six
+    in the morning of the land (four minutes at least), three at a gate, one for each guest, and that long the home has one light more (`RegisterLights("left")`);
+    then what was made large with it sinks back. The owner finds it: treats for both, once a day for each pair. She takes it home with a touch. Her hand is one
+    light shorter meanwhile as soon as `Big:Leave` exists; until then it costs her nothing.
+    Over a friend who sleeps at home she pulls a blanket with her face; whoever lies under it sleeps on until the owner takes it off and hears whose it was (saved).
+34. **An invitation taken back** (`shared/Undo`) sets back what the guest did in the last ten minutes, the newest first: moved, put down, put away, resized. What
+    somebody else has touched since stays, and so does what finds its place taken. Only as long as the server lives.
+
 ## Decided here
 
 - Her body belongs to the mount: toys throw and carry her through `Mount:Fling` and `Mount:Carry` (`client/World/Me`), never through her character.

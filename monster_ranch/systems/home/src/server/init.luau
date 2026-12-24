@@ -15,10 +15,12 @@
 	          gate = "all" | "friends" | "none": who may come in
 	          weekly = { week, got = { [line] = true } }: which guests of this week have given her their piece
 	          mail = { { id, from = name } }: lies in the letterbox      posted = { [u<id>] = day }: into whose she has put something today
+	          tucks = { [m<n>] = { user, from = name } }: a guest has tucked this sleeper in; until she takes the blanket off
 	Session   site = id | false, lights, free, stones, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning),
 	          pranks = { { id, who = { m<n> }, x, z, done? } }: what those at home did over night (shared/Pranks), x and z in the frame of the ranch
 	          friends = { [u<id>] = true }: friends on Roblox who are here; they live beside each other, and carry a lantern for each other
 	Global    sites = { [s<n>] = false | { user, name, step, rev } }        rev grows with every change of pieces
+	          sites[..].left = { { user, till, found? } }: lights guests have left at the gate      .tucks = { [m<n>] = user id }
 	Hears     Hold.Held, Big.Sized, Friends.Team, Friends.Home, Hills.Up
 
 	API
@@ -64,6 +66,7 @@ local Pranks = require(replicated.Systems.Home.Pranks)
 local Rules = require(replicated.Systems.Home.Rules)
 local Stack = require(replicated.Systems.Home.Stack)
 local Things = require(replicated.Systems.Home.Things)
+local Undo = require(replicated.Systems.Home.Undo)
 
 local Home = {
 	Name = "Home",
@@ -89,6 +92,7 @@ local Home = {
 				mail = {},
 				weekly = { week = 0, got = {} },
 				posted = {},
+				tucks = {},
 			}
 		end,
 	},
@@ -112,6 +116,8 @@ local friendly: { [string]: boolean } = {} -- "guest_owner": friends on Roblox, 
 local wakes: { [any]: any } = {} -- who has just come in: { left = seconds until she stands somewhere, away = seconds she was not here }
 local ROW = 3 -- so many at once are a row
 local PRANK = "made_cake" -- as much room as this, as large as a horse
+local undo = Undo.new()
+local shining: { [number]: any } = {} -- guest's user id -> { owner = user id, till }: her light burns at that gate
 local visited: { [string]: number } = {} -- "guest_owner" = day
 
 -- ─── Where ───────────────────────────────────────────────────────────────────────────
@@ -541,6 +547,25 @@ local function stand(piece: any, where: Where)
 	piece.n = if inside then where.n or 1 else nil
 end
 
+local function whereof(piece: any): any
+	return { x = piece.x, z = piece.z, turn = piece.turn, on = piece.on, at = piece.at, n = piece.n }
+end
+
+local function alike(piece: any, where: any): boolean
+	for name, value in whereof(piece) do
+		if where[name] ~= value then
+			return false
+		end
+	end
+	return piece.on == where.on
+end
+
+local function note(player: any, owner: any, entry: any)
+	if player ~= owner then
+		undo:Note(owner.UserId, player.UserId, entry, ctx:Now())
+	end
+end
+
 local function may(save: any, slot: string?, recipe: string, size: number, where: Where): (boolean, string?)
 	if where.on then
 		return Stack.may(save.pieces, slot, recipe, size, {
@@ -569,6 +594,9 @@ local function put(owner: any, recipe: string, where: Where, by: number?): strin
 	ctx:Dirty(owner, "next")
 	ctx:Dirty(owner, "pieces", slot)
 	changed(owner)
+	if by and by ~= owner.UserId then
+		undo:Note(owner.UserId, by, { how = "put", slot = slot }, ctx:Now())
+	end
 	return slot
 end
 
@@ -738,7 +766,9 @@ local function move(player: any, args: any)
 	if not ok then
 		ctx:Fail(why)
 	end
+	local was = whereof(piece)
 	stand(piece, args)
+	note(player, owner, { how = "move", slot = args.slot, was = was, now = whereof(piece) })
 	ctx:Dirty(owner, "pieces", args.slot)
 	changed(owner)
 	return { slot = args.slot }
@@ -816,7 +846,9 @@ local function away(player: any, args: any)
 	sprout(owner) -- the hours of a seed count until now
 	piece = save.pieces[args.slot]
 	if #slots > 1 or piece.glow then -- a seed keeps the light it has had
+		local was, recipe = whereof(piece), piece.recipe
 		local case = pack(owner, slots)
+		note(player, owner, { how = "away", slot = args.slot, was = was, recipe = recipe, case = case })
 		changed(owner)
 		lights(owner)
 		return { slot = args.slot, case = case }
@@ -825,6 +857,16 @@ local function away(player: any, args: any)
 	local kind, id = Things.bag(piece.recipe)
 	if Bag:Add(to, kind, id, 1, "home") < 1 then
 		ctx:Fail("The bag is full.")
+	end
+	if to == owner then
+		note(player, owner, {
+			how = "away",
+			slot = args.slot,
+			was = whereof(piece),
+			recipe = piece.recipe,
+			size = piece.size,
+			by = piece.by,
+		})
 	end
 	gone(owner, args.slot)
 	changed(owner)
@@ -1159,6 +1201,68 @@ local function look(player: any, args: any)
 	}
 end
 
+-- What this guest has moved, put down, put away and resized in the last ten minutes goes back, the newest first. What somebody else has
+-- touched since stays, and so does what finds its place taken. -> how many
+local function setBack(owner: any, user: number): number
+	local save, guest = ctx:Section(owner), ctx:PlayerByUserId(user)
+	local count, new = 0, {} :: { [string]: string } -- what was put away comes back under another name
+	for _, one in undo:Take(owner.UserId, user, ctx:Now()) do
+		local slot = new[one.slot] or one.slot
+		local piece, done = save.pieces[slot], false
+		local was = one.was
+		if type(was) == "table" then
+			was = table.clone(was)
+			was.on = was.on and (new[was.on] or was.on)
+		end
+		if one.how == "move" and piece and alike(piece, one.now) then
+			if may(save, slot, piece.recipe, piece.size, was) then
+				stand(piece, was)
+				ctx:Dirty(owner, "pieces", slot)
+				done = true
+			end
+		elseif one.how == "size" and piece and piece.size == one.size then
+			done = (Big:SetSize(owner, Rules.key(owner.UserId, slot), was))
+		elseif one.how == "put" and piece and piece.by == user and guest and not piece.glow then
+			local kind, id = Things.bag(piece.recipe)
+			if #Stack.all(save.pieces, slot) == 1 and Bag:Add(guest, kind, id, 1, "home") == 1 then
+				gone(owner, slot)
+				done = true
+			end
+		elseif one.how == "away" and not piece then
+			if one.case then
+				local args = table.clone(was)
+				args.case, args.recipe = one.case, one.recipe
+				local ok, news = pcall(unpack, owner, owner, args) -- it says no by failing: then it stays in its suitcase
+				if ok then
+					new[one.slot], done = news.slot, true
+				end
+			else
+				local kind, id = Things.bag(one.recipe)
+				local natural = (Things.get(one.recipe) :: any).natural
+				if
+					Bag:Count(owner, kind, id) > 0
+					and not full(save)
+					and (may(save, nil, one.recipe, natural, was))
+				then
+					Bag:Take(owner, kind, id, 1, "home")
+					new[one.slot] = put(owner, one.recipe, was)
+					save.pieces[new[one.slot]].by = one.by
+					if one.size ~= natural then
+						Big:SetSize(owner, Rules.key(owner.UserId, new[one.slot]), one.size)
+					end
+					done = true
+				end
+			end
+		end
+		count += if done then 1 else 0
+	end
+	if count > 0 then
+		changed(owner)
+		lights(owner)
+	end
+	return count
+end
+
 local function invite(player: any, args: any)
 	local invited, name = ctx:Section(player).invited, "u" .. args.user
 	if args.on and not invited[name] then
@@ -1170,8 +1274,186 @@ local function invite(player: any, args: any)
 	end
 	invited[name] = if args.on then true else nil
 	ctx:Dirty(player, "invited", name)
+	local back = if args.on then 0 else setBack(player, args.user)
 	changed(player) -- she asks again, and hears that she may
-	return { on = args.on }
+	return { on = args.on, back = back }
+end
+
+-- ─── What a guest leaves behind ──────────────────────────────────────────────────────
+
+local function rowOf(owner: any): (any, string?)
+	local site = Home:Site(owner)
+	local row = site and ctx:Global().sites[site.id]
+	return row or nil, site and site.id
+end
+
+-- The light flies home. What stands there on it sinks back, as with every light that was only lent.
+local function flies(user: number)
+	local light = shining[user]
+	shining[user] = nil
+	local guest, owner = ctx:PlayerByUserId(user), light and owners[light.owner]
+	if guest and light and Big.Leave then
+		Big:Leave(guest, 0, "u" .. light.owner)
+	end
+	local row, site = nil, nil
+	if owner then
+		row, site = rowOf(owner)
+	end
+	if not row or not row.left then
+		return
+	end
+	local least = math.min(0, Big:Free(owner, "home")) -- too little before is not her fault
+	for index = #row.left, 1, -1 do
+		if row.left[index].user == user then
+			table.remove(row.left, index)
+		end
+	end
+	if #row.left == 0 then
+		row.left = nil
+	end
+	ctx:DirtyGlobal("sites", site)
+	for _ = 1, 8 do
+		if Big:Free(owner, "home") >= least then
+			break
+		end
+		local slot, size = nil, 0
+		for other, piece in Home:Pieces(owner) do
+			local thing = Things.get(piece.recipe)
+			if
+				thing
+				and piece.size > thing.natural
+				and (piece.size > size or piece.size == size and other < slot)
+			then
+				slot, size = other, piece.size
+			end
+		end
+		if not slot or not Big:SetSize(owner, Rules.key(owner.UserId, slot), size - 1) then
+			break
+		end
+	end
+	lights(owner)
+end
+
+-- Till six in the morning of the land, and never for less than a few minutes.
+local function dawn(): number
+	local now = ctx:Now()
+	local till = now + (Config.LIGHT.hour / 24 * Lands.DAY - now) % Lands.DAY
+	return if till - now < Config.LIGHT.least then till + Lands.DAY else till
+end
+
+-- One of her free lights stays at this gate; once more, and she takes it home herself.
+local function light(player: any, args: any)
+	local owner = owners[args.user]
+	local row, site = nil, nil
+	if owner and owner ~= player then
+		row, site = rowOf(owner)
+	end
+	if not row then
+		ctx:Fail("She is not here just now.")
+	end
+	local x, z = Home:Spot(owner, Config.GATE.x, Config.GATE.z)
+	if not x or not Mount:Near(player, x, z, Config.NEAR) then
+		ctx:Fail("It is too far away.")
+	end
+	local mine = shining[player.UserId]
+	if not args.on then
+		if mine and mine.owner == args.user then
+			flies(player.UserId)
+		end
+		return { on = false }
+	elseif mine and mine.owner == args.user then
+		return { on = true } -- the answer got lost
+	elseif Mount:Busy(player) then
+		ctx:Fail("Not just now.")
+	elseif row.left and #row.left >= Config.LIGHT.most then
+		ctx:Fail("Three lights burn here already.")
+	end
+	if mine then
+		flies(player.UserId) -- from the other gate to this one
+	end
+	if Big:Free(player) < 1 then
+		ctx:Fail("You need more Big for that.")
+	end
+	local till = dawn()
+	shining[player.UserId] = { owner = args.user, till = till }
+	row.left = row.left or {}
+	table.insert(row.left, { user = player.UserId, till = till })
+	ctx:DirtyGlobal("sites", site)
+	if Big.Leave then
+		Big:Leave(player, 1, "u" .. args.user)
+	end
+	lights(owner)
+	return { on = true }
+end
+
+-- She has found it: a treat for both, once a day for each pair.
+local function found(player: any, args: any)
+	local row, site = rowOf(player)
+	for _, one in row and row.left or {} do
+		if one.user == args.user then
+			if one.found then
+				return { n = 0 }
+			end
+			one.found = true
+			ctx:DirtyGlobal("sites", site)
+			local guest, day = ctx:PlayerByUserId(args.user), Calendar.day(ctx:Now())
+			local pair, n = "light_" .. args.user .. "_" .. player.UserId, 0
+			if visited[pair] ~= day then
+				visited[pair] = day
+				local kind, id, many = Pranks.gift(Pranks.ById.pies, day, player.UserId)
+				n = Bag:Add(player, kind, id, many, "light")
+				if guest and ctx:Section(guest) then
+					Bag:Add(guest, kind, id, many, "light")
+				end
+			end
+			if guest then
+				ctx.Net:Fire(guest, "Found", { user = player.UserId })
+			end
+			return { n = n }
+		end
+	end
+	ctx:Fail("It is not there any more.")
+	return nil
+end
+
+local function blankets(owner: any)
+	local row, site = rowOf(owner)
+	if not row then
+		return
+	end
+	local out = {}
+	for name, tuck in ctx:Section(owner).tucks do
+		out[name] = tuck.user
+	end
+	row.tucks = if next(out) then out else nil
+	ctx:DirtyGlobal("sites", site)
+end
+
+-- A guest pulls a blanket over a sleeper; the owner takes it off and sees whose it was. Whether it sleeps, the phones know: nothing is won.
+local function tuck(player: any, args: any)
+	local owner = owners[args.user]
+	local tucks = owner and ctx:Section(owner).tucks
+	if not tucks or not near(player, owner, Config.FENCE) then
+		ctx:Fail("It is too far away.")
+	end
+	local one = tucks[args.name]
+	if owner == player then
+		tucks[args.name] = nil
+		ctx:Dirty(owner, "tucks")
+		blankets(owner)
+		return { from = one and one.from, user = one and one.user }
+	elseif one then
+		if one.user ~= player.UserId then
+			ctx:Fail("Somebody was faster.")
+		end
+		return {}
+	elseif not Home:Pals(owner)[args.name] then
+		ctx:Fail("It is not there any more.")
+	end
+	tucks[args.name] = { user = player.UserId, from = player.DisplayName }
+	ctx:Dirty(owner, "tucks")
+	blankets(owner)
+	return {}
 end
 
 -- Inside this gate, looking over the ranch, wherever it is.
@@ -1194,7 +1476,7 @@ end
 local function prank(player: any)
 	local save, names = ctx:Section(player), {}
 	for id, pal in Home:Pals(player) do
-		if pal.size < 2 then
+		if pal.size < 2 and not save.tucks[id] then -- who is tucked in sleeps on
 			table.insert(names, id)
 		end
 	end
@@ -1652,6 +1934,13 @@ function Home.Init(context)
 		end)
 	end
 	ctx.Net:Handle("Prank", helped)
+	ctx.Net:Handle("Light", light)
+	ctx.Net:Handle("Found", found)
+	ctx.Net:Handle("Tuck", tuck)
+	Home:RegisterLights("left", function(player)
+		local row = rowOf(player)
+		return if row and row.left then #row.left else 0
+	end)
 	ctx.Net:Handle("Greet", greet)
 	ctx.Net:Handle("Feed", feed)
 
@@ -1673,11 +1962,14 @@ function Home.Init(context)
 			ctx.Net:Fire(player, "Lights", { families = news.families })
 		end
 	end)
-	ctx.Bus:Subscribe("Big.Sized", function(_, news)
+	ctx.Bus:Subscribe("Big.Sized", function(player, news)
 		local user, slot = Rules.of(news.key)
 		local owner = user and owners[user]
 		local piece = owner and ctx:Section(owner).pieces[slot]
 		if piece and piece.size ~= news.size then
+			if player and player ~= owner and Home:May(player, owner) then
+				note(player, owner, { how = "size", slot = slot, was = piece.size, size = news.size })
+			end
 			sprout(owner) -- the hours until now were in the light it had
 			piece.size = news.size
 			ctx:Dirty(owner, "pieces", slot, "size")
@@ -1687,6 +1979,11 @@ function Home.Init(context)
 		end
 	end)
 	ctx:Every(1, function()
+		for user, one in table.clone(shining) do
+			if ctx:Now() >= one.till then
+				flies(user)
+			end
+		end
 		for _, player in ctx:Players() do
 			wake(player)
 			present(player)
@@ -1757,9 +2054,26 @@ function Home.PlayerAdded(player, info)
 	lights(player)
 	ctx:DirtySession(player)
 	greets(player)
+	for name in save.tucks do -- who has gone away since takes the blanket along
+		if not Home:Pals(player)[name] then
+			save.tucks[name] = nil
+			ctx:Dirty(player, "tucks")
+		end
+	end
+	blankets(player)
+	local mine = shining[player.UserId]
+	if mine and Big.Leave then
+		Big:Leave(player, 1, "u" .. mine.owner) -- she was away for a moment, her light burns on
+	end
 end
 
 function Home.PlayerRemoving(player)
+	for user, one in table.clone(shining) do
+		if one.owner == player.UserId then
+			flies(user)
+		end
+	end
+	undo:Forget(player.UserId)
 	for _, other in ctx:Players() do
 		local session = other ~= player and ctx:Session(other)
 		if session and session.friends and session.friends["u" .. player.UserId] then

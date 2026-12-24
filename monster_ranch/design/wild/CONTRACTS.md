@@ -304,6 +304,9 @@ Actions  Pocket { key } 2               a kitten-sized thing of a land goes into
          Copy { slot } 2 -> { slot, slots }: with all that stands on and in it.  Away -> { slot, case? } packs a furnished house as one card
          Mood { n 1..3, keep } 1 -> { sizes }
          Prank { n 1..2 } 2             the nth scene of this morning: she is there -> { gift = { kind, id, n } }, once (S pranks = { { id, who, x, z, done? } })
+         Light { user, on } 2           at a friend's gate: one of my free lights burns there till 6:00 (G sites[..].left = { { user, till, found? } })
+         Found { user } 2 -> { n }      at mine: I have found it, treats for both     Tuck { user, name } 2: a blanket over a sleeper (G sites[..].tucks), at mine off
+         Invite with on = false -> { back = n }: what the guest did in the last ten minutes is set back
          Place, Move, Away, Row, Copy take user?: whose ranch is meant; elsewhere they do nothing
 Topics   Greeted { line, likes, joined? }    Placed { recipe, slot, owner } Stepped { step }      Visited { owner }    Moved { site }
          Changed { owner, rev }         something stands, moved, grew, went: whoever counts what stands there looks again

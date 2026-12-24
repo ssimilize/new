@@ -22,7 +22,7 @@ Folk.__index = Folk
 local SHOW = { 150, 220, 640, 4000 } -- studs from the middle of the ranch, by size
 local LEAVE = 1.18
 local MOST = 9 -- on one ranch
-local EVENING, MORNING = 20.5, 6.2
+local EVENING, MORNING = Config.SLEEP[1], Config.SLEEP[2]
 local STUDS = 3.6 -- of a visitor: small enough to pet, large enough to see from the gate
 local COME = 34 -- studs: it runs to meet the owner
 local LOOK = 0.25
@@ -237,6 +237,14 @@ end
 
 function Folk:_idle(one: any, at: Vector3)
 	local yard, critter = self.yard, one.critter
+	if one.cover then -- tucked in (Tuck): it sleeps until somebody takes the blanket off
+		if not one.asleep then
+			one.asleep = true
+			critter:Do("sleep")
+		end
+		one.next = self.clock + 1
+		return
+	end
 	local here = critter.place.Position
 	local me = (at - here) * Vector3.new(1, 0, 1)
 	-- A friend runs to meet its player once each time she comes home, a visitor as long as it holds its present.
@@ -391,7 +399,7 @@ end
 function Folk:Near(at: Vector3, far: number, most: number): { any }
 	local list = {}
 	for _, one in self.all do
-		if #list < most and not one.guest and not one.held and one.state == "looks" then
+		if #list < most and not one.guest and not one.held and not one.cover and one.state == "looks" then
 			if
 				one.size < 2
 				and ((one.critter.place.Position - at) * Vector3.new(1, 0, 1)).Magnitude < far
@@ -404,7 +412,7 @@ function Folk:Near(at: Vector3, far: number, most: number): { any }
 end
 
 function Folk:Take(one: any, seconds: number): any
-	if one.guest or one.held or self.all[one.name] ~= one then
+	if one.guest or one.held or one.cover or self.all[one.name] ~= one then
 		return nil
 	end
 	one.guest, one.back = Guest.pet(self.yard, one.critter), self.clock + seconds
@@ -413,7 +421,7 @@ end
 
 function Folk:Hold(name: string): any
 	local one = self.all[name]
-	if not one or one.guest or one.deck or one.held then
+	if not one or one.guest or one.deck or one.held or one.cover then
 		return nil
 	end
 	one.held, one.asleep, one.state = true, false, "looks"
@@ -435,7 +443,7 @@ end
 -- The bell at the gate: all who live here look up and come.
 function Folk:Called()
 	for _, one in self.all do
-		if not one.guest and not one.deck and not one.held then
+		if not one.guest and not one.deck and not one.held and not one.cover then
 			one.called, one.next = true, self.clock + self.rng:NextNumber() * 0.6
 		end
 	end
