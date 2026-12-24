@@ -12,6 +12,7 @@ return {
 		["Only on your own ranch."] = "Solo en tu propio rancho.",
 		["They want to stand in a row. Make some room."] = "Quieren estar en fila. Haz un poco de sitio.",
 		["Not over a home."] = "Encima de una casa no.",
+		["Nobody is there just now."] = "Ahora no hay nadie ahí.",
 		["%s waves from your bridge."] = "%s saluda desde tu puente.",
 	},
 	pt = {
@@ -26,6 +27,7 @@ return {
 		["Only on your own ranch."] = "Só no seu próprio rancho.",
 		["They want to stand in a row. Make some room."] = "Querem ficar em fila. Abra um pouco de espaço.",
 		["Not over a home."] = "Por cima de uma casa não.",
+		["Nobody is there just now."] = "Não tem ninguém lá agora.",
 		["%s waves from your bridge."] = "%s acena da sua ponte.",
 	},
 }

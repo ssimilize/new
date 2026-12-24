@@ -387,6 +387,9 @@ return function(t)
 			Mount.Deck = function()
 				return nil
 			end
+			c.kernel:Get("Friends").Body = function()
+				return nil
+			end
 			return thrown, frames
 		end
 
