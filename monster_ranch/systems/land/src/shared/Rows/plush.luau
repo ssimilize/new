@@ -305,4 +305,6 @@ at headboard -596,-236 turn90 up-8 far
 at headboard -596,0 turn90 up-8 far
 at headboard -596,236 turn90 up-8 far
 at headboard -596,472 turn90 up-8 far
+free -434,324 14
+free 500,180 36
 ]]

@@ -152,8 +152,8 @@ at leaf_big -371,-100 up268 turn152 x1.2 sway4
 at leaf_big -363,-85 up288 turn90 x1.2 sway4
 
 at steps -225,395 x0.4 flat
-at ink_ramp -222,341 y8 house turn90
-at ink_table -84,341 y8 house turn90
+at ink_ramp -222,341 y-5.2 house turn90
+at ink_table -121,341 y-2 house turn90
 ring lolly 3 -225,395 36 horse x0.7 from200 to320 sway3
 
 at monument -552,-552 house x2.6 turn45
@@ -220,4 +220,7 @@ ring blossom 3 432,285 38 house x0.6-0.78 out sway3
 strew blossom_young 16 432,285 56 horse x0.7-1.2 sway3
 at cloud_top -380,-85 up331 turn40 far
 at leaf_big -336,-97 up12 turn105 x1 sway4
+free -361,-321 15
+free 28,142 20
+free 138,362 15
 ]]

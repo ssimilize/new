@@ -1,5 +1,5 @@
 -- The drawing boards behind the ink bath of Toon Meadows. Ink runs on for two seconds over an edge before it looks down: from the ramp a
--- horse of ink just reaches the table with the golden nib, everybody else lands in the brook between them. Both are 26 high. The ramp
+-- horse of ink just reaches the table with the golden nib, everybody else lands in the brook between them. The ramp begins in the grass, its edge and the table are 33 over the water, 62 studs apart. The ramp
 -- begins at -z and ends at its high edge at +z; the table is the same way round, so one arrives at its -z side.
 local INK, WOOD, PALE, PAPER, GOLD = 0x2A1658, 0xE39A5B, 0xF7C48A, 0xFFF8E6, 0xFFC93C
 local COLOURS = { 0xFF5D68, 0x3FA7FF, 0xFFC93C, 0x46C46A }
@@ -85,8 +85,15 @@ return {
 			end
 			local ramp = board(Shape, 24, LONG, marks)
 			ramp:Turn(-LEAN, 0, 0):Move(0, HIGH / 2 - 0.8, (FROM + TO) / 2)
-			for i, at in { { -9.6, 17.5, 23 }, { 9.6, 17.5, 23 }, { -9.6, -1, 12.5 }, { 9.6, -1, 12.5 } } do
-				ramp:Add(pencil(Shape, at[3], COLOURS[i]), at[1], -0.6, at[2])
+			for i, at in
+				{
+					{ -9.6, 17.5, 31, -8.6 },
+					{ 9.6, 17.5, 31, -8.6 },
+					{ -9.6, -1, 12.5, -0.6 },
+					{ 9.6, -1, 12.5, -0.6 },
+				}
+			do
+				ramp:Add(pencil(Shape, at[3], COLOURS[i]), at[1], at[4], at[2]) -- the first two stand on the bank
 			end
 			-- Books that somebody has pushed under it.
 			for i, row in { { 17, 3.4, 15, 0x7D6BC2 }, { 15, 2.8, 13, 0x46C4B0 }, { 16, 3, 12, 0xFF8FB0 } } do
@@ -130,7 +137,7 @@ return {
 			local desk = board(Shape, 28, 32, marks)
 			desk:Move(0, HIGH - 0.8, 0)
 			for i, at in { { -11, -13 }, { 11, -13 }, { -11, 13 }, { 11, 13 } } do
-				desk:Add(pencil(Shape, HIGH + 13, COLOURS[i]), at[1], -14, at[2])
+				desk:Add(pencil(Shape, HIGH + 13, COLOURS[i]), at[1], -14, at[2]) -- it stands in the river
 			end
 			-- The nib that whoever arrives may touch: cast in gold, on a pot of ink.
 			local nib = Shape.slab(

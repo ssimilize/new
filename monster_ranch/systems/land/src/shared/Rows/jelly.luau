@@ -313,4 +313,6 @@ strew toy_ball 9 -390,400 220 horse x3-6
 at blossom -280,-320 house turn140 sway3
 ring blossom 3 -280,-320 38 house x0.6-0.78 out sway3
 strew blossom_young 16 -280,-320 56 horse x0.7-1.2 sway3
+free 34,-575 14
+free 460,500 36
 ]]
