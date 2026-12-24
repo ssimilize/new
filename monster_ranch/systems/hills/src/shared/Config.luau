@@ -117,7 +117,7 @@ local Rows: { any } = {
 			{ 366, 180 },
 			{ 396, 176 },
 		},
-		door = { 287, -42 },
+		door = { 300, 2 },
 	},
 	{
 		key = "g_toon_2",
@@ -179,7 +179,7 @@ local Rows: { any } = {
 			{ 186, -305 },
 			{ 302, -185 },
 		},
-		door = { 262, -262 },
+		door = { 277, -285 },
 	},
 	{
 		key = "g_toon_3",
@@ -232,7 +232,7 @@ local Rows: { any } = {
 			{ -241, 383 },
 			{ -219, 376 },
 		},
-		door = { -262, 424 },
+		door = { -330, 413 },
 	},
 	{
 		key = "g_plush_1",
@@ -281,7 +281,7 @@ local Rows: { any } = {
 			{ 464, 152 },
 			{ 380, 116 },
 		},
-		door = { 456, 224 },
+		door = { 437, 227 },
 	},
 	{
 		key = "g_plush_2",
@@ -336,7 +336,7 @@ local Rows: { any } = {
 			{ -258, -272 },
 			{ -312, -364 },
 		},
-		door = { -404, -226 },
+		door = { -410, -306 },
 	},
 	{
 		key = "g_plush_3",
@@ -351,9 +351,9 @@ local Rows: { any } = {
 		form = "floe",
 		ways = { house = "slide", horse = "waddle", kitten = "cover", cover = "plush/floe_egg" },
 		spots = {
-			{ id = "beard", x = -74, z = 44, r = 26, size = 0, share = 0.25, kind = "stay" },
+			{ id = "toes", x = -34, z = 82, r = 24, size = 0, share = 0.25, kind = "stay" },
 			{ id = "belt", x = 0, z = -12, r = 104, size = 1, share = 0.35, kind = "run" },
-			{ id = "egg", x = 0, z = 96, r = 36, size = 2, share = 0.15, kind = "stay" },
+			{ id = "egg", x = 14, z = 114, r = 36, size = 2, share = 0.15, kind = "stay" },
 			{ id = "shoulder", x = 0, z = -112, r = 46, size = 3, share = 0.05, kind = "light" },
 		},
 		storm = { { 440, -390 }, { 470, -260 }, { 400, -200 }, { 300, -262 }, { 220, -290 }, { 420, -300 } },
@@ -382,7 +382,7 @@ local Rows: { any } = {
 			{ 452, -262 },
 			{ 494, -312 },
 		},
-		door = { 470, -420 },
+		door = { 483, -436 },
 	},
 	{
 		key = "g_jelly_1",
@@ -428,7 +428,7 @@ local Rows: { any } = {
 			{ 244, -560 },
 			{ 118, -484 },
 		},
-		door = { -110, -470 },
+		door = { -118, -480 },
 	},
 	{
 		key = "g_jelly_2",
@@ -469,7 +469,7 @@ local Rows: { any } = {
 			{ 308, 184 },
 			{ 188, 300 },
 		},
-		door = { 318, 96 },
+		door = { 299, 110 },
 	},
 	{
 		key = "g_jelly_3",
@@ -490,7 +490,7 @@ local Rows: { any } = {
 		},
 		spots = {
 			{ id = "fireflies", x = -66, z = 30, r = 24, size = 0, share = 0.25, kind = "stay" },
-			{ id = "handle", x = 30, z = -106, r = 44, size = 1, share = 0.35, kind = "run" },
+			{ id = "handle", x = -45, z = -100, r = 44, size = 1, share = 0.35, kind = "run" },
 			{ id = "rib", x = 66, z = -6, r = 36, size = 2, share = 0.15, kind = "stay" },
 			{ id = "tip", x = 0, z = -72, r = 46, size = 3, share = 0.05, kind = "light" },
 		},
@@ -518,7 +518,7 @@ local Rows: { any } = {
 			{ 364, 446 },
 			{ 318, 372 },
 		},
-		door = { 372, 456 },
+		door = { 393, 464 },
 	},
 }
 
