@@ -774,7 +774,7 @@ function Fx:Step(dt: number)
 			face = CFrame.lookAt(o.at, o.at - cam.LookVector, cam.UpVector) * CFrame.Angles(0, 0, t)
 		end
 		o.part.Size = Vector3.new(
-			o.base.X * s * (o.wide or 1),
+			o.base.X * s * math.abs(o.wide or 1),
 			o.base.Y * s * (o.long or 1),
 			math.max(o.base.Z * s, 0.01)
 		)
