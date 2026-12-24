@@ -70,6 +70,9 @@ where there is armour or fur, which nobody has tried this way yet.
   disc of its own (`disc` in `Wallpaper.stud`).
 - **Far version.** Automatic thinning made teeth in hems, a boxy duck and slanted soles. Build few rows and set
   `thin = if w.far then false else nil`; mind that `thin` also acts near.
+- **Level edges** (sleeve, bracer, band) get almost no ink from the hull: give the loft a lip of 0.025 in ink there. In the far version
+  `line` must be a number, a function gives none.
+- **A thin painted line beside a shade** comes out dotted when their edges nearly meet: let the shade cover it by 0.01 or more.
 - **Ink.** 0.034 to 0.036, one hull for a piece. Where cloth ends on skin or on other cloth no hull shows: paint the line there.
   The line under a hem is the hull of the inner wall: a thin wall (0.03), and what is below stays 0.04 inside of it.
 - **One thing under another.** What lies below must be smaller than what lies over it by its own ink (0.034) and a little.
