@@ -7,6 +7,7 @@ return {
 	AWAKE = 60, -- seconds a power keeps a thing awake
 	-- The client shows a thing as far away as it is large: so many times its longer side, by Prefs.Quality.
 	REACH = { 26, 44, 58 },
+	WITHIN = { 0.55, 1, 1.4 }, -- the same for what only close eyes see (Things: within110)
 	LEAST = 90, -- studs, even for the smallest
 	FAR = 6, -- times as far for what must be seen from everywhere
 	NEAR = 260, -- studs from its border at which a land counts as near

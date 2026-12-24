@@ -15,7 +15,7 @@
 	            x1.5 or x1-2 scale      turn30 (0 = front to the south, 90 = east)      in, out (rings)      pitch-90   roll5
 	            y12  its lowest point so much above the ground      up30  its origin at this height of the world      float  on water
 	            sway3 bob2 spin0.1 breathe0.03 hop2      how it lives (core World/Life)      wheel6  turns round its front, degrees a second
-	            far  seen from everywhere      flat  no shadow
+	            far  seen from everywhere      flat  no shadow      within110  (on) only for who is so close: tiles, planks, handles
 	            lost0  under the sleeping dog: there only while he stands (server: state gone). lost1 to lost4: every fourth week
 
 	A recipe without a slash is one of the land's own world. A toy of content/Decor (decor_bouncer) brings its other parts (its cap)
@@ -26,7 +26,7 @@
 		Things.natural(recipe) -> 0..3 | nil   the size it has out there      Things.seams(rest?) -> { row }   thread and buttons
 		Things.presents() -> { row }           what stands on the 24 home sites as long as nobody lives there; row.site = "s1"
 		Things.place(row, factor?) -> CFrame   where its origin stands, at scale row.scale * factor
-	row = { key | false, recipe, land, x, z, r, natural | false, scale, wide, tall, live, far, flat, on = row | nil,
+	row = { key | false, recipe, land, x, z, r, natural | false, scale, wide, tall, live, far, flat, within, on = row | nil,
 	        from = so high the eye must be to see it }
 	Strewn things reserve their numbers: one that finds no room is missing, and nobody else changes his key.
 ]]
@@ -58,6 +58,7 @@ local NUMBER = {
 	"hop",
 	"lost",
 	"wheel",
+	"within",
 	"up",
 	"from",
 	"to",
@@ -171,6 +172,7 @@ local function build(id: string, rest: () -> (), other: string?): any
 			float = o.float,
 			live = o.live,
 			wheel = o.wheel,
+			within = o.within,
 			far = o.far,
 			flat = o.flat,
 			lost = o.lost,

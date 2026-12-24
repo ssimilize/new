@@ -32,6 +32,11 @@ for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 		for i = 2, 8 do
 			n[i - 1] = tonumber(w[i]) or 60
 		end
+		for _, i in { 3, 6 } do -- +2 = so much over the ground there
+			if string.sub(w[i + 1], 1, 1) == "+" then
+				n[i] += Ground.Height(n[i - 2], n[i - 1])
+			end
+		end
 		local v = {
 			name = w[1],
 			eye = { n[1], n[3], n[2] },

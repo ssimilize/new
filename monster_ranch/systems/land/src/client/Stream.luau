@@ -270,12 +270,16 @@ function Stream:_again(row: any, was: number?)
 	end
 end
 
-local function smaller(eye: Vector3, reach: number, one: any): number
+-- 1 = as far away as it is seen. close: how far what is only for close eyes is seen, as a share of its `within`.
+local function smaller(eye: Vector3, reach: number, one: any, close: number): number
 	if one.row.from and eye.Y < one.row.from then
 		return math.huge
 	end
 	local dx, dy, dz = one.x - eye.X, one.y - eye.Y, one.z - eye.Z
 	local far = max(one.long * reach, Config.LEAST) * (if one.row.far then Config.FAR else 1)
+	if one.row.within then
+		far = math.min(far, one.row.within * one.factor * close)
+	end
 	return (dx * dx + dy * dy + dz * dz) / (far * far)
 end
 
@@ -287,7 +291,8 @@ function Stream:Step()
 	local clock = os.clock()
 	self._began = self._began or clock
 	local eye = camera.CFrame.Position
-	local reach = Config.REACH[self._ctx.Prefs.Quality()] or Config.REACH[2]
+	local quality = self._ctx.Prefs.Quality()
+	local reach, close = Config.REACH[quality] or Config.REACH[2], Config.WITHIN[quality] or 1
 
 	-- The next land that is not read yet, the nearest first.
 	local next, best = nil, math.huge
@@ -312,7 +317,7 @@ function Stream:Step()
 	for _ = 1, math.ceil(#all / (if clock < self._hurry then HASTE else LOOKS)) do
 		self._turn = self._turn % #all + 1
 		local one = all[self._turn]
-		local d = smaller(eye, reach, one)
+		local d = smaller(eye, reach, one, close)
 		if one.thing then
 			if one.gone or d > STAY * STAY then
 				self:_drop(one)
@@ -333,7 +338,7 @@ function Stream:Step()
 			local one: any = table.remove(list)
 			one.waits = nil
 			self._waiting -= 1
-			if not one.thing and not one.gone and smaller(eye, reach, one) < STAY * STAY then
+			if not one.thing and not one.gone and smaller(eye, reach, one, close) < STAY * STAY then
 				self:_put(one)
 			end
 		end

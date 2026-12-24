@@ -94,7 +94,7 @@ local function small(Shape, out: any)
 	end
 	out:Add(lump(Shape, Vector3.new(0.7, 0.7, 0.7), GOLD), 1.7, 3, -8)
 	local a = math.rad(135)
-	local x, z = math.sin(a) * 7.95, math.cos(a) * 6.9
+	local x, z = math.sin(a) * 8.45, math.cos(a) * 7.3
 	local mouse = Shape.new()
 	mouse:Add(Shape.slab(arch(1.9, 2.5), 0.3, { colour = INK }))
 	mouse:Add(Shape.slab(arch(1.4, 2.2), 0.4, { colour = RED }), 0, 0, 0.1)

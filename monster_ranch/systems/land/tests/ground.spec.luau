@@ -222,7 +222,7 @@ return function(t)
 				expect(sizes[size] >= least).toBe(true)
 			end
 			expect(#Things.near(0, 0, 200) > 0).toBe(true)
-			expect(Things.natural("toon/cottage")).toBe(2)
+			expect(Things.natural("toon/house")).toBe(2)
 			expect(Things.natural("toon/nothing")).toBeNil()
 		end)
 
