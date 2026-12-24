@@ -340,6 +340,8 @@ end
 
 -- A house from inside, 20 studs across and 15 high: a lining whose faces all look inwards, so whatever wall is nearer to the
 -- camera than the room is not drawn, and one looks in over it as into a doll's house. The way out is at +z.
+-- Three recipes: the walls (white: every land has its own wallpaper), the roof from below with its beams (white: painted like the roof
+-- one knows from outside), and what is the same everywhere: floor, skirting, windows, door and what is left of the wall outside.
 for shape, square in { square = true, round = false } do
 	local WALL, HIGH = 10, 15
 	local function on(turn: number): number -- how far the wall is in this direction
@@ -354,26 +356,103 @@ for shape, square in { square = true, round = false } do
 		local Shape = make.Shape
 		local wall = if square
 			then Shape.lathe(
-				{ { 0, HIGH }, { WALL * 1.4142, HIGH }, { WALL * 1.4142, 0 } },
+				{ { WALL * 1.4142, HIGH }, { WALL * 1.4142, 0 } },
 				{ sides = 4, open = true, colour = 0xFFFFFF, soft = 0 }
 			):Turn(0, 45, 0)
 			else Shape.lathe(
-				{ { 0, HIGH }, { WALL * 0.7, HIGH - 0.6 }, { WALL, HIGH - 4 }, { WALL, 0 } },
+				{ { WALL, HIGH }, { WALL, 0 } },
 				{ sides = 24, open = true, colour = 0xFFFFFF }
 			)
-		wall:Split(function(x, y, z) -- wide stripes of wallpaper
+		wall:Fine(6)
+		wall:Split(function(x, _, z) -- wide stripes of wallpaper
 			local along = if square
 				then (if math.abs(x) > math.abs(z) then z else x)
 				else math.atan2(x, z) * WALL
-			return if y > HIGH - 0.1 then -1 else math.sin(along * math.pi / 2)
-		end, 0xF1E7F6)
-		wall:Split(function(_, y)
-			return 2.2 - y
-		end, 0xB98A5E)
-		wall:Split(function(_, y)
-			return 0.35 - math.abs(y - 2.3)
-		end, 0xFFFDF5)
+			return math.sin(along * math.pi / 2)
+		end, 0xEADDF2)
 		wall:Flip()
+		return { make.Craft.piece(wall, "SmoothPlastic") }
+	end
+
+	-- Reaches out over the walls, so that from any side the far half of the roof stands behind the room.
+	Kit["toon/home_roof_" .. shape] = function(make)
+		local Shape = make.Shape
+		local wide = if square then 1.4142 else 1
+		local roof = Shape.lathe({
+			{ 0, HIGH + 9 },
+			{ WALL * 0.45 * wide, HIGH + 7.6 },
+			{ WALL * 0.85 * wide, HIGH + 3.6 },
+			{ (WALL + 1.6) * wide, HIGH - 0.9 },
+		}, {
+			sides = if square then 4 else 24,
+			open = true,
+			colour = 0xFFFFFF,
+			soft = if square then 0 else nil,
+		})
+		if square then
+			roof:Turn(0, 45, 0)
+		end
+		roof:Fine(if square then 3.2 else 2.6)
+		roof:Split(function(x, y, z) -- white spots, seen from below they are where the light comes in
+			local a = math.atan2(x, z)
+			local near = math.huge
+			for index = 0, 7 do
+				local off = (a - (index + 0.5) * math.pi / 4 + math.pi) % (2 * math.pi) - math.pi
+				local r = math.sqrt(x * x + z * z)
+				local high = if index % 2 == 0 then HIGH + 2.4 else HIGH + 5.6
+				near = math.min(near, math.sqrt((off * r) ^ 2 + (y - high) ^ 2))
+			end
+			return 1.25 - near
+		end, 0xFFF6E8)
+		roof:Split(function(x, y, z) -- beams
+			local a = math.atan2(x, z)
+			local r = math.sqrt(x * x + z * z)
+			local off = (a + math.pi / 8) % (math.pi / 4) - math.pi / 8
+			return math.max(0.34 - math.abs(off * r), 0.3 - math.abs(y - HIGH - 0.1))
+		end, 0x9A6B45)
+		roof:Flip()
+		return { make.Craft.piece(roof, "SmoothPlastic") }
+	end
+
+	Kit["toon/home_trim_" .. shape] = function(make)
+		local Shape = make.Shape
+		local wide = if square then 1.4142 else 1
+		local options = { sides = if square then 4 else 24, open = true, colour = 0xFFF3DC, soft = 0 }
+		local skirt = Shape.lathe({ { (WALL - 0.06) * wide, 2.3 }, { (WALL - 0.06) * wide, 0 } }, options)
+		if square then
+			skirt:Turn(0, 45, 0)
+		end
+		skirt:Split(function(_, y)
+			return 1.8 - y
+		end, 0xC98A4B)
+		skirt:Flip()
+		-- Outside stands what is left of the wall, as high as a kitten, open at the door.
+		local sill = Shape.new()
+		for index = 0, 23 do
+			local turn = index * 15
+			local x, z, long
+			if square then
+				local side, step = index // 6, index % 6 - 2.5
+				turn = side * 90
+				local a = math.rad(turn)
+				local u = step * (2 * WALL + 1.6) / 6
+				x, z =
+					math.sin(a) * (WALL + 0.45) + math.cos(a) * u,
+					math.cos(a) * (WALL + 0.45) - math.sin(a) * u
+				long = (2 * WALL + 1.6) / 6
+			else
+				local a = math.rad(turn)
+				x, z, long = math.sin(a) * (WALL + 0.45), math.cos(a) * (WALL + 0.45), 2.85
+			end
+			if not (z > WALL * 0.5 and math.abs(x) < 4.4) then
+				sill:Add(
+					Shape.box(V(long + 0.03, 1.7, 0.9), { colour = 0xF7EBD3 }):Turn(0, turn, 0),
+					x,
+					0.35,
+					z
+				)
+			end
+		end
 		local frames, light = Shape.new(), Shape.new()
 		for _, turn in { 90, 180, 270 } do
 			hang(frames, Bits.disc(Shape, 5.6, 5.6, CREAM, 20), turn, 8.2, 0.05)
@@ -385,7 +464,8 @@ for shape, square in { square = true, round = false } do
 		hang(frames, Bits.disc(Shape, 7.6, 13.4, 0xC98A4B, 24), 0, 4.2, 0.05)
 		hang(light, Bits.disc(Shape, 6.2, 12, 0xFFF6CF, 24, 0xFFE08A), 0, 4.2, 0.12)
 		return {
-			make.Craft.piece(wall, "SmoothPlastic"),
+			make.Craft.piece(skirt, "SmoothPlastic"),
+			make.Craft.piece(sill, "SmoothPlastic"),
 			make.Craft.piece(frames, "SmoothPlastic"),
 			make.Craft.piece(light, "Neon", { light = true }),
 		}

@@ -33,6 +33,22 @@ local PAPER: { [string]: number } = { -- the wallpaper of each land
 	moon = 0xB9C2FF,
 }
 
+local ROOF: { [string]: number } = { -- and its roof
+	toon = 0xF0553F,
+	jelly = 0x7FE0B0,
+	clay = 0xD98A5A,
+	plush = 0xFF9CC2,
+	foil = 0xA98CF0,
+	painted = 0x7FB4E8,
+	film = 0x8C8478,
+	fluff = 0xFFC9E6,
+	moon = 0x7D86D8,
+}
+
+local function paint(list: { [string]: number }, world: string): Color3
+	return Color3.fromHex(string.format("%06x", list[world] or list.toon))
+end
+
 function Inside.new(ctx: any, yard: any): any
 	return setmetatable(
 		{ ctx = ctx, yard = yard, look = 0, shut = 0, kit = {}, floors = {}, ways = {}, veiled = {} },
@@ -87,8 +103,19 @@ function Inside:_open(slot: string, piece: any)
 			parent = yard.folder,
 			scale = scale,
 			shadow = false,
-			colour = Color3.fromHex(string.format("%06x", PAPER[thing.world] or PAPER.toon)),
+			colour = paint(PAPER, thing.world),
 		}),
+		ctx.World.Kit:Put("toon/home_roof_" .. shape, frame, {
+			parent = yard.folder,
+			scale = scale,
+			shadow = false,
+			colour = paint(ROOF, thing.world),
+		}),
+		ctx.World.Kit:Put(
+			"toon/home_trim_" .. shape,
+			frame,
+			{ parent = yard.folder, scale = scale, shadow = false }
+		),
 		ctx.World.Kit:Put("toon/home_floor_" .. shape, frame, { parent = yard.folder, scale = scale }),
 	}
 	local lamp = Instance.new("Part")
@@ -153,8 +180,8 @@ end
 
 -- ─── In and out ──────────────────────────────────────────────────────────────────────
 
--- Whose door is it that I stand at?
-function Inside:_door(at: Vector3): (string?, any)
+-- Through whose door do I walk? Whoever only stands before a house wants to look at it.
+function Inside:_door(at: Vector3, before: Vector3): (string?, any)
 	local yard = self.yard
 	local tall, size = yard:_tall()
 	for slot, piece in yard.pieces do
@@ -171,6 +198,7 @@ function Inside:_door(at: Vector3): (string?, any)
 			local rim = thing.radius * piece.Scale + tall * 0.6 + 1
 			if
 				own.Z > 0
+				and piece.At:PointToObjectSpace(before).Z > own.Z + 0.05
 				and math.abs(own.X) < math.max(2, rim * 0.3)
 				and own.Z < rim
 				and own.Y > -1
@@ -364,7 +392,8 @@ function Inside:Step(dt: number)
 	self.look = LOOK
 	local me = yard.me()
 	if me and not yard.player.ride then
-		local slot, piece = self:_door(me)
+		local slot, piece = self:_door(me, self.past or me)
+		self.past = me
 		if slot ~= self.left then
 			self.left = nil
 		end

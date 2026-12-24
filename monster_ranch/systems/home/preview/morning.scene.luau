@@ -60,7 +60,7 @@ return function(s)
 	end
 	put("plush_bed", slot, "heart")
 	put("toon/sheep", slot, "shelf", 2)
-	put("toon/sheep", slot, "corner", 3)
+	put("toon/sheep", slot, "shelf", 3)
 	local want, thing = home:Yard().want[slot], home:Yard().pieces[slot]
 	local reach = thing.Size * thing.Scale
 	set:Go(want.x, want.z + reach + 14)
