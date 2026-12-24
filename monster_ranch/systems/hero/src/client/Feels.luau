@@ -36,6 +36,7 @@ local CUES: { [string]: any } = {
 	["Wild.Bowed"] = "dared",
 	["Mount.Crossed"] = "awe",
 	["Dreams.Opened"] = "awe",
+	["Dreams.Closed"] = "woke",
 	["Nests.Hatched"] = "gift",
 	["Hold.Over"] = function(joined: boolean)
 		return if joined then "love" else nil

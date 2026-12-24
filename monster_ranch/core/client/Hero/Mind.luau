@@ -54,6 +54,8 @@ Mind.REACT = {
 	awe = { act = "amazed", feel = "star" },
 	dared = { act = "bow", feel = "proud" }, -- a wild one bows to her: she bows as well
 	missed = { act = "shrug", feel = "laugh" },
+	tired = { act = "yawn" }, -- her friends yawn, and it is catching
+	woke = { act = "stretch" }, -- out of a dream, and it was a long one
 }
 
 local FIRST, NEXT = 6, 11 -- seconds she stands before the first scene, and between two
