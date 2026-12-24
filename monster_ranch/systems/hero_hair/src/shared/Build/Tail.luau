@@ -198,8 +198,8 @@ function Tail.put(w: any, hair: any, o: any): any
 			table.insert(rules, {
 				field = function(_, _, _, _, _, _, p, q, h)
 					local a = math.atan2(h, q)
-					local light = math.cos(a - 1.1) - 0.93 - 0.9 * (p - 0.68) ^ 2
-					local small = math.cos(a - 2.3) - 0.975 - 1.4 * (p - 0.74) ^ 2
+					local light = math.cos(a - 1.1) - 0.968 - 1.5 * (p - 0.66) ^ 2
+					local small = math.cos(a - 2.3) - 0.984 - 1.8 * (p - 0.74) ^ 2
 					return min((wet(p, q, h)) - 0.08, max(light, small) * 0.6)
 				end,
 				inside = 0xFFFFFF,

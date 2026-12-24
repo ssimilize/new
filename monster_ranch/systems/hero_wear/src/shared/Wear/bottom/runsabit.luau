@@ -1,8 +1,8 @@
 --!native
 --[[
 	It Runs a Bit: the skirt of the painted coat, blue, with coral that comes from above; along its hem it drips. Under it trousers of
-	which only the upper half is done: below they are plain linen with pencil lines, one knee tried out in blue, and beside it the note
-	"blue?". Page: design/hero/lands/painted.md.
+	which only the upper half is done: below they are plain linen with pencil lines and a figure in every field, painting by numbers.
+	Two fields of the skirt are not done either, one in front and one behind. Page: design/hero/lands/painted.md.
 ]]
 local Build = script.Parent.Parent.Parent.Build
 local Paint = require(Build.Paint)
@@ -25,16 +25,6 @@ local function lift(degrees: number): number
 	return 0.03 * sin(rad(degrees * 3 + 40)) + 0.025 * sin(rad(degrees * 7)) - 0.05 * cos(rad(degrees))
 end
 
--- Letters as a pencil draws them, one unit high.
-local NOTE = {
-	{ { 0, 1 }, { 0, 0 }, { 0.35, 0.05 }, { 0.42, 0.3 }, { 0.3, 0.5 }, { 0, 0.42 } },
-	{ { 0.62, 1 }, { 0.62, 0 } },
-	{ { 0.85, 0.5 }, { 0.87, 0.1 }, { 1.02, 0 }, { 1.2, 0.15 }, { 1.2, 0.5 }, { 1.2, 0 } },
-	{ { 1.42, 0.28 }, { 1.8, 0.3 }, { 1.72, 0.5 }, { 1.5, 0.48 }, { 1.42, 0.2 }, { 1.55, 0 }, { 1.8, 0.05 } },
-	{ { 2.1, 0.8 }, { 2.25, 1 }, { 2.48, 0.9 }, { 2.42, 0.6 }, { 2.25, 0.45 }, { 2.25, 0.25 } },
-	{ { 2.25, 0.06 }, { 2.26, 0 } },
-}
-
 return {
 	id = "runsabit",
 	slot = "bottom",
@@ -52,16 +42,22 @@ return {
 			-- the seam at the side, drawn twice; the crease; a cross where the knee is
 			{ { 0.3, 0.1 }, { 0.32, 0.6 }, { 0.31, 1.4 } },
 			{ { -0.36, 0.12 }, { -0.35, 0.7 }, { -0.37, 1.35 } },
-			{ { 0.0, 0.16 }, { 0.02, 0.62 } },
-			{ { -0.16, 0.86 }, { 0.14, 0.82 } },
-			{ { -0.5, 0.3 }, { -0.1, 0.24 }, { 0.3, 0.3 }, { 0.6, 0.25 } },
+			-- fields that go round the leg, and what goes into them
+			{ { -0.8, 0.8 }, { -0.4, 0.72 }, { -0.1, 0.84 }, { 0.25, 0.74 }, { 0.8, 0.8 } },
+			{ { -0.8, 0.3 }, { -0.1, 0.24 }, { 0.3, 0.3 }, { 0.8, 0.25 } },
 		}
-		for _, one in NOTE do
-			local row = {}
-			for i, p in one do
-				row[i] = { -0.17 + p[1] * 0.12, 0.4 + p[2] * 0.15 }
+		for _, one in
+			{
+				{ 4, -0.09, 0.5, 0.17 },
+				{ 3, -0.05, 0.88, 0.12 },
+				{ 7, 0.42, 0.5, 0.17 },
+				{ 2, -0.56, 0.5, 0.17 },
+				{ 3, 0.6, 0.86, 0.12 },
+			}
+		do
+			for _, line in Paint.number(one[1], one[2], one[3], one[4]) do
+				table.insert(lines, line)
 			end
-			table.insert(lines, row)
 		end
 		local function uv(x: number, y: number, z: number): (number, number)
 			return atan2(abs(x) - X, -z) * 0.27, y
@@ -79,11 +75,11 @@ return {
 			seed = 8,
 			uv = uv,
 			colour = function(u: number, v: number): number?
-				-- Done above; and one try on the knee.
+				-- Done above.
 				if v > 1.0 + 0.12 * math.noise(u * 4, 3, 3) then
 					return c.main
 				end
-				return if (u - 0.02) ^ 2 * 1.6 + (v - 0.82) ^ 2 < 0.018 then c.main else nil
+				return nil
 			end,
 		})
 		-- Under a skirt it is dark. A painter says that with one row of lines, laid aslant with the brush for the outlines.
@@ -171,10 +167,45 @@ return {
 			}),
 			{ { coral, light, c.accent } }
 		)
-		local lining = Paint.linen(w, {
+		-- (Whoever flies behind her sees it from below: strokes there too, or it is a bare cream dome.)
+		local lining = Paint.cloth(w, {
+			wide = 0.2,
+			long = 0.5,
+			seed = 21,
 			uv = function(x: number, y: number, z: number): (number, number)
 				return atan2(x, -z) * 0.6, y
 			end,
+			colour = function(u: number, v: number): number
+				return if v + 0.2 * math.noise(u * 3, 2, 5) > 1.55
+					then Paint.mix(w, c.accent, c.main, 0.5)
+					else Paint.mix(w, c.accent, c.glow, 0.25)
+			end,
+		})
+		-- The fields nobody has painted yet: { from, to (degrees), low, high }
+		local function field(x: number, y: number, z: number): boolean
+			local a = math.deg(atan2(x, -z))
+			local rag = 4 * sin(y * 23) + 3 * sin(y * 51)
+			local front = a > -62 + rag and a < -16 + rag * 0.6
+			local rear = a > 108 + rag and a < 158 + rag * 0.6
+			return (front or rear) and y < 1.86 + 0.03 * sin(a * 0.3) and y > 1.3 + 0.03 * sin(a * 0.4 + 1)
+		end
+		local figures: { any } = {}
+		for _, one in { { 5, -39, 1.46 }, { 8, 133, 1.46 } } do
+			local u = rad(one[2]) * 0.66
+			for _, line in Paint.number(one[1], u - 0.07, one[3], 0.26) do
+				table.insert(figures, line)
+			end
+		end
+		for _, edges in { { -60, -18 }, { 110, 156 } } do
+			local a, b = rad(edges[1]) * 0.66, rad(edges[2]) * 0.66
+			table.insert(figures, { { a, 1.38 }, { (a + b) / 2, 1.34 }, { b, 1.39 } })
+			table.insert(figures, { { a + 0.03, 1.3 }, { a + 0.05, 1.86 } })
+		end
+		local undone = Paint.linen(w, {
+			uv = function(x: number, y: number, z: number): (number, number)
+				return atan2(x, -z) * 0.66, y
+			end,
+			lines = figures,
 		})
 		-- In the bottom of each fold one long line, set down at the hem and lifted on the way up.
 		local function fold(x: number, y: number, z: number): boolean
@@ -187,6 +218,8 @@ return {
 		Paint.on(w, skirt, function(x, y, z, a, b, d, old)
 			if Skirt.inside(x, z, a, d) then
 				return lining(x, y, z, a, b, d, old)
+			elseif not far and field(x, y, z) and coral(x, y, z) < 0 then
+				return undone(x, y, z, a, b, d, old)
 			elseif fold(x, y, z) then
 				return dark
 			end

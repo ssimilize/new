@@ -1,7 +1,8 @@
 --!native
 --[[
-	Out of the Picture: on her back a small canvas, and on it a bird that looks at its sides, surprised: its wings are gone. They have
-	run out over the lower edge, eight wet strokes, and hang there. In the air they sweep up and are her wings now.
+	Out of the Picture: on her back a small canvas, a painting by numbers, two thirds done. On it a tall chick looks at its side,
+	surprised: its wings are gone. They have run out over the lower edge, eight wet strokes, and hang there; of one there is only the
+	pencil line left. In the air they sweep up and are her wings now.
 	Page: design/hero/lands/painted.md.
 ]]
 local HeroWear = game:GetService("ReplicatedStorage").Systems.HeroWear
@@ -13,15 +14,16 @@ local V = Vector3.new
 local rad, sin, cos, abs, max, min, sqrt, clamp, floor =
 	math.rad, math.sin, math.cos, math.abs, math.max, math.min, math.sqrt, math.clamp, math.floor
 
-local MID = V(0, 2.52, 1.0) -- of the canvas
+local MID = V(0, 2.52, 0.8) -- of the canvas
 local W, H = 0.64, 0.62 -- half as wide, half as high
 -- The strokes of her right side as they are in the air, the uppermost first: where they leave the picture, how steep (degrees), how
 -- long, how broad, how steep they hang when she stands.
+-- (The two inner ones hang apart: tip to tip they were two blue hands clasped behind her.)
 local STROKES = {
-	{ V(0.47, 2.2, 1.12), 36, 2.15, 0.46, -58 },
-	{ V(0.4, 2.08, 1.17), 17, 2.1, 0.46, -70 },
-	{ V(0.29, 1.98, 1.21), -3, 1.8, 0.44, -82 },
-	{ V(0.15, 1.92, 1.24), -26, 1.4, 0.4, -92 },
+	{ V(0.47, 2.2, 0.92), 36, 2.15, 0.46, -34 },
+	{ V(0.4, 2.08, 0.97), 17, 2.1, 0.46, -50 },
+	{ V(0.31, 1.98, 1.01), -3, 1.8, 0.44, -64 },
+	{ V(0.21, 1.92, 1.04), -26, 1.25, 0.38, -76 },
 }
 
 return {
@@ -100,7 +102,8 @@ return {
 				return CFrame.Angles(rad(x), 0, 0) * Move.turn(0, y * side, z * side)
 			end
 			local y = 34 * Move.beat(s.phase - 0.9 - late * 0.6) * much - 12 * dive
-			local z = (1 - flat) * (-12 + 3 * sin(t * 1.4 + k * 1.7)) + flat * 6 * sin(t * 2.1 - k)
+			local z = (1 - flat) * ((if k > 2 then 5 else -9) + 3 * sin(t * 1.4 + k * 1.7))
+				+ flat * 6 * sin(t * 2.1 - k)
 			y = Move.spring(own, "y", y, 11 - k, 0.24, dt)
 			z = Move.spring(own, "z", z + clamp(s.turn * 0.07, -12, 12) * side, 7, 0.18, dt)
 			local x = Move.spring(own, "x", (1 - flat) * clamp(s.air.Z * 0.6, -14, 22), 6, 0.12, dt)
@@ -147,58 +150,118 @@ return {
 			local ground = function(u: number): number
 				return -0.3 + 0.07 * sin(u * 4 + 1)
 			end
+			-- Where nobody has painted yet: the right third, down to a corner. (Seen from behind, x goes to the right.)
+			local function open(u: number, v: number): boolean
+				return u + 0.35 * v + 0.05 * sin(v * 13) + 0.03 * sin(v * 31) > 0.2
+			end
+			local uv = function(x: number, y: number)
+				return x, y
+			end
 			local laid = Paint.cloth(w, {
 				wide = 0.17,
 				long = 0.38,
 				seed = 12,
 				turn = 1.2,
-				uv = function(x: number, y: number)
-					return x, y
-				end,
-				colour = function(u: number, v: number): number
-					return if v > ground(u) then sky else hill
+				uv = uv,
+				colour = function(u: number, v: number): number?
+					return if open(u, v) then nil elseif v > ground(u) then sky else hill
 				end,
 			})
-			-- Where its wings were there is linen again, and from there a white trail leads to the lower edge.
+			-- What the pencil has prepared there: the hill goes on, the sun, the wing that is still to come, and which pot is for what.
+			local hills, sun = {}, {}
+			for k = 0, 8 do
+				local u = 0.1 + k * 0.07
+				hills[k + 1] = { u, ground(u) }
+				local a = k * 2 * math.pi / 8
+				sun[k + 1] = { 0.44 + 0.13 * cos(a), 0.4 + 0.13 * sin(a) }
+			end
+			local lines: { any } = {
+				hills,
+				sun,
+				{
+					{ 0.12, 0.08 },
+					{ 0.3, 0.16 },
+					{ 0.44, 0.1 },
+					{ 0.34, 0.02 },
+					{ 0.42, -0.06 },
+					{ 0.27, -0.09 },
+					{ 0.12, -0.1 },
+				},
+			}
+			for _, one in
+				{
+					{ 2, 0.4, 0.33, 0.14 },
+					{ 3, 0.24, -0.04, 0.13 },
+					{ 5, 0.44, -0.52, 0.16 },
+					{ 1, 0.5, 0.1, 0.13 },
+				}
+			do
+				for _, line in Paint.number(one[1], one[2], one[3], one[4]) do
+					table.insert(lines, line)
+				end
+			end
+			local paper = Paint.linen(w, { uv = uv, lines = lines })
+			-- Where its wing was there is linen again, and from there a white trail leads to the lower edge.
+			local BIRD = -0.14
 			local function gone(x: number, y: number): number
-				local u, v = abs(x) - 0.33, y - 0.1
-				local wing = 0.17 - sqrt((u * 0.8 + v * 0.3) ^ 2 + (v * 1.5 - u * 0.5) ^ 2)
-				local trail = min(0.11 + 0.03 * sin(y * 11) - abs(abs(x) - 0.35 + 0.05 * y), 0.05 - y)
+				local u, v = -(x - BIRD) - 0.3, y - 0.06
+				local wing = 0.15 - sqrt((u * 0.8 + v * 0.3) ^ 2 + (v * 1.5 - u * 0.5) ^ 2)
+				local trail = min(0.09 + 0.03 * sin(y * 11) - abs(-(x - BIRD) - 0.33 + 0.05 * y), 0.03 - y)
 				return max(wing, trail)
 			end
-			local ink = mix(c.accent, w.ink, 0.72)
+			local yolk = Paint.mix(w, c.second, c.glow, 0.16)
+			local ink = mix(c.main, w.ink, 0.72)
+			-- A line from a to b, so far away.
+			local function near(x: number, y: number, ax: number, ay: number, bx: number, by: number): number
+				local dx, dy = bx - ax, by - ay
+				local t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+				return sqrt((x - ax - dx * t) ^ 2 + (y - ay - dy * t) ^ 2)
+			end
 			Paint.on(w, canvas, function(x, y, z, a, b, d, old)
 				if z < 0 then
 					return old
 				elseif max(abs(x) / W, abs(y) / H) > 0.95 then
 					return linen
 				end
-				-- The bird: round, coral, its beak open.
-				local bx, by = x, y - 0.1
-				local r = sqrt(bx * bx + by * by)
-				if r < 0.27 then
-					local ex, ey = abs(bx) - 0.095, by - 0.07
-					local eye = sqrt(ex * ex + (ey / 1.2) ^ 2)
-					-- (Both look at where its left wing was.)
-					local px, py = bx - (if bx > 0 then 0.095 else -0.095) - 0.03, by - 0.045
-					if r > 0.253 then
+				-- The chick: tall as an egg, on long legs, three hairs that stand up, a small beak that is open.
+				local bx, by = x - BIRD, y - 0.02
+				local egg = sqrt((bx / (0.2 - 0.05 * by)) ^ 2 + (by / 0.29) ^ 2)
+				if egg < 1 then
+					if egg > 0.92 then
 						return ink
-					elseif px * px + py * py < 0.0011 then
-						return w.ink
-					elseif eye < 0.07 then
-						return 0xFFFFFF
-					elseif eye < 0.083 then
-						return ink
-					elseif abs(bx) < 0.055 - abs(by + 0.045) * 0.75 then
-						return c.second
-					elseif bx * bx + (by + 0.19) ^ 2 * 0.8 < 0.022 then
-						return Paint.mix(w, c.accent, c.glow, 0.6)
 					end
-					return if bx + by < -0.14 then Paint.tone(c.accent) else c.accent
+					-- (Both eyes look at where its wing was.)
+					local ex, ey = abs(bx) - 0.075, by - 0.1
+					local px, py = bx - (if bx > 0 then 0.075 else -0.075) + 0.02, by - 0.085
+					local eye = sqrt(ex * ex + (ey / 1.35) ^ 2)
+					if px * px + py * py < 0.0008 then
+						return w.ink
+					elseif eye < 0.052 then
+						return 0xFFFFFF
+					elseif eye < 0.064 then
+						return ink
+					elseif abs(bx) < 0.045 - abs(by + 0.012) * 0.9 then
+						return c.accent
+					elseif bx * bx + (by + 0.2) ^ 2 * 0.9 < 0.012 then
+						return Paint.mix(w, yolk, 0xFFFFFF, 0.6)
+					end
+					return if bx + 0.5 * by > 0.11 then Paint.tone(yolk) else yolk
+				end
+				local thin = 9
+				for k = -1, 1 do
+					thin = min(thin, near(bx, by, 0.02 * k, 0.28, 0.06 * k + 0.02, 0.42 - 0.03 * abs(k)))
+				end
+				for k = -1, 1, 2 do
+					local foot = near(bx, by, 0.075 * k, -0.27, 0.085 * k, -0.45)
+					foot = min(foot, near(bx, by, 0.085 * k, -0.45, 0.085 * k + 0.07, -0.47))
+					thin = min(thin, min(foot, near(bx, by, 0.085 * k, -0.45, 0.085 * k - 0.05, -0.48)))
+				end
+				if thin < 0.014 then
+					return if by > 0 then ink else c.accent
 				elseif gone(x, y) > 0 then
 					return if gone(x, y) < 0.014 then mix(linen, w.ink, 0.5) else linen
 				end
-				return laid(x, y, z, a, b, d, old)
+				return laid(x, y, z, a, b, d, paper(x, y, z, a, b, d, old))
 			end)
 		end
 		put(canvas, "canvas", pin(chain, 1), { at = here * place, finish = "matt", tones = false })
@@ -223,6 +286,23 @@ return {
 				pin(chain, 1),
 				{ at = here * place, line = 0.03 }
 			)
+		end
+
+		-- Two cords over her shoulders hold it: it lies close, and hangs on something.
+		if not far then
+			for side = 1, -1, -2 do
+				put(
+					Clay.roll(w, {
+						V(0.4 * side, 2.96, 0.18),
+						V(0.44 * side, 3.03, 0.36),
+						V(0.48 * side, 3.06, 0.58),
+						V(0.52 * side, MID.Y + H - 0.02, MID.Z),
+					}, 0.04, { colour = mix(wood, w.ink, 0.3), uneven = 0, sides = 5, ink = 4, ends = 1 }),
+					"cord",
+					pin(chain, 1),
+					{ line = 0.022 }
+				)
+			end
 		end
 
 		-- ── Its wings ──
@@ -257,7 +337,7 @@ return {
 						colours = LIST[k],
 						many = 5,
 						rows = 6,
-						ragged = 0.3,
+						ragged = if k > 2 then 0.17 else 0.3,
 						seed = k + which * 10,
 					}),
 					"stroke",

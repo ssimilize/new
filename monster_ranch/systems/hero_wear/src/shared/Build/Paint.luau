@@ -10,6 +10,8 @@
 		        stroke takes the colour of its middle: so the border of two colours is ragged without more work
 		Paint.wet(w, over?, { { field, shine, colour } }) -> over      what runs on top of it (field, shine of Wet.run)
 		Paint.linen(w, { lines = { { { u, v }, ... } }, uv, hatch = fn(x, y, z) -> above 0 in the shade }) -> over      not painted yet
+		Paint.number(n, u, v, high) -> lines   a figure from 1 to 9 as a pencil writes it, for `lines`: painting by numbers. It says "not
+		        finished yet" in every language
 		Paint.on(w, shape, over)               the last word on every point of a shape
 		Paint.stroke(w, { path, up = Vector3 | fn(s) -> Vector3, wide, thick = 0.05, colours = { from first to last }, many = 5, ragged = 0.3,
 		                  rows = 7, seed, cup = 0 }) -> Shape      one fat stroke that stands in the air; looks to `up`. cup: its edges bend that way
@@ -242,6 +244,90 @@ function Paint.linen(w: Any, o: Any): Over
 		end
 		return linen
 	end
+end
+
+-- Figures one unit high.
+local FIGURES: { { { { number } } } } = {
+	{ { { 0.05, 0.72 }, { 0.27, 1 }, { 0.27, 0 } } },
+	{
+		{
+			{ 0.02, 0.74 },
+			{ 0.14, 0.97 },
+			{ 0.36, 0.98 },
+			{ 0.47, 0.76 },
+			{ 0.38, 0.5 },
+			{ 0, 0.02 },
+			{ 0.52, 0.03 },
+		},
+	},
+	{
+		{
+			{ 0.02, 0.9 },
+			{ 0.26, 1 },
+			{ 0.44, 0.8 },
+			{ 0.17, 0.55 },
+			{ 0.47, 0.32 },
+			{ 0.3, 0.02 },
+			{ 0, 0.08 },
+		},
+	},
+	{ { { 0.37, 0 }, { 0.37, 1 }, { 0, 0.34 }, { 0.54, 0.34 } } },
+	{
+		{
+			{ 0.45, 1 },
+			{ 0.07, 1 },
+			{ 0.04, 0.56 },
+			{ 0.32, 0.6 },
+			{ 0.48, 0.34 },
+			{ 0.3, 0.02 },
+			{ 0, 0.06 },
+		},
+	},
+	{
+		{
+			{ 0.4, 1 },
+			{ 0.1, 0.62 },
+			{ 0.02, 0.26 },
+			{ 0.22, 0 },
+			{ 0.46, 0.2 },
+			{ 0.32, 0.46 },
+			{ 0.06, 0.36 },
+		},
+	},
+	{ { { 0, 1 }, { 0.48, 1 }, { 0.16, 0 } } },
+	{
+		{
+			{ 0.25, 0.54 },
+			{ 0.05, 0.78 },
+			{ 0.25, 1 },
+			{ 0.44, 0.78 },
+			{ 0.04, 0.24 },
+			{ 0.25, 0 },
+			{ 0.47, 0.24 },
+			{ 0.25, 0.54 },
+		},
+	},
+	{
+		{
+			{ 0.44, 0.66 },
+			{ 0.18, 0.56 },
+			{ 0.04, 0.8 },
+			{ 0.26, 1 },
+			{ 0.45, 0.8 },
+			{ 0.36, 0.3 },
+			{ 0.16, 0 },
+		},
+	},
+}
+function Paint.number(n: number, u: number, v: number, high: number): { { { number } } }
+	local out = {}
+	for i, one in FIGURES[n] do
+		out[i] = {}
+		for k, p in one do
+			out[i][k] = { u + p[1] * high, v + p[2] * high }
+		end
+	end
+	return out
 end
 
 function Paint.on(w: Any, shape: Any, over: Over)

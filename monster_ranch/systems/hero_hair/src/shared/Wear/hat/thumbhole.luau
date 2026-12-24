@@ -12,36 +12,37 @@ local Paint = require(Systems.HeroWear.Build.Paint)
 local V = Vector3.new
 local rad, sin, cos, sqrt, abs, max = math.rad, math.sin, math.cos, math.sqrt, math.abs, math.max
 
--- It lies on the right half of her head and leans out, a little to the back: whoever is behind her sees what is on it.
-local UP = V(0.6, 0.77, 0.2).Unit
-local AT = V(0.5, 0.94, -0.12)
-local SIDE = UP:Cross(V(0, 0, 1)).Unit
--- In its own space: Y away from the head, X to her outside and down, -Z ahead.
-local FRAME = CFrame.fromMatrix(AT, SIDE, UP)
+-- It lies on the left half of her head and leans back, as a painter wears a cap: whoever rides behind her sees all that is on it, and
+-- a tail of hair passes by its bay. (Laid the other way it was a hoop from everywhere.)
+local UP = V(-0.5, 0.76, 0.42).Unit
+local OUT = -UP:Cross(V(0, 0, 1)).Unit
+local AT = UP * 1.26 + OUT * 0.14
+-- In its own space: Y away from the head, X to her outside and down, -Z back and down.
+local FRAME = CFrame.fromMatrix(AT, OUT, UP)
 
 -- Its outline, seen from above: a bean, the bay at the inner side.
 local OUTLINE = {
-	{ 0.02, -0.84 },
-	{ 0.44, -0.74 },
-	{ 0.68, -0.34 },
-	{ 0.7, 0.14 },
-	{ 0.5, 0.58 },
-	{ 0.1, 0.8 },
-	{ -0.34, 0.7 },
-	{ -0.5, 0.36 },
-	{ -0.36, 0.06 },
-	{ -0.5, -0.28 },
-	{ -0.36, -0.68 },
+	{ 0.02, -0.97 },
+	{ 0.51, -0.86 },
+	{ 0.79, -0.39 },
+	{ 0.81, 0.16 },
+	{ 0.58, 0.67 },
+	{ 0.12, 0.93 },
+	{ -0.39, 0.81 },
+	{ -0.58, 0.42 },
+	{ -0.42, 0.07 },
+	{ -0.58, -0.32 },
+	{ -0.42, -0.79 },
 }
-local HOLE, WIDE = { -0.14, 0.42 }, 0.15 -- where the thumb goes, how large
+local HOLE, WIDE = { -0.14, 0.5 }, 0.19 -- where the thumb goes, how large
 local DABS = {
-	-- x, z, how large, which
-	{ 0.1, -0.56, 0.17, 1 },
-	{ 0.45, -0.38, 0.19, 2 },
-	{ 0.5, 0.06, 0.2, 3 },
-	{ 0.32, 0.46, 0.17, 4 },
-	{ -0.18, -0.36, 0.15, 5 },
-	{ 0.1, -0.06, 0.14, 6 },
+	-- x, z, how large, which: along the outer edge from the back to the front
+	{ -0.18, -0.62, 0.2, 5 },
+	{ 0.27, -0.6, 0.23, 1 },
+	{ 0.55, -0.24, 0.25, 2 },
+	{ 0.54, 0.26, 0.24, 3 },
+	{ 0.24, 0.62, 0.2, 4 },
+	{ 0.02, -0.16, 0.18, 6 },
 }
 
 return {
@@ -98,9 +99,9 @@ return {
 			end, mix(wood, c.hair, 0.45))
 			for _, one in
 				{
-					{ 0.02, 0.24, 0.13, c.accent },
-					{ 0.27, -0.16, 0.11, c.main },
-					{ 0.24, 0.24, 0.09, c.second },
+					{ -0.12, 0.18, 0.13, c.accent },
+					{ 0.3, 0.02, 0.12, c.main },
+					{ -0.3, 0.42, 0.1, c.second },
 				}
 			do
 				w.Cut.split(board, function(x, y)
@@ -144,8 +145,8 @@ return {
 		-- ── Two of them were too much: they run over the edge and hang ──
 		for _, one in
 			{
-				{ V(0.52, 0.09, 0.1), V(0.72, 0.03, 0.2), c.accent, 0.62 },
-				{ V(0.44, 0.09, -0.4), V(0.68, 0.03, -0.42), c.second, 0.4 },
+				{ V(0.6, 0.1, 0.2), V(0.84, 0.03, 0.24), c.accent, 0.66 },
+				{ V(0.56, 0.1, -0.34), V(0.76, 0.03, -0.5), c.second, 0.44 },
 			}
 		do
 			local a, b, colour, long = one[1], one[2], one[3], one[4]
@@ -160,7 +161,7 @@ return {
 			}
 			local tongue = Clay.roll(w, w.Lock.along(w.Lock.soft(path, 4), if far then 4 else 9), function(t)
 				-- Broad on the board, thin where it falls, heavy at its end.
-				return if t < 0.3 then 0.1 elseif t < 0.8 then 0.075 else 0.105 - 0.35 * max(t - 0.93, 0)
+				return if t < 0.3 then 0.12 elseif t < 0.8 then 0.085 else 0.12 - 0.35 * max(t - 0.93, 0)
 			end, { colour = colour, uneven = 0, sides = 8, ink = 6, ends = 0.8 })
 			Paint.shine(w, tongue, colour, FRAME.Rotation)
 			put(tongue, "run", CFrame.identity, { line = 0.026, tones = false })
@@ -171,7 +172,7 @@ return {
 			return
 		end
 		local shade = mix(c.hair, w.ink, 0.35)
-		for i, one in { { 0.0, 0.36, 0.02 }, { 0.12, 0.26, 0.06 }, { -0.1, 0.28, -0.05 } } do
+		for i, one in { { 0.0, 0.5, 0.02 }, { 0.14, 0.36, 0.06 }, { -0.12, 0.4, -0.05 } } do
 			local x, high, z = one[1], one[2], one[3]
 			local foot = V(HOLE[1], -0.04, HOLE[2])
 			local lock = Clay.roll(w, {
@@ -180,7 +181,7 @@ return {
 				foot + V(x * 1.2, high * 0.85, z * 2),
 				foot + V(x * 2.2 + 0.05, high * 1.1, z * 2.6),
 			}, function(t)
-				return 0.075 * cos(t * 1.45) + 0.004
+				return 0.09 * cos(t * 1.45) + 0.004
 			end, {
 				colour = if i == 1 then c.hair else mix(c.hair, shade, 0.4),
 				uneven = 0,
