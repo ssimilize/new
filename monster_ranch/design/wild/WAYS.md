@@ -256,7 +256,7 @@ Every family has at least one special way besides 1, 2, 3, 4, 20, 21 and 24. The
 
 ## 6. Build these ten first
 
-One land, 3 to 4 lights, 36 families in ink. Eight of the ten are S, and six of the eight behaviours stand afterwards.
+One land, 3 to 4 lights, 36 families in ink. Eight of the ten are S, and seven of the eight behaviours stand afterwards.
 
 | Order | Way | Behaviour | Stands on |
 |---|---|---|---|

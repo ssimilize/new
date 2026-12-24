@@ -33,7 +33,8 @@ After that: Toon's own Hill, dreams, eggs and stuffs, champions; then the other 
 7. Codex pictures are used up until 26 Dec 16:58. We need none: everything is made in code.
 8. State every subagent's model and effort. Cheap ones for cheap work: finding things Haiku or Sonnet low, filling tables Sonnet medium.
 9. Your note: `status/<lane>.md`, ten lines, true at every commit: done, next, open, what others must know. `yard checkin "<one line>"` when something changes.
-10. A hole in the design: do not improvise around it. Choose what keeps the one rule ("who should be big now?") simplest, write it into your README under "Decided here", and tell the lead in one line.
+10. Never: changing the monster one rides while in the air (its *size* any time), throwing anything at a wild monster, free drawing, chance for money, another game's creatures, names or looks (`research/wild/07`).
+11. A hole in the design: do not improvise around it. Choose what keeps the one rule ("who should be big now?") simplest, write it into your README under "Decided here", and tell the lead in one line.
 
 ## 4. When is something done
 

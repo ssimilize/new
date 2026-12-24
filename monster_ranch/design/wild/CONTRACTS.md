@@ -84,6 +84,8 @@ Server   Size(key) -> 0..3              Free(player, purse?) -> lights      Pool
          Shake(player, key) -> lights   one body smaller, the lights are hers for 90 s (ring, hills)
          GiveBack(player, key) -> lights
          Lend(player, friend, n) -> boolean
+         Play(player, lights | nil, why)    a round with equal lights: her hand is exactly this many, every monster can hold every size,
+                                        her own lights wait outside; nil = over, everything as before
          Grant(player, reason) -> pool
          Forget(key)                    it is gone from the world (its loans still run out by themselves)
          RegisterKind(letter, { Look = fn(player?, key) -> nil | { natural, cap, owner = userId | false, purse = "hand" | "home",
@@ -139,7 +141,9 @@ Actions  Who { ids = { 1..65535 } max 40 } 4         rows of ids the client does
 Events   Herd buffer                    10 a second to each player: all within 260 studs. 8 bytes each, layout below
          Who { rows }   Gone { ids }
 Topics   Came { key, line, way }        Left { key, why }
-Server   Get(key) -> { key, id, line, stuff, coat, size, x, z, r, mood, land, way = false | id, only = false | user } | nil
+P  marks = { { way, land, x, z, at } }  at most three: what you left out there and what comes of it, on any server
+Server   Mark(player, way, x, z) -> boolean      Marks(player) -> { mark }
+         Get(key) -> { key, id, line, stuff, coat, size, x, z, r, mood, land, way = false | id, only = false | user } | nil
          Near(x, z, reach) -> { row }   Spawn({ line, stuff, coat?, size, x, z, way?, life?, only? }) -> key | nil    Remove(key, why)
          Hold(key, why) -> boolean      Free(key)            it stands still for a fight or in your hands
          Meet(player, key) -> boolean   true the first time today: only then it pays and trusts
@@ -182,11 +186,14 @@ well, once a day for each wild one. Budget 1 MB, 60 instances.
 Depends on big (kind `m`). Reads `Lines`, `Memories`. Must not move the body you ride (mount), nor place monsters at work (work).
 ```
 Actions  Team { ids 1..3 } 2            the first one is the lead     Name { id, name 0..24 } 0.5     Dress { id, coat?, hat? } 3
+         Set { id } 2                   one of the other two stays here, in the size it has     Whistle { id? } 2: it comes back, its lights too
 Events   Joined { id, line, stuff, way }          Remembered { id, kind, holds }
 Topics   Joined { id, line, stuff, way, first }   Remembered { id, kind }    Trusted { line, hearts, full }    Team {}
 P  monsters = { m1 = { line, stuff, coat = false, name = "", way, at, start = 0..3, memories = { [kind] = true } } }, next, team = { "m1" },
    trust = { [line] = hearts }, book = { [line .. "_" .. stuff] = true }
-Server   Join(player, { line, stuff, coat?, way, start? }) -> id | nil      start = what it can hold at once: wild its size, hatched 0, Big Mama 3
+G  out = { [key] = { x, z, r } }       the ones that were set down; the others run behind their rider and are not in state
+Server   Out(player) -> { { id, key, x, z, size } }      By(x, z, reach) -> { key }: who stands there (fit, planks, weights)
+         Join(player, { line, stuff, coat?, way, start? }) -> id | nil      start = what it can hold at once: wild its size, hatched 0, Big Mama 3
          Get(player, id)   List(player) -> { id }   Team(player) -> { id }   Lead(player) -> id   Key(player, id) -> key   Of(key) -> userId, id
          Holds(player, id) -> 0..3      the larger of start and memories (3, 8, 20)
          Remember(player, kind, id?) -> count        without id: the whole team. Each kind once a monster
@@ -370,6 +377,10 @@ Startup order follows from the dependencies: big, bag | land, friends | mount | 
 | nests | an egg from Toon hatches in the lagoon as jelly | land (`At`), friends (`Join`) |
 | folk | a Muchling with three stolen monsters | ring (`Start` with a team) |
 | dreams | three floors from three sleepers | mount (`Put`), hold (`Offer`), big |
+
+## 6b. Changes since the lanes started (newest last; lane named = please build it)
+
+- 15:00Z `big:Play` (body), `friends:Set / Whistle / Out / By` and `G.out` (wild), `wild:Mark / Marks` and its save (wild). Reason: `NUMBERS.md` 12.
 
 ## 7. The contract most likely to be wrong
 

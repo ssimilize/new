@@ -44,7 +44,7 @@ Checked with a solver (`scratch stars2.py`, 24 Dec): with four bodies each, equa
 ## 4. Friends
 
 First sight of a family fills a corner of its page; a friend in a stuff fills one page (324); all four bodies seen, 36 memories, a duet and a dream together are the corners. Wild density: 600 on the server, 60 to 70 a land; natural size 25 % kitten, 60 % horse, 12 % house, 3 % old ones as tall as a hill.
-Hearts needed: 20 common families 2, 11 shy 3, 5 legends 5. A normal first meeting gives 1 (held right) or 2 (and gave the Big back), with its favourite treat 3. So a common one comes along at the first or second meeting, a legend after two to four, and each of the thirty ways gives full trust at once.
+Hearts needed: the 18 families of rarity 1 and 2 need 2, the 9 of rarity 3 (shy) 3, the 9 of rarity 4 (legends) 5. A normal first meeting gives 1 (held right) or 2 (and gave the Big back), with its favourite treat 3. So a common one comes along at the first or second meeting, a legend after two to four, and each of the thirty ways gives full trust at once.
 How fast: 4 friends in the first hour, then about 3 new ones an hour, all 36 families after 18 to 25 hours. Then stuffs.
 
 ## 5. Nests: how pages are filled for a year
@@ -92,3 +92,14 @@ Forged size: the server owns lights and sizes. Forged answer in the ring: only b
 - The first friend is Big Mama herself, shrunk to a kitten. She can hold a hill from the start; what is missing is Big. Having her at full height again at 8 lights (about hour 7) is the first great wish of every player, shown in minute one.
 - The first fight is written: the big one changes house, kitten, house, kitten; answers kitten, horse, kitten, horse. It teaches the two surprising rules (kitten beats house, horse beats kitten) and never shows a body the player cannot answer.
 - A wild one with one light has two bodies and must change: it can only alternate. That is the training partner. Three lights: a guess or a look. Eight: all four.
+
+## 12. Decided after the catalogue of activities and ways (15:00Z)
+
+1. **Hearts by rarity:** 18 / 9 / 9 families need 2 / 3 / 5 hearts (`content/Lines`: rarity 1 and 2, 3, 4).
+2. **Who lives only in dreams:** the completely original families (Onceling, Usling and those that follow). Each is dream-born and has a place of its own among the dreams. Until they are in the game, deep dreams show the 36 families in foreign stuffs.
+3. **The two others of your team** run behind you as kittens (0 lights). *Set*: put one down where you stand, in a size you pay for; it stays there and holds its place (a plank, a fence, a weight). *Whistle*: it comes back, its lights too. Farther than 260 studs away it comes by itself. Their lights are your lights: big there means small here.
+4. **What you leave out there** (a print that fills, a bowl, a nest) is kept with you: up to three marks in your save, each on any server you join.
+5. **When all 36 families are friends**, the thirty ways bring them in stuffs that are missing in your book: of this land any time, foreign ones at most one a real day.
+6. **Equal lights:** games between players hand out their own lights and lift the limit of what a monster can hold; your own lights wait outside (`Big:Play`). A newcomer and a veteran are the same there.
+7. **Nests stand before the second land opens**, because they are the main source of foreign stuffs.
+8. **Never:** changing the monster you ride while in the air (its size: any time), throwing anything at a wild one, free drawing.
