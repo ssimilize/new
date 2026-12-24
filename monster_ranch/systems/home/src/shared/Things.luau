@@ -6,6 +6,7 @@
 	  "toon_bouncer"   a finished piece of content/Decor with its own act. As large as a horse by nature: that costs nothing
 	  "home_seed"      a seed, a kitten by nature; "home_bloom_jelly" what becomes of it: a house by nature, so it is free as a house
 	"dream_paper_moon"  a keepsake from a dream (Keeps.luau), as large as a horse by nature
+	  "made_flower"    a work (content/Works), a kitten by nature
 	  "work_oven"      a workplace (content/Powers). It is moved about, never put away and never resized
 
 		Things.get(id) -> { id, kind = "land" | "toy" | "work" | "grown" | "dream", recipe?, natural, cap, radius, height, lift, world } | nil
@@ -18,6 +19,7 @@ local Big = require(replicated.Content.Big)
 local Decor = require(replicated.Content.Decor)
 local Lands = require(replicated.Content.Lands)
 local Powers = require(replicated.Content.Powers)
+local Works = require(replicated.Content.Works)
 local Config = require(script.Parent.Config)
 local Keeps = require(script.Parent.Keeps)
 local Measure: { [string]: { number } } = require(script.Parent.Measure) :: any
@@ -74,6 +76,9 @@ local function grown(id: string, natural: number, radius: number, height: number
 end
 grown(Config.SEED.id, 0, 1.6, 3, "toon")
 grown("home_brick", 1, 2.5, 8, "toon") -- what it does and looks like: systems/chain
+for _, work in Works.List do -- what comes out of a workplace, made 8 studs high; its look and act: systems/work
+	grown("made_" .. work.id, 0, 4, 8, "toon")
+end
 for _, land in Lands.List do
 	grown("home_bloom_" .. land.id, 2, 3, 9, land.id)
 end
@@ -167,7 +172,7 @@ function Things.get(id: string): Thing?
 end
 
 function Things.scale(thing: Thing, size: number): number
-	if size == 1 and thing.kind ~= "land" then
+	if size == 1 and thing.kind ~= "land" and thing.kind ~= "dream" then -- those two were made in any size at all
 		return 1
 	end
 	local high = Big.SIZES[size + 1].studs / math.max(thing.height, thing.radius)

@@ -20,6 +20,17 @@ return function(t)
 	end
 
 	describe("Home, one on another", function()
+		it("makes a keepsake as large as a horse, whatever its model was made in", function()
+			for id in t.Shared("Home", "Keeps") do
+				local thing = Things.get("dream_" .. id)
+				local scale = Things.scale(thing, 1)
+				expect(thing.radius * scale <= 11.01 and thing.height * scale <= 8.01).toBe(true)
+				expect(Things.scale(thing, 2) > scale).toBe(true)
+			end
+			expect(Things.get("made_flower").natural).toBe(0)
+			expect(Things.get("made_nothing")).toBeNil()
+		end)
+
 		it("lets nobody stand in anybody", function()
 			local spots = {}
 			for index = 1, 12 do
