@@ -221,6 +221,30 @@ return {
 			sew = "game",
 			rest = 90,
 		},
+		bell = {
+			module = "Bell",
+			icon = "music",
+			problem = true,
+			length = "short",
+			mood = "calm",
+			seconds = 5,
+			stars = 100,
+			sew = "wrong",
+			memory = "gap",
+			rest = 90,
+		},
+		bubble = {
+			module = "Bubble",
+			icon = "moon",
+			problem = true,
+			length = "short",
+			mood = "calm",
+			seconds = 5,
+			stars = 100,
+			sew = "wrong",
+			memory = "gap",
+			rest = 90,
+		},
 		pudding = {
 			module = "Pudding",
 			icon = "bowl",
@@ -536,6 +560,7 @@ return {
 			{ id = "hem_hole", kind = "hole", x = 460, z = 460 },
 			{ id = "soft_belly", kind = "pond", x = -320, z = 0 },
 			{ id = "bonnet_den", kind = "hat", x = -40, z = -480 },
+			{ id = "high_bell", kind = "bell", x = -60, z = 490, turn = math.pi },
 		},
 		-- design/wild/lands/jelly.md: around the ring road
 		jelly = {
@@ -615,6 +640,7 @@ return {
 			{ id = "wobble_hole", kind = "hole", x = -400, z = -240 },
 			{ id = "soft_jam", kind = "pond", x = -500, z = 240 },
 			{ id = "jelly_hats", kind = "hat", x = -320, z = -440 },
+			{ id = "snore_path", kind = "bubble", x = -400, z = 190, turn = 2 },
 		},
 	} :: { [string]: { Place } },
 

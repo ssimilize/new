@@ -1,6 +1,7 @@
 -- The large things once more in the stuff of another land, sewn with a coarse thread: with the fine one they would be five times as
 -- heavy. All others are made of it by themselves ("toon/task_stone@plush", client/Dress).
 local Bedtime = require(script.Parent.bedtime)
+local Bell = require(script.Parent.bell)
 local Keyhole = require(script.Parent.keyhole)
 
 local function plush(recipe: any, coarse: number): any
@@ -26,4 +27,8 @@ end
 return {
 	["plush/task_den"] = { landmark = true, make = plush(Keyhole["toon/task_den"], 2.2) },
 	["plush/task_bed"] = plush(Bedtime["toon/task_bed"], 6),
+	["plush/task_gate"] = plush(Bell["toon/task_gate"], 3.4),
+	["plush/task_bell"] = plush(Bell["toon/task_bell"], 4),
+	["plush/task_blower"] = plush(Bell["toon/task_blower"], 2),
+	["plush/task_mat"] = plush(Bell["toon/task_mat"], 2),
 }
