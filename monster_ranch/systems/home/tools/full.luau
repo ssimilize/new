@@ -56,7 +56,17 @@ local function count(name: string, x: number, z: number)
 			end
 		end
 	end
-	print(string.format("%-28s %4d pieces %5d parts   kitten %d, horse %d, house %d", name, shown, parts, by[1], by[2], by[3]))
+	print(
+		string.format(
+			"%-28s %4d pieces %5d parts   kitten %d, horse %d, house %d",
+			name,
+			shown,
+			parts,
+			by[1],
+			by[2],
+			by[3]
+		)
+	)
 end
 local at = Lands.SITES[3]
 count("at home, between two", at.x, at.z)
