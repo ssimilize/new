@@ -17,6 +17,7 @@ local Rules = require(ReplicatedStorage.Systems.Caps.Rules)
 local Cap = require(script.Parent.Cap)
 
 local FLIES, FALLS = 2.4, 1.3 -- seconds
+local PATIENT = 3 -- seconds it waits for its own pieces; then it flies with what there is
 local SMALL = 11 -- studs it is tall when one stands under it
 local OVER = 26 -- studs between what stands there and the cap
 local BOWS = 3
@@ -65,16 +66,32 @@ function Kite.new(ctx: any, row: any, foot: Vector3, top: number, options: any?)
 		time = 0,
 		since = if options and options.flies then 0 else FLIES,
 		falls = nil,
+		waits = if options and options.flies then 0 else nil,
 	}, Kite) :: any
 	for n = 1, BOWS do
 		self.bows[n] = ctx:Get("Folk"):Thing("caps/bow", folder, { colour = hex(row.cap[n % 2 + 1]) })
 	end
-	if options and options.flies then
-		self.tail = part("Tail", folder)
-		self.comet = ctx.Stage.Fx:Loop("comet", self.tail, { size = 2.2, colour = hex(row.cap[1]) })
-		ctx.Stage.Sound:Play("rocket", { at = foot, volume = 0.7 })
-	end
 	return self
+end
+
+-- True: it still waits on the ground for its pieces, and nobody sees it. Then the tail and the sound begin with the flight.
+function Kite:_holds(dt: number): boolean
+	if not self.waits then
+		return false
+	end
+	self.waits += dt
+	local names = Cap.names(self.row)
+	table.insert(names, "caps/bow")
+	if self.waits < PATIENT and not self.ctx.World.Kit:Expect(names) then
+		self.folder.Parent = nil
+		return true
+	end
+	self.waits = nil
+	self.folder.Parent = workspace
+	self.tail = part("Tail", self.folder)
+	self.comet = self.ctx.Stage.Fx:Loop("comet", self.tail, { size = 2.2, colour = hex(self.row.cap[1]) })
+	self.ctx.Stage.Sound:Play("rocket", { at = self.foot, volume = 0.7 })
+	return false
 end
 
 function Kite:Foot(foot: Vector3, top: number)
@@ -84,6 +101,9 @@ end
 function Kite:Down()
 	if not self.falls then
 		self.falls = 0
+		if self.waits then
+			return
+		end
 		self.ctx.Stage.Sound:Play("whoosh", { at = self.foot, pitch = 1.3, volume = 0.6 })
 	end
 end
@@ -98,6 +118,11 @@ function Kite:_land(at: Vector3, size: number)
 end
 
 function Kite:Step(dt: number): boolean
+	if self.waits and self.falls then -- she was there before it could fly
+		return false
+	elseif self:_holds(dt) then
+		return true
+	end
 	local camera = workspace.CurrentCamera
 	local eye, high = camera.CFrame.Position, camera.ViewportSize.Y
 	self.time += dt

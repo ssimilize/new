@@ -9,14 +9,26 @@ return function(t)
 
 	local function boot(options: any?)
 		local o = options or {}
-		local w =
-			{ at = {}, pool = 3, friends = 1, step = 1, did = {}, home = {}, rose = {}, woke = {}, ever = {} }
+		local w = {
+			at = {},
+			pool = 3,
+			friends = 1,
+			step = 1,
+			did = {},
+			home = {},
+			rose = {},
+			woke = {},
+			ever = {},
+			asked = 0,
+		}
 		local stubs = {
 			Mount = {
 				Where = function(_, player)
+					w.asked += 1
 					return w.at[player]
 				end,
 				Near = function(_, player, x, z, reach)
+					w.asked += 1
 					local at = w.at[player]
 					return at ~= nil and (at.x - x) ^ 2 + (at.z - z) ^ 2 <= reach * reach
 				end,
@@ -128,10 +140,10 @@ return function(t)
 	end)
 
 	describe("Caps, every sunrise", function()
-		it("a real day of sunrises without playing brings one, and it waits", function()
+		it("twenty sunrises without playing brings one, and it waits", function()
 			local w = boot()
 			local p = w.Join(1)
-			w.h:Advance(20 * 3600)
+			w.h:Advance(8 * 3600) -- twenty sunrises
 			expect(#w.rose).toBe(1)
 			expect(w.Caps:Up(p).id).toBe(w.rose[1].id)
 		end)
@@ -152,8 +164,10 @@ return function(t)
 			expect(w.rose[2].id ~= first).toBe(true)
 		end)
 
-		it("a quarter of an hour a day brings exactly one a day, as soon as she leaves her ranch", function()
+		-- Twelve days of 900 seconds, 300 of them at home; she always goes to her cap at once. `late` moves the visits against the sunrise.
+		local function visits(late: number): any
 			local w = boot()
+			w.pool, w.friends, w.step = 99, 9, 9
 			for _, row in Firsts.List do -- enough for all these days, however the list grows
 				w.Caps:Register(row.id, function()
 					return { x = 100, z = 100 }
@@ -162,23 +176,52 @@ return function(t)
 			local p = w.Join(1)
 			w.h:Advance(2)
 			w.Come(p)
+			w.h:Advance(late)
+			local days = {}
 			for n = 1, 12 do
+				local before = #w.rose
 				p = w.h:Rejoin(p, DAY - 900)
 				w.home[p], w.at[p] = true, { x = 500 + n, y = 0, z = 0 }
 				w.h:Advance(300)
-				expect(#w.rose).toBe(n) -- she is still at home
+				expect(#w.rose).toBe(before) -- she is still at home
 				w.home[p], w.at[p] = nil, { x = 9, y = 0, z = -9000 }
 				w.h:Advance(2)
-				expect(#w.rose).toBe(n + 1)
+				expect(#w.rose).toBe(before + 1)
 				w.Come(p)
 				w.h:Advance(900 - 303)
+				days[n] = #w.rose - before
 			end
 			local seen = {}
 			for _, one in w.rose do
 				expect(seen[one.id]).toBe(nil)
 				seen[one.id] = true
 			end
+			return days
+		end
+
+		it("a quarter of an hour a day brings exactly one a day, as soon as she leaves her ranch", function()
+			expect(visits(600)).toEqual(table.create(12, 1))
+			expect(visits(0)).toEqual(table.create(12, 1)) -- also when the sun rises while she plays
 		end)
+
+		it(
+			"the first of a new day is the one of the next sunrise: that one brings none, the one after it does",
+			function()
+				local w = boot()
+				local p = w.Join(1)
+				w.h:Advance(2)
+				w.Come(p)
+				p = w.h:Rejoin(p, DAY)
+				w.at[p] = { x = 9, y = 0, z = -9000 }
+				w.h:Advance(2)
+				expect(#w.rose).toBe(2)
+				w.Come(p)
+				w.h:Advance(SUN)
+				expect(#w.rose).toBe(2)
+				w.h:Advance(SUN)
+				expect(#w.rose).toBe(3)
+			end
+		)
 
 		it("leaving and coming back keeps the one that hangs", function()
 			local w = boot()
@@ -330,20 +373,29 @@ return function(t)
 	end)
 
 	describe("Caps, what it costs", function()
-		it("two hundred players a second are next to nothing", function()
-			local w = boot()
-			for user = 1, 200 do
-				w.Join(user)
+		it(
+			"two hundred players: two questions a second for each, and no choosing while something hangs",
+			function()
+				local w = boot()
+				local chosen, next = 0, Firsts.next
+				Firsts.next = function(state)
+					chosen += 1
+					return next(state)
+				end
+				for user = 1, 200 do
+					w.Join(user)
+				end
+				w.h:Advance(3)
+				local once = chosen
+				w.asked = 0
+				w.h:Advance(60)
+				Firsts.next = next
+				expect(#w.rose).toBe(200)
+				expect(once).toBe(200)
+				expect(chosen).toBe(200)
+				expect(w.asked).toBe(200 * 2 * 60)
 			end
-			w.h:Advance(3)
-			expect(#w.rose).toBe(200)
-			local began = os.clock()
-			w.h:Advance(60)
-			local each = (os.clock() - began) / 60 * 1000
-			print(string.format("caps: 200 players, %.2f ms a second of the server, all that runs", each))
-			expect(each < 20).toBe(true)
-			expect(#w.rose).toBe(200)
-		end)
+		)
 	end)
 
 	describe("Caps, the rules", function()

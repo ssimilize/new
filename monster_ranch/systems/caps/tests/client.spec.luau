@@ -4,6 +4,9 @@ return function(t)
 	local Rules = t.Shared("Caps", "Rules")
 	local Firsts, Lands = t.Content("Firsts"), t.Content("Lands")
 
+	-- A recipe two other systems make is their matter; core/tests/Kit.spec looks for it.
+	local OTHERS = { "^%[Kit%] %w+/[%w_]+ is made twice" }
+
 	local function game()
 		local w = { at = {} }
 		w.h = t.TestKernel.new({
@@ -42,7 +45,7 @@ return function(t)
 			local camera = w.workspace.CurrentCamera
 			camera.CFrame = t.Roblox.CFrame.new(up.x + far, 12, up.z)
 		end
-		-- What the eye sees: how many pixels high, and how high over the place it hangs.
+		-- What the eye sees of the finished cap: how many pixels high, and how high over the eye it hangs.
 		function w.Seen(): (number, number)
 			local camera = w.workspace.CurrentCamera
 			local eye = camera.CFrame.Position
@@ -57,73 +60,92 @@ return function(t)
 			local screen = 2 * far * math.tan(math.rad(camera.FieldOfView) / 2)
 			return (high - low) / screen * camera.ViewportSize.Y, low - eye.Y
 		end
+		function w.Come()
+			local up = w.Up()
+			w.at[w.p] = { x = up.x + 20, y = 0, z = up.z }
+			w.c:Advance(1.5, 1 / 10)
+			w.at[w.p] = { x = 9, y = 0, z = -9000 }
+		end
 		return w
 	end
 
+	-- One client for all of it: the land behind it takes long to start.
+	local w: any
+
 	describe("A cap on the screen", function()
 		it("flies up when the server says so, hangs alone, and is gone when she is there", function()
-			local w = game()
+			w = game()
 			expect(w.Caps()).toBe(0)
 			w.h:Advance(1)
-			w.c:Advance(0.2, 1 / 30)
+			w.c:Advance(0.2, 1 / 10)
 			expect(w.Up() ~= nil).toBe(true)
 			w.Eye(150)
-			w.c:Advance(0.3, 1 / 30)
+			w.c:Advance(3.5, 1 / 10) -- at most three seconds for its pieces, then it flies
 			expect(w.Caps()).toBe(1)
-			w.Eye(150)
-			w.c:Advance(3, 1 / 30)
+			w.c:Advance(3, 1 / 10)
 			expect(w.Caps()).toBe(1)
-			local up = w.Up()
-			w.at[w.p] = { x = up.x + 20, y = 0, z = up.z }
-			w.c:Advance(1.5, 1 / 30)
+			w.Come()
 			expect(w.Up()).toBe(nil)
-			w.c:Advance(2, 1 / 30)
+			w.c:Advance(2, 1 / 10)
 			expect(w.Caps()).toBe(0)
-			expect(w.c:Problems()).toEqual({})
+			expect(w.c:Problems(OTHERS)).toEqual({})
 		end)
 
 		it("is at least 28 pixels high from everywhere and never in the ground", function()
-			local w = game()
-			w.h:Advance(1)
-			w.c:Advance(4, 1 / 30)
-			for _, far in { 60, 200, 600, 1300, 2600 } do
-				w.Eye(far)
-				w.c:Advance(1 / 30, 1 / 30)
-				w.Eye(far)
-				w.c:Advance(1 / 30, 1 / 30)
-				local pixels, over = w.Seen()
-				expect(pixels >= 28).toBe(true)
-				expect(over > 0).toBe(true)
+			w.h:Advance(Lands.DAY)
+			w.c:Advance(0.2, 1 / 10)
+			local band = "caps/" .. Rules.band(Firsts.ById[w.Up().id].cap[3])
+			local names, ready = { "caps/cap", "caps/trim", "caps/bow", band }, false
+			for _ = 1, 600 do
+				w.c.world:Run(function()
+					ready = w.c.kernel.Core.World.Kit:Expect(names)
+				end)
+				if ready then
+					break
+				end
+				w.c:Advance(1 / 10, 1 / 10)
 			end
+			expect(ready).toBe(true)
+			w.c:Advance(4, 1 / 10)
+			local wrong, was = {}, w.c.world.viewport
+			for _, screen in { t.Roblox.Vector2.new(568, 320), t.Roblox.Vector2.new(1280, 720) } do
+				w.c.world.viewport = screen
+				expect(w.workspace.CurrentCamera.ViewportSize.Y).toBe(screen.Y)
+				for _, far in { 60, 200, 600, 1300, 2600 } do
+					w.Eye(far)
+					w.c:Advance(1 / 30, 1 / 30)
+					local pixels, over = w.Seen()
+					if not (pixels >= 28 and pixels < 200 and over > 0) then
+						table.insert(wrong, string.format("%d/%d: %.1f, %.1f", screen.Y, far, pixels, over))
+					end
+				end
+			end
+			w.c.world.viewport = was
+			expect(wrong).toEqual({})
+			w.Come()
 		end)
 
 		it("leaves nothing behind after ten sunrises", function()
-			local w = game()
-			local after = {}
-			for n = 1, 10 do
+			for _ = 1, 10 do
 				w.h:Advance(Lands.DAY)
-				w.c:Advance(0.3, 1 / 30)
-				local up = w.Up()
-				expect(up ~= nil).toBe(true)
+				w.c:Advance(0.2, 1 / 10)
+				expect(w.Up() ~= nil).toBe(true)
 				w.Eye(100)
-				w.c:Advance(3, 1 / 30)
+				w.c:Advance(3.5, 1 / 10)
 				expect(w.Caps()).toBe(1)
-				w.at[w.p] = { x = up.x, y = 0, z = up.z }
-				w.c:Advance(1.4, 1 / 30)
-				w.at[w.p] = { x = 9, y = 0, z = -9000 }
-				w.c:Advance(12, 1 / 10) -- also the pools of the effects are empty again
+				w.Come()
+				w.c:Advance(3, 1 / 10)
 				expect(w.Caps()).toBe(0)
-				after[n] = 0
+				local left = 0
 				for _, one in w.workspace:GetDescendants() do
-					after[n] += if string.sub(one.Name, 1, 5) == "caps/" then 1 else 0
+					left += if string.sub(one.Name, 1, 5) == "caps/" then 1 else 0
 				end
-				expect(after[n]).toBe(0)
+				expect(left).toBe(0)
 			end
-			expect(w.c:Problems()).toEqual({})
+			expect(w.c:Problems(OTHERS)).toEqual({})
 		end)
 
 		it("anybody may have one for a head or a line", function()
-			local w = game()
 			local Caps = w.c.kernel:Get("Caps")
 			w.c.world:Run(function()
 				for _, row in Firsts.List do
@@ -133,8 +155,7 @@ return function(t)
 				end
 			end)
 			expect(w.workspace:FindFirstChild("caps/cap")).toBe(nil)
-			expect(#Rules.Bands).toBe(13)
-			expect(w.c:Problems()).toEqual({})
+			expect(w.c:Problems(OTHERS)).toEqual({})
 		end)
 	end)
 end

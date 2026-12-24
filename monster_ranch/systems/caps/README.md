@@ -6,7 +6,8 @@ what proves them and what they need: `content/Firsts.luau`. **A new thing to do 
 
 ## When a cap flies
 - The very first one two minutes after her house stands; at once for whoever had one before there were caps.
-- Then at every sunrise at which none hangs, and at once when she leaves her ranch on a new real day (05:00 UTC). The sunrises of the days she was
+- Then at every sunrise at which none hangs, and at once when she leaves her ranch on a new real day (05:00 UTC). That one is the cap of the
+  next sunrise brought forward: the sunrise after it brings none, also when she has come to it already. The sunrises of the days she was
   not here do not add up: the first cap of the day waits until she is out and can see it fly.
 - It waits as long as it likes, also over night. She is there at 40 studs (and half her body): it comes down, played or not. Done without going there: down as well.
 - Nobody knows for half a minute where its thing is: another one flies instead, and this one gets its turn again later.

@@ -5,7 +5,7 @@
 	          been = { [id] = true }           she came to its cap
 	          up = false | { id, land, x, z }  the one that hangs now; it waits, also over night
 	          sun = the last sunrise (Firsts.sun) that has had its turn; 0: the very first cap has not flown yet. One ahead: the next one
-	                brings nobody, because somebody was stamped awake
+	                brings nobody, because its cap flew this morning already or somebody was stamped awake
 	          day = the last real day (Calendar.day) that has had its first cap
 	Hears     every topic that a row of Firsts names
 
@@ -107,7 +107,7 @@ local function hang(player: any, up: any)
 	lost[player] = nil
 end
 
-local function fly(player: any, at: any, now: number)
+local function fly(player: any, at: any, now: number): boolean
 	local save, found = ctx:Section(player), {}
 	local Big, Friends, Home = ctx:GetSystem("Big"), ctx:GetSystem("Friends"), ctx:GetSystem("Home")
 	local friends = if Friends then Friends:List(player) else {}
@@ -139,6 +139,7 @@ local function fly(player: any, at: any, now: number)
 		hang(player, up)
 		ctx.Bus:Publish("Rose", player, table.clone(up))
 	end
+	return row ~= nil
 end
 
 local function came(player: any, id: string)
@@ -168,6 +169,12 @@ local function follow(player: any, up: any): boolean
 	return lost[player] >= LOST
 end
 
+-- The next sunrise has had its turn already.
+local function skip(save: any, player: any, sun: number)
+	save.sun = sun + 1
+	ctx:Dirty(player, "sun")
+end
+
 local function turn(player: any, save: any, at: any, now: number)
 	if save.sun == 0 then
 		if not stands[player] and housed(player) then
@@ -190,8 +197,8 @@ local function turn(player: any, save: any, at: any, now: number)
 		save.day = day
 		ctx:Dirty(player, "day")
 	end
-	if not save.up then
-		fly(player, at, now)
+	if not save.up and fly(player, at, now) and not sunrise then
+		skip(save, player, sun) -- the first of a new day is the one of the next sunrise, only earlier
 	end
 end
 
@@ -246,8 +253,7 @@ function Caps:Wake(player: any, kind: string): boolean
 	end
 	came(player, kind)
 	if save.sun > 0 then -- the very first cap flies all the same
-		save.sun = Firsts.sun(ctx:Now()) + 1
-		ctx:Dirty(player, "sun")
+		skip(save, player, Firsts.sun(ctx:Now()))
 	end
 	return true
 end
