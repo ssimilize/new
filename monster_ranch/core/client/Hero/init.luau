@@ -12,6 +12,9 @@
 		                            float power gather wave star sit; in the flight also clasp flare reach hug fist arrow stuck
 		                            knock hide. It blends by itself and brings its own face
 		hero:Face(name, seconds?)   a look of her own over that of the pose; nil gives it back
+		hero:Feel(name)             something happened to her: "star" "gift" "bump" "launch" "love" "pet" ... (Wear.Mood.FEEL)
+		hero:Say(seconds)           she talks for so long
+		hero.Still = true           her face as painted: no eye moves, no lid falls (for a picture)
 		hero:LookAt(place?)         the head follows a place, as far as a neck goes
 		hero:Wind(way?)             how the air moves, studs a second: hair, scarf and wings stream with it
 		hero:Step(dt)               everything that lives by itself
@@ -43,6 +46,7 @@ local Workspace = game:GetService("Workspace")
 local Packages = ReplicatedStorage.Packages
 local Glow = require(Packages.Craft.Glow)
 local Wear = require(Packages.Wear)
+local Alive = require(script.Alive)
 local Awaken = require(script.Awaken)
 local Flyer = require(script.Flyer)
 local Kit = require(script.Kit)
@@ -98,12 +102,11 @@ function Hero.New(options: Any): Any
 		_glows = {},
 		_wind = Vector3.zero,
 		_turn = Vector2.zero,
-		_blink = 2,
 		_time = 0,
-		_shown = nil,
 		_serial = 0,
 	}, Hero)
 	model.Parent = options.parent or Workspace
+	self._alive = Alive.new(self)
 	self._shade = Shade.new(model, options.skip or { model })
 	self:Look(options.look, options.now)
 	return self
@@ -137,7 +140,8 @@ function Hero:_wear(template: Any, face: Any)
 	self._template = template
 	self.Triangles, self.Pieces = template.triangles, template.pieces
 	self._sway = Sway.new(template.chains)
-	self._facePart, self._shown = nil, nil
+	self._facePart = nil
+	self._alive:Fresh()
 	self._glows = {}
 	for i, group in template.groups do
 		local part = template.parts[i]:Clone()
@@ -163,7 +167,10 @@ function Hero:_wear(template: Any, face: Any)
 		table.insert(self._glows, part:FindFirstChild("Glow"))
 	end
 	self:_light()
-	self:_faceNow(true)
+	if self._facePart and not face then
+		Make.bare(self._facePart, Make.face(template, "neutral", function() end))
+	end
+	self._alive:Step(0)
 	self:_solve(0)
 	for _, part in self.Parts do
 		part.LocalTransparencyModifier = 1 - (self._seen or 1)
@@ -232,6 +239,19 @@ end
 function Hero:Face(name: string?, seconds: number?)
 	self._look_ = name
 	self._lookEnds = if name and seconds then self._time + seconds else nil
+end
+
+function Hero:Feel(name: string)
+	self._alive.mood:Feel(name)
+end
+
+function Hero:Say(seconds: number)
+	self._alive.mood:Say(seconds)
+end
+
+-- Where her eyes go, for whoever drives them (Alive); nil gives them back.
+function Hero:_gaze(x: number?, y: number?)
+	self.gazeX, self.gazeY = x, y
 end
 
 function Hero:LookAt(place: Vector3?)
@@ -314,91 +334,13 @@ function Hero:Solve(root: CFrame, angles: { [string]: Vector3 })
 	end
 end
 
--- Writes a face into her picture: the rows it has of its own, and the plain ones where the last face had some.
-local function show(live: Any, plain: Any, face: Any)
-	local side, last = live.side, live.shows
-	live.shows = if face == plain then nil else face
-	local pixels, from, count = face.pixels, face.from, face.count
-	if live.fresh then -- other clothes, perhaps another skin
-		live.fresh = false
-		from, count = 0, side
-	elseif face == plain then
-		if not last then
-			return
-		end
-		from, count = last.from, last.count
-	elseif last then
-		from = math.min(face.from, last.from)
-		count = math.max(face.from + face.count, last.from + last.count) - from
-	end
-	if from ~= face.from or count ~= face.count then
-		pixels = buffer.create(count * side * 4)
-		buffer.copy(pixels, 0, plain.pixels, from * side * 4, count * side * 4)
-		if face ~= plain then
-			buffer.copy(pixels, (face.from - from) * side * 4, face.pixels)
-		end
-	end
-	live.image:WritePixelsBuffer(Vector2.new(0, from), Vector2.new(side, count), pixels)
-end
-
-local QUICK = { "neutral", "blink", "happy", "joy", "determined", "power" }
-
-function Hero:_faceNow(at_once: boolean?)
-	local part, template = self._facePart, self._template
-	if not part then
-		return
-	end
-	if self._lookEnds and self._time > self._lookEnds then
-		self._look_, self._lookEnds = nil, nil
-	end
-	local name = self._look_ or self._mover.face or "neutral"
-	if self._blinking and (name == "neutral" or name == "determined" or name == "happy") then
-		name = "blink"
-	end
-	if name == self._shown then
-		return
-	end
-	local live = self._mask
-	local face = (if live then template.rows else template.faces)[name]
-	if face == nil then
-		local paint = if live then Make.rows else Make.face
-		if at_once then
-			face = paint(template, name, function() end)
-		else
-			task.spawn(paint, template, name, slices())
-			return
-		end
-	end
-	if not face then
-		return
-	end
-	self._shown = name
-	if live then
-		show(live, template.rows.neutral, face)
-	else
-		Make.bare(part, face)
-	end
-end
-
 function Hero:Step(dt: number)
 	self._time += dt
 	local time = self._time
 	if not self._template then
 		return
 	end
-	-- Now and then the lids fall, sometimes twice.
-	if time > self._blink then
-		self._blinking = not self._blinking
-		self._count = (self._count or 0) + 1
-		self._blink = time
-			+ (
-				if self._blinking
-					then 0.11
-					elseif self._count % 6 == 0 then 0.13
-					else 2.4 + (self._count * 0.77) % 2.6
-			)
-	end
-	self:_faceNow()
+	self._alive:Step(dt)
 	if self._strength ~= Live.strength() then
 		self:_light()
 	end
@@ -444,15 +386,6 @@ function Hero:Step(dt: number)
 		self._shade:Hide()
 	end
 	self:_live(dt)
-	-- One face after the other is painted ahead, so that no swap waits.
-	if not self._far and (self._painted or 0) < #QUICK and time > 0.4 + (self._painted or 0) * 0.2 then
-		self._painted = (self._painted or 0) + 1
-		local name = QUICK[self._painted]
-		local live = self._mask ~= nil
-		if (if live then self._template.rows else self._template.faces)[name] == nil then
-			task.spawn(if live then Make.rows else Make.face, self._template, name, slices())
-		end
-	end
 end
 
 -- ─── Effects ─────────────────────────────────────────────────────────────────────────

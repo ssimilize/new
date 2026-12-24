@@ -10,6 +10,8 @@
 		Make.face(template, name, rest) -> content    a face as a baked picture, painted when it is asked for the first time
 		Make.rows(template, name, rest) -> rows       the same for a live one: { pixels, from, count, side }, the rows of the
 		                                              picture that are not as in "neutral" (that one is there from the start)
+		Make.eyes(template, name, rest) -> { left, right, pupil }     the eyes of that face, to be moved (Wear.Gaze)
+		Make.use(template, name)                      a face is shown: of those not seen for the longest the pixels are let go
 		Make.warm(look, far, side, done?) .ready(look, far)      made ahead, in the background, for a hero in the world
 		Make.hold(template) .leave(template)          a hero puts it on, takes it off. The last ones that nobody wears are
 		                                              kept, live ones (12 MB near) for LINGER seconds, then they are let go
@@ -212,7 +214,7 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 			template.triangles += group.triangles
 			if group.name == "face" and o.live then
 				template.over = Wear.Front.new(group, template.side, rest)
-				template.rows = {}
+				template.rows, template.eyes, template.used = {}, {}, {}
 				Make.rows(template, "neutral", rest)
 			elseif group.name == "face" then -- whoever clones it lays a face on it
 				part.Material, part.Color = Enum.Material.SmoothPlastic, Color3.new(1, 1, 1)
@@ -292,7 +294,7 @@ function Make.rows(template: Any, name: string, rest: () -> ()): Any
 	end
 	all[name] = false -- being painted
 	local side = template.side
-	local pixels = template.over(Wear.Face.paint(template.face, name, side))
+	local pixels = template.over(Wear.Face.paint(template.face, name, side, nil, rest))
 	rest()
 	local first = all.neutral
 	local from, to = 0, side - 1
@@ -321,6 +323,69 @@ function Make.rows(template: Any, name: string, rest: () -> ()): Any
 	end
 	all[name] = own
 	return own
+end
+
+-- What the head throws on the picture around the eyes, laid over white; false: nothing.
+local function white(template: Any): any
+	if template.white == nil then
+		local side = template.side
+		local pixels = buffer.create(side * side * 4)
+		buffer.fill(pixels, 0, 255)
+		template.over(pixels)
+		-- The eyes lie between a fifth and four fifths of its height.
+		template.white = false
+		for at = side // 5 * side * 4, side * 4 // 5 * side * 4, 4 do
+			if buffer.readu32(pixels, at) % 16777216 ~= 0xFFFFFF then
+				template.white = pixels
+				break
+			end
+		end
+	end
+	return template.white or nil
+end
+
+function Make.eyes(template: Any, name: string, rest: () -> ()): Any
+	local own = template.eyes[name]
+	if own ~= nil then
+		return own
+	end
+	template.eyes[name] = false -- being painted
+	local options = { rest = rest, over = white(template) }
+	rest()
+	own = {}
+	for i = 1, 2 do
+		own[i] = Wear.Gaze.new(template.face, name, template.side, i, options)
+		own.pupil = own.pupil or own[i].pupil
+	end
+	template.eyes[name] = own
+	Make.use(template, name)
+	return own
+end
+
+-- Eleven faces at most, and the eyes of six: 7 MB of her own, a quarter of a quarter for somebody else.
+local FACES, EYES = 11, 6
+
+function Make.use(template: Any, name: string)
+	local used = template.used
+	used[name] = os.clock()
+	for _, pair in { { template.rows, FACES }, { template.eyes, EYES } } do
+		local count, oldest = 0, nil
+		for other, one in pair[1] do
+			if one then
+				count += 1
+				if
+					other ~= "neutral"
+					and other ~= name
+					and (not oldest or (used[other] or 0) < (used[oldest] or 0))
+				then
+					oldest = other
+				end
+			end
+		end
+		if count > pair[2] and oldest then
+			pair[1][oldest] = nil
+		end
+	end
 end
 
 function Make.face(template: Any, name: string, rest: () -> ()): Any

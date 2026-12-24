@@ -6,6 +6,8 @@
 		Eye.paint(b, c, row, look, side, kind, before?)     side: -1 = left as seen, 1 = right; kind: open, shut, arcs, spiral;
 		                                                    before(e): paints on the lid before the eye comes (make-up)
 	e = { cu, cv, put, upper, lower, lid, side, look, shut } and, once the ball is there, { iu, iv, ru, rv, white, ring }.
+	c.layers = { iris, pupil, shade, lights, top }: brushes that take these parts instead of b, for eyes that move (Gaze). Each is
+	told which mask is the ball (.ball); .eye gets e. e.still: the brush for what never moves, also then.
 	A style paints the iris: function(b, c, e). whole = true: it paints everything between the lids, also closed.
 ]]
 local Brush = require(script.Parent.Parent.Brush)
@@ -20,6 +22,16 @@ local Eye = {}
 local mix = Shape.Colour.mix
 local smooth, oval, star = Brush.smooth, Brush.oval, Brush.star
 local rad, sin, cos, pi = math.rad, math.sin, math.cos, math.pi
+
+local LAYERS = { "iris", "pupil", "shade", "lights", "top" }
+
+-- What of the eye can be seen through: the ball, or the glass of a screen.
+local function window(e: Any, mask: Any)
+	for _, name in if e.layers then LAYERS else {} do
+		e.layers[name].ball = mask
+	end
+	e.window = mask
+end
 
 -- ─── The iris ───────────────────────────────────────────────────────────────────────
 
@@ -198,9 +210,9 @@ STYLES.bead = {
 	paint = function(b: Any, c: Any, e: Any)
 		local dark = if e.look.power then c.glow else mix(c.lash, 0x000000, 0.2)
 		if e.look.power then
-			b:Glow(e.iu, e.iv, 0.24, 0.26, c.glow, 0.8)
+			e.still:Glow(e.iu, e.iv, 0.24, 0.26, c.glow, 0.8)
 		end
-		b:Fill(oval(e.iu, e.iv, e.ru, e.rv), dark, { inside = e.white })
+		e.still:Fill(oval(e.iu, e.iv, e.ru, e.rv), dark, { inside = e.white })
 		b:Fill(
 			oval(e.iu, e.iv - e.rv * 0.5, e.ru * 0.62, e.rv * 0.3),
 			mix(c.eye, dark, 0.35),
@@ -239,16 +251,17 @@ STYLES.button = {
 		local iu, iv, ru, rv = e.iu, e.iv, e.ru, e.rv
 		local main = if e.look.power then c.glow else c.eye
 		local within = { inside = e.white }
+		local still = e.still
 		if e.look.power then
-			b:Glow(iu, iv, ru * 1.6, rv * 1.6, c.glow, 0.7)
+			still:Glow(iu, iv, ru * 1.6, rv * 1.6, c.glow, 0.7)
 		end
-		b:Fill(oval(iu, iv, ru, rv), mix(main, 0x140A2A, 0.72), within)
-		b:Fill(oval(iu, iv + 0.004, ru - 0.022, rv - 0.022), {
+		still:Fill(oval(iu, iv, ru, rv), mix(main, 0x140A2A, 0.72), within)
+		still:Fill(oval(iu, iv + 0.004, ru - 0.022, rv - 0.022), {
 			colours = { mix(main, 0xFFFFFF, 0.3), main, mix(main, 0x1A0E3A, 0.2) },
 			from = iv + rv,
 			to = iv - rv,
 		}, within)
-		b:Fill(Shapes.ring(iu, iv, ru * 0.68, rv * 0.68, 0.02), mix(main, 0x140A2A, 0.42), within)
+		still:Fill(Shapes.ring(iu, iv, ru * 0.68, rv * 0.68, 0.02), mix(main, 0x140A2A, 0.42), within)
 		if e.kind == "spiral" then
 			b:Fill(Shapes.spiral(iu, iv, ru * 0.6, rv * 0.6, 2.2, 0.026), 0xFFFFFF, within)
 			return
@@ -312,7 +325,8 @@ STYLES.screen = {
 		end
 	end,
 	paint = function(b: Any, c: Any, e: Any)
-		local glass = STYLES.screen.frame(b, c, e)
+		local glass = STYLES.screen.frame(e.still, c, e)
+		window(e, glass)
 		local u, v = e.cu, e.cv
 		local main = if e.look.power then c.glow else c.eye
 		local lit = mix(main, 0xFFFFFF, if e.look.power then 0.9 else 0.72)
@@ -390,8 +404,43 @@ function Eye.paint(b: Any, c: Any, row: any, look: any, side: number, kind: stri
 	local many = #row.upper
 	local first, last = row.upper[1][1], row.upper[many][1]
 	local e: Any = { cu = cu, cv = cv, put = put, side = side, look = look, kind = kind, row = row }
+	local dark = if look.power then mix(c.lash, c.glow, 0.18) else c.lash
+	if row.petals then
+		for i, p in { { 52, 0.14 }, { 20, 0.16 }, { -12, 0.155 }, { -42, 0.125 } } do
+			local a = rad(p[1])
+			local far = 0.25 * wide + p[2] * 0.55
+			local u, v = cu + cos(a) * far * side, cv + sin(a) * far
+			local turn = (p[1] - 90) * side
+			b:Fill(Shapes.leaf(u, v, p[2] * 0.66 + 0.016, turn, 1.1), dark)
+			b:Fill(
+				Shapes.leaf(u, v, p[2] * 0.66 - 0.006, turn, 1.02),
+				if i % 2 == 0 then 0xFFF7E6 else 0xFFE9D2
+			)
+		end
+	end
 
-	if kind == "shut" or kind == "arcs" then
+	if kind == "squeeze" and not style.closed then
+		-- Pinched together with all her might: > and <.
+		local heavy = row.weight or 1
+		if before then
+			e.upper, e.shut = { put({ -0.16, 0 }), put({ 0, 0.02 }), put({ 0.16, 0 }) }, true
+			before(e)
+		end
+		local w = 0.058 * heavy
+		b:Stroke(
+			{ put({ 0.17, 0.105 }), put({ 0.02, 0.055 }), put({ -0.15, -0.012 }) },
+			{ 0.022, w, w * 1.1 },
+			c.lash
+		)
+		b:Stroke(
+			{ put({ -0.15, -0.012 }), put({ 0.02, -0.075 }), put({ 0.16, -0.12 }) },
+			{ w * 1.1, w, 0.018 },
+			c.lash
+		)
+		return
+	end
+
+	if kind == "shut" or kind == "arcs" or kind == "squeeze" then
 		-- Closed: a heavy arc, down when asleep, up when laughing.
 		local up = kind == "arcs"
 		if style.closed then
@@ -470,21 +519,7 @@ function Eye.paint(b: Any, c: Any, row: any, look: any, side: number, kind: stri
 		lower[i] = put({ p[1], p[2] + rise * (1 - (p[1] / 0.24) ^ 2) })
 	end
 	e.upper, e.lower = upper, lower
-	local dark = if look.power then mix(c.lash, c.glow, 0.18) else c.lash
 
-	if row.petals then
-		for i, p in { { 52, 0.14 }, { 20, 0.16 }, { -12, 0.155 }, { -42, 0.125 } } do
-			local a = rad(p[1])
-			local far = 0.25 * wide + p[2] * 0.55
-			local u, v = cu + cos(a) * far * side, cv + sin(a) * far
-			local turn = (p[1] - 90) * side
-			b:Fill(Shapes.leaf(u, v, p[2] * 0.66 + 0.016, turn, 1.1), dark)
-			b:Fill(
-				Shapes.leaf(u, v, p[2] * 0.66 - 0.006, turn, 1.02),
-				if i % 2 == 0 then 0xFFF7E6 else 0xFFE9D2
-			)
-		end
-	end
 	if style.halo or (look.power and row.white ~= false) then
 		b:Glow(cu, cv, 0.4 * wide, 0.38 * wide, c.glow, if look.power then 0.75 else 0.55)
 	end
@@ -524,6 +559,15 @@ function Eye.paint(b: Any, c: Any, row: any, look: any, side: number, kind: stri
 	end
 	e.white = white
 	local within = { inside = white }
+	-- Where the parts go: all on one picture, or each on a brush of its own.
+	local L = c.layers
+	local onIris, onPupil, onShade, onLights, onTop = b, b, b, b, b
+	e.still, e.layers = b, L
+	if L then
+		L.eye = e
+		onIris, onPupil, onShade, onLights, onTop = L.iris, L.pupil, L.shade, L.lights, L.top
+		window(e, white)
+	end
 	local size = (look.iris or 1) * (row.size or 1)
 	local iu, iv = cu + row.iris[1] * side, cv + row.iris[2] - lid * 0.08
 	local ru, rv = row.iris[3] * size, row.iris[4] * size
@@ -538,38 +582,42 @@ function Eye.paint(b: Any, c: Any, row: any, look: any, side: number, kind: stri
 			table.insert(widths, 0.02 + 0.014 * t)
 		end
 		local thin = if style.fill then 0xFFFFFF else mix(c.lash, c.eye, 0.25)
-		b:Stroke(points, widths, if row.style == "blank" then c.glow else thin, within)
+		onIris:Stroke(points, widths, if row.style == "blank" then c.glow else thin, within)
 	elseif kind == "spiral" then
 		if row.style == "bead" then
-			b:Fill(Shapes.spiral(cu, cv, 0.13, 0.14, 2.1, 0.026), c.lash)
+			onIris:Fill(Shapes.spiral(cu, cv, 0.13, 0.14, 2.1, 0.026), c.lash)
 		else
-			style.paint(b, c, e)
+			style.paint(onIris, c, e)
 		end
 	else
 		local ring = b:Mask(oval(iu, iv, ru - 0.02, rv - 0.02))
 		e.ring = ring
 		local power = look.power and not style.whole
 		local paint = if power then plain else style.paint or plain
-		paint(b, c, e)
+		paint(onIris, c, e)
 		if power then
-			b:Glow(iu, iv, ru * 1.05, rv * 0.95, 0xFFFFFF, 0.85, within)
-			b:Fill(star(iu, iv, rv * 0.78, 0.2, 4), 0xFFFFFF, within)
-			b:Fill(star(iu, iv, rv * 0.4, 0.3, 4, 45), 0xFFFFFF, within)
+			onIris:Glow(iu, iv, ru * 1.05, rv * 0.95, 0xFFFFFF, 0.85, within)
+			onPupil:Fill(star(iu, iv, rv * 0.78, 0.2, 4), 0xFFFFFF, within)
+			onPupil:Fill(star(iu, iv, rv * 0.4, 0.3, 4, 45), 0xFFFFFF, within)
 		end
 		local small = style.small
-		local chosen = if c.pupils and Pupils[c.pupils] then c.pupils else nil
+		local chosen = if look.pupil and not style.whole
+			then look.pupil
+			elseif c.pupils and Pupils[c.pupils] then c.pupils
+			else nil
 		local id = chosen or row.mark or "round"
 		if not power and (chosen or not (style.whole or style.pupil == false)) then
 			local pupil = Pupils[id]
 			small = small or pupil.small
-			pupil.draw(b, {
+			e.pupil = id
+			pupil.draw(onPupil, {
 				u = iu,
 				v = iv,
 				ru = ru,
 				rv = rv,
 				pu = row.pupil[1] * size,
 				pv = row.pupil[2] * size,
-				dark = e.dark or mix(c.eye, 0x14061F, 0.9),
+				dark = e.dark or look.pupilColour or mix(c.eye, 0x14061F, 0.9),
 				lit = mix(c.eye2, 0xFFFFFF, 0.6),
 				eye = c.eye,
 				eye2 = c.eye2,
@@ -590,40 +638,40 @@ function Eye.paint(b: Any, c: Any, row: any, look: any, side: number, kind: stri
 					{ p[1] + (cu - p[1]) * 0.05, p[2] - 0.052 - 0.03 * sin(pi * (i - 1) / (many - 1)) }
 				)
 			end
-			b:Fill(
+			onShade:Fill(
 				smooth(shadow, true, 4),
 				0x5B3FA0,
 				{ inside = white, alpha = if power or style.halo then 0.12 else 0.34 }
 			)
 			if not power and style.lights ~= false then
 				if small then
-					b:Fill(
+					onLights:Fill(
 						oval(iu - ru * 0.56, iv + rv * 0.52 - lid * 0.1, ru * 0.25, rv * 0.21, 12),
 						0xFFFFFF,
 						{ inside = white }
 					)
-					b:Fill(
+					onLights:Fill(
 						oval(iu + ru * 0.58, iv - rv * 0.5, ru * 0.13, rv * 0.11),
 						0xFFFFFF,
 						{ inside = white, alpha = 0.95 }
 					)
 				else
-					b:Fill(
+					onLights:Fill(
 						oval(iu - ru * 0.42, iv + rv * 0.42 - lid * 0.1, ru * 0.36, rv * 0.31, 12),
 						0xFFFFFF,
 						{ inside = white }
 					)
-					b:Fill(
+					onLights:Fill(
 						oval(iu + ru * 0.42, iv - rv * 0.42, ru * 0.17, rv * 0.14),
 						0xFFFFFF,
 						{ inside = white, alpha = 0.95 }
 					)
-					b:Fill(
+					onLights:Fill(
 						oval(iu - ru * 0.5, iv - rv * 0.12, ru * 0.1, rv * 0.08),
 						0xFFFFFF,
 						{ inside = white, alpha = 0.8 }
 					)
-					b:Fill(
+					onLights:Fill(
 						star(iu + ru * 0.42, iv + rv * 0.3 - lid * 0.12, ru * 0.36, 0.17, 4),
 						0xFFF6CF,
 						{ inside = white }
@@ -641,30 +689,30 @@ function Eye.paint(b: Any, c: Any, row: any, look: any, side: number, kind: stri
 			for _, n in { cu + 0.3, cv - 0.4, cu - 0.3, cv - 0.4 } do
 				table.insert(low, n)
 			end
-			b:Fill(low, 0xBFEBFF, { inside = white, alpha = 0.6 })
-			b:Stroke(pool, 0.014, 0xFFFFFF, within)
-			b:Fill(oval(iu + ru * 0.36, iv + rv * 0.28, ru * 0.24, rv * 0.2), 0xFFFFFF, { inside = ring })
+			onTop:Fill(low, 0xBFEBFF, { inside = white, alpha = 0.6 })
+			onTop:Stroke(pool, 0.014, 0xFFFFFF, within)
+			onTop:Fill(oval(iu + ru * 0.36, iv + rv * 0.28, ru * 0.24, rv * 0.2), 0xFFFFFF, { inside = ring })
 		end
 	end
 
 	if row.white == false then
 		-- Beads, buttons, screens: only a lid where a look brings one down.
 		if lid > 0.05 and row.style ~= "screen" then
-			b:Stroke(upper, { 0.02, 0.044, 0.05, 0.05, 0.044, 0.02 }, dark)
+			onTop:Stroke(upper, { 0.02, 0.044, 0.05, 0.05, 0.044, 0.02 }, dark)
 		end
 	else
 		-- Lower lashes: only the outer half, thin.
-		b:Stroke(
+		onTop:Stroke(
 			{ lower[3], lower[2], lower[1], upper[many] },
 			{ 0.004, 0.016, 0.022, 0.03 },
 			mix(c.lash, c.skin, 0.12)
 		)
 		if row.outline then
 			local edge = if style.edge then style.edge(c) else dark
-			b:Fill(Brush.ring(ball, row.outline * 1.6), edge)
+			onTop:Fill(Brush.ring(ball, row.outline * 1.6), edge)
 		end
 		-- The upper lash with its wing and spikes: the heaviest line in the face.
-		b:Stroke(upper, row.lash, dark)
+		onTop:Stroke(upper, row.lash, dark)
 		if row.wing then
 			local wing = {}
 			for i, p in row.wing do
@@ -680,13 +728,13 @@ function Eye.paint(b: Any, c: Any, row: any, look: any, side: number, kind: stri
 			do
 				table.move(smooth(piece, false, 6), 1, 26, #edge + 1, edge)
 			end
-			b:Fill(edge, dark)
+			onTop:Fill(edge, dark)
 		end
 		for _, one in row.spikes or {} do
-			spike(b, upper, one, e, dark)
+			spike(onTop, upper, one, e, dark)
 		end
 		for _, one in row.under or {} do
-			spike(b, lower, one, e, dark, true)
+			spike(onTop, lower, one, e, dark, true)
 		end
 		-- The fold over the eye.
 		if lid < 0.3 and not row.dome then
@@ -695,7 +743,7 @@ function Eye.paint(b: Any, c: Any, row: any, look: any, side: number, kind: stri
 				local p = row.upper[i]
 				fold[i - 1] = put({ p[1] * 0.92, held(p[1], p[2]) + 0.078 })
 			end
-			b:Stroke(fold, { 0, 0.014, 0.016, 0.004 }, c.shade)
+			onTop:Stroke(fold, { 0, 0.014, 0.016, 0.004 }, c.shade)
 		end
 	end
 	if look.wet then

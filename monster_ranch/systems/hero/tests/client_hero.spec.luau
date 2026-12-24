@@ -341,7 +341,7 @@ return function(t)
 			local plain = table.clone(Looks.storm)
 			plain.pieces = {}
 			local hero = make(c, Hero, { look = plain, own = true, sheet = 256, stage = c.kernel.Core.Stage })
-			hero._blink = 1e9
+			hero.Still = true
 			hero:Pose("stand")
 			hero:Face("neutral")
 			run(c, hero, 2)
