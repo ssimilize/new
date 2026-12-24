@@ -38,17 +38,18 @@ def part(job):
     old.unlink(missing_ok=True)
     env = dict(os.environ, FX_PART=f"{n}/{o.parts}", FX_SKY=o.sky, FX_ROUGH="" if o.fine else "1")
     try:
-        done = subprocess.run(
-            [LUNE, "run", "systems/hero_fx/tools/film", scene, "1", str(o.wide), out if o.parts > 1 else out + "_1"],
-            cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf8", errors="replace", timeout=150,
-        )
+        with slots.take("view", say=False, needs=0.5):
+            done = subprocess.run(
+                [LUNE, "run", "systems/hero_fx/tools/film", scene, "1", str(o.wide), out if o.parts > 1 else out + "_1"],
+                cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf8", errors="replace", timeout=150,
+            )
         return done.returncode, done.stdout + done.stderr
     except subprocess.TimeoutExpired:
         return 124, "longer than 150 s"
 
 
 jobs = [(s, n) for s in o.scenes for n in range(1, o.parts + 1)]
-room = max(1, min(6, int((slots.free_gb() - 4) / 0.5)))
+room = 4  # each of them takes a place in the queue (tools/slot.py)
 with ThreadPoolExecutor(room) as pool:
     results = dict(zip(jobs, pool.map(part, jobs)))
 sheets, bad = [], False
@@ -81,7 +82,7 @@ for scene in o.scenes:
         sheets.append(str(path))
         words = [line for line in first.splitlines() if line.startswith(("sounds", "at most"))]
         print(f"{scene}: {many} pictures. " + " | ".join(words)[:700])
-print(f"{time.time() - began:.0f} s, {room} at a time")
+print(f"{time.time() - began:.0f} s, {room} at a time at most")
 if sheets:
     name = o.out or "fx_" + o.scenes[0]
     subprocess.run([sys.executable, "tools/look.py", *sheets, "--cols", "1", "--wide", str(o.look), "--out", name], cwd=ROOT)
