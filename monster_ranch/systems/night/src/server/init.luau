@@ -40,6 +40,7 @@ local Waves = require(Shared.Waves)
 local Night = {
 	Name = "Night",
 	Dependencies = { "Big", "Home", "Mount", "Bag" },
+	OptionalDependencies = { "Caps" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -790,6 +791,17 @@ function Night.Init(context)
 			step(at, Config.STEP)
 		end
 	end)
+end
+
+-- The sleeper with the cap of the first night (system caps) lies beside her own bell.
+function Night.Start()
+	local Caps = ctx:GetSystem("Caps")
+	if Caps then
+		Caps:Register("night", function(player)
+			local x, z = Home:Spot(player, Field.bell(Home:Pieces(player)))
+			return if x and z then { x = x + Config.CAP, z = z } else nil
+		end)
+	end
 end
 
 -- For specs: this night is won, and she has moved a light in it.

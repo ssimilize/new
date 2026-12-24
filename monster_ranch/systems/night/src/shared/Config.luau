@@ -8,6 +8,7 @@ return {
 	GONE = 3, -- seconds out there until the light goes with her
 	SEES = 280, -- studs: so far one hears of everything
 	BUMP = 14, -- studs to somebody one rides into
+	CAP = 9, -- studs beside the bell: where the sleeper with the cap of the first night lies
 	TABLE = 14, -- seconds until the first wave: the quilt, the light, move it as you like
 	DAWN = 12, -- seconds of morning
 	STEP = 0.1, -- seconds between two steps of the play

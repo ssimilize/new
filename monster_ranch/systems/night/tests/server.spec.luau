@@ -7,7 +7,7 @@ return function(t)
 		t.Shared("Night", "Crowd"),
 		t.Shared("Night", "Rules")
 
-	local function boot()
+	local function boot(more)
 		local at = {}
 		local h = t.TestKernel.new({
 			systems = { "big", "bag", "home", "night" },
@@ -38,6 +38,7 @@ return function(t)
 						return false
 					end,
 				},
+				Caps = more and more.Caps,
 				Friends = {
 					Families = function()
 						return 4
@@ -208,6 +209,25 @@ return function(t)
 			expect(list[1].x ^ 2 + list[1].z ^ 2 < 62 ^ 2).toBe(true)
 			expect(list[1].size).toBe(0)
 		end)
+
+		it(
+			"has a place for the sleeper of the first night: beside the bell of whoever has a ranch",
+			function()
+				local fn
+				local w = boot({
+					Caps = {
+						Register = function(_, id, where)
+							expect(id).toBe("night")
+							fn = where
+						end,
+					},
+				})
+				local p = w.join()
+				local spot = fn(p)
+				local x, z = w.h:System("Home"):Spot(p, Field.bell(w.h:System("Home"):Pieces(p)))
+				expect((spot.x - x) ^ 2 + (spot.z - z) ^ 2 < Config.REACH ^ 2).toBe(true)
+			end
+		)
 
 		it("a stranger rides up to the gate and can do nothing", function()
 			local w = boot()
