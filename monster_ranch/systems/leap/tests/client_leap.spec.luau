@@ -58,6 +58,27 @@ return function(t)
 			expect(#c:Problems()).toBe(0)
 		end)
 
+		it("the picture is never blind on the way, neither a kitten's nor a Hill's", function()
+			for size = 0, 3, 3 do
+				local h, p, c, board = game(0.1)
+				local eyes = require("../../../core/tests/BlindHelp")(c)
+				if size > 0 then
+					for reason in t.Content("Big").GRANTS do
+						h:System("Big"):Grant(p, reason)
+					end
+					h:System("Big"):SetSize(p, h:System("Mount"):Lead(p), size)
+					c:Advance(1)
+				end
+				go(c, board)
+				for _ = 1, 30 * 15 do
+					c:Advance(1 / 30, 1 / 30)
+					eyes.look(1 / 30)
+				end
+				expect(h:System("Mount"):Where(p).land).toBe("jelly")
+				eyes.good()
+			end
+		end)
+
 		it("a no of the server puts her softly back", function()
 			local h, p, c, board = game()
 			local Leap = go(c, board)

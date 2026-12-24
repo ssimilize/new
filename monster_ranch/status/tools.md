@@ -1,9 +1,10 @@
-# tools: powers, the leap, chain, Jelly Lagoon, clouds (24 December, 19:46Z)
-1. `clouds`: server 8 of 8, client 1 of 1, sounds in. Drawn, NOT seen: `clouds/wool` (hill cat, cloud between her paws) runs in the line since 19:17Z, about 13 before it.
-2. Clouds with others: land's front and blossom fields are in; Folk:Camp comes with folk's next commit (ember); hills (rain after the gong) and wild (Thank, coats) are asked.
-3. `chain`: 3 of 3 on the screen. First pictures seen: the four sizes fall and laugh; mended after them: the eye never stands in a brick, runs low beside the large ones, BOMM first and the laugh beside it. Second pictures wait.
-4. `jelly`: green, rules 20, hiccups 7, sugar 3, screen 6 and 1. Four real faults mended: a fall was forgotten in its last frame, a step without time broke her position, she was slapped off the domes, no roof over the hall.
-5. New in Jelly: sugar for the ants. With it the kitten floor is whole. Nothing of the lagoon seen yet: lagoon, bell, sugar wait.
-6. `leap`: rules 11; ten flights a day in full, then a tenth; a tap on the glass does a trick; a landing told too early is told again. Hill leap not seen.
-7. `powers`: rules 7, screen 3. A hill's sky leaves a made weather alone. Three mended wonders not seen again.
-8. Review findings for tools: ground 7 and 8, thumbs 9, cheaters 6 and 14, play 11: all worked in; none looked at in Studio.
+# tools: powers, the leap, chain, Jelly Lagoon, clouds (24 December, 21:40Z)
+1. **Nothing of clouds, lagoon, Hill's leap, bow, flags and paw has been seen yet.** `clouds/wool` was lost after an hour in the queue (tools/shot.py, mended by the lead); eight picture runs wait for memory, bricks and the cloud first.
+2. `clouds`: server 9, crowd 3 (a bot makes all ten, twenty players on nine clouds), screen 1. A cloud no longer drifts over the border. Weather findings 5 to 8, 11, 12 worked in.
+3. **A weather is a law** (NUMBERS 21.2): thunder = every trick one body larger, in and green. Comet = two lights for everybody in the land, green against a stand-in, does nothing until body has `Big:Shine`. `Clouds:Use` / `Clouds.Used` in; `content/Skies` has `law`, hud is asked to draw it.
+4. `jelly`: rules 22, hiccups 7, sugar 3, lift 3, screen 6 + 1 + 2 + 2. New: sugar for the ants, the goldfish's bubble up onto the axolotl, higher bounces in sugar drizzle, four yawns at dusk. The Long Breath follows `content/Wonders`.
+5. The holes `glass` and `under_candy` are burrows of three rooms like the other four; row 16 and 99 of GAPS are done.
+6. `chain`: rules 13, screen 3; bow, flags and the golden brick for the longest row, a paw catches a brick as large as a hill. Camera says what it is about.
+7. `leap`: rules 11, screen 3: the picture of a kitten's and of a Hill's leap is never blind. The first seesaw is remembered.
+8. `powers`: rules 7, meetings 6. X on a pad casts and touches nothing beside her (thumbs 6): green alone, the whole screen spec is not rerun.
+9. Open: friends on one board, tricks and two powers at once seen; sound alone; budgets; anything in Studio; the gate of the lagoon (BUILD 6).

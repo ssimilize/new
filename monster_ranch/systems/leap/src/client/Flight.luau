@@ -82,9 +82,16 @@ function Flight.new(world: any, board: any, options: any): any
 	self.shot = stage.Camera:Take({
 		name = "Leap",
 		priority = 25,
-		blend = 0.35,
+		blend = 0.25,
 		step = function()
 			return self:_film()
+		end,
+		subject = function() -- who comes down on the far end; then she in the air, and at the end the large one under her
+			local who = if world.host.Who then world.host:Who() else nil
+			if self.phase == "jump" then
+				return self.top + UP * studs * 0.5, studs, who
+			end
+			return self.at + UP * (self.big or 2) * 0.3, self.big or 2, who
 		end,
 	})
 	return self
@@ -354,6 +361,7 @@ function Flight:_air(dt: number)
 			petAt = petAt.Rotation + self.pet:Lerp(petAt.Position, catch) + UP * sin(catch * pi) * 5
 		end
 	end
+	self.big = petStuds
 	world.host:Player(frame, pose, share)
 	world.host:Pet(petAt, petStuds, if under then self.options.speed or studs * 2 else nil) -- she gallops before she touches
 	self:_stars()

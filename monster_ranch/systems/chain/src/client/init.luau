@@ -93,9 +93,13 @@ local function follow(yard: any, row: any, links: { any })
 	local root = character and character.PrimaryPart
 	local way, me =
 		stops[2].spot - stops[1].spot, if root then root.Position - stops[1].spot else Vector3.zero
-	local walls, falling = {}, {}
+	local walls, falling, falls = {}, {}, {}
 	for _, link in links do
 		falling[link.slot] = true
+		local spot = yard.want[link.slot]
+		if spot then
+			falls[spot.recipe] = true
+		end
 	end
 	for slot, piece in yard.pieces do
 		local spot = yard.want[slot]
@@ -108,7 +112,7 @@ local function follow(yard: any, row: any, links: { any })
 	end
 	local eye = Follow.new(stops, if way.X * me.Z - way.Z * me.X >= 0 then 1 else -1, ground, walls)
 	if eye then
-		film = { row = row, eye = eye, yard = yard }
+		film = { row = row, eye = eye, yard = yard, falls = falls }
 	end
 end
 
@@ -137,6 +141,12 @@ local function filming()
 			blend = 0.5,
 			step = function(dt)
 				return taken.eye:Step(taken.row.t, dt)
+			end,
+			subject = function()
+				return taken.eye:About()
+			end,
+			through = function(thing) -- the row itself: it is falling, and the eye runs among it
+				return taken.falls[thing.recipe] == true
 			end,
 		})
 	elseif row.t > row.sum.seconds * 0.4 then

@@ -75,6 +75,9 @@ local function host(): any
 			pet:Drive(speed, 0)
 		end
 	end
+	function one.Who()
+		return Mount:Body()
+	end
 	function one.Seat()
 		local pet = Mount:Body()
 		return pet and pet:Local(if Mount:Size() == 3 then "head" else "back")

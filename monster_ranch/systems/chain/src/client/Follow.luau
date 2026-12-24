@@ -8,6 +8,7 @@
 		                                               walls = { { at = CFrame (its foot), wide, deep, tall } }     half as wide and deep: what
 		                                               stands beside the row; the eye stays on the row's side of it
 		eye:Step(t, dt) -> CFrame, fov                 t = seconds since the first touch
+		eye:About() -> Vector3, studs                  what the picture is about: the falling edge
 ]]
 
 local Follow = {}
@@ -124,6 +125,10 @@ function Follow:_edge(t: number): (Vector3, number)
 	return last.spot, last.tall
 end
 
+function Follow:About(): (Vector3?, number?)
+	return self.to, self.tall
+end
+
 function Follow:Step(t: number, dt: number): (CFrame, number)
 	local was = self:_edge(t - BEHIND)
 	local now, tall = self:_edge(t + AHEAD)
@@ -150,7 +155,7 @@ function Follow:Step(t: number, dt: number): (CFrame, number)
 	from = Vector3.new(from.X, max(from.Y, self.floor(from.X, from.Z) + min(2, size * 0.4)), from.Z)
 	self.from, self.to = from, to
 	from = to:Lerp(from, free(self.walls, to, from))
-	self.seen = from
+	self.seen, self.tall = from, tall
 	return CFrame.lookAt(from, to), 62
 end
 

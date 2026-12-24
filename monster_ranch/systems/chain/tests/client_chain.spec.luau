@@ -118,9 +118,14 @@ return function(t)
 			-- The picture runs along: near the small one now, low beside the large one later.
 			local eye = Chain:Film()
 			expect(eye ~= nil).toBe(true)
+			local eyes = require("../../../core/tests/BlindHelp")(c)
 			local first = (eye.from - yard.pieces[slots[1]].At.Position).Magnitude
 			expect(first < 40).toBe(true)
-			c:Advance(3, FRAME)
+			for _ = 1, 90 do
+				c:Advance(1 / 30, FRAME)
+				eyes.look(1 / 30)
+			end
+			eyes.good()
 			local back = eye.from - yard.pieces[slots[4]].At.Position
 			expect(back.Magnitude > 60 and back.Magnitude < 130).toBe(true)
 			expect(back.Y < 20).toBe(true) -- low, looking up at it
