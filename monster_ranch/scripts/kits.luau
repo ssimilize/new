@@ -12,7 +12,7 @@ local Loader = require("./runtime/Loader")
 local out = process.args[#process.args]
 assert(out and string.match(out, "%.luau$"), "say where to: packages/Craft/Index.luau")
 assert(
-	not fs.isDir("status") or string.match(out, "^build/"),
+	not fs.isFile("tools/slot.py") or string.match(out, "^build/"),
 	"this is the working tree: an index here would hide new recipes"
 )
 Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
