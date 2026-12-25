@@ -478,6 +478,23 @@ return function(t)
 			expect(there.id .. " " .. there.x).toBe("task 40")
 		end)
 
+		it("knows no nose while the Hill it belongs to is up", function()
+			local nose, open = nil, {}
+			for _, place in t.Shared("Tasks", "Config").PLACES.plush do
+				nose = if place.kind == "sneeze" then place else nose
+			end
+			open[nose.id] = { kind = "sneeze", land = "plush", x = 40, z = 300 }
+			local function go(up: string?): string
+				local got = Pull.where(
+					state({ seen = after("eye"), step = 9, hearts = 10, print = true, open = open, up = up })
+				)
+				return got and got.task or "-"
+			end
+			expect(go(nil)).toBe(nose.id)
+			expect(go("g_toon_9")).toBe(nose.id)
+			expect(go(nose.hill)).toBe("-")
+		end)
+
 		it("has a picture only for what one word would say, too", function()
 			local function of(id: string, what: string?, whom: string?): string
 				return Pull.icon({ id = id, what = what, whom = whom }) or "light"

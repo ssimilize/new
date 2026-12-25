@@ -81,8 +81,24 @@ local SLEEPS = Firsts.kinds()
 -- Whoever calls her while she is on her way to something else.
 local RANK: { [string]: number } = { hill = 4, errand = 3, cloud = 2, wants = 1 }
 
--- Would she get something for it now: not solved, not paid today, awake for her, and no footprint of hers that is still filling.
+-- What lies on a Hill asleep (the nose one tickles) is not there while he is up. [task] = his key
+local LIES: { [string]: string } = {}
+for _, places in (require(ReplicatedStorage.Systems.Tasks.Config) :: any).PLACES do
+	for _, place in places do
+		if place.hill then
+			LIES[place.id] = place.hill
+		end
+	end
+end
+local function away(state: any, id: string): boolean
+	return state.up ~= nil and LIES[id] == state.up
+end
+
+-- Would she get something for it now: not solved, not paid today, awake for her, there at all, and no footprint of hers still filling.
 local function free(state: any, id: string, row: any): boolean
+	if away(state, id) then
+		return false
+	end
 	local print = (state.ponds or {})[id]
 	if print and (print.full or 0) < 10 then
 		return false
@@ -656,7 +672,8 @@ function Pull.still(state: any, goal: any): (string, number?, number?)
 		if (state.paid or {})[goal.task] == (state.day or -1) or print and (print.full or 0) < 10 then
 			return "done"
 		end
-		at = if row and not row.till and (goal.id ~= "wants" or state.body) then row else nil
+		local there = row and not row.till and not away(state, goal.task)
+		at = if there and (goal.id ~= "wants" or state.body) then row else nil
 	elseif line then
 		at = same(state, line, goal)
 		if families(state)[line] then

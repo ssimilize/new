@@ -1,8 +1,8 @@
 --[[
 	Pour: the sentence of the game, by minute six (design/wild/NUMBERS.md 21.11): whoever is large is whoever I want to be large.
 	Her first new friend has just come along, and three lights with it. They fly into Big Mama, she is a house. The friend sits before
-	her, tiny, and looks up; a finger of light shows on it. One tap: all the light goes over into it, and Mama lands on its head as a
-	kitten. The picture waits two seconds. Whoever does something else instead is not kept from it, and after a while it does it alone.
+	her, tiny, looks up and asks for it with paws and voice; a finger of light shows on it. One tap: all the light goes over into it, she
+	jumps across (mount), and Mama lands on its head as a kitten. The picture waits two seconds. Whoever does something else instead is not kept from it, and after a while it does it alone.
 
 		local pour = Pour.new(ctx, done)          done(): over, whatever became of it
 		pour:Step(dt, free, at) -> over           free = nobody has her hands; at = where she stands
@@ -17,6 +17,7 @@ local Big = require(ReplicatedStorage.Content.Big)
 local V = Vector3.new
 local CALM = 1.2 -- seconds after the hands are free again
 local GROWS = 1.7 -- so long Mama is a house before the finger shows
+local ASKS = 2.9 -- seconds from one plea to the next
 local ALONE = 9 -- seconds the finger waits, then it happens by itself
 local GIVEN = 40 -- seconds after which she is busy with something else: then not at all
 local HOLDS, LANDS = 4.1, 1.4 -- the picture; within it Mama is up there, the eye comes close, and two seconds are left
@@ -91,6 +92,20 @@ function Pour:_to(phase: string)
 	end
 end
 
+-- Up to the large one, both paws, and a squeak: so nobody wonders who wants what when it gets it.
+function Pour:_asks(dt: number)
+	local _, _, pal = self:_who()
+	self.plea = (self.plea or 0) - dt
+	if self.plea > 0 or not pal or not pal.place then
+		return
+	end
+	self.plea = ASKS
+	local at, tall = self:_large()
+	pal:LookAt(at + V(0, tall * 0.8, 0))
+	pal:Do("cheer", { seconds = 1.1 })
+	self.ctx.Stage.Sound:Play("squeak", { at = pal.place.Position, pitch = 1.15 + 0.1 * self.time / ALONE })
+end
+
 -- The server moves the light, and tells both of them who they are now.
 function Pour:_go()
 	local _, new, pal = self:_who()
@@ -110,6 +125,9 @@ function Pour:_go()
 		local Mount, Friends, Hud = self.ctx:Get("Mount"), self.ctx:Get("Friends"), self.ctx:Get("Hud")
 		self:_to("shows")
 		self.old = Friends:Team()[2]
+		if pal and pal.LookAt then
+			pal:LookAt(nil)
+		end
 		local Stage = self.ctx.Stage
 		self.still = not self.ctx.Prefs.Motion()
 		if from then
@@ -237,8 +255,11 @@ function Pour:Step(dt: number, free: boolean, at: Vector3?): boolean
 		end
 	elseif phase == "grows" and self.time >= GROWS then
 		self:_to("asks")
-	elseif phase == "asks" and self.time >= ALONE then
-		self:_go()
+	elseif phase == "asks" then
+		self:_asks(dt)
+		if self.time >= ALONE then
+			self:_go()
+		end
 	end
 	return self.phase == "over"
 end
