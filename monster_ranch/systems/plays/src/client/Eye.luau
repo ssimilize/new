@@ -2,7 +2,11 @@
 	Eye: how one sees a round, and how one moves in it: from further away than one rides, over the whole of it, turned as always with the
 	finger. Nobody runs off the lawn by mistake; whoever goes on running outwards for a moment is let go.
 		eye:Step(dt, on, look)     on = I am in; look = { at, tall, far = studs more, share = 0..1 towards the middle, pace = 0..1 slower, free,
-		                           towards = a place that should be in the picture as well, quiet = what Hud leaves on the screen }
+		                           towards = a place that should be in the picture as well, quiet = what Hud leaves on the screen,
+		                           start = { id, to, by? }: with every new id it turns to this place at once, a little left of the
+		                           middle (on the right lies the ladder), so that `by` is still in the picture;
+		                           back = a place she should not lose: is it behind her, and no finger has turned the
+		                           picture for a moment, it comes round to it slowly }. A finger always wins.
 		eye:Film(fn | nil)         fn() -> cframe, fov, focus: instead of it (a flight, the picture)      eye:Destroy()
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +16,30 @@ local Eye = {}
 Eye.__index = Eye
 
 local NAME = "plays"
+local TURN = 0.45 -- seconds of the turn at a start
+local LEFT, SIDE = 0.25, 0.62 -- radians: so far left of the middle stands where it goes, and so far to a side what is seen as well
+local ALONE = 1.5 -- seconds without a finger
+local LOST, FOUND, SLOW = 1.75, 0.8, 0.9 -- radians: behind her; seen again; a second
+local PI = math.pi
+
+local function wrap(a: number): number
+	return (a + PI) % (2 * PI) - PI
+end
+
+-- The yaw from which one looks from here to there. More yaw is further left.
+function Eye.facing(from: Vector3, to: Vector3): number
+	return math.atan2(from.X - to.X, from.Z - to.Z)
+end
+
+-- How the picture has to be turned to see `to` left of its middle and `by` as well.
+function Eye.start(from: Vector3, to: Vector3, by: Vector3?): number
+	local yaw = Eye.facing(from, to) - LEFT
+	if by and ((by - from) * Vector3.new(1, 0, 1)).Magnitude > 3 then
+		local off = wrap(Eye.facing(from, by) - yaw)
+		yaw += off - math.clamp(off, -SIDE, SIDE)
+	end
+	return wrap(yaw)
+end
 
 function Eye.new(
 	ctx: any,
@@ -94,8 +122,42 @@ function Eye:Step(dt: number, on: boolean, look: any)
 	self.focus = self.focus:Lerp(wanted, s)
 	self.far += (28 + (look.far or 0) - self.far) * (1 - math.exp(-dt * 2.2))
 	self.slow = look.pace or 0
+	self:_turn(dt, look, Mount:Eye())
 	self:_law(not look.free)
 	self:_leash(dt, look, Mount)
+end
+
+function Eye:_turn(dt: number, look: any, eye: any)
+	if dt <= 0 then
+		return
+	end
+	-- who has turned it since the last time: I, or a finger?
+	local finger = eye.free and (self.set == nil or math.abs(wrap(eye.yaw - self.set)) > 0.01)
+	self.alone = if finger then 0 else (self.alone or 0) + dt
+	self.set = nil
+	local start = look.start
+	if start and start.id ~= self.id then
+		self.id = start.id
+		self.goal, self.left, self.alone = Eye.start(look.at, start.to, start.by), TURN, ALONE
+	elseif finger then
+		self.goal, self.brings = nil, false
+	end
+	local by = 0
+	if self.goal then
+		by = wrap(self.goal - eye.yaw) * math.min(dt / math.max(self.left, dt), 1)
+		self.left -= dt
+		if self.left <= 0 then
+			self.goal = nil
+		end
+	elseif look.back and ((look.back - look.at) * Vector3.new(1, 0, 1)).Magnitude > 9 then
+		local off = wrap(Eye.facing(look.at, look.back) - eye.yaw)
+		self.brings = self.alone >= ALONE and math.abs(off) > (if self.brings then FOUND else LOST)
+		by = if self.brings then math.clamp(off, -SLOW * dt, SLOW * dt) else 0
+	end
+	if by ~= 0 then
+		eye:Look(by, 0)
+		self.set = eye.yaw
+	end
 end
 
 function Eye:_law(on: boolean)

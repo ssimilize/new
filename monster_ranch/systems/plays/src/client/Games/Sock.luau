@@ -171,11 +171,17 @@ function Game:Look(key: string, _now: number, row: any): any
 	local size = self.view.Mount:Size()
 	local rule = Big.SIZES[size + 1]
 	local ball = self.seen
-	local _ = key
+	local mine, start, plays = row.who[key], nil, row.phase == "play" and self.playing
+	if mine and mine.team and plays then -- she looks where she shoots
+		local goal = self.view.base * Vector3.new((if mine.team == 1 then 1 else -1) * Sock.GOAL, 0, 0)
+		start = { id = row.round, to = goal, by = ball }
+	end
 	return {
 		far = FAR[size + 1],
 		share = 0.2,
-		towards = if row.phase == "play" then ball else nil,
+		towards = if plays then ball else nil,
+		start = start,
+		back = if plays and not row.now.scored then ball else nil,
 		pace = math.clamp((1 - Sock.PACE[size + 1] / rule.speed) * 2, 0, 1),
 	}
 end
@@ -280,11 +286,6 @@ function Game:Step(dt: number, now: number, row: any)
 	if self.round ~= row.round then
 		self.round, self.scored = row.round, nil
 		self.ball, self.off = Sock.new(), Vector3.zero
-		local mine = row.who[view.my]
-		if mine and mine.team then -- she looks where she shoots
-			local yaw = view.at.turn + (if mine.team == 1 then -math.pi / 2 else math.pi / 2)
-			view.Mount:Eye():Look(yaw - view.Mount:Eye().yaw, 0)
-		end
 	end
 	self.out = math.min(self.out + dt * 1.1, 1)
 	self.wide = Sock.wide(now - row.at) / Sock.MOUTH

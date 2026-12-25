@@ -89,6 +89,9 @@ function Game:Look(_key: string, _now: number, row: any): any
 	return {
 		far = FAR[size + 1] + 8,
 		share = 0.34,
+		start = if row.phase == "play" and self.playing
+			then { id = row.round, to = self.view.base.Position }
+			else nil,
 		towards = if row.phase == "play" and self.t > Soup.LADLE then self.view.base.Position else nil,
 		pace = math.clamp((1 - pace) * 2 + (if wet > 0 then 0.8 else 0), 0, 1),
 	}

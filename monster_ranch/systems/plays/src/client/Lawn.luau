@@ -83,6 +83,7 @@ function Lawn.new(ctx: any, at: any): any
 		end
 		return x, z
 	end)
+	ctx:Get("Land"):Round("plays_" .. at.land, { x = at.x, z = at.z, r = Config.EDGE }) -- grass and mushrooms go under
 	self.Mount:Floor("plays_" .. at.land, function(x: number, z: number): number?
 		if math.abs(x - at.x) < 75 and math.abs(z - at.z) < 75 then
 			return Rules.floor(at, x, z)
@@ -346,6 +347,7 @@ function Lawn:Destroy()
 	self.statue:Destroy()
 	self.cast:Destroy()
 	self.Mount:Floor("plays_" .. self.at.land, nil)
+	self.ctx:Get("Land"):Round("plays_" .. self.at.land, nil)
 	for _, thing in self.things do
 		self.ctx.World.Kit:Drop(thing)
 	end

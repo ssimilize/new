@@ -19,7 +19,7 @@ return function(t)
 				if w.Row().phase ~= "play" or not play or not play.ball then
 					return g.Thumb(0, 0)
 				end
-				play.over = play.goals[1] + play.goals[2] > 0 -- one goal is enough here
+				play.over = play.goals[1] + play.goals[2] > 0 and kicks > 2 -- one goal is enough here
 				local x, z = Sock.out(w.at, play.ball.x, play.ball.z)
 				local me = g.Mount:Place().Position
 				g.Thumb(x - me.X, z - me.Z)

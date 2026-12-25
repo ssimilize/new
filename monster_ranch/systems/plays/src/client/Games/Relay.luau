@@ -108,9 +108,22 @@ function Game:Look(key: string, _now: number, row: any): any
 	local one = self:_mine(row)
 	local runs = one and one.run == key
 	local pace = if runs then Relay.pace(size, one.push) else Relay.PACE[1]
+	local start = nil
+	if one and row.phase == "play" then -- whoever has the light sees where to; the others see who has it
+		local view = self.view
+		local me, runner = view:Body(key), one.run and view:Body(one.run)
+		if runs and me then
+			local p = view.base:PointToObjectSpace(me.at.Position)
+			local x, z = Relay.at(math.atan2(p.X, p.Z) + 0.7, Relay.R)
+			start = { id = row.round .. "_" .. one.lap, to = view.base * Vector3.new(x, 0, z) }
+		elseif runner then
+			start = { id = row.round, to = runner.at.Position }
+		end
+	end
 	return {
 		far = FAR[size + 1],
 		share = if runs then 0.18 else 0.3,
+		start = start,
 		pace = math.clamp((1 - pace / Big.SIZES[size + 1].speed) * 2, 0, 1),
 	}
 end

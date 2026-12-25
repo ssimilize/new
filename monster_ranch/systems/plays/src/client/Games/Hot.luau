@@ -75,10 +75,12 @@ function Game:Look(key: string, now: number, row: any): any
 		mine = hold.key == key
 	end
 	local pace = Hot.pace(if mine then size else 0, mine)
+	local holder = hold and not mine and self.view:Body(hold.key)
 	local speed = Big.SIZES[(if mine then size else 0) + 1].speed
 	return {
 		far = FAR[size + 1] * (if mine then 1 else 0.6),
 		share = if mine then 0.12 else 0.25,
+		start = if holder and row.phase == "play" then { id = row.round, to = holder.at.Position } else nil,
 		pace = math.clamp((1 - pace / speed) * 2, 0, 1), -- world.air: 1 is half as fast
 	}
 end

@@ -1,0 +1,17 @@
+{
+  "title": "Plays",
+  "summary": "Rounds on a lawn for two to twelve players with equal lights: Hot Big, sock football, the floor is soup, relay of lights.",
+  "generated_at": "2026-12-25 00:22",
+  "items": [
+    {
+      "kind": "image",
+      "file": "../../../build/previews/plays/plays-sock.jpg",
+      "caption": "Sock football from the shoes in the middle to a goal. python tools/shot.py plays/sock --size 568x320 --scale 2 --strip 3 (25 Dec 00:22, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/plays/plays-plays_kit.jpg",
+      "caption": "The things of plays by themselves, no land: quick. python tools/shot.py plays_kit --strip 2 --size 1136x640 (24 Dec 22:48, older than the code)"
+    }
+  ]
+}
