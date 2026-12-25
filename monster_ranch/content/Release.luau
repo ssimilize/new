@@ -66,7 +66,9 @@ local ONLY: { [string]: { string } } = {
 	wild = {
 		"Bag",
 		"Big",
+		"Caps",
 		"Chain",
+		"Chords",
 		"Clouds",
 		"Crumbs",
 		"Dew",
@@ -84,6 +86,7 @@ local ONLY: { [string]: { string } } = {
 		"Mount",
 		"Nests",
 		"Night",
+		"Odd",
 		"Plush",
 		"Powers",
 		"Ring",

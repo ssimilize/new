@@ -36,6 +36,9 @@
 				"Chain": {
 					"$path": "systems/chain/src/shared"
 				},
+				"Chords": {
+					"$path": "systems/chords/src/shared"
+				},
 				"Clouds": {
 					"$path": "systems/clouds/src/shared"
 				},
@@ -122,6 +125,9 @@
 				},
 				"Night": {
 					"$path": "systems/night/src/shared"
+				},
+				"Odd": {
+					"$path": "systems/odd/src/shared"
 				},
 				"Opening": {
 					"$path": "systems/opening/src/shared"
@@ -293,6 +299,9 @@
 				"Chain": {
 					"$path": "systems/chain/src/server"
 				},
+				"Chords": {
+					"$path": "systems/chords/src/server"
+				},
 				"Clouds": {
 					"$path": "systems/clouds/src/server"
 				},
@@ -352,6 +361,9 @@
 				},
 				"Night": {
 					"$path": "systems/night/src/server"
+				},
+				"Odd": {
+					"$path": "systems/odd/src/server"
 				},
 				"Plush": {
 					"$path": "systems/plush/src/server"
@@ -428,6 +440,9 @@
 					"Chain": {
 						"$path": "systems/chain/src/client"
 					},
+					"Chords": {
+						"$path": "systems/chords/src/client"
+					},
 					"Clouds": {
 						"$path": "systems/clouds/src/client"
 					},
@@ -487,6 +502,9 @@
 					},
 					"Night": {
 						"$path": "systems/night/src/client"
+					},
+					"Odd": {
+						"$path": "systems/odd/src/client"
 					},
 					"Plush": {
 						"$path": "systems/plush/src/client"
