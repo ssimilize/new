@@ -23,6 +23,10 @@ Page: `design/wild/lanes/engine.md`. Numbers: `design/engine-facts.md` ("The ope
 - **Words outside the interface:** `core/server/Farewell` (why a ranch could not be opened), `Critters/Cards` (cards of Film City), en, es, pt.
 - **`labs/play` scenes that act in a player's name** (`stage.call("call", ...)`) now reach her phone; before, `busy` stayed "film" and home, hammer and thumb did nothing.
 - **Specs of the old game** (tower of worlds) lie in `core/tests/sky`: by name or `--all`. KitWorlds and three cases of KitSoon are red there.
+- **Editable meshes alive when the land stands: 0; pictures 20, 1.6 MB** (`core/tests/Alive.spec`: at most 6 and 3 MB). `core/client/Editable` says in the console when a published game may draw none: the owner switches it on in the Creator Dashboard.
+- **Custom events** go out with their fields as CustomField01 to 03 (`core/server/Fields`). **A pad pulled out** lets go of what it held (`UI/Touch`); whoever reads a stick listens to `GamepadDisconnected` herself.
+- **`Kit:Expect(name)`** is served before the whole meadow. **Reduced motion:** the eye cuts instead of flying.
+- **`yard check --fast` 25 Dec 01:50Z: not green, for want of time.** lint ran out of its 180 s, alone it takes 50 s: 0 errors. test ran out of 600 s with 15 lanes beside it. format: three files, all with their owners. To run on a quiet PC.
 - **Open:** Lua memory of the client (98 to 155 MB, budget 40); the crowd on the weakest quality measured in Studio; frames over 100 ms while riding.
 
 ## The Studio bus (BUILD.md 7)

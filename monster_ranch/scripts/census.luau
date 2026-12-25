@@ -3,6 +3,7 @@
 	Static census of a built place. From the game root:
 		lune run scripts/census -- build/game.rbxl
 	Prints ONE JSON object to stdout (errors go to stderr, exit 1). Counts:
+	  place_mb        the size of the file as it is published: every block in zstd (scripts/pack), in MiB
 	  parts           every BasePart (Part, MeshPart, Union, Wedge, ...)
 	  mesh_parts      MeshPart        unions  UnionOperation
 	  unique_meshes   distinct MeshPart/SpecialMesh/FileMesh mesh ids
@@ -305,6 +306,7 @@ end
 local result = Json.object({
 	place = placePath,
 	bytes = #bytes,
+	place_mb = math.round(#require("./lib/packed")(bytes) / 2 ^ 20 * 100) / 100,
 	instances = c.instances,
 	by_class = Json.object(byClass),
 	parts = c.parts,
@@ -339,6 +341,7 @@ local result = Json.object({
 }, {
 	"place",
 	"bytes",
+	"place_mb",
 	"instances",
 	"by_class",
 	"parts",
