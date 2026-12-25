@@ -75,6 +75,7 @@ def build(now):
         json.dump(project, fh, indent="\t")
     fresh = PLACE.replace("play.rbxl", "play_new.rbxl")
     subprocess.run(["rojo", "build", target, "-o", fresh], check=True)
+    subprocess.run(["lune", "run", "scripts/pack", "--", fresh], cwd=ROOT, check=True)
     os.replace(fresh, PLACE)  # whoever opens it meanwhile gets a whole one
 
 
