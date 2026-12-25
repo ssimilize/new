@@ -103,6 +103,27 @@ function Beside.out(pal: any, x: number, y: number, z: number, tall: number): (n
 	return pal.x + dx / d * r, pal.z + dz / d * r
 end
 
+-- Out of it, and round it at her own pace: what the push took from her way she gets along its side. Off the head of a hill she sailed
+-- against its back and stood in the air. -> x, z
+function Beside.past(pal: any, me: any, dt: number): (number, number)
+	local x, z = Beside.out(pal, me.x, me.y, me.z, me.tall)
+	local px, pz = x - me.x, z - me.z
+	local push = sqrt(px * px + pz * pz)
+	if push < 1e-4 then
+		pal.round = nil
+		return x, z
+	end
+	local nx, nz = px / push, pz / push
+	local lost = -(me.vx * nx + me.vz * nz) * dt
+	if lost <= 0 then
+		return x, z
+	end
+	-- the side on which she goes round it: once chosen it stays, else she trembles before the middle
+	local along = me.vz * nx - me.vx * nz
+	pal.round = pal.round or (if along >= 0 then 1 else -1)
+	return Beside.out(pal, x - nz * pal.round * lost, me.y, z + nx * pal.round * lost, me.tall)
+end
+
 function Beside.put(pal: any, her: any, world: any)
 	local ax, az = -sin(her.yaw), -cos(her.yaw)
 	local gap = wide(pal) + PAL.gap

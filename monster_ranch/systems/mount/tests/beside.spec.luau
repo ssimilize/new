@@ -37,7 +37,7 @@ return function(t)
 			local high = her.y - her.level > Config.FOOT.sails
 			her.law = if her.air and (high or her.glides) then Config.FOOT.glide else nil
 			Motion.step(her, { x = x, z = z, hold = her.law ~= nil }, DT, world)
-			her.x, her.z = Beside.out(pal, her.x, her.y, her.z, her.tall)
+			her.x, her.z = Beside.past(pal, her, DT)
 			Beside.step(pal, her, DT, world)
 			if each then
 				each()
@@ -140,6 +140,29 @@ return function(t)
 			expect(t > 4 and t < 9).toBe(true)
 			expect(-her.z > 130).toBe(true)
 			expect(fastest < 40).toBe(true)
+		end)
+
+		it("sails round her own hill at her pace, to every side and whenever she sets off", function()
+			local Sight = t.Shared("Mount", "Sight")
+			local worst, where = math.huge, ""
+			for _, name in { "staticat", "floelet" } do
+				for _, wait in { 0.5, 1.5, 2.5 } do
+					for deg = 0, 330, 30 do
+						local pal, her = off(3)
+						Beside.shape(pal, Sight.hull(name, 4))
+						run(pal, her, wait, 0, 0, meadow())
+						local x, z = her.x, her.z
+						run(pal, her, 5, math.sin(math.rad(deg)), math.cos(math.rad(deg)), meadow())
+						local pace = math.sqrt((her.x - x) ^ 2 + (her.z - z) ^ 2) / 5
+						if pace < worst then
+							worst, where = pace, name .. " " .. deg
+						end
+					end
+				end
+			end
+			if worst < 24 then
+				error(string.format("%.0f studs a second %s", worst, where))
+			end
 		end)
 
 		it("walks at her own pace, and the monster of every size is at her side", function()

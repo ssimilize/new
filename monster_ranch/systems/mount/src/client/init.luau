@@ -1158,7 +1158,7 @@ local function follows(body: any, pal: any, dt: number, under: any): boolean
 		feel:Puff(V3(pal.x, pal.y, pal.z), pal.tall)
 	end
 	if not pal.cuddle or pal.cuddle < 0.4 then
-		me.x, me.z = Beside.out(pal, me.x, me.y, me.z, me.tall)
+		me.x, me.z = Beside.past(pal, me, dt)
 	end
 	return pal.called and (Beside.near(pal, me) or os.clock() - pal.since > 6)
 end

@@ -729,7 +729,7 @@ return function(t)
 			local _, goes = mine:Deck()
 			expect(math.abs(goes.Magnitude - 18) < 1).toBe(true)
 			expect(mine:Seen(p.UserId).speed < 0.5).toBe(true)
-			for _, push in { 0, 12 } do
+			for _, push in { 0, 30 } do
 				local was = aboard()
 				c.world:Run(function()
 					local v = mine:Seen(p.UserId).velocity
