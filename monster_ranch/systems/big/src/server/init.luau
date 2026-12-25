@@ -23,6 +23,7 @@
 	  Big:Free(player, purse?) -> lights        Big:Pool(player) -> lights        Big:Grant(player, reason) -> pool
 	  Big:Over(player) -> lights                what was granted beyond the 12 a hand can hold: home burns them
 	  Big:Shake({ player }, key, seconds?) -> lights      one body smaller; they get them for 90 s, shared out one by one
+	  Big:Clock(player | false, key, seconds)      the lights he has from key fly home so long from now; false = those in the air
 	  Big:GiveBack(player, key) -> lights (his hand lets go of it)       Big:Lend(player, friend, n) -> boolean, why?
 	  Big:Pour(player, from, to, size, wish?) -> boolean, why?       lights out of one thing into another, in one step or not at all
 	  Big:Sizes(player, { [key] = size }) -> { [key] = size }        many at once: first all that shrink, then the largest first;
@@ -786,6 +787,20 @@ function Big:Shake(players: { any }, key: string, seconds: number?): number
 		show(player)
 	end
 	return loose
+end
+
+-- The lights she has from `key` fly home so many seconds from now, whatever their clock said: a fight holds them while it lasts.
+-- player = false: those that found no room in a hand and stay in the air.
+function Big:Clock(player: any, key: string, seconds: number)
+	local user = if player then player.UserId else false
+	for _, loan in loans do
+		if loan.user == user and loan.key == key and loan.n > 0 then
+			loan.back = ctx:Exact() + seconds
+		end
+	end
+	if player then
+		show(player)
+	end
 end
 
 function Big:GiveBack(player: any, key: string): number

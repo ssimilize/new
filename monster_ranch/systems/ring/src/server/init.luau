@@ -233,6 +233,11 @@ local function cupSide(list: { any }, cup: number)
 	return Rules.side(list, { most = BigRules.sizeOf(cup), act = 0 })
 end
 
+local function began(fight: any, player: any)
+	ctx:Section(player).fights += 1
+	ctx.Bus:Publish("Began", player, { fight = fight.bout.id, kind = fight.bout.kind })
+end
+
 local function enter(fight: any, player: any, one: boolean, given: any?): (boolean, string?)
 	local list = if given then given.list else team(player, one)
 	if #list == 0 then
@@ -279,8 +284,10 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 	fight.bout:Add(uid, side, if cup then 0 else Big:Size(list[1].key))
 	inside[player] = fight
 	fight.company = fight.company or fight.bout.rules.owner ~= uid
-	local save = ctx:Section(player)
-	save.fights += 1
+	if fight.held then -- what she still has from the last time with it stays as long as this one lasts
+		Big:Clock(player, fight.foe.key, Config.HOURS)
+		Big:Clock(false, fight.foe.key, Config.HOURS)
+	end
 	local shown = {}
 	for index, monster in list do
 		shown[index] = {
@@ -316,7 +323,9 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 		love = love,
 		team = shown,
 	}
-	ctx.Bus:Publish("Began", player, { fight = fight.bout.id, kind = fight.bout.kind })
+	if not fight.bout.foeUser then -- between two people it has begun when both are in (Duel)
+		began(fight, player)
+	end
 	return true
 end
 
@@ -381,8 +390,13 @@ function hooks.size(bout, uid: string, index: number, size: number): (boolean, s
 	local person = fight.people[uid]
 	local player, key = person.player, person.team[index].key
 	person.hopped[index] = true
+	-- Whoever has stood there, and whoever she has only thought of, is a kitten again: one of hers has the lights at a time.
 	for n, other in person.team do
-		if n ~= index and Big:Size(other.key) > 0 and bout.members[uid].side.act == n then
+		if
+			n ~= index
+			and Big:Size(other.key) > 0
+			and (person.hopped[n] or bout.members[uid].side.act == n)
+		then
 			Big:SetSize(player, other.key, 0)
 		end
 	end
@@ -481,7 +495,7 @@ function hooks.beat(bout, result, answers)
 			had[index] = Big:Free(player)
 		end
 		-- On the bridge the next beat waits without end, so these must not fly home meanwhile; `out` sees to them.
-		lights = Big:Shake(players, fight.foe.key, if fight.first then Config.HOURS else nil)
+		lights = Big:Shake(players, fight.foe.key, Config.HOURS) -- their clock begins when she goes (out)
 		for index, uid in names do -- each of them, for whoever holds it afterwards
 			local person = fight.people[uid]
 			person.got = (person.got or 0) + Big:Free(players[index]) - had[index]
@@ -576,6 +590,7 @@ local function say(fight: any, person: any, told: any)
 		kind = fight.bout.kind,
 		won = told.won,
 		draw = told.draw == true, -- both laugh, nobody has won
+		fled = told.fled == true, -- she has gone before it was over
 		-- The first time today that she wins over this one, and she has done something for it: only then it pays and trusts.
 		-- Between people: the first real one of the day with this player, for both (NUMBERS.md 17.4).
 		first = told.first == true,
@@ -632,13 +647,11 @@ local function out(fight: any, uid: string)
 			end
 		end
 	end
-	if fight.first and not person.guest then -- hold gives them back when it is won; if that does not come about, they go home like all others
-		local player, key = person.player, fight.foe.key
-		ctx:After(Config.LOAN, function()
-			if ctx:PlayerByUserId(player.UserId) == player then
-				Big:GiveBack(player, key)
-			end
-		end)
+	if fight.held then -- its lights stay with her a while; hold may give them back sooner
+		Big:Clock(person.player, fight.foe.key, Config.LOAN)
+		if next(fight.people) == nil then
+			Big:Clock(false, fight.foe.key, Config.LOAN)
+		end
 	end
 	Mount:Give(person.player, "ring")
 end
@@ -712,10 +725,11 @@ local function leave(player: any, silent: boolean?)
 		if row then
 			row.sides[uid] = nil
 		end
-		fight.bout:Remove(uid)
+		-- Who has gone is told first: in a cup the ring belongs to whoever still stands there when it is heard.
 		if not silent then
-			say(fight, person, { won = false })
+			say(fight, person, { won = false, fled = true })
 		end
+		fight.bout:Remove(uid)
 	end
 end
 
@@ -931,7 +945,7 @@ end
 
 -- Two friends, or two in a cup: both choose hidden, both have the same lights, nobody's Big moves.
 function Ring:Duel(a: any, b: any, cup: number, turned: number?): (string?, string?)
-	if a == b or inside[a] or inside[b] then
+	if a == b or inside[a] or inside[b] or Mount:Busy(a) or Mount:Busy(b) then
 		return nil, "Not just now."
 	end
 	local list = team(b, false)
@@ -970,6 +984,8 @@ function Ring:Duel(a: any, b: any, cup: number, turned: number?): (string?, stri
 		ctx:Global().fights[id] = nil
 		return nil, why
 	end
+	began(fight, a)
+	began(fight, b)
 	fight.bout:Begin()
 	return id
 end
@@ -1013,8 +1029,13 @@ end
 local function welcome(fight: any, player: any): boolean
 	local owner = fight.people[fight.bout.rules.owner]
 	local Hud = ctx:GetSystem("Hud")
-	if not owner or Hud and Hud:Hidden(player, owner.player) then
+	if not owner then
 		return false
+	end
+	for _, person in fight.people do -- one who does not want to see her is enough
+		if Hud and Hud:Hidden(player, person.player) then
+			return false
+		end
 	end
 	local Folk = ctx:GetSystem("Folk")
 	if fight.help then
@@ -1174,15 +1195,20 @@ function Ring.Init(context)
 			if Folk then
 				Folk:Said(friend, player, true)
 			end
+			local Hud = ctx:GetSystem("Hud")
+			if Hud and Hud:Hidden(friend, player) then -- since she has asked
+				ctx:Fail("Not just now.")
+			end
 			local id, why = Ring:Duel(friend, player, hers.cup)
 			check(id ~= nil, why)
 			return { fight = id }
 		end
+		-- One question at a time. Folk knows which one still stands (she may have waved it off); without folk it is mine to know.
 		local waits = asked[friend]
-		if waits and waits.from ~= player and waits.till > now then
-			ctx:Fail("Somebody is asking already.")
-		elseif Folk then
+		if Folk then
 			check(Folk:MayAsk(player, friend))
+		elseif waits and waits.from ~= player and waits.till > now then
+			ctx:Fail("Somebody is asking already.")
 		end
 		asked[friend] = { from = player, cup = args.cup, till = now + Config.ASK }
 		if Folk then

@@ -83,7 +83,7 @@ Server   Size(key) -> 0..3              Free(player, purse?) -> lights      Pool
          SetSize(player, key, size, wish?) -> boolean, why?      all rules; wish = true when the player asked, not a system
          May(player, key, size, wish?) -> boolean, why?          Look(key) -> what its owner says
          Shake({ player }, key) -> lights   one body smaller; shared out, theirs for 90 s (ring, hills)
-         GiveBack(player, key) -> lights
+         GiveBack(player, key) -> lights      Clock(player | false, key, seconds): the lights she has from it fly home so long from now (a fight holds them while it lasts, 90 s after it); false = those in the air
          Lend(player, friend, n) -> boolean
          Play(player, lights | nil, why)    a round with equal lights: her hand is exactly this many, every monster can hold every size,
                                         her own lights wait outside; nil = over, everything as before
@@ -194,7 +194,7 @@ Topics   Trick player { stuff }: a habit learnt, once for each of the nine
          Began { fight, kind }          Over player { fight, kind, won, draw, first, foe = { key, line, stuff, coat, size }, beats, lights,
                                         hearts = pops in the body it loves, loved = all of them, own = the one on the bridge, real, helped }      first = her
                                         first win over this one today (Wild:Meet, asked here, once): only then it pays and trusts; between two players: the first
-                                        ring of the real day with this one, and the loser was there. draw = both laughed: nobody has lost
+                                        ring of the real day with this one, and the loser was there. draw = both laughed: nobody has lost. fled = she has gone before it was over (told while the other one still stands there)
                                         real = she tapped in at least half of the beats; helped = her own fight, or she gave a right answer (else she has watched)
                                         alone = the line of the one monster that has won a wild fight with nobody on the bench and no friend, else false (22.17: the paw in gold)
 G  fights = { f1 = { id, kind, x, z, beat, at, ends, patient = seconds | false (can end: a second one comes in), hush = since when nobody has said anything, in a beat that waits for it | false, away = it has trotted off, hidden, owner = "u1", help, law = coat | false, over = false | "won" | "lost" | "draw" | "left",
