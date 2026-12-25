@@ -38,7 +38,7 @@ return function(t)
 	end)
 
 	describe("On the painted feet", function()
-		it("finds three things that are really there, and pays 20 stars", function()
+		it("finds three things that are really there, and pays", function()
 			local w = World.new()
 			local p = w:Join(8)
 			w:Go(p, -418, -376)
@@ -49,7 +49,7 @@ return function(t)
 			w.h:Advance(1)
 			expect(w.h:Call(p, "Tasks.Begin", { task = "street_look" }).fit).toBe("fits")
 			for n = 1, 3 do
-				w.h:Advance(1)
+				w.h:Advance(2.6)
 				local hint = w.Tasks:Hint(p)
 				expect(hint.n).toBe(n)
 				w.h:Call(p, "Tasks.Act", { task = "street_look", what = "find", n = n })
@@ -66,6 +66,10 @@ return function(t)
 			w:Size(p, 3)
 			w.h:Call(p, "Tasks.Begin", { task = "street_look" })
 			w.h:Advance(1)
+			expect(w.h:Reject(p, "Tasks.Act", { task = "street_look", what = "find", n = 1 })).toBe(
+				"Slow down a little."
+			)
+			w.h:Advance(1.6)
 			local function find(n)
 				return { task = "street_look", what = "find", n = n }
 			end

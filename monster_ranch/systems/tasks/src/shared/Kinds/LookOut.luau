@@ -14,7 +14,7 @@ LookOut.SIGHTS = 6
 LookOut.FINDS = 3
 LookOut.NEAR, LookOut.FAR = 130, 760 -- studs: nearer one sees it anyway, further it is a dot
 LookOut.APART = math.rad(20)
-LookOut.PAUSE = 1 -- seconds between two finds the server believes: one has to turn round for the next; the phone tells them 1.2 apart
+LookOut.PAUSE = 2.5 -- seconds before each find the server believes: one has to turn round for it; the phone tells them 2.6 apart
 LookOut.STAY = 600 -- seconds for which a find stays marked
 -- What is most wanted: the look-out is the guide to all the other things one can do.
 local WORTH = { task = 5, hill = 3, wild = 3, champion = 2, hole = 2 }

@@ -67,7 +67,7 @@ function LookOut.Begin(shelf: any, place: any, _now: any, player: any): any
 	if #list < Pick.FINDS then
 		shelf.Fail("Not just now.")
 	end
-	shelf.Join(player, place, { sights = list, found = {}, count = 0, last = 0 }, true)
+	shelf.Join(player, place, { sights = list, found = {}, count = 0, last = shelf.Now() }, true)
 	shelf.Mount:Put(player, place.x, shelf.Height(place.x, place.z), place.z, "lookout")
 	return { fit = "fits" }
 end

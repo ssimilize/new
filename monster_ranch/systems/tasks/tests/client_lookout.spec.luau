@@ -34,7 +34,7 @@ return function(t)
 					end
 				end
 			end
-			c:Advance(1.5, FRAME)
+			c:Advance(6, FRAME) -- the phone tells them one after the other
 			expect(r:Stars() - stars).toBe(25)
 			expect(view.up).toBe(false)
 			expect({ r.Mount:Busy(p), c.kernel:Get("Mount"):Busy() }).toEqual({})
