@@ -4,7 +4,7 @@ return {
 		["There is no such egg."] = "Ese huevo no existe.",
 		["It takes two friends."] = "Hacen falta dos amigos.",
 		["Only at your own nest."] = "Solo en tu propio nido.",
-		["Make friends with your first Hill, then they will nest."] = "Hazte amigo de tu primera Colina y harán un nido.",
+		["Make friends with your first Hill, then they will nest."] = "Haz amistad con tu primera Colina y harán un nido.",
 		["They need more memories together."] = "Necesitan más recuerdos juntos.",
 		["Your nests are full."] = "Tus nidos están llenos.",
 		["They want to see something new together first."] = "Antes quieren vivir algo nuevo juntos.",
