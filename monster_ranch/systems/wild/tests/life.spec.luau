@@ -230,13 +230,13 @@ return function(t)
 					local herd = w.herd(line, { 1, 1 }, { guest = 1, land = "toon" })
 					w.live(0.2)
 					local kitten, m = herd.list[1], herd.list[2]
-					kitten.x, kitten.z, m.x, m.z = 0, 10, 12, 10
 					local to = habit.sign.to
 					if to ~= "land" then
 						expect(w.life:Sign(m, w.now)).toBe(false) -- nobody big is here
 					end
 					local p = w.player(3, 0, -150)
-					w.live(0.1)
+					w.live(0.1) -- somebody is here: only now the herd is put where it lives
+					kitten.x, kitten.z, m.x, m.z = 0, 10, 12, 10
 					expect(w.life:Sign(m, w.now)).toBe(true)
 					local home = Lands.ById[Lines.ById[line].world]
 					local at = if to == "land" then home else p

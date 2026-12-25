@@ -702,7 +702,8 @@ function Life:Storms(h): boolean
 	return h.habit.storm ~= nil and not h.guest and self.env.Thunder ~= nil and self.env.Thunder(h.land)
 end
 
--- In a storm they come in from the sea and leap in a long bow through the lagoon: a wedge, the first one in front. a = how far round.
+-- In a storm they come in from the sea and leap in a long bow through the lagoon: a wedge, the first one in front, by the clock, so that they are where they
+-- would be for whoever comes back. a = how far round.
 local BOW = { x = -30, z = 175, wide = 150, long = 190, pace = 38 } -- from the home of the herd: its middle, half its width and length
 local function wedge(h, m, now: number): (number, number)
 	local row = (m.part + 1) // 2
@@ -776,7 +777,7 @@ function Life:_settle(h, now: number, hour: number)
 	h.driftAt = now + 30 + self.rng:Next() * 40
 	local storm = h.habit.storm == "sea" and self:Storms(h)
 	if storm then
-		h.trip = { kind = "storm", at = now, till = math.huge }
+		h.trip = { kind = "storm", at = 0, till = math.huge }
 	end
 	h.tripAt = now + 70 + self.rng:Next() * 120
 	self:_blocks(h)
@@ -796,6 +797,7 @@ function Life:_settle(h, now: number, hour: number)
 				m.up = nil
 			elseif
 				not h.asleep
+				and h.perches
 				and self.rng:Next() < 0.8
 				and Aloft.Put(h, m, now, false, 10 + self.rng:Next() * 80)
 			then
@@ -863,7 +865,7 @@ function Life:_plan(h, now: number, hour: number)
 	local stormy = h.trip ~= nil and h.trip.kind == "storm"
 	if h.habit.storm == "sea" and self:Storms(h) ~= stormy then
 		h.scene = nil
-		h.trip = if stormy then nil else { kind = "storm", at = now, till = math.huge }
+		h.trip = if stormy then nil else { kind = "storm", at = 0, till = math.huge }
 		self:_stage(h)
 		h.sceneAt = now + 25
 		for _, m in h.list do

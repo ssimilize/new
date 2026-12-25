@@ -141,6 +141,31 @@ return function(t)
 			expect(problems(c)).toEqual({})
 		end)
 
+		it(
+			"tells the workshop who may be her next fight: the nearest one awake, and nobody when she is alone",
+			function()
+				local _, _, Wild, c, stand = world()
+				local Critters = c.kernel.Core.Critters
+				local real, asked, told = Critters.Foe, 0, nil
+				Critters.Foe = function(line, stuff, form)
+					asked += 1
+					told = line and { line, stuff, form }
+					return true
+				end
+				go(c, 3)
+				expect(asked >= 6 and asked <= 12).toBe(true)
+				expect(told ~= nil).toBe(true)
+				Wild:Spawn({ line = "staticat", stuff = "ink", size = 2, x = 336, z = 331 })
+				go(c, 2)
+				expect(told).toEqual({ "staticat", "ink", 3 })
+				stand(-600, -600)
+				go(c, 12)
+				expect(told).toBe(nil)
+				Critters.Foe = real
+				expect(problems(c)).toEqual({})
+			end
+		)
+
 		it("tells the ring who wants to play, and when it has given up", function()
 			local _, _, Wild, c = world()
 			local told = {}

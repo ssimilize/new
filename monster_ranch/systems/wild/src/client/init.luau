@@ -59,6 +59,7 @@ local STILL = 9 -- seconds without a word about anybody. Before that the server 
 local BOWS = 46 -- studs: so far one can be asked to play
 local HELD, BOW = Herd.CODE.held, Herd.CODE.bow
 local BARE = 24 -- pixels: larger than this nobody may see a mere shape; it sleeps under a leaf until its body is there
+local FOE = 120 -- studs from her: the nearest awake one may be her next fight
 local ACTS = Herd.ACTS
 local atan2, max, clamp, exp = math.atan2, math.max, math.clamp, math.exp
 
@@ -466,6 +467,35 @@ local function bows(row)
 	end
 end
 
+-- The one she may fight next: its bodies come right after her own, so that no egg steps into the ring.
+local foeKey: any = nil
+local function foe()
+	local camera = Workspace.CurrentCamera
+	local character = ctx.Player.Character
+	local root = character and character.PrimaryPart
+	local from = if root then root.Position elseif camera then camera.CFrame.Position else nil
+	if not from then
+		return
+	end
+	local best, near = nil, FOE ^ 2
+	for _, row in list do
+		local act = ACTS[row.act]
+		local d = (row.x - from.X) ^ 2 + (row.z - from.Z) ^ 2
+		if row.key == foeKey then
+			d *= 0.6 -- not to and fro between two who are equally near
+		end
+		if row.line and d < near and not row.hidden and act and act.act ~= "sleep" then
+			best, near = row, d
+		end
+	end
+	foeKey = best and best.key
+	if best then
+		ctx.Critters.Foe(best.line, best.stuff, best.size + 1)
+	else
+		ctx.Critters.Foe(nil)
+	end
+end
+
 local function step(dt: number)
 	local began = os.clock()
 	local now = ctx:Now()
@@ -585,6 +615,7 @@ function Wild.Init(context)
 	ctx:OnStep(ask, { hz = 4, name = "ask" })
 	ctx:OnStep(dress, { hz = 10, name = "dress" })
 	ctx:OnStep(paint, { hz = 1, name = "paint" })
+	ctx:OnStep(foe, { hz = 3, name = "foe" })
 	ctx:OnStep(step, { name = "step" })
 	ctx.Bin:Add(function()
 		for i = #list, 1, -1 do
