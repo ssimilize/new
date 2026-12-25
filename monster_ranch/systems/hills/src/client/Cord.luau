@@ -1,10 +1,13 @@
 --[[
-	Cord: the cord of a land (shared/Cords), for whoever has its ten hearts. Ten threads out of the ten beds, each in the colour of its heart,
-	run together high over the middle and hang down there as one cord with a tassel.
+	Cord: the cord of a land (shared/Cords). Ten threads out of the ten beds, each in the colour of its heart, run together high over the middle and
+	hang down there as one cord with a tassel. Under their knot hangs a hoop with ten toys, one for each heart, like the mobile over a cradle.
 
 		local cord = Cord.new(ctx, row)                 row of Cords.List
-		cord:Step(now, dt, me, size, state)             me = where I am, state = { full, spent, wonder, flowers, hands, free }: ten hearts;
-		                                                pulled today; the rest from global.Hills
+		cord:Step(now, dt, me, size, state)             me = where I am, state = { shows, down, grown, lit, all, could, where, spent, wonder, flowers,
+		                                                hands, mine, free }: is it there for me; does it hang down to me; how far the light has
+		                                                climbed the threads after my tenth heart, 0 to 1; the threads I light and those all hands
+		                                                light (bits); could = { ["3"] = user }, where(user) = where she is; pulled today; the rest
+		                                                from global.Hills
 		cord:Destroy()
 
 	- Whoever is under it has hold of it: a kitten hangs from the tassel, a hill has it between two fingers. It gives way with a rising note; let go
@@ -13,6 +16,9 @@
 	  here is that of everybody whose mitten hangs there. Until then I may do what I like.
 	- As soon as the land is ready again the tassel trembles and jingles every few seconds: come and pull.
 	- Has it been mine today it hangs high and sways; tomorrow it is down again.
+	- A thread is dark, and its toy grey, as long as neither I nor a hand at the cord has its heart. What the hands light together glows. If
+	  somebody here has a heart that is missing, its toy sends her a trail of sparks: come, it is you.
+	- As long as all who are here could not do it together the tassel hangs high: one sees what is missing, there is nothing to pull.
 	- While the land does its wonder the threads are out of the way. Round the foot of the cord lies a flower for each guest who has stayed.
 	- When somebody has pulled, for three seconds the light out of everybody's hand flies the way of that land (Cord.lights).
 ]]
@@ -35,6 +41,10 @@ local HANDS = 12 -- mittens one can count
 local KNOT = 8 -- studs over a bed where its thread begins
 local UP = 46 -- so high it hangs when it has been pulled
 local RISES = 2.6 -- seconds of the light from the tassel to the beds
+local DARK = Color3.fromRGB(92, 86, 116)
+local GREY = Color3.new(0.34, 0.33, 0.44)
+local HANGS = 24 -- the hoop, studs under the knot
+local CALLS = 5 -- seconds between two trails of sparks
 local NOTES = { 1, 1.26, 1.5, 2 }
 local HUES =
 	{ 0xFF4A5C, 0xFF8328, 0xFFC21F, 0xB9E34B, 0x4FD07A, 0x35CDF2, 0x4A84FF, 0x8757F2, 0xD65BFF, 0xFF6DB4 }
@@ -68,7 +78,11 @@ function Cord.new(ctx: any, row: any): any
 end
 
 function Cord.names(land: string): { string }
-	return { "cord/rope", "cord/knot", "cord/" .. land, "cord/flower", "cord/hand" }
+	local list = { "cord/rope", "cord/knot", "cord/" .. land, "cord/flower", "cord/hand", "cord/hoop" }
+	for n in Cords.KINDS do
+		table.insert(list, "cord/mark_" .. n)
+	end
+	return list
 end
 
 function Cord:_show(on: boolean)
@@ -87,10 +101,14 @@ function Cord:_show(on: boolean)
 			end
 		end
 		self.hands = {}
+		for _, toy in self.toys do
+			Kit:Drop(toy.thing)
+		end
+		Kit:Drop(self.hoop)
 		Kit:Drop(self.knot)
 		Kit:Drop(self.tassel)
 		self.folder:Destroy()
-		self.ropes, self.tassel, self.folder, self.threads = nil, nil, nil, nil
+		self.ropes, self.tassel, self.folder, self.threads, self.toys = nil, nil, nil, nil, nil
 		return
 	end
 	self.ropes = {}
@@ -99,6 +117,11 @@ function Cord:_show(on: boolean)
 	end
 	self.knot = Kit:Put("cord/knot", C(self.foot + V(0, Cords.TOP, 0)))
 	self.tassel = Kit:Put("cord/" .. self.row.land, C(0, -500, 0))
+	self.hoop = Kit:Put("cord/hoop", C(self.foot + V(0, Cords.TOP - HANGS, 0)))
+	self.toys, self.look = {}, nil
+	for n in Cords.KINDS do
+		self.toys[n] = { thing = Kit:Put("cord/mark_" .. n, C(0, -500, 0), { colour = GREY }), glad = -99 }
+	end
 	self.folder = Instance.new("Folder")
 	self.folder.Name = "HillCord"
 	self.threads = {}
@@ -113,7 +136,7 @@ function Cord:_show(on: boolean)
 			part.Shape = Enum.PartType.Cylinder
 			part.Size = V((at - was).Magnitude + 0.6, 1.8, 1.8)
 			part.CFrame = CFrame.lookAt((at + was) / 2, at) * A(0, math.pi / 2, 0)
-			part.Color, part.Material = hue(n), Enum.Material.SmoothPlastic
+			part.Color, part.Material = DARK, Enum.Material.SmoothPlastic
 			part.Anchored, part.CastShadow = true, false
 			part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
 			part.Parent = self.folder
@@ -124,17 +147,82 @@ function Cord:_show(on: boolean)
 	self.folder.Parent = workspace
 end
 
+-- Which threads are lit, and by whom. Only when something has changed.
+function Cord:_threads(now: number, state: any)
+	local grown = math.floor((state.grown or 0) * BITS + 0.001)
+	local mine, all = state.lit or 0, state.all or 0
+	local look = mine * 4096 + all + grown * 0.1
+	if look == self.look then
+		return
+	end
+	local Kit, first = self.ctx.World.Kit, self.look == nil
+	self.look = look
+	local new = 0
+	for n, pieces in self.threads do
+		local by = Cords.has(all, n)
+		local on = by or Cords.has(mine, n)
+		for i, part in pieces do
+			part.Color = if on or i <= grown then hue(n) else DARK
+			part.Material = if by then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		end
+		local toy = self.toys[n]
+		on = on or grown >= BITS
+		if toy.on ~= on then
+			toy.on = on
+			local at = toy.thing:GetPivot()
+			Kit:Drop(toy.thing)
+			toy.thing = Kit:Put("cord/mark_" .. n, at, if on then nil else { colour = GREY })
+		end
+		if by and not toy.by and not first then
+			new += 1
+			toy.glad = now + new * 0.14 -- one after the other, a note higher each
+			toy.pitch = 0.9 * 2 ^ (new / 7)
+		end
+		toy.by = by
+	end
+end
+
+-- The hoop turns, the toys turn the other way; one that has just been lit hops. A missing one calls whoever has it.
+function Cord:_toys(now: number, state: any)
+	local Stage = self.ctx.Stage
+	local middle = C(self.foot + V(0, Cords.TOP - HANGS + 0.6 * sin(now * 0.6), 0))
+		* A(0, now * 0.05, 0.03 * sin(now * 0.8))
+	self.hoop:PivotTo(middle)
+	for n, toy in self.toys do
+		local a = n / #self.toys * 2 * math.pi
+		local s = now - toy.glad
+		local hop = if s > 0 and s < 2 then 5 * exp(-s * 2.4) * sin(s * 12) else 0
+		if s > 0 and toy.pitch then
+			Stage.Sound:Play("bell", { at = self.foot + V(0, 40, 0), pitch = toy.pitch, volume = 0.7 })
+			Stage.Fx:Burst("stars", toy.at or self.foot, { size = 5, colour = hue(n) })
+			toy.pitch = nil
+		end
+		local at = middle
+			* C(cos(a) * Cords.HOOP, -1 + hop, sin(a) * Cords.HOOP)
+			* A(0.08 * sin(now * 1.1 + n), now * 0.35 + n, 0.08 * cos(now * 0.9 + n * 2))
+		toy.at = (at * C(0, -11, 0)).Position
+		toy.thing:PivotTo(at)
+	end
+	local beat = now % CALLS
+	if beat < 1.6 and now >= (self.trail or 0) then
+		self.trail = now + 0.1
+		for id, user in state.could or {} do
+			local toy, goal = self.toys[tonumber(id)], state.where and state.where(user)
+			if goal then
+				local u = beat / 1.6
+				local at = toy.at:Lerp(goal + V(0, 4, 0), u) + V(0, 14 * math.sin(u * math.pi), 0)
+				Stage.Fx:Burst("sparkle", at, { size = 2.4 - u, colour = hue(tonumber(id) :: number) })
+			end
+		end
+	end
+end
+
 -- Light on its way up the cord and out to the beds.
 function Cord:_shines(now: number)
 	local s = now - (self.pulled or -99)
 	if s > RISES + 1.2 then
 		if self.lit then
-			self.lit = false
-			for _, pieces in self.threads do
-				for _, part in pieces do
-					part.Material = Enum.Material.SmoothPlastic
-				end
-			end
+			self.lit, self.look = false, nil -- each as it was
 		end
 		return
 	end
@@ -205,18 +293,23 @@ function Cord:Step(now: number, dt: number, me: Vector3?, size: number, state: a
 	local eye = workspace.CurrentCamera.CFrame.Position
 	self:_flowers(if (eye - self.foot).Magnitude < FAR / 2 then state.flowers or 0 else 0)
 	local wonder = if state.wonder and state.wonder.land == self.row.land then state.wonder else nil
-	self:_show(state.full and (eye - self.foot).Magnitude < FAR and not (wonder and now >= wonder.at))
+	self:_show(state.shows and (eye - self.foot).Magnitude < FAR and not (wonder and now >= wonder.at))
 	if not self.there then
 		self.give, self.note = 0, 0
 		return
 	end
 	local holds = self:_holds(dt, me, size, state)
+	if not self.lit then
+		self:_threads(now, state)
+	end
+	self:_toys(now, state)
 	self:_shines(now)
 	-- How high it hangs: wound up while the land rests, high when it has been pulled today, else down where one can take it.
 	local rests = (state.free or 0) - now
 	local want = if now - math.max(self.pulled or -99, self.grabs or -99) < 1
 		then 0
-		elseif state.spent then UP
+		elseif state.spent or not state.down then UP
+		elseif state.mine and state.all ~= Cords.ALL then 3
 		elseif state.mine then 8 + (UP - 8) * clamp(rests / Cords.SAME, 0, 1)
 		else 0
 	self.up += (want - self.up) * math.min(1, dt * 1.6)
@@ -224,7 +317,14 @@ function Cord:Step(now: number, dt: number, me: Vector3?, size: number, state: a
 	local bounce = if s < 3 then 5 * exp(-s * 2) * sin(s * 11) else 0
 	-- Ready again: it cannot keep still.
 	local shiver = 0
-	if rests <= 0 and not state.spent and not state.mine and not state.wonder and not holds then
+	if
+		rests <= 0
+		and state.down
+		and not state.spent
+		and not state.mine
+		and not state.wonder
+		and not holds
+	then
 		local beat = now % 7
 		shiver = if beat < 1.1 then sin(beat / 1.1 * math.pi) else 0
 		if beat < 1.1 and now - (self.rung or -9) > 3 then

@@ -206,8 +206,7 @@ return function(t)
 				hearts = true,
 			})
 			for _, p in w.players do
-				local stars = w.Bag:Count(p, "star")
-				expect(stars >= 150 and stars <= 500).toBe(true)
+				expect(w.Bag:Count(p, "star")).toBe(500) -- the first of the day, however much each of them did
 				expect(w.Story:Hearts(p, "toon")).toBe(1)
 				expect(w.Story:Sewn(p, "toon", "hill")).toBe(true)
 			end
@@ -414,6 +413,7 @@ return function(t)
 					end
 				end
 				expect(#w.over).toBe(n)
+				expect(w.Bag:Count(w.players[1], "star")).toBe(500 + (n - 1) * 150)
 				expect(#w.offers).toBe(math.min(n, 2))
 				expect(#h:Section(w.players[1], "Hills").owed).toBe(0)
 				local pages = w.pages[row.line] or {}
@@ -471,7 +471,7 @@ return function(t)
 				w.at[p].x, w.at[p].z = (w.at[p].x + row.door[1]) / 2, (w.at[p].z + row.door[2]) / 2
 				w.Big:SetSize(p, m, 2)
 				h:Advance(2)
-				expect(h:Reject(p, "Hills.Enter")).toBe("You're too big for this door.")
+				expect(h:Reject(p, "Hills.Enter")).toBe("You do not fit through this door.")
 				w.Big:SetSize(p, m, 0)
 				h:Advance(2)
 				expect(h:Call(p, "Hills.Enter").inside).toBe(true)
@@ -501,6 +501,7 @@ return function(t)
 				h:Advance(2)
 				expect(h:Call(p, "Hills.Enter").inside).toBe(true)
 				expect(#w.eggs).toBe(1)
+				expect(h:Section(p, "Hills").egg[row.key] ~= nil).toBe(true)
 				h:Advance(hollow.till - h.kernel.Clock.Unix() + 2)
 				expect(h:Client(p).global.Hills.hollow).toBe(false)
 				expect(w.at[p].y > -10).toBe(true)
@@ -528,13 +529,18 @@ return function(t)
 			local p = w.players[1]
 			expect(h:Reject(p, "Hills.Call", { land = "toon" })).toBe("You do not know its chord yet.")
 			w.Story:AddHeart(p, "toon", 120, "test")
+			local before = w.Big:Pool(p)
 			w.gong()
-			h:Advance(6)
-			w.at[p] = { x = row.x + 150, z = row.z }
-			h:Call(p, "Hills.Call", { land = "toon" }) -- it is up itself: nothing to wait for
-			expect(h.kernel.State:GlobalRoot("Hills").waits).toBe(false)
-			h:Advance(400)
-			expect(w.Hills:Awake()).toBe(nil)
+			for _ = 1, 2500 do
+				w.beat()
+				if not w.Hills:Awake() then
+					break
+				end
+			end
+			expect(#w.over).toBe(1)
+			expect(w.Hills:Friend(p, "toon")).toBe(false) -- a gong gives no light, whatever hearts she has
+			expect(w.Big:Pool(p)).toBe(before)
+			local stars = w.Bag:Count(p, "star")
 			w.at[p].x, w.at[p].z = 0, 0
 			expect(h:Reject(p, "Hills.Call", { land = "toon" })).toBe("It cannot hear you from here.")
 			h:Advance(6)
@@ -551,6 +557,7 @@ return function(t)
 			end
 			expect(w.Hills:Friend(p, "toon")).toBe(true)
 			expect(w.Big:Pool(p)).toBe(pool + 1)
+			expect(w.Bag:Count(p, "star")).toBe(stars + 600) -- the first time today that this one was called
 		end)
 
 		it(

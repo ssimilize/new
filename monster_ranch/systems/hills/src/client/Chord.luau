@@ -4,7 +4,9 @@
 	changes the body twice, two friends share it. As long as the land does not trust one enough only some of the stones sound.
 
 		Chord.new(ctx, row) -> chord          row of a friend
-		chord:Step(now, notes, heard)         notes = 0 to 3: so many of its stones sound for me, the rest are holes in the chord; heard = it waits
+		chord:Step(now, notes, heard, hums)   notes = 0 to 3: so many of its stones sound for me, the rest are holes in the chord; heard = it waits;
+		                                      hums = it has been woken by a gong and I could call it, but never have: one after the other the
+		                                      stones play its chord and light up, small, large, very large. Only a called one gives its light.
 		chord:Destroy()
 ]]
 
@@ -87,7 +89,7 @@ function Chord:_on(i: number): boolean
 	return false
 end
 
-function Chord:Step(now: number, notes: number, heard: boolean)
+function Chord:Step(now: number, notes: number, heard: boolean, hums: boolean?)
 	local eye = workspace.CurrentCamera.CFrame.Position
 	self:_show((eye - self.stones[2].at.Position).Magnitude < NEAR)
 	if not self.there then
@@ -125,11 +127,19 @@ function Chord:Step(now: number, notes: number, heard: boolean)
 			* down
 			* CFrame.new(0, 0.62 * stone.wide / 10 + 0.1, 0)
 			* CFrame.Angles(0, 0, math.pi / 2)
+		local turn = if hums and not heard then now * 1.4 % 6 - i + 1 else 9 -- 0 to 1: it is its turn
+		if turn < 1 and turn >= 0 and now - (stone.hummed or -9) > 2 then
+			stone.hummed = now
+			local at = stone.at.Position + Vector3.new(0, 2, 0)
+			Stage.Sound:Play("bell", { at = at, pitch = PITCH[i], volume = 0.5 })
+			Stage.Fx:Burst("sparkle", at, { size = i * 1.5 })
+		end
 		-- Ready to be played they breathe a little light; one that has sounded shines, and blinks before it goes out.
 		stone.ring.Transparency = if heard
 			then 0.2 + 0.15 * math.sin(now * 1.6 - i * 0.8)
 			elseif left > 6 then 0.1
 			elseif left > 0 then 0.4 + 0.35 * math.sin(now * 9)
+			elseif turn < 1 and turn >= 0 then 1 - 0.85 * math.sin(turn * math.pi)
 			elseif ready then 0.84 + 0.08 * math.sin(now * 2 - i)
 			else 1
 	end

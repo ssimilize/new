@@ -14,7 +14,7 @@ local Clock = Loader.get("Systems.Hills.Clock")
 local now, gong, woken = 1798200000 // 3600 * 3600 + 1500, 0, -1e9
 local global: any, players: { any }, treats = {}, {}, {}
 local LONG = 420
-local wonders = {}
+local wonders, stars = {}, {}
 local ctx: any = {
 	Global = function()
 		return global
@@ -45,8 +45,9 @@ local ctx: any = {
 	GetSystem = function(_, name)
 		return if name == "Bag"
 			then {
-				Add = function(_, p, kind)
+				Add = function(_, p, kind, _, n)
 					treats[p.UserId] = (treats[p.UserId] or 0) + (if kind == "treat" then 1 else 0)
+					stars[p.UserId] = (stars[p.UserId] or 0) + (if kind == "star" then n else 0)
 				end,
 			}
 			else nil
@@ -68,7 +69,13 @@ marvel = Marvel.new(ctx, {
 			return p.at
 		end,
 	},
-	Story = { Sew = function() end },
+	Story = {
+		Sew = function() end,
+		Sewn = function(_, p, land, piece)
+			local kinds = p.kinds and p.kinds[land]
+			return not kinds or table.find(kinds, (string.match(piece, "^%a+"))) ~= nil
+		end,
+	},
 	busy = function()
 		return if now < woken + LONG then woken + LONG else nil
 	end,
@@ -94,7 +101,7 @@ for id = 1, 6 do
 	players[id] = {
 		UserId = id,
 		at = { x = at.x + 20, y = 0, z = at.z },
-		save = { wonders = {}, pulls = {}, treats = { day = 0, n = 0 } },
+		save = { wonders = {}, pulls = {}, paid = {}, treats = { day = 0, n = 0 } },
 	}
 	marvel:Joined(players[id])
 end
@@ -111,6 +118,7 @@ expect(players[1].save.pulls.toon ~= nil).toBe(true)
 step(Cords.STAYS + 40)
 expect(global.flowers.toon).toBe(6) -- all six were there; six people need no folk
 expect(treats[1]).toBe(Cords.TREATS)
+expect(stars[1]).toBe(500)
 
 print("then five hands on toon, one on jelly, and one goes home")
 local till = global.wonder.till
@@ -125,6 +133,7 @@ marvel:Gone(gone)
 expect(global.hands.toon).toEqual({ 2, 3, 4, 5 })
 expect(gone.save.pulls.toon).toBe(nil)
 step(5000)
+print("   stars", table.concat({ stars[1], stars[2], stars[6] or 0 }, " "))
 local own = {}
 for i, one in wonders do
 	print(
@@ -148,6 +157,45 @@ end
 print("   gongs", #gongs)
 expect(own).toEqual({ toon1 = true, jelly1 = true, toon4 = true })
 expect(#gongs >= 3).toBe(true) -- they are not pushed away
+
+print("many hands: six hearts here, four there")
+now += 86400
+players[2].kinds = { toon = { "baron", "wrong", "hole", "hill" } }
+players[3].kinds = { toon = { "champion", "family", "game", "shape", "rain", "dream" } }
+players[4].kinds, players[5].kinds, players[1].kinds = { toon = {} }, { toon = { "hole" } }, { toon = {} }
+for _, p in players do
+	marvel:Sewn(p)
+end
+step(3600 - now % 3600 + 1500)
+expect(global.reach.toon).toBe(true)
+expect(marvel:Lit(players[2], "toon")).toBe(1 + 2 + 16 + 32)
+marvel:Pull(players[2], "toon")
+expect(global.threads.toon).toBe(51)
+expect(global.could.toon).toEqual({
+	["3"] = 3,
+	["4"] = 3,
+	["7"] = 3,
+	["8"] = 3,
+	["9"] = 3,
+	["10"] = 3,
+})
+local before = #wonders
+step(1500) -- one hand with four hearts wakes nothing, whatever the clock does
+for i = before + 1, #wonders do
+	expect(wonders[i].by).toBe(nil)
+end
+expect(global.hands.toon).toEqual({ 2 })
+marvel:Pull(players[3], "toon")
+expect(global.threads.toon).toBe(Cords.ALL)
+expect(global.could.toon).toEqual({})
+for _ = 1, 5000 do
+	step(1)
+	if global.wonder and type(global.wonder.by) == "table" then
+		break
+	end
+end
+expect(global.wonder.by).toEqual({ 2, 3 })
+expect(global.threads.toon).toBe(0)
 
 print("the walks at sunset")
 local sewn, may, cleared = {}, true, 0

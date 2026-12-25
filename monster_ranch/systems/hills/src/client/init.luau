@@ -58,6 +58,8 @@ local omen: any
 local chords: { any } = {}
 local cords: { any } = {}
 local turned: any = nil -- { at, since }: the pulled wonder towards which my light has flown
+-- What I know, asked for four times a second (`ask`).
+local known: any = { at = -math.huge, hills = {}, chords = {}, cords = {}, waits = {}, next = 0, free = 0 }
 local holding, sent, tapped = false, 0, 0
 local keys = false -- E, X and R2 are mine: while one pulls, no prompt, power or nudge hears them
 
@@ -209,7 +211,7 @@ end
 -- Dew lies round the one that wakes next, as long as I have helped nobody today.
 local dew: { key: string, dry: () -> () }? = nil
 local function wet()
-	local Dew, key = ctx:Get("Dew"), ctx.Store:Get("global.Hills.coming")
+	local Dew, key = ctx:Get("Dew"), known.coming
 	if not Dew or not key or dew and dew.key == key then
 		return
 	elseif dew then
@@ -248,6 +250,66 @@ local function riders(see: any): { [number]: Vector3 }
 	return list
 end
 
+-- ─── What I know ────────────────────────────────────────────────────────────────────
+-- What changes every few minutes is asked for four times a second, not in every frame.
+
+local ASKS = 0.25
+
+local function ask(now: number)
+	if now - known.at < ASKS and now >= known.at then
+		return
+	end
+	known.at = now
+	local Store, Story, day = ctx.Store, ctx:Get("Story"), Calendar.day(now)
+	local mine = Store:Get("profile.Hills") or {}
+	local all = Store:Get("global.Hills") or {}
+	known.coming, known.next, known.free = all.coming, all.next or 0, all.free or 0
+	known.waits, known.drawn, known.wonder = all.waits or {}, all.drawn or {}, all.wonder or nil
+	known.helped = mine.helped or {}
+	for key in beds do
+		known.hills[key] = {
+			knows = mine.beat and mine.beat[key] or mine.helped and mine.helped[key],
+			paws = mine.paws and mine.paws[key],
+		}
+	end
+	local sewn = Store:Get("profile.Story.sewn") or {}
+	for _, one in chords do
+		local land = one.row.land
+		local hearts = if Story then Story:Hearts(land) else 0
+		local needs = if Story and Story.Needed then Story:Needed(land) else Config.CHORD
+		known.chords[land] = {
+			share = hearts / needs,
+			hums = hearts >= needs and not (mine.friends and mine.friends[land]),
+		}
+	end
+	for _, one in cords do
+		local land = one.row.land
+		local function of(name: string): any
+			return all[name] and all[name][land]
+		end
+		local hearts = if Story then Story:Hearts(land) else 0
+		local full, hands = hearts >= Hearts.ENOUGH, of("hands") or {}
+		local grown = if full and Story.Cord then Story:Cord(land) elseif full then 1 else 0
+		-- After my tenth heart the light climbs the threads first (Story): until it is up there only the hearts that are whole of themselves show.
+		known.cords[land] = {
+			shows = Story ~= nil
+				and (grown > 0 or not full and hearts >= Story:Needed(land) or hands[1] ~= nil),
+			down = grown >= 1 or hands[1] ~= nil or not full and of("reach") == true,
+			grown = grown,
+			lit = if full then (if grown >= 1 then Cords.ALL else 0) else Cords.lit(sewn[land] or 0),
+			all = of("threads") or 0,
+			could = of("could"),
+			where = hand,
+			spent = mine.pulls ~= nil and mine.pulls[land] == day,
+			wonder = known.wonder,
+			flowers = of("flowers"),
+			hands = hands,
+			mine = table.find(hands, ctx.Player.UserId) ~= nil,
+			free = of("cords"),
+		}
+	end
+end
+
 -- ─── What lies there ─────────────────────────────────────────────────────────────────
 
 local rested = 0
@@ -269,9 +331,7 @@ local function greets(bed: any, key: string, dt: number, now: number): (number, 
 	local at, one = me(), meets[key]
 	local far = if at then ((at - bed.root.Position) * Vector3.new(1, 0, 1)).Magnitude else math.huge
 	if not one then
-		local knows = ctx.Store:Get("profile.Hills.beat." .. key)
-			or ctx.Store:Get("profile.Hills.helped." .. key)
-		if not knows or far > GREETS then
+		if far > GREETS or not (known.hills[key] and known.hills[key].knows) then
 			return 0, 0, false
 		end
 		one = { since = now, look = 0 }
@@ -299,9 +359,7 @@ end
 
 local function asleep(dt: number, now: number, see: any)
 	local camera = workspace.CurrentCamera.CFrame.Position
-	local comes = ctx.Store:Get("global.Hills.coming")
-	local next = ctx.Store:Get("global.Hills.next") or 0
-	local waits = ctx.Store:Get("global.Hills.waits") or {}
+	local comes, next, waits = known.coming, known.next, known.waits
 	rested += 1
 	for key, bed in beds do
 		-- A minute before the gong they hear it coming, all of them: first the one it will wake, then the others, the nearest first.
@@ -321,7 +379,7 @@ local function asleep(dt: number, now: number, see: any)
 			paws[key]:Step(nil, false)
 		elseif bed.on or ctx.World.Kit:Expect(bed:Names()) then
 			bed:Show(true)
-			paws[key]:Step(ctx.Store:Get("profile.Hills.paws." .. key), far < NEAR)
+			paws[key]:Step(known.hills[key] and known.hills[key].paws, far < NEAR)
 			local look, bow, peeks = 0, 0, false
 			if far < NEAR then
 				look, bow, peeks = greets(bed, key, dt, now)
@@ -396,7 +454,7 @@ end
 local doodles: { [string]: any } = {} -- [u<id>]: what somebody has brought out of a Hollow: a drawing of Blot's, a cloud of Mizzle's, a bun
 
 local function drawn(now: number, dt: number)
-	local all, Mount, Land = ctx.Store:Get("global.Hills.drawn") or {}, ctx:Get("Mount"), ctx:Get("Land")
+	local all, Mount, Land = known.drawn or {}, ctx:Get("Mount"), ctx:Get("Land")
 	for id, one in doodles do
 		if not all[id] or all[id].kind ~= one.kind then
 			one:Away()
@@ -436,7 +494,7 @@ end
 local pin: any = nil -- { key, till, off }: over whoever has been called and waits
 
 local function waiting(now: number, key: string?)
-	local till = ctx.Store:Get("global.Hills.free") or 0
+	local till = known.free
 	if pin and (pin.key ~= key or math.abs(pin.till - till) > 2) then
 		pin.off()
 		pin = nil
@@ -460,38 +518,25 @@ end
 
 -- It may be called: it is not up itself, and its land trusts me. With fewer hearts I have some of its notes.
 local function chord(now: number, see: any)
-	local Story = ctx:Get("Story")
-	local waits = ctx.Store:Get("global.Hills.waits") or {}
-	waiting(now, waits[1])
+	waiting(now, known.waits[1])
 	for _, one in chords do
-		local land = one.row.land
-		local share = if Story
-			then Story:Hearts(land) / (if Story.Needed then Story:Needed(land) else Config.CHORD)
-			else 0
+		local mine = known.chords[one.row.land]
+		local up = see ~= nil and see.key == one.row.key
+		local hums = up and not see.called and mine.hums -- a gong has woken it, and it could be my friend
 		one:Step(
 			now,
-			if see and see.key == one.row.key then 0 else math.floor(math.clamp(share, 0, 1) * #Config.STONES),
-			table.find(waits, one.row.key) ~= nil
+			if up and not hums then 0 else math.floor(math.clamp(mine.share, 0, 1) * #Config.STONES),
+			table.find(known.waits, one.row.key) ~= nil,
+			hums
 		)
 	end
 end
 
--- The cords of the lands whose ten hearts I have, and my light when somebody has pulled one.
+-- The cords of the lands, and my light when somebody has pulled one.
 local function threads(now: number, dt: number)
-	local Story, wonder = ctx:Get("Story"), ctx.Store:Get("global.Hills.wonder") or nil
-	local at, day = me(), Calendar.day(now)
+	local wonder, at, large = known.wonder, me(), size()
 	for _, one in cords do
-		local land = one.row.land
-		local hands = ctx.Store:Get("global.Hills.hands." .. land) or {}
-		one:Step(now, dt, at, size(), {
-			full = Story ~= nil and Story:Hearts(land) >= Hearts.ENOUGH,
-			spent = ctx.Store:Get("profile.Hills.pulls." .. land) == day,
-			wonder = wonder,
-			flowers = ctx.Store:Get("global.Hills.flowers." .. land),
-			hands = hands,
-			mine = table.find(hands, ctx.Player.UserId) ~= nil,
-			free = ctx.Store:Get("global.Hills.cords." .. land),
-		})
+		one:Step(now, dt, at, large, known.cords[one.row.land])
 	end
 	if wonder and wonder.by and now < wonder.at and (not turned or turned.at ~= wonder.at) then
 		turned = { at = wonder.at, since = now, next = 0 }
@@ -504,7 +549,8 @@ end
 
 local function step(dt: number)
 	local now, see = ctx:Now(), Hills:Awake()
-	omen:Step(now, ctx.Store:Get("global.Hills.wonder"))
+	ask(now)
+	omen:Step(now, known.wonder or false)
 	chord(now, see)
 	threads(now, dt)
 	under(now)
@@ -527,7 +573,7 @@ local function step(dt: number)
 		end
 		if not pillar then
 			-- Until she has helped once it is gold for her, whoever it is.
-			local been = next(ctx.Store:Get("profile.Hills.helped") or {}) ~= nil
+			local been = next(known.helped or {}) ~= nil
 			pillar, wanted = Pillar.new(workspace, if been then Config.ByKey[see.key].coat else nil), nil
 			if far > FAR and now - see.at < 3 and see.mood == "wake" then
 				ctx.Stage.Sound:Play("hill.gong", { at = beds[see.key].root.Position })

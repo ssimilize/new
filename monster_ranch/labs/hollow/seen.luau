@@ -31,7 +31,12 @@ local out, now, store, answer = 0, 1000, {}, nil
 local function put(name: string)
 	out += 1
 	return {
-		PivotTo = function(_, at)
+		at = CFrame.new(),
+		GetPivot = function(self)
+			return self.at
+		end,
+		PivotTo = function(self, at)
+			self.at = at
 			assert(at.X == at.X and at.Y == at.Y and math.abs(at.X) < 1e5, name .. " has gone nowhere")
 		end,
 	}
@@ -134,7 +139,17 @@ Loader.setGlobal("task", {
 local row = Cords.ById.toon
 local cord = Cord.new(ctx, row)
 camera.CFrame = CFrame.new(row.x, 30, row.z + 80)
-local state: any = { full = true, spent = false, hands = {}, flowers = 0, free = 0 }
+local state: any = {
+	shows = true,
+	down = true,
+	grown = 1,
+	lit = Cords.ALL,
+	all = 0,
+	spent = false,
+	hands = {},
+	flowers = 0,
+	free = 0,
+}
 local function go(seconds: number, me: any, size: number)
 	for _ = 1, seconds * 30 do
 		now += 1 / 30
@@ -151,11 +166,29 @@ go(1, under, 0)
 expect(said.REQUEST).toBe(nil) -- a second is not enough
 go(4, under, 0)
 expect(said.REQUEST).toBe(1)
-state.hands, state.mine, state.free = { 1, 2 }, true, now + 900
+state.hands, state.mine, state.free, state.all = { 1, 2 }, true, now + 900, Cords.ALL
 go(12, under, 0)
 expect(said.REQUEST).toBe(1) -- my mitten is there already
 expect(cord.up > 20).toBe(true)
 told("the land still rests")
+state.hands, state.mine, state.all, state.lit, state.free = { 1 }, true, 7, 7, 0
+state.could = { ["4"] = 2, ["5"] = 1 }
+state.where = function(user)
+	return if user == 2 then away else nil
+end
+go(10, away, 0)
+expect(cord.up < 4).toBe(true) -- it stays where the others reach it
+told("three of ten: it calls the fourth")
+state.all = Cords.ALL
+go(3, away, 0)
+expect(said["sound bell"] >= 7).toBe(true)
+told("the other seven")
+state.hands, state.mine, state.all, state.lit, state.free = {}, false, 0, 7, 0
+state.down, state.grown, state.could = false, 0, nil
+go(8, under, 0)
+expect(cord.up > 40).toBe(true) -- nobody here could do it: one sees what is missing
+expect(said.REQUEST).toBe(nil)
+state.down, state.grown, state.lit = true, 1, Cords.ALL
 state.hands, state.mine, state.free, state.flowers = {}, false, 0, 4
 go(10, away, 0)
 answer = { at = now + 120 }
@@ -185,7 +218,7 @@ for _, one in Round.List do
 	walk:Step(now)
 	expect(out).toBe(0)
 	local at = now
-	store["global.Hills.rounds." .. one.land] = at
+	store["global.Hills.rounds"] = { [one.land] = at }
 	local began, steps, most = os.clock(), 0, 0
 	while now < Round.till(one, at) + 1 do
 		now += 1 / 30
@@ -210,7 +243,7 @@ for _, one in Round.List do
 			most * 1000
 		)
 	)
-	store["global.Hills.rounds." .. one.land] = false
+	store["global.Hills.rounds"] = { [one.land] = false }
 	walk:Step(now)
 	walk:Destroy()
 end

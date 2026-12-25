@@ -75,7 +75,87 @@ return function(t)
 		end)
 	end)
 
+	describe("The ten threads", function()
+		local function sew(...)
+			local bits = 0
+			for _, id in { ... } do
+				bits = Hearts.sew(bits, id)
+			end
+			return bits
+		end
+
+		it("are one for each kind of heart, and lit as soon as that heart is whole", function()
+			local kinds = {}
+			for _, piece in Hearts.List do
+				kinds[string.match(piece.id, "^%a+")] = true
+			end
+			for _, kind in Cords.KINDS do
+				expect(kinds[kind]).toBe(true)
+				kinds[kind] = nil
+			end
+			expect(next(kinds)).toBe(nil)
+			expect(Cords.lit(0)).toBe(0)
+			expect(Cords.lit(sew("wrong1"))).toBe(0) -- half a heart
+			local bits = Cords.lit(sew("wrong1", "wrong3", "champion2", "hill"))
+			for n = 1, 10 do
+				expect(Cords.has(bits, n)).toBe(n == 2 or n == 3 or n == 6)
+			end
+		end)
+
+		it("all shine for a full patch, also for one that has left four hearts out", function()
+			local bits = sew("baron", "wrong1", "wrong2", "wrong3", "champion1", "champion2", "champion3")
+			bits = bit32.bor(bits, sew("hill", "game", "shape", "rain1", "rain2"))
+			expect(Hearts.count(bits) >= 9).toBe(true)
+			expect(Cords.lit(bits) ~= Cords.ALL).toBe(true)
+			for n = 1, 8 do
+				bits = Hearts.sew(bits, "rain" .. n)
+			end
+			expect(Hearts.count(bits)).toBe(Hearts.ENOUGH)
+			expect(Cords.lit(bits)).toBe(Cords.ALL)
+		end)
+	end)
+
 	describe("The cord", function()
+		it("falls for two friends who have ten different hearts together, and pays both", function()
+			local w = world(2)
+			local h, a, b = w.h, w.players[1], w.players[2]
+			local Story, Bag = h:System("Story"), h:System("Bag")
+			local hers = { baron = true, wrong = true, hole = true, hill = true }
+			for _, piece in Hearts.List do
+				local mine = hers[string.match(piece.id, "^%a+")] == true
+				Story:Sew(if mine then a else b, "toon", piece.id)
+			end
+			-- b has far more than ten: she would do it alone. Without her champions and her weathers she would not.
+			local save = h:Section(b, "Story")
+			local bits = 0
+			for _, id in { "champion1", "family1", "family2", "family3", "family4", "game", "shape" } do
+				bits = Hearts.sew(bits, id)
+			end
+			for n = 1, 4 do
+				bits = Hearts.sew(Hearts.sew(bits, "rain" .. n), "dream" .. n)
+			end
+			save.sewn.toon = bits
+			h:Advance(6)
+			expect(w.root.reach.toon).toBe(true)
+			expect(w.pulls(a, "toon").at).toBe(nil)
+			expect(w.root.threads.toon).toBe(1 + 2 + 16 + 32)
+			expect(w.root.could.toon["3"]).toBe(b.UserId)
+			expect(w.root.could.toon["1"]).toBe(nil)
+			h:Advance(200)
+			expect(w.root.hands.toon).toEqual({ a.UserId }) -- alone she waits, and nothing is used up
+			local stars = { Bag:Count(a, "star"), Bag:Count(b, "star") }
+			local at = w.pulls(b, "toon").at
+			expect(at ~= nil).toBe(true)
+			expect(w.root.threads.toon).toBe(Cords.ALL)
+			h:Advance(at - w.now() + 2)
+			expect(w.root.wonder.by).toEqual({ a.UserId, b.UserId })
+			expect(w.root.threads.toon).toBe(0)
+			for n, p in { a, b } do
+				expect(h:Section(p, "Hills").pulls.toon).toBe(Calendar.day(w.now()))
+				expect(Bag:Count(p, "star")).toBe(stars[n] + 500)
+			end
+		end)
+
 		it("wants ten hearts and somebody who is there, and goes once a real day", function()
 			local w = world(1)
 			local h, p = w.h, w.players[1]

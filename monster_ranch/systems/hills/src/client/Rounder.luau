@@ -38,7 +38,8 @@ function Rounder.new(ctx: any, row: any, bed: any, ground: (number, number) -> n
 end
 
 function Rounder:_at(): number?
-	return self.ctx.Store:Get("global.Hills.rounds." .. self.row.land) or nil
+	local all = self.ctx.Store:Get("global.Hills.rounds") -- no string for each of these questions
+	return all and all[self.row.land] or nil
 end
 
 function Rounder:On(now: number): boolean

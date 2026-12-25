@@ -55,10 +55,9 @@ local Config = {
 
 	HELPED = 3, -- so much help and one is a helper
 	PAR = 60, -- so much help is a full share
-	STARS = { 150, 500 },
 	PHOTO = 90, -- so long from the feast on every helper has eight lights in his hand
 	CHORD = 10, -- hearts of the land, unless the story knows better (Story:Needed)
-	CALLED = { people = 6, times = 0.8, stars = 1.2 },
+	CALLED = { people = 6, times = 0.8 },
 	CALL_FROM = 200,
 	RAIN = { after = 90, long = 240, ahead = 20 }, -- so long after it got up it wrings out a cloud of its own weather (design/wild/CLOUDS.md)
 	STONES = { { -34, 152 }, { -8, 166 }, { 40, 168 } }, -- its chord, in its own frame: for a kitten, a horse, a house

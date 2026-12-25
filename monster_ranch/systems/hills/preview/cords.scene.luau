@@ -1,5 +1,5 @@
 -- The cord of each of the three lands where it hangs, over the true land and the true beds: from the edge, from below, while she pulls, and pulled.
--- python tools/shot.py hills/cords --strip 4 --size 568x320 --limit 1200
+-- python tools/shot.py hills/cords --strip 5 --size 568x320 --limit 1200
 return function(s)
 	local RS = s.game:GetService("ReplicatedStorage")
 	s:Play({
@@ -44,7 +44,18 @@ return function(s)
 		local cord = Cord.new(ctx, row)
 		local foot = cord.foot
 		local me, size = foot + Vector3.new(60, 0, 60), 0
-		local state = { full = true, spent = false, wonder = nil, flowers = 0, hands = {}, free = 0 }
+		local state = {
+			shows = true,
+			down = false,
+			grown = 0,
+			lit = 2 + 4 + 32 + 512, -- four of the ten are hers
+			all = 0,
+			spent = false,
+			wonder = nil,
+			flowers = 0,
+			hands = {},
+			free = 0,
+		}
 		local function wait(seconds)
 			for _ = 1, math.ceil(seconds * 15) do
 				cord:Step(ctx:Now(), 1 / 15, me, size, state)
@@ -63,9 +74,12 @@ return function(s)
 			wait(0.2)
 			s:Shot(row.land .. ", " .. name)
 		end
+		look("four hearts of ten", Vector3.new(30, 6, 96), Vector3.new(0, 84, 0), 74)
+		state.down, state.grown, state.lit = true, 1, Cords.ALL
 		look("ten threads", Vector3.new(210, 120, 330), Vector3.new(0, 45, 0), 70)
 		look("from below", Vector3.new(20, 5, 62), Vector3.new(0, 40, 0), 74)
 		me, state.hands = foot + Vector3.new(6, 0, 11), { 1, 2, 3 }
+		state.all = Cords.ALL
 		kitten:Place(CFrame.lookAt(me, me + Vector3.new(-1, 0, 2)))
 		wait(1.2)
 		look("a kitten pulls", Vector3.new(10, 9, 52), Vector3.new(0, 23, 0), 66)

@@ -10,7 +10,7 @@ return function(T, Content)
 			Pull = { args = T.struct({ ms = T.integer(1, 1000) }), rate = 2 },
 			-- With its chord, alone or with friends
 			Call = { args = T.struct({ land = T.key(Content.Lands.ById) }), rate = 0.2 },
-			-- The cord of a land whose ten hearts I have: my hand is on it -> { at } its wonder begins then; { rest } not before then, and it will be mine: nothing is used up until it goes
+			-- The cord of a land, my hand is on it and lights the threads of the hearts I have -> { at } all ten are lit, its wonder begins then; { rest } not yet, or the land cannot before then: my hand stays there, nothing is used up until it goes
 			Cord = { args = T.struct({ land = T.key(Content.Lands.ById) }), rate = 0.5 },
 			-- Through the door of the Hollow, down or up again: who stands before it -> { inside = boolean }
 			Enter = { args = T.none, rate = 1 },

@@ -251,7 +251,7 @@ function Walk:Go(player: any, land: string): (string?, string?)
 	elseif row and Rules.when(row, ctx:Exact()).act ~= "done" then
 		return nil, "He is on his way."
 	elseif not Lands.open(land) then
-		return nil, "That land is still under the wool."
+		return nil, "That land is still under its cloud."
 	elseif Walk:Land(player) == land then
 		return nil, "He is lying there already."
 	end

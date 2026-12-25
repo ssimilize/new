@@ -414,6 +414,10 @@ if __name__ == "__main__":
                 a = k * 2.1
                 s.put("cord/hand", (x + 2.4 * math.sin(a), 37.5 + 3.4 * k, 2.4 * math.cos(a)), turn(math.degrees(a)))
             s.put("cord/knot", (x, 72, 0))
+        for n in range(10):
+            s.put(f"cord/mark_{n + 1}", ((n % 5 - 2) * 16, -8 - 26 * (n // 5), 60), turn(20 * (n % 5 - 2)))
+        for i, land in enumerate(("toon", "plush", "jelly")):
+            x = (i - 1) * 40
             s.put("cord/flower", (x - 12, 0, 8))
             s.put("cord/flower", (x + 13, 0, 6), turn(40))
         lights = [((0, 50, 90), (0.9, 0.85, 0.75), 300)]
@@ -422,6 +426,8 @@ if __name__ == "__main__":
             s.shot((-30, 16, 48), (-40, 24, 0), 62, lights, (0.55, 0.55, 0.62)),
             s.shot((8, 16, 48), (0, 24, 0), 62, lights, (0.55, 0.55, 0.62)),
             s.shot((46, 16, 48), (40, 24, 0), 62, lights, (0.55, 0.55, 0.62)),
+            s.shot((-20, -26, 112), (-20, -28, 60), 60, lights, (0.6, 0.6, 0.66)),
+            s.shot((20, -26, 112), (20, -28, 60), 60, lights, (0.6, 0.6, 0.66)),
         ], 2, out)
     elif what == "round":
         s = Scene(data)

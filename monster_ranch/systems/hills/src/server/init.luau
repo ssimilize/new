@@ -2,7 +2,8 @@
 	Hills, server: every 20 minutes one of the old ones wakes, for the whole server. What happens then stands in shared/Event (pure);
 	this file knows who is there with what body, tells everybody, and thanks.
 
-	Save      egg = { [key] = day }: when she found the lost egg under it, helped = { [key] = n }, friends = { [land] = true }, owed = { { line, stuff } }: cubs whose hands were full, three at most
+	Save      egg = { [key] = day }: under which one she found the lost egg last, one a real day; paid = { gong, wonder, [key] = day }: when the
+	          first of a day was paid (shared/Pay); helped = { [key] = n }, friends = { [land] = true }, owed = { { line, stuff } }: cubs whose hands were full, three at most
 	          art = { w1..w6 = kind }: her drawings in the pictures of Blot's Hollow, which have their colours since then; hung = how many ever
 	Global    next = unix of the gong, coming = key it will wake,
 	          awake = false | what Event.new says (`see`) and hands = { [u<id>] = true }: who pulls just now
@@ -43,7 +44,6 @@ local Lands = require(ReplicatedStorage.Content.Lands)
 local Shared = ReplicatedStorage.Systems.Hills
 local Clock = require(Shared.Clock)
 local Cords = require(Shared.Cords)
-local Hearts = require(ReplicatedStorage.Content.Hearts)
 local Wonders = require(ReplicatedStorage.Content.Wonders)
 local Calendar = require(game:GetService("ReplicatedStorage").Content.Calendar)
 local Config = require(Shared.Config)
@@ -53,13 +53,14 @@ local Forms = require(Shared.Forms)
 local Hollow = require(Shared.Hollow)
 local Lie = require(Shared.Lie)
 local Marvel = require(script.Marvel)
+local Pay = require(Shared.Pay)
 local Rounds = require(script.Rounds)
 local Sketch = require(Shared.Sketch)
 
 local Hills = {
 	Name = "Hills",
 	Dependencies = { "Big", "Land", "Mount", "Friends", "Hold", "Bag", "Story", "Nests" },
-	OptionalDependencies = { "Clouds", "Dew", "HeroStudio" },
+	OptionalDependencies = { "Clouds", "Dew", "HeroStudio", "Hud" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -75,6 +76,7 @@ local Hills = {
 				paws = {},
 				pulls = {},
 				treats = { day = 0, n = 0 },
+				paid = {},
 			}
 		end,
 	},
@@ -278,22 +280,23 @@ local function thank(player: any, leaves: boolean?)
 	local save = ctx:Section(player)
 	save.helped[row.key] = (save.helped[row.key] or 0) + 1
 	ctx:Dirty(player, "helped", row.key)
-	local stars = Config.STARS[1] + (Config.STARS[2] - Config.STARS[1]) * share
-	if event.see.called then
-		stars *= Config.CALLED.stars
-	end
-	stars = Bag:Add(player, "star", "all", math.floor(stars / 10 + 0.5) * 10, "hill")
+	local called = event.see.called == true
+	local stars = Pay.take(if called then row.key else "gong", save.paid, Calendar.day(ctx:Exact()))
+	ctx:Dirty(player, "paid")
+	stars = Bag:Add(player, "star", "all", stars, "hill")
 	local Dew = ctx:GetSystem("Dew")
 	if Dew then
 		Dew:Take(player, "hill")
 	end
 	Story:Sew(player, row.land, "hill")
-	if event.see.called and row.friend then
+	if called and row.friend then
 		Story:Sew(player, row.land, "ride") -- its own Hill, called
 	end
 	Friends:Remember(player, "hill")
+	-- Its own light comes only from one that has been called, whoever did it: the three stones are the way to it, no gong is.
 	if
-		row.friend
+		called
+		and row.friend
 		and not save.friends[row.land]
 		and Story:Hearts(player, row.land) >= needed(player, row.land)
 	then
@@ -418,18 +421,22 @@ local function enter(player: any): any
 	then
 		ctx:Fail("The door is over there.")
 	elseif key and Big:Size(key) > 1 then
-		ctx:Fail("You're too big for this door.")
+		ctx:Fail("You do not fit through this door.")
 	end
 	session.hollow = row.key
 	ctx:DirtySession(player, "hollow")
 	local x, y, z, turn = Hollow.inside(row)
 	Mount:Put(player, x, y, z, "hollow", turn)
 	Friends:Remember(player, "hollow")
-	-- One lost egg a day under each of them; it hops after whoever finds it.
+	-- One lost egg a day, under the first of them she goes into; it hops after whoever finds it.
 	local save, today = ctx:Section(player), Calendar.day(ctx:Now())
-	if save.egg[row.key] ~= today then
-		save.egg[row.key] = today
-		ctx:Dirty(player, "egg", row.key)
+	local found = false
+	for _, day in save.egg do
+		found = found or day == today
+	end
+	if not found then
+		save.egg = { [row.key] = today }
+		ctx:Dirty(player, "egg")
 		Nests:Give(player, { line = row.line, way = "lostEgg" })
 		ctx:RequestSave(player)
 	end
@@ -739,8 +746,8 @@ local function call(player: any, land: string)
 		ctx:Fail("It cannot hear you from here.")
 	end
 	-- It always hears: at once when nobody else is up, however near the gong is; else it waits for its turn and the stones go on shining.
-	if event and event.row == row then
-		return -- it is up already, that is what they wanted
+	if event and event.row == row and (event.see.called or ctx:Section(player).friends[land]) then
+		return -- it is up already, that is what they wanted; woken by a gong it gives no light, so it comes once more
 	end
 	if not table.find(heard, row.key) then
 		table.insert(heard, row.key)
@@ -749,10 +756,10 @@ local function call(player: any, land: string)
 	end
 end
 
--- The cord of a land: whoever has its ten hearts wakes the land once a real day, for everybody.
+-- The cord of a land: each hand lights the threads of the hearts she has, ten different ones wake the land, once a real day for each of them.
 local function cord(player: any, land: string): any
 	local row = Cords.ById[land]
-	if not row or not Wonders.ready(land) or Story:Hearts(player, land) < Hearts.ENOUGH then
+	if not row or not Wonders.ready(land) or marvel:Lit(player, land) == 0 then
 		ctx:Fail("You do not know its chord yet.")
 	elseif not Mount:Near(player, row.x, row.z, Cords.NEAR) then
 		ctx:Fail("It cannot hear you from here.")
@@ -760,6 +767,10 @@ local function cord(player: any, land: string): any
 		ctx:Fail("This cord is wound up until tomorrow.")
 	end
 	local at, sure = marvel:Pull(player, land)
+	local Hud = ctx:GetSystem("Hud")
+	if Hud then
+		Hud:Come(player, "cord") -- her friends hear it, also those who are somewhere else
+	end
 	return if sure then { at = at } else { rest = at }
 end
 
@@ -893,6 +904,12 @@ function Hills.Init(context)
 					ctx:Dirty(player, "paws", row.key)
 				end
 			end
+		end
+	end)
+
+	ctx.Bus:Subscribe("Story.Heart", function(player)
+		if player then
+			marvel:Sewn(player)
 		end
 	end)
 
