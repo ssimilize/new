@@ -104,6 +104,8 @@ function Place:_may(): string?
 		return "stroke" -- she sleeps
 	elseif ctx:Now() - self.sent < 1.5 or ctx:Now() < (ctx.Store:Get("session.Warm.free") or 0) then
 		return "stroke" -- that hand has given already
+	elseif see.phase == "soon" and ctx:Get("Big"):Free() < 1 then
+		return "stroke" -- she is warm: nobody gets smaller for her now
 	end
 	return "heart"
 end
@@ -357,6 +359,12 @@ function Place:_garden(now: number, dt: number)
 	self.show = max(0, self.show - dt)
 	if small and self.show > 0 then
 		want = FLOWERS
+		if see.phase == "soon" and see.call then -- warm, but a giant is about: the ring is a clock, the last bud opens when she gets up
+			open = math.max(
+				1,
+				math.floor(clamp((now - see.since) / max(see.call - see.since, 1), 0, 1) * FLOWERS)
+			)
+		end
 	end
 	local seen = 1 + self:_tall() / 16 * clamp(self.show, 0, 1)
 	while #self.flowers < want do
@@ -512,6 +520,9 @@ function Place:Step(see: any, now: number, dt: number)
 	elseif phase == "nap" or phase == "sleepy" then
 		how.mood = if t < 1.6 then "yawn" else "sleep"
 	else
+		if phase == "soon" and self.show > 0 and self.show < 3 then
+			how.look = foot * V(size * 0.5, size * 9, size * 5) -- up there she wants to go
+		end
 		self.mew -= dt
 		if self.mew <= 0 and self.warm < 0.5 then
 			self.mew = 7 + 3 * math.random()

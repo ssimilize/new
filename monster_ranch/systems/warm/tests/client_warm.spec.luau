@@ -64,7 +64,7 @@ return function(t)
 				expect(Warm:Now().glows).toBe(1)
 				expect(h:System("Big"):Free(p)).toBe(free - 1)
 				local waited = 0
-				while Warm:Now().phase ~= "call" and waited < 1500 do
+				while Warm:Now().phase ~= "call" and waited < 2400 do
 					live(5, 0.25)
 					waited += 5
 				end

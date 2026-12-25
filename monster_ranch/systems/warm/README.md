@@ -30,6 +30,7 @@ throws one to its tip, and down it goes.
 - **Every touch is answered**, at once and as large as whoever touches (`Place:_stroke`): a wave of warmth, hearts (over his own head when he is a house), a
   purr, an ear. There is a button as long as she can be reached, also while a hand rests and while she sleeps; then it only strokes.
 - After a touch the buds round her show what is missing: grey and small are the lights she still wants.
+- Warm, but a giant is about ("soon", 12 to 28 minutes by labs/warm/wait.spec): after a touch the ring of flowers is a clock, and she looks up to the sky.
 - **All her lights in her own body?** Then the kitten gets one of those: she becomes one size smaller, and the light that comes free flies.
 - **She grows backwards:** her front paws stay where they were, her back goes into the meadow (`TAKEN.md`).
 - She grows in six breaths, not evenly: each one holds still long enough to be seen.

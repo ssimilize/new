@@ -128,6 +128,19 @@ return function(t)
 			local w = start(1)
 			w.Until("soon")
 			w.Press(20)
+			local function open()
+				local n = 0
+				for _, one in w.place.flowers do
+					n += if one.bud then 0 else 1
+				end
+				return n
+			end
+			local early = open()
+			expect(early < #w.place.flowers).toBe(true) -- buds: she still waits
+			w.Live(300, 0.25)
+			w.Press(20)
+			expect(open() > early).toBe(true)
+			expect(w.Big:Size(w.key)).toBe(2) -- she is warm: that costs nobody her size
 			w.Until("call")
 			w.House()
 			w.Live(7)
