@@ -74,7 +74,9 @@ function Shot:Load()
 		return
 	end
 	local size = self.Mount:Size()
-	self.Mount:Take("cannon")
+	self.Mount:Take("cannon", function()
+		self:_lost()
+	end)
 	self.mine =
 		{ phase = "in", t = 0, from = self.Mount:Place(), size = size, tall = Big.SIZES[size + 1].studs }
 	self.carry = { hero = nil, body = self.mine.from, pose = "ride", studs = self.mine.tall }
@@ -250,6 +252,18 @@ function Shot:_mine(dt: number, beat: number)
 	self.tells:Step(dt, self.carry.body)
 	if mine.phase == "flies" and mine.t >= mine.flight.seconds then
 		self:_down()
+	end
+end
+
+-- Somebody else has her now (a fight, a hand): the cannon lets go of her and of the picture.
+function Shot:_lost()
+	if self.mine then
+		self.mine = nil
+		self.film:Release(0.5)
+		if self.sits then
+			self.sits:Stop()
+			self.sits = nil
+		end
 	end
 end
 

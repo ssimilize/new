@@ -108,9 +108,10 @@ local function land(player: any)
 	if one then
 		floats[name(player)] = nil
 		ctx:DirtyGlobal("floats", name(player))
-		if one.up then
+		local long = math.floor(ctx:Exact() - one.at)
+		if one.up and long > 1 then -- not when she gave it back at once
 			reel:Add(player, "floated")
-			ctx.Bus:Publish("Floated", player, { seconds = math.floor(ctx:Exact() - one.at) })
+			ctx.Bus:Publish("Floated", player, { seconds = long })
 		end
 	end
 end

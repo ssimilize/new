@@ -87,6 +87,9 @@ function Float:Go()
 	self.asks = false
 	if not ok or not said.ok or self.Mount:Busy() then
 		self.ctx.Stage.Sound:Play("nope")
+		if ok and said.ok then -- it was given, and somebody else has her meanwhile: back with it, or the server lets her fly on
+			self.ctx.Net:Request("Float", { on = false })
+		end
 		return
 	end
 	local at = self.Mount:Place()
@@ -99,10 +102,18 @@ function Float:Go()
 		return
 	end
 	self.held = nil
-	self.trip = Balloon.new(said.held)
+	local trip = Balloon.new(said.held)
+	self.trip = trip
 	self.at, self.speed, self.yaw = at.Position, Vector3.zero, select(2, at:ToOrientation())
 	self.groans = 0
-	self.Mount:Take("balloon")
+	self.Mount:Take(
+		"balloon",
+		function() -- a fight, a hand: somebody else has her now, and the balloon goes on alone
+			if self.trip == trip then
+				self:_over(nil)
+			end
+		end
+	)
 	self.carry = { hero = nil, body = at, pose = "ride", studs = 1 }
 	self.ctx.Stage.Sound:Play("creak", { at = self.at, pitch = 1.3 })
 	self.ctx.Stage.Sound:Play("whoosh", { at = self.at, pitch = 0.7 })

@@ -56,7 +56,13 @@ function Climb:Fly(from: number, lost: number)
 	local Stage = self.ctx.Stage
 	local at = self.Mount:Place().Position
 	local n, golden = Stalk.goal(from, lost, Stage.LandBeat())
-	self.Mount:Take("stalk")
+	self.Mount:Take("stalk", function() -- somebody else has her now
+		if self.trip then
+			self.trip = nil
+			self.film:Release(0.5)
+			self.film = nil
+		end
+	end)
 	self.trip = { flight = Stalk.flight(at.X, at.Y, at.Z, n), n = n, t = 0, golden = golden, last = at }
 	self.carry = { hero = nil, body = CFrame.new(at), pose = "ride", studs = 2 }
 	self.stands = nil
