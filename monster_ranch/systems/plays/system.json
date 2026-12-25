@@ -1,0 +1,34 @@
+{
+	"id": "plays",
+	"name": "Plays",
+	"purpose": "Rounds on a lawn for two to twelve players with equal lights: Hot Big, sock football, the floor is soup, relay of lights.",
+	"lane": "plays",
+	"milestone": "M2",
+	"moscow": "must",
+	"depends_on": [
+		"big",
+		"land",
+		"mount",
+		"bag",
+		"friends"
+	],
+	"api": [
+		"server Plays:In(player) -> land | nil",
+		"server Plays:Row(land) -> row | nil",
+		"server Plays:Wake(land)",
+		"client Plays:In() -> land | nil",
+		"client Plays:View(land) -> view | nil"
+	],
+	"events": [
+		"Events Go, Paid",
+		"Topics Began, Done"
+	],
+	"extension_points": [
+		"a game is a row in shared/Config GAMES and one module each in shared/Games, server/Games and client/Games"
+	],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 1,
+		"instances": 150
+	}
+}
