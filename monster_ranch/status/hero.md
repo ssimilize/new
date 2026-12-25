@@ -94,8 +94,9 @@ Newest last. A session that takes this lane over reads the tail first.
      a face, her dances are the ninth place. 4 of 4. Round the thumb is built and waits for `Mount:Aside` (body, #2651). Its new picture is in the line, NOT looked at yet.
   5. No frown at rest for any of 27 eyes x 14 brows (`Face.brow`, `lean`), proof `build/shots/hero_rest_faces.png`; anger keeps its bite. At home and beside a friend she rests with a
      smile and looks at whoever comes or moves (`client/Glad`, 2 of 2). NOT seen in Studio.
-  6. Green since the changes: Wear 33, acts 4, HeroRide 5, Hands 5, client_deeds 4, client_fond, client_fives, client_glad, client_nudged, client_shows, client_wheel. NOT run since:
-     `client_ride` (runs now), `client_guests`, `client_everybody`, `client_crowd`.
+  6. Green, each run by itself after the changes: Wear 33, acts 4, HeroRide 5, Hands 5, client_deeds 4, client_ride 2, client_guests 7, client_everybody 2, client_crowd 2, client_one,
+     client_hero 7, client_fond 6, client_fives, client_glad, client_nudged, client_shows, client_wheel, client_sings 4. By herself since then (`client/Sings`, `client/Stays`): she
+     sings on a cushion of the missing note as high as her monster is small, warms her hands at a camp's fire, balances on a monster that cannot hold its size. NOT seen in the game.
   7. In the line (`python tools/line.py hero --show`): the lead's film `hero/love` (strip and GIF), `hero/scarf`, `hero/fond`, `hero/tools`, `hero/wheel`, off and on her monster in three
      sizes, the jump from a hill's brow. Fast ones without a browser: `bond fond`, `bond film`, `bond two`.
   8. The wardrobe no longer loads every piece on every client (studio's `Index.luau`): line 10 of the stretch before this is done.
