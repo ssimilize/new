@@ -617,10 +617,12 @@ end
 function Place:_walk(at: Vector3)
 	for _, name in { "gate", "town", "eye" } do
 		local piece = self.pieces[name]
-		local from = if name == "eye"
-			then piece and piece.Nose:Lerp(piece.Head.Position, 0.4)
-			else piece and piece.At.Position
-		local near = piece ~= nil and ((from - at) * V(1, 0, 1)).Magnitude < piece.Size
+		local near = piece ~= nil
+			and (
+				if name == "eye"
+					then piece:Near(at)
+					else ((piece.At.Position - at) * V(1, 0, 1)).Magnitude < piece.Size
+			)
 		if near and not self.inside[name] then
 			piece:Touch(self.yard.player, "touch")
 		end

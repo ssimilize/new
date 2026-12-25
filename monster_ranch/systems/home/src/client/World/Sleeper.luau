@@ -7,7 +7,7 @@
 		one:Show(face, seconds, soft?)    a face of walk/shared/Umble. soft = only if he does not make one already
 		one.At                            the eye beside the gate, front +z, 22 studs across (Sleeper.WIDE times the one of before)
 		one.Head, one.Nose                the frame of his head; the tip of his nose
-		one.Size                          so near she touches him
+		one:Near(at) -> boolean           she stands against his face: a step from his walls
 		one.secret                        her first evening: nobody knows yet what lies there. He sleeps on whatever one does
 		one:Lamps(lit, most)              the string over his brow: as many burn as the home has lights
 		one:Destroy()
@@ -32,6 +32,7 @@ local LAZY = 0.5
 local STROKE = 17 -- studs from the ground under his nose
 local STAR = 0.007 -- a lamp is never smaller than this share of the way to it
 local LAMP = 2.4
+local FACE = { x = 40, back = -18, front = 62 } -- in the frame of his head: what mount lets nobody walk into, and a step
 local LIT, UNLIT = Color3.fromRGB(255, 226, 160), Color3.fromRGB(74, 66, 92)
 
 function Sleeper.sign(edge: number): any
@@ -56,7 +57,6 @@ function Sleeper.new(ctx: any, yard: any, edge: number): any
 		yard = yard,
 		edge = edge,
 		wait = 0,
-		Size = 30,
 		At = yard.plot,
 		Head = yard.plot,
 		Nose = yard.plot.Position,
@@ -124,6 +124,11 @@ end
 -- What face he makes just now; nil: he sleeps.
 function Sleeper:Face(): string?
 	return if self.till > self.clock then self.face else nil
+end
+
+function Sleeper:Near(at: Vector3): boolean
+	local there = self.Head:PointToObjectSpace(at)
+	return math.abs(there.X) < FACE.x and there.Z > FACE.back and there.Z < FACE.front
 end
 
 -- She has walked against him: a cheek, a paw. One eye, to see who that is.
