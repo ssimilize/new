@@ -133,11 +133,11 @@ function Sight.hull(line: string, form: number): any
 		for i = 1, #letters, 5 do
 			local x, z, r, low, high = string.byte(letters, i, i + 4)
 			local row = {
-				x = (x - 75) * 0.04,
-				z = (z - 75) * 0.04,
-				r = (r - 75) * 0.04,
-				low = (low - 75) * 0.04,
-				high = (high - 75) * 0.04,
+				x = (x - 79) * 0.04,
+				z = (z - 79) * 0.04,
+				r = (r - 48) * 0.04,
+				low = (low - 48) * 0.04,
+				high = (high - 48) * 0.04,
 			}
 			table.insert(hull.rows, row)
 			hull.r = max(hull.r, sqrt(row.x * row.x + row.z * row.z) + row.r)
