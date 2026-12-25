@@ -238,6 +238,7 @@ return function(t)
 			w.at[p] = { x = 0, z = 0, r = 0 }
 			local id = w.h:System("Nests"):Give(p, { line = "budling", way = "lostEgg" })
 			w:Egg(p, id).ask = 0
+			w:Tell(p, "Home.Up", { woke = false }) -- before that it asks for nothing
 			local c = w:Screen(p)
 			c:Advance(1)
 			expect(c:Problems()).toEqual({})
