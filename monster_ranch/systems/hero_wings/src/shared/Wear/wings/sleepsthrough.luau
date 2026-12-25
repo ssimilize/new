@@ -382,65 +382,67 @@ return {
 		end
 		spine:Paint(body, fur, { nap = brush, size = 0.22 })
 		put(body, "body", pin(1), { at = here * CFrame.new(0, 2.2, 0.9) })
-		-- The tail: four tiers of fur, each hangs over the next one, a cream point. (No seam and no rings: that is a bee.)
-		local EDGE = { -1.96, -1.46, -0.96, -0.48 }
+		-- The tail: one soft brush, broad in the middle, a dark stripe down its back, a cream tip. (No rings: that is a bee; no
+		-- tiers: that is a croissant.)
 		local TUFT = {
-			{ -2.5, 0.03, cream },
-			{ -2.36, 0.17, cream },
-			{ -2.14, 0.3, cream },
-			{ EDGE[1] - 0.02, 0.34, cream },
-			{ EDGE[1] + 0.03, 0.45, fur },
-			{ -1.7, 0.455, fur, true },
-			{ EDGE[2] - 0.03, 0.4, fur },
-			{ EDGE[2] + 0.03, 0.48, fur },
-			{ -1.2, 0.46, fur, true },
-			{ EDGE[3] - 0.03, 0.39, fur },
-			{ EDGE[3] + 0.03, 0.44, fur },
-			{ -0.72, 0.39, fur, true },
-			{ EDGE[4] - 0.03, 0.3, fur },
-			{ EDGE[4] + 0.03, 0.32, fur },
-			{ -0.1, 0.16, fur },
-			{ 0.1, 0.07, fur },
+			{ -2.62, 0.02 },
+			{ -2.5, 0.17, true },
+			{ -2.32, 0.32 },
+			{ -2.08, 0.43, true },
+			{ -1.8, 0.5 },
+			{ -1.5, 0.52, true },
+			{ -1.2, 0.5 },
+			{ -0.9, 0.43, true },
+			{ -0.62, 0.34 },
+			{ -0.36, 0.24, true },
+			{ -0.12, 0.15 },
+			{ 0.1, 0.07 },
 		}
 		local tufts = {}
-		for i = #TUFT, 1, -1 do
-			if far and TUFT[i][4] then
-				table.remove(TUFT, i) -- (rows that are only there so that it bends softly)
+		for _, row in TUFT do
+			if not (far and row[3]) then -- (rows that are only there so that it bends softly)
+				table.insert(tufts, { row[1], row[2], row[2] * 0.72, row[2] * 0.72 })
 			end
 		end
-		for i, row in TUFT do
-			tufts[i] = { row[1], row[2], row[2] * 0.74, row[2] * 0.74 }
+		local function zig(t: number): number
+			return 1 - 2 * abs(t % 1 - 0.5) * 2
 		end
+		local PALE = -1.98
 		local brushy = w.Loft.make(tufts, {
-			sides = if far then 6 else 14,
-			crisp = if far then 180 else 60,
-			colour = function(row)
-				return TUFT[clamp(row, 1, #TUFT)][3]
-			end,
+			sides = if far then 6 else 16,
+			crisp = 180,
+			colour = if far
+				then function(row)
+					return if tufts[clamp(row, 1, #tufts)][1] < PALE - 0.05 then cream else fur
+				end
+				else fur,
 		})
 		if not far then
+			local stripe = mix(fur, dark, 0.7)
+			local function wide(y: number): number
+				local t = clamp((y + 2.62) / 2.72, 0, 1)
+				return 0.24 * (math.sin(math.pi * t ^ 0.8)) ^ 0.7
+			end
+			-- The stripe on the side one sees: its edges are hairs that all lie towards the tip.
 			Cut.split(brushy, function(x, y, z)
-				-- Every tier ends in points, and is dark where the one above lies on it.
+				local side = if x > 0 then 1 else -1
+				local edge = wide(y) + 0.055 * zig(y * 3.4 + abs(x) * 2.6 + side * 0.21)
+				return if z > 0 then edge - abs(x) else -0.1
+			end, stripe)
+			-- The pale tip: long points that reach up into the brown.
+			Cut.split(brushy, function(x, y, z)
 				local a = math.atan2(x, z) / (2 * math.pi)
-				local best = -1
-				for i, edge in EDGE do
-					local k = (a * 7 + i * 0.5) % 1
-					local low = edge - 0.16 - 0.12 * (1 - 2 * abs(k - 0.5))
-					best = max(best, min(edge - y, y - low))
-				end
-				return best * 0.7
-			end, function(_, y)
-				return if y < EDGE[1] then mix(cream, dark, 0.3) else dark
-			end)
+				return (PALE + 0.17 * zig(a * 7 + 0.5) - y) * 0.7
+			end, cream)
 			Cut.split(brushy, function(x, y, z)
 				-- A few hairs.
 				local a = math.atan2(x, z) / (2 * math.pi)
-				local n = a * 11 + 0.3 * sin(y * 5)
+				local n = a * 9 + 0.3 * sin(y * 4)
 				local k = abs(n - math.floor(n) - 0.5)
-				local along = (y * 2.1 + math.floor(n) * 0.37) % 1
-				return min(0.012 - k * 0.09, 0.14 - abs(along - 0.5) * 0.45)
+				local along = (y * 1.5 + math.floor(n) * 0.37) % 1
+				return min(0.013 - k * 0.09, 0.12 - abs(along - 0.5) * 0.45)
 			end, function(_, y)
-				return if y < EDGE[1] then mix(cream, dark, 0.22) else mix(fur, dark, 0.55)
+				return if y < PALE then mix(cream, dark, 0.24) else mix(fur, dark, 0.5)
 			end)
 		end
 		put(brushy, "tail", function(x, _, _, out)
