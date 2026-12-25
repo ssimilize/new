@@ -93,7 +93,7 @@ return {
 			soft = 180,
 			colour = WOOL,
 			at = function(u, v)
-				return Lump.skin(u * TAU, v * Lump.HIGH * 0.999)
+				return Lump.skin(-u * TAU, v * Lump.HIGH * 0.999)
 			end,
 		})
 		-- Mended twice, by somebody who had other wool at hand.

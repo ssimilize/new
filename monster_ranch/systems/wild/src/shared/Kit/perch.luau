@@ -407,7 +407,7 @@ return {
 			colour = 0xFFFFFF,
 			at = function(u, v)
 				-- A flat tube, so that it has a wrong side too; it hangs through between two necks.
-				local a = u * TAU
+				local a = -u * TAU
 				local wide = 0.085 * (1 + 0.05 * math.cos(v * N * TAU))
 				return -math.cos(a) * wide, math.sin(a) * 0.028 - 0.16 * math.sin(v * math.pi), 0.5 - v
 			end,
