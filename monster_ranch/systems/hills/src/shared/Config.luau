@@ -34,6 +34,7 @@ local Config = {
 	UP = { 4.6, 11.4 }, -- between these two it is on its feet, and nothing to stand on
 	ITCH = 200, -- then it rolls about and scratches itself
 	SCRATCH = { stay = 25, run = 22, light = 24 }, -- seconds of work of the hands a spot wants
+	DOUBLE = 11, -- lights of one player: a hill and a house at the same time
 	APART = 0.3, -- so much counts when only one of a pair is scratched
 	TAP = 0.4, -- a tap is worth so many seconds, twice a second at most
 	RUN = 14, -- studs a second that count as galloping

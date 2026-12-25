@@ -3,7 +3,7 @@
 	Event: one Hill from the gong until it sleeps again. Pure: no clock, no services; the server, the bots and the specs drive the same thing.
 
 		Event.new(row, now, rng, called?) -> event
-		Event.step(event, now, dt, people) -> { fact }       people = { { user, x, z, size, lights, moved, tap, pull } }: all of the server
+		Event.step(event, now, dt, people) -> { fact }       people = { { user, x, z, size, lights, owns, moved, tap, pull } }: all of the server
 		    size, lights   the body one rides and what it holds       moved  studs since the last step
 		    tap   scratches since the last step                       pull   seconds held since the last step (already capped)
 		    facts, in order: { what = "mood" | "scratched" | "bump" | "ridden" | "found" | "pop" | "given" | "over", ... }
@@ -164,6 +164,24 @@ local function hands(there: number, wants: number): number
 	return min(there, wants * 1.5) / wants
 end
 
+-- The other one of two that want to be scratched at the same time. A called Hill has such a pair for whoever has a hill and a house to give:
+-- eleven lights, one body she rides and one friend set down (design/wild/DAY14.md 6).
+local function mate(event: Any, i: number): number?
+	local pair = event.row.spots[i].pair
+	if not pair and event.double then
+		local kind = event.row.spots[i].size
+		for k, other in event.row.spots do
+			if
+				other.kind == "light" and kind == 2
+				or other.size == 2 and event.row.spots[i].kind == "light"
+			then
+				return k
+			end
+		end
+	end
+	return pair
+end
+
 local function itch(event: Any, facts: { Any }, now: number, dt: number, near: { Any })
 	local see, row = event.see, event.row
 	local open, most = 0, Event.count(see.people)
@@ -183,6 +201,10 @@ local function itch(event: Any, facts: { Any }, now: number, dt: number, near: {
 	local left, busy = 0, {}
 	-- Alone, but with a second friend: a pair itches at once for her, too. She sets one of them down at the other foot.
 	local two = false
+	for _, p in near do
+		event.double = event.double
+			or see.called and see.people < 5 and (p.team or 1) > 1 and (p.owns or 0) >= Config.DOUBLE
+	end
 	if see.people < 2 then
 		for _, p in near do
 			two = two
@@ -192,10 +214,11 @@ local function itch(event: Any, facts: { Any }, now: number, dt: number, near: {
 	end
 	for i, spot in row.spots do
 		local now_ = see.spots[i]
-		local pair = spot.pair and see.spots[spot.pair]
-		local possible = spot.kind ~= "light" or event.can or now_ ~= false
+		local other = mate(event, i)
+		local pair = other and see.spots[other]
+		local possible = spot.kind ~= "light" or event.can or event.double or now_ ~= false
 		if now_ == false and possible then
-			if open < most or two and pair and pair < 100 then
+			if open < most or (two or event.double) and pair and pair < 100 then
 				see.spots[i], open = 0, open + 1
 			end
 			left += 1
@@ -235,7 +258,7 @@ local function itch(event: Any, facts: { Any }, now: number, dt: number, near: {
 			if there > 0 then
 				local wants = if spot.kind == "light" then 1 else max(1, spot.share * see.people)
 				-- Two that itch at the same time: scratch one, and the other is twice as bad.
-				local both = not pair or pair >= 100 or see.people < 2 and not two or event.busy[spot.pair]
+				local both = not pair or pair >= 100 or see.people < 2 and not two or event.busy[other]
 				event.work[i] += (dt * hands(there, wants) + taps * Config.TAP / wants) * (if both
 					then 1
 					else Config.APART)

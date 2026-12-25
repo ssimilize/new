@@ -155,7 +155,7 @@ local function gather(): { any }
 			local me = person(player)
 			me.moved = if me.x then math.sqrt((at.x - me.x) ^ 2 + (at.z - me.z) ^ 2) else 0
 			me.x, me.z, me.size = at.x, at.z, Big:Size(key)
-			me.lights = Costs.cost(me.size)
+			me.lights, me.owns = Costs.cost(me.size), Big:Pool(player)
 			me.team, me.pals = #Friends:Team(player), Friends:Out(player)
 			for _, pal in me.pals do
 				pal.lights = Costs.cost(pal.size)
