@@ -3,74 +3,127 @@ local Plush = require(game:GetService("ReplicatedStorage").Systems.WorldPlush.Pl
 
 local BUTTER, LILAC, CREAM = Plush.BUTTER, Plush.LILAC, Plush.CREAM
 
+-- ─── The headboard ───────────────────────────────────────────────────────────────────
+
+local HALF, COLUMNS, ROWS, SEAM = 118, 6, 4, 2.2 -- SEAM: half as wide as the rose band one sees
+local ARCH = { { -118, 112 }, { -98, 146 }, { -54, 168 }, { 0, 176 }, { 54, 168 }, { 98, 146 }, { 118, 112 } }
+
+local function arch(x: number): number
+	for i = 2, #ARCH do
+		local a, b = ARCH[i - 1], ARCH[i]
+		if x <= b[1] then
+			return a[2] + (b[2] - a[2]) * (x - a[1]) / (b[1] - a[1])
+		end
+	end
+	return ARCH[#ARCH][2]
+end
+
+-- Places from `from` to `to` in `count` pillows of `steps` pieces; a seam lies between two pillows with a line on each side of it.
+local function sewn(from: number, to: number, count: number, steps: number, seam: number): { { any } }
+	local list, wide = {}, (to - from) / count
+	for i = 1, count do
+		local a, b = from + (i - 1) * wide, from + i * wide
+		a, b = if i > 1 then a + seam else a, if i < count then b - seam else b
+		for k = 0, steps do
+			table.insert(list, { a + (b - a) * k / steps, i })
+		end
+	end
+	return list
+end
+
+local function headboard(make: any): any
+	local Shape = make.Shape
+	local edge = { { -HALF, 0 } }
+	for _, point in ARCH do
+		table.insert(edge, point)
+	end
+	table.insert(edge, { HALF, 0 })
+	local column, row = 2 * HALF / COLUMNS, 1 / ROWS
+	-- How far the cloth stands out, x across and v from the foot (0) to the arch (1): deep in every seam, round between them.
+	local function out(x: number, v: number): number
+		local dx = math.abs((x + HALF) / column - math.round((x + HALF) / column)) * column
+		local dy = if v < row / 2 then math.huge else math.abs(v / row - math.round(v / row)) * row * arch(x)
+		return 4 + 14 * (1 - math.exp(-(math.min(dx, dy) / 8) ^ 1.3))
+	end
+	local front = Shape.new()
+	local xs, vs = sewn(-HALF, HALF, COLUMNS, 5, SEAM), sewn(0, 1, ROWS, 4, SEAM / 150)
+	local points = {}
+	for i, x in xs do
+		points[i] = {}
+		for k, v in vs do
+			points[i][k] = front:Vertex(x[1], v[1] * arch(x[1]), out(x[1], v[1]))
+		end
+	end
+	for i = 1, #xs - 1 do
+		for k = 1, #vs - 1 do
+			local seam = xs[i][2] ~= xs[i + 1][2] or vs[k][2] ~= vs[k + 1][2]
+			local colour = if seam
+				then 0xDC6F98
+				elseif (xs[i][2] + vs[k][2]) % 2 == 0 then 0xF7A8C4
+				else 0xF394B6
+			front:Quad(points[i][k], points[i + 1][k], points[i + 1][k + 1], points[i][k + 1], colour, -1, 0)
+		end
+	end
+	front:Soft(60)
+	front:Shade({
+		top = 0.08,
+		bottom = 0.12,
+		hollow = 0.4,
+		contact = 0.1,
+		edge = 0.04,
+		fall = 0.05,
+		warm = 0.4,
+	})
+
+	local more = Shape.new()
+	more:Add(Shape.slab(edge, 14, { puff = 0, rings = 1, colour = 0xF394B6 }), 0, 0, -4)
+	-- Stitches lie in the seams, one after the other.
+	local function stitch(x0: number, v0: number, x1: number, v1: number)
+		local y0, y1 = v0 * arch(x0), v1 * arch(x1)
+		local long = math.sqrt((x1 - x0) ^ 2 + (y1 - y0) ^ 2)
+		more:Add(
+			Shape.box(Vector3.new(long, 1.7, 1.6), { colour = CREAM })
+				:Turn(0, 0, math.deg(math.atan2(y1 - y0, x1 - x0)))
+				:Minor(),
+			(x0 + x1) / 2,
+			(y0 + y1) / 2,
+			5
+		)
+	end
+	for i = 1, COLUMNS - 1 do
+		local x = -HALF + i * column
+		for k = 0, 11 do
+			stitch(x, (k + 0.25) / 12, x, (k + 0.75) / 12)
+		end
+	end
+	for k = 1, ROWS - 1 do
+		for i = 0, 17 do
+			local wide = 2 * HALF / 18
+			stitch(-HALF + (i + 0.25) * wide, k * row, -HALF + (i + 0.75) * wide, k * row)
+		end
+	end
+	for i = 1, COLUMNS - 1 do
+		for k = 1, ROWS - 1 do
+			local x = -HALF + i * column
+			local colour = if (i + k) % 2 == 0 then BUTTER else Plush.MINT
+			more:Add(Plush.button(Shape, 15, colour, Plush.RED), x, k * row * arch(x), 7)
+		end
+	end
+	local roll = {}
+	for i, point in ARCH do
+		roll[i] = { point[1], point[2] + 4, 2 }
+	end
+	more:Add(Plush.limb(Shape, roll, 15, LILAC, 9))
+	for _, side in { -1, 1 } do
+		more:Add(Plush.pompom(Shape, 38, CREAM, 3, 2), side * HALF, 114, 2)
+	end
+	return make.Craft.pieces({ make.Craft.piece(front, "Snow", { grain = 2.4 }) }, Plush.plain(make, more))
+end
+
 return {
-	-- The headboard of the bed, one field of it, 236 wide and 178 high: padded, with buttons where the seams cross, and a roll along
-	-- its curved top. Looks to +z; what stands beside it carries on.
-	["plush/headboard"] = {
-		landmark = true,
-		make = function(make)
-			local Shape = make.Shape
-			local top = {
-				{ -118, 112 },
-				{ -98, 146 },
-				{ -54, 168 },
-				{ 0, 176 },
-				{ 54, 168 },
-				{ 98, 146 },
-				{ 118, 112 },
-			}
-			local edge = { { -118, 0 } }
-			for _, point in top do
-				table.insert(edge, point)
-			end
-			table.insert(edge, { 118, 0 })
-			local board = Shape.slab(edge, 22, { puff = 12, rings = 1, colour = 0xF7A8C4 }):Soft(180)
-			local WIDE = 78 -- from button to button
-			local function lines(way: number)
-				return function(x: number, y: number): number
-					local across = (x * 0.707 + way * (y - 30) * 0.707) / WIDE / 0.707
-					return (across - math.round(across)) * WIDE * 0.707
-				end
-			end
-			local pieces = Plush.craft(make, board, {
-				unit = 120,
-				grain = 1.6,
-				fine = 0.7,
-				depth = 0.07,
-				stitch = 0.13,
-				seams = { lines(1), lines(-1) },
-				thread = 0xFFE9F1,
-			})
-			local more = Shape.new()
-			for row = 0, 3 do
-				for col = -1, 1 do
-					local x, y = (col + (row % 2) * 0.5) * WIDE, 30 + row * WIDE / 2
-					if math.abs(x) < 104 and y < 158 - math.abs(x) * 0.3 then
-						more:Add(
-							Plush.button(
-								Shape,
-								17,
-								if (row + col) % 2 == 0 then BUTTER else Plush.MINT,
-								Plush.RED
-							),
-							x,
-							y,
-							17
-						)
-					end
-				end
-			end
-			local roll = {}
-			for i, point in top do
-				roll[i] = { point[1], point[2] + 4, 0 }
-			end
-			more:Add(Plush.limb(Shape, roll, 15, LILAC, 9))
-			for _, side in { -1, 1 } do
-				more:Add(Plush.pompom(Shape, 38, CREAM, 3, 2), side * 118, 114, 0)
-			end
-			return make.Craft.pieces(pieces, Plush.plain(make, more))
-		end,
-	},
+	-- The headboard of the bed, one field of it, 236 wide and 178 high: rows of pillows in two pinks, sewn along true seams, with a button
+	-- where they cross, and a roll along its curved top. Looks to +z; what stands beside it carries on.
+	["plush/headboard"] = { landmark = true, make = headboard },
 	-- What somebody knits up there: the scarf hangs over the rim of the cushion all the way down to the grass, 357 high.
 	-- Whoever is of plush climbs it. The origin is the middle of the tower on the ground; it hangs on the side of +x.
 	["plush/scarf"] = {

@@ -811,6 +811,10 @@ function Night._dawn(user: number, player: any)
 	dawn(at, { won = true })
 end
 
+function Night.PlayerAdded(player)
+	ctx:Session(player).night = false -- in nobody's night
+end
+
 function Night.PlayerRemoving(player)
 	asks[player], quiet[player] = nil, nil
 	local own = live[player.UserId]

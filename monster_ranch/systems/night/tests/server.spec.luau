@@ -88,6 +88,22 @@ return function(t)
 		function w.row(p)
 			return h:Client(p).global.Night.open["u" .. p.UserId]
 		end
+		-- A thing somebody can still put a light into, and how large it is then: the emptiest one.
+		function w.room(seen)
+			local best, least, all = nil, math.huge, {}
+			for id, thing in seen.things do
+				local has = thing.lights + thing.coming
+				table.insert(
+					all,
+					string.format("%s size %d of %d, %d lights", id, thing.size, thing.cap, has)
+				)
+				if thing.size < thing.cap and (has < least or has == least and id < best) then
+					best, least = id, has
+				end
+			end
+			assert(best, "no thing has room: " .. table.concat(all, "; "))
+			return best, seen.things[best].size + 1
+		end
 		-- Advances until this is so.
 		function w.till(seconds, fn)
 			for _ = 1, seconds do
@@ -165,14 +181,11 @@ return function(t)
 			expect(w.h:Session(q, "Night").night).toBe(p.UserId)
 			local seen = w.h:Call(q, "Night.Look", { user = p.UserId })
 			expect(seen.hands["u" .. q.UserId]).toBe(Rules.GUEST)
-			local id
-			for one, thing in seen.things do
-				id = if thing.lights + thing.coming == 0 and thing.cap > 0 then one else id
-			end
 			w.till(30, function()
 				return w.row(p).phase == "on"
 			end)
-			expect(w.h:Call(q, "Night.Draw", { user = p.UserId, from = "me", to = id, size = 1 }).ok).toBe(
+			local id, size = w.room(w.h:Call(q, "Night.Look", { user = p.UserId }))
+			expect(w.h:Call(q, "Night.Draw", { user = p.UserId, from = "me", to = id, size = size }).ok).toBe(
 				true
 			)
 			expect(w.h:Call(q, "Night.Draw", { user = p.UserId, from = "me", to = "zzz", size = 1 }).ok).toBe(
@@ -273,11 +286,8 @@ return function(t)
 			w.till(30, function()
 				return w.row(p).phase == "on"
 			end)
-			local id
-			for one, thing in w.h:Call(p, "Night.Look", { user = p.UserId }).things do
-				id = if thing.lights + thing.coming == 0 and thing.cap > 0 then one else id
-			end
-			expect(w.h:Call(p, "Night.Draw", { user = p.UserId, from = "me", to = id, size = 1 }).ok).toBe(
+			local id, size = w.room(w.h:Call(p, "Night.Look", { user = p.UserId }))
+			expect(w.h:Call(p, "Night.Draw", { user = p.UserId, from = "me", to = id, size = size }).ok).toBe(
 				true
 			)
 			w.h:Advance(2)
