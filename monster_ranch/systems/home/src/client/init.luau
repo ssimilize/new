@@ -14,6 +14,7 @@
 	  Home:Go() -> ok, why               takes me to my gate
 	  Home:Errand() -> { x, z } | nil    where the next bit of what she would like to build lies (Errand)
 	  Home:Fetch(id, stars, stuff?, n?)  she would like this and has not enough: a pin shows where the rest is
+	  Home:Glass(id, { thing, at, radius, height } | nil)        your own thing at my home: seen through when it covers her
 	  Home:Act(user?, slot, guest?) -> seconds       it does its act now
 	  Home:RegisterSizes(name, fn(user, slot) -> size | nil)     drawn in this size for now, whatever is saved
 	  Home:RegisterFrame(name, fn(user, now) -> CFrame | nil)    where the whole ranch is just now
@@ -45,6 +46,7 @@ local Build = require(script.World.Build)
 local Folk = require(script.World.Folk)
 local Gains = require(script.World.Gains)
 local Gift = require(script.World.Gift)
+local Glass = require(script.World.Glass)
 local Inside = require(script.World.Inside)
 local Moods = require(script.World.Moods)
 local Near = require(script.World.Near)
@@ -106,6 +108,7 @@ local function furnish(yard: any)
 	yard:Extra("box", Box.new(ctx, yard))
 	yard:Extra("gains", Gains.new(ctx, yard))
 	yard:Extra("near", Near.new(ctx, yard))
+	yard:Extra("glass", Glass.new(ctx, yard))
 	yard:Extra("lawn", Lawn.new(ctx, yard))
 	yard:Extra("left", Left.new(ctx, yard))
 	yard:Extra("tuck", Tuck.new(ctx, yard))
@@ -683,6 +686,11 @@ end
 -- The next home step: what is missing of it.
 function Home:Fetch(id: string, stars: number, stuff: string?, n: number?)
 	errand:For(id, stars, stuff, n)
+end
+
+-- Something of another system stands at my home and may stand before the eye; nil before it goes back to the Kit.
+function Home:Glass(id: string, other: any?)
+	Glass.Other(id, other)
 end
 
 function Home:Go(): (boolean, any)

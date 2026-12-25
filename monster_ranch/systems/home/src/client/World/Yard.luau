@@ -305,6 +305,9 @@ function Yard:_drop(slot: string, seen: boolean?)
 	if self.room then
 		self.room:Let(piece)
 	end
+	if self.extras.glass then
+		self.extras.glass:Let(piece)
+	end
 	if self.player.piece == piece then
 		self.player:Free()
 		self.player.piece = nil
@@ -357,7 +360,12 @@ function Yard:_solid(slot: string, piece: any?)
 			return
 		end
 		-- The key: nobody shrinks what somebody else stands on (mount asks for it).
-		local tag = { home = self.user, key = Rules.key(self.user or 0, slot) }
+		-- The root: the camera may see through it.
+		local tag = {
+			home = self.user,
+			key = Rules.key(self.user or 0, slot),
+			root = piece.order[1] and piece.order[1].thing,
+		}
 		solids:Set(key, recipe, at.X, y, at.Z, yaw, scale, tag)
 	end
 end

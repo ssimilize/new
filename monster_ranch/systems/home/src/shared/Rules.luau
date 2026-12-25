@@ -411,4 +411,30 @@ function Rules.room(
 	return x, z
 end
 
+-- ─── Between the eye and her ─────────────────────────────────────────────────────────
+
+Rules.EDGE = 0.8 -- of its radius: most are round, and an edge may touch her
+local NEAR = 0.92 -- of the way from the eye to her: what she leans on is beside her
+
+-- Does this upright thing (foot at `at`) cover her?
+function Rules.covers(eye: Vector3, me: Vector3, at: Vector3, radius: number, height: number): boolean
+	local way = me - eye
+	local flat = way.X * way.X + way.Z * way.Z
+	if flat < 1 then
+		return false -- from right above nothing stands before anybody
+	end
+	local dx, dz = at.X - eye.X, at.Z - eye.Z
+	local near = math.clamp((dx * way.X + dz * way.Z) / flat, 0, NEAR)
+	local x, z = eye.X + way.X * near - at.X, eye.Z + way.Z * near - at.Z
+	local wide = radius * Rules.EDGE
+	if x * x + z * z > wide * wide then
+		return false
+	end
+	-- The line falls towards her: what matters is how low it gets while it is over the thing.
+	local reach = wide / math.sqrt(flat)
+	local first = eye.Y + way.Y * math.max(0, near - reach)
+	local last = eye.Y + way.Y * math.min(NEAR, near + reach)
+	return math.min(first, last) < at.Y + height and math.max(first, last) > at.Y
+end
+
 return Rules

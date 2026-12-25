@@ -80,7 +80,7 @@ end
 function Me:Ride(fn: (number, number) -> CFrame, seconds: number, options: any?)
 	local o = options or {}
 	local Mount, piece = mount(self), self.piece
-	if not Mount or not piece or not self:Near(piece) then
+	if not Mount or not piece or not o.fits and not self:Near(piece) then
 		return
 	end
 	self:Free()
