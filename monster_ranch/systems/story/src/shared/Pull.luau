@@ -624,12 +624,12 @@ local ICONS: { [string]: string } = {
 	home = "home",
 	eye = "home",
 	cloud = "cloud",
-	show = "camera",
+	show = "secret",
 	["new rival"] = "fight",
 	["new visit"] = "home",
 	["new cloud"] = "cloud",
 	["new law"] = "cloud",
-	["new wonder"] = "camera",
+	["new wonder"] = "secret",
 }
 Pull.ICONS = ICONS
 function Pull.icon(goal: any): string?
