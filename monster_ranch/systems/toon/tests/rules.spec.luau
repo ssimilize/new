@@ -51,16 +51,32 @@ return function(t)
 		local function flat()
 			return 8
 		end
-		it("throws the small one furthest, and a hill does not fit", function()
-			local last = math.huge
-			for size = 0, 2 do
-				local flight = Cannon.shot(size, 3, 8, flat)
-				local far = math.sqrt((flight.bx - Config.CANNON.x) ^ 2 + (flight.bz - Config.CANNON.z) ^ 2)
-				expect(far < last).toBe(true)
-				last = far
+		it(
+			"throws the small one furthest; a hill sits on it, tumbles down before it, and it is the cannon that flies",
+			function()
+				local last = math.huge
+				for size = 0, 2 do
+					local flight = Cannon.shot(size, 3, 8, flat)
+					local far =
+						math.sqrt((flight.bx - Config.CANNON.x) ^ 2 + (flight.bz - Config.CANNON.z) ^ 2)
+					expect(far < last).toBe(true)
+					last = far
+				end
+				local plug = Cannon.shot(3, 3, 8, flat)
+				local far = math.sqrt((plug.bx - Config.CANNON.x) ^ 2 + (plug.bz - Config.CANNON.z) ^ 2)
+				expect(far < last and far > 40).toBe(true) -- beside it, not on it: it comes down again
+				local loop, most = Config.CANNON.loop, 0
+				for t = 0, loop.seconds - 0.01, 0.05 do
+					local _, up = Cannon.loop(t)
+					most = math.max(most, up)
+				end
+				expect(most > 100).toBe(true)
+				local back, up, turned = Cannon.loop(loop.seconds - 0.001)
+				expect(back < 1 and up < 1).toBe(true)
+				expect(math.abs(turned / (2 * math.pi) - loop.turns) < 0.01).toBe(true) -- on its feet
+				expect(Cannon.loop(loop.seconds)).toBeNil()
 			end
-			expect(Cannon.shot(3, 3, 8, flat)).toBeNil()
-		end)
+		)
 		it("begins at the lip, ends on the ground and stays in the land, wherever it looks", function()
 			for beat = 0, 15 do
 				for size = 0, 2 do
@@ -108,13 +124,34 @@ return function(t)
 			expect(kitten > horse + 30).toBe(true)
 			expect(math.max(math.abs(kx), math.abs(kz)) < 450).toBe(true)
 		end)
-		it("bears a house for some seconds and a hill not at all", function()
+		it("bears a house for some seconds, and a hill under a single one not at all", function()
 			local _, _, _, house = fly(2, 4)
 			expect(house).toBeNil()
 			local _, _, _, long = fly(2, 9)
 			expect(long).toBe("bang")
 			local _, _, _, hill = fly(3, 1)
 			expect(hill).toBe("bang")
+		end)
+		it("needs two for a house and four for a hill, and they burst one after the other", function()
+			expect(Balloon.lifts(1, 1) and Balloon.lifts(2, 2) and Balloon.lifts(3, 4)).toBe(true)
+			expect(Balloon.lifts(2, 1) or Balloon.lifts(3, 3)).toBe(false)
+			for size, held in { [2] = 2, [3] = 4 } do
+				local trip, pops, over, y, most = Balloon.new(held), 0, nil, 8, 0
+				local t = 0
+				while over ~= "bang" and t < 60 do
+					local _, vy
+					_, vy, _, over = Balloon.step(trip, 0.1, 0, y, 0, size, 0, 0, 8)
+					y, t, most = y + vy * 0.1, t + 0.1, math.max(most, y)
+					pops += if over == "pop" then 1 else 0
+				end
+				expect(pops).toBe(held - 1)
+				expect(most > 8 + 18 and y < most - 8).toBe(true) -- over the grass, and lower with every one
+				expect(math.abs(t - held * Config.POST.holds[size + 1]) < 1).toBe(true)
+			end
+			-- all four, and then small: higher than anybody
+			local _, one = fly(0, 30)
+			local _, four = fly(0, 30, Balloon.new(4))
+			expect(four > one + 40).toBe(true)
 		end)
 		it("ends by itself, and is never faster than what is lent", function()
 			local _, _, _, over = fly(0, Config.POST.seconds + 2)

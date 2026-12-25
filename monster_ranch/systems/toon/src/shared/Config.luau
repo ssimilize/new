@@ -30,12 +30,17 @@ Config.CANNON = {
 	round = 16, -- beats
 	reach = 34,
 	fuse = 4, -- beats, if nobody presses
-	-- how far, how high over the higher end, how long. A hill does not fit: the cannon hops and that is all
+	-- how far, how high over the higher end, how long. A hill does not fit: she sits on it like a plug, and it is the cannon that flies
 	shots = {
 		{ far = 304, high = 96, seconds = 4 },
 		{ far = 190, high = 62, seconds = 2.9 },
 		{ far = 86, high = 40, seconds = 2 },
+		{ far = 74, high = 26, seconds = 1.7 },
 	},
+	plug = 17, -- so high over the ground sits the hill on it
+	pumps = 3, -- studs it lifts her with every beat of the fuse
+	loop = { seconds = 3.4, high = 150, back = 120, turns = 3 }, -- where it goes without her
+	wide = 40, -- studs more of reach for a hill
 	lend = 125, -- studs a second her client may be as fast
 }
 
@@ -50,11 +55,15 @@ Config.POST = {
 	seconds = 95,
 	wind = 26, -- studs a second
 	thumb = 15, -- what one can steer against it
-	most = 1, -- the largest body that gets in
+	needs = { 1, 1, 2, 4 }, -- balloons that lift each size. Who has too few holds them by the rope until there are enough
+	wide = { 0, 0, 14, 44 }, -- studs more of reach for the large ones
+	keeps = 30, -- seconds one holds them without rising
+	more = 0.15, -- so much higher with every balloon she does not need
 	lend = 46,
-	-- over the ground, by size: small is light. A house sinks, and after `holds` seconds the balloon has had enough; a hill, at once
-	high = { 150, 92, 22, 0 },
-	holds = 5,
+	-- over the ground, by size: small is light. Under the large ones a balloon has had enough after `holds` seconds, one after the other;
+	-- a single one with a hill on it, at once
+	high = { 150, 92, 22, 30 },
+	holds = { 0, 0, 5, 3.5 },
 	-- round the land, over what one likes to see from above
 	way = {
 		{ -430, -420 },

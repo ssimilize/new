@@ -6,8 +6,9 @@ return function(T)
 		Actions = {
 			-- At the hat cannon. shot = false: I am in it (-> { ok }), the server lends me the speed; true: off I go
 			Cannon = { args = T.struct({ shot = T.boolean }), rate = 2 },
-			-- At the balloon post: into a basket (-> { ok }), or let go
-			Float = { args = T.struct({ on = T.boolean }), rate = 2 },
+			-- At the balloon post: a balloon more (-> { ok, held = how many I have, up = they lift me now }), or let go of all.
+			-- With pop one of them has burst. Without a basket near it only asks whether they are enough by now
+			Float = { args = T.struct({ on = T.boolean, pop = T.optional(T.boolean) }), rate = 4 },
 			-- I hit the gong, as large as I am
 			Gong = { args = T.none, rate = 1 },
 			-- I lean on the dog with all I am, a house at least (-> { ok }): he rolls away from me for ten seconds
@@ -16,7 +17,7 @@ return function(T)
 			Top = { args = T.none, rate = 1 },
 		},
 		Events = {
-			-- { what, user, size }: what = "load" | "shot" | "gong" | "top"; { what = "chord", users, stars }: all four dents at once
+			-- { what, user, size }: what = "load" | "shot" (size 3: it is the cannon that flies) | "gong" | "top"; { what = "chord", users, stars }: all four dents at once
 			"Fact",
 		},
 		Topics = {

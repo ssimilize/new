@@ -4,11 +4,11 @@
 
 	Save      day = the last day the chord of the dents paid (Calendar.day)      top = the same for the top of the beanstalk
 	          under = the same for going under the dog while he is held up      film = the same for the film at the Crow Screen
-	Global    dents = { [n] = unix until when it hums | 0 }      floats = { [u<id>] = { n = basket, at = unix } }
+	Global    dents = { [n] = unix until when it hums | 0 }      floats = { [u<id>] = { at = unix, held = balloons, up = in the air } }
 	          lean = { at = unix, x, z }: who leans on the dog, seen from his middle (land's Dog.Leant)
 	          empty = { [n] = unix when the next balloon hangs there }      lift, bloom: the top of the beanstalk (Sky)
 	          film = { at, scenes }: runs on the bed sheet now (Reel, shared/Film)
-	Cheats    a cannon from afar, a balloon as a hill, a dog who rolls for a kitten, a dent in a body she has not: place and size are the
+	Cheats    a cannon from afar, a hill under one balloon, a dog who rolls for a kitten, a dent in a body she has not: place and size are the
 	          server's. The speed that is lent is that of the toy, for as long as it lasts.
 ]]
 
@@ -19,6 +19,7 @@ local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Shared = ReplicatedStorage.Systems.Toon
 local Config = require(Shared.Config)
 local Round = require(Shared.Round)
+local Balloon = require(Shared.Balloon)
 local Dents = require(Shared.Dents)
 local Stalk = require(Shared.Stalk)
 local Reel = require(script.Reel)
@@ -107,8 +108,10 @@ local function land(player: any)
 	if one then
 		floats[name(player)] = nil
 		ctx:DirtyGlobal("floats", name(player))
-		reel:Add(player, "floated")
-		ctx.Bus:Publish("Floated", player, { seconds = math.floor(ctx:Exact() - one.at) })
+		if one.up then
+			reel:Add(player, "floated")
+			ctx.Bus:Publish("Floated", player, { seconds = math.floor(ctx:Exact() - one.at) })
+		end
 	end
 end
 
@@ -118,31 +121,61 @@ local function float(player: any, args: any): any
 		return { ok = true }
 	end
 	local state, now, P = ctx:Global(), ctx:Exact(), Config.POST
-	if state.floats[name(player)] or Mount:Busy(player) or Mount:Behind(player) or size(player) > P.most then
+	local one, large = state.floats[name(player)], size(player)
+	if args.pop then
+		if not one or not one.up then
+			return { ok = false }
+		end
+		one.held -= 1
+		if one.held < 1 then
+			land(player)
+		else
+			ctx:DirtyGlobal("floats", name(player))
+		end
+		return { ok = true, held = math.max(one.held, 0) }
+	end
+	if one and one.up or Mount:Busy(player) or Mount:Behind(player) then
 		return { ok = false }
 	end
-	for n, basket in P.baskets do
-		if (state.empty[n] or 0) <= now and Mount:Near(player, P.x + basket[1], P.z + basket[2], P.reach) then
-			state.empty[n] = now + P.regrows
-			state.floats[name(player)] = { n = n, at = now }
-			ctx:DirtyGlobal("empty")
-			ctx:DirtyGlobal("floats", name(player))
-			Mount:Lend(player, { studs = P.lend }, P.seconds + 5)
-			return { ok = true }
+	local held = if one then one.held else 0
+	if not Balloon.lifts(large, held) then
+		for n, basket in P.baskets do
+			if
+				(state.empty[n] or 0) <= now
+				and Mount:Near(player, P.x + basket[1], P.z + basket[2], P.reach + P.wide[large + 1])
+			then
+				state.empty[n] = now + P.regrows
+				ctx:DirtyGlobal("empty")
+				held += 1
+				break
+			end
 		end
 	end
-	return { ok = false }
+	local up = Balloon.lifts(large, held)
+	if held == (if one then one.held else 0) and not up then
+		return { ok = false }
+	end
+	state.floats[name(player)] = { at = now, held = held, up = up }
+	ctx:DirtyGlobal("floats", name(player))
+	if up then
+		Mount:Lend(player, { studs = P.lend }, P.seconds + 5)
+	end
+	return { ok = true, held = held, up = up }
 end
 
 -- ─── Cannon and gong ─────────────────────────────────────────────────────────────────
 
 local loaded: { [any]: number } = setmetatable({}, { __mode = "k" }) :: any
+local back = -math.huge -- when the cannon is down again
 
 local function cannon(player: any, args: any): any
 	local C, now = Config.CANNON, ctx:Exact()
 	if args.shot then
 		if loaded[player] and now - loaded[player] < 10 then
 			loaded[player] = nil
+			if size(player) == 3 then
+				back = now + C.loop.seconds
+			end
 			tell({ what = "shot", user = player.UserId, size = size(player) })
 			reel:Add(player, "shot")
 			ctx.Bus:Publish("Shot", player, { size = size(player) })
@@ -150,7 +183,13 @@ local function cannon(player: any, args: any): any
 		end
 		return { ok = false }
 	end
-	if Mount:Busy(player) or Mount:Behind(player) or not Mount:Near(player, C.x, C.z, C.reach) then
+	local reach = C.reach + (if size(player) == 3 then C.wide else 0)
+	if
+		now < back
+		or Mount:Busy(player)
+		or Mount:Behind(player)
+		or not Mount:Near(player, C.x, C.z, reach)
+	then
 		return { ok = false }
 	end
 	loaded[player] = now
@@ -228,7 +267,7 @@ end
 function Toon.Init(context)
 	ctx = context
 	Bag, Big, Mount = ctx:GetSystem("Bag"), ctx:GetSystem("Big"), ctx:GetSystem("Mount")
-	dents, rang = Dents.new(), -math.huge
+	dents, rang, back = Dents.new(), -math.huge, -math.huge
 	local state = ctx:Global()
 	state.dents, state.floats, state.empty = { 0, 0, 0, 0 }, {}, { 0, 0, 0, 0 }
 	Mount:Frames("dog", Round.where, Round.room) -- before he lies down he turns round with everybody on his back
@@ -264,7 +303,7 @@ function Toon.Init(context)
 		reel:Look(now)
 		for _, player in ctx:Players() do
 			local one = state.floats[name(player)]
-			if one and (now - one.at > Config.POST.seconds + 3 or size(player) == 3) then
+			if one and now - one.at > (if one.up then Config.POST.seconds + 3 else Config.POST.keeps) then
 				land(player)
 			end
 		end

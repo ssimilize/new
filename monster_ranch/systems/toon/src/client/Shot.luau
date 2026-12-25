@@ -1,6 +1,7 @@
 --[[
 	Shot: the hat cannon. It looks about by itself; whoever climbs in flies where it looks when it goes off, on a beat: at the next one after
-	a press, or when the fuse is down. A hill does not fit.
+	a press, or when the fuse is down. A hill does not fit: she sits on it like a plug, every beat pumps her a little higher, and then it is
+	the cannon that flies, over and over, while she tumbles down before it.
 
 	  Shot.new(ctx) -> shot      shot:Offer(at) -> offer | nil      shot:Load()      shot:Press()
 	  shot:Step(dt, at, beat, near)      shot:Fact({ what = "load" | "shot", user, size })      what others do
@@ -17,6 +18,7 @@ local Config = require(Shared.Config)
 local C = Config.CANNON
 local IN = 0.55 -- seconds of the hop into it
 local DEEP = { 7, 4, -2 } -- how far behind the lip each size sits: of a house one sees all but its seat
+local HALF = 7 -- studs from the foot of the cannon to the middle it turns over
 local KICK = 9 -- studs back
 
 local Shot = {}
@@ -30,6 +32,7 @@ function Shot.new(ctx: any): any
 		kick = 0, -- 1 = just now
 		gulp = 0,
 		mine = nil :: any,
+		away = nil :: number?, -- seconds since a hill has sent it off
 		asks = false,
 		tells = Tells.new(ctx),
 	}, Shot)
@@ -41,13 +44,8 @@ end
 
 function Shot:Offer(at: Vector3): any
 	local dx, dz = at.X - C.x, at.Z - C.z
-	if
-		self.mine
-		or self.asks
-		or self.Mount:Busy()
-		or dx * dx + dz * dz > C.reach * C.reach
-		or self.Mount:Size() > #C.shots - 1
-	then
+	local reach = C.reach + (if self.Mount:Size() == 3 then C.wide else 0)
+	if self.mine or self.away or self.asks or self.Mount:Busy() or dx * dx + dz * dz > reach * reach then
 		return nil
 	end
 	return {
@@ -57,7 +55,7 @@ function Shot:Offer(at: Vector3): any
 		z = C.z,
 		y = self:_floor() + C.up,
 		up = 6,
-		reach = C.reach + 20,
+		reach = reach + 20,
 		fn = function()
 			self:Load()
 		end,
@@ -65,7 +63,7 @@ function Shot:Offer(at: Vector3): any
 end
 
 function Shot:Load()
-	if self.mine or self.asks or self.Mount:Busy() then
+	if self.mine or self.away or self.asks or self.Mount:Busy() then
 		return
 	end
 	self.asks = true
@@ -80,6 +78,10 @@ function Shot:Load()
 	self.mine =
 		{ phase = "in", t = 0, from = self.Mount:Place(), size = size, tall = Big.SIZES[size + 1].studs }
 	self.carry = { hero = nil, body = self.mine.from, pose = "ride", studs = self.mine.tall }
+	if size == 3 then
+		local pet = self.Mount:Body()
+		self.sits = pet and pet:Do("sit")
+	end
 	self.ctx.Stage.Sound:Play("jump", { at = self.mine.from.Position })
 	local Camera = self.ctx.Stage.Camera
 	self.film = Camera:Take({
@@ -91,7 +93,17 @@ function Shot:Load()
 			local body = self.carry.body.Position
 			local a = mine and mine.angle or C.turn
 			local out = Vector3.new(math.sin(a), 0, math.cos(a))
-			if not mine or mine.phase ~= "flies" then
+			if mine and mine.size == 3 then
+				-- From the side, and far enough for both: what flies here is the cannon.
+				local base = Vector3.new(C.x, self:_floor(), C.z)
+				local side = Vector3.new(out.Z, 0, -out.X)
+				return Camera.look(
+					base + side * 230 + out * 60 + Vector3.new(0, 64, 0),
+					base + out * 6 + Vector3.new(0, 74, 0)
+				),
+					64,
+					body
+			elseif not mine or mine.phase ~= "flies" then
 				-- Over the cannon's shoulder, so that one sees where it looks.
 				local base = Vector3.new(C.x, self:_floor(), C.z)
 				return Camera.look(
@@ -127,6 +139,12 @@ function Shot:_bang(size: number, beat: number, mine: boolean)
 	local Stage = self.ctx.Stage
 	Stage.Sound:Play("launch", { at = at, pitch = 1.25 - size * 0.18 })
 	Stage.Sound:Play("bang", { at = at, pitch = 1.1 - size * 0.12 })
+	if size == 3 then
+		self.away = 0
+		Stage.Sound:Play("whoosh", { at = at, pitch = 0.6 })
+		Stage.Sound:Play("spin", { at = at, pitch = 0.7 })
+		Stage.Fx:Burst("poof", at, { size = 9 })
+	end
 	Stage.Fx:Burst("rocket", at, { size = 4 + size * 1.5 })
 	Stage.Fx:Burst("confetti", at, { size = 4 + size })
 	Stage.Camera:Shake(if mine then 0.7 else 0.35, at)
@@ -155,10 +173,20 @@ function Shot:_mine(dt: number, beat: number)
 		mine.angle = Cannon.angle(beat)
 		local out = Vector3.new(math.sin(mine.angle), 0, math.cos(mine.angle))
 		local x, y, z = Cannon.muzzle(beat, floor)
-		local seat = CFrame.lookAlong(
-			Vector3.new(x, y - mine.tall * 0.4, z) - out * DEEP[mine.size + 1],
-			out + Vector3.yAxis * 0.5
-		)
+		local seat
+		if mine.size == 3 then
+			-- On top of it. It blows into her with every beat; she rises, and trembles more and more.
+			local since = if mine.phase == "waits" then beat - mine.loaded else 0
+			local up = math.floor(since) + math.min(1, since % 1 * 4)
+			local shiver = 0.012 * since * math.sin(mine.t * 46)
+			seat = CFrame.lookAlong(Vector3.new(C.x, floor + C.plug + up * C.pumps, C.z), out)
+				* CFrame.Angles(shiver, 0, shiver * 1.6)
+		else
+			seat = CFrame.lookAlong(
+				Vector3.new(x, y - mine.tall * 0.4, z) - out * DEEP[mine.size + 1],
+				out + Vector3.yAxis * 0.5
+			)
+		end
 		if mine.phase == "in" then
 			local s = math.min(mine.t / IN, 1)
 			local from = mine.from
@@ -176,6 +204,13 @@ function Shot:_mine(dt: number, beat: number)
 					"tick",
 					{ at = seat.Position, pitch = 1 + 0.12 * (beat - mine.loaded) }
 				)
+				if mine.size == 3 then
+					self.gulp = 1
+					self.ctx.Stage.Sound:Play(
+						"creak",
+						{ at = seat.Position, pitch = 0.6 + 0.1 * (beat - mine.loaded) }
+					)
+				end
 				self.ctx.Stage.Fx:Burst(
 					"sparks",
 					Vector3.new(C.x, floor + C.up + 10, C.z) - out * 10,
@@ -201,7 +236,13 @@ function Shot:_mine(dt: number, beat: number)
 		local nx, ny, nz = Cannon.at(flight, math.min(mine.t + 0.05, flight.seconds))
 		local way = Vector3.new(nx - x, ny - y, nz - z)
 		mine.way = if way.Magnitude > 0.01 then way else mine.way or Vector3.zAxis
-		self.carry.body = CFrame.lookAlong(Vector3.new(x, y, z), mine.way)
+		self.carry.body = CFrame.lookAlong(
+			Vector3.new(x, y, z),
+			if mine.size == 3
+				then Vector3.new(mine.way.X, 0, mine.way.Z)
+					+ Vector3.yAxis * 0.001 -- upright, still sitting: she has not understood it yet
+				else mine.way
+		)
 	end
 	self.Mount:Carry(self.carry)
 	local pet = self.Mount:Body()
@@ -219,7 +260,11 @@ function Shot:_down()
 	self.carry.body = CFrame.lookAlong(at, if flat.Magnitude > 0.01 then flat else Vector3.zAxis)
 	self.carry.speed = 26 -- she runs on
 	self.mine = nil
-	self.film:Release(0.7)
+	self.film:Release(if mine.size == 3 then 2.2 else 0.7)
+	if self.sits then
+		self.sits:Stop()
+		self.sits = nil
+	end
 	self.Mount:Give("cannon")
 	self.Mount:Fling(34)
 	local Stage = self.ctx.Stage
@@ -236,10 +281,14 @@ function Shot:Step(dt: number, _: Vector3, beat: number, near: boolean)
 	end
 	self.row = self.row or self:_row()
 	if not self.row then
+		self.away = nil
 		return
 	end
 	self.kick = math.max(0, self.kick - dt * 1.6)
 	self.gulp = math.max(0, self.gulp - dt * 3)
+	if self.away and self:_away(dt, beat) then
+		return
+	end
 	-- It turns with everything on it, jumps back when it goes off, and swallows with its whole body.
 	local out = Vector3.new(math.sin(C.turn), 0, math.cos(C.turn))
 	local back = self.kick * self.kick
@@ -250,6 +299,40 @@ function Shot:Step(dt: number, _: Vector3, beat: number, near: boolean)
 			* CFrame.Angles(0, Cannon.angle(beat) - C.turn, 0)
 			* CFrame.new(-C.x - out.X * back * KICK, 0, -C.z - out.Z * back * KICK)
 	)
+end
+
+-- The cannon flies: backwards, over and over, and down again on its place.
+function Shot:_away(dt: number, beat: number): boolean
+	local before = self.away
+	self.away += dt
+	local back, up, turned = Cannon.loop(self.away)
+	local floor = self:_floor()
+	local Stage = self.ctx.Stage
+	if not back then
+		self.away = nil
+		self.kick, self.gulp = 0, 1
+		local at = Vector3.new(C.x, floor, C.z)
+		Stage.Sound:Play("thud", { at = at, pitch = 0.7 })
+		Stage.Sound:Play("jump", { at = at, pitch = 0.6 })
+		Stage.Fx:Burst("land", at, { size = 6 })
+		Stage.Camera:Shake(0.4, at)
+		return false
+	end
+	local out = Vector3.new(math.sin(C.turn), 0, math.cos(C.turn))
+	local side = Vector3.new(out.Z, 0, -out.X)
+	local middle = Vector3.new(C.x, floor + HALF, C.z)
+	local yaw = Cannon.angle(beat) - C.turn
+	if math.floor(before * 9) < math.floor(self.away * 9) then
+		Stage.Fx:Burst("poof", middle - out * back + Vector3.new(0, up, 0), { size = 3 })
+	end
+	self.Land:Lay(
+		self.row,
+		CFrame.new(middle - out * back + Vector3.new(0, up, 0))
+			* CFrame.Angles(0, yaw, 0)
+			* CFrame.fromAxisAngle(side, -turned)
+			* CFrame.new(-middle)
+	)
+	return true
 end
 
 function Shot:_row(): any

@@ -4,7 +4,10 @@
 
 		Cannon.angle(beat) -> radians                 0 = south, a quarter turn = east
 		Cannon.muzzle(beat, floor) -> x, y, z         floor: the ground under it
-		Cannon.shot(size, beat, floor, ground) -> flight | nil      ground(x, z) -> height. A hill does not fit
+		Cannon.shot(size, beat, floor, ground) -> flight      ground(x, z) -> height. A hill does not fit into it: she sits on it, it
+		                                              goes off below her, and then the cannon flies
+		Cannon.loop(t) -> along, up, turned | nil     the cannon itself, t seconds after a hill has plugged it: studs behind it, over
+		                                              the ground, and how far it has turned over; nil = it stands again
 		Cannon.at(flight, t) -> x, y, z               t in seconds, 0 to flight.seconds
 		Cannon.goes(loaded, beat, pressed) -> beat | nil      when it goes off: on a beat, when one presses or when the fuse is down
 ]]
@@ -33,13 +36,13 @@ function Cannon.muzzle(beat: number, floor: number): (number, number, number)
 	return C.x + math.sin(a) * C.out, floor + C.up, C.z + math.cos(a) * C.out
 end
 
-function Cannon.shot(size: number, beat: number, floor: number, ground: (number, number) -> number): Flight?
+function Cannon.shot(size: number, beat: number, floor: number, ground: (number, number) -> number): Flight
 	local shot = C.shots[size + 1]
-	if not shot then
-		return nil
-	end
 	local a = Cannon.angle(beat)
 	local ax, ay, az = Cannon.muzzle(beat, floor)
+	if size == 3 then
+		ax, ay, az = C.x, floor + C.plug + C.fuse * C.pumps, C.z
+	end
 	local bx, bz = C.x + math.sin(a) * shot.far, C.z + math.cos(a) * shot.far
 	return {
 		ax = ax,
@@ -59,6 +62,15 @@ function Cannon.at(flight: Flight, t: number): (number, number, number)
 	return flight.ax + (flight.bx - flight.ax) * s,
 		flight.ay + (flight.by - flight.ay) * s + 4 * (flight.high + lift / 2) * s * (1 - s),
 		flight.az + (flight.bz - flight.az) * s
+end
+
+function Cannon.loop(t: number): (number?, number?, number?)
+	local L = C.loop
+	if t < 0 or t >= L.seconds then
+		return nil, nil, nil
+	end
+	local s = t / L.seconds
+	return L.back * math.sin(s * math.pi), 4 * L.high * s * (1 - s), L.turns * 2 * math.pi * s
 end
 
 function Cannon.goes(loaded: number, beat: number, pressed: number?): number?

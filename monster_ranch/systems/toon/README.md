@@ -6,8 +6,8 @@ Page: `design/wild/lands/toon.md`, places `four corners`, `four dents`, wet ston
 
 | What | Where | What it asks |
 |---|---|---|
-| the hat cannon (SW, -552, 552) | `shared/Cannon`, `client/Shot` | climb in, it looks about by itself; press when it looks where you want to go (it goes off on the next beat, or when the fuse is down). A kitten flies 304 studs, a horse 190, a house 86 and sits in the muzzle with its seat; a hill does not fit |
-| the balloon post (NW, -552, -552) | `shared/Balloon`, `client/Float` | hop into a basket, the wind blows once round the land, the thumb steers a little. Small is light: a kitten goes up to 150 over the ground, a horse to 92; a house sinks and after five seconds it bursts. Jump lets go |
+| the hat cannon (SW, -552, 552) | `shared/Cannon`, `client/Shot` | climb in, it looks about by itself; press when it looks where you want to go (it goes off on the next beat, or when the fuse is down). A kitten flies 304 studs, a horse 190, a house 86 and sits in the muzzle with its seat. A hill does not fit: she sits on it like a plug, every beat pumps her higher, and then it is the cannon that flies, three times over, and comes down on its place |
+| the balloon post (NW, -552, -552) | `shared/Balloon`, `client/Float` | hop into a basket, the wind blows once round the land, the thumb steers a little. Small is light: a kitten goes up to 150 over the ground, a horse to 92; a house sinks and after five seconds it bursts. Large ones take several (`POST.needs`): two lift a house, all four a hill, who hangs 30 over the grass until they have burst one by one. Who has too few holds them by the rope for half a minute, and rises as soon as she is light enough. Jump lets go |
 | the gong stone (NE, 552, -552) | `client/Bell` | sounds as large as you are, everybody smaller within its reach hops. For a minute before a Hill wakes it trembles and leans to where that one lies |
 | four dents (133..180, 359..398) | `shared/Dents`, server, `client/Prints` | stand in the print of your size: it hums for 20 s more. All four are a chord, alone (pour quickly) or with friends: everybody flies, 40 stars once a day |
 | the beanstalk (-380, -85) | `shared/Stalk`, `client/Climb`, `server/Sky` | a leaf bends under you, and the leaf it would throw you to glints and sounds: pour yourself small and you fly up round the stalk, one leaf for each size you lose, one more when it was on the beat. A kitten that may only be a horse needs about 13 pours, a house 7 |
@@ -21,5 +21,6 @@ the own phone (near the stalk the server lends 170 studs a second for 4 s to who
 The cannon, the stones and the gong are rows of `land` and move with `Land:Lay`; dents and balloons are put here, only while somebody is near.
 
 ## Not there yet
-Played headless from end to end (`tests/client.spec`), not seen in Studio. Nobody answers `Toon.Chord` yet (`hills`: with ten hearts it calls Bolster).
-Still to write: Crow Screen (SE, a film at dusk), the house that leans on the dog.
+Played headless from end to end (`tests/client.spec`, `tests/hill.spec`), not seen in Studio. Nobody answers `Toon.Chord` yet (`hills`: with ten hearts it calls Bolster).
+Crow Screen (`shared/Film`, `client/Screen`, `server/Reel`): every evening at 18:06 the bed sheet shows who did what in the land today, with their own monsters.
+The house that leans on the dog: `client/Lean`, `server` lean; he rolls away for ten seconds.

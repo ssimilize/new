@@ -1,9 +1,11 @@
 --[[
 	Float: the balloon post. Four baskets tug at their ropes; whoever hops into one goes where the wind blows, once round the land. How high
-	is how light she is: pour yourself small and you go up to the clouds, turn large and it groans, sinks and bursts.
+	is how light she is: pour yourself small and you go up to the clouds, turn large and it groans, sinks and bursts. A house takes two, a
+	hill all four: she holds them by their ropes until they are enough, hangs over the grass, and they burst one after the other.
 
 	  Float.new(ctx, stick) -> float      stick() -> x, z of the thumb      float:Offer(at) -> offer | nil
-	  float:Go()      float:Press()  she lets go      float:Step(dt, at, near)      float.trip    mine, or nil
+	  float:Go()  one balloon more      float:Press()  she lets go      float:Step(dt, at, near)
+	  float.trip    mine, or nil      float.held    so many I hold on the ground, or nil
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +18,8 @@ local Config = require(Shared.Config)
 local P = Config.POST
 local HANGS = P.floor * P.scale -- from the floor of the basket up to the middle of the balloon
 local TAU = 2 * math.pi
+local SPREAD = { { 0, 0 }, { 0.3, 0.12 }, { -0.24, 0.24 }, { 0.02, -0.3 } } -- over a large back, in her own height
+local UPS = { 0, 6, -4, 10 }
 
 local Float = {}
 Float.__index = Float
@@ -27,7 +31,8 @@ function Float.new(ctx: any, stick: () -> (number, number)): any
 		Mount = ctx:Get("Mount"),
 		Land = ctx:Get("Land"),
 		stands = {}, -- [n] = the balloon that waits there
-		flying = {}, -- [user] = the balloon over somebody
+		flying = {}, -- [user] = the balloons over somebody
+		held = nil :: number?,
 		trip = nil :: any,
 		asks = false,
 		tells = Tells.new(ctx),
@@ -47,13 +52,15 @@ function Float:_there(n: number): boolean
 end
 
 function Float:Offer(at: Vector3): any
-	if self.trip or self.asks or self.Mount:Busy() or self.Mount:Size() > P.most then
+	local size = self.Mount:Size()
+	if self.trip or self.asks or self.Mount:Busy() or Balloon.lifts(size, self.held or 0) then
 		return nil
 	end
+	local reach = P.reach + P.wide[size + 1]
 	for n in P.baskets do
 		local place = self:_basket(n)
 		local dx, dz = place.X - at.X, place.Z - at.Z
-		if dx * dx + dz * dz < P.reach * P.reach and self:_there(n) then
+		if dx * dx + dz * dz < reach * reach and self:_there(n) then
 			return {
 				what = "balloon" .. n,
 				icon = "jump",
@@ -61,7 +68,7 @@ function Float:Offer(at: Vector3): any
 				z = place.Z,
 				y = place.Y + 6,
 				up = 4,
-				reach = P.reach + 10,
+				reach = reach + 10,
 				fn = function()
 					self:Go()
 				end,
@@ -83,7 +90,16 @@ function Float:Go()
 		return
 	end
 	local at = self.Mount:Place()
-	self.trip = Balloon.new()
+	if not said.up then
+		-- Not enough yet. They tug at her, and she hops: higher with every one.
+		self.held, self.since = said.held, self.time
+		self.ctx.Stage.Sound:Play("creak", { at = at.Position, pitch = 1.1 + 0.15 * said.held })
+		self.ctx.Stage.Sound:Play("jump", { at = at.Position, pitch = 0.6 + 0.12 * said.held })
+		self.Mount:Fling(14 + 9 * said.held)
+		return
+	end
+	self.held = nil
+	self.trip = Balloon.new(said.held)
 	self.at, self.speed, self.yaw = at.Position, Vector3.zero, select(2, at:ToOrientation())
 	self.groans = 0
 	self.Mount:Take("balloon")
@@ -99,8 +115,10 @@ function Float:Go()
 			-- Behind and a little above, and slowly round her: one is up here to look.
 			local a = self.yaw + 0.5 * math.sin(self.time / 14 * TAU)
 			local out = Vector3.new(math.sin(a), 0, math.cos(a))
-			local eye = self.at + out * 74 + Vector3.new(0, 34, 0)
-			return Camera.look(eye, self.at + Vector3.new(0, 12, 0)), 68, self.at
+			local tall = self.carry.studs
+			local k = math.max(1, tall / 34)
+			local eye = self.at + out * 74 * k + Vector3.new(0, 34 * k, 0)
+			return Camera.look(eye, self.at + Vector3.new(0, 12 + tall * 0.35, 0)), 68, self.at
 		end,
 	})
 end
@@ -113,7 +131,7 @@ end
 
 function Float:_over(why: string?)
 	local Stage = self.ctx.Stage
-	local top = self.at + Vector3.new(0, HANGS, 0)
+	local top = self:_top(self.at, self.carry.studs, 1)
 	self.trip = nil
 	self.film:Release(0.7)
 	self.carry.body = CFrame.new(self.at) * CFrame.Angles(0, self.yaw, 0)
@@ -127,11 +145,7 @@ function Float:_over(why: string?)
 	else
 		Stage.Sound:Play("deflate", { at = top })
 	end
-	local mine = self.flying[self.ctx.Player.UserId]
-	if mine then
-		self.ctx.World.Kit:Drop(mine)
-		self.flying[self.ctx.Player.UserId] = nil
-	end
+	self:_drop(self.ctx.Player.UserId, 0)
 	task.spawn(function()
 		self.ctx.Net:Request("Float", { on = false })
 	end)
@@ -167,29 +181,101 @@ function Float:_fly(dt: number)
 	elseif size < 2 then
 		self.groans = 0
 	end
-	if over then
+	if over == "pop" then
+		task.spawn(function()
+			self.ctx.Net:Request("Float", { on = true, pop = true })
+		end)
+	elseif over then
 		self:_over(over)
 	end
 end
 
--- Over whoever hangs under it, wherever that is; it leans back against the way it goes.
-function Float:_over_head(user: number, at: Vector3, speed: Vector3)
+-- The middle of her nth balloon: a small one sits in the basket, on a large one it stands on her head.
+function Float:_top(at: Vector3, tall: number, n: number): Vector3
+	local up = if tall > 12 then HANGS + tall * 0.86 else HANGS
+	local wide = if tall > 12 then tall else 26
+	return at + Vector3.new(SPREAD[n][1] * wide, up + (if n > 1 then UPS[n] else 0), SPREAD[n][2] * wide)
+end
+
+-- She has only `held` any more: the others are gone, and burst if they were seen.
+function Float:_drop(user: number, held: number, burst: boolean?)
+	local list = self.flying[user]
+	if not list then
+		return
+	end
+	local Stage = self.ctx.Stage
+	for n = #list, held + 1, -1 do
+		local at = list[n]:GetPivot().Position
+		self.ctx.World.Kit:Drop(list[n])
+		list[n] = nil
+		if burst then
+			Stage.Sound:Play("pop", { at = at, pitch = 0.6 + 0.08 * n, volume = 1 })
+			Stage.Fx:Burst("confetti", at, { size = 8 })
+			Stage.Fx:Burst("poof", at, { size = 6 })
+			Stage.Camera:Shake(0.3, at)
+		end
+	end
+	if held == 0 then
+		self.flying[user] = nil
+	end
+end
+
+-- Over whoever hangs under them, wherever that is; they lean back against the way they go.
+function Float:_over_head(user: number, at: Vector3, speed: Vector3, tall: number, held: number)
 	local Kit = self.ctx.World.Kit
-	local thing = self.flying[user]
-	if not thing then
-		thing = Kit:Put(
-			"toon/balloon",
-			CFrame.new(at + Vector3.new(0, HANGS, 0)),
-			{ scale = P.scale, shadow = true }
-		)
-		self.flying[user] = thing
+	local list = self.flying[user]
+	if not list then
+		list = {}
+		self.flying[user] = list
+	end
+	held = math.min(held, #SPREAD)
+	if #list > held then
+		self:_drop(user, held, true)
 	end
 	local lean = Vector3.new(speed.X, 0, speed.Z) * 0.004
-	thing:PivotTo(
-		CFrame.new(at + Vector3.new(0, HANGS + 0.8 * math.sin(self.time * 1.3 + user), 0))
+	for n = 1, held do
+		local place = self:_top(at, tall, n)
+			+ Vector3.new(0, 0.8 * math.sin(self.time * 1.3 + user + n * 2.1), 0)
+		local cframe = CFrame.new(place)
 			* CFrame.Angles(lean.Z, 0, -lean.X)
-			* CFrame.Angles(0, self.time * 0.12 + user, 0)
+			* CFrame.Angles(0, self.time * 0.12 + user + n, 0)
+		if list[n] then
+			list[n]:PivotTo(cframe)
+		else
+			list[n] = Kit:Put("toon/balloon", cframe, { scale = P.scale, shadow = true })
+		end
+	end
+end
+
+-- I hold some, and they are too few. They wait for me until I am light enough, or until the server has let them go.
+function Float:_holds()
+	local one = self.ctx.Store:Get("global.Toon.floats.u" .. self.ctx.Player.UserId)
+	local at = self.Mount:Place().Position
+	if not one and self.time - self.since > 1.5 then
+		self.held = nil
+		self:_drop(self.ctx.Player.UserId, 0)
+		self.ctx.Stage.Sound:Play("deflate", { at = at + Vector3.new(0, HANGS, 0) })
+		return
+	end
+	local seen = self.Mount:Seen(self.ctx.Player.UserId)
+	self:_over_head(
+		self.ctx.Player.UserId,
+		at,
+		seen and seen.velocity or Vector3.zero,
+		Big.SIZES[self.Mount:Size() + 1].studs,
+		self.held
 	)
+	if
+		Balloon.lifts(self.Mount:Size(), self.held)
+		and not self.asks
+		and not self.Mount:Busy()
+		and self.time > (self.again or 0)
+	then
+		self.again = self.time + 1
+		task.spawn(function()
+			self:Go()
+		end)
+	end
 end
 
 function Float:_stands(near: boolean)
@@ -228,22 +314,27 @@ function Float:Step(dt: number, at: Vector3, near: boolean)
 		self:_fly(dt)
 	end
 	self:_stands((at - Vector3.new(P.x, at.Y, P.z)).Magnitude < 800)
-	local floats = if near or self.trip then self.ctx.Store:Get("global.Toon.floats") or {} else {}
+	local floats = if near
+			or self.trip
+			or self.held
+		then self.ctx.Store:Get("global.Toon.floats") or {}
+		else {}
 	local mine = self.ctx.Player.UserId
 	if self.trip then
-		self:_over_head(mine, self.at, self.speed)
+		self:_over_head(mine, self.at, self.speed, self.carry.studs, self.trip.held)
+	elseif self.held then
+		self:_holds()
 	end
 	for user in self.flying do
 		if user ~= mine and not floats["u" .. user] then
-			self.ctx.World.Kit:Drop(self.flying[user])
-			self.flying[user] = nil
+			self:_drop(user, 0)
 		end
 	end
-	for name in floats do
+	for name, one in floats do
 		local user = tonumber(string.sub(name, 2)) :: number
 		local seen = user ~= mine and self.Mount:Seen(user)
 		if seen then
-			self:_over_head(user, seen.at, seen.velocity)
+			self:_over_head(user, seen.at, seen.velocity, seen.tall, one.held or 1)
 		end
 	end
 end
