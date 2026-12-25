@@ -40,7 +40,7 @@ local F, C = { "Snow", "LandFelt" }, { "Sandstone", "LandClay" }
 
 -- top, patch, cliff, road
 local ROWS: { { any } } = {
-	{ "toon", G, 0x7DB557, G, 0x5B9650, R, 0x4A7F4E, W, 0xF7D79E },
+	{ "toon", G, 0x7DB557, G, 0x46A04E, R, 0x3A8A4B, W, 0xF7D79E },
 	{ "jelly", G, 0x35DDC2, G, 0x8BF08A, R, 0xFF5FA6, W, 0xFFC4E0 },
 	{ "clay", C, 0xE07A4B, C, 0xCF6240, C, 0xB54A32, C, 0xF6C47C },
 	{ "plush", F, 0xF7A1BF, F, 0xB6A0EA, F, 0xE8789E, F, 0xFFE5B8 },
