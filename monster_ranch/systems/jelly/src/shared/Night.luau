@@ -12,7 +12,7 @@
 ]]
 
 local Night = {
-	SHALLOWS = { x = -222, z = 106, r = 118 }, -- from her middle
+	SHALLOWS = { x = -235, z = 117, r = 115 }, -- from her middle
 	LOW = 13,
 	HIGH = 60,
 	RING = 158, -- studs from her middle
