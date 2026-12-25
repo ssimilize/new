@@ -48,6 +48,7 @@
 
 local Shape = require(script.Parent.Shape)
 
+local Apart = require(script.Apart)
 local Bind = require(script.Bind)
 local Brush = require(script.Brush)
 local Body = require(script.Body)
@@ -101,6 +102,7 @@ local Wear = {
 	Poses = Poses,
 	Reach = Reach,
 	Sheet = Sheet,
+	Apart = Apart,
 	Seat = Seat,
 	Stuff = Stuff,
 	Suit = Suit,
@@ -152,6 +154,7 @@ local CLOTHES = {
 	cape = true,
 	pack = true,
 }
+local BODY: { [string]: boolean } = { top = true, bottom = true, shoes = true } -- never in the colour of her skin
 local SHEETS: { [string]: string } = {
 	top = "cloth",
 	bottom = "cloth",
@@ -868,6 +871,9 @@ local function sew(look: Any, find: ((string) -> Any)?, far: (boolean | string)?
 			local own = look.paints and look.paints[slot]
 			if own then
 				w.colours = Wear.over(whole, own)
+			end
+			if BODY[slot] then
+				w.colours = Apart.of(w.colours)
 			end
 			local fabric = if own then own.fabric elseif CLOTHES[slot] then look.fabric else nil
 			w.stuff = fabric and Stuff.new(fabric, w.colours)

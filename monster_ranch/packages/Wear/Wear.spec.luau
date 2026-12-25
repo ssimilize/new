@@ -772,6 +772,55 @@ return function(t)
 		end)
 	end)
 
+	describe("Cloth and skin", function()
+		it("are never one colour, and what is far enough stays as it was chosen", function()
+			local Apart = Wear.Apart
+			-- Cream on peach: from ten studs away he had no shirt on.
+			for _, both in
+				{
+					{ 0xFFE9C4, 0xFFD3B0 },
+					{ 0xFFF8EE, 0xFFE9DA },
+					{ 0x8C4F2B, 0x935A38 },
+					{ 0xD9CCFF, 0xD9CCFF },
+					{ 0x563022, 0x563022 },
+				}
+			do
+				local now = Apart.from(both[1], both[2])
+				assert(
+					Apart.far(now, both[2]) > Apart.ENOUGH * 0.9,
+					string.format("%06X on %06X is %06X", both[1], both[2], now)
+				)
+			end
+			local look = { skin = 0xFFD3B0, main = 0x3FB4FF, second = 0x20305A }
+			expect(Apart.of(look)).toBe(look)
+			local seen = {}
+			local function piece(id)
+				return function()
+					return {
+						id = id,
+						slot = id,
+						make = function(w)
+							seen[id] = w.colours.main
+						end,
+					}
+				end
+			end
+			local find = function(path)
+				local slot = string.match(path, "^%w+")
+				return piece(slot)()
+			end
+			Wear.dress({
+				colours = { skin = 0xFFD3B0, main = 0xFFE9C4 },
+				paints = { bottom = { main = 0xFFD3B0 } },
+				pieces = { "top/tee", "bottom/plain", "neck/scarf" },
+			}, find, true)
+			expect(seen.neck).toBe(0xFFE9C4)
+			expect(seen.top).toBe(Apart.from(0xFFE9C4, 0xFFD3B0))
+			expect(seen.top ~= seen.neck).toBe(true)
+			expect(Apart.far(seen.bottom, 0xFFD3B0) > Apart.ENOUGH * 0.9).toBe(true)
+		end)
+	end)
+
 	describe("Cards", function()
 		it("have all her hair on a body that is far", function()
 			-- A small picture of her head: with the hair of a far one a braid was a few blades.
