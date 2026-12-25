@@ -15,15 +15,12 @@ return function(s)
 			table.insert(pets, pet)
 		end
 	end
-	put(
-		{
-			{ "mochibun", 1, "plush" },
-			{ "tinselkit", 1 },
-			{ "pengling", 1, "jelly" },
-			{ "drizzlet", 1, "ink" },
-		},
-		0
-	)
+	put({
+		{ "mochibun", 1, "plush" },
+		{ "tinselkit", 1 },
+		{ "pengling", 1, "jelly" },
+		{ "drizzlet", 1, "ink" },
+	}, 0)
 	put({ { "aurowl", 1, "plush" }, { "aurowl", 1 }, { "aurowl", 1, "ink" }, { "budling", 1, "plush" } }, -7)
 	s:Camera(CFrame.lookAt(Vector3.new(0, 7, 15), Vector3.new(0, 1.8, -3)), 50)
 	for _ = 1, 60 do
