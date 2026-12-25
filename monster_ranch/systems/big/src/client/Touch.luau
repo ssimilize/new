@@ -10,7 +10,7 @@
 	It slides when it goes up or down first, or has rested on the thing for a moment; sideways first is looking around, and the
 	picture turns as if nothing had been there. While it slides the picture stands still. Scenery without a rim (thing.rim = false)
 	wants a longer rest and nothing else: up and down over it is looking up and down. The thumb that walks (left, below) takes nothing.
-	On a friend (thing.friend = user id) every step up is a light into his hand, and a tap is thing.tap(): up behind him.
+	On a friend (thing.friend = user id) every step up is a light into his hand, and a tap is thing.tap(): up behind him (true: it answers itself, no nod).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -219,9 +219,8 @@ function Touch:_up(id: any)
 		self.holds[id] = nil
 		self:_tell(hold)
 		if hold.t < 0.35 and not (hold.has and hold.size ~= hold.from) then
-			self.Big:Nod(hold.thing, "tap") -- touched, and it answers: here one can do something
-			if hold.thing.tap then
-				hold.thing.tap()
+			if not (hold.thing.tap and hold.thing.tap() == true) then
+				self.Big:Nod(hold.thing, "tap") -- touched, and it answers: here one can do something
 			end
 		end
 	end

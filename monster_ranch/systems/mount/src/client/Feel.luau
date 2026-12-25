@@ -490,6 +490,15 @@ function Feel:Did(me: any, what: any)
 	end
 end
 
+-- Somebody else has her now, and this system does not step: the wind on the screen ends here.
+function Feel:Calm()
+	self.lines = 0
+	if self.told and self.told > 0 then
+		self.told = 0
+		self.ctx.Stage.Fx:Lines(0)
+	end
+end
+
 function Feel:Step(dt: number, me: any, speed: number)
 	self:_toys(dt)
 	self:_glass(dt)

@@ -61,7 +61,7 @@ return function(t)
 			)
 			expect(h:Reject(a, "Big.Size", { key = "w_1", size = 0 })).toBe("This one says no.")
 			expect(h:Reject(a, "Big.Size", { key = "x_9", size = 0 })).toBe("This one says no.")
-			expect(h:Reject(a, "Big.Size", { key = "t_1", size = 2 })).toBe("You need more Big for that.")
+			expect(h:Reject(a, "Big.Size", { key = "t_1", size = 2 })).toBe("You need more lights for that.")
 			expect(h:Reject(a, "Big.Size", { key = "t_1", size = 4 })).toBe("BadRequest")
 			h:Call(a, "Big.Size", { key = "t_1", size = 1 })
 			expect(Big:Free(a)).toBe(0)
@@ -161,7 +161,9 @@ return function(t)
 				local function fill(p: any): any
 					return h:Client(p).global.Big.fills.t_1
 				end
-				expect(h:Reject(a, "Big.Size", { key = "t_1", size = 3 })).toBe("You need more Big for that.") -- alone
+				expect(h:Reject(a, "Big.Size", { key = "t_1", size = 3 })).toBe(
+					"You need more lights for that."
+				) -- alone
 				h:Call(a, "Big.Size", { key = "t_1", size = 2 }) -- three of her four
 				expect(fill(a)).toBe(nil)
 				h:Advance(30)
@@ -224,12 +226,16 @@ return function(t)
 				h:Call(a, "Big.Size", { key = "t_1", size = 2 }) -- three, and by itself it is as large as that now
 				h:Advance(1)
 				h:Call(a, "Big.Size", { key = "t_1", size = 0 })
-				expect(h:Reject(a, "Big.Size", { key = "t_1", size = 3 })).toBe("You need more Big for that.")
+				expect(h:Reject(a, "Big.Size", { key = "t_1", size = 3 })).toBe(
+					"You need more lights for that."
+				)
 				local there = true
 				Big:RegisterHelp("spec", function(player, key)
 					return there and player == a and key == "t_1"
 				end)
-				expect(h:Reject(b, "Big.Size", { key = "t_1", size = 3 })).toBe("You need more Big for that.") -- his is far
+				expect(h:Reject(b, "Big.Size", { key = "t_1", size = 3 })).toBe(
+					"You need more lights for that."
+				) -- his is far
 				h:Advance(1)
 				h:Call(a, "Big.Size", { key = "t_1", size = 3 })
 				expect(Big:Free(a)).toBe(0)

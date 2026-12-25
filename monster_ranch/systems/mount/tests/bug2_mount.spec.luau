@@ -1,5 +1,5 @@
 -- Faults of the client that somebody else has found by reading (previews/reports/bugs_client.md, 25 Dec). Each case says what should be
--- true, so it is red until the fault is mended; the ones called "control" are green and show that the case itself is sound.
+-- true (mended on 25 Dec); the ones called "control" show that the case itself is sound.
 local RobloxMock = require("../../../scripts/runtime/RobloxMock")
 
 return function(t)
@@ -36,6 +36,62 @@ return function(t)
 	end
 
 	describe("Mount, faults of the client", function()
+		it("nobody takes her out of a fight, and whoever loses her hears of it once", function()
+			local h = server()
+			local p = h:Join()
+			local c = t.ClientHarness.new(h, p)
+			c:Advance(1)
+			local mine, heard, cues = c.kernel:Get("Mount"), {}, {}
+			c.kernel:_cue("Mount.Taken"):Connect(function(why)
+				table.insert(cues, why)
+			end)
+			c.world:Run(function()
+				local function lost(name: string)
+					return function(by: string)
+						-- what everybody does who puts his things away
+						mine:Carry(nil)
+						mine:Give(name)
+						table.insert(heard, name .. " by " .. by .. ", now " .. tostring(mine:Busy()))
+					end
+				end
+				expect(mine:Take("evening", lost("evening"))).toBe(true)
+				expect(mine:Take("evening")).toBe(true) -- the same word twice is once
+				mine:Carry({ hero = mine:Place(), pose = "sit", speed = 40 })
+				expect(mine:Take("photo")).toBe(true) -- without a word it goes as before
+				mine:Give("evening") -- too late, she is not his
+				expect(mine:Busy()).toBe("photo")
+				mine:Give("photo")
+				expect(mine:Busy()).toBe(nil)
+				expect(mine:Take("evening", lost("evening"))).toBe(true)
+				expect(mine:Take("ring", lost("ring"))).toBe(true)
+				expect(mine:Take("film", lost("film"))).toBe(false)
+				expect(mine:Take("home")).toBe(false)
+				expect(mine:Busy()).toBe("ring")
+				expect(mine:Take("hold", lost("hold"))).toBe(true) -- what one has won one holds
+				mine:Give("hold")
+				expect(mine:Take("film", lost("film"))).toBe(true)
+				mine:Give("film")
+			end)
+			c:Advance(0.5)
+			expect(heard).toEqual({
+				"evening by photo, now photo",
+				"evening by ring, now ring",
+				"ring by hold, now hold",
+			})
+			expect(cues).toEqual({
+				"evening",
+				"photo",
+				false,
+				"evening",
+				"ring",
+				"hold",
+				false,
+				"film",
+				false,
+			})
+			expect(c:Problems()).toEqual({})
+		end)
+
 		for _, late in { false, true } do
 			it(
 				if late

@@ -18,7 +18,11 @@
 	  Mount:Lead() -> body key | nil       what I ride (big asks for the ladder)
 	  Mount:Stuff(user?) -> stuff | nil    whose law she goes by now: a bath before her own (of others only what one sees)
 	  Mount:Busy() -> why | nil            why the server, or a system here, has me
-	  Mount:Take(why) / Mount:Give(why)    holds input and camera here, before the server has answered
+	  Mount:Take(why, lost?) -> boolean    holds input and camera here, before the server has answered. false = no, and nothing has changed:
+	                                       nobody takes her out of a fight, a holding or a hatching (FIRM) but one of those three. Whoever
+	                                       had her hears it once, before Take answers: lost(why of the new one); he puts his glass, camera and
+	                                       bodies away and need not give her back. The same word twice is once; the last `lost` counts
+	  Mount:Give(why)                      she is free again; nothing happens when somebody else has her by now
 	  Mount:Eye()                          .yaw, .pitch, :Claim(input): this finger is mine, do not look around with it
 	  Mount:Solids()                       the things around, for a finger or a throw: :Hit, :Near, :Floor
 	  Mount:Fling(vy, vx?, vz?)            throws me (a trampoline, a seesaw, a whale)
@@ -264,22 +268,44 @@ local function held()
 	if eye then
 		eye:Take(taken() ~= nil)
 	end
+	if feel and taken() then
+		feel:Calm() -- the wind of her gallop is not the wind of a fight
+	end
 	if not why and me then
 		ctx.Stage.Listen({ body = me.size })
 	end
 	ctx.Cue:Publish("Taken", why or false)
 end
 
-function Mount:Take(why: string): ()
-	if busy ~= why then
-		busy = why
-		held()
+local FIRM = { ring = true, hold = true, nests = true }
+local loses: ((string) -> ())? = nil -- what to tell whoever has her here when somebody else takes her
+
+function Mount:Take(why: string, lost: ((string) -> ())?): boolean
+	local by = Mount:Busy()
+	if by and by ~= why and FIRM[by] and not FIRM[why] then
+		return false
 	end
+	if busy == why then
+		loses = lost or loses
+		return true
+	end
+	local tell = if busy then loses else nil
+	-- He hears it when she is taken already: his Give does nothing any more, and nobody can slip in between.
+	busy, loses = why, lost
+	if tell then
+		carry = nil
+		if alone then
+			Mount:Stand(nil)
+		end
+		task.spawn(tell, why)
+	end
+	held()
+	return true
 end
 function Mount:Give(why: string): ()
 	if busy == why then
 		local last = carry
-		busy, carry = nil, nil
+		busy, carry, loses = nil, nil, nil
 		if alone then
 			Mount:Stand(nil)
 		end
@@ -490,6 +516,11 @@ local function touchable(thing: any): any
 	found.key, found.natural = head.key, head.natural
 	local Land = ctx:Get("Land")
 	found.rim = Land.Rim == nil or Land:Rim(row.recipe) -- twelve kinds in each land ask to be touched, the rest is scenery
+	if found.rim then -- a tap is the act of its kind (land, Golden); true: it answers itself
+		found.tap = function(): boolean
+			return Land.Touch ~= nil and Land:Touch(head.key)
+		end
+	end
 	found.at, found.tall = V3(thing.x, thing.y + thing.tall * 0.5, thing.z), thing.tall
 	found.root = function()
 		return ctx:Get("Land"):Root(head.key)
@@ -1434,6 +1465,8 @@ local function veiled(user: number, at: Vector3): boolean
 	return false
 end
 
+local dress: (number, any) -> ()
+
 -- Beyond this one sees no single step: whoever is there moves every third frame, with the time of all three. A hill is seen from further.
 local function distant(body: any): boolean
 	local far = 160 + 6 * body.tall
@@ -1454,7 +1487,7 @@ local function others_(frameTime: number)
 			local char = player.Character
 			local root = char and char:FindFirstChild("HumanoidRootPart")
 			local human = char and char:FindFirstChildOfClass("Humanoid")
-			local move = others[user]
+			local move, fresh = others[user], false
 			if root and human then
 				local up = human.HipHeight + root.Size.Y / 2
 				local p, v = root.Position, root.AssemblyLinearVelocity
@@ -1468,6 +1501,7 @@ local function others_(frameTime: number)
 					p, yaw = V3(x, y, z), now
 				end
 				if not move or (V3(move.x, move.y, move.z) - p).Magnitude > 90 then
+					fresh = not move
 					move = {
 						x = p.X,
 						y = p.Y - up,
@@ -1480,6 +1514,9 @@ local function others_(frameTime: number)
 						air = false,
 					}
 					others[user] = move
+				end
+				if fresh and riders["u" .. user] then
+					dress(user, riders["u" .. user]) -- who is on foot has a monster beside her as soon as one knows where
 				end
 				-- They come in steps of the network: go on with their speed and slip towards what is said.
 				local k = 1 - exp(-dt * 12)
@@ -1550,7 +1587,7 @@ local function others_(frameTime: number)
 	end
 end
 
-local function dress(user: number, row: any)
+function dress(user: number, row: any)
 	local body = bodies[user]
 	if not row then
 		if body then

@@ -309,7 +309,7 @@ function Big:Wish(key: string, size: number, natural: number?): boolean
 		local free = Big:Free() + before
 		need, shared = takes(key, size, free)
 		if need > free or shared and need == 0 and size > now then
-			refused(key, size, "You need more Big for that.")
+			refused(key, size, "You need more lights for that.")
 			return false
 		elseif shared then
 			will = Rules.sizeOf((fill:Has(key) or Rules.cost(told(key) or nature(key) or 0)) + need)

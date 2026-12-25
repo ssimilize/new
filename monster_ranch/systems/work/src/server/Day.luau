@@ -490,7 +490,7 @@ function Day:Tonight(player: any, place: string, size: number): (boolean, string
 	local key = self:_key(player, row.id)
 	if table.find(self.Friends:Team(player), row.id) then
 		if Tables.fits(size, self.Big:Free(player, "home")) < size then
-			return false, "You need more Big for that."
+			return false, "You need more lights for that."
 		end
 		if not self.Friends:Leave(player, row.id) then
 			self:Count(player)

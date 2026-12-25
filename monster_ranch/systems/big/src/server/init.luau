@@ -566,7 +566,7 @@ local function turn(player: any, key: string, look: any, size: number, wish: boo
 			end
 		end
 		if alone or not wish or free <= 0 then
-			return nil, "You need more Big for that."
+			return nil, "You need more lights for that."
 		end
 		need = free -- all this hand has; the rest is for the others
 	elseif borrowed(player) - math.max(mine, 0) + math.max(mine - need, 0) - gifts(player) > Rules.BORROW then
@@ -600,7 +600,7 @@ function Big:May(player: any, key: string, size: number, wish: boolean?): (boole
 		if not who then
 			return false, "Not just now."
 		elseif split(who, look, player, size, Big:Size(key), wish) == nil then
-			return false, "You need more Big for that."
+			return false, "You need more lights for that."
 		elseif size == 3 and purse == "hand" then
 			for other, body in owned do
 				if other ~= key and body.user == look.owner and body.purse == purse and body.size == 3 then
@@ -708,7 +708,7 @@ function Big:Pour(player: any, from: string, to: string, size: number, wish: boo
 	end
 	-- What a story thing holds counts only when the player pours it: else a system would make lights out of nothing.
 	wish = wish or source.mine or goal.mine or false
-	local why: string? = "You need more Big for that."
+	local why: string? = "You need more lights for that."
 	-- As little as is enough: it goes down step by step until the other one can be so big.
 	for less = Big:Size(from, player) - 1, 0, -1 do
 		local ok, no = whole(function()
@@ -800,7 +800,7 @@ function Big:Lend(player: any, friend: any, n: number): (boolean, string?)
 	if plays[player.UserId] or plays[friend.UserId] then
 		return false, "Not just now."
 	elseif player == friend or n < 1 or Big:Free(player) < n then
-		return false, "You need more Big for that."
+		return false, "You need more lights for that."
 	elseif borrowed(friend) + n - gifts(friend) > Rules.BORROW then
 		return false, "Your friend's hands are full of light."
 	end

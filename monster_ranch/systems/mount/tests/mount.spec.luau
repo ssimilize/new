@@ -280,10 +280,10 @@ return function(t)
 			to(a, -1)
 			h:Advance(1)
 			local wish = { key = house.key, size = 3 }
-			expect(h:Reject(a, "Big.Size", wish)).toBe("You need more Big for that.") -- alone
+			expect(h:Reject(a, "Big.Size", wish)).toBe("You need more lights for that.") -- alone
 			to(b, 1)
 			h:Advance(1)
-			expect(h:Reject(a, "Big.Size", wish)).toBe("You need more Big for that.") -- a stranger
+			expect(h:Reject(a, "Big.Size", wish)).toBe("You need more lights for that.") -- a stranger
 			h.adapters.friends[a.UserId] = { [b.UserId] = true }
 			h.adapters.friends[b.UserId] = { [a.UserId] = true }
 			local id = b.UserId
