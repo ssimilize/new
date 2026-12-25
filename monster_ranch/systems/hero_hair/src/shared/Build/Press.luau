@@ -316,8 +316,12 @@ local function press(w: any, cloth: (number, number, number) -> number, keep: bo
 			end
 			return put(me, shape, options)
 		end
-		make(self, piece, look, back)
+		-- Given back whatever happens: hair that failed left it in place, and the hands put on afterwards broke the whole hero.
+		local fine, why = pcall(make, self, piece, look, back)
 		self.Put = nil
+		if not fine then
+			error(why, 0)
+		end
 		return nil
 	end
 end

@@ -29,6 +29,7 @@ Names in Spanish and Portuguese: `src/shared/Text.luau`. The sets of the nine la
    gloves, a third of that from afar. Then `lune run systems/hero_wear/tools/check <set> ...`: the spec of the pieces for these
    sets alone, in seconds (names, limits, nothing over the eyes, trousers that never look like skin). The whole spec has the last
    word: `lune run scripts/test -- hero/pieces_1 .. hero/pieces_8`, two files at once, or the PC runs out of memory.
+   And `lune run systems/hero_wear/tools/cards <set>`: near, far and as the small card of the studio, where hair is sewn another way.
    And `lune run systems/hero_wear/tools/stretch <set>`: what is drawn out like gum when she runs, falls or flies, and which bones pull.
 
 Set 1 took long, the tools and parts were made on it. Set 3, the second one, took **15 minutes** from the empty file to four
