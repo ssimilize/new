@@ -1,6 +1,6 @@
 --[[
 	Every picture that acts and every new drawing, at the size of a button on a phone and large. Several moments of the same second.
-	    python labs/hud/dry.py acts --size 1100x450 --scale 2 --strip 4
+	    python labs/hud/dry.py acts --size 1100x640 --scale 2 --strip 4
 ]]
 return function(s)
 	s:Play({ systems = {}, clients = { "hud" } }, function(c, _h, _player)
@@ -68,10 +68,10 @@ return function(s)
 				)
 			end
 			for i, big in { 25, 60 } do
-				at(Kit.Heart({ Size = big }), 700 + i * 60, 290)
-				at(Kit.Heart({ Size = big, Dark = true }), 700 + i * 60, 345)
+				at(Kit.Heart({ Size = big }), 700 + i * 60, 480)
+				at(Kit.Heart({ Size = big, Dark = true }), 700 + i * 60, 535)
 				for n, how in { "free", "empty", "dark", "sewn" } do
-					at(Kit.Jar({ Size = ({ 14, 44 })[i], State = how }), 850 + n * 50, 270 + i * 30)
+					at(Kit.Jar({ Size = ({ 14, 44 })[i], State = how }), 850 + n * 50, 460 + i * 30)
 				end
 			end
 			for i, stuff in { "plush", "paint", "clay", "moon" } do
