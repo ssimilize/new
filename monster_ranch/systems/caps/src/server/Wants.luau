@@ -18,6 +18,7 @@ local Coats = require(ReplicatedStorage.Content.Coats)
 local Firsts = require(ReplicatedStorage.Content.Firsts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
+local Loves = require(ReplicatedStorage.Content.Loves)
 local Memories = require(ReplicatedStorage.Content.Memories)
 local Ways = require(ReplicatedStorage.Content.Ways)
 local Wonders = require(ReplicatedStorage.Content.Wonders)
@@ -198,6 +199,44 @@ function SOURCES.look(self, player, at, _, state)
 	end)
 end
 
+-- A page she has, by somebody who stands now in a weather that this page has never seen.
+function SOURCES.coat(self, player, at, _, state)
+	local Friends, Land = self.ctx:GetSystem("Friends"), self.ctx:GetSystem("Land")
+	if not Friends or not Friends.Worn or not Friends.HasPage or not Land or not Land.WeatherAt then
+		return {}
+	end
+	local known: { [string]: boolean } = {}
+	return self:_herd(player, at, state, "coat", function(row)
+		local coat = row.coat or Land:WeatherAt(row.x, row.z)
+		if not bitOf[coat] then
+			return nil
+		end
+		local page = row.line .. "_" .. row.stuff .. "_" .. coat
+		if known[page] == nil then -- a page she lacks, or a look nobody of this family wore, is more than this
+			known[page] = not Friends:HasPage(player, row.line, row.stuff)
+				or not Friends:Worn(player, row.line, coat)
+				or Friends:HasPage(player, row.line, row.stuff, coat)
+		end
+		return if known[page] then nil else page
+	end)
+end
+
+-- A family she knows, never beaten in the body it loves; and she can be that.
+function SOURCES.love(self, player, at, save, state)
+	local Friends = self.ctx:GetSystem("Friends")
+	if not self.ctx:GetSystem("Ring") or not Friends or not Friends.Has then
+		return {}
+	end
+	return self:_herd(player, at, state, "love", function(row)
+		local body = Loves[row.line]
+		local new = body
+			and not save.knows["love " .. row.line]
+			and Big.cost(body) <= state.pool
+			and Friends:Has(player, row.line)
+		return if new then row.line else nil
+	end)
+end
+
 function SOURCES.champion(self, player, _, _, state)
 	local Folk, Story, Cast =
 		self.ctx:GetSystem("Folk"), self.ctx:GetSystem("Story"), self:_of("Folk", "Cast")
@@ -258,7 +297,8 @@ function SOURCES.hill(self, player)
 	return { { kind = "hill", what = key, x = row.x, z = row.z } }
 end
 
-function SOURCES.gold(self, _, at, save)
+-- Of all golden things those for which want(recipe) says a `what`, each the nearest one she does not stand at.
+function Wants:_golden(at: any, kind: string, want: (string) -> string?): { any }
 	local Land, Twelve = self.ctx:GetSystem("Land"), self:_of("Land", "Twelve")
 	local list = {}
 	for _, land in if Land and Land.All and Twelve then Lands.List else {} do
@@ -277,7 +317,8 @@ function SOURCES.gold(self, _, at, save)
 			self.gold[land.id] = kinds
 		end
 		for recipe, rows in kinds do
-			if not save.knows["gold " .. recipe] then
+			local what = want(recipe)
+			if what then
 				local best, far = nil, math.huge
 				for _, row in rows do
 					local d = (row.x - at.x) ^ 2 + (row.z - at.z) ^ 2
@@ -286,12 +327,31 @@ function SOURCES.gold(self, _, at, save)
 					end
 				end
 				if best then
-					table.insert(list, { kind = "gold", what = recipe, x = best.x, z = best.z })
+					table.insert(list, { kind = kind, what = what, x = best.x, z = best.z })
 				end
 			end
 		end
 	end
 	return list
+end
+
+function SOURCES.gold(self, _, at, save)
+	return self:_golden(at, "gold", function(recipe)
+		return if save.knows["gold " .. recipe] then nil else recipe
+	end)
+end
+
+-- One she has touched, in the smallest body she can be and has not been there.
+function SOURCES.body(self, _, at, save, state)
+	return self:_golden(at, "body", function(recipe)
+		for size = 0, if save.knows["gold " .. recipe] then 3 else -1 do
+			local what = recipe .. "_" .. size
+			if Big.cost(size) <= state.pool and not save.knows["body " .. what] then
+				return what
+			end
+		end
+		return nil
+	end)
 end
 
 function SOURCES.flag(self, player, _, _, state)
@@ -381,6 +441,35 @@ function SOURCES.need(self, _, _, save, state)
 		if row then
 			table.insert(list, { kind = "need", what = what, x = row.x, z = row.z })
 		end
+	end
+	return list
+end
+
+-- The cups have another rule every week; the first ring won under it sews its patch on her belt.
+function SOURCES.patch(self, player, _, _, state)
+	local Folk = self.ctx:GetSystem("Folk")
+	local rule = Folk and Folk.Rule and state.done.cup and state.friends >= 3 and Folk:Rule(player)
+	local there = rule and self.env.row(player, "cup")
+	return if there then { { kind = "patch", what = "r" .. rule, x = there.x, z = there.z } } else {}
+end
+
+-- At home: something she has all for and has never built (home says what), and the places hers would dream of.
+function SOURCES.toy(self, player)
+	local Home = self.ctx:GetSystem("Home")
+	local recipe = Home and Home.Unbuilt and Home:Unbuilt(player)
+	local x, z
+	if recipe then
+		x, z = Home:Spot(player, 0, 0)
+	end
+	return if x then { { kind = "toy", what = recipe, x = x, z = z } } else {}
+end
+
+function SOURCES.dream(self, player, _, _, state)
+	local Dreams = self.ctx:GetSystem("Dreams")
+	local there = Dreams and Dreams.Fresh and state.done.dream and self.env.row(player, "dream")
+	local list = {}
+	for _, place in if there then Dreams:Fresh(player) else {} do
+		table.insert(list, { kind = "dream", what = place, x = there.x, z = there.z })
 	end
 	return list
 end
@@ -516,13 +605,14 @@ end
 
 -- Is this wild one still what the cap has promised? The rain may be over, and its number may belong to somebody else.
 function Wants:_is(kind: string, what: string, row: any): boolean
-	if kind == "family" then
+	if kind == "family" or kind == "love" then
 		return row.line == what
 	elseif kind == "page" then
 		return row.line .. "_" .. row.stuff == what
-	elseif kind == "look" then
+	elseif kind == "look" or kind == "coat" then
 		local Land = self.ctx:GetSystem("Land")
-		return row.line .. "_" .. (row.coat or Land and Land:WeatherAt(row.x, row.z) or "clear") == what
+		local coat = row.coat or Land and Land:WeatherAt(row.x, row.z) or "clear"
+		return row.line .. (if kind == "coat" then "_" .. row.stuff else "") .. "_" .. coat == what
 	end
 	return true
 end
@@ -538,7 +628,7 @@ function Wants:Stays(player: any, up: any, save: any, state: any): any
 		if row and self:_is(kind, what, row) then
 			return { land = Lands.at(row.x, row.z), x = row.x, z = row.z, key = up.key }
 		end
-	elseif kind == "gold" or kind == "flag" then
+	elseif kind == "gold" or kind == "body" or kind == "flag" then
 		return up -- what never moves
 	elseif kind == "hill" then
 		local Hills = self.ctx:GetSystem("Hills")

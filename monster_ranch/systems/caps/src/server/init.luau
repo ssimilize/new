@@ -1,18 +1,19 @@
 --[[
 	Caps, server: whose cap hangs now, who has woken, what still sleeps, and which large thing calls her. The rows and their order: content/Firsts,
 	content/Opening. A new row needs nothing here. After five minutes without anything new the next one does not wait for the sun. When nobody sleeps any more, the cap goes on for ever: over what is most worthwhile for her
-	today (Wants says what there is, shared/News which of it).
+	today (Wants says what there is, shared/News which of it). One of those hangs in the sky with each sunrise; between two of them she only finds one
+	where she walks (up.near).
 
 	Save      woken = { [id] = own day }       done for the first time on that day of hers: its cap hangs on her line
 	          last = { [id] = own day }        done for the last time, once it was more than once: what is long ago may come again
 	          been = { [id] = true }           she came to its cap
-	          up = false | { id, land, x, z, cap?, key? }  the one that hangs now; it waits, also over night. id = a row of Firsts, or
+	          up = false | { id, land, x, z, cap?, key?, near? }  the one that hangs now; it waits, also over night. id = a row of Firsts, or
 	                "news <kind> <what>" (shared/News): then cap = the row whose cap it wears, key = the wild one it hangs over; forgotten when she
-	                joins, for another server counts them anew
+	                joins, for another server counts them anew; near = one that is found: small, not to be seen from afar, gone when she goes on
 	          shown = { "<kind> <what>" }      the last News.KEEPS of those, newest last
-	          stood = { day, n }               so many of today hung over something that is used up once (News.STANDS)
+	          stood = { day, n, m }            so many of today hung over something that is used up once (News.STANDS); m = minutes played today
 	          knows = { ["wonder <land>"] = true, ["gold <recipe>"] = true, ["fire <land>"] = real day,
-	                ["giant <id>"] = true, ["need <hill>_<kind>"] = true }     what nobody else writes down
+	                ["giant <id>"] = true, ["need <hill>_<kind>"] = true, ["body <recipe>_<size>"] = true, ["love <line>"] = true }     what nobody else writes down
 	          stripes = { [place of Tasks] = bits }      the great weathers (content/Coats) in which she has won there
 	          calls = { [id] = own day }       the large things (content/Opening) that have called her; lands also when she went there by herself
 	          call = false | { id, day, x?, z? }     the one that calls just now, until she is there or the next one calls; where it is
@@ -79,6 +80,7 @@ local Caps = {
 		"Chain",
 		"Chords",
 		"Clouds",
+		"Dreams",
 		"Dusk",
 		"Folk",
 		"Friends",
@@ -91,6 +93,7 @@ local Caps = {
 		"Night",
 		"Odd",
 		"Plush",
+		"Ring",
 		"Stowaway",
 		"Story",
 		"Tasks",
@@ -109,7 +112,7 @@ local Caps = {
 				sun = 0,
 				day = 0,
 				shown = {},
-				stood = { day = 0, n = 0 },
+				stood = { day = 0, n = 0, m = 0 },
 				knows = {},
 				stripes = {},
 				calls = {},
@@ -126,6 +129,7 @@ local wheres: { [string]: any } = {} -- [id] = Providers: who says where it is
 local known: { [string]: (any, string?) -> any } = {} -- Places: for those whose system has said nothing
 local places: { any } = {} -- every place of Tasks in an open land
 local moments: { [string]: (any) -> boolean } = {} -- Places.now
+local counted: { [any]: number } = {} -- up to when her minutes of today are written down
 local tried: { [any]: number } = {} -- when it was asked in vain who calls her
 local fresh: { [any]: number } = {} -- when something was new to her for the last time
 local wants: any = nil -- what there is when nobody sleeps
@@ -243,7 +247,17 @@ local function weigh(player: any, at: any, now: number): (any, { [string]: any }
 		found
 end
 
-local function fly(player: any, at: any, now: number): boolean
+-- What she has had today of what is used up once, and how long she has been here.
+local function today(save: any, now: number): any
+	local day = Calendar.day(now)
+	if save.stood.day ~= day then
+		save.stood = { day = day, n = 0, m = 0 }
+	end
+	return save.stood
+end
+
+-- far = it may hang in the sky for all to see; else one of the endless row only where she is. -> has one flown, and was it a found one?
+local function fly(player: any, at: any, now: number, far: boolean): (boolean, boolean)
 	local save = ctx:Section(player)
 	local state, found = weigh(player, at, now)
 	-- What calls her goes before all sleepers, once; then those in the order of the list whom she has not met.
@@ -255,13 +269,14 @@ local function fly(player: any, at: any, now: number): boolean
 	if row and not save.been[row.id] then
 		up = found[row.id]
 	else
-		local seed, today = player.UserId .. " " .. Firsts.sun(now), Calendar.day(now)
-		local stood = if save.stood.day == today then save.stood.n else 0
+		local seed, stood = player.UserId .. " " .. Firsts.sun(now), today(save, now)
+		local list = wants:List(player, at, save, state)
+		local full = stood.n >= News.daily(state.day, stood.m or 0)
 		local item =
-			News.pick(wants:List(player, at, save, state), save.shown, seed, stood >= News.daily(state.day))
+			News.pick(if far then list else News.near(list, at.x, at.z, full), save.shown, seed, full)
 		if item then
 			if News.STANDS[item.kind] then
-				save.stood = { day = today, n = stood + 1 }
+				stood.n += 1
 				ctx:Dirty(player, "stood")
 			end
 			News.show(save.shown, News.key(item))
@@ -273,6 +288,7 @@ local function fly(player: any, at: any, now: number): boolean
 				z = item.z,
 				cap = item.cap,
 				key = item.key,
+				near = if far then nil else true,
 			}
 		end
 	end
@@ -281,7 +297,7 @@ local function fly(player: any, at: any, now: number): boolean
 		fresh[player] = now
 		ctx.Bus:Publish("Rose", player, table.clone(up))
 	end
-	return up ~= nil
+	return up ~= nil, up ~= nil and up.near == true
 end
 
 -- She has gone to what called her.
@@ -317,6 +333,9 @@ local function follow(player: any, up: any, at: any): boolean
 	if not Lands.open(up.land) then
 		return true
 	end
+	if up.near and (up.x - at.x) ^ 2 + (up.z - at.z) ^ 2 > News.LEAVES ^ 2 then
+		return true -- she has walked past; another day
+	end
 	local row = Firsts.ById[up.id]
 	local now
 	if row then
@@ -327,7 +346,9 @@ local function follow(player: any, up: any, at: any): boolean
 	if now then
 		lost[player] = nil
 		if (now.x - up.x) ^ 2 + (now.z - up.z) ^ 2 > MOVED ^ 2 then
-			hang(player, { id = up.id, land = now.land, x = now.x, z = now.z, cap = up.cap, key = now.key })
+			local moved = table.clone(up)
+			moved.land, moved.x, moved.z, moved.key = now.land, now.x, now.z, now.key
+			hang(player, moved)
 		end
 		return false
 	end
@@ -406,8 +427,8 @@ local function visits(player: any, save: any, at: any, now: number)
 	if math.max(math.abs(at.x - world.x), math.abs(at.z - world.z)) > SIDE then
 		fresh[player] = now -- in a dream, far outside of the map: the nearest land is no visit, and no cap is seen from there
 		return
-	elseif not row then
-		return
+	elseif not row or not Lands.open(land) then
+		return -- one foot over the edge of a land that is still folded
 	end
 	if not save.calls[land] then
 		save.calls[land] = own(player, now)
@@ -429,6 +450,9 @@ local function turn(player: any, save: any, at: any, now: number)
 	local away = (day > save.day or day > save.asked) and out(player, at)
 	local sunrise, morning = Rules.due(save, sun, day, away)
 	local room = day > save.asked and (away or sunrise) and invite(player, save, at, now)
+	if save.up and save.up.near then
+		return -- the one she has just found first; the sun waits
+	end
 	-- Nothing new for QUIET seconds: the cap of the next sunrise flies at once. Like her stamping it is never more than one ahead of the sun.
 	local quiet = not save.up and now - (fresh[player] or now) >= QUIET
 	if not sunrise and not morning and not quiet and not room then
@@ -449,9 +473,11 @@ local function turn(player: any, save: any, at: any, now: number)
 	end
 	if save.up then
 		return
-	elseif not fly(player, at, now) then
+	end
+	local flown, found = fly(player, at, now, sunrise or morning or room)
+	if not flown then
 		fresh[player] = now - QUIET + AGAIN -- there is nothing just now
-	elseif not sunrise then
+	elseif not sunrise and not found then
 		skip(save, player, sun) -- the first of a new day is the one of the next sunrise, only earlier
 	end
 end
@@ -469,12 +495,19 @@ local function look()
 			fresh[player] = now -- she sees no cap from there, and is near none
 			continue
 		end
+		local minutes = (now - (counted[player] or now)) // 60
+		counted[player] = (counted[player] or now) + minutes * 60
+		if minutes > 0 then
+			local stood = today(save, now)
+			stood.m = (stood.m or 0) + minutes
+			ctx:Dirty(player, "stood")
+		end
 		local up = save.up
 		if up and Mount:Near(player, up.x, up.z, Rules.NEAR) and there(player, up) then
 			came(player, up.id)
 		elseif up and ticks % ASKS == 0 and follow(player, up, at) then
 			hang(player, false)
-			fly(player, at, now) -- the sunrise is not lost
+			fly(player, at, now, not up.near) -- the sunrise is not lost
 		end
 		visits(player, save, at, now)
 		turn(player, save, at, now)
@@ -528,7 +561,8 @@ local function striped(player: any, id: string?)
 end
 
 -- Something of shared/News is done, wherever she was.
-local KEPT: { [string]: boolean } = { wonder = true, gold = true, fire = true, giant = true, need = true }
+local KEPT: { [string]: boolean } =
+	{ wonder = true, gold = true, fire = true, giant = true, need = true, body = true, love = true }
 local function proved(player: any, key: string?)
 	local save = player and key and ctx:Section(player)
 	if not save then
@@ -598,6 +632,7 @@ function Caps.Init(context)
 	known, moments = Places.new(ctx), Places.now(ctx)
 	table.clear(fresh)
 	table.clear(tried)
+	table.clear(counted)
 	table.clear(stands)
 	table.clear(lost)
 	wants = Wants.new(ctx, {
@@ -663,7 +698,7 @@ end
 
 function Caps.PlayerAdded(player: any)
 	local save, now = ctx:Section(player), ctx:Now()
-	fresh[player] = now
+	fresh[player], counted[player] = now, now
 	if save.up and save.up.key then
 		save.up.key = nil
 		ctx:Dirty(player, "up")
@@ -683,7 +718,8 @@ function Caps.PlayerAdded(player: any)
 end
 
 function Caps.PlayerRemoving(player: any)
-	stands[player], lost[player], fresh[player], tried[player] = nil, nil, nil, nil
+	stands[player], lost[player], fresh[player] = nil, nil, nil
+	tried[player], counted[player] = nil, nil
 end
 
 return Caps

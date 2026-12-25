@@ -1,7 +1,9 @@
 --[[
 	Kite: a cap that hangs over its place on a thread. It flies up with a comet's tail, sways, and comes down when she is there.
 
-	  local kite = Kite.new(ctx, row, foot, top, { flies = true })     foot = its place on the ground, top = height of what stands there
+	  local kite = Kite.new(ctx, row, foot, top, { flies = true, near = true, signs = { sign } })
+	                                      foot = its place on the ground, top = height of what stands there; signs = shared/Signs: the picture on
+	                                      its thread; near = one that is found: low over its thing, only to be seen by whoever is close
 	  kite:Step(dt) -> boolean            false: it is down and gone
 	  kite:Foot(foot, top)                its thing has moved
 	  kite:Down()                         she is there
@@ -15,12 +17,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Ease = require(ReplicatedStorage.Packages.Ease)
 local Rules = require(ReplicatedStorage.Systems.Caps.Rules)
 local Cap = require(script.Parent.Cap)
+local Wide = require(script.Parent.Wide)
 
 local FLIES, FALLS = 2.4, 1.3 -- seconds
 local PATIENT = 3 -- seconds it waits for its own pieces; then it flies with what there is
 local SMALL = 11 -- studs it is tall when one stands under it
 local OVER = 26 -- studs between what stands there and the cap
 local BOWS = 3
+local LOW, SEEN = 7, 420 -- of one that is found: studs over its thing, and studs from which it is seen
+local SIGN = { wide = 0.85, first = 0.85, apart = 0.95 } -- a picture on the thread, in heights of the cap
 local V3 = Vector3.new
 local UP = Vector3.yAxis
 
@@ -61,6 +66,8 @@ function Kite.new(ctx: any, row: any, foot: Vector3, top: number, options: any?)
 		thread = thread,
 		cap = Cap.new(row, folder),
 		bows = {},
+		signs = {},
+		near = options ~= nil and options.near == true,
 		foot = foot,
 		top = top,
 		goal = foot,
@@ -70,7 +77,10 @@ function Kite.new(ctx: any, row: any, foot: Vector3, top: number, options: any?)
 		falls = nil,
 		waits = if options and options.flies then 0 else nil,
 	}, Kite) :: any
-	for n = 1, BOWS do
+	for n, sign in options and options.signs or {} do
+		self.signs[n] = { thing = ctx:Get("Folk"):Thing(sign.name, folder, { colour = sign.colour }) }
+	end
+	for n = 1, if self.near then 1 else BOWS do
 		self.bows[n] = ctx:Get("Folk"):Thing("caps/bow", folder, { colour = hex(row.cap[n % 2 + 1]) })
 	end
 	return self
@@ -84,6 +94,9 @@ function Kite:_holds(dt: number): boolean
 	self.waits += dt
 	local names = Cap.names(self.row)
 	table.insert(names, "caps/bow")
+	for _, sign in self.signs do
+		table.insert(names, sign.thing.name)
+	end
 	if self.waits < PATIENT and not self.ctx.World.Kit:Expect(names) then
 		self.folder.Parent = nil
 		return true
@@ -101,7 +114,7 @@ function Kite:_holds(dt: number): boolean
 			ribbon:Stop()
 		end,
 	}
-	self.ctx.Stage.Sound:Play("rocket", { at = self.foot, volume = 0.7 })
+	self.ctx.Stage.Sound:Play("rocket", { at = self.foot, volume = if self.near then 0.25 else 0.7 })
 	return false
 end
 
@@ -151,7 +164,7 @@ function Kite:Step(dt: number): boolean
 	end
 	-- Nobody looks for it out of a dream, a mouse hole or a room under the ground.
 	local flat = (self.foot - eye) * V3(1, 0, 1)
-	local seen = flat.Magnitude < 4200 and eye.Y > -100
+	local seen = flat.Magnitude < (if self.near then SEEN else 4200) and eye.Y > -100
 	self.folder.Parent = if seen then workspace else nil
 	if not seen then
 		return true
@@ -160,7 +173,12 @@ function Kite:Step(dt: number): boolean
 	local t = self.time
 	local far = (V3(self.foot.X, self.top, self.foot.Z) - eye).Magnitude
 	local tall = math.max(SMALL, Rules.tall(far, camera.FieldOfView, high))
-	local y = math.max(self.top + OVER, self.foot.Y + OVER, eye.Y + Rules.lift(flat.Magnitude)) + tall * 0.7
+	local over = (if self.near then LOW else OVER) + #self.signs * SIGN.apart * tall
+	local y = math.max(self.top, self.foot.Y) + over
+	if not self.near then
+		y = math.max(y, eye.Y + Rules.lift(flat.Magnitude))
+	end
+	y += tall * 0.7
 	local share, size = 1, 1
 	if rises < 1 then
 		share = Ease.outCubic(rises)
@@ -211,10 +229,27 @@ function Kite:Step(dt: number): boolean
 	local width = math.max(0.12 * near, (knot - eye).Magnitude * 0.0022)
 	self.thread.Width0, self.thread.Width1 = width, width
 	local p1, p2 = foot + UP * bend, knot - pull * bend
-	for n, bow in self.bows do
-		local back2 = math.min(0.9, n * 0.62 * tall * near / math.max(long, 0.01))
+	local function along(tails: number): Vector3 -- so many heights of the cap down the thread
+		local back2 = math.min(0.9, tails * tall * near / math.max(long, 0.01))
 		local u, v = 1 - back2, back2
-		local spot = foot * (v * v * v) + p1 * (3 * u * v * v) + p2 * (3 * u * u * v) + knot * (u * u * u)
+		return foot * (v * v * v) + p1 * (3 * u * v * v) + p2 * (3 * u * u * v) + knot * (u * u * u)
+	end
+	for n, sign in self.signs do
+		if sign.rows ~= sign.thing.rows then -- its real form is here now
+			sign.wide, sign.middle = Wide.of(sign.thing)
+			sign.rows = sign.thing.rows
+		end
+		local fits = SIGN.wide * tall * near / sign.wide
+		sign.thing:At(
+			CFrame.lookAlong(along(SIGN.first + (n - 1) * SIGN.apart) + face * 0.1 * tall * near, -face)
+				* CFrame.Angles(0, 0.35 * math.sin(t * 0.9 + n), 0.1 * math.sin(t * 1.9 - n * 0.8))
+				* CFrame.new(-sign.middle * fits),
+			math.max(fits, 0.0001)
+		)
+	end
+	local under = #self.signs * SIGN.apart
+	for n, bow in self.bows do
+		local spot = along(under + n * 0.62)
 		bow:At(
 			CFrame.lookAlong(spot, -face) * CFrame.Angles(0, 0, 0.45 * math.sin(t * 2.3 - n * 0.9)),
 			scale * (0.95 - 0.13 * n)
@@ -234,6 +269,10 @@ function Kite:Destroy()
 		self.comet:Stop()
 	end
 	self.cap:Destroy()
+	for _, sign in self.signs do
+		sign.thing:Destroy()
+	end
+	table.clear(self.signs)
 	for _, bow in self.bows do
 		bow:Destroy()
 	end

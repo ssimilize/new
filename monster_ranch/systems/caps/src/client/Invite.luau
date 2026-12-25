@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Ease = require(ReplicatedStorage.Packages.Ease)
 local Calls = require(ReplicatedStorage.Systems.Caps.Calls)
 local Rules = require(ReplicatedStorage.Systems.Caps.Rules)
+local Wide = require(script.Parent.Wide)
 
 local PATIENT = 6 -- seconds it waits for its pieces; then it comes with what there is
 local COMES, OPENS, STAYS, GOES = 2.2, 0.7, 4.6, 1.5 -- a letter, seconds
@@ -97,23 +98,6 @@ function Invite:_make()
 	self.sparks = Fx:Loop("comet", self.glow, { size = 0.5, colour = hex(self.row.colour) })
 end
 
--- How large a thing is as it was made, and where its middle is. Known as soon as it is here.
-local function measure(thing: any): (number, Vector3)
-	local low, high = V3(math.huge, math.huge, math.huge), V3(-math.huge, -math.huge, -math.huge)
-	for _, row in thing.rows do
-		local size, at = row.size, row.offset
-		local x, y, z = at.XVector * size.X, at.YVector * size.Y, at.ZVector * size.Z
-		local half = V3(
-			math.abs(x.X) + math.abs(y.X) + math.abs(z.X),
-			math.abs(x.Y) + math.abs(y.Y) + math.abs(z.Y),
-			math.abs(x.Z) + math.abs(y.Z) + math.abs(z.Z)
-		) / 2
-		low, high = low:Min(at.Position - half), high:Max(at.Position + half)
-	end
-	local size = high - low
-	return math.max(size.X, size.Y, size.Z, 0.01), (low + high) / 2
-end
-
 local MOVES: { [string]: (number, number) -> CFrame } = {
 	sway = function(t)
 		return CFrame.Angles(0.06 * math.sin(t * 1.3), 0.3 * math.sin(t * 0.9), 0.1 * math.sin(t * 1.7))
@@ -150,7 +134,7 @@ function Invite:_show(frame: CFrame, much: number, squash: Vector3?)
 	for n, one in self.things do
 		local main = self.things[one.of or n]
 		if not main.wide or main.rows ~= main.thing.rows then -- its real form is here now
-			main.wide, main.middle = measure(main.thing)
+			main.wide, main.middle = Wide.of(main.thing)
 			main.rows = main.thing.rows
 		end
 		local show = one.show
@@ -206,7 +190,7 @@ function Invite:_letter(eye: CFrame, lens: number): boolean
 			* CFrame.Angles(0, (1 - share) * 6, 0.35 * math.sin(self.time * 7) * (1 - share * 0.6))
 		if self.wrap then
 			if not self.wrapWide or self.wrapRows ~= self.wrap.rows then
-				self.wrapWide, self.wrapMiddle = measure(self.wrap)
+				self.wrapWide, self.wrapMiddle = Wide.of(self.wrap)
 				self.wrapRows = self.wrap.rows
 			end
 			local flap = 1 + 0.12 * math.sin(self.time * 11)

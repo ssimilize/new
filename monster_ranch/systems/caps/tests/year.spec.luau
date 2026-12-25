@@ -5,7 +5,8 @@
 
 	NEWS_TABLE=1 timeout 170 lune run scripts/runtime/worker -- systems/caps/tests/year.spec.luau     writes previews/reports/news.md
 
-	A guess, not a measurement: how fast somebody grows (GROWS), that the way takes a minute and a half and the play two, that she takes somebody else along once a week and with every new family, that she walks past
+	A guess, not a measurement: how fast somebody grows (GROWS), that the way takes a minute and a half (to one that is found 20 seconds) and the play
+	two, that between two caps she strolls through a land, that she can build something new every three quarters of an hour, that she takes somebody else along once a week and with every new family, that she walks past
 	every fifth sleeper, that nobody else is there. She finds nothing by herself, so the row is used up as fast as it can be.
 ]]
 return function(t)
@@ -18,7 +19,16 @@ return function(t)
 	local Dusk, Visit, Need = t.Shared("Dusk", "Config"), t.Shared("Dusk", "Visit"), t.Shared("Care", "Need")
 	local Twelve, Air, Cast = t.Shared("Land", "Twelve"), t.Shared("Land", "Air"), t.Shared("Folk", "Cast")
 	local DAY, DAYS = 86400, 180
-	local BEAT, WAY, PLAY = 10, 90, 120 -- seconds
+	local BEAT, WAY, SHORT, PLAY = 10, 90, 20, 120 -- seconds
+	local STROLL = 14 -- studs a second
+	local Loves, Turns, Dreamt = t.Content("Loves"), t.Shared("Folk", "Turns"), t.Shared("Dreams", "Places")
+	-- What home does not say yet is not in the table: Home:Unbuilt.
+	local BUILDS = string.find(
+		require("@lune/fs").readFile("systems/home/src/server/init.luau"),
+		"function Home:Unbuilt",
+		1,
+		true
+	)
 	local ZERO = 20000 * DAY + 15 * 3600
 	local MINE = { x = -600, y = 0, z = -600 }
 
@@ -49,6 +59,7 @@ return function(t)
 		local has, pages, flags, knows, asks, worn, beaten = {}, {}, {}, {}, {}, {}, {}
 		local three = { { memories = {}, n = 1 }, { memories = {}, n = 2 }, { memories = {}, n = 3 } }
 		local met, joined = 0, 4
+		local built, belt, dreamt = 0, {}, {}
 		local function now(): number
 			return h.adapters.Clock.Now()
 		end
@@ -151,6 +162,25 @@ return function(t)
 					Owner = function()
 						return nil
 					end,
+					Unbuilt = if BUILDS
+						then function()
+							return if built < math.min(110, hours // 0.75) then "toy" .. built + 1 else nil
+						end
+						else nil,
+				},
+				Ring = {},
+				Dreams = {
+					Fresh = function()
+						local list, had = {}, {}
+						for line in has do
+							local place = Dreamt.of(line).id
+							if not dreamt[place] and not had[place] then
+								had[place] = true
+								table.insert(list, place)
+							end
+						end
+						return list
+					end,
 				},
 				Friends = {
 					List = function()
@@ -175,8 +205,8 @@ return function(t)
 					Worn = function(_, _, line, coat)
 						return worn[line .. "_" .. coat] == true
 					end,
-					HasPage = function(_, _, line, stuff)
-						return pages[line .. "_" .. stuff] == true
+					HasPage = function(_, _, line, stuff, look)
+						return pages[line .. "_" .. stuff .. (if look then "_" .. look else "")] == true
 					end,
 				},
 				Wild = {
@@ -263,6 +293,10 @@ return function(t)
 						local land = Lands.ById[Cast.Champions[who].land]
 						return land.x + 150, land.z - 150
 					end,
+					Rule = function()
+						local law = Turns.now(now())
+						return if law and not belt[law] then law else nil
+					end,
 					Camp = function(_, land)
 						return { x = Lands.ById[land].x + 180, z = Lands.ById[land].z }
 					end,
@@ -317,7 +351,7 @@ return function(t)
 			if kind == "again" then
 				return
 			end
-			if kind == "family" or kind == "page" or kind == "look" then
+			if kind == "family" or kind == "page" or kind == "look" or kind == "coat" then
 				local wild = h:System("Wild"):Get(up.key)
 				if not wild then
 					return
@@ -327,6 +361,7 @@ return function(t)
 				coat = if coat ~= "clear" then coat else nil
 				if coat then
 					worn[wild.line .. "_" .. coat] = true
+					pages[wild.line .. "_" .. wild.stuff .. "_" .. coat] = true
 				end
 				bus:Publish(
 					"Friends.Page",
@@ -374,6 +409,24 @@ return function(t)
 				return -- the row never ends because of it, but nobody calls it new
 			elseif kind == "gold" then
 				bus:Publish("Land.Touched", p, { recipe = what, size = 0 })
+			elseif kind == "body" then
+				local recipe, size = string.match(what, "^(.+)_(%d)$")
+				bus:Publish("Land.Touched", p, { recipe = recipe, size = tonumber(size) })
+			elseif kind == "love" then
+				bus:Publish(
+					"Ring.Over",
+					p,
+					{ won = true, loved = Loves[what] ~= nil, kind = "wild", foe = { line = what } }
+				)
+			elseif kind == "patch" then
+				belt[tonumber(string.sub(what, 2)) :: any] = true
+				bus:Publish("Folk.Patch", p, { law = tonumber(string.sub(what, 2)), n = 1 })
+			elseif kind == "toy" then
+				built += 1
+				bus:Publish("Home.Placed", p, { recipe = what, slot = "p1" })
+			elseif kind == "dream" then
+				dreamt[what] = true
+				bus:Publish("Dreams.Began", p, { place = what })
 			elseif kind == "wonder" then
 				bus:Publish("Hills.WonderSeen", p, { land = what, first = true })
 			elseif kind == "hill" then
@@ -403,7 +456,20 @@ return function(t)
 				asks = { f1 = { wish = "w" .. day // 2, size = 1 } }
 			end
 			local caps, way, play = 0, 0, 0
-			local before = Caps:Up(p)
+			local before, walks = Caps:Up(p), 0
+			-- Between two caps she goes round in the lands that are open, another one each quarter of an hour.
+			local lands = {}
+			for _, land in Lands.List do
+				if Lands.open(land.id) then
+					table.insert(lands, land)
+				end
+			end
+			local function stroll()
+				walks += BEAT
+				local land = lands[(day + walks // 900) % #lands + 1]
+				local turn, far = walks * STROLL / 420 + day, 420 + 160 * math.sin(walks / 97)
+				at = { x = land.x + far * math.cos(turn), y = 0, z = land.z + far * math.sin(turn) }
+			end
 			for _ = 1, minutes * 60 / BEAT do
 				h.adapters.advance(BEAT)
 				h.adapters._step()
@@ -413,7 +479,6 @@ return function(t)
 					play -= BEAT
 					if play <= 0 then
 						plays(p, kinds)
-						at = MINE
 					end
 				elseif up then
 					if up ~= before then
@@ -421,15 +486,17 @@ return function(t)
 						caps += 1
 					end
 					way += BEAT
-					if way >= WAY then
+					if way >= (if up.near then SHORT else WAY) then
 						kinds, at, play, way = table.clone(up), { x = up.x + 20, y = 0, z = up.z }, PLAY, 0
 					end
+				else
+					stroll()
 				end
 			end
 			if play > 0 then
 				plays(p, kinds)
-				at = MINE
 			end
+			at = MINE
 			out.days[day], out.caps[day] = today, caps
 			h:Leave(p)
 			h.adapters.advance(DAY - minutes * 60)
@@ -468,28 +535,24 @@ return function(t)
 		"stripe",
 		"giant",
 		"need",
+		"body",
+		"coat",
+		"love",
+		"patch",
+		"toy",
+		"dream",
 		"memory",
 	}
 	local GROUPS =
 		{ { 1, 7 }, { 8, 14 }, { 15, 30 }, { 31, 60 }, { 61, 90 }, { 91, 120 }, { 121, 150 }, { 151, 180 } }
 
-	-- What could fill the days after the fortieth without a new system. Counted in the rows of 24 Dec 2026.
-	local PROPOSALS = {
-		"## Proposals for day 40 to 120 of whoever plays 90 minutes",
+	local NOTES = {
+		"One cap of the endless row hangs in the sky with each sunrise; between two of them she finds one where she walks, within 300 studs. Of what is used up once",
+		"(champion, family, flag, page, gold, stripe, body, love, toy, dream) two a day, from day 30 one, and one more for every 15 minutes she has played that day.",
 		"",
-		"Six kinds of news that need no new system: what happens is there, only nobody counts it as a first time. Each is one source in `caps/Wants` or a",
-		"`Caps:RegisterNews` of its owner. The numbers are for the three lands of today.",
-		"",
-		"1. **A golden thing in another body.** The 36 kinds do something else in each of the four sizes, and `Land.Touched` says the size: 108 more. Caps alone.",
-		"2. **A page in another coat.** Today a look counts once for a family; the book of Friends has a mark for each family AND stuff in each weather, up to 69",
-		"   more. Friends: `HasPage(player, line, stuff, look)`.",
-		"3. **A toy she has never built,** over the board at home on the day she has all that it needs: 110 or so. Home says which one (`Home.Placed` proves it).",
-		"4. **A dream never dreamt:** the bubble over home when the place of tonight is one she has not seen (`Dreams` saves `seen`). Dreams says which place comes next.",
-		"5. **A family beaten the way it loves,** by the body of `content/Loves`: 23, and one can guess it by watching them. `Ring.Over` has it (`loved`), Ring would keep it.",
-		"6. **The rule of the cups this week,** if she has no patch of it: 12, one a week, so it lasts a quarter of a year. `Folk.Patch` proves it, Folk says the rule.",
-		"",
-		"Larger than all of these, but new work: the small weather over one place a day (DAY60, first remedy). The kind `stripe` here is its little sister and",
-		"already remembers which place she has won in which weather; the flag itself does not show it yet, and should (Tasks).",
+		if BUILDS
+			then ""
+			else "**Not in it yet:** toy. Home does not say yet what she could build for the first time (`Home:Unbuilt`).",
 	}
 
 	-- "race, herd, CALL dusk, 2 flag, memory"
@@ -518,11 +581,12 @@ return function(t)
 			"",
 			"Written by `NEWS_TABLE=1 lune run scripts/runtime/worker -- systems/caps/tests/year.spec.luau`; do not edit. Three players, alone, who start on the day of",
 			"the release and do nothing but follow the caps and what calls them. The real rules (`content/Firsts`, `content/Opening`, `caps/News`, `caps/Wants`) on the rows of the",
-			"game **as it stands today**: three lands, what is not built is not there. How fast somebody grows, the way (90 s), the play (120 s)",
+			"game **as it stands today**: three lands, what is not built is not there. How fast somebody grows, the way (90 s, 20 s to one that is found), the play (120 s)",
 			"and that she takes another friend along once a week and with every new family are guesses. She finds nothing by herself, so everything is used up as fast as it can be; the real one has more time.",
 			"",
 			"A plain word is the row of `content/Firsts` done for the first time; **x calls** an invitation; wish, wonder, hill, champion, look, family, flag, page, gold, stripe (a place under a great weather),",
-			"giant (of the dusk), need (of a Hill) and memory (a first time of one of her three) are the endless row, only when it was never there before. The camp fire of the day and what she does again are not counted.",
+			"giant (of the dusk), need (of a Hill), body (a golden thing in another size), coat (a page in another weather), love (a family beaten the way it loves),",
+			"patch (the rule of the cups), toy (never built), dream (a place never dreamt of) and memory (a first time of one of her three) are the endless row, only when it was never there before. The camp fire of the day and what she does again are not counted.",
 			"",
 			"## In short",
 			"",
@@ -605,7 +669,7 @@ return function(t)
 			end
 		end
 		table.insert(out, "")
-		for _, line in PROPOSALS do
+		for _, line in NOTES do
 			table.insert(out, line)
 		end
 		table.insert(out, "")

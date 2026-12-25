@@ -10,8 +10,8 @@ what proves them and what they need: `content/Firsts.luau`. **A new thing to do 
   next sunrise brought forward: the sunrise after it brings none, also when she has come to it already. The sunrises of the days she was
   not here do not add up: the first cap of the day waits until she is out and can see it fly.
 - **Five minutes without anything new** (`QUIET`: no cap, first time, page, Hill, wonder, heart, step, new rival; `News.NEW`) and the next one does
-  not wait for the sun. Like her stamping it is never more than one sunrise ahead, however many come: with seven evenings of 52 minutes in which
-  she finds nothing by herself there are never six minutes without one (`tests/news.spec`). What she has just come to has her for two minutes at least.
+  not wait for the sun: a sleeper's cap flies at once (like her stamping never more than one sunrise ahead), one of the endless row is **found**, see below.
+  On seven evenings of 52 minutes, strolling through the meadow, there are never six minutes without one (`tests/news.spec`). What she has just come to has her for two minutes at least.
 - A large thing (`opens`: care, giants, night, cup, dreams ..) has its cap only once it has **called** her (below); on that day it goes before all sleepers,
   and one that hung there makes room.
 - Never somebody who is not there: rows whose moment comes and goes (hiccups, stowaway, on your back, the row at home, shadow, yawn, care) have a place only
@@ -24,9 +24,18 @@ The row goes on for ever: over what is most worthwhile for HER today (`shared/Ne
 seen, a Hill she has never helped, a family she lacks or a way to one, a flag, a champion, a first time one of her three lacks, a page,
 a look while its weather hangs, a golden thing, the camp fire of the day, a sleeper she has walked past,
 tonight's giant when she has never met him, a need of a Hill she has never tended, a place she knows under a great weather she has never won it in,
-something she has not done for three days. Of what is used up once (flags and their weathers, families, pages, golden things, champions) two a day at most, from her
-thirtieth day on one, so that there is some of it for months: `previews/reports/news.md`, `tests/year.spec`. Never the same kind twice in a row, never the same thing within thirty as long as there is another, only what she can do now with the lights she
-has. Such a cap has the id `news <kind> <what>` and looks like its kind; a place wears the cap its sleeper had.
+a golden thing she knows in a body she has never touched it in, a page she has in a weather it has never seen, a family beaten the way it loves, the rule
+of the cups while its patch is not on her belt, a toy she could build for the first time, a place hers would dream of, something she has not done for three days.
+
+**It is never a list of chores.** One of them hangs in the sky with each sunrise. All others are found: a small cap low over something within 300 studs of where
+she walks (`up.near`), not to be seen from afar, and gone when she is 480 away. The sun waits for it, not the other way round.
+Of what is used up once (`News.STANDS`) two a day, from her thirtieth day on one, and one more for every 15 minutes she has played that day, so that there is
+some of it for months: `previews/reports/news.md`, `tests/year.spec`. Never the same kind twice in a row, never the same thing within thirty as long as there
+is another, only what she can do now with the lights she has.
+
+Such a cap has the id `news <kind> <what>` and looks like its kind; a place wears the cap its sleeper had. **On its thread hangs a picture** (`shared/Signs`): the
+golden thing itself and the body to touch it with, the toy, the patch, a cloud in the colour of the weather. Never a word.
+Pictures: `python tools/shot.py caps/signs --strip 4 --size 568x320`.
 
 ## What calls her
 Once a real day `content/Opening.invite` is asked: the large things call one at a time, three own days apart, two lands seven (`NUMBERS.md` 22.25). `calls` = own
@@ -45,7 +54,7 @@ Pictures: `python tools/shot.py caps/calls --strip 3 --size 568x320`.
 | whoever owns a row that is no kind of `tasks` | `Caps:Register(id, function(player, land) return { x = , z = } end)` | in `Start`, not in `Init` (the order of optional ones is open) |
 | `tasks` | `Caps:Awake(player, kind)` | before it offers, marks or begins a kind; false only for rows with `sleeps` |
 | `tasks` | `Caps:Wake(player, kind)` | a house stamps beside the sleeper, or she joins somebody's game; the next sunrise then brings none |
-| whoever knows one more thing to do | `Caps:RegisterNews(kind, function(player) return { { what = , x = , z = , worth = 0..1 } } end)` | the kind needs a line in `News.WORTH` and `LOOK` |
+| whoever knows one more thing to do | `Caps:RegisterNews(kind, function(player) return { { what = , x = , z = , worth = 0..1 } } end)` | the kind needs a line in `News.WORTH`, `LOOK` and `shared/Signs` |
 | anybody | `Caps:Call(player)`, topic `Called { id, day, x, z }` | who calls her, and where it is |
 | `home`, `hud` | `profile.Caps.woken`, topic `Woke { id, n }` | the caps on her line, the page in the book |
 | anybody on the client | `Caps:Cap(id, parent)` -> `cap:At(cframe, scale)`, `cap:Destroy()` | a cap on a head (scale 1 = 2 studs wide) or on the line |

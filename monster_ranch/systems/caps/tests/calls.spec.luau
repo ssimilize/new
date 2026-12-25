@@ -40,6 +40,35 @@ return function(t)
 					{ "profile.Caps.call", if id then { id = id, day = 5, x = 40, z = 300 } else false },
 				})
 			end
+			-- What hangs under a cap of the endless row: every kind has a picture, and every piece of it is made.
+			local Signs, News = t.Shared("Caps", "Signs"), t.Shared("Caps", "News")
+			local EXAMPLES: any = {
+				look = { "budling_golden" },
+				coat = { "budling_ink_rainbow" },
+				stripe = { "round_dog_frost" },
+				giant = { "king", "kitten", "angler" },
+				gold = { "toon/bale", "plush/spool", "jelly/cane" },
+				body = { "toon/bale_0", "toon/decor_gong_1", "plush/decor_tunnel_2", "jelly/lolly_3" },
+				patch = {},
+				dream = {},
+				toy = { "toon/bale" },
+			}
+			for n in t.Shared("Folk", "Turns").List do
+				table.insert(EXAMPLES.patch, "r" .. n)
+			end
+			for _, place in t.Shared("Dreams", "Places").List do
+				table.insert(EXAMPLES.dream, place.id)
+			end
+			for kind in News.WORTH do
+				for _, what in EXAMPLES[kind] or { "something" } do
+					local signs = Signs.of({ id = "news " .. kind .. " " .. what })
+					expect(kind .. " " .. tostring(#signs > 0 or kind == "again")).toBe(kind .. " true")
+					for _, sign in signs do
+						expect(sign.name .. " " .. tostring(Kit:Has(sign.name))).toBe(sign.name .. " true")
+					end
+				end
+			end
+			expect(Signs.of({ id = "race" })).toEqual({})
 			for _, id in Opening.Calls do
 				for _, name in Calls.names(Calls.of(id)) do
 					expect(name .. " " .. tostring(Kit:Has(name))).toBe(name .. " true")

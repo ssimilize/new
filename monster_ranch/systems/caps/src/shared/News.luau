@@ -8,15 +8,19 @@
 	  3. what has hung among the last KEEPS counts STALE less: first what she has not been shown
 	  4. inside a kind the one with the most worth, then the seed (her and the sunrise): two players side by side see different ones
 
-	  5. what stands there for ever is used up once (STANDS): at most News.daily(own day) of it a real day, then what comes by itself or grows again. Whoever plays
-	     for two hours would else have seen all of it after a month (tests/year)
+	  5. what stands there for ever is used up once (STANDS): at most News.daily(own day, minutes) of it a real day, then what comes by itself or
+	     grows again. Whoever plays for two hours would else have seen all of it after a month (tests/year)
+	  6. it is never a list of chores: one of them hangs in the sky from far away, that of the sunrise. All others are found: they are over
+	     something within FINDS studs of her, and gone when she is more than LEAVES away (server)
 
-	  News.pick(list, shown, seed, full?) -> item | nil       full = she has had her News.daily(own day) today
+	  News.pick(list, shown, seed, full?) -> item | nil       full = she has had her News.daily(own day, minutes) today
 	      list = { { kind, what, x, z, land, worth = 0..1, id?, cap? } }      what she could do today; id = a row of content/Firsts, cap =
 	             the row whose cap it wears
 	      shown = { "kind what" }, the newest last
 	  News.key(item) -> "kind what"         News.id(item) -> the id of its cap: that of a row of content/Firsts, or "news kind what"
 	  News.show(shown, key)                 it hangs now: into the list, the oldest one out
+	  News.daily(day, minutes) -> n         so many of what is used up, after so many minutes of play today
+	  News.near(list, x, z, full?) -> list  what she can find from there; full = nothing that is used up once
 	  News.proof(topic, news) -> key | nil, ..  this has just been done, wherever she was. TOPICS = those to listen to
 	  News.fresh(topic, news) -> boolean    this was something she had never seen: the quiet begins anew (NEW = those to listen to)
 	  News.cap(up) -> { cap = { cloth, trim, pattern } }       how a cap that hangs looks (up = profile.Caps.up): the one of its row, or of its kind
@@ -37,13 +41,25 @@ export type Item = {
 
 local News = {}
 
-News.WAITS = 18 -- with fifteen kinds each has had its turn after at most so many
+News.WAITS = 24 -- with twenty-one kinds each has had its turn after at most so many
 News.STALE = 5
 News.KEEPS = 30
 News.DAILY = { 2, 1 }
 News.EARLY = 30 -- own days with two of them
-News.STANDS =
-	{ champion = true, family = true, flag = true, page = true, gold = true, stripe = true } :: { [string]: boolean }
+News.MORE = 15 -- minutes of play today for one more
+News.FINDS, News.LEAVES = 300, 480 -- studs
+News.STANDS = {
+	champion = true,
+	family = true,
+	flag = true,
+	page = true,
+	gold = true,
+	stripe = true,
+	body = true,
+	love = true,
+	toy = true,
+	dream = true,
+} :: { [string]: boolean }
 
 -- What passes by itself comes first (a guest waits, a wonder is there today), then who becomes a friend, then what always stands there.
 News.WORTH = {
@@ -55,11 +71,17 @@ News.WORTH = {
 	family = 4, -- somebody of a family she has no friend from, or a way to one
 	giant = 4, -- who comes over the horizon tonight has never met her
 	need = 4, -- a Hill needs something this morning that she has never done for this one
+	patch = 4, -- the rule of the cups this week, and its patch is not on her belt
+	love = 3, -- a family she has never beaten in the body it loves (content/Loves)
+	toy = 3, -- she has all that it needs, and it has never stood at her home
+	dream = 3, -- one of hers would dream of a place where she has never been
 	stripe = 3, -- a great weather hangs over a place she knows, and she has never won there in it
 	flag = 3, -- a place with a clock or a score, and one of its three flags is not hers
 	memory = 3, -- a first time that one of her three has not had
 	page = 2, -- a family she knows, in a stuff her book does not have
 	gold = 2, -- a thing with a golden rim that she has never touched
+	body = 2, -- one that she knows, and has never touched in this size: it does something else
+	coat = 2, -- a page she has, and never in the weather that hangs over it now
 	fire = 1, -- the camp fire of a land: the three of a real person, other ones every day. There is always one
 	again = 1, -- a sleeper she has walked past, or something she has not done for days
 } :: { [string]: number }
@@ -80,6 +102,12 @@ local LOOK: { [string]: { any } } = {
 	page = { 0x8E5AC8, 0xFFD9EC, "patches" },
 	gold = { 0xFFC12E, 0xFFF8D6, "suns" },
 	again = { 0xF28C28, 0x6B3FA0, "stripes" },
+	body = { 0xFFB300, 0x5D4037, "toes" },
+	coat = { 0x5C6BC0, 0xFFE0F0, "zips" },
+	love = { 0xF06292, 0xFFFFFF, "petals" },
+	patch = { 0xAD1457, 0xFFE57F, "diamonds" },
+	toy = { 0x43A047, 0xFFF8E1, "bricks" },
+	dream = { 0x7E6BC4, 0xF3E5F5, "clouds" },
 }
 
 function News.key(item: any): string
@@ -144,8 +172,19 @@ function News.pick(list: { any }, shown: { string }, seed: any, full: boolean?):
 	return best
 end
 
-function News.daily(day: number): number
-	return if day < News.EARLY then News.DAILY[1] else News.DAILY[2]
+function News.daily(day: number, minutes: number?): number
+	return (if day < News.EARLY then News.DAILY[1] else News.DAILY[2]) + (minutes or 0) // News.MORE
+end
+
+function News.near(list: { any }, x: number, z: number, full: boolean?): { any }
+	local near = {}
+	for _, item in list do
+		local may = not full or not News.STANDS[item.kind]
+		if may and (item.x - x) ^ 2 + (item.z - z) ^ 2 <= News.FINDS ^ 2 then
+			table.insert(near, item)
+		end
+	end
+	return near
 end
 
 function News.show(shown: { string }, key: string)
@@ -159,7 +198,7 @@ function News.show(shown: { string }, key: string)
 	end
 end
 
-local PROOFS: { [string]: (any) -> string? } = {
+local PROOFS: { [string]: (any) -> (string?, string?) } = {
 	["Tasks.Done"] = function(news)
 		return news.task and "flag " .. news.task
 	end,
@@ -173,7 +212,23 @@ local PROOFS: { [string]: (any) -> string? } = {
 		return news.kind and "memory " .. news.kind
 	end,
 	["Land.Touched"] = function(news)
-		return news.recipe and "gold " .. news.recipe
+		if not news.recipe then
+			return nil
+		end
+		return "gold " .. news.recipe, if news.size then "body " .. news.recipe .. "_" .. news.size else nil
+	end,
+	["Ring.Over"] = function(news)
+		return news.won and news.loved and news.kind == "wild" and news.foe and "love " .. news.foe.line
+			or nil
+	end,
+	["Folk.Patch"] = function(news)
+		return news.law and "patch r" .. news.law
+	end,
+	["Home.Placed"] = function(news)
+		return news.recipe and "toy " .. news.recipe
+	end,
+	["Dreams.Began"] = function(news)
+		return news.place and "dream " .. news.place
 	end,
 	["Folk.Beaten"] = function(news)
 		return news.who and "champion " .. news.who
@@ -198,17 +253,20 @@ end
 table.insert(News.TOPICS, "Friends.Page")
 table.sort(News.TOPICS)
 
--- A page is up to three things at once: the family, the family in this stuff, and in this look.
-function News.proof(topic: string, news: any): (string?, string?, string?)
+-- A page is up to four things at once: the family, the family in this stuff, in this look, and both.
+function News.proof(topic: string, news: any): (string?, string?, string?, string?)
 	if not news then
 		return nil
 	elseif topic == "Friends.Page" then
 		local line = tostring(news.line)
 		return "family " .. line,
 			"page " .. line .. "_" .. tostring(news.stuff),
-			if news.look then "look " .. line .. "_" .. news.look else nil
+			if news.look then "look " .. line .. "_" .. news.look else nil,
+			if news.look then "coat " .. line .. "_" .. tostring(news.stuff) .. "_" .. news.look else nil
+	elseif PROOFS[topic] then
+		return PROOFS[topic](news)
 	end
-	return PROOFS[topic] and PROOFS[topic](news)
+	return nil
 end
 
 -- Somebody, something or somewhere she had never met. A row of content/Firsts that is done for the first time counts as well (server).

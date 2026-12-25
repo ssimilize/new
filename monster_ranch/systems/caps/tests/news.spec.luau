@@ -85,6 +85,7 @@ return function(t)
 			asks = {},
 			next = nil,
 			knows = {},
+			base = { x = -600, y = 0, z = -600 }, -- where she is when she goes nowhere
 		}
 		w.memories = {}
 		for _, one in t.Content("Memories").List do
@@ -199,7 +200,7 @@ return function(t)
 		end
 		function w.Join(user: number)
 			local p = w.h:Join(user)
-			w.at[p] = { x = -600, y = 0, z = -600 }
+			w.at[p] = w.base
 			local save = w.h:Section(p, "Caps")
 			for _, row in Firsts.List do
 				save.woken[row.id], save.been[row.id] = 0, true
@@ -216,7 +217,7 @@ return function(t)
 			local up = w.Caps:Up(p)
 			w.at[p] = { x = up.x + 30, y = 0, z = up.z }
 			w.h:Advance(1)
-			w.at[p] = { x = -600, y = 0, z = -600 }
+			w.at[p] = w.base
 		end
 		function w.Done(p, topic, news)
 			w.h.kernel.Bus:Publish(topic, p, news)
@@ -492,6 +493,10 @@ return function(t)
 			expect(News.pick({ flag, fire }, { "fire plush" }, 1, true).kind).toBe("flag")
 			expect(News.pick({ flag }, {}, 1, true).kind).toBe("flag")
 			expect({ News.daily(0), News.daily(29), News.daily(30) }).toEqual({ 2, 2, 1 })
+			expect({ News.daily(3, 14), News.daily(3, 15), News.daily(40, 52) }).toEqual({ 2, 3, 4 })
+			expect(#News.near({ flag, fire }, 0, 300)).toBe(2)
+			expect(#News.near({ flag, fire }, 0, 301)).toBe(0)
+			expect(News.near({ flag, fire }, 0, 0, true)).toEqual({ fire })
 			-- What she does again is another game each time.
 			local bath, race = { kind = "again", what = "bath" }, { kind = "again", what = "race" }
 			expect(News.pick({ bath, race }, { "again bath" }, 1).what).toBe("race")
@@ -535,6 +540,10 @@ return function(t)
 				news = w.Now()
 				local way = 0
 				for second = 1, minutes * 60 do
+					if not w.Caps:Up(p) then -- she strolls through the meadow
+						local turn = second * 14 / 450
+						w.at[p] = { x = 450 * math.cos(turn), y = 0, z = 450 * math.sin(turn) }
+					end
 					w.h:Advance(1)
 					way = if w.Caps:Up(p) then way + 1 else 0
 					if way >= 60 then
@@ -547,7 +556,7 @@ return function(t)
 				end
 				new()
 				p = w.h:Rejoin(p, DAY - minutes * 60)
-				w.at[p] = { x = -600, y = 0, z = -600 }
+				w.at[p] = w.base
 			end
 			return longest
 		end
@@ -570,6 +579,7 @@ return function(t)
 			"does not hurry whoever finds something by herself, and the sun is only ever one behind",
 			function()
 				local w = boot()
+				w.base = { x = 0, y = 0, z = 0 } -- in the middle of everything
 				local p = w.Join(1)
 				local save = w.h:Section(p, "Caps")
 				for _, one in w.flags do
@@ -598,6 +608,215 @@ return function(t)
 				expect(w.Caps:Up(p)).toBe(nil) -- she has time for what she has come to
 			end
 		)
+
+		it(
+			"one hangs in the sky with the sunrise, all others are found where she walks (no list of chores)",
+			function()
+				local w = boot()
+				local toon = Lands.ById.toon
+				w.base = { x = toon.x, y = 0, z = toon.z }
+				local p = w.Join(1)
+				for _, one in w.flags do
+					one.won = 1
+				end
+				w.memories = {}
+				w.h:Advance(2)
+				expect(w.rose[1].near).toBe(nil)
+				w.Go(p)
+				local far, found = 1, 0
+				for _ = 1, 8 do
+					local before = #w.rose
+					w.h:Advance(310)
+					local up = w.Caps:Up(p)
+					expect(#w.rose - before <= 1).toBe(true)
+					if up and up.near then
+						found += 1
+						expect((up.x - w.base.x) ^ 2 + (up.z - w.base.z) ^ 2 <= News.FINDS ^ 2).toBe(true)
+					elseif up then
+						far += 1
+					end
+					if up then
+						w.Go(p)
+					end
+				end
+				expect(found >= 3).toBe(true)
+				expect(far <= 1 + math.ceil(8 * 311 / SUN)).toBe(true)
+			end
+		)
+
+		it("one she has found is gone when she walks on, and then the sun has its turn", function()
+			local w = boot()
+			w.Meet("a", "budling", "jelly", 200, 100)
+			w.flags.big_pan.won = 1
+			local p = w.Join(1)
+			w.h:Advance(2)
+			w.Go(p)
+			w.flags.big_pan.won = 7
+			w.pages.budling_ink = true
+			w.at[p] = { x = 0, y = 0, z = 100 }
+			w.h:Advance(320)
+			local up = w.Caps:Up(p)
+			expect(up.id).toBe("news page budling_jelly")
+			expect(up.near).toBe(true)
+			w.at[p] = { x = -290, y = 0, z = 100 } -- farther than FINDS, nearer than LEAVES
+			w.h:Advance(60)
+			expect(w.Caps:Up(p).id).toBe(up.id)
+			w.at[p] = w.base
+			w.h:Advance(40)
+			expect(w.Caps:Up(p)).toBe(nil)
+			w.h:Advance(SUN)
+			expect(w.Caps:Up(p).near).toBe(nil)
+		end)
+
+		it("a golden thing in another body, the smallest first, only one she can be", function()
+			local toon = Lands.ById.toon
+			local w = boot({
+				Land = {
+					WeatherAt = function()
+						return "clear"
+					end,
+					All = function(_, land)
+						return if land == "toon"
+							then { { natural = true, recipe = "toon/bale", x = toon.x + 200, z = toon.z } }
+							else {}
+					end,
+				},
+			})
+			w.pool = 3 -- a house, no hill
+			local p = w.Join(1)
+			w.Done(p, "Land.Touched", { recipe = "toon/bale", size = 1 })
+			for _, size in { 0, 2 } do
+				w.h:Advance(SUN)
+				expect(w.Caps:Up(p).id).toBe("news body toon/bale_" .. size)
+				w.Done(p, "Land.Touched", { recipe = "toon/bale", size = size })
+				expect(w.Caps:Up(p)).toBe(nil)
+			end
+			w.h:Advance(2 * SUN)
+			expect(w.Caps:Up(p)).toBe(nil)
+			w.pool = 12
+			w.h:Advance(SUN)
+			expect(w.Caps:Up(p).id).toBe("news body toon/bale_3")
+		end)
+
+		it(
+			"a family beaten the way it loves: only with love, only a wild one, only in a body she can be",
+			function()
+				local w = boot({ Ring = {} })
+				w.pages.cometkit_ink, w.pages.budling_ink = true, true
+				w.Meet("a", "cometkit", "ink", 200, 100) -- loves a hill
+				w.Meet("b", "budling", "ink", 300, 100) -- a kitten
+				w.pool = 3
+				local p = w.Join(1)
+				w.h:Advance(2)
+				expect(w.Caps:Up(p).id).toBe("news love budling")
+				local function over(more)
+					local news: any = { won = true, loved = true, kind = "wild", foe = { line = "budling" } }
+					for name, value in more do
+						news[name] = value
+					end
+					w.Done(p, "Ring.Over", news)
+				end
+				over({ loved = false })
+				over({ won = false })
+				over({ kind = "rival" })
+				expect(w.Caps:Up(p) ~= nil).toBe(true)
+				over({})
+				expect(w.Caps:Up(p)).toBe(nil)
+				expect(w.h:Section(p, "Caps").knows["love budling"]).toBe(true)
+				w.h:Advance(SUN)
+				expect(w.Caps:Up(p)).toBe(nil)
+			end
+		)
+
+		it("the rule of the cups this week, until its patch is on her belt", function()
+			local rule: any = 5
+			local w = boot({
+				Folk = {
+					Rule = function()
+						return rule
+					end,
+				},
+			})
+			w.h:System("Friends").List = function()
+				return { "m1", "m1", "m1" }
+			end
+			w.Caps:Register("cup", function()
+				return { x = 200, z = 100 }
+			end)
+			local p = w.Join(1)
+			w.h:Advance(2)
+			expect(w.Caps:Up(p).id).toBe("news patch r5")
+			rule = nil
+			w.Done(p, "Folk.Patch", { law = 5, n = 1 })
+			expect(w.Caps:Up(p)).toBe(nil)
+		end)
+
+		it("a page in another coat, only while that weather hangs there", function()
+			local coat = "rainbow"
+			local w = boot({
+				Land = {
+					WeatherAt = function()
+						return coat
+					end,
+				},
+			})
+			local Friends = w.h:System("Friends")
+			Friends.Worn = function() -- somebody of this family has worn it, in another stuff
+				return true
+			end
+			Friends.HasPage = function(_, _, line, stuff, look)
+				return w.pages[line .. "_" .. stuff .. (if look then "_" .. look else "")] == true
+			end
+			w.pages.budling_ink = true
+			w.Meet("a", "budling", "ink", 200, 100)
+			local p = w.Join(1)
+			w.h:Advance(2)
+			expect(w.Caps:Up(p).id).toBe("news coat budling_ink_rainbow")
+			w.Done(p, "Friends.Page", { line = "budling", stuff = "ink", look = "golden" })
+			expect(w.Caps:Up(p) ~= nil).toBe(true)
+			w.Done(p, "Friends.Page", { line = "budling", stuff = "ink", look = "rainbow" })
+			expect(w.Caps:Up(p)).toBe(nil)
+			w.h:Advance(SUN)
+			expect(w.Caps:Up(p).id).toBe("news coat budling_ink_rainbow")
+			coat = "clear"
+			w.h:Advance(40)
+			expect(w.Caps:Up(p)).toBe(nil)
+		end)
+
+		it("at home: a toy she has never built, and a place hers would dream of", function()
+			local toy: any, fresh = "toon/bale", { "sugar" }
+			local w = boot({
+				Dreams = {
+					Fresh = function()
+						return fresh
+					end,
+				},
+			})
+			w.h:System("Home").Unbuilt = function()
+				return toy
+			end
+			local p = w.Join(1)
+			w.h:Advance(2)
+			local first = w.Caps:Up(p).id
+			local function both()
+				local id = w.Caps:Up(p).id
+				if id == "news toy toon/bale" then
+					w.Done(p, "Home.Placed", { recipe = "toon/bale" })
+					toy = nil
+				else
+					expect(id).toBe("news dream sugar")
+					w.Done(p, "Dreams.Began", { place = "sugar" })
+					fresh = {}
+				end
+				expect(w.Caps:Up(p)).toBe(nil)
+			end
+			both()
+			w.h:Advance(SUN)
+			expect(w.Caps:Up(p).id == first).toBe(false)
+			both()
+			w.h:Advance(SUN)
+			expect(w.Caps:Up(p)).toBe(nil)
+		end)
 
 		it("one she has walked past comes back between the others", function()
 			local w = boot()

@@ -2,13 +2,14 @@
 	Caps, client: the cap that hangs for me, and what calls me (Invite, loaded when the first one does). The caps of others are not shown; they are not even known here.
 
 	  Caps:Cap(id, parent?) -> cap        the cap of a row of content/Firsts, to be put on somebody or on a line (Cap.luau)
-	  Caps:Up() -> { id, land, x, z, cap?, key? } | nil       id = a row of content/Firsts, or "news <kind> <what>" (shared/News)
+	  Caps:Up() -> { id, land, x, z, cap?, key?, near? } | nil       id = a row of content/Firsts, or "news <kind> <what>" (shared/News)
 	Store     profile.Caps.up, profile.Caps.call
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Firsts = require(ReplicatedStorage.Content.Firsts)
 local News = require(ReplicatedStorage.Systems.Caps.News)
+local Signs = require(ReplicatedStorage.Systems.Caps.Signs)
 local Cap = require(script.Cap)
 local Kite = require(script.Kite)
 
@@ -66,7 +67,7 @@ local function changed(now: any)
 		lower()
 		local foot, top = measure(up.x, up.z)
 		-- One that hung there before she came in hangs there; only a new one flies.
-		kite = Kite.new(ctx, row, foot, top, { flies = started })
+		kite = Kite.new(ctx, row, foot, top, { flies = started, near = up.near, signs = Signs.of(up) })
 	end
 	started = true
 end
