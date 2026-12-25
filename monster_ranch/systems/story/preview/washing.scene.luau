@@ -10,9 +10,9 @@ return function(s)
 	end
 	g.look(V(-150, 70, -170), V(-330, 60, -300), 55, 1.5)
 	g.shot("from the road")
-	g.look(over(-288, 7, -243), over(-302, 1, -264), 55, 0.8)
+	g.look(over(-290, 6, -249), over(-301, 2, -263), 52, 0.8)
 	g.shot("the mole on the rope")
-	g.look(over(-342, 5, -309), over(-358, 1, -325), 50, 0.6)
+	g.look(over(-326, 17, -297), over(-358, 13, -325), 50, 0.6)
 	g.shot("the snail with a peg for a hat")
 	-- Below the cloth: evening at noon, and heads that hang.
 	g.look(over(-326, 4, -282), over(-352, 13, -262), 62, 2.5)
