@@ -56,7 +56,7 @@ return function(s)
 		on(12, function()
 			return row.s > row.gates[n].s
 		end)
-		look(-46, -20, 26, 10)
+		look(if n == 1 then -46 else -24, if n == 1 then -20 else 25, 17, 8) -- behind the second one stands the first
 		w.Shot("through gate " .. n)
 	end
 	on(20, function()

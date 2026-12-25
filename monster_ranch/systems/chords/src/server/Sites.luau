@@ -29,7 +29,8 @@ local TRIES = 60
 local FLAT = { 0.09, 0.2 } -- studs up for each stud along, where something with a floor is built: as it should be, and where a land is all waves
 local LOOKS = 160 -- so many places one search may try with each rule before it takes the next, easier one
 local RAILS = 13 -- studs beside the middle of the rails: the wagons are as wide as a house
-local WIDE, CELL, MOST = 2.4, 64, 30 -- studs: whatever is wider is looked up in squares; the largest room anybody asks for
+local WIDE = 2.4 -- studs: whatever is wider may not hang over it
+local CELL = 80 -- studs: as far as a wide thing can be in the way (Things.free: 40 and the largest room)
 
 local sin, cos, abs, max = math.sin, math.cos, math.abs, math.max
 
@@ -70,7 +71,7 @@ function Sites:Level(x: number, z: number, land: string, room: number): boolean
 	return true
 end
 
--- Everything wide in this land, by squares; a thing is in every square from which it could be in somebody's way.
+-- What is wide and near. Every thing is in one square with a number for its key; whoever asks looks into nine.
 function Sites:_wide(x: number, z: number, land: string): { any }
 	local squares = self.squares[land]
 	if not squares then
@@ -78,18 +79,26 @@ function Sites:_wide(x: number, z: number, land: string): { any }
 		self.squares[land] = squares
 		for _, row in self.Land:Rows(land) do
 			if row.wide > WIDE and not row.on then
-				local reach = math.min(row.wide * 0.4, 40) + MOST
-				for cx = (row.x - reach) // CELL, (row.x + reach) // CELL do
-					for cz = (row.z - reach) // CELL, (row.z + reach) // CELL do
-						local key = cx .. " " .. cz
-						squares[key] = squares[key] or {}
-						table.insert(squares[key], row)
-					end
+				local key = row.x // CELL * 4096 + row.z // CELL
+				local square = squares[key]
+				if square then
+					square[#square + 1] = row
+				else
+					squares[key] = { row }
 				end
 			end
 		end
 	end
-	return squares[x // CELL .. " " .. z // CELL] or {}
+	local list = {}
+	for cx = x // CELL - 1, x // CELL + 1 do
+		for cz = z // CELL - 1, z // CELL + 1 do
+			local square = squares[cx * 4096 + cz]
+			if square then
+				table.move(square, 1, #square, #list + 1, list)
+			end
+		end
+	end
+	return list
 end
 
 function Sites:Rails(x: number, z: number, land: string, room: number): boolean
