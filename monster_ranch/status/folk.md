@@ -33,3 +33,9 @@ Systems: `nests`, `folk`, `village`, `stowaway`. Newest last. A session that tak
   `folk/folk_seen_toon`, `_jelly`, `_plush`, village/thoughts and village/goose are in the line. No picture of the neck stretch yet.
   Waits for others: the lead's helper writes `Caps:Register("camp", ...)`. Open: keep `lives()` of village until something changes (full_server 1, second half).
   Later: wish `seek`, ribbons of the jar, folk for the six later lands, scene `folk` in Studio.
+- **25 Dec, 04:05Z, true now (helper of the lead).** All specs of the four systems are green in single runs: swaps 23, server 17, cups 11, camps 9, client 12, habits 8, faces 1, nests 48, stowaway 8, village 32.
+  `folk/tests/swaps_soak` (34 evenings, 1128 swaps, 66 dying servers, 192 leavers, full ranches): every monster exists exactly once; with the verdict of the Handover switched off
+  it goes red at once. It found: what goes home counted as a present; ten minutes of quiet after shaken hands (both mended). Village: a ranch is looked at once a second by the clock, not
+  by the count of steps; her monsters, their work and the lights of the home are kept until something changes, five seconds at most. bug4_lands 1, 2, 8 green, bug3_wild and bug3_ring green.
+  Cups: twelve rules of twelve, with ring's words; the board over the square acts them out in silhouettes (`shows` in Turns, held against `Laws.wins` and `Laws.bodies`).
+  Pictures wait in the line in two runs: `folk/all_people`, `folk/all_home` (`build/shots/folk-all_people`, `-all_home`).
