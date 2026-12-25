@@ -157,7 +157,7 @@ return {
 	["plays/lamp"] = function(make)
 		local Shape = make.Shape
 		local lamp = Shape.tube(
-			{ { 0, -2, 0 }, { 0.12, 1.4, 0 }, { 0, 3 } },
+			{ { 0, -2, 0 }, { 0.12, 1.4, 0 }, { 0, 3, 0 } },
 			0.32,
 			{ sides = 7, colour = 0x7A4B8C }
 		)
