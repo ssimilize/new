@@ -779,6 +779,7 @@ end
 
 -- Both come hopping in from their side while the lens draws back; where they land the grass lies down.
 local ENTER, HOPS = 0.95, 3
+local EDGE = 1.02 -- of half the picture
 
 function Show:_begin()
 	self.enters, self.quick = 0, {}
@@ -799,7 +800,8 @@ end
 function Show:_way(one, u: number): any
 	local fighter = one.fighter
 	local home, tall = fighter.home, fighter.tall
-	local out = home + Vector3.new(one.side * (0.75 * -home.Z + tall), 0, 0)
+	-- From the edge of the picture, half of it seen already: no picture of a fight is an empty meadow.
+	local out = Vector3.new(one.side * EDGE * Places.WEDGE * Places.PHONE * -home.Z, 0, home.Z)
 	local hop = (u * HOPS) % 1
 	return {
 		at = out:Lerp(home, u) + Vector3.new(0, 0.32 * tall * Track.arc(hop), 0),
