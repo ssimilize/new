@@ -25,6 +25,7 @@ local Bouncer = {}
 Bouncer.__index = Bouncer
 
 local STAND = 0.6 -- so near over the ground one stands on it ..
+local PUT = 40 -- studs in one frame: nobody flies so fast, somebody has put her there
 local CALM = 0.08 -- .. when one has not come down for so many seconds: the last frame of a fall is no standing
 
 function Bouncer.new(host: any): any
@@ -37,6 +38,7 @@ function Bouncer.new(host: any): any
 		peak = -math.huge,
 		calm = 0, -- seconds since one last came down
 		against = 0,
+		was = nil, -- where she was a frame ago
 		last = nil, -- the landing before this flight, for a press that comes a little late
 	}, Bouncer)
 end
@@ -146,6 +148,10 @@ function Bouncer:Step(dt: number)
 	end
 	local host = self.host
 	local at = host.place()
+	if self.was and (at - self.was).Magnitude > PUT then -- the old curve and the old height are not hers any more
+		self.flight, self.last, self.count, self.peak, self.high = nil, nil, 0, at.Y, nil
+	end
+	self.was = at
 	local flight = self.flight
 	if not host.free() then
 		self.flight, self.last, self.count, self.peak, self.high = nil, nil, 0, at.Y, nil

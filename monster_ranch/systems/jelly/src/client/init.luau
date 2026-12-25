@@ -178,9 +178,13 @@ local function step(dt: number)
 	end
 	show:Step(dt, beat, before, Clock.breath(ctx:Now()))
 	heads:Step(Land:Hour())
-	night:Step(at, Land:Dark(), ctx:Now())
+	night:Step(at, Land:Dark(), ctx:Now(), Clock.pulse(beat))
 	glad:Step(beat, dt)
 	sleepers:Step(at, Clock.breath(ctx:Now()), dt)
+	if hall:Here(at) then -- put there out of a jar: its room lets go before the hall is hers, or no pearl would throw her
+		frog:Clear()
+		sock:Clear()
+	end
 	hall:Step(at, beat)
 	if hall:In() then
 		bouncer:Step(dt)

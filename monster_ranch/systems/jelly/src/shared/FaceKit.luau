@@ -12,6 +12,7 @@ local rad, sin, cos, pi = math.rad, math.sin, math.cos, math.pi
 local R = Face.R
 local PINK, LIP, LASH, SHADOW = 0xFF8CCB, 0xFF7CC2, 0x7A3A8C, 0xC79CFF
 local BERRY = 0x5A1048
+local DUSK = 0.66 -- as her heart (world_jelly/Kit/floor): what lies on her shines at night as she does, or it would be a grey patch
 
 -- A round piece of the skin of a ball, its middle to +z: `wide` degrees from the middle to its edge.
 local function cap(Shape: Any, r: number, wide: number, colour: Any, sides: number): Any
@@ -198,7 +199,7 @@ return {
 				return 2.7 - 1.6 * t
 			end, { sides = 6, smooth = 2, cap = "round", colour = LASH }))
 		end
-		return { make.Craft.piece(lid, "SmoothPlastic", { reflectance = 0.06 }) }
+		return { make.Craft.piece(lid, "SmoothPlastic", { reflectance = 0.06, dusk = DUSK }) }
 	end,
 
 	-- Behind an eye, where a lid that is down does not reach.
@@ -213,7 +214,7 @@ return {
 			make.Craft.piece(
 				Shape.lathe(rows, { sides = 24, colour = PINK, soft = 180, open = true }),
 				"SmoothPlastic",
-				{ reflectance = 0.06 }
+				{ reflectance = 0.06, dusk = DUSK }
 			),
 		}
 	end,
@@ -244,13 +245,17 @@ return {
 		local Shape = make.Shape
 		local nose = Shape.ball(V(19, 13, 15), 4):Paint(0xFF6FB6):Soft(180)
 		nose:Add(Shape.ball(V(5.4, 2, 3.6), 2):Paint(0xFFFFFF), -3.4, 5.4, -1.6)
-		return { make.Craft.piece(nose, "SmoothPlastic", { reflectance = 0.06 }) }
+		return { make.Craft.piece(nose, "SmoothPlastic", { reflectance = 0.06, dusk = DUSK }) }
 	end,
 
 	-- A small round O, for whatever bubble comes out of it.
 	["jelly/face_o"] = function(make: Any)
 		return {
-			make.Craft.piece(mouth(make, round, 0, { 15, 10, -7 }), "SmoothPlastic", { reflectance = 0.06 }),
+			make.Craft.piece(
+				mouth(make, round, 0, { 15, 10, -7 }),
+				"SmoothPlastic",
+				{ reflectance = 0.06, dusk = DUSK }
+			),
 		}
 	end,
 
@@ -266,7 +271,7 @@ return {
 			skin(x, z) + 5.4,
 			z
 		)
-		return { make.Craft.piece(out, "SmoothPlastic", { reflectance = 0.06 }) }
+		return { make.Craft.piece(out, "SmoothPlastic", { reflectance = 0.06, dusk = DUSK }) }
 	end,
 
 	-- One of the scallops of her hem, 56 along it, to be looked into. They swell one after the other.
@@ -276,11 +281,13 @@ return {
 		lobe:Paint(function(_, y, z)
 			return Shape.Colour.mix(0xFF8CCB, 0xFFE3F4, math.clamp((z + 4) / 20 - y / 40, 0, 1))
 		end)
-		return Goo.clear(
+		local pieces = Goo.clear(
 			make,
 			lobe,
 			nil,
 			{ unit = 40, clear = 0.45, glow = 0xFFC4E8, gloss = 2, bubbles = 3, wobble = 0 }
 		)
+		pieces[1].dusk = 0.5
+		return pieces
 	end,
 }

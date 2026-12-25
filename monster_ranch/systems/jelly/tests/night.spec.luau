@@ -46,5 +46,23 @@ return function(t)
 				expect(awake > asleep).toBe(true)
 			end
 		)
+
+		it(
+			"lets three lights in her breathe with her song, and one shines more when a lamp stands beside it",
+			function()
+				local V = t.Roblox.Vector3.new
+				for n, one in Night.HEARTS do
+					expect(Night.heart(n, 0, 1, {})).toBe(0) -- by day none
+					local still, beats = Night.heart(n, 1, 0, {}), Night.heart(n, 1, 1, {})
+					expect(still > 0.25 and beats > still + 0.2).toBe(true)
+					local lit = Night.heart(n, 1, 1, { V(one.x * 1.9, 20, one.z) })
+					expect(lit >= beats and lit <= 1).toBe(true)
+					if one.x ~= 0 then
+						expect(lit > beats + 0.15).toBe(true)
+						expect(Night.heart(n, 1, 1, { V(-one.x * 1.9, 20, one.z) })).toBe(beats) -- not from the other side
+					end
+				end
+			end
+		)
 	end)
 end

@@ -1,13 +1,14 @@
 --[[
-	Night: the lagoon shines from below, its small jellyfish rise as lamps and light Medusa and the water, and in the canes of the candy
+	Night: the lagoon shines from below, three lights in Medusa breathe with her song, its small jellyfish rise as lamps and light Medusa and the water, and in the canes of the candy
 	wood hang kittens of light. Rules: shared/Night.
 
 		local night = Night.new(ctx)
-		night:Step(at, dark, t)        at = where I am, dark = Land:Dark(), t = the time all have in common
+		night:Step(at, dark, t, pulse)        at = where I am, dark = Land:Dark(), t = the time all have in common, pulse = Clock.pulse
 		night:Clear()                  as by day
 ]]
 
 local Shared = game:GetService("ReplicatedStorage").Systems.Jelly
+local Face = require(Shared.Face)
 local Place = require(Shared.Place)
 local Rules = require(Shared.Night)
 local Thing = require(script.Parent.Thing)
@@ -82,6 +83,15 @@ function Night:_build()
 		}
 	end
 	self.glow = Thing.new(self.ctx, "jelly/night_glow", CF(MIDDLE))
+	self.hearts = {}
+	for n, one in Rules.HEARTS do
+		local skin = MIDDLE + V(one.x, Face.skin(one.x, one.z), one.z)
+		-- Its lamp hangs over her: a light under her skin would only light her from the wrong side.
+		local light = lamp(self.ctx, Color3.fromRGB(255, 150, 220), 60)
+		light.part.CFrame = CF(skin + V(0, 20, 0))
+		self.hearts[n] =
+			{ light = light, thing = Thing.new(self.ctx, "jelly/night_heart_" .. n, CF(skin)), at = skin }
+	end
 	self.under = {}
 	for n = 1, 6 do
 		local a = n / 6 * 2 * math.pi
@@ -131,7 +141,7 @@ function Night:_wood(at: Vector3, dark: number, t: number)
 	end
 end
 
-function Night:Step(at: Vector3, dark: number, t: number)
+function Night:Step(at: Vector3, dark: number, t: number, pulse: number)
 	if not self.sleepers then
 		self:_find()
 	end
@@ -143,9 +153,11 @@ function Night:Step(at: Vector3, dark: number, t: number)
 		self:_build()
 	end
 	local Land = self.ctx:Get("Land")
+	local places = {}
 	for n, one in self.lamps do
 		local share = Rules.share(n, dark)
 		local where = Rules.lamp(n, #self.lamps, t, share, one.home)
+		places[n] = where
 		local move = where - one.home
 		local over = MIDDLE + one.home
 		-- It leans into its way, and turns a little.
@@ -158,6 +170,12 @@ function Night:Step(at: Vector3, dark: number, t: number)
 		local wide, strong = Rules.pool(where.Y)
 		one.pool:Set(CF(over.X + move.X, 0.5, over.Z + move.Z), V(wide, 1, wide))
 		one.pool:Fade(strong * share)
+	end
+	for n, one in self.hearts do
+		local strong = Rules.heart(n, dark, pulse, places)
+		one.thing:Set(CF(one.at), 1)
+		one.thing:Fade(strong)
+		one.light.light.Brightness = 2.4 * strong
 	end
 	local breath = 0.86 + 0.14 * math.sin(t * 0.8)
 	self.glow:Set(
@@ -184,8 +202,12 @@ function Night:_day()
 	for _, one in self.under do
 		one.part:Destroy()
 	end
+	for _, one in self.hearts do
+		one.light.part:Destroy()
+		one.thing:Drop()
+	end
 	self.glow:Drop()
-	self.lamps, self.under, self.glow = nil, nil, nil
+	self.lamps, self.under, self.glow, self.hearts = nil, nil, nil, nil
 end
 
 function Night:Clear()

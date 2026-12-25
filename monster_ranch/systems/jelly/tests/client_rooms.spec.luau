@@ -4,6 +4,8 @@ return function(t)
 	local Place = t.Shared("Jelly", "Place")
 	local RobloxMock = require("../../../scripts/runtime/RobloxMock")
 	local FRAME = 1 / 30
+	-- Beats before the landing in which these specs press: more than two frames, for she may touch down one early. A child has 0.3.
+	local WINDOW = 0.2
 
 	-- One game for all cases: to set the land up takes most of the time.
 	local all: any = nil
@@ -103,7 +105,7 @@ return function(t)
 				local flight = Jelly:Flight()
 				if
 					flight
-					and flight.till - Stage.LandBeat() < 0.12
+					and flight.till - Stage.LandBeat() < WINDOW
 					and Toe.out(sock.n, flight.till + 1) > 0.9
 				then
 					press(c, flight)
@@ -114,6 +116,25 @@ return function(t)
 			expect(sock:In()).toBe(true)
 			c:Advance(1, FRAME)
 			expect(Bag:Count(p, "star", "all")).toBe(stars + Toe.STARS)
+			-- From in there straight under the bell: the jar lets go, and the pearls throw her.
+			local Bell = t.Shared("Jelly", "Bell")
+			local pearl = Bell.PEARLS[1]
+			h:System("Mount"):Put(p, Place.X + pearl.x, Bell.Y + pearl.y + 8, Place.Z + pearl.z, "test")
+			local log, thrown = {}, false
+			for n = 1, 60 do
+				c:Advance(FRAME, FRAME)
+				thrown = thrown or Jelly:Flight() ~= nil
+				if n % 4 == 0 then
+					table.insert(
+						log,
+						string.format("%.1f", c.kernel:Get("Mount"):Place().Position.Y - Bell.Y)
+					)
+				end
+			end
+			if not thrown then
+				error("no pearl throws her; her height over the floor: " .. table.concat(log, " "))
+			end
+			expect({ sock:In(), Jelly._hall:In() }).toEqual({ false, true })
 			expect(faults(c)).toBe("")
 		end)
 
@@ -132,11 +153,27 @@ return function(t)
 			end
 			h:System("Mount"):Put(p, mouth.x, Place.face(mouth.x, mouth.z) + 60, mouth.z, "test")
 			guard = 0
+			local log = {}
 			while not hall:In() and guard < 240 do
 				guard += 1
 				c:Advance(FRAME, FRAME)
+				if guard % 6 == 0 then
+					local at, flight = Mount:Place().Position, Jelly:Flight()
+					table.insert(
+						log,
+						string.format(
+							"%.1f y%.0f%s%s",
+							Stage.LandBeat() % Clock.GUM,
+							at.Y,
+							if flight then " f" .. math.floor(flight.high) else "",
+							if hall.asked then " asked" else ""
+						)
+					)
+				end
 			end
-			expect(hall:In()).toBe(true)
+			if not hall:In() then
+				error("she is not swallowed: " .. table.concat(log, "; "))
+			end
 			c:Advance(2, FRAME)
 			expect(math.abs(Mount:Place().Position.Y - Bell.Y) < 1).toBe(true)
 			local first = Bell.PEARLS[1]
@@ -145,7 +182,7 @@ return function(t)
 			while hall:In() and guard < 30 * 60 do
 				guard += 1
 				local flight = Jelly:Flight()
-				if flight and flight.till - Stage.LandBeat() < 0.12 then
+				if flight and flight.till - Stage.LandBeat() < WINDOW then
 					press(c, flight)
 				elseif guard == 5 then
 					tap(c)

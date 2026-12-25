@@ -34,6 +34,11 @@ function Hall:In(): boolean
 	return self.inside
 end
 
+-- Is this place under the bell?
+function Hall:Here(at: Vector3): boolean
+	return at.Y < Bell.Y + Bell.HIGH + 40 and (at.X - Place.X) ^ 2 + (at.Z - Place.Z) ^ 2 < (Bell.R + 20) ^ 2
+end
+
 function Hall:_ask(name: string)
 	if self.asked then
 		return
@@ -194,8 +199,7 @@ function Hall:_build()
 end
 
 function Hall:Step(at: Vector3, beat: number)
-	local far = math.sqrt((at.X - Place.X) ^ 2 + (at.Z - Place.Z) ^ 2)
-	local inside = at.Y < Bell.Y + Bell.HIGH + 40 and far < Bell.R + 20
+	local inside = self:Here(at)
 	if inside ~= self.inside then
 		if inside then
 			self.inside, self.at, self.run = true, 1, Bell.new()

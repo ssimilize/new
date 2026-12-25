@@ -17,7 +17,7 @@ local ROWS: { [string]: { Color3 } } = {
 	["jelly/gummy"] = GUMMY,
 	["jelly/gummy_glad"] = GUMMY,
 	["jelly/mould"] = { rgb(0xFF9CC8), rgb(0x8FE7F2), rgb(0xFFD98A), rgb(0xB9F0A0) },
-	["jelly/tentacle"] = { rgb(0xFF8FC6), rgb(0xE79BFF), rgb(0xFFA9B8) },
+	["jelly/tentacle"] = { rgb(0xFF7CC2), rgb(0xFF9AD2), rgb(0xFF6BB9) },
 }
 
 local Hues = { Gummy = GUMMY }

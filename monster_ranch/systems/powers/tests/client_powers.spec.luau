@@ -193,7 +193,9 @@ return function(t)
 			Land:SetWeather("toon", "ember", 60)
 			c:Advance(10, FRAME)
 			local top = highest()
-			expect(top > jump + 10 and top < 60).toBe(true)
+			if not (top > jump + 10 and top < 60) then
+				error(string.format("%s: a jump %.1f, in the warm air %.1f", lamp.recipe, jump, top))
+			end
 			Land:SetWeather("toon", "clear", 1)
 			c:Advance(6, FRAME)
 			expect(Mount:Place().Position.Y - Land:Floor(x, z) < top - 10).toBe(true)

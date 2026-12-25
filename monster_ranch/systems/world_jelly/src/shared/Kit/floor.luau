@@ -34,6 +34,21 @@ local function reach(turn: number): number
 	return r
 end
 
+-- The end of an arm goes on into a question mark: round to the side it came from, `up` of it out of the plane of the arm.
+local function curl(points: { any }, wide: number, up: number)
+	local last = points[#points]
+	local x, y, z = last[1], last[2], last[3]
+	local side = if x >= points[#points - 1][1] then -1 else 1
+	local flat = math.sqrt(1 - up * up)
+	for step = 1, 13 do
+		local k = step * 7 / 13
+		local a = k / 7 * 4.7
+		local r = wide * (1 - 0.075 * k)
+		local over = wide - math.cos(a) * r - 0.075 * k * wide * 0.4
+		table.insert(points, { x + side * flat * over, y - math.sin(a) * r, z + up * over })
+	end
+end
+
 return {
 	["jelly/bell"] = {
 		landmark = true,
@@ -68,7 +83,7 @@ return {
 				shift = { 0, 0, -3.4 }, -- one walks on her skin (Place.face of system jelly), the heart lies below
 				glow = 0xFF9AD2,
 				bubbles = 34,
-				dusk = 0.5, -- she is pale and as wide as a square: more would be a lamp
+				dusk = 0.66, -- she is pale and as wide as a square: more would be a lamp, less is no light at all
 				wobble = 0,
 				face = {
 					cute = true,
@@ -170,7 +185,7 @@ return {
 		end,
 	},
 
-	-- One of many that hang from her skirt: 100 long, from 0 downwards, a row of pearls in it, curled up at the end.
+	-- One of many that hang from her skirt: 100 long, from 0 downwards, thick and smooth, the end curled up like a question mark.
 	["jelly/tentacle"] = {
 		landmark = true,
 		make = function(make)
@@ -178,53 +193,64 @@ return {
 			local points = {}
 			for k = 0, 8 do
 				local t = k / 8
-				points[k + 1] = { 7 * math.sin(t * 7), -78 * t, 5 * math.sin(t * 5 + 1) }
+				points[k + 1] = { 7 * math.sin(t * 7), -74 * t, 4 * math.sin(t * 5 + 1) }
 			end
-			for k = 1, 5 do
-				local a = k / 5 * 5.4
-				local r = 9 - 1.2 * k
-				table.insert(
-					points,
-					{ points[9][1] + 9 - math.cos(a) * r - 0.6 * k, -78 - math.sin(a) * r, points[9][3] }
-				)
-			end
+			curl(points, 10, 0.75)
 			local out = Shape.tube(points, function(t)
-				return 3.8 - 2.6 * t
-			end, { sides = 5, smooth = 1, cap = "round", colour = 0xFFFFFF, soft = 180 })
-			for k = 1, 9, 2 do
-				local at = points[k + 1]
-				if at then
-					out:Add(Shape.ball(10 - 0.7 * k, 1):Paint(0xFFFFFF):Soft(180), at[1], at[2], at[3])
-				end
-			end
-			return { make.Craft.piece(out:Shade(), "SmoothPlastic", { reflectance = 0.05 }) }
+				return 5.4 - 3 * t
+			end, { sides = 7, smooth = 1, cap = "round", colour = 0xFFFFFF, soft = 180 })
+			-- Light and shadow are painted: at night it shines, and light alone has no form.
+			out:Paint(function(_, _, _, _, _, nz)
+				return Shape.Colour.mix(0xC48CB8, 0xFFFFFF, math.clamp(nz * 0.6 + 0.55, 0, 1))
+			end)
+			return { make.Craft.piece(out, "SmoothPlastic", { reflectance = 0.05, dusk = 0.66 }) }
 		end,
 	},
 
-	-- One of her four ribbons, ruffled like lettuce: 130 long and 30 wide, from 0 downwards.
+	-- One of her four great arms: 130 long, from 0 downwards, thick and smooth, with an edge on both sides in soft round waves like the
+	-- leaf of a lettuce, and the end curled up like a question mark. A wave has eight corners: with three it was a saw.
 	["jelly/ribbon"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
 			local mix = Shape.Colour.mix
-			local out = Shape.sheet(1, 1, {
-				cells = { 20, 3 },
-				thick = 1.4,
-				colour = 0xFF9AD2,
-				at = function(u, v)
-					local side = v * 2 - 1
-					local wide = 15 * (1 - 0.72 * u ^ 1.4)
-					local ruff = side * side
-					return side * wide + 9 * math.sin(u * 5),
-						-130 * u,
-						7 * math.sin(u * 4) + ruff * 7 * math.sin(u * 46 + side * 1.2) * (1 - 0.5 * u)
-				end,
-			}):Soft(180)
-			out:Paint(function(x, y)
-				local middle = 9 * math.sin(-y / 130 * 5)
-				return mix(0xE0407E, 0xFFE0F0, math.clamp(math.abs(x - middle) / 13, 0, 1))
+			local LONG, WAVES = 112, 5
+			local function middle(t: number): (number, number, number)
+				return 9 * math.sin(t * 5), -LONG * t, 4 * math.sin(t * 4)
+			end
+			local points = {}
+			for k = 0, 9 do
+				local x, y, z = middle(k / 9)
+				points[k + 1] = { x, y, z }
+			end
+			curl(points, 11, 0.8)
+			local out = Shape.tube(points, function(t)
+				return 6.6 - 3.8 * t
+			end, { sides = 7, smooth = 1, cap = "round", colour = SKIN, soft = 180 })
+			for _, side in { -1, 1 } do
+				out:Add(Shape.sheet(1, 1, {
+					cells = { WAVES * 8, 2 },
+					thick = 1.6,
+					colour = SKIN,
+					at = function(u, v)
+						local t = if side > 0 then u else 1 - u
+						local x, y, z = middle(t * 0.97)
+						-- It grows out of the arm and goes back into it.
+						local full = math.sin(math.pi * math.clamp(t * 1.04, 0, 1) ^ 0.75) ^ 0.6
+						local turn = t * WAVES * TAU + side * 0.8
+						-- Round lobes with a soft notch between them, and each lobe lifted: a wave against its width would draw points.
+						local lobe = math.sqrt(0.14 + math.sin(turn / 2) ^ 2)
+						local wide = 4.6 - 3.2 * t + (5 + (6.5 - 2.5 * t) * lobe) * v * full
+						return x + side * wide, y, z + full * v ^ 1.6 * (0.8 - 1.3 * math.cos(turn))
+					end,
+				}):Soft(180))
+			end
+			out:Paint(function(x, y, _, _, _, nz)
+				local far = math.abs(x - (middle(math.clamp(-y / LONG, 0, 1))))
+				local tone = mix(0xC4308F, 0xFF78C2, math.clamp(nz * 0.6 + 0.5, 0, 1)) -- light and shadow, for the night
+				return mix(tone, PALE, math.clamp((far - 5) / 9, 0, 1) ^ 1.2 * 0.85)
 			end)
-			return { make.Craft.piece(out:Shade(), "SmoothPlastic", { reflectance = 0.05 }) }
+			return { make.Craft.piece(out, "SmoothPlastic", { reflectance = 0.05, dusk = 0.66 }) }
 		end,
 	},
 

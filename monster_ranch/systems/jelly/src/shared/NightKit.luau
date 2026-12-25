@@ -2,6 +2,8 @@
 	Light that lies on the water, and what hangs in the canes. A light is skins over each other, each smaller than the one below, so that it
 	has no edge. y is up, the water is at 0.
 ]]
+local Face = require(script.Parent.Face)
+local Night = require(script.Parent.Night)
 local Goo = require(game:GetService("ReplicatedStorage").Systems.WorldJelly.Goo)
 
 type Any = any
@@ -27,6 +29,29 @@ local function flat(
 		end,
 	})
 	return make.Craft.piece(shape, "Neon", { transparency = clear })
+end
+
+local function heart(n: number): (Any) -> Any
+	return function(make: Any)
+		local at = Night.HEARTS[n]
+		local pieces = {}
+		for k = 0, 8 do
+			local wide = at.r * (1 - k * 0.105)
+			local shape = make.Shape.sheet(1, 1, {
+				cells = { 32, 4 },
+				thick = 0.08,
+				colour = at.colour,
+				at = function(u, v)
+					local a = -u * 2 * math.pi
+					local r = wide * v * (1 + 0.05 * math.sin(a * 3 + k))
+					local x, z = math.sin(a) * r, math.cos(a) * r
+					return x, Face.skin(at.x + x, at.z + z) - Face.skin(at.x, at.z) + 0.5 + k * 0.1, z
+				end,
+			})
+			pieces[k + 1] = make.Craft.piece(shape, "Neon", { transparency = 0.91 })
+		end
+		return pieces
+	end
 end
 
 return {
@@ -58,6 +83,11 @@ return {
 			return pieces
 		end,
 	},
+
+	-- One of the lights in her: skins over each other that follow her body, so that it has no edge. Its middle is its middle.
+	["jelly/night_heart_1"] = heart(1),
+	["jelly/night_heart_2"] = heart(2),
+	["jelly/night_heart_3"] = heart(3),
 
 	-- A kitten of light, 5 long, asleep on the crook of a cane, a paw down on each side. Amber, not yellow: as Neon a bright colour burns
 	-- out to a white lump without a face (film of 24 Dec 2026). What is drawn on it does not shine.

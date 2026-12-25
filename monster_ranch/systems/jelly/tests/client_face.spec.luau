@@ -52,12 +52,23 @@ return function(t)
 			expect(#night.lamps).toBe(8)
 			local lamp = night.lamps[1].light
 			expect(lamp.part.Position.Y > 12 and lamp.light.Brightness > 1.5).toBe(true)
+			-- The lights in her breathe: over one round of her song none stays as it is, and none goes out.
+			local least, most = math.huge, 0
+			for _ = 1, 4 * 30 do
+				c:Advance(FRAME, FRAME)
+				local bright = night.hearts[2].light.light.Brightness
+				least, most = math.min(least, bright), math.max(most, bright)
+			end
+			expect(#night.hearts).toBe(3)
+			expect(least > 0.4 and most > least + 0.4).toBe(true)
+			local heart = night.hearts[1].light.part
 			c.world:Run(function()
 				Land:Ask(12)
 			end)
 			c:Advance(3, FRAME)
 			expect(night.on).toBe(false)
 			expect(lamp.part.Parent).toBe(nil)
+			expect(heart.Parent).toBe(nil)
 			expect(mine(c)).toBe("")
 		end)
 	end)

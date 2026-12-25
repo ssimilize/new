@@ -5,6 +5,8 @@
 	  Night.share(n, dark) -> 0..1                 how far the n-th has come out: not all at once
 	  Night.lamp(n, count, t, share, home) -> Vector3       where it is, from Medusa's middle; home = where it sleeps
 	  Night.pool(high) -> scale, strength          its light on the water: the higher, the wider and the fainter
+	  Night.heart(n, dark, pulse, lamps) -> 0..1   how strongly the n-th light in her shines: with the pulse of her song, and more when a
+	                                               lamp stands beside it; lamps = { Vector3 } from her middle
 	  Night.kitten(n, t, near) -> degrees, glow    a kitten of light asleep in the hook of a cane: how it swings; near = seconds since somebody
 	                                               has touched it, or nil
 ]]
@@ -16,6 +18,12 @@ local Night = {
 	RING = 158, -- studs from her middle
 	ROUND = 260, -- seconds once round her
 	CANDY = { x = 520, z = 170, r = 95 },
+	-- The lights in her: over her brow and at both her sides, where neither eyes nor mouth are.
+	HEARTS = {
+		{ x = 0, z = 34, r = 66, colour = 0xFF86D2 },
+		{ x = -82, z = -4, r = 27, colour = 0xFF86D2 },
+		{ x = 82, z = -4, r = 27, colour = 0xFF86D2 },
+	},
 	WAKES = 9, -- seconds a kitten of light looks at whoever woke it
 }
 
@@ -47,6 +55,15 @@ end
 function Night.pool(high: number): (number, number)
 	local u = math.clamp(high / Night.HIGH, 0, 1)
 	return 0.8 + 0.9 * u, 1 - 0.55 * u
+end
+
+function Night.heart(n: number, dark: number, pulse: number, lamps: { Vector3 }): number
+	local one, near = Night.HEARTS[n], 0
+	for _, lamp in lamps do
+		local far = math.sqrt((lamp.X - one.x) ^ 2 + (lamp.Z - one.z) ^ 2) - one.r
+		near = math.max(near, soft(1 - (far - 20) / 90))
+	end
+	return soft(dark * 1.4 - 0.3) * (0.34 + 0.3 * pulse + 0.36 * near)
 end
 
 function Night.kitten(n: number, t: number, near: number?): (number, number)
