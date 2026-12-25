@@ -1,72 +1,58 @@
-# Twelfth round: the cap brought forward, guests of three days, thirty ways (24 Dec 2026)
+# Thirteenth round: six hearts for the first Hill (24 Dec 2026)
 
-`design/fathom/economy.json` holds the lead's decisions of today. Regular 2 x 26 min a day, casual 15 min, heavy 3 h. Hours are hours *played*, d = the player's own days. Nobody has played any of this.
+`design/fathom/economy.json`. Regular 2 x 26 min a day, casual 15 min, heavy 3 h. Hours are hours *played*, d = the player's own days. Nobody has played any of this.
 
-**New in the model:** the first cap of a day is the next sunrise's; 62 sleepers (51 rows, all built, and eleven ways); eighteen guests, three days each; ten hearts for every Hill; treats from the first one on; step 2 after the first Hollow; giants at dusk from d28, wonders from day one; overflow becomes stitches. Dyed places after the sleepers, from d21 (NUMBERS 22.12). Two rules of mine: the light shows a heart before a second guest, and dated caps go first.
+**New in the model**
+- A land's own Hill asks for six hearts, one more for each land that has had enough, ten at most (`Rules.needed`; the lead's decision, D161). Round twelve had ten.
+- **The first gong is played by everybody at minute 20,** as the story asks. Before, the simulated player rode past it and learnt how to call a Hill only at hour 2. So the hours of round twelve below hour 10 were wrong in both directions; the comparison here is made anew, with the same model.
+- What is left of a patch counts for its own land, and silver opens at ten hearts, as in the code.
 
-## Something new, first times only (target: one every 45 minutes until hour 12)
-
-| | regular | casual | heavy |
-|---|---|---|---|
-| longest wait to h 12, now | **52 min, once, from 2.6 h**; else 34 | **22 min** | **31 min** |
-| round eleven | 94 min | 61 min | 24 min |
-| the last sleeper that needs no date | d25 | d48 | d7 |
-| waits over 2 h after h 12 | 14 in 130 days | 2 in 130 days | 10 in 60 days |
-
-So the regular player misses the target once, by seven minutes: in that stretch a cap does fly (hide and seek), but he had already met it. The other two meet it.
-
-## The two questions of the lead
+## Six or ten
 
 | | regular | casual | heavy |
 |---|---|---|---|
-| page 50 | 6 h, d8 (was 13 h) | 6 h, d23 | 15 h, d6 |
-| **page 100** | **21 h, d25** (was 34 h, d40) | 41 h, d164 | 66 h, d23 (was 84 h) |
-| pages on d130 | 287 of 324 (was 274) | 86 | 312 |
-| **full book** | **138 h, d159** | 323 of 324 after a year | 399 h, d133 |
+| **first own Hill, six** | **1.0 h, d2** | **1.3 h, d6** | 1.3 h, d1 |
+| the same with ten | 3.2 h, d4 | **8.0 h, d32** | 1.6 h, d1 |
+| **own hill (eight lights), six** | **3.9 h, d5** | 6.0 h, d24 | 3.4 h, d2 |
+| the same with ten | 6.5 h, d8 | 8.0 h, d32 | 3.9 h, d2 |
+| patch of the first three lands full (ten hearts each), six | d6, 7, 8 | d77, 98, 119 | d2, all three |
+| the same with ten | d4, 8, 11 | d32, 55, 73 | d1, 2, 2 |
+| longest wait for something new to h 12, six / ten | 35 / 52 min | 30 / 30 min | 28 / 41 min |
+| waits over 2 h after h 12, six / ten | 12 / 11 (130 days) | 3 / 2 (130 days) | 10 / 10 (60 days) |
+| runs of 7 days and more without a first time of a kind, six | d61 (17), 79 (7), 87 (26), 114 (13) | first d61 (7), longest d83 (19) | d44 (13) |
+| the same with ten | d61 (17), 86 (27), 114 (13) | longest d81 (24) | d44 (13) |
 
-The guests bring the pages at first, eggs and dreams later. The casual player's jump from page 100 (d164) to page 200 (d187) is the model's: once the last land is sewn he does nothing but guests.
+The core's "hour 5 to 7" is now "hour 4 to 6".
 
-## Mile stones
+## Is there a hole later?
+
+**Six hearts open none that ten did not have.** The late quiet stretches are the same. What shows:
+1. **Days 8 to 23, regular (hour 6 to 20):** no heart is left in any open land, the next light comes with the fourth land. Caps and weathers carry these days, the patches do not (with ten: from day 11).
+2. **Nobody but the heavy player sews silver by hand.** Holes in one go, the Hill called again, the wonder: 0 of 9 each after 130 days (regular) and 200 days (casual), with ten hearts 0 to 1. What comes by itself (families of a stuff, somebody born there) does come. So the silver has no pull of its own, whatever the gate.
+3. **The casual player leaves four hearts lying in Toon for 71 days** (its patch is full on d77, with ten on d32). Partly the model: it goes back only when no newer land is left. In the game the light on her shoulder shows the pieces of the land she stands in.
+
+The reason to fill a patch is missing at the tenth heart, not at the sixth.
+
+## The rest
 
 | | regular | casual | heavy |
 |---|---|---|---|
-| he gets up and walks | 1.1 h, d2 | 1.2 h, d5 | 1.4 h, d1 |
-| step 5 / 6 / 7 of the home | 4.6 / 7.1 / 12.9 h | 4.8 / 8.6 / 15.5 h | 4.3 / 6.7 / 11.1 h |
-| step 8 / 9 / 10 | 20.6 / 33.3 / 52.0 h, d60 | 27.8 h, d110 / not / not | 17.4 / 27.3 / 41.2 h, d14 |
-| first own Hill called | 2.2 h, d3 (was 1.8) | **3.6 h, d15 (was 7.5 h, d30)** | 2.3 h, d1 |
-| own hill (eight lights) | 5.8 to 6.5 h, d7 to 8 (was 4.1) | 6.5 h, d26 (was 7.5) | 4.2 h, d2 |
-| twelve lights | 12.9 h, d15 | 19.6 h, d78 | 22.0 h, d8 |
-| Suction Night | 12.3 h, d15 | 3.7 h, d15 | 42.1 h, d15 |
-| dyed stripes, d40 / d130 | 10 / 283 of 690 | 0 | 200 on d30, 684 on d140 |
+| he gets up and walks | 1.2 h, d2 | 1.2 h, d5 | 4.8 h, d2 |
+| step 5 / 6 / 7 of the home | 4.2 / 7.1 / 12.8 h | 4.5 / 8.3 / 15.1 h | 6.0 / 7.6 / 11.3 h |
+| step 8 / 9 / 10 | 20.3 / 32.9 / 51.6 h, d60 | 25.9 h, d102 / 47.1 h, d187 / not | 17.3 / 26.8 / 41.6 h, d14 |
+| twelve lights | 12.9 h, d15 | 15.1 h, d60 (was 19.6) | 22.0 h, d8 |
+| page 100 | 21 h, d25 | 42 h, d167 | 66 h, d23 |
+| page 200 | 74 h, d86 | 48 h, d191 | not in 60 days |
+| full book | 132 h, d152 (was d159) | not in 200 days | - |
 
-**Ten hearts** cost the regular player about two and a half hours to the own hill (3.8 h with the old six to nine). That is inside the "hour 5 to 7" the core promises, so the beats moved, not the number.
+The heavy player walks late because he takes three Hills first and the home after them.
 
-## What the runs showed, and what I changed
+## Guesses
 
-1. **Eighteen guests who move every three days pull a small player away from his land.** One of them is always the quickest reward: with a quarter of an hour a day no Hill woke in 44 days, and 209 of 660 minutes went to guests. Rule: the light on her shoulder shows the land's next heart first; a guest once a day, a second one after a heart. Then the first Hill comes on d15.
-2. **Suction Night came three weeks late,** because its cap waited behind forty older sleepers. Rule: what opens by the calendar goes first on its day.
-3. **What the sunrise does afterwards must not run out.** 64 flags (kind x law) were gone on d57, 690 stripes on 69 places are not: the regular player stands at 283 on d130 and spends a quarter of his hours 50 to 90 on them.
-
-## What does not hold
-
-- **The late calendar.** The longest runs of days without a first time of a *kind* are 16 from d97 and 13 from d61 (regular), 25 from d85 (casual), 13 from d44 (heavy, 60 days); round eleven had 20. By the old measure no two days in a row are empty. Fifteen giants, eight wonders and the belt lie unused in the regular run: this player always takes the nearer thing. They would fill the gap if somebody shows them; nothing in the numbers does.
-- **The heavy player after hour 12:** ten waits over two hours to d60 (46 % of h 50 to 70 at the camp fires, 58 % of h 70 to 90 on dyed places). Two things carry his late hours, and neither is a first time. If real players do the same, one dyed place in every second land is enough.
-- **Stars** of the regular player rise to 34,600 around d60, just before the last step of the home, and are gone on d90 (1,600). With a finished home press, hem and clothes take them all.
-- **Left on d130, regular:** units full, 247 memories (after all friends are grown), nine eggs; coats and dream things no longer pile up.
-
-## How it was counted, and what is a guess
-
-- A cap is 200 s, way and play; the dinner bell is a whole night (270 s). A dyed place is 190 s, one in every open land at each sunrise, and the bot plays it when it likes.
-- The eleven ways open at the hours of `WAYS.md` 5; four need others, a night or a full ranch, so they come later than that.
-- **All 62 sleepers fly here.** In the game only 28 rows say where their thing stands (NUMBERS 22.11), so real caps end around day twelve until the others call `Caps:Register`.
-- One guest a day, a second after a heart: in the runs this is a wall, in the game only a light. Real players will go to more guests.
-- `fathom sim` is the run of 30 days (`design/fathom/sim/REPORT.md`); all numbers beyond d30 are from longer runs with the same file.
-- **Not in the runs:** noses, stamping, what a law does to a fight, the bot's pay table (21.29), what a picture or a scarf is worth to somebody.
-- An hour either way is noise: the own hill moved between 5.8 and 6.5 h when I only changed the order of caps.
-
-## Open
-
-- All 30 questions are answered in `decisions.json` (D105 to D142). The critics have not seen the answers: their ten runs are older than the bible.
+- The simulated player is quick: he calls the first Hill in the first minutes of the second evening, DAY2 has it at its end (about 1.6 h). An hour either way is noise.
+- A cap is 200 s, a dyed place 190 s. All 62 sleepers fly here. One guest a day, a second after a heart, is a wall here and only a light in the game.
+- **Not in the runs:** noses, stamping, what a law does to a fight, the cub in its Hill's weather, what a picture or a scarf is worth to somebody.
+- `fathom sim` is the run of 30 days (`design/fathom/sim/REPORT.md`); numbers beyond d30 are from longer runs with the same file.
 
 ---
 
@@ -74,9 +60,13 @@ The guests bring the pages at first, eggs and dreams later. The casual player's 
 
 Tables of rounds two to eleven are in git (98b96b52, 8afa2f51, 0d9fb951, cfec3a7c, 9ecf8a8e, ab0b0f00, 5f484bca); where they differ, the hours above count.
 
-**Eleventh (sleepers, blankets)**
-- Without caps the regular player waits up to 120 minutes for something new before hour 12, six times.
-- Units never hold a step of the home up, stars do; stars never pile up for long.
+**Twelfth (the cap brought forward, guests of three days)**
+- Its hours are replaced above; the tables are in git (f82f27d6).
+- Eighteen guests who move every three days pull a small player away from his land: the light shows a heart first, a guest once a day, a second one after a heart.
+- What opens by the calendar goes first on its day, else Suction Night comes three weeks late.
+- 64 flags (kind x law) were gone on d57, 690 stripes on 69 places are not.
+- The late calendar does not hold: giants, wonders and the belt lie unused by the regular player, who always takes the nearer thing. The heavy one lives after hour 12 on camp fires and dyed places.
+- Stars rise to about 34,600 around d60, before the last step of the home, and are gone on d90.
 
 **Eleventh (sleepers, blankets)**
 - Without caps the regular player waits up to 120 minutes for something new before hour 12, six times.

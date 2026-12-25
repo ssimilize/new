@@ -1923,8 +1923,16 @@
       "kills": "the hour of the own hill in D75: about hour 6",
       "q": [],
       "at": "2026-12-24T22:34Z",
-      "reopened": 0,
-      "owner_locked": false
+      "reopened": 1,
+      "owner_locked": false,
+      "history": [
+        {
+          "at": "2026-12-25T00:17Z",
+          "was": "Ten of eleven, in every land, Bolster too",
+          "why": "The lead, 25 Dec: DAY2 lets her call a Hill by herself on the second evening. With the first gong played as the story asks, ten hearts bring the first own Hill at 3.2 h (a quarter of an hour a day: 8.0 h, day 32), six at 1.0 h (1.3 h, day 6); the own hill comes at 6.5 h with ten, 3.9 h with six",
+          "evidence": "C:\\Users\\sim\\Documents\\monster ranch\\.claude\\worktrees\\mania\\monster_ranch\\design\\fathom\\sim\\REPORT.md"
+        }
+      ]
     },
     {
       "id": "D109",
@@ -2808,6 +2816,24 @@
         "Q168"
       ],
       "at": "2026-12-24T23:51Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D161",
+      "question": "How many hearts does a land's own Hill ask for?",
+      "choice": "Six in the first land that gets there, one more for each land that has had enough, ten at most; a land that has had enough never asks for more. Ten fill the patch and open its silver",
+      "why": "The lead's decision; built as Rules.needed. The first great moment comes on the second evening, for a quarter of an hour a day on day 6 instead of day 32, and no hole opens later: the long quiet stretches of the regular player are the same with both",
+      "pillar": "who",
+      "options": [
+        "6 rising to 10",
+        "10 everywhere"
+      ],
+      "kills": "D108 (ten of eleven everywhere), the ten in D143, hour 5 to 7 in the core: now 4 to 6",
+      "q": [
+        "Q169"
+      ],
+      "at": "2026-12-25T00:17Z",
       "reopened": 0,
       "owner_locked": false
     }

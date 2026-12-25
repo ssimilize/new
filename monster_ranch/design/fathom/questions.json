@@ -2176,6 +2176,18 @@
       "at": "2026-12-24T23:40Z",
       "closed_at": "2026-12-24T23:51Z",
       "decision": "D160"
+    },
+    {
+      "id": "Q169",
+      "question": "How many hearts does a land's own Hill ask for?",
+      "hole": "reopened D108: The lead, 25 Dec: DAY2 lets her call a Hill by herself on the second evening. With the first gong played as the story asks, ten hearts bring the first own Hill at 3.2 h (a quarter of an hour a day: 8.0 h, day 32), six at 1.0 h (1.3 h, day 6); the own hill comes at 6.5 h with ten, 3.9 h with six",
+      "where": "",
+      "severity": "block",
+      "source": "reopen",
+      "status": "decided",
+      "at": "2026-12-25T00:17Z",
+      "closed_at": "2026-12-25T00:17Z",
+      "decision": "D161"
     }
   ]
 }

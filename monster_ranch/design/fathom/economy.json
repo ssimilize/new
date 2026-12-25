@@ -42,7 +42,7 @@
   "draws": "clamp(night - 4, 0, 10) + 2*clamp(night - 14, 0, 35) + 3*max(0, night - 49)",
   "nightpace": "1 + min(20, belltime/1800) + 0.8*max(0, belltime/3600 - 10)",
   "others": "step(home >= 2) + step(home >= 6) + step(home >= 8) + step(book >= 24.9) + step(book >= 49.9) + step(book >= 74.9) + step(champs >= 9) + step(champs >= 18) + step(champs >= 27)",
-  "need": "10",
+  "need": "min(10, 6 + landdone)",
   "famh": "0.25*min(4, max(families + 1 - 4*landdone, 4*(families + 1)/36))",
   "ready": "step(lh + famh + waiting_hearts >= need - 0.1)",
   "pages": "(27 + open)*open",
@@ -54,7 +54,7 @@
   "belltime": "t*max(0, day - 1 + late - 14*calendar)/max(1, day - 1)",
   "guestleft": "guestsout + guestsout/3*max(0, day - 1) - guestheld - guestgone",
   "today": "1 + (t - daystart)/1440",
-  "gongsky": "floor(9*(1 - (8/9)**n_hill) + 0.5)",
+  "gongsky": "floor(9*(1 - (8/9)**(n_hill + n_first_hill)) + 0.5)",
   "skies": "max(find, gongsky)",
   "newcoat": "clamp(1 - coat/max(1, (families + 1)*skies), 0, 1)",
   "world": "9 if calendar < 0.5 else 3 + min(6, floor((day - 1 + late)/21))",
@@ -64,18 +64,21 @@
   "hemfree": "min(40, floor(max(0, stars - stepstars)/500))",
   "hemlights": "stitches",
   "rise": "floor(t/1440) + day - 1",
-  "nextcap": "min((1 if n_c_race < 0.5 else 99), (2 if n_c_herd < 0.5 and big >= 3 - 0.02 else 99), (3 if n_c_stalk < 0.5 and not (n_owngame > 0.01) else 99), (4 if n_c_seesaw < 0.5 and big >= 3 - 0.02 else 99), (5 if n_c_cord < 0.5 else 99), (6 if n_c_pearls < 0.5 else 99), (7 if n_c_trail < 0.5 else 99), (8 if n_c_camp < 0.5 and (family + under) >= 2 - 0.02 and not (n_rival > 0.01) else 99), (9 if n_c_bath < 0.5 and not (bath) else 99), (10 if n_c_sumo < 0.5 and big >= 3 - 0.02 else 99), (11 if n_c_duet < 0.5 and (family + under) >= 2 - 0.02 and not (duets) else 99), (12 if n_c_hide < 0.5 and not (n_hide > 0.01) else 99), (13 if n_c_pair < 0.5 and (family + under) >= 3 - 0.02 and not (total_egg >= 0.9) else 99), (14 if n_c_hiccups < 0.5 and big >= 3 - 0.02 else 99), (15 if n_c_picnic < 0.5 else 99), (16 if n_c_bedtime < 0.5 and big >= 3 - 0.02 else 99), (17 if n_c_wish < 0.5 and (home + 1) >= 2 - 0.02 else 99), (18 if n_c_dash < 0.5 else 99), (19 if n_c_flower < 0.5 else 99), (20 if n_c_lining < 0.5 else 99), (21 if n_c_wonder < 0.5 and not (n_wonder > 0.01) else 99), (22 if n_c_tug < 0.5 and big >= 3 - 0.02 else 99), (23 if n_c_seek < 0.5 else 99), (24 if n_c_rope < 0.5 and big >= 3 - 0.02 else 99), (25 if n_c_row < 0.5 and (home + 1) >= 3 - 0.02 else 99), (26 if n_c_rival < 0.5 and (family + under) >= 3 - 0.02 else 99), (27 if n_c_float < 0.5 else 99), (28 if n_c_lamps < 0.5 else 99), (29 if n_c_pond < 0.5 and big >= 3 - 0.02 else 99), (30 if n_c_stowaway < 0.5 else 99), (31 if n_c_boats < 0.5 else 99), (32 if n_c_bubble < 0.5 else 99), (33 if n_c_carried < 0.5 else 99), (-66 if n_c_dusk < 0.5 and big >= 3 - 0.02 and not (n_dusk > 0.01) and day - 1 + late >= 28*calendar else 99), (35 if n_c_bell < 0.5 and big >= 3 - 0.02 else 99), (36 if n_c_wash < 0.5 else 99), (37 if n_c_shot < 0.5 else 99), (38 if n_c_toe < 0.5 else 99), (39 if n_c_dents < 0.5 and big >= 4 - 0.02 and (family + under) >= 3 - 0.02 else 99), (40 if n_c_hollow < 0.5 and not (n_hill > 0.01) else 99), (41 if n_c_cloud < 0.5 and big >= 8 - 0.02 and not (n_cloud > 0.01) else 99), (42 if n_c_law < 0.5 and big >= 8 - 0.02 and not (law >= 0.9) else 99), (43 if n_c_visit < 0.5 else 99), (44 if n_c_party < 0.5 else 99), (45 if n_c_swap < 0.5 and (family + under) >= 4 - 0.02 else 99), (-54 if n_c_night < 0.5 and (home + 1) >= 3 - 0.02 and not (night >= 0.9) and home >= 2 and eye and day - 1 + late >= 14*calendar else 99), (-53 if n_c_dream < 0.5 and not (n_dream > 0.01) and dreams_open else 99), (-52 if n_c_cup < 0.5 and (family + under) >= 3 - 0.02 and not (n_cup > 0.01 or n_cup_round > 0.01) and small_cup else 99), (49 if n_c_fires < 0.5 and (family + under) >= 3 - 0.02 and not (n_fires > 0.01) else 99), (50 if n_c_zip < 0.5 and big >= 4 - 0.02 and (family + under) >= 2 - 0.02 else 99), (51 if n_c_mould < 0.5 and big >= 4 - 0.02 and (family + under) >= 2 - 0.02 else 99), (52 if n_c_w_braggart < 0.5 and hour >= 5 else 99), (53 if n_c_w_twin < 0.5 and hour >= 5 and family >= 3 - 0.02 else 99), (54 if n_c_w_note < 0.5 and hour >= 6 and home >= 1 else 99), (55 if n_c_w_ears < 0.5 and mama_hill else 99), (56 if n_c_w_shadow < 0.5 and hour >= 12 else 99), (57 if n_c_w_lamp < 0.5 and hour >= 14 and n_build >= 19 else 99), (58 if n_c_w_player < 0.5 and hour >= 15 else 99), (59 if n_c_w_yawn < 0.5 and hour >= 17 else 99), (60 if n_c_w_photo < 0.5 and hour >= 18 else 99), (61 if n_c_w_back < 0.5 and hour >= 19 else 99), (62 if n_c_w_swap < 0.5 and hour >= 20 and family >= 4 - 0.02 else 99), 99)",
+  "nextcap": "min((1 if n_c_race < 0.5 else 99), (2 if n_c_herd < 0.5 and big >= 3 - 0.02 else 99), (3 if n_c_stalk < 0.5 and not (n_owngame > 0.01) else 99), (4 if n_c_seesaw < 0.5 and big >= 3 - 0.02 else 99), (5 if n_c_cord < 0.5 else 99), (6 if n_c_pearls < 0.5 else 99), (7 if n_c_trail < 0.5 else 99), (8 if n_c_camp < 0.5 and (family + under) >= 2 - 0.02 and not (n_rival > 0.01) else 99), (9 if n_c_bath < 0.5 and not (bath) else 99), (10 if n_c_sumo < 0.5 and big >= 3 - 0.02 else 99), (11 if n_c_duet < 0.5 and (family + under) >= 2 - 0.02 and not (duets) else 99), (12 if n_c_hide < 0.5 and not (n_hide > 0.01) else 99), (13 if n_c_pair < 0.5 and (family + under) >= 3 - 0.02 and not (total_egg >= 0.9) else 99), (14 if n_c_hiccups < 0.5 and big >= 3 - 0.02 else 99), (15 if n_c_picnic < 0.5 else 99), (16 if n_c_bedtime < 0.5 and big >= 3 - 0.02 else 99), (17 if n_c_wish < 0.5 and (home + 1) >= 2 - 0.02 else 99), (18 if n_c_dash < 0.5 else 99), (19 if n_c_flower < 0.5 else 99), (20 if n_c_lining < 0.5 else 99), (21 if n_c_wonder < 0.5 and not (n_wonder > 0.01) else 99), (22 if n_c_tug < 0.5 and big >= 3 - 0.02 else 99), (23 if n_c_seek < 0.5 else 99), (24 if n_c_rope < 0.5 and big >= 3 - 0.02 else 99), (25 if n_c_row < 0.5 and (home + 1) >= 3 - 0.02 else 99), (26 if n_c_rival < 0.5 and (family + under) >= 3 - 0.02 else 99), (27 if n_c_float < 0.5 else 99), (28 if n_c_lamps < 0.5 else 99), (29 if n_c_pond < 0.5 and big >= 3 - 0.02 else 99), (30 if n_c_stowaway < 0.5 else 99), (31 if n_c_boats < 0.5 else 99), (32 if n_c_bubble < 0.5 else 99), (33 if n_c_carried < 0.5 else 99), (-66 if n_c_dusk < 0.5 and big >= 3 - 0.02 and not (n_dusk > 0.01) and day - 1 + late >= 28*calendar else 99), (35 if n_c_bell < 0.5 and big >= 3 - 0.02 else 99), (36 if n_c_wash < 0.5 else 99), (37 if n_c_shot < 0.5 else 99), (38 if n_c_toe < 0.5 else 99), (39 if n_c_dents < 0.5 and big >= 4 - 0.02 and (family + under) >= 3 - 0.02 else 99), (40 if n_c_hollow < 0.5 and not ((n_hill + n_first_hill) > 0.01) else 99), (41 if n_c_cloud < 0.5 and big >= 8 - 0.02 and not (n_cloud > 0.01) else 99), (42 if n_c_law < 0.5 and big >= 8 - 0.02 and not (law >= 0.9) else 99), (43 if n_c_visit < 0.5 else 99), (44 if n_c_party < 0.5 else 99), (45 if n_c_swap < 0.5 and (family + under) >= 4 - 0.02 else 99), (-54 if n_c_night < 0.5 and (home + 1) >= 3 - 0.02 and not (night >= 0.9) and home >= 2 and eye and day - 1 + late >= 14*calendar else 99), (-53 if n_c_dream < 0.5 and not (n_dream > 0.01) and dreams_open else 99), (-52 if n_c_cup < 0.5 and (family + under) >= 3 - 0.02 and not (n_cup > 0.01 or n_cup_round > 0.01) and small_cup else 99), (49 if n_c_fires < 0.5 and (family + under) >= 3 - 0.02 and not (n_fires > 0.01) else 99), (50 if n_c_zip < 0.5 and big >= 4 - 0.02 and (family + under) >= 2 - 0.02 else 99), (51 if n_c_mould < 0.5 and big >= 4 - 0.02 and (family + under) >= 2 - 0.02 else 99), (52 if n_c_w_braggart < 0.5 and hour >= 5 else 99), (53 if n_c_w_twin < 0.5 and hour >= 5 and family >= 3 - 0.02 else 99), (54 if n_c_w_note < 0.5 and hour >= 6 and home >= 1 else 99), (55 if n_c_w_ears < 0.5 and mama_hill else 99), (56 if n_c_w_shadow < 0.5 and hour >= 12 else 99), (57 if n_c_w_lamp < 0.5 and hour >= 14 and n_build >= 19 else 99), (58 if n_c_w_player < 0.5 and hour >= 15 else 99), (59 if n_c_w_yawn < 0.5 and hour >= 17 else 99), (60 if n_c_w_photo < 0.5 and hour >= 18 else 99), (61 if n_c_w_back < 0.5 and hour >= 19 else 99), (62 if n_c_w_swap < 0.5 and hour >= 20 and family >= 4 - 0.02 else 99), 99)",
   "due": "min(9, floor((day + 1)/2))",
   "guestsout": "min(9, under) + 9*step(t >= 780)",
   "unitneed": "0 if home > 8.5 else (20 if home < 1 else (60 if home < 2 else (120 if home < 3 else (200 if home < 4 else (325 if home < 5 else (480 if home < 6 else (700 if home < 7 else (1000 if home < 8 else 1530))))))))",
   "craterate": "0.5*(k_kitten + 2*k_horse + 5*k_house + 12*k_hill)",
-  "hillsmet": "n_hill + n_call_hill + n_hill_again",
+  "hillsmet": "(n_hill + n_first_hill) + n_call_hill + n_hill_again",
   "gongs": "max(0, floor((t - 1170)/1200) + 1)",
   "flagplaces": "(step(n_c_race>=0.9) + step(n_c_herd>=0.9) + step(n_c_sumo>=0.9) + step(n_c_dash>=0.9) + step(n_c_trail>=0.9) + 1)*lands",
   "capnow": "max(1, floor((t - daystart + 720)/1440))",
   "guestfree": "1 if landdone > open - 0.01 or guestday < 0.5 + 2*max(0, bond - daybond) else 0",
   "dyed": "lands*max(1, floor((t - daystart + 720)/1440)) if day - 1 + late >= 21*calendar and nextcap > 98.5 else 0",
-  "lawplaces": "76*lands"
+  "lawplaces": "76*lands",
+  "owing": "4*step(landdone >= 0.9) + 3*step(landdone >= 1.9) + 2*step(landdone >= 2.9) + step(landdone >= 3.9)",
+  "lacking": "max(0, owing - filled)",
+  "full": "min(landdone, step(filled >= 3.9) + step(filled >= 6.9) + step(filled >= 8.9) + step(filled >= 9.9) + max(0, landdone - 4))"
  },
  "resources": {
   "stars": {
@@ -503,6 +506,18 @@
   },
   "dyetoday": {
    "start": 0
+  },
+  "o_gong": {
+   "start": 0
+  },
+  "filled": {
+   "start": 0
+  },
+  "o_hollow": {
+   "start": 0
+  },
+  "hup": {
+   "start": 0
   }
  },
  "actions": [
@@ -522,9 +537,10 @@
     "dw_ring": 1,
     "lookused": 1,
     "coatgot": "newcoat",
-    "hearts": "0.25*newcoat*step(u_look < 7.98)",
-    "lh": "0.25*newcoat*step(u_look < 7.98)",
-    "u_look": "newcoat"
+    "hearts": "0.25*newcoat*step(u_look < 7.98)*step(landdone < open - 0.01) + 0.25*newcoat*step(landdone > open - 0.01)*step(lacking > 0.05)",
+    "lh": "0.25*newcoat*step(u_look < 7.98)*step(landdone < open - 0.01)",
+    "u_look": "newcoat*step(landdone < open - 0.01)",
+    "filled": "0.25*newcoat*step(landdone > open - 0.01)*step(lacking > 0.05)"
    },
    "requires": "family >= 1 and t >= 780 and lookused < raingiven - 0.02"
   },
@@ -667,15 +683,16 @@
    "yields": {
     "stars": 90,
     "things": 1,
-    "hearts": "0.16666666666666666*step(u_hole < 6-0.02)*step(landdone < open - 0.01)",
+    "hearts": "0.16666666666666666*step(u_hole < 6-0.02)*step(landdone < open - 0.01) + 0.16666666666666666*step(landdone > open - 0.01)*step(lacking > 0.05)",
     "material": 8,
     "memories": "1.2*fresh*step(n_newhole*1.2 < 2*book)",
     "egg": "0.4000*fresh*step(n_newhole*1.2 < 2*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(1.533 + 0.42) + 4*hasegg*step(dw_hole < 0.98)",
-    "u_hole": 1,
+    "u_hole": "step(landdone < open - 0.01)",
     "lh": "0.16666666666666666*step(u_hole < 6-0.02)*step(landdone < open - 0.01)",
     "dw_hole": 1,
-    "saw_hole": 1
+    "saw_hole": 1,
+    "filled": "0.16666666666666666*step(landdone > open - 0.01)*step(lacking > 0.05)"
    },
    "requires": "t >= 360 and n_newhole < 6*lands - 0.02 and (u_hole < 6 - 0.02 or landdone > open - 0.01)"
   },
@@ -705,14 +722,15 @@
    "seconds": 740,
    "yields": {
     "stars": 1080,
-    "hearts": "1.5*step(u_big < 0.98)*step(landdone < open - 0.01)",
+    "hearts": "1.5*step(u_big < 0.98)*step(landdone < open - 0.01) + 1.5*step(landdone > open - 0.01)*step(lacking > 0.05)",
     "material": 12,
     "memories": "3*fresh*step(n_bigproblem*3 < 1*book)",
     "egg": "1.0000*fresh*step(n_bigproblem*3 < 1*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(12.333)",
-    "u_big": 1,
+    "u_big": "step(landdone < open - 0.01)",
     "lh": "1.5*step(u_big < 0.98)*step(landdone < open - 0.01)",
-    "saw_story": 1
+    "saw_story": 1,
+    "filled": "1.5*step(landdone > open - 0.01)*step(lacking > 0.05)"
    },
    "requires": "t >= 780 and n_bigproblem < min(3, lands) - 0.02 and (u_big < 0.98 or landdone > open - 0.01)"
   },
@@ -724,15 +742,16 @@
    "seconds": 125,
    "yields": {
     "stars": 100,
-    "hearts": "0.5*step(u_wrong < 3-0.02)*step(landdone < open - 0.01)",
+    "hearts": "0.5*step(u_wrong < 3-0.02)*step(landdone < open - 0.01) + 0.5*step(landdone > open - 0.01)*step(lacking > 0.05)",
     "material": 10,
     "memories": "1.6*fresh*step(n_wrong*1.6 < 1*book)",
     "egg": "0.5333*fresh*step(n_wrong*1.6 < 1*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(2.083) + 4*hasegg*step(dw_problem < 0.98)",
-    "u_wrong": 1,
+    "u_wrong": "step(landdone < open - 0.01)",
     "lh": "0.5*step(u_wrong < 3-0.02)*step(landdone < open - 0.01)",
     "dw_problem": 1,
-    "saw_wrong": 1
+    "saw_wrong": 1,
+    "filled": "0.5*step(landdone > open - 0.01)*step(lacking > 0.05)"
    },
    "requires": "t >= 130 and n_wrong < 3*lands - 0.02 and (u_wrong < 3 - 0.02 or landdone > open - 0.01)"
   },
@@ -761,14 +780,15 @@
    "seconds": 200,
    "yields": {
     "stars": 270,
-    "hearts": "1*step(u_game < 1-0.02)*step(landdone < open - 0.01)",
+    "hearts": "1*step(u_game < 1-0.02)*step(landdone < open - 0.01) + 1*step(landdone > open - 0.01)*step(lacking > 0.05)",
     "memories": "3*fresh*step(n_owngame*3 < 1*book)",
     "egg": "1.0000*fresh*step(n_owngame*3 < 1*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(3.333) + 4*hasegg*step(dw_owngame_again < 0.98)",
-    "u_game": 1,
+    "u_game": "step(landdone < open - 0.01)",
     "lh": "1*step(u_game < 1-0.02)*step(landdone < open - 0.01)",
     "dw_owngame_again": 1,
-    "saw_game": 1
+    "saw_game": 1,
+    "filled": "1*step(landdone > open - 0.01)*step(lacking > 0.05)"
    },
    "requires": "t >= 780 and n_owngame < 1*lands - 0.02 and (u_game < 1 - 0.02 or landdone > open - 0.01)"
   },
@@ -932,12 +952,54 @@
    "seconds": 90,
    "yields": {
     "stars": 20,
-    "hearts": "1*step(u_photo < 1-0.02)*step(landdone < open - 0.01)",
+    "hearts": "1*step(u_photo < 1-0.02)*step(landdone < open - 0.01) + 1*step(landdone > open - 0.01)*step(lacking > 0.05)",
     "warm": "hasegg*(1.500)",
-    "u_photo": 1,
-    "lh": "1*step(u_photo < 1-0.02)*step(landdone < open - 0.01)"
+    "u_photo": "step(landdone < open - 0.01)",
+    "lh": "1*step(u_photo < 1-0.02)*step(landdone < open - 0.01)",
+    "filled": "1*step(landdone > open - 0.01)*step(lacking > 0.05)"
    },
    "requires": "t >= 780 and n_photo < 1*lands - 0.02 and (u_photo < 1 - 0.02 or landdone > open - 0.01)"
+  },
+  {
+   "id": "first_hill",
+   "system": "hills",
+   "label": "The first gong: the story asks for it and everybody rides there",
+   "kind": "active",
+   "seconds": 250,
+   "yields": {
+    "stars": "500 if gongused < 1 else 150",
+    "gongused": 1,
+    "hearts": 1,
+    "trust": "3*(1 - known)",
+    "things": 2,
+    "oldthing": 1,
+    "memories": "4*fresh*step((n_hill + n_first_hill)*4 < 2*book)",
+    "egg": "1.3333*fresh*step((n_hill + n_first_hill)*4 < 2*book)*step(family >= 2 and t >= 2160)",
+    "lh": 1,
+    "u_help": 1,
+    "raingiven": 3,
+    "o_gong": 1
+   },
+   "requires": "t >= 1170 and family >= 1",
+   "when": "o_gong < 0.5",
+   "resets": [
+    "o_gong"
+   ]
+  },
+  {
+   "id": "first_hollow",
+   "system": "hills",
+   "label": "Down through its door: the first Hollow",
+   "kind": "active",
+   "seconds": 140,
+   "requires": "t >= 1170",
+   "when": "n_first_hill >= 0.9 and o_hollow < 0.5",
+   "resets": [
+    "o_hollow"
+   ],
+   "yields": {
+    "o_hollow": 1
+   }
   },
   {
    "id": "hill",
@@ -948,17 +1010,18 @@
    "yields": {
     "stars": "500 if gongused < 1 else 150",
     "gongused": 1,
-    "hearts": "step(u_help < 0.98)",
+    "hearts": "step(u_help < 0.98)*step(landdone < open - 0.01) + step(landdone > open - 0.01)*step(lacking > 0.05)",
     "trust": "3*(1 - known)",
     "things": 2,
     "oldthing": 1,
-    "memories": "4*fresh*step(n_hill*4 < 2*book)",
-    "egg": "1.3333*fresh*step(n_hill*4 < 2*book)*step(family >= 2 and t >= 2160)",
-    "lh": "step(u_help < 0.98)",
-    "u_help": 1,
-    "raingiven": 3
+    "memories": "4*fresh*step((n_hill + n_first_hill)*4 < 2*book)",
+    "egg": "1.3333*fresh*step((n_hill + n_first_hill)*4 < 2*book)*step(family >= 2 and t >= 2160)",
+    "lh": "step(u_help < 0.98)*step(landdone < open - 0.01)",
+    "u_help": "step(landdone < open - 0.01)",
+    "raingiven": 3,
+    "filled": "step(landdone > open - 0.01)*step(lacking > 0.05)"
    },
-   "requires": "first_gong and family >= 1 and n_hill < 1 + (t - 1170)/1200"
+   "requires": "first_gong and family >= 1 and (n_hill + n_first_hill) < 1 + (t - 1170)/1200"
   },
   {
    "id": "wonder",
@@ -990,11 +1053,26 @@
    "requires": "light >= 1 and day - 1 + late >= 28*calendar and n_dusk < 1 + t*max(0, day - 1 + late - 28*calendar)/max(1, day - 1)/4320"
   },
   {
+   "id": "call_up",
+   "system": "hills",
+   "label": "The three stones ring and a land's own Hill gets up",
+   "kind": "active",
+   "seconds": 150,
+   "requires": "chord >= 1",
+   "when": "ready >= 1 and seed < 0.5 and light < open and light <= landdone + 0.01 and hup < 0.5",
+   "resets": [
+    "hup"
+   ],
+   "yields": {
+    "hup": 1
+   }
+  },
+  {
    "id": "call_hill",
    "system": "hills",
    "label": "Call a land's own Hill with its chord",
    "kind": "active",
-   "seconds": 420,
+   "seconds": 270,
    "yields": {
     "stars": 600,
     "seed": 1,
@@ -1003,9 +1081,10 @@
     "egg": "1.0000*fresh*step(n_call_hill*3 < 1*book)*step(family >= 2 and t >= 2160)"
    },
    "requires": "chord >= 1",
-   "when": "ready >= 1 and seed < 0.5 and light < open and light <= landdone + 0.01",
+   "when": "ready >= 1 and seed < 0.5 and light < open and light <= landdone + 0.01 and hup >= 0.5",
    "resets": [
-    "seed"
+    "seed",
+    "hup"
    ]
   },
   {
@@ -1021,7 +1100,7 @@
     "egg": "0.3333*fresh*step(n_hill_again*1 < 1*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(7.333 + 0.42)"
    },
-   "requires": "n_hill_again < light"
+   "requires": "n_hill_again < full"
   },
   {
    "id": "six_holes",
@@ -1037,7 +1116,7 @@
     "warm": "hasegg*(7.000) + 4*hasegg*step(dw_hole < 0.98)",
     "dw_hole": 1
    },
-   "requires": "n_six_holes < light"
+   "requires": "n_six_holes < full"
   },
   {
    "id": "build",
@@ -1165,7 +1244,7 @@
    "kind": "active",
    "seconds": "90*dreamfloors + 40",
    "yields": {
-    "hearts": "0.25*step(dreamused < 1)*step(landdone < open - 0.01)*step(u_dream < 3.98)",
+    "hearts": "0.25*step(dreamused < 1)*step(landdone < open - 0.01)*step(u_dream < 3.98) + 0.25*step(dreamused < 1)*step(landdone > open - 0.01)*step(lacking > 0.05)",
     "lh": "0.25*step(dreamused < 1)*step(landdone < open - 0.01)*step(u_dream < 3.98)",
     "stars": "110*dreamfloors*step(dreamused*dreamfloors < depth + 3)",
     "dreamthing": 1,
@@ -1178,7 +1257,8 @@
     "warm": "0 + 4*hasegg*step(dw_dream < 0.98)",
     "dw_dream": 1,
     "dreamfl": "dreamfloors",
-    "u_dream": "step(dreamused < 1)*step(landdone < open - 0.01)*step(u_dream < 3.98)"
+    "u_dream": "step(dreamused < 1)*step(landdone < open - 0.01)*step(u_dream < 3.98)",
+    "filled": "0.25*step(dreamused < 1)*step(landdone > open - 0.01)*step(lacking > 0.05)"
    },
    "requires": "dreams_open"
   },
@@ -1402,13 +1482,14 @@
    "seconds": 160,
    "yields": {
     "stars": 250,
-    "hearts": 1,
+    "hearts": "step(lacking > 0.05)",
     "things": 1,
     "memories": "2*fresh*step(n_champion_old*2 < 1*book)",
     "egg": "0.6667*fresh*step(n_champion_old*2 < 1*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(2.667 + 0.42)",
     "oldused": 1,
-    "win": 1
+    "win": 1,
+    "filled": "step(lacking > 0.05)"
    },
    "requires": "oldchamp - oldused >= 0.02"
   },
@@ -1434,7 +1515,8 @@
    ],
    "yields": {
     "landdone": 1,
-    "oldchamp": "max(0, 3 - u_champ)"
+    "oldchamp": "max(0, 3 - u_champ)",
+    "filled": "min(10 - need, max(0, lh + famh - need))"
    }
   },
   {
@@ -3012,7 +3094,7 @@
    "label": "Silver: 12, 24, 36 families in a land's stuff",
    "max": 26,
    "cost": {},
-   "requires": "s_book < light*3 and s_book < floor((book - 12)/12)",
+   "requires": "s_book < full*3 and s_book < floor((book - 12)/12)",
    "each_level_new": true
   },
   {
@@ -3023,7 +3105,7 @@
    "cost": {
     "champwin": 1
    },
-   "requires": "s_champ < 3*light",
+   "requires": "s_champ < 3*full",
    "each_level_new": true
   },
   {
@@ -3034,7 +3116,7 @@
    "cost": {
     "wonderseen": 1
    },
-   "requires": "s_wonder < light and wonder_first > s_wonder",
+   "requires": "s_wonder < full and wonder_first > s_wonder",
    "each_level_new": true
   },
   {
@@ -3045,7 +3127,7 @@
    "cost": {
     "bornown": 1
    },
-   "requires": "s_born < light",
+   "requires": "s_born < full",
    "each_level_new": true
   },
   {
@@ -3056,7 +3138,7 @@
    "cost": {
     "hillagain": 1
    },
-   "requires": "s_hill < light",
+   "requires": "s_hill < full",
    "each_level_new": true
   },
   {
@@ -3067,7 +3149,7 @@
    "cost": {
     "holerun": 1
    },
-   "requires": "s_holes < light",
+   "requires": "s_holes < full",
    "each_level_new": true
   },
   {
@@ -3407,7 +3489,7 @@
    "label": "a back from a Hill one has helped",
    "max": 27,
    "cost": {},
-   "requires": "cl_hill < floor(3*open*(1 - (1 - 1/(3*open))**n_hill) + 0.5)",
+   "requires": "cl_hill < floor(3*open*(1 - (1 - 1/(3*open))**(n_hill + n_first_hill)) + 0.5)",
    "each_level_new": true
   },
   {
@@ -3697,10 +3779,16 @@
    "when": "t >= 1170"
   },
   {
+   "id": "first_door",
+   "system": "hills",
+   "label": "A door in its side: the Hollow is open",
+   "when": "n_first_hill >= 0.9"
+  },
+  {
    "id": "own_trick",
    "system": "hills",
    "label": "The one thing only this Hill does",
-   "when": "n_call_hill >= 0.35"
+   "when": "n_call_up >= 0.9"
   },
   {
    "id": "evening",

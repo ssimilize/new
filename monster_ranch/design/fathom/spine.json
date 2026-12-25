@@ -22,7 +22,7 @@
       "from": "1h",
       "to": "3h",
       "question": "How do I wake that mountain, and can mine get up too?",
-      "play_changes": "The team of three shares four or five lights: one is big, the others must be small. Ten hearts of one land become the aim, and the giant under the ranch counts the lamps on his collar: at eight he gets up with the next mountain."
+      "play_changes": "The team of three shares four or five lights: one is big, the others must be small. Six hearts of one land become the aim, and the giant under the ranch counts the lamps on his collar: at eight he gets up with the next mountain."
     },
     {
       "id": "out",
@@ -309,6 +309,7 @@
       "new": [
         "hills",
         "hill",
+        "first_door",
         "first_gong",
         "chord",
         "bath"
@@ -422,6 +423,35 @@
       "marker": "n_guests >= 1"
     },
     {
+      "id": "toon_hill",
+      "at": "1.6h",
+      "act": "toon",
+      "doing": "Six hearts of Toon's fourteen are sewn. Stand on its three stones, as a kitten, a horse and a house, each shines for forty seconds: its own Hill gets up for you and at most five friends.",
+      "goals": {
+        "now": "Pull until it laughs.",
+        "session": "Four lights: a house and a horse at once.",
+        "long": "The four hearts that are left: at ten the patch gets its silver."
+      },
+      "new": [
+        "light",
+        "call_hill",
+        "bond",
+        "champion",
+        "own_trick",
+        "duets",
+        "house_friend"
+      ],
+      "brings": [
+        "the fourth light",
+        "the first champion was beaten on the way",
+        "two powers on one beat"
+      ],
+      "friction": "A called Hill is quick and you are few.",
+      "decision": "Call it now alone or wait for a friend who has kittens.",
+      "feeling": "I woke a mountain and it likes me.",
+      "marker": "light >= 1"
+    },
+    {
       "id": "walk",
       "at": "1.75h",
       "act": "toon",
@@ -468,35 +498,6 @@
       "decision": "Everything for him, or first the bench in the yard.",
       "feeling": "He trusts me.",
       "marker": "home >= 2"
-    },
-    {
-      "id": "toon_hill",
-      "at": "2h",
-      "act": "toon",
-      "doing": "Ten hearts of Toon's fourteen are sewn. Stand on its three stones, as a kitten, a horse and a house, each shines for forty seconds: its own Hill gets up for you and at most five friends.",
-      "goals": {
-        "now": "Pull until it laughs.",
-        "session": "Four lights: a house and a horse at once.",
-        "long": "Nine of these."
-      },
-      "new": [
-        "light",
-        "call_hill",
-        "bond",
-        "champion",
-        "own_trick",
-        "duets",
-        "house_friend"
-      ],
-      "brings": [
-        "the fourth light",
-        "the first champion was beaten on the way",
-        "two powers on one beat"
-      ],
-      "friction": "A called Hill is quick and you are few.",
-      "decision": "Call it now alone or wait for a friend who has kittens.",
-      "feeling": "I woke a mountain and it likes me.",
-      "marker": "light >= 1"
     },
     {
       "id": "two_rooms",
@@ -574,7 +575,7 @@
     },
     {
       "id": "mama_hill",
-      "at": "5.8h",
+      "at": "4h",
       "act": "out",
       "doing": "Pour all eight lights into her. She is as tall as in the first minute, and this time you did it.",
       "goals": {
@@ -597,7 +598,7 @@
     },
     {
       "id": "clouds",
-      "at": "6h",
+      "at": "4.2h",
       "act": "out",
       "doing": "On her back, as tall as a hill. A cloud bumps against her nose and she bats it like a ball of wool. It rolls over half the land into another one, and it thunders.",
       "goals": {
@@ -620,7 +621,7 @@
     },
     {
       "id": "golden_land",
-      "at": "6.5h",
+      "at": "4.7h",
       "act": "out",
       "doing": "Hold a cloud against the low sun until it is full, wring it out, and a wave of gold runs over the meadow. Every wild one in it turns golden, and everybody on the server rides over.",
       "goals": {
