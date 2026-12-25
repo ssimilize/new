@@ -3,7 +3,8 @@
 	may try it again at once there is one button.
 
 		Verdict.says(how, name, row) -> { Text, Then?, Icon?, Again }      pure; how = "won" | "lost" | "both" | "bored" | "gone"
-		local off = Verdict.show(ctx, says, again)                         on the glass; again() = she has pressed
+		local off, hush = Verdict.show(ctx, says, again)                   on the glass; again() = she has pressed; hush() = the words
+		                                                                   go, the button stays: now something else is told
 		Verdict.name(row) -> string                                        whoever stands on the other side
 ]]
 
@@ -36,7 +37,11 @@ function Verdict.says(how: string, name: string, row: any): any
 			Again = false,
 		}
 	elseif how == "lost" then
-		return { Text = { "%s wins!", name }, Again = again }
+		-- Both may be of one kind: then only the word tells hers from the other one.
+		return {
+			Text = { if row.kind == "wild" then "The wild %s wins!" else "%s wins!", name },
+			Again = again,
+		}
 	elseif how == "both" then
 		return { Text = "It is a tie!", Then = "You both laugh.", Again = again }
 	elseif how == "bored" then
@@ -50,10 +55,10 @@ function Verdict.says(how: string, name: string, row: any): any
 	return { Text = { "%s has left.", name }, Again = false }
 end
 
-function Verdict.show(ctx: any, says: any, again: () -> ()): () -> ()
+function Verdict.show(ctx: any, says: any, again: () -> ()): (() -> (), () -> ())
 	local Hud = ctx:Get("Hud")
 	if not (Hud and Hud.Put) then
-		return function() end
+		return function() end, function() end
 	end
 	local Kit, Make = Hud.Kit, ctx.UI.Make
 	local function has(icon: string?): string?
@@ -108,6 +113,11 @@ function Verdict.show(ctx: any, says: any, again: () -> ()): () -> ()
 			back()
 		end
 		table.clear(backs)
+	end, function()
+		local words = table.remove(backs, 1)
+		if words then
+			words()
+		end
 	end
 end
 

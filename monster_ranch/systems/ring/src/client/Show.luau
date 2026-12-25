@@ -1372,10 +1372,10 @@ function Show:_purse()
 end
 
 -- how: Verdict. One of them stands high, somebody holds up an arrow, and whoever has the glass writes it on a label.
-function Show:_verdict(how: string, winner: any?)
+function Show:_verdict(how: string, winner: any?, loser: any?)
 	self.how = how
 	local way = if how == "won" then -1 elseif how == "both" then 0 else 1
-	self.podium = Podium.new(self.ctx, self.stand, self.folder, winner, way)
+	self.podium = Podium.new(self.ctx, self.stand, self.folder, winner, way, loser)
 	if self.Verdict then
 		self.Verdict(how)
 	end
@@ -1440,7 +1440,7 @@ function Show:_finish(event)
 	end
 	self.ctx.Stage.Moment(if won then "ring.win" else "ring.lose", self.stand:World(self.it.at), {})
 	self.ctx.Stage.Band:RingOver(if won then "won" else "lost")
-	self:_verdict(if won then "won" else "lost", up)
+	self:_verdict(if won then "won" else "lost", up, down)
 	self:_tell()
 end
 

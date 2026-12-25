@@ -46,6 +46,7 @@ local early: { any } = {} -- clashes that came before the row
 local pulled = -9 -- when B has pulled at the ribbon: the second time leaves
 local doors: any = nil -- the prompts
 local asks = false -- she has pressed "Again" while the last picture stood there
+local hush = nil :: (() -> ())? -- takes the words of the end away
 local pour: any = nil -- my lights for the monster of a friend, once mine has sat down
 local backs: { () -> () } = {} -- what this fight has lent
 
@@ -295,19 +296,33 @@ local function begin(row)
 		most = now
 	end
 	love(show:Side().love, Hud)
-	asks = false
+	asks, hush = false, nil
 	show.Verdict = function(how)
 		local mine = show
-		table.insert(
-			backs,
-			Verdict.show(ctx, Verdict.says(how, Verdict.name(mine.row), mine.row), function()
-				asks = true
-				ctx.Stage.Sound:Play("ring.pick", { body = 0 })
+		local off
+		off, hush = Verdict.show(ctx, Verdict.says(how, Verdict.name(mine.row), mine.row), function()
+			asks = true
+			ctx.Stage.Sound:Play("ring.pick", { body = 0 })
+		end)
+		table.insert(backs, off)
+		if Hud then -- nothing is chosen any more: the ladder, the power and the bench step aside
+			Hud:Quiet("held", true)
+			table.insert(backs, function()
+				Hud:Quiet("held", false)
 			end)
-		)
+		end
 	end
+	-- One thing at a time: first who has won, and when that has been read, what this stuff does.
 	show.Learnt = function()
-		strip(true)
+		local mine = show
+		task.delay(Config.READ, function()
+			if show == mine then
+				if hush then
+					hush()
+				end
+				strip(true)
+			end
+		end)
 	end
 	local known = ctx.Store:Get("profile.Ring.tricks")
 	if row.foe.trick and known and known[row.foe.stuff] then

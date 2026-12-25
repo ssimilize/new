@@ -41,6 +41,7 @@ local Config = {
 	OVER = 3.5, -- after the last clash: that is played for up to 1.35 s, then one clear picture of who has won, then the fight is gone
 	SHRINK = 0.9, -- ... and so much later when it has lost a body in it: that is seen first
 	FILM = 0.8, -- ... and so much later when the film has run back
+	READ = 2.4, -- so long the end stands there alone, before something else is told
 	TELL = 1, -- ... or when she sees for the first time what this stuff does (NUMBERS.md 20.9)
 
 	HUG = 1.2, -- ... or when it has lost all of it in the body it loves: they roll over each other through the grass, and that takes longer

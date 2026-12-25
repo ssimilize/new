@@ -1,10 +1,10 @@
 --[[
 	Podium: who has won, in one picture and without a word. A drum comes up out of the ground under the winner and carries it; whoever
 	looks on between the two (a bird, a duck) holds up an arrow that points at it. Nobody has won: the arrow cannot decide. Somebody
-	has left: it points after them, and nobody stands high.
+	has left: it points after them, and nobody stands high. Somebody small who has beaten somebody large gets two drums, one on the other.
 
 		Podium.names -> { recipe }
-		local podium = Podium.new(ctx, stand, folder, winner | nil, way)      winner = a fighter; way = -1 mine, 1 the other one, 0 nobody
+		local podium = Podium.new(ctx, stand, folder, winner | nil, way, loser?)      both fighters; way = -1 mine, 1 the other one, 0 nobody
 		podium:Step(dt)          before the fighter steps            podium:Destroy()
 ]]
 
@@ -13,9 +13,10 @@ Podium.__index = Podium
 Podium.names = { "toon/ring_podium", "toon/ring_sign" }
 
 local WIDE, HIGH = 1.3, 0.26 -- of its height; of its width: the recipe is 1 wide
+local LARGER, NEXT = 1.15, 0.86 -- so much taller is the loser: a second drum; as wide as the one below
 local WAIT, RISE = 0.1, 0.42 -- seconds
 
-function Podium.new(ctx: any, stand: any, folder: Instance, winner: any, way: number): any
+function Podium.new(ctx: any, stand: any, folder: Instance, winner: any, way: number, loser: any?): any
 	local self = setmetatable({
 		ctx = ctx,
 		stand = stand,
@@ -27,12 +28,22 @@ function Podium.new(ctx: any, stand: any, folder: Instance, winner: any, way: nu
 		stand.field:Sign(way)
 	end
 	if winner then
-		self.wide = winner.tall * WIDE
-		self.thing = ctx.World.Kit:Put(
-			"toon/ring_podium",
-			self:_place(0),
-			{ scale = self.wide, parent = folder, shadow = false }
-		)
+		local wide, foot = winner.tall * WIDE, 0
+		self.drums = {}
+		for i = 1, if loser and loser.tall > winner.tall * LARGER then 2 else 1 do
+			self.drums[i] = { foot = foot }
+			foot += HIGH * wide
+			self.drums[i].wide = wide
+			wide *= NEXT
+		end
+		self.high = foot
+		for _, drum in self.drums do
+			drum.thing = ctx.World.Kit:Put(
+				"toon/ring_podium",
+				self:_place(drum, 0),
+				{ scale = drum.wide, parent = folder, shadow = false }
+			)
+		end
 		stand.stage.Sound:Play(
 			"ring.pick",
 			{ body = winner.size, at = stand:World(winner.home), pitch = 0.6 }
@@ -41,9 +52,9 @@ function Podium.new(ctx: any, stand: any, folder: Instance, winner: any, way: nu
 	return self
 end
 
-function Podium:_place(up: number): CFrame
+function Podium:_place(drum: any, up: number): CFrame
 	local home = self.winner.home
-	return self.stand:Frame(CFrame.new(home.X, home.Y - HIGH * self.wide * (1.05 - up), home.Z))
+	return self.stand:Frame(CFrame.new(home.X, home.Y + drum.foot - self.high * (1.05 - up), home.Z))
 end
 
 -- A little too far, and back: somebody small has pushed from below.
@@ -57,16 +68,18 @@ function Podium:Step(dt: number)
 	local winner = self.winner
 	if winner then
 		local up = Podium.up(self.t, self.calm)
-		self.thing:PivotTo(self:_place(up))
-		winner.lift = HIGH * self.wide * math.max(0, up - 0.05)
+		for _, drum in self.drums do
+			drum.thing:PivotTo(self:_place(drum, up))
+		end
+		winner.lift = self.high * math.max(0, up - 0.05)
 	end
 end
 
 function Podium:Destroy()
-	if self.thing then
-		self.ctx.World.Kit:Drop(self.thing)
-		self.thing = nil
+	for _, drum in self.drums or {} do
+		self.ctx.World.Kit:Drop(drum.thing)
 	end
+	self.drums = nil
 end
 
 return Podium
