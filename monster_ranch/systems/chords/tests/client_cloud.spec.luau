@@ -52,7 +52,7 @@ return function(t)
 			w.Live(1.5)
 			w.h:Call(w.p, "Clouds.Wring")
 			expect(w.Until(5, function()
-				return w.Things("chords/cloudcap") > 0
+				return w.Things("chords/puddle") > 0 -- its scrap of cloud comes with its body, when the mesh is there
 			end)).toBe(true)
 			expect(w.Until(12, function()
 				return lines(w).earedCloud ~= nil
