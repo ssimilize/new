@@ -30,7 +30,9 @@
 		})
 		finger = { Start = Vector2, At = Vector2, Moved = Vector2 in thumb pixels, Seconds = since it came down, Key }
 
-	Several fingers at once are several `finger` tables. The newest glass takes everything. Both end with the scope.
+	Several fingers at once are several `finger` tables. The newest glass takes everything. Both end with the scope. What a finger
+	holds also ends when the window loses the focus or its pad is unplugged; who reads a stick by herself listens to
+	UserInputService.GamepadDisconnected and sets it to zero.
 ]]
 
 local UserInputService = game:GetService("UserInputService")
@@ -511,6 +513,19 @@ local function ended(input: InputObject)
 	end
 end
 
+-- These fingers will not be heard of again; what they held ends, and nothing is taken for a tap.
+local function letGo(which: (any) -> boolean)
+	for key, finger in table.clone(fingers) do
+		if which(key) then
+			if finger.glass then
+				lift(key, finger)
+			else
+				release(finger)
+			end
+		end
+	end
+end
+
 function Touch.attach(parent: any)
 	layer = parent
 	Live.Untrack(function()
@@ -521,13 +536,15 @@ function Touch.attach(parent: any)
 	UserInputService.InputChanged:Connect(changed)
 	UserInputService.InputEnded:Connect(ended)
 	UserInputService.WindowFocusReleased:Connect(function()
-		for key, finger in table.clone(fingers) do
-			if finger.glass then
-				lift(key, finger)
-			else
-				release(finger)
-			end
-		end
+		letGo(function()
+			return true
+		end)
+	end)
+	-- A pad that goes away says nothing more about the button that was down on it.
+	UserInputService.GamepadDisconnected:Connect(function()
+		letGo(function(key)
+			return type(key) == "string" and string.find(key, "^Button") ~= nil
+		end)
 	end)
 end
 

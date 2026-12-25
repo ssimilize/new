@@ -236,6 +236,18 @@ return function(t)
 			return log, stop
 		end
 
+		it("lets go of what a pad held when it is unplugged, and of nothing else", function()
+			local c, UI = boot()
+			local log = glass(c, UI, { "Space", "ButtonA" })
+			c:UseGamepad(true)
+			c:KeyDown("Space")
+			c:KeyDown("ButtonA")
+			c:UseGamepad(false)
+			expect(log).toEqual({ "down Space", "down ButtonA", "up" })
+			c:KeyUp("Space")
+			expect(#log).toBe(4)
+		end)
+
 		it("hears every finger and how far it went, in thumb pixels", function()
 			for _, size in { PHONE, PHONE * 2 } do
 				local c, UI = boot({ viewport = size })
