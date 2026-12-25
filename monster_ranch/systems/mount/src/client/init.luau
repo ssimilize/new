@@ -1434,11 +1434,23 @@ local function veiled(user: number, at: Vector3): boolean
 	return false
 end
 
-local function others_(dt: number)
+-- Beyond this one sees no single step: whoever is there moves every third frame, with the time of all three. A hill is seen from further.
+local function distant(body: any): boolean
+	local far = 160 + 6 * body.tall
+	local at = body.at.Position
+	return me ~= nil and (at.X - me.x) ^ 2 + (at.Z - me.z) ^ 2 > far * far
+end
+
+local function others_(frameTime: number)
 	for _, player in Players:GetPlayers() do
 		local user = player.UserId
 		local body = bodies[user]
+		local dt = frameTime
 		if body and player ~= ctx.Player then
+			dt += body.owed or 0
+			body.owed = if dt < 0.045 and distant(body) then dt else 0
+		end
+		if body and player ~= ctx.Player and body.owed == 0 then
 			local char = player.Character
 			local root = char and char:FindFirstChild("HumanoidRootPart")
 			local human = char and char:FindFirstChildOfClass("Humanoid")
@@ -1627,7 +1639,7 @@ local function headOf(body: any): Vector3?
 end
 
 local PLAIN = { rows = { { x = 0, z = 0, r = 0.42, low = 0, high = 1 } }, r = 0.42, low = 0, high = 1 } -- nobody has measured it
-local line: any = { tall = 2, bodies = {} } -- as shared/Sight wants it
+local line: any = { tall = 2, bodies = {}, till = 0 } -- as shared/Sight wants it; who is near is asked five times a second
 
 -- The others that could stand before the eye. A rider who is about to be a hill counts as one before her fur arrives.
 local function look(who: any): any
@@ -1637,6 +1649,14 @@ local function look(who: any): any
 	local front = row and row.behind and bodies[row.behind]
 	local under = front or own
 	local list = line.bodies
+	if os.clock() < line.till and line.who == under then
+		for _, one in list do
+			local at, right = one.critter.place.Position, one.critter.place.RightVector
+			one.x, one.y, one.z, one.rx, one.rz = at.X, at.Y, at.Z, right.X, right.Z
+		end
+		return line
+	end
+	line.till, line.who = os.clock() + 0.2, under
 	table.clear(list)
 	for _, critter in ctx.Critters.Near(who.at, 320) do
 		if me.foot or (not under or critter ~= under.critter) and (not own or critter ~= own.critter) then
@@ -1649,6 +1669,7 @@ local function look(who: any): any
 			if tall > who.tall * 0.5 then
 				local at, right = critter.place.Position, critter.place.RightVector
 				table.insert(list, {
+					critter = critter,
 					x = at.X,
 					y = at.Y,
 					z = at.Z,

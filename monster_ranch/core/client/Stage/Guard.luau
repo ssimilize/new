@@ -33,6 +33,7 @@ local OVER = { least = 0.6, most = 6, share = 0.35 } -- studs over the ground: a
 local CLOSE = 1.2 -- times her radius: nearer than that is fur
 local LOOKS = 12 -- at the ground along a line
 local SOFT = 0.08 -- seconds; three of them are the quarter of a second
+local ASKS = 0.045 -- seconds between two looks along the line in play: every third frame. What they say goes through SOFT anyway
 local INNER, LONG = 0.8, 0.5 -- of the picture, and how long somebody may be outside of it
 local NEAREST = 0.12 -- share of the way it never comes nearer than
 
@@ -92,7 +93,10 @@ function Guard.step(state: any, scene: any, shot: any, cframe: CFrame, fov: numb
 		if far < 0.05 then
 			way, far = -cframe.LookVector * 0.05, 0.05
 		end
-		if scene.height then
+		local dir = way / far
+		state.old = (state.old or 0) + dt
+		local fresh = shot.film or state.who ~= shot.who or state.good == nil or state.old >= ASKS
+		if fresh and scene.height then
 			up = lift(scene, subject, eye, over)
 			if up > far * 1.5 then -- a wall of ground: over it she would be a dot, so nearer instead
 				local good = 1
@@ -106,8 +110,7 @@ function Guard.step(state: any, scene: any, shot: any, cframe: CFrame, fov: numb
 				share, up = max(good, NEAREST), 0
 			end
 		end
-		local dir = way / far
-		if scene.cast and shot.things ~= false then
+		if fresh and scene.cast and shot.things ~= false then
 			local fat = min(far * 0.03, 1)
 			scene.cast(subject, dir, far, fat, function(thing: any, enter: number, broad: number)
 				-- what she stands in or under does not count, nor what is thin or low: that one looks past
@@ -115,6 +118,11 @@ function Guard.step(state: any, scene: any, shot: any, cframe: CFrame, fov: numb
 					share = min(share, (enter - fat) / far)
 				end
 			end)
+		end
+		if fresh then
+			state.good, state.high, state.who, state.old = share, up, shot.who, 0
+		else
+			share, up = state.good, state.high
 		end
 		if scene.bodies then
 			for _, body in scene.bodies() do

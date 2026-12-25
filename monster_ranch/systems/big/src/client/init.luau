@@ -48,7 +48,10 @@ local Big = { Name = "Big" }
 local ctx: any
 local known: { [string]: number } = {} -- what the server says
 local wished: { [string]: number } = {} -- what this player has just asked for
-local natures: { [string]: number } = {} -- of things somebody has asked about
+-- Natural sizes of things somebody has asked about. Not for ever: an evening among many homes would be thousands. When there are too
+-- many, what nobody asks for any more goes with the older half.
+local natures: { [string]: number }, older: { [string]: number }, count = {}, {}, 0
+local MANY = 600
 local sending: { [string]: boolean } = {}
 local shown: { [string]: number } = {} -- what the last cue said
 local taps: { [string]: (number) -> boolean } = {}
@@ -72,22 +75,35 @@ local function told(key: string): number?
 	return ctx.Store:Get("session.Big.mine." .. key) or known[key]
 end
 
+local function nature(key: string): number?
+	return natures[key] or older[key]
+end
+
+local function learn(key: string, natural: number)
+	if natures[key] == nil then
+		count += 1
+		if count > MANY then
+			natures, older, count = {}, natures, 1
+		end
+	end
+	natures[key] = natural
+end
+
 function Big:Size(key: string, natural: number?): number
 	if natural then
-		natures[key] = natural
+		learn(key, natural)
 	end
-	return wished[key] or told(key) or natural or natures[key] or 0
+	return wished[key] or told(key) or natural or nature(key) or 0
 end
 
 -- So many of my lights this takes just now, and whether a friend's are in it: then a wish may be larger than what I can pay.
 local function takes(key: string, size: number, free: number): (number, boolean)
-	local is = told(key) or natures[key] or 0
+	local is = told(key) or nature(key) or 0
 	local has, mine = fill:Has(key)
 	-- a thing of the land that is larger than by nature, and not by me: somebody has filled it
 	local shared = has ~= nil
 		or string.sub(key, 1, 2) == "t_"
-			and natures[key] ~= nil
-			and is > natures[key]
+			and is > (nature(key) or 9)
 			and not mineOnce[key]
 			and not ctx.Store:Get("session.Big.mine." .. key)
 	local need = Rules.cost(size) - (has or Rules.cost(is))
@@ -271,7 +287,7 @@ end
 function Big:Wish(key: string, size: number, natural: number?): boolean
 	local now = Big:Size(key, natural)
 	-- A thing nobody here has said the natural size of: only the server knows whether that is a change, and what it costs.
-	local sure = natures[key] ~= nil or told(key) ~= nil or string.sub(key, 1, 2) == "m_"
+	local sure = nature(key) ~= nil or told(key) ~= nil or string.sub(key, 1, 2) == "m_"
 	if sure and size == now and not wished[key] then
 		return true
 	end
@@ -296,7 +312,7 @@ function Big:Wish(key: string, size: number, natural: number?): boolean
 			refused(key, size, "You need more Big for that.")
 			return false
 		elseif shared then
-			will = Rules.sizeOf((fill:Has(key) or Rules.cost(told(key) or natures[key] or 0)) + need)
+			will = Rules.sizeOf((fill:Has(key) or Rules.cost(told(key) or nature(key) or 0)) + need)
 			need -= before
 		end
 	end
@@ -415,7 +431,7 @@ function Big:Giver(key: string, at: Vector3): number?
 end
 
 local function fly(key: string, size: number?, was: number?)
-	local natural = natures[key] or 0
+	local natural = nature(key) or 0
 	local thing = Big:Find(key)
 	natural = if thing then thing.natural else natural
 	local n = Rules.cost(size or natural) - Rules.cost(was or natural)
