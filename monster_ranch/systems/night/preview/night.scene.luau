@@ -33,25 +33,33 @@ return function(s)
 	h.kernel.State:Dirty(player, { "profile", "Home" })
 	h:Section(player, "Night").best = 5 -- some of them are houses by now
 	s.Core.World.Kit:Ready(s.Core.World.Kit:Names("night"), 100)
+	-- A scene lets the server step once a second (scripts/scene, frames); the night has ten in a second.
+	local function go(seconds: number)
+		for _ = 1, math.floor(seconds * 10 + 0.5) do
+			s:Step(0.1)
+			h:Step()
+			h.kernel.State:FlushAll()
+		end
+	end
 	local function stand(x, z)
 		local wx, wz = Home:Spot(player, x, z)
 		Mount:Put(player, wx, Land:Height(wx, wz), wz, "scene")
-		s:Step(1)
+		go(1)
 	end
 	local bx, bz = Field.bell(Home:Pieces(player))
 	stand(bx, bz + 5)
 	s:Shot("at the bell")
 	Night:Ring(1)
-	s:Step(4)
+	go(4)
 	s:Shot("the table")
 	local function till(seconds, fn)
-		for _ = 1, seconds * 4 do
+		for _ = 1, seconds * 5 do
 			-- tools/shot.py gives a run up after 420 seconds and then has no picture at all.
 			if os.clock() - began > 300 then
 				print("the time is over: this picture is not what its name says")
 				break
 			end
-			s:Step(0.25, 0.125)
+			go(0.2)
 			local show = Night:Show()
 			if show and fn(show) then
 				return show
@@ -92,7 +100,7 @@ return function(s)
 	till(140, function(now)
 		return now.machine ~= nil
 	end)
-	s:Step(1)
+	go(1)
 	s:Shot("the machine")
 	show = Night:Show()
 	if show then

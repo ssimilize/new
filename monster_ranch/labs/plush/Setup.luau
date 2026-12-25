@@ -34,6 +34,12 @@ return function(s: any, more: { string }?): any
 		Mount:Put(player, wx, Land:Height(wx, wz) + (up or 0), wz, "scene")
 		s:Step(1)
 	end
+	-- A scene lets the server step once a second (scripts/scene, frames). Plush pulls, rubs and hugs ten times a second: here it does.
+	local function beat(dt: number)
+		s:Step(dt)
+		h:Step()
+		h.kernel.State:FlushAll()
+	end
 	-- Walks this way for so long; the picture after it stands in the middle of the movement.
 	function w.walk(dx: number, dz: number, seconds: number)
 		local human = c.character:FindFirstChildOfClass("Humanoid")
@@ -41,10 +47,10 @@ return function(s: any, more: { string }?): any
 		-- Big steps on the way, small ones before the picture: a mock second on a full PC is many real ones.
 		local fine = math.min(seconds, 0.4)
 		for _ = 1, math.floor((seconds - fine) * 10 + 0.5) do
-			s:Step(0.1)
+			beat(0.1)
 		end
 		for _ = 1, math.ceil(fine * 30) do
-			s:Step(1 / 30)
+			beat(1 / 30)
 		end
 	end
 	-- Takes a cord and walks this way until it is out: never by the clock, each has its own length.
