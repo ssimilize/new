@@ -150,10 +150,20 @@ return function(t)
 				table.insert(said, "over after " .. seconds .. " s")
 				break
 			end
-			last = show.phase .. " of clash " .. tostring(show.beat)
-			if show.phase == "wait" and not show.answer and show:May(0) then
+			last = string.format(
+				"%s of clash %s, answer %s",
+				show.phase,
+				tostring(show.beat),
+				tostring(show.answer ~= nil)
+			)
+			if show.phase == "wait" and not show.answer then
 				g.c.world:Run(function()
-					g.c.kernel:Get("Big"):Tap(0) -- always the same: that loses
+					for size = 0, 3 do -- anything she may be; who wins does not matter here
+						if show:May(size) then
+							g.c.kernel:Get("Big"):Tap(size)
+							break
+						end
+					end
 				end)
 			end
 			g.run(0.5, 0.1)

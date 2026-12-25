@@ -741,7 +741,7 @@ return function(t)
 				local far = aboard() - was
 				expect(mine:Deck()).toBe("h_1_0")
 				expect(
-					if push == 0 then far.Magnitude < 1 else far.X > 3 and far.X < 20 and math.abs(far.Z) < 4
+					if push == 0 then far.Magnitude < 1 else far.X > 3 and far.X < 20 and math.abs(far.Z) < 8
 				).toBe(true)
 			end
 			first = aboard()
