@@ -8,7 +8,7 @@ from route import HALF, N, SPACE, STEP, even, radii
 AIR = 8.0  # from the middle of the rails to anything solid
 MID = json.load(open("build/labs/train/middle.json"))
 solid = json.load(open("build/labs/train/solid.json"))
-ROUND = {"jelly": [(290, 128, 18)]}  # the tip of Pancake's tail
+ROUND = {"jelly": [(292, 140, 17)]}  # the tip of Pancake's tail, which wags
 text = open("systems/train/src/shared/Rails.luau", encoding="utf-8").read()
 
 
