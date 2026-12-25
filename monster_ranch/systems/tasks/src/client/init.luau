@@ -110,7 +110,25 @@ local function lazy(state: any, eye: CFrame): number
 	return if far > NEAR then 3 else 1
 end
 
+local function one(task: string, view: any, time: number)
+	local nap = naps[task]
+	if nap then
+		local dream = nap:Step(time)
+		if dream then
+			time = dream
+		else
+			naps[task] = nil
+		end
+	end
+	view:Step(time)
+	if lines[task] then
+		lines[task]:Step(time)
+	end
+end
+
+-- One that fails stands still by itself; what lies beside it goes on.
 local function play(dt: number)
+	local broken: string? = nil
 	local open = ctx.Store:Get("global.Tasks.open") or {}
 	local eye, mine = workspace.CurrentCamera.CFrame, Tasks:Now()
 	for task, view in views do
@@ -120,20 +138,14 @@ local function play(dt: number)
 		if mine and mine.task == task or not open[task] or debt.turn >= lazy(open[task], eye) then
 			local time = debt.time
 			debt.time, debt.turn = 0, 0
-			local nap = naps[task]
-			if nap then
-				local dream = nap:Step(time)
-				if dream then
-					time = dream
-				else
-					naps[task] = nil
-				end
-			end
-			view:Step(time)
-			if lines[task] then
-				lines[task]:Step(time)
+			local ok, why = pcall(one, task, view, time)
+			if not ok then
+				broken = broken or `{task}: {why}`
 			end
 		end
+	end
+	if broken then
+		error(broken, 0) -- the kernel says it once
 	end
 end
 
