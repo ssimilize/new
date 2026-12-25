@@ -48,6 +48,32 @@ local TOPICS = {
 	"Mount.Crossed",
 	"Leap.Landed",
 	"Clouds.Made",
+	"Friends.Page",
+	"Caps.Woke",
+	"Folk.Beaten",
+	"Hills.WonderSeen",
+	"Dreams.Woke",
+}
+-- One of many of a kind, each with a face or a picture of its own: what it is called in the diary.
+local NAMED: { [string]: (any) -> string? } = {
+	["Friends.Page"] = function(detail)
+		return if detail.first then "page " .. detail.line .. "@" .. detail.stuff else nil
+	end,
+	["Caps.Woke"] = function(detail)
+		return "sleeper " .. detail.id
+	end,
+	["Folk.Beaten"] = function(detail)
+		return detail.who and "champion " .. detail.who
+	end,
+	["Hills.Over"] = function(detail)
+		return "the Hill " .. detail.key
+	end,
+	["Hills.WonderSeen"] = function(detail)
+		return "wonder " .. detail.land
+	end,
+	["Dreams.Woke"] = function(detail)
+		return "dream " .. detail.dream
+	end,
 }
 
 -- The first line of a mistake, without the way to it.
@@ -264,6 +290,10 @@ function Bot:_news(topic: string, detail: any)
 	end
 	if what and self.start then
 		self.diary:New(self:Now(), what)
+	end
+	local name = NAMED[topic] and NAMED[topic](detail)
+	if name and self.start then
+		self.diary:New(self:Now(), name, true)
 	end
 	if topic == "Bag.Got" and detail.kind == "star" and self.start then
 		self.diary:Star(self:Now(), detail.n, detail.why)

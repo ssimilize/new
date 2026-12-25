@@ -6,7 +6,9 @@
 		diary:Does(what)                       what the step is about: ride, task bridge, build, work, walk home ...
 		Diary.after(diary) -> diary            the next evening: empty, but it knows what was there before
 		diary:Second(at, size, busy)           once a second; busy = fight, hold, film ... : what holds her counts more than the step
-		diary:New(at, what)                    something she has never had: a step of the story, a friend, a heart, a kind of task
+		diary:New(at, what, named?)            something she has never had: a step of the story, a friend, a heart, a kind of task. named = one
+		                                       of many of a kind she knows, with a face or a picture of its own: a page of her book, a
+		                                       sleeper, a champion, a Hill, a wonder. It is counted apart (Numbers().named)
 		diary:Quiet(at) -> seconds             since something was new
 		diary:Trick(at, verb)                  her hands have done this: fit, steer, look, fight, build .. (systems/story, shared/Pull.verb);
 		                                       the same again within ONE seconds is still the same deed
@@ -14,7 +16,8 @@
 		diary:Pay() -> { [activity] = { times, play, way, stars } }      seconds of it, seconds of the way there and of looking round
 		                                       after it, and what it paid: NUMBERS.md 21.29, one table of pay (scripts/evening --pay)
 		diary:Numbers() -> { seconds, sizes = { [0..3] = share }, tens = { count }, calm, calmAt, quiet = { { at, long } }, same, sameTrick, wide }
-		                                       quiet = every stretch of more than QUIET seconds without anything new
+		                                       quiet = every stretch of more than QUIET seconds without anything new;
+		                                       named = { calm, calmAt, quiet }: the same, when the named ones count as well
 		diary:Report() -> { line }
 
 	Pure: no clock and no server of its own (systems/story/tests/diary.spec.luau).
@@ -57,6 +60,7 @@ function Diary:Save(): any
 		tricks = self.tricks,
 		stars = self.stars,
 		known = self.known,
+		had = self.had,
 		doing = self.doing,
 	}
 end
@@ -64,7 +68,7 @@ end
 function Diary.from(kept: any): any
 	local self = Diary.new()
 	self.rows, self.news, self.tricks, self.doing = kept.rows, kept.news, kept.tricks, kept.doing
-	self.stars, self.known = kept.stars or {}, kept.known
+	self.stars, self.known, self.had = kept.stars or {}, kept.known, kept.had or {}
 	for _, new in self.news do
 		self.had[new.what] = true
 	end
@@ -92,10 +96,10 @@ function Diary:Second(at: number, size: number, busy: string?)
 	self:New(at, doing)
 end
 
-function Diary:New(at: number, what: string)
+function Diary:New(at: number, what: string, named: boolean?)
 	if not self.had[what] then
 		self.had[what] = true
-		table.insert(self.news, { at = at, what = what })
+		table.insert(self.news, { at = at, what = what, named = named })
 	end
 end
 
@@ -178,20 +182,25 @@ function Diary:Numbers(): any
 		out.tens[ten] = count
 	end
 	-- The longest stretch from one new thing to the next, or to the end.
-	local last = if rows[1] then rows[1].at else 0
-	local function stretch(till: number)
-		if till - last > out.calm then
-			out.calm, out.calmAt = till - last, last
+	out.named = { calm = 0, calmAt = 0, quiet = {} }
+	for _, to in { out, out.named } do
+		local last = if rows[1] then rows[1].at else 0
+		local function stretch(till: number)
+			if till - last > to.calm then
+				to.calm, to.calmAt = till - last, last
+			end
+			if till - last > QUIET then
+				table.insert(to.quiet, { at = last, long = till - last })
+			end
+			last = till
 		end
-		if till - last > QUIET then
-			table.insert(out.quiet, { at = last, long = till - last })
+		for _, new in self.news do
+			if to == out.named or not new.named then
+				stretch(new.at)
+			end
 		end
-		last = till
+		stretch(if #rows > 0 then rows[#rows].at else 0)
 	end
-	for _, new in self.news do
-		stretch(new.at)
-	end
-	stretch(if #rows > 0 then rows[#rows].at else 0)
 	out.same, out.sameTrick = 0, "-"
 	local run, before = 0, nil
 	for _, trick in self.tricks do
@@ -206,6 +215,26 @@ function Diary:Numbers(): any
 		out.wide = out.wide and share <= HALF
 	end
 	return out
+end
+
+-- What she did from second to second: "a camp 0:41, ride 0:12, ..".
+function Diary:Between(from: number, to: number): string
+	local list: { any } = {}
+	for _, row in self.rows do
+		if row.at >= from and row.at < to then
+			local last = list[#list]
+			if last and last.doing == row.doing then
+				last.n += 1
+			else
+				table.insert(list, { doing = row.doing, n = 1 })
+			end
+		end
+	end
+	local out = {}
+	for _, one in list do
+		table.insert(out, string.format("%s %d:%02d", one.doing, one.n // 60, one.n % 60))
+	end
+	return table.concat(out, ", ")
 end
 
 local function clock(seconds: number): string
@@ -257,13 +286,22 @@ function Diary:Report(): { string }
 			clock(n.calmAt)
 		)
 	)
-	local quiet = {}
-	for _, one in n.quiet do
-		table.insert(quiet, clock(one.long) .. " from " .. clock(one.at))
+	local function gaps(list: { any }): string
+		local quiet = {}
+		for _, one in list do
+			table.insert(quiet, clock(one.long) .. " from " .. clock(one.at))
+		end
+		return table.concat(quiet, ", ")
 	end
+	table.insert(lines, string.format("- Longer than two minutes: %d times (%s)", #n.quiet, gaps(n.quiet)))
 	table.insert(
 		lines,
-		string.format("- Longer than two minutes: %d times (%s)", #quiet, table.concat(quiet, ", "))
+		string.format(
+			"- The same, when a new page of her book, a sleeper, a champion or a Hill she has never met counts as well: %s at most, %d times (%s)",
+			clock(n.named.calm),
+			#n.named.quiet,
+			gaps(n.named.quiet)
+		)
 	)
 	table.insert(
 		lines,

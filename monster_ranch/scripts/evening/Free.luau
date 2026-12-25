@@ -110,7 +110,7 @@ return function(bot, t, hands)
 		bot:Wait(4) -- she looks about: another world
 	end
 
-	local toys = require("./Toys")(bot, t)
+	local toys, ranch = require("./Toys")(bot, t), require("./Ranch")(bot, t)
 
 	-- May she stamp somebody awake? One sunrise ahead at most, as the light on her shoulder has it (Pull.new).
 	local function early(): boolean
@@ -128,9 +128,10 @@ return function(bot, t, hands)
 			z: number,
 			run: () -> (),
 			verb: string?,
-			near: number?
+			near: number?,
+			beyond: boolean? -- also in another land
 		)
-			if not tried[id] and bot.Lands.at(x, z) == here then
+			if not tried[id] and (beyond or bot.Lands.at(x, z) == here) then
 				table.insert(
 					list,
 					{ kind = kind, id = id, x = x, z = z, run = run, verb = verb or VERBS[kind], near = near }
@@ -160,6 +161,10 @@ return function(bot, t, hands)
 				end, Pull.verb("Tasks.Done", row))
 			end
 		end
+
+		ranch(function(kind: string, id: string, x: number, z: number, run: () -> (), verb: string?)
+			add(kind, id, x, z, run, verb, nil, true)
+		end)
 
 		-- The toys, each of them once in an evening.
 		toys(here, function(kind: string, id: string, x: number, z: number, run: () -> (), verb: string?)
@@ -301,6 +306,24 @@ return function(bot, t, hands)
 					bot:Fight()
 				end)
 			end
+		end
+
+		-- One of the old ones is up: from anywhere in this land one sees it, and everybody runs there.
+		local up = hands.up()
+		local old = up and t.Shared("Hills", "Config").ByKey[up.key]
+		if old and old.land == here and Friends:Lead(bot.player) then
+			add("wake a hill", "hill" .. tostring(bot:Client("global.Hills.next")), old.x, old.z, function()
+				table.clear(bot:Heard("Hills.Over"))
+				local over = bot:Hill(old, 420)
+				bot:Need(over == true, "hills", "not done after 7 minutes, it stopped at " .. tostring(over))
+				if
+					bot:Wait(6, function()
+						return type(bot:Client("session.Hold.now")) == "table"
+					end)
+				then
+					bot:Hold()
+				end
+			end, "hill")
 		end
 
 		-- Home: a visitor with a present, a step, a new thing for the hill.
@@ -452,6 +475,9 @@ return function(bot, t, hands)
 			local best, least = nil, math.huge
 			for _, idea in list do
 				local dull = bot:Far(idea.x, idea.z) / 50 + AGAIN * (had[idea.kind] or 0)
+				if idea.kind == "wake a hill" or idea.kind == "under a cap" then
+					dull -= 2 * CALLS
+				end
 				if call and math.abs(idea.x - call.x) + math.abs(idea.z - call.z) < 12 then
 					dull -= CALLS
 				end

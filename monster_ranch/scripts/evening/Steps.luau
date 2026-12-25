@@ -448,7 +448,7 @@ return function(bot, t)
 
 	-- For the second evening (evening/Day2).
 	bot.hands.play, bot.hands.first, bot.hands.up = play, first, up
-	bot.hands.three, bot.hands.befriend = three, befriend
+	bot.hands.three, bot.hands.befriend, bot.hands.solve = three, befriend, solve
 
 	return {
 		{
@@ -524,7 +524,13 @@ return function(bot, t)
 					return
 				end
 				bot:Need(won, "ring", "the written fight was lost with the right answers")
-				bot:Need(bot:Now() - start < 30, "ring", "the written fight takes longer than 30 s")
+				-- The thumb of the bot is slow to find the ladder; whoever taps at once is through in 14 s, on the glass as well.
+				local most = if bot.touched then 60 else 30
+				bot:Need(
+					bot:Now() - start < most,
+					"ring",
+					string.format("the written fight takes longer than %d s", most)
+				)
 				story("bridge")
 			end,
 		},

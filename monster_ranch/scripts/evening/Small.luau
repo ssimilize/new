@@ -6,7 +6,8 @@
 
 		lune run scripts/evening -- --minutes 15 --days 10        ten seconds a day and more; --out as always
 		lune run scripts/evening -- --minutes 52 --days 7         evening seven (DAY7.md 5), a minute a day
-		                                                          each day leaves its end in build/evening/small.json
+		                                                          each day leaves its end in build/evening/small-*.json
+		lune run scripts/evening -- --minutes 52 --days 7 --evening 7      only from this one on, with what the run before has left
 
 	The day that counts is the one on which the hearts of Toon are enough and she calls its Hill: the 15th at the latest.
 ]]
@@ -32,11 +33,16 @@ function Small.play(first: any, t: any, options: any): string
 	local tried, done, gave, lines, days = {}, {}, {}, {}, {}
 	local out: any = { hill = nil, called = nil }
 	local bot = first
-	local quietest = 0
-	for day = 1, options.days or 10 do
+	local quietest, seldom = 0, 0
+	local start = options.evening or 1
+	for day = start, options.days or 10 do
 		if day > 1 then
 			later.user = first.player.UserId
 			bot = Bot.new(t, later)
+		end
+		if day == start and day > 1 then
+			tried, done, gave, out = table.unpack(bot.rows)
+			bot.rows = nil
 		end
 		local steps = Steps(bot, t)
 		local second = {}
@@ -54,6 +60,9 @@ function Small.play(first: any, t: any, options: any): string
 		-- -> done, or it was bedtime
 		local function try(step: any): boolean
 			bot.since, bot.from, bot.step = os.clock(), bot:Now(), step.id
+			for _, list in bot.heard do
+				table.clear(list)
+			end
 			bot:Doing(step.does or step.id)
 			local fine, problem = pcall(function()
 				if step.before then
@@ -137,7 +146,7 @@ function Small.play(first: any, t: any, options: any): string
 			friends += 1
 		end
 		local n = bot.diary:Numbers()
-		quietest = math.max(quietest, n.calm)
+		quietest, seldom = math.max(quietest, n.calm), math.max(seldom, n.named.calm)
 		local kinds = {}
 		for _, row in bot.diary.rows do
 			kinds[row.doing] = true
@@ -146,8 +155,16 @@ function Small.play(first: any, t: any, options: any): string
 		for _ in kinds do
 			count += 1
 		end
-		local quiet, fresh, had2 = {}, {}, {}
+		local quiet, fresh, had2, dull = {}, {}, {}, ""
 		for _, one in n.quiet do
+			if one.long > 240 then
+				dull ..= string.format(
+					"\n\nFrom %d:%02d on: %s.",
+					one.at // 60,
+					one.at % 60,
+					bot.diary:Between(one.at, one.at + one.long)
+				)
+			end
 			table.insert(
 				quiet,
 				string.format(
@@ -162,26 +179,49 @@ function Small.play(first: any, t: any, options: any): string
 		for _, new in bot.diary.news do
 			if not had2[new.what] then
 				had2[new.what] = true
-				table.insert(fresh, string.format("%d:%02d %s", new.at // 60, new.at % 60, new.what))
+				table.insert(
+					fresh,
+					string.format(
+						if new.named then "%d:%02d _%s_" else "%d:%02d %s",
+						new.at // 60,
+						new.at % 60,
+						new.what
+					)
+				)
 			end
 		end
 		table.insert(
 			days,
 			string.format(
-				"\n### Evening %d\n\nKinds of play in each ten minutes: %s. Longer than two minutes without anything new: %s.\n\nNew: %s.",
+				"\n### Evening %d\n\nKinds of play in each ten minutes: %s. Longer than two minutes without anything new: %s. When somebody new of a known kind (in italics) counts as well: %d times, %d:%02d at most.\n\nNew: %s.%s",
 				day,
 				table.concat(n.tens, ", "),
 				if #quiet > 0 then table.concat(quiet, "; ") else "never",
-				table.concat(fresh, "; ")
+				#n.named.quiet,
+				n.named.calm // 60,
+				n.named.calm % 60,
+				table.concat(fresh, "; "),
+				dull
 			)
 		)
+		local lands, pages = {}, 0
+		for _, land in bot.Lands.List do
+			local all = Story:Hearts(me, land.id)
+			if all > 0 then
+				table.insert(lands, land.id .. " " .. all)
+			end
+		end
+		for _, page in bot.h:Section(me, "Friends").book or {} do
+			pages += if page then 1 else 0
+		end
 		table.insert(
 			lines,
 			string.format(
-				"| %d | %d of %d | %d | %d | %d | %d | %d:%02d, from %d:%02d | %d | %s |",
+				"| %d | %s (needs %d); %d pages | %d | %d | %d | %d | %d:%02d, from %d:%02d | %d:%02d | %d | %s |",
 				day,
-				hearts(),
+				table.concat(lands, ", "),
 				Story:Needed(me, "toon"),
+				pages,
 				friends,
 				Big:Pool(me),
 				bot:Sys("Home"):Step(me),
@@ -190,27 +230,31 @@ function Small.play(first: any, t: any, options: any): string
 				n.calm % 60,
 				n.calmAt // 60,
 				n.calmAt % 60,
+				n.named.calm // 60,
+				n.named.calm % 60,
 				count,
 				table.concat(did, ", ")
 			)
 		)
 		bot:_say(lines[#lines] .. "\n")
-		bot:_keep(later, "small", {})
+		bot:_keep(later, "small", { tried, done, gave, out })
 		if options.minutes < 30 and out.called and day > out.called then
 			break
 		end
 	end
 	local text = {
 		string.format(
-			"# The small player: %d minutes a day\n\nFirst Hill she has helped: day %s. First Hill she has called with the hearts of Toon: day %s (15 at the latest). Longest stretch without anything new: %d:%02d.\n",
+			"# The small player: %d minutes a day\n\nFirst Hill she has helped: day %s. First Hill she has called with the hearts of Toon: day %s (15 at the latest). Longest stretch without a new kind of thing: %d:%02d; without anybody or anything she has never met: %d:%02d.\n",
 			options.minutes,
 			tostring(out.hill or "-"),
 			tostring(out.called or `not in {#lines} days`),
 			quietest // 60,
-			quietest % 60
+			quietest % 60,
+			seldom // 60,
+			seldom % 60
 		),
-		"| Day | Hearts of Toon | Friends | Lights | Home step | Stars today | Longest without anything new | Kinds of play | Steps of the two pages |",
-		"|---|---|---|---|---|---|---|---|---|",
+		"| Day | Hearts | Friends | Lights | Home step | Stars today | Longest without a new kind of thing | Longest without anybody or anything new | Kinds of play | Steps of the two pages |",
+		"|---|---|---|---|---|---|---|---|---|---|",
 	}
 	table.move(lines, 1, #lines, #text + 1, text)
 	table.move(days, 1, #days, #text + 1, text)
