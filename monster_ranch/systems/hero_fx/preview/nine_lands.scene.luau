@@ -9,12 +9,12 @@ return function(s)
 		","
 	)
 	local heroes: { any } = {}
-	local ahead = math.ceil(#row / 2)
+	-- One row, bent a little towards us, so that nobody hides behind somebody.
+	local middle = (#row + 1) / 2
 	for i, set in row do
 		local hero = P.hero(s, { set = set })
-		local front = i <= ahead
-		local place = if front then i - (ahead + 1) / 2 else i - ahead - (#row - ahead + 1) / 2
-		hero:Place(CFrame.new(place * 5.2, 0, if front then 0 else 4.6))
+		local side = i - middle
+		hero:Place(CFrame.new(side * 4.3, 0, -0.16 * side * side) * CFrame.Angles(0, math.rad(side * 2.6), 0))
 		hero:Pose("stand")
 		heroes[i] = hero
 	end
@@ -23,10 +23,10 @@ return function(s)
 			hero:Step(1 / 30)
 		end
 	end
-	s:Camera(CFrame.lookAt(V(0, 7.5, -26), V(0, 3.1, 1.6)), 40)
+	s:Camera(CFrame.lookAt(V(0, 5, -31), V(0, 3.2, 0)), 36)
 	s:Shot("the nine lands")
-	s:Camera(CFrame.lookAt(V(0, 9, 31), V(0, 3.1, 2)), 40)
+	s:Camera(CFrame.lookAt(V(0, 6, 31), V(0, 3.2, 0)), 36)
 	s:Shot("from behind")
-	s:Camera(CFrame.lookAt(V(-16, 12, 70), V(0, 3, 2)), 40)
+	s:Camera(CFrame.lookAt(V(-10, 14, 78), V(0, 3, 0)), 36)
 	s:Shot("from afar")
 end

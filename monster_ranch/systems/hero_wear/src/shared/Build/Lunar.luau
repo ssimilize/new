@@ -10,7 +10,8 @@
 		          paints both. side = 1: all day, -1: all night. at: places are asked there (a shape made around its own middle that shall
 		          go on with the pattern of its neighbour). first: what lies on top of it, else nil
 		Lunar.crust(w, x, y, z) -> colour      where it is broken: biscuit with pores
-		Lunar.crumb(w, r, { seed, side = 1, flat = 0.8 }) -> Shape      a small stone of it around the origin: dust above, biscuit below
+		Lunar.crumb(w, r, { seed, side = 1, flat = 0.8, bare }) -> Shape      a small stone of it around the origin: dust above, biscuit
+		          below; bare: from the inside of the moon, biscuit all around
 		Lunar.colours(w) -> { day, shade, deep, bright, night, dusk, star, crust, pore, gold }
 		Lunar.rough(degrees, seed) -> -1 .. 1      how a broken edge runs around her; goes round without a seam
 ]]
@@ -195,7 +196,7 @@ function Lunar.crumb(w: Any, r: number, options: Any?): Any
 		local a = pi * i / many
 		rows[i + 1] = { -r * flat * cos(a), max(r * sin(a), 0.004) }
 	end
-	local top = if (o.side or 1) > 0 then k.day else k.night
+	local top = if o.bare then k.crust elseif (o.side or 1) > 0 then k.day else k.night
 	local shape = w.Loft.make(rows, { sides = if w.far then 5 else 7, crisp = 24, colour = top })
 	for i = 1, #shape.x do
 		local x, y, z = shape.x[i], shape.y[i], shape.z[i]
@@ -208,7 +209,7 @@ function Lunar.crumb(w: Any, r: number, options: Any?): Any
 			return 1
 		end, function(x, y, z, nx, ny, nz)
 			local edge = r * (0.1 + 0.18 * noise(x / r * 2 + seed, z / r * 2, 3))
-			if y < edge then
+			if o.bare or y < edge then
 				return Lunar.crust(w, x, y, z)
 			end
 			if top == k.night then

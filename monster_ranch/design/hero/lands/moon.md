@@ -29,12 +29,12 @@ A child says "half of her is the moon and half of her is the dark", and then see
 | Slot, id | Name | What |
 |---|---|---|
 | hair `waxing` | Waxing | short and smooth, all its ends turned up; from the crown grows a crescent as large as her head, and its upper horn dissolves into dust |
-| hat `followsmehome` | Follows Me Home | no hat: an orbit, and on it a moon as large as an apple that goes round her head and always looks at whoever is looking |
+| hat `followsmehome` | Follows Me Home | no hat: an orbit, and on it a moon as large as an apple that goes round her head; it has a face on both sides, so nobody ever stands behind it |
 | top `otherhalf` | The Other Half | the coat, half day, half night; three buttons, waxing, half and full; its hem and its cuffs are bowls that have been turned up, and crumbs float over them |
 | bottom `hightide` | High Tide | wide trousers, night at the right and day at the left; from the hem water rises around her shins, in teeth, because the moon pulls at it |
 | shoes `onesmallstep` | One Small Step | thick boots with three rings on soles of biscuit; two crumbs circle each ankle and jump when she lands |
-| wings `ohcrumbs` | Oh, Crumbs | the full moon on her back, broken into four, with a bite in it. At rest the pieces fit together, in the air they are wings and the crumbs fly between them |
-| hand `timeflies` | Time Flies | an hourglass on a staff, held between two biscuits; the sand runs up. When she turns it round it still runs up |
+| wings `ohcrumbs` | Oh, Crumbs | the full moon on her back, bright and round, broken into four, golden at every break, and with a bite in it that it has only just noticed: it looks there and is lost for words. At rest the pieces fit together, in the air they are two pairs of wings; the crumbs go up from the bite, not down |
+| hand `timeflies` | Time Flies | an hourglass between two biscuits, as long as her arm, held by its waist; the sand runs up. When she turns it round it still runs up |
 | aura `fallsup` | Falls Up | stones and biscuit crumbs leave the ground around her and rise, slowly; a very small moon goes from crumb to crumb and eats until it is full, burps, and is new again |
 | entrance `fallsup` | Soft Landing, Twice | a shadow on the ground, for a long time; a pebble sits in the middle of it, looks up and moves over; then she comes down, *pomm*, a ring of dust, and bounces twice. The pebble as well, a little longer |
 | awakening `fallsup` | Total Eclipse | below |

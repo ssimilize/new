@@ -1,7 +1,7 @@
 --!native
 --[[
-	Time Flies: an hourglass on a staff, held between two biscuits. The sand in it runs up. When she turns it round, it goes on running
-	up: it never was the glass that decided. Page: design/hero/lands/moon.md.
+	Time Flies: an hourglass between two biscuits, as long as her arm; she holds it by its waist, where the time goes through. The sand runs up. When she turns it round, it goes on running
+	up: it never was the glass that decided. (It stood on a staff once: from behind that was a sword.) Page: design/hero/lands/moon.md.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Held = require(ReplicatedStorage.Systems.Hero.Held)
@@ -9,9 +9,9 @@ local Build = script.Parent.Parent.Parent.Build
 local Lunar = require(Build.Lunar)
 local Small = require(game:GetService("ReplicatedStorage").Systems.HeroHair.Build.Small)
 local V = Vector3.new
-local rad, sin, cos, abs, clamp, min = math.rad, math.sin, math.cos, math.abs, math.clamp, math.min
+local rad, sin, cos, clamp, min = math.rad, math.sin, math.cos, math.clamp, math.min
 
-local MID, HALF, R = 1.12, 0.5, 0.275 -- the glass: its waist, half as high, how wide
+local MID, HALF, R = 0, 0.64, 0.33 -- the glass: its waist, half as high, how wide
 local STEP = 0.12 -- from grain to grain
 local FLIP = 1.1 -- seconds she needs to turn it round
 local ASK = { use = true, star = true, cheer = true, gift = true }
@@ -28,7 +28,7 @@ return {
 		local k = Lunar.colours(w)
 		local held
 		held = Held.new(w, {
-			lean = 12,
+			lean = 8,
 			-- 2 the glass that is turned, 3 the sand that is not, 4 the grains on their way
 			bones = {
 				{ at = V(0, MID, 0) },
@@ -63,40 +63,28 @@ return {
 			return put
 		end
 
-		-- ── The staff ──
-		local staff = w.Loft.make({
-			{ -1.24, 0.02 },
-			{ -1.2, 0.075 },
-			{ -1.08, 0.085 },
-			{ -1.04, 0.06 },
-			{ -0.2, 0.056 },
-			{ 0.2, 0.056 },
-			{ MID - HALF - 0.16, 0.06 },
-			{ MID - HALF - 0.12, 0.1 },
-			{ MID - HALF - 0.07, 0.11 },
-		}, {
-			sides = if far then 5 else 11,
-			crisp = 60,
-			bottom = false,
-			top = false,
-			colour = function(row)
-				return if row <= 3 or row >= 7 then k.gold else k.night
-			end,
-		})
-		if not far then
-			Lunar.on(w, staff, {
-				side = -1,
-				seed = 61,
-				craters = false,
-				first = function(_, y, _, _, _, _, old)
-					return if old == k.gold
-						then old
-						elseif abs(y) < 0.15 and (y % 0.06) < 0.012 then k.gold
-						else nil
+		-- ── What her hand holds: a sleeve around the waist of the glass ──
+		held:Put(
+			w.Loft.make({
+				{ -0.2, 0.07 },
+				{ -0.19, 0.115 },
+				{ -0.14, 0.115 },
+				{ -0.13, 0.085 },
+				{ 0.13, 0.085 },
+				{ 0.14, 0.115 },
+				{ 0.19, 0.115 },
+				{ 0.2, 0.07 },
+			}, {
+				sides = if far then 5 else 11,
+				crisp = 60,
+				bottom = false,
+				top = false,
+				colour = function(row)
+					return if row <= 3 or row >= 5 then k.gold else k.night
 				end,
-			})
-		end
-		held:Put(staff, own("staff"))
+			}),
+			own("sleeve")
+		)
 
 		-- ── Two biscuits: a day one and a night one, each with its craters ──
 		for _, d in { 1, -1 } do
@@ -131,8 +119,9 @@ return {
 			held:Put(plate, own("biscuit"), 2)
 		end
 		-- Three rods hold them apart.
-		for i = 0, 2 do
-			local a = rad(i * 120 + 60)
+		-- (Where her arm comes from there is none.)
+		for _, degrees in { 20, 118, 258 } do
+			local a = rad(degrees)
 			held:Put(
 				Small.move(
 					w,
@@ -149,7 +138,7 @@ return {
 						bottom = false,
 						top = false,
 					}),
-					CFrame.new(sin(a) * (R + 0.035), MID, -cos(a) * (R + 0.035))
+					CFrame.new(sin(a) * (R + 0.05), MID, -cos(a) * (R + 0.05))
 				),
 				own("rod", { line = 0.018, finish = "gold" }),
 				2
@@ -171,20 +160,20 @@ return {
 			held:Put(shape, own(name, { line = 0.02 }), 3)
 		end
 		heap({
-			{ MID + 0.1, 0.012 },
-			{ MID + 0.17, 0.05 },
-			{ MID + 0.23, 0.15 },
-			{ MID + 0.31, 0.215 },
-			{ MID + HALF - 0.03, 0.205 },
+			{ MID + 0.2, 0.02 },
+			{ MID + 0.26, 0.08 },
+			{ MID + 0.33, 0.2 },
+			{ MID + 0.42, 0.27 },
+			{ MID + HALF - 0.03, 0.25 },
 			{ MID + HALF - 0.02, 0.1 },
 		}, "sand")
 		heap({
 			{ MID - HALF + 0.03, 0.1 },
-			{ MID - HALF + 0.035, 0.19 },
-			{ MID - HALF + 0.09, 0.15 },
-			{ MID - HALF + 0.16, 0.06 },
-			{ MID - HALF + 0.27, 0.022 },
-			{ MID - HALF + 0.31, 0.008 },
+			{ MID - HALF + 0.035, 0.23 },
+			{ MID - HALF + 0.1, 0.19 },
+			{ MID - HALF + 0.19, 0.08 },
+			{ MID - HALF + 0.31, 0.03 },
+			{ MID - HALF + 0.4, 0.01 },
 		}, "rest")
 		if not far then
 			for i = 0, 3 do
@@ -193,7 +182,11 @@ return {
 					{ sides = 5, crisp = 60, colour = sand }
 				)
 				held:Put(
-					Small.move(w, grain, CFrame.new(0.006 * sin(i * 3), MID - 0.3 + i * STEP, 0)),
+					Small.move(
+						w,
+						grain,
+						CFrame.new(0.006 * sin(i * 3), (if i < 2 then -0.42 else 0.1) + i * STEP, 0)
+					),
 					own("grain", { finish = "glow", line = false }),
 					4
 				)
@@ -203,16 +196,16 @@ return {
 		-- ── The glass ──
 		held:Put(
 			w.Loft.make({
-				{ MID - HALF + 0.02, R * 0.74 },
-				{ MID - HALF + 0.09, R * 0.94 },
-				{ MID - 0.27, R },
-				{ MID - 0.14, R * 0.72 },
-				{ MID - 0.04, 0.07 },
-				{ MID + 0.04, 0.07 },
-				{ MID + 0.14, R * 0.72 },
-				{ MID + 0.27, R },
-				{ MID + HALF - 0.09, R * 0.94 },
-				{ MID + HALF - 0.02, R * 0.74 },
+				{ MID - HALF + 0.02, R * 0.76 },
+				{ MID - HALF + 0.1, R * 0.95 },
+				{ MID - 0.37, R },
+				{ MID - 0.24, R * 0.74 },
+				{ MID - 0.1, 0.075 },
+				{ MID + 0.1, 0.075 },
+				{ MID + 0.24, R * 0.74 },
+				{ MID + 0.37, R },
+				{ MID + HALF - 0.1, R * 0.95 },
+				{ MID + HALF - 0.02, R * 0.76 },
 			}, {
 				sides = if far then 6 else 14,
 				crisp = 180,

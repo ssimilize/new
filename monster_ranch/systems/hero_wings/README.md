@@ -83,7 +83,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | highfive | High Five | wings | free | 3 | Two gloves as large as her head hang in the air beside her |
 | kilnheart | Kiln Heart | wings | free | 4 | A dragon that has a stove inside |
 | lanternwings | Paper Lights | wings | lanternmoth | 4 | Four moth wings built like lantern screens |
-| lateagain | Late Again | wings | wobble | 4 | A cape of raspberry jelly in five lobes, poured with fruit in it |
+| lateagain | Late Again | wings | wobble | 4 | A cape of jelly in five lobes, poured in three layers, raspberry, orange and lemon, with a line of cream between them and fruit in it |
 | lateoctober | Late October | wings | free | 3 | Eight maple leaves a side that a wind has laid into the shape of a wing |
 | longwayup | Long Way Up | wings | pawcorps | 4 | What one needs to wash a giant |
 | missingsocks | Missing Socks | wings | tumbledry | 5 | The round door of a dryer on her back, and behind its glass the washing goes round |

@@ -69,7 +69,7 @@ return {
 		state.pack = Pack.new(kit, rows, "float")
 		state.spot = kit:Point()
 		state.spot.Size = V(0.5, 0.3, 0.3)
-		state.drops = {}
+		state.drops, state.did = {}, {}
 		for i, colour in { kit.colours.second, kit.colours.accent, kit.colours.main } do
 			state.drops[i] = kit:Spray(state.spot, {
 				sprite = "drop",
@@ -159,11 +159,13 @@ return {
 						if
 							r >= work.from + 0.12
 							and r < work.till
-							and state.last ~= n
+							and state.did[n] ~= t // ROUND
 							and size0 > 0.4
 							and busy < 0.3
 						then
-							state.last = n
+							-- (Each stroke by itself: two brushes paint the same flower at once, and one mark for both let it
+							-- splash in every picture.)
+							state.did[n] = t // ROUND
 							kit:Put(state.spot, CFrame.new(spot(V(bed.x, 1.0, bed.z + 0.3))))
 							if work.colour < 4 then
 								state.drops[work.colour]:Burst(4)
@@ -201,9 +203,6 @@ return {
 			else
 				brush:Hide()
 			end
-		end
-		if floor(t / ROUND) ~= state.round then
-			state.round, state.last = floor(t / ROUND), nil
 		end
 	end,
 }

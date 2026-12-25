@@ -1,7 +1,7 @@
 --!native
 --[[
 	Follows Me Home: no hat at all, an orbit. On a thin ring of light that lies aslant around her head runs a moon as large as an apple,
-	half of it night. It looks at whoever stands outside. When she runs it hurries; when she lands it goes on being up there.
+	with a small night at its side. It has a face on both sides, so that nobody ever stands behind it. When she runs it hurries; when she lands it goes on being up there.
 	Page: design/hero/lands/moon.md.
 ]]
 local Systems = game:GetService("ReplicatedStorage").Systems
@@ -77,15 +77,15 @@ return {
 			seed = 41,
 			stars = false,
 			side = function(x, y, _)
-				return x + 0.13 - 0.9 * y * y
+				return x + 0.19 - 0.9 * y * y
 			end,
 			first = if far
 				then nil
 				else function(x, y, z)
-					if z < 0.05 then
+					if abs(z) < 0.05 then
 						return nil
 					end
-					local u, v = x - 0.03, y - 0.01
+					local u, v = x - 0.045, y - 0.01
 					-- Two eyes that are nearly asleep, cheeks, and a mouth that has just said good night.
 					local e = abs(u) - 0.098
 					local lid = v - 0.03 - 1.7 * e * e * 4
@@ -97,7 +97,7 @@ return {
 						return w.ink
 					end
 					-- Around the face there is room: no crater looks like a third eye.
-					return if u * u + v * v < 0.03 and x + 0.13 - 0.9 * y * y > 0 then k.day else nil
+					return if u * u + v * v < 0.03 and x + 0.19 - 0.9 * y * y > 0 then k.day else nil
 				end,
 		})
 		put("moon", Small.move(w, moon, CFrame.new(0, 0, R)), act.moon, {
