@@ -1,0 +1,17 @@
+{
+  "title": "Chords",
+  "summary": "Six ways to a new friend in which several of you together make it right: the yawn, the braggart, the cloud with ears, the twin egg, the missing note, the exchange student.",
+  "generated_at": "2026-12-25 00:15",
+  "items": [
+    {
+      "kind": "image",
+      "file": "../../../build/previews/chords/chords-all.jpg",
+      "caption": "All six ways, one after the other in one world: one place in the line instead of six. The cloud comes last, it wants eight lights. (25 Dec 00:15, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/chords/chords-yawn.jpg",
+      "caption": "The yawn that arrives, in an open meadow: one yawns and the next catches it, always two faces; then the one that never sleeps. (24 Dec 19:36, older than the code)"
+    }
+  ]
+}

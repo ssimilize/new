@@ -3,13 +3,20 @@
 	question gets the same answer for a whole day of the land, so a cap can hang over a place long before anybody is there.
 
 		local sites = Sites.new(ctx, Land)
-		sites:Level(x, z, land, room) -> boolean
-		sites:Line(name, land, near, steps, room?) -> { { x, z } } | nil      the first place and one more for each step (studs), nearly in a row
+		sites:Level(x, z, land, room) -> boolean      dry, not too steep, nothing thick with a key in the way
+		sites:Open(x, z, land, room) -> boolean       the same and as flat as a table, off the roads and the rails, away from every place that
+		                                              means something and from under everything that is wide: here somebody can build
+		sites:Line(name, land, near, steps, room?) -> { { x, z } } | nil      the first place and one more for each step (studs), nearly in a row:
+		                                Open if there is any, else Open on a wave, else Level; never on the rails
 		sites:Drop(name, land)          the next question may get another answer
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
+
+local Free = require(ReplicatedStorage.Systems.Land.Things) :: any
+local Train = ReplicatedStorage.Systems:FindFirstChild("Train")
+local Way = Train and (require(Train.Way) :: any)
 
 local Sites = {}
 Sites.__index = Sites
@@ -19,11 +26,15 @@ local RANCH = 120 -- studs around the middle of a ranch
 local STEEP = 0.45 -- studs up for each stud along
 local BLOCKS = 1.2 -- studs: whoever is thicker is in the way
 local TRIES = 60
+local FLAT = { 0.09, 0.2 } -- studs up for each stud along, where something with a floor is built: as it should be, and where a land is all waves
+local LOOKS = 160 -- so many places one search may try with each rule before it takes the next, easier one
+local RAILS = 13 -- studs beside the middle of the rails: the wagons are as wide as a house
+local WIDE, CELL, MOST = 2.4, 64, 30 -- studs: whatever is wider is looked up in squares; the largest room anybody asks for
 
 local sin, cos, abs, max = math.sin, math.cos, math.abs, math.max
 
 function Sites.new(ctx: any, Land: any): any
-	return setmetatable({ ctx = ctx, Land = Land, known = {} }, Sites)
+	return setmetatable({ ctx = ctx, Land = Land, known = {}, squares = {} }, Sites)
 end
 
 function Sites:Level(x: number, z: number, land: string, room: number): boolean
@@ -59,6 +70,56 @@ function Sites:Level(x: number, z: number, land: string, room: number): boolean
 	return true
 end
 
+-- Everything wide in this land, by squares; a thing is in every square from which it could be in somebody's way.
+function Sites:_wide(x: number, z: number, land: string): { any }
+	local squares = self.squares[land]
+	if not squares then
+		squares = {}
+		self.squares[land] = squares
+		for _, row in self.Land:Rows(land) do
+			if row.wide > WIDE and not row.on then
+				local reach = math.min(row.wide * 0.4, 40) + MOST
+				for cx = (row.x - reach) // CELL, (row.x + reach) // CELL do
+					for cz = (row.z - reach) // CELL, (row.z + reach) // CELL do
+						local key = cx .. " " .. cz
+						squares[key] = squares[key] or {}
+						table.insert(squares[key], row)
+					end
+				end
+			end
+		end
+	end
+	return squares[x // CELL .. " " .. z // CELL] or {}
+end
+
+function Sites:Rails(x: number, z: number, land: string, room: number): boolean
+	local way = Way and Way.of(land)
+	if not way then
+		return false
+	end
+	local _, aside = way:Near(x, z)
+	return abs(aside) < room + RAILS
+end
+
+function Sites:Open(x: number, z: number, land: string, room: number, flat: number?): boolean
+	local Land = self.Land
+	local y = Land:Height(x, z)
+	if y < 1.5 then
+		return false
+	end
+	for side = 0, 7 do
+		local a = side * math.pi / 4
+		for _, far in { room, room / 2 } do
+			if abs(Land:Height(x + sin(a) * far, z + cos(a) * far) - y) > 0.8 + far * (flat or FLAT[1]) then
+				return false
+			end
+		end
+	end
+	return self:Level(x, z, land, room)
+		and not self:Rails(x, z, land, room)
+		and Free.free(land, x, z, room, self:_wide(x, z, land))
+end
+
 local function seed(name: string, land: string, day: number): number
 	local sum = day % 9973
 	for i = 1, #name do
@@ -81,10 +142,24 @@ function Sites:Line(name: string, land: string, near: any, steps: { number }, ro
 	local home = Lands.ById[land]
 	near = near or home
 	local found: any = nil
-	for turn = 0, TRIES - 1 do
+	local rule, looks = 1, 0
+	local function good(x: number, z: number): boolean
+		looks += 1
+		if FLAT[rule] then
+			return self:Open(x, z, land, wide, FLAT[rule])
+		end
+		return self:Level(x, z, land, wide) and not self:Rails(x, z, land, wide)
+	end
+	for try = 0, (#FLAT + 1) * TRIES - 1 do
+		local turn = try % TRIES
+		if turn == 0 then
+			rule, looks = try // TRIES + 1, 0
+		elseif looks > LOOKS then
+			continue
+		end
 		local a, d = (from + turn) * 2.39996, 110 + (from + turn * 97) % 260
 		local x, z = near.x + sin(a) * d, near.z + cos(a) * d
-		if not self:Level(x, z, land, wide) then
+		if not good(x, z) then
 			continue
 		end
 		for lean = 0, 7 do
@@ -94,7 +169,7 @@ function Sites:Line(name: string, land: string, near: any, steps: { number }, ro
 				local bend, there = 0.28 * sin(from + n * 2.1), false
 				for _, more in { 0, 0.16, -0.16, 0.32, -0.32 } do
 					local nx, nz = px + sin(r + bend + more) * step, pz + cos(r + bend + more) * step
-					if self:Level(nx, nz, land, wide) then
+					if good(nx, nz) then
 						px, pz, there = nx, nz, true
 						break
 					end

@@ -34,16 +34,40 @@ return function(s)
 	w.h.kernel.Bus:Publish("Tasks.Done", w.p, { kind = "race" })
 	local at = w.Mount:Where(w.p)
 	w.Go(at.x + ahead.X * 30, at.z + ahead.Z * 30, row.r)
-	s:Step(3)
-	at = w.Mount:Where(w.p)
-	w.Stand(at.x, at.z)
-	w.Look(ahead * 11 + side * 9 + Vector3.new(0, 12, 0), ahead * -3 + Vector3.new(0, 4, 0), 58)
-	w.Shot("it comes along")
+	-- The guest and its suitcase, wherever it is just now, and she behind it.
+	local function guest(label)
+		local row = w.Row("guests")
+		local one = row and w.h:System("Wild"):Get(row.key)
+		if one then
+			local here = w.Mount:Where(w.p)
+			local way = Vector3.new(one.x - here.x, 0, one.z - here.z)
+			way = if way.Magnitude > 1 then way.Unit else ahead
+			w.Stand(one.x, one.z)
+			w.Look(
+				way * 13 + Vector3.new(way.Z, 0, -way.X) * 7 + Vector3.new(0, 9, 0),
+				Vector3.new(0, 2.5, 0),
+				54
+			)
+			w.Until(8, function()
+				return w.c.kernel:Get("Wild"):Body(row.key) ~= nil
+			end)
+			s:Step(0.3)
+		end
+		w.Shot(label)
+	end
+	s:Step(4)
+	guest("it comes along")
 	w.h.kernel.Bus:Publish("Leap.Landed", w.p, { to = "plush" })
 	s:Step(2.6)
 	w.h.kernel.Bus:Publish("Clouds.Made", w.p, { coat = "golden" })
-	s:Step(0.7)
-	w.Shot("the third thing")
-	s:Step(4)
+	s:Step(0.4)
+	guest("the third thing")
+	w.Until(12, function()
+		return w.Row("guests") == nil
+	end)
+	at = w.Mount:Where(w.p)
+	w.Stand(at.x, at.z)
+	w.Look(ahead * 14 + side * 8 + Vector3.new(0, 11, 0), Vector3.new(0, 3, 0), 56)
+	s:Step(0.8)
 	w.Shot("it stays")
 end

@@ -14,6 +14,9 @@ return function(s)
 	w.Ready()
 	w.Stand(row.x, row.z)
 	w.Look(Vector3.new(fx * 11 + fz * 5, 5.5, fz * 11 - fx * 5), Vector3.new(0, 3, 0), 50)
+	w.Until(15, function() -- its body comes when it is in the picture
+		return w.c.kernel:Get("Wild"):Body(row.key) ~= nil
+	end)
 	s:Step(0.5)
 	w.Shot("a kitten with a sash")
 	w.Look(Vector3.new(fx * 26 + fz * 7, 13, fz * 26 - fx * 7), Vector3.new(0, 4, 0), 62)

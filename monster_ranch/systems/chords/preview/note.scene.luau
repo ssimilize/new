@@ -52,7 +52,7 @@ return function(s)
 	w.Go(row.tx + 9, row.tz)
 	s:Step(0.7)
 	w.Stand(row.tx, row.tz)
-	w.Look(Vector3.new(11, 12, 14), Vector3.new(0, 3, 0), 56)
+	w.Look(Vector3.new(8, 8, 10), Vector3.new(0, 2.5, 0), 52)
 	w.Shot("whoever has answered")
 	local fx, fz = row.tx, row.tz
 	for n = 1, 60 do

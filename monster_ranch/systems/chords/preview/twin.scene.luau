@@ -42,7 +42,7 @@ return function(s)
 	on(8, function()
 		return row.b and row.phase == "carried"
 	end)
-	look(36, 14, 15, 8)
+	look(23, -27, 17, 7) -- the first gate stands 40 studs ahead; the child is on the left
 	w.Shot("a child takes the other side")
 	for n = 1, 2 do
 		on(30, function()
@@ -56,7 +56,7 @@ return function(s)
 		on(12, function()
 			return row.s > row.gates[n].s
 		end)
-		look(-44, 18, 24, 10)
+		look(-46, -20, 26, 10)
 		w.Shot("through gate " .. n)
 	end
 	on(20, function()
