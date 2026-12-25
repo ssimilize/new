@@ -254,6 +254,22 @@ if process.args[2] == "up" then
 	still("12 s", "rise", 11.9, nil, nil, 76)
 	still("crown", "up", 5, V(60, 230, 300), V(0, 90, 0), 60, { head = true })
 	still("side", "up", 5, V(420, 110, 160), V(0, 60, 0), 55, { head = true })
+	-- As a player sees it: twelve studs behind her, a little above.
+	local function eye(name: string, x: number, y: number?, z: number, ax: number, ay: number, az: number)
+		local at = V(x, (y or Ride.back(x, z) or 0) + 4, z)
+		local way = V(ax, ay, az).Unit
+		still(name, "up", 5, at - way * 13 + V(0, 3.5, 0), at + way * 40, 74, { head = true })
+	end
+	local sx, sz = Ride.seat(1)
+	eye("on the brow", sx, nil, sz, 0.1, -0.12, 1)
+	eye("back to the ears", 0, nil, 60, 0, 0.12, -1)
+	local c = Ride.CLOUDS[2]
+	eye("on a cloud", c[1], c[2] + 5, c[3], -c[1], 30, -c[3])
+	local px, py, pz = Ride.slide(1, 0.3)
+	local qx, qy, qz = Ride.slide(1, 0.4)
+	eye("down the ear", px, py, pz, qx - px, qy - py, qz - pz)
+	local tx, ty, tz = Ride.star(1, 1000)
+	eye("a star", tx * 0.75, nil, tz * 0.75, tx, 10, tz)
 	still("whole", "up", 5, V(300, 260, 900), V(0, 190, -60), 50)
 	fs.writeFile(process.args[1], serde.encode("json", out))
 	print("written")

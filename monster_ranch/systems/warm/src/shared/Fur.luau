@@ -35,7 +35,7 @@ function Fur.stage(warm: number): number
 end
 
 function Fur.light(warm: number, dark: number): number
-	return math.clamp((warm - 0.55) / 0.45, 0, 1) * (0.25 + 0.75 * dark)
+	return math.clamp((warm - 0.55) / 0.45, 0, 1) * (0.08 + 0.92 * dark)
 end
 
 return Fur
