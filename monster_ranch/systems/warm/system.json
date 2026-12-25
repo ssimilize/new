@@ -1,0 +1,14 @@
+{
+	"id": "warm",
+	"name": "Warm",
+	"purpose": "Every two hours a small cold kitten sits on the square of a land; the whole server warms her with its lights until she is taller than the clouds and carries everybody up there.",
+	"lane": "lead",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["big", "bag", "land", "mount", "hills"],
+	"api": ["Server Warm:Now()", "Server Warm:Come(land?, warm?)", "Client Warm:Now()"],
+	"events": ["Topics Glowed, Called, Rode"],
+	"extension_points": ["a land that opens gets its row in STANDS of shared/Config"],
+	"status": "building",
+	"budget": { "luau_heap_mb": 1, "instances": 150, "note": "client: one body of fifteen pieces and what lies on her head" }
+}

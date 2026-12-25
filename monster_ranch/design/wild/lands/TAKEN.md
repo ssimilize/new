@@ -17,3 +17,6 @@ What was there before this page: `PLACES` in `systems/tasks/src/shared/Config.lu
 | toon | -60 | -260 | 72 | lawn for rounds (raised a little, its own floor); wants the decor_tree at -94, -283 and the daisies away, no strewn things | plays |
 | plush | -200 | -500 | 72 | lawn for rounds, on the empty table beside the hats road | plays |
 | jelly | 385 | 205 | 72 | lawn for rounds; wants no strewn things there (nest, cherry) | plays |
+| toon | 0 | -72 | 14 | the small cold kitten; from -230 to -60 and 130 to each side only while she is a giant, 12 minutes | warm |
+| plush | -30 | -205 | 14 | the same; giant from -205 to -40, her back against the bed | warm |
+| jelly | 288 | 30 | 14 | the same; giant sits in the lagoon, x 120 to 288 | warm |

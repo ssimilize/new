@@ -97,6 +97,7 @@ local ONLY: { [string]: { string } } = {
 		"Toon",
 		"Village",
 		"Walk",
+		"Warm",
 		"Wild",
 		"Work",
 	},
