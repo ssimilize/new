@@ -7,7 +7,7 @@ return function(t)
 		it(
 			"comes alive beside her, carries her, takes another size, and is a thing of the land again when she goes",
 			function()
-				local list = { "big", "land", "friends", "mount" }
+				local list = { "big", "bag", "land", "friends", "mount", "crumbs", "home" }
 				local h = t.TestKernel.new({ systems = list })
 				local Big, Land, Mount = h:System("Big"), h:System("Land"), h:System("Mount")
 				local p = h:Join(31)

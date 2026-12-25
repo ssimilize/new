@@ -204,7 +204,9 @@ return function(t)
 							local over: { [number]: number } = {}
 							Ground.Draw(x, z, h, slope, edge, function(key, value, slot)
 								if value > 0 and slot ~= 0 then
-									local height = if key >= 280 and key < 300 then key else key // 100 -- as Drawn lifts them
+									local height = if key == 12 or key >= 280 and key < 300
+										then key
+										else key // 100 -- as Drawn lifts them
 									if over[height] and over[height] ~= key then
 										table.insert(wrong, `{land.id} {x},{z}: {over[height]} and {key}`)
 									end

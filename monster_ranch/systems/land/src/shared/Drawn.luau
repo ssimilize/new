@@ -25,10 +25,13 @@ local SIZE, W = STUD * CELLS, CELLS + 1
 local LIFT = { 0.08, 0.11, 0.14, 0.2, 0.23, 0.26, 0.29, 0.33 }
 local FIELD = 0.02
 local INK = 0.02 -- the line lies over what it goes around
+local LAWN, STRIPE = 198, 12 -- the keys of the line around a lawn, and of the stripes that lie on it
 local PRINT = 280 -- the key of what is printed on the quilt (Ground.Draw)
-local BEND = 0.12 -- studs: an edge that bends less than this between two sides of a cell stays straight there
+local BEND = 0.22 -- studs: an edge that bends less than this between two sides of a cell stays straight there
 local STITCH, GAP = 2.7, 1.7 -- studs: of a running stitch, and up to the next one
 local STEEP = 0.78 -- how far up a cloth has to look to be sewn: on the wall of a pit threads hang like rags
+-- The corners of a cell in turn: 0,0  0,1  1,1  1,0; and the two triangles of it, folded along the one diagonal or the other.
+local ACROSS, ALONG = { { 1, 2, 3 }, { 1, 3, 4 } }, { { 1, 2, 4 }, { 2, 3, 4 } }
 local THREAD = 0.05 -- a stitch is a thread: higher in its middle
 
 -- The line around a thing: colour, studs wide, dashed? One for each layer: greens, blooms, prints, banks, roads.
@@ -127,6 +130,7 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 	local layers: { [number]: { [number]: number } } = {}
 	local slots: { [number]: { [number]: number } } = {}
 	local some: { [number]: boolean } = {}
+	local born: { [number]: number }, births = {}, 0 -- in which order Ground.Draw spoke of them
 	local ups, east, south = table.create(W * W), table.create(W * W), table.create(W * W)
 	local n = 0
 	local function put(key: number, value: number, slot: number)
@@ -134,6 +138,8 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 		if not layer then
 			layer = table.create(W * W, -0.05)
 			layers[key], slots[key] = layer, {}
+			births += 1
+			born[key] = if key == LAWN then 0 else births
 		end
 		layer[n] = value
 		slots[key][n] = slot
@@ -249,7 +255,8 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 		local layer = key // 100
 		local print_ = key == PRINT -- printed on, not sewn on: no line around it
 		local lift = LIFT[layer + 1]
-			+ FIELD * (if print_ then 1 elseif layer == 2 then clamp(key % 100 - 89, 0, 3) else 0)
+			+ FIELD
+				* (if print_ or key == STRIPE then 1 elseif layer == 2 then clamp(key % 100 - 89, 0, 3) else 0)
 		local studs = layer >= 4 -- the value is a distance, not a noise
 		local corners, cuts = {}, {}
 		local bare = select(2, next(slot)) == 0 -- only its line is drawn
@@ -313,9 +320,9 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 			at.a = vertex(at.x + wx, at.y + INK + rise, at.z + wz, at.up, at.one.colour)
 			at.b = vertex(at.x - wx, at.y + INK - rise, at.z - wz, at.up, at.one.colour)
 		end
-		-- The edge is a curve: between two sides of a cell it goes over a third point, where a curve with these two directions would be. For a
-		-- kitten a cell is twice as long as she is.
-		local function between(p: any, q: any): any
+		-- The edge is a curve: between two sides of a triangle it goes over a third point, where a curve with these two directions would be. For
+		-- a kitten a cell is twice as long as she is. east_, south_: how the triangle leans.
+		local function between(p: any, q: any, east_: number, south_: number): any
 			local dx, dz = q.x - p.x, q.z - p.z
 			local long = sqrt(dx * dx + dz * dz)
 			if long < 0.4 then
@@ -342,7 +349,7 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 			local gx, gz = p.gx + q.gx, p.gz + q.gz
 			local size = max(sqrt(gx * gx + gz * gz), 1e-6)
 			local sx, sz = (p.sx + q.sx) / 2, (p.sz + q.sz) / 2
-			local y = (p.y + q.y) / 2 + (x - (p.x + q.x) / 2) * sx + (z - (p.z + q.z) / 2) * sz
+			local y = (p.y + q.y) / 2 + (x - (p.x + q.x) / 2) * east_ + (z - (p.z + q.z) / 2) * south_
 			local mid: any =
 				{ x = x, y = y, z = z, up = up, gx = gx / size, gz = gz / size, sx = sx, sz = sz }
 			if p.colour then
@@ -358,11 +365,11 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 		end
 		-- Where the line crosses the side between two corners: the vertex of the filling, and one on each side of the line.
 		local function cut(i1: number, j1: number, i2: number, j2: number): any
-			if i1 > i2 or j1 > j2 then
+			if i1 > i2 or i1 == i2 and j1 > j2 then
 				i1, j1, i2, j2 = i2, j2, i1, j1
 			end
 			local a, b = i1 * W + j1 + 1, i2 * W + j2 + 1
-			local id = a * 2 + (if i1 == i2 then 1 else 0)
+			local id = a * 4 + (if i1 == i2 then 3 else j2 - j1 + 1) -- a side, or one of the two diagonals
 			local have = cuts[id]
 			if have then
 				return have
@@ -402,69 +409,98 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 			return have
 		end
 
+		-- Does this skin end here because another one begins (Ground.Draw: the first one wins)? Then that one draws the line, not both.
+		local earlier = {}
+		for _, other in keys do
+			if other ~= key and born[other] < born[key] then
+				table.insert(earlier, layers[other])
+			end
+		end
+		local function theirs(at: number): boolean
+			for _, there in earlier do
+				for _, n in { at, at + 1, at + W, at + W + 1 } do
+					local mine = values[n]
+					if mine <= 0 and mine > -4 and there[n] == -mine then
+						return true
+					end
+				end
+			end
+			return false
+		end
+
 		local ink = {}
 		local ci, cj = { 0, 0, 1, 1 }, { 0, 1, 1, 0 }
 		for i = 0, CELLS - 1 do
 			for j = 0, CELLS - 1 do
 				local at = i * W + j + 1
 				local a, b, c, d = values[at], values[at + 1], values[at + W + 1], values[at + W]
+				if a <= 0 and b <= 0 and c <= 0 and d <= 0 then
+					continue
+				end
+				-- The terrain folds a cell along its shorter diagonal, and so do these.
+				local ya, yb = heights[(i + 1) * B + j + 2], heights[(i + 1) * B + j + 3]
+				local yd, yc = heights[(i + 2) * B + j + 2], heights[(i + 2) * B + j + 3]
+				local across = abs(ya - yc) <= abs(yb - yd)
 				if a > 0 and b > 0 and c > 0 and d > 0 then
 					if bare then
 						continue
 					end
 					local p, q, r, s = corner(i, j), corner(i, j + 1), corner(i + 1, j + 1), corner(i + 1, j)
-					-- along the shorter diagonal, as the terrain does it
-					if abs(places[p].Y - places[r].Y) <= abs(places[q].Y - places[s].Y) then
+					if across then
 						table.insert(faces, { p, q, r })
 						table.insert(faces, { p, r, s })
 					else
 						table.insert(faces, { p, q, s })
 						table.insert(faces, { q, r, s })
 					end
-				elseif a > 0 or b > 0 or c > 0 or d > 0 then
-					local four = { a, b, c, d }
-					local ring, out, first, bow = {}, nil, nil, nil
-					for k = 1, 4 do
-						local m = k % 4 + 1
-						if four[k] > 0 and not bare then
-							table.insert(ring, corner(i + ci[k], j + cj[k]))
+				else -- each of the two triangles is cut for itself, or on a slope the ground looks through
+					local four, silent = { a, b, c, d }, theirs(at)
+					for half_, three in if across then ACROSS else ALONG do
+						local east_ = (if across == (half_ == 1) then yc - yb else yd - ya) / STUD
+						local south_ = (if half_ == 1 then yb - ya else yc - yd) / STUD
+						-- From the side where the line leaves the triangle, over the corners inside, to the side where it comes in.
+						local first, many = 0, 0
+						for n = 1, 3 do
+							if four[three[n]] > 0 then
+								many += 1
+								if four[three[(n + 1) % 3 + 1]] <= 0 then
+									first = n
+								end
+							end
 						end
-						if (four[k] > 0) ~= (four[m] > 0) then
-							local it = cut(i + ci[k], j + cj[k], i + ci[m], j + cj[m])
-							local mid = nil
-							if four[k] > 0 then
-								out = it
-							elseif out then
-								mid = between(out, it)
-								table.insert(ink, { out, it, mid })
-								out = nil
-							else
-								first = it
+						if many == 3 then
+							if not bare then
+								local p, q, r = three[1], three[2], three[3]
+								table.insert(faces, {
+									corner(i + ci[p], j + cj[p]),
+									corner(i + ci[q], j + cj[q]),
+									corner(i + ci[r], j + cj[r]),
+								})
+							end
+						elseif many > 0 then
+							local k, l, m = three[first], three[first % 3 + 1], three[(first + 1) % 3 + 1]
+							local last, next_ = if many == 2 then l else k, if many == 2 then m else l
+							local back = cut(i + ci[m], j + cj[m], i + ci[k], j + cj[k])
+							local out = cut(i + ci[last], j + cj[last], i + ci[next_], j + cj[next_])
+							local mid = between(out, back, east_, south_)
+							if not silent then
+								table.insert(ink, { out, back, mid })
 							end
 							if not bare then
+								-- a fan from the bow of the curve: from there every corner is to be seen, whichever way it bends
+								local one, from =
+									corner(i + ci[k], j + cj[k]), if mid then mid.fill else back.fill
 								if mid then
-									table.insert(ring, mid.fill)
-									bow = #ring
+									table.insert(faces, { from, back.fill, one })
 								end
-								table.insert(ring, it.fill)
+								if many == 2 then
+									local two = corner(i + ci[l], j + cj[l])
+									table.insert(faces, { from, one, two })
+									one = two
+								end
+								table.insert(faces, { from, one, out.fill })
 							end
 						end
-					end
-					if out and first then
-						local mid = between(out, first)
-						table.insert(ink, { out, first, mid })
-						if mid and not bare then
-							table.insert(ring, mid.fill)
-							bow = #ring
-						end
-					end
-					-- A fan from the bow of the curve: from there every corner is to be seen, whichever way it bends.
-					local size, from = #ring, bow or 1
-					for k = 1, size - 2 do
-						table.insert(
-							faces,
-							{ ring[from], ring[(from + k - 1) % size + 1], ring[(from + k) % size + 1] }
-						)
 					end
 				end
 			end

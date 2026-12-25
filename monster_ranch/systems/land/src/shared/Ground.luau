@@ -609,7 +609,7 @@ function Ground.Look(x: number, z: number, h: number, slope: number, road: numbe
 			end
 		end
 	end
-	if dark(look, x, z, slope) > INNER then
+	if dark(look, x, z, slope - 0.1) > INNER then -- further in on a slope, where 0.03 are less than a stud: else it shows as teeth beside the drawn one
 		return look.patch
 	end
 	return if look.clover and light(x, z) > INNER then look.clover else look.top
@@ -623,7 +623,7 @@ function Ground.Patch(x: number, z: number): boolean
 	return near < Seam.REACH and (Seam.patch(x, z)) > -1
 end
 
--- Keys: 10 the plain meadow beside a road, over the sand of the terrain, which runs out by a voxel or two; 11 and 12 the stripes of a lawn, 198 the line around it;
+-- Keys: 10 the plain meadow beside a road, over the sand of the terrain, which runs out by a voxel or two; 11 a lawn and 12 the dark stripes over it, 198 the line around it;
 -- 280 what is printed on the quilt, 600 a patch over the seam and 700 its pattern; 100 greens, 200 what blooms, 290 the field of blossoms, 300 prints in it, 400 the bank, 500 the road, each lies over those before it; + the slot where it is one of several.
 function Ground.Draw(
 	x: number,
@@ -667,8 +667,10 @@ function Ground.Draw(
 	if id == "toon" then
 		local lawn, stripe = mown(x, z)
 		if lawn then
-			put(11, min(lawn, stripe), look.clover)
+			-- the light one goes through below the dark ones: between two that only touch, the terrain looked out at the rim
+			put(11, lawn, look.clover)
 			put(12, min(lawn, -stripe), look.top)
+			lawn *= 0.02 -- in the measure of the noises around it: where hundredths meet studs, a curve bends the wrong way
 			put(198, lawn, 0)
 			free = min(free, -lawn)
 		end
