@@ -15,7 +15,7 @@
 	                                                 whenever a storm is over the hill
 	  Kites:Hold(player, hill?, place?) -> boolean   she has the rope (she stood at a peg); false: no wind, no place, or somebody else has her
 	  Kites:Let(player, why)                         the end for her: tail on the line, lights back, stars
-	  Kites:Of(player) -> kite, hill | nil
+	  Kites:Of(player) -> kite, hill | nil           Kites:Now(hill) -> wind | nil       Kites:Lines(hill) -> { sun, things }
 
 	Cheats    A client says where she stands, 10 studs to either side at most. Size, touch, rope and sheep are the server's. Whoever holds a rope and
 	          does nothing gets no star: a minute counts only when something has hung on in it, and only FULL of them a day on each hill.
@@ -70,6 +70,14 @@ function Kites:Of(player: any): (any, string?)
 		return wind.kites[held.key], held.hill
 	end
 	return nil, nil
+end
+
+function Kites:Now(id: string): any
+	return row(id)
+end
+
+function Kites:Lines(id: string): any
+	return ctx:Global().lines[id]
 end
 
 -- ─── The wind ────────────────────────────────────────────────────────────────────────
