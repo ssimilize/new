@@ -246,6 +246,18 @@ local function dress(list: { any }, law: any)
 	end
 end
 
+-- A team in the hands of the other one: only in there, and nothing of it goes into anybody's album.
+local function lent(list: { any }): { any }
+	local out_ = {}
+	for index, one in list do
+		local new = table.clone(one)
+		new.id, new.key, new.stars = "lent" .. index, one.key or "lent" .. index, 0
+		new.power = one.power or Lines.ById[one.line] and Lines.ById[one.line].trick
+		out_[index] = new
+	end
+	return out_
+end
+
 local function began(fight: any, player: any)
 	ctx:Section(player).fights += 1
 	ctx.Bus:Publish("Began", player, { fight = fight.bout.id, kind = fight.bout.kind })
@@ -929,6 +941,17 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 		list, foe = all, table.clone(foe)
 		foe.stuff, foe.team = law.stuff, foe.team and all
 	end
+	local given
+	if law and law.lent then
+		local hers = team(players[1], false)
+		if #hers == 0 then
+			return nil, "You need a monster for that."
+		end
+		given = lent(list)
+		given = { list = given, side = cupSide(given, foe.cup or BigRules.cost(size), law) }
+		list, foe = lent(hers), table.clone(foe)
+		foe.line, foe.stuff, foe.coat, foe.team = list[1].line, list[1].stuff, list[1].coat, list
+	end
 	local shy = foe.kind == "wild"
 	-- Monsters of somebody have learnt their trick. Wild ones have it from the third land on, once, the old hills always,
 	-- once in every body.
@@ -968,7 +991,7 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 	local why
 	for index, player in players do
 		-- In her very first fight nobody waits on the bench.
-		local ok, no = enter(fight, player, index > 1 or first)
+		local ok, no = enter(fight, player, index > 1 or first, if index == 1 then given else nil)
 		why = why or no
 		if not ok and index == 1 then
 			fights[id] = nil
@@ -999,6 +1022,15 @@ function Ring:Duel(a: any, b: any, cup: number, turned: number?): (string?, stri
 	local at = { x = (from.x + to.x) / 2, z = (from.z + to.z) / 2 }
 	local law = lawOf(at, turned)
 	dress(list, law)
+	local hers = nil
+	if law and law.lent then
+		local other = team(a, false)
+		if #other == 0 then
+			return nil, "You need a monster for that."
+		end
+		list, other = lent(other), lent(list)
+		hers = { list = other, side = cupSide(other, cup, law) }
+	end
 	local given = { list = list, side = cupSide(list, cup, law) }
 	local uid = uidOf(b)
 	local lead = list[1]
@@ -1014,7 +1046,7 @@ function Ring:Duel(a: any, b: any, cup: number, turned: number?): (string?, stri
 	}, given.side, at, { hidden = true, user = uid, law = law })
 
 	local fight = fights[id]
-	local ok, why = enter(fight, a, false)
+	local ok, why = enter(fight, a, false, hers)
 	if ok then
 		ok, why = enter(fight, b, false, given)
 		if not ok then

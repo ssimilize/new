@@ -26,6 +26,69 @@ return function(t)
 		return m, a, b
 	end
 
+	it(
+		"the week of the other one's team: each plays what the other has brought, and nothing of it stays",
+		function()
+			local m = Meadow.new({ weather = "clear" })
+			local a = m:Join({ { line = "staticat", stuff = "ink", start = 0 } }, 1)
+			local b = m:Join({
+				{ line = "gravitoad", stuff = "clay", start = 0 },
+				{ line = "budling", stuff = "jelly", start = 0 },
+			}, 12)
+			m.at[b] = { x = 30, z = 0 }
+			m.h:Advance(1)
+			local Ring = m.h:System("Ring")
+			local id = Ring:Duel(a, b, 3, 8)
+			expect(id ~= nil).toBe(true)
+			local row = Ring:Of(a)
+			local mine, its = row.sides["u" .. a.UserId], row.sides["u" .. b.UserId]
+			expect(row.law).toBe("lent")
+			expect({ #mine.team, mine.team[1].line, mine.team[2].line }).toEqual({ 2, "gravitoad", "budling" })
+			expect({ #its.team, its.team[1].line, its.team[1].stuff }).toEqual({ 1, "staticat", "ink" })
+			expect(row.foe.line).toBe("staticat")
+			expect({ mine.most, its.most }).toEqual({ 2, 2 })
+			-- They play it to the end with what they were given; nobody's own monster has learnt or lost anything.
+			for _ = 1, 60 do
+				row = Ring:Of(a)
+				if not row or row.over then
+					break
+				end
+				for _, one in { a, b } do
+					local side = row.sides["u" .. one.UserId]
+					for size = (row.beat + (if one == a then 0 else 1)) % 3, 6 do
+						if bit32.btest(side.may, bit32.lshift(1, size % 3)) then
+							m.h:Invoke(
+								one,
+								"Ring.Answer",
+								{ fight = row.id, beat = row.beat, size = size % 3 }
+							)
+							break
+						end
+					end
+				end
+				m.h:Advance(1)
+			end
+			m.h:Advance(12)
+			expect(Ring:Of(a)).toBeNil()
+			expect(Ring:Of(b)).toBeNil()
+			-- A rival whose cup says so lends his, and takes hers.
+			Ring:Start({ a }, {
+				key = "f_cup",
+				line = "budling",
+				stuff = "ink",
+				team = { { line = "inklet", stuff = "ink" }, { line = "budling", stuff = "ink" } },
+				size = 1,
+				kind = "rival",
+				brain = "even",
+				cup = 3,
+				law = 8,
+			})
+			row = Ring:Of(a)
+			expect(row.sides["u" .. a.UserId].team[1].line).toBe("inklet")
+			expect({ row.foe.line, #row.foe.team }).toEqual({ "staticat", 1 })
+		end
+	)
+
 	-- Everything a client is told, as one text.
 	local function text(value: any, into: { string }?, path: string?): { string }
 		local list = into or {}

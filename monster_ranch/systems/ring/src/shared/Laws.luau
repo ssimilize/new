@@ -18,6 +18,7 @@
 	need    stars until one sits down
 	uses    how often a power may be used; it loads anew every time
 	alone   whoever comes in first is all of them: nobody hops in, and when it sits down it is over
+	lent    each plays the team of the other one, for this fight
 	both    a tie counts for both, and nobody is asked for a tap
 	keeps   whoever is hit is that body in the next beat, too
 	brain   who plays well under it, for whoever names one for the rivals of a cup; nil: "even", the solver's own mix. Where the best
@@ -43,6 +44,7 @@ export type Law = {
 	need: number?,
 	uses: number?,
 	alone: boolean?,
+	lent: boolean?,
 	brain: string?,
 }
 
@@ -75,6 +77,7 @@ local List: { any } = {
 	{ id = "horseless", cup = 2, wins = CAUGHT, bodies = 13, lights = 5 },
 	{ id = "alone", cup = 6, alone = true, need = 5, load = 2, uses = 9 },
 	{ id = "jellies", cup = 5, stuff = "jelly", again = true },
+	{ id = "lent", cup = 8, lent = true },
 }
 
 local ById: { [string]: Law }, ByCoat: { [string]: Law }, ByCup: { [number]: Law } = {}, {}, {}

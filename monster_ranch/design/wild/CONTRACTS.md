@@ -208,7 +208,7 @@ G  fights = { f1 = { id, kind, x, z, beat, at, ends, patient = seconds | false (
               yawns = a kitten comes (moon); glows = its power comes with the next beat, use = with this one
    P  fights = n, ties = n, tricks = { [stuff] = true } (the page of nine), habit = { 68 numbers }: what she chooses after what; row 0 = first beat, else (mine, its) of the last beat; four sizes a row. A row over 64 is halved
 Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival"|"champion"|"friend", team?, brain?, hops?, habit?, name?, cup?, law? }) -> id | nil, why
-              law = the number of a turned rule (CALENDAR.md 3; built: 1, 2, 5, 7, 9, 10). Without one the weather over the ring counts, from the bow to the end
+              law = the number of a turned rule (CALENDAR.md 3; built: 1, 2, 5, 6, 7, 8, 9, 10; not yet: 3, 4, 11, 12). Without one the weather over the ring counts, from the bow to the end
               (`shared/Laws`: one table); a fight with a `brain` has none. Whoever lies under a blanket for her (`Wild:Waits`) cannot be fought
 
               team = { { line, stuff?, coat?, brain? } }, each with a brain of its own; hops = true: one with two stars hops out; brain = "champion" plays the

@@ -97,6 +97,9 @@ starts and fetched when a fight begins (24 Dec 2026, found because the first fil
   *No horses* (2): just leaving it out makes the kitten win everything, so the house catches the kitten, the kitten tickles the hill, the hill
   flattens the house, lights for a hill again (94 of 100). *Everybody is jelly* (5): not once but every time one is hit one may stay as one is (77 and 81).
   Champions play the solver's own table for the law. The monsters are jelly only in there.
+  *One does it all* (6): whoever comes in first stays, five stars, and its power is ready after two beats, again and again: with one use nothing would
+  be another game (whoever plays as always wins 35 to 44 of 100; one without a power 29 to 36 against one that has any). *The team of the other one* (8): each plays what the
+  other has brought, so one brings what one would hate to play. Lent ones have names of their own (`lent1`), no memory and no light is written to them.
 - **The ring is a round of grass** that bows outward and stays down until the end (`Land:Round`).
 - **Asking for a play fight** is folk's: one question at a time, one tray for everything. The ring only knows who asked whom, for 25 s.
 - **Hopping in by keys**: Z and C, LB and RB, the letters stand on the felt.
