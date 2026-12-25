@@ -79,7 +79,7 @@ local function close()
 		return
 	end
 	local Mount = ctx:Get("Mount")
-	if Mount and Mount.World then
+	if Mount and Mount.World and not now.left then
 		Mount:World(nil, "dream")
 	end
 	-- Light and music of the land come back by themselves as soon as the eye is over it (land/Sky); the ears are given back here.
@@ -302,6 +302,20 @@ local function step(dt: number)
 	local x, y, z, size = Dreams:At()
 	local tall = Config.BODY.high[size + 1]
 	local Mount = ctx:Get("Mount")
+	-- She lies in her bed again while the eyelids still close over the dream. For the dream she had fallen out of it, and it threw her
+	-- a hundred studs into the air above her own house.
+	if math.max(math.abs(x), math.abs(z)) > Config.APART / 2 then
+		if not now.left and Mount and Mount.World then
+			Mount:World(nil, "dream")
+		end
+		now.left = true
+		return
+	elseif now.left then -- the word that she is here came after the dream itself
+		now.left = false
+		if Mount and Mount.World then
+			Mount:World(now.world, "dream")
+		end
+	end
 	local pet = Mount and Mount:Body()
 	local me = {
 		x = x,

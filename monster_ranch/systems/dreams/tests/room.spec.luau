@@ -27,6 +27,7 @@ return function(t)
 			do
 				Big:Grant(p, land)
 			end
+			h:Section(p, "Friends").grown = true -- the evening of her twelfth light is long over: else her three grow by themselves
 			local slot = Home:Add(p, "toon/cottage", 0, 10)
 			assert(slot, "no house")
 			expect(Big:SetSize(p, HomeRules.key(p.UserId, slot), 1)).toBe(true)
@@ -49,12 +50,24 @@ return function(t)
 			c:Advance(1.5)
 			local riding, dreams, home = c.kernel:Get("Mount"), c.kernel:Get("Dreams"), c.kernel:Get("Home")
 			local frame = Home:Frame(p)
+			-- No server bakes here, and two hundred things of the worlds stand in the line before her room: it goes to the front.
+			local kit = home:Yard().ctx.World.Kit
+			for _, name in { "roof", "trim", "floor", "comfort", "wall", "coat" } do
+				local entry = kit:_entry("toon/home_" .. name .. "_" .. Rooms.shape("toon/cottage"))
+				entry.wanted, entry.queued = true, true
+				table.insert(kit._queue, 1, entry)
+			end
+			c:Advance(4)
 			-- Towards the door in steps, as somebody who rides.
 			for _, z in { 32, 26, 22, 19, 17, 15 } do
 				local at = frame * t.Roblox.CFrame.new(0, 0, z)
 				Mount:Put(p, at.X, at.Y, at.Z, "test")
 				c:Advance(0.5)
+				if home:Yard().open then
+					break -- it has heard her: she hops over the step by herself
+				end
 			end
+			c:Advance(3) -- the hop, and until the server knows where she stands
 			expect(home:Yard().open).toBe(slot)
 			local before = riding:Place().Position
 			c.world:Run(function()
