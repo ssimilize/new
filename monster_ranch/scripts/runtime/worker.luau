@@ -93,10 +93,20 @@ function Quiet.Meter(clock)
 	end
 	return meter(clock)
 end
+-- For these the clock stands still: they only measure how long they take, for a figure in Stats(), and nearly every spec with a whole
+-- game would run every time for it. Only add one whose rules never see the number. The text: the specs that judge it have the real clock.
+local MEASURES: { [string]: string } = {
+	['[string "systems/wild/src/server/init.luau"]'] = "nobody",
+	['[string "systems/hills/src/server/init.luau"]'] = "systems/hills/",
+}
 do
 	local clock = setmetatable({}, { __index = os })
 	for _, name in { "clock", "time", "date" } do
 		clock[name] = function(...)
+			local judge = MEASURES[debug.info(2, "s")]
+			if judge and name == "clock" and not string.find(file, judge, 1, true) then
+				return 0
+			end
 			if name == "clock" or select("#", ...) < (if name == "time" then 1 else 2) then
 				watch.always("os." .. name .. " in " .. (debug.info(2, "s") or "?"))
 			end
