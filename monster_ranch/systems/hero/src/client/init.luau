@@ -45,6 +45,7 @@ local Saddle = require(script.Saddle)
 local Shows = require(script.Shows)
 local Sings = require(script.Sings)
 local Tools = require(script.Tools)
+local Turns = require(script.Turns)
 local Wheel = require(script.Wheel)
 
 local MEETS = { 13, 24, 48, 140 } -- studs, by the larger one of two monsters: kitten (or on foot), horse, house, hill
@@ -75,6 +76,7 @@ local enters: any
 local met: { [Player]: number } = {} -- before this moment she does not wave to them again
 local near: { any } = {} -- her hands in pictures in which one looks down at them
 local greeted = 0 -- and to nobody: in a crowd she has other things to do
+local turns = Turns.new()
 local dancing = 0 -- until the pets around are asked again
 local lent = false -- a film shows me with a figure of its own
 local avatars: { [Player]: any } = {} -- characters of Roblox that nobody is to see, until their walkers keep them so
@@ -259,6 +261,7 @@ local function leave(player: Player)
 		sewn[player], later[player] = nil, nil
 		saddle:Leave(player)
 		tools:Drop(walker)
+		turns:Fresh()
 		walker:Destroy()
 	end
 end
@@ -278,6 +281,7 @@ local function come(player: Player, character: any)
 		world = Feels.world(ctx, System),
 	})
 	walkers[player], walker.User = walker, player.UserId
+	turns:Fresh()
 	if mine and lent then
 		walker:Lend(true)
 	end
@@ -523,12 +527,14 @@ local function walk(dt: number)
 			if nudged then
 				nudged:Step(walker, player.UserId, dt)
 			end
-			walker:Step(dt)
-			tools:Glides(walker)
 		else
 			leave(player)
 		end
 	end
+	turns:Step(dt, walkers, ctx.Prefs.Quality(), function(walker, may)
+		walker:Step(dt, may)
+		tools:Glides(walker)
+	end)
 	if shows then
 		shows()
 	end

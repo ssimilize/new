@@ -71,6 +71,9 @@ return function(t)
 			do
 				walker[name] = function() end
 			end
+			function walker:Due()
+				return true
+			end
 			function walker:Glide()
 				return "wings", false
 			end

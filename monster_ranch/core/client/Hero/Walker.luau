@@ -469,7 +469,13 @@ function Walker:_afoot(root: any, human: any, dt: number): CFrame
 	return place
 end
 
-function Walker:Step(dt: number)
+-- Is it her turn in this frame? (Before Step, for whoever deals out the time of a frame.)
+function Walker:Due(): boolean
+	return self._wait <= 1 and (self._seen or 0) > 0
+end
+
+-- may = false: not in full now, there is no time left in this frame. She is carried along and has her turn as soon as she may.
+function Walker:Step(dt: number, may: boolean?)
 	local hero = self.Hero
 	local root, human = self._root, self._human
 	if not root or not human or not root.Parent then
@@ -519,11 +525,13 @@ function Walker:Step(dt: number)
 	-- Hers every frame; others every second to sixth.
 	self._late += dt
 	self._wait -= 1
-	if self._wait > 0 then
-		-- Her monster moves in every frame: whoever is stepped every second to sixth would slide about on its back.
-		local under, was = carried and carried.ride and carried.ride.critter, self._under
+	if self._wait > 0 or may == false and self._place then
+		self._wait = math.max(self._wait, 0)
+		-- Her monster moves in every frame, and so do her own feet: whoever is stepped every second to sixth would slide about on its
+		-- back, or go in jerks.
+		local under, was = if carried then carried.ride and carried.ride.critter else root, self._under
 		if was and under == was then
-			local place = under.place
+			local place = if carried then under.place else root.CFrame
 			if place ~= self._underAt then
 				hero:Along(place * self._underAt:Inverse())
 			end
@@ -659,8 +667,13 @@ function Walker:Step(dt: number)
 	worn:Under(if rides then carried.ride else nil, dt)
 	self._hang:Step(dt, seen > 0.5 and not lent and not worn.coming, if rides then carried.ride else nil)
 	hero:Step(dt)
-	self._under = if rides then carried.ride.critter else nil
-	self._underAt = if rides then carried.ride.critter.place else nil
+	if rides then
+		self._under, self._underAt = carried.ride.critter, carried.ride.critter.place
+	elseif not carried and not self._own then
+		self._under, self._underAt = root, root.CFrame
+	else
+		self._under, self._underAt = nil, nil
+	end
 	worn:Step(dt, {
 		seen = seen > 0.5 and not lent,
 		ground = ground,
