@@ -248,9 +248,16 @@ function Kitten:Pose(how: any)
 	for side = 1, 2 do
 		local k = if side == 1 then -1 else 1
 		local flick = max(0, sin(now * 0.83 + side * 2.1) - 0.965) * 9 * sin(now * 38)
+		-- a hand on her: the ear on that side turns to it and twitches
+		local turn = if how.ear and how.ear > 0 and (yaw >= 0) == (k > 0) then sin(how.ear * math.pi) else 0
+		flick += turn * 0.5 * sin(now * 30)
 		local ear = head
 			* C(k * E.x * s, (E.y - 4 * max(hang, 0)) * s, E.z * s)
-			* A(-0.12 + hang * 0.25, k * (0.3 + 0.25 * hang), -k * (0.36 + hang * 0.95 + flick * 0.25))
+			* A(
+				-0.12 + hang * 0.25,
+				k * (0.3 + 0.25 * hang + 0.8 * turn),
+				-k * (0.36 + hang * 0.95 + flick * 0.25)
+			)
 		self:_set("ear" .. side, ear)
 		self:_set("in" .. side, ear)
 	end

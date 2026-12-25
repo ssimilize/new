@@ -26,6 +26,7 @@ local PETALS = {
 	Color3.fromRGB(196, 160, 255),
 }
 local GREY, ROSE = Color3.fromRGB(150, 158, 186), Color3.fromRGB(255, 206, 220)
+local WORDS = { heart = "Give a light", hand = "Go with her", cloud = "Up to her", stroke = "Stroke her" }
 local HAND = 46 -- studs from which the hand appears
 
 local Place = {}
@@ -44,6 +45,10 @@ function Place.new(ctx: any): any
 		mew = 4,
 		flakes = 0,
 		sent = -9,
+		strokes = 0,
+		ear = 0,
+		show = 0,
+		clock = 0,
 		flowers = {},
 	}, Place)
 	self:_fingers()
@@ -84,19 +89,21 @@ end
 
 -- ─── My hand ────────────────────────────────────────────────────────────────────────
 
+-- What a hand on her does now, as the picture on the button. As long as she can be reached there is one, and every press is answered:
+-- "heart" gives a light, "hand" goes with her, "cloud" lifts up who comes late, "stroke" is only for her and for you.
 function Place:_may(): string?
 	local see, ctx = self.see, self.ctx
-	if not see or ctx:Get("Mount"):Busy() then
+	if not see or ctx:Get("Mount"):Busy() or see.phase == "rise" or see.phase == "down" then
 		return nil
 	elseif see.phase == "call" then
-		return if ctx:Now() - self.sent > 6 then "hand" else nil
+		return if ctx:Now() - self.sent > 6 then "hand" else "stroke"
 	elseif see.phase == "up" then -- whoever comes late lays a hand on her paw and is lifted up
 		local late = see.since + Config.UP - self.clock > 9
 		return if late and not self:_above() and ctx:Now() - self.sent > 2 then "cloud" else nil
-	elseif see.phase ~= "cold" and see.phase ~= "soon" or ctx:Now() - self.sent < 1.5 then
-		return nil
-	elseif ctx:Now() < (ctx.Store:Get("session.Warm.free") or 0) then
-		return nil
+	elseif see.phase ~= "cold" and see.phase ~= "soon" then
+		return "stroke" -- she sleeps
+	elseif ctx:Now() - self.sent < 1.5 or ctx:Now() < (ctx.Store:Get("session.Warm.free") or 0) then
+		return "stroke" -- that hand has given already
 	end
 	return "heart"
 end
@@ -115,29 +122,75 @@ function Place:_tall(): number
 	return if seen then seen.tall else 2
 end
 
+-- The answer to every touch, at once and as large as whoever touches: warmth runs out from the hand, she jumps, an ear turns, she purrs. And
+-- round about the buds show themselves that are not open yet: so much is still missing.
+function Place:_stroke()
+	local Stage, see = self.ctx.Stage, self.see
+	local tall = self:_tall()
+	local much = max(1, tall / 7)
+	local asleep = see.phase == "nap" or see.phase == "sleepy"
+	self.strokes += 1
+	self.ear, self.show = 1, 4
+	self.speed += 1.7
+	self.glad = if asleep then 0 else max(self.glad, 1.6)
+	Stage.Sound:Play("purr", { at = self.chest, pitch = (if asleep then 0.85 else 1.05) + 0.3 * self.warm })
+	if not asleep then
+		Stage.Sound:Note(math.floor(self.warm * 11), { volume = 0.5 })
+	end
+	Stage.Buzz("light")
+	if self.clock - (self.burst or 0) < 0.2 then
+		return -- a very quick finger: the sound and the jump are enough
+	end
+	self.burst = self.clock
+	local colour = Fur.colour(max(self.warm, 0.42))
+	Stage.Fx:Wave(self.foot.Position + V(0, 0.5, 0), { size = 0.5 + 0.09 * tall, colour = colour })
+	Stage.Fx:Burst("hearts", self.chest + V(0, 2.5, 0), { size = 0.8 + 0.3 * much })
+	if tall > 7 then -- she is hidden behind him: over his head one sees it
+		Stage.Fx:Burst("hearts", self.foot.Position + V(0, tall * 1.1, 0), { size = 0.7 * much })
+	end
+	if asleep then
+		Stage.Fx:Burst("zzz", self.chest + V(0, 3, 0), { size = 0.8 + 0.2 * much })
+	end
+end
+
+-- All her lights are in her own body: she gives of that. She gets one size smaller, and what comes free flies to the kitten.
+function Place:_ofMine(): boolean
+	local Big, key = self.ctx:Get("Big"), self.ctx:Get("Mount"):Lead()
+	local size = key and Big:Size(key) or 0
+	return key ~= nil and size > 0 and Big:Wish(key, size - 1) and Big:Free() >= 1
+end
+
 function Place:Glow(): boolean
 	local ctx = self.ctx
-	if not self:_may() or not self:_near() then
+	local may = self:_may()
+	if not may or not self:_near() or not self.chest then
 		return false
 	end
-	self.sent = ctx:Now()
-	if self.see.phase == "up" then
-		ctx.Stage.Buzz("light")
-		ctx.Stage.Sound:Play("squeak", { pitch = 0.6, volume = 0.6 })
+	self:_stroke()
+	if may == "stroke" then
+		return true
+	elseif may == "cloud" then
+		self.sent = ctx:Now()
 		task.spawn(function()
 			ctx.Net:Request("Up", {})
 		end)
 		return true
-	elseif self.see.phase ~= "call" and ctx:Get("Big"):Free() < 1 then
-		ctx:Get("Big"):Lights():Try(ctx.Player.UserId, self.chest, 1)
+	elseif may == "heart" and ctx:Get("Big"):Free() < 1 and not self:_ofMine() then
+		ctx:Get("Big"):Lights():Try(ctx.Player.UserId, self.chest, 1) -- it goes there, shakes its head and comes home
 		ctx.Stage.Sound:Play("size.no")
 		return true
 	end
+	self.sent = ctx:Now()
 	-- at once: the light flies, she looks up; the server only has to say no
 	self:_light(ctx.Player.UserId)
-	ctx.Stage.Buzz("light")
 	task.spawn(function()
-		ctx.Net:Request("Glow", {})
+		for _ = 1, 3 do
+			local ok, why = ctx.Net:Request("Glow", {})
+			if ok or why ~= "light" then
+				return
+			end
+			task.wait(0.3) -- she is still getting smaller there
+		end
 	end)
 	return true
 end
@@ -209,7 +262,11 @@ function Place:_fingers()
 	end
 	Big:Fingers("warm", function(input: any, by: number?): boolean
 		if input == nil then
-			return by == 1 and self:_near() and self:Glow()
+			local gives = by == 1
+				and self:_near()
+				and self:_may() == "heart"
+				and self.ctx:Get("Big"):Free() >= 1
+			return gives and self:Glow() -- else the key does what it always does: it makes larger
 		elseif on(input) then
 			hold = { input = input, y = input.Position.Y }
 			return true
@@ -249,7 +306,8 @@ function Place:_offer()
 				x = self.see.x,
 				z = self.see.z,
 				up = 7,
-				reach = if want == "cloud" then Config.HANDS - 5 else HAND,
+				reach = if want == "cloud" then Config.HANDS - 5 else HAND + self:_tall() / 2,
+				text = WORDS[want],
 				order = 5,
 				fn = function()
 					self:Glow()
@@ -294,24 +352,45 @@ function Place:_garden(now: number, dt: number)
 	self:_scale(self.frost, C(at + V(0, 0.04, 0)), 1.95 * max(self.ice, 0.001))
 	-- flowers, from her paws outwards
 	local want = math.floor(clamp((warm - 0.12) / 0.8, 0, 1) * FLOWERS)
+	-- touched, she shows what is missing: the buds that are not open yet, grey and small
+	local open = want
+	self.show = max(0, self.show - dt)
+	if small and self.show > 0 then
+		want = FLOWERS
+	end
+	local seen = 1 + self:_tall() / 16 * clamp(self.show, 0, 1)
 	while #self.flowers < want do
 		local n = #self.flowers + 1
 		local a, r = n * 2.399963 + 0.6, 5.2 + 1.75 * math.sqrt(n)
 		local x, z = see.x + cos(a) * r, see.z + sin(a) * r
 		local one = Kit:Put("warm/flower", C(), { colour = PETALS[n % #PETALS + 1], shadow = false })
-		self.flowers[n] = { thing = one, at = V(x, ground(x, z), z), size = 0, turn = a, n = n }
+		self.flowers[n] = {
+			thing = one,
+			n = n,
+			petal = PETALS[n % #PETALS + 1],
+			at = V(x, ground(x, z), z),
+			size = 0,
+			turn = a,
+		}
 	end
 	while #self.flowers > want do
 		Kit:Drop(table.remove(self.flowers).thing)
 	end
 	for _, one in self.flowers do
-		if one.size < 0.999 or (one.n + math.floor(now * 60)) % 4 == 0 then
+		local bud = one.n > open
+		if bud ~= one.bud then
+			one.bud = bud
+			for _, row in self:_parts(one.thing) do
+				row.part.Color = if bud then GREY else one.petal
+			end
+		end
+		if one.size < 0.999 or self.show > 0 or (one.n + math.floor(now * 60)) % 4 == 0 then
 			one.size += (1 - one.size) * (1 - exp(-5 * dt))
 			local u = one.size * (1 + 0.35 * sin(one.size * math.pi))
 			self:_scale(
 				one.thing,
 				C(one.at) * A(0.12 * sin(now * 1.3 + one.n), one.turn, 0.1 * sin(now * 1.1 + one.n * 2)),
-				(1.3 + 0.5 * (one.n % 3)) * u + 0.001
+				(1.3 + 0.5 * (one.n % 3)) * u * seen * (if bud then 0.6 else 1) + 0.001
 			)
 		end
 	end
@@ -321,6 +400,11 @@ function Place:_garden(now: number, dt: number)
 	-- From far away it is a large one high over her: who comes down the road sees that it snows there, on one spot.
 	local eye = Workspace.CurrentCamera.CFrame.Position
 	local far = clamp(((eye - at).Magnitude - 60) / 130, 0, 1)
+	if self:_near() then -- a house that stands before her hides her: her cloud climbs over it
+		far = max(far, clamp((self:_tall() - 7) / 20, 0, 1))
+	end
+	self.high = (self.high or far) + (far - (self.high or far)) * (1 - exp(-3 * dt))
+	far = self.high
 	local cloud = at + V(sin(now * 0.4) * 0.7, 12.5 + 0.4 * sin(now * 0.9) + 21 * far, cos(now * 0.33) * 0.5)
 	self:_scale(
 		self.cloud,
@@ -386,6 +470,7 @@ function Place:Step(see: any, now: number, dt: number)
 		self.pop = clamp(self.pop + self.speed * math.min(dt, 0.05) / 2, -0.16, 0.22)
 	end
 	self.glad = max(0, self.glad - dt)
+	self.ear = max(0, self.ear - dt / 1.1)
 	local phase, t = see.phase, now - see.since
 	local mood = if self.glad > 0 then "glad" elseif self.warm < 0.45 then "cold" else "calm"
 	local how: any = {
@@ -398,6 +483,7 @@ function Place:Step(see: any, now: number, dt: number)
 		blanket = 1,
 		look = self:_look(),
 		pop = self.pop,
+		ear = self.ear,
 	}
 	local Land = self.ctx:Get("Land")
 	local dark = if Land.Dark then Land:Dark() else 0
@@ -417,7 +503,7 @@ function Place:Step(see: any, now: number, dt: number)
 			Sound:Note(self.beat % 12, { volume = 0.6 })
 			self.ctx.Stage.Fx:Wave(
 				foot.Position + V(0, 0.4, 0),
-				{ size = 12, colour = Color3.fromRGB(255, 220, 130) }
+				{ size = 1.6, colour = Color3.fromRGB(255, 220, 130) }
 			)
 		end
 	elseif phase == "rise" or phase == "up" or phase == "down" then

@@ -27,6 +27,10 @@ throws one to its tip, and down it goes.
   takes about 55 minutes, and what is missing is there at the next hour, in the next land.
 - It is the same cat in every land. Her fur is painted in light and shade only, its colour comes from her warmth. One body from 5.5 to 430 studs, no light
   of its own.
+- **Every touch is answered**, at once and as large as whoever touches (`Place:_stroke`): a wave of warmth, hearts (over his own head when he is a house), a
+  purr, an ear. There is a button as long as she can be reached, also while a hand rests and while she sleeps; then it only strokes.
+- After a touch the buds round her show what is missing: grey and small are the lights she still wants.
+- **All her lights in her own body?** Then the kitten gets one of those: she becomes one size smaller, and the light that comes free flies.
 - **She grows backwards:** her front paws stay where they were, her back goes into the meadow (`TAKEN.md`).
 - She grows in six breaths, not evenly: each one holds still long enough to be seen.
 - Everybody comes down on a star, to where she looks (620 studs, dry ground, this land); else beside the kitten.

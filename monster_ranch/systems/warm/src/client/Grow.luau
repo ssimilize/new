@@ -93,7 +93,7 @@ function Grow:_sounds(see: any, t: number)
 			Stage.Sound:Note(one[3], { volume = 1 })
 			Stage.Camera:Shake(one[2], foot)
 			Stage.Ground:Jolt(foot, one[2] * 2)
-			Stage.Fx:Wave(foot + V(0, 0.6, 0), { size = 6 + size * 0.5, colour = GOLD })
+			Stage.Fx:Wave(foot + V(0, 0.6, 0), { size = 0.8 + size * 0.05, colour = GOLD })
 			for i = 1, 6 do
 				local a = i / 6 * 6.283
 				local r = 4 + size * 0.42
