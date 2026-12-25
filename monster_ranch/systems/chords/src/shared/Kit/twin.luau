@@ -138,23 +138,6 @@ local Kit = {
 		shape:Paint(MINT, function(x: number): boolean
 			return x < 0
 		end)
-		-- spots: large ones on her side, rings on his
-		for n = 0, 6 do
-			local a = 0.55 + n * 0.42
-			local y = 0.55 + 1.35 * ((n * 3) % 7) / 7
-			local r = math.sqrt(math.max(0.05, 1 - ((y - 1.1) / 1.32) ^ 2)) * 0.955
-			for side = -1, 1, 2 do
-				local size = 0.24 + 0.1 * (n % 3)
-				shape:Add(
-					Shape.ball(Vector3.new(size, size * 1.1, 0.12), 1)
-						:Paint(if side < 0 then 0xC9F7E4 else 0xFFDDB8)
-						:Turn(0, side * math.deg(a), 0),
-					side * math.sin(a) * r,
-					y,
-					math.cos(a) * r
-				)
-			end
-		end
 		-- the seam between the two
 		local seam = {}
 		for n = 0, 26 do
@@ -162,7 +145,37 @@ local Kit = {
 			seam[n + 1] = { 0, 1.2 - 1.22 * math.cos(t), 0.99 * math.sin(t) * (1 - 0.08 * -math.cos(t)) }
 		end
 		shape:Add(Shape.tube(seam, 0.05, { sides = 5, smooth = 1, colour = CREAM }))
-		return Craft.toon(shape, { unit = 2, seed = 2, shine = 0.3 })
+		local pieces = Craft.toon(shape, { unit = 2, seed = 2, shine = 0.3 })
+		-- round spots that lie on it, without a line of their own
+		local round = {}
+		for n = 0, 9 do
+			local a = n / 10 * 2 * math.pi
+			round[n + 1] = { math.sin(a) / 2, math.cos(a) / 2 }
+		end
+		for n = 0, 6 do
+			local a = 0.55 + n * 0.42
+			local y = 0.55 + 1.35 * ((n * 3) % 7) / 7
+			local lean = (y - 1.1) / 1.32
+			local r = math.sqrt(1 - lean * lean) * 0.965
+			local size = 0.3 + 0.12 * (n % 3)
+			for side = -1, 1, 2 do
+				local line = {}
+				for m, point in round do
+					line[m] = { point[1] * size, point[2] * size * 1.12 }
+				end
+				pieces[1].shape:Add(
+					Shape.slab(line, 0.1, { puff = 0.03, rings = 1 })
+						:Paint(if side < 0 then 0xC9F7E4 else 0xFFDDB8)
+						:Turn(-math.deg(math.asin(lean)), 0, 0)
+						:Turn(0, side * math.deg(a), 0)
+						:Bare(),
+					side * math.sin(a) * r,
+					y,
+					math.cos(a) * r
+				)
+			end
+		end
+		return pieces
 	end,
 	["chords/twinheart"] = function(make)
 		local Shape, Craft = make.Shape, make.Craft
