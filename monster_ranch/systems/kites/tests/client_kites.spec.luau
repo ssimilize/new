@@ -1,0 +1,121 @@
+-- One player on a small phone with the real client: she steps on a reel, flies with one thumb to the end, and what she caught hangs there.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Config, Spot, Wind =
+		t.Shared("Kites", "Config"), t.Shared("Kites", "Spot"), t.Shared("Kites", "Wind")
+	local FRAME = 1 / 30
+
+	local function phone(seconds)
+		local h = t.TestKernel.new({
+			systems = { "big", "land", "friends", "mount", "bag", "wild", "hold", "kites" },
+			startTime = 1_800_000_720,
+		})
+		local p = h:Join()
+		local w =
+			{ h = h, p = p, Mount = h:System("Mount"), Big = h:System("Big"), Kites = h:System("Kites") }
+		h:System("Friends"):Join(p, { line = "budling", stuff = "ink", way = "giveBack", start = 1 })
+		h:Advance(1)
+		local c = t.ClientHarness.new(h, p, {
+			clients = { "big", "land", "friends", "mount", "bag", "hud", "folk", "wild", "hero", "kites" },
+			viewport = t.Roblox.Vector2.new(568, 320),
+		})
+		w.c = c
+		c:Advance(1, FRAME)
+		w.see = w.Kites:Blow("toon", seconds, "breeze", 7)
+		local x, z = Spot.at(Config.HILLS.toon, 0, -6)
+		w.Mount:Put(p, x, h:System("Land"):Height(x, z), z, "film")
+		c:Advance(1, FRAME)
+		w.Client = c.kernel:Get("Kites")
+		c:Advance(3, FRAME)
+		function w.Goes(side)
+			local px, pz = Spot.at(Config.HILLS.toon, side, 0)
+			w.Mount:Put(p, px, h:System("Land"):Height(px, pz), pz, "film")
+		end
+		function w.Tap(size)
+			local ladder = c.kernel:Get("Hud"):Find("ladder")
+			c:Click(assert(ladder and ladder:FindFirstChild("Size" .. size, true), "no silhouette"))
+		end
+		function w.Now()
+			return h.kernel.Clock.Unix() - w.see.from
+		end
+		return w
+	end
+
+	describe("Kites on a phone", function()
+		it("flies from the reel to the washing line, with one thumb", function()
+			local w = phone(75)
+			local c, p = w.c, w.p
+			expect(w.Client:Hill() ~= nil).toBe(true)
+			w.Goes(0)
+			local waited = 0
+			while not w.Client:Mine() and waited < 4 do
+				c:Advance(0.1, FRAME)
+				waited += 0.1
+			end
+			local kite = w.Client:Mine()
+			expect(kite ~= nil).toBe(true)
+			expect(waited < 1.6).toBe(true) -- she stands there, and has it
+			-- The answer to the thumb: within a tenth of a second it moves.
+			c:Advance(1.5, FRAME)
+			local before = kite.flight.y
+			w.Tap(0)
+			c:Advance(0.1, FRAME)
+			expect(kite.flight.vy > 8).toBe(true)
+			c:Advance(0.5, FRAME)
+			expect(kite.flight.y > before + 5).toBe(true)
+			local gusts = Wind.gusts(w.see.seed, w.see.till - w.see.from)
+			local items = Wind.stream(w.see.seed, w.Kites:Of(p).place, gusts, w.see.till - w.see.from)
+			local most, near = 0, true
+			while w.Client:Mine() do
+				local now, want = w.Now(), 1
+				for _, item in items do
+					if item.at > now - 0.15 then
+						want = 3 - item.lane
+						break
+					end
+				end
+				local gust = Wind.next(gusts, now)
+				if gust and now > gust.at - 0.8 then
+					want = math.max(want, gust.need)
+				end
+				if c.kernel:Get("Mount"):Size() ~= want then
+					w.Tap(want)
+				end
+				c:Advance(0.2, FRAME)
+				local mine, theirs = w.Client:Mine(), w.Kites:Of(p)
+				if mine and theirs then
+					most = math.max(most, #mine.tail)
+					near = near and math.abs(#mine.tail - math.min(theirs.n, Config.SHOWN)) <= 2
+				end
+			end
+			expect(most >= 10).toBe(true)
+			expect(near).toBe(true)
+			c:Advance(4.5, FRAME)
+			expect(w.Mount:Busy(p)).toBeNil()
+			expect(c.kernel:Get("Mount"):Busy()).toBeNil()
+			expect(#w.Kites:Lines("toon").things >= 10).toBe(true)
+			expect(#w.Client:Hill().line).toBe(#w.Kites:Lines("toon").things)
+			-- She stands beside her reel, not under the clouds.
+			local at = c.kernel:Get("Mount"):Place().Position
+			expect(math.abs(at.X - Config.HILLS.toon.x) < 20).toBe(true)
+			expect(math.abs(at.Z - Config.HILLS.toon.z) < 20).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end)
+		it("who is too small loses it to the hay, and has it back in five seconds", function()
+			local w = phone(60)
+			local c = w.c
+			w.Goes(0)
+			c:Advance(1.2, FRAME)
+			local first = Wind.gusts(w.see.seed, w.see.till - w.see.from)[1]
+			w.Tap(0)
+			c:Advance(first.at - w.Now() + 1.4, FRAME)
+			local kite = w.Client:Mine()
+			expect(kite.flight.mode).toBe("snap")
+			expect(w.Kites:Of(w.p).gone ~= false).toBe(true)
+			w.Tap(1)
+			c:Advance(4.6, FRAME)
+			expect(kite.flight.mode).toBe("fly")
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+end

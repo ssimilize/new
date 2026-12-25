@@ -1,0 +1,28 @@
+-- The four pictures: ropes into the clouds from afar, a long tail before a storm, two that touch noses, the hay; and the line at the end.
+-- python tools/shot.py kites/hill --size 1136x640
+return function(s)
+	local w = require("./Set")(s, { hour = 16.5, seed = 7 })
+	w.Puts(150, 330)
+	w.Live(6)
+	w.Eye(Vector3.new(60, 26, 560), Vector3.new(0, 130, 0), 62)
+	w.Shot("from afar")
+	w.Puts(0, -4)
+	w.Live(3)
+	w.Hold(1)
+	w.Live(26, "good")
+	w.Eye(Vector3.new(-26, 7, -20), Vector3.new(4, 17, 26), 62)
+	w.Shot("the tail grows")
+	w.Eye(nil)
+	-- too small for the next gust
+	local gusts = w.Wind.gusts(w.see.seed, w.see.till - w.see.from)
+	local next = w.Wind.next(gusts, w.Now() + 1.5)
+	w.Live(next.at - w.Now() - 0.35, "good")
+	w.Size(0)
+	w.Live(0.3)
+	w.Shot("the trees say it")
+	w.Live(1.35)
+	w.Shot("torn")
+	w.Live(1.7)
+	w.Eye(Vector3.new(14, 8, 38), Vector3.new(0, 8, 66), 56)
+	w.Shot("in the hay")
+end

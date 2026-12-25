@@ -1,0 +1,16 @@
+-- A long tail before a thunder sky, on the phone and as a picture; the line until sunrise.  python tools/shot.py kites/storm --size 1136x640
+return function(s)
+	local w = require("./Set")(s, { hour = 18, coat = "thunder", seed = 11, seconds = 90 })
+	w.Hold(1)
+	w.Live(42, "good")
+	w.Size(1)
+	w.Live(1.5)
+	w.Shot("as she sees it")
+	w.Eye(Vector3.new(-20, 4, -6), Vector3.new(4, 20, 30), 66)
+	w.Shot("tail before the storm")
+	w.Eye(nil)
+	w.Live(math.max(0.1, 90 - w.Now() - 7), "good")
+	w.Shot("up to the clouds")
+	w.Live(9.2)
+	w.Shot("the line")
+end

@@ -84,11 +84,10 @@ return function(t)
 				expect(w.Kites:Of(p)).toBeNil()
 				expect(w.Mount:Busy(p)).toBeNil()
 				local got = w.Bag:Count(p, "star") - stars
-				expect(got >= Config.FULL * Config.STARS).toBe(true)
-				expect(got <= Config.FULL * (Config.STARS + Config.SHEEPS)).toBe(true)
+				expect(got).toBe(Config.FULL * Config.STARS)
 				local lines = w.Kites:Lines("toon")
 				expect(#lines.things > 10).toBe(true)
-				-- The same day once more: for fun, not for stars.
+				-- The same day once more: for fun, and a tenth of the stars: two minutes.
 				w.see = w.Kites:Blow("toon", 70, "storm", 8)
 				w.Puts(p, 30, -30)
 				w.Live(1)
@@ -97,7 +96,9 @@ return function(t)
 				expect(w.Kites:Of(p) ~= nil).toBe(true)
 				local before = w.Bag:Count(p, "star")
 				w.Live(75, plays(w, p))
-				expect(w.Bag:Count(p, "star")).toBe(before)
+				expect(w.Bag:Count(p, "star") - before).toBe(
+					math.floor(2 * Config.STARS * Config.AFTER + 0.5)
+				)
 				-- Until the sun rises.
 				w.h:Advance(24 * 60)
 				w.Live(2)

@@ -50,6 +50,14 @@ function Mine.new(world: any, kite: any): any
 			self:Leave()
 		end)
 	end
+	-- While somebody has her the ladder does nothing by itself. Here it is everything.
+	ctx:Get("Big"):OnTap(WHY, function(size)
+		local lead = ctx:Get("Mount"):Lead()
+		if lead then
+			ctx:Get("Big"):Wish(lead, size)
+		end
+		return true
+	end)
 	self.film = ctx.Stage.Camera:Take({
 		name = "Kites",
 		priority = 6,
@@ -309,6 +317,7 @@ function Mine:Destroy()
 	if self.door then
 		self.door()
 	end
+	self.ctx:Get("Big"):OnTap(WHY, nil)
 	self.wind:Stop(0.8)
 	self.film:Release(1)
 	local kite, Mount = self.kite, self.ctx:Get("Mount")

@@ -10,10 +10,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Kites.Config)
 
-local Kites =
-	{ Name = "Kites", Dependencies = { "Land", "Mount", "Folk" }, OptionalDependencies = { "Hud", "Hero" } }
+local Kites = {
+	Name = "Kites",
+	Dependencies = { "Big", "Land", "Mount", "Folk" },
+	OptionalDependencies = { "Hud", "Hero" },
+}
 
 local NEAR, AWAY, KEEPS = 500, 700, 60 -- studs, studs, seconds
+local PATIENT = 3 -- seconds it waits for its shapes; then the hill stands there with what there is
 local FAR = 2600 -- from further away there is nothing to see
 local CLOTH = { -- to the side, ahead, how high, how large, the colour of its rope
 	{ "far_star", -34, 62, 176, 1, Color3.fromRGB(255, 201, 60) },
@@ -23,7 +27,7 @@ local CLOTH = { -- to the side, ahead, how high, how large, the colour of its ro
 
 local ctx: any
 local hill: any = nil
-local gone = 0
+local gone, came = 0, 0
 local signs: { [string]: any } = {}
 local time = 0
 
@@ -115,8 +119,9 @@ function Kites:Near(id: string?)
 	end
 	if id and not hill then
 		local Hill = (require :: any)(script.Hill)
-		if ctx.World.Kit:Expect(Hill.names(id)) then
-			hill, gone = Hill.new(ctx, id), 0
+		came = if came == 0 then time else came
+		if ctx.World.Kit:Expect(Hill.names(id)) or time - came > PATIENT then
+			hill, gone, came = Hill.new(ctx, id), 0, 0
 		end
 	end
 end

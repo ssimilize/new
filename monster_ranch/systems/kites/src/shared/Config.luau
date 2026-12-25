@@ -149,9 +149,9 @@ return {
 	CLOSE = 0.52, -- they touch when they are nearer than this share of their two heights ..
 	CLOSEST = 11, -- .. but never from further apart than this
 
-	STARS = 90, -- for a minute in which something was caught
-	FULL = 4, -- minutes a day on each hill that count
-	SHEEPS = 20, -- stars for each sheep that stands on its feet again, within the same minutes
+	STARS = 130, -- for a minute in which something was caught (NUMBERS.md 22 H, MORE.md rule 11)
+	FULL = 4, -- so many minutes a day of the land on each hill: one whole breeze ..
+	AFTER = 0.1, -- .. every further one is worth this share
 	SUNRISE = 6, -- until then the line hangs there
 	HANGS = 24, -- things on one line; who comes later hangs hers over the oldest
 }

@@ -18,7 +18,8 @@
 	  Kites:Of(player) -> kite, hill | nil           Kites:Now(hill) -> wind | nil       Kites:Lines(hill) -> { sun, things }
 
 	Cheats    A client says where she stands, 10 studs to either side at most. Size, touch, rope and sheep are the server's. Whoever holds a rope and
-	          does nothing gets no star: a minute counts only when something has hung on in it, and only FULL of them a day on each hill.
+	          does nothing gets no star: a minute counts only when something has hung on in it, FULL of them a day on each hill,
+	          every further one a tenth (Config.AFTER).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -246,13 +247,15 @@ local function pay(player: any, id: string, live: any): number
 	for _ in live.minutes do
 		count += 1
 	end
-	count = math.min(count, Config.FULL - day.n)
-	if count <= 0 then
+	if count == 0 then
 		return 0
 	end
-	day.n += count
-	ctx:Dirty(player, "days", id)
-	local stars = count * Config.STARS + math.min(live.sheeps, count) * Config.SHEEPS
+	local full = math.clamp(Config.FULL - day.n, 0, count)
+	if full > 0 then
+		day.n += full
+		ctx:Dirty(player, "days", id)
+	end
+	local stars = math.floor(Config.STARS * (full + (count - full) * Config.AFTER) + 0.5)
 	return Bag:Add(player, "star", "all", stars, WHY)
 end
 
@@ -352,7 +355,7 @@ local function touch(id: string, key: string, live: any, t: number, size: number
 				kite.n += 1
 				live.flight.tail = kite.n
 			end
-			live.minutes[t // 60] = true
+			live.minutes[math.floor(t / 60)] = true
 			dirty(id, key)
 			if live.player then
 				ctx.Net:Fire(live.player, "Caught", { id = item.id, kind = item.kind })

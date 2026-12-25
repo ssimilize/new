@@ -80,11 +80,6 @@ function Kite:Row(row: any)
 	if not self.mine then
 		-- What the server has seen: the last few of them.
 		local tail = row.tail
-		for at = #self.tail + 1, #self.tail + max(0, row.n - (self.shown or 0)) do
-			if at > OTHERS then
-				self:_off(1)
-			end
-		end
 		local new = math.min(OTHERS, row.n - (self.shown or 0), #tail)
 		for i = #tail - new + 1, #tail do
 			self:Hang(Spot.KINDS[tail[i]])

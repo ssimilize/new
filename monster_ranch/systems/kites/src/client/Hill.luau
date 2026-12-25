@@ -305,7 +305,6 @@ function Hill:Nosed(a: string, b: string)
 	Stage.Sound:Play("squeak", { at = at, pitch = 1.3, delay = 0.12 })
 	one.flight.vx += 9 * math.sign(one.x + Spot.offset(one.n) - two.x - Spot.offset(two.n) + 0.01)
 	two.flight.vx -= 9 * math.sign(one.x + Spot.offset(one.n) - two.x - Spot.offset(two.n) + 0.01)
-	one.nose, two.nose = 1.2, 1.2
 end
 
 -- The rope is in. A look back at what hangs there now: that is the picture to show a friend.
@@ -383,19 +382,19 @@ function Hill:Step(dt: number, now: number)
 				self:_ends(key)
 			end
 		end
-		local world = {
-			ctx = self.ctx,
-			air = self.air,
-			folder = self.folder,
-			gusts = self.gusts,
-			wind = self.wind,
-			place = self.hill,
-			hill = self,
-			colours = COLOURS,
-		}
 		for key, row in see.kites do
 			local kite = self.kites[key]
 			if not kite then
+				local world = {
+					ctx = self.ctx,
+					air = self.air,
+					folder = self.folder,
+					gusts = self.gusts,
+					wind = self.wind,
+					place = self.hill,
+					hill = self,
+					colours = COLOURS,
+				}
 				kite = Kite.new(world, key, row)
 				kite.since = row.since
 				self.kites[key] = kite
