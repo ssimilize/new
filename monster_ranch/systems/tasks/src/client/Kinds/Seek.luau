@@ -363,7 +363,9 @@ function Seek:Step(dt: number)
 		else
 			if not row.away then
 				row.away = true
-				shelf.Stage.Fx:Burst("poof", row.thing.cframe.Position, { size = 0.6 })
+				if row.thing.cframe then -- nil for whoever comes here when they have long been hidden
+					shelf.Stage.Fx:Burst("poof", row.thing.cframe.Position, { size = 0.6 })
+				end
 			end
 			row.thing:Place(CF(row.at.X, row.at.Y - 60, row.at.Z), 2 * SIT) -- out of the way until it is found
 			if gone > (if now.by == shelf.Me then now.count else Plan.COUNT) - 0.6 then

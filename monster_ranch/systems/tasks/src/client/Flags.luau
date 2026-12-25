@@ -85,6 +85,7 @@ function Flags.new(shelf: any, place: any, view: any): any
 		{ shelf = shelf, place = place, at = at, time = 0, looked = -9, flags = {}, flies = {}, made = {} },
 		Flags
 	) :: any
+	self.pen = view.pen -- of a herd: the next one has it elsewhere
 	self.ribbons = {}
 	self.line = shelf.Kit:Put("toon/task_flagline", at)
 	for n, sign in SIGNS do

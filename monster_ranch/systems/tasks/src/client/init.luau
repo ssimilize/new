@@ -199,6 +199,9 @@ local function look()
 		local view = views[task]
 		if view and far > GONE then
 			drop(task)
+		elseif view and lines[task] and lines[task].pen ~= view.pen then
+			lines[task]:Destroy()
+			lines[task] = Flags.new(Dress.of(shelf, place.land), place, view)
 		elseif not view and far < SEE and place and kinds[place.kind] then
 			views[task] = kinds[place.kind].new(Dress.of(shelf, place.land), place, state)
 			owed[task] = { time = 0, turn = 0 }

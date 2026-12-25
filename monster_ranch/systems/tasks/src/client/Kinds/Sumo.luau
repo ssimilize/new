@@ -251,7 +251,7 @@ function Sumo:Step(dt: number)
 				* TURN(-t * 2 * math.pi, 0, 0)
 				* CF(0, -studs / 2, 0)
 		else
-			if not self.splat then
+			if not self.splat and self.thing.model then -- a view that is built just now has no model yet
 				self.splat = true
 				shelf.Stage.Fx:Burst("land", land, { size = 1 + now.size })
 				shelf.Stage.Sound:Play("bounce", { at = land, pitch = 0.6 })

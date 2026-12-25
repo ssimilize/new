@@ -313,11 +313,7 @@ function Machine:_throw()
 		self.shelf.Stage.Sound:Play("bounce", { at = self.pads[on].Position })
 		self.shelf.Stage.Fx:Burst("dust", self.pads[on].Position, { size = 1.4 })
 	end
-	if not on then
-		self.stood = 0
-	elseif self.done then
-		self.stood = on
-	end
+	self.stood = on or 0 -- also before it goes: who has solved it stands on a plate
 end
 
 function Machine:Step(dt: number)

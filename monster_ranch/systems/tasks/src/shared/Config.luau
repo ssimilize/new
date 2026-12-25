@@ -487,7 +487,7 @@ return {
 		wetrun = {
 			module = "WetRun",
 			verb = "steer",
-			icon = "map",
+			icon = "drop",
 			length = "short",
 			mood = "wild",
 			seconds = 8,

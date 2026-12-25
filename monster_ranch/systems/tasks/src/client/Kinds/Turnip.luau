@@ -150,7 +150,7 @@ end
 function Turnip:Feast(stars: number)
 	local at, stage, mount = self.frame.Position + V(0, 10, 0), self.shelf.Stage, self.shelf.Mount
 	stage.Moment("bullseye", at)
-	stage.Fx:Burst("leaves", at, { size = 3 })
+	stage.Fx:Burst("petals", at, { size = 3 })
 	stage.Sound:Play("rocket", { at = at, pitch = 0.8 })
 	stage.Buzz("heavy")
 	if (mount:Place().Position - self.frame.Position).Magnitude < NEAR then

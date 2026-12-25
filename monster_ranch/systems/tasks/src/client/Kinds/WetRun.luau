@@ -162,7 +162,7 @@ function WetRun:_drops()
 	while #self.balls > want do
 		local last = table.remove(self.balls)
 		self.shelf.Stage.Fx:Burst("splash", last.Position, { colour = self.colour, size = 0.8 })
-		self.shelf.Stage.Sound:Play("drop", { at = last.Position, pitch = 1.3, volume = 0.6 })
+		self.shelf.Stage.Sound:Play("plink", { at = last.Position, pitch = 1.3, volume = 0.6 })
 		last:Destroy()
 	end
 	if want == 0 then
@@ -238,7 +238,7 @@ function WetRun:Oops(what: string)
 			body:Do("shake", {})
 		end
 		shelf.Stage.Fx:Burst("dust", at, { size = 1.5 })
-		shelf.Stage.Sound:Play("puff", { at = at })
+		shelf.Stage.Sound:Play("pop", { at = at })
 	end
 end
 

@@ -53,7 +53,7 @@ local function show(hitch: any)
 	if now.act ~= hitch.act then
 		now.act, now.since, now.from, now.beat = hitch.act, time, now.at, 0
 		if hitch.act ~= "waits" and now.at then
-			ctx.Stage.Sound:Play("boing", { at = now.at.Position, pitch = 1.5 })
+			ctx.Stage.Sound:Play("bounce", { at = now.at.Position, pitch = 1.5 })
 			ctx.Stage.Buzz("light")
 		end
 	end

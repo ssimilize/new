@@ -51,12 +51,28 @@ local function size(thing: any): Vector3
 	return if thing:IsA("Model") then thing:GetExtentsSize() else thing.Size
 end
 
+local function arrived(natural: Vector3?, thing: any): Vector3?
+	if natural then
+		return natural
+	end
+	local now = size(thing)
+	return if now.Y > 0 then now else nil
+end
+
 local function scaled(thing: any, natural: Vector3, scale: number)
 	if thing:IsA("Model") then
 		thing:ScaleTo(scale)
 	else
 		thing.Size = natural * scale
 	end
+end
+
+-- In its own size again before it goes back to the kit: a Model keeps its factor, and the next one to take it asks in vain for the same.
+local function back(thing: any, natural: Vector3?)
+	if natural and natural.Y > 0 then
+		scaled(thing, natural, 1)
+	end
+	shelf.Kit:Drop(thing)
 end
 
 function Slide.after(task: string): boolean
@@ -79,8 +95,8 @@ local function hide()
 	end
 	for _, one in over.list do
 		one.stop()
-		shelf.Kit:Drop(one.cloud)
-		shelf.Kit:Drop(one.thing)
+		back(one.cloud, one.wide)
+		back(one.thing, one.natural)
 	end
 	over = nil
 end
@@ -92,8 +108,6 @@ local function show(place: any)
 		local one = { place = other, at = over.at } :: any
 		one.cloud = shelf.Kit:Put("toon/work_thought", away, { shadow = false })
 		one.thing = shelf.Kit:Put(other.by, away, { shadow = false })
-		one.wide, one.natural = size(one.cloud), size(one.thing)
-		one.scale = ROOM / math.max(one.natural.Y, one.natural.X * 0.8, one.natural.Z * 0.8)
 		one.stop = ctx.UI.Touch({
 			At = function()
 				return one.at
@@ -135,8 +149,16 @@ local function float(dt: number)
 		local flat = V(eye.Position.X, one.at.Y, eye.Position.Z)
 		if (flat - one.at).Magnitude > 0.5 then
 			local face = CFrame.lookAt(one.at, flat) * TURN(0, math.pi, 0) -- its front, +z, to the eye
-			scaled(one.cloud, one.wide, CLOUD * pop)
-			scaled(one.thing, one.natural, one.scale * CLOUD * pop)
+			-- what has not arrived yet has no size, and nothing is made of that
+			one.wide, one.natural = arrived(one.wide, one.cloud), arrived(one.natural, one.thing)
+			if one.wide then
+				scaled(one.cloud, one.wide, CLOUD * pop)
+			end
+			if one.natural then
+				local natural = one.natural
+				local scale = ROOM / math.max(natural.Y, natural.X * 0.8, natural.Z * 0.8)
+				scaled(one.thing, natural, scale * CLOUD * pop)
+			end
 			one.cloud:PivotTo(face)
 			one.thing:PivotTo(
 				face
@@ -215,8 +237,6 @@ local function begin(now: any)
 	for n = 1, THINGS do
 		local recipe = kinds[(n - 1) % #kinds + 1]
 		local thing = shelf.Kit:Put(recipe, base * CF(0, 4, 20), { shadow = false })
-		local natural = size(thing)
-		scaled(thing, natural, 2.6 / math.max(natural.X, natural.Y, natural.Z))
 		local a = n * 2.4 -- round and round, never in her way
 		ride.flies[n] =
 			{ thing = thing, x = math.sin(a) * 8.5, y = 6.5 + math.cos(a) * 4.5, z = 18 + n * 8, turn = n }
@@ -248,7 +268,7 @@ local function finish()
 		was.kit:Drop(thing)
 	end
 	for _, one in was.flies do
-		shelf.Kit:Drop(one.thing)
+		back(one.thing, one.natural)
 	end
 	for _, one in was.lamps do
 		one:Destroy()
@@ -285,6 +305,13 @@ local function slide(dt: number)
 	end
 	for _, one in ride.flies do
 		one.turn += dt * 5
+		if not one.natural then
+			local natural = arrived(nil, one.thing)
+			if natural then
+				one.natural = natural
+				scaled(one.thing, natural, 2.6 / math.max(natural.X, natural.Y, natural.Z))
+			end
+		end
 		one.thing:PivotTo(
 			ride.base * CF(one.x, one.y, one.z - ride.time * 14) * TURN(one.turn, one.turn * 0.7, 0)
 		)

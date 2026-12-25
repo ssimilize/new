@@ -23,6 +23,21 @@ return function(t)
 				return n
 			end
 			expect(named("work_thought")).toBe(5)
+			-- how high each thing in and over the hole is, by its name
+			local function sizes(): { [string]: number }
+				local list = {}
+				for _, child in c.globals.workspace:GetChildren() do
+					if
+						child:IsA("Model")
+						and (child:GetPivot().Position - c.kernel:Get("Mount"):Place().Position).Magnitude
+							< 60
+					then
+						list[child.Name] = math.round(child:GetExtentsSize().Y * 10)
+					end
+				end
+				return list
+			end
+			local first = sizes()
 
 			h:Call(p, "Tasks.Slide", { from = "drain", to = "posy_root" })
 			local base = t.Roblox.CFrame.new(from.x, Plan.UNDER, from.z)
@@ -48,6 +63,19 @@ return function(t)
 			expect((at.x - to.x) ^ 2 + (at.z - to.z) ^ 2 < 40 ^ 2).toBe(true)
 			local eye = c.globals.workspace.CurrentCamera.CFrame.Position
 			expect(eye.Y > 0).toBe(true)
+			-- the second time everything over the hole is as large as the first: a model of the kit keeps no factor
+			r:Go(from.x + 5, from.z + 5)
+			r:Size(0)
+			c:Advance(3, FRAME)
+			expect(named("work_thought")).toBe(5)
+			for name, high in sizes() do
+				if first[name] and string.find(name, "/", 1, true) then
+					expect({ name, math.abs(high - first[name]) <= math.max(3, first[name] * 0.1) }).toEqual({
+						name,
+						true,
+					})
+				end
+			end
 			expect(c:Problems()).toEqual({})
 		end)
 	end)
