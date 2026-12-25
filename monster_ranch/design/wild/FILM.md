@@ -46,7 +46,7 @@ A shot that cannot be taken yet is the most important hole of its lane.
 
 | # | Take | When | Good | To mend |
 |---|---|---|---|---|
-| 1, 3, 10 | `bus5_ride_1` | 25 Dec, 01:00Z | kitten, horse, house, hill in one go; the dog mountain beneath her; the cloud beside a hill | the hill was veiled and the hero danced alone in the air (mended, a57c1486); first 3 s the road fills half the picture; 12 to 21 pictures a second from kitten to house |
+| 1, 3, 10 | `bus5_ride_1` | 25 Dec, 01:00Z | kitten, horse, house, hill in one go; the dog mountain beneath her; the cloud beside a hill | the hill was veiled and the hero danced alone in the air (mended, a57c1486); first 3 s she is under the road: the drawn ground lay at twice its height (land mended it, 0d622b93, after this build); 12 to 21 pictures a second from kitten to house |
 | 10 | `bus5_feet_1` | 25 Dec, 01:15Z | behind his curls over the whole land, the dog's back as a wall in it | veiled hill, one black moment (mended); her own castle hides her in the first 4 s; begins with the lens in white |
 | 3 | `bus5_grow_1` | 25 Dec, 01:15Z | each size beside the same red cottage: one sees what it means | black over the dog's tongue at the end (ink, mended); his nose fills the left third: stand further away from him |
 | 6 | `bus5_laws_1` | 25 Dec, 01:15Z | nine laws in 19 s, grass as high as a kitten | nobody sees which law it is: too short, from too far; 15 to 24 pictures a second |

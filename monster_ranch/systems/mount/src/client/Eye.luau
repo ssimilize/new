@@ -60,8 +60,13 @@ function Eye.new(ctx: any, height: any, look: any, see: any): any
 		chase = {}, -- Sight.follow
 		seeks = false, -- she has just become smaller: is there air where the eye wants to be?
 		over = 0, -- degrees higher, so that it passes over her own wings on its way to the hero on her head
+		arch = 0, -- how high that way has to be in its middle,
+		arc = 0, -- and how high it is
+		peak = 0.5, -- where on the way it is highest
+		asks = 0, -- seconds until it looks for that again
+		nearV = 0,
 		tight = 0, -- seconds that somebody large has been pressing the eye against her neck
-		nearing = false, -- on its way to him, not away
+		nearing = 0, -- 1: on its way to him, 0: away
 		own = {}, -- her own body, as shared/Sight wants it
 		around = {}, -- [critter] = seconds: she stands in their bodies
 		glass = {}, -- [critter] = seconds: these are seen through
@@ -150,7 +155,8 @@ end
 function Eye:Behind()
 	local who = self.who and self.who()
 	if who then
-		self.yaw, self.pitch, self.focus, self.as, self.asV = who.yaw, 0, nil, who.size, 0
+		self.yaw, self.pitch, self.focus, self.base, self.as, self.asV = who.yaw, 0, nil, nil, who.size, 0
+		self.nearV, self.nearing, self.arc, self.over = 0, 0, 0, 0
 		self.share, self.lift, self.rise, self.near, self.wait = 1, 0, 0, 0, 0
 		self.was, self.whole = who.size, 0
 	end
@@ -201,6 +207,7 @@ function Eye:Take(away: boolean)
 end
 
 local PULL = 140 -- of the spring from size to size
+local CHANGES = 12 -- a second: how fast the eye leaves the seat behind him when she becomes another size
 
 -- Smaller beside somebody large, or somebody has grown over her: first it looks where there is air for an eye as she is now, then it goes
 -- round there in one move while it comes in. The only time the picture turns by itself, and never against a finger.
@@ -273,37 +280,57 @@ function Eye:_around(dt: number, look: any, focus: Vector3)
 	look.skip = around
 end
 
--- A house and a hill have wings, drums and a castle on their backs: the eye goes over them, never through.
-local OVER, SOON = 6, 0.25 -- degrees a try; seconds ahead
-function Eye:_over(dt: number, who: any, rig: any, focus: Vector3)
-	local want = 0
-	-- right behind him it is good as it is: Seats is measured with every feather, her hull only in rough
-	local seat = self.near > 0.9 and abs(wrap(who.yaw - self.yaw)) < 0.3
-	if who.size >= 2 and who.hull and self.near > 0.01 and not seat then
+-- A house and a hill have wings, drums and a castle on their backs. The way between the whole picture of her and the seat behind the hero
+-- goes over them in an arc, as high as she needs it: looked for along the whole way, so it never has to jump when something comes.
+local WAY, HIGHER, TRIES = 9, 7, 9 -- places along the way; degrees a try
+local PEAKS = { 0.5, 0.65 } -- where on the way it is highest
+
+local function bow(near: number, peak: number): number
+	return if near <= 0 or near >= 1
+		then 0
+		else (near / peak) ^ (peak * 4) * ((1 - near) / (1 - peak)) ^ ((1 - peak) * 4)
+end
+
+function Eye:_arc(dt: number, who: any)
+	self.asks -= dt
+	local still = self.near < 0.005 or self.near > 0.995
+	if self.asks <= 0 and who.size >= 2 and who.hull then
+		self.asks = if still then 0.5 else 0.12 -- it knows the way before it sets off
 		local s, c = sin(who.yaw), cos(who.yaw)
 		local own = self.own
 		own.x, own.y, own.z, own.rx, own.rz = who.at.X, who.at.Y, who.at.Z, c, -s
 		own.tall, own.hull = who.tall, who.hull
-		local pad = who.tall * 0.02
-		-- where it is going: on its way there it is nearer to her than now
-		local near =
-			clamp(self.near + (if self.nearing then 1 - self.near else -self.near) * SOON * 1.6, 0, 1)
-		local soon = Sight.rig(self.as, near, who.tall, who.head, who.seats)
-		soon.up += who.aim or 0
-		local there = who.at
-			+ Vector3.new(c * soon.side - s * soon.ahead, soon.up, -s * soon.side - c * soon.ahead)
-		for i = 0, 9 do
-			local pitch = self.pitch + rad(self.lift + i * OVER)
-			if
-				not Sight.within(own, Sight.from(rig, focus, self.yaw, pitch, self.height), pad)
-				and not Sight.within(own, Sight.from(soon, there, self.yaw, pitch, self.height), pad)
-			then
-				want = i * OVER
-				break
+		local pad, pitch = who.tall * 0.01, self.pitch + rad(self.lift)
+		local rigs, spots = {}, {}
+		for n = 1, WAY - 1 do -- the last bit is the seat: measured with every feather, her hull is only rough
+			local rig = Sight.rig(self.as, n / WAY, who.tall, who.head, who.seats)
+			rigs[n] = rig
+			spots[n] = who.at
+				+ Vector3.new(
+					c * rig.side - s * rig.ahead,
+					rig.up + (who.aim or 0),
+					-s * rig.side - c * rig.ahead
+				)
+		end
+		local least = math.huge
+		for _, peak in PEAKS do
+			for try = 0, TRIES do
+				local hits = 0
+				if least > 0 and (still or peak == self.peak) then
+					for n = 1, WAY - 1 do
+						local over = rad(try * HIGHER * bow(n / WAY, peak))
+						local at = Sight.from(rigs[n], spots[n], self.yaw, pitch + over, self.height)
+						hits += if Sight.within(own, at, pad) then 1 else 0
+					end
+					if hits < least then
+						self.arch, self.peak, least = try * HIGHER, peak, hits
+					end
+				end
 			end
 		end
 	end
-	self.over += (want - self.over) * (1 - exp(-dt * (if want > self.over then 16 else 1.6)))
+	self.arc += (self.arch - self.arc) * (if still then 1 else 1 - exp(-dt * 7))
+	self.over = self.arc * bow(self.near, self.peak)
 end
 
 function Eye:_step(real: number): (CFrame?, number, Vector3?)
@@ -350,34 +377,43 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 			self.seeks = true
 		end
 		self.was, self.whole = who.size, Config.WHOLE
+		self.nearV = -CHANGES * self.near
 	end
 	self.whole -= dt
 	local looks = self.idle < (if who.moving then 0.9 else Config.REST)
 	if who.size < 2 or not who.head or self.whole > 0 or looks or off > 1.6 then
-		self.near += (0 - self.near) * (1 - exp(-dt * 1.4))
-		self.nearing = false
+		self.nearing = 0
 	elseif off < 1.1 then
-		self.near += (1 - self.near) * (1 - exp(-dt * 1.7))
-		self.nearing = true
+		self.nearing = 1
+	end
+	-- it sets off softly and arrives softly; when she grows under it, it has to be out of her wings at once
+	local pull = if self.whole > Config.WHOLE - 0.8 then CHANGES elseif self.nearing == 1 then 3.2 else 4
+	for _ = 1, parts do
+		self.nearV += ((self.nearing - self.near) * pull * pull - self.nearV * 2 * pull) * dt / parts
+		self.near = clamp(self.near + self.nearV * dt / parts, 0, 1)
 	end
 
 	local tall = who.tall
 	local rig = Sight.rig(as, self.near, tall, who.head, who.seats)
 	rig.up += who.aim or 0
 	local s, c = sin(who.yaw), cos(who.yaw)
-	local want = who.at + Vector3.new(c * rig.side - s * rig.ahead, rig.up, -s * rig.side - c * rig.ahead)
-	local focus = self.focus or want
-	if (focus - want).Magnitude > max(90, tall * 3) then
-		focus = want -- put somewhere else: a cut
+	-- Only where she goes is followed softly. What is of her own size (how high her head is) is there at once: when a hill becomes a
+	-- kitten the picture keeps her in its middle, and the world shoots up around her.
+	local base = self.base or who.at
+	if (base - who.at).Magnitude > max(90, tall * 3) then
+		base = who.at -- put somewhere else: a cut
 	end
 	local lag = rig.lag
 	local flat = 1 - exp(-dt / lag)
 	local up = 1 - exp(-dt / (lag * (if who.air then 1.9 else 1.2)))
-	focus = Vector3.new(
-		focus.X + (want.X - focus.X) * flat,
-		focus.Y + (want.Y - focus.Y) * up,
-		focus.Z + (want.Z - focus.Z) * flat
+	local most = 0.5 * rig.far * math.tan(rad(rig.fov / 2)) -- so high or low she may get in the picture when she falls
+	base = Vector3.new(
+		base.X + (who.at.X - base.X) * flat,
+		clamp(base.Y + (who.at.Y - base.Y) * up, who.at.Y - most, who.at.Y + most),
+		base.Z + (who.at.Z - base.Z) * flat
 	)
+	self.base = base
+	local focus = base + Vector3.new(c * rig.side - s * rig.ahead, rig.up, -s * rig.side - c * rig.ahead)
 	local moved = if self.focus and dt > 0 then (focus - self.focus) / dt else Vector3.zero
 	self.drift = if moved.Magnitude < 400 then self.drift:Lerp(moved, 1 - exp(-dt * 20)) else Vector3.zero
 	self.focus = focus
@@ -393,13 +429,13 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 	end
 	self.lift += (self.rise - self.lift) * (1 - exp(-dt * 4))
 	rig.far *= 1 + 0.1 * self.fast
-	self:_over(dt, who, rig, focus)
+	self:_arc(dt, who)
 	local from = Sight.from(rig, focus, self.yaw, self.pitch + rad(self.lift + self.over), self.height)
 	-- in at once, out slowly
-	local share, see, _, most = Sight.clear(look, focus, from, true)
+	local share, see, _, free = Sight.clear(look, focus, from, true)
 	self.share = self:_reach(dt, look, focus, from, share)
 	self.ctx.Critters.Through(look.bodies, self.glass, who.critter)
-	self.tight = if self.share < 0.4 and most < 1 then self.tight + dt else 0
+	self.tight = if self.share < 0.4 and free < 1 then self.tight + dt else 0
 	self.seeing = see
 	self.see(see)
 	from = focus:Lerp(from, max(self.share, 0.05))
