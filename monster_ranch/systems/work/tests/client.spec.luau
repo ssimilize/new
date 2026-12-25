@@ -151,6 +151,9 @@ return function(t)
 				Get = function(_, id)
 					return monsters[id]
 				end,
+				Body = function()
+					return nil -- none of them stands about beside her
+				end,
 			},
 			Wild = {
 				Near = function()
@@ -352,7 +355,7 @@ return function(t)
 			-- On the line everybody sees it.
 			save.line.leaves = 3
 			h:System("Work"):Use(p, "leaves")
-			c:Advance(1, FRAME)
+			c:Advance(3, FRAME)
 			expect(Work:Lines():Order()).toEqual({ "leaves" })
 			expect(c:Problems()).toEqual({})
 		end)
