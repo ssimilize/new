@@ -113,19 +113,23 @@ function Thumb.take(bot: any, t: any)
 			seen.Z > 0 and seen.X > 20 and seen.X < 824 and seen.Y > 10 and seen.Y < 380
 	end
 
-	-- A finger on a thing, up or down by so many sizes.
+	-- A finger on a thing, up or down by so many sizes. blind = why it came to nothing.
+	local blind: string? = nil
 	local function slide(key: string, size: number, mark: number, args: any): any
 		local Big = c.kernel:Get("Big")
 		local thing
 		run(function()
 			thing = Big:Find(key)
 		end)
+		blind = nil
 		if not thing then
+			blind = "her machine does not know this thing"
 			return nil
 		end
 		if not thing.x then -- some systems know only what it is drawn with
 			local root = Big:Root(thing)
 			if not root then
+				blind = "it is not drawn"
 				return nil
 			end
 			local where = if root:IsA("Model") then root:GetPivot().Position else root.Position
@@ -137,9 +141,23 @@ function Thumb.take(bot: any, t: any)
 		c:Advance(1, FRAME)
 		local y = thing.y or c.kernel:Get("Land"):Height(thing.x, thing.z)
 		local was = h:System("Big"):Size(key)
+		local tries = 0
+		blind = string.format(
+			"not on the glass, %.0f studs away",
+			math.sqrt((at.x - thing.x) ^ 2 + (at.z - thing.z) ^ 2)
+		)
 		for _, up in { 1, 3, 6, 0.4, 12 } do
 			local point, seen = glass(V3(thing.x, y + up, thing.z))
 			if seen then
+				tries += 1
+				blind = string.format(
+					"%d slides from %d to %d on it, and nobody asked for anything; she is %d, %.0f studs away",
+					tries,
+					was,
+					size,
+					bot:Size(),
+					math.sqrt((at.x - thing.x) ^ 2 + (at.z - thing.z) ^ 2)
+				)
 				local finger = c:Finger(point)
 				c:Advance(0.25, FRAME)
 				for n = 1, 4 do

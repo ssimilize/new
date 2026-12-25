@@ -1,9 +1,12 @@
 --[[
-	The small player: a quarter of an hour a day (design/wild/SIM.md). She does the same as everybody, step by step, but at bedtime she is
-	gone in the middle of whatever it is, and comes back the next day to a new server. How many days until her first Hill, until the
-	first she calls by herself, and does every one of her evenings hold something new?
+	Many evenings of one player (design/wild/SIM.md): the small one with a quarter of an hour a day, the regular one with 52 minutes. She
+	does the same as everybody, the steps of the first evening, then those of the second, then whatever pulls; at bedtime she is gone in
+	the middle of it, and comes back the next day to a new server. How many days until her first Hill, until the first she calls by
+	herself, and does every one of her evenings hold something new? "New" is what she has not had on any evening before.
 
-		lune run scripts/evening -- --minutes 15 --days 10        two seconds a day and more; --out as always
+		lune run scripts/evening -- --minutes 15 --days 10        ten seconds a day and more; --out as always
+		lune run scripts/evening -- --minutes 52 --days 7         evening seven (DAY7.md 5), a minute a day
+		                                                          each day leaves its end in build/evening/small.json
 
 	The day that counts is the one on which the hearts of Toon are enough and she calls its Hill: the 15th at the latest.
 ]]
@@ -12,8 +15,8 @@ local TRIES = 3 -- so many days for one step, then she forgets about it
 
 local Small = {}
 
--- What she would do again and again and what somebody else has to be awake for: only as often as it comes.
-local ENDS = { bed = true }
+-- The ends of the two pages, and the mornings, which come every day.
+local ENDS = { bed = true, night = true, gate = true, sleepers = true }
 
 local function hours(options: any): any
 	local own = table.clone(options)
@@ -26,7 +29,7 @@ function Small.play(first: any, t: any, options: any): string
 	local Bot, Steps, Day2 = require("./Bot"), require("./Steps"), require("./Day2")
 	local later = hours(options)
 	local Hills = t.Shared("Hills", "Config")
-	local tried, done, gave, lines = {}, {}, {}, {}
+	local tried, done, gave, lines, days = {}, {}, {}, {}, {}
 	local out: any = { hill = nil, called = nil }
 	local bot = first
 	local quietest = 0
@@ -39,6 +42,7 @@ function Small.play(first: any, t: any, options: any): string
 		local second = {}
 		for _, step in Day2(bot, t) do
 			second[step.id] = step
+			table.insert(steps, step)
 		end
 		local me, did = bot.player, {}
 		local Story, Big, Bag = bot:Sys("Story"), bot:Sys("Big"), bot:Sys("Bag")
@@ -93,7 +97,7 @@ function Small.play(first: any, t: any, options: any): string
 		end
 		local function call()
 			if try(second.bolster) then
-				out.called = day
+				out.called, done.bolster = day, day
 				table.insert(did, "calls the Hill")
 			elseif awake() then
 				pcall(bot.hands.play, 60)
@@ -142,6 +146,35 @@ function Small.play(first: any, t: any, options: any): string
 		for _ in kinds do
 			count += 1
 		end
+		local quiet, fresh, had2 = {}, {}, {}
+		for _, one in n.quiet do
+			table.insert(
+				quiet,
+				string.format(
+					"%d:%02d from %d:%02d",
+					one.long // 60,
+					one.long % 60,
+					one.at // 60,
+					one.at % 60
+				)
+			)
+		end
+		for _, new in bot.diary.news do
+			if not had2[new.what] then
+				had2[new.what] = true
+				table.insert(fresh, string.format("%d:%02d %s", new.at // 60, new.at % 60, new.what))
+			end
+		end
+		table.insert(
+			days,
+			string.format(
+				"\n### Evening %d\n\nKinds of play in each ten minutes: %s. Longer than two minutes without anything new: %s.\n\nNew: %s.",
+				day,
+				table.concat(n.tens, ", "),
+				if #quiet > 0 then table.concat(quiet, "; ") else "never",
+				table.concat(fresh, "; ")
+			)
+		)
 		table.insert(
 			lines,
 			string.format(
@@ -163,7 +196,7 @@ function Small.play(first: any, t: any, options: any): string
 		)
 		bot:_say(lines[#lines] .. "\n")
 		bot:_keep(later, "small", {})
-		if out.called and day > out.called then
+		if options.minutes < 30 and out.called and day > out.called then
 			break
 		end
 	end
@@ -176,10 +209,11 @@ function Small.play(first: any, t: any, options: any): string
 			quietest // 60,
 			quietest % 60
 		),
-		"| Day | Hearts of Toon | Friends | Lights | Home step | Stars today | Longest without anything new | Kinds of play | What of the first evening |",
+		"| Day | Hearts of Toon | Friends | Lights | Home step | Stars today | Longest without anything new | Kinds of play | Steps of the two pages |",
 		"|---|---|---|---|---|---|---|---|---|",
 	}
 	table.move(lines, 1, #lines, #text + 1, text)
+	table.move(days, 1, #days, #text + 1, text)
 	table.insert(text, "\nWhat did not go, and the last reason:\n")
 	for id, why in gave do
 		if not done[id] then
