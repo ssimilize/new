@@ -621,11 +621,13 @@ return function(bot, t, hands)
 			-- Mostly the fast body; now and then the large one, because one sees more from up there.
 			local far = bot:Far(best.x, best.z)
 			bot:Doing("ride")
-			if far > 60 then
-				bot:Be(if turn % 3 == 0 and bot:Sys("Big"):Pool(bot.player) >= 3 and far < 300 then 2 else 1)
-			end
 			local began = bot:Now()
 			local fine, problem = pcall(function()
+				if far > 60 then
+					bot:Be(
+						if turn % 3 == 0 and bot:Sys("Big"):Pool(bot.player) >= 3 and far < 300 then 2 else 1
+					)
+				end
 				bot:Walk(
 					best.x,
 					best.z,

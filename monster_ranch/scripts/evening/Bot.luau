@@ -730,8 +730,29 @@ function Bot:Borrow(enough: () -> boolean)
 	end
 end
 
+-- Who runs across a lawn is in the round there, and in a round nobody has a size of her own: out over its rim, and she is herself again.
+function Bot:OffLawn()
+	local Plays = self.h:System("Plays")
+	local land = Plays and Plays:In(self.player)
+	if not land then
+		return
+	end
+	local Config = self.t.Shared("Plays", "Config")
+	for _, lawn in self.t.Shared("Plays", "Rules").lawns() do
+		if lawn.land == land then
+			local at = self:At()
+			local a, r = math.atan2(at.x - lawn.x, at.z - lawn.z), Config.EDGE + Config.OFF + 14
+			pcall(self.Walk, self, lawn.x + math.sin(a) * r, lawn.z + math.cos(a) * r, 6)
+			self:Wait(4, function()
+				return Plays:In(self.player) == nil
+			end)
+		end
+	end
+end
+
 -- A size for what she rides; borrows from the things nearby when the hand is too empty.
 function Bot:Be(size: number, borrow: boolean?)
+	self:OffLawn()
 	local key = self:Key()
 	self:Up()
 	if self:Size() == size then
