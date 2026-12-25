@@ -60,6 +60,7 @@ return function(t)
 					if
 						not string.find(text, "Service", 1, true)
 						and not string.find(text, "ReplicatedStorage", 1, true)
+						and text ~= "Players" -- the engine's own name of a service, nobody reads it
 					then
 						has(text)
 					end
