@@ -81,6 +81,9 @@ return function(t)
 				end,
 			}
 		end
+		for name, stub in o.stubs or {} do
+			stubs[name] = if stubs[name] then setmetatable(stub, { __index = stubs[name] }) else stub
+		end
 		w.h = t.TestKernel.new({ systems = { "caps" }, stubs = stubs, startTime = START })
 		w.Caps = w.h:System("Caps")
 		w.h.kernel.Bus:Subscribe("Caps.Rose", function(player, news)
@@ -349,6 +352,7 @@ return function(t)
 					end)
 					local p = w.Join(1)
 					local save = w.h:Section(p, "Caps")
+					save.cups.n = 3
 					for _, other in Firsts.List do
 						if other ~= row then
 							save.woken[other.id] = 0
@@ -541,6 +545,164 @@ return function(t)
 			w.h:Advance(2)
 			expect(w.Caps:Wake(p, "race")).toBe(true)
 			expect(w.Caps:Up(p)).toBe(nil)
+		end)
+	end)
+
+	-- Rows 2, 3, 10 and 11 of previews/reports/bugs_new_train.md
+	describe("Caps, what a strict reader found", function()
+		local Opening = t.Content("Opening")
+
+		-- On a day on which everything built is open; all sleepers and all other large things are behind her.
+		local function late(id: string?, options: any?): (any, any, any)
+			local w = boot(options)
+			w.pool, w.friends, w.step = 99, 9, 9
+			local p = w.Join(1)
+			local save = w.h:Section(p, "Caps")
+			for _, row in Firsts.List do
+				save.woken[row.id] = if row.opens and row.opens == id then nil else 0
+			end
+			for _, row in Opening.List do
+				save.calls[row.id] = if row.id == id then nil else 0
+			end
+			save.cups.n = 9
+			return w, p, save
+		end
+		local function back(w, p, days: number): any
+			p = w.h:Rejoin(p, days * DAY)
+			w.at[p] = { x = -600, y = 0, z = -600 }
+			w.h:Advance(2)
+			return p, w.h:Section(p, "Caps")
+		end
+
+		it("a wild one on another server has another number: the cap looks for the family again", function()
+			local wild = {
+				w_12 = { key = "w_12", line = "bubblin", stuff = "ink", size = 0, x = 400, z = 400 },
+				w_3 = { key = "w_3", line = "budling", stuff = "ink", size = 0, x = 200, z = -300 },
+			}
+			local w, p, save = late(nil, {
+				stubs = {
+					Friends = {
+						Has = function(_, _, line)
+							return line ~= "budling"
+						end,
+					},
+					Wild = {
+						Near = function()
+							return { wild.w_12, wild.w_3 }
+						end,
+						Get = function(_, key)
+							return wild[key]
+						end,
+						Waits = function()
+							return false
+						end,
+					},
+				},
+			})
+			save.sun, save.day = 1, 1
+			save.up = { id = "news family budling", land = "toon", x = -100, z = 100, key = "w_12" }
+			p = back(w, p, 1)
+			w.h:Advance(10)
+			local up = w.Caps:Up(p)
+			expect(up.id).toBe("news family budling")
+			expect({ up.x, up.z, up.key }).toEqual({ 200, -300, "w_3" })
+		end)
+
+		it("a giant who is not there calls nobody; whoever comes too late has not been there", function()
+			local w, p, save = late("dusk")
+			local stands: any = nil
+			w.Caps:Register("dusk", function()
+				return stands
+			end)
+			p, save = back(w, p, 30)
+			w.h:Advance(60)
+			expect(w.Caps:Call(p)).toBe(nil)
+			stands = { x = 100, z = 100 }
+			w.h:Advance(35)
+			expect(w.Caps:Call(p).id).toBe("dusk")
+			expect(w.Caps:Up(p).id).toBe("dusk")
+			stands = nil -- he goes home as she comes
+			w.at[p] = { x = 110, y = 0, z = 100 }
+			w.h:Advance(1)
+			expect(save.been.dusk).toBe(nil)
+			expect(w.Caps:Call(p).id).toBe("dusk")
+			w.h:Advance(40)
+			local up = w.Caps:Up(p)
+			expect(up == nil or up.id ~= "dusk").toBe(true)
+			w.at[p], stands = { x = -600, y = 0, z = -600 }, { x = 100, z = 100 }
+			w.h:Advance(2 * SUN)
+			if w.Caps:Up(p).id ~= "dusk" then
+				w.Come(p)
+				w.h:Advance(SUN)
+			end
+			expect(w.Caps:Up(p).id).toBe("dusk")
+			w.Come(p)
+			expect(save.been.dusk).toBe(true)
+			expect(w.Caps:Call(p)).toBe(nil)
+		end)
+
+		it("long ago is counted from the last time, not from the first", function()
+			local w, p, save = late()
+			w.Caps:Register("bath", function()
+				return { x = 100, z = 100 }
+			end)
+			local row = Firsts.ById.bath
+			for id in save.woken do
+				save.last[id] = 999 -- only this one can be long ago
+			end
+			save.last.bath, save.woken.bath = nil, 0
+			p, save = back(w, p, 20)
+			w.Done(p, row.when, row.with)
+			expect(save.last.bath).toBe(20)
+			local function hung(): boolean -- in six suns, going to each
+				table.clear(w.rose)
+				for _ = 1, 6 do
+					w.h:Advance(SUN)
+					if w.Caps:Up(p) then
+						w.Come(p)
+					end
+				end
+				for _, one in w.rose do
+					if one.id == "bath" then
+						return true
+					end
+				end
+				return false
+			end
+			p, save = back(w, p, 13)
+			expect(hung()).toBe(false)
+			p = back(w, p, 1)
+			expect(hung()).toBe(true)
+		end)
+
+		it("what has no cap and no land does not call", function()
+			local rows, opened = {}, {}
+			for _, row in Firsts.List do
+				rows[row.opens or ""] = row.built
+			end
+			for _, row in Opening.List do
+				local was = row.built
+				row.built = true
+				local w, p = late(row.id)
+				for _, first in Firsts.List do
+					w.Caps:Register(first.id, function()
+						return { x = 100, z = 100 }
+					end)
+				end
+				p = back(w, p, 200)
+				local call = w.Caps:Call(p)
+				if rows[row.id] then
+					expect(row.id .. " " .. tostring(call and call.id)).toBe(row.id .. " " .. row.id)
+				elseif not row.land then
+					expect(row.id .. " " .. tostring(call)).toBe(row.id .. " nil")
+				end
+				if call then
+					expect(type(call.x)).toBe("number")
+					table.insert(opened, row.id)
+				end
+				row.built = was
+			end
+			expect(#opened >= 7).toBe(true)
 		end)
 	end)
 

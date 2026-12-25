@@ -146,6 +146,7 @@ function Places.new(ctx: any): { [string]: (any, string?) -> any }
 		duet = spot("clear"),
 		swap = spot("square", "cups"),
 		cup = spot("square", "cups"),
+		great_cup = spot("square", "cups"),
 		cloud = cloud,
 		law = cloud,
 		camp = camp,
@@ -184,9 +185,10 @@ function Places.new(ctx: any): { [string]: (any, string?) -> any }
 			local row = now and now.stage ~= "shines" and Config.ByKey[now.key]
 			return if row then { x = row.x, z = row.z } else nil
 		end,
-		dusk = function(_, land)
-			local Config = land and of("Dusk", "Config")
-			return Config and Config.Stands[land]
+		dusk = function(_, land) -- while he is there, or is seen coming
+			local Dusk, Config = land and ctx:GetSystem("Dusk"), of("Dusk", "Config")
+			local now = Dusk and Config and Dusk:Now()
+			return if now and now.land == land then Config.Stands[land] else nil
 		end,
 		-- At home
 		pair = function(player)

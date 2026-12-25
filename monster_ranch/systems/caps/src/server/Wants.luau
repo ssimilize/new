@@ -388,7 +388,7 @@ end
 function SOURCES.again(self, player, _, save, state)
 	local list = {}
 	for _, row in Firsts.List do
-		local woken = save.woken[row.id]
+		local woken = save.last[row.id] or save.woken[row.id]
 		local seen = if woken then { __index = state } else nil
 		if
 			(if woken then state.day - woken >= LONG and not ways[row.id] else save.been[row.id])

@@ -29,8 +29,8 @@ Rules.SHARE = 0.05 -- of a tall screen
 Rules.CLOSE = 320 -- studs: what is farther away is drawn here, as much smaller as it is nearer. The eye sees no difference, the haze takes nothing
 
 local BANDS: { [string]: { string } } = {
-	stripes = { "stripes", "lanterns", "candles", "houses", "steps", "pegs" },
-	twist = { "ropes", "swirl", "flames", "halves" },
+	stripes = { "stripes", "rails", "lanterns", "candles", "houses", "steps", "pegs" },
+	twist = { "ropes", "swirl", "flames", "halves", "goblets" },
 	zigzag = { "zigzag", "arrows", "bolts", "crowns", "zips" },
 	waves = { "waves", "boats", "hills", "wobbles", "clouds" },
 	checks = { "checks", "bricks", "patches" },

@@ -387,7 +387,7 @@ local List: { Row } = {
 		when = "Train.Popped",
 		opens = "train",
 		built = false,
-		cap = { 0x7A3FD0, 0xFFC52E, "stripes" },
+		cap = { 0x7A3FD0, 0xFFC52E, "rails" },
 	},
 	{
 		id = "bell",
@@ -507,6 +507,16 @@ local List: { Row } = {
 		need = { friends = 3 },
 		built = true,
 		cap = { 0xC62828, 0xFFD700, "lanterns" },
+	},
+	{
+		id = "great_cup",
+		name = "The ring of eight",
+		when = "Folk.Cup",
+		with = { cup = 8 },
+		opens = "great_cup",
+		need = { friends = 3 },
+		built = true,
+		cap = { 0xFFD700, 0x6A1B9A, "goblets" },
 	},
 	{
 		id = "zip",

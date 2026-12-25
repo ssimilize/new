@@ -284,7 +284,9 @@ return function(t)
 			if row then
 				firsts += 1
 				if firsts % 5 ~= 0 or h:Section(p, "Caps").shown[1] then
-					bus:Publish(row.when, p, table.clone(row.with or {}))
+					local news = table.clone(row.with or {})
+					news.cup = news.cup or if row.id == "cup" then 3 else nil
+					bus:Publish(row.when, p, news)
 				end
 				return
 			end

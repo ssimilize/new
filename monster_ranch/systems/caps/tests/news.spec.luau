@@ -387,6 +387,15 @@ return function(t)
 			expect(w.Caps:Up(p)).toBe(nil)
 		end)
 
+		it("two used-up things a day at most, but never the same kind twice for it", function()
+			local flag = { kind = "flag", what = "a", x = 0, z = 0 }
+			local fire = { kind = "fire", what = "toon", x = 0, z = 0 }
+			expect(News.pick({ flag, fire }, {}, 1).kind).toBe("flag")
+			expect(News.pick({ flag, fire }, {}, 1, true).kind).toBe("fire")
+			expect(News.pick({ flag, fire }, { "fire plush" }, 1, true).kind).toBe("flag")
+			expect(News.pick({ flag }, {}, 1, true).kind).toBe("flag")
+		end)
+
 		it("comes down when she is there, never the same kind twice in a row, for weeks", function()
 			local w = boot()
 			local p = w.Join(1)

@@ -34,6 +34,8 @@ Five seconds after the cap of that morning it calls (`client/Invite`, loaded whe
 it is, or a light rises over the horizon there and stays until she has looked. **What it shows is a row in `shared/Calls.luau`**, put together from pieces the Kit has
 already; whoever builds the thing may give it a better one. One she has not gone to calls again when she comes back, until the next thing calls.
 A new large thing: a row in `content/Opening` (LIST and CALLS), one in `shared/Calls`, and in `content/Firsts` its row with `opens = "<id>"`: that is its cap.
+Without that row it calls nobody. What comes and goes (a giant, a train) registers its place only while it is there or about to come: it calls when somebody can
+get to it, and whoever comes too late has not been there.
 Pictures: `python tools/shot.py caps/calls --strip 3 --size 568x320`.
 
 ## What others call

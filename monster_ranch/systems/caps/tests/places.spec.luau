@@ -36,7 +36,7 @@ return function(t)
 			-- These hang only while their moment is there: below.
 			table.sort(nowhere)
 			-- A name in here: its system calls Caps:Register(id, fn) in Start, or it gets a line in caps/src/server/Places.
-			expect(nowhere).toEqual({ "hiccups", "onYourBack", "row", "stowaway", "yawn" })
+			expect(nowhere).toEqual({ "dusk", "hiccups", "onYourBack", "row", "stowaway", "warm", "yawn" })
 
 			-- One of each of them, and it has a place.
 			h:System("Odd"):Begin(her, "onYourBack")
@@ -59,6 +59,8 @@ return function(t)
 			})
 			expect(key ~= nil).toBe(true)
 			expect(Caps:Place(her, "hiccups").land).toBe("toon")
+			h:System("Dusk"):Come("toon")
+			expect(Caps:Place(her, "dusk").land).toBe("toon")
 			h:System("Care"):Need("toon", "g_toon_1", "breakfast")
 			expect(Caps:Place(her, "care").land).toBe("toon")
 		end)

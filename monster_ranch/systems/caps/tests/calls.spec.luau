@@ -31,7 +31,7 @@ return function(t)
 			local Kit = c.kernel.Core.World.Kit
 			local camera = workspace.CurrentCamera
 			camera.CFrame =
-				t.Roblox.CFrame.lookAt(t.Roblox.Vector3.new(0, 40, -300), t.Roblox.Vector3.new(0, 60, 0))
+				c.globals.CFrame.lookAt(c.globals.Vector3.new(0, 40, -300), c.globals.Vector3.new(0, 60, 0))
 			local function there(): any
 				return workspace:FindFirstChild("Invite")
 			end
@@ -45,19 +45,22 @@ return function(t)
 					expect(name .. " " .. tostring(Kit:Has(name))).toBe(name .. " true")
 				end
 				call(id)
-				c:Advance(1, 1 / 10)
+				c:Advance(4, 1 / 2)
 				expect(there()).toBe(nil) -- first the cap of the morning
-				c:Advance(14, 1 / 10)
-				expect(id .. " " .. tostring(there() ~= nil)).toBe(id .. " true")
-				expect(#there():GetDescendants() <= 150).toBe(true)
-				c:Advance(12, 1 / 10)
+				local most, seconds = 0, 0
+				while seconds < 26 and (most == 0 or there()) do
+					c:Advance(1, 1 / 5)
+					seconds += 1
+					most = math.max(most, if there() then #there():GetDescendants() else 0)
+				end
+				expect(id .. " " .. tostring(most > 0)).toBe(id .. " true")
+				expect(most <= 150).toBe(true)
 				expect(id .. " " .. tostring(there() == nil)).toBe(id .. " true")
 				call(nil)
-				call(id)
-				c:Advance(8, 1 / 10)
-				expect(there()).toBe(nil) -- once while she is here
-				call(nil)
 			end
+			call(Opening.Calls[1])
+			c:Advance(12, 1 / 2)
+			expect(there()).toBe(nil) -- once while she is here
 			expect(c:Problems(OTHERS)).toEqual({})
 		end)
 
@@ -70,8 +73,10 @@ return function(t)
 			h:Step()
 			local c = t.ClientHarness.new(h, p, { clients = { "big", "land", "folk", "caps" } })
 			local workspace = c.world.workspace
-			workspace.CurrentCamera.CFrame =
-				t.Roblox.CFrame.lookAt(t.Roblox.Vector3.new(0, 40, -300), t.Roblox.Vector3.new(0, 40, -600))
+			workspace.CurrentCamera.CFrame = c.globals.CFrame.lookAt(
+				c.globals.Vector3.new(0, 40, -300),
+				c.globals.Vector3.new(0, 40, -600)
+			)
 			c.kernel.Store:ApplyPatches({ { "profile.Caps.call", { id = "dusk", day = 5, x = 40, z = 300 } } })
 			c:Advance(35, 1 / 5)
 			expect(workspace:FindFirstChild("Invite") ~= nil).toBe(true)

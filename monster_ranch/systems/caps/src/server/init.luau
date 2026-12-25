@@ -4,9 +4,11 @@
 	today (Wants says what there is, shared/News which of it).
 
 	Save      woken = { [id] = own day }       done for the first time on that day of hers: its cap hangs on her line
+	          last = { [id] = own day }        done for the last time, once it was more than once: what is long ago may come again
 	          been = { [id] = true }           she came to its cap
 	          up = false | { id, land, x, z, cap?, key? }  the one that hangs now; it waits, also over night. id = a row of Firsts, or
-	                "news <kind> <what>" (shared/News): then cap = the row whose cap it wears, key = the wild one it hangs over
+	                "news <kind> <what>" (shared/News): then cap = the row whose cap it wears, key = the wild one it hangs over; forgotten when she
+	                joins, for another server counts them anew
 	          shown = { "<kind> <what>" }      the last News.KEEPS of those, newest last
 	          stood = { day, n }               so many of today hung over something that is used up once (News.STANDS)
 	          knows = { ["wonder <land>"] = true, ["gold <recipe>"] = true, ["fire <land>"] = real day }     what nobody else writes down
@@ -28,7 +30,8 @@
 	                                           where this row is just now: in this land if it can be, with nil anywhere. Ask for me in Start,
 	                                           not in Init. Kinds of tasks need none; a row without a place is skipped
 	  Caps:RegisterNews(kind, fn(player) -> { { what, x, z, worth? } }) -> stop      something else to hang over; the kind has a WORTH in shared/News
-	  Caps:Call(player) -> { id, day, x?, z? } | nil         the large thing that calls her
+	  Caps:Call(player) -> { id, day, x?, z? } | nil         the large thing that calls her. Never one without a cap
+	                                           (a row of content/Firsts with opens = its id, and a place just now), except a new land
 	Topics    Rose { id, land, x, z }          Woke { id, n }          Called { id, day, x?, z? }
 
 	Cheat     there is no action; place, size and time are known here
@@ -97,6 +100,7 @@ local Caps = {
 		Default = function()
 			return {
 				woken = {},
+				last = {},
 				been = {},
 				up = false,
 				sun = 0,
@@ -118,6 +122,7 @@ local wheres: { [string]: any } = {} -- [id] = Providers: who says where it is
 local known: { [string]: (any, string?) -> any } = {} -- Places: for those whose system has said nothing
 local places: { any } = {} -- every place of Tasks in an open land
 local moments: { [string]: (any) -> boolean } = {} -- Places.now
+local tried: { [any]: number } = {} -- when it was asked in vain who calls her
 local fresh: { [any]: number } = {} -- when something was new to her for the last time
 local wants: any = nil -- what there is when nobody sleeps
 local chosen = 0 -- so many caps have been chosen in this second
@@ -296,6 +301,12 @@ local function came(player: any, id: string)
 	end
 end
 
+-- Is what this cap hangs over there just now? A giant, a train or a kitten comes and goes; whoever was too late has not been there.
+local function there(player: any, up: any): boolean
+	local row = Firsts.ById[up.id]
+	return not row or not row.opens or where(row, player, up.x, up.z) ~= nil
+end
+
 -- It hangs where its thing is. True: there is nothing under it any more.
 local function follow(player: any, up: any, at: any): boolean
 	if not Lands.open(up.land) then
@@ -342,27 +353,40 @@ local function lies(player: any, id: string, at: any): any
 end
 
 -- Once a real day, when she is out or the sun rises: does a large thing call her today (NUMBERS.md 22.25)? What she has done by herself is ticked off.
--- True: a cap has come down for it.
+-- What is nowhere just now does not call: it is asked again every AGAIN seconds. True: its cap flies now, and another one has come down for it.
 local function invite(player: any, save: any, at: any, now: number): boolean
-	save.asked = Calendar.day(now)
-	ctx:Dirty(player, "asked")
+	if now - (tried[player] or -math.huge) < AGAIN then
+		return false
+	end
+	tried[player] = now
 	local mine: any = grown(player, now)
 	mine.began = table.clone(save.calls)
 	for id, row in OPENS do
 		mine.began[id] = mine.began[id] or save.woken[row.id]
 	end
+	local spots, waits = {}, false
 	mine.there = function(id)
-		return not Opening.ById[id].land or Lands.open(id)
+		if Opening.ById[id].land and not Lands.open(id) then
+			return false
+		end
+		spots[id] = lies(player, id, at)
+		waits = waits or OPENS[id] ~= nil and not spots[id] and Opening.open(id, now, mine)
+		return spots[id] ~= nil
 	end
 	local id, room = Opening.invite(now, mine), false
+	if id or not waits then
+		save.asked = Calendar.day(now)
+		ctx:Dirty(player, "asked")
+	end
 	if id then
-		local there = lies(player, id, at)
 		save.calls[id] = mine.day
-		save.call = { id = id, day = mine.day, x = there and there.x, z = there and there.z }
+		save.call = { id = id, day = mine.day, x = spots[id].x, z = spots[id].z }
 		ctx:Dirty(player, "calls", id)
 		ctx:Dirty(player, "call")
-		if save.up and OPENS[id] and save.up.id ~= OPENS[id].id then
-			hang(player, false) -- one she has not gone to makes room, and hangs again another day
+		if OPENS[id] and not (save.up and save.up.id == OPENS[id].id) then
+			if save.up then
+				hang(player, false) -- one she has not gone to makes room, and hangs again another day
+			end
 			room = true
 		end
 		ctx.Bus:Publish("Called", player, table.clone(save.call))
@@ -438,7 +462,7 @@ local function look()
 			continue
 		end
 		local up = save.up
-		if up and Mount:Near(player, up.x, up.z, Rules.NEAR) then
+		if up and Mount:Near(player, up.x, up.z, Rules.NEAR) and there(player, up) then
 			came(player, up.id)
 		elseif up and ticks % ASKS == 0 and follow(player, up, at) then
 			hang(player, false)
@@ -456,6 +480,11 @@ local function done(player: any, row: any)
 	end
 	answered(player, row.opens)
 	if save.woken[row.id] then
+		local day = own(player, ctx:Now())
+		if save.last[row.id] ~= day and save.woken[row.id] ~= day then
+			save.last[row.id] = day
+			ctx:Dirty(player, "last", row.id)
+		end
 		if save.up and save.up.id == row.id then
 			hang(player, false) -- a way to a friend that hung a second time
 		end
@@ -543,6 +572,7 @@ function Caps.Init(context)
 	table.clear(wheres)
 	known, moments = Places.new(ctx), Places.now(ctx)
 	table.clear(fresh)
+	table.clear(tried)
 	table.clear(stands)
 	table.clear(lost)
 	wants = Wants.new(ctx, {
@@ -606,6 +636,10 @@ end
 function Caps.PlayerAdded(player: any)
 	local save, now = ctx:Section(player), ctx:Now()
 	fresh[player] = now
+	if save.up and save.up.key then
+		save.up.key = nil
+		ctx:Dirty(player, "up")
+	end
 	local Tasks = ctx:GetSystem("Tasks")
 	for kind in if Tasks and Tasks.Ever then SLEEPS else {} do
 		if not save.woken[kind] and Tasks:Ever(player, kind) then
@@ -621,7 +655,7 @@ function Caps.PlayerAdded(player: any)
 end
 
 function Caps.PlayerRemoving(player: any)
-	stands[player], lost[player], fresh[player] = nil, nil, nil
+	stands[player], lost[player], fresh[player], tried[player] = nil, nil, nil, nil
 end
 
 return Caps

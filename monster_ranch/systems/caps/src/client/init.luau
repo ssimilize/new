@@ -75,7 +75,7 @@ end
 local function called(now: any)
 	if now and not heard[now.id] then
 		heard[now.id] = true
-		waiting = now
+		waiting, waits = now, 0
 	elseif not now then
 		waiting = nil
 	end

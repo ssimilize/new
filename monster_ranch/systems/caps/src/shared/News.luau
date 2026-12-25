@@ -100,21 +100,22 @@ local function kindOf(key: string): string
 end
 
 function News.pick(list: { any }, shown: { string }, seed: any, full: boolean?): any
+	local last = if #shown > 0 then kindOf(shown[#shown]) else nil
 	if full then
-		local rest = {}
+		local rest, other = {}, false
 		for _, item in list do
 			if not News.STANDS[item.kind] then
 				table.insert(rest, item)
+				other = other or item.kind ~= last
 			end
 		end
-		list = if #rest > 0 then rest else list
+		list = if other then rest else list -- rule 1 comes before this one
 	end
 	local since, stale = {} :: { [string]: number }, {} :: { [string]: boolean }
 	for i, key in shown do
 		since[kindOf(key)] = #shown - i -- 0: the last one
 		stale[key] = true
 	end
-	local last = if #shown > 0 then kindOf(shown[#shown]) else nil
 	local best, most, only = nil, -math.huge, true
 	for _, item in list do
 		local same = item.kind == last
