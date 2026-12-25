@@ -6,7 +6,8 @@ return function(t)
 	local row = Config.ByKey.g_toon_1
 
 	local function world(count, pool)
-		local w: any = { at = {}, bots = {}, offers = {}, put = {}, over = {}, eggs = {}, remembered = 0 }
+		local w: any =
+			{ at = {}, bots = {}, offers = {}, pages = {}, put = {}, over = {}, eggs = {}, remembered = 0 }
 		local function key(p)
 			return "m_" .. p.UserId .. "_1"
 		end
@@ -24,11 +25,12 @@ return function(t)
 					return at ~= nil and (at.x - x) ^ 2 + (at.z - z) ^ 2 <= reach * reach
 				end,
 				Put = function(_, p, x, y, z, why)
+					if why == "film" then -- the story begins her first film whenever it can: not here
+						return
+					end
 					w.at[p] = w.at[p] or {}
 					w.at[p].x, w.at[p].z, w.at[p].y = x, z, y
-					if why ~= "film" then -- the story begins her first film whenever it can
-						w.put[p] = why
-					end
+					w.put[p] = why
 				end,
 				Busy = function() end,
 				Behind = function() end,
@@ -47,6 +49,12 @@ return function(t)
 				end,
 				Whistle = function() end,
 				Of = function() end,
+				Has = function(_, _, line)
+					return w.pages[line] ~= nil
+				end,
+				Worn = function(_, _, line, coat)
+					return w.pages[line] ~= nil and w.pages[line][coat] == true
+				end,
 				Remember = function(_, _, kind)
 					w.remembered += if kind == "hill" then 1 else 0
 				end,
@@ -337,13 +345,42 @@ return function(t)
 			h:Call(caller, "Hills.Call", { land = "toon" })
 			h:Advance(5)
 			expect(w.Hills:Awake()).toBe(nil)
-			expect(h:Client(caller).global.Hills.waits).toBe(row.key)
+			expect(h:Client(caller).global.Hills.waits).toEqual({ row.key })
 			local at = Hollow.frame(row) * Vector3.new(0, 0, Hollow.WIDE)
 			w.at[p].x, w.at[p].z = at.X, at.Z
 			expect(h:Call(p, "Hills.Enter").inside).toBe(false)
 			h:Advance(2)
 			expect(w.Hills:Awake().called).toBe(true)
 			expect(h:Client(caller).global.Hills.waits).toBe(false)
+		end)
+
+		it("gives a friend, then the same in its weather, then none: three gongs", function()
+			local w, h = world(1)
+			for n = 1, 3 do
+				if n == 1 then
+					w.gong()
+				else
+					h:Advance(Config.PHOTO + 2)
+					expect(w.Hills:Wake(row.key)).toBe(true)
+				end
+				for _ = 1, 2500 do
+					w.beat()
+					if not w.Hills:Awake() then
+						break
+					end
+				end
+				expect(#w.over).toBe(n)
+				expect(#w.offers).toBe(math.min(n, 2))
+				expect(#h:Section(w.players[1], "Hills").owed).toBe(0)
+				local pages = w.pages[row.line] or {}
+				w.pages[row.line] = pages
+				if n == 1 then
+					expect(w.offers[1][2].coat).toBe(nil)
+				else
+					expect(w.offers[2][2].coat).toBe(row.coat)
+					pages[row.coat] = true
+				end
+			end
 		end)
 
 		it("keeps the cub for somebody whose hands are full", function()
@@ -460,6 +497,8 @@ return function(t)
 			w.at[p].x, w.at[p].z = row.x + 150, row.z
 			local pool = w.Big:Pool(p)
 			h:Call(p, "Hills.Call", { land = "toon" })
+			h:Advance(math.max(0, (h.kernel.State:GlobalRoot("Hills").free or 0) - h.kernel.Clock.Unix()) + 1) -- a wonder goes first
+			expect(w.Hills:Awake().called).toBe(true)
 			for _ = 1, 2500 do
 				w.beat()
 				if not w.Hills:Awake() then
@@ -476,12 +515,22 @@ return function(t)
 				local w, h = world(1)
 				local p, root = w.players[1], h.kernel.State:GlobalRoot("Hills")
 				w.Story:AddHeart(p, "toon", 120, "test")
+				local waited = 0
 				for minute = 19, 1, -1 do
 					w.at[p].x, w.at[p].z = row.x + 150, row.z
 					root.coming, root.next = "g_plush_2", h.kernel.Clock.Unix() + minute * 60
 					h:Call(p, "Hills.Call", { land = "toon" })
 					local up, left = w.Hills:Awake(), root.next - h.kernel.Clock.Unix()
-					if not up or up.key ~= row.key or not up.called then
+					if root.wonder and not up then -- the one thing that goes before it: it listens until that is over
+						expect(root.waits).toEqual({ row.key })
+						h:Advance(root.free - h.kernel.Clock.Unix() + 2)
+						up = w.Hills:Awake()
+						left = minute * 60
+						waited += 1
+						if not up or up.key ~= row.key or not up.called then
+							error("it has waited for the wonder and does not get up")
+						end
+					elseif not up or up.key ~= row.key or not up.called then
 						error(minute .. " minutes before the gong it does not get up")
 					elseif root.waits then
 						error(minute .. " minutes before the gong it is up and still waits")
@@ -498,6 +547,7 @@ return function(t)
 					h:Advance(Config.ITCH + 60)
 					expect(w.Hills:Awake()).toBe(nil)
 				end
+				expect(waited < 4).toBe(true)
 			end
 		)
 

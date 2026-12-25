@@ -52,7 +52,7 @@ local List: { Row } = {
 	row("painted", 4, 720),
 	row("foil", 4, 720),
 	row("toon", 5, 720, 0, 20, 225), -- the dog gets up (systems/land Dog)
-	row("plush", 5, 270, -530, 0, 104), -- the game is over (systems/plush Seek)
+	row("plush", 5, 450, -530, 0, 104), -- the game is over (systems/plush Seek)
 	row("moon", 6, 900),
 }
 Wonders.List = List

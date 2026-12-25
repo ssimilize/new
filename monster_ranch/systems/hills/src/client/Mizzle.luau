@@ -7,7 +7,7 @@
 
 	- Five lambs stand about, grey and in no good mood. Whoever comes close is followed. In front of the machine the lamb jumps in by itself: the
 	  door shuts, everything goes round, out it flies, clean, onto a peg, and rains what it likes. With each of them the rainbow comes up a fifth.
-	- The machine has always eaten one sock of two. After the last lamb it has to burp.
+	- The machine has always eaten one sock of two, and looks at the ceiling when somebody asks. After the last lamb it has to burp.
 	- Whoever climbs over its tongue into the drum is washed too, and spat out with foam.
 	- Under a clean one, for a moment: it lets go of the rope and comes along, also outside (server: global.Hills.drawn).
 ]]
@@ -315,11 +315,15 @@ function Mizzle:_machine(now: number, dt: number)
 	local place = C(0, abs(sin(now * 11)) * 0.7 * shake, M.z + 0.5 * puff)
 		* A(0.05 * puff, 0, 0.022 * sin(now * 22) * shake + 0.008 * sin(now * 1.3))
 	self.body:PivotTo(self.frame * place)
-	local look = 0.35 * sin(now * 0.7)
+	-- It has an eye on her, always. Whoever stands under the lonely sock makes it look at the ceiling: it knows nothing.
+	local a, me = Wash.PEGS[6], self.me
+	local asked = self.sock == "eaten" and (me.X - a.x) ^ 2 + (me.Z - a.z) ^ 2 < 9 * 9
+	self.guilt = (self.guilt or 0) + ((if asked then 1 else 0) - (self.guilt or 0)) * math.min(1, dt * 5)
+	local look = clamp(me.X / 40, -1, 1) * 0.45 * (1 - 2 * self.guilt)
 	if on then
 		self.busy:PivotTo(self.frame * place)
 	else
-		self.eyes:PivotTo(self.frame * place * C(look, 0.2 * sin(now * 0.9), 0))
+		self.eyes:PivotTo(self.frame * place * C(look, 0.2 * sin(now * 0.9) + 0.55 * self.guilt, 0))
 	end
 	self.drum:PivotTo(self.frame * place * C(0, M.y, 0) * A(0, 0, self.turned))
 	self.lid:PivotTo(
@@ -366,7 +370,7 @@ end
 
 function Mizzle:Step(now: number, at: Vector3)
 	local dt = clamp(now - (self.now or now), 0, 0.1)
-	self.now = now
+	self.now, self.me = now, at
 	self:_me(now, dt, at)
 	for _, one in self.lambs do
 		if one.doing == "sulk" or one.doing == "follow" or one.doing == "hop" or one.doing == "wash" then

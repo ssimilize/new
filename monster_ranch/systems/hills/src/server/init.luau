@@ -184,8 +184,28 @@ end
 
 -- ─── Thanks ──────────────────────────────────────────────────────────────────────────
 
+-- A friend she does not have yet; after that the same once more in the weather of its Hill; after that none: it only plays with her in the
+-- Hollow. true = nothing waits for her any more.
 local function cub(player: any, one: any): boolean
-	return Hold:Offer(player, { line = one.line, stuff = one.stuff, size = 0, way = "cub", hearts = true })
+	local coat = nil
+	if Friends:Has(player, one.line) then
+		for _, row in Config.Rows do
+			if row.line == one.line and Lands.ById[row.land].stuff == one.stuff then
+				coat = row.coat
+			end
+		end
+		if not coat or Friends:Worn(player, one.line, coat) then
+			return true
+		end
+	end
+	return Hold:Offer(player, {
+		line = one.line,
+		stuff = one.stuff,
+		coat = coat,
+		size = 0,
+		way = "cub",
+		hearts = true,
+	})
 end
 
 -- Six hearts for the first land, one more for each that is sewn; ten until the story says so itself.
@@ -396,11 +416,10 @@ local function shy(player: any, n: number)
 	local u, v = Hollow.into(row, at.x, at.z)
 	local place = Hollow.shy(row)[n]
 	if Big:Size(key) == 0 and (u - place.x) ^ 2 + (v - place.z) ^ 2 <= 12 * 12 then
+		-- Whom she has at home it only plays with; its weather comes from the gong.
 		if
-			Hold:Offer(
-				player,
-				{ line = row.line, stuff = Lands.ById[row.land].stuff, size = 0, way = "cub", hearts = true }
-			)
+			Friends:Has(player, row.line)
+			or cub(player, { line = row.line, stuff = Lands.ById[row.land].stuff })
 		then
 			session.shy[n] = true
 			ctx:DirtySession(player, "shy", n)

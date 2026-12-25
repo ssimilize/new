@@ -186,7 +186,7 @@ local function lantern(make: Any): Any
 		Shape.lathe(
 			{ { 0, -10.6 }, { 4.4, -10.6 }, { 4.8, -11.6 }, { 3, -12.4 }, { 0, -12.4 } },
 			{ sides = 6, colour = 0xE8505F, soft = 40 }
-		):Flip()
+		)
 	)
 	for i = 0, 5 do
 		local a = i / 6 * TAU
