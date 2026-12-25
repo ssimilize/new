@@ -204,11 +204,12 @@ return function(t)
 			end)
 			for _ = 1, 900 do
 				c:Advance(1 / 30, 1 / 30)
-				if read then
+				if Kit:Plain() == 0 then -- he is told of the plain one too, and that one is empty
 					break
 				end
 			end
-			expect(read ~= nil and read > 20).toBe(true)
+			expect(Kit:Plain()).toBe(0)
+			expect(read > 20).toBe(true)
 			c:Advance(3, 1 / 30)
 			expect(size()).toBe(read)
 		end)
