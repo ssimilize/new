@@ -19,13 +19,23 @@ local HIGH = 1500
 
 local WHITE = Color3.new(1, 1, 1)
 
+-- Neon burns a pale colour to white: the light of a pillar is always a full one.
+local function full(dye: Color3): Color3
+	local h, s, v = dye:ToHSV()
+	return Color3.fromHSV(h, math.max(s, 0.72), math.min(v, 0.95))
+end
+
 -- The dye of a weather that says it best: neither its dark nor its pale one.
 local function vivid(coat: string?): { Color3 }
 	local sky = coat and Skies.ByCoat[coat]
 	if not sky then
 		return { Light.GOLD }
 	elseif coat == "rainbow" or coat == "prism" then
-		return sky.dye -- one after the other
+		local all = {}
+		for i, dye in sky.dye do
+			all[i] = full(dye)
+		end
+		return all -- one after the other
 	end
 	local best, most = sky.dye[1], -1
 	for _, dye in sky.dye do
@@ -34,7 +44,7 @@ local function vivid(coat: string?): { Color3 }
 			best, most = dye, s * v
 		end
 	end
-	return { best }
+	return { full(best) }
 end
 
 function Pillar.new(parent: any, coat: string?): any
@@ -62,7 +72,7 @@ function Pillar:Step(at: Vector3, now: number, see: any)
 	local n = now / 2.5 % #dye
 	local tone = dye[n // 1 + 1]:Lerp(dye[(n // 1 + 1) % #dye + 1], math.clamp((n % 1 - 0.5) * 2, 0, 1))
 	for i, part in self.parts do
-		part.Color = if i == 1 then tone:Lerp(WHITE, 0.35) else tone
+		part.Color = if i == 1 then tone:Lerp(WHITE, 0.12) else tone
 		local wide = self.wide * (if i == 1 then 0.4 else 1) * (1 + 0.06 * math.sin(now * 2 + i))
 		part.Transparency = 1 - seen * (if i == 1 then 0.5 else 0.22)
 		part.Size = Vector3.new(HIGH, math.max(wide, 0.05), math.max(wide, 0.05))

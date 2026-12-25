@@ -1,6 +1,6 @@
 # Hills: the whole server against a mountain
 
-Every 20 minutes one of the old ones wakes. It itches where it cannot reach, in places that want different bodies at once. Scratched, it
+Every 19 minutes (a third of `Wonders.HOUR`, D169) one of the old ones wakes. It itches where it cannot reach, in places that want different bodies at once. Scratched, it
 laughs; everybody pulls ribbons of light; pop: a house that hides, a horse on the road, a kitten in the grass. Then twenty giants stand
 round one embarrassed kitten, give its Big back, and it lies down again.
 
@@ -30,6 +30,11 @@ round one embarrassed kitten, give its Big back, and it lies down again.
 - Which Hill the gong wakes is settled 65 seconds before: the one whose turn it is, unless another of the land they are in is new to a third of all who are here. So the second evening is never the Hill of the first.
 - The first help of a day shakes off the dew ("hill"); it lies at the first itch of the one that wakes next.
 - Dog, Long Breath and "the game is over" follow `content/Wonders`; gongs, called Hills and dusk (`Hills:Claim`) keep out of their time.
+- **The nine come in a fixed round**, land after land. A day is no whole number of gongs, so whoever plays an hour every evening at the same time meets all nine within five days (`clock.spec`).
+- **An event is over after 420 seconds at the latest** (`Config.MOST`): when nearly every part runs to its end, the later ones are shorter, none below `LEAST`.
+- **Up to eleven lights, a called Hill has one itch that wants a hill and a house at once** (`DOUBLE`): nobody does it alone, two do.
+- **For other systems, on the server:** `Hills:Claim(from, long, who?)` books a time free of gongs and wonders, one booking a name, long 0 gives it back; `Hills:Keep(key, till)` lets a Hill sleep on; `Hills:Come(player, x, z)` calls the friend Hill of a land. **On the client:** `Hills:Bed(key)`; `Hills:Moods(name, fn)` gives a sleeping Hill a pose (nod to 20 up and down, look 25, a paw 30 hold without a tear: `labs/hollow/bed`).
+- A sleeping head that lies on the earth turns about the shoulders and lifts when it nods deep; one that sits turns about the neck.
 
 - **Two bodies.** Asleep it is a sculpted hill about 100 studs high (ears 115); on its feet the monster of its family at 150. They change places
   in a cloud of dust. The sleeping pose of the puppet sits upright and makes no hill. So the picture is there (it stands up), and phase one is
