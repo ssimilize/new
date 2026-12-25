@@ -36,7 +36,8 @@ end
 return {
 	List = List, -- in the order in which goods run
 	ById = ById,
-	OPEN = { garden = true, mill = true, fetch = true, oven = true, press = true, dye = true }, -- their four works are there: no other can be built yet
+	-- their four works are there: no other can be built yet
+	OPEN = { garden = true, mill = true, fetch = true, oven = true, press = true, dye = true, tower = true },
 	FRUIT = 3, -- treats in a basket
 	NEAR = 16, -- studs from the place to show it something
 	PARTY = { seconds = 300, near = 46, hear = 80 }, -- so long, so near one is part of it, and so far one hears it
@@ -66,6 +67,14 @@ return {
 		-- wide = half its width as it was drawn; beyond = studs past its footprint the server still believes; again = seconds
 		fountain = { coat = "rainbow", wide = 4.6, beyond = 8, again = 10 },
 		hill = { looks = { "pink", "lilac", "orange" }, beyond = 12 }, -- one new colour after the other
+	},
+	-- What comes out of the call tower (shared/Tower, server/Tower). beyond = studs past its footprint the server still believes
+	TOWER = {
+		shell = { wishes = { "moon", "choir", "party" }, seconds = 1440 }, -- ids of dreams' wishes; a game day
+		-- near = studs to the wild one; armed = seconds the fight may take to begin; long = a song ends at the latest; beat = seconds
+		song = { near = 40, armed = 60, long = 120, beat = 0.25 },
+		bell = { beyond = 12, seconds = 90 }, -- so long the way to the gate stays on a friend's screen
+		horn = { beyond = 12 },
 	},
 	-- What comes out of the fetching post (shared/Fetching, server/Fetching).
 	CART = { seconds = 720, room = 3 }, -- one ride lasts half a game day; so many things more find room in the bag meanwhile

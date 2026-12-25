@@ -33,6 +33,8 @@ Places.TOP = {
 	bridge = 4.8,
 	hammock = 1.6,
 	island = 8,
+	dinnerbell = 6.6,
+	horn = 3.6,
 }
 -- Shapes that are not named after the work: the cap is the one the egg wears (its brim lies at y 1).
 local BODIES: { [string]: any } = { cap = { recipe = "nest/cap", y = -1 } }
@@ -375,6 +377,28 @@ end
 
 -- What a great one does in the yard. An island keeps still: whatever home has put on it does not move with its breath.
 local ACTS: { [string]: any } = {
+	dinnerbell = {
+		idle = { clapper = { swing = 7, period = 3.6 } },
+		touch = function(p)
+			p:Busy(1.4)
+			p:Run(1.4, function(share)
+				p:Shift("clapper", CFrame.Angles(0, 0, 0.6 * math.sin(share * TAU * 3) * (1 - share)))
+			end, function()
+				p:Shift("clapper", nil)
+			end)
+			p:Burst("stars", V(0, 7, 2), { size = 1.4 })
+			p:Sound("bell", 0.6, 0.8)
+		end,
+	},
+	horn = {
+		idle = { body = { breathe = 0.012, period = 3 } },
+		touch = function(p)
+			p:Busy(1)
+			nod(p, 1)
+			p:Burst("stars", V(4.6, 6.5, 0), { size = 2 })
+			p:Sound("charge", 0.5, 0.8)
+		end,
+	},
 	hammock = {
 		idle = { net = { nod = 9, period = 3.8 } },
 		touch = function(p)

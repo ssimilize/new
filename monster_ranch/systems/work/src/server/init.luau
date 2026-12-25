@@ -4,7 +4,8 @@
 
 	Hears     Friends.Team, Friends.Joined, Big.Sized, Home.Stepped, Home.Changed, Tasks.Done
 	Besides   Party.luau (the cake), Uses.luau (from the line, out in the land), Press.luau (medal, dominoes, bridge), Fetching.luau (egg
-	          cap, cart), Dye.luau (colour, war paint, paint fountain, the hill's colour): each with its own save
+	          cap, cart), Dye.luau (colour, war paint, paint fountain, the hill's colour), Tower.luau (shell, fanfares, dinner bell,
+	          horn): each with its own save
 
 	API
 	  Work:Busy(player, id) -> string?        the workplace of this monster, also while it is out with you
@@ -32,12 +33,13 @@ local Dye = require(script.Dye)
 local Fetching = require(script.Fetching)
 local Party = require(script.Party)
 local Press = require(script.Press)
+local Tower = require(script.Tower)
 local Uses = require(script.Uses)
 
 local Work = {
 	Name = "Work",
 	Dependencies = { "Home", "Friends", "Bag", "Big", "Mount" },
-	OptionalDependencies = { "Wild", "Dew", "Land", "Nests" },
+	OptionalDependencies = { "Wild", "Dew", "Land", "Nests", "Ring", "Hills", "Dreams" },
 	Profile = {
 		Version = 2,
 		Default = function()
@@ -70,10 +72,12 @@ local party: any
 local press: any
 local fetching: any
 local dye: any
+local tower: any
 
 local OF_PRESS = { medal = true, dominoes = true, bridge = true }
 local OF_FETCH = { cap = true, cart = true }
 local OF_DYE = { dye = true, paint = true, fountain = true, hillcolour = true }
+local OF_TOWER = { shell = true, fanfares = true, dinnerbell = true, horn = true }
 
 local function recipe(place: string): string
 	return "work_" .. place
@@ -309,6 +313,35 @@ function Work.Init(context)
 			return Work:Use(player, id)
 		end,
 	})
+	-- A system that is not there is nil, and what needed it says so.
+	local function other(name)
+		return function()
+			return ctx:GetSystem(name)
+		end
+	end
+	tower = Tower.new(ctx, {
+		Mount = Mount,
+		Friends = Friends,
+		Home = Home,
+		Big = ctx:GetSystem("Big"),
+		Wild = other("Wild"),
+		Ring = other("Ring"),
+		Hills = other("Hills"),
+		Dreams = other("Dreams"),
+		Have = function(player, id)
+			return (Work:Line(player)[id] or 0) > 0
+		end,
+		Use = function(player, id)
+			return Work:Use(player, id)
+		end,
+	})
+	-- Heard only if there is a ring: it may start after us, so nothing is asked of it here.
+	ctx.Bus:Subscribe("Ring.Began", function(player)
+		tower:Fight(player)
+	end)
+	ctx.Bus:Subscribe("Ring.Over", function(player)
+		tower:Over(player)
+	end)
 	function day.Fresh(player, work)
 		if work == "party" then
 			party:Fresh(player)
@@ -316,6 +349,8 @@ function Work.Init(context)
 			press:Fresh(player)
 		elseif work == "hillcolour" then
 			dye:Fresh(player)
+		else
+			tower:Fresh(player, work)
 		end
 	end
 	ctx:Global().out = {}
@@ -343,6 +378,8 @@ function Work.Init(context)
 			ok, news = fetching:Do(player, args.what, args.key)
 		elseif OF_DYE[args.what] then
 			ok, news = dye:Do(player, args.what)
+		elseif OF_TOWER[args.what] then
+			ok, news = tower:Do(player, args.what, args.key)
 		else
 			ok, news = uses:Do(player, args.what, args.key)
 		end
@@ -371,6 +408,7 @@ function Work.Init(context)
 		press:Step()
 		fetching:Step()
 		dye:Step()
+		tower:Step()
 	end)
 	-- Whoever works at home is large with the lights of the home, wherever its player is.
 	local function post(player, id)
@@ -471,6 +509,7 @@ function Work.PlayerAdded(player)
 	press:Come(player)
 	fetching:Come(player)
 	dye:Come(player)
+	tower:Come(player)
 	ctx:Dirty(player)
 end
 
@@ -481,6 +520,7 @@ function Work.PlayerRemoving(player)
 	press:Go(player)
 	fetching:Go(player)
 	dye:Go(player)
+	tower:Go(player)
 end
 
 return Work

@@ -16,6 +16,7 @@
 	  Work:Uses() -> Uses                  Work:Rounds() -> Rounds | nil
 	  Work:Press() -> Press                medals, the offers out of the press, springs and laid bridges (Press.luau)
 	  Work:Dye() -> Dye                    colours, war paint, the paint fountain and the hill's colour (Dye.luau)
+	  Work:Tower() -> Tower                the lullaby shell, fanfares, the dinner bell and the horn (Tower.luau)
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -34,6 +35,7 @@ local Pinwheel = require(script.Pinwheel)
 local Press = require(script.Press)
 local Rounds = require(script.Rounds)
 local Thoughts = require(script.Thoughts)
+local Tower = require(script.Tower)
 local Uses = require(script.Uses)
 
 local Work = { Name = "Work", Dependencies = { "Home" } }
@@ -47,6 +49,7 @@ local uses: any = nil
 local press: any = nil
 local fetching: any = nil
 local dye: any = nil
+local tower: any = nil
 local owners: { [any]: number } = {} -- [yard] = user id
 local offer: any = nil -- { place, stop }
 local look, busy, fetched = 0, false, -99
@@ -115,6 +118,10 @@ end
 
 function Work:Dye(): any
 	return dye
+end
+
+function Work:Tower(): any
+	return tower
 end
 
 local function ranches(): { any }
@@ -485,10 +492,14 @@ function Work.Start()
 		dye = Dye.new(ctx, ranches, function()
 			return Work:Lines()
 		end)
+		tower = Tower.new(ctx, ranches, function()
+			return Work:Lines()
+		end)
 		ctx:OnStep(function(dt)
 			press:Step(dt)
 			fetching:Step(dt)
 			dye:Step(dt)
+			tower:Step(dt)
 			thoughts:Step(dt)
 			pinwheel:Step(dt)
 			uses:Step(dt)
@@ -506,6 +517,7 @@ function Work.Start()
 			press:Look(if dusk then nil else at)
 			fetching:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			dye:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
+			tower:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			if rounds then
 				rounds:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			end
@@ -531,6 +543,7 @@ function Work.Start()
 			press:Destroy()
 			fetching:Destroy()
 			dye:Destroy()
+			tower:Destroy()
 			ctx.Stage.Works:Set({})
 		end)
 	end)

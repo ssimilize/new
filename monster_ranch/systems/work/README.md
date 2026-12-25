@@ -84,15 +84,36 @@ What the page asks for and no system offers yet, so it is not there:
 - war paint in the ring (the other shows its next body early): system ring, e.g. `Ring:Peek(player) -> boolean`;
 - grass and sky of the hill themselves (now only what grows on it is coloured): systems home and land.
 
+## The call tower (open)
+
+Its four works are these (`server/Tower`, `client/Tower`, rules `shared/Tower`, numbers `Config.TOWER`). One tap each;
+the shell takes two (the thing, then one of three pictures).
+
+- **Lullaby shell** (kitten): at the washing line, riding: the monster she rides holds one of three pictures (moon, song, party) in a thought
+  cloud for a game day, seen by everybody. **The dream itself does not change yet.**
+- **Fanfares** (horse): near a wild one they are made ready; a fight that begins within a minute spends one and her song plays for everybody
+  near. **The beat is not yet longer.**
+- **Great dinner bell** (house): a piece of the yard. Rung, every friend on this server hears it and has a mark to the way to her gate. With no
+  friend here it is not spent. Then it is small again and its maker gets up.
+- **Horn** (hill): blown, the next Hill to wake is the one of her own land nearest her gate, at the next gong. With a Hill awake, or somebody
+  else's turning over, it is not spent. Then it is small again.
+
+What the page asks for and no system offers yet, so it is not there:
+
+- a wish for the next dream or egg: `Dreams:Wish(player, monster id, "moon" | "choir" | "party")` (already called if it is there), or
+  `Nests:Wish(player, egg, wish)`;
+- each beat of this fight a quarter second longer: `Ring:Slow(player, seconds)` (already called if it is there);
+- the Hill waking in front of her gate: `Hills:Come(player, x, z)` (already asked for first if it is there).
+
 ## Decided here
 
 - Whoever walks in the team pauses at its place and works while the player is away, as large as the home has light for.
 - Another size in the middle of a work: the hours count, not how far she was. So nobody turns nineteen minutes of a kitten into a cake house.
-- Only garden, mill, fetching post, oven, press and dye tub can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
+- Only garden, mill, fetching post, oven, press, dye tub and call tower can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
 - The very first great one is there whenever one comes back, after two hours.
 - Each place has its own price, 100 to 600 stars (`Config.PRICE`); none grows dearer because more of them stand. As many as one likes may stand; the step of the home says how many work.
 
 ## Checks
 
-`lune run scripts/test -- work/tests/work work/tests/client work/tests/day work/tests/tables work/tests/press work/tests/fetch work/tests/dye`; pictures: `python tools/shot.py work/evening
+`lune run scripts/test -- work/tests/work work/tests/client work/tests/day work/tests/tables work/tests/press work/tests/fetch work/tests/dye work/tests/tower`; pictures: `python tools/shot.py work/evening
 --strip 2 --size 568x320`, `work/places`, `made/made`.
