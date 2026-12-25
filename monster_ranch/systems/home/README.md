@@ -13,7 +13,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 3. **Sizes cost the lights of the home** (0, 1, 3, 8): the families that live there and whose own land is open (`Friends:Families`, 36 at most) + 2 a step + what the own pool cannot hold. Steps 3, 7 and 9 give the player a light of her own (`content/Big` GRANTS `step_3|5|7`). What does not fit in stays as it is.
 4. **It plays.** Whoever walks into a thing starts its act: 121 toys of `decor` with acts of their own, 1,400 things of the lands by what they are
    (`Kinds`: house, bounce, ring, leaf, beast, wet, spin). A thing two sizes smaller is a toy to a giant.
-5. **A step of the home** is no menu: the eye of the giant opens beside the gate when one has enough, a touch, the ground heaves, the edge runs out.
+5. **A step of the home** is no menu: the one underneath opens his eyes when one has enough, a touch, the ground heaves, the edge runs out.
 6. **Who is there** (`client/World/Folk`): friends who neither walk with you nor work run to meet you, play, sleep at night; large ones sleep outside and
    are seen from the horizon. Visitors come every six hours, chosen by what stands there, carry a present, take
    a treat for it, and stay after the third liking. Where somebody works at the call tower they come every three hours.
@@ -39,8 +39,8 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 16. **Three lanterns at the gate** (`client/World/Moods`), from the second step on: hold one and it keeps how large everything is; touch it and all is that large again, in a
     wave from the gate to the far edge.
 
-17. **The one underneath** has eight lamps on his collar, as many burn as the home has lights. With all eight he wants to get up at the next Hill that does,
-    wherever it is. No other waiting. Step 3 comes after his first walk. A sign beside his eye shows as pictures what the next step brings and what is still missing;
+17. **The one underneath** has eight lamps over his brow, as many burn as the home has lights. With all eight he wants to get up at the next Hill that does,
+    wherever it is. No other waiting. Step 3 comes after his first walk. A sign before his face shows as pictures what the next step brings and what is still missing;
     a step takes the whole sum of its row, spread over the kinds of the open lands (`Rules.share`). He waits until she is at home; then the eye opens wide and a wave runs over the ranch (`Home:Giant`, topic `Rises`; walking is `walk`).
 18. **The first visitor** comes within twenty seconds of the first thing one puts down, and tries that thing, also in the evening.
 
@@ -116,6 +116,19 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 46. **Asked twice is done once:** Place, Copy, Row and Away carry a number (`ask`); the same number again gets the same answer.
 47. **The one underneath dreams** of a Hill after an hour of play without a gong, or by the next day. His sign draws only what comes today.
 48. **Costs** (spec `far`, on this PC): a far ranch of 110 pieces 0.072 ms a frame, dozing 0.017; mine with 301 pieces 8.8 ms, on a weak phone 4.7.
+
+49. **What is missing** (`client/Errand`, spec `errand`, scene `cards`): a card she cannot build yet shows the one thing that is missing first, the crumb or the
+    star itself, and "1/3". A touch puts the hammer away and a pin stands at the nearest crumb of that stuff (or at the nearest thing to play that pays), the next one,
+    and when there is enough at home. The board before his face does the same for the next step. An empty bag opens on what can be made; the first toy is a present
+    (`Config.FIRST_TOY`). `Home:Errand()` for whoever lights the way.
+50. **Umble asleep** (`client/World/Sleeper`, spec `sleeper`, scene `umble`): from 1,100 studs on he lies round the ranch with the body and face walk made for him, two
+    plain things from far away. Stand under his nose and one eye opens; stroke it and he smiles; a step makes him look, be amazed and be glad. Until his evening in
+    the story (`seen.eye`) he sleeps on, whatever one does.
+51. **The morning is one film with one voice:** the first of `Config.TOLD` speaks, the others only shine. After three days away those at home have built her
+    and dance round it, after two weeks they have kept something for her. Taking the hammer ends it.
+52. **The tiny one with the suitcase** (`shared/Tiny`, `client/World/Tiny`): once a real day somebody a stud high stands before the plank and thinks of one of her own
+    small things. Put it near the plank and it moves in; those who live there build a lamp, a ladder, a flag, a bridge, a string of lanterns; after every fifth
+    they dance at night.
 
 ## Decided here
 
