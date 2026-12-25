@@ -493,13 +493,20 @@ return function(t)
 			at[p].x, at[p].z = 432, 440
 			live(h, 9)
 			expect(sleeper().act).toBe("sleep") -- a horse it does not even feel
+			-- Before its face one eye opens, and closes when she goes.
+			at[p].x, at[p].z = 430 - 80 * math.sin(math.rad(135)), 430 - 80 * math.cos(math.rad(135))
+			live(h, 2)
+			expect(sleeper().act).toBe("doze")
+			at[p].x, at[p].z = 432, 440
+			live(h, 4)
+			expect(sleeper().act).toBe("sleep")
 			at[p].size = 0
 			local seen = {}
 			for _ = 1, 40 do
 				live(h, 0.5)
 				seen[sleeper().act] = true
 			end
-			expect(seen).toEqual({ sleep = true, doze = true, sneeze = true })
+			expect(seen).toEqual({ sleep = true, doze = true, sneeze = true, lie = true })
 			expect(sleeper().act).toBe("sleep")
 		end)
 

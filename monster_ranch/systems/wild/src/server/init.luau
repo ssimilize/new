@@ -549,11 +549,16 @@ local function tickle()
 	local now = ctx:Exact()
 	for _, h in life.herds do
 		local m = h.still and h.awake and h.list[1]
-		if m and not m.held and not m.wake and now > (m.rested or 0) then
-			local on = false
+		if m and not m.held and not m.wake then
+			local on, fx, fz = false, -math.sin(h.still), -math.cos(h.still)
 			for _, p in players do
 				local top = if p.size == 0 then Perches.top(Land, h.land, p.x, p.z) else nil
-				on = on or top ~= nil
+				on = on or top ~= nil and now > (m.rested or 0)
+				local dx, dz = p.x - m.x, p.z - m.z
+				local far = math.sqrt(dx * dx + dz * dz)
+				if p.size < 2 and far < 1.3 * m.studs and dx * fx + dz * fz > 0.8 * far then
+					m.peek = now + 1.5
+				end
 			end
 			m.trod = if on then (m.trod or 0) + 0.5 else 0
 			if m.trod > 5 then

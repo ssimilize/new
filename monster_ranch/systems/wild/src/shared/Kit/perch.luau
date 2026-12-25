@@ -10,7 +10,7 @@
 	  wild/pocket     a pocket sewn on the quilt, four wide for bodies 1 high; its opening looks up, its front to -z
 	  wild/scarf      one length of a knitted scarf, 1 long along z, hanging a little
 	  wild/mound      the grass that has grown over somebody as tall as a hill (1 = its height): a hill with a path, and at its front, -z,
-	                  where the face lies, the turf hangs over like the hem of a blanket. The form: shared/Perches.back
+	                  where the face lies, the turf hangs over like the hem of a blanket. The form: shared/Perches.turf
 ]]
 
 local Perches = require(script.Parent.Parent.Perches)
@@ -257,12 +257,11 @@ return {
 		local GRASS, FRESH, DEEP, EARTH = 0x6BD64B, 0x8DE85F, 0x4DBB45, 0xB07A4B
 		-- a = angle, 0 = where its face is; d = 0 on the top, 1 at the rim.
 		local function turf(a: number, d: number): (number, number, number)
-			local open = math.max(0, math.cos(a)) ^ 6 -- there the hem is lifted, and somebody's nose looks out
-			local far = d * (1 - 0.2 * open * d)
+			local y, shut = Perches.turf(math.cos(a), math.min(1, d))
+			local far = d * shut
 			local x, z = math.sin(a) * far * Perches.WIDE, -math.cos(a) * far * Perches.LONG
-			local y = Perches.HIGH * Perches.back(math.min(1, d)) + 0.17 * open * d ^ 4
 			y += 0.012 * math.sin(5 * a + 1) * d * (1 - d) * 4
-			return x, y - 0.012 * (1 - open) * d ^ 8, z
+			return x, if y < 0.03 then y - 0.012 * d ^ 8 else y, z
 		end
 		local whole = Shape.sheet(1, 1, {
 			cells = { 44, 14 },
@@ -276,6 +275,16 @@ return {
 			local n = math.noise(x * 7, z * 7, 0.3)
 			return if n > 0.22 then FRESH elseif n < -0.25 or y < 0.03 then DEEP else GRASS
 		end)
+		-- From inside: earth, for whoever looks past its cheek.
+		whole:Add(Shape.sheet(1, 1, {
+			cells = { 30, 8 },
+			soft = 180,
+			colour = 0x8A5B3C,
+			at = function(u, v)
+				local x, y, z = turf(-u * TAU, 1 - v * 0.999)
+				return x * 0.985, y - 0.012, z * 0.985
+			end,
+		}))
 		-- The path that somebody has worn, up from behind in a bow.
 		local way = {}
 		for i = 0, 16 do

@@ -550,7 +550,16 @@ local function step(dt: number)
 			else
 				body:Back()
 			end
-			body:Step(now, x, y, z, r, act, speed, turn, row.slope, place)
+			-- Under its grass it sneezes lying: standing up it would burst its hill.
+			local does = if act == Herd.CODE.sneeze
+					and row.size == 3
+					and perch:Under(row)
+				then Herd.CODE.lie
+				else act
+			body:Step(now, x, y, z, r, does, speed, turn, row.slope, place)
+			if does ~= act and perch:Sneezed(now) then
+				body.critter:Squash(0.3)
+			end
 		end
 		if row.veiled then
 			continue -- held: its body belongs to whoever shows it

@@ -7,6 +7,7 @@
 		perch:Hide(row)       it is gone or not shown: its string, its flowers and its tail too
 		perch:Step(list, now)      after everybody: drops, pictures, scarves, pockets, the hill that is none
 		perch:Under(row) -> boolean     it lies under that hill's grass
+		perch:Sneezed(now) -> boolean   it has just sneezed (true once)
 		perch:Stats() -> { aloft, pictures, drops, scarves }
 ]]
 
@@ -494,6 +495,13 @@ function Perch:Under(row): boolean
 	return one ~= nil and one.line == row.line and abs(one.x - row.x) + abs(one.z - row.z) < 6
 end
 
+-- True once for each sneeze, in the frame after it.
+function Perch:Sneezed(now: number): boolean
+	local at = self.sneezeAt
+	self.sneezeAt = nil
+	return at ~= nil and now - at < 0.5
+end
+
 function Perch:_mound(list, now: number)
 	local camera = Workspace.CurrentCamera
 	if not camera then
@@ -531,9 +539,13 @@ function Perch:_mound(list, now: number)
 		if t < 1.1 then
 			puff += 0.07 * t / 1.1
 		else
-			lift = 0.1 * s * abs(sin((t - 1.1) * 7)) * math.exp(-(t - 1.1) * 3)
+			lift = 0.05 * s * abs(sin((t - 1.1) * 7)) * math.exp(-(t - 1.1) * 3)
 			if self.sneezed ~= self.meadowAt then
-				self.sneezed = self.meadowAt
+				self.sneezed, self.sneezeAt = self.meadowAt, now
+				self.ctx.Stage.Sound:Play(
+					"sneeze",
+					{ volume = 1, at = Vector3.new(one.x, one.floor + 0.4 * s, one.z) }
+				)
 				for i = 1, 12 do
 					local a = i * 2.4
 					local d = (0.15 + 0.03 * i) * s

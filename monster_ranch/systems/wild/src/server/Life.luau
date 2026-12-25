@@ -1077,7 +1077,8 @@ end
 
 function Life:_sleep(h, m, now: number, dt: number)
 	if h.still then
-		say(m, "sleep") -- the hill that is none: it never turns over
+		-- The hill that is none: it never turns over; one eye follows whoever stands before its face.
+		say(m, if now < (m.peek or 0) then "doze" else "sleep")
 		return
 	end
 	if now < (m.bedAt or 0) then
@@ -1124,7 +1125,7 @@ function Life:_member(h, m, now: number, dt: number)
 		end
 	end
 	if m.wake then
-		-- Somebody small has walked about on it: one eye opens, it has to sneeze, and it sleeps on.
+		-- Somebody small has walked about on it: one eye opens, it has to sneeze, looks who that was, and sleeps on.
 		local since = now - m.wake
 		m.v = 0
 		say(
@@ -1132,10 +1133,10 @@ function Life:_member(h, m, now: number, dt: number)
 			if since < 4.5
 				then "doze"
 				elseif since < 7.5 then "sneeze"
-				elseif since < 10 then "doze"
+				elseif since < 11 then "lie"
 				else "sleep"
 		)
-		if since > 10 then
+		if since > 11 then
 			m.wake = nil
 		end
 		return

@@ -126,9 +126,15 @@ function Perches.mound(land: string): Any
 	return lies[land] or nil
 end
 
--- 1 in the middle, 0 at the rim: the form of its back. d = how far out, 0 to 1.
-function Perches.back(d: number): number
-	return (1 - d ^ 2.4) ^ 0.8
+-- The form of the grass on its back, by its height: how high, and how far out it reaches there (1 = as far as the oval). front = the
+-- cosine of the angle from its face; d = how far out, 0 to 1 of the reach, or of the oval if `whole`. In front the turf ends high over
+-- its forehead, like a blanket somebody has pulled up to the ears: whoever walks round the hill suddenly stands before a face.
+function Perches.turf(front: number, d: number, whole: boolean?): (number, number)
+	local open = math.max(0, front) ^ 5
+	local shut = 1 - 0.46 * open
+	local out = math.min(1, if whole then d / shut else d)
+	local back, lifted = (1 - out ^ 2.4) ^ 0.8, open * out ^ 3
+	return Perches.HIGH * (back + (0.84 - back) * lifted), shut
 end
 
 function Perches.top(Land: Any, land: string, x: number, z: number): number?
@@ -138,12 +144,17 @@ function Perches.top(Land: Any, land: string, x: number, z: number): number?
 	end
 	local dx, dz = x - one.x, z - one.z
 	local ahead, side = -sin(one.r) * dx - cos(one.r) * dz, cos(one.r) * dx - sin(one.r) * dz
-	local d = sqrt((side / (Perches.WIDE * TALL)) ^ 2 + (ahead / (Perches.LONG * TALL)) ^ 2)
+	side, ahead = side / (Perches.WIDE * TALL), ahead / (Perches.LONG * TALL)
+	local d = sqrt(side * side + ahead * ahead)
 	if d >= 1 then
 		return nil
 	end
+	local high, shut = Perches.turf(if d > 0 then ahead / d else 0, d, true)
+	if d >= shut then
+		return nil -- before its face: here one looks it in the eye
+	end
 	one.floor = one.floor or Land:Floor(one.x, one.z)
-	return one.floor + Perches.HIGH * TALL * Perches.back(d)
+	return one.floor + TALL * high
 end
 
 local find: { [string]: (Any, Any, Any) -> () } = {}
