@@ -1,5 +1,6 @@
 -- For the scenes of holding: the real server on real land, one wild one in her hands, and a finger that plays.
---		local held = Held.open(s, { line, stuff, size, game?, food?, clients?, frame?, own?, eager?, loves? })
+--		local held = Held.open(s, { line, stuff, size, game?, food?, clients?, frame?, own?, eager?, loves?, late? })
+--		                                          late = seconds until her hands are made
 --		held:Play(seconds, every?, finger?)      finger(lap) -> { down, x, y } on its body; default: what its body asks
 --		held:Click("Back")                       one of the pictures
 local Fight = require("../../ring/tools/Fight")
@@ -31,6 +32,14 @@ function Held.open(s, options)
 		s:Step(1 / 30)
 	end
 
+	if options.late then
+		local kit = f.c.kernel.Core.World.Kit
+		local real, asked = kit.Expect, 0
+		function kit.Expect(...)
+			asked += 1 -- once a frame, as long as they are missing
+			return asked > options.late * 30 and real(...)
+		end
+	end
 	local before = Big:Free(f.p)
 	for _ = 1, options.size or 0 do
 		Big:Shake({ f.p }, f.key)

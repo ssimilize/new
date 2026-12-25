@@ -23,21 +23,33 @@ function Doors.new(ctx, Config)
 		Config = Config,
 		open = {}, -- [name] = stop
 		busy = false, -- I am in a fight myself
-		bowed = nil :: any,
+		bowed = nil :: any, -- the last one of these that still waits
+		bows = {}, -- those that have bowed to her, in this order
 		friends = {}, -- [user id] = is she a friend of Roblox, asked once
 	}, Doors) :: any
 
 	ctx.Cue:Subscribe("Wild.Bowed", function(row)
+		self:_out(row.key)
+		table.insert(self.bows, row)
 		self.bowed = row
 		self:_bow()
 	end)
 	ctx.Cue:Subscribe("Wild.Rested", function(row)
+		self:_out(row.key)
 		if self.bowed and self.bowed.key == row.key then
-			self.bowed = nil
+			self.bowed = self.bows[#self.bows]
 			self:_bow()
 		end
 	end)
 	return self
+end
+
+function Doors:_out(key: string)
+	for index = #self.bows, 1, -1 do
+		if self.bows[index].key == key then
+			table.remove(self.bows, index)
+		end
+	end
 end
 
 function Doors:_set(name: string, offer: any?)

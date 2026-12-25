@@ -312,6 +312,14 @@ end
 -- The game is over. A word that got lost, or came too early, is said again: she does not sit there and wait.
 local function full()
 	local mine = lap
+	if asked then -- "give it back" is still on its way, and may be refused: then this one is said
+		task.delay(0.8, function()
+			if lap == mine and not over then
+				full()
+			end
+		end)
+		return
+	end
 	request("Done", { share = Touch.share(lap.touch) }, false, function(result)
 		now.hearts = result.hearts
 		if not result.over then
