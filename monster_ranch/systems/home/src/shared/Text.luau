@@ -46,7 +46,7 @@ return {
 		["Somebody has to find this one."] = "Este solo se encuentra por ahí.",
 		["This one stays here."] = "Este se queda aquí.",
 		["Something nice for you."] = "Algo lindo para ti.",
-		["Your basket is empty."] = "Tu canasta está vacía.",
+		["Your basket is empty."] = "Tu cesta está vacía.",
 	},
 	pt = {
 		["You and %s: the picture hangs at home."] = "Você e %s: a foto está pendurada em casa.",

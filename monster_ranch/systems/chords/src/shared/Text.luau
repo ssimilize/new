@@ -2,7 +2,7 @@
 return {
 	es = {
 		["It wants to win. Just once!"] = "Quiere ganar. ¡Solo una vez!",
-		["It sulks. Let it win!"] = "Hace berrinche. ¡Déjalo ganar!",
+		["It sulks. Let it win!"] = "Hace pucheros. ¡Déjalo ganar!",
 		["It wants a real try!"] = "¡Juega en serio!",
 		["It has never seen anything. Show it three new things!"] = "Nunca ha visto nada. ¡Muéstrale tres cosas nuevas!",
 		["That was new! Two more."] = "¡Eso era nuevo! Dos más.",

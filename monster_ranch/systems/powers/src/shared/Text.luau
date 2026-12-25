@@ -16,7 +16,7 @@ return {
 		["COTTON CANDY!"] = "¡ALGODÓN DE AZÚCAR!",
 		["STRIKE!"] = "¡STRIKE!",
 		["DISCO!"] = "¡DISCO!",
-		["Jump at a lamp: warm air carries kittens"] = "Salta junto a una lámpara: el aire tibio alza gatitos",
+		["Jump at a lamp: warm air carries kittens"] = "Salta junto a una lámpara: el aire tibio sube a los gatitos",
 	},
 	pt = {
 		["Not now."] = "Agora não.",
