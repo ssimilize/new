@@ -20,6 +20,7 @@ local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
 local Hat = {}
 
 Hat.THINGS = 4
+Hat.SHORT = 2 -- the second thief of a day
 Hat.RING = 26 -- studs from the middle of the hill
 Hat.SPEED = 66 -- studs a second: a horse has 60
 Hat.TURN = math.pi * 0.72

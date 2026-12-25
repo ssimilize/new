@@ -151,6 +151,17 @@ function shelf.Played(player: any): number
 	return if shelf.Wild and shelf.Wild.Played then shelf.Wild:Played(player) else 0
 end
 
+-- She has done one of these today: the next one takes half as many steps, nobody wants the same evening twice.
+function shelf.Knows(player: any, kind: string): boolean
+	local save, day = ctx:Section(player), Rules.day(ctx:Exact())
+	for task, when in if save then save.done else {} do
+		if when == day and places[task] and places[task].kind == kind then
+			return true
+		end
+	end
+	return false
+end
+
 function shelf.In(task: string): { [any]: any }
 	local list = {}
 	for _, player in ctx:Players() do

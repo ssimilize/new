@@ -1,7 +1,7 @@
 --[[
 	Two at once (kinds zip and mould), server. Nobody begins it: whoever stands in a print counts. Rules: shared/Kinds/Pair.
 
-	open[task].now = see shared       Oops "flies": the pudding has slid off the tray (it hops up again)
+	open[task].now = see shared; last = the last step (who gets the first one right settles it)       Oops "flies": the pudding has slid off the tray (it hops up again)
 ]]
 local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
 local Bodies = require(script.Parent.Parent.Bodies)
@@ -56,7 +56,11 @@ function Pair.Tick(shelf: any, place: any, now: any, seconds: number)
 			return
 		end
 		now.at = false
-		if now.n < #steps then
+		if now.n == 1 then
+			local short = place.kind == "mould" and near[1] and shelf.Knows(near[1], "mould")
+			now.last = if short then Plan.SHORT else #steps
+		end
+		if now.n < now.last then
 			now.n += 1
 			now.a, now.b = false, false
 			shelf.Show(id)

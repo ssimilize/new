@@ -21,6 +21,7 @@ local Pair = {}
 
 Pair.HOLD = { zip = 1.8, mould = 1.6, turnip = 1.1 } -- seconds both have to stand right
 Pair.LATE = 9 -- seconds both stand there and it is wrong: the pudding slides off (nothing is lost but the third flag)
+Pair.SHORT = 2 -- steps of the second pudding of a day
 local STEPS = 4
 local SPOTS = {
 	zip = { { x = -7, z = 17, reach = 8 }, { x = 33, z = 0, reach = 10 } },

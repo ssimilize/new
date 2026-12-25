@@ -50,6 +50,18 @@ return function(t)
 			expect(w.paid.star).toBe(300)
 		end)
 
+		it("is half as long for whoever has followed one today", function()
+			local w = World.new()
+			local p = w:Join(3)
+			local plan = Plan.make(w:State(ID).now.seed, w.Tasks:Place(ID))
+			w.h:Section(p, "Tasks").done.another = 1 -- nothing one knows: it does not count
+			w.h:Section(p, "Tasks").done[ID] = t.Shared("Tasks", "Rules").day(w.h.adapters.Clock.Unix())
+			w:Play(p, ID, 40)
+			local state, last = w:State(ID), plan.prints[Plan.SHORT]
+			expect({ state.till ~= false, state.now.n }).toEqual({ true, Plan.SHORT })
+			expect({ state.x, state.z }).toEqual({ last.x, last.z })
+		end)
+
 		it("is blown away when nobody goes on", function()
 			local w = World.new()
 			local p = w:Join(3)

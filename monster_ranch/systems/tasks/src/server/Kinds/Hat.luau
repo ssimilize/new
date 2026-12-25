@@ -1,7 +1,7 @@
 --[[
 	The hat thief, server. Nobody has to begin, nobody is held: it listens to whoever is there. Rules: shared/Kinds/Hat.
 
-	open[task].now = see shared; who = { [u<id>] = true } has been near it or has taken a hat from it
+	open[task].now = see shared; last = after so many hats it gives up, settled by who takes the first; who = { [u<id>] = true } has been near it or has taken a hat from it
 	Oops "seen": it has seen her        Oops "heard": it has heard her
 	Way "hat": it goes along with everybody who was there when the last hat flew, and for whom the way is open.
 ]]
@@ -39,9 +39,12 @@ local function takes(shelf: any, place: any, now: any, player: any)
 	local a = Plan.at(now, shelf.Now())
 	now.a, now.turn, now.at, now.bald = a % (2 * math.pi), 0, shelf.Now(), shelf.Now()
 	now.caught += 1
+	if now.caught == 1 then
+		now.last = if shelf.Knows(player, "hat") then Plan.SHORT else Plan.THINGS
+	end
 	now.who["u" .. player.UserId] = true
 	shelf.Show(place.id)
-	if now.caught < Plan.THINGS then
+	if now.caught < now.last then
 		return
 	end
 	local all = {}

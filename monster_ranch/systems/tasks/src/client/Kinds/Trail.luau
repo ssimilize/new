@@ -162,7 +162,7 @@ function Trail:Step(dt: number)
 end
 
 function Trail:Feast(_stars: number)
-	local last = self.plan.prints[#self.plan.prints]
+	local last = self.plan.prints[self.n]
 	local at = V(last.x, self.shelf.Ground(last.x, last.z) + 8, last.z)
 	self.shelf.Stage.Moment("bullseye", at)
 	self.shelf.Stage.Fx:Burst("confetti", at, { size = 3 })

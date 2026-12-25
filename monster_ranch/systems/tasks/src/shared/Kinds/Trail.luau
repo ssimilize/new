@@ -3,7 +3,7 @@
 	Footprint trail: stand in the print with the same body, and the next one begins to glow. It leads through the whole land.
 
 		Trail.make(seed, place) -> { prints = { { x, z, size, turn } }, line }      turn = where its toes point: at the next one
-		Trail.par(seed, place) -> seconds        somebody who runs well needs so long
+		Trail.par(seed, place, last?) -> seconds        somebody who runs well needs so long
 		Trail.wide(size) -> studs across a print of this body
 	The first print always lies at the place itself. Who made it sits at the end.
 ]]
@@ -13,6 +13,7 @@ local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
 local Trail = {}
 
 Trail.PRINTS = 10
+Trail.SHORT = 5 -- the second trail of a day
 Trail.STAND = 0.6 -- seconds one has to stand in it
 Trail.IDLE = 420 -- seconds after which a trail nobody follows is blown away
 local WIDE = { 3, 8, 20, 60 }
@@ -52,9 +53,9 @@ function Trail.make(seed: number, place: any): any
 	return { prints = prints, line = SHY[1 + math.floor(rng:Next() * #SHY)] }
 end
 
-function Trail.par(seed: number, place: any): number
+function Trail.par(seed: number, place: any, last: number?): number
 	local prints, sum = Trail.make(seed, place).prints, 0
-	for n = 2, #prints do
+	for n = 2, last or #prints do
 		local a, b = prints[n - 1], prints[n]
 		local far = math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
 		sum += far / Big.SIZES[2].speed * 1.6 + Trail.STAND + 2 -- as a horse from print to print, a change of size in each
