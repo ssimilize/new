@@ -1,5 +1,6 @@
 -- The first morning at home (lane home, FILM.md film two, shots 1, 2, 5, 12): out of the pocket, through the four sizes, in through the
 -- door, a tower, night. With a second client the other ranch is one of giants, and each walks over to the other at the end.
+-- workspace.PlayHour = 18.2: the short one for the first gate, at that hour: the house as a house, in through the door and out again.
 -- PlayStep changes when a picture is worth taking. The notes say how long an answer took, what the room costs and what is still there.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -156,6 +157,11 @@ return {
 			return
 		end
 		local frame = Rules.frame(mine)
+		local hour = workspace:GetAttribute("PlayHour")
+		if hour then
+			system("Land", "Ask", hour)
+			task.wait(5) -- until the camera of the bus runs
+		end
 		picture("home by day")
 
 		-- Shot 1: out of the pocket, four sizes.
@@ -170,20 +176,22 @@ return {
 		stage.note("set down after", string.format("%.0f ms, %s", (os.clock() - went) * 1000, tostring(slot)))
 		task.wait(1)
 		picture("a teacup")
-		for size = 1, 3 do
+		for size = if hour then 2 else 1, if hour then 2 else 3 do
 			cost("to size " .. size, function()
 				hand("Size", size)
 				task.wait(1.6)
 			end)
 			picture("size " .. size)
 		end
-		hand("Size", 2)
-		task.wait(1.6)
+		if not hour then
+			hand("Size", 2)
+			task.wait(1.6)
+		end
 
 		-- Shot 5: a tower.
 		hand("Choose", nil)
 		local house = slot and pieces()[slot]
-		if slot and house then
+		if slot and house and not hour then
 			for _, recipe in { "toon_bouncer", "toon/sheep" } do
 				local answer = stage.call("request", {
 					action = "Home.Place",
@@ -223,6 +231,13 @@ return {
 			picture("in the room")
 			push(door * Vector3.new(0, 0, 32), 6)
 			picture("out again")
+		end
+
+		if hour then
+			task.wait(3)
+			picture("over")
+			task.wait(10) -- a film that is still running is lost when the play ends
+			return
 		end
 
 		-- The other one's home, when there is one.
