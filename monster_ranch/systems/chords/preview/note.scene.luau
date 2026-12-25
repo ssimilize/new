@@ -1,7 +1,7 @@
 -- The missing note: the stage, three heights on it, whoever answers, and the fourth cushion with somebody on it.
 -- python tools/shot.py chords/note --size 568x320 --scale 2 --strip 3
 return function(s)
-	local w = require("./Set")(s, {
+	local w = require("../tests/Set")(s, {
 		lights = 3,
 		hour = 16,
 		friends = { { "budling", "ink", 0 }, { "staticat", "ink", 1 }, { "inklet", "ink", 1 } },
@@ -52,7 +52,7 @@ return function(s)
 	w.Go(row.tx + 9, row.tz)
 	s:Step(0.7)
 	w.Stand(row.tx, row.tz)
-	w.Look(Vector3.new(14, 9, 18), Vector3.new(0, 3, 0), 58)
+	w.Look(Vector3.new(11, 12, 14), Vector3.new(0, 3, 0), 56)
 	w.Shot("whoever has answered")
 	local fx, fz = row.tx, row.tz
 	for n = 1, 60 do

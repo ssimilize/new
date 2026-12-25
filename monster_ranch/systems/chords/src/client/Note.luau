@@ -14,6 +14,7 @@ local SEES, MINE = 800, 400 -- studs
 local COLOURS = { Color3.fromRGB(111, 211, 242), Color3.fromRGB(255, 210, 74), Color3.fromRGB(155, 224, 112) }
 local STAGE = 1.22 -- times its 44 studs
 local TOP = 1.2 * STAGE
+local VOICE = 13 -- studs round whoever answers
 local BAR = 3.2 -- seconds: one, two, three, together
 local V3 = Vector3.new
 
@@ -31,6 +32,22 @@ local function gone(self: any, id: string)
 		view.pin()
 	end
 	self.ctx:Get("Land"):Roof("chords_note" .. id, nil)
+	self:_bare(id, view, nil)
+end
+
+-- Whoever answers is a small one: no tall grass round it while it waits.
+function Note:_bare(id: string, view: any, row: any)
+	local bare = row ~= nil and row.phase == "answers"
+	if bare == (view.bare == true) then
+		return
+	end
+	view.bare = bare
+	local Land = self.ctx:Get("Land")
+	local y = if bare then Land:Height(row.tx, row.tz) else 0
+	Land:Roof(
+		"chords_voice" .. id,
+		if bare then { x = row.tx, z = row.tz, r = VOICE, low = y, high = y - 2 } else nil
+	)
 end
 
 function Note:Clear()
@@ -232,6 +249,7 @@ function Note:Step(dt: number)
 			view.phase, view.since = row.phase, row.at
 			self:_phase(view, row)
 		end
+		self:_bare(id, view, row)
 		self:_draw(view, row, dt)
 		self:_hud(view, row, near)
 		if near < 260 then

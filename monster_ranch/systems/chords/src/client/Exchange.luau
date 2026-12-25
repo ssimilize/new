@@ -10,7 +10,7 @@ local Exchange = {}
 Exchange.__index = Exchange
 
 local SEES, MINE = 700, 400 -- studs
-local BARE = 13 -- studs round the fire without grass: five of them sit there
+local BARE = 18 -- studs round the fire without grass: five kittens sit there, and yours is set down so near
 local V3, exp = Vector3.new, math.exp
 
 function Exchange.new(ctx: any): any

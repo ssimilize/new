@@ -12,6 +12,7 @@ local Eared = {}
 Eared.__index = Eared
 
 local MINE = 420 -- studs: so near to it her pin shows
+local BARE = 9 -- studs round the puddle without tall grass
 local PUDDLE = 1.1 -- times its 6 studs
 local V3 = Vector3.new
 
@@ -24,6 +25,7 @@ local function gone(self: any, id: string)
 	self.seen[id] = nil
 	view.puddle:Destroy()
 	view.cap:Destroy()
+	self.ctx:Get("Land"):Roof("chords_puddle" .. id, nil)
 end
 
 function Eared:_unpin()
@@ -92,6 +94,11 @@ function Eared:Step(dt: number)
 				act = 0,
 			}
 			self.seen[id] = view
+			ctx:Get("Land")
+				:Roof(
+					"chords_puddle" .. id,
+					{ x = row.x, z = row.z, r = BARE, low = ground, high = ground - 2 }
+				)
 			ctx.Stage.Fx:Burst("splash", V3(row.x, ground + 0.5, row.z), { size = 3 })
 			ctx.Stage.Sound:Play("splash", { at = V3(row.x, ground, row.z) })
 		end

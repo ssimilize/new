@@ -1,7 +1,7 @@
 -- The twin egg: found, the two sides, through two gates beside the child, and in its nest.
 -- python tools/shot.py chords/twin --size 568x320 --scale 2 --strip 3
 return function(s)
-	local w = require("./Set")(s, { lights = 3, hour = 10 })
+	local w = require("../tests/Set")(s, { lights = 3, hour = 10 })
 	local Rules = require(game:GetService("ReplicatedStorage").Systems.Chords.Twin)
 	w.h.kernel.Bus:Publish("Caps.Rose", w.p, { id = "twinEgg", land = "toon", x = 0, z = 0 })
 	w.Until(12, function()

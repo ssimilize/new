@@ -20,13 +20,17 @@ down, or both, so each of them can be played alone.
 - Everybody who helped gets one of their own. A slip costs a few seconds and nothing else.
 
 ## Good to know
+- What is open for a player is worked out when something happens (a friend, a light, a cap, a way that ended) or when a rest or her hours of
+  play are due (`look` in `server/init`), never in a sweep. The ways read that list.
+- Fire, stage, molehill, puddle and whoever answers keep the tall grass away (`Land:Roof`): all of them are kittens.
 - Braggart: a fight of the ring with kind `rival` and brains `proud` / `swagger`, added to `Ring.Brains.Rows` when the server starts. It picks the body
   yours beats, so losing takes thought. Losing without tapping (`real = false`) does not count.
 - Exchange: yours leaves the team and stays on your list; `profile.Chords.guest` is written in the same step. Put it into the team, and it is back.
 - Missing note: the chords are the same for everybody and for ever (`Note.CHORDS`). After six tries the cushions show the heights.
 
 ## Runs
-`python tools/line.py chords + test chords --limit 900`, one way: `+ test chords/note`. Pictures: `python tools/shot.py chords/<yawn|braggart|eared|twin|note|exchange> --size 568x320 --scale 2 --strip 3`.
+`python tools/line.py chords + test chords --limit 900`, one way: `+ test chords/note`. Pictures: `+ shot chords/all --size 568x320 --scale 2 --strip 4 --limit 3000` for all six,
+`chords/<yawn|braggart|eared|twin|note|exchange>` for one. `tests/Set` is the world of the pictures; its camera keeps out of trees and hills.
 
 ## Not built
 The ones who own twins do not see them glow while both are online. The braggart takes one player at a time.

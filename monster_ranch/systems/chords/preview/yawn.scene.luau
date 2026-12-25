@@ -1,7 +1,7 @@
 -- The yawn that arrives, in an open meadow: one yawns and the next catches it, always two faces; then the one that never sleeps.
 -- python tools/shot.py chords/yawn --size 568x320 --scale 2 --strip 3 --limit 1200
 return function(s)
-	local w = require("./Set")(s, { lights = 1, hour = 21 })
+	local w = require("../tests/Set")(s, { lights = 1, hour = 21 })
 	local Rules = require(game:GetService("ReplicatedStorage").Systems.Chords.Yawn)
 	local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
 	local Land = w.h:System("Land")

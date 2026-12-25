@@ -13,7 +13,7 @@
 	          notes                          shared/Note
 	          camps, guests                  shared/Exchange
 	Actions   Dare { id }                    a ring against the braggart
-	Hears     Caps.Rose, Clouds.Soaked, Ring.Over, and what a guest can see (shared/Exchange TOPICS)
+	Hears     Friends.Joined, Big.Pool, Caps.Rose, Clouds.Soaked, Ring.Over, and what a guest can see (shared/Exchange TOPICS)
 
 	API
 	  Chords:Open(player, way) -> boolean
@@ -55,6 +55,7 @@ local Chords = {
 local ctx: any
 local Big: any, Land: any, Mount: any, Friends: any, Wild: any
 local ways: { [string]: any } = {}
+local due: { [any]: number } = {} -- player -> when time alone may open something for her
 local env: any
 
 -- ─── For whom ────────────────────────────────────────────────────────────────────────
@@ -70,8 +71,36 @@ function Chords:Open(player: any, way: string): boolean
 		)
 end
 
+-- Open and rested, as `look` has found it: the ways ask this many times a second, and Open goes through the whole list of friends.
 local function wants(player: any, way: string): boolean
-	return Chords:Open(player, way) and Wild:Ready(player, way)
+	local session = ctx:Session(player)
+	return session ~= nil and session.open ~= nil and session.open[way] == true
+end
+
+-- What is open for her changes when a friend or a light comes, when a cap has flown and when a way was hers. Two things come with time
+-- alone, a rest that is over and her hours of play: `due` is when to look for them again.
+local function look(player: any)
+	local session, now = ctx:Session(player), {}
+	if not due[player] or not session or not ctx:Section(player) then
+		return -- she is not in yet
+	end
+	local new, resting, late = false, false, math.huge
+	local played = Wild:Played(player)
+	for way in ways do
+		local open = Chords:Open(player, way)
+		if not open then
+			late = math.min(late, Config.OPEN[way].late * 3600 - played)
+		elseif not Wild:Ready(player, way) then
+			open, resting = false, true
+		end
+		now[way] = open or nil
+		new = new or (session.open[way] == true) ~= open
+	end
+	due[player] = ctx:Exact() + (if resting then math.min(late + 1, Config.RESTS) else late + 1)
+	if new then
+		session.open = now
+		ctx:DirtySession(player, "open")
+	end
 end
 
 -- ─── Friends who were set down ───────────────────────────────────────────────────────
@@ -136,6 +165,7 @@ local function give(
 	if not fine then
 		ctx:Log("the gift of %s broke: %s", way, tostring(why))
 		if #Friends:List(player) == before then
+			look(player)
 			return false
 		end
 	end
@@ -151,26 +181,11 @@ local function give(
 	ctx.Bus:Publish("Met", player, table.clone(told))
 	told.egg, told.heart = egg, heart
 	ctx.Net:Fire(player, "Met", told)
+	look(player)
 	return true
 end
 
 -- ─── Life ────────────────────────────────────────────────────────────────────────────
-
-local function look()
-	for _, player in ctx:Players() do
-		local session, now = ctx:Session(player), {}
-		local new = false
-		for way in ways do
-			local open = wants(player, way)
-			now[way] = open or nil
-			new = new or (session.open[way] == true) ~= open
-		end
-		if new then
-			session.open = now
-			ctx:DirtySession(player, "open")
-		end
-	end
-end
 
 function Chords:Place(player: any, way: string, land: string?): any
 	return ways[way]:Where(player, land)
@@ -229,6 +244,7 @@ function Chords.Init(context)
 		global[name] = {}
 	end
 	table.clear(ways)
+	table.clear(due)
 	for id, way in WAYS do
 		local one = way.new(env)
 		ways[id] = one
@@ -244,7 +260,21 @@ function Chords.Init(context)
 			end
 		end
 	end)
-	ctx:Every(1, look)
+	ctx:Every(1, function()
+		local now = ctx:Exact()
+		for player, at in due do
+			if now >= at then
+				look(player)
+			end
+		end
+	end)
+	for _, topic in { "Friends.Joined", "Big.Pool" } do
+		ctx.Bus:Subscribe(topic, function(player)
+			if player then
+				look(player)
+			end
+		end)
+	end
 	ctx.Net:Handle("Dare", function(player, args)
 		return ways.braggart:Dare(player, args.id)
 	end)
@@ -269,6 +299,7 @@ function Chords.Init(context)
 		if save and ways[up.id] and not save.open[up.id] then
 			save.open[up.id] = true
 			ctx:Dirty(player, "open", up.id)
+			look(player)
 		end
 	end)
 end
@@ -285,9 +316,12 @@ end
 function Chords.PlayerAdded(player: any)
 	ctx:Session(player).open = {}
 	ctx:DirtySession(player, "open")
+	due[player] = 0
+	look(player)
 end
 
 function Chords.PlayerRemoving(player: any)
+	due[player] = nil
 	ways.exchange:Gone(player)
 end
 

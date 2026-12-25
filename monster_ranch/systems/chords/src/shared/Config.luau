@@ -17,4 +17,5 @@ return {
 	GONE = 600, -- nobody is so near any more ..
 	WAITS = 90, -- .. for so many seconds: it is put away
 	LIFE = 1500,
+	RESTS = 5, -- so often it is asked whether a rest is over
 }

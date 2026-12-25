@@ -50,9 +50,25 @@ return function(t)
 			expect(w.Until(8, function()
 				return next(w.Rows("guests")) ~= nil
 			end)).toBe(true)
-			expect(w.Until(8, function() -- its body comes with its mesh
-				return w.Things("chords/suitcase") == 1 and w.Rows("camps")[next(w.Rows("camps"))].lent
-			end)).toBeTruthy() -- it is on its back, no longer at the fire
+			expect(w.Until(4, function()
+				return w.Rows("camps")[next(w.Rows("camps"))].lent
+			end)).toBeTruthy()
+			-- It comes up behind her, and only whoever is in the picture has a body: she turns round to it.
+			local packed
+			for _ = 1, 4 do
+				local _, guest = next(w.Rows("guests"))
+				local one = guest and w.h:System("Wild"):Get(guest.key)
+				if one then
+					w.Go(one.x + 16, one.z + 16, math.pi / 4)
+				end
+				packed = w.Until(6, function()
+					return w.Things("chords/suitcase") == 1
+				end)
+				if packed then
+					break
+				end
+			end
+			expect(packed).toBe(true) -- on its back, no longer at the fire
 			w.Go(at.x + 30, at.z + 30)
 			w.Live(3)
 			for _, kind in { "race", "pond", "herd" } do

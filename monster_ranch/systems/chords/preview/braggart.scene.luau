@@ -1,7 +1,7 @@
 -- The braggart: on its molehill, from her saddle, in its ring, and after it has won.
 -- python tools/shot.py chords/braggart --size 568x320 --scale 2 --strip 3
 return function(s)
-	local w = require("./Set")(s, { lights = 3, hour = 10, server = { "ring" }, client = { "ring" } })
+	local w = require("../tests/Set")(s, { lights = 3, hour = 10, server = { "ring" }, client = { "ring" } })
 	local Rules = require(game:GetService("ReplicatedStorage").Systems.Chords.Braggart)
 	w.h.kernel.Bus:Publish("Caps.Rose", w.p, { id = "braggart", land = "toon", x = 0, z = 0 })
 	w.Until(12, function()

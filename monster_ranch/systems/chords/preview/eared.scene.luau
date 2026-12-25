@@ -1,7 +1,8 @@
 -- The cloud with two ears, wrung out by a wall of teddies: the puddle, somebody in it, and its new coat.
 -- python tools/shot.py chords/eared --size 568x320 --scale 2 --strip 3
 return function(s)
-	local w = require("./Set")(s, { lights = 8, hour = 10, server = { "clouds" }, client = { "clouds" } })
+	local w =
+		require("../tests/Set")(s, { lights = 8, hour = 10, server = { "clouds" }, client = { "clouds" } })
 	w.h.kernel.Bus:Publish("Caps.Rose", w.p, { id = "earedCloud", land = "toon", x = 0, z = 0 })
 	w.Go(100, 180, 0)
 	w.Size(2)

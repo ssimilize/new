@@ -10,6 +10,7 @@ local Braggart = {}
 Braggart.__index = Braggart
 
 local SEES, MINE = 700, 330 -- studs
+local BARE = 11 -- studs round it without tall grass: it wants to be seen
 local HILL = 1.5 -- the molehill, times its 5 studs
 local V3 = Vector3.new
 
@@ -34,6 +35,7 @@ local function gone(self: any, id: string)
 			view[name]()
 		end
 	end
+	self.ctx:Get("Land"):Roof("chords_braggart" .. id, nil)
 end
 
 function Braggart:Clear()
@@ -142,6 +144,10 @@ function Braggart:Step(dt: number)
 				mood = "proud",
 			}
 			self.seen[id] = view
+			ctx:Get("Land"):Roof(
+				"chords_braggart" .. id,
+				{ x = row.x, z = row.z, r = BARE, low = view.top, high = view.top - 2 }
+			)
 		end
 		if view.mood ~= row.mood or view.since ~= row.at then
 			view.mood, view.since = row.mood, row.at
