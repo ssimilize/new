@@ -2853,6 +2853,57 @@
       "at": "2026-12-25T00:36Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D163",
+      "question": "Ten threads, many hands",
+      "choice": "The cord of a land has ten threads and falls when all the hands on it light them together. The patches of all hands are laid on top of each other, each piece counts once, and ten whole hearts of the fourteen are enough, whichever they are; a full patch does it alone. A hand needs one whole heart of that land. The toys on the hoop show which kind is still dark and who here has it. All whose hands are there have pulled for today; notice, rest, queue and flowers stay",
+      "why": "Simulated with 3 and 8 strangers of three to ten hearts: the casual player (15 minutes a day) has her hand on a cord that falls for the first time on her own day 4 in the middle, by day 9 in nine of ten cases, instead of day 13 or later; a server gets 2.0 and 3.3 wonders an hour, held down by the rest of eleven minutes, not by hearts",
+      "pillar": "who",
+      "options": [
+        "lay the patches together and count ten hearts",
+        "each hand lights the kinds of heart she has whole: one kind is the dream, which cannot be had before release day 35, so nobody without a full patch ever moves it",
+        "a thread for her first, second, third heart: then two with six hearts each light six and never ten"
+      ],
+      "kills": "false if in the first playtest week fewer than one evening in three with others on the server has a cord falling under her hand after her own day 7, or if a server gets more than four wonders an hour",
+      "q": [],
+      "at": "2026-12-25T01:21Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D164",
+      "question": "The first weeks get the loud things",
+      "choice": "Giants at dusk from release day 7, Suction Night 14, Painted Forest 21, Small Cup 28, dreams 35, Fluff Peaks 42, the shops of the folk 49 (home step 5), plans of the whole server 56 (home step 6), Clay Canyon 63. Champions come back from the first day. Whoever starts later is invited to one big thing at a time: the next one she is ready for, three own days after the last; whatever she joined by herself is ticked off. Nothing that others do in front of her is ever closed",
+      "why": "Days 8 to 23 of the regular player had caps as their only news; now each of the first eight Saturdays brings something. A joiner of month three was ready for cup, dreams and shops on the same evening; in a row she meets giant 5, night 8, cup 11, land 14, dreams 17, shops 20, land 23, plans 26 (casual: 5, 8, dreams and cup 14 and 17, 20, 23, 28)",
+      "pillar": "toybox",
+      "options": [
+        "one row of invitations for whoever starts later",
+        "everything on the days of the release: a joiner has all of it in her first week",
+        "lock each thing until her own day: she would stand before a closed door while others play"
+      ],
+      "kills": "false if the bot of release day 7, 14, 21 or 28 plays an evening without the thing of that Saturday, or if a joiner gets two invitations within three own days",
+      "q": [],
+      "at": "2026-12-25T01:21Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D165",
+      "question": "Twelve rules as the game pays them",
+      "choice": "Gong 500 the first of a real day for everybody who helped, then 150. Called Hill 600 the first time a real day for each Hill, then 150. Wonder 500 the first of a real day, then 150, for each hand on the cord or half of its time in the land; the cord pays no stars. A light of her own only from a called Hill. A lost egg under a Hill once a real day in all, and once a real day in one of the six mouse holes of each land. 45 stars once for each new kind that finds its place. Visitors bring ten pieces of their stuff, never stars. A leap about 40 stars, ten a game day in full, a tenth after that, none after thirty a real day. Race 135, herd 150, trail 150, seek 120. Hearts of one meeting: one for the win, one for a loved pop or the Big given back, one for the favourite treat; a second reason gives a treat. A way for a known family gives its egg in the weather of the moment. A second workplace of a kind from step 6",
+      "why": "previews/reports/rules.md found the written rules and the code apart in these twelve places; the measured value of the code wins where it was played. In the simulation the ten steps of the home come at nearly the same hours, the last at 48 instead of 52",
+      "pillar": "toybox",
+      "options": [
+        "one table, the code where it was measured",
+        "the older page wins and twelve systems change",
+        "both stay and each builder picks"
+      ],
+      "kills": "false if the bot earns more than 130 stars a minute over a whole evening, or if a basket of treats is full on more than one evening in three",
+      "q": [],
+      "at": "2026-12-25T01:21Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }

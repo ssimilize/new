@@ -22,6 +22,27 @@ Why this page: thirty simulated days (`design/fathom/sim/REPORT.md`) say that a 
 
 A day begins at 05:00 UTC.
 
+## 1b. The Saturdays of the release
+
+Dates live in `content/Opening.luau`, the rules in `NUMBERS.md` 22 F.24 and 25 (D164).
+
+| Day | New | What it needs | State |
+|---|---|---|---|
+| 0 | three lands; champions come back from the first day | | built |
+| 7 | giants at dusk, every third sunset | | built, one giant of fifteen |
+| 14 | Suction Night | home step 3 | built |
+| 21 | Painted Forest | | to build |
+| 28 | Small Cup, every evening, every week another rule | own day 8, three friends who have won | built |
+| 35 | dreams | own day 15, or taken along | built |
+| 42 | Fluff Peaks | | to build |
+| 49 | shops of the folk (planned for 77) | home step 5 | built |
+| 56 | plans of the whole server, one a week (planned for 77) | home step 6 | to build |
+| 63 | Clay Canyon | | to build |
+| 70, 77 | nothing new yet: the weekly rule and the next giant carry them | | open |
+| 84, 98, 105, 112 to 119, 126 | Foil Fair, a new kind of wonder, Film City, the Great Cup, the Moon | | |
+
+**Whoever starts later** meets the same things on her own days, one invitation at a time and never two within three days: giant 5, night 8, cup 11, land 14, dreams 17, shops 20, land 23, plans 26. Nothing others do in front of her is ever closed.
+
 ## 2. The wonder of the day
 
 Nine wonders, one for each land, on fixed days, so that friends can say "Saturday, the dog". It lasts 8 to 15 minutes.

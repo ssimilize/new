@@ -54,6 +54,39 @@ The reason to fill a patch is missing at the tenth heart, not at the sixth.
 - **The joined holes** save a horse 1 second a way, a house 4, a kitten 9 of 39. The Hill's round (44 studs a second, a horse has 60) saves none. Both are worth seeing, not worth minutes.
 - **One server has room for about three wonders an hour.** With one hand for each cord and ten owners there, 12 of 100 evenings of 26 minutes bring the own one, with all hands together 98 (57 of 100 for evenings of 15 minutes). Counted by a small model of its own, not by the players above.
 
+## Ten threads, the loud weeks, one table of pay (25 Dec, D163 to D165, `NUMBERS.md` 22 F)
+
+**The cord with strangers.** A small model of its own: servers with 3 or 8 strangers who have three to ten hearts a land, each on for 26 minutes, half of them lay a hand on each cord; the casual player comes for 15 minutes with the hearts of her day.
+
+| | alone | 3 strangers | 8 strangers |
+|---|---|---|---|
+| **patches laid together** (22 F.23): first cord under her hand, middle / nine of ten | never before her tenth heart | **d4 / d8** | **d4 / d9** |
+| evenings of the first four weeks with one | 0 | 52 % | 37 % |
+| wonders an hour on the server | 0 | 2.0 | 3.3 |
+| each hand lights only its whole *kinds* (as built on 25 Dec): first cord | never | d13 / d24 | d6 / d14, only when somebody has a full patch |
+| evenings with one / wonders an hour | 0 | 9 % / 0.8 | 20 % / 1.7 |
+| before D163, one full patch needed: wonders an hour | 0 | 0.8 | 1.6 |
+
+- With 8 strangers she gets *fewer* own cords than with 3: the queue is full, and the rest of eleven minutes is the ceiling.
+- A full patch stays worth something: in 26 minutes with one other person 100 % against 51 % with six hearts and 24 % with three; with eight others the difference is gone.
+- **The laziest abuse:** people who stand at the cord with next to no hearts. Eight hands with two hearts each make it in 28 of 100 cases, four with three hearts in 4. Nobody gets more than one wonder and five treats a land and real day for it, and the server not one wonder more, because the rest decides. So the entrance may stay low: one whole heart (one, three or six as the entrance: 3.3, 3.3, 3.1 wonders an hour).
+
+**All three together.** In the big model the casual and the regular player have a hand on a falling cord every second day from their first Hill on: an assumption taken from the table above.
+
+| before (D162) / now | regular | casual | heavy |
+|---|---|---|---|
+| first cord under her hand | d5 / **d1** | d76 / **d7** | d1 / d1 |
+| stars a day, d8 to 23 | 1,911 / 2,102 | 622 / 706 | 5,900 / 5,800 |
+| **treats a day, d8 to 23** | 7.8 / **12.1** | 2.9 / 3.3 | 6.4 / 11.7 (first week 14 / 31) |
+| home step 7 / 10 | 12.3 / 12.0 h, 51.9 / 48.0 h | 15.1 / 13.6 h, not in 100 d | 10.7 / 10.0 h, 40.7 / 36.1 h |
+| twelve lights | d14 / d13 | d59 / d53 | d7 / d7 |
+| Small Cup open, first played | after d56 / d28, d30 | d56 / d28 | after d30 / d28 |
+
+- **No hole.** Nothing comes later except the casual player's first dream (d37 / d45: she has more to do before it).
+- **One flood, a small one: treats.** Without the treat for a second reason (22 F.35) the regular player has 8.7 a day, without the flowers of the cord 13.4: so it is the second reason. Once a real day instead of at every meeting gives 8.9, and 15.6 instead of 31 in the first week of the heavy one. Proposed, not changed.
+- **Days 8 to 23** have new large things on day 14 and 21, and the champions come back (d16). The regular player still meets the giant and the night only on paper: like all greedy ones she never picks a block of seven minutes.
+- **Guesses in it:** half of the meetings with a second reason (0.6 treats a meeting), a leap with its way 45 s.
+
 ## The rest
 
 | | regular | casual | heavy |

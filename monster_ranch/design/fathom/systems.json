@@ -293,7 +293,7 @@
       "exploits": [
         {
           "abuse": "A script walks in circles all night.",
-          "counter": "Walking pays nothing: stars come only from things done, and every place, every person and every monster pays once a game day (24 minutes). The gong pays 500 once a real day, then 150."
+          "counter": "Walking pays nothing: stars come only from things done, and every place, every person and every monster pays once a game day (24 minutes). The gong pays 500 once a real day, then 150, and so does a wonder; a called Hill 600 once a real day for each Hill, then 150."
         },
         {
           "abuse": "Leap to and fro over one seam for stars.",
@@ -517,7 +517,7 @@
         {
           "when": "something can hold no more",
           "then": "it stops being shown, or it becomes a stitch",
-          "numbers": "hearts of a family that has come: gone from the screen. An album with 36 pictures: a ribbon round it, no counter. Treats, eggs, dew, jars: a stitch each. Coats are no purse at all: they are patches of the page. Old things: one teaches the chord, the others stand at home as ornaments until the plan of a week asks for one (from day 77)."
+          "numbers": "hearts of a family that has come: gone from the screen. An album with 36 pictures: a ribbon round it, no counter. Treats, eggs, dew, jars: a stitch each. Coats are no purse at all: they are patches of the page. Old things: one teaches the chord, the others stand at home as ornaments until the plan of a week asks for one (from day 56)."
         }
       ],
       "decisions": [
@@ -627,7 +627,7 @@
         {
           "when": "six hours of real time have passed",
           "then": "one to three visitors come, chosen by what stands there, try it and wish for something that fits",
-          "numbers": "46 wishes, all of the kind 'make that one so big that I fit'; three likes and they stay. 18 shopkeepers move into houses (nine at a time); a shop opens for nothing when somebody moves in (from step 5, with the update of day 77); what lies on its shelf depends on how big the house is tonight, and so does the price: 20 stars from a kitten's shop, 60, 150, 400 from a hill's."
+          "numbers": "46 wishes, all of the kind 'make that one so big that I fit'; three likes and they stay. 18 shopkeepers move into houses (nine at a time); a shop opens for nothing when somebody moves in (from step 5, with the update of day 49); what lies on its shelf depends on how big the house is tonight, and so does the price: 20 stars from a kitten's shop, 60, 150, 400 from a hill's."
         },
         {
           "when": "a pocketed thing finds its first place at home",
@@ -881,12 +881,12 @@
         {
           "when": "somebody helped once or more",
           "then": "he may enter the Hollow, meets the Hill's cub with full hearts, and an old thing is his",
-          "numbers": "500 stars for the first gong of a real day, then 150; one heart for the land the Hill lies in, once. The cub is of this Hill's own family: while its page is missing it comes along, certain. Has she the page, it comes once more in the weather of its Hill and fills that look. Has she both, it plays with her in the Hollow and stays with its mother. Hands full: it waits, three at most. Under each Hill lies one lost egg a real day."
+          "numbers": "500 stars for the first gong of a real day, then 150; one heart for the land the Hill lies in, once. The cub is of this Hill's own family: while its page is missing it comes along, certain. Has she the page, it comes once more in the weather of its Hill and fills that look. Has she both, it plays with her in the Hollow and stays with its mother. Hands full: it waits, three at most. One lost egg a real day lies under a Hill, whichever it is; one more a real day in one of the six mouse holes of each land."
         },
         {
           "when": "a player has helped at a gong",
           "then": "he knows how a Hill is called; with enough hearts of a land its own chord sounds",
-          "numbers": "Six hearts of the first land, then one more for each land that has had enough, ten at most (6, 7, 8, 9, 10, 10 ...): Story:Needed. The chord: three stones before its nose, 6, 15 and 34 studs wide, 30 to 48 studs apart, one each for a kitten, a horse and a house that somebody RIDES. A stone shines 40 seconds and blinks for the last six, so alone she changes twice and has time; nothing is lost by a miss. Hearts that are missing are stones that stay dumb. Called: 1 to 6 players, itches a fifth quicker, 4 to 8 minutes, 600 stars, the first time in each land +1 for the own pool. If another one is awake, a Hollow open or a wonder due, it pricks its ears and comes after that. A gong that is due within 12 minutes is this one. Any Hill that gets up wakes something at home as well: the giant under the ranch has watched and wants to get up too."
+          "numbers": "Six hearts of the first land, then one more for each land that has had enough, ten at most (6, 7, 8, 9, 10, 10 ...): Story:Needed. The chord: three stones before its nose, 6, 15 and 34 studs wide, 30 to 48 studs apart, one each for a kitten, a horse and a house that somebody RIDES. A stone shines 40 seconds and blinks for the last six, so alone she changes twice and has time; nothing is lost by a miss. Hearts that are missing are stones that stay dumb. Called: 1 to 6 players, itches a fifth quicker, 4 to 8 minutes, 600 stars the first time a real day for each Hill, then 150; the first time in each land, once its hearts are there, +1 for the own pool, and only a called Hill gives it. If another one is awake, a Hollow open or a wonder due, it pricks its ears and comes after that. A gong that is due within 12 minutes is this one. Any Hill that gets up wakes something at home as well: the giant under the ranch has watched and wants to get up too."
         },
         {
           "when": "everybody gives the Big back",
@@ -910,8 +910,8 @@
         },
         {
           "when": "the tenth heart of a land is sewn",
-          "then": "a thread grows out of each of the ten and they twist into one cord with a tassel in the material of the land; whoever pulls it wakes the land, and its wonder begins two minutes later for everybody",
-          "numbers": "Once a real day for each full patch; a kitten swings on the tassel, a horse hangs from it, a house pulls, a hill takes it between two fingers. Never two wonders at once, eleven minutes after each so that a gong (7 and twice 2 of quiet) fits in, the same land again after thirty. Many hands, one wonder: who pulls while the land cannot yet keeps her hand on the cord, its next wonder is the wonder of all who have one there, and the land with the most hands comes first; whoever has gone by then has used up nothing. That is about three wonders an hour, however many pull. Everybody's light turns that way for three seconds, friends get their 'Come!'. Whoever stays 45 seconds leaves a flower, one treat for each who pulled, five a day at most; where fewer than five people are the folk bring the rest. It counts as seen: the silver piece, and one piece of clothes a land and week. The wonder of the week keeps its hour."
+          "then": "a thread grows out of each of the ten and they twist into one cord with a tassel in the material of the land; all hands on it light the ten threads together, and when they burn it falls: the land wakes, and its wonder begins two minutes later for everybody",
+          "numbers": "Ten threads: the patches of all hands are laid on top of each other, each piece counts once, and ten whole hearts of the fourteen light them all, whichever they are. So a full patch does it alone, and others do it together; the toys on the hoop show which kind is still dark and who here has it. A hand needs one whole heart of the land. Once a real day in each land for everybody whose hand was there; a kitten swings on the tassel, a horse hangs from it, a house pulls, a hill takes it between two fingers. The cord pays no stars; the wonder pays 500 the first time a real day, then 150. Never two wonders at once, eleven minutes after each so that a gong (7 and twice 2 of quiet) fits in, the same land again after thirty. Many hands, one wonder: who pulls while the land cannot yet keeps her hand on the cord, its next wonder is the wonder of all who have one there, and the land with the most hands comes first; whoever has gone by then has used up nothing. That is about three wonders an hour, however many pull. Everybody's light turns that way for three seconds, friends get their 'Come!'. Whoever stays 45 seconds leaves a flower, one treat for each who pulled, five a day at most; where fewer than five people are the folk bring the rest. It counts as seen: the silver piece, and one piece of clothes a land and week. The wonder of the week keeps its hour."
         }
       ],
       "decisions": [

@@ -666,13 +666,38 @@
       ],
       "brings": [
         "a wonder she calls herself, once a day for each full patch",
+        "until now it only fell under her hand together with others; from tonight she can do it alone",
         "five flowers, a treat each, from whoever came",
         "ten silver stars round each bed and behind them what the land could learn"
       ],
       "friction": "A gong is on its way: the land comes after it, and her hand stays on the cord until then.",
       "decision": "Pull now, or when the friends are here: it is once a day.",
       "feeling": "The whole land moved because I finished it.",
-      "marker": "cord_of >= 0.9"
+      "marker": "full >= 0.9"
+    },
+    {
+      "id": "dusk_giant",
+      "at": "6.2h",
+      "act": "out",
+      "doing": "Saturday, day seven of the release, at dusk. The sky is red, the ground hops, and something taller than the hills comes over the rim, made of pudding, and wants to play. He has lost his cherry under a cake: only a kitten gets in there.",
+      "goals": {
+        "now": "Give him three things he wishes for.",
+        "session": "His joy: everybody who is near flies.",
+        "long": "Every third dusk he is somewhere: what will he wish for next time?"
+      },
+      "new": [
+        "giant_first",
+        "dusk"
+      ],
+      "brings": [
+        "somebody larger than a hill",
+        "he comes every third dusk, 72 minutes apart",
+        "a piece of his world for the home, one for each time he was helped"
+      ],
+      "friction": "He throws whoever stands near, and what he misses is where only small ones get in.",
+      "decision": "Be the hill he leans on, or the kitten who finds the cherry.",
+      "feeling": "Even the greatest one needs somebody small.",
+      "marker": "light >= 1 and day >= 8"
     },
     {
       "id": "sleepers",
@@ -819,6 +844,32 @@
       "marker": "book >= 100"
     },
     {
+      "id": "small_cup",
+      "at": "25h",
+      "act": "around",
+      "doing": "With its update (day 28 of the release, for whoever starts later from her own day 8, when a letter comes): eight players, one ring of lanterns, and this week one rule is turned round: small beats big.",
+      "goals": {
+        "now": "Get past the first one with three kittens: this week small beats big.",
+        "session": "The belt, for one evening.",
+        "long": "The Great Cup."
+      },
+      "new": [
+        "small_cup",
+        "flag_friend"
+      ],
+      "brings": [
+        "the Small Cup, every evening",
+        "one rule turned round a week",
+        "champions under the turned rule: each leaves its silver, and its flag at the ring",
+        "from day 56 a plan of the whole server, one a week",
+        "whoever has three friends who have each won a fight may enter; the seats and a lantern to wave are for everybody from the first day"
+      ],
+      "friction": "What won all week loses tonight.",
+      "decision": "Bend the own three to the rule, or borrow a friend's idea.",
+      "feeling": "We are good at this, even upside down.",
+      "marker": "small_cup"
+    },
+    {
       "id": "giants_bath",
       "at": "30h",
       "act": "forever",
@@ -913,32 +964,6 @@
       "decision": "My lights into her monster or hers into mine.",
       "feeling": "We would never have found that alone.",
       "marker": "depth27"
-    },
-    {
-      "id": "small_cup",
-      "at": "49h",
-      "act": "forever",
-      "doing": "With its update (day 56 of the release, for whoever starts later her own day 8): eight players, one ring of lanterns, and this week one rule is turned round: small beats big.",
-      "goals": {
-        "now": "Get past the first one with three kittens: this week small beats big.",
-        "session": "The belt, for one evening.",
-        "long": "The Great Cup."
-      },
-      "new": [
-        "small_cup",
-        "flag_friend"
-      ],
-      "brings": [
-        "the Small Cup, every evening",
-        "one rule turned round a week",
-        "champions under the turned rule: each leaves its silver, and its flag at the ring",
-        "from day 77 a plan of the whole server, one a week",
-        "whoever has three friends who have each won a fight may enter; the seats and a lantern to wave are for everybody from the first day"
-      ],
-      "friction": "What won all week loses tonight.",
-      "decision": "Bend the own three to the rule, or borrow a friend's idea.",
-      "feeling": "We are good at this, even upside down.",
-      "marker": "small_cup"
     },
     {
       "id": "great_cup",

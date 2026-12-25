@@ -2911,7 +2911,7 @@
       "what": "Who moves in and what their shop has",
       "system": "home",
       "count": 18,
-      "rule": "Move in for nothing when what they need stands beside a house with a door; nine at a time, from the update of day 77 and step 5 on. What is on the shelf depends on how large the house is tonight, and so does the price: 20, 60, 150 or 400 stars. The one garment a week for 1,000 stars is the tailor's window of the lands, open from the first day, and has nothing to do with them.",
+      "rule": "Move in for nothing when what they need stands beside a house with a door; nine at a time, from the update of day 49 and step 5 on. What is on the shelf depends on how large the house is tonight, and so does the price: 20, 60, 150 or 400 stars. The one garment a week for 1,000 stars is the tailor's window of the lands, open from the first day, and has nothing to do with them.",
       "rows": [
         {
           "n": 1,
@@ -5202,8 +5202,8 @@
         },
         {
           "event": "cord of a land",
-          "one": "she pulls, two minutes later it begins; the folk come and leave the five flowers",
-          "three": "three hands on one cord are one wonder, and each gets the flowers",
+          "one": "a full patch lights the ten threads alone; two minutes later it begins; the folk come and leave the five flowers",
+          "three": "three hands light the ten threads together, one wonder, and each gets the flowers",
           "many": "the same: about three wonders an hour, the land with the most hands first"
         },
         {

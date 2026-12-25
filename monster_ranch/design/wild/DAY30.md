@@ -1,6 +1,6 @@
 # The evening of day thirty, minute by minute (24 Dec 2026)
 
-After `BUILD.md` 1, `DAY2.md` and `DAY7.md`. Release day 29, a Sunday, the second day of a new week. Three lands are open. Painted Forest should be, but is not built (`content/Opening.luau:41`); nothing below needs it.
+After `BUILD.md` 1, `DAY2.md`, `DAY7.md` and `DAY14.md` (the giant at dusk is met there; since D164 the Small Cup stands here in his place). Release day 29, a Sunday, the second day of a new week. Three lands are open. Painted Forest should be, but is not built (`content/Opening.luau:41`); nothing below needs it.
 
 ## 1. What it has to feel like
 
@@ -20,7 +20,7 @@ From the same run as `DAY7.md` (`3a5d791225de`). It opens a fourth land on day 2
 | Hearts, champions | 30 of 30 in three lands; all nine champions beaten, 15 counted wins; silver: 8 for the book, 4 born under their own sky, 1 holes, 1 ride |
 | Clouds, ways, places | all ten weathers made and all ten laws met, two thanks from others; 18 ways to a friend, 24 mouse holes, 12 wrong sizes, 11 flags, scarf 10 hands long |
 | Purse | 9,610 stars (step 9 costs 24,000), 2,180 stuffs, 25 treats, 45 things, 9 eggs |
-| Never yet | a giant at dusk, a night with somebody beside her (one night won, alone), the lamp too many, a light given to a stranger, a letter posted |
+| Never yet | a cup (it opened yesterday; she has only stood on a seat and waved a lantern), a night with somebody beside her (one night won, alone), the lamp too many, a light given to a stranger, a letter posted |
 
 ## 3. The table
 
@@ -36,9 +36,9 @@ She comes shortly before dusk (18:24 in the lands). Night falls at minute 2, the
 | 13:30 * | The other one is a hill and does not know where to put her feet. She climbs up behind her: **a kitten in the arms of somebody else's giant.** Ninety seconds, then the lights fly home and the other one runs after them | rides on her own light | show her the way, or say nothing and let her find the cloud? | mount |
 | 16:00 * | A house of a wild one has her in the ring, and her paw goes up. The old one walks in | stands *second* in a ring | win it for her in two beats, or come as a kitten, tickle once and leave her the last star? | ring |
 | 20:00 | Alone. The soft ground in Plush: she stamps once and rides on; behind her water creeps into the print | - | who moves in has the size of the foot: a hill's bath, or a cup for somebody tiny? | tasks |
-| 24:00 | The sky is red, the ground hops. **Something taller than the hills comes over the rim, made of pudding,** and wants to play | meets somebody larger than a hill | wait where he will stand, or ride with his hops? He throws whoever is near | dusk |
-| 25:30 | He wishes for three things of four, in any order. *Somebody as large as he is, at last:* she stands before him as a hill, and he leans on her | a hill that is hugged, not feared | with others there: be the hill, or one of the houses on the seats? | dusk |
-| 27:00 | *His cherry has rolled away under a cake.* Only a kitten gets under there, so the largest one in the land lets go of everything. Then he jumps for joy, and everybody flies | becomes smallest in front of the greatest | follow the trembling cake, or look where the others have not been? | dusk |
+| 24:00 | The sky is red, and on the square of Plush eight lanterns burn: **the Small Cup.** She lays her paw on the small bowl, and nine of her twelve lights fly up into the lanterns and wait there. Three are left, as many as everybody has | gives up her size to be allowed to play | which three friends? The largest pool in the land helps nobody here | folk |
+| 25:30 | Everybody rings everybody once. Over the ring hangs the picture of the week: *small beats big.* What has won for a month loses in the first beat | the whole ladder upside down | open as a kitten, which everybody does tonight, or as the one that beats kittens tonight? | folk, ring |
+| 30:00 | The last ring is against the one from the bridge, who had three lights this morning too. **Tonight they are equally large.** The first ring won under this rule sews its patch on her belt; there are twelve | a belt with one patch | win it, or show her the body that beats this one? | folk, ring |
 | 33:00 | Home. From afar something is wrong with the lamps. She grows to a house in the middle of the yard, everything hops, **and one lamp holds on with both hands** | a friend who was furniture | shake again, or go and look which one has fingers? | odd |
 | 37:00 * | The bell. Somebody rides in through the gate and hangs a lantern on the fence: six lights more. **Suction Night, and she is not alone** | light that a guest has brought | who takes which way? And one of the two has to stay a kitten for the Long Nose | night |
 | 46:00 * | Morning over the table. Inside her house, over the window, hangs a new picture: **two faces and the number of the night** | - | the next night right now, or leave it there? | night, home |
@@ -55,7 +55,7 @@ She comes shortly before dusk (18:24 in the lands). Night falls at minute 2, the
 - Her eggs did not wait: one hatched each morning beside the largest sleeper. A row of little ones who have only heard of her stands at the cradles.
 - The bell in the yard is the one new thing at home, and it trembles until she has rung it once. First night: nobody can lose it.
 - Nothing was lost: no light, no friend, no heart, no row. The champions can be won again, the flag in the yard is still up, the sunrises she slept through are simply over; the first cap flies when she rides out.
-- At minute 24 she stands beside those who were here every day, and the giant is new for all of them.
+- At minute 24 she lays her paw on the same bowl as those who were here every day. The rule of the week is new for all of them, and everybody has three lights. The next giant comes at the dusk after that.
 
 ## 5. What the bot measures
 
@@ -73,7 +73,7 @@ She comes shortly before dusk (18:24 in the lands). Night falls at minute 2, the
 
 | Missing today | The smallest thing that fills it | System | How much |
 |---|---|---|---|
-| **No sunrise wakes anybody any more.** The caps that know their place (28 of 62) are used up around day twelve; giant and bell have none, though the list has a row for each | say the place: `Caps:Register("dusk", ...)`, `("night", ...)` | dusk, night | small |
+| **A cup is played on one square and seen on none.** Eight lanterns, twenty people in three lands, and nobody knows that two are waiting for a third | NEW: as long as a bowl waits, its lanterns rise above the roofs, one for each paw that lies there | folk (Cups) | small |
 | Whoever lends her light for a first hill has nothing of it the day after | NEW: the picture with two faces, as for a night, with a hill on it; on both walls | home (Nights), big | half a day |
 | Champions on the road are chosen from all nine lands: in one week of three nobody is out there, so the silver for a beaten one cannot be had | choose among the lands that are open | `content/Calendar` | small |
 | A known place is never new again. The simulator counts flags won under a weather; the game has none | NEW: a fourth flag, dyed by the weather she won it in | tasks (Flags) | half a day |
@@ -84,7 +84,7 @@ She comes shortly before dusk (18:24 in the lands). Night falls at minute 2, the
 - `content/Big.luau:39,55` twelve at most, steps and pages; `systems/big/src/client/Touch.luau:237`, `server/init.luau:698,834` one light into somebody's hand, eight at most, home after 90 s
 - `systems/mount/src/server/init.luau:413` climbing up behind: only on a house or a hill, and one becomes a kitten; `shared/Config.luau:88` two and eight places
 - `systems/nests/src/client/World/Back.luau:25,86` the wish as high as a house, for others; `content/Skies.luau` comet; `systems/clouds/src/server/init.luau:405` thanks to the maker
-- `systems/dusk/src/shared/Wishes.luau:69,79`, `Config.luau:12,23` hug, cherry, three wishes, every third sunset; `server/init.luau:95` pay; `systems/night/src/shared/Rules.luau:25,91` six lights of a guest, the Long Nose; `systems/home/src/client/World/Nights.luau:2` the picture
+- `systems/folk/src/server/Cups.luau:2` everybody rings everybody with the same lights, the folk take the empty places; `systems/folk/src/shared/Turns.luau:22` the rule; `systems/folk/README.md` the patch on the belt; `content/Opening.luau` the cup from day 28; `systems/night/src/shared/Rules.luau:25,91` six lights of a guest, the Long Nose; `systems/home/src/client/World/Nights.luau:2` the picture
 - `systems/odd/src/server/Lamp.luau:2` the lamp too many, put there while she is away; `systems/home/src/server/init.luau:1029` the letterbox, from step 7 of its owner
 - `systems/ring/src/server/init.luau:1050,1062` a raised paw, walking in; `systems/tasks/src/shared/Kinds/Pond.luau:13` two hours or forty minutes
 - `content/Firsts.luau:351,453`, `systems/caps/src/server/init.luau:86` rows without a place; `content/Calendar.luau:186` champions of nine lands; `systems/nests/README.md` one egg every morning, also while she is away; `systems/home/src/shared/Config.luau:59` four things in the morning; `content/Opening.luau:40` night, dusk, dreams

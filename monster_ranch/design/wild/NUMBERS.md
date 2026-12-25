@@ -9,7 +9,7 @@ Goes with `DESIGN.md`. Starting values for the simulator. Where the simulator sa
 | **Own Big** (pool) | 1 at the start, 3 with the first new friend (minute 1:25), then +1 for each great moment of section 14.1 (the first: Toon's Hill, 60 to 75 min); up to 8 more borrowed from things for 90 s | sizes everywhere | 12, for ever |
 | **Friends** | thirty ways | team, work, home Big (+1 each), eggs, dreams | 36 families x 9 stuffs = 324 pages |
 | **Memories** of each friend | the first time you two do a kind of thing (36 kinds); all three of the team get it if they are there | what it can hold: 3 horse, 8 house, 20 hill; turn up in its dreams | 36 |
-| **Trust** of each family | holding it right +1, giving the Big back +1, its favourite treat +1 | full (2, 3 or 5 hearts): it comes along; later ones need one holding | full |
+| **Trust** of each family | the win +1, a loved pop or the Big given back +1, its favourite treat +1 (22 F.35) | full (2, 3 or 5 hearts): it comes along; later ones need one holding | full |
 | **Stars** | everything active: about 90 a minute, the same in hour 1 and hour 100 | workplaces, home steps, dyes, clothes, hats, folk's shops | none, prices are flat |
 | **Stuffs** (nine kinds) | picked up while walking (about 5 a minute in its land), mouse holes, workplaces, visitors' gifts | home steps, nests, ranch toys, dyes, server projects | the store |
 | **Treats** | garden and oven | trust, lures, a favourite snack is a memory | 30 in the basket |
@@ -28,11 +28,11 @@ Nothing here multiplies anything else. No bonus percent anywhere.
 | champion (three a land) | 2 min | 250 | 1 heart, a title, a thing |
 | mouse hole | 45 to 90 s | 90 | a rare thing or a stowaway, stuff 6; once a game day a lost egg lies in one of the six |
 | wrong-size problem (gap, wall, plate, plug, balance, flock, noise, light: 8 kinds x size x stuff x power) | 40 to 150 s | 100 | memories; the first three in a land half a heart each |
-| race, herd, hide, sumo, raft and the like | 60 to 240 s | 90 a minute | memories, looks |
+| race, herd, trail, seek (sumo, raft and the like: `content`) | 45 to 110 s | 135, 150, 150, 120 (22 F.34) | memories, looks |
 | dream | 90 s a floor, 3 to 5 floors | 110 a floor | one dream thing, memories for all sleepers, depth |
 | Hill (server, every 20 min) | 5 min and 10 min Hollow | 500 the first of a real day, then 150 | 1 heart once a land, its cub, Hollow things |
-| called Hill (own chord, 1 to 6 players) | 6 to 8 min | 600 | the land's Big the first time |
-| leap (seesaw) | 8 to 12 s | 0 to 30 for stars caught, the trail grows again at sunrise | another land |
+| called Hill (own chord, 1 to 6 players) | 6 to 8 min | 600 the first of a real day for each Hill, then 150 (22 F.27) | the land's Big the first time, and only from a called one |
+| leap (seesaw) | about 45 s with the way | about 40, ten a game day in full (22 F.33) | another land |
 | home: showing work, building, bath, visitors | as long as you like | 45 for each new kind of thing that finds its place | works on while away |
 
 ## 3. Ring
@@ -44,7 +44,7 @@ Checked with a solver (`scratch stars2.py`, 24 Dec): with four bodies each, equa
 ## 4. Friends
 
 First sight of a family fills a corner of its page; a friend in a stuff fills one page (324); all four bodies seen, 36 memories, a duet and a dream together are the corners. Wild density: 600 on the server, 60 to 70 a land; natural size 25 % kitten, 60 % horse, 12 % house, 3 % old ones as tall as a hill.
-Hearts needed: the 18 families of rarity 1 and 2 need 2, the 9 of rarity 3 (shy) 3, the 9 of rarity 4 (legends) 5. A normal first meeting gives 1 (held right) or 2 (and gave the Big back), with its favourite treat 3. So a common one comes along at the first or second meeting, a legend after two to four, and each of the thirty ways gives full trust at once.
+Hearts needed: the 18 families of rarity 1 and 2 need 2, the 9 of rarity 3 (shy) 3, the 9 of rarity 4 (legends) 5. A normal first meeting gives 1 (won) or 2 (a loved pop or the Big given back), with its favourite treat 3 (22 F.35). So a common one comes along at the first or second meeting, a legend after two to four, and each of the thirty ways gives full trust at once.
 How fast: 4 friends in the first hour, then 2 to 3 new ones an hour, all 36 families after about 15 to 20 hours. Then stuffs and coats (section 13).
 
 ## 5. Nests: how pages are filled for a year
@@ -63,7 +63,7 @@ Meant to be reached at: 25 min, 1.2 h, 2.5 h, 5 h, 9 h, 15 h, 24 h, 40 h, 65 h.
 **Work:** one place makes one work, each time: 20 minutes as a kitten, 40 as a horse, 3 hours as a house, 8 as a hill, and takes 1, 3, 8, 20 armfuls from the crates. Crates fill 1, 2, 5, 12 an hour. Up to four notes (played together, favourite snack, friend beside it, the right weather), each a quarter quicker. Then the work waits; nothing spoils.
 **Building:** a copy costs 40 stars and 2 stuff, a toy its own price, a brick 5 stars; bricks are free at horse size. A tower at most 12 things or 300 studs, 24 rooms, undo 20 steps. 45 stars for each new kind of thing that finds its place, 15 for each new kind in a chain, once.
 **Suction Night:** 12 lights awake and 6 more a guest, lent up to 8 by the giant to a home that has fewer; 75 stars a wave for 15 waves of a real day, half for the next 15, then nothing (17.4).
-Visitors: every 6 hours of real time 1 to 3 come, chosen by what stands there (stuffs, sizes, ponds, sounds). They try one thing and leave a gift; what they liked three times makes them stay.
+Visitors: every 6 hours of real time 1 to 3 come, chosen by what stands there (stuffs, sizes, ponds, sounds). They try one thing and leave a gift, a thing and never stars (22 F.32); what they liked three times makes them stay.
 
 ## 7. Dreams
 
@@ -121,7 +121,7 @@ What they showed: everything was there, and it was used up. All families after 7
    Whoever wins gets a **jar of the weather** that the rival's scarf shows, and opens it above an egg. So rings lead to coats, coats to eggs, eggs to lands.
    Ribbons: three wins sew the next one on; none is ever taken off; each season begins a new cloth, the old one hangs at home.
 6. **Champions travel.** After a land's three are beaten they return: each week three of the 27 walk the roads under the turned rule of the week, with a jar and a stitch.
-7. **The first of the day.** The first dream of a real day brings somebody for certain (a family you miss, else a page). The first gong pays 500, later ones 150. No streak, nothing is counted up, nothing is lost by staying away.
+7. **The first of the day.** The first dream of a real day brings somebody for certain (a family you miss, else a page). The first gong pays 500, later ones 150 (wonders and called Hills alike: 22 F.26 to 28). No streak, nothing is counted up, nothing is lost by staying away.
 8. **A way brings each of its families once;** for a family you know it brings its egg, wearing the weather of the moment. Where it hatches is up to you.
 9. **The dream of the week** is the same for everybody: one seed, how deep did you get. The deepest of your friends stand at your bed as little night lamps.
 10. **The second sewing.** After a land has given its light its square goes on in silver, ten more for each land: 12, 24 and all 36 families in its stuff; its three champions under a turned rule; its wonder of the week seen; somebody born there in its own weather; its Hill called and ridden; all six holes in one go. Pays with the thread of the land (dyes, looks) and old things for the last home steps. 90 goals between hour 15 and hour 150, all from things that stand.
@@ -168,7 +168,7 @@ The map shows all nine from the first day: six lie folded under cloud at their s
 1. **`RING.md` holds** (1.3 million games): after a tie nobody has to change; two hops a fight, always as a kitten; a newcomer may use a power that is ready; one star a body more for each friend; one power a fight. Copy stays (it is funny to see oneself twice), it only comes late.
 2. **Times of section 2:** the beats alone take 6 / 7 / 11 / 30 s (kitten, horse, house, hill); with the entrance (2.5 s), the laugh and the roll (3 s) and the hands (8 s) that is the table. Pay stays.
 3. **Until somebody has three lights only kittens ask for a fight.** Horses and houses look, and go on eating; who taps them gets the fight all the same.
-4. **The heart on the ladder** (new; closes the hole that in the wild thinking ahead gained nothing, because the wild one shows its body first). At the start of a wild fight it looks at you, and one of *your* silhouettes gets a small heart: that is how it would *love* to be beaten (kitten: tickled; horse: leapt over; house: bumped with the belly; hill: sat on). It is its family's taste, so one can learn it. **Every time it pops smaller its Big flies to you; if the hit that popped it came in the body with the heart, a heart flies along** (measured 17:55Z; "every hit" gave everybody everything). So a horse has one heart, a house two, an old hill three; a wild kitten none, and the last hit on what is only a kitten gives none. **Trust: 1 for winning and 1 for each heart, 3 at most a fight. All its hearts: it jumps into your hands by itself and the hands begin half full.** The heart stays where it is for the whole fight; whoever cannot be that big yet sees it on his biggest body. Without hearts everything is as before. Who only reads gets 0 to 1 of 2 at a house, who knows the habit and stands right a beat earlier 1.4 to 1.9, for one beat more and 1 % of the wins; at old hills planning wins 98 % against 51 %. Each land has one family for each of the four hearts (`content/Loves`), so one of them is easy.
+4. **The heart on the ladder** (new; closes the hole that in the wild thinking ahead gained nothing, because the wild one shows its body first). At the start of a wild fight it looks at you, and one of *your* silhouettes gets a small heart: that is how it would *love* to be beaten (kitten: tickled; horse: leapt over; house: bumped with the belly; hill: sat on). It is its family's taste, so one can learn it. **Every time it pops smaller its Big flies to you; if the hit that popped it came in the body with the heart, a heart flies along** (measured 17:55Z; "every hit" gave everybody everything). So a horse has one heart, a house two, an old hill three; a wild kitten none, and the last hit on what is only a kitten gives none. **Trust: 1 for winning and 1 if any heart flew along or the Big was given back (22 F.35; before: 1 for each heart, 3 at most). All its hearts: it jumps into your hands by itself and the hands begin half full.** The heart stays where it is for the whole fight; whoever cannot be that big yet sees it on his biggest body. Without hearts everything is as before. Who only reads gets 0 to 1 of 2 at a house, who knows the habit and stands right a beat earlier 1.4 to 1.9, for one beat more and 1 % of the wins; at old hills planning wins 98 % against 51 %. Each land has one family for each of the four hearts (`content/Loves`), so one of them is easy.
 
 ## 16. Decided after the fourth simulation (17:55Z)
 
@@ -181,7 +181,7 @@ What it found: 27 families move in within 2.3 hours; who only builds or only col
 5. **A step of the home asks only for stuffs of open lands:** as many kinds as the table says, at most as many as are open; the sum stays.
 6. **Silver goals are in the release.** They are rows: old holes in one go, births of one's own, families in the stuff of the land, the Hill once more.
 7. **The bell of Suction Night** hangs from step 3 on.
-8. **Every third Saturday a land, and in the middle between two lands one new thing to do:** day 14 Suction Night, 21 Painted Forest, 35 dreams, 42 Fluff Peaks, 56 the Small Cup and champions that return, 63 Clay Canyon, 77 shops of the village and plans of the whole server, 84 Foil Fair, 98 a new kind of wonder (wonders are open from day one, **giants at dusk from day 28**), 105 Film City, 119 the Great Cup, 126 the Moon and the end of the Baron. The official simulation (`design/fathom/economy.json`) plays *this* calendar from release day; all nine lands at once is the variant for who comes later.
+8. **Every third Saturday a land, and in the middle between two lands one new thing to do** (the days until 63 are now those of 22 F.24)**:** day 14 Suction Night, 21 Painted Forest, 35 dreams, 42 Fluff Peaks, 56 the Small Cup and champions that return, 63 Clay Canyon, 77 shops of the village and plans of the whole server, 84 Foil Fair, 98 a new kind of wonder (wonders are open from day one, **giants at dusk from day 28**), 105 Film City, 119 the Great Cup, 126 the Moon and the end of the Baron. The official simulation (`design/fathom/economy.json`) plays *this* calendar from release day; all nine lands at once is the variant for who comes later.
 
 ## 17. Decided after the exploiter (18:10Z)
 
@@ -194,7 +194,9 @@ A critic looked for the laziest way through and found ten holes (`design/fathom/
 
    | Not by that rule | Pays |
    |---|---|
-   | gong | 500 the first of a real day, then 150 |
+   | gong, wonder | 500 the first of a real day, then 150 |
+   | called Hill | 600 the first of a real day for each Hill, then 150 |
+   | leap | ten a game day in full, then a tenth, none after thirty a real day |
    | champion | once a real week |
    | floor of a dream | each number once a real day; deeper pays again |
    | Suction Night | the first 15 waves of a real day full, the next 15 half, then toys and fun; a wave only if the player moved a light during it |
@@ -239,7 +241,7 @@ What it found (`SIM.md`): the regular player has no three empty days in a row up
 3. **Dreams from her own day 15.** Whoever is taken along by a friend may come from the first day: a guest in somebody else's dream, and what she finds is hers.
 4. **Cups open by what she has done.** The Small Cup from her own day 8 on, with three friends who have each won a fight; the Great Cup after three evenings of the Small Cup. The seats around the ring are open to everybody from the first day, with a lantern to wave.
 5. **The village asks for stars for its shops only from step 5 of her home on.** Before that the boxes are not there.
-6. **Suction Night stays as it is:** the bell hangs from step 3 on, whoever comes along helps from the first evening.
+6. **Suction Night stays as it is:** the bell hangs from step 3 on, whoever comes along helps from the first evening. (In which order a later starter is invited to all of this: 22 F.25.)
 7. **The Baron's problem comes in three evenings in the six later lands:** what he has taken, what came of it, how it is put right. In Film City nearly everything new fell on two days.
 8. **Two new beats:** the Small Cup (hour 49) and the Great Cup (hour 104), `design/fathom/spine.json`.
 9. **A trick one knows** (new; the browser fight showed that a fight one only reads is "press what the picture shows", and that the hearts need somebody who knows what comes next). Each of the nine stuffs has its habit (`RING.md` 5). The first time she **wins or loses** against a stuff, its trick is told: a strip of two to four small silhouettes, no word (foil: big, kitten, big; film: big, kitten, middle, and round again; plush: my shape and an equals sign; ink: star, then big; fluff: star, then kitten; jelly: stairs; clay: only the neighbours; paint: my shape, then what beats it; moon: a yawning mouth, then kitten). From then on, whenever one of this stuff steps into the ring, the strip stands in a thought bubble over its head for two seconds and stays small beside its stars. Losing teaches as much as winning, so nobody loses for nothing. The book has a page of nine tricks: a thing to complete that is knowledge and not a possession. Old hills show no strip, their habit changes with every body. Champions and people never show one.
@@ -357,7 +359,7 @@ Sources: `previews/reports/gate_{toon,plush,jelly}.md`, `together.md`, `DAY7.md`
 
 **E. What the tenth heart is for, and every silver piece (25 December, `SIM.md`: the reason to fill a patch was missing there, and nobody sewed silver by hand)**
 
-20. **Ten hearts: the cord of the land.** The moment the tenth bed blooms, a thread grows out of each of the ten and they twist together in the middle into one cord with a tassel in the stuff of the land. Whoever pulls it wakes the land: its wonder begins two minutes later **for everybody** (the dog gets up, the cushions hide, the lagoon breathes). Once a real day for each land whose patch is full. A kitten jumps onto the tassel and swings, a horse hangs from it, a house pulls, a hill takes it between two fingers.
+20. **Ten hearts: the cord of the land.** The moment the tenth bed blooms, a thread grows out of each of the ten and they twist together in the middle into one cord with a tassel in the stuff of the land. Whoever pulls it wakes the land (which hands together light it: 23): its wonder begins two minutes later **for everybody** (the dog gets up, the cushions hide, the lagoon breathes). Once a real day for each land whose patch is full. A kitten jumps onto the tassel and swings, a horse hangs from it, a house pulls, a hill takes it between two fingers.
     Rules: never two wonders at once, **eleven** minutes of rest after each, the same land again after thirty. **Many hands, one wonder:** if the land cannot yet, her hand stays on the cord and the tassel winds itself up; its next wonder is the wonder of all who have a hand there, the land with the most hands comes first, and whoever has gone by then has used up nothing. Everybody's light turns that way for three seconds, friends get their "Come!". Whoever stays for 45 seconds leaves a flower at the cord: one treat for each who pulled, five a day at most; where fewer than five people are, the folk bring the rest. The weekly wonder with its clothes and its silver piece stays as it is; a pulled one counts as seen.
     *Changed after the simulation:* eleven instead of ten, because a gong (7 minutes and twice 2 of quiet) has to fit in between, else each wonder pushes it away. All hands instead of one, because a server has room for about three wonders an hour: with ten cord owners on it only 12 of 100 evenings would bring one's own pull, with all hands 98.
 21. **Every silver piece teaches the land something that stays.** What it will be stands in the bed beforehand as a grey shadow of itself. It works for whoever sewed it and for all who are with her.
@@ -368,3 +370,48 @@ Sources: `previews/reports/gate_{toon,plush,jelly}.md`, `together.md`, `DAY7.md`
     - *turned1 to 3* (its champions under the turned rule): **the champion's flag stands at the ring.** Raise it and that champion fights beside her, once a real day.
     - *kin12, 24, 36* (families in the stuff of the land): twelve graze round the beds, twenty-four walk the road at noon behind a drum, thirty-six stand for a picture with everybody who is there.
 22. **Order of building:** the cord first (hills with story; it is the reason to fill a patch, so it is in the first release), then *run* (tasks) and *ride* (hills), then *native*. The rest with the first updates. Until a thing is built its bed shows only the ring of silver stars, no shadow: nothing is promised that is not there.
+
+**F. What the game pays, and when the large things come (D163, D164, D165; 25 December, after the rules were held against the code in `previews/reports/rules.md`). Where an older line says something else, this one counts.**
+
+*Many hands*
+
+23. **Ten threads, many hands** (changes 20). Everybody's hand lights the cord together: **the patches of all hands are laid on top of each other, each piece counts once, and ten whole hearts of the fourteen light all ten threads,** whichever they are. A full patch does it alone, by the same rule. The ten toys on the hoop show which kind is still dark and who here has it. A hand needs one whole heart of that land. When it falls, everybody whose hand was there has pulled for today in this land; notice, rest, queue and flowers stay as in 20.
+    *Why laid together first:* if each hand lights only the kinds of heart she has whole, one of the ten kinds is the dream, which nobody can have before release day 35 (and then only after four dreams in that one land). Simulated, that brings no more than one full patch did.
+
+*The first weeks*
+
+24. **Every Saturday of the first nine weeks brings something** (replaces the days in 16.8): 7 giants at dusk · 14 Suction Night (home step 3) · 21 Painted Forest · 28 Small Cup (own day 8, three friends who have won) · 35 dreams (own day 15) · 42 Fluff Peaks · **49 the shops of the folk** (step 5; built; was 77) · **56 plans of the whole server** (step 6; was 77) · 63 Clay Canyon · 84 Foil Fair · 98 a new kind of wonder · 105 Film City · 112 and 119 the Great Cup · 126 the Moon. **Champions come back from the first day** and need no Saturday. The first empty ones are 70 and 77.
+25. **Whoever starts later is invited, one thing at a time.** One row for all of it: giant, night, cup, land, dreams, shops, land, plans, then the other lands. The next one she is ready for calls her, never sooner than **three own days after the last**; what is not ready is passed over and comes later; two new lands stay seven days apart (20.2). What she has joined by herself is ticked off. **Nothing is closed:** if others play it in front of her, she plays along; only the entry of a cup and the bell of her own yard ask what they always asked. It replaces `Opening.due`, which nobody asks today.
+
+    | Own day (starts on release day 75) | 5 | 8 | 11 | 14 | 17 | 20 | 23 | 26 | 28 | 30 |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | regular and heavy | giant | night | cup | Painted | dreams | shops | Fluff | plans | - | Clay |
+    | casual (15 min) | giant | night | - | cup | dreams | shops | Painted | - | plans | Fluff (31) |
+    | without this rule, regular | shops on 4, cup and Painted on 7, plans 12, dreams 14, Fluff 15: six in twelve days | | | | | | | | | |
+
+    | Thing | Who invites her |
+    |---|---|
+    | giant | at dusk he stops on the rim, turns his head to her and waits for one hop |
+    | night | the bell in her yard trembles until it has been rung once |
+    | cup | a letter hangs on a lantern that floats to her gate: three small bodies on it |
+    | land | the hem at the border flutters, and the first of her three stretches its neck that way |
+    | dreams | a bubble stands over her largest sleeper, a door in it |
+    | shops | somebody stands at the gate with a basket and looks at her houses |
+    | plans | somebody with a plank under his arm and too many at the other end |
+
+*One table of pay*
+
+26. **Gong:** 500 for the first of a real day, to everybody who has helped; every other one 150. No share.
+27. **Called Hill:** 600 the first time on a real day, for each Hill; then 150.
+28. **Wonder:** 500 for the first of a real day, 150 for others, to everybody with a hand on the cord or half of its time in the land. The cord itself pays no stars; its five treats stay.
+29. **A light of her own comes only from a called Hill,** once the hearts are there; a gong gives none.
+30. **Lost eggs:** one a real day under a Hill, whichever it is; and one a real day in one of the six mouse holes of each land.
+31. **45 stars for each new kind of thing that finds its place,** once for ever for each kind.
+32. **Visitors give things, never stars:** ten pieces of their own stuff.
+33. **Leap:** 24 for the throw, 16 and 8 for the next, and up to 60 for stars caught: measured about 40 in 45 seconds, 65 for a good thumb. Ten flights a game day in full, a tenth after that, none after thirty a real day.
+34. **Race 135, herd 150, trail 150, seek 120,** in 45 to 110 seconds as measured. "90 a minute" was the wish before anybody had played them.
+35. **Hearts of one meeting:** one for the win; one more for *either* a loved pop *or* the Big given back; one more only for the favourite treat. So two without and three with a treat at most. A second reason gives a favourite treat instead.
+36. **A way for a family she knows gives its egg in the weather of the moment.**
+37. **From home step 6 on a second workplace of a kind.**
+
+    *What the simulation says to all of it together* (`SIM.md`): no hole; the ten steps of the home come at the same hours or up to four hours sooner. One flood, small: treats, 12 a day instead of 8 for the regular player on days 8 to 23, nearly all from the second reason in 35. **Proposed, not decided:** that treat once a real day instead of at every meeting; then it is 9.

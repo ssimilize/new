@@ -79,7 +79,8 @@
   "owing": "4*step(landdone >= 0.9) + 3*step(landdone >= 1.9) + 2*step(landdone >= 2.9) + step(landdone >= 3.9)",
   "lacking": "max(0, owing - filled)",
   "full": "min(landdone, step(filled >= 3.9) + step(filled >= 6.9) + step(filled >= 8.9) + step(filled >= 9.9) + max(0, landdone - 4))",
-  "cordsnow": "min(full, 1 + max(0, floor((t - daystart)/1170)))"
+  "cordsnow": "min(cordreach, 1 + max(0, floor((t - daystart)/1170)))",
+  "cordreach": "max(full, landdone*step(day % 2 < 0.5))"
  },
  "resources": {
   "stars": {
@@ -531,6 +532,18 @@
   },
   "woken": {
    "start": 0
+  },
+  "wonderpaid": {
+   "start": 0
+  },
+  "eggfound": {
+   "start": 0
+  },
+  "hillegg": {
+   "start": 0
+  },
+  "leapday": {
+   "start": 0
   }
  },
  "actions": [
@@ -542,7 +555,7 @@
    "seconds": "52 - 2*min(1, joined/lands)",
    "yields": {
     "stars": 30,
-    "trust": 1.7,
+    "trust": 1.9,
     "material": 6,
     "memories": "0.4*fresh*step(n_look*0.4 < 2*book)",
     "egg": "0.1333*fresh*step(n_look*0.4 < 2*book)*step(family >= 2 and t >= 2160)",
@@ -553,7 +566,8 @@
     "hearts": "0.25*newcoat*step(u_look < 7.98)*step(landdone < open - 0.01) + 0.25*newcoat*step(landdone > open - 0.01)*step(lacking > 0.05)",
     "lh": "0.25*newcoat*step(u_look < 7.98)*step(landdone < open - 0.01)",
     "u_look": "newcoat*step(landdone < open - 0.01)",
-    "filled": "0.25*newcoat*step(landdone > open - 0.01)*step(lacking > 0.05)"
+    "filled": "0.25*newcoat*step(landdone > open - 0.01)*step(lacking > 0.05)",
+    "treats": 0.6
    },
    "requires": "family >= 1 and t >= 780 and lookused < raingiven - 0.02"
   },
@@ -565,12 +579,13 @@
    "seconds": "48 - 2*min(1, joined/lands)",
    "yields": {
     "stars": 30,
-    "trust": 1.7,
+    "trust": 1.9,
     "material": 6,
     "memories": "0.4*fresh*step(n_meet*0.4 < 2*book)",
     "egg": "0.1333*fresh*step(n_meet*0.4 < 2*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(0.800 + 0.42) + 4*hasegg*step(dw_ring < 0.98)",
-    "dw_ring": 1
+    "dw_ring": 1,
+    "treats": 0.6
    },
    "requires": "t >= 780"
   },
@@ -582,12 +597,13 @@
    "seconds": 48,
    "yields": {
     "stars": 30,
-    "trust": 2.7,
+    "trust": 2.9,
     "material": 6,
     "memories": "0.6*fresh*step(n_treat_meet*0.6 < 1*book)",
     "egg": "0.2000*fresh*step(n_treat_meet*0.6 < 1*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(0.800 + 0.42) + 4*hasegg*step(dw_ring < 0.98)",
-    "dw_ring": 1
+    "dw_ring": 1,
+    "treats": 0.6
    },
    "costs": {
     "treats": 2
@@ -668,7 +684,7 @@
     "warm": "hasegg*(3.167 + 0.42)",
     "hat": 1
    },
-   "requires": "champs >= 3 and backused < 3 and day - 1 + late >= 56*calendar"
+   "requires": "champs >= 3 and backused < 3"
   },
   {
    "id": "cup",
@@ -699,13 +715,14 @@
     "hearts": "0.16666666666666666*step(u_hole < 6-0.02)*step(landdone < open - 0.01) + 0.16666666666666666*step(landdone > open - 0.01)*step(lacking > 0.05)",
     "material": 8,
     "memories": "1.2*fresh*step(n_newhole*1.2 < 2*book)",
-    "egg": "0.4000*fresh*step(n_newhole*1.2 < 2*book)*step(family >= 2 and t >= 2160)",
+    "egg": "(0.4000*fresh*step(n_newhole*1.2 < 2*book)*step(family >= 2 and t >= 2160)) + 0.1667*step(eggfound < lands - 0.05)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(1.533 + 0.42) + 4*hasegg*step(dw_hole < 0.98)",
     "u_hole": "step(landdone < open - 0.01)",
     "lh": "0.16666666666666666*step(u_hole < 6-0.02)*step(landdone < open - 0.01)",
     "dw_hole": 1,
     "saw_hole": 1,
-    "filled": "0.16666666666666666*step(landdone > open - 0.01)*step(lacking > 0.05)"
+    "filled": "0.16666666666666666*step(landdone > open - 0.01)*step(lacking > 0.05)",
+    "eggfound": 0.1667
    },
    "requires": "t >= 360 and n_newhole < 6*lands - 0.02 and (u_hole < 6 - 0.02 or landdone > open - 0.01)"
   },
@@ -720,10 +737,11 @@
     "things": 0.5,
     "material": 8,
     "memories": "0.6*fresh*step(n_mouse*0.6 < 2*book)",
-    "egg": "0.2000*fresh*step(n_mouse*0.6 < 2*book)*step(family >= 2 and t >= 2160)",
+    "egg": "(0.2000*fresh*step(n_mouse*0.6 < 2*book)*step(family >= 2 and t >= 2160)) + 0.1667*step(eggfound < lands - 0.05)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(1.533 + 0.42) + 4*hasegg*step(dw_hole < 0.98)",
     "dw_hole": 1,
-    "l_mouse": "max(0, rise - l_mouse) + 1/(6*lands)"
+    "l_mouse": "max(0, rise - l_mouse) + 1/(6*lands)",
+    "eggfound": 0.1667
    },
    "requires": "n_newhole >= 5.9 and l_mouse < rise + 1 - 0.5/(6*lands)"
   },
@@ -810,13 +828,13 @@
    "system": "roam",
    "label": "four-gate race",
    "kind": "active",
-   "seconds": 180,
+   "seconds": 50,
    "requires": "family >= 1 and n_c_race >= 0.9 and l_race < rise + 1 - 0.5/(1*lands)",
    "yields": {
-    "stars": 225.0,
+    "stars": 135,
     "memories": "3*fresh*step(n_race*3 < book)",
     "egg": "1.0000*fresh*step(n_race*3 < book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(3.000) + 4*hasegg*step(dw_race < 0.98)",
+    "warm": "hasegg*(0.833) + 4*hasegg*step(dw_race < 0.98)",
     "dw_race": 1,
     "l_race": "max(0, rise - l_race) + 1/(1*lands)",
     "flagtry": 1
@@ -827,13 +845,13 @@
    "system": "roam",
    "label": "herd crossing",
    "kind": "active",
-   "seconds": 300,
+   "seconds": 45,
    "requires": "family >= 1 and n_c_herd >= 0.9 and l_herd < rise + 1 - 0.5/(1*lands)",
    "yields": {
-    "stars": 375.0,
+    "stars": 150,
     "memories": "3*fresh*step(n_herd*3 < book)",
     "egg": "1.0000*fresh*step(n_herd*3 < book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(5.000) + 4*hasegg*step(dw_herd < 0.98)",
+    "warm": "hasegg*(0.750) + 4*hasegg*step(dw_herd < 0.98)",
     "dw_herd": 1,
     "l_herd": "max(0, rise - l_herd) + 1/(1*lands)",
     "flagtry": 1
@@ -844,13 +862,13 @@
    "system": "roam",
    "label": "any-size hide and seek",
    "kind": "active",
-   "seconds": 240,
+   "seconds": 55,
    "requires": "family >= 1 and t >= 780 and l_hide < rise + 1 - 0.5/(1*lands)",
    "yields": {
-    "stars": 300.0,
+    "stars": 120,
     "memories": "3*fresh*step(n_hide*3 < book)",
     "egg": "1.0000*fresh*step(n_hide*3 < book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(4.000) + 4*hasegg*step(dw_hide < 0.98)",
+    "warm": "hasegg*(0.917) + 4*hasegg*step(dw_hide < 0.98)",
     "dw_hide": 1,
     "l_hide": "max(0, rise - l_hide) + 1/(1*lands)",
     "flagtry": 1
@@ -927,13 +945,13 @@
    "system": "roam",
    "label": "footprint trail",
    "kind": "active",
-   "seconds": 720,
+   "seconds": 110,
    "requires": "family >= 1 and n_c_trail >= 0.9 and l_trail < rise + 1 - 0.5/(1*lands)",
    "yields": {
-    "stars": 900.0,
+    "stars": 150,
     "memories": "3*fresh*step(n_trail*3 < book)",
     "egg": "1.0000*fresh*step(n_trail*3 < book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(12.000) + 4*hasegg*step(dw_trail < 0.98)",
+    "warm": "hasegg*(1.833) + 4*hasegg*step(dw_trail < 0.98)",
     "trust": "2*(1 - known)",
     "dw_trail": 1,
     "l_trail": "max(0, rise - l_trail) + 1/(1*lands)",
@@ -987,11 +1005,12 @@
     "things": 2,
     "oldthing": 1,
     "memories": "4*fresh*step((n_hill + n_first_hill)*4 < 2*book)",
-    "egg": "1.3333*fresh*step((n_hill + n_first_hill)*4 < 2*book)*step(family >= 2 and t >= 2160)",
+    "egg": "(1.3333*fresh*step((n_hill + n_first_hill)*4 < 2*book)*step(family >= 2 and t >= 2160)) + step(hillegg < 0.5)*step(t >= 2160)",
     "lh": 1,
     "u_help": 1,
     "raingiven": 3,
-    "o_gong": 1
+    "o_gong": 1,
+    "hillegg": 1
    },
    "requires": "t >= 1170 and family >= 1",
    "when": "o_gong < 0.5",
@@ -1028,11 +1047,12 @@
     "things": 2,
     "oldthing": 1,
     "memories": "4*fresh*step((n_hill + n_first_hill)*4 < 2*book)",
-    "egg": "1.3333*fresh*step((n_hill + n_first_hill)*4 < 2*book)*step(family >= 2 and t >= 2160)",
+    "egg": "(1.3333*fresh*step((n_hill + n_first_hill)*4 < 2*book)*step(family >= 2 and t >= 2160)) + step(hillegg < 0.5)*step(t >= 2160)",
     "lh": "step(u_help < 0.98)*step(landdone < open - 0.01)",
     "u_help": "step(landdone < open - 0.01)",
     "raingiven": 3,
-    "filled": "step(landdone > open - 0.01)*step(lacking > 0.05)"
+    "filled": "step(landdone > open - 0.01)*step(lacking > 0.05)",
+    "hillegg": 1
    },
    "requires": "first_gong and family >= 1 and (n_hill + n_first_hill) < 1 + (t - 1170)/1200"
   },
@@ -1043,28 +1063,28 @@
    "kind": "active",
    "seconds": 600,
    "yields": {
-    "stars": 500,
+    "stars": "500 if wonderpaid < 0.5 else 150",
     "wonderseen": 1,
     "wonderused": 1,
     "memories": "2*fresh*step(n_wonder*2 < 2*book)",
-    "egg": "0.6667*fresh*step(n_wonder*2 < 2*book)*step(family >= 2 and t >= 2160)"
+    "egg": "0.6667*fresh*step(n_wonder*2 < 2*book)*step(family >= 2 and t >= 2160)",
+    "wonderpaid": 1
    },
    "requires": "family >= 2 and t >= 3120 and wonderused < 1 and n_wonder < lands*(1 + week) - 0.02"
   },
   {
    "id": "cord",
    "system": "hills",
-   "label": "The cord of a full patch: a hand on it, and the land wakes for everybody",
+   "label": "A hand on the cord: ten threads lit by all who hold it, and the land wakes for everybody",
    "kind": "active",
    "seconds": 20,
    "yields": {
-    "stars": 10,
     "cordpull": 1,
     "cordused": 1,
     "woken": 1,
     "treats": "5*step(cordused < 0.5)"
    },
-   "requires": "full >= 0.9 and cordused < cordsnow - 0.02"
+   "requires": "landdone >= 0.9 and cordused < cordsnow - 0.02"
   },
   {
    "id": "woken_land",
@@ -1073,11 +1093,12 @@
    "kind": "active",
    "seconds": 75,
    "yields": {
-    "stars": 65,
+    "stars": "500 if wonderpaid < 0.5 else 150",
     "wonderseen": 1,
     "memories": "1*fresh*step(n_woken_land*1 < 1*book)",
     "egg": "0.3333*fresh*step(n_woken_land*1 < 1*book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(1.25 + 0.42)"
+    "warm": "hasegg*(1.25 + 0.42)",
+    "wonderpaid": 1
    },
    "costs": {
     "woken": 1
@@ -1089,14 +1110,14 @@
    "system": "hills",
    "label": "A dusk giant with its world on its back",
    "kind": "active",
-   "seconds": 900,
+   "seconds": 440,
    "yields": {
     "stars": 500,
     "giantseen": 1,
     "memories": "3*fresh*step(n_dusk*3 < 2*book)",
     "egg": "1.0000*fresh*step(n_dusk*3 < 2*book)*step(family >= 2 and t >= 2160)"
    },
-   "requires": "light >= 1 and day - 1 + late >= 28*calendar and n_dusk < 1 + t*max(0, day - 1 + late - 28*calendar)/max(1, day - 1)/4320"
+   "requires": "light >= 1 and day - 1 + late >= 7*calendar and n_dusk < 1 + t*max(0, day - 1 + late - 7*calendar)/max(1, day - 1)/4320"
   },
   {
    "id": "call_up",
@@ -1171,7 +1192,7 @@
    "kind": "active",
    "seconds": 40,
    "yields": {
-    "stars": 45,
+    "stars": "45*step(n_build < 120.5)",
     "memories": "0.5*fresh*step(n_build*0.5 < 1*book)",
     "egg": "0.1667*fresh*step(n_build*0.5 < 1*book)*step(family >= 2 and t >= 2160)"
    },
@@ -1313,14 +1334,15 @@
    "system": "roam",
    "label": "Leap over a seam",
    "kind": "active",
-   "seconds": 60,
+   "seconds": 45,
    "yields": {
-    "stars": 15,
+    "stars": "40*step(leapday < 29.5)",
     "seam": 1,
     "memories": "0.2*fresh*step(n_leap*0.2 < 1*book)",
-    "egg": "0.0667*fresh*step(n_leap*0.2 < 1*book)*step(family >= 2 and t >= 2160)"
+    "egg": "0.0667*fresh*step(n_leap*0.2 < 1*book)*step(family >= 2 and t >= 2160)",
+    "leapday": 1
    },
-   "requires": "t >= 600 and n_leap < 12*(1 + t/1440)"
+   "requires": "t >= 600 and n_leap < 10*(1 + t/1440)"
   },
   {
    "id": "new_day",
@@ -1378,7 +1400,11 @@
     "dyetoday",
     "cordused",
     "skyused",
-    "woken"
+    "woken",
+    "wonderpaid",
+    "eggfound",
+    "hillegg",
+    "leapday"
    ]
   },
   {
@@ -2674,10 +2700,11 @@
     "gmeet"
    ],
    "yields": {
-    "gtrust": 1.7,
+    "gtrust": 1.9,
     "stars": 30,
     "material": 6,
-    "gmeet": "max(day - 1, gmeet) + 0.5"
+    "gmeet": "max(day - 1, gmeet) + 0.5",
+    "treats": 0.6
    }
   },
   {
@@ -3135,7 +3162,7 @@
     "material": 120,
     "oldthing": 1
    },
-   "requires": "home >= 6 and big >= 9 and day - 1 + late >= 77*calendar and project < 1 + floor(max(0, day - 1 + late - 77*calendar)/7)",
+   "requires": "home >= 6 and big >= 9 and day - 1 + late >= 56*calendar and project < 1 + floor(max(0, day - 1 + late - 56*calendar)/7)",
    "each_level_new": false
   },
   {
@@ -3219,7 +3246,7 @@
    "cost": {
     "cordpull": 1
    },
-   "requires": "cord_of < full",
+   "requires": "cord_of < max(full, landdone)",
    "each_level_new": true
   },
   {
@@ -3295,7 +3322,7 @@
    "cost": {
     "giantseen": 1
    },
-   "requires": "light >= 1 and day - 1 + late >= 28*calendar",
+   "requires": "light >= 1 and day - 1 + late >= 7*calendar and giant_first < 1 + max(0, day - 1 + late - 28*calendar)/7",
    "each_level_new": true
   },
   {
@@ -3306,7 +3333,7 @@
    "cost": {
     "ribbons": 1
    },
-   "requires": "small_cup and rule <= max(0, day - 1 + late - 56*calendar)/7",
+   "requires": "small_cup and rule <= max(0, day - 1 + late - 28*calendar)/7",
    "each_level_new": true
   },
   {
@@ -3472,7 +3499,7 @@
    "label": "somebody moves into a house and opens a shop",
    "max": 18,
    "cost": {},
-   "requires": "day - 1 + late >= 77*calendar and folkshop < 9 + 9*step(home >= 9) and folkshop < 1 + max(0, day - 1 + late - 77*calendar) and home >= 4",
+   "requires": "day - 1 + late >= 49*calendar and folkshop < 9 + 9*step(home >= 9) and folkshop < 1 + max(0, day - 1 + late - 49*calendar) and home >= 4",
    "each_level_new": true
   },
   {
@@ -3930,7 +3957,7 @@
    "id": "small_cup",
    "system": "ring",
    "label": "Small Cup, three lights",
-   "when": "day - 1 + late >= 56*calendar and day >= 8 and family >= 2 and n_rival + n_champion + n_champion_again >= 2.98"
+   "when": "day - 1 + late >= 28*calendar and day >= 8 and family >= 2 and n_rival + n_champion + n_champion_again >= 2.98"
   },
   {
    "id": "great_cup",
