@@ -14,10 +14,13 @@
 		Sleeper.sign(edge) -> spot        where the sign of the next step stands: on the way to the gate, his face across from it
 		Sleeper.lamp(index, most)         in the frame of his head
 	Far away he is two plain things, looked at twice a second.
+	His walls (shared/Rest) are there for whoever is near, by the lens or by her feet. As soon as the lens is in him all of him is glass, as a
+	sleeping Hill is for mount: his outline is a black sky from within.
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
-local Solids = require(replicated.Systems.Mount.Solids)
+local Rest = require(replicated.Systems.Home.Rest)
+local See = require(replicated.Systems.Mount.Config)
 local Pose = require(replicated.Systems.Walk.Pose)
 local Umble = require(replicated.Systems.Walk.Umble)
 
@@ -29,6 +32,8 @@ local V = Vector3.new
 local NEAR = 185 -- studs: from further away nothing of him moves (Giant takes his plain things at 170)
 local SOON = 330 -- his pieces are made before one is there
 local LAZY = 0.5
+local PEER, HOLD = 0.1, 0.4 -- seconds between two looks whether the lens is in him; so long he stays glass after that
+local AIR = 2.5 -- studs round him: his fur and his outline are a little outside of his walls
 local STROKE = 17 -- studs from the ground under his nose
 local STAR = 0.007 -- a lamp is never smaller than this share of the way to it
 local LAMP = 2.4
@@ -62,6 +67,9 @@ function Sleeper.new(ctx: any, yard: any, edge: number): any
 		Nose = yard.plot.Position,
 		lamps = {},
 		solid = {},
+		glass = {},
+		peer = 0,
+		hold = 0,
 		high = {},
 		secret = false,
 		clock = 0,
@@ -184,7 +192,7 @@ function Sleeper:_offer(at: Vector3?)
 	})
 end
 
--- One does not walk through him, as far as he has shapes (mount/shared/Shapes).
+-- One does not walk through him.
 function Sleeper:_firm(near: boolean)
 	local Mount = self.ctx:Get("Mount")
 	if not Mount or not Mount.Solid or not self.body then
@@ -199,16 +207,73 @@ function Sleeper:_firm(near: boolean)
 		Mount:Solid(key, nil)
 	end
 	table.clear(self.solid)
-	if near and self.body.wears == "rest" then
-		for id, one in self.body.things do
-			local recipe = "toon/umble_" .. one.recipe
-			if Solids.Shape(recipe) then
-				local key = string.format("umble_%s_%s", self.yard.site and self.yard.site.id or "", id)
-				Mount:Solid(key, recipe, one.thing:GetPivot(), 1, one.thing)
-				self.solid[key] = true
-			end
+	if not near then
+		self.walls = nil
+		return
+	end
+	local plot = self.yard.plot
+	self.walls = Rest.walls(self.edge, function(x, z)
+		local there = plot * V(x, 0, z)
+		return self:_ground(there.X, there.Z) - plot.Y
+	end)
+	for _, one in self.walls do
+		local key = string.format("umble_%s_%s", self.yard.site and self.yard.site.id or "", one.id)
+		local drawn = self.body.things[one.id]
+		Mount:Solid(
+			key,
+			one.recipe,
+			plot * CFrame.new(one.foot) * CFrame.Angles(0, one.yaw, 0),
+			1,
+			drawn and drawn.thing
+		)
+		self.solid[key] = true
+	end
+end
+
+local function clear(thing: Instance, much: number)
+	if thing:IsA("BasePart") then
+		thing.LocalTransparencyModifier = much
+	end
+	for _, part in thing:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.LocalTransparencyModifier = much
 		end
 	end
+end
+
+-- The lens in the middle of him: all of him is glass, his eyes and his lamps as well.
+function Sleeper:_peer(dt: number)
+	self.peer -= dt
+	self.hold -= dt
+	if self.peer > 0 or not self.body then
+		return
+	end
+	self.peer = PEER
+	local camera = workspace.CurrentCamera
+	if self.walls and camera then
+		local eye = self.yard.plot:PointToObjectSpace(camera.CFrame.Position)
+		if Rest.within(self.walls, eye.X, eye.Y, eye.Z, AIR) then
+			self.hold = HOLD
+		end
+	end
+	local now: { [Instance]: boolean } = {}
+	if self.hold > 0 then
+		for _, one in self.body.things do
+			now[one.thing] = true
+		end
+		for _, lamp in self.lamps do
+			now[lamp] = true
+		end
+	end
+	for thing in self.glass do
+		if not now[thing] then
+			clear(thing, 0) -- the Kit hands the same meshes out again
+		end
+	end
+	for thing in now do
+		clear(thing, See.GLASS)
+	end
+	self.glass = now
 end
 
 function Sleeper:Lamps(lit: number, most: number)
@@ -261,12 +326,17 @@ function Sleeper:Step(dt: number, edge: number, gap: number, at: Vector3?)
 	if self.wait <= 0 then
 		self.wait = LAZY
 		self:_offer(at)
-		self:_firm(gap < NEAR and not grows)
+		self:_firm(math.min(gap, if at then self.yard:Far(at) else gap) < NEAR)
 	end
+	self:_peer(dt)
 end
 
 function Sleeper:Destroy()
 	self:_firm(false)
+	for thing in self.glass do
+		clear(thing, 0)
+	end
+	table.clear(self.glass)
 	if self.offer then
 		self.offer()
 		self.offer = nil

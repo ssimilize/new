@@ -215,7 +215,7 @@ return function(t)
 			home.invited["u" .. 1234567000 + n] = true
 		end
 		for _ = 1, math.min(12, s.day // 3) do
-			table.insert(home.mail, { id = "toon/cottage@jelly", from = "A friend with a long name" })
+			table.insert(home.mail, { id = "toon/cottage@jelly", user = 1234567001, day = 20000 })
 		end
 		for _, row in Lines do
 			home.likes[row.id] = 3

@@ -69,6 +69,7 @@
 	  Home:Expect(player, line, stuff) -> boolean    this one comes with the next visitors, even when all places are taken. Only one at a time;
 	                                                 false: another one is asked already, it is here with its present, or it would not come
 	                                                 (a legend, a land that is closed, nothing stands here to look at)
+	  Home:Unbuilt(player) -> recipe | nil     a toy that has never found its place here and that she could make right now, the cheapest first
 	  Home:Call(player)                              visitors come now, whatever the hour (the first evening, a call tower)
 
 	The laziest cheats: placing what one has not (Bag:Take first), placing at somebody's home (only when invited, and it stays a thing
@@ -1420,6 +1421,30 @@ local function make(player: any, args: any)
 	end
 	Bag:Add(player, "thing", args.id, 1, "made")
 	return { count = count + 1 }
+end
+
+-- A toy that has never found its place here and that she could make right now, the cheapest first (caps); nil while somebody builds.
+function Home:Unbuilt(player: any): string?
+	local save = ctx:Section(player)
+	if not save or Home:Busy(player) or Bag:Room(player, "thing") < 1 or full(save) then
+		return nil
+	elseif not save.toy then
+		return Config.FIRST_TOY -- a present
+	end
+	local stars, best, price = Bag:Count(player, "star", "all"), nil, math.huge
+	for _, row in Decor.List do
+		local cost, stuff, n = Rules.price(row.id)
+		if
+			cost
+			and cost <= stars
+			and (cost < price or cost == price and row.id < best)
+			and not save.kinds[row.id]
+			and Bag:Count(player, "stuff", stuff) >= (n :: number)
+		then
+			best, price = row.id, cost
+		end
+	end
+	return best
 end
 
 local function step(player: any, args: any)

@@ -394,6 +394,23 @@ return function(t)
 		expect({ Bag:Count(p, "star", "all"), Bag:Count(p, "stuff", stuff) }).toEqual({ 0, 0 })
 	end)
 
+	it("knows the cheapest toy she could make right now and has never had here", function()
+		local h = boot()
+		local p, Bag, Home = h:Join(), h:System("Bag"), h:System("Home")
+		expect(Home:Unbuilt(p)).toBe(Config.FIRST_TOY) -- the present
+		h:Section(p, "Home").toy = true
+		expect(Home:Unbuilt(p)).toBeNil()
+		Bag:Add(p, "star", "all", 5000, "test")
+		Bag:Add(p, "stuff", "ink", 200, "test")
+		local one = Home:Unbuilt(p)
+		expect(one ~= nil).toBe(true)
+		h:Section(p, "Home").kinds[one] = true
+		local two = Home:Unbuilt(p)
+		expect(two ~= nil and two ~= one and Rules.price(two) >= Rules.price(one)).toBe(true)
+		h:Session(p, "Home").hammer = true
+		expect(Home:Unbuilt(p)).toBeNil() -- not while she builds
+	end)
+
 	it("Home and Bag say what has left the bag", function()
 		local h = boot()
 		local p, spent = h:Join(), {}

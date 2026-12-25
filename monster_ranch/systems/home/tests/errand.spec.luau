@@ -101,6 +101,34 @@ return function(t)
 			expect(w.c:Problems()).toEqual({})
 		end)
 
+		it("first visit, nothing in the bag: one card works at once, no card ever says no", function()
+			local w = boot()
+			local bag = w.h:System("Bag")
+			expect({ bag:Count(w.p, "star", "all"), bag:Count(w.p, "stuff", "ink") }).toEqual({ 0, 0 })
+			w.stand(0, 20)
+			w.press("HomeBuild")
+			local works, others = 0, {}
+			for _, one in w.c.playerGui:GetDescendants() do
+				if string.sub(one.Name, 1, 6) == "Shelf_" then
+					if one.Name == "Shelf_" .. Config.FIRST_TOY then
+						works += 1
+					else
+						table.insert(others, one.Name)
+					end
+				end
+			end
+			expect({ works, #others > 0 }).toEqual({ 1, true })
+			w.press(others[1]) -- not this one yet: it marks where the first bit lies
+			expect(w.c:HasText("Not enough for that yet.")).toBe(false)
+			expect(w.home:Errand() ~= nil).toBe(true)
+			w.press("HomeBuild")
+			w.press("Shelf_" .. Config.FIRST_TOY)
+			w.c:Advance(1, FRAME)
+			expect(w.c:HasText("Not enough for that yet.")).toBe(false)
+			expect(w.h:System("Home"):Find(w.p, Config.FIRST_TOY) ~= nil).toBe(true)
+			expect(w.c:Problems()).toEqual({})
+		end)
+
 		it("the very first toy is a present, once", function()
 			local w = boot()
 			w.stand(0, 20)
