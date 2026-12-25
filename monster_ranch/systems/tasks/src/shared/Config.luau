@@ -54,6 +54,7 @@ export type Place = {
 	through: string?, -- a hole that leads through: "belly" "lining" "straw" (shared/Kinds/Through)
 	way: { { number } }?, -- a race: where its gates may stand, in order; a trail: where prints may lie; a herd: its pens; a dash: hiding places; boats: down the brook
 	beds: { { number } }?, -- where a bed can stand
+	bath: { any }?, -- a wet run: where one gets wet: x, z, radius, stuff (content/lands)
 	hill: string?, -- a sneeze: the key of the Hill whose nose it is (systems/hills)
 	bank: { number }?, -- boats: where the first one who was caught waits, from the stone
 	stumps: { { number } }?, -- boats: what is left of the bridge, from the stone, and its turn
@@ -483,6 +484,18 @@ return {
 			sew = "game",
 			rest = Lands.DAY, -- it goes on for a whole day, for everybody
 		},
+		wetrun = {
+			module = "WetRun",
+			verb = "steer",
+			icon = "map",
+			length = "short",
+			mood = "wild",
+			seconds = 8,
+			stars = 100,
+			stuff = 6,
+			takes = 60,
+			rest = 60,
+		},
 		sneeze = {
 			module = "Sneeze",
 			verb = "time",
@@ -557,6 +570,14 @@ return {
 			},
 			{ id = "bale_cork", kind = "plug", problem = "steam", x = 300, z = 372 },
 			{ id = "snore_meadow", kind = "organ", x = -330, z = -440, turn = 0.64 },
+			{
+				id = "ink_run",
+				kind = "wetrun",
+				x = -150,
+				z = 455,
+				bath = { -225, 395, 20, "ink" },
+				way = { { -75, 485 }, { 15, 380 }, { 30, 470 }, { 30, 560 }, { 75, 485 } },
+			},
 			{ id = "bolster_nose", kind = "sneeze", hill = "g_toon_1", x = 235, z = -43, turn = -1.3265 },
 			{ id = "still_machine", kind = "machine", x = 240, z = 160, turn = 1.05 },
 			{ id = "snail_scale", kind = "scales", x = -450, z = -210, turn = 1.2 },
@@ -683,6 +704,14 @@ return {
 		-- design/wild/lands/plush.md: on squares of the quilt where nothing else is
 		plush = {
 			-- on her belly, over the whole land, and Toon behind the seam
+			{
+				id = "pool_run",
+				kind = "wetrun",
+				x = 210,
+				z = 530,
+				bath = { 170, 440, 47, "plush" },
+				way = { { 255, 575 }, { 300, 560 }, { 360, 575 }, { 375, 515 }, { 420, 560 } },
+			},
 			{ id = "granny_nose", kind = "sneeze", hill = "g_plush_2", x = -376, z = -201, turn = 0.8378 },
 			{ id = "snore_pillow", kind = "organ", x = -440, z = -320, turn = 0.94 },
 			{ id = "belly_look", kind = "lookout", x = -40, z = 0, turn = 1.57 },
@@ -772,6 +801,14 @@ return {
 		},
 		-- design/wild/lands/jelly.md: around the ring road
 		jelly = {
+			{
+				id = "jelly_run",
+				kind = "wetrun",
+				x = 150,
+				z = -505,
+				bath = { 195, -545, 14, "jelly" },
+				way = { { 105, -460 }, { 75, -400 }, { 120, -355 }, { 165, -400 }, { 180, -340 } },
+			},
 			{ id = "burble_nose", kind = "sneeze", hill = "g_jelly_1", x = -140, z = -427, turn = 0.5585 },
 			{ id = "snore_pearl", kind = "organ", x = -60, z = 470, turn = 3.01 },
 			{ id = "lagoon_look", kind = "lookout", x = -180, z = -380, turn = 0.35 },

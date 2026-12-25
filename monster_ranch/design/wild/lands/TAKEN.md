@@ -58,3 +58,21 @@ What was there before this page: `PLACES` in `systems/tasks/src/shared/Config.lu
 | toon | 235 | -43 | 14 | the feather under Bolster's nose (`tasks`, `bolster_nose`); it sneezes 110 studs to the west, nothing tall there, please | games |
 | plush | -376 | -201 | 14 | the feather under Granny Bun's nose (`tasks`, `granny_nose`); it sneezes 110 studs to the north east | games |
 | jelly | -140 | -427 | 14 | the feather under Burble's nose (`tasks`, `burble_nose`); it sneezes 110 studs to the north east | games |
+| toon | -150 | 455 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| toon | -75 | 485 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| toon | 15 | 380 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| toon | 30 | 470 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| toon | 30 | 560 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| toon | 75 | 485 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| plush | 210 | 530 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| plush | 255 | 575 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| plush | 300 | 560 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| plush | 360 | 575 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| plush | 375 | 515 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| plush | 420 | 560 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| jelly | 150 | -505 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| jelly | 105 | -460 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| jelly | 75 | -400 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| jelly | 120 | -355 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| jelly | 165 | -400 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| jelly | 180 | -340 | 11 | a thirsty chick of the wet run (`tasks`) | games |

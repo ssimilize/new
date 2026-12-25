@@ -111,6 +111,8 @@ function Rules.places(): { any }
 			place.way = row.way and shift(row.way)
 			place.beds = row.beds and shift(row.beds)
 			place.out = row.out and shift({ row.out })[1]
+			place.bath = row.bath
+				and { row.bath[1] + world.x, row.bath[2] + world.z, row.bath[3], row.bath[4] }
 			if row.spots then
 				place.all = { { x = place.x, z = place.z, turn = row.turn } }
 				for _, spot in row.spots do
