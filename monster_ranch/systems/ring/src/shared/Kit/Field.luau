@@ -265,23 +265,21 @@ return {
 			)
 		end
 		for _, side in { -1, 1 } do
-			seam:Add(
-				Shape.tube(
-					{
-						{ -0.52, -0.012, side * 0.075 },
-						{ 0, 0.012, side * 0.07 },
-						{ 0.52, -0.012, side * 0.075 },
-					},
-					0.03,
-					{
-						sides = 5,
-						smooth = 2,
-						soft = 180,
-						flat = 0.5,
-						colour = 0xF3CBD8,
-					}
-				)
-			)
+			seam:Add(Shape.tube(
+				{
+					{ -0.52, -0.012, side * 0.075 },
+					{ 0, 0.012, side * 0.07 },
+					{ 0.52, -0.012, side * 0.075 },
+				},
+				0.03,
+				{
+					sides = 5,
+					smooth = 2,
+					soft = 180,
+					flat = 0.5,
+					colour = 0xF3CBD8,
+				}
+			))
 		end
 		return { make.Craft.piece(seam, "SmoothPlastic") }
 	end,
