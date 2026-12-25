@@ -15,10 +15,10 @@ return function(s)
 	w.Stand(row.x, row.z)
 	w.Look(Vector3.new(fx * 11 + fz * 5, 5.5, fz * 11 - fx * 5), Vector3.new(0, 3, 0), 50)
 	s:Step(0.5)
-	s:Shot("a kitten with a sash")
+	w.Shot("a kitten with a sash")
 	w.Look(Vector3.new(fx * 26 + fz * 7, 13, fz * 26 - fx * 7), Vector3.new(0, 4, 0), 62)
 	s:Step(0.4)
-	s:Shot("from the saddle")
+	w.Shot("from the saddle")
 	w.h:Call(w.p, "Chords.Dare", { id = id })
 	s:Step(3)
 	local Ring = w.c.kernel:Get("Ring")
@@ -35,7 +35,7 @@ return function(s)
 			if shown < 2 then
 				shown += 1
 				s:Step(0.3)
-				s:Shot("its ring " .. shown)
+				w.Shot("its ring " .. shown)
 			end
 		end
 		return row.mood == "won"
@@ -43,5 +43,5 @@ return function(s)
 	s:Step(1)
 	w.Look(Vector3.new(fx * 13 + fz * 6, 6.5, fz * 13 - fx * 6), Vector3.new(0, 4, 0), 54)
 	s:Step(0.4)
-	s:Shot("it has won")
+	w.Shot("it has won")
 end

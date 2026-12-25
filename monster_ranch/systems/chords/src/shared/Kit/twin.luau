@@ -127,12 +127,10 @@ local Kit = {
 			line[n + 1] = { math.sin(t * math.pi) ^ 0.92 * (1.03 - 0.15 * t), y }
 		end
 		table.insert(line, { 0, 2.44 })
-		local shape = Shape.lathe(line, {
-			sides = 30,
-			colour = function(x: number, _: number, _: number): number
-				return if x < 0 then MINT else APRICOT
-			end,
-		})
+		local shape = Shape.lathe(line, { sides = 30, colour = APRICOT })
+		shape:Paint(MINT, function(x: number): boolean
+			return x < 0
+		end)
 		-- spots: large ones on her side, rings on his
 		for n = 0, 6 do
 			local a = 0.55 + n * 0.42

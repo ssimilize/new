@@ -38,26 +38,26 @@ return function(s)
 	w.Go(at.X + side.X * 24 - ahead.X * 10, at.Z + side.Z * 24 - ahead.Z * 10, math.atan2(side.X, side.Z))
 	w.Ready()
 	look(-30, 12, 15, 8)
-	s:Shot("two hearts, two sides")
+	w.Shot("two hearts, two sides")
 	on(8, function()
 		return row.b and row.phase == "carried"
 	end)
 	look(36, 14, 15, 8)
-	s:Shot("a child takes the other side")
+	w.Shot("a child takes the other side")
 	for n = 1, 2 do
 		on(30, function()
 			return row.gates[n].open or row.gates[n].s - row.s < 14
 		end)
 		if n == 1 then
 			look(-36, 16, 20, 8)
-			s:Shot("the gate shows how large")
+			w.Shot("the gate shows how large")
 		end
 		w.Size(row.gates[n].size)
 		on(12, function()
 			return row.s > row.gates[n].s
 		end)
 		look(-44, 18, 24, 10)
-		s:Shot("through gate " .. n)
+		w.Shot("through gate " .. n)
 	end
 	on(20, function()
 		return row.gates[3].s - row.s < 14
@@ -68,5 +68,5 @@ return function(s)
 	end)
 	s:Step(1.2)
 	look(-30, 14, 16, 6)
-	s:Shot("home")
+	w.Shot("home")
 end

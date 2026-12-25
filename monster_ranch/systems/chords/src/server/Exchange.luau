@@ -8,6 +8,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Lines = require(ReplicatedStorage.Content.Lines)
+local Stuffs = require(ReplicatedStorage.Content.Stuffs)
 local Config = require(ReplicatedStorage.Systems.Chords.Config)
 local Rules = require(ReplicatedStorage.Systems.Chords.Exchange)
 
@@ -246,12 +248,28 @@ function Exchange:_away(player: any)
 	end
 end
 
+-- A guest from an old save whose family, stuff or land is no more: another one of its land comes instead, and has seen as much.
+function Exchange:_known(player: any, guest: any)
+	local land = Lands.ById[guest.land] or Lands.ById[Lands.FIRST[1]]
+	if Lines.ById[guest.line] and Stuffs.ById[guest.stuff] and land.id == guest.land then
+		return
+	end
+	guest.land = land.id
+	guest.stuff = if Stuffs.ById[guest.stuff] then guest.stuff else land.stuff
+	if not Lines.ById[guest.line] then
+		local wish = self.env.Friends:Wish(player, land.homes, land.id)
+		guest.line = if wish then wish.line else land.homes[1]
+	end
+	self.env.ctx:Dirty(player, "guest")
+end
+
 function Exchange:_walk(player: any, guest: any, now: number)
 	local env = self.env
 	local here = env.Mount:Where(player)
 	if not here then
 		return
 	end
+	self:_known(player, guest)
 	-- Hers is back as soon as she has called it into the team, and it has slept under the stars.
 	if not guest.back and table.find(env.Friends:Team(player), guest.id) then
 		guest.back = true
@@ -269,11 +287,14 @@ function Exchange:_walk(player: any, guest: any, now: number)
 			env.Wild:Follow(walk.row.key, player, 10)
 			return
 		end
+		if not env.Give(player, WAY, { guest.line }, guest.land, 0) then
+			walk.till = now + 30 -- it stays in her save and beside her, and tries again
+			env.Wild:Follow(walk.row.key, player, 35)
+			return
+		end
 		self:_away(player)
-		local save = self:_save(player)
-		save.guest = false
+		self:_save(player).guest = false
 		env.ctx:Dirty(player, "guest")
-		env.Give(player, WAY, { guest.line }, guest.land, 0)
 		env.ctx:RequestSave(player)
 		return
 	end

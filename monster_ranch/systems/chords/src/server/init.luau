@@ -100,16 +100,27 @@ end
 
 -- ─── The end of a way ────────────────────────────────────────────────────────────────
 
+-- true: she has it, on her list, in her paws, as an egg or as a heart. What broke is written in the log and is no yes.
 -- The first of these families she lacks; else its egg, in the weather of this very moment; else a heart (WAYS.md 1, rule 4).
-local function give(player: any, way: string, lines: { string }, land: string, size: number, coat: string?)
+local function give(
+	player: any,
+	way: string,
+	lines: { string },
+	land: string,
+	size: number,
+	coat: string?
+): boolean
 	local save, Nests = ctx:Section(player), ctx:GetSystem("Nests")
 	local wish = Friends:Wish(player, lines, land)
 	local egg, heart = false, false
+	local before = #Friends:List(player)
 	Wild:Rest(player, way) -- before Give: when her ranch is full, that opens the way again
-	if wish then
-		wish.coat = coat
-		Wild:Give(player, way, wish, size)
-	else
+	local fine, why = pcall(function()
+		if wish then
+			wish.coat = coat
+			Wild:Give(player, way, wish, size)
+			return
+		end
 		local sky = coat or Land:Weather(land)
 		egg = Nests ~= nil
 			and Nests:Give(
@@ -120,6 +131,12 @@ local function give(player: any, way: string, lines: { string }, land: string, s
 		if not egg then
 			heart = true
 			Wild:Give(player, way, { line = lines[1], known = true }, size)
+		end
+	end)
+	if not fine then
+		ctx:Log("the gift of %s broke: %s", way, tostring(why))
+		if #Friends:List(player) == before then
+			return false
 		end
 	end
 	if not save.met[way] then
@@ -134,6 +151,7 @@ local function give(player: any, way: string, lines: { string }, land: string, s
 	ctx.Bus:Publish("Met", player, table.clone(told))
 	told.egg, told.heart = egg, heart
 	ctx.Net:Fire(player, "Met", told)
+	return true
 end
 
 -- ─── Life ────────────────────────────────────────────────────────────────────────────

@@ -83,6 +83,42 @@ return function(t)
 			expect(next(w.h.kernel.State:GlobalRoot("Chords").guests)).toBeNil()
 		end)
 
+		it(
+			"whose family is no more becomes another one of its land, and one whose giving breaks stays",
+			function()
+				local w = world()
+				local before = #w.Friends:List(w.p)
+				w.Lend(w.row.size)
+				w.Live(Rules.STEADY + 1.5)
+				w.save.guest.line = "nobodyling" -- taken out of content/Lines since then
+				w.save.guest.did = { leap = true, weather = true }
+				local p = w.h:Rejoin(w.p, 30)
+				w.at[w.p] = nil
+				w.p, w.save = p, w.h:Section(p, "Chords")
+				w.Go(p, w.row.x + 8, w.row.z + 8, 0)
+				w.Live(2)
+				local guest = w.save.guest
+				expect(table.find(t.Content("Lands").ById.toon.homes, guest.line) ~= nil).toBe(true)
+				expect(guest.did).toEqual({ leap = true, weather = true })
+				local real, asked = w.Wild.Give, 0
+				w.Wild.Give = function()
+					asked += 1
+					error("no room in the world")
+				end
+				w.Tell("Tasks.Done", { kind = "race" })
+				w.Live(Rules.UNPACKS + 1.5)
+				expect(asked).toBe(1)
+				expect(w.save.guest ~= false).toBe(true)
+				expect(#w.met).toBe(0)
+				expect(#w.Friends:List(p)).toBe(before)
+				w.Wild.Give = real
+				w.Live(31)
+				expect(w.save.guest).toBe(false)
+				expect(#w.met).toBe(1)
+				expect(#w.Friends:List(p)).toBe(before + 1)
+			end
+		)
+
 		it("is there again when she comes back, with everything it has seen", function()
 			local w = world()
 			w.Lend(w.row.size)
