@@ -15,6 +15,7 @@ local AGAIN = 50 -- one time more of the same is as dull as so many seconds of w
 local PATIENCE = 120 -- seconds until somebody stops running after her
 local DULL = 60 -- seconds without anything new (story Config.LEAD.dull)
 local CALLS = 120 -- how much a call is worth, in seconds of way: she goes, unless something lies right before her feet
+local SIGHT = 500 -- studs: so far away she still makes out who walks about
 local LOOKS = 3 -- seconds in which she looks round after something is over
 local PULLS = 480 -- studs, eight seconds as a horse: so near three things of different kinds should lie after every end (BUILD.md 6)
 
@@ -217,7 +218,7 @@ return function(bot, t, hands)
 		for _, id in Friends:List(bot.player) do
 			known[Friends:Get(bot.player, id).line] = true
 		end
-		local wild, there = bot:Wild(at, 500), {}
+		local wild, there = bot:Wild(at, SIGHT), {}
 		for _, row in wild do -- the nearest of each
 			if
 				not known[row.line]
@@ -356,11 +357,14 @@ return function(bot, t, hands)
 				and one.land == here
 				and not Folks:Beaten(bot.player, who)
 				and bot:Sys("Story"):Hearts(bot.player, here) >= one.hearts
+				and (had["lost to " .. who] or 0) < 2 -- twice in one evening is enough: tomorrow she tries again
 			then
 				add("a champion", "champion" .. who .. (had["a champion"] or 0), x, z, function()
 					bot:Walk(x, z, 11)
 					bot:Ask("Folk.Greet", { who = who })
-					bot:Fight()
+					if not bot:Fight() then
+						had["lost to " .. who] = (had["lost to " .. who] or 0) + 1
+					end
 				end)
 			end
 		end
@@ -556,6 +560,16 @@ return function(bot, t, hands)
 						z = call.z,
 						run = function() end,
 					})
+				elseif not led and bot:Far(call.x, call.z) > SIGHT then -- further than she sees: she rides after it, and then she sees what it is
+					table.insert(list, {
+						kind = "looks round",
+						id = "after it",
+						x = call.x,
+						z = call.z,
+						near = 80,
+						follows = true,
+						run = function() end,
+					})
 				end
 			end
 			if light and light.id == "stones" and not led then -- nothing else lies there: the call itself is what she does
@@ -590,7 +604,8 @@ return function(bot, t, hands)
 				end
 				local to = call or light
 				if to and math.abs(idea.x - to.x) + math.abs(idea.z - to.z) < 12 then
-					worth = if idea.verb == "fight" then way - CALLS else worth - CALLS -- a face she has never seen is not the same again
+					local fresh = idea.verb == "fight" or idea.follows -- a face she has never seen is not the same again
+					worth = if fresh then way - CALLS else worth - CALLS
 				end
 				if idea.kind ~= before and worth < least and not (tired and other and idea.verb == tired) then
 					best, least = idea, worth

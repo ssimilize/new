@@ -183,6 +183,39 @@ function Bot.new(t, options)
 	return self
 end
 
+-- How her fights ended, and the ones she did not win: against whom, as large as what, after how many beats.
+function Bot.fought(bot: any): string
+	local n, list = { won = 0, draw = 0, lost = 0, again = 0 }, {}
+	for _, one in bot.bouts or {} do
+		n[one.won] += 1
+		if one.won ~= "won" then
+			table.insert(
+				list,
+				string.format(
+					"%d:%02d %s %s %s of %s after %s",
+					one.at // 60,
+					one.at % 60,
+					one.won,
+					tostring(one.kind),
+					tostring(one.line),
+					tostring(one.size),
+					tostring(one.beats)
+				)
+			)
+		elseif not one.first then
+			n.again += 1 -- won, but she had beaten him today already: no light, nobody to hold
+		end
+	end
+	return string.format(
+		"Fights: %d won (%d for nothing), %d draws, %d lost%s.",
+		n.won,
+		n.again,
+		n.draw,
+		n.lost,
+		if #list > 0 then ": " .. table.concat(list, "; ") else ""
+	)
+end
+
 -- Every Hill that got up on this server while she was here: when, and who had called it.
 function Bot.gotUp(bot: any): string
 	local list = {}
@@ -211,6 +244,18 @@ function Bot:_arrive(seed: number, start: number, user: number?)
 				if topic == "Caps.Rose" then
 					self.rose = self.rose or {}
 					table.insert(self.rose, { at = self:Now(), id = detail.id, land = detail.land })
+				end
+				if topic == "Ring.Over" then
+					self.bouts = self.bouts or {}
+					table.insert(self.bouts, {
+						at = self:Now(),
+						kind = detail.kind,
+						line = detail.foe and detail.foe.line,
+						size = detail.foe and detail.foe.size,
+						won = detail.won and "won" or detail.draw and "draw" or "lost",
+						beats = detail.beats,
+						first = detail.first,
+					})
 				end
 				if topic == "Hills.Woke" then
 					self.ups = self.ups or {}

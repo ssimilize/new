@@ -213,7 +213,7 @@ function Small.play(first: any, t: any, options: any): string
 		if bot.vain then
 			dull = "\n\nTried in vain: " .. table.concat(bot.vain, "; ", 1, math.min(14, #bot.vain)) .. "."
 		end
-		dull ..= "\n\n" .. bot.gotUp(bot)
+		dull ..= "\n\n" .. bot.gotUp(bot) .. "\n\n" .. bot.fought(bot)
 		-- Which caps flew, which one hangs there still, and whom she has never met: why it is quiet when it is.
 		if bot.h:System("Caps") then
 			local rose, never, caps = {}, {}, bot.h:Section(me, "Caps")
