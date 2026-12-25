@@ -1,6 +1,7 @@
 --[[
-	Lining: the room under the quilt as one sees it. Padded squares all round with red light behind the seams, stuffing in drifts, the street of
-	stitches, pockets that turn out what somebody lost, and the knot; of its three ends the one that comes next cannot keep still.
+	Lining: the room under the quilt as one sees it. A low tent of padded cloth with the light of outside in its seams, on the striped mattress;
+	stuffing in drifts, a red thread as the street, pockets that turn out what somebody lost, and the knot the thread belongs to; of its three ends
+	the one that comes next cannot keep still.
 
 	  Lining.new(ctx) -> lining
 	  lining:Go(inside)                    builds it and puts her on its floor; or takes all of it away
@@ -19,6 +20,9 @@ local LINING = Config.LINING
 
 local REDS = { Color3.fromRGB(196, 58, 72), Color3.fromRGB(170, 44, 62), Color3.fromRGB(214, 84, 84) }
 local GLOW, CREAM = Color3.fromRGB(255, 150, 96), Color3.fromRGB(255, 240, 214)
+local TICKING, STRIPE, THREAD =
+	Color3.fromRGB(255, 222, 176), Color3.fromRGB(112, 168, 236), Color3.fromRGB(226, 40, 66)
+local EAVE, RIDGE = 34, 47 -- the tent: so high over the mattress at the walls and in the middle; a panel is 44 long
 local PAD = 21 -- a square of the padding
 local WALL = 60 -- as wide is a wall of land
 local SLITS = 9
@@ -56,14 +60,14 @@ function Lining:_add(it: Part): Part
 	return it
 end
 
-function Lining:_put(name: string, at: Vector3, turn: number, scale: number): any
-	local thing = self.ctx.World.Kit:Put(
-		"plush/" .. name,
-		CFrame.new(at) * CFrame.Angles(0, turn, 0),
-		{ scale = scale }
-	)
+function Lining:_putAt(name: string, at: CFrame, scale: number): any
+	local thing = self.ctx.World.Kit:Put("plush/" .. name, at, { scale = scale })
 	table.insert(self.kit, thing)
 	return thing
+end
+
+function Lining:_put(name: string, at: Vector3, turn: number, scale: number): any
+	return self:_putAt(name, CFrame.new(at) * CFrame.Angles(0, turn, 0), scale)
 end
 
 function Lining:_pad(at: Vector3, out: Vector3, n: number)
@@ -75,10 +79,15 @@ function Lining:_pad(at: Vector3, out: Vector3, n: number)
 end
 
 function Lining:_build()
-	local W, E, H = LINING.west, LINING.east, LINING.high
+	local W, E = LINING.west, LINING.east
 	local middle, long = (W + E) / 2, E - W
 	local fabric, neon = Enum.Material.Fabric, Enum.Material.Neon
-	self:_add(part(REDS[2], fabric, V(long + 20, 4, LINING.half * 2 + 12), CFrame.new(place(middle, -2, 0))))
+	-- What she walks on is the mattress of the bed: cream with blue stripes, so that everything red is quilt.
+	self:_add(part(TICKING, fabric, V(long + 20, 4, LINING.half * 2 + 12), CFrame.new(place(middle, -2, 0))))
+	for i = -3, 3 do
+		self:_add(part(STRIPE, fabric, V(long + 20, 0.2, 4.4), CFrame.new(place(middle, 0, i * 13))))
+		self:_add(part(STRIPE, fabric, V(long + 20, 0.2, 0.8), CFrame.new(place(middle, 0, i * 13 + 4))))
+	end
 	-- The walls are land's: padding with the warm light of outside between the pads. Edge to edge along both sides, and one at each end.
 	local count = math.ceil(long / WALL)
 	for i = 0, count - 1 do
@@ -94,15 +103,33 @@ function Lining:_build()
 	end
 	self:_put("lining_wall", place(W - 4, -1, 0), math.pi / 2, 1.5)
 	self:_put("lining_wall", place(E + 4, -1, 0), -math.pi / 2, 1.5)
-	self:_add(part(GLOW, neon, V(long + 20, 1, LINING.half * 2 + 12), CFrame.new(place(middle, H + 6, 0))))
-	local n = 0
-	for i = 0, math.ceil(long / PAD) - 1 do
-		local x = W + (i + 0.5) * PAD
-		for j = -1.5, 1.5 do
-			n += 1
-			self:_pad(place(x, H + 4 - math.abs(j) * 2, j * PAD), V(0, -1, 0), n)
+	-- The same cloth leans from both walls to the ridge, and along the ridge runs the widest seam with the most light.
+	local up = V(0, RIDGE - EAVE, LINING.half).Unit
+	for i = 0, count - 1 do
+		local x = W + (i + 0.5) * long / count
+		for _, side in { -1, 1 } do
+			local rise = V(0, up.Y, -side * up.Z)
+			local look = V(0, -up.Z, -side * up.Y) -- down into the room
+			self:_putAt(
+				"lining_wall",
+				CFrame.fromMatrix(place(x, EAVE, side * LINING.half), rise:Cross(look), rise, look),
+				1.02
+			)
 		end
 	end
+	self:_add(part(GLOW, neon, V(long + 20, 1, 3), CFrame.new(place(middle, RIDGE - 1, 0))))
+	for x = W + 6, E - 6, 9 do
+		self:_add(
+			part(
+				CREAM,
+				fabric,
+				V(1.5, 1.5, 11),
+				CFrame.new(place(x, RIDGE - 2.5, 0)) * CFrame.Angles(0, 0.25 * sin(x * 2.3), 0),
+				true
+			)
+		)
+	end
+	local n = 0
 	for j = -1.5, 1.5 do
 		for k = 0, 1 do
 			n += 1
@@ -117,12 +144,10 @@ function Lining:_build()
 	for _, drift in LINING.drifts do
 		self:_put("lint_drift", place(drift.x, 0, drift.z), drift.x, drift.r * 2 / 15)
 	end
-	-- The street: one fat stitch behind the other.
+	-- The street: one fat stitch behind the other, all of one red thread that ends in the knot.
 	for x = W + 6, E - 6, 6.5 do
 		local a, b = place(x - 1.8, 0.2, Rules.street(x - 1.8)), place(x + 1.8, 0.2, Rules.street(x + 1.8))
-		self:_add(
-			part(CREAM, fabric, V(1.3, 0.8, (b - a).Magnitude + 1), CFrame.lookAt((a + b) / 2, b), true)
-		)
+		self:_add(part(THREAD, fabric, V(1.7, 1, (b - a).Magnitude + 1), CFrame.lookAt((a + b) / 2, b), true))
 	end
 	for i = 0, 4 do
 		local lamp = self:_add(part(GLOW, neon, Vector3.one, CFrame.new(place(E - 20 - i * 65, 26, 0))))
@@ -132,8 +157,12 @@ function Lining:_build()
 		light.Parent = lamp
 	end
 	-- Daylight at both ends: the zip, and a gap under her chin.
-	self:_add(part(CREAM, neon, V(1, 18, 14), CFrame.new(place(E - 1, 12, 0))))
-	self:_add(part(CREAM, neon, V(1, 18, 14), CFrame.new(place(W + 1, 12, Rules.street(W + 4)))))
+	for _, at in { place(E - 5, 9, 0), place(W + 5, 9, Rules.street(W + 4)) } do
+		local gap = self:_add(part(CREAM, neon, V(2, 30, 15), CFrame.new(at), true)) -- before the pads, or they hide it
+		local light = Instance.new("PointLight")
+		light.Color, light.Range, light.Brightness, light.Shadows = CREAM, 44, 1.2, false
+		light.Parent = gap
+	end
 	for _, row in Config.Cords do
 		if row.does == "pocket" then
 			local side = if row.z > 0 then 1 else -1
@@ -179,7 +208,7 @@ function Lining:Go(inside: boolean)
 		return
 	end
 	local x, z = Config.at((LINING.west + LINING.east) / 2, 0)
-	Land:Roof("lining", { x = x, z = z, r = 170, low = LINING.y - 6, high = LINING.y + LINING.high + 14 })
+	Land:Roof("lining", { x = x, z = z, r = 170, low = LINING.y - 6, high = LINING.y + RIDGE + 8 })
 	Mount:World(Rules.world(function()
 		local knot = ctx.Store:Get("global.Plush.knot")
 		return knot and knot.loose or 0
