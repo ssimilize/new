@@ -386,7 +386,7 @@ local List: { Row } = {
 		name = "The train that eats houses",
 		when = "Train.Popped",
 		opens = "train",
-		built = false,
+		built = true,
 		cap = { 0x7A3FD0, 0xFFC52E, "rails" },
 	},
 	{

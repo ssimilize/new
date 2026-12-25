@@ -70,7 +70,7 @@ local LIST: { Row } = {
 	{ id = "dusk", day = 7, built = true }, -- giants at dusk
 	{ id = "raft", day = 10, built = false }, -- the hill that swims
 	{ id = "night", day = 14, need = { step = 3 }, guest = true, built = true },
-	{ id = "train", day = 17, built = false }, -- the suction train
+	{ id = "train", day = 17, built = true }, -- the suction train
 	{ id = "painted", day = 21, land = true, built = false },
 	{ id = "warm", day = 24, built = true }, -- all for one
 	{ id = "small_cup", day = 28, own = 8, need = { winners = 3 }, built = true }, -- friends of hers who have won a fight
