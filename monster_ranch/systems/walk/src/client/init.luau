@@ -150,8 +150,8 @@ local function tails(now: number)
 			giant:Flick(now)
 			Stage.Sound:Play("giant.look", { at = tip })
 			task.spawn(function()
-				local answer = ctx.Net:Request("Tail", { user = user })
-				one.sure = answer ~= nil and answer.up == true
+				local ok, news = ctx.Net:Request("Tail", { user = user })
+				one.sure = ok and news.up == true
 			end)
 			return
 		end
