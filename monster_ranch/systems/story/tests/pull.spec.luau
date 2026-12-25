@@ -252,6 +252,20 @@ return function(t)
 			expect(go({ sewn = rich, friends = { toon = true } }).id ~= "stones").toBe(true)
 		end)
 
+		it("leaves a footprint of hers alone until it is full of water", function()
+			local open =
+				{ pond = { kind = "pond", x = 20, z = 300 }, plug = { kind = "plug", x = 90, z = 300 } }
+			local function go(full: number?): any
+				local change: any =
+					{ seen = after("place"), step = 9, open = open, quiet = 61, paid = { x = 1 } }
+				change.ponds = full and { pond = { size = 1, at = 0, play = 0, full = full } }
+				return Pull.where(state(change)).what
+			end
+			expect(go(nil)).toBe("pond")
+			expect(go(4)).toBe("plug")
+			expect(go(10)).toBe("pond")
+		end)
+
 		it("calls her to what she has never done, when nothing has been new for a minute", function()
 			local all = after("place")
 			local open = {

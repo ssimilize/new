@@ -462,6 +462,7 @@ local function where(at: Vector3): any
 		at = { x = at.X, z = at.Z },
 		open = Store:Get("global.Tasks.open"),
 		paid = Store:Get("profile.Tasks.done"),
+		ponds = Store:Get("profile.Tasks.ponds"),
 		day = math.floor(ctx:Now() / Lands.DAY),
 		site = home,
 		hill = old and { x = old.X, z = old.Z },

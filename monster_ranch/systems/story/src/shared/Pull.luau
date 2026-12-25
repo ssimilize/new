@@ -68,8 +68,12 @@ local SEE = 900 -- and of tasks only what lies in this land or the next
 
 local SLEEPS = Firsts.kinds()
 
--- Would she get something for it now: not solved, not paid today, and awake for her.
+-- Would she get something for it now: not solved, not paid today, awake for her, and no footprint of hers that is still filling.
 local function free(state: any, id: string, row: any): boolean
+	local print = (state.ponds or {})[id]
+	if print and (print.full or 0) < 10 then
+		return false
+	end
 	local caps = state.caps
 	local asleep = caps
 		and SLEEPS[row.kind]

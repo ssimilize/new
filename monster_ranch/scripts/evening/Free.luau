@@ -154,6 +154,10 @@ return function(bot, t, hands)
 						bot:Ask("Tasks.Begin", { task = row.id })
 						bot:Wait(4)
 					end)
+				elseif ponds[row.id].full >= 10 then
+					add("task pond", row.id, row.x, row.z, function()
+						hands.solve(row)
+					end)
 				end
 			elseif bot:Awake(row.kind) or early() then
 				-- Whoever sleeps is left to the sunrises, but somebody curious cannot wait for the next one.

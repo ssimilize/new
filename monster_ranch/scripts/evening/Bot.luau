@@ -485,13 +485,14 @@ end
 function Bot:Light(shown: any?): any
 	local Story, at, me = self.h:System("Story"), self:At(), self.player
 	local save, day = self.h:Section(me, "Story"), math.floor(self.h.adapters.Clock.Unix() / self.Lands.DAY)
-	local open, paid = {}, {}
+	local open, paid, ponds = {}, {}, nil
 	local Tasks, Home, Hills = self.h:System("Tasks"), self.h:System("Home"), self.h:System("Hills")
 	if Tasks then
 		for id, row in self:Client("global.Tasks.open") or {} do
 			open[id] = row
 		end
 		paid = self.h:Section(me, "Tasks").done
+		ponds = self.h:Section(me, "Tasks").ponds
 	end
 	local awake = Hills and Hills:Awake()
 	local Big = self.h:System("Big")
@@ -515,6 +516,7 @@ function Bot:Light(shown: any?): any
 		at = at,
 		open = open,
 		paid = paid,
+		ponds = ponds,
 		day = day,
 		site = Home and Home:Site(me),
 		hill = awake and awake.x and awake,
