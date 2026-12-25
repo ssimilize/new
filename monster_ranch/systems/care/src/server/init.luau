@@ -2,7 +2,7 @@
 	Care, server: which giant needs what today, who is there with what body, and the thanks. What happens in one of the three stands in
 	shared/Breakfast, Bath, Thorn; this file knows none of them by name.
 
-	Save      paid = { [key of the giant] = the sun of which it was paid }, count = { [kind] = how often she has helped }
+	Save      paid = { [key of the giant] = the sun of which it was paid to the end }, part = { [key] = { sun, stars } } paid on the way out, count = { [kind] = how often she has helped }
 	Global    [land] = { key, kind, sun, stage = "asks" | "play" | "shines", at, play }      shines: until the next sunrise
 
 	API
@@ -34,7 +34,7 @@ local Care = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { paid = {}, count = {} }
+			return { paid = {}, part = {}, count = {} }
 		end,
 	},
 }
@@ -106,22 +106,38 @@ local function fire(care: any, name: string, what: any)
 	end
 end
 
+-- What she had already on the way out is taken off, so whoever loses the line and comes back gets the rest and the treats.
 local function thank(land: string, care: any, player: any, done: boolean)
 	local user = player.UserId
-	local secs = care.secs[user] or 0
-	if (care.deeds[user] or 0) < 1 or care.paid[user] then
+	local had = care.paid[user]
+	if (care.deeds[user] or 0) < 1 or (had and had.done) then
 		return
 	end
-	care.paid[user] = true -- by user: whoever goes out and comes back is not thanked twice
 	local save, see = ctx:Section(player), care.see
-	local stars, treats, thing = 0, 0, nil
-	local full = save.paid[see.key] ~= see.sun
-	save.paid[see.key] = see.sun
-	stars = math.clamp(Config.STARS * secs / 60, if done then Config.LEAST else 0, Config.MOST)
-	stars = math.floor(stars * (if full then 1 else Config.AGAIN) / 10 + 0.5) * 10
+	had = had or { stars = 0, full = save.paid[see.key] ~= see.sun }
+	care.paid[user] = had -- by user: whoever goes out and comes back is not thanked twice
+	local part = save.part[see.key]
+	local today = if part and part.sun == see.sun then part.stars else 0
+	local stars =
+		math.clamp(Config.STARS * (care.secs[user] or 0) / 60, if done then Config.LEAST else 0, Config.MOST)
+	stars = math.floor(stars * (if had.full then 1 else Config.AGAIN) / 10 + 0.5) * 10 - had.stars
+	if had.full then
+		stars = math.min(stars, Config.MOST - today) -- the same giant on two servers is still one giant
+	end
+	stars = math.max(stars, 0)
+	if not done and stars == 0 then
+		return
+	end
+	had.stars += stars
+	had.done = done
+	if had.full then
+		save.part[see.key] = { sun = see.sun, stars = today + stars }
+	end
 	stars = if stars > 0 then Bag:Add(player, "star", "all", stars, "care") else 0
-	if full then
-		if done then
+	local treats, thing = 0, nil
+	if done then
+		if had.full then
+			save.paid[see.key] = see.sun
 			local many = 0
 			for _ in care.deeds do
 				many += 1
@@ -132,18 +148,15 @@ local function thank(land: string, care: any, player: any, done: boolean)
 					table.insert(foods, food.id)
 				end
 			end
-			local treat = foods[see.sun % #foods + 1]
-			treats = math.max(1, Config.TREATS // many)
-			treats = Bag:Add(player, "treat", treat, treats, "care")
-			thing = treat
+			thing = foods[see.sun % #foods + 1]
+			treats = Bag:Add(player, "treat", thing, math.max(1, Config.TREATS // many), "care")
 		end
-	end
-	if done then
 		save.count[see.kind] = (save.count[see.kind] or 0) + 1
 		ctx.Bus:Publish("Done", player, { land = land, key = see.key, kind = see.kind })
 	end
-	ctx:Dirty(player, "paid")
-	ctx:Dirty(player, "count")
+	for _, field in { "paid", "part", "count" } do
+		ctx:Dirty(player, field)
+	end
 	ctx.Net:Fire(
 		player,
 		"Thanks",
@@ -184,7 +197,7 @@ local function choose(land: string, now: number, not_: { [string]: boolean })
 			else
 				return
 			end
-		elseif see.sun == sun and (see.stage == "shines" or not not_[see.key] or busy) then
+		elseif (care.shines or see.sun) == sun and (see.stage == "shines" or not not_[see.key] or busy) then
 			return
 		end
 		cares[land] = nil
@@ -200,7 +213,9 @@ end
 local function leave(player: any)
 	if rings[player] and not Mount:Busy(player) then -- in somebody else's ring by now: his lights are not mine to take
 		rings[player] = nil
-		Big:Play(player, nil, "care")
+		if not Big:Givers(player) then
+			Big:Play(player, nil, "care")
+		end
 	end
 end
 
@@ -218,7 +233,7 @@ local function gather(land: string, care: any): { any }
 				if rings[player] == land then
 					leave(player)
 				end
-			elseif not rings[player] and not Mount:Busy(player) then
+			elseif Big:Givers(player) and not Mount:Busy(player) then -- in no round: not somebody else's, and ours may have ended in a fight
 				rings[player] = land
 				Big:Play(player, Config.LIGHTS, "care")
 			end
@@ -271,8 +286,9 @@ local function play(land: string, care: any, now: number, dt: number)
 			care.secs[p.user] = (care.secs[p.user] or 0) + dt
 		end
 	end
-	see.play.hands = math.max(hands, 1)
-	see.play.news = nil
+	hands = math.max(hands, 1)
+	see.play.news = if hands ~= see.play.hands then true else nil -- the phones reckon with it: how many berries, how many spots
+	see.play.hands = hands
 	if #people == 0 and see.stage == "asks" then
 		return
 	end
@@ -297,7 +313,8 @@ local function play(land: string, care: any, now: number, dt: number)
 		fire(care, "Fact", fact)
 		if fact.what == "done" then
 			see.stage, see.at, see.play.news = "shines", now, true
-			thankAll(land, care, true)
+			thankAll(land, care, true) -- of the sun it was begun under
+			care.shines = Firsts.sun(now) -- the sun may have risen meanwhile: this one shines until the next
 			for player, where in table.clone(rings) do
 				if where == land then
 					leave(player)
@@ -341,6 +358,8 @@ local function step()
 		local far = care and at and (at.x - care.site.x) ^ 2 + (at.z - care.site.z) ^ 2 > Config.FAR ^ 2
 		if not care or care.see.stage == "shines" or not at or far then
 			leave(player)
+		elseif Big:Givers(player) then
+			rings[player] = nil -- whoever fetched her has ended the round: the next one is not ours
 		end
 	end
 end

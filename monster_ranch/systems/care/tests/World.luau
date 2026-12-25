@@ -76,6 +76,11 @@ return function(t, options)
 				me.size = w.Big:Size(w.Mount:Lead(p))
 				me.carry = see.play.carry and see.play.carry["u" .. me.user]
 				me.n = n
+				local at = w.Mount:Where(p)
+				local ax, az = Site.into(w.site, at.x, at.z)
+				if (ax - me.x) ^ 2 + (az - me.z) ^ 2 > 14 ^ 2 then
+					me.x, me.z, me.up, me.vy = ax, az, 0, 0 -- put down somewhere else, or pushed aside by a hill: a phone is told
+				end
 				local wx, wz = Site.out(w.site, me.x, me.z)
 				me.hx, me.hz = Site.hill(w.site, wx, wz)
 				local hint = M.hint(see.play, me, now, w.site)

@@ -45,14 +45,15 @@ end
 -- Where on its back one can stand and rub: high enough, not steep, not under its head, not in its trees, not in one of the itches' lanterns.
 function B.places(site: any, rng: any): { any }
 	local form, list = site.form, {}
-	for try = 1, 900 do
+	for try = 1, 1800 do
 		local strict = if try < 500 then 1 else 0.6 -- a small back: closer together
+		local low = if try < 900 then 16 else 5 -- a tower with a skirt (Blot): the skirt as well
 		local a, r = rng:Float(0, 2 * math.pi), form.reach * sqrt(rng:Next())
 		local x, z = form.middle[1] + math.sin(a) * r, form.middle[2] + math.cos(a) * r
 		local y = Form.top(form, x, z)
 		local dx = Form.feet(form, x + 6, z) - Form.feet(form, x - 6, z)
 		local dz = Form.feet(form, x, z + 6) - Form.feet(form, x, z - 6)
-		local ok = y > 16 and Form.feet(form, x, z) < y + 1 and sqrt(dx * dx + dz * dz) / 12 < 0.95 / strict
+		local ok = y > low and Form.feet(form, x, z) < y + 1 and sqrt(dx * dx + dz * dz) / 12 < 0.95 / strict
 		for _, one in list do
 			ok = ok and far(x, z, one.x, one.z) > 31 * strict
 		end
@@ -61,7 +62,7 @@ function B.places(site: any, rng: any): { any }
 		end
 		if ok then
 			table.insert(list, { x = x, z = z, foam = 0, clean = false })
-			if #list >= B.MOST then
+			if #list >= B.MOST or try >= 900 and #list >= B.FIRST + 2 then
 				break
 			end
 		end
@@ -246,6 +247,7 @@ function B.hint(play: any, me: any, now: number, site: any): any
 			end
 		end
 	end
+	near = if best then far(best.x, best.z, me.hx, me.hz) else near
 	if not best then
 		return nil
 	elseif water and n % 4 == 0 then

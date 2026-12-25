@@ -16,3 +16,6 @@ over its head. Whoever steps in is in; the size a step needs is the size that wo
 - One place for each giant serves the pan and the tub; the thorn is on its paw.
 - A mistake costs seconds: a pancake on the nose, a squashed berry. Nothing is ever lost.
 - Paid in full once a game day for each giant, by the seconds somebody did something (130 stars a minute, NUMBERS.md 22 H), then a tenth.
+- Whoever has to go is paid for what she did; back again within the same care she gets the rest and the treats. Only the end closes the day.
+- A player already in somebody else's round of equal lights keeps it; one whose round in the ring was ended by a fight gets hers again.
+- A care that is finished after the next sunrise shines until the sunrise after it.
