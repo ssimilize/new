@@ -6,7 +6,8 @@
 	  Land:Root(key) -> instance | nil      Land:Near() -> { land id }
 	  Land:Lay(row, move | nil)             the thing and all that is fastened to it stand at move * their place for now (a plant that
 	                                        steps out of a ring on its own feet); nil: back at their place. In every frame, if you like
-	  Land:Touch(key) -> boolean            I touch a thing with a golden rim: it does its act (shared/Golden), for everybody near it
+	  Land:Touch(key) -> boolean            I touch a thing with a golden rim: it does its act (shared/Golden), for everybody near it. A toy
+	                                        without one plays as on a ranch (client/Toys), only for me. false: it is scenery
 	  Land:Express(index) -> Model | nil    0 the engine, 1 to 4 a wagon of the train on the dog (shared/Express has the way)
 	  Land:Settled() -> boolean             all that is to be seen from here stands (pictures, the cover)
 	  Land:WeatherAt(x, z) -> coat | "clear"      what it is there now: clear until the front has passed (shared/Front)
@@ -112,7 +113,7 @@ function Land:Lay(row: any, move: CFrame?)
 end
 
 function Land:Touch(key: string): boolean
-	return golden ~= nil and golden:Touch(key)
+	return golden ~= nil and (golden:Touch(key) or toys:Touch(key))
 end
 
 function Land:Express(index: number): any

@@ -41,7 +41,7 @@ return function(t)
 
 				-- beside it: the living one stands there, and part for part in the same place
 				local was = toy.one.thing:GetPivot()
-				put(0, 26, 1)
+				put(0, 20, 1)
 				assert(toy.piece, "it did not wake")
 				expect(toy.one.thing).toBeNil()
 				expect(client:RootOf(swing) == toy.piece.order[1].thing).toBe(true)
@@ -72,6 +72,20 @@ return function(t)
 				expect(toy.piece).toBeNil()
 				local _, awake = toys:Count()
 				expect(awake).toBe(0)
+				-- a finger on a toy of the land: it plays without her
+				local other
+				for one, it in toys._all do
+					if one.row.key and one.thing and (not other or one.long > other.one.long) then
+						other = it
+					end
+				end
+				if other then
+					expect(client:Touch(other.one.row.key)).toBe(true)
+					expect(other.piece ~= nil).toBe(true)
+					c:Advance(0.3)
+					expect(toys.player.ride).toBeNil()
+				end
+				expect(client:Touch("t_toon_999")).toBe(false)
 				expect(c:Problems()).toEqual({})
 			end
 		)

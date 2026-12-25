@@ -9,6 +9,7 @@
 
 		Toys.new(ctx, stream) -> toys
 		toys:Shown(one)  toys:Hidden(one)  toys:Changed(one)     Stream says so: one = { row, at, factor, gone, laid }
+		toys:Touch(key) -> boolean     a finger on one of a land: it plays, alone, from afar as well
 		toys:Step(dt, beat)          toys:Count() -> all, awake          toys:Destroy()
 ]]
 
@@ -177,6 +178,38 @@ function Toys:_rest(toy: any)
 	self._awake -= 1
 	self._stream:Lend(toy.one.row, nil)
 	piece:Destroy()
+end
+
+-- Nobody is carried or thrown by it.
+local nobody = {
+	__index = function()
+		return function() end
+	end,
+}
+
+function Toys:Touch(key: string): boolean
+	if self.away() then
+		return false
+	end
+	for one, toy in self._all do
+		if one.row.key == key then
+			if not toy.piece then
+				if not one.thing or one.laid or one.swing or self._awake > MOST then
+					return false
+				end
+				self:_wake(toy)
+			end
+			local piece = toy.piece
+			if piece.busy <= piece.clock then
+				piece:Touch(
+					setmetatable({ Kind = "nobody", tall = 8, Studs = 8, close = true }, nobody),
+					"tap"
+				)
+			end
+			return true
+		end
+	end
+	return false
 end
 
 -- ─── Every frame ─────────────────────────────────────────────────────────────────────
