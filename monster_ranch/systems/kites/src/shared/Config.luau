@@ -117,7 +117,7 @@ return {
 	TAILED = 0.035, -- .. and so much longer for each thing on the tail
 	LAG = 0.25, -- the server waits so much longer than the picture says: the way from thumb to server
 	SNAPS = { sails = 1.5, hay = 1, back = 1.2 }, -- away in a bow, headlong into the heap, and back on its own legs
-	HAY = { { -30, 60 }, { 0, 66 }, { 30, 60 } }, -- heaps: to the side, ahead
+	HAY = { { -40, 58 }, { 0, 66 }, { 40, 58 } }, -- heaps: to the side, ahead
 	FAR = 10, -- so far she walks to either side of her place
 
 	-- ─── What flies past ─────────────────────────────────────────────────────────
@@ -153,5 +153,5 @@ return {
 	FULL = 4, -- minutes a day on each hill that count
 	SHEEPS = 20, -- stars for each sheep that stands on its feet again, within the same minutes
 	SUNRISE = 6, -- until then the line hangs there
-	HANGS = 40, -- things on one line; who comes later hangs hers over the oldest
+	HANGS = 24, -- things on one line; who comes later hangs hers over the oldest
 }

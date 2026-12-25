@@ -4,7 +4,7 @@
 
 	Save      days = { [hill] = { day, n = minutes that were paid } }
 	Global    hills = { [hill] = false | { seed, from, till, why = "breeze" | "storm", kites = { [key] = kite } } }
-	          kite = { user = id | false, line = of a child's one | false, size = the same, place = 1..8, x = studs beside its peg, since,
+	          kite = { user = id | false, line = of a child's one | false, size, place = 1..8, x = studs beside its peg, since,
 	                   tail = { number of Spot.KINDS }, n = all of them, sheep, gone = false | when the rope tore, hay = 1..3, took = { ids, the last six } }
 	                   key = "u<user id>", or "f1", "f2": children of the village who fly theirs as long as few are here
 	          lines = { [hill] = { sun = the sunrise it hangs since, things = { number of Spot.KINDS } } }
@@ -369,16 +369,16 @@ local function fly(id: string, key: string, live: any, t: number, dt: number)
 		size = Big:Size(Mount:Lead(live.player))
 	else
 		size = Folk.size(live, t, wind.gusts)
-		if size ~= kite.size then
-			kite.size = size
-			dirty(id, key, "size")
-		end
+	end
+	if size ~= kite.size then
+		kite.size = size -- the others see her fly with it
+		dirty(id, key, "size")
 	end
 	live.size = size
 	if Flight.step(flight, dt, t, size, kite.x, wind.gusts, Config.LAG, Wind.feast(t, wind.long)) >= 1 then
-		kite.hay = 1 + (kite.place % 3)
+		kite.hay = Spot.near(kite.place)
 		kite.gone, kite.sheep, flight.sheep = ctx:Exact(), false, false
-		Flight.snap(flight, t, Config.HAY[kite.hay])
+		Flight.snap(flight, t, { Spot.hay(kite.place, kite.hay) })
 		dirty(id, key)
 	elseif kite.gone and Flight.flies(flight) then
 		kite.gone = false

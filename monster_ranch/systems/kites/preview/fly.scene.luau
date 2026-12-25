@@ -1,0 +1,17 @@
+-- The game as the one who holds the rope sees it: kitten, horse, house.  python tools/shot.py kites/fly --size 568x320 --scale 2
+return function(s)
+	local w = require("./Set")(s, { hour = 14, seed = 7 })
+	w.Hold(1)
+	w.Live(1.6)
+	w.Shot("horse")
+	w.Size(0)
+	w.Live(0.25)
+	w.Shot("a kitten shoots up")
+	w.Live(1.2)
+	w.Shot("kitten")
+	w.Size(2)
+	w.Live(1.6)
+	w.Shot("a house sinks")
+	w.Live(22, "good")
+	w.Shot("after half a minute")
+end

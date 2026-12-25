@@ -6,6 +6,7 @@
 	  Spot.at(hill, side, ahead) -> x, z             from the middle of the row
 	  Spot.place(hill, n, side?) -> x, z             where place n is; `side` studs beside it
 	  Spot.offset(n) -> studs to the side            1 is the middle, 2 and 3 beside it ...
+	  Spot.hay(n, h)       -> side, ahead            heap h, from place n      Spot.near(n) -> h    the one nearest to it
 	  Spot.turn(hill) -> radians                     whoever stands so looks where the wind blows
 	  Spot.sun(unix) -> n                            sunrises so far: a line is taken in at the next one
 	  Spot.KIND, Spot.KINDS                          things of a tail as numbers
@@ -39,6 +40,23 @@ end
 
 function Spot.place(hill: Config.Hill, n: number, side: number?): (number, number)
 	return Spot.at(hill, Spot.offset(n) + (side or 0), 0)
+end
+
+-- Heap `h` as whoever stands at place n sees it; Spot.near(n) is the one she flies into.
+function Spot.hay(n: number, h: number): (number, number)
+	local at = Config.HAY[h]
+	return at[1] - Spot.offset(n), at[2]
+end
+
+function Spot.near(n: number): number
+	local best, far = 1, math.huge
+	for h, at in Config.HAY do
+		local d = math.abs(at[1] - Spot.offset(n))
+		if d < far then
+			best, far = h, d
+		end
+	end
+	return best
 end
 
 function Spot.turn(hill: Config.Hill): number

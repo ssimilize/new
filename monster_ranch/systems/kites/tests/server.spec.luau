@@ -3,8 +3,7 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Config, Wind = t.Shared("Kites", "Config"), t.Shared("Kites", "Wind")
 	local Spot = t.Shared("Kites", "Spot")
-	local SYSTEMS =
-		{ "big", "bag", "land", "friends", "mount", "wild", "hold", "home", "nests", "kites" }
+	local SYSTEMS = { "big", "bag", "land", "friends", "mount", "wild", "hold", "home", "nests", "kites" }
 
 	local function server(seconds)
 		local h = t.TestKernel.new({ systems = SYSTEMS })
