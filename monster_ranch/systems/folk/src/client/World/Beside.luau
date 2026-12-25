@@ -89,7 +89,17 @@ function Beside:_deeds(user: number): { Any }
 			end,
 		})
 	end
-	if Mount and Mount.Climb and Mount.Carries and Mount:Carries(user) then
+	local riders = ctx.Store:Get("global.Mount.riders")
+	local hers = riders and riders["u" .. user]
+	if Mount and Mount.Down and hers and hers.behind == ctx.Player.UserId then -- she sits behind me: she may slide down
+		table.insert(list, {
+			name = "BesideDown",
+			icon = "arrowDown",
+			fn = function()
+				Mount:Down(user)
+			end,
+		})
+	elseif Mount and Mount.Climb and Mount.Carries and Mount:Carries(user) then
 		table.insert(list, {
 			name = "BesideSaddle",
 			icon = "arrowUp",

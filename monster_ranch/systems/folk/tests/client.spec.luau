@@ -488,5 +488,48 @@ return function(t)
 				expect(c:Problems()).toEqual({})
 			end
 		)
+		it("at the face of who sits behind me: down, and she slides off", function()
+			local w = World.new(t)
+			local p, q = w:Join(1001), w:Join(1002)
+			w.at[q] = { x = 8, z = 0 }
+			local c = screen(w, p, { "hud", "folk" })
+			stand(w, c, p, 0, 0)
+			other(c, q, 8, 0)
+			local down, get = {}, c.kernel.Get
+			c.kernel.Get = function(self, name)
+				if name ~= "Mount" then
+					return get(self, name)
+				end
+				return {
+					Place = function() end,
+					Size = function()
+						return 0
+					end,
+					Lead = function() end,
+					Busy = function() end,
+					Where = function() end,
+					Climb = function() end,
+					Carries = function()
+						return false
+					end,
+					Down = function(_, user)
+						table.insert(down, user)
+					end,
+				}
+			end
+			c:Advance(0.5)
+			c:Click(soon(c, "player"))
+			c:Advance(0.3)
+			expect(c.playerGui:FindFirstChild("BesideDown", true)).toBeNil() -- she walks beside me
+			c:Click(soon(c, "player"))
+			c:Advance(0.3)
+			c.kernel.Store:ApplyPatches({ { "global.Mount", { riders = { u1002 = { behind = 1001 } } } } })
+			c:Click(soon(c, "player"))
+			c:Advance(0.3)
+			c:Click(soon(c, "BesideDown"))
+			c:Advance(0.5)
+			expect(down).toEqual({ 1002 })
+			expect(c:Problems()).toEqual({})
+		end)
 	end)
 end
