@@ -518,6 +518,19 @@ return function(t)
 				expect(Pull.icon(goal)).toBe("paw")
 				expect(go({ hands = { "fight" } }).id).toBe("task")
 				expect(go({ shown = { ["page budling_jelly"] = 9 } }).line).toBe("inklet")
+				-- Nothing new for a minute: before what lies over the hills, but not before a heart that is still to be had here.
+				local far = { { id = "tug", x = 1500, z = 300, away = true } }
+				local none =
+					{ near = { kind = "gate", x = 40, z = 300 }, own = { kind = "gate", x = 30, z = 300 } }
+				local quiet: any = { quiet = 99, first = far, open = none, caps = { woken = { gate = 1 } } }
+				quiet.wild = { { line = "budling", stuff = "jelly", x = 60, z = 300, size = 1 } }
+				expect(go(quiet).id).toBe("page")
+				quiet.hands = { "fight" }
+				expect({ go(quiet).id, go(quiet).what }).toEqual({ "new", "tug" })
+				quiet.hands, quiet.sewn = nil, {}
+				quiet.open = { near = { kind = "hole", x = 40, z = 300 } }
+				quiet.caps = { woken = { hole = 1 } }
+				expect(go(quiet).id).toBe("new")
 				-- He strolls away, she follows; the same face in another stuff is not him; and with him in her book it is done.
 				local function still(wild: any, book: any): string
 					return (Pull.still(state({ seen = after("eye"), wild = wild, book = book }), goal))

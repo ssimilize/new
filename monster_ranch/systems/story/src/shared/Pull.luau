@@ -226,6 +226,31 @@ function Pull.known(state: any): number
 	return n
 end
 
+-- A face she knows in a stuff she has never met it in: that page of her book is still empty. There is nearly always one, for a year; so it comes last,
+-- and never when her hands have just had a match.
+local function page(state: any): any
+	if state.hands and state.hands[1] == "fight" then
+		return nil
+	end
+	local has, best, least = families(state), nil, SEE * SEE
+	for _, row in state.wild or {} do
+		local id = row.stuff and row.line .. "_" .. row.stuff
+		local far = (row.x - state.at.x) ^ 2 + (row.z - state.at.z) ^ 2
+		if
+			id
+			and has[row.line]
+			and not (state.book or {})[id]
+			and row.size <= 2
+			and not row.only
+			and far < least
+			and fresh(state, "page " .. id)
+		then
+			best, least = row, far
+		end
+	end
+	return best
+end
+
 function Pull.new(state: any): any
 	local best, least = nil, SEE
 	local function look(what: string, at: any, reach: number, task: string?)
@@ -278,6 +303,9 @@ function Pull.new(state: any): any
 			then
 				look(row.id, row, math.huge)
 			end
+		end
+		if best then
+			best.beyond = true
 		end
 	end
 	if best and string.sub(best.what, 1, 5) == "wild " then
@@ -416,31 +444,6 @@ function Pull.lamp(state: any): any
 		local line = Lines.ById[row.line]
 		local far = (row.x - state.at.x) ^ 2 + (row.z - state.at.z) ^ 2
 		if line and not has[row.line] and Lands.open(line.world) and row.size <= 2 and far < least then
-			best, least = row, far
-		end
-	end
-	return best
-end
-
--- A face she knows in a stuff she has never met it in: that page of her book is still empty. There is nearly always one, for a year; so it comes last,
--- and never when her hands have just had a match.
-local function page(state: any): any
-	if state.hands and state.hands[1] == "fight" then
-		return nil
-	end
-	local has, best, least = families(state), nil, SEE * SEE
-	for _, row in state.wild or {} do
-		local id = row.stuff and row.line .. "_" .. row.stuff
-		local far = (row.x - state.at.x) ^ 2 + (row.z - state.at.z) ^ 2
-		if
-			id
-			and has[row.line]
-			and not (state.book or {})[id]
-			and row.size <= 2
-			and not row.only
-			and far < least
-			and fresh(state, "page " .. id)
-		then
 			best, least = row, far
 		end
 	end
@@ -779,7 +782,15 @@ function Pull.where(state: any): any
 	end
 	if state.seen.place and (state.quiet or 0) >= Config.LEAD.dull then
 		local one = Pull.new(state)
-		if one then
+		if one and not one.beyond then
+			return one
+		end
+		-- An empty page of her book right here is nearer than what lies over the hills. As long as a heart is left here, that comes first.
+		local _, heart = task(state)
+		local at = not heart and page(state)
+		if at then
+			return { id = "page", x = at.x, z = at.z, line = at.line, stuff = at.stuff }
+		elseif one then
 			return one
 		end
 	end
