@@ -165,6 +165,7 @@ local wakes: { [any]: any } = {} -- who has just come in: { left = seconds until
 -- same without the kernel's end at seven days }
 local ROW = 3 -- so many at once are a row
 local DOLL = "doll" -- the scene of a morning on which she was missed: they have built her
+local calm: { [any]: number } = {} -- until then the one underneath stays down: she has just come back, and enough speaks to her
 local PRANK = "made_cake" -- as much room as this, as large as a horse
 local undo = Undo.new()
 local shining: { [number]: any } = {} -- guest's user id -> { owner = user id, till }: her light burns at that gate
@@ -2321,6 +2322,7 @@ local function giant(player: any, seen: boolean, seconds: number?)
 	local site = Home:Site(player)
 	if
 		save.at == 2
+		and ctx:Now() >= (calm[player] or 0)
 		and ctx:Session(player).up -- not under the film of her morning
 		and site
 		and not hushed[player.UserId]
@@ -2747,6 +2749,9 @@ function Home.PlayerAdded(player, info)
 			gone = if info.lastSeen > 0 then ctx:Now() - info.lastSeen else 0,
 		}
 	laid[player] = Calendar.day(if info.lastSeen > 0 then info.lastSeen else ctx:Now())
+	if info.lastSeen > 0 and ctx:Now() - info.lastSeen >= Config.GIANT.away then
+		calm[player] = ctx:Now() + Config.GIANT.wait
+	end
 	if not save.down then -- a save that is older than `down`: she has been there when one of hers remembers it
 		for _, id in Friends:List(player) do
 			local monster = Friends:Get(player, id)
@@ -2855,7 +2860,8 @@ function Home.PlayerRemoving(player)
 		Big:Forget(Rules.key(player.UserId, slot)) -- the save keeps how large it was
 	end
 	owners[player.UserId], wakes[player], stood[player], answers[player] = nil, nil, nil, nil
-	tall[player.UserId], later[player.UserId], laid[player], ups[player] = nil, nil, nil, nil
+	tall[player.UserId], later[player.UserId], laid[player], ups[player], calm[player] =
+		nil, nil, nil, nil, nil
 	blooms[player] = nil
 	local site = Home:Site(player)
 	if site then

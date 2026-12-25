@@ -33,7 +33,7 @@ return {
 	BOX = { x = -5.4, z = -5, step = 7, most = 12 },
 	-- The one underneath gets up at the next Hill after the home has so many lights: the lamps on his collar.
 	-- He dreams of one after so many seconds of play without.
-	GIANT = { lights = 8, dreams = 3600 },
+	GIANT = { lights = 8, dreams = 3600, away = 6 * 3600, wait = 150 }, -- back after so long away he lets her look round first
 	-- What a step brings, as pictures on his sign (UI.Icon): room and a workplace; bell and light; rooms; one more
 	-- workplace, and a shop as soon as shops are open (content/Opening); the hem; light and letterbox;
 	-- the flag of the parade; light; a little one on his back.
