@@ -537,6 +537,8 @@ function Plush:Under(player: any): boolean
 	return true
 end
 
+Plush._Wonders = require(ReplicatedStorage.Content.Wonders) -- a picture calls the wonder with it (preview/over); play never does
+
 function Plush.Init(context)
 	ctx = context
 	local Bag = ctx:GetSystem("Bag")
