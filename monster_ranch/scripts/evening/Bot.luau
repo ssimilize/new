@@ -994,6 +994,7 @@ local MOODS = {
 function Bot:Hill(row: any, most: number): true | string
 	local Hills, Event = self:Sys("Hills"), self.t.Shared("Hills", "Event")
 	local over, till, doing, turn = self:Heard("Hills.Over"), self:Now() + most, "nothing yet", 0
+	table.clear(over) -- the end of another one, a minute ago, is not his
 	local function there(x: number, z: number, near: number): boolean
 		if self:Far(x, z) <= near then
 			return true
