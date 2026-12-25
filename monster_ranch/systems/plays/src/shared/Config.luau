@@ -5,8 +5,8 @@
 return {
 	-- studs from the middle of the land (design/wild/lands/TAKEN.md); turn = where the picture at the end is taken from
 	LAWNS = {
-		toon = { x = -60, z = -260, turn = 0.35 },
-		plush = { x = -200, z = -500, turn = 0 },
+		toon = { x = 380, z = -60, turn = -1.4 },
+		plush = { x = 190, z = -380, turn = -0.46 },
 		jelly = { x = 385, z = 205, turn = -2.2 },
 	} :: { [string]: { x: number, z: number, turn: number } },
 	-- studs from the middle of a lawn
