@@ -61,6 +61,17 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
 - **Nobody's body is before the eye, or around it.** `Hulls.luau` (from `python labs/body/hulls.py`) knows every monster as at most twelve upright drums:
   a kitten's eye is free between the legs of a hill and never in one. When she shrinks beside somebody, the eye first looks for the way nearest to
   its own in which there is air, and goes round there in one move while it comes in. The same when somebody has grown over her.
+- **The eye glides.** It makes room before somebody is there (it knows who walks and who grows, 0.2 s ahead) and never moves by more than half of its
+  way in one frame. Whoever stands around her, or comes too fast, is not drawn at all for half a second: skin and black line are one mesh, so half a
+  body would be torn ink. The one she rides is always drawn; the eye goes over her wings on its way to the hero on her head.
+  Proof: `lune run labs/body/eyes` (fifty places, large ones walk by, grow, she shrinks beside them).
+- **No eye behind a black line.** Around the dog and all else that lies on the ground of Toon is a line up to two studs off the skin; an eye in between
+  sees black. `shared/Ink` says how low an eye may go there, as if a ball as thick as the line rolled over the skin; the guard of every camera asks it
+  (`Camera:Ink`). Proof: `lune run labs/body/rides` (over the dog, his tongue, the pond's rim, between the trees, four sizes) and `... rides stands`.
+- **One press takes a rider down** (`design/wild/PEOPLE.md`): `Mount.Down { user }` from whoever carries her, hiding each other, or becoming small. She
+  slides down at the side, and from then on she has to ask, friend on Roblox or not. "Nobody may ask" holds for climbing up as well.
+- **A dream lies over a room.** `Mount:World(world, "dream")` is above, `Mount:World(world)` beneath: whoever wakes up stands on the floor of the house.
+- **`Mount:Take` can say no.** A fight, a hold and a nest keep her (`FIRM`); whoever loses her to one of them hears of it once, by the second argument.
 - **The eye of the ride is always there,** in the lowest place. Whoever has her films over it; when he has let go and she is not given back yet, one sees
   the land where she stands.
 - **On her own feet** (`design/wild/HERO.md` 7) one is off and on with one tap, never asked for it, and never lost. She keeps no more than 26 studs a

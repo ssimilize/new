@@ -171,7 +171,8 @@ function Guard.step(state: any, scene: any, shot: any, cframe: CFrame, fov: numb
 			at = V(at.X, h + over, at.Z)
 		end
 		if scene.ink then -- over the black line of what lies there, and on the way up before it is there
-			local low, soon = scene.ink(at.X, at.Z), scene.ink(at.X, at.Z, SOON)
+			local soon = scene.ink(at.X, at.Z, SOON)
+			local low = if soon then scene.ink(at.X, at.Z) else nil
 			local want = if soon then clamp(soon - SOON * 0.5 - at.Y, 0, SOON * 2) else 0
 			state.line = (state.line or 0)
 				+ (want - (state.line or 0)) * (if shot.film then 1 else 1 - exp(-dt * 12))

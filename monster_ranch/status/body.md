@@ -8,5 +8,3 @@
 - **Never seen in the engine since 16:30Z:** all of the above; friends and lending in play; frame times of a long ride.
 - **Parked:** friends in the cart of the fetching post.
 - Known: `Land:Lay(row, move)` is not followed by my walls; monsters without a seat are seen from far.
-- 2026-12-25T00:03:20Z doing: body: two friends fill one thing, carrier says yes once, camera never inside anybody, balconies; films wait for the bus
-- 2026-12-25T00:56:33Z doing: body: cheats and faults in mount closed, first hand may begin, monkey spec; looks at bus 5 (beside, ride, feet, laws) next

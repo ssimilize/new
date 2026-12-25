@@ -4,6 +4,7 @@
 	body, does one see her (less than half of her head and of the hero in the picture is bad), and how often does it change sides.
 
 		lune run labs/body/rides [only this way] [only this size 0..3]
+		lune run labs/body/rides stands          she stands at 200 places round the edge of the dog. INK=0 before either: without Ink
 ]]
 local process = require("@lune/process")
 local bench = require("./bench")
@@ -46,6 +47,21 @@ ways.paws = {
 	{ Dog.PAWS[1][1] + 30, Dog.PAWS[1][2] + 10 },
 	{ Dog.PAWS[2][1], Dog.PAWS[2][2] },
 	{ Dog.PAWS[2][1] + 40, Dog.PAWS[2][2] - 20 },
+}
+-- over his tongue and beside it, where the grass is as high as a kitten and the tongue twice as high
+ways.tongue = {
+	{ -30, 180 },
+	{ -20, 225 },
+	{ -15, 262 },
+	{ 0, 225 },
+	{ 4, 190 },
+	{ 16, 225 },
+	{ 22, 256 },
+	{ 40, 226 },
+	{ -10, 226 },
+	{ 45, 240 },
+	{ 30, 205 },
+	{ -35, 205 },
 }
 local rim = {}
 for i = 0, 10 do
@@ -118,6 +134,90 @@ local function inPicture(cframe: any, fov: number, p: any): boolean
 	return there.Z < -0.1
 		and math.abs(there.Y) < -there.Z * half
 		and math.abs(there.X) < -there.Z * half * 2.16
+end
+
+-- She stands: 200 places round the edge of the dog (his flanks, tongue, paws), as a kitten and as a horse, looking somewhere.
+local function stands()
+	local seed = 7
+	local function r(): number
+		seed = (seed * 1103515245 + 12345) % 2147483648
+		return seed / 2147483648
+	end
+	local places = {}
+	while #places < 200 do
+		local x, z = -330 + r() * 660, -330 + r() * 660
+		if #places % 3 == 0 then
+			x, z = -35 + r() * 85, 200 + r() * 50 -- the tongue
+		end
+		-- near his edge: on him or in the grass before him
+		local near, on = false, Dog.top(x, z) ~= nil
+		for a = 0, 7 do
+			local px, pz = x + math.cos(a) * 6, z + math.sin(a) * 6
+			near = near or (Dog.top(px, pz) ~= nil) ~= on
+		end
+		if near then
+			table.insert(places, { x, z, r() * 6.28 })
+		end
+	end
+	for size = 0, 1 do
+		local ink, unseen, list = 0, 0, {}
+		for _, at in places do
+			local x, z = at[1], at[2]
+			local tall = Rules.SIZES[size + 1].studs
+			local y = height(x, z)
+			local ride = bench.start({
+				at = V3(x, y, z),
+				yaw = at[3],
+				size = size,
+				tall = tall,
+				speed = 0,
+				moving = false,
+				critter = {},
+			}, {}, {})
+			local cframe, fov
+			for _ = 1, 90 do
+				cframe, fov = ride.step(FRAME)
+			end
+			local eye, h = cframe.Position, HEAD[size + 1]
+			local head =
+				V3(x + math.sin(at[3]) * h[2] * tall, y + h[1] * tall, z + math.cos(at[3]) * h[2] * tall)
+			local bad = {}
+			if inked(eye) then
+				ink += 1
+				table.insert(bad, "ink")
+			end
+			if not inPicture(cframe, fov, head) or hidden(eye, head, ride.eye.seeing) then
+				unseen += 1
+				table.insert(bad, "unseen")
+			end
+			if #bad > 0 and #list < 6 then
+				table.insert(
+					list,
+					string.format(
+						"%s (%.0f, %.0f) yaw %.1f eye off %.1f %.1f %.1f share %.2f lift %.0f %s",
+						table.concat(bad, "+"),
+						x,
+						z,
+						at[3],
+						eye.X - x,
+						eye.Y - y,
+						eye.Z - z,
+						ride.eye.share,
+						ride.eye.lift,
+						tostring(behind)
+					)
+				)
+			end
+		end
+		print(string.format("stands size %d: %d places, ink %d, unseen %d", size, #places, ink, unseen))
+		for _, line in list do
+			print("   " .. line)
+		end
+	end
+end
+if WAY == "stands" then
+	stands()
+	return
 end
 
 local whys: { [string]: number } = {}
