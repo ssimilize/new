@@ -156,6 +156,10 @@ def show(path):
         print(f"| {row['name']} | {row['ms']:.2f} | {row['peak']:.1f} | {row['calls'] / traffic['seconds']:.1f} |")
     heaps = ", ".join(f"{name} {one['memory'].get('heap', 0):.0f}" for name, one in sorted(data["clients"].items()))
     print(f"\nLua memory in MB: server {data['server']['memory'].get('heap', 0):.0f}, {heaps}")
+    weights = first and first[1].get("weights") or []
+    if weights:
+        print("Taken at the start, MB:", ", ".join(f"{row['name']} {row['kb'] / 1024:.1f}" for row in weights[:24]),
+              f"; all {sum(row['kb'] for row in weights) / 1024:.0f}")
 
 
 if __name__ == "__main__":

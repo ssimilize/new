@@ -63,6 +63,7 @@ function ClientKernel.new(options)
 	self._cues = {} -- [full name] = Signal
 	self._systems = {} -- [name] = { module, folder, state = "added"|"ready"|"failed", ctx }
 	self._order = {}
+	self.Weights = {} -- [system or Core module] = KB of Lua it took while it was read, set up and started
 	return self
 end
 
@@ -80,6 +81,11 @@ function ClientKernel:AddSystem(module, folder)
 	assert(type(module) == "table" and type(module.Name) == "string", "client module must have a Name")
 	assert(self._systems[module.Name] == nil, "client system added twice: " .. module.Name)
 	self._systems[module.Name] = { module = module, folder = folder, state = "added" }
+end
+
+-- What this one has taken since `before` (gcinfo). A sweep in the middle makes it too little, never too much.
+function ClientKernel:Weigh(name: string, before: number)
+	self.Weights[name] = (self.Weights[name] or 0) + math.max(0, gcinfo() - before)
 end
 
 function ClientKernel:Get(name: string)
@@ -239,6 +245,7 @@ function ClientKernel:_loadCore()
 	for _, name in CORE_MODULES do
 		local instance = script.Parent:FindFirstChild(name)
 		if instance and instance:IsA("ModuleScript") then
+			local before = gcinfo()
 			local ok, err = xpcall(function()
 				local module = (require :: any)(instance)
 				self.Core[name] = module
@@ -249,6 +256,7 @@ function ClientKernel:_loadCore()
 			if not ok then
 				warn(string.format("[ClientKernel] Core.%s failed: %s", name, tostring(err)))
 			end
+			self:Weigh("Core." .. name, before)
 			Cover.Rest()
 		end
 	end
@@ -302,18 +310,22 @@ function ClientKernel:Start()
 	self:_loadCore()
 	self._order = order(self._systems)
 	for _, name in self._order do
+		local before = gcinfo()
 		self:_init(name)
+		self:Weigh(name, before)
 		Cover.Rest()
 	end
 	for _, name in self._order do
 		local entry = self._systems[name]
 		if entry.state == "ready" and entry.module.Start then
+			local before = gcinfo()
 			task.spawn(function()
 				local ok, err = xpcall(entry.module.Start, debug.traceback)
 				if not ok then
 					warn(string.format("[ClientKernel] %s.Start failed: %s", name, tostring(err)))
 				end
 			end)
+			self:Weigh(name, before)
 			Cover.Rest()
 		end
 	end

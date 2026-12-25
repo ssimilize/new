@@ -105,6 +105,7 @@ remote:FireServer(
 		costs = first,
 		long = call("long"),
 		critters = call("bodies"),
+		weights = call("weights"),
 		notes = notes,
 		blind = blind,
 		problems = Play.Problems(),

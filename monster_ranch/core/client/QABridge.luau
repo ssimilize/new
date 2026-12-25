@@ -17,10 +17,11 @@
 	  request    { action, payload? }          a Net request as this player, as the UI would send it
 	  costs      {}                            what every step job costs
 	  long       {}                            the long frames since the start, each with its dearest job (Steps:Long)
+	  weights    {}                            KB of Lua each system took at the start (ClientKernel.Weights)
 	  bodies     {}                            how many pets stand in which body, and what these weigh (Critters.Stats)
 	  pref       { name, value }               sets a preference: { name = "Quality", value = 1 } (with Auto = false first)
 	  content    { path, value }               sets a content value on this client only
-	Every command but store, costs, long and bodies needs the Workspace attribute QA_MemoryProfiles (the server then
+	Every command but store, costs, long, weights and bodies needs the Workspace attribute QA_MemoryProfiles (the server then
 	runs on in-memory stores, so nothing a check does reaches the real save).
 ]]
 
@@ -29,7 +30,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local QABridge = {}
 
-local READS = { store = true, costs = true, long = true, bodies = true }
+local READS = { store = true, costs = true, long = true, bodies = true, weights = true }
 
 local commands = {}
 
@@ -39,6 +40,18 @@ end
 
 function commands.costs(kernel)
 	return kernel.Steps:Costs()
+end
+
+-- KB of Lua each system took at the start, the heaviest first.
+function commands.weights(kernel)
+	local list = {}
+	for name, kilobytes in kernel.Weights do
+		table.insert(list, { name = name, kb = math.floor(kilobytes) })
+	end
+	table.sort(list, function(a, b)
+		return a.kb > b.kb
+	end)
+	return list
 end
 
 function commands.bodies(kernel)

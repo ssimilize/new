@@ -27,6 +27,7 @@ local kernel = ClientKernel.new({
 
 for _, folder in script.Parent.Parent:WaitForChild("Systems"):GetChildren() do
 	if not Release.Off[folder.Name] then
+		local before = gcinfo()
 		local ok, err = pcall(function()
 			local module = (require :: any)(folder)
 			assert(
@@ -38,6 +39,7 @@ for _, folder in script.Parent.Parent:WaitForChild("Systems"):GetChildren() do
 		if not ok then
 			warn(string.format("[Boot] client system %s failed to load: %s", folder.Name, tostring(err)))
 		end
+		kernel:Weigh(folder.Name, before)
 		Cover.Rest() -- she breathes on while all this is read
 	end
 end
