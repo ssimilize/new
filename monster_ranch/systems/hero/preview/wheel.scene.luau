@@ -63,16 +63,8 @@ return function(s)
 		wheel:Toggle(true)
 		run(0.8)
 		s:Shot("with her own dances")
-		-- Three stand near. Their heads are drawn by the real studio.
-		local real, wears =
-			c.kernel:Get("HeroStudio"),
-			{ Looks.storm, Looks.sakura or Looks.storm, Looks.star or Looks.storm }
-		studio = {
-			Portrait = real and real.Portrait,
-			Look = function(_, user: number)
-				return wears[user - 500]
-			end,
-		}
+		-- Three stand near. The real studio says what they wear and draws their heads, as in the game.
+		studio = c.kernel:Get("HeroStudio")
 		wheel:_choose("hide")
 		run(3)
 		s:Shot("whom not to see")

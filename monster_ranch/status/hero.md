@@ -130,7 +130,7 @@ Newest last. A session that takes this lane over reads the tail first.
   02:40Z: mix_1 to mix_4 (73 cases), client_memory 6 and client_soon 2 are green. Squeaky Twist's fringe belongs to its front half now (53299440). The wheel of feelings, after the
   player by eye: only a finger on herself opens it, never a tap on an animal; it goes with her first step and does not come while she walks (531cf731; client_wheel waits in the queue).
 - 2026-12-25T03:20:00Z WHERE LANE HERO STOPS (the new week, eight lanes at once; everything of mine is committed). Open, in this order:
-  1. `hero/tests/client_wheel` has not run since 531cf731 (it compiles, selene clean): `python tools/slot.py test lune run scripts/test -- hero/tests/client_wheel --jobs 1 --limit 600`.
+  1. Done: `hero/tests/client_wheel` 5 of 5 green after 531cf731.
   2. The lead's ten seconds: `python tools/shot.py hero/love --strip 6 --gif --size 640x360 --scale 1 --limit 1800` -> `build/shots/hero-love/`. It died once of memory (849 MB in one
      string), mended in 32544789, NOT proven. Look, mend until the ten seconds are one movement, one line to the lead. Then `hero/wheel`, `hero/scarf`, `hero/fond`, `hero/tools`.
      All five stand in my line (`python tools/line.py hero --show`).
