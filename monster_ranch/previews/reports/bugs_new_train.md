@@ -1,6 +1,6 @@
 # Faults in train, raft, dusk and caps, found by reading
 
-First version, 24 Dec 2026, from reading alone: **nothing has been run yet**. "By reading" means that the line and the way it breaks are named; it becomes "certain" when a case in `core/tests/bug5_train.spec.luau` is red for that reason. Paths are under `systems/`.
+24 Dec 2026, from reading alone: **no case has run yet** (the spec is written and waits in the queue). "By reading" means that the line and the way it breaks are named; it becomes "certain" when a case in `core/tests/bug5_train.spec.luau` is red for that reason. Paths are under `systems/`.
 
 | No | System, file:line | What the player sees | How it happens | Certain? | Smallest cure | Case |
 |---|---|---|---|---|---|---|
@@ -18,8 +18,9 @@ First version, 24 Dec 2026, from reading alone: **nothing has been run yet**. "B
 | 12 | raft, `raft/src/server/Shore.luau` `act` | The piano islet is finished in a second by hitting one key eight times. | The rule "another key each time" (Isles) is not asked on the server. Pays once a day only. | by reading | Compare `key` with the last one of the same player | 12 |
 | 13 | train, `train/src/server/init.luau:125` | A gong or a wonder begins while somebody is in the train. | 600 s are booked, but with people inside he stays up to 1500 s. | suspicion | Book on while there is a crowd | - |
 | 14 | train, strips `sleep` and `upside` | She jumps the gap, changes her size on the other side and is thrown back. | The size arrives at once, the place only five times a second: for the server she still stands on the old piece in the wrong size. | suspicion | Half a second of grace after a change of size | - |
-| 15 | train, `train/src/server/init.luau:401` | Whoever goes home in the 1.6 s after the pop is pulled back to the train. | `bodies()` no longer runs in `popped`, so `inside` stays true and `free()` puts her there. | suspicion | Ask in `free` whether she is still under the ground | - |
+| 15 | train, `train/src/server/init.luau:401` | Whoever goes home in the 1.6 s after the pop is pulled back to the train. | `bodies()` no longer runs in `popped`, so `inside` stays true and `free()` puts her there. | suspicion | Ask in `free` whether she is still under the ground | 15 |
 | 16 | train, client mark `till = see.at + LONG` | The mark on the map goes out after nine minutes though he is still held. | He may stay longer than LONG. | suspicion | `till` from the state, not from the clock | - |
 | 17 | raft, `shelf.On` | Whoever sits on a friend's back gets nothing for a whale or a laugh. | `On` is nil for somebody who is carried. | suspicion | Ask for the carrier | - |
+| 18 | caps, `caps/src/server/init.luau:441`; the same in dusk, `gather` (`server/init.luau:76`) | Riding in the train under Plush, the cap over the blossoms (the place of the giant) comes down though she never was there. | `Mount:Near` compares x and z only. The wagons lie 400 studs under the land: in Plush the third one passes within 40 studs of that place. Dusk too counts whoever is below as standing beside him. | by reading | Whoever is lower than -100 is nowhere: skip her in `look` and `gather` | 18 |
 
 Read and found sound so far: leaving the train by any way (lights come back, she stands beside it), joining late, the pay of the train (once a game day); rows of the raft against the time limit of its course; the longest visit at dusk against its booked time; an old save of caps gets the new fields from the kernel (`Kernel.luau:323`).
