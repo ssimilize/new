@@ -10,7 +10,7 @@
 	  Marks(now, row) -> rows of Marks | nil  instead of the points over the heads;  Told(more)  what the server's Tell sends;
 	  Pause(dt, now, row)  between two rounds, instead of Sign;
 	  Ground(x, z) -> y | nil  its own floor;  Drift(x, z) -> x, z  what she stands on carries her (asked once a step);
-	  QUIET = "task": the ladder stays on the screen }
+	  QUIET = "game": the ladder stays on the screen }
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Plays.Config)

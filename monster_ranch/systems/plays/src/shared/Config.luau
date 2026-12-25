@@ -4,8 +4,9 @@
 ]]
 return {
 	-- studs from the middle of the land (design/wild/lands/TAKEN.md); turn = where the picture at the end is taken from
+	-- Before one is moved: tests/lawns starts every system, for Hills, the dog and the rails are not in the ground.
 	LAWNS = {
-		toon = { x = 380, z = -60, turn = -1.4 },
+		toon = { x = 370, z = 120, turn = -1.88 },
 		plush = { x = 190, z = -380, turn = -0.46 },
 		jelly = { x = 385, z = 205, turn = -2.2 },
 	} :: { [string]: { x: number, z: number, turn: number } },

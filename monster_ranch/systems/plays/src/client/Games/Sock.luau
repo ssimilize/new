@@ -23,7 +23,7 @@ function Game.new(view: any): any
 		view = view,
 		ctx = ctx,
 		LONG = Sock.LONG,
-		QUIET = "task", -- the ladder stays
+		QUIET = "game", -- the ladder stays (hud, Places)
 		shoes = { Thing.new(ctx, "plays/shoe_a"), Thing.new(ctx, "plays/shoe_b") },
 		sock = Thing.new(ctx, "plays/sock"),
 		rings = Rings.new(view),

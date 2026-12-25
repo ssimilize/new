@@ -23,7 +23,7 @@ function Game.new(view: any): any
 		view = view,
 		ctx = ctx,
 		LONG = Soup.LONG,
-		QUIET = "task",
+		QUIET = "game",
 		spoon = Thing.new(ctx, "plays/spoon"),
 		ladle = Thing.new(ctx, "plays/ladle"),
 		bowl = Thing.new(ctx, "plays/bowl"),

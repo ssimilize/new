@@ -43,7 +43,8 @@ function Rules.lawns(): { Lawn }
 			for ring = 0, 4 do
 				for n = 0, 11 do
 					local a, r = n * math.pi / 6, ring * Config.EDGE / 4
-					y = math.max(y, Ground.Height(x + math.sin(a) * r, z + math.cos(a) * r))
+					-- Floor, not Height: sleepers are laid over the ground at some time after the start, and a lawn has none (tests/lawns)
+					y = math.max(y, Ground.Floor(x + math.sin(a) * r, z + math.cos(a) * r))
 				end
 			end
 			lawn = { land = id, x = x, z = z, y = y + Config.LIFT, turn = at.turn, index = index }

@@ -17,7 +17,7 @@ What was there before this page: `PLACES` in `systems/tasks/src/shared/Config.lu
 | jelly | -54 | -364 | 75 | pan or tub of `care` before Burble | care |
 | jelly | 73 | 156 | 75 | pan or tub of `care` before Aunt Pancake, on the water | care |
 | jelly | 248 | 354 | 75 | pan or tub of `care` before Lamplight | care |
-| toon | 380 | -60 | 72 | lawn for rounds (its own floor, half a stud over the ground); no strewn things there. Was at -60, -260, which is free again: the dog lies there | plays |
+| toon | 370 | 120 | 72 | lawn for rounds (its own floor, half a stud over the ground); wants the two trees, two sock poles, the bale and the daisies there away. -60, -260 (the dog) and 380, -60 (Posy) are free of it again | plays |
 | plush | 190 | -380 | 76 | lawn for rounds; wants the quilt flat there. Was at -200, -500, which is free again: a ranch that walks lies down there | plays |
 | jelly | 385 | 205 | 72 | lawn for rounds; wants no strewn things there (nest, cherry) | plays |
 | toon | 0 | -72 | 14 | the small cold kitten; from -230 to -60 and 130 to each side only while she is a giant, 12 minutes | warm |
