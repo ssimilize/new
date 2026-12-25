@@ -1,0 +1,106 @@
+--[[
+	Simple players for a visit: they do what is to be seen, in the size that is asked, and run no faster than one can. For the specs and for the
+	stills (labs/hollow/giant).
+
+		local Bots = require("./bots")(Wishes)
+		Bots.new(see, count, pool?) -> folk            around him, as horses; pool = lights of each
+		Bots.step(folk, see, now, dt)                  one moment further; every wish has its way below
+]]
+local SPEED = { [0] = 20, 60, 36, 44 }
+local COST = { [0] = 0, 1, 3, 8 }
+
+return function(Wishes: any): any
+	local Bots = {}
+
+	local function near(see: any, ahead: number, aside: number): (number, number)
+		local x, z = -see.fx, -see.fz
+		return see.x + x * ahead + z * aside, see.z + z * ahead - x * aside
+	end
+
+	-- id -> fn(me, see, now, n, count) -> x, z, size
+	local WAYS: { [string]: any } = {
+		wobble = function(_, see, _, n)
+			return Wishes.seat(see, n % Wishes.SEATS + 1)
+		end,
+		race = function(_, see, now)
+			return Wishes.star(see, now + 0.5)
+		end,
+		hug = function(_, see)
+			return Wishes.biscuit(see)
+		end,
+		cherry = function(_, see, now, n)
+			return Wishes.cake(see, (n + math.floor(now / 9)) % Wishes.CAKES + 1)
+		end,
+		tower = function(me, see, _, n, count)
+			if count < see.plates and n == 1 then -- too few: her second house stays on the last one
+				local px, pz = Wishes.plate(see, see.plates)
+				me.pals = { { x = px, z = pz, size = 2 } }
+			end
+			return Wishes.plate(see, (n - 1) % see.plates + 1)
+		end,
+		-- Waits in the grass before her; when the paw hangs over her she turns away from its middle.
+		mouse = function(me, see, now, n, count)
+			local play = see.play
+			local dx, dz = me.x - play.x, me.z - play.z
+			local far = math.sqrt(dx * dx + dz * dz)
+			if not play.done and far < 24 and now > play.from + 0.35 then
+				return me.x + dx / math.max(far, 0.1) * 30, me.z + dz / math.max(far, 0.1) * 30
+			end
+			return near(
+				see,
+				105 + 12 * math.sin(now + n),
+				(n - (count + 1) / 2) * 14 + 9 * math.cos(now * 0.7)
+			)
+		end,
+		cradle = function(me, see, _, n, count)
+			local Own = Wishes.ById.cradle
+			local x, z = Own.high(see)
+			if count == 1 then
+				me.pals = { { x = x, z = z, size = 3, lights = 8 } }
+			elseif n == 1 then
+				return x, z, 3
+			end
+			return Own.low(see, see.play.k)
+		end,
+	}
+	Bots.Ways = WAYS
+
+	function Bots.new(see: any, count: number, pool: number?): { any }
+		local folk = {}
+		for n = 1, count do
+			folk[n] = {
+				user = n,
+				x = see.x + 200 + n,
+				z = see.z,
+				up = 0,
+				size = 1,
+				lights = 1,
+				pool = pool or 12,
+				moved = 0,
+			}
+		end
+		return folk
+	end
+
+	function Bots.step(folk: { any }, see: any, now: number, dt: number)
+		for n, me in folk do
+			me.moved, me.pals = 0, nil
+			if see.mood == "wish" and now - see.since > 2 then
+				local row = Wishes.ById[see.wish]
+				local x, z, size, up = WAYS[row.id](me, see, now, n, #folk)
+				me.size, me.up = size or row.size, up or 0
+				me.lights = COST[me.size]
+				local dx, dz = x - me.x, z - me.z
+				local far = math.sqrt(dx * dx + dz * dz)
+				local go = math.min(far, SPEED[me.size] * dt)
+				me.moved = go
+				if far > 0.1 then
+					me.x += dx / far * go
+					me.z += dz / far * go
+				end
+			end
+		end
+	end
+
+	return Bots
+end

@@ -9,14 +9,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Dusk.Config)
 local Visit = require(ReplicatedStorage.Systems.Dusk.Visit)
 local Wishes = require(ReplicatedStorage.Systems.Dusk.Wishes)
-local King = require(script.Figures.King)
-local Kitten = require(script.Figures.Kitten)
+local Joy = require(ReplicatedStorage.Systems.Dusk.Joy)
 local Table = require(script.Table)
 
 local Dusk = { Name = "Dusk", Dependencies = { "Land", "Mount" }, OptionalDependencies = { "Hud" } }
-
-local FIGURES: { [string]: any } = { king = King, kitten = Kitten }
-local WAVE = 90 -- studs a second: how fast his jump runs through the ground
 
 local ctx: any
 local figure: any = nil
@@ -24,8 +20,8 @@ local made: any = nil
 local board: any = nil
 local mark: any = nil
 local was = 0
-local squash, speed = 1, 0 -- a spring: he is a pudding
-local flown = -1 -- the last of his jumps that has thrown me
+local squash, speed = 1, 0 -- a spring: all of them are soft
+local flown = -1 -- the last beat of his joy that has thrown me
 local high = 0
 
 function Dusk:Now(): any
@@ -64,23 +60,33 @@ local function bang(at: Vector3, power: number)
 	speed -= 5 * power
 end
 
--- Each of his jumps throws whoever stands near; the farther away, the later and the lower.
+-- Wherever he comes down in his joy, whoever stands near flies up: the farther away, the later and the lower.
 local function throws(see: any, now: number)
-	local n, share = Visit.jumps(see, now)
+	local n = Joy.beat(see, now)
 	local Mount = ctx:Get("Mount")
 	local at = Mount:Place()
 	if not at or Mount:Busy() then
 		return
 	end
-	local far = math.sqrt((at.X - see.x) ^ 2 + (at.Z - see.z) ^ 2)
-	local since = share * Config.BEAT - far / WAVE
-	if flown ~= n and n > 0 and far < Config.THROW and since >= 0 and since < 0.4 then
-		flown = n
-		if at.Y - ground(at.X, at.Z) < 6 then
-			Mount:Fling(74 - 30 * far / Config.THROW)
-			ctx.Stage.Sound:Play("boing", { at = at.Position, pitch = 1.1 - 0.1 * Mount:Size() })
+	for k = math.max(1, n - 2), n do -- a wave may run longer than a beat
+		local hit = Joy.hit(see, k)
+		local far = math.sqrt((at.X - hit.x) ^ 2 + (at.Z - hit.z) ^ 2)
+		local since = now - see.since - k * Config.ById[see.giant].joy - Joy.wave(hit, far)
+		if flown < k and far < hit.reach and since >= 0 and since < 0.4 then
+			flown = k
+			if at.Y - ground(at.X, at.Z) < 6 then
+				Mount:Fling(hit.up * (1 - 0.4 * far / hit.reach))
+				ctx.Stage.Sound:Play("bounce", { at = at.Position, pitch = 1.1 - 0.1 * Mount:Size() })
+			end
+			return
 		end
 	end
+end
+
+-- Read when he comes, not before: there are five of them, and one comes.
+local function figureOf(row: any): any
+	local name = string.upper(string.sub(row.figure, 1, 1)) .. string.sub(row.figure, 2)
+	return (require :: any)(script.Figures[name])
 end
 
 local function says(see: any, what: string, at: Vector3)
@@ -102,8 +108,8 @@ local function step(dt: number)
 		return
 	end
 	local row = Config.ById[see.giant]
-	local Figure = FIGURES[row.figure]
 	if not figure then
+		local Figure = figureOf(row)
 		local eyes = workspace.CurrentCamera.CFrame.Position
 		if (eyes - Vector3.new(see.x, 0, see.z)).Magnitude > 3200 then
 			return
@@ -119,30 +125,38 @@ local function step(dt: number)
 		was = now
 		local Hud = ctx:Get("Hud")
 		mark = Hud
-			and Hud:Mark(
-				"dusk",
-				{ icon = "crown", x = see.x, z = see.z, up = 90, till = see.at + Config.LONG, order = 4 }
-			)
+			and Hud:Mark("dusk", {
+				icon = row.icon,
+				x = see.x,
+				z = see.z,
+				up = row.high,
+				till = see.at + Config.LONG,
+				order = 4,
+			})
 	end
 	if now < see.at then
 		return
 	end
 	local x, z, hop, way = Visit.at(see, now)
 	local at = Vector3.new(x, ground(x, z), z)
-	if Visit.landed(see, was, now) then
-		bang(at, 1)
+	if row.gait.bang > 0 and Visit.landed(see, was, now) then
+		bang(at, row.gait.bang)
 	end
 	local lift = 0
 	if see.mood == "joy" then
-		local n, share = Visit.jumps(see, now)
-		local before = Visit.jumps(see, was)
-		if n > before then
-			bang(at, 0.9)
-			ctx.Stage.Fx:Burst("confetti", at + Vector3.new(0, row.high, 0), { size = 9 })
+		local n, share = Joy.beat(see, now)
+		if n > Joy.beat(see, was) then
+			local hit = Joy.hit(see, n)
+			bang(Vector3.new(hit.x, ground(hit.x, hit.z), hit.z), math.min(0.9, row.joy / 3))
+			if n % math.max(1, math.floor(3 / row.joy)) == 0 then
+				ctx.Stage.Fx:Burst("confetti", at + Vector3.new(0, row.high, 0), { size = 9 })
+			end
 		end
-		local fly = math.clamp((share - 0.45) / 0.55, 0, 1)
-		hop = 34 * 4 * fly * (1 - fly)
-		lift = 0.12 * math.sin(math.clamp(share / 0.45, 0, 1) * math.pi)
+		if see.giant == "king" then
+			local fly = math.clamp((share - 0.45) / 0.55, 0, 1)
+			hop = 34 * 4 * fly * (1 - fly)
+			lift = 0.12 * math.sin(math.clamp(share / 0.45, 0, 1) * math.pi)
+		end
 		throws(see, now)
 	end
 	was = now
@@ -168,9 +182,12 @@ local function step(dt: number)
 		local mine = ctx:Get("Mount"):Place()
 		eyes = if mine and (mine.Position - at).Magnitude < Config.NEAR then mine.Position else nil
 	end
-	figure:Pose(CFrame.lookAt(base, base - face), {
+	local how = {
 		eyes = eyes,
 		wish = see.mood == "wish" and see.wish or nil,
+		see = see,
+		way = way,
+		fly = if way ~= 0 then hop / row.gait.arc else 0, -- how high he is in his hop, 0 to 1
 		now = now,
 		mood = see.mood,
 		squash = squash,
@@ -182,8 +199,14 @@ local function step(dt: number)
 			elseif see.wish == "hug" then 1
 			elseif see.wish == "tower" then see.share
 			else 0,
-	})
-	board:Step(dt, now, if see.mood == "wish" or see.mood == "glad" and see.wish == "tower" then see else nil)
+	}
+	board:Pose(how, see, now)
+	figure:Pose(CFrame.lookAt(base, base - face), how)
+	board:Step(
+		dt,
+		now,
+		if see.mood == "wish" or see.mood == "glad" and (see.wish == "tower" or see.play) then see else nil
+	)
 end
 
 function Dusk:_step(dt: number)
@@ -198,9 +221,11 @@ function Dusk.Init(context)
 			return
 		end
 		local at = Vector3.new(see.x, ground(see.x, see.z) + 40, see.z)
-		if fact.what == "found" and board then
-			board:Found(fact.x, fact.z)
-		elseif fact.what == "wish" then
+		if board then
+			local me = game:GetService("Players").LocalPlayer
+			board:Fact(fact, me ~= nil and fact.user == me.UserId)
+		end
+		if fact.what == "wish" then
 			ctx.Stage.Sound:Play("giant.look", { at = at })
 			says(see, "asks", at)
 		elseif fact.what == "glad" and fact.granted then

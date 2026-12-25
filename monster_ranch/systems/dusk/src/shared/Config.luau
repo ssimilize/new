@@ -2,6 +2,10 @@
 	Dusk: numbers and rows. Seconds and studs.
 
 	Giants   id, figure (client/Figures), foot = radius he stands on, high, gifts = pieces for the home (content/Decor), one for each time he was helped
+	         opens = his row in content/Opening; icon = his mark on the screen
+	         gait = { hops, arc, rest = share of a hop on the ground, bang = how hard he comes down }: how he comes over the horizon
+	         order = his three wishes: for each a list the seed takes one of; mixed = true: the three in any order
+	         joy = how he is happy, seconds from one beat to the next (shared/Joy)
 	         voice = the line whose voice it has, or nil
 	         things = what stands round him: { recipe, scale, high = its origin over the ground }. seat; run, and how: gallop = { jump, gap = seconds from
 	         one to the next, way = its nose goes first }; rug; box; lost = what is in the box; tower = { recipes, step = so high one lies over the next }
@@ -20,17 +24,13 @@ local Config = {
 	COMES = 45,
 	GOES = 40,
 	FAR = 1700, -- from there, and back to there
-	HOPS = 13,
-	ARC = 62, -- how high he hops
 
 	WISHES = 3,
 	WISH = 72, -- so long at most, then he helps himself
 	GLAD = 5,
 	JOY = 66,
-	BEAT = 3, -- in his joy he jumps so often, and everybody with him
 
 	NEAR = 280, -- who counts as being there
-	THROW = 150, -- so far his jump throws
 	STARS = { 150, 500 },
 	PAR = 30, -- so many seconds of help are a full share
 	HANDS = 0.4, -- of all who are there so many have to do it together
@@ -39,7 +39,13 @@ local Config = {
 	Giants = {
 		{
 			id = "king",
+			opens = "dusk",
 			figure = "king",
+			icon = "crown",
+			gait = { hops = 13, arc = 62, rest = 0.22, bang = 1 },
+			order = { { "cherry" }, { "tower" }, { "race", "wobble", "hug" } },
+			mixed = true,
+			joy = 3,
 			scale = 2.1,
 			foot = 63,
 			high = 87,
@@ -63,7 +69,12 @@ local Config = {
 		},
 		{
 			id = "kitten",
+			opens = "dusk_kitten",
 			figure = "kitten",
+			icon = "crown",
+			gait = { hops = 9, arc = 84, rest = 0.4, bang = 0.7 },
+			order = { { "mouse" }, { "cherry", "race", "wobble" }, { "cradle" } },
+			joy = 1.5,
 			scale = 1.5,
 			foot = 53,
 			high = 100,

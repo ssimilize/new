@@ -1,26 +1,62 @@
 --[[
 	Table: what stands round the giant while he has a wish, and says without a word who is wanted: seats as wide as a house, a star that runs as
 	fast as a horse, one biscuit for a hill, cakes with something under them for a kitten, wafers that rise under houses. It grows out of the ground and is gone with the wish.
+	What belongs to a wish that only one giant has is drawn in client/Own, one file for each.
 
 		Table.Names(row) -> { recipe }          row of Config.Giants: each has things of his own
 		Table.new(ctx, ground, row) -> table
 		table:Step(dt, now, see | nil)          see: only while he has a wish
-		table:Found(x, z)                       the cake that had it jumps
+		table:Pose(how, see, now)               what the wish in hand says about the figure is written into how
+		table:Fact(fact, mine)                  what has happened: the cake that had it jumps; mine: to me
 		table:Destroy()
 ]]
 
 local Wishes = require(game:GetService("ReplicatedStorage").Systems.Dusk.Wishes)
+
+-- Wishes that only one giant has, read when he comes.
+local function drawer(id: string): any
+	local file = script.Parent.Own:FindFirstChild(string.upper(string.sub(id, 1, 1)) .. string.sub(id, 2))
+	return file and (require :: any)(file)
+end
 
 local Table = {}
 Table.__index = Table
 
 local V = Vector3.new
 
+-- Every wish this giant can have.
+local function wishes(row: any): { string }
+	local list = {}
+	for _, some in row.order do
+		for _, id in some do
+			for _, one in { id, Wishes.ById[id].other } do
+				if not table.find(list, one) then
+					table.insert(list, one)
+				end
+			end
+		end
+	end
+	return list
+end
+Table.Wishes = wishes
+
+local NEEDS = { wobble = { "seat" }, race = { "run" }, hug = { "rug" }, cherry = { "box", "lost" } }
+
 function Table.Names(row: any): { string }
-	local own = row.things
-	local names = { own.seat[1], own.run[1], own.rug[1], own.box[1], own.lost[1] }
-	for _, name in own.tower[1] do
-		table.insert(names, name)
+	local names, own = {}, row.things
+	local function add(name: string)
+		if not table.find(names, name) then
+			table.insert(names, name)
+		end
+	end
+	for _, id in wishes(row) do
+		local draws = drawer(id)
+		for _, name in if draws then draws.Names() elseif id == "tower" then own.tower[1] else {} do
+			add(name)
+		end
+		for _, what in NEEDS[id] or {} do
+			add(own[what][1])
+		end
 	end
 	return names
 end
@@ -39,6 +75,10 @@ function Table:_clear()
 		self.ctx.World.Kit:Drop(one)
 	end
 	table.clear(self.things)
+	if self.drawn then
+		self.drawn:Destroy()
+		self.drawn = nil
+	end
 	self.key = nil
 end
 
@@ -51,7 +91,10 @@ function Table:_put(see: any)
 		end
 	end
 	self.key, self.up = see.wish .. see.step, 0
-	if see.wish == "wobble" then
+	local draws = drawer(see.wish)
+	if draws then
+		self.drawn = draws.new(self.ctx, self.ground)
+	elseif see.wish == "wobble" then
 		put(own.seat, Wishes.SEATS)
 	elseif see.wish == "race" then
 		put(own.run, 3)
@@ -63,13 +106,27 @@ function Table:_put(see: any)
 		end
 	elseif see.wish == "hug" then
 		put(own.rug, 1)
-	else
+	elseif see.wish == "cherry" then
 		put(own.box, Wishes.CAKES)
 		put(own.lost, 1)
 	end
 end
 
-function Table:Found(x: number, z: number)
+function Table:Pose(how: any, see: any, now: number)
+	if self.drawn then
+		self.drawn:Pose(how, see, now)
+	end
+end
+
+function Table:Fact(fact: any, mine: boolean?)
+	if fact.what == "found" then
+		self:_found(fact.x, fact.z)
+	elseif self.drawn then
+		self.drawn:Fact(fact, mine)
+	end
+end
+
+function Table:_found(x: number, z: number)
 	self.found = { x = x, z = z, t = 0 }
 	local at = V(x, self.ground(x, z) + 8, z)
 	self.ctx.Stage.Fx:Burst("confetti", at, { size = 3 })
@@ -103,7 +160,9 @@ function Table:Step(dt: number, now: number, see: any)
 		thing:PivotTo(CFrame.new(x, self.ground(x, z) + high - (1 - up) * 24, z) * (turn or CFrame.identity))
 	end
 	local list, own = self.things, self.own
-	if see.wish == "wobble" then
+	if self.drawn then
+		self.drawn:Step(dt, now, see, self.up)
+	elseif see.wish == "wobble" then
 		for i, seat in list do
 			local x, z = Wishes.seat(see, i)
 			put(seat, x, z, own.seat[3] + 1.2 * math.sin(now * 5.6 + i) * see.share, CFrame.Angles(0, i, 0))
@@ -149,7 +208,7 @@ function Table:Step(dt: number, now: number, see: any)
 	elseif see.wish == "hug" then
 		local x, z = Wishes.biscuit(see)
 		put(list[1], x, z, own.rug[3], CFrame.Angles(0, math.atan2(-see.fx, -see.fz), 0))
-	else
+	elseif see.wish == "cherry" then
 		for i = 1, Wishes.CAKES do
 			local x, z = Wishes.cake(see, i)
 			-- The right one cannot hold still for long: it is ticklish.

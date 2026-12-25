@@ -327,7 +327,48 @@ local function cushion(make)
 	return Wood.with(make, out)
 end
 
+-- The shadow of her paw where it is about to come down, 28 across, toes to +z.
+local function pawshade(make)
+	local Shape = make.Shape
+	local out = Shape.new()
+	local function pad(x: number, z: number, wide: number, long: number)
+		out:Add(Wood.disc(Shape, wide, long, 0x3B2150, 22):Turn(-90, 0, 0), x, 0, z)
+	end
+	pad(0, -3.4, 17, 14)
+	pad(-10, 5.4, 7, 8.6)
+	pad(-3.6, 9.6, 7.4, 9.4)
+	pad(3.6, 9.6, 7.4, 9.4)
+	pad(10, 5.4, 7, 8.6)
+	return { make.Craft.piece(out, "SmoothPlastic", { transparency = 0.42, tile = false }) }
+end
+
+-- Ten studs of her wool along +z, two threads round each other.
+local function thread(make)
+	local Shape = make.Shape
+	local out = Shape.new()
+	for k = 0, 1 do
+		local list = {}
+		for i = 0, 8 do
+			local a = i / 8 * TAU * 1.5 + k * math.pi
+			list[i + 1] = { math.cos(a) * 0.55, math.sin(a) * 0.55, i / 8 * 10.4 - 0.2 }
+		end
+		out:Add(
+			Wood.lit(
+				Shape.tube(
+					list,
+					0.72,
+					{ sides = 6, smooth = 1, colour = if k == 0 then 0xFF7FA6 else 0xFF9DBB }
+				),
+				{ deep = 0.4 }
+			)
+		)
+	end
+	return Wood.with(make, out)
+end
+
 return Far.Recipes({
+	["dusk/pawshade"] = pawshade,
+	["dusk/thread"] = thread,
 	["dusk/drum"] = { landmark = true, make = drum },
 	["dusk/mouse"] = mouse,
 	["dusk/box"] = { landmark = true, make = box },

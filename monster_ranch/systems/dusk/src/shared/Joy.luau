@@ -1,0 +1,50 @@
+--[[
+	Joy: how a giant is happy, once he has everything. On every beat something of him comes down on the meadow, somewhere, and whoever is near
+	flies up with it. The king jumps, all of him; the kitten pats the grass with one paw and then the other; the fish swims through the evening
+	in a circle and one floats up under him; along the arms of the kraken a wave runs round; the sheep fall apart and each hops by itself. Pure.
+
+	  Joy.beat(see, now) -> n, share          the how manieth beat, 1 is the first, and how far the next one is (it ends at 1)
+	  Joy.hit(see, n) -> { x, z, reach, up }  where the n-th comes down, how far it throws, how hard (studs a second)
+	  Joy.wave(hit, far) -> seconds           until it has run so far through the ground
+]]
+
+local Config = require(script.Parent.Config)
+
+local Joy = {}
+
+local WAVE = 90 -- studs a second
+
+function Joy.beat(see: any, now: number): (number, number)
+	if see.mood ~= "joy" then
+		return 0, 0
+	end
+	local t = (now - see.since) / Config.ById[see.giant].joy
+	return math.floor(t), t % 1
+end
+
+function Joy.wave(_hit: any, far: number): number
+	return far / WAVE
+end
+
+-- Studs before him and to his left, as he stands.
+local function spot(see: any, ahead: number, aside: number): (number, number)
+	local x, z = -see.fx, -see.fz
+	return see.x + x * ahead + z * aside, see.z + z * ahead - x * aside
+end
+Joy.spot = spot
+
+local WAYS: { [string]: (any, number) -> any } = {
+	king = function(see)
+		return { x = see.x, z = see.z, reach = 150, up = 74 }
+	end,
+	kitten = function(see, n)
+		local x, z = spot(see, 74, if n % 2 == 1 then 46 else -46)
+		return { x = x, z = z, reach = 95, up = 66 }
+	end,
+}
+
+function Joy.hit(see: any, n: number): any
+	return (WAYS[see.giant] or WAYS.king)(see, n)
+end
+
+return Joy

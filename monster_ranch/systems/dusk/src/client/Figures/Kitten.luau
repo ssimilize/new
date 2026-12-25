@@ -1,13 +1,17 @@
 --[[
 	Kitten: the calico out of the Toy Room, as tall as a church, with her ball of wool. She sits, and her body is a chain of links: it gets as
 	long as it has to, so she is a spring from her bottom to her ears. She turns on the spot after whatever runs, stretches beside the
-	tower that grows, opens her arms for a hug. Without her wool she lets her head hang and looks left and right.
+	tower that grows, opens her arms for a hug. Without her wool she lets her head hang and looks left and right. In the air and in her joy she
+	gets longer still: from the horizon one sees two ears and a neck that does not end.
 
 		Kitten.Names() -> { recipe }
 		Kitten.new(ctx, scale) -> figure
-		figure:Pose(foot, how)             as King; how.eyes = a point of the world she looks at, how.wish
+		figure:Pose(foot, how)             as King; how.eyes = a point of the world she looks at, how.wish, how.wool = where her ball is,
+		                                   how.paw = { at, lift, share, n }: the paw that is over there (client/Own/Mouse)
 		figure:Destroy()
 ]]
+
+local Joy = require(game:GetService("ReplicatedStorage").Systems.Dusk.Joy)
 
 local C, A, V = CFrame.new, CFrame.Angles, Vector3.new
 local AWAY = C(0, 0, 40000)
@@ -92,18 +96,24 @@ function Kitten:_body(foot: CFrame, head: CFrame, left: CFrame, right: CFrame, w
 		local t = (i - 1) / (LINKS - 1)
 		local spot, way = hermite(from, m0, to, m1, t)
 		local frame = stand(spot, way, foot.ZVector:Lerp(head.ZVector, t))
-		move(link, frame, V(wide, 1, wide))
+		move(link, frame, V(wide, math.max(1, long / (74 * s)), wide))
 		chest = if i == LINKS - 1 then frame else chest
 	end
 	for side = 1, 2 do
 		local x = if side == 1 then -1 else 1
 		local shoulder = chest * C(x * 9.5 * s * wide, -4 * s, 5 * s)
 		local wrist = if side == 1 then left else right
+		-- Whoever reaches far does it from the side of her chest, not from under her chin.
+		local out = math.clamp(((wrist.Position - shoulder.Position).Magnitude / s - 45) / 40, 0, 1)
+		shoulder *= C(x * 4.5 * out * s, -13 * out * s, 0)
 		local gone = wrist.Position - shoulder.Position
-		local step = math.max(0, gone.Magnitude - 27 * s) / math.max(1, LEGS - 1)
+		-- Farther than her legs are long they get long like rubber.
+		local far = gone.Magnitude
+		local grow = math.max(1, far / (LEGS * 26 * s))
+		local step = math.max(0, far - 27 * s * grow) / math.max(1, LEGS - 1)
 		local along = CFrame.lookAt(shoulder.Position, shoulder.Position - gone, chest.YVector)
 		for i, leg in self.legs[side] do
-			move(leg, along * C(0, 0, (i - 1) * step))
+			move(leg, along * C(0, 0, (i - 1) * step), V(1, 1, grow))
 		end
 		move(self.paws[side], wrist)
 	end
@@ -122,6 +132,8 @@ function Kitten:Pose(foot: CFrame, how: any)
 	local want = 0
 	if local_ and how.wish == "race" then
 		want = math.atan2(local_.X, local_.Z)
+	elseif local_ and how.paw then
+		want = 0.45 * math.atan2(local_.X, local_.Z)
 	end
 	local off = (want - self.turn + math.pi) % (2 * math.pi) - math.pi
 	self.turn += off * math.min(1, dt * 3)
@@ -135,6 +147,14 @@ function Kitten:Pose(foot: CFrame, how: any)
 		elseif happy then 0.4
 		else 0
 	local long = 52 + 1.2 * math.sin(now * 1.6) + (tall - 1) * 60
+	local beat, share = Joy.beat(how.see or {}, now)
+	if mood == "joy" then
+		-- With every pat she gets longer, and looks who is flying up there.
+		local up = math.min(beat + share, 20) * math.min(1, (how.see.till - now) / 3)
+		long += math.max(0, up) * 4.5 + 5 * math.sin(share * math.pi)
+	elseif (how.way or 0) ~= 0 then
+		long += 46 * how.fly
+	end
 	if how.wish == "tower" then
 		long += 14 * how.share + 3 * math.abs(math.sin(now * 2))
 	elseif how.wish == "hug" then
@@ -157,7 +177,7 @@ function Kitten:Pose(foot: CFrame, how: any)
 		end
 	end
 	if mood == "joy" then
-		pitch = -0.2
+		pitch = 0.3
 	end
 	local ease = math.min(1, dt * 7)
 	self.yaw = (self.yaw or yaw) + (yaw - (self.yaw or yaw)) * ease
@@ -166,34 +186,53 @@ function Kitten:Pose(foot: CFrame, how: any)
 	local head = neck * A(0, self.yaw, 0) * A(self.pitch, 0, tilt)
 
 	-- Paws: they stand before her; they reach up, forward, or pat at what runs past.
-	local paws: { CFrame } = {}
+	local paws: { CFrame }, patting = {}, false
 	for side = 1, 2 do
 		local x = if side == 1 then -1 else 1
 		local rest = foot * C(x * 8.5 * s, 5.5 * s, 25 * s)
-		local goal, share = rest, 0
+		local goal, much = rest, 0
 		if how.wish == "hug" then
-			goal, share = foot * C(x * 30 * s, 36 * s, 27 * s) * A(-0.7, x * 0.35, 0), how.open or 0
+			goal, much = foot * C(x * 30 * s, 36 * s, 27 * s) * A(-0.7, x * 0.35, 0), how.open or 0
 		elseif how.wish == "race" then
 			local pat = math.max(0, math.sin(now * 6 + side * math.pi))
-			goal, share = foot * C(x * 9 * s, (12 + 12 * pat) * s, 34 * s) * A(-0.5 + 0.8 * pat, 0, 0), 0.85
+			goal, much = foot * C(x * 9 * s, (12 + 12 * pat) * s, 34 * s) * A(-0.5 + 0.8 * pat, 0, 0), 0.85
 		elseif how.bare then
 			local lift = math.max(0, math.sin(now * 2.5 + side * math.pi))
-			goal, share = rest * C(0, 5 * s * lift, 3 * s * lift), 1
+			goal, much = rest * C(0, 5 * s * lift, 3 * s * lift), 1
+		elseif mood == "joy" then
+			-- She pats the meadow like a drum, one paw and then the other.
+			local mine = (beat + 1) % 2 == 1 == (side == 2)
+			local hit = Joy.hit(how.see, beat + 1)
+			local down = foot:PointToObjectSpace(V(hit.x, foot.Position.Y, hit.z))
+			local up = if mine then math.sin(math.min(1, share * 1.04) * math.pi) else 0
+			goal = foot * C(x * math.abs(down.X), 5.5 * s + 62 * s * up, down.Z) * A(-0.9 * up, x * 0.2, 0)
+			patting, much = true, 1
 		elseif happy then
-			local beat = 0.5 + 0.5 * math.sin(now * 5.6 + side * math.pi)
-			goal = foot * C(x * 22 * s, (56 + 12 * beat) * s, 17 * s) * A(-1.35, x * 0.25, 0)
-			share = if mood == "goes" then 0.35 else 1
+			local wave = 0.5 + 0.5 * math.sin(now * 5.6 + side * math.pi)
+			goal = foot * C(x * 22 * s, (56 + 12 * wave) * s, 17 * s) * A(-1.35, x * 0.25, 0)
+			much = if mood == "goes" then 0.2 else 1
 		elseif how.wish == "wobble" then
-			goal, share =
+			goal, much =
 				foot * C(x * 27 * s, (20 - 10 * x * sway * wobble) * s, 20 * s) * A(-0.3, x * 0.6, 0), wobble
 		end
-		paws[side] = rest:Lerp(goal, share)
+		paws[side] = rest:Lerp(goal, much)
+		if how.paw then
+			-- The paw on the side of the mouse; the other holds her upright.
+			local there = foot:PointToObjectSpace(how.paw.at)
+			if (there.X < 0) == (side == 1) then
+				local out = math.atan2(there.X, there.Z)
+				local over = foot * C(there.X, there.Y + (6 * s) + how.paw.lift, there.Z)
+				goal = over * A(0, out, 0) * A(-0.012 * how.paw.lift, 0, 0) * C(0, 0, -8 * s)
+				paws[side] = rest:Lerp(goal, how.paw.share)
+				patting = true
+			end
+		end
 	end
 	self.was = self.was or paws
 	for side = 1, 2 do
-		paws[side] = self.was[side]:Lerp(paws[side], math.min(1, dt * 12))
+		paws[side] = self.was[side]:Lerp(paws[side], math.min(1, dt * (if patting then 40 else 12)))
 		-- When she hops they go with her: no paw stays behind.
-		if (paws[side].Position - foot.Position).Magnitude > 90 * s then
+		if not patting and (paws[side].Position - foot.Position).Magnitude > 90 * s then
 			paws[side] = foot * C((if side == 1 then -8.5 else 8.5) * s, 5.5 * s, 25 * s)
 		end
 	end
@@ -202,6 +241,8 @@ function Kitten:Pose(foot: CFrame, how: any)
 
 	local look = if how.bare
 			or how.wish == "race"
+			or how.wish == "mouse"
+			or how.wish == "cradle"
 			or how.wish == "tower"
 		then "big"
 		elseif happy then "shut"
@@ -218,12 +259,14 @@ function Kitten:Pose(foot: CFrame, how: any)
 
 	-- Her wool: between her paws; in her joy it goes up and comes down again.
 	local wool = AWAY
-	if not how.bare then
+	if how.wool then
+		wool = how.wool
+	elseif not how.bare then
 		wool = foot * C(0, 0, 41 * s) * A(0, 0.4, 0)
 		if mood == "joy" then
 			local t = now * 0.9 % 1
-			wool = foot * C(0, (78 + 150 * t * (1 - t)) * s, 14 * s) * A(now * 4, 0, 0)
-		elseif how.wish == "race" or how.wish == "hug" then
+			wool = foot * C(0, (long + 28 + 170 * t * (1 - t)) * s, 9 * s) * A(now * 4, 0, 0)
+		elseif how.wish == "race" or how.wish == "hug" or how.wish == "mouse" then
 			wool = foot * C(31 * s, 0, 25 * s)
 		end
 	end

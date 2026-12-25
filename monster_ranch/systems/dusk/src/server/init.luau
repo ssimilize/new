@@ -6,7 +6,7 @@
 
 	API
 	  Dusk:Now() -> see | nil
-	  Dusk:Come(land?, at?) -> see      scenes and specs: now, or at that time. Otherwise he comes by himself (Visit.due); Hills:Claim keeps
+	  Dusk:Come(land?, at?, giant?) -> see      scenes and specs: now, or at that time. Otherwise he comes by himself (Visit.due); Hills:Claim keeps
 	                                    gongs and wonders out of his way
 
 	Cheat     he sends nothing: where somebody is and how large says the server itself.
@@ -32,9 +32,10 @@ local Dusk = {
 	},
 }
 
-local ctx, Bag, Big, Hills, Mount
+local ctx, Bag, Big, Hills, Land, Mount
 local visit: any = nil
 local last = 0
+local met: string? = nil -- who has been here last
 local come: { at: number, n: number }? = nil
 local places: { [any]: { number } } = {}
 
@@ -47,7 +48,7 @@ local function tell()
 	ctx:DirtyGlobal("now")
 end
 
-function Dusk:Come(land: string?, at: number?): any
+function Dusk:Come(land: string?, at: number?, who: string?): any
 	local due, n = Visit.due(ctx:Exact())
 	local open = {}
 	for _, row in Lands.List do
@@ -55,7 +56,15 @@ function Dusk:Come(land: string?, at: number?): any
 			table.insert(open, row.id)
 		end
 	end
-	local giant = Config.Giants[n % #Config.Giants + 1]
+	local known = {}
+	for _, row in Config.Giants do
+		if Opening.open(row.opens, at or due) then
+			table.insert(known, row)
+		end
+	end
+	local giant = who and Config.ById[who]
+		or Visit.who(n, if #known > 0 then known else { Config.Giants[1] }, met)
+	met = giant.id
 	visit = Visit.new(giant.id, land or open[n % #open + 1], at or ctx:Exact(), ctx.Rng)
 	last = ctx:Exact()
 	tell()
@@ -73,8 +82,10 @@ local function gather(): { any }
 				user = player.UserId,
 				x = at.x,
 				z = at.z,
+				up = at.y - Land:Floor(at.x, at.z),
 				size = size,
 				lights = Costs.cost(size),
+				pool = Big:Pool(player),
 				moved = math.sqrt((at.x - was[1]) ^ 2 + (at.z - was[2]) ^ 2),
 				pals = if Friends then Friends:Out(player) else nil,
 			})
@@ -152,10 +163,10 @@ function Dusk.Init(context)
 	ctx = context
 	Bag, Big, Hills, Mount =
 		ctx:GetSystem("Bag"), ctx:GetSystem("Big"), ctx:GetSystem("Hills"), ctx:GetSystem("Mount")
-	visit, come, places = nil, nil, {}
+	visit, come, met, places = nil, nil, nil, {}
 	ctx:Global().now = false
 	-- The wafers of his tower are ground: whoever stands on one is lifted.
-	local Land = ctx:GetSystem("Land")
+	Land = ctx:GetSystem("Land")
 	Land:RegisterTop("dusk", function(x, z)
 		local up = visit and Wishes.top(visit.see, x, z, ctx:Exact())
 		return if up then Land:Floor(x, z) + up else nil

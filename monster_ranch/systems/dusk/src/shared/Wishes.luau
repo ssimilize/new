@@ -2,8 +2,11 @@
 	Wishes: what a giant out of a dream may want. Each is for another size of body, and one sees which by what stands there: a cake for a kitten,
 	a star that runs for a horse, seats for houses, one great biscuit for a hill, and wafers that lift houses until they are as tall as he is. Pure.
 
-	  Wishes.ALWAYS       two of the three are the same at every visit: one for a kitten, one that three houses do together (D164)
-	  Wishes.ById[id]     size, need = seconds of one pair of hands (cakes: how many), alone = true: once is enough, however many are there
+	Here stand the five that may be anybody's. The two that only one giant has stand in shared/Own, one file each, and are listed here as well.
+
+	  Wishes.ById[id]     size, need = seconds of one pair of hands (cakes: how many), alone = true: once is enough, however many are there,
+	                      few = with four and more of them so many times as much
+	                      pool, other: with fewer lights than that in all hands together he wishes for the other one instead
 	                      hands(see, me, dt, now) -> work of this player in this moment
 	  Wishes.seat(see, i) -> x, z            the i-th of SEATS round him
 	  Wishes.star(see, now) -> x, z          where the star runs
@@ -21,7 +24,6 @@ local Config = require(script.Parent.Config)
 local Wishes = {
 	SEATS = 8,
 	CAKES = 6,
-	ALWAYS = { "cherry", "tower" },
 	WAFER = 20, -- half as wide as one of them is
 	HOUSE = 26, -- as tall as a house is
 	THICK = 3, -- as high as a wafer lies there
@@ -151,12 +153,20 @@ local List = {
 		id = "cherry", -- it has rolled away under one of the cakes, kittens
 		size = 0,
 		need = 2, -- finds; from four players on twice as many
+		few = 2,
 		hands = function(see: any, me: any): number
 			local x, z = Wishes.cake(see, see.spot)
 			return if near(me, x, z, 13) then 1 else 0
 		end,
 	},
 }
+
+for _, own in script.Parent.Own:GetChildren() do
+	table.insert(List, require(own) :: any)
+end
+table.sort(List, function(a, b)
+	return a.id < b.id
+end)
 
 Wishes.List = List
 Wishes.ById = {} :: { [string]: any }
