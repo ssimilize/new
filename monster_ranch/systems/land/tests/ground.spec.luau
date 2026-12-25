@@ -165,7 +165,8 @@ return function(t)
 			nine(function()
 				local Drawn = t.Shared("Land", "Drawn")
 				local home = Lands.ById.plush
-				local tile = Drawn.tile((home.x + 128) // Drawn.SIZE, (home.z + 256) // Drawn.SIZE)
+				local tile = Drawn.tile((home.x + 128) // Drawn.SIZE, (home.z + 256) // Drawn.SIZE).sewn
+				expect(#tile.places % 6).toBe(0) -- nothing but threads
 				local half, thread = Drawn.SIZE / 2, t.Roblox.Color3.fromRGB(0xFF, 0xF6, 0xE6)
 				local many, whole, i = 0, 0, 1
 				while i <= #tile.places - 5 do

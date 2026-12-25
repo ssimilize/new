@@ -10,6 +10,7 @@
 		Drawn.tile(cx, cz, rest?) -> tile | nil   nil where nothing lies. Pure; the client makes the part (client/Drawn)
 		      tile = { places, normals, paints, faces = { { a, b, c } }, low = Vector3, high = Vector3 }    x and z from the
 		      middle of the tile, y from the water
+		      tile.sewn = nil | the same for its threads alone: by night they are a light of their own (client/Drawn)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -164,12 +165,20 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 	end
 
 	local places, normals, paints, faces = {}, {}, {}, {}
-	local count = 0
+	local sewn: any = { places = {}, normals = {}, paints = {}, faces = {} }
+	local count, knots = 0, 0
 	local half = SIZE / 2
 	local function vertex(x: number, y: number, z: number, up: Vector3, paint: Color3): number
 		count += 1
 		places[count], normals[count], paints[count] = Vector3.new(x - half, y, z - half), up, paint
 		return count
+	end
+
+	local function knot(x: number, y: number, z: number, up: Vector3, paint: Color3): number
+		knots += 1
+		sewn.places[knots], sewn.normals[knots], sewn.paints[knots] =
+			Vector3.new(x - half, y, z - half), up, paint
+		return knots
 	end
 
 	-- A running stitch along these points, evenly, whole ones only.
@@ -208,41 +217,41 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 				local ox, oy, oz = up.X * INK, up.Y * INK, up.Z * INK
 				local tx, ty, tz = up.X * (INK + THREAD), up.Y * (INK + THREAD), up.Z * (INK + THREAD)
 				-- pointed at both ends, where it goes through the cloth
-				local tip = vertex(x1 + ox, y1 + oy, z1 + oz, up, colour)
-				local other = vertex(x2 + ox, y2 + oy, z2 + oz, up, colour)
+				local tip = knot(x1 + ox, y1 + oy, z1 + oz, up, colour)
+				local other = knot(x2 + ox, y2 + oy, z2 + oz, up, colour)
 				local side = min(0.55, size * 0.25)
-				local a = vertex(
+				local a = knot(
 					x1 + dx * side + across.X + tx,
 					y1 + dy * side + across.Y + ty,
 					z1 + dz * side + across.Z + tz,
 					up,
 					colour
 				)
-				local b = vertex(
+				local b = knot(
 					x1 + dx * side - across.X + tx,
 					y1 + dy * side - across.Y + ty,
 					z1 + dz * side - across.Z + tz,
 					up,
 					colour
 				)
-				local c = vertex(
+				local c = knot(
 					x2 - dx * side + across.X + tx,
 					y2 - dy * side + across.Y + ty,
 					z2 - dz * side + across.Z + tz,
 					up,
 					colour
 				)
-				local d = vertex(
+				local d = knot(
 					x2 - dx * side - across.X + tx,
 					y2 - dy * side - across.Y + ty,
 					z2 - dz * side - across.Z + tz,
 					up,
 					colour
 				)
-				table.insert(faces, { tip, a, b })
-				table.insert(faces, { a, c, b })
-				table.insert(faces, { b, c, d })
-				table.insert(faces, { d, c, other })
+				table.insert(sewn.faces, { tip, a, b })
+				table.insert(sewn.faces, { a, c, b })
+				table.insert(sewn.faces, { b, c, d })
+				table.insert(sewn.faces, { d, c, other })
 			end
 		end
 	end
@@ -550,26 +559,23 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 		end
 		pause()
 	end
-	if #faces == 0 then
-		return nil
-	end
-
-	local lx, ly, lz, hx, hy, hz = math.huge, math.huge, math.huge, -math.huge, -math.huge, -math.huge
-	for i, p in places do
-		lx, ly, lz = min(lx, p.X), min(ly, p.Y), min(lz, p.Z)
-		hx, hy, hz = max(hx, p.X), max(hy, p.Y), max(hz, p.Z)
-		if i % 1500 == 0 then
-			pause()
+	local tile: any = { places = places, normals = normals, paints = paints, faces = faces }
+	for _, it in { tile, sewn } do
+		local lx, ly, lz, hx, hy, hz = math.huge, math.huge, math.huge, -math.huge, -math.huge, -math.huge
+		for i, p in it.places do
+			lx, ly, lz = min(lx, p.X), min(ly, p.Y), min(lz, p.Z)
+			hx, hy, hz = max(hx, p.X), max(hy, p.Y), max(hz, p.Z)
+			if i % 1500 == 0 then
+				pause()
+			end
 		end
+		it.low, it.high = Vector3.new(lx, ly, lz), Vector3.new(hx, hy, hz)
 	end
-	return {
-		places = places,
-		normals = normals,
-		paints = paints,
-		faces = faces,
-		low = Vector3.new(lx, ly, lz),
-		high = Vector3.new(hx, hy, hz),
-	}
+	if #faces == 0 then
+		return if knots > 0 then sewn else nil
+	end
+	tile.sewn = if knots > 0 then sewn else nil
+	return tile
 end
 
 return Drawn

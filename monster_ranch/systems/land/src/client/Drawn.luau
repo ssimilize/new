@@ -7,13 +7,18 @@
 	While she runs they come slowly (Config.PACE), on a weak phone only the one under her feet, and they stay for a while: the engine makes
 	each one in one piece.
 
+	By night the threads of the cloth shine, as if somebody had a lamp under the blanket: they are a part of their own in each tile, and
+	only its material and colour change, so nothing is made at dusk.
+
 		Drawn.new(ctx) -> drawn      drawn:Step(eye)  now and then      drawn:Count() -> tiles, still wanted      drawn:Destroy()
+		drawn:Night(dark)            a few times a second; dark = 0..1 as the lamps know it: the seams light up one square after the other
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Plan = require(ReplicatedStorage.Systems.Land.Drawn)
+local Rng = require(ReplicatedStorage.Packages.Rng)
 local Mesh = require(script.Parent.Mesh)
 local Cover = require(game:GetService("Players").LocalPlayer.PlayerScripts.Core.Cover)
 
@@ -22,6 +27,8 @@ local RAYS = { 8, SIZE / 2, SIZE - 8 } -- the ground comes in squares of 64
 local ASKS = 3 -- places in one step
 local CLOSE = 30 -- studs from her: this one comes first and fast, whatever else is made
 local LATER = 0.6 -- seconds until a bare place is asked again
+local SHINE, WHITE = Color3.fromRGB(255, 176, 72), Color3.new(1, 1, 1) -- the threads by night, over their own paint, and by day
+local FAINT = 0.3 -- share of the light with which they begin
 local floor, max, min, sqrt = math.floor, math.max, math.min, math.sqrt
 
 local Drawn = {}
@@ -80,7 +87,7 @@ function Drawn:_lay(cx: number, cz: number, close: boolean)
 	task.spawn(function()
 		local slice = if close then 0.003 else 0.001
 		local more = Cover.Work(slice, 0.006)
-		local ok, part = pcall(function()
+		local ok, part, sewn = pcall(function()
 			local function rest()
 				if not more() then
 					task.wait()
@@ -88,7 +95,20 @@ function Drawn:_lay(cx: number, cz: number, close: boolean)
 				end
 			end
 			local tile = Plan.tile(cx, cz, rest)
-			return if tile then Mesh.make(tile, rest) else nil
+			if not tile then
+				return nil, nil
+			end
+			local ground = Mesh.make(tile, rest)
+			if not tile.sewn then
+				return ground, nil
+			end
+			rest()
+			local good, threads = pcall(Mesh.make, tile.sewn, rest)
+			if not good then
+				ground:Destroy()
+				error(threads, 0)
+			end
+			return ground, threads
 		end)
 		self._busy = false
 		if not ok then
@@ -99,13 +119,24 @@ function Drawn:_lay(cx: number, cz: number, close: boolean)
 		if part then
 			if self._over then
 				part:Destroy()
+				if sewn then
+					sewn:Destroy()
+				end
 				return
 			end
 			part.Name = "Drawn"
 			part.CFrame += Vector3.new(cx * SIZE + 2 + SIZE / 2, 0, cz * SIZE + 2 + SIZE / 2)
+			if sewn then
+				sewn.Name = "Threads"
+				sewn.CFrame += Vector3.new(cx * SIZE + 2 + SIZE / 2, 0, cz * SIZE + 2 + SIZE / 2)
+				sewn.Parent = part -- it comes and goes with it
+			end
 			part.Parent = self._folder
 		end
 		self._tiles[cx * 4096 + cz] = {
+			sewn = sewn,
+			when = 0.3 + Rng.seed("seam", cx, cz) % 100 / 100 * 0.35, -- so dark it is when its threads begin to shine
+			lit = 0,
 			x = cx * SIZE + 2,
 			z = cz * SIZE + 2,
 			part = part or false,
@@ -180,6 +211,21 @@ function Drawn:Step(eye: Vector3)
 		end
 		self._bare[cx * 4096 + cz] = now + LATER
 		self._wanted -= 1
+	end
+end
+
+function Drawn:Night(dark: number)
+	for _, tile in self._tiles do
+		if tile.sewn then
+			local lit = min(max((dark - tile.when) / 0.3, 0), 1)
+			if math.abs(lit - tile.lit) > 0.04 or (lit == 0 or lit == 1) and lit ~= tile.lit then
+				tile.lit = lit
+				tile.sewn.Material = if lit > 0 then Enum.Material.Neon else Enum.Material.SmoothPlastic
+				tile.sewn.Color = if lit > 0
+					then Color3.new(0, 0, 0):Lerp(SHINE, FAINT + (1 - FAINT) * lit)
+					else WHITE
+			end
+		end
 	end
 end
 

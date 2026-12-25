@@ -83,8 +83,8 @@ local began, tiles, triangles, corners = os.clock(), 0, 0, 0
 for cx = math.floor(x0 / Drawn.SIZE), math.floor((x0 + STUDS) / Drawn.SIZE) do
 	for cz = math.floor(z0 / Drawn.SIZE), math.floor((z0 + STUDS) / Drawn.SIZE) do
 		local tile = Drawn.tile(cx, cz)
-		if tile then
-			tiles += 1
+		tiles += if tile then 1 else 0
+		for _, tile in if tile then { tile, tile.sewn } else {} do
 			triangles += #tile.faces
 			corners += #tile.places
 			local ox, oz = cx * Drawn.SIZE + 2 + Drawn.SIZE / 2 - x0, cz * Drawn.SIZE + 2 + Drawn.SIZE / 2 - z0

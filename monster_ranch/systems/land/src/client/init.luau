@@ -402,6 +402,7 @@ function Land.Start()
 			if camera then
 				local hour, eye = sky:Hour(), camera.CFrame.Position
 				lamps:Step(sky:Dark(), eye)
+				drawn:Night(sky:Dark())
 				local ice = sky:Ice()
 				-- a matt sheet has no strokes of light on it
 				glitter:Step(eye, Air.dark(hour) * (1 - ice), Air.golden(hour), 1 - ice)

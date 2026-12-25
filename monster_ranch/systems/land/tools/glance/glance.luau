@@ -219,8 +219,8 @@ for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 		for tx = math.floor((ex - 180) / S), math.floor((ex + 180) / S) do
 			for tz = math.floor((ez - 180) / S), math.floor((ez + 180) / S) do
 				if seen((tx + 0.5) * S, (tz + 0.5) * S, S * 0.75) then
-					local tile = Drawn.tile(tx, tz)
-					if tile then
+					local both = Drawn.tile(tx, tz)
+					for _, tile in if both then { both, both.sewn } else {} do
 						local t = { x = (tx + 0.5) * S + 2, z = (tz + 0.5) * S + 2, p = {}, c = {}, f = {} }
 						for i, p in tile.places do
 							for _, k in { p.X, p.Y, p.Z } do
