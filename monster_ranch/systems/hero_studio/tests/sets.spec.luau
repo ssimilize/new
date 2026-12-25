@@ -1,4 +1,5 @@
--- design/hero/sets.json and anime-sets.json have the last word on what a set is called and what it is. Here it shows when they
+-- design/hero/sets.json and anime-sets.json have the last word on what a set is called and what it is; a set that has its own
+-- page in design/hero/lands has its name there, in the heading: "Name" (set `id`, ...). Here it shows when they
 -- and the game drift apart.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
@@ -23,8 +24,21 @@ return function(t)
 					table.insert(wrong, row.id .. ": the design says " .. row.name .. " / " .. idea)
 				end
 			end
+			local paged = {}
+			for _, file in fs.readDir("design/hero/lands") do
+				local name, id = string.match(
+					fs.readFile("design/hero/lands/" .. file),
+					'^# [^\n]-"([^"]+)" %(set `(%w+)`'
+				)
+				if id then
+					paged[id] = name
+				end
+			end
 			for _, set in Sets.List do
-				if not known[set.id] and not OURS[set.id] then
+				if paged[set.id] and paged[set.id] ~= set.name then
+					table.insert(wrong, set.id .. ": its page says " .. paged[set.id])
+				end
+				if not known[set.id] and not paged[set.id] and not OURS[set.id] then
 					table.insert(wrong, set.id .. " is not in the design")
 				end
 				for _, text in { set.name, set.idea } do
