@@ -320,6 +320,116 @@ local Kit: { [string]: any } = {
 		end,
 	},
 
+	-- What those under the plank build onto it (shared/Tiny), and the suitcase of whoever has no home yet.
+	["toon/home_tiny_case"] = function(make)
+		local Shape = make.Shape
+		local case = Shape.box(V(0.95, 0.72, 0.36), { round = 0.14, steps = 2, colour = RED })
+			:Move(0, 0.42, 0)
+		local soft = Shape.new()
+		for _, x in { -0.28, 0.28 } do
+			soft:Add(
+				Shape.box(V(0.1, 0.76, 0.4), { round = 0.04, steps = 1, colour = GOLD }):Move(x, 0.42, 0)
+			)
+		end
+		soft:Add(
+			Shape.tube(
+				{ { -0.18, 0.76, 0 }, { -0.12, 0.96, 0 }, { 0.12, 0.96, 0 }, { 0.18, 0.76, 0 } },
+				0.05,
+				{ sides = 5, smooth = 1, colour = BARK }
+			)
+		)
+		return toon(make, case, soft, { unit = 1, line = 0.05 })
+	end,
+	["toon/home_tiny_ladder"] = function(make)
+		local Shape = make.Shape
+		local wood = Shape.new()
+		for _, x in { -0.5, 0.5 } do
+			wood:Add(
+				Shape.tube(
+					{ { x, 0, 1.5 }, { x, 4.5, -0.1 } },
+					0.1,
+					{ sides = 5, cap = "round", colour = GOLD }
+				)
+			)
+		end
+		for i = 1, 7 do
+			local y = i * 0.56
+			local z = 1.5 - 1.6 * y / 4.5
+			wood:Add(
+				Shape.tube(
+					{ { -0.5, y, z }, { 0.5, y, z } },
+					0.08,
+					{ sides = 5, cap = "round", colour = CREAM }
+				)
+			)
+		end
+		return toon(make, wood, nil, { unit = 2, line = 0.05 })
+	end,
+	-- From the board (its end at the origin) in a bow down to a stone at -x.
+	["toon/home_tiny_bridge"] = function(make)
+		local Shape = make.Shape
+		local wood = Shape.new()
+		local function at(u: number): (number, number)
+			return -4.6 * u, 1.1 * math.sin(u * math.pi) - 2.9 * u
+		end
+		for i = 0, 11 do
+			local x, y = at((i + 0.5) / 12)
+			local x2, y2 = at((i + 0.6) / 12)
+			wood:Add(
+				Shape.box(
+					V(0.34, 0.14, 1.3),
+					{ round = 0.05, steps = 1, colour = if i % 2 == 0 then BARK else GOLD }
+				)
+					:Turn(0, 0, math.deg(math.atan2(y2 - y, x2 - x)))
+					:Move(x, y, 0)
+			)
+		end
+		for _, z in { -0.62, 0.62 } do
+			local rail = {}
+			for i = 0, 6 do
+				local x, y = at(i / 6)
+				table.insert(rail, { x, y + 0.62, z })
+			end
+			wood:Add(Shape.tube(rail, 0.06, { sides = 5, smooth = 1, cap = "round", colour = RED }))
+		end
+		wood:Add(Bits.pebble(Shape, 2.1, STONE, 3), -5, -3.9, 0)
+		return toon(make, wood, nil, { unit = 3, line = 0.05 })
+	end,
+	-- Seven paper lanterns before the board, from post to post.
+	["toon/home_tiny_string"] = function(make)
+		local Shape = make.Shape
+		local wood = Shape.new()
+		for _, x in { -3.4, 3.4 } do
+			wood:Add(
+				Shape.tube(
+					{ { x, 0, 1.9 }, { x, 2.2, 1.9 } },
+					0.1,
+					{ sides = 5, cap = "round", colour = BARK }
+				)
+			)
+		end
+		local function sag(x: number): number
+			return 2.1 - 0.9 * (1 - (x / 3.4) ^ 2)
+		end
+		local line = {}
+		for i = -6, 6 do
+			table.insert(line, { i * 3.4 / 6, sag(i * 3.4 / 6), 1.9 })
+		end
+		wood:Add(Shape.tube(line, 0.04, { sides = 4, smooth = 1, colour = BARK }))
+		local pieces = toon(make, wood, nil, { unit = 3, line = 0.04 })
+		local glow = Shape.new()
+		for i = -3, 3 do
+			local x = i * 0.92
+			glow:Add(
+				Shape.ball(V(0.46, 0.54, 0.46), 2):Paint(({ 0xFFD66B, 0xFF9FD0, 0x9FE3FF })[(i + 3) % 3 + 1]),
+				x,
+				sag(x) - 0.3,
+				1.9
+			)
+		end
+		table.insert(pieces, make.Craft.lamp(glow, { depth = 0.2 }))
+		return pieces
+	end,
 	["toon/home_lantern"] = function(make)
 		local Shape = make.Shape
 		local post = Shape.tube(

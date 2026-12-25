@@ -21,6 +21,7 @@ local Config = require(replicated.Systems.Home.Config)
 local Kinds = require(replicated.Systems.Home.Kinds)
 local Stack = require(replicated.Systems.Home.Stack)
 local Rules = require(replicated.Systems.Home.Rules)
+local Tiny = require(replicated.Systems.Home.Tiny)
 local Sleeper = require(script.Parent.Sleeper)
 
 local Place = {}
@@ -384,10 +385,10 @@ function Place:_tenants(at: Vector3?)
 	end
 	for slot in there do
 		if not self.tenants[slot] then
-			local number, lands = tonumber(string.sub(slot, 2)) or 1, Rules.lands()
 			local spot = yard.want[slot]
+			local number, lands = Tiny.who(spot.recipe), Rules.lands() -- whoever waited before the plank for just this
 			local critter = self.ctx.Critters.New({
-				line = Lines.List[number * 7 % #Lines.List + 1].id,
+				line = Lines.List[number % #Lines.List + 1].id,
 				form = 1,
 				stuff = lands[number % #lands + 1].stuff,
 				size = SMALL,
