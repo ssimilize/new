@@ -23,7 +23,7 @@ return function(s)
 			table.insert(shown, cap)
 		end
 	end
-	Kit:Ready({ "caps/bow" }, 20)
+	Kit:Ready({ "caps/bow" }, 20) -- only the cap has to be whole; waiting for all of the land takes longer than a scene may
 	for band in bands do
 		Kit:Ready("caps/" .. band, 20)
 	end
@@ -41,8 +41,8 @@ return function(s)
 	local x, z = 90, 345
 	local ground = Land:Height(x, z)
 	local Far = require(game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Land.Far)
-	for tx = -2, 1 do
-		for tz = -5, 2 do
+	for tx = -1, 1 do
+		for tz = -5, 1 do
 			local tile = Far.tile((math.floor(x / 256) + tx) * 256, (math.floor(z / 256) + tz) * 256, 256, 16)
 			tile.Parent = workspace
 		end
@@ -57,20 +57,17 @@ return function(s)
 	end
 	hang(false)
 	from(150)
-	s:Step(0.5)
-	Kit:Ready(nil, 40)
+	s:Step(0.5, 1 / 20)
 	hang({ id = "race", land = "toon", x = x, z = z })
 	for n = 1, 2 do
-		s:Step(0.9)
+		s:Step(0.9, 1 / 20)
 		s:Shot("flies up " .. n)
 	end
-	s:Step(2)
+	s:Step(2, 1 / 20)
 	s:Shot("from 150 studs")
 	for _, far in { 500, 1300 } do
 		from(far)
-		s:Step(0.5)
-		Kit:Ready(nil, 20)
-		s:Step(0.1)
+		s:Step(0.5, 1 / 20)
 		s:Shot("from " .. far)
 	end
 end

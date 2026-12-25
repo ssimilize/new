@@ -63,6 +63,8 @@ function Kite.new(ctx: any, row: any, foot: Vector3, top: number, options: any?)
 		bows = {},
 		foot = foot,
 		top = top,
+		goal = foot,
+		crest = top,
 		time = 0,
 		since = if options and options.flies then 0 else FLIES,
 		falls = nil,
@@ -89,13 +91,22 @@ function Kite:_holds(dt: number): boolean
 	self.waits = nil
 	self.folder.Parent = workspace
 	self.tail = part("Tail", self.folder)
-	self.comet = self.ctx.Stage.Fx:Loop("comet", self.tail, { size = 2.2, colour = hex(self.row.cap[1]) })
+	-- Sparks at the cap and behind them a ribbon: from far away one sees the ribbon.
+	local Fx, colour = self.ctx.Stage.Fx, hex(self.row.cap[1])
+	local sparks = Fx:Loop("comet", self.tail, { size = 3, colour = colour })
+	local ribbon = Fx:Trail(self.tail, { width = 4, life = 1.1, colour = colour })
+	self.comet = {
+		Stop = function()
+			sparks:Stop()
+			ribbon:Stop()
+		end,
+	}
 	self.ctx.Stage.Sound:Play("rocket", { at = self.foot, volume = 0.7 })
 	return false
 end
 
 function Kite:Foot(foot: Vector3, top: number)
-	self.foot, self.top = foot, top
+	self.goal, self.crest = foot, top -- it glides there
 end
 
 function Kite:Down()
@@ -111,8 +122,7 @@ end
 function Kite:_land(at: Vector3, size: number)
 	if self.comet then
 		self.comet:Stop()
-		self.tail:Destroy()
-		self.comet, self.tail = nil, nil
+		self.comet, self.tail = nil, nil -- the part stays with the kite: the ribbon has to fade
 		self.ctx.Stage.Fx:Burst("sparkle", at, { size = size / 5 })
 	end
 end
@@ -125,6 +135,8 @@ function Kite:Step(dt: number): boolean
 	end
 	local camera = workspace.CurrentCamera
 	local eye, high = camera.CFrame.Position, camera.ViewportSize.Y
+	local glide = 1 - math.exp(-dt * 0.8)
+	self.foot, self.top = self.foot:Lerp(self.goal, glide), self.top + (self.crest - self.top) * glide
 	self.time += dt
 	self.since += dt
 	local rises = math.clamp(self.since / FLIES, 0, 1)

@@ -193,28 +193,35 @@ local recipes: { [string]: any } = {
 	end,
 	["caps/trim"] = function(make)
 		local Shape = make.Shape
-		-- A fat knitted roll: ribs all round it, not quite level.
+		-- A fat knitted roll, not quite level: eight soft swellings with five points each, so that none of them has a corner.
+		local AROUND, RIBS = 40, 8
 		local ring = {}
-		for n = 0, 33 do
-			local a = n / 34 * TAU
+		for n = 0, AROUND - 1 do
+			local a = n / AROUND * TAU
 			table.insert(ring, { math.sin(a) * 1.03, 0.03 * math.sin(a * 3), math.cos(a) * 1.03 })
 		end
 		local all = Shape.tube(ring, function(share)
-			return 0.27 + 0.035 * math.cos(share * TAU * 17)
-		end, { sides = 8, smooth = 1, closed = true, colour = WOOL }):Soft(180)
-		-- The ball at the tip, wound of wool.
+			return 0.27 + 0.022 * math.cos(share * TAU * RIBS)
+		end, { sides = 7, smooth = 1, closed = true, colour = WOOL })
+		-- The ball at the tip: round, with the dents of wound wool.
 		local tx, ty, tz = droop(0, LONG + 0.22, 0)
-		local balls = { { 0, 0, 0, 0.36, WOOL } }
-		for n = 1, 7 do
-			local up = 1 - 2 * (n - 0.5) / 7
-			local round, a = math.sqrt(1 - up * up), n * 2.4
-			table.insert(
-				balls,
-				{ round * math.cos(a) * 0.25, up * 0.25, round * math.sin(a) * 0.25, 0.23, WOOL }
-			)
-		end
-		all:Add(Shape.bunch(balls, { detail = 2 }), tx, ty, tz)
-		return make.Craft.toon(all, { unit = 2.4, line = 0.045, strokes = 0, shine = false, shade = 0.3 })
+		local ball = Shape.ball(0.96, 4):Paint(WOOL):Warp(function(x, y, z)
+			local wound = 1 + 0.05 * math.sin(x * 9 + y * 5) * math.cos(z * 9 - y * 4)
+			return x * wound, y * wound, z * wound
+		end)
+		all:Add(ball, tx, ty, tz)
+		-- Its own shade, along the soft normals: that of Craft.toon follows the dents and shows every facet.
+		local light = Shape.LIGHT
+		all:Soft(180):Split(
+			function(_, _, _, nx, ny, nz)
+				return nx * light[1] + ny * light[2] + nz * light[3] - 0.05
+			end,
+			nil,
+			function(_, _, _, _, _, _, colour)
+				return Shape.Colour.dark(colour, 0.2)
+			end
+		)
+		return make.Craft.toon(all, { unit = 2.4, line = 0.045, strokes = 0, shine = false, level = -9 })
 	end,
 	["caps/bow"] = function(make)
 		local Shape = make.Shape

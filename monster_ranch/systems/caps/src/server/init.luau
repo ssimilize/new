@@ -13,6 +13,7 @@
 	  Caps:Awake(player, kind) -> boolean      false: this kind of play sleeps for her. Everything that is no sleeper is always awake
 	  Caps:Wake(player, kind) -> boolean       stamped awake, or she joins somebody who is playing it; true if it was asleep until now
 	  Caps:Up(player) -> { id, land, x, z } | nil
+	  Caps:Place(player, id) -> { id, land, x, z } | nil       where this row would hang for her now, whether she may have it or not
 	  Caps:Register(id, fn(player, land | nil) -> { x, z } | nil) -> stop
 	                                           where this row is just now: in this land if it can be, with nil anywhere. Ask for me in Start,
 	                                           not in Init. Kinds of tasks need none; a row without a place is skipped
@@ -29,6 +30,7 @@ local Lands = require(ReplicatedStorage.Content.Lands)
 local Opening = require(ReplicatedStorage.Content.Opening)
 local Providers = require(ReplicatedStorage.Packages.Providers)
 local Rules = require(ReplicatedStorage.Systems.Caps.Rules)
+local Places = require(script.Places)
 
 local ASKS = 5 -- seconds between two questions where it is now
 local LOST = 6 -- so many times nobody knows: it is gone, and the sunrise gives another one
@@ -38,7 +40,25 @@ local SLEEPS = Firsts.kinds() -- the kinds of tasks that sleep until their cap h
 local Caps = {
 	Name = "Caps",
 	Dependencies = { "Mount" },
-	OptionalDependencies = { "Big", "Friends", "Home", "Story", "Tasks" },
+	-- What she has, and (Places) where everything is. None of them has to be there.
+	OptionalDependencies = {
+		"Big",
+		"Clouds",
+		"Dusk",
+		"Folk",
+		"Friends",
+		"Hills",
+		"Home",
+		"Jelly",
+		"Land",
+		"Leap",
+		"Nests",
+		"Night",
+		"Plush",
+		"Story",
+		"Tasks",
+		"Toon",
+	},
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -49,8 +69,10 @@ local Caps = {
 
 local ctx: any, Mount: any
 local wheres: { [string]: any } = {} -- [id] = Providers: who says where it is
+local known: { [string]: (any, string?) -> any } = {} -- Places: for those whose system has said nothing
 local places: { any } = {} -- every place of Tasks in an open land
 local stands: { [any]: number } = {} -- from when on the very first cap may fly: her house has stood long enough
+local began: { [any]: number } = {} -- the real day on which something newly opened went first for her
 local lost: { [any]: number } = {} -- so many times nobody has known where the one that hangs is
 
 -- ─── What she has ────────────────────────────────────────────────────────────────────
@@ -82,21 +104,32 @@ end
 
 -- ─── Where ───────────────────────────────────────────────────────────────────────────
 
+-- Where it is in this land; nil = anywhere. What its own system says counts, else what Places knows.
 local function asked(row: any, player: any, land: string?): any
-	local at = wheres[row.id] and wheres[row.id]:List(player, land)[1]
+	local at
+	if wheres[row.id] then
+		at = wheres[row.id]:List(player, land)[1]
+	elseif known[row.id] then
+		at = known[row.id](player, land)
+	end
 	local there = at and Lands.at(at.x, at.z)
 	return if there and Lands.open(there) then { id = row.id, land = there, x = at.x, z = at.z } else nil
 end
 
--- Its place just now, seen from x, z.
+-- Its place just now, seen from x, z: in the land the row wants, else in the nearest one that has it.
 local function where(row: any, player: any, x: number, z: number): any
-	if wheres[row.id] then
-		local land = if row.land and Lands.open(row.land) then row.land else nil
-		return land and asked(row, player, land) or asked(row, player)
-	end
 	local kind = row.when == "Tasks.Done" and row.with and row.with.kind
-	local place = kind and Rules.nearest(places, kind, x, z, row.land)
-	return if place then { id = row.id, land = place.land, x = place.x, z = place.z } else nil
+	if kind and not wheres[row.id] then
+		local place = Rules.nearest(places, kind, x, z, row.land)
+		return if place then { id = row.id, land = place.land, x = place.x, z = place.z } else nil
+	end
+	for _, land in Rules.lands(Lands.List, x, z, row.land) do
+		local at = Lands.open(land) and asked(row, player, land)
+		if at then
+			return at
+		end
+	end
+	return asked(row, player)
 end
 
 -- ─── Up and down ─────────────────────────────────────────────────────────────────────
@@ -118,7 +151,7 @@ local function fly(player: any, at: any, now: number): boolean
 	end
 	local step = if Home then Home:Step(player) else 0
 	local mine = { day = own(player, now), step = step, winners = winners }
-	local row = Firsts.next({
+	local state = {
 		done = save.woken,
 		been = save.been,
 		pool = if Big then Big:Pool(player) else 0,
@@ -133,7 +166,19 @@ local function fly(player: any, at: any, now: number): boolean
 			found[one.id] = where(one, player, at.x, at.z)
 			return found[one.id] ~= nil
 		end,
-	})
+	}
+	-- What opens while she plays is the first of its day; of two that open on one day the second waits until tomorrow. Whoever comes after
+	-- it had opened meets it in its place in the list: her very first cap is the race.
+	local today, came = Calendar.day(now), ctx:Meta(player).created or now
+	local row = if began[player] == today
+		then nil
+		else Rules.opened(Firsts.List, state, Firsts.lacks, function(one)
+			return not Opening.open(one.opens, came, { day = 0, step = math.huge, winners = math.huge })
+		end)
+	if row then
+		began[player] = today
+	end
+	row = row or Firsts.next(state)
 	if row then
 		local up = found[row.id]
 		hang(player, up)
@@ -263,6 +308,11 @@ function Caps:Up(player: any): any
 	return save and save.up or nil
 end
 
+function Caps:Place(player: any, id: string): any
+	local row, at = Firsts.ById[id], Mount:Where(player)
+	return row and where(row, player, if at then at.x else 0, if at then at.z else 0)
+end
+
 function Caps:Register(id: string, fn: (any, string?) -> any): () -> ()
 	assert(Firsts.ById[id], "no such row in content/Firsts: " .. tostring(id))
 	wheres[id] = wheres[id] or Providers.new("Caps." .. id)
@@ -275,8 +325,10 @@ function Caps.Init(context)
 	ctx = context
 	Mount = ctx:GetSystem("Mount")
 	table.clear(wheres)
+	known = Places.new(ctx)
 	table.clear(stands)
 	table.clear(lost)
+	table.clear(began)
 	local topics: { [string]: { any } } = {}
 	for _, row in Firsts.List do
 		if row.built then
@@ -319,7 +371,7 @@ function Caps.PlayerAdded(player: any)
 end
 
 function Caps.PlayerRemoving(player: any)
-	stands[player], lost[player] = nil, nil
+	stands[player], lost[player], began[player] = nil, nil, nil
 end
 
 return Caps

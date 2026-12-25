@@ -14,6 +14,7 @@
 		"Server Caps:Awake(player, kind) -> boolean",
 		"Server Caps:Wake(player, kind) -> boolean",
 		"Server Caps:Up(player) -> { id, land, x, z } | nil",
+		"Server Caps:Place(player, id) -> { id, land, x, z } | nil",
 		"Server Caps:Register(id, fn(player, land | nil) -> { x, z } | nil) -> stop",
 		"Client Caps:Cap(id, parent?) -> cap, client/Cap.luau: Cap.new(row, parent?)"
 	],

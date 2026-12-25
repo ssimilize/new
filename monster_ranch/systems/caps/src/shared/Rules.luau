@@ -5,6 +5,9 @@
 	  Rules.due(save, sun, day, out) -> boolean, boolean      a sunrise has come since the last one; and: she is out for the first time this real
 	                                                 day. sun = Firsts.sun(now), day = Calendar.day(now), out = she is not on her ranch
 	  Rules.nearest(places, kind, x, z, land?) -> place | nil       the nearest one of this kind, in that land if there is one
+	  Rules.opened(list, state, lacks, new) -> row | nil       what has opened since she first came (new) and has not hung yet: it goes before all
+	                                                 older sleepers. state and lacks as in content/Firsts
+	  Rules.lands(list, x, z, first?) -> { id }      all lands, the nearest first; the one the row wants before all others
 	  Rules.proves(row, news) -> boolean             this topic says that the row was done
 	  Rules.share(high) -> n                         how much of a screen of so many pixels a cap fills at least
 	  Rules.tall(far, lens, high) -> studs           so tall it is then from so far away; lens = degrees, top to bottom
@@ -72,6 +75,27 @@ function Rules.nearest(places: { any }, kind: string, x: number, z: number, land
 		end
 	end
 	return best
+end
+
+function Rules.opened(list: { any }, state: any, lacks: (any, any) -> string?, new: (any) -> boolean): any
+	for _, row in list do
+		if row.opens and not state.been[row.id] and new(row) and lacks(row, state) == nil then
+			return row
+		end
+	end
+	return nil
+end
+
+function Rules.lands(list: { any }, x: number, z: number, first: string?): { string }
+	local far, names = {} :: { [string]: number }, {} :: { string }
+	for _, land in list do
+		far[land.id] = if land.id == first then -1 else (land.x - x) ^ 2 + (land.z - z) ^ 2
+		table.insert(names, land.id)
+	end
+	table.sort(names, function(a, b)
+		return far[a] < far[b]
+	end)
+	return names
 end
 
 function Rules.proves(row: any, news: any): boolean

@@ -55,6 +55,9 @@ return function(t)
 				Pieces = function()
 					return {}
 				end,
+				Spot = function()
+					return nil
+				end,
 				Owner = function(_, x)
 					for player, at in w.at do
 						if w.home[player] and at.x == x then
@@ -321,6 +324,118 @@ return function(t)
 		end)
 	end)
 
+	describe("Caps, before its day", function()
+		it("what does not exist yet hangs nowhere: the bell, the giants, the dreams, the cup", function()
+			local Opening = t.Content("Opening")
+			local early, late = {}, {}
+			for _, row in Firsts.List do
+				if row.built and row.opens then
+					for _, day in { Opening.ById[row.opens].day - 1, Opening.ById[row.opens].day } do
+						Opening.pretend(day)
+						local w = boot()
+						w.pool, w.friends, w.step = 99, 9, 9
+						w.Caps:Register(row.id, function()
+							return { x = 100, z = 100 }
+						end)
+						local p = w.Join(1)
+						for _, other in Firsts.List do
+							if other ~= row then
+								w.h:Section(p, "Caps").woken[other.id] = 0
+							end
+						end
+						w.h:Advance(2)
+						if #w.rose > 0 then
+							table.insert(if day < Opening.ById[row.opens].day then early else late, row.opens)
+						end
+						Opening.pretend(nil)
+					end
+				end
+			end
+			expect(early).toEqual({})
+			table.sort(late)
+			expect(late).toEqual({ "dusk", "night" }) -- dreams and the cup want own days and winners on top
+		end)
+	end)
+
+	describe("Caps, on the day something opens", function()
+		-- A game that opened on the day `zero`, and every row has a place.
+		local function open(zero: number, fn: (any) -> ())
+			local Opening = t.Content("Opening")
+			local real = Opening.day
+			Opening.day = function(unix)
+				return (unix - zero * DAY) // DAY
+			end
+			local ok, problem = pcall(function()
+				local w = boot()
+				w.pool, w.friends, w.step = 99, 9, 9
+				for _, row in Firsts.List do
+					w.Caps:Register(row.id, function()
+						return { x = 100, z = 100 }
+					end)
+				end
+				fn(w)
+			end)
+			Opening.day = real
+			if not ok then
+				error(problem, 0)
+			end
+		end
+		local function back(w, p, days: number): any
+			p = w.h:Rejoin(p, days * DAY)
+			w.at[p] = { x = 9, y = 0, z = -9000 }
+			w.h:Advance(2)
+			return p
+		end
+
+		it("Suction Night is the next cap, with forty sleepers before it in the list", function()
+			open(20000, function(w)
+				local p = w.Join(1)
+				w.h:Advance(2)
+				w.Come(p)
+				p = back(w, p, 13)
+				expect(w.Caps:Up(p).id ~= "night").toBe(true)
+				w.Come(p)
+				local before = 0
+				for _, row in Firsts.List do
+					if row.id == "night" then
+						break
+					end
+					before += if row.built and not w.h:Section(p, "Caps").been[row.id] then 1 else 0
+				end
+				expect(before >= 40).toBe(true)
+				p = back(w, p, 1)
+				expect(w.Caps:Up(p).id).toBe("night")
+				w.Come(p)
+				w.h:Advance(2 * SUN)
+				expect(w.Caps:Up(p) ~= nil and w.Caps:Up(p).id ~= "night").toBe(true) -- once; then the others go on
+			end)
+		end)
+
+		it("two on one day: one today, in the order of the list, the other tomorrow", function()
+			open(20000, function(w)
+				local p = w.Join(1)
+				w.h:Advance(2)
+				w.Come(p)
+				p = back(w, p, 30) -- away while the bell and the giants came
+				expect(w.Caps:Up(p).id).toBe("dusk")
+				w.Come(p)
+				w.h:Advance(2 * SUN)
+				expect(w.Caps:Up(p).id ~= "night").toBe(true)
+				w.Come(p)
+				p = back(w, p, 1)
+				expect(w.Caps:Up(p).id).toBe("night")
+			end)
+		end)
+
+		it("whoever comes for the first time later begins with the race all the same", function()
+			open(19900, function(w)
+				local p = w.Join(1)
+				w.h:Advance(2)
+				expect(w.Caps:Up(p).id).toBe(Firsts.List[1].id)
+			end)
+		end)
+	end)
+
 	describe("Caps, who sleeps", function()
 		it("every row that sleeps does so from the first second; everything else is awake", function()
 			local w = boot()
@@ -407,6 +522,13 @@ return function(t)
 					expect(pixels > 28).toBe(true)
 				end
 			end
+		end)
+
+		it("asks the land the row wants first, then the nearest", function()
+			local list =
+				{ { id = "a", x = 0, z = 0 }, { id = "b", x = 100, z = 0 }, { id = "c", x = 300, z = 0 } }
+			expect(Rules.lands(list, 90, 0)).toEqual({ "b", "a", "c" })
+			expect(Rules.lands(list, 90, 0, "c")).toEqual({ "c", "b", "a" })
 		end)
 
 		it("every row has a band, and a pattern nobody knows is dots", function()
