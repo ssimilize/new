@@ -218,6 +218,7 @@ function Guide:State(at: Vector3): any
 		sign = sign and { x = sign.X, z = sign.Z } or nil,
 		door = door,
 		egged = egged,
+		gapes = Pull.gapes(Store:Get("global.Hills.hollow"), ctx:Now()),
 		under = Store:Get("session.Hills.hollow"),
 		seen = save(".seen") or {},
 		minutes = Story:Minutes(),

@@ -20,7 +20,7 @@
 		              shows = Pull.shows(..),
 		              house = the step her home is at, grows = the next one, if she could take it now (shared/Grows), sign = { x, z }? where its
 		              sign stands (Home:Sign),
-		              door = { x, z, key }?, egged = Pull.door(..), under = session.Hills.hollow,
+		              door = { x, z, key }?, egged = Pull.door(..), under = session.Hills.hollow, gapes = Pull.gapes(global.Hills.hollow, now),
 		              quiet = seconds since something was new to her (Pull.known), first = { { id, x, z } }? rows of content/Firsts that
 		              she could do now and never has (session.Story.first; away = true: in another land), sun = Firsts.sun(now) }
 		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, new, home, stones, cord, came, lamp, pants, stolen,
@@ -100,8 +100,10 @@ for _, places in (require(ReplicatedStorage.Systems.Tasks.Config) :: any).PLACES
 		end
 	end
 end
+-- Nor one of a Hill whose door stands open: his nose turns away from every feather (tasks, Sneeze).
 local function away(state: any, id: string): boolean
-	return state.up ~= nil and LIES[id] == state.up
+	local hill = LIES[id]
+	return hill ~= nil and (hill == state.up or hill == state.gapes)
 end
 
 -- Would she get something for it now: not solved, not paid today, awake for her, there at all, and no footprint of hers still filling.
@@ -599,6 +601,11 @@ function Pull.door(hollow: any, eggs: any, now: number): (any, boolean)
 		return nil, false
 	end
 	return { x = row.door[1], z = row.door[2], key = hollow.key }, false
+end
+
+-- The Hill whose door is open now, also for whoever has been down there already.
+function Pull.gapes(hollow: any, now: number): string?
+	return hollow and now < hollow.till and hollow.key or nil
 end
 
 function Pull.waits(has: any, now: number): { [string]: boolean }

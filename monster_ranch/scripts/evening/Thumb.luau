@@ -178,6 +178,7 @@ function Thumb.take(bot: any, t: any)
 
 	-- A finger on a thing, up or down by so many sizes. blind = why it came to nothing.
 	local blind: string? = nil
+	local aimed: any = nil -- where it is, or was looked for
 	local function slide(key: string, size: number, mark: number, args: any): any
 		local Big = c.kernel:Get("Big")
 		local thing
@@ -197,7 +198,7 @@ function Thumb.take(bot: any, t: any)
 			end
 		end
 		if not thing then
-			blind = "her machine does not know this thing"
+			blind, aimed = "her machine does not know this thing", nil
 			return nil
 		end
 		if not thing.x then -- some systems know only what it is drawn with
@@ -209,6 +210,7 @@ function Thumb.take(bot: any, t: any)
 			local where = if root:IsA("Model") then root:GetPivot().Position else root.Position
 			thing = { x = where.X, y = where.Y, z = where.Z }
 		end
+		aimed = thing
 		local at = bot:At()
 		local r = math.atan2(at.x - thing.x, at.z - thing.z)
 		h:System("Mount"):Put(player, at.x, at.y, at.z, "looks at it", r)
@@ -326,7 +328,22 @@ function Thumb.take(bot: any, t: any)
 	local function by(action: string, args: any, mark: number): (any, string?)
 		local Big, Hud = c.kernel:Get("Big"), c.kernel:Get("Hud")
 		if action == "Big.Size" and args.key ~= bot:Key() then
-			return slide(args.key, args.size, mark, args), "slide"
+			local answer = slide(args.key, args.size, mark, args)
+			-- Something else stands before it: she goes a third of the way round it and tries again, as one does.
+			for _, turn in { 1.8, -1.8 } do
+				if answer or not aimed then
+					break
+				end
+				local at = bot:At()
+				local dx, dz = at.x - aimed.x, at.z - aimed.z
+				bot:Walk(
+					aimed.x + dx * math.cos(turn) - dz * math.sin(turn),
+					aimed.z + dx * math.sin(turn) + dz * math.cos(turn),
+					5
+				)
+				answer = slide(args.key, args.size, mark, args)
+			end
+			return answer, "slide"
 		elseif action == "Big.Size" or action == "Ring.Answer" then
 			-- While the last clash is still on the glass, or she has just let go of somebody, the ladder says no: a child taps again.
 			for _ = 1, if action == "Ring.Answer" then 12 else 4 do

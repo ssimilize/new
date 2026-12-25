@@ -167,6 +167,14 @@ return function(bot, t)
 			return fine
 		end
 		while #heard == before do
+			local open = best.kind == "sneeze" and (bot:Client("global.Tasks.open") or {})[best.id]
+			if open and open.now and open.now.shut and bot:Unix() < open.now.shut then
+				bot:Need(
+					false,
+					"tasks",
+					best.id .. " turns away from her feather: its Hill has something else on its mind"
+				)
+			end
 			if bot:Now() >= till then
 				bot.gaveup[best.kind] = because()
 				if set then -- or her friend stands there as a house for the rest of the evening, with all her lights

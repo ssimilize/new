@@ -643,21 +643,30 @@ return function(t)
 			end
 		)
 
-		it("knows no nose while the Hill it belongs to is up", function()
+		it("knows no nose while the Hill it belongs to is up, or his door stands open", function()
 			local nose, open = nil, {}
 			for _, place in t.Shared("Tasks", "Config").PLACES.plush do
 				nose = if place.kind == "sneeze" then place else nose
 			end
 			open[nose.id] = { kind = "sneeze", land = "plush", x = 40, z = 300 }
-			local function go(up: string?): string
-				local got = Pull.where(
-					state({ seen = after("eye"), step = 9, hearts = 10, print = true, open = open, up = up })
-				)
+			local function go(up: string?, gapes: string?): string
+				local got = Pull.where(state({
+					seen = after("eye"),
+					step = 9,
+					hearts = 10,
+					print = true,
+					open = open,
+					up = up,
+					gapes = gapes,
+				}))
 				return got and got.task or "-"
 			end
 			expect(go(nil)).toBe(nose.id)
 			expect(go("g_toon_9")).toBe(nose.id)
 			expect(go(nose.hill)).toBe("-")
+			expect(go(nil, Pull.gapes({ key = nose.hill, till = 100 }, 40))).toBe("-")
+			expect(go(nil, Pull.gapes({ key = nose.hill, till = 100 }, 140))).toBe(nose.id) -- it has shut
+			expect(Pull.gapes(false, 40)).toBe(nil)
 		end)
 
 		it("has a picture only for what one word would say, too", function()

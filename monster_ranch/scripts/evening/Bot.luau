@@ -664,6 +664,7 @@ function Bot:Light(shown: any?): any
 		}) or nil,
 		door = door,
 		egged = egged,
+		gapes = self.t.Shared("Story", "Pull").gapes(self:Client("global.Hills.hollow"), self:Unix()),
 		under = self:Client("session.Hills.hollow"),
 		waits = waits and (not shown or (shown.home or 0) < LEAD.most) and waits,
 		hill = awake and awake.x and awake,
