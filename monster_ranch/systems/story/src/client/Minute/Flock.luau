@@ -3,7 +3,8 @@
 	near them they fly aside, turn over, land, and shake themselves. Nobody is hurt: they are ink.
 
 		local flock = Flock.new(ctx, parent, rows, height)      rows of ROWS; height(x, z) -> studs
-		flock:Step(dt, x, z, speed)       where she is
+		flock:Step(dt, x, z, speed, tall?)       where she is; tall = her studs when she is smaller than a hill: then the eye hangs close behind
+		                                  her, and whatever sits there gets up at once (it stood in the belly of a duck, first play in Studio)
 		flock:Pull(point, power)          a wind to there: what is light is dragged off and swallowed. power 0 = none
 		flock:Stamp(x, z, reach)          a bump: whatever is that near hops
 		flock.Swallowed                   how many are gone
@@ -70,7 +71,10 @@ function Flock:Stamp(x: number, z: number, reach: number)
 	end
 end
 
-function Flock:Step(dt: number, x: number, z: number, speed: number)
+-- So near a smaller one nothing sits: the seat of the eye behind her (by her height), and half of the thing itself.
+local SEAT, HALF = 14, 5
+
+function Flock:Step(dt: number, x: number, z: number, speed: number, tall: number?)
 	self.time += dt
 	local t = self.time
 	local Sound = self.ctx.Stage.Sound
@@ -87,7 +91,11 @@ function Flock:Step(dt: number, x: number, z: number, speed: number)
 			local want = clamp(1 - far / (kind.reach * 2.2), 0, 1) * clamp(speed / 30, 0, 1)
 			one.bend += (want - one.bend) * (1 - exp(-dt * 5))
 			one.yaw = if far < 90 then math.atan2(dx, dz) else one.yaw
-		elseif one.state == "sits" and speed > 8 and far < kind.reach then
+		elseif
+			if tall
+				then one.state ~= "flies" and one.state ~= "swallowed" and far < SEAT + 1.2 * tall + HALF * one.big
+				else one.state == "sits" and speed > 8 and far < kind.reach
+		then
 			one.state = "flies"
 			local out = Vector3.new(dx, 0, dz)
 			out = if out.Magnitude > 0.1 then out.Unit else Vector3.xAxis

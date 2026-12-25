@@ -21,6 +21,13 @@ return function(t)
 				expect(math.abs((reel.mama.height or reel.tall) / Sizes[size + 1].studs - 1) < 0.35).toBe(
 					true
 				)
+				-- Whatever of hers sits beside the way makes room for the eye behind a small one: a duck is larger than a kitten's whole picture.
+				local eye = w.c.globals.workspace.CurrentCamera.CFrame.Position
+				for _, one in if size < 3 then reel.flock.list else {} do
+					if one.state == "sits" and not one.kind.bends then
+						expect((one.at - eye).Magnitude > 5 * one.big + 3).toBe(true)
+					end
+				end
 				local up = reel.sits.Y - reel.at.Y
 				expect(up > Sizes[size + 1].studs * 0.35 and up < Sizes[size + 1].studs * 1.4).toBe(true)
 			end

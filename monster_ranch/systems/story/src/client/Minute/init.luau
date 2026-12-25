@@ -1453,7 +1453,8 @@ function Minute:Step(dt: number)
 	self.most:Step(dt)
 	self:_rollBalls(dt)
 	local fast = if self.Phase == "wake" or self.Phase == "ride" then self.me.speed else 0
-	self.flock:Step(dt, self.at and self.at.X or 0, self.at and self.at.Z or 0, fast)
+	local small = if self.Phase == "ride" and self.size < 3 then studs(self.size) else nil
+	self.flock:Step(dt, self.at and self.at.X or 0, self.at and self.at.Z or 0, fast, small)
 end
 
 -- ─── The picture ─────────────────────────────────────────────────────────────────────
