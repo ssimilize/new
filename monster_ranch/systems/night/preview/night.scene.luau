@@ -5,7 +5,19 @@ return function(s)
 	local RS = s.game:GetService("ReplicatedStorage")
 	local Field = require(RS.Systems.Night.Field)
 	local c, h, player = s:Play({
-		systems = { "big", "bag", "land", "friends", "mount", "home", "folk", "night" },
+		systems = {
+			"big",
+			"bag",
+			"land",
+			"friends",
+			"mount",
+			"home",
+			"ring",
+			"wild",
+			"story",
+			"folk",
+			"night",
+		},
 		clients = { "big", "land", "friends", "mount", "hud", "decor", "home", "folk", "night" },
 	}, function(c)
 		c:Advance(0.5)
@@ -15,6 +27,8 @@ return function(s)
 	for _, land in { "friend", "toon", "jelly", "clay", "plush" } do
 		h:System("Big"):Grant(player, land)
 	end
+	h:Section(player, "Story").seen.mama = true -- the first film is long over
+	Mount:Give(player, "film")
 	h:Section(player, "Home").step = 3 -- from here on there is a bell
 	h.kernel.State:Dirty(player, { "profile", "Home" })
 	h:Section(player, "Night").best = 5 -- some of them are houses by now

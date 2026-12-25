@@ -319,19 +319,14 @@ local function toe(player: any, me: any)
 	local mine = size(player)
 	local up = me.y - Land:Floor(Config.at(TOE.x, TOE.z))
 	local under = Kick.under(me.x - Config.LAND.x, up, me.z - Config.LAND.z)
-	if
-		Mount:Busy(player)
-		or Mount:Behind(player)
-		or ctx:Session(player).cord
-		or not Mount:Lead(player)
-		or not under
-			and (up > TOE.tall or not near(player, TOE.x, TOE.z, TOE.reach + Config.WIDE[mine + 1]))
-	then
+	if Mount:Busy(player) or Mount:Behind(player) or ctx:Session(player).cord or not Mount:Lead(player) then
 		me.rubbed = 0
 		return
 	end
+	-- A thumb that swings a step too far has not begun anew: it only goes back a little, as for whoever stands still.
+	local there = under or up <= TOE.tall and near(player, TOE.x, TOE.z, TOE.reach + Config.WIDE[mine + 1])
 	local what
-	me.rubbed, what = Kick.rub(me.rubbed, if under then STEP * TOE.under.times else STEP, me.moves)
+	me.rubbed, what = Kick.rub(me.rubbed, if under then STEP * TOE.under.times else STEP, there and me.moves)
 	if what == "curl" then
 		tell({ what = "curl", user = player.UserId, under = under or nil })
 	elseif what == "kick" and Mount:Take(player, "kick") then

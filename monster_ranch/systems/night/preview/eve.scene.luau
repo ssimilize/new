@@ -4,12 +4,26 @@ return function(s)
 	local RS = s.game:GetService("ReplicatedStorage")
 	local Field, HomeRules = require(RS.Systems.Night.Field), require(RS.Systems.Home.Rules)
 	local c, h, player = s:Play({
-		systems = { "big", "bag", "land", "friends", "mount", "home", "folk", "night" },
+		systems = {
+			"big",
+			"bag",
+			"land",
+			"friends",
+			"mount",
+			"home",
+			"ring",
+			"wild",
+			"story",
+			"folk",
+			"night",
+		},
 		clients = { "big", "land", "friends", "mount", "hud", "decor", "home", "folk", "night" },
 	}, function(c)
 		c:Advance(0.5)
 	end)
 	local Home, Mount, Land = h:System("Home"), h:System("Mount"), h:System("Land")
+	h:Section(player, "Story").seen.mama = true -- the first film is long over
+	Mount:Give(player, "film")
 	h:Section(player, "Home").step = 3
 	h.kernel.State:Dirty(player, { "profile", "Home" })
 	s.Core.World.Kit:Ready(s.Core.World.Kit:Names("night"), 100)

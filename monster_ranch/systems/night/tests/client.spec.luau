@@ -20,6 +20,8 @@ return function(t)
 			},
 		})
 		local p = h:Join()
+		h:Section(p, "Story").seen.mama = true -- the first film is long over
+		h:System("Mount"):Give(p, "film")
 		h:Section(p, "Home").step = 3 -- from here on there is a bell
 		h.kernel.State:Dirty(p, { "profile", "Home" })
 		local w: any = { h = h, p = p }
