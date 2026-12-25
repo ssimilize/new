@@ -22,8 +22,12 @@
     play' (calm or wild, left hand, tap instead of hold, more time), seen in pictures in four stuffs and three languages at 568x320.
 16. Faults of the strict reader (`bugs_client_hud.md`) mended: 1, 4, 5, 6, 8, 9, 10, 11, 13. A page and the photo close when fight, film or hold
     begins; `Hud:Quiet("game")` hides what "task" hides and is never touched by hands(). `Hud:Trick{ Again }` leans in before each question.
+17. 25 Dec, order of the lead after the first play: `ctx.UI.Toast` and `ctx.UI.Ask` are hud's own form for everybody (`client/Ask.luau`,
+    README "One look"), a page has paper before its cloth, the letter of the prompt keeps off the numbers of the sizes. `look.spec` (8) counts
+    the old kit in the open world. Pictures: `previews/reports/hud_questions.jpg`, scenes `ask` and `unpainted`. Not seen in Studio.
 
 ## Open
+- Still the old kit on the glass: `UI.Card` in home/World/Box:99 (becomes `Kit.Card`). The other six places in `look.spec` LEFT stand behind "no Kit".
 - `Sides.luau` (Roblox's stick on the right for the left hand) was never on a touch device. Studio, device emulator, before anyone relies on it.
 - `Prefs.Taps` works on every kit button that is held; `Prefs.Gentle` (on the server `Settings:Gentle(player)`) is read by nobody yet: each play
   has to ask for it, games will.
@@ -31,7 +35,5 @@
 - `bug4_hud`: "control: the camera of who sits behind a friend" is red without any hud code in it (the ride is shorter than the case wants, or
   mount's camera); so the case of the photo behind a friend proves nothing yet. The settings count (147 to 168) did not come again in a
   run of its own with one player: 50 openings, nothing left.
-- hud, hands, hills_map, goal and settings/server have not run since 46dd5271 and what came after it (no memory): they are in the line
-  (`python tools/line.py hud --show`, results in `build/line/hud/`). Last green on c3ac6c6b: hud 38, hands 8, goal 6.
 - Two-paw pin on "For two" games while `#Hud:Pals() > 0` (games asked). The evening strip: `previews/reports/hud_evening.jpg`, a real play
   from before these mends.

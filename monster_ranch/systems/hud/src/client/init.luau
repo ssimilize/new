@@ -71,6 +71,7 @@ local World = require(script.World) :: any
 local Finger = require(script.Finger) :: any
 local Wishes = require(script.Wishes) :: any
 local Answer = require(script.Answer) :: any
+local Ask = require(script.Ask) :: any
 local Weather = require(script.Weather) :: any
 local Keys = require(script.Keys) :: any
 local Trick = require(script.Trick) :: any
@@ -94,6 +95,7 @@ local world: any
 local finger: any, wishes: any, answer: any, trick: any, gift: any, pals: any
 local puts: { [string]: any } = {}
 local quiet: { [string]: boolean } = {}
+local ask: any = nil -- the question (Ask.luau)
 local under: { [string]: { any } } = {} -- what a newer one in its place has covered, oldest first
 local KEPT = 4
 local info = Live.Value(nil :: any) -- { mirror, centre }
@@ -400,6 +402,7 @@ function Hud:Quiet(why: string, on: boolean)
 	if on and ENDS[why] then
 		ctx.Router:Close() -- the page
 		ctx.Router:Close("Hud.Photo") -- it lies beside the pages, for it has no veil
+		ask.Cancel()
 	end
 	settle()
 	everything() -- in a fight some stand elsewhere
@@ -827,6 +830,8 @@ end
 
 local waiting: { any } = {}
 local toast: any = nil
+-- ctx.UI.Toast comes here, too: what it says with Kind instead of a picture
+local KINDS = { good = "star", gift = "gift", bad = "cross" }
 
 local function nextToast()
 	local one = table.remove(waiting, 1)
@@ -837,12 +842,14 @@ local function nextToast()
 	free(function()
 		local destroy
 		local spring
-		destroy = Make.mount(layer, function()
+		-- over a page and over a question, too: there it often says why a button did nothing
+		local over = ctx.Router:Current() ~= nil or ask.Open()
+		destroy = Make.mount(if over then Env.Layer.Top else layer, function()
 			local label = Kit.Label({
 				Name = "Toast",
 				Text = one.Text,
 				Raw = one.Raw,
-				Icon = one.Icon,
+				Icon = if Kit.Has(one.Icon) then one.Icon else KINDS[one.Kind],
 				Tall = 12,
 				Most = sizeOf().X * 0.62,
 				AnchorPoint = Vector2.new(0.5, 0),
@@ -855,8 +862,8 @@ local function nextToast()
 				else 0
 			local to = whole.X - 76
 			local wide = label.Size.X.Offset
-			local x, y = whole.X / 2, 16
-			if x - wide / 2 < from + 8 then
+			local x, y = whole.X / 2, if over then 6 else 16
+			if not over and x - wide / 2 < from + 8 then
 				x = (from + to) / 2
 				if to - from < wide + 16 then
 					x, y = whole.X / 2, 92
@@ -868,7 +875,7 @@ local function nextToast()
 			end)
 			return label
 		end)
-		Env.sound("toast")
+		Env.sound(if one.Kind == "bad" then "error" else "toast")
 		spring:To(1)
 		Motion.after(one.Seconds or 2.6, function()
 			spring:To(-0.1)
@@ -882,8 +889,9 @@ end
 
 function Hud:Toast(one: any)
 	local new = if type(one) == "string" then { Text = one } else one
-	for _, old in { toast, table.unpack(waiting) } do
-		if old and old.Text == new.Text then
+	local words = Kit.Say(new)
+	for _, old in { toast or false, table.unpack(waiting) } do
+		if old and Kit.Say(old) == words then
 			return
 		end
 	end
@@ -1008,6 +1016,23 @@ function Hud.Init(context)
 	ctx.Prefs.Taps = ctx.Prefs.Taps or Live.Value(false)
 	ctx.Prefs.Gentle = ctx.Prefs.Gentle or Live.Value(false)
 	Kit.Attach(ctx)
+	-- One look on the glass: who calls the kit of the old game for a word or a question gets ours. The server's words
+	-- (Kernel.Notify) go through Overlay.
+	local Overlay = require(Core.UI.Overlay) :: any
+	ask = Ask({
+		Kit = Kit,
+		Env = Env,
+		Make = Make,
+		Motion = Motion,
+		Live = Live,
+		Overlay = Overlay,
+		size = sizeOf,
+	})
+	Overlay.Ask, ctx.UI.Ask = ask.Ask, ask.Ask
+	local function says(one: any)
+		Hud:Toast(one)
+	end
+	Overlay.Toast, ctx.UI.Toast = says, says
 	ctx.Bin:Add(Sides(Players.LocalPlayer:WaitForChild("PlayerGui"), ctx.Prefs.LeftHanded, Live))
 	fit()
 	layer:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)

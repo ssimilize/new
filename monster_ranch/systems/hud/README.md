@@ -97,6 +97,22 @@ is needed (build at home); `tray`: one row in the lower middle, at most 190 wide
 
 ![The nine stuffs](docs/nine.jpg)
 
+## One look: words and questions of everybody
+
+When hud starts it puts its own form behind `ctx.UI.Toast` and `ctx.UI.Ask` (and `Core.UI.Overlay`, for the notes of the
+server). Nobody has to change a call.
+
+- **Toast**: a woven label. `Kind = "bad"` sounds like a no. While a page or a question is open it lies above it. The same words
+  are not said twice in a row; an icon nobody knows is left out.
+- **Ask** (`src/client/Ask.luau`): a small page as large as what is on it. Up to four choices, each as wide as its word, in one row
+  when they fit. Ribbon, veil, B, Backspace, a fight or a film = nil. A second question waits for the first.
+  `Children` lie on the paper from its upper left corner.
+- `UI.Card` is `Kit.Card{ Size, Do, Kind, Badge, Pad, Children }`, `UI.Round` and `UI.Button` are `Kit.Button`, `UI.Tabs` is `Kit.Pick`.
+- `tests/look.spec.luau` reads the client files of the open world (content/Release.luau) and counts the parts of the old kit. Its
+  list `LEFT` may only get shorter.
+- A page has plain paper before its cloth is painted. `Kit.Patch{ Plain = true }` does the same for a small piece whose word
+  cannot be read without it.
+
 ## See it in ten seconds
 
 `python labs/hud/dry.py <scene>` draws `systems/hud/preview/<scene>.scene.luau` in a copy of the game that has only the interface

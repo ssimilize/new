@@ -47,6 +47,7 @@ return function(t)
 			local loud = c:Problems()
 			expect(#loud).toBe(1)
 			expect(string.find(loud[1], "no place called shop", 1, true) ~= nil).toBe(true)
+			c:ClearProblems() -- this one was asked for
 		end)
 
 		it("changes sides for the left hand", function()

@@ -131,7 +131,7 @@ return function(t)
 			c:Click(first)
 			c:Advance(1)
 			expect(sent).toEqual({ "s5" })
-			expect(find(find(layerOf(c), "Toast"), "Letters").Text).toBe("The gate is shut just now.")
+			expect(find(find(c.playerGui, "Toast"), "Letters").Text).toBe("The gate is shut just now.")
 			expect(c:Problems()).toEqual({})
 			local _ = Hud
 		end)

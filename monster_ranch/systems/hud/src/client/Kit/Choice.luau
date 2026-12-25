@@ -242,6 +242,7 @@ return function(Kit: any, Live: any, Make: any, Env: any, Motion: any, place: an
 							return Kit.Patch({
 								Tone = if chosen() then "main" else "page",
 								Sewn = chosen(),
+								Plain = chosen(), -- its word is light: it cannot wait for the cloth
 								Round = 9,
 								Seed = index,
 								Size = UDim2.fromOffset(wide(), 36),

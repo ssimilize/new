@@ -683,8 +683,10 @@ return function(ctx: any, Kit: any, tools: any): any
 				local x = math.clamp(p.X, 40, size.X - 40)
 				local y = math.clamp(p.Y, 92, size.Y - 14)
 				local box = tools.thumb()
-				if box and x > box.Min.X - 34 and x < box.Max.X + 34 and y > box.Min.Y then
-					x = if box.Min.X > size.X / 2 then box.Min.X - 34 else box.Max.X + 34
+				-- with a keyboard the letter hangs at its right side, and the numbers of the sizes at their left side
+				local near = if tools.keys() then 72 else 34
+				if box and x > box.Min.X - near and x < box.Max.X + near and y > box.Min.Y then
+					x = if box.Min.X > size.X / 2 then box.Min.X - near else box.Max.X + near
 				end
 				for _, held in tools.fingers() do -- a thumb that sets out to walk or to jump presses nothing
 					if x + 34 > held.Min.X and x - 34 < held.Max.X and y - 18 > held.Min.Y then

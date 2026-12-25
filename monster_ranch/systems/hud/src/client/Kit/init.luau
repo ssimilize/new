@@ -231,7 +231,11 @@ end
 -- there at once in plain colour: its words can already be read.
 local PATIENCE = 4 -- seconds on the glass; after that plain colour is better than nothing. In a closed tray no time passes.
 local GLANCE = 0.5
-local function patient(art: any, small: () -> boolean, show: (painted: boolean, there: boolean) -> ())
+local function patient(
+	art: any,
+	small: () -> boolean,
+	show: (painted: boolean, there: boolean) -> ()
+): () -> ()
 	local late = false
 	local function look()
 		show(art.Visible, art.Visible or late or not Loom.On or not small())
@@ -262,6 +266,7 @@ local function patient(art: any, small: () -> boolean, show: (painted: boolean, 
 			end
 		end)
 	end
+	return look
 end
 
 -- Plain colour below a piece until it is painted, or for good where there are no pictures.
@@ -304,13 +309,21 @@ function Kit.Patch(props: any): any
 			},
 		})
 	)
-	patient(art, function()
+	local look = patient(art, function()
 		local size = Env.peek(now)
-		return math.min(size.X, size.Y) < 90
+		return not props.Plain and math.min(size.X, size.Y) < 90
 	end, function(painted, there)
 		frame.BackgroundTransparency = if painted or not there then 1 else 0.06
 	end)
 	watch(frame)
+	-- its size is known only now: a page has its paper before a word stands on it
+	Live.Effect(function()
+		now()
+		Live.Untrack(function()
+			look()
+			return nil
+		end)
+	end)
 	return frame
 end
 
@@ -590,6 +603,17 @@ local SIGNS: { [string]: any } = {
 	},
 	sun = { "gold", { { "poly", RAYS, 3 } } },
 }
+
+-- Is there a picture of this name? Who shows what others hand over asks first: Kit.Icon stops at a name it does not know.
+function Kit.Has(name: any): boolean
+	return type(name) == "string"
+		and (Acts.Scenes[name] or Acts.Plain[name] or Pictures[name] or SIGNS[name]) ~= nil
+end
+
+-- How long these sewn capitals are, in points.
+function Kit.Wide(text: string, tall: number): number
+	return Letters.width(text, tall)
+end
 
 local function iconForm(name: string, on: string, stuff: any): any
 	return keep("icon" .. name .. on .. stuff.id, function()
@@ -1974,6 +1998,60 @@ function Kit.Page(props: any): any
 			}) or nil,
 		},
 	}))
+end
+
+-- A piece of cloth one taps, with something on it, instead of the card of the old kit. { Size (UDim2 in points), Do, Kind = "main"? (or a function),
+-- Badge = fn() -> text?, Pad = 0, Children, .. }
+function Kit.Card(props: any): any
+	return Kit.Pressable(props, function(on)
+		local pad, badge = props.Pad or 0, props.Badge
+		local art = Kit.Patch({
+			Name = "Art",
+			Tone = function()
+				return if read(props.Kind) == "main" then "main" else "bit"
+			end,
+			Round = 14,
+			Seed = props.Seed,
+			Size = props.Size,
+			AnchorPoint = CENTRE,
+			Position = MIDDLE,
+			Children = {
+				Make("Frame", {
+					Name = "Inside",
+					BackgroundTransparency = 1,
+					Position = UDim2.fromOffset(pad, pad),
+					Size = UDim2.new(1, -2 * pad, 1, -2 * pad),
+					ZIndex = 2,
+					Children = props.Children,
+				}),
+				if badge
+					then Kit.Letters({
+						Text = function()
+							return tostring(read(badge) or "")
+						end,
+						Raw = true,
+						Tall = 11,
+						On = "bit",
+						AnchorPoint = Vector2.new(1, 1),
+						Position = UDim2.new(1, -5, 1, -4),
+						ZIndex = 3,
+					})
+					else nil,
+			},
+		})
+		return Make(
+			"TextButton",
+			place(props, {
+				Name = props.Name or "Card",
+				Size = props.Size,
+				Text = "",
+				SelectionImageObject = chosen(),
+				On = on,
+				Children = { art },
+			})
+		),
+			art
+	end)
 end
 
 function Kit.Ribbon(given: any): any
