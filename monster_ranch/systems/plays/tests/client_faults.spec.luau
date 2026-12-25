@@ -51,21 +51,22 @@ return function(t)
 					live(4)
 					local play = g.w.Plays:_lawn("toon").play
 					local now = g.w.h.kernel.Clock.Unix()
-					play:_hold("u" .. g.p.UserId, now)
-					live(1)
-					play:_sneeze(g.w.h.kernel.Clock.Unix())
+					play:_hold("u" .. g.p.UserId, now) -- at this moment: a second later somebody else may have taken it from her
+					play:_sneeze(now)
+					local function away() -- where she is on her own phone; w.At only knows where the spec has put her
+						local at = g.Mount:Place().Position
+						return math.sqrt((at.X - g.w.at.x) ^ 2 + (at.Z - g.w.at.z) ^ 2)
+					end
 					local far, out = 0, false
 					for _ = 1, 24 do
 						live(0.5)
-						local x, z = g.w.At(g.p)
-						far = math.max(far, math.sqrt(x * x + z * z))
+						far = math.max(far, away())
 						out = out or not g.w.Plays:In(g.p)
 					end
-					local x, z = g.w.At(g.p)
-					print("  thrown as far as", far, "and now at", math.sqrt(x * x + z * z))
+					print("  thrown as far as", far, "and now at", away())
 					expect(far > g.w.Config.EDGE).toBe(true)
 					expect(out).toBe(false)
-					expect(math.sqrt(x * x + z * z) < g.w.Config.EDGE).toBe(true)
+					expect(away() < g.w.Config.EDGE).toBe(true)
 				end
 			)
 		end
