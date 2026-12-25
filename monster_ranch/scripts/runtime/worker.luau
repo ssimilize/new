@@ -24,6 +24,17 @@ local luau = require("@lune/luau")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 
+-- While a film is taken in Studio (tools/slot.py --quiet holds this file open) a run past the queue would take the memory away from it.
+if not process.env.SLOT_HELD then
+	local film = (process.env.TEMP or "") .. "/monster_ranch_slots/quiet.lock"
+	if fs.isFile(film) and not pcall(fs.removeFile, film) then
+		print(
+			"again later: a film is being taken in Studio, ten minutes at most. Or put it into your line: python tools/line.py <lane> + test <spec>"
+		)
+		process.exit(75)
+	end
+end
+
 local Json = require("../lib/json")
 local Loader = require("./Loader")
 
