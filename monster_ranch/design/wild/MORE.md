@@ -155,3 +155,23 @@ The king alone comes every 71 minutes (every third sunset): after a week everybo
 3. **Against people:** in the pan two players push each other by the table that is there (`Sumo.meets`); in hide and seek a player can be one of the five who hide.
 4. New kinds: **snore organ** (four sleepers snore one note each, their size is the pitch; a stump shows the heights; it plays one of the land songs when it is right), **wrong-size picture** (an empty frame at a fine view: set one
    friend near and one far until the kitten in the picture is larger than the hill; the outline in the frame says what is wanted), **machine doctor** (a wheel that wants a kitten inside, a horse at the belt and a house at the lever at the same time, and then a power to start it; the fountain runs for a day).
+
+## 10. Later, `halls`: the Lost Halls (row 48; day 45, the fourth of the paper ones that still wants a builder)
+
+Not begun. It is content for the seventh week, so it waits until the first release is in people's hands. The look is there already (`systems/world_halls`: butter yellow rooms, humming lamps, tiled pools, socks);
+floors from a seed, a solver and a weekly are there in `systems/dreams`. What makes it something else than a dream:
+
+**One rule, and nobody has to say it: a door of a size keeps that size.** You press against the hill door as a hill, pop, your eight lights fly into its eight sockets, it swings open, and a kitten stands in it.
+Horse doors keep one, house doors three, kitten doors nothing. The lights come back when you leave the halls (a bell rope hangs in every room: pull it and you stand in the grass). Everybody has twelve in there.
+So every junction asks: *which size do I give away here?*
+1. **The same halls for everybody, a new plan every real day,** and one copy for the whole server: a door that somebody holds open is open for all, until she goes home. Alone twelve lights bring you to about
+   depth five on several ways; together you see what nobody sees alone (doors for three hills at once from depth seven on). Over the yellow door in the grass burn as many lamps as the server is deep today.
+2. **From behind, every door opens by a push.** Whoever finds the long way round as a kitten opens the hill door from inside, for nothing and for everybody: the short cut is the master's trick and a present.
+3. **What one hears before one chooses:** light under the door, a shadow in the milk glass, a splash, a snore. No door is a blind draw.
+4. **The monster round the corner is a sock** a hundred studs tall that looks for its pair. Every day the pair sits somewhere at depth three or four. Bring them together (it wants to be carried, and it is as large as a house):
+   both dance, all lamps go rose for everybody, and the two hold the great door for the rest of the day: eight lights as a present for the whole server.
+5. **Everything anybody ever lost lies here:** umbrellas, left shoes, keys, letters, single gloves that wave, and what *she* lost: the balloon she let go in Toon hangs under the ceiling of the balloon room.
+6. **64 rooms** (sixteen scenes, each in four moods), a picture on the inside of the yellow door for every one seen: the collection of the seventh to the thirtieth week. A small lost sock whose wish is granted holds one horse door.
+7. Pays like the others (`NUMBERS.md` 22 H); the reunion pays one plan a day out of twelve pieces of the halls for the home (a lamp that hums, a chair for the ceiling, a door that stands in the air).
+
+Proof it needs before any wallpaper: a solver over 400 days: alone with twelve lights depth five in two ways at least, the pair within nine lights, no day in which one door decides everything.
