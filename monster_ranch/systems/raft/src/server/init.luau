@@ -2,7 +2,7 @@
 	Raft, server: Uncle Bob swims, and everybody who is on him is his helmsman. His way is counted from rows on both sides (shared/Course); a new
 	row is written when somebody's weight, the leaf or the whale pulls him another way, always LEAD seconds ahead.
 
-	Save      day = game day, had = { [what] = how often it has paid on that day }
+	Save      day = game day, had = { [what] = how often it has paid on that day }, spent = until when she has had her small pay
 	Opens     when content/Opening says so. Until then he is not there at all: no legs, no islets, no ground, no leaf
 	Global    legs = { row, row, row }: the last three, the oldest first
 	          lines = { [u<id>] = { at, bites, size, n } }: tails in the water; n counts what has bitten
@@ -32,7 +32,7 @@ local Raft = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { day = 0, had = {} }
+			return { day = 0, had = {}, spent = 0 }
 		end,
 	},
 }
@@ -78,6 +78,17 @@ function shelf.On(player: any): (number?, number?)
 	return swim:In(now, here.x, here.z)
 end
 
+-- Everybody who is on him, those on a friend's back as well.
+function shelf.Guests(): { any }
+	local list = {}
+	for _, player in ctx:Players() do
+		if shelf.On(Mount:Behind(player) or player) then
+			table.insert(list, player)
+		end
+	end
+	return list
+end
+
 function shelf.Tell(fact: any)
 	for _, player in Mount:Within(Config.X, Config.Z, Config.FORGETS) do
 		ctx.Net:Fire(player, "Fact", fact)
@@ -95,7 +106,17 @@ function shelf.Pay(player: any, what: string, kind: string): number
 	end
 	local had = save.had[what] or 0
 	if had >= (Config.GIVES[what] or 1) then
-		return Bag:Add(player, "star", "all", math.floor(Config.STARS[kind] * Config.THEN), "raft")
+		-- It fills up with the time, MOST a minute and never more than that: many small catches are not worth more than few.
+		local now, each = ctx:Now(), 60 / Config.MOST
+		local from = math.max(save.spent, now - 60)
+		local n =
+			math.min(math.floor(Config.STARS[kind] * Config.THEN), math.floor((now - from) / each + 1e-6))
+		if n < 1 then
+			return 0
+		end
+		save.spent = from + n * each
+		ctx:Dirty(player, "spent")
+		return Bag:Add(player, "star", "all", n, "raft")
 	end
 	save.had[what] = had + 1
 	ctx:Dirty(player, "day")
@@ -196,7 +217,7 @@ local function hop(player: any): any
 		laughed = now
 		table.clear(hops)
 		shelf.Tell({ what = "laugh", at = now + 0.3 })
-		for _, one in aboard do
+		for _, one in shelf.Guests() do
 			Mount:Lend(one, { studs = 60 }, 3)
 			shelf.Pay(one, "laugh", "laugh")
 			ctx.Bus:Publish("Laughed", one, { size = shelf.Size(one) })

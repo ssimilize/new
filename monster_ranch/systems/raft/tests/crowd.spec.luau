@@ -188,13 +188,30 @@ return function(t)
 				expect(g.root().isles.list[5].at).toBe(false)
 				local at, row = Isles.place(5), Isles.today(g.root().isles.day)[5]
 				g.Mount:Put(p, at.X, at.Y + 1, at.Z, "spec", 0)
-				for _ = 1, row.need do
-					g.h:Call(p, "Raft.Isle", { n = 5, key = 0 })
+				for k = 1, row.need do
+					g.h:Call(p, "Raft.Isle", { n = 5, key = if row.does == "step" then k else 0 })
 					g.h:Advance(1)
 				end
 				expect(g.stars(p) - was).toBe(4) -- a tenth
 			end
 		)
+
+		it("whoever sits on a friend's back is paid when he laughs", function()
+			local g = game(2)
+			local a, b = g.ps[1], g.ps[2]
+			g.on(a, 6, 4)
+			g.on(b, 6, 4)
+			g.h:Advance(1)
+			g.h:Call(b, "Mount.Climb", { user = a.UserId })
+			expect(g.Mount:Behind(b) == a).toBe(true)
+			local was = g.stars(b)
+			for _ = 1, 4 do
+				g.on(a, 6, 4)
+				g.h:Call(a, "Raft.Hop")
+				g.h:Advance(0.5)
+			end
+			expect(g.stars(b) - was).toBe(Config.STARS.laugh)
+		end)
 
 		it("as long as content/Opening says no he is not there, and nothing answers", function()
 			local g = game(1, true)

@@ -92,10 +92,8 @@ local function pull(player: any): any
 		whaled = now
 		ctx:Global().whale = { at = now, till = now + Config.HAULS, user = player.UserId }
 		ctx:DirtyGlobal("whale")
-		for _, one in shelf.ctx:Players() do
-			if shelf.On(one) then
-				shelf.Pay(one, "whale", "whale")
-			end
+		for _, one in shelf.Guests() do
+			shelf.Pay(one, "whale", "whale")
 		end
 	else
 		keep(id, player)

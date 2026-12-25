@@ -21,6 +21,7 @@ local PIECES = 5
 local FLIES = 1.3 -- seconds
 local REST = { boot = 0.7, teapot = 0.8, chair = 0.62, moon = 0.4 } -- how large it lies there
 local ACTS = 0.35 -- seconds between two words to the server
+local AGAIN = 1 -- seconds without a line in the store
 
 function Angler.new(near: any): any
 	return setmetatable({
@@ -151,6 +152,11 @@ function Angler:_mine(dt: number, now: number)
 		if want then
 			ctx.Stage.Sound:Play("plink", { at = Mount:Place().Position })
 		end
+	end
+	-- the server has said no, or has let the line go since: it is asked for again
+	if self.on and want and not line and not air and now - self.said > AGAIN then
+		self.said = now
+		self:_ask("Line", { on = true })
 	end
 	-- the one button of the game says it as well
 	local Hud = ctx:Get("Hud")

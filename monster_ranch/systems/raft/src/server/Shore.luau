@@ -55,14 +55,21 @@ local function act(player: any, args: any): any
 		return { ok = false }
 	end
 	last[player] = { t = now, key = args.key, n = n }
-	if state.at then -- it is done; a key still rings
-		shelf.Tell({ what = "isle", n = n, user = player.UserId, key = args.key, p = row.need, done = false })
+	-- on the piano every step is another key than the one before
+	local same = row.does == "step" and (args.key == 0 or was ~= nil and was.n == n and was.key == args.key)
+	if state.at or same then -- it is done; a key still rings
+		shelf.Tell({ what = "isle", n = n, user = player.UserId, key = args.key, p = state.p, done = false })
 		if row.id == "door" then
 			out(player)
 		end
 		return { ok = true }
 	end
 	hands[n][player] = true
+	for _, other in ctx:Players() do -- and whoever sits on her back
+		if shelf.Mount:Behind(other) == player then
+			hands[n][other] = true
+		end
+	end
 	state.p = math.min(state.p + 1, row.need)
 	local done = state.p >= row.need
 	if done then

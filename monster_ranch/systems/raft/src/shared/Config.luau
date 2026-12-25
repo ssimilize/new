@@ -102,5 +102,6 @@ return {
 	-- ── what it pays: 130 stars for a minute of play (NUMBERS.md 22.42), in full once a day of the land, then a tenth ──
 	STARS = { isle = 43, catch = 65, whale = 130, laugh = 22 },
 	GIVES = { catch = 3, laugh = 2, whale = 1 }, -- so many times a day in full; an islet once each
-	THEN = 0.1, -- the share afterwards
+	THEN = 0.1, -- the share afterwards, and all of it together
+	MOST = 13, -- a minute: whoever only fishes on and on gets no more than a tenth of the full pay
 }
