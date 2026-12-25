@@ -1,12 +1,14 @@
 --[[
 	Pancake sumo, server: he pushes by the clock (shared/Kinds/Sumo), and whoever is in his way is judged when he passes her, by the size
-	she has at that moment. No prompt: he begins when somebody steps onto the pancake.
+	she has at that moment. No prompt: he begins when somebody steps onto the pancake. When a second player stands on it before a match
+	has a point, he steps aside: they push each other (server/Duel).
 
-	open[task].now = see shared; who = { [u<id>] = true } has been on the pancake in this match
+	open[task].now = see shared; duel = see shared/Duel; who = { [u<id>] = true } has been on the pancake in this match
 ]]
 local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
 local Big = require(game:GetService("ReplicatedStorage").Content.Big)
 local Plan = require(Shared.Kinds.Sumo)
+local Duel = require(script.Parent.Parent.Duel)
 
 local Sumo = {}
 
@@ -27,6 +29,7 @@ function Sumo.Open(_shelf: any, place: any, seed: number): any
 		won = 0,
 		lost = 0,
 		fell = false,
+		duel = false,
 		who = {},
 	}
 end
@@ -49,6 +52,9 @@ local function push(shelf: any, place: any, now: any, x: number, z: number, wait
 	local list = on(shelf, place, now)
 	if #list == 0 then
 		rest(shelf, place, now)
+		return
+	elseif now.won + now.lost == 0 and #Duel.On(shelf, place) > 1 then
+		Duel.Begin(shelf, place, now)
 		return
 	end
 	local dx, dz, best = 0, 1, math.huge
@@ -142,7 +148,13 @@ end
 
 function Sumo.Tick(shelf: any, place: any, now: any)
 	local time = shelf.Now()
-	if now.n == 0 then
+	if now.duel then
+		if not Duel.Tick(shelf, place, now) then
+			now.duel = false
+			rest(shelf, place, now)
+		end
+		return
+	elseif now.n == 0 then
 		if time > now.at + 2 and #on(shelf, place, now) > 0 then
 			push(shelf, place, now, now.x, now.z, Plan.GREET)
 		end
@@ -177,13 +189,16 @@ function Sumo.Tick(shelf: any, place: any, now: any)
 end
 
 function Sumo.Idle(shelf: any, place: any, now: any)
-	if now.n > 0 or now.won > 0 or now.lost > 0 then
-		now.won, now.lost, now.who = 0, 0, {}
+	if now.n > 0 or now.won > 0 or now.lost > 0 or now.duel then
+		now.won, now.lost, now.who, now.duel = 0, 0, {}, false
 		rest(shelf, place, now)
 	end
 end
 
-function Sumo.Hint(shelf: any, place: any, now: any, _player: any): any
+function Sumo.Hint(shelf: any, place: any, now: any, player: any): any
+	if now.duel and player then
+		return Duel.Hint(shelf, place, now, player)
+	end
 	local x, z, phase = Plan.at(now, shelf.Now())
 	if phase == "wind" or phase == "slide" then
 		-- beside his way, on the side of the middle

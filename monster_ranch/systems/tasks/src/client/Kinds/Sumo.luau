@@ -6,11 +6,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Ease = require(ReplicatedStorage.Packages.Ease)
 local Plan = require(ReplicatedStorage.Systems.Tasks.Kinds.Sumo)
+local Duel = require(script.Parent.Parent.Duel)
 local Thing = require(script.Parent.Parent.Thing)
 
 local V, CF, TURN = Vector3.new, CFrame.new, CFrame.Angles
 local MADE = 30 -- studs of the pancake as it is built, from the middle to its edge
 local TOP = 0.8 -- how high one stands on it
+local DESK = 1.1 -- where he stands while two others push: beside the pan, looking in
 local BUTTER = Color3.fromRGB(255, 236, 120)
 
 local Sumo = {}
@@ -68,6 +70,15 @@ function Sumo:Show(state: any)
 		end
 		self.thing =
 			Thing.new(shelf, { line = self.plan.line, form = 3, size = 8, own = false, still = true }, 1)
+	end
+	if now.duel and not self.duel then
+		self.duel = Duel.new(shelf, self.place, self.base * CF(0, TOP, 0))
+	elseif not now.duel and self.duel then
+		self.duel:Destroy()
+		self.duel = nil
+	end
+	if self.duel then
+		self.duel:Show(now.duel)
 	end
 	if self.fell ~= now.fell and now.fell then
 		self:_over(now)
@@ -130,7 +141,9 @@ end
 
 function Sumo:_bites(dt: number)
 	-- the pancake is eaten smaller, with a munch
-	local want = Plan.wide(if self.done then 1 else self.now.won + self.now.lost + 1)
+	local want = if self.duel
+		then self.duel:Wide()
+		else Plan.wide(if self.done then 1 else self.now.won + self.now.lost + 1)
 	if want < self.wide - 0.1 and not self.eaten then
 		self.eaten = true
 		self.shelf.Stage.Sound:Play("rustle", { at = self.base.Position, pitch = 0.7 })
@@ -167,6 +180,20 @@ function Sumo:Step(dt: number)
 		berry.model:PivotTo(berry.at * TURN(sway, 0, sway * 0.6))
 	end
 
+	self.streak.Transparency = 1
+	if self.duel then
+		self.duel:Step(dt)
+		self.phase, self.pushed = "duel", nil
+		-- he stands beside the pan and claps, or stamps them in
+		local spot = self.base * CF(math.sin(DESK) * (Plan.PAN + 7), 0, math.cos(DESK) * (Plan.PAN + 7))
+		local ground = shelf.Ground(spot.X, spot.Z)
+		local hop = self.duel:Referee(self.thing)
+		self.thing:Place(
+			CF(spot.X, ground + hop, spot.Z) * TURN(0, DESK, math.sin(time * 5) * 0.06),
+			self.thing:Grow(1)
+		)
+		return
+	end
 	local x, z, phase, share = Plan.at(now, shelf.Now())
 	local at = self:_at(x, z)
 	if phase ~= self.phase or now.n ~= self.pushed then
@@ -181,7 +208,6 @@ function Sumo:Step(dt: number)
 	local look = math.atan2(at.X - me.X, at.Z - me.Z)
 	local studs = self.thing:Grow(if phase == "wait" then 1 else now.size)
 	local place: CFrame
-	self.streak.Transparency = 1
 	if phase == "wind" then
 		local pull = Ease.outCubic(share)
 		place = CF(at)
@@ -300,6 +326,9 @@ end
 
 function Sumo:Destroy()
 	self:_clear()
+	if self.duel then
+		self.duel:Destroy()
+	end
 	self.streak:Destroy()
 	for _, one in { self.pan, self.spatula, self.cake } do
 		self.shelf.Kit:Drop(one)
