@@ -147,7 +147,7 @@ function Light:_base(): any
 	local now = {}
 	for key, value in to do
 		if key ~= "id" and key ~= "paint" and key ~= "rule" then
-			now[key] = mix(from[key], value, u)
+			now[key] = if from[key] == nil then value else mix(from[key], value, u)
 		end
 	end
 	return now
@@ -220,7 +220,9 @@ function Light:_draw(dt: number)
 		for _, push in self._pushes do
 			local share = Ease.inOutSine(push.share)
 			for key, value in push.change do
-				now[key] = mix(now[key], value, share)
+				if now[key] ~= nil then -- a number no look has any more changes nothing (the sunbeams, until 24 Dec 2026)
+					now[key] = mix(now[key], value, share)
+				end
 			end
 		end
 	end

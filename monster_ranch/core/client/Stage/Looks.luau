@@ -7,7 +7,7 @@
 	  soft              softness of shadows        mirror              how much sky the shiny things show
 	  air               colour far things fade into                    dense, offset, clear   (Atmosphere). Its Haze stays 0:
 	                    the smallest bit of it would cover the painted sky
-	  bloom, bloomSize, bloomFrom                  rays                sunbeams
+	  bloom, bloomSize, bloomFrom
 	  light, contrast, colour, tint                colour correction (colour = saturation)
 	  rich              how much of the strength of colour that Measure adds to every look comes into this one (film: 0)
 	  blurFar, blurNear, focus, sharp              depth of field. blurFar stays 0 in every look: it smears the painted
@@ -53,7 +53,6 @@ local BASE = {
 	bloom = 0.35,
 	bloomSize = 22,
 	bloomFrom = 1.4,
-	rays = 0.03,
 	light = 0,
 	contrast = 0.05,
 	colour = 0.05,
@@ -174,7 +173,6 @@ local OWN: { [string]: any } = {
 		offset = 0.3,
 		bloom = 0.4,
 		bloomFrom = 1.6,
-		rays = 0.1,
 		sunGlow = 0.6,
 	},
 	-- A film of 1930: no colour, strong light, grain, dark corners.
@@ -404,7 +402,6 @@ local RULES: { [string]: any } = {
 		bloomSize = 40,
 		bloomFrom = 1.05,
 		sunSize = 0,
-		rays = 0.1,
 	},
 	-- Rose light from one side, blue shade on the other: every thing is two.
 	twins = {
@@ -483,7 +480,7 @@ function Looks.Deep(id: string, zone: number): any
 	local look = table.clone(Looks[id])
 	look.stars, look.grain, look.vignette, look.drift = 0, 0, 0, 0
 	look.tint, look.colour, look.light, look.blurFar = WHITE, 0.06, 0, 0
-	look.sunSize, look.sunGlow, look.rays = 1, 0.8, 0.03
+	look.sunSize, look.sunGlow = 1, 0.8
 	for name, value in own do
 		look[name] = value
 	end
@@ -520,7 +517,6 @@ Looks.Changes = {
 		wash = 1, -- the whole sky: three quarters of gold over blue were a pale green
 		shades = 1,
 		sunGlow = 1,
-		rays = 0.12,
 	},
 	storm = {
 		bright = 1,
@@ -565,7 +561,6 @@ Looks.Changes = {
 		wash = 0.45,
 		high = rgb(0x9CD3FF),
 		low = rgb(0xFFE0B0),
-		rays = 0.12,
 		sunGlow = 0.9,
 	},
 	-- Everything around a rare thing goes dark.
