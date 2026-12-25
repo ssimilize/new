@@ -453,6 +453,9 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 	-- in at once, out slowly
 	local share, see, _, free = Sight.clear(look, focus, from, true)
 	self.share = self:_reach(dt, look, focus, from, share)
+	if who.rides then -- on foot she looks through her own hill; up on it again it is there at once
+		self.glass[who.critter], self.around[who.critter] = nil, nil
+	end
 	self.ctx.Critters.Through(look.bodies, self.glass, who.critter)
 	self.tight = if self.share < 0.4 and free < 1 then self.tight + dt else 0
 	self.seeing = see

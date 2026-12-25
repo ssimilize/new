@@ -200,4 +200,96 @@ return function(t)
 		expect(g.mine:Afoot()).toBe(false)
 		expect(g.c:Problems()).toEqual({})
 	end)
+
+	it("down from a friend's back she stands beside his monster, never in it, however it ends", function()
+		-- strict reader, 25 December 2026: "Put" came at once, that nobody carries her with the next flush; meanwhile the seat took her back
+		local g = game(12, 0)
+		local h, Mount, Big = g.h, g.Mount, g.h:System("Big")
+		local friend = h:Join()
+		local lead = Mount:Lead(friend)
+		for _, large in { 2, 3 } do
+			for how, ends in
+				{
+					function()
+						RobloxMock.rawSet(g.human, "Jump", true) -- the answer to her jump brings her place, and nothing of the riders
+					end,
+					function()
+						Big:SetSize(friend, lead, 1)
+					end,
+					function()
+						Mount:Foot(friend, true)
+					end,
+				} :: { any }
+			do
+				Mount:Foot(friend, false)
+				Mount:Put(friend, -440, 20, 260, "lab", 0)
+				Mount:Put(g.p, -432, 20, 262, "lab", 0)
+				assert(Big:SetSize(friend, lead, large))
+				h:Advance(1)
+				g.c:Advance(0.1)
+				local answer = h:Invoke(g.p, "Mount.Climb", { user = friend.UserId })
+				if answer.data and answer.data.asked then
+					h:Invoke(friend, "Mount.Lift", { user = g.p.UserId })
+				end
+				g.c:Advance(0.1)
+				g.c:Advance(0.5, 1 / 30)
+				expect(Mount:Behind(g.p)).toBe(friend)
+				local frame, places = 0, {}
+				g.c._between = function() -- in the middle between two flushes, which come at the end of a call: "Put" is there in the next frame
+					frame += 1
+					if frame == 2 then
+						ends()
+					elseif frame > 3 then
+						table.insert(places, g.mine:Place().Position)
+					end
+				end
+				g.c:Advance(0.1, 1 / 60)
+				local put = Mount:Where(g.p) -- beside him, says the server
+				RobloxMock.rawSet(g.human, "Jump", false)
+				expect(Mount:Behind(g.p)).toBe(nil)
+				g.c:Advance(0.2, 1 / 60)
+				g.c._between = nil
+				local his, off = Mount:Where(friend), 0
+				for _, at in places do -- not in one single frame anywhere else
+					off = math.max(off, math.sqrt((at.X - put.x) ^ 2 + (at.Z - put.z) ^ 2))
+				end
+				local far = math.sqrt((put.x - his.x) ^ 2 + (put.z - his.z) ^ 2)
+				if off > 1 or far < Rules.SIZES[Big:Size(lead) + 1].studs * 0.35 + 2 then
+					error(
+						string.format(
+							"size %d, way %d: put %.1f studs from his middle, she is %.1f from there",
+							large,
+							how,
+							far,
+							off
+						)
+					)
+				end
+			end
+		end
+		expect(g.c:Problems()).toEqual({})
+	end)
+
+	it("on her hill again it is there in every frame, and the eye does not take it for a stranger", function()
+		local g = game(20, 3)
+		local inside = g.c.kernel.Core.Critters.World.inside
+		for _, wait in { 0.8, 1.1, 1.45, 2 } do
+			g.foot(true)
+			g.c:Advance(0.1)
+			g.c:Advance(wait, 1 / 60)
+			g.foot(false)
+			local rides = 0
+			for _ = 1, 150 do
+				g.c:Advance(1 / 30)
+				rides += if g.mine:Afoot() then 0 else 1
+				local fades = inside.faded[g.mine:Body()]
+				-- on foot she looks through it; that may last a quarter of a second longer
+				if rides > 9 and fades and fades.amount > 0.05 then
+					error(string.format("%.1f s on foot: gone in frame %d on its back", wait, rides))
+				end
+			end
+			expect(rides > 40).toBe(true)
+		end
+		expect(g.c:Problems()).toEqual({})
+	end)
 end

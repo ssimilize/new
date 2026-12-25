@@ -890,6 +890,14 @@ end
 local agree: () -> () -- on foot or not, as the server says (below)
 
 local function placed(at: any)
+	local own = mine()
+	if at.why == "off" and own and own.behind then
+		-- This is here at once, that nobody carries me any more comes with the next flush: until then the seat took me back, and let go of
+		-- me in the middle of his monster.
+		own = table.clone(own)
+		own.behind = false
+		riders["u" .. ctx.Player.UserId] = own
+	end
 	deck = nil -- a place in the world; on a deck she gets on again by herself
 	if not me then
 		me = Motion.new(at.x, at.y, at.z, at.r or 0, 0)
@@ -1767,7 +1775,7 @@ local function look(who: any): any
 	local front = row and row.behind and bodies[row.behind]
 	local under = front or own
 	local list = line.bodies
-	if os.clock() < line.till and line.who == under then
+	if os.clock() < line.till and line.who == under and line.foot == me.foot then
 		for _, some in { list, line.small } do
 			for _, one in some do
 				local at, right = one.critter.place.Position, one.critter.place.RightVector
@@ -1776,7 +1784,7 @@ local function look(who: any): any
 		end
 		return line
 	end
-	line.till, line.who = os.clock() + 0.2, under
+	line.till, line.who, line.foot = os.clock() + 0.2, under, me.foot -- on foot my own is one of the others
 	table.clear(list)
 	table.clear(line.small)
 	for _, critter in ctx.Critters.Near(who.at, 320) do
@@ -1956,6 +1964,7 @@ function Mount.Start()
 				seats = Seats[seen.line],
 				hull = if seen.critter then Sight.hull(seen.critter.line, seen.critter.form) else nil,
 				critter = seen.critter,
+				rides = seen.critter ~= nil and not me.foot,
 				aim = if elsewhere then elsewhere.aim else nil,
 			}
 		end)

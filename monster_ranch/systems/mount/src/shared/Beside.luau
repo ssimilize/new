@@ -38,7 +38,9 @@ function Beside.new(me: any): any
 	local pal = table.clone(me)
 	pal.foot, pal.law, pal.flat, pal.run, pal.climbs, pal.glides = nil, nil, 0, 0, false, false
 	pal.want, pal.mood, pal.goes = 0, "waits", false
-	pal.rests, pal.side, pal.jumps, pal.stuck, pal.best = 0, 0, 0, 0, math.huge
+	-- `side` and `stuck` in here are Motion's own (which way round a wall): for a day both files wrote into them, and nobody got round a house
+	pal.side, pal.stuck = 0, 0
+	pal.rests, pal.flank, pal.jumps, pal.waited, pal.best = 0, 0, 0, 0, math.huge
 	return pal
 end
 
@@ -127,7 +129,7 @@ end
 function Beside.put(pal: any, her: any, world: any)
 	local ax, az = -sin(her.yaw), -cos(her.yaw)
 	local gap = wide(pal) + PAL.gap
-	local side = if pal.side == 0 then 1 else pal.side
+	local side = if pal.flank == 0 then 1 else pal.flank
 	local x, z = her.x + (-az * side - ax) * gap, her.z + (ax * side - az) * gap
 	local wide, step = Config.FEEL[pal.size + 1].wide * pal.tall, Config.FEEL[pal.size + 1].step
 	local y = max(world.ground(x, z, her.y), -1e3)
@@ -135,7 +137,7 @@ function Beside.put(pal: any, her: any, world: any)
 	pal.x, pal.y, pal.z = x, max(world.ground(x, z, her.y), -1e3), z
 	pal.vx, pal.vy, pal.vz, pal.air, pal.on = 0, 0, 0, false, nil
 	pal.yaw = atan2(pal.x - her.x, pal.z - her.z)
-	pal.goes, pal.best, pal.stuck = false, math.huge, 0
+	pal.goes, pal.best, pal.waited = false, math.huge, 0
 end
 
 local input = { x = 0, z = 0, hold = false, press = false }
@@ -153,12 +155,12 @@ function Beside.step(pal: any, her: any, dt: number, world: any): { any }
 	local dx, dz = pal.x - her.x, pal.z - her.z
 	local far = sqrt(dx * dx + dz * dz)
 	local across = dx * rx + dz * rz
-	if pal.side == 0 or abs(across) > gap * 0.4 then
-		pal.side = if across >= 0 then 1 else -1
+	if pal.flank == 0 or abs(across) > gap * 0.4 then
+		pal.flank = if across >= 0 then 1 else -1
 	end
 	-- beside her and a little behind, so that she is seen from the eye behind her
-	local gx = her.x + rx * pal.side * gap - ax * gap * 0.35
-	local gz = her.z + rz * pal.side * gap - az * gap * 0.35
+	local gx = her.x + rx * pal.flank * gap - ax * gap * 0.35
+	local gz = her.z + rz * pal.flank * gap - az * gap * 0.35
 	if pal.called then
 		gx, gz = her.x, her.z
 	end
@@ -224,14 +226,14 @@ function Beside.step(pal: any, her: any, dt: number, world: any): { any }
 	-- too far, or there is no way: it is simply there
 	if pal.goes and far > gap * 2.5 then
 		if off < pal.best - 0.5 then
-			pal.best, pal.stuck = off, 0
+			pal.best, pal.waited = off, 0
 		else
-			pal.stuck += dt
+			pal.waited += dt
 		end
 	else
-		pal.best, pal.stuck = math.huge, 0
+		pal.best, pal.waited = math.huge, 0
 	end
-	if far > PAL.lost + pal.tall * 0.5 or pal.stuck > PAL.stuck then
+	if far > PAL.lost + pal.tall * 0.5 or pal.waited > (if pal.called then PAL.waits else PAL.stuck) then
 		Beside.put(pal, her, world)
 		pal.jumps += 1
 	end

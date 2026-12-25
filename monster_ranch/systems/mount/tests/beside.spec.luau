@@ -232,6 +232,50 @@ return function(t)
 			end
 		end)
 
+		it(
+			"behind cottages, wherever she stands: it comes round them, and called she has it in under five seconds",
+			function()
+				-- strict reader, 25 December 2026: both files kept their own things in `side` and `stuck`; it stood behind the houses for ever, along
+				-- a wall it ran away from her, and after six seconds SHE was moved to it
+				for size = 1, 2 do
+					for _, called in { false, true } do
+						for x = -60, 60, 30 do
+							local world = meadow({
+								{ "toon/cottage", 0, -60 },
+								{ "toon/cottage", 24, -60 },
+								{ "toon/cottage", -24, -60 },
+							})
+							local pal, her = off(size)
+							run(pal, her, 5, 0, 0, world)
+							her.x, her.z = x, -110
+							pal.called = if called then "call" else nil
+							local seconds, most = 0, between(pal, her)
+							while not Beside.near(pal, her) and seconds < 12 do
+								run(pal, her, 0.1, 0, 0, world)
+								seconds += 0.1
+								most = math.max(most, between(pal, her))
+							end
+							if
+								seconds > (if called then 4 else 8)
+								or most > between({ x = 0, z = 0 }, her) + 25
+							then
+								error(
+									string.format(
+										"size %d, she at %d, called %s: %.1f s, up to %.0f studs away",
+										size,
+										x,
+										tostring(called),
+										seconds,
+										most
+									)
+								)
+							end
+						end
+					end
+				end
+			end
+		)
+
 		it("somebody put her somewhere else: it is there too", function()
 			local pal, her = off(2)
 			local world = meadow()

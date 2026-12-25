@@ -114,7 +114,8 @@ return {
 		sits = 4, -- and until it sits down
 		touch = 1.1, -- studs to its fur when she strokes it
 		lost = 260, -- studs, and half its height more: from there it does not run any more, it is there
-		stuck = 4, -- seconds without getting nearer
+		stuck = 4, -- seconds without getting nearer: then it is simply there
+		waits = 1.2, -- the same when it is called: she stands there and looks for it
 		called = 1.35, -- so many times as fast it comes when it is called
 		-- By itself: whoever runs straight ahead for so long, so long after she has hopped off, is picked up at a gallop. Not among houses,
 		-- not at a ranch, and not again when she hops off right after it: then she wants to walk.
