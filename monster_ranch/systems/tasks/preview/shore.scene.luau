@@ -1,0 +1,23 @@
+-- Before Aunt Pancake: the lamps, the moles' cart and the bowl of cream, each from afar and from near, on Jelly's own ground.
+-- python tools/shot.py tasks/shore --strip 3 --size 844x390
+return function(s)
+	local Film = require("../tests/Film")
+	local f = Film.new(s, { task = "drop_lamps", at = { 0, 90 }, size = 1, lights = 3, sight = 320 })
+	s:Step(1.2)
+	s:Shot("lamps, from 90 studs")
+	f:Go(0, 34)
+	s:Step(1.2)
+	s:Shot("lamps, near")
+	f:At("syrup_cart", 0, 90, 1)
+	s:Step(1.5)
+	s:Shot("cart, from 90 studs")
+	f:Go(0, 36)
+	s:Step(1.2)
+	s:Shot("cart, near")
+	f:At("cream_bowl", 0, 120, 1)
+	s:Step(1.5)
+	s:Shot("bowl, from 120 studs")
+	f:Go(0, 56)
+	s:Step(1.2)
+	s:Shot("bowl, near: does it stand in the ground all round")
+end
