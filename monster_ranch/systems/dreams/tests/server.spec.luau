@@ -16,7 +16,9 @@ return function(t)
 	local function world(team)
 		team = team or TEAM
 		local where, taken, notes =
-			{}, {}, {
+			{},
+			{},
+			{
 				memories = {},
 				offers = {},
 				trust = {},
@@ -292,10 +294,248 @@ return function(t)
 			-- And the first dream of a day sews a quarter of a heart, where she had lain down.
 			local land = t.Content("Lands").at(5, 5)
 			expect(w.notes.sewn).toEqual({ [land .. " dream1"] = true })
-			w.h:Section(q, "Dreams").woken.day -= 1
-			w.h:Call(q, "Dreams.Wake")
-			expect(#w.notes.offers).toBe(2)
+			w.h:Advance(86400)
+			first()
+			expect(Bag:Count(p, "star", "all")).toBe(220)
+			expect(w.notes.sewn).toEqual({ [land .. " dream1"] = true, [land .. " dream2"] = true })
+			-- Lain down and up again is no dream.
+			w.h:Advance(86400)
+			w.h:Call(p, "Dreams.Begin", IDS)
+			w.h:Call(p, "Dreams.Wake")
+			expect(w.notes.sewn[land .. " dream3"]).toBe(nil)
 		end)
+
+		it("does not open a door for the lazy", function()
+			local w = world()
+			local p = w.join(2)
+			local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+			local function ask(floor, door)
+				w.h:Advance(1)
+				return w.h:Reject(p, "Dreams.Reach", { dream = id, floor = floor, door = door })
+			end
+			w.door(p, 0)
+			expect(ask(2, 0)).toBe("Not just now.") -- at once
+			w.h:Advance(25)
+			expect(ask(3, 0)).toBe("Not just now.") -- two floors in one
+			expect(ask(2, 0)).toBe("There is still something in the way.")
+			w.solve(p)
+			w.h:Advance(2)
+			w.stand(p, w.made(p).start, 0, 0)
+			expect(ask(2, 0)).toBe("This door is for another size.") -- from afar
+			w.door(p, 0)
+			expect(ask(2, 2)).toBe("This door is for another size.")
+			expect(w.h:Reject(p, "Dreams.Begin", IDS)).toBe("You are dreaming already.")
+			w.h:Advance(1)
+			w.h:Call(p, "Dreams.Reach", { dream = id, floor = 2, door = 0 })
+			expect(w.row(p).door).toBe(0)
+		end)
+
+		it("wakes any time, and nothing is lost when somebody just leaves", function()
+			local w = world()
+			local p = w.join(2)
+			local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+			w.solve(p)
+			w.h:Advance(60)
+			w.door(p, 0)
+			w.h:Call(p, "Dreams.Reach", { dream = id, floor = 2, door = 0 })
+			w.h:Call(p, "Dreams.Wake")
+			expect(w.h:Section(p, "Dreams").depth).toBe(1)
+			expect(w.h:System("Bag"):Count(p, "star", "all")).toBe(110)
+			w.h:Advance(3)
+			w.h:Call(p, "Dreams.Begin", IDS)
+			w.h:Leave(p)
+			expect(w.taken[p]).toBe(nil)
+			local q = w.join(2)
+			expect(next(w.h:Client(q).global.Dreams.open)).toBe(nil)
+		end)
+
+		it(
+			"lets a friend in, lets him open rooms for all, and lets go what is too much for who is left",
+			function()
+				local w = world()
+				local p, q = w.join(9), w.join(0)
+				w.friends(p, q)
+				local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+				w.h:Call(q, "Dreams.Enter", { dream = id })
+				expect(#w.row(p).users).toBe(2)
+				expect(w.row(q)).toBe(w.row(p))
+				w.solve(p, 1)
+				expect(w.row(q).done[1]).toBe(true)
+				w.h:Leave(p)
+				expect(#w.row(q).users).toBe(1)
+				local row, made = w.row(q), w.made(q)
+				for index, room in made.rooms do
+					local kit = { lights = 1, team = row.kit.team, calls = {} }
+					expect(row.done[index] or #Solver.ways(room, made.troubles, kit) > 0).toBe(true)
+				end
+			end
+		)
+
+		it("opens on her own day 15 and with the release; as a guest she may dream from the first", function()
+			local w = world()
+			local p, q = w.join(9), w.join(0)
+			w.friends(p, q)
+			w.h:Session(q, "Dreams").came += 1 -- it is only her day 14
+			expect(w.h:Reject(q, "Dreams.Begin", IDS)).toBe(
+				"Your friends do not dream yet. Jump into the dream of somebody else!"
+			)
+			local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+			w.h:Call(q, "Dreams.Enter", { dream = id })
+			expect(w.row(q)).toBe(w.row(p))
+			w.h:Session(q, "Dreams").came -= 1
+			w.h:Call(q, "Dreams.Wake")
+			w.h:Advance(2)
+			local Opening = t.Content("Opening")
+			Opening.pretend(34)
+			expect(w.h:Reject(q, "Dreams.Begin", IDS)).toBe(
+				"Your friends do not dream yet. Jump into the dream of somebody else!"
+			)
+			w.h:Advance(2)
+			Opening.pretend(35)
+			expect(w.h:Call(q, "Dreams.Begin", IDS).dream ~= nil).toBe(true)
+			Opening.pretend(nil)
+		end)
+
+		it(
+			"dreams the dream of the week at home, the same for everybody, and tells friends how deep",
+			function()
+				local w = world()
+				local Weekly, Calendar = shared("Weekly"), t.Content("Calendar")
+				local p, q = w.join(9), w.join(9)
+				local ids = { ids = IDS.ids, week = true }
+				w.notes.site[p] = { x = 900, z = 0 }
+				w.h:Call(p, "Dreams.Begin", ids)
+				expect(w.row(p).week).toBe(false) -- not at home: her own
+				w.h:Call(p, "Dreams.Wake")
+				w.h:Advance(3)
+				w.notes.site[p], w.notes.site[q] = { x = 0, z = 0 }, { x = 0, z = 0 }
+				local id = w.h:Call(p, "Dreams.Begin", ids).dream
+				w.h:Call(q, "Dreams.Begin", ids)
+				local a, b, week = w.row(p), w.row(q), Calendar.week(w.h.adapters.Clock.Unix())
+				expect(a.week).toBe(week)
+				for _, key in { "seed", "place", "trouble", "wish", "first", "allows", "kit" } do
+					expect(a[key]).toEqual(b[key])
+				end
+				expect(a.floor).toBe(1)
+				expect(Weekly.of(week).seed).toBe(a.seed)
+				w.solve(p)
+				w.h:Advance(40)
+				w.door(p, 0)
+				w.h:Call(p, "Dreams.Reach", { dream = id, floor = 2, door = 0 })
+				w.h:Call(p, "Dreams.Wake")
+				local save = w.h:Section(p, "Dreams")
+				expect(save.week).toEqual({ id = week, depth = 1 })
+				expect(save.depth).toBe(0) -- her own dreams begin where they did
+				expect(w.h.adapters.boards[Weekly.board(week)][p.UserId]).toBe(1)
+				-- A stranger sees nothing of it, a friend does; also when she has gone.
+				expect(#w.h:Call(q, "Dreams.Lamps").lamps).toBe(0)
+				local r = w.join(0)
+				w.h.adapters.friends[r.UserId] = { [p.UserId] = true }
+				local user = p.UserId
+				w.h:Leave(p)
+				expect(w.h:Call(r, "Dreams.Lamps").lamps).toEqual({ { user = user, depth = 1 } })
+			end
+		)
+
+		it("lets in only who stands at the bubble, and leaves the sleepers to their friend", function()
+			local w = world()
+			local p, q = w.join(9), w.join(9)
+			w.friends(p, q)
+			local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+			w.where[q] = { x = 900, y = 0, z = 5, r = 0 }
+			expect(w.h:Reject(q, "Dreams.Enter", { dream = id })).toBe("Too far away.")
+			w.where[q] = { x = 20, y = 0, z = 5, r = 0 }
+			w.h:Advance(2)
+			w.h:Call(q, "Dreams.Enter", { dream = id })
+			local before = w.row(p).sleepers[1].calls
+			expect(w.h:Reject(q, "Dreams.Call", { dream = id, id = "m1" })).toBe(
+				"Only its friend can call it."
+			)
+			expect(w.row(p).sleepers[1].calls).toBe(before)
+		end)
+
+		it("does not lose whom she woke kindly when her connection breaks", function()
+			local w = world()
+			local p = w.join(9)
+			local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+			w.solve(p)
+			w.h:Advance(60)
+			w.door(p, 0)
+			w.h:Call(p, "Dreams.Reach", { dream = id, floor = 2, door = 0 })
+			w.row(p).wished = true
+			w.h:Leave(p)
+			expect(#w.notes.joined).toBe(1)
+			expect(w.notes.joined[1].line).toBe(TEAM[1].line)
+			expect(#w.notes.offers).toBe(0)
+		end)
+
+		it(
+			"lets in friends and whoever is invited, nobody through a shut gate, and says so on the row",
+			function()
+				local w = world()
+				local p, friend, guest, stranger = w.join(9), w.join(0), w.join(0), w.join(0)
+				w.friends(p, friend)
+				w.notes.invited[guest] = p
+				local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+				expect(w.row(p).asked).toEqual({ ["u" .. guest.UserId] = true })
+				expect(w.h:Reject(stranger, "Dreams.Enter", { dream = id })).toBe(
+					"Only friends come into this dream."
+				)
+				w.notes.shut[p] = true
+				expect(w.h:Reject(friend, "Dreams.Enter", { dream = id })).toBe(
+					"Only friends come into this dream."
+				)
+				w.notes.shut[p] = nil
+				w.h:Advance(2)
+				w.h:Call(friend, "Dreams.Enter", { dream = id })
+				w.h:Call(guest, "Dreams.Enter", { dream = id })
+				expect(#w.row(p).users).toBe(3)
+			end
+		)
+
+		it(
+			"gives the presents of a wish for a floor one has walked, once a real day from each sleeper",
+			function()
+				local w = world()
+				local p, q = w.join(9), w.join(0)
+				w.friends(p, q)
+				local id = w.h:Call(p, "Dreams.Begin", IDS).dream
+				w.row(p).wished = true
+				for _ = 1, 3 do -- in and out
+					w.h:Call(q, "Dreams.Enter", { dream = id })
+					w.h:Call(q, "Dreams.Wake")
+					w.h:Advance(2)
+				end
+				expect(#w.notes.offers).toBe(0)
+				-- She comes in and stands where she was put: the floor is not hers.
+				w.h:Call(q, "Dreams.Enter", { dream = id })
+				w.solve(p)
+				w.h:Advance(60)
+				w.door(p, 0)
+				w.h:Call(p, "Dreams.Reach", { dream = id, floor = 2, door = 0 })
+				expect(w.h:System("Bag"):Count(p, "star", "all") > 0).toBe(true)
+				expect(w.h:System("Bag"):Count(q, "star", "all")).toBe(0)
+				-- The next one she walks as well.
+				w.solve(p, 1)
+				w.stand(q, w.made(q).rooms[1], 0, Config.ROOM.long)
+				w.h:Advance(1)
+				w.solve(p)
+				w.h:Advance(60)
+				w.door(p, 0)
+				w.h:Call(p, "Dreams.Reach", { dream = id, floor = 3, door = 0 })
+				for _ = 1, 3 do
+					w.h:Call(q, "Dreams.Wake")
+					w.h:Advance(2)
+					w.where[q] = { x = 5, y = 0, z = 5, r = 0 }
+					w.h:Call(q, "Dreams.Enter", { dream = id })
+				end
+				expect(#w.notes.offers).toBe(1)
+				-- Tomorrow it has something for her again.
+				w.h:Section(q, "Dreams").woken.day -= 1
+				w.h:Call(q, "Dreams.Wake")
+				expect(#w.notes.offers).toBe(2)
+			end
+		)
 
 		it("keeps the last door for the dreamer while she is there", function()
 			local w = world()
