@@ -5,6 +5,8 @@
 	really stands there (Land.Things), so every land and every round has its own, and nobody has to write a list.
 
 		Seek.make(seed, place) -> { { recipe, x, z, r, scale, wide, tall, size, line } }      the same on both sides
+		Seek.twins(place, size) -> { thing }          what somebody of this size can play round this stump
+		Seek.twin(place, x, z, size) -> row | nil     a player who stands still there is one of them: a row as in make
 		Seek.reach(row, size) -> studs from the middle of the thing within which somebody of this size touches it
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,6 +19,14 @@ local Seek = {}
 
 Seek.COUNT = 4 -- seconds one counts with closed eyes
 Seek.TIME = 240 -- after that they come out by themselves and laugh
+Seek.LONG = 14 -- so long one counts when somebody else is there: players hide too
+Seek.CROWD = 90 -- studs from the stump: whoever is there when it begins may hide
+Seek.MOST = 4 -- players who hide; for each of them one of the five sits down again
+Seek.OUT = { 2, 4, 1, 3 } -- in this order
+Seek.STILL = 0.8 -- seconds she has to stand still
+Seek.STEP = 2 -- studs: so far she may slip without being seen
+Seek.TURNS = 2 -- so often she may become another thing after the counting
+Seek.LAST = 40 -- seconds the last ones are looked for when all others are found: then they have won
 Seek.WANT = { 2, 2, 1 } -- how many of each size
 Seek.NEAR, Seek.FAR = 42, 185 -- studs from the stump
 local TALL = { { 1.5, 5.5 }, { 7, 15 }, { 17, 37 } } -- what a kitten, a horse, a house can play
@@ -46,11 +56,24 @@ local function firm(x: number, z: number, r: number): boolean
 	return high - low < 1.5 + r * 0.35
 end
 
-local cache: any = {}
+-- One of those who may be played round this stump.
+local function plays(thing: any, place: any): boolean
+	local size, far = class(thing), math.sqrt((thing.x - place.x) ^ 2 + (thing.z - place.z) ^ 2)
+	return size ~= nil
+		and not thing.on
+		and not thing.flat
+		and thing.wide < Big.SIZES[size + 1].studs * 2.2 + 4
+		and far > Seek.NEAR
+		and far < Seek.FAR
+		and math.abs(Things.place(thing).Position.Y - Ground.Height(thing.x, thing.z)) < 6
+end
+
+local cache: any, held = {}, 0
 
 function Seek.make(seed: number, place: any): { any }
-	if cache.seed == seed and cache.id == place.id then
-		return cache.rows
+	local name = `{place.id} {seed} {place.x} {place.z}`
+	if cache[name] then
+		return cache[name]
 	end
 	local rng = Rng.new(seed)
 	local around: { any }, could: { { any } } = {}, { {}, {}, {} }
@@ -58,17 +81,8 @@ function Seek.make(seed: number, place: any): { any }
 		local far = math.sqrt((thing.x - place.x) ^ 2 + (thing.z - place.z) ^ 2)
 		if far < Seek.FAR + 40 and thing.wide then
 			table.insert(around, thing)
-			local size = class(thing)
-			if
-				size
-				and not thing.on
-				and not thing.flat
-				and thing.wide < Big.SIZES[size + 1].studs * 2.2 + 4
-				and far > Seek.NEAR
-				and far < Seek.FAR
-				and math.abs(Things.place(thing).Position.Y - Ground.Height(thing.x, thing.z)) < 6
-			then
-				table.insert(could[size + 1], thing)
+			if plays(thing, place) then
+				table.insert(could[class(thing) :: number + 1], thing)
 			end
 		end
 	end
@@ -121,8 +135,47 @@ function Seek.make(seed: number, place: any): { any }
 			end
 		end
 	end
-	cache = { seed = seed, id = place.id, rows = rows }
+	held += 1
+	if held > 12 then
+		cache, held = {}, 1
+	end
+	cache[name] = rows
 	return rows
+end
+
+local near: any = {}
+
+function Seek.twins(place: any, size: number): { any }
+	if near.id ~= place.id or near.x ~= place.x or near.z ~= place.z then
+		near = { id = place.id, x = place.x, z = place.z, by = { {}, {}, {}, {} } }
+		for _, thing in Things.of(place.land) do
+			if thing.wide and plays(thing, place) then
+				table.insert(near.by[class(thing) :: number + 1], thing)
+			end
+		end
+	end
+	return near.by[size + 1]
+end
+
+function Seek.twin(place: any, x: number, z: number, size: number): any
+	local best, least = nil, Big.SIZES[size + 1].studs * 0.6 + 12
+	for _, thing in Seek.twins(place, size) do
+		local far = math.sqrt((thing.x - x) ^ 2 + (thing.z - z) ^ 2) - thing.wide / 2
+		if far < least then
+			best, least = thing, far
+		end
+	end
+	return best
+		and {
+			recipe = best.recipe,
+			x = x,
+			z = z,
+			r = (x * 0.37 + z * 0.61) % (2 * math.pi),
+			scale = best.scale,
+			wide = best.wide,
+			tall = best.tall,
+			size = size,
+		}
 end
 
 function Seek.reach(row: any, size: number): number
