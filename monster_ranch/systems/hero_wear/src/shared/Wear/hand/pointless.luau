@@ -64,6 +64,13 @@ return {
 				w.Cut.split(shape, function(_, _, _, x: number, y: number, z: number)
 					return (0.62 * x - 0.3 * y + 0.55 * z - 0.45) * 0.3
 				end, Foil.tone(blade))
+				if tip then
+					-- A long light on each half of the blade: air in rubber, not a board.
+					w.Cut.split(shape, function(x: number, y: number, z: number): number
+						local along_ = math.max(math.min(y - 0.38, 0.82 - y), math.min(y - 1.08, 1.92 - y))
+						return math.min((math.cos(math.atan2(x, -z) - 0.55) - 0.955) * 0.5, along_ * 0.12)
+					end, light)
+				end
 			end
 			w:Put(shape, {
 				name = name,

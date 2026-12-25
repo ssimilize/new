@@ -1,7 +1,7 @@
 --!native
 --[[
 	Stands on End: a head of wool that has been in the dryer. All of it stands straight up, a tower of puffs with a round end that leans a
-	little to her left. When she stands still, it shivers, single hairs stand off, and now and then a spark jumps. Nothing hangs down.
+	little to her left; two rows of smaller puffs go down over her ears to the neck (smooth hair there was a bathing cap). When she stands still, it shivers, single hairs stand off, and now and then a spark jumps. Nothing hangs down.
 	Page: design/hero/lands/fluff.md.
 ]]
 local V = Vector3.new
@@ -17,11 +17,11 @@ local rad, sin, cos, clamp, max = math.rad, math.sin, math.cos, math.clamp, math
 
 local OWN = 0xFFE07A -- the hair it was drawn in
 
--- Clean over the brow, high before the ears and in the neck: it all went up.
+-- Clean over the brow, high before the ears and in the neck.
 local LINE = Shell.line({
-	{ 0, 0.56 },
-	{ 28, 0.52 },
-	{ 46, 0.38 },
+	{ 0, 0.68 },
+	{ 28, 0.63 },
+	{ 46, 0.45 },
 	{ 58, 0.08 },
 	{ 68, -0.34 },
 	{ 80, -0.58 },
@@ -31,6 +31,8 @@ local LINE = Shell.line({
 
 -- The tower: { height, how far it reaches out, how many puffs, how large, turn of the first }
 local FLOORS = {
+	{ -0.6, 0.86, 11, 0.24, 16 },
+	{ -0.26, 0.98, 11, 0.32, 0 },
 	{ 0.18, 1.0, 9, 0.43, 0 },
 	{ 0.66, 1.02, 9, 0.46, 20 },
 	{ 1.12, 0.86, 8, 0.46, 0 },
@@ -90,7 +92,7 @@ return {
 	tier = 4,
 	channels = { "hair", "tip", "glow" },
 	line = { front = 0.66, side = 0.16, shade = 0.12 },
-	cap = { back = -0.5, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
+	cap = { back = -0.5, lift = 0.1, cell = 0.3, ink = false, ring = 200, ears = false },
 	back = function(w, hair)
 		Fluff.soft(w, function()
 			local o = start(w, hair)
@@ -98,11 +100,14 @@ return {
 			o.name, o.bind = "tower", bind
 			o.balls = {}
 			for i, one in FLOORS do
+				if w.far and i == 1 then
+					continue
+				end
 				for k = 0, one[3] - 1 do
 					local a = rad(one[5] + 360 * k / one[3])
 					local s, z = sin(a), -cos(a)
 					-- (Before the face there is a row of its own.)
-					if i <= 2 and z < -0.3 then
+					if i <= 4 and z < (if i <= 2 then -0.12 else -0.3) then
 						continue
 					end
 					local n = i * 3.1 + k * 1.7
@@ -191,7 +196,7 @@ return {
 				bind = bind,
 				home = "neck",
 				finish = "matt",
-				line = 0.018,
+				line = false, -- (seen from the tip, a line around a hair is a black splinter)
 				thin = false,
 				tones = false,
 			})
@@ -254,13 +259,15 @@ return {
 			o.domes, o.fine = 11, 4
 			for _, one in
 				{
-					{ 0.04, 1.0, -0.62, 0.42 },
-					{ 0.55, 0.92, -0.58, 0.4 },
-					{ -0.52, 0.95, -0.58, 0.42 },
-					{ 0.94, 0.56, -0.38, 0.38 },
-					{ -0.94, 0.58, -0.38, 0.38 },
-					{ 1.08, 0.12, -0.2, 0.3 },
-					{ -1.08, 0.12, -0.2, 0.3 },
+					{ 0.04, 0.95, -0.64, 0.42 },
+					{ 0.55, 0.88, -0.6, 0.4 },
+					{ -0.52, 0.91, -0.6, 0.42 },
+					{ 0.94, 0.52, -0.4, 0.38 },
+					{ -0.94, 0.54, -0.4, 0.38 },
+					{ 1.08, 0.08, -0.22, 0.3 },
+					{ -1.08, 0.08, -0.22, 0.3 },
+					{ 1.05, -0.3, -0.16, 0.25 },
+					{ -1.05, -0.3, -0.16, 0.25 },
 				}
 			do
 				table.insert(o.balls, one)

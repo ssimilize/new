@@ -56,8 +56,8 @@ local function kit(w: any): (any, any, any, any)
 			Foil.twist(w, places, r, {
 				colour = if odd then c.tip else c.hair,
 				light = light,
-				sides = if far then 5 else 9,
-				ink = if far then 4 else 6,
+				sides = if far then 5 else 8,
+				ink = if far then 4 else 5,
 			}),
 			{
 				name = name,
@@ -184,8 +184,8 @@ return {
 				Foil.twist(w, places, r, {
 					colour = c.hair,
 					light = light,
-					sides = if far then 5 else 10,
-					ink = if far then 4 else 7,
+					sides = if far then 5 else 8,
+					ink = if far then 4 else 6,
 				}),
 				{
 					name = "pigtail",

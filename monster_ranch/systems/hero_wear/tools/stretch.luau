@@ -1,7 +1,7 @@
 --[[
 	Is anything of an outfit drawn out like chewing gum when she moves? lune run systems/hero_wear/tools/stretch dontletgo taketwo
 	Dresses the whole set, lets her stand, run, fall and fly, and names every place where an edge gets much longer than it was sewn:
-	one end hangs on the head, the other on a tail that swings. In a picture it is a flat plank without an outline, and one sees it
+	one end hangs on the head, the other on a tail that swings (the two sides of the | in a line). In a picture it is a flat plank without an outline, and one sees it
 	only in the one pose that swings far enough. No name = every set. Prints the place in the bind pose (x: her right, y: up, z: behind).
 ]]
 local process = require("@lune/process")
@@ -62,6 +62,16 @@ for _, set in names do
 		return Loader.get(home[path])
 	end, false)
 	local found: { [string]: any } = {}
+	-- Whose bone is it? A joint of her body, or a chain with its name.
+	local whose: { [number]: string } = {}
+	for joint, index in Figure.INDEX do
+		whose[index] = joint
+	end
+	for _, chain in hero.chains do
+		for i, bone in chain.bones do
+			whose[bone] = tostring(chain.name) .. " " .. i
+		end
+	end
 	for _, act in ACTS do
 		local mover, sway = Poses.new(act[1]), Sway.new(hero.chains)
 		mover.Hold = true
@@ -117,12 +127,22 @@ for _, set in names do
 							local m = (a[1] + b[1]) / 2
 							local key = string.format("%.0f %.0f %.0f", m.X * 2, m.Y * 2, m.Z * 2)
 							if not found[key] or found[key].by < after - before then
+								local function hangs(n: number): string
+									local all = {}
+									for k, bone in group.ids[n] do
+										if group.shares[n][k] > 0.15 then
+											table.insert(all, whose[bone] or tostring(bone))
+										end
+									end
+									return table.concat(all, " + ")
+								end
 								found[key] = {
 									by = after - before,
 									pose = act[1],
 									at = m,
 									before = before,
 									after = after,
+									what = hangs(one) .. "  |  " .. hangs(two),
 								}
 							end
 						end
@@ -144,13 +164,14 @@ for _, set in names do
 		local one = list[i]
 		print(
 			string.format(
-				"    %-6s from %.2f to %.2f studs at %5.2f %5.2f %5.2f",
+				"    %-6s from %.2f to %.2f studs at %5.2f %5.2f %5.2f   %s",
 				one.pose,
 				one.before,
 				one.after,
 				one.at.X,
 				one.at.Y,
-				one.at.Z
+				one.at.Z,
+				one.what
 			)
 		)
 	end

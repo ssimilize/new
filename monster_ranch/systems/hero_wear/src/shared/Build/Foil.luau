@@ -389,8 +389,8 @@ function Foil.twist(w: Any, places: { Vector3 }, r: { number }, o: Any?): Any
 	end, {
 		colour = colour,
 		uneven = 0,
-		sides = m.sides or 9,
-		ink = m.ink or 7,
+		sides = m.sides or 8,
+		ink = m.ink or 6,
 		ends = 1,
 		closed = m.closed,
 	})

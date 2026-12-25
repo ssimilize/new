@@ -64,6 +64,7 @@ return {
 				end
 				w:Put(shape, own)
 			end
+			-- (Tufts have no line: seen from their tip it was all one saw of them, black splinters in the wool.)
 			local trunk = Fluff.new(w, ROWS, { size = 0.33, seed = 3, deep = 0.055 })
 			local coat =
 				trunk:Loft({ sides = if far then 11 else 30, colour = wool, bottom = false, top = false })
@@ -73,14 +74,14 @@ return {
 				put(
 					trunk:Tufts({ every = 3, long = 0.1, colour = wool }),
 					"tufts",
-					{ bind = Torso.bind(w), line = 0.022 }
+					{ bind = Torso.bind(w), line = false }
 				)
 			end
 			w:Cover(w.Field.column({
 				{ 1.66, 0.6, 0.54, 0.57 },
 				{ 2.2, 0.67, 0.6, 0.62 },
 				{ 2.7, 0.6, 0.53, 0.54 },
-				{ 3.05, 0.42, 0.38, 0.4 },
+				{ 3.12, 0.42, 0.38, 0.4 },
 			}, 0.03))
 
 			-- Three balls each.
@@ -93,7 +94,7 @@ return {
 				put(
 					arm:Tufts({ every = 4, long = 0.085, colour = wool }),
 					"tufts",
-					{ on = "arm", bind = "limb", line = 0.02 }
+					{ on = "arm", bind = "limb", line = false }
 				)
 			end
 			local back = w.Figure.bind("rightshoulder"):Inverse()
@@ -112,7 +113,7 @@ return {
 				put(
 					ring:Tufts({ every = 3, first = 2, long = 0.12, colour = wool }),
 					"tufts",
-					{ bind = Torso.bind(w), line = 0.022 }
+					{ bind = Torso.bind(w), line = false }
 				)
 			end
 

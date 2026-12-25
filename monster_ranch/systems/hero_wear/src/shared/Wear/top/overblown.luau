@@ -124,9 +124,14 @@ return {
 		local at = CFrame.new(0, 2.64, -0.5) * CFrame.Angles(rad(-90 + 8), 0, 0) -- +Y of it looks ahead
 		local home = w.Figure.bind("waist"):Inverse()
 		local own = { on = "waist", bind = Torso.bind(w), thin = false, tones = false, line = 0.026 }
+		local SIZE = 1.45 -- (as small as a real one nobody knew what it was)
 		local function put(shape: any, name: string, place: CFrame)
 			local o = table.clone(own)
-			o.name, o.at = name, home * at * place
+			for i = 1, #shape.x do
+				shape.x[i], shape.y[i], shape.z[i] = shape.x[i] * SIZE, shape.y[i] * SIZE, shape.z[i] * SIZE
+			end
+			shape:Touch()
+			o.name, o.at = name, home * at * (CFrame.new(place.Position * SIZE) * place.Rotation)
 			w:Put(shape, o)
 		end
 		put(

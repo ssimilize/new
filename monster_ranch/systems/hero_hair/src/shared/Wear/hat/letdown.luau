@@ -1,7 +1,7 @@
 --!native
 --[[
-	The Let-Down: a crown blown up out of golden foil. One of its five points has a puncture: it hangs over the ring, wrinkled, with a
-	plaster on it. When she lands it gets up for a moment, as proud as the others, and sinks again. Page: design/hero/lands/foil.md.
+	The Let-Down: a crown blown up out of golden foil. One of its five points has a puncture: it hangs over the ring, flat, with a
+	large plaster on it. When she lands it gets up for a moment, as proud as the others, and sinks again. Page: design/hero/lands/foil.md.
 ]]
 local Systems = game:GetService("ReplicatedStorage").Systems
 local Build = script.Parent.Parent.Parent.Build
@@ -126,54 +126,94 @@ return {
 		-- ── And the one that hangs ──
 		local at = foot(LIMP)
 		local path = {
-			V(0, 0.04, 0.0),
-			V(0, 0.2, -0.06),
-			V(0.01, 0.24, -0.22),
-			V(0.02, 0.1, -0.34),
-			V(0.0, -0.12, -0.37),
-			V(-0.02, -0.34, -0.33),
+			V(0, 0.02, 0.02),
+			V(0, 0.2, -0.05),
+			V(0.0, 0.25, -0.2),
+			V(0.01, 0.12, -0.33),
+			V(0.01, -0.14, -0.38),
+			V(0.0, -0.42, -0.36),
+			V(-0.01, -0.6, -0.33),
 		}
-		local WIDE = { 0.15, 0.17, 0.15, 0.15, 0.11, 0.05 }
-		local places = w.Lock.along(w.Lock.soft(path, 5), if far then 5 else 11)
-		local limp = Clay.roll(w, places, function(t: number): number
-			local k = t * (#WIDE - 1)
-			local i = math.min(math.floor(k), #WIDE - 2)
-			return WIDE[i + 1] + (WIDE[i + 2] - WIDE[i + 1]) * (k - i)
-		end, { colour = gold, uneven = 0.05, sides = 8, ends = 0.8 })
+		-- Flat, because the air is out: a tongue that is bent along this path. (Round and in folds it was a golden rope.)
+		local ROWS = {
+			{ 0, 0.17, 0.13 },
+			{ 0.12, 0.21, 0.12 },
+			{ 0.26, 0.2, 0.075 },
+			{ 0.4, 0.225, 0.06 },
+			{ 0.56, 0.235, 0.075 },
+			{ 0.72, 0.19, 0.06 },
+			{ 0.87, 0.115, 0.05 },
+			{ 1, 0.03, 0.03 },
+		}
+		local places = w.Lock.along(w.Lock.soft(path, 5), 25)
+		local function along(
+			t: number
+		): (Vector3, Vector3) -- a place, and which way is out of the tongue there
+			local k = math.clamp(t, 0, 1) * 24
+			local n = math.min(math.floor(k), 23)
+			local way = (places[n + 2] - places[n + 1]).Unit
+			return places[n + 1]:Lerp(places[n + 2], k - n), V(0, -way.Z, way.Y)
+		end
+		local limp = w.Loft.make(ROWS, {
+			sides = if far then 6 else 14,
+			crisp = 180,
+			colour = gold,
+			bottom = false,
+			top = true,
+		})
 		Foil.mirror(w, limp, gold, {
-			seam = 0,
-			reach = 0.2,
-			step = 0.07,
-			-- (Wrinkled all over: the air is out.)
-			weld = function(x: number, y: number, z: number): (number, number)
-				return 0.05, y * 0.9 + x * 0.6 + z * 0.3
+			reach = 0.09,
+			step = 0.1,
+			seam = 0.014,
+			turn = 30,
+			weld = function(_: number, _: number, z: number): (number, number)
+				return math.abs(z), 0
 			end,
 		})
+		for i = 1, #limp.x do
+			local place, out = along(limp.y[i])
+			local q = place + V(limp.x[i], 0, 0) + out * limp.z[i]
+			limp.x[i], limp.y[i], limp.z[i] = q.X, q.Y, q.Z
+		end
+		limp:Touch()
 		put(limp, "limp", at, act.limp, 0.03)
 		if not far then
-			local pad = mix(c.glow, c.main, 0.22)
-			for _, tilt in { 42, -42 } do
+			-- The plaster, on the side one sees from behind, as large as the hole must have been.
+			local pad = mix(c.glow, c.main, 0.26)
+			local place, out = along(0.6)
+			if out.Z > 0 then
+				out = -out
+			end
+			local up = V(1, 0, 0):Cross(out)
+			for n, tilt in { 40, -40 } do
 				local strip = w.Loft.make({
-					{ -0.13, 0.04, 0.02 },
-					{ -0.11, 0.05, 0.028 },
-					{ 0.11, 0.05, 0.028 },
-					{ 0.13, 0.04, 0.02 },
+					{ -0.21, 0.05, 0.02 },
+					{ -0.18, 0.07, 0.03 },
+					{ 0.18, 0.07, 0.03 },
+					{ 0.21, 0.05, 0.02 },
 				}, { sides = 8, crisp = 40, colour = pad })
 				w.Cut.split(strip, function(_, y)
-					return 0.042 - math.abs(y)
-				end, mix(pad, 0xFFFFFF, 0.6))
+					return 0.068 - math.abs(y)
+				end, mix(pad, 0xFFFFFF, 0.65))
 				put(
 					strip,
 					"plaster",
-					at * CFrame.new(0.01, 0.0, -0.5) * CFrame.Angles(rad(4), 0, rad(tilt)),
+					at
+						* CFrame.fromMatrix(
+							place + out * (0.075 + 0.02 * n),
+							V(1, 0, 0),
+							up,
+							V(1, 0, 0):Cross(up)
+						)
+						* CFrame.Angles(0, 0, rad(tilt)),
 					act.limp,
-					0.02
+					0.022
 				)
 			end
 			put(
 				Small.bead(w, 0.085, c.main, { sides = 8, rows = 4 }),
 				"bead",
-				at * CFrame.new(-0.02, -0.42, -0.32),
+				at * CFrame.new(-0.01, -0.68, -0.32),
 				act.limp,
 				0.026
 			)
