@@ -55,7 +55,7 @@ return function(t)
 				end
 				return get(self, path, ...)
 			end
-			c:Advance(3)
+			c:Advance(5) -- the bridge she was led to is done all at once: the light thanks her for it first
 			expect(told ~= nil and told.id ~= "cord").toBe(true)
 			together = true
 			c.kernel:Get("Story"):Guide().lead:Drop() -- else it holds on to what it was about (shared/Lead)

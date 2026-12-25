@@ -18,10 +18,12 @@
 		              heard = global.Hills.waits: the keys of those who have been called and wait for their turn, up = the key of the one who is up,
 		              cord = { x, z }? of a land whose ten hearts she has (or all who are here together), which she has not pulled today and has not been shown today,
 		              shows = Pull.shows(..),
+		              house = the step her home is at, grows = the next one, if she could take it now (shared/Grows),
+		              door = { x, z, key }?, egged = Pull.door(..), under = session.Hills.hollow,
 		              quiet = seconds since something was new to her (Pull.known), first = { { id, x, z } }? rows of content/Firsts that
 		              she could do now and never has (session.Story.first; away = true: in another land), sun = Firsts.sun(now) }
 		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, new, home, stones, cord, came, lamp, pants, stolen,
-		    champion, print, show, page, task, over; whom = the guest or family, for state.company; task = the place of `tasks` it is, if it is one
+		    champion, print, show, page, task, hollow, grow, over; whom = the guest or family, for state.company; task = the place of `tasks` it is, if it is one
 		Pull.still(state, goal) -> "on" | "done" | "gone", x?, z?      a goal that where() gave earlier: is it still one, and where is it now?
 		    done = she has done it; gone = it is not there any more, and it was not she. Besides the above: errand = { x, z }? what she wants to
 		    have for her ranch and went off for herself (Home:Errand), pulled = profile.Hills.pulls
@@ -30,6 +32,10 @@
 		Pull.icon(goal) -> string | nil      the picture of what waits there, for the pointer at the edge of the screen; nil = the light
 		Pull.shows(wonder, seen, dusk, met) -> { { id, x, z } }
 		    global.Hills.wonder, profile.Hills.wonders, global.Dusk.now, profile.Dusk.met: what happens just now and she has never seen
+
+		Pull.door(hollow, eggs, now) -> { x, z, key } | nil, found
+		    global.Hills.hollow, profile.Hills.egg: the way under a Hill that sleeps again, as long as it stays open for a while and she has not
+		    found today's lost egg down there. Whoever has never been under one has a house that cannot grow
 
 		Pull.marks({ seen, at, cap, blankets }) -> { today = { icon, x, z }?, week = { icon, x, z }? }
 		    the two marks that stand on the screen (NUMBERS.md 21.5; the third, for now, is the light itself): the cap over the land,
@@ -64,10 +70,12 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Firsts = require(ReplicatedStorage.Content.Firsts)
 local Hearts = require(ReplicatedStorage.Content.Hearts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
+local HillConfig = require(ReplicatedStorage.Systems.Hills.Config) :: any
 local Config = require(script.Parent.Config)
 local Rules = require(script.Parent.Rules)
 
@@ -573,6 +581,20 @@ function Pull.blows(friends: { any }): boolean
 	return false
 end
 
+function Pull.door(hollow: any, eggs: any, now: number): (any, boolean)
+	local row = hollow and HillConfig.ByKey[hollow.key]
+	local today = Calendar.day(now)
+	for _, day in eggs or {} do
+		if day == today then
+			return nil, true
+		end
+	end
+	if not row or not row.door or hollow.till - now < Config.LEAD.door then
+		return nil, false
+	end
+	return { x = row.door[1], z = row.door[2], key = hollow.key }, false
+end
+
 function Pull.waits(has: any, now: number): { [string]: boolean }
 	local out = {}
 	for id, egg in has.eggs or {} do
@@ -616,6 +638,8 @@ local ICONS: { [string]: string } = {
 	stones = "hammer",
 	cord = "hand",
 	cap = "hanger",
+	hollow = "secret",
+	grow = "home",
 	pants = "hanger", -- the giant washing on its line
 	came = "friends",
 	errand = "gift",
@@ -685,6 +709,13 @@ local STILL: { [string]: (any, any) -> (boolean?, any) } = {
 			or state.up == goal.key -- she sees the ground rise
 			or table.find(state.heard or {}, goal.key) ~= nil,
 			goal
+	end,
+	hollow = function(state, goal)
+		return state.under ~= nil and state.under ~= false or state.egged == true,
+			state.door and state.door.key == goal.key and state.door or nil
+	end,
+	grow = function(state, goal) -- to be at home is not enough: he waits at his sign
+		return (state.house or 0) >= goal.step, state.grows and state.site or nil
 	end,
 	cord = function(state, goal)
 		return (state.pulled or {})[goal.land] == state.day, goal
@@ -806,6 +837,17 @@ function Pull.where(state: any): any
 			return to("wants", thing)
 		end
 	end
+	-- He sleeps again, and in his side a door is open for some minutes.
+	local door = state.door
+	if door and (state.seen.hill or state.seen.place) and fresh(state, "hollow") then
+		if (door.x - state.at.x) ^ 2 + (door.z - state.at.z) ^ 2 < SEE * SEE then
+			return to("hollow", door, { key = door.key, most = 1 })
+		end
+	end
+	-- Two lights more and a larger ranch, and it lies in her bag: nothing else makes so much of her.
+	if state.grows and state.site and state.seen.eye and fresh(state, "grow") then
+		return to("grow", state.site, { step = state.grows })
+	end
 	if state.cap then
 		return to("cap", state.cap, { cap = state.cap.id })
 	end
@@ -828,8 +870,12 @@ function Pull.where(state: any): any
 		local found = to(id, way and way(state), { step = state.step })
 		if found then
 			return found
-		elseif id == "mama" or id == "horse" then
-			return nil -- she is in a film, or the hand shows it
+		elseif id == "horse" then
+			-- The hand shows it. Whoever walks off as a kitten instead must not be without an aim: the one on the bridge waits for a kitten, too.
+			local dx, dz = state.at.x - Config.SNEEZE.x, state.at.z - Config.SNEEZE.z
+			return if dx * dx + dz * dz > Config.LEAD.strays ^ 2 then to("bridge", Config.BRIDGE) else nil
+		elseif id == "mama" then
+			return nil -- she is in a film
 		end
 	end
 	local guest = if type(state.waits) == "string" then state.waits else nil

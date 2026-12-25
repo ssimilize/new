@@ -104,6 +104,8 @@ function Led:Next(list: { any }): (any, any)
 			or goal.what == "seesaw" and idea.kind == "a leap"
 			or goal.what == "rival" and idea.kind == "somebody with a sack" and self.bot:Far(goal.x, goal.z) < 400
 			or goal.id == "cap" and idea.kind == "under a cap"
+			or goal.id == "grow" and idea.kind == "a larger home"
+			or goal.id == "hollow" and idea.kind == "the Hollow"
 			or goal.what ~= nil and idea.id == goal.what
 			or goal.stuff ~= nil and idea.id == goal.line .. "_" .. goal.stuff
 			or goal.line ~= nil and (idea.id == goal.line or string.sub(idea.id, 1, 4 + #goal.line) == "lamp" .. goal.line)

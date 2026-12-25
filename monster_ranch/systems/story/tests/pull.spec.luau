@@ -42,7 +42,10 @@ return function(t)
 	describe("What pulls", function()
 		it("goes through the first evening in its order", function()
 			expect(id({ seen = {} })).toBe(nil) -- the film
-			expect(id({ seen = after("mama") })).toBe(nil) -- the hand shows the silhouette
+			local S = Config.SNEEZE
+			expect(id({ seen = after("mama"), at = { x = S.x, z = S.z } })).toBe(nil) -- the hand shows the silhouette
+			expect(id({ seen = after("mama"), at = { x = S.x + 12, z = S.z - 12 } })).toBe(nil)
+			expect(id({ seen = after("mama") })).toBe("bridge") -- she has walked off as a kitten
 			expect(id({ seen = after("horse") })).toBe("bridge")
 			expect(id({ seen = after("bridge") })).toBe("friend")
 			expect(id({})).toBe("touch")
@@ -163,6 +166,58 @@ return function(t)
 				sack = true,
 			})
 			expect(Pull.waits({}, 100)).toEqual({})
+		end)
+
+		it("leads to the open door of a Hollow until today's egg is found", function()
+			local Hills, Calendar = t.Shared("Hills", "Config"), t.Content("Calendar")
+			local now = 1000 * 86400
+			local row = Hills.ByKey.g_toon_1
+			local open = { key = row.key, till = now + 300 }
+			local door, found = Pull.door(open, { g_toon_2 = Calendar.day(now) - 1 }, now)
+			expect({ door.x, door.z, door.key, found }).toEqual({ row.door[1], row.door[2], row.key, false })
+			expect(Pull.door(open, nil, now + 250)).toBe(nil) -- it shuts before she is there
+			expect(Pull.door(false, nil, now)).toBe(nil)
+			expect({ Pull.door(open, { g_plush_1 = Calendar.day(now) }, now) }).toEqual({ nil, true })
+
+			local seen = after("hill")
+			local goal = Pull.where(state({ seen = seen, door = door }))
+			expect({ goal.id, goal.x, goal.most }).toEqual({ "hollow", door.x, 1 })
+			expect(id({ seen = after("gap"), door = door })).toBe("hole") -- she has not got so far yet
+			expect(id({ seen = seen, door = door, shown = { hollow = 9 } }) ~= "hollow").toBe(true)
+			expect(id({ seen = seen, door = door, at = { x = -1600, z = 0 } }) ~= "hollow").toBe(true) -- too far
+			expect(id({ seen = seen, door = door, hill = { x = 0, z = 300 } })).toBe("hill")
+			expect((Pull.still(state({ seen = seen, door = door }), goal))).toBe("on")
+			expect((Pull.still(state({ seen = seen, door = door, under = row.key }), goal))).toBe("done")
+			expect((Pull.still(state({ seen = seen, egged = true }), goal))).toBe("done")
+			expect((Pull.still(state({ seen = seen }), goal))).toBe("gone") -- somebody has shut it
+		end)
+
+		it("knows when her home can grow, by the rule of home itself", function()
+			local Grows, Rules = t.Shared("Story", "Grows"), t.Shared("Home", "Rules")
+			local stuff = { ink = 500, plush = 500, jelly = 500 }
+			local cost = Rules.cost(2, stuff, 0)
+			local function rich(stars: number, more: any?): any
+				local has = { step = 1, bag = { star = { all = stars }, stuff = stuff }, stones = 0 }
+				for name, value in more or {} do
+					has[name] = value
+				end
+				return Grows(has)
+			end
+			expect(rich(cost.stars)).toBe(2)
+			expect(rich(cost.stars - 1)).toBe(nil)
+			expect(rich(cost.stars, { held = "He is still asleep." })).toBe(nil) -- she has not been under a Hill yet
+			expect(rich(cost.stars, { bag = { star = { all = cost.stars } } })).toBe(nil) -- stars alone are not enough
+			expect(rich(1e9, { step = #t.Shared("Home", "Config").STEPS })).toBe(nil) -- larger than that he does not grow
+			expect(Grows({})).toBe(nil) -- nothing of her home has come yet
+
+			local all = after("eye")
+			local goal = Pull.where(state({ seen = all, house = 1, grows = 2 }))
+			expect({ goal.id, goal.x, goal.step }).toEqual({ "grow", -552, 2 })
+			expect(id({ seen = after("gap"), house = 1, grows = 2 })).toBe("hole") -- the first evening knows its way
+			expect(id({ seen = all, house = 1, grows = 2, shown = { grow = 9 } }) ~= "grow").toBe(true)
+			expect((Pull.still(state({ seen = all, house = 1, grows = 2 }), goal))).toBe("on") -- also when she stands there
+			expect((Pull.still(state({ seen = all, house = 2 }), goal))).toBe("done")
+			expect((Pull.still(state({ seen = all, house = 1 }), goal))).toBe("gone") -- she has spent it on something else
 		end)
 
 		it("shows whoever holds borrowed lights the nearest thing that wants just that body", function()

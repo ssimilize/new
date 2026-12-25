@@ -387,6 +387,25 @@ return function(bot, t, hands)
 			end, "hill")
 		end
 
+		-- He sleeps again: in through the door in his side, a look round, out by the same way.
+		local down = bot:Client("global.Hills.hollow")
+		local den = down and down.till - bot:Unix() > 60 and t.Shared("Hills", "Config").ByKey[down.key]
+		if den and den.door then
+			add("the Hollow", "hollow " .. den.key, den.door[1], den.door[2], function()
+				bot:Be(1)
+				bot:Walk(den.door[1], den.door[2], 10)
+				bot:Ask("Hills.Enter")
+				bot:Need(bot:At().y < -40, "hills", "through the door, and not under the ground")
+				bot:Wait(25) -- she looks about
+				local Hollow = t.Shared("Hills", "Hollow")
+				bot:Walk(den.door[1], den.door[2], 1, function()
+					return Hollow.leaves(den, bot:At().x, bot:At().z)
+				end)
+				bot:Ask("Hills.Enter")
+				bot:Need(bot:At().y > -40, "hills", "she stands in the way out and is not let out")
+			end)
+		end
+
 		-- Home: a visitor with a present, a step, a new thing for the hill.
 		local Home, Rules = bot:Sys("Home"), t.Shared("Home", "Rules")
 		local site = bot:Site()

@@ -23,6 +23,7 @@ local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Firsts = require(ReplicatedStorage.Content.Firsts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Story.Config)
+local Grows = require(ReplicatedStorage.Systems.Story.Grows)
 local Lead = require(ReplicatedStorage.Systems.Story.Lead)
 local Pull = require(ReplicatedStorage.Systems.Story.Pull)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
@@ -130,6 +131,7 @@ function Guide:State(at: Vector3): any
 			end
 		end
 	end
+	local door, egged = Pull.door(Store:Get("global.Hills.hollow"), Store:Get("profile.Hills.egg"), ctx:Now())
 	local waits: any, there = false, home and (at.X - home.x) ^ 2 + (at.Z - home.z) ^ 2 < Config.LEAD.home ^ 2
 	for name in
 		Pull.waits({
@@ -205,6 +207,16 @@ function Guide:State(at: Vector3): any
 			Store:Get("global.Dusk.now"),
 			Store:Get("profile.Dusk.met")
 		),
+		house = Store:Get("profile.Home.step"),
+		grows = Home and Grows({
+			step = Store:Get("profile.Home.step"),
+			held = Store:Get("session.Home.held"),
+			bag = Store:Get("profile.Bag"),
+			stones = Store:Get("session.Home.stones"),
+		}) or nil,
+		door = door,
+		egged = egged,
+		under = Store:Get("session.Hills.hollow"),
 		seen = save(".seen") or {},
 		minutes = Story:Minutes(),
 		hearts = Story:Hearts("toon"),
@@ -290,7 +302,9 @@ function Guide:Second(told: boolean, eye: boolean)
 	elseif said == "there" then
 		local goal = lead.goal
 		self.asked = 0
-		self.hint = if goal.size then { x = goal.x, z = goal.z, size = goal.size } else nil
+		self.hint = if goal.size or goal.most
+			then { x = goal.x, z = goal.z, size = goal.size, most = goal.most }
+			else nil
 		self:_look()
 	elseif said == "left" or said == "gone" then
 		self.hint, self.turn = nil, nil
@@ -324,17 +338,18 @@ end
 function Guide:_ahead(dt: number, calm: boolean, row: any, at: Vector3?, idle: number)
 	local LEAD, ctx = Config.LEAD, self.ctx
 	local Mount = ctx:Get("Mount")
+	local pace = if self.Story:Did("friend") then LEAD else LEAD.first
 	if not calm then
-		self.stood, self.led = 0, math.min(self.led, LEAD.again / 2)
+		self.stood, self.led = 0, math.min(self.led, pace.again / 2)
 		return
 	end
 	-- A borrowed minute as a hill is short: then it does not wait until she stands about.
 	local was, shown = self.tall, self.shown
 	self.tall = if Mount and Mount:Size() == 3 then was + dt else 0
 	if was < LEAD.tall and self.tall >= LEAD.tall and shown.cloud == 0 then
-		self.stood, self.led = LEAD.stands, LEAD.again
+		self.stood, self.led = pace.stands, pace.again
 	end
-	local new = self.led >= LEAD.again and self.stood >= LEAD.stands
+	local new = self.led >= pace.again and self.stood >= pace.stands
 	local still = Mount and Mount.Seen and (Mount:Seen(ctx.Player.UserId) or {}).speed or 0
 	if not new then
 		self.stood = if still < 3 then self.stood + dt else 0
@@ -346,13 +361,13 @@ function Guide:_ahead(dt: number, calm: boolean, row: any, at: Vector3?, idle: n
 		-- What she has never done and has been shown so often she does not want just now: it calls again when something was new.
 		Lead.forget(shown, false)
 	end
-	if self.led < LEAD.again or self.stood < LEAD.stands and idle < math.max(row and row.help or 60, 8) then
+	if self.led < pace.again or self.stood < pace.stands and idle < math.max(row and row.help or 60, 8) then
 		return
 	end
 	local goal = self.lead.goal
 	local feet = at :: Vector3
 	if not goal or self.lead.there or (goal.x - feet.X) ^ 2 + (goal.z - feet.Z) ^ 2 < 30 ^ 2 then
-		self.led = LEAD.again - 4 -- she stands before it, or there is nothing: ask again soon
+		self.led = pace.again - 4 -- she stands before it, or there is nothing: ask again soon
 	elseif self.spark:Lead(goal.x, goal.z, goal.y) then
 		local what = Pull.key(goal) or goal.id
 		self.led, self.stood = 0, 0
@@ -511,6 +526,8 @@ function Guide:Finger(): (string?, any, string?)
 					else nil
 			end,
 			hint.key .. slide
+	elseif hint.most and size > hint.most then
+		return "size", hint.most, tostring(hint.most) -- she does not fit through
 	elseif
 		hint.size
 		and hint.size ~= size

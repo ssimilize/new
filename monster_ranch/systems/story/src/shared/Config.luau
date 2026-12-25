@@ -219,6 +219,8 @@ return {
 	LEAD = {
 		stands = 10,
 		again = 22,
+		first = { stands = 3, again = 9 }, -- before the one on the bridge has come along: nobody knows yet what the light is (first play in Studio: 85 seconds without an aim)
+		strays = 26, -- studs from where the film has ended: she has walked off as a kitten
 		home = 90,
 		most = 3,
 		forget = 600,
@@ -226,6 +228,7 @@ return {
 		tired = 350,
 		dull = 60, -- seconds without anything new: then to what she has never done (NUMBERS.md 22.16: two minutes at most)
 		wool = 700,
+		door = 60, -- seconds the way into a Hollow has to stay open, or she would come to a closed one
 		tall = 4,
 		-- shared/Lead: one goal, until she is there
 		there = 42, -- studs: she stands before it

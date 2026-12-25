@@ -609,6 +609,29 @@ function Bot:Light(shown: any?): any
 			cap = nil
 		end
 	end
+	-- What waits at her ranch calls until she has come home to it, and so often in ten minutes (Guide).
+	local LEAD, site, waits = self.t.Shared("Story", "Config").LEAD, Home and self:Site(), false :: any
+	if site then
+		self.met = self.met or {}
+		local there = (at.x - site.x) ^ 2 + (at.z - site.z) ^ 2 < LEAD.home ^ 2
+		for name in
+			self.t.Shared("Story", "Pull").waits({
+				eggs = self:Client("profile.Nests.eggs"),
+				morning = self:Client("session.Work.morning"),
+				guests = self:Client("profile.Home.guests"),
+				sack = self:Client("profile.Folk.sack"),
+			}, self:Unix())
+		do
+			if there then
+				self.met[name] = true
+			elseif not self.met[name] and waits ~= true then
+				waits = if string.sub(name, 1, 5) == "gift " then name else true
+			end
+		end
+	end
+	local door, egged = self.t
+		.Shared("Story", "Pull")
+		.door(self:Client("global.Hills.hollow"), self:Client("profile.Hills.egg"), self:Unix())
 	local land = self.Lands.at(at.x, at.z)
 	local able, Friends = {}, self:Sys("Friends")
 	for _, id in Friends:List(me) do
@@ -631,7 +654,18 @@ function Bot:Light(shown: any?): any
 		paid = paid,
 		ponds = ponds,
 		day = day,
-		site = Home and self:Site(),
+		site = site,
+		house = self:Client("profile.Home.step"),
+		grows = Home and self.t.Shared("Story", "Grows")({
+			step = self:Client("profile.Home.step"),
+			held = self:Client("session.Home.held"),
+			bag = self:Client("profile.Bag"),
+			stones = self:Client("session.Home.stones"),
+		}) or nil,
+		door = door,
+		egged = egged,
+		under = self:Client("session.Hills.hollow"),
+		waits = waits and (not shown or (shown.home or 0) < LEAD.most) and waits,
 		hill = awake and awake.x and awake,
 		up = awake and awake.key,
 		cap = cap,
