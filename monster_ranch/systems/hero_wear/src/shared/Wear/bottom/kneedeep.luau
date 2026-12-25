@@ -67,9 +67,10 @@ return {
 		end
 		short:Put({ name = "trousers", bind = "body", line = 0.034 })
 		w:Cover(Field.column({
-			{ 1.42, 0.62, 0.4, 0.42 },
-			{ 1.74, 0.5, 0.41, 0.42 },
-			{ 2.1, 0.44, 0.37, 0.36 },
+			-- (Wider than the folded paper: the shorts every hero wears are rounder at the hip than a box.)
+			{ 1.42, 0.62, 0.42, 0.46 },
+			{ 1.74, 0.64, 0.5, 0.54 },
+			{ 2.06, 0.6, 0.46, 0.48 },
 		}, 0.02))
 		w:Cover(
 			Field.pair(Field.column({ { 1.12, 0.33, 0.33, 0.33, X }, { 1.5, 0.31, 0.31, 0.31, X } }, 0.02))

@@ -174,9 +174,9 @@ return {
 			seed = 21,
 			lumps = 0.045,
 			prints = {
-				-- On its back somebody's thumb, on the palm another.
-				{ at = V(0.66, -0.04, 0.22), out = V(0, 0, 1), up = V(-0.4, 1, 0), size = 0.33, deep = 0.09 },
-				{ at = V(0.62, -0.1, -0.22), out = V(0, 0, -1), up = V(0.5, 1, 0), size = 0.3, deep = 0.08 },
+				-- On its back somebody's thumb, on the palm another. (Not behind each other: there was no clay left between them.)
+				{ at = V(0.66, -0.04, 0.22), out = V(0, 0, 1), up = V(-0.4, 1, 0), size = 0.33, deep = 0.08 },
+				{ at = V(0.2, 0.06, -0.24), out = V(0, 0, -1), up = V(0.5, 1, 0), size = 0.24, deep = 0.05 },
 			},
 		})
 		local hand = w.Skin.over(clay:Form(Field.join(0.05, table.unpack(parts))), {
