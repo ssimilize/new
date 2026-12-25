@@ -92,7 +92,7 @@ return {
 	id = "wrap",
 	slot = "trail",
 	name = "Just One More",
-	line = "Bubble wrap, a mile of it. Two friends have cancelled everything else.",
+	line = "Bubble wrap, a mile of it. Two friends have canceled everything else.",
 	tier = 3,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 26, parts = 30, lights = 0 },

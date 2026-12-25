@@ -1,6 +1,6 @@
 --!native
 --[[
-	Pavement Piano: she walks on keys. Each one goes down under her foot, lights up, and lets out its note, who has been in there
+	Sidewalk Piano: she walks on keys. Each one goes down under her foot, lights up, and lets out its note, who has been in there
 	since the last concert and is glad to see the light.
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -92,7 +92,7 @@ end
 return {
 	id = "piano",
 	slot = "steps",
-	name = "Pavement Piano",
+	name = "Sidewalk Piano",
 	line = "You walk, it plays. Nobody said it plays well.",
 	set = "encore",
 	tier = 3,

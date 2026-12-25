@@ -1,6 +1,6 @@
 --!native
 --[[
-	Stage Lift: two spotlights look for her. They cross, stop, and the floor opens where they meet: she comes up on a round
+	Stage Elevator: two spotlights look for her. They cross, stop, and the floor opens where they meet: she comes up on a round
 	stage with her back to us, whirls round, and the club goes mad.
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -20,7 +20,7 @@ local CLUB = { { -3.3, 0.6, 1.2, 1 }, { 3.2, 0.5, 1.3, 2 }, { -2.5, 1.9, 1.05, 4
 return {
 	id = "encore",
 	slot = "entrance",
-	name = "Stage Lift",
+	name = "Stage Elevator",
 	line = "Two spotlights look for you, the floor opens and the stage lifts you up.",
 	set = "encore",
 	tier = 3,

@@ -61,7 +61,7 @@ return {
 		["Gentle"] = "Dulce",
 		["Puppy"] = "Cachorrito",
 		["Cat"] = "Gato",
-		["Half Asleep"] = "Medio dormido",
+		["Half Asleep"] = "Casi durmiendo",
 		["Unbothered"] = "Ni me inmuto",
 		["Almond"] = "Almendra",
 		["Proud"] = "Con orgullo",

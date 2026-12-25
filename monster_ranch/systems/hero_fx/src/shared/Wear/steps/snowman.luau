@@ -68,7 +68,7 @@ end
 return {
 	id = "snowman",
 	slot = "steps",
-	name = "Some Assembly",
+	name = "One More Head",
 	line = "Heap, ball, ball, head. The head is always the last to know.",
 	set = "cometunit",
 	tier = 3,

@@ -67,7 +67,7 @@ return {
 	id = "crosswind",
 	slot = "aura",
 	name = "Tiny Fleet",
-	line = "Three small ships sail around you. They are at war about a biscuit.",
+	line = "Three small ships sail around you. They are at war about a cookie.",
 	set = "crosswind",
 	tier = 3,
 	channels = { "main", "second", "metal" },

@@ -64,13 +64,13 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | paperwind | aura | paperwind | Folding Itself | 2 | Paper folds itself into cranes, flies around you and lands again. | passed |
 | paperwind | entrance | paperwind | Cut Out | 2 | A chain of paper dolls unfolds, and the one in the middle is you. | passed |
 | paperwind | awakening | paperwind | Thousand Folds | 4 | An empty page folds itself into a whole land, and a crane as big as a house. | passed |
-| paperwind | trail | pencil | Pencil and Rubber | 3 | One draws on the sky behind you. The other one tidies up. | judged |
+| paperwind | trail | pencil | Pencil and Eraser | 3 | One draws on the sky behind you. The other one tidies up. | judged |
 | paperwind | steps | book | Once Upon A Step | 4 | A castle, a ship, a dragon with two folds. To be continued. | judged |
 | encore | aura | encore | Fan Club | 3 | Seven round fans jump to the beat at your feet, until one faints. | passed |
-| encore | entrance | encore | Stage Lift | 3 | Two spotlights look for you, the floor opens and the stage lifts you up. | passed |
+| encore | entrance | encore | Stage Elevator | 3 | Two spotlights look for you, the floor opens and the stage lifts you up. | passed |
 | encore | awakening | encore | One More Song | 5 | The whole hall counts for you with its lights: three, two, one. | passed |
 | encore | trail | tune | Catchy Tune | 3 | It is stuck in the sky now. Sorry about that. | judged |
-| encore | steps | piano | Pavement Piano | 3 | You walk, it plays. Nobody said it plays well. | judged |
+| encore | steps | piano | Sidewalk Piano | 3 | You walk, it plays. Nobody said it plays well. | judged |
 | foxlantern | aura | foxlantern | Nobody Looked | 3 | Five fox masks hang around you and change their faces when they turn. | passed |
 | foxlantern | entrance | foxlantern | Leaf Trick | 2 | A leaf, a puff, a tea kettle with fox ears. It was you all along. | passed |
 | foxlantern | awakening | foxlantern | Road of Gates | 5 | The lanterns light up one by one, and at the end of the road two eyes open. | passed |
@@ -82,19 +82,19 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | dragonlord | trail | socks | Going South | 4 | Every sock you ever lost. They are fine. They have wings now. | judged |
 | dragonlord | steps | camp | Small Camp Fire | 3 | White, golden, golden, golden, oh no. | judged |
 | sixwings | aura | sixwings | One Too Many | 3 | Halos pile up over your head. The top one always falls, dances and jumps back. | passed |
-| sixwings | entrance | sixwings | Going Down | 3 | A golden lift comes down on a cloud. Ding. Your floor. | passed |
+| sixwings | entrance | sixwings | Going Down | 3 | A golden elevator comes down on a cloud. Ding. Your floor. | passed |
 | sixwings | awakening | sixwings | Choir Practice | 5 | Lift your hand. Three chords, six wings, and the sun gets up. | passed |
-| sixwings | trail | washing | Washing Day | 3 | You flew through a garden. The garden noticed. | judged |
+| sixwings | trail | washing | Out to Dry | 3 | You flew through a garden. The garden noticed. | judged |
 | sixwings | steps | bloom | Bless You | 2 | Flowers grow where you walk. They are allergic to each other. | judged |
 | cometunit | aura | cometunit | Pit Crew | 3 | Three round helpers polish, weld and tighten. One always loses its own screw. | passed |
 | cometunit | entrance | cometunit | Some Assembly Required | 3 | Delivered in a box, with a plan. There is always one screw left over. | passed |
 | cometunit | awakening | cometunit | All Systems Purr | 5 | Four lamps are green, one is cross. Knock on it, and something enormous wakes up. | passed |
 | cometunit | trail | hoover | Somebody Has To | 4 | You throw confetti at the sky. This is who cleans up after you. | judged |
-| cometunit | steps | snowman | Some Assembly | 3 | Heap, ball, ball, head. The head is always the last to know. | judged |
+| cometunit | steps | snowman | One More Head | 3 | Heap, ball, ball, head. The head is always the last to know. | judged |
 | streamcat | aura | streamcat | The Chat | 3 | Two speech bubbles argue until they blush and turn into hearts. | passed |
 | streamcat | entrance | streamcat | Now Loading | 3 | First you are four blocks. Then a pointer brings the corner that is missing. | passed |
 | streamcat | awakening | streamcat | Raid | 5 | Three look on, one of them is asleep. Then all the cats of the world arrive at once. | passed |
-| streamcat | trail | reel | Director's Cut | 4 | A film about a cat. It has a banana in it, and no happy end. | judged |
+| streamcat | trail | reel | Director's Cut | 4 | A film about a cat. It has a banana in it, and a very artistic ending. | judged |
 | streamcat | steps | popcorn | Hot Pan | 2 | Angry, angry, angry, pop, happy. | judged |
 | tinyterror | aura | tinyterror | Tiny City | 3 | Cardboard houses round your feet. When you run, they run too. | passed |
 | tinyterror | entrance | tinyterror | Stomp | 3 | A giant foot comes down on the town. Somebody looks out of it. | passed |
@@ -111,7 +111,7 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | moonwitch | awakening | moonwitch | Moon on a String | 5 | You fish on a roof. What bites is the moon, and it sulks. | passed |
 | moonwitch | trail | stars | Made-Up Constellations | 5 | The Teapot, the Whale, and the Cat Who Would Not Move. | judged |
 | moonwitch | steps | jelly | Do Not Shake | 2 | It will stop in a minute. The cherry does not believe that. | judged |
-| crosswind | aura | crosswind | Tiny Fleet | 3 | Three small ships sail around you. They are at war about a biscuit. | judged |
+| crosswind | aura | crosswind | Tiny Fleet | 3 | Three small ships sail around you. They are at war about a cookie. | judged |
 | crosswind | entrance | crosswind | X Marks You | 3 | A spade digs up a boot, a duck and a treasure. You are the treasure. | judged |
 | crosswind | awakening | crosswind | You Dropped This | 5 | You drop the anchor. The one it fell on brings it back. | judged |
 | crosswind | trail | map | X Marks the Sky | 4 | The treasure is at the end of the map. The map is behind you and gets longer. | judged |
@@ -139,15 +139,15 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | firstcheese | aura | firstcheese | Orbit | 3 | Three mice in space suits circle you. One of them never knows which way is up. | judged |
 | firstcheese | entrance | firstcheese | Soft Landing | 3 | A perfect landing. Then the parachute lands too, on top of you. | judged |
 | firstcheese | awakening | firstcheese | One Small Bite | 5 | You take a bite of the moon. Behind the horizon, two ears go up. | judged |
-| firstcheese | trail | milk | The Milky Way | 5 | It is milk. The mice have waited for this a long time, and have brought biscuits. | judged |
+| firstcheese | trail | milk | The Milky Way | 5 | It is milk. The mice have waited for this a long time, and have brought cookies. | judged |
 | firstcheese | steps | flags | One Small Step | 4 | You were here first. You were also there first, and over there. | judged |
 | yellowrooms | aura | yellowrooms | Someone Else's Door | 3 | Three doors follow you. A duck opens them, one after the other. Sorry, wrong door. | judged |
 | yellowrooms | entrance | yellowrooms | The Other Door | 3 | Behind the first door is a duck. Behind the second door is the duck. You fall out of the third. | judged |
 | yellowrooms | awakening | yellowrooms | This Way Out | 5 | The lamps go out, one after the other. Something with horns comes round the corner. It squeaks. | judged |
 | yellowrooms | trail | zip | Unzipped | 4 | The sky was only a jacket. You left it open. | judged |
 | yellowrooms | steps | doors | Occupied | 4 | Every step is a door, and somebody lives behind it. They were in the bath. | judged |
-| comet | aura | comet | Sidekicks | 3 | Three small ones in masks follow you and practise the landing. One of them needs more practice. | judged |
-| comet | entrance | comet | Good for the Pose | 3 | One knee, one fist, one crater. Bad for the knee, worse for the pavement. A mouse has plasters. | judged |
+| comet | aura | comet | Sidekicks | 3 | Three small ones in masks follow you and practice the landing. One of them needs more practice. | judged |
+| comet | entrance | comet | Good for the Pose | 3 | One knee, one fist, one crater. Bad for the knee, worse for the street. A mouse has bandages. | judged |
 | comet | awakening | comet | Page One | 5 | A meteor falls on the city. You hold up one finger. It is not a meteor, it is somebody's child. | judged |
 | comet | trail | words | Sound Effects | 3 | Everybody can read how fast you are. | judged |
 | comet | steps | roadworks | Road Works | 4 | You tread as heroes do. Somebody has to mend that, and he has a broom. | judged |
@@ -160,7 +160,7 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | stitches | entrance | stitches | Sewn On | 3 | A needle, some cloth, and rather too much cotton. Then the needle wants to look closer. | judged |
 | stitches | awakening | stitches | Needs a Hug | 5 | There is something under the bed. It is large, it has teeth, and it is afraid of you. | judged |
 | stitches | trail | stitches | Mended | 3 | The sky had a tear. You had a needle. | judged |
-| stitches | steps | cactus | Free Hugs | 3 | It has practised all week. Nobody has said yes so far. | judged |
+| stitches | steps | cactus | Free Hugs | 3 | It practiced all week. You are the first. | judged |
 | byhand | aura | byhand | Work in Progress | 3 | Three lumps are kneaded into animals by nobody. Each one bows, and is a lump again. | judged |
 | dontletgo | aura | dontletgo | Static | 3 | Lost balloons drift by, get a shock and stick to you until you shake them off. | built |
 | fallsup | aura | fallsup | Falls Up | 3 | Crumbs leave the ground around you and rise. A very small moon lives on them. | built |
@@ -198,11 +198,11 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | - | trail | coat | Fresh Coat | 4 | Three colors, one stroke. Please do not sit on the sky. | judged |
 | - | trail | ghosts | Day Trip | 4 | Hold on to the rope, everybody. Everybody! Who has the wrong side in front? | judged |
 | - | trail | paste | Say Aah | 3 | Three minutes, twice a day, and once around the sky. | judged |
-| - | trail | penguins | Belly First | 4 | You left a slide of ice. Of course there is a queue. | judged |
+| - | trail | penguins | Belly First | 4 | You left a slide of ice. Of course there is a line. | judged |
 | - | trail | shoes | Forty Sneakers | 3 | A caterpillar runs after you. Its last feet did not vote for this. | judged |
 | - | trail | sushi | Next Please | 4 | The belt never stops. Neither does the cat at the end of it. | judged |
 | - | trail | wool | Almost Got It | 3 | A ball of wool rolls off with you. Somebody wants it back. | judged |
-| - | trail | wrap | Just One More | 3 | Bubble wrap, a mile of it. Two friends have cancelled everything else. | judged |
+| - | trail | wrap | Just One More | 3 | Bubble wrap, a mile of it. Two friends have canceled everything else. | judged |
 | - | steps | boing | Boing | 1 | Mushrooms, freshly sprung. | judged |
 | - | steps | ice | Thin Ice | 3 | Somebody had just got warm under there. | judged |
 | - | steps | sand | Building Permit | 3 | One foot, one castle, one very short king. | judged |

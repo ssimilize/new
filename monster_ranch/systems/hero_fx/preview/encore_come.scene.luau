@@ -1,4 +1,4 @@
--- Stage Lift: the entrance of the set One More Song.
+-- Stage Elevator: the entrance of the set One More Song.
 return function(s)
 	local P = require(game:GetService("ReplicatedStorage").Systems.HeroFx.Preview)
 	local hero = P.hero(s, { set = "encore" })

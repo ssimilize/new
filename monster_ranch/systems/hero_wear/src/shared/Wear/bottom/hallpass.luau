@@ -1,5 +1,5 @@
 --!native
--- Hall Pass Trousers: wide plum trousers, gathered into the boots, a deep pleat down the front of each leg. The hall pass itself
+-- Hall Pass Pants: wide plum trousers, gathered into the boots, a deep pleat down the front of each leg. The hall pass itself
 -- looks out of the back pocket.
 -- All places come from the shape sketch (build/tailor/nightschool/SKETCH.md).
 local Lay = require(script.Parent.Parent.Parent.Build.Lay)
@@ -22,7 +22,7 @@ local LEG = {
 return {
 	id = "hallpass",
 	slot = "bottom",
-	name = "Hall Pass Trousers",
+	name = "Hall Pass Pants",
 	set = "nightschool",
 	tier = 2,
 	channels = { "second", "metal", "accent" },

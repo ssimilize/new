@@ -41,6 +41,7 @@ return {
 		["Her Best Side"] = "Su mejor perfil",
 		["All But One"] = "Todos menos uno",
 		["Wrong Way Up"] = "Patas arriba",
+		["Flutter Pop"] = "Paleta voladora",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -81,5 +82,6 @@ return {
 		["Her Best Side"] = "Seu melhor ângulo",
 		["All But One"] = "Todos menos um",
 		["Wrong Way Up"] = "De cabeça para baixo",
+		["Flutter Pop"] = "Pirulito voador",
 	},
 }

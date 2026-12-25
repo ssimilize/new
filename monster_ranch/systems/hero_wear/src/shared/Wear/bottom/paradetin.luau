@@ -1,5 +1,5 @@
 --!native
--- Parade Trousers: white, straight and stiff, pressed from tin: a flap with two golden buttons at the outer side of each leg.
+-- Parade Pants: white, straight and stiff, pressed from tin: a flap with two golden buttons at the outer side of each leg.
 -- All places are read off the sheet (tools/cells.py windup grid 3.4 0).
 local Lay = require(script.Parent.Parent.Parent.Build.Lay)
 local Mech = require(script.Parent.Parent.Parent.Build.Mech)
@@ -11,7 +11,7 @@ local INK = 0.034
 return {
 	id = "paradetin",
 	slot = "bottom",
-	name = "Parade Trousers",
+	name = "Parade Pants",
 	set = "windup",
 	tier = 2,
 	seat = "own", -- pockets higher than those the kit draws: under the hem of the jacket they do not peep out

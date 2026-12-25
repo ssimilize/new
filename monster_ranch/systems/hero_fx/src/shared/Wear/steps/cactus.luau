@@ -77,7 +77,7 @@ return {
 	id = "cactus",
 	slot = "steps",
 	name = "Free Hugs",
-	line = "It has practised all week. Nobody has said yes so far.",
+	line = "It practiced all week. You are the first.",
 	set = "stitches",
 	tier = 3,
 	channels = { "main", "glow" },

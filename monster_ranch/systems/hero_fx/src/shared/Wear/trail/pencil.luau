@@ -1,6 +1,6 @@
 --!native
 --[[
-	Pencil and Rubber: a pencil hurries after her and draws one long line through the sky, with loops, hearts and stars in it,
+	Pencil and Eraser: a pencil hurries after her and draws one long line through the sky, with loops, hearts and stars in it,
 	and it is very happy with that. Behind it comes a rubber, which is not. It has been doing this all day.
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -151,7 +151,7 @@ end
 return {
 	id = "pencil",
 	slot = "trail",
-	name = "Pencil and Rubber",
+	name = "Pencil and Eraser",
 	line = "One draws on the sky behind you. The other one tidies up.",
 	set = "paperwind",
 	tier = 3,

@@ -1,5 +1,5 @@
 --!native
--- Jingle Trousers: very wide dark red trousers, gathered at the ankle, and a twisted golden rope with a round bell.
+-- Jingle Pants: very wide dark red trousers, gathered at the ankle, and a twisted golden rope with a round bell.
 -- All places are read off the sheet (tools/cells.py foxlantern grid).
 local Sweep = require(game:GetService("ReplicatedStorage").Systems.HeroWings.Build.Sweep)
 local Lay = require(script.Parent.Parent.Parent.Build.Lay)
@@ -11,7 +11,7 @@ local INK = 0.034
 return {
 	id = "jinglepants",
 	slot = "bottom",
-	name = "Jingle Trousers",
+	name = "Jingle Pants",
 	set = "foxlantern",
 	tier = 3,
 	channels = { "second", "metal", "accent" },

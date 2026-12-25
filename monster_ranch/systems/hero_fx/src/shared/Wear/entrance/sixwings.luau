@@ -20,7 +20,7 @@ return {
 	id = "sixwings",
 	slot = "entrance",
 	name = "Going Down",
-	line = "A golden lift comes down on a cloud. Ding. Your floor.",
+	line = "A golden elevator comes down on a cloud. Ding. Your floor.",
 	set = "sixwings",
 	tier = 3,
 	seconds = 2.9,

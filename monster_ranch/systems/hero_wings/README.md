@@ -113,7 +113,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | summerslice | Summer Slice | wings | free | 2 | Two slices of melon a side, one of them bitten |
 | suncatchers | Sun Catchers | wings | firstcheese | 4 | Two blue solar panels on orange hinges |
 | sundaybest | Sunday Best | wings | free | 4 | One pair of wings as they are in old paintings, three layers of feathers, longer than she is tall |
-| sweetswirl | Sugar Rush | wings | free | 2 | A butterfly made of lollipops |
+| sweetswirl | Flutter Pop | wings | free | 2 | A butterfly made of lollipops |
 | thousandwishes | A Thousand Wishes | wings | free | 4 | Five paper cranes a side, the largest nearest to her |
 | throwssomeshade | Throws Some Shade | wings | taketwo | 5 | A small projector on her back, two reels that turn, and on its back wall the film that is on |
 | toosmall | Much Too Small | wings | hatched | 3 | Two tiny wings of yellow down |

@@ -21,7 +21,7 @@ return {
 	id = "comet",
 	slot = "entrance",
 	name = "Good for the Pose",
-	line = "One knee, one fist, one crater. Bad for the knee, worse for the pavement. A mouse has plasters.",
+	line = "One knee, one fist, one crater. Bad for the knee, worse for the street. A mouse has bandages.",
 	set = "comet",
 	tier = 3,
 	seconds = 3.6,

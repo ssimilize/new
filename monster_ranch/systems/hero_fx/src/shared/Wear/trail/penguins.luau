@@ -104,7 +104,7 @@ return {
 	id = "penguins",
 	slot = "trail",
 	name = "Belly First",
-	line = "You left a slide of ice. Of course there is a queue.",
+	line = "You left a slide of ice. Of course there is a line.",
 	tier = 4,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 24, parts = 26, lights = 0 },

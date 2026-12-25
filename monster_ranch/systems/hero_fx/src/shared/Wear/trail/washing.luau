@@ -1,6 +1,6 @@
 --!native
 --[[
-	Washing Day: she flew through somebody's garden, and now the clothes-line comes along. Socks, a shirt, a towel, the pants with
+	Out to Dry: she flew through somebody's garden, and now the clothes-line comes along. Socks, a shirt, a towel, the pants with
 	the hearts, and a small bat that was asleep and that nobody has asked either.
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -166,7 +166,7 @@ end
 return {
 	id = "washing",
 	slot = "trail",
-	name = "Washing Day",
+	name = "Out to Dry",
 	line = "You flew through a garden. The garden noticed.",
 	set = "sixwings",
 	tier = 3,

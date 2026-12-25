@@ -1,6 +1,6 @@
 --!native
 --[[
-	Sugar Rush: a butterfly made of lollipops: a swirl on every wing, a rim of icing with coloured sprinkles. It is always a
+	Flutter Pop: a butterfly made of lollipops: a swirl on every wing, a rim of icing with coloured sprinkles. It is always a
 	little too quick.
 ]]
 local Butterfly = require(script.Parent.Parent.Parent.Build.Butterfly)
@@ -10,7 +10,7 @@ local MIDDLES = { { 1.5, -0.24 }, { 1.12, 0.06 } }
 return {
 	id = "sweetswirl",
 	slot = "wings",
-	name = "Sugar Rush",
+	name = "Flutter Pop",
 	tier = 2,
 	channels = { "accent", "second", "glow", "hair" },
 	make = function(w)

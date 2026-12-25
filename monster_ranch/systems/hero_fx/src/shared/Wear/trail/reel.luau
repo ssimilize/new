@@ -150,7 +150,7 @@ return {
 	id = "reel",
 	slot = "trail",
 	name = "Director's Cut",
-	line = "A film about a cat. It has a banana in it, and no happy end.",
+	line = "A film about a cat. It has a banana in it, and a very artistic ending.",
 	set = "streamcat",
 	tier = 4,
 	channels = { "main", "accent", "glow" },

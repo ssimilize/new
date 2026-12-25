@@ -93,7 +93,7 @@ return {
 	id = "milk",
 	slot = "trail",
 	name = "The Milky Way",
-	line = "It is milk. The mice have waited for this a long time, and have brought biscuits.",
+	line = "It is milk. The mice have waited for this a long time, and have brought cookies.",
 	set = "firstcheese",
 	tier = 5,
 	channels = { "main" },

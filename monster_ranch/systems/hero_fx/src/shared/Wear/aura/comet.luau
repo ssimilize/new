@@ -24,7 +24,7 @@ return {
 	id = "comet",
 	slot = "aura",
 	name = "Sidekicks",
-	line = "Three small ones in masks follow you and practise the landing. One of them needs more practice.",
+	line = "Three small ones in masks follow you and practice the landing. One of them needs more practice.",
 	set = "comet",
 	tier = 3,
 	channels = { "main" },
