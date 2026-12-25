@@ -27,7 +27,7 @@ local function fits(recipe: string): boolean
 	return thing ~= nil
 		and thing.kind ~= "work"
 		and thing.natural == 0
-		and thing.radius <= WIDE
+		and thing.radius * Things.scale(thing, 0) <= WIDE
 		and recipe ~= "home_seed" -- it would grow out of their roof
 end
 

@@ -64,7 +64,7 @@ function Glass:_see(): { [any]: boolean }
 			local radius = thing.radius * piece.Scale
 			local away = Vector3.new(me.X - at.X, 0, me.Z - at.Z).Magnitude
 			if
-				away > radius * Rules.EDGE and Rules.covers(eye, head, at, radius, thing.height * piece.Scale)
+				away > radius * Rules.RIM and Rules.covers(eye, head, at, radius, thing.height * piece.Scale)
 			then
 				seen[piece] = true
 			end

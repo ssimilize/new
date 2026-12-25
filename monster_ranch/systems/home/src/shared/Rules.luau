@@ -413,7 +413,7 @@ end
 
 -- ─── Between the eye and her ─────────────────────────────────────────────────────────
 
-Rules.EDGE = 0.8 -- of its radius: most are round, and an edge may touch her
+Rules.RIM = 0.8 -- of its radius: most are round, and an edge may touch her
 local NEAR = 0.92 -- of the way from the eye to her: what she leans on is beside her
 
 -- Does this upright thing (foot at `at`) cover her?
@@ -426,7 +426,7 @@ function Rules.covers(eye: Vector3, me: Vector3, at: Vector3, radius: number, he
 	local dx, dz = at.X - eye.X, at.Z - eye.Z
 	local near = math.clamp((dx * way.X + dz * way.Z) / flat, 0, NEAR)
 	local x, z = eye.X + way.X * near - at.X, eye.Z + way.Z * near - at.Z
-	local wide = radius * Rules.EDGE
+	local wide = radius * Rules.RIM
 	if x * x + z * z > wide * wide then
 		return false
 	end

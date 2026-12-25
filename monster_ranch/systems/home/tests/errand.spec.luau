@@ -8,30 +8,14 @@ return function(t)
 
 	local function boot(before)
 		local h = t.TestKernel.new({
-			systems = { "big", "bag", "land", "mount", "crumbs", "home" },
-			stubs = {
-				Friends = {
-					List = function()
-						return { "m1" }
-					end,
-					Team = function()
-						return { "m1" }
-					end,
-					Get = function(_, _, id)
-						return { line = "line_" .. id, stuff = "ink", coat = false, hat = false }
-					end,
-					Key = function(_, p, id)
-						return "m_" .. p.UserId .. "_" .. string.sub(id, 2)
-					end,
-				},
-			},
+			systems = { "big", "bag", "land", "friends", "mount", "crumbs", "home" },
 		})
 		local p = h:Join()
 		if before then
 			before(h, p)
 		end
 		h:Step()
-		local c = t.ClientHarness.new(h, p, { viewport = Vector2.new(568, 320) })
+		local c = t.ClientHarness.new(h, p, { viewport = Vector2.new(568, 320), ground = false })
 		c:Advance(1.2, FRAME)
 		local home = c.kernel:Get("Home")
 		local w: any = { h = h, p = p, c = c, home = home, marks = {} }
@@ -56,8 +40,9 @@ return function(t)
 			return get(self, name)
 		end
 		function w.stand(x, z)
-			c.character.PrimaryPart.CFrame = Rules.frame(home:Mine()) * CFrame.new(x, 3, z)
-			c:Advance(1, FRAME)
+			local at = (Rules.frame(home:Mine()) * CFrame.new(x, 0, z)).Position
+			h:System("Mount"):Put(p, at.X, h:System("Land"):Height(at.X, at.Z), at.Z, "test")
+			c:Advance(1.6, FRAME)
 		end
 		function w.press(name)
 			c:Click(c.playerGui:FindFirstChild(name, true) or error("nothing is called " .. name))
@@ -126,8 +111,8 @@ return function(t)
 			expect(home:Find(w.p, Config.FIRST_TOY) ~= nil).toBe(true)
 			expect(bag:Count(w.p, "star", "all") >= 0).toBe(true)
 			w.h:Advance(2)
-			local ok = w.h:Call(w.p, "Home.Make", { id = Config.FIRST_TOY, have = 0 })
-			expect(ok).toBe(false)
+			local answer = w.h:Invoke(w.p, "Home.Make", { id = Config.FIRST_TOY, have = 0 })
+			expect(answer.ok).toBe(false)
 		end)
 	end)
 end

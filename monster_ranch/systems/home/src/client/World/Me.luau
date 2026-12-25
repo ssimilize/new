@@ -130,7 +130,7 @@ function Me:Ride(fn: (number, number) -> CFrame, seconds: number, options: any?)
 		local on = math.min(1, t / HOP)
 		if on < 1 then -- the first moment is a hop onto it, never a jump cut
 			at = at.Rotation + from:Lerp(at.Position, on) + Vector3.new(0, 6 * on * (1 - on), 0)
-		elseif t > seconds then
+		elseif ride.out and t > seconds then
 			local left = math.min(1, (t - seconds) / HOP)
 			at = at.Rotation + at.Position:Lerp(ride.out, left) + Vector3.new(0, 6 * left * (1 - left), 0)
 		end

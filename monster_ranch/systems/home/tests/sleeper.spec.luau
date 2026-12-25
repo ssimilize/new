@@ -8,41 +8,30 @@ return function(t)
 	local FLAT = Vector3.new(1, 0, 1)
 
 	local function boot(story)
-		local at, offers = {}, {}
+		local offers = {}
 		local h = t.TestKernel.new({
-			systems = { "big", "bag", "home", "walk" },
-			stubs = {
-				Land = {
-					Height = function()
-						return 0
-					end,
-				},
-				Mount = {
-					Where = function(_, p)
-						return at[p.UserId]
-					end,
-					Busy = function()
-						return nil
-					end,
-				},
-				Hills = {
-					Up = function()
-						return nil
-					end,
-				},
-				Friends = {
-					List = function()
-						return { "m1", "m2" }
-					end,
-					Team = function()
-						return { "m1", "m2" }
-					end,
-				},
+			systems = {
+				"big",
+				"bag",
+				"land",
+				"friends",
+				"mount",
+				"wild",
+				"hold",
+				"story",
+				"home",
+				"nests",
+				"hills",
+				"walk",
 			},
 		})
 		local p = h:Join()
 		h:Step()
-		local c = t.ClientHarness.new(h, p, { clients = { "big", "bag", "home", "walk" } })
+		local Mount = h:System("Mount")
+		local c = t.ClientHarness.new(h, p, {
+			clients = { "big", "bag", "land", "friends", "mount", "home", "walk" },
+			ground = false,
+		})
 		local get = c.kernel.Get
 		c.kernel.Get = function(self, name)
 			if name == "Hud" then
@@ -66,8 +55,9 @@ return function(t)
 		w.yard = w.home:Yard()
 		w.frame = Rules.frame(w.home:Mine())
 		function w.stand(x, z)
-			c.character.PrimaryPart.CFrame = w.frame * CFrame.new(x, 3, z)
-			c:Advance(1.2, FRAME)
+			local at = (w.frame * CFrame.new(x, 0, z)).Position
+			Mount:Put(p, at.X, h:System("Land"):Height(at.X, at.Z), at.Z, "test")
+			c:Advance(1.6, FRAME)
 		end
 		w.stand(0, 60)
 		function w.him()

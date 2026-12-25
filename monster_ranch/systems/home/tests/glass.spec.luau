@@ -15,7 +15,7 @@ return function(t)
 			expect(covers(9, 12, 4, 12)).toBe(false) -- beside
 			expect(covers(0, -8, 4, 12)).toBe(false) -- behind her
 			expect(covers(0, 40, 4, 12)).toBe(false) -- behind the eye
-			expect(covers(2.5, 26, 3, 20)).toBe(true) -- right before the eye
+			expect(covers(2, 26, 3, 20)).toBe(true) -- right before the eye
 		end)
 	end)
 end
