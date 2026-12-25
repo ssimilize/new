@@ -22,7 +22,8 @@
 		              sign stands (Home:Sign),
 		              door = { x, z, key }?, egged = Pull.door(..), under = session.Hills.hollow, gapes = Pull.gapes(global.Hills.hollow, now),
 		              quiet = seconds since something was new to her (Pull.known), first = { { id, x, z } }? rows of content/Firsts that
-		              she could do now and never has (session.Story.first; away = true: in another land), sun = Firsts.sun(now) }
+		              she could do now and never has (session.Story.first; away = true: in another land), with what a tailor has sewn for
+		              her (shared/Sews), fetched = { [id] = true }: that she has taken, owned = profile.HeroStudio.owned, sun = Firsts.sun(now) }
 		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, new, home, stones, cord, came, lamp, pants, stolen,
 		    champion, print, show, page, task, hollow, grow, over; whom = the guest or family, for state.company; task = the place of `tasks` it is, if it is one
 		Pull.still(state, goal) -> "on" | "done" | "gone", x?, z?      a goal that where() gave earlier: is it still one, and where is it now?
@@ -247,7 +248,7 @@ end
 
 function Pull.known(state: any): number
 	local n = 0
-	for _, list in { done(state), state.book or {}, state.seen or {} } do
+	for _, list in { done(state), state.book or {}, state.seen or {}, state.owned or {} } do
 		for _ in list do
 			n += 1
 		end
@@ -668,6 +669,8 @@ local ICONS: { [string]: string } = {
 	["new cloud"] = "cloud",
 	["new law"] = "cloud",
 	["new wonder"] = "secret",
+	["new coat"] = "hanger", -- the picture at the tailor's own door
+	["new coat shop"] = "hanger",
 }
 Pull.ICONS = ICONS
 function Pull.icon(goal: any): string?
@@ -791,17 +794,17 @@ function Pull.still(state: any, goal: any): (string, number?, number?)
 		end
 	elseif goal.what then
 		local caps = state.caps or {}
-		if done(state)[goal.what] or (caps.been or {})[goal.what] then
+		if done(state)[goal.what] or (caps.been or {})[goal.what] or (state.fetched or {})[goal.what] then
 			return "done"
 		end
-		local hill = string.sub(goal.what, 1, 5) == "hill "
+		local ends = string.sub(goal.what, 1, 5) == "hill " or string.sub(goal.what, 1, 4) == "coat"
 		for _, row in state.first or {} do
 			if row.id == goal.what then
-				at, hill = row, false
+				at, ends = row, false
 			end
 		end
-		if hill then
-			at = nil -- it has slept its last, or somebody was there before
+		if ends then
+			at = nil -- it has slept its last, or somebody was there before; she has spent what the tailor wants
 		end
 	elseif STILL[goal.id] then
 		done_, at = STILL[goal.id](state, goal)

@@ -246,6 +246,21 @@ return function(bot, t, hands)
 			end
 		end
 
+		-- What a tailor has sewn for her: she tries on what stands there, takes the first she can pay, and keeps it on.
+		for _, row in (bot:Coats()) do
+			add("a coat", row.id, row.x, row.z, function()
+				bot:Walk(row.x, row.z, 8)
+				bot:Wait(12)
+				bot:Ask("HeroStudio.Buy", { path = row.path })
+				local Look, own = t.Shared("HeroStudio", "Look"), save("HeroStudio")
+				local look = Look.read(own.looks[own.on]) or Look.born(bot.player.UserId)
+				local piece = t.Shared("HeroStudio", "Rows").ById[row.path]
+				look.wear[piece.slot] = piece.id
+				bot:Ask("HeroStudio.Save", { outfit = own.on, code = Look.code(look) })
+				bot:Wait(5)
+			end)
+		end
+
 		-- Whoever carries a sack along the road, and then the sack.
 		local Folk, sack = bot:Sys("Folk"), save("Folk").sack
 		if sack then

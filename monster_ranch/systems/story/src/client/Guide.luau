@@ -26,6 +26,7 @@ local Config = require(ReplicatedStorage.Systems.Story.Config)
 local Grows = require(ReplicatedStorage.Systems.Story.Grows)
 local Lead = require(ReplicatedStorage.Systems.Story.Lead)
 local Pull = require(ReplicatedStorage.Systems.Story.Pull)
+local Sews = require(ReplicatedStorage.Systems.Story.Sews)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Call = require(script.Parent.Call)
 
@@ -178,6 +179,12 @@ function Guide:State(at: Vector3): any
 	if Big and Mount then
 		body, left = Pull.borrowed(Store:Get("session.Big.loans"), Big:Free(), Mount:Size(), ctx:Now())
 	end
+	local coats, fetched = Sews({
+		save = Store:Get("profile.HeroStudio"),
+		bag = Store:Get("profile.Bag"),
+		now = ctx:Now(),
+		at = { x = at.X, z = at.Z },
+	})
 	local state: any = {
 		cloud = self:_wool(at),
 		cap = cap and shown.cap < Config.LEAD.most and cap or nil,
@@ -237,7 +244,9 @@ function Guide:State(at: Vector3): any
 		hill = old and { x = old.X, z = old.Z },
 		errand = Home and Home.Errand and Home:Errand() or nil,
 		cord = self:_tassel(at, day),
-		first = Store:Get("session.Story.first"),
+		first = table.move(Store:Get("session.Story.first") or {}, 1, 99, #coats + 1, coats),
+		fetched = fetched,
+		owned = Store:Get("profile.HeroStudio.owned"),
 		sun = Firsts.sun(ctx:Now()),
 	}
 	local n = Pull.known(state)

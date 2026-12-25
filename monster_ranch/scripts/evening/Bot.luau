@@ -55,6 +55,7 @@ local TOPICS = {
 	"Hills.WonderSeen",
 	"Dreams.Woke",
 	"Plays.Done",
+	"HeroStudio.Got",
 }
 -- One of many of a kind, each with a face or a picture of its own: what it is called in the diary.
 local NAMED: { [string]: (any) -> string? } = {
@@ -66,6 +67,9 @@ local NAMED: { [string]: (any) -> string? } = {
 	end,
 	["Folk.Beaten"] = function(detail)
 		return detail.who and "champion " .. detail.who
+	end,
+	["HeroStudio.Got"] = function(detail) -- only what she has chosen and paid herself
+		return if detail.why == "tailor" or detail.why == "shop" then "coat " .. detail.path else nil
 	end,
 	["Hills.Over"] = function(detail)
 		return "the Hill " .. detail.key
@@ -141,9 +145,8 @@ function Bot.new(t, options)
 	local ids = {}
 	for _, entry in fs.readDir("systems") do
 		local name = Layout.pascal(entry)
-		if
-			table.find(Release.Only.wild, name) and fs.isFile("systems/" .. entry .. "/src/server/init.luau")
-		then
+		-- As the game itself does: also what runs in both games, her wardrobe above all.
+		if not Release.Off[name] and fs.isFile("systems/" .. entry .. "/src/server/init.luau") then
 			table.insert(ids, entry)
 		end
 	end
@@ -640,6 +643,7 @@ function Bot:Light(shown: any?): any
 	local body, left = self.t
 		.Shared("Story", "Pull")
 		.borrowed(self:Client("session.Big.loans"), Big:Free(me), self:Size(), self:Unix())
+	local coats, fetched = self:Coats()
 	return {
 		seen = save.seen,
 		minutes = if type(save.began) == "number" then (self:Unix() - save.began) / 60 else math.huge,
@@ -689,12 +693,24 @@ function Bot:Light(shown: any?): any
 			self:Client("profile.Dusk.met")
 		),
 		lamps = Home and { lit = Home:Lights(me), giant = Home:Giant(me) },
-		first = self:Client("session.Story.first"),
+		first = table.move(self:Client("session.Story.first") or {}, 1, 99, #coats + 1, coats),
+		fetched = fetched,
+		owned = self:Client("profile.HeroStudio.owned"),
 		sun = self.t.Content("Firsts").sun(self:Unix()),
 		quiet = self.diary:Quiet(self:Now()),
 		wild = self:Wild(at, 500),
 		book = self.h:Section(me, "Friends").book,
 	}
+end
+
+-- What the tailors have sewn for her and she could pay (story, shared/Sews).
+function Bot:Coats(): ({ any }, any)
+	return self.t.Shared("Story", "Sews")({
+		save = self:Client("profile.HeroStudio"),
+		bag = self:Client("profile.Bag"),
+		now = self:Unix(),
+		at = self:At(),
+	})
 end
 
 -- The wild ones as she sees them: whoever is not due yet lies under a blanket for her (wild, Blankets).
