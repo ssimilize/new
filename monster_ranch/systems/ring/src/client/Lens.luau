@@ -4,6 +4,7 @@
 	a second. It cuts into the ring, and travels out of it.
 
 		Lens.new(ctx, stand) -> lens      lens:Go(mine, its, now?)      lens.at = { y, z, pitch }
+		lens:From(share)                  begins so much of the way nearer, and draws back by itself
 				lens:Step(dt, heads?)             heads = the points that have to stay in the picture now
 		lens:About(point, studs)          whose face this picture is about, and how large it is: for the guard of the camera
 
@@ -63,6 +64,11 @@ function Lens:Go(mine: number, its: number, now: boolean?)
 		self.v = { y = 0, z = 0, pitch = 0 }
 		self.share, self.rises = 0, 0
 	end
+end
+
+function Lens:From(share: number)
+	self.rest.z -= share * self.near
+	self.at = table.clone(self.rest)
 end
 
 function Lens:Step(dt: number, heads: { Vector3 }?)

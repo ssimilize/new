@@ -52,9 +52,10 @@ return function(t)
 		it("begins by itself when that phone says nothing more, and later beats wait for nobody", function()
 			local m = Meadow.new()
 			local p = m:Join(nil, 3)
+			m.h:Section(p, "Ring").fights = 99 -- somebody new is waited for in any case
 			local id = challenge(m, p, m:Wild({ size = 2 }))
 			m.h:Call(p, "Ring.Stay", { fight = id, here = false })
-			m.h:Advance(Config.BOW + Config.STAY + 2)
+			m.h:Advance(Config.BOW + Config.STAY + 3.4)
 			local row = m:Row(p)
 			expect(row.beat >= 2).toBe(true)
 			m.h:Invoke(p, "Ring.Stay", { fight = id, here = false })
@@ -166,7 +167,7 @@ return function(t)
 			local p = m:Join(nil, 3)
 			m.h:Section(p, "Ring").fights = 99 -- nobody waits for her
 			challenge(m, p, m:Wild({ size = 3 }))
-			for _ = 1, 3 do -- a fourth without a tap: both laugh and go
+			for _ = 1, 3 do
 				local row = m:Seen(p)
 				if not row then
 					break
@@ -175,22 +176,57 @@ return function(t)
 				expect(now >= row.at - Config.LEAD - 0.01).toBe(true)
 				expect(now < row.at + 0.1).toBe(true)
 				expect(row.ends - row.at > 0.55).toBe(true)
+				m.h:Invoke(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = m:Right(p) })
 				m.h:Advance(row.ends - now + 0.1)
 			end
 		end)
 
-		it("goes on without an answer, and lets her go when nobody is there", function()
+		it("waits for whoever has gone silent, and trots off after a while: nobody has lost", function()
 			local m = Meadow.new()
 			local p = m:Join({ {}, {}, {} }, 1)
 			local key = m:Wild({ size = 3 })
+			m.h:Section(p, "Ring").fights = 99
 			challenge(m, p, key)
-			m.h:Advance(2.4 * (Config.SILENT + 4))
+			local began = m.h.kernel.Clock.Unix()
+			m.h:Advance(Config.BOW + 2.4 + 6) -- one beat goes by without a word of hers, the second one waits
+			expect(m:Row(p).beat).toBe(2)
+			expect(math.abs(m:Row(p).hush - began) < 0.3).toBe(true)
+			m.h:Advance(14)
+			expect(m:Row(p).beat).toBe(2)
+			-- A tap, and it goes on where it stood.
+			m.h:Call(p, "Ring.Answer", { fight = m:Row(p).id, beat = 2, size = m:Right(p) })
+			m.h:Advance(1)
+			expect(m:Row(p).beat).toBe(3)
+			expect(m:Row(p).hush).toBe(false)
+			local said = m.h.kernel.Clock.Unix() - 1
+			while m.h.kernel.Clock.Unix() < said + Config.GONE + 1 do
+				expect(m:Row(p).over).toBe(false)
+				m.h:Advance(1)
+				if m:Row(p).over then
+					break
+				end
+			end
+			expect(m:Row(p).over).toBe("draw")
+			expect(m:Row(p).away).toBe(true)
+			expect(math.abs(m.h.kernel.Clock.Unix() - said - Config.GONE) < 1.5).toBe(true)
+			m.h:Advance(Config.TROT + 0.5)
 			expect(m:Row(p)).toBeNil()
 			expect(m.busy[p]).toBeNil()
 			expect(m.held[key]).toBeNil()
 			expect(m.log[#m.log].detail.won).toBe(false)
-			expect(m.log[#m.log].detail.draw).toBe(true) -- both laugh
-			expect(m.log[#m.log].detail.beats).toBe(Config.ASLEEP)
+			expect(m.log[#m.log].detail.draw).toBe(true)
+		end)
+
+		it("does not begin without somebody new: the first question waits for her first tap", function()
+			local m = Meadow.new()
+			local p = m:Join(nil, 3)
+			challenge(m, p, m:Wild({ size = 1 }))
+			m.h:Advance(Config.GONE - 6)
+			expect(m:Row(p).beat).toBe(1)
+			m.h:Call(p, "Ring.Answer", { fight = m:Row(p).id, beat = 1, size = m:Right(p) })
+			m.h:Advance(1)
+			expect(m:Row(p).beat).toBe(2)
+			expect(events(m, p)[1].payload.sides["u" .. p.UserId].won).toBe(1)
 		end)
 
 		it("tells when one monster alone has won, with nobody on the bench and no friend", function()
@@ -617,8 +653,10 @@ return function(t)
 			m.h:Reject(q, "Ring.Lend", lend) -- nothing left
 			m.h:Call(p, "Ring.Flee", { fight = id })
 			m.h:Advance(100)
-			expect(m.Big:Free(p)).toBe(m.Big:Pool(p)) -- all of it is where it belongs
-			expect(m.Big:Free(q)).toBe(m.Big:Pool(q))
+			for _, one in { p, q } do -- all of it is where it belongs: in the hand, or in the body one rides away on
+				local worn = t.Content("Big").cost(m.Big:Size("m_" .. one.UserId .. "_1"))
+				expect(m.Big:Free(one) + worn).toBe(m.Big:Pool(one))
+			end
 		end)
 
 		it("when the owner's own sits down it is over, though her helper still stands", function()

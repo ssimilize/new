@@ -208,7 +208,7 @@ return function(t)
 		local m = Meadow.new({ systems = { "big", "ring" } })
 		local p = m:Join(nil, 12)
 		local c, ring = phone(m, p)
-		m.h:Section(p, "Ring").fights = 20 -- nobody waits for her any more
+		m.h:Section(p, "Ring").fights = 99 -- nobody waits for her any more
 		m.h:Call(p, "Ring.Challenge", { key = m:Wild({ size = 3 }) })
 		c:Advance(0.2)
 		local show = ring:Show()

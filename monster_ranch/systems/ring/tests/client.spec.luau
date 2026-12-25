@@ -132,7 +132,7 @@ return function(t)
 
 	it("the grass lies down, somebody small looks on, and what flies is a piece of this ground", function()
 		local m, p, c, ring = phone(2, 3)
-		c:Advance(1.8)
+		c:Advance(4.4) -- it begins to lie down when both have landed; with the first question the guests duck once
 		local show = ring:Show()
 		local stand = show.stand
 		local field, clods, folder = stand.field, stand.clods, stand.folder
@@ -162,7 +162,7 @@ return function(t)
 			for _, part in c.world.workspace.StageFx:GetChildren() do
 				blocks += if part.Name == "Debris" then 1 else 0
 			end
-			expect(#folder:GetDescendants() < 130).toBe(true)
+			expect(#folder:GetDescendants() < 160).toBe(true) -- a flower that is not baked yet stands there in rough pieces
 			return ring:Show() == nil
 		end)).toBe(true)
 		expect(ducked and cheered).toBe(true)
@@ -235,14 +235,83 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
-	it("stays as it is when I say nothing, and after three such beats both laugh", function()
-		local m, _, c, ring = phone(2, 1)
-		expect(until_(c, 30, function()
+	it(
+		"begins so that nobody misses it: both hop in, the grass lies down, and the first question comes near",
+		function()
+			local _, _, c, ring = phone(2, 1)
+			local show = ring:Show()
+			local me, it = show:_me().fighter, show.it
+			expect(show.enters ~= nil).toBe(true)
+			expect(math.abs(me.at.X) > math.abs(me.home.X) + me.tall).toBe(true) -- not there yet, each on its side
+			expect(it.at.X > it.home.X + it.tall / 2).toBe(true)
+			expect(show.stand.field.size < 0).toBe(true)
+			until_(c, 3, function()
+				return show.enters == nil
+			end)
+			c:Advance(0.1)
+			expect((me.at - me.home).Magnitude < 0.3 * me.tall).toBe(true)
+			expect(show.stand.field.size >= 0).toBe(true)
+			local near = 0
+			until_(c, 2.5, function()
+				near = math.max(near, it.near or 0)
+				return false
+			end)
+			expect(near > 0.1).toBe(true)
+			expect((it.near or 0) < 0.05).toBe(true) -- and it has gone back again
+			expect(show:_quiet() > 0).toBe(true) -- the fight waits for me
+			expect(c:Problems()).toEqual({})
+		end
+	)
+
+	it("says nothing, and the other one waves its paw, lies down and yawns, and trots off", function()
+		local m, p, c, ring = phone(2, 1)
+		local show = ring:Show()
+		local did, seen = {}, {}
+		local real = show.it.Act
+		show.it.Act = function(self, name, ...)
+			table.insert(did, { name, show:_quiet() })
+			return real(self, name, ...)
+		end
+		expect(until_(c, 60, function()
+			if show:_quiet() > Config.WAVE then
+				seen.hint = show:Hint() or seen.hint
+				seen.near = math.max(seen.near or 0, show.it.near or 0)
+			end
+			seen.trots = seen.trots or show.trots ~= nil
+			seen.far = math.max(seen.far or 0, show.it.at.X - show.it.home.X)
 			return ring:Show() == nil
 		end)).toBe(true)
+		local first = {}
+		for _, one in did do
+			first[one[1]] = first[one[1]] or one[2]
+		end
+		expect(math.abs(first.wave - Config.WAVE) < 0.2).toBe(true)
+		expect(math.abs(first.yawn - Config.YAWN) < 0.2).toBe(true)
+		expect(first.lie > first.yawn).toBe(true)
+		expect(seen.hint).toBe(0) -- what tickles a house breathes meanwhile
+		expect(seen.near > 0.1).toBe(true)
+		expect(seen.trots).toBe(true)
+		expect(seen.far > show.it.tall).toBe(true)
 		expect(m.log[#m.log].topic).toBe("Over")
 		expect(m.log[#m.log].detail.draw).toBe(true)
-		expect(m.log[#m.log].detail.beats).toBe(3)
+		expect(m.log[#m.log].detail.beats).toBe(1)
+		expect(m.held).toEqual({})
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("a tap wakes it, however long it has waited", function()
+		local m, p, c, ring = phone(2, 1)
+		local show = ring:Show()
+		until_(c, 40, function()
+			return show:_quiet() > Config.YAWN + 4
+		end)
+		expect(show.lulls ~= nil).toBe(true)
+		expect(until_(c, 12, function()
+			player(m, p, c, ring)
+			return show.beat >= 2
+		end)).toBe(true)
+		expect(show.lulls).toBeNil()
+		expect(show.stars).toBe(1)
 		expect(c:Problems()).toEqual({})
 	end)
 

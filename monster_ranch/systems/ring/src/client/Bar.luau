@@ -22,6 +22,9 @@ Bar.__index = Bar
 -- The first and the second who wait: Z and C, LB and RB (design/wild/HANDS.md 4).
 local BENCH: { [string]: number } = { Z = 1, C = 2, ButtonL1 = 1, ButtonR1 = 2 }
 
+-- The ribbon hangs half drawn up while they fight: where it hangs is the brow of my hill.
+local REST = -1
+
 local LETTER = { { Enum.KeyCode.Z, "LB" }, { Enum.KeyCode.C, "RB" } }
 
 -- What stands on that key: nothing for a finger. hud knows the keyboards of the world.
@@ -43,7 +46,7 @@ function Bar.new(ctx, show, does)
 		does = does,
 		power = Live.Value(nil :: string?),
 		fill = Live.Value(0),
-		pull = Live.Value(0), -- how far the ribbon is pulled down
+		pull = Live.Value(REST), -- how far the ribbon is pulled down
 		bench = {}, -- [n] = Live { index, line, stars, may }
 		live = {
 			line = Live.Value("staticat"),
@@ -247,7 +250,7 @@ function Bar:Pull(seconds: number)
 	self.ctx.Stage.Sound:Play("size.no", { volume = 0.5 })
 	task.delay(seconds, function()
 		if self.pulls == mine then
-			self.pull(0)
+			self.pull(REST)
 		end
 	end)
 end

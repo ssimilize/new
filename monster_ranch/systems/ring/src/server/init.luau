@@ -124,6 +124,7 @@ local function show(fight: any)
 	end
 	row.beat, row.at, row.ends = bout.beat, bout.at, bout.ends
 	row.patient = bout.patient -- with a second player nobody waits any more
+	row.hush, row.away = bout.lull and bout.hush or false, bout.away == true
 	row.owner, row.help = bout.rules.owner or false, fight.help == true
 
 	row.over = if bout.phase ~= "over"

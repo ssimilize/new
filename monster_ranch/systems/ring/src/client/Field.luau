@@ -35,7 +35,6 @@ local LANDS = {
 		flowers = {
 			"toon/tuft_pink",
 			"toon/tuft_sun",
-			"toon/tuft_clover",
 			"toon/tuft_lilac",
 			"toon/tuft_bud",
 		},
@@ -175,7 +174,7 @@ function Field:Lay(size: number)
 		local r = far * (1.06 + 0.05 * sin(i * 4.1))
 		local at = middle + V(cos(a), 0, sin(a)) * r
 		local scale = clamp(BLOOM * -at.Z * WEDGE / 3, 0.35, 5) * (0.85 + 0.3 * ((i * 5) % 3) / 2)
-		self:_put(row.flowers[(i * 2) % #row.flowers + 1], at, i * 2.4, scale, WAVE + 0.02 * i, 4 * scale)
+		self:_put(row.flowers[(i * 3) % #row.flowers + 1], at, i * 2.4, scale, WAVE + 0.02 * i, 4 * scale)
 	end
 	for i, seat in SEATS do
 		local guest = row.guests[i]

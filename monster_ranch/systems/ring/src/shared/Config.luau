@@ -7,7 +7,7 @@
 local Big = require(game:GetService("ReplicatedStorage").Content.Big)
 
 local Config = {
-	BOW = 2.4, -- seconds from the bow to the first clash
+	BOW = 1.1, -- seconds in which both hop in and bow; then the first beat begins
 	STAY = 4, -- ... and so many more at most while a body of the two has not come to her phone yet
 	CLOSE = 0.2, -- answers close so long before the clash: both run at each other
 	GRACE = 0.15, -- a tap that was on its way when they closed still counts
@@ -46,7 +46,13 @@ local Config = {
 
 	REACH = 46, -- studs from the wild one's skin to the player
 	SILENT = 4, -- beats in a row without an answer: she has gone
-	ASLEEP = 3, -- beats in a row in which nobody at all has answered: both laugh, nobody has won
+	ASLEEP = 3, -- beats in a row in which nobody at all has answered, two people: both laugh, nobody has won
+	-- One silent beat against anybody else, or a silent first one of somebody new, and the fight waits for her (Bout:_open). So many
+	-- seconds after her last tap it ...
+	WAVE = 8, -- waves its paw before her nose, and the right silhouette breathes
+	YAWN = 20, -- lies down and yawns
+	GONE = 40, -- trots off with a grin: nothing is won and nothing lost
+	TROT = 2.6, -- so long one sees it go
 	TWICE = 2.5, -- seconds in which B has to be pressed again to leave
 	LONGEST = 30, -- beats: the same
 	ASK = 25, -- seconds a friend has to say yes to a fight

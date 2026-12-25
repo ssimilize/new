@@ -44,6 +44,7 @@ local Rng = require(ReplicatedStorage.Packages.Rng)
 local Rules = require(ReplicatedStorage.Systems.Ring.Rules)
 local Spot = require(script.Parent.Spot)
 local Stand = require(script.Parent.Stand)
+local Track = require(script.Parent.Track)
 local Tricks = require(ReplicatedStorage.Systems.Ring.Tricks)
 
 local RUN = -0.2 -- the run-in of every clash
@@ -131,7 +132,11 @@ function Show.new(ctx, uid: string, row)
 	self.lens:Go(self.mine, self.its, true)
 	stand:Clear(Places.deep(math.max(self.mine, self.its, row.foe.max)))
 	stand:Dress()
-	stand.field:Lay(math.max(self.mine, self.its, row.foe.max))
+	if row.beat <= 1 then
+		self:_begin() -- the grass lies down when both have landed
+	else
+		self:_field()
+	end
 	ctx.Stage.Sound:Play("ring.bow", { body = self.its, stuff = row.foe.stuff, line = row.foe.line })
 	if row.law and row.beat <= 1 then
 		ctx.Stage.Sound:Play("law." .. row.law) -- the sky over them has a say in this one: its bar, before the first beat
@@ -172,14 +177,20 @@ function Show:Chest(): Vector3
 	return self.stand:World(self.it.at + Vector3.new(0, self.it.tall * 0.55, 0))
 end
 
+function Show:_field()
+	if self.stand.field then
+		self.stand.field:Lay(math.max(self.mine, self.its, self.row.foe.max))
+	end
+end
+
 -- Another pair: everybody who is not popping glides to where it wants them, the lens nods.
 function Show:_pair()
 	local me = self:_me()
 	self.mine = if me then me.size else 1
 	self.lens:Go(self.mine, self.its)
 	self.stand:Clear(Places.deep(math.max(self.mine, self.its)))
-	if self.stand.field then
-		self.stand.field:Lay(math.max(self.mine, self.its))
+	if not self.enters then
+		self:_field()
 	end
 end
 
@@ -399,11 +410,23 @@ function Show:Hint(): number?
 	if self:First() then
 		return if plan and plan.turned and self.now - plan.at >= Config.SWELL then self:Wants() else nil
 	end
-	return if self.missed >= 2 then self:_right() else nil
+	return if self.missed >= 2 or self:_quiet() >= Config.WAVE then self:_right() else nil
 end
 
+-- For the finger of light, which taps it after a while.
 function Show:Wants(): number?
-	return if self:First() and self.phase == "wait" then self:_right() else nil
+	return if (self:First() or self.row.hush) and self.phase == "wait" then self:_right() else nil
+end
+
+-- Since how many seconds has nobody said anything in a fight that waits for me?
+function Show:_quiet(): number
+	local since = self.row.hush
+	return if since
+			and self.phase == "wait"
+			and not self.answer
+			and self.row.beat == self.beat
+		then (self.now or since) - since
+		else 0
 end
 
 function Show:_right(): number?
@@ -749,6 +772,191 @@ function Show:_hic(plan)
 	if count ~= (plan.told or 0) then
 		plan.told = count
 		self:_tell()
+	end
+end
+
+-- ─── The beginning, and silence ──────────────────────────────────────────────────────
+
+-- Both come hopping in from their side while the lens draws back; where they land the grass lies down.
+local ENTER, HOPS = 0.95, 3
+
+function Show:_begin()
+	self.enters, self.quick = 0, {}
+	self.lens:From(0.34)
+	for _, one in self:_all() do
+		one.fighter.pose = self:_way(one, 0)
+	end
+end
+
+function Show:_all(): { any }
+	local all = { { fighter = self.it, side = 1 } }
+	for _, person in self.people do
+		table.insert(all, { fighter = person.fighter, side = -1 })
+	end
+	return all
+end
+
+function Show:_way(one, u: number): any
+	local fighter = one.fighter
+	local home, tall = fighter.home, fighter.tall
+	local out = home + Vector3.new(one.side * (0.75 * -home.Z + tall), 0, 0)
+	local hop = (u * HOPS) % 1
+	return {
+		at = out:Lerp(home, u) + Vector3.new(0, 0.32 * tall * Track.arc(hop), 0),
+		turn = fighter.turn + (-one.side * 90 - fighter.turn) * (1 - math.max(0, u * HOPS - (HOPS - 1))),
+		press = Track.at(hop, { 0, 0.84, "out", 0.2, 1.1, 0.8, 1.04, "in", 1, 0.84 }),
+	}
+end
+
+function Show:_enters(dt: number)
+	if not self.enters then
+		return
+	end
+	local was = math.floor(self.enters / ENTER * HOPS)
+	self.enters += dt
+	local u = math.min(1, self.enters / ENTER)
+	local stage = self.stand.stage
+	for _, one in self:_all() do
+		local fighter = one.fighter
+		if fighter.pop then
+			self.quick[fighter] = true -- a quick thumb: it has popped to its place already
+		elseif not self.quick[fighter] then
+			fighter.pose = if u < 1 then self:_way(one, u) else nil
+		end
+		if math.floor(u * HOPS) > was then
+			stage.Fx:Burst("dust", fighter.at, { size = 0.4 + fighter.tall / 14 })
+			stage.Camera:Shake(0.02 + 0.03 * fighter.size, fighter.at)
+		end
+	end
+	if u == 1 then
+		self.enters = nil
+		self:_field()
+		for _, one in self:_all() do
+			if not one.fighter.pop then
+				one.fighter:Act("proud", 0.6)
+			end
+		end
+	end
+end
+
+-- The first question fills the picture: whoever has popped steps up to the lens as near as its head fits, and goes back again.
+local ASK = 0.75
+
+function Show:_question()
+	self.asks = 0
+	if self.stand.field then
+		self.stand.field:Duck()
+	end
+end
+
+-- How near it may come: its head stays in the picture.
+function Show:_room(fighter, most: number): number
+	local lens = Places.lens(self.mine, self.its)
+	for share = most, 0.05, -0.05 do
+		local _, y = Places.see(
+			lens,
+			fighter.home * (1 - share) + Vector3.new(0, Places.studs(fighter.size), 0),
+			Places.PHONE
+		)
+		if y < 0.94 then
+			return share
+		end
+	end
+	return 0
+end
+
+function Show:_nears(dt: number)
+	local goal = 0
+	if self.asks then
+		self.asks += dt
+		if self.asks > ASK or self.phase ~= "wait" then
+			self.asks = nil
+		elseif not self.it.pop then
+			goal = self:_room(self.it, 0.34)
+		end
+	elseif self:_quiet() >= Config.WAVE then
+		goal = self:_room(self.it, 0.3)
+	end
+	local near = self.it.near or 0
+	near += (goal - near) * (1 - math.exp(-dt * (if goal > near then 11 else 7)))
+	self.it.near = if near > 0.004 then near else nil
+end
+
+-- Nobody says anything: { seconds since the last word, what it does, its voice }.
+local LULL = {
+	{ Config.WAVE, "wave", "squeak" },
+	{ Config.WAVE + 4, "wave", "squeak" },
+	{ Config.WAVE + 8, "wave", "giggle" },
+	{ Config.YAWN, "yawn", "yawn" },
+	{ Config.YAWN + 2, "lie" },
+	{ Config.YAWN + 10, "yawn", "yawn" },
+	{ Config.YAWN + 12, "lie" },
+}
+
+function Show:_lull()
+	local quiet = self:_quiet()
+	if quiet < Config.WAVE then
+		if self.lulls then
+			self.lulls = nil
+			if self.phase == "wait" then
+				self.it.body:Stop() -- there she is again: up at once
+				self.it:Jolt()
+			end
+		end
+		return
+	end
+	local now = self.lulls or 0
+	while LULL[now + 1] and quiet >= LULL[now + 1][1] do
+		now += 1
+	end
+	if now ~= self.lulls then
+		self.lulls = now
+		local _, act, voice = table.unpack(LULL[now])
+		self.it:Act(act)
+		if voice then
+			self:_says(voice)
+		end
+		self:_tell()
+	end
+end
+
+function Show:_says(voice: string)
+	self.stand.stage.Sound:Voice(
+		self.it.line,
+		voice,
+		{ body = self.its, stuff = self.it.stuff, at = self.it.home }
+	)
+end
+
+-- It has better things to do: up, a grin into the lens, and off to its side; mine waves after it. Nobody has lost anything.
+function Show:_trot()
+	self.phase, self.over, self.trots = "over", "both", 0
+	self.lulls, self.asks = nil, nil
+	self.glass:End()
+	self.it.body:Stop()
+	self:_says("giggle")
+	self.ctx.Stage.Band:RingOver("won")
+	local me = self:_me()
+	if me then
+		me.fighter:Act("wave")
+	end
+	self:_tell()
+end
+
+function Show:_trots(dt: number)
+	if not self.trots then
+		return
+	end
+	self.trots += dt
+	local it, t = self.it, self.trots - 0.5
+	if t > 0 and not it.pop then
+		local far = -it.home.Z
+		local x = 0.9 * far * t * t / 1.2
+		it.pose = {
+			at = it.home + Vector3.new(x, 0.12 * it.tall * Track.arc(t * 3.2 % 1), 0),
+			turn = it.turn + (90 - it.turn) * math.min(1, t / 0.25),
+			run = 3 * it.tall,
+		}
 	end
 end
 
@@ -1154,14 +1362,21 @@ function Show:Step(dt: number, now: number): any
 		self:_catch()
 		plan = self.plans[self.beat]
 	end
-	if self.phase == "wait" and plan and self.row.patient and plan.turned and self:_waits(plan) then
-		-- Somebody new: the music holds its breath until she has tapped, for a second at most.
-		local late = now - (plan.ends + plan.held) + Config.CLOSE + 0.04
-		local most = if self.row.endless then math.huge else self.row.patient
+	local row = self.row
+	local asked = plan and (plan.turned or plan.foe ~= nil and now >= plan.at or row.hidden)
+	local holds = asked and (row.patient or row.hush)
+	if self.phase == "wait" and holds and self:_waits(plan) then
+		-- Somebody new: the music holds its breath until she has tapped, for a second at most. In a silent fight for good.
+		local late = now - (plan.ends + plan.held) + Config.CLOSE + self.far + 0.04
+		local most = if row.endless or row.hush then math.huge else row.patient
 		if late > 0 and plan.held < most then
 			plan.held = math.min(most, plan.held + late)
 		end
 		self:_hic(plan)
+	end
+	self:_lull()
+	if row.away and self.phase ~= "over" then
+		self:_trot()
 	end
 	if plan then
 		self.t = now - plan.ends - plan.held
@@ -1184,6 +1399,9 @@ function Show:Step(dt: number, now: number): any
 				self:_dressFoe(plan.foeAct) -- its people have sent in another one
 			end
 			self:_popFoe(plan.foe)
+			if self.beat == 1 then
+				self:_question()
+			end
 			if self.row.foe.use and self.row.beat == self.beat then
 				local me = self:_me()
 				self.magic:Ready(self.it, self.row.foe.use, me and me.fighter or self.it)
@@ -1271,8 +1489,11 @@ function Show:Step(dt: number, now: number): any
 		end
 	end
 	self:_glow(dt)
+	self:_enters(dt)
+	self:_nears(dt)
 	self:_meeting(dt)
 	self:_beside(dt)
+	self:_trots(dt)
 
 	-- Whoever is not popping and not fighting glides to where the new pair wants it.
 	local soft = 1 - math.exp(-dt * 9)

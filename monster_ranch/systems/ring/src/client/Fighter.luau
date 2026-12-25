@@ -11,6 +11,7 @@
 		fighter:Act(name, seconds)                 an act of its body      fighter:Jolt()      a hiccup
 		fighter.hint = 0.7 | nil                   pressed flat (or stretched) as long as it stands at home: it gives itself away
 		fighter.lift = studs                       it hangs so high over its place (nil, 0 = it stands)
+		fighter.near = 0.3 | nil                   it stands so much nearer to the lens than its place
 		fighter:Ghost(colour, see, was?) -> model | nil    its outline as it is now (or `was`), for whoever takes it: place and destroy it
 		fighter.keeps = true                       its body of now is kept in fighter.before when it pops
 		fighter:Stars(count)                       how many circle its head        fighter:Lights(count) how many lights circle it
@@ -421,7 +422,7 @@ function Fighter:Step(dt: number, eye: Vector3)
 	end
 	local pose = (if self.pop then self:_popping(dt) else nil)
 		or self.pose
-		or { at = self.home, turn = self.turn }
+		or { at = self.home * (1 - (self.near or 0)), turn = self.turn }
 	local body, stand = self.body, self.stand
 	local tall = self.tall * (pose.tall or 1)
 	if pose.tall or self.wasTall or body.rig ~= self.rig then

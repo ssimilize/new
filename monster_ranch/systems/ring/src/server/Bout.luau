@@ -101,7 +101,12 @@ function Bout:Add(uid: string, side, body: number?)
 		right = 0,
 	}
 	-- On the bridge the beat waits, so whoever comes in while it does still has a say in it.
-	if self.phase == "open" and not self.hidden and not self.nose and (self.endless or not self.turned) then
+	if
+		self.phase == "open"
+		and not self.hidden
+		and not self.nose
+		and (self.endless or self.lull or not self.turned)
+	then
 		member.from = self.beat
 	end
 	if uid ~= self.foeUser then
@@ -136,10 +141,8 @@ end
 function Bout:Begin()
 	self.phase = "open"
 	self.began = self.hooks.now()
-
-	self.ends = self.hooks.now()
-		+ Config.BOW
-		- (if self.hidden then Config.PEOPLE else Config.beat(math.min(3, self.foe.most)))
+	self.hush = self.began -- since when nobody has said anything
+	self.ends = self.began + Config.BOW
 	self:_open(0)
 end
 
@@ -172,7 +175,7 @@ function Bout:_open(show: number)
 	self.beat += 1
 	self.turned = false
 	local from = self.ends + show
-	self.from = self.ends
+	self.from = if self.beat == 1 then self.began else self.ends -- a quick thumb may answer while they still come in
 	self:_light()
 	local largest = self.foe.most
 	for uid, member in self.members do
@@ -183,6 +186,9 @@ function Bout:_open(show: number)
 		end
 	end
 	self.waiting = false
+	self.lull = not self.foeUser
+		and not self.endless
+		and (self.asleep > 0 or self.beat == 1 and self.patient ~= false)
 	self.long = if self.hidden then Config.PEOPLE else Config.beat(math.min(3, largest))
 	self.ends = from + self.long
 	self.at = if self.hidden
@@ -232,13 +238,17 @@ function Bout:_clock()
 		end)
 	end
 	self:_plan(self.ends - Config.CLOSE + Config.GRACE, function()
-		if not self.patient or self:_heard() then
+		if not (self.patient or self.lull) or self:_heard() then
 			self:_close()
 			return
 		end
 		self.waiting = true
-		self.waits = self.patient
-		if not self.endless then
+		self.waits = if self.endless or self.lull then math.huge else self.patient
+		if self.lull then
+			self:_plan(self.hush + Config.GONE, function()
+				self:_trot()
+			end)
+		elseif not self.endless then
 			self:_plan(self.ends - Config.CLOSE + Config.GRACE + self.waits, function()
 				self.ends += self.waits
 				self:_close()
@@ -288,6 +298,16 @@ function Bout:_feint(room: number): number?
 		end
 	end
 	return others[1] and others[self.rng:Int(1, #others)]
+end
+
+-- She has gone, or she looks at something else: it has waved and yawned, and now it has better things to do.
+function Bout:_trot()
+	self.phase, self.draw, self.won, self.away = "over", true, nil, true
+	self.token += 1
+	self.hooks.changed(self)
+	self.hooks.after(Config.TROT, function()
+		self.hooks.over(self, nil)
+	end)
 end
 
 -- Does the beat wait for this one?
@@ -423,10 +443,7 @@ function Bout:_member(uid: string, beat: number): (any, string?)
 	elseif
 		beat ~= self.beat
 		or self.hooks.now()
-			> self.ends - Config.CLOSE + Config.GRACE + (if not self.waiting
-				then 0
-				elseif self.endless then math.huge
-				else self.waits)
+			> self.ends - Config.CLOSE + Config.GRACE + (if self.waiting then self.waits else 0)
 	then
 		return nil, "Too late."
 	elseif not self:Asked(member) or self.hooks.now() < self.from - Config.GRACE then
@@ -458,7 +475,7 @@ function Bout:Answer(uid: string, beat: number, size: number): (boolean, string?
 		return false, no
 	end
 	member.go = { monster = index, body = size, off = 1, use = member.use }
-	member.silent = 0
+	member.silent, self.hush = 0, self.hooks.now()
 	if self.waiting and self:_counts(uid) then
 		self.ends = math.max(self.ends, self.hooks.now() + Config.CLOSE)
 		self:_close()
@@ -609,7 +626,7 @@ function Bout:Shove(uid: string, beat: number, off: number): (boolean, string?)
 	end
 	local late = self.hooks.now() - nose.at
 	nose.taps[uid] = math.min(1, math.abs(math.clamp(off, late - Config.PING, late + 0.05)) / Config.WIDE)
-	self.members[uid].silent = 0
+	self.members[uid].silent, self.hush = 0, self.hooks.now()
 	for other in nose.who do
 		if not nose.taps[other] and self.members[other] then
 			return true
