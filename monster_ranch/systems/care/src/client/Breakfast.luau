@@ -210,7 +210,7 @@ function Breakfast:_flight(share: number): (CFrame, number)
 	return self.s:At(6 * sin(pi * slow), 8 + high, z) * ANG(math.rad(-turn), 0, 0.12 * sin(slow * 9)), high
 end
 
-function Breakfast:_cake(play: any, now: number, dt: number)
+function Breakfast:_cake(play: any, now: number)
 	local s, step, since = self.s, play.step, now - play.at
 	local face = FACES[(play.round - 1) % #FACES + 1]
 	local there = step == "turn" or step == "flop" or step == "fly" or step == "eat" and since < 2.4
@@ -527,7 +527,7 @@ function Breakfast:Step(dt: number, now: number, see: any)
 			)
 		end
 	end
-	self:_cake(play, now, dt)
+	self:_cake(play, now)
 	self:_drum(play, now)
 	if step ~= "done" then
 		self:_steam(play, dt)
@@ -541,14 +541,7 @@ function Breakfast:Step(dt: number, now: number, see: any)
 	self:_mouth(play, now)
 	self:_film(play, now)
 	self:_hot(play)
-	-- whoever stands there and does nothing sees which size helps
-	local me, size = s:Me()
-	local x, z = Site.into(s.site, me.X, me.Z)
-	local user = Players.LocalPlayer and Players.LocalPlayer.UserId
-	local hint = if x * x + z * z < B.RING ^ 2
-		then B.hint(play, { x = x, z = z, size = size, carry = play.carry["u" .. tostring(user)] }, now)
-		else nil
-	s:Finger(if hint and hint.size ~= size then hint.size else nil)
+	s:Help(B, play, now, B.RING)
 end
 
 -- How it lies: hungry, sniffing, all eyes, happy.

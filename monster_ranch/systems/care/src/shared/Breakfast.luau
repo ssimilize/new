@@ -36,7 +36,7 @@ local Breakfast = {
 	BEAT = 2.4,
 	FIRST = 4.2, -- after the dough is done, the first beat
 	EARLY = 0.55, -- a landing so long before the beat counts, ..
-	LATE = 0.75, -- .. or so long after it: the news of it is a moment old
+	LATE = 1.35, -- .. or so long after it: a child presses when the ring is shut, and comes down a second later
 	GOOD = 3, -- beats running
 	FLOP = 5,
 	FLY = 5.4,
@@ -302,25 +302,28 @@ local function turn(play: any, now: number, people: { any }, tell: (any) -> (), 
 			houses += if pal.size >= 2 and handled(pal.x, pal.z) then 1 else 0
 		end
 	end
-	local n = math.floor((now - play.drum - B.LATE) / B.BEAT) -- the last beat of which all is known
+	-- The beat whose window is open or has just shut; as soon as enough of them have come down it is good, nobody waits for the end of it.
+	local n = math.floor((now - play.drum + B.EARLY) / B.BEAT)
 	if n < 0 or n == mind.beat then
 		return
 	end
-	mind.beat = n
 	local at = play.drum + n * B.BEAT
-	local wide = if play.flops >= 2 then 0.25 else 0
 	local came, who, any = 0, {}, false
 	for _, one in mind.landed do
 		any = true
-		if one[1] > at - B.EARLY - wide and one[1] <= at + B.LATE and not who[one[2]] then
+		if one[1] > at - B.EARLY and one[1] <= at + B.LATE and not who[one[2]] then
 			who[one[2]] = true
 			came += if one[3] >= 3 then 2 else 1
 		end
 	end
-	table.clear(mind.landed)
 	if came > 0 then
 		came += houses -- they jump along with her, never without her
 	end
+	if came < B.need(play) and now < at + B.LATE then
+		return
+	end
+	mind.beat = n
+	table.clear(mind.landed)
 	if came >= B.need(play) then
 		play.good += 1
 		play.news = true

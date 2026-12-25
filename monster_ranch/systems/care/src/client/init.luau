@@ -99,6 +99,9 @@ local function drop(land: string)
 	local view = views[land]
 	if view then
 		views[land] = nil
+		if view.kind.Destroy then
+			view.kind:Destroy()
+		end
 		view.s:Destroy()
 	end
 end
@@ -169,7 +172,9 @@ end
 
 function Care.Start()
 	ctx.Store:WhenReady(function()
-		Site.tops(ctx:Get("Land"), see)
+		Site.tops(ctx:Get("Land"), see, function()
+			return ctx:Now()
+		end)
 		local Hills = ctx:Get("Hills")
 		if Hills then
 			Hills:Moods("care", function(key, now)

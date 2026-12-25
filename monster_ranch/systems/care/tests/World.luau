@@ -76,6 +76,8 @@ return function(t, options)
 				me.size = w.Big:Size(w.Mount:Lead(p))
 				me.carry = see.play.carry and see.play.carry["u" .. me.user]
 				me.n = n
+				local wx, wz = Site.out(w.site, me.x, me.z)
+				me.hx, me.hz = Site.hill(w.site, wx, wz)
 				local hint = M.hint(see.play, me, now, w.site)
 				if does then
 					hint = does(n, hint, me, now)

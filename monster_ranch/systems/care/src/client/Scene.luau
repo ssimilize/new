@@ -5,16 +5,21 @@
 		s:Name("care/pan") -> name in the stuff of this land          s:Put(name, shadow?) -> thing (Folk:Thing), goes with the scene
 		s:Drop(thing)
 		s:At(x, y, z) -> CFrame                      a place in the frame of the pan          s:Floor(x, z) -> studs over its ground there
-		s:Throw(name, from, to, seconds, { high, turns, scale, done })          from, to = Vector3 or fn() -> Vector3
+		s:Throw(name, from, to, seconds, { high, turns, scale, wait, done })          from, to = Vector3 or fn() -> Vector3
 		s:Mouth(x?, y?, out?) -> CFrame              before its lips, as it lies now, looking out          s:Head() -> CFrame
+		s:Back(x, z, up?) -> CFrame, down            a place on its skin (frame of the giant), upright on the slope; down = where water runs, in the world
+		s:Mine() -> { x, z, hx, hz, size, at, user, on = I stand on it }          s:Voice(mood) its voice
 		s:Me() -> Vector3, size                      s:Who(user) -> CFrame | nil, height
 		s:Look(x, z) -> degrees                      its nose towards that place of the site
 		s:Film(name, step) , s:Cut()                 a written shot for whoever is in the ring
 		s:Finger(size | nil)                         the silhouette that would help, for whoever does nothing
+		s:Help(kind, play, now, near)                that, by the hint of the kind, for whoever is that near
 		s:Step(dt)   s:Destroy()
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local Form = require(ReplicatedStorage.Systems.Hills.Form)
 local Config = require(ReplicatedStorage.Systems.Care.Config)
 local Site = require(ReplicatedStorage.Systems.Care.Site)
 
@@ -73,11 +78,30 @@ end
 function Scene:Throw(name: string, from: any, to: any, seconds: number, options: any?)
 	local o = options or {}
 	local thing = self:Put(name)
-	table.insert(self.thrown, { thing = thing, from = place(from), to = to, long = seconds, t = 0, o = o })
+	thing:Show(not o.wait)
+	table.insert(self.thrown, {
+		thing = thing,
+		from = if o.wait then from else place(from),
+		to = to,
+		long = seconds,
+		t = -(o.wait or 0),
+		o = o,
+	})
 end
 
+function Scene:Bed(): any
+	local Hills = self.ctx:Get("Hills")
+	return Hills and Hills:Bed(self.site.key)
+end
+
+-- As it is drawn just now; the formula only as long as it is not.
 function Scene:Head(): CFrame
-	local form, bed = self.site.form, self.ctx:Get("Hills") and self.ctx:Get("Hills"):Bed(self.site.key)
+	local form, bed = self.site.form, self:Bed()
+	for _, piece in if bed and bed.on then bed.pieces else {} do
+		if piece.part == "head" then
+			return piece.thing:GetPivot()
+		end
+	end
 	local root = if bed then bed.root * bed.body else self.site.cf
 	local h = form.head
 	return root
@@ -88,6 +112,46 @@ end
 function Scene:Mouth(x: number?, y: number?, out: number?): CFrame
 	local at = Config.MOUTH[self.site.row.form]
 	return self:Head() * CFrame.new(x or 0, at[1] + (y or 0), at[2] + (out or 0))
+end
+
+function Scene:Back(x: number, z: number, up: number?): (CFrame, Vector3)
+	local form, bed = self.site.form, self:Bed()
+	local at = if bed
+		then bed.At(x, z, up)
+		else Form.place(self.site.row) * CFrame.new(
+			x,
+			Form.feet(form, x, z) + (up or 0) + (self.site.row.y or 0),
+			z
+		)
+	local dx = (Form.feet(form, x + 5, z) - Form.feet(form, x - 5, z)) / 10
+	local dz = (Form.feet(form, x, z + 5) - Form.feet(form, x, z - 5)) / 10
+	local steep = math.sqrt(dx * dx + dz * dz)
+	if steep < 0.02 then
+		return at, Vector3.zero
+	end
+	local tilted = at * CFrame.fromAxisAngle(Vector3.new(-dz / steep, 0, dx / steep), math.atan(steep))
+	return tilted, at:VectorToWorldSpace(Vector3.new(-dx, -steep * steep, -dz) / steep)
+end
+
+function Scene:Mine(): any
+	local at, size = self:Me()
+	local x, z = Site.into(self.site, at.X, at.Z)
+	local hx, hz = Site.hill(self.site, at.X, at.Z)
+	local y = Form.feet(self.site.form, hx, hz)
+	return {
+		x = x,
+		z = z,
+		hx = hx,
+		hz = hz,
+		size = size,
+		at = at,
+		on = y > 0 and at.Y < y + (self.site.row.y or 0) + 14,
+		user = Players.LocalPlayer and Players.LocalPlayer.UserId or 0,
+	}
+end
+
+function Scene:Voice(mood: string)
+	self.ctx.Stage.Sound:Voice(self.site.row.line, mood, { kg = 5000, volume = 1, at = self:Head().Position })
 end
 
 function Scene:Me(): (Vector3, number)
@@ -138,10 +202,24 @@ function Scene:Finger(size: number?)
 	end
 end
 
+function Scene:Help(kind: any, play: any, now: number, near: number)
+	local me = self:Mine()
+	me.n, me.carry = 1, play.carry and play.carry["u" .. me.user]
+	local close = me.on or me.x * me.x + me.z * me.z < near * near
+	local hint = if close then kind.hint(play, me, now, self.site) else nil
+	self:Finger(if hint and hint.size ~= me.size then hint.size else nil)
+end
+
 function Scene:Step(dt: number)
 	for n = #self.thrown, 1, -1 do
 		local one = self.thrown[n]
 		one.t += dt
+		if one.t < 0 then
+			continue
+		elseif one.o.wait then
+			one.from = place(one.from)
+			one.thing:Show(true)
+		end
 		local share = math.min(one.t / one.long, 1)
 		local o = one.o
 		local at = one.from:Lerp(place(one.to), share)

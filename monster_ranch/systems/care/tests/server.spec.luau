@@ -39,12 +39,13 @@ return function(t)
 			expect(done).toBe(1)
 			expect(w.Bag:Count(p, "star") - stars >= Config.LEAST).toBe(true)
 			expect(w.Big:Free(p) < Config.LIGHTS or w.Big:Pool(p) == Config.LIGHTS).toBe(true) -- her own again
-			-- the same day once more is for fun
+			-- the same day once more: a tenth
+			local first = w.Bag:Count(p, "star") - stars
 			stars = w.Bag:Count(p, "star")
 			w.Care:Need(w.land, w.key, "breakfast")
 			expect(w.Play(260) ~= nil).toBe(true)
 			w.h:Advance(1)
-			expect(w.Bag:Count(p, "star")).toBe(stars)
+			expect(w.Bag:Count(p, "star") - stars <= first * Config.AGAIN + 10).toBe(true)
 			expect(done).toBe(2)
 		end)
 
@@ -59,6 +60,35 @@ return function(t)
 			expect(w.Bag:Count(lazy, "star")).toBe(stars)
 			expect(w.Bag:Count(w.players[1], "star") > 0).toBe(true)
 			expect(w.Bag:Count(w.players[2], "star") > 0).toBe(true)
+		end)
+
+		for _, kind in { "bath", "thorn" } do
+			it("a " .. kind .. " alone and with three, and nobody is kept", function()
+				for _, n in { 1, 3 } do
+					local w = World(t, { kind = kind, n = n })
+					local took = w.Play(300)
+					print(kind, n, took)
+					expect({ n, took ~= nil }).toEqual({ n, true })
+					w.h:Advance(1)
+					for _, p in w.players do
+						expect(w.Bag:Count(p, "star") >= Config.LEAST).toBe(true)
+						expect(w.Mount:Busy(p) or nil).toBeNil()
+					end
+				end
+			end)
+		end
+
+		it("twenty at one pan come to an end, and everybody who did something is thanked", function()
+			local w = World(t, { n = 20 })
+			local took = w.Play(260)
+			print("twenty", took)
+			expect(took ~= nil).toBe(true)
+			w.h:Advance(1)
+			local thanked = 0
+			for _, p in w.players do
+				thanked += if w.Bag:Count(p, "star") > 0 then 1 else 0
+			end
+			expect(thanked >= 15).toBe(true)
 		end)
 
 		it("goes on when one of two leaves in the middle", function()

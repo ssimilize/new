@@ -36,9 +36,10 @@ return {
 	REST = 150, -- nobody there for so long: what was begun is put away
 	TOLD = 0.2,
 
-	STARS = 90, -- a minute of play ..
-	LEAST = 90,
-	MOST = 360, -- .. up to four minutes
+	STARS = 130, -- a minute of play (NUMBERS.md 22 H) ..
+	LEAST = 130,
+	MOST = 520, -- .. up to four minutes
+	AGAIN = 0.1, -- the second time on the same day with the same giant
 	TREATS = 6, -- for the whole meal, shared
 	PALS = 14, -- studs from its work at which a friend who was set down lends a paw
 

@@ -106,7 +106,7 @@ return function(t, options)
 			if hint then
 				if size ~= hint.size then
 					wait += 0.1
-					if wait > 0.5 then
+					if wait > (if hint.now then 0.25 else 0.5) then
 						wait = 0
 						c.world:Run(function()
 							c.kernel:Get("Big"):Wish(w.client:Lead(), hint.size)

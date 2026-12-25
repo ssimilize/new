@@ -6,7 +6,7 @@
 		    y       the highest of the ground under it, never below the water
 		Site.into(site, x, z) -> x, z          from the world into that frame          Site.out(site, x, z) -> x, z      and back
 		Site.hill(site, x, z) -> x, z          from the world into the frame of the giant    Site.world(site, x, z) -> x, z
-		Site.tops(Land, see)                   what stands there is ground, on both sides; see(land) -> global.Care[land] | nil
+		Site.tops(Land, see, clock)            what stands there is ground, on both sides; see(land) -> global.Care[land] | nil
 		Site.ground(x, z) -> studs             what stands there stands so high
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -79,7 +79,7 @@ function Site.world(site: any, x: number, z: number): (number, number)
 	return turned(site.row, x, z)
 end
 
-function Site.tops(Land: any, see: (string) -> any)
+function Site.tops(Land: any, see: (string) -> any, clock: () -> number)
 	local Kinds = require(script.Parent.Kinds) :: any
 	for key in Config.PLACE do
 		local site = Site.of(key)
@@ -93,6 +93,16 @@ function Site.tops(Land: any, see: (string) -> any)
 			local up = Kinds[now.kind].top(sx, sz, now.play)
 			return if up then site.y + up else nil
 		end, site.x, site.z, 100)
+		Land:RegisterTop("care_on_" .. key, function(x, z)
+			local now = see(land)
+			local fn = now and now.key == key and Kinds[now.kind].hill
+			if not fn then
+				return nil
+			end
+			local hx, hz = Site.hill(site, x, z)
+			local up = fn(hx, hz, now.play, clock(), site)
+			return if up then (site.row.y or 0) + up else nil
+		end, site.row.x, site.row.z, 170)
 	end
 end
 

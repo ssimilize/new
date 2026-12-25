@@ -15,4 +15,4 @@ over its head. Whoever steps in is in; the size a step needs is the size that wo
 - While it plays, everyone in the ring has at least 4 lights (a house, and a friend as a horse); given back afterwards.
 - One place for each giant serves the pan and the tub; the thorn is on its paw.
 - A mistake costs seconds: a pancake on the nose, a squashed berry. Nothing is ever lost.
-- Paid once a game day in each land, by the seconds somebody did something; afterwards it is for fun.
+- Paid in full once a game day for each giant, by the seconds somebody did something (130 stars a minute, NUMBERS.md 22 H), then a tenth.
