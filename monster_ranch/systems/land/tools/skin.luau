@@ -164,7 +164,15 @@ if args[1] == "write" then
 	fs.writeFile(
 		"systems/land/src/shared/DogSkin.luau",
 		"-- Written by systems/land/tools/skin.luau (lune run systems/land/tools/skin -- write): how high the lying dog of Toon Meadows is, as he is drawn.\n"
-			.. string.format("return { step = %d, wide = %d, deep = %d, x = %d, z = %d, skin = [=====[\n%s\n]=====] }\n", STEP, W, H, X * STEP, Z * STEP, table.concat(lines, "\n"))
+			.. string.format(
+				"return { step = %d, wide = %d, deep = %d, x = %d, z = %d, skin = [=====[\n%s\n]=====] }\n",
+				STEP,
+				W,
+				H,
+				X * STEP,
+				Z * STEP,
+				table.concat(lines, "\n")
+			)
 	)
 	print("written", #text)
 	return
@@ -191,7 +199,11 @@ for k, h in skin do
 		end
 		sum.high = math.max(sum.high, -off)
 		sum.lid = math.max(sum.lid, if lid[k] and lid[k] - h < 4 then lid[k] - h else 0)
-		if args[1] and math.abs(x - tonumber(args[1])) < tonumber(args[3]) and math.abs(z - tonumber(args[2])) < tonumber(args[3]) then
+		if
+			args[1]
+			and math.abs(x - tonumber(args[1])) < tonumber(args[3])
+			and math.abs(z - tonumber(args[2])) < tonumber(args[3])
+		then
 			print(x, z, string.format("skin %.1f walk %.1f lid %.1f", h, walk, (lid[k] or h) - h), who[k])
 		end
 	end

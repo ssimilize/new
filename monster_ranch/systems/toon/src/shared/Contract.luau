@@ -25,6 +25,7 @@ return function(T)
 			"Floated", -- player, { seconds }
 			"Leant", -- player: he has made room
 			"Under", -- player, { stars }: he went under the dog while another one or he himself held him up; 0 = had them today already
+			"Watched", -- player, { stars }: he has seen the evening's film to its end; stars = 0 when he had them today already
 			"Climbed", -- player, { stars }: he is on top of the beanstalk; stars = 0 when he had them today already
 		},
 		State = { global = true, profile = true },

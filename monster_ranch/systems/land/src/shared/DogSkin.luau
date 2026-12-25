@@ -1,5 +1,11 @@
 -- Written by systems/land/tools/skin.luau (lune run systems/land/tools/skin -- write): how high the lying dog of Toon Meadows is, as he is drawn.
-return { step = 3, wide = 209, deep = 211, x = -303, z = -285, skin = [=====[
+return {
+	step = 3,
+	wide = 209,
+	deep = 211,
+	x = -303,
+	z = -285,
+	skin = [=====[
 ~=^1b291y1E0t~#'1|~%115~#$2P3E4&4L4h5&5+534R4M4a4r4p4n4i4\43~#$1a1U1C1%~$x/7020B~#'2$2w4-4z4`5^6*6L6a6v7,77786
 r7'7/747475707&6a525)4u4c4>3p3@2P~$q1Z2I333n4E4`4l2x353K3m4]5Z6H7%6q7S7v8=8P8c8m8u8r8j8v8|9%8|8z8q8f8Q7D767%6f
 6O645p563@2w2O1o1J~$g122+2d%F3<4>555k676V6o6v6$6,626<6f7F8'8Z8f919@9N9X9d9r:*:=:+:-:.:.:0:3:7:=8w8l8`8U8J8A8*7
@@ -277,4 +283,5 @@ $1N0</N.3,7~#m@oCvDRF+F.EmEIDbCrBhAT@)>D<>6%3E0e1C2$3)3W4*4@4A484.2a3@1t1G0c/m.e
 ~#$(*+Y,v-1-',-&K~$#3j9;;P<X<P:q6I1T+3~#n.p1b3{5/5A5M5E5$4T4`2a.C.l.&,*(v~#1'c)S&v(>~$$-[8(:];?;%9=5#+(~#p-<0>
 1x2P2n2h2V2-1G0@.$)i)V'\~$84T80988`6/+r~#r*w.A/E0)0/0+/U.q-s+('$$t~$:0(-R.Q/d~#t'U)x,`,w-),d,4*Y%b~%:%<&S(r'j~
 0G
-]=====] }
+]=====],
+}

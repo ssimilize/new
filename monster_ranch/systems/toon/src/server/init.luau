@@ -3,10 +3,11 @@
 	flights themselves are movement on the own phone (Mount:Lend). Nothing runs while nobody is near.
 
 	Save      day = the last day the chord of the dents paid (Calendar.day)      top = the same for the top of the beanstalk
-	          under = the same for going under the dog while he is held up
+	          under = the same for going under the dog while he is held up      film = the same for the film at the Crow Screen
 	Global    dents = { [n] = unix until when it hums | 0 }      floats = { [u<id>] = { n = basket, at = unix } }
 	          lean = { at = unix, x, z }: who leans on the dog, seen from his middle (land's Dog.Leant)
 	          empty = { [n] = unix when the next balloon hangs there }      lift, bloom: the top of the beanstalk (Sky)
+	          film = { at, scenes }: runs on the bed sheet now (Reel, shared/Film)
 	Cheats    a cannon from afar, a balloon as a hill, a dog who rolls for a kitten, a dent in a body she has not: place and size are the
 	          server's. The speed that is lent is that of the toy, for as long as it lasts.
 ]]
@@ -20,15 +21,16 @@ local Config = require(Shared.Config)
 local Round = require(Shared.Round)
 local Dents = require(Shared.Dents)
 local Stalk = require(Shared.Stalk)
+local Reel = require(script.Reel)
 local Sky = require(script.Sky)
 
 local Toon = {
 	Name = "Toon",
-	Dependencies = { "Bag", "Big", "Land", "Mount" },
+	Dependencies = { "Bag", "Big", "Land", "Friends", "Mount" },
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { day = 0, top = 0, under = 0 }
+			return { day = 0, top = 0, under = 0, film = 0 }
 		end,
 	},
 }
@@ -38,6 +40,7 @@ local AROUND = 60 -- studs from the middle of the four dents
 
 local ctx, Bag, Big, Mount
 local dents = Dents.new()
+local reel: any
 local rang = -math.huge
 
 local function name(player: any): string
@@ -71,6 +74,7 @@ local function chord(who: { any })
 				ctx:Dirty(player, "day")
 				stars = Bag:Add(player, "star", "all", Config.CHORD, "dents")
 			end
+			reel:Add(player, "dents")
 			ctx.Bus:Publish("Dents", player, { stars = stars })
 		end
 	end
@@ -103,6 +107,7 @@ local function land(player: any)
 	if one then
 		floats[name(player)] = nil
 		ctx:DirtyGlobal("floats", name(player))
+		reel:Add(player, "floated")
 		ctx.Bus:Publish("Floated", player, { seconds = math.floor(ctx:Exact() - one.at) })
 	end
 end
@@ -139,6 +144,7 @@ local function cannon(player: any, args: any): any
 		if loaded[player] and now - loaded[player] < 10 then
 			loaded[player] = nil
 			tell({ what = "shot", user = player.UserId, size = size(player) })
+			reel:Add(player, "shot")
 			ctx.Bus:Publish("Shot", player, { size = size(player) })
 			return { ok = true }
 		end
@@ -159,6 +165,7 @@ local function gong(player: any): any
 		return { ok = false }
 	end
 	rang = now
+	reel:Add(player, "gong")
 	tell({ what = "gong", user = player.UserId, size = size(player) })
 	return { ok = true }
 end
@@ -188,6 +195,7 @@ local function lean(player: any): any
 	Dog.Leant = by
 	ctx:Global().lean = by
 	ctx:DirtyGlobal("lean")
+	reel:Add(player, "leant")
 	ctx.Bus:Publish("Leant", player)
 	return { ok = true }
 end
@@ -210,6 +218,7 @@ local function under()
 					player,
 					{ stars = Bag:Add(player, "star", "all", Config.LEAN.stars, "dog") }
 				)
+				reel:Add(player, "under")
 				ctx.Net:Fire(player, "Fact", { what = "under", user = player.UserId })
 			end
 		end
@@ -236,9 +245,11 @@ function Toon.Init(context)
 		end)
 	)
 	local sky = Sky.new(ctx, size)
+	reel = Reel.new(ctx, size)
 	ctx.Net:Handle("Top", function(player)
 		local said = sky:Top(player, ctx:Exact())
 		if said.ok then
+			reel:Add(player, "climbed")
 			tell({ what = "top", user = player.UserId, size = size(player) })
 		end
 		return said
@@ -250,6 +261,7 @@ function Toon.Init(context)
 	end)
 	ctx:Every(1, function()
 		local now = ctx:Exact()
+		reel:Look(now)
 		for _, player in ctx:Players() do
 			local one = state.floats[name(player)]
 			if one and (now - one.at > Config.POST.seconds + 3 or size(player) == 3) then

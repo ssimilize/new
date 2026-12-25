@@ -163,7 +163,7 @@ at balloon -570,-532 up60 house x0.8 sway3 bob2
 at balloon -528,-538 up82 house x0.8 sway3 bob2
 at decor_gong 552,-552 house x5 turn-45
 on decor_gong_sun 0,6.3,0
-at scarecrow 552,552 house x4 turn225
+at scarecrow 603,538 house x4 turn245
 at bedsheet 575,575 turn225 x1.3 far
 at bird 536,560 kitten x1.4 turn200
 at bird 566,540 kitten x1.4 turn240
