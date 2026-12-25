@@ -50,12 +50,17 @@ local function ready(critter): boolean
 	return not critter.palWaits
 end
 
+-- One to the left of her, one to the right.
+function Pal.side(index: number): number
+	return if index % 2 == 0 then 1 else -1
+end
+
 function Pal.new(env, row, index: number): any
 	local self = setmetatable({
 		env = env,
 		row = row,
 		index = index,
-		side = if index % 2 == 0 then 1 else -1,
+		side = Pal.side(index),
 		size = 0,
 		studs = Rules.SIZES[1].studs * (1 + 0.12 * index),
 		state = "new", -- new follow idle leap ride out

@@ -230,7 +230,7 @@ local function look()
 				pal = Pal.new(env, row, index)
 				pack.pals[row.key] = pal
 			end
-			pal.index = index
+			pal.index, pal.side = index, Pal.side(index) -- after another one leads the two must not sit inside each other
 			pal.perch = perch[row.key]
 			if pal.perch and now > pal.perch then
 				perch[row.key], pal.perch = nil, nil

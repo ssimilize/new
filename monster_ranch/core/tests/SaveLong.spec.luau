@@ -501,43 +501,38 @@ return function(t)
 	end)
 
 	describe("A swap", function()
-		-- Both saves are asked for at once, but they are two keys: the server stops after the first.
-		known(
-			"leaves each friend once when the server dies between the two saves",
-			"expected 0 to be 1",
-			function()
-				local h = t.TestKernel.new({ systems = { "big", "friends" } })
-				local a, b = h:Join(USER), h:Join(USER + 1)
-				local Friends = h:System("Friends")
-				local id = Friends:Join(a, { line = "budling", stuff = "ink", way = "giveBack" })
-				Friends:Leave(a, id)
-				h:Advance(100)
-				local store = h.adapters.store
-				local function count(): number
-					local n = 0
-					for _, user in { USER, USER + 1 } do
-						for _, one in store["player_" .. user].data.Friends.monsters do
-							n += if one.line == "budling" then 1 else 0
-						end
+		-- Both saves are asked for at once, but they are two keys: the server stops after the first. Then nobody has moved (ctx.Handover).
+		it("leaves each friend once when the server dies between the two saves", function()
+			local h = t.TestKernel.new({ systems = { "big", "friends" } })
+			local a, b = h:Join(USER), h:Join(USER + 1)
+			local Friends = h:System("Friends")
+			local id = Friends:Join(a, { line = "budling", stuff = "ink", way = "giveBack" })
+			Friends:Leave(a, id)
+			h:Advance(100)
+			local store = h.adapters.store
+			local function count(): number
+				local n = 0
+				for _, user in { USER, USER + 1 } do
+					for _, one in store["player_" .. user].data.Friends.monsters do
+						n += if one.line == "budling" then 1 else 0
 					end
-					return n
 				end
-				expect(count()).toBe(1)
-				local plain, calls = h.adapters.DataStore.Update, 0
-				h.adapters.DataStore.Update = function(...)
-					calls += 1
-					if calls > 1 then
-						return false, "the server is gone"
-					end
-					return plain(...)
-				end
-				local new, why = Friends:Move(a, id, b)
-				if not new then
-					error("NOT MOVED " .. tostring(why))
-				end
-				h:Advance(5)
-				expect(count()).toBe(1)
+				return n
 			end
-		)
+			expect(count()).toBe(1)
+			local plain, calls = h.adapters.DataStore.Update, 0
+			h.adapters.DataStore.Update = function(...)
+				calls += 1
+				if calls > 1 then
+					return false, "the server is gone"
+				end
+				return plain(...)
+			end
+			local new, why = Friends:Move(a, id, b)
+			expect(new).toBe(nil)
+			expect(why).toBe("store")
+			h:Advance(5)
+			expect(count()).toBe(1)
+		end)
 	end)
 end

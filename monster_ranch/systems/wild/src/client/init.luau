@@ -580,6 +580,9 @@ local function step(dt: number)
 		if row.veiled and act ~= HELD then
 			continue
 		end
+		if act == HELD then
+			perch:Hide(row) -- string, button and flowers do not stay behind when somebody has it in a ring
+		end
 		-- Not on the ground: it hangs, floats, flies or looks out of a pocket.
 		local place = if act ~= HELD and not ox
 			then perch:Pose(row, x, row.y, z, r, act, speed, now, dt)
