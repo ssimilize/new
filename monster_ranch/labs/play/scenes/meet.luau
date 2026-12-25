@@ -15,17 +15,14 @@ return {
 		end
 		local keys = {}
 		for index, one in { { 1, 5, -20 }, { 0, -8, -24 }, { 0, 13, -26 } } do
-			keys[index] = wild(
-				"Spawn",
-				{
-					line = "mochibun",
-					stuff = "ink",
-					size = one[1],
-					x = X + one[2],
-					z = Z + one[3],
-					life = 300,
-				}
-			)
+			keys[index] = wild("Spawn", {
+				line = "mochibun",
+				stuff = "ink",
+				size = one[1],
+				x = X + one[2],
+				z = Z + one[3],
+				life = 300,
+			})
 			if keys[index] then
 				wild("Tell", keys[index], "graze", 60)
 			end
