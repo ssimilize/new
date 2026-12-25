@@ -225,6 +225,17 @@ return function(bot, t, hands)
 				break
 			end
 		end
+		-- Or one she knows in a stuff her book does not have.
+		local book = save("Friends").book or {}
+		for _, row in bot:Wild(at, 500) do
+			local page = row.line .. "_" .. tostring(row.stuff)
+			if known[row.line] and not book[page] and not row.only and row.size <= 2 then
+				add("a new coat", row.line .. "_" .. row.stuff, row.x, row.z, function()
+					hands.meet(row)
+				end, "fight")
+				break
+			end
+		end
 
 		-- Whoever carries a sack along the road, and then the sack.
 		local Folk, sack = bot:Sys("Folk"), save("Folk").sack
