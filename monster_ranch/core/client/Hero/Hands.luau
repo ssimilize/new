@@ -25,13 +25,13 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Wear = require(ReplicatedStorage.Packages.Wear)
 local Figure = Wear.Figure
 local Model = Wear.Hands
 local Fill = require(ReplicatedStorage.Packages.Wear.Fill)
+local Slices = require(script.Parent.Slices)
 
 type Any = any
 
@@ -46,16 +46,6 @@ local ROOT = 1
 -- ─── Made once ───────────────────────────────────────────────────────────────────────
 
 local pairs_: { Any } = {} -- the newest first: { key, ready, broken, [side] = { groups, parts } }
-
-local function slices(now: boolean?): () -> ()
-	local began = os.clock()
-	return function()
-		if not now and os.clock() - began > 0.004 then
-			RunService.Heartbeat:Wait()
-			began = os.clock()
-		end
-	end
-end
 
 local function drop(pair: Any)
 	for _, side in { 1, -1 } do
@@ -86,7 +76,7 @@ local function get(c: Any, now: boolean?): Any
 	local pair: Any = { key = key }
 	table.insert(pairs_, 1, pair)
 	local fine, why = pcall(function()
-		local rest = slices(now)
+		local rest = if now then Slices.none else Slices.new()
 		local made = Wear.paced(rest, Model.make, c)
 		for _, side in { 1, -1 } do
 			local parts, groups = {}, made[side].groups

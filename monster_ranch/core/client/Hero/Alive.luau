@@ -14,11 +14,11 @@
 ]]
 
 local Workspace = game:GetService("Workspace")
-local RunService = game:GetService("RunService")
 
 local Packages = game:GetService("ReplicatedStorage").Packages
 local Wear = require(Packages.Wear)
 local Make = require(script.Parent.Make)
+local Slices = require(script.Parent.Slices)
 
 type Any = any
 
@@ -36,16 +36,6 @@ local QUICK =
 	{ "neutral", "happy", "determined", "joy", "smile", "surprised", "laugh", "gale", "gale2", "power" }
 
 local seeds = 0
-
-local function slices(): () -> ()
-	local began = os.clock()
-	return function()
-		if os.clock() - began > 0.003 then
-			RunService.Heartbeat:Wait()
-			began = os.clock()
-		end
-	end
-end
 
 function Alive.new(hero: Any): Any
 	seeds += 1
@@ -142,7 +132,7 @@ local function paint(template: Any, name: string)
 	end
 	template.painting = true
 	task.spawn(function()
-		local rest = slices()
+		local rest = Slices.new()
 		local fine, problem = pcall(function()
 			if template.rows[name] == nil then
 				Make.rows(template, name, rest)
@@ -219,7 +209,7 @@ function Alive:Step(dt: number)
 		end
 		local baked = template.faces[name]
 		if baked == nil then
-			task.spawn(Make.face, template, name, slices())
+			task.spawn(Make.face, template, name, Slices.new())
 		elseif baked and name ~= self.shown then
 			self.shown = name
 			Make.bare(part, baked)
@@ -267,7 +257,13 @@ function Alive:Step(dt: number)
 	end
 
 	-- One face after the other is painted ahead.
-	if hero.Own and not hero._far and self.ahead < #QUICK and hero._time > 0.3 + self.ahead * 0.35 then
+	-- (not of the light version she wears for the first seconds)
+	if
+		hero.Own
+		and template.key == "nearLive"
+		and self.ahead < #QUICK
+		and hero._time > 0.3 + self.ahead * 0.35
+	then
 		if not template.painting then
 			self.ahead += 1
 			local next = QUICK[self.ahead]

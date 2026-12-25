@@ -25,11 +25,11 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local Packages = ReplicatedStorage.Packages
 
 local Fill = require(Packages.Wear.Fill)
 local Live = require(script.Parent.Live)
+local Slices = require(script.Parent.Slices)
 local Wear = require(Packages.Wear)
 
 type Any = any
@@ -356,14 +356,8 @@ end
 
 -- Makes it in the background, for a change of clothes that must not wait. done(template) comes in the same breath.
 function Make.warm(look: Any, far: any, side: number?, done: ((Any) -> ())?)
-	local began = os.clock()
 	task.spawn(function()
-		local template = Make.get(look, function()
-			if os.clock() - began > 0.003 then
-				RunService.Heartbeat:Wait()
-				began = os.clock()
-			end
-		end, {
+		local template = Make.get(look, Slices.new(), {
 			far = far and true,
 			crowd = far == "crowd",
 			side = side or (if far then 256 else Live.side()),

@@ -64,7 +64,6 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Packages = ReplicatedStorage.Packages
@@ -82,6 +81,7 @@ local Make = require(script.Make)
 local Ride = require(script.Ride)
 local Rope = require(script.Rope)
 local Shade = require(script.Shade)
+local Slices = require(script.Slices)
 local Avatar = require(script.Avatar)
 local Walker = require(script.Walker)
 local Worn = require(script.Worn)
@@ -96,17 +96,6 @@ Hero.__index = Hero
 local NECK = Figure.INDEX.neck
 local HEAD = CFrame.new(Figure.M.head - Figure.JOINTS[NECK].at)
 local exp, clamp, deg = math.exp, math.clamp, math.deg
-
--- Meshes are made in slices: after 4 ms of work the frame gets its turn.
-local function slices(at_once: boolean?): () -> ()
-	local began = os.clock()
-	return function()
-		if not at_once and os.clock() - began > 0.004 then
-			RunService.Heartbeat:Wait()
-			began = os.clock()
-		end
-	end
-end
 
 function Hero.New(options: Any): Any
 	local model = Instance.new("Model")
@@ -320,9 +309,9 @@ function Hero:Look(look: Any, now: boolean?)
 	if self._template and self._shape == shape and self._made == detail then
 		return -- only her effects or her way of moving are others: she has all of it on already
 	end
-	local options = { far = self._far, side = self._side, live = true, crowd = detail == "crowd" }
-	local function make()
-		local template = Make.get(look, slices(now), options)
+	-- true: she has it on; false: she wants another one by now.
+	local function sew(rest: () -> (), options: Any): boolean
+		local template = Make.get(look, rest, options)
 		Make.hold(template)
 		local face = self._mask
 		if not face or face.side ~= template.side then
@@ -331,12 +320,23 @@ function Hero:Look(look: Any, now: boolean?)
 		if serial == self._serial and not self._gone then
 			self._shape, self._made = shape, detail
 			self:_wear(template, face)
-			return
+			return true
 		end
 		if face and face ~= self._mask then -- another look was faster
 			Live.free(face.image)
 		end
 		Make.leave(template)
+		return false
+	end
+	local function make()
+		local fine = { far = self._far, side = self._side, live = true, crowd = detail == "crowd" }
+		-- Not there yet at all: her light version is made ten times as fast (0.25 s of work), and she wears it until the fine one is done.
+		-- Without it whoever plays was missing for the first fourteen seconds.
+		if self._template or now or self._far then
+			sew(if now then Slices.none else Slices.new(), fine)
+		elseif sew(Slices.first(), { far = true, side = 256, live = true }) then
+			sew(Slices.new(), fine)
+		end
 	end
 	if now then
 		make()
