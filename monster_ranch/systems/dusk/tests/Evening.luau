@@ -4,6 +4,7 @@
 		local Evening = require("./Evening")(t)
 		Evening.play(giant, count, { leaves = n? }) -> { h, players, granted = { id }, thanked = { [player] = times }, seconds }
 			leaves: this many of them go home in the middle of the second wish
+			last(see, seconds) -> x, y, z      the last of them does no wish but is here, y studs over the ground (cheats)
 			watch(h, players) -> (seconds) -> ()     somebody looks on (tests/Screen): what lets the time pass instead
 ]]
 local SYSTEMS =
@@ -72,6 +73,12 @@ return function(t: any): any
 				pals[p] = me.pals
 				key[Mount:Lead(p)] = me.size
 				size[p] = me.size
+				if how and how.last and i == count then
+					local x, y, z = how.last(see, seconds)
+					key[Mount:Lead(p)] = 0
+					Mount:Put(p, x, Land:Floor(x, z) + y, z, "test")
+					continue
+				end
 				Mount:Put(p, me.x, Land:Floor(me.x, me.z) + me.up, me.z, "test")
 			end
 			pass(0.25)

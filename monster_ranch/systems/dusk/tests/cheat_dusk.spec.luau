@@ -72,5 +72,26 @@ return function(t)
 			expect(gifts).toBe(1)
 			expect(stars <= Config.STARS[2]).toBe(true)
 		end)
+
+		-- Three do what the sheep wish; the fourth goes round and round, on the grass or in the train below it.
+		for _, deep in { 0, -400 } do
+			it(
+				if deep == 0
+					then "control: whoever runs along on the meadow has a small part in it"
+					else "whoever goes round in the train far below him has none",
+				function()
+					local one = require("./Evening")(t).play("sheep", 4, {
+						last = function(see: any, seconds: number)
+							return see.x + 150 * math.cos(seconds / 8),
+								deep,
+								see.z + 150 * math.sin(seconds / 8)
+						end,
+					})
+					expect(#one.granted >= 2).toBe(true)
+					expect(one.thanked[one.players[1]]).toBe(1)
+					expect(one.thanked[one.players[4]]).toBe(if deep == 0 then 1 else nil)
+				end
+			)
+		end
 	end)
 end
