@@ -73,6 +73,17 @@ return function(bot, t)
 				return "needs a light"
 			elseif next(hints) == nil then
 				return "no hint says what to do"
+			elseif best.kind == "sneeze" then -- the nose of a Hill that has something else on its mind says nothing at all
+				local Hills, row = bot:Client("global.Hills") or {}, Tasks:Place(best.id)
+				return string.format(
+					"the nose of %s keeps still: coming %s in %.0f s, up %s, hollow %s, waits %s",
+					tostring(row and row.hill),
+					tostring(Hills.coming),
+					(Hills.next or 0) - bot:Unix(),
+					tostring(Hills.up and (Hills.up.key or Hills.up) or false),
+					tostring(Hills.hollow and (Hills.hollow.key or true) or false),
+					tostring(Hills.waits and #Hills.waits)
+				)
 			elseif bot:Now() - lately > 40 then
 				return "does not know the trick, 40 s with nothing new to try"
 			end

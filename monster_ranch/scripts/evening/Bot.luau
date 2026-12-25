@@ -978,9 +978,17 @@ function Bot:Hold()
 	self:Need(shown, "hold", "nothing sits in her hands after a won fight (session.Hold.now)")
 	self:Wait(8)
 	local said = self:Ask("Hold.Done", { share = 90 })
-	if not said.over then -- one without a light has nothing to be given back: it has hopped down already
+	-- What it loves best is in her basket: it gets it, and trusts her one heart more.
+	local now = self:Client("session.Hold.now")
+	if not said.over and type(now) == "table" and now.first and now.hearts < now.need then
 		self:Wait(0.5)
-		self:Ask("Hold.Give", { back = true })
+		local fine, more =
+			self:Try("Hold.Treat", { food = self.t.Shared("Hold", "Config").favourite(now.line) })
+		said = if fine then more else said
+	end
+	if not said.over then -- one without a light has nothing to be given back: it has hopped down already, or she lets it go
+		self:Wait(0.5)
+		self:Ask("Hold.Give", { back = type(now) == "table" and now.lights > 0 })
 	end
 	self:Wait(2)
 end
