@@ -13,7 +13,6 @@
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
-local Lands = require(replicated.Content.Lands)
 local Row = require(replicated.Systems.Chain.Chain)
 
 local REST = 5 -- seconds from one touch to the next at a home, at least; and never before all stand again
