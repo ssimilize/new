@@ -3,8 +3,9 @@
 	finds by itself in the list of open places. Her own machine hears it as session.Story.first, for shared/Pull.new, which leaves out what
 	she has done already: that stands in the save of `caps`, and only she and `caps` can read it.
 	What lies in another land comes last and says so (away = true): the nearest two of the same rows, the Hill that wakes next when she has
-	never helped it ("hill <key>"), where the nearest of a family plays that does not live with her ("wild <line>"), and the nearest whose
-	family she knows, but not in this stuff: that page of her book is empty ("page <line>_<stuff>").
+	never helped it ("hill <key>"), where the nearest of FAMILIES play that do not live with her ("wild <line>"), and the nearest PAGES whose
+	family she knows, but not in this stuff: that page of her book is empty ("page <line>_<stuff>"). More than one, because she may not want
+	the first: shown three times, the light goes on to the next.
 
 		local ahead = Ahead.new(ctx, Story)
 		ahead:Step()          one player at a time: every second
@@ -23,6 +24,7 @@ local REACH = 1000 -- studs
 local MOVED = 40 -- studs one of them has to move before it is said again
 local LOOKS = 10 -- seconds one look round all the lands is good for
 local ROUND = 3400 -- studs: from anywhere to anywhere in the lands that are open
+local FAMILIES, PAGES = 2, 3
 local WAKES = 600 -- seconds: a Hill that sleeps longer than that is a walk for nothing
 
 -- Only what always stands there and can be seen: the toys of the lands, seesaws, fires, baths, the rival, the lawns, and the ranch of
@@ -97,13 +99,18 @@ function Ahead:_others(player: any, at: any, pool: number): { any }
 		local row = (require(ReplicatedStorage.Systems.Hills.Config) :: any).ByKey[key]
 		table.insert(list, { id = "hill " .. key, x = math.round(row.x), z = math.round(row.z), away = true })
 	end
-	local has: { [string]: boolean } = {}
-	local family, page = false, false
-	local function add(id: string, row: any)
+	local has: { [string]: boolean }, said: { [string]: boolean } = {}, {}
+	local families, pages = 0, 0
+	local function add(id: string, row: any): number
+		if said[id] then
+			return 0
+		end
+		said[id] = true
 		table.insert(list, { id = id, x = math.round(row.x), z = math.round(row.z), away = true })
+		return 1
 	end
 	for _, row in if Wild and Friends.Has then Wild:Near(at.x, at.z, ROUND) else {} do -- the nearest first
-		if family and page then
+		if families >= FAMILIES and pages >= PAGES then
 			break
 		elseif
 			not row.only
@@ -115,13 +122,11 @@ function Ahead:_others(player: any, at: any, pool: number): { any }
 				has[row.line] = Friends:Has(player, row.line)
 			end
 			if not has[row.line] then
-				if not family then
-					family = true
-					add("wild " .. row.line, row)
+				if families < FAMILIES then
+					families += add("wild " .. row.line, row)
 				end
-			elseif not page and not Friends:HasPage(player, row.line, row.stuff) then
-				page = true
-				add("page " .. row.line .. "_" .. row.stuff, row)
+			elseif pages < PAGES and not Friends:HasPage(player, row.line, row.stuff) then
+				pages += add("page " .. row.line .. "_" .. row.stuff, row)
 			end
 		end
 	end

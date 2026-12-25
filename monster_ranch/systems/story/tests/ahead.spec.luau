@@ -92,7 +92,7 @@ return function(t)
 				end
 				local function away(): { [string]: string }
 					h:Advance(12)
-					local got, last = {}, false
+					local got, last, wilds, pages = {}, false, {}, {}
 					for _, one in (h:Client(p).session.Story or {}).first or {} do
 						expect(one.away == true or not last).toBe(true) -- nothing near comes after them
 						last = last or one.away == true
@@ -100,13 +100,19 @@ return function(t)
 						if kind then
 							expect(one.away).toBe(true)
 							got[kind] = what
+							local list = if kind == "wild" then wilds elseif kind == "page" then pages else {}
+							expect(table.find(list, what)).toBe(nil) -- nobody twice
+							table.insert(list, what)
 						end
 					end
+					expect(#wilds <= 2 and #pages <= 3).toBe(true)
+					got.wilds = #wilds
 					return got
 				end
 				local got = away()
 				expect(got.hill).toBe("g_" .. wakes.land .. "_" .. wakes.hill)
 				expect(type(got.wild)).toBe("string")
+				expect(got.wilds).toBe(2) -- a second family, for whoever does not want the first
 				Friends:Join(p, { line = got.wild, stuff = "ink", way = "giveBack" })
 				local later = away()
 				expect(later.wild ~= got.wild).toBe(true) -- she knows it now: somebody else
