@@ -51,12 +51,11 @@ end
 -- ─── Up there ────────────────────────────────────────────────────────────────────────
 
 function LookOut:_open(this: any)
-	self.tells, self.told = {}, self.time
 	local shelf, ctx = self.shelf, self.shelf.ctx
 	shelf.Mount:Take("task")
 	self.up, self.turn, self.tilt, self.lens = true, self.place.turn or 0, math.rad(-12), WIDE
 	self.found, self.sights, self.rise = 0, {}, 0
-	self.tells, self.told = {}, -9
+	self.tells, self.told = {}, self.time
 	self.count = Count.new(ctx, "camera", Pick.FINDS)
 	for n, sight in this.sights do
 		local at = V(sight.x, shelf.Ground(sight.x, sight.z) + sight.up, sight.z)
