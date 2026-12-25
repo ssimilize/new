@@ -122,7 +122,7 @@ return function(t)
 				expect(Look.read(studio:Code(p)).wear.wings).toBe(nil)
 				h:Advance(2)
 				expect(h:Reject(p, "HeroStudio.Save", { outfit = 1, code = "BBBBBBBBBBBBBB" })).toContain(
-					"no code"
+					"not a hero code"
 				)
 				h:Reject(p, "HeroStudio.Save", { outfit = 9, code = answer.code })
 				h:Reject(p, "HeroStudio.Save", { outfit = 1, code = { "x" } })

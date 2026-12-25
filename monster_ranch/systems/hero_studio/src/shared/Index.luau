@@ -168,7 +168,7 @@ return {
 	["friend/mailsnail"] = { channels = { "accent", "second", "glow", "metal" }, name = "Express Mail", sound = "ding", tier = 4 },
 	["friend/mallow"] = { channels = { "accent" }, name = "Boo-mallow", sound = "giggle", tier = 2 },
 	["friend/moon"] = { channels = { "glow", "accent" }, name = "Second Moon", sound = "snore", tier = 3 },
-	["friend/pocketdragon"] = { channels = { "accent", "second", "metal" }, name = "Pocket Dragon", sound = "fire", tier = 5, way = { kind = "book", n = 120 } },
+	["friend/pocketdragon"] = { channels = { "accent", "second", "metal" }, name = "Dragon to Go", sound = "fire", tier = 5, way = { kind = "book", n = 120 } },
 	["friend/satellite"] = { channels = { "accent", "glow", "second" }, name = "Lost Signal", sound = "blip", tier = 3 },
 	["friend/smallproblem"] = { channels = { "accent", "glow", "second" }, name = "Small Problem", sound = "gulp", tier = 5, way = { kind = "book", n = 200 } },
 	["friend/teawhale"] = { channels = { "accent", "second", "glow" }, name = "A Whale of a Tea", sound = "splash", tier = 4 },

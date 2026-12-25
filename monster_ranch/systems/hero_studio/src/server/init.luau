@@ -130,7 +130,7 @@ end
 local function save(player, args)
 	local look = Look.read(args.code)
 	if not look then
-		ctx:Fail("This is no code of a hero.")
+		ctx:Fail("That is not a hero code.")
 	end
 	local own = ctx:Section(player)
 	local clean, dropped = Look.clean(look, Rules.can(own))

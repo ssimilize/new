@@ -102,7 +102,8 @@ local ONLY: { [string]: { string } } = {
 }
 
 local Off: { [string]: boolean } = {}
-local Release = { Set = Set, Only = ONLY, Off = Off }
+-- Title: the game's name wherever it is printed (the photo studio's covers and cards). It may still change.
+local Release = { Set = Set, Only = ONLY, Off = Off, Title = "Monster Ranch" }
 
 function Release.choose(set: string)
 	assert(ONLY[set], "no such set: " .. set)

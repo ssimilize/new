@@ -36,7 +36,7 @@ local WINGS = { 17, 3 }
 -- The cover has her lower instead: her hair may hide the feet of the big letters, not the letters.
 local TABLE = 0.05
 local LOWER = { none = 0, instant = 0.025, cover = -0.055, card = -0.01 }
-local GAME = "Monster Ranch"
+local GAME = (require(ReplicatedStorage.Content.Release) :: any).Title
 
 local FACES = {
 	{ "smile", "Smile" },

@@ -269,7 +269,7 @@ local function work()
 			local template = kept[job.key]
 			if not template then
 				local pause = rest()
-				template = Make.get(Look.dress(job.look), pause, { far = true, side = 256 })
+				template = Make.get(Look.dress(job.look), pause, { far = "card", side = 256 }) -- far, with her near hair: thinned braids are blades
 				Make.face(template, "happy", pause)
 			end
 			touch(job.key, template)

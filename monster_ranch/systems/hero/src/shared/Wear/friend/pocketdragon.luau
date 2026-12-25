@@ -1,6 +1,6 @@
 --!native
 --[[
-	Pocket Dragon: guards a treasure of three buttons and a peppermint. Do not ask to see it.
+	Dragon to Go: guards a treasure of three buttons and a peppermint. Do not ask to see it.
 ]]
 local Held = require(script.Parent.Parent.Parent.Held)
 local V = Vector3.new
@@ -8,7 +8,7 @@ local V = Vector3.new
 return {
 	id = "pocketdragon",
 	slot = "friend",
-	name = "Pocket Dragon",
+	name = "Dragon to Go",
 	tier = 5,
 	sound = "fire",
 	channels = { "accent", "second", "metal" },
