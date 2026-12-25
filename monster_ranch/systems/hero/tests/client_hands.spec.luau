@@ -80,5 +80,32 @@ return function(t)
 			expect(lib.things(c)).toBe(before)
 			expect(c:Problems()).toEqual({})
 		end)
+
+		it("says when they are there, however often one asks", function()
+			local c, Hero = lib.client()
+			local colours = { skin = 0xB3754A, hand = 0xB3754A, sleeve = 0x33AA88 }
+			local ready, asked = false, 0
+			for _ = 1, 400 do
+				c.world:Run(function()
+					ready = Hero.Near.Soon(colours)
+				end)
+				if ready then
+					break
+				end
+				asked += 1
+				c:Advance(0.1)
+			end
+			expect(ready).toBe(true)
+			expect(asked > 0).toBe(true)
+			local hands
+			c.world:Run(function()
+				hands = Hero.Near.New({ colours = colours })
+			end)
+			expect(hands:Ready()).toBe(true)
+			c.world:Run(function()
+				hands:Destroy()
+			end)
+			expect(c:Problems()).toEqual({})
+		end)
 	end)
 end

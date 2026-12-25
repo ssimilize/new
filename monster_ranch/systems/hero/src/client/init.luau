@@ -18,7 +18,7 @@
 	          Hero:Mine() -> hero?             mine, for a spec, a photo, a cheer
 	          Hero:Hands(soon?) -> hands?      my two hands from near, in my colours (core/client/Hero/Hands): Pose, Palm, Touch,
 	                                           Clap, Step, Destroy. They follow my clothes. soon = true: only makes them, a
-	                                           second before somebody needs them
+	                                           second before somebody needs them -> true: they are there
 	          Hero:All() -> { walker }
 	          Hero:Move(path, userId?) -> boolean      "pose/star", "dance/paws", "awakening/..", "hand/.." (she uses what she
 	                                           holds), "friend/.." (she plays with it), or "none": she stops. Only on
@@ -177,10 +177,7 @@ function System:Hands(soon: boolean?): any
 	local mine = System:Mine()
 	local colours = mine and mine:Wrists() or nil
 	if soon then
-		if colours then
-			Near.Soon(colours)
-		end
-		return nil
+		return colours ~= nil and Near.Soon(colours)
 	end
 	local hands = Near.New({ colours = colours, parent = folder })
 	hands._wears = colours

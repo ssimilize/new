@@ -115,7 +115,7 @@ For every picture in which one looks down at one's own hands (holding, a treat a
 whole game: `packages/Wear/Hands` (numbers), `core/client/Hero/Hands` (parts), one door:
 
     local hands = ctx:Get("Hero"):Hands()        her skin or gloves, her sleeves and their hem; they follow her clothes
-    ctx:Get("Hero"):Hands(true)                  only makes them, a second before they are needed (a fight has begun)
+    ctx:Get("Hero"):Hands(true)                  only makes them, a second before they are needed (a fight has begun); -> true as soon as they are there
     hands:Pose(1, "stroke", { pace = 0..1, press = 0..1, on = hands.Eggs(critter) })      1 right, -1 left
     hands:Touch(1, place, 0.64)                  the pads of two fingers lie there; +Y presses on it, -Z is where they point
     hands:Pose(-1, "cup")   hands:Palm(-1, place)        the middle of the palm is there; +Y up out of it

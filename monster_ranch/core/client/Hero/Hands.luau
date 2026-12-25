@@ -18,7 +18,7 @@
 		hands:Destroy()
 		hands:Between(side, palm, touch, share, k?, k2?, alpha?)      on its way from carrying (0: palm, k) to stroking (1: touch, k2)
 		Hands.Eggs(critter) -> eggs                its head and its body, for how.on
-		Hands.Soon(colours)                        makes them, a second before somebody needs them
+		Hands.Soon(colours) -> boolean             makes them, a second before somebody needs them; true = they are there
 
 	k: 1 = a palm 1.2 studs wide. alpha: 0 solid .. 1 gone (a pale hand that shows how it is done). Two meshes for each hand; the
 	last three pairs of colours are kept, so whoever opens the picture again has them at once.
@@ -61,8 +61,12 @@ local function whole(colours: Any): Any
 	return { skin = skin, hand = c.hand or skin, sleeve = c.sleeve or skin, trim = c.trim }
 end
 
+local function key_(c: Any): string
+	return string.format("%06x %06x %06x %06x", c.skin, c.hand, c.sleeve, c.trim or 0)
+end
+
 local function get(c: Any, now: boolean?): Any
-	local key = string.format("%06x %06x %06x %06x", c.skin, c.hand, c.sleeve, c.trim or 0)
+	local key = key_(c)
 	for i, pair in pairs_ do
 		if pair.key == key then
 			table.remove(pairs_, i)
@@ -202,9 +206,17 @@ function Hands.Eggs(critter: Any): { Any }
 	}
 end
 
--- They will be needed in a moment.
-function Hands.Soon(colours: Any?)
-	task.spawn(get, whole(colours))
+-- They will be needed in a moment. May be asked in every frame.
+function Hands.Soon(colours: Any?): boolean
+	local c = whole(colours)
+	local key = key_(c)
+	for _, pair in pairs_ do
+		if pair.key == key then
+			return pair.ready == true
+		end
+	end
+	task.spawn(get, c)
+	return false
 end
 
 function Hands:Ready(): boolean
