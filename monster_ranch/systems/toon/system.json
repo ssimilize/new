@@ -1,13 +1,13 @@
 {
 	"id": "toon",
 	"name": "Toon",
-	"purpose": "Toon Meadows: every toy asks for the right body in the right moment. Four dents, the hat cannon, the balloon post, the gong stone, the wet stones",
+	"purpose": "Toon Meadows: every toy asks for the right body in the right moment. Four dents, the hat cannon, the balloon post, the gong stone, the wet stones, the beanstalk with its cloud, the dog's rounds, the house that leans on him, Crow Screen",
 	"lane": "land",
 	"milestone": "M2",
 	"moscow": "must",
-	"depends_on": ["bag", "big", "land", "mount"],
+	"depends_on": ["bag", "big", "friends", "land", "mount"],
 	"api": [],
-	"events": ["Topics Dents, Shot, Floated", "Cues Chord"],
+	"events": ["Topics Dents, Shot, Floated, Under, Leant, Watched, Climbed", "Cues Chord"],
 	"extension_points": ["a toy is a module in shared (rules, numbers) and one in client (what one sees and feels)"],
 	"status": "building",
 	"budget": {

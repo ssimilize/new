@@ -27,7 +27,7 @@
 		Things.presents() -> { row }           what stands on the 24 home sites as long as nobody lives there; row.site = "s1"
 		Things.place(row, factor?) -> CFrame   where its origin stands, at scale row.scale * factor
 	row = { key | false, recipe, land, x, z, r, natural | false, scale, wide, tall, live, far, flat, within, on = row | nil,
-	        from = so high the eye must be to see it }
+	        from = so high the eye must be to see it (only the clouds of a fold have it) }
 	Strewn things reserve their numbers: one that finds no room is missing, and nobody else changes his key.
 ]]
 

@@ -20,7 +20,8 @@ the own phone (near the stalk the server lends 170 studs a second for 4 s to who
 
 The cannon, the stones and the gong are rows of `land` and move with `Land:Lay`; dents and balloons are put here, only while somebody is near.
 
+| Crow Screen (SE, 575, 575) | `shared/Film`, `client/Screen`, `server/Reel` | every evening at 18:06 the bed sheet shows who did what in the land today, with their own monsters. Five bales are the benches |
+| the house that leans on the dog | `client/Lean`, server | lean against him as a house and he rolls away for ten seconds; what lies under him is free |
+
 ## Not there yet
 Played headless from end to end (`tests/client.spec`, `tests/hill.spec`), not seen in Studio. Nobody answers `Toon.Chord` yet (`hills`: with ten hearts it calls Bolster).
-Crow Screen (`shared/Film`, `client/Screen`, `server/Reel`): every evening at 18:06 the bed sheet shows who did what in the land today, with their own monsters.
-The house that leans on the dog: `client/Lean`, `server` lean; he rolls away for ten seconds.
