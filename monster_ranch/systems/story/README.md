@@ -32,6 +32,13 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section story. Messages:
     for the plug hole, three cushions up to the hat of the duck (`shared/Hops`), the tub on her back without galloping, and the sea
     unfolds. In any order; with an open hole it runs out and is back in its tub.
   A land that is still folded up (`Lands.open`) has no story yet.
+- **What stays for ever** once it is put right, for her alone; whoever has not done it sees the land as it was:
+  - *Toon*: noon again in the street, the sunflowers stand up in a wave, and a rope hangs where the pants were.
+  - *Plush*: the needle stands in the patch and holds a rope. A loop of the thread opens the patch: one hops in and is in the lining
+    (`Plush:Under`). A picture of the friend who led her is sewn in (`done.keep_<line>`).
+  - *Jelly*: the bay is full and bounces (`Place.bay`). The whale swims round in it, where the clock says (`shared/Belly`), so friends meet the
+    same one; one rides in at her mouth, past twelve ribs that light up and sing, and out at the back (`client/Whale`).
+  - The ropes are one thing (`shared/Swing`, `client/Swing`, `server/Swings`): bite, swing, jump to let go. For a kitten or a horse.
 - **The first footprint** (`client/Print`): with eight hearts the lake is as smooth as glass, and somebody is in it who is not on the shore.
 - **The other footprints** (`client/Treads`, one show each): three places that want three bodies at once, and then one sees whom it belongs
   to.

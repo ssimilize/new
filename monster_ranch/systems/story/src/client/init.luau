@@ -14,6 +14,7 @@
 	  Lion     the same for Painted: a lion who is still a pencil drawing      Gust = the whole land feels it
 	  Seam     the same for Plush: a cat, her ball and a hole that has to be sewn    Bits = ropes, things by name
 	  Bay      the same for Jelly: a whale without a sea, a bath duck as tall as a hill, and a bathtub
+	  Whale    what stays of it: she is a tunnel with twelve ribs     Swing = a rope that stays (Toon, Plush)
 	  Pour     all her light into the first new friend, and Mama onto its head
 	  Eye      the last film of the first evening: event Film { id = "eye" }
 
