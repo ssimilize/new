@@ -103,7 +103,227 @@ return function(bot, t)
 		end)
 	end
 
-	local LANDS: { [string]: (any) -> () } = { toon = toon }
+	-- What the lands have told her about herself, by topic: { [topic] = how often }.
+	local heard: { [string]: number }? = nil
+	local function hears(): { [string]: number }
+		local count = heard
+		if not count then
+			count = {}
+			heard = count
+			for _, topic in
+				{ "Plush.Pulled", "Plush.Kicked", "Plush.Washed", "Plush.Carried", "Plush.Lining" }
+			do
+				bot.h.kernel.Bus:Subscribe(topic, function(player)
+					if player == bot.player then
+						(count :: any)[topic] = ((count :: any)[topic] or 0) + 1
+					end
+				end)
+			end
+		end
+		return count :: any
+	end
+	local function news(topic: string, seconds: number, run: (() -> ())?): boolean
+		local list = hears()
+		local before = list[topic] or 0
+		if run then
+			run()
+		end
+		return bot:Wait(seconds, function()
+			return (list[topic] or 0) > before
+		end) or (list[topic] or 0) > before
+	end
+
+	local function plush(add: any)
+		local C, Pull, Wash, Lining =
+			t.Shared("Plush", "Config"),
+			t.Shared("Plush", "Pull"),
+			t.Shared("Plush", "Wash"),
+			t.Shared("Plush", "Lining")
+		local me = bot.player
+		hears()
+		local function go(x: number, z: number, near: number?, till: any?)
+			local wx, wz = C.at(x, z)
+			bot:Walk(wx, wz, near or 3, till)
+		end
+		local function mine(): any
+			return bot.h:Session(me, "Plush")
+		end
+		-- Takes it, walks until it is all the way out (or as far as `to`), and lets go.
+		local function pull(id: string, to: number?)
+			local row, wide = C.ById[id], C.WIDE[bot:Size() + 1]
+			go(row.x, row.z, 3 + wide)
+			bot:Ask("Plush.Grab", { cord = id })
+			local at = bot:At()
+			local dx, dz = at.x - C.LAND.x - row.x, at.z - C.LAND.z - row.z
+			local far = math.sqrt(dx * dx + dz * dz)
+			local dir = row.dir or (if far > 0.5 then { dx / far, dz / far } else { 0, 1 })
+			local goal, till, reached = to or 0.98, bot:Now() + 30, false
+			while bot:Now() < till and not reached and mine().cord do
+				local state = Pull.new(row)
+				state.out = bot:Sys("Plush"):Out(id)
+				local x, z, long = Pull.leash(state, wide)
+				go(x + dir[1] * (long - 0.5), z + dir[2] * (long - 0.5), 1.5, function()
+					return bot:Sys("Plush"):Out(id) >= goal or not mine().cord
+				end)
+				bot:Wait(0.1)
+				reached = bot:Sys("Plush"):Out(id) >= goal
+			end
+			bot:Try("Plush.Let", {})
+			bot:Need(reached, "plush", id .. " does not come out")
+		end
+		local function toy(kind: string, id: string, at: any, run: () -> ())
+			local x, z = C.at(at.x, at.z)
+			add(kind, id, x, z, run)
+		end
+		toy("a cord", "cord", C.ById.mobile, function()
+			bot:Be(1)
+			pull("mobile")
+			bot:Wait(3)
+		end)
+		toy("the bear", "carried", C.HUG, function()
+			bot:Be(1)
+			bot:Need(
+				news("Plush.Carried", 14, function()
+					go(C.HUG.x, C.HUG.z)
+				end),
+				"plush",
+				"the bear does not hug her"
+			)
+		end)
+		toy("the toe", "toe", C.TOE, function()
+			bot:Be(1)
+			local list = hears()
+			local before = list["Plush.Kicked"] or 0
+			local function kicked(): boolean
+				return bot:Sys("Mount"):Busy(me) ~= nil or (list["Plush.Kicked"] or 0) > before
+			end
+			for i = 1, 24 do
+				if not kicked() then
+					go(C.TOE.x + (i % 2 * 2 - 1) * 8, C.TOE.z, 3, kicked)
+				end
+			end
+			bot:Need(bot:Wait(8, function()
+				return (list["Plush.Kicked"] or 0) > before
+			end) or (list["Plush.Kicked"] or 0) > before, "plush", "she tickles the toe and nobody kicks")
+		end)
+		toy("the washer", "wash", C.WASH.mouth, function()
+			bot:Be(1)
+			pull("washer")
+			local function busy(): boolean
+				return bot:Sys("Mount"):Busy(me) == "wash"
+			end
+			go(C.WASH.mouth.x, C.WASH.mouth.z, 4, busy)
+			bot:Need(bot:Wait(3, busy) or busy(), "plush", "the drum does not take her in")
+			local list, last, till = hears(), 0, bot:Now() + 30
+			local before = list["Plush.Washed"] or 0
+			while (list["Plush.Washed"] or 0) == before and bot:Now() < till do
+				local wash = bot:Client("global.Plush.wash")
+				if wash then
+					local phase, round, share =
+						Wash.phase({ shuts = wash.shuts, who = {}, count = 0, hill = false }, bot:Unix())
+					if phase == "turns" and round ~= last and share > 0.62 and share < 0.86 then
+						last = round
+						bot:Try("Plush.Hold", {})
+					end
+				end
+				bot:Wait(0.1)
+			end
+		end)
+		toy("the lining", "lining", C.ById.zip, function()
+			bot:Be(2)
+			pull("zip", 0.48)
+			bot:Be(1)
+			local function under(): any
+				return mine().lining
+			end
+			go(-150, -9, 4, under)
+			bot:Need(bot:Wait(3, under) or under(), "plush", "she does not fall through the open zip")
+			bot:Wait(4)
+			local knot = bot:Client("global.Plush.knot")
+			for _, n in Lining.order(knot.seed) do
+				pull("knot_" .. n)
+			end
+			bot:Need(
+				news("Plush.Lining", 4, function()
+					go(C.LINING.knot, Lining.street(C.LINING.knot), 3)
+					go(C.LINING.west + 5, 0, 3, function()
+						return not under()
+					end)
+				end),
+				"plush",
+				"no way out at her chin"
+			)
+		end)
+	end
+
+	local function jelly(add: any)
+		local Place, Bell, Clock, Sugar, Lift =
+			t.Shared("Jelly", "Place"),
+			t.Shared("Jelly", "Bell"),
+			t.Shared("Jelly", "Clock"),
+			t.Shared("Jelly", "Sugar"),
+			t.Shared("Jelly", "Lift")
+		local function stand(x: number, y: number, z: number, seconds: number)
+			bot:Try("Mount.Walk", { x = x, y = y, z = z, r = 0 })
+			bot:Wait(seconds)
+		end
+
+		-- Three bounces on her bell, into her mouth while it is open, sixteen pearls up, and out with a sneeze.
+		local M = Place.MOUTH
+		add("the pearls", "pearls", M.x, M.z, function()
+			bot:Be(1)
+			bot:Walk(M.x, M.z + 30, 8)
+			local high = bot:Sys("Land"):Height(M.x, M.z)
+			for _ = 1, 3 do
+				bot:Wait(1.5)
+			end
+			local at = bot:At()
+			local got
+			for _ = 1, 40 do
+				if Clock.open(bot:Unix() * 2) then
+					stand(M.x, math.max(high, at.y) + 50, M.z, 0.1)
+					got = bot:Ask("Jelly.Swallow", {})
+					if bot:At().y < 0 then
+						break
+					end
+				end
+				bot:Wait(0.2)
+			end
+			bot:Need(bot:At().y < 0, "jelly", "her mouth does not take her in: " .. tostring(got))
+			bot:Wait(2)
+			for _, pearl in Bell.PEARLS do
+				stand(Place.X + pearl.x, Bell.Y + pearl.y, Place.Z + pearl.z, 1)
+			end
+			stand(Place.X, Bell.Y + Bell.BUBBLE.y, Place.Z, 1)
+			bot:Ask("Jelly.Bubble", {})
+			bot:Need(bot:At().y > 0, "jelly", "in the first bubble, and it does not let her out")
+			bot:Wait(3)
+		end)
+		add("the ticklish toe", "hippo", Place.HIPPO.x, Place.HIPPO.z, function()
+			bot:Be(0)
+			bot:Walk(Place.HIPPO.x, Place.HIPPO.z, 30)
+			bot:Wait(14)
+			bot:Ask("Jelly.Toe", {})
+		end)
+		add("the ants", "ants", Place.X + Sugar.X, Place.Z + Sugar.Z, function()
+			bot:Be(0)
+			bot:Walk(Place.X + Sugar.X, Place.Z + Sugar.Z, 20)
+			bot:Wait(20)
+			bot:Ask("Jelly.Sugar", {})
+		end)
+		add("the goldfish", "fish", Place.AXOLOTL.x, Place.AXOLOTL.z, function()
+			bot:Be(0)
+			bot:Walk(Place.AXOLOTL.x, Place.AXOLOTL.z, 12)
+			local floor = bot:Sys("Land"):Height(Place.AXOLOTL.x, Place.AXOLOTL.z)
+			for n = 1, 12 do
+				stand(Place.AXOLOTL.x, floor + (Lift.HIGH + 4) * n / 12, Place.AXOLOTL.z, 0.9)
+			end
+			bot:Ask("Jelly.Look", {})
+			bot:Wait(4)
+		end)
+	end
+
+	local LANDS: { [string]: (any) -> () } = { toon = toon, plush = plush, jelly = jelly }
 
 	return function(here: string, add: any)
 		if LANDS[here] then
