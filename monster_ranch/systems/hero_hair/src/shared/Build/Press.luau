@@ -12,6 +12,7 @@
 ]]
 
 local KEEP = 0.06 -- so far apart (studs) stay the locks that are pressed down
+local AIR = 0.75 -- farther than this from her skin nothing lies under a hat
 local HELD, FREE = -0.22, -0.46 -- as near to the cloth as this a lock lies still with the head; so far from it, it swings
 
 local CUT = 0.34 -- so large a share of a bun may stick into the hat; of a bead or an ember nothing
@@ -61,7 +62,15 @@ local function press(w: any, cloth: (number, number, number) -> number, keep: bo
 		local neck = w.Figure.INDEX.neck
 		return function(x: number, y: number, z: number, out: { number }): number
 			local n = swing(x, y, z, out)
-			local much = math.clamp((over(x - hx, y - hy, z - hz) - FREE) / (HELD - FREE), 0, 1)
+			local a, b, c = x - hx, y - hy, z - hz
+			local out_ = over(a, b, c)
+			local much = math.clamp((out_ - FREE) / (HELD - FREE), 0, 1)
+			if much > 0 then
+				-- Only what lies between the hat and her head: a tail that stands in the air beside the brim swings as it likes (one
+				-- ring of it stayed at the crown in flight, and the tail was drawn out into a plank).
+				local lies = math.clamp((AIR - near(a, b, c)) / 0.25, 0, 1)
+				much = math.max(much * lies, math.clamp(out_ / 0.08 + 1, 0, 1))
+			end
 			if much > 0 then
 				for i = 1, n do
 					out[i * 2] *= 1 - much

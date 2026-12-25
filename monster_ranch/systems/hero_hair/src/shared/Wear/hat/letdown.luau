@@ -57,8 +57,9 @@ return {
 		Press(w, function(a, b, z)
 			local p = back * V(a, b, z)
 			local r = sqrt(p.X * p.X + p.Z * p.Z)
-			-- (It clears only the ring it sits on: whatever stands up beside it, a pigtail or an ear, stays as it is.)
-			if p.Y < -0.1 or r > R + THICK + 0.24 then
+			-- (It clears only the ring it sits on: whatever stands up beside it, a pigtail or an ear, stays as it is. Any wider, and a pigtail
+			-- hung on the crown with three corners and was drawn out into a plank in flight.)
+			if p.Y < -0.1 or r > R + THICK + 0.05 then
 				return -1
 			end
 			return max(r - 0.72, p.Y - 0.9)
