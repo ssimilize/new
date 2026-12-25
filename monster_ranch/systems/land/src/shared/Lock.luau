@@ -7,16 +7,17 @@
 		Lock.under(shape, at, colour)                           the plain next layer, for what one sees between two round ends
 		Lock.ball(middle, radii, from, long, wide, more?) -> at     hanging down a ball from the direction `from`; more.to: another way than down
 
-	at = { put, long, wide, fat?, lift? }
+	at = { put, long, wide, fat?, lift?, cut?, plain? }
 		put(share, side, off) -> x, y, z      share 0 (its root) to 1 (its end) of `long`, side -0.5 to 0.5 of `wide`, off: studs over the surface
 		fat     how thick, 1 = a lock 30 studs wide; lift: so much higher at its end, over the row below
+		cut     { across, down } into so many pieces, { 8, 4 } when nothing is said; plain: without the line on it
 ]]
 
 type Any = any
 
 local Lock = {}
 
-local COLS, ROWS = 8, 4
+local CUT = { 8, 4 }
 local STRAIGHT = 0.5 -- of its length; what is below is round
 local THICK, FAT, TILT = 1.5, 3.4, 1.7 -- studs: its rim, its middle over the rim, the side that lies on top over the other
 local CURL = { { 0.16, -0.35 }, { 0.34, -0.345 } } -- down its one side, around, and in: { how far down, how far across }
@@ -50,6 +51,8 @@ function Lock.curl(out: Any, at: Any, colours: { number })
 	local root, tip, rim, line = colours[1], colours[2], colours[3], colours[4]
 	local mix = out.Colour.mix
 	local fat, lift, long, wide = at.fat or 1, at.lift or 0, at.long, at.wide
+	local cut = at.cut or CUT
+	local COLS, ROWS = cut[1], cut[2]
 	local flip = right(at)
 	local function put(share: number, side: number, off: number): number
 		return out:Vertex(at.put(share, side, off))

@@ -108,7 +108,7 @@ local function woods(make): any
 				local tree = Shape.tube(
 					{ { 0, -2, 0 }, { 0.3, tall * 0.45, 0 } },
 					0.9,
-					{ sides = 4, smooth = 1, colour = 0xB5703F }
+					{ sides = 4, smooth = 0, colour = 0xB5703F }
 				)
 				local crown = Shape.lathe({ { 0, 0.5 }, { 0.42, 0.28 }, { 0.46, -0.16 }, { 0, -0.42 } }, {
 					sides = 7,
@@ -147,7 +147,7 @@ return {
 				local i = math.min(math.floor(k) + 1, many - 1)
 				local a, b = Dog.TAIL[i][4], Dog.TAIL[i + 1][4]
 				return a + (b - a) * (k - i + 1)
-			end, { sides = 12, smooth = 3, colour = 0xFFDD94, soft = 180, flat = 0.8 })
+			end, { sides = 12, smooth = 2, colour = 0xFFDD94, soft = 180, flat = 0.8 })
 			tail:Split(function(_, _, z)
 				return z + Dog.Z - 262
 			end, 0xC98444)
@@ -165,7 +165,7 @@ return {
 				return 9
 					+ 5.5 * math.sin(math.clamp(t * 1.5, 0, 1) * math.pi * 0.72)
 					- 9.6 * math.clamp(t * 2 - 1, 0, 1) ^ 1.7
-			end, { sides = 11, smooth = 3, colour = 0xD8924E, soft = 180 })
+			end, { sides = 10, smooth = 2, colour = 0xD8924E, soft = 180 })
 			brush:Split(function(x, y, z) -- its tip is white, as many a dog has it
 				return y - 25 + 1.6 * math.sin((x + z) * 0.7)
 			end, Dog.CREAM)
@@ -187,7 +187,7 @@ return {
 								from,
 								one[2],
 								19,
-								{ to = way + Vector3.new(0, 0.35, 0), fat = 0.55, lift = row }
+								{ to = way + Vector3.new(0, 0.35, 0), fat = 0.55, lift = row, cut = { 6, 3 } }
 							),
 							{ 0xA9632F, 0xE6A562, 0x74401C, 0x86491F }
 						)

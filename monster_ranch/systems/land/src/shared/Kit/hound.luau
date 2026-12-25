@@ -250,10 +250,10 @@ return {
 	-- it is in the ground.
 	["toon/hound_belly"] = {
 		landmark = true,
-		most = 7500, -- one dog, twelve minutes a week
+		-- One dog, twelve minutes a week, and seen from below: his locks are cut more coarsely than those of his back.
 		make = function(make)
 			local Shape = make.Shape
-			local out, locks = Dog.belly(Shape, 72, 8), Shape.new()
+			local out, locks = Dog.belly(Shape, 60, 6), Shape.new()
 			for _, outer in { true, false } do
 				local arc = (Dog.RADIUS + (if outer then 46 else -46)) * Dog.WAY
 				local step = 1.25 * STEP / arc
@@ -268,7 +268,8 @@ return {
 							outer,
 							26 + 3 * n,
 							43 * (1 + 0.1 * n) * Dog.RADIUS * Dog.WAY / arc,
-							0.18 + 0.1 * n
+							0.18 + 0.1 * n,
+							{ cut = { 6, 3 }, plain = not outer }
 						),
 						CREAMY
 					)
