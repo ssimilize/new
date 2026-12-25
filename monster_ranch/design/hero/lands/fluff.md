@@ -27,14 +27,14 @@ A child says "she is a cloud, and there is a washing machine on her back, and it
 | Slot, id | Name | What |
 |---|---|---|
 | hair `standsonend` | Stands on End | all of it stands straight up, a tower of wool with a round end, leaning a little to her left; shivers when she stands still |
-| hat `hungout` | Hung Out to Dry | a washing line once around her head, three pegs, and on it the washing of somebody very small: a sock, a shirt, trousers |
+| hat `hungout` | Hung Out to Dry | two poles stuck into her hair, a washing line between them behind her head, and on it the washing of somebody very small: a sock, a shirt, trousers |
 | top `extrasoft` | Extra Soft | the coat: a round collar as wide as her shoulders, sleeves like three balls each, two pompoms |
-| bottom `shrunk` | Shrunk in the Wash | knitted trousers that were two sizes larger this morning: cables, a rolled hem of wool above the knee, below it two stockings that are not a pair |
+| bottom `shrunk` | Shrunk in the Wash | knitted trousers that were two sizes larger this morning: cables, a rolled hem of wool above the knee, below it striped stockings, the only pair the dryer has left her |
 | shoes `dustbunnies` | Dust Bunnies | what lives under every bed: two balls of lint with ears and eyes. They look at each other when nobody moves |
 | wings `missingsocks` | Missing Socks | on her back the round door of the dryer, behind its glass the washing goes round; from under it eight odd socks stand off to both sides and beat |
 | hand `rollwithit` | Roll with It | a lint roller, as tall as she is, and everything it has met so far sticks to it: a button, a coin, a feather, a very small duck |
-| aura `tumbledry` | Cling | lint in the air, now and then a spark from her to whatever is near |
-| entrance `tumbledry` | Cycle Complete | a round door opens in the air, steam, *ping*, and she falls out, warm |
+| aura `tumbledry` | Cling | four balls of lint float beside her; a spark jumps from her to the first, on to the next, until all stand on end and cling together as one ball with eight eyes; until it sneezes |
+| entrance `tumbledry` | Cycle Complete | a round door stands in the air, behind its glass the washing goes round, and she with it, eyes shut. *Ping*: the door opens, steam, a heap of socks, and she falls out into it, warm; the last sock comes late |
 | awakening `tumbledry` | High Voltage | she rubs her feet on the ground; hair, coat and monster stand on end; every sock of the land comes flying and circles her |
 
 **With a monster:** it stands on end as well, twice as big, and looks very surprised.

@@ -32,7 +32,7 @@ Clear pieces have no ink around them (one would see the ink of their back throug
 | top `fruitinside` | Fruit Inside | a short puffed jacket of jelly, fluted like a mould, over a grape bodice; lemon slices and bubbles are caught in it; balloon sleeves |
 | bottom `outofthemould` | Out of the Mold | a skirt that is a jelly turned out of its mold: raspberry above, lemon below, nine fat lobes through both; it sags when she lands and springs up. Leggings of grape in stripes |
 | shoes `squelch` | Squelch | clear boots over the stockings, bubbles in the heel, soles are slices of lemon |
-| wings `lateagain` | Late Again | a cape of raspberry jelly in five lobes with fruit poured into it (slices of lemon, a cherry, bubbles) and a fringe of small arms; in the air it opens to a bell and beats like a jellyfish swims |
+| wings `lateagain` | Late Again | a cape of jelly in five lobes, poured in three layers, raspberry, orange, lemon, with a line of cream between them and fruit in it (slices of lemon, a cherry, bubbles) and a fringe of small arms; in the air it opens to a bell and beats like a jellyfish swims |
 | hand `justataste` | Just a Taste | a silver spoon as tall as she is; in it sleeps a small jellyfish, its cheek on the rim, arms hanging out in front; it rocks, and once thrown up it lands as it lay |
 | aura `wobble` | Hold Still | rings run outwards under her feet; cubes of jelly hop out of time and try to line up |
 | entrance `wobble` | Turned Out | an upside-down mould comes down, a spoon knocks on it, it is lifted: there she stands and wobbles |

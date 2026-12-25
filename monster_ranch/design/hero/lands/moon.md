@@ -34,9 +34,9 @@ A child says "half of her is the moon and half of her is the dark", and then see
 | bottom `hightide` | High Tide | wide trousers, night at the right and day at the left; from the hem water rises around her shins, in teeth, because the moon pulls at it |
 | shoes `onesmallstep` | One Small Step | thick boots with three rings on soles of biscuit; two crumbs circle each ankle and jump when she lands |
 | wings `ohcrumbs` | Oh, Crumbs | the full moon on her back, broken into four, with a bite in it. At rest the pieces fit together, in the air they are wings and the crumbs fly between them |
-| hand `timeflies` | Time Flies | an hourglass as tall as she is; the sand runs up. When she turns it round it still runs up |
-| aura `fallsup` | Falls Up | dust, small stones and now and then a biscuit crumb leave the ground around her and rise, slowly |
-| entrance `fallsup` | Soft Landing | a shadow on the ground, for a long time; then she comes down on it, *pomm*, a ring of dust, and bounces twice |
+| hand `timeflies` | Time Flies | an hourglass on a staff, held between two biscuits; the sand runs up. When she turns it round it still runs up |
+| aura `fallsup` | Falls Up | stones and biscuit crumbs leave the ground around her and rise, slowly; a very small moon goes from crumb to crumb and eats until it is full, burps, and is new again |
+| entrance `fallsup` | Soft Landing, Twice | a shadow on the ground, for a long time; a pebble sits in the middle of it, looks up and moves over; then she comes down, *pomm*, a ring of dust, and bounces twice. The pebble as well, a little longer |
 | awakening `fallsup` | Total Eclipse | below |
 
 ## Awakening: Total Eclipse
