@@ -86,6 +86,9 @@ return function(t)
 					waited += 1
 				end
 				expect(w.Warm:Now().phase).toBe("call")
+				for _, p in w.list do
+					expect(w.Ask(p, "Glow", {})).toBe(true) -- all lay a hand on her
+				end
 				local gone = if many > 1 then w.list[many] else nil
 				w.Live(Config.CALL + 4)
 				see = w.Warm:Now()
@@ -137,6 +140,34 @@ return function(t)
 				expect(w.Warm:Now()).toBe(nil)
 			end)
 		end
+
+		it("takes nobody who has not touched her; two who come late get two seats", function()
+			local w = start(3)
+			w.Warm:Come("toon", 1)
+			for n, p in w.list do
+				w.To(p, 14 + n, n)
+			end
+			w.Live(1)
+			local waited = 0
+			while w.Warm:Now().phase ~= "call" and waited < 1500 do
+				w.Live(1)
+				waited += 1
+			end
+			expect(w.Ask(w.list[1], "Glow", {})).toBe(true)
+			w.Live(Config.CALL + 2)
+			expect(w.Mount:Busy(w.list[1])).toBe("warm")
+			expect(w.Mount:Busy(w.list[2])).toBe(nil)
+			w.Live(Config.RISE + 1)
+			local stars = w.h:System("Bag"):Count(w.list[2], "star")
+			expect(w.Ask(w.list[2], "Up", {})).toBe(true)
+			expect(w.Ask(w.list[3], "Up", {})).toBe(true)
+			local rides = w.h.kernel.State:GlobalRoot("Warm").rides
+			local a, b = rides["u" .. w.list[2].UserId], rides["u" .. w.list[3].UserId]
+			expect(a.n ~= b.n and a.n ~= 1 and b.n ~= 1).toBe(true)
+			w.Live(6)
+			expect(w.Mount:Where(w.list[2]).y > 300).toBe(true)
+			expect(w.h:System("Bag"):Count(w.list[2], "star") - stars).toBe(Config.PAY.trip)
+		end)
 
 		it("falls asleep half warm and goes on from there", function()
 			local w = start(1)

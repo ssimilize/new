@@ -20,8 +20,8 @@ throws one to its tip, and down it goes.
 
 ## Decided here
 
-- **Everybody within 165 studs goes up**, not only whoever has a hand on her: she needs that place herself. A light is no ticket.
-- Whoever comes late lays a hand on her paw and is lifted up.
+- **Whoever has helped her in this hour, or has a hand on her while she calls, goes up**, from as far as 165 studs. Nobody else is taken: he was not asked.
+- Whoever comes late, or only stood there, lays a hand on her paw and is lifted up; each gets a seat of his own, and the ride counts for him, too.
 - **A glow is a share of what was wanted when it was given.** Who joins or leaves never makes her colder.
 - The windows of the land give up to 60 %, but only while a player has given one in the last eleven minutes: whoever begins is followed. Alone it
   takes about 55 minutes, and what is missing is there at the next hour, in the next land.

@@ -163,6 +163,21 @@ function Place:_light(user: number?)
 	})
 end
 
+-- The light I gave comes home by itself, across the meadow; the glow has stayed with her.
+function Place:_home(now: number)
+	local back = self.ctx.Store:Get("session.Warm.back")
+	if back and back > now then
+		self.home = back
+	elseif self.home then
+		self.home = nil
+		self.ctx
+			:Get("Big")
+			:Lights()
+			:Fly({ from = self.chest, to = self.ctx.Player.UserId, count = 1, tall = 3 })
+		self.ctx.Stage.Sound:Play("light", { pitch = 1.3, volume = 0.6 })
+	end
+end
+
 function Place:_took()
 	if not self.kitten then
 		return
@@ -360,6 +375,7 @@ function Place:Step(see: any, now: number, dt: number)
 	end
 	self.warm += (see.warm - self.warm) * (1 - exp(-2.2 * dt))
 	self:_offer()
+	self:_home(now)
 
 	-- a spring: every light makes her jump a little
 	for _ = 1, 2 do

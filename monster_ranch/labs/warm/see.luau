@@ -173,20 +173,15 @@ if process.args[2] == "up" then
 		}
 		local riders = {}
 		for n = 1, 5 do
-			riders[n] = Ride.path(
-				view,
-				{
-					n = n,
-					of = 5,
-					kind = "rise",
-					at = view.since,
-					x = view.x + n * 3 - 9,
-					y = flat(view.x, view.z),
-					z = view.z + 14,
-				},
-				1000,
-				flat
-			)
+			riders[n] = Ride.path(view, {
+				n = n,
+				of = 5,
+				kind = "rise",
+				at = view.since,
+				x = view.x + n * 3 - 9,
+				y = flat(view.x, view.z),
+				z = view.z + 14,
+			}, 1000, flat)
 		end
 		if not eye then
 			local at = riders[3]

@@ -2,7 +2,8 @@
 --[[
 	Warm: all numbers of the small cold kitten (design/wild/MORE.md 6).
 ]]
-local Wonders = require(game:GetService("ReplicatedStorage").Content.Wonders)
+local Content = game:GetService("ReplicatedStorage").Content
+local Lands, Wonders = require(Content.Lands), require(Content.Wonders)
 
 return {
 	EVERY = 2 * Wonders.HOUR, -- every sixth gong (114 minutes), on the clock of all servers: whoever always plays at the same time meets her, too
@@ -21,7 +22,7 @@ return {
 
 	REACH = 40, -- studs from her, beside half the body: a hand on her
 	CALL = 60, -- she has stood up and calls
-	HANDS = 165, -- studs at the end of it: whoever is so near goes up with her. So far she reaches herself when she is large
+	HANDS = 165, -- studs at the end of it: whoever has helped her and is so near goes up with her. So far she reaches herself when she is large
 	RISE = 12,
 	UP = 600,
 	DOWN = 14, -- she yawns, gets small, and everybody is set down
@@ -30,7 +31,7 @@ return {
 	TAIL = { 40, 50, 66, 92 }, -- studs a kitten, a horse, a house, a hill reaches for a star
 	AGAIN = 45, -- seconds until a caught star swims there again
 	WIDE = 620, -- studs from her: so far she sets somebody down
-	STAR = 1440, -- so long her star stands over the land
+	STAR = Lands.DAY, -- so long her star stands over the land
 
 	SMALL = 5.5, -- studs, from her paws to the tips of her ears
 	TALL = 430, -- the clouds are at 130

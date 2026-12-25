@@ -153,10 +153,17 @@ end
 
 local function rise()
 	local see = hour.see
-	local list = Mount:Within(see.x, see.z, Config.HANDS)
+	-- Only who has given her something or has a hand on her now: whoever merely stands there is not asked, so he is not taken. He has the paw.
+	local list = {}
+	for _, player in Mount:Within(see.x, see.z, Config.HANDS) do
+		if hour.helped[player.UserId] then
+			table.insert(list, player)
+		end
+	end
 	for n, player in list do
 		lift(player, "rise", n, #list)
 	end
+	hour.first = #list
 end
 
 local function down()
@@ -317,9 +324,12 @@ local function climb(player: any): any
 		return ctx:Fail("over")
 	elseif up(player) or not Mount:Near(player, see.x, see.z, Config.HANDS) then
 		return ctx:Fail("far")
-	elseif not lift(player, "up", #ctx:Players() % 19 + 1, 1) then
+	end
+	local seat = (hour.late or 0) + 1 -- each of them a place of his own, behind those who went with her
+	if not lift(player, "up", ((hour.first or 0) + seat - 1) % 20 + 1, 1) then
 		return ctx:Fail("busy")
 	end
+	hour.late = seat
 	return {}
 end
 
