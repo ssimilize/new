@@ -27,6 +27,8 @@ No health bar, no level, no word on the screen.
 | `shared/Room` | what grows in the picture hops aside and home again; a room of its own for `hold` |
 | `client/Magic` | the stage and the clock of powers and stuffs: light of the world, stillness, both bodies act. `Spells` the twelve powers and `Traits` the nine stuffs, a row each; `Signs` puts up the drawings of `shared/Kit/Signs`. The wonders of two friends are drawn by the hand of system `powers` |
 | `client/Doors` | who can be asked, joined, answered |
+| `client/Field` | the ring in the grass: sheaves tip over in three circles, flowers at the edge, four small guests that duck and cheer (`shared/Kit/Field`) |
+| `client/Clods` | what flies in a crash: clods, petals, drops, buttons of this land, eight at most; Stage asks through `Fx.Throw` |
 | `client/Pour` | mine has sat down: a slide up on a friend's monster is a light for her |
 
 Pictures: `python tools/shot.py ring/<scene> --size 568x320` with `first` (the bridge), `house` (a whole fight), `three` (three against three), `clashes` (every second ending; `tools/Pairs` holds any two sizes at any moment), `spells_a`, `spells_b`, `stuffs`. In six seconds and without the queue: `python systems/ring/tools/sketch.py all [mine] [its] [--small]` (powers and stuffs, stand-in bodies), `python systems/ring/tools/board.py` (all drawings).
@@ -75,6 +77,13 @@ starts and fetched when a fight begins (24 Dec 2026, found because the first fil
   looked across the rows would show us the back of its head.
 - **The body of glass** stands to the right of whoever has left it, a step behind (`Places.glass`): between the two for mine, before the ladder for
   the other one's. It jumps and breaks when it hits, and is gone with a twinkle when it does not.
+- **Whoever was hit is the clearest thing** for the half second after it: before the winner, face to the lens, never covered by more than a quarter
+  (`tests/picture.spec.luau`). Dust stays behind the two.
+- **Nothing large and flat before this lens.** It stands a stud over the ground, and where that falls a wave as wide as a house hangs before it like a
+  ceiling (seen in Studio). So waves and dust stay small for their distance, and nothing cracks (`Stand:_burst`).
+- **Never `CFrame.Angles` with the clock of the server**: a CFrame counts in single precision, and every piece of a ring points the same way. Take the
+  rest of a full turn first.
+- **Things of the kit are moved into place, never scaled**: one that is not baked yet is an empty model and is filled in its full size later.
 - **What lies under them** is a soft pool of light, gold for hers and blue for the other one: no hard discs.
 - **A weather is a law** (`shared/Laws.luau`, 21.2). It is what it was at the bow, to the end. Behind (golden) is what everybody sees: fewer who can
   still play, then more stars round the head; a wild one never is, its lights have flown off. A tie under candy asks for no tap. Ice holds the body,
