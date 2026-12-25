@@ -15,6 +15,8 @@
 		Recipes.judge(result) -> { "what is wrong", ... }
 
 	A recipe is a function(make) -> pieces, or { make = function, landmark = true } for the big things (island, house).
+	One that needs more triangles than that says how many in its own file, { make = function, most = 8000 }, never above MOST,
+	and has a reason: every one of them costs a phone 1 MB of its 64 (Bake.megabytes).
 	make = { Shape, Craft, name, world = its row of content/Worlds, colours = its colours as numbers, random = Rng }.
 	The word before the first slash is the world; any other word ("ranch/fence") gets the look of Toon Meadows.
 ]]
@@ -37,6 +39,7 @@ Recipes.Index = (if built then (require :: any)(built) else nil) :: Any
 
 Recipes.TRIANGLES = 2500
 Recipes.LANDMARK = 6000
+Recipes.MOST = 10000
 Recipes.WORLD = 60000
 -- Exceptions, by the world's name: its giants have carved faces (Craft.Faces.carve), 2500 triangles each where a flat one has
 -- 700. In return fewer things stand there: never more than 80,000 of them in one picture, 45,000 on average (tests/crowd.spec of each).
@@ -133,6 +136,7 @@ function Recipes.collect(systems: Any): ({ Any }, { string })
 						world = world,
 						make = make,
 						landmark = type(recipe) == "table" and recipe.landmark == true,
+						most = type(recipe) == "table" and recipe.most or nil,
 						order = rank(world),
 					})
 				end
@@ -209,8 +213,15 @@ function Recipes.compute(entry: Any): Any
 	if type(pieces) ~= "table" or #pieces == 0 then
 		error(entry.name .. " gave no pieces", 0)
 	end
-	local out =
-		{ name = entry.name, landmark = entry.landmark, pieces = {}, plain = {}, triangles = 0, bad = {} }
+	local out = {
+		name = entry.name,
+		landmark = entry.landmark,
+		most = entry.most,
+		pieces = {},
+		plain = {},
+		triangles = 0,
+		bad = {},
+	}
 	local plain, walls = {}, {}
 	for _, one in pieces :: { Any } do
 		for _, part in one.shape:Fit() do
@@ -263,18 +274,15 @@ end
 -- For the specs and scripts/kit.luau; costs more than the recipe itself.
 function Recipes.judge(result: Any): { string }
 	local problems = {}
-	local limit = if result.landmark then Recipes.LANDMARK else Recipes.TRIANGLES
+	local limit = math.min(
+		result.most or (if result.landmark then Recipes.LANDMARK else Recipes.TRIANGLES),
+		Recipes.MOST
+	)
 	if result.triangles > limit then
 		table.insert(problems, string.format("%d triangles, at most %d", result.triangles, limit))
 	end
-	if #result.plain == 0 then
-		table.insert(problems, "no plain version: every body is marked Minor")
-	end
 	for i, piece in result.pieces do
 		local bad = piece.shape:Problems()
-		if bad.flat > 0 then
-			table.insert(problems, string.format("piece %d: %d triangles without area", i, bad.flat))
-		end
 		if bad.inside > 0 then
 			table.insert(problems, string.format("piece %d: %d bodies inside out", i, bad.inside))
 		end

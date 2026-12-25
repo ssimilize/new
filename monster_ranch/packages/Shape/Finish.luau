@@ -10,7 +10,7 @@
 	              twice   edges with more than two, or two that disagree      inside  bodies turned inside out
 	  Finish(studs)  what an EditableMesh is filled with, moved so that the middle of its bounds is the origin; one
 	              picture (Craft.Tiles) covers so many studs, default 6. What is Bare lies on a spot of it where nothing is
-	              painted (Shape.STILL, in shares of the picture):
+	              painted (Shape.STILL, in shares of the picture). Triangles without area stay out: nobody sees them.
 	              { vertices, normals, colours, uvs (lists of numbers, 3 3 1 2 each), face, faceNormal, faceColour,
 	                faceUv (three each per triangle), triangles, centre = { x, y, z }, size = { x, y, z } }
 ]]
@@ -104,6 +104,15 @@ return function(Shape: Any)
 		return out
 	end
 
+	-- A line or a point, against the longest side: a small triangle is fine.
+	local function thin(ux: number, uy: number, uz: number, vx: number, vy: number, vz: number): boolean
+		local ax, ay, az = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+		local wx, wy, wz = vx - ux, vy - uy, vz - uz
+		local long =
+			math.max(ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz, wx * wx + wy * wy + wz * wz)
+		return long < 1e-10 or math.sqrt(ax * ax + ay * ay + az * az) < long * 1e-3
+	end
+
 	local BIG = 1048576
 
 	function Shape.Problems(self: Any): { flat: number, open: number, twice: number, inside: number }
@@ -124,16 +133,7 @@ return function(Shape: Any)
 		for i = 1, #f, 3 do
 			local a, b, c = f[i], f[i + 1], f[i + 2]
 			local ux, uy, uz = x[b] - x[a], y[b] - y[a], z[b] - z[a]
-			local vx, vy, vz = x[c] - x[a], y[c] - y[a], z[c] - z[a]
-			local ax, ay, az = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
-			-- Against its longest side: a small triangle is fine, a line is not.
-			local wx, wy, wz = vx - ux, vy - uy, vz - uz
-			local long = math.max(
-				ux * ux + uy * uy + uz * uz,
-				vx * vx + vy * vy + vz * vz,
-				wx * wx + wy * wy + wz * wz
-			)
-			if long < 1e-10 or math.sqrt(ax * ax + ay * ay + az * az) < long * 1e-3 then
+			if thin(ux, uy, uz, x[c] - x[a], y[c] - y[a], z[c] - z[a]) then
 				flat += 1
 			end
 			root[find(a)] = find(b)
@@ -224,11 +224,15 @@ return function(Shape: Any)
 		local uvs, knownUv = {}, {}
 		local faceUv = table.create(#f, 0)
 		local tiny = GRAIN / math.max(bx - ax, by - ay, bz - az, 1e-6)
+		local spare = {} -- where the triangles without area begin; the normals beside them were made with them
 		for i = 1, #f, 3 do
 			local a, b, d = f[i], f[i + 1], f[i + 2]
 			-- The map lies on the side the triangle faces most, as wide as the shape is.
 			local ux, uy, uz = x[b] - x[a], y[b] - y[a], z[b] - z[a]
 			local vx, vy, vz = x[d] - x[a], y[d] - y[a], z[d] - z[a]
+			if thin(ux, uy, uz, vx, vy, vz) then
+				table.insert(spare, i)
+			end
 			local px, py, pz =
 				math.abs(uy * vz - uz * vy), math.abs(uz * vx - ux * vz), math.abs(ux * vy - uy * vx)
 			local axis = if px > py and px > pz then 0 elseif py > pz then 1 else 2
@@ -260,6 +264,27 @@ return function(Shape: Any)
 				faceUv[j] = uv
 			end
 		end
+		local most = #f
+		if #spare > 0 then
+			id = table.clone(id)
+			spare[#spare + 1] = most + 1
+			local to = spare[1] - 1
+			for n = 1, #spare - 1 do
+				local from, till = spare[n] + 3, spare[n + 1] - 1
+				if till >= from then
+					for _, list in { face, id, faceColour, faceUv } :: { Any } do
+						table.move(list, from, till, to + 1)
+					end
+					to += till - from + 1
+				end
+			end
+			for _, list in { face, id, faceColour, faceUv } :: { Any } do
+				for i = most, to + 1, -1 do
+					list[i] = nil
+				end
+			end
+			most = to
+		end
 		return {
 			vertices = vertices,
 			normals = normals,
@@ -269,7 +294,7 @@ return function(Shape: Any)
 			faceNormal = id,
 			faceColour = faceColour,
 			faceUv = faceUv,
-			triangles = #f // 3,
+			triangles = most // 3,
 			centre = { mx, my, mz },
 			size = { bx - ax, by - ay, bz - az },
 		}

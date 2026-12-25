@@ -301,6 +301,33 @@ return function(t)
 			end
 		end)
 
+		it("leaves triangles without area out of what is baked, and the others as they were", function()
+			local shape = Shape.box(V(2, 2, 2), {})
+			local clean = shape:Finish()
+			local copy = Shape.box(V(2, 2, 2), {})
+			local n = #copy.x + 1
+			copy.x[n], copy.y[n], copy.z[n] = copy.x[1], copy.y[1], copy.z[1]
+			table.insert(copy.f, 1, n) -- a line, before all others
+			table.insert(copy.f, 1, copy.f[3])
+			table.insert(copy.f, 1, 1)
+			for _, key in { "c", "c", "c", "k", "g", "o" } do
+				table.insert(copy[key], 1, copy[key][1])
+			end
+			copy:Touch()
+			expect(copy:Problems().flat).toBe(1)
+			local mesh = copy:Finish()
+			expect(mesh.triangles).toBe(clean.triangles)
+			for _, key in { "face", "faceNormal", "faceColour", "faceUv" } do
+				expect(#mesh[key]).toBe(3 * clean.triangles)
+			end
+			for i = 1, #mesh.face do
+				for k = 0, 2 do
+					expect(mesh.vertices[mesh.face[i] * 3 - k]).toBe(clean.vertices[clean.face[i] * 3 - k])
+				end
+			end
+			expect(copy:Finish().triangles).toBe(clean.triangles)
+		end)
+
 		it("bunches balls: nothing hidden inside, no splinters", function()
 			local alone = 2 * Shape.ball(4, 4):Stats().triangles
 			local bunch = Shape.bunch({ { 0, 0, 0, 2, 0xFF0000 }, { 2, 0, 0, 2, 0x00FF00 } }, { detail = 4 })
