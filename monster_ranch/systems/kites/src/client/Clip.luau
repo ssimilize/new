@@ -96,27 +96,36 @@ local CLIPS: { [string]: any } = {
 
 local Clip = {}
 
+-- With another size she has another body, and that one begins what she is doing before anybody here has seen it. So the act itself puts
+-- the moves into the body that asks for them.
+local function own(critter: any, name: string): any
+	return {
+		__index = function(_, key)
+			if key ~= "own" then
+				return nil
+			end
+			local puppet = critter.puppet
+			local clips = puppet and puppet.player and puppet.player.clips
+			if not clips then
+				return nil
+			end
+			clips[name] = clips[name] or CLIPS[name]
+			return name
+		end,
+	}
+end
+
 function Clip.wear(critter: any, name: string?)
-	local puppet = critter.puppet
-	local player = puppet and puppet.player
-	if player then
-		for each, clip in CLIPS do
-			player.clips[each] = player.clips[each] or clip -- a body of another form has a library of its own
-		end
-	end
 	local act = critter.kiteAct
-	if act and (act.stopping or act.own ~= name or critter.kitePuppet ~= puppet) then
+	if act and (act.stopping or critter.kiteName ~= name) then
 		if not act.stopping then
 			act.handle:Stop()
 		end
-		critter.kiteAct, act = nil, nil
+		critter.kiteAct, critter.kiteName, act = nil, nil, nil
 	end
-	if not name or act or not player then
-		return
+	if name and not act and critter.puppet then
+		critter.kiteAct, critter.kiteName = setmetatable(critter:_begin("own", {}), own(critter, name)), name
 	end
-	local new = critter:_begin("own", {})
-	new.own = name
-	critter.kiteAct, critter.kitePuppet = new, puppet
 end
 
 return Clip

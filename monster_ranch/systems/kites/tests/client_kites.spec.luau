@@ -73,6 +73,7 @@ return function(t)
 			end
 			expect(waited < 1.6).toBe(true) -- she stands there, and has it
 			-- The answer to the thumb: within a tenth of a second it moves.
+			w.Tap(1)
 			w.Live(1.5)
 			local before = kite.flight.y
 			w.Tap(0)

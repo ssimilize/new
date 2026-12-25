@@ -201,27 +201,32 @@ return {
 		make = function(make)
 			local Shape = make.Shape
 			local HAY, HAY2 = 0xFFD45C, 0xEFB13C
-			local body = Shape.lathe({
-				{ 0, 0 },
-				{ 7.2, 0 },
-				{ 7.6, 0.7 },
-				{ 6.9, 2.4 },
-				{ 5.4, 4.6 },
-				{ 3.6, 6.1 },
-				{ 1.9, 6.2 },
-				{ 0, 5.4 },
-			}, {
-				sides = 22,
-				smooth = 1,
-				colour = HAY,
-				wave = function(a, share)
-					return 1 + (0.05 * math.sin(a * 7) + 0.03 * math.sin(a * 13 + 2)) * (1 - share * 0.4)
-				end,
-			}):Lumps(0.4, 2.4, 3)
-			body:Split(function(x, y, z)
-				local a = math.atan2(x, z)
-				return math.sin(a * 11 + y * 0.9) * math.sin(y * 1.7 + a * 2) - 0.45
-			end, HAY2)
+			-- Three armfuls on top of each other, each with a ragged skirt over the one below.
+			local body = Shape.new()
+			for n, row in { { 7.4, 0, 3.1, HAY2 }, { 6, 2.1, 2.9, HAY }, { 4.3, 4.1, 2.4, 0xFFE07A } } do
+				local r, low, tall = row[1], row[2], row[3]
+				body:Add(
+					Shape.lathe({
+						{ 0, 0 },
+						{ r * 0.86, 0 },
+						{ r, 0.35, true },
+						{ r * 0.93, tall * 0.55 },
+						{ r * 0.72, tall },
+						{ 0, tall * (if n == 3 then 0.8 else 1) },
+					}, {
+						sides = 26,
+						smooth = 1,
+						colour = row[4],
+						wave = function(turn, share)
+							local rag = math.sin(turn * 9 + n * 2) * 0.05 + math.sin(turn * 17 + n) * 0.035
+							return 1 + rag * (1.3 - share)
+						end,
+					}):Turn(n * 2 - 4, n * 40, 3 - n * 1.5),
+					0.25 * (n - 2),
+					low,
+					0
+				)
+			end
 			-- wisps that stand out, a daisy, a fork
 			for n = 0, 22 do
 				local a, up = n * 2.4, 0.4 + (n * 1.37) % 5.2
@@ -355,7 +360,7 @@ return {
 			{ -4.2, 4.6, 0, 5.2 },
 			{ 3.8, 5.4, 0, 5.6 },
 			{ 0, -3.4, 0, 6.2 },
-		}, { detail = 4, blend = 1.4 }):Scale(1, 1, 0.45)
+		}, { detail = 3, blend = 0.22 }):Scale(1, 1, 0.45)
 		body:Paint(WHITE)
 		-- a rainbow runs down from it
 		for n, colour in BAND do

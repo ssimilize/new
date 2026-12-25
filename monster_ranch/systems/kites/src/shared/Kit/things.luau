@@ -305,12 +305,14 @@ local things: { [string]: any } = {
 			detail = 2,
 			blend = 0.2,
 		}):Paint(WHITE))
-		body:Add(Shape.tube({ { -0.85, -0.2, 1.5 }, { 0, -0.5, 1.95 }, { 0.85, -0.2, 1.5 } }, 0.26, {
+		-- a blue scarf well under the chin (a red one looked like lips), a bell on it
+		body:Add(Shape.tube({ { -1.05, -0.35, 1.2 }, { 0, -0.95, 1.85 }, { 1.05, -0.35, 1.2 } }, 0.22, {
 			sides = 6,
-			smooth = 2,
+			smooth = 1,
 			cap = "round",
-			colour = RED,
+			colour = BLUE,
 		}))
+		body:Add(Shape.ball(0.62, 1):Paint(GOLD), 0, -1.3, 1.95)
 		local pieces = make.Craft.toon(body, { unit = 4, seed = 4, strokes = 0, line = 0.1 })
 		make.Craft.Faces.put(pieces[1].shape, {
 			y = 0.95,
@@ -319,7 +321,7 @@ local things: { [string]: any } = {
 			mouth = "smile",
 			wide = 0.9,
 			cheeks = PINK,
-			sides = 12,
+			sides = 10,
 			brow = false,
 		})
 		return pieces
