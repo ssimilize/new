@@ -13,6 +13,7 @@ further the larger he was. Every bell rope and washing line is a slingshot; no g
 | the footprint | `story` | our three cords there only ring; kitten, horse and house together are the story's |
 | hide and seek | `shared/Seek`, `server/Hunt` | the rabbit under the quilt wakes and looks: sit still behind something, or be found and laugh |
 | the mouse on the zip | `shared/Slider`, `client/Slider` | runs along with the zip and thinks that he pulls; alone he tries every five seconds |
+| the quilt about the zip | `shared/Quilt`, `client/Quilt` | both halves go apart as the zip opens, picture and wall; a house that pulls is carried on the padding (it does not fit between them), a hill wades. `tests/quilt` walks it with every stuff on the true shapes |
 | the lining | `shared/Lining` | under the zip: pockets, lint, a knot at the end that opens her chin. Only for kittens; whoever grows bursts out |
 | pals | `shared/Pals` | the sheep in the tower shakes herself, the bear hugs who sits still, the turning mobile lifts one onto its cloud |
 | up the three friends | `plush/scarf`, `shared/Pals` | plush climbs the scarf on the west side, every size; the pig wobbles and is glad; on top whoever sits still goes up and down on the needle and sees the open lands; the chick tells everybody |
@@ -52,3 +53,5 @@ A new cord is a row. What it does at its end is a function of the name `does` in
 ## Not there yet
 Cords, rope and ducks drawn from `land`'s recipes. Nothing has been seen in Studio yet. Played: the bot tour `labs/plush/tour` does all nine stops on
 the servers of the whole game (24 Dec).
+- The nest of the mother and the end of the hug lie on the cloth of the bear's head: `lune run labs/plush/head` measures it, `tests/mother` keeps it. The room under the quilt is drawn without the engine by `python labs/plush/room.py`.
+- Whoever has her in the mount (`Mount:Take(why, lost)`) may lose her: a ride (`client/Rides`) then ends by itself and touches nothing.

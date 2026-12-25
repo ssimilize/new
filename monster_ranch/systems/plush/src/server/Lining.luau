@@ -78,7 +78,7 @@ function Lining:Step(folk: any)
 				out >= LINING.open
 				and Rules.enters(shelf.size(player), x, z, out)
 				and at.y > LINING.y + 100
-				and at.y < shelf.Land:Floor(at.x, at.z) + 14
+				and at.y < shelf.Land:Floor(at.x, at.z) + 34 -- from the padding beside it as well
 				and Mount:Lead(player)
 				and not Mount:Busy(player)
 				and not Mount:Behind(player)

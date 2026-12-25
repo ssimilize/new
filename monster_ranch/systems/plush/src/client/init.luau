@@ -25,6 +25,7 @@ local Mother = require(script.Mother)
 local Seek = require(script.Seek)
 local Rules = require(Shared.Slope)
 local Slider = require(script.Slider)
+local Quilt = require(script.Quilt)
 local Slope = require(script.Slope)
 local Wash = require(Shared.Wash)
 local Wave = require(script.Wave)
@@ -60,6 +61,7 @@ local lining: any = nil
 local pals: any = nil
 local mother: any = nil
 local slider: any = nil
+local quilt: any = nil
 local slope: any = nil
 local last = 0 -- when the wave was looked at last
 local wait = 0
@@ -541,6 +543,7 @@ local function clear()
 	pals:Destroy()
 	mother:Destroy()
 	slider:Destroy()
+	quilt:Destroy()
 	if dark then
 		dark = false
 		ctx:Get("Land"):Ask()
@@ -649,6 +652,7 @@ local function step(dt: number)
 	local own = mine ~= nil and mine.id == "zip"
 	local out = if own then mine.state.out elseif zip then zip.out else 0
 	slider:Step(dt, out, own or (zip ~= nil and next(zip.by) ~= nil))
+	quilt:Step(dt, out, own, size)
 	lining:Slit(out, now)
 	lining:Step(dt, now, at, drawn)
 	local dip = ctx.Store:Get("session.Mount.dip")
@@ -671,6 +675,7 @@ function Plush.Init(context)
 	wave, last = Wave.new(ctx), 0
 	lining, pals, mother = Lining.new(ctx), Pals.new(ctx), Mother.new(ctx)
 	slider = Slider.new(ctx)
+	quilt = Quilt.new(ctx)
 	seek = Seek.new(ctx, function(x, z)
 		return ctx:Get("Land"):Floor(x, z)
 	end)

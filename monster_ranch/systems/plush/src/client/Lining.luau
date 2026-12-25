@@ -21,7 +21,7 @@ local LINING = Config.LINING
 local REDS = { Color3.fromRGB(196, 58, 72), Color3.fromRGB(170, 44, 62), Color3.fromRGB(214, 84, 84) }
 local GLOW, CREAM = Color3.fromRGB(255, 150, 96), Color3.fromRGB(255, 240, 214)
 local TICKING, STRIPE, THREAD =
-	Color3.fromRGB(255, 222, 176), Color3.fromRGB(112, 168, 236), Color3.fromRGB(226, 40, 66)
+	Color3.fromRGB(255, 222, 176), Color3.fromRGB(140, 186, 242), Color3.fromRGB(226, 40, 66)
 local EAVE, RIDGE = 34, 47 -- the tent: so high over the mattress at the walls and in the middle; a panel is 44 long
 local PAD = 21 -- a square of the padding
 local WALL = 60 -- as wide is a wall of land
