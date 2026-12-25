@@ -10,6 +10,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Config = require(script.Parent.Config)
+local Measure: { [string]: { number } } = require(script.Parent.Measure) :: any
 local Things = require(script.Parent.Things)
 
 export type Plant = { id: string, x: number, z: number, turn: number, scale: number, r: number }
@@ -20,6 +21,7 @@ local FLOWERS = { "toon/tuft_sun", "toon/tuft_pink", "toon/tuft_lilac", "toon/tu
 local STEP = 5.2 -- studs from plant to plant along the wreath
 local WAY = 5 -- so far from the line gate to middle it is mown
 local HERD = 9 -- blades in one corner of high grass
+local MOLE = 1.7 -- studs, half as wide as the molehill: that of the land is a hole for a kitten
 local AIR = 0.5 -- studs between a thing and what steps aside for it
 
 function Lawn.list(seed: number, edge: number): { Plant }
@@ -94,8 +96,8 @@ function Lawn.list(seed: number, edge: number): { Plant }
 			if index == 1 then "toon/molehill" elseif small then "toon/bit_clover" else "toon/bit_daisy",
 			math.sin(a) * far,
 			math.cos(a) * far,
-			if index == 1 then 0.9 else rng:Float(0.75, 1.25),
-			if index == 1 then 1.4 else 0.4
+			if index == 1 then MOLE / Measure["toon/molehill"][1] else rng:Float(0.75, 1.25),
+			if index == 1 then MOLE else 0.4
 		)
 	end
 

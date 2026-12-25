@@ -31,7 +31,9 @@ return function(t)
 		it("steps aside for what she puts down, and only there", function()
 			local gone, list = 0, Lawn.list(3, 34)
 			local pieces = { p1 = { recipe = "toon/cottage", x = 12, z = -8, size = 1 } }
+			local Measure = t.Shared("Home", "Measure")
 			for _, one in list do
+				expect(not Measure[one.id] or Measure[one.id][1] * one.scale < 4).toBe(true) -- a lawn, whatever size the land gives these things
 				expect(Lawn.free(one, {})).toBe(true)
 				if not Lawn.free(one, pieces) then
 					gone += 1
