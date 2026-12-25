@@ -16,6 +16,7 @@ local rad, sin, abs, max, clamp = math.rad, math.sin, math.abs, math.max, math.c
 
 local OWN = 0xE8A13C -- the hair it was drawn in
 local HUB = V(0, 1.5, 0.16)
+local BEND = 1.25 -- as far out as her head is wide: nearer in, the tails hung through it
 
 local function start(w: any, hair: any): any
 	local c = w.colours
@@ -64,10 +65,10 @@ return {
 			points = {
 				hub,
 				hub + V(0.24, 0, 0),
-				hub + V(0.95, 0, 0),
+				hub + V(BEND, 0, 0),
 				hub + V(-0.24, 0, 0),
-				hub + V(-0.95, 0, 0),
-				hub + V(-1.7, 0, 0),
+				hub + V(-BEND, 0, 0),
+				hub + V(-2.2, 0, 0),
 			},
 			from = { 0, 1, 2, 1, 4 },
 			move = function(i, s)
@@ -97,7 +98,7 @@ return {
 				local low = i % 2 == 1
 				local spin = own.spin or 0
 				-- Asleep they hang; turning they rise, a little above level.
-				local hang = (if low then 34 else 40) * (1 - clamp(spin * 2.4, 0, 1)) - 5 * spin
+				local hang = (if low then 58 else 14) * (1 - clamp(spin * 2.4, 0, 1)) - 5 * spin
 				local jump = clamp(-s.jolt.Y * 0.12, -30, 24) * (1 - spin)
 				local bob = 2.4 * sin(s.time * 1.8 + i) * (1 - spin)
 				local now = Move.spring(own, "h" .. i, hang + bob + jump, if low then 7 else 9, 0.16, dt)
@@ -135,23 +136,23 @@ return {
 		for side = -1, 1, 2 do
 			local a, b = if side > 0 then 2 else 4, if side > 0 then 3 else 5
 			local bind = w.Bind.mix(Pin(chain, a), Pin(chain, b), function(x)
-				return clamp((abs(x) - 0.8) / 0.4, 0, 1)
+				return clamp((abs(x) - BEND + 0.2) / 0.4, 0, 1)
 			end)
 			local path = {}
 			for k, p in
 				{
 					{ 0.14, 0, 0 },
-					{ 0.5, 0.02, 0.03 },
-					{ 0.95, 0.03, 0.02 },
-					{ 1.4, 0.02, -0.06 },
-					{ 1.85, 0.02, -0.2 },
+					{ 0.6, 0.02, 0.03 },
+					{ 1.2, 0.03, 0.02 },
+					{ 1.85, 0.02, -0.06 },
+					{ 2.4, 0.02, -0.2 },
 				}
 			do
 				path[k] = HUB + V(p[1] * side, p[2], p[3] * side)
 			end
 			Tail.put(w, hair, {
 				path = path,
-				wide = { 0.17, 0.34, 0.46, 0.4, 0.02 },
+				wide = { 0.17, 0.36, 0.5, 0.5, 0.02 },
 				chain = bind,
 				up = V(0, 1, 0),
 				flat = 0.4,

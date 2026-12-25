@@ -188,7 +188,7 @@ function Tail.put(w: any, hair: any, o: any): any
 				end,
 				inside = dip[1],
 			})
-			-- It is thick and wet: a dark groove here and there, and long lights beside them.
+			-- It is thick and wet: a dark groove here and there, and long thin lights beside them (broad ones were holes).
 			table.insert(rules, {
 				field = function(_, _, _, _, _, _, p, q, h)
 					local d, u = wet(p, q, h)
@@ -200,11 +200,11 @@ function Tail.put(w: any, hair: any, o: any): any
 			table.insert(rules, {
 				field = function(_, _, _, _, _, _, p, q, h)
 					local a = math.atan2(h, q)
-					local light = math.cos(a - 1.1) - 0.986 - 1.1 * (p - 0.66) ^ 2
-					local small = math.cos(a - 2.3) - 0.992 - 1.6 * (p - 0.74) ^ 2
+					local light = math.cos(a - 1.1 - 0.5 * (p - 0.66)) - 0.9955 - 0.42 * (p - 0.68) ^ 2
+					local small = math.cos(a - 2.3) - 0.9975 - 0.6 * (p - 0.76) ^ 2
 					return min((wet(p, q, h)) - 0.08, max(light, small) * 0.6)
 				end,
-				inside = 0xFFFFFF,
+				inside = w.Colour.mix(dip[1], 0xFFFFFF, 0.8),
 			})
 		end
 		shape.rules = rules
