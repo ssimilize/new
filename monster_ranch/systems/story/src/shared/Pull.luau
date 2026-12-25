@@ -18,7 +18,7 @@
 		              cord = { x, z }? of a land whose ten hearts she has (or all who are here together), which she has not pulled today and has not been shown today,
 		              shows = Pull.shows(..),
 		              quiet = seconds since something was new to her (Pull.known), first = { { id, x, z } }? rows of content/Firsts that
-		              she could do now and never has (session.Story.first), sun = Firsts.sun(now) }
+		              she could do now and never has (session.Story.first; away = true: in another land), sun = Firsts.sun(now) }
 		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, new, home, stones, cord, came, lamp, pants, stolen,
 		    champion, print, show, task, over; whom = the guest or family, for state.company
 		Pull.shows(wonder, seen, dusk, met) -> { { id, x, z } }
@@ -28,7 +28,8 @@
 		    the two marks that stand on the screen (NUMBERS.md 21.5; the third, for now, is the light itself): the cap over the land,
 		    and the blanket with the fewest knots or the hem of the land that unfolds next
 		Pull.new(state) -> { id = "new", x, z, what } | nil      the nearest she has never done: a kind of play that is awake, a family that
-		    is not in her book, a row of `first`. what = "race", "wild budling", "stalk": counts by itself in `shown`
+		    is not in her book, a row of `first`; with nothing of that around her what lies in another land: the ranch of somebody else, a
+		    lawn, the Hill that wakes next, a family. what = "race", "wild budling", "stalk", "hill g_plush_1": counts by itself in `shown`
 		Pull.known(state) -> n      how many things she knows. It has changed: something was new
 		Pull.lamp(state) -> row of state.wild | nil      whose family would light one of the last dark lamps
 		Pull.borrowed(loans, free, size, now) -> 2 | 3 | nil      loans = session.Big.loans: the body that makes possible, if it is a large one
@@ -211,7 +212,7 @@ function Pull.new(state: any): any
 		end
 	end
 	for _, row in state.first or {} do
-		if not kinds[row.id] then
+		if not kinds[row.id] and not row.away then
 			look(row.id, row, SEE)
 		end
 	end
@@ -234,6 +235,20 @@ function Pull.new(state: any): any
 			and welcome(state, what)
 		then
 			look(what, row, SEE)
+		end
+	end
+	-- And when there is nothing at all, over the hills and far away.
+	if not best then
+		least = math.huge
+		for _, row in state.first or {} do
+			local line = string.match(row.id, "^wild (.+)$")
+			if
+				row.away
+				and not kinds[row.id]
+				and not (line and (has[line] or not welcome(state, row.id)))
+			then
+				look(row.id, row, math.huge)
+			end
 		end
 	end
 	if best and string.sub(best.what, 1, 5) == "wild " then

@@ -293,6 +293,31 @@ return function(t)
 			expect(one.what).toBe("stalk")
 			one = Pull.where(go({ quiet = 61, shown = { ["new copy"] = 3 } })) -- it asks, it does not nag
 			expect(one.id ~= "new").toBe(true)
+			-- With nothing of that around her: what lies in another land, the nearest first, a family only as company of the day.
+			local beyond = {
+				{ id = "plays", x = 1500, z = 300, away = true },
+				{ id = "hill g_plush_1", x = 1300, z = 300, away = true },
+				{ id = "wild inklet", x = 1200, z = 300, away = true },
+			}
+			local function out(change: any): any
+				change.quiet, change.first = 61, beyond
+				change.shown = change.shown or {}
+				change.shown["new copy"] = 3
+				return Pull.where(go(change))
+			end
+			expect(Pull.where(go({ quiet = 61, first = beyond })).what).toBe("copy") -- what is near comes first
+			one = out({})
+			expect(one.id .. " " .. one.what .. " " .. tostring(one.whom)).toBe("new wild inklet wild inklet")
+			expect(out({ company = { ["wild boolet"] = true } }).what).toBe("hill g_plush_1")
+			expect(out({ book = { budling_plain = 1, inklet_ink = 1 } }).what).toBe("hill g_plush_1")
+			one = out({ company = { ["wild boolet"] = true }, shown = { ["new hill g_plush_1"] = 3 } })
+			expect(one.what).toBe("plays")
+			one = out({
+				company = { ["wild boolet"] = true },
+				shown = { ["new hill g_plush_1"] = 3 },
+				caps = { woken = { plays = 1 } },
+			})
+			expect(one.id ~= "new").toBe(true)
 			-- Whatever becomes known changes the number; the same race on the next day does not.
 			local knows = Pull.known(go({}))
 			expect(Pull.known(go({ paid = { race = 2 } }))).toBe(knows)

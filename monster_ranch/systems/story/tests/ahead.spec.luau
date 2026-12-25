@@ -26,6 +26,9 @@ return function(t)
 			h:Advance(3)
 			local stalk, last = nil, 0
 			for _, one in first() do
+				if one.away then
+					continue -- after all the near ones: the next case
+				end
 				local row = t.Content("Firsts").ById[one.id]
 				local by = string.match(row.when, "^%w+")
 				expect(by == "Odd" or by == "Chords" or by == "Tasks" or by == "Stowaway").toBe(false)
@@ -36,5 +39,52 @@ return function(t)
 			end
 			expect(stalk ~= nil and math.abs(stalk.x - C.STALK.x) < 1).toBe(true)
 		end)
+
+		it(
+			"are, last of all, a family she has never met and the Hill that gets up next, wherever that is",
+			function()
+				local names = table.clone(Phone.SERVER)
+				for _, id in { "bag", "caps", "toon", "hills" } do
+					if not table.find(names, id) then
+						table.insert(names, id)
+					end
+				end
+				local h = t.TestKernel.new({ systems = names })
+				local p = h:Join()
+				h:Advance(1)
+				Phone.seen(h, p)
+				h:Section(p, "Story").seen.place = true
+				h:System("Mount"):Put(p, C.STALK.x + 60, 0, C.STALK.z, "test")
+				local Hills, Friends = h:System("Hills"), h:System("Friends")
+				local wakes = Hills:Next()
+				Hills.Next = function() -- in four minutes
+					return { land = wakes.land, hill = wakes.hill, at = h.adapters.Clock.Unix() + 240 }
+				end
+				local function away(): { [string]: string }
+					h:Advance(12)
+					local got, last = {}, false
+					for _, one in (h:Client(p).session.Story or {}).first or {} do
+						expect(one.away == true or not last).toBe(true) -- nothing near comes after them
+						last = last or one.away == true
+						local kind, what = string.match(one.id, "^(%w+) (.+)$")
+						if kind then
+							expect(one.away).toBe(true)
+							got[kind] = what
+						end
+					end
+					return got
+				end
+				local got = away()
+				expect(got.hill).toBe("g_" .. wakes.land .. "_" .. wakes.hill)
+				expect(type(got.wild)).toBe("string")
+				Friends:Join(p, { line = got.wild, stuff = "ink", way = "fight" })
+				local later = away()
+				expect(later.wild ~= got.wild).toBe(true) -- she knows it now: somebody else
+				Hills.Next = function() -- in half an hour: nobody walks to a Hill that sleeps
+					return { land = wakes.land, hill = wakes.hill, at = h.adapters.Clock.Unix() + 1800 }
+				end
+				expect(away().hill).toBe(nil)
+			end
+		)
 	end)
 end
