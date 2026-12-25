@@ -1,7 +1,7 @@
 --!native
 --[[
-	Wait for It: a cream pie on a spring on a stick. It knows its job, and it has all the time in the world: it only follows people with
-	its eyes. When she asks it to, it jumps ahead, is back at once, and has never moved. Page: design/hero/lands/film.md.
+	Wait for It: a cream pie on a spring on a stick. It looks ahead, with the cherry for a nose: standing on end in its tin it was a
+	lampshade. It knows its job, and it has all the time in the world: it only follows people with its eyes. When she asks it to, it jumps ahead, is back at once, and has never moved. Page: design/hero/lands/film.md.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Held = require(ReplicatedStorage.Systems.Hero.Held)
@@ -62,7 +62,15 @@ return {
 			end,
 		})
 		local function own(name: string, more: any?): any
-			local put = { name = name, line = 0.03, thin = false, far = true, finish = "satin" } :: any
+			-- (Shade without a colour: the kit's own is lilac.)
+			local put = {
+				name = name,
+				line = 0.03,
+				thin = false,
+				far = true,
+				finish = "satin",
+				tones = { tint = Film.tone },
+			} :: any
 			for k, v in more or {} do
 				put[k] = v
 			end
@@ -129,116 +137,144 @@ return {
 			held:Put(wire, own("spring", { bind = bend, line = false, tones = false }))
 		end
 
-		-- ── The pie: tin, crust, cream ──
+		-- ── The pie: tin, crust, cream. +Y of it is where it looks, +Z of it is up on its face ──
 		local top = w.Hair.pin(held.chain, 3)
-		local MANY = 11
+		local FACE = CFrame.new(0, PIE, 0) * CFrame.Angles(math.rad(-64), 0, 0)
+		local MANY = 10
 		local tin = w.Loft.make({
-			{ PIE - 0.01, 0.2 },
-			{ PIE, 0.24 },
-			{ PIE + 0.14, 0.36 },
-			{ PIE + 0.15, 0.405 },
-			{ PIE + 0.18, 0.4 },
-			{ PIE + 0.19, 0.34 },
-		}, { sides = if far then 9 else 22, crisp = 55, colour = c.metal, top = false })
+			{ -0.03, 0.2 },
+			{ -0.02, 0.3 },
+			{ 0.13, 0.43 },
+			{ 0.14, 0.52 },
+			{ 0.17, 0.52 },
+			{ 0.18, 0.4 },
+		}, { sides = if far then 9 else 20, crisp = 50, colour = c.metal, top = false })
 		if not far then
+			-- Folds up its side, and a ring pressed into the bottom: that is what one sees from behind.
 			Cut.split(tin, function(x, y, z)
-				local a = atan2(x, z) / (2 * math.pi) * 22
-				return if y > PIE + 0.14 then -0.1 else 0.012 - abs(a - floor(a) - 0.5) * 0.09
+				local a = atan2(x, z) / (2 * math.pi) * 20
+				return if y > 0.12 or y < -0.015 then -0.1 else 0.012 - abs(a - floor(a) - 0.5) * 0.1
 			end, Film.tone(c.metal))
+			Cut.split(tin, function(x, y, z)
+				return if y > -0.01 then -0.1 else 0.012 - abs(sqrt(x * x + z * z) - 0.2)
+			end, mix(c.metal, w.ink, 0.6))
 		end
-		held:Put(tin, own("tin", { bind = top }))
+		held:Put(tin, own("tin", { bind = top, at = FACE }))
 		-- The crust: pressed with a thumb all around.
 		local crust = w.Loft.make({
-			{ PIE + 0.15, 0.36 },
-			{ PIE + 0.17, 0.425 },
-			{ PIE + 0.225, 0.44 },
-			{ PIE + 0.265, 0.395 },
-			{ PIE + 0.26, 0.31 },
-		}, { sides = if far then 8 else 33, crisp = 90, colour = c.accent, bottom = false, top = false })
+			{ 0.14, 0.42 },
+			{ 0.17, 0.53 },
+			{ 0.225, 0.545 },
+			{ 0.27, 0.49 },
+			{ 0.26, 0.38 },
+		}, { sides = if far then 9 else 30, crisp = 90, colour = c.accent, bottom = false, top = false })
 		if not far then
 			for i = 1, #crust.x do
 				local x, z = crust.x[i], crust.z[i]
-				local k = 1 + 0.055 * cos(atan2(x, z) * MANY)
+				local k = 1 + 0.05 * cos(atan2(x, z) * MANY)
 				crust.x[i], crust.z[i] = x * k, z * k
 			end
 			crust:Touch()
 			Cut.split(crust, function(x, _, z)
 				local a = atan2(x, z) / (2 * math.pi) * MANY
-				return 0.011 - abs(abs(a - floor(a + 0.5)) - 0.5) * 0.23
+				return 0.011 - abs(abs(a - floor(a + 0.5)) - 0.5) * 0.27
 			end, mix(c.accent, w.ink, 0.62))
 		end
-		held:Put(crust, own("crust", { bind = top, line = 0.026 }))
+		held:Put(crust, own("crust", { bind = top, at = FACE, line = 0.026 }))
+		local shade = Film.tone(c.second)
 		local cream = w.Loft.make({
-			{ PIE + 0.2, 0.33 },
-			{ PIE + 0.27, 0.345 },
-			{ PIE + 0.36, 0.325 },
-			{ PIE + 0.39, 0.265 },
-			{ PIE + 0.47, 0.262 },
-			{ PIE + 0.55, 0.235 },
-			{ PIE + 0.575, 0.17 },
-			{ PIE + 0.65, 0.15 },
-			{ PIE + 0.72, 0.09 },
-			{ PIE + 0.77, 0.02 },
-		}, {
-			sides = if far then 8 else 20,
-			crisp = 180,
-			colour = c.second,
-			bottom = false,
-		})
-		if not far then
-			-- Piped: every ring lies in folds that run aslant.
-			for i = 1, #cream.x do
-				local x, y, z = cream.x[i], cream.y[i], cream.z[i]
-				local k = 1 + 0.045 * cos(atan2(x, z) * 10 + y * 16)
-				cream.x[i], cream.z[i] = x * k, z * k
+			{ 0.2, 0.44 },
+			{ 0.27, 0.435 },
+			{ 0.34, 0.37 },
+			{ 0.385, 0.27 },
+			{ 0.405, 0.14 },
+			{ 0.41, 0.03 },
+		}, { sides = if far then 9 else 24, crisp = 180, colour = c.second, bottom = false })
+		-- Its eyes, half shut: nobody is as patient as this pie.
+		local EZ, EX = 0.085, 0.125
+		local function eye(size: number, dx: number, dz: number, high: number): any
+			return function(x: number, _: number, z: number): number
+				return size - sqrt((abs(x) - EX - dx) ^ 2 + ((z - EZ - dz) / high) ^ 2)
 			end
-			cream:Touch()
-			local shade = Film.tone(c.second)
+		end
+		if far then
+			Cut.split(cream, eye(0.075, 0, 0, 1.2), w.ink)
+		else
+			Cut.split(cream, eye(0.108, 0, 0, 1.2), w.ink)
+			Cut.split(cream, eye(0.09, 0, 0, 1.24), 0xFFFFFF)
 			Cut.split(cream, function(x, y, z)
-				local a = (atan2(x, z) * 10 + y * 16) / (2 * math.pi)
-				local d = abs(a - floor(a) - 0.5) -- 0 in the bottom of a fold
-				return 0.05 - d * 0.32 - (if x < 0 then 0 else 0.028)
-			end, shade)
-			Cut.split(cream, function(_, y)
-				return 0.011 - min(abs(y - PIE - 0.378), abs(y - PIE - 0.562))
-			end, mix(shade, w.ink, 0.55))
-			-- Its eyes, half shut: nobody is as patient as this pie. They look to the front of the thing (-Z).
-			local EY, EX = PIE + 0.41, 0.098
-			local function eye(r: number, dx: number, dy: number, high: number): any
-				return function(x: number, y: number, z: number): number
-					return if z > 0
-						then -0.1
-						else r - sqrt((abs(x) - EX - dx) ^ 2 + ((y - EY - dy) / high) ^ 2)
-				end
-			end
-			Cut.split(cream, eye(0.082, 0, 0, 1.3), w.ink)
-			Cut.split(cream, eye(0.068, 0, 0, 1.34), 0xFFFFFF)
-			Cut.split(cream, function(x, y, z)
-				return min(eye(0.068, 0, 0, 1.34)(x, y, z), y - EY - 0.028)
+				return min(eye(0.09, 0, 0, 1.24)(x, y, z), z - EZ - 0.034)
 			end, c.accent)
 			Cut.split(cream, function(x, y, z)
-				return min(eye(0.072, 0, 0, 1.32)(x, y, z), 0.008 - abs(y - EY - 0.028))
+				return min(eye(0.095, 0, 0, 1.22)(x, y, z), 0.01 - abs(z - EZ - 0.034))
 			end, w.ink)
 			Cut.split(cream, function(x, y, z)
-				return min(eye(0.04, 0, -0.022, 1.15)(x, y, z), EY + 0.022 - y)
+				return min(eye(0.05, 0, -0.026, 1.15)(x, y, z), EZ + 0.026 - z)
 			end, w.ink)
-			Cut.split(cream, eye(0.012, 0.012, -0.004, 1), 0xFFFFFF)
-			-- A very small smile.
-			Cut.split(cream, function(x, y, z)
-				return if z > 0 or abs(x) > 0.05 then -0.1 else 0.008 - abs(y - EY + 0.108 - x * x * 9)
+			Cut.split(cream, eye(0.016, 0.015, -0.006, 1), 0xFFFFFF)
+			-- A long, small smile, higher on one side.
+			Cut.split(cream, function(x, _, z)
+				return if abs(x) > 0.13 then -0.1 else 0.011 - abs(z + 0.185 - x * x * 5 - x * 0.12)
 			end, w.ink)
 		end
-		held:Put(cream, own("cream", { bind = top, finish = "matt" }))
-		-- The cherry, black as all cherries are here.
-		local cherry = Small.ball(w, 0.088, c.main, { sides = 9, rows = 6 })
+		held:Put(cream, own("cream", { bind = top, at = FACE, finish = "matt" }))
+		-- Dollops all around, each with a point that has fallen over; and two places where there was too much of it.
+		if not far then
+			for i = 1, 7 do
+				local a = 2 * math.pi * (i - 0.5) / 7
+				local dollop = w.Loft.make({
+					{ -0.04, 0.085 },
+					{ 0.03, 0.118 },
+					{ 0.1, 0.075 },
+					{ 0.165, 0.012, 0.012, 0.012, 0.03, 0 },
+				}, { sides = 7, crisp = 180, colour = c.second, bottom = false })
+				Cut.split(dollop, function(x, y, z)
+					local t = (atan2(x, z) * 3 + y * 34) / (2 * math.pi)
+					return 0.03 - abs(t - floor(t) - 0.5) * 0.12
+				end, shade)
+				held:Put(
+					dollop,
+					own("dollop", {
+						bind = top,
+						at = FACE
+							* CFrame.new(sin(a) * 0.4, 0.29, cos(a) * 0.4)
+							* CFrame.Angles(0, i * 1.3, 0),
+						line = 0.022,
+						finish = "matt",
+					})
+				)
+			end
+			for _, drip in { { 0.2, 0.3, 0.085 }, { -0.1, 0.16, 0.065 } } do
+				local x, long, thick = drip[1], drip[2], drip[3]
+				held:Put(
+					Clay.roll(w, {
+						V(x, 0.3, -0.36),
+						V(x, 0.31, -0.48),
+						V(x, 0.25, -0.57),
+						V(x, 0.2 - long * 0.2, -0.57 - long * 0.5),
+						V(x, 0.18 - long * 0.44, -0.57 - long * 0.9),
+					}, function(t: number): number
+						return thick * (0.8 + 0.5 * t * t)
+					end, { colour = c.second, uneven = 0, sides = 7, ink = 5, ends = 0.7, soft = true }),
+					own("drip", { bind = top, at = FACE, line = 0.026, finish = "matt" })
+				)
+			end
+		end
+		-- The cherry, black as all cherries are here: its nose.
+		local cherry = Small.ball(w, 0.092, c.main, { sides = 9, rows = 6 })
 		if not far then
 			Cut.split(cherry, function(x, y, z)
-				return 0.028 - sqrt((x - 0.036) ^ 2 + (y - 0.036) ^ 2 + (z + 0.07) ^ 2 * 0.5)
+				return 0.03 - sqrt((x - 0.034) ^ 2 + (y - 0.075) ^ 2 * 0.5 + (z - 0.036) ^ 2)
 			end, 0xFFFFFF)
 		end
 		held:Put(
 			cherry,
-			own("cherry", { bind = top, at = CFrame.new(0.02, PIE + 0.82, 0), line = 0.024, tones = false })
+			own("cherry", {
+				bind = top,
+				at = FACE * CFrame.new(0, 0.46, -0.055),
+				line = 0.024,
+				tones = false,
+			})
 		)
 	end,
 }

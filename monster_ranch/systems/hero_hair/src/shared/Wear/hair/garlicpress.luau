@@ -18,10 +18,10 @@ local OWN = 0x86C740 -- the hair it was drawn in
 local ROWS = {
 	{ 80, 2, 20, 0.95, 0.44 },
 	{ 58, 8, 0, 1.12, 0.46 },
-	{ 35, 12, 14, 1.2, 0.4 },
-	{ 12, 14, 0, 1.1, 0.32 },
-	{ -11, 14, 12, 0.88, 0.25 },
-	{ -31, 11, 0, 0.52, 0.2 },
+	{ 35, 11, 14, 1.2, 0.4 },
+	{ 12, 13, 0, 1.1, 0.32 },
+	{ -11, 13, 12, 0.88, 0.25 },
+	{ -31, 10, 0, 0.52, 0.2 },
 }
 
 return {
@@ -94,15 +94,15 @@ return {
 					+ flat:Cross(V(0, 1, 0)) * (if n % 2 == 0 then 0.07 else -0.07)
 					+ V(0, -0.02 + 0.05 * odd, 0)
 				local places = {}
-				for k, p in w.Lock.along(w.Lock.soft(path, 4), if far then 3 else 7) do
+				for k, p in w.Lock.along(w.Lock.soft(path, 4), if far then 3 else 6) do
 					places[k] = HEAD + p
 				end
 				local tone = if n % 5 == 0 then c.tip elseif n % 5 == 3 then shade else c.hair
 				w:Put(
 					Clay.roll(w, places, 0.145 * (1 + 0.1 * odd), {
 						colour = tone,
-						sides = 8,
-						ink = 6,
+						sides = 7, -- (No more: this mop is worn behind other fronts, and together they may weigh 10,000.)
+						ink = 4,
 						ends = 0.68,
 						soft = true,
 						uneven = 0.12,

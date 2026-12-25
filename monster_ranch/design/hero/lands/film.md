@@ -8,12 +8,12 @@ A child says "that one is from an old film!" and then sees that the cat on her h
 | Colour | Hex | Where |
 |---|---|---|
 | main, film black | 1B1B21 | satin, the strips |
-| second, screen white | F1EFE9 | shirt, frames, holes |
+| second, screen white | F7F5F0 | shirt, frames, holes |
 | accent, silver grey | 9A9AA4 | everything between |
 | metal | D2D2DA | reels, buttons, the projector |
 | glow, the lamp | FFE9B0 | the only colour in this land: warm light of the projector, inside the drum, behind the pictures |
 | hair, tip | 26262E, C9C9D4 | waves with silver on every crest |
-| skin | E4DFDA | grey as well, when one wears the whole set in the colours it was drawn in |
+| skin | CCC7C2 | grey as well (no paler: beside it white cloth would turn blue), when one wears the whole set in the colours it was drawn in |
 | eyes | 5C5C68, FFE9B0 | a lamp in each |
 
 ## How the material is told
@@ -27,12 +27,12 @@ A child says "that one is from an old film!" and then sees that the cat on her h
 | Slot, id | Name | What |
 |---|---|---|
 | hat `runsincircles` | Runs in Circles | a top hat that is a drum with pictures: twelve times the same cat, each a step farther. It turns one picture at a time, so every cat stands still and runs. A lamp burns inside |
-| hair `permanentwave` | Permanent Wave | a short head of hair in seven waves, silver on every crest, black in every trough; a curl like a comma before each ear and one on the brow |
+| hair `permanentwave` | Permanent Wave | a short head of hair in five long waves that swing around her, with silver lights that break off here and there; a curl like a comma before each ear, one on the brow, and a row of them in the neck |
 | top `blacktie` | Black Tie, White Lie | a tail coat of satin cut off at the front, white shirt with one button too many; the bow tie is large, white, and turns once around whenever she is very pleased |
 | bottom `cutscenes` | Cut Scenes | a skirt of film strips, everything that was cut out of the film: fourteen of them, all in motion, over long striped trousers |
 | shoes `onetaketwo` | Take One, Take Two | patent leather with a white spat; on each toe a clapper with a bow at its hinge, open while the foot is in the air, shut when it comes down; behind stands 1 on the right one, 2 on the left |
 | wings `throwssomeshade` | Throws Some Shade | a small projector on her back, two reels as ears. It throws two beams, and in them the shadows of wings, which flap in pictures. No light, no wings |
-| hand `waitforit` | Wait for It | a cream pie on a spring on a stick. It knows its job, it has time, it follows people with its eyes. When she asks it to, it jumps ahead, is back at once, and has never moved |
+| hand `waitforit` | Wait for It | a cream pie on a spring on a stick, its face in the cream, the cherry for a nose, two drips over the edge. It looks ahead and knows its job, it has time, it follows people with its eyes. When she asks it to, it jumps ahead, is back at once, and has never moved |
 | aura `taketwo` | Old Stock | hairs, dust and scratches in the air, a round white light on the ground that is always a little late; a cat sits down in it to be the star, the film slips a second back, and it has to do all of that again |
 | entrance `taketwo` | Three, Two, One | a frame with a line that goes round and a big figure in it: 3, 2. At 1 she does not wait for the zero and comes through the paper; the figure 1 falls out with her and lands on its foot |
 | awakening `taketwo` | Take Two | below |

@@ -614,11 +614,12 @@ return {
 	},
 	taketwo = {
 		colours = {
-			skin = 0xE4DFDA,
+			-- (Grey, not pale: beside a lighter skin the kit turns white cloth into cool blue, and this land has no colour.)
+			skin = 0xCCC7C2,
 			hair = 0x26262E,
 			tip = 0xC9C9D4,
 			main = 0x1B1B21,
-			second = 0xF1EFE9,
+			second = 0xF7F5F0,
 			accent = 0x9A9AA4,
 			metal = 0xD2D2DA,
 			glow = 0xFFE9B0,
