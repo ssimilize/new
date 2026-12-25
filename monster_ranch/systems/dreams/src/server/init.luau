@@ -267,7 +267,9 @@ local function wake(player: any, gone: boolean?)
 	if row.week then
 		depth = if save.week and save.week.id == row.week then save.week.depth else 0
 	end
-	local record = deep > depth
+	-- A friend's dream may be older than her own week (it went on over Saturday): it never writes over the new one.
+	local past = row.week and save.week and save.week.id > row.week
+	local record = deep > depth and not past
 	if record then
 		depth = deep
 		if row.week then
@@ -323,6 +325,11 @@ local function wake(player: any, gone: boolean?)
 		-- Those who are left get a floor they can do: what is too much for them falls over by itself.
 		local kit = kitFor(row)
 		kit.lights = math.min(kit.lights, row.allows)
+		kit.calls = {}
+		for _, sleeper in row.sleepers do
+			local trick = Dreams.Trick(sleeper.line)
+			kit.calls[trick] = (kit.calls[trick] or 0) + sleeper.calls
+		end
 		for number, room in at.made.rooms do
 			if not row.done[number] and #Solver.ways(room, at.made.troubles, kit) == 0 then
 				row.done[number], row.gate[number] = true, true
@@ -339,8 +346,9 @@ function close(row: any)
 	ctx:DirtyGlobal("open", row.id)
 end
 
-local function wakeAll(row: any)
-	live[row.id].over = true
+-- through = everybody has gone through the last door. When the time is up, the floor they stand on is not walked.
+local function wakeAll(row: any, through: boolean?)
+	live[row.id].over = through
 	each(row, function(player)
 		wake(player)
 	end)
@@ -1000,7 +1008,7 @@ local function reach(player: any, args: any): any
 	at.walked[player.UserId] = true
 	pay(row, at)
 	if row.floor >= last(row) then
-		wakeAll(row)
+		wakeAll(row, true)
 		return { floor = row.floor, woke = true }
 	end
 	forget(row)
@@ -1129,9 +1137,10 @@ function Dreams.Init(context)
 		if not welcome(player, row) then
 			ctx:Fail("Only friends come into this dream.")
 		end
-		-- Asking took a moment.
+		-- Asking took a moment, and she may have left the game in it.
 		if
-			open()[args.dream] ~= row
+			not ctx:IsReady(player)
+			or open()[args.dream] ~= row
 			or #row.users >= Config.USERS
 			or inside[player]
 			or not enter(row, player)

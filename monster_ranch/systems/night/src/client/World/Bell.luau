@@ -24,7 +24,7 @@ end
 function Bell:Set(at: Vector3 | false, turn: number?, wants: boolean?)
 	if not at then
 		if self.thing then
-			self.thing:Destroy()
+			self.ctx.World.Kit:Drop(self.thing)
 			self.thing, self.at = nil, nil
 		end
 		return

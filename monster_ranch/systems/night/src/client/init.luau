@@ -336,6 +336,16 @@ end
 
 -- ─── The glass and the eye ───────────────────────────────────────────────────────────
 
+-- Has she fallen into a dream? Dreams and the night use the same word of the screen.
+local function dreams(): boolean
+	for _, row in ctx.Store:Get("global.Dreams.open") or {} do
+		if table.find(row.users, ctx.Player.UserId) then
+			return true
+		end
+	end
+	return false
+end
+
 local function put(on: boolean)
 	local Hud = ctx:Get("Hud")
 	if on and not glass then
@@ -366,7 +376,9 @@ local function put(on: boolean)
 			off()
 		end
 		glass = nil
-		Hud:Quiet("dream", false)
+		if not dreams() then
+			Hud:Quiet("dream", false) -- else the word is the dream's by now, and it lets go of it when she wakes
+		end
 	end
 end
 

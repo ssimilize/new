@@ -4,9 +4,10 @@
 return {
 	SEWS = 4, -- quarters of a heart dreams may sew at the patch of one land, one a real day (NUMBERS.md 20.13)
 	SLOTS = 8,
+	APART = 2000, -- studs from the middle of one slot to the next
 	-- The middle of a slot (design/wild/CONTRACTS.md 1); a floor begins in the south and goes north (-z).
 	slot = function(index: number): (number, number)
-		return 8000, -7000 + 2000 * (index - 1)
+		return 8000, -7000 + 2000 * (index - 1) -- APART
 	end,
 
 	FLOOR = 90, -- seconds a floor is meant to take

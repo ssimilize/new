@@ -527,6 +527,9 @@ local function answer(owner: any, args: any): any
 		local site, why = ready(owner)
 		if not site then
 			ctx:Fail(why)
+		elseif not Mount:Near(owner, site.x, site.z, Config.IN) then
+			quiet[owner][args.user] = nil -- that was no no: the guest may ask again at once
+			ctx:Fail("Come home first.")
 		end
 		-- Whoever has come further brings a harder night along.
 		local best = ctx:Section(owner).best

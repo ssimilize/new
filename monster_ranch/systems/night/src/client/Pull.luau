@@ -23,6 +23,7 @@ local NEAR = 46 -- points around a ring that still count as the ring
 local FAR = 16 -- points until it is a pull
 local MORE = 0.34 -- seconds on a thing for one size more
 local BEADS = 7
+local OVER = { [Enum.UserInputState.End] = true, [Enum.UserInputState.Cancel] = true }
 local sqrt, max, min = math.sqrt, math.max, math.min
 
 function Pull.new(ctx: any, ask: any): any
@@ -68,7 +69,19 @@ function Pull.new(ctx: any, ask: any): any
 			end
 		end)
 	)
+	-- The phone rings, or she looks at another window: the end of the finger never comes. The light stays where it was.
+	table.insert(
+		self.bins,
+		UserInputService.WindowFocusReleased:Connect(function()
+			self:_drop()
+		end)
+	)
 	return self
+end
+
+function Pull:_drop()
+	self.hold = nil
+	self:_beads(0)
 end
 
 function Pull:Mine(input: any): boolean
@@ -166,10 +179,14 @@ end
 -- ─── The finger ──────────────────────────────────────────────────────────────────────
 
 function Pull:_down(input: any)
+	local mouse = input.UserInputType == Enum.UserInputType.MouseButton1
+	local old = self.hold
+	if old and (old.mouse and mouse or OVER[old.input.UserInputState]) then
+		self:_drop() -- the finger before this one has long been gone, only nobody said so
+	end
 	if self.hold or not self.ask.Show() then
 		return
 	end
-	local mouse = input.UserInputType == Enum.UserInputType.MouseButton1
 	local x, y = input.Position.X, input.Position.Y
 	local Mount = self.ctx:Get("Mount")
 	local eye = Mount and Mount:Eye()

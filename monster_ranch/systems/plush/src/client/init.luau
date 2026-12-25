@@ -610,9 +610,9 @@ local function step(dt: number)
 	end
 	follow(dt, at, size)
 	local round = ctx.Store:Get("global.Plush.seek") or nil
-	seek:Step(dt, now, round, if here then { at = at, size = size, moving = moving() } else nil)
-	-- From far one sees it as well: it is the largest thing in the world.
+	-- From far one sees her sit up as well: it is the largest thing in the world. Her eyes go with her.
 	local wide = math.max(math.abs(at.X - Config.LAND.x), math.abs(at.Z - Config.LAND.z)) < NEAR + 260
+	seek:Step(dt, now, round, if here then { at = at, size = size, moving = moving() } else nil, wide)
 	slope:Step(dt, now, round, ctx.Store:Get("global.Plush.sledges") or {}, wide)
 	lining:Go(here and ctx.Store:Get("session.Plush.lining") == true)
 	if not here then

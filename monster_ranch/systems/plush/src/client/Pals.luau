@@ -128,8 +128,8 @@ function Pals:_thing(recipe: string): (any, any)
 end
 
 function Pals:Knit(user: number)
-	self.knits = { t = 0 }
 	local ctx = self.ctx
+	self.knits = { began = ctx:Now() } -- by the clock: whoever comes back later has missed it
 	local x, z = Config.at(SHEEP.x, SHEEP.z)
 	local at = Vector3.new(x, ctx:Get("Land"):Floor(x, z) + 300, z)
 	ctx.Stage.Sound:Play("cheer", { at = at, pitch = 1.5 })
@@ -140,7 +140,7 @@ function Pals:Knit(user: number)
 	end
 end
 
-function Pals:_tower(dt: number, now: number, me: any)
+function Pals:_tower(now: number, me: any)
 	local ctx = self.ctx
 	local Land = ctx:Get("Land")
 	local x, z = Config.at(SHEEP.x, SHEEP.z)
@@ -163,8 +163,8 @@ function Pals:_tower(dt: number, now: number, me: any)
 	end
 	local knits = self.knits
 	if knits then
-		knits.t += dt
-		local share = knits.t / Config.NEEDLE.seconds
+		local t = math.max(0, now - knits.began)
+		local share = t / Config.NEEDLE.seconds
 		local _, _, _, stitch = Rules.needle(math.min(share, 1))
 		local row, root = self:_thing("plush/needle")
 		if root then
@@ -172,7 +172,7 @@ function Pals:_tower(dt: number, now: number, me: any)
 		end
 		local chick, body = self:_thing("plush/pal_chick")
 		if body then -- three hops of joy
-			local hop = if knits.t < 1.8 then math.abs(sin(knits.t / 0.6 * math.pi)) * 5 else 0
+			local hop = if t < 1.8 then math.abs(sin(t / 0.6 * math.pi)) * 5 else 0
 			body:PivotTo(CFrame.new(0, hop, 0) * Land:Place(chick))
 		end
 		if share >= 1 then
@@ -292,7 +292,7 @@ end
 
 function Pals:Step(dt: number, now: number, me: any)
 	self:_shake(now, me)
-	self:_tower(dt, now, me)
+	self:_tower(now, me)
 	self:_bear(dt, now, me)
 	self:_bed(now, me)
 	self:_sock(dt, now, me)

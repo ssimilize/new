@@ -3,7 +3,8 @@
 	bands of light lead up to her face: so everybody sees where she looks and where she is going to look. No word, no clock.
 
 	  Seek.new(ctx, floor) -> seek                floor(x, z) -> height
-	  seek:Step(dt, now, state, me)               state = global.Plush.seek; me = { at, size, moving } or nil: not in the land
+	  seek:Step(dt, now, state, me, sees)         state = global.Plush.seek; me = { at, size, moving } or nil: not in the land;
+	                                              sees = her face is in sight, also from the next land
 	  seek:Fact(fact, own, at: Vector3?)          giggle, found, sought
 	  seek:Hidden() -> boolean                    I pass for something here
 	  seek:Destroy()
@@ -151,13 +152,16 @@ function Seek:_mine(dt: number, me: any, found: boolean)
 	end
 end
 
-function Seek:Step(dt: number, now: number, state: any, me: any)
+function Seek:Step(dt: number, now: number, state: any, me: any, sees: boolean?)
 	local Stage = self.ctx.Stage
 	local phase, into = "done", 0
 	if state then
 		phase, into = Rules.phase(state, now)
 	end
-	self:_eyes(me ~= nil and (phase == "laugh" or phase == "slope" or phase == "seek" or phase == "over"))
+	self:_eyes(
+		(me ~= nil or sees == true)
+			and (phase == "laugh" or phase == "slope" or phase == "seek" or phase == "over")
+	)
 	if not me or phase == "done" then
 		self:_dark()
 		self.hidden, self.sit = false, {}

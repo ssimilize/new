@@ -8,6 +8,7 @@
 	  body.Leans  seconds she has leant on the wall with the crack: hot enough it melts, and the rope pulls a house's wall down
 	  body.Still  seconds without moving
 	  body.Out    what `Moves.at` said last
+	  body:Other(dt, user, them, power)       somebody else who dreams here leans on the wall: it goes for me as well. them = { x, z, size }
 ]]
 
 local Config = require(script.Parent.Config)
@@ -29,6 +30,7 @@ function Body.new(made: any, ground: any): any
 		Tossed = false,
 		Leans = 0,
 		Still = 0,
+		_leans = {}, -- [user] = seconds, for the others
 		Out = { lift = 0, light = 0, slow = 0, wx = 0, wz = 0, up = 0 },
 		_made = made,
 		_ground = ground,
@@ -67,17 +69,25 @@ function Body.new(made: any, ground: any): any
 	return self
 end
 
-function Body:_where(me: any)
+-- The room of a place, and how far into it.
+function Body:_room(x: number, z: number): (number?, number)
 	for index = #self._made.rooms, 1, -1 do
-		local right, ahead = Make.inside(self._made.rooms[index], me.x, me.z)
+		local right, ahead = Make.inside(self._made.rooms[index], x, z)
 		if math.abs(right) <= ROOM.wide / 2 + 20 and ahead >= -ROOM.hem and ahead <= ROOM.long + 20 then
-			self.Room = index
-			-- A hem she has stood on is where she comes back to.
-			if ahead < 14 and me.y > HIGH - 1 and me.y < HIGH + 1 then
-				local x, z = Make.point(self._made.rooms[index], 0, -6)
-				self.Back = { x = x, z = z }
-			end
-			return
+			return index, ahead
+		end
+	end
+	return nil, 0
+end
+
+function Body:_where(me: any)
+	local index, ahead = self:_room(me.x, me.z)
+	if index then
+		self.Room = index
+		-- A hem she has stood on is where she comes back to.
+		if ahead < 14 and me.y > HIGH - 1 and me.y < HIGH + 1 then
+			local x, z = Make.point(self._made.rooms[index], 0, -6)
+			self.Back = { x = x, z = z }
 		end
 	end
 end
@@ -97,26 +107,33 @@ function Body:_wet(me: any): boolean
 	return false
 end
 
-function Body:_lean(dt: number, room: any, me: any, power: string?)
+-- -> how long this one has leant on the wall of that room by now
+function Body:_lean(dt: number, index: number, me: any, power: string?, leans: number): number
+	local room = self._made.rooms[index]
 	local melts = (table.find(self._made.troubles, "comet") or power == "comet") and me.size == 1
 	local pulls = (table.find(self._made.troubles, "lasso") or power == "lasso") and me.size == 2
 	if room.id ~= "crack" or room.shelter or not (melts or pulls) then
-		self.Leans = 0
-		return
+		return 0
 	end
 	local mark = self._ground:Of("hole")
 	for _, one in mark do
-		if one.room == self.Room then
+		if one.room == index then
 			local right, ahead = Make.inside(room, me.x, me.z)
 			local near = ahead > 70
 				and ahead < 92
 				and math.abs(right - one.item.right) < (if pulls then 60 else 9)
-			self.Leans = if near then self.Leans + dt else 0
-			if self.Leans > 1.6 then
-				self._ground:Down(self.Room, pulls ~= nil and pulls ~= false)
+			leans = if near then leans + dt else 0
+			if leans > 1.6 then
+				self._ground:Down(index, pulls ~= nil and pulls ~= false)
 			end
 		end
 	end
+	return leans
+end
+
+function Body:Other(dt: number, user: number, them: any, power: string?)
+	local index = self:_room(them.x, them.z)
+	self._leans[user] = if index then self:_lean(dt, index, them, power, self._leans[user] or 0) else 0
 end
 
 function Body:Step(dt: number, seconds: number, me: any, power: string?): number?
@@ -144,7 +161,7 @@ function Body:Step(dt: number, seconds: number, me: any, power: string?): number
 	self._still = if moved < 2 then self._still + dt else 0
 	self.Still = self._still
 	local room = self._made.rooms[self.Room]
-	self:_lean(dt, room, me, power)
+	self.Leans = self:_lean(dt, self.Room, me, power, self.Leans)
 	self._ground.Eaten = power == "blackhole"
 	local hx, hz = Make.point(room, 0, ROOM.long / 2)
 	local fx, fz = Make.point(room, 0, ROOM.long + 8)

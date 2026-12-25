@@ -262,6 +262,37 @@ local function knock(x: number, z: number, size: number)
 	end
 end
 
+-- Whoever was put down on this floor, by whomever: riding walks over it (shared/Ground:Friends).
+local function friends()
+	local Big, list, sign = ctx:Get("Big"), {}, ""
+	for key, one in ctx.Store:Get("global.Friends.out") or {} do
+		local x, z = one.x - now.x, one.z - now.z
+		if math.abs(x) < Config.APART / 2 and math.abs(z) < Config.APART / 2 then
+			local size = Big:Size(key)
+			table.insert(list, { x = x, z = z, size = size })
+			sign ..= string.format("%s %.1f %.1f %d;", key, x, z, size)
+		end
+	end
+	if sign ~= now.friends then
+		now.friends = sign
+		now.ground:Friends(list)
+	end
+end
+
+-- What the others who dream here tear and lean down is gone for me too.
+local function others(dt: number, row: any)
+	local Big, Mount = ctx:Get("Big"), ctx:Get("Mount")
+	for _, user in row.users do
+		local rider = ctx.Store:Get("global.Mount.riders.u" .. user)
+		local seen = user ~= ctx.Player.UserId and rider and Mount:Seen(user)
+		if seen then
+			local them = { x = seen.at.X - now.x, z = seen.at.Z - now.z, size = Big:Size(rider.key) }
+			now.live:Tears(them)
+			now.body:Other(dt, user, them, row.power and row.power.id or nil)
+		end
+	end
+end
+
 local function step(dt: number)
 	if not now then
 		return
@@ -288,6 +319,8 @@ local function step(dt: number)
 	now.floor:Step(dt, { x = x + now.x, z = z + now.z, size = size })
 	now.live:Step(dt, seconds, row, me)
 	now.live:Tears(me)
+	friends()
+	others(dt, row)
 	local up = now.body:Step(dt, seconds, me, row.power and row.power.id or nil)
 	if up and Mount and Mount.Fling then
 		Mount:Fling(up)

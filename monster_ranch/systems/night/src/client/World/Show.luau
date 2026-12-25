@@ -74,6 +74,10 @@ function Show.new(ctx: any, row: any, seen: any): any
 		self.hands[tonumber(string.sub(user, 2)) :: number] = lights
 	end
 	self:_ground()
+	if seen.ask then
+		-- She comes while it stands there and asks: it is there already, without a sound.
+		self.machine = self:_put("night/machine", self:Machine(), 0, 1.15)
+	end
 	for _, one in seen.crowd do
 		self:_come(one)
 		self.heads[one.who]:Goal(
