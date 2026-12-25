@@ -534,7 +534,10 @@ local function lead(dt: number, free: boolean, row: any, at: Vector3?)
 	if forgets > Config.LEAD.forget then
 		forgets = 0
 		for id in shown do
-			shown[id] = 0
+			-- What she has never done and has been shown so often she does not want just now: it calls again when something was new.
+			if string.sub(id, 1, 4) ~= "new " then
+				shown[id] = 0
+			end
 		end
 	end
 	if

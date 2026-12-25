@@ -31,7 +31,7 @@ return function(bot, t, hands)
 	local before: string? = nil
 	local called: { [string]: number } = {}
 	local Pull, LEAD = t.Shared("Story", "Pull"), t.Shared("Story", "Config").LEAD
-	local forgets = LEAD.forget
+	local forgets, knows = LEAD.forget, nil
 
 	local function save(system: string): any
 		return bot.h:Section(bot.player, system)
@@ -169,7 +169,7 @@ return function(bot, t, hands)
 
 		-- The toys, each of them once in an evening.
 		toys(here, function(kind: string, id: string, x: number, z: number, run: () -> (), verb: string?)
-			if (had[kind] or 0) == 0 then
+			if (had[if kind == "a camp" then id else kind] or 0) == 0 then -- a fire in every land: that is a row
 				add(kind, id, x, z, run, verb)
 			end
 		end)
@@ -459,7 +459,18 @@ return function(bot, t, hands)
 			if bot:Now() > forgets then -- as the light itself does (story client, lead)
 				forgets = bot:Now() + LEAD.forget
 				for id in called do
-					called[id] = 0
+					if string.sub(id, 1, 4) ~= "new " then
+						called[id] = 0
+					end
+				end
+			end
+			local n = Pull.known(call)
+			if n ~= knows then
+				knows = n
+				for id in called do
+					if string.sub(id, 1, 4) == "new " then
+						called[id] = nil
+					end
 				end
 			end
 			local dull = call.quiet >= DULL
@@ -539,6 +550,9 @@ return function(bot, t, hands)
 			end
 			table.insert(notes, note)
 			before, had[best.kind] = best.kind, (had[best.kind] or 0) + 1
+			if best.id ~= best.kind then
+				had[best.id] = (had[best.id] or 0) + 1
+			end
 			hands.free()
 			bot:Doing("looks round")
 			bot:Wait(LOOKS)

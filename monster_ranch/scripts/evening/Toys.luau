@@ -139,7 +139,15 @@ return function(bot, t)
 			count = {}
 			heard = count
 			for _, topic in
-				{ "Plush.Pulled", "Plush.Kicked", "Plush.Washed", "Plush.Carried", "Plush.Lining" }
+				{
+					"Plush.Pulled",
+					"Plush.Kicked",
+					"Plush.Washed",
+					"Plush.Carried",
+					"Plush.Lining",
+					"Plush.Sought",
+					"Plush.Tug",
+				}
 			do
 				bot.h.kernel.Bus:Subscribe(topic, function(player)
 					if player == bot.player then
@@ -259,7 +267,7 @@ return function(bot, t)
 			bot:Be(3, true) -- she looks for the lights round about: only then to the rope
 			go(C.TUG.x, C.TUG.z, C.TUG.reach * 0.6)
 			bot:Ask("Plush.Grab", { cord = "tug" })
-			local list, till, walks = hears(), bot:Now() + 60, nil
+			local list, till, walks = hears(), bot:Now() + 85, nil -- half as long on a real server: here it steps slower
 			local before = list["Plush.Tug"] or 0
 			while (list["Plush.Tug"] or 0) == before and bot:Now() < till do
 				local tug = bot:Client("global.Plush.tug")
@@ -273,7 +281,7 @@ return function(bot, t)
 			bot:Need(
 				(list["Plush.Tug"] or 0) > before,
 				"plush",
-				"60 s at the rope, and nobody sits in the buttons"
+				"85 s at the rope, and nobody sits in the buttons"
 			)
 		end)
 		toy("the washer", "wash", C.WASH.mouth, function()
