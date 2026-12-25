@@ -59,16 +59,17 @@ return {
 		end,
 	},
 
-	-- A kitten of light, 5 long, asleep on the crook of a cane, a paw down on each side.
+	-- A kitten of light, 5 long, asleep on the crook of a cane, a paw down on each side. Amber, not yellow: as Neon a bright colour burns
+	-- out to a white lump without a face (film of 24 Dec 2026). What is drawn on it does not shine.
 	["jelly/light_kitten"] = function(make: Any)
 		local Shape = make.Shape
-		local body = Shape.ball(V(2.9, 2.3, 4.6), 4):Paint(0xFFC24A):Soft(180)
-		body:Add(Shape.ball(V(2.8, 2.4, 2.4), 4):Paint(0xFFD988), 0, 0.3, 2.6)
+		local body = Shape.ball(V(2.9, 2.3, 4.6), 4):Paint(0xD9821C):Soft(180)
+		body:Add(Shape.ball(V(2.8, 2.4, 2.4), 4):Paint(0xEDA63A), 0, 0.3, 2.6)
 		for _, side in { -1, 1 } do
 			body:Add(
 				Shape.lathe(
 					{ { 0, 0 }, { 0.62, 0 }, { 0.36, 0.8 }, { 0, 1.15 } },
-					{ sides = 14, colour = 0xFFB038 }
+					{ sides = 14, colour = 0xC96A12 }
 				)
 					:Turn(0, 0, -side * 16),
 				side * 0.8,
@@ -76,7 +77,7 @@ return {
 				2.6
 			)
 			for _, z in { 1.3, -1.4 } do -- the paws hang down
-				body:Add(Shape.ball(V(0.85, 2.1, 0.95), 3):Paint(0xFFD988), side * 1.3, -1.1, z)
+				body:Add(Shape.ball(V(0.85, 2.1, 0.95), 3):Paint(0xEDA63A), side * 1.3, -1.1, z)
 			end
 		end
 		body:Add(
@@ -84,7 +85,7 @@ return {
 				sides = 10,
 				smooth = 4,
 				cap = "round",
-				colour = 0xFFB038,
+				colour = 0xC96A12,
 			})
 		)
 		local solid = Shape.new()
@@ -94,7 +95,6 @@ return {
 			Shape,
 			{ y = 0.3, apart = 0.6, size = 0.5, wide = 0.6, low = 0.8, mood = "sleep" }
 		)
-		body:Add(solid)
-		return { make.Craft.piece(body, "Neon", { light = true }) }
+		return { make.Craft.piece(body, "Neon", { light = true }), make.Craft.piece(solid, "SmoothPlastic") }
 	end,
 }

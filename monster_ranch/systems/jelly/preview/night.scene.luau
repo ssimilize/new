@@ -3,6 +3,7 @@
 return function(s)
 	local replicated = game:GetService("ReplicatedStorage")
 	local Place = require(replicated.Systems.Jelly.Place)
+	s:PaintedSky()
 	local c, h, player = s:Play({
 		systems = { "bag", "big", "land", "friends", "mount", "jelly" },
 		clients = { "big", "land", "friends", "mount", "hud", "jelly" },
@@ -14,7 +15,7 @@ return function(s)
 	s.Core.World.Kit:Ready(s.Core.World.Kit:Names("jelly"), 60)
 	local Land, Jelly, Mount = c.kernel:Get("Land"), c.kernel:Get("Jelly"), c.kernel:Get("Mount")
 	Land:Ask(22)
-	s:Step(2.5)
+	s:Step(9) -- the night comes over the sky slowly
 	local function look(from, to, wide)
 		s:Camera(
 			CFrame.lookAt(
@@ -41,7 +42,7 @@ return function(s)
 		end
 	end
 	if best then
-		s:Camera(CFrame.lookAt(best + Vector3.new(-13, -2, -11), best), 55)
+		s:Camera(CFrame.lookAt(best + Vector3.new(-10, 0, -9), best), 50)
 		s:Shot("a kitten of light")
 		s:Camera(CFrame.lookAt(best + Vector3.new(-46, 0, -40), best + Vector3.new(0, -4, 0)), 62)
 		s:Shot("the wood")
