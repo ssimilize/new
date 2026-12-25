@@ -52,7 +52,7 @@ local function start(by: string): (any) -> any
 			glow = 0.7,
 		})
 		state.puff = kit:Spray(state.under, {
-			sprite = "ring",
+			sprite = "hoop",
 			n = 6,
 			life = { 0.35, 0.5 },
 			speed = { 0, 1 },

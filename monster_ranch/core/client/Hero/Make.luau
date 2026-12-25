@@ -7,6 +7,7 @@
 		    live: for a hero in the world. Its sheets are live pictures and glow by themselves (Live); they are gone when
 		    the template is, so whoever clones its parts holds it. Without: baked pictures, lit by what is around, for a
 		    ViewportFrame; whoever has the template can go on with it for ever
+		    far = "card": far, but with all her hair, for a small picture of her head
 		    crowd: far and live, and without pictures but her face: each corner of a triangle has the colour its place has in
 		    the sheet, and Neon shows that as it is. 0.06 MB of pictures instead of 0.75; the crowd around me is made so
 		Make.face(template, name, rest) -> content    a face as a baked picture, painted when it is asked for the first time
@@ -59,9 +60,10 @@ end
 local known: { [Any]: Any } = {}
 
 -- What nobody wears, the oldest first.
-local KEEP = { near = 3, far = 6, nearLive = 1, farLive = 3, crowdLive = 6 }
+local KEEP = { near = 3, far = 6, card = 6, nearLive = 1, farLive = 3, crowdLive = 6 }
 local LINGER = 20
-local idle: { [string]: { Any } } = { near = {}, far = {}, nearLive = {}, farLive = {}, crowdLive = {} }
+local idle: { [string]: { Any } } =
+	{ near = {}, far = {}, card = {}, nearLive = {}, farLive = {}, crowdLive = {} }
 
 -- The thread to it is cut: its parts hang nowhere, so what nobody holds any more is gone. Live pictures have to be told.
 local function drop(template: Any)
@@ -200,7 +202,9 @@ function Make.kept(): (number, number)
 	local near, far = 0, 0
 	for _, own in known do
 		near += (if own.near then 1 else 0) + (if own.nearLive then 1 else 0)
-		far += (if own.far then 1 else 0) + (if own.farLive then 1 else 0) + (if own.crowdLive then 1 else 0)
+		far += (if own.far then 1 else 0) + (if own.card then 1 else 0) + (if own.farLive then 1 else 0) + (if own.crowdLive
+			then 1
+			else 0)
 	end
 	return near, far
 end
@@ -228,8 +232,9 @@ end
 function Make.get(look: Any, rest: () -> (), options: Any?): Any
 	look = Make.shape(look)
 	local o: Any = options or {}
-	local key = (if o.crowd then "crowd" elseif o.far then "far" else "near")
-		.. (if o.live then "Live" else "")
+	local key = (
+		if o.crowd then "crowd" elseif o.far == "card" then "card" elseif o.far then "far" else "near"
+	) .. (if o.live then "Live" else "")
 	local own = known[look]
 	if not own then
 		own = {}

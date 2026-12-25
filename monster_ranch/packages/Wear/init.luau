@@ -114,6 +114,7 @@ local Wear = {
 	THIN = 0.008, -- studs the skin may move to save triangles
 	NET = 0.84, -- of the cells a piece asks for: round outlines come from here, Thin takes back what is flat
 }
+local SOFT = 0.12
 
 local Worker = {}
 Worker.__index = Worker
@@ -206,7 +207,7 @@ function Wear.new(colours: Any): Any
 		spots = {},
 		inked = true,
 		thin = Wear.THIN,
-		soft = 0.12,
+		soft = SOFT,
 		_groups = {},
 		_order = {},
 		_chains = {},
@@ -690,9 +691,23 @@ function Worker:_add(
 	Shape.Rest()
 end
 
--- For a hero somebody else plays: a wide net, few triangles, a bold line around what is large.
-function Worker:Far()
-	self.far, self.thin, self.soft, self.net = true, 0.03, 0.6, 1.15
+-- For a hero somebody else plays: a wide net, few triangles, a bold line around what is large. fine: all but her hair (a small picture
+-- of her head: thin hair becomes a few blades).
+function Worker:Far(fine: boolean?)
+	self.far, self.thin, self.soft, self.net, self.fine = true, 0.03, 0.6, 1.15, fine
+end
+
+function Worker:_hair(piece: any, look: any, back: any)
+	if not self.fine then
+		Hair.style(self, piece, back, look)
+		return
+	end
+	self.far, self.thin, self.soft, self.net = nil, Wear.THIN, SOFT, nil
+	local fine, why = pcall(Hair.style, self, piece, back, look)
+	self:Far(true)
+	if not fine then
+		error(why, 0)
+	end
 end
 
 -- One piece of a look, painted when its slot is. back: a second hairstyle, whose back half goes with the front of this one.
@@ -703,7 +718,7 @@ function Worker:Make(piece: Any, look: Any, back: Any?)
 	self.seat = piece.slot == "bottom" and piece.seat ~= "own"
 	self.Cut = if self.sheet then Cut.record else Cut
 	if piece.front then
-		Hair.style(self, piece, back or piece, look)
+		self:_hair(piece, look, back or piece)
 	else
 		piece.make(self, look)
 	end
@@ -812,10 +827,11 @@ function Wear.over(colours: Any, own: Any): Any
 	return out
 end
 
-local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: number?): Any
+-- far: true, or "card": far, with the hair of the near one.
+local function sew(look: Any, find: ((string) -> Any)?, far: (boolean | string)?, side: number?): Any
 	local w = Wear.new(look.colours)
 	if far then
-		w:Far()
+		w:Far(far == "card")
 	end
 	w.side = side or (if far then 256 else 1024)
 	w.awake = look.awake == true -- pieces may answer: feathers become light
@@ -908,7 +924,13 @@ local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: num
 	return hero
 end
 
-function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?, side: number?, rest: (() -> ())?): Any
+function Wear.dress(
+	look: Any,
+	find: ((string) -> Any)?,
+	far: (boolean | string)?,
+	side: number?,
+	rest: (() -> ())?
+): Any
 	if not rest then
 		return sew(look, find, far, side)
 	end

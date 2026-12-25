@@ -40,32 +40,30 @@ return {
 	["toon/tool_leaf"] = function(make)
 		local Shape = make.Shape
 		local leaf = Shape.sheet(1, 1, {
-			cells = { 10, 14 },
+			cells = { 8, 10 },
 			thick = 0.07,
 			colour = GREEN,
 			at = function(u, v)
 				return blade(2 * u - 1, 0.02 + 0.98 * v)
 			end,
 		}):Soft(180)
-		-- Its ribs, light as in a leaf the sun shines through, below and above.
-		local function rib(from, to, radius)
-			for _, side in { 0.05, -0.05 } do
-				local points = {}
-				for i = 0, 5 do
-					local u = i / 5
-					local x, y, z = blade(from[1] + (to[1] - from[1]) * u, from[2] + (to[2] - from[2]) * u)
-					points[i + 1] = { x, y + side, z }
-				end
-				leaf:Add(Shape.tube(points, function(t)
-					return radius * (1.1 - 0.8 * t)
-				end, { sides = 5, smooth = 1, colour = 0xB9F07E }))
+		-- Its ribs, light as in a leaf the sun shines through: each goes through the blade and is seen from below and from above.
+		local function rib(from, to, radius, bends)
+			local points = {}
+			for i = 0, bends do
+				local u = i / bends
+				local x, y, z = blade(from[1] + (to[1] - from[1]) * u, from[2] + (to[2] - from[2]) * u)
+				points[i + 1] = { x, y, z }
 			end
+			leaf:Add(Shape.tube(points, function(t)
+				return radius * (1.1 - 0.6 * t)
+			end, { sides = 4, smooth = 0, colour = 0xB9F07E }))
 		end
-		rib({ 0, 0.03 }, { 0, 0.97 }, 0.085)
+		rib({ 0, 0.03 }, { 0, 0.97 }, 0.14, 7)
 		for _, side in { -1, 1 } do
 			for i = 1, 3 do
 				local v = 0.02 + i * 0.19
-				rib({ 0, v }, { side * 0.86, v + 0.17 }, 0.05)
+				rib({ 0, v }, { side * 0.86, v + 0.17 }, 0.1, 4)
 			end
 		end
 		local x, y, z = blade(0, 0.05)
@@ -73,14 +71,14 @@ return {
 			Shape.tube(
 				{ { 0, -0.55, 0.08 }, { 0, 0, 0 }, { 0, 0.9, 0.35 }, { 0, 1.35, 1.35 }, { x, y, z } },
 				0.1,
-				{ sides = 7, smooth = 3, cap = "round", colour = LEAF }
+				{ sides = 6, smooth = 1, cap = "round", colour = LEAF }
 			)
 		)
 		-- The ladybird does not know yet.
-		local bug = ball(Shape, 0.44, 0.3, 0.5, RED)
+		local bug = ball(Shape, 0.46, 0.32, 0.52, RED, 1)
 		bug:Add(ball(Shape, 0.26, 0.22, 0.2, 0x3A2A4A, 1), 0, 0, -0.26)
-		for _, at in { { 0.12, 0.05 }, { -0.12, 0.05 }, { 0.09, 0.17 }, { -0.09, 0.17 }, { 0, -0.07 } } do
-			bug:Add(ball(Shape, 0.09, 0.05, 0.09, 0x3A2A4A, 1), at[1], 0.13, at[2])
+		for _, at in { { 0.13, 0.02 }, { -0.13, 0.02 }, { 0, 0.16 } } do
+			bug:Add(ball(Shape, 0.1, 0.06, 0.1, 0x3A2A4A, 0), at[1], 0.13, at[2])
 		end
 		local bx, by, bz = blade(0.42, 0.42)
 		leaf:Add(bug:Turn(0, 38, -14), bx, by + 0.16, bz)

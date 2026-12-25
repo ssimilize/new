@@ -772,6 +772,44 @@ return function(t)
 		end)
 	end)
 
+	describe("Cards", function()
+		it("have all her hair on a body that is far", function()
+			-- A small picture of her head: with the hair of a far one a braid was a few blades.
+			local hair = {
+				id = "curls",
+				slot = "hair",
+				back = function() end,
+				front = function(w)
+					for i = -3, 3 do
+						w:Put(
+							w.Shape.ball(V(0.3, 0.3, 0.3), 3):Paint(0x8A5A3C):Move(i * 0.3, 5, 0),
+							{ on = "head", line = 0.03 }
+						)
+					end
+				end,
+			}
+			local top = {
+				id = "tee",
+				slot = "top",
+				make = function(w)
+					assert(w.far == true, "her clothes are far ones")
+				end,
+			}
+			local look = { colours = { skin = 0xFFE0C8 }, pieces = { hair, top } }
+			local function count(far)
+				local hero = Wear.dress(look, nil, far)
+				assert(#hero.failed == 0, table.concat(hero.failed, "\n"))
+				return hero.triangles
+			end
+			local bare = { colours = look.colours, pieces = {} }
+			local function body(far)
+				return Wear.dress(bare, nil, far).triangles
+			end
+			expect(body("card")).toBe(body(true))
+			expect(count("card") - body("card") > 2 * (count(true) - body(true))).toBe(true)
+		end)
+	end)
+
 	describe("Faces", function()
 		it(
 			"are friendly at rest whatever eyes and brows she has, and angry when they are asked to",
