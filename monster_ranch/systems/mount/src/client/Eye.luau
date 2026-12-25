@@ -112,6 +112,9 @@ function Eye.new(ctx: any, height: any, look: any, see: any): any
 			self.stick = Vector2.zero
 		end
 	end))
+	bin:Add(UserInputService.GamepadDisconnected:Connect(function()
+		self.stick = Vector2.zero -- the engine says nothing more about a stick that is gone
+	end))
 	bin:Add(function()
 		self:_letGo()
 	end)

@@ -70,6 +70,7 @@ export type State = {
 	on: any, -- the thing she stands on
 	skids: boolean, -- she brakes hard to go straight back
 	swim: number, -- 0 dry .. 1 swims
+	pace: number,
 	ice: boolean, -- she stands on frozen water, or did when she left the ground
 	level: number, -- the ground under her
 	peak: number, -- how high she was since the ground
@@ -121,6 +122,7 @@ function Motion.new(x: number, y: number, z: number, yaw: number, size: number):
 		on = nil,
 		skids = false,
 		swim = 0,
+		pace = 1, -- a share of the speed of her size (a game that makes her heavy)
 		ice = false,
 		level = y,
 		peak = y,
@@ -357,7 +359,7 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 	local slick = me.ice and not me.air
 	local law = me.law
 	local act = law and law.act
-	local top = rule.speed * (1 - Config.WADE * me.swim) * (1 - 0.5 * slow)
+	local top = rule.speed * me.pace * (1 - Config.WADE * me.swim) * (1 - 0.5 * slow)
 	local slides = act == "slide" and not me.air and world.trail and world.trail(me.x, me.z, size)
 	if slides or act == "squeeze" and me.flat > 0.5 then
 		top *= law.speed

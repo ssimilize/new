@@ -421,9 +421,14 @@ local function fit(player: any)
 		if not largest then
 			local me = player.UserId
 			settle(function(loan)
-				return loan.n < 0 and counts(loan, me)
+				return loan.n < 0 and not loan.sky and counts(loan, me)
 					or loan.n > 0 and not loan.sky and loan.key == "u" .. me and not loan.play
 			end)
+			if Big:Free(player) < 0 then -- what she has left burning somewhere comes last: only when it was never hers
+				settle(function(loan)
+					return loan.n < 0 and counts(loan, me)
+				end)
+			end
 			break
 		end
 		local body = owned[largest]

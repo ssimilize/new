@@ -158,6 +158,22 @@ return function(t)
 			end
 		)
 
+		it(
+			"a game may make her heavy: a share of the speed of her size, and all of it again afterwards",
+			function()
+				for size = 0, 3 do
+					local world = meadow({})
+					local me = Motion.new(0, 0, 0, 0, size)
+					me.pace = 0.4
+					run(me, world, GO, 3)
+					expect(math.abs(Motion.speed(me) / Rules.SIZES[size + 1].speed - 0.4) < 0.02).toBe(true)
+					me.pace = 1
+					run(me, world, GO, 3)
+					expect(math.abs(Motion.speed(me) / Rules.SIZES[size + 1].speed - 1) < 0.02).toBe(true)
+				end
+			end
+		)
+
 		it("keeps its speed when it changes: a horse that becomes a kitten is a rocket", function()
 			local world = meadow({})
 			local me = Motion.new(0, 0, 0, 0, 1)

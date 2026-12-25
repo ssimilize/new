@@ -208,6 +208,9 @@ return function(t)
 			local asked, may = {}, true
 			local other = h.kernel._systemApi
 			local Folk = {
+				Asking = function()
+					return "all"
+				end,
 				MayAsk = function()
 					return may, if may then nil else "You have just asked. Wait a little."
 				end,

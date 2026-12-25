@@ -32,6 +32,8 @@
 	  Mount:Leash({ x, z, far } | nil)     she gets no further from there, on the ground and in the air, and swings along it
 	  Mount:Lender(name, fn | nil)         fn(size) -> a move row of content/Stuffs | nil: asked when jump is pressed high in the
 	                                       air; she has that move until she touches something. The server has to know: Mount:Lend
+	  Mount:Pace(name, fn | nil)           fn(size) -> share | nil of the speed her size has, 0.2 to 1.2 (a round in which whoever holds
+	                                       the big one is slow); several count together. The server need not know
 	  Mount:Floor(name, fn | nil)          fn(x, z) -> height | nil: ground for me alone, over land and water (a bay that a story has
 	                                       laid dry). The server believes heights, so it need not know
 	  Mount:Frames(name, fn(now) -> cframe | nil, room?)       ground that moves (shared/Frames): whoever stands on it goes with it, runs
@@ -112,6 +114,7 @@ local back: any = nil -- on the way back: { index, t }
 local rested = 0
 local leash: any = nil
 local lenders: { [string]: (number) -> any } = {}
+local paces: { [string]: (number) -> number? } = {}
 local frame = 1 / 60 -- seconds of the last one
 local headed: { [any]: Vector3 } = setmetatable({}, { __mode = "k" }) :: any -- [critter] = where its head is, for a height of 1
 
@@ -188,6 +191,9 @@ function Mount:Leash(to: any): ()
 end
 function Mount:Lender(name: string, fn: any): ()
 	lenders[name] = fn
+end
+function Mount:Pace(name: string, fn: ((number) -> number?)?): ()
+	paces[name] = fn :: any
 end
 function Mount:Solid(
 	id: string,
@@ -1366,6 +1372,11 @@ local function step(dt: number)
 			borrow(go)
 			me.law = me.lent or me.law
 		end
+		local pace = 1
+		for _, fn in paces do
+			pace *= fn(me.size) or 1
+		end
+		me.pace = math.clamp(pace, 0.2, 1.2)
 		local slices = if dt <= 0 or rewinds(dt, me.law, go) then 0 else math.clamp(math.ceil(dt * 75), 1, 4)
 		local under = elsewhere or world
 		local now = ctx:Now()
