@@ -2,7 +2,7 @@
 -- python tools/shot.py wild/leaf --strip 2 --size 960x540
 return function(s)
 	s:Play(
-		{ systems = { "big", "land", "friends", "wild" }, clients = { "big", "land", "wild" } },
+		{ systems = { "big", "land", "friends", "mount", "wild" }, clients = { "big", "land", "wild" } },
 		function() end
 	)
 	local h, c = s.h, s.c

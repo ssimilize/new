@@ -2,7 +2,7 @@
 -- python tools/shot.py wild/mark --strip 2 --size 568x320
 return function(s)
 	s:Play(
-		{ systems = { "big", "land", "friends", "wild" }, clients = { "big", "land", "wild" } },
+		{ systems = { "big", "land", "friends", "mount", "wild" }, clients = { "big", "land", "wild" } },
 		function() end
 	)
 	local h, c = s.h, s.c
