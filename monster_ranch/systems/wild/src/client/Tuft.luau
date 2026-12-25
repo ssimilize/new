@@ -80,6 +80,10 @@ end
 function Tuft:Lift(row, now: number)
 	local one = row.tuft
 	if one then
+		if now - one.from < GROW then -- it had hardly begun to lie there
+			self:Hide(row)
+			return
+		end
 		row.tuft, self.on[row] = nil, nil
 		one.off = now
 		table.insert(self.flying, one)

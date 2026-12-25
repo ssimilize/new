@@ -393,9 +393,11 @@ local function rank()
 		local to = Vector3.new(row.x, high + row.studs / 2, row.z) - eye
 		local away = to.Magnitude
 		local pixels = row.studs * focal / max(1, away - row.studs * 0.5)
-		if away > row.studs * 2 and to:Dot(look) < -row.studs then
-			pixels *= 0.3 -- behind one's back; one may turn round
+		local behind = away > row.studs * 2 and to:Dot(look) < -row.studs
+		if behind then
+			pixels *= 0.3 -- one may turn round
 		end
+		row.behind = behind
 		row.veiled = false
 		for _, fn in veils do
 			row.veiled = row.veiled or fn(row)
@@ -612,6 +614,9 @@ local function step(dt: number)
 				body.critter:Squash(0.3)
 			end
 			row.seen = true
+		elseif body and body.shown and row.behind then
+			tuft:Hide(row) -- it only rests, nobody sees it: else a leaf would fly off everybody when she turns round
+			far:Hide(row)
 		elseif act ~= HELD and (row.away < CLOSE or row.pixels > (if row.tuft then 0.7 * BARE else BARE)) then
 			far:Hide(row)
 			row.seen = true

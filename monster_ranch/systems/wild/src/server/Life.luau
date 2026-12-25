@@ -1106,6 +1106,15 @@ function Life:_sleep(h, m, now: number, dt: number)
 	end
 end
 
+local CALM = 150 -- studs from the edge of a herd to the nearest player
+
+-- It stands or sleeps where it is and has nothing on its mind.
+local function idle(h, m): boolean
+	return m.v == 0
+		and not (m.tx or m.face or m.held or m.notice or m.pair or m.wake or m.perch or m.brave)
+		and not (h.scene or h.trip)
+end
+
 function Life:_member(h, m, now: number, dt: number)
 	if m.held then
 		m.v = 0
@@ -1220,10 +1229,13 @@ function Life:Step(now: number, hour: number, players: { any }, part: number, pa
 		if h.scene then
 			h.scene.missing = 0
 		end
+		-- Who stands about where nobody is near thinks only at every third turn; whoever moves always has its turn, or it would jerk.
+		h.turn = (h.turn or 0) + 1
+		local calm = near > CALM
 		-- Backwards: one of them may leave while it is its turn.
 		for i = #h.list, 1, -1 do
 			local m = h.list[i]
-			if m then
+			if m and not (calm and (h.turn + i) % 3 ~= 0 and idle(h, m)) then
 				self:_member(h, m, now, dt)
 			end
 		end

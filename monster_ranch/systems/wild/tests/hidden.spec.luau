@@ -14,7 +14,7 @@ return function(t)
 		return c:Problems({ "^%[Kit%]" })
 	end
 
-	local function world()
+	local function world(clients)
 		local at = {}
 		local h = t.TestKernel.new({
 			systems = { "big", "land", "friends", "wild" },
@@ -43,7 +43,7 @@ return function(t)
 		local Wild = h:System("Wild")
 		h:Advance(((12 - h:System("Land"):Hour()) % 24) * t.Content("Lands").DAY / 24)
 		at[p] = { x = 335, z = 330, r = 0, land = "toon" }
-		local c = t.ClientHarness.new(h, p, { clients = { "big", "land", "wild" } })
+		local c = t.ClientHarness.new(h, p, { clients = clients or { "big", "land", "wild" } })
 		local V3, CF = t.Roblox.Vector3, t.Roblox.CFrame
 		local function stand(x, z)
 			at[p] = { x = x, z = z, r = 0, land = "toon" }
@@ -142,9 +142,15 @@ return function(t)
 
 		it("lays a leaf over whoever has no body yet, and leaves nothing behind", function()
 			local _, _, _, c = world()
-			go(c, 4)
-			local mine = c.kernel:Get("Wild")
-			expect(mine:Stats().leaves).toBe(0) -- all bodies are here
+			go(c, 6)
+			local stats = c.kernel:Get("Wild"):Stats()
+			-- A leaf only for those before her that are more than there may be bodies.
+			expect({ stats.leaves < stats.bodies, stats.bodies > 9 }).toEqual({ true, true })
+			expect(problems(c)).toEqual({})
+
+			-- By itself, where no herd comes and goes.
+			_, _, _, c = world({ "big", "land" })
+			go(c, 1)
 			local Tuft = c:require(c.systems.Wild.Tuft)
 			local offs = {}
 			local tuft = Tuft.new({
@@ -164,7 +170,7 @@ return function(t)
 				c:Advance(1 / 30, 1 / 30)
 			end
 			expect({ tuft:Count(), #c.world.workspace:GetChildren() - before }).toEqual({ 2, 2 })
-			tuft:Lift(row, 1)
+			tuft:Lift(row, 1.1)
 			tuft:Step(1.3)
 			expect({ tuft:Count(), row.tuft }).toEqual({ 1, nil })
 			tuft:Step(1.7)

@@ -617,7 +617,9 @@ local function golden()
 	end
 end
 
+local sweep = 0
 local function tidy()
+	sweep += 1
 	golden()
 	for _, p in players do
 		if not p.gone then
@@ -627,6 +629,9 @@ local function tidy()
 	local now = ctx:Exact()
 	for i = #life.herds, 1, -1 do
 		local h = life.herds[i]
+		if not h.awake and (sweep + i) % 5 ~= 0 then
+			continue
+		end
 		for j = #h.list, 1, -1 do
 			local m = h.list[j]
 			if m.dies and now > m.dies and not m.held and not watched(m) then
