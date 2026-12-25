@@ -32,6 +32,7 @@ return {
 		local Play = require(ReplicatedStorage.PlayLab.Play)
 		local Hero = require(Players.LocalPlayer.PlayerScripts.Core.Hero) :: any
 		local Look = require(ReplicatedStorage.Systems.HeroStudio.Look) :: any
+		local Turns = require(Players.LocalPlayer.PlayerScripts.Systems.Hero.Turns) :: any
 		local function weigh(name: string)
 			task.wait(3)
 			local now = Play.Memory()
@@ -45,26 +46,40 @@ return {
 		end
 		-- so many seconds: the frame, and what of it the steps of the heroes are
 		local heroes = {}
-		-- game = as Walker deals them out: five near ones in every frame, seven every second, eight every fourth, ten every sixth,
+		-- game = as systems/hero deals them out (client/Turns): the two nearest in every frame, the others in turn as long as there is time,
 		-- hair of all of them thirty times a second. Otherwise all of them in every frame, with all they have.
 		local function run(name: string, seconds: number, game: boolean?)
 			local stop, spent, frames, worst = Play.Frames(), 0, 0, 0
 			for _, hero in heroes do
 				hero.Half = game == true
 			end
-			local late = table.create(#heroes, 0)
+			local turns, walkers = Turns.new(), {}
+			for i, hero in heroes do
+				walkers[i] = {
+					Hero = hero,
+					_far = i,
+					late = 0,
+					Due = function()
+						return true
+					end,
+				}
+			end
+			local function turn(walker: any, may: boolean)
+				if may then
+					walker.Hero:Step(walker.late)
+					walker.late = 0
+				end
+			end
 			local link = RunService.PreRender:Connect(function(dt)
 				local began = os.clock()
-				for i, hero in heroes do
-					local every = if not game or i <= NEAR
-						then 1
-						elseif i <= 12 then 2
-						elseif i <= 20 then 4
-						else 6
-					late[i] += dt
-					if (frames + i) % every == 0 then
-						hero:Step(late[i])
-						late[i] = 0
+				for _, walker in walkers do
+					walker.late += dt
+				end
+				if game then
+					turns:Step(dt, walkers, 2, turn)
+				else
+					for _, walker in walkers do
+						turn(walker, true)
 					end
 				end
 				local took = (os.clock() - began) * 1000
