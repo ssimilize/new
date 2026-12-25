@@ -39,7 +39,7 @@ return function(t)
 			local p = w:Join(3)
 			local see = w.Train:Come("toon")
 			w.h:Advance(20)
-			w:Size(p, 1)
+			w:Size(p, 2) -- three lights, and five of the village
 			w:Until(function()
 				w:Beside(p, -Config.NOSE - 6)
 				return see.stood
@@ -132,6 +132,36 @@ return function(t)
 			end)
 		end)
 
+		it("13. no Hill wakes and no wonder begins as long as somebody holds him", function()
+			opened({ "train" }, function()
+				local at = Visit.due(1.7e9)
+				local w = setmetatable(
+					{ h = t.TestKernel.new({ systems = World.SYSTEMS, startTime = at - 300 }) },
+					World
+				)
+				for _, name in { "Train", "Mount", "Big", "Land", "Bag" } do
+					w[name] = w.h:System(name)
+				end
+				local p = w:Join(3)
+				w:Until(function()
+					return w.Train:Now() or nil
+				end, 1500)
+				local see, woke = w.Train:Now(), {}
+				w.h:Advance(see.at + 20 - w:Now())
+				w:Size(p, 2)
+				w:Until(function()
+					w:Beside(p, -Config.NOSE - 6)
+					return see.stood
+				end, 90)
+				w.h.kernel.Bus:Subscribe("Hills.Woke", function(_, news)
+					table.insert(woke, { news.key, math.floor(w:Now() - see.at) })
+				end)
+				w.h:Advance(see.at + 1300 - w:Now())
+				expect(see.phase).toBe("rides")
+				expect(woke).toEqual({})
+			end)
+		end)
+
 		it("15. whoever has gone home while he pops is not fetched back", function()
 			local w = World.new()
 			local p = w:Join(3)
@@ -189,6 +219,9 @@ return function(t)
 					end,
 					HasPage = function()
 						return true
+					end,
+					Worn = function() -- rain is the one coat she has never seen on a budling
+						return false
 					end,
 				},
 				Wild = {
@@ -309,6 +342,8 @@ return function(t)
 				return { x = 200, z = 100 }
 			end)
 			local p = w.Join()
+			w.h:Advance(2) -- so that it is saved
+			expect(w.Caps:Up(p)).toBeNil()
 			p = w.h:Rejoin(p, 20 * DAY)
 			if played then
 				w.h.kernel.Bus:Publish("Tasks.Done", p, { kind = "stalk", task = "x" })
@@ -351,6 +386,31 @@ return function(t)
 					Mount:Put(p, x, if y == 0 then up else y, z, "test")
 					h:Advance(1.2)
 					expect((save.been.stalk or false)).toBe(y == 0)
+				end
+			)
+		end
+
+		for _, clears in { false, true } do
+			it(
+				if clears
+					then "19. the cap 'a budling in the rain' goes when the rain has gone"
+					else "control: and hangs as long as it rains",
+				function()
+					local weather = "rain"
+					local w = boot({
+						Land = {
+							WeatherAt = function()
+								return weather
+							end,
+						},
+					})
+					w.wild.w_1 = { key = "w_1", line = "budling", stuff = "ink", size = 1, x = 200, z = 100 }
+					local p = w.Join()
+					w.h:Advance(2)
+					expect((w.Caps:Up(p) or {}).id).toBe("news look budling_rain")
+					weather = if clears then "clear" else weather
+					w.h:Advance(120)
+					expect((w.Caps:Up(p) or {}).id).toBe(if clears then nil else "news look budling_rain")
 				end
 			)
 		end
