@@ -343,6 +343,24 @@ return function(t)
 			expect(seen > 200).toBe(true)
 		end)
 
+		it("keeps the engine's sun up all night, or its painted sky would be black", function()
+			local c, Stage = client()
+			local lighting = c.world.game:GetService("Lighting")
+			Stage.Light:Look("toon", 0)
+			c:Advance(0.2)
+			local day = lighting.Brightness / Stage.Light.Now.bright
+			for _, clock in { 18.5, 21, 0, 3, 5.5 } do
+				local push = Stage.Light:Push("hour", { clock = clock, latitude = 20 }, 0)
+				c:Advance(0.2, 1 / 30)
+				expect(lighting.ClockTime).toBeNear((clock + 12) % 24, 0.01)
+				expect(lighting.GeographicLatitude).toBeNear(27, 0.01) -- where the moon stood, there he stands now
+				expect(lighting.Brightness / Stage.Light.Now.bright < day * 0.5).toBe(true)
+				push:Release(0)
+				c:Advance(0.2, 1 / 30)
+			end
+			expect(lighting.Brightness / Stage.Light.Now.bright).toBeNear(day, 0.001)
+		end)
+
 		it("is never night at home, and the day costs two steps a second", function()
 			local c, Stage = client()
 			Stage.Light:Look("toon", 0)

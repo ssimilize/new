@@ -3,7 +3,7 @@
 	Measure: what a look (Looks, and whatever Light:Push lays over it) becomes in the engine. The one place where that is
 	decided: looks are written against each other, and so are the evening, the storm and every moment of a system.
 
-		Measure.of(look) -> { bright, shade, indoor, mirror, dense, offset, contrast, colour, bloom, bloomFrom }
+		Measure.of(look) -> { clock, latitude, bright, shade, indoor, mirror, dense, offset, contrast, colour, bloom, bloomFrom }
 
 	The owner, 24 December 2026: "the lighting in the studio its making everything look washed out". Measured on the lawn of
 	Toon Meadows: painted 74DB4C, seen AEEC82; near the camera even D7F4A1. The causes, in the order of their weight:
@@ -24,9 +24,16 @@ local function deeper(shade: Color3): Color3
 	return Color3.new(shade.R * share, shade.G * share, shade.B * share)
 end
 
+-- Roblox fades a painted sky out while the sun is down: behind every night stood plain black (film of bus 4, 24 December). So
+-- at night the sun himself stands where the moon would, and shines as weakly as she does. MOON: her share of his light.
+local MOON = 0.3
+
 function Measure.of(look: any): { [string]: any }
+	local night = look.clock < 6 or look.clock > 18
 	return {
-		bright = look.bright * 0.42,
+		clock = if night then (look.clock + 12) % 24 else look.clock,
+		latitude = if night then 47 - look.latitude else look.latitude, -- so the light comes from where she stood
+		bright = look.bright * 0.42 * (if night then MOON else 1),
 		shade = deeper(look.shade),
 		indoor = deeper(look.indoor),
 		mirror = 0.35 * look.mirror ^ 3, -- foil and jelly (1) keep a shine, plastic (0.5) and below have next to none

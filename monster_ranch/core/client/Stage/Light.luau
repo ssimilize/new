@@ -246,8 +246,8 @@ function Light:_apply(look: any)
 	self:_write(Lighting, {
 		GlobalShadows = rich,
 		ShadowSoftness = look.soft,
-		ClockTime = look.clock,
-		GeographicLatitude = look.latitude,
+		ClockTime = seen.clock,
+		GeographicLatitude = seen.latitude,
 		Brightness = seen.bright,
 		ExposureCompensation = look.exposure,
 		Ambient = seen.indoor,
