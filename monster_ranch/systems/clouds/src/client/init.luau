@@ -165,6 +165,9 @@ local function wring(id: string)
 		elseif ok then
 			return
 		end
+		if wrung == id then
+			wrung = nil -- nothing came of it: when somebody else wrings this one, it is to be heard
+		end
 		if why and spots[id] then
 			ctx.Stage.Fx:Pop(ctx.UI.Say(why), spots[id] + Vector3.new(0, 34, 0), { size = 0.7, life = 2 })
 		end

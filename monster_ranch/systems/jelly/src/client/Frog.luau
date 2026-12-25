@@ -139,7 +139,9 @@ function Frog:_mine(at: Vector3, beat: number)
 	self.stood = key
 	local tune = Piano.done(self.run, beat)
 	if tune then
-		self.ctx.Net:Request("Tune", { notes = tune })
+		task.spawn(function() -- the frame of the whole lagoon does not wait for the server
+			self.ctx.Net:Request("Tune", { notes = tune })
+		end)
 	end
 end
 
