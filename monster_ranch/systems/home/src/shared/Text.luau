@@ -8,7 +8,7 @@ return {
 		["Everything is back in its place."] = "Todo está otra vez en su lugar.",
 		["First look under a Hill."] = "Primero busca bajo una Colina.",
 		["Somebody was faster."] = "Alguien fue más rápido.",
-		["They want to stand in a row. Make some room."] = "Quieren estar en fila. Hazles un poco de lugar.",
+		["They want to stand in a row. Make some room."] = "Quieren estar en fila. Haz un poco de sitio.",
 		["Three lights burn here already."] = "Aquí ya brillan tres luces.",
 		["You have no ranch here."] = "Aquí no tienes rancho.",
 		["You have no free light for that."] = "No te queda ninguna luz libre.",

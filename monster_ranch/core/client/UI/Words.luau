@@ -3,7 +3,7 @@ return {
 	es = {
 		["Yes"] = "Sí",
 		["No"] = "No",
-		["OK"] = "Vale",
+		["OK"] = "OK",
 		["Back"] = "Atrás",
 		["Jump"] = "Saltar",
 		["Feed"] = "Alimentar",
