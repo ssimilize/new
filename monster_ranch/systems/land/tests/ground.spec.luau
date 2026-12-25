@@ -161,6 +161,34 @@ return function(t)
 		)
 
 		it(
+			"sews the quilt with whole stitches, evenly, and none is torn where two tiles meet",
+			nine(function()
+				local Drawn = t.Shared("Land", "Drawn")
+				local home = Lands.ById.plush
+				local tile = Drawn.tile((home.x + 128) // Drawn.SIZE, (home.z + 256) // Drawn.SIZE)
+				local half, thread = Drawn.SIZE / 2, Color3.fromRGB(0xFF, 0xF6, 0xE6)
+				local many, whole, i = 0, 0, 1
+				while i <= #tile.places - 5 do
+					if tile.paints[i] == thread and tile.paints[i + 5] == thread then
+						local from, to = tile.places[i], tile.places[i + 1]
+						local long = ((to - from) * Vector3.new(1, 0, 1)).Magnitude
+						many += 1
+						whole += if long > 2 and long < 2.8 then 1 else 0
+						expect(
+							math.max(math.abs(from.X), math.abs(from.Z), math.abs(to.X), math.abs(to.Z))
+								<= half
+						).toBe(true)
+						i += 6
+					else
+						i += 1
+					end
+				end
+				expect(many > 60).toBe(true)
+				expect(whole / many > 0.9).toBe(true) -- around a sharp corner one is shorter
+			end)
+		)
+
+		it(
 			"agrees with the terrain: where the ground has the colour of a road, one is drawn",
 			nine(function()
 				local Ground = t.Shared("Land", "Ground")

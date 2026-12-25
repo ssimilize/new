@@ -24,4 +24,4 @@ The cannon, the stones and the gong are rows of `land` and move with `Land:Lay`;
 | the house that leans on the dog | `client/Lean`, server | lean against him as a house and he rolls away for ten seconds; what lies under him is free |
 
 ## Not there yet
-Played headless from end to end (`tests/client.spec`, `tests/hill.spec`), not seen in Studio. Nobody answers `Toon.Chord` yet (`hills`: with ten hearts it calls Bolster).
+Played headless from end to end (`tests/client.spec`, `tests/hill.spec`), not seen in Studio. `Toon.Chord` is answered by `hills`: with ten hearts it calls Bolster from there, with fewer he stirs and yawns.

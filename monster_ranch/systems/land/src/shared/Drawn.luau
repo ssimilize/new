@@ -3,7 +3,8 @@
 --[[
 	Drawn: the ground as a hand draws it. The terrain changes its colour from voxel to voxel, 4 studs wide: every road and every flower
 	field has a saw for an edge, and the sand of a road runs out over the grass by a voxel or two. So near the eye the same roads, banks and fields lie on it once more, a finger high, cut out along
-	their true line (marching squares over Ground.Draw) and with a line around them: ink in Toon, stitches in Plush, gold in Foil.
+	their true line (marching squares over Ground.Draw) and with a line around them: ink in Toon, stitches in Plush, gold in Foil. Between two sides of a cell an edge goes
+	over a third point, so it is a curve and no polygon.
 
 		Drawn.SIZE                                studs of a tile
 		Drawn.tile(cx, cz, rest?) -> tile | nil   nil where nothing lies. Pure; the client makes the part (client/Drawn)
@@ -25,6 +26,9 @@ local LIFT = { 0.08, 0.11, 0.14, 0.2, 0.23, 0.26, 0.29, 0.33 }
 local FIELD = 0.02
 local INK = 0.02 -- the line lies over what it goes around
 local PRINT = 280 -- the key of what is printed on the quilt (Ground.Draw)
+local BEND = 0.12 -- studs: an edge that bends less than this between two sides of a cell stays straight there
+local STITCH, GAP = 2.7, 1.7 -- studs: of a running stitch, and up to the next one
+local THREAD = 0.05 -- a stitch is a thread: higher in its middle
 
 -- The line around a thing: colour, studs wide, dashed? One for each layer: greens, blooms, prints, banks, roads.
 local function line(hex: number, wide: number, dashed: boolean?): any
@@ -161,6 +165,79 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 		return count
 	end
 
+	-- A running stitch along these points, evenly, whole ones only.
+	local function stitch(points: { any })
+		local far = table.create(#points, 0)
+		for i = 2, #points do
+			local p, q = points[i - 1], points[i]
+			far[i] = far[i - 1] + sqrt((q.x - p.x) ^ 2 + (q.z - p.z) ^ 2)
+		end
+		local long = far[#points]
+		local many = math.floor(long / (STITCH + GAP) + 0.5)
+		if many < 1 then
+			return
+		end
+		local step, i = long / many, 2
+		local function at(d: number): (number, number, number, Vector3)
+			while i < #points and far[i] < d do
+				i += 1
+			end
+			local p, q = points[i - 1], points[i]
+			local t = clamp((d - far[i - 1]) / max(far[i] - far[i - 1], 1e-6), 0, 1)
+			return p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t, p.z + (q.z - p.z) * t, p.up
+		end
+		local one = points[1].one
+		local colour, wide = one.colour, one.wide * 0.5
+		for nth = 0, many - 1 do
+			local from = (nth + 0.5) * step - STITCH / 2
+			local x1, y1, z1, up = at(from)
+			local x2, y2, z2 = at(from + STITCH)
+			local dx, dz = x2 - x1, z2 - z1
+			local size = sqrt(dx * dx + dz * dz)
+			if size > 0.8 then
+				dx, dz = dx / size, dz / size
+				local sx, sz = -dz * wide, dx * wide
+				local dy = (y2 - y1) / size
+				-- pointed at both ends, where it goes through the cloth
+				local tip = vertex(x1, y1 + INK, z1, up, colour)
+				local other = vertex(x2, y2 + INK, z2, up, colour)
+				local side = min(0.55, size * 0.25)
+				local a = vertex(
+					x1 + dx * side + sx,
+					y1 + dy * side + INK + THREAD,
+					z1 + dz * side + sz,
+					up,
+					colour
+				)
+				local b = vertex(
+					x1 + dx * side - sx,
+					y1 + dy * side + INK + THREAD,
+					z1 + dz * side - sz,
+					up,
+					colour
+				)
+				local c = vertex(
+					x2 - dx * side + sx,
+					y2 - dy * side + INK + THREAD,
+					z2 - dz * side + sz,
+					up,
+					colour
+				)
+				local d = vertex(
+					x2 - dx * side - sx,
+					y2 - dy * side + INK + THREAD,
+					z2 - dz * side - sz,
+					up,
+					colour
+				)
+				table.insert(faces, { tip, a, b })
+				table.insert(faces, { a, c, b })
+				table.insert(faces, { b, c, d })
+				table.insert(faces, { d, c, other })
+			end
+		end
+	end
+
 	local keys = {}
 	for key in some do
 		table.insert(keys, key)
@@ -221,6 +298,63 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 			local c, d = values[at + (if j < CELLS then 1 else 0)], values[at - (if j > 0 then 1 else 0)]
 			return a - b, c - d
 		end
+		-- Half as wide as the line is there: a pen presses and lets go, a thread does not.
+		local function press(one: any, x: number, z: number): number
+			if one.dashed then
+				return one.wide * 0.5
+			end
+			return one.wide * clamp(0.44 + 0.75 * noise(x / 11, z / 11, 1.5), 0.15, 0.85)
+		end
+		-- One vertex on each side of the line.
+		local function rim(at: any)
+			local wx, wz = at.gx * at.wide, at.gz * at.wide
+			local rise = wx * at.sx + wz * at.sz
+			at.a = vertex(at.x + wx, at.y + INK + rise, at.z + wz, at.up, at.one.colour)
+			at.b = vertex(at.x - wx, at.y + INK - rise, at.z - wz, at.up, at.one.colour)
+		end
+		-- The edge is a curve: between two sides of a cell it goes over a third point, where a curve with these two directions would be. For a
+		-- kitten a cell is twice as long as she is.
+		local function between(p: any, q: any): any
+			local dx, dz = q.x - p.x, q.z - p.z
+			local long = sqrt(dx * dx + dz * dz)
+			if long < 0.4 then
+				return nil
+			end
+			local ux, uz = dx / long, dz / long
+			local px, pz, qx, qz = -p.gz, p.gx, -q.gz, q.gx
+			local along, on = px * ux + pz * uz, qx * ux + qz * uz
+			if along < 0 then
+				px, pz, along = -px, -pz, -along
+			end
+			if on < 0 then
+				qx, qz, on = -qx, -qz, -on
+			end
+			if along < 0.35 or on < 0.35 then -- a corner, not a curve
+				px, pz, qx, qz = ux, uz, ux, uz
+			end
+			local k = long / 8
+			if abs((px - qx) * uz - (pz - qz) * ux) * k < BEND then
+				return nil
+			end
+			local up = (p.up + q.up).Unit
+			local x, z = (p.x + q.x) / 2 + (px - qx) * k, (p.z + q.z) / 2 + (pz - qz) * k
+			local gx, gz = p.gx + q.gx, p.gz + q.gz
+			local size = max(sqrt(gx * gx + gz * gz), 1e-6)
+			local sx, sz = (p.sx + q.sx) / 2, (p.sz + q.sz) / 2
+			local y = (p.y + q.y) / 2 + (x - (p.x + q.x) / 2) * sx + (z - (p.z + q.z) / 2) * sz
+			local mid: any =
+				{ x = x, y = y, z = z, up = up, gx = gx / size, gz = gz / size, sx = sx, sz = sz }
+			if p.colour then
+				mid.fill = vertex(x, y, z, up, (p.colour :: Color3):Lerp(q.colour, 0.5))
+			end
+			if p.one and q.one then
+				mid.one, mid.wide = p.one, (p.wide + q.wide) / 2
+				if not p.one.dashed then
+					rim(mid)
+				end
+			end
+			return mid
+		end
 		-- Where the line crosses the side between two corners: the vertex of the filling, and one on each side of the line.
 		local function cut(i1: number, j1: number, i2: number, j2: number): any
 			if i1 > i2 or j1 > j2 then
@@ -235,25 +369,33 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 			local va, vb = values[a], values[b]
 			local t = clamp(va / (va - vb), 0.02, 0.98)
 			local x, z = (i1 + (i2 - i1) * t) * STUD, (j1 + (j2 - j1) * t) * STUD
+			local ax, az = lean(i1, j1)
+			local bx, bz = lean(i2, j2)
+			local gx, gz = ax + (bx - ax) * t, az + (bz - az) * t
+			local long = max(sqrt(gx * gx + gz * gz), 1e-6)
+			gx, gz = gx / long, gz / long
 			local ha, hb = heights[(i1 + 1) * B + j1 + 2], heights[(i2 + 1) * B + j2 + 2]
 			local y = ha + (hb - ha) * t + lift * (steep(a) * (1 - t) + steep(b) * t)
 			local up = ups[a]:Lerp(ups[b], t)
+			local colour = if bare then nil else paint(if va > 0 then a else b, x + x0, z + z0, 0)
 			have = {
-				if bare then 0 else vertex(x, y, z, up, paint(if va > 0 then a else b, x + x0, z + z0, 0)),
+				fill = if colour then vertex(x, y, z, up, colour) else 0,
+				colour = colour,
+				x = x,
+				y = y,
+				z = z,
+				up = up,
+				gx = gx, -- towards the inside, one stud long
+				gz = gz,
+				sx = east[a] + (east[b] - east[a]) * t,
+				sz = south[a] + (south[b] - south[a]) * t,
 			}
 			local one = if print_ then nil else LINES[Ground.At(x + x0, z + z0)][layer]
 			if one and y > 0 and not (covered(a) and covered(b)) then
-				local ax, az = lean(i1, j1)
-				local bx, bz = lean(i2, j2)
-				local gx, gz = ax + (bx - ax) * t, az + (bz - az) * t
-				local long = max(sqrt(gx * gx + gz * gz), 1e-6)
-				local wide = one.wide * (0.5 + 0.3 * noise((x + x0) / 7, (z + z0) / 7, 1.5))
-				gx, gz = gx / long * wide, gz / long * wide
-				local sx, sz = east[a] + (east[b] - east[a]) * t, south[a] + (south[b] - south[a]) * t
-				local rise = gx * sx + gz * sz
-				have[2] = vertex(x + gx, y + INK + rise, z + gz, up, one.colour)
-				have[3] = vertex(x - gx, y + INK - rise, z - gz, up, one.colour)
-				have[4] = one.dashed
+				have.one, have.wide = one, press(one, x + x0, z + z0)
+				if not one.dashed then
+					rim(have)
+				end
 			end
 			cuts[id] = have
 			return have
@@ -280,7 +422,7 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 					end
 				elseif a > 0 or b > 0 or c > 0 or d > 0 then
 					local four = { a, b, c, d }
-					local ring, out, first = {}, nil, nil
+					local ring, out, first, bow = {}, nil, nil, nil
 					for k = 1, 4 do
 						local m = k % 4 + 1
 						if four[k] > 0 and not bare then
@@ -288,24 +430,40 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 						end
 						if (four[k] > 0) ~= (four[m] > 0) then
 							local it = cut(i + ci[k], j + cj[k], i + ci[m], j + cj[m])
-							if not bare then
-								table.insert(ring, it[1])
-							end
+							local mid = nil
 							if four[k] > 0 then
 								out = it
 							elseif out then
-								table.insert(ink, { out, it, i + j })
+								mid = between(out, it)
+								table.insert(ink, { out, it, mid })
 								out = nil
 							else
 								first = it
 							end
+							if not bare then
+								if mid then
+									table.insert(ring, mid.fill)
+									bow = #ring
+								end
+								table.insert(ring, it.fill)
+							end
 						end
 					end
 					if out and first then
-						table.insert(ink, { out, first, i + j })
+						local mid = between(out, first)
+						table.insert(ink, { out, first, mid })
+						if mid and not bare then
+							table.insert(ring, mid.fill)
+							bow = #ring
+						end
 					end
-					for k = 3, #ring do
-						table.insert(faces, { ring[1], ring[k - 1], ring[k] })
+					-- A fan from the bow of the curve: from there every corner is to be seen, whichever way it bends.
+					local size, from = #ring, bow or 1
+					for k = 1, size - 2 do
+						table.insert(
+							faces,
+							{ ring[from], ring[(from + k - 1) % size + 1], ring[(from + k) % size + 1] }
+						)
 					end
 				end
 			end
@@ -313,11 +471,42 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 				pause()
 			end
 		end
+		local after, before = {}, {} -- of a seam: what comes next, and does something come before
 		for _, one in ink do
-			local p, q = one[1], one[2]
-			if p[2] and q[2] and not (p[4] and one[3] % 2 == 0) then
-				table.insert(faces, { q[2], p[2], p[3] })
-				table.insert(faces, { q[2], p[3], q[3] })
+			local p, q, mid = one[1], one[2], one[3]
+			if p.a and q.a then
+				local from = p
+				for _, to in { mid or q, if mid then q else nil } do
+					table.insert(faces, { to.a, from.a, from.b })
+					table.insert(faces, { to.a, from.b, to.b })
+					from = to
+				end
+			elseif p.one and q.one and p.one.dashed then
+				after[p], before[q] = one, true
+			end
+		end
+		local function sew(first: any)
+			local points, at = { first }, first
+			while after[at] do
+				local one = after[at]
+				after[at] = nil
+				if one[3] then
+					table.insert(points, one[3])
+				end
+				table.insert(points, one[2])
+				at = one[2]
+			end
+			stitch(points)
+		end
+		for p in table.clone(after) do
+			if not before[p] then
+				sew(p)
+			end
+		end
+		pause()
+		for p in table.clone(after) do -- and the rings
+			if after[p] then
+				sew(p)
 			end
 		end
 		pause()
