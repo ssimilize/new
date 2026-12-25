@@ -119,7 +119,9 @@ picture scene calls `h.adapters._step()` after each of them, for `s:Step` too ti
 
 ## One piece says "wild" (client/Mark)
 - Everybody nobody owns has one thing stuck in the fur of the head, by what it is made of: a leaf (`wild/mark_leaf`, Toon and all lands
-  without a piece of their own), a loose thread (Plush), a bubble (Jelly). One mesh, as wide as the head; nobody's friend ever has one.
+  without a piece of their own), a yellow safety pin (Plush), a red berry (Jelly). One mesh each; nobody's friend ever has one.
+- It stands up freely on the right side of the head, before hair, crests and clouds. Where exactly is in `shared/Stuck` for each of 118 bodies,
+  worked out by `tools/stuck.py` on their real skin: seen from before and from behind, no eye covered. Run that again when a head has changed.
 - A guest that still has cloud on its head has only that.
 - A critter that another system makes for a wild one (the other one in a ring, whoever sits on her lap) gets it with `Wild:Wear(critter, stuff)`;
   `off(true)` in the moment it becomes a friend: it shakes, and the piece flies off.

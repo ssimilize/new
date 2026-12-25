@@ -1,4 +1,4 @@
--- What says that somebody is wild: leaf, thread and bubble in the fur, beside one of ours that has none; from behind; and shaken off.
+-- What says that somebody is wild: leaf, pin and berry in the fur, beside one of ours that has none; from behind; and shaken off.
 -- python tools/shot.py wild/mark --strip 2 --size 568x320
 return function(s)
 	s:Play(
@@ -42,6 +42,10 @@ return function(s)
 	s:Camera(CFrame.lookAt(mid + Vector3.new(0, 4, -21), mid), 48)
 	go(0.3)
 	s:Shot("from behind")
+	-- Forty studs away, on a phone.
+	s:Camera(CFrame.lookAt(mid + Vector3.new(0, 8, 40), mid), 60)
+	go(0.3)
+	s:Shot("forty studs away")
 	s:Camera(CFrame.lookAt(mid + Vector3.new(0, 3, 21), mid), 48)
 	for _, off in offs do
 		off(true)

@@ -1,7 +1,7 @@
 --[[
 	Wild, recipes: somebody under a blanket (NUMBERS.md 21.4). The form is shared/Lump.
 
-	  wild/mark_leaf, mark_thread, mark_bubble    what says that it is wild, in the fur of its head
+	  wild/mark_leaf, mark_pin, mark_berry    what says that it is wild, in the fur of its head
 	  wild/blanket    cloud wool over a body, a cord tied round it
 	  wild/foot       one of the feet that look out: nearly white, it takes the colour of its family. The sole is +z, the heel stands on the origin
 	  wild/knot       a knot of the cord, front +z
@@ -107,53 +107,57 @@ return {
 		return { make.Craft.piece(whole, "SmoothPlastic") }
 	end,
 
-	["wild/mark_thread"] = function(make)
+	-- A large safety pin: bent in one piece from the clasp down, once around at the foot, and up again into the clasp.
+	["wild/mark_pin"] = function(make)
 		local Shape = make.Shape
-		-- One stitch that has come loose: out of the fur, once around itself, and its end stands off frayed.
-		local way = { { 0, -0.12, 0 }, { -0.02, 0.1, 0 } }
-		for i = 0, 10 do
-			local a = i / 10 * 2 * math.pi * 1.15 - 0.5 * math.pi
-			table.insert(way, { 0.04 + 0.2 * math.cos(a) + 0.1, 0.4 + 0.22 * math.sin(a), 0.012 * i - 0.05 })
+		local way = { { -0.17, 0.8, 0 }, { -0.19, 0.5, 0 }, { -0.17, 0.2, 0 } }
+		for i = 0, 6 do
+			local a = math.pi + i / 6 * 2 * math.pi
+			table.insert(way, { -0.05 + 0.12 * math.cos(a), 0.06 + 0.12 * math.sin(a), 0.03 * (i / 3 - 1) })
 		end
-		table.insert(way, { 0.42, 0.62, 0.1 })
-		table.insert(way, { 0.56, 0.74, 0.08 })
-		local whole = Shape.tube(way, 0.05, { sides = 7, smooth = 2, soft = 180, colour = 0xF2503C })
-		for side = -1, 1 do
-			whole:Add(
-				Shape.tube(
-					{ { 0.55, 0.73, 0.08 }, { 0.64 + 0.03 * side, 0.8 - 0.07 * side, 0.08 + 0.05 * side } },
-					0.022,
-					{ sides = 5, soft = 180, colour = 0xFF9A82 }
-				),
-				0,
-				0,
-				0
-			)
+		table.insert(way, { 0.1, 0.14, 0 })
+		table.insert(way, { 0.2, 0.42, 0 })
+		table.insert(way, { 0.17, 0.8, 0 })
+		local function wire(thick: number, colour: number)
+			return Shape.tube(way, thick, { sides = 7, smooth = 2, soft = 180, colour = colour })
 		end
-		return { make.Craft.piece(whole, "Fabric", { tile = false }) }
+		local whole = wire(0.062, 0xFFD21F)
+		local clasp = Shape.ball(Vector3.new(0.5, 0.27, 0.19), 2):Paint(0xFFB81F):Soft(180)
+		whole:Add(clasp, 0, 0.82, 0)
+		-- The line around it from before and behind: the same, larger and flat.
+		local line = wire(0.1, 0x4A2A12)
+		line:Add(Shape.ball(Vector3.new(0.6, 0.37, 0.12), 2):Paint(0x4A2A12):Soft(180), 0, 0.82, 0)
+		for i = 1, #line.z do
+			line.z[i] *= 0.3
+		end
+		whole:Add(line, 0, 0, 0)
+		whole:Move(0, 0.08, 0)
+		return { make.Craft.piece(whole, "SmoothPlastic", { tile = false }) }
 	end,
 
-	["wild/mark_bubble"] = function(make)
+	-- A red berry on its stalk with two leaves.
+	["wild/mark_berry"] = function(make)
 		local Shape = make.Shape
-		local whole = Shape.ball(Vector3.new(0.56, 0.56, 0.56), 3):Paint(0x9FF3FF):Soft(180):Move(0, 0.3, 0)
-		local small = Shape.ball(Vector3.new(0.24, 0.24, 0.24), 2):Paint(0xC9B8FF):Soft(180)
-		whole:Add(small, 0.29, 0.55, 0.02)
-		-- Two lights on it, front and back: a bubble is known by them.
+		local whole = Shape.ball(Vector3.new(0.54, 0.52, 0.5), 3):Paint(0xF5283C):Soft(180):Move(0, 0.36, 0)
+		whole:Add(Shape.ball(Vector3.new(0.65, 0.63, 0.07), 3):Paint(0x4A1026):Soft(180), 0, 0.36, 0)
+		local stalk = { { 0, -0.1, 0 }, { -0.01, 0.06, 0 }, { 0, 0.16, 0 } }
+		whole:Add(Shape.tube(stalk, 0.05, { sides = 6, smooth = 2, soft = 180, colour = 0x3F7A33 }), 0, 0, 0)
 		for side = -1, 1, 2 do
 			whole:Add(
-				Shape.ball(Vector3.new(0.15, 0.2, 0.08), 2):Paint(0xFFFFFF):Soft(180),
-				-0.12,
-				0.42,
+				Shape.ball(Vector3.new(0.13, 0.16, 0.06), 2):Paint(0xFFFFFF):Soft(180),
+				-0.1,
+				0.46,
 				side * 0.225
 			)
+			local function blade(wide: number, long: number, thick: number, colour: number)
+				local one = Shape.ball(Vector3.new(wide, long, thick), 2):Paint(colour):Soft(180)
+				one:Turn(0, 0, -side * 55)
+				whole:Add(one, side * 0.17, 0.7, 0)
+			end
+			blade(0.2, 0.42, 0.13, 0x5FDD4A)
+			blade(0.28, 0.5, 0.06, 0x24402A)
 		end
-		return {
-			make.Craft.piece(
-				whole,
-				"SmoothPlastic",
-				{ transparency = 0.22, reflectance = 0.1, tile = false }
-			),
-		}
+		return { make.Craft.piece(whole, "SmoothPlastic", { tile = false }) }
 	end,
 
 	-- Two holes in it, and somebody looks out of them. A piece of its own, for the leaf takes the colour of its land and white has to stay white.

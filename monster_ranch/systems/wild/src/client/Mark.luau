@@ -1,5 +1,7 @@
 --[[
-	Mark: the one piece that says "wild", stuck in the fur of its head: a leaf in Toon, a loose thread in Plush, a bubble in Jelly.
+	Mark: the one piece that says "wild", stuck in the fur of its head: a leaf in Toon, a safety pin in Plush, a red
+	berry in Jelly. It stands up freely beside the ear, before hair, crests and clouds, half as wide as the head and more: one tells a wild
+	one from one's own across a meadow (the first ones sat behind the ear, and in the film nobody could see them).
 	Whoever belongs to somebody never has one. In the moment it becomes a friend it shakes it off.
 
 		local marks = Mark.new(ctx)
@@ -11,23 +13,36 @@
 	One mesh, as wide as the head it sits on; it comes with the first body and goes with the critter.
 ]]
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
+local Stuck = require(ReplicatedStorage.Systems.Wild.Stuck)
 local Thing = require(script.Parent.Thing)
 
 local Mark = {}
 Mark.__index = Mark
 
-local OF = { plush = "wild/mark_thread", jelly = "wild/mark_bubble" } -- by what it is made of: that is its land
+local OF = { plush = "wild/mark_pin", jelly = "wild/mark_berry" } -- by what it is made of: that is its land
 local LEAF = "wild/mark_leaf"
 local FLIES, WAITS = 1.3, 0.22 -- seconds in the air; so long it has been shaking
--- To the right of the crown and a little behind: brows, eyes and a ribbon at the neck stay free, and it is seen from behind as well.
-local AT = CFrame.new(0.2, -0.03, 0.04) * CFrame.Angles(0, -0.5, 0) * CFrame.Angles(0, 0, -0.42)
+local LARGE = 1.4 -- widths of its head; systems/wild/tools/stuck.py has the same number
+local PLAIN = { 0.12, 0, -0.08, -0.7 } -- a body that Stuck does not know
 
 -- How wide its head is, in studs (eyes stand about four sevenths of it apart, as in Critters/Wear).
 local function wide(critter): number
 	local eyes = critter.rig and critter.rig.eyes
 	local apart = if eyes then (eyes[1].at - eyes[2].at).Magnitude else 0.3
-	return math.max(0.1, math.clamp(apart * 1.75, 0.3, 0.75) * critter.body.k)
+	return math.max(0.1, LARGE * math.clamp(apart * 1.75, 0.3, 0.75) * critter.body.k)
+end
+
+-- Where on her: from the crown, on her right side.
+local function spot(critter): CFrame
+	local kit = critter.rig and critter.rig.kit
+	local row = kit and Stuck[kit.line]
+	local at = row and row[tonumber(kit.stage)] or PLAIN
+	local k = critter.body.k
+	return CFrame.new(at[1] * k, at[2] * k, at[3] * k)
+		* CFrame.Angles(0, 0, at[4])
+		* CFrame.Angles(0.15, 0, 0)
 end
 
 function Mark.new(ctx: any): any
@@ -62,10 +77,9 @@ end
 function Mark:_hang(one, size: number)
 	self:_drop(one)
 	local critter, Kit = one.critter, self.ctx.World.Kit
-	local at = CFrame.new(AT.Position * size) * AT.Rotation
 	local it = Kit:Put(one.name, critter.place, { scale = size, parent = critter.model })
 	one.it, one.size = it, size
-	one.letGo = critter:Attach(it, "head", at)
+	one.letGo = critter:Attach(it, "head", spot(critter))
 	-- The real one has other parts than the plain one that stood in for it.
 	one.stop = Kit:Watch(it, function(over)
 		if not over and one.it == it and not critter.gone then
@@ -105,7 +119,7 @@ end
 function Mark:_fly(one)
 	local critter = one.critter
 	local size = one.size
-	local place = critter.place * critter:Local("head") * CFrame.new(AT.Position * size) * AT.Rotation
+	local place = critter.place * critter:Local("head") * spot(critter)
 	local thing = Thing.new(self.ctx.World.Kit, one.name, Workspace)
 	thing:At(place, size)
 	table.insert(
