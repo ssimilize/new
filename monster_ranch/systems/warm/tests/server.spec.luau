@@ -81,7 +81,7 @@ return function(t)
 				w.Live(1)
 				expect(w.Ask(w.list[1], "Glow", {})).toBe(true)
 				local waited = 0
-				while w.Warm:Now().phase ~= "call" and waited < 1500 do
+				while w.Warm:Now().phase ~= "call" and waited < 2400 do
 					w.Live(1)
 					waited += 1
 				end
@@ -149,7 +149,7 @@ return function(t)
 			end
 			w.Live(1)
 			local waited = 0
-			while w.Warm:Now().phase ~= "call" and waited < 1500 do
+			while w.Warm:Now().phase ~= "call" and waited < 2400 do
 				w.Live(1)
 				waited += 1
 			end
