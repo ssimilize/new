@@ -414,7 +414,20 @@ return function(bot, t)
 			add("a camp", "camp_" .. here, fire.x, fire.z, function()
 				bot:Walk(fire.x, fire.z, 9)
 				bot:Ask("Folk.Greet", { who = "camp_" .. here })
-				bot:Fight()
+				-- Whoever has won finds the next ones sitting there: from fire to fire, until she loses or has had enough.
+				for _ = 1, 2 do
+					if not bot:Fight() then
+						break
+					end
+					bot:Wait(3)
+					bot:Walk(fire.x, fire.z, 9)
+					if not bot:Try("Folk.Greet", { who = "camp_" .. here }) then
+						return
+					end
+				end
+				if bot:FightNow() then
+					bot:Fight()
+				end
 			end, "fight")
 		end
 		local at = bot:At()

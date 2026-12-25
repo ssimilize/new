@@ -112,6 +112,7 @@ return function(bot, t, hands)
 	end
 
 	local toys, ranch = require("./Toys")(bot, t), require("./Ranch")(bot, t)
+	local chances = require("./Chances")(bot, t)
 
 	-- May she stamp somebody awake? One sunrise ahead at most, as the light on her shoulder has it (Pull.new).
 	local function early(): boolean
@@ -175,6 +176,13 @@ return function(bot, t, hands)
 		toys(here, function(kind: string, id: string, x: number, z: number, run: () -> (), verb: string?)
 			if (had[if kind == "a camp" then id else kind] or 0) == 0 then -- a fire in every land: that is a row
 				add(kind, id, x, z, run, verb)
+			end
+		end)
+
+		-- What waits for her only now.
+		chances(function(kind: string, id: string, x: number, z: number, run: () -> ())
+			if (had[kind] or 0) < 2 then
+				add(kind, id .. (had[kind] or 0), x, z, run)
 			end
 		end)
 
