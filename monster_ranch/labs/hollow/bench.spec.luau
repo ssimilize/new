@@ -16,6 +16,7 @@ return function(t)
 			c:Advance(5)
 			t.expect(w.Hills:Awake()).toBe(nil)
 			local Hills, best = c.kernel:Get("Hills"), {}
+			local names: { [string]: boolean } = {}
 			for _ = 1, 4 do
 				for _, asks in { 0, 0.25 } do
 					Hills.Asks = asks
@@ -23,11 +24,19 @@ return function(t)
 					c.kernel.Steps:Reset()
 					c:Advance(5, 1 / 60)
 					for _, row in c.kernel.Steps:Costs() do
-						if row.name == "Hills" then
+						names[row.name] = true
+						if string.find(row.name, "Hills") and row.calls > 0 then
 							best[asks] = math.min(best[asks] or math.huge, row.averageMs)
 						end
 					end
 				end
+			end
+			if not best[0.25] then
+				local list = {}
+				for name in names do
+					table.insert(list, name)
+				end
+				error("no step of the Hills among " .. table.concat(list, ", "))
 			end
 			print(
 				string.format(

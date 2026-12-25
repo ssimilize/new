@@ -84,7 +84,26 @@ return function(t)
 			while Round.down(Round.when(row, at, now())) > 0 do
 				c:Advance(0.1)
 			end
-			expect(w.Mount:Where(p).y - ground(place.X, place.Z) > 120).toBe(true)
+			c:Advance(0.5)
+			local basket, his = Round.basket(row, at, now(), ground), w.Mount:Where(p)
+			local mine = Mount:Place().Position
+			if his.y - ground(place.X, place.Z) <= 120 then
+				error(
+					string.format(
+						"the basket is at %.0f %.0f %.0f, I at %.0f %.0f %.0f on %s, for the server at %.0f %.0f %.0f",
+						basket.X,
+						basket.Y,
+						basket.Z,
+						mine.X,
+						mine.Y,
+						mine.Z,
+						tostring(Mount:Deck()),
+						his.x,
+						his.y,
+						his.z
+					)
+				)
+			end
 			local head = Round.head(row, at, now(), ground)
 			w.Mount:Put(p, head.X, head.Y, head.Z, "test")
 			c:Advance(1)

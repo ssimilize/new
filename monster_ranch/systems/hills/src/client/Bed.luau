@@ -201,12 +201,17 @@ function Bed:Pose(pose: any)
 	self.body = body
 	local root = self.root * body
 	-- The head hangs a little behind the breath, as if on a long neck.
-	-- Nodding deep it lifts it, or its chin would go into the earth.
-	local nod = CFrame.new(0, -(pose.up or 0) * 0.35 + math.max(0, (pose.nod or 0) - 8) * 1.4, 0)
-		* CFrame.new(0, 0, 40)
+	-- Who lies with the chin on the earth turns it about the shoulders and lifts it when nodding deep, or the chin would go in; who sits
+	-- turns it about the neck.
+	local head = self.form.head
+	local sits = head[2] > 15
+	local neck = if sits then Vector3.new(0, head[2], head[3]) else Vector3.new(0, 0, 40)
+	local lift = if sits then 0 else math.max(0, (pose.nod or 0) - 8) * 1.4
+	local nod = CFrame.new(0, -(pose.up or 0) * 0.35 + lift, 0)
+		* CFrame.new(neck)
 		* CFrame.Angles(0, rad(pose.look or 0), 0)
 		* CFrame.Angles(rad(pose.nod or 0), 0, rad(-(pose.roll or 0) * 0.6))
-		* CFrame.new(0, 0, -40)
+		* CFrame.new(-neck)
 	local ears = pose.ear or {}
 	for _, piece in self.pieces do
 		local part, at = piece.part, piece.offset
