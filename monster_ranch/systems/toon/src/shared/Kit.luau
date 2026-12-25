@@ -45,10 +45,11 @@ local function petal(
 	colour: number,
 	tip: number,
 	lean: number,
-	bend: number
+	bend: number,
+	cells: { number }?
 ): any
 	return Shape.sheet(1, 1, {
-		cells = { 5, 7 },
+		cells = cells or { 5, 7 },
 		thick = long * 0.035,
 		soft = 60,
 		at = function(u, v)
@@ -163,7 +164,8 @@ return {
 								if row == 0 then PINK else PALE,
 								if row == 0 then ROSE else PINK,
 								1.15 - row * 0.3,
-								0.75
+								0.75,
+								if row == 0 then { 4, 5 } else { 3, 3 }
 							)
 							:Move(0, 0, 3)
 							:Turn(0, i * 45 + row * 22.5, 0),

@@ -55,8 +55,8 @@ local function asleep(Shape, size: number, ball: number): any
 	for _, side in { -1, 1 } do
 		local x = side * size * 0.17
 		local arc = {}
-		for i = 0, 6 do
-			local a = math.pi * (1 + i / 6)
+		for i = 0, 4 do
+			local a = math.pi * (1 + i / 4)
 			arc[i + 1] = { x + cos(a) * size * 0.085, sin(a) * size * 0.055, 0 }
 		end
 		face:Add(Ink.line(Shape, arc, w))
@@ -79,8 +79,8 @@ local function asleep(Shape, size: number, ball: number): any
 		)
 	end
 	local smile = {}
-	for i = 0, 6 do
-		local a = math.pi * (1.18 + i / 6 * 0.64)
+	for i = 0, 4 do
+		local a = math.pi * (1.18 + i / 4 * 0.64)
 		smile[i + 1] = { cos(a) * size * 0.07, -size * 0.06 + sin(a) * size * 0.055, 0 }
 	end
 	face:Add(Ink.line(Shape, smile, w))
@@ -129,9 +129,9 @@ local function pompom(Shape, r: number, threads: number): any
 		local x, z = cos(a) * around, sin(a) * around
 		local long = r * (0.98 + 0.08 * sin(i * 5.1))
 		local thread = Shape.lathe(
-			{ { 0, 1 }, { 0.3, 0.86 }, { 0.36, 0.55 }, { 0.16, 0.1 } },
+			{ { 0, 1 }, { 0.32, 0.9 }, { 0.44, 0.62 }, { 0.2, 0.1 } },
 			{ sides = 5, soft = 180, colour = WOOL[i * 7 % #WOOL + 1] }
-		):Scale(r * 0.62, long, r * 0.62)
+		):Scale(r * 0.7, long, r * 0.7)
 		local tilt, turn = math.deg(math.acos(y)), math.deg(math.atan2(x, z))
 		out:Add(thread:Turn(tilt, 0, 0):Turn(0, turn, 0))
 	end
@@ -214,7 +214,7 @@ return {
 		for i, l in { { 8.5, 3.6, 30 }, { 7, 3.2, 165 }, { 6.2, 3, 285 } } do
 			out:Add(leaf(Shape, l[1], l[2], l[3], 0x1F8A3C, 0xA6EA5C), 0, 0.1 * i, 0)
 		end
-		out:Add(floss(Shape, 6.4, 28, 6), 0, 18, 0)
+		out:Add(floss(Shape, 6.4, 23, 6), 0, 18, 0)
 		local pieces =
 			make.Craft.toon(out, { unit = 10, line = 0.26, strokes = 0, shade = 0.2, shine = false })
 		pieces[1].shape:Add(asleep(Shape, 9.5, 6.5), 0, 17.9, 6.35)
@@ -243,10 +243,10 @@ return {
 		for i, l in { { 8, 3.8, 20 }, { 7, 3.4, 150 }, { 6.4, 3.2, 265 } } do
 			out:Add(leaf(Shape, l[1], l[2], l[3], 0x4E9B72, 0xB9E8B0), 0, 0.1 * i, 0)
 		end
-		out:Add(pompom(Shape, 5.6, 58), 0, 18, 0)
-		out:Add(Shape.ball(Vector3.new(7.4, 6, 2.6), 3):Paint(0xFFF0E2), 0, 18, 4.3) -- a face of felt, sewn on
-		for i = 0, 13 do
-			local a = i / 14 * TAU
+		out:Add(pompom(Shape, 5.6, 36), 0, 18, 0)
+		out:Add(Shape.ball(Vector3.new(7.4, 6, 2.6), 2):Paint(0xFFF0E2), 0, 18, 4.3) -- a face of felt, sewn on
+		for i = 0, 10 do
+			local a = i / 11 * TAU
 			out:Add(
 				Shape.ball(Vector3.new(0.75, 0.3, 0.3), 1):Paint(0xE8557C):Turn(0, 0, math.deg(a) + 90),
 				cos(a) * 3.2,
@@ -302,7 +302,7 @@ return {
 				"Glass",
 				{ transparency = 0.22, reflectance = 0.08, tile = false }
 			),
-			Craft.piece(sugar(Shape, 5.2, 34, 13.7), "SmoothPlastic", { tile = false }),
+			Craft.piece(sugar(Shape, 5.2, 28, 13.7), "SmoothPlastic", { tile = false }),
 		}
 	end,
 	["jelly/blossom_young"] = function(make)

@@ -80,7 +80,7 @@ return {
 		end
 		outline[29] = { 0.35, 0 }
 		local leaf = Shape.slab(outline, 0.24, { round = 0.09, steps = 1, colour = 0x35B558 }):Turn(-90, 0, 0)
-		leaf:Fine(1.1)
+		leaf:Fine(1.3)
 		leaf:Split(function(x, _, z) -- veins from the notch, thinner outwards
 			local far = math.sqrt(x * x + z * z)
 			return 0.15 - 0.03 * far - math.abs(math.sin(math.atan2(z, x) * 4.5)) * far * 0.22
@@ -90,7 +90,7 @@ return {
 			return x, y + 0.34 * math.max(0, far - 0.72) ^ 1.4 * 4, z
 		end)
 		local flower = Shape.new()
-		for ring, row in { { 8, 1.4, 26, 0xFF8FC4 }, { 7, 1.2, 50, 0xFFB9DB }, { 5, 0.95, 72, 0xFFE6F2 } } do
+		for ring, row in { { 7, 1.45, 26, 0xFF8FC4 }, { 6, 1.25, 50, 0xFFB9DB }, { 4, 1, 72, 0xFFE6F2 } } do
 			for i = 1, row[1] do
 				local petal = Shape.puff({
 					{ 0, 0, 0.2, 0.15 },
@@ -102,7 +102,7 @@ return {
 				flower:Add(petal:Turn(-row[3], 0, 0):Turn(0, (i + ring * 0.5) / row[1] * 360, 0))
 			end
 		end
-		flower:Add(Shape.ball(0.62, 3):Paint(0xFFC93C), 0, 0.62, 0)
+		flower:Add(Shape.ball(0.62, 2):Paint(0xFFC93C), 0, 0.62, 0)
 		leaf:Add(flower:Turn(-10, 0, 8), -1.1, 0.24, 0.75)
 		return dress(make, leaf, 4, 0.1)
 	end,

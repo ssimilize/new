@@ -276,7 +276,7 @@ return {
 		for _, side in { -1, 1 } do
 			local from, up = 1.15, if side > 0 then 9.4 else 6.6
 			flower:Add(Shape.sheet(1, 1, {
-				cells = { 8, 4 },
+				cells = { 6, 2 },
 				thick = 0.28,
 				soft = 50,
 				at = function(u, v)

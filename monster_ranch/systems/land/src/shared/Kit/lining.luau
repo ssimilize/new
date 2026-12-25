@@ -127,7 +127,7 @@ return {
 			return 5.5 * (1 - 0.62 * (1 - math.min(1, v / 0.42)) ^ 2.4)
 		end
 		local pouch = Shape.sheet(12, MOUTH, {
-			cells = { 14, 8 },
+			cells = { 12, 7 },
 			colour = SKY,
 			soft = 180,
 			thick = 0.35,
@@ -154,7 +154,7 @@ return {
 		pouch:Add(back)
 		-- The flap, lifted like the roof of a shop.
 		local flap = Shape.sheet(11, 5, {
-			cells = { 12, 6 },
+			cells = { 10, 5 },
 			colour = BUTTER,
 			soft = 180,
 			thick = 0.35,
