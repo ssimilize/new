@@ -15,7 +15,13 @@ return function(t)
 	describe("Two on the pancake, the rules", function()
 		it("the faster one pushes, by the table of the wild one", function()
 			for _, row in
-				{ { 1, 0, "flies" }, { 2, 1, "flies" }, { 2, 0, "under" }, { 1, 1, "bump" }, { 0, 1, "wall" } }
+				{
+					{ 1, 0, "flies" },
+					{ 2, 1, "flies" },
+					{ 2, 0, "under" },
+					{ 1, 1, "bump" },
+					{ 0, 1, "wall" },
+				}
 			do
 				local hit = Duel.meet(runs(0, row[1], 30), still(4, row[2]))
 				expect({ row, hit and hit.by, hit and hit.what, hit and hit.dx }).toEqual({
