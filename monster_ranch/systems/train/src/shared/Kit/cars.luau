@@ -50,7 +50,7 @@ local function car(
 		for _, z in holes do
 			local pane = Shape.lathe(
 				{ { 0, 0.3 }, { 2, 0.3 }, { 2.1, 0.6 }, { 2.6, 0.4 }, { 2.6, -0.3 } },
-				{ sides = 11, open = true, colour = BRASS }
+				{ sides = 9, open = true, colour = BRASS }
 			)
 			pane:Split(function(x, _, zz)
 				return 1.98 - math.sqrt(x * x + zz * zz)
@@ -271,7 +271,7 @@ kit["train/leg"] = function(make)
 			)
 		)
 	end
-	return Hand.dress(make, out, 8, 0.12)
+	return Hand.dress(make, out, 8, 0)
 end
 
 kit["train/tunnel"] = {

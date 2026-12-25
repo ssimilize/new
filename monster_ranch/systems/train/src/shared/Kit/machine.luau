@@ -35,7 +35,7 @@ kit["train/machine"] = {
 				{ side * 9.4, 16.6, 0 },
 				{ side * 10.4, 13, -1 },
 				{ side * 10.4, 1, -1 },
-			}, 1, { sides = 8, smooth = 2, colour = BRASS }))
+			}, 1, { sides = 6, smooth = 2, colour = BRASS }))
 			for n = 0, 2 do
 				more:Add(
 					Shape.lathe({ { 1.3, 0.5 }, { 1.3, -0.5 }, { 0, -0.5 } }, { sides = 9, colour = RED }),
@@ -44,7 +44,7 @@ kit["train/machine"] = {
 					-1
 				)
 			end
-			more:Add(Shape.ball(Vector3.new(4, 2, 5), 2):Paint(NIGHT), side * 5.4, 0.8, 1.6)
+			more:Add(Shape.ball(Vector3.new(4, 2, 5), 1):Paint(NIGHT), side * 5.4, 0.8, 1.6)
 			-- Pistons on its cheeks.
 			more:Add(
 				Shape.lathe(
@@ -139,10 +139,8 @@ kit["train/stool"] = function(make)
 	local out = Hand.box(Shape, 5, 1, 5, Hand.WOOD, 0.3):Move(0, 0.5, 0)
 	for n, colour in { RED, MUSTARD, Hand.TEAL } do
 		out:Add(
-			Shape.box(
-				Vector3.new(5 - n * 0.4, 1.3, 5 - n * 0.4),
-				{ round = 0.6, steps = 1, cells = 2, bulge = 0.35, colour = colour }
-			):Turn(0, n * 24, (n % 2 * 2 - 1) * 3),
+			Shape.box(Vector3.new(5 - n * 0.4, 1.3, 5 - n * 0.4), { round = 0.6, steps = 1, colour = colour })
+				:Turn(0, n * 24, (n % 2 * 2 - 1) * 3),
 			0,
 			0.6 + n * 1.15,
 			0

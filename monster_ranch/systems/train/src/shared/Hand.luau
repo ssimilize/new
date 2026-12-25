@@ -3,6 +3,11 @@
 		Hand.dress(make, shape, unit, line) -> pieces, line 0 = no ink      Hand.face(make, head, unit, line, options) -> pieces
 		Hand.box(Shape, x, y, z, colour, round?) -> shape
 ]]
+local Thin = require(game:GetService("ReplicatedStorage").Packages.Shape.Thin)
+
+local THIN = 0.005 -- of the size of a piece: so far its skin may move
+local RIM = 0.6 -- of the ink line: so far its shell may be off
+
 local Hand = {
 	PLUM = 0x7A3FD0,
 	DEEP = 0x55299C,
@@ -19,7 +24,10 @@ local Hand = {
 }
 
 function Hand.dress(make: any, shape: any, unit: number, line: number, shade: number?): any
-	return make.Craft.toon(shape, {
+	-- The ink follows a coarser body than the paint: only its rim is ever seen.
+	local body = if line > 0 then Thin.Shape(shape:Clone(), line * RIM, { colour = 255 }) else nil
+	local pieces = make.Craft.toon(shape, {
+		body = body,
 		unit = unit,
 		line = line,
 		strokes = 0,
@@ -27,6 +35,8 @@ function Hand.dress(make: any, shape: any, unit: number, line: number, shade: nu
 		shade = shade or 0.24,
 		treads = if line == 0 then -2 else nil, -- a line of nothing would still be a shell of as many triangles
 	})
+	Thin.Shape(pieces[1].shape, unit * THIN) -- nobody sees it, and he comes with a hundred thousand of them
+	return pieces
 end
 
 -- The face looks for the skin of the bare head: the shell of the ink line around it is turned inside out.

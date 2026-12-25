@@ -62,6 +62,7 @@ return function(t)
 				to = { to.X, to.Y, to.Z },
 				fov = if s.eye then s.eye[2] else camera.FieldOfView,
 				things = {},
+				way = s.way, -- of the sweep: the middle of the rails, every two studs
 			}
 			for instance, record in s.Core.World.Kit._put do
 				if instance:IsDescendantOf(s.workspace) then

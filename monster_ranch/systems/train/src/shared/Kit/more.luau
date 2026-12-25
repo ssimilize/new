@@ -23,7 +23,7 @@ kit["train/table"] = {
 					{ side * 7, 0, deep * 2.4 },
 				}
 				out:Add(
-					Shape.tube(leg, 0.5, { sides = 7, smooth = 2, colour = Shape.Colour.light(WOOD, 0.1) })
+					Shape.tube(leg, 0.5, { sides = 5, smooth = 1, colour = Shape.Colour.light(WOOD, 0.1) })
 				)
 			end
 		end
@@ -31,7 +31,11 @@ kit["train/table"] = {
 		for deep = -1, 1, 2 do
 			for n = 0, 7 do
 				local x = (n - 3.5) * 2.56
-				local flap = Shape.ball(V(2.7, 4.6, 0.5), 2, 3):Paint(if n % 2 == 0 then RED else CREAM)
+				local flap = Shape.slab(
+					Shape.Outline.rect(2.7, 4.4, 1.25, 2),
+					0.5,
+					{ colour = if n % 2 == 0 then RED else CREAM }
+				)
 				out:Add(flap, x, -11.6, deep * 3.8)
 				out:Add(Shape.ball(0.62, 1):Paint(BRASS), x, -13.8, deep * 3.8)
 			end
@@ -161,13 +165,13 @@ kit["train/rack"] = function(make)
 	out:Add(Hand.box(Shape, 19.4, 0.4, 0.4, BRASS, 0.15), 0, 0.3, 1.2)
 	for n = 0, 5 do
 		out:Add(
-			Shape.lathe({ { 0, 0.12 }, { 1.05, 0.12 }, { 1.05, 0 }, { 0, 0 } }, { sides = 12, colour = DEEP }),
+			Shape.lathe({ { 0, 0.12 }, { 1.05, 0.12 }, { 1.05, 0 }, { 0, 0 } }, { sides = 8, colour = DEEP }),
 			(n - 2.5) * 3,
 			0.25,
 			0
 		)
 	end
-	return Hand.dress(make, out, 8, 0.1)
+	return Hand.dress(make, out, 8, 0)
 end
 
 -- ─── Stoker ──────────────────────────────────────────────────────────────────────────

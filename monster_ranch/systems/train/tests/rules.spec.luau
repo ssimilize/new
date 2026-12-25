@@ -38,7 +38,7 @@ return function(t)
 				end
 				for _, place in Tasks.places() do
 					if place.land == land then
-						clear(place.id, place.x, place.z, 10)
+						clear(place.id, place.x, place.z, if place.kind == "keyhole" then 28 else 10) -- a house; tools/touch.py measures every shape
 					end
 				end
 				for _, kind in { "bed", "home", "hill" } do

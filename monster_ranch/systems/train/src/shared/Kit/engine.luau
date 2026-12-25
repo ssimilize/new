@@ -89,15 +89,21 @@ kit["train/engine"] = {
 		-- The cab, crooked like everything he has built himself.
 		local cab = Shape.box(
 			Vector3.new(12.6, 12.6, 8),
-			{ round = 1, steps = 1, cells = 4, bulge = 0.35, colour = RED }
+			{ round = 1, steps = 1, cells = 3, bulge = 0.35, colour = RED }
 		)
 		cab:Split(function(_, y)
 			return -3.4 - y
 		end, Hand.WINE)
-		cab:Split(function(x, y, z)
-			return if math.abs(x) > 5.6 then math.min(2.3 - math.abs(z), 2.6 - math.abs(y - 1.4)) else -1
-		end, Hand.LIGHT)
-		more:Add(cab:Taper(1.12, 0.94), 0, 11.5, -10.4)
+		cab:Taper(1.12, 0.94)
+		for side = -1, 1, 2 do
+			cab:Add(
+				Shape.slab(Shape.Outline.rect(4.4, 5, 1.3, 2), 0.5, { colour = Hand.LIGHT }):Turn(0, 90, 0),
+				side * 7,
+				1.4,
+				0
+			)
+		end
+		more:Add(cab, 0, 11.5, -10.4)
 		local roof = Shape.box(
 			Vector3.new(16.4, 2.2, 10.6),
 			{ round = 1, steps = 1, cells = 3, bulge = 0.5, colour = MUSTARD }
@@ -244,7 +250,7 @@ kit["train/rod"] = function(make)
 			)
 		end
 	end
-	return Hand.dress(make, rod, 8, 0.12)
+	return Hand.dress(make, rod, 8, 0)
 end
 
 kit["train/patch"] = function(make)

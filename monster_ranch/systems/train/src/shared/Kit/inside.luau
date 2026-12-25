@@ -289,7 +289,7 @@ end
 kit["train/in_sky"] = function(make)
 	local Shape = make.Shape
 	local out = Shape.sheet(230, 70, {
-		cells = { 23, 14 },
+		cells = { 12, 12 },
 		at = function(u, v)
 			return 0, 35 - v * 70, (0.5 - u) * 230 -- its painted side looks to +x
 		end,

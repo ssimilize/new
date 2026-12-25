@@ -27,7 +27,7 @@ kit["train/guard"] = {
 		bag:Warp(function(x, y, z)
 			return x, y + (z / 4.8) ^ 2 * 1.5, z
 		end)
-		bag:Add(Shape.ball(Vector3.new(4.2, 3.2, 4.6), 3):Paint(PLUM), 0, 1.4, -0.4) -- his belly
+		bag:Add(Shape.ball(Vector3.new(4.2, 3.2, 4.6), 2):Paint(PLUM), 0, 1.4, -0.4) -- his belly
 		for n = 0, 1 do
 			bag:Add(Shape.ball(0.6, 1):Paint(MUSTARD), 1.2, 2.8 - n * 0.2, -1.2 + n * 1.6)
 		end
@@ -128,7 +128,7 @@ kit["train/ducks"] = {
 					local duck = Shape.ball(Vector3.new(1.5, 1.1, 1.9), 2)
 						:Paint(if (n * 3 + row) % 11 == 6 then 0xFF9EC4 else 0xFFD93B)
 					duck:Add(
-						Shape.ball(1.05, 2):Paint(if (n * 3 + row) % 11 == 6 then 0xFF9EC4 else 0xFFD93B),
+						Shape.ball(1.05, 1):Paint(if (n * 3 + row) % 11 == 6 then 0xFF9EC4 else 0xFFD93B),
 						0,
 						0.85,
 						0.5
@@ -213,11 +213,11 @@ end
 kit["train/hoop"] = function(make)
 	local Shape = make.Shape
 	local ring = {}
-	for n = 0, 17 do
-		local a = n / 18 * 2 * math.pi
+	for n = 0, 15 do
+		local a = n / 16 * 2 * math.pi
 		ring[n + 1] = { math.cos(a) * 3.5, 0, math.sin(a) * 3.5 }
 	end
-	return Hand.dress(make, Shape.tube(ring, 0.3, { sides = 6, closed = true, colour = 0xFFFFFF }), 5, 0.08)
+	return Hand.dress(make, Shape.tube(ring, 0.3, { sides = 5, closed = true, colour = 0xFFFFFF }), 5, 0.08)
 end
 
 -- Small things, 2 high; large ones, 7 high.
@@ -291,7 +291,7 @@ kit["train/large_1"] = function(make)
 	}, { sides = 16, smooth = 1, colour = 0xEAF7FF }):Scale(0.86, 1, 1.15)
 	for a = 0, 3 do
 		bath:Add(
-			Shape.ball(Vector3.new(1.1, 1.9, 1.1), 2):Paint(BRASS),
+			Shape.ball(Vector3.new(1.1, 1.9, 1.1), 1):Paint(BRASS),
 			(a % 2 * 2 - 1) * 1.7,
 			0.9,
 			(if a < 2 then -1 else 1) * 2.2
@@ -300,7 +300,7 @@ kit["train/large_1"] = function(make)
 	bath:Add(
 		Shape.puff(
 			{ { 0, 0, 0, 1.6 }, { 1.4, -0.2, 1.2, 1.2 }, { -1.3, -0.1, -1.3, 1.3 }, { 0.4, 0.8, -1, 1.1 } },
-			{ detail = 2 }
+			{ detail = 1 }
 		):Paint(0xBFEAFF),
 		0,
 		5.3,
@@ -320,25 +320,18 @@ kit["train/large_2"] = {
 	most = 3200,
 	make = function(make)
 		local Shape = make.Shape
-		local chair = Shape.box(
-			Vector3.new(5.8, 2.2, 5),
-			{ round = 0.9, steps = 1, cells = 2, bulge = 0.3, colour = 0x3BC27A }
-		):Move(0, 2.4, 0)
+		local chair = Shape.box(Vector3.new(5.8, 2.2, 5), { round = 0.9, steps = 1, colour = 0x3BC27A })
+			:Move(0, 2.4, 0)
 		chair:Add(
-			Shape.box(
-				Vector3.new(5.8, 5.4, 1.8),
-				{ round = 0.9, steps = 1, cells = 2, bulge = 0.3, colour = 0x3BC27A }
-			):Turn(-9, 0, 0),
+			Shape.box(Vector3.new(5.8, 5.4, 1.8), { round = 0.9, steps = 1, colour = 0x3BC27A })
+				:Turn(-9, 0, 0),
 			0,
 			5,
 			-2
 		)
 		for side = -1, 1, 2 do
 			chair:Add(
-				Shape.box(
-					Vector3.new(1.6, 3.2, 5),
-					{ round = 0.7, steps = 1, cells = 2, bulge = 0.2, colour = 0x2FA866 }
-				),
+				Shape.box(Vector3.new(1.6, 3.2, 5), { round = 0.7, steps = 1, colour = 0x2FA866 }),
 				side * 3.1,
 				3,
 				0
@@ -388,7 +381,8 @@ end
 
 -- A kitten's head and a horse's, flat: who may put something in here.
 local function badge(Shape: any, horse: boolean): any
-	local out = Shape.ball(Vector3.new(2, if horse then 2.6 else 1.8, 0.5), 2):Paint(CREAM)
+	local out = Shape.slab(Shape.Outline.circle(1, 10), 0.4, { colour = CREAM })
+		:Scale(1, if horse then 1.3 else 0.9, 1)
 	for side = -1, 1, 2 do
 		out:Add(
 			Shape.ball(Vector3.new(0.7, if horse then 1.3 else 1.1, 0.4), 1)
@@ -418,11 +412,11 @@ end
 kit["train/drawer"] = function(make)
 	local Shape = make.Shape
 	local out = Shape.new()
-	out:Add(Hand.box(Shape, 5, 0.5, 4, Hand.WOOD, 0.15), 0, 0.3, 0)
+	out:Add(Hand.box(Shape, 5, 0.5, 4, Hand.WOOD), 0, 0.3, 0)
 	for side = -1, 1, 2 do
-		out:Add(Hand.box(Shape, 0.5, 2.4, 4, MUSTARD, 0.15), side * 2.4, 1.3, 0)
+		out:Add(Hand.box(Shape, 0.5, 2.4, 4, MUSTARD), side * 2.4, 1.3, 0)
 	end
-	out:Add(Hand.box(Shape, 5, 2.4, 0.5, MUSTARD, 0.15), 0, 1.3, -1.9)
+	out:Add(Hand.box(Shape, 5, 2.4, 0.5, MUSTARD), 0, 1.3, -1.9)
 	out:Add(Hand.box(Shape, 5.4, 2.8, 0.5, 0x58C8F0, 0.15), 0, 1.4, 1.9)
 	out:Add(badge(Shape, false):Turn(0, 180, 0), 0, 1.4, -2.3)
 	out:Add(badge(Shape, false), 0, 1.4, 2.3)
@@ -434,11 +428,11 @@ kit["train/trunk"] = {
 	make = function(make)
 		local Shape = make.Shape
 		local out = Shape.new()
-		out:Add(Hand.box(Shape, 10, 0.6, 7, Hand.WOOD, 0.2), 0, 0.4, 0)
+		out:Add(Hand.box(Shape, 10, 0.6, 7, Hand.WOOD), 0, 0.4, 0)
 		for side = -1, 1, 2 do
-			out:Add(Hand.box(Shape, 0.7, 4.4, 7, PLUM, 0.2), side * 4.9, 2.4, 0)
-			out:Add(Hand.box(Shape, 10.2, 4.4, 0.7, PLUM, 0.2), 0, 2.4, side * 3.4)
-			out:Add(Hand.box(Shape, 1.1, 4.8, 7.6, MUSTARD, 0.2), side * 3.4, 2.4, 0)
+			out:Add(Hand.box(Shape, 0.7, 4.4, 7, PLUM), side * 4.9, 2.4, 0)
+			out:Add(Hand.box(Shape, 10.2, 4.4, 0.7, PLUM), 0, 2.4, side * 3.4)
+			out:Add(Hand.box(Shape, 1.1, 4.8, 7.6, MUSTARD), side * 3.4, 2.4, 0)
 		end
 		out:Add(Hand.box(Shape, 8, 3, 5.4, NIGHT), 0, 1.6, 0)
 		out:Add(Hand.box(Shape, 10.6, 1, 7.4, PLUM, 0.4):Turn(62, 0, 0), 0, 7.4, 5.4)
