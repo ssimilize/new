@@ -146,6 +146,10 @@ The way out of a fight hangs upper LEFT: at 568x320 it lay over the power button
 - Who may ask me: the last row of the settings; systems/folk keeps it and asks one question at a time.
 - F2 and F3, LB and RB: set the second and the third friend down, or whistle them back. On the map every ranch of somebody else has a face: a tap visits.
 - `Kit.Ladder{ Dizzy = fn() -> false | 1..0 }`: a size she only holds a moment longer.
+- `Hud:Goal({ x, z, y? } | nil)`: where the story's next goal lies (systems/story says it). A small light at the edge of the screen points
+  there only while it is out of sight, on a free seat: never on the stick, the jump button, a face or the prompt. No fourth mark.
+- A size whose lights are not there never shines. When the next body wants exactly one more, the dark hole shows what would fill it
+  (`shared/Fits`: egg, book, lamp of the giant, sash). Pictures: `python labs/hud/dry.py dark --size 568x320`.
 
 ## Friends on Roblox find each other
 

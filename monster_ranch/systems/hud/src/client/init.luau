@@ -24,8 +24,12 @@
 	      the control in this place, for what flies into it
 	  Hud:Where() -> Vector3?      where I am        Hud:Lead() -> { id, line, ... }?     whom I ride
 	  Hud:Marks() -> { { x, z, icon, colour } }      the pins that are shown, for the map
+	  Hud:Goal({ x, z, y? } | nil)      the next thing of the story: nothing while she can see it, else a little light at
+	                                    the edge of the screen whose needle shows the way (never on a thumb or a face)
 	  Hud:Hide(user)      somebody I do not want to see: no signs, asks, joining, boarding, gate, in both directions
 	  Hud:Hidden(player, other) -> boolean      is it so between these two? One of them is me. The same call is on the server
+	  Hud:Pal(user) -> Vector3?, why      where a friend on Roblox is, also far away; why: nobody can go there now (Pals.luau)
+	  Hud:Pals() -> { { user, uid, why } }   Hud:Go(user)   Hud:Call()   Hud:Face{ User, Side, Friend }     her picture; to her; "come!"
 	  Hud:Knows(land) -> boolean   have I been there, or found somebody who lives there?   Hud:Found(line) -> boolean
 	  Hud:Lit(size)
 	      the great moment of the ladder: this size glows for the first time (0 to 3). It glows until it is taken
@@ -67,8 +71,10 @@ local Keys = require(script.Keys) :: any
 local Trick = require(script.Trick) :: any
 local Gift = require(script.Gift) :: any
 local Roblox = require(script.Roblox) :: any
+local Pals = require(script.Pals) :: any
 
 local Lands = require(ReplicatedStorage.Content.Lands) :: any
+local Fits = require(ReplicatedStorage.Systems.Hud.Fits) :: any
 local Stuffs = require(script.Kit.Stuffs) :: any
 
 local Hud = { Name = "Hud", Kit = Kit, Roblox = Roblox, Screens = { "Map", "Settings", "Photo" } }
@@ -77,7 +83,7 @@ local ctx: any
 local Env: any, Make: any, Motion: any
 local layer: any
 local world: any
-local finger: any, wishes: any, answer: any, trick: any, gift: any
+local finger: any, wishes: any, answer: any, trick: any, gift: any, pals: any
 local puts: { [string]: any } = {}
 local quiet: { [string]: boolean } = {}
 local info = Live.Value(nil :: any) -- { mirror, centre }
@@ -141,6 +147,43 @@ local function thumb(): Rect?
 	end
 	local x = if info().mirror then 0 else whole.X - wide
 	return Rect.new(x, whole.Y - high, x + wide, whole.Y)
+end
+
+-- Where Roblox's own stick and jump button lie, in points; none without a touch screen.
+local function fingers(): { Rect }
+	if not UserInputService.TouchEnabled then
+		return {}
+	end
+	local screen, scale, whole = layer.AbsoluteSize, scaleOf(), sizeOf()
+	local small = math.min(screen.X, screen.Y) <= 500
+	local stick = (if small then Vector2.new(130, 120) else Vector2.new(260, 260)) / scale
+	local jump, half = whole - centreOf(), (if small then 40 else 65) / scale -- Roblox does not mirror it
+	return {
+		Rect.new(0, whole.Y - stick.Y, stick.X, whole.Y),
+		Rect.new(jump.X - half, jump.Y - half, jump.X + half, jump.Y + half),
+	}
+end
+
+-- All that a pointer must leave free: the thumbs, every button that stands on the glass, the words at the top.
+local function glass(): { Rect }
+	local boxes = fingers()
+	for id, put in puts do
+		if put.root and put.out < 0.5 and id ~= "toast" then
+			local function add(gui: any)
+				if gui:IsA("GuiButton") and gui.Visible then
+					local at, size =
+						(gui.AbsolutePosition - layer.AbsolutePosition) / scaleOf(),
+						gui.AbsoluteSize / scaleOf()
+					table.insert(boxes, Rect.new(at.X - 3, at.Y - 3, at.X + size.X + 3, at.Y + size.Y + 3))
+				end
+			end
+			add(put.root)
+			for _, one in put.root:GetDescendants() do
+				add(one)
+			end
+		end
+	end
+	return boxes
 end
 
 local function arrange(put: any)
@@ -295,6 +338,10 @@ end
 
 function Hud:Mark(id: string, mark: any): () -> ()
 	return world.Mark(id, mark)
+end
+
+function Hud:Goal(goal: any?)
+	world.Goal(goal)
 end
 
 function Hud:Quiet(why: string, on: boolean)
@@ -492,6 +539,28 @@ local function blocks()
 	end)
 end
 
+-- ─── Friends on Roblox who are here ──────────────────────────────────────────────────
+
+function Hud:Pal(user: number): (Vector3?, any)
+	return pals.Where(user)
+end
+
+function Hud:Pals(): { any }
+	return pals.List()
+end
+
+function Hud:Go(user: number)
+	pals.Go(user)
+end
+
+function Hud:Call()
+	pals.Call()
+end
+
+function Hud:Face(props: any): any
+	return pals.Face(props)
+end
+
 -- ─── The map ─────────────────────────────────────────────────────────────────────────
 
 local been: { [string]: boolean } = { toon = true }
@@ -538,6 +607,31 @@ function Hud:Knows(land: string): boolean
 	return false
 end
 
+-- What the one dark hole on the ladder shows (NUMBERS.md 22.7). A fight has its own lights: there nothing.
+local fitted = ""
+local function fitting()
+	local Store = ctx.Store
+	local icon, pool = nil :: string?, Store:Get("session.Big.pool") or 0
+	if not quiet.fight then
+		local pages = 0
+		for _ in Store:Get("profile.Friends.book") or {} do
+			pages += 1
+		end
+		icon = Fits.what({
+			grants = Store:Get("profile.Big.grants"),
+			pages = pages,
+			step = Store:Get("profile.Home.step") or 1,
+			wins = Store:Get("profile.Folk.wins") or 0,
+			egg = next(Store:Get("profile.Nests.eggs") or {}) ~= nil,
+		})
+	end
+	local now = if icon then icon .. pool else ""
+	if now ~= fitted then
+		fitted = now
+		Kit.Fits(if icon then { icon = icon, pool = pool } else nil)
+	end
+end
+
 -- Two savings in a row have failed (Kernel.Saves): a clock hangs on the map, and one label says so, until one goes through again.
 local unsaved: any
 
@@ -565,6 +659,10 @@ local function map()
 			else colour:Lerp(Color3.fromRGB(233, 236, 246), 0.78) -- folded, under cloud
 	end
 	local at = Live.Value(Vector2.new(0.5, 0.5))
+	local near, drawn = Live.Value({} :: { any }), ""
+	local function share(x: number): number
+		return math.floor(math.clamp((x / 1300 + 1.5) / 3, 0.08, 0.92) * 30) / 30
+	end
 	Hud:Put("map", function()
 		return Kit.Pressable({
 			Do = function()
@@ -596,6 +694,20 @@ local function map()
 				On = on,
 				Children = {
 					art,
+					function() -- where my friends are: two at most, it is small
+						local faces = {}
+						for index, one in near() do
+							faces[index] = pals.Face({
+								User = one.user,
+								Side = 20,
+								Friend = true,
+								Name = "Pal" .. index,
+								Position = UDim2.fromScale(one.u, one.v),
+								ZIndex = 3,
+							})
+						end
+						return faces
+					end,
 					function()
 						return if unsaved()
 							then Kit.Icon("clock", {
@@ -635,6 +747,17 @@ local function map()
 			local u = math.clamp((here.X / 1300 + 1.5) / 3, 0.08, 0.92)
 			local v = math.clamp((here.Z / 1300 + 1.5) / 3, 0.08, 0.92)
 			at(Vector2.new(math.floor(u * 60) / 60, math.floor(v * 60) / 60))
+		end
+		local list, text = {}, ""
+		for index, one in pals.List() do
+			if index <= 2 then
+				list[index] = { user = one.user, u = share(one.x), v = share(one.z) }
+				text ..= string.format("%d %.2f %.2f ", one.user, list[index].u, list[index].v)
+			end
+		end
+		if text ~= drawn then
+			drawn = text
+			near(list)
 		end
 	end, { name = "Map", hz = 2 })
 end
@@ -834,6 +957,8 @@ function Hud.Init(context)
 		scale = scaleOf,
 		size = sizeOf,
 		thumb = thumb,
+		fingers = fingers,
+		glass = glass,
 		layer = function()
 			return layer
 		end,
@@ -881,6 +1006,22 @@ function Hud.Init(context)
 		end,
 	}
 	wishes, trick, gift = Wishes(tools), Trick(tools), Gift(tools)
+	local friends: any = table.clone(tools)
+	friends.ctx = ctx
+	friends.toast = function(one)
+		Hud:Toast(one)
+	end
+	friends.typing = function()
+		return Keys.typing(Env)
+	end
+	friends.letter = function()
+		return Keys.letter(Enum.KeyCode.E)
+	end
+	friends.busy = function()
+		return next(quiet) ~= nil
+	end
+	pals = Pals(friends)
+	pals.start()
 	answer = Answer({
 		Env = Env,
 		Kit = Kit,
@@ -897,7 +1038,7 @@ function Hud.Init(context)
 	local Touch = require(Core.UI.Touch)
 	for _, name in { "E", "ButtonY" } do
 		ctx.Bin:Add(Touch.Keep(name, function(): boolean
-			return Env.peek(world.Prompted) ~= nil
+			return Env.peek(world.Prompted) ~= nil or pals.Open()
 		end))
 	end
 	ctx:OnStep(function()
@@ -906,7 +1047,9 @@ function Hud.Init(context)
 		world.step()
 		answer.step()
 		gift.step(1 / 8, next(quiet) ~= nil)
+		pals.step(1 / 8, next(quiet) ~= nil or gift.Open())
 	end, { name = "World", hz = 8 })
+	ctx:OnStep(fitting, { name = "Fits", hz = 1 })
 
 	-- M or right on the cross: the map. T or left: whom I ride. A question or a page that is open keeps its keys.
 	local function key(code: Enum.KeyCode)
@@ -943,7 +1086,9 @@ function Hud.Init(context)
 			key(input.KeyCode)
 		end
 		if not taken and (input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonY) then
-			world.Press(true)
+			if not world.Press(true) then
+				pals.Press() -- nothing here to do: to the friend who has called
+			end
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)

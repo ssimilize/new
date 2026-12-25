@@ -8,6 +8,8 @@
 	  its needle shows the way.
 	  There are three marks and never two of a kind (NUMBERS.md 21.5): now, today, this week. Within one of them the highest
 	  order wins, then the newest.
+	  The next goal is no mark: where she can see it the light on her shoulder is enough. Out of sight a little light waits
+	  at the edge of the screen and its needle shows the way; it lies on no thumb, no face and nothing that can be pressed.
 	  Neither lies on her: what would cover the monster one rides goes to its side. Nor does the prompt lie on
 	  the face of whoever stands or sits at its place (a guest in the bowl, a friend, a wild one): it goes beside it.
 	  And neither lies on what stands on the glass: under the flags and the map it hangs lower.
@@ -355,6 +357,164 @@ return function(ctx: any, Kit: any, tools: any): any
 		return list
 	end
 
+	-- ─── The way to the next goal ────────────────────────────────────────────────────
+
+	local goal: any = nil -- { x, z, y? }
+	local arrow: any = nil -- { frame, destroy, turn }, only while the goal is out of sight
+	local HERE, SAME = 30, 40 -- studs: she is there; a pin so near the goal shows the way itself
+	local HALF = 22 -- of the pointer with its needle
+
+	local function make(): any
+		local made: any = { time = 0 }
+		made.destroy = Make.mount(tools.layer(), function()
+			made.turn = Live.Value(0)
+			made.frame = Make("Frame", {
+				Name = "Goal",
+				BackgroundTransparency = 1,
+				AnchorPoint = V2(0.5, 0.5),
+				Size = UDim2.fromOffset(40, 40),
+				ZIndex = 2,
+				Children = {
+					Kit.Patch({
+						Tone = "page",
+						Sewn = false,
+						Round = 16,
+						Seed = 5,
+						Size = UDim2.fromOffset(32, 32),
+						AnchorPoint = V2(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						ZIndex = 1,
+					}),
+					Kit.Bead({
+						Size = 18,
+						Free = true,
+						AnchorPoint = V2(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						ZIndex = 2,
+					}),
+					Make("Frame", {
+						Name = "Way",
+						BackgroundTransparency = 1,
+						AnchorPoint = V2(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromOffset(60, 6),
+						Rotation = made.turn,
+						ZIndex = 0,
+						Children = {
+							Kit.Needle({
+								Size = 24,
+								AnchorPoint = V2(1, 0.5),
+								Position = UDim2.fromScale(1, 0.5),
+							}),
+						},
+					}),
+				},
+			})
+			made.scale = Make("UIScale", { Parent = made.frame })
+			Motion.spring(1.9, 3.4, 0.5, function(p)
+				made.grown = p
+				made.scale.Scale = math.max(0.01, p)
+			end):To(1)
+			return made.frame
+		end)
+		return made
+	end
+
+	-- Which way one has to turn, on the glass, for a place that is not in the picture.
+	local function wayTo(p: Vector2, before: boolean, size: Vector2): Vector2
+		local way = p - size / 2
+		if not before then
+			way = -way
+			way = V2(way.X, math.abs(way.Y) + size.Y * 0.2)
+		end
+		return if way.Magnitude < 1 then V2(0, 1) else way
+	end
+
+	-- On the ring around the middle, as near to the true way as a free place allows; past a crowded edge a ring further in.
+	local function seat(way: Vector2, size: Vector2): Vector2
+		local taken = tools.glass()
+		if shown and shown.frame.Visible then
+			local x, y = shown.frame.Position.X.Offset, shown.frame.Position.Y.Offset
+			table.insert(taken, Rect.new(x - 31, y - 80, x + 31, y))
+		end
+		for _, made in pinned do
+			local x, y = made.frame.Position.X.Offset, made.frame.Position.Y.Offset
+			table.insert(taken, Rect.new(x - 19, y - 64, x + 19, y))
+		end
+		local middle, room = size / 2, V2(size.X / 2 - 30, size.Y / 2 - 30)
+		local true_ = math.atan2(way.Y, way.X)
+		for step = 0, 71 do
+			local turn = math.ceil(step / 2) * math.rad(5) * (if step % 2 == 1 then 1 else -1)
+			local d = V2(math.cos(true_ + turn), math.sin(true_ + turn))
+			local edge = d / math.max(math.abs(d.X) / room.X, math.abs(d.Y) / room.Y)
+			for _, out in { 1, 0.78, 0.6 } do
+				local p = middle + edge * out
+				local free = true
+				for _, box in taken do
+					if
+						p.X + HALF > box.Min.X
+						and p.X - HALF < box.Max.X
+						and p.Y + HALF > box.Min.Y
+						and p.Y - HALF < box.Max.Y
+					then
+						free = false
+						break
+					end
+				end
+				if free then
+					return p
+				end
+			end
+		end
+		return middle
+	end
+
+	local function lead(dt: number, size: Vector2)
+		local wanted: Vector2? = nil
+		if goal and not quiet() then
+			local at, here = ground(goal), me()
+			local p, before = onGlass(at + Vector3.new(0, 3, 0))
+			-- once shown it goes only when the goal is well inside, so that it does not blink at the edge
+			local in_ = if arrow then 48 else 20
+			local inside = before and p.X > in_ and p.X < size.X - in_ and p.Y > in_ and p.Y < size.Y - 12
+			local there = here and away(here, goal) < HERE
+			local pinnedThere = false
+			for _, made in pinned do
+				local of = ground(made.one)
+				pinnedThere = pinnedThere or away(of, goal) < SAME
+			end
+			if not inside and not there and not pinnedThere then
+				wanted = wayTo(p, before, size)
+			end
+		end
+		if not wanted then
+			if arrow then
+				arrow.destroy()
+				arrow = nil
+			end
+			return
+		end
+		arrow = arrow or make()
+		local p = seat(wanted, size)
+		-- it slides to its seat, it does not jump
+		local from = arrow.at or p
+		arrow.at = from:Lerp(p, if dt > 0 then 1 - math.exp(-dt * 14) else 1)
+		arrow.frame.Position = UDim2.fromOffset(arrow.at.X, arrow.at.Y)
+		local d = wanted
+		arrow.turn(math.floor(math.deg(math.atan2(d.Y, d.X)) + 0.5))
+		if not Env.calm() and (arrow.grown or 0) > 0.95 then
+			arrow.time += dt
+			arrow.scale.Scale = 1 + 0.07 * math.sin(arrow.time * 4)
+		end
+	end
+
+	-- The next thing of the story, or nil.
+	function World.Goal(next: any?)
+		assert(next == nil or next.x and next.z, "Hud:Goal needs a place")
+		goal = next
+		World.follow()
+	end
+
 	-- ─── Every frame, while there is something to follow ─────────────────────────────
 
 	local following = false
@@ -499,14 +659,7 @@ return function(ctx: any, Kit: any, tools: any): any
 			if not inside then
 				-- on a bow around the middle, in the direction one has to turn
 				local middle = size / 2
-				local way = p - middle
-				if not before then
-					way = -way
-					way = V2(way.X, math.abs(way.Y) + size.Y * 0.2)
-				end
-				if way.Magnitude < 1 then
-					way = V2(0, 1)
-				end
+				local way = wayTo(p, before, size)
 				local room = V2(size.X / 2 - 52, size.Y / 2 - 52)
 				local fit = 1 / math.max(math.abs(way.X) / room.X, math.abs(way.Y) / room.Y)
 				local edge = middle + way * fit
@@ -514,6 +667,16 @@ return function(ctx: any, Kit: any, tools: any): any
 				local box = tools.thumb()
 				if box and x > box.Min.X - 30 and x < box.Max.X + 30 and y > box.Min.Y - 6 then
 					y = box.Min.Y - 6
+				end
+				for _, held in tools.fingers() do -- never under a thumb: beside it
+					if
+						x + 19 > held.Min.X
+						and x - 19 < held.Max.X
+						and y > held.Min.Y
+						and y - 52 < held.Max.Y
+					then
+						x = if held.Min.X < size.X / 2 then held.Max.X + 23 else held.Min.X - 23
+					end
 				end
 				x += slide(made, aside(made, body, x, 19, y - 50, y - 14), dt)
 				made.turn(math.floor(math.deg(math.atan2(way.Y, way.X)) + 0.5))
@@ -534,18 +697,19 @@ return function(ctx: any, Kit: any, tools: any): any
 			made.away(not inside)
 			made.frame.Position = UDim2.fromOffset(x, y)
 		end
-		following = shown ~= nil or next(pinned) ~= nil
+		lead(dt, size)
+		following = shown ~= nil or next(pinned) ~= nil or goal ~= nil
 		return following
 	end
 
 	function World.follow()
-		if (shown or next(pinned)) and not following then
+		if (shown or next(pinned) or goal) and not following then
 			following = true
 			tools.free(function()
 				Motion.run(frame)
 			end)
 		end
-		if shown or next(pinned) then
+		if shown or next(pinned) or goal or arrow then
 			frame()
 		end
 	end
