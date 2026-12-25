@@ -6,7 +6,7 @@ Newest last. A session that takes this lane over reads the tail first.
 - 2026-12-24T04:25:08Z doing: sound: 48 own sounds for tricks and finales, then hero shows and dream worlds
 
 ## The open world (24 Dec 2026, this is the present state)
-1. **No human ear has heard any of this.** It is measured: loudness, length, spectrum, what a phone speaker loses, how far two sounds are apart.
+1. **The owner has heard sixteen sounds (25 Dec, 00:47Z) and keeps them all:** 8 s of the songs of toon plush jelly clay foil painted film fluff, the growls of staticat jellow pebblet in four sizes, a Hill that wakes, a fight in Toon, the nights of Toon Plush Jelly. Do not rework these without a reason from the owner. **No human ear has heard the rest.** It is measured: loudness, length, spectrum, what a phone speaker loses, how far two sounds are apart.
 2. Bodies are heard: `size`, `step`, `drop` (four sizes x nine stuffs), `clash`, `lights`, `ring.*`, `hold.*` in `Stage/Sizes.luau`; the light itself (`light`, `light.pour|fly|lies`), `heart.fly` and the giant under the home in `Golden.luau`; growls of all 36 families in four octaves in `Voices.luau`.
 3. Powers (twelve, four bodies), Hills (`hill.gong`: far away late, soft, dull), `call` (chords of the nine lands), minute one (`shape.out`, `shape.lit`, `light.catch`, `shloop`), `topple`, `home.*`, `work` in `Stage/Wilds.luau`. In the ring the twelve powers have sounds of their own: `ring.power`, `ring.ready` in `Duels.luau`; a film with them: `labs/heard`.
    Every day (`Days.luau`: crumbs, off and on, the jump, morning, trick learnt, nightcap, dizzy, stitch, egg, bow, flags, paw), pokes and clouds (`Touches.luau`), ten laws of the weather in one bar each (`Weathers.luau`, `law.<coat>`). Loudness set and measured (24 Dec).
@@ -24,7 +24,7 @@ Newest last. A session that takes this lane over reads the tail first.
 - StageMusic 26 of 26. It was red because new sounds were missing on `tools/listen.md`, and out of time on an overloaded PC (90 s when it gets its turn).
 - StageSizes 15 of 16: the spec counted three beginnings of a fight instead of eight, mended in 2f7f8016, repeat stands in the queue.
 - 263 sounds of `wilds` have their loudness (each within 1.5 dB), none shrill, none lost on a phone. Four have a voice at its limit: poke/3/paint, ring.power/float, ring.stuff/ink, ring.stuff/paint.
-- Film with sound: `build/heard/powers.mp4` (27 s, twelve powers and the light; needs no Studio). Page for the owner's ears: `build/listen/hear` (`audio/studio/hear.py`, 16 sounds, 2 min 15 s, one question); the LEAD sends it.
+- Film with sound: `build/heard/powers.mp4` (27 s, twelve powers and the light; needs no Studio). Page for the owner's ears: `build/listen/hear` (`audio/studio/hear.py`, 16 sounds, 2 min 15 s, one question): sent and answered. Later pages in the same way.
 - What a machine cannot judge: whether a tune is pretty, stays in the head, or gets on one's nerves; whether the night feels like night.
 - In the queue: StageSizes, then `build/sound/lands.sh` (the three lands and their fights as wav, day against night in numbers).
 
