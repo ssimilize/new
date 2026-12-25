@@ -15,7 +15,7 @@ LEFT_OUT = {"core/client/Stage", "core/client/Critters", "core/client/World", "c
 
 
 def copy(to: Path, out: set):
-    for folder in ("packages", "content", "core", "boot", "scripts", "systems/hud"):
+    for folder in ("packages", "content", "core", "boot", "scripts", "systems/hud", "systems/hills"):  # hills: the map shows their patches
         base = ROOT / folder
 
         def leave(where, names):

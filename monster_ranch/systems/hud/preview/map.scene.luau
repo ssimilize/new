@@ -72,6 +72,18 @@ return function(s)
 			c.kernel.Store:ApplyPatches({
 				{ "global.Home", { sites = sites } },
 				{ "session.Home", { friends = { u74 = true, u71 = true } } },
+				-- of her land's Hills: one met and beaten alone by two of her families, one the gong is for, one she never met
+				{
+					"profile.Hills",
+					if days == 0
+						then { helped = {}, beat = {}, paws = {} }
+						else {
+							helped = { g_toon_1 = 2 },
+							beat = { g_toon_2 = true },
+							paws = { g_toon_1 = { staticat = true, budling = true, inklet = true } },
+						},
+				},
+				{ "global.Hills", { coming = if days == 0 then "g_toon_1" else "g_toon_2" } },
 				-- one friend is up in the plush land, the other one in a dream (first evening: one, not far from me)
 				{
 					"session.Hud",

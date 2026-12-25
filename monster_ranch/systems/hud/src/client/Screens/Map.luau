@@ -4,6 +4,7 @@
 	A folded land that has its day says how many mornings are left (content/Opening). The little house is home: a tap goes there.
 	On the left stand the friends on Roblox who are here (Hud:Pals), in a loop of gold: each has her face on the quilt where she is NOW, and a
 	tap on one of the two goes there. Who is in a dream, a film, a night or behind a shut gate is pale and has a sign. The hand calls them: "come!"
+	Under the quilt the Hills of the land that was tapped (HillRows).
 	Below them the ranches, with a little house at the face of the owner, small on the quilt (not those of friends who are here) and large beside it, where a tap visits: ranches
 	lie closer together than thumbs. Those of friends first; the hidden ones not at all.
 ]]
@@ -12,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands) :: any
 local Live = require(ReplicatedStorage.Packages.Live)
 local Opening = require(ReplicatedStorage.Content.Opening) :: any
+local HillRows = require(script.Parent.Parent.HillRows) :: any
 
 local OVER = 5 -- so far one patch lies over the next
 local SIDE = 1300
@@ -40,7 +42,13 @@ return {
 			Name = "Map",
 			BackgroundTransparency = 1,
 			AnchorPoint = CENTRE,
-			Position = UDim2.new(0.5, 0, 0.5, 12),
+			-- a little up when the Hills hang under it
+			Position = UDim2.new(
+				0.5,
+				0,
+				0.5,
+				if ReplicatedStorage.Systems:FindFirstChild("Hills") then -6 else 12
+			),
 			Size = UDim2.fromOffset(wide, high),
 		})
 		local stop: any
@@ -451,6 +459,7 @@ return {
 				table.insert(children, face)
 			end
 			table.insert(children, home())
+			table.insert(children, HillRows.Build(ctx, said, wide))
 			local lead = Hud:Lead()
 			table.insert(
 				children,

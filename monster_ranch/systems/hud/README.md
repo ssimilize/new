@@ -155,6 +155,9 @@ The way out of a fight hangs upper LEFT: at 568x320 it lay over the power button
   (`profile.Hud.grown`). The rules: `shared/Grow`.
 - At home (90 studs) with nothing going on, the ladder folds to the body she is after eight quiet seconds. A change, a tap (the first
   one only opens it), a size key, a wish, a heart or a finger on a size opens it (`Kit.Fold`, `Kit.Stir`).
+- Under the map (`client/HillRows`): one patch for each Hill of the tapped land she knows. Face in chalk until she has met it, gold
+  paw and up to eight family paws from `profile.Hills.paws`, a dyed cloud while `global.Hills.coming` or `.awake` is it. A tap
+  plants a flag at its door. No word.
 
 ## Friends on Roblox find each other
 
