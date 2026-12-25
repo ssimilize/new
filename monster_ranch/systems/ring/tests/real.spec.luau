@@ -15,11 +15,11 @@ return function(t)
 		}
 		local p = h:Join()
 		w.p = p
-		for _, reason in
-			{ "friend", "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon" }
-		do
+		-- Not the twelfth light: that evening her three grow by themselves (friends, Abreast).
+		for _, reason in { "friend", "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff" } do
 			w.Big:Grant(p, reason)
 		end
+		assert(w.Big:Pool(p) < 12, "her three would grow by themselves")
 		w.ids = {}
 		for n, line in { "staticat", "budling", "inklet" } do
 			w.ids[n] = w.Friends:Join(p, { line = line, stuff = "ink", way = "giveBack", start = 3 })
