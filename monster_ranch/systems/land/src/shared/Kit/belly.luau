@@ -4,7 +4,9 @@
 local HALF, WIDE = 65, 94 -- studs along the zip to each side; from the zip to where the cloth goes into the ground
 local HIGH, CREST = 21, 13 -- how high it is, and how far from the zip
 local SEAM = 2 -- half of a seam, 3 studs wide in the world
-local FIRST, SECOND = 0xFFEBD6, 0xFFDFC8
+-- Two cloths, printed along the grid, so that no edge costs a triangle: a mattress with blue stripes, and a check in pink.
+local FIRST, STRIPE = 0xFFEBD6, 0x9CCBEA
+local SECOND, CHECK = 0xFFD3DA, 0xF7AFC2
 local ROSE, THREAD, LINING = 0xF29DB6, 0xFFFBF2, 0xE8628A
 local TAPE, GOLD, BRIGHT = 0x3A3178, 0xFFC83D, 0xFFE37A
 local EVERY = 9.4 -- studs from tooth to tooth
@@ -79,8 +81,8 @@ local function half(make, side: number, badge: (any) -> any): any
 			local colour = if z < ALONG[1]
 				then TAPE
 				elseif seam or math.abs(z - ALONG[1]) < SEAM then ROSE
-				elseif square % 2 == 0 then FIRST
-				else SECOND
+				elseif square % 2 == 0 then (if i % 2 == 0 then FIRST else STRIPE)
+				else (if (i + k) % 2 == 0 then SECOND else CHECK)
 			quad(rows[i][k], rows[i + 1][k], rows[i + 1][k + 1], rows[i][k + 1], colour)
 		end
 	end
