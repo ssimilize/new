@@ -36,6 +36,7 @@ local Vector2, Vector3, Color3 = roblox.Vector2, roblox.Vector3, roblox.Color3
 local CFrame = require("./runtime/FixedCFrame")
 
 local FRAME = 1 / 60
+local BEAT = 0.1 -- seconds: the longest step the server takes at once
 local PIECE = 8 * 1048576 -- bytes of triangles and pixels that wait to be written
 local LONGEST = 120 -- seconds of game time a scene may wait for something
 
@@ -323,14 +324,16 @@ local function frames(seconds: number, dt: number)
 	while left > 1e-9 do
 		local step = math.min(dt, left)
 		left -= step
-		server.adapters.advance(step)
-		s._second = (s._second or 0) + step
-		if s._second >= 1 - 1e-9 then
-			s._second = 0
+		-- The server steps in every frame, as in the game: its jobs (the sending of states is one) know when they are due. Once a second was too seldom for all that
+		-- pulls, follows or hugs ten times a second. A long frame goes in tenths, or such a job would miss its turns in it.
+		local ahead = step
+		while ahead > 1e-9 do
+			local beat = math.min(BEAT, ahead)
+			ahead -= beat
+			server.adapters.advance(beat)
 			if server.adapters._step then
 				server.adapters._step()
 			end
-			server.kernel.State:FlushAll()
 		end
 		s.c.world:Frame(step)
 		store:write(PIECE)
