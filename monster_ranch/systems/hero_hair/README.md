@@ -143,7 +143,7 @@ What it learned the hard way:
 | `tools/live.py <out> <piece>,<hair> ...` | films of what a piece does: near, run, flight, dive, awakening, or `--feel love`, `--times` |
 | `tools/mirror.py` | a private copy of the game to film from while other sessions edit the tree |
 | `tools/table.py` | writes the triangles of every piece into the table below |
-| `tools/outline.luau [ids]`, then `tools/outline.py` | the outline of every hairstyle from behind and from the side at 60 pixels, in seconds and without a picture, and which two are most alike (above 0.88 a child cannot tell them apart) |
+| `tools/outline.luau [ids]`, then `tools/outline.py` | the outline of every hairstyle from behind and from the side at 60 pixels, in seconds and without a picture, and which two are most alike (above 0.88 a child cannot tell them apart). `outline sets` does it for whole outfits: on 24 Dec no two of 40 came nearer than 0.78, so the small round bobs, alike by themselves, are not under their hats |
 | `tools/far.luau <name> [rosecoil,...]` | all hairstyles as others see them from afar, front and back, on one page |
 | `tools/before.luau <folder> [duskfall,sharkhood]`, `tools/strip.py` | every head piece as it is now, and before-and-after strips of two folders |
 
