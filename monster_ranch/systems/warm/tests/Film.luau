@@ -93,6 +93,10 @@ return function(s, options)
 					h:Invoke(q, "Warm.Glow", {})
 				end
 			end
+			local see, soon = w.see(), h.kernel.Clock.Unix() + 3
+			if see and see.phase == "soon" and see.call and see.call > soon then
+				see.call = soon -- a film does not wait until the giants have gone to sleep
+			end
 			if w.see() and w.see().phase == phase then
 				return true
 			end

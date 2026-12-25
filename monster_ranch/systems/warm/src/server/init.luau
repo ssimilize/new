@@ -193,7 +193,7 @@ local function heard(facts: { any }, now: number)
 	for _, fact in facts do
 		if fact.what == "warm" then
 			local long = Config.CALL + Config.RISE + Config.UP + Config.DOWN + Config.NAP
-			Hour.claim(hour, Hills:Claim(now + 2, long, "warm"))
+			Hour.claim(hour, Hills:Claim(now + 2, long, "warm", { first = true }))
 		elseif fact.what == "call" then
 			ctx.Bus:Publish("Called", nil, { land = see.land, at = now })
 		elseif fact.what == "rise" then
