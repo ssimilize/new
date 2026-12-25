@@ -203,6 +203,25 @@ function Fighter:Act(name: string, seconds: number?)
 	return self.body:Do(name, { seconds = seconds })
 end
 
+-- A copy does not have the pose of its bones: it stood there torn to pieces, a hat above the picture and a leg beside it (bus 6).
+local function pose(from: any, to: any)
+	for _, bone in from:GetChildren() do
+		local twin = if bone:IsA("Bone")
+				or bone:IsA("BasePart")
+				or bone:IsA("Model")
+			then to:FindFirstChild(bone.Name)
+			else nil
+		if twin then
+			if bone:IsA("Bone") then
+				twin.Transform = bone.Transform
+			end
+			pose(bone, twin)
+		end
+	end
+end
+
+local BURNS = 0.55 -- neon shines twice as bright as its colour: so much of it is that colour (design/engine-facts.md)
+
 function Fighter:Ghost(colour: Color3, see: number, was: any?): any
 	local model = was or self.body.model
 	local ok, copy = pcall(function()
@@ -211,6 +230,8 @@ function Fighter:Ghost(colour: Color3, see: number, was: any?): any
 	if not ok or not copy then
 		return nil
 	end
+	pose(model, copy)
+	colour = Color3.new(colour.R * BURNS, colour.G * BURNS, colour.B * BURNS)
 	for _, piece in copy:GetDescendants() do
 		-- What nobody sees on the body, its root and its sleeping effects, is not in its outline either.
 		if piece:IsA("BasePart") and piece.Transparency < 0.9 then

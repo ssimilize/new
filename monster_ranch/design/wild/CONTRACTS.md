@@ -224,7 +224,7 @@ Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival
 
 
          Of(player) -> fight | nil      Stop(id, why)      Slow(player, seconds) -> boolean: from the next question on every beat of her fight is so much longer, 1 s at most in all; false in no fight and between people      Habit(player) -> { 68 numbers }: with `habit` in Start somebody fights as she does
-Client   Fight() -> row | nil     Show()     Ask(user, cup)     Help(): the paw     Leave()          Cues Began(row) Changed Ended(won | nil)       puts `ring_*` prompts at who can be asked
+Client   Fight() -> row | nil     Show()     Ask(user, cup)     Help(): the paw     Leave()     Bows() -> row | nil     Cues Begins(row): before the first picture, pages close Began(row) Changed Ended(won | nil)       puts `ring_*` prompts at who can be asked
 Shared   Rules.clash(a, b) -> 1 | 0 | -1      Rules.step(fight, answers) -> result       Brains.pick(name, view, rng) -> body
                   Room.new(land, base) -> room: Clear(deep, wide) Step(dt) Back() Destroy()      what grows before a picture hops aside and home again (hold uses it too)
 Stage    while a fight stands, `Stage.Fx.Throw(place, element) -> done, place?` is the ring's, asked for every element of a burst: clods, drops, buttons of this land fly instead of blocks, flat and dusty things stay small for their distance, no cracks

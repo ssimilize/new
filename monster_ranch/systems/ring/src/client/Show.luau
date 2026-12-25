@@ -1646,12 +1646,17 @@ function Show:_middle(): (Vector3, number)
 	return Vector3.new((a.X / za + b.X / zb) / 2 * z, 0, -z), z * 0.13
 end
 
--- Do the bodies stand here that begin it? For a moment it also waits for the other three of the other one: its first pop may be any.
-local FOUR = 1.5
+-- Do the bodies stand here that begin it? For two seconds it also waits for the other sizes of both: the first pop may be any.
+local FOUR = 2
 
 function Show:Ready(): boolean
 	local it = self.it
 	local four = self.ctx.Critters.Foe(it.line, it.stuff, it.size + 1)
+	local me = self:_me()
+	if me then
+		local own = me.fighter
+		four = self.ctx.Critters.Mine(own.line, own.stuff, own.size + 1) and four
+	end
 	local all = it:Ready() and (four or self.clock > FOUR)
 	for _, person in self.people do
 		all = person.fighter:Ready() and all

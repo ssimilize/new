@@ -9,13 +9,14 @@
 	API
 	  Ring:Fight() -> row | nil         my fight: a row of `fights`
 	  Ring:Show() -> Show | nil         what one sees of it (hold takes the picture over from it)
-	  	  	  Ring:Help()                       I hold up the paw: from now on everybody may walk into my fight
+	  Ring:Bows() -> row | nil          a wild one has bowed to her and waits
+	  Ring:Help()                       I hold up the paw: from now on everybody may walk into my fight
 	  Ring:Ask(user, cup) -> ok, why     another player: shall we? 3 or 8 Big for both. When she has asked me: yes. Who may invite me whom, and
 	                                    the picture over a head, is folk's
 
 	Begins with a prompt over the wild one that has bowed (Wild.Bowed), joins with one over a fight near me. Out: the button at
 	the upper right, or Escape and B.
-	Cues   Began (row)   Changed ()   Ended (won | nil)
+	Cues   Begins (row): before anything of it is seen, whoever has a page open closes it   Began (row)   Changed ()   Ended (won | nil)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -52,6 +53,10 @@ end
 
 function Ring:Show(): any
 	return show
+end
+
+function Ring:Bows(): any
+	return doors and doors.bowed or nil
 end
 
 local function answer(asks)
@@ -246,6 +251,11 @@ local function begin(row)
 		leaving:Destroy()
 		leaving = nil
 	end
+	local Hud, Mount = ctx:Get("Hud"), ctx:Get("Mount")
+	ctx.Cue:Publish("Begins", row)
+	if Hud then
+		Hud:Quiet("fight", true)
+	end
 	show = Show.new(ctx, uid, row)
 	bar = Bar.new(ctx, show, {
 		Power = power,
@@ -259,7 +269,6 @@ local function begin(row)
 		point(show:Wants())
 		ctx.Cue:Publish("Changed")
 	end
-	local Hud, Mount = ctx:Get("Hud"), ctx:Get("Mount")
 	local most = show:Side().most
 	show.Landed = function(lent)
 		-- The first lights of her life, or those of a friend: a house glows on the ladder until she takes it.
@@ -286,9 +295,6 @@ local function begin(row)
 		end
 	end
 	table.clear(early)
-	if Hud then
-		Hud:Quiet("fight", true)
-	end
 	if Mount then
 		Mount:Take("ring")
 	end

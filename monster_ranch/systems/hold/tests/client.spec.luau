@@ -310,67 +310,55 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
-	it("neither its body nor the hands have come: she plays all the same, with two white mittens", function()
-		local _, _, c, hold = phone({ line = "staticat", stuff = "ink", size = 1, key = "w_1", way = "ring" })
-		local lap = hold:Lap()
-		local real, kit = lap.body, c.kernel.Core.World.Kit
-		lap.body = setmetatable({}, {
-			__index = function(_, name)
-				if name == "mesh" then
-					return nil
-				elseif type(real[name]) == "function" then
-					return function(_, ...)
-						return real[name](real, ...)
-					end
-				end
-				return real[name]
-			end,
-		})
-		for _, hand in lap.hands do -- the real loader is quick here: it has nothing to say any more
-			kit:Watch(hand.cup, function() end)
-			kit:Watch(hand.stroke, function() end)
-		end
-		local come = {}
-		kit.Expect = function()
-			return false
-		end
-		kit.Watch = function(_, thing, fn)
-			come[thing] = fn
-			return function() end
-		end
-		for thing in table.clone(lap.mittens) do
-			lap:_bare(thing)
-		end
-		local round = { size = t.Roblox.Vector3.new(0.4, 0.9, 0.3), at = t.Roblox.CFrame.new() }
-		for _, hand in lap.hands do
-			lap:_mitten(hand.stroke, round)
-			lap:_mitten(hand.cup, round)
-		end
-		expect(until_(c, 4, function()
-			return lap.phase == "play"
-		end)).toBe(true)
-		local seen = false
-		until_(c, 6, function()
-			for thing, mitten in lap.mittens do
-				local at = lap.base:PointToObjectSpace(mitten.part.Position)
-				seen = seen or at.Y > 0 and at.Magnitude < 8
-				expect((mitten.part.Position - thing:GetPivot().Position).Magnitude < 1).toBe(true)
+	it(
+		"its hands are still being made: nothing stands in for them, it waits in the grass and is lifted when they come",
+		function()
+			local _, _, c, hold =
+				phone({ line = "staticat", stuff = "ink", size = 1, key = "w_1", way = "ring" })
+			local first = hold:Lap()
+			local Lap, ctx, now = getmetatable(first), first.ctx, first.now
+			local kit = ctx.World.Kit
+			local real, come = kit.Expect, false
+			kit.Expect = function(...)
+				return come and real(...)
 			end
-			return seen
-		end)
-		expect(seen).toBe(true)
-		expect(until_(c, 30, function()
-			return lap.phase ~= "play"
-		end)).toBe(true)
-		-- The real one is there: its mitten goes. The others go with the hold.
-		local cup = lap.hands[1].cup
-		come[cup]()
-		expect(lap.mittens[cup]).toBeNil()
-		expect(next(lap.mittens) ~= nil).toBe(true)
-		kit.Watch = nil
-		lap:Destroy()
-		expect(next(lap.mittens)).toBeNil()
-	end)
+			local lap
+			c.world:Run(function()
+				lap = Lap.new(ctx, now, { x = 60, z = 0, y = 0 })
+			end)
+			local function step(seconds: number)
+				for _ = 1, seconds / FRAME do
+					c.world:Run(function()
+						lap:Step(FRAME)
+					end)
+					c:Advance(FRAME) -- its body is on its way
+				end
+			end
+			step(1.5)
+			expect(lap.phase).toBe("sit")
+			expect(math.abs(lap.put.Position.Y) < 0.3).toBe(true) -- its feet are on the ground
+			expect(lap:Eye().Position.Y < 2).toBe(true)
+			for _, hand in lap.hands do
+				expect(hand.cup:GetPivot().Position.Y < -1000).toBe(true)
+				expect(hand.stroke:GetPivot().Position.Y < -1000).toBe(true)
+			end
+			come = true
+			step(0.8)
+			expect(lap.phase).toBe("play")
+			expect(lap.put.Position.Y > 3).toBe(true)
+			expect((lap.hands[1].cup:GetPivot().Position - lap.put.Position).Magnitude < 4).toBe(true)
+			-- They never come: she plays down there, and nothing of her plays on for ever.
+			come = false
+			lap:Destroy()
+			c.world:Run(function()
+				lap = Lap.new(ctx, now, { x = 60, z = 0, y = 0 })
+			end)
+			step(7)
+			expect(lap.phase).toBe("play")
+			expect(math.abs(lap.put.Position.Y) < 0.6).toBe(true)
+			lap:Destroy()
+		end
+	)
 
 	it("nobody has to: it hops down by itself, and the server ends what never ends", function()
 		local h, p, c, hold =

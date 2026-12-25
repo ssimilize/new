@@ -45,7 +45,7 @@ local stick = { x = 0, y = 0, on = false } -- from a pad or keys, on its body
 local over: number? = nil -- seconds until the picture closes
 local leaving: any = nil -- the room of the last picture, while the plants hop home
 local door: (() -> ())? = nil -- the ribbon goes
-local soon = false -- the hands are made while the fight goes on
+local soon = 0 -- seconds until the hands are asked for again: they are made while one bows to her and while they fight
 local asked = false -- an answer of the server is on its way
 
 function Hold:Now(): any
@@ -367,7 +367,7 @@ local function begin(row: any)
 		end)
 	end
 	if Mount then
-		Mount:Stand(lap.base * BESIDE) -- on her own feet: she is there when the lens goes back
+		Mount:Stand(lap.ground * BESIDE) -- on her own feet: she is there when the lens goes back
 		if Mount.Veil then -- nobody else stands between her eyes and her hands
 			local base = lap.base
 			Mount:Veil("hold", function(_, where: Vector3)
@@ -412,10 +412,12 @@ local function step(dt: number)
 		local fight = Ring and Ring:Fight()
 		if row and not fight then
 			begin(row)
-		elseif fight and not soon then
-			soon = Lap.Soon(ctx)
-		elseif not fight then
-			soon = false
+		elseif fight or Ring and Ring.Bows and Ring:Bows() then
+			soon -= dt
+			if soon <= 0 then
+				soon = 1
+				Lap.Soon(ctx)
+			end
 		end
 		return
 	end

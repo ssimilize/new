@@ -72,7 +72,7 @@ return function(T, _Content)
 			"Trick", -- player, { stuff }: won or lost for the first time against this stuff; from now on she knows its habit
 		},
 		-- On my screen: a fight begins (row), what I may tap is another now, it is over (won | nil)
-		Cues = { "Began", "Changed", "Ended" },
+		Cues = { "Begins", "Began", "Changed", "Ended" },
 		-- profile.Ring.tricks = { [stuff] = true }: the stuffs whose habit she knows (the page of nine in the book)
 		State = { global = true, profile = true },
 	}

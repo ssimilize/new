@@ -233,9 +233,14 @@ return function(t)
 		for _, one in field.things do
 			expect(one.t > 0.27 and one.thing:GetPivot().Position.Y > -200).toBe(true)
 		end
-		for _, one in field.guests do
-			expect(one.guest.down < 0.1).toBe(true) -- they have come up
-		end
+		expect(until_(c, 3, function() -- they come up: the bow has waited for all bodies
+			for _, one in field.guests do
+				if one.guest.down >= 0.1 then
+					return false
+				end
+			end
+			return true
+		end)).toBe(true)
 		-- Dust and flat things are small for their distance, and nothing cracks right before the lens.
 		local place = { cframe = stand:Frame(t.Roblox.CFrame.new(0, 0, -40)), size = 9, count = 1 }
 		local done, small = stand:_burst(place, { sprite = "wave", lie = true, size = 19 })

@@ -13,7 +13,7 @@
 		lap:Stay() -> seconds                           the first friend: hic, one light hops back into it, the others go to her
 		lap:Eye() -> CFrame, fov                        the lens
 		lap:Destroy(seconds)
-		Lap.Soon(ctx)                                   these hands will be seen in a moment (a fight has begun)
+		Lap.Soon(ctx) -> bool                           these hands will be seen in a moment (one bows to her, a fight has begun); are they here?
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -37,7 +37,10 @@ local SIT = 0.55 -- seconds until it sits
 local HALF = TALL * 0.5
 local TEACH = 2 -- seconds without a finger until a hand shows it
 local HIC, STAY = 0.3, 2.9 -- the first friend: when the hiccup comes, how long the good end takes
-local PATIENCE, LONGEST = 1.5, 3 -- so many seconds it waits for hands that are still being made, and for its body. Then it plays as it is
+-- Hands that are still being made: nothing stands in for them (two white plates did, bus 6). It sits in the grass before her eyes and is
+-- lifted as soon as they are here. So many seconds it waits for them, and for its body; then it plays down there.
+local PATIENCE, LONGEST = 5, 3
+local LIFT = 0.55 -- seconds from the grass into the air
 
 -- The hand that strokes: its face is what one looks at, never the back of a glove. Two fingers, a third as wide as it is.
 local SMALL = 0.62
@@ -54,12 +57,6 @@ for _, name in HANDS do
 	table.insert(THINGS, name .. "_l")
 	table.insert(THINGS, name .. "_r")
 end
--- A hand that has not come yet: one white shape, so that she sees at once where she strokes. How large, and where from its fingertips.
-local MITTENS = {
-	cup = { size = V(1.15, 0.42, 1.5), at = C(0, -0.2, 0.2) },
-	stroke = { size = V(0.42, 0.95, 0.3), at = C(0, -0.42, 0.12) },
-}
-local GLOVE = Color3.fromRGB(255, 252, 244)
 
 local BLISS = { rub = true, scratch = true, still = true, rock = true } -- eyes shut, it leans into the hand
 
@@ -82,7 +79,8 @@ function Lap.new(ctx, now, at)
 		ctx = ctx,
 		now = now,
 		land = land,
-		base = CFrame.new(at.x, y, at.z) * A(0, at.yaw or 0, 0),
+		base = CFrame.new(at.x, y, at.z) * A(0, at.yaw or 0, 0), -- goes down into the grass with it: `low`
+		low = 0, -- 1 = it sits in the grass, and her eyes are down there with it
 		touch = Touch.new(now.game, now.seed, if now.eager then 0.5 else 0),
 		t = 0,
 		phase = "sit", -- "play" "wait" "back" "keep"
@@ -95,6 +93,7 @@ function Lap.new(ctx, now, at)
 		lights = {},
 		calm = not ctx.Prefs.Motion(),
 	}, Lap) :: any
+	self.ground = self.base -- where she stands, always
 	self.room = Room.new(land, self.base)
 	self.room:Clear(DEEP, WEDGE)
 	self.body = ctx.Critters.New({
@@ -112,7 +111,10 @@ function Lap.new(ctx, now, at)
 		return (self:Eye()).Position
 	end)
 	local Kit = ctx.World.Kit
-	Lap.Soon(ctx)
+	if not Lap.Soon(ctx) then
+		self.low = 1
+		self.base = self:_down()
+	end
 	self.hands = {} -- [side] = { cup, stroke, show = the mitten that shows her how, at = where its fingertips are, out = how much it strokes instead of carrying }
 	for _, side in { -1, 1 } do
 		local name = if side < 0 then "l" else "r"
@@ -124,14 +126,6 @@ function Lap.new(ctx, now, at)
 			out = 0,
 			bend = 0, -- how firmly its fingertips lie on it
 		}
-	end
-	self.mittens = {}
-	if not Lap.Soon(ctx) then
-		for _, hand in self.hands do
-			self:_mitten(hand.cup, MITTENS.cup)
-			self:_mitten(hand.stroke, MITTENS.stroke)
-			self:_mitten(hand.show, MITTENS.stroke)
-		end
 	end
 
 	local Big = ctx:Get("Big") -- THE LIGHT is drawn by it, everywhere the same
@@ -393,34 +387,11 @@ function Lap:_skin(x: number, y: number, side: number): Vector3
 	return V(x, HALF * 0.84 + y, max(0.2, z))
 end
 
-function Lap:_mitten(thing: any, how: any)
-	local part, round = Instance.new("Part"), Instance.new("SpecialMesh")
-	part.Name, part.Material, part.Color, part.Size = "Mitten", Enum.Material.SmoothPlastic, GLOVE, how.size
-	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow =
-		true, false, false, false, false
-	part.CFrame = AWAY
-	round.MeshType = Enum.MeshType.Sphere
-	round.Parent = part
-	part.Parent = Workspace
-	self.mittens[thing] = { part = part, at = how.at }
-	self.ctx.World.Kit:Watch(thing, function()
-		self:_bare(thing)
-	end)
-end
-
-function Lap:_bare(thing: any)
-	local mitten = self.mittens[thing]
-	if mitten then
-		self.mittens[thing] = nil
-		mitten.part:Destroy()
-	end
-end
-
 local CARRIED = { lift = true, rock = true, hum = true } -- both hands stay under it
 
 function Lap:_hands(dt: number, seat: CFrame, spread: number)
 	local s = self.touch
-	if (self.far or 0) > 0.08 then -- seen from behind she has hands of her own
+	if (self.far or 0) > 0.08 or self.low >= 1 then -- seen from behind she has hands of her own; and none lies in the grass
 		for _, hand in self.hands do
 			hand.cup:PivotTo(AWAY)
 			hand.stroke:PivotTo(AWAY)
@@ -536,13 +507,21 @@ end
 -- Its body and the hands are really there, or have been waited for long enough.
 function Lap:_here(): boolean
 	local body = self.body.mesh ~= nil or self.since > SIT + LONGEST
-	return body and (self.since > SIT + PATIENCE or Lap.Soon(self.ctx))
+	return body and (self.since > SIT + PATIENCE or self.low <= 0)
+end
+
+function Lap:_down(): CFrame
+	return self.ground * C(0, -SEAT.Y * soft(self.low), 0)
 end
 
 function Lap:Step(dt: number, finger: any)
 	self.t += dt
 	self.since += dt
 	self.room:Step(dt)
+	if self.low > 0 and (self.low < 1 or self.leaving or Lap.Soon(self.ctx)) then
+		self.low = max(0, self.low - dt / LIFT)
+		self.base = self:_down()
+	end
 	self.wrong = max(0, self.wrong - dt * 1.9)
 	self.hop = max(0, self.hop - dt * 3.2)
 	if self.phase == "sit" and self.since >= SIT and self:_here() then
@@ -560,7 +539,7 @@ function Lap:Step(dt: number, finger: any)
 		if self.phase == "sit" and self.now.eager then
 			-- By itself: out of the grass, one somersault, into her hands.
 			local u = min(1, self.since / SIT)
-			y += -3.2 * (1 - u) + sin(u * pi) * 2.4
+			y += -3.2 * (1 - u) * (1 - self.low) + sin(u * pi) * 2.4
 			z -= 5 * (1 - u)
 			pitch -= 360 * (1 - soft(u))
 		elseif self.phase == "sit" then
@@ -587,9 +566,6 @@ function Lap:Step(dt: number, finger: any)
 		self:_hands(dt, seat * A(0, 0, rad(roll * 0.35)), 0)
 	end
 	self:_circle(dt)
-	for thing, mitten in self.mittens do
-		mitten.part.CFrame = thing:GetPivot() * mitten.at
-	end
 end
 
 -- ─── What becomes of it ──────────────────────────────────────────────────────────────
@@ -746,9 +722,6 @@ function Lap:Destroy(seconds: number?)
 		self.room:Destroy()
 	end
 	self.body:Destroy()
-	for thing in table.clone(self.mittens) do
-		self:_bare(thing)
-	end
 	for _, hand in self.hands do
 		self.ctx.World.Kit:Drop(hand.cup)
 		self.ctx.World.Kit:Drop(hand.stroke)
