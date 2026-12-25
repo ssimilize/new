@@ -178,5 +178,39 @@ return function(t)
 				expect(small > 3).toBe(true) -- it took several frames
 			end
 		)
+
+		-- The whale of the bay had ribs and no body: she who moves her had read her size while she was still a crumb.
+		it("has its full size at once if somebody else moves it and reads how large it is", function()
+			local h = t.TestKernel.new({ systems = { "things" } })
+			local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
+			serverKit(c, h)
+			c:Boot()
+			local Kit = c.kernel.Core.World.Kit
+			c.world.workspace.CurrentCamera.CFrame = C(0, 5, 0)
+			local names = Kit:Names("toon")
+			local hill = Kit:Put(names[#names - 45], C(0, 0, -400), { scale = 40 })
+			local function size(): number
+				local most = 0
+				for _, part in hill:GetDescendants() do
+					if part:IsA("BasePart") then
+						most = math.max(most, part.Size.Magnitude)
+					end
+				end
+				return most
+			end
+			local read
+			Kit:Watch(hill, function()
+				read = size()
+			end)
+			for _ = 1, 900 do
+				c:Advance(1 / 30, 1 / 30)
+				if read then
+					break
+				end
+			end
+			expect(read ~= nil and read > 20).toBe(true)
+			c:Advance(3, 1 / 30)
+			expect(size()).toBe(read)
+		end)
 	end)
 end

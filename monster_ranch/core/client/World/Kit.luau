@@ -8,7 +8,7 @@
 		      shadow   default: only things bigger than SHADOW studs, smaller ones too where the level is high
 		    A MeshPart, or a Model for several pieces: move it with PivotTo, its pivot is the origin of the recipe.
 		    A thing that is not here yet comes as a Model that shows its plain version first and changes by itself;
-		    nearer than 40 studs, or larger than 20, it shows nothing until then (a large one fades in). What stands nearest is asked for, baked and changed first.
+		    nearer than 40 studs, or larger than 20, it shows nothing until then (a large one grows, unless somebody watches it). What stands nearest is asked for, baked and changed first.
 		    name .. "@jelly": the same thing made of that stuff (content/Stuffs), baked here when somebody first wants it.
 		Kit:Get(name) -> instance             the same, not placed and without a parent
 		Kit:Drop(instance)                    gives it back; the next Put of that name uses it again
@@ -927,7 +927,8 @@ function Kit:_fill(model: Any)
 		self:_kindle(model, record)
 	end
 	record.near = nil
-	if form == record.entry.form and form.largest * record.scale > GREAT then
+	-- Whoever watches it sets its size himself, from what he reads now: a crumb would stay one.
+	if form == record.entry.form and form.largest * record.scale > GREAT and not record.changed then
 		self._rising[model] = os.clock()
 		self:_grown(model, record, 0.02)
 	end
