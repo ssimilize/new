@@ -3055,6 +3055,112 @@
       "at": "2026-12-25T02:16Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D174",
+      "question": "How many players share one land?",
+      "choice": "Twelve now; twenty once three cures are measured in Studio (walkers sent in two rings, bodies far away drawn as cards, chords once a second)",
+      "why": "previews/reports/full_server.md: twelve at once cost the server 3 ms of 16; at twenty the walkers alone are 40 messages a second to each phone. Every plan of the game (kites, warm, raft, train) works from two on and is best from six.",
+      "pillar": "who",
+      "options": [
+        "eight",
+        "twelve now, twenty after three cures",
+        "twenty at once"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-25T02:39Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D175",
+      "question": "What is sent to a phone when it joins?",
+      "choice": "Only the first land, the first evening and the common parts; everything else comes as shelves when she walks towards it. Budget: 15 MB of source at joining, once the scene shelves is green in Studio",
+      "why": "previews/reports/shelves.md: 13.5 MB of source and 4.7 MB packed instead of 25.5 and 9.0. A child on a cheap phone leaves before a long bar is full.",
+      "pillar": "toybox",
+      "options": [
+        "all at once",
+        "first land and shelves",
+        "separate places"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-25T02:39Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D176",
+      "question": "What do the six new activities pay?",
+      "choice": "130 stars a minute of play, each place in full once a day of the land, then a tenth",
+      "why": "previews/reports/pay.md: the middle of all kinds of play is 133 today; with the 90 of the first draft no simulated player ever chose one of the six.",
+      "pillar": "toybox",
+      "options": [
+        "90",
+        "130",
+        "180"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-25T02:39Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D177",
+      "question": "What is the new kind of wonder of release day 98?",
+      "choice": "The laws go visiting: for the time of one wonder the law of one open land lies over its neighbour (bounce in Toon, hang in the air over an edge in Plush, sink softly in Jelly), the seam glows in both colours; afterwards it takes its turn among the wonders, each time with another pair",
+      "why": "It needs no new ground and no new bodies, the laws are rows already; it is seen from every land; and it makes places she has known for three months new again.",
+      "pillar": "body",
+      "options": [
+        "a second giant at once",
+        "the laws go visiting",
+        "weather upside down"
+      ],
+      "kills": "",
+      "q": [
+        "Q174"
+      ],
+      "at": "2026-12-25T02:39Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D178",
+      "question": "Do dyed places (NUMBERS 22.12, 690 stripes, parked) still come now that caps hang for ever, and from which day?",
+      "choice": "Dyed places come as well: the sunrise dyes one known place in every open land with a small weather and its law until the next sunrise; games builds them after its three new kinds",
+      "why": "The caps for ever lead her to something; the dyed place makes something out of a place she knows. DAY60 names it as the first remedy for the weeks without a new kind of thing.",
+      "pillar": "toybox",
+      "options": [
+        "caps are enough",
+        "dyed places as well"
+      ],
+      "kills": "",
+      "q": [
+        "Q172"
+      ],
+      "at": "2026-12-25T02:39Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D179",
+      "question": "Are the shops of the folk (day 49) built or not?",
+      "choice": "Not built: the rules of buying are there, the rooms and the folk behind the counter are not; Opening says built = false until they are",
+      "why": "Looked at the code: systems/folk has the rows, no room is modelled. A page that says built hides work.",
+      "pillar": "toybox",
+      "options": [
+        "built",
+        "rules only"
+      ],
+      "kills": "",
+      "q": [
+        "Q175"
+      ],
+      "at": "2026-12-25T02:39Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }

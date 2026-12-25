@@ -2220,8 +2220,10 @@
       "where": "systems.roam rule 19",
       "severity": "warn",
       "source": "session",
-      "status": "open",
-      "at": "2026-12-25T02:16Z"
+      "status": "decided",
+      "at": "2026-12-25T02:16Z",
+      "closed_at": "2026-12-25T02:39Z",
+      "decision": "D178"
     },
     {
       "id": "Q173",
@@ -2240,8 +2242,10 @@
       "where": "content set_calendar",
       "severity": "warn",
       "source": "session",
-      "status": "open",
-      "at": "2026-12-25T02:16Z"
+      "status": "decided",
+      "at": "2026-12-25T02:16Z",
+      "closed_at": "2026-12-25T02:39Z",
+      "decision": "D177"
     },
     {
       "id": "Q175",
@@ -2250,8 +2254,10 @@
       "where": "content set_calendar",
       "severity": "warn",
       "source": "session",
-      "status": "open",
-      "at": "2026-12-25T02:16Z"
+      "status": "decided",
+      "at": "2026-12-25T02:16Z",
+      "closed_at": "2026-12-25T02:39Z",
+      "decision": "D179"
     }
   ]
 }
