@@ -453,6 +453,18 @@ return {
 			sew = "game",
 			rest = 120,
 		},
+		organ = {
+			module = "Organ",
+			verb = "fit",
+			icon = "music",
+			length = "short",
+			mood = "calm",
+			seconds = 12,
+			well = 40,
+			stars = 80,
+			takes = 45,
+			sew = "game",
+		},
 		plug = {
 			module = "Problem",
 			verb = "fit",
@@ -513,6 +525,7 @@ return {
 				beds = { { 410, 70 }, { 335, -185 }, { 310, 220 } },
 			},
 			{ id = "bale_cork", kind = "plug", problem = "steam", x = 300, z = 372 },
+			{ id = "snore_meadow", kind = "organ", x = -330, z = -440, turn = 0.64 },
 			{ id = "snail_scale", kind = "scales", x = -450, z = -210, turn = 1.2 },
 			{ id = "brook_picture", kind = "picture", x = 160, z = 140, turn = -math.pi / 3 },
 			{ id = "sun_shade", kind = "lamps", x = -262, z = -240 },
@@ -616,6 +629,7 @@ return {
 		-- design/wild/lands/plush.md: on squares of the quilt where nothing else is
 		plush = {
 			-- on her belly, over the whole land, and Toon behind the seam
+			{ id = "snore_pillow", kind = "organ", x = -440, z = -320, turn = 0.94 },
 			{ id = "belly_look", kind = "lookout", x = -40, z = 0, turn = 1.57 },
 			{ id = "lint_house", kind = "keyhole", x = 280, z = -500, turn = 0.4 },
 			{ id = "belly_picture", kind = "picture", x = 300, z = 80, turn = -math.pi * 2 / 3 },
@@ -689,9 +703,13 @@ return {
 		},
 		-- design/wild/lands/jelly.md: around the ring road
 		jelly = {
+			{ id = "snore_pearl", kind = "organ", x = -60, z = 470, turn = 3.01 },
 			{ id = "lagoon_look", kind = "lookout", x = -180, z = -380, turn = 0.35 },
 			{ id = "syrup_house", kind = "keyhole", x = -200, z = 460, turn = -1.57 },
 			{ id = "shore_picture", kind = "picture", x = 340, z = 140, turn = math.pi * 5 / 6 },
+			-- the shore before Aunt Pancake
+			{ id = "drop_lamps", kind = "lamps", x = 395, z = -55 },
+			{ id = "syrup_cart", kind = "rope", x = 335, z = -220, turn = -1 },
 			{ id = "wobble_scale", kind = "scales", x = 395, z = -180, turn = -1.57 },
 			{ id = "three_drops", kind = "copy", x = 200, z = -380, turn = -1.57, wide = 20 },
 			{

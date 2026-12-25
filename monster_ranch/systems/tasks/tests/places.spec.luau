@@ -20,6 +20,7 @@ return function(t)
 		picnic = 30,
 		lamps = 24,
 		turnip = 22,
+		organ = 48,
 	}
 	local OTHER, POINT = 16, 10
 

@@ -38,6 +38,7 @@ local STANDS: { [string]: any } = {
 	turnip = { -20, -14, 0.5 },
 	parcel = { -15, 3, 0.4 },
 	night = { -17, 2, 0.5 },
+	organ = { 30, 6, -0.6 },
 }
 
 local Flags = {}

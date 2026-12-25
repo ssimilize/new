@@ -32,3 +32,5 @@ What was there before this page: `PLACES` in `systems/tasks/src/shared/Config.lu
 | toon | 160 | 140 | 14 | camera of the wrong-size picture; looks 66 studs to the north west, 20 to each side at the end: nothing in between, please | games |
 | plush | 300 | 80 | 14 | camera of the wrong-size picture; looks 66 studs to the south west, 20 to each side at the end: nothing in between, please | games |
 | jelly | 340 | 140 | 14 | camera of the wrong-size picture; looks 66 studs to the south east, 20 to each side at the end: nothing in between, please | games |
+| jelly | 395 | -55 | 24 | lamps that go out (`tasks`, `drop_lamps`) | games |
+| jelly | 335 | -220 | 28 | the moles' cart (`tasks`, `syrup_cart`), pulled along turn -1 | games |
