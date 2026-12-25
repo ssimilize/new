@@ -47,7 +47,7 @@ return function(T, _Content)
 			"Owed", -- { who }: there is room again, his prize has come
 		},
 		Topics = {
-			"Patch", -- player, { law = 1..12, n = patches on her belt }: her first ring won under this rule of the cups
+			"Patch", -- player, { law = the place of the rule in Turns.List, n = patches on her belt }: her first ring won under this rule of the cups
 			"Beaten", -- player, { who, kind = "rival" | "champion", land }
 			"Freed", -- player, { id, line, stuff, legend }
 			"Swapped", -- player, { user, got = false | { id, line, stuff } }
