@@ -1,4 +1,4 @@
--- Two friends, each on a horse, fill one boulder: his lights are in it, mine fly in, they circle over it in two colours, a pale one says
+-- Two friends, one on a yellow cat, one on a pink budling, fill one lolly on an open lawn: his lights are in it, mine fly in, they circle over it in two colours, a pale one says
 -- what is missing; his last one comes, and it is a hill.
 -- python tools/shot.py big/together --strip 4 --size 844x390
 return function(s)
@@ -15,7 +15,7 @@ return function(s)
 	end
 	s:PaintedSky()
 	Land:SetWeather("toon", "clear", 1e5)
-	for x = -512, 256, 256 do
+	for x = -768, 0, 256 do
 		for z = 0, 512, 256 do
 			local tile = Far.tile(x, z, 256, 48)
 			tile.Parent = s.workspace
@@ -23,24 +23,33 @@ return function(s)
 	end
 	local rock
 	for _, row in Things.of("toon") do
+		-- build/body/spots2 looked for it: sixty studs of lawn around it, two hundred towards the eye
 		if
-			row.recipe == "toon/boulder"
+			row.recipe == "toon/lolly"
 			and row.key
-			and math.abs(row.x + 92) < 4
-			and math.abs(row.z - 366) < 4
+			and math.abs(row.x + 259) < 4
+			and math.abs(row.z - 383) < 4
 		then
 			rock = row
 		end
 	end
-	local X, Z = rock.x + 26, rock.z + 14
+	local sx, sz = math.sin(4.19), math.cos(4.19) -- towards the eye
+	local function beside(ahead, side)
+		return rock.x + sx * ahead + sz * side, rock.z + sz * ahead - sx * side
+	end
+	local X, Z = beside(16, 21)
 	local function ground(x, z)
 		return Vector3.new(x, Land:Height(x, z), z)
 	end
 	local friend = h:Join()
 	s:Step(1)
-	local fx, fz = rock.x - 2, rock.z - 26
-	Mount:Put(friend, fx, Land:Height(fx, fz), fz, "film", math.pi)
-	Mount:Put(s.player, X, Land:Height(X, Z), Z, "film", 1.2)
+	local Friends = h:System("Friends")
+	local id = Friends:Join(friend, { line = "budling", stuff = "ink", way = "giveBack", start = 1 })
+	h:Call(friend, "Friends.Set", { id = id })
+	local fx, fz = beside(16, -21)
+	-- half to each other, half to the thing
+	Mount:Put(friend, fx, Land:Height(fx, fz), fz, "film", math.atan2(fx - X, fz - Z) + 0.5)
+	Mount:Put(s.player, X, Land:Height(X, Z), Z, "film", math.atan2(X - fx, Z - fz) - 0.5)
 	-- His Roblox body, which the engine would bring here: the world of a scene has only one player.
 	local Players = s.game:GetService("Players")
 	local model, root = Instance.new("Model"), Instance.new("Part")
@@ -65,20 +74,20 @@ return function(s)
 	s:Step(2)
 	mine:Wish(rock.key, 3, rock.natural)
 	local function shot(back: number, up: number, high: number, name: string)
-		-- from the side where nothing stands: he is at one hand of the boulder, I am at the other
-		local eye = ground(rock.x + back * 0.95, rock.z - back * 0.31) + Vector3.new(0, up, 0)
+		-- from the side where nothing stands: he is at one hand of it, I am at the other
+		local eye = ground(rock.x + sx * back, rock.z + sz * back) + Vector3.new(0, up, 0)
 		s:Camera(CFrame.lookAt(eye, ground(rock.x, rock.z) + Vector3.new(0, high, 0)), 60) -- the eye of the ride takes it back in every step
 		s:Shot(name)
 	end
-	s:Step(0.5)
-	shot(66, 15, 13, "mine fly in")
-	s:Step(1.6)
-	shot(66, 15, 13, "one is missing for a hill")
+	s:Step(0.3)
+	shot(64, 13, 12, "mine fly in")
+	s:Step(1.8)
+	shot(64, 13, 12, "one is missing for a hill")
 	assert(Big:SetSize(friend, rock.key, 3, true))
-	s:Step(0.5)
-	shot(66, 15, 13, "his last one comes")
-	s:Step(2.5)
-	shot(190, 40, 55, "a hill, by two")
+	s:Step(0.3)
+	shot(64, 13, 12, "his last one comes")
+	s:Step(2.7)
+	shot(180, 26, 44, "a hill, by two")
 	for _, problem in c:Problems() do
 		print(problem)
 	end

@@ -15,6 +15,8 @@
 		solids:Hit(ox, oy, oz, dx, dy, dz, far) -> thing | nil, distance        the first one a look or a finger meets
 		solids:Cast(from, dir, far, fat, fn(thing, distance, how broad there))        everything on a line so thick, true to its shape
 
+		Solids.Aside(list, x, z, r, tall, low) -> x, z           past the round feet { x, z, r, top } of large ones: softly, one slides round them
+
 	`tall` is the height of who asks: a thing lower than SOLID of it is nothing to him (Config).
 	thing = { id, recipe, tag, x, y, z, yaw, scale, tall, wide (radius around x z) }
 ]]
@@ -349,6 +351,36 @@ function Solids:Push(
 		end
 	end
 	return x, z, hit, most
+end
+
+-- Large wild ones breathe, turn and walk: no wall, but nobody runs through them. Whoever comes in is let out a share of the way at a time and
+-- a little to one side, so that also who runs straight at the middle slides past.
+local BULK = 0.38 -- the r of Wild:Bulks is this share of its height
+local SOFT, SIDE, MOST = 0.25, 0.2, 1.6
+function Solids.Aside(
+	list: { any },
+	x: number,
+	z: number,
+	r: number,
+	tall: number,
+	low: number
+): (number, number)
+	for _, one in list do
+		local dx, dz, reach = x - one.x, z - one.z, one.r + r
+		local d = dx * dx + dz * dz
+		if d < reach * reach and one.r > tall * BULK and low < one.top then -- whoever is as large as it goes where she likes
+			d = sqrt(d)
+			local step = min((reach - d) * SOFT, MOST)
+			if d < 1e-3 then
+				dx, dz = 1, 0
+			else
+				dx, dz = dx / d, dz / d
+			end
+			x += (dx - dz * SIDE) * step
+			z += (dz + dx * SIDE) * step
+		end
+	end
+	return x, z
 end
 
 function Solids:Roof(x: number, z: number, r: number, low: number, tall: number): (number, any)

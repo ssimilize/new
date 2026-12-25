@@ -24,6 +24,8 @@ TRAIL = math.radians(36)  # core/client/Critters/Puppet: so far a tail goes down
 
 NEVER = ("ear", "leg", "arm", "mid", "wing", "feat", "cheek", "tail", "rib", "lure", "lamp", "fin", "veil", "horn", "flame", "beak", "bill", "jaw", "whisk")
 
+# Where he sits when nothing measured says it: Mochibun's thick ears bulge over her head and swallowed him, so he sits in the dent between them.
+SITS = {"mochibun3": ("head", (0.0, 1.0, -0.15))}
 KEEP = ("staticat4",)  # the lead has seen it: "exactly the promise"
 STEADY = json.load(open("build/body/steady.json")) if os.path.exists("build/body/steady.json") else {}
 
@@ -159,6 +161,10 @@ def good(found):
 
 def choose(key):
     """Her head if that is a good place, else the highest one of what she carries."""
+    if key in SITS:
+        bone, at = SITS[key]
+        what = body(key, at)
+        return what, search(what), (bone, *at)
     what = body(key)
     head = search(what)
     if good(head) and middle(what, head[5]) <= 0.25:

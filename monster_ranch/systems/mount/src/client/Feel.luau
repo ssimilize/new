@@ -588,6 +588,28 @@ local function clear(root: any, much: number)
 	end
 end
 
+-- What stands or hangs on it (the shut eyes of a great sleeper) becomes glass with it, or a face would hang alone in the air.
+function Feel:_worn(glass: any, root: any)
+	local tag = glass.thing.tag
+	local parts = tag and tag.parts
+	if not parts then
+		return
+	end
+	local Land, now = self.ctx:Get("Land"), {}
+	for _, row in if root and Land.RootOf then parts else {} do
+		local on = Land:RootOf(row)
+		if on then
+			now[row] = on
+		end
+	end
+	for row, on in glass.worn or {} do
+		if now[row] ~= on then
+			clear(on, 0)
+		end
+	end
+	glass.worn = now
+end
+
 function Feel:_glass(dt: number)
 	for id, glass in self.glass do
 		local root = self:Root(glass.thing)
@@ -595,6 +617,7 @@ function Feel:_glass(dt: number)
 			clear(glass.root, 0)
 		end
 		glass.root = root
+		self:_worn(glass, root)
 		local goal = if glass.on then 1 else 0
 		local was = glass.at
 		glass.at = clamp(was + (if glass.on then dt else -dt) / Config.SEE, 0, 1)
@@ -602,6 +625,9 @@ function Feel:_glass(dt: number)
 		if root and (glass.at ~= was or glass.again <= 0) then
 			glass.again = 0.4 -- near and far a thing has other parts
 			clear(root, glass.at * Config.GLASS)
+			for _, on in glass.worn or {} do
+				clear(on, glass.at * Config.GLASS)
+			end
 		end
 		if glass.at == goal and goal == 0 or not root then
 			self.glass[id] = nil

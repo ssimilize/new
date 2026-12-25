@@ -2,6 +2,22 @@
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
 local all = {}
+
+-- Ears that hang by themselves are not in the measured outline (Mochibun's thick loops hid the hero to his hair, bus 6): then a ball round
+-- both ends of every joint of theirs stands for them. How thick they are, in thousandths of her height:
+local THICK = { mochibun = 125, boolet = 90 }
+local BALL = {
+	{ 0, 1, 0 },
+	{ 0, -1, 0 },
+	{ 0.7, 0, 0.7 },
+	{ -0.7, 0, 0.7 },
+	{ 0.7, 0, -0.7 },
+	{ -0.7, 0, -0.7 },
+	{ 0, 0.6, 0.8 },
+	{ 0, 0.6, -0.8 },
+	{ 0.8, 0.6, 0 },
+	{ -0.8, 0.6, 0 },
+}
 for _, line in fs.readDir("content/pets") do
 	if not fs.isFile("content/pets/" .. line .. "/Rigs.luau") then
 		continue
@@ -28,6 +44,22 @@ for _, line in fs.readDir("content/pets") do
 			if name and x and y and z then
 				by[name] = by[name] or {}
 				table.insert(by[name], { x, y, z })
+			end
+		end
+		for _, bone in string.split(r.bones, ";") do
+			local f = string.split(bone, " ")
+			if string.find(f[1], "^ear") and not by[f[1]] and f[8] then
+				local points, thick = {}, THICK[line] or 60
+				for from = 3, 6, 3 do
+					for _, way in BALL do
+						table.insert(points, {
+							math.round(tonumber(f[from]) :: number / 10 + way[1] * thick),
+							math.round(tonumber(f[from + 1]) :: number / 10 + way[2] * thick),
+							math.round(tonumber(f[from + 2]) :: number / 10 + way[3] * thick),
+						})
+					end
+				end
+				by[f[1]] = points
 			end
 		end
 		all[line .. form] =

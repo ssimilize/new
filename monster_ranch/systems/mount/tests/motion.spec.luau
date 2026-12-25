@@ -637,6 +637,53 @@ return function(t)
 			expect(math.abs(me.x) < 0.01).toBe(true)
 		end)
 
+		it(
+			"nobody runs through a large wild one: she slides round its feet, and never hangs on them",
+			function()
+				for of = 2, 3 do -- a house and a hill, asleep right in her way
+					local studs = Rules.SIZES[of + 1].studs
+					local one = { x = 0, z = -80, r = 0.38 * studs, top = 0.8 * studs }
+					for size = 0, 3 do
+						local world = meadow({})
+						world.push = function(x, z, r, low, _, tall)
+							local nx, nz = Solids.Aside({ one }, x, z, r, tall, low)
+							return nx, nz, nil, 0
+						end
+						local me, near, far, was = Motion.new(0, 0, 0, 0, size), math.huge, 0, 0
+						run(me, world, GO, 20, function(her)
+							near = math.min(near, math.sqrt((her.x - one.x) ^ 2 + (her.z - one.z) ^ 2))
+							far = math.max(far, math.abs(her.x - was)) -- and nobody is thrown
+							was = her.x
+							return her.z < -80 - 1.6 * studs
+						end)
+						local said = string.format(
+							"%d past %d: z %.0f, near %.1f, %.2f a frame",
+							size,
+							of,
+							me.z,
+							near,
+							far
+						)
+						if size < of then
+							if not (me.z < -80 - studs and near > one.r * 0.8 and far < 3) then
+								error(said)
+							end
+						elseif math.abs(me.x) > 0.01 then -- as large as it, she goes where she likes
+							error(said)
+						end
+					end
+				end
+				-- what flies over its back is not turned aside, and who finds itself in the very middle comes out
+				local one = { x = 0, z = 0, r = 10, top = 20 }
+				expect({ Solids.Aside({ one }, 1, 0, 2, 8, 30) }).toEqual({ 1, 0 })
+				local x, z = 0, 0
+				for _ = 1, 60 do
+					x, z = Solids.Aside({ one }, x, z, 2, 8, 0)
+				end
+				expect(math.sqrt(x * x + z * z) > 11.5).toBe(true)
+			end
+		)
+
 		-- A weather is a law (design/wild/NUMBERS.md 21.2).
 		it("in an aurora every size jumps twice as high and twice as far", function()
 			local function jump(size: number, coat: string): (number, number)

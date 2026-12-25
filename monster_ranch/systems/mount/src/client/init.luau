@@ -531,10 +531,9 @@ local function touchable(thing: any): any
 	found.key, found.natural = head.key, head.natural
 	local Land = ctx:Get("Land")
 	found.rim = Land.Rim == nil or Land:Rim(row.recipe) -- twelve kinds in each land ask to be touched, the rest is scenery
-	if found.rim then -- a tap is the act of its kind (land, Golden); true: it answers itself
-		found.tap = function(): boolean
-			return Land.Touch ~= nil and Land:Touch(head.key)
-		end
+	-- a tap is the act of its kind (land: Golden, and the toys that stand about); true: it answers itself, false: it only nods
+	found.tap = function(): boolean
+		return Land.Touch ~= nil and Land:Touch(head.key)
 	end
 	found.at, found.tall = V3(thing.x, thing.y + thing.tall * 0.5, thing.z), thing.tall
 	found.root = function()
@@ -758,6 +757,29 @@ local function water(x: number, z: number): number
 	return if Land.Water then Land:Water(x, z) else 0
 end
 
+-- The round feet of the large wild ones about me, asked ten times a second: Motion asks for every step of everybody I move.
+local LARGE = 60 -- studs round me
+local large: { any }, looked = {}, -1
+local function aside(x: number, z: number, r: number, low: number, tall: number): (number, number)
+	local now = os.clock()
+	if abs(now - looked) > 0.1 then
+		looked = now
+		local Wild, n = ctx:Get("Wild"), 0
+		if me and not world.inside and Wild and Wild.Bulks then
+			for i, one in Wild:Bulks(me.x, me.z, LARGE) do
+				local own = large[i] or {}
+				large[i], n = own, i
+				own.x, own.z, own.r = one.x, one.z, one.r
+				own.top = ground(one.x, one.z) + one.r * 2.2 -- whoever flies or leaps is over its back there
+			end
+		end
+		for i = #large, n + 1, -1 do
+			large[i] = nil
+		end
+	end
+	return Solids.Aside(large, x, z, r, tall, low)
+end
+
 local function makeWorld()
 	world.water = water
 	world.ground = function(x: number, z: number, feet: number?): number
@@ -781,6 +803,7 @@ local function makeWorld()
 		if wall > far then
 			return px, pz, { id = "wall", recipe = "wall" }, wall
 		end
+		px, pz = aside(px, pz, r, low, tall)
 		return px, pz, thing, far
 	end
 	world.roof = function(x: number, z: number, r: number, low: number, tall: number): (number, any)
