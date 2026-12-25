@@ -121,18 +121,25 @@ return function(t)
 				for x = -800, 800, 160 do
 					expect(covered(x, 300)).toBe(1)
 				end
-				-- She walks on, and only every third look brings a new tile.
-				for n = 1, 60 do
-					local x = n * 11
-					step(x, 300)
-					if n % 3 == 0 then
-						made()
+				-- She runs on. A tile for every eleven studs: nobody ever sees a bare place where a coarse one lay. A tile for every 22 studs,
+				-- fewer than she needs: near her it is still so, and never two lie over each other.
+				local x = 0
+				for _, every in { 1, 2 } do
+					for n = 1, 60 do
+						x += 11
+						step(x, 300)
+						if n % every == 0 then
+							made()
+						end
+						step(x, 300)
+						for _, ahead in { -100, 60, 120, 260, 520 } do
+							local lie = covered(x + ahead, 300)
+							expect(lie <= 1).toBe(true)
+							if every == 1 or ahead <= 120 then
+								expect(lie).toBe(1)
+							end
+						end
 					end
-					step(x, 300)
-					for _, ahead in { 60, 260, 520 } do
-						expect(covered(x + ahead, 300) <= 1).toBe(true)
-					end
-					expect(covered(x + 260, 300)).toBe(1) -- where a coarse one lay, there is always one
 				end
 				c.world:Run(function()
 					drawn:Destroy()

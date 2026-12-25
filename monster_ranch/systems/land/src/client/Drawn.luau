@@ -230,6 +230,26 @@ function Drawn:_choose(want: any, open: any, tops: { any }): any
 	return lies
 end
 
+-- What is made first: the square under her, then by how many studs are left until one sees bare ground there. Where a coarse one still
+-- lies that is not before she comes close to it. Where nothing lies, one sees it now; a coarse one is made as fast as a fine one and covers
+-- four or sixteen times as much, so far away they come first.
+function Drawn:_haste(open: any, grain: number, cx: number, cz: number, d: number): number
+	if d < CLOSE and grain == 1 then
+		return d - 1e4
+	end
+	local up = grain
+	while up < 4 do
+		up *= 2
+		cx, cz = cx // 2, cz // 2
+		local k = key(up, cx, cz)
+		local over = self._tiles[k]
+		if over and over.lies and open[k] then
+			return open[k] + d / 1e4
+		end
+	end
+	return d / grain
+end
+
 function Drawn:Step(eye: Vector3)
 	local quality = self._ctx.Prefs.Quality()
 	local high = min(max(eye.Y - Ground.Height(eye.X, eye.Z), 0), Config.RISE[quality] or 80) -- from high up one sees farther
@@ -257,8 +277,7 @@ function Drawn:Step(eye: Vector3)
 		end
 		want[k] = true
 		if not self._tiles[k] and now >= (self._bare[k] or 0) then
-			-- A coarse one is made as fast as a fine one and covers four or sixteen times as much: far away they come first.
-			table.insert(list, { if d < CLOSE and grain == 1 then d - 1e4 else d / grain, grain, cx, cz, d })
+			table.insert(list, { self:_haste(open, grain, cx, cz, d), grain, cx, cz, d })
 			if grain == 1 then
 				self._wanted += 1
 			else

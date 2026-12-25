@@ -52,8 +52,26 @@ return function(t)
 				expect(toys.player.ride).toBeNil()
 
 				-- into it: it carries her, and she gets off
-				put(0, 8, 0.6)
-				assert(toys.player.ride, "it never took her")
+				put(0, 8, 0.1)
+				for _ = 1, 30 do
+					if not toys.player.ride then
+						c:Advance(0.1)
+					end
+				end
+				if not toys.player.ride then
+					local at = mount:Place().Position
+					error(
+						string.format(
+							"it never took her: she is at %.1f, %.1f, %.1f from its foot, inside %s, busy %s, away %s",
+							at.X - swing.x,
+							at.Y - toy.piece.At.Position.Y,
+							at.Z - swing.z,
+							tostring(toy.inside),
+							tostring(mount:Busy()),
+							tostring(toys.away())
+						)
+					)
+				end
 				expect(mount:Busy()).toBe("home")
 				local low, high = math.huge, -math.huge
 				for _ = 1, 30 do

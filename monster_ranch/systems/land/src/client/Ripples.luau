@@ -92,7 +92,7 @@ function Ripples:Step(eye: Vector3, now: number, still: number)
 	end
 	local parts = self._parts
 	if not parts then
-		if share > 0 and not self._busy and os.clock() > self._rest then
+		if share > 0 and not self._busy and os.clock() >= self._rest then
 			self:_make()
 		end
 		return
