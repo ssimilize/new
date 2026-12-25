@@ -50,6 +50,7 @@ return {
 		post = true,
 		rain = true,
 		collector = true,
+		dynamo = true,
 	},
 	FRUIT = 3, -- treats in a basket
 	NEAR = 16, -- studs from the place to show it something
@@ -110,6 +111,13 @@ return {
 		stars = { seconds = 60 },
 		net = { beyond = 12 },
 		moon = { times = 3 }, -- so many times as high one jumps under a moon, and on stardust
+	},
+	-- What comes out of the dynamo (shared/Dynamo, server/Dynamo, client/Dynamo)
+	DYNAMO = {
+		worm = { seconds = Lands.DAY, deep = -100 }, -- lower than this it is under the ground
+		lamps = { seconds = Lands.DAY, half = 36, high = 7 }, -- half = half the side of the square of string
+		thunder = { beyond = 12, seconds = 600, times = 4 },
+		wheel = { beyond = 10, seconds = 14 }, -- so long takes once round
 	},
 	-- What comes out of the fetching post (shared/Fetching, server/Fetching).
 	CART = { seconds = 720, room = 3 }, -- one ride lasts half a game day; so many things more find room in the bag meanwhile

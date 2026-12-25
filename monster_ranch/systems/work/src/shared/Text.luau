@@ -1,6 +1,9 @@
 -- Work: its words in Spanish and Portuguese. English is the key.
 return {
 	es = {
+		["It is glowing already."] = "Ya está brillando.",
+		["The lamps are up already."] = "Las lámparas ya están colgadas.",
+		["Nobody is at work."] = "No hay nadie trabajando.",
 		["Nothing is hidden just now."] = "Ahorita no hay nada escondido.",
 		["Nothing is lying about."] = "No hay nada tirado por ahí.",
 		["Your stars are still on."] = "Todavía traes tus estrellas.",
@@ -42,6 +45,9 @@ return {
 		["%s has set up camp."] = "%s puso su campamento.",
 	},
 	pt = {
+		["It is glowing already."] = "Já está brilhando.",
+		["The lamps are up already."] = "As lâmpadas já estão penduradas.",
+		["Nobody is at work."] = "Não tem ninguém trabalhando.",
 		["Nothing is hidden just now."] = "Agora não tem nada escondido.",
 		["Nothing is lying about."] = "Não tem nada jogado por aí.",
 		["Your stars are still on."] = "Suas estrelas ainda estão valendo.",

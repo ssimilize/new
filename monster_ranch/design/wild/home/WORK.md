@@ -56,10 +56,10 @@ When: **1** first evening and first night (8), **2** home steps 3 to 5 (20), **3
 | | horse | **Three pinches of stardust** | R: her power is ready on the first beat instead of the third **Built:** three times as high jumps for a minute (powers have no call to skip the wait). | line | 3 |
 | | house | **Hole in a net**, humming **1x** | W: everything loose within 120 studs comes to you. N *spin*: their hoses tie themselves into a knot **Built:** everything finished on her tables comes in, from anywhere. | plate, bag | 3 |
 | | hill | **A moon of your own** over the house | B O: in your yard one jumps three times as high; it is full when a friend is there **Built:** three times as high jumps in that yard. | sky | 3 |
-| **Dynamo** (bolt) two neighbours quicker | kitten | **Glow-worm** in a jar | W: one lamp more in a mouse hole or a den | line | 3 |
-| | horse | **String of twelve lamps** | B: from roof to roof; at night visitors find the way along it | line | 3 |
-| | house | **Thunder ball**, everybody's hair stands up **1x** | B: roll it through the yard and every machine wakes, the start of a great chain. N *roll* | plate, yard | 3 |
-| | hill | **Big wheel** with twelve cabins | B O: turns as long as somebody sits in it, seen from three lands | yard | 3 |
+| **Dynamo** (bolt) two neighbours quicker | kitten | **Glow-worm** in a jar | W: one lamp more in a mouse hole or a den **Built:** a lamp goes with her deep under the ground for a game day. | line | 3 |
+| | horse | **String of twelve lamps** | B: from roof to roof; at night visitors find the way along it **Built:** twelve lamps round the yard for a game day, seen by all. | line | 3 |
+| | house | **Thunder ball**, everybody's hair stands up **1x** | B: roll it through the yard and every machine wakes, the start of a great chain. N *roll* **Built:** every workplace four times as quick for ten minutes, once. | plate, yard | 3 |
+| | hill | **Big wheel** with twelve cabins | B O: turns as long as somebody sits in it, seen from three lands **Built:** one ride round for whoever stands beside it. | yard | 3 |
 | **Post** (float) sends what stands beside it | kitten | **Invitation** in a flying envelope | O: choose among the faces you have met who shall come next as a visitor | line | 3 |
 | | horse | **Three parcels** | O: to friends, here or not: one treat and a picture; one comes back | line | 3 |
 | | house | **Flying chest** with ears | W: whistle, and it comes down wherever you are and holds six things more. N *beast*: snaps at hats | yard | 3 |

@@ -1298,4 +1298,71 @@ return {
 		)
 		return toon(make, crescent)
 	end),
+
+	-- ─── What the dynamo makes: a glow-worm in a jar, a string of lamps, a thunder ball, a big wheel ──
+	["toon/made_glowworm"] = function(make)
+		local Shape = make.Shape
+		local jar =
+			open(Shape, { { 0, 0 }, { 0.75, 0.1 }, { 0.75, 1.7 }, { 0.45, 2.05 }, { 0.5, 2.2 } }, 0xBFEFFF, 8)
+		jar:Add(ball(Shape, 0.55, 0.45, 0.45, GOLD, 1), -0.3, 0.7, 0.7)
+		jar:Add(ball(Shape, 0.45, 0.4, 0.4, GOLD, 1), 0.15, 0.9, 0.7)
+		jar:Add(ball(Shape, 0.18, 0.22, 0.14, INK, 1), 0.3, 0.98, 0.95)
+		return toon(make, jar, nil, { line = 0.07 })
+	end,
+	-- One third of a side of the yard, 24 studs of string with its lamp in the middle; it lies along x around 0.
+	["toon/made_lamps"] = function(make)
+		local Shape = make.Shape
+		local string = Shape.tube(
+			{ { -12, 0.9, 0 }, { -5, 0.2, 0 }, { 0, 0, 0 }, { 5, 0.2, 0 }, { 12, 0.9, 0 } },
+			0.09,
+			{ sides = 3, smooth = 1, colour = INK }
+		)
+		string:Add(ball(Shape, 1.1, 1.3, 1.1, GOLD, 1), 0, -0.75, 0)
+		return toon(make, string, nil, { line = 0.07, floor = -2, trim = false })
+	end,
+	["toon/made_thunder"] = landmark(function(make)
+		local Shape = make.Shape
+		local all = ball(Shape, 4.6, 4.6, 4.6, 0x7A5CFF, 2):Move(0, 3.6, 0)
+		for i = 0, 7 do
+			local a = i / 8 * 2 * math.pi
+			local x, y = math.cos(a), math.sin(a)
+			all:Add(Shape.tube({
+				{ 2 * x, 3.6 + 2 * y, 0 },
+				{ 2.9 * x - 0.4 * y, 3.6 + 2.9 * y + 0.4 * x, 0 },
+				{ 3.7 * x, 3.6 + 3.7 * y, 0 },
+			}, 0.2, { sides = 3, smooth = 1, cap = "round", colour = GOLD }))
+		end
+		for _, side in { -1, 1 } do
+			all:Add(ball(Shape, 0.55, 0.75, 0.35, INK, 1), side * 0.75, 4.1, 2.25)
+		end
+		return toon(make, all)
+	end),
+	["toon/made_wheel"] = landmark(function(make)
+		local Shape = make.Shape
+		local rim = {}
+		for i = 0, 10 do
+			local a = i / 10 * 2 * math.pi
+			rim[i + 1] = { 3.6 * math.cos(a), 4.5 + 3.6 * math.sin(a), 0 }
+		end
+		local all = Shape.tube(rim, 0.24, { sides = 3, smooth = 1, colour = RED })
+		for i, colour in { GOLD, BLUE, GREEN, PINK, ORANGE, PURPLE } do
+			local a = i / 6 * 2 * math.pi
+			local x, y = 3.6 * math.cos(a), 4.5 + 3.6 * math.sin(a)
+			all:Add(
+				Shape.tube({ { 0, 4.5, 0 }, { x, y, 0 } }, 0.1, { sides = 3, smooth = 1, colour = CREAM })
+			)
+			all:Add(Shape.box(V(1.1, 0.8, 1), { colour = colour }), x, y - 0.35, 0.3)
+		end
+		for _, side in { -1, 1 } do
+			all:Add(
+				Shape.tube(
+					{ { side * 2.2, 0, 0.7 }, { 0, 4.5, 0.5 } },
+					0.3,
+					{ sides = 3, smooth = 1, cap = "round", colour = BARK }
+				)
+			)
+		end
+		all:Add(ball(Shape, 1.1, 1.1, 0.7, GOLD, 1), 0, 4.5, 0.7)
+		return toon(make, all, nil, { line = 0.09 })
+	end),
 }

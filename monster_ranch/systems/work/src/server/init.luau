@@ -5,7 +5,8 @@
 	Hears     Friends.Team, Friends.Joined, Big.Sized, Home.Stepped, Home.Changed, Tasks.Done
 	Besides   Party.luau (the cake), Uses.luau (from the line, out in the land), Press.luau (medal, dominoes, bridge), Fetching.luau (egg
 	          cap, cart), Dye.luau (colour, war paint, paint fountain, the hill's colour), Tower.luau (shell, fanfares, dinner bell,
-	          horn), Post.luau (invitation, parcels, chest, camp), Rain.luau (dew, cans, bath cloud, weather), Collector.luau (button, stardust, net): each with its own save
+	          horn), Post.luau (invitation, parcels, chest, camp), Rain.luau (dew, cans, bath cloud, weather), Collector.luau (button, stardust, net), Dynamo.luau (glow-worm, lamps,
+	          thunder ball): each with its own save
 
 	API
 	  Work:Busy(player, id) -> string?        the workplace of this monster, also while it is out with you
@@ -31,6 +32,7 @@ local Tables = require(replicated.Systems.Work.Tables)
 local Collector = require(script.Collector)
 local Day = require(script.Day)
 local Dye = require(script.Dye)
+local Dynamo = require(script.Dynamo)
 local Fetching = require(script.Fetching)
 local Great = require(script.Great)
 local Party = require(script.Party)
@@ -91,6 +93,7 @@ local tower: any
 local post: any
 local rain: any
 local collector: any
+local dynamo: any
 
 local OF_PRESS = { medal = true, dominoes = true, bridge = true }
 local OF_FETCH = { cap = true, cart = true }
@@ -99,6 +102,7 @@ local OF_TOWER = { shell = true, fanfares = true, dinnerbell = true, horn = true
 local OF_POST = { invitation = true, parcels = true, chest = true, camp = true }
 local OF_RAIN = { dew = true, cans = true, bathcloud = true, weather = true }
 local OF_COLLECTOR = { button = true, stardust = true, net = true }
+local OF_DYNAMO = { glowworm = true, lamps = true, thunder = true }
 
 local function recipe(place: string): string
 	return "work_" .. place
@@ -404,9 +408,22 @@ function Work.Init(context)
 			return Work:Use(player, id)
 		end,
 	})
+	dynamo = Dynamo.new(ctx, {
+		great = great,
+		Friends = Friends,
+		Again = function(player)
+			day:Again(player)
+		end,
+		Have = function(player, id)
+			return (Work:Line(player)[id] or 0) > 0
+		end,
+		Use = function(player, id)
+			return Work:Use(player, id)
+		end,
+	})
 	-- What makes places quicker for a while. Never for the hours she is away.
 	function day.Boost(player, place)
-		return rain:Boost(player, place)
+		return rain:Boost(player, place) * dynamo:Boost(player, place)
 	end
 	-- Heard only if there is a ring: it may start after us, so nothing is asked of it here.
 	ctx.Bus:Subscribe("Ring.Began", function(player)
@@ -427,6 +444,7 @@ function Work.Init(context)
 			post:Fresh(player, work)
 			rain:Fresh(player, work)
 			collector:Fresh(player, work)
+			dynamo:Fresh(player, work)
 		end
 	end
 	ctx:Global().out = {}
@@ -462,6 +480,8 @@ function Work.Init(context)
 			ok, news = rain:Do(player, args.what)
 		elseif OF_COLLECTOR[args.what] then
 			ok, news = collector:Do(player, args.what)
+		elseif OF_DYNAMO[args.what] then
+			ok, news = dynamo:Do(player, args.what)
 		else
 			ok, news = uses:Do(player, args.what, args.key)
 		end
@@ -494,6 +514,7 @@ function Work.Init(context)
 		post:Step()
 		rain:Step()
 		collector:Step()
+		dynamo:Step()
 	end)
 	-- Whoever works at home is large with the lights of the home, wherever its player is.
 	local function post(player, id)
@@ -598,6 +619,7 @@ function Work.PlayerAdded(player)
 	post:Come(player)
 	rain:Come(player)
 	collector:Come(player)
+	dynamo:Come(player)
 	ctx:Dirty(player)
 end
 
@@ -610,6 +632,7 @@ function Work.PlayerRemoving(player)
 	dye:Go(player)
 	tower:Go(player)
 	post:Go(player)
+	dynamo:Go(player)
 end
 
 return Work
