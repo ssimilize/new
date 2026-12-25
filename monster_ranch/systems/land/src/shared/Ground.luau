@@ -57,6 +57,40 @@ type Own = { Height: (number, number) -> (number, number) }
 
 local owns: { [string]: any } = {}
 
+-- A road that ends at another one comes there at its height; before, it climbed or fell over JOIN points.
+local JOIN = 5
+local function meets(road: any, roads: { any })
+	local points, count = road.points, #road.points
+	if road.closed or count < 2 then
+		return
+	end
+	for _, last in { false, true } do
+		local tip = points[if last then count else 1]
+		local best, y = road.wide / 2 + 4, nil
+		for _, other in if road.wet[if last then count else 1] then {} else roads do
+			local list = other.points
+			for i = 1, if other == road then 0 elseif other.closed then #list else #list - 1 do
+				local a, b = list[i], list[i % #list + 1]
+				local dx, dz = b[1] - a[1], b[2] - a[2]
+				local t =
+					clamp(((tip[1] - a[1]) * dx + (tip[2] - a[2]) * dz) / max(dx * dx + dz * dz, 1e-3), 0, 1)
+				local d = sqrt((tip[1] - a[1] - dx * t) ^ 2 + (tip[2] - a[2] - dz * t) ^ 2)
+				if d < best then
+					best, y = d, a[3] + (b[3] - a[3]) * t
+				end
+			end
+		end
+		if y then
+			local much = y - tip[3]
+			for k = 0, min(JOIN, count) - 1 do
+				local u = 1 - k / JOIN
+				local p = points[if last then count - k else 1 + k]
+				p[3] += much * u * u * (3 - 2 * u)
+			end
+		end
+	end
+end
+
 -- One land with its roads: Height(x, z) -> studs, road. x and z from the middle of the land.
 local function build(id: string): any
 	local page = Pages[id]
@@ -87,6 +121,16 @@ local function build(id: string): any
 			end
 			p[3] = if weight > 0 then max(sum / weight, 2) else 2
 		end
+		table.insert(
+			roads,
+			{ name = road.name, points = points, closed = road.closed, wide = wide, wet = wet }
+		)
+	end
+	for _, road in roads do
+		meets(road, roads)
+	end
+	for _, road in roads do
+		local points, count, wet, wide = road.points, #road.points, road.wet, road.wide
 		for i = 1, if road.closed then count else count - 1 do
 			local j = i % count + 1
 			if not (wet[i] or wet[j]) then
@@ -104,10 +148,6 @@ local function build(id: string): any
 				end
 			end
 		end
-		table.insert(
-			roads,
-			{ name = road.name, points = points, closed = road.closed, wide = wide, wet = wet }
-		)
 	end
 	local own = { roads = roads, field = field }
 	function own.Height(x: number, z: number): (number, number, number)
@@ -246,6 +286,25 @@ local function woven(look: any, i: number, x: number, z: number): number
 		across, along = 120, 15
 	end
 	return noise(x / across + 31.7 * i, z / along - 17.3 * i, 2.9 * i) - 0.3 - (look.rare or 0)
+end
+
+-- What is quilted into the squares of the quilt, in studs from its line, above 0 inside: around the square, and the figure in its middle.
+local function quilted(x: number, z: number): (number, number)
+	local u, v = (x * 0.966 + z * 0.259) / 60, (z * 0.966 - x * 0.259) / 60
+	local a, b = floor(u), floor(v)
+	local n = (a * 7 + b * 13 + a * b * 5) % 8
+	local p, q = (u - a - 0.5) * 60, (v - b - 0.5) * 60
+	local around = 28.4 - max(abs(p), abs(q))
+	local r = sqrt(p * p + q * q)
+	if n == 0 or n == 5 then -- a heart
+		local side = abs(p) / 16
+		return around, 16 * (1 - sqrt(side * side + (q / 14 + 0.1 - 0.8 * sqrt(side)) ^ 2))
+	elseif n == 1 or n == 4 then -- a star
+		return around, 15 + 4.5 * math.cos(5 * math.atan2(p, q)) - r
+	elseif n == 2 or n == 7 then -- a diamond
+		return around, 15 - (abs(p) + abs(q)) * 0.707
+	end
+	return around, 14 + 3.4 * math.cos(6 * math.atan2(p, q)) - r -- a flower
 end
 
 -- The second green of a meadow; where a land has three, it is the dark one on the slopes, so that one sees the hills.
@@ -480,6 +539,15 @@ function Ground.Draw(
 		much = min(much, free * 25)
 		put(290, much, Palette.Field[id][1])
 		put(291, min(much, swirl), Palette.Field[id][2])
+	end
+	if look.weave == "quilt" then -- slot 0: only its stitches
+		if free > 0 and h > 4 then
+			local around, figure = quilted(x, z)
+			put(292, around, 0)
+			put(293, figure, 0)
+		elseif cliff > -0.2 then
+			put(294, if cliff > 0 then 3 * math.sin(h * 0.48) else -1, 0)
+		end
 	end
 	if id == "toon" then
 		put(300 + look.cliff, min(pressed(x, z), free), look.cliff)

@@ -19,7 +19,10 @@ local noise, abs, max, min, clamp, sqrt = math.noise, math.abs, math.max, math.m
 
 local STUD, CELLS = 4, 32
 local SIZE, W = STUD * CELLS, CELLS + 1
-local LIFT = { 0.08, 0.11, 0.14, 0.17, 0.2, 0.23, 0.27, 0.31 } -- layers 0 to 7: the verge of a road, greens, blooms, prints, banks, roads, patches, their pattern
+-- layers 0 to 7: the verge of a road, greens, blooms, prints, banks, roads, patches, their pattern; the field of blossoms (290) and the swirl
+-- in it lie over the blooms, each a little higher
+local LIFT = { 0.08, 0.11, 0.14, 0.2, 0.23, 0.26, 0.29, 0.33 }
+local FIELD = 0.02
 local INK = 0.02 -- the line lies over what it goes around
 
 -- The line around a thing: colour, studs wide, dashed? One for each layer: greens, blooms, prints, banks, roads.
@@ -165,9 +168,10 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 	for _, key in keys do
 		local values, slot = layers[key], slots[key]
 		local layer = key // 100
-		local lift = LIFT[layer + 1]
+		local lift = LIFT[layer + 1] + FIELD * clamp(key % 100 - 89, 0, 3) * (if layer == 2 then 1 else 0)
 		local studs = layer >= 4 -- the value is a distance, not a noise
 		local corners, cuts = {}, {}
+		local bare = select(2, next(slot)) == 0 -- only its line is drawn
 
 		local function paint(at: number, x: number, z: number, value: number): Color3
 			local base: Color3 = Palette.Slots[slot[at]][3]
@@ -231,7 +235,9 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 			local ha, hb = heights[(i1 + 1) * B + j1 + 2], heights[(i2 + 1) * B + j2 + 2]
 			local y = ha + (hb - ha) * t + lift * (steep(a) * (1 - t) + steep(b) * t)
 			local up = ups[a]:Lerp(ups[b], t)
-			have = { vertex(x, y, z, up, paint(if va > 0 then a else b, x + x0, z + z0, 0)) }
+			have = {
+				if bare then 0 else vertex(x, y, z, up, paint(if va > 0 then a else b, x + x0, z + z0, 0)),
+			}
 			local one = LINES[Ground.At(x + x0, z + z0)][layer]
 			if one and y > 0 and not (covered(a) and covered(b)) then
 				local ax, az = lean(i1, j1)
@@ -257,6 +263,9 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 				local at = i * W + j + 1
 				local a, b, c, d = values[at], values[at + 1], values[at + W + 1], values[at + W]
 				if a > 0 and b > 0 and c > 0 and d > 0 then
+					if bare then
+						continue
+					end
 					local p, q, r, s = corner(i, j), corner(i, j + 1), corner(i + 1, j + 1), corner(i + 1, j)
 					-- along the shorter diagonal, as the terrain does it
 					if abs(places[p].Y - places[r].Y) <= abs(places[q].Y - places[s].Y) then
@@ -271,12 +280,14 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 					local ring, out, first = {}, nil, nil
 					for k = 1, 4 do
 						local m = k % 4 + 1
-						if four[k] > 0 then
+						if four[k] > 0 and not bare then
 							table.insert(ring, corner(i + ci[k], j + cj[k]))
 						end
 						if (four[k] > 0) ~= (four[m] > 0) then
 							local it = cut(i + ci[k], j + cj[k], i + ci[m], j + cj[m])
-							table.insert(ring, it[1])
+							if not bare then
+								table.insert(ring, it[1])
+							end
 							if four[k] > 0 then
 								out = it
 							elseif out then

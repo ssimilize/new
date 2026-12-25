@@ -452,27 +452,31 @@ return {
 			return pieces
 		end,
 	},
-	-- A night light, 46 high, hanging from a thread of 40: a stuffed moon, asleep on both sides, and it is her stars that glow.
-	-- Somebody is afraid of the dark, and it is not you.
+	-- A night light, 46 high, hanging from a thread of 40: a stuffed moon, asleep on both sides, sewn of panels like the shade of a lamp. In
+	-- his arms hangs the bulb, under a dark cap. Somebody is afraid of the dark, and it is not you.
 	["plush/lamp"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
 			local function body(): any
 				local arc = {}
-				for i = 0, 10 do
-					local a = math.rad(66 + i / 10 * 228)
+				for i = 0, 12 do
+					local a = math.rad(58 + i / 12 * 244)
 					arc[i + 1] = { math.cos(a) * 13, math.sin(a) * 15, 0 }
 				end
 				return Shape.tube(arc, function(t)
-					return 0.8 + 8.2 * math.sin(t * math.pi) ^ 0.8
+					return 0.8 + 7.6 * math.sin(t * math.pi) ^ 0.8
 				end, { sides = 12, smooth = 1, colour = 0xFFD979, soft = 180 })
 			end
 			local moon = body()
-			-- The seam runs along her back, where two halves of cloth meet, and once around her belly.
+			-- Panels, amber and honey by turns: one tells its round back by them, by day as in the light of its bulb.
+			moon:Paint(function(x, y)
+				local panel = math.floor((math.deg(math.atan2(y / 15, x / 13)) % 360 - 58) / 27.1)
+				return if panel % 2 == 0 then 0xFFDC82 else 0xF5B24A
+			end)
 			local pieces = Plush.craft(make, moon, {
 				unit = 30,
-				thread = 0xE58A2B,
+				thread = 0xC9661F,
 				seams = {
 					function(_, _, z)
 						return z
@@ -492,17 +496,37 @@ return {
 				{ x = 11, y = 1, size = 6, apart = 4.2, nose = CORAL }
 			)
 			pieces[1].shape:Add(face:Add(other:Turn(0, 180, 0)))
+			local NIGHT, HEM = 0x4B3E9E, 0xFFF3E0
 			local cap = Shape.lathe(
-				{ { 0, 24 }, { 3, 22 }, { 9, 8 }, { 11, 0 }, { 0, 0 } },
-				{ sides = 10, smooth = 1, colour = LILAC }
+				{ { 0, 24 }, { 3, 22 }, { 9, 8 }, { 11.4, 1 }, { 0, 1 } },
+				{ sides = 12, smooth = 1, colour = NIGHT }
 			)
-				:Turn(0, 0, 26)
-				:Move(4, 17, 0)
+			cap:Add(
+				Shape.lathe(
+					{ { 9, 4.4 }, { 12, 3.6 }, { 12.6, 0.6 }, { 11, -1.4 }, { 8, -0.6 } },
+					{ sides = 12, smooth = 1, colour = HEM, soft = 180 }
+				)
+			)
+			cap:Turn(0, 0, 26):Move(4, 17, 0)
 			cap:Add(Plush.pompom(Shape, 7, CREAM, 2, 2), -8, 38, 0)
 			cap:Add(Plush.thread(Shape, { { 3, 20, 0 }, { 3, 78, 0 } }, 0.6, CREAM))
-			local stars = Shape.new()
-			for i, row in { { -6, -32, BUTTER }, { 10, -38, CORAL } } do
-				cap:Add(Plush.thread(Shape, { { row[1], -14, 0 }, { row[1], row[2], 0 } }, 0.4, CREAM))
+			-- What the bulb hangs in: a thread, and the dark cap of a real lamp.
+			cap:Add(Plush.thread(Shape, { { 6.4, 14, 0 }, { 6.4, 5, 0 } }, 0.7, CREAM))
+			cap:Add(
+				Shape.lathe(
+					{ { 0, 7 }, { 1.8, 6.6 }, { 2.4, 4.4 }, { 4.4, 2.6 }, { 4.6, 0.6 }, { 0, 0.6 } },
+					{ sides = 10, colour = 0x3A3178 }
+				),
+				6.4,
+				-0.6,
+				0
+			)
+			local stars = Shape.lathe(
+				{ { 0, 0.8 }, { 3.4, 0.4 }, { 5.6, -3.4 }, { 5.4, -6 }, { 3.2, -8.8 }, { 0, -9.8 } },
+				{ sides = 12, smooth = 1, colour = 0xFFF6C9, soft = 180 }
+			):Move(6.4, 0, 0)
+			for i, row in { { -6, -32, BUTTER }, { 6.2, -38, CORAL } } do
+				cap:Add(Plush.thread(Shape, { { row[1], -12, 0 }, { row[1], row[2], 0 } }, 0.4, CREAM))
 				stars:Add(Plush.star(Shape, 5.4, row[3], 2):Turn(0, 0, i * 20), row[1], row[2] - 4, 0)
 			end
 			return make.Craft.pieces(pieces, Plush.plain(make, cap), { make.Craft.lamp(stars) })

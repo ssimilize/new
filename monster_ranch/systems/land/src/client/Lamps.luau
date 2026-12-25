@@ -44,7 +44,7 @@ local ROWS: { [string]: any } = {
 	["toon/treehouse"] = { at = Vector3.new(1.6, 7.5, 4.4), lit = rgb(0xFFD873), range = 14, glow = 4 },
 	["toon/isle_lamp"] = { at = Vector3.new(0, -16, 0), lit = rgb(0xFFE27A), range = 60, glow = 26 },
 	["jelly/cane"] = { at = Vector3.new(7, 11.6, 0), lit = rgb(0xFFE27A), range = 24, glow = 7 },
-	["plush/lamp"] = { at = Vector3.new(-10, 0, 0), lit = rgb(0xF2C95A), range = 60, glow = 30 },
+	["plush/lamp"] = { at = Vector3.new(6.4, -4, 0), lit = rgb(0xF2C95A), range = 60, glow = 30 },
 	["fluff/decor_igloo"] = { at = Vector3.new(0, 2.6, 6), lit = rgb(0xFFD0A0), range = 20, glow = 6 },
 }
 local REAL = { 0, 4, 8 } -- real lights by quality

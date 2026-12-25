@@ -32,11 +32,11 @@ on sock 0,70,10 roll65 x2.8
 at cloud 590,-148 house x1.1 bob1
 at cloud 566,-132 horse x0.4 bob1.5
 
-at zip_in -130,-9 x0.75 y-18
-on zip_out 0,0,24
-on slider 40,24,12 x0.67
-at zip_in -250,-9 x0.75 y-18
-on zip_out 0,0,24
+at belly_in -130,-9 x0.75
+on belly_out 0,0,24
+on slider 40,10.7,12 x0.67
+at belly_in -250,-9 x0.75
+on belly_out 0,0,24
 
 at pal_pig 330,-380 turn70 far
 on pal_sheep 0,112,0
