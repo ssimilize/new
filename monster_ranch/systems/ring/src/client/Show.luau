@@ -1374,7 +1374,8 @@ end
 -- how: Verdict. One of them stands high, somebody holds up an arrow, and whoever has the glass writes it on a label.
 function Show:_verdict(how: string, winner: any?, loser: any?)
 	self.how = how
-	local way = if how == "won" then -1 elseif how == "both" then 0 else 1
+	-- In each other's arms there is nobody to point at.
+	local way = if self.hug then nil elseif how == "won" then -1 elseif how == "both" then 0 else 1
 	self.podium = Podium.new(self.ctx, self.stand, self.folder, winner, way, loser)
 	if self.Verdict then
 		self.Verdict(how)

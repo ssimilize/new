@@ -4,7 +4,7 @@
 	has left: it points after them, and nobody stands high. Somebody small who has beaten somebody large gets two drums, one on the other.
 
 		Podium.names -> { recipe }
-		local podium = Podium.new(ctx, stand, folder, winner | nil, way, loser?)      both fighters; way = -1 mine, 1 the other one, 0 nobody
+		local podium = Podium.new(ctx, stand, folder, winner | nil, way, loser?)      both fighters; way = -1 mine, 1 the other one, 0 nobody, nil no arrow
 		podium:Step(dt)          before the fighter steps            podium:Destroy()
 ]]
 
@@ -16,7 +16,7 @@ local WIDE, HIGH = 1.3, 0.26 -- of its height; of its width: the recipe is 1 wid
 local LARGER, NEXT = 1.15, 0.86 -- so much taller is the loser: a second drum; as wide as the one below
 local WAIT, RISE = 0.1, 0.42 -- seconds
 
-function Podium.new(ctx: any, stand: any, folder: Instance, winner: any, way: number, loser: any?): any
+function Podium.new(ctx: any, stand: any, folder: Instance, winner: any, way: number?, loser: any?): any
 	local self = setmetatable({
 		ctx = ctx,
 		stand = stand,
@@ -24,7 +24,7 @@ function Podium.new(ctx: any, stand: any, folder: Instance, winner: any, way: nu
 		calm = not ctx.Prefs.Motion(),
 		t = 0,
 	}, Podium) :: any
-	if stand.field then
+	if stand.field and way then
 		stand.field:Sign(way)
 	end
 	if winner then

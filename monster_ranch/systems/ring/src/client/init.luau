@@ -47,6 +47,7 @@ local pulled = -9 -- when B has pulled at the ribbon: the second time leaves
 local doors: any = nil -- the prompts
 local asks = false -- she has pressed "Again" while the last picture stood there
 local hush = nil :: (() -> ())? -- takes the words of the end away
+local told = nil :: (() -> ())? -- takes the strip away that says what a stuff does
 local pour: any = nil -- my lights for the monster of a friend, once mine has sat down
 local backs: { () -> () } = {} -- what this fight has lent
 
@@ -241,24 +242,19 @@ local function strip(new: boolean)
 		return
 	end
 	local foe, me = mine.row.foe, mine:_me()
-	table.insert(
-		backs,
-		Hud:Trick({
-			Stuff = foe.stuff,
-			Line = foe.line,
-			Mine = me and me.fighter.line or nil,
-			Again = function(): number -- another one: a new question begins, now is when it helps to know
-				return mine.beat
-			end,
-			Over = function(): Vector2?
-				local camera = Workspace.CurrentCamera
-				local at = camera
-					and show == mine
-					and camera:WorldToScreenPoint(mine.stand:World(mine.it:Head()))
-				return if at and at.Z > 0 then Vector2.new(at.X, at.Y) else nil
-			end,
-		})
-	)
+	told = Hud:Trick({
+		Stuff = foe.stuff,
+		Line = foe.line,
+		Mine = me and me.fighter.line or nil,
+		Again = function(): number -- another one: a new question begins, now is when it helps to know
+			return mine.beat
+		end,
+		Over = function(): Vector2?
+			local camera = Workspace.CurrentCamera
+			local at = camera and show == mine and camera:WorldToScreenPoint(mine.stand:World(mine.it:Head()))
+			return if at and at.Z > 0 then Vector2.new(at.X, at.Y) else nil
+		end,
+	})
 	ctx.Stage.Sound:Play(if new then "learnt" else "learnt.again", { count = PICTURES[foe.stuff] or 3 })
 end
 
@@ -305,11 +301,9 @@ local function begin(row)
 			ctx.Stage.Sound:Play("ring.pick", { body = 0 })
 		end)
 		table.insert(backs, off)
-		if Hud then -- nothing is chosen any more: the ladder, the power and the bench step aside
-			Hud:Quiet("held", true)
-			table.insert(backs, function()
-				Hud:Quiet("held", false)
-			end)
+		if told then
+			told() -- now only one thing is said
+			told = nil
 		end
 	end
 	-- One thing at a time: first who has won, and when that has been read, what this stuff does.
@@ -435,6 +429,10 @@ local function finish()
 	point(nil)
 	bar:Destroy()
 	bar = nil
+	if told then
+		told()
+		told = nil
+	end
 	for _, back in backs do
 		back()
 	end
