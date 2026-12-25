@@ -105,10 +105,10 @@ return function(t)
 					end
 				end,
 			}
-			local shot: any = { subject = V(0, 20, 0), size = 60, film = true }
+			local shot: any = { subject = V(0, 20, 0), size = 26, film = true }
 			local from = look(V(0, 3, 22), V(0, 20, 0))
 			expect(run(s, shot, from).Position.Z <= 18).toBe(true)
-			ends = 21 -- the eye stands behind it: a hill looks over a lily
+			ends = 21 -- the eye stands behind it: a house looks over a lily
 			expect(run(s, shot, from).Position.Z > 18).toBe(true)
 		end)
 
