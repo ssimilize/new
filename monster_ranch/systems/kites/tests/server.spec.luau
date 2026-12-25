@@ -1,6 +1,7 @@
 -- The hill on a server: one, two and twenty people, somebody who leaves in the middle, and whoever wants to be paid for nothing.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
+	local Lands = t.Content("Lands")
 	local Config, Wind = t.Shared("Kites", "Config"), t.Shared("Kites", "Wind")
 	local Spot = t.Shared("Kites", "Spot")
 	local SYSTEMS = { "big", "bag", "land", "friends", "mount", "wild", "hold", "home", "nests", "kites" }
@@ -100,7 +101,7 @@ return function(t)
 					math.floor(2 * Config.STARS * Config.AFTER + 0.5)
 				)
 				-- Until the sun rises.
-				w.h:Advance(24 * 60)
+				w.h:Advance(Lands.DAY)
 				w.Live(2)
 				expect(#w.Kites:Lines("toon").things).toBe(0)
 			end
@@ -236,7 +237,7 @@ return function(t)
 			w.Puts(p, 0)
 			local blew = 0
 			local was = false
-			for _ = 1, 24 * 60 do
+			for _ = 1, Lands.DAY do
 				w.h:Advance(1)
 				local now = w.Kites:Now("toon")
 				if now and not was and now.why == "breeze" then

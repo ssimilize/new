@@ -292,7 +292,10 @@ function Kite:Step(dt: number, now: number, size: number?, at: number?)
 	if self.mine then
 		self.carry = self.carry or {}
 		self.carry.hero, self.carry.pose, self.carry.body, self.carry.studs = feet, pose, body, studs
-		world.ctx:Get("Mount"):Carry(self.carry)
+		local Mount = world.ctx:Get("Mount")
+		if Mount:Busy() == "kites" then -- somebody else may have taken her in this moment
+			Mount:Carry(self.carry)
+		end
 	elseif critter then
 		critter:Resize(studs, 0)
 		critter:Place(body)

@@ -321,10 +321,14 @@ function Mine:Destroy()
 	self.wind:Stop(0.8)
 	self.film:Release(1)
 	local kite, Mount = self.kite, self.ctx:Get("Mount")
-	-- Back to her: Mount goes on from where its body stands.
-	local feet = self.world.air:Feet(kite.n, clamp(kite.x + 5, -14, 14), -2)
-	Mount:Carry({ hero = kite.hero or feet, pose = "stand", body = feet, studs = nil })
-	Mount:Give(WHY)
+	-- Back to her. Mount goes on from where it saw her body last, and that is up in the sky: so one more moment beside the reel, then she is free.
+	local feet = self.world.air:Feet(kite.n, clamp(kite.x, -4, 4), -3)
+	if Mount:Busy() == WHY then -- or a fight has her by now, and she is where that says
+		Mount:Carry({ hero = feet, pose = "stand", body = feet, studs = kite.studs })
+	end
+	task.delay(0.06, function()
+		Mount:Give(WHY)
+	end)
 end
 
 return Mine
