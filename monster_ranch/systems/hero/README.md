@@ -44,8 +44,8 @@ on the ground all of her does it. It begins in the frame it is asked for. `Hero:
 | `feel` | `id`, `n`? | the wheel: `wave laugh dance sit cheer help thank hide`. On this screen only; **the button of the wheel calls `Hero:Feel(id)`**: everybody sees it, and one that stays (dance, sit) ends at the second tap. Order and icons: `src/shared/Feelings.LIST` |
 | `fond` | | on her own feet: she calls her own monster with her hand, once in 45 s a kitten or a horse touches her nose with its nose (it bows, move `nose` of `Critters/Stunts`), and she strokes it, each size in its own way, and it purrs, until `stop`. By itself for as long as a finger rests on it (`client/Fond`, `Packages/Wear/Fond`; its fur: `Hero/Fur.side`, measured by `tools/flank`). Everybody sees it |
 | `nudgeleft` `nudgeright` `nudgelowleft` `nudgelowright` | | it pushes her from that side (low: a kitten): she stumbles, laughs and pats it. **By itself** when `Mount` lets it push her after twenty seconds (`client/Nudged`) |
-| `sing` | `n` 1..3 | a song in three heights, on the beat, until `stop`: from the belly, hand on the heart, on her toes with an arm in the air |
-| `warm` `stuck` | | hands to a fire; a foot that does not come out of the clay. Both until `stop` |
+| `sing` | `n` 1..3 | a song in three heights, on the beat, until `stop`: from the belly, hand on the heart, on her toes with an arm in the air. **By itself** on a cushion of the missing note, as high as her monster is small (`client/Sings`) |
+| `warm` `stuck` | | hands to a fire (**by itself** before the fire of a camp, `client/Sings`); a foot that does not come out of the clay. Both until `stop` |
 | `dunk` | | under in a bath with her monster, up, and she shakes herself. She does it by herself when Mount dips her |
 | `notice` | `at` a place or a function, `seconds`? `much`? 0..1 | she looks there, eyes first, then head, then chest; asleep on her monster she wakes for it (from 0.5 on) |
 | any act or pose | `seconds`? | `packages/Wear`: `amazed`, `lookout`, `hug`, ... |

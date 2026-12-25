@@ -43,6 +43,7 @@ local Ringside = require(script.Ringside)
 local Rows = require(script.Rows)
 local Saddle = require(script.Saddle)
 local Shows = require(script.Shows)
+local Sings = require(script.Sings)
 local Tools = require(script.Tools)
 local Wheel = require(script.Wheel)
 
@@ -64,6 +65,7 @@ local tools: any
 local ringside: ((number) -> ())?
 local around: ((number) -> ())?
 local glad: ((number) -> ())?
+local sings: ((number) -> ())?
 local finds: (() -> ())?
 local fives: any
 local shows: (() -> ())?
@@ -275,7 +277,7 @@ local function come(player: Player, character: any)
 		critters = ctx.Critters,
 		world = Feels.world(ctx, System),
 	})
-	walkers[player] = walker
+	walkers[player], walker.User = walker, player.UserId
 	if mine and lent then
 		walker:Lend(true)
 	end
@@ -485,6 +487,7 @@ local function begin()
 	ringside = Ringside.start(ctx, System)
 	around = Around.start(ctx, System)
 	glad = Glad.start(ctx, System)
+	sings = Sings.start(ctx, System)
 	finds = Finds.start(ctx, System)
 	fives = Fives.new(ctx)
 	shows = Shows.start(ctx, System)
@@ -594,6 +597,7 @@ function System.Start()
 			ringside(dt)
 			around(dt)
 			glad(dt)
+			sings(dt)
 			wheel:Step(dt)
 		end
 		walk(dt)
