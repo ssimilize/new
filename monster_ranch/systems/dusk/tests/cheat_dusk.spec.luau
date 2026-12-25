@@ -1,10 +1,10 @@
 -- Whoever leaves while the giant is still here is thanked, but not again each time she comes back and leaves.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
-	local Config, Wishes = t.Shared("Dusk", "Config"), t.Shared("Dusk", "Wishes")
+	local Config = t.Shared("Dusk", "Config")
 
 	describe("Dusk and a cheat", function()
-		it("one visit of the king thanks her once, however often she leaves and comes back", function()
+		it("one visit thanks her once, however often she leaves and comes back", function()
 			local h = t.TestKernel.new({
 				systems = {
 					"big",
@@ -31,25 +31,18 @@ return function(t)
 			h.kernel.Bus:Subscribe("Dusk.Gone", function()
 				thanked += 1
 			end)
-			Dusk:Come("toon")
+			Dusk:Come("toon", nil, "sheep") -- their first wish is always the same
 			h:Advance(Config.COMES + 1)
 			-- Honest work until the first wish has moved.
 			local waited = 0
 			while Dusk:Now() and Dusk:Now().share < 0.3 and waited < 60 do
 				local see = Dusk:Now()
 				if see.mood == "wish" then
-					local key, row = Mount:Lead(p), Wishes.ById[see.wish]
-					if Big:Size(key) ~= row.size then
-						Big:SetSize(p, key, row.size)
+					local key, print_ = Mount:Lead(p), see.play
+					if Big:Size(key) ~= print_.size then
+						Big:SetSize(p, key, print_.size)
 					end
-					local x, z = Wishes.seat(see, 1)
-					if see.wish == "cherry" then
-						x, z = Wishes.cake(see, see.spot)
-					elseif see.wish == "race" then
-						x, z = Wishes.star(see, h.kernel.Clock.Unix())
-					elseif see.wish == "hug" then
-						x, z = Wishes.biscuit(see)
-					end
+					local x, z = print_.x, print_.z
 					Mount:Put(p, x, h:System("Land"):Height(x, z), z, "test")
 				end
 				h:Advance(0.25)
@@ -65,7 +58,7 @@ return function(t)
 			expect(Dusk:Now() ~= nil).toBe(true) -- still the same visit
 			local stars = Bag:Count(p, "star") - before
 			local gifts = 0
-			for _, id in Config.Giants[1].gifts do
+			for _, id in Config.ById.sheep.gifts do
 				gifts += Bag:Count(p, "thing", id)
 			end
 			expect(thanked).toBe(1)
