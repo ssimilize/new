@@ -7,6 +7,13 @@
 local TAU = 2 * math.pi
 local sin, cos = math.sin, math.cos
 
+-- Eight to sixteen of them make a round: each is bent like the middle one of these circles, its hollow side (z) to the middle.
+local function round(shape: any): any
+	return shape:Warp(function(x, y, z)
+		return x, y, z + 0.27 * x * x
+	end)
+end
+
 -- One blade that lies on the ground along x and lifts its tip a little.
 local function lying(Shape, long: number, thick: number, high: number, low: number, tip: number): any
 	local blade = Shape.tube({
@@ -214,7 +221,7 @@ return {
 				side * 0.17
 			)
 		end
-		return { make.Craft.piece(sheaf, "SmoothPlastic") }
+		return { make.Craft.piece(round(sheaf), "SmoothPlastic") }
 	end,
 
 	-- Jelly that has been pushed outwards: a soft wave with light on its back.
@@ -243,7 +250,7 @@ return {
 				(row - 1) * 0.1
 			)
 		end
-		return { make.Craft.piece(wave, "SmoothPlastic", { shine = 0.3 }) }
+		return { make.Craft.piece(round(wave), "SmoothPlastic", { shine = 0.3 }) }
 	end,
 
 	-- A quilting seam: three long flat stitches, and the cloth on both sides of it pulled up a little.
@@ -281,6 +288,6 @@ return {
 				}
 			))
 		end
-		return { make.Craft.piece(seam, "SmoothPlastic") }
+		return { make.Craft.piece(round(seam), "SmoothPlastic") }
 	end,
 }

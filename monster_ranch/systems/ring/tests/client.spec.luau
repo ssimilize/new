@@ -136,7 +136,7 @@ return function(t)
 		local show = ring:Show()
 		local stand = show.stand
 		local field, clods, folder = stand.field, stand.clods, stand.folder
-		expect(#field.things > 40).toBe(true)
+		expect(#field.things > 35).toBe(true)
 		expect(#field.guests).toBe(4)
 		for _, one in field.things do
 			expect(one.t > 0.27 and one.thing:GetPivot().Position.Y > -200).toBe(true)
@@ -162,7 +162,7 @@ return function(t)
 			for _, part in c.world.workspace.StageFx:GetChildren() do
 				blocks += if part.Name == "Debris" then 1 else 0
 			end
-			expect(#folder:GetDescendants() < 180).toBe(true)
+			expect(#folder:GetDescendants() < 130).toBe(true)
 			return ring:Show() == nil
 		end)).toBe(true)
 		expect(ducked and cheered).toBe(true)

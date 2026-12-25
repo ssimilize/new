@@ -17,8 +17,8 @@ local V = Vector3.new
 local sin, cos, pi, min, max, clamp = math.sin, math.cos, math.pi, math.min, math.max, math.clamp
 
 local FIRST, WAVE, LAY = 0.05, 0.55, 0.28 -- seconds: before it begins, until the edge is reached, that one sheaf takes
-local CIRCLES = { { 0.34, 10 }, { 0.66, 16 }, { 0.98, 22 } } -- share of the radius, how many sheaves
-local FLOWERS = 15
+local CIRCLES = { { 0.34, 8 }, { 0.66, 12 }, { 0.98, 15 } } -- share of the radius, how many sheaves
+local FLOWERS = 12
 local BLOOM = 0.075 -- of the picture: so high a flower is at the edge
 local GUEST = 0.105 -- and somebody who looks on
 local WEDGE = 2 * Places.WEDGE
