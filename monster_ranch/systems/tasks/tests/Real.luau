@@ -1,7 +1,7 @@
 --[[
 	Real: one player in the real game on a phone, riding a real monster to a task: for client specs and for pictures.
 
-		Real.ready(h, p)                                before the client starts: the first minute is over, one friend is with her
+		Real.ready(h, p)                                before the client starts: the first six minutes are over, one friend is with her
 		local r = Real.new(h, c, p, lights)            h, c, p as a spec or a scene has started them, with Real.SERVER and Real.CLIENT
 		r:Go(x, z, turn?)     there at once            r:Size(size)      the monster she rides, as with the ladder
 		r:Slide(key, size)    with a finger            r:Ask(task)       a tap on the prompt of that task
@@ -21,6 +21,9 @@ function Real.ready(h: any, p: any)
 	h:Advance(1)
 	h:Call(p, "Story.Seen", { step = "mama" })
 	h:System("Friends"):Join(p, { line = "budling", stuff = "ink", way = "giveBack", start = 1 })
+	-- All her light has been in the new friend already (story, Pour): or it becomes a house in the middle of a picture.
+	h:Section(p, "Story").poured = true
+	h.kernel.State:Dirty(p, { "profile", "Story", "poured" })
 	h:Advance(1)
 end
 
