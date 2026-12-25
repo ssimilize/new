@@ -374,6 +374,35 @@ if __name__ == "__main__":
             e((14, 8, 20), (30, 6, 8), 80),
             e((-10, 8, 22), (-36, 5, 14), 66),
         ], 2, out)
+    elif what == "lamps":
+        den = data[".den"]
+        s = Scene(data)
+        for n in ("walls", "floor", "hundred", "stars"):
+            s.put("lamps/" + n)
+        s.put("hollow/door", (0, 0, 55), turn(180), 1.4)
+        s.put("lamps/cord", (0, 6, 0))
+        for g in den["List"]:
+            s.put("lamps/" + g["land"], (g["x"], 0, g["z"]), turn(g["turn"]))
+        for t in den["THROWS"]:
+            s.put(t.get("thing") or "lamps/drift", (t["x"], 0, t["z"]), turn(t["turn"]))
+        s.put("lamps/shade", (9, 0, -13), turn(-20))
+        s.put("lamps/eyes", (-4, 2, -28), turn(0))
+        for name, x, z, a, k in den["Crumbs"]:
+            s.put(name, (x, 0, z), turn(a), k)
+        dark = len(sys.argv) > 4
+        lights = [((0, 26, 2), (0.9, 0.75, 0.6), 80), ((0, 8, 54), (0.8, 0.75, 0.6), 50)]
+        lights += [((g["x"] * 0.9, g["lamp"] + 1, g["z"] * 0.9), (1, 0.75, 0.45), 26) for g in den["List"]]
+        if dark:
+            lights = [((9, 4, -11), (1, 0.8, 0.4), 22)]
+        e = lambda *a: s.shot(*a, lights, (0.16, 0.16, 0.3) if dark else (0.4, 0.38, 0.55))
+        paste([
+            e((0, 11, 48), (0, 11, -40), 74),
+            e((-6, 9, 24), (-34, 5, 4), 74),
+            e((6, 9, 24), (36, 6, 4), 74),
+            e((0, 38, 34), (0, 0, -4), 80),
+            e((0, 5, 16), (0, 40, -8), 84),
+            e((4, 6, -2), (1, 4, -30), 66),
+        ], 2, out)
     elif what == "sketch":
         den = data[".den"]
         s = Scene(data)

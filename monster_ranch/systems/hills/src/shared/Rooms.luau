@@ -22,38 +22,6 @@ local Hollow = require(script.Parent.Hollow)
 
 type Any = any
 
--- The same thing many times along the wall: fn(i, angle) -> thing without x and z; `from` and `till` in degrees, 90 = the way out.
-local function round(many: number, from: number, till: number, far: number, fn: (number) -> Any): { Any }
-	local out = {}
-	for i = 1, many do
-		local a = math.rad(from + (till - from) * (i - 1) / math.max(1, many - 1))
-		local one = fn(i)
-		local r = far + (one.far or 0)
-		table.insert(out, {
-			one[1],
-			math.cos(a) * r,
-			one[2] or 0,
-			math.sin(a) * r,
-			one.turn or (90 - math.deg(a) + 180),
-			one.scale or 1,
-			one.kind,
-			one.more,
-			tint = one.tint,
-		})
-	end
-	return out
-end
-
-local function all(...: { Any }): { Any }
-	local out = {}
-	for _, list in { ... } do
-		for _, one in list do
-			table.insert(out, one)
-		end
-	end
-	return out
-end
-
 local Rooms: { [string]: Any } = {
 	-- Finished: ribs that breathe, a hundred years of cushions, a shaft down to his heart (shared/Den, client/Bolster).
 	g_toon_1 = {
@@ -112,36 +80,12 @@ local Rooms: { [string]: Any } = {
 		soft = { "airs/drift", 1 },
 		things = {},
 	},
-	-- What he has collected against the dark. All of it is out until somebody walks by.
+	-- Finished: what he has collected against the dark, and who lives in it (shared/Lamps, client/Lamplight).
 	g_jelly_3 = {
-		room = "hollow/room_night",
-		wall = 0x4A42A0,
-		path = 0x7C72CE,
+		den = true,
 		light = 0x8F86D8,
-		soft = { "hollow/gum", 1, { 0xC9B8FF, 0x9FE0FF, 0xFFE9A0 } },
-		things = all(
-			round(20, -232, 52, 47, function(i)
-				local n = i % 3 + 1
-				return {
-					"hollow/light" .. n,
-					kind = "lamp",
-					more = "hollow/light" .. n .. "_on",
-					far = -(i % 2) * 5,
-					scale = 1 + i % 4 * 0.2,
-				}
-			end),
-			round(14, -214, 34, 33, function(i)
-				local n = (i + 1) % 3 + 1
-				return {
-					"hollow/light" .. n,
-					kind = "lamp",
-					more = "hollow/light" .. n .. "_on",
-					far = -(i % 2) * 6,
-					scale = 0.8,
-				}
-			end),
-			{ { "jelly/lamplight_bird", 0, 0, -14, 0, 1, "pal", 5 } }
-		),
+		soft = { "lamps/drift", 1 },
+		things = {},
 	},
 }
 
