@@ -336,6 +336,12 @@ where there is armour or fur, which nobody has tried this way yet.
 | comehereyou | neck | - | 3 | 2368 | with ink; Come Here, You: the scarf of Mister Hold, knitted by himself on needles that were far too large, so every stitch is as thick as a finger |
 | notafraid | hand | - | 3 | 2000 | with ink; Not Afraid at All: the sword of Sir Thimble |
 | oneintheair | hand | - | 3 | 1584 | with ink; One in the Air: three balls, and one hand |
+| hisandhers | gloves | - | 3 | 1788 | with ink; His and Hers: two woollen mittens on one string |
+| deepbreath | neck | - | 4 | 2352 | with ink; Deep Breath: a ruff of nine cushions of foil |
+| nohurry | neck | - | 3 | 2368 | with ink; No Hurry: a thick cord with four beads of fired clay, small, middling, big and biggest, and on them a snail with a suitcase, on its way from the first to the last |
+| onetwofour | neck | - | 3 | 1850 | with ink; One, Two, Four: the collar of a very cheap robot, tin and cream, with a key in the back that turns |
+| onlyjoking | hand | - | 3 | 2188 | with ink; Only Joking: the mallet with which one rings the bell at the fair, only that it is a balloon, foil, taut, welded all round |
+| samefive | hand | - | 3 | 1884 | with ink; From the Top: a banjo with twelve strings, two of them broken and curled up, the drum as white as the moon in an old film |
 
 Beside their drawings: `preview/surge.jpg`, `preview/paperwind.jpg`; flying: `preview/surge_flight.jpg`,
 `preview/paperwind_flight.jpg`. Known and left: when she crouches or kneels, the hem of a tunic and the leg below it cut into

@@ -71,26 +71,30 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | dragonwings | Hoard Wings | wings | dragonlord | 5 | A dragon's wings, black arms with a cream claw, crimson skin |
 | encorebars | Encore | wings | encore | 3 | Four bars of light on each side, as on a mixing desk |
 | exitmaybe | Exit | wings | yellowrooms | 4 | Exit, Maybe |
+| finderskeepers | Finders Keepers | wings | dontletgo | 5 | Five balloons that somebody let go of, on their strings, and all five strings are knotted to the back of her gown |
 | firstfrost | First Frost | wings | free | 4 | A dragon of ice |
 | fivelights | Wish Lights | wings | surge | 3 | No wings, six small candle flames, three on each side, going up and out from the shoulders |
 | fivetails | Lantern Fox | wings | foxlantern | 4 | Seven fluffy tails (the drawing has seven), each with a flame at its end, spread like a fan |
 | foureyes | Wide Awake | wings | free | 3 | On each wing sits an eye as large as her own, with a lid of a darker colour and a light in it |
 | fullywound | Fully Wound | wings | windup | 4 | A golden key as wide as she is stands out of her back, and on each side it drives a wing of three brass wheels |
 | goodwind | Good Wind | wings | free | 2 | Two kites a side on strings that are tied to her back, with tails of bows |
-| greatbow | Tied by Two Kittens | wings | ribbonvow | 4 | One enormous satin bow on her back, tied by two tiny kittens with ears like the points of a star |
+| greatbow | Tied by Two Kittens | wings | ribbonvow | 4 | One enormous satin bow on her back, tied by two kittens with ears like the points of a star |
 | helpinghands | Helping Hands | wings | byhand | 4 | Two hands of white clay, each as long as she is up to the neck |
 | highfive | High Five | wings | free | 3 | Two gloves as large as her head hang in the air beside her |
 | kilnheart | Kiln Heart | wings | free | 4 | A dragon that has a stove inside |
 | lanternwings | Paper Lights | wings | lanternmoth | 4 | Four moth wings built like lantern screens |
-| lateagain | Late Again | wings | wobble | 4 | A cape of clear grape jelly in five lobes, threads of light in it, a fringe of small arms along its hem |
+| lateagain | Late Again | wings | wobble | 4 | A cape of raspberry jelly in five lobes, poured with fruit in it |
 | lateoctober | Late October | wings | free | 3 | Eight maple leaves a side that a wind has laid into the shape of a wing |
-| longwayup | Long Way Up | wings | pawcorps | 4 | A folding ladder for whoever washes giants |
+| longwayup | Long Way Up | wings | pawcorps | 4 | What one needs to wash a giant |
+| missingsocks | Missing Socks | wings | tumbledry | 5 | The round door of a dryer on her back, and behind its glass the washing goes round |
 | monarch | Long Way South | wings | free | 2 | A butterfly like stained paper |
 | moonlit | Lullaby | wings | free | 4 | A night butterfly |
 | moonmobile | Moon Mobile | wings | moonwitch | 4 | A crescent as large as her head on each side, three stars on threads below it, like the mobile over a cradle |
 | nearlybroken | Nearly Broken | wings | free | 4 | Seven shards of one crystal a side |
 | nightshift | Night Shift | wings | free | 2 | The wings of a bat, small, pointed and a little torn, with thumbs |
 | northernlights | Northern Lights | wings | free | 5 | A wing of light |
+| ohcrumbs | Oh | wings | fallsup | 5 | Oh, Crumbs |
+| outofthepicture | Out of the Picture | wings | nearlydone | 5 | On her back a small canvas, a painting by numbers, two thirds done |
 | passedaround | Passed Around in Class | wings | stillwet | 4 | A paper dart as large as she is, folded out of a page of an exercise book, nose up on her back |
 | patchsails | Patchwork Sails | wings | crosswind | 4 | Two sails of an old ship on wooden spars, one crimson patch on each, thin ropes |
 | peacockfan | Peacock of Glass | wings | gemqueen | 4 | A fan of nine crystal feathers, pink and ice in turn, a cut stone at the end of each and a large one where they meet |
@@ -104,13 +108,14 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | skimmer | Skimmer | wings | free | 3 | A dragonfly's four long wings of thin glass with a net of veins and a dark spot at each tip |
 | sleepsthrough | Sleeps Through It | wings | readyornot | 4 | A flying squirrel sewn of patches holds on to her back and is asleep |
 | sleepyking | Sleepy King | wings | shadowking | 5 | A cat made of night lies on her back, chin on her head, both paws over her shoulders, a crown that is too small for it |
-| sleeves | Sleeves in the Wind | wings | setpoint | 4 | The sleeves of the jacket round her hips never hang still |
+| sleeves | Sleeves in the Wind | wings | setpoint | 4 | The sleeves of the jacket round her hips |
 | slips | Overdue Slips | wings | nightschool | 4 | Three detention slips of thick paper stand in the air behind her, each with the red stamp of a grumpy little face, their lower corners burning with small mint flames |
 | summerslice | Summer Slice | wings | free | 2 | Two slices of melon a side, one of them bitten |
 | suncatchers | Sun Catchers | wings | firstcheese | 4 | Two blue solar panels on orange hinges |
 | sundaybest | Sunday Best | wings | free | 4 | One pair of wings as they are in old paintings, three layers of feathers, longer than she is tall |
 | sweetswirl | Sugar Rush | wings | free | 2 | A butterfly made of lollipops |
 | thousandwishes | A Thousand Wishes | wings | free | 4 | Five paper cranes a side, the largest nearest to her |
+| throwssomeshade | Throws Some Shade | wings | taketwo | 5 | A small projector on her back, two reels that turn, and on its back wall the film that is on |
 | toosmall | Much Too Small | wings | hatched | 3 | Two tiny wings of yellow down |
 | broomtail | Clean Exit | tail | free | 2 | A witch's broom stuck in her belt at the back |
 | bunnypuff | Cotton | tail | free | 1 | A rabbit's tail, a ball of cotton wool that stays in the air a little longer than she does |
@@ -126,15 +131,20 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | plushtail | Dinner Plate | tail | tinyterror | 3 | The thick tail of a monster made of fleece, with three round felt plates |
 | squirreltail | Nut Fund | tail | free | 3 | A squirrel's tail that is larger than any squirrel |
 | wolftail | Long Winter | tail | free | 2 | A wolf's tail, heavy and low, its under side pale, its fur in broad tufts |
+| allbutone | All But One | cape | free | 4 | Six plates of clay, one over the other like the back of somebody who rolls, a thumb print or two in each |
+| bestside | Her Best Side | cape | free | 4 | A golden frame on her back, and nobody in it |
 | burninghem | Burning Hem | cape | comet | 4 | # selene |
 | laststand | Last Stand | cape | free | 2 | # selene |
 | mapcoat | Map in the Lining | cape | grandvoyage | 4 | # selene |
 | nightlining | Night Lining | cape | free | 4 | # selene |
+| raincape | Local Showers | cape | free | 4 | A rain cape, and that is meant word for word |
 | sashend | Long Farewell | cape | moonpatrol | 3 | The wide pale sash that ties the coat and holds the sheath, with a flat knot at her left behind |
+| slowrunner | Slow Runner | cape | free | 4 | A cape of caramel sauce |
 | snowcapelet | First Snow | cape | free | 2 | A short cape round both shoulders with a thick white rim and little bobbles on it |
 | stardust | Wishes | cape | free | 5 | # selene |
 | surprise | Peekaboo | cape | free | 3 | # selene |
 | thousandfeathers | Thousand Feathers | cape | free | 4 | A cape of feathers in rows, every row lighter than the one above, the last ones hang over the edge |
+| wrongwayup | Wrong Way Up | cape | free | 4 | A bat of thick wool that has hung itself by its feet on a stick across her shoulders, the wings half round her like a cloak |
 | flyingbook | Next Chapter | pack | moonwitch | 3 | A small open book with a silver cover that hovers beside her shoulder and turns its own pages |
 | lostluggage | Lost Luggage | pack | yellowrooms | 3 | A satchel of dark leather with a flap, two straps with brass buckles, and a rolled mat on top for whoever does not find the way out before evening |
 | lunarlunch | Lunar Lunch | pack | firstcheese | 3 | A white rocket pack as round as an egg, with an orange nozzle that looks like an eye |

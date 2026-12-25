@@ -264,6 +264,15 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hat/ontheminute` | On the Minute | - | 3 | 2708 | 892 | built, waits for its judge |
 | `hat/othersock` | The Other One | - | 3 | 3740 | 1000 | built, waits for its judge |
 | `hat/undies` | Long Story | - | 3 | 3760 | 1136 | built, waits for its judge |
+| `hat/earsup` | Ears Up | - | 3 | 3372 | 848 | built, waits for its judge |
+| `hat/fivemore` | Five More Minutes | - | 3 | 3764 | 984 | built, waits for its judge |
+| `hat/justmissed` | Just Missed | - | 3 | 3358 | 924 | built, waits for its judge |
+| `hat/movealong` | Nothing to See Here | - | 3 | 3186 | 1060 | built, waits for its judge |
+| `hat/notspeaking` | Not Speaking to Blue | - | 3 | 2632 | 712 | built, waits for its judge |
+| `hat/onebeatahead` | One Beat Ahead | - | 3 | 1664 | 896 | built, waits for its judge |
+| `hat/oneisout` | One Is Out | - | 3 | 3648 | 992 | built, waits for its judge |
+| `hat/upanddown` | Up and Down | - | 3 | 3280 | 632 | built, waits for its judge |
+| `hat/whatwasit` | What Was I Saying | - | 3 | 3034 | 436 | built, waits for its judge |
 
 ## Not done
 

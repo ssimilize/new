@@ -21,13 +21,13 @@ The habit moves only now and then (every 4 to 8 seconds, and once when something
 | Jelly | Custard | cape `slowrunner` | runs down and never arrives |
 | Jelly | Octavio | hand `oneintheair` | three balls, one always in the air |
 
-## The other six lands: not sewn yet
+## The other six lands: sewn too (24 Dec 2026; seen in the game: see status/wear.md)
 | Land | Champion, habit | Piece | What it is, what it does |
 |---|---|---|---|
-| Clay | Bullseye: aims at where you were | hat `justmissed`, Just Missed | a flower pot worn upside down, two goat's horns pressed out of its sides, a target of thumb prints at the back, and three clay darts: all beside it. Now and then one drops out and sticks again, in the place where the target was a moment ago |
+| Clay | Bullseye: aims at where you were | hat `justmissed`, Just Missed | a helmet kneaded of red clay (no pot: `potluck` is one already), a ram's horns, a target of three rolls at the back, and three clay darts: all beside it. Every few seconds one pulls itself out, aims with great care, flies, and the target has just moved over |
 | Clay | Strike: rolls where the most pins stand | cape `allbutone`, All But One | six curved plates over each other like his back, each with the marks of his fingers; at the lowest sit ten small pins. When she lands nine fall over, the tenth thinks about it. In flight the plates spread like a fan |
 | Clay | Madam Been-There: one step at a time | neck `nohurry`, No Hurry | four fired beads, small, middle, big, biggest, on a thick cord, and a snail with a suitcase climbs from one to the next. It has never yet arrived; at the end it turns round |
-| Foil | Puck: the first one is a fib | hand `onlyjoking`, Only Joking | the mallet of the striker, foil, taut, with a seam. It pops into a hammer, winks, and pops into a flower: the first shape is never the one that stays |
+| Foil | Puck: the first one is a fib | hand `onlyjoking`, Only Joking | the mallet of the striker, foil, taut, with a seam. It winks; then it goes round in her hand with a jerk, and at the other end of the stick is a flower: the first shape is never the one that stays |
 | Foil | Madame Aria: breath, then the long note | neck `deepbreath`, Deep Breath | a ruff of foil cushions. Three beats it is slack and full of creases, then it fetches breath and stands around her like a sun, chin height, never higher |
 | Foil | Blinkers: the lamp that went out comes next | hat `oneisout`, One Is Out | a ticket collector's cap with four coloured bulbs on its band; one after another lights, always one is dark. On top sits the ticket punch, and there are holes in the peak |
 | Painted | Bristle: up the stairs, down the stairs | hat `upanddown`, Up and Down | brushes for spines, five heights, up and down again over her head from ear to ear, each dipped into another colour; the colour climbs from one to the next like somebody on a stair |
