@@ -4,7 +4,7 @@
 
 	One small text file per spec in build/ledger. The worker (scripts/runtime/worker.luau) writes it when its spec is green:
 		ledger 1
-		base <hash>                 the runner's own files, lune, content/Release.Set, this folder (Ledger.base)
+		base <hash>                 the runner's own files, lune and content/Release.Set (Ledger.base)
 		green <cases> <seconds>
 		always <why>                the spec depends on more than files, so it runs every time; one line for each reason
 		<value>\t<kind>\t<name>     one line for each thing it used, with what that was
@@ -19,6 +19,7 @@
 		side    folder:shared/Name: where this side of the system lies
 		systems folder: all systems in it
 		env     a variable of the environment
+	No path of this PC is in it, so what was green in a copy of the game counts here as well: copy its build/ledger into this one.
 	The runner works out every value again (Ledger.new():Check). One that differs, and the spec runs.
 
 	The answer can only be too careful, as long as nothing reads a file past these: a file that scripts/runtime reads by itself must
@@ -238,7 +239,7 @@ function Ledger.base(set: string, lune: string): (string, { [string]: boolean })
 	local all = closure({ "scripts/test.luau", "scripts/runtime/worker.luau" })
 	all[".luaurc"] = if fs.isFile(".luaurc") then fs.readFile(".luaurc") else ""
 	all["rokit.toml"] = if fs.isFile("rokit.toml") then fs.readFile("rokit.toml") else ""
-	local lines = { FORMAT, lune, set, process.cwd, os.date("%z") }
+	local lines = { FORMAT, string.match(lune, "([^/]+/[^/]+)$") or lune, set, os.date("%z") }
 	local files = {}
 	for file in all do
 		table.insert(files, file)
