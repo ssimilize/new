@@ -11,6 +11,8 @@ img = Image.new("RGB", (n, n))
 top = max(d["h"])
 for i, (h, road) in enumerate(zip(d["h"], d["road"])):
     c = (70, 150, 220) if h < 0 else tuple(int(a + (b - a) * min(1, h / 70)) for a, b in zip((120, 190, 90), (250, 250, 235)))
+    if d["over"][i] > 1:
+        c = (150, 110, 170)
     img.putpixel((i % n, i // n), (225, 190, 130) if road else c)
 img = img.resize((int(1300 * K), int(1300 * K)), Image.BICUBIC)
 p = ImageDraw.Draw(img)
@@ -39,7 +41,7 @@ for t in d["tasks"]:
     ring(t["x"], t["z"], 22, (230, 0, 60), t["kind"])
 for line in open("design/wild/lands/TAKEN.md", encoding="utf-8"):
     c = [c.strip() for c in line.strip().strip("|").split("|")]
-    if len(c) >= 6 and c[0] == land:
+    if len(c) >= 6 and c[0] == land and c[1] != "ring":
         ring(float(c[1]), float(c[2]), float(c[3]), (90, 0, 90), c[5])
 if d["way"]:
     p.line([at(a[0], a[2]) for a in d["way"]], fill=(0, 0, 0), width=6)

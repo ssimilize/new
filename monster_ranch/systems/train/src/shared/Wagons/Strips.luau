@@ -33,7 +33,10 @@ function Strips.step(state: any, bodies: { any }, now: number): { any }
 						state.slips += 1
 						state.off[body.id] = true
 						state.last = { who = body.id, strip = past + 1, at = now }
-						table.insert(facts, { what = "slip", who = body.id, strip = past + 1, back = first.from - 2.2 })
+						table.insert(
+							facts,
+							{ what = "slip", who = body.id, strip = past + 1, back = first.from - 2.2 }
+						)
 						break
 					elseif body.z >= strip.to then
 						past = n

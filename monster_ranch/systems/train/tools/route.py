@@ -7,7 +7,7 @@ import numpy as np
 
 os.chdir(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 STEP, N, HALF = 5, 261, 650
-BODY = 11  # half of what the train is wide, and a hand of air
+BODY = 9  # half of what the train is wide, and a hand of air
 SPACE = 20  # studs between two points of the row
 ANCHORS = json.load(open("systems/train/tools/anchors.json"))
 LOW = {"flowers", "leaf_big", "lily", "daisy", "crumbs", "rug", "ribbon", "tuft", "grass", "bubble"}
@@ -16,7 +16,7 @@ LOW = {"flowers", "leaf_big", "lily", "daisy", "crumbs", "rug", "ribbon", "tuft"
 def taken(land):
     for line in open("design/wild/lands/TAKEN.md", encoding="utf-8"):
         cell = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cell) >= 6 and cell[0] == land and cell[5] != "train":
+        if len(cell) >= 6 and cell[0] == land and cell[1] != "ring":
             yield float(cell[1]), float(cell[2]), float(cell[3]), cell[5]
 
 
@@ -33,10 +33,15 @@ def circles(land, d):
         if name in LOW or (t["natural"] < 0 and t["tall"] < 3):
             continue
         list_.append((t["x"], t["z"], min(t["wide"] / 2, 130 if t["natural"] >= 0 else 100), name + " " + t["key"]))
+    over = np.array(d["over"]).reshape(N, N) > 1  # the dog and whatever else lies about, as a chain of circles
+    for i in range(0, N, 2):
+        for k in range(0, N, 2):
+            if over[i : i + 2, k : k + 2].any():
+                list_.append((k * STEP - HALF + 2, i * STEP - HALF + 2, 8, "over"))
     skip = ANCHORS[land].get("skip", [])
     list_ = [c for c in list_ if not any(c[3].startswith(s) for s in skip)]
     for x, z, r, who in taken(land):
-        list_.append((x, z, r, "taken " + who))
+        list_.append((x, z, r - ANCHORS[land].get("less", {}).get("taken " + who, 0), "taken " + who))
     return list_
 
 
@@ -99,7 +104,7 @@ def band(P, cs, pulls=(), rounds=1500):
         push = (P - C[i, :2]) / far[j, i][:, None] * deep[j, i][:, None]
         for x, z in pulls:  # past the village
             m = np.hypot(P[:, 0] - x, P[:, 1] - z).argmin()
-            push[m] += (np.array([x, z]) - P[m]) * 0.5
+            push[m] += (np.array([x, z]) - P[m]) * 0.2
         soft = sum(np.roll(push, m, 0) * (1 - abs(m) / 6) for m in range(-5, 6)) / 3
         w = 2 - 2 * np.cos(2 * np.pi * np.fft.fftfreq(n))
         P = np.real(np.fft.ifft(np.fft.fft(P + soft, axis=0) / (1 + STIFF * w[:, None] ** 2), axis=0))
@@ -124,8 +129,8 @@ def main(lands):
         H = np.array(d["h"], float).reshape(N, N)
         road = np.array(d["road"], float).reshape(N, N) > 0
         gz, gx = np.gradient(H, STEP)
-        cost = 1 + 14 * np.hypot(gx, gz) + 1.2 * road + 3 * np.clip((BODY + 16 - D) / 16, 0, 1) + (H < 0.3) * ANCHORS[land].get("water", 6)
-        cost[D < BODY + 2] = 400
+        cost = 1 + 22 * np.hypot(gx, gz) + 1.2 * road + 3 * np.clip((BODY + 16 - D) / 16, 0, 1) + (H < 0.3) * ANCHORS[land].get("water", 6)
+        cost[D < BODY - 2] = 400
         A = [(round((z + HALF) / STEP), round((x + HALF) / STEP)) for x, z in ANCHORS[land]["way"]]
         P = []
         for i, a in enumerate(A):
@@ -136,9 +141,9 @@ def main(lands):
         ix = np.clip(((P + HALF) / STEP).round().astype(int), 0, N - 1)
         h = np.maximum(H[ix[:, 1], ix[:, 0]], 0)
         y = h.copy()
-        for _ in range(12):  # never under the ground, no steeper than one in six
+        for _ in range(12):  # never under the ground, no steeper than one in four
             y = np.maximum(h, 0.25 * np.roll(y, 1) + 0.5 * y + 0.25 * np.roll(y, -1))
-            y = np.maximum(y, np.maximum(np.roll(y, 1), np.roll(y, -1)) - SPACE / 6)
+            y = np.maximum(y, np.maximum(np.roll(y, 1), np.roll(y, -1)) - SPACE / 4.2)
         R = radii(P)
         print(land, "long", round(long), "points", len(P), "tightest", R.min().round(), "at", [(p.round().astype(int).tolist(), int(r)) for p, r in zip(P, R) if r < 42], "wet", int((H[ix[:, 1], ix[:, 0]] < 0.3).sum()), "on roads", int(road[ix[:, 1], ix[:, 0]].sum()), "steep", round(float(abs(np.roll(y, 1) - y).max() / SPACE), 2), "high over ground", (y - h).max().round(1))
         for c in sorted(C)[:6]:

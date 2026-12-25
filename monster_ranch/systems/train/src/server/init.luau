@@ -95,7 +95,13 @@ function Train:Come(land: string?, at: number?, kinds: { string }?): any
 		end
 	end
 	local where = land or open[n % #open + 1]
-	see = Visit.new(at or ctx:Exact(), n, where, Rng.seed("train", n), Visit.order(Way.of(where), houses(where)))
+	see = Visit.new(
+		at or ctx:Exact(),
+		n,
+		where,
+		Rng.seed("train", n),
+		Visit.order(Way.of(where), houses(where))
+	)
 	see.folk, see.kinds = 0, kinds
 	table.clear(held)
 	table.clear(natural)
@@ -141,7 +147,9 @@ local function weigh(now: number, dt: number)
 		end
 		local there, aside = way:Near(x, z)
 		local far, r = way:Ahead(nose - 60, there) - 60, Config.REACH[size + 1]
-		return if far > -4 - r and far < 9 + r and math.abs(aside) < Config.WIDE + r * 0.6
+		return if far > -4 - r
+				and far < 9 + r
+				and math.abs(aside) < Config.WIDE + r * 0.6
 			then Costs.cost(size)
 			else 0
 	end
@@ -244,7 +252,9 @@ local function leave(player: any, stays: boolean?)
 end
 
 local function boards(now: number)
-	local tail, hole = Visit.place(see, now, Config.TAIL), Visit.place(see, now, Config.HOLE)
+	local _, v = Run.at(see.run, now)
+	local slack = v * 0.15 -- she sees him where he was a moment ago
+	local tail, hole = Visit.place(see, now, Config.TAIL + slack), Visit.place(see, now, Config.HOLE + slack)
 	local n = #crowd()
 	for _, player in ctx:Players() do
 		local at, key = Mount:Where(player), Mount:Lead(player)
@@ -253,7 +263,7 @@ local function boards(now: number)
 			local door = if size == 0 then hole else tail
 			if
 				size <= 1
-				and (at.x - door.X) ^ 2 + (at.z - door.Z) ^ 2 < Config.BOARD[size + 1] ^ 2
+				and (at.x - door.X) ^ 2 + (at.z - door.Z) ^ 2 < (Config.BOARD[size + 1] + slack) ^ 2
 				and math.abs(at.y - door.Y) < 14
 				and now - (ctx:Session(player).left or 0) > 4
 			then
@@ -272,7 +282,14 @@ local function bodies(): { any }
 			leave(player, true) -- home, asleep, somewhere else
 		else
 			local x, z = Room.into(see.land, at.x, at.z)
-			table.insert(list, { id = "u" .. player.UserId, user = player.UserId, x = x, z = z, size = Big:Size(key), player = player })
+			table.insert(list, {
+				id = "u" .. player.UserId,
+				user = player.UserId,
+				x = x,
+				z = z,
+				size = Big:Size(key),
+				player = player,
+			})
 		end
 	end
 	return list
@@ -321,7 +338,8 @@ function Train:Hint(player: any): any
 		return nil
 	end
 	local x, z = Room.into(see.land, at.x, at.z)
-	local hint = Plan.hint(see.inside, { id = "u" .. player.UserId, x = x, z = z, size = Big:Size(key) }, world)
+	local hint =
+		Plan.hint(see.inside, { id = "u" .. player.UserId, x = x, z = z, size = Big:Size(key) }, world)
 	if hint and hint.x then
 		hint.x, hint.z = Room.out(see.land, hint.x, hint.z)
 	end
@@ -406,8 +424,13 @@ local function popped(now: number)
 	elseif not see.lost and see.freed then
 		see.lost = true
 		local at = Visit.place(see, now, 0) * CFrame.new(16, 0, 0)
-		ctx:Global().left =
-			{ land = see.land, x = at.X, z = at.Z, r = math.atan2(-at.LookVector.X, -at.LookVector.Z), till = sunrise(now) }
+		ctx:Global().left = {
+			land = see.land,
+			x = at.X,
+			z = at.Z,
+			r = math.atan2(-at.LookVector.X, -at.LookVector.Z),
+			till = sunrise(now),
+		}
 		ctx:DirtyGlobal("left")
 	end
 end
@@ -514,7 +537,10 @@ local function look(key: string): any
 	if n then
 		local box = ctx:Global().box
 		local row = box and box.rows[tonumber(n)]
-		return row and not row.home and { natural = 0, cap = 1, owner = false, may = true, x = row.x, z = row.z } or nil
+		return row
+				and not row.home
+				and { natural = 0, cap = 1, owner = false, may = true, x = row.x, z = row.z }
+			or nil
 	elseif natural[key] and see and see.inside then
 		return { natural = natural[key], cap = Plan.KINDS.jars.CAP, owner = false, may = true }
 	end
@@ -524,7 +550,11 @@ end
 function Train.Init(context)
 	ctx = context
 	Bag, Big, Hills, Land, Mount =
-		ctx:GetSystem("Bag"), ctx:GetSystem("Big"), ctx:GetSystem("Hills"), ctx:GetSystem("Land"), ctx:GetSystem("Mount")
+		ctx:GetSystem("Bag"),
+		ctx:GetSystem("Big"),
+		ctx:GetSystem("Hills"),
+		ctx:GetSystem("Land"),
+		ctx:GetSystem("Mount")
 	see, coming = nil, nil
 	table.clear(held)
 	table.clear(natural)
@@ -540,11 +570,19 @@ function Train.Init(context)
 		return true
 	end)
 	ctx.Bus:Subscribe("Powers.Cast", function(player, cast)
-		if player and see and see.inside and see.phase == "rides" and Train:Inside(player) and not cast.meet then
+		if
+			player
+			and see
+			and see.inside
+			and see.phase == "rides"
+			and Train:Inside(player)
+			and not cast.meet
+		then
 			local at, key = Mount:Where(player), Mount:Lead(player)
 			local x, z = Room.into(see.land, at.x, at.z)
 			local now = ctx:Exact()
-			local one = Plan.cast(see.inside, { id = "u" .. player.UserId, x = x, z = z, size = Big:Size(key) }, now)
+			local one =
+				Plan.cast(see.inside, { id = "u" .. player.UserId, x = x, z = z, size = Big:Size(key) }, now)
 			if one then
 				fact(one)
 				if see.inside.engine.open then

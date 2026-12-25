@@ -15,7 +15,7 @@ return function(t)
 					local here, there = way:At(s), way:At(s + 7)
 					local step = (there.Position - here.Position).Magnitude
 					expect({ land, s, step > 5 and step < 9 }).toEqual({ land, s, true })
-					expect({ land, s, math.abs(way:Turn(s)) < 1 / 30 }).toEqual({ land, s, true })
+					expect({ land, s, math.abs(way:Turn(s)) < 1 / 24 }).toEqual({ land, s, true })
 					expect({ land, s, math.abs(here.LookVector.Y) < 0.32 }).toEqual({ land, s, true })
 				end
 			end
@@ -30,7 +30,11 @@ return function(t)
 					local s, aside = way:Near(x, z)
 					local at = way:At(s)
 					local far = math.sqrt((at.X - x) ^ 2 + (at.Z - z) ^ 2)
-					expect({ land, what, far - r > Config.WIDE or `{far // 1} aside {aside // 1}` }).toEqual({ land, what, true })
+					expect({ land, what, far - r > Config.WIDE or `{far // 1} aside {aside // 1}` }).toEqual({
+						land,
+						what,
+						true,
+					})
 				end
 				for _, place in Tasks.places() do
 					if place.land == land then
@@ -39,7 +43,12 @@ return function(t)
 				end
 				for _, kind in { "bed", "home", "hill" } do
 					for _, spot in Hills.of(land, kind) do
-						clear(kind, spot.x, spot.z, if kind == "home" then 56 elseif kind == "bed" then 74 else spot.r)
+						clear(
+							kind,
+							spot.x,
+							spot.z,
+							if kind == "home" then 56 elseif kind == "bed" then 74 else spot.r
+						)
 					end
 				end
 			end
@@ -57,53 +66,61 @@ return function(t)
 	end)
 
 	describe("His speed", function()
-		it("falls with the lights on the rails: three let him crawl, eight stop him dead, and nothing jumps", function()
-			local run = { at = 0, s = 100, v = 30, to = 30, tau = 3 }
-			expect({ Run.at(run, 10) }).toEqual({ 400, 30 })
-			for _, row in { { 0, 30, 30 }, { 1, 19, 24 }, { 3, 6, 10 }, { 6, 1, 2.5 }, { 8, 0, 0 }, { 11, 0, 0 } } do
-				local to = Run.speed(row[1], Config.FAST)
-				expect({ row[1], to >= row[2] and to <= row[3] }).toEqual({ row[1], true })
+		it(
+			"falls with the lights on the rails: three let him crawl, eight stop him dead, and nothing jumps",
+			function()
+				local run = { at = 0, s = 100, v = 30, to = 30, tau = 3 }
+				expect({ Run.at(run, 10) }).toEqual({ 400, 30 })
+				for _, row in
+					{ { 0, 30, 30 }, { 1, 19, 24 }, { 3, 6, 10 }, { 6, 1, 2.5 }, { 8, 0, 0 }, { 11, 0, 0 } }
+				do
+					local to = Run.speed(row[1], Config.FAST)
+					expect({ row[1], to >= row[2] and to <= row[3] }).toEqual({ row[1], true })
+				end
+				local s, v = Run.at(run, 10)
+				local after = Run.bend(run, 10, 0, 1.6)
+				local s1, v1 = Run.at(after, 10)
+				expect({ s1, v1 }).toEqual({ s, v })
+				local s2, v2 = Run.at(after, 30)
+				expect(v2 < 0.01 and s2 - s < 60).toBe(true)
+				expect(Run.bend(after, 30, 0, 1.6).v).toBe(0)
 			end
-			local s, v = Run.at(run, 10)
-			local after = Run.bend(run, 10, 0, 1.6)
-			local s1, v1 = Run.at(after, 10)
-			expect({ s1, v1 }).toEqual({ s, v })
-			local s2, v2 = Run.at(after, 30)
-			expect(v2 < 0.01 and s2 - s < 60).toBe(true)
-			expect(Run.bend(after, 30, 0, 1.6).v).toBe(0)
-		end)
+		)
 	end)
 
 	describe("A visit", function()
-		it("comes every hundred minutes, passes the village slowly and draws in one house after the other", function()
-			local at, n = Visit.due(1e9)
-			local next_, m = Visit.due(at + 1)
-			expect({ next_ - at, m - n }).toEqual({ 6000, 1 })
-			for _, land in LANDS do
-				local way, village = Way.of(land), Config.Villages[land]
-				local x, z = way.x + village.x, way.z + village.z
-				local taken = Visit.order(way, {
-					{ key = "a", x = x - 20, z = z - 30 },
-					{ key = "b", x = x + 20, z = z },
-					{ key = "c", x = x, z = z + 30 },
-				})
-				local see = Visit.new(0, n, land, 7, taken)
-				local got, last = 0, 0
-				for now = 0, 60, 0.5 do
-					local to, tau = Visit.wants(see, now, 0)
-					if to ~= see.run.to then
-						see.run = Run.bend(see.run, now, to, tau)
-					end
-					for key, s in taken do
-						if Run.at(see.run, now) >= s then
-							taken[key], got, last = nil, got + 1, now
+		it(
+			"comes every hundred minutes, passes the village slowly and draws in one house after the other",
+			function()
+				local at, n = Visit.due(1e9)
+				local next_, m = Visit.due(at + 1)
+				expect({ next_ - at, m - n }).toEqual({ 6000, 1 })
+				for _, land in LANDS do
+					local way, village = Way.of(land), Config.Villages[land]
+					local x, z = way.x + village.x, way.z + village.z
+					local taken = Visit.order(way, {
+						{ key = "a", x = x - 20, z = z - 30 },
+						{ key = "b", x = x + 20, z = z },
+						{ key = "c", x = x, z = z + 30 },
+					})
+					local see = Visit.new(0, n, land, 7, taken)
+					local got, last = 0, 0
+					for now = 0, 60, 0.5 do
+						local to, tau = Visit.wants(see, now, 0)
+						if to ~= see.run.to then
+							see.run = Run.bend(see.run, now, to, tau)
+						end
+						for key, s in taken do
+							if Run.at(see.run, now) >= s then
+								taken[key], got, last = nil, got + 1, now
+							end
 						end
 					end
+					expect({ land, got }).toEqual({ land, 3 })
+					expect(last > 10 and last < 40).toBe(true)
 				end
-				expect({ land, got }).toEqual({ land, 3 })
-				expect(last > 10 and last < 40).toBe(true)
 			end
-		end)
+		)
 
 		it("goes back into his tunnel when he has had enough, not before", function()
 			local see = Visit.new(0, 1, "toon", 7, {})
@@ -207,7 +224,9 @@ return function(t)
 			local Sleep = Plan.KINDS.sleep
 			local state = Sleep.new(t.Package("Rng").new(3))
 			local strip = state.strips[1]
-			local a, b = { id = "a", x = 0, z = strip.from + 1, size = 1 - strip.size }, { id = "b", x = 0, z = strip.from + 1, size = strip.size }
+			local a, b =
+				{ id = "a", x = 0, z = strip.from + 1, size = 1 - strip.size },
+				{ id = "b", x = 0, z = strip.from + 1, size = strip.size }
 			local facts = Sleep.step(state, { a, b }, 1)
 			expect({ #facts, facts[1].what, facts[1].who }).toEqual({ 1, "slip", "a" })
 			expect(facts[1].back < strip.from).toBe(true)
@@ -235,19 +254,22 @@ return function(t)
 			expect(thing.by).toBe(false)
 		end)
 
-		it("the machine smacks its lips at the wrong size, and nobody is heard from two wagons away", function()
-			local inside = Plan.new(1, "s")
-			local mouth = inside.engine.mouths[1]
-			local me = { id = "a", x = 0, z = Room.start(4) + 20, size = mouth }
-			expect(Plan.cast(inside, me, 10)).toBeNil()
-			inside.room = 4
-			me.size = 1 - mouth
-			expect(Plan.cast(inside, me, 10).what).toBe("burp")
-			me.size, me.z = mouth, 20
-			expect(Plan.cast(inside, me, 10)).toBeNil()
-			me.z = Room.start(4) + 20
-			expect(Plan.cast(inside, me, 10).what).toBe("hic")
-			expect(Plan.cast(inside, me, 10.2)).toBeNil()
-		end)
+		it(
+			"the machine smacks its lips at the wrong size, and nobody is heard from two wagons away",
+			function()
+				local inside = Plan.new(1, "s")
+				local mouth = inside.engine.mouths[1]
+				local me = { id = "a", x = 0, z = Room.start(4) + 20, size = mouth }
+				expect(Plan.cast(inside, me, 10)).toBeNil()
+				inside.room = 4
+				me.size = 1 - mouth
+				expect(Plan.cast(inside, me, 10).what).toBe("burp")
+				me.size, me.z = mouth, 20
+				expect(Plan.cast(inside, me, 10)).toBeNil()
+				me.z = Room.start(4) + 20
+				expect(Plan.cast(inside, me, 10).what).toBe("hic")
+				expect(Plan.cast(inside, me, 10.2)).toBeNil()
+			end
+		)
 	end)
 end

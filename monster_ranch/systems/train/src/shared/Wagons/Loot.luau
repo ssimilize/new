@@ -20,8 +20,14 @@ function Loot.new(rng: any): any
 		order[i], order[k] = order[k], order[i]
 	end
 	for i, spot in order do
-		things[i] =
-			{ size = i % 2, look = (i + 1) // 2, x = SPOTS[spot][1], z = SPOTS[spot][2], by = false, home = false }
+		things[i] = {
+			size = i % 2,
+			look = (i + 1) // 2,
+			x = SPOTS[spot][1],
+			z = SPOTS[spot][2],
+			by = false,
+			home = false,
+		}
 	end
 	local side = if rng:Chance(0.5) then 1 else -1
 	return {

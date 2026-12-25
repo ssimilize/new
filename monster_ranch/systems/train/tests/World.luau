@@ -8,7 +8,21 @@
 return function(t)
 	local World = {}
 	World.__index = World
-	World.SYSTEMS = { "big", "land", "friends", "mount", "wild", "bag", "story", "hold", "home", "nests", "hills", "powers", "train" }
+	World.SYSTEMS = {
+		"big",
+		"land",
+		"friends",
+		"mount",
+		"wild",
+		"bag",
+		"story",
+		"hold",
+		"home",
+		"nests",
+		"hills",
+		"powers",
+		"train",
+	}
 	local Visit = t.Shared("Train", "Visit")
 
 	function World.new()
@@ -22,7 +36,10 @@ return function(t)
 
 	function World:Join(lights)
 		local p = self.h:Join()
-		self.h:Advance(0.5)
+		self.h:Advance(1)
+		self.h:Call(p, "Story.Seen", { step = "mama" })
+		self.h:System("Friends"):Join(p, { line = "budling", stuff = "ink", way = "giveBack", start = 1 })
+		self.h:Advance(1)
 		for _, why in { "friend", "toon", "jelly", "clay", "plush", "foil" } do
 			if self.Big:Pool(p) < (lights or 1) then
 				self.Big:Grant(p, why)
@@ -49,6 +66,12 @@ return function(t)
 		self:Go(p, at.X, at.Z)
 	end
 
+	function World:Live(seconds)
+		for _ = 1, math.round(seconds * 10) do
+			self.h:Advance(0.1)
+		end
+	end
+
 	function World:Until(fn, most)
 		for passed = 0, most or 60, 0.2 do
 			if fn() then
@@ -60,7 +83,6 @@ return function(t)
 	end
 
 	function World:Ride(p, most)
-		local rested = 0
 		for passed = 0, most or 200, 0.25 do
 			local see = self.Train:Now()
 			if not see or see.phase ~= "rides" or not self.Train:Inside(p) then
@@ -79,8 +101,7 @@ return function(t)
 				if far > 0.1 then
 					local step = math.min(far, 3)
 					self.Mount:Put(p, at.x + dx / far * step, at.y, at.z + dz / far * step, "test")
-				elseif hint.cast and passed > rested then
-					rested = passed + 1
+				elseif hint.cast and self.h:Session(p, "Powers").ready <= self:Now() then
 					self.h:Call(p, "Powers.Cast", { x = at.x, z = at.z + 10 })
 				end
 			end

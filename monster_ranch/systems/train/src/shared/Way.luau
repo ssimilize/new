@@ -27,7 +27,10 @@ local function point(self: any, s: number): Vector3
 	local i, n = math.floor(u), #self.rows
 	local t = u - i
 	local a, b, c, d =
-		self.rows[(i - 1) % n + 1], self.rows[i % n + 1], self.rows[(i + 1) % n + 1], self.rows[(i + 2) % n + 1]
+		self.rows[(i - 1) % n + 1],
+		self.rows[i % n + 1],
+		self.rows[(i + 1) % n + 1],
+		self.rows[(i + 2) % n + 1]
 	return Vector3.new(
 		self.x + spline(a[1], b[1], c[1], d[1], t),
 		spline(a[2], b[2], c[2], d[2], t),

@@ -21,11 +21,13 @@ for _, arg in process.args do
 end
 local land = Lands.ById[args[1] or "toon"]
 local STEP = 5
-local out: any = { step = STEP, h = {}, road = {}, things = {}, spots = {}, tasks = {}, way = {} }
+local out: any = { step = STEP, over = {}, h = {}, road = {}, things = {}, spots = {}, tasks = {}, way = {} }
 for z = -650, 650, STEP do
 	for x = -650, 650, STEP do
 		local h, road = Ground.Fine(land.x + x, land.z + z)
 		table.insert(out.h, math.floor(h * 10) / 10)
+		-- what lies there and is ridden over: the dog of Toon, a bridge, a bell
+		table.insert(out.over, math.floor(Ground.Height(land.x + x, land.z + z) - h))
 		table.insert(out.road, if road > 0.5 then 1 else 0)
 	end
 end
@@ -54,7 +56,7 @@ local ok, Way = pcall(Loader.get, "Systems.Train.Way")
 if ok and Way.of(land.id) then
 	local way = Way.of(land.id)
 	for s = 0, way.long, 5 do
-		local at = Way.at(way, s)
+		local at = way:At(s)
 		table.insert(out.way, { at.Position.X - land.x, at.Position.Y, at.Position.Z - land.z })
 	end
 end
