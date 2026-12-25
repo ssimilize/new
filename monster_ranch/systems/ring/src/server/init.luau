@@ -936,7 +936,7 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 			return nil, "Not just now."
 		end
 	end
-	local wild = foe.kind == "wild" and foe.key ~= nil and string.sub(foe.key, 1, 2) == "w_"
+	local wild = foe.kind == "wild" and type(foe.key) == "string" and string.sub(foe.key, 1, 2) == "w_"
 	local at = wild and Wild:Get(foe.key)
 	if wild and Wild.Waits and Wild:Waits(players[1], foe.key) then
 		return nil, "Not just now." -- it lies under a blanket for her: not due yet (NUMBERS.md 21.4)

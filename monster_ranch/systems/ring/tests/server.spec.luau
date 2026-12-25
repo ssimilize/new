@@ -1110,6 +1110,47 @@ return function(t)
 			end
 		)
 
+		it(
+			"a wild one that belongs to nobody's land has no key: the fight goes to its end, also when one leaves",
+			function()
+				for _, key in { false, 0 } do -- 0 stands for: not named at all
+					local m = Meadow.new()
+					local p, q = m:Join(nil, 3), m:Join(nil, 3)
+					local id, why = m.Ring:Start({ p, q }, {
+						key = if key == false then false else nil,
+						line = "sheep",
+						stuff = "ink",
+						size = 1,
+						kind = "wild",
+					})
+					expect(why).toBeNil()
+					m:Seen(p)
+					m:Seen(q)
+					m.h:Call(p, "Ring.Flee", { fight = id })
+					expect(m:Row(q).id).toBe(id)
+					for _ = 1, 200 do
+						local row = m:Row(q)
+						if not row then
+							break
+						elseif not row.over then
+							m.h:Invoke(q, "Ring.Answer", { fight = id, beat = row.beat, size = m:Right(q) })
+						end
+						m.h:Advance(0.4)
+					end
+					expect(m:Row(q)).toBeNil()
+					expect(m.busy[p]).toBeNil()
+					expect(m.busy[q]).toBeNil()
+					local told
+					for _, one in m.log do
+						if one.topic == "Over" and one.player == q then
+							told = one.detail
+						end
+					end
+					expect(told ~= nil and told.first).toBe(false) -- nothing in the land, so nothing to pay
+				end
+			end
+		)
+
 		it("when she leaves it is over for her friend, too; the story lets her in by itself", function()
 			local m = Meadow.new()
 			local p, q, late = m:Join(nil, 1), m:Join(nil, 3), m:Join(nil, 3)
