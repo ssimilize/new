@@ -3178,6 +3178,24 @@
       "at": "2026-12-25T06:22Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D181",
+      "question": "Great things at the same time",
+      "choice": "A booking in the clock of the Hills may name the land where it happens. Two bookings are in each other's way only when both are in the same land or one of them is for everybody. Gong, wonder, giant at dusk and the cold kitten are for everybody; a newcomer's first Hill and the Baron's train belong to one land. A wonder that is due does not wait for a newcomer's Hill: that goes behind it.",
+      "why": "Measured (core/tests/Idle, build/lead/claims.txt): with one new player every quarter of an hour, which is the normal case of a new game, first Hills of 480 s fill the gaps between the gongs: 1 wonder instead of 2 to 3 in three hours and no train at all. In another land nobody sees the other thing.",
+      "pillar": "kind",
+      "options": [
+        "one at a time everywhere",
+        "per land",
+        "shorter first Hills",
+        "newcomers wait"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-25T06:37Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }
