@@ -217,10 +217,13 @@ function Kites:Hold(player: any, id: string?, place: number?): boolean
 	local x, z = Spot.place(spot, n)
 	Mount:Put(player, x, Land:Floor(x, z), z, WHY, Spot.turn(spot))
 	Big:Play(player, Config.LIGHTS, WHY)
-	Big:SetSize(player, Mount:Lead(player), 1)
+	local lead = Mount:Lead(player)
+	if Big:Size(lead) == 3 then
+		Big:SetSize(player, lead, 1) -- a mountain would only sit there; every other size is hers, she may have chosen it just now
+	end
 	local key = "u" .. player.UserId
 	holds[player] = { hill = hill, key = key }
-	add(hill, key, n, { user = player.UserId })
+	add(hill, key, n, { user = player.UserId, size = Big:Size(lead) })
 	winds[hill].kites[key].player = player
 	return true
 end
@@ -279,7 +282,14 @@ function Kites:Let(player: any, _why: string?)
 	for _, other in live and live.noses or {} do
 		Big:Shine(player, 1, "kite_" .. other, Config.NOSES) -- while she held the rope her hand had what everybody has
 	end
+	local hers = Mount:Busy(player) == WHY
 	Mount:Give(player, WHY)
+	if kite and hers then
+		-- She stands beside her reel, not under the clouds where it flew just now.
+		local hill = Config.HILLS[id]
+		local x, z = Spot.at(hill, Spot.offset(kite.place) + math.clamp(kite.x, -4, 4), -3)
+		Mount:Put(player, x, Land:Floor(x, z), z, WHY, Spot.turn(hill))
+	end
 	if not kite or not live then
 		return
 	end

@@ -20,13 +20,19 @@ return function(t)
 			viewport = t.Roblox.Vector2.new(568, 320),
 		})
 		w.c = c
-		c:Advance(1, FRAME)
+		-- In short pieces: in a long one the harness lets the server step only once a second.
+		function w.Live(seconds)
+			for _ = 1, math.ceil(seconds * 10 - 1e-6) do
+				c:Advance(0.1, FRAME)
+			end
+		end
+		w.Live(1)
 		w.see = w.Kites:Blow("toon", seconds, "breeze", 7)
 		local x, z = Spot.at(Config.HILLS.toon, 0, -6)
 		w.Mount:Put(p, x, h:System("Land"):Height(x, z), z, "film")
-		c:Advance(1, FRAME)
+		w.Live(1)
 		w.Client = c.kernel:Get("Kites")
-		c:Advance(3, FRAME)
+		w.Live(3)
 		function w.Goes(side)
 			local px, pz = Spot.at(Config.HILLS.toon, side, 0)
 			w.Mount:Put(p, px, h:System("Land"):Height(px, pz), pz, "film")
@@ -49,7 +55,7 @@ return function(t)
 			w.Goes(0)
 			local waited = 0
 			while not w.Client:Mine() and waited < 4 do
-				c:Advance(0.1, FRAME)
+				w.Live(0.1)
 				waited += 0.1
 			end
 			local kite = w.Client:Mine()
@@ -67,12 +73,12 @@ return function(t)
 			end
 			expect(waited < 1.6).toBe(true) -- she stands there, and has it
 			-- The answer to the thumb: within a tenth of a second it moves.
-			c:Advance(1.5, FRAME)
+			w.Live(1.5)
 			local before = kite.flight.y
 			w.Tap(0)
-			c:Advance(0.1, FRAME)
+			w.Live(0.1)
 			expect(kite.flight.vy > 8).toBe(true)
-			c:Advance(0.5, FRAME)
+			w.Live(0.5)
 			expect(kite.flight.y > before + 5).toBe(true)
 			local gusts = Wind.gusts(w.see.seed, w.see.till - w.see.from)
 			local items = Wind.stream(w.see.seed, w.Kites:Of(p).place, gusts, w.see.till - w.see.from)
@@ -92,7 +98,7 @@ return function(t)
 				if c.kernel:Get("Mount"):Size() ~= want then
 					w.Tap(want)
 				end
-				c:Advance(0.2, FRAME)
+				w.Live(0.2)
 				local mine, theirs = w.Client:Mine(), w.Kites:Of(p)
 				if mine and theirs then
 					most = math.max(most, #mine.tail)
@@ -101,7 +107,7 @@ return function(t)
 			end
 			expect(most >= 10).toBe(true)
 			expect(near).toBe(true)
-			c:Advance(4.5, FRAME)
+			w.Live(4.5)
 			expect(w.Mount:Busy(p)).toBeNil()
 			expect(c.kernel:Get("Mount"):Busy()).toBeNil()
 			expect(#w.Kites:Lines("toon").things >= 10).toBe(true)
@@ -116,15 +122,15 @@ return function(t)
 			local w = phone(60)
 			local c = w.c
 			w.Goes(0)
-			c:Advance(1.2, FRAME)
+			w.Live(1.2)
 			local first = Wind.gusts(w.see.seed, w.see.till - w.see.from)[1]
 			w.Tap(0)
-			c:Advance(first.at - w.Now() + 1.4, FRAME)
+			w.Live(first.at - w.Now() + 1.4)
 			local kite = w.Client:Mine()
 			expect(kite.flight.mode).toBe("snap")
 			expect(w.Kites:Of(w.p).gone ~= false).toBe(true)
 			w.Tap(1)
-			c:Advance(4.6, FRAME)
+			w.Live(4.6)
 			expect(kite.flight.mode).toBe("fly")
 			expect(c:Problems()).toEqual({})
 		end)

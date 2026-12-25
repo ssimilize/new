@@ -71,7 +71,7 @@ return function(t)
 				local kite, hill = w.Kites:Of(p)
 				expect(hill).toBe("toon")
 				expect(w.Mount:Busy(p)).toBe("kites")
-				expect(w.Big:Size(w.Mount:Lead(p))).toBe(1)
+				expect(w.Big:Size(w.Mount:Lead(p))).toBe(0) -- as she came; only a mountain is made a horse
 				local children = 0
 				for _, one in w.see.kites do
 					children += if one.user then 0 else 1
