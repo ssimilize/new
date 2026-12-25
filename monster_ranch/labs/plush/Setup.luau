@@ -47,6 +47,19 @@ return function(s: any, more: { string }?): any
 			s:Step(1 / 30)
 		end
 	end
+	-- Takes a cord and walks this way until it is out: never by the clock, each has its own length.
+	function w.pull(id: string, dx: number, dz: number, most: number?): boolean
+		w.Client:Grab(id)
+		for _ = 1, (most or 6) * 10 do
+			w.walk(dx, dz, 0.1)
+			local cord = (h:Client(player).global.Plush.cords or {})[id]
+			if cord and cord.out >= 0.98 then
+				return true
+			end
+		end
+		print("the cord " .. id .. " never came out: the picture is not what its name says")
+		return false
+	end
 	function w.at(): Vector3
 		return c.kernel:Get("Mount"):Place().Position
 	end
