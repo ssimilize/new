@@ -29,7 +29,7 @@ local LAWN, STRIPE = 198, 12 -- the keys of the line around a lawn, and of the s
 local PRINT = 280 -- the key of what is printed on the quilt (Ground.Draw)
 local BEND = 0.22 -- studs: an edge that bends less than this between two sides of a cell stays straight there
 local STITCH, GAP = 2.7, 1.7 -- studs: of a running stitch, and up to the next one
-local STEEP = 0.78 -- how far up a cloth has to look to be sewn: on the wall of a pit threads hang like rags
+local STEEP = 0.78 -- how far up a cloth has to look to be sewn in any direction: on a wall only along it, or the threads hang like rags
 -- The corners of a cell in turn: 0,0  0,1  1,1  1,0; and the two triangles of it, folded along the one diagonal or the other.
 local ACROSS, ALONG = { { 1, 2, 3 }, { 1, 3, 4 } }, { { 1, 2, 4 }, { 2, 3, 4 } }
 local THREAD = 0.05 -- a stitch is a thread: higher in its middle
@@ -199,41 +199,43 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 			local from = (nth + 0.5) * step - STITCH / 2
 			local x1, y1, z1, up = at(from)
 			local x2, y2, z2 = at(from + STITCH)
-			local dx, dz = x2 - x1, z2 - z1
-			local size = sqrt(dx * dx + dz * dz)
-			if size > 0.8 and up.Y > STEEP then
-				dx, dz = dx / size, dz / size
-				local sx, sz = -dz * wide, dx * wide
-				local dy = (y2 - y1) / size
+			local dx, dy, dz = x2 - x1, y2 - y1, z2 - z1
+			local size = sqrt(dx * dx + dy * dy + dz * dz)
+			if size > 0.8 and (up.Y > STEEP or abs(dy) < 0.35 * size) then
+				dx, dy, dz = dx / size, dy / size, dz / size
+				-- flat on the cloth, however it hangs
+				local across = Vector3.new(dx, dy, dz):Cross(up).Unit * wide
+				local ox, oy, oz = up.X * INK, up.Y * INK, up.Z * INK
+				local tx, ty, tz = up.X * (INK + THREAD), up.Y * (INK + THREAD), up.Z * (INK + THREAD)
 				-- pointed at both ends, where it goes through the cloth
-				local tip = vertex(x1, y1 + INK, z1, up, colour)
-				local other = vertex(x2, y2 + INK, z2, up, colour)
+				local tip = vertex(x1 + ox, y1 + oy, z1 + oz, up, colour)
+				local other = vertex(x2 + ox, y2 + oy, z2 + oz, up, colour)
 				local side = min(0.55, size * 0.25)
 				local a = vertex(
-					x1 + dx * side + sx,
-					y1 + dy * side + INK + THREAD,
-					z1 + dz * side + sz,
+					x1 + dx * side + across.X + tx,
+					y1 + dy * side + across.Y + ty,
+					z1 + dz * side + across.Z + tz,
 					up,
 					colour
 				)
 				local b = vertex(
-					x1 + dx * side - sx,
-					y1 + dy * side + INK + THREAD,
-					z1 + dz * side - sz,
+					x1 + dx * side - across.X + tx,
+					y1 + dy * side - across.Y + ty,
+					z1 + dz * side - across.Z + tz,
 					up,
 					colour
 				)
 				local c = vertex(
-					x2 - dx * side + sx,
-					y2 - dy * side + INK + THREAD,
-					z2 - dz * side + sz,
+					x2 - dx * side + across.X + tx,
+					y2 - dy * side + across.Y + ty,
+					z2 - dz * side + across.Z + tz,
 					up,
 					colour
 				)
 				local d = vertex(
-					x2 - dx * side - sx,
-					y2 - dy * side + INK + THREAD,
-					z2 - dz * side - sz,
+					x2 - dx * side - across.X + tx,
+					y2 - dy * side - across.Y + ty,
+					z2 - dz * side - across.Z + tz,
 					up,
 					colour
 				)

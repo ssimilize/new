@@ -518,6 +518,11 @@ function Ground.Bloom(x: number, z: number): number?
 	return nil
 end
 
+-- A wall of the quilt is a pile of blankets, seen from the side: above 0 the darker ones. Each is 13 studs thick, more or less.
+local function folded(x: number, z: number, h: number): number
+	return 0.3 * math.sin(h * 0.24 + 1.4 * noise(x / 70, z / 70, 6.1))
+end
+
 -- How far a bank goes up from the water: on a steep one higher than one voxel, or it breaks into dots.
 local function bank(slope: number): number
 	return 1.4 + 5.4 * min(slope, 1.4)
@@ -583,7 +588,7 @@ function Ground.Look(x: number, z: number, h: number, slope: number, road: numbe
 	elseif h < bank(slope) - 2.5 * slope then
 		return look.shore
 	elseif slope > 1.15 and h > look.low then
-		return look.cliff
+		return if look.weave == "quilt" and folded(x, z, h) < 0 then look.top else look.cliff
 	end
 	local when = season(look, lx, lz)
 	if when ~= "top" then
@@ -657,7 +662,11 @@ function Ground.Draw(
 	-- a cliff has a colour of its own, but the bank of a brook is none
 	local cliff = min((slope - 1.05) * 0.4, (h - look.low) * 0.1)
 	local free = min(-cliff, seam * 0.02, (h - bank(slope)) / steep * 0.04) -- and nothing grows on it
-	put(100 + look.cliff, min(cliff, seam * 0.02), look.cliff)
+	local fold = if look.weave == "quilt" then folded(x, z, h) else 1
+	put(100 + look.cliff, min(cliff, seam * 0.02, fold), look.cliff)
+	if fold < 1 then
+		put(100 + look.top, min(cliff, seam * 0.02, -fold), look.top)
+	end
 	if plain ~= "top" then
 		if plain == "summer" then
 			put(100 + look.top, min(dark(look, x, z, slope), free), look.top)
@@ -705,8 +714,6 @@ function Ground.Draw(
 				local print_, slot = printed(look, x, z)
 				put(280, min(print_, free * 25, h - 4), slot)
 			end
-		elseif cliff > -0.2 then
-			put(294, if cliff > 0 then 3 * math.sin(h * 0.48) else -1, 0)
 		end
 	end
 	if id == "toon" then
