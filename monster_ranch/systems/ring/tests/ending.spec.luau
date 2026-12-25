@@ -101,12 +101,23 @@ return function(t)
 		expect(string.find(texts(w.c), "wins!", 1, true) ~= nil).toBe(true)
 		expect(over(show, show.it) > 0.25 * show.it.tall).toBe(true)
 		expect(over(show, show:_me().fighter) < 0.1 * show:_me().fighter.tall).toBe(true)
+		-- The two are of one kind here as in a meadow: the word says which. It is small and has beaten somebody large: two drums.
+		expect(string.find(texts(w.c), "The wild", 1, true) ~= nil).toBe(true)
+		local larger = show:_me().fighter.tall > show.it.tall * 1.15
+		expect(#show.podium.drums).toBe(if larger then 2 else 1)
+		local Hud, quiet = w.c.kernel:Get("Hud"), {}
+		local say = Hud.Quiet
+		Hud.Quiet = function(self, why, on)
+			quiet[why] = on
+			return say(self, why, on)
+		end
 		w.c:Click(w.c:Button("Again"))
 		expect(w.to(12, function()
 			local now = w.ring:Show()
 			return now ~= nil and now ~= show
 		end)).toBe(true)
 		expect(w.ring:Fight().foe.key).toBe(w.key)
+		expect(quiet.held).toBe(false) -- the ladder is there again for the next one
 		expect(w.c.world.errors).toEqual({})
 		expect(w.c:Problems()).toEqual({})
 	end)
