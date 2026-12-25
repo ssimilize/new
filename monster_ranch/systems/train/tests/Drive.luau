@@ -43,6 +43,9 @@ end
 
 -- Beside him, and with him: whoever gallops along.
 function Drive:Beside(part: number, right: number, turn: number?)
+	if self.Train:Inside(self.p) then
+		return -- she has got in: from outside she would only be put out again
+	end
 	local at = self:Place(part)
 	local x, z = at.X + at.RightVector.X * right, at.Z + at.RightVector.Z * right
 	self:Go(x, z, turn or math.atan2(-at.LookVector.X, -at.LookVector.Z))
