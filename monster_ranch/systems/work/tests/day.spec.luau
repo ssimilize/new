@@ -162,6 +162,7 @@ return function(t)
 				expect(w.size.m_7_1).toBe(0)
 				local row = w.crews.u7.oven
 				expect({ row.size, row.done, row.on }).toEqual({ 0, 3, "p9" })
+				expect(row.name).toBeNil() -- her name for him is nobody else's business
 				expect(w.save.first).toBe(false)
 				-- Asleep she makes nothing more, however long it takes.
 				w.away(100)

@@ -11,7 +11,7 @@
 		          morning = false | { works = { { place, size } }, short }     what was finished while she was away, until she has seen it
 		Global    lines = { [u<id>] = { [work id] = uses } }     what hangs on the washing line
 		          heaps = { [u<id>] = { [good] = 0..5 } }     how full the crates are
-		          crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, name, size, away?, done?, on? } } }
+		          crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, size, away?, done?, on? } } }
 
 		Day.new(ctx, systems) -> day
 		day:Count(player, away?)       counts until now with who was at it; what is finished is put where it belongs
@@ -284,7 +284,6 @@ function Day:_tell(player: any)
 				stuff = monster.stuff,
 				coat = monster.coat,
 				hat = monster.hat,
-				name = monster.name,
 				size = if row.on then 0 else row.size,
 				away = if table.find(team, row.id) then true else nil,
 				done = row.done,
