@@ -84,6 +84,12 @@ local function tap(size: number): boolean
 end
 
 -- A tie: any tap, anywhere, on anything one plays with.
+-- A letter for the chat is no shove.
+local KEYS = { Keyboard = true }
+local function writes(): boolean
+	return UserInputService:GetFocusedTextBox() ~= nil
+end
+
 local TAPS = { Touch = true, MouseButton1 = true, Keyboard = true, Gamepad1 = true }
 
 local function shove()
@@ -238,7 +244,7 @@ local function begin(row)
 		Power = power,
 		Swap = swap,
 		Leave = function()
-			Ring:Leave()
+			Ring:Pull()
 		end,
 	})
 	show.Changed = function()
@@ -336,6 +342,16 @@ function Ring:Leave()
 			ctx.Net:Request("Flee", { fight = mine.row.id })
 		end)
 	end
+end
+
+-- The way out is asked for twice, by a thumb as by a key: the first time the ribbon only comes down.
+function Ring:Pull()
+	local now = os.clock()
+	if now - pulled < Config.TWICE then
+		Ring:Leave()
+	end
+	pulled = now
+	bar:Pull(Config.TWICE)
 end
 
 -- Is a body still an egg on this phone? Then the bow waits for it (server: Config.STAY at most), and begins as soon as it is there.
@@ -472,13 +488,12 @@ function Ring.Start()
 			and (input.KeyCode == Enum.KeyCode.ButtonB or input.KeyCode == Enum.KeyCode.Backspace)
 			and not show:Nosing()
 		then
-			local now = os.clock()
-			if now - pulled < Config.TWICE then
-				Ring:Leave()
-			end
-			pulled = now
-			bar:Pull(Config.TWICE)
-		elseif show and TAPS[input.UserInputType.Name] then
+			Ring:Pull()
+		elseif
+			show
+			and TAPS[input.UserInputType.Name]
+			and not (KEYS[input.UserInputType.Name] and (taken or writes()))
+		then
 			shove()
 		end
 	end))

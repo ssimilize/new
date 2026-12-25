@@ -88,6 +88,51 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
+	it("a letter typed into the chat is no shove", function()
+		local _, _, c, show = tie(0)
+		local nose = show.nose.event
+		c:Advance(0.3)
+		until_(c, 3, function()
+			return show.now >= nose.at - 0.05
+		end)
+		local Mock = require("../../../scripts/runtime/RobloxMock")
+		local Enum = t.Roblox.Enum
+		Mock.fire(
+			c.world.game:GetService("UserInputService"),
+			"InputBegan",
+			Mock.newInput(c.world, {
+				KeyCode = Enum.KeyCode.H,
+				UserInputType = Enum.UserInputType.Keyboard,
+				UserInputState = Enum.UserInputState.Begin,
+			}),
+			true
+		)
+		expect(show:Nosing()).toBe(true)
+		c:Press(Enum.KeyCode.H)
+		expect(show:Nosing()).toBe(false)
+	end)
+
+	it("a thumb asks for the way out twice as well: the first tap only pulls the ribbon down", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join(nil, 4)
+		local c, ring = phone(m, p, { "big", "hud", "ring" })
+		m.h:Call(p, "Ring.Challenge", { key = m:Wild({ size = 2 }) })
+		c:Advance(0.4)
+		local ribbon = c.kernel:Get("Hud"):Find("wake")
+		c:Click(ribbon)
+		c:Advance(0.5)
+		expect(m:Row(p) ~= nil).toBe(true)
+		c:Advance(3) -- it slipped
+		c:Click(ribbon)
+		c:Advance(0.3)
+		expect(m:Row(p) ~= nil).toBe(true)
+		c:Click(ribbon)
+		expect(until_(c, 3, function()
+			return ring:Show() == nil
+		end)).toBe(true)
+		expect(c:Problems()).toEqual({})
+	end)
+
 	it("the first two cost nothing, the third does", function()
 		for _, ties in { 1, 2 } do
 			local m, p, c, show = tie(ties)

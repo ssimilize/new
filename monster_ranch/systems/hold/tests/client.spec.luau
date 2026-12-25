@@ -214,6 +214,43 @@ return function(t)
 		end
 	)
 
+	it("a pad that is pulled out lets go, and a letter for the chat is no hand", function()
+		local _, _, c, hold =
+			phone({ line = "budling", stuff = "ink", size = 2, way = "giveBack", lights = 3 })
+		local lap = hold:Lap()
+		local touched
+		local step = lap.Step
+		lap.Step = function(self, dt, finger)
+			touched = finger and finger.down or false
+			return step(self, dt, finger)
+		end
+		until_(c, 4, function()
+			return lap.phase == "play"
+		end)
+		local Mock, Enum = require("../../../scripts/runtime/RobloxMock"), t.Roblox.Enum
+		Mock.fire(
+			c.world.game:GetService("UserInputService"),
+			"InputBegan",
+			Mock.newInput(c.world, {
+				KeyCode = Enum.KeyCode.Space,
+				UserInputType = Enum.UserInputType.Keyboard,
+				UserInputState = Enum.UserInputState.Begin,
+			}),
+			true
+		)
+		c:Advance(0.1)
+		expect(touched).toBe(false)
+		c:UseGamepad(true)
+		c:Stick(1, 0)
+		c:KeyDown("ButtonA")
+		c:Advance(0.1)
+		expect(touched).toBe(true)
+		c:UseGamepad(false)
+		c:Advance(0.1)
+		expect(touched).toBe(false)
+		expect(c:Problems()).toEqual({})
+	end)
+
 	it("a lost word is said again", function()
 		local h, p, c, hold =
 			phone({ line = "budling", stuff = "ink", size = 2, way = "giveBack", lights = 3 }, nil, 2)

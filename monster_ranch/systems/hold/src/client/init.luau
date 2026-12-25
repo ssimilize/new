@@ -67,8 +67,15 @@ local function at(one: any): (number, number)
 	return one.At.X + inset.X, one.At.Y + inset.Y
 end
 
-local function down(input: any)
-	if
+-- Letters for the chat are no hand on its belly.
+local function writes(): boolean
+	return UserInputService:GetFocusedTextBox() ~= nil
+end
+
+local function down(input: any, taken: boolean?)
+	if input.KeyCode == Enum.KeyCode.Space and (taken or writes()) then
+		return
+	elseif
 		lap
 		and lap.phase == "play"
 		and (input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA)
@@ -121,6 +128,7 @@ end
 -- Pad and keys move a finger of their own over its body.
 local function other(dt: number): any
 	local x, y = stick.px or 0, stick.py or 0
+	local typed = writes()
 	for key, way in
 		{
 			[Enum.KeyCode.Left] = { -1, 0 },
@@ -129,7 +137,7 @@ local function other(dt: number): any
 			[Enum.KeyCode.Down] = { 0, -1 },
 		}
 	do
-		if UserInputService:IsKeyDown(key) then
+		if not typed and UserInputService:IsKeyDown(key) then
 			x += way[1]
 			y += way[2]
 		end
@@ -469,6 +477,13 @@ function Hold.Start()
 	ctx.Bin:Add(UserInputService.InputBegan:Connect(down))
 	ctx.Bin:Add(UserInputService.InputChanged:Connect(moved))
 	ctx.Bin:Add(UserInputService.InputEnded:Connect(up))
+	ctx.Bin:Add(
+		UserInputService.GamepadDisconnected:Connect(
+			function() -- nobody says any more that the stick has gone back
+				stick.px, stick.py, stick.on = 0, 0, false
+			end
+		)
+	)
 	ctx:OnStep(step, { name = "Hold" })
 end
 

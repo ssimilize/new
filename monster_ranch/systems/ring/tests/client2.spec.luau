@@ -253,7 +253,7 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
-	it("a friend fights beside me, and the way out is one press", function()
+	it("a friend fights beside me, and the way out is one call", function()
 		local m = Meadow.new({ systems = { "big", "ring" } })
 		local p, friend = m:Join({ { line = "staticat" } }, 4), m:Join({ { line = "inklet" } }, 4)
 		local c, ring = phone(m, p)
