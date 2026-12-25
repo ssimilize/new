@@ -203,6 +203,22 @@ local WAYS: { [string]: () -> () } = {
 		to("hill", -250, 60, 20, 6, 3)
 		to("back", -398, -18, 7, 8)
 	end,
+	beside = function() -- both, one after the other
+		from(-445, 330, 0)
+		to("kitten", -444, 325, 2, 1.5)
+		to("horse", -447, 190, 8, 5, 1)
+		to("house", -449, 140, 8, 3, 2)
+		to("hill", -445, 20, 16, 5, 3)
+		to("hill", -480, 170, 16, 5)
+		to("kitten", -452, 180, 5, 4, 0)
+		from(-436, 321, 1)
+		to("his", -434, 190, 8, 5)
+		to("his", -429, 140, 6, 3)
+		to("his", -411, 60, 6, 4)
+		to("his", -405, -20, 6, 4)
+		to("his hill", -395, 150, 16, 5, 3)
+		to("his", -447, 184, 5, 4, 0)
+	end,
 	road = function() -- shot 3
 		from(14, -470, 0)
 		to("kitten", 14, -455, 3, 3)

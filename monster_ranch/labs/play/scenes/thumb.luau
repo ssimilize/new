@@ -1,6 +1,6 @@
 -- Not a scene: one thumb for scenes that ride (ride, road, giant). It steers from where she really is, frame by frame, so the same way is
 -- ridden on a slow and on a fast PC. Try a way headless first: lune run labs/body/route <name>
---   thumb.start(stage, x, z, yaw)          server: twelve lights, and she stands there
+--   thumb.start(stage, x, z, yaw, who?)    server: twelve lights, and she stands there; who = the second player, the third ..
 --   local my = thumb.new(stage)            client: waits until she does
 --   my.to(x, z, near, most, each?)   my.stop(seconds)   my.size(n)   my.hop(seconds)   my.place() -> Vector3   my.system(name, method, ..)
 --   my.law(stuff)                          she is made of it from now on
@@ -11,8 +11,11 @@ local RunService = game:GetService("RunService")
 
 local thumb = {}
 
-function thumb.start(stage: any, x: number, z: number, yaw: number)
-	local player = stage.players[1]
+function thumb.start(stage: any, x: number, z: number, yaw: number, who: number?)
+	local player = stage.players[who or 1]
+	if not player then
+		return
+	end
 	for _, reason in
 		{ "friend", "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon", "step_3" }
 	do
@@ -35,12 +38,12 @@ function thumb.start(stage: any, x: number, z: number, yaw: number)
 	end
 	stage.call("system", { system = "Mount", method = "Put", args = { player, x, 30, z, "lab", yaw } })
 	-- my.law(stuff): as if she came out of a bath of it
-	script.Parent.Parent:WaitForChild("PlayReport").OnServerEvent:Connect(function(_, kind, stuff)
-		if kind == "law" then
+	script.Parent.Parent:WaitForChild("PlayReport").OnServerEvent:Connect(function(from, kind, stuff)
+		if kind == "law" and from == player then
 			stage.call("system", { system = "Mount", method = "Dip", args = { player, stuff } })
 		end
 	end)
-	workspace:SetAttribute("PlayRide", true)
+	workspace:SetAttribute("PlayRide" .. (who or 1), true)
 end
 
 function thumb.new(stage: any): any
@@ -49,7 +52,7 @@ function thumb.new(stage: any): any
 	if module then
 		(require :: any)(module):GetControls():Disable() -- it would stop her in every frame
 	end
-	while not workspace:GetAttribute("PlayRide") do
+	while not workspace:GetAttribute("PlayRide" .. stage.index) do
 		task.wait()
 	end
 	task.wait(4)
