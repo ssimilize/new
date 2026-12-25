@@ -21,15 +21,16 @@
 	      "today", "week"
 	  Hud:Quiet(why, on)
 	      a film, a fight, a page, "build": only what Places says stays. "fight", "film", "dream", "hold", "build", "task" have own rules. By itself: a page;
-	      "task" while an activity has me; "held" while Mount:Busy() has a reason that says nothing here
+	      "task" while an activity has me, "game" the same for a play that keeps nothing in Mount:Busy(); "held" while Mount:Busy() has a reason that says nothing here
 	  Hud:Find(id) -> gui?
 	      the control in this place, for what flies into it
 	  Hud:Where() -> Vector3?      where I am        Hud:Lead() -> { id, line, ... }?     whom I ride
 	  Hud:Marks() -> { { x, z, icon, colour } }      the pins that are shown, for the map
 	  Hud:Grow(size | nil)              the story would like her larger: a finger taps that silhouette once, for six
 	                                    seconds, when it helps (shared/Grow says when not)
-	  Hud:Goal({ x, z, y? } | nil)      the next thing of the story: nothing while she can see it, else a little light at
-	                                    the edge of the screen whose needle shows the way (never on a thumb or a face)
+	  Hud:Goal({ x, z, y?, icon? } | nil)      the next thing of the story: nothing while she can see it, else a little light
+	                                    (or the picture of what waits there) at the edge of the screen, with an arrow that shows
+	                                    the way, never on a thumb or a face. It stays with one place until she is there
 	  Hud:Hide(user)      somebody I do not want to see: no signs, asks, joining, boarding, gate, in both directions
 	  Hud:Hidden(player, other) -> boolean      is it so between these two? One of them is me. The same call is on the server
 	  Hud:Pal(user) -> Vector3?, why      where a friend on Roblox is, also far away; why: nobody can go there now (Pals.luau)
@@ -47,7 +48,7 @@
 	  Hud:Finger(kind, where?, wait?) -> () -> ()
 	      a finger of light shows "drag" or "tap" to somebody who does nothing. where: 0 to 3 = that silhouette,
 	      fn() -> Vector2? = pixels, nothing = where the steering thumb lies. Gone while anything moves (Finger.luau)
-	  Hud:Trick{ Stuff, Line, Mine?, Over = fn() -> Vector2? } -> () -> ()
+	  Hud:Trick{ Stuff, Line, Mine?, Over = fn() -> Vector2?, Again = fn() -> number } -> () -> ()
 	      the habit of a stuff as a strip of silhouettes: a thought bubble over its head (pixels) for 2 s, then small beside it
 	  Hud:TrickCard{ Stuff, Known, Wide?, High?, Line?, Mine? } -> gui      the same for the page of nine (162 by 58 points)
 	  Hud:Gift{ Art = fn(side) -> gui, Text, Do, Icon?, Key? }
@@ -167,7 +168,7 @@ local function fingers(): { Rect }
 	local small = math.min(screen.X, screen.Y) <= 500
 	local stick = (if small then Vector2.new(130, 120) else Vector2.new(260, 260)) / scale
 	local jump, half = whole - centreOf(), (if small then 40 else 65) / scale
-	local left = Live.Untrack(ctx.Prefs.LeftHanded) == true -- then Sides has moved them to the other side
+	local left = Env.peek(ctx.Prefs.LeftHanded) == true -- then Sides has moved them to the other side
 	if left then
 		jump = Vector2.new(whole.X - jump.X, jump.Y)
 	end
@@ -387,11 +388,18 @@ function Hud:Goal(goal: any?)
 	world.Goal(goal)
 end
 
+-- These begin by themselves while she looks at a map or takes a photo (a friend has said yes): then the page goes, for under it
+-- she would see neither her sizes nor the way out.
+local ENDS = { fight = true, film = true, hold = true }
+
 function Hud:Quiet(why: string, on: boolean)
 	if (quiet[why] or false) == (on == true) then
 		return
 	end
 	quiet[why] = if on then true else nil
+	if on and ENDS[why] and ctx.Router:Current() then
+		ctx.Router:Close()
+	end
 	settle()
 	everything() -- in a fight some stand elsewhere
 	world.step()

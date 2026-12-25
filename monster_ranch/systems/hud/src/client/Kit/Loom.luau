@@ -98,6 +98,9 @@ function Loom.drop(piece: any, label: any?)
 	piece.last = clock
 end
 
+-- What is hidden only because its own cloth is not painted yet: that must not keep it from being painted, or from giving up.
+Loom.waits = setmetatable({}, { __mode = "k" }) :: { [any]: boolean? }
+
 function Loom.seen(label: any): boolean
 	local around = label.Parent
 	local first = around
@@ -111,7 +114,7 @@ function Loom.seen(label: any): boolean
 			end
 			local at, size, all = first.AbsolutePosition, first.AbsoluteSize, around.AbsoluteSize
 			return at.X < all.X and at.Y < all.Y and at.X + size.X > 0 and at.Y + size.Y > 0
-		elseif around:IsA("GuiObject") and not around.Visible then
+		elseif around:IsA("GuiObject") and not around.Visible and not Loom.waits[around] then
 			return false
 		end
 		around = around.Parent

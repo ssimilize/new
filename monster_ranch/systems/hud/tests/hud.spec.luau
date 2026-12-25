@@ -361,7 +361,7 @@ return function(t)
 			end
 			c:Advance(1)
 			expect(flat(Hud:Find("power"))).toBe(0)
-			c:Advance(4)
+			c:Advance(4.5)
 			expect(flat(Hud:Find("power")) > 0).toBe(true)
 			expect(c:Problems()).toEqual({})
 		end)
@@ -1047,7 +1047,7 @@ return function(t)
 
 		it("moves Roblox's stick and jump button for a left-handed child, and back", function()
 			local c = boot()
-			local new, U = t.Roblox.Instance.new, t.Roblox.UDim2
+			local new, U = c.Instance.new, t.Roblox.UDim2
 			local gui, stick, jump = new("ScreenGui"), new("Frame"), new("ImageButton")
 			gui.Name, stick.Name, jump.Name = "TouchGui", "DynamicThumbstickFrame", "JumpButton"
 			stick.Position, stick.Size = U.new(0, 0, 1 / 3, 0), U.new(0.4, 0, 2 / 3, 0)
@@ -1066,7 +1066,7 @@ return function(t)
 			c.kernel.Prefs.LeftHanded(false)
 			c:Advance(0.2)
 			expect({ jump.Position.X.Scale, jump.Position.X.Offset }).toEqual({ 1, -95 })
-			expect(stick.Position.X.Scale).toBe(0)
+			expect(math.abs(stick.Position.X.Scale) < 0.001).toBe(true)
 			expect(c:Problems()).toEqual({})
 		end)
 

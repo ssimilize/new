@@ -1756,6 +1756,7 @@ function Kit.Button(props: any): any
 		end, function(painted, there)
 			art.BackgroundTransparency = if painted then 1 else 0
 			art.Visible = there -- the drawing does not lie on nothing either
+			Loom.waits[art] = if there then nil else true
 		end)
 		local inside = {}
 		if props.Icon then

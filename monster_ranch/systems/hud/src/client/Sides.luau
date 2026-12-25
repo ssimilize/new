@@ -26,7 +26,9 @@ return function(playerGui: any, LeftHanded: any, Live: any): () -> ()
 
 	local function lay(one: any)
 		local put = moved[one]
-		local left = Live.Untrack(LeftHanded) == true
+		local left = Live.Untrack(function()
+			return LeftHanded()
+		end) == true
 		if put.busy or put.left == left then
 			return
 		end

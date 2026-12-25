@@ -93,6 +93,8 @@ return function(ctx: any, Kit: any, tools: any): any
 			local place = if type(one.at) == "function" then one.at() else nil
 			if place then
 				one.x, one.z = place.X, place.Z
+			elseif one.at then
+				continue -- it is nowhere now
 			end
 			local far = away(here, one)
 			local own = one.order or 0
@@ -221,6 +223,11 @@ return function(ctx: any, Kit: any, tools: any): any
 		if shown and shown.id == id then -- the same place offers something else now
 			shown.destroy()
 			shown = nil
+			choose()
+			if not shown and Env.peek(World.Prompted) ~= nil then
+				World.Prompted(nil)
+				ctx.Cue:Publish("Prompted", nil)
+			end
 		end
 		return function()
 			if offers[id] == offer then
@@ -385,6 +392,7 @@ return function(ctx: any, Kit: any, tools: any): any
 	local since, KEEP = 0, 25 -- seconds
 	local HALF = 26 -- of the pointer with its arrow
 
+	local aim: any = Live.Value(nil) -- the picture of it
 	local function make(): any
 		local made: any = { time = 0 }
 		made.destroy = Make.mount(tools.layer(), function()
@@ -406,13 +414,18 @@ return function(ctx: any, Kit: any, tools: any): any
 						Position = UDim2.fromScale(0.5, 0.5),
 						ZIndex = 1,
 					}),
-					Kit.Bead({
-						Size = 18,
-						Free = true,
-						AnchorPoint = V2(0.5, 0.5),
-						Position = UDim2.fromScale(0.5, 0.5),
-						ZIndex = 2,
-					}),
+					function() -- what waits there, when the story says it; else the light that leads her
+						local icon = aim()
+						local middle =
+							{ AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 2 }
+						middle.Size = if icon then 26 else 18
+						if icon then
+							middle.On = "page"
+							return Kit.Icon(SIGNS[icon] or icon, middle)
+						end
+						middle.Free = true
+						return Kit.Bead(middle)
+					end,
 					Make("Frame", {
 						Name = "Way",
 						BackgroundTransparency = 1,
@@ -548,6 +561,7 @@ return function(ctx: any, Kit: any, tools: any): any
 			since = at
 		end
 		goal = next
+		aim(next and next.icon or nil)
 		World.follow()
 	end
 

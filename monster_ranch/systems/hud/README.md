@@ -37,7 +37,8 @@ Kit.Outline({ Line = "cometkit", Form = size + 1, Size = 48, State = "now" })   
 Kit.Outline({ ..., Loop = Color3.fromRGB(255, 200, 60) })   -- stands on the world itself: gets an edge of felt, and "now" the golden seam
 Kit.Picture({ Line = "bubblin", Form = 3, Size = 100 })     -- alive, in a hoop: a few on a page, never a grid; Still = true is felt
 Kit.Bead({ Size = 16, Free = true })   Kit.Pin({ Size = 50 })   Kit.Line({ From = a, To = b, Bend = 10, Sewn = true })
-Kit.Icon("feather", { Size = 44, On = "page", Chalk = false })          -- names: core/client/UI/Pictures.luau
+Kit.Icon("feather", { Size = 44, On = "page", Chalk = false })          -- names: Kit/Acts.luau (they act), core/client/UI/Pictures.luau
+Kit.Jar({ Size = 20, State = "free" })      Kit.Heart({ Size = 24, Dark = true })     Kit.Size({ Line = l, Form = 2, Size = 60, State = "can" })
 Kit.Patch({ Size = ..., Tone = "page", Children = {} })   Kit.Pennant({ Width = 56, Height = 66 })   Kit.Quilt({ Size = 50 })
 ```
 
@@ -81,7 +82,14 @@ is needed (build at home); `tray`: one row in the lower middle, at most 190 wide
 
 ## Rules that a picture does not show
 
-- A finger needs 44 points; the kit's buttons have them even when they look smaller. Words are 15 points or more.
+- A finger needs 44 points; the kit's buttons have them even when they look smaller. Words are 15 points or more, and nothing shrinks below that: words that do not fit are too long.
+- A picture says what happens, not what a thing is called: `Kit/Acts.luau` has small figures that act (fight, stroke, dream, secret, bell, copy, twin,
+  leap, jump, sing, mirror, turn, bowl, feed, hanger, fabric, face, pose, tower, wish, love, calm, wild). They stand still with reduced motion. On a
+  prompt over a thing the old names still work: ring is `fight`, bubble `dream`, star `secret`, sound `bell`, feather `leap`, note `sing`, sparkle `mirror`.
+  New one: two children of eight (fresh agents, no word about the game) say what happens before it goes in (`previews/reports/icons_blind*.md`).
+- Three wishes from the settings, for every system to read where it applies: `ctx.Prefs.LeftHanded()` (buttons left; `Sides.luau` moves Roblox's stick
+  right), `ctx.Prefs.Taps()` (a tap begins what others hold, a second one ends it; every button of the kit with `Down` and `Up` does it by itself),
+  `ctx.Prefs.Gentle()` (where one plays alone, windows of time are wider). And `Prefs.Motion()`: the calm or the wild camera.
 - `Text` is English and is said in the player's language: Spanish and Portuguese stand in your `src/shared/Text.luau`. `Raw = true` for names and numbers. Long names are sewn smaller, never cut.
 - Do not colour things yourself. The nine stuffs (ink, jelly, clay, plush, foil, paint, film, fluff, moon) change with the land.
 - 250 gui objects on the glass while one plays, 400 with a page. A grid shows `Outline`, not `Picture`.

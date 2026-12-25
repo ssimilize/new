@@ -4,7 +4,7 @@
 
 		Trick.Strip{ Stuff, High?, Line?, Mine? } -> Frame    Line: who does it; Mine: my own line (plush and paint play with my body)
 		Trick.Card{ Stuff, Known, Wide?, High?, Line?, Mine? } -> Frame     one of the nine for the page: a question mark in chalk until it is known
-		Trick.Show{ Stuff, Line, Mine?, Over = fn() -> Vector2? } -> away   a thought bubble over its head (pixels) for two seconds, then
+		Trick.Show{ Stuff, Line, Mine?, Over = fn() -> Vector2?, Again = fn() -> number? } -> away   a thought bubble over its head (pixels) for two seconds, then
 		                                                      small beside it as long as the fight lasts
 ]]
 
@@ -17,6 +17,7 @@ local CENTRE = Vector2.new(0.5, 0.5)
 -- "same": they bump noses, and none gives way; "beats": the left one leans in, the right one tips over.
 local ACTS = { same = -0.08, beats = 0.16 } -- how much room is between them, of the height
 local TURN = 1.7 -- seconds
+local LEAN = 0.8
 local STRIPS: { [string]: { any } } = {
 	jelly = { 0, 1, 2, 3 },
 	foil = { 3, 0, 3 },
@@ -202,6 +203,7 @@ return function(env: any): any
 		local at: Vector2? = nil
 		local small = 0 -- 0 the bubble, 1 the small one
 		local goal = 0
+		local round: number?, lean = nil, 0 -- the question it was shown for, seconds it still leans in
 		local big = Vector2.new(long(props.Stuff, BIG) + 30, BIG + 22)
 		local destroy: (() -> ())? = nil
 		local frame: any, scale: any, beads: { any } = nil, nil, {}
@@ -216,8 +218,17 @@ return function(env: any): any
 				return false
 			end
 			time += dt
+			-- before each question it leans in once more: who has just seen it again wins (measured by ring: 82 of 100 fights, else 46)
+			local count = if props.Again then props.Again() else nil
+			if count ~= round then
+				if round ~= nil and time > STAYS then
+					lean = LEAN
+				end
+				round = count
+			end
+			lean = math.max(0, lean - dt)
 			if time > STAYS then
-				goal = 1
+				goal = if lean > 0 then 0.5 else 1
 			end
 			small += (goal - small) * (1 - math.exp(-dt * 9))
 			local head = props.Over()
@@ -245,7 +256,9 @@ return function(env: any): any
 			at = if at then at:Lerp(want, 1 - math.exp(-dt * 10)) else want
 			local now = at :: Vector2
 			frame.Position = UDim2.fromOffset(now.X, now.Y)
-			frame.Rotation = if Env.calm() then 0 else math.sin(time * 1.8) * 1.6 * (1 - small)
+			frame.Rotation = if Env.calm()
+				then 0
+				else math.sin(time * 1.8) * 1.6 * (1 - small) + math.sin(lean / LEAN * math.pi * 2) * 5
 			scale.Scale = math.max(0.01, k * grow.Now)
 			local from = now + Vector2.new(-inward * half.X * 0.5, half.Y * 0.9)
 			for i, bead in beads do

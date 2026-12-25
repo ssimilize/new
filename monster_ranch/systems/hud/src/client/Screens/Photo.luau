@@ -86,6 +86,12 @@ return {
 			local focus = place.Position + Vector3.new(0, tall * 0.52, 0)
 			local function film(dt: number): (CFrame, number, Vector3)
 				local ease = 1 - math.exp(-dt * 10)
+				-- behind a friend who rides on she goes along; which way one looks stays hers
+				local at = if Mount then Mount:Place() else nil
+				if at then
+					place = CFrame.new(at.Position) * place.Rotation
+					focus = at.Position + Vector3.new(0, tall * 0.52, 0)
+				end
 				smooth.yaw += (yaw - smooth.yaw) * ease
 				smooth.pitch += (pitch - smooth.pitch) * ease
 				smooth.far += (far * near - smooth.far) * ease

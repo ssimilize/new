@@ -15,6 +15,7 @@
 	who holds a pad sees its left stick lean.
 ]]
 
+local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
 local Keys = require(script.Parent.Keys) :: any
@@ -222,6 +223,14 @@ return function(env: any): any
 
 	local function step(dt: number)
 		local one = now
+		-- a stick held quite still sends nothing new, but she walks
+		local body = Players.LocalPlayer and Players.LocalPlayer.Character
+		local human = body and body:FindFirstChildOfClass("Humanoid")
+		if human and human.MoveDirection.Magnitude > 0.1 then
+			still = BACK
+			clear()
+			return
+		end
 		if still > 0 then
 			still -= dt
 			if still > 0 then

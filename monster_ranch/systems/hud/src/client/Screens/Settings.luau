@@ -69,9 +69,12 @@ return {
 					table.insert(left, one)
 				end
 			end
+			local before = hidden()
 			hidden(left)
 			task.spawn(function()
-				Env.kernel.Net:Request("Hud.Show", { user = user })
+				if not Env.kernel.Net:Request("Hud.Show", { user = user }) then
+					hidden(before) -- the server has not heard it
+				end
 			end)
 			if #left == 0 then
 				faces(false)
@@ -133,7 +136,8 @@ return {
 			if not ctx.Store:Get("profile.Folk") then
 				return nil
 			end
-			asks(ctx.Store:Get("profile.Folk.asks") or "all")
+			local known = ctx.Store:Get("profile.Folk.asks") or "all"
+			asks(known)
 			local hides = ctx.Store:Get("profile.Hud.hides") or {}
 			local list = {}
 			for uid in hides do
@@ -159,8 +163,16 @@ return {
 									Name = "Asks",
 									Value = asks,
 									Changed = function(new: string)
+										local before = known
+										known = new
 										task.spawn(function()
-											Env.kernel.Net:Request("Folk.Asks", { who = new })
+											if
+												not Env.kernel.Net:Request("Folk.Asks", { who = new })
+												and known == new
+											then
+												known = before
+												asks(before)
+											end
 										end)
 									end,
 									Width = if some then 304 else 350,
@@ -257,7 +269,7 @@ return {
 				end,
 				Children = {
 					Kit.Icon(
-						"eye",
+						"camera",
 						{ Size = 32, On = "page", AnchorPoint = CENTRE, Position = UDim2.fromOffset(0, 28) }
 					),
 					Kit.Text({

@@ -403,8 +403,9 @@ function Pals:Tell()
 			for _, other in ctx:Players() do
 				if other ~= her and self._begun[other] and self:Are(her, other) then
 					for me, you in { [her] = other, [other] = her } do
-						local site = Home and Home:Site(you)
-						self:_say(you, me, "came", Config.CAME, site and { x = site.x, z = site.z } or nil)
+						-- where it stands now: a giant carries ranches into other lands
+						local site = Home and Home:Frame(you)
+						self:_say(you, me, "came", Config.CAME, site and { x = site.X, z = site.Z } or nil)
 					end
 				end
 			end

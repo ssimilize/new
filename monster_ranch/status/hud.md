@@ -18,3 +18,7 @@
     shown again from a row (Settings, crossed speaker), Nobody stops call and coming, one 10 s clock for the cards. 'down' at a
     rider's face is in folk's Beside (Mount:Down). Open: an answer within 10 s of her own card is dropped without a word; map
     patches end 2 points above the phone's lower edge and their paws are tiny.
+15. 25 Dec 03:00Z: pictures that act (`Kit/Acts.luau`): first blind test 60 of 87 understood by both readers (before 42), second drawing of 17 in, second test
+    open. Settings have a second page 'Easier to play' (calm or wild, left hand, tap instead of hold, more time). Goal pointer keeps to one place
+    until she is there or 25 s; a yes is never dropped; `Kernel.PlayerReady` tells who is hidden; Loom paints what is on the glass first; kites, plays,
+    raft, train, warm, care keep the ladder. NOT seen in Studio: above all `Sides.luau` (Roblox's stick on the right) needs a touch device there.

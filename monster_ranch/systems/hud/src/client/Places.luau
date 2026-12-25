@@ -20,7 +20,7 @@ local Places = {
 		hides = Vector2.new(240, 60),
 		friend = true,
 		thumb = true,
-		stays = { fight = true, dream = true, task = true },
+		stays = { fight = true, dream = true, task = true, game = true },
 		keys = {
 			Size0 = Enum.KeyCode.One,
 			Size1 = Enum.KeyCode.Two,
@@ -35,7 +35,7 @@ local Places = {
 		hides = Vector2.new(120, 0),
 		friend = true,
 		thumb = true,
-		stays = { fight = true, task = true },
+		stays = { fight = true, task = true, game = true },
 		keys = { [""] = Enum.KeyCode.Q },
 		pad = "X",
 	},
@@ -62,7 +62,7 @@ local Places = {
 		at = Vector2.new(1, 0),
 		off = Vector2.new(12, 10),
 		hides = Vector2.new(0, -120),
-		stays = { dream = true, fight = true, task = true, held = true, hold = true },
+		stays = { dream = true, fight = true, task = true, game = true, held = true, hold = true },
 		twice = true,
 	},
 	-- the ring of feelings around her (systems/hero): it closes itself with B
@@ -99,7 +99,15 @@ local Places = {
 		at = Vector2.new(0.5, 0),
 		off = Vector2.new(0, 12),
 		hides = Vector2.new(0, -140),
-		stays = { fight = true, dream = true, hold = true, build = true, task = true, held = true },
+		stays = {
+			fight = true,
+			dream = true,
+			hold = true,
+			build = true,
+			task = true,
+			game = true,
+			held = true,
+		},
 	},
 }
 

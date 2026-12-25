@@ -388,7 +388,7 @@ return function(env: any): any
 	local function look(busy: boolean)
 		local camera = workspace.CurrentCamera
 		local eye = camera and camera.CFrame.Position
-		local Land = ctx:Get("Land")
+		local Land, Mount = ctx:Get("Land"), ctx:Get("Mount")
 		if next(signs) == nil and next(rows()) == nil then
 			return
 		end
@@ -407,7 +407,9 @@ return function(env: any): any
 					end
 					hang("yard" .. one.user, one.user, 52, yard.at)
 				end
-				if at and one.why ~= "dream" then
+				-- a play has veiled her (a bale in hide and seek): her face over her would give her away
+				local veiled = Mount and Mount.Hidden and Mount:Hidden(one.user)
+				if at and one.why ~= "dream" and not veiled then
 					local far = (eye - at).Magnitude
 					if far > SIGN and not yard then
 						-- above the lantern, which grows with the way to it (systems/home, Beacons)
