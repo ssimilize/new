@@ -29,22 +29,18 @@ for _, one in { { 0, 2, "kitten" }, { 1, 8, "horse" }, { 2, 26, "house" }, { 3, 
 		n += 1
 		local yaw = r() * 6.28
 		local seats = if one[1] >= 2 then Seats.staticat else nil
-		local ride = bench.start(
-			{
-				at = V3(x, y, z),
-				yaw = yaw,
-				size = one[1],
-				tall = tall,
-				speed = 0,
-				moving = false,
-				critter = {},
-				seats = Seats.staticat,
-				hull = Sight.hull("staticat", one[1] + 1),
-				head = if one[1] >= 2 then V3(0, 0.95, -0.28) * tall else nil,
-			},
-			{},
-			{}
-		)
+		local ride = bench.start({
+			at = V3(x, y, z),
+			yaw = yaw,
+			size = one[1],
+			tall = tall,
+			speed = 0,
+			moving = false,
+			critter = {},
+			seats = Seats.staticat,
+			hull = Sight.hull("staticat", one[1] + 1),
+			head = if one[1] >= 2 then V3(0, 0.95, -0.28) * tall else nil,
+		}, {}, {})
 		local cframe, fov, focus
 		for _ = 1, 200 do
 			cframe, fov, focus = ride.step(FRAME)
