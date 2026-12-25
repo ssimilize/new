@@ -18,7 +18,8 @@
 	      one prompt is shown, highest order, then nearest
 	  Hud:Mark(id, mark) -> () -> ()
 	      { icon, x, z, y?, at?, up?, till?, order?, colour?, when? }: three at most, one of each: when = "now" (nothing said),
-	      "today", "week"
+	      "today", "week". Highest order, then the newest; but one she is running to stays until she is there or has not come
+	      nearer for ten seconds. Only order 9 goes before it: what she has asked for herself, what has to be done this moment
 	  Hud:Quiet(why, on)
 	      a film, a fight, a page, "build": only what Places says stays. "fight", "film", "dream", "hold", "build", "task" have own rules. By itself: a page;
 	      "task" while an activity has me, "game" the same for a play that keeps nothing in Mount:Busy(); "held" while Mount:Busy() has a reason that says nothing here

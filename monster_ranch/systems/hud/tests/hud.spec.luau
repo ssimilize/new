@@ -550,6 +550,54 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("leaves the pin she is running to where it is", function()
+			local c, Hud = boot()
+			local V, CF = t.Roblox.Vector3, t.Roblox.CFrame
+			local root = c.localPlayer.Character:FindFirstChild("HumanoidRootPart")
+			local function shown()
+				local icons = {}
+				for _, one in Hud:Marks() do
+					table.insert(icons, one.icon)
+				end
+				return table.concat(icons, " ")
+			end
+			root.CFrame = CF.new(0, 3, 0)
+			local off = Hud:Mark("care", { icon = "heart", x = 0, z = 200, when = "today" })
+			c:Advance(1)
+			-- she stands: whoever is newer may hang there
+			local moon = Hud:Mark("moon", { icon = "moon", x = 90, z = 0, when = "today" })
+			expect(shown()).toBe("moon")
+			moon()
+			for z = 10, 90, 10 do
+				root.CFrame = CF.new(V.new(0, 3, z))
+				c:Advance(0.5)
+			end
+			Hud:Mark("post", { icon = "gift", x = -90, z = 0, when = "today", order = 5 })
+			c:Advance(3)
+			expect(shown()).toBe("heart")
+			-- its owner takes it down and hangs it up again at the same place
+			off()
+			off = Hud:Mark("care", { icon = "heart", x = 1, z = 200, when = "today" })
+			expect(shown()).toBe("heart")
+			-- what she asks for herself comes at once
+			local flag = Hud:Mark("map_hill", { icon = "flag", x = 50, z = 50, when = "today", order = 9 })
+			expect(shown()).toBe("flag")
+			flag()
+			-- she has turned to something else
+			c:Advance(12)
+			expect(shown()).toBe("gift")
+			-- it is gone for good: nobody holds its place
+			for z = 80, 20, -10 do
+				root.CFrame = CF.new(V.new(-60, 3, z))
+				c:Advance(0.5)
+			end
+			Hud:Mark("late", { icon = "star", x = 0, z = 300, when = "today", order = 6 })
+			expect(shown()).toBe("gift")
+			off()
+			expect(shown()).toBe("gift")
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("never lays a prompt or a pin on the monster I ride", function()
 			local c, Hud = boot(t.Roblox.Vector2.new(568, 320))
 			local V, CF = t.Roblox.Vector3, t.Roblox.CFrame

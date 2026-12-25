@@ -25,6 +25,9 @@
 17. 25 Dec, order of the lead after the first play: `ctx.UI.Toast` and `ctx.UI.Ask` are hud's own form for everybody (`client/Ask.luau`,
     README "One look"), a page has paper before its cloth, the letter of the prompt keeps off the numbers of the sizes. `look.spec` (9) counts
     the old kit in the open world. Pictures: `previews/reports/hud_questions.jpg`, scenes `ask` and `unpainted`. Not seen in Studio.
+18. A pin she runs to stays (row "round buttons and pins that call" of `studio_night_1.md`): it keeps its place until she has not come nearer for
+    10 s; only order 9 goes before it (`World.walk`, hud.spec 39). What its owner takes down is gone all the same. Not seen in Studio.
+    Green with 17: core UI 25, WildBoot 5, home together/glass/guests/client, folk, friends, night client (needs 390 s on a full machine).
 
 ## Open
 - Still the old kit on the glass: `UI.Card` in home/World/Box:99 (becomes `Kit.Card`). The other six places in `look.spec` LEFT stand behind "no Kit".

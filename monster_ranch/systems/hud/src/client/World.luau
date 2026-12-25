@@ -324,14 +324,58 @@ return function(ctx: any, Kit: any, tools: any): any
 	end
 
 	-- The three that count: one for now, one for today, one for this week.
+	-- A pin she runs to stays: seen in the first long play, where one was gone or somewhere else about every minute, before she
+	-- was there. ways[id] = { x, z, best, since }: how near she has come to one that hangs, and when she last came nearer.
+	local ways: { [string]: any } = {}
+	local ON_THE_WAY = 10 -- seconds without coming nearer: then she has something else in mind
+	local NEARER, MOVED = 2, 12 -- studs: a step towards it; a pin further from its old place is another one
+	local AT_ONCE = 9 -- the order of what she has asked for herself, or what has to be done this moment
+
+	local function walk()
+		local here, clock = me(), os.clock()
+		for id, way in ways do
+			if not pinned[id] and not (way.since and clock - way.since < ON_THE_WAY) then
+				ways[id] = nil
+			end
+		end
+		for id, made in pinned do
+			local at = ground(made.one)
+			local place = { x = at.X, z = at.Z }
+			local far = if here then away(here, place) else math.huge
+			local way = ways[id]
+			if not way or away(at, way) > MOVED then
+				way = { best = far }
+				ways[id] = way
+			end
+			way.x, way.z = place.x, place.z -- one that walks takes its way along
+			if far < way.best - NEARER then
+				way.best, way.since = far, clock
+			end
+		end
+	end
+
+	-- Seconds since she last came nearer to it; nil when she is not on her way there.
+	local function onWay(id: string, one: any): number?
+		local way = ways[id]
+		local ago = if way and way.since then os.clock() - way.since else ON_THE_WAY
+		-- taken down and hung up again at the same place is the same pin
+		return if ago < ON_THE_WAY and away(ground(one), way) <= MOVED then ago else nil
+	end
+
 	local function sort()
+		walk()
 		local list = {}
 		local now = ctx:Now()
 		for id, one in marks do
 			if one.till and one.till <= now then
 				marks[id] = nil
 			else
-				table.insert(list, { id = id, order = one.order or 0, born = one.born })
+				local order = one.order or 0
+				local ago = if order < AT_ONCE then onWay(id, one) else nil
+				if ago then
+					order = AT_ONCE - (1 + ago) / (2 + ON_THE_WAY) -- of two the one she followed last
+				end
+				table.insert(list, { id = id, order = order, born = one.born })
 			end
 		end
 		table.sort(list, function(a, b)

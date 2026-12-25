@@ -1,0 +1,17 @@
+{
+  "title": "Hud",
+  "summary": "The edge of the screen, the one prompt, the marks, map, settings and photo mode; the cloth kit for every lane.",
+  "generated_at": "2026-12-24 20:23",
+  "items": [
+    {
+      "kind": "image",
+      "file": "../../../build/previews/hud/hud-pals_far.jpg",
+      "caption": "My friend calls from 260 studs away: her lantern and her face stand over the hills, her card at the top; one tap, and I am beside her. (24 Dec 20:23, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/hud/hud-evening.jpg",
+      "caption": "The first minute as it is played, with the glass over it: the silhouettes from the first second, the lights that are taken, the (24 Dec 13:56, older than the code)"
+    }
+  ]
+}
