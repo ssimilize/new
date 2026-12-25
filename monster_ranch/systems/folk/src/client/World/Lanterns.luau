@@ -54,6 +54,16 @@ function Lanterns.new(ctx: Any, land: string, x: number, z: number): Any
 		self._hooks[index] = at
 		self._posts[index] = { at = at * CFrame.new(0, WICK * 1.25, 0), flame = flame, k = 0, want = 0 }
 	end
+	-- The lights in the bowls shine on the square when it is dark, warmer with every lantern that burns.
+	local glow = Instance.new("Part")
+	glow.Name = "Glow"
+	glow.Anchored, glow.CanCollide, glow.CanQuery, glow.CanTouch = true, false, false, false
+	glow.Transparency, glow.Size, glow.Position = 1, Vector3.one, self.Middle + Vector3.new(0, 5, 0)
+	glow.Parent = folder
+	local light = Instance.new("PointLight")
+	light.Color, light.Range, light.Brightness = Color3.fromRGB(255, 205, 128), 44, 0
+	light.Parent = glow
+	self._light = light
 	for lights, side in BOWLS do
 		local at = CFrame.new(x + side, Me.floor(ctx, x + side, z), z)
 		local bowl = Thing.new(Kit, "folk/bowl_" .. lights, folder, { shadow = true })
@@ -262,7 +272,9 @@ function Lanterns:Step(dt: number)
 	local row = self._row
 	-- While others are awaited the lanterns that are still dark blink one after the other: there is room.
 	local wait = row and row.phase == "gather"
+	local burn = 0
 	for index, post in self._posts do
+		burn += post.k
 		local want = post.want
 		if want == 0 and wait and math.floor(t * 4) % #self._posts == index - 1 then
 			want = 0.45
@@ -275,6 +287,7 @@ function Lanterns:Step(dt: number)
 			post.flame:At(post.at, k, Vector3.new(1, tall, 1))
 		end
 	end
+	self._light.Brightness = Me.dark(self._ctx) * (0.8 + 0.16 * burn)
 	local step = math.min(dt, 1 / 30)
 	for lights, bowl in self._bowls do
 		bowl.v += (-bowl.x * 210 - bowl.v * 11) * step

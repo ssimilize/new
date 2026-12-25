@@ -303,7 +303,9 @@ function Fire:Step(dt: number, feet: Vector3)
 			* CFrame.new(1.4, 7.6, -4.4)
 			* CFrame.Angles(0.05 * sin(t * 0.7), 0.12 * sin(t * 0.4), 0.06 * sin(t * 0.9 + 1))
 	)
-	self._light.Brightness = 1.3 + 0.25 * sin(t * 9) + 0.12 * sin(t * 23)
+	local dark = Me.dark(self._ctx)
+	self._light.Range = 22 + 16 * dark
+	self._light.Brightness = 1.1 + 0.8 * dark + 0.25 * sin(t * 9) + 0.12 * sin(t * 23)
 	if self._jar then
 		local up = 0.1 * math.abs(sin(t * 2.2))
 		self._jar:At(self._place * CFrame.new(3.4, 0.1 + up, 3.2) * CFrame.Angles(0, t * 0.5, 0), 1.2)

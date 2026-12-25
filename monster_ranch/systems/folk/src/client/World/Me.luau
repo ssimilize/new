@@ -57,6 +57,12 @@ function Me.floor(ctx: Any, x: number, z: number): number
 	return if Land then Land:Height(x, z) else 0
 end
 
+-- 0..1: night, rain or a shadow over us (Land:Dark), for everything that glows.
+function Me.dark(ctx: Any): number
+	local Land = ctx:Get("Land")
+	return if Land and Land.Dark then Land:Dark() else 0
+end
+
 function Me.studs(ctx: Any): number
 	local Mount = ctx:Get("Mount")
 	if not Mount or not Mount:Lead() then
