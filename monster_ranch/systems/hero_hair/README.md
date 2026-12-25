@@ -69,6 +69,8 @@ A style of hair is a cap, a back and a front. None of the three looks at the oth
 | `hair/tinmop` | sparks off the feeler | more | crackles at a star, a gift, a bump | a shower of sparks |
 | `hair/bedhead` | small z rise from it | awake now: none | | |
 | `hair/goldlocs`, `hair/rosecoil` | one gold cuff after the other catches the light; a glint runs over the rolls | | at a star, a gift, love | hardly rests |
+| `hair/anyquestions` | thinks: the hook sways, the whole mark tips over and back | bends in the wind | a star, a gift, love: it shoots up straight, an exclamation mark, and curls up again | |
+| `hair/donotlick` | sways, each round later than the one below | | sinks into itself when she lands | |
 | `hair/periscope` | looks left, looks right, looks again | looks ahead | on its toes at a star, a gift; in a fright it goes under and only the glass is seen | |
 | `hair/hairlift` | two tails hang like a dog's ears | a rotor, and it runs on for a while after she has landed | turns at a star | |
 | `hair/earlybird` | the comb nods in the wind | | goes up and spreads feather by feather at a star, a gift, love | |
@@ -284,6 +286,8 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hair/giftwrapped` | Gift Wrapped | - | 3 | 7106 | 1400 | built, waits for its judge |
 | `hair/hairlift` | Hairlift | - | 3 | 5512 | 862 | built, waits for its judge |
 | `hair/periscope` | Up Periscope | - | 3 | 5332 | 670 | built, waits for its judge |
+| `hair/anyquestions` | Any Questions? | - | 3 | 5450 | 708 | built, waits for its judge |
+| `hair/donotlick` | Do Not Lick | - | 3 | 6674 | 884 | built, waits for its judge |
 
 ## Not done
 

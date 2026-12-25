@@ -228,6 +228,8 @@ return {
 		["Early Bird"] = "Al que madruga",
 		["Evergreen"] = "Siempre verde",
 		["Gift Wrapped"] = "Para regalo",
+		["Any Questions?"] = "¿Alguna pregunta?",
+		["Do Not Lick"] = "No lamer",
 	},
 	pt = {
 		["Sleepy Frog"] = "Sapo sonolento",
@@ -456,5 +458,7 @@ return {
 		["Early Bird"] = "Quem cedo madruga",
 		["Evergreen"] = "Sempre verde",
 		["Gift Wrapped"] = "Para presente",
+		["Any Questions?"] = "Alguma pergunta?",
+		["Do Not Lick"] = "Não lamber",
 	},
 }
