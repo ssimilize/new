@@ -41,7 +41,7 @@ return function(t)
 		})
 		local p = h:Join()
 		local Wild = h:System("Wild")
-		h:Advance(((12 - h:System("Land"):Hour()) % 24) * 60)
+		h:Advance(((12 - h:System("Land"):Hour()) % 24) * t.Content("Lands").DAY / 24)
 		at[p] = { x = 335, z = 330, r = 0, land = "toon" }
 		local c = t.ClientHarness.new(h, p, { clients = { "big", "land", "wild" } })
 		local V3, CF = t.Roblox.Vector3, t.Roblox.CFrame
@@ -113,7 +113,7 @@ return function(t)
 
 		it("shows them on the roofs at night: over the street, with pictures under them", function()
 			local h, _, Wild, c, stand = world()
-			h:Advance(((22 - h:System("Land"):Hour()) % 24) * 60)
+			h:Advance(((22 - h:System("Land"):Hour()) % 24) * t.Content("Lands").DAY / 24)
 			stand(-318, -268)
 			go(c, 12)
 			local mine, Land = c.kernel:Get("Wild"), h:System("Land")

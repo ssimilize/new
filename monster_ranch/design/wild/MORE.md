@@ -17,6 +17,21 @@ Where it differs from `ACTIVITIES.md`, this page is right.
 | `dusk` | 40 | four more giants beside the king, each with wishes of its own | every second week |
 | `tasks` (its own lane) | 5 10 36, 19 23 | snore organ, wrong-size picture, machine doctor; sumo and hide and seek between players | 0 |
 
+**The clocks (D169, final numbers; proof `core/tests/Clock.spec`, table `previews/reports/clock.md`).** No clock of ours goes a whole number of times into a real
+day, or whoever always plays at the same time sees the same for ever. Everything counts from unix 0, and everything is counted in gongs:
+
+| | Seconds | Begins at | In words |
+|---|---|---|---|
+| day of the land, `Lands.DAY` | 1425 | n * 1425 | sixty of them are a quarter of an hour short of a real day |
+| gong | 1140 | n * 1140 | 19 minutes |
+| wonder, `Wonders.HOUR`, `FIRST` | 3420 | n * 3420 + 540 | after every third gong |
+| giant at dusk, care, breeze of the kites | 4275, 1425, 1425 | their hour of the land: `Lands.DAY`, never a number | sunset, sunrise |
+| `plays`, one land | 684 | n * 684, the next land 228 later | 11 minutes and a half; somewhere every four |
+| `train` | 5700 | n * 5700 + 540 | after every fifth gong; `EVERY = 5700, FIRST = 540` |
+| `warm` | 6840 | n * 6840 | every sixth gong; `EVERY = 6840`, `STAR = Lands.DAY` |
+
+"Until the next sunrise" and "a game day" ask `Firsts.sun` and `Lands.DAY`; no plain 1440 anywhere, in specs neither.
+
 ## 1. Rules for every builder of this page
 
 **Fun first**
@@ -43,7 +58,7 @@ Where it differs from `ACTIVITIES.md`, this page is right.
    that repeat come out of a Pool.
 10. The look: `systems/decor/LOOK.md`. Rich colours, a face on whatever is alive, a line around it in Toon, stitches in Plush, gloss in Jelly; own designs only.
     Faces never clip. Where one walks the ink line has no thickness (`below = 1`), and a camera beside something as large as a hill stands clear of it.
-11. Pays: 90 stars a minute of play, full once a game day (24 minutes) for each place, afterwards for fun; no light, no egg and no friend beyond what your
+11. Pays: 90 stars a minute of play, full once a game day (`Lands.DAY`) for each place, afterwards for fun; no light, no egg and no friend beyond what your
     row in this page says (`NUMBERS.md` 17 and 22). Through `Bag`, never twice (cheats: `previews/reports/cheats.md`).
 12. Between people: `design/wild/PEOPLE.md`. Whoever has hidden somebody is not shown her name or face, and nobody is ever chosen out by another player.
 13. Ground: read `design/wild/lands/TAKEN.md`, find a free flat place (`tools/flat`, `Land:Spots`, the `clear` rows of `systems/land/src/shared/Pages.luau`), write your line
@@ -60,7 +75,7 @@ Where it differs from `ACTIVITIES.md`, this page is right.
 ## 2. `plays`: rounds on the lawn
 
 A round lawn with a soft rim in the middle of each open land, 140 studs wide. In its middle stands what is played next, as large as a house: a lantern that sniffles,
-two shoes, a spoon as tall as a tree, a flag at four heights. Every 12 minutes a land, shifted by four, so that somewhere it begins every four minutes. For the last
+two shoes, a spoon as tall as a tree, a flag at four heights. Every 684 seconds a land, shifted by 228, so that somewhere it begins every four minutes. For the last
 minute the thing hops and calls. A light runs once around the rim: **whoever stands on the lawn then is in.** Three rounds of 40 to 60 seconds, 8 seconds between them;
 folk fill up to four (football: to six). When it is over and two or more stay standing, it begins again after 20 seconds, for fun.
 Everybody who stayed to the end is paid the same; the best wear a ribbon of the game in their monster's fur until the next sunrise.
@@ -104,7 +119,7 @@ snores. At night the belly glows and the stars lie in the water: a place to sit 
 
 ## 5. `train`: Baron Most's suction train
 
-Every 100 minutes, one open land after the other. It lays its rails in front of itself and eats them up behind. Black smoke, houses as small as crumbs fly into its funnel. If nobody stops it the folk of the village live in
+Every 95 minutes (5700 seconds, after every fifth gong), one open land after the other. It lays its rails in front of itself and eats them up behind. Black smoke, houses as small as crumbs fly into its funnel. If nobody stops it the folk of the village live in
 matchboxes until the next sunrise and hold up their houses to whoever has a light. One to six, folk help.
 1. **Stop it:** every light on the rails brakes it; eight stop it dead (one hill, or a queue of friends). With three it crawls.
 2. **Get in:** a kitten through the air hole; a horse gallops beside it and hops onto the last platform.
@@ -115,7 +130,7 @@ matchboxes until the next sunrise and hold up their houses to whoever has a ligh
 
 ## 6. `warm`: all for one
 
-Every two hours, one open land after the other, on the square where everybody passes: a small grey kitten under a thin blanket, shivering. Slide a light up on her: it comes back to you after 90 seconds, but the glow stays with her, and her
+Every 114 minutes (6840 seconds, every sixth gong), one open land after the other, on the square where everybody passes: a small grey kitten under a thin blanket, shivering. Slide a light up on her: it comes back to you after 90 seconds, but the glow stays with her, and her
 hum goes up a tone. Everybody can do it again after three minutes, so the whole hour has something one comes back for. One sees how far she is by herself: grey, rose, gold, then her fur shines through the
 meadow at night. Wanted: twelve glows for each player who is there, 40 at least, 240 at most, folk give some. Then she stands up and calls: 60 seconds for everybody to come, all lay their hands on her and pour, and she grows, horse, house, hill, **through the clouds**. Whoever had a hand
 on her stands on her head. Ten minutes up there: stars by day, all nine lands below, a slide down each ear, stars to fish with a tail, clouds to hop on. Then she yawns and sets everybody down softly where they look. For the
@@ -130,7 +145,7 @@ hill; two that touch noses give each other a light.
 
 ## 8. `dusk`: four more giants
 
-The king alone comes every 72 minutes: after a week everybody has seen him. Four more from the page of fifteen, those whose bodies differ most from him and from each other; each has its own order of wishes, **two wishes that only it has**, its own way of being happy
+The king alone comes every 71 minutes (every third sunset): after a week everybody has seen him. Four more from the page of fifteen, those whose bodies differ most from him and from each other; each has its own order of wishes, **two wishes that only it has**, its own way of being happy
 (his is jumping), its own presents. The seed of the evening chooses; never the same twice in a row. They come out one every second week after release (`content/Opening.luau`). No new system: rows in `Config.Giants`, a figure each, wishes in `shared/Wishes`.
 
 ## 9. For the lane `tasks`

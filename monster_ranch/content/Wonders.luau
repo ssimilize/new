@@ -3,8 +3,9 @@
 	Wonders: once a week the land itself does something (design/wild/CALENDAR.md 2). The scene belongs to the land; when it begins is said here,
 	for all lands at once, so that no two great things fall together. Lane hills.
 
-	On its day a wonder comes on every full hour. On the half hour it comes as well when somebody is there who has not seen it this week and
-	has been playing for four minutes. Never two within half an hour. Where two lands share a day they take turns, hour by hour. As long as
+	On its day a wonder comes after every third gong, HOUR (57 minutes) after the last one: whoever always plays at the same time
+	meets it too (D169, core/tests/Clock.spec). In the middle between two it comes as well when somebody is there who has not seen it this week and
+	has been playing for four minutes. Never two closer together than that. Where two lands share a day they take turns. As long as
 	the land of a day is folded, or its scene is not built, the open ones take turns, day by day: there is a wonder on every evening.
 
 	  Wonders.List, ById         { id = land, day = 0 (Monday) to 6, long = seconds, built, x, z, r }      its middle, from the middle of the land
@@ -12,7 +13,7 @@
 	  Wonders.plan(now, last, lacks) -> land | nil, at       the server asks every second; last = when the last one began, lacks = { [land] = how
 	                                                         many have not seen it }. So long before it begins as everybody is told
 	  Wonders.ready(land) -> boolean                         its scene is built and the land is open
-	  Wonders.soon(now) -> seconds                           until the next full or half hour one of them may begin on
+	  Wonders.soon(now) -> seconds                           until the next time, or the middle between two, one of them may begin on
 	  Wonders.set(state)                                     hills, both sides: { land, at, till } | false (global.Hills.wonder). Also one that somebody has
 	                                                         pulled out of the land with its cord (Hills, server/Marvel)
 	  Wonders.at(land, unix) -> began | nil                  for the scenes: from the moment it is told until it is over; may lie ahead
@@ -33,11 +34,15 @@ export type Row = {
 }
 export type State = { land: string, at: number, till: number }
 
-local HOUR, HALF = 3600, 1800
+local GONG = 1140 -- systems/hills Config.EVERY
+local HOUR, HALF = 3 * GONG, 3 * GONG / 2
+local FIRST = 540 -- so long after a gong was due: it has slept again for two minutes, and the next one is far
 
 local Wonders = {
-	NOTICE = 300, -- seconds before the full hour one sees it coming
-	SHORT = 120, -- the same on the half hour
+	HOUR = HOUR, -- seconds from one to the next
+	FIRST = FIRST, -- they begin at n * HOUR + FIRST, unix time
+	NOTICE = 300, -- seconds before it one sees it coming
+	SHORT = 120, -- the same in the middle between two
 	PLAYED = 240, -- so long somebody has to be here before it comes for her
 	SEEN = 45, -- seconds in its land, and one has seen it
 }
@@ -95,13 +100,14 @@ function Wonders.of(day: number): { string }
 end
 
 function Wonders.soon(now: number): number
-	return HALF - now % HALF
+	return HALF - (now - FIRST) % HALF
 end
 
 function Wonders.plan(now: number, last: number, lacks: { [string]: number }): (string?, number)
 	local left = Wonders.soon(now)
 	local at = now + left
-	local full = at % HOUR < 1 or at % HOUR > HOUR - 1
+	local share = (at - FIRST) % HOUR
+	local full = share < 1 or share > HOUR - 1
 	if left > (if full then Wonders.NOTICE else Wonders.SHORT) or at - last < HALF - 1 then
 		return nil, at
 	end
@@ -109,7 +115,7 @@ function Wonders.plan(now: number, last: number, lacks: { [string]: number }): (
 	if #list == 0 then
 		return nil, at
 	elseif full then
-		return list[math.floor(at / HOUR + 0.5) % #list + 1], at
+		return list[math.floor((at - FIRST) / HOUR + 0.5) % #list + 1], at
 	end
 	local best: string?, most = nil, 0
 	for _, land in list do

@@ -154,6 +154,7 @@ No new number to fill, no list of duties, nothing lost by staying away, nothing 
 - *Abuse:* waiting on the spot for the next one: allowed, it pays what the task always paid (once a game day in full). *Pressure to collect:* no counter, no "7 of 10"; a pair comes again.
 
 **2. The ranch's day is ten seconds shorter**
+- *Done as D169, with other numbers:* a day of 1425 seconds, a gong every 1140, a wonder every 3420 (`previews/reports/clock.md`). With 1430 some starts still waited three days or more for a gong.
 - *When* `Lands.DAY` is 1,430 instead of 1,440, *then* the hour on the ranch slips by ten minutes a real day. Whoever plays 15 minutes at the same hour then meets the giant 9 to 12 times in 60 days instead of never, and nobody goes without a sunrise (today 38 of 100 starting hours do, at 15 minutes).
 - *System:* `content/Lands.luau:153`, and the plain 1440 in `systems/work/src/shared/Config.luau` and `Rounds.luau:34`. *Size:* small, but **before release**: stored counts of sunrises move afterwards.
 - *Seen:* yesterday it was noon when she came home from school, today the sky is red. *Casual:* the whole reason. *Keen:* nothing. *Abuse:* none; whoever waits for him still knows when he comes.

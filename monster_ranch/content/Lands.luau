@@ -150,7 +150,7 @@ local Lands = {
 	SEAM = 40, -- how wide a border is
 	OLD = 3, -- Hills asleep in each land: g_<land>_1 to 3
 	DREAMS = 8,
-	DAY = 1440, -- seconds of a day, 24 minutes
+	DAY = 1425, -- seconds of a day, 24 minutes less a quarter of one. Sixty are a quarter of an hour short of a real day (D169, core/tests/Clock.spec)
 }
 
 function Lands.open(id: string): boolean

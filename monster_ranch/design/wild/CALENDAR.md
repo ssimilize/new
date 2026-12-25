@@ -10,9 +10,9 @@ Why this page: thirty simulated days (`design/fathom/sim/REPORT.md`) say that a 
 | Every | What is new | Made by | Owner |
 |---|---|---|---|
 | 20 s | something of every length and mood within sight | watcher (`ACTIVITIES.md` F) | games |
-| 20 min | the gong: one of 27 Hills; 90 s after it got up it wrings out its own weather over the land, four minutes long, and the wild ones wear it (`CLOUDS.md`) | seed; never the same land twice in a row | hills, clouds |
-| 24 min, a game day | hours of each land (its page, section 9), weather, four ways awake in each land, routes of the races, where the herds are | seed | land, wild, games |
-| 72 min | a dusk giant out of a dream, on every third sunset | 15 giants, 12 wishes | hills |
+| 19 min (1140 s) | the gong: one of 27 Hills; 90 s after it got up it wrings out its own weather over the land, four minutes long, and the wild ones wear it (`CLOUDS.md`) | seed; never the same land twice in a row | hills, clouds |
+| 23:45 min (1425 s), a game day | hours of each land (its page, section 9), weather, four ways awake in each land, routes of the races, where the herds are | seed | land, wild, games |
+| 71 min | a dusk giant out of a dream, on every third sunset | 15 giants, 12 wishes | hills |
 | a real day | **the wonder of the day**, the plan of the Lost Halls, which families are guests in which land, six pieces in the window of the shops of the folk (she takes one a *week*), one new piece from every tailor, one foreign stuff out in the world | table below, seed | hills, games, wild, folk |
 | your own day | what ripened at home: works, egg, slow seed, traveller's postcard, a visitor, the bowl at the gate, who lived in last night's dream | the player's save | home, nests, wild |
 | a week | one rule of the cups turned round, a new course for "Three lights, nine lands", what the Big Hands made, the picture of Varnishing Day | tables, players | folk, games, land |
@@ -47,7 +47,7 @@ Dates live in `content/Opening.luau`, the rules in `NUMBERS.md` 22 F.24 and 25 (
 
 Nine wonders, one for each land, on fixed days, so that friends can say "Saturday, the dog". It lasts 8 to 15 minutes.
 
-**A wonder waits for whoever has not seen it.** On its day it comes *on the hour*, so one can make a date. In between it comes to a server whenever somebody there has not seen it this week and has been playing for four minutes, but never two within half an hour. Fixed hours alone were my first idea and a bad one: whoever plays at the same time every evening would have seen none of them, ever. With this rule (simulated, 1 to 20 players on a server) a visit of 50 minutes sees it always, one of 25 minutes in four out of five.
+**A wonder waits for whoever has not seen it.** On its day it comes after every third gong, every 57 minutes (D169: on the full hour, whoever always played from a quarter past to half past never met it), so one can make a date: its sign says when. In between it comes to a server whenever somebody there has not seen it this week and has been playing for four minutes, but never two closer than half that time. Fixed hours alone were my first idea and a bad one: whoever plays at the same time every evening would have seen none of them, ever. With this rule (simulated, 1 to 20 players on a server) a visit of 50 minutes sees it always, one of 25 minutes in four out of five.
 All day long the land shows its sign; five minutes before, one sees it on the horizon from everywhere. A gong or a dusk giant that would fall into it waits.
 
 | Day | Land | What happens | Sign, all day |

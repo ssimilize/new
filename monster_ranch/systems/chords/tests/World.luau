@@ -90,7 +90,7 @@ return function(t, options)
 		end
 	end
 	function w.Hour(want)
-		h:Advance(((want - w.Land:Hour()) % 24) * 60)
+		h:Advance(((want - w.Land:Hour()) % 24) * Lands.DAY / 24)
 	end
 	function w.Cap(player, way)
 		h.kernel.Bus:Publish("Caps.Rose", player, { id = way, land = "toon", x = 0, z = 0 })

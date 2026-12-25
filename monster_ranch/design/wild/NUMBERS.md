@@ -415,3 +415,10 @@ Sources: `previews/reports/gate_{toon,plush,jelly}.md`, `together.md`, `DAY7.md`
 37. **From home step 6 on a second workplace of a kind.**
 
     *What the simulation says to all of it together* (`SIM.md`): no hole; the ten steps of the home come at the same hours or up to four hours sooner. One flood, small: treats, 12 a day instead of 8 for the regular player on days 8 to 23, nearly all from the second reason in 35. **Proposed, not decided:** that treat once a real day instead of at every meeting; then it is 9.
+
+**G. No clock goes a whole number of times into a real day (D169, 25 December; `DAY60.md` hole 2, `core/tests/Clock.spec`, `previews/reports/clock.md`)**
+
+38. **A day of the land lasts 1425 seconds** (was 1440). Sixty are a quarter of an hour short of a real day: whoever plays a quarter of an hour at the same time every day goes on where she stopped yesterday.
+39. **Everything great is counted in gongs of 1140 seconds** (was 1200): wonder after every third (3420, was 3600), train after every fifth, the cold kitten every sixth. Whoever comes for 15 minutes has a gong on 40 of 60 days at least and never three days without one, a wonder at least every fourth day, the giant at dusk at least every fifth.
+40. **The giant keeps his sunset;** he books it 20 minutes ahead, and the wonder waits behind him. Before, a wonder made him stay away.
+41. **On the real clock stay:** 05:00 UTC, Saturday, 15:00 UTC, the cups. Where 1 to 22 say "20 minutes", "24 minutes" or "on the hour", this is meant.

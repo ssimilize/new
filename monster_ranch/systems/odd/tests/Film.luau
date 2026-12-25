@@ -12,6 +12,11 @@ Film.__index = Film
 
 local TILE = 128
 
+-- Seconds of an hour of the game.
+local function hour(s: any): number
+	return require(s.game:GetService("ReplicatedStorage").Content.Lands).DAY / 24
+end
+
 -- One start of the game for several scenes: it costs more than all their pictures.
 --		return Film.tour({ the scenes, required })      the first one has to ask for all systems (more)
 local running: { [any]: any } = {}
@@ -31,7 +36,7 @@ end
 -- The next scene of a tour: the hour it wants, a horse again, and her own eyes.
 function Film:_again(o: any): any
 	self:Eyes()
-	self.h:Advance(((o.hour or 11) - self.Land:Hour()) % 24 * 60)
+	self.h:Advance(((o.hour or 11) - self.Land:Hour()) % 24 * hour(self.s))
 	self.c.world:Run(function()
 		self.c.kernel:Get("Land"):Ask(o.hour or 11, "clear")
 	end)
@@ -54,7 +59,7 @@ function Film.new(s: any, options: any?): any
 	local r = setmetatable(Phone.new(h, c, p), Film) :: any
 	r.s, r.tiles = s, {}
 	r:Lights(12)
-	h:Advance(((o.hour or 11) - r.Land:Hour()) % 24 * 60)
+	h:Advance(((o.hour or 11) - r.Land:Hour()) % 24 * hour(s))
 	s:PaintedSky()
 	c.world:Run(function()
 		c.kernel:Get("Land"):Ask(o.hour or 11, "clear")

@@ -149,7 +149,7 @@ return function(t)
 		local Land = w.h:System("Land")
 		Land:SetWeather("toon", "clear", 1e5)
 		local function shine(hour: number): number
-			w.h:Advance((hour - Land:Hour()) % 24 * 60)
+			w.h:Advance((hour - Land:Hour()) % 24 * t.Content("Lands").DAY / 24)
 			w.c:Advance(4)
 			for _, lamp in w.c.world.workspace.Glow:GetDescendants() do
 				if lamp:IsA("PointLight") and lamp.Enabled then

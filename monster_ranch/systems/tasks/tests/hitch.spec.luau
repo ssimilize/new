@@ -93,7 +93,7 @@ return function(t)
 				end)
 				ride(Plan.OFF + 2, 20)
 			end
-			local days = math.ceil((Plan.TIMES + 2) * 140 / 1440)
+			local days = math.ceil((Plan.TIMES + 2) * 140 / t.Content("Lands").DAY)
 			expect(w.paid.star <= Plan.STARS * Plan.TIMES * (days + 1)).toBe(true)
 			expect(w.paid.star >= Plan.STARS * 2).toBe(true)
 		end)

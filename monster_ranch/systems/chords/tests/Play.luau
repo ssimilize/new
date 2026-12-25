@@ -31,7 +31,7 @@ return function(t, options)
 		end
 	end
 	if o.hour then
-		h:Advance(((o.hour - Land:Hour()) % 24) * 60)
+		h:Advance(((o.hour - Land:Hour()) % 24) * t.Content("Lands").DAY / 24)
 	end
 	h:Advance(1)
 	local c = t.ClientHarness.new(h, p, {

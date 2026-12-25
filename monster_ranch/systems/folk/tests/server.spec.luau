@@ -24,7 +24,7 @@ return function(t)
 					expect(road.long > 300).toBe(true)
 					local px, pz = Rules.walk(road, 0)
 					local moved, rested = 0, 0
-					for second = 1, 1440 do
+					for second = 1, t.Content("Lands").DAY do
 						local x, z, dx, dz, goes = Rules.walk(road, second)
 						expect(math.sqrt((x - px) ^ 2 + (z - pz) ^ 2) <= Config.PACE + 0.01).toBe(true)
 						expect(math.abs(dx * dx + dz * dz - 1) < 0.01).toBe(true)

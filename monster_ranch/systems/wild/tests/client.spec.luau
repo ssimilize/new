@@ -42,7 +42,7 @@ return function(t)
 		})
 		local p = h:Join()
 		local Wild = h:System("Wild")
-		h:Advance(((12 - h:System("Land"):Hour()) % 24) * 60)
+		h:Advance(((12 - h:System("Land"):Hour()) % 24) * t.Content("Lands").DAY / 24)
 		at[p] = { x = 335, z = 330, r = 0, land = "toon" }
 		local c = t.ClientHarness.new(h, p, { clients = { "big", "land", "wild" } })
 		local V3, CF = t.Roblox.Vector3, t.Roblox.CFrame

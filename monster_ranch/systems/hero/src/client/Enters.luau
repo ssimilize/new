@@ -16,7 +16,7 @@
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local DAY = require(ReplicatedStorage.Content.Lands).DAY or 1440
+local DAY = require(ReplicatedStorage.Content.Lands).DAY
 
 local Enters = {}
 Enters.__index = Enters

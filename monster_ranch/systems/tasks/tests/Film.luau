@@ -50,7 +50,8 @@ function Film.new(s: any, options: any): any
 	local self = setmetatable({ s = s, task = options.task }, Film) :: any
 	self.real = Real.new(h, c, p, options.lights or 3)
 	local Land = self.real.Land
-	h:Advance(((options.hour or 10) - Land:Hour()) % 24 * 60)
+	local day = require(s.game:GetService("ReplicatedStorage").Content.Lands).DAY
+	h:Advance(((options.hour or 10) - Land:Hour()) % 24 * day / 24)
 	self.Fit = require(s.game:GetService("ReplicatedStorage").Systems.Tasks.Fit)
 	self.sight, self.tiles = options.sight or 256, {}
 	self:_at(options.task)

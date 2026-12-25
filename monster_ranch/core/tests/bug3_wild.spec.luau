@@ -189,7 +189,7 @@ return function(t)
 		-- A hill carries a lost baby to its herd; `before` runs when it has been found.
 		function w.Baby(before)
 			local p = w.h:Join()
-			w.h:Advance(((10 - w.h:System("Land"):Hour()) % 24) * 60)
+			w.h:Advance(((10 - w.h:System("Land"):Hour()) % 24) * t.Content("Lands").DAY / 24)
 			at[p] = { x = 0, z = 0, r = 0, size = 0, land = "toon" }
 			for _, reason in { "friend", "jelly", "clay", "plush", "foil", "painted" } do
 				w.Big:Grant(p, reason)
