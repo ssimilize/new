@@ -61,6 +61,7 @@ In Studio, Edit mode: `local Lab = require(game.ReplicatedStorage.Lab.lab)  Lab.
 A white picture means the window is minimised: `tools/studio_behind.ps1 -StudioPid <pid>`.
 
 ## Engine facts
-- SmoothPlastic with a picture is glossy; Plaster and Fabric are matt and keep the picture.
+- SmoothPlastic with a picture is glossy; Plaster is matt and keeps the picture. Fabric is not used any more: seen matt here,
+  but measured almost black in design/engine-facts.md, section 8.
 - An EditableMesh takes 20,000 triangles, so richer bodies are split over several.
 - Some bodies hold closed shells turned inside out; an ink hull makes them a black face. `Form.outward` drops them.

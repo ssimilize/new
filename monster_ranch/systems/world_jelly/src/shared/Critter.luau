@@ -101,7 +101,7 @@ Kinds.frog = {
 
 -- Pink, six feathers around its face, always pleased.
 Kinds.axolotl = {
-	dusk = 0.58,
+	dusk = 0.72,
 	glow = 0xFFD9E8,
 	body = function(Shape)
 		local skin = 0xFF8FBE
@@ -460,7 +460,7 @@ Kinds.octopus = {
 
 -- A cow in a swimming ring, 60 long. Nobody has asked her.
 Kinds.cow = {
-	dusk = 0.55,
+	dusk = 0.72,
 	glow = 0xFFE3F0,
 	body = function(Shape)
 		local out = Shape.puff({
@@ -542,7 +542,7 @@ Kinds.cow = {
 
 -- A young whale, 72 long, on its way somewhere. She sings.
 Kinds.calf = {
-	dusk = 0.58,
+	dusk = 0.72,
 	glow = 0xA0F6FF,
 	unit = 40,
 	body = function(Shape)

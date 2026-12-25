@@ -62,7 +62,7 @@ return {
 				make,
 				skin,
 				nil,
-				{ unit = 90, gap = 5, out = 0.5, dusk = 0.5, glow = 0x7CF5FF, wobble = 0.004, bubbles = 16 }
+				{ unit = 90, gap = 5, out = 0.5, dusk = 0.74, glow = 0x7CF5FF, wobble = 0.004, bubbles = 16 }
 			)
 			local inside = Shape.lathe(
 				{ { 33, -97 }, { 38.6, -86 }, { 51, -50 }, { 59, 0 }, { 59, 52 }, { 54, 90 }, { 53, 100 } },

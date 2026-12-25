@@ -38,7 +38,7 @@ local function pudding(glad: boolean)
 		body:Scale(2 - squash, squash, 2 - squash)
 		local pieces = Goo.deep(make, body, nil, {
 			unit = 60,
-			dusk = 0.6,
+			dusk = 0.74,
 			seed = 2,
 			glow = 0xFFA82E,
 			face = {
