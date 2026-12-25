@@ -83,3 +83,22 @@ Newest last. A session that takes this lane over reads the tail first.
   `client/Finds`: her eyes find a wild one that peeps, waves or wears a rare look before the player does.
   The lead wants one film of ten seconds: she calls it with her hand, two noses, she strokes it, it grows to a house under her hand (`preview/love`, Studio scene `love`).
      Fast tool for it without a browser: `lune run systems/hero/tools/bond fond <line> <size> "nosehorse 1.35 fondhorse 3" 6 100 <out> 1.8`.
+- 2026-12-25T00:35:00Z OPEN WORLD, fourth stretch, ten true lines (all committed except line 9; it stands above everything older in this file):
+  1. A hand that stays on her monster strokes it, now on the fur of all 36 families (`Fur/flank.luau`); only inklet as a house or a hill floats above her forehead: there it does not begin.
+     Two noses find each other for real (`Fond.meet`: her back gives way when the snout pushes, the snout has a move `nose`). `client_fond` 6 of 6. When a kitten shoves her she
+     answers with her knee, then her hand (`client/Nudged`), 2 of 2; house and hill wait for body (#2612).
+  2. Jobs are shown by hand by themselves: `client/Shows` hears `Work:Crew().hail` and `global.Work.crews`, 2 of 2. Games is told to keep the field `hail` (#2597).
+  3. Two who stand before each other clap hands (`client/Fives`, 75 s for the same two), 2 of 2, picture `build/shots/two_five.png`. A hug between strangers was HERO.md 7.3: decided
+     here against it, the lead is told (#2656).
+  4. The wheel (`client/Wheel`, `client/Little`): on each disc she herself does it, small, in her own hair; the ring frames the two at 30 % of the height, open at the top, no disc on
+     a face, her dances are the ninth place. 4 of 4. Round the thumb is built and waits for `Mount:Aside` (body, #2651). Its new picture is in the line, NOT looked at yet.
+  5. No frown at rest for any of 27 eyes x 14 brows (`Face.brow`, `lean`), proof `build/shots/hero_rest_faces.png`; anger keeps its bite. At home and beside a friend she rests with a
+     smile and looks at whoever comes or moves (`client/Glad`, 2 of 2). NOT seen in Studio.
+  6. Green since the changes: Wear 33, acts 4, HeroRide 5, Hands 5, client_deeds 4, client_fond, client_fives, client_glad, client_nudged, client_shows, client_wheel. NOT run since:
+     `client_ride` (runs now), `client_guests`, `client_everybody`, `client_crowd`.
+  7. In the line (`python tools/line.py hero --show`): the lead's film `hero/love` (strip and GIF), `hero/scarf`, `hero/fond`, `hero/tools`, `hero/wheel`, off and on her monster in three
+     sizes, the jump from a hill's brow. Fast ones without a browser: `bond fond`, `bond film`, `bond two`.
+  8. The wardrobe no longer loads every piece on every client (studio's `Index.luau`): line 10 of the stretch before this is done.
+  9. NOT committed, files of engine, changed by me: `tools/snapshot/viewer/materials.js`, `world.js` (painted Neon keeps its own colours); asked #2583.
+  10. Open: my hands into `hold` (offered to ring, #2603), treat (home, #2264), sewing (#2265); Studio on engine's bus (#2602): scenes `love`, `hero 1 95`, `heroes 1 60` = memory and frame
+      time of thirty, never measured in the engine.
