@@ -269,6 +269,21 @@ return function(get, CFrame, Vector3)
 		end
 		return list
 	end
+	function Scenes.corners() -- the corner of his mouth from ahead, as the film sees him
+		local list = {}
+		for _, name in { "glad", "hum", "wow", "yawn" } do
+			for _, side in { 1, -1 } do
+				table.insert(list, {
+					name = name .. (if side == 1 then " left" else " right"),
+					eye = V(side * 46, 0, 150),
+					to = V(side * 8, -4, 30),
+					fov = 20,
+					things = head(name),
+				})
+			end
+		end
+		return list
+	end
 	function Scenes.below() -- as one sees him from the ground
 		local list = {}
 		for _, name in { "awake", "glad", "happy" } do

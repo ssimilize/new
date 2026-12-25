@@ -16,6 +16,7 @@ local GRASS, FRESH, DEEP, BARK = 0x63C945, 0x8FE055, 0x45AE40, 0x8A5A3C
 local WHITE, INK, BLOSSOM = 0xFFFFFF, 0x1B1B2F, 0xFFB7D5
 local BLUSH = 0xFFB0BE
 local PAD, GUM, MOUTH = 0xF59AA0, 0xE8707E, 0x9A2F4A
+local CHEEK = 0x9A2F4B -- the inside of his cheeks: skin below the lips, mouth above them
 
 local soft = Skin.soft
 local exp, abs, sin, cos, rad, max, min = math.exp, math.abs, math.sin, math.cos, math.rad, math.max, math.min
@@ -338,12 +339,12 @@ local function palate(Shape: Any, head: Any): Any
 			end,
 			GUM,
 		},
-		{
+		{ -- the thick of his cheeks: as far in as one looks past the jaw from ahead
 			function(x, y, z)
-				local t = 0.32
+				local t = 0.25
 				return x * (1 - t), y + (1 - y) * t, z + (BACK + 8 - z) * t
 			end,
-			MOUTH,
+			CHEEK,
 		},
 		{ 0, 0.5, BACK + 8, MOUTH, MOUTH },
 	})
@@ -407,7 +408,11 @@ kit["toon/umble_head"] = {
 		local inside = palate(Shape, head):Bare()
 		inside:Paint(
 			function(x, y, z, _, _, _, colour) -- behind the corners it is the thick of his cheek, not his gums
-				return if colour == GUM and y < lips(x, z) - 1.2 then FUR else colour
+				local low = y < lips(x, z) - 1.2 and (abs(x) > 8 or colour == GUM)
+				return if colour == CHEEK
+					then (if low then SHADE else MOUTH)
+					elseif colour == GUM and low then FUR
+					else colour
 			end
 		)
 
