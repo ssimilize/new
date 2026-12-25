@@ -1,4 +1,4 @@
-# Lane hills: running note (25 Dec, 05:50Z)
+# Lane hills: running note (25 Dec, 06:12Z)
 
 - **Hills:** all nine of the first release wake, run, hide, feast; films of the nine wakings seen. In their own land seen: Granny Bun only (from the side, by day and night); the other two of Plush and her front wait for a picture.
 - **Review `bugs_server_hills.md`: faults 1 to 6 mended**, cases green on the true server at 02:00Z; 7 and 8 are of `plush`. Green again on the new clock at 03:12Z.
@@ -6,7 +6,8 @@
 - **New for others:** `Claim` one booking a name, `Keep`, `Come`, `Bed`, `Moods`, one top per Hill; ten threads lit by the hearts of all hands together; one itch for a hill and a house at once up to eleven lights.
 - **Cord:** seen in the true lands (`build/shots/hills-cords`): Toon and Plush good; in Jelly the tassel was under Medusa's bell, now above it, new picture in the line. That it gives under her hand on a true client (`client_cord.spec`) is **not green yet**: the spec gave her hearts of one kind only, mended, in the line. The song at the lake calls its Hill there: green.
 - **Hollows, all nine finished in code.** Seen as stills only, **never in motion**; tours, cords and the round wait in the line.
-- **Specs:** green on the server: event, cord, laundry, rounder, wonder, clock, pancake, hollow, floe, granny, den, lamplight, bug3_midnight 9; all pure cases. At 05:20Z still red, each a slip of the spec itself as far as reading shows, mended in 2f9af2bc and in the line: server (14 of 16), client_cord (2 of 3), blot, client. Waiting: ladder, walk, WildBoot.
+- **The warm kitten comes first** (63b79e85, wanted by the lead): `Claim(…, { first = true })`. Every second of three rounds: at once in 26 of 100, 235 s on average, 770 s at the most; pure only. Dusk, train and story still have to say that they may be moved (`moves`, `told`); until then she waits behind them. Dusk gives up when 600 s late: warm in about one of eight moments costs an evening its giant.
+- **Specs:** green on the true server: event, booking, wonder, clock, laundry, rounder, blot, pancake, hollow, floe, granny, den, lamplight, walk server and phone, WildBoot, bug3_midnight 9. Red at 05:55Z, mended in 8fcf04e2 and in the line: server (15 of 17), client_cord (2 of 3), cord (7 of 8), client: since 04:55Z the story books the first Hill of every newcomer, and all players of these specs were newcomers. ladder 0 of 3 (nothing in her hands after the fight; cause not known, it says more now). bug3_hills 1 follows the giant who books first.
 - **Two faults a player would have met, mended in fa6c4289:** after a second drawing Blot's room broke on every frame and she could not get out; the wind of Aunt Pancake never went with her. `labs/hollow/dry` finds both kinds now, and the way out is asked before the room moves.
 - **Mizzle's Hollow** has the lining of the world for walls: seams of light, twelve buttons that throw one back, rain that falls up (stills `build/shots/suds_room.jpg`; never seen in motion).
 - **Frame time at rest: no number yet** (the bench looked for a wrong name; mended, in the line). The review said 0.34 to 0.55 ms before.
