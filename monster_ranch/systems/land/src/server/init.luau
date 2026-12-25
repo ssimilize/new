@@ -15,7 +15,7 @@
 	  Land:Stitch(player, n, why) -> n      what does not fit into a pocket, a pool or a jar becomes stitches on the hem of the folded land, in
 	                                        her colour, seen by everybody on every server (server/Hem, shared/Hem)
 	Hears     Powers.Cast
-	Save      hem = { [land] = stitches of hers }, sewn = nil | { day, n }        Actions  Sew        Event  Stitched
+	Save      hem = { [land] = stitches of hers }, sewn = nil | { day, n }        Actions  Sew, Touch        Events  Stitched, Touched
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,6 +28,7 @@ local Tide = require(ReplicatedStorage.Systems.Land.Tide)
 local Dog = require(ReplicatedStorage.Systems.Land.Dog)
 local Front = require(ReplicatedStorage.Systems.Land.Front)
 local Ebb = require(script.Ebb)
+local Golden = require(script.Golden)
 local Hem = require(script.Hem)
 local Lost = require(script.Lost)
 local Writer = require(script.Writer)
@@ -168,6 +169,7 @@ function Land.Init(context)
 			Mount = ctx:GetSystem("Mount"),
 		})
 	end)
+	Golden.start(ctx, Land)
 	local hour = math.floor(Land:Hour())
 	local lost = Lost.new(ctx)
 	lost:Step(ctx:Exact())

@@ -1,6 +1,6 @@
 --[[
 	Twelve: the kinds of things in each land that have a golden rim and do something in all four sizes (design/wild/NUMBERS.md 14).
-	Everything else is scenery. What they do: systems/chain (Verbs).
+	Everything else is scenery. What a touch does: Golden; what a chain of them does: systems/chain (Verbs).
 
 		Twelve[land] = { recipe }        Twelve.has(recipe) -> boolean
 ]]
