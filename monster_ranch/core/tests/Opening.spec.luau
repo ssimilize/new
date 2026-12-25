@@ -67,7 +67,19 @@ return function(t)
 				local list = Opening.next(1000, 2)
 				expect(list[1].id).toBe("painted")
 				expect(list[1].at).toBe(1000 + 86400)
-				expect(list[2].id).toBe("dusk")
+				expect(list[2].id).toBe("small_cup")
+			end)
+		end)
+
+		it("has something new on each of the first six Saturdays", function()
+			all(function()
+				local days = {}
+				for _, row in Opening.List do
+					days[row.day] = true
+				end
+				for week = 1, 6 do
+					expect(days[week * 7]).toBe(true)
+				end
 			end)
 		end)
 

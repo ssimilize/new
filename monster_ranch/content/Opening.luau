@@ -37,12 +37,13 @@ local LATE = 21 -- own days after which a further land waits for no light
 local APART = 7 -- own days between two new lands
 
 local LIST: { Row } = {
+	-- D164 (25 Dec 2026): the first six Saturdays get the loud things, because after three full patches nothing large was left for days 8 to 23.
+	{ id = "dusk", day = 7, built = true }, -- giants at dusk
 	{ id = "night", day = 14, need = { step = 3 }, guest = true, built = true },
 	{ id = "painted", day = 21, land = true, built = false },
-	{ id = "dusk", day = 28, built = true }, -- giants at dusk
+	{ id = "small_cup", day = 28, own = 8, need = { winners = 3 }, built = true }, -- friends of hers who have won a fight
 	{ id = "dreams", day = 35, own = 15, guest = true, built = true },
 	{ id = "fluff", day = 42, land = true, built = false },
-	{ id = "small_cup", day = 56, own = 8, need = { winners = 3 }, built = true }, -- friends of hers who have won a fight
 	{ id = "champions_return", day = 56, built = false },
 	{ id = "clay", day = 63, land = true, built = false },
 	{ id = "shops", day = 77, need = { step = 5 }, built = true },
