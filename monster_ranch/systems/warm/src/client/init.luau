@@ -119,10 +119,10 @@ local function step(dt: number)
 		place:Step(see, now, dt)
 	elseif see and far < 1500 then
 		if not sign and ctx.World.Kit:Expect({ "warm/cloud" }) then
-			sign = { ctx.World.Kit:Put("warm/cloud", CFrame.identity, { scale = 1.6, shadow = false }) }
+			sign = { ctx.World.Kit:Put("warm/cloud", CFrame.identity, { scale = 4.35, shadow = false }) }
 		end
 		if sign then
-			local y = math.max(ctx:Get("Land"):Height(see.x, see.z), 0) + 13 + 0.5 * math.sin(now)
+			local y = math.max(ctx:Get("Land"):Height(see.x, see.z), 0) + 33.5 + 0.5 * math.sin(now)
 			sign[1]:PivotTo(CFrame.new(see.x, y, see.z) * CFrame.Angles(0, see.r + math.pi, 0))
 		end
 	else

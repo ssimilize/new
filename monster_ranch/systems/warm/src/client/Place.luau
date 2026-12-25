@@ -291,7 +291,7 @@ function Place:_garden(now: number, dt: number)
 	local wide = (1 - clamp(warm / 0.55, 0, 1)) * (if small then 1 else 0)
 	self.ice = (self.ice or wide) + (wide - (self.ice or wide)) * (1 - exp(-1.5 * dt))
 	local at = V(see.x, ground(see.x, see.z), see.z)
-	self:_scale(self.frost, C(at + V(0, 0.04, 0)), 2.6 * max(self.ice, 0.001))
+	self:_scale(self.frost, C(at + V(0, 0.04, 0)), 1.95 * max(self.ice, 0.001))
 	-- flowers, from her paws outwards
 	local want = math.floor(clamp((warm - 0.12) / 0.8, 0, 1) * FLOWERS)
 	while #self.flowers < want do
@@ -318,11 +318,14 @@ function Place:_garden(now: number, dt: number)
 	-- her cloud: grey and heavy, then white, then rose, and at last it is only a wisp and goes
 	local left = clamp((1 - warm) / 0.25, 0, 1) * (if small and see.phase ~= "nap" then 1 else 0)
 	self.puff = (self.puff or left) + (left - (self.puff or left)) * (1 - exp(-1.2 * dt))
-	local cloud = at + V(sin(now * 0.4) * 0.7, 12.5 + 0.4 * sin(now * 0.9), cos(now * 0.33) * 0.5)
+	-- From far away it is a large one high over her: who comes down the road sees that it snows there, on one spot.
+	local eye = Workspace.CurrentCamera.CFrame.Position
+	local far = clamp(((eye - at).Magnitude - 60) / 130, 0, 1)
+	local cloud = at + V(sin(now * 0.4) * 0.7, 12.5 + 0.4 * sin(now * 0.9) + 21 * far, cos(now * 0.33) * 0.5)
 	self:_scale(
 		self.cloud,
 		C(cloud) * A(0, see.r + math.pi, 0),
-		1.35 * max(self.puff, 0.001) * (1 + 0.03 * sin(now * 1.7))
+		(1.35 + 3 * far) * max(self.puff, 0.001) * (1 + 0.03 * sin(now * 1.7))
 	)
 	local colour = GREY:Lerp(ROSE, clamp(warm / 0.6, 0, 1))
 	if colour ~= self.cloudColour then
@@ -334,7 +337,7 @@ function Place:_garden(now: number, dt: number)
 	self.flakes -= dt
 	if small and self.flakes <= 0 and warm < 0.5 then
 		self.flakes = 0.5 + warm * 2
-		self.ctx.Stage.Fx:Burst("snow", cloud - V(0, 1.6, 0), { size = 1.1, ground = at.Y })
+		self.ctx.Stage.Fx:Burst("snow", cloud - V(0, 1.6, 0), { size = 1.1 + 2.6 * far, ground = at.Y })
 	end
 end
 

@@ -9,8 +9,8 @@ local Form = require(script.Parent.Parent.Form) :: any
 local Skin = require(Systems.Dusk.Skin) :: any
 local Wood = require(Systems.Dusk.Wood) :: any
 
-local FUR, PALE, STRIPE = 0xBFC2CE, 0xFFFFFF, 0x83869A
-local SHADE, INK, PINK = 0x97869A, 0x2B2240, 0xFF93A6
+local FUR, PALE, STRIPE = 0xDEDBE6, 0xFFFFFF, 0x928CA2
+local SHADE, INK, PINK = 0xBFA2AA, 0x2B2240, 0xFF93A6
 local GOLDEN = math.pi * (3 - math.sqrt(5))
 
 local clamp, sin, cos, sqrt, abs = math.clamp, math.sin, math.cos, math.sqrt, math.abs

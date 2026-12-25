@@ -9,12 +9,12 @@
 local Fur = {}
 
 local STEPS: { { any } } = {
-	{ 0, Color3.fromRGB(170, 175, 192) },
-	{ 0.2, Color3.fromRGB(186, 178, 198) },
-	{ 0.42, Color3.fromRGB(255, 172, 188) },
-	{ 0.62, Color3.fromRGB(255, 184, 146) },
-	{ 0.8, Color3.fromRGB(255, 200, 88) },
-	{ 1, Color3.fromRGB(255, 208, 96) },
+	{ 0, Color3.fromRGB(166, 172, 194) },
+	{ 0.2, Color3.fromRGB(190, 178, 206) },
+	{ 0.42, Color3.fromRGB(255, 168, 190) },
+	{ 0.62, Color3.fromRGB(255, 190, 140) },
+	{ 0.8, Color3.fromRGB(255, 203, 92) },
+	{ 1, Color3.fromRGB(255, 211, 108) },
 }
 local BRIGHT = Color3.fromRGB(255, 244, 190)
 

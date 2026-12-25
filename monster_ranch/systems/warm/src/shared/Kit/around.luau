@@ -238,7 +238,7 @@ local function flower(make)
 		local leaf = Shape.ball(Vector3.new(0.44, 0.07, 0.2), 1):Paint(0x9BE38A)
 		out:Add(leaf:Turn(0, 0, side * 28), side * 0.22, 0.2, 0)
 	end
-	return Wood.with(make, Wood.lit(out, { deep = 0.4 }))
+	return Wood.with(make, Wood.lit(out, { deep = 0.2 }))
 end
 
 -- A ray of the star over the land: from the middle outwards along +y, 10 long.
