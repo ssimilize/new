@@ -130,7 +130,15 @@ local function clock(now: number)
 		Train:Come(nil, at, nil, nth)
 	elseif not coming and n ~= missed and due - now < 3 * Config.TOLD and Opening.open("train", due) then
 		-- Not into a gong or a wonder; when that would make him very late he does not come this time.
-		local at = Hills:Claim(due, Config.LONG + 60, "train")
+		-- Until he whistles he makes room for a Hill that is warmed already, and comes after her.
+		local at = Hills:Claim(due, Config.LONG + 60, "train", {
+			told = Config.TOLD,
+			moves = function(later: number)
+				if coming then
+					coming.at = later
+				end
+			end,
+		})
 		if at - due < Config.LATE then
 			coming = { at = at, n = n }
 		else

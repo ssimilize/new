@@ -243,6 +243,33 @@ return function(t)
 			expect({ w.Train:Now() == nil, given >= 1 }).toEqual({ true, true })
 		end)
 
+		it("makes room for a Hill that is warmed already, and comes after her", function()
+			local w, came, his = World.new(), nil, nil
+			w.h.kernel.Bus:Subscribe("Train.Came", function()
+				came = came or w.Train:Now().at
+			end)
+			local Hills = w.h:System("Hills")
+			local claim = Hills.Claim
+			function Hills:Claim(from, long, who, how)
+				local at = claim(self, from, long, who, how)
+				his = if who == "train" and long > 0 then at else his
+				return at
+			end
+			w:Until(function()
+				return his ~= nil and his - w:Now() > Config.TOLD + 20 -- he has not whistled yet
+			end, 2 * Config.EVERY)
+			came = nil
+			local hers = claim(Hills, his + 20, 480, "warm", { first = true })
+			w:Until(function()
+				return came ~= nil
+			end, 3000)
+			expect({ hers < his + 30, came >= hers + 480, came - hers < 480 + 1300 }).toEqual({
+				true,
+				true,
+				true,
+			})
+		end)
+
 		it("comes by himself after every fifth gong, to one land after the other", function()
 			local row = t.Shared
 			for _, one in t.Content("Opening").List do
