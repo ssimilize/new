@@ -148,7 +148,7 @@ function Invite:_show(frame: CFrame, much: number, squash: Vector3?)
 	for n, one in self.things do
 		local main = self.things[one.of or n]
 		if not main.wide or main.rows ~= main.thing.rows then -- its real form is here now
-			main.wide, main.middle = Wide.of(main.thing)
+			main.wide, main.middle, main.turn = Wide.of(main.thing)
 			main.rows = main.thing.rows
 		end
 		local show = one.show
@@ -159,6 +159,7 @@ function Invite:_show(frame: CFrame, much: number, squash: Vector3?)
 			* CFrame.Angles(0, math.rad(show.turn or 0), 0)
 			* CFrame.new(move.Position * much)
 			* move.Rotation
+			* main.turn
 			* CFrame.new((V3(one.x, one.y, one.z) - main.middle) * scale)
 			* (one.tilt or CFrame.identity)
 		one.thing:Show(much > 0.001)

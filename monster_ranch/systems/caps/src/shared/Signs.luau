@@ -30,7 +30,7 @@ end
 
 local OF: { [string]: (string) -> { Sign } } = {
 	wish = function()
-		return { { name = "village/thought" } }
+		return { { name = "care/bubble", colour = Color3.fromHex("FFE082") } } -- village/thought glows white and has no shape
 	end,
 	wonder = function()
 		return { { name = "toon/rainbow" } }

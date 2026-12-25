@@ -236,13 +236,14 @@ function Kite:Step(dt: number): boolean
 	end
 	for n, sign in self.signs do
 		if sign.rows ~= sign.thing.rows then -- its real form is here now
-			sign.wide, sign.middle = Wide.of(sign.thing)
+			sign.wide, sign.middle, sign.turn = Wide.of(sign.thing)
 			sign.rows = sign.thing.rows
 		end
 		local fits = SIGN.wide * tall * near / sign.wide
 		sign.thing:At(
 			CFrame.lookAlong(along(SIGN.first + (n - 1) * SIGN.apart) + face * 0.1 * tall * near, -face)
 				* CFrame.Angles(0, 0.35 * math.sin(t * 0.9 + n), 0.1 * math.sin(t * 1.9 - n * 0.8))
+				* sign.turn
 				* CFrame.new(-sign.middle * fits),
 			math.max(fits, 0.0001)
 		)

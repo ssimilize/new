@@ -23,7 +23,8 @@ return function(s)
 		for _, sign in Signs.of({ id = id }) do
 			Kit:Ready({ sign.name }, 20)
 		end
-		local eye = Vector3.new(x, Land:Height(x, z - far) + 14, z - far)
+		local ex, ez = if near then x + far else x, if near then z else z - far -- behind it lies the dog
+		local eye = Vector3.new(ex, math.max(Land:Height(ex, ez), ground) + 14, ez)
 		c.kernel.Store:ApplyPatches({ { "profile.Caps.up", false } })
 		s:Step(2, 1 / 5)
 		c.kernel.Store:ApplyPatches({
