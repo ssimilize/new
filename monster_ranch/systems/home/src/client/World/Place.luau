@@ -1,14 +1,15 @@
 --[[
-	Place: the ranch itself: its edge of stones and flowers, the gate, the eye of the giant it lies on, the village under the
-	doorstep, and its lights at night. A home step is no menu: the eye opens and looks, one touches it, the ground heaves and the
-	edge runs outward. An Extra of the yard (World/Yard).
+	Place: the ranch itself: its edge of stones and flowers, the gate, the giant who sleeps round it (World/Sleeper), the village under
+	the doorstep, and its lights at night. A home step is no menu: he opens his eyes and looks, one says yes at the sign before his face,
+	the ground heaves and the edge runs outward. An Extra of the yard (World/Yard).
 
 		local place = Place.new(ctx, yard)
-		place:Grow() -> ok, why           what the offer at the eye does
+		place:Grow() -> ok, why           what the offer at the sign does
 		place:Rise()                      the one underneath stirs for the first time: everything on him hops
 		place:Lights(lines)               the lights of these families come flying out of their land
-		place:Look(seconds)               the eye opens for so long (the first evening, somebody comes home)
-		place:Peek(seconds)               the same for something small: not before its night in the story
+		place:Look(seconds, face?)        he opens his eyes for so long (the first evening, somebody comes home)
+		place:Peek(seconds)               one of them, for something small: not before its night in the story
+		place.pieces.eye                  the sleeper, while one is near enough to see edge and gate; nil while he walks
 		place.step                        the step that is shown
 ]]
 
@@ -20,6 +21,7 @@ local Config = require(replicated.Systems.Home.Config)
 local Kinds = require(replicated.Systems.Home.Kinds)
 local Stack = require(replicated.Systems.Home.Stack)
 local Rules = require(replicated.Systems.Home.Rules)
+local Sleeper = require(script.Parent.Sleeper)
 
 local Place = {}
 Place.__index = Place
@@ -27,6 +29,7 @@ Place.__index = Place
 local V = Vector3.new
 local MADE = 40 -- studs: for this edge the ring was made
 local FULL = 260 -- studs: so far edge, gate and village are seen
+local SIGHT = 1100 -- and he himself: from the hills one sees who sleeps where
 local EVENING, MORNING = 18.6, 5.8
 local DARK = 0.3
 local LAMPS = 24 -- at most on one ranch
@@ -47,10 +50,6 @@ local LOOK = 0.5
 local TENANTS = 7 -- in the village, one for each small house
 local SMALL = 1.1 -- studs: so high is a tenant
 
-local function brow(edge: number): any
-	return { x = -11, z = edge + 6, turn = 0 }
-end
-
 local function row(id: string, size: number, parts: { any }): any
 	return { id = id, world = "toon", size = size, parts = parts }
 end
@@ -61,15 +60,6 @@ local RIM = row("home_rim", 4, { { "body", 0, 0, 0, recipe = "toon/home_rim" } }
 local GATE = row("home_gate", 7, { { "body", 0, 0, 0, recipe = "toon/home_gate" } })
 -- selene: allow(mixed_table)
 local TOWN = row("home_village", 4, { { "body", 0, 0, 0, recipe = "toon/home_village" } })
-local GIANT = row("home_eye", 4, {
-	-- selene: allow(mixed_table)
-	{ "body", 0, 0, 0, recipe = "toon/home_eye" },
-	-- selene: allow(mixed_table)
-	{ "lid", 0, 2, 2.1, recipe = "toon/home_eye_lid" },
-	-- selene: allow(mixed_table)
-	{ "collar", 0, 0, 0, recipe = "toon/home_collar" },
-})
-
 local TOUCH = {
 	gate = {
 		touch = function(p)
@@ -86,17 +76,6 @@ local TOUCH = {
 			p:Sound(if p.clock % 2 < 1 then "giggle" else "sneeze", 1.9, 0.35)
 		end,
 	},
-	eye = {
-		touch = function(p)
-			p:Kick("body", "fat", 0.08)
-			p:Sound("purr", 0.5, 0.7)
-			if p.State.secret then
-				p:Burst("zzz", V(0, 1.6, 1.4), { size = 1 }) -- it sleeps on: what is under the lid comes later
-			else
-				p.State.open = p.clock + 6
-			end
-		end,
-	},
 }
 
 function Place.new(ctx: any, yard: any): any
@@ -107,42 +86,11 @@ function Place.new(ctx: any, yard: any): any
 		spots = {}, -- where they stand, in the frame of the ranch
 		lamps = {},
 		tenants = {},
-		beads = {},
 		clock = 0,
 		look = 0,
 		step = nil,
 		smoke = 0,
 	}, Place)
-end
-
--- Eight lamps on his collar: as many burn as the home has lights. With all of them he gets up at the next Hill that does.
-function Place:_collar()
-	local eye = self.pieces.eye
-	if not eye then
-		for _, bead in self.beads do
-			bead:Destroy()
-		end
-		table.clear(self.beads)
-		return
-	end
-	local most = Config.GIANT.lights
-	local lit = if self.yard.own then self.ctx.Store:Get("session.Home.lights") or 0 else 2 * self:_step() + 1 -- of a neighbour one knows no more than that
-	for index = 1, most do
-		local bead = self.beads[index]
-		if not bead then
-			bead = Instance.new("Part")
-			bead.Name, bead.Shape = "HomeCollarLamp", Enum.PartType.Ball
-			bead.Size = V(1, 1, 1)
-			bead.Anchored, bead.CanCollide, bead.CanQuery, bead.CanTouch, bead.CastShadow =
-				true, false, false, false, false
-			bead.Parent = self.yard.folder
-			self.beads[index] = bead
-		end
-		local on = index <= lit
-		bead.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
-		bead.Color = if on then Color3.fromRGB(255, 226, 160) else Color3.fromRGB(74, 66, 92)
-		bead.CFrame = eye.At * CFrame.new(Rules.lamp(index, most))
-	end
 end
 
 function Place:_step(): number
@@ -166,25 +114,51 @@ function Place:_build()
 	put("rim", RIM, { x = 0, z = 0, turn = 0 }, edge / MADE)
 	put("gate", GATE, { x = gate.x, z = gate.z + 3, turn = 0 })
 	put("town", TOWN, { x = Config.TOWN.x, z = Config.TOWN.z, turn = 0 })
-	if yard.walks then
-		self.spots.eye = brow(edge) -- on his feet he has a head of his own (walk)
-	else
-		put("eye", GIANT, brow(edge))
-		self.pieces.eye.State.shut = 1
+	self.pieces.eye = self.sleeper
+end
+
+-- He lies here, as long as one can see him and he is not on his feet (then he is walk's).
+function Place:_rest()
+	local yard, camera = self.yard, workspace.CurrentCamera
+	local gap = if camera then yard:Far(camera.CFrame.Position) else math.huge
+	local one = self.sleeper
+	self.gap = gap
+	if yard.walks or gap > (if one then SIGHT * 1.1 else SIGHT) then
+		if one then
+			one:Destroy()
+			self.sleeper, self.pieces.eye = nil, nil
+		end
+	elseif not one then
+		self.sleeper = Sleeper.new(self.ctx, yard, Config.STEPS[self:_step()].edge)
+		self.sleeper.secret = self:_secret()
+		if self.pieces.rim then
+			self.pieces.eye = self.sleeper
+		end
+	end
+end
+
+-- Eight lamps in a string over his brow: as many burn as the home has lights. With all of them he gets up at the next Hill that does.
+function Place:_string()
+	if self.sleeper then
+		self.sleeper.secret = self:_secret()
+		self.sleeper:Lamps(
+			if self.yard.own then self.ctx.Store:Get("session.Home.lights") or 0 else 2 * self:_step() + 1, -- of a neighbour one knows no more than that
+			Config.GIANT.lights
+		)
 	end
 end
 
 function Place:_clear()
+	self.pieces.eye = nil -- he stays: one sees him from further away
 	for name, piece in self.pieces do
 		piece:Destroy()
 		self.pieces[name] = nil
 	end
 	self.inside = {}
 	self:_tenants(nil)
-	self:_collar()
 end
 
--- On her first evening nobody knows yet what lies there: until the eye has had its night (story), it opens for nothing small.
+-- On her first evening nobody knows yet what lies there: until his eyes have had their night (story), they open for nothing small.
 function Place:_secret(): boolean
 	local store = self.ctx.Store
 	local story = store:Get("profile.Story")
@@ -192,15 +166,14 @@ function Place:_secret(): boolean
 end
 
 function Place:Peek(seconds: number)
-	if not self:_secret() then
-		self:Look(seconds)
+	if self.sleeper and not self:_secret() then
+		self.sleeper:Show("peek", seconds, true)
 	end
 end
 
-function Place:Look(seconds: number)
-	local eye = self.pieces.eye
-	if eye then
-		eye.State.open = eye.clock + seconds
+function Place:Look(seconds: number, face: string?)
+	if self.sleeper then
+		self.sleeper:Show(face or "awake", seconds)
 	end
 end
 
@@ -214,10 +187,6 @@ function Place:_heave(step: number)
 		return
 	end
 	rim:Resize(edge / MADE)
-	self.spots.eye = brow(edge)
-	if self.pieces.eye then
-		self.pieces.eye:Move(self.yard:Frame(self.spots.eye))
-	end
 	local at = rim.At.Position
 	ctx.Stage.Ground:Jolt(at, 1)
 	ctx.Stage.Camera:Shake(0.35, at)
@@ -229,7 +198,7 @@ function Place:_heave(step: number)
 			ctx.Stage.Fx:Burst(if i % 2 == 0 then "dust" else "petals", at + way, { size = 3 })
 		end)
 	end
-	self:Look(9)
+	self:Look(9, "glad")
 end
 
 function Place:_can(): boolean
@@ -246,10 +215,10 @@ function Place:_can(): boolean
 	return cost ~= nil and (store:Get("profile.Bag.star.all") or 0) >= cost.stars
 end
 
--- He gives one of his lights: it rises from beside his eye and goes to her.
+-- He gives one of his lights: it rises from his brow and goes to her.
 function Place:_gift(from: Vector3)
 	local ctx, yard = self.ctx, self.yard
-	self:Look(12)
+	self:Look(12, "happy")
 	ctx.Stage.Fx:Burst("stars", from + V(0, 4, 0), { size = 3 })
 	ctx.Stage.Fx:Fly({
 		from = from + V(0, 5, 0),
@@ -271,7 +240,7 @@ function Place:_gift(from: Vector3)
 	})
 end
 
--- The first time he wants to get up: the eye wide open, a breath, and a wave from the eye over all that stands on him. What follows
+-- The first time he wants to get up: one eye, then both wide open, a breath, and a wave from him over all that stands on him. What follows
 -- (up he gets, and off) is played by walk.
 function Place:Rise()
 	local ctx, yard, eye = self.ctx, self.yard, self.pieces.eye
@@ -279,8 +248,13 @@ function Place:Rise()
 		return
 	end
 	local from = eye.At.Position
-	self:Look(16)
-	eye:Kick("body", "fat", 0.16)
+	self:Look(1.4, "peek")
+	yard.later(1.4, function()
+		self:Look(3, "wow")
+	end)
+	yard.later(4.4, function()
+		self:Look(12, "glad")
+	end)
 	ctx.Stage.Sound:Play("giant.look", { at = from })
 	yard.later(1.4, function()
 		ctx.Stage.Ground:Jolt(from, 1)
@@ -300,14 +274,14 @@ function Place:Rise()
 	end
 end
 
--- One after the other over the sky from where they were at home, into the eye of the ranch they live on.
+-- One after the other over the sky from where they were at home, onto the brow of the one they live on.
 function Place:Lights(lines: { string })
 	local ctx, eye = self.ctx, self.pieces.eye
 	if not eye then
 		return
 	end
 	local to = eye.At.Position + V(0, 5, 0)
-	self:Look(6 + #lines)
+	self:Look(6 + #lines, "glad")
 	for index, line in lines do
 		local row = Lines.ById[line]
 		local land = row and Lands.ById[row.world]
@@ -357,7 +331,7 @@ function Place:_ask()
 	end
 	local can = self.pieces.eye ~= nil and self:_can()
 	if can then
-		self:Look(2)
+		self.sleeper:Show("awake", 2, true) -- he waits for her
 	end
 	if can == (self.offer ~= nil) then
 		return
@@ -366,16 +340,18 @@ function Place:_ask()
 		self.offer()
 		self.offer = nil
 	else
-		local at = self.pieces.eye.At.Position
+		-- At the sign, and as far as to his nose.
+		local spot = Sleeper.sign(Config.STEPS[self:_step()].edge)
+		local sign = self.yard:Frame(spot)
+		local mid = sign.Position:Lerp(self.sleeper.Nose, 0.3)
 		self.offer = Hud:Offer("home.step", {
 			icon = "home",
 			at = function()
-				local eye = self.pieces.eye
-				return eye and eye.At.Position + V(0, 7, 0)
+				return sign.Position + V(0, 10, 0)
 			end,
-			x = at.X,
-			z = at.Z,
-			reach = 16,
+			x = mid.X,
+			z = mid.Z,
+			reach = 24,
 			order = 3,
 			new = true,
 			fn = function()
@@ -584,14 +560,15 @@ end
 
 -- ─── Every frame ─────────────────────────────────────────────────────────────────────
 
--- The ranch is on its way (Yard:Place): edge, gate, eye, village and lamps go with it.
+-- The ranch is on its way (Yard:Place): edge, gate, village and lamps go with it.
 function Place:Moved()
-	if self.pieces.rim and (self.pieces.eye == nil) ~= self.yard.walks then
-		self:_clear()
-		self:_build()
+	if (self.sleeper == nil) ~= self.yard.walks then
+		self:_rest()
 	end
 	for name, piece in self.pieces do
-		piece:Move(self.yard:Frame(self.spots[name]))
+		if self.spots[name] then
+			piece:Move(self.yard:Frame(self.spots[name]))
+		end
 	end
 	for _, lamp in self.lamps do
 		if not lamp.piece.gone then
@@ -630,26 +607,14 @@ end
 function Place:_walk(at: Vector3)
 	for _, name in { "gate", "town", "eye" } do
 		local piece = self.pieces[name]
-		local near = piece ~= nil and ((piece.At.Position - at) * V(1, 0, 1)).Magnitude < piece.Size
+		local from = if name == "eye"
+			then piece and piece.Nose:Lerp(piece.Head.Position, 0.4)
+			else piece and piece.At.Position
+		local near = piece ~= nil and ((from - at) * V(1, 0, 1)).Magnitude < piece.Size
 		if near and not self.inside[name] then
 			piece:Touch(self.yard.player, "touch")
 		end
 		self.inside[name] = near
-	end
-end
-
-function Place:_blink(dt: number)
-	local eye = self.pieces.eye
-	local state = eye.State
-	local want = if (state.open or -1) > eye.clock then 0 else 1
-	if want == 0 and eye.clock % 4.3 < 0.16 then
-		want = 1
-	end
-	if state.shut ~= want or state.drawn ~= want then
-		state.shut += math.clamp(want - state.shut, -dt * (if want == 1 then 7 else 2.2), dt * 7)
-		state.drawn = state.shut
-		-- The lid slides up into the brow.
-		eye:Shift("lid", CFrame.new(0, 3 * (1 - state.shut), -1.9 * (1 - state.shut)))
 	end
 end
 
@@ -659,20 +624,18 @@ function Place:Step(dt: number, beat: number, parts: any, places: any)
 	local at = self.yard.at
 	if at and self.look <= 0 then
 		self.look = LOOK
+		self:_rest()
 		local far = ((self.yard.plot.Position - at) * V(1, 0, 1)).Magnitude
 		if not self.pieces.rim and far < FULL then
 			self.inside = {}
 			self:_build()
 			if self.yard.own then
-				self:Peek(5) -- it saw who is coming
+				self:Peek(5) -- he saw who is coming
 			end
 		elseif self.pieces.rim and far > FULL * 1.15 then
 			self:_clear()
 		end
 		if self.pieces.rim then
-			if self.pieces.eye then
-				self.pieces.eye.State.secret = self:_secret()
-			end
 			local step = self:_step()
 			if step ~= self.step then
 				self:_heave(step)
@@ -680,7 +643,7 @@ function Place:Step(dt: number, beat: number, parts: any, places: any)
 			self:_walk(at)
 		end
 		self:_ask()
-		self:_collar()
+		self:_string()
 		self:_lamps(at)
 		self:_tenants(if self.yard.quiet or self.yard.walks then nil else at) -- they hold on inside while he walks
 	end
@@ -692,16 +655,22 @@ function Place:Step(dt: number, beat: number, parts: any, places: any)
 	if at then
 		self:_veil(dt, at)
 	end
-	if self.pieces.eye then
-		self:_blink(dt)
+	if self.sleeper then
+		self.sleeper:Step(dt, Config.STEPS[self:_step()].edge, self.gap, at)
 	end
 	for _, piece in self.pieces do
-		piece:Step(dt, beat, parts, places)
+		if piece ~= self.sleeper then
+			piece:Step(dt, beat, parts, places)
+		end
 	end
 end
 
 function Place:Destroy()
 	self:_clear()
+	if self.sleeper then
+		self.sleeper:Destroy()
+		self.sleeper = nil
+	end
 	if self.offer then
 		self.offer()
 		self.offer = nil

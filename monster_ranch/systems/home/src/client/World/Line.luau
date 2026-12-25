@@ -23,7 +23,7 @@ end
 
 function Line:_frame(rope: number): CFrame
 	local edge = Config.STEPS[self.ctx.Store:Get("profile.Home.step") or 1].edge
-	local at = Rules.rope(rope, edge)
+	local at = Rules.rope(rope, edge + 9) -- behind the cushions of walk
 	local flat = self.yard.plot * CFrame.new(at.X, 0, at.Z) * CFrame.Angles(0, math.rad(Rules.ROPE.turn), 0)
 	local Land = self.ctx:Get("Land")
 	return flat.Rotation + V(flat.X, if Land then Land:Height(flat.X, flat.Z) else flat.Y, flat.Z)

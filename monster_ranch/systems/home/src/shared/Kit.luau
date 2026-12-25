@@ -1,4 +1,4 @@
--- What every ranch has besides what one puts there: its edge, its gate, the eye of the giant, the village under the doorstep,
+-- What every ranch has besides what one puts there: its edge, its gate, the little one on the nose of the giant, the village under the doorstep,
 -- lanterns for the night and the presents of visitors.
 local Bits = require(game:GetService("ReplicatedStorage").Systems.Decor.Bits)
 
@@ -94,39 +94,6 @@ local Kit: { [string]: any } = {
 		end,
 	},
 
-	-- The eye of the one who carries it all: a slope of fur in the grass; its lid is a thing of its own.
-	["toon/home_eye"] = function(make)
-		local Shape = make.Shape
-		local socket = Shape.ball(V(9, 5, 5.4), 4):Soft(180):Paint(0x6CCB58):Move(0, 1.1, 0)
-		local eye = Bits.eye(Shape, 3.6, { lid = false, iris = GOLD, look = { 0, 0.3 } })
-		local face = Bits.on(socket, eye, 0, 1.9, Shape.new(), 0.1)
-		for i = -2, 2 do
-			face:Add(Bits.tuft(Shape, 1.5, GRASS, 3, i + 9), i * 1.6, 3.2 - 0.25 * i * i, 0.4)
-		end
-		return toon(make, socket, face, { unit = 5 })
-	end,
-	["toon/home_eye_lid"] = function(make)
-		local Shape = make.Shape
-		local lid = Shape.ball(V(5.6, 5.4, 2.2), 4):Soft(180):Paint(0x5DBB4B)
-		local seam = Bits.on(lid, Bits.arc(Shape, 3.8, -0.9, 0.24), 0, -0.9, Shape.new(), 0.05)
-		return toon(make, lid, seam, { unit = 4, line = 0.1 })
-	end,
-
-	-- His collar, under the eye; the eight lamps on it are parts of their own (World/Place).
-	["toon/home_collar"] = function(make)
-		local Shape = make.Shape
-		local points = {}
-		for i = -6, 6 do
-			local a = math.rad(i * 15.6)
-			table.insert(points, { math.sin(a) * 4.8, 0.35, math.cos(a) * 3 })
-		end
-		return toon(
-			make,
-			Shape.tube(points, 0.42, { sides = 7, smooth = 1, cap = "round", colour = RED }),
-			nil,
-			{ line = 0.08 }
-		)
-	end,
 	-- What the steps leave standing (World/Gains): the bell's post and its cup (from its hinge down), the hem made for 40 studs, the flag over the
 	-- gate, and the little one who sleeps on his head.
 	["toon/home_bell"] = function(make)
@@ -207,15 +174,35 @@ local Kit: { [string]: any } = {
 	end,
 	["toon/home_little"] = function(make)
 		local Shape = make.Shape
-		local body = Shape.ball(V(3.6, 2.7, 3.2), 3):Soft(180):Paint(0x7FDB66):Move(0, 1.2, 0)
+		local fur, cream, rose = 0x35B8A6, 0xFFF0CF, 0xFF8FA6 -- the colours of the large one (walk, Head)
+		-- Curled up: a ball of fur with moss on its back, the head on both paws, ears hanging down to them.
+		local body = Shape.ball(V(4.4, 3, 4.6), 3):Soft(180):Paint(fur):Move(0, 1.4, -1.6)
+		body:Split(function(x, y, z)
+			return y - 2.1 + 0.3 * math.sin(x * 3) + 0.2 * math.sin(z * 4)
+		end, GRASS)
+		local head = Shape.ball(V(3.6, 2.9, 3), 3):Soft(180):Paint(fur):Move(0, 1.7, 1)
+		body:Add(head)
+		body:Add(Shape.ball(V(2.3, 1.3, 1.5), 3):Soft(180):Paint(cream), 0, 1.05, 2.1)
 		local face = Shape.new()
 		for _, side in { -1, 1 } do -- asleep
-			face = Bits.on(body, Bits.arc(Shape, 0.8, -0.24, 0.14), side * 0.72, 1.35, face, 0.05)
-			body:Add(Shape.ball(V(0.9, 0.7, 1), 2):Soft(180):Paint(0x5DBB4B), side * 1.2, 0.25, 1.1)
+			face = Bits.on(head, Bits.arc(Shape, 1, -0.32, 0.17), side * 0.86, 2, face, 0.05)
+			body:Add(Shape.ball(V(1.1, 0.8, 1.6), 2):Soft(180):Paint(0x5CD0BD), side * 1.1, 0.36, 2.2)
+			body:Add(
+				Shape.ball(V(0.7, 2.5, 1.3), 2):Soft(180):Paint(fur):Turn(0, 0, side * 14),
+				side * 1.95,
+				1.5,
+				0.9
+			)
+			face:Add(
+				Shape.ball(V(0.3, 1.8, 0.9), 2):Soft(180):Paint(rose):Turn(0, 0, side * 14),
+				side * 2.22,
+				1.42,
+				1.05
+			)
 		end
-		face:Add(Shape.ball(V(0.5, 0.36, 0.3), 2):Soft(180):Paint(0x3F2A3A), 0, 1.15, 1.58)
+		face:Add(Shape.ball(V(0.8, 0.5, 0.45), 2):Soft(180):Paint(rose), 0, 1.6, 2.75)
 		for i = -1, 1 do
-			face:Add(Bits.tuft(Shape, 1, GRASS, 3, i + 5), i * 0.7, 2.35, 0)
+			face:Add(Bits.tuft(Shape, 1, GRASS, 3, i + 5), i * 0.7, 3, 0.8)
 		end
 		return toon(make, body, face, { unit = 3, line = 0.08 })
 	end,

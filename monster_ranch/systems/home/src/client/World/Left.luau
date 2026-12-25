@@ -25,7 +25,7 @@ end
 
 function Left:_frame(n: number): CFrame
 	local gate = Config.GATE
-	local flat = self.yard.plot * CFrame.new(gate.x - 9 - 4.4 * (n - 1), 0, gate.z + 2 - 0.8 * n)
+	local flat = self.yard.plot * CFrame.new(gate.x - 6.4, 0, gate.z + 4 + 4.4 * n) -- along the way, his cheek is further left
 	local Land = self.ctx:Get("Land")
 	return flat.Rotation + V(flat.X, if Land then Land:Height(flat.X, flat.Z) else flat.Y, flat.Z)
 end

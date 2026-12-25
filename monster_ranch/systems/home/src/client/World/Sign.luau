@@ -1,5 +1,5 @@
 --[[
-	Sign: a board beside his eye: what the next home step brings, as pictures, and below them what it takes, so far as it is there. No
+	Sign: a board on the way to the gate, before his face: what the next home step brings, as pictures, and below them what it takes, so far as it is there. No
 	words, no page; he takes it himself as soon as all of it is there and she touches him (World/Place).
 
 		local sign = Sign.new(ctx, yard)      an Extra of my own yard
@@ -10,6 +10,7 @@ local Lands = require(replicated.Content.Lands)
 local Opening = require(replicated.Content.Opening)
 local Config = require(replicated.Systems.Home.Config)
 local Rules = require(replicated.Systems.Home.Rules)
+local Sleeper = require(script.Parent.Sleeper)
 
 local Sign = {}
 Sign.__index = Sign
@@ -195,9 +196,10 @@ function Sign:_sheet(plate: any)
 end
 
 function Sign:_frame(): CFrame
-	local place = self.yard.extras.place
-	local eye = place.spots.eye
-	return self.yard:Frame({ x = eye.x - 9.5, z = eye.z - 1.5, turn = 0 })
+	local frame = self.yard:Frame(Sleeper.sign(Config.STEPS[self.yard.extras.place:_step()].edge))
+	local Land = self.ctx:Get("Land")
+	local y = if Land and not self.yard.walks then Land:Height(frame.X, frame.Z) else frame.Y
+	return frame.Rotation + Vector3.new(frame.X, y, frame.Z)
 end
 
 function Sign:_put()

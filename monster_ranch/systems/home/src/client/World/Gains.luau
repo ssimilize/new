@@ -41,9 +41,9 @@ local ROWS: { any } = {
 	{
 		id = "little",
 		from = 10,
-		still = true, -- while he walks it is on his head, and that is walk's
-		at = function(edge: number)
-			return -11, 5.1, edge + 5.4, 1
+		still = true, -- while he walks he has it on his head, and that is walk's
+		at = function()
+			return 0, 0, 0, 2 -- on his nose, wherever he has that (Step)
 		end,
 	},
 }
@@ -143,7 +143,14 @@ function Gains:Step(dt: number)
 		if id == "flag" then
 			frame *= CFrame.Angles(0, math.sin(self.clock * 1.3) * 0.12, math.sin(self.clock * 2.1) * 0.03)
 		elseif id == "little" then -- it breathes
-			frame *= CFrame.new(0, math.sin(self.clock * 1.6) * 0.09, 0)
+			local eye = self.yard.extras.place.pieces.eye
+			frame = if eye
+				then eye.Head * CFrame.new(0, 9.2 + math.sin(self.clock * 1.6) * 0.09, 46) * CFrame.Angles(
+					0,
+					0.5,
+					0
+				)
+				else frame
 		elseif id == "bell" then
 			local since = self.clock - self.rung
 			local swing = math.exp(-1.6 * since) * math.sin(since * 9) * 0.8

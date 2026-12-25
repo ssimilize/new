@@ -1,0 +1,279 @@
+--[[
+	Sleeper: Umble, the giant the ranch lies on, while he sleeps round it: his body and his faces are walk's (client/Giant), when he wakes and
+	who strokes him is said here. Place holds one for each ranch at rest.
+
+		local one = Sleeper.new(ctx, yard, edge)
+		one:Step(dt, edge, gap, at)       gap = studs from the lens to the middle of the ranch; at = her feet
+		one:Show(face, seconds, soft?)    a face of walk/shared/Umble. soft = only if he does not make one already
+		one.At                            the eye beside the gate, front +z, 22 studs across (Sleeper.WIDE times the one of before)
+		one.Head, one.Nose                the frame of his head; the tip of his nose
+		one.Size                          so near she touches him
+		one.secret                        her first evening: nobody knows yet what lies there. He sleeps on whatever one does
+		one:Lamps(lit, most)              the string over his brow: as many burn as the home has lights
+		one:Destroy()
+		Sleeper.sign(edge) -> spot        where the sign of the next step stands: on the way to the gate, his face across from it
+		Sleeper.lamp(index, most)         in the frame of his head
+	Far away he is two plain things, looked at twice a second.
+]]
+
+local replicated = game:GetService("ReplicatedStorage")
+local Solids = require(replicated.Systems.Mount.Solids)
+local Pose = require(replicated.Systems.Walk.Pose)
+local Umble = require(replicated.Systems.Walk.Umble)
+
+local Sleeper = {}
+Sleeper.__index = Sleeper
+Sleeper.WIDE = 5
+
+local V = Vector3.new
+local NEAR = 185 -- studs: from further away nothing of him moves (Giant takes his plain things at 170)
+local SOON = 330 -- his pieces are made before one is there
+local LAZY = 0.5
+local STROKE = 17 -- studs from the ground under his nose
+local STAR = 0.007 -- a lamp is never smaller than this share of the way to it
+local LAMP = 2.4
+local LIT, UNLIT = Color3.fromRGB(255, 226, 160), Color3.fromRGB(74, 66, 92)
+
+function Sleeper.sign(edge: number): any
+	return { x = 9.5, z = edge + 42, turn = 0 }
+end
+
+-- From ear to ear over his brows, hanging a little.
+function Sleeper.lamp(index: number, most: number): Vector3
+	local u = 2 * (index - 1) / (most - 1) - 1
+	return V(22 * u, 33 - 6 * u * u, 28 - 13 * u * u)
+end
+
+-- Walk's own; where only a few systems run there is none, and he is only a place.
+local function giant(): any
+	local walk = script.Parent.Parent.Parent:FindFirstChild("Walk")
+	return walk and require(walk:FindFirstChild("Giant")) :: any
+end
+
+function Sleeper.new(ctx: any, yard: any, edge: number): any
+	local self = setmetatable({
+		ctx = ctx,
+		yard = yard,
+		edge = edge,
+		wait = 0,
+		Size = 30,
+		At = yard.plot,
+		Head = yard.plot,
+		Nose = yard.plot.Position,
+		lamps = {},
+		solid = {},
+		high = {},
+		secret = false,
+		clock = 0,
+		till = 0,
+	}, Sleeper) :: any
+	local Giant = giant()
+	if Giant then
+		self.names = Giant.Names(true)
+		self.body = Giant.new(ctx, function(x: number, z: number): number
+			return self:_ground(x, z)
+		end)
+	end
+	self:_lie(0, math.huge)
+	return self
+end
+
+-- The ground under him does not move: asked once for each place.
+function Sleeper:_ground(x: number, z: number): number
+	local key = math.floor(x * 4 + 0.5) * 65536 + math.floor(z * 4 + 0.5)
+	local y = self.high[key]
+	if not y then
+		local Land = self.ctx:Get("Land")
+		y = if Land and Land.Height then Land:Height(x, z) else self.yard.plot.Y
+		self.high[key] = y
+	end
+	return y
+end
+
+function Sleeper:_lie(dt: number, gap: number)
+	local plot = self.yard.plot
+	if self.body then
+		self.body:Rest(dt, self.ctx:Now(), plot, self.edge, gap)
+		self.Head = self.body.head
+	else
+		local rest = Pose.rest(self.edge, 0, function(x, z)
+			local there = plot * V(x, 0, z)
+			return self:_ground(there.X, there.Z) - plot.Y
+		end) :: any
+		self.Head = plot * rest.head
+	end
+	local eye = Umble.EYE
+	self.At = self.Head
+		* CFrame.new(eye.x, eye.y, eye.z)
+		* CFrame.Angles(0, math.rad(eye.turn), 0)
+		* CFrame.new(0, 0, eye.r)
+	self.Nose = (self.Head * CFrame.new(0, 3, 54)).Position
+end
+
+function Sleeper:Show(face: string, seconds: number, soft: boolean?)
+	if soft and self.till > self.clock then
+		return
+	end
+	self.till = self.clock + seconds
+	self.face = face
+	if self.body then
+		self.body:Face(face, seconds)
+	end
+end
+
+-- What face he makes just now; nil: he sleeps.
+function Sleeper:Face(): string?
+	return if self.till > self.clock then self.face else nil
+end
+
+-- She has walked against him: a cheek, a paw. One eye, to see who that is.
+function Sleeper:Touch()
+	local Stage = self.ctx.Stage
+	Stage.Sound:Play("purr", { at = self.Nose, pitch = 0.5 })
+	if self.secret then
+		Stage.Fx:Burst("zzz", self.Nose, { size = 3 }) -- he sleeps on: what is under the lids comes later
+	else
+		self:Show("peek", 3, true)
+	end
+end
+
+function Sleeper:Stroke()
+	if self.clock < (self.again or 0) then
+		return
+	end
+	self.again = self.clock + 1.2
+	local Stage = self.ctx.Stage
+	if self.secret then
+		self:Touch()
+		return
+	end
+	self:Show("happy", 3)
+	Stage.Sound:Play("purr", { at = self.Nose, pitch = 0.42 })
+	Stage.Fx:Burst("hearts", self.Nose, { size = 3 })
+	Stage.Buzz("medium")
+end
+
+-- Whoever stands under his nose may stroke it, on any ranch.
+function Sleeper:_offer(at: Vector3?)
+	local Hud = self.ctx:Get("Hud")
+	local near = at ~= nil and ((self.Nose - at) * V(1, 0, 1)).Magnitude < STROKE * 1.5
+	if not Hud or near == (self.offer ~= nil) then
+		return
+	elseif self.offer then
+		self.offer()
+		self.offer = nil
+		return
+	end
+	self.offer = Hud:Offer("home.nose", {
+		icon = "heart",
+		at = function()
+			return self.Nose
+		end,
+		x = self.Nose.X,
+		z = self.Nose.Z,
+		reach = STROKE,
+		order = 7,
+		fn = function()
+			self:Stroke()
+		end,
+	})
+end
+
+-- One does not walk through him, as far as he has shapes (mount/shared/Shapes).
+function Sleeper:_firm(near: boolean)
+	local Mount = self.ctx:Get("Mount")
+	if not Mount or not Mount.Solid or not self.body then
+		return
+	end
+	local mark = if near then string.format("%s %.1f", self.body.wears or "", self.edge) else ""
+	if self.firm == mark then
+		return
+	end
+	self.firm = mark
+	for key in self.solid do
+		Mount:Solid(key, nil)
+	end
+	table.clear(self.solid)
+	if near and self.body.wears == "rest" then
+		for id, one in self.body.things do
+			local recipe = "toon/umble_" .. one.recipe
+			if Solids.Shape(recipe) then
+				local key = string.format("umble_%s_%s", self.yard.site and self.yard.site.id or "", id)
+				Mount:Solid(key, recipe, one.thing:GetPivot(), 1, one.thing)
+				self.solid[key] = true
+			end
+		end
+	end
+end
+
+function Sleeper:Lamps(lit: number, most: number)
+	local camera = workspace.CurrentCamera
+	for index = 1, most do
+		local lamp = self.lamps[index]
+		if not lamp then
+			lamp = Instance.new("Part")
+			lamp.Name, lamp.Shape = "HomeCollarLamp", Enum.PartType.Ball
+			lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.CanTouch, lamp.CastShadow =
+				true, false, false, false, false
+			lamp.Parent = self.yard.folder
+			self.lamps[index] = lamp
+		end
+		local on = index <= lit
+		lamp.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		lamp.Color = if on then LIT else UNLIT
+		local place = (self.Head * CFrame.new(Sleeper.lamp(index, most))).Position
+		local wide = if on and camera
+			then math.max(LAMP, (camera.CFrame.Position - place).Magnitude * STAR)
+			else LAMP
+		if math.abs(lamp.Size.X - wide) > wide * 0.05 then
+			lamp.Size = Vector3.one * wide
+		end
+		lamp.CFrame = CFrame.new(place)
+	end
+end
+
+function Sleeper:Step(dt: number, edge: number, gap: number, at: Vector3?)
+	self.clock += dt
+	self.wait -= dt
+	if self.names and not self.expected and gap < SOON then
+		self.expected = true
+		self.ctx.World.Kit:Expect(self.names, 30)
+	end
+	local grows = math.abs(edge - self.edge) > 0.01
+	if grows then -- the ranch has grown: he makes room
+		self.edge += (edge - self.edge) * math.min(1, dt * 4)
+		if math.abs(edge - self.edge) < 0.05 then
+			self.edge = edge
+			table.clear(self.high)
+		end
+	end
+	if gap < NEAR or grows or self.wait <= 0 then
+		self:_lie(dt, gap)
+		for index, lamp in self.lamps do
+			lamp.CFrame = CFrame.new((self.Head * CFrame.new(Sleeper.lamp(index, #self.lamps))).Position)
+		end
+	end
+	if self.wait <= 0 then
+		self.wait = LAZY
+		self:_offer(at)
+		self:_firm(gap < NEAR and not grows)
+	end
+end
+
+function Sleeper:Destroy()
+	self:_firm(false)
+	if self.offer then
+		self.offer()
+		self.offer = nil
+	end
+	for _, lamp in self.lamps do
+		lamp:Destroy()
+	end
+	table.clear(self.lamps)
+	if self.body then
+		self.body:Destroy()
+		self.body = nil
+	end
+end
+
+return Sleeper
