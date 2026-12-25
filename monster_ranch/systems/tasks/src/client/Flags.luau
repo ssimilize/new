@@ -30,6 +30,7 @@ local STANDS: { [string]: any } = {
 	sumo = { 34, 30, 0.9 },
 	seek = { -13, -6, 0.5 },
 	copy = { -22, 4, 0.8 },
+	picture = { 16, -12, -0.4 },
 	scales = { 0, -12, 0 },
 	trail = { 11, -7, -0.4 },
 	zip = { -30, 14, 0.4 },

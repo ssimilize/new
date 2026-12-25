@@ -213,6 +213,19 @@ return {
 			sew = "game",
 			rest = 0,
 		},
+		picture = {
+			module = "Picture",
+			verb = "fit",
+			icon = "camera",
+			length = "middle",
+			mood = "calm",
+			seconds = 8,
+			well = 35,
+			stars = 110,
+			takes = 60,
+			sew = "game",
+			rest = 60,
+		},
 		copy = {
 			module = "Copy",
 			verb = "fit",
@@ -501,6 +514,7 @@ return {
 			},
 			{ id = "bale_cork", kind = "plug", problem = "steam", x = 300, z = 372 },
 			{ id = "snail_scale", kind = "scales", x = -450, z = -210, turn = 1.2 },
+			{ id = "brook_picture", kind = "picture", x = 160, z = 140, turn = -math.pi / 3 },
 			{ id = "sun_shade", kind = "lamps", x = -262, z = -240 },
 			{ id = "flower_door", kind = "flower", x = -60, z = -470 },
 			{ id = "big_turnip", kind = "turnip", x = 100, z = -60 },
@@ -604,6 +618,7 @@ return {
 			-- on her belly, over the whole land, and Toon behind the seam
 			{ id = "belly_look", kind = "lookout", x = -40, z = 0, turn = 1.57 },
 			{ id = "lint_house", kind = "keyhole", x = 280, z = -500, turn = 0.4 },
+			{ id = "belly_picture", kind = "picture", x = 300, z = 80, turn = -math.pi * 2 / 3 },
 			{ id = "pillow_scale", kind = "scales", x = 235, z = -30, turn = -1.57 },
 			{ id = "three_cushions", kind = "copy", x = -160, z = 480, turn = 1.57, wide = 20 },
 			{ id = "stuffed_burrow", kind = "cork", x = -296, z = 206 },
@@ -676,6 +691,7 @@ return {
 		jelly = {
 			{ id = "lagoon_look", kind = "lookout", x = -180, z = -380, turn = 0.35 },
 			{ id = "syrup_house", kind = "keyhole", x = -200, z = 460, turn = -1.57 },
+			{ id = "shore_picture", kind = "picture", x = 340, z = 140, turn = math.pi * 5 / 6 },
 			{ id = "wobble_scale", kind = "scales", x = 395, z = -180, turn = -1.57 },
 			{ id = "three_drops", kind = "copy", x = 200, z = -380, turn = -1.57, wide = 20 },
 			{
