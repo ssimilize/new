@@ -55,7 +55,8 @@ local sqrt, abs, max, min, clamp, sin, cos, exp, atan2, sign, pi =
 	math.atan2,
 	math.sign,
 	math.pi
-local WHEAT, HONEY, CARAMEL, GRASS = 0xFFDD94, 0xFFC76E, 0xC98444, 0x7FDC4C
+local WHEAT, HONEY, CARAMEL = 0xFFDD94, 0xFFC76E, 0xC98444
+local GRASS, RIM = 0x9CD66B, 0x3D8A3C -- the glades of the meadow below him, and the line around them (shared/Drawn)
 local CREAM, HEM = 0xFFF1CF, 0xFFD08A -- his toes; his belly, warm enough not to be grey in his own shadow
 Dog.WHEAT, Dog.HONEY, Dog.CARAMEL, Dog.CREAM = WHEAT, HONEY, CARAMEL, CREAM
 
@@ -485,13 +486,17 @@ function Dog.body(Shape: Any, from: number, till: number, steps: number, across:
 		return 19 - y
 	end, HEM)
 	local spots = Dog.spots()
-	return out:Split(function(x, y, z)
+	local function meadow(x: number, y: number, z: number): number
 		local best = -1000
 		for _, at in spots do
 			local dx, dy, dz = x + Dog.X - at[1], y - at[2], z + Dog.Z - at[3]
 			best = max(best, at[4] - sqrt(dx * dx + dy * dy + dz * dz))
 		end
 		return best + 5 * math.noise(x / 12, z / 12, 2.2)
+	end
+	out:Split(meadow, RIM)
+	return out:Split(function(x, y, z)
+		return meadow(x, y, z) - 1.1
 	end, GRASS)
 end
 
