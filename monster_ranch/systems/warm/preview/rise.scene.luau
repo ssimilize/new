@@ -1,0 +1,26 @@
+-- The twelve seconds: from the ground, and as the player sees them who goes with her.
+-- python tools/shot.py warm/rise --size 568x320 --scale 2 --strip 3 --limit 1200
+return function(s)
+	local w = require("./Set")(s, { warm = 1, others = 5, hour = 17 })
+	local V = Vector3.new
+	w.Until("call")
+	w.Live(1.2)
+	w.Shot("she calls", V(-6, 4, 19), V(0, 4, 0), 50)
+	w.Until("rise")
+	w.Live(1)
+	w.Shot("whose paws are these", V(-7, 5, 21), V(0, 6, 0), 50)
+	w.Eye("1 s, with her")
+	w.Live(3.2)
+	w.Eye("4 s, with her")
+	w.Shot("4 s, from the road", V(18, 5, 95), V(0, 20, -8), 60)
+	w.Live(2.6)
+	w.Eye("7 s, with her")
+	w.Shot("7 s, from the hill", V(110, 30, 330), V(0, 70, -30), 60)
+	w.Live(2.4)
+	w.Eye("9 s, with her")
+	w.Live(2.6)
+	w.Eye("12 s, with her")
+	w.Shot("over the land", V(500, 190, 760), V(0, 200, -60), 60)
+	w.Live(3)
+	w.Eye("up there")
+end

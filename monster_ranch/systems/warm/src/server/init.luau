@@ -16,7 +16,6 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Costs = require(ReplicatedStorage.Content.Big)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Opening = require(ReplicatedStorage.Content.Opening)
 local Config = require(ReplicatedStorage.Systems.Warm.Config)

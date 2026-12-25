@@ -146,13 +146,13 @@ end
 local function head(make)
 	local Shape = make.Shape
 	local colour = headColour(Shape)
-	local out = skull(Shape, 15)
+	local out = skull(Shape, 14)
 	out:Paint(function(x, y, z)
 		return colour(x, y, z)
 	end)
-	out:Add(locks(Shape, Form.head, spots(Form.head, { 0, -1, 0 }, 34, 330), {
-		long = 6.4,
-		wide = 2.5,
+	out:Add(locks(Shape, Form.head, spots(Form.head, { 0, -1, 0 }, 34, 560), {
+		long = 5,
+		wide = 1.75,
 		colour = colour,
 		way = function(x, y)
 			-- away from her nose, over cheeks and crown to the back, and down at the sides
@@ -559,7 +559,7 @@ local function beans(make)
 	local Shape = make.Shape
 	local out = Shape.new()
 	local function bean(x: number, z: number, wide: number, long: number)
-		local pad = Shape.ball(Vector3.new(wide, 2.4, long), 5):Paint(PINK)
+		local pad = Shape.ball(Vector3.new(wide, 2.4, long), 4):Paint(PINK)
 		Wood.lit(pad, { deep = 0.35 })
 		local y = -2
 		while PAW(x, y, z) < 0 and y > -12 do

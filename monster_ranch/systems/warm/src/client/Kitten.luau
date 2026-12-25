@@ -10,7 +10,8 @@
 			shine = 0..1,           her fur gives light: by night and when she is warm
 			mood = "cold" | "calm" | "wonder" | "glad" | "proud" | "yawn" | "sleep",
 			look = Vector3 | nil,   what she turns her head to
-			head = cframe | nil,    the middle of her head is exactly here (somebody stands on it)
+			head = cframe | nil,    the middle of her head is exactly here (somebody stands on it); glued = 0..1: how far
+		cloth = cframe | nil, clothStuds       where her blanket is, when it is not on her
 			paws = 0..1,            she lifts them and looks at them        blanket = 0..1: it slips off
 			reach = Vector3 | nil,  one paw is held out there               pop = share she is squashed by (positive: long)
 		})
@@ -182,11 +183,15 @@ function Kitten:Pose(how: any)
 	foot *= C(0.35 * s * shake, 0, 0)
 	local stretch = V(wide, tall, wide)
 	self:_set("body", foot, stretch)
-	self:_set("blanket", foot * C(0, 0, 0), V(wide, tall, wide) * (1 + 0.02 * fit * shiver))
+	if how.cloth then -- it flies away, and stays as small as it was
+		self:_set("blanket", how.cloth, Vector3.one * (how.clothStuds / how.studs))
+	else
+		self:_set("blanket", foot, V(wide, tall, wide) * (1 + 0.02 * fit * shiver))
+	end
 
 	-- Her head: in front of her chest when she is cold, up to whoever comes.
 	local N = Form.NECK
-	local neck = foot * C(N[1] * wide, N[2] * tall - 2 * shiver, N[3] + shiver * 1.5)
+	local neck = foot * C(N[1] * s, (N[2] * tall - 2 * shiver) * s, (N[3] + shiver * 1.5) * s)
 	local yaw, pitch = 0.14 * sin(now * 0.55 * slow), mood.head + 0.03 * sin(now * 0.8 * slow)
 	if how.look and how.mood ~= "sleep" and how.mood ~= "yawn" then
 		local to = neck:PointToObjectSpace(how.look)
@@ -211,9 +216,8 @@ function Kitten:Pose(how: any)
 	)
 	local head = neck * A(0, yaw + 0.02 * shake, 0) * A(pitch, 0, tilt) * C(0, 0, pitch * 6 * s)
 	if how.head then
-		head = how.head
+		head = head:Lerp(how.head, how.glued or 1)
 	end
-	-- N is in units: neck is in studs
 	self.head = head
 	self:_set("head", head)
 	self:_set("curl", head * C(0, 25.5 * s, 5 * s))

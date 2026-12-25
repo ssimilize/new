@@ -96,6 +96,106 @@ local function pose(name: string, eye: any, to: any, fov: number, how: any)
 		{ name = name, list = list, eye = eye, to = to, fov = fov, dark = how.dark or false }
 	)
 end
+if process.args[2] == "up" then
+	-- Her growing and her crown: Ride says where everything is.
+	local Ride = Loader.get("Systems.Warm.Ride")
+	local function flat()
+		return 0
+	end
+	local view = { land = "toon", x = 0, z = 0, r = math.pi, phase = "rise", since = 0 }
+	local function still(name: string, phase: string, t: number, eye: any, to: any, fov: number, more: any?)
+		view.phase = phase
+		view.since = 1000 - t
+		local head = Ride.head(view, 1000, flat)
+		local size = Ride.size(view, 1000)
+		local how: any = {
+			foot = Ride.foot(view, 1000, flat),
+			studs = size,
+			head = head,
+			glued = if phase == "rise" then Ride.soft((t - 6) / 2) else 1,
+			mood = if phase == "rise" and t < 9.6 then "wonder" else "calm",
+			paws = if phase == "rise"
+				then math.clamp((t - 0.35) / 0.5, 0, 1) * (1 - math.clamp((t - 5.3) / 0.9, 0, 1))
+				else 0,
+			warm = 1,
+			shine = 0.2,
+			now = 998,
+		}
+		local riders = {}
+		for n = 1, 5 do
+			riders[n] = Ride.path(
+				view,
+				{ n = n, of = 5, kind = "rise", at = view.since, x = n * 3 - 9, y = 0, z = 14 },
+				1000,
+				flat
+			)
+		end
+		if not eye then
+			local at = riders[3]
+			to = head * V(0, size * 0.03, size * 0.2)
+			local way = (to - at.Position).Unit
+			eye = at.Position + V(0, 1.5, 0) - way * 10.4 + V(0, 1.3, 0)
+			to = eye + way * 30 + V(0, 1.5, 0)
+			if t > 10.5 then
+				to = at.Position + at.LookVector * 30 - V(0, 4, 0)
+			end
+		elseif more and more.head then
+			eye, to = head * eye, head * to
+		end
+		pose(name, { eye.X, eye.Y, eye.Z }, { to.X, to.Y, to.Z }, fov, how)
+		local list = out[".poses"][#out[".poses"]].list
+		local function put(recipe: string, at: any, scale: any, colour: any?)
+			table.insert(list, {
+				name = recipe,
+				at = { at:GetComponents() },
+				scale = { scale, scale, scale },
+				colour = colour or { 1, 1, 1 },
+			})
+		end
+		for _, at in riders do
+			put("warm/paw", at * C(0, 1, 0), 0.12, { 0.3, 0.8, 1 })
+		end
+		for i = 1, 60 do -- houses
+			local a = i * 2.4
+			local r = 120 + 60 * math.sqrt(i)
+			put("warm/core", C(math.cos(a) * r, 5, math.sin(a) * r), 1.6, { 0.9, 0.5, 0.45 })
+		end
+		if size > 400 then
+			for _, c in Ride.CLOUDS do
+				put("warm/step", head * C(c[1], c[2] + 5, c[3]), c[4] / 4.7)
+			end
+			for k = 1, Ride.STARS do
+				local x, y, z, kind = Ride.star(k, 1000)
+				put(
+					"warm/fish",
+					head * C(x, y, z) * roblox.CFrame.Angles(0, k, 0),
+					({ 3.2, 5.4, 9 })[kind + 1]
+				)
+			end
+			for _, one in Ride.TUFTS do
+				put("warm/tuft", head * C(one.x, one.y, one.z), 4.6, { 1, 0.8, 0.4 })
+			end
+			for side = -1, 1, 2 do
+				for i = 0, 26 do
+					local x, y, z = Ride.slide(side, i / 26)
+					put("warm/core", head * C(x, y, z), 0.45, { 1, 0.2, 0.9 })
+				end
+			end
+		end
+	end
+	still("1.2 s", "rise", 1.2, nil, nil, 72)
+	still("4 s", "rise", 4, nil, nil, 74)
+	still("7 s", "rise", 7, nil, nil, 80)
+	still("9 s", "rise", 9, nil, nil, 84)
+	still("ground 7 s", "rise", 7, V(60, 6, 300), V(0, 70, 0), 80)
+	still("12 s", "rise", 11.9, nil, nil, 76)
+	still("crown", "up", 5, V(60, 230, 300), V(0, 90, 0), 60, { head = true })
+	still("side", "up", 5, V(420, 110, 160), V(0, 60, 0), 55, { head = true })
+	still("whole", "up", 5, V(300, 260, 900), V(0, 190, -60), 50)
+	fs.writeFile(process.args[1], serde.encode("json", out))
+	print("written")
+	return
+end
 local FRONT, SIDE = { 40, 78, 190 }, { 170, 90, 110 }
 local TO = { 0, 48, 0 }
 pose("cold", FRONT, TO, 36, { mood = "cold", warm = 0, blanket = 1, look = V(60, 120, 300) })

@@ -7,7 +7,7 @@
 		Ride.head(see, now, ground) -> CFrame      the middle of her head: level, the ground of everybody up there (Mount:Frames)
 		Ride.ROOM                                  for Mount:Frames
 		Ride.back(x, z) -> height | nil            what one stands on up there: her head, and the clouds beside it
-		Ride.seat(n) -> x, z                       where the n-th comes to stand, between her ears
+		Ride.seat(n) -> x, z                       where the n-th comes to stand, before the curl on her brow
 		Ride.path(see, row, now, ground) -> CFrame, share      somebody who is carried: row = { n, kind = "rise" | "up" | "down", at, x, z, tx, tz }
 		Ride.LONG[kind]                            seconds
 		Ride.CLOUDS = { { x, y, z, r } }           Ride.TUFTS = { { side, x, y, z } }    a tuft throws one onto the tip of the ear beside it
@@ -118,7 +118,7 @@ end
 
 function Ride.seat(n: number): (number, number)
 	local a, r = n * 2.399963, 9 * math.sqrt(n + 0.4)
-	return cos(a) * r, sin(a) * r + 2 * S
+	return cos(a) * r * 1.45, sin(a) * r * 0.6 + 11 * S
 end
 
 -- ─── Ears ───────────────────────────────────────────────────────────────────────────
@@ -172,7 +172,7 @@ end
 
 Ride.TUFTS = {} :: { Any }
 for side = -1, 1, 2 do
-	local x, z = side * 9.5, -7
+	local x, z = side * 12, 3
 	table.insert(Ride.TUFTS, { side = side, x = x * S, y = (Form.Head(x, z) or 26) * S, z = z * S })
 end
 Ride.TUFT = 9 -- studs
@@ -214,9 +214,10 @@ function Ride.path(see: Any, row: Any, now: number, ground: Ground): (CFrame, nu
 		local a = if many > 1 then ((row.n - 1) % many / (many - 1) - 0.5) * 1.5 else 0.2
 		local ring = 1 + (row.n - 1) // 9 * 0.16
 		local s = size / 100
-		local out = (30 * s + 13 + size * 0.17) * ring
+		-- Small she is far enough to be seen, large she is nearer than one would like: she outgrows every picture.
+		local out = (30 * s + 10 + size * (0.42 - 0.27 * soft((t - 4) / 6))) * ring
 		local float = 0.9 * sin(now * 2 + row.n * 1.9)
-		local bow = head * Vector3.new(sin(a) * out, 1.5 * s + float + (row.n - 1) // 9 * 5, cos(a) * out)
+		local bow = head * Vector3.new(sin(a) * out, -10 * s + float + (row.n - 1) // 9 * 5, cos(a) * out)
 		local over = head * Vector3.new(sin(a) * out * 0.6, 44 * s, cos(a) * out * 0.75)
 		local seat = top(see, now, ground, row.n)
 		local u = soft((t - 0.6) / 2.2)
