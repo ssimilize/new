@@ -212,7 +212,7 @@ local DUSK: Hour = {
 	low = rgb(0xFFAE6E),
 	ground = rgb(0xB06CA8),
 	air = rgb(0xF59AA8),
-	water = rgb(0x6A8FBE),
+	water = rgb(0x84D8A4), -- 6A8FBE was seen as 63, 37, 216 (first play in Studio): the violet shade takes the green away and leaves the blue
 	glass = 0.25,
 	bloom = 1.6,
 	from = 1.3,
@@ -220,6 +220,9 @@ local DUSK: Hour = {
 local function without(hour: Hour, sun: number): Hour
 	local copy = table.clone(hour)
 	copy.sun, copy.sunSize = sun, 0
+	-- Nobody shines now: there is only the shade, and a meadow in it was nearly black.
+	copy.shade = hour.shade:Lerp(Color3.new(1, 1, 1), 0.22)
+	copy.exposure += 0.1
 	return copy
 end
 local CHANGE = { 4.8, 19.8 } -- sun and moon change places
