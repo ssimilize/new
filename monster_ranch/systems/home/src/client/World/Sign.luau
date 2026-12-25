@@ -1,6 +1,7 @@
 --[[
 	Sign: a board on the way to the gate, before his face: what the next home step brings, as pictures, and below them what it takes, so far as it is there. No
 	words, no page; he takes it himself as soon as all of it is there and she touches him (World/Place).
+	Before that a touch at the board sends her to what is missing first (Home:Fetch).
 
 		local sign = Sign.new(ctx, yard)      an Extra of my own yard
 ]]
@@ -10,6 +11,7 @@ local Lands = require(replicated.Content.Lands)
 local Opening = require(replicated.Content.Opening)
 local Config = require(replicated.Systems.Home.Config)
 local Rules = require(replicated.Systems.Home.Rules)
+local Errand = require(script.Parent.Parent.Errand)
 local Sleeper = require(script.Parent.Sleeper)
 
 local Sign = {}
@@ -217,7 +219,75 @@ function Sign:_put()
 	end)
 end
 
+-- What the marked stripe stands for: { stars, stuff?, n? } and what is missing of it.
+function Sign:_short(): any
+	local ctx, to = self.ctx, self.yard.extras.place:_step() + 1
+	if ctx.Store:Get("session.Home.held") or not Config.STEPS[to] then
+		return nil
+	end
+	local stars, each, kinds = Rules.share(to)
+	local have = ctx.Store:Get("profile.Bag.stuff") or {}
+	local spare = (ctx.Store:Get("session.Home.stones") or 0) * Config.STONE
+	local rows = {}
+	for _, land in Lands.List do
+		table.insert(rows, { land = land, n = have[land.stuff] or 0 })
+	end
+	table.sort(rows, function(a, b)
+		return if a.n ~= b.n then a.n > b.n else a.land.id < b.land.id
+	end)
+	for index = 1, kinds do
+		local row = rows[index]
+		local short = math.max(0, each - row.n)
+		local filled = math.min(short, spare)
+		short, spare = short - filled, spare - filled
+		if short > 0 then
+			return {
+				stars = stars,
+				stuff = row.land.stuff,
+				n = row.n + short,
+				lack = { kind = "stuff", id = row.land.stuff },
+			}
+		end
+	end
+	local mine = (ctx.Store:Get("profile.Bag.star") or {}).all or 0
+	return if mine < stars then { stars = stars, lack = { kind = "star", id = "all" } } else nil
+end
+
+function Sign:_offer(on: boolean)
+	local short = if on then self:_short() else nil
+	local icon = short and Errand.icon(short.lack)
+	if icon == self.icon then
+		return
+	end
+	self.icon = icon
+	if self.offer then
+		self.offer()
+		self.offer = nil
+	end
+	local Hud = self.ctx:Get("Hud")
+	if icon and Hud then
+		local at = self:_frame().Position
+		self.offer = Hud:Offer("home.sign", {
+			icon = icon,
+			at = function()
+				return at + Vector3.new(0, 10, 0)
+			end,
+			x = at.X,
+			z = at.Z,
+			reach = 13,
+			order = 1,
+			fn = function()
+				local now = self:_short()
+				if now then
+					self.ctx:Get("Home"):Fetch("step", now.stars, now.stuff, now.n)
+				end
+			end,
+		})
+	end
+end
+
 function Sign:_drop()
+	self:_offer(false)
 	if self.thing then
 		self.stop()
 		self.plate:Destroy()
@@ -247,6 +317,7 @@ function Sign:Step(dt: number)
 			local at = self:_frame()
 			self.thing:PivotTo(at)
 			self.plate.CFrame = at * CFrame.new(0, 5, 0.42)
+			self:_offer(not place.offer)
 		end
 	end
 end

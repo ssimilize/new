@@ -3,7 +3,8 @@
 	sizes of that very thing (grey = the lights do not reach), turn it, put it away. No word is needed for any of it.
 
 		Bar(ctx, build, { things = Live list of { id, count }, toys = Live list of { id, stars, stuff, n, can },
-			lights = Live, make = fn(id), full = Live })
+			lights = Live, make = fn(id), fetch = fn(id), wish = Live?, crumb = fn(stuff) -> recipe })
+	A toy that cannot be made yet says with a picture what is missing: lack = { kind, id, have, need }. A touch: fetch.
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -41,6 +42,16 @@ return function(ctx: any, build: any, o: any)
 			},
 		}
 	local making = Live.Value(false)
+	local stop = Live.Effect(function()
+		if build.On() then
+			making(#peek(o.things) == 0 or o.wish ~= nil and peek(o.wish) ~= false) -- an empty bag is no page to begin with
+		end
+	end)
+	Live.Cleanup(function()
+		if type(stop) == "function" then
+			stop()
+		end
+	end)
 
 	-- Sewn from the cloth of the screen (hud); without a hud, in specs and small scenes, the plain ones.
 	local Hud = ctx:Get("Hud")
@@ -137,23 +148,49 @@ return function(ctx: any, build: any, o: any)
 					Pad = 5,
 					Badge = function()
 						local now = row()
+						local lack = now and now.lack
+						if lack then
+							return string.format("%d/%d", lack.have, lack.need)
+						end
 						return if now and (now.count or 0) > 1 then now.count else nil
 					end,
 					Do = function()
 						if peek(making) then
-							o.make(id)
+							local now = peek(row)
+							if now and now.lack then
+								o.fetch(id)
+							else
+								o.make(id)
+							end
 						else
 							local now = peek(row)
 							build:Take(now and now.recipe or id, now and now.case)
 						end
 					end,
 					Children = {
-						picture(peek(row).recipe or id, 56, {
-							Shadow = function()
-								local now = row()
-								return now ~= nil and now.can == false
-							end,
-						}),
+						picture(peek(row).recipe or id, 56),
+						function()
+							local now = row()
+							local lack = now and now.lack
+							if not lack then
+								return if now and now.gift
+									then UI.Icon(
+										"gift",
+										{ Size = 24, Position = UDim2.fromOffset(-3, 34), ZIndex = 4 }
+									)
+									else nil
+							elseif lack.kind == "star" then
+								return UI.Icon(
+									"star",
+									{ Size = 24, Position = UDim2.fromOffset(-3, 34), ZIndex = 4 }
+								)
+							end
+							return Picture(ctx, o.crumb(lack.id), {
+								Size = UDim2.fromOffset(24, 24),
+								Position = UDim2.fromOffset(-3, 34),
+								ZIndex = 4,
+							})
+						end,
 					},
 				})
 			end,

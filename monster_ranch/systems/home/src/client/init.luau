@@ -12,6 +12,8 @@
 	  Home:Mine() -> { id, x, z } | nil  my site
 	  Home:Where() -> Vector3 | nil      the middle of my ranch, also when he has carried it to another land
 	  Home:Go() -> ok, why               takes me to my gate
+	  Home:Errand() -> { x, z } | nil    where the next bit of what she would like to build lies (Errand)
+	  Home:Fetch(id, stars, stuff?, n?)  she would like this and has not enough: a pin shows where the rest is
 	  Home:Act(user?, slot, guest?) -> seconds       it does its act now
 	  Home:RegisterSizes(name, fn(user, slot) -> size | nil)     drawn in this size for now, whatever is saved
 	  Home:RegisterFrame(name, fn(user, now) -> CFrame | nil)    where the whole ranch is just now
@@ -28,6 +30,7 @@ local Decor = require(replicated.Content.Decor)
 local Lands = require(replicated.Content.Lands)
 local Live = require(replicated.Packages.Live)
 local Providers = require(replicated.Packages.Providers)
+local Rig = require(replicated.Systems.Decor.Rig)
 local Config = require(replicated.Systems.Home.Config)
 local Rules = require(replicated.Systems.Home.Rules)
 local Things = require(replicated.Systems.Home.Things)
@@ -36,6 +39,7 @@ local Bar = require(script.Bar)
 local Invite = require(script.Invite)
 local Beacons = require(script.World.Beacons)
 local Brings = require(script.Brings)
+local Errand = require(script.Errand)
 local Box = require(script.World.Box)
 local Build = require(script.World.Build)
 local Folk = require(script.World.Folk)
@@ -66,7 +70,7 @@ local ctx: any
 local places: { [string]: any } = {}
 local mine: any = nil -- my yard
 local others: { [number]: any } = {} -- user id -> yard
-local build: any, pocket: any, invite: any, beacons: any
+local build: any, pocket: any, invite: any, beacons: any, errand: any
 local here = Live.Value(false) :: any -- the user id of the ranch I stand on, where I may build
 local makers = Live.Value({}) :: any -- [name] = { list, make }
 local look, asking = 0, false
@@ -333,6 +337,7 @@ local function step(real: number)
 		yard:Step(dt, beat, at)
 	end
 	beacons:Step(real)
+	errand:Step(real, at)
 	look -= real
 	if look <= 0 and at then
 		look = 0.25
@@ -370,14 +375,29 @@ local function things(
 	return list
 end
 
--- What can be made of the stuffs one has, the possible ones first, then what is nearest.
-local function toys(stuffs: { [string]: number }, stars: number): { any }
+-- What can be made of the stuffs one has (and of the ink that lies round every ranch): the possible ones first, then what is nearest. first: the very
+-- first one is a present.
+local NEXT = 8 -- so many she cannot make yet are enough to dream of
+local function toys(stuffs: { [string]: number }, stars: number, first: boolean, wish: any): { any }
 	local list = {}
 	for _, row in Decor.List do
 		local price, stuff, n = Rules.price(row.id)
-		if price and stuff and n and (stuffs[stuff] or 0) > 0 then
-			local share = math.min(1, stars / price, stuffs[stuff] / n)
-			table.insert(list, { id = row.id, share = share, can = share >= 1, price = price })
+		if price and stuff and n and ((stuffs[stuff] or 0) > 0 or stuff == "ink") then
+			local gift = first and row.id == Config.FIRST_TOY
+			local have = stuffs[stuff] or 0
+			local share = if gift then 2 else math.min(1, stars / price, have / n)
+			table.insert(list, {
+				id = row.id,
+				share = if row.id == wish and share >= 1 then 3 else share,
+				can = share >= 1,
+				price = price,
+				gift = gift,
+				lack = if gift
+					then nil
+					elseif have < n then { kind = "stuff", id = stuff, have = have, need = n }
+					elseif stars < price then { kind = "star", id = "all", have = stars, need = price }
+					else nil,
+			})
 		end
 	end
 	table.sort(list, function(a, b)
@@ -386,7 +406,19 @@ local function toys(stuffs: { [string]: number }, stars: number): { any }
 		end
 		return if a.price ~= b.price then a.price < b.price else a.id < b.id
 	end)
-	return table.move(list, 1, math.min(#list, 40), 1, {})
+	local can = 0
+	while list[can + 1] and list[can + 1].can do
+		can += 1
+	end
+	return table.move(list, 1, math.min(#list, can + NEXT, 40), 1, {})
+end
+
+local function fetch(id: string)
+	local stars, stuff, n = Rules.price(id)
+	if stars then
+		build:Close()
+		errand:For(id, stars, stuff, n)
+	end
 end
 
 local function make(id: string)
@@ -417,6 +449,7 @@ local function make(id: string)
 		local ok, why = ctx.Net:Request("Make", { id = id, have = have })
 		if ok then
 			ctx.Stage.Sound:Play("unlock", {})
+			errand:Done()
 			build:Take(id)
 		else
 			ctx.UI.Toast({ Text = tostring(why), Icon = "hammer", Kind = "bad" })
@@ -467,10 +500,39 @@ local function controls()
 		end
 		return UI.Round(props)
 	end
+	-- The first cards are packed while she walks up to it: no empty ones when the hammer is out.
+	local ready = Live.Effect(function()
+		if can() then
+			Live.Untrack(function()
+				local names = { Errand.crumb("ink") }
+				for index, one in
+					toys(
+						ctx.Store:Get("profile.Bag.stuff") or {},
+						(ctx.Store:Get("profile.Bag.star") or {}).all or 0,
+						ctx.Store:Get("profile.Home.toy") == false,
+						nil
+					)
+				do
+					local row = if index <= 5 then Rows.get(one.id) else nil
+					for _, part in row and row.parts or {} do
+						table.insert(names, part.recipe or Rig.Recipe(row, part))
+					end
+				end
+				ctx.World.Kit:Expect(names, 60)
+				return nil
+			end)
+		end
+	end)
+	ctx.Bin:Add(function()
+		if type(ready) == "function" then
+			ready()
+		end
+	end)
 	local function bar(): any
 		local bag, stuffs = ctx:Use("profile.Bag.thing"), ctx:Use("profile.Bag.stuff")
 		local dreams, cases = ctx:Use("profile.Bag.dream"), ctx:Use("profile.Home.cases")
-		local stars, free = ctx:Use("profile.Bag.star"), ctx:Use("session.Home.free")
+		local stars, free, toy =
+			ctx:Use("profile.Bag.star"), ctx:Use("session.Home.free"), ctx:Use("profile.Home.toy")
 		return Bar(ctx, build, {
 			things = Live.Map(function()
 				return things(bag() or {}, dreams() or {}, cases() or {})
@@ -481,7 +543,7 @@ local function controls()
 					local more = maker.list()
 					table.move(more, 1, #more, #list + 1, list)
 				end
-				local made = toys(stuffs() or {}, (stars() or {}).all or 0)
+				local made = toys(stuffs() or {}, (stars() or {}).all or 0, toy() == false, errand.Wish())
 				return table.move(made, 1, #made, #list + 1, list)
 			end),
 			lights = function()
@@ -489,6 +551,9 @@ local function controls()
 				return (free() or 0) + (hand or 0)
 			end,
 			make = make,
+			fetch = fetch,
+			wish = errand.Wish,
+			crumb = Errand.crumb,
 		})
 	end
 	local letgo: any = nil
@@ -610,6 +675,16 @@ function Home:Out(user: number): (boolean, any)
 	return ctx.Net:Request("Out", { user = user })
 end
 
+-- She is after something she would like to build: where the next bit of it is. { x, z }
+function Home:Errand(): any
+	return errand and errand.Place
+end
+
+-- The next home step: what is missing of it.
+function Home:Fetch(id: string, stars: number, stuff: string?, n: number?)
+	errand:For(id, stars, stuff, n)
+end
+
 function Home:Go(): (boolean, any)
 	if not mine then
 		return false, "You have no ranch here."
@@ -687,6 +762,7 @@ function Home.Start()
 				local gate = Config.GATE
 				return mine and mine:Frame({ x = gate.x, z = gate.z, turn = 0 }).Position
 			end)
+		errand = Errand.new(ctx, Home.Where)
 		beacons = Beacons.new(ctx, function()
 			return workspace
 		end)
@@ -784,6 +860,7 @@ function Home.Start()
 			pocket:Look(nil)
 			invite:Destroy()
 			beacons:Destroy()
+			errand:Done()
 			for user, yard in others do
 				others[user] = nil
 				yard:Destroy()

@@ -86,6 +86,7 @@ return {
 
 	-- A finished piece of content/Decor is made at home: so much for each heart it cost in the old game.
 	TOY = { stars = 60, stuff = 3 },
+	FIRST_TOY = "toon_bouncer", -- the very first one is a present, whatever she has
 
 	-- Visitors come every so many hours, one for each so many pieces, three at most; a call tower at work calls one more.
 	GUESTS = { hours = 6, each = 6, most = 3, stay = 3 }, -- stay = so often it has to have liked it here
