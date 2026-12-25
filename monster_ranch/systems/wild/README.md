@@ -114,10 +114,12 @@ picture scene calls `h.adapters._step()` after each of them, for `s:Step` too ti
 - Three times a second `Nearing` says whom she walks towards (when she stands: looks towards), from four seconds of her run away, asleep or
   awake. `Critters.Foe` makes its four bodies before those of every herd (`core/client/Critters/Meshes`, rank 2); its critter comes first too.
 - It stays with the one it chose: every change throws away what is half made. A bow, or one held right beside her, goes before.
-- `Wild:Meets()` says who it is and whether all four are here. `tests/nearing.spec.luau` measures the seconds.
+- `Wild:Meets()` says who it is and whether all four are here. `tests/client_near.spec.luau` measures the seconds (`NEARING=1` compares), with
+  estimated costs of a body, not costs measured in Studio.
 
 ## Somebody leans on it (server/Notice, `nudge`)
 - A house or a hill that somebody smaller has stood right up against for a second turns its head, then itself, and bends down until one sees the
   face, also asleep and from behind; then it sleeps on. For kittens and horses the rule of the boo stays (nobody hears a kitten behind it).
-- `Wild:Bulks(x, z, reach)` are the round feet of the large ones: mount lets whoever is smaller slide off them.
-- The dark green "back" that land saw at the foot of the beanstalk was a leaf (client/Tuft) over a body that had not come for fifteen seconds.
+- `Wild:Bulks(x, z, reach)` are the round feet of the large ones, and mount (client) lets whoever is smaller slide off them.
+- The dark green "back" that land saw at the foot of the beanstalk was, by its look, a leaf (client/Tuft) over a body that had not come for
+  fifteen seconds. Its eyes took the green too; since then they are a piece of their own (`wild/peep`).

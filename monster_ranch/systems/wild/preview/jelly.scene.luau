@@ -84,9 +84,12 @@ return function(s)
 					good -= if over < 3 then 40 else 0
 					good -= if t < 0.7 and not free(px, pz, 5) then 30 else 0
 				end
-				for _, row in Wild:Near(x + home.x, z + home.z, 140) do
+				for _, row in Wild:Near(x + home.x, z + home.z, 210) do
 					local near = math.sqrt((row.x - x - home.x) ^ 2 + (row.z - z - home.z) ^ 2)
-					good -= if row.size >= 2 and near < (if row.size == 3 then 140 else 60) then 60 else 0
+					good -= if row.size == 3 and near < 210
+						then 160
+						elseif row.size == 2 and near < 60 then 60
+						else 0 -- no belly over the eye
 					good -= if row.size == 1 and near < 16 then 40 else 0
 				end
 				if not most or good > most then

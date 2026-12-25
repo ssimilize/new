@@ -89,19 +89,40 @@ return function(t)
 			Wild:Tell(key, act, 60)
 			go(fps / 2)
 			local mine = c.kernel:Get("Wild")
+			-- small: it wears its own body (the small copy). whole: the body for close by lies ready, too; it is worn from 50 pixels on.
 			local small, whole, z = nil, nil, 330
+			local met: number? = nil
+			local function made(): boolean
+				for _, line in c.kernel.Core.Critters.Stats().made do
+					if
+						string.find(line, "mochibun", 1, true)
+						and string.find(line, "ink", 1, true)
+						and not string.find(line, "/light", 1, true)
+						and not string.find(line, "not made", 1, true)
+					then
+						return true
+					end
+				end
+				return false
+			end
 			for frame = 1, fps * 30 do
 				z = math.max(z - 30 / fps, 246) -- 30 studs a second, then she stands before it
 				stand(335, z, 1)
 				go(1)
 				local body = mine:Body(key)
-				if body and body.mesh then
-					small = small or frame / fps
-					if not body.light then
-						whole = frame / fps
-						break
-					end
+				met = met or mine:Meets() == key and frame / fps or nil
+				small = small or body and body.mesh and frame / fps or nil
+				if frame % 6 == 0 and made() then
+					whole = frame / fps
+					break
 				end
+			end
+			if process.env.NEARING then
+				print(
+					"NEARING chosen after",
+					met,
+					table.concat(c.kernel.Core.Critters.Stats().made, "\n    ")
+				)
 			end
 			return small, whole, c
 		end
