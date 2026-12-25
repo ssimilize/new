@@ -25,7 +25,8 @@ OUT = os.path.join(ROOT, "build", "labs")
 NOTE = os.path.join(OUT, "play_studio.pid")
 PLACE = os.path.join(OUT, "play.rbxl")
 TREE = os.path.join(OUT, "play_tree")
-NEEDS = 6.0  # GB: Studio with one player at quality 3, and what the capture takes
+NEEDS = 7.0  # GB that must be free before it opens; one player in the open world made it 8.2 in the evening of 24 Dec 2026
+GROWS = 8.5  # GB the others leave to it
 ME = os.environ.get("CLAUDE_CODE_SESSION_ID", "")  # nobody closes the Studio another session opened
 KEEP = ("boot", "content", "core", "packages", "scripts", "systems")
 
@@ -107,6 +108,13 @@ def studios():
     return subprocess.run(["tasklist", "/FI", "IMAGENAME eq RobloxStudioBeta.exe", "/FO", "CSV", "/NH"], capture_output=True, text=True).stdout.count("RobloxStudioBeta")
 
 
+def size():
+    """GB of the largest Studio: what the others in the line may count as taken."""
+    rows = subprocess.run(["tasklist", "/FI", "IMAGENAME eq RobloxStudioBeta.exe", "/FO", "CSV", "/NH"], capture_output=True, text=True).stdout
+    kb = [int("".join(c for c in row.split('","')[-1] if c.isdigit()) or 0) for row in rows.splitlines() if "RobloxStudioBeta" in row]
+    return max(kb, default=0) / 2**20
+
+
 def wait_and_open():
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import slot
@@ -114,16 +122,19 @@ def wait_and_open():
     while True:
         while studios():
             time.sleep(5)
-        with slot.take("heavy", needs=NEEDS) as place:
+        with slot.take("film", needs=NEEDS) as place:
             if studios():
                 continue  # another project was faster: back into the line
             k = slot.ctypes.windll.kernel32  # a film may have all cores, only the queue leaves some free
             k.SetProcessAffinityMask(slot.ctypes.c_void_p(k.GetCurrentProcess()), slot.ctypes.c_size_t((1 << os.cpu_count()) - 1))
             launch()
             sys.stdout.flush()
+            place.needs, peak = GROWS, 0.0
             time.sleep(20)
             while studios():
-                place.tell(0, 0)
+                now = size()
+                peak = max(peak, now)
+                place.tell(peak, now)
                 time.sleep(3)
             return
 

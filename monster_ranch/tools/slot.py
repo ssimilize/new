@@ -8,7 +8,7 @@
 
 Kinds: test (lune test runs), shot (a scene for a picture; tools/shot.py takes it by itself), codex (painting), heavy (anything else
 that takes all cores), look (one quick look at one form: under a minute and under 2 GB, one at a time in a lane), view (a light
-program: some seconds, 0.3 GB), draw (taken by shot.py itself for the browser).
+program: some seconds, 0.3 GB), draw (taken by shot.py itself for the browser), film (Studio; taken by labs/play/play.py --open).
 Blender has its own queue in atelier.py, Studio its lease in the Foundry bridge. A slot is a locked file in the temp folder:
 when a process dies, Windows frees it.
 Whoever takes a slot leaves two cores free, with everything it starts: the desktop app froze on 23 Dec 2026 with all cores busy.
@@ -24,8 +24,8 @@ that says so, the largest first. Run it again later or in smaller parts.
 """
 import ctypes, msvcrt, os, re, shutil, subprocess, sys, tempfile, threading, time
 
-KINDS = {"test": 7, "shot": 4, "codex": 4, "heavy": 2, "draw": 4, "look": 3, "view": 4}
-NEEDS = {"test": 0.4, "shot": 0.8, "codex": 0.4, "heavy": 1.6, "draw": 0.7, "look": 1.5, "view": 0.35}  # GB; a test run needs this for each of its jobs
+KINDS = {"test": 7, "shot": 4, "codex": 4, "heavy": 2, "draw": 4, "look": 3, "view": 4, "film": 1}
+NEEDS = {"test": 0.4, "shot": 0.8, "codex": 0.4, "heavy": 1.6, "draw": 0.7, "look": 1.5, "view": 0.35, "film": 7.0}  # GB; a test run needs this for each of its jobs
 # heavy: 2.5 until 24 Dec 2026, but the largest since that morning took 1.40, and the pet builds stood still for it. A Blender build of 3 GB is known by
 # its words after its first run
 KEEP = 1.8  # GB that stay free when everything that runs has grown to its size
@@ -35,6 +35,7 @@ DISK = 7.0  # GB of the drive that stay free for files. What is free above that 
 SMALL = 0.5
 LAST = (float(os.environ.get("SLOT_LAST", "0.9")), 1.0)  # GB free, GB left to hand out: below either the PC is about to stand still
 HOME = os.path.join(tempfile.gettempdir(), "monster_ranch_slots")
+OWN = ("draw", "film")  # --quiet leaves these slots alone, and they stand behind nobody
 YOUNG = 60  # seconds after which a program that never says how large it is counts as grown
 
 
@@ -228,8 +229,9 @@ def take(kind, say=True, needs=None):
             if not mine and before < KINDS[kind]:
                 lock = next(filter(None, (_lock(f"{kind}_{i}.lock") for i in range(KINDS[kind]))), None)
                 mine, since = lock and Place(lock, os.path.basename(path), needs or NEEDS[kind]), time.time()
-            # the browser ends work that has begun: it does not stand behind those who have not
-            if mine and _starts(mine, kind == "draw"):
+            # the browser ends work that has begun: it does not stand behind those who have not. Studio opens while --quiet holds: afterwards those
+            # who came first take the memory (24 Dec 2026: 8.9 GB were free, a minute later 3.4)
+            if mine and _starts(mine, kind in OWN):
                 if told and say:
                     print(f"slot: got {kind} after {time.time() - started:.0f} s", file=sys.stderr)
                 given, mine = mine, None
@@ -379,9 +381,9 @@ def run(kind, command):
 
 
 def quiet(minutes):
-    """Takes every slot the moment it is free and keeps them all. The browser (draw) ends pictures that have begun: it goes on."""
+    """Takes every slot the moment it is free and keeps them all. The browser (draw) ends pictures that have begun: it goes on; Studio (film) opens."""
     os.makedirs(HOME, exist_ok=True)
-    till, open_, told = time.time() + 60 * min(10, minutes), {f"{kind}_{i}.lock" for kind, n in KINDS.items() if kind != "draw" for i in range(n)}, 0
+    till, open_, told = time.time() + 60 * min(10, minutes), {f"{kind}_{i}.lock" for kind, n in KINDS.items() if kind not in OWN for i in range(n)}, 0
     mine, still = [], None
     while time.time() < till:
         still = still or _lock("quiet.lock")  # those who hold a slot and wait for memory stay where they are
