@@ -40,6 +40,7 @@ local Omen = require(script.Omen)
 
 local Hills = {
 	Name = "Hills",
+	Asks = 0.25, -- seconds between two looks into the store; labs/hollow/bench sets 0
 	Dependencies = { "Big", "Land" },
 	OptionalDependencies = { "Dew", "Friends", "Mount", "Story", "Hud" },
 }
@@ -253,10 +254,8 @@ end
 -- ─── What I know ────────────────────────────────────────────────────────────────────
 -- What changes every few minutes is asked for four times a second, not in every frame.
 
-local ASKS = 0.25
-
 local function ask(now: number)
-	if now - known.at < ASKS and now >= known.at then
+	if now - known.at < Hills.Asks and now >= known.at then
 		return
 	end
 	known.at = now
