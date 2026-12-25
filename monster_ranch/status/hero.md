@@ -137,6 +137,6 @@ Newest last. A session that takes this lane over reads the tail first.
   3. Studio, first bus built after 0e8d53c6: is she there after a second; no black picture; trail only at a gallop; the wheel only by a finger on herself; `love`; does she stand out from
      the darker lawn (`Live.DAY = 2.6` was seen before engine's weaker sun; if not, try 2.2); `heroes 1 60` = memory and frame time of thirty (open since the first order).
   4. Waiting for others: ring (my hands in the lap, `build/hold_hands/`, #2896), body (`Mount:Aside`, #2651), engine (`materials.js`, `world.js` of the viewer, changed by me, theirs to
-     commit, #2583; the shelf in `Make.luau` and `Worn.luau`, #2884), home (treat, #2264), shop (sewing, #2265).
+     commit, #2583; its shelf in `Make.luau` and `Worn.luau` is in since 80f11016, my specs have not run with it since), home (treat, #2264), shop (sewing, #2265).
   5. Wear: garlicpress as a back weighed 11,260 triangles before the front of squeakytwist at 02:23Z (10,000 allowed; #3113); it was changed again since and not weighed.
   6. `design/wild/HANDS.md` lines 49, 159, 160 (the lead's) still say that a tap on the monster one rides opens the wheel; it does nothing now.
