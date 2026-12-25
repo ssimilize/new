@@ -374,6 +374,23 @@ return function(t)
 		end)
 	end)
 
+	it("the very first toy is a present, the second one costs", function()
+		local h = boot()
+		local p, Bag, id = h:Join(), h:System("Bag"), Config.FIRST_TOY
+		expect(h:Call(p, "Home.Make", { id = id, have = 0 }).count).toBe(1)
+		h:Advance(1)
+		expect(h:Call(p, "Home.Make", { id = id, have = 0 }).count).toBe(1) -- the answer got lost
+		expect(Bag:Count(p, "thing", id)).toBe(1)
+		h:Advance(1)
+		expect(h:Reject(p, "Home.Make", { id = id, have = 1 })).toBe("Not enough for that yet.")
+		local stars, stuff, n = Rules.price(id)
+		Bag:Add(p, "star", "all", stars, "test")
+		Bag:Add(p, "stuff", stuff, n, "test")
+		h:Advance(1)
+		expect(h:Call(p, "Home.Make", { id = id, have = 1 }).count).toBe(2)
+		expect({ Bag:Count(p, "star", "all"), Bag:Count(p, "stuff", stuff) }).toEqual({ 0, 0 })
+	end)
+
 	it("Home and Bag say what has left the bag", function()
 		local h = boot()
 		local p, spent = h:Join(), {}

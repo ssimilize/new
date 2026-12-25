@@ -55,6 +55,8 @@ return function(T, _Content)
 			Greet = { args = T.struct({ guest = T.id }), rate = 2 },
 			-- What those at home did over night, the nth of this morning: I am there -> { gift = { kind, id, n } }
 			Prank = { args = T.struct({ n = T.integer(1, 2) }), rate = 2 },
+			-- What somebody has kept for her while she was away for long (save: kept): I am at home -> { gift = { kind, id, n } }
+			Kept = { args = T.struct({}), rate = 2 },
 			-- A treat for a visitor that has given its present, once a visit: it likes it here once more -> { food, likes, joined? }
 			Feed = { args = T.struct({ guest = T.id }), rate = 2 },
 			-- The present beside the door after the first house: four bricks in a row -> { slots }
@@ -102,7 +104,8 @@ return function(T, _Content)
 			"Tells", -- { name, act, at }: she wakes at home, and this one says that something has happened to it
 		},
 		-- session: { site = id | false, lights, free, held = false | why the next step waits, morning = { { name, x, z, y?, act? } },
-		-- pranks = { { id, who, x, z, spot, day, done? } }: a new list when a real day turns, also in the middle of the game; up = true: topic Up }; lights of the home, all and those nobody uses
+		-- pranks = { { id, who, x, z, spot, day, done? } }: a new list when a real day turns, also in the middle of the game; up = true: topic Up,
+		-- missed = 0..2: how many of Config.MISSED she was away, set with morning }. profile: kept = false | { kind, id, n } waits for action Kept; lights of the home, all and those nobody uses
 		State = { profile = true, session = true, global = true },
 	}
 end

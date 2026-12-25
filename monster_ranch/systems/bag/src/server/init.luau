@@ -10,6 +10,7 @@
 	                                                   becomes stitches (Land:Stitch)
 	  Bag:Take(player, kind, id, n, why) -> boolean    all of it or nothing; topic Spent
 	  Bag:Count(player, kind, id?) -> n                without id: of all of this kind
+	  Bag:List(player, kind) -> { [id] = n }           a copy
 	  Bag:Room(player, kind) -> n
 	  Bag:RegisterRoom(name, fn(player, kind) -> more) a bigger home, a bigger bag
 ]]
@@ -53,6 +54,10 @@ function Bag:Count(player: any, kind: string, id: string?): number
 		sum += n
 	end
 	return sum
+end
+
+function Bag:List(player: any, kind: string): { [string]: number }
+	return table.clone(shelf(player, kind))
 end
 
 function Bag:Room(player: any, kind: string): number

@@ -4,8 +4,9 @@
 	seen from the gate: one with something to collect and one who needs her. The same pair comes back after sixteen mornings at the earliest.
 
 		Pranks.List, Pranks.ById       { id, kind = "got" | "needs", cast = how many take part at most, icon }
-		Pranks.pick(day, user, names) -> { { id, who = { name } } }      names = friends at home that are smaller than a house, sorted; nobody
-		                                                                 is in two of them; with one friend only one happens
+		Pranks.pick(day, user, names, got?) -> { { id, who = { name } } }      names = friends at home that are smaller than a house, sorted;
+		                                                                 nobody is in two of them; with one friend only one happens. got = id
+		                                                                 of the one with something to collect: it is this one, and the first
 		Pranks.gift(row, day, user) -> kind, id, n      small on purpose: treats of a land one can go to, or a handful of its stuff
 		Pranks.SPOTS                   where, in the frame of the ranch: left and right of the way in from the gate
 ]]
@@ -40,13 +41,21 @@ for _, row in List do
 	table.insert(kinds[row.kind], row)
 end
 
-function Pranks.pick(day: number, user: number, names: { string }): { { id: string, who: { string } } }
+function Pranks.pick(
+	day: number,
+	user: number,
+	names: { string },
+	wanted: string?
+): { { id: string, who: { string } } }
 	local turn = day + user % 97
 	local got, needs = kinds.got, kinds.needs
 	local two = {
 		needs[turn % #needs + 1],
 		got[(turn + turn // #got) % #got + 1],
 	}
+	if wanted then
+		two = { Pranks.ById[wanted], two[1] }
+	end
 	local list, next = {}, if #names > 0 then turn % #names else 0
 	local left = #names
 	for index, row in two do

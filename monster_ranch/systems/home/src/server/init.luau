@@ -23,7 +23,13 @@
 	          down = true: she has been inside a Hollow; before that the second step is not offered
 	          tucks = { [m<n>] = { user } }: a guest has tucked this sleeper in; until she takes the blanket off
 	          asked = false | { line, stuff }: this one is the next to come (Expect), until it is there
-	Session   site = id | false, lights, free, stones, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning),
+	          kept = false | { kind, id, n }: she was away for the second time of Config.MISSED, and somebody has kept this for her; it waits
+	          for action Kept as long as it takes, and there is never a second one meanwhile
+	          toy = true: she has made a toy; the very first one is a present (Config.FIRST_TOY)
+	          tiny = false | { n, day, want = recipe | false, slot? }: who looks for a home under the doorstep (shared/Tiny): a new one each
+	          real day at the most, and one that has found nothing yet stays until it has
+	Session   site = id | false, lights, free, stones, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning; the one
+	          that is told first, the others only get a light), missed = 0..2: how many of the times in Config.MISSED she was away,
 	          pranks = { { id, who = { m<n> }, x, z, spot, day, done? } }: what those at home did over night (shared/Pranks), x and z in the frame
 	          of the ranch. A new list as well when a real day turns while she plays (as soon as she is not at home, or has helped with all)
 	          up = true: she is up, topic Up
@@ -56,7 +62,8 @@
 	                                                 stuff that are missing (Rules.cost, session.Home.stones)
 	  Home:Wished(player, name)                      the wish of this visitor came true: it has no other one while it is here (village)
 	  Home:Morning(name, fn(player) -> { x, z, y?, act? } | nil)      something happened while she was away: when she wakes at home it says so,
-	                                                 four at most; the phones hear cue Tells { name, act, at }
+	                                                 in the order of Config.TOLD, four at most; the phones hear cue Tells
+	                                                 { name, act, at }
 	  Home:Busy(player) -> boolean             she has the hammer out, or a night runs on her ranch
 	  Home:Open(player, owner) -> boolean      may she come in (the gate)? The first time for a pair it asks Roblox
 	  Home:Expect(player, line, stuff) -> boolean    this one comes with the next visitors, even when all places are taken. Only one at a time;
@@ -72,6 +79,7 @@ local replicated = game:GetService("ReplicatedStorage")
 local Calendar = require(replicated.Content.Calendar)
 local Foods = require(replicated.Content.Foods)
 local Table = require(replicated.Content.Big)
+local Decor = require(replicated.Content.Decor)
 local Lands = require(replicated.Content.Lands)
 local Stuffs = require(replicated.Content.Stuffs)
 local Providers = require(replicated.Packages.Providers)
@@ -81,6 +89,7 @@ local Pranks = require(replicated.Systems.Home.Pranks)
 local Rules = require(replicated.Systems.Home.Rules)
 local Stack = require(replicated.Systems.Home.Stack)
 local Things = require(replicated.Systems.Home.Things)
+local Tiny = require(replicated.Systems.Home.Tiny)
 local Undo = require(replicated.Systems.Home.Undo)
 
 local Home = {
@@ -115,6 +124,9 @@ local Home = {
 				kinds = {},
 				outs = {},
 				asked = false,
+				kept = false,
+				toy = false,
+				tiny = false,
 			}
 		end,
 	},
@@ -143,10 +155,13 @@ local later: { [number]: { any } } = {} -- user id -> { { user, done } }: what g
 local laid: { [any]: number } = {} -- the day whose scenes she has had
 local ups: { [any]: any } = {} -- who is not up yet: { left = seconds, from?, woke }
 local UP = { seconds = 25, studs = 3 }
+local blooms: { [any]: string } = {} -- the slot of a flower that opened while she was away
 local owed: { [number]: { any } } = {} -- guest's user id -> { { owner, kind, id, n } }: her light was found while she was away
 local LINES = 1000 -- more than there are: everybody who would come at all
-local wakes: { [any]: any } = {} -- who has just come in: { left = seconds until she stands somewhere, away = seconds she was not here }
+local wakes: { [any]: any } = {} -- who has just come in: { left = seconds until she stands somewhere, away = seconds she was not here, gone = the
+-- same without the kernel's end at seven days }
 local ROW = 3 -- so many at once are a row
+local DOLL = "doll" -- the scene of a morning on which she was missed: they have built her
 local PRANK = "made_cake" -- as much room as this, as large as a horse
 local undo = Undo.new()
 local shining: { [number]: any } = {} -- guest's user id -> { owner = user id, till }: her light burns at that gate
@@ -778,6 +793,34 @@ local function mend(save: any): boolean
 	return changed
 end
 
+-- Somebody a stud high comes to the plank with a suitcase and wishes for one of her small things. Nothing small, nobody today.
+local function wishes(player: any)
+	local save, today = ctx:Section(player), Calendar.day(ctx:Now())
+	local tiny = save.tiny
+	if tiny and (tiny.want or tiny.day >= today) then
+		return
+	end
+	local bag = if Bag.List then Bag:List(player, "thing") else {}
+	save.tiny = {
+		n = tiny and tiny.n or 0,
+		day = today,
+		want = Tiny.pick(save.pieces, bag, today, player.UserId) or false,
+		slot = tiny and tiny.slot or nil,
+	}
+	ctx:Dirty(player, "tiny")
+end
+
+-- The owner has put something down: it moves in, when that is what it wished for.
+local function settles(player: any, owner: any)
+	local save, tiny = ctx:Section(owner), ctx:Section(owner).tiny
+	local slot = player == owner and tiny and tiny.want and Tiny.met(save.pieces, tiny.want)
+	if slot then
+		tiny.n, tiny.slot, tiny.want, tiny.day = tiny.n + 1, slot, false, Calendar.day(ctx:Now())
+		ctx:Dirty(owner, "tiny")
+		Bag:Add(owner, "star", "all", Tiny.STARS, "tiny")
+	end
+end
+
 local function unpack(player: any, owner: any, args: any): any
 	local save = ctx:Section(owner)
 	local list = save.cases[args.case]
@@ -840,6 +883,7 @@ local function unpack(player: any, owner: any, args: any): any
 		lights(owner)
 	end
 	ctx.Bus:Publish("Placed", player, { slot = slots[1], recipe = args.recipe, owner = owner.UserId })
+	settles(player, owner)
 	return { slot = slots[1] }
 end
 
@@ -932,6 +976,7 @@ local function place(player: any, args: any)
 	local slot = put(owner, args.recipe, args, by)
 	gives(player, owner, { slot })
 	placed(player, owner, slot, args.recipe)
+	settles(player, owner)
 	dew(player, "build")
 	if owner == player then
 		remember(player, "house")
@@ -955,6 +1000,7 @@ local function move(player: any, args: any)
 	note(player, owner, { how = "move", slot = args.slot, was = was, now = whereof(piece) })
 	ctx:Dirty(owner, "pieces", args.slot)
 	changed(owner)
+	settles(player, owner)
 	return { slot = args.slot }
 end
 
@@ -1345,15 +1391,26 @@ local function make(player: any, args: any)
 		return { count = count } -- made already, the answer got lost
 	end
 	local stars, stuff, n = Rules.price(args.id)
+	local save = ctx:Section(player)
+	local free = args.id == Config.FIRST_TOY and not save.toy
 	if not stars then
 		ctx:Fail("Somebody has to find this one.")
 	elseif Bag:Room(player, "thing") < 1 then
 		ctx:Fail("The bag is full.")
-	elseif Bag:Count(player, "star", "all") < stars or Bag:Count(player, "stuff", stuff) < (n :: number) then
+	elseif
+		not free
+		and (Bag:Count(player, "star", "all") < stars or Bag:Count(player, "stuff", stuff) < (n :: number))
+	then
 		ctx:Fail("Not enough for that yet.")
 	end
-	Bag:Take(player, "star", "all", stars, "toy")
-	Bag:Take(player, "stuff", stuff, n, "toy")
+	if not free then
+		Bag:Take(player, "star", "all", stars, "toy")
+		Bag:Take(player, "stuff", stuff, n, "toy")
+	end
+	if not save.toy then
+		save.toy = true
+		ctx:Dirty(player, "toy")
+	end
 	Bag:Add(player, "thing", args.id, 1, "made")
 	return { count = count + 1 }
 end
@@ -1806,8 +1863,8 @@ local function enter(player: any, frame: CFrame, walks: boolean): (number, numbe
 	return at.X, at.Z
 end
 
--- What those who stayed at home have been up to: two scenes near the gate, on free ground.
-local function prank(player: any)
+-- What those who stayed at home have been up to: two scenes near the gate, on free ground. got: one of them is this one (Pranks.pick).
+local function prank(player: any, got: string?)
 	local save, names = ctx:Section(player), {}
 	local today = Calendar.day(ctx:Now())
 	for id, pal in Home:Pals(player) do
@@ -1817,7 +1874,7 @@ local function prank(player: any)
 	end
 	table.sort(names)
 	local list, stands = {}, table.clone(save.pieces)
-	for index, one in Pranks.pick(today, player.UserId, names) do
+	for index, one in Pranks.pick(today, player.UserId, names, got) do
 		if gave(player, "prank" .. index) then
 			continue -- she was away for a cup of tea: this one is over for today
 		end
@@ -1876,16 +1933,78 @@ local function helped(player: any, args: any)
 	return { gift = one.done }
 end
 
--- What has happened meanwhile: everybody who knows something has one word, the first four are heard.
-local function morning(player: any)
-	local tells = {}
+-- How many of the times in Config.MISSED she was away. By the save: the kernel's awaySeconds ends at seven days.
+local function missing(seconds: number): number
+	local n = 0
+	for _, since in Config.MISSED do
+		n += if seconds >= since then 1 else 0
+	end
+	return n
+end
+
+-- What has happened meanwhile: everybody who knows something has one word. The first is told, the next ones only get a light. When she
+-- was missed, those who dance round the one they have built come before all.
+local function morning(player: any, missed: number)
+	local tells, order = {}, {}
 	for _, one in dawns:List(player) do
-		if #tells < Config.TELLS and type(one) == "table" and one.x and one.z then
-			table.insert(tells, { name = one.name, x = one.x, z = one.z, y = one.y, act = one.act })
+		if type(one) == "table" and one.x and one.z then
+			local tell = { name = one.name, x = one.x, z = one.z, y = one.y, act = one.act }
+			local scene = string.match(one.name, "^prank") ~= nil
+			table.insert(tells, tell)
+			order[tell] = #tells / 1000
+				+ if scene
+						and missed > 0
+						and one.act == DOLL
+					then 0
+					elseif scene then #Config.TOLD + 2
+					else table.find(Config.TOLD, one.name) or #Config.TOLD + 1
 		end
 	end
-	ctx:Session(player).morning = tells
+	table.sort(tells, function(a, b)
+		return order[a] < order[b]
+	end)
+	for index = #tells, Config.TELLS + 1, -1 do
+		tells[index] = nil
+	end
+	local session = ctx:Session(player)
+	session.morning, session.missed = tells, missed
 	ctx:DirtySession(player, "morning")
+	ctx:DirtySession(player, "missed")
+end
+
+-- One thing for the home from a land that is open, of a kind that has not stood here yet, if there is one left.
+local function keeps(player: any)
+	local save, all, new = ctx:Section(player), {}, {}
+	for _, row in Decor.List do
+		if Lands.open(row.world) and Rules.price(row.id) then
+			table.insert(all, row.id)
+			if not save.kinds[row.id] then
+				table.insert(new, row.id)
+			end
+		end
+	end
+	local list = if #new > 0 then new else all
+	if #list > 0 then
+		local at = Calendar.day(ctx:Now()) * 211 + player.UserId
+		save.kept = { kind = "thing", id = list[at % #list + 1], n = 1 }
+		ctx:Dirty(player, "kept")
+	end
+end
+
+local function takeKept(player: any)
+	local save = ctx:Section(player)
+	local gift = save.kept
+	if not gift then
+		ctx:Fail("Not just now.")
+	elseif not near(player, player, Config.FENCE) then
+		ctx:Fail("It is too far away.")
+	elseif Bag:Room(player, gift.kind) < gift.n then
+		ctx:Fail("The bag is full.") -- it waits
+	end
+	save.kept = false
+	ctx:Dirty(player, "kept")
+	Bag:Add(player, gift.kind, gift.id, gift.n, "kept")
+	return { gift = gift }
 end
 
 function Home:Morning(name: string, fn: (any) -> any)
@@ -1931,8 +2050,9 @@ local function wake(player: any)
 			enter(player, frame, walks)
 			wait.woke = true
 			if not short then
-				prank(player)
-				morning(player)
+				local missed = missing(one.gone)
+				prank(player, if missed > 0 then DOLL else nil)
+				morning(player, missed)
 			end
 		end
 	end
@@ -2123,6 +2243,7 @@ local function giant(player: any, seen: boolean, seconds: number?)
 	local site = Home:Site(player)
 	if
 		save.at == 2
+		and ctx:Session(player).up -- not under the film of her morning
 		and site
 		and not hushed[player.UserId]
 		and not Mount:Busy(player)
@@ -2421,7 +2542,16 @@ function Home.Init(context)
 			return { x = x, z = z, act = one.id }
 		end)
 	end
+	Home:Morning("bloom", function(player)
+		local spot = blooms[player] and Stack.spot(Home:Pieces(player), blooms[player])
+		if not spot then
+			return nil
+		end
+		local x, z = Home:Spot(player, spot.x, spot.z)
+		return { x = x, z = z, act = "bloom" }
+	end)
 	ctx.Net:Handle("Prank", helped)
+	ctx.Net:Handle("Kept", takeKept)
 	ctx.Net:Handle("Light", light)
 	ctx.Net:Handle("Found", found)
 	ctx.Net:Handle("Tuck", tuck)
@@ -2519,6 +2649,7 @@ function Home.Init(context)
 			sprout(player)
 			remind(player)
 			turned(player)
+			wishes(player)
 			if Land.Hour and (Land:Hour() >= 22 or Land:Hour() < 5) then
 				for id in Home:Pals(player) do
 					remember(player, "nap", id) -- it sleeps at home for the first time
@@ -2531,7 +2662,13 @@ end
 
 function Home.PlayerAdded(player, info)
 	local save, session = ctx:Section(player), ctx:Session(player)
-	owners[player.UserId], wakes[player] = player, { left = 2, away = info.awaySeconds }
+	owners[player.UserId], wakes[player] =
+		player,
+		{
+			left = 2,
+			away = info.awaySeconds,
+			gone = if info.lastSeen > 0 then ctx:Now() - info.lastSeen else 0,
+		}
 	laid[player] = Calendar.day(if info.lastSeen > 0 then info.lastSeen else ctx:Now())
 	if not save.down then -- a save that is older than `down`: she has been there when one of hers remembers it
 		for _, id in Friends:List(player) do
@@ -2586,7 +2723,20 @@ function Home.PlayerAdded(player, info)
 			tall[player.UserId] = nil
 		end
 	end
+	if not save.kept and missing(wakes[player].gone) >= #Config.MISSED then
+		keeps(player)
+	end
+	local seeds = {}
+	for slot, piece in save.pieces do
+		seeds[slot] = piece.recipe == Config.SEED.id or nil
+	end
 	sprout(player)
+	for slot in seeds do
+		if save.pieces[slot].recipe ~= Config.SEED.id and (not blooms[player] or slot < blooms[player]) then
+			blooms[player] = slot -- of several the same one each time
+		end
+	end
+	wishes(player)
 	gifts(player) -- for steps she took before there was such a gift
 	ctx:Dirty(player)
 	lights(player)
@@ -2629,6 +2779,7 @@ function Home.PlayerRemoving(player)
 	end
 	owners[player.UserId], wakes[player], stood[player], answers[player] = nil, nil, nil, nil
 	tall[player.UserId], later[player.UserId], laid[player], ups[player] = nil, nil, nil, nil
+	blooms[player] = nil
 	local site = Home:Site(player)
 	if site then
 		ctx:Global().sites[site.id] = false
