@@ -8,7 +8,7 @@ local Big = require(game:GetService("ReplicatedStorage").Content.Big)
 
 local Config = {
 	BOW = 1.1, -- seconds in which both hop in and bow; then the first beat begins
-	STAY = 4, -- ... and so many more at most while a body of the two has not come to her phone yet
+	STAY = 6, -- ... and so many more at most while a body of the two has not come to her phone yet
 	CLOSE = 0.2, -- answers close so long before the clash: both run at each other
 	GRACE = 0.15, -- a tap that was on its way when they closed still counts
 	LEAD = 0.3, -- the server says what the wild one becomes so long before it does: it pops on the music everywhere
@@ -37,9 +37,11 @@ local Config = {
 	LEAST = 0.8, -- seconds between its change and the closing, however short the beat is
 	SHOW = 1.7, -- somebody becomes smaller or sits down: the next beat waits for it
 	REST = 2, -- one of a team sits down and the next one hops in
-	OVER = 1.4, -- the last star turns round its head, then the fight is gone
+	OVER = 2.6, -- after the last clash: that is played for up to 1.35 s, then one bows and the other one dances, then the fight is gone
 	FILM = 0.8, -- ... and so much later when the film has run back
 	TELL = 1, -- ... or when she sees for the first time what this stuff does (NUMBERS.md 20.9)
+
+	HUG = 2.1, -- ... or when it has lost all of it in the body it loves: they roll over each other through the grass
 
 	MOST = 4, -- players against one
 	HELP = 60, -- seconds of a fight against a wild one: from then on everybody may walk in

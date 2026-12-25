@@ -472,6 +472,11 @@ local function learn(fight: any, bout: any, over: any): { [string]: boolean }?
 	return new
 end
 
+-- All that it had to lose it has lost in the body it loves.
+local function loved(fight: any, person: any): boolean
+	return person.hearts > 0 and person.hearts >= fight.foe.size
+end
+
 function hooks.beat(bout, result, answers)
 	local fight = fights[bout.id]
 	if bout.kind == "wild" and not fight.alone and ctx:Exact() - fight.began > Config.HELP then
@@ -548,6 +553,15 @@ function hooks.beat(bout, result, answers)
 			ctx:Global().fights[bout.id].sides[uid].hearts = person.hearts
 		end
 	end
+	local hugs = nil -- it has become a kitten in the bodies she is loved in, every time: that is how it ends (client/Hug)
+	if result.over == "us" then
+		for uid, person in fight.people do
+			if loved(fight, person) then
+				hugs = hugs or {}
+				hugs[uid] = true
+			end
+		end
+	end
 	local told = {
 		fight = bout.id,
 		beat = bout.beat,
@@ -566,11 +580,12 @@ function hooks.beat(bout, result, answers)
 		foeStars = result.foeStars,
 		foeIndex = result.foeIndex,
 		learnt = learn(fight, bout, result.over),
+		hugs = hugs,
 	}
 	for _, person in fight.people do
 		ctx.Net:Fire(person.player, "Beat", told)
 	end
-	return if told.learnt then Config.TELL else nil
+	return if hugs then Config.HUG elseif told.learnt then Config.TELL else nil
 end
 
 local function pay(player: any, foe: any)
@@ -599,7 +614,7 @@ local function say(fight: any, person: any, told: any)
 		beats = fight.bout.beat,
 		lights = person.got or 0,
 		hearts = hearts,
-		loved = hearts > 0 and hearts >= foe.size,
+		loved = told.won and loved(fight, person),
 		-- Won against a wild one by one monster that stood there alone, no friend and nobody on the bench: the line of hers.
 		alone = told.won
 			and fight.bout.kind == "wild"

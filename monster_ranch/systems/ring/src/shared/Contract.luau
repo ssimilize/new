@@ -36,7 +36,7 @@ return function(T, _Content)
 			Lend = { args = T.struct({ fight = fight, user = T.userId }), rate = 3 },
 
 			Flee = { args = T.struct({ fight = fight }), rate = 1 },
-			-- A body of the two has not come to my phone yet: the bow waits for it, 4 s at most, in each fight once; here = now it has
+			-- A body of the two has not come to my phone yet: the bow waits for it, 6 s at most, in each fight once; here = now it has
 			Stay = { args = T.struct({ fight = fight, here = T.boolean }), rate = 2 },
 			-- Against another player; cup = the Big both may use. When she has asked me: yes -> { fight? }
 
@@ -58,6 +58,7 @@ return function(T, _Content)
 			"Nose",
 			-- { fight, beat, at, foe = body, sides = { u<id> = { body, won, tie, even?, spared, power?, gain, got, stars, id, monster, hearts?, shows?, slid?, sprung? } },
 			-- lost, shaken, lights, rests, power | false, shows?, slid?, sprung?, over | false, foeStars, foeIndex, learnt? = { u<id> = true } }
+			-- hugs = { [u<id>] = true } | nil at the end: it has lost all of it in the body it loves (client/Hug), Config.HUG seconds more;
 			-- hearts = it popped in the body it loves: so many she has now; even = a tie that cost nobody a star; shows = its stuff did what it does; slid = its power slid off foil; sprung = its echo hit;
 			-- learnt = with this end they know for the first time what this stuff does: the strip of its habit is told (Hud:Trick)
 			"Beat",

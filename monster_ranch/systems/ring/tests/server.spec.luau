@@ -529,7 +529,7 @@ return function(t)
 				m.h:Advance(0.05)
 			end
 			m.h:Call(p, "Ring.Flee", { fight = id })
-			m.h:Advance(3)
+			m.h:Advance(Config.OVER + 2.5)
 			expect(m.log[#m.log].detail.won).toBe(true)
 			expect(m.log[#m.log].detail.first).toBe(true)
 			expect(m:Row(p)).toBeNil()
@@ -608,7 +608,7 @@ return function(t)
 					end
 					m.h:Advance(0.4)
 				end
-				m.h:Advance(3)
+				m.h:Advance(Config.OVER + 2.5)
 				local told = {}
 				for _, one in m.log do
 					if one.topic == "Over" then
@@ -828,7 +828,7 @@ return function(t)
 				m.h:Invoke(p, "Ring.Answer", { fight = id, beat = row.beat, size = m:Wrong(p) })
 				m.h:Advance(0.5)
 			end
-			m.h:Advance(3)
+			m.h:Advance(Config.OVER + 2.5)
 			local told = m.log[#m.log]
 			expect(told.topic).toBe("Over")
 			expect(told.detail.won).toBe(false)
@@ -950,7 +950,7 @@ return function(t)
 				m.h:Call(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = m:Right(p) })
 				m:Next(p)
 			end
-			m.h:Advance(4)
+			m.h:Advance(Config.OVER + Config.HUG + 2)
 			local over = m.log[#m.log].detail
 			expect(over.won).toBe(true)
 			return love, over, events(m, p)

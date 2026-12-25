@@ -35,6 +35,7 @@ local Fighter = require(script.Parent.Fighter)
 local Glass = require(script.Parent.Glass)
 local Laws = require(ReplicatedStorage.Systems.Ring.Laws)
 
+local Hug = require(script.Parent.Hug)
 local Lens = require(script.Parent.Lens)
 local Magic = require(script.Parent.Magic)
 local Nose = require(script.Parent.Nose)
@@ -1265,6 +1266,24 @@ function Show:_finish(event)
 		self:_tell()
 		return
 	end
+	local hugs = won and event.hugs
+	local lover = hugs and (hugs[self.uid] and me or self.people[next(hugs)])
+	if lover then
+		-- All its hearts: no bow and no dance, it jumps into her arms.
+		if lover.size > 0 then
+			self:_pop(lover, 0)
+		end
+		for _, person in self.people do
+			if person ~= lover then
+				person.fighter:Act("dance", 6)
+			end
+		end
+		self.hug = Hug.new(self.stand, lover.fighter, self.it, not self.ctx.Prefs.Motion())
+		self.ctx.Stage.Moment("ring.win", self.stand:World(self.it.at), {})
+		self.ctx.Stage.Band:RingOver("won")
+		self:_tell()
+		return
+	end
 	local up, down = if won then mine else self.it, if won then self.it else mine
 	if down then
 		down:Act("sit")
@@ -1512,6 +1531,9 @@ function Show:Step(dt: number, now: number): any
 	self:_meeting(dt)
 	self:_beside(dt)
 	self:_trots(dt)
+	if self.hug then
+		self.hug:Step(dt)
+	end
 
 	-- Whoever is not popping and not fighting glides to where the new pair wants it.
 	local soft = 1 - math.exp(-dt * 9)
