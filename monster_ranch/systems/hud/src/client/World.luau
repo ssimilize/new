@@ -111,7 +111,7 @@ return function(ctx: any, Kit: any, tools: any): any
 		made.destroy = Make.mount(tools.layer(), function()
 			made.button = Kit.Button({
 				Name = "Offer",
-				Icon = if one.art then nil else one.icon,
+				Icon = if one.art or one.picture then nil else one.icon,
 				Tone = "main",
 				Size = 54,
 				Wants = true,
@@ -142,16 +142,32 @@ return function(ctx: any, Kit: any, tools: any): any
 						ZIndex = 1,
 					}),
 					made.button,
-					one.art and Make("Frame", { -- lies on the button and lets the finger through
-						Name = "Face",
-						BackgroundTransparency = 1,
-						Active = false,
-						AnchorPoint = V2(0.5, 0.5),
-						Position = UDim2.fromOffset(30, 27),
-						Size = UDim2.fromOffset(40, 40),
-						ZIndex = 3,
-						Children = { one.art(40) },
-					}) or nil,
+					(one.art or one.picture)
+							and Make("Frame", { -- lies on the button and lets the finger through
+								Name = "Face",
+								BackgroundTransparency = 1,
+								Active = false,
+								AnchorPoint = V2(0.5, 0.5),
+								Position = UDim2.fromOffset(30, 27),
+								Size = UDim2.fromOffset(40, 40),
+								ZIndex = 3,
+								Children = {
+									if one.art
+										then one.art(40)
+										else Kit.Picture({
+											Name = "Who",
+											Bare = true,
+											Size = 50,
+											AnchorPoint = V2(0.5, 0.5),
+											Position = UDim2.fromScale(0.5, 0.5),
+											Line = one.picture.line,
+											Form = one.picture.form,
+											Coat = one.picture.coat,
+											Stuff = one.picture.stuff,
+										}),
+								},
+							})
+						or nil,
 					function()
 						if not tools.keys() then
 							return nil

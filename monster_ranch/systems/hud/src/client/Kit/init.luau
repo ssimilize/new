@@ -1486,21 +1486,23 @@ end
 
 --[[
 	An embroidery hoop with a living critter in it. Costs a body in a ViewportFrame: a few on a page, never a grid of them
-	(there Kit.Outline). Still = true: the felt piece instead of the critter, in the same hoop.
+	(there Kit.Outline). Still = true: the felt piece instead of the critter, in the same hoop. Bare = true: no hoop.
 ]]
 function Kit.Picture(props: any): any
 	local size = props.Size or 96
-	local ring = size * 0.075
-	local hoop = painted(function()
-		local stuff = Kit.Stuff()
-		return {
-			key = "hoop" .. size .. stuff.id,
-			air = AIR,
-			paint = function(density: number, pause: any)
-				return Painter.hoop(size, { stuff = stuff }, density, pause)
-			end,
-		}
-	end, { Name = "Hoop", ZIndex = 0 })
+	local ring = if props.Bare then 0 else size * 0.075
+	local hoop = not props.Bare
+			and painted(function()
+				local stuff = Kit.Stuff()
+				return {
+					key = "hoop" .. size .. stuff.id,
+					air = AIR,
+					paint = function(density: number, pause: any)
+						return Painter.hoop(size, { stuff = stuff }, density, pause)
+					end,
+				}
+			end, { Name = "Hoop", ZIndex = 0 })
+		or nil
 	return Make(
 		"Frame",
 		place(props, {

@@ -213,6 +213,7 @@ return {
 					return
 				end
 				away(true)
+				ctx.Cue:Publish("Shutter")
 				task.delay(0.12, function() -- the buttons are gone from the glass
 					shoot(function(id)
 						if not alive then

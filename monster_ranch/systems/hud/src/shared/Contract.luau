@@ -23,6 +23,7 @@ return function(T, _Content)
 		State = { profile = true, session = true },
 		Cues = {
 			"Photo", -- { land, size }: a photo was taken in photo mode; the first one is a memory
+			"Shutter", -- the shutter of photo mode is pressed: the picture is taken 0.12 s from now
 			"Prompted", -- id | nil: which offer is on the screen
 		},
 	}

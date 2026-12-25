@@ -24,6 +24,7 @@ return function(s)
 		for i, x in { -18, -10, 20 } do
 			local away = Hud:Offer("gift", {
 				icon = "gift",
+				picture = if i == 3 then { line = "cometkit", form = 1 } else nil, -- who works there looks out
 				x = x,
 				y = 20,
 				z = 0,

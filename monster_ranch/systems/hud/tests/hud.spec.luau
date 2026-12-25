@@ -442,6 +442,24 @@ return function(t)
 			c:Press("E")
 			c:Advance(0.3)
 			expect(said).toEqual({ "near", "loud", "far" })
+			local who = Hud:Offer("who", {
+				icon = "egg",
+				picture = { line = "cometkit", form = 1 },
+				x = at.X,
+				z = at.Z,
+				reach = 20,
+				order = 9,
+				fn = function()
+					table.insert(said, "who")
+				end,
+			})
+			c:Advance(1)
+			expect(find(find(layer, "Prompt"), "Who") ~= nil).toBe(true) -- she looks out, and the finger goes through her
+			c:Click(find(find(layer, "Prompt"), "Offer"))
+			c:Advance(0.3)
+			expect(said[4]).toBe("who")
+			who()
+			c:Advance(0.5)
 			Hud:Quiet("film", true)
 			c:Advance(0.5)
 			expect(find(layer, "Prompt")).toBeNil()
@@ -961,6 +979,11 @@ return function(t)
 		it("takes a photo without anything in the way and tells who remembers", function()
 			local c, Hud = boot()
 			local told
+			local pressed = 0
+			c.kernel:_cue("Hud.Shutter"):Connect(function()
+				pressed += 1
+				expect(told).toBeNil() -- before the picture, not after it
+			end)
 			c.kernel:_cue("Hud.Photo"):Connect(function(what)
 				told = what
 			end)
@@ -972,6 +995,7 @@ return function(t)
 			expect(find(c.playerGui, "Shutter")).toBeNil()
 			c:Advance(3)
 			expect(told and told.land).toBe("toon")
+			expect(pressed).toBe(1)
 			expect(find(c.playerGui, "Print") ~= nil).toBe(true)
 			c:Click(find(c.playerGui, "Again"))
 			c:Advance(0.3)
