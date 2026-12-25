@@ -41,6 +41,7 @@ export type Place = {
 	x: number,
 	z: number,
 	turn: number?, -- radians around y; the front looks to (sin, cos)
+	spots: { { number } }?, -- where it stands on other days: x, z, turn. Not for a kind with a way, beds, a bank, or for two (its pin is fixed)
 	problem: string?,
 	wide: number?,
 	who: string?,
@@ -528,11 +529,24 @@ return {
 			{ id = "snore_meadow", kind = "organ", x = -330, z = -440, turn = 0.64 },
 			{ id = "snail_scale", kind = "scales", x = -450, z = -210, turn = 1.2 },
 			{ id = "brook_picture", kind = "picture", x = 160, z = 140, turn = -math.pi / 3 },
-			{ id = "sun_shade", kind = "lamps", x = -262, z = -240 },
+			{
+				id = "sun_shade",
+				kind = "lamps",
+				x = -262,
+				z = -240,
+				spots = { { -180, 300, 0.52 }, { 180, 260, 1.05 } },
+			},
 			{ id = "flower_door", kind = "flower", x = -60, z = -470 },
 			{ id = "big_turnip", kind = "turnip", x = 100, z = -60 },
-			{ id = "hedge_cart", kind = "rope", x = 440, z = 70, turn = -1.57 },
-			{ id = "picnic", kind = "picnic", x = 200, z = -450 },
+			{
+				id = "hedge_cart",
+				kind = "rope",
+				x = 440,
+				z = 70,
+				turn = -1.57,
+				spots = { { 460, 460, -2.36 }, { 460, -360, -0.91 } },
+			},
+			{ id = "picnic", kind = "picnic", x = 200, z = -450, spots = { { -240, 140, 1.92 } } },
 			{
 				id = "goose_crossing",
 				kind = "herd",
@@ -563,7 +577,15 @@ return {
 					{ 340, -200 },
 				},
 			},
-			{ id = "three_rocks", kind = "copy", x = 320, z = -480, turn = -0.6, wide = 20 },
+			{
+				id = "three_rocks",
+				kind = "copy",
+				x = 320,
+				z = -480,
+				turn = -0.6,
+				wide = 20,
+				spots = { { -180, -20, 1.05 }, { 240, 460, -2.97 } },
+			},
 			{
 				id = "runaway_sack",
 				kind = "dash",
@@ -621,7 +643,14 @@ return {
 					{ 15, -300 },
 				},
 			},
-			{ id = "stump_count", kind = "seek", x = 320, z = 262, turn = -1.2 },
+			{
+				id = "stump_count",
+				kind = "seek",
+				x = 320,
+				z = 262,
+				turn = -1.2,
+				spots = { { -160, -180, 0.52 }, { -480, 60, 1.22 } },
+			},
 			{ id = "stuck_giant", kind = "cork", x = 126, z = -236 },
 			{ id = "big_pan", kind = "sumo", x = 240, z = -145, turn = 0.9 },
 			{ id = "pudding_pond", kind = "pudding", x = 440, z = -440, turn = -0.8 },
@@ -631,12 +660,26 @@ return {
 			-- on her belly, over the whole land, and Toon behind the seam
 			{ id = "snore_pillow", kind = "organ", x = -440, z = -320, turn = 0.94 },
 			{ id = "belly_look", kind = "lookout", x = -40, z = 0, turn = 1.57 },
-			{ id = "lint_house", kind = "keyhole", x = 280, z = -500, turn = 0.4 },
+			{
+				id = "lint_house",
+				kind = "keyhole",
+				x = 280,
+				z = -500,
+				turn = 0.4,
+				spots = { { -400, 440, -2.97 } },
+			},
 			{ id = "belly_picture", kind = "picture", x = 300, z = 80, turn = -math.pi * 2 / 3 },
 			{ id = "pillow_scale", kind = "scales", x = 235, z = -30, turn = -1.57 },
 			{ id = "three_cushions", kind = "copy", x = -160, z = 480, turn = 1.57, wide = 20 },
 			{ id = "stuffed_burrow", kind = "cork", x = -296, z = 206 },
-			{ id = "button_count", kind = "seek", x = -250, z = 400, turn = 1.8 },
+			{
+				id = "button_count",
+				kind = "seek",
+				x = -250,
+				z = 400,
+				turn = 1.8,
+				spots = { { 200, 60, -1.92 } },
+			},
 			{
 				id = "hem_race",
 				kind = "race",
@@ -705,14 +748,36 @@ return {
 		jelly = {
 			{ id = "snore_pearl", kind = "organ", x = -60, z = 470, turn = 3.01 },
 			{ id = "lagoon_look", kind = "lookout", x = -180, z = -380, turn = 0.35 },
-			{ id = "syrup_house", kind = "keyhole", x = -200, z = 460, turn = -1.57 },
+			{
+				id = "syrup_house",
+				kind = "keyhole",
+				x = -200,
+				z = 460,
+				turn = -1.57,
+				spots = { { 120, -400, 0 }, { 460, -420, -0.83 } },
+			},
 			{ id = "shore_picture", kind = "picture", x = 340, z = 140, turn = math.pi * 5 / 6 },
 			-- the shore before Aunt Pancake
 			{ id = "drop_lamps", kind = "lamps", x = 395, z = -55 },
 			{ id = "syrup_cart", kind = "rope", x = 425, z = 50, turn = -1 },
 			{ id = "cream_bowl", kind = "pudding", x = 320, z = -240, turn = 0.9 },
-			{ id = "wobble_scale", kind = "scales", x = 395, z = -180, turn = -1.57 },
-			{ id = "three_drops", kind = "copy", x = 200, z = -380, turn = -1.57, wide = 20 },
+			{
+				id = "wobble_scale",
+				kind = "scales",
+				x = 395,
+				z = -180,
+				turn = -1.57,
+				spots = { { -500, -440, 0.85 }, { 220, -440, -0.52 } },
+			},
+			{
+				id = "three_drops",
+				kind = "copy",
+				x = 200,
+				z = -380,
+				turn = -1.57,
+				wide = 20,
+				spots = { { -440, -300, 0.97 }, { -300, 260, 0.87 } },
+			},
 			{
 				id = "ring_race",
 				kind = "race",
@@ -754,7 +819,14 @@ return {
 				},
 			},
 			{ id = "stuck_sweet", kind = "cork", x = 210, z = 390 },
-			{ id = "candy_count", kind = "seek", x = 345, z = 235, turn = -2.3 },
+			{
+				id = "candy_count",
+				kind = "seek",
+				x = 345,
+				z = 235,
+				turn = -2.3,
+				spots = { { 260, -360, -0.7 }, { -500, -380, 0.92 } },
+			},
 			{ id = "jam_pan", kind = "sumo", x = -220, z = 345, turn = 0.4 },
 			{
 				id = "sugar_sack",
@@ -872,5 +944,6 @@ return {
 	STAMP = 2, -- the body whose stamp wakes who is still asleep (content/Firsts)
 	FEAST = 9, -- seconds a solved one is celebrated before its rest begins
 	REST = 90, -- when a kind does not say how long
+	UNSEEN = 300, -- studs: with somebody so near a place does not move to its spot of the new day
 	WAITS = 90, -- studs: somebody so near who has not done it today does not wait for its rest
 }

@@ -467,13 +467,24 @@ end
 
 -- ─── Life ────────────────────────────────────────────────────────────────────────────
 
--- The next one happens here.
+-- Nobody sees it go, and nobody sees it come.
+local function unseen(place: any, n: number): boolean
+	local to = place.all[n]
+	return #shelf.Mount:Within(place.x, place.z, Config.UNSEEN) == 0
+		and #shelf.Mount:Within(to.x, to.z, Config.UNSEEN) == 0
+end
+
+-- The next one happens here, or where it stands today.
 local function open(place: any)
 	times[place.id] = (times[place.id] or 0) + 1
 	Flags.Fresh(place.id)
 	local before = ctx:Global().open[place.id]
 	if before and kinds[place.kind].Close then
 		kinds[place.kind].Close(shelf, place, before.now)
+	end
+	local spot = Rules.spot(place, Rules.day(ctx:Exact()))
+	if spot and spot ~= place.spot and (not place.spot or unseen(place, spot)) then
+		Rules.move(place, spot)
 	end
 	local seed = Rng.seed(place.id, Rules.day(ctx:Exact()), times[place.id])
 	local kind = kinds[place.kind]
@@ -482,6 +493,7 @@ local function open(place: any)
 		land = place.land,
 		x = place.x,
 		z = place.z,
+		spot = place.spot,
 		seed = seed,
 		till = false,
 		now = if kind.Open then kind.Open(shelf, place, seed) else {},
@@ -544,7 +556,12 @@ local function step(seconds: number)
 			busy[this.task] = true
 		end
 	end
+	local day = Rules.day(time)
 	for id, place in places do
+		local spot = place.spot and Rules.spot(place, day)
+		if spot and spot ~= place.spot and not busy[id] and unseen(place, spot) then
+			open(place) -- a new day: it stands somewhere else
+		end
 		local state = ctx:Global().open[id]
 		local kind = Config.KINDS[place.kind]
 		Sleep.two(state, place)

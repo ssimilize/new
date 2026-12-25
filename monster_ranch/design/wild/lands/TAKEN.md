@@ -35,3 +35,22 @@ What was there before this page: `PLACES` in `systems/tasks/src/shared/Config.lu
 | jelly | 395 | -55 | 24 | lamps that go out (`tasks`, `drop_lamps`) | games |
 | jelly | 425 | 50 | 28 | the moles' cart (`tasks`, `syrup_cart`), pulled along turn -1 | games |
 | jelly | 320 | -240 | 40 | the bowl with the skin that breaks (`tasks`, `cream_bowl`) | games |
+| toon | -180 | 300 | 24 | `lamps` stands here on some days (`tasks`, `sun_shade`) | games |
+| toon | 180 | 260 | 24 | `lamps` stands here on some days (`tasks`, `sun_shade`) | games |
+| toon | 460 | 460 | 30 | `rope` stands here on some days (`tasks`, `hedge_cart`) | games |
+| toon | 460 | -360 | 30 | `rope` stands here on some days (`tasks`, `hedge_cart`) | games |
+| toon | -240 | 140 | 30 | `picnic` stands here on some days (`tasks`, `picnic`) | games |
+| toon | -180 | -20 | 22 | `copy` stands here on some days (`tasks`, `three_rocks`) | games |
+| toon | 240 | 460 | 22 | `copy` stands here on some days (`tasks`, `three_rocks`) | games |
+| toon | -160 | -180 | 22 | `seek` stands here on some days (`tasks`, `stump_count`) | games |
+| toon | -480 | 60 | 22 | `seek` stands here on some days (`tasks`, `stump_count`) | games |
+| plush | -400 | 440 | 20 | `keyhole` stands here on some days (`tasks`, `lint_house`) | games |
+| plush | 200 | 60 | 22 | `seek` stands here on some days (`tasks`, `button_count`) | games |
+| jelly | 120 | -400 | 20 | `keyhole` stands here on some days (`tasks`, `syrup_house`) | games |
+| jelly | 460 | -420 | 20 | `keyhole` stands here on some days (`tasks`, `syrup_house`) | games |
+| jelly | -500 | -440 | 20 | `scales` stands here on some days (`tasks`, `wobble_scale`) | games |
+| jelly | 220 | -440 | 20 | `scales` stands here on some days (`tasks`, `wobble_scale`) | games |
+| jelly | -440 | -300 | 22 | `copy` stands here on some days (`tasks`, `three_drops`) | games |
+| jelly | -300 | 260 | 22 | `copy` stands here on some days (`tasks`, `three_drops`) | games |
+| jelly | 260 | -360 | 22 | `seek` stands here on some days (`tasks`, `candy_count`) | games |
+| jelly | -500 | -380 | 22 | `seek` stands here on some days (`tasks`, `candy_count`) | games |

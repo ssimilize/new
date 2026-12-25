@@ -9,6 +9,8 @@
 	  Rules.world(spot) -> { x, z }     spot = { land, x, z }
 	  Rules.two(land?) -> { place }     the games for two (Config two = true): a pin on the map when a friend is here
 	  Rules.places() -> { place }       all rows of Config.PLACES, in the world, each with its land and world = the row of content/Lands
+	  Rules.spot(place, day) -> n | nil      where it stands on this game day, of the spots it has (never two days in the same one); nil: always there
+	  Rules.move(place, n)              from now on it stands there: x, z, turn of its row, and place.spot = n
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -109,10 +111,25 @@ function Rules.places(): { any }
 			place.way = row.way and shift(row.way)
 			place.beds = row.beds and shift(row.beds)
 			place.out = row.out and shift({ row.out })[1]
+			if row.spots then
+				place.all = { { x = place.x, z = place.z, turn = row.turn } }
+				for _, spot in row.spots do
+					table.insert(place.all, { x = spot[1] + world.x, z = spot[2] + world.z, turn = spot[3] })
+				end
+			end
 			table.insert(list, place)
 		end
 	end
 	return list
+end
+
+function Rules.spot(place: any, day: number): number?
+	return place.all and 1 + (day + Rng.seed("spot", place.id) % 97) % #place.all
+end
+
+function Rules.move(place: any, n: number)
+	local spot = place.all[n]
+	place.spot, place.x, place.z, place.turn = n, spot.x, spot.z, spot.turn
 end
 
 -- { land, x, z } from the middle of its land -> the same place in the world.

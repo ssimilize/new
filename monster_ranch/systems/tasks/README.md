@@ -34,6 +34,7 @@ section tasks. State and API: the headers of `src/server/init.luau` and `src/cli
 | `bell` | a sleepy bell high between two reels, four who have overslept, a mat and a pillow with a snout | grow on the mat while the bell goes away from you, be small again so that the pillow fills: like pushing a swing; every sound wakes one | against the swing it stops; overdone it goes right over the beam | all four hop |
 | `bubble` | somebody like a house asleep across the path, a bubble grows out of its nose | stand under the nose as a kitten and grow inside when the bubble is gold; a pink one takes a house and is twice as loud | too soon: pff; too late: one is sneezed away; some breaths falter | it wakes up and hops off the path |
 | `pudding` | a bowl as wide as a pond, three sweets in the middle, somebody small at the rim who hops for them | walk out as a kitten, grow for one good shove, be small again before the skin breaks; all three over the rim | whoever stays large breaks through and flies out like a cork; a sweet that rolls into a hole comes up again in the middle | the three lie beside the one who waited |
+| `picture` | a camera on a stump, a board with an outline, two who stand about | set them near and far, small and large, until what the lens shows fits the outline: near it a kitten is as tall as a house | the outline stays white | a flash, and the picture hangs on the board |
 | `lamps` | three lamps in the shade, low ones under a leaf and high ones on a stalk; a flame shrinks and hisses | touch the low ones as a kitten and the high ones as something tall, so quickly that all burn at once; three rounds, one lamp more each time | they go out, nothing else | a round of fireflies |
 | `flower` | a bud as large as a hut, somebody asleep in it, a cushion that glows | lie on the cushion large (or set a friend down there), the bud opens; run, be small, slip in before it shuts; three times | the petals push one back | petals everywhere |
 | `picnic` | a cloth with five good things, and ants with masks who carry them off | meet them outside and grow: they fly; small again for the next. From one side, from two, from three | a thump beside the cloth lands a cake on its face; all gone: once more | the cakes dance |
@@ -66,6 +67,11 @@ Kinds with `sleeps` in `content/Firsts.luau` lie there under a nightcap until th
 house, or joins somebody who plays there. Asleep they are not offered (`Tasks:Open(land, player)`, the watcher, the look-out), do not move, and a touch only
 makes them turn over while the house on the ladder glows. `server/Sleep.luau`, `client/Sleep.luau` (HEADS: whose head wears the cap, a new sleeper needs a row).
 Without `caps` everything is awake: that is how most specs run.
+
+## Not the same spot every day
+A row with `spots` stands somewhere else on the next game day (`Rules.spot`, never two days running in the same one), but never while somebody is within
+`Config.UNSEEN` of the old spot or the new one, or plays there. The server moves the row itself, so `place.x`, `z`, `turn` are always where it is now; the
+state says `spot`, and the client builds it anew there. Every spot is a row in `design/wild/lands/TAKEN.md`. What Jelly has near Aunt Pancake stays.
 
 ## A new activity
 

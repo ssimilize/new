@@ -170,10 +170,22 @@ local function drop(task: string)
 	views[task], owed[task] = nil, nil
 end
 
+-- It stands somewhere else today: what I still have of it goes, and is built anew when I come near.
+local function follow(task: string, state: any)
+	local place = places[task]
+	if place and state.spot and place.spot ~= state.spot then
+		if views[task] then
+			drop(task)
+		end
+		Rules.move(place, state.spot)
+	end
+end
+
 local function look()
 	local at = shelf.Mount:Place().Position
 	local open = ctx.Store:Get("global.Tasks.open") or {}
 	for task, state in open do
+		follow(task, state)
 		local place, far = places[task], math.sqrt((state.x - at.X) ^ 2 + (state.z - at.Z) ^ 2)
 		local view = views[task]
 		if view and far > GONE then
@@ -233,6 +245,9 @@ function Tasks.Init(context)
 	end
 
 	ctx.Store:Watch("global.Tasks.open", function(open)
+		for task, state in open or {} do
+			follow(task, state)
+		end
 		for task, view in views do
 			if open and open[task] then
 				view:Show(open[task])

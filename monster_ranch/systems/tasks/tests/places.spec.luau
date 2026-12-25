@@ -66,6 +66,39 @@ return function(t)
 			end
 		end)
 
+		it("have further spots that lie as free, for things that need no way, bed or bank", function()
+			for land, places in Config.PLACES do
+				for _, place in places do
+					for i, spot in place.spots or {} do
+						local wide = WIDE[place.kind] or OTHER
+						local n, who = on(land, spot[1], spot[2], wide)
+						expect({ place.id, i, n, who }).toEqual({ place.id, i, 0, "" })
+						expect(place.way or place.beds or place.bank or place.out).toBeNil()
+						expect(Config.KINDS[place.kind].two).toBeNil()
+						for _, other in places do
+							local spots = { { other.x, other.z } }
+							for _, more in other.spots or {} do
+								table.insert(spots, more)
+							end
+							for j, at in spots do
+								if other ~= place or j ~= i + 1 then
+									local far = math.sqrt((at[1] - spot[1]) ^ 2 + (at[2] - spot[2]) ^ 2)
+									local need = wide + (WIDE[other.kind] or OTHER)
+									expect({ place.id, i, other.id, j, far >= need }).toEqual({
+										place.id,
+										i,
+										other.id,
+										j,
+										true,
+									})
+								end
+							end
+						end
+					end
+				end
+			end
+		end)
+
 		it("have every bed as near as somebody may be carried, and in sight of the shelf", function()
 			for _, places in Config.PLACES do
 				for _, place in places do
