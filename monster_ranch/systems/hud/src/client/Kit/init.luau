@@ -41,6 +41,7 @@ local Say = require(Core.UI.Say) :: any
 local Shapes = require(Core.UI.Shapes) :: any
 local Pictures = require(Core.UI.Pictures) :: any
 
+local Acts = require(script.Acts) :: any
 local Forms = require(script.Forms)
 local Letters = require(script.Letters)
 local Loom = require(script.Loom)
@@ -544,16 +545,13 @@ local function rowOf(line: string, form: number): any
 	return rows[math.min(form, #rows)]
 end
 
+Kit.Means = Acts.Means
+
 function Kit.HasForm(line: string): boolean
 	return LINES ~= nil and LINES:FindFirstChild(line) ~= nil
 end
 
--- Signs only the hud needs. The same body, one step up or down, a mouth that yawns (Trick.luau); a morning (the map).
-local function plain(c: number, ...: any): any
-	local part: any = { ... }
-	part.c, part.line = c, false
-	return part
-end
+-- Signs only the hud needs. The same body, one step up or down (Trick.luau); a morning (the map). What acts is in Acts.luau.
 local RAYS: { number } = {} -- one jagged disc: thin rays drown in their own outline at the size of a label
 for i = 0, 19 do
 	local a, r = i * math.pi / 10, if i % 2 == 0 then 46 else 31
@@ -568,21 +566,15 @@ local SIGNS: { [string]: any } = {
 			{ "poly", { 22, 44, 0, 14, 13, 14, 13, -22, 31, -22, 31, 14, 44, 14 }, 4 },
 		},
 	},
-	yawn = {
-		"sky",
-		{
-			{ "disc", 0, 0, 44 },
-			plain(3, "disc", 0, 17, 21),
-			plain(3, "cap", -27, -14, -11, -14, 7),
-			plain(3, "cap", 27, -14, 11, -14, 7),
-		},
-	},
 	sun = { "gold", { { "poly", RAYS, 3 } } },
 }
 
 local function iconForm(name: string, on: string, stuff: any): any
 	return keep("icon" .. name .. on .. stuff.id, function()
-		local drawing = Pictures[name] or SIGNS[name] or error("Kit.Icon: there is no icon called " .. name)
+		local new = Acts.Plain[name]
+		local drawing = if new
+			then { "", new }
+			else Pictures[name] or SIGNS[name] or error("Kit.Icon: there is no icon called " .. name)
 		local tone = stuff[on]
 		local own = tone.text
 		if stuff.edge == "ink" and own.R + own.G + own.B < 1.2 then -- black on black ink is a blot: the red of the old comics
@@ -630,7 +622,7 @@ local function felt(
 			rim = if loop and how ~= "chalk" then RIM else nil,
 			thread = loop,
 			chalk = how == "chalk",
-			dim = if how == "no" then 0.72 else 0,
+			dim = if how == "no" then 0.72 elseif how == "asleep" then 0.2 else 0,
 			lift = if how == "now" then 0.9 else 0.5,
 			picture = if key and how ~= "chalk" then form() else nil,
 		}
@@ -680,10 +672,95 @@ function Kit.Outline(props: any): any
 	)
 end
 
+-- A few figures that act something out, a second or two long, over and over (Acts.luau). With less movement they stand in their
+-- clearest moment. props: State, Chalk, Still.
+local function acting(which: string, scene: any, p: any, side: () -> number): any
+	local gui: { any }, scales: { any } = {}, {}
+	for n, one in scene.layers do
+		local key = "act"
+			.. one.draw
+			.. (if one.flip then "<" else ">")
+			.. hex(one.colours[1])
+			.. hex(one.colours[2])
+		local function small(): number
+			return rounds(side() * one.size)
+		end
+		scales[n] = Make("UIScale", {})
+		gui[n] = Make("Frame", {
+			Name = one.draw,
+			BackgroundTransparency = 1,
+			AnchorPoint = CENTRE,
+			ZIndex = n,
+			Size = function()
+				return UDim2.fromOffset(small(), small())
+			end,
+			Children = {
+				felt(
+					function(): (string?, any)
+						return key,
+							function()
+								return keep(key, function()
+									local parts = Acts.Draw[one.draw]
+									if one.flip then
+										parts = Acts.Mirror(parts)
+									end
+									return Forms.icon(parts, one.colours, Shapes.raster)
+								end)
+							end
+					end,
+					small,
+					function()
+						return if read(p.Chalk) or one.state == "chalk"
+							then "chalk"
+							else read(p.State) or "can"
+					end,
+					{ Name = "Felt" }
+				),
+				scales[n],
+			},
+		})
+	end
+	local function layer(n: number, x: number, y: number, turn: number?, size: number?, gone: boolean?)
+		local one, own = scene.layers[n], gui[n]
+		own.Visible = not gone
+		if not gone then
+			own.Position = UDim2.fromScale(0.5 + (one.x + x) / 100, 0.5 + (one.y + y) / 100)
+			own.Rotation = turn or 0
+			scales[n].Scale = math.max(0.01, size or 1)
+		end
+	end
+	for n in scene.layers do
+		layer(n, 0, 0)
+	end
+	scene.move(scene.still, layer)
+	Live.Effect(function()
+		if Env.moving() and not p.Still then
+			local time = scene.still * scene.seconds
+			Live.Cleanup(Motion.run(function(dt)
+				time = (time + dt) % scene.seconds
+				scene.move(time / scene.seconds, layer)
+				return true
+			end))
+		else
+			scene.move(scene.still, layer)
+		end
+	end)
+	return Make("Frame", {
+		Name = "Act_" .. which,
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		Children = gui,
+	})
+end
+
 function Kit.Icon(name: any, props: any?): any
 	local p = props or {}
 	local function side(): number
 		return rounds(read(p.Size) or 32)
+	end
+	local function scene(): any
+		local which = read(name)
+		return which and Acts.Scenes[which]
 	end
 	return Make(
 		"Frame",
@@ -694,10 +771,20 @@ function Kit.Icon(name: any, props: any?): any
 				return UDim2.fromOffset(side(), side())
 			end,
 			Children = {
+				function()
+					local act = scene()
+					if not act then
+						return nil
+					end
+					local which = read(name)
+					return Live.Untrack(function()
+						return acting(which, act, p, side)
+					end)
+				end,
 				felt(
 					function(): (string?, any)
 						local which = read(name)
-						if not which then
+						if not which or scene() then
 							return nil, nil
 						end
 						local stuff, on = Kit.Stuff(), read(p.On) or "main"
@@ -717,14 +804,12 @@ function Kit.Icon(name: any, props: any?): any
 	)
 end
 
--- The heart a monster would love to get (Hud:Heart). Always rose, in every stuff; on the ladder one alone, never a row: it is no
--- life. Dark: the place one can be sewn into, over the wild one (Wishes.luau).
-local ROSE = { Color3.fromRGB(255, 92, 140), Color3.fromRGB(255, 190, 205), Color3.fromRGB(140, 20, 70) }
-local DARK = { Color3.fromRGB(74, 34, 78), Color3.fromRGB(98, 52, 100), Color3.fromRGB(38, 14, 46) }
+-- The heart a monster would love to get (Hud:Heart): sewn all round, and somebody looks out of it. Always rose, in every stuff; on the
+-- ladder one alone, never a row: it is no life. Dark: one that is still half open, with the needle in it (Wishes.luau, over the wild one).
 local CHALK = Color3.fromRGB(255, 244, 222)
 function Kit.Heart(props: any): any
 	local size = props.Size or 20
-	local key, three = if props.Dark then "wish" else "love", if props.Dark then DARK else ROSE
+	local which = if props.Dark then "wish" else "love"
 	return Make(
 		"Frame",
 		place(props, {
@@ -732,18 +817,246 @@ function Kit.Heart(props: any): any
 			BackgroundTransparency = 1,
 			Size = UDim2.fromOffset(size, size),
 			Children = {
+				acting(which, Acts.Scenes[which], props, function()
+					return size
+				end),
+			},
+		})
+	)
+end
+
+-- One of the four sizes: the body on a thread that is the ground, and always the same tiny child beside it, so what differs is the height.
+-- "can" grows again and again out of the body below it, "no" lies asleep, "chalk" is only drawn, "now" wears its loop.
+--     Kit.Size{ Line, Form = 1 to 4, Size, State, Loop, Mirror? }
+local CHILD, GROUND = 19, 1.5 -- points
+local SWELL = 4 -- seconds
+function Kit.Size(props: any): any
+	local own = props.Size or 48
+	local form = props.Form or 1
+	local state = props.State
+	local shape = silhouette(props)
+	local function is(): string
+		return read(state) or "now"
+	end
+	local function foot(): number
+		local line = read(props.Line)
+		local row = line and rowOf(line, form)
+		return if row then Forms.low(row) else 0.92
+	end
+	local scale = Make("UIScale", {})
+	Live.Effect(function()
+		scale.Scale = 1
+		if is() ~= "can" or not Env.moving() then
+			return
+		end
+		local time = SWELL * (0.55 - form * 0.11) -- one after the other
+		Live.Cleanup(Motion.run(function(dt)
+			time = (time + dt) % SWELL
+			local u = time / 0.55
+			-- it draws in to the body below, and is up again with a little too much
+			scale.Scale = if u < 0.35
+				then 1 - 0.26 * math.sin(u / 0.35 * math.pi / 2)
+				elseif u < 2 then 1 - 0.26 * math.exp(-(u - 0.35) * 4) * math.cos((u - 0.35) * 7)
+				else 1
+			return true
+		end))
+	end)
+	local side = if props.Mirror then 1 else 0
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Size",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(own, own),
+			Children = {
+				Make("Frame", {
+					Name = "Body",
+					BackgroundTransparency = 1,
+					AnchorPoint = Vector2.new(0.5, 1),
+					Position = function()
+						return UDim2.new(0.5, 0, 1, math.floor(own * (1 - foot()) + 0.5))
+					end,
+					Size = UDim2.fromOffset(own, own),
+					ZIndex = 2,
+					Children = {
+						felt(function(): (string?, any)
+							local key, build = shape()
+							if key and is() == "no" then
+								return key .. "asleep",
+									function()
+										return keep(key .. "asleep", function()
+											return Forms.asleep(build())
+										end)
+									end
+							end
+							return key, build
+						end, function()
+							return own
+						end, function()
+							return if is() == "no" then "asleep" else is()
+						end, { Name = "Felt" }, props.Loop),
+						scale,
+					},
+				}),
+				Kit.Line({
+					Name = "Ground",
+					From = Vector2.new(-3, own + GROUND),
+					To = Vector2.new(own + 3, own + GROUND),
+					Pitch = 6,
+					ZIndex = 1,
+					Colour = CHALK,
+				}),
+				Make("Frame", {
+					Name = "Child",
+					BackgroundTransparency = 1,
+					AnchorPoint = Vector2.new(0.5, 1),
+					Position = UDim2.new(side, if side == 0 then -1 else 1, 1, GROUND + 1),
+					Size = UDim2.fromOffset(CHILD, CHILD),
+					ZIndex = 3,
+					Children = {
+						felt(function(): (string?, any)
+							return "child",
+								function()
+									return keep("child", function()
+										return Forms.icon(Acts.Draw.child, Acts.Child, Shapes.raster)
+									end)
+								end
+						end, function()
+							return CHILD
+						end, function()
+							return "can"
+						end, { Name = "Felt" }),
+					},
+				}),
+				function()
+					if is() ~= "no" then
+						return nil
+					end
+					return Live.Untrack(function()
+						return Kit.Icon("zed", {
+							Name = "Sleeps",
+							Size = math.max(13, math.floor(own * 0.3)),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Position = UDim2.fromScale(0.72 - side * 0.44, 0.24),
+							ZIndex = 4,
+						})
+					end)
+				end,
+			},
+		})
+	)
+end
+
+-- A light is a firefly in a jar: one she can use shines in there; the empty jar stands open. One that is in her body is a bead of
+-- gold, sewn in; one that is missing and asked for is a dark jar.
+--     Kit.Jar{ Size, State = "free" | "empty" | "dark" | "sewn" }
+function Kit.Jar(props: any): any
+	local size = props.Size or 14
+	local function is(): string
+		return read(props.State) or "free"
+	end
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Jar",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(size, size),
+			Children = {
 				felt(function(): (string?, any)
-					return key,
+					local how = is()
+					if how == "sewn" then
+						return nil, nil
+					end
+					local draw = if how == "free" then "jar" else "open"
+					local dark = how == "dark"
+					return draw .. (if dark then "dark" else ""),
 						function()
-							return keep(key, function()
-								return Forms.icon(Pictures.heart[2], three, Shapes.raster)
+							return keep("jar" .. draw .. tostring(dark), function()
+								return Forms.icon(
+									Acts.Draw[draw],
+									if dark
+										then Acts.Hollow
+										elseif draw == "open" then Acts.Empty
+										else Acts.Glass,
+									Shapes.raster
+								)
 							end)
 						end
 				end, function()
 					return size
 				end, function()
 					return "can"
-				end, { Name = "Felt" }, if props.Dark then CHALK else GOLD),
+				end, { Name = "Glass" }),
+				function()
+					local how = is()
+					if how ~= "free" and how ~= "sewn" then
+						return nil
+					end
+					return Live.Untrack(function()
+						local scale = Make("UIScale", {})
+						if how == "free" then
+							Live.Effect(function()
+								local time = math.random() * 2
+								scale.Scale = 1
+								if Env.moving() then
+									Live.Cleanup(Motion.run(function(dt)
+										time += dt
+										scale.Scale = 1 + 0.12 * math.sin(time * 5.2)
+										return true
+									end))
+								end
+							end)
+						end
+						return Make("Frame", {
+							Name = "Fly",
+							BackgroundTransparency = 1,
+							AnchorPoint = CENTRE,
+							Position = if how == "free" then UDim2.fromScale(0.5, 0.6) else MIDDLE,
+							Size = UDim2.fromOffset(size, size),
+							ZIndex = 2,
+							Children = {
+								Kit.Bead({
+									Size = math.floor(size * (if how == "free" then 0.46 else 0.7)),
+									Free = how == "free",
+									AnchorPoint = CENTRE,
+									Position = MIDDLE,
+								}),
+								if how == "free" and size > 24
+									then Make("Frame", {
+										Name = "Wings",
+										BackgroundTransparency = 1,
+										AnchorPoint = CENTRE,
+										Position = MIDDLE,
+										Size = UDim2.fromOffset(
+											math.floor(size * 0.5),
+											math.floor(size * 0.5)
+										),
+										ZIndex = 2,
+										Children = {
+											felt(function(): (string?, any)
+												return "fly",
+													function()
+														return keep("fly", function()
+															return Forms.icon(
+																Acts.Draw.fly,
+																Acts.Glow,
+																Shapes.raster
+															)
+														end)
+													end
+											end, function()
+												return math.floor(size * 0.5)
+											end, function()
+												return "can"
+											end, { Name = "Felt" }),
+										},
+									})
+									else nil,
+								scale,
+							},
+						})
+					end)
+				end,
 			},
 		})
 	)

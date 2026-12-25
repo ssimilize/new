@@ -1,10 +1,11 @@
 --[[
 	Ladder: four sizes of one monster on a bow around the thumb. No number, no word:
 
-	  a thread runs along the bow, with a place for every light the largest size costs. As many golden beads are on it as
-	  she could wear: those up to her own size are sewn in, those after it are free and shine.
+	  Each stands on a thread that is the ground, with the same tiny child beside it: so one sees that it is the height that differs.
+	  a thread runs along the bow, with a place for every light the largest size costs. Those in her body are golden beads, sewn in;
+	  those she could still use are fireflies in jars; an open, empty jar for each she has not.
 	  the size she has   in full colour, a loop of gold thread around it
-	  a size she can     in colour                 one she grew, but lights are missing     grey
+	  a size she can     in colour, it grows out of the one below      one she grew, but lights are missing     asleep
 	  one she never was  chalk
 	  one she only holds for a moment longer (Dizzy): a ring of small lights around it runs out, at the end it sways
 
@@ -23,7 +24,7 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 
 	local read = Env.read
 	local CENTRE = Vector2.new(0.5, 0.5)
-	local SIZES = { 42, 48, 56, 66 } -- of the outlines
+	local SIZES = { 34, 46, 58, 70 } -- of the bodies: a kitten and a hill must not look like two kinds of monster
 	local TURN = { -3, 24, 55, 92 } -- degrees from the left, upward
 	local OUTER, INNER = 113, 71 -- radius of the outlines, and of the thread with the lights
 	local GOLD = Color3.fromRGB(255, 200, 60)
@@ -178,20 +179,17 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 		-- the lights on it
 		for light = 1, MOST do
 			local at = spot(turnOf(light), INNER)
-			local bead = Kit.Bead({
+			local bead = Kit.Jar({
 				Name = "Light" .. light,
-				Size = 10,
+				Size = 14,
 				AnchorPoint = CENTRE,
 				Position = UDim2.fromOffset(at.X, at.Y),
 				ZIndex = 3,
-				Dark = function()
-					return light <= dark() and light > reach()
-				end,
-				Hollow = function()
-					return light > reach()
-				end,
-				Free = function()
-					return light > Big.cost(now())
+				State = function()
+					if light > reach() then
+						return if light <= dark() then "dark" else "empty"
+					end
+					return if light > Big.cost(now()) then "free" else "sewn"
 				end,
 			})
 			local scale = Make("UIScale", { Parent = bead })
@@ -373,12 +371,13 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 						Position = UDim2.fromScale(0.5, 0.5),
 						Size = UDim2.fromOffset(own, own),
 						Children = {
-							Kit.Outline({
+							Kit.Size({
 								Line = props.Line,
 								Form = size + 1,
 								Size = own,
 								State = how,
 								Loop = GOLD,
+								Mirror = mirror,
 							}),
 						},
 					})
@@ -397,7 +396,8 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 									return nil
 								end
 								local love = Kit.Heart({
-									Size = 21,
+									Size = 25,
+									Still = true, -- it beats
 									AnchorPoint = CENTRE,
 									Position = UDim2.fromScale(if mirror then 0.92 else 0.08, 0.12),
 									ZIndex = 8,

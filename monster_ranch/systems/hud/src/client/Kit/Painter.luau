@@ -89,7 +89,9 @@ function Painter.paint(shape: any, look: any, density: number, pause: (() -> ())
 	local base: Color3 = look.base or tone.base
 	local thread: Color3 = look.thread or tone.thread
 	local shade: Color3 = stuff.shade
-	local lift = look.lift or (if kind == "button" then 1.15 elseif kind == "cut" then 0.45 else 1)
+	-- a line of ink and what is printed beside it are drawn finer on a small figure: at 44 px they closed every gap
+	local small = if kind == "cut" then math.clamp(shape.w / 46, 0.35, 1) else 1
+	local lift = (look.lift or (if kind == "button" then 1.15 elseif kind == "cut" then 0.45 else 1)) * small
 	local k = density
 	local width, height = math.ceil((shape.w + AIR * 2) * k), math.ceil((shape.h + AIR * 2) * k)
 	local pixels = buffer.create(width * height * 4)
@@ -299,7 +301,8 @@ function Painter.paint(shape: any, look: any, density: number, pause: (() -> ())
 
 					if ink then
 						-- colour and line are two printings, and the colour never sits quite right
-						local line = (if kind == "cut" then 1.5 else 2.1) + ripple(t * 0.12, seed) * 0.55
+						local line = (if kind == "cut" then 1.5 else 2.1) * small
+							+ ripple(t * 0.12, seed) * 0.55 * small
 						local shift = -dist(x + 1.1, y + 0.9)
 						local under = -dist(x + 3.6, y + 4.6)
 						local dark = 0
@@ -749,6 +752,24 @@ function Painter.paint(shape: any, look: any, density: number, pause: (() -> ())
 		local iris: Color3 = eye[5]
 		local long = max(rx, ry)
 		local shadow = clamp(long / 3)
+		if eye[6] then -- asleep: a lash, bowed down
+			local wide, thin = max(rx, 1.6), max(0.75, rx * 0.24)
+			near(x, y, x + 0.01, y, wide + 2, function(_, _, column, row)
+				local dx, dy = (column + 0.5) / k - AIR - x, (row + 0.5) / k - AIR - y
+				local bow = wide * 0.55 * (1 - (dx / wide) ^ 2)
+				if abs(dx) <= wide then
+					over(
+						column,
+						row,
+						sr * 0.6,
+						sg * 0.6,
+						sb * 0.6,
+						clamp((thin - abs(dy - bow + wide * 0.2)) * k + 0.5)
+					)
+				end
+			end)
+			return
+		end
 		near(x, y, x + 0.01, y, long + 2.5, function(_, _, column, row)
 			local dx, dy = (column + 0.5) / k - AIR - x, (row + 0.5) / k - AIR - y
 			local u, v = dx / rx, dy / ry

@@ -13,13 +13,16 @@ local STAYS = 2 -- seconds
 local TOP, SIDE = 10, 8 -- from the edges
 local CENTRE = Vector2.new(0.5, 0.5)
 
--- A number is a body (0 to 3), { my = n } the same of mine; a word is an icon.
+-- A number is a body (0 to 3), { my = n } the same of mine; a word is an icon. Two words are no picture, the two beside them act it out:
+-- "same": they bump noses, and none gives way; "beats": the left one leans in, the right one tips over.
+local ACTS = { same = -0.08, beats = 0.16 } -- how much room is between them, of the height
+local TURN = 1.7 -- seconds
 local STRIPS: { [string]: { any } } = {
 	jelly = { 0, 1, 2, 3 },
 	foil = { 3, 0, 3 },
 	film = { 3, 0, 2, "turn" },
-	plush = { { my = 2 }, "equal", 2 },
-	paint = { { my = 1 }, "arrowRight", 2 }, -- what beats mine
+	plush = { { my = 2 }, "same", 2 },
+	paint = { { my = 1 }, "beats", 2 }, -- what beats mine
 	ink = { "star", 3 },
 	fluff = { "star", 0 },
 	clay = { 1, "updown", 2 },
@@ -28,14 +31,14 @@ local STRIPS: { [string]: { any } } = {
 local TALL = { 0.62, 0.76, 0.88, 1 } -- kitten, horse, house, hill
 
 return function(env: any): any
-	local Make, Motion, Kit, Env = env.Make, env.Motion, env.Kit, env.Env
+	local Make, Motion, Kit, Env, Live = env.Make, env.Motion, env.Kit, env.Env, env.Live
 	local Trick = { Strips = STRIPS }
 
 	local function long(stuff: string, high: number): number
 		local wide = 0
 		for _, one in STRIPS[stuff] do
 			wide += (if type(one) == "string"
-				then 0.7
+				then ACTS[one] or 0.7
 				else TALL[(if type(one) == "table" then one.my else one) + 1]) * high
 		end
 		return math.ceil(wide + (#STRIPS[stuff] - 1) * high * 0.08)
@@ -45,9 +48,21 @@ return function(env: any): any
 		local strip = assert(STRIPS[props.Stuff], "Hud: no trick of " .. tostring(props.Stuff))
 		local high = props.High or BIG
 		local children, x = {}, 0
+		local act: string?, spark: any = nil, nil
 		for i, one in strip do
 			local side
-			if type(one) == "string" then
+			if ACTS[one] then
+				side = high * ACTS[one]
+				act = one
+				spark = Kit.Icon("spark", {
+					Name = "Spark",
+					Size = math.floor(high * 0.42),
+					AnchorPoint = CENTRE,
+					Position = UDim2.new(0, x + side / 2, 0.3, 0),
+					ZIndex = 3,
+				})
+				children[i] = spark
+			elseif type(one) == "string" then
 				side = high * 0.7
 				children[i] = Kit.Icon(one, {
 					Name = one,
@@ -72,6 +87,42 @@ return function(env: any): any
 				})
 			end
 			x += side + high * 0.08
+		end
+		if act then
+			local left, right = children[1], children[3]
+			local a, b = left.Position, right.Position
+			-- u: the way of one turn, 0 to 1. They draw back, meet, and then one sees who gives way.
+			local function pose(u: number)
+				local back = math.sin(math.clamp(u / 0.45, 0, 1) * math.pi) * 0.1
+				local after = math.clamp((u - 0.45) / 0.2, 0, 1)
+				local home = math.clamp((u - 0.9) / 0.1, 0, 1)
+				local lean = after * (1 - home)
+				spark.Visible = u > 0.43 and u < 0.75
+				if act == "same" then
+					local bump = math.sin(math.clamp((u - 0.4) / 0.3, 0, 1) * math.pi) * 0.1
+					left.Position = a + UDim2.fromOffset(high * (bump - back), 0)
+					right.Position = b - UDim2.fromOffset(high * (bump - back), 0)
+					left.Rotation, right.Rotation = (bump - back) * 70, (back - bump) * 70
+				else
+					left.Position = a + UDim2.fromOffset(high * (lean * 0.16 - back), 0)
+					left.Rotation = lean * 14 - back * 70
+					right.Position = b + UDim2.fromOffset(high * lean * 0.1, high * lean * 0.12)
+					right.Rotation = lean * 74
+				end
+			end
+			pose(0.56)
+			Live.Effect(function()
+				if Env.moving() then
+					local time = 0
+					Live.Cleanup(Motion.run(function(dt)
+						time = (time + dt) % TURN
+						pose(time / TURN)
+						return true
+					end))
+				else
+					pose(0.56)
+				end
+			end)
 		end
 		return Make("Frame", {
 			Name = props.Name or "Trick",

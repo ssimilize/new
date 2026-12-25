@@ -18,6 +18,9 @@
 local Big = require(game:GetService("ReplicatedStorage").Content.Big) :: any
 local Keys = require(script.Parent.Keys) :: any
 
+-- What a picture means on a pin; a bubble and a paw can be a wish there (plush/Mother).
+local SIGNS: { [any]: string } = { ring = "fight", star = "secret", sound = "bell" }
+
 return function(ctx: any, Kit: any, tools: any): any
 	local Live, Make, Motion, Env = tools.Live, tools.Make, tools.Motion, tools.Env
 	local World = { Prompted = Live.Value(nil :: string?), Reach = 14 }
@@ -111,7 +114,8 @@ return function(ctx: any, Kit: any, tools: any): any
 		made.destroy = Make.mount(tools.layer(), function()
 			made.button = Kit.Button({
 				Name = "Offer",
-				Icon = if one.art or one.picture then nil else one.icon,
+				-- a ring, a star and the like say nothing over a thing: there it is acted out (Kit/Acts.luau)
+				Icon = if one.art or one.picture then nil else Kit.Means[one.icon] or one.icon,
 				Tone = "main",
 				Size = 54,
 				Wants = true,
@@ -265,7 +269,7 @@ return function(ctx: any, Kit: any, tools: any): any
 						Rotation = -5,
 						ZIndex = 1,
 						Children = {
-							Kit.Icon(one.icon, {
+							Kit.Icon(SIGNS[one.icon] or one.icon, {
 								On = "page",
 								Size = 27,
 								AnchorPoint = V2(0.5, 0.5),
