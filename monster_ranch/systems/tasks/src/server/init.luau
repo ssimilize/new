@@ -639,7 +639,7 @@ function Tasks.Init(context)
 		elseif not kind or shelf.Mine(player) or shelf.Mount:Busy(player) then
 			ctx:Fail("Not just now.")
 		elseif not shelf.Mount:Near(player, place.x, place.z, Config.NEAR + (place.wide or 0) / 2) then
-			ctx:Fail("Go a little nearer.")
+			ctx:Fail("Go a little closer.")
 		end
 		local sleeps = Sleep.ask(player, place)
 		if sleeps then

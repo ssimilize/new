@@ -466,7 +466,7 @@ local function climb(player: any, friend: any?, ask: boolean?): (string?, boolea
 	elseif sizeOf(friend) < 2 then
 		return "Your friend is too small for that."
 	elseif not near(player, friend, Config.CLIMB) then
-		return "Go closer."
+		return "Go a little closer."
 	end
 	local count = 0
 	for _, other in ctx:Global().riders do

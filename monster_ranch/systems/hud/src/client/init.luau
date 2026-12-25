@@ -12,8 +12,9 @@
 	  Hud:Door(leave) -> () -> ()
 	      the way out of something that holds her: the ribbon in the upper right. For activities it is there by itself
 	  Hud:Offer(id, offer) -> () -> ()
-	      { icon, art?, x, z, y?, at = fn() -> Vector3?, up?, reach?, order?, fn, new? }: art = fn(side) -> gui, on the button
-	      instead of the icon (somebody's face); one prompt is shown, highest order, then nearest
+	      { icon, art?, picture?, x, z, y?, at = fn() -> Vector3?, up?, reach?, order?, fn, new? }: on the button, instead of the
+	      icon, art = fn(side) -> gui (somebody's face) or picture = { line, form, coat?, stuff? } (a monster looks out);
+	      one prompt is shown, highest order, then nearest
 	  Hud:Mark(id, mark) -> () -> ()
 	      { icon, x, z, y?, at?, up?, till?, order?, colour?, when? }: three at most, one of each: when = "now" (nothing said),
 	      "today", "week"
@@ -647,7 +648,7 @@ local function saves()
 			unsaved(bad)
 			Hud:Toast(
 				if bad
-					then { Text = "Saving is slow right now. Stay a little!", Icon = "clock", Seconds = 5 }
+					then { Text = "Saving is slow right now. One moment!", Icon = "clock", Seconds = 5 }
 					else { Text = "Everything is saved", Icon = "check" }
 			)
 		end

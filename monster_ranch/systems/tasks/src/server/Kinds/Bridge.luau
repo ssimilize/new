@@ -41,7 +41,7 @@ function Bridge.Begin(shelf: any, place: any, now: any, player: any): any
 	if now.by then
 		shelf.Fail("Somebody lies there already.")
 	elseif not shelf.Mount:Near(player, place.x, place.z, Bridge.REACH + place.wide / 2) then
-		shelf.Fail("Go a little nearer.")
+		shelf.Fail("Go a little closer.")
 	end
 	local size = shelf.Size(player)
 	local fit = Fit.across(size, place.wide)

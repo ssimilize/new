@@ -115,7 +115,7 @@ function Braggart:Dare(player: any, id: string)
 	elseif run.row.user or run.row.mood ~= "proud" then
 		ctx:Fail("It is busy with somebody.")
 	elseif not env.Mount:Near(player, run.row.x, run.row.z, Rules.REACH + SLACK) then
-		ctx:Fail("Go nearer.")
+		ctx:Fail("Go a little closer.")
 	end
 	local lead = env.Mount:Lead(player)
 	local most = lead and BigRules.sizeOf(env.Big:Free(player) + BigRules.cost(env.Big:Size(lead))) or 0

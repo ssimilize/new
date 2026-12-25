@@ -82,7 +82,7 @@ return function(t)
 			local p, place = stand(w, "round_dog", 2)
 			w:Go(p, place.x + Config.NEAR * 5, place.z)
 			w.h:Advance(1)
-			expect(w.h:Reject(p, "Tasks.Begin", { task = "round_dog" })).toBe("Go a little nearer.")
+			expect(w.h:Reject(p, "Tasks.Begin", { task = "round_dog" })).toBe("Go a little closer.")
 			expect(w.woken).toBe(0)
 		end)
 

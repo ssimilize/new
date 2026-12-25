@@ -43,7 +43,7 @@ function Slide.Init(ctx: any, shelf: any, places: { [string]: any })
 		if not to or not Plan.may(args.from, to) or shelf.Mine(player) or Mount:Busy(player) then
 			ctx:Fail("Not just now.")
 		elseif not Mount:Near(player, place.x, place.z, Plan.NEAR) then
-			ctx:Fail("Go a little nearer.")
+			ctx:Fail("Go a little closer.")
 		elseif shelf.Size(player) > 0 then
 			shelf.Oops(player, args.from, "stuck")
 			return { fit = "big" }

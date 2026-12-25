@@ -451,7 +451,7 @@ return {
 
 		-- What the systems without a Text of their own say
 		["Just a moment."] = "Un momento.",
-		["Go a little nearer."] = "Acércate un poco.",
+		["Go a little closer."] = "Acércate un poco más.",
 		["Somebody lies there already."] = "Ahí ya hay alguien acostado.",
 		["The rope is full."] = "La cuerda está llena.",
 		["Slow down a little."] = "Más despacio.",
@@ -910,7 +910,7 @@ return {
 
 		-- What the systems without a Text of their own say
 		["Just a moment."] = "Um momento.",
-		["Go a little nearer."] = "Chegue um pouco mais perto.",
+		["Go a little closer."] = "Chegue um pouco mais perto.",
 		["Somebody lies there already."] = "Já tem alguém deitado aí.",
 		["The rope is full."] = "A corda está cheia.",
 		["Slow down a little."] = "Mais devagar.",
