@@ -13,6 +13,7 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Costs = require(ReplicatedStorage.Content.Big)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Opening = require(ReplicatedStorage.Content.Opening)
@@ -32,13 +33,15 @@ local Dusk = {
 	},
 }
 
+local JUMP = 30 -- seconds between two steps: then somebody has turned the clock
 local DEEP = -100 -- studs: lower than that nobody is beside him
 
 local ctx, Bag, Big, Hills, Land, Mount
 local visit: any = nil
 local last = 0
 local met: string? = nil -- who has been here last
-local come: { at: number, n: number }? = nil
+local come: { at: number, n: number, due: number }? = nil -- booked, not yet told
+local beat, day = 0, 0 -- the last step
 local away = -1 -- the evening on which he stays away
 local places: { [any]: { number } } = {}
 
@@ -148,24 +151,41 @@ local function thank(player: any)
 	ctx:RequestSave(player)
 end
 
+-- He asks for his time once, long before he is due, and keeps out of gongs, wonders, the train and the hour of the cold kitten.
+local function book(now: number)
+	local due, n = Visit.due(now)
+	if come and now >= come.at - Config.TOLD then
+		local at, nth = come.at, come.n
+		come = nil
+		Dusk:Come(nil, at, nil, nth)
+	elseif not come and n ~= away and due - now < Config.BOOKS and Opening.open("dusk", due) then
+		local at = Hills:Claim(due, Config.LONG, "dusk")
+		if at - due < Config.LATE then
+			come = { at = at, n = n, due = due }
+		else
+			away = n
+			Hills:Claim(due, 0, "dusk") -- gives the time back
+		end
+	end
+end
+
 local function step()
 	local now = ctx:Exact()
-	if not visit then
-		local due, n = Visit.due(now)
-		if come and now >= come.at - Config.TOLD then
-			local at, nth = come.at, come.n
-			come = nil
-			Dusk:Come(nil, at, nil, nth)
-		elseif not come and n ~= away and due - now < 2 * Config.TOLD and Opening.open("dusk", due) then
-			-- Not into a gong or a wonder; when he would come in the middle of the night he stays away this time.
-			local at = Hills:Claim(due, Config.LONG, "dusk")
-			if at - due < 600 then
-				come = { at = at, n = n }
-			else
-				away = n
-				Hills:Claim(due, 0, "dusk") -- gives the time back
-			end
+	local today, jumped = Calendar.day(now), beat ~= 0 and math.abs(now - beat) > JUMP
+	-- The clock of the server was put right, or a new day has other lands and wonders: what was booked is given back and asked for anew.
+	if jumped or today ~= day and come and now < come.due then
+		if come or visit then
+			Hills:Claim(now, 0, "dusk")
 		end
+		come, away = nil, -1
+		if visit and (now < visit.see.at - Config.BOOKS or now > visit.see.at + Config.LONG) then
+			visit = nil
+			tell()
+		end
+	end
+	beat, day = now, today
+	if not visit then
+		book(now)
 		return
 	end
 	local dt = math.clamp(now - last, 0, 1)
@@ -198,6 +218,7 @@ function Dusk.Init(context)
 	Bag, Big, Hills, Mount =
 		ctx:GetSystem("Bag"), ctx:GetSystem("Big"), ctx:GetSystem("Hills"), ctx:GetSystem("Mount")
 	visit, come, met, away, places = nil, nil, nil, -1, {}
+	beat, day = 0, 0
 	ctx:Global().now = false
 	-- The wafers of his tower are ground: whoever stands on one is lifted.
 	Land = ctx:GetSystem("Land")

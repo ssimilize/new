@@ -19,6 +19,8 @@ local Config = {
 	EVERY = 3 * Lands.DAY,
 	HOUR = 18.4, -- of the land: the sky is red
 	LONG = 440, -- all of it at most
+	BOOKS = 1200, -- so long before he is due he asks the Hills for his time: gongs, wonders and the train are told ten minutes ahead
+	LATE = 600, -- more than that behind his own time, and he stays away
 	SOON = 240, -- from then on his cap may hang over the meadow (systems/caps)
 	TOLD = 60, -- so long before he comes everybody is told
 
