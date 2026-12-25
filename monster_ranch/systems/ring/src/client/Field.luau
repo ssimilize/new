@@ -22,7 +22,6 @@ local FLOWERS = 12
 local BLOOM = 0.075 -- of the picture: so high a flower is at the edge
 local GUEST = 0.105 -- and somebody who looks on
 local WEDGE = 2 * Places.WEDGE
-local AWAY = CFrame.new(0, -5000, 0)
 
 -- Where the guests stand in the picture, -1 to 1, and how far, in rows of the largest: two between the fighters, one at the left, one
 -- beside the other one. Never where the ladder is.
@@ -145,7 +144,9 @@ function Field:_put(
 			frame = CFrame.fromMatrix(here, x, up.Unit)
 		end
 	end
-	local thing = self.kit:Put(name, AWAY, { scale = scale, parent = self.folder, shadow = false })
+	-- It waits under its own place: the kit fetches first what is nearest to the lens, and what waits at the end of the world comes last.
+	local under = frame * CFrame.new(0, -1.5 * scale - tall, 0)
+	local thing = self.kit:Put(name, under, { scale = scale, parent = self.folder, shadow = false })
 	local one =
 		{ thing = thing, scale = scale, frame = frame, wait = wait, tall = tall, flat = flat == true, t = 0 }
 	table.insert(self.things, one)
@@ -197,7 +198,7 @@ function Field:Lay(size: number)
 		if guest.hole then
 			self:_put(guest.hole, at, i, scale, WAVE + 0.1 * i, 2.5 * scale)
 		end
-		local one = self:_put(guest.name, at, 0, scale, WAVE + 0.25 + 0.12 * i, 0)
+		local one = self:_put(guest.name, at, 0, scale, WAVE + 0.25 + 0.12 * i, guest.top * scale)
 		one.guest = {
 			at = at,
 			tall = GUEST * away * WEDGE,

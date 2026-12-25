@@ -201,6 +201,7 @@ end
 function Stand.Expect(ctx, x: number, z: number): boolean
 	local where = Lands.at(x, z)
 	local names = Field.names(where)
+	table.insert(names, "toon/ring_star")
 	for _, name in Clods.names(where) do
 		table.insert(names, name)
 	end

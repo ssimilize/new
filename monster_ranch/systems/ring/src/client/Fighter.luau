@@ -374,7 +374,11 @@ function Fighter:Stars(count: number)
 	end
 	self.starCount = count
 	while #self.stars < count do
-		local thing = self.ctx.World.Kit:Put("toon/ring_star", AWAY, { parent = self.folder, shadow = false })
+		local thing = self.ctx.World.Kit:Put(
+			"toon/ring_star",
+			self.body.place * self.body:Local("head"),
+			{ parent = self.folder, shadow = false }
+		)
 		table.insert(self.stars, { thing = thing, born = self.t })
 	end
 	for i, one in self.stars do
