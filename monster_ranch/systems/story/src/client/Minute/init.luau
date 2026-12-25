@@ -107,6 +107,7 @@ local DUEL = {
 }
 local GOLD = Color3.fromRGB(255, 205, 60)
 local LOOSE = 6 -- lights that whirl past
+local AIR = 0.95 -- studs of room each of them keeps over the grass, so that its glow is never cut off
 local KEYS = { [Enum.KeyCode.Space] = true, [Enum.KeyCode.ButtonA] = true, [Enum.KeyCode.E] = true }
 
 local rad, sin, cos, exp, clamp, max, min =
@@ -1025,7 +1026,7 @@ function Minute:_whirl()
 			thing = Thing.new(self.ctx.World.Kit, "toon/most_drop", self.parent),
 			a = i / LOOSE * 2 * math.pi,
 			r = 1.75 + 0.25 * (i % 3),
-			up = 1.45 + 0.5 * (i % 4),
+			up = SUNK + AIR + 0.35 + 0.42 * (i % 4),
 			fast = 1.9 + 0.35 * (i % 3),
 		}
 	end
@@ -1121,7 +1122,7 @@ function Minute:_past(at: Vector3): Vector3
 	local side = math.abs(to:Dot(right)) / d * deep -- as wide as it looks beside his face
 	local dive = 1 - smooth((side - FACES) / 0.8)
 	local low = chin.Y + (lens.Y - chin.Y) * (1 - d / deep) -- the height in which it looks as high as his chin
-	return V(at.X, at.Y + (min(at.Y, low) - at.Y) * dive, at.Z)
+	return V(at.X, max(self.grass.Position.Y + AIR, at.Y + (min(at.Y, low) - at.Y) * dive), at.Z)
 end
 
 function Minute:_catches(dt: number)
@@ -1129,7 +1130,7 @@ function Minute:_catches(dt: number)
 		self.small = 1
 		self.rider:Size(1)
 		self.rider:Pose("sit", CROSSED)
-		self.rider:Hold("holdcheek", self.mama)
+		self.rider:Hold("hold", self.mama) -- cheek to cheek his hand would lie over one of her eyes
 		self.rider:Face("sad")
 		self.rider:Look(nil)
 		self.mama:Mood("sad")
