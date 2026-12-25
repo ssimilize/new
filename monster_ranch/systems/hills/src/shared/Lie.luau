@@ -4,7 +4,9 @@
 
 		Lie.into(row, x, z) -> x, z                  from the world into its frame
 		Lie.lies(awake, now) -> boolean              is the one that is awake lying in its bed just now?
-		Lie.top(awake, now, x, z, up?) -> studs | nil     what Land:RegisterTop wants; awake = state global.Hills.awake
+		Lie.over(row, awake, now, x, z, up?) -> studs | nil      what Land:RegisterTop wants, within Lie.FAR of its middle;
+		                                       awake = state global.Hills.awake
+		Lie.top(awake, now, x, z, up?) -> studs | nil     the same, of all of them
 		Lie.breath(now) -> studs                     how far its back is up at this moment
 		Lie.beside(row, form, x, z, out) -> x, z     the nearest place outside it, in the world; x, z in its frame
 ]]
@@ -16,7 +18,7 @@ local Forms = require(script.Parent.Forms) :: any
 
 type Any = any
 
-local Lie = {}
+local Lie = { FAR = 161 } -- so far from its middle its paws may reach
 
 function Lie.into(row: Any, x: number, z: number): (number, number)
 	local a = math.rad(row.turn)
@@ -43,19 +45,28 @@ function Lie.breath(now: number): number
 end
 
 -- up(key): this one is out for a walk (shared/Round).
+function Lie.over(
+	row: Any,
+	awake: Any,
+	now: number,
+	x: number,
+	z: number,
+	up: ((string) -> boolean)?
+): number?
+	local fx, fz = Lie.into(row, x, z)
+	local y = Form.feet(Forms[row.form], fx, fz)
+	if y <= 0 or awake and awake.key == row.key and not Lie.lies(awake, now) or up and up(row.key) then
+		return nil
+	end
+	return y + (row.y or 0) + Lie.breath(now)
+end
+
 function Lie.top(awake: Any, now: number, x: number, z: number, up: ((string) -> boolean)?): number?
 	for _, row in Config.Rows do
 		local dx, dz = x - row.x, z - row.z
-		if
-			dx * dx + dz * dz < 26000
-			and not (awake and awake.key == row.key and not Lie.lies(awake, now))
-			and not (up and up(row.key))
-		then
-			local fx, fz = Lie.into(row, x, z)
-			local y = Form.feet(Forms[row.form], fx, fz)
-			if y > 0 then
-				return y + (row.y or 0) + Lie.breath(now)
-			end
+		local y = if dx * dx + dz * dz < Lie.FAR * Lie.FAR then Lie.over(row, awake, now, x, z, up) else nil
+		if y then
+			return y
 		end
 	end
 	return nil

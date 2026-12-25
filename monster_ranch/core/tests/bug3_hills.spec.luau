@@ -121,29 +121,34 @@ return function(t)
 
 	describe("The round of the friend Hill", function()
 		it("4: no wonder of a land begins while its friend Hill walks there", function()
-			local due, slot, land = Round.due(FROM), 0, nil
+			-- Sunset is six minutes before the hour, and somebody who has the silver piece comes a little later: its walk ends after the hour.
+			local slot, land = FROM, nil
 			for _ = 1, 2000 do
-				due += Lands.DAY
-				slot = math.ceil(due / HOUR) * HOUR
+				slot += HOUR
 				land = Wonders.plan(slot - 200, 0, {})
-				local row = Round.ById[land]
-				if row and due + 20 < slot - Wonders.NOTICE and Round.till(row, due + 5) > slot + 20 then
+				local row, late = Round.ById[land], slot - Wonders.NOTICE - 6
+				if row and late - Round.due(late) < Round.LATE - 5 and Round.till(row, late) > slot + 5 then
 					break
 				end
 				land = nil
 			end
 			expect(land ~= nil).toBe(true)
-			local h = t.TestKernel.new({ startTime = due - 60, systems = LAND })
+			local late = slot - Wonders.NOTICE - 6
+			local h = t.TestKernel.new({ startTime = late - 60, systems = LAND })
 			local p = h:Join()
 			h:Invoke(p, "Story.Seen", { step = "mama" })
+			h:Advance(late - 1 - h.kernel.Clock.Unix())
+			h:System("Story"):AddHeart(p, land, 120, "test") -- silver comes on top of ten hearts
 			h:System("Story"):Sew(p, land, "ride")
 			local root = h.kernel.State:GlobalRoot("Hills")
-			local both = false
-			for _ = 1, slot + 20 - (due - 60) do
+			local both, walked = false, false
+			for _ = 1, 360 do
 				h:Advance(1)
 				local now, wonder = h.kernel.Clock.Unix(), root.wonder
+				walked = walked or root.rounds[land] ~= false
 				both = both or root.rounds[land] and wonder and wonder.land == land and now >= wonder.at
 			end
+			expect(walked).toBe(true)
 			expect(both or false).toBe(false)
 		end)
 	end)

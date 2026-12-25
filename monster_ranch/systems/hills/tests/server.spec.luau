@@ -36,6 +36,7 @@ return function(t)
 				Behind = function() end,
 				Take = function() end,
 				Give = function() end,
+				Frames = function() end,
 			},
 			Friends = {
 				List = function()

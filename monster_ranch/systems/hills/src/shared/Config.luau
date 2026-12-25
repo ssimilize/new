@@ -52,6 +52,8 @@ local Config = {
 	FEAST_LEAST = 24,
 	GIVE = 1.6, -- seconds of holding until all the Big is given back
 	HOME = 11, -- it grows, trots to its bed and lies down
+	MOST = 480, -- it is up no longer than that: when nearly all runs to its end, the later parts are shorter
+	LEAST = { itch = 60, laugh = 10, run = 30, hide = 30, feast = 40 }, -- but not shorter than that
 
 	HELPED = 3, -- so much help and one is a helper
 	PAR = 60, -- so much help is a full share

@@ -4,7 +4,9 @@
 		local marvel = Marvel.new(ctx, { quiet = fn(from, till), busy = fn() -> unix | nil, Mount, Story })
 		marvel:Step(now)                 once a second
 		marvel:Free(from, long) -> at    the first moment from then on at which a Hill may wake without falling into it
-		marvel:Claim(from, long) -> at   something else that is great (dusk) takes that time: it is kept free of gongs and wonders
+		marvel:Claim(from, long, who?) -> at       something else that is great (dusk, a train) takes that time: no gong and no wonder falls into
+		                                 it. One booking for each name: asking again moves it, long = 0 gives it back
+		marvel:Near(land, till) -> boolean         a wonder of that land goes, or is decided and begins before then
 		marvel:Pull(player, land) -> at, sure      her hand is on the cord of the land: when all hands there light the ten threads its next wonder
 		                                 is theirs. sure = it is told already; else at is the first moment at which the land could
 		marvel:Lit(player, land) -> bits           the threads she lights (Cords.lit)
@@ -12,7 +14,8 @@
 		marvel:Joined(player) :Gone(player)
 
 	One after the other: eleven minutes of rest behind each, thirty for the same land (shared/Cords). When it is somebody else's turn, a wonder of
-	the clock comes afterwards; nobody's is lost.
+	the clock comes afterwards; nobody's is lost. Where bookings and wonders follow each other so closely that no gong fits in between, there is
+	never more than one of each: so no gong waits longer than for one booking and one wonder, however many ask.
 
 	Global    wonder = false | { land, at, till, by? }      told minutes ahead, so nothing has to be sent when it begins; by = true: its cord
 	          has been pulled, or the users whose it is, as soon as it goes
@@ -38,6 +41,8 @@ local Foods = require(ReplicatedStorage.Content.Foods)
 local Hearts = require(ReplicatedStorage.Content.Hearts)
 local Pay = require(ReplicatedStorage.Systems.Hills.Pay)
 
+local GAP = Clock.rows[1].long + 2 * Clock.QUIET - 0.1 -- a gong with its quiet fits in between
+local BACK = 20 -- seconds between a walk at sunset and the wonder of that land
 local LOOKS = 5 -- seconds between two looks at who is here and could light what
 
 local Marvel = {}
@@ -55,11 +60,11 @@ function Marvel.new(ctx: any, shelf: any): any
 		over = { till = -math.huge, land = {} }, -- until when the last one of all goes, and the last one of each land
 		line = {}, -- { land, at, till, by? }: decided, not told yet; the first one is the next
 		came = {},
-		lit = {}, -- [player] = { [land] = bits }
+		sewn = {}, -- [player] = { [land] = bits of her patch }
 		seen = {},
 		stays = {},
 		paid = {}, -- [user] = true: has had the stars of this wonder
-		claims = {},
+		claims = {} :: { [string]: any }, -- [name] = { at, till, kind }
 	}, Marvel)
 end
 
@@ -68,7 +73,7 @@ function Marvel:Joined(player: any)
 end
 
 function Marvel:Gone(player: any)
-	self.came[player], self.seen[player], self.stays[player], self.lit[player] = nil, nil, nil, nil
+	self.came[player], self.seen[player], self.stays[player], self.sewn[player] = nil, nil, nil, nil
 	local hands = self.ctx:Global().hands
 	for land, users in hands do
 		local n = table.find(users, player.UserId)
@@ -81,11 +86,11 @@ function Marvel:Gone(player: any)
 	end
 end
 
-function Marvel:Lit(player: any, land: string): number
-	local all = self.lit[player]
+function Marvel:_sewn(player: any, land: string): number
+	local all = self.sewn[player]
 	if not all then
 		all = {}
-		self.lit[player] = all
+		self.sewn[player] = all
 	end
 	if not all[land] then
 		local sewn = 0
@@ -94,13 +99,17 @@ function Marvel:Lit(player: any, land: string): number
 				sewn = Hearts.sew(sewn, piece.id)
 			end
 		end
-		all[land] = Cords.lit(sewn)
+		all[land] = sewn
 	end
 	return all[land]
 end
 
+function Marvel:Lit(player: any, land: string): number
+	return Cords.lit(self:_sewn(player, land))
+end
+
 function Marvel:Sewn(player: any)
-	self.lit[player] = nil
+	self.sewn[player] = nil
 	self.looked = nil
 end
 
@@ -112,25 +121,30 @@ local function put(ctx: any, name: string, land: string, value: any)
 	end
 end
 
--- What the hands on the cord of a land light together, and who here could light one that is still dark.
+-- What the hands on the cord of a land light together, and who here could light one that is still dark. Their patches are laid on top of each
+-- other first, each piece counts once, and then it is asked. A hand needs one whole heart of that land.
 function Marvel:_threads(land: string)
 	local ctx = self.ctx
-	local users, bits, all, brings = ctx:Global().hands[land] or {}, 0, 0, {}
+	local users, there, all, brings = ctx:Global().hands[land] or {}, 0, 0, {}
+	local others = {}
 	for _, player in ctx:Players() do
-		local hers = if self.came[player] then self:Lit(player, land) else 0
+		local hers = if self.came[player] and self:Lit(player, land) ~= 0 then self:_sewn(player, land) else 0
 		all = bit32.bor(all, hers)
 		if table.find(users, player.UserId) then
-			bits = bit32.bor(bits, hers)
+			there = bit32.bor(there, hers)
+		elseif hers ~= 0 then
+			table.insert(others, { user = player.UserId, sewn = hers })
 		end
 	end
+	local bits = Cords.lit(there)
 	put(ctx, "threads", land, bits)
-	put(ctx, "reach", land, all == Cords.ALL)
+	put(ctx, "reach", land, Cords.lit(all) == Cords.ALL)
 	if users[1] and bits ~= Cords.ALL then
-		for n = 1, #Cords.KINDS do
-			for _, player in if Cords.has(bits, n) then {} else ctx:Players() do
-				if self.came[player] and Cords.has(self:Lit(player, land), n) then
-					brings[tostring(n)] = player.UserId
-					break
+		for _, other in others do
+			local with = Cords.lit(bit32.bor(there, other.sewn))
+			for n = 1, #Cords.KINDS do
+				if not Cords.has(bits, n) and Cords.has(with, n) and not brings[tostring(n)] then
+					brings[tostring(n)] = other.user
 				end
 			end
 		end
@@ -170,7 +184,7 @@ function Marvel:_set(state: any)
 	Wonders.set(state)
 end
 
-function Marvel:Free(from: number, long: number): number
+function Marvel:Free(from: number, long: number, who: string?): number
 	local one = self.ctx:Global().wonder
 	local moved = true
 	while moved do
@@ -183,8 +197,10 @@ function Marvel:Free(from: number, long: number): number
 		if one then
 			past(one)
 		end
-		for _, other in self.claims do
-			past(other)
+		for name, other in self.claims do
+			if name ~= who then
+				past(other)
+			end
 		end
 		for _, other in self.line do
 			past(other)
@@ -193,17 +209,79 @@ function Marvel:Free(from: number, long: number): number
 	return from
 end
 
-function Marvel:Claim(from: number, long: number): number
-	local now = self.ctx:Exact()
-	for i = #self.claims, 1, -1 do
-		if now > self.claims[i].till + Clock.QUIET then
-			table.remove(self.claims, i)
+-- Free time for one more booking or wonder. What lies so close together that no gong fits in between may be one booking and one wonder at most.
+function Marvel:_place(kind: string, from: number, long: number, who: string?): number
+	local all = {}
+	for name, one in self.claims do
+		if name ~= who then
+			table.insert(all, { at = one.at, till = one.till, kind = "claim" })
 		end
 	end
-	local at = math.max(self:Free(from, long), (self.shelf.busy() or 0) + Clock.QUIET)
-	table.insert(self.claims, { at = at, till = at + long })
+	for _, one in self.line do
+		table.insert(all, { at = one.at, till = one.till, kind = "wonder" })
+	end
+	local told = self.ctx:Global().wonder
+	if told then
+		table.insert(all, { at = told.at, till = told.till, kind = "wonder" })
+	end
+	while true do
+		local at = self:Free(from, long, who)
+		local lo, hi, near, n = at, at + long, {}, { claim = 0, wonder = 0 }
+		n[kind] = 1
+		local grown = true
+		while grown do
+			grown = false
+			for _, one in all do
+				if not near[one] and one.at < hi + GAP and one.till > lo - GAP then
+					near[one], grown = true, true
+					lo, hi = math.min(lo, one.at), math.max(hi, one.till)
+					n[one.kind] += 1
+				end
+			end
+		end
+		if n.claim <= 1 and n.wonder <= 1 then
+			return at
+		end
+		-- Behind the next one that lies after it; when there is none, a gong comes first.
+		from = math.huge
+		for one in near do
+			if one.at >= at then
+				from = math.min(from, one.till + Clock.QUIET)
+			end
+		end
+		if from == math.huge then
+			from = at + 60
+		end
+	end
+end
+
+function Marvel:Claim(from: number, long: number, who: string?): number
+	local now, name = self.ctx:Exact(), who or "somebody"
+	for id, one in self.claims do
+		if now > one.till + Clock.QUIET or id == name then
+			self.claims[id] = nil
+		end
+	end
+	local at = from
+	if long > 0 then
+		at = self:_place("claim", math.max(from, (self.shelf.busy() or 0) + Clock.QUIET), long, name)
+		self.claims[name] = { at = at, till = at + long }
+	end
 	self.shelf.quiet()
 	return at
+end
+
+function Marvel:Near(land: string, till: number): boolean
+	local one = self.ctx:Global().wonder
+	if one and one.land == land then
+		return true
+	end
+	for _, other in self.line do
+		if other.land == land and other.at < till + Clock.QUIET then
+			return true
+		end
+	end
+	return false
 end
 
 -- Somebody has stayed in its land for so long: a flower at the cord, and something to eat for each who has pulled it. who = nil: from the folk.
@@ -296,11 +374,12 @@ function Marvel:_watch(dt: number, one: any)
 	end
 end
 
--- When this land may do it, not before `from`: whoever is awake goes to sleep first, and the giant at dusk goes home.
+-- When this land may do it, not before `from`: whoever is awake goes to sleep first, the giant at dusk goes home, and its own Hill comes back
+-- from its walk.
 function Marvel:_soonest(land: string, from: number): number
 	local at = math.max(from, Cords.soonest(self.ctx:Exact(), land, self.over))
-	at = math.max(at, (self.shelf.busy() or 0) + Clock.QUIET)
-	return self:Free(at, Wonders.ById[land].long)
+	at = math.max(at, (self.shelf.busy() or 0) + Clock.QUIET, (self.shelf.walks(land) or 0) + BACK)
+	return self:_place("wonder", at, Wonders.ById[land].long)
 end
 
 function Marvel:_wait(land: string, at: number, by: any)
@@ -416,14 +495,21 @@ function Marvel:Step(now: number)
 			return self:_soonest(id, now + Cords.NOTICE)
 		end)
 		if next then
-			self:_wait(next, now + Cords.NOTICE, true)
+			self:_wait(next, self:_soonest(next, now + Cords.NOTICE), true)
 		end
 	end
 	local first = self.line[1]
 	if first and not one and first.at - now <= (if first.by then Cords.NOTICE else Wonders.NOTICE) then
 		table.remove(self.line, 1)
-		-- Somebody has woken since it was decided: after her.
-		local at = math.max(first.at, (self.shelf.busy() or 0) + Clock.QUIET)
+		-- Somebody has woken since it was decided: after her, and not into what lies behind her.
+		local at = math.max(
+			first.at,
+			(self.shelf.busy() or 0) + Clock.QUIET,
+			(self.shelf.walks(first.land) or 0) + BACK
+		)
+		if at > first.at then
+			at = self:_place("wonder", at, first.till - first.at)
+		end
 		if at > first.at then
 			first.till += at - first.at
 			first.at = at

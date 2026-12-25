@@ -141,7 +141,7 @@ return function(t)
 			expect(w.root.threads.toon).toBe(1 + 2 + 16 + 32)
 			expect(w.root.could.toon["3"]).toBe(b.UserId)
 			expect(w.root.could.toon["1"]).toBe(nil)
-			h:Advance(200)
+			h:Advance(60)
 			expect(w.root.hands.toon).toEqual({ a.UserId }) -- alone she waits, and nothing is used up
 			local stars = { Bag:Count(a, "star"), Bag:Count(b, "star") }
 			local at = w.pulls(b, "toon").at

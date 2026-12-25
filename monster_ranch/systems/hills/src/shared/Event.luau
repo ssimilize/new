@@ -84,8 +84,24 @@ local function go(event: Any, now: number, x: number, z: number, speed: number)
 		{ x0 = fx, z0 = fz, x1 = x, z1 = z, at = now, till = now + max(0.2, dist(fx, fz, x, z) / speed) }
 end
 
+-- What comes at least after this mood, in this size.
+local function after(name: string, size: number): number
+	local L, left = Config.LEAST, Config.HOME
+	if name == "feast" then
+		return left
+	elseif name == "hide" then
+		return left + L.feast
+	end
+	left += L.feast + L.hide + (size - 1) * (L.run + L.laugh) -- size: how often it still laughs
+	return if name == "laugh" then left else left + L.laugh
+end
+
 local function mood(event: Any, facts: { Any }, now: number, name: string, seconds: number)
 	local see = event.see
+	local least = (Config.LEAST :: { [string]: number })[name]
+	if least then
+		seconds = clamp(event.ends - now - after(name, see.size), math.min(least, seconds), seconds)
+	end
 	see.mood, see.at, see.till, see.pulled, see.caught = name, now, now + seconds, 0, 0
 	event.sum = 0
 	table.insert(facts, { what = "mood", mood = name, size = see.size })
@@ -120,6 +136,7 @@ function Event.new(row: Any, now: number, rng: Any, called: boolean?): Any
 			pulled = 0,
 			caught = 0,
 		} :: Any,
+		ends = now + Config.MOST - 4, -- the last second of each mood is a step late
 		work = { 0, 0, 0, 0 },
 		busy = {} :: { [number]: boolean }, -- where somebody scratched a moment ago
 	}
@@ -242,7 +259,7 @@ local function pop(event: Any, facts: { Any }, now: number)
 	see.size -= 1
 	see.phase = 4 - see.size
 	see.lights = if see.size == 2 then 3 elseif see.size == 1 then 1 else 0
-	event.met, event.step, event.leftover = {}, 0, 0
+	event.met, event.step, event.legs, event.leftover = {}, 0, 0, 0
 	local x, z = Event.at(see.leg, now)
 	table.insert(facts, { what = "pop", size = see.size, x = x, z = z })
 	stand(event, now, x, z, 1.2)
@@ -307,13 +324,20 @@ local function storm(event: Any, facts: { Any }, now: number, near: { Any })
 		end
 	end
 	local best, to = S.sees, nil :: Any
+	local again, far = nil :: Any, S.sees -- the nearest of those it knows already
 	for _, p in near do
 		local d = dist(p.x, p.z, x, z)
-		-- It does not hide behind the same one twice as long as there are others.
-		if p.size >= 2 and d < best and not (event.met[p.user] and #near > 1) then
+		if p.size < 2 then
+			continue -- nothing to hide behind
+		elseif event.met[p.user] then
+			if d < far then
+				far, again = d, p
+			end
+		elseif d < best then
 			best, to = d, p
 		end
 	end
+	to = to or again -- not behind the same one twice as long as there are others
 	if to then
 		event.goal = to.user
 		local d = max(1, dist(to.x, to.z, x, z))
@@ -321,7 +345,10 @@ local function storm(event: Any, facts: { Any }, now: number, near: { Any })
 		return go(event, now, to.x + (x - to.x) / d * stop, to.z + (z - to.z) / d * stop, S.speed)
 	end
 	event.step = event.step % #row.storm + 1
-	local p = row.storm[event.step]
+	event.legs = (event.legs or 0) + 1
+	local p = if event.gate and event.legs % 2 == 1
+		then { event.gate.x, event.gate.z } -- somebody has blown the great horn for it
+		else row.storm[event.step]
 	return go(event, now, p[1], p[2], S.speed)
 end
 
@@ -349,7 +376,9 @@ local function gallop(event: Any, facts: { Any }, now: number, dt: number, near:
 	elseif now >= see.leg.till then
 		event.step = event.step % #row.round + 1
 		event.legs = (event.legs or 0) + 1
-		local p = row.round[event.step]
+		local p = if event.gate and event.legs % 6 == 1
+			then { event.gate.x, event.gate.z }
+			else row.round[event.step]
 		-- Every now and then it listens whether there was thunder.
 		go(event, now, p[1], p[2], if event.legs % G.every == 0 then G.slow else G.speed)
 	end

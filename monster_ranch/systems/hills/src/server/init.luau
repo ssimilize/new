@@ -31,7 +31,12 @@
 	  Hills:Want(player, land, hill, within) -> at     story: the gong due within that time wakes this one; if none is due it turns over
 	                                              for her alone, soon, as if called; if it was awake just now, another Hill of its land
 	  Hills:Round(land) -> unix                   scenes: its friend Hill gets up now for its walk at sunset
-	  Hills:Claim(from, long) -> at               dusk: the first time from then on that is free; gongs and wonders keep out of it
+	  Hills:Claim(from, long, who?) -> at         dusk, a train ...: the first time from then on that is free; gongs and wonders keep out of it.
+	                                              One booking a name: asking again moves it, long = 0 gives it back
+	  Hills:Keep(key, till) -> boolean            until then no gong, chord or walk takes this one: another of its land wakes, a chord waits.
+	                                              till = 0 frees it; false = it is up, on its way or its Hollow is open
+	  Hills:Come(player, x, z) -> boolean         the next gong wakes the one nearest to this gate, and as a house and a horse it runs to the gate
+	                                              every second time; false = one is up, or another one is about to wake
 	  Hills:Stats() -> { ms, most, steps }
 
 	Cheat     Pull is worth no more seconds than have gone by since the last one; Itch counts only where the right body is (Event);
@@ -54,6 +59,7 @@ local Hollow = require(Shared.Hollow)
 local Lie = require(Shared.Lie)
 local Marvel = require(script.Marvel)
 local Pay = require(Shared.Pay)
+local Round = require(Shared.Round)
 local Rounds = require(script.Rounds)
 local Sketch = require(Shared.Sketch)
 
@@ -95,6 +101,8 @@ local turning: any = nil -- { key, at }: it turns over for one player
 local heard: { string } = {} -- whoever has heard its chord and not had its turn yet, in that order
 local stats = { ms = 0, most = 0, steps = 0 }
 local planned, chosen = 0, false -- the how manieth gong comes next; has it been settled which one it wakes
+local kept: { [string]: number } = {} -- until then somebody looks after it
+local gate: any = nil -- { key, x, z }: when this one wakes it comes to somebody's gate
 local due = 0 -- when that gong comes by the clock alone, before a wonder pushes it back
 local giants: any = nil -- { till, who = { [player] = true } }: who is as large as he likes for the picture
 local LIGHTS = 8
@@ -376,6 +384,11 @@ local function runs(now: number)
 	end
 end
 
+-- Out for a walk, or somebody is looking after it (`Keep`).
+local function away(key: string): boolean
+	return rounds:On(key) or (kept[key] or 0) > ctx:Exact()
+end
+
 -- May one of them turn over now, or is somebody still under another one?
 local function free(now: number): boolean
 	local hollow = ctx:Global().hollow
@@ -473,13 +486,16 @@ end
 
 function Hills:Wake(key: string, called: boolean?): boolean
 	local row = Config.ByKey[key]
-	if not row or event or rounds:On(key) then
+	if not row or event or away(key) then
 		return false
 	end
 	shut()
 	local now = ctx:Exact()
 	woke = now
 	event = Event.new(row, now, ctx.Rng, called)
+	if gate and gate.key == key then
+		event.gate, gate = gate, nil
+	end
 	event.see.hands, event.paid = {}, {}
 	local mine = table.find(heard, key)
 	if mine then
@@ -541,7 +557,8 @@ local function step()
 		slept[event.row.key] = now
 		local global = ctx:Global()
 		if global.next < now + Clock.QUIET then -- it was up when the gong was due: first a rest
-			global.next = now + Clock.QUIET
+			due = now + Clock.QUIET
+			global.next = marvel:Free(due, LONG)
 			ctx:DirtyGlobal("next")
 		end
 		if next(event.help) then
@@ -562,11 +579,11 @@ end
 
 -- ─── The gong ────────────────────────────────────────────────────────────────────────
 
--- Nobody wakes who is out for a walk: then another one of its land does.
+-- Nobody wakes who is away: then another one of its land does.
 local function rests(key: string): string
-	if rounds:On(key) then
+	if away(key) then
 		for _, row in Config.Rows do
-			if row.land == Config.ByKey[key].land and not rounds:On(row.key) then
+			if row.land == Config.ByKey[key].land and not away(row.key) then
 				return row.key
 			end
 		end
@@ -617,7 +634,7 @@ local function takes(key: string, now: number)
 	local first = global.coming
 	plan(math.max(now, due))
 	if first ~= key then
-		global.coming, chosen = first, true
+		global.coming, chosen = rests(first), true
 	end
 end
 
@@ -625,7 +642,7 @@ end
 local function freeAt(now: number): number
 	local hollow, at = ctx:Global().hollow, now
 	if event then
-		at = woke + LONG
+		at = woke + Config.MOST
 	elseif turning then
 		at = turning.at + LONG
 	elseif hollow and not free(now) then
@@ -669,9 +686,9 @@ local function gong()
 	if global.hollow and now >= global.hollow.till then
 		shut()
 	end
-	local first = nil -- of those who have been called and are not out for a walk
+	local first = nil -- of those who have been called and are not away
 	for _, key in heard do
-		first = first or not rounds:On(key) and key or nil
+		first = first or not away(key) and key or nil
 	end
 	-- One at a time: while one is awake, whoever has been called keeps on listening.
 	if turning and not event then
@@ -778,8 +795,51 @@ function Hills:Round(land: string): number
 	return rounds:Start(land)
 end
 
-function Hills:Claim(from: number, long: number): number
-	return marvel:Claim(from, long)
+function Hills:Keep(key: string, till: number): boolean
+	local global, now = ctx:Global(), ctx:Exact()
+	if till <= now then
+		kept[key] = nil
+		return true
+	elseif
+		not Config.ByKey[key]
+		or event and event.row.key == key
+		or turning and turning.key == key
+		or gate and gate.key == key
+		or global.hollow and global.hollow.key == key
+		or rounds:On(key)
+		or global.coming == key and global.next - now < Config.WARN + 5 -- it sleeps badly already
+	then
+		return false
+	end
+	kept[key] = till
+	if global.coming == key then
+		global.coming = rests(key)
+		ctx:DirtyGlobal("coming")
+	end
+	return true
+end
+
+function Hills:Come(_player: any, x: number, z: number): boolean
+	local global, best, far = ctx:Global(), nil :: any, math.huge
+	for _, row in Config.Rows do
+		local d = (row.x - x) ^ 2 + (row.z - z) ^ 2
+		if row.land == Lands.at(x, z) and d < far and not away(row.key) then
+			best, far = row, d
+		end
+	end
+	if not best or event or turning or gate then
+		return false
+	elseif global.next - ctx:Exact() < Config.WARN + 5 and global.coming ~= best.key then
+		return false -- another one sleeps badly already
+	end
+	gate = { key = best.key, x = x, z = z }
+	global.coming, chosen = best.key, true
+	ctx:DirtyGlobal("coming")
+	return true
+end
+
+function Hills:Claim(from: number, long: number, who: string?): number
+	return marvel:Claim(from, long, who)
 end
 
 function Hills.Init(context)
@@ -788,6 +848,7 @@ function Hills.Init(context)
 	Friends, Hold = ctx:GetSystem("Friends"), ctx:GetSystem("Hold")
 	Bag, Story, Nests = ctx:GetSystem("Bag"), ctx:GetSystem("Story"), ctx:GetSystem("Nests")
 	event, turning, heard, folk, told, slept, drew = nil, nil, {}, {}, {}, {}, {}
+	kept, gate = {}, nil
 	stats = { ms = 0, most = 0, steps = 0 }
 	local global = ctx:Global()
 	global.awake, global.hollow, global.waits, global.free, global.drawn = false, false, false, 0, {}
@@ -795,11 +856,22 @@ function Hills.Init(context)
 		Mount = Mount,
 		Story = Story,
 		busy = function()
-			return if event then woke + LONG else nil
+			return if event then woke + Config.MOST else nil
 		end,
+		-- What was in the way has moved or is new: from its own time on. One that comes back does not come without its warning.
 		quiet = function()
-			global.next = marvel:Free(global.next, LONG)
-			ctx:DirtyGlobal("next")
+			local at, soon = marvel:Free(due, LONG), ctx:Exact() + Config.WARN
+			if at < global.next and at < soon then
+				at = marvel:Free(math.min(soon, global.next), LONG)
+			end
+			if at ~= global.next then
+				global.next = at
+				ctx:DirtyGlobal("next")
+			end
+		end,
+		walks = function(land)
+			local row, at = Round.ById[land], global.rounds and global.rounds[land]
+			return if row and at then Round.till(row, at) else nil
 		end,
 	})
 	rounds = Rounds.new(ctx, {
@@ -811,13 +883,14 @@ function Hills.Init(context)
 		end,
 		-- Not while somebody wants something else of it, and not into what is great in this land.
 		may = function(land, key, till)
-			local wonder = global.wonder
 			return not (event and event.row.key == key)
 				and not (turning and turning.key == key)
 				and not table.find(heard, key)
+				and not away(key)
+				and not (gate and gate.key == key)
 				and not (global.hollow and global.hollow.key == key)
 				and not (global.coming == key and global.next < till + Clock.QUIET)
-				and not (wonder and wonder.land == land)
+				and not marvel:Near(land, till)
 				and not (king.land == land and ctx:Exact() < king.till)
 		end,
 	})
@@ -836,9 +909,11 @@ function Hills.Init(context)
 	local function walks(key)
 		return rounds:On(key)
 	end
-	Land:RegisterTop("hills", function(x, z)
-		return Lie.top(global.awake, ctx:Exact(), x, z, walks)
-	end)
+	for _, row in Config.Rows do
+		Land:RegisterTop("hill_" .. row.key, function(x, z)
+			return Lie.over(row, global.awake, ctx:Exact(), x, z, walks)
+		end, row.x, row.z, Lie.FAR)
+	end
 
 	ctx.Net:Handle("Itch", function(player, args)
 		local me = person(player)

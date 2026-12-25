@@ -4,6 +4,9 @@
 	API
 	  Hills:Awake() -> any             the row awake (global.Hills.awake), or nil
 	  Hills:Where() -> Vector3 | nil   where it is just now
+	  Hills:Bed(key) -> bed | nil      it as it lies there (Bed): .root, .body, .form, .At(x, z, up)
+	  Hills:Moods(name, fn | nil)      fn(key, now, dt) -> nil | { up, nod, look, roll, ear = { left, right }, paw1, paw2, face }: added to how it
+	                                   sleeps (Bed:Pose), face instead of its own; asked only for those near enough to breathe
 	  Hills:Pull(on)                   somebody holds or lets go: hud's button, a key, a finger on the meadow
 
 	Everybody who holds while it laughs has a ribbon in his hand in the same frame; the server counts the seconds. Where it itches one
@@ -50,6 +53,7 @@ local KEYS = { Enum.KeyCode.E, Enum.KeyCode.ButtonX, Enum.KeyCode.ButtonR2 }
 
 local ctx: any
 local beds: { [string]: any } = {}
+local moods: { [string]: any } = {} -- what other systems add to how one sleeps
 local actor: any = nil
 local pillar: any = nil
 local place: Vector3? = nil -- where it is, also when it is too far away for a body
@@ -66,6 +70,14 @@ local keys = false -- E, X and R2 are mine: while one pulls, no prompt, power or
 
 function Hills:Awake(): any
 	return ctx.Store:Get("global.Hills.awake") or nil
+end
+
+function Hills:Bed(key: string): any
+	return beds[key]
+end
+
+function Hills:Moods(name: string, fn: any)
+	moods[name] = fn
 end
 
 -- For the scenes of preview/.
@@ -321,6 +333,7 @@ local function walks(key: string): boolean
 	return rounds[key] ~= nil and rounds[key]:On(ctx:Now())
 end
 
+local MOVES = { "up", "nod", "look", "roll", "paw1", "paw2" }
 local GREETS, LEAVES = 210, 290 -- studs
 local SIDE = 15 -- degrees its nose goes to the side
 
@@ -354,6 +367,22 @@ local function greets(bed: any, key: string, dt: number, now: number): (number, 
 	end
 	local bow = if s > 1.3 and s < 3.7 then math.sin((s - 1.3) / 2.4 * math.pi) ^ 2 * 9 else 0
 	return one.look, bow, s > 0.4 and s < 5.5
+end
+
+local function moved(key: string, now: number, dt: number, pose: any): any
+	for _, fn in moods do
+		local mood = fn(key, now, dt)
+		if mood then
+			pose.face = mood.face or pose.face
+			for _, name in MOVES do
+				pose[name] = (pose[name] or 0) + (mood[name] or 0)
+			end
+			if mood.ear then
+				pose.ear = { pose.ear[1] + (mood.ear[1] or 0), pose.ear[2] + (mood.ear[2] or 0) }
+			end
+		end
+	end
+	return pose
 end
 
 local function asleep(dt: number, now: number, see: any)
@@ -392,7 +421,7 @@ local function asleep(dt: number, now: number, see: any)
 				local s = now - (blown[key] or -99)
 				local jolt = if s < 3 then math.exp(-s * 2.2) * math.cos(s * 13) * 3.4 else 0 -- bless you
 				local quick = math.sin(now * 23 + bed.root.X) * math.sin(now * 1.9 + bed.root.Z) ^ 8
-				bed:Pose({
+				local pose = {
 					now = now,
 					face = if peeks then "peek" else "asleep",
 					look = look,
@@ -404,7 +433,8 @@ local function asleep(dt: number, now: number, see: any)
 							+ soon * 6,
 						up * (17 - 5 * quick) + soon * 4,
 					},
-				})
+				}
+				bed:Pose(if far < NEAR then moved(key, now, dt, pose) else pose)
 			end
 		end
 	end
@@ -629,14 +659,9 @@ function Hills.Init(context)
 		ctx.Stage.Sound:Play("cheer")
 		ctx.Stage.Fx:Confetti()
 	end)
-	-- The finger or button that began it is the only one that lets go: the other thumb steers. Keys: `grab`.
-	local by: any = nil
-	local function same(input): boolean
-		return input == by
-			or by ~= nil
-				and input.UserInputType ~= Enum.UserInputType.Touch
-				and input.UserInputType == by.UserInputType
-	end
+	-- Any finger holds, and she lets go with the last of them; only the thumb that walks does nothing here. Keys: `grab`.
+	local fingers: { [any]: boolean } = {}
+	local MOUSE, TOUCH = Enum.UserInputType.MouseButton1, Enum.UserInputType.Touch
 	ctx.Bin:Add(function()
 		grab(false)
 	end)
@@ -647,19 +672,23 @@ function Hills.Init(context)
 		end))
 	end
 	ctx.Bin:Add(UserInputService.InputBegan:Connect(function(input, taken)
-		if taken or by then
+		local kind, Mount = input.UserInputType, ctx:Get("Mount")
+		local eye = Mount and Mount.Eye and Mount:Eye()
+		if taken or kind ~= MOUSE and kind ~= TOUCH then
+			return
+		elseif kind == TOUCH and eye and eye.Walks and eye.Walks(input.Position) then
 			return
 		end
-		local kind = input.UserInputType
-		if kind == Enum.UserInputType.Touch or kind == Enum.UserInputType.MouseButton1 then
-			by = input
-			Hills:Pull(true)
-		end
+		fingers[if kind == MOUSE then MOUSE else input] = true
+		Hills:Pull(true)
 	end))
 	ctx.Bin:Add(UserInputService.InputEnded:Connect(function(input)
-		if same(input) then
-			by = nil
-			Hills:Pull(false)
+		local one = if input.UserInputType == MOUSE then MOUSE else input
+		if fingers[one] then
+			fingers[one] = nil
+			if not next(fingers) then
+				Hills:Pull(false)
+			end
 		end
 	end))
 end
@@ -674,9 +703,11 @@ function Hills.Start()
 				table.insert(chords, Chord.new(ctx, row))
 			end
 		end
-		ctx:Get("Land"):RegisterTop("hills", function(x, z)
-			return Lie.top(Hills:Awake(), ctx:Now(), x, z, walks)
-		end)
+		for _, row in Config.Rows do
+			ctx:Get("Land"):RegisterTop("hill_" .. row.key, function(x, z)
+				return Lie.over(row, Hills:Awake(), ctx:Now(), x, z, walks)
+			end, row.x, row.z, Lie.FAR)
+		end
 		for _, row in Cords.List do
 			if Lands.open(row.land) then
 				table.insert(cords, Cord.new(ctx, row))

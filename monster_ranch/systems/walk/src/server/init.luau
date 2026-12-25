@@ -170,6 +170,7 @@ local function bed(player: any, land: string): (string?, any)
 		else
 			local theirs = Walk:Row(other)
 			local lay = Rules.till(theirs)
+			lay = lay and math.max(lay, known[other].since or 0) -- his player has just come back: from then on
 			local site = Home:Site(other)
 			local at = Mount:Where(other)
 			local to = (Line.of(theirs.path) :: any).to
@@ -275,7 +276,7 @@ end
 -- Back in the game: he lies where he had gone to, or beside it, or at home.
 local function returns(player: any)
 	local save, site = ctx:Section(player), (Home:Site(player) :: any).id
-	known[player] = { state = "rests", site = site }
+	known[player] = { state = "rests", site = site, since = ctx:Exact() }
 	local to: string? = nil
 	if save.bed and Line.place(save.bed) and Lands.open(landOf(save.bed)) then
 		to = save.bed

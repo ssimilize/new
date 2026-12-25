@@ -33,6 +33,7 @@ return function(t)
 			local row = Round.ById.plush
 			h:Advance(230)
 			expect(came).toEqual({}) -- nobody has it yet: they all sleep on
+			h:System("Story"):AddHeart(a, "plush", 120, "test") -- silver comes on top of ten hearts
 			h:System("Story"):Sew(a, "plush", "ride")
 			if root.coming == row.key then
 				Hills:Want(a, "toon", 1, 3000)

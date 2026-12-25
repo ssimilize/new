@@ -79,14 +79,18 @@ marvel = Marvel.new(ctx, {
 	busy = function()
 		return if now < woken + LONG then woken + LONG else nil
 	end,
+	walks = function()
+		return nil
+	end,
 	quiet = function()
 		gong = marvel:Free(gong, LONG)
 	end,
 })
 local gongs = {}
 local function step(seconds: number)
-	for _ = 1, seconds do
-		now += 1
+	local till = now + seconds
+	while now < till - 0.01 do
+		now += 0.7 -- the clock of a server never strikes whole seconds
 		marvel:Step(now)
 		if now >= gong then
 			woken = now
