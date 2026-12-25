@@ -85,6 +85,23 @@ return function(Wishes: any): any
 			local x, z = near(see, 40 + 12 * n, 130 + 9 * (n % 3))
 			return x, z, 1
 		end,
+		-- Stands in the ring and hops when the arm is about to come.
+		skip = function(me, see, now, n, count)
+			local a = (n - (count + 1) / 2) * math.min(0.5, 5 / count)
+			local x, z = near(see, math.cos(a) * 122, math.sin(a) * 122)
+			local pass = see.play.at + (a - math.pi) % (2 * math.pi) / (2 * math.pi) * see.play.long
+			local size = if me.pool >= 3 then n % 3 else n % 2
+			return x, z, size, if math.abs(pass - now) < 0.4 then 6 else 0
+		end,
+		-- Small under the ball, large when it touches.
+		juggle = function(me, see, now, n)
+			local ball = see.play[(n - 1) % #see.play + 1]
+			local t = ball.at - now
+			local a = n * 2.4
+			return ball.x + 9 * math.cos(a),
+				ball.z + 9 * math.sin(a),
+				if t < 0.1 and t > -1 then (if me.pool >= 3 then 2 else 1) else 0
+		end,
 	}
 	Bots.Ways = WAYS
 

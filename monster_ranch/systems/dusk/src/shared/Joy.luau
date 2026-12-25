@@ -50,6 +50,9 @@ function Joy.swims(see: any, beats: number): (number, number, number, number)
 	return x, z, (46 + 14 * math.sin(a * 2)) * wide, front + turn
 end
 
+-- The arms of the kraken, from his front to his left, in the order in which the wave runs round. 3 and 6 are those that wave.
+Joy.ARMS = { 2.66, 1.98, 1.26, 0.6, -0.6, -1.26, -1.98, -2.66 }
+
 local WAYS: { [string]: (any, number) -> any } = {
 	king = function(see)
 		return { x = see.x, z = see.z, reach = 150, up = 74 }
@@ -58,6 +61,11 @@ local WAYS: { [string]: (any, number) -> any } = {
 	angler = function(see, n)
 		local x, z = Joy.swims(see, n)
 		return { x = x, z = z, reach = 100, up = 50, soft = true }
+	end,
+	kraken = function(see, n)
+		local a = Joy.ARMS[(n - 1) % #Joy.ARMS + 1]
+		local x, z = spot(see, math.cos(a) * 122, math.sin(a) * 122)
+		return { x = x, z = z, reach = 66, up = 62 }
 	end,
 	kitten = function(see, n)
 		local x, z = spot(see, 74, if n % 2 == 1 then 46 else -46)

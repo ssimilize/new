@@ -225,7 +225,7 @@ local function pose(name: string)
 		-- He comes along -z and looks into the land, +z.
 		figure:Pose(CF(x, hop, z) * roblox.CFrame.Angles(0, if way == -1 then math.pi else 0, 0), how)
 	end
-	if see.play and see.play.from then
+	if see.play and see.play.from and see.play.at then
 		print(name, "aims", see.play.from - clock, "slams", see.play.at - clock, "n", see.play.n)
 	end
 	local x, z = Visit.at(see, clock)
@@ -244,6 +244,11 @@ local function pose(name: string)
 			elseif id == "glad" or see.mood == "joy" then {
 				eye = { 130, 40, 290 },
 				to = { 0, high * 0.7, 10 },
+				fov = 52,
+			}
+			elseif id == "skip" or id == "juggle" then {
+				eye = { 190, 130, 330 },
+				to = { 0, 40, 40 },
 				fov = 52,
 			}
 			elseif id == "shade" then { eye = { 230, 120, -120 }, to = { -10, 40, 130 }, fov = 52 }
