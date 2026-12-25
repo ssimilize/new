@@ -90,6 +90,43 @@ local function clod(flower: boolean): any
 	end
 end
 
+local function trampled(chalk: boolean): any
+	return function(make)
+		local Shape = make.Shape
+		local sheaf = Shape.new()
+		for i = 1, if chalk then 9 else 11 do
+			local side = (i - 6) / 5
+			local tone = i % 4
+			sheaf:Add(
+				lying(
+					Shape,
+					0.72 + 0.14 * ((i * 5) % 4) / 3,
+					0.046,
+					0.05 + 0.02 * (i % 2),
+					if tone == 0 then 0x3E9E3A else 0x2B7D3A,
+					if tone == 0 then 0x9BE465 elseif tone == 1 then 0x3C9C41 else 0x348D3F
+				),
+				-0.5 + 0.1 * ((i * 3) % 4) / 3,
+				0,
+				side * 0.17 + (if chalk then 0.06 else 0)
+			)
+		end
+		if chalk then -- crumbly: three strokes, none as long or as wide as the next
+			for i, stroke in { { -0.5, -0.17, 0.03 }, { -0.13, 0.2, 0.038 }, { 0.235, 0.5, 0.027 } } do
+				local from, to, wide = stroke[1], stroke[2], stroke[3]
+				sheaf:Add(Shape.tube({
+					{ from, 0.05, -0.145 },
+					{ from + (to - from) * 0.4, 0.062, -0.15 - 0.012 * (i % 2) },
+					{ to, 0.05, -0.145 },
+				}, function(t)
+					return wide * (0.75 + 0.35 * sin(t * 9 + i * 2))
+				end, { sides = 5, smooth = 2, soft = 180, flat = 0.4, colour = 0xFFF8E4 }))
+			end
+		end
+		return { make.Craft.piece(round(sheaf), "SmoothPlastic") }
+	end
+end
+
 return {
 	["toon/ring_clod"] = clod(false),
 	["toon/ring_clod_daisy"] = clod(true),
@@ -200,29 +237,10 @@ return {
 		return { make.Craft.piece(button:Turn(62, 0, 0), "SmoothPlastic", { shine = 0.1 }) }
 	end,
 
-	-- Grass laid down by somebody who has turned on the spot: blades of three greens, all the same way round.
-	["toon/ring_lay"] = function(make)
-		local Shape = make.Shape
-		local sheaf = Shape.new()
-		for i = 1, 11 do
-			local side = (i - 6) / 5
-			local tone = i % 3
-			sheaf:Add(
-				lying(
-					Shape,
-					0.72 + 0.14 * ((i * 5) % 4) / 3,
-					0.042,
-					0.05 + 0.02 * (i % 2),
-					if tone == 0 then 0x3E9E3A else 0x57B546,
-					if tone == 0 then 0x7CD653 elseif tone == 1 then 0xA6EA6B else 0x5FC34A
-				),
-				-0.5 + 0.1 * ((i * 3) % 4) / 3,
-				0,
-				side * 0.17
-			)
-		end
-		return { make.Craft.piece(round(sheaf), "SmoothPlastic") }
-	end,
+	-- Grass laid down by somebody who has turned on the spot: trampled, so darker than the meadow, a light blade here and there, all the
+	-- same way round. At the edge somebody has drawn a line of chalk on it.
+	["toon/ring_lay"] = trampled(false),
+	["toon/ring_edge"] = trampled(true),
 
 	-- Jelly that has been pushed outwards: a soft wave with light on its back.
 	["jelly/ring_lay"] = function(make)

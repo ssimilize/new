@@ -32,6 +32,7 @@ local SEATS = { { -0.29, 1.36 }, { -0.07, 1.5 }, { -0.8, 1.42 }, { 0.39, 1.42 } 
 local LANDS = {
 	toon = {
 		lay = "toon/ring_lay",
+		edge = "toon/ring_edge", -- the outermost circle, where it is another one
 		flowers = {
 			"toon/tuft_pink",
 			"toon/tuft_sun",
@@ -75,6 +76,7 @@ function Field.names(land: string): { string }
 	local names = if row then table.clone(row.flowers) else {}
 	if row then
 		table.insert(names, 1, row.lay)
+		table.insert(names, row.edge)
 		for _, guest in row.guests do
 			table.insert(names, guest.name)
 			table.insert(names, guest.hole)
@@ -97,17 +99,7 @@ function Field.new(ctx, stand, land: string, folder: Instance): any
 		back = false,
 	}, Field) :: any
 	if row then
-		local names = { row.lay }
-		for _, name in row.flowers do
-			table.insert(names, name)
-		end
-		for _, guest in row.guests do
-			table.insert(names, guest.name)
-			if guest.hole then
-				table.insert(names, guest.hole)
-			end
-		end
-		self.kit:Expect(names, 30)
+		self.kit:Expect(Field.names(land), 30)
 	end
 	return self
 end
@@ -178,7 +170,15 @@ function Field:Lay(size: number)
 			local a = (i + ring * 0.37) / n * 2 * pi
 			local at = middle + V(cos(a), 0, sin(a)) * r
 			if at.Z < -0.12 * deep then
-				self:_put(row.lay, at, -a - pi / 2 + 0.14, long, circle[1] * WAVE, 0, true)
+				self:_put(
+					if ring == #CIRCLES then row.edge or row.lay else row.lay,
+					at,
+					-a - pi / 2 + 0.14,
+					long,
+					circle[1] * WAVE,
+					0,
+					true
+				)
 			end
 		end
 	end
