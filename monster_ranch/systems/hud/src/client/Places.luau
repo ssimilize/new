@@ -62,7 +62,15 @@ local Places = {
 		at = Vector2.new(1, 0),
 		off = Vector2.new(12, 10),
 		hides = Vector2.new(0, -120),
-		stays = { dream = true, fight = true, task = true, game = true, held = true, hold = true },
+		stays = {
+			dream = true,
+			fight = true,
+			task = true,
+			game = true,
+			held = true,
+			hold = true,
+			over = true,
+		},
 		twice = true,
 	},
 	-- the ring of feelings around her (systems/hero): it closes itself with B
@@ -78,7 +86,7 @@ local Places = {
 		at = Vector2.new(0.5, 1),
 		off = Vector2.new(0, 10),
 		hides = Vector2.new(0, 160),
-		stays = { fight = true, film = true, dream = true, hold = true, held = true },
+		stays = { fight = true, film = true, dream = true, hold = true, held = true, over = true }, -- over: a fight is, who has won
 		asks = true,
 		first = { "Back", "Keep" },
 		back = { "Back", "Keep" }, -- its lights go back to it: the answer nobody regrets
@@ -107,6 +115,7 @@ local Places = {
 			task = true,
 			game = true,
 			held = true,
+			over = true,
 		},
 	},
 }

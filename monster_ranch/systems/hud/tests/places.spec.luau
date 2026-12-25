@@ -69,5 +69,44 @@ return function(t)
 			c:Advance(1)
 			expect(c:Problems()).toEqual({})
 		end)
+
+		it("leaves only who has won and what now, when a fight is over", function()
+			local h = t.TestKernel.new({ systems = {} })
+			local c = t.ClientHarness.new(
+				h,
+				h:Join(),
+				{ clients = { "hud" }, viewport = t.Roblox.Vector2.new(568, 320), touch = true }
+			)
+			local Hud = c.kernel:Get("Hud")
+			for _, id in { "ladder", "power", "tool", "map", "toast", "ring", "wake" } do
+				Hud:Put(id, function()
+					return Hud.Kit.Button({
+						Name = "Try" .. id,
+						Icon = "bolt",
+						Size = 48,
+						Do = function() end,
+					})
+				end)
+			end
+			local function there(): string
+				c:Advance(2)
+				local list = {}
+				for _, id in { "ladder", "power", "tool", "map", "toast", "ring", "wake" } do
+					if Hud:Find(id).Visible then
+						table.insert(list, id)
+					end
+				end
+				return table.concat(list, " ")
+			end
+			Hud:Quiet("fight", true)
+			expect(there()).toBe("ladder power toast ring wake")
+			Hud:Quiet("over", true)
+			expect(there()).toBe("toast ring wake")
+			Hud:Quiet("fight", false)
+			expect(there()).toBe("toast ring wake")
+			Hud:Quiet("over", false)
+			expect(there()).toBe("ladder power tool map toast ring wake")
+			expect(c:Problems()).toEqual({})
+		end)
 	end)
 end

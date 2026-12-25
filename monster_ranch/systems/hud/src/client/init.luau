@@ -21,7 +21,8 @@
 	      "today", "week". Highest order, then the newest; but one she is running to stays until she is there or has not come
 	      nearer for ten seconds. Only order 9 goes before it: what she has asked for herself, what has to be done this moment
 	  Hud:Quiet(why, on)
-	      a film, a fight, a page, "build": only what Places says stays. "fight", "film", "dream", "hold", "build", "task" have own rules. By itself: a page;
+	      a film, a fight, a page, "build": only what Places says stays. "fight", "film", "dream", "hold", "build", "task" have own rules,
+	      "over" (a fight is: who has won, and Again) too. By itself: a page;
 	      "task" while an activity has me, "game" the same for a play that keeps nothing in Mount:Busy(); "held" while Mount:Busy() has a reason that says nothing here
 	  Hud:Find(id) -> gui?
 	      the control in this place, for what flies into it
