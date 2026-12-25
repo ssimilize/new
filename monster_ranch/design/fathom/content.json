@@ -3831,57 +3831,67 @@
       "what": "The second sewing",
       "system": "roam",
       "count": 90,
-      "rule": "Ten goals a land, open once it has given its light; pays with the thread of the land (dyes, looks) and old things.",
+      "rule": "Ten goals a land, open once it has given its light; pays with the thread of the land (dyes, looks) and old things. Each piece also teaches the land something that stays (teaches); its bed shows that as a grey shadow once it is built.",
       "rows": [
         {
           "n": 1,
           "id": "kin12",
-          "goal": "12 families in this material"
+          "goal": "12 families in this material",
+          "teaches": "twelve of them graze round the beds"
         },
         {
           "n": 2,
           "id": "kin24",
-          "goal": "24 families"
+          "goal": "24 families",
+          "teaches": "twenty-four walk the road at noon behind a drum"
         },
         {
           "n": 3,
           "id": "kin36",
-          "goal": "all 36"
+          "goal": "all 36",
+          "teaches": "thirty-six stand for a picture with everybody who is there"
         },
         {
           "n": 4,
           "id": "turned1",
-          "goal": "its first champion under a turned rule"
+          "goal": "its first champion under a turned rule",
+          "teaches": "the first champion's flag at the ring: raised, it fights beside her once a real day"
         },
         {
           "n": 5,
           "id": "turned2",
-          "goal": "the second"
+          "goal": "the second",
+          "teaches": "the second champion's flag"
         },
         {
           "n": 6,
           "id": "turned3",
-          "goal": "the third"
+          "goal": "the third",
+          "teaches": "the third champion's flag"
         },
         {
           "n": 7,
           "id": "wonder",
-          "goal": "its wonder of the week seen"
+          "goal": "its wonder seen, in its week or by its cord",
+          "teaches": "a ball with the wonder inside for her lawn"
         },
         {
           "n": 8,
           "id": "native",
-          "goal": "somebody born here in the weather of this land"
+          "goal": "somebody born here in the weather of this land",
+          "teaches": "she calls the land's own weather once a real day, 4 minutes"
         },
         {
           "n": 9,
           "id": "ride",
-          "goal": "its Hill called and ridden"
+          "goal": "its Hill called and ridden",
+          "teaches": "its Hill goes its round at dusk, a ladder at three stops, the last at the border"
         },
         {
           "n": 10,
           "id": "run",
-          "goal": "all six holes in one go"
+          "goal": "all six holes in one go",
+          "teaches": "the six holes are joined: in at one, out at whichever she thinks of, as a kitten"
         }
       ]
     },
@@ -5151,7 +5161,7 @@
       "id": "set_crowd",
       "what": "Every shared thing with one, three and many players",
       "system": "hills",
-      "count": 10,
+      "count": 11,
       "rule": "It starts with one, pays the same, and never waits for people. What is missing is done one after the other, by the folk, or not asked for.",
       "rows": [
         {
@@ -5189,6 +5199,12 @@
           "one": "comes on the half hour to whoever has played 4 minutes and has not seen it this week; the folk stand in the other places",
           "three": "the same",
           "many": "the same, on the hour"
+        },
+        {
+          "event": "cord of a land",
+          "one": "she pulls, two minutes later it begins; the folk come and leave the five flowers",
+          "three": "three hands on one cord are one wonder, and each gets the flowers",
+          "many": "the same: about three wonders an hour, the land with the most hands first"
         },
         {
           "event": "the giant walks",
@@ -5295,7 +5311,7 @@
       "what": "The nine wonders",
       "system": "hills",
       "count": 9,
-      "rule": "content/Wonders.luau: each land has its day and comes on that day on every full hour, and on the half hour for whoever has played 4 minutes and has not seen it this week. While a day's land is folded, the open ones take turns day by day, so there is one every evening. Told 5 minutes before (2 on the half hour). Seen = 45 seconds in its land; it sews the silver piece 'wonder' once and gives a piece for the hero. A wonder of the week: the same one again in the same week is only fun.",
+      "rule": "content/Wonders.luau: each land has its day and comes on that day on every full hour, and on the half hour for whoever has played 4 minutes and has not seen it this week. While a day's land is folded, the open ones take turns day by day, so there is one every evening. Told 5 minutes before (2 on the half hour). Seen = 45 seconds in its land; it sews the silver piece 'wonder' once and gives a piece for the hero. A wonder of the week: the same one again in the same week is only fun. Besides, whoever has ten hearts of a land can call its wonder by the cord, once a real day; that counts as seen, its clothes come once a land and week all the same.",
       "rows": [
         {
           "n": 1,

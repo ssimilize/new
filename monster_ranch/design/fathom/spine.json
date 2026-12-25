@@ -430,7 +430,7 @@
       "goals": {
         "now": "Pull until it laughs.",
         "session": "Four lights: a house and a horse at once.",
-        "long": "The four hearts that are left: at ten the patch gets its silver."
+        "long": "The four hearts that are left: at ten they twist into a cord, and whoever pulls it wakes the land."
       },
       "new": [
         "light",
@@ -642,6 +642,37 @@
       "decision": "Win one yourself, or stay up and fill the next cloud for the others.",
       "feeling": "They all came because of my cat.",
       "marker": "find >= 3"
+    },
+    {
+      "id": "cord",
+      "at": "4.75h",
+      "act": "out",
+      "doing": "The tenth bed blooms. Out of each of the ten grows a thread, they twist into one cord, and her kitten jumps onto the tassel and swings. Two minutes later the dog as large as a hill gets up, for everybody on the server.",
+      "goals": {
+        "now": "Be in the middle of it: it begins in two minutes.",
+        "session": "The same cord in Plush.",
+        "long": "The grey shadows in the beds: what each silver piece will teach this land."
+      },
+      "new": [
+        "cord",
+        "cord_of",
+        "woken_land",
+        "grazers",
+        "own_sky",
+        "call_sky",
+        "joined",
+        "round_walk",
+        "wonder_ball"
+      ],
+      "brings": [
+        "a wonder she calls herself, once a day for each full patch",
+        "five flowers, a treat each, from whoever came",
+        "ten silver stars round each bed and behind them what the land could learn"
+      ],
+      "friction": "A gong is on its way: the land comes after it, and her hand stays on the cord until then.",
+      "decision": "Pull now, or when the friends are here: it is once a day.",
+      "feeling": "The whole land moved because I finished it.",
+      "marker": "cord_of >= 0.9"
     },
     {
       "id": "sleepers",
@@ -894,11 +925,13 @@
         "long": "The Great Cup."
       },
       "new": [
-        "small_cup"
+        "small_cup",
+        "flag_friend"
       ],
       "brings": [
         "the Small Cup, every evening",
         "one rule turned round a week",
+        "champions under the turned rule: each leaves its silver, and its flag at the ring",
         "from day 77 a plan of the whole server, one a week",
         "whoever has three friends who have each won a fight may enter; the seats and a lantern to wave are for everybody from the first day"
       ],

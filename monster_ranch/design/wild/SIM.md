@@ -33,6 +33,27 @@ The core's "hour 5 to 7" is now "hour 4 to 6".
 
 The reason to fill a patch is missing at the tenth heart, not at the sixth.
 
+## With the cord of the land and the lessons of the silver (25 Dec, D162, `NUMBERS.md` 22 E)
+
+"Greedy" always does what is new soonest. "Wants it" is an assumption, not a result: she pulls a cord whenever she may, and a silver piece by hand is worth eight small new things to her.
+
+| | regular (130 d) | casual (200 d) | heavy (60 d) |
+|---|---|---|---|
+| first cord hangs and is pulled | 4.7 h, d6 (the next d7, 8) | **19.4 h, d77** (d98, 111) | 3.7 h, d2 |
+| the same if she fills Toon before the second land | 1.8 h, d3; second light 3.4 h instead of 2.8 | 5.6 h, **d22**; second light d38 instead of d15 | not run |
+| silver by hand (holes / Hill), greedy | **0 / 0 of 9, as before** | **0 / 0, as before** | 5 / 5, as before |
+| the same, wants it | 9 / 8; the first three lands by d9 | 5 / 5, from d79 | 5 / 5 |
+| what wanting it costs | twelve lights d19 instead of d15, page 100 d27 instead of d25 | page 100 d187 instead of d167 | nothing |
+| silver "wonder", greedy: before / now | 0 / 1 | 0 / 1 | 5 / 5 |
+| treats a day without a cord / pulled daily, d8 to 23 | 7.9 / 10.5 | 2.9 / 2.9 (no cord yet) | 5.7 / 9.9 |
+| the same later | d61 to 100: 7.0 / 11.5 | d121 to 200: 2.5 / 6.3 | d24 to 60: 1.4 / 5.5 |
+
+- **The lessons alone do not make a greedy player sew by hand.** Seven minutes in one piece always lose against a page in 90 seconds. At four times the worth of a small new thing she rides the holes in every land, at eight she calls the Hill too. Whether the grey shadow is worth that much only real players can say.
+- **Days 8 to 23, regular:** every day still has one to six first things, mostly two or three and nearly all of them caps, and no heart is left. The cord adds about one wonder an evening (7 % of her time), always one of the same three. Silver by hand is over by day 9 if she wants it. So the cord is a habit for these days, not news; the next news is the fourth land (d23).
+- **Treats:** five a day are harmless. No goal comes earlier; nearly all of the extra ones flow over and become stitches (regular about 340 in 130 days).
+- **The joined holes** save a horse 1 second a way, a house 4, a kitten 9 of 39. The Hill's round (44 studs a second, a horse has 60) saves none. Both are worth seeing, not worth minutes.
+- **One server has room for about three wonders an hour.** With one hand for each cord and ten owners there, 12 of 100 evenings of 26 minutes bring the own one, with all hands together 98 (57 of 100 for evenings of 15 minutes). Counted by a small model of its own, not by the players above.
+
 ## The rest
 
 | | regular | casual | heavy |

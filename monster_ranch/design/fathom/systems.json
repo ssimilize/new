@@ -171,12 +171,17 @@
         {
           "when": "one of a land's pieces is done for the first time",
           "then": "a little picture is sewn on its patch and its hearts fill; doing it again gives none",
-          "numbers": "Each land has a patch of its own, all open lands are sewn at the same time, each piece counts once, and the one number is the whole hearts of THIS land, 0 to 10: the flowers on the giant's back there. Fourteen hearts lie about. Its Hill can be called at six in the first land that gets there, at seven in the second, eight, nine, and ten from the fifth on, whichever lands they are; a land that has had enough never asks for more. Ten fill the patch, any four may be left out: what the Baron did here 1 1/2, three wrong things 1/2 each, three champions 1 each, its four families 1/4 each, six mouse holes 1/6 each, one helped Hill of this land 1, its own game 1, the picture of its whole shape 1, somebody won under a great weather in a look new to her book 1/4 (eight times), the first dream of a real day 1/4 (four times). At 2 a bed for giants and the first champion, 4 the second, 6 the third and the weather, 8 the footprint, 6 to 10 the chord, 10 the silver. Hearts of a family are another thing and count here only as 'has come'."
+          "numbers": "Each land has a patch of its own, all open lands are sewn at the same time, each piece counts once, and the one number is the whole hearts of THIS land, 0 to 10: the flowers on the giant's back there. Fourteen hearts lie about. Its Hill can be called at six in the first land that gets there, at seven in the second, eight, nine, and ten from the fifth on, whichever lands they are; a land that has had enough never asks for more. Ten fill the patch, any four may be left out: what the Baron did here 1 1/2, three wrong things 1/2 each, three champions 1 each, its four families 1/4 each, six mouse holes 1/6 each, one helped Hill of this land 1, its own game 1, the picture of its whole shape 1, somebody won under a great weather in a look new to her book 1/4 (eight times), the first dream of a real day 1/4 (four times). At 2 a bed for giants and the first champion, 4 the second, 6 the third and the weather, 8 the footprint, 6 to 10 the chord, 10 the cord of the land and the silver. Hearts of a family are another thing and count here only as 'has come'."
         },
         {
           "when": "a patch has ten hearts",
           "then": "its patch is sewn a second time, in silver",
-          "numbers": "ten goals a land, 90 in all, open from the tenth heart on, in the first release too, so the hearts that her Hill did not ask for are the way there (four in the first land, three, two, one): 12, 24 and 36 families in its material, its three champions under a turned rule, its wonder, somebody born there in its weather, its Hill called and ridden, all six holes in one go. One go = the six finished within 20 minutes of each other: nothing breaks a run and nothing is lost, of a slow round only the oldest hole has to be ridden again. What helps: the round trip, the hole that leads through as a short cut, one light on you and two for the rooms. Silver is a record on the patch: the light on her shoulder never points at it."
+          "numbers": "ten goals a land, 90 in all, open from the tenth heart on, in the first release too, so the hearts that her Hill did not ask for are the way there (four in the first land, three, two, one): 12, 24 and 36 families in its material, its three champions under a turned rule, its wonder, somebody born there in its weather, its Hill called and ridden, all six holes in one go. One go = the six finished within 20 minutes of each other: nothing breaks a run and nothing is lost, of a slow round only the oldest hole has to be ridden again. What helps: the round trip, the hole that leads through as a short cut, one light on you and two for the rooms. Silver is a record on the patch: the light on her shoulder never points at it. The first pull of a cord is something else: there the light goes at once."
+        },
+        {
+          "when": "a silver piece is sewn",
+          "then": "the land has learnt something that stays, for whoever sewed it and for all who are with her",
+          "numbers": "What it will be stands in its bed beforehand as a grey shadow of itself; until it is built the bed shows only the ring of silver stars. Run: the six holes are joined, in at one, out at whichever she thinks of (six pictures, one tap), as a kitten only; from door to door about 6 seconds, over any way a kitten needs 30 instead of 39, a horse on top of the ground 13. Ride: its Hill goes its round at dusk at 44 studs a second and lets down its ladder at three stops, the last at the border; slower than a horse, but nobody has to hold a light for it. Native: she calls the land's own weather over it once a real day, 4 minutes as every weather. Wonder: a ball with the wonder inside for her lawn, as large as a cake. Turned 1 to 3: this champion's flag stands at the ring; raised, it fights beside her once a real day. 12, 24, 36 families: twelve graze round the beds, twenty-four walk the road at noon behind a drum, thirty-six stand for a picture. Order of building: run, ride, native, then the others with the first updates."
         },
         {
           "when": "the clock of all servers says so",
@@ -901,7 +906,12 @@
         {
           "when": "one, three or many players are there",
           "then": "each shared thing runs with one, pays the same and never waits",
-          "numbers": "the table is set_crowd in the content: gong, called Hill, cup, night, dusk giant, wonder, walk, camp, land day, parade."
+          "numbers": "the table is set_crowd in the content: gong, called Hill, cup, night, dusk giant, wonder, cord, walk, camp, land day, parade."
+        },
+        {
+          "when": "the tenth heart of a land is sewn",
+          "then": "a thread grows out of each of the ten and they twist into one cord with a tassel in the material of the land; whoever pulls it wakes the land, and its wonder begins two minutes later for everybody",
+          "numbers": "Once a real day for each full patch; a kitten swings on the tassel, a horse hangs from it, a house pulls, a hill takes it between two fingers. Never two wonders at once, eleven minutes after each so that a gong (7 and twice 2 of quiet) fits in, the same land again after thirty. Many hands, one wonder: who pulls while the land cannot yet keeps her hand on the cord, its next wonder is the wonder of all who have one there, and the land with the most hands comes first; whoever has gone by then has used up nothing. That is about three wonders an hour, however many pull. Everybody's light turns that way for three seconds, friends get their 'Come!'. Whoever stays 45 seconds leaves a flower, one treat for each who pulled, five a day at most; where fewer than five people are the folk bring the rest. It counts as seen: the silver piece, and one piece of clothes a land and week. The wonder of the week keeps its hour."
         }
       ],
       "decisions": [
@@ -1294,6 +1304,26 @@
       "a": "roam",
       "b": "home",
       "effect": "Every sleeper she wakes leaves its nightcap on the washing line, and any monster can wear it."
+    },
+    {
+      "a": "hills",
+      "b": "roam",
+      "effect": "Ten hearts sewn on small errands become one cord that moves the whole land: whoever finished it gives everybody the wonder, and people who never sewed a heart there ride over and ask how one gets such a cord."
+    },
+    {
+      "a": "nests",
+      "b": "roam",
+      "effect": "Somebody was hatched here in its own weather, so the land listens: once a day she calls that weather, exactly when the egg on her back needs its minute under it."
+    },
+    {
+      "a": "ring",
+      "b": "roam",
+      "effect": "A champion beaten under the turned rule leaves its flag at the ring, and raised it fights beside her: who was the hardest fight of the week is the third body one is missing tonight."
+    },
+    {
+      "a": "friends",
+      "b": "roam",
+      "effect": "Twelve families in a land's material and they graze round its beds, twenty-four and they walk the road at noon: the book is seen on bodies in the land, not on a page."
     }
   ]
 }

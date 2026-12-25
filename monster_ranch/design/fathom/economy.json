@@ -78,7 +78,8 @@
   "lawplaces": "76*lands",
   "owing": "4*step(landdone >= 0.9) + 3*step(landdone >= 1.9) + 2*step(landdone >= 2.9) + step(landdone >= 3.9)",
   "lacking": "max(0, owing - filled)",
-  "full": "min(landdone, step(filled >= 3.9) + step(filled >= 6.9) + step(filled >= 8.9) + step(filled >= 9.9) + max(0, landdone - 4))"
+  "full": "min(landdone, step(filled >= 3.9) + step(filled >= 6.9) + step(filled >= 8.9) + step(filled >= 9.9) + max(0, landdone - 4))",
+  "cordsnow": "min(full, 1 + max(0, floor((t - daystart)/1170)))"
  },
  "resources": {
   "stars": {
@@ -518,6 +519,18 @@
   },
   "hup": {
    "start": 0
+  },
+  "cordused": {
+   "start": 0
+  },
+  "cordpull": {
+   "start": 0
+  },
+  "skyused": {
+   "start": 0
+  },
+  "woken": {
+   "start": 0
   }
  },
  "actions": [
@@ -526,7 +539,7 @@
    "system": "ring",
    "label": "A wild one in a great weather: it keeps the look",
    "kind": "active",
-   "seconds": 52,
+   "seconds": "52 - 2*min(1, joined/lands)",
    "yields": {
     "stars": 30,
     "trust": 1.7,
@@ -549,7 +562,7 @@
    "system": "ring",
    "label": "A wild one: ring, then hold it",
    "kind": "active",
-   "seconds": 48,
+   "seconds": "48 - 2*min(1, joined/lands)",
    "yields": {
     "stars": 30,
     "trust": 1.7,
@@ -586,7 +599,7 @@
    "system": "ring",
    "label": "A guest: win, hold, a page",
    "kind": "active",
-   "seconds": 90,
+   "seconds": "90 - 2*min(1, joined/lands)",
    "yields": {
     "stars": 50,
     "foreign": "min(1, 2*missing/pages)",
@@ -605,7 +618,7 @@
    "system": "ring",
    "label": "The camp of a rival: a real team with real habits",
    "kind": "active",
-   "seconds": 130,
+   "seconds": "130 - 2*min(1, joined/lands)",
    "yields": {
     "stars": 150,
     "rivalwin": "step(rivalweek < 9)",
@@ -701,7 +714,7 @@
    "system": "roam",
    "label": "A mouse hole again: other rooms, today's lost egg",
    "kind": "active",
-   "seconds": 92,
+   "seconds": "92 - 7*min(1, joined/lands)",
    "yields": {
     "stars": 90,
     "things": 0.5,
@@ -1039,6 +1052,39 @@
    "requires": "family >= 2 and t >= 3120 and wonderused < 1 and n_wonder < lands*(1 + week) - 0.02"
   },
   {
+   "id": "cord",
+   "system": "hills",
+   "label": "The cord of a full patch: a hand on it, and the land wakes for everybody",
+   "kind": "active",
+   "seconds": 20,
+   "yields": {
+    "stars": 10,
+    "cordpull": 1,
+    "cordused": 1,
+    "woken": 1,
+    "treats": "5*step(cordused < 0.5)"
+   },
+   "requires": "full >= 0.9 and cordused < cordsnow - 0.02"
+  },
+  {
+   "id": "woken_land",
+   "system": "hills",
+   "label": "Two minutes later: there and in the middle of it, 45 seconds at least",
+   "kind": "active",
+   "seconds": 75,
+   "yields": {
+    "stars": 65,
+    "wonderseen": 1,
+    "memories": "1*fresh*step(n_woken_land*1 < 1*book)",
+    "egg": "0.3333*fresh*step(n_woken_land*1 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(1.25 + 0.42)"
+   },
+   "costs": {
+    "woken": 1
+   },
+   "requires": "woken >= 0.98"
+  },
+  {
    "id": "dusk",
    "system": "hills",
    "label": "A dusk giant with its world on its back",
@@ -1329,7 +1375,10 @@
     "capday",
     "guestday",
     "daybond",
-    "dyetoday"
+    "dyetoday",
+    "cordused",
+    "skyused",
+    "woken"
    ]
   },
   {
@@ -1565,6 +1614,18 @@
     "skymade": 1,
     "raingiven": 3
    }
+  },
+  {
+   "id": "call_sky",
+   "system": "hills",
+   "label": "The land's own weather, called by whose child was born in it",
+   "kind": "active",
+   "seconds": 20,
+   "yields": {
+    "skyused": 1,
+    "raingiven": 3
+   },
+   "requires": "own_sky >= 1 and skyused < own_sky - 0.02 and raingiven - lookused < 0.5"
   },
   {
    "id": "first_gold",
@@ -3111,12 +3172,10 @@
   {
    "id": "s_wonder",
    "system": "hills",
-   "label": "Silver: a land's wonder seen",
+   "label": "Silver: a land's wonder seen, by its cord or in its week",
    "max": 9,
-   "cost": {
-    "wonderseen": 1
-   },
-   "requires": "s_wonder < full and wonder_first > s_wonder",
+   "cost": {},
+   "requires": "s_wonder < min(full, wonder_first)",
    "each_level_new": true
   },
   {
@@ -3153,6 +3212,71 @@
    "each_level_new": true
   },
   {
+   "id": "cord_of",
+   "system": "hills",
+   "label": "The cord of a land pulled for the first time",
+   "max": 9,
+   "cost": {
+    "cordpull": 1
+   },
+   "requires": "cord_of < full",
+   "each_level_new": true
+  },
+  {
+   "id": "joined",
+   "system": "roam",
+   "label": "Silver taught it: the six holes are joined",
+   "max": 9,
+   "cost": {},
+   "requires": "joined < s_holes",
+   "each_level_new": true
+  },
+  {
+   "id": "round_walk",
+   "system": "hills",
+   "label": "Silver taught it: its Hill goes its round at dusk",
+   "max": 9,
+   "cost": {},
+   "requires": "round_walk < s_hill",
+   "each_level_new": true
+  },
+  {
+   "id": "own_sky",
+   "system": "hills",
+   "label": "Silver taught it: she may call the land's own weather",
+   "max": 9,
+   "cost": {},
+   "requires": "own_sky < s_born",
+   "each_level_new": true
+  },
+  {
+   "id": "wonder_ball",
+   "system": "home",
+   "label": "Silver taught it: the wonder in a ball for her lawn",
+   "max": 9,
+   "cost": {},
+   "requires": "wonder_ball < s_wonder",
+   "each_level_new": true
+  },
+  {
+   "id": "flag_friend",
+   "system": "ring",
+   "label": "Silver taught it: a champion's flag at the ring",
+   "max": 27,
+   "cost": {},
+   "requires": "flag_friend < s_champ",
+   "each_level_new": true
+  },
+  {
+   "id": "grazers",
+   "system": "friends",
+   "label": "Silver taught it: twelve graze, twenty-four walk, thirty-six stand",
+   "max": 26,
+   "cost": {},
+   "requires": "grazers < s_book",
+   "each_level_new": true
+  },
+  {
    "id": "wonder_first",
    "system": "hills",
    "label": "A wonder never seen before",
@@ -3160,7 +3284,7 @@
    "cost": {
     "wonderseen": 1
    },
-   "requires": "wonder_first < lands and family >= 2 and t >= 3120 and n_wonder < lands*(1 + week) - 0.02",
+   "requires": "wonder_first < lands and family >= 2 and t >= 3120 and (n_wonder < lands*(1 + week) - 0.02 or woken >= 0.98)",
    "each_level_new": true
   },
   {
@@ -3530,7 +3654,7 @@
    "label": "a piece from the wonder of a land",
    "max": 18,
    "cost": {},
-   "requires": "cl_wonder < min(2*lands, floor(n_wonder + 0.02))",
+   "requires": "cl_wonder < min(2*lands, floor(n_wonder + n_woken_land + 0.02), lands*(1 + week))",
    "each_level_new": true
   },
   {

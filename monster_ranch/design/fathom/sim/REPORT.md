@@ -23,20 +23,21 @@
 | fence | 1.1h | 47m | 59m | 3.0h |
 | toon_hill | 1.6h | 80m | 59m | 75m |
 | walk | 1.75h | 60m | 59m | 60m |
-| giants_light | 1.85h | 80m | 72m | 4.8h |
-| two_rooms | 2.3h | 80m | 1.9h | 12.0h |
+| giants_light | 1.85h | 80m | 72m | 5.1h |
+| two_rooms | 2.3h | 80m | 1.9h | 11.8h |
 | jelly_cat | 3h | 4.0h | 2.0h | 2.7h |
 | chains | 3.5h | 2.0h | 1.9h | 6.0h |
 | mama_hill | 4h | 6.0h | 3.9h | 3.4h |
 | clouds | 4.2h | 6.2h | 4.0h | 3.6h |
 | golden_land | 4.7h | 6.8h | 4.7h | 4.1h |
-| sleepers | 8.5h | 5.9h | 9.8h | 9.7h |
+| cord | 4.75h | never | 4.7h | 3.7h |
+| sleepers | 8.5h | 5.9h | 9.8h | 9.1h |
 | night_bell | 12.5h | 3.7h | 12.4h | 42.1h |
-| twelve | 13h | never | 12.9h | 22.0h |
-| four_dents | 13.6h | never | 15.0h | 14.3h |
+| twelve | 13h | never | 12.6h | 21.8h |
+| four_dents | 13.6h | never | 15.0h | 13.9h |
 | fourth_land | 18.3h | 5.4h | 18.4h | 63.1h |
-| hundred | 21h | never | 21.1h | 66.4h |
-| giants_bath | 30h | never | never | 26.8h |
+| hundred | 21h | never | 21.2h | 66.3h |
+| giants_bath | 30h | never | never | 25.8h |
 | dream | 31h | never | never | never |
 | floor9 | 32h | never | never | never |
 | floor27 | 35h | never | never | never |
@@ -48,14 +49,14 @@
 
 ## Casual: 15 min a day
 
-- Played 7.7h over 30 days; saw 162 of 248 new things; the last at 7.6h.
+- Played 7.7h over 30 days; saw 162 of 258 new things; the last at 7.6h.
 - First new thing at 31s; 17 new things in session one.
-- Not reached: small_cup, great_cup, dreams_open, baron, all_families, depth9, depth18, depth27, depth36, page100, page200, page324, champion_back, cup, hill_again, six_holes, dream, cup_round, more_stones, sew_hem, c_camp, c_bath, c_duet, c_pair, c_carried, c_bell, c_wash, c_shot, c_toe, c_dents, c_hollow, c_cloud, c_law, c_visit, c_party, c_swap, c_dream, c_cup, c_fires, neighbour_night, c_zip, c_mould, c_w_braggart, c_w_twin, c_w_note, c_w_ears, c_w_shadow, c_w_lamp, c_w_player, c_w_yawn, c_w_photo, c_w_back, c_w_swap, law_play, belt, mark, project, s_book, s_champ, s_wonder, s_born, s_hill, s_holes, rule, kind, machine, trait, roadhat, weekthing, folkshop, coatkind, fullpage, cl_shape, cl_baron, cl_kin, cl_ride, cl_hill, cl_dream, cl_wonder, cl_sky, cl_thanks, round, law, flag, neighbour, lawflag.
+- Not reached: small_cup, great_cup, dreams_open, baron, all_families, depth9, depth18, depth27, depth36, page100, page200, page324, champion_back, cup, cord, woken_land, hill_again, six_holes, dream, call_sky, cup_round, more_stones, sew_hem, c_camp, c_bath, c_duet, c_pair, c_carried, c_bell, c_wash, c_shot, c_toe, c_dents, c_hollow, c_cloud, c_law, c_visit, c_party, c_swap, c_dream, c_cup, c_fires, neighbour_night, c_zip, c_mould, c_w_braggart, c_w_twin, c_w_note, c_w_ears, c_w_shadow, c_w_lamp, c_w_player, c_w_yawn, c_w_photo, c_w_back, c_w_swap, law_play, belt, mark, project, s_book, s_champ, s_wonder, s_born, s_hill, s_holes, cord_of, joined, round_walk, own_sky, wonder_ball, flag_friend, grazers, rule, kind, machine, trait, roadhat, weekthing, folkshop, coatkind, fullpage, cl_shape, cl_baron, cl_kin, cl_ride, cl_hill, cl_dream, cl_wonder, cl_sky, cl_thanks, round, law, flag, neighbour, lawflag.
 - Longest stretches with nothing new: 4.9h to 5.1h (15 min); 4.1h to 4.3h (12 min); 3.5h to 3.6h (10 min); 5.6h to 5.8h (8 min).
 - Waits past the wall limit: 0s to 2m for 'w_kitten'; 13m to 13m for 'verb'; 87m to 87m for 'piece'; 1.7h to 1.8h for 'piece'.
 - Bought over the whole run (times): cl_tailor x29, bond x26, cl_friend x25, piece x18, p_hole x16, coat x16, family x15, way x11, cl_champ x11, p_champ x11, wins x11, under x9, cl_hole x8, w_kitten x7, w_horse x7, w_house x7, w_hill x7, skywork x7, cl_shop x6, grown x6, law x5, coatkind x5, find x5, cl_sky x5, home x4, ownlight x4, p_wrong x3, verb x3, landfall x3, light x3, cl_shape x3, p_story x3, scarf x2, kind x2, chapter x2, cl_wrong x1, chord x1, cl_hill x1, bed x1, cl_game x1, night x1, machine x1, p_game x1, ribbon x1, cl_baron x1.
-- Sold but never bought: belt, mark, project, s_book, s_champ, s_wonder, s_born, s_hill, s_holes, wonder_first, giant_first, rule, trait, roadhat, weekthing, folkshop, fullpage, cl_kin, cl_ride, cl_dream, cl_wonder, cl_thanks, round, flag, neighbour, lawflag.
-- Holding at the end: stars 5758.06, material 1520, trust 3, hearts 0.29, seed 0.02, memories 9.24, things 28.33, treats 24.65, egg 9, foreign 1.21, floors 0, ribbons 0, oldthing 0, seam 0.04, sign 4, warm 76.99, sky 4.77, backused 0, dreamused 0, gongused 0, wayused 0, wonderused 0, bedused 0, daymark 30, weekmark 5, champwin 0, wonderseen 0, giantseen 0, bornown 0.11, hillagain 0, holerun 0, rivalwin 1.87, dreamthing 0, done_kitten 3, done_horse 1, done_house 0, done_hill 2, got_kitten 12, got_horse 12, got_house 12, got_hill 12, nightused 0, nightwin 0, walked 0, verbseen 0.74, guestpiece 0.02, hat 0, rivalweek 1.08, lh 4.32, landdone 3, u_big 0, u_wrong 0, u_champ 1.3, u_hole 0, u_game 0, u_photo 1.01, oldchamp 2.14, guestheld 18.02, guestgone 155.98, eyeday 3, yardday 30, daystart 26833.4, o_camp 0.95, oldused 2.13, dw_ring 3.25, dw_camp 0.95, dw_cup 0, dw_hole 0, dw_problem 0, dw_owngame_again 0, dw_race 0, dw_herd 0, dw_hide 0, dw_sumo 0, dw_dash 0, dw_raft 0, dw_trail 0, dw_boo 0, dw_way 0, dw_dream 0, dw_bricks 0, dw_bell 0, weekagain 0, weekbase 9.53, u_help 0, win 0.32, skymade 0.37, o_cloud 1.21, raingiven 3.64, lookused 3.25, coatgot 0.94, dreamfl 0, u_look 9.88, needles 0, window 0, goldtime 2192.2, o_round 0, roundwon 0, saw_hole 0.02, saw_wrong 0.02, saw_game 0.19, saw_story 0, mylands 4, lastopen 23, cupeve 0, o_story 0, u_dream 0, o_press 0, o_hem 0, stitches 20, l_race 2.54, l_herd 0, l_hide 0, l_sumo 0, l_dash 0, l_owngame_again 0, l_trail 0, l_raft 0, l_boo 42.92, l_problem 0, l_mouse 0, gtrust 0, gmeet 17.5, crate 87, hillmark 1, gongmark 2, fire 1.87, flagtry 0.65, o_nb 0, nbwin 0, homeseen 4, capday 1, guestday 0, daybond 26, lawtry 0, dyetoday 0, o_gong 1, filled 2.13, o_hollow 1, hup 0; levels: family 15, under 9, bond 26, landfall 3, way 11, light 3, home 4, chord 1, grown 6, chapter 2, ribbon 1, w_kitten 7, w_horse 7, w_house 7, w_hill 7, night 1, kind 2, machine 1, bed 1, verb 3, piece 18, ownlight 4, wins 11, skywork 7, find 5, coat 16, coatkind 5, cl_champ 11, cl_hole 8, cl_game 1, cl_shape 3, cl_baron 1, cl_wrong 1, cl_hill 1, cl_friend 25, cl_tailor 29, cl_shop 6, cl_sky 5, p_hole 16, p_wrong 3, p_game 1, p_story 3, p_champ 11, law 5, scarf 2.
+- Sold but never bought: belt, mark, project, s_book, s_champ, s_wonder, s_born, s_hill, s_holes, cord_of, joined, round_walk, own_sky, wonder_ball, flag_friend, grazers, wonder_first, giant_first, rule, trait, roadhat, weekthing, folkshop, fullpage, cl_kin, cl_ride, cl_dream, cl_wonder, cl_thanks, round, flag, neighbour, lawflag.
+- Holding at the end: stars 5758.06, material 1520, trust 3, hearts 0.29, seed 0.02, memories 9.24, things 28.33, treats 24.65, egg 9, foreign 1.21, floors 0, ribbons 0, oldthing 0, seam 0.04, sign 4, warm 76.99, sky 4.77, backused 0, dreamused 0, gongused 0, wayused 0, wonderused 0, bedused 0, daymark 30, weekmark 5, champwin 0, wonderseen 0, giantseen 0, bornown 0.11, hillagain 0, holerun 0, rivalwin 1.87, dreamthing 0, done_kitten 3, done_horse 1, done_house 0, done_hill 2, got_kitten 12, got_horse 12, got_house 12, got_hill 12, nightused 0, nightwin 0, walked 0, verbseen 0.74, guestpiece 0.02, hat 0, rivalweek 1.08, lh 4.32, landdone 3, u_big 0, u_wrong 0, u_champ 1.3, u_hole 0, u_game 0, u_photo 1.01, oldchamp 2.14, guestheld 18.02, guestgone 155.98, eyeday 3, yardday 30, daystart 26833.4, o_camp 0.95, oldused 2.13, dw_ring 3.25, dw_camp 0.95, dw_cup 0, dw_hole 0, dw_problem 0, dw_owngame_again 0, dw_race 0, dw_herd 0, dw_hide 0, dw_sumo 0, dw_dash 0, dw_raft 0, dw_trail 0, dw_boo 0, dw_way 0, dw_dream 0, dw_bricks 0, dw_bell 0, weekagain 0, weekbase 9.53, u_help 0, win 0.32, skymade 0.37, o_cloud 1.21, raingiven 3.64, lookused 3.25, coatgot 0.94, dreamfl 0, u_look 9.88, needles 0, window 0, goldtime 2192.2, o_round 0, roundwon 0, saw_hole 0.02, saw_wrong 0.02, saw_game 0.19, saw_story 0, mylands 4, lastopen 23, cupeve 0, o_story 0, u_dream 0, o_press 0, o_hem 0, stitches 20, l_race 2.54, l_herd 0, l_hide 0, l_sumo 0, l_dash 0, l_owngame_again 0, l_trail 0, l_raft 0, l_boo 42.92, l_problem 0, l_mouse 0, gtrust 0, gmeet 17.5, crate 87, hillmark 1, gongmark 2, fire 1.87, flagtry 0.65, o_nb 0, nbwin 0, homeseen 4, capday 1, guestday 0, daybond 26, lawtry 0, dyetoday 0, o_gong 1, filled 2.13, o_hollow 1, hup 0, cordused 0, cordpull 0, skyused 0, woken 0; levels: family 15, under 9, bond 26, landfall 3, way 11, light 3, home 4, chord 1, grown 6, chapter 2, ribbon 1, w_kitten 7, w_horse 7, w_house 7, w_hill 7, night 1, kind 2, machine 1, bed 1, verb 3, piece 18, ownlight 4, wins 11, skywork 7, find 5, coat 16, coatkind 5, cl_champ 11, cl_hole 8, cl_game 1, cl_shape 3, cl_baron 1, cl_wrong 1, cl_hill 1, cl_friend 25, cl_tailor 29, cl_shop 6, cl_sky 5, p_hole 16, p_wrong 3, p_game 1, p_story 3, p_champ 11, law 5, scarf 2.
 - new_day: 30 times, at 31s, 17m, 32m, 47m, 62m, 80m, 1.6h, 1.8h, 2.1h, 2.3h, 2.6h, 2.8h, 3.1h, 3.3h, 3.6h, 3.9h, 4.1h, 4.4h, 4.6h, 4.9h, 5.1h, 5.4h, 5.6h, 5.9h ...; laps of 31s to 20m.
 - new_week: 5 times, at 31s, 1.8h, 3.6h, 5.4h, 7.2h; laps of 31s to 1.8h.
 - c_race: 1 times, at 13m; laps of 13m to 13m.
@@ -506,14 +507,14 @@
 
 ## Regular: 2 x 26 min a day
 
-- Played 26.2h over 30 days; saw 198 of 248 new things; the last at 26.2h.
+- Played 26.2h over 30 days; saw 203 of 258 new things; the last at 26.2h.
 - First new thing at 31s; 25 new things in session one.
-- Not reached: small_cup, great_cup, dreams_open, baron, all_families, depth9, depth18, depth27, depth36, page200, page324, champion_back, cup, dream, cup_round, c_camp, c_bath, c_duet, c_pair, c_hollow, c_cloud, c_law, c_dream, c_cup, neighbour_night, c_w_lamp, belt, mark, project, s_wonder, rule, kind, machine, trait, roadhat, weekthing, folkshop, coatkind, fullpage, cl_shape, cl_baron, cl_kin, cl_ride, cl_hill, cl_dream, cl_wonder, cl_sky, round, law, neighbour.
-- Longest stretches with nothing new: 14.1h to 14.3h (16 min); 17.6h to 17.8h (14 min); 22.5h to 22.8h (13 min); 19.7h to 19.9h (13 min).
+- Not reached: small_cup, great_cup, dreams_open, baron, all_families, depth9, depth18, depth27, depth36, page200, page324, champion_back, cup, dream, cup_round, c_camp, c_bath, c_duet, c_pair, c_hollow, c_cloud, c_law, c_dream, c_cup, neighbour_night, c_w_lamp, belt, mark, project, s_wonder, joined, round_walk, own_sky, wonder_ball, flag_friend, grazers, rule, kind, machine, trait, roadhat, weekthing, folkshop, coatkind, fullpage, cl_shape, cl_baron, cl_kin, cl_ride, cl_hill, cl_dream, cl_sky, round, law, neighbour.
+- Longest stretches with nothing new: 24.0h to 24.2h (14 min); 22.4h to 22.6h (12 min); 25.7h to 26.0h (12 min); 17.0h to 17.2h (12 min).
 - Waits past the wall limit: 0s to 2m for 'w_kitten'; 12m to 12m for 'verb'; 64m to 65m for 'piece'; 84m to 85m for 'wins'.
-- Bought over the whole run (times): piece x176, coat x95, skywork x59, bond x39, grown x32, cl_tailor x31, cl_friend x25, p_hole x24, flag x23, way x18, family x15, ribbon x14, wins x13, cl_hole x12, cl_champ x12, p_champ x12, w_horse x12, w_kitten x12, w_house x12, w_hill x12, p_wrong x11, scarf x11, law x10, coatkind x10, find x10, cl_sky x10, under x9, s_book x8, fullpage x8, home x7, chapter x7, ownlight x6, cl_shop x5, light x4, cl_shape x4, cl_game x4, p_game x4, s_born x4, verb x3, landfall x3, cl_kin x3, p_story x3, cl_thanks x2, kind x2, cl_wrong x1, chord x1, cl_hill x1, bed x1, night x1, machine x1, cl_baron x1, lawflag x1.
-- Sold but never bought: belt, mark, project, s_champ, s_wonder, s_hill, s_holes, wonder_first, giant_first, rule, trait, roadhat, weekthing, folkshop, cl_ride, cl_dream, cl_wonder, round, neighbour.
-- Holding at the end: stars 11644.6, material 2180, trust 3, hearts 0.16, seed 0.02, memories 14.64, things 38.18, treats 14.71, egg 9, foreign 1.63, floors 0, ribbons 0, oldthing 0.07, seam 0, sign 4, warm 82.5, sky 5, backused 0, dreamused 0, gongused 0, wayused 0, wonderused 0, bedused 0, daymark 30, weekmark 5, champwin 0, wonderseen 0, giantseen 0, bornown 0, hillagain 0, holerun 0, rivalwin 0.4, dreamthing 0, done_kitten 4, done_horse 2, done_house 1, done_hill 2, got_kitten 12, got_horse 12, got_house 12, got_hill 12, nightused 0, nightwin 0, walked 0.01, verbseen 0.76, guestpiece 0.01, hat 0, rivalweek 8.08, lh 0, landdone 4, u_big 0, u_wrong 0, u_champ 0, u_hole 0, u_game 0, u_photo 0, oldchamp 2.32, guestheld 176.01, guestgone 15.24, eyeday 1, yardday 30, daystart 91199.9, o_camp 4.04, oldused 2.32, dw_ring 15.52, dw_camp 4.04, dw_cup 0, dw_hole 0, dw_problem 0, dw_owngame_again 0, dw_race 0, dw_herd 0, dw_hide 0, dw_sumo 0.5, dw_dash 1.83, dw_raft 0, dw_trail 0, dw_boo 1, dw_way 0, dw_dream 0, dw_bricks 0, dw_bell 0, weekagain 0, weekbase 12, u_help 0, win 0.03, skymade 0.25, o_cloud 3.2, raingiven 9.6, lookused 9.52, coatgot 0.41, dreamfl 0, u_look 0, needles 0, window 1, goldtime 2040.1, o_round 0, roundwon 0, saw_hole 0.05, saw_wrong 0.03, saw_game 0.03, saw_story 0, mylands 4, lastopen 23, cupeve 0, o_story 0, u_dream 0, o_press 0, o_hem 0, stitches 100, l_race 0.83, l_herd 0, l_hide 0, l_sumo 89.76, l_dash 93.35, l_owngame_again 0, l_trail 0, l_raft 0, l_boo 93.03, l_problem 0, l_mouse 0, gtrust 0, gmeet 17.5, crate 166.5, hillmark 1, gongmark 2, fire 6.35, flagtry 0.05, o_nb 0, nbwin 0, homeseen 7, capday 0, guestday 6, daybond 39, lawtry 0.03, dyetoday 0, o_gong 1, filled 9.99, o_hollow 1, hup 0; levels: family 15, under 9, bond 39, landfall 3, way 18, light 4, home 7, chord 1, grown 32, chapter 7, s_book 8, s_born 4, ribbon 14, w_kitten 12, w_horse 12, w_house 12, w_hill 12, night 1, kind 2, machine 1, bed 1, verb 3, piece 176, ownlight 6, wins 13, skywork 59, find 10, coat 95, coatkind 10, fullpage 8, cl_champ 12, cl_hole 12, cl_game 4, cl_shape 4, cl_baron 1, cl_wrong 1, cl_kin 3, cl_hill 1, cl_friend 25, cl_tailor 31, cl_shop 5, cl_sky 10, cl_thanks 2, p_hole 24, p_wrong 11, p_game 4, p_story 3, p_champ 12, law 10, scarf 11, flag 23, lawflag 1.
+- Bought over the whole run (times): piece x172, coat x91, skywork x55, bond x39, grown x34, cl_tailor x31, flag x26, cl_friend x25, p_hole x24, way x18, family x15, ribbon x14, wins x13, cl_hole x12, cl_champ x12, p_champ x12, w_horse x12, w_kitten x12, w_house x12, w_hill x12, p_wrong x11, scarf x11, law x10, coatkind x10, find x10, cl_sky x10, under x9, s_book x8, grazers x8, fullpage x8, home x7, chapter x7, ownlight x6, cl_shop x5, light x4, cl_shape x4, cl_game x4, p_game x4, cord_of x4, s_born x4, own_sky x4, verb x3, landfall x3, cl_kin x3, p_story x3, cl_thanks x2, kind x2, cl_wrong x1, chord x1, cl_hill x1, bed x1, wonder_first x1, s_wonder x1, wonder_ball x1, cl_wonder x1, night x1, machine x1, cl_baron x1, lawflag x1.
+- Sold but never bought: belt, mark, project, s_champ, s_hill, s_holes, joined, round_walk, flag_friend, giant_first, rule, trait, roadhat, weekthing, folkshop, cl_ride, cl_dream, round, neighbour.
+- Holding at the end: stars 12273.2, material 2180, trust 3, hearts 0.14, seed 0.02, memories 1.35, things 38.08, treats 12.67, egg 9, foreign 1.47, floors 0, ribbons 0, oldthing 0.02, seam 0, sign 4, warm 82.5, sky 5, backused 0, dreamused 0, gongused 0, wayused 0, wonderused 0, bedused 0, daymark 30, weekmark 5, champwin 0, wonderseen 0, giantseen 0, bornown 0, hillagain 0, holerun 0, rivalwin 0.09, dreamthing 0, done_kitten 4, done_horse 2, done_house 1, done_hill 2, got_kitten 12, got_horse 12, got_house 12, got_hill 12, nightused 0, nightwin 0, walked 0.01, verbseen 0.76, guestpiece 0.84, hat 0, rivalweek 8.08, lh 0, landdone 4, u_big 0, u_wrong 0, u_champ 0, u_hole 0, u_game 0, u_photo 0, oldchamp 2.32, guestheld 172.84, guestgone 18.32, eyeday 1, yardday 30, daystart 91201.6, o_camp 4.04, oldused 2.32, dw_ring 12.35, dw_camp 4.04, dw_cup 0, dw_hole 0, dw_problem 0, dw_owngame_again 0, dw_race 0, dw_herd 0, dw_hide 0, dw_sumo 0.5, dw_dash 4.5, dw_raft 0, dw_trail 0, dw_boo 1, dw_way 0, dw_dream 0, dw_bricks 0, dw_bell 0, weekagain 0, weekbase 12, u_help 0, win 0.07, skymade 0.4, o_cloud 2.2, raingiven 6.6, lookused 6.35, coatgot 0.21, dreamfl 0, u_look 0, needles 0, window 1, goldtime 2040.1, o_round 0, roundwon 0, saw_hole 0.05, saw_wrong 0.03, saw_game 0.03, saw_story 0, mylands 4, lastopen 23, cupeve 0, o_story 0, u_dream 0, o_press 0, o_hem 0, stitches 108.36, l_race 0.83, l_herd 0, l_hide 0, l_sumo 90.38, l_dash 94.35, l_owngame_again 0, l_trail 0, l_raft 0, l_boo 93.03, l_problem 0, l_mouse 0, gtrust 0, gmeet 17.5, crate 166.5, hillmark 1, gongmark 2, fire 6.14, flagtry 3.26, o_nb 0, nbwin 0, homeseen 7, capday 0, guestday 6, daybond 39, lawtry 0.03, dyetoday 0, o_gong 1, filled 9.96, o_hollow 1, hup 0, cordused 0, cordpull 0.5, skyused 0, woken 0; levels: family 15, under 9, bond 39, landfall 3, way 18, light 4, home 7, chord 1, grown 34, chapter 7, s_book 8, s_wonder 1, s_born 4, cord_of 4, own_sky 4, wonder_ball 1, grazers 8, wonder_first 1, ribbon 14, w_kitten 12, w_horse 12, w_house 12, w_hill 12, night 1, kind 2, machine 1, bed 1, verb 3, piece 172, ownlight 6, wins 13, skywork 55, find 10, coat 91, coatkind 10, fullpage 8, cl_champ 12, cl_hole 12, cl_game 4, cl_shape 4, cl_baron 1, cl_wrong 1, cl_kin 3, cl_hill 1, cl_friend 25, cl_tailor 31, cl_wonder 1, cl_shop 5, cl_sky 10, cl_thanks 2, p_hole 24, p_wrong 11, p_game 4, p_story 3, p_champ 12, law 10, scarf 11, flag 26, lawflag 1.
 - new_day: 30 times, at 31s, 59m, 1.8h, 2.8h, 3.6h, 4.5h, 5.4h, 6.2h, 7.1h, 8.0h, 8.8h, 9.7h, 10.6h, 11.4h, 12.3h, 13.2h, 14.1h, 14.9h, 15.8h, 16.7h, 17.5h, 18.4h, 19.3h, 20.1h ...; laps of 31s to 58m.
 - new_week: 5 times, at 31s, 6.2h, 12.3h, 18.4h, 24.5h; laps of 31s to 6.2h.
 - c_race: 1 times, at 13m; laps of 13m to 13m.
@@ -524,9 +525,9 @@
 - c_herd: 1 times, at 37m; laps of 37m to 37m.
 - homecoming: 30 times, at 40m, 59m, 1.8h, 2.8h, 3.6h, 4.5h, 5.4h, 6.2h, 7.1h, 8.0h, 8.8h, 9.7h, 10.6h, 11.4h, 12.3h, 13.2h, 14.1h, 14.9h, 15.8h, 16.7h, 17.5h, 18.4h, 19.3h, 20.1h ...; laps of 19m to 55m.
 - eye_opens: 1 times, at 43m; laps of 43m to 43m.
-- call_up: 4 times, at 52m, 2.7h, 4.1h, 19.8h; laps of 52m to 15.7h.
-- call_hill: 4 times, at 54m, 2.7h, 4.1h, 19.9h; laps of 54m to 15.7h.
-- nextland: 4 times, at 60m, 2.8h, 4.2h, 19.9h; laps of 60m to 15.7h.
+- call_up: 4 times, at 52m, 2.7h, 4.1h, 19.9h; laps of 52m to 15.8h.
+- call_hill: 4 times, at 54m, 2.7h, 4.1h, 19.9h; laps of 54m to 15.8h.
+- nextland: 4 times, at 60m, 2.8h, 4.2h, 20.0h; laps of 60m to 15.8h.
 - c_stalk: 1 times, at 60m; laps of 60m to 60m.
 - c_seesaw: 1 times, at 1.6h; laps of 1.6h to 1.6h.
 - c_cord: 1 times, at 1.9h; laps of 1.9h to 1.9h.
@@ -569,10 +570,10 @@
 - c_w_braggart: 1 times, at 18.1h; laps of 18.1h to 18.1h.
 - open_land: 1 times, at 18.4h; laps of 18.4h to 18.4h.
 - c_w_twin: 1 times, at 18.4h; laps of 18.4h to 18.4h.
-- story: 3 times, at 18.5h, 19.4h, 20.2h; laps of 49m to 18.5h.
+- story: 3 times, at 18.5h, 19.3h, 20.2h; laps of 49m to 18.5h.
 - c_w_note: 1 times, at 19.0h; laps of 19.0h to 19.0h.
-- c_w_ears: 1 times, at 19.3h; laps of 19.3h to 19.3h.
-- c_w_shadow: 1 times, at 19.9h; laps of 19.9h to 19.9h.
+- c_w_ears: 1 times, at 19.4h; laps of 19.4h to 19.4h.
+- c_w_shadow: 1 times, at 20.0h; laps of 20.0h to 20.0h.
 - c_w_player: 1 times, at 20.2h; laps of 20.2h to 20.2h.
 - c_w_yawn: 1 times, at 20.7h; laps of 20.7h to 20.7h.
 - c_w_photo: 1 times, at 21.0h; laps of 21.0h to 21.0h.
@@ -986,14 +987,14 @@
 
 ## Heavy: 3 h a day
 
-- Played 90.0h over 30 days; saw 203 of 248 new things; the last at 89.9h.
+- Played 90.0h over 30 days; saw 205 of 258 new things; the last at 89.9h.
 - First new thing at 31s; 117 new things in session one.
-- Not reached: small_cup, great_cup, dreams_open, baron, all_families, depth9, depth18, depth27, depth36, page200, page324, champion_back, cup, dream, cup_round, c_camp, c_bath, c_duet, c_pair, c_hollow, c_cloud, c_law, c_dream, c_cup, c_fires, neighbour_night, c_w_lamp, belt, mark, project, rule, trait, roadhat, weekthing, folkshop, coatkind, fullpage, cl_shape, cl_kin, cl_ride, cl_dream, cl_sky, round, law, neighbour.
-- Longest stretches with nothing new: 30.5h to 33.0h (155 min); 33.7h to 36.1h (140 min); 60.7h to 63.0h (139 min); 57.8h to 60.1h (134 min).
+- Not reached: small_cup, great_cup, dreams_open, baron, all_families, depth9, depth18, depth27, depth36, page200, page324, champion_back, cup, dream, cup_round, c_camp, c_bath, c_duet, c_pair, c_wonder, c_hollow, c_cloud, c_law, c_dream, c_cup, c_fires, neighbour_night, c_w_lamp, belt, mark, project, s_wonder, joined, round_walk, own_sky, wonder_ball, flag_friend, grazers, rule, trait, roadhat, weekthing, folkshop, coatkind, fullpage, cl_shape, cl_kin, cl_ride, cl_dream, cl_sky, round, law, neighbour.
+- Longest stretches with nothing new: 30.3h to 33.0h (166 min); 27.4h to 30.0h (156 min); 33.7h to 36.1h (144 min); 60.8h to 63.0h (134 min).
 - Waits past the wall limit: 0s to 2m for 'w_kitten'; 12m to 12m for 'verb'; 64m to 65m for 'coat'; 1.7h to 1.7h for 'piece'.
-- Bought over the whole run (times): lawflag x222, piece x191, coat x120, skywork x81, flag x71, grown x60, night x51, bond x39, cl_tailor x31, scarf x30, wins x27, cl_friend x25, p_hole x24, trait x22, way x18, family x15, ribbon x14, kind x14, cl_champ x13, p_champ x13, p_wrong x12, cl_hole x12, w_kitten x12, w_hill x12, w_horse x12, w_house x12, fullpage x11, law x10, coatkind x10, find x10, cl_sky x10, machine x10, under x9, home x9, ownlight x9, cl_hill x8, s_book x8, cl_wonder x8, chapter x7, verb x5, p_story x5, light x4, cl_shape x4, p_game x4, cl_game x4, s_born x4, s_holes x4, s_hill x4, cl_ride x4, wonder_first x4, s_wonder x4, cl_baron x4, cl_shop x3, landfall x3, cl_kin x3, bed x3, cl_thanks x2, cl_wrong x1, chord x1, giant_first x1.
-- Sold but never bought: belt, mark, project, s_champ, rule, roadhat, weekthing, folkshop, cl_dream, round, neighbour.
-- Holding at the end: stars 8375.65, material 2840, trust 3, hearts 0.56, seed 0.02, memories 252.34, things 61.05, treats 20.04, egg 9, foreign 3.14, floors 0, ribbons 0, oldthing 12.73, seam 0.14, sign 4, warm 82.5, sky 5, backused 0, dreamused 0, gongused 0, wayused 0, wonderused 0, bedused 0, daymark 30, weekmark 5, champwin 0, wonderseen 0.02, giantseen 0.89, bornown 0.04, hillagain 0.04, holerun 0.02, rivalwin 2.2, dreamthing 0, done_kitten 9, done_horse 0, done_house 0, done_hill 3, got_kitten 12, got_horse 12, got_house 12, got_hill 12, nightused 4.4, nightwin 0.01, walked 0.07, verbseen 0.98, guestpiece 0.11, hat 0, rivalweek 8.11, lh 0, landdone 4, u_big 0, u_wrong 0, u_champ 0, u_hole 0, u_game 0, u_photo 0, oldchamp 2.4, guestheld 191.11, guestgone 0, eyeday 1, yardday 30, daystart 313360, o_camp 4.05, oldused 2.39, dw_ring 9.45, dw_camp 4.05, dw_cup 0, dw_hole 0, dw_problem 0, dw_owngame_again 0, dw_race 0, dw_herd 0, dw_hide 0, dw_sumo 0.57, dw_dash 0.38, dw_raft 0, dw_trail 0, dw_boo 1.13, dw_way 0, dw_dream 0, dw_bricks 0, dw_bell 4.4, weekagain 0, weekbase 12.07, u_help 0, win 3.13, skymade 0.66, o_cloud 1.13, raingiven 3.4, lookused 3.6, coatgot 0.37, dreamfl 0, u_look 0, needles 0, window 3, goldtime 2040.1, o_round 0, roundwon 0, saw_hole 0.11, saw_wrong 0, saw_game 0.02, saw_story 0.99, mylands 4, lastopen 23, cupeve 0, o_story 0, u_dream 0, o_press 0, o_hem 1, stitches 154, l_race 116.86, l_herd 116.23, l_hide 125.84, l_sumo 241.45, l_dash 216.79, l_owngame_again 115.48, l_trail 0, l_raft 0, l_boo 250.83, l_problem 122.64, l_mouse 41.61, gtrust 0, gmeet 17.5, crate 270, hillmark 1, gongmark 2, fire 4.17, flagtry 2.15, o_nb 0, nbwin 0, homeseen 9, capday 0, guestday 5.86, daybond 39, lawtry 0.52, dyetoday 27.56, o_gong 1, filled 9.99, o_hollow 1, hup 0; levels: family 15, under 9, bond 39, landfall 3, way 18, light 4, home 9, chord 1, grown 60, chapter 7, s_book 8, s_wonder 4, s_born 4, s_hill 4, s_holes 4, wonder_first 4, giant_first 1, ribbon 14, w_kitten 12, w_horse 12, w_house 12, w_hill 12, night 51, kind 14, machine 10, trait 22, bed 3, verb 5, piece 191, ownlight 9, wins 27, skywork 81, find 10, coat 120, coatkind 10, fullpage 11, cl_champ 13, cl_hole 12, cl_game 4, cl_shape 4, cl_baron 4, cl_wrong 1, cl_kin 3, cl_ride 4, cl_hill 8, cl_friend 25, cl_tailor 31, cl_wonder 8, cl_shop 3, cl_sky 10, cl_thanks 2, p_hole 24, p_wrong 12, p_game 4, p_story 5, p_champ 13, law 10, scarf 30, flag 71, lawflag 222.
+- Bought over the whole run (times): lawflag x220, piece x191, coat x119, skywork x84, flag x72, grown x60, night x51, bond x39, cl_tailor x31, scarf x29, wins x27, cl_friend x25, p_hole x24, trait x22, way x18, family x15, ribbon x14, kind x14, cl_champ x13, p_champ x13, p_wrong x12, cl_hole x12, w_kitten x12, w_hill x12, w_horse x12, w_house x12, fullpage x11, verb x10, law x10, coatkind x10, find x10, cl_sky x10, machine x10, under x9, home x9, ownlight x9, cl_hill x8, s_book x8, grazers x8, chapter x7, p_story x5, light x4, cl_shape x4, p_game x4, cl_game x4, cord_of x4, wonder_first x4, s_wonder x4, wonder_ball x4, cl_wonder x4, s_born x4, own_sky x4, s_holes x4, joined x4, s_hill x4, round_walk x4, cl_ride x4, cl_baron x4, cl_shop x3, landfall x3, cl_kin x3, bed x3, cl_thanks x2, cl_wrong x1, chord x1, giant_first x1.
+- Sold but never bought: belt, mark, project, s_champ, flag_friend, rule, roadhat, weekthing, folkshop, cl_dream, round, neighbour.
+- Holding at the end: stars 8077.15, material 2840, trust 3, hearts 0.57, seed 0.02, memories 283.07, things 73.57, treats 20.27, egg 9, foreign 3.26, floors 0, ribbons 0, oldthing 10.57, seam 0.14, sign 4, warm 82.5, sky 5, backused 0, dreamused 0, gongused 0, wayused 1.02, wonderused 0, bedused 0, daymark 30, weekmark 5, champwin 0, wonderseen 0.01, giantseen 0.51, bornown 0.11, hillagain 0.04, holerun 0.02, rivalwin 2.16, dreamthing 0, done_kitten 9, done_horse 0, done_house 0, done_hill 3, got_kitten 12, got_horse 12, got_house 12, got_hill 12, nightused 4.4, nightwin 0.01, walked 0.07, verbseen 0.46, guestpiece 0.2, hat 0, rivalweek 7.97, lh 0, landdone 4, u_big 0, u_wrong 0, u_champ 0, u_hole 0, u_game 0, u_photo 0, oldchamp 2.4, guestheld 191.2, guestgone 0, eyeday 1, yardday 30, daystart 313360, o_camp 3.98, oldused 2.39, dw_ring 9.39, dw_camp 3.98, dw_cup 0, dw_hole 0.6, dw_problem 0, dw_owngame_again 0, dw_race 0, dw_herd 0, dw_hide 0, dw_sumo 0.28, dw_dash 0.38, dw_raft 0, dw_trail 0, dw_boo 1.13, dw_way 1.02, dw_dream 0, dw_bricks 0, dw_bell 4.4, weekagain 0, weekbase 12.07, u_help 0, win 3.13, skymade 0.83, o_cloud 1.13, raingiven 3.4, lookused 3.4, coatgot 0.79, dreamfl 0, u_look 0, needles 0, window 3, goldtime 2040.1, o_round 0, roundwon 0, saw_hole 0.11, saw_wrong 0, saw_game 0.02, saw_story 0.99, mylands 4, lastopen 23, cupeve 0, o_story 0, u_dream 0, o_press 0, o_hem 1, stitches 133, l_race 114.83, l_herd 113.89, l_hide 126.21, l_sumo 234.74, l_dash 237.29, l_owngame_again 115.58, l_trail 0, l_raft 0, l_boo 250.07, l_problem 122.93, l_mouse 205.25, gtrust 0, gmeet 17.5, crate 270, hillmark 1, gongmark 2, fire 20.14, flagtry 1.63, o_nb 0, nbwin 0, homeseen 9, capday 0, guestday 5.99, daybond 39, lawtry 0.46, dyetoday 27.56, o_gong 1, filled 9.98, o_hollow 1, hup 0, cordused 0, cordpull 0.04, skyused 0, woken 0; levels: family 15, under 9, bond 39, landfall 3, way 18, light 4, home 9, chord 1, grown 60, chapter 7, s_book 8, s_wonder 4, s_born 4, s_hill 4, s_holes 4, cord_of 4, joined 4, round_walk 4, own_sky 4, wonder_ball 4, grazers 8, wonder_first 4, giant_first 1, ribbon 14, w_kitten 12, w_horse 12, w_house 12, w_hill 12, night 51, kind 14, machine 10, trait 22, bed 3, verb 10, piece 191, ownlight 9, wins 27, skywork 84, find 10, coat 119, coatkind 10, fullpage 11, cl_champ 13, cl_hole 12, cl_game 4, cl_shape 4, cl_baron 4, cl_wrong 1, cl_kin 3, cl_ride 4, cl_hill 8, cl_friend 25, cl_tailor 31, cl_wonder 4, cl_shop 3, cl_sky 10, cl_thanks 2, p_hole 24, p_wrong 12, p_game 4, p_story 5, p_champ 13, law 10, scarf 29, flag 72, lawflag 220.
 - new_day: 30 times, at 31s, 3.0h, 6.0h, 9.0h, 12.0h, 15.0h, 18.0h, 21.0h, 24.0h, 27.0h, 30.0h, 33.0h, 36.0h, 39.0h, 42.0h, 45.0h, 48.0h, 51.0h, 54.0h, 57.0h, 60.0h, 63.0h, 66.0h, 69.0h ...; laps of 31s to 3.0h.
 - new_week: 5 times, at 31s, 21.0h, 42.0h, 63.0h, 84.0h; laps of 31s to 21.0h.
 - c_race: 1 times, at 13m; laps of 13m to 13m.
@@ -1005,8 +1006,8 @@
 - homecoming: 30 times, at 40m, 3.0h, 6.0h, 9.0h, 12.0h, 15.0h, 18.0h, 21.0h, 24.0h, 27.0h, 30.0h, 33.0h, 36.0h, 39.0h, 42.0h, 45.0h, 48.0h, 51.0h, 54.0h, 57.0h, 60.0h, 63.0h, 66.0h, 69.0h ...; laps of 40m to 3.0h.
 - eye_opens: 1 times, at 43m; laps of 43m to 43m.
 - c_stalk: 1 times, at 61m; laps of 61m to 61m.
-- call_up: 4 times, at 68m, 2.3h, 3.3h, 64.2h; laps of 56m to 61.0h.
-- call_hill: 4 times, at 71m, 2.4h, 3.3h, 64.3h; laps of 56m to 61.0h.
+- call_up: 4 times, at 68m, 2.3h, 3.3h, 64.3h; laps of 56m to 61.0h.
+- call_hill: 4 times, at 71m, 2.4h, 3.3h, 64.4h; laps of 56m to 61.0h.
 - nextland: 4 times, at 75m, 2.5h, 3.4h, 64.4h; laps of 56m to 61.0h.
 - c_seesaw: 1 times, at 85m; laps of 85m to 85m.
 - c_cord: 1 times, at 1.8h; laps of 1.8h to 1.8h.
@@ -1021,45 +1022,44 @@
 - c_dash: 1 times, at 5.6h; laps of 5.6h to 5.6h.
 - c_flower: 1 times, at 6.0h; laps of 6.0h to 6.0h.
 - c_lining: 1 times, at 6.6h; laps of 6.6h to 6.6h.
-- c_wonder: 1 times, at 7.0h; laps of 7.0h to 7.0h.
-- c_tug: 1 times, at 7.4h; laps of 7.4h to 7.4h.
-- c_seek: 1 times, at 7.8h; laps of 7.8h to 7.8h.
-- c_rope: 1 times, at 8.2h; laps of 8.2h to 8.2h.
-- c_row: 1 times, at 8.6h; laps of 8.6h to 8.6h.
-- c_rival: 1 times, at 9.0h; laps of 9.0h to 9.0h.
-- c_float: 1 times, at 9.6h; laps of 9.6h to 9.6h.
-- c_lamps: 1 times, at 10.0h; laps of 10.0h to 10.0h.
-- c_pond: 1 times, at 10.4h; laps of 10.4h to 10.4h.
-- c_stowaway: 1 times, at 10.8h; laps of 10.8h to 10.8h.
-- c_boats: 1 times, at 11.2h; laps of 11.2h to 11.2h.
-- c_bubble: 1 times, at 11.6h; laps of 11.6h to 11.6h.
-- c_carried: 1 times, at 12.0h; laps of 12.0h to 12.0h.
-- c_bell: 1 times, at 12.6h; laps of 12.6h to 12.6h.
-- c_wash: 1 times, at 13.0h; laps of 13.0h to 13.0h.
-- c_shot: 1 times, at 13.4h; laps of 13.4h to 13.4h.
-- c_toe: 1 times, at 13.8h; laps of 13.8h to 13.8h.
-- c_dents: 1 times, at 14.2h; laps of 14.2h to 14.2h.
-- c_visit: 1 times, at 14.6h; laps of 14.6h to 14.6h.
-- c_party: 1 times, at 15.0h; laps of 15.0h to 15.0h.
-- c_swap: 1 times, at 15.6h; laps of 15.6h to 15.6h.
-- c_zip: 1 times, at 16.0h; laps of 16.0h to 16.0h.
-- c_mould: 1 times, at 16.4h; laps of 16.4h to 16.4h.
-- c_w_braggart: 1 times, at 16.8h; laps of 16.8h to 16.8h.
-- c_w_twin: 1 times, at 17.2h; laps of 17.2h to 17.2h.
-- c_w_note: 1 times, at 17.6h; laps of 17.6h to 17.6h.
-- c_w_ears: 1 times, at 18.0h; laps of 18.0h to 18.0h.
-- c_w_shadow: 1 times, at 18.6h; laps of 18.6h to 18.6h.
-- c_w_player: 1 times, at 19.0h; laps of 19.0h to 19.0h.
-- c_w_yawn: 1 times, at 19.4h; laps of 19.4h to 19.4h.
-- c_w_photo: 1 times, at 19.8h; laps of 19.8h to 19.8h.
-- c_w_back: 1 times, at 20.2h; laps of 20.2h to 20.2h.
-- c_w_swap: 1 times, at 20.6h; laps of 20.6h to 20.6h.
-- sew_hem: 17 times, at 41.7h, 42.2h, 45.2h, 48.2h, 51.2h, 54.2h, 57.2h, 60.2h, 63.2h, 66.2h, 69.2h, 72.2h, 75.2h, 78.2h, 81.2h, 84.2h, 87.2h; laps of 33m to 41.7h.
+- c_tug: 1 times, at 7.0h; laps of 7.0h to 7.0h.
+- c_seek: 1 times, at 7.4h; laps of 7.4h to 7.4h.
+- c_rope: 1 times, at 7.8h; laps of 7.8h to 7.8h.
+- c_row: 1 times, at 8.2h; laps of 8.2h to 8.2h.
+- c_rival: 1 times, at 8.6h; laps of 8.6h to 8.6h.
+- c_float: 1 times, at 9.0h; laps of 9.0h to 9.0h.
+- c_lamps: 1 times, at 9.6h; laps of 9.6h to 9.6h.
+- c_pond: 1 times, at 10.0h; laps of 10.0h to 10.0h.
+- c_stowaway: 1 times, at 10.4h; laps of 10.4h to 10.4h.
+- c_boats: 1 times, at 10.8h; laps of 10.8h to 10.8h.
+- c_bubble: 1 times, at 11.2h; laps of 11.2h to 11.2h.
+- c_carried: 1 times, at 11.6h; laps of 11.6h to 11.6h.
+- c_bell: 1 times, at 12.0h; laps of 12.0h to 12.0h.
+- c_wash: 1 times, at 12.6h; laps of 12.6h to 12.6h.
+- c_shot: 1 times, at 13.0h; laps of 13.0h to 13.0h.
+- c_toe: 1 times, at 13.4h; laps of 13.4h to 13.4h.
+- c_dents: 1 times, at 13.8h; laps of 13.8h to 13.8h.
+- c_visit: 1 times, at 14.2h; laps of 14.2h to 14.2h.
+- c_party: 1 times, at 14.6h; laps of 14.6h to 14.6h.
+- c_swap: 1 times, at 15.0h; laps of 15.0h to 15.0h.
+- c_zip: 1 times, at 15.6h; laps of 15.6h to 15.6h.
+- c_mould: 1 times, at 16.0h; laps of 16.0h to 16.0h.
+- c_w_braggart: 1 times, at 16.4h; laps of 16.4h to 16.4h.
+- c_w_twin: 1 times, at 16.8h; laps of 16.8h to 16.8h.
+- c_w_note: 1 times, at 17.2h; laps of 17.2h to 17.2h.
+- c_w_ears: 1 times, at 17.6h; laps of 17.6h to 17.6h.
+- c_w_shadow: 1 times, at 18.0h; laps of 18.0h to 18.0h.
+- c_w_player: 1 times, at 18.6h; laps of 18.6h to 18.6h.
+- c_w_yawn: 1 times, at 19.0h; laps of 19.0h to 19.0h.
+- c_w_photo: 1 times, at 19.4h; laps of 19.4h to 19.4h.
+- c_w_back: 1 times, at 19.8h; laps of 19.8h to 19.8h.
+- c_w_swap: 1 times, at 20.2h; laps of 20.2h to 20.2h.
+- sew_hem: 17 times, at 41.2h, 42.2h, 45.2h, 48.2h, 51.2h, 54.2h, 57.2h, 60.2h, 63.2h, 66.2h, 69.2h, 72.2h, 75.2h, 78.2h, 81.2h, 84.2h, 87.2h; laps of 57m to 41.2h.
 - c_night: 1 times, at 42.1h; laps of 42.1h to 42.1h.
 - open_land: 1 times, at 63.1h; laps of 63.1h to 63.1h.
 - story: 3 times, at 63.1h, 66.1h, 69.1h; laps of 3.0h to 63.1h.
 - c_dusk: 1 times, at 84.1h; laps of 84.1h to 84.1h.
-- Time spent: signs 715.0h, make_kitten 714.8h, make_horse 714.8h, make_house 714.8h, make_hill 714.8h, crates 714.8h.
+- Time spent: signs 715.1h, make_kitten 714.9h, make_horse 714.9h, make_house 714.9h, make_hill 714.9h, crates 714.9h.
 
 | Play time | Day | What happened |
 |---|---|---|
@@ -1383,6 +1383,7 @@
 | 3.6h | 2 | action: Cap: Somebody small wants to be found |
 | 3.6h | 2 | Cap: Somebody small wants to be found #1 |
 | 3.7h | 2 | a look that is new to the book level 6 |
+| 3.7h | 2 | action: The cord of a full patch: a hand on it, and the land wakes for everybody |
 | 3.7h | 2 | action: Its Hill called and ridden |
 | 3.7h | 2 | action: All six mouse holes of a land in one go |
 | 3.7h | 2 | upgrade: Silver: 12, 24, 36 families in a land's stuff |
@@ -1390,18 +1391,23 @@
 | 3.7h | 2 | upgrade: Silver: born there in its own weather |
 | 3.7h | 2 | upgrade: Silver: its Hill called and ridden |
 | 3.7h | 2 | upgrade: Silver: all six holes in one go |
+| 3.7h | 2 | upgrade: The cord of a land pulled for the first time |
 | 3.7h | 2 | A heart of a land, sewn level 24 |
 | 3.7h | 2 | Silver: 12, 24, 36 families in a land's stuff level 1 |
+| 3.7h | 2 | Silver taught it: twelve graze, twenty-four walk, thirty-six stand level 1 |
 | 3.7h | 2 | a thread that is a fabric level 1 |
 | 3.7h | 2 | the game only this land has level 2 |
 | 3.7h | 2 | a dance from the land's own game level 2 |
-| 3.7h | 2 | a mouse hole seen for the first time level 16 |
-| 3.7h | 2 | something to wear out of a mouse hole level 8 |
+| 3.7h | 2 | action: What does not fit any more flies to the folded land and is a stitch |
+| 3.7h | 2 | action: Two minutes later: there and in the middle of it, 45 seconds at least |
+| 3.7h | 2 | The cord of a land pulled for the first time level 1 |
+| 3.7h | 2 | beat: cord |
+| 3.8h | 2 | something to wear out of a mouse hole level 8 |
+| 3.8h | 2 | a mouse hole seen for the first time level 16 |
 | 3.8h | 2 | a mouse hole seen for the first time level 17 |
 | 3.8h | 2 | a mouse hole seen for the first time level 18 |
 | 3.8h | 2 | something to wear out of a mouse hole level 9 |
 | 3.8h | 2 | A heart of a land, sewn level 25 |
-| 3.8h | 2 | action: What does not fit any more flies to the folded land and is a stitch |
 | 3.9h | 2 | a cloud filled with something it never held level 2 |
 | 3.9h | 2 | the first friend out of this weather level 2 |
 | 3.9h | 2 | a scarf of a weather level 2 |
@@ -1423,44 +1429,38 @@
 | 4.2h | 2 | a look that is new to the book level 11 |
 | 4.2h | 2 | A heart of a land, sewn level 27 |
 | 4.3h | 2 | a dance from the land's own game level 3 |
-| 4.3h | 2 | upgrade: a flag on the line of a place |
-| 4.3h | 2 | a flag on the line of a place level 1 |
 | 4.3h | 2 | a look that is new to the book level 12 |
-| 4.3h | 2 | A heart of a land, sewn level 28 |
-| 4.3h | 2 | a small thing of the wrong size, seen for the first time level 7 |
+| 4.3h | 2 | The cord of a land pulled for the first time level 2 |
+| 4.3h | 2 | upgrade: a piece from the wonder of a land |
+| 4.3h | 2 | A wonder never seen before level 1 |
+| 4.3h | 2 | Silver: a land's wonder seen, by its cord or in its week level 1 |
+| 4.3h | 2 | Silver taught it: the wonder in a ball for her lawn level 1 |
+| 4.3h | 2 | a piece from the wonder of a land level 1 |
+| 4.4h | 2 | A heart of a land, sewn level 28 |
+| 4.4h | 2 | a small thing of the wrong size, seen for the first time level 7 |
 | 4.4h | 2 | action: Cap: Bugs at the picnic |
 | 4.4h | 2 | Cap: Bugs at the picnic #1 |
+| 4.5h | 2 | upgrade: a flag on the line of a place |
+| 4.5h | 2 | a flag on the line of a place level 1 |
 | 4.5h | 2 | a look that is new to the book level 13 |
-| 4.5h | 2 | a flag on the line of a place level 2 |
-| 4.5h | 2 | A heart of a land, sewn level 29 |
-| 4.6h | 2 | a look that is new to the book level 14 |
 | 4.6h | 2 | a cloud filled with something it never held level 4 |
+| 4.6h | 2 | A heart of a land, sewn level 29 |
+| 4.6h | 2 | a look that is new to the book level 14 |
 | 4.6h | 2 | the first friend out of this weather level 4 |
 | 4.6h | 2 | a scarf of a weather level 4 |
 | 4.6h | 2 | a weather that is a law, met for the first time level 4 |
-| 4.6h | 2 | a small thing of the wrong size, seen for the first time level 8 |
-| 4.6h | 2 | a small thing of the wrong size, seen for the first time level 9 |
-| 4.7h | 2 | Silver: born there in its own weather level 1 |
-| 4.7h | 2 | a look that is new to the book level 15 |
-| 4.8h | 2 | The ranch sleeps in a land for the first time level 1 |
-| 4.8h | 2 | The home grows level 2 |
-| 4.8h | 2 | A work never made before (kitten) level 3 |
-| 4.8h | 2 | A work never made before (kitten) level 4 |
-| 4.8h | 2 | A work never made before (kitten) level 5 |
-| 4.8h | 2 | A work never made before (kitten) level 6 |
-| 4.8h | 2 | A work never made before (kitten) level 7 |
-| 4.8h | 2 | own light from home, friends or champions level 3 |
-| 4.8h | 2 | beat: giants_light |
+| 4.6h | 2 | a flag on the line of a place level 2 |
+| 4.7h | 2 | a small thing of the wrong size, seen for the first time level 8 |
+| 4.7h | 2 | The cord of a land pulled for the first time level 3 |
+| 4.7h | 2 | A wonder never seen before level 2 |
+| 4.7h | 2 | Silver: a land's wonder seen, by its cord or in its week level 2 |
+| 4.7h | 2 | Silver taught it: the wonder in a ball for her lawn level 2 |
+| 4.7h | 2 | a piece from the wonder of a land level 2 |
+| 4.8h | 2 | Silver: born there in its own weather level 1 |
+| 4.8h | 2 | Silver taught it: she may call the land's own weather level 1 |
+| 4.8h | 2 | action: The land's own weather, called by whose child was born in it |
+| 4.8h | 2 | a look that is new to the book level 15 |
 | 4.8h | 2 | action: Cap: Who sleeps in the middle of the road |
 | 4.8h | 2 | Cap: Who sleeps in the middle of the road #1 |
-| 4.9h | 2 | a look that is new to the book level 16 |
-| 4.9h | 2 | The ranch sleeps in a land for the first time level 2 |
-| 5.0h | 2 | a flag on the line of a place level 3 |
-| 5.0h | 2 | a flag on the line of a place level 4 |
-| 5.1h | 2 | a flag on the line of a place level 5 |
-| 5.1h | 2 | a look that is new to the book level 17 |
-| 5.2h | 2 | action: Cap: Somebody at the fence |
-| 5.2h | 2 | Cap: Somebody at the fence #1 |
-| 5.3h | 2 | a look that is new to the book level 18 |
-| 5.3h | 2 | upgrade: a back from a Hill one has helped |
+| 4.9h | 2 | a flag on the line of a place level 3 |
 
