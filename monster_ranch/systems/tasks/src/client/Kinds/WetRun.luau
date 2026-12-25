@@ -151,7 +151,7 @@ function WetRun:_shake(user: string, shook: any)
 end
 
 -- The drops round my head: as many as the server says there are.
-function WetRun:_drops(dt: number)
+function WetRun:_drops()
 	local want = if self.done then 0 else self.now.drops["u" .. self.shelf.Me] or 0
 	local at = self.shelf.Mount:Place()
 	local studs = Plan.TALL[self.shelf.Size() + 1] or 60
@@ -227,7 +227,7 @@ function WetRun:Step(dt: number)
 		end
 		one.model:PivotTo(at)
 	end
-	self:_drops(dt)
+	self:_drops()
 end
 
 function WetRun:Oops(what: string)

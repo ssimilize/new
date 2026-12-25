@@ -705,6 +705,20 @@ return {
 		plush = {
 			-- on her belly, over the whole land, and Toon behind the seam
 			{
+				id = "rug_herd",
+				kind = "herd",
+				x = -265,
+				z = 505,
+				way = { { -445, 400 }, { -325, 325 }, { -160, 370 } },
+			},
+			{
+				id = "rug_sleeper",
+				kind = "bedtime",
+				x = 155,
+				z = 190,
+				beds = { { 110, 310 }, { 185, -20 }, { 260, 355 } },
+			},
+			{
 				id = "pool_run",
 				kind = "wetrun",
 				x = 210,
@@ -801,6 +815,20 @@ return {
 		},
 		-- design/wild/lands/jelly.md: around the ring road
 		jelly = {
+			{
+				id = "gummy_herd",
+				kind = "herd",
+				x = 515,
+				z = 385,
+				way = { { 395, 400 }, { 305, 265 }, { 425, 115 }, { 275, 535 } },
+			},
+			{
+				id = "gummy_sleeper",
+				kind = "bedtime",
+				x = -310,
+				z = -110,
+				beds = { { -520, -50 }, { -385, 100 }, { -340, -260 } },
+			},
 			{
 				id = "jelly_run",
 				kind = "wetrun",

@@ -76,3 +76,20 @@ What was there before this page: `PLACES` in `systems/tasks/src/shared/Config.lu
 | jelly | 120 | -355 | 11 | a thirsty chick of the wet run (`tasks`) | games |
 | jelly | 165 | -400 | 11 | a thirsty chick of the wet run (`tasks`) | games |
 | jelly | 180 | -340 | 11 | a thirsty chick of the wet run (`tasks`) | games |
+| plush | -265 | 505 | 30 | meadow of the herd (`rug_herd`) (`tasks`) | games |
+| plush | 155 | 190 | 14 | the sleeper on the road (`rug_sleeper`) (`tasks`) | games |
+| jelly | 515 | 385 | 30 | meadow of the herd (`gummy_herd`) (`tasks`) | games |
+| jelly | -310 | -110 | 14 | the sleeper on the road (`gummy_sleeper`) (`tasks`) | games |
+| plush | -445 | 400 | 20 | a pen of the herd (`tasks`) | games |
+| plush | -325 | 325 | 20 | a pen of the herd (`tasks`) | games |
+| plush | -160 | 370 | 20 | a pen of the herd (`tasks`) | games |
+| jelly | 395 | 400 | 20 | a pen of the herd (`tasks`) | games |
+| jelly | 305 | 265 | 20 | a pen of the herd (`tasks`) | games |
+| jelly | 425 | 115 | 20 | a pen of the herd (`tasks`) | games |
+| jelly | 275 | 535 | 20 | a pen of the herd (`tasks`) | games |
+| plush | 110 | 310 | 18 | a bed of the sleeper (`tasks`) | games |
+| plush | 185 | -20 | 18 | a bed of the sleeper (`tasks`) | games |
+| plush | 260 | 355 | 18 | a bed of the sleeper (`tasks`) | games |
+| jelly | -520 | -50 | 18 | a bed of the sleeper (`tasks`) | games |
+| jelly | -385 | 100 | 18 | a bed of the sleeper (`tasks`) | games |
+| jelly | -340 | -260 | 18 | a bed of the sleeper (`tasks`) | games |

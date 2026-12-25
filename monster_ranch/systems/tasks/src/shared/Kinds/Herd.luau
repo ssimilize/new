@@ -19,11 +19,26 @@ local KEEP = { 8, 26 } -- so near it stops behind her
 local SMELLS = 14 -- studs before the pen, beside what it keeps from her: from there it walks in by itself, wherever she stands
 local TROT = { 17, 27 } -- studs a second
 local FAST = 1.7 -- times as fast it runs away
-local HERDS = {
+-- who lives there: every land has a small herd and a large one, by the names of its own shapes
+local TOON = {
 	{ size = 0, n = 9, recipe = "toon/duck", high = 6.3 },
 	{ size = 0, n = 7, recipe = "toon/task_ant", high = 6 },
 	{ size = 1, n = 6, recipe = "toon/task_goose", high = 8.6 },
 	{ size = 1, n = 5, recipe = "toon/sheep", high = 8.3 },
+}
+local HERDS: { [string]: { any } } = {
+	toon = TOON,
+	plush = {
+		{ size = 0, n = 7, recipe = "plush/mouse", high = 13 },
+		{ size = 0, n = 9, recipe = "plush/duck", high = 12 },
+		{ size = 1, n = 5, recipe = "plush/elephant", high = 15 },
+		{ size = 1, n = 5, recipe = "plush/owl", high = 12 },
+	},
+	jelly = {
+		{ size = 0, n = 9, recipe = "jelly/decor_bear1", high = 5 },
+		{ size = 0, n = 9, recipe = "jelly/decor_bear3", high = 5 },
+		{ size = 1, n = 5, recipe = "jelly/decor_slime", high = 12 },
+	},
 }
 local HABITS = { "flowers", "hop", "slide" }
 
@@ -38,7 +53,8 @@ export type Plan = {
 
 function Herd.make(seed: number, place: any): Plan
 	local rng = Rng.new(seed)
-	local kind = HERDS[1 + math.floor(rng:Next() * #HERDS)]
+	local herds = HERDS[place.land] or TOON
+	local kind = herds[1 + math.floor(rng:Next() * #herds)]
 	local pen = place.way[1 + math.floor(rng:Next() * #place.way)]
 	return {
 		size = kind.size,

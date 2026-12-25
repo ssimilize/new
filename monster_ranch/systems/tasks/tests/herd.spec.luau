@@ -44,11 +44,11 @@ return function(t)
 		end)
 
 		it("is led home and pays", function()
-			for _ = 1, 3 do
+			for _, id in { ID, "rug_herd", "gummy_herd" } do
 				local w = World.new()
-				local p, place = w:Join(3), w.Tasks:Place(ID)
+				local p, place = w:Join(3), w.Tasks:Place(id)
 				w:Go(p, place.x, place.z)
-				w:Play(p, ID, 150)
+				w:Play(p, id, 150)
 				expect({ w.paid.star, w.paid.memories.herd }).toEqual({ 150, 1 })
 			end
 		end)

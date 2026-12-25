@@ -16,6 +16,13 @@ local V, CF, TURN = Vector3.new, CFrame.new, CFrame.Angles
 local FLY = 0.5 -- seconds from one place to the next
 local HINT = 70 -- studs from which the white hand shows how
 local HIGH = 6 -- studs of the mattress
+-- who cannot get by, and its scale
+local WAITS: { [string]: { any } } = {
+	toon = { { "toon/task_goose", 1 }, { "toon/task_snail", 1 }, { "toon/duck", 1 } },
+	plush = { { "plush/elephant", 0.55 }, { "plush/mouse", 0.4 }, { "plush/duck", 0.5 } },
+	jelly = { { "jelly/decor_slime", 0.7 }, { "jelly/decor_bear2", 0.9 }, { "jelly/decor_bear4", 1.2 } },
+}
+local STANDS = { CF(-6, 0, 24), CF(5, 0, 29), CF(-1, 0, 33) }
 local TUCKED = CF(0, 7, 11) * TURN(0, math.pi, 0) * TURN(1.3, 0, 0) -- on its back, its head on the pillow
 
 local Bedtime = {}
@@ -25,11 +32,10 @@ function Bedtime.new(shelf: any, place: any, state: any)
 	local self =
 		setmetatable({ shelf = shelf, place = place, time = 0, flown = -9, glad = -99 }, Bedtime) :: any
 	self.road = CF(place.x, shelf.Ground(place.x, place.z), place.z)
-	self.waits = {
-		{ model = shelf.Kit:Put("toon/task_goose", self.road), at = CF(-6, 0, 24) },
-		{ model = shelf.Kit:Put("toon/task_snail", self.road), at = CF(5, 0, 29) },
-		{ model = shelf.Kit:Put("toon/duck", self.road), at = CF(-1, 0, 33) },
-	}
+	self.waits = {}
+	for n, who in WAITS[place.land] or WAITS.toon do
+		self.waits[n] = { model = shelf.Kit:Put(who[1], self.road, { scale = who[2] }), at = STANDS[n] }
+	end
 	local bubble = Instance.new("Part")
 	bubble.Name, bubble.Shape, bubble.Material = "TaskBubble", Enum.PartType.Ball, Enum.Material.Glass
 	bubble.Color, bubble.Transparency = Color3.fromRGB(190, 236, 255), 0.35
