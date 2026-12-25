@@ -995,9 +995,11 @@ return function(bot, t)
 					Home:Step(bot.player) >= 2,
 					"home",
 					string.format(
-						"after %.0f minutes she still cannot pay for step 2 (%d stars)",
+						"after %.0f minutes she still cannot pay for step 2 (%d stars, stuff %s, %s)",
 						bot:Now() / 60,
-						bot:Sys("Bag"):Count(bot.player, "star", "all")
+						bot:Sys("Bag"):Count(bot.player, "star", "all"),
+						require("@lune/serde").encode("json", bot:Client("profile.Bag.stuff") or {}),
+						tostring(bot:Client("session.Home.held"))
 					)
 				)
 			end,

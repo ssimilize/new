@@ -104,8 +104,8 @@ return function(t)
 				end,
 			},
 			Hills = {
-				Claim = function(_, from, long, who)
-					w.claims[who] = if long > 0 then { from = from, long = long } else nil
+				Claim = function(_, from, long, who, how)
+					w.claims[who] = if long > 0 then { from = from, long = long, how = how } else nil
 					return from
 				end,
 				Want = function(_, _, land, hill, within)

@@ -247,6 +247,19 @@ return function(bot, t)
 			local Seek, Land = t.Shared("Plush", "Seek"), bot:Sys("Land")
 			bot:Be(1)
 			pull("whisker")
+			bot:Need(
+				bot:Wait(6, function()
+					return (bot:Client("global.Plush.seek") or false) ~= false
+				end),
+				"plush",
+				"the whisker is out and she does not play"
+			)
+			-- The great round of the week: seven minutes. She looks what else there is until the quilt is flat again and she counts.
+			local round = bot:Client("global.Plush.seek")
+			local phase = Seek.phase(round, bot:Unix())
+			if round.kind == "week" and (phase == "laugh" or phase == "slope") then
+				return
+			end
 			local at = bot:At()
 			local best, least = nil, math.huge
 			local hides = Seek.hides(Land:Rows("plush"), function(row)
@@ -260,7 +273,7 @@ return function(bot, t)
 			end
 			bot:Need(best, "plush", "nothing in the land is as large as a horse")
 			go(best.x, best.z, best.wide / 2 + 5)
-			bot:Need(news("Plush.Sought", 130, function() end), "plush", "she never gives up looking")
+			bot:Need(news("Plush.Sought", 220, function() end), "plush", "she never gives up looking")
 		end)
 		-- They heave, she stands; they get their breath, she walks. Alone that takes a hill.
 		toy("the tug", "tug", C.TUG, function()

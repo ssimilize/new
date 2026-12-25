@@ -231,8 +231,15 @@ return function(t)
 			h:Advance(5)
 			expect(w.claims.first.long).toBe(G.long) -- its time is booked from the first minute on: no wonder takes it
 			expect(math.abs(w.claims.first.from - began - 60 * G.minutes) < 5).toBe(true)
+			-- The kitten that freezes goes before her: what has moved is not asked for a second time.
+			local booking = w.claims.first
+			booking.how.moves(booking.from + 300)
 			h:Advance(60 * G.minutes)
 			expect(#w.wants).toBe(0) -- she is not three yet
+			h:Advance(G.long + 200)
+			expect(w.claims.first == booking).toBe(true)
+			h:Advance(120)
+			expect(w.claims.first == booking).toBe(false) -- she has missed it: a new one
 			for _ = 1, 3 do
 				w.h:System("Friends"):Join(p, { line = "budling", way = "giveBack" })
 			end

@@ -415,12 +415,18 @@ local function played(player: any, now: number): number
 end
 
 -- Only in a first evening; later the gong of the world is enough. The time is booked as soon as she begins: a wonder that chose the same
--- minutes would leave her without a Hill for half an hour, and what lies under one opens the next step of her ranch.
+-- minutes would leave her without a Hill for half an hour, and what lies under one opens the next step of her ranch. Only the kitten that
+-- freezes (system warm) goes before it, and until a minute before.
 local function gong(player: any, now: number)
 	local save, Hills, at = ctx:Section(player), ctx:GetSystem("Hills"), Mount:Where(player)
 	if Hills and save.began and not (save.seen.hill and save.under) and booked < now then
 		local due = math.max(now + (Config.GONG.minutes - played(player, now)) * 60, wanted[player] or now)
-		booked = Hills:Claim(due, Config.GONG.long, "first") + Config.GONG.long
+		booked = Hills:Claim(due, Config.GONG.long, "first", {
+			moves = function(to)
+				booked = to + Config.GONG.long
+			end,
+			told = 60,
+		}) + Config.GONG.long
 	end
 	if
 		Hills

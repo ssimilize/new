@@ -621,6 +621,8 @@ return function(bot, t, hands)
 				local worth = way + AGAIN * (had[idea.kind] or 0)
 				if idea.kind == "wake a hill" or idea.kind == "under a cap" then
 					worth -= 2 * CALLS
+				elseif idea.kind == "a larger home" then
+					worth -= CALLS -- she has saved for it, and the light says so too
 				end
 				local to = call or light
 				if to and math.abs(idea.x - to.x) + math.abs(idea.z - to.z) < 12 then
