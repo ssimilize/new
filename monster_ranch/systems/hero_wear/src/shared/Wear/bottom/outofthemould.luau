@@ -142,7 +142,7 @@ return {
 					return math.clamp((top - y) / (top - low), 0, 1) ^ 1.2 * o.loose
 				end),
 			}
-			bell:Shell(put, { colour = o.colour, rows = o.steps, each = if far then 2 else 5 })
+			bell:Shell(put, { colour = o.colour, deep = o.deep, rows = o.steps, each = if far then 2 else 5 })
 			put.name = o.name .. "lip"
 			bell:Lip(put, { colour = o.colour, r = 0.046, sides = 4, each = 5 })
 			put.name = o.name .. "light"
@@ -150,11 +150,17 @@ return {
 			put.name = o.name .. "bubble"
 			Jelly.bubbles(w, put, o.bubbles or {})
 		end
+		-- Every lobe hangs in a round belly.
+		local function belly(degrees: number): number
+			return 0.05 - 0.1 * math.sqrt(math.max(0, math.sin((degrees / 40 % 1) * math.pi)))
+		end
 		-- (Both layers have the same lobes: one jelly out of one mold. Fourteen thin ones, each layer its own, were frills.)
 		ring({
 			name = "lemon",
 			steps = 3,
 			colour = c.accent,
+			-- (Its own deep shade over the grape was the brown of a wafer.)
+			deep = mix(c.accent, c.main, 0.3),
 			loose = 0.75,
 			form = {
 				rows = {
@@ -163,7 +169,8 @@ return {
 					{ 1.36, 0.76, 0.92, 1.0 },
 					{ 1.24, 0.74, 0.9, 0.98 },
 				},
-				flutes = { many = 9, deep = 0.2, from = 0 },
+				flutes = { many = 9, deep = 0.24, from = 0 },
+				lift = belly,
 			},
 			lights = {
 				{ 12, 0.4, 0.74, 0.034, 1 },
@@ -190,7 +197,8 @@ return {
 					{ 1.6, 0.73, 0.84, 0.92 },
 					{ 1.49, 0.71, 0.8, 0.88 },
 				},
-				flutes = { many = 9, deep = 0.2, from = 0.05 },
+				flutes = { many = 9, deep = 0.24, from = 0.05 },
+				lift = belly,
 			},
 			-- One hard light on the left of every lobe, a drop of it below.
 			lights = {

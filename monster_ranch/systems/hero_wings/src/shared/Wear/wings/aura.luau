@@ -1,8 +1,8 @@
 --!native
 --[[
 	Almost There: no wings, the fire of somebody who has nearly found the end of what she can do. Seven tongues rise from her back in
-	a fan higher than her head, a wave runs through each of them from the foot to the tip, every one in its own time. While she stands
-	they are calm; they grow when she runs. In the flight they lie back like wings and every stroke makes them longer; in a dive they close to
+	a fan, a wave runs through each of them from the foot to the tip, every one in its own time. While she stands
+	they smoulder no higher than her ears; when she runs they shoot up over her head. In the flight they lie back like wings and every stroke makes them longer; in a dive they close to
 	one flame behind her. Sparks rise at her right side. Measures: design/hero/anime/limitbreaker.md.
 ]]
 local Blaze = require(script.Parent.Parent.Parent.Build.Blaze)
@@ -188,7 +188,8 @@ return {
 								/ 24
 								* flat
 								* (1 - down)
-							local long = (0.86 + 0.18 * math.max(grow, flat))
+							-- (Standing it is only a glow behind her shoulders: head and braids are seen.)
+							local long = (0.56 + 0.48 * math.max(grow, flat))
 								* (1 + 0.15 * math.max(stroke, -0.4))
 								* (1 + 0.05 * Move.wave(time * 4.3, order))
 							local a: { Vector3 } = {}

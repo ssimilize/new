@@ -1,6 +1,7 @@
 --!native
 --[[
-	Late Again: a cape of raspberry jelly in five lobes, poured with fruit in it: slices of lemon, a cherry, bubbles; a fringe of small arms
+	Late Again: a cape of jelly in five lobes, poured in three layers, raspberry, orange and lemon, with a line of cream
+	between them and fruit in it: slices of lemon, a cherry, bubbles; a fringe of small arms
 	along its hem. She stands already; it is still arriving. In the air it blows up into a second bell on her back, and it beats as a
 	jellyfish swims: shut with a snap, open slowly. (It was mint like her hood: from behind she was one column, and nobody saw a cape.)
 	Page: design/hero/lands/jelly.md.
@@ -14,7 +15,7 @@ local rad, sin, cos, min, max, clamp = math.rad, math.sin, math.cos, math.min, m
 local FROM, TO, LOBES = 114, 246, 5
 local WIDE = (TO - FROM) / LOBES
 local TOP, FOLD = 2.96, 2.02 -- where it hangs, and where every lobe bends once more
-local ROUND = 1.5 -- so much farther around her its lobes stand in the air
+local ROUND = 1.62 -- so much farther around her its lobes stand in the air
 
 -- One stroke: shut in the first quarter, open again in the rest.
 local function stroke(phase: number): number
@@ -87,7 +88,7 @@ return {
 			end
 			if flat > 0 then
 				local beat = stroke(s.phase / (2 * math.pi) - late) * clamp(s.beat / 24, 0.25, 1) * (1 - dive)
-				local open = if low then 16 - 34 * beat - 6 * dive else 21 - 12 * beat - 8 * dive
+				local open = if low then 20 - 40 * beat - 6 * dive else 29 - 16 * beat - 10 * dive
 				-- (Open wide it showed only its hem to whoever flies behind her, a wire across her hips: what one must see is its wall.)
 				goal += (open - goal) * flat
 			end
@@ -139,7 +140,29 @@ return {
 		local own: any = { name = "cape", bind = bind, far = true }
 		local clear = c.main
 		local rim = mix(c.main, 0xFFFFFF, 0.62)
-		cape:Shell(own, { colour = clear, rows = 9, each = 6 })
+		-- (All of raspberry it was gone before a raspberry dress: now it is a dessert in three layers, with cream between them.)
+		local orange = mix(c.main, c.accent, 0.62)
+		cape:Shell(own, {
+			colour = clear,
+			rows = 9,
+			each = 6,
+			layers = {
+				{ 0.36, clear },
+				{ 0.68, orange, mix(orange, c.main, 0.45) },
+				{ 1.1, c.accent, orange },
+			},
+		})
+		own.name = "cream"
+		for _, t in { 1 / 3, 2 / 3 } do
+			cape:Lip(own, {
+				path = { { FROM, t }, { TO, t } },
+				colour = clear,
+				tone = mix(c.accent, 0xFFFFFF, 0.82),
+				r = 0.034,
+				step = 0.16,
+				sides = 4,
+			})
+		end
 		own.name = "hem"
 		cape:Lip(own, { colour = clear, tone = rim, r = 0.05, each = 6, sides = 4 })
 		own.name = "collar"

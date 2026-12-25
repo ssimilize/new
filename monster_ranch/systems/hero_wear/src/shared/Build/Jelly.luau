@@ -8,7 +8,9 @@
 		                             from = 0, to = 360, place = CFrame?, side = 1 | -1, lift = fn(degrees) -> studs? })
 			fluted like a mould; soft between the rows; lift: so much higher its hem is there
 			bell:At(degrees, t, out?) -> Vector3      t: 0 above .. 1 at the hem; degrees: 0 = in front, 90 = her right
-			bell:Shell(options, { colour, deep, light, rows, each })      the clear wall and its edge; options as w:Put
+			bell:Shell(options, { colour, deep, light, rows, each, layers })      the clear wall and its edge; options as w:Put;
+			                       layers = { { until t, colour, deep? }, ... } from above to below: poured in one after the other.
+			                       (Yellow before something dark is mud: give it an orange as deep)
 			bell:Lip(options, { path = { { degrees, t } }?, r, colour, sides })      the solid bead along its hem, or along a path
 			bell:Light(options, { { degrees, from t, to t, wide, sway? }, ... })     wet lights: strokes round at both ends;
 			options.finish = "glow" when they shine by themselves
@@ -79,6 +81,23 @@ function Bell:Shell(options: Any, more: Any?)
 	local far = w.far
 	local clear, deep, light = Jelly.colours(w, m.colour or w.colours.main)
 	deep, light = m.deep or deep, m.light or light
+	-- Poured in layers: { { until t, colour }, ... } from above to below.
+	local layer: any = nil
+	if m.layers then
+		local tones = {}
+		for i, one in m.layers do
+			local a, b = Jelly.colours(w, one[2])
+			tones[i] = { one[1], a, one[3] or b }
+		end
+		layer = function(t: number): (number, number)
+			for _, one in tones do
+				if t < one[1] then
+					return one[2], one[3]
+				end
+			end
+			return tones[#tones][2], tones[#tones][3]
+		end
+	end
 	local pale = w.Colour.mix(clear, light, 0.4) -- above, where the light goes in
 	local flutes = o.flutes
 	local whole = self.to - self.from >= 359.9
@@ -150,14 +169,18 @@ function Bell:Shell(options: Any, more: Any?)
 	if not far then
 		-- Its own back, seen through the front: it makes the outline and gives it depth.
 		w:Put(
-			make(0.03, true, max(2, rows // 2), function()
-				return deep
+			make(0.03, true, if layer then rows else max(2, rows // 2), function(_, t)
+				return if layer then select(2, layer(t)) else deep
 			end),
 			put
 		)
 	end
 	w:Put(
 		make(0, false, rows, function(column, t)
+			if layer then
+				local own, under = layer(t)
+				return if dark[column] and t > 0.2 then under else own
+			end
 			if t > 1 - 1.2 / rows or dark[column] and t > 0.2 then
 				return deep -- thick at the hem, and in the valleys
 			end
