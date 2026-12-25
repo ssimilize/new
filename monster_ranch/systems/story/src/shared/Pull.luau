@@ -206,7 +206,9 @@ function Pull.new(state: any): any
 		end
 	end
 	for _, row in state.first or {} do
-		look(row.id, row, SEE)
+		if not kinds[row.id] then
+			look(row.id, row, SEE)
+		end
 	end
 	-- Nothing new is awake: then to somebody who sleeps, whom she can stamp awake. That uses up the next sunrise, so only one ahead.
 	if not best and state.sun and state.caps and (state.caps.sun or 0) <= state.sun then

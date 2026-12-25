@@ -11,6 +11,7 @@
 	          began = when the first evening began, seconds since 1970, as long as its eye has not been seen,
 	          lands = { [land] = { step = 0.., done = { [name] = true } } }: how far the story of a land is for this player
 	Session   hands = { what her hands did last, before that }: a word each (shared/Pull)
+	          first = { { id, x, z } }: rows of content/Firsts she could do now, the nearest first (Ahead)
 	Hears     Clouds.Made, Leap.Landed, Big.Sized, Ring.Over, Hold.Given, Friends.Joined, Friends.Team, Tasks.Done, Bag.Got, Home.Placed, Work.Shown, Hills.Over
 	Cheat     Seen: only for films, and it pays nothing. Everything else is heard from the systems where it happened
 
@@ -43,6 +44,7 @@ local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Story.Config)
 local Pull = require(ReplicatedStorage.Systems.Story.Pull)
 local Rules = require(ReplicatedStorage.Systems.Story.Rules)
+local Ahead = require(script.Ahead)
 local Fluff = require(script.Fluff)
 local Jelly = require(script.Jelly)
 local Party = require(script.Party)
@@ -56,7 +58,7 @@ local Toon = require(script.Toon)
 local Story = {
 	Name = "Story",
 	Dependencies = { "Big", "Mount", "Land", "Friends", "Bag" },
-	OptionalDependencies = { "Ring", "Wild", "Hold", "Home", "Hills", "Hud", "Plush" },
+	OptionalDependencies = { "Ring", "Wild", "Hold", "Home", "Hills", "Hud", "Plush", "Caps" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -74,6 +76,7 @@ local filmed: { [any]: number } = {} -- when the eye was last sent
 local wanted: { [any]: number } = {} -- not before then she asks for a Hill again
 local prints: any -- the footprints
 local pours: any -- all the light into the first new friend
+local ahead: any -- what she could do and perhaps never has
 local tales: { [string]: any } = {} -- [land] = what the Baron did there
 
 function Story:Step(player: any): string
@@ -501,7 +504,7 @@ function Story.Init(context)
 	prints = Prints.new(shelf)
 	shelf.Purse = Purse.new(shelf)
 	pours = Pour.new(shelf)
-	party = Party.new(ctx)
+	party, ahead = Party.new(ctx), Ahead.new(ctx, Story)
 	ctx.Net:Handle("Pour", function(player)
 		if not pours:Do(player) then
 			ctx:Fail("Not just now.")
@@ -546,6 +549,9 @@ function Story.Init(context)
 				tale:Step(player, now)
 			end
 		end
+	end)
+	ctx:Every(1, function()
+		ahead:Step()
 	end)
 	ctx:Every(2, function()
 		local now = ctx:Exact()
