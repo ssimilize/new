@@ -64,7 +64,7 @@ local banners: { [string]: Any } = {} -- [champion]
 local said: { [string]: { [string]: boolean } } = {} -- [champion] = words he has said to me this visit
 local kissed: { [string]: number } = {} -- [land] = the game day on which the first at its fire has touched my nose
 local rises: Any = nil -- { key, till }: the light that was missing is on its way to this one of mine
-local offers: { [string]: () -> () } = {}
+local offers: { [string]: Any } = {} -- { icon, stop }
 local jars: { Any } = {} -- on their way from somebody to me
 
 local FLAT = Vector3.new(1, 0, 1)
@@ -131,7 +131,12 @@ end
 -- ─── What I can do ───────────────────────────────────────────────────────────────────
 
 local function offer(id: string, what: Any?)
-	if what and not offers[id] then
+	local was = offers[id]
+	if was and (not what or what.icon ~= was.icon) then -- another picture is another thing one can do: the button is made anew
+		was.stop()
+		offers[id], was = nil, nil
+	end
+	if what and not was then
 		local Hud = ctx:Get("Hud")
 		local stops = {
 			ctx.UI.Touch({ At = what.at, Size = what.size, Far = 90, Near = 0, Name = id, Do = what.fn }),
@@ -151,14 +156,14 @@ local function offer(id: string, what: Any?)
 				})
 			)
 		end
-		offers[id] = function()
-			for _, stop in stops do
-				stop()
-			end
-		end
-	elseif not what and offers[id] then
-		offers[id]()
-		offers[id] = nil
+		offers[id] = {
+			icon = what.icon,
+			stop = function()
+				for _, stop in stops do
+					stop()
+				end
+			end,
+		}
 	end
 end
 

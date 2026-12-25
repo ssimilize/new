@@ -2,7 +2,8 @@
 	Nest: the corner at home where eggs wait. One cradle for each nest the home has, an egg in each, the others in the grass
 	around, and a small basket for every stuff one has enough of to make a bed.
 
-		local nest = Nest.new(ctx, act)     act = { open(egg), carry(egg | "none"), bed(egg, stuff), lay(a, b), pour(egg, coat), pair() -> { a, b } | nil }
+		local nest = Nest.new(ctx, act)     act = { open(egg), carry(egg | "none"), bed(egg, stuff), lay(a, b), pour(egg, coat), pair() -> { a, b } | nil,
+		                                      hatching() -> the egg that is opening just now | nil }
 		nest:Show(save)                     what the server says: { eggs, carry, tail, lived, jars }
 		nest:Step(dt)   nest:Destroy()      nest:Egg(id) -> egg, cframe, k       takes it out for a show
 		nest:Rock()                         whoever is ready hops in its cradle
@@ -59,9 +60,9 @@ local order = Rules.order
 
 -- Which egg lies where: those in bed first, then the oldest.
 function Nest:_plan(count: number): { Any }
-	local save, list = self._save, {}
+	local save, list, out = self._save, {}, self._act.hatching()
 	for id, egg in save.eggs do
-		if id ~= save.carry and id ~= save.tail then
+		if id ~= save.carry and id ~= save.tail and id ~= out then
 			table.insert(list, { id = id, egg = egg })
 		end
 	end

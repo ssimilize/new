@@ -1,7 +1,7 @@
 --[[
 	A small open world for the specs of folk: the neighbours answer by their contracts, folk is real.
 
-		local w = World.new(t, { extra stubs, start = unix })     w.h   w:Join(id?) -> player     w:To(player, who) stands beside somebody
+		local w = World.new(t, { extra stubs, start = unix, real = { friends = "Friends" }, adapters })     w.h   w:Join(id?) -> player     w:To(player, who) stands beside somebody
 		w.at[player] = { x, z }   w.pool[player]   w.size[player]   w.hearts[player]   w.full = true
 		w.fights = { { players, foe, id } }         w:Win(n?)  w:Lose(n?)     the ring n (the last one) ends
 		w.joined   w.stars[player]   w.sewn[player] = { ["toon champion1"] = true }   w.jars = { { player, coat } }   w.prizes   w.grants = { { player, reason } }
@@ -194,12 +194,18 @@ function World.new(t, more)
 		},
 	}
 	for name, stub in more or {} do
-		if name ~= "start" and name ~= "network" then
-			stubs[name] = stub
+		if name ~= "start" and name ~= "network" and name ~= "adapters" and name ~= "real" then
+			stubs[name] = stub or nil -- false: nobody is there
 		end
 	end
+	local systems = { "folk" }
+	for id, name in more and more.real or {} do -- { friends = "Friends" }: the real one instead of its stub
+		stubs[name] = nil
+		table.insert(systems, 1, id)
+	end
 	w.h = t.TestKernel.new({
-		systems = { "folk" },
+		systems = systems,
+		adapters = more and more.adapters,
 		stubs = stubs,
 		startTime = more and more.start or 1800000000,
 		network = more and more.network,

@@ -148,6 +148,19 @@ return function(t)
 				end
 				expect(count(seen)).toBe(built)
 				expect(#Turns.List).toBe(12)
+				-- Twenty years of Saturdays: never without a rule, never the same one twice in a row, whatever ring has built by then.
+				local all = table.clone(Laws.ByCup)
+				for n = 0, 12 do
+					Laws.ByCup[n] = n > 0 and (Laws.ByCup[n] or { id = "later" }) or nil
+					for week = 2900, 2900 + 1040 do
+						local one = Turns.of(week)
+						expect(Laws.ByCup[one] ~= nil and Turns.of(week + 1) ~= one).toBe(true)
+					end
+				end
+				table.clear(Laws.ByCup)
+				for n, law in all do
+					Laws.ByCup[n] = law
+				end
 				-- Every champion meets every rule: both must not turn in step.
 				local Calendar, pairs = t.Content("Calendar"), {}
 				local open = 0

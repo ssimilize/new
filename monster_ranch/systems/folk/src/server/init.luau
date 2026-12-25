@@ -74,6 +74,7 @@ local camps: any
 local rows: any -- from fire to fire
 local spots: { [string]: any } = {} -- [champion] = { x, z }
 local fights: { [string]: string } = {} -- [fight] = who
+local weeks: { [string]: number } = {} -- [fight] = the week of its bow: a champion fought over Saturday 05:00 pays for the old one
 
 local function save(player: any): any
 	return ctx:Section(player)
@@ -245,7 +246,7 @@ local function greet(player: any, args: any): any
 	if not fight then
 		ctx:Fail(why or "Not just now.")
 	end
-	fights[fight] = who
+	fights[fight], weeks[fight] = who, Calendar.week(ctx:Now())
 	hold(who, 600)
 	return { fight = fight }
 end
@@ -255,8 +256,8 @@ local function pay(player: any, what: any)
 end
 
 -- Beaten before, and out on the roads this week: a jar of what its scarf shows, and a silver piece.
-local function travel(player: any, champion: any): string?
-	local coat = Rules.travels(champion, Calendar.week(ctx:Now()))
+local function travel(player: any, champion: any, week: number): string?
+	local coat = Rules.travels(champion, week)
 	if not coat or not Nests then
 		return nil
 	end
@@ -280,9 +281,9 @@ local function hand(player: any, who: string): boolean
 end
 
 -- A champion counts and pays once a real week; every ninth such win is a light of her own. After that it is for fun until Saturday.
-local function crown(player: any, who: string, champion: any, row: any, result: any)
-	local mine, week = save(player), Calendar.week(ctx:Now())
-	if row.week == week then
+local function crown(player: any, who: string, champion: any, row: any, result: any, week: number)
+	local mine = save(player)
+	if (row.week or 0) >= week then
 		result.again = true
 		return
 	end
@@ -294,7 +295,7 @@ local function crown(player: any, who: string, champion: any, row: any, result: 
 	end
 	local what = Config.PAY.again
 	if mine.things[who] then
-		result.jar = travel(player, champion) or false
+		result.jar = travel(player, champion, week) or false
 	else
 		what = Config.PAY.champion
 		result.prize = hand(player, who)
@@ -393,7 +394,7 @@ local function over(player: any, told: any)
 		else
 			-- a piece twice is nothing, so it may be said every time
 			Story:Sew(player, champion.land, "champion" .. champion.n)
-			crown(player, who, champion, row, result)
+			crown(player, who, champion, row, result, weeks[told.fight] or Calendar.week(ctx:Now()))
 		end
 		ctx.Bus:Publish("Beaten", player, { who = who, kind = told.kind, land = (rival or champion).land })
 		ctx:RequestSave(player)
@@ -596,7 +597,7 @@ function Folk.Init(context)
 			end
 			for id in fights do
 				if not runs[id] then
-					fights[id] = nil
+					fights[id], weeks[id] = nil, nil
 				end
 			end
 		end

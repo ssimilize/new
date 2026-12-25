@@ -21,7 +21,7 @@ Back.__index = Back
 
 Back.K = 0.44 -- of an egg of 4 studs, on a hero of size 1
 local SEAT = CFrame.new(0, 0.42, 1.12) * CFrame.Angles(0.1, 0, 0) -- from her waist; she looks to -z
-local AFAR = 140 -- studs from the camera: there it is a dot
+local AFAR = 140 -- studs from the camera: there it goes along, and that is all
 local HIGH, SEEN = 26, 600 -- the sky that somebody else's egg wishes for stands as high as a house and is read from a hill
 
 -- What a wish looks like. No words: a picture, and the song in three sizes.
@@ -146,11 +146,14 @@ function Back:Step(dt: number)
 		base, k = feet * CFrame.new(0, 2.1, 0), 1
 	end
 	local camera = workspace.CurrentCamera
+	local at = base * (SEAT.Rotation + SEAT.Position * k)
 	if camera and not self._tall and (camera.CFrame.Position - base.Position).Magnitude > AFAR then
+		self._place, self._sway = nil, Vector3.zero
+		self.Egg:Place(at, Back.K * k)
+		self._bands:Draw(base, 1, 1, k)
 		return
 	end
 	-- It is heavy: it comes a little later than she does.
-	local at = base * (SEAT.Rotation + SEAT.Position * k)
 	local last = self._place
 	if last and dt > 0 then
 		local moved = at:VectorToObjectSpace((at.Position - last) / dt)

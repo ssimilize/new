@@ -297,6 +297,37 @@ return function(t)
 			expect(#w.prizes).toBe(1)
 		end)
 
+		it(
+			"a champion fought from Friday night into Saturday pays for the old week, and once more for the new one",
+			function()
+				local Calendar = t.Content("Calendar")
+				local w = World.new(t)
+				local p = w:Join()
+				w.hearts[p] = 4
+				w:To(p, "honk")
+				local now = w.h.adapters.Clock.Unix()
+				local turn = now -- the next Saturday, 05:00
+				while Calendar.week(turn) == Calendar.week(now) do
+					turn += 600
+				end
+				w.h.adapters.setTime(turn - 700)
+				local old = Calendar.week(turn - 700)
+				w.h:Advance(2)
+				w:To(p, "honk")
+				w.h:Call(p, "Folk.Greet", { who = "honk" })
+				w.h.adapters.setTime(turn + 5)
+				expect(Calendar.week(turn + 5)).toBe(old + 1)
+				w:End(true)
+				expect(w.h:Section(p, "Folk").met.honk.week).toBe(old)
+				expect(w.stars[p]).toBe(250)
+				w.h:Advance(2)
+				w.h:Call(p, "Folk.Greet", { who = "honk" })
+				w:End(true)
+				expect(w.stars[p]).toBe(400)
+				expect(w.h:Section(p, "Folk").met.honk.week).toBe(old + 1)
+			end
+		)
+
 		it("his prize waits for room: the ranch, then the bag, then he keeps it for her", function()
 			local w = World.new(t)
 			local p = w:Join()

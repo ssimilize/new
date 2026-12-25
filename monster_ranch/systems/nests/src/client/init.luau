@@ -493,6 +493,9 @@ end
 function Nests.Init(context)
 	ctx = context
 	nest = Nest.new(ctx, {
+		hatching = function()
+			return hatch and not hatch.Over and hatch.Id or nil
+		end,
 		open = function(id)
 			Nests:Open(id)
 		end,
