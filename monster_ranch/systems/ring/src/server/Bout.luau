@@ -2,7 +2,7 @@
 	Bout: one fight on its clock. It asks, waits, closes, lets Rules play the beat and tells what came of it. It knows nothing
 	of players, lights or lands: `hooks` do (server/init.luau).
 
-				local bout = Bout.new(hooks, { id, kind, law = row of Laws?, hidden = boolean, patient = boolean, foe = { side, brain, lag, more, ... } })
+				local bout = Bout.new(hooks, { id, kind, law = row of Laws?, hidden = boolean, patient = seconds | nil, foe = { side, brain, lag, more, ... } })
 		bout:Add(uid, side, body)                in from the next change on        bout:Begin()
 		bout:Answer(uid, beat, size, off)        bout:Use(uid, beat)        bout:Name(uid, beat, index)        each -> ok, why
 	    the last word before the clash counts, for what and for when; Use and Name a second time take it back
@@ -59,7 +59,7 @@ function Bout.new(hooks, options)
 
 		glows = false,
 		yawns = false, -- a dreamer: it will be a kitten in this beat, and shows that it is getting sleepy
-		patient = options.patient == true,
+		patient = options.patient or false, -- seconds
 		endless = options.endless == true,
 		nose = nil, -- a tie: { answers, gone, who = { [uid] = true }, kind, taps = { [uid] = 0..1 }, at, long }
 		asleep = 0, -- beats in which nobody has answered
@@ -107,7 +107,7 @@ function Bout:Add(uid: string, side, body: number?)
 	if uid ~= self.foeUser then
 		-- With a second one nobody waits any more. And nobody makes it harder: its stars stay as they are (NUMBERS.md 22.2).
 		if next(self.rules.sides) ~= nil then
-			self.patient = self.endless
+			self.patient = self.endless and self.patient
 		end
 		self.rules.sides[uid] = side
 		Rules.under(side, self.rules.law)
@@ -237,9 +237,10 @@ function Bout:_clock()
 			return
 		end
 		self.waiting = true
+		self.waits = self.patient
 		if not self.endless then
-			self:_plan(self.ends - Config.CLOSE + Config.GRACE + Config.PATIENCE, function()
-				self.ends += Config.PATIENCE
+			self:_plan(self.ends - Config.CLOSE + Config.GRACE + self.waits, function()
+				self.ends += self.waits
 				self:_close()
 			end)
 		end
@@ -425,7 +426,7 @@ function Bout:_member(uid: string, beat: number): (any, string?)
 			> self.ends - Config.CLOSE + Config.GRACE + (if not self.waiting
 				then 0
 				elseif self.endless then math.huge
-				else Config.PATIENCE)
+				else self.waits)
 	then
 		return nil, "Too late."
 	elseif not self:Asked(member) or self.hooks.now() < self.from - Config.GRACE then

@@ -1157,7 +1157,7 @@ function Show:Step(dt: number, now: number): any
 	if self.phase == "wait" and plan and self.row.patient and plan.turned and self:_waits(plan) then
 		-- Somebody new: the music holds its breath until she has tapped, for a second at most.
 		local late = now - (plan.ends + plan.held) + Config.CLOSE + 0.04
-		local most = if self.row.endless then math.huge else Config.PATIENCE
+		local most = if self.row.endless then math.huge else self.row.patient
 		if late > 0 and plan.held < most then
 			plan.held = math.min(most, plan.held + late)
 		end

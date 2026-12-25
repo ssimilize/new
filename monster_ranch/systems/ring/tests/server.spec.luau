@@ -193,19 +193,58 @@ return function(t)
 			expect(m.log[#m.log].detail.beats).toBe(Config.ASLEEP)
 		end)
 
+		it("tells when one monster alone has won, with nobody on the bench and no friend", function()
+			local function won(team: any, friend: boolean): any
+				local m = Meadow.new()
+				local p, q = m:Join(team, 12), m:Join(nil, 3)
+				local id = challenge(m, p, m:Wild({ size = 1 }))
+				if friend then
+					m.h:Call(q, "Ring.Join", { fight = m:Row(p).id })
+				end
+				for _ = 1, 200 do
+					local row = m:Row(p)
+					if not row or row.over then
+						break
+					end
+					row = m:Seen(p)
+					if row and not row.over then
+						m.h:Invoke(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = m:Right(p) })
+					end
+					m.h:Advance(0.6)
+				end
+				m.h:Advance(4)
+				for _, one in m.log do
+					if one.topic == "Over" and one.player == p then
+						expect(one.detail.won).toBe(true)
+						return one.detail.alone
+					end
+				end
+				return id
+			end
+			local one = { { line = "staticat" } }
+			expect(won(one, false)).toBe("staticat")
+			expect(won(one, true)).toBe(false)
+			expect(won({ { line = "staticat" }, { line = "budling" } }, false)).toBe(false)
+		end)
+
 		it("waits for the first tap of somebody new, and only for hers", function()
 			local m = Meadow.new()
 			local p = m:Join(nil, 3)
 			challenge(m, p, m:Wild({ size = 1 }))
 			local row = m:Seen(p)
 			local beat, ends = row.beat, row.ends
-			expect(row.patient).toBe(true)
+			expect(row.patient).toBe(Config.PATIENCE)
 			m.h:Advance(ends + 0.5 - m.h.kernel.Clock.Unix())
 			m.h:Call(p, "Ring.Answer", { fight = row.id, beat = beat, size = m:Right(p) })
 			expect(#events(m, p)).toBe(1)
 			expect(events(m, p)[1].payload.sides["u" .. p.UserId].won).toBe(1)
 			expect(m:Row(p).ends > ends + 0.5 + 1.5).toBe(true) -- the next one begins after that
-			m.h:Section(p, "Ring").fights = Config.FIRST
+			-- That second melts: after ten fights it is whole, half way to the twenty-fifth it is half, then it is gone.
+			expect(Config.patience(0)).toBe(Config.PATIENCE)
+			expect(Config.patience(Config.FIRST)).toBe(Config.PATIENCE)
+			expect(math.abs(Config.patience(17.5) - Config.PATIENCE / 2) < 0.01).toBe(true)
+			expect(Config.patience(Config.MELTS)).toBe(false)
+			m.h:Section(p, "Ring").fights = Config.MELTS
 			m.h:Call(p, "Ring.Flee", { fight = row.id })
 			m.h:Advance(3)
 			challenge(m, p, m:Wild({ size = 1 }))

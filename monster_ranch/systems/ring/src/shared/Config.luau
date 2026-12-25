@@ -20,7 +20,9 @@ local Config = {
 	TRICKS = 3, -- from this land on wild ones use the power of their family
 	PEOPLE = 2.4, -- the beat of two people, of cups and champions: hidden, both change on it
 	FIRST = 10, -- so many fights long the beat waits for the thumb of somebody new
+	MELTS = 25, -- ... and from then on that wait grows shorter evenly, until in this one there is none (NUMBERS.md 22.18)
 	PATIENCE = 1, -- for so many seconds
+
 	HIC = 2.2, -- in the very first fight the beat waits without end, and so often it hiccups meanwhile
 	SWELL = 6, -- seconds of waiting there until the right silhouette breathes
 	POINT = 12, -- ... and until a finger of light taps it
@@ -59,6 +61,12 @@ local Config = {
 -- Seconds of a beat while the largest body in it is this big.
 function Config.beat(size: number): number
 	return Big.SIZES[size + 1].beat
+end
+
+-- So many seconds a beat waits for her thumb when she has begun so many fights before this one, or false.
+function Config.patience(fights: number): number | false
+	local share = (Config.MELTS - fights) / (Config.MELTS - Config.FIRST)
+	return share > 0.05 and Config.PATIENCE * math.min(1, share)
 end
 
 -- The how manieth land it is (1 to 9) says how late a wild one shows what it becomes.

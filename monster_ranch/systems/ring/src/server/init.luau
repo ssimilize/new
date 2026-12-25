@@ -123,7 +123,7 @@ local function show(fight: any)
 		return
 	end
 	row.beat, row.at, row.ends = bout.beat, bout.at, bout.ends
-	row.patient = bout.patient or bout.endless -- with a second player nobody waits any more
+	row.patient = bout.patient -- with a second player nobody waits any more
 	row.owner, row.help = bout.rules.owner or false, fight.help == true
 
 	row.over = if bout.phase ~= "over"
@@ -284,6 +284,7 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 		{ player = player, team = list, uid = uid, love = love, hearts = 0, hopped = {}, guest = guest }
 	fight.bout:Add(uid, side, if cup then 0 else Big:Size(list[1].key))
 	inside[player] = fight
+	fight.company = fight.company or fight.bout.rules.owner ~= uid
 	local save = ctx:Section(player)
 	save.fights += 1
 	local shown = {}
@@ -590,6 +591,12 @@ local function say(fight: any, person: any, told: any)
 		lights = person.got or 0,
 		hearts = hearts,
 		loved = hearts > 0 and hearts >= foe.size,
+		-- Won against a wild one by one monster that stood there alone, no friend and nobody on the bench: the line of hers.
+		alone = told.won
+			and fight.bout.kind == "wild"
+			and #person.team == 1
+			and not fight.company
+			and person.team[1].line,
 		own = fight.first == true and not person.guest, -- the one on the bridge: it comes along whatever happens
 		foe = {
 			key = foe.key,
@@ -792,8 +799,7 @@ local function open(foe: any, side: any, at: any, how: any): string
 			kind = foe.kind,
 			law = how.law,
 			hidden = how.hidden,
-			patient = how.patient or how.endless,
-
+			patient = how.patient,
 			endless = how.endless,
 			seed = ctx.Rng:Int(1, 1e9),
 			foe = {
@@ -824,8 +830,7 @@ local function open(foe: any, side: any, at: any, how: any): string
 		over = false,
 		hidden = fight.bout.hidden,
 		law = how.law and how.law.coat or false,
-		patient = how.patient == true or how.endless == true,
-
+		patient = how.patient or false,
 		endless = how.endless == true,
 		alone = fight.alone and how.endless ~= true, -- nobody walks into it; on the bridge a friend of Roblox may
 		owner = false,
@@ -904,7 +909,8 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 		held = wild,
 
 		hidden = foe.kind == "champion",
-		patient = shy and #players == 1 and ctx:Section(players[1]).fights < Config.FIRST,
+		patient = first and Config.PATIENCE
+			or shy and #players == 1 and Config.patience(ctx:Section(players[1]).fights),
 		endless = first,
 	})
 	local fight = fights[id]
