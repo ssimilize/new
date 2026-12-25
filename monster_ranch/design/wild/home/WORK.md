@@ -64,10 +64,10 @@ When: **1** first evening and first night (8), **2** home steps 3 to 5 (20), **3
 | | horse | **Three parcels** | O: to friends, here or not: one treat and a picture; one comes back | line | 3 |
 | | house | **Flying chest** with ears | W: whistle, and it comes down wherever you are and holds six things more. N *beast*: snaps at hats | yard | 3 |
 | | hill | **Camp in the air:** one of your houses hangs on balloons and comes along **1x** (a game day) | W O: let it down in any land: bed, table, door, a place friends can find you | the house | 3 |
-| **Copier** (copy) doubles one neighbour | kitten | **Paper you**, a cut-out with your face | W: a second pair of eyes to look at: Boo, hide and seek, the one who copies you (way 16); weighs nothing | line | 3 |
-| | horse | **Three of a kind** | B: lay one piece on it, three more come out | line | 3 |
-| | house | **Mirror**: your own team steps out of it | R: a fight against yourself, with your own habits (`Ring:Habit`), so you see them. N *light*: they stare | yard | 3 |
-| | hill | **Home in a glass ball:** your whole ranch, moving, as small as a fist | O: put it on a friend's shelf; whoever touches it stands at your gate. It snows when you shake it | bag, a friend's home | 3 |
+| **Copier** (copy) doubles one neighbour | kitten | **Paper you**, a cut-out with your face | W: a second pair of eyes to look at: Boo, hide and seek, the one who copies you (way 16); weighs nothing **Built:** a paper one that wild ones near walk up to for a minute. | line | 3 |
+| | horse | **Three of a kind** | B: lay one piece on it, three more come out **Built:** a brick into the bag, three times. | line | 3 |
+| | house | **Mirror**: your own team steps out of it | R: a fight against yourself, with your own habits (`Ring:Habit`), so you see them. N *light*: they stare **Built:** a fight against her own team with her habits, once a game day. | yard | 3 |
+| | hill | **Home in a glass ball:** your whole ranch, moving, as small as a fist | O: put it on a friend's shelf; whoever touches it stands at your gate. It snows when you shake it **Built:** shaken with a friend here: snow over the ranch and the way to the gate. | bag, a friend's home | 3 |
 | **Rain** (slow cloud) garden twice as quick | kitten | **Dew drop**, a lens on a stalk of grass | W: what is not what it seems wobbles in it (ways 9, 13, 14, 16, 17, 28) **Built:** a lens wobbles over every hidden way within 220 studs for a game day. | line | 3 |
 | | horse | **Three watering cans** | W: fills a footprint pond at once, wakes a slow seed for a day **Built:** the garden twice as quick for a game day; the pond waits for `Tasks:Water`. | line | 3 |
 | | house | **Bath cloud** on a string **1x** | M: showers a giant who lies down; who hides in the fur comes out (way 6). N *wet*: soap **Built:** everybody at home remembers a bath and a visitor comes. | plate, yard | 3 |

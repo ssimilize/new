@@ -1365,4 +1365,80 @@ return {
 		all:Add(ball(Shape, 1.1, 1.1, 0.7, GOLD, 1), 0, 4.5, 0.7)
 		return toon(make, all, nil, { line = 0.09 })
 	end),
+
+	-- ─── What the copier makes: paper you, three of a kind, the mirror, a home in a glass ball ──
+	["toon/made_paper"] = function(make)
+		local Shape = make.Shape
+		local you = Shape.slab({
+			{ -1, 0.3 },
+			{ 1, 0.3 },
+			{ 1.25, 1.5 },
+			{ 1.05, 2.5 },
+			{ 1.2, 3.4 },
+			{ 0.5, 2.9 },
+			{ -0.5, 2.9 },
+			{ -1.2, 3.4 },
+			{ -1.05, 2.5 },
+			{ -1.25, 1.5 },
+		}, 0.12, { colour = WHITE })
+		for _, side in { -1, 1 } do
+			you:Add(ball(Shape, 0.3, 0.42, 0.14, INK, 1), side * 0.45, 2.05, 0.1)
+		end
+		you:Add(Shape.box(V(2.4, 0.3, 1.1), { colour = ORANGE }), 0, 0.15, 0)
+		return toon(make, you, nil, { line = 0.08 })
+	end,
+	["toon/made_triple"] = function(make)
+		local Shape = make.Shape
+		local all = Shape.new()
+		for i, colour in { RED, ORANGE, GOLD } do
+			local x, y = (i - 2) * 1.15, if i == 2 then 1.5 else 0.5
+			all:Add(Shape.box(V(2, 0.95, 1), { round = 0.2, steps = 1, colour = colour }), x, y, 0)
+		end
+		return toon(make, all, nil, { line = 0.07 })
+	end,
+	["toon/made_mirror"] = landmark(function(make)
+		local Shape = make.Shape
+		local frame, glass = {}, {}
+		for i = 0, 10 do
+			local a = i / 10 * 2 * math.pi
+			frame[i + 1] = { 2.6 * math.cos(a), 4.6 + 3.4 * math.sin(a), 0 }
+			if i < 10 then
+				glass[i + 1] = { 2.5 * math.cos(a), 4.6 + 3.3 * math.sin(a) }
+			end
+		end
+		local all = Shape.tube(frame, 0.45, { sides = 4, smooth = 1, colour = GOLD })
+		all:Add(Shape.slab(glass, 0.2, { colour = 0xBFE4FF }))
+		for _, side in { -1, 1 } do
+			all:Add(
+				Shape.tube(
+					{ { side * 2, 2.4, 0 }, { side * 2.9, 0, 0.8 } },
+					0.35,
+					{ sides = 4, smooth = 1, cap = "round", colour = PURPLE }
+				)
+			)
+			all:Add(ball(Shape, 0.55, 0.75, 0.25, INK, 1), side * 0.8, 5, 0.25)
+		end
+		all:Add(ball(Shape, 1.2, 1.2, 0.8, PINK, 1), 0, 8.4, 0)
+		return toon(make, all, nil, { line = 0.09 })
+	end),
+	["toon/made_globe"] = landmark(function(make)
+		local Shape = make.Shape
+		local all = Shape.lathe(
+			{ { 0, 0 }, { 2.8, 0.2 }, { 2.2, 1.6 }, { 0, 1.7 } },
+			{ sides = 10, colour = BARK }
+		)
+		local hoop = {}
+		for i = 0, 10 do
+			local a = i / 10 * 2 * math.pi
+			hoop[i + 1] = { 3.1 * math.cos(a), 4.7 + 3.1 * math.sin(a), 0 }
+		end
+		all:Add(Shape.tube(hoop, 0.2, { sides = 4, smooth = 1, colour = BLUE }))
+		all:Add(Shape.box(V(2.4, 1.8, 1.8), { colour = CREAM }), 0, 2.7, 0)
+		all:Add(Shape.slab({ { -1.6, 0 }, { 1.6, 0 }, { 0, 1.5 } }, 2.1, { colour = RED }), 0, 3.6, 0)
+		all:Add(Shape.box(V(0.6, 0.9, 0.2), { colour = INK }), 0, 2.3, 0.95)
+		for _, at in { { -2, 5.5 }, { 1.7, 6.2 }, { -0.6, 6.8 }, { 2.3, 4.2 }, { -2.3, 3.6 }, { 0.6, 5.4 } } do
+			all:Add(ball(Shape, 0.4, 0.4, 0.4, WHITE, 1), at[1], at[2], 0.2)
+		end
+		return toon(make, all, nil, { line = 0.09 })
+	end),
 }

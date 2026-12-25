@@ -196,8 +196,6 @@ return function(t)
 			expect(h:Reject(p, "Work.Build", { place = "oven", have = 1 })).toBe("Not enough for that yet.")
 			Bag:Add(p, "star", "all", 500, "test")
 			h:Advance(1.1)
-			expect(h:Reject(p, "Work.Build", { place = "copier", have = 1 })).toBe("Not just now.")
-			h:Advance(1.1)
 			h:Call(p, "Work.Build", { place = "oven", have = 1 })
 			w.go(p, "oven")
 			table.remove(w.team, 1)
@@ -255,8 +253,6 @@ return function(t)
 				local Home, Big, Bag, Work =
 					h:System("Home"), h:System("Big"), h:System("Bag"), h:System("Work")
 				Bag:Add(p, "star", "all", 500, "test")
-				h:Advance(1.1)
-				expect(h:Reject(p, "Work.Build", { place = "copier", have = 1 })).toBe("Not just now.") -- still shut
 				h:Advance(1.1)
 				h:Call(p, "Work.Build", { place = "press", have = 1 })
 				expect(Bag:Count(p, "star", "all")).toBe(200) -- its own price, however many stand

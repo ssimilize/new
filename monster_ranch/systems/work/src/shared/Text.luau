@@ -1,6 +1,13 @@
 -- Work: its words in Spanish and Portuguese. English is the key.
 return {
 	es = {
+		["It stands already."] = "Ya está parado ahí.",
+		["Nobody is here to look."] = "Aquí no hay nadie que lo vea.",
+		["Your bag is full."] = "Tu mochila está llena.",
+		["It is tired of looking. Come back tomorrow."] = "Ya se cansó de mirar. Vuelve mañana.",
+		["The snow has to settle first."] = "Primero tiene que caer la nieve.",
+		["No friend is here to see it."] = "No hay ningún amigo para verlo.",
+		["%s has shaken a little snow globe."] = "%s sacudió una bola de nieve.",
 		["It is glowing already."] = "Ya está brillando.",
 		["The lamps are up already."] = "Las lámparas ya están colgadas.",
 		["Nobody is at work."] = "No hay nadie trabajando.",
@@ -45,6 +52,13 @@ return {
 		["%s has set up camp."] = "%s puso su campamento.",
 	},
 	pt = {
+		["It stands already."] = "Já está de pé ali.",
+		["Nobody is here to look."] = "Não tem ninguém aqui para ver.",
+		["Your bag is full."] = "Sua mochila está cheia.",
+		["It is tired of looking. Come back tomorrow."] = "Ele cansou de olhar. Volte amanhã.",
+		["The snow has to settle first."] = "Primeiro a neve tem que assentar.",
+		["No friend is here to see it."] = "Não tem nenhum amigo para ver.",
+		["%s has shaken a little snow globe."] = "%s sacudiu um globo de neve.",
 		["It is glowing already."] = "Já está brilhando.",
 		["The lamps are up already."] = "As lâmpadas já estão penduradas.",
 		["Nobody is at work."] = "Não tem ninguém trabalhando.",

@@ -26,7 +26,8 @@ return function(T, Content)
 			-- one (spent when the fight begins), the dinner bell and the horn at the great one in her yard; out of the post: the invitation (key = the family of one she has met) and parcels at the washing line, the flying chest
 			-- and the camp of a great one of hers; out of
 			-- the rain cloud: the dew drop and the watering cans (at the washing line), the bath cloud at the great one, weather on a string out
-			-- in the land; out of the collector: the lost button and stardust (at the washing line), the net; out of the dynamo: the glow-worm and the lamps (at the washing line), the thunder ball -> { n, key?, till?, coat?, x?, z?, id?, user?, pond? }
+			-- in the land; out of the collector: the lost button and stardust (at the washing line), the net; out of the dynamo: the glow-worm and the lamps (at the washing line), the thunder ball; out of the copier: paper you, three
+			-- of a kind (at the washing line), the mirror and the glass ball at the great one -> { n, key?, till?, coat?, x?, z?, id?, user?, pond? }
 			Use = {
 				args = T.struct({
 					what = T.key({
@@ -61,6 +62,10 @@ return function(T, Content)
 						glowworm = true,
 						lamps = true,
 						thunder = true,
+						paper = true,
+						triple = true,
+						mirror = true,
+						globe = true,
 					}),
 					key = T.optional(T.id),
 				}),
@@ -83,15 +88,16 @@ return function(T, Content)
 			"Blown", -- { user }: somebody has blown the great horn
 			"Parcel", -- { user, id }: a friend has sent a treat
 			"Camped", -- { user, x, z }: a friend has set up camp there
+			"Shaken", -- { user, x, z }: a friend has shaken the glass ball; so lies the way to the gate
 		},
 		Topics = {
 			"Shown", -- player, { place, id }
 			"Fetched", -- player, { works = { { id, uses } } }
 			"Partied", -- player, { owner = user id, till }: she was there until the cake was eaten, once for everybody who was
 		},
-		-- session (rain: dew, cans, ponds; collector: stars; dynamo: worm, storm): { morning = false | { works = { { place, size } }, short }, lamp = hours, speed = { [place] = n } }: with the save enough to count along (Tables.later)
+		-- session (rain: dew, cans, ponds; collector: stars; dynamo: worm, storm; copier: mirror, globe): { morning = false | { works = { { place, size } }, short }, lamp = hours, speed = { [place] = n } }: with the save enough to count along (Tables.later)
 		-- global: crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, size, away?, done?, on? } } }, heaps = { [u<id>] = { [good] = 0..5 } },
-		--          lines = { [u<id>] = { [work id] = uses } }, out = { [u<id>] = { id, till } }: the tray or flower she carries now, party = { [u<id>] = { till, slot } }: they dance around the cake, medals = { [body key] = { kind, land, size } }, bridges = { [u<id>] = { x, y, z, yaw, rise, till } }, carts = { [u<id>] = { till } }, dyes, faces, hills (server/Dye), lullabies, songs (server/Tower), chests, camps (server/Post), lamps (server/Dynamo)
+		--          lines = { [u<id>] = { [work id] = uses } }, out = { [u<id>] = { id, till } }: the tray or flower she carries now, party = { [u<id>] = { till, slot } }: they dance around the cake, medals = { [body key] = { kind, land, size } }, bridges = { [u<id>] = { x, y, z, yaw, rise, till } }, carts = { [u<id>] = { till } }, dyes, faces, hills (server/Dye), lullabies, songs (server/Tower), chests, camps (server/Post), lamps (server/Dynamo), papers, snows (server/Copier)
 		State = { profile = true, session = true, global = true },
 	}
 end

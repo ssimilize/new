@@ -162,16 +162,28 @@ with a friend there, a thank-you at the end of the thread.
 Not built: roof-to-roof strings, visitors finding the way along them, rolling the ball as the start of a chain, seats that stay and turn while
 somebody sits.
 
+## The copier (open)
+
+| work | used | what it does |
+|---|---|---|
+| Paper you | out in the land, wild ones near | a paper one of her monster stands there; up to six wild ones within 80 studs walk up and look, for a minute |
+| Three of a kind | washing line, three times | one brick into her bag each time (nothing to sell; a brick costs 5 stars otherwise) |
+| Mirror | great one in the yard, once a game day | her own team steps out and fights her with her habits (`Ring:Start` as a rival: nothing is paid) |
+| Home in a glass ball | great one in the yard, shaken with a friend here, once a game day | it snows over her ranch for everybody, and every friend here is shown the way to her gate |
+
+Not built: laying a piece on it, the other two copies of that very piece, putting the ball on a friend's shelf and standing at the gate by a
+touch (no call to put a piece into another home or to set a player down there).
+
 ## Decided here
 
 - Whoever walks in the team pauses at its place and works while the player is away, as large as the home has light for.
 - Another size in the middle of a work: the hours count, not how far she was. So nobody turns nineteen minutes of a kitten into a cake house.
-- Only garden, mill, fetching post, oven, press, dye tub, call tower, post, rain cloud, collector and dynamo can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
+- All twelve places can be built (`Config.OPEN`), one of each: nobody needs a second one of a kind.
 - The very first great one is there whenever one comes back, after two hours.
 - Each place has its own price, 100 to 600 stars (`Config.PRICE`); none grows dearer because more of them stand. As many as one likes may stand; the step of the home says how many work.
 
 ## Checks
 
 `lune run scripts/test -- work/tests/work work/tests/client work/tests/day work/tests/tables work/tests/press work/tests/fetch work/tests/dye work/tests/tower
-work/tests/post work/tests/rain work/tests/collector work/tests/dynamo`; pictures: `python tools/shot.py work/evening
+work/tests/post work/tests/rain work/tests/collector work/tests/dynamo work/tests/copier`; pictures: `python tools/shot.py work/evening
 --strip 2 --size 568x320`, `work/places`, `made/made`.

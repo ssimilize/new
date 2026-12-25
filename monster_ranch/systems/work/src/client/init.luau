@@ -21,6 +21,7 @@
 	  Work:Rain() -> Rain                  the dew drop, the watering cans, the bath cloud and weather on a string (Rain.luau)
 	  Work:Collector() -> Collector        the lost button, stardust, the net and the moon (Collector.luau)
 	  Work:Dynamo() -> Dynamo              the glow-worm, the string of lamps, the thunder ball, the big wheel (Dynamo.luau)
+	  Work:Copier() -> Copier              paper you, three of a kind, the mirror, the glass ball (Copier.luau)
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -29,6 +30,7 @@ local HomeConfig = require(replicated.Systems.Home.Config)
 local Config = require(replicated.Systems.Work.Config)
 local Places = require(replicated.Systems.Work.Places)
 local Collector = require(script.Collector)
+local Copier = require(script.Copier)
 local Crew = require(script.Crew)
 local Dye = require(script.Dye)
 local Dynamo = require(script.Dynamo)
@@ -63,6 +65,7 @@ local post: any = nil
 local rain: any = nil
 local collector: any = nil
 local dynamo: any = nil
+local copier: any = nil
 local prompts: any = nil -- the one washing line of prompts (Prompts.luau)
 local owners: { [any]: number } = {} -- [yard] = user id
 local offer: any = nil -- { place, stop }
@@ -152,6 +155,10 @@ end
 
 function Work:Dynamo(): any
 	return dynamo
+end
+
+function Work:Copier(): any
+	return copier
 end
 
 local function ranches(): { any }
@@ -547,8 +554,11 @@ function Work.Start()
 		dynamo = Dynamo.new(ctx, ranches, function()
 			return Work:Lines()
 		end)
+		copier = Copier.new(ctx, ranches, function()
+			return Work:Lines()
+		end)
 		prompts = Prompts.new()
-		for _, one in { uses, press, fetching, dye, tower, post, rain, collector, dynamo } do
+		for _, one in { uses, press, fetching, dye, tower, post, rain, collector, dynamo, copier } do
 			one.prompts = prompts
 		end
 		ctx:OnStep(function(dt)
@@ -583,6 +593,7 @@ function Work.Start()
 			rain:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			collector:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			dynamo:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
+			copier:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			if rounds then
 				rounds:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			end
@@ -613,6 +624,7 @@ function Work.Start()
 			rain:Destroy()
 			collector:Destroy()
 			dynamo:Destroy()
+			copier:Destroy()
 			prompts:Destroy()
 			ctx.Stage.Works:Set({})
 		end)
