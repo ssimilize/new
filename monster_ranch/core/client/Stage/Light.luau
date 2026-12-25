@@ -286,7 +286,7 @@ function Light:_apply(look: any)
 		FocusDistance = look.focus,
 		InFocusRadius = look.sharp,
 	})
-	self:_write(self._rays, { Enabled = rich and look.rays > 0.01, Intensity = look.rays, Spread = 0.6 })
+	self:_write(self._rays, { Enabled = rich and look.rays > 0.01, Intensity = seen.rays, Spread = 0.6 })
 	self:_write(self._clouds, {
 		Enabled = look.clouds > 0.01,
 		Cover = look.clouds,
