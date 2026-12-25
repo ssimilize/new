@@ -35,7 +35,7 @@ function Dye.new(ctx: any, ranches: () -> { any }, line: () -> any): any
 		stripes = {}, -- [critter] = { off, high }
 		faces = {}, -- [u<id>] = till of the face that has been shown off
 		splashed = {}, -- [u<id>] = till of the fountain's colours that have been seen
-		gardens = {}, -- [u<id>] = { key, things }
+		gardens = {}, -- [u<id>] = { look, plot, things = { { spot, thing } } }
 		fountains = {},
 		clock = 0,
 		wet = 0,
@@ -151,26 +151,29 @@ end
 -- ─── The hill's colour ───────────────────────────────────────────────────────────────
 
 function Dye:_clear(name: string)
-	for _, thing in self.gardens[name].things do
-		self.ctx.World.Kit:Drop(thing)
+	for _, one in self.gardens[name].things do
+		self.ctx.World.Kit:Drop(one.thing)
 	end
 	self.gardens[name] = nil
 end
 
+-- Where on the ground a spot of the garden lies.
+function Dye:_on(plot: CFrame, spot: any): CFrame
+	local Land = self.ctx:Get("Land")
+	local flat = plot * CFrame.new(spot.x, 0, spot.z) * CFrame.Angles(0, spot.turn, 0)
+	local at = flat.Position
+	return flat.Rotation + Vector3.new(at.X, if Land then Land:Height(at.X, at.Z) else at.Y, at.Z)
+end
+
 function Dye:_grow(yard: any, look: string): { any }
-	local Kit, Land = self.ctx.World.Kit, self.ctx:Get("Land")
+	local Kit = self.ctx.World.Kit
 	local things = {}
 	for _, spot in Rules.garden() do
-		local flat = yard.plot * CFrame.new(spot.x, 0, spot.z) * CFrame.Angles(0, spot.turn, 0)
-		local at = flat.Position
-		local frame = flat.Rotation + Vector3.new(at.X, if Land then Land:Height(at.X, at.Z) else at.Y, at.Z)
 		local recipe = "toon/dyed_" .. look .. (if spot.tree then "_tree" else "")
 		if Kit:Has(recipe) then
 			local scale = if spot.tree then 1.6 else 1.3
-			table.insert(
-				things,
-				Kit:Put(recipe, frame, { parent = yard.folder, shadow = false, scale = scale })
-			)
+			local options = { parent = yard.folder, shadow = false, scale = scale }
+			table.insert(things, { spot = spot, thing = Kit:Put(recipe, self:_on(yard.plot, spot), options) })
 		end
 	end
 	return things
@@ -188,14 +191,18 @@ function Dye:_gardens(me: CFrame?, dt: number)
 			local far = if at then ((yard.plot.Position - at) * Vector3.new(1, 0, 1)).Magnitude else 0
 			if far < SEEN then
 				seen[name] = true
-				local key = look .. tostring(yard.plot) -- a ranch may lie down somewhere else
 				local garden = self.gardens[name]
-				if garden and garden.key ~= key then
+				if garden and garden.look ~= look then
 					self:_clear(name)
 					garden = nil
 				end
 				if not garden then
-					self.gardens[name] = { key = key, things = self:_grow(yard, look) }
+					self.gardens[name] = { look = look, plot = yard.plot, things = self:_grow(yard, look) }
+				elseif garden.plot ~= yard.plot then -- a ranch may walk, or lie down somewhere else
+					garden.plot = yard.plot
+					for _, grown in garden.things do
+						grown.thing:PivotTo(self:_on(yard.plot, grown.spot))
+					end
 				end
 				if at and far < HomeConfig.FENCE then
 					over = look
