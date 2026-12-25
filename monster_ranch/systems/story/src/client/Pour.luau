@@ -19,7 +19,8 @@ local CALM = 1.2 -- seconds after the hands are free again
 local GROWS = 1.7 -- so long Mama is a house before the finger shows
 local ALONE = 9 -- seconds the finger waits, then it happens by itself
 local GIVEN = 40 -- seconds after which she is busy with something else: then not at all
-local HOLDS, LANDS = 3.4, 1.4 -- the picture; within it Mama is up there, and two seconds are left
+local HOLDS, LANDS = 4.1, 1.4 -- the picture; within it Mama is up there, the eye comes close, and two seconds are left
+local COMES = 0.7 -- so long the eye takes from all of it to the two faces
 local HOUSE = 2
 local NEAR = 70 -- points around the friend that a finger may miss it by
 
@@ -110,6 +111,7 @@ function Pour:_go()
 		self:_to("shows")
 		self.old = Friends:Team()[2]
 		local Stage = self.ctx.Stage
+		self.still = not self.ctx.Prefs.Motion()
 		if from then
 			Stage.Fx:Burst("stars", from + V(0, 3, 0), { size = 3 })
 		end
@@ -146,16 +148,24 @@ function Pour:_large(): (Vector3, number, any)
 	return at, body and body.height or Big.SIZES[HOUSE + 1].studs, body
 end
 
--- From before and from below: this is how large it is now, and who that is on top.
+-- From before and from below: this is how large it is now. Then up to its eyes, and to who sits on top: a kitten is a thirteenth of it,
+-- in a picture of the whole body nobody would see her face. With reduced motion two pictures and a cut.
 function Pour:_picture(): CFrame
 	local at, _, body = self:_large()
 	local tall = Big.SIZES[HOUSE + 1].studs
 	local look = if body and body.place then body.place.LookVector else V(0, 0, -1)
 	local yaw = math.atan2(-look.X, -look.Z)
-	local k = math.clamp(self.time / HOLDS, 0, 1)
+	local k, u = math.clamp(self.time / HOLDS, 0, 1), math.clamp((self.time - LANDS) / COMES, 0, 1)
+	if self.still then
+		k, u = 0, if self.landed then 1 else 0
+	end
+	local close = u * u * (3 - 2 * u)
+	local function to(whole: number, faces: number): number
+		return tall * (whole + (faces - whole) * close)
+	end
 	local way = CFrame.Angles(0, yaw + math.rad(152 - 10 * k), 0):VectorToWorldSpace(V(0, 0, 1))
-	local from = at + way * tall * (1.9 - 0.25 * k) + V(0, tall * (0.42 + 0.3 * k), 0)
-	return CFrame.lookAt(from, at + V(0, tall * (0.6 + 0.18 * k), 0))
+	local from = at + way * to(1.9 - 0.25 * k, 0.9 - 0.04 * k) + V(0, to(0.42 + 0.3 * k, 0.92), 0)
+	return CFrame.lookAt(from, at + V(0, to(0.6 + 0.18 * k, 0.8), 0))
 end
 
 function Pour:_give()
@@ -195,6 +205,9 @@ function Pour:Step(dt: number, free: boolean, at: Vector3?): boolean
 		end
 		if self.time >= LANDS and not self.landed then
 			self.landed = true
+			if self.still and self.camera and self.ctx.Stage.Camera.Soften then
+				self.ctx.Stage.Camera.Soften()
+			end
 			local feet, tall = self:_large()
 			self.ctx.Stage.Fx:Burst("hearts", feet + V(0, tall, 0), { size = 2 })
 			self.ctx.Stage.Sound:Play("ready", { at = feet })

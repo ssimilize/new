@@ -36,7 +36,7 @@ return function(t)
 				end
 			end
 			expect(up > 1.2).toBe(true) -- she sits up there while one looks
-			c:Advance(1, 1 / 30)
+			c:Advance(1.8, 1 / 30)
 			expect(Mount:Busy()).toBe(nil) -- the hands are hers again
 			expect(c:Problems()).toEqual({})
 		end)
