@@ -158,10 +158,10 @@ function Show:_ground()
 		local count = 0
 		for i = 2, #points do
 			local a, b = points[i - 1], points[i]
-			local dx, dz = b.x - a.x, b.z - a.z
+			local dx, dz = b[1] - a[1], b[2] - a[2] -- { x, z, studs to go } (shared/Yard)
 			local long = math.sqrt(dx * dx + dz * dz)
 			while rest < long do
-				local x, z = a.x + dx * rest / long, a.z + dz * rest / long
+				local x, z = a[1] + dx * rest / long, a[2] + dz * rest / long
 				local at = self:World(x, z, 0.12)
 				local ahead = self:World(x + dx / long, z + dz / long, 0.12)
 				count += 1

@@ -35,10 +35,16 @@ return function(t)
 		end
 		local c = w.harness(p)
 		w.c, w.Client = c, c.kernel:Get("Night")
+		-- One Advance is one step of the server, however long it is; the night has ten in a second.
+		function w.go(seconds, dt)
+			for _ = 1, math.max(1, math.floor(seconds * 10 + 0.5)) do
+				c:Advance(0.1, dt)
+			end
+		end
 		function w.stand(player, x, z)
 			local wx, wz = Home:Spot(p, x, z)
 			Mount:Put(player, wx, h:System("Land"):Height(wx, wz), wz, "test")
-			c:Advance(1.5)
+			w.go(1.5)
 		end
 		function w.ring(bell)
 			local x, z = Field.bell(Home:Pieces(p))
@@ -46,7 +52,7 @@ return function(t)
 			c.world:Run(function()
 				w.Client:Ring(bell or 1)
 			end)
-			c:Advance(2.5)
+			w.go(2.5)
 		end
 		function w.row()
 			return h:Client(p).global.Night.open["u" .. p.UserId]
@@ -137,7 +143,7 @@ return function(t)
 			assert(show, "nothing to be seen of it")
 			expect(w.Client:Mine()).toBe(true)
 			expect(#show.stitches > 10).toBe(true)
-			w.c:Advance(2) -- she stands, the picture rises
+			w.go(2) -- she stands, the picture rises
 			local me = w.p.UserId
 			local hand = show.hands[me]
 			-- The table is set already: one goes back into the hand, then into another thing.
@@ -153,17 +159,17 @@ return function(t)
 			assert(from, "nothing is awake")
 			local finger = w.c:Finger((w.point(from)))
 			finger:Move((w.point("me")))
-			w.c:Advance(0.2)
+			w.go(0.2)
 			finger:Up()
-			w.c:Advance(1)
+			w.go(1)
 			expect(show.things[from].lights).toBe(0)
 			expect(show.hands[me] > hand).toBe(true)
 			if to then
 				finger = w.c:Finger((w.point("me")))
 				finger:Move((w.point(to)))
-				w.c:Advance(0.2)
+				w.go(0.2)
 				finger:Up()
-				w.c:Advance(2)
+				w.go(2)
 				expect(show.things[to].lights > 0).toBe(true)
 			end
 			expect(#w.c:Problems()).toBe(0)
@@ -174,7 +180,7 @@ return function(t)
 			w.ring()
 			local most, laughed = 0, false
 			for _ = 1, 170 do
-				w.c:Advance(1, 1 / 20)
+				w.go(1)
 				local show = w.Client:Show()
 				if not show then
 					break
@@ -192,7 +198,7 @@ return function(t)
 			expect(most > 0).toBe(true)
 			expect(laughed).toBe(true)
 			expect(w.row().won).toBe(true)
-			w.c:Advance(Config.DAWN + 3)
+			w.go(Config.DAWN + 3)
 			expect(w.Client:Show()).toBe(nil)
 			expect(w.c.world.workspace:FindFirstChild("Night")).toBe(nil)
 			expect(#w.c:Problems()).toBe(0)

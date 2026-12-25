@@ -319,7 +319,7 @@ return function(t)
 			tries()
 			w.h:Advance(Config.GONE + 1)
 			expect(w.h:Session(q, "Night").night).toBe(false)
-			expect(Home:Open(q, p)).toBe(true)
+			expect(Home:Open(q, p)).toBe(false) -- out is out, until tomorrow
 		end)
 
 		it("leaves the ranch as it was: nothing of it is saved, and it ends with its owner", function()
@@ -413,6 +413,7 @@ return function(t)
 				local ask = { user = owner.UserId }
 				local function knocks(): boolean
 					w.h:Advance(2)
+					w.stand(guest, owner, Field.bell(w.h:System("Home"):Pieces(owner))) -- the gate walks out who hides
 					return w.h:Invoke(guest, "Night.Knock", ask).ok
 				end
 				expect(knocks()).toBe(false)
