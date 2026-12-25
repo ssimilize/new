@@ -142,8 +142,16 @@ return function(t)
 
 		it("lays a leaf over whoever has no body yet, and leaves nothing behind", function()
 			local _, _, _, c = world()
-			go(c, 6)
-			local stats = c.kernel:Get("Wild"):Stats()
+			-- Bodies are made for so many true milliseconds a picture (Critters/Cover): how fast depends on the machine. Here one every two or
+			-- three seconds (25 Dec 2026: ten after 14 s, twelve after 22 s).
+			local stats
+			for _ = 1, 15 do
+				go(c, 2)
+				stats = c.kernel:Get("Wild"):Stats()
+				if stats.bodies > 9 then
+					break
+				end
+			end
 			-- A leaf only for those before her that are more than there may be bodies.
 			expect({ stats.leaves < stats.bodies, stats.bodies > 9 }).toEqual({ true, true })
 			expect(problems(c)).toEqual({})
@@ -169,7 +177,8 @@ return function(t)
 				tuft:Show(other, 320, 5, 300, 0, 9, i / 30)
 				c:Advance(1 / 30, 1 / 30)
 			end
-			expect({ tuft:Count(), #c.world.workspace:GetChildren() - before }).toEqual({ 2, 2 })
+			-- A leaf and its eyes each.
+			expect({ tuft:Count(), #c.world.workspace:GetChildren() - before }).toEqual({ 2, 4 })
 			tuft:Lift(row, 1.1)
 			tuft:Step(1.3)
 			expect({ tuft:Count(), row.tuft }).toEqual({ 1, nil })

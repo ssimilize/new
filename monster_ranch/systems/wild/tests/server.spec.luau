@@ -372,6 +372,17 @@ return function(t)
 					return found
 				end
 				local up = hanging()
+				for _ = 1, 9 do -- they may be out for a walk or a drink just then: a minute and a half at the most
+					local small = false
+					for _, row in up do
+						small = small or row.size == 1
+					end
+					if #up >= 3 and small then
+						break
+					end
+					live(h, 10)
+					up = hanging()
+				end
 				expect(#up >= 3).toBe(true)
 				local Land = h:System("Land")
 				for i, row in up do
