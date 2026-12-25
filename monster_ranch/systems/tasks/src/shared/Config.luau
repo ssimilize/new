@@ -915,10 +915,10 @@ return {
 			{
 				id = "candy_count",
 				kind = "seek",
-				x = 345,
-				z = 235,
-				turn = -2.3,
-				spots = { { 260, -360, -0.7 }, { -500, -380, 0.92 } },
+				x = 260,
+				z = -360,
+				turn = -0.7,
+				spots = { { -500, -380, 0.92 } }, -- not at 345, 235: there lies the lawn of plays
 			},
 			{ id = "jam_pan", kind = "sumo", x = -220, z = 345, turn = 0.4 },
 			{
