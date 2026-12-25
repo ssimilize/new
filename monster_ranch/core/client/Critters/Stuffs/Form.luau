@@ -985,6 +985,9 @@ function Form.paint(
 			local ia, ib, ic = weld[a], weld[b], weld[c]
 			local pa, pb, pc = home[ia], home[ib], home[ic]
 			local na, nb, nc = normals[a], normals[b], normals[c]
+			-- In some pictures a hidden collar lies on the same spot as the face: what looks to the front (2) is never painted
+			-- over by what does not (3).
+			local mark = if na.Z + nb.Z + nc.Z < -0.9 then 2 else 3
 			local ca, cb, cc = colours[ia], colours[ib], colours[ic]
 			local ha, hb, hc = hollow[ia], hollow[ib], hollow[ic]
 			local sa, sb, sc = still[ia], still[ib], still[ic]
@@ -1007,8 +1010,9 @@ function Form.paint(
 					local wa = 1 - wb - wc
 					if wa >= -ma and wb >= -mb and wc >= -mc then
 						local inside = wa >= 0 and wb >= 0 and wc >= 0
-						if inside or readu8(covered, row + x) == 0 then
-							writeu8(covered, row + x, if inside then 2 else 1)
+						local was = readu8(covered, row + x)
+						if was == 0 or inside and (was ~= 2 or mark == 2) then
+							writeu8(covered, row + x, if inside then mark else 1)
 							if not inside then -- its rim looks like its edge: beyond a sliver the shares would run far off the body
 								wa, wb, wc = max(0, wa), max(0, wb), max(0, wc)
 								local all = wa + wb + wc
