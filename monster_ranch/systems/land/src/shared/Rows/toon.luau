@@ -74,8 +74,6 @@ strew molehill 3 335,330 60 kitten x0.8
 at scarecrow 352,318 house x3 turn230 sway2
 
 ring bale 5 368,145 74 horse x0.7-0.9 from-25 to30
-at field 392,205 x0.4 turn8
-at field 330,205 x0.35 turn-6
 at sock_pole 330,96 house x2.2 sway3
 at sock_pole 408,96 house x2.2 sway3
 at sock_pole 420,190 house x2.2 sway3
@@ -278,4 +276,12 @@ at snail 519,531 horse x0.25 turn45 breathe0.05
 at gnome 507,543 kitten x1.4 turn45 breathe0.03
 at decor_bowl 541,506 kitten x1.4
 ring sunflower 5 575,575 54 house x0.8-1.1 in from-40 to130 sway2
+at row_carrots 391,192 horse turn0
+at row_cabbage 393,201 horse turn0
+at row_carrots 392,209 horse turn0
+at row_cabbage 393,218 horse turn0
+at row_cabbage 338,199 horse turn-15
+at row_carrots 338,208 horse turn-15
+at row_cabbage 334,216 horse turn-15
+at row_carrots 334,225 horse turn-15
 ]]

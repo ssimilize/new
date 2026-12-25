@@ -81,31 +81,52 @@ local function blossoms(colours: { number }, petals: number, size: number): any
 	end
 end
 
--- The pile of a carpet: loops of thick yarn, each from the cloth into the cloth, so there is no end to it and nothing sharp. The foot has
--- the colour of the ground, the bow is lighter: from three steps away it is the ground that is soft, not something that lies on it.
-local LOOPS = { { 0, 0, 1.75, 0.62, 15 }, { 0.85, 0.55, 1.3, 0.5, 80 }, { -0.8, 0.6, 1.15, 0.5, -50 } } -- x, z, high, half as wide, turn
+-- What ties a quilt: a pompon of wool in the colour of its square, two wreaths of short fat strands, lighter towards their tips, and a bob
+-- in cream on top. Its light comes from above, whatever way a strand looks (loops of yarn lay on the cloth like dark crumbs).
+local WREATHS = { -- strands, turned by, and the line of one of them from below: how far, how high
+	{ 9, 0, { { 0.35, -0.25 }, { 1.62, 0.18 }, { 1.5, 0.62 }, { 0.5, 0.95 } } },
+	{ 6, 17, { { 0.3, 0.55 }, { 1.06, 0.95 }, { 0.92, 1.34 }, { 0, 1.5 } } },
+}
 local function pile(colour: number): any
 	return function(make)
 		local Shape = make.Shape
-		local tip = Shape.Colour.mix(colour, 0xFFFFFF, 0.3)
+		local foot, tip = Shape.Colour.dark(colour, 0.06), Shape.Colour.mix(colour, 0xFFFFFF, 0.55)
 		local out = Shape.new()
-		for _, l in LOOPS do
-			local bow = {}
-			for i = 0, 6 do -- wider above than at its foot, and it leans a little
-				local a = math.pi * i / 6
-				local up = math.max(0, math.sin(a))
-				bow[i + 1] = {
-					-math.cos(a) * l[4] * (0.62 + 0.5 * up),
-					-0.25 + (l[3] + 0.25) * up ^ 0.8,
-					0.3 * up * up,
-				}
+		for _, one in WREATHS do
+			local many, line = one[1], one[3]
+			local far = line[2][1]
+			local wreath = Shape.lathe(line, { sides = many * 2, soft = 180, colour = colour, open = true })
+			local function between(
+				x: number,
+				z: number
+			): number -- 0 on a strand, 1 in the fold between two of them
+				return 0.5 - 0.5 * math.cos(math.atan2(z, x) * many)
 			end
-			local loop = Shape.tube(bow, 0.27, { sides = 5, smooth = 0, colour = colour, soft = 180 })
-			loop:Paint(function(_, y)
-				return Shape.Colour.mix(colour, tip, math.clamp(y / l[3], 0, 1))
+			wreath:Warp(function(x, y, z)
+				local away = math.sqrt(x * x + z * z) / far
+				local fold = between(x, z) * math.min(away * 1.4, 1)
+				local long = 1 - 0.36 * fold + 0.07 * math.sin(math.atan2(z, x) * 2.6)
+				return x * long, y - 0.22 * fold, z * long
 			end)
-			out:Add(loop:Turn(0, l[5], 0), l[1], 0, l[2])
+			wreath:Paint(function(x, _, z)
+				local share = math.clamp(math.sqrt(x * x + z * z) / far, 0, 1)
+				return Shape.Colour.mix(foot, tip, share * (1 - 0.75 * between(x, z)))
+			end)
+			out:Add(wreath:Turn(0, one[2], 0))
 		end
+		out:Add(
+			Shape.lathe(
+				{ { 0.3, 1.3 }, { 0.44, 1.62 }, { 0.26, 1.9 }, { 0, 1.98 } },
+				{ sides = 6, soft = 180, colour = 0xFFF6E6, open = true }
+			)
+		)
+		local u, v, w = table.create(#out.x), table.create(#out.x), table.create(#out.x)
+		for n = 1, #out.x do
+			local x, y, z = out.x[n] * 0.42, 0.9 + 0.35 * out.y[n], out.z[n] * 0.42
+			local size = math.sqrt(x * x + y * y + z * z)
+			u[n], v[n], w[n] = x / size, y / size, z / size
+		end
+		out.u, out.v, out.w = u, v, w
 		return { make.Craft.piece(out, "SmoothPlastic") }
 	end
 end

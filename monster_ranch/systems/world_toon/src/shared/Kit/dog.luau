@@ -26,12 +26,13 @@ local function head(Shape, fine: number): any
 		{ -22, 44, 160, 38 },
 		{ 0, 24, 140, 34 },
 	}, { detail = fine, blend = 0.4, colour = WHEAT })
-	-- A dark cap that comes down between his eyes, and a pale muzzle.
+	-- A dark cap that comes down between his eyes, and a pale muzzle: two round cheeks that meet under his nose.
 	out:Split(function(x, y, z)
 		return math.min(y - 96 - math.abs(x) * 0.5 + math.max(0, z - 30) * 0.3, 60 - z)
 	end, CARAMEL)
 	out:Split(function(x, y, z)
-		return math.min(z - 104 + math.abs(x) * 0.4, 62 - y)
+		local side, up = math.abs(x) - 24, math.max(y - 38, 0) * 1.08
+		return math.min(z - 104 + math.abs(x) * 0.4, 43 - math.sqrt(side * side + up * up))
 	end, 0xFFF1CF)
 	return out
 end
