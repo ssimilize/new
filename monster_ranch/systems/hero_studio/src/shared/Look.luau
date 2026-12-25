@@ -329,15 +329,15 @@ function Look.code(look: Look): string
 	return table.concat(out)
 end
 
-function Look.read(text: any): Look?
-	if type(text) ~= "string" or #text > 2 * LONGEST then
-		return nil
-	end
-	local code = string.gsub(text, "[%s%-_]", "")
-	if #code < 10 or #code > LONGEST or VALUE[string.sub(code, 1, 1)] ~= VERSION then
-		return nil
-	end
-	local values, sum = {}, VERSION
+-- One reader for every version there has ever been, found by the first letter of the code. Saved outfits are codes: a reader
+-- is never taken away or changed, and a new format gets a new VERSION and a reader of its own (look.spec keeps old codes).
+local READ: { [number]: (code: string) -> Look? } = {}
+
+-- Version 1 always writes these four, whatever the slots that must not be empty are by now.
+local ALWAYS1 = { "hair", "top", "bottom", "shoes" }
+
+READ[1] = function(code: string): Look?
+	local values, sum = {}, 1
 	for i = 2, #code do
 		local value = VALUE[string.sub(code, i, i)]
 		if not value then
@@ -384,8 +384,7 @@ function Look.read(text: any): Look?
 		end
 		return byNumber[slot .. " " .. n]
 	end
-	for i = 1, Slots.MUST do
-		local slot = Slots.LIST[i].id
+	for _, slot in ALWAYS1 do
 		look.wear[slot] = id(slot)
 	end
 	while at + 11 <= last do
@@ -425,6 +424,15 @@ function Look.read(text: any): Look?
 		end
 	end
 	return (Look.clean(look))
+end
+
+function Look.read(text: any): Look?
+	if type(text) ~= "string" or #text > 2 * LONGEST then
+		return nil
+	end
+	local code = string.gsub(text, "[%s%-_]", "")
+	local reader = #code >= 10 and #code <= LONGEST and READ[VALUE[string.sub(code, 1, 1)] or -1]
+	return if reader then reader(code) else nil
 end
 
 function Look.same(a: Look, b: Look): boolean

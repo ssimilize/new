@@ -273,6 +273,12 @@ end
 
 function Server.PlayerAdded(player)
 	local own = ctx:Section(player)
+	-- Every place is there, empty or not: a save from when there were fewer gets the new ones, and a hole closes.
+	for i = 1, Config.LOOKS do
+		if not own.looks[i] then
+			own.looks[i] = false
+		end
+	end
 	if own.wish and Rules.owns(own, own.wish) or own.wish and not Rows.ById[own.wish] then
 		own.wish = false
 	end

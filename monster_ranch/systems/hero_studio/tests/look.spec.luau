@@ -19,7 +19,63 @@ return function(t)
 		return true
 	end
 
+	-- Codes as version 1 wrote them on 24 Dec 2026, with what each said then. Saved outfits are these strings: whatever the
+	-- format becomes, they are read like this for ever. Never write them anew from Look.code.
+	local KEPT = {
+		{
+			"BDBBANRJULC17",
+			"2 2.52.10.55.19.27.1.47.13.28.42 bottom=cloudbloomers brows=soft eyes=star gloves=spark hair=bedhead shoes=rubberfeet top=hatchlingtee",
+		},
+		{
+			"BHDDBNRJUA7",
+			"4 4.10.51.16.38.33.3.45.36.28.11 bottom=cloudbloomers brows=soft eyes=star hair=bedhead shoes=rubberfeet top=hatchlingtee",
+		},
+		{
+			"BRFDTnTSPLraPALiXjNBdDAYTXDMB6L5wzy72AuQ",
+			"8 8.22.21.24.38.33.64.5.50.3.62 awakening=tinyterror bottom=paradetin brows=feathers ears=lanternfox entrance=firstcheese eyes=sleepy fabric=ice glasses=moonwire gloves=switchgloves hair=hallpigtails halo=starcrown makeup=pearls marks=plaster mask=windscarf neck=duckonduty pack=lostluggage shoes=moontoes top=zipgrin wings=thousandwishes",
+		},
+		{
+			"BHXPGNkSfSCvP021aA0EnRNQj4i+kae16waoV",
+			"4 4.50.11.55.62.35.34.39.25.26.33 aura=readyornot bottom=paradetin brows=stars cape=mapcoat ears=lanternfox entrance=firstcheese eyes=proud glasses=pixelshades hair=bedhead hand=lantern makeup=wings marks=plaster pack=softplates pupils=wide shoes=stonerings tail=koitail top=firstdraft trail=reel",
+		},
+		{
+			"BPDCivmdLNRJUcq*ah1AiEJCWcABDAJ*t5",
+			"7 7.10.51.16.38.33.33.45.36.28.11 bottom=cloudbloomers brows=soft eyes=star fabric=stripes friend=crumb hair=bedhead paint.top.9.3.21.galaxy paint.wings.1.2.4. shoes=rubberfeet top=hatchlingtee wings=goodwind",
+		},
+	}
+	-- What a look says, as one line that can stand in this file.
+	local function tell(look)
+		local out = {}
+		for _, part in Look.PARTS do
+			table.insert(out, tostring(look[part]))
+		end
+		local worn = {}
+		for slot, id in look.wear do
+			table.insert(worn, slot .. "=" .. id)
+		end
+		for slot, colours in look.paint or {} do
+			local row = { "paint." .. slot }
+			for _, part in Look.PAINT do
+				table.insert(row, tostring(colours[part]))
+			end
+			table.insert(row, colours.fabric or "")
+			table.insert(worn, table.concat(row, "."))
+		end
+		table.sort(worn)
+		return tostring(look.skin) .. " " .. table.concat(out, ".") .. " " .. table.concat(worn, " ")
+	end
+
 	describe("HeroStudio look", function()
+		it("a code saved long ago is read for ever, as it was meant", function()
+			for _, row in KEPT do
+				local look = Look.read(row[1])
+				expect(look ~= nil).toBe(true)
+				expect(tell(look)).toBe(row[2])
+			end
+			-- A format nobody has written yet is nothing, not a wrong hero.
+			expect(Look.read("C" .. string.sub(KEPT[1][1], 2))).toBeNil()
+		end)
+
 		it("finds every piece by its file, with a slot, a name and a way to get it", function()
 			expect(#Rows.List >= 18).toBe(true)
 			for _, row in Rows.List do

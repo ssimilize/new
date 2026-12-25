@@ -33,6 +33,39 @@ return function(t)
 	end
 
 	describe("HeroStudio server", function()
+		it("every place for an outfit is there when she comes back, and a hole closes", function()
+			local h, p, studio, save = start()
+			local code = Look.code(look({ main = 12 }))
+			local function places()
+				local out = {}
+				for n = 1, Config.LOOKS do
+					out[n] = save.looks[n]
+				end
+				return out
+			end
+			local want = {}
+			for n = 1, Config.LOOKS do
+				want[n] = if n == 1 then code else false
+			end
+			-- From a time with one place only.
+			save.looks = { code }
+			p = h:Rejoin(p)
+			save = h:Section(p, "HeroStudio")
+			expect(places()).toEqual(want)
+			-- The last place is as good as the first, the next time too.
+			h:Call(p, "HeroStudio.Save", { outfit = Config.LOOKS, code = code })
+			p = h:Rejoin(p)
+			save = h:Section(p, "HeroStudio")
+			want[Config.LOOKS] = code
+			expect(places()).toEqual(want)
+			-- A list with a hole in it (a store would move what stands behind it).
+			save.looks = { [1] = code, [3] = code }
+			studio.PlayerAdded(p)
+			expect(save.looks[2]).toBe(false)
+			expect(save.looks[3]).toBe(code)
+			expect(#save.looks).toBe(Config.LOOKS)
+		end)
+
 		it("a new player already has a whole hero, and a look is kept and seen by everybody", function()
 			local h, p, studio, save = start()
 			expect(Look.read(studio:Code(p)) ~= nil).toBe(true)

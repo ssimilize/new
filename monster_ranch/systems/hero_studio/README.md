@@ -44,6 +44,8 @@ bobble hat); Jelly has Pinch, a crab whose claws are scissors (biscuit, shell, a
 Scenes: `hero_studio/wild_shop`, `wild_tailors`; spec `client_shop`.
 
 **Decided here**
+- Saved outfits are short codes. `Look` keeps one reader per version of the format for ever (`READ`); a new format is a new
+  VERSION with its own reader. `look.spec` keeps codes of 24 Dec 2026 as text. Outfit places are filled on joining.
 - A piece lane wear has not sewn yet may have its place already: `Wardrobe.COMING`. It is shown nowhere, and the spec says when it has to leave that list.
 - The tailors sew one piece a day for a player, all of them together, the shop sells one a week (NUMBERS.md 20); the first is there at once, up to three wait, counted from the first visit (`Rules.hands`). Everything may be tried on at any time; the hands on his sign show how many he sews.
 - Others hear of a new look at most once a second, the last one wins.
