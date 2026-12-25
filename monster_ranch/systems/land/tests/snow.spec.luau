@@ -71,21 +71,32 @@ return function(t)
 			expect(snow:Deep()).toBe(1)
 			expect(squares >= 1).toBe(true)
 			expect(heaps > 15).toBe(true)
-			-- straight through it: what was in her way lies, also when she is gone
-			for step = 1, 12 do
-				Mount:Put(p, x + 2.5 * step, Land:Height(x + 2.5 * step, z), z, "spec")
+			-- straight through one of them: it lies, also when she is gone; one aside stands
+			local mine, near = nil, math.huge
+			for _, slot in snow._slots do
+				local far = if slot.thing then math.abs(slot.x - x - 12) + math.abs(slot.z - z) else math.huge
+				if far < near then
+					mine, near = slot, far
+				end
+			end
+			expect(near < 12).toBe(true)
+			local home, line = mine.x, mine.z
+			for step = 0, 12 do
+				local at = home - 12 + 2.5 * step
+				Mount:Put(p, at, Land:Height(at, line), line, "spec")
 				c:Advance(0.25)
 			end
 			c:Advance(1)
-			local down, wrong = 0, 0
+			expect(mine.x).toBe(home)
+			expect(mine.trod).toBe(true)
+			expect(mine.low).toBe(1)
+			local stands = 0
 			for _, slot in snow._slots do
-				if slot.thing and slot.x > x + 3 and slot.x < x + 24 and math.abs(slot.z - z) < 1 then
-					down += 1
-					wrong += if slot.low < 1 then 1 else 0
+				if slot.thing and math.abs(slot.z - line) > 10 and slot.low == 0 then
+					stands += 1
 				end
 			end
-			expect(down > 0).toBe(true)
-			expect(wrong).toBe(0)
+			expect(stands > 5).toBe(true)
 			client:Ask(12, "clear")
 			c:Advance(16)
 			squares, heaps = snow:Count()
