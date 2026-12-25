@@ -40,7 +40,7 @@ Each of the four younger ones has two that nobody else has (`shared/Own`, drawn 
 What does not count is in the specs: flying over it, standing there large all the time, being beside it.
 
 - Rules `shared/Visit`, wishes `shared/Wishes`, numbers `shared/Config`. Server: who is there, thanks. Client: `Figures/King` (his body and his sweets are copies from `world_sugar`, which the open world does not have: `shared/Kit`, `shared/Sweet`), `Table` (what stands round him).
-- `Hills:Claim` keeps gongs and wonders out of his time; if he would come ten minutes late he stays away.
+- He asks `Hills:Claim` for his time once, 20 minutes ahead (`BOOKS`), because gongs, wonders and the train are told ten minutes ahead; people hear of him one minute ahead (`TOLD`). A wonder due at the same time moves behind him (up to about 38 minutes, `tests/clock.spec`). If he would come ten minutes late (`LATE`) he stays away and gives the time back; the same when somebody turns the clock.
 - If nobody can fulfil a wish he helps himself after 72 seconds and goes on.
 - Whoever ran along for more than 40 studs while a wish was being fulfilled is thanked too, so that nobody of twenty goes home without thanks.
 - A giant is a row in `shared/Config`, a way of being happy in `shared/Joy` (server and client count the same beats), a figure in `client/Figures`, pieces in `shared/Kit` with a prefix of his own, and a day in `content/Opening` (GIANTS). Only the one who comes is ever loaded. Kraken and sheep are copies from `world_pirate` and `world_meadow`, which the open world does not have.
