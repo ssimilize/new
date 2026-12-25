@@ -19,10 +19,12 @@ local rad, sin, cos, abs, max, min, sqrt =
 -- Counted from the middle of the head: the leg goes up over her crown, the heel is on top of it, the foot hangs beside her left ear.
 local FOOT = {
 	V(-0.2, 1.42, 0.16),
-	V(-0.72, 1.62, 0.2),
-	V(-1.26, 1.4, 0.24),
-	V(-1.56, 0.88, 0.27),
-	V(-1.62, 0.36, 0.27),
+	V(-0.78, 1.68, 0.2),
+	V(-1.4, 1.5, 0.24),
+	V(-1.76, 0.98, 0.27),
+	V(-1.88, 0.3, 0.28),
+	-- (Down to her cheek: a short one was a beanie, and its toe melted into the cuff.)
+	V(-1.82, -0.42, 0.28),
 }
 local NEEDLE = CFrame.new(0.52, 1.0, 0.16) * CFrame.Angles(rad(-8), rad(12), rad(-58))
 local EYE = V(0, 0.92, 0)
@@ -143,7 +145,7 @@ return {
 		put(w.Shape.new():Add(cuff, CFrame.new(0, 0, 0.03)), "cuff", act.hat)
 
 		-- ── The foot, stuffed with nothing but air, and the toe ──
-		local wide = { 0.36, 0.42, 0.4, 0.38, 0.37, 0.3 }
+		local wide = { 0.36, 0.4, 0.36, 0.33, 0.35, 0.3 }
 		local foot = Sweep.make({
 			path = FOOT,
 			wide = wide,
@@ -159,13 +161,13 @@ return {
 		})
 		if not far then
 			Cut.split(foot, function(x, y)
-				return if x > -1.1 then -1 else 0.62 - y
+				return if x > -1.1 then -1 else 0.04 - y
 			end, orange)
 			Cut.split(foot, function(x, y)
-				return if x > -1.1 then -1 else 0.012 - abs(y - 0.63)
+				return if x > -1.1 then -1 else 0.012 - abs(y - 0.05)
 			end, mix(orange, w.ink, 0.35))
 			-- The darn: the wrong wool, over and under, with ends that nobody has cut.
-			local mid, up, side = V(-1.36, 1.16, -0.06), V(0.3, 0.52, -0.03).Unit, V(0.52, -0.3, 0).Unit
+			local mid, up, side = V(-1.74, 0.72, -0.02), V(0.18, 0.62, -0.02).Unit, V(0.62, -0.18, 0).Unit
 			Cut.split(foot, function(x, y, z)
 				local d = V(x, y, z) - mid
 				local p, q = d:Dot(side), d:Dot(up)
