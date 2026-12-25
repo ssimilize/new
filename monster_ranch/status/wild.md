@@ -16,3 +16,4 @@
 - 2026-12-25T01:17:19Z doing: wild: friends' save faults and cheats closed, Handover in, hill with a face, client step cheaper; all committed, specs and films wait in a full line
 - 2026-12-25T01:56:06Z doing: wild: Nests declared, bowl waits for her step, Firsts starts again, swap in a full ranch, three bodies a second on weak phones; friends' fault specs green; ten runs wait in the line
 - 2026-12-25T03:00Z hand-off: this lane goes to a fresh session; next steps, open faults and waiting runs are in ~/.claude/handoffs/2026-12-25-0300-wild.md, the runs in build/wildlook/refill.sh
+- 2026-12-25T02:56:40Z doing: wild: handed on to a fresh session at 03:00Z, note 2026-12-25-0300-wild.md; two runs still wait in the line
