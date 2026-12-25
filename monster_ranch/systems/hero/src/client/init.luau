@@ -36,6 +36,7 @@ local Door = require(script.Door)
 local Enters = require(script.Enters)
 local Feels = require(script.Feels)
 local Finds = require(script.Finds)
+local Nudged = require(script.Nudged)
 local Ringside = require(script.Ringside)
 local Rows = require(script.Rows)
 local Saddle = require(script.Saddle)
@@ -62,6 +63,7 @@ local ringside: ((number) -> ())?
 local around: ((number) -> ())?
 local finds: (() -> ())?
 local shows: (() -> ())?
+local nudged: any
 local wheel: any
 local enters: any
 local met: { [Player]: number } = {} -- before this moment she does not wave to them again
@@ -467,6 +469,7 @@ local function begin()
 	around = Around.start(ctx, System)
 	finds = Finds.start(ctx, System)
 	shows = Shows.start(ctx, System)
+	nudged = Nudged.new(ctx)
 	wheel = Wheel.new(ctx, System)
 	enters = Enters.new(ctx, System)
 	door:Start()
@@ -495,6 +498,9 @@ local function walk(dt: number)
 					or Mount ~= nil and Mount.Hidden ~= nil and Mount:Hidden(player.UserId) == true
 			)
 			saddle:Step(player, walker, dt)
+			if nudged then
+				nudged:Step(walker, player.UserId, dt)
+			end
 			walker:Step(dt)
 			tools:Glides(walker)
 		else

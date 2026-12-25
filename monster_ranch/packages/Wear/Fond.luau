@@ -9,6 +9,8 @@
 		                                                do not get there
 		Fond.NOSE[size + 1] = name of the scene in which their noses touch, false: its nose is too high up
 		and the scene "beckon": come here, with one hand
+		Fond.nudged(size, left) -> name         it has pushed her from her left or right, to see whether she is still there (HERO.md 7.4):
+		                                        she stumbles, swings back, laughs and pats it. The push falls at the start
 		Fond.meet(touch, dt, mouth, head, look, back) -> back, event?     every frame while two noses meet (touch = {}): how far its
 		                                                snout pushes her back (mover.Back; `back` = as far as she is now), on the way
 		                                                down and up again; "touch" once, where they are nearest, then "gone"
@@ -145,6 +147,113 @@ return function(Poses: any): any
 		{ S = v(-30, 0, 20), E = 14, w = -15, n = 20, A = -20, quick = 15 },
 		{ S = v(20, 0, 18), E = 40, w = 2, n = v(2, 0, 9), quick = 16 }
 	)
+
+	-- Pushed from her left: one foot catches her, she swings back to it, and has to laugh. A kitten pushes her shin.
+	local function nudged(name: string, pushed: any, sees: any, pats: any)
+		for side, turn in
+			{
+				left = function(row)
+					return row
+				end,
+				right = Poses.mirror,
+			}
+		do
+			Poses.ACTS[name .. side] = {
+				seconds = 2.7,
+				keys = {
+					{ 0, turn(P(pushed)), face = "startled", say = "step" },
+					{ 0.36, turn(P(sees)), face = "laugh", say = "giggle" },
+					{ 1.35, turn(P(pats)), face = "love", say = "pat" },
+				},
+			}
+		end
+	end
+	local function shakes(t: number, more: any)
+		local s = math.abs(sin(t * 13)) * math.max(0.25, 1 - t * 0.7)
+		more("waist", -5 * s)
+		more("neck", 5 * s)
+	end
+	nudged("nudge", {
+		rs = v(26, 0, 104),
+		re = v(14),
+		ls = v(34, 0, -58),
+		le = v(34),
+		rh = v(8, 0, 30),
+		rk = -8,
+		lh = v(-4, 0, 4),
+		lk = -22,
+		la = -14,
+		w = v(-5, -8, -19),
+		n = v(6, 8, 14),
+		hand = 0,
+		quick = 27,
+	}, {
+		rs = v(44, 0, -10),
+		re = v(98),
+		ls = v(22, 0, -64),
+		le = v(16),
+		rh = v(0, 0, 14),
+		lh = v(0, 0, -5),
+		w = v(-3, 18, 7),
+		n = v(12, 46, 5),
+		quick = 17,
+		move = shakes,
+	}, {
+		rs = v(8, 0, 18),
+		re = v(24),
+		ls = v(38, 0, -84),
+		le = v(10),
+		rh = v(0, 0, 8),
+		lh = v(0, 0, -6),
+		w = v(-2, 14, 9),
+		n = v(8, 44, 9),
+		hand = 0.05,
+		quick = 15,
+		move = function(t, more)
+			more("leftshoulder", 0, 0, 13 * math.max(0, sin(t * 11)))
+		end,
+	})
+	nudged("nudgelow", {
+		rs = v(14, 0, 88),
+		re = v(16),
+		ls = v(14, 0, -80),
+		le = v(16),
+		rh = v(4, 0, 9),
+		rk = -14,
+		lh = v(46, 0, -16),
+		lk = -78,
+		w = v(-4, 0, -9),
+		n = v(-26, 26, 4),
+		hand = 0,
+		quick = 27,
+	}, {
+		S = v(10, 0, 26),
+		E = 74,
+		rh = v(0, 0, 8),
+		lh = v(0, 0, -8),
+		w = v(-20, 20, 5),
+		n = v(-24, 34, 6),
+		quick = 17,
+		move = shakes,
+	}, {
+		rs = v(30, 0, 14),
+		re = v(56),
+		ls = v(46, 0, -30),
+		le = v(4),
+		H = v(66, 0, 12),
+		K = -104,
+		A = 26,
+		w = v(-34, 22, 6),
+		n = v(-2, 22, 6),
+		hand = 0.05,
+		quick = 15,
+		move = function(t, more)
+			more("leftshoulder", 9 * math.max(0, sin(t * 11)))
+		end,
+	})
+	function Fond.nudged(size: number, left: boolean): string
+		return (if size == 0 then "nudgelow" else "nudge") .. (if left then "left" else "right")
+	end
 
 	-- There and back, and there it takes its time: a hand strokes with the fur and comes back over the air.
 	local function stroke(t: number, pace: number): (number, number)
