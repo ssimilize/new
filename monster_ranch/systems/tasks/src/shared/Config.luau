@@ -709,7 +709,8 @@ return {
 			{ id = "shore_picture", kind = "picture", x = 340, z = 140, turn = math.pi * 5 / 6 },
 			-- the shore before Aunt Pancake
 			{ id = "drop_lamps", kind = "lamps", x = 395, z = -55 },
-			{ id = "syrup_cart", kind = "rope", x = 335, z = -220, turn = -1 },
+			{ id = "syrup_cart", kind = "rope", x = 425, z = 50, turn = -1 },
+			{ id = "cream_bowl", kind = "pudding", x = 320, z = -240, turn = 0.9 },
 			{ id = "wobble_scale", kind = "scales", x = 395, z = -180, turn = -1.57 },
 			{ id = "three_drops", kind = "copy", x = 200, z = -380, turn = -1.57, wide = 20 },
 			{
