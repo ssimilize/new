@@ -1,9 +1,14 @@
 --[[
-	Raft, server: Uncle Bob swims. His way is counted from rows on both sides (shared/Course); a new row is written when somebody's weight,
-	the leaf or the whale pulls him another way, always LEAD seconds ahead.
+	Raft, server: Uncle Bob swims, and everybody who is on him is his helmsman. His way is counted from rows on both sides (shared/Course); a new
+	row is written when somebody's weight, the leaf or the whale pulls him another way, always LEAD seconds ahead.
 
-	Save      none yet
+	Save      day = game day, had = { [what] = how often it has paid on that day }
 	Global    legs = { row, row, row }: the last three, the oldest first
+	          lines = { [u<id>] = { at, bites, size, n } }: tails in the water; n counts what has bitten
+	          shelf = { { id, user, n } }: what lies round his navel until the game day is over
+	          whale = { at, till, user } | false
+	          isles = { day, { p, at | false } x 5 }: how far each of today's is, and since when it is done
+	Cheats    fishing from the shore or without waiting, islets from afar, a tail larger than one is: place, size and time are the server's
 
 	API
 	  Raft:Where(now?) -> CFrame                 him in the world
@@ -11,22 +16,36 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lands = require(ReplicatedStorage.Content.Lands)
 local Shared = ReplicatedStorage.Systems.Raft
 local Config = require(Shared.Config)
 local Course = require(Shared.Course)
 local Swim = require(Shared.Swim)
+local Shore = require(script.Shore)
+local Tail = require(script.Tail)
 
 local Raft = {
 	Name = "Raft",
 	Dependencies = { "Big", "Bag", "Jelly", "Land", "Mount" },
+	Profile = {
+		Version = 1,
+		Default = function()
+			return { day = 0, had = {} }
+		end,
+	},
 }
 
 local LOOKS = 0.5 -- seconds
 local STIR = 0.08 -- so much another weight writes a new row
+local SETTLED = 60 -- seconds on him until she has lived there
 
-local ctx, Big, Mount
+local ctx, Bag, Big, Mount
 local swim: any
 local aboard: { any } = {}
+local since: { [any]: number } = {} -- [player] = when she has got on
+local hops: { any } = {} -- { t, weight }
+local laughed = -math.huge
+local shelf: any = {} -- what Tail and Shore share
 
 function Raft:Where(now: number?): CFrame
 	return swim:Where(now or ctx:Exact())
@@ -36,10 +55,52 @@ function Raft:Aboard(): { any }
 	return aboard
 end
 
-local function size(player: any): number
+function shelf.Size(player: any): number
 	local lead = Mount:Lead(player)
 	return if lead then Big:Size(lead) else 0
 end
+
+-- In his own numbers, or nil when she is not on him.
+function shelf.On(player: any): (number?, number?)
+	local here = Mount:Where(player)
+	if not here or Mount:Behind(player) or Mount:Busy(player) then
+		return nil, nil
+	end
+	local now = ctx:Exact()
+	local _, _, _, on =
+		swim:Weighs(now, { { x = here.x, y = here.y, z = here.z, size = shelf.Size(player) } })
+	if #on == 0 then
+		return nil, nil
+	end
+	return swim:In(now, here.x, here.z)
+end
+
+function shelf.Tell(fact: any)
+	for _, player in Mount:Within(Config.X, Config.Z, Config.FORGETS) do
+		ctx.Net:Fire(player, "Fact", fact)
+	end
+end
+
+-- In full once a day of the land, or as often as Config.GIVES says; then a tenth.
+function shelf.Pay(player: any, what: string, kind: string): number
+	local save, day = ctx:Section(player), ctx:Now() // Lands.DAY
+	if not save then
+		return 0
+	end
+	if save.day ~= day then
+		save.day, save.had = day, {}
+	end
+	local had = save.had[what] or 0
+	if had >= (Config.GIVES[what] or 1) then
+		return Bag:Add(player, "star", "all", math.floor(Config.STARS[kind] * Config.THEN), "raft")
+	end
+	save.had[what] = had + 1
+	ctx:Dirty(player, "day")
+	ctx:Dirty(player, "had")
+	return Bag:Add(player, "star", "all", Config.STARS[kind], "raft")
+end
+
+-- ─── His way ─────────────────────────────────────────────────────────────────────────
 
 local function steer(side: number, sail: number)
 	local legs, now = ctx:Global().legs, ctx:Exact()
@@ -64,29 +125,97 @@ local function look()
 	for _, player in Mount:Within(at.X, at.Z, 90) do
 		local here = Mount:Where(player)
 		if here and not Mount:Behind(player) then
-			table.insert(bodies, { x = here.x, y = here.y, z = here.z, size = size(player), player = player })
+			table.insert(
+				bodies,
+				{ x = here.x, y = here.y, z = here.z, size = shelf.Size(player), player = player }
+			)
 		end
 	end
 	local side, _, _, on = swim:Weighs(now, bodies)
 	aboard = {}
+	local here: { [any]: number } = {}
 	for _, n in on do
-		table.insert(aboard, bodies[n].player)
+		local player = bodies[n].player
+		table.insert(aboard, player)
+		here[player] = since[player] or now
+		if now - here[player] >= SETTLED and here[player] > 0 then
+			here[player] = math.huge -- said once
+			ctx.Bus:Publish("Aboard", player)
+		end
 	end
-	steer(side, 1)
+	since = here
+	local whale = ctx:Global().whale
+	steer(
+		side,
+		if whale and whale.till > now + Config.LEAD
+			then Config.HAUL
+			else Config.SAIL[Big:Size(Config.LEAF) + 1]
+	)
+	Tail.Look(now)
+	Shore.Look(now)
+end
+
+-- ─── He laughs ───────────────────────────────────────────────────────────────────────
+
+local function hop(player: any): any
+	local x = shelf.On(player)
+	local now = ctx:Exact()
+	if not x or now - laughed < Config.RESTS or Swim.dry(now) > 0.5 and shelf.Size(player) == 0 then
+		return {}
+	end
+	local size = shelf.Size(player)
+	table.insert(hops, { t = now, n = if size == 0 then 1 elseif size == 1 then 2 else 4 })
+	local sum = 0
+	for n = #hops, 1, -1 do
+		if now - hops[n].t > Config.TICKLE then
+			table.remove(hops, n)
+		else
+			sum += hops[n].n
+		end
+	end
+	if sum >= Config.HOPS then
+		laughed = now
+		table.clear(hops)
+		shelf.Tell({ what = "laugh", at = now + 0.3 })
+		for _, one in aboard do
+			Mount:Lend(one, { studs = 60 }, 3)
+			shelf.Pay(one, "laugh", "laugh")
+			ctx.Bus:Publish("Laughed", one, { size = shelf.Size(one) })
+		end
+	end
+	return {}
 end
 
 function Raft.Init(context)
 	ctx = context
-	Big, Mount = ctx:GetSystem("Big"), ctx:GetSystem("Mount")
-	aboard = {}
+	Bag, Big, Mount = ctx:GetSystem("Bag"), ctx:GetSystem("Big"), ctx:GetSystem("Mount")
+	aboard, hops, since, laughed = {}, {}, {}, -math.huge
 	swim = Swim.new()
 	local legs = { Course.start(0.3, 1, ctx:Exact()) }
 	ctx:Global().legs = legs
 	swim:Set(legs)
+	shelf.ctx, shelf.Mount, shelf.swim = ctx, Mount, swim
+	Tail.Init(shelf)
+	Shore.Init(shelf)
 	Mount:Frames("raft", function(now)
 		return swim:Where(now)
 	end, { half = 74, low = -16, high = 200 })
+	Big:RegisterKind("b", {
+		Look = function(key: string): any
+			if key ~= Config.LEAF then
+				return nil
+			end
+			local at = swim:Where(ctx:Exact()):PointToWorldSpace(Config.STEM)
+			return { natural = 0, cap = 3, owner = false, may = true, x = at.X, z = at.Z, reach = 34 }
+		end,
+	})
+	ctx.Net:Handle("Hop", hop)
 	ctx:Every(LOOKS, look)
+end
+
+function Raft.PlayerRemoving(player)
+	Tail.Forget(player)
+	since[player] = nil
 end
 
 return Raft

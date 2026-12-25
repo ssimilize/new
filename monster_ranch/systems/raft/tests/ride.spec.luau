@@ -3,7 +3,7 @@ local RobloxMock = require("../../../scripts/runtime/RobloxMock")
 
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
-	local Body, Config = t.Shared("Raft", "Body"), t.Shared("Raft", "Config")
+	local Body = t.Shared("Raft", "Body")
 
 	local function game()
 		local h =
@@ -52,7 +52,9 @@ return function(t)
 				if worst > 0.05 then
 					error("jumped " .. worst)
 				end
-				expect((last - first).Magnitude < 0.6).toBe(true)
+				if (last - first).Magnitude >= 0.6 then
+					error("drifted " .. tostring(last - first))
+				end
 				expect(way > 60).toBe(true) -- he has swum meanwhile
 				expect(math.abs(last.Y - Body.top(last.X, last.Z)) < 6).toBe(true)
 				-- the server knows as well, and has never put her back
@@ -80,9 +82,12 @@ return function(t)
 				for _ = 1, 90 do
 					local to = g.Raft:Where(g.c.kernel:Now()):VectorToWorldSpace(-out)
 					RobloxMock.rawSet(human, "MoveDirection", to)
-					local y = g.mine:Place().Position.Y
+					local was, y = g.aboard(), g.mine:Place().Position.Y
 					g.c:Advance(1 / 30)
-					up = math.max(up, g.mine:Place().Position.Y - y)
+					local is = g.aboard()
+					local far = math.sqrt((is.X - was.X) ^ 2 + (is.Z - was.Z) ^ 2)
+					-- as steep as he is (Body: 3 up for 1 along, over a corner of the grid a little more), and never a step
+					up = math.max(up, g.mine:Place().Position.Y - y - far * 3.4)
 					low = math.min(low, g.mine:Place().Position.Y)
 					on = on or g.mine:Deck() == "raft"
 					if on and Body.out(g.aboard().X, g.aboard().Z) < -6 then
@@ -91,7 +96,7 @@ return function(t)
 				end
 				expect(on).toBe(true)
 				expect(low > -2.5).toBe(true)
-				if up > 1.6 then
+				if up > 0.3 then
 					error("side " .. n .. " throws her up by " .. up)
 				end
 				RobloxMock.rawSet(human, "MoveDirection", t.Roblox.Vector3.zero)

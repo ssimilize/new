@@ -1,0 +1,20 @@
+-- Uncle Bob at noon: from the shore, from beside him, from his belly, and with a house on it.
+-- python tools/shot.py raft/bob --size 568x320 --scale 2 --strip 2
+return function(s)
+	local w = require("./Set")(s, { hour = 11, more = 2 })
+	w.On(w.p, 9, 13, math.pi)
+	w.On(w.others[1], -12, 2, 1)
+	w.On(w.others[2], 24, 8, -1.5)
+	w.Ready()
+	w.Go(5)
+	w.Look({ 120, 34, -70 }, { 0, 12, -4 }, 50)
+	w.Shot("he swims by")
+	w.Look({ 34, 30, -84 }, { 0, 16, -18 }, 58)
+	w.Shot("his face")
+	w.Look({ 11, 34, 48 }, { 0, 20, -30 }, 64)
+	w.Shot("on his belly")
+	w.Size(w.others[1], 2)
+	w.Go(3)
+	w.Look({ -92, 44, 60 }, { 0, 14, 0 }, 52)
+	w.Shot("a house sits down")
+end

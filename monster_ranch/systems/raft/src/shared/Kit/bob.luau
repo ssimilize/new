@@ -26,8 +26,51 @@ local function skull(Shape: Any): Any
 	}, { detail = 6, blend = 0.5, colour = FUR })
 end
 
-local function onHead(Shape: Any, thing: Any): Any
+local function onHead(_Shape: Any, thing: Any): Any
 	return thing:Turn(TILT, 0, 0):Move(HEAD.x, HEAD.y, HEAD.z)
+end
+
+-- The triangles for which keep(x, y, z of the middle) says yes, and the others.
+local function part(shape: Any, keep: (number, number, number) -> boolean): (Any, Any)
+	local out = {}
+	for n, wanted in { true, false } do
+		local one = shape:Clone()
+		local f, c, k, g, o = {}, {}, {}, {}, {}
+		for t = 1, #shape.o do
+			local a, b, d = shape.f[t * 3 - 2], shape.f[t * 3 - 1], shape.f[t * 3]
+			local x = (shape.x[a] + shape.x[b] + shape.x[d]) / 3
+			local y = (shape.y[a] + shape.y[b] + shape.y[d]) / 3
+			local z = (shape.z[a] + shape.z[b] + shape.z[d]) / 3
+			if keep(x, y, z) == wanted then
+				for i = t * 3 - 2, t * 3 do
+					table.insert(f, shape.f[i])
+					table.insert(c, shape.c[i])
+				end
+				table.insert(k, shape.k[t])
+				table.insert(g, shape.g[t])
+				table.insert(o, shape.o[t])
+			end
+		end
+		one.f, one.c, one.k, one.g, one.o = f, c, k, g, o
+		out[n] = one:Touch()
+	end
+	return out[1], out[2]
+end
+
+local function snout(marks: Any, laughs: boolean?): (Any) -> Any
+	return function(make: Any)
+		local Shape = make.Shape
+		local face = skull(Shape)
+		marks.nose = { y = -2.2, wide = 7.2, tall = 4.8, colour = BERRY }
+		local out = Skin.marks(Shape, face, marks)
+		-- a light on his nose
+		local z = face:Front(-1.4, -1.2) or 0
+		out:Add(Shape.ball(Vector3.new(2, 1.1, 0.8), 2):Paint(0xFFD3DE), -1.5, -0.9, z + 2)
+		if laughs then
+			Goo.on(face, Goo.mouth(Shape, 12.5, 7.5):Turn(-14, 0, 0), 0, -5.6, out, 1.3)
+		end
+		return { make.Craft.piece(onHead(Shape, out), "SmoothPlastic") }
+	end
 end
 
 local FORM = { domes = Body.DOMES, middle = { 0, 2 } }
@@ -103,7 +146,17 @@ return {
 				end
 				solid:Add(foot:Turn(-7, side * 9, side * -5), side * 17.5, 7.6, 53)
 			end
-			return Goo.glaze(make, body, solid, { unit = 60, glow = 0xFFC46B, gloss = 6 })
+			-- At night his belly shines: it is a piece of its own. No wobble after the cut, or a crack shows.
+			body:Lumps(0.6, 30, 1)
+			local belly, rest = part(body, function(x, y, z)
+				return y > 3.9 and patch(x, z) > 0
+			end)
+			local pieces = Goo.glaze(make, rest, solid, { unit = 60, glow = 0xFFC46B, gloss = 4, wobble = 0 })
+			table.insert(
+				pieces,
+				make.Craft.piece(belly, "SmoothPlastic", { reflectance = 0.03, dusk = 0.75 })
+			)
+			return pieces
 		end,
 	},
 	-- Folded on his chest. In a thing of their own, so that they can rise and fall with it, and hold on when he laughs.
@@ -136,17 +189,11 @@ return {
 					local fx, fz = finger * 3, 5
 					local x = paw[1] + (fx * math.cos(a) + fz * math.sin(a)) - side * 1.2
 					local z = paw[2] + (fz * math.cos(a) - fx * math.sin(a))
-					out:Add(
-						Shape.tube(
-							{
-								{ x, Body.PAW.y + 2.6, z - 2.2 },
-								{ x, Body.PAW.y + 1.4, z + 0.8 },
-								{ x, Body.PAW.y - 1, z + 1.7 },
-							},
-							0.5,
-							{ sides = 5, smooth = 2, colour = DEEP, soft = 180 }
-						)
-					)
+					out:Add(Shape.tube({
+						{ x, Body.PAW.y + 2.6, z - 2.2 },
+						{ x, Body.PAW.y + 1.4, z + 0.8 },
+						{ x, Body.PAW.y - 1, z + 1.7 },
+					}, 0.5, { sides = 5, smooth = 2, colour = DEEP, soft = 180 }))
 				end
 			end
 			return Goo.glaze(make, out, nil, { unit = 40, glow = 0xFFC46B, gloss = 3 })
@@ -161,28 +208,19 @@ return {
 			head:Split(function(x, y, z)
 				return if z < 2 then -9 else 1 - ((x / 13.5) ^ 2 + ((y + 9.5) / 9) ^ 2)
 			end, CREAM)
-			local marks = Skin.marks(Shape, plain, {
-				nose = { y = -2.2, wide = 7.2, tall = 4.8, colour = BERRY },
-				mouth = { y = -7.6, wide = 13, drop = 2.6, thick = 0.62 },
-			})
+			local marks = Shape.new()
 			for _, side in { -1, 1 } do
 				Goo.on(plain, Goo.disc(Shape, 7, 4.4, ROSE, 18), side * 14.2, -4.6, marks, 0.35)
 				for i = -1, 1 do -- whiskers
 					local z = plain:Front(side * 11, -7 + i * 2)
 					if z then
-						marks:Add(
-							Shape.tube(
-								{
-									{ side * 11, -7 + i * 2, z },
-									{ side * 17, -6.4 + i * 3.2, z + 1.5 },
-									{ side * 23, -7.4 + i * 4.4, z + 1 },
-								},
-								function(t)
-									return 0.34 * (1 - 0.6 * t)
-								end,
-								{ sides = 5, smooth = 2, colour = INK }
-							)
-						)
+						marks:Add(Shape.tube({
+							{ side * 11, -7 + i * 2, z },
+							{ side * 17, -6.4 + i * 3.2, z + 1.5 },
+							{ side * 23, -7.4 + i * 4.4, z + 1 },
+						}, function(t)
+							return 0.34 * (1 - 0.6 * t)
+						end, { sides = 5, smooth = 2, colour = INK }))
 					end
 				end
 				-- ears, round, the inside berry
@@ -196,6 +234,12 @@ return {
 			return Goo.glaze(make, head, marks, { unit = 44, glow = 0xFFC46B, gloss = 4 })
 		end,
 	},
+	-- Three ways to lie there: as always, somebody has lain down on him, he laughs.
+	["jelly/raft_mouth"] = snout({ mouth = { y = -7.6, wide = 13, drop = 2.6, thick = 0.62 } }),
+	["jelly/raft_mouth_smile"] = snout({
+		mouth = { y = -6.4, wide = 18, drop = 4.6, thick = 0.7, smile = true },
+	}),
+	["jelly/raft_mouth_laugh"] = snout({}, true),
 	["jelly/raft_eyes_shut"] = function(make: Any)
 		return Skin.eyes(
 			make,

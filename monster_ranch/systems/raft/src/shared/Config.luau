@@ -48,6 +48,12 @@ return {
 		{ -249, 58, 10 },
 		{ -274, 39, 8 },
 		{ -260, 14, 8 },
+		-- the islets of the day (PLACES)
+		{ 21, -151, 10 },
+		{ -109, -106, 10 },
+		{ -150, -26, 10 },
+		{ -113, 102, 10 },
+		{ -61, -248, 10 },
 	} :: { { number } },
 	SOFT = 7, -- studs: nearer than this the water pushes him off
 	PUSH = 3, -- studs a second at most
@@ -60,8 +66,41 @@ return {
 	LEAN = 4.5, -- degrees he lies aslant when all sit on one side
 
 	-- ── the leaf between his toes ──
-	LEAF = "r_leaf", -- its body key (Big)
+	LEAF = "b_leaf", -- its body key (Big)
+	STEM = Vector3.new(0, 4, 56), -- where it stands on him
 	SAIL = { 1, 1.5, 2.2, 3.2 }, -- times as fast, by its size
 	HAUL = 4, -- times as fast behind the whale
 	HAULS = 60, -- seconds she pulls
+
+	-- ── fishing with one's tail ──
+	SITS = 1.1, -- seconds she stands still at his rim until her tail is in the water
+	RIM = 7.5, -- studs from his rim
+	BITES = { 3.5, 7 }, -- seconds until something pulls
+	PULLS = 2.8, -- so long it pulls: a hop, and it is out
+	LATE = 0.5, -- seconds a slow line may be behind
+	WHALES = 240, -- seconds between two whales
+	KEEPS_CATCH = 6, -- so many lie round his navel, until the day is over
+
+	-- ── tickling ──
+	HOPS = 4, -- hops on his belly within TICKLE seconds; a horse counts as two, a house as four
+	TICKLE = 4,
+	RESTS = 12, -- seconds after he has laughed
+	THROWS = 52, -- studs a second upwards for everybody on him
+
+	-- ── islets ──
+	PLACES = { -- x, z from the middle of the lagoon, degrees
+		{ 21, -151, 160 },
+		{ -109, -106, 230 },
+		{ -150, -26, 280 },
+		{ -113, 102, 310 },
+		{ -61, -248, 10 },
+	},
+	TOP = 2.2, -- studs over the water
+	WIDE = 11,
+	STAYS = 75, -- seconds a scene stays as she has made it, then it can be done again
+
+	-- ── what it pays: 130 stars for a minute of play (NUMBERS.md 22.42), in full once a day of the land, then a tenth ──
+	STARS = { isle = 43, catch = 65, whale = 130, laugh = 22 },
+	GIVES = { catch = 3, laugh = 2, whale = 1 }, -- so many times a day in full; an islet once each
+	THEN = 0.1, -- the share afterwards
 }

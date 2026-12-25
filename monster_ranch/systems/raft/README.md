@@ -1,0 +1,24 @@
+# Raft: Uncle Bob
+
+A giant swims on his back through the Jelly Lagoon, hat over his eyes, and one lives on his belly for a while. The design is `design/wild/MORE.md` 4.
+
+- **His way** (`shared/Course`, `Swim`): counted from rows of `global.Raft.legs`, the same on server and client. Nothing about where he is gets sent.
+- **The ground on him** (`shared/Body`): one shape for feet and mesh. `Body.floor` limits every slope, so there is no step anywhere on him.
+- **Near by** (`client/Near`, `Angler`, `Shore`, `Scenes`): loaded within 500 studs, gone a minute after 700. From afar only his four large pieces.
+- **Server**: `init` steers and laughs, `Tail` fishes, `Shore` keeps the islets.
+
+## Decided here
+
+- He goes there and back along a horseshoe and never crosses Medusa's bell; there and back takes about twelve minutes.
+- The tail goes in by itself after a second of standing still at his rim. A hop pulls it out. Missing costs nothing, the next one comes.
+- Kitten: button, letter, fish. Horse: boot, teapot. House: the whale if none came in the last four minutes, else an armchair. Hill: the moon.
+- What is caught lies round his navel until the game day is over, six at most.
+- Everybody's steps on an islet count together. Whoever did one of them is paid when it is done.
+- Stars, 130 for a minute of play, in full once a day of the land: an islet 43, a catch 65 (three times), the whale 130 for all on board, a laugh 22 (twice). Then a tenth.
+- Nothing here comes to the whole server, only to whoever is there, so nothing is booked with `Hills:Claim`.
+- The leaf at his toes belongs to nobody: whoever is beside it may size it. Its Big kind is the letter `b`.
+
+## Checks
+
+`tests/course` (pure), `tests/crowd` (server, 1, 2 and 20 players, a leaver, a cheat), `tests/ride` (a minute aboard in four sizes), `tests/phone` (568x320).
+`sh labs/raft/w.sh <spec> [seconds]` prints one of them in short. Pictures: `python tools/shot.py raft/bob`, `raft/night`, `raft/isles`.

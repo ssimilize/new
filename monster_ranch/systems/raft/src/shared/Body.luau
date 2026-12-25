@@ -121,6 +121,8 @@ local RIMS = {
 	{ 0, HEAD.z, HEAD.r, HEAD.r },
 	{ -16, 45, 11, 16 },
 	{ 16, 45, 11, 16 },
+	{ -23.6, -32, 6.2, 10 }, -- his shoulders
+	{ 23.6, -32, 6.2, 10 },
 }
 
 function Body.out(x: number, z: number): number
@@ -178,34 +180,104 @@ function Body.pose(): Pose
 	return { breath = 1, roll = 0, pitch = 0, sag = 0, bob = 0, dents = {}, apron = 2, low = -1.2 }
 end
 
-local function skin(pose: Pose, x: number, z: number, y: number): number
-	y = y * pose.breath
-	for _, d in pose.dents do
-		local dx, dz = x - d[1], z - d[2]
-		y -= d[3] * exp(-(dx * dx + dz * dz) / (d[4] * d[4]))
+-- What feet follow: his shape with every wall laid down to a slope one can run up, half of it before the wall and half behind, so there is
+-- no step anywhere on him. Made once, for one of his sides; the other is the same.
+local CELL, STEEP = 1.25, 3
+local COLS, ROWS = 32, 120 -- from the middle out, and from head to toe
+local LONGEST = (ROWS - 1) * CELL / 2
+local grid: { number }?
+
+local function slopes(rest: { number }, sign: number): { number }
+	local out = table.clone(rest)
+	local near, across = STEEP * CELL, STEEP * CELL * math.sqrt(2)
+	local function look(n: number, other: number, more: number)
+		local y = out[other] + more * sign
+		if (y - out[n]) * sign < 0 then
+			out[n] = y
+		end
 	end
-	return y + x * pose.roll - z * pose.pitch + pose.bob - pose.sag
+	for _ = 1, 2 do
+		for turn = 1, 2 do
+			local first, last, by = 0, ROWS - 1, 1
+			if turn == 2 then
+				first, last, by = last, first, -1
+			end
+			for row = first, last, by do
+				local back = row - by
+				local open = back >= 0 and back < ROWS
+				for col = 0, COLS - 1 do
+					local n, o = row * COLS + col + 1, back * COLS + col + 1
+					if open then
+						look(n, o, near)
+						if col > 0 then
+							look(n, o - 1, across)
+						end
+						if col < COLS - 1 then
+							look(n, o + 1, across)
+						end
+					end
+					if col > 0 then
+						look(n, n - 1, near)
+					end
+				end
+				for col = COLS - 2, 0, -1 do
+					local n = row * COLS + col + 1
+					look(n, n + 1, near)
+				end
+			end
+		end
+	end
+	return out
+end
+
+local function made(): { number }
+	local rest = table.create(COLS * ROWS, 0)
+	for row = 0, ROWS - 1 do
+		for col = 0, COLS - 1 do
+			rest[row * COLS + col + 1] = Body.top(col * CELL, row * CELL - LONGEST) or 0
+		end
+	end
+	local low, high = slopes(rest, 1), slopes(rest, -1)
+	for n in rest do
+		rest[n] = (low[n] + high[n]) / 2
+	end
+	return rest
+end
+
+-- The ground on him at rest, 0 where there is only water.
+local function rest(x: number, z: number): number
+	local all = grid or made()
+	grid = all
+	local u, v = abs(x) / CELL, (z + LONGEST) / CELL
+	if u >= COLS - 1 or v < 0 or v >= ROWS - 1 then
+		return 0
+	end
+	local col, row = u // 1, v // 1
+	u -= col
+	v -= row
+	local n = row * COLS + col + 1
+	local a, b = all[n] + (all[n + 1] - all[n]) * u, all[n + COLS] + (all[n + COLS + 1] - all[n + COLS]) * u
+	return a + (b - a) * v
 end
 
 function Body.floor(pose: Pose, x: number, z: number): number?
-	local y = Body.top(x, z)
-	local out = Body.out(x, z)
-	if out <= 0 and y then
-		-- Right at his rim he is as steep as a wall: the ramp reaches a little way in.
-		local real = skin(pose, x, z, y)
-		if out > -3 then
-			local share = -out / 3
-			local rim = max(pose.low, min(real, 1))
-			return rim + (real - rim) * share
-		end
-		return real
-	elseif out < pose.apron then
-		local share = max(out, 0) / pose.apron
-		local rx, rz = Body.rim(x, z)
-		local rim = max(pose.low, min(skin(pose, rx, rz, 0), 1))
-		return rim + (pose.low - rim) * share
+	local out, y = Body.out(x, z), rest(x, z)
+	if out >= pose.apron and y < 0.02 then
+		return nil
 	end
-	return nil
+	-- how he lies just now
+	local lies = x * pose.roll - z * pose.pitch + pose.bob - pose.sag
+	for _, d in pose.dents do
+		local dx, dz = x - d[1], z - d[2]
+		lies -= d[3] * exp(-(dx * dx + dz * dz) / (d[4] * d[4]))
+	end
+	y *= pose.breath
+	if out <= 0 then
+		return max(y + lies, pose.low)
+	end
+	-- and the ramp up to him out of the water
+	local share = 1 - min(out / pose.apron, 1)
+	return y + pose.low + (max(lies, pose.low) - pose.low) * share
 end
 
 return Body
