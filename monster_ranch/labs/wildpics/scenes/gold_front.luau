@@ -240,16 +240,13 @@ return function(s)
 	local maker = W.pet("staticat", 4, 74, CFrame.new(-82, 0, -205) * CFrame.Angles(0, rad(196), 0))
 	maker:Mood("excited")
 	W.recipe("toon/wp_full", function(make)
-		local body = make.Shape.puff(
-			{
-				{ 0, 0, 0, 11 },
-				{ -9, -1.5, 0, 8 },
-				{ 9, -1, 0, 8.4 },
-				{ -5, 6.5, -1, 7.4 },
-				{ 5, 7, -1, 7.8 },
-			},
-			{ detail = 7, blend = 0.32, colour = 0xFFC531 }
-		)
+		local body = make.Shape.puff({
+			{ 0, 0, 0, 11 },
+			{ -9, -1.5, 0, 8 },
+			{ 9, -1, 0, 8.4 },
+			{ -5, 6.5, -1, 7.4 },
+			{ 5, 7, -1, 7.8 },
+		}, { detail = 7, blend = 0.32, colour = 0xFFC531 })
 		body:Split(function(x, y)
 			return y - 5 - sin(x * 0.6)
 		end, 0xFFF0B0)
