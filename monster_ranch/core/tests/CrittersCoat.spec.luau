@@ -169,6 +169,40 @@ return function(t)
 			expect(one.G).toBeNear(0, 0.01)
 		end)
 
+		it("plush has no shine, whoever wears it and in any weather", function()
+			local c, Critters, g = client({ Quality = 3, Motion = true, Effects = true })
+			local Shapes = c:require(c.core.Critters.Shapes)
+			local Lines = c:require(c.core.Critters.Kit.Lines)
+			local function rest() end
+			local matt, born = Shapes.CLOTH, 0
+			-- Some were born in plush and keep their own body; all others borrow it.
+			for _, row in t.Content("Lines").List do
+				if Lines.get(row.id).look == "plush" then
+					local template = Shapes.make(row.id, "1", true, rest)
+					expect(template.parts[1].part.Material == matt).toBe(true)
+					template.Destroy()
+					born += 1
+				end
+			end
+			expect(born).toBe(4)
+			local borrowed = c:require(c.core.Critters.Stuffs.Recipes)
+				.make("aurowl", "1", "plush", true, rest)
+			expect(borrowed.parts[1].part.Material == matt).toBe(true)
+			expect(borrowed.parts[1].part.Reflectance).toBe(0)
+			borrowed.Destroy()
+			for line, shine in { mochibun = false, staticat = true } do
+				local pet = Critters.New({ line = line, form = 1, size = 3, still = true, own = false })
+				pet:Place(g.CFrame.new(0, 0, 0))
+				steps(c, 4, 10)
+				pet:Coat("frost", true)
+				steps(c, 0.5, 10)
+				expect(pet.mesh ~= nil).toBe(true)
+				expect(pet.mesh.Reflectance > 0).toBe(shine)
+				pet:Destroy()
+			end
+			expect(problems(c)).toBe("")
+		end)
+
 		it("a head that lies in the part `face` wears the coat, its eyes and its mouth do not", function()
 			local c, _, g = client()
 			local Kept = c:require(c.core.Critters.Kept)

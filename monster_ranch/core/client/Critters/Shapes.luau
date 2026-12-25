@@ -51,6 +51,10 @@ Shapes.BARE = { face = true, cloud = true } -- parts whose picture no look touch
 -- goes into her colours. Ink stays black, and the pets of the plastic world look right as they are.
 local LIFT = { plush = 1.25, fluff = 1.3, jelly = 1.4, film = 1.3, clay = 1.25, painted = 1.2, foil = 1.12 }
 
+-- Cloth has no shine. Plaster is matt and keeps the picture; Fabric was measured almost black (design/engine-facts.md, section 8).
+Shapes.CLOTH = Enum.Material.Plaster
+local MATT = { plush = Shapes.CLOTH }
+
 local function store(): any
 	local content = ReplicatedStorage:FindFirstChild("Content")
 	return content and content:FindFirstChild("pets")
@@ -477,6 +481,8 @@ function Shapes.make(line: string, stage: string, far: boolean, rest: () -> (), 
 	assert(rig, "Critters: there is no packed body " .. line .. "/" .. stage)
 	local parts, at, pixels, side, bare = open(line, stage, far, rest)
 	local template: any = { parts = {}, side = side, triangles = 0, live = {} }
+	local kind = Lines.get(line)
+	local matt = kind and MATT[kind.look]
 	local groups: { { any } } = { {} }
 	for _, one in parts do
 		template.triangles += one.triangles
@@ -519,6 +525,7 @@ function Shapes.make(line: string, stage: string, far: boolean, rest: () -> (), 
 					one.part.CastShadow = false
 				else
 					one.part.TextureContent, one.pictured = template.picture, true
+					one.part.Material = matt or one.part.Material
 				end
 			end
 		end

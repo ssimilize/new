@@ -629,7 +629,7 @@ Of.plush = {
 			end
 		end
 	end,
-	look = { Material = Enum.Material.Fabric },
+	look = { Material = Shapes.CLOTH },
 }
 
 -- ─── Foil: a balloon; welded edges, puckers, the sky in it ───────────────────────────

@@ -16,6 +16,7 @@ local Looks = {}
 Looks.__index = Looks
 
 local Glow = require(game:GetService("ReplicatedStorage").Packages.Craft.Glow)
+local Shapes = require(script.Parent.Shapes)
 
 local v3, cf3 = Vector3.new, CFrame.new
 local sin, cos, pi, max = math.sin, math.cos, math.pi, math.max
@@ -724,8 +725,12 @@ function Looks:Paint()
 	local had = self.backs
 	self.backs, self.painted, self.look = {}, false, look
 	if puppet then
-		if not critter.worn then -- a stuff keeps its own shine
-			mesh.Reflectance = recipe and recipe.reflect or 0
+		if not critter.worn then -- a stuff keeps its own shine, and cloth has none in any weather
+			mesh.Reflectance = if recipe
+					and recipe.reflect
+					and mesh.Material ~= Shapes.CLOTH
+				then recipe.reflect
+				else 0
 		end
 		self.clear = if critter.worn then 0 else recipe and recipe.clear or 0
 		mesh.Transparency = if critter.hidden then 1 else self.clear
