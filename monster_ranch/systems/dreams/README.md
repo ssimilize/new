@@ -148,3 +148,8 @@ back when a room is done, so rooms do not hang together; calls do not come back,
 - A room with a shelter is free of the trouble as a whole: a breath, not a corner to hide in.
 - The boat carries whoever stands on it; the others go by jump. A friend put down at a hole lies over it if he is long enough; before a ledge he sits, and his tail is the way up.
 - The lights a floor allows are a limit, as the contract says: whoever has four Big has four on floor 1 as well.
+- What somebody has torn or leant down is gone for all who dream here, and a friend who stands still as a house is a plank for the others.
+- `Dreams:Wish(player, monster, wish)`: a song on the call tower says what that sleeper dreams of next (`moon`, `choir`, `party`); it is used up by the next dream that is not the
+  dream of the week.
+- Waking: the word that she lies in her bed comes before the eyelids are shut. From then on the dream holds nothing of her any more (25 December: it took the bed for its pit and
+  threw her a hundred studs into the air).

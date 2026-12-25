@@ -1,7 +1,7 @@
-# plush (lane dreams) - state of 24 Dec 2026, 22:30 EST
-- Pure and green on the true shapes: mother 4, slope 6, toys 14, seek 6, pull 11, slider 2, quilt 3 (`lune run labs/plush/pure mother slope toys seek pull slider quilt`, no queue).
-- Mended since the pictures of 22:03: the nest and the end of the hug lay 28 studs over her on the bear's head (`labs/plush/head`); a house got stuck between the halves of
-  the quilt and nobody ever saw the room under it: the quilt carries her, both halves open, the room is a quilted tent (`python labs/plush/room.py`, eb320fe4).
-- A ride ends when a film or a dream takes her; nobody is knocked out of anything of others.
-- Not proven yet: plush/server and plush/client since these mends; pictures of over, lining, climb, headboard, pals, mother, seek, hands (all in the line of dreams).
-- Then: `yard msg ab214a9b "Plush can be played"` and a film by engine. Not mine: herds, champions, the Baron's sewing, music.
+# plush (lane dreams) - state of 25 Dec 2026, 00:50 EST
+- Green: plush/server 23 of 23, plush/client 7 of 7 (kick, flight off the line, washer, hug, pocket, seek, sledge) with `lune run scripts/runtime/worker -- <spec>`; mother, slope,
+  toys, seek, pull, slider, quilt pure. The run in the queue at 22:58 had one red (the kick) while the PC was full; it is in the line once more.
+- Mended: a house opens the zip and the quilt carries her; the room under it is a quilted tent (`python labs/plush/room.py`); the nest lies on the bear's head; the thumb on the toe.
+- Pictures: the run of 22:03 got lining, mother and pals and then ran out of its 420 seconds, so nothing was drawn. The scenes are two halves now, `plush/all` (lining, mother, pals,
+  climb) and `plush/over` (over, seek, hands), and each keeps what it has when its time is over. Both wait in the line of dreams; 21 pictures of others are before them.
+- When they are looked at: `yard msg ab214a9b "Plush can be played"` and a film by engine. Not mine: herds, champions, the Baron's sewing, music.
