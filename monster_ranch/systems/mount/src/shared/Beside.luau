@@ -8,6 +8,7 @@
 		Beside.step(pal, her, dt, world) -> did   her = { x, y, z, vx, vz, yaw }; what happened comes back as from Motion.step
 		Beside.near(pal, her) -> boolean          so near that she can leap up
 		Beside.out(pal, x, y, z, tall) -> x, z    her place, out of its fur
+		Beside.shape(pal, hull | nil)             its measured drums (Sight.hull): so wide it really is where she stands. Again when it grows
 		Beside.put(pal, her, world)               it is at her side now, wherever it was
 		pal.called = why                          it comes to her and does not stop beside her: she wants to be on it
 		pal.cuddle = studs between her and its fur just now: she strokes it. It comes so near that her hand gets there, turns to her and stays
@@ -22,8 +23,8 @@ local Rules = require(game:GetService("ReplicatedStorage").Content.Big)
 local Config = require(script.Parent.Config)
 local Motion = require(script.Parent.Motion)
 
-local max, sqrt, sin, cos, abs, atan2, clamp =
-	math.max, math.sqrt, math.sin, math.cos, math.abs, math.atan2, math.clamp
+local max, min, sqrt, sin, cos, abs, atan2, clamp =
+	math.max, math.min, math.sqrt, math.sin, math.cos, math.abs, math.atan2, math.clamp
 local PAL = Config.PAL
 
 local Beside = {}
@@ -41,13 +42,55 @@ function Beside.new(me: any): any
 	return pal
 end
 
-function Beside.near(pal: any, her: any): boolean
-	local dx, dz = pal.x - her.x, pal.z - her.z
-	return dx * dx + dz * dz < (round(pal) + PAL.gap + 5) ^ 2 and her.y < pal.y + pal.tall * 1.4
+-- The paws of a hill are 46 studs from its middle. It waited at 32, she stood between them, and the eye looked through all of it: her own
+-- monster was gone. Low = what could be in the way of her and of the eye behind her.
+local LOW, MOST = 16, 1.8
+function Beside.shape(pal: any, hull: any)
+	pal.hull, pal.reach, pal.shaped = hull, nil, pal.tall
+	if hull then
+		local reach = 0
+		for _, row in hull.rows do
+			if row.low * pal.tall < LOW then
+				reach = max(reach, sqrt(row.x * row.x + row.z * row.z) + row.r)
+			end
+		end
+		pal.reach = min(reach * pal.tall, round(pal) * MOST) -- a tail as long as a street is not how wide it is
+	end
 end
 
+local function wide(pal: any): number
+	return max(round(pal), pal.reach or 0)
+end
+
+function Beside.near(pal: any, her: any): boolean
+	local dx, dz = pal.x - her.x, pal.z - her.z
+	return dx * dx + dz * dz < (wide(pal) + PAL.gap + 5) ^ 2 and her.y < pal.y + pal.tall * 1.4
+end
+
+local HERS = 0.9 -- studs: half of her own width
 function Beside.out(pal: any, x: number, y: number, z: number, tall: number): (number, number)
 	if pal.size == 0 or y > pal.y + pal.tall * 0.8 or y + tall < pal.y then
+		return x, z
+	end
+	if pal.hull and not pal.called and not pal.cuddle then
+		-- its paws and its belly, one by one: under a hill there is room for her
+		local rx, rz, high = cos(pal.yaw), -sin(pal.yaw), pal.tall
+		for _ = 1, 2 do
+			for _, row in pal.hull.rows do
+				if pal.y + row.low * high < y + tall and pal.y + row.high * high > y + 0.7 then
+					local ox = pal.x + (row.x * rx - row.z * rz) * high
+					local oz = pal.z + (row.x * rz + row.z * rx) * high
+					local dx, dz, r = x - ox, z - oz, row.r * high + HERS
+					local d = sqrt(dx * dx + dz * dz)
+					if d < r then
+						if d < 1e-3 then
+							dx, dz, d = rx, rz, 1
+						end
+						x, z = ox + dx / d * r, oz + dz / d * r
+					end
+				end
+			end
+		end
 		return x, z
 	end
 	local dx, dz = x - pal.x, z - pal.z
@@ -62,7 +105,7 @@ end
 
 function Beside.put(pal: any, her: any, world: any)
 	local ax, az = -sin(her.yaw), -cos(her.yaw)
-	local gap = round(pal) + PAL.gap
+	local gap = wide(pal) + PAL.gap
 	local side = if pal.side == 0 then 1 else pal.side
 	local x, z = her.x + (-az * side - ax) * gap, her.z + (ax * side - az) * gap
 	local wide, step = Config.FEEL[pal.size + 1].wide * pal.tall, Config.FEEL[pal.size + 1].step
@@ -78,7 +121,7 @@ local input = { x = 0, z = 0, hold = false, press = false }
 
 function Beside.step(pal: any, her: any, dt: number, world: any): { any }
 	local r = round(pal)
-	local gap = r + PAL.gap
+	local gap = wide(pal) + PAL.gap
 	local walks = sqrt(her.vx * her.vx + her.vz * her.vz)
 	-- her way, or where she looks
 	local ax, az = -sin(her.yaw), -cos(her.yaw)
@@ -110,7 +153,10 @@ function Beside.step(pal: any, her: any, dt: number, world: any): { any }
 	if love then
 		pal.goes = love > PAL.touch + (if pal.goes then 0 else 0.5)
 	elseif pal.goes and not pal.called then
-		if off < 1 + gap * 0.15 or walks < 2 and far > gap * 0.75 and far < gap * 1.4 then
+		if
+			off < 1 + gap * 0.15
+			or walks < 2 and far > max(gap * 0.75, pal.reach or 0) and far < gap * 1.4
+		then
 			pal.goes = false
 		end
 	elseif pal.called or far > gap * 1.7 + 3 or far < r * 0.8 and walks < 2 then

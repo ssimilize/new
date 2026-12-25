@@ -1101,8 +1101,21 @@ local function sweeps(pal: any, go: any, dt: number)
 	end
 end
 
+-- Nobody has measured it: a round body as wide as most.
+local PLAIN = { rows = { { x = 0, z = 0, r = 0.42, low = 0, high = 1 } }, r = 0.42, low = 0, high = 1 }
+
+-- The one that waits is as wide as it really is, at every size it gets meanwhile.
+local function shape(pal: any, body: any)
+	local critter = body.critter
+	local hull = if critter then Sight.hull(critter.line, critter.form) or PLAIN else nil
+	if pal.hull ~= hull or pal.shaped ~= pal.tall then
+		Beside.shape(pal, hull)
+	end
+end
+
 -- The monster at my side, in the numbers of the ground I am on. true: it was called, and here it is.
 local function follows(body: any, pal: any, dt: number, under: any): boolean
+	shape(pal, body)
 	local gone = world.inside and not elsewhere and pal.size >= 2
 	if gone ~= (pal.gone == true) then
 		pal.gone = gone
@@ -1291,9 +1304,11 @@ end
 
 -- Getting on takes the speed of the deck off her, getting down gives it to her.
 local function boards(now: number)
-	local on = if elsewhere or world.inside then nil else frames:Find(now, me.x, me.y, me.z)
+	local away = elsewhere or world.inside
+	local on = if away then nil else frames:Find(now, me.x, me.y, me.z)
 	if deck then
-		if on == deck then
+		-- My place is the one of the last frame. A basket that rises 73 studs a second is far over it by now, and I am still on it.
+		if on == deck or not away and frames:Find(clock, me.x, me.y, me.z) == deck then
 			return
 		end
 		local vx, vy, vz = drift()
@@ -1597,6 +1612,7 @@ local function others_(frameTime: number)
 						pal.cuddle = if v.X * v.X + v.Z * v.Z > 9 then nil else fur(user, body)
 					end
 					if not far or pal.late > 0.08 then
+						shape(pal, body)
 						Beside.step(pal, move, min(pal.late, 0.1), world)
 						pal.late = 0
 					end
@@ -1726,7 +1742,6 @@ local function headOf(body: any): Vector3?
 	return now * critter.height
 end
 
-local PLAIN = { rows = { { x = 0, z = 0, r = 0.42, low = 0, high = 1 } }, r = 0.42, low = 0, high = 1 } -- nobody has measured it
 local line: any = { tall = 2, bodies = {}, till = 0 } -- as shared/Sight wants it; who is near is asked five times a second
 
 -- The others that could stand before the eye. A rider who is about to be a hill counts as one before her fur arrives.

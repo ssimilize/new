@@ -103,4 +103,9 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
 - **Climbing up behind a friend** asks him first, once as long as the server lives (folk, kind `ride`; his yes is `Mount:Lift`). It is one of the four
   pictures over another player (folk, `Mount:Carries`, `Mount:Climb`), or a tap on his monster. Not when
   one of the two has hidden the other.
+- **Nobody runs through a large wild one.** Its feet are round (`Wild:Bulks`); whoever is smaller is let out softly and a little to one side, so
+  that she slides past also when she runs straight at the middle. It is no wall: she can grow there, and who is as large as it walks on.
+- **Every thing answers a tap**, not only those with a golden rim: `Land:Touch(key)` plays it, false = it only nods.
+- **What stands on a thing turns to glass with it**, or the shut eyes of a sleeper would hang alone in the air.
+- **The eye stays dry** as long as she herself looks out of the water, and it is inside of nothing, however small (a duck, a water lily).
 - **Water stands as high as `Land:Water` says.** `Mount:Floor` lays ground over it for one player.

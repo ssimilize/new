@@ -35,6 +35,14 @@ function Rim:Step(dt: number)
 	local line = self.line
 	local same = self.next == self.thing
 	local goal = if same and self.thing then (if self.strong then 1 else 0.62) else 0
+	-- What the eye looks through is not there for a child: no golden line around nothing.
+	if goal > 0 and not self.strong then
+		local thing = self.thing
+		local part = if thing:IsA("BasePart") then thing else thing:FindFirstChildWhichIsA("BasePart", true)
+		if part and part.LocalTransparencyModifier > 0.3 then
+			goal = 0
+		end
+	end
 	self.much += math.clamp(goal - self.much, -dt * 7, dt * 5)
 	if not same and self.much <= 0.02 then
 		self.thing = self.next

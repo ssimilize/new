@@ -89,6 +89,40 @@ return function(t)
 			end
 		end)
 
+		it("a hill waits as far off as its paws reach, and she is never in one of them", function()
+			local Sight = t.Shared("Mount", "Sight")
+			for size = 1, 3 do
+				for _, name in { "staticat", "aurowl", "floelet", "cometkit" } do
+					local pal, her = off(size)
+					Beside.shape(pal, Sight.hull(name, size + 1))
+					expect(pal.reach > 0).toBe(true)
+					local inside, worst = 0, ""
+					local function look()
+						for _, row in pal.hull.rows do
+							local low, high = pal.y + row.low * pal.tall, pal.y + row.high * pal.tall
+							if low < her.y + her.tall and high > her.y + 0.7 then
+								local rx, rz = math.cos(pal.yaw), -math.sin(pal.yaw)
+								local x = pal.x + (row.x * rx - row.z * rz) * pal.tall
+								local z = pal.z + (row.x * rz + row.z * rx) * pal.tall
+								if math.sqrt((her.x - x) ^ 2 + (her.z - z) ^ 2) < row.r * pal.tall * 0.85 then
+									inside += 1
+									worst = name .. size
+								end
+							end
+						end
+					end
+					run(pal, her, 9, 0, 0, meadow()) -- off its back and down
+					run(pal, her, 4, 0, 0, meadow(), look)
+					expect(worst).toBe("")
+					run(pal, her, 8, 1, 0.3, meadow())
+					run(pal, her, 6, 0, 0, meadow())
+					run(pal, her, 2, 0, 0, meadow(), look)
+					expect(worst).toBe("")
+					expect(pal.jumps).toBe(0)
+				end
+			end
+		end)
+
 		it("from a hill she sails far with one thumb, and never falls hard", function()
 			local pal, her = off(3)
 			local fastest, t = 0, 0

@@ -62,6 +62,18 @@ function Body:Wear(row: any)
 	self.row = row
 	if same then
 		self.waits = nil
+		if
+			row
+			and row.key
+			and self.key
+			and row.key ~= self.key
+			and self.critter
+			and not self.pal
+			and not self.away
+		then
+			self:Leap(self:Seat()) -- her twin
+		end
+		self.key = row and row.key or nil
 		return
 	end
 	-- Another monster of mine: the one I ride stays on the screen until the four bodies of the new one are here.
@@ -81,10 +93,16 @@ end
 function Body:_put(row: any, line: string?)
 	local ctx = self.ctx
 	self.waits = nil
+	-- Another monster under him: he jumps from the old one to the new one, wherever the change comes from (the story, the team, a trade).
+	local key, from = row and row.key or nil, nil
 	if self.critter then
+		if line and key and self.key and key ~= self.key and not self.pal and not self.away then
+			from = self:Seat()
+		end
 		self.critter:Destroy()
 		self.critter = nil
 	end
+	self.key = key
 	self.line, self.stuff, self.coat = line, row and row.stuff, row and row.coat or nil
 	if line then
 		self.critter = ctx.Critters.New({
@@ -101,6 +119,9 @@ function Body:_put(row: any, line: string?)
 		self.critter:Place(self.at)
 		if self.away then -- another monster under her meanwhile: that one is away as well
 			self:Away(true)
+		end
+		if from then
+			self:Leap(from)
 		end
 		self:_near()
 	end
