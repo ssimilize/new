@@ -56,6 +56,7 @@ Pictures: `python tools/shot.py caps/calls --strip 3 --size 568x320`.
 | `tasks` | `Caps:Awake(player, kind)` | before it offers, marks or begins a kind; false only for rows with `sleeps` |
 | `tasks` | `Caps:Wake(player, kind)` | a house stamps beside the sleeper, or she joins somebody's game; the next sunrise then brings none |
 | whoever knows one more thing to do | `Caps:RegisterNews(kind, function(player) return { { what = , x = , z = , worth = 0..1 } } end)` | the kind needs a line in `News.WORTH`, `LOOK` and `shared/Signs` |
+| whoever shows a sign that ends or moves | `Caps:Coming(id, x, z)` | true: somebody runs to it, keep it; up to 90 s, once for each id (id = this thing this time). Caps do it themselves |
 | anybody | `Caps:Call(player)`, topic `Called { id, day, x, z }` | who calls her, and where it is |
 | `home`, `hud` | `profile.Caps.woken`, topic `Woke { id, n }` | the caps on her line, the page in the book |
 | anybody on the client | `Caps:Cap(id, parent)` -> `cap:At(cframe, scale)`, `cap:Destroy()` | a cap on a head (scale 1 = 2 studs wide) or on the line |
