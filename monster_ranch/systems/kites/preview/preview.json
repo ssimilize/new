@@ -1,0 +1,12 @@
+{
+  "title": "Kites",
+  "summary": "On a windy hilltop the hero holds the rope and her monster is the kite: its size is how it flies, and what flies past hangs on as its tail",
+  "generated_at": "2026-12-24 22:50",
+  "items": [
+    {
+      "kind": "image",
+      "file": "../../../build/previews/kites/kites-kites_kit.jpg",
+      "caption": "The things of kites by themselves, no land: quick. python tools/shot.py kites/kites_kit --size 1136x640 (24 Dec 22:50, older than the code)"
+    }
+  ]
+}

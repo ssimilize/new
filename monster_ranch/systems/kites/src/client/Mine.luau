@@ -92,7 +92,7 @@ function Mine:_film(dt: number): any
 		half = 30
 	end
 	local back = if kite.size == 3 then 24 else 15.5
-	local eye = her - air.way * back + air.right * 4.5 + UP * (5.6 + 0.05 * max(0, at.Y - her.Y))
+	local eye = her - air.way * back + air.right * 4.5 + UP * (7.4 + 0.05 * max(0, at.Y - her.Y))
 	self.eye = if self.eye then self.eye:Lerp(eye, 1 - exp(-dt * 7)) else eye
 	eye = self.eye
 	local function up(point: Vector3): number

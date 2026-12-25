@@ -16,7 +16,19 @@ return function(t)
 		h:System("Friends"):Join(p, { line = "budling", stuff = "ink", way = "giveBack", start = 1 })
 		h:Advance(1)
 		local c = t.ClientHarness.new(h, p, {
-			clients = { "big", "land", "friends", "mount", "bag", "hud", "folk", "wild", "hero", "kites" },
+			clients = {
+				"big",
+				"land",
+				"friends",
+				"mount",
+				"bag",
+				"hud",
+				"folk",
+				"wild",
+				"hero",
+				"hero_studio",
+				"kites",
+			},
 			viewport = t.Roblox.Vector2.new(568, 320),
 		})
 		w.c = c

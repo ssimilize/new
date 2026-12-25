@@ -18,6 +18,7 @@ local Kites = {
 
 local NEAR, AWAY, KEEPS = 500, 700, 60 -- studs, studs, seconds
 local PATIENT = 3 -- seconds it waits for its shapes; then the hill stands there with what there is
+local BEHIND = 110 -- studs down wind of the reels their ropes begin: whoever holds a rope herself has nothing in front of her eyes
 local FAR = 2600 -- from further away there is nothing to see
 local CLOTH = { -- to the side, ahead, how high, how large, the colour of its rope
 	{ "far_star", -34, 62, 176, 1, Color3.fromRGB(255, 201, 60) },
@@ -92,8 +93,9 @@ local function far(id: string, row: any, dt: number)
 		return
 	end
 	local wx, wz = row.way[1], row.way[2]
-	local foot = Vector3.new(x, ctx:Get("Land"):Floor(x, z) + 1, z)
 	local way, right = Vector3.new(wx, 0, wz), Vector3.new(-wz, 0, wx)
+	x, z = x + wx * BEHIND, z + wz * BEHIND
+	local foot = Vector3.new(x, ctx:Get("Land"):Floor(x, z) + 1, z)
 	local eye = workspace.CurrentCamera.CFrame.Position
 	for n, one in sign.rows do
 		local r, t = one.row, time * 0.55 + n * 2.1
@@ -106,7 +108,7 @@ local function far(id: string, row: any, dt: number)
 		local to = Vector3.new(eye.X - top.X, (eye.Y - top.Y) * 0.4, eye.Z - top.Z)
 		local size = r[5] * (0.2 + 0.8 * up) * math.clamp(d / 620, 1, 2.1)
 		one.thing:At(CFrame.lookAt(top, top - to) * CFrame.Angles(0, 0, 0.26 * math.cos(t)), size)
-		one.rope:Set(foot + right * (n - 2) * 3, top - Vector3.new(0, 9 * size, 0), 26 * up)
+		one.rope:Set(foot + right * (n - 2) * 42, top - Vector3.new(0, 9 * size, 0), 26 * up)
 	end
 end
 
