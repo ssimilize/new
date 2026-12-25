@@ -6,7 +6,7 @@
 	  invite:Destroy()
 
 	A letter: waits until its pieces are here, flies up in a bow, hangs before her eye, opens, shows what is in it, and flies ahead to where that is.
-	A light: a spark runs from her to where it is, there it rises over the horizon, and it goes when she has looked at it for LOOKS seconds.
+	A light: a spark runs from her to where it is, there it rises over the horizon, or over the crest of the hill between, and it goes when she has looked at it for LOOKS seconds.
 	Both are drawn near the eye and as much smaller, like the caps (Rules.CLOSE), so nothing hides them from somebody who is a hill.
 ]]
 
@@ -23,6 +23,8 @@ local WAITS = 45 -- seconds a light stands there at most when she never looks
 local NEAR = 15 -- studs from the eye to a letter
 local LETTER, LIGHT = 0.3, 0.3 -- so much of the height of the screen it fills
 local V3, UP = Vector3.new, Vector3.yAxis
+local STEEP = 0.25 -- studs up for each stud there: over a steeper hill it would leave her screen, so it stays in front of it
+local STRIDE, AGAIN = 16, 0.3 -- studs and seconds between two looks at the hills
 local WIDE = 4 -- a row of shared/Calls is about so wide
 
 local Invite = {}
@@ -48,6 +50,7 @@ function Invite.new(ctx: any, call: any, height: (number, number) -> number): an
 	local self = setmetatable({
 		ctx = ctx,
 		row = row,
+		height = height,
 		folder = folder,
 		things = {}, -- { thing, show, x, y, z }
 		wrap = nil,
@@ -240,13 +243,34 @@ function Invite:_letter(eye: CFrame, lens: number): boolean
 	return true
 end
 
+-- What the hills between leave free: how far away it may stand, and how steeply she looks up to the highest crest before that.
+function Invite:_free(eye: Vector3, there: Vector3, far: number): (number, number)
+	local crest = 0
+	for d = STRIDE, far, STRIDE do
+		local slope = (self.height(eye.X + there.X * d, eye.Z + there.Z * d) - eye.Y) / d
+		if slope > STEEP then
+			return math.max(d - STRIDE, STRIDE), crest
+		end
+		crest = math.max(crest, slope)
+	end
+	return far, crest
+end
+
 function Invite:_light(eye: CFrame, lens: number, dt: number): boolean
 	local Stage, t = self.ctx.Stage, self.since
 	local way = self.goal - eye.Position
 	local there = flat(way)
 	local far = math.clamp((way * V3(1, 0, 1)).Magnitude, 70, Rules.CLOSE)
+	if self.time >= (self.asks or 0) then
+		self.asks = self.time + AGAIN
+		self.free, self.crest = self:_free(eye.Position, there, far)
+		self.drawn, self.up = self.drawn or self.free, self.up or self.crest
+	end
+	self.drawn += (self.free - self.drawn) * self.ease
+	self.up += (self.crest - self.up) * self.ease
+	far = self.drawn
 	local much = 2 * far * math.tan(math.rad(lens) / 2) * LIGHT / WIDE
-	local high = eye.Position + there * far + UP * (far * 0.08 + much * 1.9)
+	local high = eye.Position + there * far + UP * (far * math.max(0.08, self.up + 0.03) + much * 1.9)
 	local low = high - UP * much * 5.5
 	local face = CFrame.lookAlong(high, there)
 	if self.phase == "comes" then

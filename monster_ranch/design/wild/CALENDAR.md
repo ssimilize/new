@@ -71,7 +71,7 @@ All day long the land shows its sign; five minutes before, one sees it on the ho
 Friday and Saturday have two, in turn. Where a land page says "hour from the week's seed" or "three times that day", this page wins.
 Every wonder has a job for a kitten, a horse, a house and a hill, a joke, something to take home, and a memory for the album: nine memories, nine pictures for the wall. Whoever is alone on a server sees all of it: the folk fill up.
 
-**First weeks:** whoever starts on any day sees a wonder never seen before on each of the next seven evenings, together with nine Baron chapters, fifteen dusk giants, twelve powers met for the first time, 30 ways. That closes the gap the simulation found.
+**First weeks:** the game as it is built (three lands, 25 Dec 2026) has three wonders, the Long Breath on Tuesday, the dog and the seeker on Saturday, so a new player sees them in her first week and not one on every evening. What every evening does have is something else: the caps. Some sixty first times to begin with, then the endless row, and with each real day at least one thing she has never had; section 1c has it day by day. Of the dusk giants five are there, not fifteen. When all nine lands lie open it is what was planned here first: a wonder never seen before on each of seven evenings.
 
 ## 3. One rule turned round, every week, and one new thing for the home
 

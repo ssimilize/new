@@ -540,15 +540,18 @@ function SOURCES.wish(self, player, _, _, state)
 	return list
 end
 
--- The sleepers she has walked past, and what she has not done for LONG. Not the ways to a friend: they come when they have rested (family).
+-- The sleepers she has walked past, and what she has not done for LONG (state.loose: not today). Not the ways to a friend: they come when they have rested (family).
 function SOURCES.again(self, player, _, save, state)
 	local list = {}
 	for _, row in Firsts.List do
 		local woken = save.last[row.id] or save.woken[row.id]
 		local seen = if woken then { __index = state } else nil
 		if
-			(if woken then state.day - woken >= LONG and not ways[row.id] else save.been[row.id])
-			and Firsts.lacks(row, if seen then setmetatable({ done = {} }, seen) else state) == nil
+			(
+				if woken
+					then state.day - woken >= (if state.loose then 1 else LONG) and not ways[row.id]
+					else save.been[row.id]
+			) and Firsts.lacks(row, if seen then setmetatable({ done = {} }, seen) else state) == nil
 		then
 			local there = self.env.row(player, row.id)
 			if there then

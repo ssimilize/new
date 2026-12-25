@@ -79,7 +79,10 @@ local OF: { [string]: (string) -> { Sign } } = {
 		return { { name = "plush/paw" }, { name = HEART } } -- which body it loves one finds out by watching
 	end,
 	patch = function(what)
-		return { { name = "folk/patch_" .. (string.match(what, "%d+") or "1") } }
+		-- Its place in the list and the number on the patch are not always the same: folk knows.
+		local Folk = ReplicatedStorage.Systems:FindFirstChild("Folk")
+		local n = tonumber(string.match(what, "%d+")) or 1
+		return { { name = if Folk then require(Folk.Turns).patch(n) else "folk/patch_" .. n } }
 	end,
 	toy = function(what)
 		return { { name = what } }

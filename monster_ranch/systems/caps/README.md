@@ -29,9 +29,10 @@ of the cups while its patch is not on her belt, a toy she could build for the fi
 
 **It is never a list of chores.** One of them hangs in the sky with each sunrise. All others are found: a small cap low over something within 300 studs of where
 she walks (`up.near`), not to be seen from afar, and gone when she is 480 away. The sun waits for it, not the other way round.
-Of what is used up once (`News.STANDS`) two a day and one more for every 15 minutes of play in her first fortnight, then for every 45; from her thirtieth
-day on one, and one more after an hour (`News.DAILY`), so that there is some of it for months: `previews/reports/news.md`, `tests/year.spec`. Both this and the next rule give way for one cap when a
-look round, half a minute before, found nothing else: never longer than six minutes without one. Never the same kind twice in a row, never the same thing within thirty as long as there
+Of what is used up once (`News.STANDS`) two a day, from her thirtieth day on one (`News.DAILY`), however long she plays, so that there is some of it for months.
+**Never longer than six minutes without one:** when a look round finds nothing, the next one, 20 seconds later, also takes what she has only not done *today*, as far as
+she can see it (400 studs) and of the kind of the last one; the third looks past the daily limit. Counted out for 20, 45, 52 and 90 minutes a day:
+`previews/reports/news.md`, `tests/year.spec`. Never the same kind twice in a row, never the same thing within thirty as long as there
 is another, only what she can do now with the lights she has.
 
 Such a cap has the id `news <kind> <what>` and looks like its kind; a place wears the cap its sleeper had. **On its thread hangs a picture** (`shared/Signs`): the

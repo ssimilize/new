@@ -497,10 +497,9 @@ return function(t)
 			expect(News.pick({ flag, fire }, { "fire plush" }, 1, true).kind).toBe("flag")
 			expect(News.pick({ flag }, {}, 1, true).kind).toBe("flag")
 			expect({ News.daily(0), News.daily(29), News.daily(30) }).toEqual({ 2, 2, 1 })
-			expect({ News.daily(3, 14), News.daily(3, 15), News.daily(3, 90) }).toEqual({ 2, 3, 8 })
-			expect({ News.daily(20, 90), News.daily(40, 52), News.daily(40, 90) }).toEqual({ 4, 1, 2 })
 			expect(#News.near({ flag, fire }, 0, 300)).toBe(2)
 			expect(#News.near({ flag, fire }, 0, 301)).toBe(0)
+			expect(#News.near({ flag, fire }, 0, 301, false, News.SEES)).toBe(2)
 			expect(News.near({ flag, fire }, 0, 0, true)).toEqual({ fire })
 			-- What she does again is another game each time.
 			local bath, race = { kind = "again", what = "bath" }, { kind = "again", what = "race" }
@@ -591,7 +590,7 @@ return function(t)
 				w.h:Section(p, "Caps").sun = Firsts.sun(START) - 1
 				expect(week(w, p, 90) <= 360).toBe(true)
 				local days = 7
-				expect(#w.rose > days * News.daily(6, 90)).toBe(true)
+				expect(#w.rose > days * News.daily(6)).toBe(true)
 			end
 		)
 
@@ -652,7 +651,7 @@ return function(t)
 					expect(#w.rose - before <= 1).toBe(true)
 					if up and up.near then
 						found += 1
-						expect((up.x - w.base.x) ^ 2 + (up.z - w.base.z) ^ 2 <= News.FINDS ^ 2).toBe(true)
+						expect((up.x - w.base.x) ^ 2 + (up.z - w.base.z) ^ 2 <= News.SEES ^ 2).toBe(true)
 					elseif up then
 						far += 1
 					end

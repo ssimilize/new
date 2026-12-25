@@ -11,7 +11,7 @@
 	                "news <kind> <what>" (shared/News): then cap = the row whose cap it wears, key = the wild one it hangs over; forgotten when she
 	                joins, for another server counts them anew; near = one that is found: small, not to be seen from afar, gone when she goes on
 	          shown = { "<kind> <what>" }      the last News.KEEPS of those, newest last
-	          stood = { day, n, m }            so many of today hung over something that is used up once (News.STANDS); m = minutes played today
+	          stood = { day, n }               so many of today hung over something that is used up once (News.STANDS)
 	          knows = { ["wonder <land>"] = true, ["gold <recipe>"] = true, ["fire <land>"] = real day,
 	                ["giant <id>"] = true, ["need <hill>_<kind>"] = true, ["body <recipe>_<size>"] = true, ["love <line>"] = true }     what nobody else writes down
 	          stripes = { [place of Tasks] = bits }      the great weathers (content/Coats) in which she has won there
@@ -64,7 +64,7 @@ local SIDE = 650 -- studs from the middle of a land to its seams
 local DEEP = -100 -- studs: lower than this is a train, a dream, a hollow; Mount:Near looks at x and z only
 local QUIET = 300 -- seconds without anything new, and the next one does not wait for the sun
 local STAYS = 120 -- seconds she has at least for what she has just come to
-local AGAIN = 30 -- seconds until somebody looks again when there was nothing
+local AGAIN = 20 -- seconds until somebody looks again when there was nothing
 local ONCE = 12 -- players for whom a cap is chosen in one second
 local SLEEPS = Firsts.kinds() -- the kinds of tasks that sleep until their cap has hung
 local OPENS: { [string]: any } = {} -- [id of content/Opening] = the row of Firsts that is its cap
@@ -116,7 +116,7 @@ local Caps = {
 				sun = 0,
 				day = 0,
 				shown = {},
-				stood = { day = 0, n = 0, m = 0 },
+				stood = { day = 0, n = 0 },
 				knows = {},
 				stripes = {},
 				calls = {},
@@ -133,7 +133,6 @@ local wheres: { [string]: any } = {} -- [id] = Providers: who says where it is
 local known: { [string]: (any, string?) -> any } = {} -- Places: for those whose system has said nothing
 local places: { any } = {} -- every place of Tasks in an open land
 local moments: { [string]: (any) -> boolean } = {} -- Places.now
-local counted: { [any]: number } = {} -- up to when her minutes of today are written down
 local rests: { [any]: number } = {} -- until when she has time for one she has found, also when the sun rose meanwhile
 local dry: { [any]: number } = {} -- so many times in a row there was nothing for her; then the daily limit does not hold
 local tried: { [any]: number } = {} -- when it was asked in vain who calls her
@@ -254,11 +253,11 @@ local function weigh(player: any, at: any, now: number): (any, { [string]: any }
 		found
 end
 
--- What she has had today of what is used up once, and how long she has been here.
+-- What she has had today of what is used up once.
 local function today(save: any, now: number): any
 	local day = Calendar.day(now)
 	if save.stood.day ~= day then
-		save.stood = { day = day, n = 0, m = 0 }
+		save.stood = { day = day, n = 0 }
 	end
 	return save.stood
 end
@@ -277,12 +276,15 @@ local function fly(player: any, at: any, now: number, far: boolean): (boolean, b
 		up = found[row.id]
 	else
 		local seed, stood = player.UserId .. " " .. Firsts.sun(now), today(save, now)
+		local looks = if far then 0 else dry[player] or 0 -- so many looks round that found nothing
+		state.loose = looks > 0
 		local list = wants:List(player, at, save, state)
-		local first = (dry[player] or 0) < News.DRY -- a look round that found nothing: now anything will do
-		local full = stood.n >= News.daily(state.day, stood.m or 0) and (far or first)
-		local item =
-			News.pick(if far then list else News.near(list, at.x, at.z, full), save.shown, seed, full)
-		if item and not far and first and News.same(item, save.shown) then
+		local full = stood.n >= News.daily(state.day) and looks < News.DRY
+		if not far then
+			list = News.near(list, at.x, at.z, full, if looks > 0 then News.SEES else News.FINDS)
+		end
+		local item = News.pick(list, save.shown, seed, full)
+		if item and not far and looks == 0 and News.same(item, save.shown) then
 			item = nil
 		end
 		if item then
@@ -526,13 +528,6 @@ local function look()
 			fresh[player] = now -- she sees no cap from there, and is near none
 			continue
 		end
-		local minutes = (now - (counted[player] or now)) // 60
-		counted[player] = (counted[player] or now) + minutes * 60
-		if minutes > 0 then
-			local stood = today(save, now)
-			stood.m = (stood.m or 0) + minutes
-			ctx:Dirty(player, "stood")
-		end
 		local up = save.up
 		if up and Mount:Near(player, up.x, up.z, Rules.NEAR) and there(player, up) then
 			came(player, up.id)
@@ -668,7 +663,6 @@ function Caps.Init(context)
 	known, moments = Places.new(ctx), Places.now(ctx)
 	table.clear(fresh)
 	table.clear(tried)
-	table.clear(counted)
 	table.clear(rests)
 	table.clear(dry)
 	table.clear(stands)
@@ -736,7 +730,7 @@ end
 
 function Caps.PlayerAdded(player: any)
 	local save, now = ctx:Section(player), ctx:Now()
-	fresh[player], counted[player] = now, now
+	fresh[player] = now
 	if save.up and save.up.key then
 		save.up.key = nil
 		ctx:Dirty(player, "up")
@@ -758,7 +752,7 @@ end
 function Caps.PlayerRemoving(player: any)
 	heading:Forget(player)
 	stands[player], lost[player], fresh[player] = nil, nil, nil
-	tried[player], counted[player], rests[player], dry[player] = nil, nil, nil, nil
+	tried[player], rests[player], dry[player] = nil, nil, nil
 end
 
 return Caps

@@ -324,7 +324,7 @@ return function(t)
 		end
 		local today: { string }, kinds = {}, {}
 		local seen: { [string]: boolean } = {}
-		local out: any = { calls = {}, days = {}, caps = {}, gaps = {} } -- gaps: the longest time of a day without a cap, seconds
+		local out: any = { calls = {}, days = {}, caps = {}, gaps = {} } -- gaps: the longest time of a day with nothing to do and no cap in sight, seconds
 		bus:Subscribe("Caps.Woke", function(_, news)
 			table.insert(today, news.id)
 		end)
@@ -475,7 +475,7 @@ return function(t)
 				h.adapters._step()
 				hours += BEAT / 3600
 				local up = Caps:Up(p)
-				gap = if up then 0 else gap + BEAT
+				gap = if up or play > 0 then 0 else gap + BEAT
 				most = math.max(most, gap)
 				if play > 0 then
 					play -= BEAT
@@ -520,20 +520,24 @@ return function(t)
 		return most, where
 	end
 
-	local PLAYERS = { 20, 45, 90 }
-	if process.env.YEAR_ONLY == "52" then
-		PLAYERS = { 52 }
+	local function worst(out: any): number
+		local most = 0
+		for _, seconds in out.gaps do
+			most = math.max(most, seconds)
+		end
+		return most
 	end
-	-- YEAR_RULE="dry base1 more1 base2 more2 base3 more3": another daily limit, to compare
+
+	local PLAYERS = { 20, 45, 52, 90 }
+	local SOON = 360 -- seconds: never longer without the next cap in sight
+	-- YEAR_RULE="dry before-day-30 after": another daily limit, to compare; dry = 99: it always holds
 	if process.env.YEAR_RULE then
 		local News, n = t.Shared("Caps", "News"), {}
 		for word in string.gmatch(process.env.YEAR_RULE, "%d+") do
 			table.insert(n, tonumber(word))
 		end
 		News.DRY = n[1]
-		for row = 1, 3 do
-			News.DAILY[row].n, News.DAILY[row].more = n[row * 2], n[row * 2 + 1]
-		end
+		News.DAILY[1].n, News.DAILY[2].n = n[2], n[3]
 	end
 
 	-- ─── The table ───────────────────────────────────────────────────────────────────────
@@ -564,8 +568,11 @@ return function(t)
 
 	local NOTES = {
 		"One cap of the endless row hangs in the sky with each sunrise; between two of them she finds one where she walks, within 300 studs. Of what is used up once",
-		"(champion, family, flag, page, gold, stripe, body, love, toy, dream) two a day and one more for every 15 minutes of play until day 14, then for every 45,",
-		"from day 30 on one a day and one more after an hour. There are some 420 such things in three lands; seven a day would be gone by day 90.",
+		"(champion, family, flag, page, gold, stripe, body, love, toy, dream) two a day until day 30, then one, however long she plays: there are some 420 such things",
+		"in three lands, seven a day would be gone by day 90. When a look round finds nothing, the next one 20 seconds later also takes what she has only not done today,",
+		"up to 400 studs away; the third looks past the daily limit. That is the smallest rule that keeps every evening under six minutes. The others that were counted:",
+		"the limit alone: up to 10 minutes with 52 and 15 with 90 minutes a day; one more for every 15 minutes of play (idea of lane start): 8 minutes with 52 (90 not counted to the end);",
+		"the limit lifted at once when nothing is there: 7 and 15 minutes, and up to five days without anything new.",
 		"",
 		if BUILDS
 			then ""
@@ -596,7 +603,7 @@ return function(t)
 		local out = {
 			"# Half a year of mornings: what is new on each day",
 			"",
-			"Written by `NEWS_TABLE=1 lune run scripts/runtime/worker -- systems/caps/tests/year.spec.luau`; do not edit. Three players, alone, who start on the day of",
+			"Written by `NEWS_TABLE=1 lune run scripts/runtime/worker -- systems/caps/tests/year.spec.luau`; do not edit. Four players, alone, who start on the day of",
 			"the release and do nothing but follow the caps and what calls them. The real rules (`content/Firsts`, `content/Opening`, `caps/News`, `caps/Wants`) on the rows of the",
 			"game **as it stands today**: three lands, what is not built is not there. How fast somebody grows, the way (90 s, 20 s to one that is found), the play (120 s)",
 			"and that she takes another friend along once a week and with every new family are guesses. She finds nothing by herself, so everything is used up as fast as it can be; the real one has more time.",
@@ -607,8 +614,8 @@ return function(t)
 			"",
 			"## In short",
 			"",
-			"| Minutes a day | Last sleeper woken | Longest without anything new, to day 60 | From day 60 | Longest with nothing but first times of friends |",
-			"|---|---|---|---|---|",
+			"| Minutes a day | Last sleeper woken | Longest without anything new, to day 60 | From day 60 | Longest with nothing but first times of friends | Longest on one evening with nothing to do and no cap in sight |",
+			"|---|---|---|---|---|---|",
 		}
 		for _, minutes in PLAYERS do
 			local run_ = runs[minutes]
@@ -628,12 +635,14 @@ return function(t)
 			table.insert(
 				out,
 				string.format(
-					"| %d | day %d | %d days | %d days | %d days |",
+					"| %d | day %d | %d days | %d days | %d days | %d min %02d s |",
 					minutes,
 					last,
 					early,
 					late,
-					most
+					most,
+					worst(run_) // 60,
+					worst(run_) % 60
 				)
 			)
 		end
@@ -725,7 +734,7 @@ return function(t)
 		return table.concat(out, "\n") .. "\n"
 	end
 
-	local only: string? = process.env.YEAR_ONLY -- "20", "45", "90" or "same": this player alone, the whole takes two minutes on a busy PC
+	local only: string? = process.env.YEAR_ONLY -- "20", "45", "52", "90" or "same": this player alone, the whole takes two minutes on a busy PC
 
 	-- YEAR_SHOW=1: what is new in each month, and its longest gap.
 	local function show(name: string, out: any)
@@ -785,6 +794,7 @@ return function(t)
 					local late = longest(out, 60, DAYS)
 					expect(early < 2).toBe(true)
 					expect(late < 4).toBe(true)
+					expect(worst(out) <= SOON).toBe(true)
 				end
 			)
 		end
@@ -800,6 +810,7 @@ return function(t)
 				show("same three", out)
 				expect(longest(out, 1, 60) < 2).toBe(true)
 				expect(longest(out, 60, DAYS) < 4).toBe(true)
+				expect(worst(out) <= SOON).toBe(true)
 			end
 		)
 

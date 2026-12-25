@@ -8,20 +8,20 @@
 	  3. what has hung among the last KEEPS counts STALE less: first what she has not been shown
 	  4. inside a kind the one with the most worth, then the seed (her and the sunrise): two players side by side see different ones
 
-	  5. what stands there for ever is used up once (STANDS): at most News.daily(own day, minutes) of it a real day, then what comes by itself or
+	  5. what stands there for ever is used up once (STANDS): at most News.daily(own day) of it a real day, then what comes by itself or
 	     grows again. Whoever plays for two hours would else have seen all of it after a month (tests/year)
 	  6. it is never a list of chores: one of them hangs in the sky from far away, that of the sunrise. All others are found: they are over
 	     something within FINDS studs of her, and gone when she is more than LEAVES away (server)
 
-	  News.pick(list, shown, seed, full?) -> item | nil       full = she has had her News.daily(own day, minutes) today
+	  News.pick(list, shown, seed, full?) -> item | nil       full = she has had her News.daily(own day) today
 	      list = { { kind, what, x, z, land, worth = 0..1, id?, cap? } }      what she could do today; id = a row of content/Firsts, cap =
 	             the row whose cap it wears
 	      shown = { "kind what" }, the newest last
 	  News.same(item, shown) -> boolean     it is of the kind of the last one (rule 1)
 	  News.key(item) -> "kind what"         News.id(item) -> the id of its cap: that of a row of content/Firsts, or "news kind what"
 	  News.show(shown, key)                 it hangs now: into the list, the oldest one out
-	  News.daily(day, minutes) -> n         so many of what is used up, after so many minutes of play today
-	  News.near(list, x, z, full?) -> list  what she can find from there; full = nothing that is used up once
+	  News.daily(day) -> n                  so many of what is used up
+	  News.near(list, x, z, full?, reach?) -> list  what she can find from there; full = nothing that is used up once; reach = FINDS
 	  News.proof(topic, news) -> key | nil, ..  this has just been done, wherever she was. TOPICS = those to listen to
 	  News.fresh(topic, news) -> boolean    this was something she had never seen: the quiet begins anew (NEW = those to listen to)
 	  News.cap(up) -> { cap = { cloth, trim, pattern } }       how a cap that hangs looks (up = profile.Caps.up): the one of its row, or of its kind
@@ -45,14 +45,12 @@ local News = {}
 News.WAITS = 24 -- with twenty-one kinds each has had its turn after at most so many
 News.STALE = 5
 News.KEEPS = 30
--- Before this own day so many a day, and one more after so many minutes of play. There are some 420 of them in three lands: seven a day are gone by day 90.
-News.DAILY = {
-	{ before = 14, n = 2, more = 15 },
-	{ before = 30, n = 2, more = 45 },
-	{ before = math.huge, n = 1, more = 60 },
-}
-News.DRY = 1 -- so many looks round (one every half a minute) without anything, and the daily limit does not hold
-News.FINDS, News.LEAVES = 300, 480 -- studs
+-- Before this own day so many a day, however long she plays. There are some 420 of them in three lands: seven a day would be gone by day 90.
+News.DAILY = { { before = 30, n = 2 }, { before = math.huge, n = 1 } }
+-- When nothing is there she looks round again after 20 seconds. After one look without anything the next takes what she has not done today and what she can just see (SEES),
+-- also of the kind of the last one; after DRY of them the daily limit does not hold either. So it is never longer than six minutes (tests/year).
+News.DRY = 2
+News.FINDS, News.SEES, News.LEAVES = 300, 400, 480 -- studs
 News.STANDS = {
 	champion = true,
 	family = true,
@@ -181,20 +179,20 @@ function News.pick(list: { any }, shown: { string }, seed: any, full: boolean?):
 	return best
 end
 
-function News.daily(day: number, minutes: number?): number
+function News.daily(day: number): number
 	for _, row in News.DAILY do
 		if day < row.before then
-			return row.n + (minutes or 0) // row.more
+			return row.n
 		end
 	end
 	return 1
 end
 
-function News.near(list: { any }, x: number, z: number, full: boolean?): { any }
-	local near = {}
+function News.near(list: { any }, x: number, z: number, full: boolean?, reach: number?): { any }
+	local near, far = {}, reach or News.FINDS
 	for _, item in list do
 		local may = not full or not News.STANDS[item.kind]
-		if may and (item.x - x) ^ 2 + (item.z - z) ^ 2 <= News.FINDS ^ 2 then
+		if may and (item.x - x) ^ 2 + (item.z - z) ^ 2 <= far ^ 2 then
 			table.insert(near, item)
 		end
 	end
