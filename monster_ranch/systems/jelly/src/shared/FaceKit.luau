@@ -11,6 +11,7 @@ local V = Vector3.new
 local rad, sin, cos, pi = math.rad, math.sin, math.cos, math.pi
 local R = Face.R
 local PINK, LIP, LASH, SHADOW = 0xFF8CCB, 0xFF7CC2, 0x7A3A8C, 0xC79CFF
+local BERRY = 0x5A1048
 
 -- A round piece of the skin of a ball, its middle to +z: `wide` degrees from the middle to its edge.
 local function cap(Shape: Any, r: number, wide: number, colour: Any, sides: number): Any
@@ -28,15 +29,15 @@ local function skin(x: number, z: number): number
 	return Face.skin(x, z + Face.MOUTH.Z) - Face.MOUTH.Y
 end
 
--- The laugh: a soft D, its straight side to the eyes, the corners up. How far the rim is from the middle of the hole.
-local WIDE = 33
+-- The laugh: round below, a soft hollow above, the corners up. How far the rim is from the middle of the hole.
+local WIDE = 32
 local function laugh(a: number): number
 	local dx, dz = sin(a), cos(a)
-	local r = 14
+	local r = 12
 	while r < 60 do
 		local x, z = dx * r, dz * r
-		local u = (x / WIDE) ^ 2
-		if u >= 1 or z > 18.5 + 5 * u or z < 23.5 * u - 21 * math.sqrt(1 - u) then
+		local p = math.abs(x) / WIDE
+		if p >= 1 or z > 13 + 8 * p * p or z < 21 * p ^ 4 - 25 * math.sqrt(1 - p ^ 3) then
 			break
 		end
 		r += 0.25
@@ -57,7 +58,7 @@ local function own(mix: Any, x: number, z: number): Any
 end
 
 -- A mouth: the skin swells around it like the muzzle of a kitten, a thin lip of the same jelly, the gullet, a tongue.
-local function mouth(make: Any, rim: (number) -> number, corner: number): Any
+local function mouth(make: Any, rim: (number) -> number, corner: number, tongue: { number }): Any
 	local Shape = make.Shape
 	local mix = Shape.Colour.mix
 	local rims = {}
@@ -99,28 +100,38 @@ local function mouth(make: Any, rim: (number) -> number, corner: number): Any
 	local out = ring(far, function(u)
 		return far(u) + 17
 	end, function(v)
-		return 6.4 * (0.5 + 0.5 * cos(v * pi)) - 3.6 * v ^ 2 -- it goes under, so that no edge is seen
+		return 6.4 * (0.5 + 0.5 * cos(v * pi)) - 9 * v ^ 3 -- it goes under, into the heart: her skin is clear
 	end, 10, PINK, true)
 	out:Paint(function(x, _, z)
 		return own(mix, x, z)
 	end)
-	local throat = ring(
-		function()
-			return 12
+	-- Inside: a bowl of dark berry, closed, so that nobody sees through her. Round the way of the bell (radius 17) it stays over her skin.
+	local throat = Shape.sheet(1, 1, {
+		cells = { 48, 12 },
+		thick = 0.8,
+		colour = BERRY,
+		at = function(u, v)
+			local turn = 0.5 - u * 1.02 -- it closes over itself, under the tongue
+			local a = turn * 2 * pi
+			local edge = far(turn % 1)
+			local r = edge * math.max(v, 0.02)
+			local x, z = sin(a) * r, cos(a) * r
+			local down = 4.2 * (1 - v ^ 3) + 13 * math.max(0, 1 - (r / 16.5) ^ 2) ^ 0.8 * (1 - v ^ 6)
+			return x, skin(x, z) + 5.6 - down + up(x) * v * v, z
 		end,
-		far,
-		function(v)
-			return 5.6 - 9 * (1 - v) ^ 2
-		end,
-		4,
-		0xB8327C
-	)
+	}):Soft(180)
 	throat:Paint(function(x, _, z)
-		local tongue = math.clamp((1 - (x / 20) ^ 2 - ((z + 19) / 11) ^ 2) * 3, 0, 1)
-		local r = math.sqrt(x * x + z * z)
-		return mix(mix(0x6E1C5A, 0xC23C86, math.clamp((r - 12) / 12, 0, 1)), 0xFF9CC0, tongue)
+		local r = math.sqrt(x * x + z * z) / far(math.atan2(-x, z) % (2 * pi) / (2 * pi))
+		return mix(BERRY, 0xA02A72, math.clamp((r - 0.45) / 0.55, 0, 1) ^ 1.4)
 	end)
 	out:Add(throat)
+	-- The tongue: a cushion, darker towards the gullet.
+	local wide, long, z0 = tongue[1], tongue[2], tongue[3]
+	local soft = Shape.ball(V(wide, 9, long), 4):Soft(180)
+	soft:Paint(function(_, _, z)
+		return mix(0xFF9CC4, 0xF0609C, math.clamp(z / long + 0.5, 0, 1) ^ 1.5)
+	end)
+	out:Add(soft, 0, skin(0, z0) + 0.6, z0)
 	local lip = {}
 	for k = 1, 48 do
 		local a = (k - 1) / 48 * 2 * pi
@@ -207,24 +218,24 @@ return {
 		}
 	end,
 
-	-- A cheek is no pad: a light that lies in the jelly, soft towards its edge. `n` skins over each other, each a little smaller.
+	-- A cheek is no pad: a light that lies in the jelly, soft towards its edge. Eight faint skins over each other, each a little smaller.
 	["jelly/face_cheek"] = function(make: Any)
 		local Shape = make.Shape
 		local middle = Face.CHEEKS[2]
 		local pieces = {}
-		for n = 0, 4 do
-			local wide = 1 - n * 0.17
+		for n = 0, 7 do
+			local wide = 1.22 * math.acos(1 - 2 * (7.5 - n) / 8) / pi -- a bell curve, so that no edge is seen
 			local spot = Shape.sheet(1, 1, {
 				cells = { 24, 3 },
 				thick = 0.12,
-				colour = if n < 3 then 0xFF4F9E else 0xFF7DB4,
+				colour = 0xFF4796,
 				at = function(u, v)
 					local a = -u * 2 * pi
 					local x, z = sin(a) * 19 * wide * v, cos(a) * 14 * wide * v
-					return x, Face.skin(x + middle.X, z + middle.Z) - middle.Y + 0.5 + n * 0.14, z
+					return x, Face.skin(x + middle.X, z + middle.Z) - middle.Y + 0.5 + n * 0.08, z
 				end,
 			}):Soft(180)
-			pieces[n + 1] = make.Craft.piece(spot, "Neon", { transparency = 0.8 })
+			pieces[n + 1] = make.Craft.piece(spot, "Neon", { transparency = 0.91 })
 		end
 		return pieces
 	end,
@@ -238,13 +249,15 @@ return {
 
 	-- A small round O, for whatever bubble comes out of it.
 	["jelly/face_o"] = function(make: Any)
-		return { make.Craft.piece(mouth(make, round, 0), "SmoothPlastic", { reflectance = 0.06 }) }
+		return {
+			make.Craft.piece(mouth(make, round, 0, { 15, 10, -7 }), "SmoothPlastic", { reflectance = 0.06 }),
+		}
 	end,
 
 	-- She laughs, and one sees that she has one tooth.
 	["jelly/face_laugh"] = function(make: Any)
-		local out = mouth(make, laugh, 4)
-		local x, z = 6.5, 16.6
+		local out = mouth(make, laugh, 4, { 31, 19, -12 })
+		local x, z = 6.5, 11.6
 		out:Add(
 			make.Shape
 				.box(V(6.4, 6, 4.6), { round = 2.1, steps = 3, cells = 2, colour = Goo.CREAM })
