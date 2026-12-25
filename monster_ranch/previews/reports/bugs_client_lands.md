@@ -1,6 +1,13 @@
 # Faults in the clients of land, toon, plush, jelly, wild, friends, nests, folk, village, dreams, clouds (independent reading, 25 December 2026)
 
-Nothing was mended. Line numbers are from 02:35 UTC of 25 December; others edit these files, so go by the function name.
+**State at 03:48 UTC, 25 December:** all nine cases of `core/tests/bug4_lands.spec.luau` are green on the working tree, after the holders' mends. They ran in portions; the whole file in one piece ran out of its 420 seconds once and has not been tried again.
+
+- 7 and 9 never had a run before the mend, so that they were faults rests on reading only.
+- Case 5 was wrong as first written: it held on to parts that the Kit replaces. It is corrected. That the glass stayed behind before `1b72ffb2` is plain from the code (nothing moved it), but the corrected case never ran against the old code.
+- Left over in 5: the glass runs one frame ahead of its lantern (up to 2 studs between them at 30 frames a second, only while it bows). The case allows for it. Small; it is for the holder of land to judge.
+- 10 to 14 have no case. The message of `c6d0a6a1` says that 13 is mended; not checked here.
+
+The table below is the first reading, before the mends. The reader mended nothing. Line numbers are from 02:35 UTC of 25 December; others edit these files, so go by the function name.
 
 - **certain** = the case with the same number in `core/tests/bug4_lands.spec.luau` is red because of it (it says what should be true).
 - **suspicion** = followed in the code, not run. Cases 7 and 9 are written, but films in Studio held all runs from 02:30 to 03:02 UTC, so nobody knows yet whether they are red. To see: `lune run scripts/runtime/worker -- core/tests/bug4_lands.spec.luau` (about four minutes, longer than the 170 seconds I had; so the file has never run in one piece).

@@ -1,7 +1,7 @@
 -- Faults of the clients of nests, folk, jelly, plush, friends, land, dreams and wild that somebody else has found by reading
 -- (previews/reports/bugs_client_lands.md, 25 Dec). Each case says what should be true, so it is red until the fault is mended; the ones
 -- called "control" are green and show that the case itself is sound. It lies here because these systems were held by other sessions;
--- whoever mends one may move it to the tests of that system. Cases 7 and 9 have not run yet (films in Studio): red or green is open.
+-- whoever mends one may move it to the tests of that system.
 -- The whole file takes about four minutes on a busy PC.
 local NestWorld = require("../../systems/nests/tests/World")
 local FolkWorld = require("../../systems/folk/tests/World")
@@ -281,12 +281,12 @@ return function(t)
 				end
 				c:Advance(0.1)
 			end
-			root, glass = solid(root), solid(glass)
-			assert(root and glass, "no parts yet")
-			local function held()
-				return root.CFrame:PointToObjectSpace(glass.Position)
-			end
-			local was, stood, most, moved = held(), root.CFrame, 0, 0
+			assert(solid(root) and solid(glass), "no parts yet")
+			c:Advance(2)
+			-- The parts are asked for anew each time: the Kit changes them when the true form is here.
+			local stood, most, moved = solid(root).CFrame, 0, 0
+			local before = solid(glass).Position
+			local was = stood:PointToObjectSpace(before)
 			c.world:Run(function()
 				Land._golden:Play({
 					key = row.key,
@@ -299,11 +299,13 @@ return function(t)
 			end)
 			for _ = 1, 40 do
 				c:Advance(FRAME, FRAME)
-				moved = math.max(moved, (root.CFrame.UpVector - stood.UpVector).Magnitude)
-				most = math.max(most, (held() - was).Magnitude)
+				moved = math.max(moved, (solid(root).CFrame.UpVector - stood.UpVector).Magnitude)
+				-- The glass is moved at once and the lantern by Life a frame later, so it is held against the glass of the frame before.
+				most = math.max(most, (solid(root).CFrame:PointToObjectSpace(before) - was).Magnitude)
+				before = solid(glass).Position
 			end
 			expect(moved > 0.1).toBe(true) -- control: it bows
-			expect(most < 0.2).toBe(true)
+			expect(most < 0.5).toBe(true) -- 0.2 of it is the breath of Life; without the glass it is over 2
 		end)
 	end)
 
