@@ -94,6 +94,19 @@ function Server:Code(player): string?
 	return save and Look.code(Rules.look(save))
 end
 
+-- Whoever comes back after hours is told of a piece when the first two minutes are over: they belong to her friends, to what was
+-- made meanwhile and to the giant. It is hers at once all the same. In her first evening nothing waits.
+local ASKED = { tailor = true, shop = true, hearts = true, parcel = true, test = true } -- she pressed for it a moment ago
+local came: { [any]: number }, later: { [any]: { () -> () } } = {}, {}
+local function announce(player: any, say: () -> ())
+	if came[player] and ctx:Exact() - came[player] < Config.AWAY.quiet then
+		later[player] = later[player] or {}
+		table.insert(later[player], say)
+	else
+		say()
+	end
+end
+
 -- A piece from anywhere: a parcel, a season, a milestone. False when she has it already or it does not exist.
 function Server:Give(player, path: string, why: string?): boolean
 	local save = ctx:Section(player)
@@ -115,9 +128,16 @@ function Server:Give(player, path: string, why: string?): boolean
 		ctx:Dirty(player, "owned", more)
 		table.insert(paths, more)
 	end
-	ctx.Net:Fire(player, "Got", { paths = paths, why = why or "gift" })
 	for _, one in paths do
 		ctx.Bus:Publish("Got", player, { path = one, why = if one == path then why or "gift" else "set" })
+	end
+	-- What she has just asked for is answered at once.
+	if ASKED[why or "gift"] then
+		ctx.Net:Fire(player, "Got", { paths = paths, why = why or "gift" })
+	else
+		announce(player, function()
+			ctx.Net:Fire(player, "Got", { paths = paths, why = why or "gift" })
+		end)
 	end
 	return true
 end
@@ -255,6 +275,14 @@ function Server.Init(context)
 		for player in late do
 			tell(player)
 		end
+		for player, list in later do
+			if ctx:Exact() - came[player] >= Config.AWAY.quiet then
+				later[player] = nil
+				for _, say in list do
+					say()
+				end
+			end
+		end
 	end)
 	ctx.Bus:Subscribe("Changed", show.Changed)
 end
@@ -282,6 +310,8 @@ function Server.PlayerAdded(player)
 	if own.wish and Rules.owns(own, own.wish) or own.wish and not Rows.ById[own.wish] then
 		own.wish = false
 	end
+	-- (`since` is written by from.come at the first time: before it there is no "back".)
+	came[player] = if own.since > 0 and ctx:Now() - own.since > Config.AWAY.after then ctx:Exact() else nil
 	from.come(player, own)
 	tell(player)
 	-- A piece that is no longer in the game leaves the bag quietly; another one takes its place in the sky.
@@ -295,6 +325,7 @@ end
 function Server.PlayerRemoving(player)
 	shone[player], dances[player] = nil, nil
 	told[player], late[player] = nil, nil
+	came[player], later[player] = nil, nil
 	show.Leave(player)
 	from.leave(player)
 	ctx:Global().looks["u" .. player.UserId] = nil

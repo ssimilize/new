@@ -194,5 +194,43 @@ return function(t)
 			expect(studio:Has(p, Rows.From["sewn/toon/hole2"][1].path)).toBe(true)
 			expect(studio:Has(p, Rows.From["friend/budling"][1].path)).toBe(true)
 		end)
+
+		it(
+			"in her first evening she is told at once, back after a night only when two minutes are over",
+			function()
+				local h, p, studio = start()
+				local piece = Rows.From["friend/budling"][1].path
+				h:Advance(5)
+				tell(h, "Friends.Joined", p, { id = "m1", line = "budling", way = "ring" })
+				expect(#h:Events(p, "HeroStudio.Got")).toBe(1)
+				local again = h:Rejoin(p, 9 * 3600)
+				local before = #h:Events(again, "HeroStudio.Got")
+				h:Advance(40)
+				tell(h, "Hills.Over", again, { key = "g_toon_1", land = "toon", share = 1 })
+				local hill = Rows.From["hill/g_toon_1"][1].path
+				expect(studio:Has(again, hill)).toBe(true) -- hers at once
+				h:Advance(80)
+				expect(#h:Events(again, "HeroStudio.Got")).toBe(before)
+				h:Advance(10)
+				expect(#h:Events(again, "HeroStudio.Got")).toBe(before + 1)
+				expect(h:LastEvent(again, "HeroStudio.Got").payload.paths).toEqual({ hill })
+				-- What she buys herself is answered at once, however short she has been here.
+				local shopper = h:Rejoin(again, 9 * 3600)
+				h:System("Bag"):Add(shopper, "star", "all", 1000, "test")
+				h:Advance(3)
+				local had = #h:Events(shopper, "HeroStudio.Got")
+				local day = t.Content("Calendar").day(h.kernel.Clock.Now())
+				h:Call(shopper, "HeroStudio.Buy", {
+					path = Rules.offer(h:Section(shopper, "HeroStudio"), "shop", day)[1],
+				})
+				expect(#h:Events(shopper, "HeroStudio.Got")).toBe(had + 1)
+				expect(studio:Has(shopper, piece)).toBe(true)
+				-- Whoever leaves before it was told: nothing breaks, and it is hers.
+				local short = h:Rejoin(shopper, 9 * 3600)
+				tell(h, "Hills.Over", short, { key = "g_toon_2", land = "toon", share = 1 })
+				h:Leave(short)
+				h:Advance(130)
+			end
+		)
 	end)
 end

@@ -18,5 +18,7 @@ return {
 	SHOW = 40, -- so long one stands there when others wait
 	SHOW_MOST = 300, -- and so long when nobody does
 	SHINE = 20, -- between two awakenings
+	-- Who first came more than `after` seconds ago is told of a new piece at the earliest `quiet` seconds after joining
+	AWAY = { after = 6 * 3600, quiet = 125 },
 	THROWS = { jump = true, great = true, mama = true, along = true }, -- flights that carry parcels
 }
