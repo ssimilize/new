@@ -315,13 +315,14 @@ function Thorn:Step(dt: number, now: number, see: any)
 	if play.step == "done" and self.time % 3 < dt then
 		self:_burst("hearts", s:Head().Position + V3(0, 80, 0), 5)
 	end
-	s:Help(T, play, now, T.RING)
+	s:Help(T, play, now)
 end
 
 function Thorn:Mood(play: any, now: number): any
 	local s, t, since = self.s, self.time, now - play.at
 	local pose: any = { up = 0, nod = 0, look = 0, roll = 0, ear = { 0, 0 }, face = "asleep" }
 	local paw = "paw" .. ((play.round - 1) % 2 + 1)
+	self.sore = if play.step == "wedge" then paw else nil -- it trembles when somebody asks
 	local out, share = T.breath(now)
 	if play.step == "wedge" then
 		-- it breathes with its whole head, and the breath stumbles

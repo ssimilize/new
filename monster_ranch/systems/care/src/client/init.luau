@@ -181,7 +181,7 @@ function Care.Start()
 				for land, one in views do
 					local mine = see(land)
 					if mine and mine.key == key and one.built then
-						return one.kind:Mood(mine.play, now)
+						return one.s:Answer(one.kind:Mood(mine.play, now), one.kind.sore)
 					end
 				end
 				return nil

@@ -19,3 +19,5 @@ over its head. Whoever steps in is in; the size a step needs is the size that wo
 - Whoever has to go is paid for what she did; back again within the same care she gets the rest and the treats. Only the end closes the day.
 - A player already in somebody else's round of equal lights keeps it; one whose round in the ring was ended by a fight gets hers again.
 - A care that is finished after the next sunrise shines until the sunrise after it.
+- Whoever is in the ring sees one button, over the place where something is to be done, with the body it takes in it. A press sends nothing: at once
+  the giant looks at her (a sore paw trembles), puffs fly to the place and the ladder is tapped. One player alone can finish each of the three.

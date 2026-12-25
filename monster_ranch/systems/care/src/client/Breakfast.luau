@@ -541,7 +541,7 @@ function Breakfast:Step(dt: number, now: number, see: any)
 	self:_mouth(play, now)
 	self:_film(play, now)
 	self:_hot(play)
-	s:Help(B, play, now, B.RING)
+	s:Help(B, play, now)
 end
 
 -- How it lies: hungry, sniffing, all eyes, happy.

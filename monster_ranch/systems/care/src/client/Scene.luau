@@ -13,7 +13,10 @@
 		s:Look(x, z) -> degrees                      its nose towards that place of the site
 		s:Film(name, step) , s:Cut()                 a written shot for whoever is in the ring
 		s:Finger(size | nil)                         the silhouette that would help, for whoever does nothing
-		s:Help(kind, play, now, near)                that, by the hint of the kind, for whoever is that near
+		s:Help(kind, play, now)                      that, by the hint of the kind, for whoever is in the ring or just before it, and a button over the place where
+		                                             something is to be done, with the body it takes in it
+		s:Ask()                                      the button: an answer at once, whoever she is. It opens an eye, puffs fly there, the ladder is tapped
+		s:Answer(pose, paw?) -> pose                 what the giant does meanwhile, over its mood; paw = the one that trembles
 		s:Step(dt)   s:Destroy()
 ]]
 
@@ -26,10 +29,13 @@ local Site = require(ReplicatedStorage.Systems.Care.Site)
 local Scene = {}
 Scene.__index = Scene
 
+local BODIES = { "Kitten", "Horse", "House", "Hill" } -- who is needed
+local ANSWER = 1.9 -- seconds it looks at whoever has asked
 local STUFF = { plush = "@plush", jelly = "@jelly" }
 
 function Scene.new(ctx: any, see: any, site: any): any
-	return setmetatable({
+	local self = setmetatable({
+		clock = 0,
 		ctx = ctx,
 		see = see,
 		site = site,
@@ -38,6 +44,8 @@ function Scene.new(ctx: any, see: any, site: any): any
 		thrown = {},
 		stuff = STUFF[site.row.land] or "",
 	}, Scene) :: any
+	self:Name("care/puff")
+	return self
 end
 
 function Scene:Name(name: string): string
@@ -202,15 +210,88 @@ function Scene:Finger(size: number?)
 	end
 end
 
-function Scene:Help(kind: any, play: any, now: number, near: number)
+function Scene:Help(kind: any, play: any, now: number)
 	local me = self:Mine()
 	me.n, me.carry = 1, play.carry and play.carry["u" .. me.user]
-	local close = me.on or me.x * me.x + me.z * me.z < near * near
+	local close = me.on or kind.inside(self.site, me.x, me.z, me.hx, me.hz, 20) -- the ring as the server has it
 	local hint = if close then kind.hint(play, me, now, self.site) else nil
 	self:Finger(if hint and hint.size ~= me.size then hint.size else nil)
+	self.hint = hint
+	if hint then
+		local x, z = Site.out(self.site, hint.x, hint.z)
+		self.goal = Vector3.new(x, self.ctx:Get("Land"):Height(x, z), z)
+	end
+	self:_button(hint and hint.size)
+end
+
+function Scene:_button(size: number?)
+	if size == self.offered then
+		return
+	end
+	self.offered = size
+	if self.unoffer then
+		self.unoffer()
+		self.unoffer = nil
+	end
+	local Hud = self.ctx:Get("Hud")
+	if not size or not Hud then
+		return
+	end
+	local lead = Hud:Lead()
+	self.unoffer = Hud:Offer("care", {
+		icon = "paw",
+		picture = lead and { line = lead.line, form = size + 1, coat = lead.coat, stuff = lead.stuff },
+		text = BODIES[size + 1],
+		at = function()
+			return self.goal
+		end,
+		up = 7,
+		reach = 450, -- from everywhere in the ring
+		order = -1, -- whatever else lies there goes first
+		fn = function()
+			self:Ask()
+		end,
+	})
+end
+
+function Scene:Ask()
+	local hint = self.hint
+	if not hint or self.asked and self.clock - self.asked < 0.4 then
+		return
+	end
+	self.asked = self.clock
+	local at, size = self:Me()
+	local from = at + Vector3.new(0, 2 + size * 7, 0)
+	for n = 1, 4 do
+		self:Throw("care/puff", from, function()
+			return self.goal + Vector3.new(0, 4, 0)
+		end, 0.35 + n * 0.16, { high = 6 + n * 3, scale = 0.1 + n * 0.04 })
+	end
+	self.ctx.Stage.Sound:Play("asks", { at = self:Head().Position, volume = 1 })
+	self.pointed = nil
+	self:Finger(if hint.size ~= size then hint.size else nil)
+end
+
+function Scene:Answer(pose: any, paw: string?): any
+	local since = if self.asked then self.clock - self.asked else ANSWER
+	if not pose or since >= ANSWER then
+		return pose
+	end
+	local k = math.min(since * 8, 1) * math.min((ANSWER - since) * 3, 1)
+	local me = self:Mine()
+	local ear = pose.ear or { 0, 0 }
+	pose.face = if pose.face == "awake" then "awake" else "peek"
+	pose.look = (pose.look or 0) * (1 - k) + self:Look(me.x, me.z) * k
+	pose.nod = (pose.nod or 0) - 5 * k + 2 * k * math.sin(since * 9)
+	pose.ear = { ear[1] + 18 * k, ear[2] + 18 * k }
+	if paw then
+		pose[paw] = math.max(pose[paw] or 0, k * (6 + 2.5 * math.sin(since * 26)))
+	end
+	return pose
 end
 
 function Scene:Step(dt: number)
+	self.clock += dt
 	for n = #self.thrown, 1, -1 do
 		local one = self.thrown[n]
 		one.t += dt
@@ -241,6 +322,7 @@ end
 function Scene:Destroy()
 	self:Cut()
 	self:Finger(nil)
+	self:_button(nil)
 	for _, thing in self.things do
 		thing:Destroy()
 	end

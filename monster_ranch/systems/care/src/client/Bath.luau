@@ -297,7 +297,7 @@ function Bath:Step(dt: number, now: number, see: any)
 	elseif self.time % 0.7 < dt then -- soap on the water of the tub
 		self:_burst("bubbles", s:At(sin(self.time) * 18, 9, cos(self.time * 1.3) * 18).Position, 2)
 	end
-	s:Help(B, play, now, B.RING)
+	s:Help(B, play, now)
 end
 
 -- It likes it: it hums, it sighs, one leg kicks along; and it cannot stand that one place.
