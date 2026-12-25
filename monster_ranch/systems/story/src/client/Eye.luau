@@ -7,11 +7,14 @@
 		                                                glow() lets the light on the shoulder flare; done() when it was seen
 		eye:Step(dt) -> over: boolean
 		eye:Destroy()
-	The hands are taken for HOLDS seconds, not longer (BUILD.md: six at most).
+	The hands are taken for HOLDS seconds, not longer (BUILD.md: six at most). While the ground hums something else may have begun, a
+	fight or a lap: then the lid stays shut until she is free, and after PATIENT seconds it does so for today. Whoever takes her out of
+	the middle of it gets her. In both cases she has not seen it, and it comes another time.
 ]]
 
 local HUM = 2.6 -- seconds in which one still walks about and wonders what that is
 local HOLDS = 5.6
+local PATIENT = 8
 local OPENS, SEES, SHUTS = 0.9, 2.5, 4.3 -- within these
 
 local Eye = {}
@@ -23,7 +26,8 @@ local function smooth(k: number): number
 end
 
 function Eye.new(ctx: any, place: any, glow: () -> (), done: () -> ()): any
-	local self = setmetatable({ ctx = ctx, place = place, glow = glow, done = done, time = 0 }, Eye) :: any
+	local self =
+		setmetatable({ ctx = ctx, place = place, glow = glow, done = done, time = 0, waits = 0 }, Eye) :: any
 	ctx.Stage.Sound:Play("purr", { at = place.At.Position, pitch = 0.4 })
 	return self
 end
@@ -36,10 +40,16 @@ function Eye:_camera(): CFrame
 	return CFrame.lookAt(from.Position, (at * CFrame.new(0, 2.3, 0)).Position)
 end
 
-function Eye:_take()
+-- false: somebody else has her.
+function Eye:_take(): boolean
 	local Mount, Hud = self.ctx:Get("Mount"), self.ctx:Get("Hud")
 	if Mount then
-		Mount:Take("film")
+		local function lost()
+			self.lost = true
+		end
+		if Mount:Busy() or Mount:Take("film", lost) == false then
+			return false
+		end
 	end
 	if Hud then
 		Hud:Quiet("film", true)
@@ -56,6 +66,7 @@ function Eye:_take()
 		size = 5,
 		film = true,
 	})
+	return true
 end
 
 function Eye:_give()
@@ -73,6 +84,10 @@ function Eye:_give()
 end
 
 function Eye:Step(dt: number): boolean
+	if self.lost then
+		self:_give()
+		return true
+	end
 	local was = self.time
 	self.time += dt
 	local Stage, at = self.ctx.Stage, self.place.At.Position
@@ -83,7 +98,11 @@ function Eye:Step(dt: number): boolean
 		Stage.Sound:Play("giant.breath", { at = at })
 		Stage.Ground:Jolt(at, 0.3)
 	elseif on(HUM) then
-		self:_take()
+		if not self:_take() then
+			self.time = was
+			self.waits += dt
+			return self.waits > PATIENT
+		end
 	elseif on(HUM + OPENS) then
 		self.place.Look(SHUTS - OPENS)
 		Stage.Sound:Play("giant.look", { at = at })

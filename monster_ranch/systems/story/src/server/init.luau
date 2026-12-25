@@ -232,6 +232,35 @@ local function ready(player: any): boolean
 		and not Ring:Of(player)
 end
 
+-- She is in the fight of somebody else on this bridge: one of them is enough in one picture, and hers comes right after.
+local function visits(foe: any, Wild: any)
+	foe.guest = true
+	if foe.key and Wild then
+		Wild:Remove(foe.key, "story")
+		foe.key = nil
+	end
+end
+
+-- A friend who comes a little later walks into the fight that has just begun, once for each. -> true: Ring is being asked
+local function late(player: any, foe: any, Ring: any): boolean
+	if foe.asks then
+		return true
+	end
+	foe.asked = foe.asked or {}
+	for other, hers in foes do
+		local fight = other ~= player and hers.fight and Ring:Of(other)
+		if fight and fight.id == hers.fight and not foe.asked[fight.id] and party:Friends(player, other) then
+			foe.asked[fight.id], foe.asks = true, true
+			task.spawn(function() -- Ring asks Roblox once more, and that takes a moment
+				pcall(Ring.Enter, Ring, player, fight.id)
+				foe.asks = nil
+			end)
+			return true
+		end
+	end
+	return false
+end
+
 local function bridge(player: any, now: number)
 	local save = ctx:Section(player)
 	if not save.seen.mama or save.seen.friend then
@@ -259,8 +288,17 @@ local function bridge(player: any, now: number)
 		end
 		return
 	end
+	local fight = Ring and Ring:Of(player)
+	if
+		fight
+		and fight.id ~= foe.fight
+		and not foe.guest
+		and Mount:Near(player, Config.BRIDGE.x, Config.BRIDGE.z, Config.NEAR * 2)
+	then
+		visits(foe, Wild)
+	end
 	if foe.guest then
-		if Ring and Ring:Of(player) then
+		if fight then
 			return
 		end
 		foe.guest = nil -- and there it sits again: one for her as well
@@ -308,7 +346,7 @@ local function bridge(player: any, now: number)
 	end
 	if now < foe.at or not Mount:Near(player, Config.BRIDGE.x, Config.BRIDGE.z, Config.NEAR) then
 		return
-	elseif Mount:Busy(player) or Ring and Ring:Of(player) then
+	elseif Mount:Busy(player) or fight or Ring and late(player, foe, Ring) then
 		return
 	end
 	foe.at = now + Config.AGAIN
@@ -324,12 +362,7 @@ local function bridge(player: any, now: number)
 		})
 	for index, friend in all do
 		if index > 1 and foe.fight and Ring:Of(friend) then
-			local hers = foes[friend]
-			hers.guest = true
-			if hers.key and Wild then -- one of them is enough in one picture
-				Wild:Remove(hers.key, "story")
-				hers.key = nil
-			end
+			visits(foes[friend], Wild)
 		end
 	end
 	if not foe.fight then

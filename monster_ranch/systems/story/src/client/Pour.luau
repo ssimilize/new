@@ -113,8 +113,11 @@ function Pour:_go()
 		if from then
 			Stage.Fx:Burst("stars", from + V(0, 3, 0), { size = 3 })
 		end
-		if Mount then
-			Mount:Take("pour")
+		-- While the server answered a fight or a lap may have begun: then it happens without a picture.
+		if Mount and (Mount:Busy() or Mount:Take("pour", function()
+			self:_give()
+		end) == false) then
+			return
 		end
 		if Hud then
 			Hud:Quiet("pour", true)
