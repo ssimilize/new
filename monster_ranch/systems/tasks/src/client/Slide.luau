@@ -13,6 +13,23 @@ local GAP, HIGH, CLOUD, ROOM = 5.4, 8.5, 1.05, 3.4 -- studs: from cloud to cloud
 local PIECES, L = 4, 40 -- the chute is the passage of system burrow
 local FROM, FAR = 6, 146 -- studs down the chute, in at one end, out at the other
 local THINGS = 16
+-- What counts under her meanwhile. She has not been put down there, so for mount she is still in the meadow: without this the last guard of
+-- the camera lifts the eye out of the chute until it stands above the grass (film of 24 Dec 2026: three seconds of one colour).
+local WORLD = {
+	inside = true,
+	ground = function(): number
+		return Plan.UNDER
+	end,
+	floor = function(): any
+		return nil
+	end,
+	push = function(x: number, z: number): (number, number)
+		return x, z
+	end,
+	roof = function(): number
+		return 1e4
+	end,
+}
 local LOST = { "toon/lost_key", "toon/lost_button", "toon/lost_thimble", "toon/lost_spool", "toon/lost_boot" }
 -- what comes flying, by who lives where she goes to
 local FLIES = {
@@ -206,6 +223,7 @@ local function begin(now: any)
 	end
 	ride.dark = ctx.Stage.Light:Push("task_slide", { exposure = -0.4, vignette = 0.45 }, 0.05)
 	shelf.Mount:Take("slide")
+	shelf.Mount:World(WORLD)
 	ride.film = ctx.Stage.Camera:Take({
 		name = "Tasks.Slide",
 		priority = 18,
@@ -238,6 +256,7 @@ local function finish()
 	for _, id in was.rooms do
 		ctx:Get("Land"):Roof(id, nil)
 	end
+	shelf.Mount:World(nil)
 	was.film:Release(0)
 	was.dark:Release(0.5)
 	shelf.Mount:Give("slide")

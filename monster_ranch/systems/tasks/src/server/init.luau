@@ -331,10 +331,19 @@ local function alone(player: any): boolean
 	return shelf.Friends.Team ~= nil and #shelf.Friends:Team(player) < 2 or shelf.Big:Pool(player) < 4
 end
 
+-- Its Hill is up and walks: there is no nose to tickle.
+local function gone(id: string): boolean
+	local Hills = places[id].hill and shelf.Hills
+	local up = Hills and Hills:Awake()
+	return up ~= nil and up ~= false and up.key == places[id].hill
+end
+
 function Tasks:Open(land: string, player: any?): { any }
 	local list, single = {}, player ~= nil and alone(player)
 	for id, row in ctx:Global().open do
-		local shut = player and Sleep.still(player, row.kind) or single and Config.KINDS[row.kind].bodies
+		local shut = gone(id)
+			or player and Sleep.still(player, row.kind)
+			or single and Config.KINDS[row.kind].bodies
 		if row.land == land and not shut then
 			table.insert(list, {
 				id = id,

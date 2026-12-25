@@ -30,7 +30,7 @@ end
 local function finish(shelf: any, place: any, now: any)
 	local helped = {}
 	for player, one in wets[place.id] do
-		if one.helped and player.Parent then
+		if one.helped and shelf.Mount:Where(player) then
 			table.insert(helped, player)
 		end
 	end
@@ -82,7 +82,7 @@ function WetRun.Tick(shelf: any, place: any, now: any, seconds: number)
 		end
 	end
 	for player, one in mine do
-		local at = player.Parent and shelf.Mount:Where(player)
+		local at = shelf.Mount:Where(player) -- nil: she has left
 		if not at or not shelf.Mount:Lead(player) then
 			dry(place, now, player)
 			show = true
