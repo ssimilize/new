@@ -1,6 +1,6 @@
 --[[
 	Street: what the biggest underpants of the world do to the street below them, and what comes back when they are off (lands/toon.md 5).
-	Under them it is evening at noon, and seven sunflowers hang their heads. Off comes the cloth: the sun is back, and one after the other
+	In their shadow it is evening at noon, the deeper in the more, and seven sunflowers hang their heads. Off comes the cloth: the sun is back, and one after the other
 	lifts her head, once around the street, each with her note. From then on they look after whoever walks by, and sleep at night.
 
 		local street = Street.new(ctx, parent)
@@ -10,6 +10,7 @@
 		street:Destroy()
 ]]
 
+local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Story.Config)
 local Thing = require(script.Parent.Minute.Thing)
@@ -19,7 +20,9 @@ local SEEN = 420 -- studs from the street in which they stand there
 local PIECES, LONG = 4, 5 -- of a stalk, and how long each is
 local EACH, RISES, BOWS = 0.36, 0.9, 1.3 -- seconds from one to the next; to lift a head; to let it hang
 local NEAR = 46 -- studs in which she looks after somebody
-local REACH = { x = 74, z = 46, high = 78 } -- the room below the cloth, from its middle
+-- The shadow of the cloth: half as wide as this, thrown from so high over the street; so many studs in from its rim it is all there, and in
+-- so many seconds. No further away than FAR, however low the sun stands.
+local CLOTH = { x = 74, z = 46, high = 78, deep = 25, seconds = 1.2, far = 120 }
 
 -- Where they stand, once around the street from the seam of the east: x, z, size.
 local PLACES = {
@@ -35,14 +38,14 @@ local NOTES = { 0, 2, 4, 7, 9, 12, 16 } -- half tones over the first bell
 -- How far each piece of the stalk leans forward, and the head on top of it, in degrees: awake, and with her head hanging.
 local AWAKE, HANGS = { 1, -3, -4, -2, -10 }, { 4, 14, 32, 38, -6 }
 
+-- What lies in it, and half of that at the most: the sun on the hills behind it stays as it is, and so does the sky. (Until the first play in
+-- Studio the whole picture turned to night with one step.)
+local MOST = 0.5
 local DUSK = {
-	bright = 1.15,
 	exposure = -0.5,
 	contrast = 0.1,
 	tint = Color3.fromRGB(206, 190, 255),
 	shade = Color3.fromRGB(112, 98, 168),
-	sunGlow = 0.2,
-	rays = 0,
 }
 
 local V, rad, sin, clamp = Vector3.new, math.rad, math.sin, math.clamp
@@ -104,19 +107,36 @@ function Street:_clear()
 	self.built = false
 end
 
--- It is evening for whoever stands below the cloth, not for who sees it from the road. At night it is dark anyway.
-function Street:_dusk(roof: boolean, eye: Vector3)
-	local more = if self.dusk then 1.12 else 1 -- one step to and fro at the edge does not flicker
-	local below = roof
-		and ((eye.X - WASHING.x) / REACH.x) ^ 2 + ((eye.Z - WASHING.z) / REACH.z) ^ 2 < more
-		and eye.Y < self.flowers[1].at.Y + REACH.high
-	if below and not self.dusk then
+-- How deep in the shadow of the cloth a place is: 0 at its rim, 1 from `deep` studs in. The sun stands where the engine has it, so it is the
+-- same shadow that lies on the grass.
+function Street.Shade(at: Vector3, floor: number, sun: Vector3): number
+	local up = CLOTH.high - (at.Y - floor)
+	if up <= 0 or sun.Y <= 0.05 then
+		return 0
+	end
+	local way = V(sun.X, 0, sun.Z) * (up / sun.Y)
+	if way.Magnitude > CLOTH.far then
+		way = way.Unit * CLOTH.far
+	end
+	local x, z = (at.X + way.X - WASHING.x) / CLOTH.x, (at.Z + way.Z - WASHING.z) / CLOTH.z
+	return clamp((1 - math.sqrt(x * x + z * z)) * CLOTH.z / CLOTH.deep, 0, 1)
+end
+
+-- It is evening for whoever stands in that shadow, not for who sees it from the road. At night it is dark anyway.
+function Street:_dusk(roof: boolean, eye: Vector3, from: Vector3?)
+	local share = 0
+	if roof then
 		local Land = self.ctx:Get("Land")
 		if not Land.Dark or Land:Dark() < 0.4 then
-			self.dusk = self.ctx.Stage.Light:Push("pants", DUSK, 1.6)
+			local at = if from then (eye + from) / 2 else eye
+			share = MOST * Street.Shade(at, self.flowers[1].at.Y, Lighting:GetSunDirection())
 		end
-	elseif not below and self.dusk then
-		self.dusk:Release(if roof then 1.4 else 0.7)
+	end
+	if share > 0 then
+		self.dusk = self.dusk or self.ctx.Stage.Light:Push("pants", DUSK, CLOTH.seconds)
+		self.dusk:To(share, CLOTH.seconds)
+	elseif self.dusk then
+		self.dusk:Release(0.7)
 		self.dusk = nil
 	end
 end
@@ -200,7 +220,7 @@ function Street:Step(dt: number, now: Now)
 		self.roof, self.since, self.woken = now.roof, 0, not now.roof
 	end
 	self.since += dt
-	self:_dusk(now.roof and near and not now.film, now.eye)
+	self:_dusk(now.roof and near and not now.film, now.eye, now.from)
 	if not near then
 		return
 	end
