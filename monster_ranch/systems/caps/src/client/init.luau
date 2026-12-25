@@ -2,12 +2,13 @@
 	Caps, client: the cap that hangs for me. The caps of others are not shown; they are not even known here.
 
 	  Caps:Cap(id, parent?) -> cap        the cap of a row of content/Firsts, to be put on somebody or on a line (Cap.luau)
-	  Caps:Up() -> { id, land, x, z } | nil
+	  Caps:Up() -> { id, land, x, z, cap?, key? } | nil       id = a row of content/Firsts, or "news <kind> <what>" (shared/News)
 	Store     profile.Caps.up
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Firsts = require(ReplicatedStorage.Content.Firsts)
+local News = require(ReplicatedStorage.Systems.Caps.News)
 local Cap = require(script.Cap)
 local Kite = require(script.Kite)
 
@@ -52,7 +53,7 @@ local started = false
 local function changed(now: any)
 	local before = up
 	up = now or nil
-	local row = up and Firsts.ById[up.id]
+	local row = up and News.cap(up)
 	if not row then
 		lower()
 	elseif kite and before and before.id == up.id then

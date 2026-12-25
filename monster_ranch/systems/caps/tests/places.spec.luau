@@ -33,9 +33,34 @@ return function(t)
 					end
 				end
 			end
+			-- These hang only while their moment is there: below.
 			table.sort(nowhere)
 			-- A name in here: its system calls Caps:Register(id, fn) in Start, or it gets a line in caps/src/server/Places.
-			expect(nowhere).toEqual({})
+			expect(nowhere).toEqual({ "hiccups", "onYourBack", "row", "stowaway", "yawn" })
+
+			-- One of each of them, and it has a place.
+			h:System("Odd"):Begin(her, "onYourBack")
+			expect(Caps:Place(her, "onYourBack") ~= nil).toBe(true)
+			local Home = h:System("Home")
+			local slot = Home:Add(her, "home_brick", 0, 40)
+			local piece = Home:Pieces(her)[slot]
+			piece.recipe, piece.size = "home_tower", 3
+			expect(Caps:Place(her, "row") ~= nil).toBe(true)
+			local toon = Lands.ById.toon
+			local key = h:System("Wild"):Spawn({
+				line = "bubblin",
+				stuff = "ink",
+				size = 0,
+				x = toon.x + 200,
+				z = toon.z + 200,
+				r = 0,
+				way = "hiccups",
+				life = 60,
+			})
+			expect(key ~= nil).toBe(true)
+			expect(Caps:Place(her, "hiccups").land).toBe("toon")
+			h:System("Care"):Need("toon", "g_toon_1", "breakfast")
+			expect(Caps:Place(her, "care").land).toBe("toon")
 		end)
 	end)
 end

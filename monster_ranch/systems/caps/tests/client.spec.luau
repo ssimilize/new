@@ -25,7 +25,7 @@ return function(t)
 			},
 		})
 		w.p = w.h:Join()
-		w.at[w.p] = { x = 9, y = 0, z = -9000 }
+		w.at[w.p] = { x = -600, y = 0, z = -600 }
 		w.h:Step()
 		w.c = t.ClientHarness.new(w.h, w.p, { clients = { "big", "land", "folk", "caps" } })
 		w.workspace = w.c.world.workspace
@@ -64,7 +64,7 @@ return function(t)
 			local up = w.Up()
 			w.at[w.p] = { x = up.x + 20, y = 0, z = up.z }
 			w.c:Advance(1.5, 1 / 10)
-			w.at[w.p] = { x = 9, y = 0, z = -9000 }
+			w.at[w.p] = { x = -600, y = 0, z = -600 }
 		end
 		return w
 	end

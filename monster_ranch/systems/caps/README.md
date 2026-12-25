@@ -1,6 +1,6 @@
 # Caps
 
-Half the world has been asleep since the Baron took the Big. At every sunrise of the land (every 24 minutes) one nightcap flies up and hangs like a
+Half the world has been asleep since the Baron took the Big. At every sunrise of the land (`Lands.DAY`) one nightcap flies up and hangs like a
 kite over something she has never done; when she comes, it comes down and somebody is awake. Rules: `design/wild/NUMBERS.md` 21.1. Rows, their order,
 what proves them and what they need: `content/Firsts.luau`. **A new thing to do is a row there and a place here; caps itself does not change.**
 
@@ -9,10 +9,25 @@ what proves them and what they need: `content/Firsts.luau`. **A new thing to do 
 - Then at every sunrise at which none hangs, and at once when she leaves her ranch on a new real day (05:00 UTC). That one is the cap of the
   next sunrise brought forward: the sunrise after it brings none, also when she has come to it already. The sunrises of the days she was
   not here do not add up: the first cap of the day waits until she is out and can see it fly.
-- What opens while she plays (`opens`: the bell, the giants, the dreams, the cup) goes before all older sleepers, one a real day. Whoever first comes
-  after that day meets it in its place in the list.
+- **Five minutes without anything new** (`QUIET`: no cap, first time, page, Hill, wonder, heart, step, new rival; `News.NEW`) and the next one does
+  not wait for the sun. Like her stamping it is never more than one sunrise ahead, however many come: with seven evenings of 52 minutes in which
+  she finds nothing by herself there are never six minutes without one (`tests/news.spec`). What she has just come to has her for two minutes at least.
+- A large thing (`opens`: care, giants, night, cup, dreams ..) has its cap only once it has **called** her (below); on that day it goes before all sleepers,
+  and one that hung there makes room.
+- Never somebody who is not there: rows whose moment comes and goes (hiccups, stowaway, on your back, the row at home, shadow, yawn, care) have a place only
+  while it is there (`Places`), and those with `others` in `content/Firsts` only when somebody else is.
 - It waits as long as it likes, also over night. She is there at 40 studs (and half her body): it comes down, played or not. Done without going there: down as well.
 - Nobody knows for half a minute where its thing is: another one flies instead, and this one gets its turn again later.
+
+## When nobody sleeps any more
+The row goes on for ever: over what is most worthwhile for HER today (`shared/News` which, `server/Wants` what there is). A guest's wish, a wonder she has not
+seen, a Hill she has never helped, a family she lacks or a way to one, a flag, a first time one of her three lacks, a page, a golden thing, a sleeper she has
+walked past. Never the same kind twice in a row, never the same thing within thirty as long as there is another, only what she can do now with the lights she
+has. Such a cap has the id `news <kind> <what>` and looks like its kind; a place wears the cap its sleeper had.
+
+## What calls her
+Once a real day `content/Opening.invite` is asked: the large things call one at a time, three own days apart, two lands seven (`NUMBERS.md` 22.25). `calls` = own
+day of each, `call` = the one now, topic `Called`. What she has done by herself, and every land she has stood in, is ticked off. It closes nothing.
 
 ## What others call
 | Who | What | When |
@@ -20,6 +35,8 @@ what proves them and what they need: `content/Firsts.luau`. **A new thing to do 
 | whoever owns a row that is no kind of `tasks` | `Caps:Register(id, function(player, land) return { x = , z = } end)` | in `Start`, not in `Init` (the order of optional ones is open) |
 | `tasks` | `Caps:Awake(player, kind)` | before it offers, marks or begins a kind; false only for rows with `sleeps` |
 | `tasks` | `Caps:Wake(player, kind)` | a house stamps beside the sleeper, or she joins somebody's game; the next sunrise then brings none |
+| whoever knows one more thing to do | `Caps:RegisterNews(kind, function(player) return { { what = , x = , z = , worth = 0..1 } } end)` | the kind needs a line in `News.WORTH` and `LOOK` |
+| anybody | `Caps:Call(player)`, topic `Called { id, day, x, z }` | who calls her, and where it is |
 | `home`, `hud` | `profile.Caps.woken`, topic `Woke { id, n }` | the caps on her line, the page in the book |
 | anybody on the client | `Caps:Cap(id, parent)` -> `cap:At(cframe, scale)`, `cap:Destroy()` | a cap on a head (scale 1 = 2 studs wide) or on the line |
 

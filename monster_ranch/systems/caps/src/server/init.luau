@@ -1,9 +1,17 @@
 --[[
-	Caps, server: whose cap hangs now, who has woken, what still sleeps. The rows and their order: content/Firsts. A new row needs nothing here.
+	Caps, server: whose cap hangs now, who has woken, what still sleeps, and which large thing calls her. The rows and their order: content/Firsts,
+	content/Opening. A new row needs nothing here. After five minutes without anything new the next one does not wait for the sun. When nobody sleeps any more, the cap goes on for ever: over what is most worthwhile for her
+	today (Wants says what there is, shared/News which of it).
 
 	Save      woken = { [id] = own day }       done for the first time on that day of hers: its cap hangs on her line
 	          been = { [id] = true }           she came to its cap
-	          up = false | { id, land, x, z }  the one that hangs now; it waits, also over night
+	          up = false | { id, land, x, z, cap?, key? }  the one that hangs now; it waits, also over night. id = a row of Firsts, or
+	                "news <kind> <what>" (shared/News): then cap = the row whose cap it wears, key = the wild one it hangs over
+	          shown = { "<kind> <what>" }      the last News.KEEPS of those, newest last
+	          knows = { ["wonder <land>"] = true, ["gold <recipe>"] = true }     what nobody else writes down
+	          calls = { [id] = own day }       the large things (content/Opening) that have called her; lands also when she went there by herself
+	          call = false | { id, day, x?, z? }     the one that calls just now, until she is there or the next one calls; where it is
+	          asked = the last real day (Calendar.day) on which it was asked who calls
 	          sun = the last sunrise (Firsts.sun) that has had its turn; 0: the very first cap has not flown yet. One ahead: the next one
 	                brings nobody, because its cap flew this morning already or somebody was stamped awake
 	          day = the last real day (Calendar.day) that has had its first cap
@@ -17,10 +25,13 @@
 	  Caps:Register(id, fn(player, land | nil) -> { x, z } | nil) -> stop
 	                                           where this row is just now: in this land if it can be, with nil anywhere. Ask for me in Start,
 	                                           not in Init. Kinds of tasks need none; a row without a place is skipped
-	Topics    Rose { id, land, x, z }          Woke { id, n }
+	  Caps:RegisterNews(kind, fn(player) -> { { what, x, z, worth? } }) -> stop      something else to hang over; the kind has a WORTH in shared/News
+	  Caps:Call(player) -> { id, day, x?, z? } | nil         the large thing that calls her
+	Topics    Rose { id, land, x, z }          Woke { id, n }          Called { id, day, x?, z? }
 
 	Cheat     there is no action; place, size and time are known here
-	Cost      once a second one distance for each player; choosing only at a sunrise, on a new day and when a place is lost
+	Cost      once a second one distance for each player; choosing only at a sunrise, on a new day and when a place is lost; ONCE players at
+	          most in one second, for the sun rises for all of them at once
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -29,13 +40,26 @@ local Firsts = require(ReplicatedStorage.Content.Firsts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Opening = require(ReplicatedStorage.Content.Opening)
 local Providers = require(ReplicatedStorage.Packages.Providers)
+local News = require(ReplicatedStorage.Systems.Caps.News)
 local Rules = require(ReplicatedStorage.Systems.Caps.Rules)
 local Places = require(script.Places)
+local Wants = require(script.Wants)
 
 local ASKS = 5 -- seconds between two questions where it is now
 local LOST = 6 -- so many times nobody knows: it is gone, and the sunrise gives another one
 local MOVED = 6 -- studs
+local SIDE = 650 -- studs from the middle of a land to its seams
+local QUIET = 300 -- seconds without anything new, and the next one does not wait for the sun
+local STAYS = 120 -- seconds she has at least for what she has just come to
+local AGAIN = 30 -- seconds until somebody looks again when there was nothing
+local ONCE = 12 -- players for whom a cap is chosen in one second
 local SLEEPS = Firsts.kinds() -- the kinds of tasks that sleep until their cap has hung
+local OPENS: { [string]: any } = {} -- [id of content/Opening] = the row of Firsts that is its cap
+for _, row in Firsts.List do
+	if row.opens and row.built then
+		OPENS[row.opens] = OPENS[row.opens] or row
+	end
+end
 
 local Caps = {
 	Name = "Caps",
@@ -43,6 +67,9 @@ local Caps = {
 	-- What she has, and (Places) where everything is. None of them has to be there.
 	OptionalDependencies = {
 		"Big",
+		"Care",
+		"Chain",
+		"Chords",
 		"Clouds",
 		"Dusk",
 		"Folk",
@@ -54,15 +81,30 @@ local Caps = {
 		"Leap",
 		"Nests",
 		"Night",
+		"Odd",
 		"Plush",
+		"Stowaway",
 		"Story",
 		"Tasks",
 		"Toon",
+		"Village",
+		"Wild",
 	},
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { woken = {}, been = {}, up = false, sun = 0, day = 0 }
+			return {
+				woken = {},
+				been = {},
+				up = false,
+				sun = 0,
+				day = 0,
+				shown = {},
+				knows = {},
+				calls = {},
+				call = false,
+				asked = 0,
+			}
 		end,
 	},
 }
@@ -71,8 +113,11 @@ local ctx: any, Mount: any
 local wheres: { [string]: any } = {} -- [id] = Providers: who says where it is
 local known: { [string]: (any, string?) -> any } = {} -- Places: for those whose system has said nothing
 local places: { any } = {} -- every place of Tasks in an open land
+local moments: { [string]: (any) -> boolean } = {} -- Places.now
+local fresh: { [any]: number } = {} -- when something was new to her for the last time
+local wants: any = nil -- what there is when nobody sleeps
+local chosen = 0 -- so many caps have been chosen in this second
 local stands: { [any]: number } = {} -- from when on the very first cap may fly: her house has stood long enough
-local began: { [any]: number } = {} -- the real day on which something newly opened went first for her
 local lost: { [any]: number } = {} -- so many times nobody has known where the one that hangs is
 
 -- ─── What she has ────────────────────────────────────────────────────────────────────
@@ -107,7 +152,9 @@ end
 -- Where it is in this land; nil = anywhere. What its own system says counts, else what Places knows.
 local function asked(row: any, player: any, land: string?): any
 	local at
-	if wheres[row.id] then
+	if moments[row.id] and wheres[row.id] and not moments[row.id](player) then
+		return nil
+	elseif wheres[row.id] then
 		at = wheres[row.id]:List(player, land)[1]
 	elseif known[row.id] then
 		at = known[row.id](player, land)
@@ -140,73 +187,116 @@ local function hang(player: any, up: any)
 	lost[player] = nil
 end
 
-local function fly(player: any, at: any, now: number): boolean
-	local save, found = ctx:Section(player), {}
-	local Big, Friends, Home = ctx:GetSystem("Big"), ctx:GetSystem("Friends"), ctx:GetSystem("Home")
-	local friends = if Friends then Friends:List(player) else {}
-	local winners = 0
+-- What she is as far as content/Opening asks: own day, step of her home, friends who have won a fight.
+local function grown(player: any, now: number): (any, number)
+	local Friends, Home = ctx:GetSystem("Friends"), ctx:GetSystem("Home")
+	local friends, winners = if Friends then Friends:List(player) else {}, 0
 	for _, id in friends do
 		local one = Friends:Get(player, id)
 		winners += if one and one.memories and one.memories.fight then 1 else 0
 	end
-	local step = if Home then Home:Step(player) else 0
-	local mine = { day = own(player, now), step = step, winners = winners }
-	local state = {
+	local mine = { day = own(player, now), step = if Home then Home:Step(player) else 0, winners = winners }
+	return mine, #friends
+end
+
+-- All that decides about a row, for Firsts.lacks. found = where those that were asked are.
+local function weigh(player: any, at: any, now: number): (any, { [string]: any })
+	local save, found = ctx:Section(player), {}
+	local Big = ctx:GetSystem("Big")
+	local mine, friends = grown(player, now)
+	return {
 		done = save.woken,
 		been = save.been,
 		pool = if Big then Big:Pool(player) else 0,
-		friends = #friends,
-		step = step,
+		friends = friends,
+		step = mine.step,
 		hearts = hearts(player),
 		others = #ctx:Players() > 1,
+		-- One large thing at a time: its cap waits until it has called her.
 		open = function(id)
-			return Opening.open(id, now, mine)
+			return save.calls[id] ~= nil and Opening.open(id, now, mine)
 		end,
 		there = function(one)
-			found[one.id] = where(one, player, at.x, at.z)
+			found[one.id] = found[one.id] or where(one, player, at.x, at.z)
 			return found[one.id] ~= nil
 		end,
-	}
-	-- What opens while she plays is the first of its day; of two that open on one day the second waits until tomorrow. Whoever comes after
-	-- it had opened meets it in its place in the list: her very first cap is the race.
-	local today, came = Calendar.day(now), ctx:Meta(player).created or now
-	local row = if began[player] == today
-		then nil
-		else Rules.opened(Firsts.List, state, Firsts.lacks, function(one)
-			return not Opening.open(one.opens, came, { day = 0, step = math.huge, winners = math.huge })
-		end)
-	if row then
-		began[player] = today
+	},
+		found
+end
+
+local function fly(player: any, at: any, now: number): boolean
+	local save = ctx:Section(player)
+	local state, found = weigh(player, at, now)
+	-- What calls her goes before all sleepers, once; then those in the order of the list whom she has not met.
+	local row = save.call and OPENS[save.call.id]
+	if not row or save.been[row.id] or Firsts.lacks(row, state) then
+		row = Firsts.next(state)
 	end
-	row = row or Firsts.next(state)
-	if row then
-		local up = found[row.id]
+	local up
+	if row and not save.been[row.id] then
+		up = found[row.id]
+	else
+		local seed = player.UserId .. " " .. Firsts.sun(now)
+		local item = News.pick(wants:List(player, at, save, state), save.shown, seed)
+		if item then
+			News.show(save.shown, News.key(item))
+			ctx:Dirty(player, "shown")
+			up = {
+				id = News.id(item),
+				land = item.land,
+				x = item.x,
+				z = item.z,
+				cap = item.cap,
+				key = item.key,
+			}
+		end
+	end
+	if up then
 		hang(player, up)
+		fresh[player] = now
 		ctx.Bus:Publish("Rose", player, table.clone(up))
 	end
-	return row ~= nil
+	return up ~= nil
+end
+
+-- She has gone to what called her.
+local function answered(player: any, id: string?)
+	local save = ctx:Section(player)
+	if id and save.call and save.call.id == id then
+		save.call = false
+		ctx:Dirty(player, "call")
+	end
 end
 
 local function came(player: any, id: string)
-	local save = ctx:Section(player)
-	save.been[id] = true
-	ctx:Dirty(player, "been", id)
+	local save, row, now = ctx:Section(player), Firsts.ById[id], ctx:Now()
+	fresh[player] = math.max(fresh[player] or 0, now - QUIET + STAYS)
+	if row then
+		save.been[id] = true
+		ctx:Dirty(player, "been", id)
+		answered(player, row.opens)
+	end
 	if save.up and save.up.id == id then
 		hang(player, false)
 	end
 end
 
 -- It hangs where its thing is. True: there is nothing under it any more.
-local function follow(player: any, up: any): boolean
+local function follow(player: any, up: any, at: any): boolean
 	if not Lands.open(up.land) then
 		return true
 	end
 	local row = Firsts.ById[up.id]
-	local now = row and row.built and where(row, player, up.x, up.z)
+	local now
+	if row then
+		now = row.built and where(row, player, up.x, up.z)
+	else
+		now = wants:Stays(player, up, ctx:Section(player), (weigh(player, at, ctx:Now())))
+	end
 	if now then
 		lost[player] = nil
 		if (now.x - up.x) ^ 2 + (now.z - up.z) ^ 2 > MOVED ^ 2 then
-			hang(player, now)
+			hang(player, { id = up.id, land = now.land, x = now.x, z = now.z, cap = up.cap, key = now.key })
 		end
 		return false
 	end
@@ -220,6 +310,68 @@ local function skip(save: any, player: any, sun: number)
 	ctx:Dirty(player, "sun")
 end
 
+-- Where a large thing is, for whoever shows her the way: under its cap, or for a new land on the seam that leads there.
+local function lies(player: any, id: string, at: any): any
+	if OPENS[id] then
+		return where(OPENS[id], player, at.x, at.z)
+	end
+	local best, far = nil, math.huge
+	for _, seam in Lands.SEAMS do
+		local other = if seam.a == id then seam.b elseif seam.b == id then seam.a else nil
+		local d = (seam.x - at.x) ^ 2 + (seam.z - at.z) ^ 2
+		if other and Lands.open(other) and d < far then
+			best, far = seam, d
+		end
+	end
+	return best
+end
+
+-- Once a real day, when she is out or the sun rises: does a large thing call her today (NUMBERS.md 22.25)? What she has done by herself is ticked off.
+-- True: a cap has come down for it.
+local function invite(player: any, save: any, at: any, now: number): boolean
+	save.asked = Calendar.day(now)
+	ctx:Dirty(player, "asked")
+	local mine: any = grown(player, now)
+	mine.began = table.clone(save.calls)
+	for id, row in OPENS do
+		mine.began[id] = mine.began[id] or save.woken[row.id]
+	end
+	mine.there = function(id)
+		return not Opening.ById[id].land or Lands.open(id)
+	end
+	local id, room = Opening.invite(now, mine), false
+	if id then
+		local there = lies(player, id, at)
+		save.calls[id] = mine.day
+		save.call = { id = id, day = mine.day, x = there and there.x, z = there and there.z }
+		ctx:Dirty(player, "calls", id)
+		ctx:Dirty(player, "call")
+		if save.up and OPENS[id] and save.up.id ~= OPENS[id].id then
+			hang(player, false) -- one she has not gone to makes room, and hangs again another day
+			room = true
+		end
+		ctx.Bus:Publish("Called", player, table.clone(save.call))
+	end
+	return room
+end
+
+-- She stands in one of the later lands: whether it had called her or not, now she knows it.
+local function visits(player: any, save: any, at: any, now: number)
+	local land = Lands.at(at.x, at.z)
+	local row, world = Opening.ById[land], Lands.ById[land]
+	if math.max(math.abs(at.x - world.x), math.abs(at.z - world.z)) > SIDE then
+		fresh[player] = now -- in a dream, far outside of the map: the nearest land is no visit, and no cap is seen from there
+		return
+	elseif not row then
+		return
+	end
+	if not save.calls[land] then
+		save.calls[land] = own(player, now)
+		ctx:Dirty(player, "calls", land)
+	end
+	answered(player, land)
+end
+
 local function turn(player: any, save: any, at: any, now: number)
 	if save.sun == 0 then
 		if not stands[player] and housed(player) then
@@ -230,9 +382,18 @@ local function turn(player: any, save: any, at: any, now: number)
 		end
 	end
 	local sun, day = Firsts.sun(now), Calendar.day(now)
-	local sunrise, morning = Rules.due(save, sun, day, day > save.day and out(player, at))
-	if not sunrise and not morning then
+	local away = (day > save.day or day > save.asked) and out(player, at)
+	local sunrise, morning = Rules.due(save, sun, day, away)
+	local room = day > save.asked and (away or sunrise) and invite(player, save, at, now)
+	-- Nothing new for QUIET seconds: the cap of the next sunrise flies at once. Like her stamping it is never more than one ahead of the sun.
+	local quiet = not save.up and now - (fresh[player] or now) >= QUIET
+	if not sunrise and not morning and not quiet and not room then
 		return
+	elseif not save.up then
+		if chosen >= ONCE then
+			return -- her turn comes in the next second
+		end
+		chosen += 1
 	end
 	if sunrise then
 		save.sun = sun
@@ -242,7 +403,11 @@ local function turn(player: any, save: any, at: any, now: number)
 		save.day = day
 		ctx:Dirty(player, "day")
 	end
-	if not save.up and fly(player, at, now) and not sunrise then
+	if save.up then
+		return
+	elseif not fly(player, at, now) then
+		fresh[player] = now - QUIET + AGAIN -- there is nothing just now
+	elseif not sunrise then
 		skip(save, player, sun) -- the first of a new day is the one of the next sunrise, only earlier
 	end
 end
@@ -250,6 +415,7 @@ end
 local ticks = 0
 local function look()
 	ticks += 1
+	chosen = 0
 	local now = ctx:Now()
 	for _, player in ctx:Players() do
 		local save, at = ctx:Section(player), Mount:Where(player)
@@ -259,19 +425,28 @@ local function look()
 		local up = save.up
 		if up and Mount:Near(player, up.x, up.z, Rules.NEAR) then
 			came(player, up.id)
-		elseif up and ticks % ASKS == 0 and follow(player, up) then
+		elseif up and ticks % ASKS == 0 and follow(player, up, at) then
 			hang(player, false)
 			fly(player, at, now) -- the sunrise is not lost
 		end
+		visits(player, save, at, now)
 		turn(player, save, at, now)
 	end
 end
 
 local function done(player: any, row: any)
 	local save = player and ctx:Section(player)
-	if not save or save.woken[row.id] then
+	if not save then
 		return
 	end
+	answered(player, row.opens)
+	if save.woken[row.id] then
+		if save.up and save.up.id == row.id then
+			hang(player, false) -- a way to a friend that hung a second time
+		end
+		return
+	end
+	fresh[player] = ctx:Now()
 	save.woken[row.id] = own(player, ctx:Now())
 	ctx:Dirty(player, "woken", row.id)
 	if save.up and save.up.id == row.id then
@@ -282,6 +457,21 @@ local function done(player: any, row: any)
 		n += 1
 	end
 	ctx.Bus:Publish("Woke", player, { id = row.id, n = n })
+end
+
+-- Something of shared/News is done, wherever she was.
+local function proved(player: any, key: string?)
+	local save = player and key and ctx:Section(player)
+	if not save then
+		return
+	end
+	if save.up and save.up.id == "news " .. key then
+		hang(player, false)
+	end
+	if (string.match(key, "^wonder ") or string.match(key, "^gold ")) and not save.knows[key] then
+		save.knows[key] = true
+		ctx:Dirty(player, "knows", key)
+	end
 end
 
 -- ─── What everybody else may ask ─────────────────────────────────────────────────────
@@ -313,6 +503,15 @@ function Caps:Place(player: any, id: string): any
 	return row and where(row, player, if at then at.x else 0, if at then at.z else 0)
 end
 
+function Caps:Call(player: any): any
+	local save = ctx:Section(player)
+	return save and save.call or nil
+end
+
+function Caps:RegisterNews(kind: string, fn: (any) -> { any }): () -> ()
+	return wants:Register(kind, fn)
+end
+
 function Caps:Register(id: string, fn: (any, string?) -> any): () -> ()
 	assert(Firsts.ById[id], "no such row in content/Firsts: " .. tostring(id))
 	wheres[id] = wheres[id] or Providers.new("Caps." .. id)
@@ -325,10 +524,22 @@ function Caps.Init(context)
 	ctx = context
 	Mount = ctx:GetSystem("Mount")
 	table.clear(wheres)
-	known = Places.new(ctx)
+	known, moments = Places.new(ctx), Places.now(ctx)
+	table.clear(fresh)
 	table.clear(stands)
 	table.clear(lost)
-	table.clear(began)
+	wants = Wants.new(ctx, {
+		row = function(player, id)
+			local at = Mount:Where(player)
+			return at and where(Firsts.ById[id], player, at.x, at.z)
+		end,
+		places = function()
+			return places
+		end,
+		awake = function(player, kind)
+			return Caps:Awake(player, kind)
+		end,
+	})
 	local topics: { [string]: { any } } = {}
 	for _, row in Firsts.List do
 		if row.built then
@@ -345,6 +556,20 @@ function Caps.Init(context)
 			end
 		end)
 	end
+	for _, topic in News.TOPICS do
+		ctx.Bus:Subscribe(topic, function(player, news)
+			local one, two = News.proof(topic, news)
+			proved(player, one)
+			proved(player, two)
+		end)
+	end
+	for _, topic in News.NEW do
+		ctx.Bus:Subscribe(topic, function(player, news)
+			if player and News.fresh(topic, news) then
+				fresh[player] = ctx:Now()
+			end
+		end)
+	end
 	ctx:Every(1, look)
 end
 
@@ -356,6 +581,7 @@ end
 
 function Caps.PlayerAdded(player: any)
 	local save, now = ctx:Section(player), ctx:Now()
+	fresh[player] = now
 	local Tasks = ctx:GetSystem("Tasks")
 	for kind in if Tasks and Tasks.Ever then SLEEPS else {} do
 		if not save.woken[kind] and Tasks:Ever(player, kind) then
@@ -371,7 +597,7 @@ function Caps.PlayerAdded(player: any)
 end
 
 function Caps.PlayerRemoving(player: any)
-	stands[player], lost[player], began[player] = nil, nil, nil
+	stands[player], lost[player], fresh[player] = nil, nil, nil
 end
 
 return Caps

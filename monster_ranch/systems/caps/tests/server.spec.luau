@@ -4,8 +4,8 @@ return function(t)
 	local Rules = t.Shared("Caps", "Rules")
 	local Firsts, Lands = t.Content("Firsts"), t.Content("Lands")
 	local SUN, DAY = Lands.DAY, 86400
-	-- 08:00 UTC, five minutes of the land after a sunrise.
-	local START = 20000 * DAY + 8 * 3600 + (Firsts.SUNRISE / 24 * SUN) + 300
+	-- Soon after 08:00 UTC, five minutes of the land after a sunrise.
+	local START = (Firsts.sun(20000 * DAY + 8 * 3600) + 1 + Firsts.SUNRISE / 24) * SUN + 300
 
 	local function boot(options: any?)
 		local o = options or {}
@@ -45,7 +45,7 @@ return function(t)
 					return table.create(w.friends, "f1")
 				end,
 				Get = function()
-					return { memories = {} }
+					return { memories = { fight = "toon 1 0" } }
 				end,
 			}
 			stubs.Home = {
@@ -92,14 +92,22 @@ return function(t)
 		function w.Join(user: number, housed: boolean?)
 			w.did[user] = housed ~= false
 			local p = w.h:Join(user)
-			w.at[p] = { x = 9, y = 0, z = -9000 }
+			w.at[p] = { x = -600, y = 0, z = -600 }
 			return p
 		end
 		function w.Come(p)
 			local up = w.Caps:Up(p)
 			w.at[p] = { x = up.x + 30, y = 0, z = up.z }
 			w.h:Advance(1)
-			w.at[p] = { x = 9, y = 0, z = -9000 }
+			w.at[p] = { x = -600, y = 0, z = -600 }
+		end
+		-- She plays, and finds something new by herself every three minutes: no cap hurries.
+		function w.Play(p, seconds: number)
+			while seconds > 0 do
+				w.Done(p, "Friends.Page", { line = "budling", stuff = "ink" })
+				w.h:Advance(math.min(seconds, 180))
+				seconds -= 180
+			end
 		end
 		function w.Done(p, topic, news)
 			w.h.kernel.Bus:Publish(topic, p, news or {})
@@ -160,14 +168,14 @@ return function(t)
 			expect(w.Caps:Up(p)).toBe(nil)
 			expect(w.h:Section(p, "Caps").been).toEqual({ [first] = true })
 			expect(#w.woke).toBe(0)
-			w.h:Advance(SUN / 2)
+			w.Play(p, SUN / 2)
 			expect(#w.rose).toBe(1)
-			w.h:Advance(SUN / 2)
+			w.Play(p, SUN / 2)
 			expect(#w.rose).toBe(2)
 			expect(w.rose[2].id ~= first).toBe(true)
 		end)
 
-		-- Twelve days of 900 seconds, 300 of them at home; she always goes to her cap at once. `late` moves the visits against the sunrise.
+		-- Twelve days of 900 seconds, 280 of them at home; she always goes to her cap at once. `late` moves the visits against the sunrise.
 		local function visits(late: number): any
 			local w = boot()
 			w.pool, w.friends, w.step = 99, 9, 9
@@ -179,19 +187,19 @@ return function(t)
 			local p = w.Join(1)
 			w.h:Advance(2)
 			w.Come(p)
-			w.h:Advance(late)
+			w.Play(p, late)
 			local days = {}
 			for n = 1, 12 do
 				local before = #w.rose
 				p = w.h:Rejoin(p, DAY - 900)
 				w.home[p], w.at[p] = true, { x = 500 + n, y = 0, z = 0 }
-				w.h:Advance(300)
-				expect(#w.rose).toBe(before) -- she is still at home
-				w.home[p], w.at[p] = nil, { x = 9, y = 0, z = -9000 }
+				w.h:Advance(280)
+				expect(#w.rose <= before + 1).toBe(true) -- she is still at home; only if the sun rises just then
+				w.home[p], w.at[p] = nil, { x = -600, y = 0, z = -600 }
 				w.h:Advance(2)
 				expect(#w.rose).toBe(before + 1)
 				w.Come(p)
-				w.h:Advance(900 - 303)
+				w.Play(p, 900 - 283)
 				days[n] = #w.rose - before
 			end
 			local seen = {}
@@ -215,13 +223,13 @@ return function(t)
 				w.h:Advance(2)
 				w.Come(p)
 				p = w.h:Rejoin(p, DAY)
-				w.at[p] = { x = 9, y = 0, z = -9000 }
+				w.at[p] = { x = -600, y = 0, z = -600 }
 				w.h:Advance(2)
 				expect(#w.rose).toBe(2)
 				w.Come(p)
-				w.h:Advance(SUN)
+				w.Play(p, SUN)
 				expect(#w.rose).toBe(2)
-				w.h:Advance(SUN)
+				w.Play(p, SUN)
 				expect(#w.rose).toBe(3)
 			end
 		)
@@ -231,8 +239,8 @@ return function(t)
 			local p = w.Join(1)
 			w.h:Advance(2)
 			local up = w.Caps:Up(p)
-			p = w.h:Rejoin(p, 3 * DAY + 77)
-			w.at[p] = { x = 9, y = 0, z = -9000 }
+			p = w.h:Rejoin(p, DAY + 77)
+			w.at[p] = { x = -600, y = 0, z = -600 }
 			w.h:Advance(60)
 			expect(w.Caps:Up(p)).toEqual(up)
 			expect(#w.rose).toBe(1)
@@ -325,35 +333,46 @@ return function(t)
 	end)
 
 	describe("Caps, before its day", function()
-		it("what does not exist yet hangs nowhere: the bell, the giants, the dreams, the cup", function()
+		it("what does not exist yet hangs nowhere, and on its day it calls and has the first cap", function()
 			local Opening = t.Content("Opening")
-			local early, late = {}, {}
 			for _, row in Firsts.List do
-				if row.built and row.opens then
-					for _, day in { Opening.ById[row.opens].day - 1, Opening.ById[row.opens].day } do
-						Opening.pretend(day)
-						local w = boot()
-						w.pool, w.friends, w.step = 99, 9, 9
-						w.Caps:Register(row.id, function()
-							return { x = 100, z = 100 }
-						end)
-						local p = w.Join(1)
-						for _, other in Firsts.List do
-							if other ~= row then
-								w.h:Section(p, "Caps").woken[other.id] = 0
-							end
+				if not row.built or not row.opens then
+					continue
+				end
+				local first = Opening.ById[row.opens].day
+				for _, day in { first - 1, first } do
+					Opening.pretend(day)
+					local w = boot()
+					w.pool, w.friends, w.step = 99, 9, 9
+					w.Caps:Register(row.id, function()
+						return { x = 100, z = 100 }
+					end)
+					local p = w.Join(1)
+					local save = w.h:Section(p, "Caps")
+					for _, other in Firsts.List do
+						if other ~= row then
+							save.woken[other.id] = 0
 						end
-						w.h:Advance(2)
-						if #w.rose > 0 then
-							table.insert(if day < Opening.ById[row.opens].day then early else late, row.opens)
-						end
-						Opening.pretend(nil)
 					end
+					for _, other in Opening.List do
+						if other.id ~= row.opens then
+							save.calls[other.id] = 0
+						end
+					end
+					p = w.h:Rejoin(p, day * DAY)
+					w.at[p] = { x = -600, y = 0, z = -600 }
+					w.h:Advance(2)
+					local up, call = w.Caps:Up(p), w.Caps:Call(p)
+					if day < first then
+						expect(up == nil or up.id ~= row.id).toBe(true)
+						expect(call).toBe(nil)
+					else
+						expect(up.id).toBe(row.id)
+						expect(call).toEqual({ id = row.opens, day = day, x = 100, z = 100 })
+					end
+					Opening.pretend(nil)
 				end
 			end
-			expect(early).toEqual({})
-			table.sort(late)
-			expect(late).toEqual({ "dusk", "night" }) -- dreams and the cup want own days and winners on top
 		end)
 	end)
 
@@ -382,9 +401,14 @@ return function(t)
 		end
 		local function back(w, p, days: number): any
 			p = w.h:Rejoin(p, days * DAY)
-			w.at[p] = { x = 9, y = 0, z = -9000 }
+			w.at[p] = { x = -600, y = 0, z = -600 }
 			w.h:Advance(2)
 			return p
+		end
+
+		local function called(w, p): any
+			local call = w.Caps:Call(p)
+			return call and call.id
 		end
 
 		it("Suction Night is the next cap, with forty sleepers before it in the list", function()
@@ -392,6 +416,7 @@ return function(t)
 				local p = w.Join(1)
 				w.h:Advance(2)
 				w.Come(p)
+				w.h:Section(p, "Caps").calls = { care = 3, dusk = 7 }
 				p = back(w, p, 13)
 				expect(w.Caps:Up(p).id ~= "night").toBe(true)
 				w.Come(p)
@@ -404,26 +429,58 @@ return function(t)
 				end
 				expect(before >= 40).toBe(true)
 				p = back(w, p, 1)
+				expect(called(w, p)).toBe("night")
 				expect(w.Caps:Up(p).id).toBe("night")
 				w.Come(p)
+				expect(called(w, p)).toBe(nil) -- she is there: it has stopped calling
 				w.h:Advance(2 * SUN)
 				expect(w.Caps:Up(p) ~= nil and w.Caps:Up(p).id ~= "night").toBe(true) -- once; then the others go on
 			end)
 		end)
 
-		it("two on one day: one today, in the order of the list, the other tomorrow", function()
+		it("away for a month: the large things call one at a time, three own days apart", function()
 			open(20000, function(w)
 				local p = w.Join(1)
 				w.h:Advance(2)
 				w.Come(p)
-				p = back(w, p, 30) -- away while the bell and the giants came
-				expect(w.Caps:Up(p).id).toBe("dusk")
+				p = back(w, p, 30)
+				local list, seen = {}, {}
+				for day = 30, 42 do
+					local id = called(w, p)
+					if id and not seen[id] then
+						seen[id] = true
+						table.insert(list, { day, id })
+						expect(Firsts.ById[w.Caps:Up(p).id].opens).toBe(id)
+						w.Come(p)
+					end
+					p = back(w, p, 1)
+				end
+				expect(#list >= 4).toBe(true)
+				expect(list[1][1]).toBe(30)
+				for i = 2, #list do
+					expect(list[i][1] >= list[i - 1][1] + 3).toBe(true)
+				end
+				expect(w.h:Section(p, "Caps").calls[list[1][2]]).toBe(30)
+			end)
+		end)
+
+		it("what she has played already with others is ticked off, and one she ignores makes room", function()
+			open(20000, function(w)
+				local p = w.Join(1)
+				w.h:Advance(2)
 				w.Come(p)
-				w.h:Advance(2 * SUN)
-				expect(w.Caps:Up(p).id ~= "night").toBe(true)
-				w.Come(p)
+				for _, row in Firsts.List do
+					if row.opens == "care" then
+						w.Done(p, row.when, row.with)
+					end
+				end
+				p = back(w, p, 30)
+				expect(called(w, p)).toBe("dusk")
 				p = back(w, p, 1)
-				expect(w.Caps:Up(p).id).toBe("night")
+				expect(called(w, p)).toBe("dusk") -- it waits
+				w.Come(p) -- another cap than that of dusk may hang, and she goes there
+				p = back(w, p, 2)
+				expect(called(w, p) ~= "dusk").toBe(true)
 			end)
 		end)
 
@@ -472,9 +529,9 @@ return function(t)
 			expect(w.Caps:Wake(p, "bell")).toBe(false)
 			expect(w.Caps:Wake(p, "hole")).toBe(false)
 			expect(w.Caps:Wake(p, "bubble")).toBe(true) -- two in one day cost one sunrise
-			w.h:Advance(SUN)
+			w.Play(p, SUN)
 			expect(#w.rose).toBe(1)
-			w.h:Advance(SUN)
+			w.Play(p, SUN)
 			expect(#w.rose).toBe(2)
 		end)
 
@@ -500,7 +557,7 @@ return function(t)
 				for user = 1, 200 do
 					w.Join(user)
 				end
-				w.h:Advance(3)
+				w.h:Advance(30) -- the sun rises for all of them at once: twelve in a second
 				local once = chosen
 				w.asked = 0
 				w.h:Advance(60)

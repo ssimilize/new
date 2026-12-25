@@ -4,6 +4,9 @@
 
 	  Places.new(ctx) -> { [id] = fn(player, land) -> { x, z } | nil }      in this land; nil = not there, or its system is not in this release
 
+	Places.now(ctx) -> { [id] = fn(player) -> boolean }      rows whose moment has to be there, also when their system has named the place: no cap
+	                                                         sends her to somebody who is not there
+
 	What never moves gives the same place for every land: caps looks itself in which one it lies.
 ]]
 
@@ -120,9 +123,15 @@ function Places.new(ctx: any): { [string]: (any, string?) -> any }
 		pearls = fixed("Jelly", "Place", function(Place)
 			return Place.BUBBLE
 		end),
-		hiccups = fixed("Jelly", "Place", function(Place)
-			return Place.TUBS
-		end),
+		hiccups = function(_, land) -- only where one has them now
+			local Wild, world = land and ctx:GetSystem("Wild"), Lands.ById[land]
+			for _, one in if Wild then Wild:Near(world.x, world.z, 925) else {} do
+				if one.way == "hiccups" and Lands.at(one.x, one.z) == land then
+					return { x = one.x, z = one.z }
+				end
+			end
+			return nil
+		end,
 		-- In every land
 		seesaw = function(player, land)
 			local Leap = land and ctx:GetSystem("Leap")
@@ -130,7 +139,10 @@ function Places.new(ctx: any): { [string]: (any, string?) -> any }
 			return list[player.UserId % math.max(#list, 1) + 1]
 		end,
 		bath = spot("bath"),
-		stowaway = spot("bath"), -- whoever sits in her fur gets off in the water
+		stowaway = function(player, land) -- whoever sits in her fur gets off in the water; first there has to be somebody
+			local Stowaway = ctx:GetSystem("Stowaway")
+			return if Stowaway and Stowaway:Now(player) then spot("bath")(player, land) else nil
+		end,
 		duet = spot("clear"),
 		swap = spot("square", "cups"),
 		cup = spot("square", "cups"),
@@ -166,6 +178,12 @@ function Places.new(ctx: any): { [string]: (any, string?) -> any }
 			end
 			return nil
 		end,
+		care = function(_, land) -- the giant that wants something this morning, until it is looked after
+			local Care, Config = land and ctx:GetSystem("Care"), of("Hills", "Config")
+			local now = Care and Config and Care:Now(land)
+			local row = now and now.stage ~= "shines" and Config.ByKey[now.key]
+			return if row then { x = row.x, z = row.z } else nil
+		end,
 		dusk = function(_, land)
 			local Config = land and of("Dusk", "Config")
 			return Config and Config.Stands[land]
@@ -176,7 +194,20 @@ function Places.new(ctx: any): { [string]: (any, string?) -> any }
 			return Config and home(Config.PLACE.x, Config.PLACE.z)(player)
 		end,
 		wish = home(0, 0),
-		row = home(0, 0),
+		row = function(player) -- the one below only laughs when a hill falls on it: over the first one of hers that can fall
+			local Home, Row = ctx:GetSystem("Home"), of("Chain", "Chain")
+			local best
+			for slot, piece in if Home and Row then Home:Pieces(player) else {} do
+				if piece.size == 3 and (not best or slot < best) and Row.falls(piece.recipe) then
+					best = slot
+				end
+			end
+			if not best then
+				return nil
+			end
+			local piece = Home:Pieces(player)[best]
+			return home(piece.x, piece.z)(player)
+		end,
 		party = home(0, 0),
 		dream = home(0, 0),
 		night = function(player)
@@ -194,6 +225,28 @@ function Places.new(ctx: any): { [string]: (any, string?) -> any }
 				end
 			end
 			return nil
+		end,
+	}
+end
+
+function Places.now(ctx: any): { [string]: (any) -> boolean }
+	local function hour(): number
+		local Land = ctx:GetSystem("Land")
+		return if Land and Land.Hour then Land:Hour() else 12
+	end
+	return {
+		-- Nobody sees a shadow at night.
+		shadow = function()
+			local SHADOW = require(ReplicatedStorage.Systems.Odd.Config).SHADOW
+			return hour() >= SHADOW.first and hour() < SHADOW.hours[2]
+		end,
+		-- One that never sleeps is something at night only.
+		yawn = function()
+			return require(ReplicatedStorage.Systems.Chords.Yawn).night(hour())
+		end,
+		-- Somebody has to sit there.
+		onYourBack = function(player)
+			return ctx:GetSystem("Odd"):Now(player, "onYourBack") ~= nil
 		end,
 	}
 end

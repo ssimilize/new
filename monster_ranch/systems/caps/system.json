@@ -1,7 +1,7 @@
 {
 	"id": "caps",
 	"name": "Caps",
-	"purpose": "Every sunrise wakes somebody: over one thing she has not done yet hangs a nightcap like a kite, until she comes.",
+	"purpose": "Every sunrise wakes somebody: over one thing she has not done yet hangs a nightcap like a kite, until she comes. After the last one it goes on over what is most worthwhile for her, and the large things call her one at a time.",
 	"lane": "lead",
 	"milestone": "M2",
 	"moscow": "must",
@@ -16,11 +16,14 @@
 		"Server Caps:Up(player) -> { id, land, x, z } | nil",
 		"Server Caps:Place(player, id) -> { id, land, x, z } | nil",
 		"Server Caps:Register(id, fn(player, land | nil) -> { x, z } | nil) -> stop",
+		"Server Caps:RegisterNews(kind, fn(player) -> { { what, x, z, worth? } }) -> stop",
+		"Server Caps:Call(player) -> { id, day, x?, z? } | nil",
 		"Client Caps:Cap(id, parent?) -> cap, client/Cap.luau: Cap.new(row, parent?)"
 	],
 	"events": [
 		"Topics Rose",
-		"Topics Woke"
+		"Topics Woke",
+		"Topics Called"
 	],
 	"extension_points": [
 		"a new thing to do is a row in content/Firsts; where it is, its own system says with Register"

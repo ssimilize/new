@@ -1,0 +1,203 @@
+--!strict
+--[[
+	News: over what the sunrise hangs a cap when nobody sleeps any more (content/Firsts has no row left that she can do). Pure: what there is for
+	her says server/Wants, here is only which of it. The rules, in this order:
+
+	  1. never the kind of the last one, as long as there is any other
+	  2. a kind counts for its WORTH, and one more for each cap since it last hung (WAITS at most): so every kind has its turn
+	  3. what has hung among the last KEEPS counts STALE less: first what she has not been shown
+	  4. inside a kind the one with the most worth, then the seed (her and the sunrise): two players side by side see different ones
+
+	  News.pick(list, shown, seed) -> item | nil
+	      list = { { kind, what, x, z, land, worth = 0..1, id?, cap? } }      what she could do today; id = a row of content/Firsts, cap =
+	             the row whose cap it wears
+	      shown = { "kind what" }, the newest last
+	  News.key(item) -> "kind what"         News.id(item) -> the id of its cap: that of a row of content/Firsts, or "news kind what"
+	  News.show(shown, key)                 it hangs now: into the list, the oldest one out
+	  News.proof(topic, news) -> key | nil  this has just been done, wherever she was. TOPICS = those to listen to
+	  News.fresh(topic, news) -> boolean    this was something she had never seen: the quiet begins anew (NEW = those to listen to)
+	  News.cap(up) -> { cap = { cloth, trim, pattern } }       how a cap that hangs looks (up = profile.Caps.up): the one of its row, or of its kind
+]]
+
+local Firsts = require(game:GetService("ReplicatedStorage").Content.Firsts)
+
+export type Item = {
+	kind: string,
+	what: string,
+	x: number,
+	z: number,
+	land: string?,
+	worth: number?,
+	id: string?,
+	cap: string?,
+}
+
+local News = {}
+
+News.WAITS = 12 -- with nine kinds each has had its turn after at most twelve
+News.STALE = 5
+News.KEEPS = 30
+
+-- What passes by itself comes first (a guest waits, a wonder is there today), then who becomes a friend, then what always stands there.
+News.WORTH = {
+	wish = 5, -- a guest at her gate wants something
+	wonder = 5, -- of a land whose wonder she has not seen, and today is its day
+	hill = 4, -- the next gong wakes one she has never helped
+	family = 4, -- somebody of a family she has no friend from, or a way to one
+	flag = 3, -- a place with a clock or a score, and one of its three flags is not hers
+	memory = 3, -- a first time that one of her three has not had
+	page = 2, -- a family she knows, in a stuff her book does not have
+	gold = 2, -- a thing with a golden rim that she has never touched
+	again = 1, -- a sleeper she has walked past
+} :: { [string]: number }
+
+local LOOK: { [string]: { any } } = {
+	wish = { 0x9CCC65, 0xFFFFFF, "checks" },
+	wonder = { 0x1A237E, 0xFFFFFF, "stars" },
+	hill = { 0x2E7D5B, 0xFFE082, "hills" },
+	family = { 0xFF7FA6, 0xFFF3DC, "hearts" },
+	flag = { 0xE8483F, 0xFFD54F, "steps" },
+	memory = { 0x4FC3F7, 0xFFD54F, "paws" },
+	page = { 0x8E5AC8, 0xFFD9EC, "patches" },
+	gold = { 0xFFC12E, 0xFFF8D6, "suns" },
+	again = { 0xF28C28, 0x6B3FA0, "stripes" },
+}
+
+function News.key(item: any): string
+	return item.kind .. " " .. item.what
+end
+
+function News.id(item: any): string
+	return item.id or "news " .. News.key(item)
+end
+
+-- A number from 0 to 1 that is always the same for the same words.
+local function chance(words: string): number
+	local n = 5381
+	for i = 1, #words do
+		n = (n * 33 + string.byte(words, i)) % 4294967296
+	end
+	for _ = 1, 4 do -- words that differ in one letter must not lie side by side
+		n = bit32.bxor(n, bit32.rshift(n, 13)) * 48271 % 4294967296
+	end
+	return n / 4294967296
+end
+
+local function kindOf(key: string): string
+	return string.match(key, "^%S+") or key
+end
+
+function News.pick(list: { any }, shown: { string }, seed: any): any
+	local since, stale = {} :: { [string]: number }, {} :: { [string]: boolean }
+	for i, key in shown do
+		since[kindOf(key)] = #shown - i -- 0: the last one
+		stale[key] = true
+	end
+	local last = if #shown > 0 then kindOf(shown[#shown]) else nil
+	local best, most, only = nil, -math.huge, true
+	for _, item in list do
+		local same = item.kind == last
+		if same and not only then
+			continue
+		end
+		local key = News.key(item)
+		local worth = (News.WORTH[item.kind] or 0)
+			+ math.min(since[item.kind] or News.WAITS, News.WAITS)
+			- (if stale[key] then News.STALE else 0)
+			+ (item.worth or 0)
+			+ chance(tostring(seed) .. " " .. key) * 0.9 -- a whole step of worth stays more than luck
+		if only and not same then -- the first of another kind: whatever was found of the same one is out
+			best, most, only = item, worth, false
+		elseif worth > most then
+			best, most = item, worth
+		end
+	end
+	return best
+end
+
+function News.show(shown: { string }, key: string)
+	local at = table.find(shown, key)
+	if at then
+		table.remove(shown, at)
+	end
+	table.insert(shown, key)
+	while #shown > News.KEEPS do
+		table.remove(shown, 1)
+	end
+end
+
+local PROOFS: { [string]: (any) -> string? } = {
+	["Tasks.Done"] = function(news)
+		return news.task and "flag " .. news.task
+	end,
+	["Hills.WonderSeen"] = function(news)
+		return news.land and "wonder " .. news.land
+	end,
+	["Hills.Over"] = function(news)
+		return news.key and "hill " .. news.key
+	end,
+	["Friends.Remembered"] = function(news)
+		return news.kind and "memory " .. news.kind
+	end,
+	["Land.Touched"] = function(news)
+		return news.recipe and "gold " .. news.recipe
+	end,
+	["Village.Fitted"] = function(news)
+		return news.wish and "wish " .. news.wish
+	end,
+}
+News.TOPICS = {} :: { string }
+for topic in PROOFS do
+	table.insert(News.TOPICS, topic)
+end
+table.insert(News.TOPICS, "Friends.Page")
+table.sort(News.TOPICS)
+
+-- A page is two things at once: the family, and the family in this stuff.
+function News.proof(topic: string, news: any): (string?, string?)
+	if not news then
+		return nil
+	elseif topic == "Friends.Page" then
+		return "family " .. tostring(news.line), "page " .. tostring(news.line) .. "_" .. tostring(news.stuff)
+	end
+	return PROOFS[topic] and PROOFS[topic](news)
+end
+
+-- Somebody, something or somewhere she had never met. A row of content/Firsts that is done for the first time counts as well (server).
+local NEW: { [string]: (any) -> boolean } = {
+	["Friends.Page"] = function()
+		return true
+	end,
+	["Hills.Over"] = function()
+		return true
+	end,
+	["Hills.WonderSeen"] = function(news)
+		return news.first == true
+	end,
+	["Ring.Over"] = function(news)
+		return news.won == true and news.first == true
+	end,
+	["Story.Heart"] = function()
+		return true
+	end,
+	["Story.Step"] = function()
+		return true
+	end,
+}
+News.NEW = {} :: { string }
+for topic in NEW do
+	table.insert(News.NEW, topic)
+end
+table.sort(News.NEW)
+
+function News.fresh(topic: string, news: any): boolean
+	return NEW[topic] ~= nil and NEW[topic](news or {})
+end
+
+function News.cap(up: any): any
+	-- A place wears the cap its sleeper had (up.cap): she knows it from there.
+	local row = Firsts.ById[up.cap or up.id]
+	return row or { id = up.id, cap = LOOK[string.match(up.id, "^news (%S+)") or ""] or LOOK.again }
+end
+
+return News
