@@ -1,8 +1,8 @@
 --[[
 	Camps: the shelf on which whoever leaves puts her three, and the nine fires for which one of them is taken every day.
 
-		local camps = Camps.new(ctx, { Ring, Friends, Big, Land })
-		camps:Step(now)            at 05:00 UTC the next nine sit down
+		local camps = Camps.new(ctx, { Ring, Friends, Big, Land, sits = fn(land, at) -> boolean })
+		camps:Step(now)            at 05:00 UTC the next ones sit down; a fire at which somebody still sits stays until they have gone
 		camps:Leave(player)        she goes: her three stay out here
 		camps:At(land) -> row, global.Folk.camps[land] | nil
 		camps:Noses(x, z, reach)   for Mount: the first of the three can be touched with the nose
@@ -34,7 +34,9 @@ function Camps.new(ctx: Any, others: Any): Any
 		_Friends = others.Friends,
 		_Big = others.Big,
 		_Land = others.Land,
+		_sits = others.sits,
 		_day = nil,
+		_days = {}, -- [land] = the day of the fire that burns there
 		_rows = {},
 		_shelves = {}, -- [band] = { rows, till }
 	}, Camps) :: Any
@@ -83,7 +85,7 @@ function Camps:_fetch(land: string, day: number): Any
 	local ok, today = Shelf.Get(key)
 	if not ok then
 		return nil
-	elseif today and today.day == day then
+	elseif today and today.day >= day then -- or the clock of this server is behind
 		return Camp.good(today.row)
 	end
 	local seed = Rng.hash(land .. "|" .. day)
@@ -94,29 +96,34 @@ function Camps:_fetch(land: string, day: number): Any
 		return nil
 	end
 	local _, chosen = Shelf.Update(key, function(now)
-		return if now and now.day == day then now else { day = day, row = row }
+		return if now and now.day >= day then now else { day = day, row = row }
 	end)
 	return chosen and Camp.good(chosen.row) or row
 end
 
 function Camps:Step(now: number)
 	local day = Calendar.day(now)
-	if self._day == day then
-		return
-	end
 	self._day = day
 	local places = {}
 	for _, land in Lands.List do
+		local was = self._ctx:Global().camps[land.id]
+		if self._days[land.id] == day or was and self._sits(land.id, was) then
+			continue
+		end
+		self._days[land.id] = day
 		local at = if Lands.open(land.id) then self:_place(land.id, day) else nil
 		if at then
 			places[land.id] = at
 			self:_sit(land.id, day, at, Camp.made(land.id, day))
 		end
 	end
+	if next(places) == nil then
+		return
+	end
 	self._ctx.Services.Spawn(function()
 		for land, at in places do
 			local row = self:_fetch(land, day)
-			if self._day ~= day then
+			if self._days[land] ~= day then
 				return
 			elseif row then
 				self:_sit(land, day, at, row)

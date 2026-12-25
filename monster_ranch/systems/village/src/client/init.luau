@@ -221,12 +221,12 @@ function Village.Init(context)
 	ctx.Net:On("Fitted", function(told)
 		local one = callers[told.user .. "_" .. told.name]
 		local Hud = ctx:Get("Hud")
-		if one and told.gives.star then
+		if one and next(told.gives) then
 			ctx.Stage.Fx:Fly({
 				from = one:At() + Vector3.new(0, 4, 0),
 				to = (feet() or one:At()) + Vector3.new(0, 3, 0),
 				count = 12,
-				kind = "star",
+				kind = "heart",
 				seconds = 1.2,
 			})
 		end

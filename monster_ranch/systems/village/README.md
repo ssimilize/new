@@ -33,5 +33,5 @@ Decided here, because the page leaves it open:
 
 Not built: the wish `seek` (it is not asked for yet), shops, birds and the cards of section 7.
 
-Whoever wakes the shops up asks `Opening.open("shops", now, { step = Home:Step(player) })` first (from home step 5 on, NUMBERS.md 20.5): the rules here
-know no date.
+`Rules.most` and `Rules.comes` ask content/Opening ("shops", from home step 5 on, NUMBERS.md 20.5) themselves: nobody comes before that day.
+

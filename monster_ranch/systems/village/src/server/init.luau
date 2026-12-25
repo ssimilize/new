@@ -53,6 +53,7 @@ local Big: any, Home: any, Bag: any, Mount: any, Friends: any
 local moments = Providers.new("Village.Live")
 local grown: { [string]: any } = {} -- [key of a monster] = { was, at }: what it was a moment ago
 local hands: { [number]: { [string]: number } } = {} -- [owner][name] = who gave the light
+local TURNS = 10 -- so many steps share the look at all ranches
 local lent: { [number]: { [string]: { n: number, till: number, key: string, size: number } } } = {} -- [who has them][why]: lights of a neighbour, for a wish
 local stuck: { [any]: boolean } = setmetatable({}, { __mode = "k" }) :: any -- whose ranch could not be looked at: said once
 local FOLK = "f1"
@@ -635,9 +636,12 @@ function Village.Init(context)
 		return if x and ctx:Section(player).asks[FOLK] then { x = x, z = z, act = "wave" } else nil
 	end)
 
-	ctx:Every(1, function()
-		for _, player in ctx:Players() do
-			if Home:Site(player) then
+	-- Each ranch once a second, but not all in the same step: twenty of them at once were the longest step of the server (full_server.md 1).
+	local turn = 0
+	ctx:Every(1 / TURNS, function()
+		turn = (turn + 1) % TURNS
+		for index, player in ctx:Players() do
+			if index % TURNS == turn and Home:Site(player) then
 				-- A ranch that cannot be looked at (a save from before an update) stops nobody else's.
 				local ok, why = pcall(look, player)
 				if not ok and not stuck[player] then
@@ -667,7 +671,8 @@ function Village.Init(context)
 end
 
 function Village.PlayerRemoving(player: any)
-	hands[player.UserId] = nil
+	-- Big has forgotten what was lent her, so it is forgotten here as well.
+	hands[player.UserId], lent[player.UserId] = nil, nil
 	if ctx:Global().wishes[key(player)] then
 		ctx:Global().wishes[key(player)] = nil
 		ctx:DirtyGlobal("wishes", key(player))

@@ -7,6 +7,8 @@
 		fire:Jar(on)       is there still a jar for me      fire:Away(on)       they are in the ring just now
 		fire:Count(n)      so many fires I have won in a row: a number over the flames
 		fire:Nose(at)      a nose has touched the first of them
+		fire:Reach(to)     to = fn() -> Vector3 | nil, the head of her monster: she lacks one single light for the hill (NUMBERS 22.8). The first of them gets
+		                   up, stretches its neck towards it and waits, with that light before its nose. nil: it sits down again
 		fire:Won(won)      fire:Step(dt, feet)     fire:At() -> Vector3     fire:Destroy()
 ]]
 
@@ -24,6 +26,7 @@ local Fire = {}
 Fire.__index = Fire
 
 local SEES = 26
+local STRETCH, RISE = 1.7, 0.42 -- studs forward, and how far it tips up (radians)
 local PACK, COMES = 1.6, 0.9 -- seconds: they wave and go, the next ones come
 local sin = math.sin
 
@@ -59,6 +62,7 @@ function Fire.new(ctx: Any, row: Any): Any
 		_away = false,
 		_awake = nil,
 		_glad = 0,
+		_reach = 0, -- 0 sits, 1 stretches
 		Host = host,
 		Day = row.day,
 	}, Fire) :: Any
@@ -259,6 +263,64 @@ function Fire:Nose(at: Vector3)
 	end
 end
 
+function Fire:Reach(to: (() -> Vector3?)?)
+	if (to ~= nil) == (self._to ~= nil) then
+		return
+	end
+	self._to = to
+	local critter = self._bodies[1]
+	if critter and not critter.gone then
+		critter:Stop()
+		critter:Mood(if to then "excited" else "calm")
+		critter:LookAt(to or self.Host)
+	end
+	if not to then
+		self._awake = nil
+	end
+end
+
+function Fire:_stretch(dt: number)
+	local critter, seat = self._bodies[1], self._seats[1]
+	local to = self._to and not self._goes and not self._away and self._to()
+	local Big = self._ctx:Get("Big")
+	local Lights = Big and Big.Lights and Big:Lights()
+	local was = self._reach
+	self._reach += ((if to then 1 else 0) - was) * (1 - math.exp(-dt * 5))
+	if not to and self._reach < 0.01 then
+		self._reach = 0
+	end
+	local name = "camp_" .. math.round(self._row.x) .. "_" .. math.round(self._row.z)
+	local shows = to and critter and self._reach > 0.6
+	if Lights and shows ~= self._shows then
+		self._shows = shows
+		Lights:Lay(
+			name,
+			if shows
+				then {
+					at = function()
+						return self._nose or self.Host.Position
+					end,
+					count = 1,
+					size = 1.1,
+				}
+				else nil
+		)
+	end
+	if not critter or critter.gone or self._goes or was == 0 and self._reach == 0 then
+		return
+	end
+	local k, t = self._reach, self._time
+	self._way = if to then (to - seat.Position) * Vector3.new(1, 0, 1) else self._way
+	local way = if self._way and self._way.Magnitude > 0.1 then self._way.Unit else seat.LookVector
+	local turned = CFrame.lookAlong(seat.Position, way)
+	local sway = 0.05 * sin(t * 5.5) -- on its toes, one cannot stand quite still
+	local up = CFrame.new(0, 0.25 * k * math.abs(sin(t * 3)), -STRETCH * k)
+		* CFrame.Angles((RISE + sway) * k, 0, 0)
+	local place = seat:Lerp(turned, k) * up
+	critter:Place(place)
+	self._nose = (place * CFrame.new(0, Config.CAMP.BODY * 0.75, -Config.CAMP.BODY * 0.62)).Position
+end
+
 function Fire:At(): Vector3
 	return self.Host.Position
 end
@@ -273,6 +335,9 @@ function Fire:_mood(feet: Vector3)
 	end
 	self._awake = how
 	for index, critter in self._bodies do
+		if index == 1 and self._to then
+			continue
+		end
 		critter:Stop()
 		critter:Do(if how == "night" and index ~= 2 then "sleep" else "sit")
 		critter:Mood(if how == "near" then "curious" elseif how == "night" then "sleepy" else "calm")
@@ -289,6 +354,7 @@ function Fire:Step(dt: number, feet: Vector3)
 	self._time += dt
 	self._glad = math.max(0, self._glad - dt)
 	self:_change(dt)
+	self:_stretch(dt)
 	local t = self._time
 	for index, flame in self._flames do
 		local a = index * 2.1
@@ -318,6 +384,8 @@ function Fire:Step(dt: number, feet: Vector3)
 end
 
 function Fire:Destroy()
+	self._to, self._reach = nil, 0
+	self:_stretch(0)
 	self:Count(0)
 	self:_clear()
 	self._smoke:Stop()

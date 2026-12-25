@@ -84,7 +84,33 @@ return function(t)
 		end)
 	end)
 
+	describe("Village, what a visitor leaves", function()
+		it("things, never stars, and twice as many the first time", function()
+			for _, row in Wishes.List do
+				for _, first in { true, false } do
+					local leaves = Wishes.leaves(row, first)
+					expect(leaves.star).toBeNil()
+					expect(next(leaves) ~= nil).toBe(true)
+				end
+			end
+			expect(Wishes.leaves(Wishes.ById.sun, false)).toEqual({ stuff = 10 })
+			expect(Wishes.leaves(Wishes.ById.sun, true)).toEqual({ stuff = 20 })
+			expect(Config.HELPER).toEqual({ treat = 1 })
+		end)
+	end)
+
 	describe("Village, who moves in", function()
+		local NOW, shops = 1800000000, t.Content("Opening").ById.shops
+		-- The shops sleep until an update (content/Opening): here they are awake.
+		local function awake(fn)
+			return function()
+				local was = shops.built
+				shops.built = true
+				local ok, why = pcall(fn)
+				shops.built = was
+				assert(ok, why)
+			end
+		end
 		local function street()
 			return {
 				p1 = piece(HOUSE, 0, 0, 2),
@@ -92,45 +118,63 @@ return function(t)
 			}
 		end
 
-		it("sits down before a large house beside which stands what it needs", function()
-			local pieces = street()
-			local who, slot = Rules.comes(pieces, 2, {}, 7, 100)
-			expect(who ~= nil and slot == "p1").toBe(true)
-			expect(Rules.likes("goose", pieces, "p1")).toBe("p2")
-			-- the same morning asked twice is the same one
-			expect(Rules.comes(pieces, 2, {}, 7, 100)).toBe(who)
-			-- too far, too small, or in the air: nobody
-			pieces.p2.x = 44
-			expect(Rules.likes("goose", pieces, "p1")).toBeNil()
-			pieces.p2.x = 20
-			pieces.p1.size = 1
-			expect(Rules.comes(pieces, 2, {}, 7, 100)).toBeNil()
-			pieces.p1.size = 2
-			expect(Rules.stays("goose", pieces, "p1")).toBe(true)
-			pieces.p1 = piece(HOUSE, 0, 0, 2, { on = "p2", at = "top" })
-			expect(Rules.stays("goose", pieces, "p1")).toBe(false)
-		end)
+		it(
+			"sits down before a large house beside which stands what it needs",
+			awake(function()
+				local pieces = street()
+				local who, slot = Rules.comes(pieces, 6, {}, 7, 100, NOW)
+				expect(who ~= nil and slot == "p1").toBe(true)
+				expect(Rules.likes("goose", pieces, "p1")).toBe("p2")
+				-- the same morning asked twice is the same one
+				expect(Rules.comes(pieces, 6, {}, 7, 100, NOW)).toBe(who)
+				-- too far, too small, or in the air: nobody
+				pieces.p2.x = 44
+				expect(Rules.likes("goose", pieces, "p1")).toBeNil()
+				pieces.p2.x = 20
+				pieces.p1.size = 1
+				expect(Rules.comes(pieces, 6, {}, 7, 100, NOW)).toBeNil()
+				pieces.p1.size = 2
+				expect(Rules.stays("goose", pieces, "p1")).toBe(true)
+				pieces.p1 = piece(HOUSE, 0, 0, 2, { on = "p2", at = "top" })
+				expect(Rules.stays("goose", pieces, "p1")).toBe(false)
+			end)
+		)
 
-		it("comes only while there is room, only once, and never one who is not built yet", function()
-			local pieces = street()
-			expect(Rules.most(1)).toBe(0)
-			expect(Rules.most(10)).toBe(9)
-			expect(Rules.comes(pieces, 1, {}, 7, 100)).toBeNil()
-			expect(Rules.comes(pieces, 9, { goose = { slot = "p1", since = 1 } }, 7, 100)).toBeNil()
-			pieces.p3 = piece(HOUSE, -6, -30, 2)
-			for day = 1, 60 do
-				local who = Rules.comes(pieces, 9, { goose = { slot = "p1", since = 1 } }, 7, day)
-				expect(who ~= "goose").toBe(true)
-				expect(who == nil or not Shops.ById[who].soon).toBe(true)
-			end
-		end)
+		it(
+			"comes only while there is room, only once, and never one who is not built yet",
+			awake(function()
+				local pieces = street()
+				expect(Rules.most(1, NOW)).toBe(0)
+				expect(Rules.most(4, NOW)).toBe(0) -- the first one at step 5
+				expect(Rules.most(10, NOW)).toBe(9)
+				expect(Rules.comes(pieces, 1, {}, 7, 100, NOW)).toBeNil()
+				expect(Rules.comes(pieces, 9, { goose = { slot = "p1", since = 1 } }, 7, 100, NOW)).toBeNil()
+				pieces.p3 = piece(HOUSE, -6, -30, 2)
+				for day = 1, 60 do
+					local who = Rules.comes(pieces, 9, { goose = { slot = "p1", since = 1 } }, 7, day, NOW)
+					expect(who ~= "goose").toBe(true)
+					expect(who == nil or not Shops.ById[who].soon).toBe(true)
+				end
+			end)
+		)
 
-		it("has as much on the shelf as the house is large tonight", function()
-			expect(#Rules.shelf("baker", 0)).toBe(1)
-			expect(#Rules.shelf("baker", 3)).toBe(4)
-			expect(Rules.good("baker", 2, 3)).toBeNil()
-			expect(Rules.good("baker", 3, 3).stars).toBe(400)
-			expect(Rules.good("nobody", 3, 0)).toBeNil()
+		it(
+			"has as much on the shelf as the house is large tonight",
+			awake(function()
+				expect(#Rules.shelf("baker", 0)).toBe(1)
+				expect(#Rules.shelf("baker", 3)).toBe(4)
+				expect(Rules.good("baker", 2, 3)).toBeNil()
+				expect(Rules.good("baker", 3, 3).stars).toBe(400)
+				expect(Rules.good("nobody", 3, 0)).toBeNil()
+			end)
+		)
+
+		it("nobody at all before the day of the shops", function()
+			local was = shops.built
+			shops.built = false
+			local most, who = Rules.most(10, NOW), Rules.comes(street(), 10, {}, 7, 100, NOW)
+			shops.built = was
+			expect({ most, who }).toEqual({ 0 })
 		end)
 	end)
 

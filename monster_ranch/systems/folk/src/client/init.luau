@@ -18,10 +18,12 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Cast = require(ReplicatedStorage.Systems.Folk.Cast)
+local Config = require(ReplicatedStorage.Systems.Folk.Config)
 local Looks = require(ReplicatedStorage.Systems.Folk.Looks)
 local Rules = require(ReplicatedStorage.Systems.Folk.Rules)
 local Turns = require(ReplicatedStorage.Systems.Folk.Turns)
 local Spots = require(ReplicatedStorage.Systems.Land.Spots)
+local BigRules = require(ReplicatedStorage.Content.Big)
 local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Lands = require(ReplicatedStorage.Content.Lands)
 
@@ -60,6 +62,8 @@ local beside: Any = nil -- another player near me, and what we can do together
 local belts: Any = nil
 local banners: { [string]: Any } = {} -- [champion]
 local said: { [string]: { [string]: boolean } } = {} -- [champion] = words he has said to me this visit
+local kissed: { [string]: number } = {} -- [land] = the game day on which the first at its fire has touched my nose
+local rises: Any = nil -- { key, till }: the light that was missing is on its way to this one of mine
 local offers: { [string]: () -> () } = {}
 local jars: { Any } = {} -- on their way from somebody to me
 
@@ -106,9 +110,7 @@ function Folk:Where(who: string): (number?, number?, number?, number?)
 	end
 	local one = Cast.Muchlings[who]
 	if one then
-		local now = ctx:Now()
-		local day = Rules.day(now)
-		local x, z, dx, dz = Rules.walk(Rules.road(one.land, who, day), now - day * Lands.DAY)
+		local x, z, dx, dz = Rules.walk(Rules.road(one.land, who), ctx:Now())
 		return x, z, dx, dz
 	end
 	local at = spots[who]
@@ -323,6 +325,37 @@ local function flags()
 	end
 end
 
+-- One single light too few for the hill (NUMBERS 22.8): what I ride, else nil.
+local function lacking(): string?
+	local Big, Mount = ctx:Get("Big"), ctx:Get("Mount")
+	local lead = Big and Big.Free and Mount and Mount.Lead and Mount:Lead()
+	if not lead then
+		return nil
+	end
+	local lack = BigRules.cost(3) - BigRules.cost(Big:Size(lead)) - Big:Free()
+	return if lack == 1 then lead else nil
+end
+
+-- The nose has given it: up she goes, as soon as the light is in her hand.
+local function rise()
+	if not rises then
+		return
+	elseif rises.till < ctx:Now() then
+		rises = nil
+		return
+	end
+	local Big = ctx:Get("Big")
+	if Big:Free() >= BigRules.cost(3) - BigRules.cost(Big:Size(rises.key)) then
+		Big:Wish(rises.key, 3)
+		rises = nil
+	end
+end
+
+local function head(): Vector3?
+	local feet = Me.feet(ctx)
+	return feet and feet.Position + Vector3.new(0, Me.studs(ctx) * 0.7, 0)
+end
+
 -- The fires of today near me, and who sits there.
 local function camping(feet: Vector3, busy: boolean)
 	local Ring = ctx:Get("Ring")
@@ -350,6 +383,11 @@ local function camping(feet: Vector3, busy: boolean)
 			fire:Away(
 				fight ~= false and fight ~= nil and fight.foe ~= nil and fight.foe.key == "f_camp_" .. land
 			)
+			local waits = not busy
+				and far < Config.CAMP.REACH
+				and kissed[land] ~= Rules.day(ctx:Now())
+				and lacking() ~= nil
+			fire:Reach(if waits then head else nil)
 		end
 		offer("camp_" .. land, fire and far < TALK and not busy and {
 			icon = "paw",
@@ -417,6 +455,7 @@ local function around(feet: Vector3)
 	end
 	places(feet)
 	camping(feet, busy)
+	rise()
 	thieves(feet)
 	flags()
 	beside:Step(feet, busy or blanket:Open())
@@ -566,9 +605,16 @@ function Folk.Start()
 	blanket = Blanket.new(ctx, ask)
 	belts = Belt.new(ctx)
 	beside = Beside.new(ctx, { offer = offer, ask = ask })
-	ctx.Cue:Subscribe("Mount.Nosed", function(_, other, at)
-		local fire = type(other) == "string" and fires[string.match(other, "^camp_(%a+)$") or ""]
+	ctx.Cue:Subscribe("Mount.Nosed", function(user, other, at)
+		local land = type(other) == "string" and string.match(other, "^camp_(.+)$")
+		local fire = land and fires[land]
 		if fire then
+			if user == ctx.Player.UserId then
+				local key = kissed[land] ~= Rules.day(ctx:Now()) and lacking()
+				rises = if key then { key = key, till = ctx:Now() + 3 } else rises
+				kissed[land] = Rules.day(ctx:Now()) -- a pair is paid once a day of the land
+				fire:Reach(nil)
+			end
 			fire:Nose(at)
 		end
 	end)

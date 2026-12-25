@@ -310,6 +310,85 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it(
+			"one light too few for the hill: the first at the fire stretches its neck, and the kiss makes her one",
+			function()
+				local w = World.new(t)
+				local p = w:Join()
+				local c = screen(w, p)
+				c:Advance(1)
+				local at = c:Store("global.Folk.camps").toon
+				local free, size, lies, wished = 5, 0, nil, {}
+				local quiet = {
+					__index = function()
+						return function() end
+					end,
+				}
+				local Big = setmetatable({
+					Free = function()
+						return free
+					end,
+					Size = function()
+						return size
+					end,
+					Wish = function(_, key, to)
+						table.insert(wished, { key, to })
+						size, free = to, 0
+						return true
+					end,
+					Lights = function()
+						return setmetatable({
+							Lay = function(_, _, how)
+								lies = how
+							end,
+						}, quiet)
+					end,
+				}, quiet)
+				local Mount = setmetatable({
+					Lead = function()
+						return "m_1_1"
+					end,
+					Size = function()
+						return size
+					end,
+					Place = function()
+						local here = w.at[p]
+						return c.globals.CFrame.new(here.x, 3, here.z)
+					end,
+				}, quiet)
+				local get = c.kernel.Get
+				c.kernel.Get = function(self, name)
+					return if name == "Big" then Big elseif name == "Mount" then Mount else get(self, name)
+				end
+				stand(w, c, p, at.x + 30, at.z)
+				c:Advance(2)
+				expect(#c.kernel.Core.Critters.List()).toBe(3)
+				expect(lies).toBeNil() -- three are missing: nobody gets up
+				free = 7
+				c:Advance(2)
+				expect(lies and lies.count).toBe(1)
+				local nose = lies.at()
+				expect(math.sqrt((nose.X - at.x) ^ 2 + (nose.Z - at.z) ^ 2) < 16).toBe(true)
+				free = 8 -- she has them all: it sits down again
+				c:Advance(3)
+				expect(lies).toBeNil()
+				free = 7
+				c:Advance(2)
+				expect(lies ~= nil).toBe(true)
+				c.kernel:_cue("Mount.Nosed"):Fire(p.UserId, "camp_toon", t.Roblox.Vector3.new(at.x, 3, at.z))
+				c:Advance(0.5)
+				expect(#wished).toBe(0) -- not before the light is in her hand
+				free = 8
+				c:Advance(1)
+				expect(wished).toEqual({ { "m_1_1", 3 } })
+				-- Once a day of the land: it has given its light.
+				size, free = 0, 7
+				c:Advance(3)
+				expect(lies).toBeNil()
+				expect(c:Problems()).toEqual({})
+			end
+		)
+
 		it("the Baron stands beside what he did, one part too large, until it is put right", function()
 			local w = World.new(t)
 			local p = w:Join()

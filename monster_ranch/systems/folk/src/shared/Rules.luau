@@ -3,8 +3,9 @@
 	Rules: what of the folk can be computed without a clock of one's own, the same on both sides.
 
 		Rules.day(now) -> number                      game days since 1970; a Muchling has one sack a day
-		Rules.road(land, who, day) -> path            the road he walks today: { points, long, closed }
-		Rules.walk(path, seconds) -> x, z, dx, dz, moves      where he is so long after the day began, where he looks, whether he walks
+		Rules.road(land, who) -> path                 his road, no two of a land on the same one as long as there are enough: { points, long }
+		Rules.walk(path, seconds) -> x, z, dx, dz, moves      where he is at this time, where he looks, whether he walks. He goes up and
+		                                              down his road for ever: when the day of the land turns he simply walks on
 		Rules.roads(land) -> { path }                 all of them        Rules.along(path, studs) -> x, z, dx, dz
 		Rules.sack(who, land, day, opened) -> line, legend     who is in it: fixed from the morning on
 		Rules.knots(pool) -> { 1 | 2 | 3 }            thread, rope, chain; never one that her lights cannot reach
@@ -80,8 +81,15 @@ end
 
 Rules.roads = of
 
-function Rules.road(land: string, who: string, day: number): Path
-	return pick(of(land), "road", who, day)
+function Rules.road(land: string, who: string): Path
+	local list, names = of(land), {}
+	for name, one in (require(script.Parent.Cast) :: any).Muchlings do
+		if one.land == land then
+			table.insert(names, name)
+		end
+	end
+	table.sort(names)
+	return list[(Rng.hash("road|" .. land) + (table.find(names, who) or 0)) % #list + 1]
 end
 
 local function along(path: Path, far: number): (number, number, number, number)

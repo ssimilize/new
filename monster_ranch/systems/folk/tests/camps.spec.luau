@@ -156,6 +156,26 @@ return function(t)
 			expect({ now, best }).toEqual({ 0, 4 })
 		end)
 
+		it(
+			"at five in the morning a fire stays as long as somebody sits there, then the next one burns",
+			function()
+				local FIVE = (1800000000 // 86400 + 1) * 86400 + 5 * 3600
+				local w = World.new(t, { start = FIVE - 60 })
+				local p = w:Join()
+				w.h:Advance(2)
+				local was = table.clone(fire(w, "toon"))
+				local plush = fire(w, "plush").day
+				w.at[p] = { x = was.x + 5, z = was.z }
+				w.h:Advance(70)
+				expect(fire(w, "toon").day).toBe(was.day)
+				expect({ fire(w, "toon").x, fire(w, "toon").z }).toEqual({ was.x, was.z })
+				expect(fire(w, "plush").day).toBe(plush + 1) -- nobody sits there
+				w.at[p] = { x = 5000, z = 5000 }
+				w.h:Advance(2)
+				expect(fire(w, "toon").day).toBe(was.day + 1)
+			end
+		)
+
 		it("in a row one meets real teams, a stronger shelf each third time", function()
 			local network = MockAdapters.network()
 			local w = World.new(t, { network = network })

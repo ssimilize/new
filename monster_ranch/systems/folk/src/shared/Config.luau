@@ -54,6 +54,7 @@ return {
 	-- The fires of those who have gone home
 	ASKS = {
 		QUIET = 600, -- seconds after a no, or no answer, before the same one may be asked again
+		WAVES = 3, -- so many no to the same one, and it is quiet until the next real day (PEOPLE.md 2)
 	},
 
 	CAMP = {
@@ -72,6 +73,7 @@ return {
 		-- From fire to fire
 		EACH = 3, -- each third team is a band stronger
 		HOPS = 2, -- from so many bands on they swap out whoever is tired
+		REACH = 70, -- studs: from here on the first at the fire sees that she lacks one light
 		GOES = 60, -- studs: whoever is farther from the fire has got up
 		FRESH = 600, -- seconds teams from the shelf are kept
 	},

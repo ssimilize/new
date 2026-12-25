@@ -89,6 +89,16 @@ function Rows:Won(player: Any, land: string): (number, number)
 	return mine.now, mine.best
 end
 
+-- Is somebody in a row at this fire?
+function Rows:At(land: string): boolean
+	for _, one in self._next do
+		if one.land == land then
+			return true
+		end
+	end
+	return false
+end
+
 function Rows:Lost(player: Any)
 	local mine = self:_mine(player)
 	if mine.now ~= 0 then

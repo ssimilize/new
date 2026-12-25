@@ -20,14 +20,15 @@ Systems: `nests`, `folk`, `village`, `stowaway`. Newest last. A session that tak
 - 2026-12-24T20:10:38Z doing: folk: comeback 2 and 5, memory cup, Opening for the cups, mornings committed; specs and three pictures in the line
 - 24 Dec, evening (lead's order 1 to 5): from fire to fire `5f0c5542`, one prompt over a player and one ask at a time `f03065cb`, Baron Most in three lands `0e4f79c7`, words of the review `84a4ebd6`; the egg on her back calls when it is warm, a full nest lays none, the hatching film says its subject.
 - Last whole run (before these steps): 96 green, 2 red in folk/client, both waited too short for what is built over several frames; mended, not run again yet.
-- **25 Dec, 02:15Z, true now.** Everything is committed; nothing has been played in Studio yet. **All specs of the four systems are green** (nests,
-  folk, village, stowaway, also save_*, cheat_* and hud/pair).
-  Mended tonight: a sack could not be opened at all (the pull went without arguments); a swap waits until the store has both saves (`ctx:SaveNow`);
-  cheats 1 and 12, saves 6 and 8 of the reports; friends on Roblox may ask from the first minute (NUMBERS, "strangers only").
-  Honk asks 2 hearts (NUMBERS: 2, 4, 6), pages changed. Champions have new words for won, lost, hill, own family.
-  Seen from fifty steps (first picture, Toon): **nobody**, a cottage hid Honk and his banner, trees hid the camp. Since then the pole is 39 studs high
-  and a paper lantern hangs 32 studs over each camp (`6ae97d4e`), **not seen yet**: `folk/folk_seen_toon`, `_jelly`, `_plush` are in the line with
-  `--limit 900` (four views take longer than the usual 7 minutes when the PC is full).
-  The cloud of a visitor is round, small up close, beside the buttons (Shown.clear), **not seen yet**: village/thoughts, village/goose.
-  Waits for the lead: `core/server/Handover` (a swap is two saves, saves 1), to be plugged into Swaps:_carry when it is there.
+- **25 Dec, 02:35Z, true now.** Everything is committed; nothing has been played in Studio yet. Before this last commit all specs of the four systems were
+  green. **The last commit has been linted only, no spec of it has run** (the PC belonged to the film): the line holds all four systems, core/tests/bug3_*,
+  TooEarly, Blind and Words. First thing: read `build/line/folk/2116*` and later, mend reds.
+  In it: a swap is one step (`Friends:Swap`, so no loss when somebody leaves), first five minutes of two friends as a spec, hiding ends swap and question, three no = quiet
+  for the day, given names never shown to the other one; nests: Ring, Tasks, Wild asked in Start, a lost egg gets its tail back, a full bag keeps the bed;
+  village: things instead of stars, shops ask content/Opening, `lent` forgotten on leaving, a tenth of the ranches every 0.1 s; stowaway rests before it gives;
+  Muchlings walk one road each for ever (no jump at the land's midnight); a fire with somebody at it stays over 05:00; the turned rule moves on each
+  round (27 pairs instead of 9); **the neck stretch** (NUMBERS 22.8, `Fire:Reach`): one light too few, the first at the fire holds it before its nose.
+  Seen from fifty steps (first picture, Toon): **nobody**. Since then pole 39 studs, lantern over each camp (`6ae97d4e`): **not seen yet**, pictures
+  `folk/folk_seen_toon`, `_jelly`, `_plush`, village/thoughts and village/goose are in the line. No picture of the neck stretch yet.
+  Waits for others: the lead's helper writes `Caps:Register("camp", ...)`. Open: keep `lives()` of village until something changes (full_server 1, second half).
   Later: wish `seek`, ribbons of the jar, folk for the six later lands, scene `folk` in Studio.

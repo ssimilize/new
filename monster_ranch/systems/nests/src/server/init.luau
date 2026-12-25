@@ -288,8 +288,14 @@ local function carry(player: Any, args: Any): Any
 			ctx:Fail("Only at your own nest.")
 		end
 		if egg.bed then
-			-- out of its bed again: what it lay in goes back into the bag, all of it
-			Bag:Add(player, "stuff", egg.bed, Config.BED.stuff, "bed")
+			-- Out of its bed again: what it lay in goes back into the bag, all of it, or it stays in bed.
+			local got = Bag:Add(player, "stuff", egg.bed, Config.BED.stuff, "bed")
+			if got < Config.BED.stuff then
+				if got > 0 then
+					Bag:Take(player, "stuff", egg.bed, got, "bed")
+				end
+				ctx:Fail("Your bag is full.")
+			end
 			egg.bed, egg.till = false, 0
 			ctx:Dirty(player, "eggs", args.egg)
 		end
@@ -824,33 +830,6 @@ function Nests.Init(context)
 	ctx.Bus:Subscribe("Mount.Dipped", function(player)
 		happened(player, "wet")
 	end)
-	if ctx:GetSystem("Dew") then
-		ctx.Bus:Subscribe("Dew.Shaken", function(player)
-			local save = ctx:Section(player)
-			if save then
-				save.dew = math.min(Config.DEW.most, (save.dew or 0) + 1)
-				ctx:Dirty(player, "dew")
-			end
-		end)
-	end
-	if ctx:GetSystem("Ring") then
-		ctx.Bus:Subscribe("Ring.Over", function(player, over)
-			if over.won then
-				happened(player, "ring")
-			end
-		end)
-	end
-	if ctx:GetSystem("Tasks") then
-		ctx.Bus:Subscribe("Tasks.Done", function(player, done)
-			if done.kind == "hole" then
-				happened(player, "hole")
-			end
-		end)
-	end
-	local Wild = ctx:GetSystem("Wild")
-	if Wild then
-		Wild:RegisterWay("lostEgg", wander)
-	end
 	-- She wakes at home, and one of them is ready.
 	if Home.Morning then
 		Home:Morning("nests", function(player)
@@ -888,6 +867,37 @@ function Nests.Init(context)
 	end)
 end
 
+-- Those begin after us: asked in Init they are not there yet (core/tests/TooEarly.spec).
+function Nests.Start()
+	if ctx:GetSystem("Dew") then
+		ctx.Bus:Subscribe("Dew.Shaken", function(player)
+			local save = ctx:Section(player)
+			if save then
+				save.dew = math.min(Config.DEW.most, (save.dew or 0) + 1)
+				ctx:Dirty(player, "dew")
+			end
+		end)
+	end
+	if ctx:GetSystem("Ring") then
+		ctx.Bus:Subscribe("Ring.Over", function(player, over)
+			if over.won then
+				happened(player, "ring")
+			end
+		end)
+	end
+	if ctx:GetSystem("Tasks") then
+		ctx.Bus:Subscribe("Tasks.Done", function(player, done)
+			if done.kind == "hole" then
+				happened(player, "hole")
+			end
+		end)
+	end
+	local Wild = ctx:GetSystem("Wild")
+	if Wild then
+		Wild:RegisterWay("lostEgg", wander)
+	end
+end
+
 -- An egg of a family that is no more in the game is laid aside, not thrown away: it would stop the warmth of everybody. When the
 -- family comes back, so does the egg.
 local function sort(player: Any)
@@ -910,6 +920,14 @@ local function sort(player: Any)
 	for _, where in { "carry", "tail" } do
 		if save[where] and not save.eggs[save[where]] then
 			save[where] = false
+		end
+	end
+	if not save.tail then
+		for id, egg in save.eggs do
+			if egg.sits then
+				save.tail = id -- it was away with its family, and walks behind her again
+				break
+			end
 		end
 	end
 	ctx:Dirty(player)

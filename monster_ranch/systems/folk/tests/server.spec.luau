@@ -20,12 +20,13 @@ return function(t)
 		it("walk their roads: never a leap, rests at every stop, the same for everybody", function()
 			for who, one in Cast.Muchlings do
 				for day = 1, 6 do
-					local road = Rules.road(one.land, who, day)
+					local road = Rules.road(one.land, who)
+					local began = (20000 + day) * t.Content("Lands").DAY - 700 -- over the midnight of the land as well
 					expect(road.long > 300).toBe(true)
-					local px, pz = Rules.walk(road, 0)
+					local px, pz = Rules.walk(road, began)
 					local moved, rested = 0, 0
 					for second = 1, t.Content("Lands").DAY do
-						local x, z, dx, dz, goes = Rules.walk(road, second)
+						local x, z, dx, dz, goes = Rules.walk(road, began + second)
 						expect(math.sqrt((x - px) ^ 2 + (z - pz) ^ 2) <= Config.PACE + 0.01).toBe(true)
 						expect(math.abs(dx * dx + dz * dz - 1) < 0.01).toBe(true)
 						moved += if goes then 1 else 0

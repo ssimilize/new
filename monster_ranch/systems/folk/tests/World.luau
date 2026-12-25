@@ -130,6 +130,15 @@ function World.new(t, more)
 				local at = w.at[player]
 				return at ~= nil and (at.x - x) ^ 2 + (at.z - z) ^ 2 <= (reach + 4) ^ 2
 			end,
+			Within = function(_, x, z, reach)
+				local list = {}
+				for player, at in w.at do
+					if (at.x - x) ^ 2 + (at.z - z) ^ 2 <= reach ^ 2 and w.h:Session(player, "Folk") then
+						table.insert(list, player)
+					end
+				end
+				return list
+			end,
 			Lead = function(_, player)
 				return "m_" .. player.UserId .. "_1"
 			end,

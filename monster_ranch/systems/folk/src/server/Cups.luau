@@ -300,7 +300,7 @@ function Cups:Over(player: Any, told: any): boolean
 			local other = if match.a == key then match.b else match.a
 			local rival = cup.people[other].player
 			local row = rival and self._Ring:Of(rival)
-			local left = row ~= nil and row.id == told.fight
+			local left = told.fled == true or row ~= nil and row.id == told.fight
 			local person = cup.people[key]
 			if not left then
 				person.rings += 1

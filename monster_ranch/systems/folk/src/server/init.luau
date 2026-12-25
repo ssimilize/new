@@ -15,7 +15,7 @@
 	Global    out = { [who] = { x, z, till } }        he stands still, because somebody is with him; else he is where Rules.walk says
 	          camps = { [land] = { x, z, turn, day, coat, team } }     the fire of today, see Camps
 	          rows = { [u<id>] = her longest row }         see Rows
-	Hears     Ring.Over
+	Hears     Ring.Over, Hud.Hid
 
 	API
 	  Folk:Beaten(player, who) -> boolean
@@ -96,9 +96,7 @@ function Folk:Where(who: string): (number?, number)
 	end
 	local one = Cast.Muchlings[who]
 	if one then
-		local now = ctx:Exact()
-		local day = Rules.day(now)
-		local x, z = Rules.walk(Rules.road(one.land, who, day), now - day * Lands.DAY)
+		local x, z = Rules.walk(Rules.road(one.land, who), ctx:Exact())
 		return x, z
 	end
 	local at = spots[who]
@@ -526,8 +524,33 @@ function Folk.Init(context)
 	ctx.Net:Handle("Return", function(player, args)
 		return swaps:Return(player, args.n)
 	end)
+	-- Hiding ends at once whatever is open between the two (PEOPLE.md 1).
+	ctx.Bus:Subscribe("Hud.Hid", function(row)
+		if row.on then
+			asks:Part(row.by, row.who)
+			swaps:Part(row.by, row.who)
+		end
+	end)
 	cups = Cups.new(ctx, { Ring = Ring, Mount = Mount, Bag = Bag, Land = Land, Friends = Friends })
-	camps = Camps.new(ctx, { Ring = Ring, Friends = Friends, Big = Big, Land = Land })
+	camps = Camps.new(ctx, {
+		Ring = Ring,
+		Friends = Friends,
+		Big = Big,
+		Land = Land,
+		sits = function(land, at)
+			for id, who in fights do
+				if who == "camp_" .. land then
+					for _, player in ctx:Players() do
+						local row = Ring:Of(player)
+						if row and row.id == id then
+							return true
+						end
+					end
+				end
+			end
+			return rows:At(land) or #Mount:Within(at.x, at.z, Config.CAMP.GOES) > 0
+		end,
+	})
 	Mount:RegisterNoses("folk", function(x, z, reach)
 		return camps:Noses(x, z, reach)
 	end)
@@ -563,6 +586,20 @@ function Folk.Init(context)
 		end
 		swaps:Step()
 		asks:Step(ctx:Exact())
+		if tick % 60 == 0 then
+			local runs = {}
+			for _, player in ctx:Players() do
+				local row = Ring:Of(player)
+				if row then
+					runs[row.id] = true
+				end
+			end
+			for id in fights do
+				if not runs[id] then
+					fights[id] = nil
+				end
+			end
+		end
 		cups:Step(now)
 		camps:Step(now)
 		rows:Step()
@@ -602,7 +639,6 @@ function Folk.PlayerAdded(player)
 	cups:Show(player)
 	ctx:DirtySession(player)
 	swaps:Forget(player)
-	asks:Back(player)
 end
 
 function Folk.PlayerRemoving(player)

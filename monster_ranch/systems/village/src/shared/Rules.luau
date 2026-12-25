@@ -5,17 +5,19 @@
 
 	  shops = { [who] = { slot, since = real day } }        who lives here (profile.Village.shops)
 
-		Rules.most(step) -> n                                 shops a home of that step has room for
+		Rules.most(step, now) -> n                            shops a home of that step has room for; none before content/Opening lets them in
 		Rules.doors(pieces, shops) -> { slot }                houses that are large enough and still free
 		Rules.likes(who, pieces, slot) -> slot | true | nil   what it likes about this house: the thing beside it, or the place itself
-		Rules.comes(pieces, step, shops, user, day) -> who, slot | nil      somebody new sits there this morning on a suitcase
+		Rules.comes(pieces, step, shops, user, day, now) -> who, slot | nil      somebody new sits there this morning on a suitcase
 		Rules.stays(who, pieces, slot) -> boolean             does it still sit there? A lodger stays, whatever the house has become
 		Rules.shelf(who, size) -> { { id, kind, size, stars } }            what the shop has: all up to the size of the house
 		Rules.good(who, size, n) -> good | nil                the one for the size n = 0 to 3; nil: not tonight
 		Rules.awake(hour) -> boolean
 ]]
 
-local systems = game:GetService("ReplicatedStorage").Systems
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local systems = ReplicatedStorage.Systems
+local Opening = require(ReplicatedStorage.Content.Opening)
 local HomeConfig = require(systems.Home.Config)
 local Kinds = require(systems.Home.Kinds)
 local Stack = require(systems.Home.Stack)
@@ -31,7 +33,10 @@ export type Offer = { id: string, kind: string, size: number, stars: number }
 
 local Rules = {}
 
-function Rules.most(step: number): number
+function Rules.most(step: number, now: number): number
+	if not Opening.open("shops", now, { step = step }) then
+		return 0
+	end
 	return math.clamp(step - 1, 0, Config.MOST)
 end
 
@@ -139,13 +144,14 @@ function Rules.comes(
 	step: number,
 	shops: Lodgers,
 	user: number,
-	day: number
+	day: number,
+	now: number
 ): (string?, string?)
 	local many = 0
 	for _ in shops do
 		many += 1
 	end
-	if many >= Rules.most(step) then
+	if many >= Rules.most(step, now) then
 		return nil, nil
 	end
 	local doors = Rules.doors(pieces, shops)

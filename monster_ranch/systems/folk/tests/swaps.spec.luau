@@ -50,7 +50,7 @@ return function(t)
 				return 1
 			end,
 			Remember = function() end,
-			MayMove = function(_, from, id, to)
+			MayMove = function(_, from, id, to, swap)
 				local row = f.of[from][id]
 				if not row then
 					return false, "away"
@@ -58,7 +58,7 @@ return function(t)
 					return false, "mama"
 				elseif f.busy[row] then
 					return false, "team"
-				elseif f.full[to] then
+				elseif f.full[to] and not swap then
 					return false, "full"
 				end
 				return true
@@ -74,6 +74,32 @@ return function(t)
 				f.next[to] += 1
 				f.of[to]["m" .. f.next[to]] = row
 				return "m" .. f.next[to]
+			end,
+			-- As ctx.Handover does it: both leave in the first moment, the store takes its time (f.during), then both arrive or both go back.
+			Swap = function(_, a, idA, b, idB)
+				for _, way in { { a, idA, b }, { b, idB, a } } do
+					local may, why = f.stub:MayMove(way[1], way[2], way[3], true)
+					if not may then
+						return nil, nil, why
+					end
+				end
+				local one, two = f.of[a][idA], f.of[b][idB]
+				f.of[a][idA], f.of[b][idB] = nil, nil
+				if f.during then
+					f.during()
+				end
+				if f.down then
+					f.of[a][idA], f.of[b][idB] = one, two
+					return nil, nil, f.down
+				end
+				f.moves += 2
+				local got = {}
+				for index, way in { { b, one }, { a, two } } do
+					f.next[way[1]] += 1
+					got[index] = "m" .. f.next[way[1]]
+					f.of[way[1]][got[index]] = way[2]
+				end
+				return got[1], got[2]
 			end,
 		}
 		return f
@@ -195,7 +221,7 @@ return function(t)
 			expect(session(w, b).swap.theirs).toBe(false)
 		end)
 
-		it("all or nothing: when the second one cannot go, the first one comes home", function()
+		it("all or nothing: when the second one cannot go, the first one stays at home", function()
 			local w, f, a, b = two()
 			local mine, theirs = f.add(a, "cometkit", { name = "Rocket" }), f.add(b, "inklet")
 			begin(w, a, b)
@@ -241,40 +267,149 @@ return function(t)
 			end
 		end)
 
-		it("nothing moves before both ways are open", function()
+		it("full ranches can swap one for one, a present needs room", function()
 			local w, f, a, b = two()
-			local mine, theirs = f.add(a, "cometkit"), f.add(b, "inklet")
+			local mine, theirs = f.add(a, "budling"), f.add(b, "inklet")
+			f.add(a, "budling")
+			f.full[a], f.full[b] = true, true
 			begin(w, a, b)
 			w.h:Call(a, "Folk.Put", { id = mine })
-			w.h:Call(b, "Folk.Put", { id = theirs })
 			w.h:Advance(Config.LOOK + 0.2)
-			f.full[a] = true
 			shake(w, a)
 			w.h:Reject(b, "Folk.Shake", {})
 			expect(f.moves).toBe(0)
+			w.h:Call(b, "Folk.Put", { id = theirs })
+			w.h:Advance(Config.LOOK + 0.2)
+			shake(w, a)
+			expect(shake(w, b).done).toBe(true)
+			sound(f, a, b, 5)
 		end)
 
-		it("if it stops half way all the same, it is written down and comes back", function()
+		it(
+			"whoever runs away while the store is at work has swapped all the same, and nobody is counted twice",
+			function()
+				local w, f, a, b = two()
+				local mine, theirs = f.add(a, "cometkit"), f.add(b, "inklet")
+				begin(w, a, b)
+				w.h:Call(a, "Folk.Put", { id = mine })
+				w.h:Call(b, "Folk.Put", { id = theirs })
+				w.h:Advance(Config.LOOK + 0.2)
+				shake(w, a)
+				f.during = function()
+					w.h:Leave(a)
+				end
+				expect(shake(w, b).done).toBe(true)
+				sound(f, a, b, 4)
+				expect(w.h:Section(b, "Folk").swaps[1].got.line).toBe("cometkit")
+				expect(session(w, b).swap).toBe(false)
+			end
+		)
+
+		it("while the store is at work neither of the two can begin another one", function()
 			local w, f, a, b = two()
-			local mine, theirs = f.add(a, "cometkit"), f.add(b, "inklet")
+			local d = w:Join(1003)
+			w.at[d] = { x = 5, z = 3 }
+			f.add(d, "staticat", { way = "mama" })
+			local mine, theirs = f.add(a, "budling"), f.add(b, "inklet")
 			begin(w, a, b)
 			w.h:Call(a, "Folk.Put", { id = mine })
 			w.h:Call(b, "Folk.Put", { id = theirs })
 			w.h:Advance(Config.LOOK + 0.2)
 			shake(w, a)
-			f.stuck = 1 -- after one step nothing goes any more
-			w.h:Reject(b, "Folk.Shake", {})
-			sound(f, a, b, 4)
-			expect(w.h:Section(a, "Folk").swaps[1].gave.line).toBe("cometkit")
-			f.stuck = nil
-			w.h:Advance(2)
-			w.h:Call(a, "Folk.Return", { n = 1 })
-			w.h:Advance(Config.LOOK + 0.2)
-			shake(w, a)
+			local said = nil
+			f.during = function()
+				f.during = nil
+				w.h:Call(a, "Folk.Leave", {})
+				said = w.h:Invoke(d, "Folk.Offer", { user = a.UserId })
+			end
 			expect(shake(w, b).done).toBe(true)
-			expect(f.count(a)).toBe(2)
+			expect(said.ok).toBe(false)
 			sound(f, a, b, 4)
+			expect(#w.h:Section(a, "Folk").swaps).toBe(1)
 		end)
+
+		it("what she calls it is hers: the other one never reads it", function()
+			local w, f, a, b = two()
+			local mine = f.add(a, "cometkit", { name = "my secret" })
+			begin(w, a, b)
+			w.h:Call(a, "Folk.Put", { id = mine })
+			expect(session(w, a).swap.mine.name).toBe("my secret")
+			expect(session(w, b).swap.theirs.name).toBe("")
+		end)
+
+		it("hiding ends the swap and the question that waits, on the spot", function()
+			local w, f, a, b = two()
+			f.add(a, "cometkit")
+			w.h:Call(a, "Folk.Offer", { user = b.UserId })
+			w.h.kernel.Bus:Publish("Hud.Hid", { by = b.UserId, who = a.UserId, on = true })
+			expect(session(w, b).asked).toBe(false)
+			w.h:Advance(700)
+			begin(w, a, b)
+			expect(session(w, a).swap.user).toBe(b.UserId)
+			w.h.kernel.Bus:Publish("Hud.Hid", { by = a.UserId, who = b.UserId, on = true })
+			expect(session(w, a).swap).toBe(false)
+			expect(session(w, b).swap).toBe(false)
+			w.h:Reject(a, "Folk.Shake", {})
+		end)
+
+		it("after three no to the same one it is quiet for the day, and only for this one", function()
+			local w, _, a, b = two()
+			local d = w:Join(1003)
+			w.at[d] = { x = 5, z = 3 }
+			local Folk = w.h:System("Folk")
+			for _ = 1, 3 do
+				expect((Folk:MayAsk(a, b))).toBe(true)
+				Folk:Ask(a, b, "ring", 25)
+				w.h:Call(b, "Folk.Wave", {})
+				w.h:Advance(t.Shared("Folk", "Config").ASKS.QUIET + 2)
+			end
+			expect((Folk:MayAsk(a, b))).toBe(false)
+			expect((Folk:MayAsk(d, b))).toBe(true)
+			w.h.adapters.advance(86400)
+			w.h:Advance(1)
+			expect((Folk:MayAsk(a, b))).toBe(true)
+		end)
+
+		it(
+			"two friends in their first five minutes swap and ask for a play fight, a stranger is told: not now",
+			function()
+				local w, f, a, b = two()
+				local d = w:Join(1003)
+				w.at[d] = { x = 5, z = 3 }
+				for _, player in { a, b, d } do
+					w.h:Section(player, "Folk").since += 30 -- the first day of all three
+				end
+				w.h.adapters.friends[a.UserId] = { [b.UserId] = true }
+				w.h.adapters.friends[b.UserId] = { [a.UserId] = true }
+				local mine, theirs = f.add(a, "cometkit"), f.add(b, "inklet")
+				local said = w.h:Invoke(d, "Folk.Offer", { user = b.UserId })
+				expect({ said.ok, said.err }).toEqual({ false, "Not just now." })
+				w.h:Advance(1)
+				begin(w, a, b)
+				w.h:Call(a, "Folk.Put", { id = mine })
+				w.h:Call(b, "Folk.Put", { id = theirs })
+				w.h:Advance(Config.LOOK + 0.2)
+				shake(w, a)
+				expect(shake(w, b).done).toBe(true)
+				sound(f, a, b, 4)
+				local Folk = w.h:System("Folk")
+				expect((Folk:MayAsk(a, b))).toBe(true) -- ring asks here before a play fight
+				Folk:Ask(a, b, "ring", 25, { cup = 3 })
+				expect(session(w, b).asked.kind).toBe("ring")
+				Folk:Said(a, b, true)
+				-- And it can be taken back on the same day.
+				w.h:Advance(2)
+				w.h:Call(a, "Folk.Return", { n = 1 })
+				w.h:Advance(Config.LOOK + 0.2)
+				shake(w, a)
+				expect(shake(w, b).done).toBe(true)
+				local has = false
+				for _, row in f.of[a] do
+					has = has or row.line == "cometkit"
+				end
+				expect(has).toBe(true)
+			end
+		)
 
 		it("keeps nobody's name, and nobody's number longer than a day", function()
 			local w, f, a, b = two()
@@ -297,66 +432,28 @@ return function(t)
 			w.h:Reject(a, "Folk.Return", { n = 1 })
 		end)
 
-		it("nothing moves while the store does not take both of them, whoever of the two it is", function()
+		it("when the store says no, both have what they had, and can try again", function()
 			local w, f, a, b = two()
 			local mine, theirs = f.add(a, "budling"), f.add(b, "inklet")
 			begin(w, a, b)
 			w.h:Call(a, "Folk.Put", { id = mine })
 			w.h:Call(b, "Folk.Put", { id = theirs })
-			local store = w.h.adapters.DataStore
-			local update = store.Update
-			for _, down in { a, b } do
-				w.h:Advance(Config.LOOK + 0.2)
-				store.Update = function(self, key, transform)
-					if string.find(tostring(key), tostring(down.UserId), 1, true) then
-						return false, "down"
-					end
-					return update(self, key, transform)
-				end
-				expect(shake(w, a).done).toBe(false)
-				w.h:Reject(b, "Folk.Shake", {})
-				expect(f.moves).toBe(0)
-				-- Both see that the hands are open again, and nothing is lost.
-				expect(session(w, a).swap.ready).toBe(false)
-				expect(session(w, b).swap.ready).toBe(false)
-				expect(f.of[a][mine].line).toBe("budling")
-				expect(f.of[b][theirs].line).toBe("inklet")
-				store.Update = update
-			end
-			-- It is back: the same two shake hands once more.
+			w.h:Advance(Config.LOOK + 0.2)
+			shake(w, a)
+			f.down = "store"
+			w.h:Reject(b, "Folk.Shake", {})
+			expect(f.moves).toBe(0)
+			expect(session(w, a).swap.ready).toBe(false)
+			expect(session(w, b).swap.ready).toBe(false)
+			expect(f.of[a][mine].line).toBe("budling")
+			expect(f.of[b][theirs].line).toBe("inklet")
+			f.down = nil
 			w.h:Advance(Config.LOOK + 0.2)
 			shake(w, a)
 			expect(shake(w, b).done).toBe(true)
-			expect(f.moves).toBe(2)
 			sound(f, a, b, 4)
+			expect(#w.h:Section(a, "Folk").swaps).toBe(1)
 		end)
-
-		it(
-			"whoever lays down something else while the store is at work has shaken no hand on that",
-			function()
-				local w, f, a, b = two()
-				local mine, theirs = f.add(a, "budling", { coat = "golden" }), f.add(b, "inklet")
-				local poor = f.add(a, "budling")
-				begin(w, a, b)
-				w.h:Call(a, "Folk.Put", { id = mine })
-				w.h:Call(b, "Folk.Put", { id = theirs })
-				w.h:Advance(Config.LOOK + 0.2)
-				shake(w, a)
-				local store = w.h.adapters.DataStore
-				local update, done = store.Update, false
-				store.Update = function(self, key, transform)
-					if not done then
-						done = true
-						w.h:Call(a, "Folk.Put", { id = poor })
-					end
-					return update(self, key, transform)
-				end
-				w.h:Reject(b, "Folk.Shake", {})
-				expect(done).toBe(true)
-				expect(f.moves).toBe(0)
-				expect(session(w, b).swap.theirs.coat).toBe(false) -- and she sees what lies there now
-			end
-		)
 
 		it("whom I have hidden, or who has hidden me, is asked nothing", function()
 			local hidden = false

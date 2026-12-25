@@ -148,6 +148,18 @@ return function(t)
 				end
 				expect(count(seen)).toBe(built)
 				expect(#Turns.List).toBe(12)
+				-- Every champion meets every rule: both must not turn in step.
+				local Calendar, pairs = t.Content("Calendar"), {}
+				local open = 0
+				for _, land in t.Content("Lands").List do
+					open += if t.Content("Lands").open(land.id) then 1 else 0
+				end
+				for week = 2900, 2900 + 12 * open * built do
+					for _, one in Calendar.champions(week) do
+						pairs[one.land .. one.n .. " " .. Turns.of(week)] = true
+					end
+				end
+				expect(count(pairs)).toBe(3 * open * built)
 				local held = table.clone(Laws.ByCup)
 				table.clear(Laws.ByCup)
 				expect(Turns.of(2900)).toBeNil() -- nothing built: a cup as it always was

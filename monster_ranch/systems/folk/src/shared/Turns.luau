@@ -44,8 +44,10 @@ local function built(): { number }
 end
 
 function Turns.of(week: number): number?
+	-- When a round is through the list moves on by one, else each champion would only ever meet the same rules (both turn in threes).
 	local list = built()
-	return if #list > 0 then list[week % #list + 1] else nil
+	local moved = if #list > 2 then week // #list else 0
+	return if #list > 0 then list[(week + moved) % #list + 1] else nil
 end
 
 function Turns.now(unix: number): number?

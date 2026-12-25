@@ -78,6 +78,7 @@ local function found(player: any, row: any, at: any)
 	local wish = Friends:Wish(player, { row.line }, land)
 	local Nests = ctx:GetSystem("Nests")
 	local egg, heart = false, false
+	Wild:Rest(player, WAY) -- before it gives: an answer asked twice never gives two, and Wild opens the way again when there is no room
 	if wish then
 		Wild:Give(player, WAY, wish, 0)
 	else
@@ -93,7 +94,6 @@ local function found(player: any, row: any, at: any)
 			Wild:Give(player, WAY, { line = row.line, known = true }, 0)
 		end
 	end
-	Wild:Rest(player, WAY)
 	local stuff = if wish then wish.stuff else Lands.ById[land].stuff
 	ctx.Net:Fire(player, "Found", { line = row.line, stuff = stuff, egg = egg, heart = heart })
 	ctx.Bus:Publish("Found", player, { line = row.line, stuff = stuff })

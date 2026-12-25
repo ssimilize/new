@@ -90,7 +90,7 @@ local List: { Row } = {
 local GIVES = {
 	S = "stuff",
 	T = "treat",
-	["*"] = "star",
+	["*"] = "own",
 	D = "thing",
 	B = "seed",
 	P = "photo",
@@ -126,8 +126,10 @@ function Wishes.leaves(row: Row, first: boolean): { [string]: number }
 	local list = {}
 	for letter in string.gmatch(row.leaves, ".") do
 		local kind = GIVES[letter]
-		list[kind] = Config.GIVES[kind]
-			* (if first and kind ~= "like" and kind ~= "photo" then Config.FIRST else 1)
+		local as = if kind == "own" then "stuff" else kind
+		list[as] = (list[as] or 0)
+			+ Config.GIVES[kind]
+				* (if first and kind ~= "like" and kind ~= "photo" then Config.FIRST else 1)
 	end
 	return list
 end
