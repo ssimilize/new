@@ -27,6 +27,7 @@
 	breathes, a finger of light taps it. A tie: they stand nose to nose until the event Nose has been answered (Nose.luau).
 ]]
 
+local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
 local Clashes = require(script.Parent.Clashes)
@@ -43,6 +44,7 @@ local Places = require(ReplicatedStorage.Systems.Ring.Places)
 local Ribbon = require(script.Parent.Ribbon)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Rules = require(ReplicatedStorage.Systems.Ring.Rules)
+local Side = require(ReplicatedStorage.Systems.Ring.Side)
 local Spot = require(script.Parent.Spot)
 local Stand = require(script.Parent.Stand)
 local Track = require(script.Parent.Track)
@@ -77,7 +79,11 @@ function Show.new(ctx, uid: string, row)
 	folder.Parent = workspace
 	local x, z, yaw = row.x, row.z, 0
 	if land then
-		x, z, yaw = Stand.pick(land, row.x, row.z, row.foe.body)
+		local light = Lighting:GetSunDirection()
+		if light.Y < 0 then
+			light = Lighting:GetMoonDirection()
+		end
+		x, z, yaw = Side.pick(land, row.x, row.z, row.foe.body, light)
 	end
 	local stand = Stand.new(ctx, { x = x, z = z, yaw = yaw })
 	local self = setmetatable({

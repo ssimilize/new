@@ -1,8 +1,7 @@
 --[[
-	Stand: lays the space of the picture (shared/Places: the lens over 0, 0, 0, looking along -z) into the land, where it is
-	flat and empty, and speaks for the stage in that space. What stands in the way steps aside on its own feet and comes back after the fight.
+	Stand: lays the space of the picture (shared/Places: the lens over 0, 0, 0, looking along -z) into the land, where
+	shared/Side says, and speaks for the stage in that space. What stands in the way steps aside on its own feet and comes back after the fight.
 
-		Stand.pick(land, x, z, near?) -> x, z, yaw             the best direction for a picture whose middle row is at x, z; pure
 		Stand.new(ctx, { x, z, yaw }) -> stand
 		stand:World(point) -> Vector3                          y counts from the ground there
 		stand:Local(world) -> Vector3                          and back
@@ -22,64 +21,13 @@ local Lands = require(ReplicatedStorage.Content.Lands)
 local Places = require(ReplicatedStorage.Systems.Ring.Places)
 local Room = require(ReplicatedStorage.Systems.Ring.Room)
 
-local rad, sin, cos, max, abs = math.rad, math.sin, math.cos, math.max, math.abs
+local rad, max = math.rad, math.max
 local FLAT = 0.045 -- size of a burst (1 = a player) for each stud from the lens, at most: its dust is then a tenth of the picture high
 local COVERS = 0.28 -- of the picture's height: no flash and no star of a hit is taller, however large the two are who meet
 local BEHIND = 1.5
 
 local Stand = {}
 Stand.__index = Stand
-
-local function turned(yaw: number, x: number, z: number): (number, number)
-	local s, c = sin(yaw), cos(yaw)
-	return x * c + z * s, z * c - x * s
-end
-
--- Where it is flat: the rows of the picture are looked at in sixteen directions. Water counts as a hole.
-function Stand.pick(land: any, x: number, z: number, size: number?): (number, number, number)
-	local best, bx, bz, byaw = math.huge, x, z, 0
-	local deep = Places.deep(size or 2)
-	local foe = Places.home("it", 0, size or 2)
-	local around = if land.Things then land:Things(x, z, Room.HORIZON) else {}
-
-	for n = 0, 15 do
-		local yaw = n * math.pi / 8
-		-- The foe's place in the picture is where it stands now.
-		local hx, hz = turned(yaw, foe.X, foe.Z)
-
-		local ox, oz = x - hx, z - hz
-		local base = Room.floor(land, ox, oz)
-		local worst, sum = 0, 0
-		for row = 0, 3 do
-			local away = Places.deep(row)
-			for _, across in { -0.6, 0, 0.4 } do
-				local px, pz = turned(yaw, across * away, -away)
-				local h = Room.floor(land, ox + px, oz + pz)
-				local wet = land:Height(ox + px, oz + pz) < 0
-				-- A step counts by how much of the picture it is.
-				local off = abs(h - base) / away + (if wet then 1 else 0)
-				worst, sum = max(worst, off), sum + off
-			end
-		end
-		local score = worst * 2 + sum / 12
-		-- Rather where little has to make room, and where the sky is behind the two.
-		for _, thing in around do
-			local px, pz = turned(-yaw, thing.x - ox, thing.z - oz)
-			if -pz > 0 and abs(px) < -pz * 0.95 then
-				if -pz < deep then
-					score += 0.02 * (thing.natural or 0)
-				elseif -pz < Room.HORIZON and (thing.tall or 0) > -pz * Room.TOWERS then
-					score += 0.03
-				end
-			end
-		end
-
-		if score < best - 1e-6 then
-			best, bx, bz, byaw = score, ox, oz, yaw
-		end
-	end
-	return bx, bz, byaw
-end
 
 function Stand.new(ctx, options)
 	local land = ctx:Get("Land")

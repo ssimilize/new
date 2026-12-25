@@ -1,7 +1,7 @@
 -- For the scenes of the ring: the real server on real land, one player on a monster, one wild one, and a thumb that plays.
 --		local Fight = require("systems/ring/tools/Fight")   (loaded by path, see house.scene.luau)
 --		local f = Fight.open(s, { mine = "staticat", stuff = "ink", lights = 4, wild = { line, stuff, size }, x, z })
---		options.weather = "shadow": the law of that sky counts (shared/Laws)
+--		options.weather = "shadow": the law of that sky counts (shared/Laws)      options.hour = 17.5: in the evening (10)
 --		options.friends = { line }: the other two of her team    wild.team = { { line, stuff } }: a champion, hidden, with these
 --		wild.law = 11, wild.cup = 8: a turned rule of a cup, and its lights
 --		options.rival = { line, stuff, cup = 8, sizes = { 2, 0, 3 } }: against another player, who becomes these by turns
@@ -22,7 +22,7 @@ function Fight.open(s, options)
 	local Big, Friends, Mount, Wild =
 		h:System("Big"), h:System("Friends"), h:System("Mount"), h:System("Wild")
 	local Land = h:System("Land")
-	h:Advance(((10 - Land:Hour()) % 24) * 60)
+	h:Advance((((options.hour or 10) - Land:Hour()) % 24) * 60)
 	local x, z = options.x or 300, options.z or 300
 	local id = Friends:Lead(p)
 	local monster = Friends:Get(p, id)

@@ -19,6 +19,7 @@ No health bar, no level, no word on the screen.
 | `shared/Brains` | how somebody chooses: habits of wild ones, rivals, champions, and `herself` (`Ring:Habit`) |
 | `shared/Answers` | what a champion plays, from the solver. Made by `tests/solver_rows.py` |
 | `shared/Places` | where everybody stands and where the lens is |
+| `shared/Side` | from which of sixteen sides one looks: flat and dry first, then not into the sun, then with something of the land behind the two |
 | `shared/Mirror` | a fight between two people, seen from the other side |
 | `server/Bout` | one fight on the clock: who may answer, when it closes, who is hidden |
 | `client/Show` | one fight as one sees it; the row of the state and the event `Beat` are all it knows |
