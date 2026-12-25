@@ -71,7 +71,7 @@ local TRIES = 10
 local EVERY = 21 -- studs between two stitches of a seam
 local EDGE = Lands.SIDE / 2 - 34 -- nothing is strewn on a seam
 
-Ground.RegisterTop("dog", Dog.top)
+Ground.RegisterTop("dog", Dog.top, Dog.X, Dog.Z, 420) -- also while he stands and turns round
 
 -- The bridge over the south brook (story, "toon/bridge", 44 long, 20 wide): its deck.
 local BRIDGE = { x = -10, z = 356, y = 9.1, turn = rad(-75) }
@@ -86,7 +86,7 @@ Ground.RegisterTop("bridge", function(x, z)
 		return nil
 	end
 	return BRIDGE.y + 5.4 * (1 - along * along) ^ 0.6 - 1.1 * math.exp(-(along * 22 / 7) ^ 2) + 0.15
-end)
+end, BRIDGE.x, BRIDGE.z, 25)
 
 local Things = {}
 

@@ -462,6 +462,7 @@ return {
 		["You need more lights for that."] = "Faltan luces para eso.",
 		["Your home has to grow a little before you can sew here."] = "Tu casa tiene que crecer un poco para coser aquí.",
 		["Enough sewn for today. Come back tomorrow!"] = "Ya basta de coser por hoy. ¡Mañana más!",
+		["A stitch costs %d stars."] = "Una puntada cuesta %d estrellas.",
 		["%s is on top of the three friends!"] = "¡%s llegó arriba de los tres amigos!",
 		["HEE HEE HEE!"] = "¡JI, JI, JI!",
 		-- When her ranch cannot be opened (core/server/Farewell)
@@ -926,6 +927,7 @@ return {
 		["You need more lights for that."] = "Faltam luzes para isso.",
 		["Your home has to grow a little before you can sew here."] = "Sua casa precisa crescer um pouco para costurar aqui.",
 		["Enough sewn for today. Come back tomorrow!"] = "Chega de costura por hoje. Amanhã tem mais!",
+		["A stitch costs %d stars."] = "Um ponto custa %d estrelas.",
 		["%s is on top of the three friends!"] = "%s chegou no topo dos três amigos!",
 		["HEE HEE HEE!"] = "HI HI HI!",
 		-- When her ranch cannot be opened (core/server/Farewell)

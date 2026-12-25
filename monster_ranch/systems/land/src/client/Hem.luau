@@ -320,7 +320,7 @@ end
 local SAYS = {
 	["too early"] = "Your home has to grow a little before you can sew here.",
 	enough = "Enough sewn for today. Come back tomorrow!",
-	stars = "A stitch costs %d stars, and your home needs the ones you have.",
+	stars = { "A stitch costs %d stars.", C.price }, -- put together after it is translated
 }
 
 function Hem:_tell()
@@ -337,7 +337,7 @@ function Hem:_tell()
 			self._said = said.why
 			local text = SAYS[said.why]
 			if text then
-				self._ctx.UI.Toast({ Text = string.format(text, C.price), Icon = "star" })
+				self._ctx.UI.Toast({ Text = text, Icon = "star" })
 			end
 		end
 	end)

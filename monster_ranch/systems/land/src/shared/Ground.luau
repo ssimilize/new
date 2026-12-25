@@ -9,8 +9,9 @@
 	  Ground.Floor(x, z) -> studs           only the ground: what the terrain is made from. Below 0 there is water
 	  Ground.Height(x, z, y) -> studs       the same for whoever has their feet at y: what hangs in the air (the dog when he
 	                                        stands) counts only for those who are on it, not for those under it. Without y: never
-	  Ground.RegisterTop(name, fn(x, z) -> studs | nil, under?)      something large that lies there and is ridden over; both
-	                                        sides. under: its lower side, when there is air below it
+	  Ground.RegisterTop(name, fn(x, z) -> studs | nil, under?, x, z, r)      something large that lies there and is ridden over;
+	                                        both sides. under: its lower side, when there is air below it. x, z, r: the circle it
+	                                        never leaves; it is asked only there. Without one it is asked in every question
 	  Ground.Top(x, z, y?) -> studs | nil
 	  Ground.Road(x, z) -> 0..1             how much of a way lies here
 	  Ground.Slope(x, z) -> studs a stud
@@ -670,19 +671,36 @@ end
 
 -- ─── What lies on the ground and is ridden over like a hill ─────────────────────
 
-local tops: { [string]: (number, number) -> (number?, number?) } = {}
+type Top = { name: string, fn: (number, number) -> (number?, number?), x: number, z: number, r: number }
+local tops: { Top } = {}
 
 -- fn(x, z) -> studs | nil, under | nil. Both sides must say the same.
-function Ground.RegisterTop(name: string, fn: (number, number) -> (number?, number?))
-	tops[name] = fn
+function Ground.RegisterTop(
+	name: string,
+	fn: (number, number) -> (number?, number?),
+	x: number?,
+	z: number?,
+	r: number?
+)
+	local top = { name = name, fn = fn, x = x or 0, z = z or 0, r = if r then r * r else math.huge }
+	for i, one in tops do
+		if one.name == name then
+			tops[i] = top
+			return
+		end
+	end
+	table.insert(tops, top)
 end
 
 function Ground.Top(x: number, z: number, y: number?): number?
 	local best = nil
-	for _, fn in tops do
-		local top, under = fn(x, z)
-		if top and (not best or top > best) and (not under or (y and y > (top + under) / 2)) then
-			best = top
+	for _, one in tops do
+		local dx, dz = x - one.x, z - one.z
+		if dx * dx + dz * dz < one.r then
+			local top, under = one.fn(x, z)
+			if top and (not best or top > best) and (not under or (y and y > (top + under) / 2)) then
+				best = top
+			end
 		end
 	end
 	return best

@@ -237,7 +237,7 @@ function Toon.Init(context)
 	ctx.Net:Handle("Gong", gong)
 	ctx.Net:Handle("Lean", lean)
 	Dog.Leant = nil
-	Ground.RegisterTop("stalk", Stalk.top)
+	Ground.RegisterTop("stalk", Stalk.top, Config.STALK.x, Config.STALK.z, Config.STALK.wide)
 	Mount:Frames(
 		"lift",
 		Stalk.deck(function()
