@@ -74,8 +74,9 @@ function Doors:_bow()
 	local row = if self.busy then nil else self.bowed
 	local Wild = self.ctx:Get("Wild")
 	local studs = row and BigRows.SIZES[row.size + 1].studs or 0
-	if row then
-		Stand.Expect(self.ctx, row.x, row.z)
+	local place = row and Wild and Wild:At(row.key)
+	if place then
+		Stand.Expect(self.ctx, place.Position.X, place.Position.Z)
 	end
 	-- The first one of the day is wet with dew.
 	local Dew = self.ctx:Get("Dew")
