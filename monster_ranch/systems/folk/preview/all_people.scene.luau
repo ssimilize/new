@@ -4,6 +4,7 @@ return function(s)
 	for index, scene in
 		{
 			require("./folk_rules.scene"),
+			require("./folk_seen_toon.scene"),
 			require("./folk_seen_jelly.scene"),
 			require("./folk_seen_plush.scene"),
 			require("./folk_neck.scene"),

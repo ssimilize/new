@@ -4,7 +4,7 @@
 	  python tools/shot.py folk/folk_seen_toon --strip 3 --size 568x320
 ]]
 local FAR, NEAR = 125, 40
-local REACH = 900
+local REACH = 450 -- studs of ground: more of it takes minutes and shows nothing of the people
 
 return function(s, land: string, only: { [string]: boolean }?, near: boolean?)
 	local c = s:Play({ systems = { "big", "land" }, clients = { "big", "land", "folk" } })
