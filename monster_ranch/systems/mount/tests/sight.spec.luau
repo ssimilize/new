@@ -82,6 +82,44 @@ return function(t)
 	end
 
 	describe("Sight", function()
+		it("with a slope at her back the eye comes nearer and does not look down at the ground", function()
+			for size = 0, 3 do
+				local tall = Rules.SIZES[size + 1].studs
+				local rig = Sight.rig(size, 0, tall, nil, nil)
+				local focus = V3(0, rig.up, 0)
+				local function flat(): number
+					return 0
+				end
+				expect(Sight.nearer(rig, focus, 0, 0, flat)).toBe(1)
+				-- fifty degrees up, from a little behind her
+				local function slope(_, z: number): number
+					return math.max(0, z - tall * 0.5) * 1.2
+				end
+				local near = Sight.nearer(rig, focus, 0, 0, slope)
+				local function down(k: number): number
+					local way = Sight.from(rig, focus, 0, 0, slope, k) - focus
+					return math.deg(math.atan2(way.Y, way.Z))
+				end
+				if down(1) > 40 then
+					expect(near < 1 and near > 0.35).toBe(true)
+					expect(down(near) < down(1) - 6).toBe(true)
+				end
+				-- a step more or less changes little: nothing jumps
+				local last = near
+				for i = 1, 40 do
+					focus = V3(0, rig.up, -i * tall * 0.02)
+					local now = Sight.nearer(rig, focus, 0, 0, slope)
+					expect(math.abs(now - last) < 0.2).toBe(true)
+					last = now
+				end
+				-- a wall right behind her: nearer helps nothing, so it stays where it was
+				local wall = Sight.nearer(rig, V3(0, rig.up, 0), 0, 0, function(_, z: number): number
+					return if z > 0.5 then tall * 9 else 0
+				end)
+				expect(wall).toBe(1)
+			end
+		end)
+
 		it(
 			"twenty places in Toon Meadows, four sizes, four ways to look: nothing between eye and rider",
 			function()

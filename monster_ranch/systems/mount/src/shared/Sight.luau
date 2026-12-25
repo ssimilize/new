@@ -7,7 +7,8 @@
 			as = the size on its way (0 to 3), near = 0..1: a house and a hill are seen from right behind the hero on her head and not
 			from behind her tail; head = where that is from her feet; seats = her row of shared/Seats
 			rig = { up, ahead (what is looked at, over her feet and in front of them), far, pitch (degrees), fov, rush, lag }
-		Sight.from(rig, focus, yaw, pitch, height) -> Vector3      where the eye wants to be; pitch: radians away from the rig's
+		Sight.from(rig, focus, yaw, pitch, height, near?) -> Vector3      where the eye wants to be; pitch: radians away from the rig's
+		Sight.nearer(rig, focus, yaw, pitch, height, low?) -> near      how much of its way it goes with a slope at her back
 		Sight.rise(look, rig, focus, yaw, pitch, now) -> degrees   so much higher it has to be, to look over what is in its way
 		Sight.clear(look, focus, from, alone?) -> share, { [thing] = true }, least, most
 			share of the way from the focus on which the eye has a free line; the things on it that have to be seen through.
@@ -25,7 +26,7 @@
 		Sight.follow(chase, yaw, ahead, k, dt) -> yaw              the picture comes round behind her who runs towards `ahead`, slowly
 			chase = {} at first; k = 0..1 how much. A thumb held to the side is always to the side of the picture: the picture
 			would go round and round after it. Only what brings it no nearer to her counts, and after Config.CHASE it stays.
-		look = { solids, tall, height = fn(x, z), bodies = { body }, through = fn(thing) -> boolean, skip = { [critter] = true }? }
+		look = { solids, tall, height = fn(x, z), low = fn(x, z)?, bodies = { body }, through = fn(thing) -> boolean, skip = { [critter] = true }? }
 			body = { x, z, r, low, high, large }: an upright drum, or { x, y, z, rx, rz, tall, large, hull }: her feet, where her right
 			hand is, her height; vx, vz, grows = studs a second, goal = the height she is about to have (all four may be missing)
 
@@ -392,21 +393,84 @@ function Sight.air(look: any, rig: any, focus: Vector3, yaw: number, pitch: numb
 	return best
 end
 
+local STEEP = math.rad(32) -- how far down it looks at the most because of the ground
+local NEARER, WORTH = 6, math.rad(7) -- tenths of its way it comes nearer for that; and how much it has to help
+local PARTS = { 0.22, 0.4, 0.6, 0.82 }
+
+-- How steeply the eye looks down from this share of its way, over the ground there and over what rises before it.
+local function down(at: any, k: number): number
+	local focus: Vector3, dx, dz, height = at.focus, at.dx * k, at.dz * k, at.height
+	local y = focus.Y + at.up * k
+	for _, part in PARTS do
+		y = max(
+			y,
+			focus.Y + (height(focus.X + dx * part, focus.Z + dz * part) + at.pad * part - focus.Y) / part
+		)
+	end
+	y = max(y, at.low(focus.X + dx, focus.Z + dz) + at.pad)
+	return math.atan2(y - focus.Y, at.flat * k)
+end
+
+local at: any = {}
+local function aim(rig: any, focus: Vector3, yaw: number, pitch: number)
+	local tilt = clamp(math.rad(rig.pitch) + pitch, math.rad(-24), math.rad(74))
+	at.focus, at.tilt, at.pad = focus, tilt, max(0.5, rig.far * 0.045)
+	at.flat, at.up = max(math.cos(tilt) * rig.far, 0.01), math.sin(tilt) * rig.far
+	at.dx, at.dz = math.sin(yaw) * at.flat, math.cos(yaw) * at.flat
+end
+
+-- With a slope at her back the eye does not climb up there and look down at the ground: it comes nearer, as far as that helps.
+-- low = how deep an eye may be there, when that is more than the ground: a black line lies around the dog. Whoever asks goes there softly.
+function Sight.nearer(
+	rig: any,
+	focus: Vector3,
+	yaw: number,
+	pitch: number,
+	height: (number, number) -> number,
+	low: ((number, number) -> number)?
+): number
+	aim(rig, focus, yaw, pitch)
+	at.height, at.low = height, low or height
+	local steep = max(STEEP, at.tilt) + 0.01
+	local whole = down(at, 1)
+	if whole <= steep then
+		return 1
+	end
+	local best, least, far = 1, whole - WORTH, 1
+	for n = 1, NEARER do
+		local k = 1 - n * 0.1
+		local now = down(at, k)
+		if now <= steep then
+			for _ = 1, 4 do -- as far out as it is good
+				local mid = (k + far) / 2
+				if down(at, mid) <= steep then
+					k = mid
+				else
+					far = mid
+				end
+			end
+			return k
+		elseif now < least then
+			best, least = k, now
+		end
+		far = k
+	end
+	return best
+end
+
+-- near = the share of the way it comes nearer (Sight.nearer), 1 = all of it.
 function Sight.from(
 	rig: any,
 	focus: Vector3,
 	yaw: number,
 	pitch: number,
-	height: (number, number) -> number
+	height: (number, number) -> number,
+	near: number?
 ): Vector3
-	local tilt = clamp(math.rad(rig.pitch) + pitch, math.rad(-24), math.rad(74))
-	local flat = math.cos(tilt) * rig.far
-	local x, z = focus.X + math.sin(yaw) * flat, focus.Z + math.cos(yaw) * flat
-	return Vector3.new(
-		x,
-		max(focus.Y + math.sin(tilt) * rig.far, height(x, z) + max(0.5, rig.far * 0.045)),
-		z
-	)
+	aim(rig, focus, yaw, pitch)
+	local k = near or 1
+	local x, z = focus.X + at.dx * k, focus.Z + at.dz * k
+	return Vector3.new(x, max(focus.Y + at.up * k, height(x, z) + at.pad), z)
 end
 
 local function wrap(a: number): number
@@ -429,10 +493,18 @@ function Sight.follow(chase: any, yaw: number, ahead: number, k: number, dt: num
 end
 
 -- The lowest height that is good enough; a higher one is given up only when the lower one is really good.
-function Sight.rise(look: any, rig: any, focus: Vector3, yaw: number, pitch: number, now: number): number
+function Sight.rise(
+	look: any,
+	rig: any,
+	focus: Vector3,
+	yaw: number,
+	pitch: number,
+	now: number,
+	near: number?
+): number
 	local best, most = 0, 0
 	for _, lift in Config.LIFTS do
-		local from = Sight.from(rig, focus, yaw, pitch + math.rad(lift), look.height)
+		local from = Sight.from(rig, focus, yaw, pitch + math.rad(lift), look.height, near)
 		local share = Sight.clear(look, focus, from)
 		if share >= (if lift < now then 0.85 else 0.62) then
 			return lift

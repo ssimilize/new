@@ -36,13 +36,15 @@ local Eye = Loader.require(true_:GetService("StarterPlayer").StarterPlayerScript
 local V3, FRAME = roblox.Vector3.new, 1 / 60
 
 local solids = Solids.new()
-for index, row in Things.of("toon") do
+-- LAND=plush (or jelly): that land with its things instead of the meadows.
+local LAND = process.env.LAND or "toon"
+for index, row in Things.of(LAND) do
 	local shape = Solids.Shape(row.recipe)
 	if shape then
 		local place, scale = Things.place(row, 1), row.scale or 1
 		local _, yaw = place:ToOrientation()
 		solids:Set(
-			row.key or "toon" .. index,
+			row.key or LAND .. index,
 			row.recipe,
 			place.X,
 			place.Y + shape.foot * scale,
@@ -84,6 +86,7 @@ local bench = {
 	Ink = if process.env.INK == "0" then nil else Loader.get("Systems.Mount.Ink"), -- INK=0: as it was before
 	solids = solids,
 	height = height,
+	land = LAND,
 	lines = lines,
 	FRAME = FRAME,
 }
@@ -92,6 +95,9 @@ function bench.start(who: any, bodies: any, balls: any, alone: boolean?): any
 	local look: any = {
 		solids = solids,
 		height = height,
+		low = bench.Ink and function(x: number, z: number): number
+			return math.max(height(x, z), bench.Ink(x, z) or 0)
+		end,
 		bodies = bodies,
 		through = function()
 			return true

@@ -1874,6 +1874,9 @@ function Mount.Start()
 		end
 		local all = Solids.new() -- in a dream the things of the lands are not there
 		line.height = height
+		line.low = function(x: number, z: number): number
+			return max(height(x, z), if elsewhere or world.inside then -1e4 else Ink(x, z) or -1e4)
+		end
 		line.through = function(thing: any): boolean
 			return feel:Through(thing)
 		end

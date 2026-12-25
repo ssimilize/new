@@ -56,6 +56,9 @@ function Eye.new(ctx: any, height: any, look: any, see: any): any
 		rise = 0, -- degrees higher, to look over what is in the way: wanted, and now
 		lift = 0,
 		wait = 0,
+		comes = 1, -- share of its way it wants to go with a slope at her back (Sight.nearer), and how far it is now
+		close = 1,
+		slope = 0, -- seconds until it looks there again
 		focus = nil :: Vector3?,
 		chase = {}, -- Sight.follow
 		seeks = false, -- she has just become smaller: is there air where the eye wants to be?
@@ -425,12 +428,19 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 	self.wait -= dt
 	if self.wait <= 0 then
 		self.wait = 0.12
-		self.rise = Sight.rise(look, rig, focus, self.yaw, self.pitch, self.rise)
+		self.rise = Sight.rise(look, rig, focus, self.yaw, self.pitch, self.rise, self.close)
 	end
 	self.lift += (self.rise - self.lift) * (1 - exp(-dt * 4))
 	rig.far *= 1 + 0.1 * self.fast
 	self:_arc(dt, who)
-	local from = Sight.from(rig, focus, self.yaw, self.pitch + rad(self.lift + self.over), self.height)
+	local pitch = self.pitch + rad(self.lift + self.over)
+	self.slope -= dt
+	if self.slope <= 0 then
+		self.slope = 0.05
+		self.comes = Sight.nearer(rig, focus, self.yaw, pitch, self.height, look.low)
+	end
+	self.close += (self.comes - self.close) * (1 - exp(-dt * (if self.comes < self.close then 7 else 2.5)))
+	local from = Sight.from(rig, focus, self.yaw, pitch, self.height, self.close)
 	-- in at once, out slowly
 	local share, see, _, free = Sight.clear(look, focus, from, true)
 	self.share = self:_reach(dt, look, focus, from, share)

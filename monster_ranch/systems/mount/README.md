@@ -83,6 +83,13 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
   laws as you do (`Beside` steers `Motion`), on the side where it is, never through her; every client works it out alone, so it costs no line. More than
   260 studs away, or stuck for four seconds, it is simply there with a puff. A house or a hill waits outside when she goes into a room. The ladder
   works on foot: a tap on a size and she is on again. Key C, left stick pressed. In a dream one rides.
+- **The one that waits is as wide as it really is** (`Beside.shape`, from `Hulls`): a hill waits 49 studs off, not 32, and she bumps into a paw, not into
+  a circle; under its belly there is room for her. Before, the eye behind her stood in its paws and her own hill was not drawn, for seconds or for good.
+- **Every change of monster under her is a jump** from the old seat to the new one (`Body:_put`): the story, the team, a trade, her twin.
+- **The eye rises 26 degrees at the most** to look over somebody. At 42 one saw only the ground; what is still in the way becomes glass.
+- **With a slope at her back the eye comes nearer** (`Sight.nearer`, down to four tenths of its way) and does not climb up there: a horse at the dog's
+  flank looked 50 to 63 degrees down, now 32 to 36. Proof: `LAND=toon|plush|jelly lune run labs/body/lands` (150 places in every size).
+- **Who is on a deck stays on it** as long as her place of the last frame lies on it, however fast it goes meanwhile (a basket: 73 studs a second).
 - **It picks her up at a gallop** when she has run straight ahead for two seconds. Not among houses, not at a ranch, not in the first four seconds.
   There is no switch for it: whoever hops off again right away has said no, and then it only runs along until she gets on by herself.
 - **A ramp throws.** Whoever leaves its edge keeps half as much again of how fast it lifted her, and a jump at the edge adds to it: a horse flies 98
