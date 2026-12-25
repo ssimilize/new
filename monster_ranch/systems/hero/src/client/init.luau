@@ -31,6 +31,7 @@ local Workspace = game:GetService("Workspace")
 
 local Bin = require(ReplicatedStorage.Packages.Bin)
 local Around = require(script.Around)
+local Glad = require(script.Glad)
 local Crowd = require(script.Crowd)
 local Door = require(script.Door)
 local Enters = require(script.Enters)
@@ -62,6 +63,7 @@ local saddle: any
 local tools: any
 local ringside: ((number) -> ())?
 local around: ((number) -> ())?
+local glad: ((number) -> ())?
 local finds: (() -> ())?
 local fives: any
 local shows: (() -> ())?
@@ -482,6 +484,7 @@ local function begin()
 	ctx.Cue:Subscribe("Mount.Nosed", nosed)
 	ringside = Ringside.start(ctx, System)
 	around = Around.start(ctx, System)
+	glad = Glad.start(ctx, System)
 	finds = Finds.start(ctx, System)
 	fives = Fives.new(ctx)
 	shows = Shows.start(ctx, System)
@@ -590,6 +593,7 @@ function System.Start()
 		if ringside then
 			ringside(dt)
 			around(dt)
+			glad(dt)
 			wheel:Step(dt)
 		end
 		walk(dt)

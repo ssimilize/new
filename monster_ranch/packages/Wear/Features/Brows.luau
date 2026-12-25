@@ -1,6 +1,7 @@
 --[[
 	Brows: a row has points and widths of one stroke, or draw(b, c, put, side). Points in studs from the middle of the eye,
 	u away from the nose, 0.42 = the usual height; put brings a point to its place in the look.
+	lean = how much of a frown there is in its form alone, in degrees (below 0: the inner end hangs): Face takes it out of friendly looks.
 ]]
 local Brush = require(script.Parent.Parent.Brush)
 local Shape = require(script.Parent.Parent.Parent.Shape)
@@ -41,6 +42,7 @@ return {
 	bold = {
 		name = "Bold",
 		tier = 1,
+		lean = -3,
 		points = { { -0.17, 0.4 }, { -0.02, 0.45 }, { 0.12, 0.45 }, { 0.23, 0.385 } },
 		widths = { 0.084, 0.098, 0.084, 0.03 },
 	},
@@ -53,6 +55,7 @@ return {
 	arched = {
 		name = "Arched",
 		tier = 1,
+		lean = -9,
 		points = { { -0.16, 0.38 }, { -0.02, 0.44 }, { 0.11, 0.492 }, { 0.23, 0.4 } },
 		widths = { 0.046, 0.054, 0.04, 0.008 },
 	},
@@ -65,6 +68,7 @@ return {
 	fierce = {
 		name = "Fierce",
 		tier = 1,
+		lean = -18,
 		draw = form({
 			{ { -0.19, 0.32 }, { 0.0, 0.415 }, { 0.24, 0.5 } },
 			{ { 0.24, 0.5 }, { 0.1, 0.49 }, { -0.17, 0.4 } },
@@ -82,6 +86,7 @@ return {
 	bolts = {
 		name = "Lightning",
 		tier = 2,
+		lean = -11,
 		draw = function(b: Any, c: Any, put: any)
 			local path = {}
 			for _, p in
@@ -142,6 +147,7 @@ return {
 	feathers = {
 		name = "Feathers",
 		tier = 3,
+		lean = -8,
 		draw = form({
 			{ { -0.18, 0.385 }, { -0.05, 0.4 }, { 0.09, 0.375 } },
 			{ { 0.09, 0.375 }, { 0.12, 0.4 } },
@@ -154,6 +160,7 @@ return {
 	flames = {
 		name = "Little Flames",
 		tier = 4,
+		lean = -10,
 		draw = function(b: Any, c: Any, put: any)
 			local parts = {
 				{ { -0.18, 0.395 }, { 0.0, 0.375 }, { 0.17, 0.4 }, { 0.27, 0.53 } },
@@ -171,6 +178,7 @@ return {
 	stars = {
 		name = "Shooting Stars",
 		tier = 4,
+		lean = -9,
 		draw = function(b: Any, c: Any, put: any, side: number)
 			b:Stroke(
 				{ put({ -0.17, 0.385 }), put({ -0.02, 0.45 }), put({ 0.14, 0.455 }) },

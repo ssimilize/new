@@ -773,6 +773,46 @@ return function(t)
 	end)
 
 	describe("Faces", function()
+		it(
+			"are friendly at rest whatever eyes and brows she has, and angry when they are asked to",
+			function()
+				local Face = Wear.Face
+				for eyes in Face.EYES do
+					for brows in Face.BROWS do
+						for side = -1, 1, 2 do
+							for _, look in { "neutral", "smile", "happy", "talk", "calm" } do
+								local lift, turn, lean =
+									Face.brow({ eyes = eyes, brows = brows }, Face.OF[look], side)
+								expect(turn + lean >= 0 and lift > -0.03).toBe(true)
+							end
+							local _, turn, lean =
+								Face.brow({ eyes = eyes, brows = brows }, Face.OF.angry, side)
+							expect(turn + lean < -6).toBe(true)
+						end
+					end
+				end
+			end
+		)
+
+		it("rest with a smile beside somebody she likes, and a lost fight comes before it", function()
+			local mood = t.Package("Wear.Mood").new(3)
+			local function most(state: any): string
+				local seen, best, many = {}, "", 0
+				for _ = 1, 300 do
+					mood:Step(1 / 30, table.clone(state))
+					seen[mood.shown] = (seen[mood.shown] or 0) + 1
+					if seen[mood.shown] > many then
+						best, many = mood.shown, seen[mood.shown]
+					end
+				end
+				return best
+			end
+			expect(most({ look = "neutral" })).toBe("neutral")
+			expect(most({ look = "neutral", glad = true })).toBe("smile")
+			expect(most({ look = "determined", glad = true })).toBe("determined")
+			expect(most({ look = "neutral", glad = true, spirit = "lost" })).toBe("pout")
+		end)
+
 		it("tell for a while how the last fight went, but a surprise comes first", function()
 			local Mood, Face = t.Package("Wear.Mood"), Wear.Face
 			local mood = Mood.new(3)

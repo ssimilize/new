@@ -20,6 +20,7 @@
 		                            does her own way: look.idle, look.go, look.fly
 		hero:Face(name, seconds?)   a look of her own over that of the pose; nil gives it back
 		hero:Feel(name)             something happened to her: "star" "gift" "bump" "launch" "love" "pet" ... (Wear.Mood.FEEL)
+		hero:Glad(on)                          at home, beside a friend: her quiet face is a smile
 		hero:Spirit("won" | "lost", seconds?)   how the last fight went: one sees it in her back and her face for a minute
 		hero:Say(seconds)           she talks for so long
 		hero.Still = true           her face as painted: no eye moves, no lid falls (for a picture)
@@ -30,7 +31,7 @@
 		hero.Shift = CFrame?        laid over her place, in her own space: an entrance that falls from the sky or spins. Her
 		                            place, her feet and her shade stay where she is put
 		hero.Holds                  is there something in her right hand? She uses it with Pose("use") and Feel("use")
-		hero:Wrists() -> { hand, sleeve, trim?, skin }?      0xRRGGBB, for her hands from near (Hero.Near)
+		hero:Wrists() -> { hand, sleeve, trim?, skin, hair }?      0xRRGGBB, for her hands from near (Hero.Near)
 		hero:Hands() -> hand, sleeve   their colours, Color3 (skin or glove), for whoever draws only her two hands
 		hero.Friend                 is there a companion? hero:Beside() -> Vector3 is where it floats; Feel("love") makes it whirl
 		hero.Laid = true            who places her in the air lays her down himself: her poses there do not tilt her
@@ -463,6 +464,10 @@ end
 
 function Hero:Feel(name: string)
 	self._alive.mood:Feel(name)
+end
+
+function Hero:Glad(on: boolean)
+	self._glad = on
 end
 
 -- For so long she thinks of how it went: "won" (chest out, chin up) or "lost" (a round back, a pout). nil = no longer.

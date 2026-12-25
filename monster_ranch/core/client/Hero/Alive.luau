@@ -131,7 +131,7 @@ function Alive:_feel(dt: number): Any
 	state.air = mover._row ~= nil and mover._row.ground == false
 	state.idle = (hero.Doing or mover.name) == "stand" and self.speed < 1
 	state.awake = hero.Lift
-	state.spirit = hero._spirit
+	state.spirit, state.glad = hero._spirit, hero._glad
 	return state
 end
 

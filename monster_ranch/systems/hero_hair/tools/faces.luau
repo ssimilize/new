@@ -5,6 +5,7 @@
 
 		lune run systems/hero_hair/tools/faces <slot> <out> [columns]        every row of eyes, pupils, brows, mouth, marks, makeup
 		lune run systems/hero_hair/tools/faces looks:<eyes>,<eyes>.. <out>   these eyes (or all) in all eleven looks
+		lune run systems/hero_hair/tools/faces cross <out> [columns]         every eye with every brow, at rest (LOOK=)
 		SIDE=256 LOOK=joy SKIN=3 PART=2/3                                    size of a face, its look, one skin for all,
 		                                                                     only the second third of the list
 ]]
@@ -61,6 +62,16 @@ if string.sub(word, 1, 6) == "looks:" then
 			table.insert(jobs, { slot = "eyes", id = id, look = look, group = id })
 		end
 	end
+elseif word == "cross" then
+	columns = columns or 8
+	for _, id in sorted(Face.EYES) do
+		for _, brows in sorted(Face.BROWS) do
+			table.insert(
+				jobs,
+				{ slot = "eyes", id = id, look = process.env.LOOK or "neutral", group = id, brows = brows }
+			)
+		end
+	end
 else
 	for _, id in sorted(SLOT[word]) do
 		table.insert(jobs, { slot = word, id = id, look = process.env.LOOK or "neutral" })
@@ -101,6 +112,7 @@ for i, job in jobs do
 	local tone = SKINS[skin or (1 + (job.number - 1 + (job.number - 1) // columns) % #SKINS)]
 	local face: any = { skin = tone, eye = pair[1], eye2 = pair[2], brow = 0x4A2A20, glow = 0x59F3FF }
 	face[job.slot] = job.id
+	face.brows = job.brows or face.brows
 	if process.env.PUPILS then
 		face.pupils = process.env.PUPILS
 	end

@@ -10,7 +10,8 @@
 		mood:Step(dt, s) -> face    s = { look = name of Face.LOOKS or nil, held = true: said by somebody, nothing of her own;
 		                            x, y = where somebody lets her look, -1 to 1, or nil: she looks around by herself;
 		                            speed, fall = studs a second along the ground and down; air = true; turn = degrees a second to
-		                            her left; idle = true: she stands there with nothing to do; awake = 0 to 1; pupil = eye.pupil }
+		                            her left; idle = true: she stands there with nothing to do; awake = 0 to 1; pupil = eye.pupil;
+		                            glad = true: she is at home, or somebody she likes is near }
 		face = { look, blink = { left, right }: 0 open, 1 half, 2 shut; x, y, sx, sy, turn, roll, jx, jy, shine: see Gaze;
 		         head = { yaw, pitch } degrees the head goes along with a glance of her own }
 
@@ -321,6 +322,10 @@ function Mood:Step(dt: number, s: Any): Any
 				look, gx, gy = row[2], row[4], row[5]
 			end
 		end
+	end
+	-- At home, beside a friend: her quiet face is a smile, and now and then a wider one.
+	if s.glad and look == "neutral" and not s.held then
+		look = if time % 8.5 < 6.3 then "smile" else "happy"
 	end
 	if not s.air or (s.fall or 0) < 50 then
 		self.gust = nil

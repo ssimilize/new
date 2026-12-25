@@ -62,8 +62,14 @@ one, and to doze is one of the two ways to sit.
 
 **The wheel** (`src/client/Wheel`): a tap on your monster, a finger resting on her, G, or the right stick pressed opens the eight feelings in a ring around her; a choice, a tap beside it or
 six seconds close it. Nothing stands on the glass, no finger is taken from the camera, and it stays shut in a fight, a film, a dream and on a page.
-A ninth disc in the middle opens the studio's strip of dances and poses. `Hero:Wheel(on?)` does it for a test. Its place is `feel` in `systems/hud/src/client/Places`;
-hud's way back (B, Backspace) closes it too.
+On each disc she herself does it, small as a thumb (`Little`: the real scene of `Packages/Wear`, drawn from sixteen flat shapes in her own hair and skin).
+The ring frames the two: three tenths of the picture's height from the middle between them, open at the top, no disc on a face. Under a thumb it opens
+round the thumb and the camera lets the two step aside (`Mount:Aside`, asked of lane body #2651; until it is there the ring frames them there, too).
+The ninth disc, the last of the ring, opens the strip of her own dances and poses, when there is a studio.
+
+**Friendly at rest.** Whatever eyes and brows she has, in a look without anger the inner end of a brow never hangs (`Face.brow`, `lean` in
+`Features/Brows`); anger, power, a pout and effort keep all their bite. All of them: `lune run systems/hero_hair/tools/faces cross <out> 14`.
+At home and beside a friend her quiet face is a smile, and she looks at whoever comes or moves (`src/client/Glad`).
 
 **Others**: two who meet wave to each other, on foot from 13 studs, from the backs of their monsters from as far as the larger one is high (24, 48, 140). Whoever leaves takes
 everything along; others' clothes are sewn every other second at most, the last ones they have put on.

@@ -13,6 +13,7 @@
 		Face.part(face, name, side, x, y, wide, more?) -> Brush      a square of that picture, wide texels from (x, y): the
 		                                        same paint. more: { eyes = kind or { left, right }, lid = as far down at least,
 		                                        layers = { left, right }: see Eye; rest = fn that lets a frame pass }
+		Face.brow(face, look, side) -> lift, turn, lean     how a brow stands in a row of Face.OF: turn + lean below 0 is a frown
 		Face.uv(x, y) -> u, v                   where a point of the head (from its middle, in studs) lies in the picture
 		Face.PLAIN = { u, v }                   a place with nothing but skin
 
@@ -262,17 +263,31 @@ local function nose(b: Any, c: Any)
 	)
 end
 
-local function brow(b: Any, c: Any, look: Any, side: number)
-	local row = Brows[c.brows or "soft"] or Brows.soft
-	local eyes = Eyes[c.eyes or "star"] or Eyes.star
+-- She is friendly. In a look that has no anger in it the inner end of a brow never lies lower than the outer one, whatever eyes and brows
+-- she has chosen, and it does not sit on the lid either: what is stern about her comes out when a look asks for it.
+local KIND, LEAST = 3, -0.028 -- degrees the inner end is up at least; studs a brow comes down at most
+-- { how far a brow is up, how it is turned, what its form adds to that }. face: her eyes and brows; side: -1 her right one, 1 her left one.
+function Face.brow(face: Any, look: Any, side: number): (number, number, number)
+	local row = Brows[face.brows or "soft"] or Brows.soft
+	local eyes = Eyes[face.eyes or "star"] or Eyes.star
 	local lift, turn = Eye.brow(eyes, side)
 	local more = look.brow
 	if more then
 		if type(more[1]) == "table" then
 			more = more[if side < 0 then 1 else 2]
 		end
-		lift, turn = lift + more[1], turn + more[2]
 	end
+	local up, bend = if more then more[1] else 0, if more then more[2] else 0
+	if bend >= 0 and up > -0.03 then
+		lift, turn = math.max(lift, LEAST), math.max(turn, KIND - (row.lean or 0))
+	end
+	return lift + up, turn + bend, row.lean or 0
+end
+
+local function brow(b: Any, c: Any, look: Any, side: number)
+	local row = Brows[c.brows or "soft"] or Brows.soft
+	local eyes = Eyes[c.eyes or "star"] or Eyes.star
+	local lift, turn = Face.brow(c, look, side)
 	local cu, cv = eyes.at[1] * side, eyes.at[2]
 	local s, k = sin(rad(turn)), cos(rad(turn))
 	local function put(p: Any): Any
