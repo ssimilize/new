@@ -4,7 +4,8 @@
 		Bed.new(ctx, row) -> bed
 		bed:Show(on)                 there or not; what is not there costs nothing
 		bed:Pose(pose)               every frame while somebody is near:
-			{ up, roll, nod, swell, ear = { left, right }, face = "asleep" | "peek" | "awake", now }      studs and degrees
+			{ up, roll, nod, look, swell, ear = { left, right }, face = "asleep" | "peek" | "awake", now }      studs and degrees;
+			look = its nose to the side
 		bed.At(x, z, up?) -> CFrame  a place on its skin as it is now, upright
 		bed:Hole(on)                 the earth it lay on, while it is up
 		bed:Destroy()
@@ -202,6 +203,7 @@ function Bed:Pose(pose: any)
 	-- The head hangs a little behind the breath, as if on a long neck.
 	local nod = CFrame.new(0, -(pose.up or 0) * 0.35, 0)
 		* CFrame.new(0, 0, 40)
+		* CFrame.Angles(0, rad(pose.look or 0), 0)
 		* CFrame.Angles(rad(pose.nod or 0), 0, rad(-(pose.roll or 0) * 0.6))
 		* CFrame.new(0, 0, -40)
 	local ears = pose.ear or {}

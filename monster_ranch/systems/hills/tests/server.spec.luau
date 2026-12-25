@@ -132,6 +132,50 @@ return function(t)
 		return w, h
 	end
 
+	describe("Whom it knows", function()
+		it(
+			"remembers a wild one as tall as a hill that she has beaten, and in gold who stood there alone",
+			function()
+				local h = t.TestKernel.new({
+					systems = {
+						"big",
+						"bag",
+						"land",
+						"friends",
+						"mount",
+						"wild",
+						"hold",
+						"story",
+						"home",
+						"nests",
+						"ring",
+						"hills",
+					},
+				})
+				local p, Hills = h:Join(), h:System("Hills")
+				local function over(more)
+					local what =
+						{ won = true, kind = "wild", foe = { line = row.line, stuff = "ink", size = 3 } }
+					for name, value in more or {} do
+						what[name] = value
+					end
+					h.kernel.Bus:Publish("Ring.Over", p, what)
+				end
+				over({ won = false })
+				over({ foe = { line = row.line, stuff = "ink", size = 2 } })
+				over({ foe = { line = row.line, stuff = "plush", size = 3 } })
+				expect(Hills:Knows(p, row.key)).toBe(false)
+				over({ alone = false })
+				expect(Hills:Knows(p, row.key)).toBe(true)
+				expect(h:Section(p, "Hills").paws).toEqual({})
+				over({ alone = "budling" })
+				over({ alone = "budling" })
+				over({ alone = "inklet" })
+				expect(h:Section(p, "Hills").paws).toEqual({ [row.key] = { budling = true, inklet = true } })
+			end
+		)
+	end)
+
 	describe("The gong", function()
 		it("wakes a Hill for three players and pays each of them once", function()
 			local w, h = world(3)

@@ -7,7 +7,7 @@ return function(t)
 
 	describe("The Hollow", function()
 		it("lets a kitten in, keeps her there, gives her a shy one to hold, and lets her out", function()
-			local row = Config.Rows[1]
+			local row = Config.ByKey.g_toon_2 -- Posy: Bolster's family everybody has at home from the first minute
 			local w = start(row, 1)
 			local c, me = w.c, w.players[1]
 			local key = w.Mount:Lead(me.p)
@@ -24,7 +24,8 @@ return function(t)
 			c:Advance(4)
 			expect(c:Store("session.Hills.hollow")).toBe(row.key) -- and she does not fall out again by herself
 			local shy = Hollow.shy(row)[1]
-			local at = Hollow.frame(row) * Vector3.new(shy.x, 0, shy.z + 6)
+			local at = Hollow.frame(row)
+				* Vector3.new(shy.x, Hollow.DENS[row.key].height(shy.x, shy.z + 6), shy.z + 6)
 			w.Mount:Put(me.p, at.X, at.Y, at.Z, "test")
 			w.h:Advance(2)
 			w.h:Call(me.p, "Hills.Shy", { n = 1 })

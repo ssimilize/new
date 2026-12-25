@@ -10,9 +10,11 @@
 	          waits = false | { key }: these have heard their chord and get up one after the other as soon as the place is free, before any gong
 	          free = unix: the first of them is up by then at the latest
 	          drawn = { [u<id>] = { kind, till } }: a drawing from Blot's Hollow goes after her, until she gets it wet, or a cloud from Mizzle's
+	          beat = { [key] = true }: won in the ring against a wild one of its family and stuff, as tall as a hill; paws = { [key] = { [family] = true } }:
+	          with one monster that stood there alone (NUMBERS 22.17)
 	          pulls, treats: the cord of a land (server/Marvel)
 	Session   hollow = false | key of the Hill she is under, shy = { [n] = true }: whom she has met there
-	Hears     nothing: it asks Mount and Big five times a second, and only while one is awake
+	Hears     Ring.Over. Else it asks Mount and Big five times a second, and only while one is awake
 
 	Wonders   server/Marvel.luau: once a week each land does something itself; no gong falls into it
 
@@ -22,6 +24,7 @@
 	  Hills:Awake() -> any                        the row awake, or nil
 	  Hills:Wake(key, called?) -> boolean         g_<land>_<n>; called = it has less Big; false = one is awake already
 	  Hills:Friend(player, land) -> boolean       the Hill of this land is hers
+	  Hills:Knows(player, key) -> boolean         she has helped it once, or beaten one like it
 	  Hills:Next() -> { land, hill, at }          what the coming gong will wake
 	  Hills:Want(player, land, hill, within) -> at     story: the gong due within that time wakes this one; if none is due it turns over
 	                                              for her alone, soon, as if called; if it was awake just now, another Hill of its land
@@ -65,6 +68,8 @@ local Hills = {
 				wonders = {},
 				art = {},
 				hung = 0,
+				beat = {},
+				paws = {},
 				pulls = {},
 				treats = { day = 0, n = 0 },
 			}
@@ -105,6 +110,11 @@ end
 function Hills:Friend(player: any, land: string): boolean
 	local save = ctx:Section(player)
 	return save ~= nil and save.friends[land] == true
+end
+
+function Hills:Knows(player: any, key: string): boolean
+	local save = ctx:Section(player)
+	return save.beat[key] == true or (save.helped[key] or 0) > 0
 end
 
 function Hills:Stats(): any
@@ -809,6 +819,28 @@ function Hills.Init(context)
 			drew[player] = args.kind
 		end
 		return {}
+	end)
+
+	-- A fight with a wild one as tall as these: from then on the old one of its family knows her.
+	ctx.Bus:Subscribe("Ring.Over", function(player, what)
+		if not player or not what.won or what.kind ~= "wild" or what.foe.size ~= 3 then
+			return
+		end
+		local save = ctx:Section(player)
+		for _, row in if save then Config.Rows else {} do
+			if row.line == what.foe.line and Lands.ById[row.land].stuff == what.foe.stuff then
+				if not save.beat[row.key] then
+					save.beat[row.key] = true
+					ctx:Dirty(player, "beat", row.key)
+				end
+				local paws = save.paws[row.key] or {}
+				if what.alone and not paws[what.alone] then
+					paws[what.alone] = true
+					save.paws[row.key] = paws
+					ctx:Dirty(player, "paws", row.key)
+				end
+			end
+		end
 	end)
 
 	ctx:Every(0.2, step)

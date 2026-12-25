@@ -20,17 +20,17 @@ local function rope(make: Any): Any
 	local out = Shape.new()
 	for n = 0, 4 do
 		local points = {}
-		for i = 0, 12 do
-			local a = (n / 5 + i / 12) * TAU
-			points[i + 1] = { math.cos(a) * 0.85, i, math.sin(a) * 0.85 }
+		for i = 0, 6 do
+			local a = (n / 5 + i / 6) * TAU
+			points[i + 1] = { math.cos(a) * 0.85, i * 2, math.sin(a) * 0.85 }
 		end
-		out:Add(Shape.tube(points, 0.72, { sides = 6, cap = "none", colour = HUES[n * 2 + 1], soft = 180 }))
+		out:Add(Shape.tube(points, 0.72, { sides = 5, cap = "none", colour = HUES[n * 2 + 1], soft = 180 }))
 		local thin = {}
-		for i = 0, 12 do
-			local a = ((n + 0.5) / 5 + i / 12) * TAU
-			thin[i + 1] = { math.cos(a) * 1.3, i, math.sin(a) * 1.3 }
+		for i = 0, 6 do
+			local a = ((n + 0.5) / 5 + i / 6) * TAU
+			thin[i + 1] = { math.cos(a) * 1.3, i * 2, math.sin(a) * 1.3 }
 		end
-		out:Add(Shape.tube(thin, 0.3, { sides = 5, cap = "none", colour = HUES[n * 2 + 2], soft = 180 }))
+		out:Add(Shape.tube(thin, 0.3, { sides = 3, cap = "none", colour = HUES[n * 2 + 2], soft = 180 }))
 	end
 	return { make.Craft.piece(out, "SmoothPlastic", { tile = "plush" }) }
 end
@@ -81,8 +81,8 @@ local function toon(make: Any): Any
 		{ 3.6, -8.4 },
 		{ 0, -6 },
 	}, {
-		sides = 30,
-		smooth = 2,
+		sides = 16,
+		smooth = 1,
 		colour = 0xFF5C78,
 		soft = 180,
 		wave = function(a: number, at: number?)
@@ -109,7 +109,7 @@ local function toon(make: Any): Any
 	look(Shape, face, 1.35, -4.3, 3.35, 0.95)
 	smile(Shape, face, -5.6, 3.68, 0.6)
 	out:Add(Shape.tube({ { 0, -6, 0 }, { 0, -11.6, 0 } }, 0.4, { sides = 6, colour = 0x3F9E42 }))
-	out:Add(Shape.ball(2.8, 3):Paint(GOLD):Soft(180), 0, -LONG + 1.4, 0)
+	out:Add(Shape.ball(2.8, 2):Paint(GOLD):Soft(180), 0, -LONG + 1.4, 0)
 	local pieces =
 		make.Craft.toon(tidy(out), { unit = 7, line = 0.22, strokes = 0, shine = false, shade = 0.2 })
 	pieces[1].shape:Add(face)
@@ -238,7 +238,28 @@ local function flower(make: Any): Any
 	return { make.Craft.piece(tidy(out), "SmoothPlastic") }
 end
 
+-- Won against a Hill by one that stood there alone: its paw, in gold, before the door.
+local function paw(make: Any): Any
+	local Shape = make.Shape
+	local out = Shape.lathe(
+		{ { 0, 0.5 }, { 2.7, 0.42 }, { 3, 0 }, { 2.9, -0.8 } },
+		{ sides = 20, colour = 0xC98A2B, soft = 60 }
+	)
+	out:Add(Shape.ball(Vector3.new(2.3, 0.9, 1.9), 2):Paint(0xFFD658):Soft(180), 0, 0.5, -0.7)
+	for i = 0, 3 do
+		local a = math.rad(-54 + i * 36)
+		out:Add(
+			Shape.ball(Vector3.new(0.95, 0.8, 1.2), 2):Paint(0xFFD658):Soft(180),
+			math.sin(a) * 1.75,
+			0.5,
+			math.cos(a) * 1.75 - 0.4
+		)
+	end
+	return { make.Craft.piece(out, "SmoothPlastic", { reflectance = 0.22, tile = false }) }
+end
+
 return {
+	["cord/paw"] = paw,
 	["cord/rope"] = rope,
 	["cord/knot"] = knot,
 	["cord/toon"] = toon,

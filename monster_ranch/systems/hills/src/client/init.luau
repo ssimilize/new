@@ -32,6 +32,7 @@ local Doodle = require(script.Doodle)
 local Fellow = require(script.Fellow)
 local Gulp = require(script.Gulp)
 local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
+local Paws = require(script.Paws)
 local Pillar = require(script.Pillar)
 local Omen = require(script.Omen)
 
@@ -249,7 +250,46 @@ end
 
 local rested = 0
 local blown: { [string]: number } = {} -- [key] = when it has sneezed somebody out
+local paws: { [string]: any } = {}
+local meets: { [string]: any } = {} -- { since, look }: a Hill that knows me, and I am before it
 local pricks: { [string]: number } = {} -- 0 to 1: how far its ears are up
+local GREETS, LEAVES = 210, 290 -- studs
+local SIDE = 15 -- degrees its nose goes to the side
+
+-- Whom I have helped, or beaten in the ring, knows me: it opens an eye, turns its nose to me and bows, once each time I come by.
+-- -> look, nod, does it peek
+local function greets(bed: any, key: string, dt: number, now: number): (number, number, boolean)
+	local at, one = me(), meets[key]
+	local far = if at then ((at - bed.root.Position) * Vector3.new(1, 0, 1)).Magnitude else math.huge
+	if not one then
+		local knows = ctx.Store:Get("profile.Hills.beat." .. key)
+			or ctx.Store:Get("profile.Hills.helped." .. key)
+		if not knows or far > GREETS then
+			return 0, 0, false
+		end
+		one = { since = now, look = 0 }
+		meets[key] = one
+	elseif far > LEAVES and math.abs(one.look) < 0.3 then
+		meets[key] = nil
+		return 0, 0, false
+	end
+	local want = 0
+	if at and far <= LEAVES then
+		local x, z = Lie.into(bed.row, at.X, at.Z)
+		local head = bed.form.head
+		local yaw = math.deg(math.atan2(x - head[1], z - head[3])) - (head[5] or 0)
+		want = math.clamp((yaw + 180) % 360 - 180, -SIDE, SIDE)
+	end
+	one.look += (want - one.look) * math.min(1, dt * 1.8)
+	local s = now - one.since
+	if s > 1.3 and not one.said then
+		one.said = true
+		ctx.Stage.Sound:Voice(bed.row.line, "happy", { kg = 5000, volume = 0.4, at = bed.root.Position })
+	end
+	local bow = if s > 1.3 and s < 3.7 then math.sin((s - 1.3) / 2.4 * math.pi) ^ 2 * 9 else 0
+	return one.look, bow, s > 0.4 and s < 5.5
+end
+
 local function asleep(dt: number, now: number, see: any)
 	local camera = workspace.CurrentCamera.CFrame.Position
 	local comes = ctx.Store:Get("global.Hills.coming")
@@ -271,8 +311,14 @@ local function asleep(dt: number, now: number, see: any)
 		local far = (bed.root.Position - camera).Magnitude
 		if far > FAR then
 			bed:Show(false)
+			paws[key]:Step(nil, false)
 		elseif bed.on or ctx.World.Kit:Expect(bed:Names()) then
 			bed:Show(true)
+			paws[key]:Step(ctx.Store:Get("profile.Hills.paws." .. key), far < NEAR)
+			local look, bow, peeks = 0, 0, false
+			if far < NEAR then
+				look, bow, peeks = greets(bed, key, dt, now)
+			end
 			if far < NEAR or rested % 10 == 0 or up ~= ear then
 				-- And the one whose turn it is sleeps badly from then on.
 				local soon = if comes == key and next > now
@@ -284,9 +330,10 @@ local function asleep(dt: number, now: number, see: any)
 				local quick = math.sin(now * 23 + bed.root.X) * math.sin(now * 1.9 + bed.root.Z) ^ 8
 				bed:Pose({
 					now = now,
-					face = "asleep",
+					face = if peeks then "peek" else "asleep",
+					look = look,
 					up = breath + jolt + soon * math.sin(now * 31) * 0.4,
-					nod = breath * 0.7 - up * 2.5 + jolt * 1.6,
+					nod = breath * 0.7 - up * 2.5 + jolt * 1.6 + bow,
 					ear = {
 						math.max(0, math.sin(now * 0.31)) ^ 30 * 14 * math.sin(now * 20)
 							+ up * (24 + 5 * quick)
@@ -563,6 +610,7 @@ function Hills.Start()
 		for _, row in Config.Rows do
 			row.y = ctx:Get("Land"):Floor(row.x, row.z)
 			beds[row.key] = Bed.new(ctx, row)
+			paws[row.key] = Paws.new(ctx, row)
 			if row.friend and Lands.open(row.land) then
 				table.insert(chords, Chord.new(ctx, row))
 			end
@@ -587,6 +635,9 @@ function Hills.Start()
 				one:Destroy()
 			end
 			gulp:Destroy()
+			for _, one in paws do
+				one:Destroy()
+			end
 			waiting(0, nil)
 			for _, one in doodles do
 				one:Destroy()
