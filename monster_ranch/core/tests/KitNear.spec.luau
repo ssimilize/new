@@ -51,6 +51,21 @@ return function(t)
 			end
 		end)
 
+		it("asks for what somebody expects before the whole meadow", function()
+			local h = t.TestKernel.new({ systems = { "things" } })
+			local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
+			serverKit(c, h)
+			c:Boot()
+			local Kit = c.kernel.Core.World.Kit
+			c.world.workspace.CurrentCamera.CFrame = C(0, 5, 0)
+			local names = Kit:Names("toon")
+			local wanted = names[#names - 45]
+			Kit:Put(names[1], C(1, 0, -20))
+			Kit:Expect(wanted)
+			expect(Kit:_farOf(Kit:_entry(wanted))).toBe(0)
+			expect(Kit:_farOf(Kit:_entry(names[1])) > 0).toBe(true)
+		end)
+
 		it(
 			"is no box for a large thing either, however far, and it grows in, never half to be seen through",
 			function()

@@ -336,6 +336,10 @@ end
 
 -- How far the nearest of those that wait for this thing is from the eye.
 function Kit:_farOf(entry: Any): number
+	-- What somebody expects stands nowhere yet, or is parked at the end of the world: it came behind the whole meadow (the ring, bus 5).
+	if (self._held[entry] or 0) > os.clock() then
+		return 0
+	end
 	local eye, far = self:_eye(), math.huge
 	for instance in entry.open do
 		far = math.min(far, (instance:GetPivot().Position - eye).Magnitude)

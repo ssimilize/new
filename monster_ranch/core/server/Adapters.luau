@@ -8,6 +8,7 @@
 ]]
 
 local Farewell = require(script.Parent.Farewell)
+local Fields = require(script.Parent.Fields)
 local RemindersAdapter = require(script.Parent.RemindersAdapter)
 local MemoryStores = require(script.Parent.MemoryStores)
 
@@ -768,9 +769,10 @@ function Adapters.Roblox()
 	}
 
 	adapters.Analytics = {
+		-- Roblox knows three fields of a fixed name and drops every other: { line = "onceling" } goes as CustomField01 = "line onceling".
 		Custom = function(player, name: string, value: number?, fields: { [string]: string }?)
 			pcall(function()
-				AnalyticsService:LogCustomEvent(player, name, value or 1, fields)
+				AnalyticsService:LogCustomEvent(player, name, value or 1, Fields.of(fields))
 			end)
 		end,
 		Economy = function(

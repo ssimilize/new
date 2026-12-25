@@ -290,6 +290,9 @@ function Stage.Attach(kernel: any)
 		end
 		return kernel.Core.Critters.Scene()
 	end)
+	Stage.Camera.Soften = function()
+		screen:Flash(Color3.fromRGB(24, 20, 34), 0.35, 0.2)
+	end
 	Stage.Beat = function()
 		return beat:Now()
 	end

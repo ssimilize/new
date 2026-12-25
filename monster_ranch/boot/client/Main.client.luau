@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Core = script.Parent.Parent:WaitForChild("Core")
 local ClientKernel = require(Core.ClientKernel)
 local Cover = require(Core.Cover)
+local Editable = require(Core.Editable)
 local Contracts = require(ReplicatedStorage.Packages.Contracts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Opening = require(ReplicatedStorage.Content.Opening)
@@ -20,6 +21,8 @@ end
 
 local AROUND = 60 -- studs: so far around the eye nothing may be missing when the cover opens
 local SETTLES = 9 -- seconds after her save is here: nobody looks at a cover for longer than that because a tree is late
+
+Editable.check()
 
 local kernel = ClientKernel.new({
 	contracts = Contracts.fromFolder(ReplicatedStorage.Systems, ReplicatedStorage.Content),

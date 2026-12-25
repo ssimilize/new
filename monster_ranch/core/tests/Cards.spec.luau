@@ -31,6 +31,43 @@ return function(t)
 		end)
 	end)
 
+	describe("Fields", function()
+		it("go to Roblox under the three names it knows", function()
+			local Fields = t.Core("server", "Fields")
+			expect(Fields.of({ line = "onceling", first = true })).toEqual({
+				CustomField01 = "first true",
+				CustomField02 = "line onceling",
+			})
+			expect(Fields.of(nil)).toBe(nil)
+		end)
+	end)
+
+	describe("Editable", function()
+		it("says in the console what this game may not draw", function()
+			local Editable = t.Core("client", "Editable")
+			local gone = 0
+			local thing = {
+				Destroy = function()
+					gone += 1
+				end,
+			}
+			local service = {
+				CreateEditableMesh = function()
+					return thing
+				end,
+				CreateEditableImage = function()
+					return thing
+				end,
+			}
+			expect(Editable.check(service)).toEqual({})
+			expect(gone).toBe(2)
+			service.CreateEditableImage = function(): any
+				return nil
+			end
+			expect(Editable.check(service)).toEqual({ "pictures" })
+		end)
+	end)
+
 	describe("Farewell", function()
 		it("says it in the language of the account, and in English to everybody else", function()
 			local Farewell = t.Core("server", "Farewell")
