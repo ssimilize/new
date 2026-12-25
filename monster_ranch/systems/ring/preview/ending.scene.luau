@@ -29,12 +29,12 @@ return function(s)
 		end, "lost_" .. t, true)
 	end
 	-- Again, and this time as it should be.
-	f.wrong = nil
+	f.wrong, f.shuns = nil, true
 	f.c:Click(f.c:Button("Again"))
 	f:Until(90, function(show)
 		return show ~= lost and show.how ~= nil
 	end, nil, false)
-	for _, t in { 0.4, 1.6, 3.2 } do
+	for _, t in { 0.6, 1.4, 2.2 } do
 		f:Until(5, function(show)
 			return show ~= lost and show.podium ~= nil and show.podium.t >= t
 		end, "won_" .. t, true)

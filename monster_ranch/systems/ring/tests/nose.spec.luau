@@ -203,6 +203,18 @@ return function(t)
 			end
 			return play(self, name, more)
 		end
+		-- The bubble hops with the head it hangs over: it never shares the glass with the banner that says who has won.
+		local bubbles, banners, both = 0, 0, 0
+		local function look()
+			local bubble, banner = false, false
+			for _, one in c.playerGui:GetDescendants() do
+				bubble = bubble or one.Name == "Thought"
+				banner = banner or one.Name == "Verdict"
+			end
+			bubbles += if bubble then 1 else 0
+			banners += if banner then 1 else 0
+			both += if bubble and banner then 1 else 0
+		end
 		local function fight(stuff: string)
 			m.h:Call(p, "Ring.Challenge", { key = m:Wild({ line = "inklet", size = 1, stuff = stuff }) })
 			c:Advance(0.2)
@@ -211,6 +223,7 @@ return function(t)
 				if show == nil then
 					return true
 				end
+				look()
 				local plan = show.plans[show.beat]
 				if
 					plan
@@ -229,6 +242,8 @@ return function(t)
 		table.clear(log)
 		fight("jelly")
 		expect(log).toEqual({ "jelly staticat true", "learnt.again 4", "away" })
+		expect(bubbles > 0 and banners > 0).toBe(true)
+		expect(both <= 2).toBe(true) -- the frame in which the one goes and the other comes, once a fight
 		expect(c:Problems()).toEqual({})
 	end)
 

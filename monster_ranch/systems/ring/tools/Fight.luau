@@ -2,6 +2,7 @@
 --		local Fight = require("systems/ring/tools/Fight")   (loaded by path, see house.scene.luau)
 --		local f = Fight.open(s, { mine = "staticat", stuff = "ink", lights = 4, wild = { line, stuff, size }, x, z })
 --		options.weather = "shadow": the law of that sky counts (shared/Laws)      options.hour = 17.5: in the evening (10)
+--		f.shuns = true: never the body the other one loves, so that it ends on the drum and not in each other's arms
 --		options.friends = { line }: the other two of her team    wild.team = { { line, stuff } }: a champion, hidden, with these
 --		wild.law = 11, wild.cup = 8: a turned rule of a cup, and its lights
 --		options.rival = { line, stuff, cup = 8, sizes = { 2, 0, 3 } }: against another player, who becomes these by turns
@@ -24,6 +25,7 @@ function Fight.open(s, options)
 	local Land = h:System("Land")
 	h:Advance((((options.hour or 10) - Land:Hour()) % 24) * 60)
 	local x, z = options.x or 300, options.z or 300
+	self.hour = options.hour or 10
 	local id = Friends:Lead(p)
 	local monster = Friends:Get(p, id)
 	monster.line, monster.stuff, monster.start = options.mine or monster.line, options.stuff or "ink", 3
@@ -87,7 +89,7 @@ function Fight:Begin(raw: boolean?)
 		end
 		self.s:Step(0.1)
 	end
-	self.c.kernel:Get("Land"):Ask(10, self.weather)
+	self.c.kernel:Get("Land"):Ask(self.hour, self.weather)
 	local wild = self.wild
 	if self.rival then
 		local id, why = self.Ring:Duel(self.p, self.rival, self.cup)
@@ -160,7 +162,7 @@ function Fight:_think(show)
 	end
 	local best, value = nil, -9
 	for size = 0, 3 do
-		if show:May(size) then
+		if show:May(size) and not (self.shuns and size == show:Side().love) then
 			local v = Big.clash(size, show.its)
 			if self.wrong and self.wrong[show.beat] then
 				v = -v
