@@ -294,7 +294,8 @@ local function within(op: any, cx: number, cz: number, half: number): (any, bool
 	return op, kind == BASE
 end
 
-function Words.ground(text: string): Field
+-- With rest it pauses now and then: seven milliseconds of Toon were one long frame on a phone.
+function Words.ground(text: string, rest: (() -> ())?): Field
 	local ops = parse(text)
 	local cells: { { any } } = table.create(CELLS * CELLS)
 	for i = 0, CELLS - 1 do
@@ -311,6 +312,9 @@ function Words.ground(text: string): Field
 				end
 			end
 			cells[i * CELLS + j + 1] = list
+		end
+		if rest then
+			rest()
 		end
 	end
 

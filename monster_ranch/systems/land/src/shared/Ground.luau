@@ -194,7 +194,7 @@ end
 -- One land with its roads: Height(x, z) -> studs, road. x and z from the middle of the land.
 local function build(id: string, rest: () -> ()): any
 	local page = Pages[id]
-	local field = Words.ground(page.ground)
+	local field = Words.ground(page.ground, rest)
 	local cells: { [number]: { any } } = {}
 	local roads = {}
 	for _, road in Words.roads(page.roads) do
