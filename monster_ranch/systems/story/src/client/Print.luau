@@ -29,6 +29,7 @@ local BLINKS, GLAD = 4.1, 5.05 -- seconds into it: a slow blink, and two glad ar
 local LARGE, LONGER = 0.62, 1.28 -- its size, 1 = 76 studs across; so much longer, because one looks at it aslant
 local DRIFTS = { ["toon/lily"] = true, ["toon/duck"] = true } -- what makes room for it,
 local DRIFT, RIM = 2.6, V(80, 0, 45) -- in so many seconds, to this rim
+local TURNS = 9.4 -- seconds into it: the ducks look round at her, one after the other. They have seen it too
 local NIGHT = { 19, 6 }
 local PITCH = { 0, 4, 7, 12 } -- the four toes, in half tones
 
@@ -175,14 +176,40 @@ function Print:_clears(dt: number, open: boolean)
 					row = row,
 					by = V(math.cos(a) * RIM.X - x, 0, math.sin(a) * RIM.Z - z),
 					late = (#self.pads * 7 % 9) / 30,
+					duck = row.recipe == "toon/duck",
+					looks = 0, -- 0 to 1: it has turned to her
 				})
 			end
 		end
 	end
 	if self.pads then
-		for _, pad in self.pads do
+		local her, t = self.at, if self.play then self.play.t else 0
+		for n, pad in self.pads do
 			local k = smooth((self.open - pad.late) / 0.7)
-			Land:Lay(pad.row, if k > 0 then CFrame.new(pad.by * k) else nil)
+			local move = CFrame.new(pad.by * k)
+			if pad.duck then
+				local looks = her ~= nil and t > TURNS + pad.late * 6
+				if looks and pad.looks == 0 then
+					self.ctx.Stage.Sound:Play(
+						"squeak",
+						{
+							at = V(pad.row.x, 2, pad.row.z) + pad.by,
+							pitch = 1.1 + 0.15 * (n % 4),
+							volume = 0.6,
+						}
+					)
+				end
+				pad.looks = math.clamp(pad.looks + (if looks then dt / 0.5 else -dt / 1.5), 0, 1)
+				if pad.looks > 0 and her then
+					local x, z = pad.row.x + pad.by.X * k, pad.row.z + pad.by.Z * k
+					local turn = (math.atan2(her.X - x, her.Z - z) - pad.row.r + math.pi) % (2 * math.pi)
+						- math.pi
+					local own = CFrame.new(pad.row.x, 0, pad.row.z)
+					local hop = 1.6 * math.sin(pad.looks * math.pi)
+					move *= own * CFrame.Angles(0, turn * smooth(pad.looks), 0) * own:Inverse() + V(0, hop, 0)
+				end
+			end
+			Land:Lay(pad.row, if k > 0 or pad.looks > 0 then move else nil)
 		end
 		if self.open == 0 then
 			self.pads = nil

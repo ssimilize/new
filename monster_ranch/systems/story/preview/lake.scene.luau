@@ -23,6 +23,6 @@ return function(s)
 	g.shot("it has seen what sits there")
 	g.look(V(0, 150, 290), V(0, 0, 20), 55, 5)
 	g.shot("the toes ring")
-	g.look(V(0, 60, 110), V(0, 0, -9), 55, 1.5)
-	g.shot("a hair")
+	g.look(V(26, 24, 74), V(-4, 2, 0), 55, 1.5)
+	g.shot("the ducks have seen it too")
 end
