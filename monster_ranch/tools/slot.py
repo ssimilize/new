@@ -24,7 +24,9 @@ that says so, the largest first. Run it again later or in smaller parts.
 """
 import ctypes, msvcrt, os, re, shutil, subprocess, sys, tempfile, threading, time
 
-KINDS = {"test": 7, "shot": 4, "codex": 4, "heavy": 2, "draw": 4, "look": 3, "view": 4, "film": 1}
+# test 7 and shot 4 until 25 Dec 2026: with Studio closed the cores were half idle and 8 GB free, while forty runs waited for a slot. Memory is
+# watched by fits(), so a few more slots cost nothing when it is short
+KINDS = {"test": 9, "shot": 6, "codex": 4, "heavy": 2, "draw": 4, "look": 3, "view": 4, "film": 1}
 NEEDS = {"test": 0.4, "shot": 0.8, "codex": 0.4, "heavy": 1.6, "draw": 0.7, "look": 1.5, "view": 0.35, "film": 7.0}  # GB; a test run needs this for each of its jobs
 # heavy: 2.5 until 24 Dec 2026, but the largest since that morning took 1.40, and the pet builds stood still for it. A Blender build of 3 GB is known by
 # its words after its first run
