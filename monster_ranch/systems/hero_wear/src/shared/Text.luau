@@ -172,6 +172,11 @@ return {
 		["Not Afraid at All"] = "Sin nada de miedo",
 		["One in the Air"] = "Una en el aire",
 		["His and Hers"] = "El suyo y el mío",
+		["Deep Breath"] = "Respira hondo",
+		["Only Joking"] = "Es broma",
+		["From the Top"] = "Desde el principio",
+		["No Hurry"] = "Sin prisa",
+		["One, Two, Four"] = "Uno, dos, cuatro",
 	},
 	pt = {
 		["Meltaway Tunic"] = "Túnica de cera derretida",
@@ -344,5 +349,10 @@ return {
 		["Not Afraid at All"] = "Sem medo nenhum",
 		["One in the Air"] = "Uma no ar",
 		["His and Hers"] = "O dele e o meu",
+		["Deep Breath"] = "Respira fundo",
+		["Only Joking"] = "É brincadeira",
+		["From the Top"] = "Do começo",
+		["No Hurry"] = "Sem pressa",
+		["One, Two, Four"] = "Um, dois, quatro",
 	},
 }

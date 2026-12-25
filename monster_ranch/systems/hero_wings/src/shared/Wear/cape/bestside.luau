@@ -15,7 +15,7 @@ local rad, sin, cos, abs, max, min, sqrt =
 	math.rad, math.sin, math.cos, math.abs, math.max, math.min, math.sqrt
 
 -- The frame: half its width and height outside, how broad its bars are; it looks away from her and hangs a little askew.
-local WIDE, HIGH, BAR = 0.86, 0.74, 0.24
+local WIDE, HIGH, BAR = 0.93, 0.79, 0.25
 local PLACE = CFrame.new(0, 2.3, 0.86) * CFrame.Angles(0, math.pi, 0) * CFrame.Angles(rad(-5), 0, rad(-4))
 local NAIL = PLACE * V(0, HIGH, 0)
 local HOME = PLACE * V(0, -HIGH + 0.2, 0.17) -- where the kitten sits: behind the lower bar, above the cape
