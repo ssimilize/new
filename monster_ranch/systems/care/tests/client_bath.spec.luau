@@ -4,6 +4,9 @@ return function(t)
 		t.it("is played from the first foam to the sigh", function()
 			local w = require("./Phone")(t, { kind = "bath" })
 			local seen = {}
+			for _, spot in w.See().play.spots do
+				spot.tickle = true -- whichever she comes to first
+			end
 			local took = w.Follow(420, function()
 				local view, play = w.View(), w.See().play
 				if view and view.built then

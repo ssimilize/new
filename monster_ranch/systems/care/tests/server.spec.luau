@@ -3,7 +3,7 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local World = require("./World")
 	local Config, Need, Site = t.Shared("Care", "Config"), t.Shared("Care", "Need"), t.Shared("Care", "Site")
-	local Firsts = t.Content("Firsts")
+	local Firsts, Lands = t.Content("Firsts"), t.Content("Lands")
 
 	describe("Need", function()
 		it("gives three lands three needs, and tomorrow another", function()
@@ -128,7 +128,7 @@ return function(t)
 					expect(awake == nil or awake.key ~= see.key).toBe(true)
 					seen[see.key] = true
 				end
-				h:Advance(1440)
+				h:Advance(Lands.DAY)
 			end
 			local n = 0
 			for _ in seen do

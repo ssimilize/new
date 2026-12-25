@@ -63,5 +63,24 @@ return function(t)
 			expect(out.seconds).toBeNil()
 			expect(next(out.facts)).toBeNil()
 		end)
+
+		it("counts every landing of somebody who jumps without a pause", function()
+			local Hops = t.Shared("Care", "Hops")
+			for size, speed in { [0] = 40, 62, 80, 140 } do
+				local air = 2 * speed / 140
+				for phase = 0, 9 do
+					local mem, came, up, jumps = {}, 0, 0, 20
+					for step = 0, math.ceil((jumps * air + 1) / 0.1) do
+						local at = step * 0.1 + phase * 0.02
+						if step % 2 == 0 then -- a phone says it five times a second
+							local jump = at % air
+							up = if at < jumps * air then speed * jump - 70 * jump * jump else 0
+						end
+						came += if Hops.landed(mem, "u1", up) then 1 else 0
+					end
+					expect({ size, phase, math.abs(came - jumps) <= 1 }).toEqual({ size, phase, true })
+				end
+			end
+		end)
 	end)
 end

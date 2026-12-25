@@ -79,6 +79,13 @@ return function(t, options)
 		RobloxMock.rawSet(human, "MoveDirection", V3.new(wx, 0, wz))
 		RobloxMock.rawSet(human, "Jump", jump == true)
 	end
+	for _ = 1, 90 do -- on a full PC the budgets of building stretch: whoever plays wants to see it
+		local view = w.View()
+		if view and view.built then
+			break
+		end
+		w.Live(1)
+	end
 	local M = Kinds[w.kind]
 	function w.Follow(most, stop)
 		local passed, wait, down = 0, 0, 0
