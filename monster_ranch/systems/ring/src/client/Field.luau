@@ -17,15 +17,16 @@ local V = Vector3.new
 local sin, cos, pi, min, max, clamp = math.sin, math.cos, math.pi, math.min, math.max, math.clamp
 
 local FIRST, WAVE, LAY = 0.05, 0.55, 0.28 -- seconds: before it begins, until the edge is reached, that one sheaf takes
-local CIRCLES = { { 0.34, 8 }, { 0.66, 14 }, { 0.98, 20 } } -- share of the radius, how many sheaves
+local CIRCLES = { { 0.34, 10 }, { 0.66, 16 }, { 0.98, 22 } } -- share of the radius, how many sheaves
 local FLOWERS = 15
 local BLOOM = 0.075 -- of the picture: so high a flower is at the edge
 local GUEST = 0.105 -- and somebody who looks on
 local WEDGE = 2 * Places.WEDGE
 local AWAY = CFrame.new(0, -5000, 0)
 
--- Where the guests stand in the picture, -1 to 1: between the two and to the right of them. Never behind a body or under the ladder.
-local SEATS = { { -0.2, 1.36 }, { 0.5, 1.42 }, { -0.98, 1.5 }, { 0.72, 1.56 } }
+-- Where the guests stand in the picture, -1 to 1, and how far, in rows of the largest: two between the fighters, one at the left, one
+-- beside the other one. Never where the ladder is.
+local SEATS = { { -0.29, 1.36 }, { -0.07, 1.5 }, { -0.8, 1.42 }, { 0.39, 1.42 } }
 
 -- guests: { name, feet, top } in the measures of the recipe; hole = it comes out of the ground
 local LANDS = {

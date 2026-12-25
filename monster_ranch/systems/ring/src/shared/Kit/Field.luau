@@ -230,49 +230,59 @@ return {
 					{ long / 5, 0.012, -0.03 },
 					{ long / 2, 0, 0 },
 				}, function(t)
-					return 0.05 * sin((0.08 + 0.84 * t) * math.pi)
+					return 0.026 * sin((0.08 + 0.84 * t) * math.pi)
 				end, {
 					sides = 6,
 					smooth = 2,
 					soft = 180,
 					flat = 0.55,
-					colour = if row == 1 then 0xFFD3EC else 0xFF9BD2,
+					colour = if row == 1 then 0xD9FFF4 else 0x8FE6D2,
 				}),
 				0,
 				0,
-				(row - 1) * 0.13
+				(row - 1) * 0.1
 			)
 		end
 		return { make.Craft.piece(wave, "SmoothPlastic", { shine = 0.3 }) }
 	end,
 
-	-- A seam in the cloth: two thick stitches and the folds they pull.
+	-- A quilting seam: three long flat stitches, and the cloth on both sides of it pulled up a little.
 	["plush/ring_lay"] = function(make)
 		local Shape = make.Shape
 		local seam = Shape.new()
-		for i, x in { -0.25, 0.25 } do
+		for i, x in { -0.34, 0, 0.34 } do
 			seam:Add(
 				Shape.tube(
 					{
-						{ x - 0.17, -0.01, 0 },
-						{ x - 0.09, 0.05, 0.01 },
-						{ x + 0.09, 0.05, 0.01 },
-						{ x + 0.17, -0.01, 0 },
+						{ x - 0.13, -0.004, 0 },
+						{ x - 0.05, 0.014, 0 },
+						{ x + 0.05, 0.014, 0 },
+						{ x + 0.13, -0.004, 0 },
 					},
-					0.034,
-					{ sides = 6, smooth = 2, soft = 180, colour = if i == 1 then 0xFFF6E0 else 0xFFE3EE }
+					0.017,
+					{ sides = 5, smooth = 1, soft = 180, colour = if i == 2 then 0xFFF6E0 else 0xFFEFD2 }
 				)
 			)
-			for _, side in { -1, 1 } do
-				seam:Add(Shape.tube({
-					{ x, 0, side * 0.05 },
-					{ x + 0.03, 0.018, side * 0.13 },
-					{ x + 0.02, 0, side * 0.24 },
-				}, function(t)
-					return 0.026 * (1 - t * 0.8)
-				end, { sides = 4, smooth = 1, soft = 180, flat = 0.6, colour = 0xF7B7CF }))
-			end
 		end
-		return { make.Craft.piece(seam, "Snow") }
+		for _, side in { -1, 1 } do
+			seam:Add(
+				Shape.tube(
+					{
+						{ -0.52, -0.012, side * 0.075 },
+						{ 0, 0.012, side * 0.07 },
+						{ 0.52, -0.012, side * 0.075 },
+					},
+					0.03,
+					{
+						sides = 5,
+						smooth = 2,
+						soft = 180,
+						flat = 0.5,
+						colour = 0xF3CBD8,
+					}
+				)
+			)
+		end
+		return { make.Craft.piece(seam, "SmoothPlastic") }
 	end,
 }

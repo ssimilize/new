@@ -14,7 +14,9 @@
 		fx:Trail(part, { colour, width, life, glow, solid, at, a, b }) -> { Stop(self) }
 		                         at: aside; a, b: ends of the ribbon in the part; solid: paint instead of light
 		fx:Sprite(emitter, name) one of the little pictures for an emitter of your own
-				fx.Throw = fn(place, element) -> boolean | nil      whoever has better things than blocks to throw here (ring): true = done
+						fx.Throw = fn(place, element) -> boolean, place? | nil      whoever has a picture of its own (ring) is asked for each element of a
+		                         burst first: true = done, or left out; else a place that suits it better (keep the given one as it is)
+
 		fx:World(id)             colours, dust and debris of this world
 		fx:Craft(id?) -> id      what this world (nil: the one here) is made of; a dream (content/Dreams) names one of the nine
 		fx:Clear()               everything gone now
@@ -355,10 +357,6 @@ end
 local SHAPES = { "Block", "Wedge", "Ball" }
 
 function Fx:_debris(element: any, place: any)
-	if self.Throw and self.Throw(place, element) then
-		return
-	end
-
 	local rng, s = self._rng, place.size
 	local n = math.max(2, math.round(element.n * COUNT[self._level] * place.count))
 	local craft = place.craft
@@ -538,6 +536,14 @@ end
 -- ─── What the game calls ────────────────────────────────────────────────────────────
 
 function Fx:_play(element: any, place: any)
+	if self.Throw then
+		local done, better = self.Throw(place, element)
+		if done then
+			return
+		end
+		place = better or place
+	end
+
 	if element.chunk then
 		self:_debris(element, place)
 	elseif element.pillar then

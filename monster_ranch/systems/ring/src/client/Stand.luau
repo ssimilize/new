@@ -23,6 +23,7 @@ local Places = require(ReplicatedStorage.Systems.Ring.Places)
 local Room = require(ReplicatedStorage.Systems.Ring.Room)
 
 local rad, sin, cos, max, abs = math.rad, math.sin, math.cos, math.max, math.abs
+local FLAT = 0.045 -- size of a burst (1 = a player) for each stud from the lens, at most: its dust is then a tenth of the picture high
 local BEHIND = 1.5
 
 local Stand = {}
@@ -176,6 +177,25 @@ function Stand:Clear(far: number)
 	self.room:Clear(far * BEHIND + Places.BACK, Places.WEDGE * max(Places.PHONE, aspect))
 end
 
+-- What a burst does in this picture. The lens stands a stud over the ground: a flat thing as wide as a house hangs before it like a
+-- ceiling where the ground falls, and dust that rolls towards it hides both. So both stay small for their distance, and nothing
+-- cracks: the ring in the grass is there for that.
+function Stand:_burst(place: any, element: any): (boolean, any?)
+	if element.chunk then
+		return element.colour == "base" and self.clods:Throw(place, element)
+	elseif element.sprite == "crack" then
+		return true
+	elseif element.lie or element.colour == "dust" then
+		local most = FLAT * max(1, -self:Local(place.cframe.Position).Z)
+		if place.size > most then
+			local small = table.clone(place)
+			small.size = most
+			return false, small
+		end
+	end
+	return false
+end
+
 -- The ring in the ground and what flies out of it.
 function Stand:Dress()
 	local folder = Instance.new("Folder")
@@ -188,7 +208,7 @@ function Stand:Dress()
 		return self:_height(x, z)
 	end)
 	self.throw = function(place, element)
-		return self.clods:Throw(place, element)
+		return self:_burst(place, element)
 	end
 	self.ctx.Stage.Fx.Throw = self.throw
 end

@@ -144,6 +144,13 @@ return function(t)
 		for _, one in field.guests do
 			expect(one.guest.down < 0.1).toBe(true) -- they have come up
 		end
+		-- Dust and flat things are small for their distance, and nothing cracks right before the lens.
+		local place = { cframe = stand:Frame(t.Roblox.CFrame.new(0, 0, -40)), size = 9, count = 1 }
+		local done, small = stand:_burst(place, { sprite = "wave", lie = true, size = 19 })
+		expect(done).toBe(false)
+		expect(small.size * 19 < 40 and place.size == 9).toBe(true)
+		expect((stand:_burst(place, { sprite = "crack", lie = true }))).toBe(true)
+		expect(select(2, stand:_burst(place, { sprite = "star" }))).toBeNil()
 		local ducked, cheered, most, blocks = false, false, 0, 0
 		expect(until_(c, 40, function()
 			player(m, p, c, ring)
@@ -155,7 +162,7 @@ return function(t)
 			for _, part in c.world.workspace.StageFx:GetChildren() do
 				blocks += if part.Name == "Debris" then 1 else 0
 			end
-			expect(#folder:GetDescendants() < 170).toBe(true)
+			expect(#folder:GetDescendants() < 180).toBe(true)
 			return ring:Show() == nil
 		end)).toBe(true)
 		expect(ducked and cheered).toBe(true)
