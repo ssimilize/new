@@ -252,29 +252,21 @@ return function(t)
 			end
 		end)
 
-		it(
-			"a kitten folds the invitation: one she has met waits outside her gate, for her eyes only",
-			function()
-				local w, p = postoffice()
-				local h = w.h
-				local Config = t.Shared("Work", "Config")
-				expect(made(w, p, 0)).toEqual({ { id = "invitation", uses = 1 } })
-				atLine(w, p)
-				table.clear(h:Section(p, "Home").guests)
-				expect(use(w, p, "invitation", "budling").err).toBe("You have not met that one.")
-				w.met.budling = true
-				expect(use(w, p, "invitation", "budling").ok).toBe(true)
-				local want = w.spawned[1]
-				local x, z = h:System("Home"):Spot(p, 0, Config.POST.invitation.out)
-				expect({ want.line, want.only, want.x, want.z }).toEqual({ "budling", p.UserId, x, z })
-				expect(h:System("Work"):Line(p).invitation).toBeNil()
-				made(w, p, 0)
-				expect(use(w, p, "invitation", "budling").err).toBe("Somebody is coming already.")
-				expect(h:System("Work"):Line(p).invitation).toBe(1)
-				h:Leave(p)
-				expect(w.alive).toEqual({})
-			end
-		)
+		it("a kitten folds the invitation: one she has met comes with the next visitors", function()
+			local w, p = postoffice()
+			local h = w.h
+			expect(made(w, p, 0)).toEqual({ { id = "invitation", uses = 1 } })
+			atLine(w, p)
+			table.clear(h:Section(p, "Home").guests)
+			expect(use(w, p, "invitation", "budling").err).toBe("You have not met that one.")
+			w.met.budling = true
+			expect(use(w, p, "invitation", "budling").ok).toBe(true)
+			expect(h:Section(p, "Home").asked.line).toBe("budling") -- it comes with the next visitors
+			expect(h:System("Work"):Line(p).invitation).toBeNil()
+			made(w, p, 0)
+			expect(use(w, p, "invitation", "budling").err).toBe("Somebody is coming already.")
+			expect(h:System("Work"):Line(p).invitation).toBe(1)
+		end)
 
 		it("a horse packs three parcels: a treat goes to a friend and another comes back", function()
 			local w, p = postoffice()
@@ -532,8 +524,8 @@ return function(t)
 			expect(state.pictured).toEqual({ "budling" })
 			c.world:Run(state.buttons.WorkFace_1)
 			c:Advance(2.5, FRAME)
-			expect(w.spawned[1].line).toBe("budling")
-			expect(state.marks.work_guest ~= nil).toBe(true)
+			expect(h:Section(p, "Home").asked.line).toBe("budling")
+
 			expect(state.puts.tray).toBeNil()
 			expect(c:Problems()).toEqual({})
 		end)
