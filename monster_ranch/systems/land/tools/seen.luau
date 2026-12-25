@@ -15,7 +15,9 @@ local tris: { [string]: number } = {}
 for _, file in fs.readDir("build/labs") do
 	local world = string.match(file, "^sizes_(%l+)[%+%l]*%.txt$")
 	if world then
-		for name, n in string.gmatch(fs.readFile("build/labs/" .. file), "([%w_]+) %d+x%d+x%d+ y%-?[%d%.]+ (%d+)") do
+		for name, n in
+			string.gmatch(fs.readFile("build/labs/" .. file), "([%w_]+) %d+x%d+x%d+ y%-?[%d%.]+ (%d+)")
+		do
 			tris[world .. "/" .. name] = tonumber(n) :: number
 		end
 	end
@@ -32,7 +34,15 @@ local function take(rows)
 		if row.toy then
 			long = math.min(long, 2 * math.max(row.wide, row.tall))
 		end
-		table.insert(all, { x = p.X, y = p.Y, z = p.Z, long = long, far = row.far, recipe = row.recipe, tris = tris[row.recipe] or 1500 })
+		table.insert(all, {
+			x = p.X,
+			y = p.Y,
+			z = p.Z,
+			long = long,
+			far = row.far,
+			recipe = row.recipe,
+			tris = tris[row.recipe] or 1500,
+		})
 	end
 end
 for _, land in Lands.List do
@@ -47,7 +57,8 @@ local function look(name, x, z, up)
 	for quality = 1, 3 do
 		local count, sum = 0, 0
 		for _, one in all do
-			local far = math.max(one.long * Config.REACH[quality], Config.LEAST) * (if one.far then Config.FAR else 1)
+			local far = math.max(one.long * Config.REACH[quality], Config.LEAST)
+				* (if one.far then Config.FAR else 1)
 			if (one.x - x) ^ 2 + (one.y - y) ^ 2 + (one.z - z) ^ 2 < far * far then
 				count += 1
 				sum += one.tris
@@ -88,4 +99,8 @@ local list = {}
 for name in unknown do
 	table.insert(list, name)
 end
-print(#all .. " in all; triangles unknown (1500 taken):", #list, table.concat(list, " ", 1, math.min(#list, 12)))
+print(
+	#all .. " in all; triangles unknown (1500 taken):",
+	#list,
+	table.concat(list, " ", 1, math.min(#list, 12))
+)

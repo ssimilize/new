@@ -24,7 +24,10 @@ local function put(rows: { any })
 		if not row.on and size > 24 then
 			local p = Things.place(row).Position
 			local far = math.max(size * Config.REACH[2], Config.LEAST) * (if row.far then Config.FAR else 1)
-			table.insert(all, { x = p.X, z = p.Z, top = p.Y + row.foot + row.tall, half = row.wide / 2, far = far })
+			table.insert(
+				all,
+				{ x = p.X, z = p.Z, top = p.Y + row.foot + row.tall, half = row.wide / 2, far = far }
+			)
 		end
 	end
 end
@@ -32,7 +35,10 @@ put(Things.seams())
 for _, land in Lands.List do
 	put(Things.of(land.id))
 	for _, hill in Spots.of(land.id, "hill") do
-		table.insert(all, { x = hill.x, z = hill.z, top = Ground.Floor(hill.x, hill.z) + 130, half = hill.r, far = 6000 })
+		table.insert(
+			all,
+			{ x = hill.x, z = hill.z, top = Ground.Floor(hill.x, hill.z) + 130, half = hill.r, far = 6000 }
+		)
 	end
 end
 for t = 0, 1, 0.05 do

@@ -223,7 +223,19 @@ for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 				return
 			end
 			local both = Drawn.tile(tx, tz, nil, grain)
-			for _, tile in if both then { both, both.sewn } else {} do
+			local all = {}
+			if both then
+				if #both.faces > 0 then
+					table.insert(all, both)
+				end
+				if both.sewn then
+					table.insert(all, both.sewn)
+				end
+				for _, one in both.foam or {} do
+					table.insert(all, one)
+				end
+			end
+			for _, tile in all do
 				local t = { x = (tx + 0.5) * size + 2, z = (tz + 0.5) * size + 2, p = {}, c = {}, f = {} }
 				for i, p in tile.places do
 					for _, k in { p.X, p.Y, p.Z } do

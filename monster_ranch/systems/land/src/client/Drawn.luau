@@ -15,6 +15,7 @@
 		Drawn.new(ctx) -> drawn      drawn:Step(eye)  now and then      drawn:Destroy()
 		      In pictures and specs without an engine the coarse ones come only where the workspace has the attribute DrawFar.
 		drawn:Count() -> tiles that lie, fine ones still wanted, coarse ones still wanted
+		drawn:Waves(now, still)      as often as you like: the foam along the shore comes and goes; still = 0..1: the water is frozen
 		drawn:Night(dark)            a few times a second; dark = 0..1 as the lamps know it: the seams light up one square after the other
 ]]
 
@@ -22,6 +23,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Plan = require(ReplicatedStorage.Systems.Land.Drawn)
+local Tide = require(ReplicatedStorage.Systems.Land.Tide)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Mesh = require(script.Parent.Mesh)
 local Cover = require(game:GetService("Players").LocalPlayer.PlayerScripts.Core.Cover)
@@ -33,6 +35,10 @@ local CLOSE = 30 -- studs from her: this one comes first and fast, whatever else
 local LATER = 0.6 -- seconds until a bare place is asked again
 local SHINE, WHITE = Color3.fromRGB(255, 176, 72), Color3.new(1, 1, 1) -- the threads by night, over their own paint, and by day
 local FAINT = 0.3 -- share of the light with which they begin
+-- The lines of the foam from the bank outwards: how much of each is seen at rest, how much more in its wave, and when in a wave that is.
+-- The outermost first: so one runs up to the shore.
+local WAVE = { { 0.62, 0.3, 0.78 }, { 0, 0.8, 0.46 }, { 0, 0.62, 0.16 } }
+local LONG, HALF = 4.2, 0.24 -- seconds from wave to wave; half of the time a line is seen, as a share of that
 local max, min = math.max, math.min
 
 local Drawn = {}
@@ -87,8 +93,15 @@ function Drawn:_there(x: number, z: number): boolean
 	return true
 end
 
-function Drawn:_keep(grain: number, cx: number, cz: number, part: any, sewn: any)
+-- part: the ground, with its threads and lines of foam in it.
+function Drawn:_keep(grain: number, cx: number, cz: number, part: any, sewn: any, foam: { any }?)
 	local size = SIZE * grain
+	local basin = nil -- does its water run out now and then?
+	for _, one in Tide.List do
+		if foam and Plan.off(one.x, one.z, grain, cx, cz) < one.r then
+			basin = one.id
+		end
+	end
 	self._tiles[key(grain, cx, cz)] = {
 		grain = grain,
 		cx = cx,
@@ -96,6 +109,9 @@ function Drawn:_keep(grain: number, cx: number, cz: number, part: any, sewn: any
 		sewn = sewn,
 		when = 0.3 + Rng.seed("seam", cx, cz) % 100 / 100 * 0.35, -- so dark it is when its threads begin to shine
 		lit = 0,
+		foam = foam,
+		basin = basin,
+		seen = {}, -- of each line of the foam: how much
 		x = cx * size + 2,
 		z = cz * size + 2,
 		part = part or false,
@@ -111,7 +127,10 @@ function Drawn:_lay(grain: number, cx: number, cz: number, close: boolean)
 	task.spawn(function()
 		local slice = if close then 0.003 else 0.001
 		local more = Cover.Work(slice, 0.006)
-		local ok, part, sewn = pcall(function()
+		local size = SIZE * grain
+		local middle = Vector3.new(cx * size + 2 + size / 2, 0, cz * size + 2 + size / 2)
+		local part, sewn, foam: { any }? = nil, nil, nil
+		local ok, why = pcall(function()
 			local function rest()
 				if not more() then
 					task.wait()
@@ -120,44 +139,38 @@ function Drawn:_lay(grain: number, cx: number, cz: number, close: boolean)
 			end
 			local tile = Plan.tile(cx, cz, rest, grain)
 			if not tile then
-				return nil, nil
-			end
-			local ground = Mesh.make(tile, rest)
-			if not tile.sewn then
-				return ground, nil
-			end
-			rest()
-			local good, threads = pcall(Mesh.make, tile.sewn, rest)
-			if not good then
-				ground:Destroy()
-				error(threads, 0)
-			end
-			return ground, threads
-		end)
-		self._busy = false
-		if not ok then
-			warn("[land] a tile of the drawn ground did not come: " .. tostring(part))
-			self._rest = os.clock() + (if close then 0.3 else 2) -- no room for a live mesh just now: again a little later
-			return
-		end
-		local size = SIZE * grain
-		if part then
-			if self._over then
-				part:Destroy()
-				if sewn then
-					sewn:Destroy()
-				end
 				return
 			end
-			part.Name = "Drawn"
-			part.CFrame += Vector3.new(cx * size + 2 + size / 2, 0, cz * size + 2 + size / 2)
-			if sewn then
-				sewn.Name = "Threads"
-				sewn.CFrame += Vector3.new(cx * size + 2 + size / 2, 0, cz * size + 2 + size / 2)
-				sewn.Parent = part -- it comes and goes with it
+			-- The threads and the foam are parts of their own, but they come and go with the ground.
+			local function make(it: any, name: string): any
+				rest()
+				local mesh = Mesh.make(it, rest)
+				mesh.Name = name
+				mesh.CFrame += middle
+				mesh.Parent = part
+				return mesh
 			end
+			part = if #tile.faces > 0 then make(tile, "Drawn") else Instance.new("Folder")
+			sewn = tile.sewn and make(tile.sewn, "Threads")
+			if tile.foam then
+				foam = {}
+				for i, it in tile.foam do
+					local mesh = make(it, "Foam")
+					mesh.Transparency = 1 - WAVE[i][1]
+					table.insert(foam :: { any }, mesh)
+				end
+			end
+		end)
+		self._busy = false
+		if (not ok or self._over) and part then
+			part:Destroy()
 		end
-		self:_keep(grain, cx, cz, part, sewn)
+		if not ok then
+			warn("[land] a tile of the drawn ground did not come: " .. tostring(why))
+			self._rest = os.clock() + (if close then 0.3 else 2) -- no room for a live mesh just now: again a little later
+		elseif not self._over then
+			self:_keep(grain, cx, cz, part, sewn, foam)
+		end
 	end)
 end
 
@@ -306,6 +319,29 @@ function Drawn:Step(eye: Vector3)
 		end
 		self._bare[k] = now + LATER
 		self._wanted -= 1
+	end
+end
+
+function Drawn:Waves(now: number, still: number)
+	local u = now / LONG % 1
+	local see = {}
+	for i, row in WAVE do
+		local off = math.abs((u - row[3] + 0.5) % 1 - 0.5)
+		local wave = if off < HALF then math.cos(off / HALF * math.pi / 2) ^ 2 else 0
+		see[i] = math.floor((row[1] + row[2] * wave) * (1 - min(still * 2, 1)) * 40 + 0.5) / 40
+	end
+	for _, tile in self._tiles do
+		if tile.foam and tile.lies then
+			local dry = tile.basin and Tide.level(tile.basin, now) < -0.2
+			for i, mesh in tile.foam do
+				-- far away only the line of the bank, and it does not move
+				local much = if dry then 0 elseif tile.grain > 1 then 0.8 * (1 - min(still * 2, 1)) else see[i]
+				if much ~= tile.seen[i] then
+					tile.seen[i] = much
+					mesh.Transparency = 1 - much
+				end
+			end
+		end
 	end
 end
 

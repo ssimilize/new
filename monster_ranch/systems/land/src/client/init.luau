@@ -414,6 +414,7 @@ function Land.Start()
 			local camera = workspace.CurrentCamera
 			if camera then
 				drawn:Step(camera.CFrame.Position)
+				drawn:Waves(ctx:Now(), sky:Ice())
 			end
 		end, { name = "Drawn", hz = 15 })
 		ctx:OnStep(function(dt)

@@ -21,13 +21,26 @@ for _, land in Lands.List do
 	local calls = {}
 	for _, row in Things.of(land.id) do
 		local size = math.max(row.wide or 0, row.tall or 0)
-		if not row.on and (size > 17 or (row.natural or 0) >= 2) and not row.float and (row.up or 0) < 120 then
-			table.insert(calls, { x = row.x - land.x, z = row.z - land.z, r = REACH + math.min(size, 120) * 0.5 })
+		if
+			not row.on
+			and (size > 17 or (row.natural or 0) >= 2)
+			and not row.float
+			and (row.up or 0) < 120
+		then
+			table.insert(
+				calls,
+				{ x = row.x - land.x, z = row.z - land.z, r = REACH + math.min(size, 120) * 0.5 }
+			)
 		end
 	end
-	for _, kind in { "bath", "hill", "print", "champion", "hole", "place", "task", "door", "gate", "seesaw", "square" } do
+	for _, kind in
+		{ "bath", "hill", "print", "champion", "hole", "place", "task", "door", "gate", "seesaw", "square" }
+	do
 		for _, spot in Spots.of(land.id, kind) do
-			table.insert(calls, { x = spot.x - land.x, z = spot.z - land.z, r = REACH + math.min(spot.r or 0, 60) * 0.5 })
+			table.insert(
+				calls,
+				{ x = spot.x - land.x, z = spot.z - land.z, r = REACH + math.min(spot.r or 0, 60) * 0.5 }
+			)
 		end
 	end
 	local long, out = 0, {}
@@ -35,7 +48,18 @@ for _, land in Lands.List do
 		local seen, quiet, start, last = {}, 0, nil, nil
 		local function done(x: number, z: number)
 			if quiet / SPEED > limit and start then
-				table.insert(out, string.format("%s %.0f,%.0f to %.0f,%.0f %.0f s", road.name, start[1], start[2], x, z, quiet / SPEED))
+				table.insert(
+					out,
+					string.format(
+						"%s %.0f,%.0f to %.0f,%.0f %.0f s",
+						road.name,
+						start[1],
+						start[2],
+						x,
+						z,
+						quiet / SPEED
+					)
+				)
 			end
 			quiet, start = 0, nil
 		end
@@ -64,5 +88,13 @@ for _, land in Lands.List do
 			done(last[1], last[2])
 		end
 	end
-	print(string.format("%-8s %.0f studs of road, %.0f s | %s", land.id, long, long / SPEED, if #out > 0 then table.concat(out, " | ") else "no stretch longer than " .. limit .. " s"))
+	print(
+		string.format(
+			"%-8s %.0f studs of road, %.0f s | %s",
+			land.id,
+			long,
+			long / SPEED,
+			if #out > 0 then table.concat(out, " | ") else "no stretch longer than " .. limit .. " s"
+		)
+	)
 end

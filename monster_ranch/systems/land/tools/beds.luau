@@ -11,7 +11,22 @@ local Ground = Loader.get("Systems.Land.Ground")
 local Spots = Loader.get("Systems.Land.Spots")
 local HALF, STEP = 73, 20
 local many = tonumber(process.args[2]) or 6
-local ROOM = { place = 0.7, square = 1, clear = 1, bath = 1, print = 1, hill = 1, champion = 1, hole = 1, bed = 1, gate = 3, seesaw = 1.6, task = 1, door = 1, gap = 1 }
+local ROOM = {
+	place = 0.7,
+	square = 1,
+	clear = 1,
+	bath = 1,
+	print = 1,
+	hill = 1,
+	champion = 1,
+	hole = 1,
+	bed = 1,
+	gate = 3,
+	seesaw = 1.6,
+	task = 1,
+	door = 1,
+	gap = 1,
+}
 
 local function seams(land): { any }
 	local list = {}
@@ -77,7 +92,14 @@ for _, land in Lands.List do
 					stand += if (row.natural or 0) >= 2 then 3 else 1
 				end
 			end
-			table.insert(found, { x = x, z = z, rough = high - low, h = sum / n, stand = stand, cost = high - low + stand * 1.5 })
+			table.insert(found, {
+				x = x,
+				z = z,
+				rough = high - low,
+				h = sum / n,
+				stand = stand,
+				cost = high - low + stand * 1.5,
+			})
 		end
 	end
 	table.sort(found, function(a, b)
@@ -102,6 +124,15 @@ for _, land in Lands.List do
 	end
 	print(string.format("%-8s has %s | %d places", land.id, table.concat(has, " "), #found))
 	for _, one in kept do
-		print(string.format("   %4d %4d  uneven %4.1f  height %4.1f  things %d", one.x, one.z, one.rough, one.h, one.stand))
+		print(
+			string.format(
+				"   %4d %4d  uneven %4.1f  height %4.1f  things %d",
+				one.x,
+				one.z,
+				one.rough,
+				one.h,
+				one.stand
+			)
+		)
 	end
 end

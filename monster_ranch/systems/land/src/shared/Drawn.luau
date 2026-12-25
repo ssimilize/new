@@ -18,7 +18,9 @@
 		      most. far = 0: only the fine ones, up to near
 		Drawn.off(x, z, grain, cx, cz) -> studs          to that square
 		      tile = { places, normals, paints, faces = { { a, b, c } }, low = Vector3, high = Vector3 }    x and z from the
-		      middle of the tile, y from the water
+		      middle of the tile, y from the water; no faces where only one of the two below is there
+		      tile.foam = nil | a list of the same: the white lines on the water along its shore, from the bank outwards, and small waves
+		      out on it (coarse: only the first)
 		      tile.sewn = nil | the same for its threads alone: by night they are a light of their own (client/Drawn)
 ]]
 
@@ -46,6 +48,11 @@ local STEEP = 0.78 -- how far up a cloth has to look to be sewn in any direction
 -- The corners of a cell in turn: 0,0  0,1  1,1  1,0; and the two triangles of it, folded along the one diagonal or the other.
 local ACROSS, ALONG = { { 1, 2, 3 }, { 1, 3, 4 } }, { { 1, 2, 4 }, { 2, 3, 4 } }
 local THREAD = 0.05 -- a stitch is a thread: higher in its middle
+-- The foam lies on the water, higher than its waves are: keys from FOAM on, each a line so many studs off the bank.
+local FOAM, AFLOAT, OFF = 800, 0.14, { 0.5, 2.7, 5.2 }
+-- Further out there are small waves, one in so many cells: two bows side by side, as one draws a sea. They are in the second and the
+-- third line of the foam, so they come and go with it.
+local OUT, SPARSE = 8, 17
 
 -- The line around a thing: colour, studs wide, dashed? One for each layer: greens, blooms, prints, banks, roads.
 local function line(hex: number, wide: number, dashed: boolean?): any
@@ -117,6 +124,8 @@ local LINES: { [string]: { any } } = {
 	},
 }
 
+local WAVES = { line(0xFFFFFF, 1), line(0xFFFFFF, 0.75), line(0xF2FFFF, 0.55) } -- the lines of the foam
+
 for _, lines in LINES do -- cloth is cloth in every land: a dark fold around it, a running stitch around what is sewn on
 	lines[6] = line(0x8A4A3C, 0.6)
 	lines[7] = line(0xFFF6E6, 0.7, true)
@@ -129,6 +138,7 @@ local function small(key: number, grain: number): boolean
 	return key >= 292 and key < 300
 		or key == PRINT
 		or layer == 3
+		or key > FOAM
 		or grain > 2 and (key == STRIPE or key == 291 or layer == 7 or layer == 4)
 end
 
@@ -216,6 +226,15 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?, grain_: number?):
 			some[key] = true
 		end
 	end
+	-- How far from the bank a place in the water is: its depth over the steepness of the ground, about.
+	local function shore(h: number, slope: number)
+		if h < 14 then
+			local far = -h / clamp(slope, 0.35, 3)
+			for i, off in OFF do
+				put(FOAM + i - 1, far - off * grain, 0)
+			end
+		end
+	end
 	for i = 0, W - 1 do
 		for j = 0, W - 1 do
 			local at = (i + 1) * B + j + 2
@@ -227,7 +246,9 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?, grain_: number?):
 			east[n], south[n] = dx, dz
 			local x, z = x0 + i * STUD, z0 + j * STUD
 			if grain == 1 then
-				Ground.Draw(x, z, heights[at], max(abs(dx), abs(dz)), edges[at], put)
+				local slope = max(abs(dx), abs(dz))
+				Ground.Draw(x, z, heights[at], slope, edges[at], put)
+				shore(heights[at], slope)
 			else -- the slope is that of the place, not of the whole cell
 				local h, edge = heights[at], edges[at]
 				local hx = Ground.Fine(x + VOXEL, z)
@@ -237,6 +258,7 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?, grain_: number?):
 					h = min(h, hx, hz) -- a brook stays a brook
 				end
 				Ground.Draw(x, z, h, slope, edge - find, put, grain > 2)
+				shore(h, slope)
 			end
 		end
 		if i % 2 == 1 then
@@ -350,16 +372,51 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?, grain_: number?):
 		end
 	end
 
+	-- A small wave: two bows, thick in their middle, pointed at both ends.
+	local function wave(x: number, z: number, a: number, b: number)
+		local long = 1.7 + 1.2 * (noise(a * 0.37, b * 0.37, 3.3) + 0.5)
+		local turn = 0.5 * noise(a * 0.11, b * 0.11, 8.8)
+		local cx, cz = math.cos(turn), math.sin(turn)
+		local function at(u: number, v: number): number
+			return vertex(x + u * cx - v * cz, AFLOAT, z + u * cz + v * cx, Vector3.yAxis, WAVES[1].colour)
+		end
+		for side = -1, 1, 2 do
+			local tip = at(math.min(side, 0) * 2 * long, 0)
+			local upper, under = tip, tip
+			for n = 1, 4 do
+				local u = (math.min(side, 0) * 2 + n / 2) * long
+				local bow = 1 - (n / 2 - 1) ^ 2
+				if n == 4 then
+					table.insert(faces, { upper, under, at(u, 0) })
+				else
+					local up, down =
+						at(u, -0.62 * long * bow - 0.24 * bow), at(u, -0.62 * long * bow + 0.28 * bow)
+					table.insert(faces, { upper, down, up })
+					if upper ~= under then
+						table.insert(faces, { upper, under, down })
+					end
+					upper, under = up, down
+				end
+			end
+		end
+	end
+
 	local keys = {}
 	for key in some do
 		table.insert(keys, key)
 	end
 	table.sort(keys)
+	local main, foam = { places, normals, paints, faces } :: any, {}
 	for _, key in keys do
+		local flat = key >= FOAM
+		if flat then -- a skin of its own: the client lets it come and go
+			places, normals, paints, faces, count = {}, {}, {}, {}, 0
+			table.insert(foam, { places = places, normals = normals, paints = paints, faces = faces })
+		end
 		local values, slot = layers[key], slots[key]
 		local layer = key // 100
 		local print_ = key == PRINT -- printed on, not sewn on: no line around it
-		local lift = LIFT[layer + 1]
+		local lift = (LIFT[layer + 1] or 0)
 			+ FIELD
 				* (if print_ or key == STRIPE then 1 elseif layer == 2 then clamp(key % 100 - 89, 0, 3) else 0)
 		lift *= APART[grain]
@@ -384,7 +441,7 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?, grain_: number?):
 		end
 		local function covered(at: number): boolean
 			for _, other in keys do
-				if other // 100 > layer and layers[other][at] > 0 then
+				if other // 100 > layer and other < FOAM and layers[other][at] > 0 then
 					return true
 				end
 			end
@@ -489,8 +546,10 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?, grain_: number?):
 			local long = max(sqrt(gx * gx + gz * gz), 1e-6)
 			gx, gz = gx / long, gz / long
 			local ha, hb = heights[(i1 + 1) * B + j1 + 2], heights[(i2 + 1) * B + j2 + 2]
-			local y = ha + (hb - ha) * t + lift * (steep(a) * (1 - t) + steep(b) * t)
-			local up = ups[a]:Lerp(ups[b], t)
+			local y = if flat
+				then AFLOAT + RISE[grain]
+				else ha + (hb - ha) * t + lift * (steep(a) * (1 - t) + steep(b) * t)
+			local up = if flat then Vector3.yAxis else ups[a]:Lerp(ups[b], t)
 			local colour = if bare then nil else paint(if va > 0 then a else b, x + x0, z + z0, 0)
 			have = {
 				fill = if colour then vertex(x, y, z, up, colour) else 0,
@@ -501,10 +560,13 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?, grain_: number?):
 				up = up,
 				gx = gx, -- towards the inside, one stud long
 				gz = gz,
-				sx = east[a] + (east[b] - east[a]) * t,
-				sz = south[a] + (south[b] - south[a]) * t,
+				sx = if flat then 0 else east[a] + (east[b] - east[a]) * t,
+				sz = if flat then 0 else south[a] + (south[b] - south[a]) * t,
 			}
-			local one = if print_ then nil else LINES[Ground.At(x + x0, z + z0)][layer]
+			local one = if print_
+				then nil
+				elseif flat then WAVES[key - FOAM + 1]
+				else LINES[Ground.At(x + x0, z + z0)][layer]
 			if one and y > 0 and not (covered(a) and covered(b)) then
 				have.one, have.wide = one, press(one, x + x0, z + z0)
 				if not one.dashed then
@@ -582,6 +644,9 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?, grain_: number?):
 					for half_, three in if across then ACROSS else ALONG do
 						local east_ = (if across == (half_ == 1) then yc - yb else yd - ya) / STUD
 						local south_ = (if half_ == 1 then yb - ya else yc - yd) / STUD
+						if flat then
+							east_, south_ = 0, 0
+						end
 						-- From the side where the line leaves the triangle, over the corners inside, to the side where it comes in.
 						local first, many = 0, 0
 						for n = 1, 3 do
@@ -632,6 +697,22 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?, grain_: number?):
 				pause()
 			end
 		end
+		if key > FOAM then
+			for i = 0, CELLS - 1 do
+				for j = 0, CELLS - 1 do
+					local at = i * W + j + 1
+					local a, b = (x0 + i * STUD) // STUD, (z0 + j * STUD) // STUD
+					if
+						values[at] > OUT
+						and values[at + W + 1] > OUT
+						and (a * 73856093 + b * 19349663 + a * b) % SPARSE == 0
+						and (a + b) % 2 == key % 2
+					then
+						wave(i * STUD, j * STUD, a, b)
+					end
+				end
+			end
+		end
 		local after, before = {}, {} -- of a seam: what comes next, and does something come before
 		for _, one in ink do
 			local p, q, mid = one[1], one[2], one[3]
@@ -672,8 +753,14 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?, grain_: number?):
 		end
 		pause()
 	end
+	places, normals, paints, faces = main[1], main[2], main[3], main[4]
 	local tile: any = { places = places, normals = normals, paints = paints, faces = faces }
-	for _, it in { tile, sewn } do
+	for i = #foam, 1, -1 do
+		if #foam[i].faces == 0 then
+			table.remove(foam, i)
+		end
+	end
+	for _, it in { tile, sewn, table.unpack(foam) } do
 		local lx, ly, lz, hx, hy, hz = math.huge, math.huge, math.huge, -math.huge, -math.huge, -math.huge
 		for i, p in it.places do
 			lx, ly, lz = min(lx, p.X), min(ly, p.Y), min(lz, p.Z)
@@ -684,10 +771,11 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?, grain_: number?):
 		end
 		it.low, it.high = Vector3.new(lx, ly, lz), Vector3.new(hx, hy, hz)
 	end
-	if #faces == 0 then
-		return if knots > 0 then sewn else nil
-	end
 	tile.sewn = if knots > 0 then sewn else nil
+	tile.foam = if #foam > 0 then foam else nil
+	if #faces == 0 and not tile.sewn and not tile.foam then
+		return nil
+	end
 	return tile
 end
 

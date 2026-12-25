@@ -255,6 +255,40 @@ return function(t)
 		)
 
 		it(
+			"draws foam on the water along every shore and small waves out on it, and nothing of it on land",
+			function()
+				local Drawn, Ground = t.Shared("Land", "Drawn"), t.Shared("Land", "Ground")
+				local lines, land, all = 0, 0, 0
+				for _, home in { { 0, 0 }, { 0, 1300 } } do
+					for cx = -2, 1 do
+						local cz = home[2] // Drawn.SIZE
+						local tile = Drawn.tile(cx, cz)
+						for _, foam in tile and tile.foam or {} do
+							lines += 1
+							for _, face in foam.faces do
+								local a, b, c =
+									foam.places[face[1]], foam.places[face[2]], foam.places[face[3]]
+								expect((b - a):Cross(c - a).Y > -0.01).toBe(true)
+							end
+							for _, p in foam.places do
+								expect(p.Y > 0 and p.Y < 0.4).toBe(true) -- the waves of the water are 0.08 high
+								all += 1
+								local x = p.X + (cx + 0.5) * Drawn.SIZE + 2
+								local z = p.Z + (cz + 0.5) * Drawn.SIZE + 2
+								land += if Ground.Floor(x, z) > 0.35 then 1 else 0
+							end
+						end
+					end
+				end
+				expect(lines > 5).toBe(true)
+				expect(all > 500).toBe(true)
+				expect(land / all < 0.03).toBe(true)
+				local far = Drawn.tile(0, 1300 // (Drawn.SIZE * 4), nil, 4)
+				expect(#far.foam).toBe(1)
+			end
+		)
+
+		it(
 			"sews the quilt with whole stitches, evenly, and none is torn where two tiles meet",
 			nine(function()
 				local Drawn = t.Shared("Land", "Drawn")
