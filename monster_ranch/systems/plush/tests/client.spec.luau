@@ -113,10 +113,17 @@ return function(t)
 		end)
 
 		it("is kicked by the foot into the heap of cloud, and rides on from there", function()
-			local w = start(1, Config.TOE.x, Config.TOE.z)
-			local high = 0
-			for i = 1, 70 do
-				w.walk(if i % 10 < 5 then 1 else -1, 0, 0.1)
+			local w = start(1, Config.TOE.x + 24, Config.TOE.z)
+			local high, side = 0, -1
+			for _ = 1, 90 do
+				-- To and fro before the toe, as a thumb does it: always towards a spot eight studs to this or that side of it.
+				local x, z = Config.at(Config.TOE.x + 24 + side * 8, Config.TOE.z)
+				local dx, dz = x - w.at().X, z - w.at().Z
+				local far = math.max(math.sqrt(dx * dx + dz * dz), 0.01)
+				if far < 5 then
+					side = -side
+				end
+				w.walk(dx / far, dz / far, 0.1)
 				-- While the foot has her, the land moves her body, not her own legs.
 				local body = w.c.kernel:Get("Mount"):Body()
 				high = math.max(high, body and body.place.Position.Y or 0)
@@ -241,6 +248,11 @@ return function(t)
 				return count
 			end
 			local lies = w.at().Y
+			-- The quilt stands only 48 seconds instead of three minutes, on both sides: long enough for one ride.
+			local own = w.c:require(w.c.world.game:GetService("ReplicatedStorage").Systems.Plush.Config)
+			local long, short = Config.SEEK.rounds.week, table.clone(Config.SEEK.rounds.week)
+			short[2] = 48
+			Config.SEEK.rounds.week, own.SEEK.rounds.week = short, short
 			Wonders.Force("plush", clock.Unix() - Config.SEEK.rounds.week[1] - 1)
 			w.walk(0, 0, SLOPE.rises - 0.5)
 			-- The quilt has taken her up with it.
@@ -274,9 +286,14 @@ return function(t)
 			w.walk(0, 0, math.max(run.began + all - clock.Unix(), 0) + 1)
 			expect(w.Mount:Busy(w.p)).toBe(nil)
 			expect(w.at().X > (Config.at(SLOPE.foot.x, 0))).toBe(true)
+			-- Down it comes again, and nothing of it stays.
+			w.till(0, 0, 30, function()
+				return clock.Unix() > run.began + short[2]
+			end)
+			local left = things()["plush/slope"]
+			Config.SEEK.rounds.week, own.SEEK.rounds.week = long, long
 			Wonders.Force(nil)
-			w.walk(0, 0, 0.5)
-			expect(things()["plush/slope"]).toBe(nil)
+			expect(left).toBe(nil)
 			expect(w.c:Problems()).toEqual({})
 		end)
 

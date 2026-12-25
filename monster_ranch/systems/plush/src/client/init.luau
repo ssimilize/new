@@ -232,11 +232,12 @@ local function pull(dt: number, at: Vector3, size: number)
 	end
 end
 
-local function sized(key: string, size: number?, was: number?)
+local function sized(key: string, to: number?, from: number?)
 	local Mount = ctx:Get("Mount")
-	if not mine or key ~= Mount:Lead() or not size or not was then
+	if not mine or key ~= Mount:Lead() then
 		return
 	end
+	local size, was = to or 0, from or 0 -- nil is its natural size: a monster one rides is a kitten by nature
 	local state = mine.state
 	local up, along = Pull.fling(state.row, state.out, force(was), force(size), size)
 	if up and along then

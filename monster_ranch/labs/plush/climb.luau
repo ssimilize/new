@@ -129,7 +129,7 @@ if process.args[1] == "toe" then -- put down where the toe is, run up and down a
 	for _, spot in
 		{
 			{ 372, -62, 1 },
-			{ 372, -92, 1 },
+			{ 474, -62, 1 },
 			{ Config.ById.line_spools.x, Config.ById.line_spools.z - 5, 1 },
 			{ Config.ById.whisker.x, Config.ById.whisker.z, 1 },
 		}
