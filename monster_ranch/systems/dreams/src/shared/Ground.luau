@@ -21,7 +21,7 @@ local Plan = require(script.Parent.Plan)
 local HIGH, BODY = Config.HIGH, Config.BODY
 local PIT = 1 -- the ground of a pit: riding makes water of everything below 0
 local CELL = 48
-local SOLID = 0.42 -- as in mount: what is lower than this share of a body is nothing to it
+local SOLID = require(script.Parent.Parent.Mount.Config).SOLID -- what is lower than this share of a body is nothing to it
 local min, max, floor, sqrt, huge = math.min, math.max, math.floor, math.sqrt, math.huge
 
 local Ground = {}
