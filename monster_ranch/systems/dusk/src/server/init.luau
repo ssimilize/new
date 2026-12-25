@@ -6,7 +6,7 @@
 
 	API
 	  Dusk:Now() -> see | nil
-	  Dusk:Come(land?, at?, giant?) -> see      scenes and specs: now, or at that time. Otherwise he comes by himself (Visit.due); Hills:Claim keeps
+	  Dusk:Come(land?, at?, giant?, n?) -> see      scenes and specs: now, or at that time. Otherwise he comes by himself (Visit.due); Hills:Claim keeps
 	                                    gongs and wonders out of his way
 
 	Cheat     he sends nothing: where somebody is and how large says the server itself.
@@ -23,7 +23,7 @@ local Wishes = require(ReplicatedStorage.Systems.Dusk.Wishes)
 local Dusk = {
 	Name = "Dusk",
 	Dependencies = { "Bag", "Big", "Hills", "Land", "Mount" },
-	OptionalDependencies = { "Friends" },
+	OptionalDependencies = { "Caps", "Friends" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -49,14 +49,39 @@ local function tell()
 	ctx:DirtyGlobal("now")
 end
 
-function Dusk:Come(land: string?, at: number?, who: string?): any
-	local due, n = Visit.due(ctx:Exact())
+-- In which land the n-th one stands.
+local function landOf(n: number): string
 	local open = {}
 	for _, row in Lands.List do
 		if Lands.open(row.id) and Config.Stands[row.id] then
 			table.insert(open, row.id)
 		end
 	end
+	return open[n % #open + 1]
+end
+
+-- Where somebody finds a giant now or in a few minutes; else the meadow is empty and nothing hangs over it.
+local function there(): any
+	if visit then
+		return if visit.see.mood == "goes" then nil else visit.see
+	end
+	local now = ctx:Exact()
+	local due, n = Visit.due(now)
+	if come then
+		due, n = come.at, come.n
+	elseif n == away or not Opening.open("dusk", due) then
+		return nil
+	end
+	local land = landOf(n)
+	return if due - now < Config.SOON
+		then { land = land, x = Config.Stands[land].x, z = Config.Stands[land].z }
+		else nil
+end
+
+-- nth: the how manieth it is. Counted when he was booked: the Hills may have put him off past his own time, and then `due` is the next one.
+function Dusk:Come(land: string?, at: number?, who: string?, nth: number?): any
+	local due, n = Visit.due(ctx:Exact())
+	n = nth or n
 	local known = {}
 	for _, row in Config.Giants do
 		if Opening.open(row.opens, at or due) then
@@ -66,7 +91,7 @@ function Dusk:Come(land: string?, at: number?, who: string?): any
 	local giant = who and Config.ById[who]
 		or Visit.who(n, if #known > 0 then known else { Config.Giants[1] }, met)
 	met = giant.id
-	visit = Visit.new(giant.id, land or open[n % #open + 1], at or ctx:Exact(), ctx.Rng)
+	visit = Visit.new(giant.id, land or landOf(n), at or ctx:Exact(), ctx.Rng)
 	last = ctx:Exact()
 	tell()
 	ctx.Bus:Publish("Came", nil, { giant = giant.id, land = visit.see.land, at = visit.see.at })
@@ -124,9 +149,9 @@ local function step()
 	if not visit then
 		local due, n = Visit.due(now)
 		if come and now >= come.at - Config.TOLD then
-			local at = come.at
+			local at, nth = come.at, come.n
 			come = nil
-			Dusk:Come(nil, at)
+			Dusk:Come(nil, at, nil, nth)
 		elseif not come and n ~= away and due - now < 2 * Config.TOLD and Opening.open("dusk", due) then
 			-- Not into a gong or a wonder; when he would come in the middle of the night he stays away this time.
 			local at = Hills:Claim(due, Config.LONG, "dusk")
@@ -177,6 +202,16 @@ function Dusk.Init(context)
 		return if up then Land:Floor(x, z) + up else nil
 	end)
 	ctx:Every(0.25, step)
+end
+
+function Dusk.Start()
+	local Caps = ctx:GetSystem("Caps")
+	if Caps then
+		Caps:Register("dusk", function(_player, land)
+			local at = there()
+			return if at and (not land or at.land == land) then { x = at.x, z = at.z } else nil
+		end)
+	end
 end
 
 function Dusk.PlayerRemoving(player)

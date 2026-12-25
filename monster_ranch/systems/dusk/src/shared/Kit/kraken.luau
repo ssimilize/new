@@ -344,7 +344,7 @@ local function barrel(make)
 		{ 17.6, 6.8 },
 		{ 0, 6.8 },
 	}, { sides = 30, colour = 0xC98446 })
-	out:Paint(function(x, y, z, _, ny)
+	out:Paint(function(x, _, z, _, ny)
 		if ny > 0.7 then
 			return if math.floor(x / 5) % 2 == 0 then 0xF2C184 else 0xE6AE6C
 		end

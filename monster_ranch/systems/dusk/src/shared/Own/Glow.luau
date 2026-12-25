@@ -17,19 +17,20 @@ function Glow.spot(see: any): (number, number)
 end
 
 function Glow.begin(visit: any)
-	visit.mem = { who = {} }
+	visit.mem = { who = {}, did = {} } -- did: has made herself large here
 	visit.see.play = { n = 0 }
 end
 
-function Glow.step(visit: any, now: number, dt: number, folk: { any }, facts: { any }, helps: any): number
+function Glow.step(visit: any, now: number, _dt: number, folk: { any }, facts: { any }, helps: any): number
 	local see, who, work = visit.see, visit.mem.who, 0
 	local x, z = Glow.spot(see)
 	for _, me in folk do
 		local was = who[me.user]
 		local cost = me.lights
 		local near = (me.x - x) ^ 2 + (me.z - z) ^ 2 < Glow.REACH ^ 2
-		if near then
-			helps(visit, me.user, dt * 0.1) -- with twenty the lamp is full before everybody had her turn
+		if near and was and cost > was.cost and not visit.mem.did[me.user] then
+			visit.mem.did[me.user] = true
+			helps(visit, me.user, 1) -- with twenty the lamp is full before everybody had her turn; who only stands there has nothing
 		end
 		if was and cost < was.cost then
 			-- She was as large as that for a moment, and here.

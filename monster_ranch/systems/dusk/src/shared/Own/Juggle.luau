@@ -6,6 +6,8 @@
 	Facts  { what = "up", user, i, x, z }  { what = "splat", i, x, z }
 ]]
 
+local Config = require(script.Parent.Parent.Config)
+
 local Juggle = { id = "juggle", size = 0, need = 4, few = 1.7, own = "kraken", any = true }
 
 Juggle.FLIES = 2.9
@@ -33,7 +35,13 @@ end
 function Juggle.begin(visit: any, now: number, folk: { any })
 	visit.mem = { who = {} }
 	visit.see.play = {}
-	for i = 1, if #folk >= 9 then 3 elseif #folk >= 4 then 2 else 1 do
+	local see, near = visit.see, 0
+	for _, me in folk do
+		if (me.x - see.x) ^ 2 + (me.z - see.z) ^ 2 < Config.NEAR ^ 2 then
+			near += 1
+		end
+	end
+	for i = 1, if near >= 9 then 3 elseif near >= 4 then 2 else 1 do
 		throw(visit, now + 0.8 + (i - 1) * 1.3, i)
 	end
 end

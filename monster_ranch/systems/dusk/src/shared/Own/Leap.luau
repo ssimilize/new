@@ -1,11 +1,13 @@
 --[[
 	Leap (only the sheep): they play leapfrog, and you are a sheep. A print in the grass says how large; the one of them that is as large as that comes
 	running, and whoever stands there in the right size is jumped over. Too small, and she falls over you; too large, and she runs into your belly.
-	As large as a hill comes one only where somebody can be that.
+	As large as a hill comes one only when somebody near them can be that.
 
 	play = { n, size, x, z, from, at, done = nil | "over" | "bump" }      she sets out at `from` and jumps at `at`
 	Facts  { what = "over", user, x, z }  { what = "bump", x, z }
 ]]
+
+local Config = require(script.Parent.Parent.Config)
 
 local Leap = { id = "leap", size = 1, need = 4, few = 1.6, own = "sheep", any = true }
 
@@ -19,7 +21,7 @@ local function another(visit: any, now: number, folk: { any })
 	if #mem.sizes == 0 then
 		mem.sizes = { 0, 1, 2 }
 		for _, me in folk do
-			if (me.pool or 0) >= 8 then
+			if (me.pool or 0) >= 8 and (me.x - see.x) ^ 2 + (me.z - see.z) ^ 2 < Config.NEAR ^ 2 then
 				table.insert(mem.sizes, 3)
 				break
 			end

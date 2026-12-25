@@ -61,7 +61,7 @@ end
 
 function Shade.begin(visit: any)
 	-- The first one is small enough for a horse and for a house.
-	visit.mem = { left = { 34 }, held = 0 }
+	visit.mem = { left = { 34 }, held = 0, casts = {} } -- casts: how high her first shadow was; 0 = has had her part
 	visit.see.play = { n = 0 }
 	another(visit)
 	visit.mem.left = { 15, 62, 94 }
@@ -72,8 +72,14 @@ function Shade.step(visit: any, _now: number, dt: number, folk: { any }, facts: 
 	local play, who = see.play, nil
 	for _, me in folk do
 		local aside, high = Shade.cast(see, me.x, me.z, me.size)
-		if aside then
-			helps(visit, me.user, dt * 0.1) -- a shadow among the others
+		if high then
+			-- A shadow among the others that tries: it has grown or shrunk by a third. One that only stands there has nothing.
+			local was = mem.casts[me.user] or high
+			mem.casts[me.user] = was
+			if was > 0 and math.abs(high / was - 1) > 0.33 then
+				mem.casts[me.user] = 0
+				helps(visit, me.user, 1)
+			end
 		end
 		if
 			aside

@@ -122,7 +122,7 @@ function Juggle:Step(dt: number, now: number, see: any, up: number)
 	end
 end
 
-function Juggle:Pose(how: any, see: any, now: number)
+function Juggle:Pose(how: any, see: any)
 	local play = if see.wish == "juggle" and see.mood == "wish" and see.play then see.play[1] else nil
 	if play then
 		-- He looks after the ball he has thrown.

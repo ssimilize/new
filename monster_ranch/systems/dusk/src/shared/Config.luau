@@ -19,6 +19,7 @@ local Config = {
 	EVERY = 3 * Lands.DAY,
 	HOUR = 18.4, -- of the land: the sky is red
 	LONG = 440, -- all of it at most
+	SOON = 240, -- from then on his cap may hang over the meadow (systems/caps)
 	TOLD = 60, -- so long before he comes everybody is told
 
 	COMES = 45,

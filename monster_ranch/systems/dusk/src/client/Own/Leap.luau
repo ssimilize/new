@@ -3,10 +3,8 @@
 	curve, hop by hop; at the print she jumps. If nobody of her size is there she falls on her back, waves with her feet, and trots home.
 ]]
 
-local Own = game:GetService("ReplicatedStorage").Systems.Dusk.Own
 local Flock = require(script.Parent.Parent.Figures.Flock)
 local Mark = require(script.Parent.Parent.Mark)
-local Rule = require(Own.Leap)
 
 local Leap = {}
 Leap.__index = Leap
