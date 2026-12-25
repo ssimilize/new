@@ -12,6 +12,7 @@
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local Opening = require(ReplicatedStorage.Content.Opening)
 local Live = require(ReplicatedStorage.Packages.Live)
 local HomeRules = require(ReplicatedStorage.Systems.Home.Rules)
@@ -423,17 +424,24 @@ local function teach(on: boolean, at: Vector3)
 				return nil
 			end
 			local best, far = nil, math.huge
+			local bar = GuiService:GetGuiInset()
+			local eye = ctx:Get("Mount"):Eye()
+			local thumb = UserInputService:GetLastInputType() == Enum.UserInputType.Touch
+				and eye
+				and eye.Walks
 			for id, thing in show.things do
 				if thing.lights > 0 then
 					local place, _, tall = show:Where(id)
 					local point, seen = camera:WorldToViewportPoint(place + V(0, tall * 0.4, 0))
 					local d = (place - at).Magnitude
-					if seen and d < far then
-						best, far = Vector2.new(point.X, point.Y), d
+					local spot = Vector2.new(point.X, point.Y) - bar
+					-- Where the thumb walks a finger takes no light: never point there.
+					if seen and d < far and not (thumb and thumb(spot)) then
+						best, far = spot, d
 					end
 				end
 			end
-			return best and best - GuiService:GetGuiInset()
+			return best
 		end, 2)
 	elseif not on and hint then
 		hint()

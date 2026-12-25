@@ -64,7 +64,9 @@ return function(t)
 				then c.kernel:Get("Mount"):Place().Position + c.globals.Vector3.new(0, 1.2, 0)
 				else show:Where(id) + c.globals.Vector3.new(0, 1.5, 0)
 			local seen, on = camera:WorldToViewportPoint(at)
-			return c.globals.Vector2.new(seen.X, seen.Y), on
+			-- a finger is told without the bar on top
+			local bar = c.world.game:GetService("GuiService"):GetGuiInset()
+			return c.globals.Vector2.new(seen.X, seen.Y) - bar, on
 		end
 		c:Advance(1)
 		return w
@@ -145,14 +147,15 @@ return function(t)
 			expect(#show.stitches > 10).toBe(true)
 			w.go(2) -- she stands, the picture rises
 			local me = w.p.UserId
-			local hand, had = show.hands[me], 0
+			local hand = show.hands[me]
 			-- The table is set already: one goes back into the hand, then into another thing.
 			local from, to
+			local eye = w.c.kernel:Get("Mount"):Eye()
 			for id, thing in show.things do
-				local _, on = w.point(id)
+				local at, on = w.point(id)
+				on = on and not eye.Walks(at) -- on a phone that corner is the thumb that walks
 				if on and thing.lights > 0 then
 					from = from or id
-					had = show.things[from].lights
 				elseif on and thing.lights + thing.coming == 0 then
 					to = to or id
 				end
@@ -163,7 +166,7 @@ return function(t)
 			w.go(0.2)
 			finger:Up()
 			w.go(1)
-			expect(show.things[from].lights < had).toBe(true)
+			expect(show.things[from].lights).toBe(0)
 			expect(show.hands[me] > hand).toBe(true)
 			if to then
 				finger = w.c:Finger((w.point("me")))
