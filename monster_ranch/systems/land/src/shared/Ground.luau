@@ -431,6 +431,22 @@ local function season(look: any, lx: number, lz: number): string
 	return if lz < 0 then "winter" else "summer"
 end
 
+-- The lawn of a home, mown in stripes from its gate to its back: studs inside it | nil, and where it is the lighter green (> 0).
+local LAWN, STRIPE, SQUARE = 48, 8, 552
+local function mown(x: number, z: number): (number?, number)
+	if abs(max(abs(x), abs(z)) - SQUARE) > LAWN + 6 then
+		return nil, 0
+	end
+	for _, site in Lands.SITES do
+		local dx, dz = x - site.x, z - site.z
+		if abs(dx) < LAWN + 6 and abs(dz) < LAWN + 6 then
+			local across = abs(dx) % (2 * STRIPE) -- a light one lies in the middle, where the path of the gate runs
+			return LAWN - sqrt(dx * dx + dz * dz), STRIPE / 2 - abs((across + STRIPE) % (2 * STRIPE) - STRIPE)
+		end
+	end
+	return nil, 0
+end
+
 function Ground.Look(x: number, z: number, h: number, slope: number, road: number): number
 	local id, lx, lz, near = where(x, z)
 	local look = Palette.Of[id]
@@ -458,8 +474,14 @@ function Ground.Look(x: number, z: number, h: number, slope: number, road: numbe
 	if when ~= "top" then
 		return if when == "summer" and dark(look, x, z, slope) > INNER then look.top else look[when]
 	end
-	if id == "toon" and pressed(x, z) > 0.1 then
-		return look.cliff
+	if id == "toon" then
+		if pressed(x, z) > 0.1 then
+			return look.cliff
+		end
+		local lawn, light_ = mown(x, z)
+		if lawn and lawn > 0 then
+			return if light_ > 0 then look.clover else look.top
+		end
 	end
 	local much, swirl = field(id, lx, lz)
 	if much > 0 and h > 2 then
@@ -486,7 +508,7 @@ function Ground.Patch(x: number, z: number): boolean
 	return near < Seam.REACH and (Seam.patch(x, z)) > -1
 end
 
--- Keys: 10 the plain meadow beside a road, over the sand of the terrain, which runs out by a voxel or two;
+-- Keys: 10 the plain meadow beside a road, over the sand of the terrain, which runs out by a voxel or two; 11 and 12 the stripes of a lawn, 198 the line around it;
 -- 600 a patch over the seam and 700 its pattern; 100 greens, 200 what blooms, 290 the field of blossoms, 300 prints in it, 400 the bank, 500 the road, each lies over those before it; + the slot where it is one of several.
 function Ground.Draw(
 	x: number,
@@ -526,6 +548,15 @@ function Ground.Draw(
 			put(100 + look.top, min(dark(look, x, z, slope), free), look.top)
 		end
 		return
+	end
+	if id == "toon" then
+		local lawn, stripe = mown(x, z)
+		if lawn then
+			put(11, min(lawn, stripe), look.clover)
+			put(12, min(lawn, -stripe), look.top)
+			put(198, lawn, 0)
+			free = min(free, -lawn)
+		end
 	end
 	put(100 + look.patch, min(dark(look, x, z, slope), free), look.patch)
 	if look.clover then

@@ -3,8 +3,7 @@
 -- of the world, at height 0; the nose has its own.
 local Dog = require(script.Parent.Parent.Dog)
 
-local INK, LINE = 0x1B1B2F, 0xA8652F
-local EDGE = 0xB9783F -- the drawn edge under a lock
+local INK = 0x1B1B2F
 
 -- A place on his skin, `off` studs over it, from his middle.
 local function skin(t: number, turn: number, off: number): (number, number, number)
@@ -22,86 +21,117 @@ local function skin(t: number, turn: number, off: number): (number, number, numb
 	return x - Dog.X + nx / long * off, y + ny / long * off, z - Dog.Z + nz / long * off
 end
 
-type Lock = { t: number, y: number, outer: boolean, long: number, wide: number, lean: number }
+type Lock = { t: number, y: number, outer: boolean, long: number, wide: number, lean: number, fat: number? }
 
--- One lock: a leaf that lies on him with its tip a little off, and a darker one under it, so that it looks drawn.
-local function lock(out: any, at: Lock, root: number, tip: number, edge: number?)
+-- A fat round lock for the hem of his coat: a U with nine points at its end, thick as a cushion, its rim a hand high in dark brown, one
+-- line on it that rolls up. Its one side lies over the next lock, as roof tiles do.
+local COLS, ROWS = 8, 4
+local STRAIGHT = 0.5 -- of its length; what is below is round
+local THICK, FAT, TILT = 1.5, 3.4, 1.7 -- studs: its rim, its middle over the rim, the side that lies on top over the other
+local CURL = { { 0.16, -0.35 }, { 0.34, -0.345 } } -- down its one side, around, and in: { how far down, how far across }
+for k = 0, 7 do
+	local a, r = math.rad(180 - k * 30), 0.34 - 0.026 * k
+	table.insert(CURL, { 0.5 + 0.98 * r * math.sin(a), 0.004 * k + r * math.cos(a) })
+end
+
+local function smooth(t: number): number
+	t = math.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+local function curl(out: any, at: Lock, lift: number, root: number, tip: number, rim: number, line: number)
 	local arc = Dog.RADIUS * Dog.WAY
+	local mix = out.Colour.mix
+	local fat = at.fat or 1
 	local function put(share: number, side: number, off: number): number
 		local t = at.t + (at.lean * share * share * at.long + side * at.wide) / arc
 		local x, y, z = skin(t, Dog.turn(t, at.y - at.long * share, at.outer), off)
 		return out:Vertex(x, y, z)
 	end
-	local function face(a: number, b: number, c: number, ca: number, cb: number, cc: number)
-		if not at.outer then
-			b, c, cb, cc = c, b, cc, cb
-		end
+	-- a, b above, c, d below; paler towards the end
+	local function quad(a: number, b: number, c: number, d: number, one: number, two: number)
 		local n = #out.c
-		out:Triangle(a, b, c, ca, -1, 0)
-		out.c[n + 2], out.c[n + 3] = cb, cc
+		if at.outer then
+			out:Quad(a, b, c, d, one, -1, 0)
+		else
+			out:Quad(a, d, c, b, one, -1, 0)
+		end
+		for q = n + 1, #out.c do
+			local whose = out.f[q]
+			if whose == c or whose == d then
+				out.c[q] = two
+			end
+		end
 	end
-	local a, b = put(0, -0.2, -0.9), put(0, 0.2, -0.9)
-	local l, m, r = put(0.5, -0.5, 0.7), put(0.55, 0, 2.6), put(0.5, 0.5, 0.7)
-	local p = put(1, 0, 1.6)
-	face(a, b, m, root, root, root)
-	face(a, m, l, root, root, root)
-	face(b, r, m, root, root, root)
-	face(l, m, p, root, root, tip)
-	face(m, r, p, root, root, tip)
-	-- a hair or two drawn on it
-	local ha, hb, hc = put(0.62, 0.12, 2.75), put(0.62, 0.16, 2.7), put(0.88, 0.05, 2.1)
-	face(ha, hb, hc, LINE, LINE, LINE)
-	if edge then
-		local wide, long = at.wide, at.long
-		at.wide, at.long = wide * 1.24, long * 1.13
-		local el, er, ep = put(0.47, -0.5, 0.35), put(0.47, 0.5, 0.35), put(1, 0, 0.9)
-		face(el, er, ep, edge, edge, edge)
-		at.wide, at.long = wide, long
+	-- how far down this column goes, and how high it is there
+	local function down(u: number): number
+		return STRAIGHT + (1 - STRAIGHT) * math.sqrt(math.max(0, 1 - u * u))
+	end
+	local function high(u: number, v: number): number
+		v = math.min(v, 1)
+		local full = if v < 0.68
+			then 0.15 + 0.85 * smooth(v / 0.68)
+			else math.sqrt(1 - ((v - 0.68) / 0.32) ^ 2 * 0.96)
+		return lift * v * v + fat * (TILT * u * v + THICK + FAT * math.sqrt(math.max(0, 1 - u * u)) * full)
+	end
+	local rows, low = {}, {}
+	for c = 0, COLS do
+		local u = math.sin((c / COLS - 0.5) * math.pi)
+		rows[c] = {}
+		for r = 0, ROWS do
+			local v = r / ROWS
+			rows[c][r] = put(down(u) * v, u / 2, if r == 0 then -0.6 else high(u, v))
+		end
+		low[c] = put(down(u) * 0.985, u / 2 * 0.985, -0.8)
+	end
+	for c = 1, COLS do
+		for r = 1, ROWS do
+			local one, two = mix(root, tip, ((r - 1) / ROWS) ^ 1.3), mix(root, tip, (r / ROWS) ^ 1.3)
+			quad(rows[c - 1][r - 1], rows[c][r - 1], rows[c][r], rows[c - 1][r], one, two)
+		end
+		quad(rows[c - 1][ROWS], rows[c][ROWS], low[c], low[c - 1], rim, rim)
+	end
+	-- the side that lies on top has its rim too; the other is under its neighbour
+	for r = 1, ROWS do
+		local v0, v1 = (r - 1) / ROWS, r / ROWS
+		local a, b =
+			put(STRAIGHT * v0, 0.49, -0.8), if r == ROWS then low[COLS] else put(STRAIGHT * v1, 0.49, -0.8)
+		quad(rows[COLS][r - 1], a, b, rows[COLS][r], line, rim)
+	end
+	local last
+	for n, one in CURL do
+		local v, u = one[1], one[2] * (if at.lean < 0.3 then 1 else 0.86)
+		local next_ = CURL[math.min(n + 1, #CURL)]
+		local before = CURL[math.max(n - 1, 1)]
+		local dv, du = (next_[1] - before[1]) * at.long, (next_[2] - before[2]) * at.wide
+		local long = math.max(math.sqrt(dv * dv + du * du), 1e-3)
+		local wide = 0.62 * fat * math.sin(math.pi * (0.12 + 0.76 * (n - 1) / (#CURL - 1)))
+		local pair = {}
+		for k, way in { -1, 1 } do
+			local vv, uu = v - way * du / long * wide / at.long, u + way * dv / long * wide / at.wide
+			pair[k] = put(vv, uu, high(uu * 2, vv / down(uu * 2)) + 0.22)
+		end
+		if last then
+			quad(last[1], last[2], pair[2], pair[1], line, line)
+		end
+		last = pair
 	end
 end
 
--- A broad curl with a round end, for the hem of his coat; the one beside it lies a little under it, a warm line between them.
-local RIM = {
-	{ 0, -0.3 },
-	{ 0.32, -0.5 },
-	{ 0.66, -0.5 },
-	{ 0.9, -0.3 },
-	{ 1, 0 },
-	{ 0.9, 0.3 },
-	{ 0.66, 0.5 },
-	{ 0.32, 0.5 },
-	{ 0, 0.3 },
-}
-local function curl(out: any, at: Lock, root: number, tip: number, line: number)
+-- What one sees between the round ends: the next layer of his coat, plain.
+local function under(out: any, at: Lock, colour: number)
 	local arc = Dog.RADIUS * Dog.WAY
-	for layer = 1, 2 do
-		local more = if layer == 1 then 1.1 else 1
-		local function put(share: number, side: number, off: number): number
-			local t = at.t + (at.lean * share * share * at.long + side * at.wide * more) / arc
-			local x, y, z =
-				skin(t, Dog.turn(t, at.y - at.long * share * (1 + (more - 1) * 0.6), at.outer), off)
-			return out:Vertex(x, y, z)
-		end
-		local middle = put(0.55, 0, if layer == 1 then 0.8 else 3)
-		local last
-		for n, rim in RIM do
-			local point =
-				put(rim[1], rim[2], if n == 1 or n == #RIM then -0.9 elseif layer == 1 then 0.25 else 0.8)
-			if last then
-				local b, c = last, point
-				local cb, cc = RIM[n - 1][1], rim[1]
-				if at.outer then
-					b, c, cb, cc = c, b, cc, cb
-				end
-				local k = #out.c
-				out:Triangle(middle, b, c, line, -1, 0)
-				if layer == 2 then
-					local mix = out.Colour.mix
-					out.c[k + 1], out.c[k + 2], out.c[k + 3] =
-						mix(root, tip, 0.6), mix(root, tip, cb), mix(root, tip, cc)
-				end
-			end
-			last = point
+	local function put(share: number, side: number): number
+		local x, y, z =
+			skin(at.t + side * at.wide / arc, Dog.turn(at.t, at.y - at.long * share, at.outer), 0.7)
+		return out:Vertex(x, y, z)
+	end
+	local points = { put(0.5, -0.5), put(0.95, -0.42), put(1.25, 0), put(0.95, 0.42), put(0.5, 0.5) }
+	for n = 3, #points do
+		if at.outer then
+			out:Triangle(points[1], points[n], points[n - 1], colour, -1, 0)
+		else
+			out:Triangle(points[1], points[n - 1], points[n], colour, -1, 0)
 		end
 	end
 end
@@ -116,74 +146,74 @@ local function brown(t: number, y: number, outer: boolean): boolean
 	return Dog.brown(x - Dog.X, h, z - Dog.Z) > 0
 end
 
--- The hem of his coat: cream down into the grass, honey over it, and tufts of three here and there on his flank.
-local function fur(from: number, till: number): any
-	return {
-		landmark = true,
-		make = function(make)
-			local Shape = make.Shape
-			local out = Shape.new()
-			for _, outer in { true, false } do
-				local arc = (Dog.RADIUS + (if outer then 46 else -46)) * Dog.WAY
-				local stretch = Dog.RADIUS * Dog.WAY / arc -- one stud on him is so much of the middle line
-				local floor = if outer then 4 else -1
-				for row = 1, 2 do
-					local step = (if row == 1 then 20 else 11) / arc
-					for i = math.ceil(from / step), math.floor(till / step) do
-						local t = (i + 0.5 * (row - 1)) * step
-						if t > 0.05 and t < 0.985 then
-							local n = noise(i, row + (if outer then 0 else 5))
-							local dark = row == 2 and brown(t, 26, outer)
-							local at = {
-								t = t,
-								y = if row == 1 then 25 + 2 * n else 34 + 4 * n,
-								outer = outer,
-								long = 0,
-								wide = (if row == 1 then 24 else 14.5) * (1 + 0.16 * n) * stretch,
-								lean = if row == 1 then 0.3 + 0.15 * n else 0.34 + 0.3 * n,
-							}
-							at.long = at.y - (if row == 1 then floor + 2 * n else 13.5 + 4 * n)
-							if row == 1 then
-								curl(out, at, 0xFFC876, 0xFFE3A8, 0xDD9C50)
-							else
-								lock(
-									out,
-									at,
-									if dark then Dog.CARAMEL else 0xFFCF7D,
-									if dark then 0xDE9C5A else 0xFFE1A0,
-									EDGE
-								)
-							end
-						end
-					end
-				end
-			end
-			return { make.Craft.piece(out:Calm(0.75), "SmoothPlastic") }
-		end,
+-- The hem of his coat: two rows of fat locks, cream down into the grass and honey over it.
+local STEP = 26 -- studs from lock to lock
+local function hem(out: any, outer: boolean, row: number, i: number, t: number, step: number, stretch: number)
+	local n = noise(i, row + (if outer then 0 else 5))
+	local at = {
+		t = t,
+		y = if row == 1 then 27 + 1.5 * n else 44 + 2 * n,
+		outer = outer,
+		long = 0,
+		wide = (if row == 1 then 34 else 32) * (1 + 0.12 * n) * stretch,
+		lean = 0.2 + 0.14 * noise(i + 0.5, row),
 	}
+	at.long = at.y - (if row == 1 then (if outer then 7 else 3) + n else 18 + 2.4 * n)
+	if row == 1 then
+		local back = table.clone(at)
+		back.t += step / 2
+		under(out, back, 0xDE9A50)
+		curl(out, at, 0, 0xFFC36E, 0xFFE9BE, 0xA8662F, 0xD3904A)
+	elseif brown(t, 30, outer) then
+		curl(out, at, 2.4, Dog.CARAMEL, 0xE6A562, 0x86491F, 0x97562A)
+	else
+		curl(out, at, 2.4, 0xFFCB78, 0xFFE2A6, 0xA8662F, 0xD3904A)
+	end
 end
 
--- Tufts of three on a flank: where somebody would draw them.
-local function tufts(out: any, list: { { number } }, outer: boolean)
-	for _, at in list do
-		for k = -1, 1 do
-			local t = at[1] + k * 0.0085
-			local y = at[2] + (if k == 0 then 1.5 else 0)
-			local dark = brown(t, y - 4, outer)
-			lock(out, {
-				t = t,
-				y = y,
-				outer = outer,
-				long = if k == 0 then 13 else 9.5,
-				wide = 7.5,
-				lean = 0.35 + k * 0.12,
-			}, if dark then Dog.CARAMEL else 0xFFD283, if dark then 0xE0A05E else 0xFFE6AC, LINE)
+-- The upper row over his flanks swells with them, so it belongs to them.
+local SWELLS, SINKS = 0.33, 0.61
+local function coat(out: any, outer: boolean, from: number, till: number, flank: boolean)
+	local arc = (Dog.RADIUS + (if outer then 46 else -46)) * Dog.WAY
+	local stretch = Dog.RADIUS * Dog.WAY / arc -- one stud on him is so much of the middle line
+	local step = STEP / arc
+	for row = if flank then 2 else 1, 2 do
+		for i = math.ceil(from / step), math.floor(till / step) do
+			local t = (i + 0.5 * (row - 1)) * step
+			if t > 0.05 and t < 0.985 and (row == 1 or (t > SWELLS and t < SINKS) == flank) then
+				hem(out, outer, row, i, t, step, stretch)
+			end
 		end
 	end
 end
 
-local OUTER = { { 0.345, 45 }, { 0.41, 39 }, { 0.44, 48 }, { 0.505, 42 }, { 0.6, 47 } }
-local INNER = { { 0.35, 40 }, { 0.425, 46 }, { 0.5, 38 }, { 0.545, 47 }, { 0.61, 40 } }
+local function fur(from: number, till: number): any
+	return {
+		landmark = true,
+		make = function(make)
+			local out = make.Shape.new()
+			coat(out, true, from, till, false)
+			coat(out, false, from, till, false)
+			return { make.Craft.piece(out:Soft(62):Calm(0.75), "SmoothPlastic") }
+		end,
+	}
+end
+
+-- Three small ones on a thigh: where somebody would draw them.
+local function tufts(out: any, t: number, y: number, outer: boolean)
+	for k = -1, 1 do
+		local dark = brown(t, y - 4, outer)
+		curl(out, {
+			t = t + k * 0.0105,
+			y = y + (if k == 0 then 1.5 else 0),
+			outer = outer,
+			long = if k == 0 then 15 else 12,
+			wide = if k == 0 then 13 else 11,
+			lean = 0.25 + k * 0.1,
+			fat = 0.4,
+		}, 0, if dark then Dog.CARAMEL else 0xFFD283, if dark then 0xE6A562 else 0xFFE9BE, 0xA8662F, 0xD3904A)
+	end
+end
 
 -- One side of him that swells: his skin once more, sunk in at its edges, so that nobody sees where it begins.
 local FROM, TILL, LOW, HIGH = 0.315, 0.625, 17, 53
@@ -221,7 +251,7 @@ local function flank(outer: boolean): any
 			end)
 			out:Split(Dog.brown, Dog.CARAMEL)
 			local locks = Shape.new()
-			tufts(locks, if outer then OUTER else INNER, outer)
+			coat(locks, outer, SWELLS, SINKS, true)
 			local pieces =
 				make.Craft.toon(out, { unit = 70, line = 0.01, strokes = 0, shine = false, shade = 0.24 })
 			local shape = pieces[1].shape
@@ -240,7 +270,7 @@ local function flank(outer: boolean): any
 			end
 			shape.f, shape.c, shape.g, shape.k, shape.o = f, c, g, k, o
 			shape:Touch()
-			shape:Add(locks:Calm(0.55))
+			shape:Add(locks:Soft(62):Calm(0.75))
 			return pieces
 		end,
 	}
@@ -295,8 +325,10 @@ return {
 				return Shape.Colour.mix(Dog.HONEY, Dog.WHEAT, math.clamp((y - 10) / 40, 0, 1))
 			end)
 			out:Split(Dog.brown, Dog.CARAMEL)
-			tufts(out, { { 0.115, 24 }, { 0.93, 22 } }, true)
-			tufts(out, { { 0.12, 24 }, { 0.925, 22 } }, false)
+			tufts(out, 0.115, 24, true)
+			tufts(out, 0.93, 22, true)
+			tufts(out, 0.12, 24, false)
+			tufts(out, 0.925, 22, false)
 			return make.Craft.toon(out, { unit = 50, line = 1, strokes = 0, shine = false, shade = 0.24 })
 		end,
 	},

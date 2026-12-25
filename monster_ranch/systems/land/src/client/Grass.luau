@@ -82,6 +82,7 @@ local SLIM = 1.4
 local LANE = 1.7 -- studs that stay free on either side of the line from the eye to her
 local LEAN = math.rad(38) -- how far a tuft bends that stood right in it
 local DOWN = 0.9 -- how flat a tuft lies that is high and close before the lens
+local LENS = 4 -- studs around the lens where nothing stands up
 local BEND = 0.09 -- seconds to two thirds of the way
 local FARTHEST = 60 -- studs between eye and her; further away nobody looks for her
 local BESIDE = 14 -- studs beside a road with half as many tufts: a way has to look like a way from far
@@ -387,10 +388,14 @@ function Grass.down(eye: Vector3, her: Vector3, foot: Vector3, half: number, tal
 	local ahead = max(along, 0)
 	local over = foot.Y + tall - (eye.Y - 0.3 * ahead) -- so much of it is higher than the lower third of the picture
 	local out = across - half - 1.3 * ahead -- so far beside the picture
+	-- right at the lens a blade is a black bar down the whole picture, even at its edge
+	local lens = math.clamp((LENS + half - math.sqrt(fx * fx + fz * fz)) / 1.5, 0, 1)
 	return DOWN
 		* math.clamp(over / 1.2, 0, 1)
-		* math.clamp(1 - out / 1.5, 0, 1)
-		* math.clamp((0.95 * long - along) / (0.25 * long), 0, 1)
+		* math.max(
+			lens,
+			math.clamp(1 - out / 1.5, 0, 1) * math.clamp((0.95 * long - along) / (0.25 * long), 0, 1)
+		)
 end
 
 function Grass:_part(eye: Vector3, her: Vector3?, dt: number)
