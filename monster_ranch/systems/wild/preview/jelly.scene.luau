@@ -8,7 +8,7 @@ return function(s)
 	local h, c = s.h, s.c
 	local Wild, Land = h:System("Wild"), h:System("Land")
 	local Systems = s.game:GetService("ReplicatedStorage").Systems
-	local Ground = require(Systems.Land.Ground)
+	local Ground, Things = require(Systems.Land.Ground), require(Systems.Land.Things)
 	local Lands = require(s.game:GetService("ReplicatedStorage").Content.Lands)
 	local Far = require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Land.Far)
 	local home = Lands.ById.jelly
@@ -52,6 +52,49 @@ return function(s)
 			fov or 60
 		)
 	end
+	-- From where she sees (mx, mz) best, so many studs away: on dry land, nothing in between and nobody as tall as a house at her
+	-- shoulder. Prefers to look past them at the sky.
+	local function look(mx, mz, far, high, up, fov)
+		local best, most
+		for turn = 0, 23 do
+			for _, d in { far, far * 1.3, far * 0.8 } do
+				local dx, dz = math.cos(turn / 24 * math.pi * 2), math.sin(turn / 24 * math.pi * 2)
+				local x, z = mx + dx * d, mz + dz * d
+				local foot = Ground.Height(x + home.x, z + home.z)
+				local eye, goal = foot + up, Ground.Height(mx + home.x, mz + home.z) + high
+				local good = if foot > 1 and Things.free(home.id, x, z, 14)
+					then 100 - math.abs(d - far) / far * 20
+					else -1000
+				for i = 0, 9 do
+					local t = i / 10
+					local px, pz = x + (mx - x) * t, z + (mz - z) * t
+					local over = eye + (goal - eye) * t - Ground.Height(px + home.x, pz + home.z)
+					good -= if over < 3 then 40 else 0
+					good -= if t < 0.7 and not Things.free(home.id, px, pz, 5) then 30 else 0
+				end
+				for _, row in Wild:Near(x + home.x, z + home.z, 140) do
+					local near = math.sqrt((row.x - x - home.x) ^ 2 + (row.z - z - home.z) ^ 2)
+					good -= if row.size >= 2 and near < (if row.size == 3 then 140 else 60) then 60 else 0
+					good -= if row.size == 1 and near < 16 then 40 else 0
+				end
+				if not most or good > most then
+					best, most = { x = x, z = z }, good
+				end
+			end
+		end
+		print(string.format("eye %d %d, %d studs, %d", best.x, best.z, far, most))
+		stand(best.x, best.z, mx, mz, high, up, fov)
+	end
+	local function herd(line, size, x, z, reach)
+		local n, sx, sz = 0, 0, 0
+		for _, row in Wild:Near(home.x + x, home.z + z, reach) do
+			if row.line == line and row.size == size then
+				n, sx, sz = n + 1, sx + row.x, sz + row.z
+			end
+		end
+		print(line, size, n)
+		return if n > 0 then sx / n - home.x else x, if n > 0 then sz / n - home.z else z
+	end
 	local function count(what)
 		local mine, theirs = c.kernel:Get("Wild"):Stats(), Wild:Stats()
 		print(
@@ -72,24 +115,18 @@ return function(s)
 	do
 		h:Advance(((12 - Land:Hour()) % 24) * 60)
 		stand(100, 330, 85, 235, 2, 9, 66)
-		go(16)
+		go(8)
+		local x, z = herd("tempestray", 1, 90, 235, 200)
+		look(x, z, 62, 7, 10, 62)
+		go(8)
 		s:Shot("day")
 		count("day")
 		Land:SetWeather("jelly", "thunder", 240)
 		go(9)
 		for shot = 1, 2 do
-			local n, x, z = 0, 0, 0
-			for _, row in Wild:Near(home.x + 60, home.z + 400, 330) do
-				if row.line == "tempestray" and row.size == 1 then
-					n, x, z = n + 1, x + row.x, z + row.z
-				end
-			end
-			print("in the storm", n)
-			if n > 0 then
-				local mx, mz = x / n - home.x, z / n - home.z
-				stand(mx + 34, mz - 44, mx, mz, 4, 9, 66)
-			end
-			go(if shot == 1 then 2 else 3)
+			x, z = herd("tempestray", 1, 60, 400, 330)
+			look(x, z, if shot == 1 then 56 else 84, 8, if shot == 1 then 7 else 14, 64)
+			go(3)
 			s:Shot("storm " .. shot)
 			count("storm")
 		end
