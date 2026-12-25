@@ -22,9 +22,9 @@ local at, soft, out, into, pop, hop = Ease.at, Ease.soft, Ease.out, Ease.into, E
 
 local HALL, RISE, MOON, BITE, BORN = 0.36, 1.36, 2.36, 3.62, 4.3
 local NAME, FALL, SHUT, DAY, END = 4.5, 5.6, 6.6, 6.9, 7.5
-local FLOAT = 4.2 -- how high she is up there
+local FLOAT = 5.0 -- how high she is up there
 local MOONS = Biscuit.MOONS
-local LARGE, MOONX, MOONY, BACK = 8.4, -10.3, 7.0, -5
+local LARGE, MOONX, MOONY, BACK = 7.2, -9.1, 7.95, -5
 local WAIST = CFrame.new(0, 2.6, 0)
 
 -- What gets up: right, near, how high, how large, what.
@@ -43,18 +43,18 @@ local function ring(t: number): (Vector3, Vector3, number)
 	return V(0.6 - 0.6 * t, 3.4, 20.5 - 1.2 * t), V(0, 6, 0), 57
 end
 local function lifted(t: number): (Vector3, Vector3, number)
-	return V(2.6 - 1.6 * t, 1.6 + 2 * t, 15.5 + 1.2 * t), V(0.8, 5.6 + 0.8 * t, 0), 58
+	return V(2.6 - 1.6 * t, 1.6 + 2 * t, 15.5 + 1.2 * t), V(0.8, 5.8 + 1.1 * t, 0), 58
 end
 local function rises(t: number): (Vector3, Vector3, number)
 	local s = soft(min(t / 0.9, 1))
-	return V(1 - 0.5 * s, 5.2 + 1.6 * s, 20.5 - 0.4 * t), V(-3.4, 7, 0), 56
+	return V(1 - 0.5 * s, 5.4 + 1.9 * s, 20.5 - 0.4 * t), V(-3.2, 7.6, 0), 56
 end
 local function bite(t: number): (Vector3, Vector3, number)
-	return V(1.4, 7.6, 12.4 - 0.7 * t), V(-1.9, 7.5, 0), 48
+	return V(1.4, 8.4, 12.4 - 0.7 * t), V(-1.9, 8.3, 0), 48
 end
 local function born(t: number): (Vector3, Vector3, number)
 	local s = 1 - exp(-t * 5)
-	return V(-1.4 + 0.5 * t, 7.4, 12.5 + 7 * s + 0.3 * t), V(-2.6 * s, 7.2 + 0.8 * s, 0), 57
+	return V(-1.4 + 0.5 * t, 8.0, 12.5 + 7 * s + 0.3 * t), V(-2.6 * s, 7.9 + 0.3 * s, 0), 57
 end
 
 local piece: any = {
@@ -138,7 +138,8 @@ function piece.start(kit: any): any
 	if not film then
 		return state
 	end
-	state.all = { state.night, state.day, state.sun, state.moon, state.gleam, state.things }
+	state.shades = { Toon.shade(kit), Toon.shade(kit) }
+	state.all = { state.night, state.day, state.sun, state.moon, state.gleam, state.things, state.shades }
 	return state
 end
 
@@ -343,11 +344,19 @@ function piece.step(state: any, dt: number)
 			jump = 0.05 * exp(-(t - BITE) * 4) * sin((t - BITE) * 26)
 		end
 		if t > FALL then
-			y -= 5.5 * soft(at(t, FALL, FALL + 1))
+			-- It has not far to fall: it sets itself down, and one sees how heavy it is.
+			local set = at(t, FALL + 0.1, FALL + 0.7)
+			y -= (MOONY - LARGE) * set * set
+			jump += 0.045 * hop(at(t, FALL + 0.7, FALL + 0.95))
+			y -= 0.045 * LARGE * hop(at(t, FALL + 0.7, FALL + 0.95))
 		end
-		local x = MOONX + 1.2 * jump * 10 - 0.5 * at(t, BITE, BITE + 0.2)
+		local x = MOONX + (if t < FALL then 12 * jump else 0) - 0.5 * at(t, BITE, BITE + 0.2)
 		local place = spot(x, y, BACK) * CFrame.Angles(0, 0, 0.03 * sin(t * 1.3))
 		state.moon:Show(mood, place, V(LARGE * (1 + jump), LARGE * (1 - jump), 0.4))
+		state.shades[1]:Put(
+			spot(x, 0.14, BACK),
+			V(1, 1, 0.5) * LARGE * (0.5 + 0.35 * s) * (if t > FALL then 1.1 else 1)
+		)
 		if bright then
 			local g = 3.4
 				* min(pop(t - BORN, 0.8), 1.2)
@@ -365,7 +374,9 @@ function piece.step(state: any, dt: number)
 	else
 		state.moon:Hide()
 		state.gleam:Hide()
+		state.shades[1]:Hide()
 	end
+	state.shades[2]:Put(spot(left, 0.13, 0), V(1.5, 1, 1.1) * (1 - 0.07 * up))
 	kit:Put(state.spot, spot(-1.6, FLOAT + 3.6, 0.6))
 	kit:Put(state.floor, spot(0, 0.2, 0))
 end

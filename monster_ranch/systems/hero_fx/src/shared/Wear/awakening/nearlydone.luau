@@ -42,7 +42,7 @@ local NUMBERS = {
 }
 
 local function page(t: number): (Vector3, Vector3, number)
-	return V(0.8 - 0.7 * t, 4.8, 20.5 - 0.4 * t), V(0.4, 6, 0), 56
+	return V(0.8 - 0.7 * t, 4.4, 17 - 0.5 * t), V(0.2, 5.3, 0), 56
 end
 local function sky(t: number): (Vector3, Vector3, number)
 	local s = soft(min(t / 1.2, 1))
@@ -346,7 +346,8 @@ function piece.step(state: any, dt: number)
 		if t < STROKE then
 			local s = at(t, LIFT + 0.2, STROKE)
 			-- She hangs in the bristles.
-			x, up = 1.4 * (1 - s) + (MIDX + sx) * s, max(by - 1.0, 0) * soft(min(s * 3, 1))
+			x, up =
+				1.4 * (1 - s) + (MIDX + sx + 2.7) * s, max(by + 1.4 - 3 * (1 - s), 0) * soft(min(s * 3, 1))
 			lean = 0.4 * s
 		else
 			-- On the end of the stroke, and from there down on his forehead.
@@ -357,6 +358,10 @@ function piece.step(state: any, dt: number)
 			local co, si = cos(roll), sin(roll)
 			x, up = mx + px * co - py * si, my + px * si + py * co
 			lean = 0.5 * rad(place - 90) + roll * 0.7
+			-- First she holds on to the bristles; when there is enough of it she stands on what has been painted.
+			local holds = 1 - soft(at(painted, 0.3, 0.62))
+			x, up = x + (MIDX + sx + 2.7 - x) * holds, up + (MIDY + sy + 1.4 - up) * holds
+			lean *= 1 - holds
 			if t > WHALE - 0.1 and t < WHALE + 0.3 then
 				up += 1.2 * hop(at(t, WHALE - 0.1, WHALE + 0.3))
 			end

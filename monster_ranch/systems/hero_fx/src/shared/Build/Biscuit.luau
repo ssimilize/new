@@ -585,14 +585,14 @@ local function room(kit: Any, bright: boolean): Any
 		local own = Room.new(w, { far = 44 })
 		if bright then
 			own:Wall({
-				{ -4, 0xFFF3C4 },
-				{ 0, 0xFFF3C4 },
-				{ 10, 0xFFDFC0 },
-				{ 26, 0xD8CCFF },
-				{ 50, 0x9AA6FF },
-				{ 90, 0x7E8CF5 },
+				{ -4, 0xFFDC7A },
+				{ 0, 0xFFDC7A },
+				{ 9, 0xFFB795 },
+				{ 24, 0xC09BFA },
+				{ 50, 0x7480F2 },
+				{ 90, 0x4F5BDD },
 			})
-			own:Floor({ { 0, 0xFFFFFF }, { 12, 0xFBF7FF }, { 28, 0xE2DCFA }, { 44, 0xFFE9BE } })
+			own:Floor({ { 0, 0xEBE2FF }, { 10, 0xD3C7FB }, { 26, 0xB3A6F0 }, { 44, 0xFFD08C } })
 		else
 			own:Wall({
 				{ -4, 0x4A53C4 },

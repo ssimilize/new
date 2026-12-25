@@ -46,7 +46,8 @@ local function tones(w: Any, c: Any): Any
 		tin = c.metal,
 		wood = c.hair,
 		deep = mix(c.main, 0x1A1140, 0.55),
-		leaf = mix(c.second, c.main, 0.5),
+		-- (yellow and blue counted together are grey; on a palette they are green)
+		leaf = mix(0x18A85C, c.second, 0.28),
 		violet = mix(c.accent, c.main, 0.55),
 		three = { c.second, c.accent, c.main },
 		mix = mix,
@@ -298,8 +299,8 @@ function Gouache.easel(kit: Any): Any
 					card:Fill(oval(-2 + n * 0.8, 6.94, 0.06, 0.06), k.tin)
 					card:Fill(oval(-2 + n * 0.8, 2.16, 0.06, 0.06), k.tin)
 				end
-				pencil(card, k, { { 0, 3.5 }, { 0, 5.6 } }, 0.12, 1)
-				pencil(card, k, { { -0.55, 5.0 }, { 0, 5.7 }, { 0.55, 5.0 } }, 0.12, 1)
+				pencil(card, k, { { 1.05, 3.5 }, { 1.05, 5.6 } }, 0.12, 1)
+				pencil(card, k, { { 0.55, 5.0 }, { 1.05, 5.7 }, { 1.55, 5.0 } }, 0.12, 1)
 				beam({ { 0, 8.3 }, { 0, 0.3 } }, 0.36)
 			else
 				card:Fill({ -2.5, 1.85, 2.5, 1.85, 2.5, 7.25, -2.5, 7.25 }, k.pencil)
@@ -338,7 +339,8 @@ function Gouache.easel(kit: Any): Any
 					laid(card, k, { { -0.95, 2.55 }, { 0, 2.4 }, { 0.8, 2.5 } }, 0.7, k.coral, nil, 2)
 					card:Fill(oval(0, 5.4, 1.42, 1.44), k.pencil)
 					card:Fill(oval(0, 5.4, 1.34, 1.36), hair)
-					card:Fill(oval(0, 5.05, 1.1, 0.95), skin)
+					card:Fill(oval(0, 5.03, 1.18, 1.03), k.mix(skin, k.deep, 0.45))
+					card:Fill(oval(0, 5.05, 1.1, 0.95), k.mix(skin, k.linen, 0.16))
 					for n = -2, 2 do
 						local x = n * 0.42
 						card:Line(
@@ -758,16 +760,16 @@ function Gouache.sky(kit: Any): Any
 		local mix = k.mix
 		local room = Room.new(w, { far = 44 })
 		room:Wall({
-			{ -4, mix(k.sun, 0xFFFFFF, 0.45) },
-			{ 0, mix(k.sun, 0xFFFFFF, 0.45) },
+			{ -4, mix(k.sun, 0xFFFFFF, 0.2) },
+			{ 0, mix(k.sun, 0xFFFFFF, 0.2) },
 			{ 14, mix(k.sun, 0xFFFFFF, 0.15) },
 			{ 30, mix(k.coral, k.sun, 0.35) },
 			{ 50, mix(k.coral, k.blue, 0.3) },
 			{ 90, k.blue },
 		})
 		room:Floor({
-			{ 0, mix(k.leaf, 0xFFFFFF, 0.5) },
-			{ 12, mix(k.leaf, k.sun, 0.45) },
+			{ 0, mix(k.leaf, k.sun, 0.62) },
+			{ 12, mix(k.leaf, k.sun, 0.35) },
 			{ 30, k.leaf },
 			{ 44, mix(k.sun, k.leaf, 0.4) },
 		})
@@ -805,14 +807,14 @@ function Gouache.sky(kit: Any): Any
 				path,
 				turn,
 				up,
-				mix(base, if i % 3 == 0 then k.coral else 0xFFFFFF, 0.28),
+				mix(base, if i % 3 == 0 then k.coral elseif i % 3 == 1 then k.sun else k.violet, 0.3),
 				0.6 + (i % 4) * 0.15
 			)
 			room:Draw(
 				{ -long, 0.72, long, 0.7, long, 0.95, -long, 0.95 },
 				turn,
 				up,
-				mix(base, 0xFFFFFF, 0.6),
+				mix(base, 0xFFFFFF, 0.34),
 				1.3
 			)
 		end

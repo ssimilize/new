@@ -33,7 +33,7 @@ local WORK = {
 	{ who = 1, bed = 3, from = 6.5, till = 7.2, colour = 1 },
 }
 local CROSS, PEACE, GLAD, DRY, ROUND = 3.3, 5.6, 7.2, 8.8, 9.6
-local HOME = { V(-1.9, 3.0, -0.6), V(-3.0, 2.0, 0), V(3.1, 2.2, -0.2) }
+local HOME = { V(2.5, 3.8, -0.4), V(-3.0, 2.0, 0), V(3.3, 1.9, 0) }
 
 return {
 	id = "nearlydone",

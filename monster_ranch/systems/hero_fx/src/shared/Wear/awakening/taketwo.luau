@@ -35,6 +35,14 @@ local TRAINX = 0
 local function street(t: number): (Vector3, Vector3, number)
 	return V(1.2 - 0.5 * t, 4.6, 21 - 0.5 * t), V(0.6, 5.2, 0), 54
 end
+-- She stands in the window and looks at us. She says nothing.
+local function window(t: number): (Vector3, Vector3, number)
+	return V(0.5, 4.2, 11.6 - 1.2 * t), V(0.2, 3.3, 0), 46
+end
+-- The film stands still, and we see who does not.
+local function stands(t: number): (Vector3, Vector3, number)
+	return V(-1.4, 4.4, 12.6 - 0.6 * t), V(-1.5, 3.9, 0), 50
+end
 local function again(t: number): (Vector3, Vector3, number)
 	return V(-1.2 + 1.2 * t, 4.4, 20.5), V(0, 5.6, 0), 55
 end
@@ -386,7 +394,7 @@ function piece.step(state: any, dt: number)
 	for i, line in state.lines do
 		local shown = if wild then (beat + i) % 2 == 0 else (i < 3 and (beat * 7 + i * 5) % 11 < 3)
 		if shown and t < SHUT then
-			reel:Over(line, 1.6 * sin(beat * 2.7 + i * 2.1), -1.05, 2.1, 0, 0.05)
+			reel:Over(line, 1.6 * sin(beat * 2.7 + i * 2.1), -1.05, V(1.1, 2.1, 0.1), 0, 0.05)
 		else
 			line:Hide()
 		end
@@ -443,8 +451,9 @@ piece.rows = {
 	},
 	bump(HOUSE + 0.42, "bang", "wood"),
 	{
-		HOUSE + 0.56,
+		HOUSE + 0.5,
 		function(s)
+			Away.camera(s, "taketwo.window", window)
 			s.hero:Face("blink")
 		end,
 	},
@@ -452,6 +461,12 @@ piece.rows = {
 		HOUSE + 0.72,
 		function(s)
 			s.hero:Face("neutral")
+		end,
+	},
+	{
+		PIANO + 0.02,
+		function(s)
+			Away.camera(s, "taketwo.wide", street)
 		end,
 	},
 	bump(PIANO + 0.3, "clank", "thunder"),
@@ -476,6 +491,7 @@ piece.rows = {
 	{
 		STOP,
 		function(s)
+			Away.camera(s, "taketwo.stands", stands)
 			s:Sound("nope")
 			s:Sound("rip")
 			s.hero:Face("shout")
@@ -484,6 +500,7 @@ piece.rows = {
 	{
 		BACK,
 		function(s)
+			Away.camera(s, "taketwo.back", street)
 			s:Sound("rewind")
 			s.hero:Face("dizzy")
 		end,
