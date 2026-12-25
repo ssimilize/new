@@ -67,6 +67,9 @@ return function(t)
 				sides[system.name] = system
 			end
 			for _, name in new do
+				if t.Content("Release").Off[name] then
+					continue -- a place that was built without what opens later (Release.Later)
+				end
 				local side = sides[name]
 				if side.client and not c.kernel:Get(name) then
 					error(name .. " is not there on the client")
@@ -88,10 +91,36 @@ return function(t)
 			for _, name in
 				{ "Big", "Bag", "Friends", "Story", "Tasks", "Home", "Work", "Dreams", "Folk", "Nests" }
 			do
-				expect(versions[name] ~= nil).toBe(true)
+				expect(versions[name] ~= nil or t.Content("Release").Off[name] == true).toBe(true)
 			end
 			h:Rejoin(p, 60)
 			expect(t.warnings).toEqual({})
+		end)
+
+		it("starts without what opens later, as the place for players is built", function()
+			local Release = t.Content("Release")
+			local late = Release.Late
+			Release.Late = false
+			Release.choose("wild")
+			local ok, fault = pcall(function()
+				local h, c, p = boot("wild")
+				for name, day in Release.Later do
+					expect(Release.Off[name]).toBe(true)
+					expect(day > 0).toBe(true)
+					expect(h.kernel:SystemState(name)).toBeNil()
+					expect(c.kernel:Get(name)).toBeNil()
+				end
+				-- Ten seconds of the game, a night's sleep of the server and the way back in: nobody asks for them.
+				c:Advance(10)
+				h:Rejoin(p, 60)
+				expect(c:Problems()).toEqual({})
+				expect(t.warnings).toEqual({})
+			end)
+			Release.Late = late
+			Release.choose("wild")
+			if not ok then
+				error(fault, 0)
+			end
 		end)
 
 		it("leaves the old game as it was", function()

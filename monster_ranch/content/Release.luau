@@ -7,6 +7,11 @@
 	Two games live in this tree until the new one replaces the old: Set = "sky" (jump through nine worlds) or "wild"
 	(the open world, design/wild). Off holds the systems of the other one. A folder in neither list runs in both.
 
+	Later holds what is built but opens after the next build for players will have been made. The tree runs with it (specs,
+	scenes, films); a place that is built leaves it out, and with it everything only it uses (scripts/closed), so nobody
+	loads fifteen dream worlds five weeks before the first pillow glows. The number is its day in content/Opening. Whoever
+	makes the build before that day takes the name out of the list: it comes back with all its things by itself.
+
 		Release.choose("wild")      fills Off again, in place (specs; the game itself only reads Set)
 ]]
 
@@ -15,6 +20,12 @@ local Set = "wild" -- "sky" plays the old game; after a change: lune run scripts
 local CLOSED = {
 	"Shop", -- Robux: the owner decides when, and makes the products first (content/Shop.luau)
 }
+
+local LATER: { [string]: number } = {
+	Dreams = 35,
+}
+-- The step that makes a place writes false here in its own copy; in the tree it stays true.
+local Late = true
 
 local ONLY: { [string]: { string } } = {
 	-- The old game, and what still needs its Pets or Worlds. A system that is moved over leaves this list.
@@ -110,7 +121,7 @@ local ONLY: { [string]: { string } } = {
 
 local Off: { [string]: boolean } = {}
 -- Title: the game's name wherever it is printed (the photo studio's covers and cards). It may still change.
-local Release = { Set = Set, Only = ONLY, Off = Off, Title = "Monster Ranch" }
+local Release = { Set = Set, Only = ONLY, Off = Off, Later = LATER, Late = Late, Title = "Monster Ranch" }
 
 function Release.choose(set: string)
 	assert(ONLY[set], "no such set: " .. set)
@@ -118,6 +129,11 @@ function Release.choose(set: string)
 	table.clear(Off)
 	for _, name in CLOSED do
 		Off[name] = true
+	end
+	if not Release.Late then
+		for name in LATER do
+			Off[name] = true
+		end
 	end
 	for other, names in ONLY do
 		if other ~= set then
