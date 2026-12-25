@@ -50,6 +50,8 @@ return function(t)
 	describe("Dreams on the screen", function()
 		it("falls asleep, finds one bare tile, and the world is dreamt in front of its feet", function()
 			local w = start()
+			local riding = w.c.kernel:Get("Mount")
+			local bed = riding:Place().Position
 			w.c.world:Run(function()
 				w.Client:Fall(w.ids)
 			end)
@@ -76,7 +78,12 @@ return function(t)
 			w.c.world:Run(function()
 				w.Client:Wake()
 			end)
-			w.c:Advance(1.5)
+			local high = 0
+			for _ = 1, 15 do
+				w.c:Advance(0.1)
+				high = math.max(high, riding:Place().Position.Y - bed.Y)
+			end
+			expect(high < 3).toBe(true) -- and nothing throws her out of it
 			expect(w.Client:Now()).toBeNil()
 			expect(w.c.world.workspace:FindFirstChild("Dream")).toBeNil()
 			expect(w.c:Problems()).toEqual({})
