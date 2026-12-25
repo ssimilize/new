@@ -274,7 +274,8 @@ end
 
 local WEEK = 604800
 local BEGIN = 18000 + 172800 -- a week begins on Saturday at 05:00 UTC (content/Calendar)
-local BELLY = -14 -- the lowest of him, over his feet as he lies
+local SAG = 7 -- studs his belly hangs under the lower edge of his skin
+local BELLY = -22 -- the lowest of him, over his feet as he lies
 Dog.LONG, Dog.LIFT = 720, 63
 Dog.TURNS = { 652, 698 } -- three times round
 Dog.DOWN = 700
@@ -421,8 +422,8 @@ function Dog.spots(): { { number } }
 	return list
 end
 
--- His belly, which one sees only when he stands: from the inner foot of his skin to the outer one, a little rounder than flat, light,
--- with pink spots. The origin of both recipes is (Dog.X, 0, Dog.Z).
+-- His belly, which one sees only when he stands: from the inner foot of his skin to the outer one, round at both edges, light, with pink
+-- spots; the edges themselves hang full of locks (Kit/hound). The origin of both recipes is (Dog.X, 0, Dog.Z).
 function Dog.belly(Shape: Any, steps: number, across: number): Any
 	local Colour = Shape.Colour
 	local out = Shape.new()
@@ -434,8 +435,8 @@ function Dog.belly(Shape: Any, steps: number, across: number): Any
 		local bx, by, bz = Dog.skin(t, 1)
 		rows[i] = {}
 		for k = 0, across do
-			local u = k / across
-			local sag = 5 * sin(pi * u)
+			local u = 0.5 - 0.5 * cos(pi * k / across) -- closer together where it is round
+			local sag = SAG * (1 - abs(2 * u - 1) ^ 2.6) ^ 0.75
 			local v =
 				out:Vertex(ax + (bx - ax) * u - Dog.X, ay + (by - ay) * u - sag, az + (bz - az) * u - Dog.Z)
 			rows[i][k] = v

@@ -246,6 +246,38 @@ return {
 	["toon/hound_fur_3"] = fur(0.67, 0.99),
 	["toon/hound_flank_out"] = flank(true),
 	["toon/hound_flank_in"] = flank(false),
+	-- What is under him, for whoever sees him stand: his belly and one more row of locks, cream, around its edges. While he sleeps all of
+	-- it is in the ground.
+	["toon/hound_belly"] = {
+		landmark = true,
+		most = 7500, -- one dog, twelve minutes a week
+		make = function(make)
+			local Shape = make.Shape
+			local out, locks = Dog.belly(Shape, 72, 8), Shape.new()
+			for _, outer in { true, false } do
+				local arc = (Dog.RADIUS + (if outer then 46 else -46)) * Dog.WAY
+				local step = 1.25 * STEP / arc
+				for i = math.ceil(0.03 / step), math.floor(0.985 / step) do
+					local n = noise(i + 0.3, if outer then 11 else 13)
+					local t = (i + 0.5) * step -- between those of the row above
+					Lock.curl(
+						locks,
+						hang(
+							t,
+							12 + n,
+							outer,
+							26 + 3 * n,
+							43 * (1 + 0.1 * n) * Dog.RADIUS * Dog.WAY / arc,
+							0.18 + 0.1 * n
+						),
+						CREAMY
+					)
+				end
+			end
+			out:Add(locks:Soft(62):Calm(0.75))
+			return { make.Craft.piece(out, "SmoothPlastic") }
+		end,
+	},
 	-- Shoulders and thighs: round shapes on his skin with a line around them. They stay when he stands.
 	["toon/hound_thighs"] = {
 		landmark = true,

@@ -1,6 +1,5 @@
 -- What was lost under the dog of Toon Meadows in a week (rows with `lost`, shared/Things): one sees it when he gets up (shared/Dog).
--- And his legs and his belly, which one sees only then. Everything stands at 0 with its front to +z.
-local Dog = require(script.Parent.Parent.Dog)
+-- And his legs, which one sees only then (his belly: Kit/hound). Everything stands at 0 with its front to +z.
 
 local WHEAT, HONEY = 0xFFDD94, 0xF2B75E
 
@@ -12,12 +11,6 @@ local function toon(make, shape: any, unit: number, line: number, shine: boolean
 end
 
 return {
-	["toon/hound_belly"] = {
-		landmark = true,
-		make = function(make)
-			return { make.Craft.piece(Dog.belly(make.Shape, 72, 5), "SmoothPlastic") }
-		end,
-	},
 	-- One leg, from the ankle (0) up into his belly: 84 long, thicker where he begins.
 	["toon/hound_leg"] = {
 		landmark = true,
