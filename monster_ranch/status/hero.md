@@ -129,3 +129,14 @@ Newest last. A session that takes this lane over reads the tail first.
   The film `hero/love` died after an hour in the line: a hundred pictures of a whole meadow were 849 MB in one string. It keeps now what its lens sees (32544789) and is the next picture.
   02:40Z: mix_1 to mix_4 (73 cases), client_memory 6 and client_soon 2 are green. Squeaky Twist's fringe belongs to its front half now (53299440). The wheel of feelings, after the
   player by eye: only a finger on herself opens it, never a tap on an animal; it goes with her first step and does not come while she walks (531cf731; client_wheel waits in the queue).
+- 2026-12-25T03:20:00Z WHERE LANE HERO STOPS (the new week, eight lanes at once; everything of mine is committed). Open, in this order:
+  1. `hero/tests/client_wheel` has not run since 531cf731 (it compiles, selene clean): `python tools/slot.py test lune run scripts/test -- hero/tests/client_wheel --jobs 1 --limit 600`.
+  2. The lead's ten seconds: `python tools/shot.py hero/love --strip 6 --gif --size 640x360 --scale 1 --limit 1800` -> `build/shots/hero-love/`. It died once of memory (849 MB in one
+     string), mended in 32544789, NOT proven. Look, mend until the ten seconds are one movement, one line to the lead. Then `hero/wheel`, `hero/scarf`, `hero/fond`, `hero/tools`.
+     All five stand in my line (`python tools/line.py hero --show`).
+  3. Studio, first bus built after 0e8d53c6: is she there after a second; no black picture; trail only at a gallop; the wheel only by a finger on herself; `love`; does she stand out from
+     the darker lawn (`Live.DAY = 2.6` was seen before engine's weaker sun; if not, try 2.2); `heroes 1 60` = memory and frame time of thirty (open since the first order).
+  4. Waiting for others: ring (my hands in the lap, `build/hold_hands/`, #2896), body (`Mount:Aside`, #2651), engine (`materials.js`, `world.js` of the viewer, changed by me, theirs to
+     commit, #2583; the shelf in `Make.luau` and `Worn.luau`, #2884), home (treat, #2264), shop (sewing, #2265).
+  5. Wear: garlicpress as a back weighed 11,260 triangles before the front of squeakytwist at 02:23Z (10,000 allowed; #3113); it was changed again since and not weighed.
+  6. `design/wild/HANDS.md` lines 49, 159, 160 (the lead's) still say that a tap on the monster one rides opens the wheel; it does nothing now.
