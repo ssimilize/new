@@ -71,6 +71,7 @@ for _, row in ROWS do
 end
 of.painted.summer = slot(G, 0xF2D24B)
 of.painted.autumn = slot(G, 0xF08A3C)
+of.film.lining = of.clay.cliff -- the red of a cinema curtain; the asphalt of its roads stood on the horizon like a black hole at dusk
 of.painted.winter = of.fluff.top -- there are 41 slots and no more: what is nearly the same colour is the same
 
 local LILAC = slot(G, 0xB690FF)

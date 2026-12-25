@@ -7,7 +7,7 @@
 
 		Fold.depth(x, z) -> studs, along       studs to the nearest open land, and the place along the hem (it goes on around corners)
 		Fold.Height(x, z) -> studs             only where the land is folded (Ground asks)
-		Fold.look(x, z, look) -> slot          look = Palette.Of[land]
+		Fold.look(x, z, look) -> slot          look = Palette.Of[land]: `lining`, else its road, on the second roll
 		Fold.draw(x, z, look, put)             the same as smooth numbers (Ground.Draw)
 		Fold.back(x, z) -> wx, wz | nil        who stands in the cloud there: the way out of it, one long
 		Fold.BASE     height at its foot, that of the roads at the gates       Fold.CREST, Fold.TOP   the first roll: how deep, how high
@@ -147,16 +147,17 @@ function Fold.look(x: number, z: number, look: any): number
 	if which == STRIPED then
 		return if stripe(d, along) > 2 then look.patch else look.top
 	elseif which == LINING then
-		return look.road
+		return look.lining or look.road
 	end
 	return if heap(x, z) < 11 then Palette.Of.fluff.patch else Palette.Of.fluff.top
 end
 
 function Fold.draw(x: number, z: number, look: any, put: (number, number, number) -> ())
 	local d, along = Fold.depth(x, z)
+	local lining = look.lining or look.road
 	if d < CLOUD + 8 then
 		put(100 + look.patch, min(stripe(d, along), d - 17, 84 - d) * 0.02, look.patch)
-		put(200 + look.road, min(d - 82, CLOUD + 2 - d) * 0.02, look.road)
+		put(200 + lining, min(d - 82, CLOUD + 2 - d) * 0.02, lining)
 	end
 end
 
