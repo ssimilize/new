@@ -21,7 +21,7 @@
 		"src/shared/Pages.luau MORE: free places for games (square, door, clear, gap)",
 		"content/Lands.luau"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 6,
 		"instances": 12000,

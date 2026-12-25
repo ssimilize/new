@@ -32,7 +32,7 @@
 		"a land's story is a module server/<Land> with Do, Step, Gone and its half on the client",
 		"where the light on her shoulder flies is shared/Pull"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 1,
 		"instances": 200,

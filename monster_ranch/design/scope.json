@@ -19,8 +19,9 @@
       "points": 8,
       "system": "pets",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
     },
     {
       "id": "the_seesaw_pets_jump_the_player_taps_the",
@@ -29,8 +30,9 @@
       "points": 8,
       "system": "seesaw",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
     },
     {
       "id": "the_flight_steer_through_rings_and_stars",
@@ -39,8 +41,9 @@
       "points": 13,
       "system": "flight",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
     },
     {
       "id": "eggs_one_a_flight_from_a_chosen_nest_wit",
@@ -49,8 +52,9 @@
       "points": 5,
       "system": "eggs",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
     },
     {
       "id": "nine_worlds_and_the_deep_sky_nine_art_st",
@@ -59,8 +63,9 @@
       "points": 13,
       "system": "worlds",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
     },
     {
       "id": "the_ranch_giants_at_home_the_pile_big_ma",
@@ -69,8 +74,9 @@
       "points": 8,
       "system": "ranch",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
     },
     {
       "id": "star_birth_a_giant_leaves_for_the_stars_",
@@ -79,8 +85,9 @@
       "points": 5,
       "system": "starbirth",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
     },
     {
       "id": "the_first_minute_big_mama_throws_the_pla",
@@ -89,8 +96,9 @@
       "points": 5,
       "system": "opening",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
     },
     {
       "id": "together_guest_jumps_the_great_launch_th",
@@ -99,8 +107,9 @@
       "points": 13,
       "system": "together",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
     },
     {
       "id": "season_a_free_and_a_paid_track_of_looks_",
@@ -109,8 +118,9 @@
       "points": 5,
       "system": "season",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "comes three months after the release (design/wild/CALENDAR.md); its system is off in the open world"
     },
     {
       "id": "shop_looks_and_gifts_for_robux_never_pow",
@@ -139,8 +149,9 @@
       "points": 3,
       "system": "wardrobe",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "is part of the hero now (systems hero_*)"
     },
     {
       "id": "settings_motion_sound_language_left_hand",
@@ -159,8 +170,9 @@
       "points": 3,
       "system": "milestones",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "the book of Firsts (caps) does this in the open world; badges are parked"
     },
     {
       "id": "postcards_photo_mode_with_poses_and_fram",
@@ -169,8 +181,9 @@
       "points": 3,
       "system": "postcards",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "photo mode is part of the glass now (systems/hud)"
     },
     {
       "id": "pet_band_every_line_is_an_instrument_the",
@@ -179,8 +192,9 @@
       "points": 3,
       "system": "band",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "the house band and the party are part of work now"
     },
     {
       "id": "rides_walk_the_ranch_on_a_giant_s_head",
@@ -189,8 +203,9 @@
       "points": 3,
       "system": "rides",
       "milestone": null,
-      "status": "planned",
-      "why": ""
+      "status": "cut",
+      "why": "",
+      "cut_why": "riding is the game now (systems/mount)"
     },
     {
       "id": "hero_a_character_creator_of_our_own_hund",
@@ -209,8 +224,299 @@
       "points": 13,
       "system": "worlds",
       "milestone": null,
+      "status": "cut",
+      "why": "Owner, 23 Dec 2026; decision D25, design/DREAMS.md",
+      "cut_why": "became dreams: place, trouble, wish (systems/dreams, day 35)"
+    },
+    {
+      "id": "the_open_world_three_lands_in_one_ground",
+      "title": "The open world: three lands in one ground, no loading screen between them",
+      "moscow": "must",
+      "points": 13,
+      "system": "land",
+      "milestone": null,
       "status": "planned",
-      "why": "Owner, 23 Dec 2026; decision D25, design/DREAMS.md"
+      "why": "design/wild/DESIGN.md 1"
+    },
+    {
+      "id": "toon_meadows_every_toy_asks_for_the_righ",
+      "title": "Toon Meadows: every toy asks for the right body in the right moment",
+      "moscow": "must",
+      "points": 5,
+      "system": "toon",
+      "milestone": null,
+      "status": "planned",
+      "why": "first land"
+    },
+    {
+      "id": "plush_hills_everything_there_has_a_cord",
+      "title": "Plush Hills: everything there has a cord",
+      "moscow": "must",
+      "points": 5,
+      "system": "plush",
+      "milestone": null,
+      "status": "planned",
+      "why": "second land"
+    },
+    {
+      "id": "jelly_lagoon_whoever_taps_on_the_beat_fl",
+      "title": "Jelly Lagoon: whoever taps on the beat flies",
+      "moscow": "must",
+      "points": 5,
+      "system": "jelly",
+      "milestone": null,
+      "status": "planned",
+      "why": "third land"
+    },
+    {
+      "id": "four_sizes_kitten_horse_house_and_hill_p",
+      "title": "Four sizes: kitten, horse, house and hill, paid with lights from one ledger",
+      "moscow": "must",
+      "points": 8,
+      "system": "big",
+      "milestone": null,
+      "status": "planned",
+      "why": "the heart of the game (D161 ff)"
+    },
+    {
+      "id": "you_and_your_monster_are_one_body_ride_j",
+      "title": "You and your monster are one body: ride, jump, swim, be carried",
+      "moscow": "must",
+      "points": 8,
+      "system": "mount",
+      "milestone": null,
+      "status": "planned",
+      "why": "the hands of the whole day"
+    },
+    {
+      "id": "battles_a_beat_a_body_a_clash",
+      "title": "Battles: a beat, a body, a clash",
+      "moscow": "must",
+      "points": 8,
+      "system": "ring",
+      "milestone": null,
+      "status": "planned",
+      "why": "the owner asked for monster battles"
+    },
+    {
+      "id": "after_the_fight_it_sits_in_your_hands_an",
+      "title": "After the fight it sits in your hands and becomes a friend",
+      "moscow": "must",
+      "points": 5,
+      "system": "hold",
+      "milestone": null,
+      "status": "planned",
+      "why": "how a wild one comes along"
+    },
+    {
+      "id": "wild_ones_families_that_live_their_day_i",
+      "title": "Wild ones: families that live their day in the lands",
+      "moscow": "must",
+      "points": 5,
+      "system": "wild",
+      "milestone": null,
+      "status": "planned",
+      "why": "who one meets"
+    },
+    {
+      "id": "friends_two_behind_you_an_album_what_eac",
+      "title": "Friends: two behind you, an album, what each can hold",
+      "moscow": "must",
+      "points": 5,
+      "system": "friends",
+      "milestone": null,
+      "status": "planned",
+      "why": "who one owns"
+    },
+    {
+      "id": "home_on_a_giant_s_back_place_build_visit",
+      "title": "Home on a giant's back: place, build, visit",
+      "moscow": "must",
+      "points": 8,
+      "system": "home",
+      "milestone": null,
+      "status": "planned",
+      "why": "voted second by the owner's page"
+    },
+    {
+      "id": "the_first_evening_from_shut_eyes_to_a_la",
+      "title": "The first evening: from shut eyes to a lawn of one's own",
+      "moscow": "must",
+      "points": 8,
+      "system": "story",
+      "milestone": null,
+      "status": "planned",
+      "why": "whoever leaves here never comes back"
+    },
+    {
+      "id": "the_waking_hills_a_giant_every_19_minute",
+      "title": "The waking hills: a giant every 19 minutes for everybody at once",
+      "moscow": "must",
+      "points": 8,
+      "system": "hills",
+      "milestone": null,
+      "status": "planned",
+      "why": "why one meets others"
+    },
+    {
+      "id": "things_to_do_for_half_a_minute_to_a_quar",
+      "title": "Things to do for half a minute to a quarter of an hour",
+      "moscow": "must",
+      "points": 8,
+      "system": "tasks",
+      "milestone": null,
+      "status": "planned",
+      "why": "never out of things to do (sixty in design/wild/ACTIVITIES.md)"
+    },
+    {
+      "id": "the_glass_one_prompt_sizes_map_settings_",
+      "title": "The glass: one prompt, sizes, map, settings, photo, all with one thumb",
+      "moscow": "must",
+      "points": 5,
+      "system": "hud",
+      "milestone": null,
+      "status": "planned",
+      "why": "everybody's screen"
+    },
+    {
+      "id": "folk_sacks_champions_cups_camps_swaps_be",
+      "title": "Folk: sacks, champions, cups, camps, swaps between players",
+      "moscow": "should",
+      "points": 8,
+      "system": "folk",
+      "milestone": null,
+      "status": "planned",
+      "why": "rivals"
+    },
+    {
+      "id": "nests_eggs_and_the_land_in_which_they_ha",
+      "title": "Nests: eggs, and the land in which they hatch",
+      "moscow": "should",
+      "points": 5,
+      "system": "nests",
+      "milestone": null,
+      "status": "planned",
+      "why": "what one is made of is up to her"
+    },
+    {
+      "id": "thirty_ways_to_a_friend_together_one_tha",
+      "title": "Thirty ways to a friend: together, one that is not what it seems, a stowaway",
+      "moscow": "should",
+      "points": 8,
+      "system": "chords",
+      "milestone": null,
+      "status": "planned",
+      "why": "design/wild/WAYS.md"
+    },
+    {
+      "id": "work_a_monster_does_what_it_was_shown_al",
+      "title": "Work: a monster does what it was shown, also while you are away",
+      "moscow": "should",
+      "points": 5,
+      "system": "work",
+      "milestone": null,
+      "status": "planned",
+      "why": "why one comes back"
+    },
+    {
+      "id": "suction_night_what_one_has_built_makes_t",
+      "title": "Suction Night: what one has built makes them laugh until they roll down",
+      "moscow": "should",
+      "points": 5,
+      "system": "night",
+      "milestone": null,
+      "status": "planned",
+      "why": "day 14"
+    },
+    {
+      "id": "giants_at_dusk_with_three_wishes",
+      "title": "Giants at dusk with three wishes",
+      "moscow": "should",
+      "points": 5,
+      "system": "dusk",
+      "milestone": null,
+      "status": "planned",
+      "why": "day 7"
+    },
+    {
+      "id": "rounds_on_a_lawn_for_two_to_twelve",
+      "title": "Rounds on a lawn for two to twelve",
+      "moscow": "should",
+      "points": 5,
+      "system": "plays",
+      "milestone": null,
+      "status": "planned",
+      "why": "design/wild/MORE.md"
+    },
+    {
+      "id": "all_for_one_care_for_a_giant_a_cold_kitt",
+      "title": "All for one: care for a giant, a cold kitten, raft, train, kites",
+      "moscow": "should",
+      "points": 8,
+      "system": "care",
+      "milestone": null,
+      "status": "planned",
+      "why": "design/wild/MORE.md; systems care, warm, raft, train, kites"
+    },
+    {
+      "id": "powers_out_in_the_world_clouds_like_wool",
+      "title": "Powers out in the world, clouds like wool, the leap",
+      "moscow": "should",
+      "points": 5,
+      "system": "powers",
+      "milestone": null,
+      "status": "planned",
+      "why": "what each family can do"
+    },
+    {
+      "id": "something_new_every_morning_a_cap_over_w",
+      "title": "Something new every morning: a cap over what one has not done",
+      "moscow": "should",
+      "points": 5,
+      "system": "caps",
+      "milestone": null,
+      "status": "planned",
+      "why": "the day after"
+    },
+    {
+      "id": "who_moves_in_at_home_and_one_wish_each",
+      "title": "Who moves in at home, and one wish each",
+      "moscow": "should",
+      "points": 3,
+      "system": "village",
+      "milestone": null,
+      "status": "planned",
+      "why": "a ranch that lives"
+    },
+    {
+      "id": "dreams_place_trouble_wish",
+      "title": "Dreams: place, trouble, wish",
+      "moscow": "could",
+      "points": 8,
+      "system": "dreams",
+      "milestone": null,
+      "status": "planned",
+      "why": "day 35, after the release"
+    },
+    {
+      "id": "crumbs_and_stuffs_one_picks_up_while_wal",
+      "title": "Crumbs and stuffs one picks up while walking",
+      "moscow": "could",
+      "points": 2,
+      "system": "crumbs",
+      "milestone": null,
+      "status": "planned",
+      "why": "small finds between things"
+    },
+    {
+      "id": "pulse_where_players_stop",
+      "title": "Pulse: where players stop",
+      "moscow": "could",
+      "points": 2,
+      "system": "pulse",
+      "milestone": null,
+      "status": "planned",
+      "why": "what the first week tells us"
     }
   ],
   "parked": [
@@ -402,6 +708,33 @@
       "points": 5,
       "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
       "at": "2026-12-24T23:11:13Z"
+    },
+    {
+      "id": "friends_ride_in_the_cart_of_the_fetching",
+      "title": "Friends ride in the cart of the fetching post: Mount:RegisterSeats(name, fn(friend) -> extra seats), also behind a horse",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Open world: big and riding\" [body] (c24e92f8)",
+      "at": "2026-12-25T00:02:34Z"
+    },
+    {
+      "id": "badges_of_roblox_for_the_first_times_in_",
+      "title": "Badges of Roblox for the first times in the open world (systems/milestones is off)",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "at": "2026-12-25T03:07:22Z"
+    },
+    {
+      "id": "the_first_season_three_months_after_the_",
+      "title": "The first season, three months after the release (content/Seasons.luau has two rows, its system is off)",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "at": "2026-12-25T03:07:22Z"
     }
   ],
   "changes": [
@@ -550,6 +883,321 @@
       "by": "\"Game pets, props, and effects\" [lead] (58b08724)",
       "op": "add",
       "id": "dream_worlds_recognizable_genre_worlds_o",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:06:49Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "pets_and_their_bowls_stars_turn_into_kil",
+      "why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
+    },
+    {
+      "at": "2026-12-25T03:06:49Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "the_seesaw_pets_jump_the_player_taps_the",
+      "why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
+    },
+    {
+      "at": "2026-12-25T03:06:50Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "the_flight_steer_through_rings_and_stars",
+      "why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
+    },
+    {
+      "at": "2026-12-25T03:06:50Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "eggs_one_a_flight_from_a_chosen_nest_wit",
+      "why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
+    },
+    {
+      "at": "2026-12-25T03:06:52Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "nine_worlds_and_the_deep_sky_nine_art_st",
+      "why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
+    },
+    {
+      "at": "2026-12-25T03:06:53Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "the_ranch_giants_at_home_the_pile_big_ma",
+      "why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
+    },
+    {
+      "at": "2026-12-25T03:06:53Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "star_birth_a_giant_leaves_for_the_stars_",
+      "why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
+    },
+    {
+      "at": "2026-12-25T03:06:53Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "the_first_minute_big_mama_throws_the_pla",
+      "why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
+    },
+    {
+      "at": "2026-12-25T03:06:54Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "together_guest_jumps_the_great_launch_th",
+      "why": "the game is the open world since the owner's word of 24 Dec 2026 (design/wild/DESIGN.md); the old system stays in the repo, switched off"
+    },
+    {
+      "at": "2026-12-25T03:06:54Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "season_a_free_and_a_paid_track_of_looks_",
+      "why": "comes three months after the release (design/wild/CALENDAR.md); its system is off in the open world"
+    },
+    {
+      "at": "2026-12-25T03:06:55Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "wardrobe_scarves_hats_poses_and_trails_f",
+      "why": "is part of the hero now (systems hero_*)"
+    },
+    {
+      "at": "2026-12-25T03:06:55Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "milestones_badges_codes_a_page_of_proud_",
+      "why": "the book of Firsts (caps) does this in the open world; badges are parked"
+    },
+    {
+      "at": "2026-12-25T03:06:55Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "postcards_photo_mode_with_poses_and_fram",
+      "why": "photo mode is part of the glass now (systems/hud)"
+    },
+    {
+      "at": "2026-12-25T03:06:56Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "pet_band_every_line_is_an_instrument_the",
+      "why": "the house band and the party are part of work now"
+    },
+    {
+      "at": "2026-12-25T03:06:56Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "rides_walk_the_ranch_on_a_giant_s_head",
+      "why": "riding is the game now (systems/mount)"
+    },
+    {
+      "at": "2026-12-25T03:06:56Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "cut",
+      "id": "dream_worlds_recognizable_genre_worlds_o",
+      "why": "became dreams: place, trouble, wish (systems/dreams, day 35)"
+    },
+    {
+      "at": "2026-12-25T03:07:09Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "the_open_world_three_lands_in_one_ground",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:10Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "toon_meadows_every_toy_asks_for_the_righ",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:10Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "plush_hills_everything_there_has_a_cord",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:11Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "jelly_lagoon_whoever_taps_on_the_beat_fl",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:11Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "four_sizes_kitten_horse_house_and_hill_p",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:11Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "you_and_your_monster_are_one_body_ride_j",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:12Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "battles_a_beat_a_body_a_clash",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:13Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "after_the_fight_it_sits_in_your_hands_an",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:14Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "wild_ones_families_that_live_their_day_i",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:14Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "friends_two_behind_you_an_album_what_eac",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:14Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "home_on_a_giant_s_back_place_build_visit",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:15Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "the_first_evening_from_shut_eyes_to_a_la",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:15Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "the_waking_hills_a_giant_every_19_minute",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:16Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "things_to_do_for_half_a_minute_to_a_quar",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:16Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "the_glass_one_prompt_sizes_map_settings_",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:16Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "folk_sacks_champions_cups_camps_swaps_be",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:17Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "nests_eggs_and_the_land_in_which_they_ha",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:17Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "thirty_ways_to_a_friend_together_one_tha",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:18Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "work_a_monster_does_what_it_was_shown_al",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:18Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "suction_night_what_one_has_built_makes_t",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:18Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "giants_at_dusk_with_three_wishes",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:19Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "rounds_on_a_lawn_for_two_to_twelve",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:19Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "all_for_one_care_for_a_giant_a_cold_kitt",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:20Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "powers_out_in_the_world_clouds_like_wool",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:20Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "something_new_every_morning_a_cap_over_w",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:20Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "who_moves_in_at_home_and_one_wish_each",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:21Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "dreams_place_trouble_wish",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:21Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "crumbs_and_stuffs_one_picks_up_while_wal",
+      "swap": null
+    },
+    {
+      "at": "2026-12-25T03:07:21Z",
+      "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
+      "op": "add",
+      "id": "pulse_where_players_stop",
       "swap": null
     }
   ]
