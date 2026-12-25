@@ -23,14 +23,19 @@ a run that somebody who did not build it has looked at.** What is written in a c
 - **Evenings seven and thirty** (`DAY7.md`, `DAY30.md`): every sleeper has a place (**caps**), then the bot (**start**).
 - **Friends** (`previews/reports/together.md`, `pair.md`): find each other, "come!", ten minutes with four hands: built; 15 of 20 acts together by the bot.
 - **Studio** (films of 02:36Z to 02:45Z, `previews/film/bus6_*.mp4`): **the loop is seen, gate M1.5 is passed** (`previews/reports/m1_5.md`): four sizes beside the
-  sleeping dog, a wild one met, fought and held, home at dusk with hammer and house. What is left of it: **the body of the wild one comes too late** (forty
-  seconds a sleeping bun without a face, in her hands too): first thing for **engine**; hands before the lap and all four bodies before the stage bows open
-  (**ring**); she does not get through her own front door (**engine**, **home**); the eye stays above the water (**body**). Black claw and suns before the lens: mended.
+  sleeping dog, a wild one met, fought and held, home at dusk: she goes to the door and the house opens like a doll's house (`bus6_home_2.mp4`, the loveliest so
+  far). What is left of it: **the body of the wild one comes too late** (forty seconds a sleeping bun without a face, in her hands too): cause found, every body is
+  sewn on the player's machine one after the other behind the whole herd; a new order is written (**engine**), its specs wait; hands before the lap and all four
+  bodies before the stage bows open (**ring**). Black claw, suns before the lens, the eye inside of things and under water: mended.
 - **A child's run by eye** (`previews/reports/eyes_fourth.md`): her own cat invisible for four minutes after a lost match (**body**, first of all), the yellow ball leads
   to nothing she sees (**start**), home says no in writing only (mended, **home**), swings that carry nobody (mended, **land**), the wheel of feelings in the way (mended, **hero**).
-- **More to do** (`MORE.md`, D167; `previews/reports/activities.md`: of sixty 21 play, 13 half, 26 paper): helpers of the lead build `plays` (rounds for many on a
-  lawn), `care` (bath, thorn, breakfast of a giant), `raft`, `train`, `warm` (all for one), `kites`, four more giants at `dusk`, and `news` (a cap for ever, invitations);
-  Jelly's middle, changing places, people against people, three new kinds (**games**).
+- **More to do** (`MORE.md`, D167; counted anew 24 Dec 22:10 in `previews/reports/activities_2.md`: of sixty **23 play, 24 half, 13 paper**, before 21 / 13 / 26;
+  all thirty ways to get a monster play by their code, 16 of them surely in the first seven days). Written and to be run and looked at, in this order: sock
+  football and floor is soup (`plays`), three giants of `dusk`, breakfast, bath and thorn (`care`), `train`, hide and seek with players, sumo for two, relay, `raft`,
+  `kites`. Organ, wrong-size picture, sneeze, wet run, machine doctor (**games**).
+- **Still paper, and what for**: for the first release Lost Halls (a new plan every day from 64 rooms, the same for everybody: the one that never ends), octave band,
+  river works, the traveller, each one helper of the lead as soon as one of today's is done; big sister with **friends**; five seconds ago and kaiju matinee
+  come with Film City; the long walk, three lights and the great patch need more lands than three.
 - **Between people** (`PEOPLE.md`, D166): one press hides somebody for good; mount, ring and hold ask it, the rest under way.
 - **The morning** (D168, `previews/reports/away.md`): one film, one voice; it waits until she is up; from three days on somebody has missed her (**home**).
 - **Pictures on the buttons** (`previews/reports/icons_blind.md`): 60 of 87 understood by both readers, was 42; goal 75; fight, sizes, lights and dream still misread (**hud**).
@@ -38,8 +43,8 @@ a run that somebody who did not build it has looked at.** What is written in a c
 - **Read by strangers** (`previews/reports/`): cheats, cheats_2, saves, frame, bugs_core, bugs_client, rules, words, names, roblox_rules, comfort, midnight,
   bugs_server_hills (eight, worst: after a long wonder no giant for 36 hours), bugs_server_wild (nine, worst: a swap that can leave one with both),
   bugs_server_home (18), bugs_server_dreams (11), bugs_server_ring (14, worst: whoever flees takes the win from the one who stays), language (es, pt: 135 lines
-  mended), `DAY60.md`; the player's side: bugs_client_ring (7, worst: ink cast twice freezes all power light), bugs_client_home (14, ten of them mended), hud, tasks and
-  lands under way. Red cases of all of them lie in `core/tests/bug3_*`, `Away`, `inputs_*`, `TooEarly`.
+  mended), `DAY60.md`; the player's side: bugs_client_ring (7, four mended), bugs_client_home (12, ten mended), bugs_client_hud (6 and 7 suspicions), bugs_client_tasks (8 and
+  11), bugs_client_lands (7 and 7). Red cases of all of them lie in `core/tests/bug3_*`, `bug4_*`, `Away`, `inputs_*`, `TooEarly`; they run again from 22:28 on.
 - **How many at once** (`previews/reports/full_server.md`, D174): 12 players cost a server little today, 20 after three cures: the save writes one player a
   second (in, **engine**), the village looks at every ranch in one step (**folk**), the activities ask for all players at every place (**games**). A place opens
   with 12 until a run with 20 has been measured in Studio; the number stands in the place's settings and is set on purpose before release.
@@ -50,6 +55,9 @@ a run that somebody who did not build it has looked at.** What is written in a c
 - **The tenth heart**: the cord that wakes the land, `NUMBERS.md` 22 F: the patches of all hands on top of each other (**hills**).
 - **The place** weighs 57 MB instead of 80 since it packs itself anew, and Studio opens it (01:00Z). Runs of specs and pictures need half the memory (df4322f9).
 - **A name of our own** (`previews/reports/game_names.md`): the owner has seven with pictures on a page since 01:59Z; nothing public before the answer.
+- **The first release** (`design/scope.json`, a97cb23e): fifteen musts of the open world, 51 % of the points; the seesaw game's list is gone from it.
+- **Gate M1.3** (`tools/previews.py`): one page with the newest pictures of every system; today 1 fresh, 35 older than their code, 10 without a picture. It is filled in
+  one hour in which nobody edits, together with the whole run of the tests (M1.1).
 - **The way to a player**: her own four bodies first, the server bakes by land (**engine**).
 
 Names that are no lane of their own but a helper of the lead: *jelly, barons, stuff, together, caps*.
