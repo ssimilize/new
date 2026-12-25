@@ -3,7 +3,6 @@
 return function(s)
 	local replicated = game:GetService("ReplicatedStorage")
 	local Place = require(replicated.Systems.Jelly.Place)
-	s:PaintedSky()
 	local c, h, player = s:Play({
 		systems = { "bag", "big", "land", "friends", "mount", "jelly" },
 		clients = { "big", "land", "friends", "mount", "hud", "jelly" },
@@ -14,6 +13,7 @@ return function(s)
 	end)
 	s.Core.World.Kit:Ready(s.Core.World.Kit:Names("jelly"), 60)
 	local Land, Jelly, Mount = c.kernel:Get("Land"), c.kernel:Get("Jelly"), c.kernel:Get("Mount")
+	s:PaintedSky()
 	Land:Ask(22)
 	s:Step(9) -- the night comes over the sky slowly
 	local function look(from, to, wide)
