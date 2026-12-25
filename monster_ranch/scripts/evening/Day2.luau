@@ -524,6 +524,9 @@ return function(bot, t)
 			before = free,
 			run = function()
 				local Home, home = bot:Sys("Home"), site()
+				until_(48, function() -- she is early: somebody whose lamp is still dark is out there
+					return Home:Lights(player()) >= 8
+				end)
 				bot:Be(1)
 				bot:Walk(home.x, home.z, 20)
 				bot:Wait(6)

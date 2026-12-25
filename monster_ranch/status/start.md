@@ -1,23 +1,21 @@
 # Lane start: the first evening of the open world
 
-**The bot, 24 Dec 2026, 16:40, from committed code, seeds 1, 2, 3: first evening 22 of 23 steps, second evening 17 of 22.** Tables: `previews/reports/evening.md`,
-`evening_day2.md`, stars per minute `pay.md`. Commands: `lune run scripts/evening [-- --day 2 | --players 6 | --try <task> | --pay | --release 14]`.
+**The bot, 24 Dec 2026, 21:05: first evening 23 of 23 steps (seeds 1 and 3), second evening 22 of 22 (seed 1) and 21 of 22 (seed 3).** Tables: `previews/reports/evening.md`, `evening_day2.md`.
+Commands: `lune run scripts/evening [-- --day 2 | --players 2 | --pair 10 | --minutes 52 --days 7 | --evening 6 | --try <task> | --phone | --release 14]`.
 
-- First evening, red: `race` only, because the caps do not start: `"Caps"` is missing in the committed `content/Release.luau` (told the lead, #2338). With caps it was 23 of 23.
-- Second evening, red: `gate` (2 things speak in the morning, 3 wanted), `wish` (mended by village 2b637ee8), `cap` and `sunrise` (Caps, as above), `night` (the bot stood too far
-  from the thing: mended). Hills hears every chord since 1b51a5d7. All of this waits for a new run: `sh build/head.sh`, then both evenings from committed code.
-- The bot since then, none of it run yet: each kind of place gets its two minutes once and she says why she gave up; new lands, families and pieces count as new; on the glass
-  (`--phone`) she has hands for her trick, for scratching and pulling a hill, for clouds and rows of things. Still without hands there: the album (Friends.Team), building.
-- Longest stretch without anything new: 7:28 to 13:04 on the first evening, 8:47 to 28:04 on the second. The goal is 90 s: far from it.
-- Minute one: from 1.8 to 3.1 s the hero was out of the picture. The eye now goes with her head on the whole first flight and she stretches less. Measured until 2.95 s: he is in
-  the frame. The last change (what the eye looks at behind her head) is worked out on paper only. Not run: `story/film_frames`, `Blind`, any picture.
-- Marks for today and this week, the light to hearts, champions and stones: committed, 30 specs green, never seen on a screen.
-- Never seen in pictures: both faces at the first friend (`story/thief`), `story/first`, `story/pour`, hearts of Plush and Jelly, bay, footprints.
-- Not begun: the bot beside the real client (gate R6), `--release 14` and `35`, stories of Clay, Foil, Film and Moon (Clay is designed). Asked for: `Wild:Soon` at the start of the film (wild).
-- The queue of this lane stands still since 16:50 (battery; power is back since 17:33, the lead has to allow runs again): `python tools/line.py start --show`, go on with
-  `python tools/line.py start`. Four runs of the afternoon ended at the limit of 420 s because the computer was full, not because of a fault: ask with `--limit 1200`.
-- Order of the runs then: `lune run build/compile systems/story scripts/evening`, `sh build/head.sh` and both evenings, story/film_frames, Blind, `shot story/first` and `story/thief`,
-  the bot with the client from horse to pour.
+- Red with seed 3: the wish `roof` at the fence wants two things side by side, and the bot has no hand that moves a thing of the home beside another. The game is not at fault there.
+- Longest stretch without anything new, 52 minutes an evening, alone, seed 1 (new kind of thing / new page, sleeper, champion, Hill or wonder counts too): one 3:05 / 2:57, two 12:16 / 12:07,
+  three 8:16 / 8:16, four 13:01 / 11:52, five 23:25 / 23:25, six 42:00 / 22:46, seven 17:52 / 12:54. **DAY7 wants under 6:00: only evening one holds it.** Measured before the mend of the pond
+  below, and an upper bound: the bot has no hands for about ten things under a cap (duet, hiccups, row, stowaway, shadow, onYourBack, yawn and others). Proposal about earlier caps: with the lead.
+- Small player, 15 minutes a day: first Hill called on day 7, 6 and 3 (seeds 1, 2, 3). The limit was day 15.
+- The light on her shoulder: shows cords that everybody here can pull together (5d0994e2); a thing never done is shown three times and then rests until something was new (6d7f500c); a
+  footprint that is still filling no longer calls (e3fe3532, it did so up to 15 times an evening). Specs green; none of the three seen on a screen.
+- Frame of `story`, headless with ten beds: at the washing (-150, 60) 2.11 to 0.87 ms, at the bridge (0, -60) 1.30 to 1.01 ms (19efbcec). Not measured in Studio.
+- Camera: Eye and Pour go through `Mount:Take` (9dd8ae4a), Minute does not need it.
+- Pictures: `story/first` seen, very good, except 'a kitten': the circling light stands before the small face. In the line: lap, lake, washing, stays_bay, pour, kitten.
+- The bot on the glass: 7 of 8 steps from touch to problems, before the mend of its lights; it has not run again since. Three slides (big thing t_toon_268, sheep_bridge, snail) had no reason then.
+- Not begun: 45 minutes in Plush and in Jelly from a save of day three, evening thirty, both faces for two seconds at the first friend. Clay's story is designed and waits.
+- `--pay` has to be collected again: the runs after 18:42 were wrong (games). The runs of this lane: `python tools/line.py start --show`, go on with `python tools/line.py start`.
 
 # The seesaw game, 23 Dec 2026 (old lane start, kept as it was)
 

@@ -1040,7 +1040,22 @@ return function(bot, t)
 				local C = t.Shared("Wild", "Config").BOWL
 				local x, z = Home:Spot(bot.player, C.x, C.z)
 				bot:Walk(x, z, 8)
-				bot:Try("Work.Tonight", { place = "mill", size = 2 })
+				-- The lights of the home are few: what she has built large for fun gives some back for the night.
+				local fun = {}
+				for slot, piece in Home:Pieces(bot.player) do
+					if
+						piece.size > 0
+						and not string.find(piece.recipe, "work_")
+						and not string.find(piece.recipe, "cottage")
+					then
+						table.insert(fun, t.Shared("Home", "Rules").key(bot.player.UserId, slot))
+					end
+				end
+				table.sort(fun)
+				while not bot:Try("Work.Tonight", { place = "mill", size = 2 }) and #fun > 0 do
+					bot:Try("Big.Size", { key = table.remove(fun), size = 0 })
+					bot:Wait(0.5)
+				end
 				bot:Be(0)
 				local fine, why = bot:Try("Wild.Bowl", { lights = 1 })
 				bot:Need(fine, "wild", "Wild.Bowl says: " .. tostring(why))
