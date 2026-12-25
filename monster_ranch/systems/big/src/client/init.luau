@@ -10,6 +10,7 @@
 	  Big:Step(by)                                  one up or down from what the ladder shows (pad, wheel)
 	  Big:Lend(user, n) -> boolean                  lights of mine into a friend's hand
 	  Big:Refuse(name, fn(key, size) -> boolean)    true = not here, not now: only this side knows (mount: no room to grow)
+	  Big:Company(name, fn(key) -> boolean)         true = somebody stands there: what is too much for my lights we may fill together
 	  Big:OnTap(name, fn(size) -> boolean)          who answers a tap on the ladder first, true = done (ring, while it fights)
 	  Big:Fingers(name, fn(input | nil, by?) -> boolean)      true = this finger is mine: Touch leaves it alone (a finger that pulls
 	                                                in the night). Of the keys comes nil and up or down (by); fn = nil forgets it
@@ -53,6 +54,7 @@ local shown: { [string]: number } = {} -- what the last cue said
 local taps: { [string]: (number) -> boolean } = {}
 local fingers: { [string]: (any, number?) -> boolean } = {}
 local refusals: { [string]: (string, number) -> boolean } = {}
+local company: { [string]: (string) -> boolean } = {}
 local sources: { [string]: any } = {}
 local glow: any, lights: any, rim: any, touch: any, fill: any
 local asked: { [string]: number } = {} -- the size he has asked for; with friends the thing may not be there yet (wished)
@@ -89,6 +91,11 @@ local function takes(key: string, size: number, free: number): (number, boolean)
 			and not mineOnce[key]
 			and not ctx.Store:Get("session.Big.mine." .. key)
 	local need = Rules.cost(size) - (has or Rules.cost(is))
+	if not shared and need > free and free > 0 and string.sub(key, 1, 2) == "t_" then
+		for _, near in company do -- somebody stands there who may fill it with me; whether we are friends the server knows
+			shared = shared or near(key)
+		end
+	end
 	if shared and need > free then
 		need = math.max(free, 0)
 	elseif has and need < 0 then
@@ -143,6 +150,10 @@ function Big:_taken(input: any, by: number?): boolean
 		end
 	end
 	return false
+end
+
+function Big:Company(name: string, fn: (string) -> boolean)
+	company[name] = fn
 end
 
 function Big:Refuse(name: string, fn: (string, number) -> boolean)

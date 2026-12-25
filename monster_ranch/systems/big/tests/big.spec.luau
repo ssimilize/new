@@ -211,6 +211,52 @@ return function(t)
 			end
 		)
 
+		it(
+			"the first hand may begin with too few lights when a friend stands there, else it is a no",
+			function()
+				local h, Big = world()
+				local a, b = h:Join(), h:Join()
+				for _, p in { a, b } do
+					for _, reason in { "friend", "toon" } do
+						Big:Grant(p, reason)
+					end
+				end
+				h:Call(a, "Big.Size", { key = "t_1", size = 2 }) -- three, and by itself it is as large as that now
+				h:Advance(1)
+				h:Call(a, "Big.Size", { key = "t_1", size = 0 })
+				expect(h:Reject(a, "Big.Size", { key = "t_1", size = 3 })).toBe("You need more Big for that.")
+				local there = true
+				Big:RegisterHelp("spec", function(player, key)
+					return there and player == a and key == "t_1"
+				end)
+				expect(h:Reject(b, "Big.Size", { key = "t_1", size = 3 })).toBe("You need more Big for that.") -- his is far
+				h:Advance(1)
+				h:Call(a, "Big.Size", { key = "t_1", size = 3 })
+				expect(Big:Free(a)).toBe(0)
+				expect(Big:In("t_1")).toBe(4)
+				expect(Big:Size("t_1")).toBe(2)
+				local shown = h:Client(b).global.Big.fills.t_1 -- everybody sees whose they are, and that four are missing
+				expect(#shown.hands).toBe(1)
+				expect(shown.has).toBe(4)
+				expect(shown.want).toBe(3)
+				h:Call(b, "Big.Size", { key = "t_1", size = 3 })
+				expect(Big:Size("t_1")).toBe(3)
+				expect(Big:Free(b)).toBe(0)
+				h:Advance(95)
+				expect(Big:Size("t_1")).toBe(0)
+				expect(Big:Free(a)).toBe(4)
+				expect(h:Client(b).global.Big.fills.t_1).toBe(nil)
+				-- nobody comes: her lights are home by themselves, and the pale ones are gone
+				h:Call(a, "Big.Size", { key = "t_1", size = 3 })
+				h:Advance(95)
+				expect(Big:Free(a)).toBe(4)
+				expect(h:Client(b).global.Big.fills.t_1).toBe(nil)
+				-- what is poured is never too little: it is a no, or enough
+				expect((Big:Pour(a, "t_2", "t_1", 3, true))).toBe(false)
+				expect(t.warnings).toEqual({})
+			end
+		)
+
 		it("grows the pool once for each reason, and saves it", function()
 			local h, Big = world()
 			local p = h:Join()

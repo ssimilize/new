@@ -1,26 +1,8 @@
--- A cheat that works today: Mount.Lift takes anybody who stands near on one's back, whether she has asked for it or not.
+-- What a changed client may send, and what it gets for it (previews/reports/cheats.md, 3, 7 and 8).
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
-	local process = require("@lune/process")
-
-	-- CHEATS=1 runs a known hole as a plain case, which fails with what is wrong today. Without it the case passes as long as the hole is
-	-- there (`says` = how it fails), and fails once it is mended: then make it an `it`. previews/reports/cheats.md
-	local function known(name: string, says: string, fn: () -> ())
-		it(name, function()
-			if process.env.CHEATS then
-				return fn()
-			end
-			local ok, why = pcall(fn)
-			if ok then
-				error("this hole is mended: make it a plain case")
-			elseif not string.find(tostring(why), says, 1, true) then
-				error(why, 0)
-			end
-		end)
-	end
-
 	describe("Mount and a cheat", function()
-		known("nobody is carried off who has not asked to ride", "expected true to be false", function()
+		it("nobody is carried off who has not asked to ride", function()
 			-- The real Folk is there: it holds the questions, and there is none.
 			local h = t.TestKernel.new({
 				systems = {
@@ -54,39 +36,69 @@ return function(t)
 				end
 			end
 			h:Advance(1)
-			-- One request, and no question from her before it.
-			local answer = h:Invoke(cheat, "Mount.Lift", { user = victim.UserId })
-			local taken = Mount:Behind(victim) == cheat
-			local shrunk = Big:Size(Mount:Lead(victim)) == 0
-			-- He walks away with her; what she sends about her own steps counts for nothing.
-			local from = Mount:Where(victim).x
-			for step = 1, 40 do
-				h:Advance(0.2)
-				local he = Mount:Where(cheat)
-				h:Invoke(cheat, "Mount.Walk", { x = he.x + 5, y = he.y, z = he.z, r = 0 })
-				if step % 5 == 0 then
-					h:Invoke(victim, "Mount.Walk", { x = from, y = at.y, z = at.z, r = 0 })
-				end
+			local function lift(): boolean
+				local answer = h:Invoke(cheat, "Mount.Lift", { user = victim.UserId })
+				h:Advance(1)
+				return answer.ok
 			end
-			local far = Mount:Where(victim).x - from
-			-- She gets off, and is up there again half a second later.
+			-- One request, and no question from her before it.
+			expect(lift()).toBe(false)
+			expect(Mount:Behind(victim)).toBe(nil)
+			expect(Big:Size(Mount:Lead(victim))).toBe(1)
+			-- She asks: up with her. She gets off: he cannot take her again, not at once and not later.
+			function Folk:MayAsk()
+				return true
+			end
+			expect(h:Invoke(victim, "Mount.Climb", { user = cheat.UserId }).data.asked).toBe(true)
+			expect(lift()).toBe(true)
+			expect(Mount:Behind(victim)).toBe(cheat)
 			h:Call(victim, "Mount.Off")
-			local free = Mount:Behind(victim) == nil
-			h:Advance(0.5)
-			h:Invoke(cheat, "Mount.Lift", { user = victim.UserId })
-			local again = Mount:Behind(victim) == cheat
-			print(
-				string.format(
-					"mount: lift ok %s, taken %s, shrunk to a kitten %s, carried %d studs, got off %s, taken again %s",
-					tostring(answer.ok),
-					tostring(taken),
-					tostring(shrunk),
-					far,
-					tostring(free),
-					tostring(again)
-				)
-			)
-			expect(taken and shrunk and far > 100 and free and again).toBe(false)
+			expect(Mount:Behind(victim)).toBe(nil)
+			expect(lift()).toBe(false)
+			h:Advance(60)
+			expect(lift()).toBe(false)
+			expect(Mount:Behind(victim)).toBe(nil)
+			-- A question that nobody has answered is over after a while.
+			local third = h:Join()
+			h:Advance(1)
+			Mount:Put(third, Mount:Where(cheat).x + 6, at.y, Mount:Where(cheat).z, "test")
+			if Mount:Busy(third) then
+				Mount:Give(third, Mount:Busy(third))
+			end
+			expect(h:Invoke(third, "Mount.Climb", { user = cheat.UserId }).data.asked).toBe(true)
+			h:Advance(25)
+			expect(h:Invoke(cheat, "Mount.Lift", { user = third.UserId }).ok).toBe(false)
+			expect(Mount:Behind(third)).toBe(nil)
+		end)
+
+		it("a height is believed as fast as somebody gets up there, and never deep in the ground", function()
+			local h = t.TestKernel.new({ systems = { "big", "land", "friends", "mount" } })
+			local Mount, Land, Rise = h:System("Mount"), h:System("Land"), t.Shared("Mount", "Config").RISE
+			local p = h:Join()
+			h:Advance(1)
+			local at = Mount:Where(p)
+			local x, z = at.x, at.z
+			local ground = Land:Floor(x, z)
+			local function walk(y: number, seconds: number): number
+				h:Advance(seconds)
+				h:Call(p, "Mount.Walk", { x = x, y = y, z = z, r = 0 })
+				return Mount:Where(p).y - ground
+			end
+			expect(walk(ground + 90, 0.2) > 89).toBe(true) -- thrown up by a trampoline
+			expect(walk(ground, 1)).toBeCloseTo(0, 0.01)
+			local up = 0
+			for _ = 1, 5 do
+				up = walk(4000, 0.2)
+			end
+			expect(up < Rise.once + Rise.second * 1.3).toBe(true)
+			for _ = 1, 40 do
+				up = walk(4000, 1)
+			end
+			expect(up <= Rise.most).toBe(true)
+			expect(walk(-500, 1)).toBeCloseTo(-Rise.under, 0.01)
+			Mount:Put(p, x, -240, z, "hole") -- a system knows what it does
+			expect(walk(-238, 1)).toBeCloseTo(-238 - ground, 0.01)
+			expect(t.warnings).toEqual({})
 		end)
 	end)
 end

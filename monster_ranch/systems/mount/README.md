@@ -37,6 +37,12 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
 - **No room, no change.** Growing looks for a free place near by; without one the body says no with a wobble before anything has changed.
 - **Plush gets over everything.** Under eaves she hangs on and goes round their rim; whoever falls back from the same edge hops higher and further each
   time. `lune run labs/body/climbs` tries every thing of the open lands from four sides: 268 of 280 let her over, the rest are ceilings and lost pins.
+- **Nobody is lifted who has not asked.** `Mount.Lift` is the answer to her own question of the last 20 seconds and to nothing else; `Off` takes her
+  down at once and her question with it, so he cannot take her again until she asks again. Friends on Roblox are not asked: they jump up.
+- **A height is believed as fast as somebody gets up there** (`Config.RISE`): the highest throw at once, then 60 studs a second. Nobody is put back for
+  it, only what the server thinks stays below. So a cheat can be "on top" without climbing, but not sooner than somebody who does climb.
+- **Standing on it, not beside it.** What a player stands on nobody else may change; the server asks that she is above it and a fifth of it high.
+- **Whoever is taken is down first.** A fight, a dream or a film begins with her own feet on the ground, never on a friend's back.
 - **On ink** you run on air only while you run. **On jelly** every fall comes back, more with the jump held. **On film** a second jump in the air goes
   back five seconds. **On foil** holding the jump glides. No new button for any of the nine.
 - **Speed limit on the server:** 1.5 times the fastest she could be in the last 4 seconds, saved up for 1.5 seconds. Slow lines are believed. Who is put

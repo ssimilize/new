@@ -1,4 +1,5 @@
--- The clock of the live server never stands still between two lines; the one of the specs does. Red while the fault is there.
+-- Four faults that somebody else has found by reading (previews/reports/bugs_core.md, 24 Dec). The clock of the live server never stands
+-- still between two lines; the one of the specs does.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 
@@ -21,7 +22,7 @@ return function(t)
 		return h, p, other
 	end
 
-	describe("Mount, faults", function()
+	describe("Mount, faults of old", function()
 		for _, ticks in { false, true } do
 			it(
 				"another one goes in front and takes the size over, clock running: " .. tostring(ticks),
@@ -79,6 +80,22 @@ return function(t)
 				Mount:Put(a, 900, Land:Height(900, 300), 300, "scene", 0) -- he goes on
 				expect(math.abs(Mount:Where(b).x - 300) < 60).toBe(true)
 			end
+		end)
+
+		it("whoever falls asleep takes nobody along into her dream", function()
+			local h = game(false)
+			local a, b = h:Join(), h:Join()
+			local Big, Mount = h:System("Big"), h:System("Mount")
+			Big:Grant(a, "friend")
+			h:Advance(1)
+			h:Call(a, "Big.Size", { key = Mount:Lead(a), size = 2 })
+			h:Advance(1)
+			h:Call(b, "Mount.Climb", { user = a.UserId })
+			expect(Mount:Behind(b)).toBe(a)
+			expect(Mount:Take(a, "dream")).toBe(true)
+			expect(Mount:Behind(b)).toBe(nil)
+			Mount:Put(a, 6000, 60, 0, "dream")
+			expect(math.abs(Mount:Where(b).x) < 600).toBe(true)
 		end)
 	end)
 end

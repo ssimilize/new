@@ -1,5 +1,5 @@
--- Two friends fill one boulder: his lights are in it, mine fly in and circle over it in two colours, a pale one says what is missing; his
--- last one comes, and it is a hill.
+-- Two friends, each on a horse, fill one boulder: his lights are in it, mine fly in, they circle over it in two colours, a pale one says
+-- what is missing; his last one comes, and it is a hill.
 -- python tools/shot.py big/together --strip 4 --size 844x390
 return function(s)
 	s:Play({
@@ -11,7 +11,7 @@ return function(s)
 	local Things = require(s.game:GetService("ReplicatedStorage").Systems.Land.Things)
 	local Far = require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Land.Far)
 	function Big:Pool()
-		return 4
+		return 5
 	end
 	s:PaintedSky()
 	Land:SetWeather("toon", "clear", 1e5)
@@ -38,10 +38,29 @@ return function(s)
 	end
 	local friend = h:Join()
 	s:Step(1)
-	Mount:Put(friend, rock.x - 4, Land:Height(rock.x - 4, rock.z + 30), rock.z + 30, "film", 0)
+	local fx, fz = rock.x - 6, rock.z + 27
+	Mount:Put(friend, fx, Land:Height(fx, fz), fz, "film", 0)
 	Mount:Put(s.player, X, Land:Height(X, Z), Z, "film", 1.2)
-	s:Step(6)
+	-- His Roblox body, which the engine would bring here: the world of a scene has only one player.
+	local Players = s.game:GetService("Players")
+	local model, root = Instance.new("Model"), Instance.new("Part")
+	root.Name, root.Size, root.Anchored = "HumanoidRootPart", Vector3.new(2, 2, 1), true
+	root.Transparency = 1
+	root.CFrame = CFrame.new(ground(fx, fz) + Vector3.new(0, 3, 0))
+	root.Parent = model
+	Instance.new("Humanoid").Parent = model
+	model.PrimaryPart = root
+	model.Parent = s.workspace
+	local other, records = Instance.new("Folder"), s._dump.records
+	records[other].class = records[Players.LocalPlayer].class
+	records[other].props.UserId, records[other].props.Character = friend.UserId, model
+	other.Name = "Friend"
+	other.Parent = Players
+	s:Step(2)
 	local mine = c.kernel:Get("Big")
+	mine:Tap(1)
+	assert(Big:SetSize(friend, Mount:Lead(friend), 1))
+	s:Step(4)
 	assert(Big:SetSize(friend, rock.key, 2, true))
 	s:Step(2)
 	mine:Wish(rock.key, 3, rock.natural)

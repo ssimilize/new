@@ -39,6 +39,9 @@ The ledger of all golden lights: who holds how many, what size everything has. A
 - **The sky lends too** (`Big:Shine`): two lights in a comet's weather, one for two noses. Nobody has to give them back: they go out by themselves, are not
   counted as borrowed, and what stands with them pops softly. The sum stays right through all of it (spec, a thousand random calls).
 - **A light can stay behind** (`Big:Leave`): it burns at a friend's gatepost, nobody else has it, no clock ends it; it is back when home says 0 or she leaves.
+- **The first hand may begin.** A house takes five lights to be a hill and each friend has three or four: whoever comes first puts in all she has when a
+  friend stands there (`Big:RegisterHelp`, mount says who), pale ones show what is missing. With a stranger beside her it stays a no; her
+  screen has let the lights fly by then, and they come back, shaking their heads.
 - **Two friends fill one thing together.** A wish that is too large for one hand puts in what this hand has, when a friend's lights are in the thing already:
   the size follows the sum, each one's lights fly home by their own clock. On the screen each friend has a glow of his own (the first hand gold, then rose,
   sky, mint, violet), all of them climb one row of sounds, they circle over the thing, and pale ones show how many are missing. A thing at a home has no such

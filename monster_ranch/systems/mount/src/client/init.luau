@@ -43,7 +43,8 @@
 	  Mount:Cuddle(on, user?) -> boolean   on foot: it comes until her hand is in its fur, and both turn to each other. Ends when she
 	                                       walks; false: not now
 	  Mount:Carries(user) -> boolean       a friend's house or hill, near enough to climb up behind him: Mount:Climb(user)
-	                                       He is asked first, once (Folk, kind "ride"); his yes is Mount:Lift(user)
+	                                       He is asked first, once (Folk, kind "ride"), but for friends on Roblox; his yes is
+	                                       Mount:Lift(user), which does nothing for one who has not asked
 	  Mount:Stand(cframe | nil)            the same, but only the hero, on foot there; my monster is out of the world meanwhile
 	Cues  Popped (size, was)   Landed (force)   Crossed (land)   Taken (why | false)   Afoot (user, on)
 ]]
@@ -633,6 +634,18 @@ local function register()
 			return thing and touchable(thing)
 		end,
 	})
+	ctx:Get("Big"):Company("mount", function(key: string): boolean
+		local thing = ctx:Get("Big"):Find(key)
+		for user, body in bodies do
+			if thing and user ~= ctx.Player.UserId then
+				local reach = Config.REACH + (body.tall + (thing.tall or 0)) / 2
+				if (body.at.Position - thing.at).Magnitude < reach then
+					return true
+				end
+			end
+		end
+		return false
+	end)
 	ctx:Get("Big"):RegisterThings("friends", {
 		Near = function(): { any }
 			return {}
@@ -819,6 +832,8 @@ local function placed(at: any)
 		if eye then
 			eye:Behind()
 		end
+		back = nil
+		table.clear(past) -- film does not run back over a journey
 	end
 	world.inside = max(abs(at.x), abs(at.z)) > Config.EDGE or at.y < -60
 	if at.why == "hollow" and not world.inside then

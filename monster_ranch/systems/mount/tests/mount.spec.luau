@@ -24,8 +24,8 @@ return function(t)
 		end
 		return answer.data
 	end
-	local function walk(h, p, x: number, z: number, on: string?)
-		return call(h, p, "Mount.Walk", { x = x, y = 0, z = z, r = 0, on = on })
+	local function walk(h, p, x: number, z: number, on: string?, y: number?)
+		return call(h, p, "Mount.Walk", { x = x, y = y or 0, z = z, r = 0, on = on })
 	end
 	local function size(h, p, wanted: number)
 		return call(h, p, "Big.Size", { key = h:System("Mount"):Lead(p), size = wanted })
@@ -155,7 +155,13 @@ return function(t)
 			})
 			h:Advance(1)
 			expect(h:Reject(a, "Big.Size", { key = "x_far", size = 0 })).toBe("Not just now.")
-			walk(h, b, 2, 62, "x_1")
+			walk(h, b, 2, 62, "x_1") -- she says so, but she stands on the ground: beside it, or under it
+			expect(Mount:Where(b).on).toBe(nil)
+			h:Advance(1)
+			walk(h, b, 10, 66, "x_1", 8) -- as high as it is, but beside it
+			expect(Mount:Where(b).on).toBe(nil)
+			h:Advance(1)
+			walk(h, b, 2, 62, "x_1", 8)
 			expect(Mount:Where(b).on).toBe("x_1")
 			expect(h:Reject(a, "Big.Size", { key = "x_1", size = 0 })).toBe("Not just now.")
 			call(h, b, "Big.Size", { key = "x_1", size = 0 }) -- she herself may: it flings her
@@ -233,6 +239,63 @@ return function(t)
 			h:Advance(1)
 			expect(call(h, b, "Mount.Climb", { user = a.UserId }).asked).toBe(nil)
 			expect(Mount:Behind(b)).toBe(a)
+			-- friends on Roblox need no question at all, not even on the first day
+			local c = h:Join()
+			h.adapters.friends[c.UserId] = { [a.UserId] = true }
+			h.adapters.friends[a.UserId] = { [c.UserId] = true }
+			h:Leave(c)
+			c = h:Join(c.UserId)
+			h:Advance(1)
+			expect(Mount:Friendly(a, c)).toBe(true)
+			expect(Mount:Friendly(a, b)).toBe(false)
+			expect(call(h, c, "Mount.Climb", { user = a.UserId }).asked).toBe(nil)
+			expect(Mount:Behind(c)).toBe(a)
+			expect(t.warnings).toEqual({})
+		end)
+
+		it("friends begin together: a house takes five more to be a hill, and each has three", function()
+			local h, Mount = game()
+			local a, b = h:Join(), h:Join()
+			local Big, Land = h:System("Big"), h:System("Land")
+			for _, p in { a, b } do
+				Big:Grant(p, "friend")
+			end
+			h:Advance(1)
+			local house
+			for _, one in Land:All("toon") do
+				if
+					one.natural == 2
+					and not (one.on or one.live or one.lost)
+					and one.x ^ 2 + one.z ^ 2 > 200 ^ 2
+				then
+					house = one
+					break
+				end
+			end
+			local far = 14 + house.wide / 2
+			local function to(p, side: number)
+				local x, z = house.x + side * 8, house.z + far
+				Mount:Put(p, x, Land:Height(x, z), z, "spec", 0)
+			end
+			to(a, -1)
+			h:Advance(1)
+			local wish = { key = house.key, size = 3 }
+			expect(h:Reject(a, "Big.Size", wish)).toBe("You need more Big for that.") -- alone
+			to(b, 1)
+			h:Advance(1)
+			expect(h:Reject(a, "Big.Size", wish)).toBe("You need more Big for that.") -- a stranger
+			h.adapters.friends[a.UserId] = { [b.UserId] = true }
+			h.adapters.friends[b.UserId] = { [a.UserId] = true }
+			local id = b.UserId
+			h:Leave(b)
+			b = h:Join(id)
+			to(b, 1)
+			h:Advance(1)
+			call(h, a, "Big.Size", wish)
+			expect(Big:Size(house.key)).toBe(2)
+			expect(h:Client(b).global.Big.fills[house.key].want).toBe(3)
+			call(h, b, "Big.Size", wish)
+			expect(Big:Size(house.key)).toBe(3)
 			expect(t.warnings).toEqual({})
 		end)
 

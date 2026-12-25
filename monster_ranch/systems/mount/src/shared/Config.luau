@@ -83,6 +83,9 @@ return {
 	-- ── what the server lets through ──
 	HASTE = 1.5, -- times the fastest speed of the last seconds
 	SLACK = 30, -- studs a slow line may bring at once
+	-- What of a height the server believes: so many studs at once (the highest throw and a jump) and so many more a second; not
+	-- further under the ground than `under`, unless a system has put her there; and never more than `most` over it.
+	RISE = { once = 130, second = 60, under = 12, most = 700 },
 	LATE = 0.12, -- so late the network brings where the others are
 	SEND = 0.2, -- seconds between two places she tells the server
 	REACH = 60, -- studs from which a light reaches a thing, beside half the body
@@ -143,7 +146,6 @@ return {
 	GLASS = 0.82, -- and how much
 	BEHIND = 1.1, -- how fast the picture comes round behind her, radians a second at the most
 	CHASE = 1.1, -- radians it goes round after a thumb that is held to the side, and then no further
-	BESIDE = 8, -- studs beside half the width of a thing in which she counts as standing on it
 	NOSE = { 0.7, 0.7, 0.4, 0.16 }, -- share of the slope that she tilts: whoever is as long as the bank lies across it
 	NODS = { 9, 9, 6, 3 }, -- how quickly, a second
 	LEAN = { 0.05, 0.085, 0.07, 0.05 }, -- into the curve, for each radian a second at full speed

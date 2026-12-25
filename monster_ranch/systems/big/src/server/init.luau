@@ -47,6 +47,8 @@
 	  Big:RegisterBlock(name, fn(player, key, wish) -> boolean) true = not now. key "u<user id>": into this friend's hand; wish: the player asked, not a system
 	  Big:RegisterLimit(name, fn(player) -> lights | nil)       not more than this just now
 	  Big:RegisterSteady(name, fn(player) -> boolean)           true = nobody of hers gets dizzy now, the clock waits (mount: a fight)
+	  Big:RegisterHelp(name, fn(player, key, look) -> boolean)  true = a friend of hers stands there: she may begin to fill a thing for
+	                                            which her own lights are too few (mount). Without one it is a no
 
 	A body with an owner is paid from his purse as long as it is bigger than by nature. Everything else is a loan: it ends after
 	90 seconds. A hand in somebody's home is a loan as well: then the home pays, or the thing sinks back. When a system (not the player's wish) sets a story thing, no light moves: it stays so, and is saved.
@@ -71,6 +73,7 @@ local kinds: { [string]: any } = {}
 local purses: { [string]: any } = {}
 local blocks, limits, steadies =
 	Providers.new("Big.Block"), Providers.new("Big.Limit"), Providers.new("Big.Steady")
+local helpers = Providers.new("Big.Help")
 local moved: { [string]: number } = {} -- [slot] = lights more or fewer than a body has by nature
 local owned: { [string]: any } = {} -- [key] = { user, purse, size, natural } of own bodies that are not as by nature
 -- { user, key = false when it is gone, slot, n, back = false: until somebody says so, play = made in a round, sky = Shine }
@@ -93,6 +96,9 @@ function Big:RegisterBlock(name: string, fn)
 end
 function Big:RegisterSteady(name: string, fn)
 	return steadies:Register(name, fn)
+end
+function Big:RegisterHelp(name: string, fn)
+	return helpers:Register(name, fn)
 end
 function Big:RegisterLimit(name: string, fn)
 	return limits:Register(name, fn)
@@ -287,7 +293,7 @@ local function share(key: string)
 		end
 	end
 	local fills = ctx:Global().fills
-	if #hands > 1 or fills[key] and #hands > 0 then
+	if #hands > 1 or (fills[key] or wants[key]) and #hands > 0 then
 		local has = Big:In(key)
 		if (wants[key] or 0) <= Rules.sizeOf(has) then
 			wants[key] = nil
@@ -296,6 +302,7 @@ local function share(key: string)
 	elseif fills[key] then
 		fills[key], wants[key] = nil, nil
 	else
+		wants[key] = nil
 		return
 	end
 	ctx:DirtyGlobal("fills", key)
@@ -552,7 +559,13 @@ local function turn(player: any, key: string, look: any, size: number, wish: boo
 	end
 	local free = Big:Free(player)
 	if need > 0 and free < need then
-		if others == 0 or not wish or free <= 0 then
+		local alone = others == 0 -- somebody has to begin: she may when a friend stands there
+		if alone and wish and free > 0 and not look.mine and not hush then
+			for _, help in helpers:List(player, key, look) do
+				alone = alone and not help
+			end
+		end
+		if alone or not wish or free <= 0 then
 			return nil, "You need more Big for that."
 		end
 		need = free -- all this hand has; the rest is for the others
@@ -630,7 +643,7 @@ function Big:SetSize(player: any, key: string, size: number, wish: boolean?): (b
 		return true
 	end
 	local was = Big:Size(key, player)
-	local need, others = turn(player, key, look, size, wish)
+	local need = turn(player, key, look, size, wish)
 	if need and need ~= 0 then
 		local slot = slotOf(key, look, player)
 		local left = (moved[slot] or 0) + need
@@ -639,7 +652,7 @@ function Big:SetSize(player: any, key: string, size: number, wish: boolean?): (b
 			yield(player, borrowed(player) - need - Rules.BORROW)
 		end
 		lend(player.UserId, key, -need, slot)
-		if others > 0 and Rules.cost(size) > Big:In(key) then
+		if wish and not look.mine and Rules.cost(size) > Big:In(key) then
 			wants[key] = math.max(wants[key] or 0, size)
 		end
 		sized(player, key, was)
