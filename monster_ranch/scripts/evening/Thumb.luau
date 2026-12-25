@@ -113,6 +113,41 @@ function Thumb.take(bot: any, t: any)
 			seen.Z > 0 and seen.X > 20 and seen.X < 824 and seen.Y > 10 and seen.Y < 380
 	end
 
+	-- What the glass has under this point, for the report: her thumb's half, another thing, or nothing.
+	local function under(point: any): string
+		local found = "nothing"
+		run(function()
+			local Big, Mount = c.kernel:Get("Big"), c.kernel:Get("Mount")
+			local eye = Mount and Mount:Eye()
+			local camera = c.globals.workspace.CurrentCamera
+			local ray = camera:ViewportPointToRay(point.X, point.Y)
+			local thing = Big:Under(ray.Origin, ray.Direction)
+			found = if eye
+					and eye.Walks
+					and eye.Walks(point)
+				then "where her thumb walks"
+				elseif thing then tostring(thing.key)
+				else "nothing"
+		end)
+		return found
+	end
+
+	-- What stands so near that she cannot go on, for the report.
+	local function around(): string
+		local list = {}
+		run(function()
+			local Mount = c.kernel:Get("Mount")
+			local at = Mount:Place().Position
+			Mount:Solids():Near(at.X, at.Z, 30, function(thing)
+				table.insert(
+					list,
+					string.format("%s x%.1f", tostring(thing.id or thing.recipe), thing.scale or 1)
+				)
+			end)
+		end)
+		return if #list > 0 then table.concat(list, ", ", 1, math.min(#list, 6)) else "nothing"
+	end
+
 	-- A finger on a thing, up or down by so many sizes. blind = why it came to nothing.
 	local blind: string? = nil
 	local function slide(key: string, size: number, mark: number, args: any): any
@@ -162,17 +197,21 @@ function Thumb.take(bot: any, t: any)
 			if seen then
 				tries += 1
 				blind = string.format(
-					"%d slides from %d to %d on it, and nobody asked for anything; she is %d, %.0f studs away",
+					"%d slides from %d to %d on it, and nobody asked for anything; she is %d, %.0f studs away, under the finger %s",
 					tries,
 					was,
 					size,
 					bot:Size(),
-					math.sqrt((at.x - thing.x) ^ 2 + (at.z - thing.z) ^ 2)
+					math.sqrt((at.x - thing.x) ^ 2 + (at.z - thing.z) ^ 2),
+					under(point)
 				)
 				world.raycastResult = if part then { Instance = part, Position = part.Position } else nil
+				world.raycast = function() -- only the finger's ray hits it: nothing stands in the way of the eye (Spherecast)
+					return nil
+				end
 				local finger = c:Finger(point)
 				c:Advance(0.25, FRAME)
-				world.raycastResult = nil
+				world.raycastResult, world.raycast = nil, nil
 				for n = 1, 4 do
 					finger:Move(V2(point.X, point.Y - (size - was) * SLIDE * n / 4))
 					c:Advance(0.1, FRAME)
@@ -437,7 +476,13 @@ function Thumb.take(bot: any, t: any)
 					step = self.step,
 					action = "walk",
 					args = { x = math.floor(x), z = math.floor(z) },
-					shown = string.format("stuck at %s, %.0f studs before it", self:Place(), far),
+					shown = string.format(
+						"stuck at %s, %.0f studs before it, as large as %d, beside %s",
+						self:Place(),
+						far,
+						self:Size(),
+						around()
+					),
 				})
 				h:System("Mount"):Put(player, x, h:System("Land"):Height(x, z), z, "carried")
 				c:Advance(0.6, FRAME)

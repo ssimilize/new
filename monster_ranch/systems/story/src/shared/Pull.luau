@@ -616,6 +616,7 @@ local ICONS: { [string]: string } = {
 	stones = "hammer",
 	cord = "hand",
 	cap = "hanger",
+	pants = "hanger", -- the giant washing on its line
 	came = "friends",
 	errand = "gift",
 	stolen = "bag",
