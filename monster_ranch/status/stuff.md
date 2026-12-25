@@ -7,5 +7,5 @@
 3. **Ink:** a face stands in even light (dd89e2b9); a hidden collar no longer paints rays over Lodebug's face. A tiny streak below its mouth stays.
 4. **Jelly land** (873530c0): deep heart, bright rim, bubbles, six flavours, glow at night (`dusk` in a recipe, `Kit:Lit`). Costs one part more for each deep thing; WorldJelly 60,393 of 70,000 triangles. `previews/reports/jelly_land_before_after.jpg`. At night 0.5 was dark and 0.9 burnt out in the real renderer: pale things have 0.66 to 0.74 now (e3e31985; the bell's number waits in the jelly builder's own floor.luau). The bay's water and floor belong to another system and are unchanged.
 5. **Looked at, all 36 families, ink, plush, jelly:** forms 1, 3, 4. Sheets: `lune run labs/stuffsheet/dump`, then `labs/stuffsheet/sheet.py`.
-6. **Pictures that wait in the line** (`--show`): critters_golden (frost, gold, all 36 in plush), bath, things, ring/stuffs, four bodies.
+6. **Pictures that wait in the line** (`--show`): critters_golden (frost, gold), critters_plush (all 36, plain and frost), bath, things, ring/stuffs, four bodies.
 7. **Open:** ring under 300 instances; bath leaves no memory yet (GAPS 68); the bubble of the ring shows as a white disc in the picture tool; powers and nine cats in Studio (`labs/play/scenes/stuffs.luau`).
