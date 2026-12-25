@@ -35,7 +35,7 @@ return function(t)
 				end
 			end
 			c:Advance(1.5, FRAME)
-			expect(r:Stars() - stars).toBe(20)
+			expect(r:Stars() - stars).toBe(25)
 			expect(view.up).toBe(false)
 			expect({ r.Mount:Busy(p), c.kernel:Get("Mount"):Busy() }).toEqual({})
 			expect(c:Problems()).toEqual({})

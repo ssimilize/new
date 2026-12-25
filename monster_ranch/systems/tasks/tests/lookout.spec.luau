@@ -54,7 +54,7 @@ return function(t)
 				expect(hint.n).toBe(n)
 				w.h:Call(p, "Tasks.Act", { task = "street_look", what = "find", n = n })
 			end
-			expect(w.paid.star).toBe(20)
+			expect(w.paid.star).toBe(25)
 			expect(w.taken[p]).toBeNil()
 			expect(w:State("street_look").till).toBe(false) -- the next one can stand there at once
 		end)

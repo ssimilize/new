@@ -93,7 +93,7 @@ return {
 			length = "short",
 			mood = "calm",
 			seconds = 3,
-			stars = 20,
+			stars = 25,
 			sew = "shape",
 		},
 		hole = {
@@ -221,7 +221,7 @@ return {
 			mood = "wild",
 			seconds = 15,
 			well = 40,
-			stars = 70,
+			stars = 80,
 			takes = 45,
 			sew = "game",
 		},

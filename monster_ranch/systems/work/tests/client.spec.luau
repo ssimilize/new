@@ -655,7 +655,7 @@ return function(t)
 				c.world.workspace.CurrentCamera.CFrame = CFrame.new(at.X, 8, at.Z + 24)
 				c:Advance(0.3, FRAME)
 				local worn = Work:Uses().worn["u" .. p.UserId]
-				expect({ c.kernel.World.Kit:Has("toon/made_flower"), worn and worn.id }).toEqual({
+				expect({ c.kernel.Core.World.Kit:Has("toon/made_flower"), worn and worn.id }).toEqual({
 					true,
 					"flower",
 				})
