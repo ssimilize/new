@@ -304,8 +304,16 @@ return function(env: any): any
 						}) or nil,
 					},
 				})
+				-- In the middle; beside the flags of her team when they hang that far, and below them when there is no room.
+				local from, to, low = env.room()
+				local middle, y = env.wide() / 2, 8
+				if from + 8 + whole > to - 8 then
+					y = math.max(y, low + 6)
+				else
+					middle = math.clamp(middle, from + 8 + whole / 2, to - 8 - whole / 2)
+				end
 				one.spring = Motion.spring(0, 2.6, 0.55, function(p)
-					one.frame.Position = UDim2.new(0.5, 0, 0, -HIGH - 20 + p * (HIGH + 28))
+					one.frame.Position = UDim2.fromOffset(middle, -HIGH - 20 + p * (HIGH + 20 + y))
 					one.frame.Rotation = (1 - p) * -7
 				end)
 				return one.frame
@@ -426,6 +434,13 @@ return function(env: any): any
 			now.left -= dt
 			if busy and not now.goes and not now.done and now.go then -- it had not its time: once more afterwards
 				table.insert(waiting, 1, { user = now.user, kind = now.kind, t = now.t })
+			end
+			if now.kind == "come" and not now.goes then -- she is beside me already, however I came: nothing to tap any more
+				local at, mine = places["u" .. now.user], body(ctx.Player.UserId)
+				if at and mine and (at - mine).Magnitude < Config.FAR * 0.6 then
+					now.done = true
+					close(now)
+				end
 			end
 			if now.left <= 0 or busy then
 				close(now)

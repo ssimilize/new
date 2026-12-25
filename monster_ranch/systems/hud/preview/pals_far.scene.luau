@@ -18,7 +18,11 @@ return function(s)
 		end
 	end
 	Mount:Put(me, 60, Land:Height(60, 560), 560, "film", 0)
-	Mount:Put(her, 20, Land:Height(20, 300), 300, "film", 0)
+	local z = 300
+	while Land:Water(20, z) > Land:Height(20, z) - 4 do -- not in the brook
+		z += 12
+	end
+	Mount:Put(her, 20, Land:Height(20, z), z, "film", 0)
 	local Hero = c.kernel:Get("Hero")
 	for _ = 1, 60 do
 		s:Step(0.25)
