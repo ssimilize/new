@@ -38,7 +38,7 @@ return function(s)
 	s:Step(0.1)
 	s:Shot("as from the raised eye")
 	local far = O + V(0, 0, -260)
-	for i, hangs in { true, false } do
+	for _, hangs in { true, false } do
 		local at = CFrame.new(far + V(if hangs then -14 else 14, 0.5, 0))
 		for n, lean in if hangs then { 4, 14, 32, 38, -6 } else { 1, -3, -4, -2, -10 } do
 			at *= CFrame.Angles(math.rad(lean), 0, 0)

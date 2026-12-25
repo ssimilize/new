@@ -402,5 +402,19 @@ return function(t)
 			}))
 			expect(there.id .. " " .. there.x).toBe("task 40")
 		end)
+
+		it("shows the cord of a land before a new family, and after what lies right before her", function()
+			local function go(more: any): string
+				local s =
+					{ seen = after("eye"), step = 9, hearts = 10, print = true, cord = { x = 0, z = 20 } }
+				for key, value in more do
+					s[key] = value
+				end
+				return (Pull.where(state(s)) or { id = "-" }).id
+			end
+			expect(go({})).toBe("cord")
+			expect(go({ came = { "jelly" }, got = 9 })).toBe("cord")
+			expect(go({ hill = { x = 200, z = 200 } })).toBe("hill")
+		end)
 	end)
 end

@@ -9,6 +9,9 @@
 	  Hearts.sew(bits, id) -> bits, new                 bits = what is sewn, one number in the save, 0 at the start
 	  Hearts.has(bits, id) -> boolean                   id of either list; the two are kept in two numbers
 	  Hearts.count(bits) -> 0..10                       whole hearts
+
+	The save keeps a bit for each piece, by its PLACE in the list, and bit32 holds 32 of them: List is full. A 33rd would never stay sewn and be
+	new every time. So nothing is ever moved, taken out or put between; what no longer counts keeps its row, and more needs a second number.
 ]]
 
 export type Piece = { id: string, twelfths: number, by: string }
@@ -47,6 +50,7 @@ local ENOUGH, HEART = 10, 12
 
 local bit: { [string]: number } = {}
 for _, list in { List, Silver } :: { { any } } do
+	assert(#list <= 32, "Hearts: a save has 32 bits for a list, this one has " .. #list)
 	for index, row in list do
 		assert(not bit[row.id], "Hearts: twice " .. row.id)
 		bit[row.id] = 2 ^ (index - 1)

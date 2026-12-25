@@ -10,11 +10,16 @@
 		local bloom = Bloom.new(ctx, parent, land, hearts, silver)
 			hearts() -> 0..10 with their fraction      silver(n) -> is the n-th silver piece sewn
 		bloom:Step(dt, from)      from = where the player stands
+		bloom.cord                0 to 1: how far the ten threads have grown out of the beds to the middle, where the cord of the land hangs
+		                          (Hills.Cords; hills draws them, here run the lights at their tips). 0 until the tenth bed blooms, then
+		                          three seconds; whoever stands near sees it happen
+		bloom:Top() -> Vector3 | nil                  over the place where the cord hangs
 		bloom:Destroy()
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
+local Hearts = require(ReplicatedStorage.Content.Hearts)
 local Config = require(ReplicatedStorage.Systems.Story.Config)
 local Thing = require(script.Parent.Minute.Thing)
 
@@ -22,6 +27,9 @@ local SEEN = 1500 -- studs from which nobody sees them any more
 local SWAY = 420 -- and from which they do not move
 local FLIES = 1.5 -- seconds of a spark
 local OPENS = 0.8
+local GROWS = 3 -- seconds of the threads
+local WATCH = 520 -- studs from the middle: from there on she looks up at it
+local KNOT, SAG = 8, 0.09 -- how a thread of hills begins over its bed and hangs through
 local BURST = { toon = "petals", plush = "feathers", jelly = "bubbles" }
 
 local Bloom = {}
@@ -45,8 +53,10 @@ function Bloom.new(
 		shown = hearts(), -- what stands there now
 		beds = {},
 		sparks = {},
+		tips = {},
 		time = 0,
 	}, Bloom) :: any
+	self.cord = if self.shown >= Hearts.ENOUGH then 1 else 0
 	local Land = ctx:Get("Land")
 	for n, row in Config.BEDS[land] or {} do
 		local function high(x: number, z: number): number
@@ -167,6 +177,101 @@ function Bloom:_fly(dt: number)
 	end
 end
 
+-- Where the cord hangs, and the height at which its ten threads meet; nil = this land has none.
+function Bloom:Top(): Vector3?
+	if self.top then
+		return self.top
+	end
+	local Hills = ReplicatedStorage.Systems:FindFirstChild("Hills")
+	local Cords = Hills and Hills:FindFirstChild("Cords")
+	local row = Cords and (require(Cords) :: any).ById[self.land]
+	local Land = self.ctx:Get("Land")
+	if row and Land then
+		local floor = math.max(Land:Height(row.x, row.z), Land:Water(row.x, row.z))
+		self.top = Vector3.new(row.x, floor + (require(Cords) :: any).TOP, row.z)
+	end
+	return self.top
+end
+
+-- The tenth bed stands open: a light climbs out of each of them, and where the ten meet the cord comes down.
+function Bloom:_grow(dt: number, from: Vector3?)
+	local tenth = self.beds[#self.beds]
+	if self.shown < Hearts.ENOUGH then
+		self.cord = 0
+		return
+	elseif self.cord >= 1 or tenth.open < 1 and (tenth.wears or #self.sparks > 0) then
+		return
+	end
+	local top = self:Top()
+	if not top then
+		self.cord = 1
+		return
+	end
+	local Stage = self.ctx.Stage
+	if #self.tips == 0 then
+		for n, bed in self.beds do
+			local part = Instance.new("Part")
+			part.Shape, part.Size = Enum.PartType.Ball, Vector3.one * 2.4
+			part.Material, part.Color = Enum.Material.Neon, Color3.fromHSV((n - 1) / #self.beds, 0.55, 1)
+			part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
+			part.CastShadow = false
+			part.Position = bed.at.Position
+			part.Parent = self.parent
+			self.tips[n] = {
+				part = part,
+				trail = Stage.Fx:Trail(part, { width = 2, life = 0.9, colour = part.Color, glow = 1 }),
+			}
+		end
+		Stage.Sound:Play("grow", { at = from or top })
+		if from and (from - top).Magnitude < WATCH then
+			local way = (from - top) * Vector3.new(1, 0, 1)
+			local side = if way.Magnitude > 1 then way.Unit else Vector3.zAxis
+			-- From behind her, a little higher; close under it she would only see its foot.
+			local eye = Vector3.new(top.X, 0, top.Z) + side * math.max(way.Magnitude + 26, 190)
+			eye += Vector3.new(0, from.Y + 24, 0)
+			self.camera = Stage.Camera:Take({
+				name = "Cord",
+				priority = 20,
+				blend = 0.7,
+				fov = 62,
+				subject = function()
+					return top, 12, nil
+				end,
+				step = function()
+					local climbs = 0.35 + 0.45 * self.cord
+					return Stage.Camera.look(eye, Vector3.new(top.X, eye.Y + (top.Y - eye.Y) * climbs, top.Z)),
+						62
+				end,
+			})
+		end
+	end
+	self.cord = math.min(1, self.cord + dt / GROWS)
+	local k = self.cord * self.cord * (3 - 2 * self.cord)
+	for n, tip in self.tips do
+		local start = self.beds[n].at.Position + Vector3.new(0, KNOT, 0)
+		local hangs = SAG * (top - start).Magnitude * 4 * k * (1 - k)
+		tip.part.Position = start:Lerp(top, k) - Vector3.new(0, hangs, 0)
+	end
+	if self.cord >= 1 then
+		Stage.Fx:Burst("stars", top, { size = 9 })
+		Stage.Fx:Burst("sparkle", top, { size = 8 })
+		Stage.Sound:Play("chain", { n = 10, at = top })
+		self:_clear(1.1)
+	end
+end
+
+function Bloom:_clear(seconds: number)
+	for _, tip in self.tips do
+		tip.trail:Stop()
+		tip.part:Destroy()
+	end
+	table.clear(self.tips)
+	if self.camera then
+		self.camera:Release(seconds)
+		self.camera = nil
+	end
+end
+
 -- true: the dog moves under them, or has just lain down.
 function Bloom:_ride(): boolean
 	local Land = self.land == "toon" and self.ctx:Get("Land")
@@ -201,6 +306,7 @@ function Bloom:Step(dt: number, from: Vector3?)
 		self.shown = hearts -- another save
 	end
 	self:_fly(dt)
+	self:_grow(dt, from)
 
 	local camera = Workspace.CurrentCamera
 	local eye = if camera then camera.CFrame.Position else Vector3.zero
@@ -252,6 +358,7 @@ function Bloom:Destroy()
 		spark.part:Destroy()
 	end
 	table.clear(self.sparks)
+	self:_clear(0)
 	for _, bed in self.beds do
 		self:_dress(bed, nil)
 		self:_stars(bed, bed.at, false)

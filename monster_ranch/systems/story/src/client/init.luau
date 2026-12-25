@@ -23,6 +23,8 @@
 	  Story:Did(step) -> boolean
 	  Story:Hearts(land) -> 0..10               Story:Sewn(land, piece) -> boolean      (content/Hearts)
 	  Story:Needed(land) -> 6..10               so many hearts until its Hill may be called
+	  Story:Cord(land) -> 0..1                  how far the ten threads have grown to where its cord hangs (Hills): 0 until the tenth
+	                                            bed blooms, three seconds later 1
 	  Story:Land(land) -> { step, done }        how far the story of a land is for me
 	  Story:Hour() -> 0..24 | nil               the first evening's own time of day, on this screen; nil = the clock of the world
 	  Story:Opening() -> boolean                the film waits under the cover of the start
@@ -114,6 +116,11 @@ end
 
 function Story:Hearts(land: string): number
 	return Hearts.count(save(".sewn." .. land) or 0)
+end
+
+function Story:Cord(land: string): number
+	local bloom = blooms[land]
+	return if bloom then bloom.cord else 0
 end
 
 function Story:Needed(land: string): number
@@ -335,8 +342,9 @@ local tall = 0 -- seconds she has been a hill
 local known, quiet = 0, 0 -- how many things she knows (Pull.known), and seconds since that number has changed
 -- Of today: the guests and new families the light has flown to, and with how many hearts the day began (SIM.md: one of them a day, the
 -- next one after a heart).
-local today: { day: number, company: { [string]: boolean }, hearts: number } =
-	{ day = -1, company = {}, hearts = 0 }
+-- cords = the lands whose cord it has shown her.
+local today: { day: number, company: { [string]: boolean }, hearts: number, cords: { [string]: boolean } } =
+	{ day = -1, company = {}, hearts = 0, cords = {} }
 
 -- The cloud she could play with, as long as she is a hill. None any more when she stands beside one or holds one.
 local function wool(at: Vector3): any
@@ -350,6 +358,19 @@ local function wool(at: Vector3): any
 		local far = if spot then math.sqrt((spot.X - at.X) ^ 2 + (spot.Z - at.Z) ^ 2) else math.huge
 		if spot and far < least then
 			best, least = { x = spot.X, y = spot.Y, z = spot.Z }, far
+		end
+	end
+	return best
+end
+
+-- The nearest cord she may pull today and has not been shown today (Hills.Cords).
+local function tassel(at: Vector3, day: number): any
+	local best, least = nil, math.huge
+	for land, bloom in blooms do
+		local top = bloom.cord >= 1 and not today.cords[land] and bloom:Top()
+		local far = top and (top.X - at.X) ^ 2 + (top.Z - at.Z) ^ 2
+		if far and far < least and ctx.Store:Get("profile.Hills.pulls." .. land) ~= day then
+			best, least = { x = top.X, z = top.Z }, far
 		end
 	end
 	return best
@@ -397,7 +418,7 @@ local function where(at: Vector3): any
 		hearts += Story:Hearts(land)
 	end
 	if day ~= today.day then
-		today = { day = day, company = {}, hearts = hearts }
+		today = { day = day, company = {}, hearts = hearts, cords = {} }
 	end
 	if shown.came < Config.LEAD.most then
 		for _, row in Calendar.came(day) do
@@ -442,6 +463,7 @@ local function where(at: Vector3): any
 		day = math.floor(ctx:Now() / Lands.DAY),
 		site = home,
 		hill = old and { x = old.X, z = old.Z },
+		cord = tassel(at, day),
 		first = Store:Get("session.Story.first"),
 		sun = Firsts.sun(ctx:Now()),
 	}
@@ -528,6 +550,9 @@ local function lead(dt: number, free: boolean, row: any, at: Vector3?)
 			shown[what] = (shown[what] or 0) + 1
 			if next.whom then
 				today.company[next.whom] = true
+			end
+			if next.id == "cord" then
+				today.cords[Lands.at(next.x, next.z) or ""] = true
 			end
 			if next.what then -- she has never done it: it calls her itself
 				Call.from(ctx, next, at :: Vector3)

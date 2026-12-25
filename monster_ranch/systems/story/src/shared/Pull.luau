@@ -15,10 +15,11 @@
 		              came = { land id }? (new this morning),
 		              company = { [who] = true }: guests and new families it has flown to today, got = hearts she has got today
 		              (NUMBERS.md 22, SIM.md: one of them a day, the next one after a heart),
+		              cord = { x, z }? of a land whose ten hearts she has, which she has not pulled today and has not been shown today,
 		              shows = Pull.shows(..),
 		              quiet = seconds since something was new to her (Pull.known), first = { { id, x, z } }? rows of content/Firsts that
 		              she could do now and never has (session.Story.first), sun = Firsts.sun(now) }
-		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, new, home, stones, came, lamp, pants, stolen,
+		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, new, home, stones, cord, came, lamp, pants, stolen,
 		    champion, print, show, task, over; whom = the guest or family, for state.company
 		Pull.shows(wonder, seen, dusk, met) -> { { id, x, z } }
 		    global.Hills.wonder, profile.Hills.wonders, global.Dusk.now, profile.Dusk.met: what happens just now and she has never seen
@@ -45,7 +46,7 @@
 		    everything that pulls within so many studs, nearest first. After any end it should be three (scripts/evening counts)
 
 	What is happening now comes first (an old one is awake; she is a hill herself and could play with a cloud; borrowed lights burn, and the nearest thing that needs just that body stands there), then the cap over the land,
-	then, when nothing has been new for a minute, what she has never done, then the first evening in its order, then what waits at home, the three stones when the land is happy enough, the land
+	then, when nothing has been new for a minute, what she has never done, then the first evening in its order, then what waits at home, the three stones when the land is happy enough, its cord, the land
 	with a new family, somebody whose family would light one of the last dark lamps on the giant's collar, then what the Baron did, a champion who takes her seriously by now, the footprint, and what is open near by: first
 	what still has a heart of the land in it, for somebody who follows the light from thing to thing calls a Hill on her second evening;
 	without one a giant at dusk or a wonder that she has never seen, and then whatever is awake. It never asks for silver.
@@ -499,6 +500,9 @@ function Pull.where(state: any): any
 	local call = fresh(state, "stones") and here and stones(state, here)
 	if call then
 		return to("stones", call)
+	end
+	if state.cord then
+		return to("cord", state.cord)
 	end
 	local new, least = nil, math.huge
 	for _, id in state.came or {} do
