@@ -78,7 +78,7 @@ local Ways = require(script.Ways)
 local Tasks = {
 	Name = "Tasks",
 	Dependencies = { "Big", "Mount", "Land", "Bag", "Story", "Friends" },
-	OptionalDependencies = { "Wild", "Dew", "Caps", "Nests", "Hills" },
+	OptionalDependencies = { "Wild", "Dew", "Caps", "Nests", "Hills", "Settings" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -130,6 +130,12 @@ end
 function shelf.Size(player: any): number
 	local key = shelf.Mount:Lead(player)
 	return if key then shelf.Big:Size(key) else 0
+end
+
+-- She has asked for more time (settings), and nobody else plays here with her.
+function shelf.Gentle(here: { any }): boolean
+	local Settings = if #here == 1 then shelf.Settings else nil
+	return Settings ~= nil and Settings.Gentle ~= nil and Settings:Gentle(here[1])
 end
 
 -- What this land is made of.
@@ -681,7 +687,7 @@ function shelf.Again(task: string)
 end
 
 -- These start after us, some of them not at all: asked for when somebody needs them.
-local LATER = { Wild = true, Hills = true }
+local LATER = { Wild = true, Hills = true, Settings = true }
 setmetatable(shelf, {
 	__index = function(_, name)
 		return if LATER[name] and ctx then ctx:GetSystem(name) else nil

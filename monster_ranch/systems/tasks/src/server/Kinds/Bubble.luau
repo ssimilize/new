@@ -10,6 +10,7 @@ local Plan = require(Shared.Kinds.Bubble)
 local Bubble = {}
 
 local AROUND = 90
+local GENTLE = 0.7 -- the same for who has asked for more time
 local LATE = 0.3 -- seconds her finger is ahead of what is known here
 local inside: { [string]: { [any]: boolean } } = {} -- [task][player]: she stood small in it a moment ago
 
@@ -36,7 +37,9 @@ function Bubble.Tick(shelf: any, place: any, now: any, _seconds: number)
 	local wide, phase = Plan.at(plan, now.n, now.loud, age)
 	local from, to = Plan.full(plan, now.n, now.loud)
 	local here, grown, best = {}, {}, 0
-	for _, player in shelf.Mount:Within(x, z, Plan.REACH) do
+	local all = shelf.Mount:Within(x, z, Plan.REACH)
+	local late = if shelf.Gentle(all) then GENTLE else LATE
+	for _, player in all do
 		local size = shelf.Size(player)
 		if size == 0 then
 			here[player] = true
@@ -48,8 +51,8 @@ function Bubble.Tick(shelf: any, place: any, now: any, _seconds: number)
 	inside[id] = here
 	local what
 	if #grown > 0 then
-		what = if age >= from and age <= to + LATE then "bang" else "pff"
-	elseif phase == "over" and age > to + LATE then
+		what = if age >= from and age <= to + late then "bang" else "pff"
+	elseif phase == "over" and age > to + late then
 		what = if next(here) then "sneeze" else "gone"
 	end
 	if not what then

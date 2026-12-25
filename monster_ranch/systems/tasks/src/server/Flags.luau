@@ -17,6 +17,7 @@ local Flags = {}
 Flags.DONE, Flags.WELL, Flags.CLEAN = 1, 2, 4
 
 local NEAR, FAR = 45, 150 -- studs at which her clock begins, and up to which it runs on
+local GENTLE = 1.5 -- times the seconds of the second flag for who has asked for more time
 local AWAY = 5 -- seconds away from it: she has left
 
 local ctx, shelf, kinds
@@ -72,7 +73,8 @@ function Flags.Done(player: any, place: any, now: any): any
 	if mine then
 		local par = kinds[place.kind].Par
 		seconds = math.floor((shelf.Now() - mine.at) * 10 + 0.5) / 10
-		if seconds <= (if par then par(shelf, place, now) else kind.well) then
+		local quick = if par then par(shelf, place, now) else kind.well
+		if seconds <= quick * (if shelf.Gentle({ player }) then GENTLE else 1) then
 			won += Flags.WELL
 		end
 		if mine.slips == 0 then

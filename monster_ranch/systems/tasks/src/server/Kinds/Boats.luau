@@ -10,6 +10,7 @@ local Plan = require(Shared.Kinds.Boats)
 local Boats = {}
 
 local STARTS, AROUND = 34, 60
+local GENTLE = 0.4 -- seconds earlier and later for who has asked for more time
 local paws: { [any]: { size: number, since: number } } = setmetatable({}, { __mode = "k" }) :: any
 
 function Boats.Open(_shelf: any, _place: any, seed: number): any
@@ -35,6 +36,7 @@ function Boats.Tick(shelf: any, place: any, now: any, _seconds: number)
 		return
 	end
 	local here = shelf.Mount:Within(place.x, place.z, Plan.REACH)
+	local more = if shelf.Gentle(here) then GENTLE else 0
 	for _, player in here do
 		local paw, own = paws[player], shelf.Size(player)
 		if not paw or paw.size ~= own then
@@ -42,7 +44,7 @@ function Boats.Tick(shelf: any, place: any, now: any, _seconds: number)
 		end
 	end
 	local row = now.run[now.next]
-	if not row or time < row[2] - Plan.EARLY then
+	if not row or time < row[2] - Plan.EARLY - more then
 		return
 	end
 	local size, biggest, best = Plan.make(now.seed).boats[row[1]], -1, nil
@@ -55,7 +57,7 @@ function Boats.Tick(shelf: any, place: any, now: any, _seconds: number)
 		biggest = math.max(biggest, own)
 	end
 	if what ~= "caught" then
-		if time < row[2] + Plan.LATE then
+		if time < row[2] + Plan.LATE + more then
 			return
 		end
 		-- the right one, but only this very moment: it slips through her paw

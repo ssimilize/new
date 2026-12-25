@@ -11,6 +11,7 @@ local Plan = require(Shared.Kinds.WetRun)
 
 local WetRun = {}
 
+local GENTLE = 0.6 -- so much of the dripping for who has asked for more time
 local AROUND = 90 -- studs round the bath, and round each chick, in which somebody still runs it
 
 local wets: { [string]: { [any]: { water: number, size: number, helped: boolean, off: number } } } = {}
@@ -89,7 +90,7 @@ function WetRun.Tick(shelf: any, place: any, now: any, seconds: number)
 			continue
 		end
 		local size, name = shelf.Size(player), "u" .. player.UserId
-		one.water -= Plan.drip(size, seconds)
+		one.water -= Plan.drip(size, seconds) * (if shelf.Gentle({ player }) then GENTLE else 1)
 		if size ~= one.size and one.water > 0 then
 			one.size, show = size, true
 			done = shake(shelf, now, player, one, size) or done
