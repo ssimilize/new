@@ -1,10 +1,11 @@
 --!native
 --[[
 	Both Feet In: two tins of paint. She has stepped into them, one coral, one yellow, and has decided that these are shoes. The
-	paint has come over the rim, and the handles rattle behind her. Page: design/hero/lands/painted.md.
+	paint has come over the rim, the handles rattle behind her, and under each tin is the print of a bare foot. Page: design/hero/lands/painted.md.
 ]]
 local Build = script.Parent.Parent.Parent.Build
 local Clay = require(Build.Clay)
+local Foot = require(Build.Foot)
 local Paint = require(Build.Paint)
 local V = Vector3.new
 local rad, sin, cos, atan2, abs, min, max, floor =
@@ -143,6 +144,28 @@ return {
 				end, 0xFFFFFF)
 			end
 			put(can, "tin")
+			if not far then
+				-- Under it a print of the bare foot that went in, in its paint: in flight nobody sees more of her than her soles. (Toes to
+				-- the toes, the large one inside.)
+				local foot = {
+					{ 0.01 * side, -0.05, 0.13 },
+					{ 0.035 * side, 0.05, 0.1 },
+					{ 0.02 * side, 0.17, 0.095 },
+					{ -0.105 * side, -0.215, 0.055 },
+					{ -0.02 * side, -0.25, 0.04 },
+					{ 0.055 * side, -0.232, 0.036 },
+					{ 0.118 * side, -0.19, 0.032 },
+					{ 0.165 * side, -0.135, 0.028 },
+				}
+				for _, one in foot do
+					one[2] += Z
+				end
+				put(
+					Foot.mark(w, { at = cx, y = 0.02, colour = colour, dots = foot }),
+					"print",
+					{ line = false, tones = false, far = false }
+				)
+			end
 			if not far then
 				-- The heaviest three stand out from the wall.
 				for i, one in RUNS do

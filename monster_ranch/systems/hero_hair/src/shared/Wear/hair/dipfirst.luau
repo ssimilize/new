@@ -97,7 +97,8 @@ return {
 				V(0.52, 0.3, 2.48),
 				END,
 			},
-			wide = { 0.34, 0.44, 0.62, 0.74, 0.76, 0.66, 0.4, 0.03 },
+			-- (Thin where it leaves the band: thicker than the tin, its strands stood through it like teeth.)
+			wide = { 0.24, 0.5, 0.64, 0.74, 0.76, 0.66, 0.4, 0.03 },
 			up = V(0.6, 0.3, 0.8),
 			flat = 0.9,
 			sides = 18,
