@@ -2,6 +2,7 @@
 	Eye: how one sees a round, and how one moves in it: from further away than one rides, over the whole of it, turned as always with the
 	finger. Nobody runs off the lawn by mistake; whoever goes on running outwards for a moment is let go.
 		eye:Step(dt, on, look)     on = I am in; look = { at, tall, far = studs more, share = 0..1 towards the middle, pace = 0..1 slower, free,
+		                           bodies = { { at = feet, tall } }: the others, over whose heads it looks,
 		                           towards = a place that should be in the picture as well, quiet = what Hud leaves on the screen,
 		                           start = { id, to, by? }: with every new id it turns to this place at once, a little left of the
 		                           middle (on the right lies the ladder), so that `by` is still in the picture;
@@ -21,9 +22,28 @@ local LEFT, SIDE = 0.25, 0.62 -- radians: so far left of the middle stands where
 local ALONE = 1.5 -- seconds without a finger
 local LOST, FOUND, SLOW = 1.75, 0.8, 0.9 -- radians: behind her; seen again; a second
 local PI = math.pi
+local FLAT, STEEP = math.rad(33), math.rad(48) -- how it looks down, and how much at most when somebody large is in the way
+local ROUND = 0.42 -- of its height a body is thick to each side
 
 local function wrap(a: number): number
 	return (a + PI) % (2 * PI) - PI
+end
+
+-- How steeply it has to look down from so far away to see her over whoever stands between: { { at = feet, tall } }.
+function Eye.over(focus: Vector3, yaw: number, bodies: { any }): number
+	local steep = FLAT
+	local bx, bz = math.sin(yaw), math.cos(yaw)
+	for _, body in bodies do
+		local dx, dz = body.at.X - focus.X, body.at.Z - focus.Z
+		local along, beside = dx * bx + dz * bz, math.abs(dx * bz - dz * bx)
+		local thick = body.tall * ROUND
+		if along > 0 and beside < thick + 1 then
+			-- over its back edge, a little lower at its sides
+			local high = body.at.Y + body.tall - focus.Y
+			steep = math.max(steep, math.atan2(high, math.max(along - thick * 0.4, 0.5)))
+		end
+	end
+	return math.min(steep, STEEP)
 end
 
 -- The yaw from which one looks from here to there. More yaw is further left.
@@ -47,7 +67,8 @@ function Eye.new(
 	floor: (number, number) -> number,
 	drift: (number, number) -> (number, number)
 ): any
-	local self = setmetatable({ ctx = ctx, at = at, far = 30, slow = 0, out = 0, focus = nil }, Eye)
+	local self =
+		setmetatable({ ctx = ctx, at = at, far = 30, pitch = FLAT, slow = 0, out = 0, focus = nil }, Eye)
 	-- The lawn as a world of its own: flat, nothing stands on it, and what is large is slow here.
 	self.world = {
 		ground = floor,
@@ -75,12 +96,13 @@ function Eye:_take(look: any)
 		name = "Plays",
 		priority = 5,
 		blend = 0.7,
+		bodies = false, -- it looks over them (over): the guard would bring it down into the grass before every large one
 		step = function()
 			if self.other then
 				return self.other()
 			end
 			local yaw = Mount:Eye().yaw
-			local pitch = math.rad(33)
+			local pitch = self.pitch
 			local focus = self.focus + Vector3.new(0, 2 + self.far * 0.06, 0)
 			local back =
 				Vector3.new(math.sin(yaw) * math.cos(pitch), math.sin(pitch), math.cos(yaw) * math.cos(pitch))
@@ -115,12 +137,20 @@ function Eye:Step(dt: number, on: boolean, look: any)
 	local s = 1 - math.exp(-dt * 7)
 	local middle = Vector3.new(self.at.x, look.at.Y, self.at.z)
 	local wanted = look.at:Lerp(middle, look.share or 0.22)
+	local back = 0
 	if look.towards then
 		local way = (look.towards - look.at) * Vector3.new(1, 0, 1)
-		wanted += way * math.min(0.42, 14 / math.max(way.Magnitude, 1))
+		wanted += way * math.min(0.3, self.far * 0.24 / math.max(way.Magnitude, 1))
+		back = math.min(way.Magnitude * 0.3, 16) -- rather a step back than her at the edge
+	end
+	local off = (wanted - look.at) * Vector3.new(1, 0, 1)
+	if off.Magnitude > self.far * 0.3 then
+		wanted = look.at + off.Unit * self.far * 0.3
 	end
 	self.focus = self.focus:Lerp(wanted, s)
-	self.far += (28 + (look.far or 0) - self.far) * (1 - math.exp(-dt * 2.2))
+	local steep = Eye.over(self.focus, Mount:Eye().yaw, look.bodies or {})
+	self.pitch += (steep - self.pitch) * (1 - math.exp(-dt * (if steep > self.pitch then 5 else 1.6)))
+	self.far += (28 + (look.far or 0) + back - self.far) * (1 - math.exp(-dt * 2.2))
 	self.slow = look.pace or 0
 	self:_turn(dt, look, Mount:Eye())
 	self:_law(not look.free)

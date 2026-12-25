@@ -1,9 +1,11 @@
 -- The floor is soup, from the hungry spoon to the ladle.   python tools/shot.py plays/soup --size 568x320 --scale 2 --strip 3
 return function(s)
+	local Vector3 = s.Vector3 or Vector3 -- the rehearsal (tools/dry.spec) has its own
+	local need = s.need or require
 	local g = require("./Set")(s, { x = 40, z = 60 })
 	local w = g.w
 	local lawn = w.Plays:_lawn("toon")
-	local Soup = require(s.game:GetService("ReplicatedStorage").Systems.Plays.Games.Soup)
+	local Soup = need(s.game:GetService("ReplicatedStorage").Systems.Plays.Games.Soup)
 	w.Plays:Wake("toon", "soup")
 	g.Run(1)
 	g.Look(Vector3.new(10, 26, 84), Vector3.new(0, 17, 0), 50)
@@ -24,7 +26,10 @@ return function(s)
 			local on = Soup.on(x, z, at, function(n)
 				return play:_size(n)
 			end)
-			goal = if at > 22 then play:_inward(x, z, at, on) else on or play:_near(x, z, at)
+			goal = at > 22 and play:_inward(x, z, at, on) or on or play:_near(x, z, at)
+		end
+		if not goal then
+			return g.Thumb(-x, -z)
 		end
 		local tx, tz = Soup.thing(goal, at + 0.1)
 		return g.Thumb(tx - x, tz - z)

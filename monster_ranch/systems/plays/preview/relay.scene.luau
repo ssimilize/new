@@ -1,9 +1,11 @@
 -- Relay of lights, from the mast to the finish.   python tools/shot.py plays/relay --size 568x320 --scale 2 --strip 3
 return function(s)
+	local Vector3 = s.Vector3 or Vector3 -- the rehearsal (tools/dry.spec) has its own
+	local need = s.need or require
 	local g = require("./Set")(s, { x = 40, z = 60 })
 	local w = g.w
 	local lawn = w.Plays:_lawn("toon")
-	local Relay = require(s.game:GetService("ReplicatedStorage").Systems.Plays.Games.Relay)
+	local Relay = need(s.game:GetService("ReplicatedStorage").Systems.Plays.Games.Relay)
 	w.Plays:Wake("toon", "relay")
 	g.Run(1)
 	g.Look(Vector3.new(10, 26, 84), Vector3.new(0, 15, 0), 50)

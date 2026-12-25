@@ -1,5 +1,7 @@
 -- Sock football from the shoes in the middle to a goal.   python tools/shot.py plays/sock --size 568x320 --scale 2 --strip 3
 return function(s)
+	local Vector3 = s.Vector3 or Vector3 -- the rehearsal (tools/dry.spec) has its own
+	local need = s.need or require
 	local g = require("./Set")(s, { x = 40, z = 60 })
 	local w = g.w
 	local lawn = w.Plays:_lawn("toon")
@@ -15,7 +17,7 @@ return function(s)
 	local function chase()
 		local ball = lawn.play and lawn.play.ball
 		if ball then
-			local Sock = require(s.game:GetService("ReplicatedStorage").Systems.Plays.Games.Sock)
+			local Sock = need(s.game:GetService("ReplicatedStorage").Systems.Plays.Games.Sock)
 			local x, z = Sock.out(w.at, ball.x, ball.z)
 			local me = g.Mount:Place().Position
 			g.Thumb(x - me.X, z - me.Z)

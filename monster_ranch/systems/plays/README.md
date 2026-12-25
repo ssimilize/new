@@ -47,6 +47,9 @@ A new game: a row in `Config.GAMES`, three modules `Games/<Name>` (what the serv
 - Relay: once round for each of four sizes. What lies in the way slows for a moment; only the hill wants to run into it. The light goes over
   when two touch after a whole lap; when both run it gives a push. A lap counts along the track only.
 - Only what has been played to the end and seen stands in `Config.GAMES`; `Plays:Wake(land, game)` wakes any of them.
+- The eye: at a start it turns to where it goes, a finger always wins, a ball behind her comes round by itself after 1.5 seconds. When somebody
+  large stands before her it rises and looks over him; it is never brought down into the grass before him.
+- No piece above 2,500 triangles (big ones 6,000), all together under 60,000: a stripe is a colour of whole faces (`shared/Tint`), not a cut.
 - Colours say who belongs together (blue, orange): a ring under everybody, the lights round the mouth of the own shoe.
 
 ## Checks
@@ -54,3 +57,5 @@ A new game: a row in `Config.GAMES`, three modules `Games/<Name>` (what the serv
 `tests/hot` rules, `tests/server` a match alone, with others, with twenty; leaving, cheating. `tests/client_hot` on a phone with one thumb.
 `tests/sock` the ball as numbers and three matches, `tests/client_sock` on a phone, `tests/client_out` leaving, and taken down when far.
 Pictures: `python tools/shot.py plays/hot --size 568x320 --scale 2 --strip 3` (a match), `plays/plays_kit` (the things).
+Before a picture: `SCENE=sock lune run scripts/runtime/worker -- systems/plays/tools/dry.spec.luau` plays the scene without drawing it and says
+for every picture where she, the ball and the holder are. A film waits an hour in the queue, this takes one minute.

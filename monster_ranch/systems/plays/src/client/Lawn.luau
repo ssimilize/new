@@ -300,6 +300,13 @@ function Lawn:Step(dt: number, row: any, now: number)
 	if body then
 		local look = game:Look(self.my, now, row)
 		look.at, look.tall = body.at.Position, body.tall
+		look.bodies = {}
+		for key in row.who do
+			local other = key ~= self.my and self:Body(key)
+			if other then
+				table.insert(look.bodies, { at = other.at.Position, tall = other.tall })
+			end
+		end
 		look.free = not playing or look.free
 		look.quiet = game.QUIET or "plays"
 		self.eye:Step(dt, true, look)
