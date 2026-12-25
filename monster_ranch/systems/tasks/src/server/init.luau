@@ -27,6 +27,8 @@
 	  Tasks:Ever(player, kind) -> boolean         has she ever finished one of this kind
 	  Tasks:Finish(player, task) -> boolean, paid the server saw it solved: pays, once a game day
 	  Tasks:Place(task) -> its row in Config.PLACES
+	  Tasks:Flags(player) -> { [task] = { won, s } }     her flags (won: 1 done, 2 quick, 4 clean), only to be read
+	  Tasks:Water(player) -> boolean              she empties a can into her own footprint, if she stands at one that is not full (work, Rain)
 	  Tasks:Dyed() -> { { id, land, x, z, coat } }       the places over which hangs a small weather until the next sunrise (Dyed)
 	  Tasks:Hitch(player) -> nil | who rides along with her: { act, x, z, wish, glad? } (Hitch)
 	  Tasks:Hint(player, task?) -> nil | { key?, to?, x?, z?, near?, size?, set?, what?, n? }     what somebody who knows the game does next, in
@@ -63,6 +65,7 @@ local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Config = require(ReplicatedStorage.Systems.Tasks.Config)
 local Rules = require(ReplicatedStorage.Systems.Tasks.Rules)
 local Watch = require(ReplicatedStorage.Systems.Tasks.Watch)
+local Pond = require(ReplicatedStorage.Systems.Tasks.Kinds.Pond)
 local Boo = require(script.Boo)
 local Dyed = require(script.Dyed)
 local Hitch = require(script.Hitch)
@@ -304,6 +307,26 @@ end
 -- Who rides along with her: nil | { act = "waits" | "rides" | "off", x, z, wish = the size he would like, glad? }
 function Tasks:Hitch(player: any): any
 	return Hitch.Of(player)
+end
+
+-- [task] = { won, s }: read only.
+function Tasks:Flags(player: any): { [string]: any }
+	local save = ctx:Section(player)
+	return if save then save.flags else {}
+end
+
+-- With a full can at her own print: the pond is full at once.
+function Tasks:Water(player: any): boolean
+	local save = ctx:Section(player)
+	for id, row in if save then save.ponds else {} do
+		local place = places[id]
+		if place and row.full < 10 and shelf.Mount:Near(player, place.x, place.z, Pond.R + 12) then
+			row.at = math.min(row.at, math.floor(ctx:Exact()) - Pond.WAIT)
+			ctx:Dirty(player, "ponds", id)
+			return true
+		end
+	end
+	return false
 end
 
 function Tasks:Dyed(): { any }
