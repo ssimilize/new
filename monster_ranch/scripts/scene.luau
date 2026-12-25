@@ -374,6 +374,8 @@ local function main()
 			end
 		end
 	end
+	-- What the picture stands on already is not loaded a second time: another copy would not know this world (and may load what a scene may not).
+	loaded[pathOf("scripts", "./runtime/RobloxMock")] = RobloxMock
 	local function requireFrom(folder: string)
 		return function(target)
 			if type(target) == "string" then
