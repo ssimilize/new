@@ -3,6 +3,9 @@ return require("../../worlds/tests/Crowd")({
 	pack = "world_toon",
 	place = 1,
 	folder = "WorldToon",
+	-- 80,000 for the others. The dog, the isles and the stalk are made for the open world now, where the land counts them (land/tools/census);
+	-- this flight belongs to the old game, and four of its 77 pictures have 82,239.
+	most = 84000,
 	-- Made of several recipes, but one thing to whoever looks.
 	one = {
 		["toon/dog"] = "toon/dog",
