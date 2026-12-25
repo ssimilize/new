@@ -144,8 +144,9 @@ local function steer(side: number, sail: number)
 	ctx:DirtyGlobal("legs")
 end
 
-local function comes()
-	if out or not Opening.open("raft", ctx:Now()) then
+-- For previews and specs only: he is there although his row in content/Opening says not yet. A scene has no way to the server's copy of it.
+function Raft:Come()
+	if out then
 		return
 	end
 	out = true
@@ -154,6 +155,12 @@ local function comes()
 	swim:Set(legs)
 	ctx:DirtyGlobal("legs")
 	Shore.Open()
+end
+
+local function comes()
+	if Opening.open("raft", ctx:Now()) then
+		Raft:Come()
+	end
 end
 
 local function look()
