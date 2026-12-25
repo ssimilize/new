@@ -159,7 +159,15 @@ local function book(now: number)
 		come = nil
 		Dusk:Come(nil, at, nil, nth)
 	elseif not come and n ~= away and due - now < Config.BOOKS and Opening.open("dusk", due) then
-		local at = Hills:Claim(due, Config.LONG, "dusk")
+		-- Until he is told he may be moved: the cold kitten goes first as soon as she is warm (systems/warm).
+		local at = Hills:Claim(due, Config.LONG, "dusk", {
+			told = Config.TOLD,
+			moves = function(later: number)
+				if come then
+					come.at = later
+				end
+			end,
+		})
 		if at - due < Config.LATE then
 			come = { at = at, n = n, due = due }
 		else
