@@ -2,7 +2,8 @@
 	Leap, server: who is thrown, how far, and what may be paid for it. The flight itself is Rules, the same numbers as on the client.
 
 	Session   now = false | Rules.Flight + { at }
-	Save      paid = { day, n }     flights paid on this game day; after FULL of them a tenth
+	Save      paid = { day, n, real, all }     flights paid on this game day, after FULL of them a tenth; and on this real day, after
+	                                           MOST of them nothing
 	Hears     nothing. Whoever leaves in the air is given back by Mount.
 
 	API
@@ -15,7 +16,9 @@
 	Pay       each star she caught, and something for the throw itself (Rules.THROWN), so that one who catches nothing has it too.
 
 	Laziest cheat: 60 stars for each flight at once. A flight has an end before which nobody lands, pays each star once, and no more
-	than hung there. Who never lands is put down by the server, without pay.
+	than hung there. Who never lands is put down by the server, without pay. Where she comes down is never the client's word: the way
+	is the server's own, and it holds only as long as she is still where it began. Whoever was taken elsewhere meanwhile (home, to a
+	friend) stays there, without pay. How well she tapped is the client's word, and no server can see a tap: so the pay has an end.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,6 +28,7 @@ local Rules = require(ReplicatedStorage.Systems.Leap.Rules)
 local NEAR = 34 -- studs from the seesaw
 local FRIEND = 6
 local FULL, LATER = 10, 0.1 -- flights a game day that pay all their stars; after them this share
+local MOST, REAL = 30, 86400 -- flights a real day that pay at all
 local EARLY, LATE = 0.8, 6 -- seconds a client may be before the end; after the end the server lands her
 
 local Leap = {
@@ -34,7 +38,7 @@ local Leap = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { paid = { day = 0, n = 0 } }
+			return { paid = { day = 0, n = 0, real = 0, all = 0 } }
 		end,
 	},
 }
@@ -87,22 +91,44 @@ local ground = {
 	end,
 }
 
+-- Is she still where she was thrown from? Who sits behind a friend is carried on meanwhile, so of her it cannot be asked.
+local function onway(player: any, flight: any): boolean
+	return Mount:Behind(player) ~= nil or Mount:Near(player, flight.fx, flight.fz, NEAR)
+end
+
+-- What this flight may still pay.
+local function share(player: any, stars: number): number
+	local save, now = ctx:Section(player).paid, ctx:Now()
+	local day, real = math.floor(now / Lands.DAY), math.floor(now / REAL)
+	if save.day ~= day then
+		save.day, save.n = day, 0
+	end
+	if save.real ~= real then
+		save.real, save.all = real, 0
+	end
+	if save.all >= MOST then
+		return 0
+	end
+	save.n += 1
+	save.all += 1
+	ctx:Dirty(player, "paid")
+	return if save.n > FULL then math.ceil(stars * LATER) else stars
+end
+
 local function finish(player: any, stars: number)
 	local session = ctx:Session(player)
 	local flight = session.now
 	session.now = false
 	ctx:DirtySession(player, "now")
+	if not onway(player, flight) then
+		Mount:Give(player, "leap")
+		return { stars = 0 }
+	end
 	local ahead = Rules.heading(flight)
 	Mount:Put(player, flight.tx, flight.ty, flight.tz, "leap", math.atan2(-ahead.X, -ahead.Z))
 	Mount:Give(player, "leap")
 	if stars > 0 then
-		local save, day = ctx:Section(player).paid, math.floor(ctx:Now() / Lands.DAY)
-		if save.day ~= day then
-			save.day, save.n = day, 0
-		end
-		save.n += 1
-		ctx:Dirty(player, "paid")
-		stars = if save.n > FULL then math.ceil(stars * LATER) else stars
+		stars = share(player, stars)
 	end
 	local paid = if stars > 0 then Bag:Add(player, "star", "all", stars, "leap") else 0
 	ctx.Bus:Publish("Landed", player, { to = flight.land, stars = paid })

@@ -127,9 +127,9 @@ local function cured(self: any, key: string, run: any, player: any)
 	self.runs[key] = nil
 	env.Wild:Tell(key, "cheer", 2)
 	env.Wild:Remove(key, "joined")
-	-- Whoever made faces has frightened it as well.
+	-- Whoever made faces has frightened it as well. And nobody is given it whose own way still rests, not even who cured it.
 	for _, friend in env.Mount:Within(one.x, one.z, HELPED) do
-		if friend == player or env.Wild:Ready(friend, Hic.WAY) then
+		if env.Wild:Ready(friend, Hic.WAY) then
 			local wish = env.Friends:Wish(friend, { run.line, table.unpack(Hic.LINES) }, run.land)
 			env.Wild:Give(friend, Hic.WAY, wish or { line = run.line, known = true }, 0)
 			env.Wild:Rest(friend, Hic.WAY)

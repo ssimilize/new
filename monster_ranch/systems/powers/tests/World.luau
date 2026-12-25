@@ -68,6 +68,9 @@ function World.new(t, options)
 		local at = self.riders[player]
 		return at ~= nil and (at.x - x) ^ 2 + (at.z - z) ^ 2 <= reach * reach
 	end
+	function Mount.Behind(_, player)
+		return self.riders[player].behind
+	end
 	function Mount.Take(_, player, why)
 		if self.riders[player].busy then
 			return false
@@ -98,6 +101,7 @@ function World.new(t, options)
 	end
 	self.h = t.TestKernel.new({
 		systems = options.systems or { "big", "powers" },
+		startTime = options.startTime,
 		stubs = { Land = Land, Mount = Mount, Friends = Friends, Bag = options.Bag, Clouds = options.Clouds },
 	})
 	self.Big, self.Mount = self.h:System("Big"), Mount

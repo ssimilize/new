@@ -18,7 +18,7 @@ return function(T)
 			Out = { args = T.none, rate = 1 }, -- out at the door
 		},
 		Topics = {
-			"Cured", -- player, { line }: she has frightened somebody's hiccups away (way 7), and it stays with her
+			"Cured", -- player, { line }: she has frightened somebody's hiccups away (way 7)
 			"Bubble", -- player, { stars }: up all the pearls; stars = 0 when she was there today already
 		},
 		State = { global = true, profile = true },

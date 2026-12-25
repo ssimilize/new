@@ -158,6 +158,27 @@ return function(t)
 			expect(way.runs[key]).toBe(nil)
 			expect(#h:System("Friends"):List(p)).toBe(2)
 		end)
+		it("pays nobody whose own way still rests, also not who cures it", function()
+			local h, p, at, way = world()
+			local q = h:Join()
+			at[q] = { x = 40, z = 1300 - 330, r = 0, size = 1, land = "jelly" }
+			h:Advance(1)
+			local Friends, Wild = h:System("Friends"), h:System("Wild")
+			local key = way:Begin(q, { x = 40, z = 1300 - 360 }) -- it came for the friend
+			Wild:Rest(p, Hic.WAY)
+			local rests = h:System("Wild"):Ready(p, Hic.WAY)
+			expect(rests).toBe(false)
+			creep(h, p, at, key, Hic.LISTENS + 2)
+			way.runs[key].tries[p.UserId] = 2
+			creep(h, p, at, key, 1)
+			local before = Friends:Get(p, "m1")
+			local trust = before.trust
+			grow(p, at, way)
+			expect(way.runs[key]).toBe(nil)
+			expect(#Friends:List(p)).toBe(1)
+			expect(Friends:Get(p, "m1").trust).toBe(trust)
+			expect(#Friends:List(q)).toBe(2) -- the friend is ready: she gets hers
+		end)
 		it("looks at whoever makes faces in front of it, and she gets one too", function()
 			local h, p, at, way = world()
 			local q = h:Join()

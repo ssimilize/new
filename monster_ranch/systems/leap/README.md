@@ -21,7 +21,8 @@ she pops under one again, and both run on.
 - A Hill from Fluff Peaks southwards flies over Toon Meadows into the Jelly Sea. Where the map ends there is only the corner.
 - Stars: 60 for a perfect throw (90 ms), 48 for a good one (260 ms), 36 otherwise, in lines of twelve; each one star.
 - And 24, 16 or 8 for the throw itself, by the same three: a good leap pays about 60, one in the middle 40, one that catches nothing 8. Ten flights
-  a game day in full, a tenth after them.
+  a game day in full, a tenth after them, and after thirty flights a real day nothing until the next one. The perfect tap is the
+  word of the client and stays so: no server can see a tap. The place and the time are the server's.
 - Nobody comes down in water, on a slope or in a house: `Rules.free` looks round and round for the nearest clear place.
 - **A friend on the same board:** who leaps within six seconds after somebody is thrown as far as the larger of the two and flies the same stars.
   So a friend's Hill carries a kitten over two lands.
