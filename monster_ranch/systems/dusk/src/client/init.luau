@@ -8,6 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Dusk.Config)
 local Visit = require(ReplicatedStorage.Systems.Dusk.Visit)
+local Wishes = require(ReplicatedStorage.Systems.Dusk.Wishes)
 local King = require(script.Figures.King)
 local Table = require(script.Table)
 
@@ -32,6 +33,11 @@ end
 
 local function ground(x: number, z: number): number
 	return math.max(ctx:Get("Land"):Height(x, z), 0)
+end
+
+-- What stands round him stands on the ground, also when it is something to stand on itself.
+local function floor(x: number, z: number): number
+	return math.max(ctx:Get("Land"):Floor(x, z), 0)
 end
 
 local function clear()
@@ -102,7 +108,7 @@ local function step(dt: number)
 		if not ctx.World.Kit:Expect(names) then
 			return
 		end
-		figure, board, made = Figure.new(ctx, row.scale), Table.new(ctx, ground), see.giant .. see.at
+		figure, board, made = Figure.new(ctx, row.scale), Table.new(ctx, floor), see.giant .. see.at
 		was = now
 		local Hud = ctx:Get("Hud")
 		mark = Hud
@@ -150,9 +156,13 @@ local function step(dt: number)
 		share = if see.mood == "wish" then see.share else 0,
 		hop = math.clamp(math.abs(speed) * 0.25, 0, 1),
 		bare = see.wish == "cherry" and see.mood == "wish",
-		open = if see.wish == "hug" and see.mood == "wish" then 1 else 0,
+		open = if see.mood ~= "wish"
+			then 0
+			elseif see.wish == "hug" then 1
+			elseif see.wish == "tower" then see.share
+			else 0,
 	})
-	board:Step(dt, now, if see.mood == "wish" then see else nil)
+	board:Step(dt, now, if see.mood == "wish" or see.mood == "glad" and see.wish == "tower" then see else nil)
 end
 
 function Dusk:_step(dt: number)
@@ -184,6 +194,11 @@ end
 
 function Dusk.Start()
 	ctx.Store:WhenReady(function()
+		ctx:Get("Land"):RegisterTop("dusk", function(x, z)
+			local see = Dusk:Now()
+			local up = see and Wishes.top(see, x, z, ctx:Now())
+			return if up then floor(x, z) + up else nil
+		end)
 		ctx:OnStep(step, { name = "Dusk" })
 		ctx.Bin:Add(clear)
 	end)

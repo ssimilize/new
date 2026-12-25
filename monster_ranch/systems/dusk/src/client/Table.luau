@@ -1,6 +1,6 @@
 --[[
 	Table: what stands round the giant while he has a wish, and says without a word who is wanted: seats as wide as a house, a star that runs as
-	fast as a horse, one biscuit for a hill, cakes with something under them for a kitten. It grows out of the ground and is gone with the wish.
+	fast as a horse, one biscuit for a hill, cakes with something under them for a kitten, wafers that rise under houses. It grows out of the ground and is gone with the wish.
 
 		Table.Names() -> { recipe }
 		Table.new(ctx, ground) -> table
@@ -15,9 +15,10 @@ local Table = {}
 Table.__index = Table
 
 local V = Vector3.new
+local LAYER = 6.1 -- one wafer lies so high over the next one
 
 function Table.Names(): { string }
-	return { "dusk/doughnut", "dusk/star", "dusk/cookie", "dusk/cupcake", "dusk/cherry" }
+	return { "dusk/wafer", "dusk/doughnut", "dusk/star", "dusk/cookie", "dusk/cupcake", "dusk/cherry" }
 end
 
 function Table.new(ctx: any, ground: (number, number) -> number): any
@@ -44,6 +45,10 @@ function Table:_put(see: any)
 		put("dusk/doughnut", Wishes.SEATS, 0.85)
 	elseif see.wish == "race" then
 		put("dusk/star", 3, 4)
+	elseif see.wish == "tower" then
+		for i = 1, see.plates do
+			put("dusk/wafer", 1 + math.ceil(Wishes.UP * (i - 1) / (see.plates - 1) / LAYER), 1)
+		end
 	elseif see.wish == "hug" then
 		put("dusk/cookie", 1, 1.7)
 	else
@@ -100,6 +105,27 @@ function Table:Step(dt: number, now: number, see: any)
 				9 + math.abs(math.sin(now * 5 - i)) * 6,
 				CFrame.Angles(0, now * 3 + i, math.sin(now * 4) * 0.3)
 			)
+		end
+	elseif see.wish == "tower" then
+		-- Each stands on a pile of others that comes out of the ground with it.
+		local n = 0
+		for i = 1, see.plates do
+			local x, z = Wishes.plate(see, i)
+			local lift = Wishes.lift(see, i, now)
+			local many = 1 + math.ceil(Wishes.UP * (i - 1) / (see.plates - 1) / LAYER)
+			local sway = 0.5 * math.sin(now * 2.2 + i) * lift / Wishes.UP
+			for k = 0, many - 1 do
+				n += 1
+				local high = lift - k * LAYER
+				local lean = sway * math.max(0, high) / Wishes.UP
+				put(
+					list[n],
+					x + lean * 3 * see.fz,
+					z - lean * 3 * see.fx,
+					math.max(high, -14 - k),
+					CFrame.Angles(0, math.atan2(-see.fx, -see.fz) + (k % 2) * 0.12 + k, 0)
+				)
+			end
 		end
 	elseif see.wish == "hug" then
 		local x, z = Wishes.biscuit(see)

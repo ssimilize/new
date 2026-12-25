@@ -18,10 +18,12 @@ local Lands = require(ReplicatedStorage.Content.Lands)
 local Opening = require(ReplicatedStorage.Content.Opening)
 local Config = require(ReplicatedStorage.Systems.Dusk.Config)
 local Visit = require(ReplicatedStorage.Systems.Dusk.Visit)
+local Wishes = require(ReplicatedStorage.Systems.Dusk.Wishes)
 
 local Dusk = {
 	Name = "Dusk",
 	Dependencies = { "Bag", "Big", "Hills", "Land", "Mount" },
+	OptionalDependencies = { "Friends" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -62,7 +64,7 @@ function Dusk:Come(land: string?, at: number?): any
 end
 
 local function gather(): { any }
-	local list = {}
+	local list, Friends = {}, ctx:GetSystem("Friends")
 	for _, player in ctx:Players() do
 		local at, key = Mount:Where(player), Mount:Lead(player)
 		if at and key then
@@ -74,6 +76,7 @@ local function gather(): { any }
 				size = size,
 				lights = Costs.cost(size),
 				moved = math.sqrt((at.x - was[1]) ^ 2 + (at.z - was[2]) ^ 2),
+				pals = if Friends then Friends:Out(player) else nil,
 			})
 			places[player] = { at.x, at.z }
 		end
@@ -130,6 +133,7 @@ local function step()
 		return
 	end
 	local share, spot = visit.see.share, visit.see.spot
+	visit.moved = false
 	local facts = Visit.step(visit, now, dt, gather())
 	for _, fact in facts do
 		if fact.what == "joy" then
@@ -142,7 +146,7 @@ local function step()
 	if visit.over then
 		visit = nil
 		tell()
-	elseif #facts > 0 or math.abs(visit.see.share - share) > 0 or visit.see.spot ~= spot then
+	elseif #facts > 0 or visit.moved or math.abs(visit.see.share - share) > 0 or visit.see.spot ~= spot then
 		tell()
 	end
 end
@@ -153,6 +157,12 @@ function Dusk.Init(context)
 		ctx:GetSystem("Bag"), ctx:GetSystem("Big"), ctx:GetSystem("Hills"), ctx:GetSystem("Mount")
 	visit, come, places = nil, nil, {}
 	ctx:Global().now = false
+	-- The wafers of his tower are ground: whoever stands on one is lifted.
+	local Land = ctx:GetSystem("Land")
+	Land:RegisterTop("dusk", function(x, z)
+		local up = visit and Wishes.top(visit.see, x, z, ctx:Exact())
+		return if up then Land:Floor(x, z) + up else nil
+	end)
 	ctx:Every(0.25, step)
 end
 

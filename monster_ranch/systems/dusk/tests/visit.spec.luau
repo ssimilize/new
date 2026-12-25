@@ -27,6 +27,12 @@ return function(t)
 						x, z = Wishes.star(see, now + 0.5)
 					elseif row.id == "hug" then
 						x, z = Wishes.biscuit(see)
+					elseif row.id == "tower" then
+						x, z = Wishes.plate(see, (n - 1) % see.plates + 1)
+						if count == 1 then -- alone: her second house stays on the other one
+							local px, pz = Wishes.plate(see, 2)
+							me.pals = { { x = px, z = pz, size = 2 } }
+						end
 					else
 						x, z = Wishes.cake(see, (n + math.floor(now / 9)) % Wishes.CAKES + 1)
 					end
@@ -70,6 +76,45 @@ return function(t)
 				expect(granted / 12 >= 2.3).toBe(true)
 				expect(long <= Config.LONG).toBe(true)
 			end
+		end)
+
+		it(
+			"has one wish for a kitten and one for houses together every time, the third is a new one",
+			function()
+				local others = {}
+				for seed = 1, 30 do
+					local list = Visit.new("king", "toon", 1000, Rng.new(seed)).list
+					expect(#list).toBe(Config.WISHES)
+					expect(table.find(list, "cherry") ~= nil and table.find(list, "tower") ~= nil).toBe(true)
+					for _, id in list do
+						others[id] = true
+					end
+				end
+				for _, row in Wishes.List do
+					expect(others[row.id]).toBe(true)
+				end
+			end
+		)
+
+		it("is as tall as three houses that stand over each other", function()
+			local Big = t.Content("Big")
+			local see = { x = 0, z = 0, fx = 0, fz = -1, wish = "tower", mood = "wish", plates = 3 }
+			see.lifts = { { on = true, at = 5 }, { on = true, at = 5 }, { on = true, at = 5 } }
+			local x, z = Wishes.plate(see, 3)
+			local tall = Wishes.top(see, x, z, 20) + Big.SIZES[3].studs
+			expect(math.abs(tall - Config.Giants[1].high) < 6).toBe(true)
+			for i = 2, 3 do -- each looks over the head of the one before her, or nearly
+				expect(Wishes.lift(see, i, 20) - Wishes.lift(see, i - 1, 20) > 24).toBe(true)
+			end
+			expect(Wishes.top(see, x, z, 5)).toBe(Wishes.THICK) -- they rise, they do not jump
+			see.lifts[3] = { on = false, at = 20 }
+			expect(Wishes.top(see, x, z, 20) > 60).toBe(true)
+			expect(Wishes.top(see, x, z, 23)).toBe(Wishes.THICK)
+			local near = Wishes.plate(see, 1)
+			expect(near).toBe(0)
+			expect(Wishes.top(see, 60, z, 23)).toBe(nil)
+			local _, first = Wishes.plate(see, 1)
+			expect(first - Wishes.WAFER > Config.Giants[1].foot).toBe(true) -- not in his belly
 		end)
 
 		it("helps himself when nobody comes", function()

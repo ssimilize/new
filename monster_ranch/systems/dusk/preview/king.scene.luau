@@ -39,6 +39,15 @@ return function(s)
 					x, z = Wishes.seat(see, i * 2)
 				elseif see.wish == "race" then
 					x, z = Wishes.star(see, now - 0.5 - i * 0.3)
+				elseif see.wish == "tower" then
+					if i > 1 then -- three houses, each over the one before her
+						x, z = Wishes.plate(see, i - 1)
+						local y = Wishes.top(see, x, z, now)
+						pet:Place(CFrame.lookAt(V(x, y, z), V(0, y, 0)))
+						continue
+					end
+					x, z = Wishes.plate(see, 2)
+					x += 44
 				elseif see.wish == "hug" then
 					x, z = 40 * i - 100, 116
 				else
@@ -70,6 +79,15 @@ return function(s)
 	see.wish, see.step = "hug", 4
 	run(2.5, { mood = "wish", open = 1 })
 	shot("he wants to be hugged by somebody as large as he is", V(140, 50, 250), V(0, 36, 30))
+	see = table.clone(see)
+	see.wish, see.step, see.mood, see.plates = "tower", 5, "wish", 3
+	local at = ctx:Now()
+	see.lifts = { { on = true, at = at }, { on = true, at = at }, { on = true, at = at } }
+	run(1.6, { mood = "wish", open = 0.2 })
+	shot("wafers rise under three houses", V(150, 40, 210), V(0, 34, 60), 62)
+	run(3, { mood = "wish", open = 1 })
+	shot("together they are as tall as he is", V(-190, 60, 170), V(0, 46, 70), 60)
+	shot("a kitten at the foot of it", V(60, 5, 214), V(0, 52, 60), 74)
 	run(1, { mood = "joy", high = 30, squash = 1.14 })
 	shot("his joy", V(-60, 24, 260), V(0, 60, 0), 62)
 end

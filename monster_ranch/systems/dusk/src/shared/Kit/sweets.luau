@@ -172,7 +172,65 @@ local function star(make)
 	return Sweet.with(make, Sweet.lit(out, { deep = 0.4 }):Add(icing), more)
 end
 
+-- One layer of his tower: two waffles with cream between them, 40 across; its upper side is where one stands, 3 over the origin.
+local function wafer(make)
+	local Shape = make.Shape
+	local out = Shape.lathe({
+		{ 0, -2.9 },
+		{ 18.4, -2.9 },
+		{ 19.8, -2.4 },
+		{ 19.8, -1.1 },
+		{ 18.6, -0.8 },
+		{ 18.6, 1 },
+		{ 19.8, 1.3 },
+		{ 19.8, 2.6 },
+		{ 18.4, 3 },
+		{ 0, 3 },
+	}, {
+		sides = 28,
+		colour = 0xE9A44E,
+		wave = function(angle)
+			return 1 + 0.022 * math.cos(angle * 14)
+		end,
+	})
+	out:Paint(function(x, y, z)
+		local far = math.sqrt(x * x + z * z)
+		if math.abs(y) < 1.05 and far > 17 then
+			return 0xFFE9F2
+		end
+		return Shape.Colour.mix(0xF4BC66, 0xCF8238, math.clamp(far / 20 * 1.7 - 0.9, 0, 1))
+	end)
+	Sweet.lit(out, { deep = 0.3, calm = 0.8 })
+	local more = Shape.new()
+	for i = -2, 2 do -- the pattern of the iron, above
+		local half = math.sqrt(17 ^ 2 - (i * 6.4) ^ 2)
+		for turn = 0, 90, 90 do
+			more:Add(
+				Shape.tube(
+					{ { -half, 3, i * 6.4 }, { half, 3, i * 6.4 } },
+					0.55,
+					{ sides = 4, colour = 0xC4762F, soft = 60 }
+				):Turn(0, turn, 0)
+			)
+		end
+	end
+	for i = 0, 8 do -- cream that has come out between them
+		local a = i * 2.399
+		more:Add(
+			Shape.ball(Vector3.new(3.4, 1.7 + i % 3 * 0.5, 2.4), 2)
+				:Paint(0xFFF4F8)
+				:Soft(180)
+				:Turn(0, 90 - math.deg(a), 0),
+			math.cos(a) * 18.9,
+			-0.1,
+			math.sin(a) * 18.9
+		)
+	end
+	return Sweet.with(make, out, more)
+end
+
 return Far.Recipes({
+	["dusk/wafer"] = { landmark = true, make = wafer },
 	["dusk/cookie"] = { landmark = true, make = cookie },
 	["dusk/doughnut"] = { landmark = true, make = doughnut },
 	["dusk/cupcake"] = cupcake,
