@@ -234,6 +234,9 @@ local function strip(new: boolean)
 			Stuff = foe.stuff,
 			Line = foe.line,
 			Mine = me and me.fighter.line or nil,
+			Again = function(): number -- another one: a new question begins, now is when it helps to know
+				return mine.beat
+			end,
 			Over = function(): Vector2?
 				local camera = Workspace.CurrentCamera
 				local at = camera

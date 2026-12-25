@@ -204,6 +204,56 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
+	it("where Big gets used up the lights round both and the ladder show what is left", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join({ { line = "staticat" }, { line = "budling" } }, 12)
+		local c, ring = phone(m, p)
+		m.Ring:Start({ p }, {
+			key = "f_pip",
+			line = "budling",
+			stuff = "ink",
+			size = 2,
+			kind = "rival",
+			brain = "timetable",
+			cup = 8,
+			law = 11,
+			team = { { line = "budling" }, { line = "inklet" } },
+		})
+		c:Advance(0.2)
+		local seen, less = {}, 0
+		until_(c, 30, function()
+			local show = ring:Show()
+			if not show or show.row.over then
+				return show == nil
+			end
+			answers(c, ring, true)
+			local side = show:Side()
+			if
+				show.phase == "wait"
+				and show.dressed == show.beat
+				and not show.answer
+				and not seen[show.beat]
+			then
+				seen[show.beat] = true
+				local mine = side.team[math.max(1, side.stands)].lights
+				local its = show.row.foe.team[show.row.foe.act].lights
+				expect({ show.beat, show:_me().fighter.lightCount, show.it.lightCount }).toEqual({
+					show.beat,
+					mine,
+					its,
+				})
+				less += if mine < 8 or its < 8 then 1 else 0
+				for size = 0, 3 do -- what is gone asks for nothing on the ladder
+					local cost = ({ 0, 1, 3, 8 })[size + 1]
+					expect(cost > mine and show:May(size)).toBe(false)
+				end
+			end
+			return #seen >= 5
+		end)
+		expect(#seen >= 3).toBe(true)
+		expect(less > 0).toBe(true)
+	end)
+
 	it("a tap that comes too late on a slow line: I see what has really fought", function()
 		local m = Meadow.new({ systems = { "big", "ring" } })
 		local p = m:Join(nil, 12)

@@ -3,6 +3,7 @@
 --		local f = Fight.open(s, { mine = "staticat", stuff = "ink", lights = 4, wild = { line, stuff, size }, x, z })
 --		options.weather = "shadow": the law of that sky counts (shared/Laws)
 --		options.friends = { line }: the other two of her team    wild.team = { { line, stuff } }: a champion, hidden, with these
+--		wild.law = 11, wild.cup = 8: a turned rule of a cup, and its lights
 --		options.rival = { line, stuff, cup = 8, sizes = { 2, 0, 3 } }: against another player, who becomes these by turns
 --		f:Begin()                 the bow; wild.brain = "first": the fight on the bridge, by the word of the story
 --		f:Play(seconds, every?)   plays, a picture every so many seconds
@@ -100,6 +101,8 @@ function Fight:Begin()
 			kind = if wild.team then "champion" else "wild",
 			brain = wild.brain,
 			team = wild.team,
+			law = wild.law,
+			cup = wild.cup,
 			name = wild.name,
 		})
 	else
