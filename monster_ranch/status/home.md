@@ -1,12 +1,12 @@
-# Lane home: running note (24 Dec 2026, 23:20)
+# Lane home: running note (25 Dec 2026, 00:25)
 
 1. Mine: `home`, `bag`. `work`, `made`, `made_more` belong to games. Everything is committed on `monster-mania`; it compiles, selene is clean, all models together 59,719 of 60,000 triangles.
-2. Green since 22:30: server 31, mended 15, bug3_home 19, bug4_home 15, client 9, wake 7, morning 7, people 6, room 5, tiny 2 + 3, errand 3, guests 3, lawn 3, doors 2, glass 1. **Open: `sleeper` 4/5**, mended (his walls held her outside the reach in which he notices her) and not run since: specs wait while Studio films.
-3. **The door** holds on to whoever pushes on, slides along the round front, one hop carries her over the step. What stands between the walking camera and her at a ranch is glass (`World/Glass`), never in films and photos. The brown crater before the door was my own molehill, grown with the land's model: ankle high now.
+2. Green, run between 24 Dec 22:30 and 25 Dec 00:20: rest 6, sleeper 5, server 31, mended 16, bug3_home 19, bug4_home 15, client 9, together 8, wake 7, morning 7, people 6, room 5, errand 4, hands_client 3, tower 3, save_home 3, tiny 2 + 3, guests 3, lawn 3, far 2, doors 2, glass 1, cheat_home 1, and SaveLong 7. None is red.
+3. **Inside Umble** (first play, 23:38): my mistake, his walls hung 20 studs up in the air. They lie on the ground now (`shared/Rest`), as high as each tilted piece, for whoever is near by lens or feet. `rest.spec` comes from 24 sides at sizes 0 to 3. While the lens is in him all of him is glass (`Sleeper:_peer`): **code in, not seen yet**. The door holds on and hops her in; what covers her at a ranch is glass (`World/Glass`).
 4. **A card one cannot build yet shows what is missing** ("1/3"), a touch marks the nearest crumb and then home (`client/Errand`, `Home:Errand()`); an empty bag opens on what can be made; the very first toy is a present.
 5. A neighbour's phone gets only the pieces that are new since what it has (`Look` with `rev`, answer with `gone`), no longer all 300 for each shove. `Home:Owner` compares places first.
-6. `Home:Expect`: whoever is asked with games' invitation comes, also to a ranch with workplaces only (their `post.spec` still has the old way, #3328).
+6. `Home:Expect`: whoever is asked with games' invitation comes, also to a ranch with workplaces only (their `post.spec` still has the old way, #3328). `Home:Unbuilt(player)` for the caps.
 7. Measured headless: a far ranch of 110 pieces 0.072 ms a frame, mine with 301 pieces 8.8 ms, on a weak phone 4.7. Growing to size 1 once cost 193 ms in Roblox: `home/cost` tells which part.
-8. Pictures seen and good: `gains`, `doll`, the house growing in `morning`, building bar, tail of sheep and room in `hands`. In the line (`python tools/line.py home --show`): cards, umble, wake, pranks, tower, together, cost, lawn, hands.
+8. Pictures seen and good: `cards` (first card a present, the others "1/3"), `gains`, `doll`, the house growing in `morning`, building bar, tail of sheep and room in `hands`. In the line (`python tools/line.py home --show`): umble, wake, pranks, tower, together, cost, lawn, hands.
 9. **Nothing has been played in Studio by me.** Ten seconds for the film: 0-3 mushroom house out of the pocket, slid from kitten to house; 3-6 its wall steps aside: stove, bed, sun; 6-10 morning at the gate: a friend with a pot on its head, a touch, it flies off, hearts.
-10. Open: `sleeper`; judge those pictures; 300 pieces x 20 homes in Studio.
+10. Open: judge those pictures, `umble` ("the lens inside of him") first; 300 pieces x 20 homes in Studio.
