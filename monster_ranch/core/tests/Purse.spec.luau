@@ -92,9 +92,34 @@ return function(t)
 				State:FlushAll()
 				rawset(State, "_publicValue", nil)
 				expect(asked).toBe(1)
-				expect(State._shared).toBeNil()
 				expect(a ~= b).toBe(true)
 			end
 		)
+
+		it("the autosave writes everybody within its time, and one in a second", function()
+			local h = t.TestKernel.new({ systems = { "big" } })
+			for _ = 1, 6 do
+				h:Join() -- in the same second
+			end
+			local Data = h.kernel.Data
+			local real, second, most, saved = Data.Save, 0, 0, {}
+			Data.Save = function(self, player, ...)
+				second += 1
+				saved[player] = (saved[player] or 0) + 1
+				return real(self, player, ...)
+			end
+			for _ = 1, 100 do
+				second = 0
+				h:Advance(1)
+				most = math.max(most, second)
+			end
+			Data.Save = real
+			local n = 0
+			for _, times in saved do
+				n += 1
+				expect(times).toBe(1)
+			end
+			expect({ n, most }).toEqual({ 6, 1 })
+		end)
 	end)
 end

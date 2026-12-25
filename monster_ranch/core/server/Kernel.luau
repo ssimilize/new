@@ -68,7 +68,8 @@ function Kernel.new(options)
 	self._systems = {} -- [name] = { module, ctx, state = "added"|"ready"|"failed", error }
 	self._order = {}
 	self._stubs = {}
-	self._players = {} -- [player] = { ready, session, joinedAt, missed = failed autosaves in a row, leaving }
+	self._players = {} -- [player] = { ready, session, joinedAt, missed = failed autosaves in a row, leaving, savedAt }
+	self._byId = {} -- [userId] = player, while she is ready
 	self._started = false
 	return self
 end
@@ -215,8 +216,8 @@ function Kernel:Start()
 	self.Scheduler:Every(Kernel.FlushSeconds, function()
 		self.State:FlushAll()
 	end, "Kernel.Flush")
-	self.Scheduler:Every(Kernel.AutosaveSeconds, function()
-		self:SaveAll(false)
+	self.Scheduler:Every(1, function()
+		self:_autosave()
 	end, "Kernel.Autosave")
 	self.Handover:Start()
 
@@ -264,12 +265,7 @@ function Kernel:ReadyPlayers(): { any }
 end
 
 function Kernel:PlayerByUserId(userId: number): any?
-	for player, record in self._players do
-		if record.ready and player.UserId == userId then
-			return player
-		end
-	end
-	return nil
+	return self._byId[userId]
 end
 
 -- Brings every section to the shape its system expects. Returns the meta table, or nil and what to
@@ -376,7 +372,8 @@ function Kernel:_onPlayerAdded(player)
 	end
 	meta.joins += 1
 	meta.lastSeen = now
-	record.ready = true
+	record.ready, record.savedAt = true, now
+	self._byId[player.UserId] = player
 	if record.leaving then -- she left while the hooks ran
 		self:_leave(player, record)
 		return
@@ -422,6 +419,9 @@ function Kernel:_leave(player, record)
 			runHook(name .. ".PlayerRemoving", entry.module.PlayerRemoving, player)
 		end
 	end
+	if self._byId[player.UserId] == player then
+		self._byId[player.UserId] = nil
+	end
 	record.ready = false -- the last save may take minutes: no loop over the players names her any more
 	local data = self.Data:Get(player)
 	if data and data._meta then
@@ -452,16 +452,35 @@ end
 
 function Kernel:SaveAll(release: boolean)
 	for _, player in self:ReadyPlayers() do
-		self:_beforeSave(player)
 		if release then
+			self:_beforeSave(player)
 			self.Data:Save(player, true)
 		else
-			self.Adapters.Spawn(function()
-				if self.Data:Save(player, false) == false then
-					self:_onMissed(player)
-				end
-			end)
+			self:_saveSoon(player)
 		end
+	end
+end
+
+function Kernel:_saveSoon(player)
+	self._players[player].savedAt = self.Clock.Now()
+	self:_beforeSave(player)
+	self.Adapters.Spawn(function()
+		if self.Data:Save(player, false) == false then
+			self:_onMissed(player)
+		end
+	end)
+end
+
+-- Everybody every AutosaveSeconds, but only one in a second, the one who has waited longest: twenty at once were a hitch of 49 ms.
+function Kernel:_autosave()
+	local due, since = nil, self.Clock.Now() - Kernel.AutosaveSeconds
+	for player, record in self._players do
+		if record.ready and record.savedAt <= since then
+			due, since = player, record.savedAt
+		end
+	end
+	if due then
+		self:_saveSoon(due)
 	end
 end
 

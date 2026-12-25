@@ -89,7 +89,7 @@ return function(t)
 				stored(h, 2, { count = 8 }, 2)
 				h.adapters.failNextUpdates = 6
 				local p = h:Join(2)
-				expect(p.kicked).toContain("Please rejoin")
+				expect(p.kicked).toContain("Please come in again")
 				expect(h.kernel:IsReady(p)).toBe(false)
 				expect(h.adapters.store.player_2.data.FixtureCounter.count).toBe(8)
 			end
@@ -157,7 +157,7 @@ return function(t)
 
 			one:Call(p1, "FixtureCounter.Add", { amount = 1 })
 			one:Advance(91)
-			expect(p1.kicked).toBe("Your ranch was opened on another server.")
+			expect(p1.kicked).toBe("Your ranch was opened somewhere else. Everything is safe there.")
 			one:Leave(p1)
 			expect(adapters.store.player_7.lock.job).toBe(adapters.JobId)
 			two:Leave(p2)

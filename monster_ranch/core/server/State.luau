@@ -145,17 +145,9 @@ function State:TakePatches(player: any): { { any } }
 	self._pending[player] = nil
 	local patches = {}
 	for _, path in collapse(set) do
-		local shared = self._shared
-		local patch = shared and shared[path]
-		if not patch then
-			local allowed, value = self:_publicValue(player, TableUtil.splitPath(path))
-			patch = allowed and { path, value } or nil
-			if patch and shared and string.sub(path, 1, 7) == "global." then
-				shared[path] = patch
-			end
-		end
-		if patch then
-			table.insert(patches, patch)
+		local allowed, value = self:_publicValue(player, TableUtil.splitPath(path))
+		if allowed then
+			table.insert(patches, { path, value })
 		end
 	end
 	return patches
@@ -194,24 +186,27 @@ end
 
 -- Sends every pending patch to every ready player. Called by the kernel on a short timer.
 function State:FlushAll()
-	local globalPaths = collapse(self._globalPending)
-	self._shared = {} -- [path] = the copy all of them get
+	local forAll = {} -- the same copies for everybody
+	local paths = collapse(self._globalPending)
 	self._globalPending = {}
+	for i, path in paths do
+		local _, value = self:_publicValue(nil, TableUtil.splitPath("global." .. path))
+		forAll[i] = { "global." .. path, value }
+	end
 	for _, player in self._kernel:ReadyPlayers() do
-		local set = self._pending[player] or {}
-		for _, path in globalPaths do
-			set["global." .. path] = true
-		end
-		if next(set) ~= nil then
-			self._pending[player] = set
-			local patches = self:TakePatches(player)
+		local set = self._pending[player]
+		if set or #forAll > 0 then
+			local patches = if set then self:TakePatches(player) else {}
+			-- Her own come after: what she asked for again (State:Again) is read now, so it is as new as what all get.
+			if #forAll > 0 then
+				patches = table.move(patches, 1, #patches, #forAll + 1, table.clone(forAll))
+			end
 			if #patches > 0 then
 				self._kernel.Traffic:Patches(patches)
 				self._transport:SendState(player, { kind = "patch", patches = patches })
 			end
 		end
 	end
-	self._shared = nil -- whoever gets a patch with an answer reads what is true then
 end
 
 -- Full tree for a player who just became ready: every declared root of every system.

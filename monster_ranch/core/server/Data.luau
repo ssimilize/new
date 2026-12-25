@@ -88,7 +88,7 @@ end
 
 function Data:Load(player: any): (any?, string?)
 	if not self:_hold(player) then
-		return nil, "Your data could not be loaded. Please rejoin."
+		return nil, "We could not find your ranch just now. Please come in again."
 	end
 	local jobId = self._adapters.JobId
 	local now = self._kernel.Clock.Now()
@@ -127,7 +127,7 @@ function Data:Load(player: any): (any?, string?)
 		self._adapters.Wait(Data.RetryDelay)
 	end
 	self:Forget(player)
-	return nil, "Your data could not be loaded. Please rejoin."
+	return nil, "We could not find your ranch just now. Please come in again."
 end
 
 function Data:_storable(player: any, data: any, good: any): any
@@ -233,7 +233,7 @@ function Data:Save(player: any, release: boolean?): boolean?
 		elseif result == "lost" and self._profiles[player] then
 			warn(string.format("[Data] lost session lock for %d; kicking this copy", player.UserId))
 			self._profiles[player] = nil
-			self._adapters.Players.Kick(player, "Your ranch was opened on another server.")
+			self._adapters.Players.Kick(player, "Your ranch was opened somewhere else. Everything is safe there.")
 		end
 	until not self._again[player] or not self._profiles[player]
 	self._again[player] = nil
