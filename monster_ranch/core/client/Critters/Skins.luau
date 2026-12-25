@@ -13,6 +13,10 @@
 
 	Painting is cut in slices of at most SLICE seconds a frame, whoever asked first comes first. Where the game may not read an asset
 	(or an old client cannot) fn is never called and the pet keeps her own colours: the coat's lights and effects do not need it.
+
+	Whose assets: only `Get` reads any, the pictures of the old Bodies. They were uploaded under one account and load in a game of that
+	account only. No built place holds Bodies (default.project.json leaves it out), so a player never comes here: every monster of today
+	is drawn by code and goes through `Over`, which needs no asset.
 ]]
 
 local AssetService = game:GetService("AssetService")
