@@ -24,6 +24,7 @@ return function(t)
 		{ "text that is no UTF-8", "\255\254", "Shop.it is no UTF-8" },
 		{ "a buffer", buffer.create(2), "Shop.it is a buffer" },
 		{ "a table in itself", loop(), "Shop.it.inner.back contains itself", { name = "a", inner = {} } },
+		-- selene: allow(mixed_table)
 		{ "mixed keys", { 1, 2, a = 3 }, "Shop.it has numbers and names as keys", { a = 3 } },
 		{ "a list with a hole", { 1, nil, 3 }, "Shop.it is a list with holes", { 1, 3 } },
 		{
