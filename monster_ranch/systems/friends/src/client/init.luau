@@ -284,6 +284,12 @@ end
 
 function Friends.Init(context)
 	ctx = context
+	-- The album's hanger; the wardrobe brings the same drawing, but the album must not need the wardrobe.
+	ctx.UI.Icons.hanger = ctx.UI.Icons.hanger
+		or {
+			"gold",
+			{ { "arc", 0, -26, 11, 180, 90, 4 }, { "line", { 0, -12, -42, 22, 42, 22, 0, -12 }, 5 } },
+		}
 	local Land = ctx:Get("Land")
 	env = {
 		Critters = ctx.Critters,
