@@ -88,7 +88,7 @@ for (const [group, title] of GROUPS) {
   const ul = el("ul", {})
   for (const row of rows.filter(r => r.group === group)) {
     const play_ = el("button", { className: "play", ariaLabel: "Play " + row.title, onclick: () => { all = false; if (now === row.id) stop(); else play(row.id) } })
-    const quit = el("button", { className: "quit", textContent: "Turn off", ariaLabel: "Turn off " + row.title, onclick: () => {
+    const quit = el("button", { className: "quit", textContent: "I'd turn it off", ariaLabel: "I'd turn off " + row.title, onclick: () => {
       if (state.off[row.id]) delete state.off[row.id]; else { state.off[row.id] = true; state.none = false }
       draw(); save()
     } })

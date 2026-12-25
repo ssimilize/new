@@ -59,7 +59,7 @@ def main():
     row("fight", "fight", "A fight in Toon", "the last six beats, and won", cut("ring_toon", a, b))
     for id, title, _ in SONGS[:3]:
         a, _ = at("ground_" + id, "night")
-        row("night", "night." + id, title + " at night", "", cut("ground_" + id, a, a + 9))
+        row("night", "night." + id, title + " at night", "much softer than the songs above, on purpose", cut("ground_" + id, a, a + 9))
 
     page = open(path("audio", "studio", "hear.html"), encoding="utf8").read()
     page = page.replace("/*ROWS*/", json.dumps(rows, ensure_ascii=False).replace("</", "<\\/"))
