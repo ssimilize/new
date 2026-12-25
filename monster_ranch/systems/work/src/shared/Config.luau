@@ -13,6 +13,8 @@ export type Place = {
 	takes: { string }?,
 }
 
+local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
+
 local List: { Place } = {
 	{ id = "garden", name = "Garden", makes = "fruit" },
 	{ id = "mill", name = "Mill", makes = "flour" },
@@ -47,6 +49,7 @@ return {
 		tower = true,
 		post = true,
 		rain = true,
+		collector = true,
 	},
 	FRUIT = 3, -- treats in a basket
 	NEAR = 16, -- studs from the place to show it something
@@ -80,7 +83,7 @@ return {
 	},
 	-- What comes out of the call tower (shared/Tower, server/Tower). beyond = studs past its footprint the server still believes
 	TOWER = {
-		shell = { wishes = { "moon", "choir", "party" }, seconds = 1440 }, -- ids of dreams' wishes; a game day
+		shell = { wishes = { "moon", "choir", "party" }, seconds = Lands.DAY }, -- ids of dreams' wishes; a game day
 		-- near = studs to the wild one; armed = seconds the fight may take to begin; long = a song ends at the latest; beat = seconds
 		song = { near = 40, armed = 60, long = 120, beat = 0.25 },
 		bell = { beyond = 12, seconds = 90 }, -- so long the way to the gate stays on a friend's screen
@@ -89,17 +92,24 @@ return {
 	-- What goes out of the post (shared/Post, server/Post). A day = a game day in seconds
 	POST = {
 		-- out = studs from the middle of her ranch, past the gate, where the invited one waits; mark = seconds the way is shown
-		invitation = { faces = 3, seconds = 1440, out = 72, mark = 90 },
+		invitation = { faces = 3, seconds = Lands.DAY, out = 72, mark = 90 },
 		-- room = things more in the bag; full = so many she carries before the chest is offered far from home
-		chest = { seconds = 1440, room = 6, full = 12, beyond = 12 },
-		camp = { seconds = 1440, near = 14, scale = 2.5, mark = 120 },
+		chest = { seconds = Lands.DAY, room = 6, full = 12, beyond = 12 },
+		camp = { seconds = Lands.DAY, near = 14, scale = 2.5, mark = 120 },
 	},
 	-- What comes out of the rain cloud (shared/Rain, server/Rain). A day = a game day in seconds
 	RAIN = {
-		dew = { seconds = 1440, reach = 220 },
-		cans = { seconds = 1440, times = 2, reach = 40 }, -- reach = studs to a pond they could fill
+		dew = { seconds = Lands.DAY, reach = 220 },
+		cans = { seconds = Lands.DAY, times = 2, reach = 40 }, -- reach = studs to a pond they could fill
 		bath = { beyond = 12 },
 		weather = { seconds = 600 },
+	},
+	-- What comes out of the collector (shared/Collector, server/Collector)
+	COLLECTOR = {
+		thread = { seconds = 120, here = 20 }, -- so long the thread of the button stays; so near she has found it
+		stars = { seconds = 60 },
+		net = { beyond = 12 },
+		moon = { times = 3 }, -- so many times as high one jumps under a moon, and on stardust
 	},
 	-- What comes out of the fetching post (shared/Fetching, server/Fetching).
 	CART = { seconds = 720, room = 3 }, -- one ride lasts half a game day; so many things more find room in the bag meanwhile

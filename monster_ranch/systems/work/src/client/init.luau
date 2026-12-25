@@ -19,6 +19,7 @@
 	  Work:Tower() -> Tower                the lullaby shell, fanfares, the dinner bell and the horn (Tower.luau)
 	  Work:Post() -> Post                  the invitation, parcels, the flying chest and the camp (Post.luau)
 	  Work:Rain() -> Rain                  the dew drop, the watering cans, the bath cloud and weather on a string (Rain.luau)
+	  Work:Collector() -> Collector        the lost button, stardust, the net and the moon (Collector.luau)
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -26,6 +27,7 @@ local Live = require(replicated.Packages.Live)
 local HomeConfig = require(replicated.Systems.Home.Config)
 local Config = require(replicated.Systems.Work.Config)
 local Places = require(replicated.Systems.Work.Places)
+local Collector = require(script.Collector)
 local Crew = require(script.Crew)
 local Dye = require(script.Dye)
 local Evening = require(script.Evening)
@@ -57,6 +59,7 @@ local dye: any = nil
 local tower: any = nil
 local post: any = nil
 local rain: any = nil
+local collector: any = nil
 local prompts: any = nil -- the one washing line of prompts (Prompts.luau)
 local owners: { [any]: number } = {} -- [yard] = user id
 local offer: any = nil -- { place, stop }
@@ -138,6 +141,10 @@ end
 
 function Work:Rain(): any
 	return rain
+end
+
+function Work:Collector(): any
+	return collector
 end
 
 local function ranches(): { any }
@@ -527,8 +534,11 @@ function Work.Start()
 		rain = Rain.new(ctx, ranches, function()
 			return Work:Lines()
 		end)
+		collector = Collector.new(ctx, ranches, function()
+			return Work:Lines()
+		end)
 		prompts = Prompts.new()
-		for _, one in { uses, press, fetching, dye, tower, post, rain } do
+		for _, one in { uses, press, fetching, dye, tower, post, rain, collector } do
 			one.prompts = prompts
 		end
 		ctx:OnStep(function(dt)
@@ -538,6 +548,7 @@ function Work.Start()
 			tower:Step(dt)
 			post:Step(dt)
 			rain:Step(dt)
+			collector:Step(dt)
 			prompts:Step(dt)
 			thoughts:Step(dt)
 			pinwheel:Step(dt)
@@ -559,6 +570,7 @@ function Work.Start()
 			tower:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			post:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			rain:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
+			collector:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			if rounds then
 				rounds:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			end
@@ -587,6 +599,7 @@ function Work.Start()
 			tower:Destroy()
 			post:Destroy()
 			rain:Destroy()
+			collector:Destroy()
 			prompts:Destroy()
 			ctx.Stage.Works:Set({})
 		end)

@@ -52,10 +52,10 @@ When: **1** first evening and first night (8), **2** home steps 3 to 5 (20), **3
 | | horse | **Three fanfares** | R: this fight goes to your own song and every beat is a quarter second longer | line | 2 |
 | | house | **Dinner bell** as big as a house **1x** | O N *ring*: friends on all servers hear it once; Suction Night comes with a great wave. (The small bell at the gate always rings a normal one) | plate, yard | 2 |
 | | hill | **Horn:** one long note over nine lands **1x** | W O: the next gong's Hill wakes in front of your gate, and the server knows whose it was | plate | 2 |
-| **Collector** (black hole) gives stars | kitten | **Lost button** with a thread on it | W: follow the thread to the one who has lost it: a folk, a wild one, a statue. It always has a story and a thank-you | line | 3 |
-| | horse | **Three pinches of stardust** | R: her power is ready on the first beat instead of the third | line | 3 |
-| | house | **Hole in a net**, humming **1x** | W: everything loose within 120 studs comes to you. N *spin*: their hoses tie themselves into a knot | plate, bag | 3 |
-| | hill | **A moon of your own** over the house | B O: in your yard one jumps three times as high; it is full when a friend is there | sky | 3 |
+| **Collector** (black hole) gives stars | kitten | **Lost button** with a thread on it | W: follow the thread to the one who has lost it: a folk, a wild one, a statue. It always has a story and a thank-you **Built:** a thread and a mark to the nearest open activity she has never done. | line | 3 |
+| | horse | **Three pinches of stardust** | R: her power is ready on the first beat instead of the third **Built:** three times as high jumps for a minute (powers have no call to skip the wait). | line | 3 |
+| | house | **Hole in a net**, humming **1x** | W: everything loose within 120 studs comes to you. N *spin*: their hoses tie themselves into a knot **Built:** everything finished on her tables comes in, from anywhere. | plate, bag | 3 |
+| | hill | **A moon of your own** over the house | B O: in your yard one jumps three times as high; it is full when a friend is there **Built:** three times as high jumps in that yard. | sky | 3 |
 | **Dynamo** (bolt) two neighbours quicker | kitten | **Glow-worm** in a jar | W: one lamp more in a mouse hole or a den | line | 3 |
 | | horse | **String of twelve lamps** | B: from roof to roof; at night visitors find the way along it | line | 3 |
 | | house | **Thunder ball**, everybody's hair stands up **1x** | B: roll it through the yard and every machine wakes, the start of a great chain. N *roll* | plate, yard | 3 |

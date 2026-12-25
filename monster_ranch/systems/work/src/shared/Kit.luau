@@ -1212,4 +1212,90 @@ return {
 		end
 		return toon(make, cloud)
 	end),
+
+	-- ─── What the collector makes: a button on its thread, three pinches of stardust, a net with a hole, a moon of one's own ──
+	["toon/made_button"] = function(make)
+		local Shape = make.Shape
+		local button = Shape.lathe(
+			{ { 0, -0.18 }, { 0.75, -0.14 }, { 0.78, 0.12 }, { 0.55, 0.2 }, { 0, 0.12 } },
+			{ sides = 10, colour = RED }
+		)
+		button:Turn(90, 0, 0)
+		button:Move(0, 1.5, 0)
+		for _, x in { -0.22, 0.22 } do
+			button:Add(ball(Shape, 0.2, 0.2, 0.12, INK, 1), x, 1.5, 0.2)
+		end
+		button:Add(
+			Shape.tube(
+				{ { -0.22, 1.5, 0.3 }, { 0.22, 1.5, 0.3 }, { 0.9, 0.5, 0.2 }, { 0.2, 0, 0.6 } },
+				0.05,
+				{ sides = 3, smooth = 1, colour = CREAM }
+			)
+		)
+		return toon(make, button, nil, { line = 0.07 })
+	end,
+	["toon/made_stardust"] = function(make)
+		local Shape = make.Shape
+		local all = Shape.new()
+		for i, colour in { PURPLE, BLUE, PINK } do
+			local x = (i - 2) * 1.2
+			all:Add(
+				open(
+					Shape,
+					{ { 0, 0 }, { 0.5, 0.15 }, { 0.52, 0.6 }, { 0.14, 1.05 }, { 0.3, 1.35 }, { 0, 1.3 } },
+					colour,
+					6
+				),
+				x,
+				0,
+				0
+			)
+			all:Add(ball(Shape, 0.34, 0.34, 0.22, GOLD, 1), x, 0.55, 0.5)
+		end
+		return toon(make, all, nil, { line = 0.07 })
+	end,
+	["toon/made_net"] = landmark(function(make)
+		local Shape = make.Shape
+		local hoop = {}
+		for i = 0, 10 do
+			local a = i / 10 * 2 * math.pi
+			hoop[i + 1] = { 3 * math.cos(a), 4.8 + 3 * math.sin(a), 0 }
+		end
+		local net = Shape.tube(hoop, 0.3, { sides = 4, smooth = 1, colour = PURPLE })
+		-- the strings stop short of the middle: that is the hole
+		for i = 0, 7 do
+			local a = i / 8 * 2 * math.pi
+			net:Add(Shape.tube({
+				{ 2.9 * math.cos(a), 4.8 + 2.9 * math.sin(a), 0 },
+				{ 1.1 * math.cos(a), 4.8 + 1.1 * math.sin(a), -0.5 },
+			}, 0.08, { sides = 3, smooth = 1, colour = CREAM }))
+		end
+		net:Add(
+			Shape.tube(
+				{ { 1.3, 2.1, 0 }, { 2.6, 0, 0.2 } },
+				0.3,
+				{ sides = 5, smooth = 1, cap = "round", colour = BARK }
+			)
+		)
+		for _, at in { { -3.4, 7.6, GOLD }, { 3.6, 6.4, BLUE }, { -2.9, 1.6, PINK } } do
+			net:Add(ball(Shape, 0.7, 0.7, 0.5, at[3], 1), at[1], at[2], 0.3)
+		end
+		return toon(make, net, nil, { line = 0.1 })
+	end),
+	["toon/made_moon"] = landmark(function(make)
+		local Shape = make.Shape
+		local crescent = moon(Shape, GOLD):Scale(3.6)
+		crescent:Move(0, 4.2, 0)
+		for _, y in { 0.7, -0.5 } do
+			crescent:Add(ball(Shape, 0.4, 0.55, 0.3, INK, 1), -3.3, 4.2 + y, 1.4)
+		end
+		crescent:Add(
+			Shape.tube(
+				{ { -1, 0, 0 }, { -0.4, 0.8, 0 }, { 0.6, 1.1, 0 } },
+				0.35,
+				{ sides = 5, cap = "round", colour = CREAM }
+			)
+		)
+		return toon(make, crescent)
+	end),
 }

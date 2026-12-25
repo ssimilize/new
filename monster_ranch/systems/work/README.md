@@ -138,16 +138,28 @@ What the page asks for and no system offers yet, so it is not there:
 
 Not built: leading the cloud by its string, soap, showering one giant.
 
+## The collector (open)
+
+| work | used | what it does |
+|---|---|---|
+| Lost button | washing line | a thread and a mark lead to the nearest open activity of her land she has never done (else the nearest) |
+| Three pinches of stardust | washing line | for a minute she jumps three times as high. Waits for `Powers:Refresh(player, seconds)` to ready her trick as well; the call is there |
+| Hole in a net | great one, or out in the land standing still, once | everything finished on the tables at home comes in, from anywhere |
+| A moon of your own | stays in the yard | in that yard everybody jumps three times as high |
+
+Not built: stardust in a fight (no call in `Ring`), a net for loose things on the ground (no `Crumbs:Sweep(player, reach)`), the moon growing full
+with a friend there, a thank-you at the end of the thread.
+
 ## Decided here
 
 - Whoever walks in the team pauses at its place and works while the player is away, as large as the home has light for.
 - Another size in the middle of a work: the hours count, not how far she was. So nobody turns nineteen minutes of a kitten into a cake house.
-- Only garden, mill, fetching post, oven, press, dye tub, call tower, post and rain cloud can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
+- Only garden, mill, fetching post, oven, press, dye tub, call tower, post, rain cloud and collector can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
 - The very first great one is there whenever one comes back, after two hours.
 - Each place has its own price, 100 to 600 stars (`Config.PRICE`); none grows dearer because more of them stand. As many as one likes may stand; the step of the home says how many work.
 
 ## Checks
 
 `lune run scripts/test -- work/tests/work work/tests/client work/tests/day work/tests/tables work/tests/press work/tests/fetch work/tests/dye work/tests/tower
-work/tests/post work/tests/rain`; pictures: `python tools/shot.py work/evening
+work/tests/post work/tests/rain work/tests/collector`; pictures: `python tools/shot.py work/evening
 --strip 2 --size 568x320`, `work/places`, `made/made`.
