@@ -8,6 +8,7 @@
 	  Hud:Put(id, build: (info) -> gui, { Back = fn }?) -> () -> ()
 	      a control into its place (Places.luau); -> takes it away. info = { mirror, centre }: is the thumb on the left, and
 	      where the middle of its bow is, in points from its corner. Built again when that changes.
+	      A newer one in the same place covers the one there, which comes back (built anew) when the newer goes; four are kept.
 	      Back: what B and Backspace do there. What waits for an answer is chosen by itself with a pad (Answer.luau)
 	  Hud:Door(leave) -> () -> ()
 	      the way out of something that holds her: the ribbon in the upper right. For activities it is there by itself
@@ -91,6 +92,8 @@ local world: any
 local finger: any, wishes: any, answer: any, trick: any, gift: any, pals: any
 local puts: { [string]: any } = {}
 local quiet: { [string]: boolean } = {}
+local under: { [string]: { any } } = {} -- what a newer one in its place has covered, oldest first
+local KEPT = 4
 local info = Live.Value(nil :: any) -- { mirror, centre }
 
 -- A piece of the hud belongs to the hud, not to the effect that happens to ask for it.
@@ -273,15 +276,10 @@ function Hud:Put(id: string, build: (any) -> any, how: any?): () -> ()
 		task.spawn(error, why) -- heard also when the caller has wrapped it in a pcall: the wheel was silent for a day
 		error(why, 2)
 	end
-	if puts[id] then
-		puts[id].remove()
-	end
 	local put: any = { id = id, out = 1, back = how and how.Back }
 	local destroy: (() -> ())?
-	function put.remove()
-		if puts[id] == put then
-			puts[id] = nil
-		end
+	-- off the glass, for good or until the newer one goes
+	local function down()
 		answer.gone(put)
 		if destroy then
 			destroy()
@@ -290,40 +288,74 @@ function Hud:Put(id: string, build: (any) -> any, how: any?): () -> ()
 		if id == "skip" then
 			Roblox.film(false)
 		end
-		everything()
 	end
-	puts[id] = put
-	if id == "skip" then
-		Roblox.film(true)
-	end
-	free(function()
-		destroy = Make.mount(nil, function()
-			put.spring = Motion.spring(1, 2.4, 0.66, function(out)
-				put.out = out
-				arrange(put)
-			end)
-			Live.Effect(function()
-				local now = info()
-				Live.Untrack(function()
-					put.root = build(now)
-					put.root.ZIndex = 2
-					for name, code in Places[id].keys or {} do
-						local button = if name == "" then put.root else put.root:FindFirstChild(name, true)
-						if button then
-							tag(button, code, Places[id].pad, name ~= "")
-						end
-					end
-					put.root.Parent = layer
-					return nil
+	function put.up()
+		puts[id] = put
+		put.root, put.spring, put.goal, put.out = nil, nil, nil, 1
+		if id == "skip" then
+			Roblox.film(true)
+		end
+		free(function()
+			destroy = Make.mount(nil, function()
+				put.spring = Motion.spring(1, 2.4, 0.66, function(out)
+					put.out = out
+					arrange(put)
 				end)
-				put.root:GetPropertyChangedSignal("Size"):Connect(everything)
-				arrange(put)
+				Live.Effect(function()
+					local now = info()
+					Live.Untrack(function()
+						put.root = build(now)
+						put.root.ZIndex = 2
+						for name, code in Places[id].keys or {} do
+							local button = if name == ""
+								then put.root
+								else put.root:FindFirstChild(name, true)
+							if button then
+								tag(button, code, Places[id].pad, name ~= "")
+							end
+						end
+						put.root.Parent = layer
+						return nil
+					end)
+					put.root:GetPropertyChangedSignal("Size"):Connect(everything)
+					arrange(put)
+				end)
+				return nil
 			end)
-			return nil
+			settle()
+			everything()
 		end)
-		settle()
-		everything()
-	end)
+	end
+	function put.remove()
+		local stack = under[id]
+		if puts[id] ~= put then -- covered, or gone already
+			local at = stack and table.find(stack, put)
+			if at then
+				table.remove(stack, at)
+			end
+			return
+		end
+		puts[id] = nil
+		down()
+		local last = stack and table.remove(stack)
+		if last then
+			last.up()
+		else
+			everything()
+		end
+	end
+	local old = puts[id]
+	if old then
+		local stack = under[id] or {}
+		under[id] = stack
+		table.insert(stack, old)
+		if #stack > KEPT then
+			table.remove(stack, 1)
+		end
+		old.down()
+	end
+	put.down = down
+	put.up()
 	return put.remove
 end
 
