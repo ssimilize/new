@@ -1,0 +1,54 @@
+-- Found by reading (previews/reports/inputs.md, 25 Dec): the lantern of the evening is touched, it has no prompt. On a pad X touches, but as long
+-- as her power is ready X belongs to the power (powers, init: Touch.Keep), and it is ready nearly always: whoever plays with a pad alone
+-- comes to the evening only in the seconds after she has cast it. So it is with all that is only touched: thoughts, beds, the slide of holes.
+-- "control" is green; the other is red until the fault is mended. Whoever mends it may take it along.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Phone = require("../../systems/odd/tests/Phone")
+	local FRAME = 1 / 30
+
+	local function boot()
+		local r = Phone.boot(t, { more = { "home", "work", "powers" } })
+		local h, c, p = r.h, r.c, r.p
+		r:Ranch()
+		local Home, Friends = h:System("Home"), h:System("Friends")
+		if not Home:Find(p, "work_garden") then
+			Home:Add(p, "work_garden", 14, 0)
+		end
+		local id = Friends:Join(p, { line = "budling", stuff = "ink", way = "giveBack", start = 1 })
+		local save = h:Section(p, "Work")
+		save.places.garden = { id = id, size = 0, since = 1, work = 0 }
+		save.first, save.soon = false, false
+		local x, z = Home:Spot(p, 0, 0)
+		r:Go(x, z)
+		h:Advance(21)
+		c:Advance(1.5, FRAME)
+		local evening = c.kernel:Get("Home"):Yard().extras.work_evening
+		local at = evening.at.Position
+		r:Go(at.X + 3, at.Z + 3)
+		c:Advance(2, FRAME)
+		c:UseGamepad(true)
+		c:Advance(0.5, FRAME)
+		expect(evening.On).toBe(false)
+		return c, evening
+	end
+
+	describe("The lantern of the evening with a pad", function()
+		it("control: the same key while her power rests lights it", function()
+			local c, evening = boot()
+			c:Press("ButtonX") -- the power
+			c:Advance(1, FRAME)
+			local first = evening.On
+			c:Press("ButtonX")
+			c:Advance(1, FRAME)
+			expect({ first = first, second = evening.On }).toEqual({ first = false, second = true })
+		end)
+
+		it("X beside it lights it", function()
+			local c, evening = boot()
+			c:Press("ButtonX")
+			c:Advance(1, FRAME)
+			expect(evening.On).toBe(true)
+		end)
+	end)
+end
