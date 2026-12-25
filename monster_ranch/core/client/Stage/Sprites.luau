@@ -446,7 +446,16 @@ function Sprites.new()
 	return self
 end
 
+local missed = {}
+
 function Sprites:Put(instance: any, name: string)
+	if not LIST[name] then -- one picture less, never a step of the hero less
+		if not missed[name] then
+			missed[name] = true
+			warn("[Sprites] nobody has drawn " .. name)
+		end
+		name = "glow"
+	end
 	local content = self._ready[name]
 	local label = instance:IsA("ImageLabel")
 	if content then
