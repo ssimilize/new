@@ -194,18 +194,23 @@ end
 
 -- Under a ranch that walks one is not on it: y says so, where somebody knows it.
 function Home:Owner(x: number, z: number, y: number?): any
-	for _, row in ctx:Global().sites do
-		local owner = row and ctx:PlayerByUserId(row.user)
-		local frame, walks = nil :: CFrame?, false
+	-- Asked for everybody over every ranch: where it is first, who she is only for the one that matches.
+	local now = ctx:Now()
+	for id, row in ctx:Global().sites do
+		local owner = row and owners[row.user]
 		if owner then
-			frame, walks = Home:Frame(owner)
-		end
-		if
-			frame
-			and (frame.X - x) ^ 2 + (frame.Z - z) ^ 2 < Config.FENCE ^ 2
-			and not (walks and y and y < frame.Y - Config.UNDER)
-		then
-			return owner
+			local walks = frames:List(owner, now)[1]
+			local frame = walks or stills[id]
+			if
+				frame
+				and (frame.X - x) ^ 2 + (frame.Z - z) ^ 2 < Config.FENCE ^ 2
+				and not (walks and y and y < frame.Y - Config.UNDER)
+			then
+				local known = ctx:PlayerByUserId(row.user) -- nil while she is still coming in
+				if known then
+					return known
+				end
+			end
 		end
 	end
 	return nil
@@ -2663,8 +2668,7 @@ end
 function Home.PlayerAdded(player, info)
 	local save, session = ctx:Section(player), ctx:Session(player)
 	owners[player.UserId], wakes[player] =
-		player,
-		{
+		player, {
 			left = 2,
 			away = info.awaySeconds,
 			gone = if info.lastSeen > 0 then ctx:Now() - info.lastSeen else 0,
