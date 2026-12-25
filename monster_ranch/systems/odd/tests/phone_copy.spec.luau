@@ -8,6 +8,7 @@ return function(t)
 			local r = Phone.boot(t)
 			local x0, z0 = r:Meadow()
 			r:Go(x0, z0)
+			r:Tap(1) -- she comes as a kitten: three sizes have to be three changes
 			r.c:Advance(1, 1 / 30)
 			expect(r:Begin("extraPlayer")).toBe(true)
 			local run = r.Odd:Now(r.p, "extraPlayer")
@@ -15,13 +16,15 @@ return function(t)
 			expect(r:Until(function()
 				return r:There("odd/tail") == 1
 			end, 4)).toBe(true)
+			expect(r.Big:Size(r.Mount:Lead(r.p))).toBe(1)
 			for _, size in { 0, 1, 2 } do
 				r:Tap(size)
 				r.c:Advance(0.45, 1 / 30)
 			end
-			expect(r:Until(function()
+			local mine = r:Until(function()
 				return r:Friends().extraPlayer ~= nil
-			end, 8)).toBe(true)
+			end, 8)
+			expect(if mine then "mine" else r:Seen("odd/tail")).toBe("mine")
 			expect(r:Friends().extraPlayer).toBe("inklet")
 			r.c:Advance(1, 1 / 30)
 			expect(r:There("odd/tail")).toBe(0)
