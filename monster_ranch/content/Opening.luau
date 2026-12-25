@@ -44,7 +44,6 @@ local LIST: { Row } = {
 	{ id = "small_cup", day = 28, own = 8, need = { winners = 3 }, built = true }, -- friends of hers who have won a fight
 	{ id = "dreams", day = 35, own = 15, guest = true, built = true },
 	{ id = "fluff", day = 42, land = true, built = false },
-	{ id = "champions_return", day = 56, built = false },
 	{ id = "clay", day = 63, land = true, built = false },
 	{ id = "shops", day = 77, need = { step = 5 }, built = true },
 	{ id = "plans", day = 77, built = false }, -- of the whole server

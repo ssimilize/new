@@ -157,7 +157,7 @@ local List: { Row } = {
 		name = "Two who like each other",
 		when = "Nests.Laid",
 		with = { way = "nest" },
-		need = { friends = 3 },
+		need = { pool = 4, friends = 3 },
 		built = true,
 		cap = { 0xFFD1DC, 0xE75480, "hearts" },
 	},
