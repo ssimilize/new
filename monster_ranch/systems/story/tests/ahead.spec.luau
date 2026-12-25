@@ -5,6 +5,36 @@ return function(t)
 	local C = t.Shared("Toon", "Config")
 
 	describe("What she could do and never has", function()
+		it("leads to the rival himself on his road, not to his empty den", function()
+			local names = table.clone(Phone.SERVER)
+			for _, id in { "bag", "caps", "ring", "folk" } do
+				if not table.find(names, id) then
+					table.insert(names, id)
+				end
+			end
+			local h = t.TestKernel.new({ systems = names })
+			local p = h:Join()
+			h:Advance(1)
+			Phone.seen(h, p)
+			for _, line in { "budling", "inklet", "pengling" } do
+				h:System("Friends"):Join(p, { line = line, stuff = "ink", way = "giveBack" })
+			end
+			h:Section(p, "Story").seen.place = true
+			local who
+			for name, one in t.Shared("Folk", "Cast").Muchlings do
+				who = if one.land == "toon" then name else who
+			end
+			local x, z = h:System("Folk"):Where(who)
+			h:System("Mount"):Put(p, x + 100, 0, z, "test")
+			h:Advance(4)
+			local found
+			for _, one in h:Client(p).session.Story.first do
+				found = if one.id == "rival" then one else found
+			end
+			x, z = h:System("Folk"):Where(who)
+			expect(found ~= nil and math.abs(found.x - x) + math.abs(found.z - z) < 60).toBe(true)
+		end)
+
 		it("are the toys near by, and only what she can see", function()
 			local names = table.clone(Phone.SERVER)
 			for _, id in { "bag", "caps", "toon" } do

@@ -62,7 +62,18 @@ local Toon = require(script.Toon)
 local Story = {
 	Name = "Story",
 	Dependencies = { "Big", "Mount", "Land", "Friends", "Bag" },
-	OptionalDependencies = { "Ring", "Wild", "Hold", "Home", "Hills", "Hud", "Plush", "Caps", "Tasks" },
+	OptionalDependencies = {
+		"Ring",
+		"Wild",
+		"Hold",
+		"Home",
+		"Hills",
+		"Hud",
+		"Plush",
+		"Caps",
+		"Tasks",
+		"Folk",
+	},
 	Profile = {
 		Version = 1,
 		Default = function()

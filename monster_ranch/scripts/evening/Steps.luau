@@ -204,7 +204,9 @@ return function(bot, t)
 				end
 			end
 			if hint and hint.x then
-				bot:Walk(hint.x, hint.z, hint.near or 2)
+				bot:Walk(hint.x, hint.z, hint.near or 2, function()
+					return #heard > before -- a straw spits her out somewhere else
+				end)
 			end
 			if hint and hint.set then -- two bodies at once: one of the others stays here, in this size
 				local Friends = bot:Sys("Friends")
