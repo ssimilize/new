@@ -84,6 +84,8 @@ return {
 					chain = o.chain,
 					bones = 3,
 					hold = 0.42,
+					soft = 0.8,
+					along = o.along,
 					stiff = 0.32,
 					damp = 0.5,
 					heavy = 0.5,
@@ -122,6 +124,15 @@ return {
 				if t == 180 then 1.3 else 1.08,
 				{
 					chain = held[group],
+					-- The bones go straight down between those that share them. (Along a wave they lie askew, and the lock
+					-- on the other side of the head began to swing at the crown: in a fall it was a sail.)
+					along = Mane.fall(w, {
+						turn = if group == 0 then 180 else 180 - 73 * side,
+						low = -3,
+						lift = 0.14,
+						spread = 1.2,
+						back = 0.24,
+					}),
 					lift = 0.14,
 					-- Both sides wave alike, as in a mirror.
 					phase = if t == 180 then -0.4 else -1.9,

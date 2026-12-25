@@ -4,7 +4,9 @@
 
 		Mane.set(hair, defaults) -> lock(name, wide, path, options)       hair:Lock with the same options for all of them
 		                       more: rise = false: it stays down when power lifts all hair; hold = 0.4: that share of its way lies
-		                       on the head and never leaves it (long hair, so that nobody is bald in a dive)
+		                       on the head and never leaves it (long hair, so that nobody is bald in a dive); soft = 0.9: so many
+		                       studs above that it begins to follow (without it, hair with one chain for many locks tears there);
+		                       along = path: its bones go this way instead: straight down the middle of all the locks that share them
 		Mane.begin(w, hair, { own, line, shade, deep | dusk, much, lines, calm, light, glint, glintAt }, defaults) -> lock      clean locks in one go;
 		                       glint = 0x: the ring of light of its Fan goes over the locks on the head too (glintAt = 52 degrees up)
 		Mane.fall(w, { turn, low, waves ... }) -> path      a long lock from the crown to the hips
@@ -88,16 +90,18 @@ function Mane.set(hair: any, defaults: any?): (string, any, any, any?) -> any
 			for i = 0, bones do
 				shares[i + 1] = one.hold + (1 - one.hold) * i / bones
 			end
-			one.chain = hair.w:Chain({
+			local chain = hair.w:Chain({
 				name = "lock",
 				above = "neck",
-				points = hair.w.Lock.along(hair.w.Lock.soft(way, 8), shares),
+				points = hair.w.Lock.along(hair.w.Lock.soft(one.along or way, 8), shares),
 				stiff = one.stiff or 0.7,
 				damp = one.damp or 0.5,
 				heavy = one.heavy or 0.25,
 				wind = one.wind or 1,
-				kind = "hair",
+				kind = if one.rise == false then "tail" else "hair",
 			})
+			-- (Where wide locks share one chain, a soft root: some of them hang a stud beside it.)
+			one.chain = if one.soft then hair.w.Bind.chain(chain, one.soft) else chain
 		end
 		local bind = hair:Lock(one)
 		if one.rise == false and type(bind) == "table" then

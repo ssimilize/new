@@ -6,6 +6,9 @@
 		               flat = 1 (how high it is across `up`), up = Vector3, blunt = false (its far end is closed round),
 		               ridge = fn(t) -> factor, round = fn(t, angle) -> factor }) -> Shape, tube
 		tube.at(t) -> CFrame, radius       a place on it: Y along the way, for rings around it
+		tube.near(p) -> t, Vector3         how far along a place of its skin belongs, and the middle there. For a thick tube that bends
+		                                   back beside itself (a hat with a tip that hangs down): the nearest bone is the wrong one there,
+		                                   and the hat is drawn out like gum. Bind the middle, not the place itself
 ]]
 
 local Tube = {}
@@ -89,6 +92,20 @@ function Tube.make(w: any, o: any): (any, any)
 				local x = math.clamp(t, 0, 1) * rings + 1
 				local i = math.min(math.floor(x), rings)
 				return frames[i]:Lerp(frames[i + 1], x - i), radius(t)
+			end,
+			near = function(p: Vector3): (number, Vector3)
+				local best, share, middle = math.huge, 0, p
+				for i = 1, rings do
+					local a, b = frames[i].Position, frames[i + 1].Position
+					local way = b - a
+					local k = math.clamp((p - a):Dot(way) / math.max(way:Dot(way), 1e-9), 0, 1)
+					local t, m = (i - 1 + k) / rings, a + way * k
+					local far = math.abs((p - m).Magnitude - radius(t))
+					if far < best then
+						best, share, middle = far, t, m
+					end
+				end
+				return share, middle
 			end,
 		}
 end

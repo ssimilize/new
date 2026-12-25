@@ -2,7 +2,7 @@
 	Is anything of an outfit drawn out like chewing gum when she moves? lune run systems/hero_wear/tools/stretch dontletgo taketwo
 	Dresses the whole set, lets her stand, run, fall and fly, and names every place where an edge gets much longer than it was sewn:
 	one end hangs on the head, the other on a tail that swings (the two sides of the | in a line). In a picture it is a flat plank without an outline, and one sees it
-	only in the one pose that swings far enough. No name = every set. Prints the place in the bind pose (x: her right, y: up, z: behind).
+	only in the one pose that swings far enough. No name = every set. Prints piece by piece the place in the bind pose (x: her right, y: up, z: behind).
 ]]
 local process = require("@lune/process")
 local fs = require("@lune/fs")
@@ -55,9 +55,11 @@ for set in sets do
 end
 table.sort(names)
 local faults = 0
-for _, set in names do
+-- What her own shirt does under the arms is no fault of an outfit (and hardly one at all): body = the places of a hero without one.
+local body: { [string]: boolean }?
+local function measure(set: string, pieces: { string }): { any }
 	local look = table.clone(PALETTES[set] or PALETTES.stillwet)
-	look.pieces = sets[set]
+	look.pieces = pieces
 	local hero = Wear.dress(look, function(path: string)
 		return Loader.get(home[path])
 	end, false)
@@ -152,28 +154,49 @@ for _, set in names do
 		end
 	end
 	local list = {}
-	for _, one in found do
-		table.insert(list, one)
+	for key, one in found do
+		if not (body and body[key]) then
+			one.key = key
+			table.insert(list, one)
+		end
 	end
 	table.sort(list, function(a, b)
 		return a.by > b.by
 	end)
+	return list
+end
+
+local bare = {}
+for _, one in measure("stillwet", {}) do
+	bare[one.key] = true
+end
+body = bare
+for _, set in names do
+	local list = measure(set, sets[set])
 	print(string.format("%-14s %s", set, if #list == 0 then "good" else #list .. " places are drawn out"))
 	faults += math.min(#list, 1)
-	for i = 1, math.min(#list, 6) do
-		local one = list[i]
-		print(
-			string.format(
-				"    %-6s from %.2f to %.2f studs at %5.2f %5.2f %5.2f   %s",
-				one.pose,
-				one.before,
-				one.after,
-				one.at.X,
-				one.at.Y,
-				one.at.Z,
-				one.what
+	if #list == 0 then
+		continue
+	end
+	-- Whose fault is it? Each piece alone.
+	for _, piece in sets[set] do
+		local own = measure(set, { piece })
+		for i = 1, math.min(#own, 3) do
+			local one = own[i]
+			print(
+				string.format(
+					"    %-22s %-5s from %.2f to %.2f studs at %5.2f %5.2f %5.2f   %s",
+					if i == 1 then piece .. (if #own > 3 then " (" .. #own .. ")" else "") else "",
+					one.pose,
+					one.before,
+					one.after,
+					one.at.X,
+					one.at.Y,
+					one.at.Z,
+					one.what
+				)
 			)
-		)
+		end
 	end
 end
 print(if faults == 0 then "all good" else faults .. " of " .. #names .. " outfits")

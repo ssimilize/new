@@ -196,23 +196,7 @@ return {
 			V(1.92, 1.08, 0.62),
 			V(2.06, 1.36, 0.66),
 		}
-		local droop: any = "neck"
-		if not w.far then
-			local real = {}
-			for i = 4, #way do
-				real[i - 3] = w.M.head + set * way[i]
-			end
-			local swing, chain = Act.swing(
-				w,
-				{ path = real, name = "tip", bones = 4, stiff = 0.44, damp = 0.26, heavy = 0.5, wind = 1.1 }
-			)
-			w:Spot("hattip", chain, real[#real])
-			droop = w.Bind.mix(act.hat, swing, function(x, y, z)
-				local p = back * (V(x, y, z) - w.M.head)
-				return Act.soft((p.Y - 0.9 + math.max(p.X - 0.1, 0) * 1.6) / 0.6)
-			end)
-		end
-		local cone = Tube.make(w, {
+		local cone, tube = Tube.make(w, {
 			path = way,
 			wide = { 1.12, 1.02, 0.88, 0.72, 0.52, 0.34, 0.24, 0.17, 0.12, 0.03 },
 			sides = 16,
@@ -229,6 +213,29 @@ return {
 			)
 			return math.max(fold, (-0.5 * nx * 0.4 - ny * 0.7 - nz * 0.12 - 0.42) * 0.3)
 		end, dusk)
+		local droop: any = "neck"
+		if not w.far then
+			local real = {}
+			for i = 4, #way do
+				real[i - 3] = w.M.head + set * way[i]
+			end
+			local swing, chain = Act.swing(
+				w,
+				{ path = real, name = "tip", bones = 4, stiff = 0.44, damp = 0.26, heavy = 0.5, wind = 1.1 }
+			)
+			w:Spot("hattip", chain, real[#real])
+			-- (Along the cone, not by what is near: its right side is as near to the tip that hangs there as to its own middle.)
+			local function along(x: number, y: number, z: number): (number, Vector3)
+				return tube.near(back * (V(x, y, z) - w.M.head))
+			end
+			droop = w.Bind.mix(act.hat, function(x: number, y: number, z: number, out: any): number
+				local _, middle = along(x, y, z)
+				local p = w.M.head + set * middle
+				return swing(p.X, p.Y, p.Z, out)
+			end, function(x, y, z)
+				return Act.soft((along(x, y, z) - 0.3) / 0.22)
+			end)
+		end
 		put("cone", cone, { bind = droop })
 		-- The band and its buckle.
 		local band = w.Loft.make({
