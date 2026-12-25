@@ -18,7 +18,7 @@ local Skies = require(ReplicatedStorage.Content.Skies) :: any
 
 local CENTRE = Vector2.new(0.5, 0.5)
 local GOLD = Color3.fromRGB(255, 200, 60)
-local CELL, HIGH, PAWS = 88, 42, 8
+local CELL, HIGH, PAWS = 88, 44, 8
 local FLAG = 180 -- seconds the light stays on the way
 
 local HillRows = { HIGH = HIGH }

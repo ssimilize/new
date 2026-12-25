@@ -226,6 +226,24 @@ local function sizeOf(size: any): (any, (any) -> ())
 		end
 end
 
+-- Small things are not there before their cloth is: show(true) when it is painted, or when this device paints none. A page is
+-- there at once in plain colour: its words can already be read.
+local PATIENCE = 4 -- seconds; after that plain colour is better than nothing
+local function patient(art: any, small: () -> boolean, show: (painted: boolean, there: boolean) -> ())
+	local late = false
+	local function look()
+		show(art.Visible, art.Visible or late or not Loom.On or not small())
+	end
+	art:GetPropertyChangedSignal("Visible"):Connect(look)
+	look()
+	if not art.Visible then
+		Motion.after(PATIENCE, function()
+			late = true
+			look()
+		end)
+	end
+end
+
 -- Plain colour below a piece until it is painted, or for good where there are no pictures.
 local function ground(tone: () -> any): any
 	return function()
@@ -266,11 +284,12 @@ function Kit.Patch(props: any): any
 			},
 		})
 	)
-	local function bare()
-		frame.BackgroundTransparency = if art.Visible then 1 else 0.06
-	end
-	art:GetPropertyChangedSignal("Visible"):Connect(bare)
-	bare()
+	patient(art, function()
+		local size = Env.peek(now)
+		return math.min(size.X, size.Y) < 90
+	end, function(painted, there)
+		frame.BackgroundTransparency = if painted or not there then 1 else 0.06
+	end)
 	watch(frame)
 	return frame
 end
@@ -487,11 +506,11 @@ function Kit.Label(props: any): any
 			},
 		})
 	)
-	local function bare()
-		frame.BackgroundTransparency = if art.Visible then 1 else 0.05
-	end
-	art:GetPropertyChangedSignal("Visible"):Connect(bare)
-	bare()
+	patient(art, function()
+		return true
+	end, function(painted, there)
+		frame.BackgroundTransparency = if painted or not there then 1 else 0.05
+	end)
 	return frame
 end
 
@@ -1128,6 +1147,7 @@ end
 -- ─── Buttons ─────────────────────────────────────────────────────────────────────────
 
 local hands: { [any]: (boolean) -> () } = {}
+local pulls: { [any]: (boolean) -> () } = {}
 
 --[[
 	What is pressed. build(on, state) -> root TextButton, art: art is what moves. It is sewn on a little loose: it dips under
@@ -1272,8 +1292,17 @@ function Kit.Pressable(props: any, build: (any) -> (any, any)): any
 			act()
 		end
 	end
+	pulls[root] = function(on: boolean)
+		if props.Pulled then
+			props.Pulled(on)
+		end
+		if on then
+			swing:Kick(160)
+			Env.sound("press", { pitch = 0.8 })
+		end
+	end
 	Live.Cleanup(function()
-		hands[root] = nil
+		hands[root], pulls[root] = nil, nil
 		if down and props.Up then
 			props.Up(root)
 		end
@@ -1311,6 +1340,14 @@ function Kit.Press(gui: any, down: boolean)
 	local hand = hands[gui]
 	if hand then
 		hand(down)
+	end
+end
+
+-- Half out, not yet let go: the first B on a way out that costs something.
+function Kit.Pull(gui: any, on: boolean)
+	local pull = pulls[gui]
+	if pull then
+		pull(on)
 	end
 end
 
@@ -1375,11 +1412,12 @@ function Kit.Button(props: any): any
 		end, function()
 			return { tone = tone(), kind = "button" }
 		end, { Name = "Cloth", ZIndex = 0 })
-		local function bare()
-			art.BackgroundTransparency = if skin.Visible then 1 else 0
-		end
-		skin:GetPropertyChangedSignal("Visible"):Connect(bare)
-		bare()
+		patient(skin, function()
+			return true
+		end, function(painted, there)
+			art.BackgroundTransparency = if painted then 1 else 0
+			art.Visible = there -- the drawing does not lie on nothing either
+		end)
 		local inside = {}
 		if props.Icon then
 			table.insert(
@@ -1596,7 +1634,12 @@ function Kit.Page(props: any): any
 	}))
 end
 
-function Kit.Ribbon(props: any): any
+function Kit.Ribbon(given: any): any
+	local props = table.clone(given)
+	local out = Live.Value(0)
+	props.Pulled = function(on: boolean)
+		out(if on then 1 else 0)
+	end
 	return Kit.Pressable(props, function(on)
 		local art = Make("Frame", {
 			Name = "Art",
@@ -1609,7 +1652,7 @@ function Kit.Ribbon(props: any): any
 				BackgroundTransparency = 1,
 				Size = UDim2.fromScale(1, 1),
 				Position = function()
-					return UDim2.fromOffset(0, 20 * (read(props.Pull) or 0))
+					return UDim2.fromOffset(0, 20 * math.max(read(props.Pull) or 0, out()))
 				end,
 				Children = {
 					painted(function()
@@ -1751,7 +1794,9 @@ end
 function Kit.Attach(context: any)
 	ctx = context
 	LINES = ReplicatedStorage.Systems.Hud:FindFirstChild("Outlines")
-	ctx:OnStep(Loom.step, { name = "Hud.Loom" })
+	ctx:OnStep(function()
+		Loom.step()
+	end, { name = "Hud.Loom" })
 	local GuiService = game:GetService("GuiService")
 	local function large()
 		local ok, want = pcall(function()

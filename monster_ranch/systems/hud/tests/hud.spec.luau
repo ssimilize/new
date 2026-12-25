@@ -276,7 +276,11 @@ return function(t)
 			busy = "task"
 			expect({ now("ladder"), now("map"), now("wake") }).toEqual({ false, false, true })
 			c:Press("ButtonB")
-			expect(asked).toEqual({}) -- the first one only chooses the ribbon
+			expect(asked).toEqual({}) -- the first one only pulls the ribbon half out,
+			expect(c:Selected()).toBeNil() -- and the A of the next leap does not leave
+			c:Advance(3.5) -- it has gone back up
+			c:Press("ButtonB")
+			expect(asked).toEqual({})
 			c:Press("ButtonB")
 			expect(asked).toEqual({ "Tasks.Leave" })
 			c:Click(Hud:Find("wake"))
@@ -303,7 +307,7 @@ return function(t)
 			expect(Hud:Find("wake").AbsolutePosition.X > 400).toBe(true)
 			Hud:Quiet("fight", true)
 			c:Advance(1)
-			expect(Hud:Find("wake").AbsolutePosition.X < 200).toBe(true)
+			expect(Hud:Find("wake").AbsolutePosition.X > 400).toBe(true) -- upper right, where a way out always hangs
 			Hud:Quiet("fight", false)
 			local off = Hud:Put("skip", function()
 				return Hud.Kit.Ribbon({ Icon = "skip" })
@@ -311,6 +315,54 @@ return function(t)
 			expect(Hud.Roblox.Filming).toBe(true) -- no chat over the film
 			off()
 			expect(Hud.Roblox.Filming).toBe(false)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("chooses nothing in the tray while she builds: A belongs to the lawn", function()
+			local c, Hud = boot(t.Roblox.Vector2.new(568, 320))
+			c:UseGamepad(true)
+			local function tray()
+				return Hud:Put("tray", function()
+					return c.kernel.Core.UI.Make("Frame", {
+						Size = t.Roblox.UDim2.fromOffset(60, 60),
+						Children = {
+							Hud.Kit.Button({ Name = "Bag", Icon = "bag", Size = 54, Do = function() end }),
+						},
+					})
+				end)
+			end
+			Hud:Quiet("build", true)
+			local off = tray()
+			c:Advance(1.5)
+			expect(c:Selected()).toBeNil()
+			off()
+			Hud:Quiet("build", false)
+			tray()
+			c:Advance(1.5)
+			expect(c:Selected() and c:Selected().Name).toBe("Bag")
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("shows nothing flat before a picture is painted, and plain cloth where none ever comes", function()
+			local c, Hud, Kit = boot()
+			Kit.Loom.On = true
+			Kit.Loom.step = function() end -- pictures, but nobody paints them
+			Hud:Put("power", function()
+				return Kit.Button({ Name = "Power", Icon = "bolt", Size = 54, Do = function() end })
+			end)
+			local function flat(root): number
+				local n = 0
+				for _, one in root:GetDescendants() do
+					if one:IsA("GuiObject") and one.Visible and one.BackgroundTransparency < 0.9 then
+						n += 1
+					end
+				end
+				return n
+			end
+			c:Advance(1)
+			expect(flat(Hud:Find("power"))).toBe(0)
+			c:Advance(4)
+			expect(flat(Hud:Find("power")) > 0).toBe(true)
 			expect(c:Problems()).toEqual({})
 		end)
 

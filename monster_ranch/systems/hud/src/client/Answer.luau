@@ -4,19 +4,21 @@
 	  Keys: left, right or Enter choose it in the place "ring", where she is held anyway.
 	  B or Backspace: the way out of whatever is on top: Hud:Put(.., { Back = fn }), else the button Places names as `back`
 	  (the kind answer: nobody loses a friend by it). Where it would cost something (Places: twice) the first one only
-	  chooses the ribbon, the second one pulls it.
+	  pulls the ribbon half out, the second one all the way. It is never chosen: A may be the leap of what is being played.
+	  While she builds, A belongs to the lawn: nothing in the tray is chosen, the cross walks there when it is pressed.
 	In a fight the cross of a pad belongs to the sizes: nothing is chosen there.
 ]]
 
 local GuiService = game:GetService("GuiService")
 
 local WAIT = 3 -- looks (8 a second) until it is chosen: the A that ended what was before is up again
-local AGAIN = 3 -- seconds a ribbon stays chosen
+local AGAIN = 3 -- seconds a ribbon hangs half out
 
 return function(tools: any): any
 	local Env, Kit, Places, puts = tools.Env, tools.Kit, tools.Places, tools.puts
 	local Answer = {}
 	local ORDER = { "feel", "ring", "tray", "wake" }
+	local half: any = nil -- the ribbon that hangs half out
 	local left = false -- something has just closed itself with the same press
 
 	local function seen(gui: any, root: any): boolean
@@ -90,6 +92,8 @@ return function(tools: any): any
 					put.looks = (put.looks or 0) + 1
 					if at and at:IsDescendantOf(put.root) then
 						put.chose = at
+					elseif tools.building() then
+						fence(put.root)
 					elseif put.looks > WAIT and not (put.chose and seen(put.chose, put.root)) then
 						choose(put)
 					end
@@ -133,16 +137,20 @@ return function(tools: any): any
 				if place.twice and way == nil and put.root:IsA("GuiButton") then
 					way = put.root
 				end
-				if place.twice and way and GuiService.SelectedObject ~= way then
-					GuiService.SelectedObject = way
+				if place.twice and way and half ~= way and GuiService.SelectedObject ~= way then
+					half = way
+					Kit.Pull(way, true)
 					task.delay(AGAIN, function()
-						if GuiService.SelectedObject == way then
-							GuiService.SelectedObject = nil
+						if half == way then
+							half = nil
+							Kit.Pull(way, false)
 						end
 					end)
 				elseif put.back then
+					half = nil
 					put.back()
 				elseif way then
+					half = nil
 					Kit.Press(way, true)
 					Kit.Press(way, false)
 				end

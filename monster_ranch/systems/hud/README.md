@@ -129,7 +129,7 @@ press the button named under `back` in `Places.luau`, or your own: `Hud:Put("tra
 `Hud:Door(leave)` hangs the ribbon upper right for something that holds her; for activities (`session.Tasks.now`) it is there by itself and asks `Tasks.Leave`. There B chooses the ribbon
 and a second B pulls it. While `Mount:Busy()` gives a reason the hud does not know, ladder, team and map step aside.
 Letters on buttons come from `Keys.luau` (`keys` in `Places.luau`): on a French keyboard it is the French letter.
-The way out of a fight hangs upper LEFT: at 568x320 it lay over the power button. Roblox's list of players is off, its chat is closed and away while the place `skip` is used.
+The way out hangs upper right, in a fight too (the lead, 25 Dec); a first B pulls it half out for three seconds, the second one all the way, and it is never the chosen button. Roblox's list of players is off, its chat is closed and away while the place `skip` is used.
 `Hud:Weather{ Made, Thanks }`: the last page of the book. `tests/walk.spec.luau` walks through every page and tray with a pad only and with keys only.
 
 ## What one has learned, what one has won

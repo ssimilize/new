@@ -7,7 +7,7 @@
 	  friend  only for somebody who has a friend to ride
 	  thumb   it changes sides for left-handed players
 	  asks    somebody waits for an answer: with a pad its first button (`first`: this one) is chosen by itself (Answer.luau)
-	  back    B and Backspace press the first of these that is there; twice: the first B only chooses it
+	  back    B and Backspace press the first of these that is there; twice: the first B only pulls it half out
 	  keys    the letters on its buttons for who plays with a keyboard: [name of the button, "" = the place itself]
 	  fight   where it stands in a fight instead
 	  A place that is not built in this table: Hud:Put says so and does nothing.
@@ -64,8 +64,6 @@ local Places = {
 		hides = Vector2.new(0, -120),
 		stays = { dream = true, fight = true, task = true, held = true, hold = true },
 		twice = true,
-		-- the thumb is at the power, right below: whoever slips must not run away
-		fight = { at = Vector2.new(0, 0), off = Vector2.new(6, 10), bar = true },
 	},
 	-- the ring of feelings around her (systems/hero): it closes itself with B
 	feel = { at = Vector2.new(0.5, 0.5), off = Vector2.zero, hides = Vector2.zero, asks = true, own = true },

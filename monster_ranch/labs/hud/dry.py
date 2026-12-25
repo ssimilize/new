@@ -2,7 +2,7 @@
 has nothing but the interface (no worlds, monsters, sound). Seconds and some hundred MB instead of minutes and gigabytes.
 
     python labs/hud/dry.py <scene in systems/hud/preview> [--size 568x320] [--scale 2] [--strip 3] [--out folder]
-    python labs/hud/dry.py --test            the specs of systems/hud in the same copy
+    python labs/hud/dry.py --test [words]    the specs of systems/hud in the same copy, or only those with these words
 """
 import argparse, json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -34,7 +34,7 @@ parser.add_argument("--size", default="568x320")
 parser.add_argument("--scale", default="")
 parser.add_argument("--strip", type=int, default=3)
 parser.add_argument("--out")
-parser.add_argument("--test", action="store_true")
+parser.add_argument("--test", nargs="?", const="hud")
 o = parser.parse_args()
 began = time.time()
 work = Path(tempfile.mkdtemp(prefix="hud-dry-"))
@@ -43,7 +43,7 @@ try:
     lune = str(Path.home() / ".rokit/bin/lune.exe")
     out = Path(o.out).resolve() if o.out else ROOT / "build/shots" / f"dry_{o.scene}_{o.size}"
     if o.test:
-        code = subprocess.run([lune, "run", "scripts/test", "--", "hud", "--jobs", "1", "--limit", "300"], cwd=work / "game").returncode
+        code = subprocess.run([lune, "run", "scripts/test", "--", o.test, "--jobs", "1", "--limit", "300"], cwd=work / "game").returncode
         print(f"{time.time() - began:.0f} s")
         sys.exit(code)
     width, height = o.size.split("x")

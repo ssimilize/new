@@ -1122,6 +1122,9 @@ function Hud.Init(context)
 		Places = Places,
 		puts = puts,
 		hushed = hushed,
+		building = function()
+			return quiet.build
+		end,
 		-- a page or a question has the keys, and in a fight the cross is for the sizes
 		busy = function()
 			return quiet.fight or ctx.Router:Current() ~= nil or Env.Layer.Top:FindFirstChild("Ask") ~= nil

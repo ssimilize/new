@@ -653,6 +653,11 @@ return function(ctx: any, Kit: any, tools: any): any
 				if box and x > box.Min.X - 34 and x < box.Max.X + 34 and y > box.Min.Y then
 					x = if box.Min.X > size.X / 2 then box.Min.X - 34 else box.Max.X + 34
 				end
+				for _, held in tools.fingers() do -- a thumb that sets out to walk or to jump presses nothing
+					if x + 34 > held.Min.X and x - 34 < held.Max.X and y - 18 > held.Min.Y then
+						x = if held.Min.X < size.X / 2 then held.Max.X + 38 else math.min(x, held.Min.X - 38)
+					end
+				end
 				shown.look = (shown.look or 0) - dt
 				if shown.look <= 0 then
 					shown.look = 0.3

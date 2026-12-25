@@ -172,6 +172,10 @@ return {
 				for _, state in if ok and states then states else {} do
 					if state.KeyCode == Enum.KeyCode.Thumbstick2 and state.Position.Magnitude > 0.2 then
 						turn(state.Position.X * dt * 130, -state.Position.Y * dt * 80)
+					elseif state.KeyCode == Enum.KeyCode.ButtonR2 and state.Position.Z > 0.1 then -- as far as it is pressed
+						closer(math.exp(-dt * 1.4 * state.Position.Z))
+					elseif state.KeyCode == Enum.KeyCode.ButtonL2 and state.Position.Z > 0.1 then
+						closer(math.exp(dt * 1.4 * state.Position.Z))
 					end
 				end
 			end, { name = "Photo", hz = 60 })
