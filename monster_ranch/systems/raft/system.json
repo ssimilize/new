@@ -1,0 +1,30 @@
+{
+	"id": "raft",
+	"name": "Raft",
+	"purpose": "Uncle Bob, a giant who swims on his back through the Jelly Lagoon with you on his belly: weight steers, a leaf is a sail, a tail over the edge is a fishing line, five of twelve islets are out each day.",
+	"lane": "lead",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": [
+		"big",
+		"bag",
+		"jelly",
+		"land",
+		"mount"
+	],
+	"api": [
+		"server Raft:Aboard() -> { player }",
+		"server Raft:Where(now) -> CFrame",
+		"shared Course, Body, Swim: the pure rules"
+	],
+	"events": [],
+	"extension_points": [
+		"an islet is a row in shared/Isles and one recipe",
+		"a catch is a row in shared/Catch"
+	],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 0.5,
+		"instances": 150
+	}
+}
