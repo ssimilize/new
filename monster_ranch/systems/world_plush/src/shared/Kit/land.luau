@@ -602,7 +602,11 @@ return {
 		local cloud = Shape.puff(
 			{ { 0, 0, 0, 8 }, { 10, -1.4, 1, 6 }, { -9.6, -1, -1, 6.4 }, { 3, 5.4, 0, 6 }, { -4, -4, 2, 5 } },
 			{ detail = 3, blend = 1 }
-		):Paint(Plush.WHITE)
+		):Paint(
+			function(_, y) -- one mostly sees them from below: rosy there, or they hang in the sky like rocks
+				return Shape.Colour.mix(0xFFB9D6, Plush.WHITE, math.clamp((y + 9) / 11, 0, 1))
+			end
+		)
 		cloud:Add(Plush.star(Shape, 3.4, BUTTER):Turn(10, 0, 14), -5, 1.4, 6.6)
 		return Plush.plain(make, cloud)
 	end,

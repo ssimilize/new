@@ -44,7 +44,12 @@ local TINY: { [string]: { any } } = {
 		{ "toon/tiny_crumb", 0.014, 1 },
 		{ "toon/tiny_luck", 0.001, 1.1 },
 	},
-	jelly = { { "jelly/decor_gum", 0.08, 1.4 }, { "jelly/star", 0.012, 0.5 }, { "jelly/cherry", 0.03, 0.25 } },
+	jelly = {
+		{ "jelly/tiny_sprinkle", 0.13, 1.5 },
+		{ "jelly/decor_gum", 0.05, 1.4 },
+		{ "jelly/star", 0.012, 0.5 },
+		{ "jelly/cherry", 0.03, 0.25 },
+	},
 	clay = { { "clay/clod", 0.08, 0.4 }, { "clay/star", 0.01, 0.4 } },
 	plush = { { "plush/decor_pin", 0.05, 1.2 }, { "plush/yarn", 0.03, 0.35 }, { "plush/star", 0.01, 0.5 } },
 	foil = { { "foil/star", 0.04, 0.6 } },
@@ -304,10 +309,16 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 			name = "toon/tuft_tall"
 		end
 	end
+	if id == "jelly" and not blossoms and a > 0.94 then -- somebody has rolled this one in sugar
+		name = "jelly/tuft_sugar"
+	end
 	if id == "plush" and not blossoms then
 		d = 0.45 + 0.55 * d -- loops of one size, more or less
 	end
 	local scale = step.low + (step.high - step.low) * d * d
+	if (id == "jelly" or id == "plush") and not blossoms then
+		scale *= 0.72 -- a gumdrop and a loop of yarn fill what a blade of grass only crosses
+	end
 	if mown then
 		scale = math.min(scale, OVER / (HIGH[string.match(name, "/(.+)$")] or TUFT))
 	end

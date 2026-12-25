@@ -81,43 +81,64 @@ local function blossoms(colours: { number }, petals: number, size: number): any
 	end
 end
 
--- Wisps of felt, as a needle pulls them out of a cloth: low, soft, curled outwards. The foot has the colour of the ground, the end is a
--- tenth lighter: from three steps away it is the ground that is soft, not something that lies on it.
-local WISP = {
-	{ 1.7, 0.22, 0.45, 80 },
-	{ 1.35, 0.2, 0.95, 140 },
-	{ 1.45, 0.2, 1, 20 },
-	{ 1.1, 0.19, 1.05, 205 },
-	{ 1.2, 0.19, 1.1, 265 },
-	{ 1.05, 0.19, 1.1, 325 },
-}
+-- The pile of a carpet: loops of thick yarn, each from the cloth into the cloth, so there is no end to it and nothing sharp. The foot has
+-- the colour of the ground, the bow is lighter: from three steps away it is the ground that is soft, not something that lies on it.
+local LOOPS = { { 0, 0, 1.75, 0.62, 15 }, { 0.85, 0.55, 1.3, 0.5, 80 }, { -0.8, 0.6, 1.15, 0.5, -50 } } -- x, z, high, half as wide, turn
 local function pile(colour: number): any
 	return function(make)
-		local tip = make.Shape.Colour.mix(colour, 0xFFFFFF, 0.24)
-		return { make.Craft.piece(tuft(make.Shape, WISP, colour, tip, 0.9), "SmoothPlastic") }
+		local Shape = make.Shape
+		local tip = Shape.Colour.mix(colour, 0xFFFFFF, 0.3)
+		local out = Shape.new()
+		for _, l in LOOPS do
+			local bow = {}
+			for i = 0, 6 do -- wider above than at its foot, and it leans a little
+				local a = math.pi * i / 6
+				local up = math.max(0, math.sin(a))
+				bow[i + 1] = {
+					-math.cos(a) * l[4] * (0.62 + 0.5 * up),
+					-0.25 + (l[3] + 0.25) * up ^ 0.8,
+					0.3 * up * up,
+				}
+			end
+			local loop = Shape.tube(bow, 0.27, { sides = 5, smooth = 0, colour = colour, soft = 180 })
+			loop:Paint(function(_, y)
+				return Shape.Colour.mix(colour, tip, math.clamp(y / l[3], 0, 1))
+			end)
+			out:Add(loop:Turn(0, l[5], 0), l[1], 0, l[2])
+		end
+		return { make.Craft.piece(out, "SmoothPlastic") }
 	end
 end
 
-local function drops(colour: number): any
+-- Three gumdrops as somebody has set them down: fat below, a round head, and lighter towards the top as if light came through. In the
+-- shade of its two neighbours the foot is a step deeper. With sugar: a white crust over the head.
+local DROPS = { { 0, 0, 2.3, 1.2 }, { 1.75, 0.85, 1.55, 0.95 }, { -1.35, 1.2, 1.1, 0.8 } }
+local DOME = { { 0, 1 }, { 0.44, 0.93 }, { 0.8, 0.66 }, { 1, 0.24 }, { 0.86, -0.12 } }
+local function drops(colours: { number }, sugar: boolean?): any
 	return function(make)
 		local Shape = make.Shape
+		local mix = Shape.Colour.mix
 		local out = Shape.new()
-		for _, d in { { 0, 0, 2.6, 1.1 }, { 1.2, 0.6, 1.7, 0.9 }, { -1, 0.8, 1.3, 0.8 } } do
-			out:Add(
-				Shape.lathe({
-					{ 0, d[3] },
-					{ d[4] * 0.35, d[3] * 0.72 },
-					{ d[4] * 0.95, d[3] * 0.3 },
-					{ d[4] * 0.7, -0.2 },
-				}, { sides = 7, smooth = 1, soft = 180, colour = colour, open = true }),
-				d[1],
-				0,
-				d[2]
-			)
+		for i, d in DROPS do
+			local colour = colours[i]
+			local deep, light = mix(colour, 0x3A1E8C, 0.16), mix(colour, 0xFFFFFF, 0.62)
+			local ring = {}
+			for k, p in DOME do
+				ring[k] = { p[1] * d[4], p[2] * d[3] }
+			end
+			local drop = Shape.lathe(ring, { sides = 8, soft = 180, colour = colour, open = true })
+			drop:Paint(function(x, y, z)
+				local t = math.clamp(y / d[3], 0, 1)
+				-- the crust runs down in tongues: at every other edge a ring lower
+				if sugar and t > (if math.sin(math.atan2(z, x) * 4 + 0.8) > 0 then 0.6 else 0.2) then
+					return 0xFFF4FA
+				end
+				return if t < 0.3
+					then mix(deep, colour, t / 0.3)
+					else mix(colour, light, ((t - 0.3) / 0.7) ^ 1.3)
+			end)
+			out:Add(drop:Turn(i * 6 - 10, i * 50, 0), d[1], 0, d[2])
 		end
-		out:Paint(function(_, y)
-			return Shape.Colour.mix(colour, 0xFFFFFF, 0.36 * math.clamp(y / 2.6, 0, 1))
-		end)
 		return { make.Craft.piece(out, "SmoothPlastic") }
 	end
 end
@@ -217,10 +238,30 @@ return {
 		end
 		return { make.Craft.piece(out, "SmoothPlastic") }
 	end,
-	-- Three drops that stand up.
-	["jelly/tuft"] = drops(0x35DDC2),
-	["jelly/tuft_pink"] = drops(0xFF9CC4),
-	["jelly/tuft_lilac"] = drops(0xB690FF),
+	-- Sprinkles that somebody has lost: a dozen little rods, flat on the ground, no two of a colour side by side.
+	["jelly/tiny_sprinkle"] = function(make)
+		local Shape = make.Shape
+		local out = Shape.new()
+		local colours = { 0xFF5FA6, 0xFFE27A, 0xFFFFFF, 0xB690FF, 0xFF7F3E, 0x5FA8FF }
+		for i = 0, 11 do
+			local a, far = i * 2.39996, 0.42 * math.sqrt(i + 0.4)
+			out:Add(
+				Shape.tube(
+					{ { 0, 0, -0.24 }, { 0, 0, 0.24 } },
+					0.085,
+					{ sides = 5, colour = colours[i % 6 + 1], soft = 180 }
+				):Turn(0, i * 77, 0),
+				math.cos(a) * far,
+				0.07,
+				math.sin(a) * far
+			)
+		end
+		return { make.Craft.piece(out, "SmoothPlastic") }
+	end,
+	["jelly/tuft"] = drops({ 0x35DDC2, 0x7BF0B4, 0xFFE27A }),
+	["jelly/tuft_pink"] = drops({ 0xFF9CC4, 0xFF6FA8, 0xFFE3F2 }),
+	["jelly/tuft_lilac"] = drops({ 0xB690FF, 0x8FB8FF, 0xFF9CC4 }),
+	["jelly/tuft_sugar"] = drops({ 0xFFB23E, 0xFF7F6E, 0xFF6FA8 }, true),
 	["clay/tuft"] = function(make)
 		local Shape = make.Shape
 		return {

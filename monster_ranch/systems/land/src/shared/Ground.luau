@@ -307,6 +307,23 @@ local function quilted(x: number, z: number): (number, number)
 	return around, 14 + 3.4 * math.cos(6 * math.atan2(p, q)) - r -- a flower
 end
 
+-- What a spoon has drawn into the glaze of Jelly: here and there a swirl as on a lolly, in studs from its line, above 0 inside.
+local SWIRL, ARM = 104, 21 -- studs from one to the next at most; from arm to arm
+local function swirled(x: number, z: number): number
+	local a, b = floor(x / SWIRL), floor(z / SWIRL)
+	local n = (a * 73 + b * 151 + a * b * 31) % 100
+	if n > 74 then
+		return -1
+	end
+	local r = 25 + n % 14
+	local room = SWIRL - 2 * r - 6
+	local p = x - a * SWIRL - r - 3 - room * (n % 17 / 17)
+	local q = z - b * SWIRL - r - 3 - room * (n % 11 / 11)
+	local far = sqrt(p * p + q * q)
+	local turn = if n % 2 == 0 then 1 else -1
+	return min(r - far, ARM / 6 * math.sin(2 * math.pi * far / ARM + turn * math.atan2(q, p)))
+end
+
 -- The second green of a meadow; where a land has three, it is the dark one on the slopes, so that one sees the hills.
 local function dark(look: any, x: number, z: number, slope: number): number
 	if look.clover then
@@ -570,6 +587,9 @@ function Ground.Draw(
 		much = min(much, free * 25)
 		put(290, much, Palette.Field[id][1])
 		put(291, min(much, swirl), Palette.Field[id][2])
+	end
+	if id == "jelly" and free > 0 and h > 4 and slope < 0.5 then
+		put(295, swirled(x, z), 0)
 	end
 	if look.weave == "quilt" then -- slot 0: only its stitches
 		if free > 0 and h > 4 then

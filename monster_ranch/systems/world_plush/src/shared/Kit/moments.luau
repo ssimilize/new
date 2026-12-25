@@ -271,6 +271,41 @@ return {
 				)
 				-- Feet.
 				box:Add(Plush.cushion(Shape, 34, 18, 50, MINT, 2.6, 2), side * 48, -80, -20)
+				-- Its bare side: a patch where it once had a hole, sewn on all round, and the label with its three signs.
+				local patch = Shape.new()
+				patch:Add(
+					Shape.box(
+						Vector3.new(4, 52, 30),
+						{ round = 1.6, steps = 1, colour = if side == 1 then CORAL else BERRY }
+					)
+				)
+				for i = 0, 13 do
+					local up, along
+					if i < 8 then
+						up, along = (i % 4 - 1.5) * 13, if i < 4 then -16 else 16
+					else
+						up, along = if i < 11 then -27 else 27, (i % 3 - 1) * 10
+					end
+					patch:Add(
+						Shape.box(
+							if i < 8 then Vector3.new(2.4, 2.2, 7) else Vector3.new(2.4, 7, 2.2),
+							{ colour = CREAM }
+						):Minor(),
+						1.6 * side,
+						up,
+						along
+					)
+				end
+				box:Add(patch:Turn(side * 11, 0, 0), side * 74.5, 18, -26)
+				box:Add(Shape.box(Vector3.new(2.4, 20, 14), { colour = CREAM }), side * 75.5, -42, -34)
+				for i = -1, 1 do
+					box:Add(
+						Shape.box(Vector3.new(1.4, 3, 8 - 2 * i), { colour = Plush.INK }):Minor(),
+						side * 77,
+						-42 + i * 6,
+						-34
+					)
+				end
 			end
 			-- The rubber lip of the door, the door itself open to the side.
 			local lip, door = {}, {}
