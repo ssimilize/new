@@ -36,8 +36,12 @@ return function(t)
 
 			camera.CFrame = g.CFrame.new(0, 12, 90)
 			Help.steps(c, 1 / 60)
-			expect(select(2, faded(big)) > 0.5).toBe(true) -- softly
-			Help.steps(c, 0.5)
+			expect(faded(big)).toBe(1) -- a moment longer, then all of her at once: half of her would be torn ink
+			for _ = 1, 30 do
+				Help.steps(c, 1 / 60)
+				local least, most = faded(big)
+				expect(least == most and (most == 0 or most == 1)).toBe(true)
+			end
 			expect(select(2, faded(big))).toBe(0)
 			expect(Critters.World.inside.Count).toBe(0)
 

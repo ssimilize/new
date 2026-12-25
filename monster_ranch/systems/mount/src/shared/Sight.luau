@@ -9,21 +9,25 @@
 			rig = { up, ahead (what is looked at, over her feet and in front of them), far, pitch (degrees), fov, rush, lag }
 		Sight.from(rig, focus, yaw, pitch, height) -> Vector3      where the eye wants to be; pitch: radians away from the rig's
 		Sight.rise(look, rig, focus, yaw, pitch, now) -> degrees   so much higher it has to be, to look over what is in its way
-		Sight.clear(look, focus, from) -> share, { [thing] = true }, least, most
+		Sight.clear(look, focus, from, alone?) -> share, { [thing] = true }, least, most
 			share of the way from the focus on which the eye has a free line; the things on it that have to be seen through.
 			More than 1: the focus is inside a body and the eye steps back until it is out of the fur.
 			A body that is large is never between them; one of her own size only never around the eye. Between least and most
-			(shares too) nobody's body is: there the eye may be at every moment, however softly it moves.
-		Sight.inside(look, at, pad?) -> boolean                    is this place in somebody's body
+			(shares too) nobody's body is. alone: `share` and the things as if no body were there.
+		Sight.wall(look, focus, dir, far, at, later) -> studs      so far the eye may go before a body, as they all stand in `later`
+			seconds: whoever walks, grows or is about to be large (vx, vz, grows, goal) comes before the eye has to jump. at: where
+			it wants to be, up to far: one of her own size only counts when the eye would be in it. Who is around the focus does not
+		Sight.blocks(focus, dir, at, body) -> boolean              is this body around the eye there, or large and before it
+		Sight.inside(look, at, pad?) -> boolean                    is this place in somebody's body; Sight.within(body, at, pad): in this one
 		Sight.air(look, rig, focus, yaw, pitch) -> yaw             the way to look nearest to `yaw` in which the eye has air: she became
 			a kitten between the feet of a hill
 		Sight.hull(line, form) -> hull | nil                       where such a body is solid (shared/Hulls), once
 		Sight.follow(chase, yaw, ahead, k, dt) -> yaw              the picture comes round behind her who runs towards `ahead`, slowly
 			chase = {} at first; k = 0..1 how much. A thumb held to the side is always to the side of the picture: the picture
 			would go round and round after it. Only what brings it no nearer to her counts, and after Config.CHASE it stays.
-		look = { solids, tall, height = fn(x, z), bodies = { body }, through = fn(thing) -> boolean }
+		look = { solids, tall, height = fn(x, z), bodies = { body }, through = fn(thing) -> boolean, skip = { [critter] = true }? }
 			body = { x, z, r, low, high, large }: an upright drum, or { x, y, z, rx, rz, tall, large, hull }: her feet, where her right
-			hand is, her height
+			hand is, her height; vx, vz, grows = studs a second, goal = the height she is about to have (all four may be missing)
 
 	A thing that is thin or small is seen through. Before a large one the eye comes forward, unless that would put it on her neck:
 	then it is seen through as well. Ground is never seen through; there the eye rises.
@@ -152,24 +156,40 @@ local enters: { number }, leaves: { number }, larges: { boolean } = {}, {}, {}
 local one = { x = 0, z = 0, r = 0, low = 0, high = 0 }
 
 -- Where the line is in this body: written behind the first `count` of the three lists; how many there are now.
-local function cross(focus: Vector3, dir: Vector3, body: any, pad: number, count: number): number
+local function cross(
+	focus: Vector3,
+	dir: Vector3,
+	body: any,
+	pad: number,
+	count: number,
+	later: number
+): number
 	local hull, tall = body.hull, body.tall
+	local bx, bz = body.x, body.z
+	if later > 0 then
+		bx += (body.vx or 0) * later
+		bz += (body.vz or 0) * later
+		if tall then
+			tall = max(body.goal or 0, tall + (body.grows or 0) * later)
+		end
+	end
 	if not hull then
-		local enter, leave = drum(focus, dir, body, pad)
+		one.x, one.z, one.r, one.low, one.high = bx, bz, body.r, body.low, body.high
+		local enter, leave = drum(focus, dir, one, pad)
 		if enter then
 			count += 1
 			enters[count], leaves[count], larges[count] = enter, leave, body.large == true
 		end
 		return count
 	end
-	one.x, one.z, one.r = body.x, body.z, hull.r * tall
+	one.x, one.z, one.r = bx, bz, hull.r * tall
 	one.low, one.high = body.y + hull.low * tall, body.y + hull.high * tall
 	if not drum(focus, dir, one, pad) then
 		return count
 	end
 	local rx, rz = body.rx, body.rz
 	for _, row in hull.rows do
-		one.x, one.z = body.x + (row.x * rx - row.z * rz) * tall, body.z + (row.x * rz + row.z * rx) * tall
+		one.x, one.z = bx + (row.x * rx - row.z * rz) * tall, bz + (row.x * rz + row.z * rx) * tall
 		one.r = row.r * tall
 		one.low, one.high = body.y + row.low * tall, body.y + row.high * tall
 		local enter, leave = drum(focus, dir, one, pad)
@@ -181,7 +201,94 @@ local function cross(focus: Vector3, dir: Vector3, body: any, pad: number, count
 	return count
 end
 
-function Sight.clear(look: any, focus: Vector3, from: Vector3): (number, { [any]: boolean })
+-- The way along `dir` between the bodies, in studs: from `out` (0: the focus is in nobody) to `wall`.
+local function air(look: any, focus: Vector3, dir: Vector3, far: number, pad: number): (number, number)
+	local count = 0
+	local skip = look.skip
+	for _, body in look.bodies do
+		if not (skip and skip[body.critter]) then
+			count = cross(focus, dir, body, pad, count, 0)
+		end
+	end
+	local out, wall = 0, math.huge
+	for _ = 1, count do -- out of all in which the focus is, one behind the other
+		local was = out
+		for i = 1, count do
+			if enters[i] <= out and leaves[i] > out then
+				out = leaves[i]
+			end
+		end
+		if was == out then
+			break
+		end
+	end
+	for i = 1, count do
+		local enter = enters[i]
+		if enter > out and enter < max(far, out) and (larges[i] or leaves[i] > max(far, out)) then
+			wall = min(wall, enter)
+		end
+	end
+	return out, wall
+end
+
+local FUR = 0.1 -- studs: so near to a body one is not in it yet
+
+function Sight.wall(look: any, focus: Vector3, dir: Vector3, far: number, at: number, later: number): number
+	local pad, skip = far * FAT + 0.3, look.skip
+	local stop, small = at, false
+	for _, body in look.bodies do
+		if skip and skip[body.critter] then
+			continue
+		end
+		local count = cross(focus, dir, body, pad, 0, later)
+		for i = 1, count do
+			local enter = enters[i]
+			if enter > 0 then
+				if larges[i] then
+					stop = min(stop, enter)
+				else
+					small = true
+				end
+			end
+		end
+		-- She stands right beside it: only its fur is in the way, not the air around it.
+		if count > 0 then
+			for i = 1, cross(focus, dir, body, FUR, 0, later) do
+				if enters[i] > 0 and larges[i] then
+					stop = min(stop, enters[i])
+				end
+			end
+		end
+	end
+	if small then
+		for _, body in look.bodies do
+			if not body.large and not (skip and skip[body.critter]) then
+				for i = 1, cross(focus, dir, body, pad, 0, later) do
+					if enters[i] > 0 and enters[i] < stop and leaves[i] > stop then
+						stop = enters[i]
+					end
+				end
+			end
+		end
+	end
+	return stop
+end
+
+function Sight.blocks(focus: Vector3, dir: Vector3, at: number, body: any): boolean
+	for i = 1, cross(focus, dir, body, FUR, 0, 0) do
+		if enters[i] < at and (larges[i] or leaves[i] > at) then
+			return true
+		end
+	end
+	return false
+end
+
+function Sight.clear(
+	look: any,
+	focus: Vector3,
+	from: Vector3,
+	alone: boolean?
+): (number, { [any]: boolean }, number, number)
 	local see: { [any]: boolean } = {}
 	local way = from - focus
 	local far = way.Magnitude
@@ -231,31 +338,9 @@ function Sight.clear(look: any, focus: Vector3, from: Vector3): (number, { [any]
 	end)
 
 	-- the others: never through their fur, and never inside it
-	local count, pad = 0, fat + 0.3
-	for _, body in look.bodies do
-		count = cross(focus, dir, body, pad, count)
-	end
-	local out, wall = 0, math.huge
-	for _ = 1, count do -- out of all in which the focus is, one behind the other
-		local was = out
-		for i = 1, count do
-			if enters[i] <= out and leaves[i] > out then
-				out = leaves[i]
-			end
-		end
-		if was == out then
-			break
-		end
-	end
-	for i = 1, count do
-		local enter = enters[i]
-		if enter > out and enter < max(far, out) and (larges[i] or leaves[i] > max(far, out)) then
-			wall = min(wall, enter)
-		end
-	end
-	stop = min(stop, wall)
-	if out > stop then
-		stop = out
+	local out, wall = air(look, focus, dir, far, fat + 0.3)
+	if not alone then
+		stop = max(min(stop, wall), out)
 	end
 	for thing, enter in found do
 		if enter < stop + fat then
@@ -265,9 +350,18 @@ function Sight.clear(look: any, focus: Vector3, from: Vector3): (number, { [any]
 	return max(stop / far, 0.06), see, out / far, wall / far
 end
 
+function Sight.within(body: any, at: Vector3, pad: number): boolean
+	for i = 1, cross(at, UP, body, pad, 0, 0) do
+		if enters[i] <= 0 and leaves[i] > 0 then
+			return true
+		end
+	end
+	return false
+end
+
 function Sight.inside(look: any, at: Vector3, pad: number?): boolean
 	for _, body in look.bodies do
-		local count = cross(at, UP, body, pad or 0, 0)
+		local count = cross(at, UP, body, pad or 0, 0, 0)
 		for i = 1, count do
 			if enters[i] <= 0 and leaves[i] > 0 then
 				return true

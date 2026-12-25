@@ -18,6 +18,7 @@
 	                                         mb, bodies = memory of the workshop bodies here (computed), how many,
 	                                         coats, painted = the same for the pictures of coats }
 	Critters.Scene() -> { height, bodies }     for the guard of the camera
+	Critters.Through(bodies, glass, own?)          for one frame: of these the eye knows who is before or around it (Inside:Told)
 	Critters.Floor(fn?)                      fn(x, z) -> studs or nil: the ground of the world, everybody who walks stays on it
 	Critters.Preload(line, form, stuff?)     fetches a body before it is needed
 	Critters.Mine(line?, stuff?, form? = 1) -> are they here     the monster she rides: its four bodies come before all others, this form
@@ -1003,6 +1004,12 @@ function Critters.Scene(): any
 		balls[i] = nil
 	end
 	return scene
+end
+
+function Critters.Through(bodies: { any }, glass: { [any]: any }, own: any?)
+	if world then
+		world.inside:Told(bodies, glass, own)
+	end
 end
 
 function Critters.List()

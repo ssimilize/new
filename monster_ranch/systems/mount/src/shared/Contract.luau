@@ -22,6 +22,8 @@ return function(T, _Content)
 			Climb = { args = T.struct({ user = T.userId }), rate = 2 }, -- { asked = true }: she has to say yes first
 			Lift = { args = T.struct({ user = T.userId }), rate = 2 }, -- yes, up with you
 			Off = { args = T.none, rate = 2 },
+			-- The other way round: whom I carry I do not want up there any more. From then on she has to ask again
+			Down = { args = T.struct({ user = T.userId }), rate = 2 },
 		},
 		Events = {
 			"Put", -- { x, y, z, why }: the server moved you, be there now

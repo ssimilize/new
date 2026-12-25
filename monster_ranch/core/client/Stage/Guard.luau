@@ -10,6 +10,7 @@
 			          subject: the middle of who it is about; size: how tall; film: set right at once, in play within a quarter of a
 			          second; who: the critter (or thing) that is the subject, or is ridden: nobody is ever saved from her own back
 			horizon   true: the eye stays above her head, so that the sky line is free over it (riding a hill)
+			bodies    false: this camera keeps out of them by itself (the ride: it knows their shape, here they are only balls)
 			things    false: solid things are left out; through = fn(thing) -> true for one that is seen through just now, or true: all of them
 		Guard.blind(scene, shot, cframe, fov, wide) -> reason | nil
 			wide = width by height of the picture. The rule broken, in words: "under the ground", "inside a body", "out of the
@@ -124,7 +125,7 @@ function Guard.step(state: any, scene: any, shot: any, cframe: CFrame, fov: numb
 		else
 			share, up = state.good, state.high
 		end
-		if scene.bodies then
+		if scene.bodies and shot.bodies ~= false then
 			for _, body in scene.bodies() do
 				if body.who ~= shot.who or body.who == nil then
 					local enter, leave = ball(subject, dir, body.at, body.r)

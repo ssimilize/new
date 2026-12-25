@@ -38,8 +38,8 @@ return function(s)
 	end
 	local friend = h:Join()
 	s:Step(1)
-	local fx, fz = rock.x - 6, rock.z + 27
-	Mount:Put(friend, fx, Land:Height(fx, fz), fz, "film", 0)
+	local fx, fz = rock.x - 2, rock.z - 26
+	Mount:Put(friend, fx, Land:Height(fx, fz), fz, "film", math.pi)
 	Mount:Put(s.player, X, Land:Height(X, Z), Z, "film", 1.2)
 	-- His Roblox body, which the engine would bring here: the world of a scene has only one player.
 	local Players = s.game:GetService("Players")
@@ -65,17 +65,18 @@ return function(s)
 	s:Step(2)
 	mine:Wish(rock.key, 3, rock.natural)
 	local function shot(back: number, up: number, high: number, name: string)
-		local eye = ground(rock.x + back * 0.55, rock.z + back * 0.84) + Vector3.new(0, up, 0)
+		-- from the side where nothing stands: he is at one hand of the boulder, I am at the other
+		local eye = ground(rock.x + back * 0.95, rock.z - back * 0.31) + Vector3.new(0, up, 0)
 		s:Camera(CFrame.lookAt(eye, ground(rock.x, rock.z) + Vector3.new(0, high, 0)), 60) -- the eye of the ride takes it back in every step
 		s:Shot(name)
 	end
 	s:Step(0.5)
-	shot(74, 17, 16, "mine fly in")
+	shot(66, 15, 13, "mine fly in")
 	s:Step(1.6)
-	shot(74, 17, 16, "one is missing for a hill")
+	shot(66, 15, 13, "one is missing for a hill")
 	assert(Big:SetSize(friend, rock.key, 3, true))
 	s:Step(0.5)
-	shot(74, 17, 16, "his last one comes")
+	shot(66, 15, 13, "his last one comes")
 	s:Step(2.5)
 	shot(190, 40, 55, "a hill, by two")
 	for _, problem in c:Problems() do

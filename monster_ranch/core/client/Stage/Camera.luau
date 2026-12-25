@@ -223,7 +223,7 @@ function Camera:_guarded(
 		shot.subject, shot.size = subject.Position, subject.Size.Y
 	end
 	-- Things only for who says its subject: a camera that gives nothing but a focus finds its own way round them.
-	shot.things, shot.through = subject ~= nil, top.through
+	shot.things, shot.through, shot.bodies = subject ~= nil, top.through, top.bodies
 	shot.horizon = if type(top.horizon) == "function" then top.horizon() else top.horizon
 	local scene = self:_asks()
 	return if scene then Guard.step(self._guard, scene, shot, clean, fov, dt) else clean
@@ -266,6 +266,7 @@ function Camera:Take(options: any): any
 		step = options.step,
 		subject = options.subject,
 		through = options.through,
+		bodies = options.bodies,
 		horizon = options.horizon,
 		film = if options.film ~= nil then options.film else (options.priority or 0) >= 40,
 		Filming = Live.Value(false),

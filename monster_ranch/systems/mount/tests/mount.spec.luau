@@ -999,7 +999,9 @@ return function(t)
 						},
 					}
 					expect(look.bodies[1].hull ~= nil).toBe(true)
-					if Sight.inside(look, camera.CFrame.Position) then
+					-- who has to be around the eye is not drawn just now (Critters/Inside): that is no black picture
+					local away = c.kernel.Core.Critters.World.inside.faded[body]
+					if Sight.inside(look, camera.CFrame.Position) and not (away and away.amount == 1) then
 						table.insert(worst, string.format("%d: %.2f s", try, frame / 30))
 					end
 					if frame == 90 then

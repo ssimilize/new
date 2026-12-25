@@ -97,5 +97,74 @@ return function(t)
 			Mount:Put(a, 6000, 60, 0, "dream")
 			expect(math.abs(Mount:Where(b).x) < 600).toBe(true)
 		end)
+
+		-- design/wild/PEOPLE.md: whoever does not want somebody has one press for it, and it stays so.
+		it(
+			"whom I carry slides down when I say so, when one of us hides, and nobody comes up when nobody may ask",
+			function()
+				local h = game(false)
+				local everybody = setmetatable({}, {
+					__index = function()
+						return true
+					end,
+				})
+				setmetatable(h.adapters.friends, {
+					__index = function() -- all are friends on Roblox, from their first moment here
+						return everybody
+					end,
+				})
+				local a, b = h:Join(), h:Join()
+				local Big, Mount = h:System("Big"), h:System("Mount")
+				local asks, asked = "all", {}
+				local real = h.kernel._systemApi
+				h.kernel._systemApi = function(self, name)
+					if name == "Folk" then
+						return {
+							Asking = function()
+								return asks
+							end,
+							MayAsk = function()
+								return true
+							end,
+							Ask = function(_, from)
+								table.insert(asked, from)
+							end,
+							Said = function() end,
+						}
+					end
+					return real(self, name)
+				end
+				Big:Grant(a, "friend")
+				h:Advance(1)
+				h:Call(a, "Big.Size", { key = Mount:Lead(a), size = 2 })
+				Mount:Friendly(b, a)
+				h:Advance(2)
+				local function up(): any
+					h:Advance(2)
+					return h:Invoke(b, "Mount.Climb", { user = a.UserId })
+				end
+				expect(up().ok).toBe(true)
+				expect(Mount:Behind(b)).toBe(a)
+				-- She cannot put anybody down but who sits behind her.
+				h:Call(b, "Mount.Down", { user = a.UserId })
+				expect(Mount:Behind(b)).toBe(a)
+				h:Call(a, "Mount.Down", { user = b.UserId })
+				expect(Mount:Behind(b)).toBe(nil)
+				-- From now on she asks, friend or not; a yes counts again.
+				expect(up().data.asked).toBe(true)
+				expect(#asked).toBe(1)
+				expect(Mount:Behind(b)).toBe(nil)
+				h:Call(a, "Mount.Lift", { user = b.UserId })
+				expect(Mount:Behind(b)).toBe(a)
+				-- One of the two hides, whoever it is.
+				h.kernel.Bus:Publish("Hud.Hid", nil, { by = b.UserId, who = a.UserId, on = false })
+				expect(Mount:Behind(b)).toBe(a)
+				h.kernel.Bus:Publish("Hud.Hid", nil, { by = b.UserId, who = a.UserId, on = true })
+				expect(Mount:Behind(b)).toBe(nil)
+				asks = "none"
+				expect(up().ok).toBe(false)
+				expect(#asked).toBe(1)
+			end
+		)
 	end)
 end

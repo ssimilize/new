@@ -37,7 +37,8 @@
 	  Mount:Frames(name, fn(now) -> cframe | nil, room?)       ground that moves (shared/Frames): whoever stands on it goes with it, runs
 	                                       and jumps there as on ground that lies still. room = { half, low, high }. nil: it is gone
 	  Mount:Deck() -> name | nil           on which one I am
-	  Mount:World(world | nil)             another world under my feet (see Motion); nil = the lands again. Its own water(x, z), or it is
+	  Mount:World(world | nil, over?)      another world under my feet (see Motion); nil = the lands again. over = "dream": it lies over
+	                                       the room she sleeps in, whose own world waits beneath. Its own water(x, z), or it is
 	                                       dry; aim = studs: the eye and what it looks at stand so much higher, she is low in the picture
 	  Mount:Carry(carry | nil)             somebody here has taken me (Take) and moves the bodies himself:
 	                                       { hero = cframe, pose, body = cframe | nil, studs, speed = she runs on with, at Give }
@@ -49,6 +50,7 @@
 	  Mount:Carries(user) -> boolean       a friend's house or hill, near enough to climb up behind him: Mount:Climb(user)
 	                                       He is asked first, once (Folk, kind "ride"), but for friends on Roblox; his yes is
 	                                       Mount:Lift(user), which does nothing for one who has not asked
+	  Mount:Down(user)                     whom I carry slides down beside me, and has to ask before she comes up again
 	  Mount:Stand(cframe | nil)            the same, but only the hero, on foot there; my monster is out of the world meanwhile
 	Cues  Popped (size, was)   Landed (force)   Crossed (land)   Taken (why | false)   Afoot (user, on)
 ]]
@@ -88,7 +90,8 @@ local others: { [number]: any } = {} -- [user] = how he moves, as seen from here
 local riders: { [string]: any } = {}
 local busy: string? = nil -- somebody here has me
 local world: any = {}
-local elsewhere: any = nil -- a dream's own floor and walls
+local elsewhere: any = nil -- the floor and walls of another world, which count instead of the lands
+local beneath: any, above: any = nil, nil -- of a room or a cave, and of the dream one has in it
 local function DRY(): number
 	return -1e6
 end
@@ -240,11 +243,16 @@ end
 function Mount:Floor(name: string, fn: ((number, number) -> number?)?): ()
 	floors[name] = fn :: any
 end
-function Mount:World(other: any): ()
+function Mount:World(other: any, over: any?): ()
 	if other and not other.water and not other.inside then
 		other.water = DRY -- the sea of the land is not in a dream, however deep its floor lies
 	end
-	elsewhere = other
+	if over ~= nil then
+		above = other
+	else
+		beneath = other
+	end
+	elsewhere = above or beneath
 end
 function Mount:Carry(now: any): ()
 	carry = now
@@ -721,6 +729,12 @@ function Mount:Lift(user: number)
 	end)
 end
 
+function Mount:Down(user: number)
+	task.spawn(function()
+		ctx.Net:Request("Down", { user = user })
+	end)
+end
+
 -- ─── The world as Motion wants it ────────────────────────────────────────────────────
 
 -- The land, or what somebody has laid over it for me.
@@ -868,7 +882,8 @@ local function placed(at: any)
 	end
 	world.inside = max(abs(at.x), abs(at.z)) > Config.EDGE or at.y < -60
 	if at.why == "hollow" and not world.inside then
-		elsewhere = nil -- out of the cave: its walls must not push her one frame longer (hills says so a moment later)
+		beneath = nil -- out of the cave: its walls must not push her one frame longer (hills says so a moment later)
+		elsewhere = above
 	end
 	if at.why ~= "step" then
 		world.put, world.landed = at, false
@@ -1322,7 +1337,7 @@ local function step(dt: number)
 		if body then
 			body:Carried(dt, if alone then { hero = alone, pose = "stand" } else carry)
 		end
-		if root then -- the others see the hero there
+		if root and human then -- the others see the hero there
 			root.CFrame = hero * CFrame.new(0, human.HipHeight + root.Size.Y / 2, 0)
 			root.AssemblyLinearVelocity, root.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
 		end
@@ -1423,7 +1438,7 @@ local function step(dt: number)
 		})
 	end
 	feel:Carry(body and body:Seat(), dt)
-	if root then
+	if root and human then
 		local up = human.HipHeight + root.Size.Y / 2
 		root.CFrame = CFrame.new(me.x, me.y + up, me.z) * CFrame.Angles(0, me.yaw, 0)
 		local wx, wy, wz = drift()

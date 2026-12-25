@@ -5,7 +5,7 @@
 
 	Session   busy = false | why, dip = false | { stuff, till }, put = { n, x, y, z, r?, why }      the last place the server chose
 	Global    riders = { [u<id>] = { user, key, line, stuff, coat, hat, foot, behind = false | user } }
-	Hears     Friends.Team, Friends.Joined, Big.Sized
+	Hears     Friends.Team, Friends.Joined, Big.Sized, Hud.Hid (whoever sits behind the other slides down)
 
 	API
 	  Mount:Where(player) -> { x, y, z, r, land, on } | nil      who sits behind a friend is where he is
@@ -452,7 +452,7 @@ local function hidden(player: any, other: any): boolean
 end
 
 -- Who may come up is asked once, and as long as this server lives it is known: [carrier's id][rider's id].
--- Friends on Roblox are not asked: they only jump up.
+-- Friends on Roblox are not asked: they only jump up. false: she was put down, so she has to ask, friend or not.
 local lets: { [number]: { [number]: boolean } } = {}
 local ASK = 20 -- seconds a question hangs there
 local asked: { [any]: any } = {} -- [who wants up] = { user = carrier, till }: nobody is lifted who has not asked for it
@@ -481,12 +481,11 @@ local function climb(player: any, friend: any?, ask: boolean?): (string?, boolea
 		return "There is no room left up there."
 	end
 	local Folk = ctx:GetSystem("Folk") -- it asks one question at a time, whoever wants something
-	if
-		ask
-		and Folk
-		and not (lets[friend.UserId] or {})[player.UserId]
-		and not Mount:Friendly(player, friend)
-	then
+	if Folk and Folk:Asking(friend) == "none" then
+		return "Not just now." -- nobody means nobody, friends on Roblox too
+	end
+	local let = (lets[friend.UserId] or {})[player.UserId]
+	if ask and Folk and not let and (let == false or not Mount:Friendly(player, friend)) then
 		local may, why = Folk:MayAsk(player, friend)
 		if not may then
 			return why or "Not just now."
@@ -572,6 +571,28 @@ function Mount.Init(context)
 		asked[player] = nil
 		off(player)
 		return {}
+	end)
+	ctx.Net:Handle("Down", function(player, args)
+		local friend = ctx:PlayerByUserId(args.user)
+		if friend and Mount:Behind(friend) == player then
+			lets[player.UserId] = lets[player.UserId] or {}
+			lets[player.UserId][friend.UserId] = false
+			off(friend)
+		end
+		return {}
+	end)
+	ctx.Bus:Subscribe("Hud.Hid", function(one, detail)
+		local hid = if detail and detail.who then detail else one -- { by, who, on }: ids, the other one may be gone
+		local a, b = ctx:PlayerByUserId(hid.by), ctx:PlayerByUserId(hid.who)
+		if hid.on and a and b then
+			for _, pair in { { a, b }, { b, a } } do
+				if Mount:Behind(pair[1]) == pair[2] then
+					off(pair[1])
+				end
+				lets[pair[2].UserId] = lets[pair[2].UserId] or {}
+				lets[pair[2].UserId][pair[1].UserId] = false
+			end
+		end
 	end)
 	for _, topic in { "Friends.Team", "Friends.Joined" } do
 		ctx.Bus:Subscribe(topic, refresh)

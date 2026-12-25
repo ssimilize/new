@@ -60,6 +60,9 @@ function Eye.new(ctx: any, height: any, look: any, see: any): any
 		chase = {}, -- Sight.follow
 		seeks = false, -- she has just become smaller: is there air where the eye wants to be?
 		tight = 0, -- seconds that somebody large has been pressing the eye against her neck
+		around = {}, -- [critter] = seconds: she stands in their bodies
+		glass = {}, -- [critter] = seconds: these are seen through
+		drift = Vector3.zero, -- of the focus, studs a second
 		turn = 0, -- radians it still has to go round to where there is air
 		seeing = {}, -- the things that are glass just now
 		stick = Vector2.zero,
@@ -182,6 +185,7 @@ function Eye:Take(away: boolean)
 				return self.seeing[thing] == true
 			end,
 			-- up there one looks out over the land: the sky stands free over her head
+			bodies = false, -- it keeps out of them by itself, and knows their true shape
 			horizon = function(): boolean
 				local now = self.who and self.who()
 				return now ~= nil and now.size == 3
@@ -210,6 +214,57 @@ function Eye:_air(dt: number, look: any, who: any)
 		self.yaw = wrap(self.yaw + part)
 		self.turn = if abs(self.turn - part) < 0.002 then 0 else self.turn - part
 	end
+end
+
+local AHEAD = { 0.22, 0.11 } -- seconds: where everybody will be then, the eye makes room for now
+local QUICK, SLOW = 20, 2.6 -- a second: how fast it comes in, and how it goes back
+local FUR, NEAR = 0.1, 0.6 -- studs: so near to a body she gets into it; and out of it again, so that nothing flickers at its edge
+local GLASS = 0.5 -- seconds somebody is glass at least
+local LEAST = 0.06 -- of its way
+
+-- How far along its way the eye is, `share` = where it may be as far as land and things go. It always glides: it makes room before somebody
+-- is there. Who comes too fast for that, or stands around her, is glass until there is air again (glass[critter] = seconds left).
+function Eye:_reach(dt: number, look: any, focus: Vector3, from: Vector3, share: number): number
+	local way = from - focus
+	local far = way.Magnitude
+	local now, glass = self.share, self.glass
+	if #look.bodies == 0 or far < 0.5 then
+		table.clear(glass)
+		return now + (share - now) * (1 - exp(-dt * (if share < now then 34 else SLOW)))
+	end
+	local dir = way / far
+	local goal = Sight.wall(look, focus, dir, far, share * far, 0)
+	for _, later in AHEAD do
+		goal = min(goal, Sight.wall(look, focus + self.drift * later, dir, far, share * far, later))
+	end
+	goal = max(goal / far, LEAST)
+	now = if goal < now then max(goal, now * exp(-QUICK * dt)) else now + (goal - now) * (1 - exp(-dt * SLOW))
+	for _, body in look.bodies do
+		if body.critter and Sight.blocks(focus, dir, now * far, body) then
+			glass[body.critter] = GLASS
+		end
+	end
+	return now
+end
+
+-- Who stands around her: neither wall nor fur, she is seen through them.
+function Eye:_around(dt: number, look: any, focus: Vector3)
+	local around, glass, eye = self.around, self.glass, workspace.CurrentCamera.CFrame.Position
+	for critter, left in glass do
+		glass[critter] = if left > dt then left - dt else nil
+	end
+	for critter, left in around do
+		around[critter] = if left > dt then left - dt else nil
+	end
+	for _, body in look.bodies do
+		local critter = body.critter
+		if critter and Sight.within(body, focus, if around[critter] then NEAR else FUR) then
+			around[critter], glass[critter] = GLASS, GLASS
+		elseif critter and Sight.within(body, eye, FUR) then -- the guard has lifted the eye over a hill, into somebody
+			glass[critter] = GLASS
+		end
+	end
+	look.skip = around
 end
 
 function Eye:_step(real: number): (CFrame?, number, Vector3?)
@@ -282,14 +337,13 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 		focus.Y + (want.Y - focus.Y) * up,
 		focus.Z + (want.Z - focus.Z) * flat
 	)
+	local moved = if self.focus and dt > 0 then (focus - self.focus) / dt else Vector3.zero
+	self.drift = if moved.Magnitude < 400 then self.drift:Lerp(moved, 1 - exp(-dt * 20)) else Vector3.zero
 	self.focus = focus
 
 	self.fast += (clamp(who.speed, 0, 1.6) - self.fast) * (1 - exp(-dt * 3.5))
 	local look = self.look(who)
-	if Sight.inside(look, focus) and not Sight.inside(look, want) then
-		focus = want -- on its way down through somebody
-		self.focus = focus
-	end
+	self:_around(dt, look, focus)
 	self:_air(dt, look, who)
 	self.wait -= dt
 	if self.wait <= 0 then
@@ -300,10 +354,10 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 	rig.far *= 1 + 0.1 * self.fast
 	local from = Sight.from(rig, focus, self.yaw, self.pitch + rad(self.lift), self.height)
 	-- in at once, out slowly
-	local share, see, least, most = Sight.clear(look, focus, from)
-	self.share += (share - self.share) * (1 - exp(-dt * (if share < self.share then 34 else 2.6)))
-	self.share = max(min(self.share, most), least) -- not for one frame inside anybody
-	self.tight = if share < 0.4 and most < 1 or least > 1 then self.tight + dt else 0
+	local share, see, _, most = Sight.clear(look, focus, from, true)
+	self.share = self:_reach(dt, look, focus, from, share)
+	self.ctx.Critters.Through(look.bodies, self.glass, who.critter)
+	self.tight = if self.share < 0.4 and most < 1 then self.tight + dt else 0
 	self.seeing = see
 	self.see(see)
 	from = focus:Lerp(from, max(self.share, 0.05))
