@@ -12,6 +12,7 @@
 		                                              the glass shows, and says what nobody could have pressed. One to three minutes a
 		                                              step, so through the queue: python tools/line.py start + test ! lune run scripts/evening ...
 		lune run scripts/evening -- --clumsy          somebody who gets everything wrong first (evening/Clumsy) and still has to arrive
+		lune run scripts/evening -- --minutes 15 --days 10     a small player, so long each day (evening/Small): when does she call a Hill
 		lune run scripts/evening -- --pay             stars per minute of each kind of play, over all whole runs so far (evening/Pay)
 		lune run scripts/evening -- --day 2           the second evening, 16 hours after the first one ended (evening/Day2); --away 504
 		lune run scripts/evening -- --release 14      this day of the release (content/Opening); 0 when nothing is said, the day it opens
@@ -114,7 +115,9 @@ local ok, err = xpcall(function()
 	local bot = Bot.new(t, options)
 	bot.trace = options.trace
 	local text
-	if options.pair then
+	if options.minutes then
+		text = require("./evening/Small").play(bot, t, options)
+	elseif options.pair then
 		text = require("./evening/Pair").play(bot, t, options)
 	elseif options.players > 1 then
 		text = Bot.crowd(
@@ -142,6 +145,7 @@ local ok, err = xpcall(function()
 	if
 		options.players == 1
 		and not options.pair
+		and not options.minutes
 		and options.day == 1
 		and not options.from
 		and not options.phone

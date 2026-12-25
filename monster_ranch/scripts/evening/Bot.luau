@@ -144,12 +144,12 @@ function Bot.new(t, options)
 			self.failed[id] = short(self.h.kernel._systems[name].error, 200)
 		end
 	end
-	self:_arrive(options.seed, if from then from.start else time)
+	self:_arrive(options.seed, if from then from.start else time, options.user)
 	self:Wait(1)
 	return self
 end
 
-function Bot:_arrive(seed: number, start: number)
+function Bot:_arrive(seed: number, start: number, user: number?)
 	local t = self.t
 	for _, topic in TOPICS do
 		self.heard[topic] = {}
@@ -164,7 +164,7 @@ function Bot:_arrive(seed: number, start: number)
 	self.Lands = t.Content("Lands")
 	self.rng = t.Loader.get("Packages.Rng").new(seed)
 	self.start = start
-	self.player = self.h:Join()
+	self.player = self.h:Join(user)
 end
 
 -- `count` bots on one server, each with a player, hands and a diary of its own. They play at the same time: run(bot) goes on until it
@@ -230,7 +230,12 @@ function Bot:_say(line: string)
 	end
 end
 
+local BED = { system = "-", why = "bedtime" }
+
 function Bot:_pass(seconds: number)
+	if self.bedtime and self:Now() >= self.bedtime then
+		error(BED, 0) -- evening/Small: she is gone, whatever it was
+	end
 	if self.crew then
 		coroutine.yield(self:Unix() + seconds)
 	else
