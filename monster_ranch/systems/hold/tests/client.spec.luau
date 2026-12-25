@@ -109,6 +109,30 @@ return function(t)
 		end)
 	end
 
+	it("whichever hand strokes is no longer under it as well", function()
+		local _, _, c, hold =
+			phone({ line = "staticat", stuff = "ink", size = 0, lights = 0, way = "giveBack" })
+		local lap = hold:Lap()
+		expect(until_(c, 5, function()
+			return lap.phase == "play"
+		end)).toBe(true)
+		local function near(hand): boolean
+			return (hand.cup:GetPivot().Position - lap.base.Position).Magnitude < 50
+		end
+		expect(near(lap.hands[1]) and near(lap.hands[-1])).toBe(true)
+		local both, gone = false, false
+		expect(until_(c, 12, function() -- without a finger a hand shows her how
+			for _, hand in lap.hands do
+				if hand.out > 0.96 then
+					gone = gone or not near(hand)
+					both = both or near(hand)
+				end
+			end
+			return gone
+		end)).toBe(true)
+		expect(both).toBe(false) -- not even for a frame
+	end)
+
 	it("two pictures: it gets its Big back and comes along", function()
 		local food = Config.favourite("inklet")
 		local h, p, c, hold = phone(
