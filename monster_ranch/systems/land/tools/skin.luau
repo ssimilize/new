@@ -10,8 +10,7 @@ local FixedCFrame = require("../../../scripts/runtime/FixedCFrame")
 local Vector3, CFrame = (require("@lune/roblox") :: any).Vector3, FixedCFrame :: any
 Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
 local get = Loader.get
-local Dog, Ground, Recipes =
-	get("Systems.Land.Dog"), get("Systems.Land.Ground"), get("Packages.Craft.Recipes")
+local Ground, Recipes = get("Systems.Land.Ground"), get("Packages.Craft.Recipes")
 get("Systems.Land.Things") -- it says that one stands on him
 local args = table.clone(process.args)
 if args[1] == "--" then
