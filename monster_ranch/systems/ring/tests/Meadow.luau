@@ -139,8 +139,8 @@ return function(t)
 		})
 		big:RegisterKind("m", {
 			Look = function(key)
-				local user, n = string.match(key, "^m_(%d+)_(%d+)$")
-				for player, team in self.teams do
+				local user = string.match(key, "^m_(%d+)_%d+$")
+				for player in self.teams do
 					if tostring(player.UserId) == user then
 						return {
 							natural = 0,

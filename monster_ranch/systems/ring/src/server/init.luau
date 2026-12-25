@@ -1183,6 +1183,15 @@ function Ring.Init(context)
 		return {}
 	end)
 
+	-- Who closes the game while the last clash is still being seen has won, or lost, all the same. Said before the systems let go of
+	-- her: what it brings goes through the hands of others (hold, bag).
+	ctx.Bus:Subscribe("Kernel.PlayerLeaving", function(player)
+		local fight = inside[player]
+		if fight and fight.bout.phase == "over" then
+			hooks.over(fight.bout, fight.bout.won)
+		end
+	end)
+
 	ctx.Net:Handle("Stay", function(player, args)
 		mine(player, args.fight).bout:Stay(uidOf(player), args.here)
 	end)

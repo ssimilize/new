@@ -12,6 +12,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BigRows = require(ReplicatedStorage.Content.Big)
+local Stand = require(script.Parent.Stand)
 
 local Doors = {}
 Doors.__index = Doors
@@ -73,6 +74,9 @@ function Doors:_bow()
 	local row = if self.busy then nil else self.bowed
 	local Wild = self.ctx:Get("Wild")
 	local studs = row and BigRows.SIZES[row.size + 1].studs or 0
+	if row then
+		Stand.Expect(self.ctx, row.x, row.z)
+	end
 	-- The first one of the day is wet with dew.
 	local Dew = self.ctx:Get("Dew")
 	if self.dry then

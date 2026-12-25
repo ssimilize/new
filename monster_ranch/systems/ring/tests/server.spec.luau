@@ -217,6 +217,18 @@ return function(t)
 			expect(m.log[#m.log].detail.draw).toBe(true)
 		end)
 
+		it("nose to nose nothing is chosen any more", function()
+			local m = Meadow.new()
+			local p = m:Join(nil, 3)
+			challenge(m, p, m:Wild({ size = 1 }))
+			local row = m:Seen(p)
+			m.h:Advance(3) -- the beat waits for her: her tap closes it at once, and it is a tie
+			m.h:Call(p, "Ring.Answer", { fight = row.id, beat = 1, size = m:Row(p).foe.body })
+			m.h:Reject(p, "Ring.Answer", { fight = row.id, beat = 1, size = 0 })
+			expect(m.Big:Size("m_" .. p.UserId .. "_1")).toBe(m:Row(p).foe.body)
+			expect(m.h:LastEvent(p, "Ring.Nose") ~= nil).toBe(true)
+		end)
+
 		it("does not begin without somebody new: the first question waits for her first tap", function()
 			local m = Meadow.new()
 			local p = m:Join(nil, 3)

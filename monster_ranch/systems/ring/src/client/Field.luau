@@ -70,6 +70,19 @@ local LANDS = {
 local Field = {}
 Field.__index = Field
 
+function Field.names(land: string): { string }
+	local row = LANDS[land]
+	local names = if row then table.clone(row.flowers) else {}
+	if row then
+		table.insert(names, 1, row.lay)
+		for _, guest in row.guests do
+			table.insert(names, guest.name)
+			table.insert(names, guest.hole)
+		end
+	end
+	return names
+end
+
 function Field.new(ctx, stand, land: string, folder: Instance): any
 	local row = LANDS[land]
 	local self = setmetatable({

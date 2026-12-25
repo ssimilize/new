@@ -197,7 +197,18 @@ function Stand:_burst(place: any, element: any): (boolean, any?)
 end
 
 -- The ring in the ground and what flies out of it.
+-- What will lie, stand and fly in a fight at this place: asked for as soon as somebody has bowed. -> is all of it here?
+function Stand.Expect(ctx, x: number, z: number): boolean
+	local where = Lands.at(x, z)
+	local names = Field.names(where)
+	for _, name in Clods.names(where) do
+		table.insert(names, name)
+	end
+	return ctx.World.Kit:Expect(names, 60)
+end
+
 function Stand:Dress()
+	Stand.Expect(self.ctx, self.x, self.z)
 	local folder = Instance.new("Folder")
 	folder.Name = "RingField"
 	folder.Parent = workspace

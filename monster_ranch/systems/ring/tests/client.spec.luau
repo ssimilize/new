@@ -264,7 +264,7 @@ return function(t)
 	)
 
 	it("says nothing, and the other one waves its paw, lies down and yawns, and trots off", function()
-		local m, p, c, ring = phone(2, 1)
+		local m, _, c, ring = phone(2, 1)
 		local show = ring:Show()
 		local did, seen = {}, {}
 		local real = show.it.Act

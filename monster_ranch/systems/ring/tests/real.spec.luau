@@ -106,8 +106,8 @@ return function(t)
 		expect(w.h:System("Wild"):Get(w.key) ~= nil).toBe(true)
 	end)
 
-	it("won with real hands behind it: it sits down, is held, and comes along", function()
-		local w = world(1)
+	-- Plays until the last clash is decided.
+	local function win(w)
 		local clash = t.Content("Big").clash
 		for _ = 1, 200 do
 			local now = row(w)
@@ -124,6 +124,34 @@ return function(t)
 			w.h:Invoke(w.p, "Ring.Answer", { fight = w.id, beat = now.beat, size = best })
 			w.h:Advance(0.3)
 		end
+	end
+
+	it("whoever closes the game while the last clash is still being seen has won all the same", function()
+		local w = world(1)
+		win(w)
+		local ring = w.h:System("Ring")
+		expect(row(w).over).toBe("won")
+		local bag = w.h:System("Bag")
+		local paid, add = {}, bag.Add
+		bag.Add = function(self, player, kind, id, n, why)
+			table.insert(paid, kind)
+			return add(self, player, kind, id, n, why)
+		end
+		local told = nil
+		w.h.kernel.Bus:Subscribe("Ring.Over", function(_, what)
+			told = what
+		end)
+		w.h:Leave(w.p)
+		bag.Add = add
+		expect(told.won and told.first).toBe(true)
+		expect(table.find(paid, "star") ~= nil and table.find(paid, "stuff") ~= nil).toBe(true)
+		w.h:Advance(3)
+		expect(ring:Of(w.p)).toBeNil()
+	end)
+
+	it("won with real hands behind it: it sits down, is held, and comes along", function()
+		local w = world(1)
+		win(w)
 		w.h:Advance(4)
 		local held = w.h:Client(w.p).session.Hold.now
 		expect(held.line).toBe("gravitoad")

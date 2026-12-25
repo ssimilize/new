@@ -78,6 +78,14 @@ function Fight:Ground(x: number, z: number)
 end
 
 function Fight:Begin()
+	-- On a phone all this is here before one has walked up to it; here it is baked one after the other.
+	local stand = require(self.s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Ring.Stand)
+	for _ = 1, 400 do
+		if stand.Expect({ World = self.s.Core.World }, 300, 300) then
+			break
+		end
+		self.s:Step(0.1)
+	end
 	self.c.kernel:Get("Land"):Ask(10, self.weather)
 		local wild = self.wild
 	if self.rival then

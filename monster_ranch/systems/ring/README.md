@@ -55,10 +55,13 @@ starts and fetched when a fight begins (24 Dec 2026, found because the first fil
 - **In her very first fight** nobody waits on the bench: one thing at a time. From then on her friends may hop in against anybody, but against a
   wild one that is no hill the first of hers that rests ends it.
 - **A champion** plays the solver's mix with one beat in five by chance; after a tie its "anything goes" row.
-- **Somebody new** (her first ten fights) is waited for, one second at most, on both sides alike.
+- **Somebody new** is waited for: a second in her first ten fights, from then on evenly less until the twenty-fifth (`Config.patience`).
 - **An old hill feints** from the seventh land on, in every second beat at most: for 0.7 s it is something else, then what it will be, with the
   same time to answer as always. Never in the beat of its trick.
-- **Three silent beats** and both laugh: a draw, nobody has lost.
+- **A beginning nobody can miss** (`Show:_begin`, `_question`): both hop in from their sides while the lens draws back, the grass lies down where they
+  land, and whoever asks the first question steps up to the lens as near as its head fits. Somebody new is waited for in this first beat.
+- **Nobody says anything** (`Bout.lull`, `row.hush`): one silent beat, and the fight waits. After 8 s it waves its paw and the right silhouette
+  breathes, after 20 it lies down and yawns, after 40 it trots off with a grin: a draw, nobody has lost. Two people: three silent beats, both laugh.
 - **Helpers.** Only the owner's own three end a fight. The monster of a helper with three stars sits down and watches. Whoever gave no right answer
   has watched: no pay, no trust, nothing to hold.
 - **No helper makes a fight harder** (NUMBERS.md 22): the wild one takes as many stars as it would alone.

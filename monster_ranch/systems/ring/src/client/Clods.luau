@@ -48,21 +48,22 @@ local KINDS = {
 local Clods = {}
 Clods.__index = Clods
 
-function Clods.new(ctx, land: string, folder: Instance, floor: (number, number) -> number): any
-	local kinds = KINDS[land]
+function Clods.names(land: string): { string }
 	local names = {}
-	for _, kind in kinds or {} do
+	for _, kind in KINDS[land] or {} do
 		table.insert(names, kind[1])
 	end
-	if kinds then
-		ctx.World.Kit:Expect(names, 60)
-	end
+	return names
+end
+
+function Clods.new(ctx, land: string, folder: Instance, floor: (number, number) -> number): any
+	local kinds = KINDS[land]
 	return setmetatable({
 		kit = ctx.World.Kit,
 		folder = folder,
 		floor = floor,
 		kinds = kinds,
-		names = names,
+		names = Clods.names(land),
 		list = {},
 		turn = 0,
 		rng = Rng.new(7),

@@ -440,6 +440,8 @@ function Bout:_member(uid: string, beat: number): (any, string?)
 	local member = self.members[uid]
 	if not member or self.phase ~= "open" then
 		return nil, "This fight is over."
+	elseif self.nose then
+		return nil, "Too late." -- they stand nose to nose: what they are is decided
 	elseif
 		beat ~= self.beat
 		or self.hooks.now()
