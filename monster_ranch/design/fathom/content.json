@@ -1193,7 +1193,7 @@
       "what": "Sixty things to do",
       "system": "roam",
       "count": 60,
-      "rule": "Each needs a size, a material or a power in its own way; eight shared behaviours and one table row; 90 stars an active minute, 40 a calm one at home, 100 for a problem put right. The same place pays again after 24 minutes.",
+      "rule": "Each needs a size, a material or a power in its own way; eight shared behaviours and one table row; 90 stars an active minute, 40 a calm one at home, 100 for a problem put right. The same place pays again after a day of the land (23 minutes 45 seconds).",
       "rows": [
         {
           "n": 1,
@@ -4337,8 +4337,8 @@
       "id": "set_firsts",
       "what": "Sleepers under a nightcap",
       "system": "roam",
-      "count": 62,
-      "rule": "content/Firsts.luau, in its order, and behind it eleven ways to a friend (rows 52 to 62, worked out in set_ways). One at each sunrise (24 minutes); the first of a real day is that of the next sunrise, brought forward. What she has done before never hangs. When none is left the sunrise dyes known places instead (set_dyed). Each row says what one does, in which bodies, and what counts as done.",
+      "count": 63,
+      "rule": "content/Firsts.luau, in its order, and behind it eleven ways to a friend (rows 53 to 63, worked out in set_ways). One at each sunrise (23 minutes 45 seconds); the first of a real day is that of the next sunrise, brought forward. What she has done before never hangs. When none is left the caps go on for ever over what is most worth her while (set_news). Each row says what one does, in which bodies, and what counts as done.",
       "rows": [
         {
           "n": 1,
@@ -4750,6 +4750,18 @@
         },
         {
           "n": 35,
+          "id": "care",
+          "name": "Breakfast for a hill",
+          "land": "any",
+          "sleeps": false,
+          "needs": "3 lights, release day 3",
+          "built": true,
+          "act": "Bring what the steam over the pan shows, pour lights into the dough, turn the pancake with three jumps on the beat; or a bath, or a thorn",
+          "bodies": "all four",
+          "done": "the Hill is fed, clean or free of its thorn"
+        },
+        {
+          "n": 36,
           "id": "bell",
           "name": "The bell nobody reaches",
           "land": "plush",
@@ -4761,7 +4773,7 @@
           "done": "all four hop"
         },
         {
-          "n": 36,
+          "n": 37,
           "id": "wash",
           "name": "The washing machine with room for one",
           "land": "plush",
@@ -4773,7 +4785,7 @@
           "done": "out at the back, plush"
         },
         {
-          "n": 37,
+          "n": 38,
           "id": "shot",
           "name": "The hat cannon",
           "land": "toon",
@@ -4785,7 +4797,7 @@
           "done": "landed"
         },
         {
-          "n": 38,
+          "n": 39,
           "id": "toe",
           "name": "The toe under the quilt",
           "land": "plush",
@@ -4797,7 +4809,7 @@
           "done": "kicked"
         },
         {
-          "n": 39,
+          "n": 40,
           "id": "dents",
           "name": "Four dents, four bodies",
           "land": "toon",
@@ -4809,7 +4821,7 @@
           "done": "everybody flies"
         },
         {
-          "n": 40,
+          "n": 41,
           "id": "hollow",
           "name": "What lies inside a Hill",
           "land": "any",
@@ -4821,7 +4833,7 @@
           "done": "been inside"
         },
         {
-          "n": 41,
+          "n": 42,
           "id": "cloud",
           "name": "The cloud that is thirsty",
           "land": "any",
@@ -4833,7 +4845,7 @@
           "done": "it rains"
         },
         {
-          "n": 42,
+          "n": 43,
           "id": "law",
           "name": "A weather that is good for something",
           "land": "any",
@@ -4845,7 +4857,7 @@
           "done": "it was good for something"
         },
         {
-          "n": 43,
+          "n": 44,
           "id": "visit",
           "name": "Somebody else's hill",
           "land": "any",
@@ -4857,7 +4869,7 @@
           "done": "been there"
         },
         {
-          "n": 44,
+          "n": 45,
           "id": "party",
           "name": "A cake as large as a house",
           "land": "any",
@@ -4869,7 +4881,7 @@
           "done": "somebody ate with you"
         },
         {
-          "n": 45,
+          "n": 46,
           "id": "swap",
           "name": "One of mine, one of yours",
           "land": "any",
@@ -4881,7 +4893,7 @@
           "done": "swapped"
         },
         {
-          "n": 46,
+          "n": 47,
           "id": "night",
           "name": "The dinner bell",
           "land": "any",
@@ -4893,7 +4905,7 @@
           "done": "the night is over"
         },
         {
-          "n": 47,
+          "n": 48,
           "id": "dream",
           "name": "What she dreams of",
           "land": "any",
@@ -4905,7 +4917,7 @@
           "done": "woken kindly"
         },
         {
-          "n": 48,
+          "n": 49,
           "id": "cup",
           "name": "A ring of lanterns",
           "land": "any",
@@ -4917,7 +4929,7 @@
           "done": "the round is over"
         },
         {
-          "n": 49,
+          "n": 50,
           "id": "zip",
           "name": "The zip that needs two",
           "land": "plush",
@@ -4929,7 +4941,7 @@
           "done": "it is open"
         },
         {
-          "n": 50,
+          "n": 51,
           "id": "mould",
           "name": "The mold that must stay flat",
           "land": "jelly",
@@ -4941,7 +4953,7 @@
           "done": "after nine seconds over the edge"
         },
         {
-          "n": 51,
+          "n": 52,
           "id": "fires",
           "name": "From fire to fire",
           "land": "any",
@@ -4953,7 +4965,7 @@
           "done": "two in a row"
         },
         {
-          "n": 52,
+          "n": 53,
           "id": "braggart",
           "name": "The kitten with the sash",
           "land": "any",
@@ -4967,7 +4979,7 @@
           "see": "set_ways 10"
         },
         {
-          "n": 53,
+          "n": 54,
           "id": "twinEgg",
           "name": "An egg too heavy for one",
           "land": "any",
@@ -4981,7 +4993,7 @@
           "see": "set_ways 21"
         },
         {
-          "n": 54,
+          "n": 55,
           "id": "missingNote",
           "name": "A chord that lacks a note",
           "land": "any",
@@ -4995,7 +5007,7 @@
           "see": "set_ways 8"
         },
         {
-          "n": 55,
+          "n": 56,
           "id": "earedCloud",
           "name": "The cloud with two ears",
           "land": "any",
@@ -5009,7 +5021,7 @@
           "see": "set_ways 30"
         },
         {
-          "n": 56,
+          "n": 57,
           "id": "shadow",
           "name": "A shadow without an owner",
           "land": "any",
@@ -5023,7 +5035,7 @@
           "see": "set_ways 9"
         },
         {
-          "n": 57,
+          "n": 58,
           "id": "extraLamp",
           "name": "One lamp too many",
           "land": "any",
@@ -5037,7 +5049,7 @@
           "see": "set_ways 14"
         },
         {
-          "n": 58,
+          "n": 59,
           "id": "extraPlayer",
           "name": "Somebody wears your clothes",
           "land": "any",
@@ -5051,7 +5063,7 @@
           "see": "set_ways 16"
         },
         {
-          "n": 59,
+          "n": 60,
           "id": "yawn",
           "name": "One that never sleeps",
           "land": "any",
@@ -5065,7 +5077,7 @@
           "see": "set_ways 29"
         },
         {
-          "n": 60,
+          "n": 61,
           "id": "photo",
           "name": "A stranger in your photo",
           "land": "any",
@@ -5079,7 +5091,7 @@
           "see": "set_ways 28"
         },
         {
-          "n": 61,
+          "n": 62,
           "id": "onYourBack",
           "name": "Others laugh behind your back",
           "land": "any",
@@ -5093,7 +5105,7 @@
           "see": "set_ways 17"
         },
         {
-          "n": 62,
+          "n": 63,
           "id": "exchange",
           "name": "Two who swap homes for a day",
           "land": "any",
@@ -5113,7 +5125,7 @@
       "what": "Dyed places: a known place under the law of a weather",
       "system": "roam",
       "count": 690,
-      "rule": "69 known places x ten weathers. From the update of day 21 on each sunrise dyes one place in every open land when nobody sleeps there any more, the same for everybody on the server, and its law holds inside the circle until the next sunrise; who wins there has one stripe of her flag dyed. The rows are one example for each law that changes the right body; golden and candy only pay or please more.",
+      "rule": "69 known places x ten weathers. Parked, not built, and not decided whether it still comes now that caps hang for ever (set_news): each sunrise dyes one place in every open land when nobody sleeps there any more, the same for everybody on the server, and its law holds inside the circle until the next sunrise; who wins there has one stripe of her flag dyed. The rows are one example for each law that changes the right body; golden and candy only pay or please more.",
       "rows": [
         {
           "law": "shadow",
@@ -5161,7 +5173,7 @@
       "id": "set_crowd",
       "what": "Every shared thing with one, three and many players",
       "system": "hills",
-      "count": 11,
+      "count": 13,
       "rule": "It starts with one, pays the same, and never waits for people. What is missing is done one after the other, by the folk, or not asked for.",
       "rows": [
         {
@@ -5196,9 +5208,9 @@
         },
         {
           "event": "wonder of the week",
-          "one": "comes on the half hour to whoever has played 4 minutes and has not seen it this week; the folk stand in the other places",
+          "one": "comes in the middle between two to whoever has played 4 minutes and has not seen it this week; the folk stand in the other places",
           "three": "the same",
-          "many": "the same, on the hour"
+          "many": "the same, every 57 minutes"
         },
         {
           "event": "cord of a land",
@@ -5229,6 +5241,18 @@
           "one": "your own row of friends, at home, any evening from step 8 on; the folk stand at the fence",
           "three": "three rows behind each other",
           "many": "the longest scarf walks in front"
+        },
+        {
+          "event": "a lawn of plays",
+          "one": "folk fill up to four, football to six",
+          "three": "one of the folk is the fourth",
+          "many": "up to twelve on one lawn, all with equal lights"
+        },
+        {
+          "event": "warm",
+          "one": "40 glows, and the folk give more than half once she has begun",
+          "three": "40 glows",
+          "many": "twelve for each player, 240 at most"
         }
       ]
     },
@@ -5311,7 +5335,7 @@
       "what": "The nine wonders",
       "system": "hills",
       "count": 9,
-      "rule": "content/Wonders.luau: each land has its day and comes on that day on every full hour, and on the half hour for whoever has played 4 minutes and has not seen it this week. While a day's land is folded, the open ones take turns day by day, so there is one every evening. Told 5 minutes before (2 on the half hour). Seen = 45 seconds in its land; it sews the silver piece 'wonder' once and gives a piece for the hero. A wonder of the week: the same one again in the same week is only fun. Besides, whoever has ten hearts of a land can call its wonder by the cord, once a real day; that counts as seen, its clothes come once a land and week all the same.",
+      "rule": "content/Wonders.luau: each land has its day and comes on that day after every third gong, every 57 minutes (3,420 seconds), and in the middle between two for whoever has played 4 minutes and has not seen it this week. While a day's land is folded, the open ones take turns day by day, so there is one every evening. Told 5 minutes before (2 in the middle between two). Seen = 45 seconds in its land; it sews the silver piece 'wonder' once and gives a piece for the hero. A wonder of the week: the same one again in the same week is only fun. Besides, whoever has ten hearts of a land can call its wonder by the cord, once a real day; that counts as seen, its clothes come once a land and week all the same.",
       "rows": [
         {
           "n": 1,
@@ -5392,6 +5416,272 @@
           "day": "Sunday",
           "minutes": 15,
           "act": "Nothing weighs anything: houses, rocks and sleeping Hills rise, and every place that is out of reach is in reach.",
+          "built": false
+        }
+      ]
+    },
+    {
+      "id": "set_calendar",
+      "what": "What comes on which day of the release",
+      "system": "roam",
+      "count": 19,
+      "rule": "content/Opening.luau is the only place with dates. Days after the release, mostly Saturdays, 15:00 UTC. Whoever starts later is invited by her own days, one large thing at a time. Champions come back from the first day. Days 70 and 77 are empty; after day 126 nothing is planned but the weekly rule, seasons and cups.",
+      "rows": [
+        {
+          "day": "day 3",
+          "name": "care: bath, thorn, breakfast of a sleeping Hill",
+          "needs": "3 lights",
+          "state": "built"
+        },
+        {
+          "day": "day 7",
+          "name": "giants at dusk, King Pudding first; a second one on day 14, then 28, 42, 56",
+          "needs": "-",
+          "state": "built: the king, the kitten, the lamp fish"
+        },
+        {
+          "day": "day 10",
+          "name": "raft: the hill that swims",
+          "needs": "-",
+          "state": "being built"
+        },
+        {
+          "day": "day 14",
+          "name": "Suction Night",
+          "needs": "home step 3, or as a guest",
+          "state": "built"
+        },
+        {
+          "day": "day 17",
+          "name": "train: Baron Most's suction train",
+          "needs": "-",
+          "state": "being built"
+        },
+        {
+          "day": "day 21",
+          "name": "the Painted Forest, the fourth land, unfolds",
+          "needs": "-",
+          "state": "to build"
+        },
+        {
+          "day": "day 24",
+          "name": "warm: all for one",
+          "needs": "-",
+          "state": "being built"
+        },
+        {
+          "day": "day 28",
+          "name": "Small Cup, every evening, another rule every week",
+          "needs": "own day 8, three friends who have won a fight",
+          "state": "built"
+        },
+        {
+          "day": "day 31",
+          "name": "kites",
+          "needs": "-",
+          "state": "being built"
+        },
+        {
+          "day": "day 35",
+          "name": "dreams",
+          "needs": "own day 15, or as a guest",
+          "state": "built"
+        },
+        {
+          "day": "day 42",
+          "name": "Fluff Peaks",
+          "needs": "-",
+          "state": "to build"
+        },
+        {
+          "day": "day 49",
+          "name": "shops of the folk",
+          "needs": "home step 5",
+          "state": "pages say built, Opening says not (Q175)"
+        },
+        {
+          "day": "day 56",
+          "name": "plans of the whole server, one a week",
+          "needs": "home step 6",
+          "state": "to build"
+        },
+        {
+          "day": "day 63",
+          "name": "Clay Canyon",
+          "needs": "-",
+          "state": "to build"
+        },
+        {
+          "day": "day 84",
+          "name": "Foil Fair",
+          "needs": "-",
+          "state": "to build"
+        },
+        {
+          "day": "day 98",
+          "name": "a new kind of wonder",
+          "needs": "-",
+          "state": "open, no page says which (Q174)"
+        },
+        {
+          "day": "day 105",
+          "name": "Film City",
+          "needs": "-",
+          "state": "to build"
+        },
+        {
+          "day": "day 112",
+          "name": "Great Cup, final on day 119",
+          "needs": "three Small Cups",
+          "state": "built"
+        },
+        {
+          "day": "day 126",
+          "name": "the Moon",
+          "needs": "-",
+          "state": "to build"
+        }
+      ]
+    },
+    {
+      "id": "set_new_activities",
+      "what": "The six new activities",
+      "system": "roam",
+      "count": 6,
+      "rule": "design/wild/MORE.md, which wins over ACTIVITIES.md: 90 stars a minute of play, full once a day of the land for each place, no light, no egg and no friend beyond its row. Who steps in is in, who walks away is out; folk fill empty places; a mistake costs seconds.",
+      "rows": [
+        {
+          "id": "plays",
+          "from": "day 0",
+          "does": "rounds on a lawn: Hot Big, sock football, the floor is soup, relay of lights",
+          "activities": "24 25 30 31"
+        },
+        {
+          "id": "care",
+          "from": "day 3",
+          "does": "bath, thorn or breakfast of a sleeping Hill",
+          "activities": "27 28 45"
+        },
+        {
+          "id": "raft",
+          "from": "day 10",
+          "does": "living on the belly of a hill that swims through the lagoon",
+          "activities": "43"
+        },
+        {
+          "id": "train",
+          "from": "day 17",
+          "does": "stop the Baron's train, go through its wagons, overload the engine",
+          "activities": "46"
+        },
+        {
+          "id": "warm",
+          "from": "day 24",
+          "does": "the whole server warms one kitten until she is taller than the clouds",
+          "activities": "50"
+        },
+        {
+          "id": "kites",
+          "from": "day 31",
+          "does": "the own monster is the kite, its size is how it flies",
+          "activities": "33"
+        }
+      ]
+    },
+    {
+      "id": "set_news",
+      "what": "Caps for ever: over what one hangs when nobody sleeps",
+      "system": "roam",
+      "count": 9,
+      "rule": "systems/caps News: never the kind of the last one, one more for each cap a kind has waited (twelve at most), five less for what hung among the last thirty.",
+      "rows": [
+        {
+          "kind": "wish",
+          "worth": 5,
+          "over": "a guest at her gate who wants something"
+        },
+        {
+          "kind": "wonder",
+          "worth": 5,
+          "over": "a land whose wonder she has not seen, on its day"
+        },
+        {
+          "kind": "hill",
+          "worth": 4,
+          "over": "the next gong's Hill, if she has never helped it"
+        },
+        {
+          "kind": "family",
+          "worth": 4,
+          "over": "somebody of a family without a friend, or a way to one"
+        },
+        {
+          "kind": "flag",
+          "worth": 3,
+          "over": "a place where one of three flags is missing"
+        },
+        {
+          "kind": "memory",
+          "worth": 3,
+          "over": "a first time one of her three has not had"
+        },
+        {
+          "kind": "page",
+          "worth": 2,
+          "over": "a family she knows, in a stuff her book does not have"
+        },
+        {
+          "kind": "gold",
+          "worth": 2,
+          "over": "a golden rim she has never touched"
+        },
+        {
+          "kind": "again",
+          "worth": 1,
+          "over": "a sleeper she has walked past"
+        }
+      ]
+    },
+    {
+      "id": "set_dusk_giants",
+      "what": "Giants at dusk",
+      "system": "hills",
+      "count": 5,
+      "rule": "One at every third sunset, chosen by the seed of the evening, never the same twice in a row. Fifteen are on the page, five have a day.",
+      "rows": [
+        {
+          "id": "king",
+          "name": "King Pudding",
+          "from": "day 7",
+          "own_wishes": "cherry, tower",
+          "built": true
+        },
+        {
+          "id": "kitten",
+          "name": "the calico kitten of the Toy Room",
+          "from": "day 14",
+          "own_wishes": "mouse, cradle",
+          "built": true
+        },
+        {
+          "id": "angler",
+          "name": "the lamp fish that is afraid of the dark",
+          "from": "day 28",
+          "own_wishes": "glow, shade",
+          "built": true
+        },
+        {
+          "id": "kraken",
+          "name": "the kraken with eight arms and a very small hat",
+          "from": "day 42",
+          "own_wishes": "-",
+          "built": false
+        },
+        {
+          "id": "sheep",
+          "name": "a heap of sheep under one coat",
+          "from": "day 56",
+          "own_wishes": "-",
           "built": false
         }
       ]

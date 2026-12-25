@@ -71,3 +71,18 @@ none of them needs another design. Rule from it: **who changes the owner of some
 *feels* wide only somebody can say who sees and hears it (`labs/eyes`, then the owner).
 
 **Replaces** nothing; first answer to this question.
+
+## 2026-12-25: The riskiest assumptions, one table
+
+State of the six risks of `PITCH.md` (milestone M1.4). It decides nothing new; the answers stand in the entries above.
+
+| | Risk, and what would kill it | What we know | What is missing |
+|---|---|---|---|
+| R1 | Making your own giant small is a pleasure, not a loss. *Killed if by the third fight nobody goes small on their own* | Nothing about people. The fight in the browser and `labs/eyes` are there; a bot cannot answer it. **No answer** | Ten minutes in the meadow with children, and the log of their first three fights. Everything else rests on this one |
+| R2 | The ring stays a choice when the table is known. *Killed if two players press the same at fight 30, or a masher wins 40 %* | **Keep** (24 Dec), a tie frees both. Solver: a real choice in every beat; a masher wins 50 % against a wild horse, above the limit and accepted (the first fight of one's life), 27 % against a house | Whether children see the choice: two of them at fight 30 against the same recorded wild one |
+| R3 | A kitten and a hill fit into one picture on a phone. *Killed if one cannot read who is what within half a second* | **Keep** (24 Dec), bodies scaled by their real head. Sixteen pairs at 568 x 320, the eyes can be seen in all | The half second itself: a child, a phone in the hand, a clock |
+| R4 | A phone carries the whole world with four-bodied monsters. *Killed under 30 frames or over 1.1 GB on a real one* | **Half.** `labs/openland` on the PC: 60 frames, whole world in 18 s. By reading and counting, our Lua is about a third over its 5 ms a frame (`previews/reports/frame.md`), and a client's heap is 98 to 155 MB against 40 (`design/wild/BOARD.md`) | A real phone with 2 GB, standing in Toon and at a gong with twenty players. Never measured; a step for the owner |
+| R5 | The server can own every size while bodies move on the phone. *Killed if a forged size or light gains anything* | **Keep** (24 Dec). Specs of `big`, `ring`, `mount`, and `previews/reports/cheats.md` | The six activities of `MORE.md` are not among them yet: each owes its own spec with the laziest cheat |
+| R6 | Wide is not samey. *Killed if one size is used more than half the time, or one trick solves three activities in a row* | **First evening: keep with a change** (24 Dec). Second evening by the bot, 70 minutes (`previews/reports/evening_day2.md`): size holds (kitten 39 %, horse 43 %, house 16 %, hill 2 %), 22 to 33 activities in ten minutes. **Not held:** a run of three fights, and 7:25 minutes without anything new; its diary says "not wide yet" | A second run after that is mended, then somebody who plays it and says how it feels |
+
+In short: R1 is open, R2, R3 and R5 are answered as far as machines can, R4 and the second hour of R6 are not.

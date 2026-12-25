@@ -249,7 +249,7 @@
       "doing": "A red and white nightcap flies up behind the mill and hangs there like a kite. Under it lies a dog that slept through everything, and it wakes up when you come: four gates, once round.",
       "goals": {
         "now": "Round it before it yawns.",
-        "session": "The next cap: the sun comes up every twenty-four minutes.",
+        "session": "The next cap: the sun comes up every 23 minutes 45 seconds.",
         "long": "A washing line full of nightcaps."
       },
       "new": [
@@ -691,7 +691,7 @@
       ],
       "brings": [
         "somebody larger than a hill",
-        "he comes every third dusk, 72 minutes apart",
+        "he comes every third dusk, 71 minutes apart; from day 14 on a second one takes turns with him",
         "a piece of his world for the home, one for each time he was helped"
       ],
       "friction": "He throws whoever stands near, and what he misses is where only small ones get in.",
@@ -703,7 +703,7 @@
       "id": "sleepers",
       "at": "8.5h",
       "act": "out",
-      "doing": "The balloon post, the ground that remembers feet, the snore one can ride: every twenty-four minutes another cap over another land, never the same length and never the same mood twice.",
+      "doing": "The balloon post, the ground that remembers feet, the snore one can ride: at every sunrise, 23 minutes 45 seconds apart, another cap over another land, never the same length and never the same mood twice.",
       "goals": {
         "now": "The balloon before the wind turns.",
         "session": "One line at home, half full.",
@@ -1166,7 +1166,7 @@
         },
         {
           "at": "26:00",
-          "does": "On the hour the Big Hands come down in Clay Canyon and knead whatever everybody brings.",
+          "does": "After the third gong the Big Hands come down in Clay Canyon and knead whatever everybody brings.",
           "new_to_the_hands": "The same Hands, other things: she brings two sizes of one thing, and what comes out goes home."
         },
         {
@@ -1218,13 +1218,13 @@
       },
       {
         "q": "Q128",
-        "rule": "When no sleeper is left each sunrise dyes one known place in every open land with a weather and its law: 690 stripes, from the update of day 21 on."
+        "rule": "When no sleeper is left the caps go on for ever, over what is most worth her while (D173). Dyed places, 690 stripes, are parked; whether they still come is open (Q172)."
       }
     ]
   },
   "returns": {
-    "next_session": "An egg in its bed that is ready after two hours, a store that is full after two to twelve, and a Hill that is due every 20 minutes with its name on the horizon.",
-    "next_day": "A cap flies as soon as she leaves her ranch, six of the eighteen guests stand in another stuff this morning, every second day the knots of a blanket are gone, one to three visitors were at the gate, the first gong and the first dream of the day pay best again, and the friends you made big have built.",
+    "next_session": "An egg in its bed that is ready after two hours, a store that is full after two to twelve, and a Hill that is due every 19 minutes with its name on the horizon.",
+    "next_day": "A cap flies as soon as she leaves her ranch, six of the eighteen guests stand in another stuff this morning, every second day the knots of a blanket are gone, one to three visitors were at the gate, the first gong and the first dream of the day pay best again, and the friends you made big have built. She wakes at her ranch and one thing is told, up to four others glow; a day away has lost nothing.",
     "next_week": "Another weekly rule in both cups, nine wonders again, three champions on the road, one new plan in every land with room for your name, and the ranch in another land."
   }
 }

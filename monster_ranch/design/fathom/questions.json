@@ -2188,6 +2188,70 @@
       "at": "2026-12-25T00:17Z",
       "closed_at": "2026-12-25T00:17Z",
       "decision": "D161"
+    },
+    {
+      "id": "Q170",
+      "question": "How are a family's hearts won and kept?",
+      "hole": "reopened D144: NUMBERS 22.35 (D165) and systems/hold: a loved pop and its Big given back are one reason, not two",
+      "where": "",
+      "severity": "block",
+      "source": "reopen",
+      "status": "decided",
+      "at": "2026-12-25T02:14Z",
+      "closed_at": "2026-12-25T02:16Z",
+      "decision": "D170"
+    },
+    {
+      "id": "Q171",
+      "question": "Which cap flies first when something opens by the calendar?",
+      "hole": "reopened D140: D164: dusk giants from release day 7, Small Cup 28; new Saturdays",
+      "where": "",
+      "severity": "block",
+      "source": "reopen",
+      "status": "decided",
+      "at": "2026-12-25T02:14Z",
+      "closed_at": "2026-12-25T02:16Z",
+      "decision": "D171"
+    },
+    {
+      "id": "Q172",
+      "question": "Do dyed places (NUMBERS 22.12, 690 stripes, parked) still come now that caps hang for ever, and from which day?",
+      "hole": "News in systems/caps fills the same sunrise; DAY60 wants the dyed places first",
+      "where": "systems.roam rule 19",
+      "severity": "warn",
+      "source": "session",
+      "status": "open",
+      "at": "2026-12-25T02:16Z"
+    },
+    {
+      "id": "Q173",
+      "question": "What replaces hearts as the other way to every hat and toy that is sold, and when does the shop for real money open?",
+      "hole": "content/Shop.luau says everything in a box can be had for hearts as well; the open world has no such purse. Release keeps Shop closed until the owner decides",
+      "where": "systems.roam real money",
+      "severity": "warn",
+      "source": "session",
+      "status": "open",
+      "at": "2026-12-25T02:16Z"
+    },
+    {
+      "id": "Q174",
+      "question": "What is the new kind of wonder of release day 98?",
+      "hole": "CALENDAR 1b names it, content/Opening has no row and no page says what it is",
+      "where": "content set_calendar",
+      "severity": "warn",
+      "source": "session",
+      "status": "open",
+      "at": "2026-12-25T02:16Z"
+    },
+    {
+      "id": "Q175",
+      "question": "Are the shops of the folk (day 49) built or not?",
+      "hole": "CALENDAR 1b and NUMBERS 22.24 say built, content/Opening says built = false",
+      "where": "content set_calendar",
+      "severity": "warn",
+      "source": "session",
+      "status": "open",
+      "at": "2026-12-25T02:16Z"
     }
   ]
 }

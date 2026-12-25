@@ -1913,7 +1913,7 @@
     {
       "id": "D108",
       "question": "How many hearts does a land's own Hill ask for?",
-      "choice": "Ten of eleven, in every land, Bolster too",
+      "choice": "[Replaced by D161] Ten of eleven, in every land, Bolster too",
       "why": "The lead, DAY2.md; built (hills CHORD). Simulated: the own hill moves from hour 3.8 to about 6, inside the core's hour 5 to 7",
       "pillar": "who",
       "options": [
@@ -2463,7 +2463,7 @@
     {
       "id": "D140",
       "question": "Which cap flies first when something opens by the calendar?",
-      "choice": "The dated one: night on day 14, dusk giant day 28, dream day 35, cup day 56 go before all older sleepers on their day",
+      "choice": "[Replaced by D171] The dated one: night on day 14, dusk giant day 28, dream day 35, cup day 56 go before all older sleepers on their day",
       "why": "Simulated: as built, strictly in the order of the rows, the regular player met Suction Night weeks after it had opened",
       "pillar": "toybox",
       "options": [
@@ -2473,13 +2473,21 @@
       "kills": "",
       "q": [],
       "at": "2026-12-24T22:54Z",
-      "reopened": 0,
-      "owner_locked": false
+      "reopened": 1,
+      "owner_locked": false,
+      "history": [
+        {
+          "at": "2026-12-25T02:14Z",
+          "was": "The dated one: night on day 14, dusk giant day 28, dream day 35, cup day 56 go before all older sleepers on their day",
+          "why": "D164: dusk giants from release day 7, Small Cup 28; new Saturdays",
+          "evidence": "C:\\Users\\sim\\Documents\\monster ranch\\.claude\\worktrees\\mania\\monster_ranch\\design\\wild\\NUMBERS.md"
+        }
+      ]
     },
     {
       "id": "D141",
       "question": "What wakes when no sleeper is left?",
-      "choice": "The sunrise dyes one known place in every open land with a small weather and its law until the next sunrise; who wins there has a stripe of her flag dyed: 69 places x ten weathers = 690. From the update of day 21 on",
+      "choice": "[Replaced by D173] The sunrise dyes one known place in every open land with a small weather and its law until the next sunrise; who wins there has a stripe of her flag dyed: 69 places x ten weathers = 690. From the update of day 21 on",
       "why": "The lead, NUMBERS 22.12; it needs no cap and is the same for everybody on the server",
       "pillar": "who",
       "options": [
@@ -2527,7 +2535,7 @@
     {
       "id": "D144",
       "question": "How are a family's hearts won and kept?",
-      "choice": "3, 5, 8 by rarity, kept for each family by itself; a meeting gives 3 at most: holding 1, pops in the loved body 1 to 3, Big back 1, favourite treat 1",
+      "choice": "[Replaced by D170] 3, 5, 8 by rarity, kept for each family by itself; a meeting gives 3 at most: holding 1, pops in the loved body 1 to 3, Big back 1, favourite treat 1",
       "why": "As built in friends Config.HEARTS and hold",
       "pillar": "who",
       "options": [],
@@ -2537,8 +2545,16 @@
         "Q158"
       ],
       "at": "2026-12-24T23:51Z",
-      "reopened": 0,
-      "owner_locked": false
+      "reopened": 1,
+      "owner_locked": false,
+      "history": [
+        {
+          "at": "2026-12-25T02:14Z",
+          "was": "3, 5, 8 by rarity, kept for each family by itself; a meeting gives 3 at most: holding 1, pops in the loved body 1 to 3, Big back 1, favourite treat 1",
+          "why": "NUMBERS 22.35 (D165) and systems/hold: a loved pop and its Big given back are one reason, not two",
+          "evidence": "C:\\Users\\sim\\Documents\\monster ranch\\.claude\\worktrees\\mania\\monster_ranch\\design\\wild\\NUMBERS.md"
+        }
+      ]
     },
     {
       "id": "D145",
@@ -2902,6 +2918,141 @@
       "kills": "false if the bot earns more than 130 stars a minute over a whole evening, or if a basket of treats is full on more than one evening in three",
       "q": [],
       "at": "2026-12-25T01:21Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D166",
+      "question": "What may people do to each other, and how does one hide somebody (block, privacy)?",
+      "choice": "One press hides somebody for good: the server keeps it, it works in both directions, and it ends at once whatever is between the two; nothing in the middle of a fight, no second fight. Every action that names another player asks for it on the server. The refusal is the ordinary not now, nobody learns that she is hidden. Show brings back one face. Who may ask me: everybody, friends, nobody; friends without asking, three no and that person is quiet for the day",
+      "why": "PEOPLE.md: hundreds of strange children meet; a child must be able to end something with one press and without a quarrel",
+      "pillar": "kind",
+      "options": [
+        "a switch only on the client",
+        "one press, kept by the server"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-25T02:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D167",
+      "question": "Which of the sixty activities that were only on paper are built next?",
+      "choice": "Six new activities, each a system of its own: plays (rounds on a lawn: Hot Big, sock football, the floor is soup, relay of lights) from day 0, care (bath, thorn or breakfast of a sleeping Hill) day 3, raft day 10, train day 17, warm day 24, kites day 31. MORE.md wins over ACTIVITIES.md",
+      "why": "Of sixty 21 played, 13 were half there, 26 were paper; missing were things played with others, things seen from afar, and news after the second week",
+      "pillar": "body",
+      "options": [
+        "finish all sixty in order",
+        "six that fill the three gaps"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-25T02:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D168",
+      "question": "What does a morning say when she comes back after a day away?",
+      "choice": "After more than ten minutes away she wakes at her ranch and ONE thing is told, or the film of the work and nothing else; up to four others only glow. Nothing begins before her first own step or 25 seconds. From three days away somebody has missed her, from two weeks somebody has kept something for her. A day away loses nothing",
+      "why": "previews/reports/away.md: several voices at once on a return; a pile of messages is a list of duties",
+      "pillar": "kind",
+      "options": [
+        "at most four things speak",
+        "one tells, four glow"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-25T02:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D169",
+      "question": "How long are a day of the land, the gong, the wonder and the train?",
+      "choice": "No clock of ours fits a whole number of times into a real day: day of the land 1,425 seconds, gong 1,140, wonder after every third gong (3,420), train after every fifth (5,700), warm kitten every sixth, lawns 684, giant at every third sunset (4,275). On the real clock stay 05:00 UTC, Saturday, 15:00 UTC and the cups",
+      "why": "Clock.spec: with 1,440, 1,200 and 3,600 whoever always played at the same quarter of an hour saw the same for ever; 72 of 96 starting times never met a wonder",
+      "pillar": "kind",
+      "options": [
+        "1440, 1200, 3600",
+        "1430",
+        "1425, 1140, 3420"
+      ],
+      "kills": "every 24 minutes, 20 minutes and on the full hour in older decisions",
+      "q": [],
+      "at": "2026-12-25T02:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D170",
+      "question": "How are a family's hearts won and kept?",
+      "choice": "3, 5, 8 by rarity, kept for each family by itself; a meeting gives three hearts at most: one for holding it after the win, one more for a loved pop OR for its Big given back, one only for its favourite treat. Two without a treat, three with one. A second reason gives no heart but a favourite treat, once a real day",
+      "why": "NUMBERS 22.35 (D165) and as built in systems/hold; the treat once a real day is in CONTRACTS and in the code, NUMBERS still calls it proposed",
+      "pillar": "kind",
+      "options": [
+        "a heart for every loved pop",
+        "two reasons, one heart"
+      ],
+      "kills": "",
+      "q": [
+        "Q170"
+      ],
+      "at": "2026-12-25T02:16Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D171",
+      "question": "Which cap flies first when something opens by the calendar?",
+      "choice": "The large thing that calls her: its cap goes before all sleepers, on its own day of the release or, for whoever starts later, when Opening.invite names it. One large thing at a time, three own days between two, seven between two new lands, the first from own day 5 (care from own day 2). Order: care, dusk giants, raft, Suction Night, train, Small Cup, Painted Forest, warm, dreams, kites, shops, Fluff Peaks, plans, Clay Canyon, Foil Fair, Film City, Great Cup, Moon. What is not ready is passed over and calls later; what she has joined by herself is ticked off; it closes nothing",
+      "why": "D164 and D167 as they stand in content/Opening.luau, the only place with dates",
+      "pillar": "toybox",
+      "options": [
+        "order of the rows",
+        "dated rows first",
+        "one invitation at a time"
+      ],
+      "kills": "the days 28 and 56 of the old D140, the order of invitations in D164",
+      "q": [
+        "Q171"
+      ],
+      "at": "2026-12-25T02:16Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D172",
+      "question": "Which giants come at dusk, and how often?",
+      "choice": "At every third sunset (71 minutes 15 seconds) one giant, from release day 7: King Pudding; from day 14 the calico kitten, 28 the lamp fish that is afraid of the dark, 42 the kraken with eight arms and a very small hat, 56 a heap of sheep under one coat. The seed of the evening chooses, never the same twice in a row; each has its own order of wishes, two of them only its own. The new ones call nobody",
+      "why": "MORE.md 8: after a week everybody has seen the king",
+      "pillar": "body",
+      "options": [
+        "fifteen at once",
+        "one new one every second week"
+      ],
+      "kills": "one new giant a week from day 28",
+      "q": [],
+      "at": "2026-12-25T02:16Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D173",
+      "question": "What hangs over the land when no sleeper is left?",
+      "choice": "A cap for ever: every sunrise's cap hangs over what is most worth her while: a guest's wish 5, a wonder she has not seen 5, a Hill she never helped 4, a family without a friend 4, a missing flag 3, a first time 3, a page 2, a golden rim 2, a sleeper she walked past 1. Never the same kind twice in a row, one point more for each cap a kind has waited. After five minutes of play without anything new the next cap does not wait for the sun, one ahead at most",
+      "why": "content/Firsts ends after 63 rows, about day 27; the owner wants activities without end; it leads to what is there instead of inventing chores (systems/caps News)",
+      "pillar": "toybox",
+      "options": [
+        "dyed places from day 21",
+        "nothing",
+        "a cap for ever"
+      ],
+      "kills": "D141 as what wakes at the sunrise; whether dyed places come on top is open",
+      "q": [],
+      "at": "2026-12-25T02:16Z",
       "reopened": 0,
       "owner_locked": false
     }
