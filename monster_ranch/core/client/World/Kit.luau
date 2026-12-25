@@ -8,7 +8,7 @@
 		      shadow   default: only things bigger than SHADOW studs, smaller ones too where the level is high
 		    A MeshPart, or a Model for several pieces: move it with PivotTo, its pivot is the origin of the recipe.
 		    A thing that is not here yet comes as a Model that shows its plain version first and changes by itself;
-		    nearer than 40 studs it shows nothing until then. What stands nearest is asked for, baked and changed first.
+		    nearer than 40 studs, or larger than 20, it shows nothing until then (a large one fades in). What stands nearest is asked for, baked and changed first.
 		    name .. "@jelly": the same thing made of that stuff (content/Stuffs), baked here when somebody first wants it.
 		Kit:Get(name) -> instance             the same, not placed and without a parent
 		Kit:Drop(instance)                    gives it back; the next Put of that name uses it again
@@ -90,6 +90,8 @@ local JUST_LEFT = 1.5 -- the world just left makes room for the things of this w
 local STILL_SEEN = 5 -- ... but only so many seconds after it was used: so long one sees it below and it may be placed again
 local GUESS = 0.1 -- megabytes of a thing that is not here yet
 local LOST = 40 -- seconds until something the server sent and that never came is baked here
+local GREAT = 20 -- studs: a box for a hill is worse than no hill (the lead, 24 December 2026)
+local FADE = 0.3 -- seconds in which such a one appears
 local NEAR = 6 -- a thing wears its relief up to so many times its own size from its rim, ...
 local NEAR_MIN, NEAR_MAX = 24, 90 -- ... but at least and at most so many studs
 local NEAR_SPAN = 4 -- and no further than so many pictures of its tile: a live picture has no small ones, far fur turns to grit
@@ -113,6 +115,7 @@ function Kit.new(kernel: Any)
 		_shelf = {}, -- [name] = { instance }
 		_idle = Instance.new("Folder"), -- holds the plain forms; never in the world
 		_half = {}, -- templates whose pieces have not all come over the network yet
+		_fading = {} :: { [any]: number }, -- [large thing that has just become real] = since when
 		_changing = {}, -- plain ones whose real form is here: a hundred trees do not change in one frame
 		_more = nil :: any, -- this frame's share of the purse, and is it used up
 		_full = false,
@@ -184,6 +187,7 @@ function Kit.new(kernel: Any)
 		while #self._changing > 0 and self:_turn(self._changing[#self._changing]) do
 			table.remove(self._changing)
 		end
+		self:_fade()
 	end, { name = "World.Kit.Change" }))
 	return self
 end
@@ -891,6 +895,12 @@ function Kit:_fill(model: Any)
 		self:_kindle(model, record)
 	end
 	record.near = nil
+	if form == record.entry.form and form.largest * record.scale > GREAT then
+		self._fading[model] = os.clock()
+		for _, part in parts do
+			part.LocalTransparencyModifier = 1
+		end
+	end
 	record.veiled = nil
 	self:_veil(model, record)
 	if record.changed then
@@ -937,11 +947,26 @@ function Kit:_veil(instance: any, record: any)
 	if record.entry.form or record.entry.failed or not record.shown then
 		return
 	end
-	local close = (instance:GetPivot().Position - self:_eye()).Magnitude < VEILED
-	if close ~= (record.veiled == true) then
-		record.veiled = close
+	local veiled = record.form.largest * record.scale > GREAT
+		or (instance:GetPivot().Position - self:_eye()).Magnitude < VEILED
+	if veiled ~= (record.veiled or false) then
+		record.veiled = veiled
 		for _, part in record.shown do
-			part.LocalTransparencyModifier = if close then 1 else 0
+			part.LocalTransparencyModifier = if veiled then 1 else 0
+		end
+	end
+end
+
+-- The large ones that have just become real.
+function Kit:_fade()
+	for instance, since in self._fading do
+		local record = self._put[instance]
+		local left = math.max(0, 1 - (os.clock() - since) / FADE)
+		if not record or left == 0 then
+			self._fading[instance] = nil
+		end
+		for _, part in if record then record.shown else {} do
+			part.LocalTransparencyModifier = left
 		end
 	end
 end
