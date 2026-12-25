@@ -10,7 +10,7 @@
 		lune run scripts/test -- seesaw --limit 420   more seconds for a file, on a PC where many work at once
 		lune run scripts/test -- seesaw --fresh    runs every file, also those that cannot have changed
 		lune run scripts/test -- --check           what `yard check` takes: everything that ships within 540 seconds (--within changes
-		                                           that), as many at once as there is memory. A plain run beside the queue is this one
+		                                           that), as many at once as there is memory. Without any word it is this one
 		lune run scripts/test -- --always          only lists the files that run every time, and why; with names: what the ledger says of them
 
 	A file that was green is not run again while everything it used is the same: each source, text and name it asked for, the
@@ -81,7 +81,7 @@ do
 		end
 		i += 1
 	end
-	check = check or (alone and #ids == 0 and not all)
+	check = check or #args == 0
 	if check then
 		jobs, TIMEOUT = math.max(1, Tools.cores() - 4), within
 	end

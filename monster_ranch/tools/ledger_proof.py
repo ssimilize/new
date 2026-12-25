@@ -163,6 +163,12 @@ def poison(count, words):
             text = get(os.path.join(ledger, name))
             if text.endswith("\nend\n"):
                 entries.append((spec, int(re.search(r"^green (\d+)", text, re.M)[1]), set(re.findall(r"^\w+\tfile\t(.*)$", text, re.M))))
+    said = ""
+    for i in range(0, len(entries), 300):  # Windows takes 32,000 letters in one command
+        said += subprocess.run([lune(), "run", "scripts/test", "--", *[e[0] for e in entries[i:i + 300]], "--always"], cwd=ROOT,
+                               capture_output=True, text=True, encoding="utf-8", env={**os.environ, "SLOT_HELD": "test"}).stdout
+    same = set(re.findall(r"^SAME (\S+)", said, re.M))
+    entries = [e for e in entries if e[0] in same]  # the others would run anyway
     random.shuffle(entries)
     if os.path.isdir(home):
         shutil.rmtree(home)
@@ -182,13 +188,7 @@ def poison(count, words):
         for folder, folders, _ in os.walk(os.path.join(ROOT, top)):
             os.makedirs(os.path.join(home, os.path.relpath(folder, ROOT)), exist_ok=True)
     fault, tried = [], 0
-    for spec, passed, files in entries:
-        if tried >= count:
-            break
-        verdict = subprocess.run([lune(), "run", "scripts/test", "--", spec, "--always"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
-                                 env={**os.environ, "SLOT_HELD": "test"}).stdout
-        if f"SAME {spec}" not in verdict:
-            continue  # it would run anyway
+    for spec, passed, files in entries[:count]:
         tried += 1
         broken = 0
         for path, source in keep.items():
@@ -203,7 +203,7 @@ def poison(count, words):
         if not good:
             fault.append(spec)
             print("      " + done[-700:])
-    print(f"{tried} lists tried, " + ("all complete" if not fault else f"NOT COMPLETE: {', '.join(fault)}"))
+    print(f"{tried} lists tried, " + ("none is green and unchanged" if not tried else "all complete" if not fault else f"NOT COMPLETE: {', '.join(fault)}"))
     return 1 if fault or not tried else 0
 
 
