@@ -260,17 +260,11 @@ local function kit(id, who)
 				return max(0.62 + 0.05 * sin(x * 9) - y, if z > 0 then min(1.5 - y, 0.72 - abs(x)) else -1)
 			end, who.cloth)
 			for _, side in { -1, 1 } do
-				body:Add(
-					Shape.tube(
-						{
-							{ side * 0.55, 1.42, 0.86 },
-							{ side * 0.66, 1.86, 0.35 },
-							{ side * 0.5, 1.5, -0.8 },
-						},
-						0.13,
-						{ sides = 5, smooth = 2, colour = who.cloth }
-					)
-				)
+				body:Add(Shape.tube({
+					{ side * 0.55, 1.42, 0.86 },
+					{ side * 0.66, 1.86, 0.35 },
+					{ side * 0.5, 1.5, -0.8 },
+				}, 0.13, { sides = 5, smooth = 2, colour = who.cloth }))
 				body:Add(
 					Shape.ball(Vector3.new(0.3, 0.3, 0.16), 1):Paint(MUSTARD),
 					side * 0.52,

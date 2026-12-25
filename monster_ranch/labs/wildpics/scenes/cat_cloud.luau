@@ -200,41 +200,35 @@ return function(s)
 	-- two more clouds of the land, asleep, waiting their turn
 	W.recipe("toon/wp_idle", function(make)
 		local Shape = make.Shape
-		local body = Shape.puff(
-			{
-				{ 0, 0, 0, 10 },
-				{ -11, -2, 0, 7.5 },
-				{ 11, -1.6, 0, 8 },
-				{ -4, 5, -1, 7 },
-				{ 6, 5, -1, 6.6 },
-				{ -18, -3.4, 0, 5 },
-				{ 18.5, -3, 0, 5 },
+		local body = Shape.puff({
+			{ 0, 0, 0, 10 },
+			{ -11, -2, 0, 7.5 },
+			{ 11, -1.6, 0, 8 },
+			{ -4, 5, -1, 7 },
+			{ 6, 5, -1, 6.6 },
+			{ -18, -3.4, 0, 5 },
+			{ 18.5, -3, 0, 5 },
+		}, { detail = 7, blend = 0.3, colour = 0xFFFDF6 })
+		return make.Craft.toon(body, {
+			unit = 26,
+			line = 0.34,
+			strokes = 0,
+			shine = false,
+			shade = 0.16,
+			ink = 0x4A3A78,
+			face = {
+				x = 0,
+				y = 0.5,
+				size = 5,
+				mouth = "o",
+				lid = 1,
+				cute = true,
+				cheeks = 0xFFB3C0,
+				cell = 0.7,
+				apart = 0.95,
+				wide = 0.6,
 			},
-			{ detail = 7, blend = 0.3, colour = 0xFFFDF6 }
-		)
-		return make.Craft.toon(
-			body,
-			{
-				unit = 26,
-				line = 0.34,
-				strokes = 0,
-				shine = false,
-				shade = 0.16,
-				ink = 0x4A3A78,
-				face = {
-					x = 0,
-					y = 0.5,
-					size = 5,
-					mouth = "o",
-					lid = 1,
-					cute = true,
-					cheeks = 0xFFB3C0,
-					cell = 0.7,
-					apart = 0.95,
-					wide = 0.6,
-				},
-			}
-		)
+		})
 	end)
 	put("toon/wp_idle", -92, 74, -150, 14, 1.5)
 	put("toon/wp_idle", 104, 92, -190, -12, 1.7)

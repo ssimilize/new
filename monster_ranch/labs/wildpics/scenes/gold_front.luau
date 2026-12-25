@@ -241,34 +241,37 @@ return function(s)
 	maker:Mood("excited")
 	W.recipe("toon/wp_full", function(make)
 		local body = make.Shape.puff(
-			{ { 0, 0, 0, 11 }, { -9, -1.5, 0, 8 }, { 9, -1, 0, 8.4 }, { -5, 6.5, -1, 7.4 }, { 5, 7, -1, 7.8 } },
+			{
+				{ 0, 0, 0, 11 },
+				{ -9, -1.5, 0, 8 },
+				{ 9, -1, 0, 8.4 },
+				{ -5, 6.5, -1, 7.4 },
+				{ 5, 7, -1, 7.8 },
+			},
 			{ detail = 7, blend = 0.32, colour = 0xFFC531 }
 		)
 		body:Split(function(x, y)
 			return y - 5 - sin(x * 0.6)
 		end, 0xFFF0B0)
-		return make.Craft.toon(
-			body,
-			{
-				unit = 24,
-				line = 0.34,
-				strokes = 0,
-				shine = false,
-				shade = 0.16,
-				ink = 0x9A4B08,
-				face = {
-					x = 0,
-					y = 1.4,
-					size = 5.4,
-					mouth = "laugh",
-					cute = true,
-					cheeks = 0xFF8A5A,
-					cell = 0.7,
-					apart = 0.95,
-					wide = 0.6,
-				},
-			}
-		)
+		return make.Craft.toon(body, {
+			unit = 24,
+			line = 0.34,
+			strokes = 0,
+			shine = false,
+			shade = 0.16,
+			ink = 0x9A4B08,
+			face = {
+				x = 0,
+				y = 1.4,
+				size = 5.4,
+				mouth = "laugh",
+				cute = true,
+				cheeks = 0xFF8A5A,
+				cell = 0.7,
+				apart = 0.95,
+				wide = 0.6,
+			},
+		})
 	end)
 	put("toon/wp_full", CFrame.new(-76, 34, -166) * CFrame.Angles(0, rad(12), 0), nil, nil, nil, 1.15)
 
