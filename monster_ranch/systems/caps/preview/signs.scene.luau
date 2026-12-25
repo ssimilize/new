@@ -1,5 +1,5 @@
 -- The picture under a cap of the endless row, one of each kind as a phone sees it from 200 studs; then one that is found, from 90.
---   python tools/shot.py caps/signs --strip 4 --size 568x320
+--   python tools/shot.py caps/signs --strip 4 --size 844x390
 return function(s)
 	local c = s:Play({ systems = {}, clients = { "big", "land", "folk", "caps" } })
 	local game, workspace = s.game, s.workspace
@@ -15,7 +15,7 @@ return function(s)
 			Far.tile(tx * 256, tz * 256, 256, 16).Parent = workspace
 		end
 	end
-	Kit:Ready({ "caps/bow", "caps/cap", "caps/trim" }, 20)
+	Kit:Ready({ "caps/cap", "caps/trim" }, 20)
 	local x, z = 0, 60
 	local ground = Land:Height(x, z)
 	local function show(what: string, far: number, near: boolean?)
@@ -32,7 +32,7 @@ return function(s)
 		})
 		s:Camera(
 			CFrame.lookAt(eye, Vector3.new(x, ground + (if near then 14 else 34), z)),
-			if near then 50 else 30
+			if near then 60 else 64
 		)
 		s:Step(4.2, 1 / 10)
 		s:Shot(what .. (if near then ", found" else ""))
@@ -64,4 +64,7 @@ return function(s)
 		show(what, 200)
 	end
 	show("body toon/sunflower_3", 90, true)
+	Land:Ask(23, "clear")
+	s:Step(2, 1 / 5)
+	show("giant king", 200)
 end

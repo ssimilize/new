@@ -35,9 +35,9 @@ she can see it (400 studs) and of the kind of the last one; the third looks past
 `previews/reports/news.md`, `tests/year.spec`. Never the same kind twice in a row, never the same thing within thirty as long as there
 is another, only what she can do now with the lights she has.
 
-Such a cap has the id `news <kind> <what>` and looks like its kind; a place wears the cap its sleeper had. **On its thread hangs a picture** (`shared/Signs`): the
+Such a cap has the id `news <kind> <what>` and looks like its kind; a place wears the cap its sleeper had. **Under it, on a pale disc as wide as the cap, hangs a picture** (`shared/Signs`): the
 golden thing itself and the body to touch it with, the toy, the patch, a cloud in the colour of the weather. Never a word.
-Pictures: `python tools/shot.py caps/signs --strip 4 --size 568x320`.
+Pictures: `python tools/shot.py caps/signs --strip 4 --size 844x390`.
 
 ## What calls her
 Once a real day `content/Opening.invite` is asked: the large things call one at a time, three own days apart, two lands seven (`NUMBERS.md` 22.25). `calls` = own

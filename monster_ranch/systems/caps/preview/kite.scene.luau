@@ -23,7 +23,7 @@ return function(s)
 			table.insert(shown, cap)
 		end
 	end
-	Kit:Ready({ "caps/bow" }, 20) -- only the cap has to be whole; waiting for all of the land takes longer than a scene may
+	Kit:Ready({ "caps/trim" }, 20) -- only the cap has to be whole; waiting for all of the land takes longer than a scene may
 	for band in bands do
 		Kit:Ready("caps/" .. band, 20)
 	end

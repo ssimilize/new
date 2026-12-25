@@ -51,7 +51,7 @@ return function(t)
 			local eye = camera.CFrame.Position
 			local low, high, far = math.huge, -math.huge, 0
 			for _, one in w.workspace:FindFirstChild("Cap"):GetDescendants() do
-				if one:IsA("BasePart") and one.Transparency < 1 and one.Parent.Name ~= "caps/bow" then
+				if one:IsA("BasePart") and one.Transparency < 1 then
 					low = math.min(low, one.Position.Y - one.Size.Y / 2)
 					high = math.max(high, one.Position.Y + one.Size.Y / 2)
 					far = (one.Position - eye).Magnitude
@@ -95,7 +95,7 @@ return function(t)
 			w.h:Advance(Lands.DAY)
 			w.c:Advance(0.2, 1 / 10)
 			local band = "caps/" .. Rules.band(Firsts.ById[w.Up().id].cap[3])
-			local names, ready = { "caps/cap", "caps/trim", "caps/bow", band }, false
+			local names, ready = { "caps/cap", "caps/trim", band }, false
 			for _ = 1, 600 do
 				w.c.world:Run(function()
 					ready = w.c.kernel.Core.World.Kit:Expect(names)
