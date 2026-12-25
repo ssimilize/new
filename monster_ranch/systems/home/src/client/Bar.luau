@@ -340,6 +340,7 @@ return function(ctx: any, build: any, o: any)
 							return it ~= false and not it.work
 						end,
 						Do = function()
+							making(false) -- one sees it go into the bag
 							build:Away()
 						end,
 					}),
