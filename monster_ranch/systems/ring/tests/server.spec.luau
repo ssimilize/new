@@ -1108,7 +1108,7 @@ return function(t)
 				local id = challenge(m, p, m:Wild({ size = 3 }))
 				m:Seen(p)
 				m.h:Reject(q, "Ring.Join", { fight = id })
-				for _, monster in m:Row(q).sides["u" .. p.UserId].team do
+				for _, monster in m:Row(p).sides["u" .. p.UserId].team do
 					expect(monster.name).toBeNil()
 				end
 				m.h:Call(p, "Ring.Help", {})
