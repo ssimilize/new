@@ -143,7 +143,10 @@ function Parcel.Hint(shelf: any, place: any, now: any, player: any): any
 		end
 	end
 	local hint = { x = x, z = z, near = 4, size = best } :: any
-	if size ~= wish then
+	if size < wish and Big.cost(own) + Big.cost(wish) > lights then
+		-- her own body holds the light the parcel wants: she gets smaller first
+		hint.size = if best and best < own then best else wish
+	elseif size ~= wish then
 		hint.key, hint.to = now.key, wish
 	elseif not now.throw and best == own and when == 0 and shelf.Mount:Near(player, x, z, 5) then
 		hint.what = "jump"
