@@ -105,22 +105,12 @@ local Rooms: { [string]: Any } = {
 		soft = { "hollow/gum", 0.9, { 0x8BE36A, 0xFF9CC2, 0xFFE07A, 0xC9A0FF } },
 		things = {},
 	},
-	-- A hangar of weather. The small sun and the small storm are glad about anybody who takes them as far as the door.
+	-- Finished: the hangar of her weather. Five of them, and five who are waiting for one (shared/Airs, client/Pancake).
 	g_jelly_2 = {
-		room = "hollow/room_sky",
-		wall = 0x7FC9FA,
-		path = 0xFFE9BC,
+		den = true,
 		light = 0xFFE6B0,
-		soft = { "hollow/cake", 1 },
-		things = {
-			{ "hollow/sun", -14, 0, -22, 0, 1, "pal", 7 },
-			{ "hollow/storm", 15, 0, -20, 0, 1, "pal", 8 },
-			{ "hollow/storm", -40, 22, 4, 0, 1.4, "rain", "splash" },
-			{ "hollow/storm", 40, 24, 0, 0, 1.3, "rain", "sparkle" },
-			{ "hollow/storm", 0, 30, -40, 0, 1.6, "rain", "feathers" },
-			{ "jelly/bubble", -38, 6, -26, 0, 0.3, "hop" },
-			{ "jelly/bubble", 40, 5, -26, 0, 0.26, "hop" },
-		},
+		soft = { "airs/drift", 1 },
+		things = {},
 	},
 	-- What he has collected against the dark. All of it is out until somebody walks by.
 	g_jelly_3 = {

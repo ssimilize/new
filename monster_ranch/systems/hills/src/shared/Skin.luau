@@ -12,6 +12,7 @@
 		Skin.big(make) -> recipe                     a landmark: up to 6,000 triangles
 		Skin.line(Shape, points, thick, colour, sides?)      Skin.disc(Shape, wide, tall, colour, points?)      front +z
 		Skin.tidy(shape) -> shape                    without the slivers a pattern leaves where its line runs through a corner
+		Skin.look(Shape, out, apart, y, z, size)     two button eyes with a light in them, and a blush beside each; front +z
 		Skin.lamp(make, body, glow, unit, more?)     ink round the body, and a glow of its own (its Neon piece)
 ]]
 
@@ -240,6 +241,24 @@ function Skin.disc(Shape: Any, wide: number, tall: number, colour: number, point
 		out:Triangle(middle, middle + i, middle + i % count + 1, colour, -1, 0)
 	end
 	return out:Calm(0.95)
+end
+
+function Skin.look(Shape: Any, out: Any, apart: number, y: number, z: number, size: number)
+	for _, side in { -1, 1 } do
+		out:Add(Shape.ball(Vector3.new(size, size * 1.25, size * 0.5), 2):Paint(0x3E2A50), side * apart, y, z)
+		out:Add(
+			Shape.ball(size * 0.36, 1):Paint(0xFFFCF4),
+			side * apart + size * 0.18,
+			y + size * 0.3,
+			z + size * 0.22
+		)
+		out:Add(
+			Shape.ball(Vector3.new(size * 1.1, size * 0.6, size * 0.3), 1):Paint(0xFF8FA0):Soft(180),
+			side * (apart + size * 1.1),
+			y - size,
+			z - size * 0.12
+		)
+	end
 end
 
 -- Without the slivers a pattern leaves where its line runs through a corner.

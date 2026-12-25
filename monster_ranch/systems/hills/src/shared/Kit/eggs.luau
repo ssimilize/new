@@ -7,7 +7,7 @@ local Eggs = require(script.Parent.Parent.Eggs)
 
 type Any = any
 
-local big, line, tidy = Skin.big, Skin.line, Skin.tidy
+local big, line, tidy, eyes = Skin.big, Skin.line, Skin.tidy, Skin.look
 local TAU = 2 * math.pi
 local WALL = Eggs.WALL + 1.4
 local INK, WHITE = 0x3E2A50, 0xFFFCF4
@@ -19,24 +19,6 @@ end
 -- Something round behind it: all that is there of a skin until it is here itself (a skin alone has no plain version).
 local function seed(Shape: Any, out: Any, x: number, y: number, z: number): Any
 	return out:Add(Shape.ball(2, 1):Paint(0xBFE0FF), x, y, z)
-end
-
-local function eyes(Shape: Any, out: Any, apart: number, y: number, z: number, size: number)
-	for _, side in { -1, 1 } do
-		out:Add(Shape.ball(Vector3.new(size, size * 1.25, size * 0.5), 2):Paint(INK), side * apart, y, z)
-		out:Add(
-			Shape.ball(size * 0.36, 1):Paint(WHITE),
-			side * apart + size * 0.18,
-			y + size * 0.3,
-			z + size * 0.22
-		)
-		out:Add(
-			Shape.ball(Vector3.new(size * 1.1, size * 0.6, size * 0.3), 1):Paint(0xFF8FA0):Soft(180),
-			side * (apart + size * 1.1),
-			y - size,
-			z - size * 0.12
-		)
-	end
 end
 
 -- ─── The room ─────────────────────────────────────────

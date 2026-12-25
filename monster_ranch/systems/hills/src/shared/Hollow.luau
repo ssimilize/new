@@ -13,6 +13,7 @@
 		Hollow.DENS[key]                               the ones that are finished: a floor and a shaft of their own (shared/Den)
 ]]
 
+local Airs = require(script.Parent.Airs)
 local Bloom = require(script.Parent.Bloom)
 local Covers = require(script.Parent.Covers)
 local Deep = require(script.Parent.Deep)
@@ -31,6 +32,7 @@ local DENS: { [string]: Any } = {
 	g_plush_1 = Wash,
 	g_plush_2 = Covers,
 	g_plush_3 = Eggs,
+	g_jelly_2 = Airs,
 	g_jelly_1 = Deep,
 } -- a floor of its own; WELL = a shaft down, EAR = one up, ROOF = a flat ceiling
 

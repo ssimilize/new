@@ -341,6 +341,39 @@ if __name__ == "__main__":
             e((0, 5, 12), (4, 40, -16), 80),
             e((5, 5, 20.5), (1.5, 2.6, 4), 66),
         ], 2, out)
+    elif what == "airs":
+        den = data[".den"]
+        s = Scene(data)
+        for n in ("shell", "floor", "frame", "sky"):
+            s.put("airs/" + n)
+        s.put("hollow/door", (0, 0, 55), turn(180), 1.4)
+        g = den["GATE"]
+        for side in (1, 2):
+            s.put(f"airs/door{side}", ((side * 2 - 3) * (17 if len(sys.argv) > 4 else 0), 0, g["z"]))
+        for i, p in enumerate(den["PADS"]):
+            s.put("airs/pad", (p["x"], 0, p["z"]))
+            s.put("airs/" + p["kind"], (p["x"], 3, p["z"]), turn(-p["x"]))
+        up = {1: "airs/flower_up", 2: "airs/brolly_up", 3: "eggs/hatch3", 4: "airs/bot_up", 5: "airs/kite"}
+        low = {1: "airs/flower", 2: "airs/brolly", 3: "airs/puddle", 4: "airs/bot", 5: "airs/kite"}
+        half = len(sys.argv) > 4
+        for q in den["GUESTS"]:
+            w = q["want"]
+            y = {5: 24 if half else 0.4}.get(w, 0)
+            s.put((up if half else low)[w], (q["x"], y, q["z"]), turn(q["turn"]) if w != 5 or half else turn(q["turn"], -88), 2.2 if w == 3 and half else 1)
+        for name, x, z, a, k in den["Crumbs"]:
+            s.put(name, (x, 0, z), turn(a), k)
+        for t in den["THROWS"]:
+            s.put("airs/drift", (t["x"], 0, t["z"]), turn(t["turn"]))
+        lights = [((0, 34, 8), (1.3, 1.15, 0.95), 84), ((0, 14, -36), (1, 0.7, 0.5), 44), ((0, 8, 54), (0.8, 0.75, 0.6), 50)]
+        e = lambda *a: s.shot(*a, lights, (0.62, 0.62, 0.7))
+        paste([
+            e((0, 11, 48), (0, 11, -40), 74),
+            e((-6, 9, 18), (-34, 5, -14), 74),
+            e((2, 9, -23), (0, 11, -50), 84),
+            e((0, 38, 34), (0, 0, -4), 80),
+            e((14, 8, 20), (30, 6, 8), 80),
+            e((-10, 8, 22), (-36, 5, 14), 66),
+        ], 2, out)
     elif what == "sketch":
         den = data[".den"]
         s = Scene(data)

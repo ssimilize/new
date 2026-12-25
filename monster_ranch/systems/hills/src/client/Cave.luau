@@ -25,6 +25,7 @@ local DENS = {
 	g_plush_2 = require(script.Parent.Granny),
 	g_plush_3 = require(script.Parent.Floe),
 	g_jelly_1 = require(script.Parent.Burble),
+	g_jelly_2 = require(script.Parent.Pancake),
 }
 
 local Cave = {}
