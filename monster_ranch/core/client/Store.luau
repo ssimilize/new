@@ -32,8 +32,23 @@ function Store.new()
 	}, Store)
 end
 
+-- What is read is mostly the same few paths, hundreds of times a frame: their pieces are kept. Paths with ids in them would
+-- pile up, so all of it is let go when it is much.
+local MANY = 2000
+local pieces: { [string]: { any } } = {}
+local kept = 0
+
 function Store:Get(path: string): any
-	return TableUtil.getPath(self._tree, TableUtil.splitPath(path))
+	local keys = pieces[path]
+	if not keys then
+		if kept >= MANY then
+			pieces, kept = {}, 0
+		end
+		keys = TableUtil.splitPath(path)
+		pieces[path] = keys
+		kept += 1
+	end
+	return TableUtil.getPath(self._tree, keys)
 end
 
 local function overlaps(a: string, b: string): boolean
