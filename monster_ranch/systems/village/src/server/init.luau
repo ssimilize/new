@@ -54,6 +54,8 @@ local moments = Providers.new("Village.Live")
 local grown: { [string]: any } = {} -- [key of a monster] = { was, at }: what it was a moment ago
 local hands: { [number]: { [string]: number } } = {} -- [owner][name] = who gave the light
 local TURNS = 10 -- so many steps share the look at all ranches
+local KEEPS = 5
+local kept: { [any]: any } = {} -- see keeps
 local due: { [any]: number } = {} -- when the look at her ranch is next
 local lent: { [number]: { [string]: { n: number, till: number, key: string, size: number } } } = {} -- [who has them][why]: lights of a neighbour, for a wish
 local stuck: { [any]: boolean } = setmetatable({}, { __mode = "k" }) :: any -- whose ranch could not be looked at: said once
@@ -82,33 +84,28 @@ local function near(owner: any): { any }
 	return list
 end
 
-local function lives(owner: any, now: number): any
-	local here = near(owner)
+-- What seldom changes about a ranch and takes long to count: her monsters, what they work at, the lights of the home. Kept until
+-- something happens to it (Init: `stale`), and never for more than KEEPS seconds: what nobody announces is seen then.
+local function keeps(owner: any, now: number, home: boolean): any
+	local old = kept[owner]
+	if old and old.home == home and now < old.till then
+		return old
+	end
 	local pals, seen = {}, {}
-	local function add(player: any, id: string)
-		local body = "m_" .. player.UserId .. "_" .. string.sub(id, 2)
+	local function add(id: string)
+		local body = "m_" .. owner.UserId .. "_" .. string.sub(id, 2)
 		if not seen[body] then
 			seen[body] = true
-			local before = grown[body]
-			table.insert(pals, {
-				id = id,
-				size = Big:Size(body),
-				was = if before and now - before.at <= Config.WAS then before.was else nil,
-			})
+			table.insert(pals, { id = id, body = body, size = Big:Size(body) })
 		end
 	end
-	local looks = 0
-	for _, one in here do
-		local lead = Mount:Lead(one.player)
-		looks += if lead then 2 else 1 -- her monster looks too
-		if one.player == owner then
-			for _, id in Friends:Team(owner) do
-				add(owner, id)
-			end
+	if home then
+		for _, id in Friends:Team(owner) do
+			add(id)
 		end
 	end
 	for id in Home:Pals(owner) do
-		add(owner, id)
+		add(id)
 	end
 	table.sort(pals, function(a, b)
 		return if #a.id ~= #b.id then #a.id < #b.id else a.id < b.id
@@ -123,14 +120,30 @@ local function lives(owner: any, now: number): any
 			end
 		end
 	end
+	local row = { till = now + KEEPS, home = home, pals = pals, works = works, lights = Home:Lights(owner) }
+	kept[owner] = row
+	return row
+end
+
+local function lives(owner: any, now: number): any
+	local here, home, looks = near(owner), false, 0
+	for _, one in here do
+		looks += if Mount:Lead(one.player) then 2 else 1 -- her monster looks too
+		home = home or one.player == owner
+	end
+	local row = keeps(owner, now, home)
+	for _, pal in row.pals do
+		local before = grown[pal.body]
+		pal.was = if before and now - before.at <= Config.WAS then before.was else nil
+	end
 	local count = 0
 	for _ in ctx:Section(owner).asks do
 		count += 1
 	end
-	local live: any = { pals = pals, guests = count, looks = looks, works = works, here = here }
+	local live: any = { pals = row.pals, guests = count, looks = looks, works = row.works, here = here }
 	-- Nobody asks for more than she can make with all her lights, wherever they are just now.
 	live.hand = Big:Pool(owner)
-	live.lights = Home:Lights(owner) + live.hand
+	live.lights = row.lights + live.hand
 	live.may = function(slot, size)
 		local seen = Big:Look(HomeRules.key(owner.UserId, slot), owner)
 		return seen ~= nil
@@ -605,7 +618,20 @@ function Village.Init(context)
 		end
 		return nil
 	end)
+	local function stale(player: any?)
+		if player then
+			kept[player] = nil
+		end
+	end
+	for _, topic in { "Friends.Team", "Friends.Out", "Friends.Joined", "Home.Stepped" } do
+		ctx.Bus:Subscribe(topic, stale)
+	end
+	ctx.Bus:Subscribe("Home.Changed", function(player, news)
+		stale(ctx:PlayerByUserId(news.owner) or player)
+	end)
 	ctx.Bus:Subscribe("Big.Sized", function(player, news)
+		local whose = tonumber(string.match(news.key, "^%a_(%d+)_"))
+		stale(whose and ctx:PlayerByUserId(whose))
 		if string.sub(news.key, 1, 2) == "m_" then
 			grown[news.key] = { was = news.was, at = ctx:Exact() }
 		end
@@ -685,6 +711,7 @@ end
 function Village.PlayerRemoving(player: any)
 	-- Big has forgotten what was lent her, so it is forgotten here as well.
 	hands[player.UserId], lent[player.UserId], due[player] = nil, nil, nil
+	kept[player] = nil
 	if ctx:Global().wishes[key(player)] then
 		ctx:Global().wishes[key(player)] = nil
 		ctx:DirtyGlobal("wishes", key(player))
