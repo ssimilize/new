@@ -135,7 +135,7 @@ function Whale:Step(dt: number, eye: Vector3): (CFrame, number)
 			self.things:Drop((if lit then "rib" else "lit") .. n)
 			self.things
 				:Put((if lit then "lit" else "rib") .. n, if lit then "jelly/rib_lit" else "jelly/rib")
-				:At(at * CFrame.new(0, 0, along), (Belly.inner(along) - 1.5) / 50)
+				:At(at * CFrame.new(0, 0, along), (Belly.inner(along) - 4) / 50) -- any wider and they stick out of her skin
 		end
 	elseif self.near then
 		self.things:Clear()
