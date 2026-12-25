@@ -1129,6 +1129,19 @@ local function clock(seconds: number): string
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
 
+-- What broke inside is somebody's turn too: each fault once.
+function Bot.broke(t: any): string?
+	local broke = {}
+	for _, text in t.warnings do
+		local line = short(text, 220)
+		if not broke[line] and #broke < 12 and string.find(line, "^%[[NS]") then
+			broke[line] = true
+			table.insert(broke, line)
+		end
+	end
+	return if #broke > 0 then "\nBroke inside:\n\n- " .. table.concat(broke, "\n- ") else nil
+end
+
 function Bot.report(bot, rows, options): string
 	local lines, reached, turns = {}, 0, {}
 	for _, row in rows do
@@ -1245,18 +1258,7 @@ function Bot.report(bot, rows, options): string
 			)
 		end
 	end
-	-- What broke inside is somebody's turn too: each fault once.
-	local broke = {}
-	for _, text in bot.t.warnings do
-		local line = short(text, 220)
-		if not broke[line] and #broke < 12 and string.find(line, "^%[[NS]") then
-			broke[line] = true
-			table.insert(broke, line)
-		end
-	end
-	if #broke > 0 then
-		table.insert(lines, "\nBroke inside:\n\n- " .. table.concat(broke, "\n- "))
-	end
+	table.insert(lines, Bot.broke(bot.t))
 	if not options.brief then
 		table.insert(lines, "")
 		for _, line in bot.diary:Report() do

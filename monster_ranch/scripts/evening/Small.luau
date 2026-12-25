@@ -341,6 +341,7 @@ function Small.play(first: any, t: any, options: any): string
 		"|---|---|---|---|---|---|---|---|---|---|",
 	}
 	table.move(lines, 1, #lines, #text + 1, text)
+	table.insert(text, Bot.broke(t))
 	table.move(days, 1, #days, #text + 1, text)
 	table.insert(text, "\nWhat did not go, and the last reason:\n")
 	for id, why in gave do
