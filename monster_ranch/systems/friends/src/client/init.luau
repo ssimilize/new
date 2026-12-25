@@ -34,7 +34,7 @@ local env: any
 local perch: { [string]: number } = {} -- [body key] = until when it sits on her head
 local packs: { [string]: any } = {} -- [u<id>] = { user, pals = { [key] = pal }, leader }
 
-local SHOWN = 170 -- studs from the camera: so far the kittens of others are seen
+local SHOWN = 170 -- studs from the camera: so far a kitten that somebody has set down is seen
 local BLINK = 0.25 -- above so many seconds between two looks a speed means nothing
 
 local function mine(path: string): any
@@ -147,7 +147,12 @@ local function lead(pack, now: number): any
 		local player = Players:GetPlayerByUserId(pack.user)
 		local root = player and player.Character and player.Character.PrimaryPart
 		if not root then
-			return nil
+			-- She is too far away for my screen, or not born yet. Who was set down stands here all the same, and looks where she went.
+			if pack.user ~= ctx.Player.UserId and not pack.leader then
+				pack.leader =
+					{ at = Vector3.zero, r = 0, height = 5, speed = 0, vx = 0, vz = 0, still = 0, seen = now }
+			end
+			return pack.leader
 		end
 		local look = root.CFrame.LookVector
 		at, r, height = root.Position - Vector3.new(0, 3, 0), Pal.angle(look.X, look.Z), 5
@@ -175,6 +180,14 @@ local function same(a, b): boolean
 	return a.line == b.line and a.stuff == b.stuff and a.coat == b.coat and a.hat == b.hat
 end
 
+local function beside(place, size: number, eye: Vector3): boolean
+	if not place then
+		return false
+	end
+	local reach = SHOWN * (1 + size / 2) -- a house is seen from further away
+	return (place.x - eye.X) ^ 2 + (place.z - eye.Z) ^ 2 < reach * reach
+end
+
 -- Who is in sight, who has come, who has gone.
 local function look()
 	local camera = Workspace.CurrentCamera
@@ -198,11 +211,11 @@ local function look()
 		end
 		local leader = lead(pack, now)
 		local me = pack.user == ctx.Player.UserId
-		local seen = leader and (me or (leader.at - camera.CFrame.Position).Magnitude < SHOWN)
 		local still = {}
-		for index, row in if seen then list else {} do
-			-- Of others one sees only those they have set down: who merely runs behind them is not drawn (NUMBERS.md 14.11).
-			if not me and not out[row.key] then
+		for index, row in if leader then list else {} do
+			-- Of others one sees only those they have set down: who merely runs behind them is not drawn (NUMBERS.md 14.11). How far it
+			-- stands from me counts, not where its player has gone.
+			if not me and not beside(out[row.key], sizes[row.key] or 0, camera.CFrame.Position) then
 				continue
 			end
 			still[row.key] = true

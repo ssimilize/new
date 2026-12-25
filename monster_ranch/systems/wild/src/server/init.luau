@@ -370,8 +370,14 @@ end
 
 function Wild:Give(player: any, way: string, who: any, size: number)
 	local Hold, Friends = ctx:GetSystem("Hold"), ctx:GetSystem("Friends")
+	local at = Mount:Where(player)
+	local sky = if at then Land:WeatherAt(at.x, at.z) else "clear"
 	if who.known then
-		Friends:Trust(player, who.line, 1)
+		-- She has them all: its egg, in the weather of the moment (D165). A heart would be lost on a family that trusts her fully.
+		local Nests, coat = ctx:GetSystem("Nests"), if sky ~= "clear" then sky else nil
+		if not (Nests and Nests:Give(player, { line = who.line, coat = coat, way = way })) then
+			Friends:Trust(player, who.line, 1)
+		end
 		return
 	end
 	if Friends:Full(player) then
@@ -382,8 +388,6 @@ function Wild:Give(player: any, way: string, who: any, size: number)
 		return
 	end
 	-- Whoever is won while the weather hangs keeps its look, on a way as in the ring.
-	local at = Mount:Where(player)
-	local sky = if at then Land:WeatherAt(at.x, at.z) else "clear"
 	local coat = who.coat or if sky ~= "clear" then sky else nil
 	local row = { line = who.line, stuff = who.stuff, coat = coat, size = size, way = way, hearts = 9 }
 	if not (Hold and Hold:Offer(player, row)) then

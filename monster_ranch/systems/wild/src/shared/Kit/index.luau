@@ -90,7 +90,7 @@ return {
 		end
 		local cord =
 			Shape.tube(ring, 0.17, { sides = 6, smooth = 1, closed = true, soft = 180, colour = CORD })
-		table.insert(pieces, Craft.piece(cord, "Fabric"))
+		table.insert(pieces, Craft.piece(cord, "Snow", { tile = false }))
 		return pieces
 	end,
 
@@ -143,6 +143,6 @@ return {
 				0
 			)
 		end
-		return { make.Craft.piece(knot, "Fabric") }
+		return { make.Craft.piece(knot, "Snow", { tile = false }) }
 	end,
 }

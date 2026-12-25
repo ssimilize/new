@@ -1,5 +1,5 @@
 -- Toon: a hill that is none, inklets on the roofs, cometkits in the lamps and falling.
--- The real server, the real stream, the real land: python tools/shot.py wild/toon --strip 8 --size 568x320 --limit 900
+-- The real server, the real stream, the real land: python tools/shot.py wild/toon --strip 3 --size 568x320 --limit 900
 return function(s)
 	s:Play(
 		{ systems = { "big", "land", "friends", "mount", "wild" }, clients = { "big", "land", "wild" } },
@@ -85,7 +85,7 @@ return function(s)
 		go(12.4)
 		stand(fx, fz, 430, 430, 22, 8, 66)
 		go(0.6)
-		s:Shot("it sneezes")
+		s:Shot("it looks who that was")
 		for _, row in Wild:Near(home.x + 430, home.z + 430, 9) do
 			print("the hill:", row.line, row.act)
 		end
@@ -100,8 +100,11 @@ return function(s)
 		local near = Wild:Near(home.x - 330, home.z - 300, 90)
 		for _, row in near do
 			if row.line == "inklet" and row.size == 1 and row.act == "hang" then
-				local x, z = row.x - home.x - math.sin(row.r) * 21, row.z - home.z - math.cos(row.r) * 21
-				stand(x, z, row.x - home.x, row.z - home.z, 5, 4.5, 58)
+				-- From the side of the fountain: behind one's back there is only grass, no other cottage.
+				local x, z = row.x - home.x, row.z - home.z
+				local dx, dz = -330 - x, -300 - z
+				local far = math.sqrt(dx * dx + dz * dz)
+				stand(x + dx / far * 27, z + dz / far * 27, x, z, 8, 7, 52)
 				break
 			end
 		end
@@ -112,15 +115,16 @@ return function(s)
 	do
 		h:Advance(((12 - Land:Hour()) % 24) * 60)
 		stand(-350, -70, -350, -70, 290, 262, 60)
-		local eye = Vector3.new(home.x - 372, 312, home.z - 48)
-		s:Camera(CFrame.lookAt(eye, Vector3.new(home.x - 352, 292, home.z - 72)), 62)
+		local eye = Vector3.new(home.x - 330, 268, home.z - 40)
+		s:Camera(CFrame.lookAt(eye, Vector3.new(home.x - 366, 276, home.z - 78)), 70)
 		go(14)
 		s:Shot("asleep")
 		count("asleep")
-		h:Advance(((20.93 - Land:Hour()) % 24) * 60)
-		stand(-250, -110, -330, -90, 150, 5, 75)
-		for shot = 1, 2 do
-			go(if shot == 1 then 11 else 2)
+		h:Advance(((20.95 - Land:Hour()) % 24) * 60)
+		-- Under their way: up there the lamps they fell out of, down here the meadow they fall to.
+		stand(30, -225, -40, -175, 58, 5, 56)
+		for shot = 1, 3 do
+			go(if shot == 1 then 4.4 else 1.3)
 			s:Shot("falling " .. shot)
 			count("falling")
 		end

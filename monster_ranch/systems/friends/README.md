@@ -18,7 +18,8 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section friends. Message
   rain, night, the first thing grown and the first lights borrowed. A spec holds that every kind of `content/Memories` has a caller.
 - **A guest from under the cloud** fills its page at once and does everything a friend does, but it counts as a family (`Families`) only
   when its own land is open. At the first join after that `Home { families }` says whose lights come flying home.
-- **The page of a swapped friend** is written when it is still here on the next day (05:00 UTC), so no book goes round in one evening.
+- **The page of a swapped friend** is written when it has been hers for twelve hours and over a change of day (05:00 UTC):
+  no book goes round in one evening, nor in the minute in which the day changes.
   `MayMove` says beforehand what `Move` would say; nobody gives or takes in a fight.
 - A look this family has never worn in her book, won in a great weather, sews `rain1` to `rain8` at the patch of that land (`Story:Sew`); eggs,
   swaps and presents do not. Whoever made that weather gets a heart for it (`Clouds:Thank`).
@@ -30,14 +31,16 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section friends. Message
 ## Decided here
 
 - Of other players you see the monster they ride and those they have set down; the two that run behind them are not drawn (`NUMBERS.md` 14.11).
-- A page of the book is a number: bit 0 the plain coat, then the ten coats. A patch gets a band in the colour of each. `Page` writes it; 25, 50
+- A page of the book is a number: bit 0 the plain coat, then the ten coats in the order of `content/Coats`: that place is in
+  every save, so **a new coat goes to the end of the list, never between**. A patch gets a band in the colour of each. `Page` writes it; 25, 50
   and 75 pages give a light of your own (`Big:Grant`; NUMBERS.md 17), 12, 24 and 36 families in one stuff sew silver into the patch of its land (`Story:Sew`).
 - Where a follower runs is up to each screen; only who they are is told (`global.packs`). Their place is never used for a rule.
 - One touch for both (`Friends:Place`): who runs behind you stays here, who was set down comes back.
 - In the ring all three may have lights, but only the ring gives them; nobody joins or leaves the team meanwhile.
 - A set-down friend comes back by itself from 260 studs away. Its lights come back with it.
 - A memory is written as `"<land> <size> <day>"`: enough to draw its patch again; photos are not saved, the engine has no place for them.
-- A friend that goes over to another player (`Move`) takes its name, its first times and its coat along. The coat stays on it.
+- A friend that goes over to another player (`Move`, both at once: `Swap`) goes through `ctx.Handover` (kind `friend`): never in two saves,
+  never in none, whenever the server dies. It takes its name, its first times and its coat along. The coat stays on it.
   Big Mama never goes, nor the last one, nor one that is set down or at work.
 - `Wish` chooses for all ways who comes: first a family she lacks, then one she lacks in the stuff of this land.
 - What works at home is told by `RegisterPost`: then its lights come from the purse `home`.

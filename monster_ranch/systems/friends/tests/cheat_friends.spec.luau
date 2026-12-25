@@ -1,28 +1,11 @@
--- A cheat that works today: the book of one player goes into the book of another within half an hour, because "has stayed the night" is
--- asked of the calendar and not of the clock. Each 25 pages are a light for good.
+-- A cheat that worked until 24 Dec: the book of one player went into the book of another within half an hour, because "has stayed the
+-- night" was asked of the calendar and not of the clock. Each 25 pages are a light for good.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
-	local process = require("@lune/process")
 	local Lines, Stuffs, Calendar = t.Content("Lines"), t.Content("Stuffs"), t.Content("Calendar")
 
-	-- CHEATS=1 runs a known hole as a plain case, which fails with what is wrong today. Without it the case passes as long as the hole is
-	-- there (`says` = how it fails), and fails once it is mended: then make it an `it`. previews/reports/cheats_2.md
-	local function known(name: string, says: string, fn: () -> ())
-		it(name, function()
-			if process.env.CHEATS then
-				return fn()
-			end
-			local ok, why = pcall(fn)
-			if ok then
-				error("this hole is mended: make it a plain case")
-			elseif not string.find(tostring(why), says, 1, true) then
-				error(why, 0)
-			end
-		end)
-	end
-
 	describe("Friends and a cheat", function()
-		known("a book is not lent over five in the morning", "expected true to be false", function()
+		it("does not lend a book over five in the morning", function()
 			local h = t.TestKernel.new({
 				systems = {
 					"big",

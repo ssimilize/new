@@ -36,8 +36,10 @@
 	  Friends:Order(player, { id }) -> boolean, why             who goes along, the first is the lead: the action Team for systems
 	  Friends:Whistle(player, id?)                              it comes back, its lights too
 	  Friends:Leave(player, id) -> boolean                      out of the team, still hers; never the last one
-	  Friends:Move(from, id, to) -> new id | nil, why           for good, in one go: both saves or none. why: "mama" "last" "team" "full" "away"
+	  Friends:Move(from, id, to) -> new id | nil, why           for good, both saves or none (ctx.Handover); yields. why: "mama" "last"
+	      "team" "full" "away" "busy" "store" "later" (settled within minutes); instead of the id true: it waits in the other save
 	      it takes along its name, its first times and what it wears; the coat stays on it and is not in the new wardrobe
+	  Friends:Swap(a, id of a, b, id of b) -> new id at b, new id at a | nil, nil, why       both at once, else as Move
 	  Friends:RegisterPost(name, fn(player, id) -> boolean)     true = it works at home: its lights come from the purse "home"
 	  Friends:RegisterBlock(name, fn(player, what) -> boolean)  true = the team stays as it is now (what: "team" "set")
 ]]
@@ -55,6 +57,15 @@ local Ways = require(ReplicatedStorage.Content.Ways)
 local Providers = require(ReplicatedStorage.Packages.Providers)
 local Config = require(ReplicatedStorage.Systems.Friends.Config)
 local Firsts = require(script.Firsts)
+
+-- Which bit of a page a look has. The place in the list is in every save: a new coat goes to its end, never between.
+local bitOf: { [string]: number } = {}
+for index, coat in Coats.List do
+	bitOf[coat.id] = 2 ^ index
+end
+-- Who is here, from its own PlayerAdded on. The kernel's PlayerByUserId knows somebody only after all of them have run, and whoever asks
+-- how large a friend may be in between (Big, when Work puts it back to its place) must not hear "nobody's".
+local owners: { [number]: any } = {}
 
 local Friends = {
 	Name = "Friends",
@@ -264,6 +275,11 @@ end
 
 function Friends:Join(player: any, new: any): string?
 	local mine = save(player)
+	-- A coat this version does not know (an old egg, an old gift) is none: nothing below may stumble after the friend is in the save.
+	if new.coat and not bitOf[new.coat] then
+		new = table.clone(new)
+		new.coat = nil
+	end
 	assert(Lines.ById[new.line] and Stuffs.ById[new.stuff], "Friends:Join: no such line or stuff")
 	assert(not new.hat or Toys.HatById[new.hat], "Friends:Join: no such hat: " .. tostring(new.hat))
 	assert(new.way == "mama" or Ways.ById[new.way], "Friends:Join: no such way: " .. tostring(new.way))
@@ -373,11 +389,6 @@ end
 
 -- ─── The book ────────────────────────────────────────────────────────────────────────
 
-local bitOf: { [string]: number } = {}
-for index, coat in Coats.List do
-	bitOf[coat.id] = 2 ^ index
-end
-
 -- Families she has a friend of whose own land is open. A guest from under the cloud walks along, fights and works like any other, but
 -- its light is still at home; it comes when its land unfolds (NUMBERS.md 17.2).
 local function families(player: any): { [string]: boolean }
@@ -486,14 +497,16 @@ function Friends:Looks(player: any): { [string]: boolean }
 	return looks
 end
 
--- Those who came from another player and have stayed the night.
+-- Those who came from another player and have stayed the night: twelve hours of the clock and a change of day. Old saves have the number
+-- of a day there.
+local HOURS = 12 * 3600
 local function overnight(player: any)
-	local today = Calendar.day(ctx:Now())
+	local now = ctx:Now()
 	for id, one in save(player).monsters do
-		if one.paged and one.paged <= today then
+		if one.paged and one.paged <= (if one.paged < 1e6 then Calendar.day(now) else now) then
 			one.paged = nil
 			ctx:Dirty(player, "monsters", id)
-			Friends:Page(player, one.line, one.stuff, one.coat or nil)
+			Friends:Page(player, one.line, one.stuff, if bitOf[one.coat or ""] then one.coat else nil)
 		end
 	end
 end
@@ -663,29 +676,75 @@ function Friends:MayMove(from: any, id: string, to: any): (boolean, string?)
 	return true, nil
 end
 
-function Friends:Move(from: any, id: string, to: any): (string?, string?)
+-- How a friend passes from one save to another: never in both, never in none, whenever the server dies (ctx.Handover). None of the three
+-- may yield, and each asks before it writes.
+local hand = {}
+
+function hand.leave(player: any, id: string): (any, string?)
+	local mine = save(player)
+	local monster = mine.monsters[id]
+	if not monster then
+		return nil, "away"
+	end
+	without(player, id)
+	mine.monsters[id] = nil
+	ctx:Dirty(player)
+	return { id = id, monster = monster }
+end
+
+local function enter(player: any, id: string, monster: any)
+	local mine = save(player)
+	mine.monsters[id] = monster
+	ctx:Dirty(player)
+	if #mine.team < Config.TEAM and not blocked(player, "team") then
+		table.insert(mine.team, id)
+		changed(player)
+	end
+end
+
+function hand.take(player: any, what: any): any
+	local monster = what.monster
+	if Friends:Full(player) or not Lines.ById[monster.line] or not Stuffs.ById[monster.stuff] then
+		return false -- it waits in her save
+	end
+	local mine = save(player)
+	local id = "m" .. mine.next
+	mine.next += 1
+	-- Its page is written when it is still here tomorrow, twelve hours from now or later. Else two friends could pass a whole book
+	-- through in one evening, or in the minute in which the day changes.
+	local now = ctx:Now()
+	monster.paged = now + HOURS
+	while Calendar.day(monster.paged) == Calendar.day(now) do
+		monster.paged += 3600
+	end
+	enter(player, id, monster)
+	return id
+end
+
+function hand.back(player: any, what: any): boolean
+	if save(player).monsters[what.id] then
+		return false
+	end
+	enter(player, what.id, what.monster)
+	return true
+end
+
+function Friends:Move(from: any, id: string, to: any): (any, string?)
 	local may, why = Friends:MayMove(from, id, to)
 	if not may then
 		return nil, why
 	end
-	local giver, taker = save(from), save(to)
-	local monster = giver.monsters[id]
-	without(from, id)
-	giver.monsters[id] = nil
-	local new = "m" .. taker.next
-	taker.next += 1
-	taker.monsters[new] = monster
-	ctx:Dirty(from)
-	ctx:Dirty(to)
-	-- Its page is written when it is still here tomorrow. Else two friends could pass a whole book through in one evening.
-	monster.paged = Calendar.day(ctx:Now()) + 1
-	if #taker.team < Config.TEAM and not blocked(to, "team") then
-		table.insert(taker.team, new)
-		changed(to)
+	return ctx.Handover:Give("friend", from, id, to)
+end
+
+function Friends:Swap(a: any, idA: string, b: any, idB: string): (any, any, string?)
+	for _, way in { { a, idA, b }, { b, idB, a } } do
+		local may, why = Friends:MayMove(way[1], way[2], way[3])
+		if not may then
+			return nil, nil, why
+		end
 	end
-	ctx:RequestSave(from)
-	ctx:RequestSave(to)
-	return new
+	return ctx.Handover:Swap("friend", a, idA, b, idB)
 end
 
 -- ─── What she asks for ───────────────────────────────────────────────────────────────
@@ -710,6 +769,12 @@ function Friends:Order(player: any, ids: { string }): (boolean, string?)
 		end
 	end
 	back(player, ids[1]) -- whom she rides cannot stand somewhere else
+	-- Who comes from its place at home comes as a kitten: the light of the home stays there.
+	for _, id in ids do
+		if not table.find(was, id) then
+			small(player, id)
+		end
+	end
 	mine.team = table.clone(ids)
 	for _, id in was do
 		if id ~= ids[1] and not ctx:Global().out[key(player, id)] then
@@ -741,6 +806,10 @@ local function name(player: any, args: any): any
 			ctx:Fail("Not just now.")
 		elseif clean ~= text then
 			ctx:Fail("That name is not possible. Try another one.")
+		end
+		-- The filter has asked Roblox, and that takes its time: meanwhile it may have gone to somebody else.
+		if Friends:Get(player, args.id) ~= monster then
+			ctx:Fail("That is not your friend yet.")
 		end
 	end
 	monster.name = text
@@ -796,6 +865,7 @@ function Friends.Init(context)
 	ctx = context
 	Big = ctx:GetSystem("Big")
 	blocks, posts = Providers.new("Friends.Block"), Providers.new("Friends.Post")
+	ctx.Handover:Kind("friend", hand)
 	ctx:Global().out, ctx:Global().packs = {}, {}
 	ctx.Bus:Subscribe("Story.Heart", function(player, told)
 		silver(player, told.land)
@@ -803,7 +873,7 @@ function Friends.Init(context)
 	Big:RegisterKind("m", {
 		Look = function(body, player)
 			local user, id = Friends:Of(body)
-			local owner = user and ctx:PlayerByUserId(user)
+			local owner = user and (owners[user] or ctx:PlayerByUserId(user))
 			local monster = owner and id and Friends:Get(owner, id)
 			if not monster then
 				return nil
@@ -877,6 +947,7 @@ function Friends.Init(context)
 end
 
 function Friends.PlayerAdded(player)
+	owners[player.UserId] = player
 	local mine = save(player)
 	-- A family or a stuff that this version does not know: it is laid aside, not lost, and nobody stumbles over it.
 	for id, one in mine.monsters do
@@ -909,6 +980,7 @@ end
 
 function Friends.PlayerRemoving(player)
 	Friends:Whistle(player)
+	owners[player.UserId] = nil
 	ctx:Global().packs["u" .. player.UserId] = nil
 	ctx:DirtyGlobal("packs", "u" .. player.UserId)
 end

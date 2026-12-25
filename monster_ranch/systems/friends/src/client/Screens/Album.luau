@@ -2,7 +2,7 @@
 	Album: one friend on a page. On the left it lives in a hoop, under it the four bodies it can have: felt = it can, chalk = not
 	yet, and the seam between them grows with every first time. On the right its first times, 36 of them, each a patch of the land
 	where it was; the photo taken at that moment lies on it as long as this visit lasts.
-	Left and right turn to the next friend. Two buttons: ride it, or let it come along. Beside the hoop a hanger and a bowl: each lays
+	Left and right turn to the next friend. Two buttons: ride it, or let it come along (again: it stays at home). Beside the hoop a hanger and a bowl: each lays
 	a tray over its first times, with the coats and hats it can wear, or with what it likes best of my basket (HANDS.md 4).
 ]]
 
@@ -98,6 +98,17 @@ return {
 			task.spawn(function()
 				ctx.Net:Request("Team", { ids = list })
 			end)
+		end
+		-- A place on the bench may stay empty on purpose (NUMBERS.md 22.17). Whom she rides stays, so somebody is always left.
+		local function sit()
+			local list, id = Friends:Team(), now()
+			local at = table.find(list, id)
+			if at and at > 1 then
+				table.remove(list, at)
+				task.spawn(function()
+					ctx.Net:Request("Team", { ids = list })
+				end)
+			end
 		end
 
 		-- ─── The tray ────────────────────────────────────────────────────────────
@@ -570,11 +581,15 @@ return {
 						Size = 44,
 						Tone = "soft",
 						Off = function()
-							return place() ~= nil
+							return place() == 1
 						end,
 						Position = UDim2.fromOffset(152, 192),
-						Do = function()
-							team(false)
+						Do = function() -- once: it comes along, again: it sits down
+							if place() then
+								sit()
+							else
+								team(false)
+							end
 						end,
 					}),
 					Make("ScrollingFrame", {

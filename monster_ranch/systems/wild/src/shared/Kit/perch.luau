@@ -13,6 +13,7 @@
 	                  where the face lies, the turf hangs over like the hem of a blanket. The form: shared/Perches.turf
 ]]
 
+-- No Fabric in here: Roblox draws that material almost black (design/engine-facts.md, section 8). Cloth is Snow.
 local Perches = require(script.Parent.Parent.Perches)
 
 local TAU = 2 * math.pi
@@ -153,7 +154,8 @@ return {
 		return {
 			make.Craft.piece(
 				Shape.tube(points, 0.5, { sides = 5, smooth = 1, soft = 180, colour = 0xE8455A }),
-				"Fabric"
+				"Snow",
+				{ tile = false }
 			),
 		}
 	end,
@@ -194,7 +196,7 @@ return {
 		local back = Shape.slab(
 			Shape.Outline.rect(WIDE + 0.5, BACK, 0.4, 4),
 			0.34,
-			{ round = 0.16, steps = 3, colour = 0xFFB3CC }
+			{ round = 0.16, steps = 2, colour = 0xFFB3CC }
 		)
 		local cloth = Shape.new()
 		cloth:Add(back:Soft(80), 0, BACK / 2 - 0.12, 0.74)
@@ -209,7 +211,7 @@ return {
 			return x * (belly + out), y, 0.6 + z * (belly + out)
 		end
 		local outside = Shape.sheet(1, 1, {
-			cells = { 28, 6 },
+			cells = { 24, 5 },
 			soft = 180,
 			colour = DENIM,
 			at = function(u, v)
@@ -217,7 +219,7 @@ return {
 			end,
 		})
 		local inside = Shape.sheet(1, 1, {
-			cells = { 28, 6 },
+			cells = { 24, 3 },
 			soft = 180,
 			colour = SEAM,
 			at = function(u, v)
@@ -226,166 +228,175 @@ return {
 		})
 		cloth:Add(outside, 0, 0, 0)
 		cloth:Add(inside, 0, 0, 0)
-		local function along(v: number, out: number, thick: number, colour: number, from: number, to: number)
-			local way = {}
-			for i = 0, 18 do
-				local x, y, z = front(from + (to - from) * i / 18, v, out)
-				way[i + 1] = { x, y, z }
-			end
-			cloth:Add(Shape.tube(way, thick, { sides = 6, smooth = 1, soft = 180, colour = colour }), 0, 0, 0)
+		local rim = {}
+		for i = 0, 18 do
+			local x, y, z = front(i / 18, 1, -0.02)
+			rim[i + 1] = { x, y, z }
 		end
-		along(1, -0.02, 0.055, PALE, 0, 1)
+		cloth:Add(Shape.tube(rim, 0.055, { sides = 6, smooth = 1, soft = 180, colour = PALE }), 0, 0, 0)
 		-- Big stitches, as somebody's grandmother makes them.
 		for i = 0, 13 do
-			along(0.8, 0.03, 0.022, THREAD, (i + 0.2) / 14, (i + 0.75) / 14)
-			along(0.12, 0.03, 0.022, THREAD, (i + 0.2) / 14, (i + 0.75) / 14)
+			for _, v in { 0.8, 0.12 } do
+				local x, y, z = front((i + 0.2) / 14, v, 0.03)
+				local x2, y2, z2 = front((i + 0.75) / 14, v, 0.03)
+				local dx, dz = x2 - x, z2 - z
+				cloth:Add(
+					Shape.box(Vector3.new(math.sqrt(dx * dx + dz * dz), 0.05, 0.04), { colour = THREAD })
+						:Turn(0, math.deg(math.atan2(-dz, dx)), 0),
+					(x + x2) / 2,
+					(y + y2) / 2,
+					(z + z2) / 2
+				)
+			end
 		end
 		-- A patch with a heart on its belly.
 		local x, y, z = front(0.5, 0.46, 0.05)
 		cloth:Add(
-			Shape.slab(Shape.Outline.heart(0.42, 22), 0.07, { round = 0.03, colour = 0xFF7F96 })
+			Shape.slab(Shape.Outline.heart(0.42, 16), 0.07, { round = 0.03, colour = 0xFF7F96 })
 				:Turn(0, 180, 0),
 			x,
 			y,
 			z
 		)
-		return Craft.pieces({ Craft.piece(cloth, "Fabric") })
+		return Craft.pieces({ Craft.piece(cloth, "Snow", { tile = false }) })
 	end,
 
-	["wild/mound"] = function(make)
-		local Shape, Craft = make.Shape, make.Craft
-		local GRASS, FRESH, DEEP, EARTH = 0x6BD64B, 0x8DE85F, 0x4DBB45, 0xB07A4B
-		-- a = angle, 0 = where its face is; d = 0 on the top, 1 at the rim.
-		local function turf(a: number, d: number): (number, number, number)
-			local y, shut = Perches.turf(math.cos(a), math.min(1, d))
-			local far = d * shut
-			local x, z = math.sin(a) * far * Perches.WIDE, -math.cos(a) * far * Perches.LONG
-			y += 0.012 * math.sin(5 * a + 1) * d * (1 - d) * 4
-			return x, if y < 0.03 then y - 0.012 * d ^ 8 else y, z
-		end
-		local whole = Shape.sheet(1, 1, {
-			cells = { 44, 14 },
-			soft = 180,
-			colour = GRASS,
-			at = function(u, v)
-				return turf(u * TAU, 1 - v * 0.999)
-			end,
-		})
-		whole:Paint(function(x, y, z)
-			local n = math.noise(x * 7, z * 7, 0.3)
-			return if n > 0.22 then FRESH elseif n < -0.25 or y < 0.03 then DEEP else GRASS
-		end)
-		-- From inside: earth, for whoever looks past its cheek.
-		whole:Add(Shape.sheet(1, 1, {
-			cells = { 30, 8 },
-			soft = 180,
-			colour = 0x8A5B3C,
-			at = function(u, v)
-				local x, y, z = turf(-u * TAU, 1 - v * 0.999)
-				return x * 0.985, y - 0.012, z * 0.985
-			end,
-		}))
-		-- The path that somebody has worn, up from behind in a bow.
-		local way = {}
-		for i = 0, 16 do
-			local d = 1 - i / 16 * 0.82
-			local x, y, z = turf(math.pi + 1.5 * math.sin(i / 16 * 2.6), d)
-			way[i + 1] = { x, y - 0.004, z }
-		end
-		whole:Add(Shape.tube(way, 0.02, { sides = 6, smooth = 2, soft = 180, colour = 0xE8C48A }))
-		-- Its hem: torn turf with a bit of earth.
-		for i = 0, 25 do
-			local a = i / 26 * TAU
-			local x, y, z = turf(a, 0.985)
-			local tongue = Shape.ball(Vector3.new(0.15, 0.06 + 0.02 * (i % 3), 0.05), 2)
-				:Paint(if i % 2 == 0 then DEEP else GRASS)
-			tongue:Split(function(_, py)
-				return -0.018 - py
-			end, EARTH)
-			whole:Add(tongue:Turn(0, -math.deg(a), 0), x, y - 0.01, z)
-		end
-		-- Bushes, daisies, a mushroom, and a fence somebody has built here, good people.
-		for i, at in
-			{
-				{ 2.2, 0.6, 0.1 },
-				{ 2.5, 0.72, 0.07 },
-				{ 4.2, 0.55, 0.09 },
-				{ 5.0, 0.78, 0.07 },
-				{ 1.3, 0.7, 0.08 },
-			}
-		do
-			local x, y, z = turf(at[1], at[2])
-			whole:Add(
-				Shape.puff({
-					{ 0, 0, 0, at[3] * 0.6 },
-					{ at[3] * 0.5, -0.01, 0.01, at[3] * 0.42 },
-					{ -at[3] * 0.45, -0.012, 0, at[3] * 0.45 },
-				}, { colour = if i % 2 == 0 then DEEP else 0x3FA84A }):Soft(180),
-				x,
-				y + at[3] * 0.3,
-				z
-			)
-		end
-		for i = 1, 46 do
-			local a, d = i * 2.39996, 0.25 + 0.68 * ((i * 0.7549) % 1)
-			local x, y, z = turf(a, d)
-			local colour = ({ 0xFFFFFF, 0xFFD23F, 0xFF7FAA, 0xFFFFFF, 0xB08CFF })[i % 5 + 1]
-			for k = 0, 4 do
-				local b = k / 5 * TAU
+	-- As large as a hill, one in the whole land.
+	["wild/mound"] = {
+		landmark = true,
+		make = function(make)
+			local Shape, Craft = make.Shape, make.Craft
+			local GRASS, FRESH, DEEP, EARTH = 0x6BD64B, 0x8DE85F, 0x4DBB45, 0xB07A4B
+			-- a = angle, 0 = where its face is; d = 0 on the top, 1 at the rim.
+			local function turf(a: number, d: number): (number, number, number)
+				local y, shut = Perches.turf(math.cos(a), math.min(1, d))
+				local far = d * shut
+				local x, z = math.sin(a) * far * Perches.WIDE, -math.cos(a) * far * Perches.LONG
+				y += 0.012 * math.sin(5 * a + 1) * d * (1 - d) * 4
+				return x, if y < 0.03 then y - 0.012 * d ^ 8 else y, z
+			end
+			local whole = Shape.sheet(1, 1, {
+				cells = { 34, 11 },
+				soft = 180,
+				colour = GRASS,
+				at = function(u, v)
+					return turf(u * TAU, 1 - v * 0.999)
+				end,
+			})
+			whole:Paint(function(x, y, z)
+				local n = math.noise(x * 7, z * 7, 0.3)
+				return if n > 0.22 then FRESH elseif n < -0.25 or y < 0.03 then DEEP else GRASS
+			end)
+			-- From inside: earth, for whoever looks past its cheek.
+			whole:Add(Shape.sheet(1, 1, {
+				cells = { 26, 5 },
+				soft = 180,
+				colour = 0x8A5B3C,
+				at = function(u, v)
+					local x, y, z = turf(-u * TAU, 1 - v * 0.999)
+					return x * 0.985, y - 0.012, z * 0.985
+				end,
+			}))
+			-- The path that somebody has worn, up from behind in a bow.
+			local way = {}
+			for i = 0, 15 do
+				local d = 1 - i / 16 * 0.82
+				local x, y, z = turf(math.pi + 1.5 * math.sin(i / 16 * 2.6), d)
+				way[i + 1] = { x, y - 0.004, z }
+			end
+			whole:Add(Shape.tube(way, 0.02, { sides = 4, smooth = 1, soft = 180, colour = 0xE8C48A }))
+			-- Its hem: torn turf with a bit of earth.
+			for i = 0, 15 do
+				local a = i / 16 * TAU
+				local x, y, z = turf(a, 0.985)
+				local tongue = Shape.ball(Vector3.new(0.22, 0.06 + 0.02 * (i % 3), 0.05), 2)
+					:Paint(if i % 2 == 0 then DEEP else GRASS)
+				tongue:Split(function(_, py)
+					return -0.018 - py
+				end, EARTH)
+				whole:Add(tongue:Turn(0, -math.deg(a), 0), x, y - 0.01, z)
+			end
+			-- Bushes, daisies, a mushroom, and a fence somebody has built here, good people.
+			for i, at in
+				{
+					{ 2.2, 0.6, 0.1 },
+					{ 2.5, 0.72, 0.07 },
+					{ 4.2, 0.55, 0.09 },
+					{ 5.0, 0.78, 0.07 },
+					{ 1.3, 0.7, 0.08 },
+				}
+			do
+				local x, y, z = turf(at[1], at[2])
 				whole:Add(
-					Shape.ball(Vector3.new(0.015, 0.006, 0.015), 1):Paint(colour),
-					x + math.cos(b) * 0.011,
+					Shape.puff({
+						{ 0, 0, 0, at[3] * 0.6 },
+						{ at[3] * 0.5, -0.01, 0.01, at[3] * 0.42 },
+						{ -at[3] * 0.45, -0.012, 0, at[3] * 0.45 },
+					}, { colour = if i % 2 == 0 then DEEP else 0x3FA84A, detail = 3 }):Soft(180),
+					x,
+					y + at[3] * 0.3,
+					z
+				)
+			end
+			for i = 1, 20 do
+				local a, d = i * 2.39996, 0.25 + 0.68 * ((i * 0.7549) % 1)
+				local x, y, z = turf(a, d)
+				local colour = ({ 0xFFFFFF, 0xFFD23F, 0xFF7FAA, 0xFFFFFF, 0xB08CFF })[i % 5 + 1]
+				whole:Add(
+					Shape.slab(Shape.Outline.star(5, 0.026, 0.012), 0.006, { colour = colour })
+						:Turn(90, i * 40, 0),
+					x,
 					y + 0.012,
-					z + math.sin(b) * 0.011
+					z
 				)
+				whole:Add(Shape.ball(Vector3.new(0.014, 0.012, 0.014), 1):Paint(0xFFB92E), x, y + 0.016, z)
 			end
-			whole:Add(Shape.ball(Vector3.new(0.009, 0.008, 0.009), 1):Paint(0xFFB92E), x, y + 0.014, z)
-		end
-		-- The tree on its head: from afar it says "hill"; when it sneezes it nods.
-		do
-			local x, y, z = turf(0.5, 0.2)
-			whole:Add(
-				Shape.tube(
-					{ { x, y - 0.02, z }, { x + 0.012, y + 0.07, z }, { x - 0.004, y + 0.14, z } },
-					{ 0.02, 0.013, 0.012 },
-					{ sides = 7, smooth = 2, soft = 180, colour = 0x9A5B34 }
-				)
-			)
-			whole:Add(
-				Shape.puff({
-					{ 0, 0, 0, 0.075 },
-					{ 0.062, -0.022, 0.01, 0.052 },
-					{ -0.06, -0.018, -0.012, 0.055 },
-					{ 0.012, -0.02, -0.06, 0.05 },
-					{ -0.01, -0.024, 0.058, 0.052 },
-					{ 0.01, 0.055, 0.004, 0.05 },
-				}, { colour = 0x3FA84A }):Soft(180),
-				x - 0.004,
-				y + 0.19,
-				z
-			)
-			for i = 0, 6 do -- apples
-				local b = i * 2.4
+			-- The tree on its head: from afar it says "hill"; when it sneezes it nods.
+			do
+				local x, y, z = turf(0.5, 0.2)
 				whole:Add(
-					Shape.ball(Vector3.new(0.022, 0.022, 0.022), 2):Paint(0xFF4D5E),
-					x + 0.085 * math.cos(b),
-					y + 0.16 + 0.012 * i,
-					z + 0.085 * math.sin(b)
+					Shape.tube(
+						{ { x, y - 0.02, z }, { x + 0.012, y + 0.07, z }, { x - 0.004, y + 0.14, z } },
+						{ 0.02, 0.013, 0.012 },
+						{ sides = 6, smooth = 2, soft = 180, colour = 0x9A5B34 }
+					)
+				)
+				whole:Add(
+					Shape.puff({
+						{ 0, 0, 0, 0.075 },
+						{ 0.062, -0.022, 0.01, 0.052 },
+						{ -0.06, -0.018, -0.012, 0.055 },
+						{ 0.012, -0.02, -0.06, 0.05 },
+						{ -0.01, -0.024, 0.058, 0.052 },
+						{ 0.01, 0.055, 0.004, 0.05 },
+					}, { colour = 0x3FA84A, detail = 5 }):Soft(180),
+					x - 0.004,
+					y + 0.19,
+					z
+				)
+				for i = 0, 6 do -- apples
+					local b = i * 2.4
+					whole:Add(
+						Shape.ball(Vector3.new(0.022, 0.022, 0.022), 1):Paint(0xFF4D5E),
+						x + 0.085 * math.cos(b),
+						y + 0.16 + 0.012 * i,
+						z + 0.085 * math.sin(b)
+					)
+				end
+			end
+			for i = 0, 5 do
+				local x, y, z = turf(3.7 + i * 0.13, 0.62)
+				whole:Add(
+					Shape.box(Vector3.new(0.012, 0.075, 0.008), { colour = 0xFFF4DE })
+						:Turn(0, i * 9, (i % 3 - 1) * 7),
+					x,
+					y + 0.03,
+					z
 				)
 			end
-		end
-		for i = 0, 5 do
-			local x, y, z = turf(3.7 + i * 0.13, 0.62)
-			whole:Add(
-				Shape.box(Vector3.new(0.012, 0.075, 0.008), { colour = 0xFFF4DE })
-					:Turn(0, i * 9, (i % 3 - 1) * 7),
-				x,
-				y + 0.03,
-				z
-			)
-		end
-		return { Craft.piece(whole, "SmoothPlastic") }
-	end,
+			return { Craft.piece(whole, "SmoothPlastic") }
+		end,
+	},
 
 	["wild/scarf"] = function(make)
 		local Shape = make.Shape
@@ -404,6 +415,6 @@ return {
 		cloth:Paint(0xFFF1D6, function(_, _, at)
 			return math.floor((at + 0.5) * N) % 4 == 1
 		end)
-		return { make.Craft.piece(cloth, "Fabric") }
+		return { make.Craft.piece(cloth, "Snow", { tile = false }) }
 	end,
 }

@@ -201,7 +201,7 @@ local function found(self, key: string, run)
 	end
 	for user in run.by do
 		local player = env.ctx:PlayerByUserId(user)
-		if player then
+		if player and env.Wild:Ready(player, WAY) then
 			local wish = env.Friends:Wish(player, lines, run.land)
 			env.Wild:Give(player, WAY, wish or { line = run.line, known = true }, 0)
 			env.Wild:Rest(player, WAY)

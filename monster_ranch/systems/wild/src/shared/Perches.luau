@@ -170,7 +170,7 @@ function find.inklet(Land, herd, found)
 			r = facing(place.LookVector.X * -1, place.LookVector.Z * -1),
 			key = row.key,
 		})
-		for side, a in { 62, -62, 180 } do
+		for side, a in { 42, -42, 180 } do
 			local d = place:VectorToWorldSpace(Vector3.new(sin(rad(a)), 0, cos(rad(a))))
 			local spot = {
 				x = row.x + d.X * BRIM * row.scale,

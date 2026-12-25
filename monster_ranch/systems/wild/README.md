@@ -98,7 +98,9 @@ picture scene calls `h.adapters._step()` after each of them, for `s:Step` too ti
 - Up there nobody notices a player unless she comes right under it, slowly: then it drops down before her and is like any other.
 - Thunder (`Habits.storm`): Tempestrays come in from the sea and leap through the lagoon in a wedge; staticats do not sleep.
 - The hill that is none (`Perches.mound`, Toon 430, 430): a Budling as tall as a hill under grass one can climb. A kitten that walks on it
-  for five seconds makes it open an eye, sneeze and sleep on; then it rests 50 seconds.
+  for five seconds makes it open an eye, sneeze, look who that was and sleep on; then it rests 50 seconds. The turf ends over its forehead
+  like a blanket: whoever stands before its face is followed by one eye.
+- Cloth in a recipe is `Snow`, never `Fabric`: Roblox draws that almost black. A family she knows in full gives its egg (`Wild:Give`).
 
 ## Nobody is bare near by (client/Tuft)
 - Larger than 24 pixels nobody is shown as a mere shape. Until its body is there it sleeps under a leaf as large as itself (`wild/leaf`,
