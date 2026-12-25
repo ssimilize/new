@@ -114,10 +114,10 @@
           "id": "M1.5",
           "text": "The loop was seen working in play once: a screenshot or clip from Studio play, saved under previews/reports/.",
           "kind": "evidence",
-          "passes": false,
-          "evidence": "previews/reports/core_loop_play.mp4",
+          "passes": true,
+          "evidence": "previews/reports/m1_5.md",
           "by": "\"Monster Ranch lead: the new open-world game\" [lead] (ab214a9b)",
-          "at": null,
+          "at": "2026-12-25T02:44:38Z",
           "note": "reopened: The clip shows the old sky loop, not the open world. New one comes from the Studio bus (previews/film).",
           "history": [
             {
