@@ -1,6 +1,6 @@
 --[[
 	The square in the week of each rule that ring has built: the sign on the posts, and the board in the middle that acts it out.
-	  python tools/shot.py folk/folk_rules --strip 7 --size 568x320 --limit 900
+	  python tools/shot.py folk/folk_rules --strip 4 --size 568x320 --limit 900
 ]]
 return function(s)
 	local c = s:Play({ systems = {}, clients = { "hud", "folk" } })

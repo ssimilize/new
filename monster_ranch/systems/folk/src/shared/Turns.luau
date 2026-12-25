@@ -23,12 +23,12 @@ local Turns = {}
 Turns.List = {
 	{
 		icon = "paw",
-		says = "This week small beats big.",
-		shows = { "1", "arrowRight", "2", "arrowRight", "3", "arrowRight", "4" },
+		says = "This week small beats big, and big sits on the kitten.",
+		shows = { "1", "arrowRight", "2", "arrowRight", "3", "arrowRight", "4", "arrowRight", "1" },
 	},
 	{
 		icon = "cross",
-		says = "This week nobody becomes a horse.",
+		says = "This week nobody becomes a horse. The house catches the kitten.",
 		shows = { "2-", "cross", "3", "arrowRight", "1" },
 	},
 	{ icon = "note", says = "This week powers only work together.", shows = { "bolt", "plus", "bolt" } },
@@ -42,7 +42,11 @@ Turns.List = {
 		says = "This week everybody is made of jelly.",
 		shows = { "1", "3", "arrowRight", "drop", "drop" },
 	},
-	{ icon = "crown", says = "This week one monster does it all alone.", shows = { "3", "2-", "2-" } },
+	{
+		icon = "crown",
+		says = "This week one monster does it all, and its power comes back.",
+		shows = { "3", "2-", "2-", "bolt", "turn" },
+	},
 	{
 		icon = "question",
 		says = "This week nobody sees the bodies before the clash.",

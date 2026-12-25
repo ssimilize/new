@@ -21,7 +21,8 @@ local Lanterns = {}
 Lanterns.__index = Lanterns
 
 local LINE = 26 -- points of a row on the board: a face one can know
-local HEAD, SHOWS = 82, 36 -- points for the rule over the names, as long as the others are awaited; so many of them for its picture
+local WIDE = 220 -- points: the board without its rim
+local HEAD, SHOWS = 106, 36 -- points for the rule over the names, as long as the others are awaited; so many of them for its picture
 local BODIES = { 17, 23, 29, 35 } -- points: from the kitten to the hill
 local HANGS, SIGN = 3.3, 1.05 -- the picture of the rule on a post: how high, how large
 local WICK = 5.6 -- studs from the foot of a lantern to its flame
@@ -116,21 +117,21 @@ function Lanterns:_rule(order: number): Any
 	return UI.Column({
 		LayoutOrder = order,
 		Gap = 2,
-		Size = UDim2.fromOffset(188, HEAD - 4),
+		Size = UDim2.fromOffset(WIDE, HEAD - 4),
 		Children = {
 			UI.Row({
 				Name = "Rule",
 				LayoutOrder = 1,
-				Gap = 5,
+				Gap = 4,
 				Align = "center",
-				Size = UDim2.fromOffset(188, SHOWS),
+				Size = UDim2.fromOffset(WIDE, SHOWS),
 				Children = shows,
 			}),
 			UI.Text({
 				LayoutOrder = 2,
 				Text = turn.says,
 				Style = "body",
-				Size = UDim2.fromOffset(188, HEAD - SHOWS - 6),
+				Size = UDim2.fromOffset(WIDE, HEAD - SHOWS - 6),
 				Wrap = true,
 				On = "dark",
 			}),
@@ -163,7 +164,7 @@ function Lanterns:Turn(n: number?, near: boolean)
 			return self._ctx.UI.Bubble({
 				At = self.Middle + Vector3.new(0, 7, 0),
 				Up = 1,
-				Size = Vector2.new(212, HEAD + 14),
+				Size = Vector2.new(WIDE + 24, HEAD + 14),
 				Children = { self:_rule(1) },
 			})
 		end)
@@ -198,7 +199,7 @@ function Lanterns:_board(row: Any)
 					Raw = one.key ~= mine,
 					Text = if one.key == mine then "You" else who.name, -- "" of another player: her face says it
 					Style = if one.key == mine then "head" else "body",
-					Size = UDim2.fromOffset(if who.user then 128 - LINE - 5 else 128, 20),
+					Size = UDim2.fromOffset(if who.user then WIDE - 60 - LINE - 5 else WIDE - 60, 20),
 					Align = "left",
 					On = "dark",
 				}),
@@ -219,7 +220,7 @@ function Lanterns:_board(row: Any)
 				UI.Row({
 					LayoutOrder = index,
 					Gap = 6,
-					Size = UDim2.fromOffset(188, LINE - 1),
+					Size = UDim2.fromOffset(WIDE, LINE - 1),
 					Children = cells,
 				})
 			)
@@ -227,7 +228,7 @@ function Lanterns:_board(row: Any)
 		return UI.Bubble({
 			At = self.Middle + Vector3.new(0, 9, 0),
 			Up = 1,
-			Size = Vector2.new(212, 26 + #rows * LINE + (if rule then HEAD else 0)),
+			Size = Vector2.new(WIDE + 24, 26 + #rows * LINE + (if rule then HEAD else 0)),
 			Children = {
 				UI.Column({
 					Gap = 1,
