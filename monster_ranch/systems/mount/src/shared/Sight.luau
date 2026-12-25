@@ -284,6 +284,16 @@ function Sight.blocks(focus: Vector3, dir: Vector3, at: number, body: any): bool
 	return false
 end
 
+-- Is a small one anywhere between the eye and the hero, or nearly? Who hides him is glass, whatever its size.
+function Sight.between(focus: Vector3, dir: Vector3, at: number, body: any): boolean
+	for i = 1, cross(focus, dir, body, at * 0.06, 0, 0) do
+		if enters[i] < at and leaves[i] > 0 then
+			return true
+		end
+	end
+	return false
+end
+
 function Sight.clear(
 	look: any,
 	focus: Vector3,

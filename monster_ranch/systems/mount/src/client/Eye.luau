@@ -247,8 +247,14 @@ function Eye:_reach(dt: number, look: any, focus: Vector3, from: Vector3, share:
 	local way = from - focus
 	local far = way.Magnitude
 	local now, glass = self.share, self.glass
+	if far > 0.5 then
+		for _, body in look.small or {} do
+			if Sight.between(focus, way / far, now * far, body) then
+				glass[body.critter] = GLASS
+			end
+		end
+	end
 	if #look.bodies == 0 or far < 0.5 then
-		table.clear(glass)
 		return now + (share - now) * (1 - exp(-dt * (if share < now then 34 else SLOW)))
 	end
 	local dir = way / far

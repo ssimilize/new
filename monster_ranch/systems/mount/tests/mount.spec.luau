@@ -611,6 +611,30 @@ return function(t)
 			expect(eye() > 80).toBe(true)
 			c:Advance(6)
 			expect(eye() < 34).toBe(true)
+			-- A wild one a third of her size floats between the eye and him: it is glass, and there again when it is through.
+			local wild
+			local function hidden(): boolean
+				local row = c.kernel.Core.Critters.World.inside.faded[wild]
+				return row ~= nil and row.amount == 1
+			end
+			c.world:Run(function()
+				wild = c.kernel.Core.Critters.New({ line = "floelet", form = 2, size = 14, still = true })
+				local body = mine:Body()
+				local head = (body.place * body:Local("head")).Position
+				wild:Place(t.Roblox.CFrame.new(lens.CFrame.Position:Lerp(head, 0.4) - V3.new(0, 7, 0)))
+			end)
+			c:Advance(0.6)
+			if not hidden() then
+				error("the wild one before the eye is not glass")
+			end
+			c.world:Run(function()
+				wild:Place(t.Roblox.CFrame.new(mine:Place().Position + V3.new(0, 0, -160)))
+			end)
+			c:Advance(1.5)
+			expect(hidden()).toBe(false)
+			c.world:Run(function()
+				wild:Destroy()
+			end)
 			-- a sign between eye and rider, on open ground
 			c.world:Run(function()
 				Big:Tap(0)

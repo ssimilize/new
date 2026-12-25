@@ -1757,7 +1757,7 @@ local function headOf(body: any): Vector3?
 	return now * critter.height
 end
 
-local line: any = { tall = 2, bodies = {}, till = 0 } -- as shared/Sight wants it; who is near is asked five times a second
+local line: any = { tall = 2, bodies = {}, small = {}, till = 0 } -- as shared/Sight wants it; who is near is asked five times a second
 
 -- The others that could stand before the eye. A rider who is about to be a hill counts as one before her fur arrives.
 local function look(who: any): any
@@ -1768,14 +1768,17 @@ local function look(who: any): any
 	local under = front or own
 	local list = line.bodies
 	if os.clock() < line.till and line.who == under then
-		for _, one in list do
-			local at, right = one.critter.place.Position, one.critter.place.RightVector
-			one.x, one.y, one.z, one.rx, one.rz = at.X, at.Y, at.Z, right.X, right.Z
+		for _, some in { list, line.small } do
+			for _, one in some do
+				local at, right = one.critter.place.Position, one.critter.place.RightVector
+				one.x, one.y, one.z, one.rx, one.rz = at.X, at.Y, at.Z, right.X, right.Z
+			end
 		end
 		return line
 	end
 	line.till, line.who = os.clock() + 0.2, under
 	table.clear(list)
+	table.clear(line.small)
 	for _, critter in ctx.Critters.Near(who.at, 320) do
 		if me.foot or (not under or critter ~= under.critter) and (not own or critter ~= own.critter) then
 			local tall = critter.height
@@ -1784,9 +1787,12 @@ local function look(who: any): any
 					tall = max(tall, Rules.SIZES[body.size + 1].studs)
 				end
 			end
-			if tall > who.tall * 0.5 then
-				local at, right = critter.place.Position, critter.place.RightVector
-				table.insert(list, {
+			-- Of the others the eye makes no room for the smaller ones. But behind the hero on her head it is eighteen studs from him: a wild one of
+			-- ten that floated through there was two thirds of the picture (first long play). Those are glass while they are in between.
+			local large = tall > who.tall * 0.5
+			local at, right = critter.place.Position, critter.place.RightVector
+			if large or tall > who.tall * 0.1 and (at - who.at).Magnitude < who.tall * 2.5 then
+				table.insert(if large then list else line.small, {
 					critter = critter,
 					x = at.X,
 					y = at.Y,
