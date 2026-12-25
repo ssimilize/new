@@ -263,7 +263,7 @@ function Back:_shows(glass: any, dt: number)
 	-- She looks out at herself, a little turned, her feet at the far edge; and on her back somebody waves.
 	local small = tall * 0.46 * math.max(0.05, spring)
 	local inside = pool
-		* CFrame.new(0.05 * tall, 0.8 * tall * math.max(0.05, spring), 0.16 * tall)
+		* CFrame.new(0.05 * tall, 0.8 * tall * math.max(0.05, spring), 0.2 * tall)
 		* CFrame.Angles(0, 0, math.pi)
 		* CFrame.Angles(0, math.pi - 0.75, 0)
 	if math.abs((glass.small or 0) - small) > 0.02 * tall then

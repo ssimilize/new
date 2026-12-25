@@ -10,11 +10,11 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Config = require(ReplicatedStorage.Systems.Odd.Config)
 
 local WAY = "extraLamp"
 local LAMP = Config.LAMP
-local DAY = 86400
 local EDGE = 42 -- studs from the middle, on each side
 local AWAY = 110 -- studs from her ranch: she does not see it being put there
 
@@ -96,7 +96,7 @@ function Lamp:Begin(player: any): boolean
 		return false
 	end
 	local ctx = self.shelf.ctx
-	plan.day, plan.shakes = ctx:Now() // DAY, 0
+	plan.day, plan.shakes = Calendar.day(ctx:Now()), 0
 	ctx:Section(player).lamp = plan
 	ctx:Dirty(player, "lamp")
 	self.clings[player] = nil
@@ -113,7 +113,7 @@ function Lamp:Look(_: number, player: any)
 		return
 	end
 	local lamp = shelf.ctx:Section(player).lamp
-	if lamp and (lamp.day == shelf.ctx:Now() // DAY or lamp.shakes > 0) then
+	if lamp and (lamp.day == Calendar.day(shelf.ctx:Now()) or lamp.shakes > 0) then
 		return
 	end
 	local x, z = Home:Spot(player, 0, 0)

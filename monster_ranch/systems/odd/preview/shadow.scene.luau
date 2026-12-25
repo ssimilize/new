@@ -25,7 +25,7 @@ return function(s)
 	s:Step(1)
 	r:Begin("shadow")
 	local run = r.Odd:Now(r.p, "shadow")
-	run.side, run.heads, run.sizes = 1, 1, { 1, 2, 0 }
+	run.side, run.heads, run.sizes = 1, 1, { 1, 0, 2 }
 	local names = { "odd/shade_eyes", "odd/feet" }
 	for n = 1, 6 do
 		table.insert(names, "odd/shade" .. n)
@@ -85,7 +85,7 @@ return function(s)
 		end
 	end
 	local ground = r.Land:Height(run.x, run.z)
-	r:Look(Vector3.new(run.x - 9, ground + 6, run.z + 12), Vector3.new(run.x + 1, ground + 2, run.z))
+	r:Look(Vector3.new(run.x + 34, ground + 24, run.z + 62), Vector3.new(run.x + 6, ground + 12, run.z))
 	s:Step(0.9)
 	s:Shot("it stands up")
 	s:Step(1.2)

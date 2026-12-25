@@ -28,6 +28,6 @@ slip is a joke, and the server decides by place, size and its own clock.
 
     python tools/line.py odd + test odd
     python tools/line.py odd + shot odd/back --strip 2 --size 568x320 --limit 1500      also: copy, shadow, photo, lamp
-    python tools/line.py odd + shot odd/tour --strip 4 --size 568x320 --limit 2400      those four with one start of the game
+    python tools/line.py odd + shot odd/tour --strip 4 --size 568x320 --limit 2700      all five with one start of the game
 
 `tests/World` is a server in a land of numbers, `tests/Phone` the real lands on a phone, `tests/Film` the same for pictures.

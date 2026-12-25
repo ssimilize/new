@@ -12,12 +12,12 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
 local Foods = require(ReplicatedStorage.Content.Foods)
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Config = require(ReplicatedStorage.Systems.Odd.Config)
 local Rules = require(ReplicatedStorage.Systems.Odd.Rules)
 
 local WAY = "onYourBack"
 local BACK = Config.BACK
-local DAY = 86400
 
 local Back = {}
 Back.__index = Back
@@ -145,10 +145,10 @@ function Back:Step(now: number)
 	end
 end
 
--- One thanks for one back and one real day, and it stands in the save of whoever is thanked: a run ends when the carrier leaves.
+-- One thanks for one back and one real day (it turns with the game, 05:00 UTC), and it stands in the save of whoever is thanked: a run ends when the carrier leaves.
 function Back:_thanks(player: any, user: number): boolean
 	local ctx = self.shelf.ctx
-	local save, day, key = ctx:Section(player), ctx:Now() // DAY, "u" .. user
+	local save, day, key = ctx:Section(player), Calendar.day(ctx:Now()), "u" .. user
 	local pointed = save.pointed
 	if not pointed or pointed.day ~= day then
 		pointed = { day = day, n = 0, by = {} }

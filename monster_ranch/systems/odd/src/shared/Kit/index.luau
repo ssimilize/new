@@ -53,10 +53,10 @@ return {
 			end
 			return small
 		end
-		local rim = Shape.slab(line, 0.2, { puff = 0.5, rings = 3, colour = DEEP })
+		local rim = Shape.slab(line, 0.2, { round = 0.08, colour = DEEP }) -- flat: a puff would swell over the glass and who is in it
 		-- The wet edge catches the light all the way round; inside it the water lies still and pale.
-		local edge = Shape.slab(within(0.94), 0.12, { puff = 0.4, rings = 3, colour = FOAM }):Move(0, 0, 0.07)
-		local glass = Shape.slab(within(0.88), 0.1, { puff = 0.3, rings = 3, colour = SHINE })
+		local edge = Shape.slab(within(0.94), 0.12, { round = 0.04, colour = FOAM }):Move(0, 0, 0.07)
+		local glass = Shape.slab(within(0.88), 0.1, { puff = 0.03, rings = 3, colour = SHINE })
 			:Move(0, 0, 0.12)
 		for _, stroke in
 			{

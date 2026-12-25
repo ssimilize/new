@@ -37,6 +37,22 @@ return function(t)
 			expect(#w.bag).toBe(2)
 		end)
 
+		it("the day of the thanks turns at five, with the game, not at midnight", function()
+			local w = new(t)
+			local friend, carrier = w:Join(), w.p
+			local function till(hour) -- the next time a real clock in UTC shows this
+				w.h.adapters.advance((hour * 3600 - w.h.adapters.Clock.Now()) % 86400)
+			end
+			till(23)
+			carrier = round(w, carrier, friend)
+			till(1)
+			carrier = round(w, carrier, friend)
+			expect(#w.bag).toBe(1)
+			till(6)
+			round(w, carrier, friend)
+			expect(#w.bag).toBe(2)
+		end)
+
 		it("nor does it help when the friend leaves as well: it stands in her save", function()
 			local w = new(t)
 			local friend, carrier = w:Join(), w.p

@@ -22,9 +22,6 @@ return function(s)
 	r:Tap(2)
 	s:Step(0.35)
 	s:Shot("the ground shakes")
-	if Film.short then
-		return
-	end
 	s:Step(0.7)
 	local lx, lz = r.h:System("Home"):Spot(r.p, lamp.x, lamp.z)
 	r:Look(Vector3.new(lx + 9, ground + 7, lz + 15), Vector3.new(lx, ground + 4, lz))
