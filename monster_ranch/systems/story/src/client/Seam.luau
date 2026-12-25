@@ -616,8 +616,8 @@ function Seam:_stays(step: number, done: any, near: boolean)
 		local sits = CFrame.lookAlong(spot, V(-0.75, 0, 1)) -- she looks to the path one comes on
 		self.things:Put("keep", "plush/seam_keep"):At(sits * CFrame.Angles(0, math.pi, 0), 1)
 		if not self.doll and near then
-			self.doll =
-				self.ctx.Critters.New({ line = line, form = 1, size = 9, stuff = "plush", still = true })
+			-- Her own body, which is there already since she rides it: one of felt would be baked for this alone.
+			self.doll = self.ctx.Critters.New({ line = line, form = 1, size = 9, still = true })
 			self.doll:Place(sits * CFrame.new(0, 1.4, 0))
 		end
 	end
