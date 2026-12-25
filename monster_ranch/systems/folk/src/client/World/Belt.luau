@@ -25,7 +25,10 @@ Belt.__index = Belt
 local MOST = 6 -- belts at the same time, the nearest ones
 local FAR = 110 -- studs
 local LOOK = 0.5 -- seconds between two looks around
-local ALL = #Turns.List
+local ALL = 0 -- rules there are
+for _, turn in Turns.List do
+	ALL += if turn.gone then 0 else 1
+end
 local PATCH = 0.36 -- a patch is one stud to the rim
 local ROUND = Vector3.new(1.2, 0.13, 1.05) -- from the middle of the belt to a patch; they sit by turns a little higher and lower
 

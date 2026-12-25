@@ -8,6 +8,7 @@
 		Turns.List[n] -> { icon, says, shows }      the picture on the toast, one line, and the same without words: what stands in a row on the board.
 		                                     "1" .. "4" = a body, from the kitten to the hill, with "-" behind it: in the shade; else an icon.
 		                                     An arrow between two bodies says who beats whom, so it has to be true (Laws: wins)
+		Turns.cup(n) -> which law of ring | nil     New rows only at the end: a belt keeps the place (core/tests/SaveOrder)
 		Turns.patch(n) -> name of the Kit    Turns.key(n) -> its key in the save
 		Turns.brain(n) -> name | nil         who of ring's Brains plays it well: a row of Laws may say so itself
 ]]
@@ -16,7 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Laws: any = require(ReplicatedStorage.Systems.Ring.Laws)
 
-export type Turn = { icon: string, says: string, shows: { string } }
+export type Turn = { icon: string, says: string, shows: { string }, cup: number?, gone: boolean? }
 
 local Turns = {}
 
@@ -59,22 +60,34 @@ Turns.List = {
 		shows = { "3", "3", "arrowRight", "star", "star" },
 	},
 	{ icon = "star", says = "This week whoever is behind gets a light.", shows = { "1-", "plus", "star" } },
+	-- Two that were planned and never played: ring built 13 and 14 instead. Their places stay taken.
+	{ icon = "copy", says = "", shows = {}, gone = true },
+	{ icon = "friends", says = "", shows = {}, gone = true },
 	{
 		icon = "flame",
+		cup = 11,
 		says = "This week being big uses up your lights.",
 		shows = { "star", "star", "star", "arrowRight", "3" },
 	},
 	{
-		icon = "copy",
+		icon = "bubble",
+		cup = 12,
 		says = "This week what you were last fights beside you.",
 		shows = { "2-", "plus", "3" },
 	},
 } :: { Turn }
 
+-- The place in this list is what a save keeps (r1 ..), the number of ring's law is `cup` where the two are not the same.
+function Turns.cup(n: number?): number?
+	local turn = n and Turns.List[n]
+	return if turn and not turn.gone then turn.cup or n else nil
+end
+
 local function built(): { number }
 	local list = {}
 	for n = 1, #Turns.List do
-		if Laws.ByCup[n] then
+		local cup = Turns.cup(n)
+		if cup and Laws.ByCup[cup] then
 			table.insert(list, n)
 		end
 	end
@@ -93,7 +106,7 @@ function Turns.now(unix: number): number?
 end
 
 function Turns.patch(n: number): string
-	return "folk/patch_" .. n
+	return "folk/patch_" .. (Turns.cup(n) or n) -- drawn for the law
 end
 
 function Turns.key(n: number): string
@@ -101,7 +114,8 @@ function Turns.key(n: number): string
 end
 
 function Turns.brain(n: number?): string?
-	local law = n and Laws.ByCup[n]
+	local cup = Turns.cup(n)
+	local law = cup and Laws.ByCup[cup]
 	return law and law.brain or nil
 end
 

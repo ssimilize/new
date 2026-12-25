@@ -1,0 +1,32 @@
+{
+  "title": "Folk",
+  "summary": "People with teams of monsters: Muchlings with sacks, champions, cups; camps of players who have gone home; swaps and gifts between friends.",
+  "generated_at": "2026-12-24 18:44",
+  "items": [
+    {
+      "kind": "image",
+      "file": "../../../build/previews/folk/folk-folk_shop.jpg",
+      "caption": "The shop of the folk: Chester in his suitcase, the hand of foam that says how many pieces she may still take, and the wave that means \"on Saturday\". python tools/shot.py folk/folk_shop --strip 2 --size 1136x640 (24 Dec 18:44, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/folk/folk-folk_softies.jpg",
+      "caption": "The champions of Plush Hills and Jelly Lagoon: standing, and in the moods that tell what they will do; and their six prizes. python tools/shot.py folk/folk_softies --strip 2 --size 1136x640 (24 Dec 16:33, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/folk/folk-folk_camp.jpg",
+      "caption": "The fire of somebody who has gone home: her three by day, when I come, at night, and after a good ring. (24 Dec 13:46, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/folk/folk-folk_cast.jpg",
+      "caption": "Everybody of the folk, standing, laughing, ducking, running; the three knots. python tools/shot.py folk_cast --strip 2 --size 1136x640 (24 Dec 12:15, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/folk/folk-folk_things.jpg",
+      "caption": "What belongs to the folk: Nib's den with his washing line, the lanterns of a cup, the blanket, the three prizes. (24 Dec 12:01, older than the code)"
+    }
+  ]
+}

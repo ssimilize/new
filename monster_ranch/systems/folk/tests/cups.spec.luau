@@ -144,16 +144,19 @@ return function(t)
 				local first = 2900 // built * built
 				for week = first, first + built - 1 do
 					local n = Turns.of(week)
-					expect(Laws.ByCup[n] ~= nil).toBe(true)
+					expect(Laws.ByCup[Turns.cup(n)] ~= nil).toBe(true)
 					expect(Turns.of(week)).toBe(n)
 					expect(built == 1 or Turns.of(week + 1) ~= n).toBe(true)
 					seen[n] = true
 				end
 				expect(count(seen)).toBe(built)
-				expect(#Turns.List).toBe(12)
+				local placeOf = {}
+				for n in Turns.List do
+					placeOf[Turns.cup(n) or 0] = n
+				end
 				-- What the row over the square says without words is true.
 				for n, law in Laws.ByCup do
-					local shows = Turns.List[n].shows
+					local shows = Turns.List[placeOf[n]].shows
 					for index, what in shows do
 						local one, other = tonumber(shows[index - 1]), tonumber(shows[index + 1])
 						if what == "arrowRight" and one and other then
@@ -176,7 +179,7 @@ return function(t)
 					Laws.ByCup[n] = n > 0 and (Laws.ByCup[n] or { id = "later" }) or nil
 					for week = 2900, 2900 + 1040 do
 						local one = Turns.of(week)
-						expect(Laws.ByCup[one] ~= nil and Turns.of(week + 1) ~= one).toBe(true)
+						expect(Laws.ByCup[Turns.cup(one)] ~= nil and Turns.of(week + 1) ~= one).toBe(true)
 					end
 				end
 				table.clear(Laws.ByCup)
@@ -215,7 +218,7 @@ return function(t)
 				w.h:Call(p, "Folk.Cup", { cup = 3 })
 				expect(row(w).law).toBe(law)
 				w.h:Advance(Config.GATHER + 1)
-				expect(w.fights[1].foe.law).toBe(law)
+				expect(w.fights[1].foe.law).toBe(Turns.cup(law))
 				expect(w.fights[1].foe.brain ~= nil).toBe(true)
 				w:End(true, 1, nil, 1) -- a ring that was none
 				expect(w.h:Section(p, "Folk").cup.belt).toBeNil()
@@ -256,7 +259,7 @@ return function(t)
 			end
 			w.h:Advance(Config.GATHER + 1)
 			for _, fight in w.fights do
-				expect(fight.foe.law).toBe(row(w).law)
+				expect(fight.foe.law).toBe(t.Shared("Folk", "Turns").cup(row(w).law))
 			end
 		end)
 

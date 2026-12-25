@@ -233,7 +233,7 @@ function Cups:_folk(cup: Any, key: string): any
 		team = team,
 		kind = "rival",
 		brain = Turns.brain(cup.row.law or nil) or "even",
-		law = cup.row.law or nil,
+		law = Turns.cup(cup.row.law or nil),
 		size = BigRules.sizeOf(cup.row.cup),
 		cup = cup.row.cup,
 	}
@@ -262,7 +262,7 @@ function Cups:_start(cup: Any, a: string, b: string)
 	local one, two = cup.people[a].player, cup.people[b].player
 	local fight
 	if one and two then
-		fight = self._Ring:Duel(one, two, cup.row.cup, cup.row.law or nil)
+		fight = self._Ring:Duel(one, two, cup.row.cup, Turns.cup(cup.row.law or nil))
 	elseif one or two then
 		fight = self._Ring:Start({ one or two }, self:_folk(cup, if one then b else a))
 	else

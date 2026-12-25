@@ -85,5 +85,5 @@ return {
 	["slots"] = "hair top bottom shoes gloves neck hat ears horns halo glasses mask wings tail cape pack hand eyes pupils brows mouth marks makeup aura trail steps entrance awakening pose idle go fly dance fabric friend",
 	["steps"] = "step1 step2 step3 step4 step5 step6 step7 step8 step9 step10",
 	["toes"] = "toe1 toe2 toe3 toe4 toe5",
-	["turns"] = "paw cross note lock drop crown question turn twin star copy friends",
+	["turns"] = "paw cross note lock drop crown question turn twin star copy friends flame bubble",
 }

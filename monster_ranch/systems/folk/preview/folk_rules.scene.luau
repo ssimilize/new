@@ -17,12 +17,13 @@ return function(s)
 	local me = s.game:GetService("Players").LocalPlayer
 	local shared = s.game:GetService("ReplicatedStorage")
 	local Laws = c:require(shared.Systems.Ring.Laws)
+	local Turns = c:require(shared.Systems.Folk.Turns)
 	local Lanterns = c:require(me.PlayerScripts.Systems.Folk.World.Lanterns)
 	local ring = Lanterns.new(c.kernel.Core, "toon", at.X, at.Z)
 	s.Core.World.Kit:Ready(nil, 60)
 	s:Camera(CFrame.lookAt(at + Vector3.new(6, 12, 44), at + Vector3.new(0, 5, 0)), 60)
-	for n = 1, 12 do
-		if Laws.ByCup[n] then
+	for n in Turns.List do
+		if Turns.cup(n) and Laws.ByCup[Turns.cup(n)] then
 			ring:Turn(n, true)
 			for _ = 1, 40 do
 				ring:Step(1 / 30)
