@@ -44,9 +44,13 @@ local News = {}
 News.WAITS = 24 -- with twenty-one kinds each has had its turn after at most so many
 News.STALE = 5
 News.KEEPS = 30
-News.DAILY = { 2, 1 }
-News.EARLY = 30 -- own days with two of them
-News.MORE = 15 -- minutes of play today for one more
+-- Before this own day so many a day, and one more after so many minutes of play. There are some 420 of them in three lands: seven a day are gone by day 90.
+News.DAILY = {
+	{ before = 14, n = 2, more = 15 },
+	{ before = 30, n = 2, more = 45 },
+	{ before = math.huge, n = 1, more = 60 },
+}
+News.DRY = 1 -- so many looks round (one every half a minute) without anything, and the daily limit does not hold
 News.FINDS, News.LEAVES = 300, 480 -- studs
 News.STANDS = {
 	champion = true,
@@ -173,7 +177,12 @@ function News.pick(list: { any }, shown: { string }, seed: any, full: boolean?):
 end
 
 function News.daily(day: number, minutes: number?): number
-	return (if day < News.EARLY then News.DAILY[1] else News.DAILY[2]) + (minutes or 0) // News.MORE
+	for _, row in News.DAILY do
+		if day < row.before then
+			return row.n + (minutes or 0) // row.more
+		end
+	end
+	return 1
 end
 
 function News.near(list: { any }, x: number, z: number, full: boolean?): { any }

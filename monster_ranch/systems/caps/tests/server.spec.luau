@@ -468,6 +468,27 @@ return function(t)
 			end)
 		end)
 
+		it(
+			"one foot over the edge of a land that is still folded is no visit: the large things go on calling",
+			function()
+				open(20000, function(w)
+					local p = w.Join(1)
+					w.h:Advance(2)
+					w.Come(p)
+					p = w.h:Rejoin(p, 30 * DAY)
+					local clay, plush = Lands.ById.clay, Lands.ById.plush
+					expect(Lands.open("clay")).toBe(false)
+					w.at[p] = { x = clay.x, y = 0, z = clay.z }
+					w.h:Advance(3)
+					expect(w.h:Section(p, "Caps").calls.clay).toBe(nil)
+					expect(called(w, p) ~= nil).toBe(true)
+					w.at[p] = { x = plush.x, y = 0, z = plush.z }
+					w.h:Advance(3)
+					expect(w.h:Section(p, "Caps").calls.clay).toBe(nil)
+				end)
+			end
+		)
+
 		it("what she has played already with others is ticked off, and one she ignores makes room", function()
 			open(20000, function(w)
 				local p = w.Join(1)

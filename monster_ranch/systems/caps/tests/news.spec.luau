@@ -32,7 +32,11 @@ return function(t)
 					table.insert(list, item(kind, "n" .. n))
 				end
 			end
-			for sun = 1, 8 * 15 do
+			local kinds = 0
+			for _ in News.WORTH do
+				kinds += 1
+			end
+			for sun = 1, 8 * kinds do
 				local one = News.pick(list, shown, sun)
 				expect(#shown == 0 or string.match(shown[#shown], "^%S+") ~= one.kind).toBe(true)
 				expect(table.find(shown, News.key(one))).toBe(nil)
@@ -493,7 +497,8 @@ return function(t)
 			expect(News.pick({ flag, fire }, { "fire plush" }, 1, true).kind).toBe("flag")
 			expect(News.pick({ flag }, {}, 1, true).kind).toBe("flag")
 			expect({ News.daily(0), News.daily(29), News.daily(30) }).toEqual({ 2, 2, 1 })
-			expect({ News.daily(3, 14), News.daily(3, 15), News.daily(40, 52) }).toEqual({ 2, 3, 4 })
+			expect({ News.daily(3, 14), News.daily(3, 15), News.daily(3, 90) }).toEqual({ 2, 3, 8 })
+			expect({ News.daily(20, 90), News.daily(40, 52), News.daily(40, 90) }).toEqual({ 4, 1, 2 })
 			expect(#News.near({ flag, fire }, 0, 300)).toBe(2)
 			expect(#News.near({ flag, fire }, 0, 301)).toBe(0)
 			expect(News.near({ flag, fire }, 0, 0, true)).toEqual({ fire })
@@ -576,10 +581,26 @@ return function(t)
 		end)
 
 		it(
+			"nor in seven evenings of 90 when only what is used up once is left: the daily limit gives way",
+			function()
+				local w = boot()
+				local p = w.Join(1)
+				for _, one in w.flags do
+					one.won = 1
+				end
+				w.h:Section(p, "Caps").sun = Firsts.sun(START) - 1
+				expect(week(w, p, 90) <= 360).toBe(true)
+				local days = 7
+				expect(#w.rose > days * News.daily(6, 90)).toBe(true)
+			end
+		)
+
+		it(
 			"does not hurry whoever finds something by herself, and the sun is only ever one behind",
 			function()
 				local w = boot()
 				w.base = { x = 0, y = 0, z = 0 } -- in the middle of everything
+				w.memories = {}
 				local p = w.Join(1)
 				local save = w.h:Section(p, "Caps")
 				for _, one in w.flags do
@@ -658,7 +679,7 @@ return function(t)
 			local up = w.Caps:Up(p)
 			expect(up.id).toBe("news page budling_jelly")
 			expect(up.near).toBe(true)
-			w.at[p] = { x = -290, y = 0, z = 100 } -- farther than FINDS, nearer than LEAVES
+			w.at[p] = { x = -250, y = 0, z = 100 } -- farther than FINDS, nearer than LEAVES
 			w.h:Advance(60)
 			expect(w.Caps:Up(p).id).toBe(up.id)
 			w.at[p] = w.base
@@ -755,8 +776,8 @@ return function(t)
 			local coat = "rainbow"
 			local w = boot({
 				Land = {
-					WeatherAt = function()
-						return coat
+					WeatherAt = function(_, x, z)
+						return if x == 200 and z == 100 then coat else "clear"
 					end,
 				},
 			})

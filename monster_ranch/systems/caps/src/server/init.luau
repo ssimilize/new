@@ -130,6 +130,8 @@ local known: { [string]: (any, string?) -> any } = {} -- Places: for those whose
 local places: { any } = {} -- every place of Tasks in an open land
 local moments: { [string]: (any) -> boolean } = {} -- Places.now
 local counted: { [any]: number } = {} -- up to when her minutes of today are written down
+local rests: { [any]: number } = {} -- until when she has time for one she has found, also when the sun rose meanwhile
+local dry: { [any]: number } = {} -- so many times in a row there was nothing for her; then the daily limit does not hold
 local tried: { [any]: number } = {} -- when it was asked in vain who calls her
 local fresh: { [any]: number } = {} -- when something was new to her for the last time
 local wants: any = nil -- what there is when nobody sleeps
@@ -271,7 +273,7 @@ local function fly(player: any, at: any, now: number, far: boolean): (boolean, b
 	else
 		local seed, stood = player.UserId .. " " .. Firsts.sun(now), today(save, now)
 		local list = wants:List(player, at, save, state)
-		local full = stood.n >= News.daily(state.day, stood.m or 0)
+		local full = stood.n >= News.daily(state.day, stood.m or 0) and (dry[player] or 0) < News.DRY
 		local item =
 			News.pick(if far then list else News.near(list, at.x, at.z, full), save.shown, seed, full)
 		if item then
@@ -318,6 +320,9 @@ local function came(player: any, id: string)
 		answered(player, row.opens)
 	end
 	if save.up and save.up.id == id then
+		if save.up.near then
+			rests[player] = now + STAYS
+		end
 		hang(player, false)
 	end
 end
@@ -450,7 +455,7 @@ local function turn(player: any, save: any, at: any, now: number)
 	local away = (day > save.day or day > save.asked) and out(player, at)
 	local sunrise, morning = Rules.due(save, sun, day, away)
 	local room = day > save.asked and (away or sunrise) and invite(player, save, at, now)
-	if save.up and save.up.near then
+	if save.up and save.up.near or now < (rests[player] or 0) and not room then
 		return -- the one she has just found first; the sun waits
 	end
 	-- Nothing new for QUIET seconds: the cap of the next sunrise flies at once. Like her stamping it is never more than one ahead of the sun.
@@ -475,6 +480,7 @@ local function turn(player: any, save: any, at: any, now: number)
 		return
 	end
 	local flown, found = fly(player, at, now, sunrise or morning or room)
+	dry[player] = if flown then nil else (dry[player] or 0) + 1
 	if not flown then
 		fresh[player] = now - QUIET + AGAIN -- there is nothing just now
 	elseif not sunrise and not found then
@@ -633,6 +639,8 @@ function Caps.Init(context)
 	table.clear(fresh)
 	table.clear(tried)
 	table.clear(counted)
+	table.clear(rests)
+	table.clear(dry)
 	table.clear(stands)
 	table.clear(lost)
 	wants = Wants.new(ctx, {
@@ -719,7 +727,7 @@ end
 
 function Caps.PlayerRemoving(player: any)
 	stands[player], lost[player], fresh[player] = nil, nil, nil
-	tried[player], counted[player] = nil, nil
+	tried[player], counted[player], rests[player], dry[player] = nil, nil, nil, nil
 end
 
 return Caps

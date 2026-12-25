@@ -324,7 +324,7 @@ return function(t)
 		end
 		local today: { string }, kinds = {}, {}
 		local seen: { [string]: boolean } = {}
-		local out: any = { calls = {}, days = {}, caps = {} }
+		local out: any = { calls = {}, days = {}, caps = {}, gaps = {} } -- gaps: the longest time of a day without a cap, seconds
 		bus:Subscribe("Caps.Woke", function(_, news)
 			table.insert(today, news.id)
 		end)
@@ -455,7 +455,7 @@ return function(t)
 			if day % 2 == 0 and day // 2 <= 12 then
 				asks = { f1 = { wish = "w" .. day // 2, size = 1 } }
 			end
-			local caps, way, play = 0, 0, 0
+			local caps, way, play, gap, most = 0, 0, 0, 0, 0
 			local before, walks = Caps:Up(p), 0
 			-- Between two caps she goes round in the lands that are open, another one each quarter of an hour.
 			local lands = {}
@@ -475,6 +475,8 @@ return function(t)
 				h.adapters._step()
 				hours += BEAT / 3600
 				local up = Caps:Up(p)
+				gap = if up then 0 else gap + BEAT
+				most = math.max(most, gap)
 				if play > 0 then
 					play -= BEAT
 					if play <= 0 then
@@ -497,7 +499,7 @@ return function(t)
 				plays(p, kinds)
 			end
 			at = MINE
-			out.days[day], out.caps[day] = today, caps
+			out.days[day], out.caps[day], out.gaps[day] = today, caps, most
 			h:Leave(p)
 			h.adapters.advance(DAY - minutes * 60)
 			p = h:Join(1)
@@ -519,6 +521,20 @@ return function(t)
 	end
 
 	local PLAYERS = { 20, 45, 90 }
+	if process.env.YEAR_ONLY == "52" then
+		PLAYERS = { 52 }
+	end
+	-- YEAR_RULE="dry base1 more1 base2 more2 base3 more3": another daily limit, to compare
+	if process.env.YEAR_RULE then
+		local News, n = t.Shared("Caps", "News"), {}
+		for word in string.gmatch(process.env.YEAR_RULE, "%d+") do
+			table.insert(n, tonumber(word))
+		end
+		News.DRY = n[1]
+		for row = 1, 3 do
+			News.DAILY[row].n, News.DAILY[row].more = n[row * 2], n[row * 2 + 1]
+		end
+	end
 
 	-- ─── The table ───────────────────────────────────────────────────────────────────────
 
@@ -548,7 +564,8 @@ return function(t)
 
 	local NOTES = {
 		"One cap of the endless row hangs in the sky with each sunrise; between two of them she finds one where she walks, within 300 studs. Of what is used up once",
-		"(champion, family, flag, page, gold, stripe, body, love, toy, dream) two a day, from day 30 one, and one more for every 15 minutes she has played that day.",
+		"(champion, family, flag, page, gold, stripe, body, love, toy, dream) two a day and one more for every 15 minutes of play until day 14, then for every 45,",
+		"from day 30 on one a day and one more after an hour. There are some 420 such things in three lands; seven a day would be gone by day 90.",
 		"",
 		if BUILDS
 			then ""
@@ -731,7 +748,20 @@ return function(t)
 					table.insert(names, kind .. " " .. n)
 				end
 				table.sort(names)
-				print(from .. "-" .. day, longest(out, from, day), table.concat(names, ", "))
+				local most, over = 0, 0
+				for n = from, day do
+					most = math.max(most, out.gaps[n])
+					over += if out.gaps[n] > 360 then 1 else 0
+				end
+				print(
+					from .. "-" .. day,
+					longest(out, from, day),
+					"gap",
+					most,
+					"days over 360 s",
+					over,
+					table.concat(names, ", ")
+				)
 				kinds, from = {}, day + 1
 			end
 		end
