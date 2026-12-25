@@ -103,3 +103,19 @@ Newest last. A session that takes this lane over reads the tail first.
   9. NOT committed, files of engine, changed by me: `tools/snapshot/viewer/materials.js`, `world.js` (painted Neon keeps its own colours); asked #2583.
   10. Open: my hands into `hold` (offered to ring, #2603), treat (home, #2264), sewing (#2265); Studio on engine's bus (#2602): scenes `love`, `hero 1 95`, `heroes 1 60` = memory and frame
       time of thirty, never measured in the engine.
+- 2026-12-25T01:28:00Z OPEN WORLD, fifth stretch, ten true lines (all committed; it stands above everything older in this file):
+  1. The player is there after about a second: first the light version, then the fine one (0e8d53c6, `core/client/Hero/Slices`, spec client_soon). The films of bus 5 were built one minute
+     before it, their first ten seconds without a player are the old state. NOT yet seen in Studio.
+  2. Frame time in a crowd (frame.md 3, `client/Turns`): I and the two nearest every frame, the others in turn within 1 to 2.5 ms, nobody later than every 6th frame, in between their
+     monster or their feet carry them. Twenty dressed heroes in the simulation, median a frame: 117 ms before, 37 to 62 after (loaded PC, about 20 times slower than Roblox). Studio number open.
+  3. The black pictures at the end of `bus5_fight_2` were her own trail (a clothes-line, found by body): nothing of an aura, steps or trail comes nearer to the lens than 2 to 4 studs
+     (`Kit:_lens`), and on a monster the trail flies only in a leap or from 55 % of its speed on. Specs client_lens, HeroRide 6 of 6.
+  4. What she wears on her body never has the colour of her skin (`packages/Wear/Apart`): 253 of 3,000 first looks had such a shirt. Looked at: `build/shots/cream_219.png`.
+  5. Off and on: up onto a house or a hill she leaps, from a hill she flies down on her back's wings, lands on her feet (`off_house2`, `off_hill`, looked at). In Studio she stands on the
+     brow with her hands on her hips over the whole land (`bus5_feet_1`), and in a fight she points, goes along with the hit and looks up at the house (`bus5_fight_1` from 11 s): good.
+  6. By herself: sings on a cushion of the missing note, warms her hands at a fire, balances on a dizzy monster (`client/Sings`). NOT seen in the game.
+  7. A card of the wardrobe shows all her hair (`far = "card"`), the leaf of the glide weighs 2,416 triangles instead of 4,986, her gust asks for the hoop.
+  8. Green, each run by itself: Wear 35, HeroRide 6, HeroSize 3, client_turns 3, client_lens, client_guests 7, client_everybody 2, client_one, client_soon 2, client_sings 4, client_memory 6.
+  9. In the line, NOT looked at: the lead's ten seconds `hero/love`, `hero/wheel`, `hero/scarf`, `hero/fond`, `hero/tools`. Asked for on the bus: fight, ride, love, `heroes 1 60` (thirty
+     heroes measured: memory and frame time in the engine are still open from the first order).
+  10. Waiting: my two hands into the lap (ring, #2603 and #2827: in `bus5_fight_2` the kitten sits in a white blob without fingers), `Mount:Aside` (body), viewer files of engine (#2583).
