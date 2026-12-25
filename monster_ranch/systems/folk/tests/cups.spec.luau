@@ -139,7 +139,10 @@ return function(t)
 				for _ in Laws.ByCup do
 					built += 1
 				end
-				for week = 2900, 2900 + 11 do
+				expect(built).toBe(12)
+				-- One round, from its first week on: each rule once.
+				local first = 2900 // built * built
+				for week = first, first + built - 1 do
 					local n = Turns.of(week)
 					expect(Laws.ByCup[n] ~= nil).toBe(true)
 					expect(Turns.of(week)).toBe(n)

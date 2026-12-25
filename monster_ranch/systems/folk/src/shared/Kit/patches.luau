@@ -78,7 +78,7 @@ local EMBLEMS: { { ground: number, rim: number, draw: (any, any) -> () } } = {
 			all:Add(disc(Shape, 0.21, SUN), 0.26, -0.24, 0.14)
 		end,
 	},
-	{ -- no change: a lock
+	{ -- whoever is hit stays what it is: a lock
 		ground = COPPER,
 		rim = CREAM,
 		draw = function(Shape, all)
@@ -172,37 +172,38 @@ local EMBLEMS: { { ground: number, rim: number, draw: (any, any) -> () } } = {
 			all:Add(Shape.slab(Shape.Outline.star(5, 0.72, 0.36), 0.18, { colour = SUN }), 0, -0.02, 0.12)
 		end,
 	},
-	{ -- two rings at once
+	{ -- big gets used up: a candle that is nearly down
 		ground = CREAM,
 		rim = ROSE,
 		draw = function(Shape, all)
-			for side = -1, 1, 2 do
-				local points = {}
-				for index = 0, 6 do
-					local a = index / 6 * 2 * math.pi
-					points[index + 1] =
-						{ side * 0.24 + math.cos(a) * 0.36, math.sin(a) * 0.36, 0.15 + side * 0.03 }
-				end
-				all:Add(thread(Shape, points, 0.09, if side < 0 then PLUM else COPPER))
-			end
-		end,
-	},
-	{ -- two against two: two hearts
-		ground = LEAF,
-		rim = CREAM,
-		draw = function(Shape, all)
 			all:Add(
-				Shape.slab(Shape.Outline.heart(0.62, 14), 0.12, { colour = ROSE }):Turn(0, 0, 10),
-				-0.24,
-				0.08,
+				Shape.slab(Shape.Outline.rect(0.62, 0.5, 0.12, 1), 0.14, { colour = PLUM }),
+				0,
+				-0.3,
 				0.12
 			)
 			all:Add(
-				Shape.slab(Shape.Outline.heart(0.5, 14), 0.12, { colour = CREAM }):Turn(0, 0, -12),
-				0.3,
-				-0.14,
-				0.18
+				Shape.slab(Shape.Outline.rect(1.1, 0.16, 0.07, 1), 0.14, { colour = TEAL }),
+				0,
+				-0.58,
+				0.14
 			)
+			all:Add(Shape.slab(Shape.Outline.drop(0.42, 14), 0.14, { colour = COPPER }), 0, 0.32, 0.12)
+			all:Add(Shape.slab(Shape.Outline.drop(0.2, 10), 0.12, { colour = SUN }), 0, 0.24, 0.2)
+		end,
+	},
+	{ -- what it was last fights beside it: a head and its pale twin
+		ground = LEAF,
+		rim = CREAM,
+		draw = function(Shape, all)
+			for side = -1, 1, 2 do
+				local colour, z = if side < 0 then 0xBFEFD8 else ROSE, 0.12 + (side + 1) * 0.04
+				local x, y = side * 0.24, side * -0.1
+				all:Add(disc(Shape, 0.34, colour), x, y - 0.12, z)
+				for ear = -1, 1, 2 do
+					all:Add(disc(Shape, 0.15, colour), x + ear * 0.22, y + 0.22, z)
+				end
+			end
 		end,
 	},
 }

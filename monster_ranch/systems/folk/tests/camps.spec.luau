@@ -97,8 +97,15 @@ return function(t)
 			expect(w.jars[1].coat).toBe(coat)
 			expect(w.stars[p]).toBe(Config.PAY.rival.stars)
 			expect(w.h:Section(p, "Folk").sack).toBe(false)
-			-- tomorrow there is another fire
+			-- tomorrow there is another fire, but never while somebody sits at this one
 			local was = fire(w, "toon")
+			w.h.adapters.advance(86400)
+			w.h:Advance(2)
+			expect(fire(w, "toon").day).toBe(was.day)
+			w.at[p] = { x = was.x + 200, z = was.z }
+			w.h:Advance(2)
+			expect(fire(w, "toon").day).toBe(was.day + 1)
+			was = fire(w, "toon")
 			w.h.adapters.advance(86400)
 			w.h:Advance(2)
 			expect(fire(w, "toon").day).toBe(was.day + 1)

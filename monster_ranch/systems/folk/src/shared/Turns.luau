@@ -7,7 +7,7 @@
 		Turns.of(week) -> n | nil            the rule of this week       Turns.now(unix) -> n | nil
 		Turns.List[n] -> { icon, says, shows }      the picture on the toast, one line, and the same without words: what stands in a row on the board.
 		                                     "1" .. "4" = a body, from the kitten to the hill, with "-" behind it: in the shade; else an icon.
-		                                     An arrow says who beats whom, so it has to be true (Laws: wins)
+		                                     An arrow between two bodies says who beats whom, so it has to be true (Laws: wins)
 		Turns.patch(n) -> name of the Kit    Turns.key(n) -> its key in the save
 		Turns.brain(n) -> name | nil         who of ring's Brains plays it well: a row of Laws may say so itself
 ]]
@@ -32,7 +32,11 @@ Turns.List = {
 		shows = { "2-", "cross", "3", "arrowRight", "1" },
 	},
 	{ icon = "note", says = "This week powers only work together.", shows = { "bolt", "plus", "bolt" } },
-	{ icon = "lock", says = "This week you cannot change size after the bow.", shows = { "2", "lock" } },
+	{
+		icon = "lock",
+		says = "This week whoever is hit stays what it is.",
+		shows = { "bolt", "arrowRight", "2", "lock" },
+	},
 	{
 		icon = "drop",
 		says = "This week everybody is made of jelly.",
@@ -51,11 +55,15 @@ Turns.List = {
 		shows = { "3", "3", "arrowRight", "star", "star" },
 	},
 	{ icon = "star", says = "This week whoever is behind gets a light.", shows = { "1-", "plus", "star" } },
-	{ icon = "copy", says = "This week two rings at once, one for each thumb.", shows = { "ring", "ring" } },
 	{
-		icon = "friends",
-		says = "This week two friends stand against two.",
-		shows = { "2", "2", "bolt", "3", "3" },
+		icon = "flame",
+		says = "This week being big uses up your lights.",
+		shows = { "star", "star", "star", "arrowRight", "3" },
+	},
+	{
+		icon = "copy",
+		says = "This week what you were last fights beside you.",
+		shows = { "2-", "plus", "3" },
 	},
 } :: { Turn }
 

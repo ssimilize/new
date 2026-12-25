@@ -54,6 +54,7 @@ local moments = Providers.new("Village.Live")
 local grown: { [string]: any } = {} -- [key of a monster] = { was, at }: what it was a moment ago
 local hands: { [number]: { [string]: number } } = {} -- [owner][name] = who gave the light
 local TURNS = 10 -- so many steps share the look at all ranches
+local due: { [any]: number } = {} -- when the look at her ranch is next
 local lent: { [number]: { [string]: { n: number, till: number, key: string, size: number } } } = {} -- [who has them][why]: lights of a neighbour, for a wish
 local stuck: { [any]: boolean } = setmetatable({}, { __mode = "k" }) :: any -- whose ranch could not be looked at: said once
 local FOLK = "f1"
@@ -637,11 +638,22 @@ function Village.Init(context)
 	end)
 
 	-- Each ranch once a second, but not all in the same step: twenty of them at once were the longest step of the server (full_server.md 1).
+	-- By the clock and not by the count of steps: a server that is late looks at everybody all the same.
 	local turn = 0
 	ctx:Every(1 / TURNS, function()
-		turn = (turn + 1) % TURNS
-		for index, player in ctx:Players() do
-			if index % TURNS == turn and Home:Site(player) then
+		local now = ctx:Exact()
+		for _, player in ctx:Players() do
+			local at = due[player]
+			if not at then
+				turn = (turn + 1) % TURNS
+				at = now + turn / TURNS
+			end
+			if now < at then
+				due[player] = at
+				continue
+			end
+			due[player] = at + math.floor(now - at) + 1 -- her place in the second stays hers
+			if Home:Site(player) then
 				-- A ranch that cannot be looked at (a save from before an update) stops nobody else's.
 				local ok, why = pcall(look, player)
 				if not ok and not stuck[player] then
@@ -672,7 +684,7 @@ end
 
 function Village.PlayerRemoving(player: any)
 	-- Big has forgotten what was lent her, so it is forgotten here as well.
-	hands[player.UserId], lent[player.UserId] = nil, nil
+	hands[player.UserId], lent[player.UserId], due[player] = nil, nil, nil
 	if ctx:Global().wishes[key(player)] then
 		ctx:Global().wishes[key(player)] = nil
 		ctx:DirtyGlobal("wishes", key(player))
