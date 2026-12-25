@@ -3,6 +3,7 @@
 		local r = Film.new(s, { hour?, land?, more? })       everything of Phone
 		r:Ground(x, z, reach?)                          tiles around a place
 		r:Look(from, at, fov?) in the world             r:Eyes()     as she sees it
+		r:Level() -> x, z                               the most level meadow
 		r:Baked(names)                                  waits until these things have their shape
 ]]
 local Phone = require("./Phone")
@@ -86,6 +87,26 @@ function Film:Ground(x: number, z: number, reach: number?)
 			end
 		end
 	end
+end
+
+-- Fifty level studs in a row: the ground of the film is coarser than the true one and swallows what lies on a slope.
+function Film:Level(): (number, number)
+	local x0, z0 = self:Meadow()
+	local bx, bz, best = x0, z0, math.huge
+	for x = x0 - 160, x0 + 160, 8 do
+		for z = z0 - 160, z0 + 160, 8 do
+			local y, worst = self.Land:Height(x, z), 0
+			for far = -10, 52, 6 do
+				for _, across in { -14, 0, 14 } do
+					worst = math.max(worst, math.abs(self.Land:Height(x + far, z + across) - y))
+				end
+			end
+			if y > 2 and worst < best and self:Dry(x + 20, z) and #self.Land:Things(x + 20, z, 30) == 0 then
+				best, bx, bz = worst, x, z
+			end
+		end
+	end
+	return bx, bz
 end
 
 function Film:Baked(names: { string })

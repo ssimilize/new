@@ -4,25 +4,31 @@ local Film = require("../tests/Film")
 
 return function(s)
 	local r = Film.new(s, { hour = 10 })
-	local x0, z0 = r:Meadow()
+	local x0, z0 = r:Level()
 	local x, z = r:Water(x0, z0)
 	r:Ground(x0, z0)
 	r:Go(x0, z0, 0)
+	r:Tap(1)
 	r:Begin("onYourBack")
 	s:Step(1)
 	r:Baked({ "odd/ears", "odd/mirror" })
 	s:Step(1)
 	local ears = s.workspace:FindFirstChild("odd/ears", true)
-	local body = r.c.kernel:Get("Mount"):Body().place.Position
+	local mine = r.c.kernel:Get("Mount"):Body()
+	local body, tall = mine.place.Position, mine.height
 	-- Its parts are moved, not its pivot.
-	local part = ears
-		and (if ears:IsA("BasePart") then ears else ears:FindFirstChildWhichIsA("BasePart", true))
-	local at = if part then part.Position else body + Vector3.new(4, 0, 0)
-	local mid = (at + body) / 2
+	local function where(thing: any): Vector3?
+		local part = thing
+			and (if thing:IsA("BasePart") then thing else thing:FindFirstChildWhichIsA("BasePart", true))
+		return part and part.Position
+	end
+	local at = where(ears) or body + Vector3.new(4, 0, 0)
+	local mid = at:Lerp(body, 0.4)
 	local out = Vector3.new(at.X - body.X, 0, at.Z - body.Z).Unit
+	-- From beyond the tips, over them to her.
 	r:Look(
-		mid + out * 9 + Vector3.new(-out.Z, 0, out.X) * 9 + Vector3.new(0, 17, 0),
-		mid + Vector3.new(0, 1, 0)
+		at + out * tall * 1.5 + Vector3.new(-out.Z, 0, out.X) * tall * 0.7 + Vector3.new(0, tall * 1.3, 0),
+		mid + Vector3.new(0, tall * 0.2, 0)
 	)
 	s:Step(0.3)
 	s:Shot("a shadow with too many ears")
@@ -41,26 +47,20 @@ return function(s)
 	r:Go(x, z, math.atan2(x - wx, z - wz))
 	r:Tap(1)
 	s:Step(3)
-	-- Over her shoulder into the puddle, and the shore behind it: she is in the picture as well.
-	local function glance()
-		local row = r.Odd:Now(r.p, "onYourBack").mirror
-		if not row then
-			print("film: no mirror")
-			return
-		end
-		local tall = r.c.kernel:Get("Mount"):Body().height
-		local here = r.Mount:Where(r.p)
-		local way = Vector3.new(here.x - row.x, 0, here.z - row.z).Unit
-		local aside = Vector3.new(-way.Z, 0, way.X)
-		local pool = Vector3.new(row.x, tall * 0.5, row.z)
-		r:Look(pool + way * tall * 3.1 + aside * tall * 1.1 + Vector3.new(0, tall * 1.5, 0), pool, 45)
-	end
-	glance()
-	s:Step(0.6)
+	-- First with her own eyes, as on the phone; then from near, straight into it.
+	s:Step(1)
 	s:Shot("the mirror shows two")
 	r:Tap(2)
 	s:Step(2.5)
-	glance()
+	local pool = where(s.workspace:FindFirstChild("odd/mirror", true))
+	if pool then
+		local eye, high = s.workspace.CurrentCamera.CFrame.Position, r.c.kernel:Get("Mount"):Body().height
+		local way = Vector3.new(eye.X - pool.X, 0, eye.Z - pool.Z).Unit
+		local face = Vector3.new(pool.X, high * 0.6, pool.Z)
+		r:Look(face + way * high * 1.7 + Vector3.new(0, high * 0.6, 0), face, 50)
+	else
+		print("film: no mirror")
+	end
 	s:Step(0.6)
 	s:Shot("both of us, upside down")
 	r:Eyes()

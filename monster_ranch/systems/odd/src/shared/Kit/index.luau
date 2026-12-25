@@ -5,7 +5,7 @@
 	  odd/mirror    a puddle that shines: 2 long, 2.6 wide, upright, its near edge on the origin; whoever sets it down leans it back
 	  odd/tail      a tail for whoever has none: 1.6 long, fixed at the origin, hangs out to -z
 ]]
-local NIGHT = 0x2A1A47
+local NIGHT, LIGHT = 0x2A1A47, 0xFFD86B
 local FOAM, WATER, DEEP, SHINE = 0xFFFFFF, 0x8FE3FF, 0x3FA9E8, 0xBDF1FF
 
 return {
@@ -28,7 +28,17 @@ return {
 			{ -0.4, 0.2 },
 		}, 4)
 		local flat = Shape.slab(line, 0.04, { colour = NIGHT }):Turn(90, 0, 0)
-		return { Craft.piece(flat, "SmoothPlastic", { transparency = 0.42, tile = false }) }
+		-- The edge catches the light, as on the long shadow of way 9: dark on dark grass nobody would see them.
+		local path = {}
+		for n = 1, #line + 1 do
+			local point = line[(n - 1) % #line + 1]
+			path[n] = { point[1], 0.015, point[2] }
+		end
+		local rim = Shape.tube(path, 0.03, { sides = 5, smooth = 1, colour = LIGHT })
+		return {
+			Craft.piece(flat, "SmoothPlastic", { transparency = 0.3, tile = false }),
+			Craft.piece(rim, "Neon", { tile = false }),
+		}
 	end,
 
 	["odd/mirror"] = function(make)

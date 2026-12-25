@@ -4,22 +4,7 @@ local Film = require("../tests/Film")
 
 return function(s)
 	local r = Film.new(s, { hour = 17.4 })
-	-- Fifty level studs in a row: the ground of the film is coarser than the true one and swallows what lies on a slope.
-	local x0, z0 = r:Meadow()
-	local best = math.huge
-	for x = x0 - 160, x0 + 160, 8 do
-		for z = z0 - 160, z0 + 160, 8 do
-			local y, worst = r.Land:Height(x, z), 0
-			for far = -10, 52, 6 do
-				for _, across in { -14, 0, 14 } do
-					worst = math.max(worst, math.abs(r.Land:Height(x + far, z + across) - y))
-				end
-			end
-			if y > 2 and worst < best and r:Dry(x + 20, z) and #r.Land:Things(x + 20, z, 30) == 0 then
-				best, x0, z0 = worst, x, z
-			end
-		end
-	end
+	local x0, z0 = r:Level()
 	r:Go(x0, z0)
 	r:Ground(x0, z0)
 	s:Step(1)

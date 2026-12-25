@@ -242,6 +242,30 @@ function Back:_glass(row: any)
 	self.glass.guest:Act({ "wave", "peek" }, 2.6)
 end
 
+-- The eye stands behind her: a puddle right before her would be hidden by her own back. So it rises beside her, to the left, where no
+-- buttons are, or to the right if there is no water on the left. It stays while she only turns a little.
+function Back:_beside(glass: any, mine: any, tall: number): Vector3
+	local Land, right = self.shelf.Land(), workspace.CurrentCamera.CFrame.RightVector
+	right = V3(right.X, 0, right.Z)
+	right = if right.Magnitude > 0.1 then right.Unit else Vector3.xAxis
+	local row, me = V3(glass.x, 0, glass.z), mine.place.Position
+	local clear = 0.55 * tall + 0.4 * mine.height
+	local spot = glass.spot
+	if spot and math.abs((spot - me):Dot(right)) > 0.7 * clear and glass.tall == tall then
+		return spot
+	end
+	local off = (row - me):Dot(right)
+	local best = nil
+	for _, side in { -1, 1 } do
+		local at = row + right * (side * clear - off)
+		if not best or Land:Floor(best.X, best.Z) > 0 and Land:Floor(at.X, at.Z) <= 0 then
+			best = at
+		end
+	end
+	glass.tall, glass.spot = tall, best
+	return best
+end
+
 -- A puddle that lifts its far edge, so that she sees into it; as in all water, whoever is in it stands on his head.
 function Back:_shows(glass: any, dt: number)
 	local shelf = self.shelf
@@ -250,8 +274,9 @@ function Back:_shows(glass: any, dt: number)
 	local tall = math.clamp(mine.height * 1.2, 5, 70)
 	local up = math.min(1, glass.t / 0.7)
 	local eye = workspace.CurrentCamera.CFrame.Position
-	local floor = math.max(0, shelf.Land():Floor(glass.x, glass.z))
-	local at = V3(glass.x, floor, glass.z)
+	local spot = self:_beside(glass, mine, tall)
+	glass.at = if glass.at then glass.at:Lerp(spot, 1 - math.exp(-6 * dt)) else spot
+	local at = V3(glass.at.X, math.max(0, shelf.Land():Floor(glass.at.X, glass.at.Z)), glass.at.Z)
 	local way = V3(eye.X - at.X, 0, eye.Z - at.Z)
 	local face = if way.Magnitude > 0.1 then way.Unit else Vector3.zAxis
 	local spring = 1 - (1 - up) ^ 3 * math.cos(up * 7)
@@ -261,15 +286,15 @@ function Back:_shows(glass: any, dt: number)
 		* CFrame.Angles(LEANS + 0.03 * math.sin(self.time * 1.3), 0, 0.03 * math.sin(self.time))
 	glass.thing:At(pool, scale)
 	-- She looks out at herself, a little turned, her feet at the far edge; and on her back somebody waves.
-	local small = tall * 0.46 * math.max(0.05, spring)
+	local small = tall * 0.58 * math.max(0.05, spring)
 	local inside = pool
-		* CFrame.new(0.05 * tall, 0.8 * tall * math.max(0.05, spring), 0.2 * tall)
+		* CFrame.new(0.05 * tall, 0.86 * tall * math.max(0.05, spring), 0.22 * tall)
 		* CFrame.Angles(0, 0, math.pi)
 		* CFrame.Angles(0, math.pi - 0.75, 0)
 	if math.abs((glass.small or 0) - small) > 0.02 * tall then
 		glass.small = small
 		glass.me:Tall(small, 0)
-		glass.guest:Tall(high(small) * 1.15, 0)
+		glass.guest:Tall(high(small) * 1.45, 0)
 	end
 	glass.me:Place(inside)
 	glass.guest:Place(rump(glass.me.critter, self.time))
@@ -312,7 +337,7 @@ function Back:_shade(mine: any)
 	local x, z = top.X - ray.X * far, top.Z - ray.Z * far
 	local Land = self.shelf.Land()
 	local y = Land:Floor(x, z)
-	local wide = high(mine.height) * 0.95
+	local wide = high(mine.height) * 1.5 -- larger than any ears she could have
 	local way = V3(-ray.X, 0, -ray.Z).Unit
 	local side = way:Cross(UP)
 	local rise = Land:Floor(x + way.X * wide, z + way.Z * wide)
@@ -328,10 +353,10 @@ function Back:_shade(mine: any)
 		local along = (way * 2 * wide + UP * rise).Unit
 		local across = (side * 2 * wide + UP * tilt).Unit
 		local normal = across:Cross(along).Unit
-		local wiggle = 1 + 0.12 * math.sin(self.time * 9) * math.max(0, math.sin(self.time * 0.9))
+		local wiggle = 1 + 0.2 * math.sin(self.time * 9) * math.max(0, math.sin(self.time * 0.9))
 		self.ears:At(
 			CFrame.fromMatrix(
-				V3(x, y, z) + normal * (0.06 + wide * 0.03),
+				V3(x, y, z) + normal * (0.1 + wide * 0.05),
 				normal:Cross(along).Unit,
 				normal,
 				along
