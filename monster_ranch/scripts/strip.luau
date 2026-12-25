@@ -19,7 +19,7 @@ for _, word in process.args do
 	end
 end
 assert(#folders > 0, "which folders?")
-assert(say or not fs.isDir("design"), "this is the working tree: only a copy may lose its comments")
+assert(say or not fs.isFile("tools/slot.py"), "this is the working tree: only a copy may lose its comments")
 
 local files, before, after, kept = 0, 0, 0, {}
 local function visit(path: string)
