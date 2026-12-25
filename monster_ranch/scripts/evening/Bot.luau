@@ -185,7 +185,7 @@ end
 
 -- How her fights ended, and the ones she did not win: against whom, as large as what, after how many beats.
 function Bot.fought(bot: any): string
-	local n, list = { won = 0, draw = 0, lost = 0, again = 0 }, {}
+	local n, list, again = { won = 0, draw = 0, lost = 0, again = 0 }, {}, {}
 	for _, one in bot.bouts or {} do
 		n[one.won] += 1
 		if one.won ~= "won" then
@@ -204,12 +204,23 @@ function Bot.fought(bot: any): string
 			)
 		elseif not one.first then
 			n.again += 1 -- won, but she had beaten him today already: no light, nobody to hold
+			table.insert(
+				again,
+				string.format(
+					"%d:%02d %s %s",
+					one.at // 60,
+					one.at % 60,
+					tostring(one.kind),
+					tostring(one.line)
+				)
+			)
 		end
 	end
 	return string.format(
-		"Fights: %d won (%d for nothing), %d draws, %d lost%s.",
+		"Fights: %d won (%d for nothing%s), %d draws, %d lost%s.",
 		n.won,
 		n.again,
+		if #again > 0 then ": " .. table.concat(again, ", ") else "",
 		n.draw,
 		n.lost,
 		if #list > 0 then ": " .. table.concat(list, "; ") else ""
