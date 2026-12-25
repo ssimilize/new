@@ -24,9 +24,30 @@ return function(t)
 				w.Mount:Put(me.p, at.X, at.Y, at.Z, "test")
 				c:Advance(seconds)
 			end
-			for _, guest in Airs.GUESTS do
+			local Net, asked = c.kernel.Net, {}
+			local real = Net.Request
+			Net.Request = function(self, name, args)
+				if string.find(name, "Draw") then
+					table.insert(asked, args.kind)
+				end
+				return real(self, name, args)
+			end
+			for i, guest in Airs.GUESTS do
 				local pad = Airs.PADS[guest.want]
 				go(pad.x, pad.z, 2)
+				if asked[i] ~= pad.kind then
+					local mine = Hollow.frame(row):PointToObjectSpace(c.kernel:Get("Mount"):Place().Position)
+					error(
+						string.format(
+							"pad %d gave nothing: I stand at %.0f %.0f %.0f, got %s",
+							i,
+							mine.X,
+							mine.Y,
+							mine.Z,
+							table.concat(asked, " ")
+						)
+					)
+				end
 				go(guest.x, guest.z + 4, 2)
 			end
 			c:Advance(6)

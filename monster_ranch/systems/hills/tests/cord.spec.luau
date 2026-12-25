@@ -3,8 +3,8 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Cords = t.Shared("Hills", "Cords")
 	local Calendar, Hearts = t.Content("Calendar"), t.Content("Hearts")
-	local HOUR = 3600
-	local FROM = 1798200000 // HOUR * HOUR + 1500 -- twenty-five past: the clock has nothing to say for a while
+	local HOUR = t.Content("Wonders").HOUR
+	local FROM = 1798200000 // HOUR * HOUR + t.Content("Wonders").FIRST + HOUR / 2 - 300 -- the clock has nothing to say for a while
 
 	local function world(count)
 		local h = t.TestKernel.new({

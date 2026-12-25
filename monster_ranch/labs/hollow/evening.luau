@@ -11,7 +11,9 @@ local Marvel, Rounds = Loader.get("ServerSystems.Hills.Marvel"), Loader.get("Ser
 local Cords, Round = Loader.get("Systems.Hills.Cords"), Loader.get("Systems.Hills.Round")
 local Clock = Loader.get("Systems.Hills.Clock")
 
-local now, gong, woken = 1798200000 // 3600 * 3600 + 1500, 0, -1e9
+local Wonders = Loader.get("Content.Wonders")
+local now, gong, woken =
+	1798200000 // Wonders.HOUR * Wonders.HOUR + Wonders.FIRST + Wonders.HOUR / 2 - 300, 0, -1e9
 local global: any, players: { any }, treats = {}, {}, {}
 local LONG = 420
 local wonders, stars = {}, {}
@@ -170,7 +172,7 @@ players[4].kinds, players[5].kinds, players[1].kinds = { toon = {} }, { toon = {
 for _, p in players do
 	marvel:Sewn(p)
 end
-step(3600 - now % 3600 + 1500)
+step(Wonders.HOUR - (now - Wonders.FIRST) % Wonders.HOUR + Wonders.HOUR / 2 - 300)
 expect(global.reach.toon).toBe(true)
 expect(marvel:Lit(players[2], "toon")).toBe(1 + 2 + 16 + 32)
 marvel:Pull(players[2], "toon")

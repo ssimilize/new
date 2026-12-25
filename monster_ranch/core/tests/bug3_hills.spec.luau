@@ -8,8 +8,8 @@ return function(t)
 	local Config, Round = t.Shared("Hills", "Config"), t.Shared("Hills", "Round")
 	local Wonders, Calendar, Lands = t.Content("Wonders"), t.Content("Calendar"), t.Content("Lands")
 	local Bots = require("../../systems/hills/tests/bots")(t)
-	local HOUR, HALF = 3600, 1800
-	local FROM = 1797000000 - 1797000000 % HOUR
+	local HOUR, HALF = Wonders.HOUR, Wonders.HOUR / 2 -- from one wonder to the next (D169)
+	local FROM = 1797000000 // HOUR * HOUR + Wonders.FIRST
 	local LONG = Clock.rows[1].long
 	local LAND =
 		{ "big", "bag", "land", "friends", "mount", "wild", "hold", "story", "home", "nests", "hills" }
@@ -22,29 +22,29 @@ return function(t)
 		return list
 	end
 
-	-- A dusk that is due 24 seconds after a half hour on which the dog gets up for somebody who has not seen him this week.
-	local function dusk(land: string): number
+	-- A dusk that is due soon after the middle between two hours, when the dog gets up for somebody who has not seen him this week.
+	local function dusk(land: string): (number, number)
 		local Visit = t.Shared("Dusk", "Visit")
 		local at = FROM
 		while true do
 			local due = Visit.due(at)
-			local slot = due - 24
+			local slot = due - (due - FROM - HALF) % HOUR
 			local list = Wonders.of(Calendar.day(slot))
-			if slot % HOUR == HALF and #list == 1 and list[1] == land then
-				return due
+			if due - slot < 600 and #list == 1 and list[1] == land then
+				return slot, due
 			end
 			at = due + 1
 		end
 	end
 
 	local function evening(land: string)
-		local due = dusk(land)
-		local h = t.TestKernel.new({ startTime = due - 24 - 400, systems = with("dusk") })
+		local slot, due = dusk(land)
+		local h = t.TestKernel.new({ startTime = slot - 400, systems = with("dusk") })
 		h:Join()
 		local root = h.kernel.State:GlobalRoot("Hills")
 		h:Advance(330)
 		expect(root.wonder and root.wonder.land).toBe(land)
-		h:Advance(400)
+		h:Advance(due + 130 - h.kernel.Clock.Unix()) -- he asks for his time until two minutes after it
 		return root.next - h.kernel.Clock.Unix(), h
 	end
 
@@ -317,7 +317,7 @@ return function(t)
 	-- fourth look when `caught`.
 	local function seeks(hour: number, caught: boolean): number
 		local Seek = t.Shared("Plush", "Seek")
-		local at = FROM - FROM % 86400 + hour * HOUR
+		local at = FROM - FROM % 86400 + hour * 3600
 		while (Calendar.day(at) + 3) % 7 ~= 5 do
 			at += 86400
 		end

@@ -2,11 +2,11 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Wonders, Calendar = t.Content("Wonders"), t.Content("Calendar")
-	local HOUR, MINUTE = 3600, 60
-	local FROM = 1797000000 - 1797000000 % HOUR
+	local HOUR, MINUTE = Wonders.HOUR, 60
+	local FROM = 1797000000 // HOUR * HOUR + Wonders.FIRST
 
 	describe("The wonders", function()
-		it("come on the hour of their day, and the dog on Saturday", function()
+		it("come after every third gong of their day, and the dog on Saturday", function()
 			local seen = {}
 			for hour = 0, 24 * 14 - 1 do
 				local at = FROM + hour * HOUR
@@ -28,7 +28,7 @@ return function(t)
 		local function visits(minute: number, long: number, days: number): number
 			local met, saw, last = 0, {}, -math.huge
 			for day = 0, days - 1 do
-				local came = FROM + day * 86400 + 19 * HOUR + minute * MINUTE
+				local came = FROM + day * 86400 + 19 * 3600 + minute * MINUTE
 				local now, one, till, been = came, nil, 0, 0
 				while now < came + long * MINUTE do
 					if one and now >= till then
@@ -71,7 +71,7 @@ return function(t)
 		)
 
 		it("are never two within half an hour", function()
-			local land = Wonders.plan(FROM + 1790, FROM + 60, { toon = 1, plush = 1, jelly = 1 })
+			local land = Wonders.plan(FROM + HOUR / 2 - 10, FROM + 60, { toon = 1, plush = 1, jelly = 1 })
 			expect(land).toBe(nil)
 		end)
 

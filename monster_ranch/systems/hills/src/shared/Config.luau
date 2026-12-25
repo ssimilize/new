@@ -20,9 +20,10 @@
 
 local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
 local Skies = require(game:GetService("ReplicatedStorage").Content.Skies)
+local Wonders = require(game:GetService("ReplicatedStorage").Content.Wonders)
 
 local Config = {
-	EVERY = 1200, -- a gong
+	EVERY = Wonders.HOUR / 3, -- a gong: a little less than twenty minutes, so that whoever always plays at the same time meets everything (D169)
 	WARN = 60, -- so long before it the Gong Stone trembles
 	NEAR = 420, -- who is asked what he does
 	ACTIVE = 20, -- who held an itch or pulled so shortly ago counts, nobody else
@@ -53,7 +54,7 @@ local Config = {
 	FEAST_LEAST = 24,
 	GIVE = 1.6, -- seconds of holding until all the Big is given back
 	HOME = 11, -- it grows, trots to its bed and lies down
-	MOST = 480, -- it is up no longer than that: when nearly all runs to its end, the later parts are shorter
+	MOST = 420, -- it is up no longer than that: when nearly all runs to its end, the later parts are shorter
 	LEAST = { itch = 60, laugh = 10, run = 30, hide = 30, feast = 40 }, -- but not shorter than that
 
 	HELPED = 3, -- so much help and one is a helper

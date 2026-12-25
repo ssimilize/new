@@ -2,6 +2,7 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Config, Event = t.Shared("Hills", "Config"), t.Shared("Hills", "Event")
+	local Wonders = t.Content("Wonders")
 	local Bots = require("./bots")(t)
 	local row = Config.ByKey.g_toon_1
 
@@ -75,7 +76,12 @@ return function(t)
 				table.insert(w.eggs, { p, one })
 			end,
 		}
-		local h = t.TestKernel.new({ systems = { "big", "land", "bag", "story", "hills" }, stubs = stubs })
+		local h = t.TestKernel.new({
+			systems = { "big", "land", "bag", "story", "hills" },
+			stubs = stubs,
+			-- Three minutes before a gong, and the last wonder is over.
+			startTime = 1798200000 // Wonders.HOUR * Wonders.HOUR - 200,
+		})
 		w.h, w.Hills, w.Big, w.Land = h, h:System("Hills"), h:System("Big"), h:System("Land")
 		w.Bag, w.Story = h:System("Bag"), h:System("Story")
 		w.Big:RegisterPurse("play", function()
@@ -513,7 +519,7 @@ return function(t)
 			local w, h = world(1)
 			local p = w.players[1]
 			local at = w.Hills:Next().at
-			expect(w.Hills:Want(p, "toon", 1, 1200)).toBe(at)
+			expect(w.Hills:Want(p, "toon", 1, Config.EVERY)).toBe(at)
 			expect(w.Hills:Next()).toEqual({ land = "toon", hill = 1, at = at })
 			w.gong()
 			h:Advance(Config.ITCH + 30) -- nobody came
@@ -599,7 +605,7 @@ return function(t)
 					h:Advance(Config.ITCH + 60)
 					expect(w.Hills:Awake()).toBe(nil)
 				end
-				expect(waited < 4).toBe(true)
+				expect(waited < 6).toBe(true)
 			end
 		)
 

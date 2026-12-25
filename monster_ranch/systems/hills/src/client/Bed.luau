@@ -201,7 +201,8 @@ function Bed:Pose(pose: any)
 	self.body = body
 	local root = self.root * body
 	-- The head hangs a little behind the breath, as if on a long neck.
-	local nod = CFrame.new(0, -(pose.up or 0) * 0.35, 0)
+	-- Nodding deep it lifts it, or its chin would go into the earth.
+	local nod = CFrame.new(0, -(pose.up or 0) * 0.35 + math.max(0, (pose.nod or 0) - 8) * 1.4, 0)
 		* CFrame.new(0, 0, 40)
 		* CFrame.Angles(0, rad(pose.look or 0), 0)
 		* CFrame.Angles(rad(pose.nod or 0), 0, rad(-(pose.roll or 0) * 0.6))

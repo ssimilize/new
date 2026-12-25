@@ -42,7 +42,24 @@ return function(t)
 				local out = Hollow.frame(row) * Vector3.new(0, 0, Hollow.WIDE - 2)
 				w.Mount:Put(me.p, out.X, out.Y, out.Z, "test")
 				c:Advance(3)
-				expect(c:Store("session.Hills.hollow")).toBe(false)
+				if c:Store("session.Hills.hollow") then
+					local frame, there = Hollow.frame(row), w.Mount:Where(me.p)
+					local Mount = c.kernel:Get("Mount")
+					local mine = frame:PointToObjectSpace(Mount:Place().Position)
+					local his = frame:PointToObjectSpace(Vector3.new(there.x, there.y, there.z))
+					error(
+						string.format(
+							"still inside: I stand at %.0f %.0f %.0f, for the server at %.0f %.0f %.0f, busy %s",
+							mine.X,
+							mine.Y,
+							mine.Z,
+							his.X,
+							his.Y,
+							his.Z,
+							tostring(Mount:Busy())
+						)
+					)
+				end
 				local id = "u" .. me.p.UserId
 				local kind = root.drawn[id] and root.drawn[id].kind
 				expect(table.find(Sketch.KINDS, kind) ~= nil).toBe(true)
