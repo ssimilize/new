@@ -154,7 +154,7 @@ local function head(make)
 		long = 6.4,
 		wide = 2.5,
 		colour = colour,
-		way = function(x, y, z)
+		way = function(x, y)
 			-- away from her nose, over cheeks and crown to the back, and down at the sides
 			return x * 0.05, 0.25 - abs(x) * 0.045 + (if y > 14 then 0.2 else 0), -1
 		end,

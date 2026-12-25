@@ -198,6 +198,9 @@
 				"Walk": {
 					"$path": "systems/walk/src/shared"
 				},
+				"Warm": {
+					"$path": "systems/warm/src/shared"
+				},
 				"Wild": {
 					"$path": "systems/wild/src/shared"
 				},
@@ -404,6 +407,9 @@
 				"Walk": {
 					"$path": "systems/walk/src/server"
 				},
+				"Warm": {
+					"$path": "systems/warm/src/server"
+				},
 				"Wild": {
 					"$path": "systems/wild/src/server"
 				},
@@ -541,6 +547,9 @@
 					},
 					"Walk": {
 						"$path": "systems/walk/src/client"
+					},
+					"Warm": {
+						"$path": "systems/warm/src/client"
 					},
 					"Wild": {
 						"$path": "systems/wild/src/client"

@@ -19,12 +19,15 @@ return {
 
 	REACH = 40, -- studs from her, beside half the body: a hand on her
 	CALL = 60, -- she has stood up and calls
-	HANDS = 60, -- studs at the end of it: whoever is so near goes up with her
+	HANDS = 165, -- studs at the end of it: whoever is so near goes up with her. So far she reaches herself when she is large
 	RISE = 12,
 	UP = 600,
 	DOWN = 14, -- she yawns, gets small, and everybody is set down
 	NAP = 90, -- afterwards she sleeps there, small and golden
 	SLEEPY = 25, -- the hour is over and she was not warm: she curls up, and is gone
+	TAIL = { 34, 44, 62, 90 }, -- studs a kitten, a horse, a house, a hill reaches for a star
+	AGAIN = 45, -- seconds until a caught star swims there again
+	WIDE = 620, -- studs from her: so far she sets somebody down
 	STAR = 1440, -- so long her star stands over the land
 
 	SMALL = 5.5, -- studs, from her paws to the tips of her ears
