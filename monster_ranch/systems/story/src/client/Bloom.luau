@@ -25,6 +25,7 @@ local Thing = require(script.Parent.Minute.Thing)
 
 local SEEN = 1500 -- studs from which nobody sees them any more
 local SWAY = 420 -- and from which they do not move
+local NEAR, TURNS = 90, 3 -- beyond so many studs a bed is moved only in every third frame, and never all in the same one
 local FLIES = 1.5 -- seconds of a spark
 local OPENS = 0.8
 local GROWS = 3 -- seconds of the threads
@@ -55,6 +56,7 @@ function Bloom.new(
 		sparks = {},
 		tips = {},
 		time = 0,
+		frame = 0,
 	}, Bloom) :: any
 	self.cord = if self.shown >= Hearts.ENOUGH then 1 else 0
 	local Land = ctx:Get("Land")
@@ -288,6 +290,7 @@ end
 
 function Bloom:Step(dt: number, from: Vector3?)
 	self.time += dt
+	self.frame += 1
 	local rides = self:_ride()
 	local hearts = self.hearts()
 	local due = self.shown
@@ -331,10 +334,12 @@ function Bloom:Step(dt: number, from: Vector3?)
 		bed.nod = if bed.nod and bed.nod > dt then bed.nod - dt else nil
 		local size = if blooms then math.max(0.05, pop(bed.open)) else 0.5 + 0.45 * full
 		local squash = if bed.nod then 0.12 * math.sin(bed.nod * 20) * bed.nod else 0
-		if bed.stars or far < SWAY then
+		-- A sway of two degrees in twenty pictures a second looks as in sixty.
+		local turn = far < NEAR or (self.frame + n) % TURNS == 0
+		if turn and (bed.stars or far < SWAY) then
 			self:_stars(bed, bed.at, far < SWAY)
 		end
-		if far < SWAY or rides or not still or not bed.stood then
+		if turn and far < SWAY or rides or not still or not bed.stood then
 			bed.stood = true
 			local wind = math.rad(1.6) * math.sin(self.time * 1.3 + n * 1.7)
 			local at = bed.at

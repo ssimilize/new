@@ -190,14 +190,11 @@ function Print:_clears(dt: number, open: boolean)
 			if pad.duck then
 				local looks = her ~= nil and t > TURNS + pad.late * 6
 				if looks and pad.looks == 0 then
-					self.ctx.Stage.Sound:Play(
-						"squeak",
-						{
-							at = V(pad.row.x, 2, pad.row.z) + pad.by,
-							pitch = 1.1 + 0.15 * (n % 4),
-							volume = 0.6,
-						}
-					)
+					self.ctx.Stage.Sound:Play("squeak", {
+						at = V(pad.row.x, 2, pad.row.z) + pad.by,
+						pitch = 1.1 + 0.15 * (n % 4),
+						volume = 0.6,
+					})
 				end
 				pad.looks = math.clamp(pad.looks + (if looks then dt / 0.5 else -dt / 1.5), 0, 1)
 				if pad.looks > 0 and her then

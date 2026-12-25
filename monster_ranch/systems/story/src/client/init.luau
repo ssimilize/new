@@ -482,7 +482,6 @@ end
 
 -- The cap for today, the hem or a blanket for this week. Hud takes one of each kind; the one for now is the light itself.
 local pins: { [string]: any } = {}
-local marked = 0
 local function mark()
 	local Hud, at = ctx:Get("Hud"), feet()
 	if not Hud or not at then
@@ -639,13 +638,7 @@ local function pull(dt: number)
 		end
 	end
 	sentence(dt, free and not eye, at)
-	marked += dt
 	quiet += dt
-	if marked > 1 then
-		marked = 0
-		mark()
-		goal(at)
-	end
 	lead(dt, free and not eye and not pour, row, at)
 	spark:Step(dt, at, tall)
 end
@@ -663,14 +656,18 @@ local function film(dt: number)
 end
 
 -- How often something is worth a step: in every frame where one sees it, ten times a second from afar or with one's back to it, four
--- times from another land. -> the seconds it is owed | nil: not now
+-- times from another land. calm = small things that only sway: beyond so many studs twenty times. -> the seconds it is owed | nil: not now
 local owed: { [any]: number } = {}
-local function due(what: any, dt: number, x: number, z: number, reach: number): number?
+local function due(what: any, dt: number, x: number, z: number, reach: number, calm: number?): number?
 	local camera = Workspace.CurrentCamera
 	local lens = if camera then camera.CFrame else CFrame.identity
 	local way = Vector3.new(x, lens.Y, z) - lens.Position
 	local far = way.Magnitude - reach
-	local pause = if far > 1400 then 0.25 elseif far > 500 or way:Dot(lens.LookVector) < -reach then 0.1 else 0
+	local pause = if far > 1400
+		then 0.25
+		elseif far > 500 or way:Dot(lens.LookVector) < -reach then 0.1
+		elseif calm and way.Magnitude > calm then 0.045
+		else 0
 	local all = (owed[what] or 0) + dt
 	owed[what] = if all < pause then all else 0
 	return if all < pause then nil else all
@@ -709,9 +706,12 @@ local function step(dt: number)
 	end
 	local at, tall = feet()
 	local MILL, LINE = Config.MILL, Config.WASHING
-	local owes = if minute then dt else due(mill, dt, (MILL.x + LINE.x) / 2, (MILL.z + LINE.z) / 2, 330)
+	local owes = if minute then dt else due(washing, dt, LINE.x, LINE.z, 330, 200)
 	if owes then
 		washing:Step(owes, minute ~= nil, at, tall)
+	end
+	owes = if minute then dt else due(mill, dt, (MILL.x + LINE.x) / 2, (MILL.z + LINE.z) / 2, 330)
+	if owes then
 		mill:Step(owes)
 	end
 	owes = due(footprint, dt, Print.HEEL.X, Print.HEEL.Z, 200)
@@ -764,6 +764,12 @@ function Story.Start()
 	trail, hop = Trail.new(ctx, folder), Hop.new(ctx, folder)
 	spark = Spark.new(ctx, shelf("Spark"))
 	ctx:OnStep(step, { name = "Story" })
+	ctx:OnStep(function() -- what is where asks half the save: once a second, in a frame that has time for it
+		if built then
+			mark()
+			goal((feet()))
+		end
+	end, { name = "Goal", hz = 1 })
 	local Big = ctx:Get("Big")
 	if Big then
 		Big:OnTap("story", function(size)
