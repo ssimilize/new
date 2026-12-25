@@ -124,4 +124,25 @@ return function(t)
 		put(a, 120, 160) -- she sees her wave herself
 		expect(h:Call(a, "Hud.Call", {}).users).toEqual({})
 	end)
+
+	it("a system calls her friends for her, with the limits of the button", function()
+		local h, a, b, d, put = boot()
+		local Hud = h:System("Hud")
+		expect(Hud:Come(a, "cord")).toBe(1)
+		h:Advance(0.2)
+		expect(h:LastEvent(b, "Hud.Pal").payload).toEqual({ user = 501, kind = "come", why = "cord" })
+		expect(said(h, d, "come")).toBe(0) -- a stranger
+		expect(Hud:Come(d, "cord")).toBe(0)
+		expect(Hud:Come(a, "cord")).toBe(0) -- not again so soon, and the button knows of it
+		expect(h:Call(a, "Hud.Call", {}).users).toEqual({})
+		local n = 0
+		for _ = 1, 8 do
+			h:Advance(Config.CALL.again + 1)
+			n += Hud:Come(a, "cord")
+		end
+		expect(n).toBe(Config.CALL.unheard - 1) -- nobody answers: then there is quiet
+		h:Advance(Config.CALL.quiet)
+		put(a, 120, 160) -- beside her already
+		expect(Hud:Come(a, "cord")).toBe(0)
+	end)
 end

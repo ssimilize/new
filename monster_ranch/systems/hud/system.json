@@ -23,6 +23,7 @@
 		"Hud:Pals() -> { { user, uid, why } }",
 		"Hud:Go(user) -> ()",
 		"Hud:Call() -> ()",
+		"server: Hud:Come(player, why?) -> number",
 		"Hud:Face({ User, Side, Friend }) -> gui",
 		"Hud:Love(where: () -> Vector2?, done?) -> ()",
 		"Hud:Finger(kind, where?, wait?) -> () -> ()",

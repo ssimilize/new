@@ -3,12 +3,13 @@
 	Nothing is moved but oneself, and only friends on Roblox hear of each other here, never two of whom one hides from the other.
 
 		local pals = Pals.new(ctx, Hud)       pals:Added(player)   pals:Removing(player)   pals:Look()   pals:Tell()
+		pals:Call(player, why?) -> { users }      "come!", with the limits of the button (Hud:Come)
 
 	Session   pals = { [u<id>] = { x, y, z, why = false | "fight" | "film" | "dream" | "night" | "gate" | "cave" } }
 	          where she is; in a dream where she fell asleep. "film" "dream" "night" "gate": nobody can go there now. To a fight one comes outside
 	          of it, from a cave to its door
 	Actions   Go { user }: beside her      Call {}: "come!" to all who are further away      Yes { user }: she has called me, I come
-	Event     Pal { user, kind = "come" | "yes" | "here" | "came", x?, z? }       came: she has just begun to play; x, z = her ranch
+	Event     Pal { user, kind = "come" | "yes" | "here" | "came", x?, z?, why? }       came: she has just begun to play; x, z = her ranch
 
 	The laziest cheats: going where a ride does not lead (Go stands on open land only, never on a ranch whose gate is shut, never in a night), calling
 	without end (Config.CALL: three without an answer and she has peace).
@@ -308,7 +309,8 @@ function Pals:_heard(me: Any, caller: Any): boolean
 	return self._ctx:Exact() - call.t < Config.CALL.lives
 end
 
-function Pals:_call(me: Any): Any
+-- why: what she calls for, when a system does it for her (Hud:Come); it travels along in the event.
+function Pals:Call(me: Any, why: string?): Any
 	local ctx, Mount = self._ctx, self:_get("Mount")
 	local now, users = ctx:Exact(), {}
 	local mine = Mount and Mount:Where(me)
@@ -319,7 +321,11 @@ function Pals:_call(me: Any): Any
 			self._calls[her] = self._calls[her] or {}
 			local call = self._calls[her][me.UserId] or { t = 0, unheard = 0 }
 			local rest = if call.unheard >= Config.CALL.unheard then Config.CALL.quiet else Config.CALL.again
-			if not near and now - call.t >= rest and self:_say(me, her, "come", Config.CALL.again) then
+			if
+				not near
+				and now - call.t >= rest
+				and self:_say(me, her, "come", Config.CALL.again, { why = why })
+			then
 				call.unheard = if call.unheard >= Config.CALL.unheard then 1 else call.unheard + 1
 				call.t = now
 				self._calls[her][me.UserId] = call
@@ -348,7 +354,7 @@ function Pals:Start()
 		return self:_go(player, args)
 	end)
 	ctx.Net:Handle("Call", function(player)
-		return self:_call(player)
+		return self:Call(player)
 	end)
 	ctx.Net:Handle("Yes", function(player, args)
 		return self:_yes(player, args)

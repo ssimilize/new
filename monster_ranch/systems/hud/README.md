@@ -166,5 +166,7 @@ A wave calls everybody who is too far away to see it: her face and "Come!" at th
 the star or a cheer says yes. After three calls without an answer there is quiet for three minutes, twelve seconds lie between two calls, and
 whoever has set "nobody may ask me" hears none. When a friend begins to play, her face hangs over her new ranch and says "I am here!".
 
+On the server `Hud:Come(player, why?)` calls her friends for her (the cord of a hill), with the limits of the button, and returns how many it called.
+
 `Hud:Pal(user)` gives other systems the server's place for a friend, also when her body is too far away to be on this phone.
 Pictures: `python labs/hud/dry.py pals --size 568x320 --strip 3` and `map`.

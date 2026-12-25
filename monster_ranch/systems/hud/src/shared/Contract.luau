@@ -18,7 +18,7 @@ return function(T, _Content)
 			Yes = { args = T.struct({ user = T.userId }), rate = 1 },
 		},
 		Events = {
-			"Pal", -- { user, kind = "come" | "yes" | "here" | "came", x?, z? }: a friend on Roblox says a word (server/Pals)
+			"Pal", -- { user, kind = "come" | "yes" | "here" | "came", x?, z?, why? }: a friend on Roblox says a word (server/Pals)
 		},
 		State = { profile = true, session = true },
 		Cues = {

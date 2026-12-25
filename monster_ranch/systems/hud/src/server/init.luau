@@ -5,6 +5,8 @@
 	And the other way round: friends on Roblox find each other (Pals.luau).
 
 	API       Hud:Hidden(player, other) -> boolean
+	          Hud:Come(player, why?) -> number      "come!" to her friends on Roblox who are far from her, as if she had pressed the button and
+	                                                with its limits (Pals, Config.CALL) -> how many were called
 	Save      grown = how often she has taken a larger body (three at most: then no finger shows her that any more)
 	          hides = { [u<id>] = when }                      Session   hidden = { [u<id>] = true }: everybody here with whom it is so,
 	                                                          whichever of the two wanted it.  pals: see Pals
@@ -42,6 +44,13 @@ end
 
 function Hud:Hidden(player: any, other: any): boolean
 	return player ~= other and (wants(player, other) or wants(other, player))
+end
+
+function Hud:Come(player: any, why: string?): number
+	if not pals or not ctx:IsReady(player) then
+		return 0
+	end
+	return #pals:Call(player, why).users
 end
 
 local function tell()
