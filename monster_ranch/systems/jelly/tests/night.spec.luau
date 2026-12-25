@@ -64,5 +64,16 @@ return function(t)
 				end
 			end
 		)
+
+		it("finds all eight small jellyfish where the land has put them to sleep", function()
+			local Place, bed, count = t.Shared("Jelly", "Place"), Night.SHALLOWS, 0
+			for _, row in t.Shared("Land", "Things").of("jelly") do
+				local x, z = row.x - Place.X, row.z - Place.Z
+				if row.recipe == "jelly/medusa" and (x - bed.x) ^ 2 + (z - bed.z) ^ 2 < bed.r * bed.r then
+					count += 1
+				end
+			end
+			expect(count).toBe(8)
+		end)
 	end)
 end
