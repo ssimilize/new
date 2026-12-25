@@ -240,6 +240,7 @@ return function(t)
 			local h, Friends = world()
 			local p = h:Join()
 			local id = Friends:Join(p, wild("budling", { start = 0 }))
+			h:System("Big"):Grant(p, "friend") -- enough for a house
 			h:Call(p, "Friends.Team", { ids = { id, "m1" } })
 			h:Advance(3)
 			h:Call(p, "Big.Size", { key = Friends:Key(p, id), size = 2 })
@@ -386,6 +387,9 @@ return function(t)
 			hour = 23
 			go(dry.x, dry.z, 1, 0, 22)
 			expect(had("night")).toBe(true)
+			for _, reason in { "friend", "toon", "jelly", "clay", "plush", "foil" } do
+				Big:Grant(p, reason) -- enough for a hill
+			end
 			h:Call(p, "Big.Size", { key = Friends:Key(p, "m1"), size = 3 })
 			go(dry.x, dry.z, 0, 0, 14)
 			expect(had("view")).toBe(true)

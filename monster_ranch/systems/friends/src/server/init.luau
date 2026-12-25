@@ -952,10 +952,6 @@ function Friends.Init(context)
 			and id ~= Friends:Lead(player)
 			and table.find(save(player).team, id) ~= nil
 	end)
-	local Land, Mount = ctx:GetSystem("Land"), ctx:GetSystem("Mount")
-	if Land and Mount then
-		Firsts.start({ ctx = ctx, Friends = Friends, Big = Big, Land = Land, Mount = Mount })
-	end
 	ctx.Net:Handle("Team", team)
 	ctx.Net:Handle("Name", name)
 	ctx.Net:Handle("Dress", dress)
@@ -991,6 +987,14 @@ function Friends.Init(context)
 			end
 		end
 	end)
+end
+
+-- Land and Mount begin after this one: whoever asks for them in Init gets nothing.
+function Friends.Start()
+	local Land, Mount = ctx:GetSystem("Land"), ctx:GetSystem("Mount")
+	if Land and Mount then
+		Firsts.start({ ctx = ctx, Friends = Friends, Big = Big, Land = Land, Mount = Mount })
+	end
 end
 
 function Friends.PlayerAdded(player)
