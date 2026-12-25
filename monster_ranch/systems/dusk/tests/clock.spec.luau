@@ -132,5 +132,67 @@ return function(t)
 			expect(asked[2].long).toBe(0)
 			expect(Dusk:Now()).toBe(nil)
 		end)
+
+		-- A giant who is due soon after the hour of a wonder: he has booked before it is told, so it has to move.
+		for _, land in { "toon", "jelly" } do
+			it(
+				"moves the wonder of " .. land .. " behind him and never swallows it, nor the gongs",
+				function()
+					local Wonders, Calendar = t.Content("Wonders"), t.Content("Calendar")
+					local HOUR = Wonders.HOUR
+					local first = FROM // HOUR * HOUR + Wonders.FIRST
+					local at, slot, due = first, 0, 0
+					repeat
+						due = Visit.due(at)
+						slot = due - (due - first - HOUR / 2) % HOUR
+						local list = Wonders.of(Calendar.day(slot))
+						at = due + 1
+					until due - slot < 600 and #list == 1 and list[1] == land
+					local h = t.TestKernel.new({ systems = SYSTEMS, startTime = slot - 1800 })
+					h:Join()
+					local root = h.kernel.State:GlobalRoot("Hills")
+					local giant, wonder, gong = nil, nil, nil
+					for _ = 1, 2 * HOUR / 5 do
+						h:Advance(5)
+						local now = h.kernel.Clock.Unix()
+						if now >= slot then
+							local see, one = h:System("Dusk"):Now(), root.wonder
+							giant = giant or see and now >= see.at and see.at or nil
+							wonder = wonder or one and one.land == land and now >= one.at and one.at or nil
+							gong = gong or h:System("Hills"):Awake() and now or nil
+						end
+					end
+					print(
+						string.format(
+							"dusk and %s: giant %s s after his time, wonder %s s after its own, first gong %s s after it",
+							land,
+							tostring(giant and giant - due),
+							tostring(wonder and wonder - slot),
+							tostring(gong and gong - slot)
+						)
+					)
+					expect(giant ~= nil and wonder ~= nil and gong ~= nil).toBe(true)
+				end
+			)
+		end
+
+		it("stays away when there is no room, asks only once, and leaves the time to the gongs", function()
+			local due = Visit.due(FROM)
+			local h = t.TestKernel.new({ systems = SYSTEMS, startTime = due - Config.BOOKS - 20 })
+			local Hills, asked = h:System("Hills"), {}
+			Hills:Claim(due - 60, 2 * Config.LATE, "other")
+			local real = Hills.Claim
+			function Hills:Claim(from: number, long: number, who: string?): number
+				if who == "dusk" then
+					table.insert(asked, long)
+				end
+				return real(Hills, from, long, who)
+			end
+			h:Advance(Config.BOOKS + 300)
+			expect(h:System("Dusk"):Now()).toBe(nil)
+			expect(asked).toEqual({ Config.LONG, 0 })
+			local root = h.kernel.State:GlobalRoot("Hills")
+			expect(root.next - h.kernel.Clock.Unix() < 2 * t.Content("Wonders").HOUR).toBe(true)
+		end)
 	end)
 end
