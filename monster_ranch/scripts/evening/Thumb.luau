@@ -149,6 +149,7 @@ function Thumb.take(bot: any, t: any)
 	end
 
 	-- Somebody who sees a tree as wide as a hill before her does not run into it: a point beside it on the shorter side, or where she wants to go.
+	local wide = "nothing"
 	local function past(x: number, z: number): (number, number)
 		local toX, toZ = x, z
 		run(function()
@@ -170,6 +171,13 @@ function Thumb.take(bot: any, t: any)
 				then
 					local way = if side >= 0 then room + 14 else -room - 14
 					toX, toZ = thing.x - dz * way, thing.z + dx * way
+					wide = string.format(
+						"%s at %.0f %.0f, %.0f wide",
+						tostring(thing.id or thing.recipe),
+						thing.x,
+						thing.z,
+						thing.wide
+					)
 				end
 			end)
 		end)
@@ -178,7 +186,7 @@ function Thumb.take(bot: any, t: any)
 
 	-- A finger on a thing, up or down by so many sizes. blind = why it came to nothing.
 	local blind: string? = nil
-	local aimed: any = nil -- where it is, or was looked for
+	local aimed: any = nil -- where it is, or was looked for: she goes round it when nothing comes of it
 	local function slide(key: string, size: number, mark: number, args: any): any
 		local Big = c.kernel:Get("Big")
 		local thing
@@ -201,14 +209,19 @@ function Thumb.take(bot: any, t: any)
 			blind, aimed = "her machine does not know this thing", nil
 			return nil
 		end
-		if not thing.x then -- some systems know only what it is drawn with
-			local root = Big:Root(thing)
-			if not root then
-				blind = "it is not drawn"
-				return nil
-			end
+		-- Where it is drawn: a sheep grazes, a weight goes up and down with its scale.
+		local root = nil
+		if not part then
+			run(function()
+				root = Big:Root(thing)
+			end)
+		end
+		if root then
 			local where = if root:IsA("Model") then root:GetPivot().Position else root.Position
-			thing = { x = where.X, y = where.Y, z = where.Z }
+			thing = { x = where.X, y = where.Y, z = where.Z, recipe = thing.recipe }
+		elseif not thing.x then
+			blind = "it is not drawn"
+			return nil
 		end
 		aimed = thing
 		local at = bot:At()
@@ -227,11 +240,18 @@ function Thumb.take(bot: any, t: any)
 			if seen then
 				tries += 1
 				blind = string.format(
-					"%d slides from %d to %d on it, and nobody asked for anything; she is %d, %.0f studs away, under the finger %s",
+					"%d slides from %d to %d on %s at %.0f %.0f %.0f, and nobody asked for anything; she is %d at %.0f %.0f %.0f, %.0f studs away, under the finger %s",
 					tries,
 					was,
 					size,
+					tostring(thing.recipe or thing.name or "it"),
+					thing.x,
+					y,
+					thing.z,
 					bot:Size(),
+					at.x,
+					at.y,
+					at.z,
 					math.sqrt((at.x - thing.x) ^ 2 + (at.z - thing.z) ^ 2),
 					under(point)
 				)
@@ -512,7 +532,10 @@ function Thumb.take(bot: any, t: any)
 		local goal, best, since, side, round = near or 6, math.huge, self:Now(), 1, 0
 		while self:Far(x, z) > goal and not (till and till()) do
 			self:_long()
-			local toX, toZ = past(x, z)
+			local toX, toZ = x, z
+			if round < 50 then
+				toX, toZ = past(x, z)
+			end
 			toward(toX, toZ, if self:Far(x, z) > 60 then 0.4 else 0.13)
 			local far = self:Far(x, z)
 			if toX ~= x or toZ ~= z then
@@ -526,11 +549,13 @@ function Thumb.take(bot: any, t: any)
 					action = "walk",
 					args = { x = math.floor(x), z = math.floor(z) },
 					shown = string.format(
-						"stuck at %s, %.0f studs before it, as large as %d, beside %s",
+						"stuck at %s, %.0f studs before it, as large as %d, beside %s; %d steps round %s",
 						self:Place(),
 						far,
 						self:Size(),
-						around()
+						around(),
+						round,
+						wide
 					),
 				})
 				h:System("Mount"):Put(player, x, h:System("Land"):Height(x, z), z, "carried")

@@ -2,13 +2,13 @@
 -- python tools/shot.py story/eye --strip 4 --size 844x390
 return function(s)
 	local Set = require("../../home/preview/Set")
-	local Giant = require(game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Walk.Giant)
-	local set = Set.new(s, { "hills", "walk" }, function(h, p)
+	local set = Set.new(s, { "hold", "nests", "hills", "walk" }, function(h, p)
 		local seen = h:Section(p, "Story").seen
 		for _, id in { "horse", "bridge", "friend", "hole", "touch", "place", "hill" } do
 			seen[id] = true
 		end
 	end, 21.5)
+	local Giant = require(game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Walk.Giant) -- there only once the set stands
 	set.real:Size(0)
 	s.Core.World.Kit:Ready(Giant.Names(true), 90)
 	set:Go(6, 58)
