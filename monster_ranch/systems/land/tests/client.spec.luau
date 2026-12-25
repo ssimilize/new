@@ -168,6 +168,7 @@ return function(t)
 								part = c.world:InstanceLibrary().new("Part"),
 								home = t.Roblox.CFrame.new(0, 0.13, 0),
 							}
+							self._parts[which].part.Transparency = 1 -- as the real ones are made
 						end
 					end
 				end)
