@@ -24,7 +24,7 @@ return function(t)
 		c:Advance(1)
 		return h, p, c
 	end
-	local function mine(c: any): string
+	local function faults(c: any): string
 		local list = {}
 		for _, one in c:Problems() do
 			table.insert(list, tostring(one))
@@ -33,6 +33,14 @@ return function(t)
 	end
 	local function tap(c)
 		RobloxMock.fire(c.world.game:GetService("UserInputService"), "JumpRequest")
+	end
+	-- Once for each flight, as somebody plays who hears the beat: a press in every frame is hammering, and counts for nothing.
+	local pressed: any = nil
+	local function press(c: any, flight: any)
+		if flight ~= pressed then
+			pressed = flight
+			tap(c)
+		end
 	end
 
 	describe("The rooms on the screen", function()
@@ -67,7 +75,7 @@ return function(t)
 			expect(h:Reject(p, "Jelly.Tune", { notes = { { 1, 0 }, { 1, 0 }, { 1, 0 }, { 1, 0 } } })).toBe(
 				"He did not catch that."
 			)
-			expect(mine(c)).toBe("")
+			expect(faults(c)).toBe("")
 		end)
 
 		it("a kitten under the sock taps one beat before the toe peeks out, and it laughs", function()
@@ -98,7 +106,7 @@ return function(t)
 					and flight.till - Stage.LandBeat() < 0.12
 					and Toe.out(sock.n, flight.till + 1) > 0.9
 				then
-					tap(c)
+					press(c, flight)
 				end
 				c:Advance(FRAME, FRAME)
 			end
@@ -106,7 +114,7 @@ return function(t)
 			expect(sock:In()).toBe(true)
 			c:Advance(1, FRAME)
 			expect(Bag:Count(p, "star", "all")).toBe(stars + Toe.STARS)
-			expect(mine(c)).toBe("")
+			expect(faults(c)).toBe("")
 		end)
 
 		it("from high up into her mouth, up all the pearls in time, and out with what lies there", function()
@@ -137,7 +145,9 @@ return function(t)
 			while hall:In() and guard < 30 * 60 do
 				guard += 1
 				local flight = Jelly:Flight()
-				if flight and flight.till - Stage.LandBeat() < 0.12 or guard == 5 then
+				if flight and flight.till - Stage.LandBeat() < 0.12 then
+					press(c, flight)
+				elseif guard == 5 then
 					tap(c)
 				end
 				c:Advance(FRAME, FRAME)
@@ -147,7 +157,7 @@ return function(t)
 			c:Advance(3, FRAME)
 			local at = Mount:Place().Position
 			expect(at.Y > 5 and at.Z < Place.Z - 300).toBe(true)
-			expect(mine(c)).toBe("")
+			expect(faults(c)).toBe("")
 		end)
 	end)
 end

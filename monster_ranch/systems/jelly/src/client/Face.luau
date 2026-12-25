@@ -130,7 +130,7 @@ function Face:_eyes(dt: number, beat: number, held: number, beats: number)
 		elseif self.poked[3 - n] > 0 then
 			open = 1
 		elseif self.laugh > 0 then
-			open = 0.4
+			open = 0.66 -- lower, and a laugh looks cross
 		end
 		open = math.min(open, 1 - Rules.blink(beat, n))
 		eye.open += (open - eye.open) * (1 - math.exp(-22 * dt))

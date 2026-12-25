@@ -49,7 +49,7 @@ local function cup(make: any, lies: boolean): any
 			shape:Turn(0, 0, 78):Move(0, 4, 0)
 		end
 	end
-	return Goo.glaze(make, body, solid, { unit = 12, glow = Goo.TEAL, gloss = 2 })
+	return Goo.deep(make, body, solid, { unit = 12, gap = 0.34, glow = Goo.TEAL, bubbles = 9 })
 end
 
 -- The five toes in the sock of the hippo, 18 long, the tip up, the face to +z. Each has a nail in the colour of its day and something

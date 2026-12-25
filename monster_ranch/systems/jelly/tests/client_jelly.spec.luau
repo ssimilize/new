@@ -24,7 +24,7 @@ return function(t)
 		c:Advance(1)
 		return h, p, c
 	end
-	local function mine(c: any): string
+	local function faults(c: any): string
 		local list = {}
 		for _, one in c:Problems() do
 			table.insert(list, tostring(one))
@@ -33,6 +33,14 @@ return function(t)
 	end
 	local function tap(c)
 		RobloxMock.fire(c.world.game:GetService("UserInputService"), "JumpRequest")
+	end
+	-- Once for each flight, as somebody plays who hears the beat: a press in every frame is hammering, and counts for nothing.
+	local pressed: any = nil
+	local function press(c: any, flight: any)
+		if flight ~= pressed then
+			pressed = flight
+			tap(c)
+		end
 	end
 
 	describe("Jelly on the screen", function()
@@ -82,7 +90,7 @@ return function(t)
 				expect(heard[4].tapped).toBe(false)
 				expect(heard[4].high < heard[3].high).toBe(true)
 				expect(Jelly:Count()).toBe(0)
-				expect(mine(c)).toBe("")
+				expect(faults(c)).toBe("")
 			end
 		)
 
@@ -100,14 +108,14 @@ return function(t)
 				guard += 1
 				local flight = Jelly:Flight()
 				if flight and flight.till - Stage.LandBeat() < 0.12 then
-					tap(c)
+					press(c, flight)
 				end
 				c:Advance(FRAME, FRAME)
 				far = Place.STEPS[5].z - Mount:Place().Position.Z
 			end
 			expect(table.concat(heard, " ")).toBe("1 1 2 3 4 5") -- she falls on the first one, and is thrown on from there
 			expect(far >= 60).toBe(true)
-			expect(mine(c)).toBe("")
+			expect(faults(c)).toBe("")
 		end)
 
 		it("in the Long Breath the lagoon is dry, and one walks on its floor", function()
@@ -132,7 +140,7 @@ return function(t)
 			expect(floor < -8).toBe(true)
 			expect(math.abs(mine.Y - floor) < 1).toBe(true)
 			expect(Jelly:Flight()).toBe(nil)
-			expect(mine(c)).toBe("")
+			expect(faults(c)).toBe("")
 		end)
 	end)
 end
