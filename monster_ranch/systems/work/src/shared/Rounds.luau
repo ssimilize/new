@@ -10,6 +10,8 @@
 	Every toy has the same tempo for one size of the worker: a kitten quick and light, a hill one slow boom (TEMPO).
 	A round is worth something once a game day at each place: Rounds.day.
 ]]
+local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
+
 local Rounds = {
 	OPEN = { garden = true, mill = true, oven = true },
 	TEMPO = { 0.85, 1, 1.2, 1.45 },
@@ -31,7 +33,7 @@ local function noise(seed: number, n: number): number
 end
 
 function Rounds.day(now: number): number
-	return now // 1440
+	return now // Lands.DAY
 end
 
 function Rounds.tempo(size: number): number

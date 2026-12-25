@@ -589,6 +589,9 @@ end
 
 local function stick(): number
 	local x = 0
+	if UserInputService:GetFocusedTextBox() then
+		return 0 -- she writes to somebody
+	end
 	if UserInputService:IsKeyDown(Enum.KeyCode.D) or UserInputService:IsKeyDown(Enum.KeyCode.Right) then
 		x += 1
 	end

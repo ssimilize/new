@@ -293,18 +293,30 @@ function Tables.pegs(
 	copied: string?
 ): { { id: string, uses: number } }
 	local list = {}
+	local function hang(place: string, done: number?): boolean
+		if not done or done >= 2 then
+			return false
+		end
+		local work = Works.At[place][done]
+		local uses, has = work.uses or 1, line[work.id] or 0
+		local most = Tables.PEGS[done + 1] * uses
+		if has + uses > most then
+			return false
+		end
+		local now = math.min(most, has + (if place == copied and done == 1 then 2 * uses else uses))
+		line[work.id] = now
+		table.insert(list, { id = work.id, uses = now - has })
+		return true
+	end
 	for place, row in state.places do
-		if row.done and row.done < 2 then
-			local work = Works.At[place][row.done]
-			local uses, has = work.uses or 1, line[work.id] or 0
-			local most = Tables.PEGS[row.done + 1] * uses
-			if has + uses <= most then
-				local now =
-					math.min(most, has + (if place == copied and row.done == 1 then 2 * uses else uses))
-				line[work.id] = now
-				row.done = nil
-				table.insert(list, { id = work.id, uses = now - has })
-			end
+		if hang(place, row.done) then
+			row.done = nil
+		end
+	end
+	local left: { [string]: number } = (state :: any).left or {}
+	for place, done in table.clone(left) do -- nobody works there any more, but it still lies there
+		if hang(place, done) then
+			left[place] = nil
 		end
 	end
 	table.sort(list, function(a, b)

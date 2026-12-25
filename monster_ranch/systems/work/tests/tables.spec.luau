@@ -169,6 +169,16 @@ return function(t)
 			expect(s.places.mill.done).toBeNil()
 		end)
 
+		it("what somebody has finished lies there also when nobody works there any more", function()
+			local s, line = state({ oven = 0 }) :: any, { leaves = 6 }
+			s.left = { oven = 0, mill = 1, tower = 3 }
+			expect(#Tables.pegs(s, line)).toBe(1) -- the biscuit; there is no peg for leaves
+			expect(s.left).toEqual({ mill = 1, tower = 3 })
+			line.leaves = nil
+			Tables.pegs(s, line)
+			expect(s.left).toEqual({ tower = 3 })
+		end)
+
 		it("rain and dynamo help who stands near, the copier one of them", function()
 			local spots = {
 				rain = { x = 0, z = 0 },

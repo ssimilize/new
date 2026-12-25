@@ -204,8 +204,10 @@ function Evening:Open()
 		Move = function(finger)
 			self:_move(finger)
 		end,
-		Up = function()
-			self.hold = nil
+		Up = function(finger)
+			if self.hold and self.hold.finger == finger then
+				self.hold = nil
+			end
 		end,
 	})
 	self:_bind()
@@ -281,7 +283,7 @@ function Evening:_down(finger: any)
 	end
 	local place = self:_under(finger.At)
 	if place then
-		self.hold = { place = place, from = self:Size(place), y = finger.At.Y }
+		self.hold = { finger = finger, place = place, from = self:Size(place), y = finger.At.Y }
 		self.ctx.Stage.Sound:Play("light", { count = self:Size(place) + 1, volume = 0.5 })
 		self.ctx.Stage.Buzz("light")
 		self.crew:Nod(place)
@@ -290,8 +292,8 @@ end
 
 function Evening:_move(finger: any)
 	local hold = self.hold
-	if not hold then
-		return
+	if not hold or hold.finger ~= finger then
+		return -- a second finger gives no lights
 	end
 	local steps = (hold.y - finger.At.Y) / STEP
 	local now = self:Size(hold.place)

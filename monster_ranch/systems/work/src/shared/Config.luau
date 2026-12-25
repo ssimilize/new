@@ -6,14 +6,14 @@
 	  makes    what lies in its crate        takes   out of whose crates it works
 	  name     for the map and for voices; no list shows it
 ]]
+local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
+
 export type Place = {
 	id: string,
 	name: string,
 	makes: string?,
 	takes: { string }?,
 }
-
-local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
 
 local List: { Place } = {
 	{ id = "garden", name = "Garden", makes = "fruit" },
@@ -77,7 +77,7 @@ return {
 	-- What comes out of the dye tub (shared/Dye, server/Dye).
 	DYE = {
 		coats = { "candy", "rainbow", "frost", "ember", "aurora" }, -- one pot after the other: looks of content/Coats, for a while
-		seconds = 1440, -- a game day: so long a colour stays
+		seconds = Lands.DAY, -- so long a colour stays
 		face = { near = 40, seconds = 30 }, -- war paint: so near the wild one, so long it stays on
 		-- wide = half its width as it was drawn; beyond = studs past its footprint the server still believes; again = seconds
 		fountain = { coat = "rainbow", wide = 4.6, beyond = 8, again = 10 },
@@ -127,7 +127,7 @@ return {
 		globe = { beyond = 12, seconds = Lands.DAY, snow = 60 },
 	},
 	-- What comes out of the fetching post (shared/Fetching, server/Fetching).
-	CART = { seconds = 720, room = 3 }, -- one ride lasts half a game day; so many things more find room in the bag meanwhile
+	CART = { seconds = Lands.DAY / 2, room = 3 }, -- one ride lasts half a game day; so many things more find room in the bag meanwhile
 	-- Shares of the hammock as it was drawn: half its length and width, the feet between low and high; studs thrown up, studs a second on.
 	HAMMOCK = { long = 3.2, wide = 1.8, low = -1, high = 3, throw = 30, on = 40, again = 1.4 },
 	-- What comes out of the press (shared/Press, server/Press).
@@ -141,7 +141,7 @@ return {
 		wide = 14,
 		hump = 6, -- studs the middle stands over the straight line between its ends
 		steep = 40, -- studs one end may lie higher or lower than the other
-		seconds = 1440, -- a game day
+		seconds = Lands.DAY,
 		wave = 16, -- studs from the middle stone: whoever passes there has crossed
 		deep = 8, -- studs: so much lower the ground has to be for the bridge to look out of the bag
 	},

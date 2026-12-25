@@ -144,7 +144,8 @@ function Crew:_table(at: Vector3)
 		local id = place.id
 		local row, now = self.rows[id], self.tables[id]
 		local slot, spot = self:Slot(id)
-		local work = row and row.done and not row.on and slot and Works.At[id][row.done]
+		local done = row and row.done and not row.on and row.done or self.heaps["left_" .. id] -- nobody works there any more
+		local work = done and slot and Works.At[id][done]
 		local far = work
 			and ((self.yard:Frame(spot).Position - at) * Vector3.new(1, 0, 1)).Magnitude
 				> SHOW[work.size + 1]
@@ -209,8 +210,13 @@ function Crew:Empty(works: { any }, line: any?)
 				n = count,
 				to = pegs[got.id],
 			})
-			self.rows[place] = table.clone(self.rows[place]) -- until the server has told it
-			self.rows[place].done = nil
+			-- until the server has told it
+			if self.rows[place] then
+				self.rows[place] = table.clone(self.rows[place])
+				self.rows[place].done = nil
+			end
+			self.heaps = table.clone(self.heaps)
+			self.heaps["left_" .. place] = nil
 		end
 	end
 end

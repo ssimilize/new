@@ -4,13 +4,14 @@
 		Save      places = { [place] = { id, size, since, work = 0..1, done = size | nil, on = slot | nil, joined = game day of the last
 		          round that gave something, helps = hours rounds have taken off this one } }
 		          played = { [place] = game day of the last round there that gave something }: whoever is shown there, again and again
+		          left = { [place] = size }     finished, and nobody works there any more: it lies there until she fetches it or shows somebody
 		          crate = { fruit, flour, bale, stone }     line = { [work id] = uses }     at = unix it was counted
 		          soon = the very first small one is still to come: it is ready after SOON seconds, while she is still looking
 		          first = the very first great one is still to come, and it is there whenever she comes back
 		Session   lamp = hours, speed = { [place] = n } of those who are at it now: with the save enough to count along (Tables.later)
 		          morning = false | { works = { { place, size } }, short }     what was finished while she was away, until she has seen it
 		Global    lines = { [u<id>] = { [work id] = uses } }     what hangs on the washing line
-		          heaps = { [u<id>] = { [good] = 0..5 } }     how full the crates are
+		          heaps = { [u<id>] = { [good] = 0..5, ["left_" .. place] = size } }     how full the crates are, and what `left` is
 		          crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, size, away?, done?, on? } } }
 
 		Day.new(ctx, systems) -> day
@@ -297,6 +298,9 @@ function Day:_tell(player: any)
 		local room = math.min(HEAP, Tables.room(good, save))
 		heaps[good] = if n >= 0.5 then math.clamp(math.ceil(5 * n / room - 0.01), 1, 5) else nil
 	end
+	for place, size in save.left or {} do
+		heaps["left_" .. place] = size
+	end
 	ctx:Global().crews[name], ctx:Global().heaps[name] = list, heaps
 	self:Line(player)
 	ctx:DirtyGlobal("crews", name)
@@ -316,6 +320,7 @@ function Day:Again(player: any)
 	end
 	self.busy = true
 	self:Count(player)
+	self:_gone(player)
 	self:_home(player)
 	self:_great(player)
 	self.now[player] = self:_speeds(player, false)
@@ -419,6 +424,26 @@ function Day:Round(player: any, place: string): string | false
 	return gave
 end
 
+-- What is finished stays on its table, whoever goes away from it.
+function Day:_leave(player: any, place: string)
+	local save = self.ctx:Section(player)
+	local row = save.places[place]
+	if row and row.done and not row.on then
+		save.left = save.left or {}
+		save.left[place] = row.done
+	end
+	save.places[place] = nil
+end
+
+-- Somebody was given away: she works for her new friend from now on.
+function Day:_gone(player: any)
+	for place, row in table.clone(self.ctx:Section(player).places) do
+		if not self.Friends:Get(player, row.id) then
+			self:_leave(player, place)
+		end
+	end
+end
+
 function Day:Rest(player: any, place: string)
 	local save = self.ctx:Section(player)
 	if save.places[place] then
@@ -427,7 +452,7 @@ function Day:Rest(player: any, place: string)
 		if not table.find(self.Friends:Team(player), row.id) then
 			self.Big:SetSize(player, self:_key(player, row.id), 0) -- while it is still the home that pays
 		end
-		save.places[place] = nil
+		self:_leave(player, place)
 		self:Again(player)
 	end
 end
@@ -436,8 +461,8 @@ function Day:Show(player: any, place: string, id: string)
 	local save, size = self.ctx:Section(player), self.Big:Size(self:_key(player, id))
 	self:Again(player) -- what was made until now was made by the one before
 	local old, was = save.places[place], self:Where(player, id)
-	if was then
-		save.places[was] = nil
+	if was and was ~= place then
+		self:_leave(player, was)
 	end
 	-- The one before changes seats with the one she rides there: its lights go back while the home is still the one that pays.
 	local gone = if old
@@ -457,6 +482,9 @@ function Day:Show(player: any, place: string, id: string)
 			then 0
 			else math.min(0.99, old.work * Tables.TIME[old.size + 1] / Tables.TIME[size + 1])
 		row.helps = if old.done then nil else old.helps
+	end
+	if save.left and save.left[place] then
+		row.done, save.left[place] = row.done or save.left[place], nil
 	end
 	if save.soon and size < 2 and not row.done then
 		row.work, save.soon = 1 - SOON / 3600 / Tables.TIME[size + 1], false

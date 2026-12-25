@@ -209,7 +209,7 @@ function shelf.Free(player: any)
 	local session = ctx:Session(player)
 	local this = session and session.now
 	if this then
-		session.now = false
+		session.now, session.was = false, { task = this.task, at = this.at }
 		shelf.ShowMine(player)
 		if this.taken then
 			shelf.Mount:Give(player, "task")
@@ -404,7 +404,9 @@ end
 
 -- Once a real day an egg lies behind the last door of one of the six, another one each day: it hops out after whoever has been there.
 local function egg(player: any, place: any)
-	local Nests, now = ctx:GetSystem("Nests"), ctx:Exact()
+	local Nests, was = ctx:GetSystem("Nests"), ctx:Session(player).was
+	-- the day on which she went in: the clock may strike while she is down there
+	local now = if was and was.task == place.id then was.at else ctx:Exact()
 	local eggs, today = ctx:Section(player).eggs, Calendar.day(now)
 	if not Nests or eggs[place.land] == today or Rules.egg(place.land, now) ~= place.id then
 		return
