@@ -166,12 +166,12 @@ return function(t)
 				local Drawn = t.Shared("Land", "Drawn")
 				local home = Lands.ById.plush
 				local tile = Drawn.tile((home.x + 128) // Drawn.SIZE, (home.z + 256) // Drawn.SIZE)
-				local half, thread = Drawn.SIZE / 2, Color3.fromRGB(0xFF, 0xF6, 0xE6)
+				local half, thread = Drawn.SIZE / 2, t.Roblox.Color3.fromRGB(0xFF, 0xF6, 0xE6)
 				local many, whole, i = 0, 0, 1
 				while i <= #tile.places - 5 do
 					if tile.paints[i] == thread and tile.paints[i + 5] == thread then
 						local from, to = tile.places[i], tile.places[i + 1]
-						local long = ((to - from) * Vector3.new(1, 0, 1)).Magnitude
+						local long = ((to - from) * t.Roblox.Vector3.new(1, 0, 1)).Magnitude
 						many += 1
 						whole += if long > 2 and long < 2.8 then 1 else 0
 						expect(
@@ -185,6 +185,36 @@ return function(t)
 				end
 				expect(many > 60).toBe(true)
 				expect(whole / many > 0.9).toBe(true) -- around a sharp corner one is shorter
+			end)
+		)
+
+		it(
+			"never lays two skins of one height into each other: they would flicker",
+			nine(function()
+				local Ground = t.Shared("Land", "Ground")
+				local wrong = {}
+				for _, land in Lands.List do
+					for x = land.x - 632, land.x + 632, 16 do
+						for z = land.z - 632, land.z + 632, 16 do
+							local h, _, edge = Ground.Fine(x, z)
+							local slope = math.max(
+								math.abs(Ground.Fine(x + 2, z) - h),
+								math.abs(Ground.Fine(x, z + 2) - h)
+							) / 2
+							local over: { [number]: number } = {}
+							Ground.Draw(x, z, h, slope, edge, function(key, value, slot)
+								if value > 0 and slot ~= 0 then
+									local height = if key >= 280 and key < 300 then key else key // 100 -- as Drawn lifts them
+									if over[height] and over[height] ~= key then
+										table.insert(wrong, `{land.id} {x},{z}: {over[height]} and {key}`)
+									end
+									over[height] = key
+								end
+							end)
+						end
+					end
+				end
+				expect(table.concat(wrong, "; ", 1, math.min(#wrong, 5))).toBe("")
 			end)
 		)
 

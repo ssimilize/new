@@ -673,12 +673,17 @@ function Ground.Draw(
 			free = min(free, -lawn)
 		end
 	end
-	put(100 + look.patch, min(dark(look, x, z, slope), free), look.patch)
+	-- Skins of one height must not lie in each other, or they flicker: the first one wins, as in Ground.Look.
+	local patch = dark(look, x, z, slope)
+	put(100 + look.patch, min(patch, free), look.patch)
 	if look.clover then
-		put(100 + look.clover, min(light(x, z), free), look.clover)
+		put(100 + look.clover, min(light(x, z), free, -patch), look.clover)
 	end
+	local others = 1e9
 	for i, slot in look.bloom or {} do
-		put(200 + slot, min(woven(look, i, x, z), free, (h - 4) * 0.1), slot)
+		local here = woven(look, i, x, z)
+		put(200 + slot, min(here, others, free, (h - 4) * 0.1), slot)
+		others = min(others, -here)
 	end
 	local much, swirl = field(id, lx, lz)
 	if much > -0.3 then

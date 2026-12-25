@@ -256,8 +256,8 @@ at goose -508,-512 horse x0.9 turn225 breathe0.04
 at goose -499,-502 horse x0.8 turn225 breathe0.04
 at sheep -489,-492 horse x0.9 turn225 breathe0.04
 at snail -480,-483 horse x0.3 turn225 breathe0.05
-at decor_box -516,-498 horse x0.5 turn30
-at decor_box -520,-490 horse x0.35 turn-15
+at decor_box -516,-498 kitten x0.5 turn30
+at decor_box -520,-490 kitten x0.35 turn-15
 ring flowers 7 -552,-552 58 kitten x1.5 from-60 to200
 
 at copse 604,-600 x0.6 turn-140
