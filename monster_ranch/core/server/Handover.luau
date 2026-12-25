@@ -34,6 +34,8 @@
 	      Else why is "away", "busy" (MOST rows are open), "store", or what `leave` said.
 ]]
 
+local Trace = require(game:GetService("ReplicatedStorage").Packages.Trace)
+
 local Storable = require(script.Parent.Storable)
 
 local Handover = {}
@@ -165,8 +167,7 @@ function Handover:_close(player: any, id: string, row: any): any
 			return nil
 		end
 		row.stuck = version
-		local ok, result =
-			xpcall(if row.yes then fns.take else fns.back, debug.traceback, player, copy(what), row.with)
+		local ok, result = xpcall(if row.yes then fns.take else fns.back, Trace, player, copy(what), row.with)
 		if not ok then
 			warn(
 				string.format(
@@ -253,7 +254,7 @@ function Handover:Pass(kind: string, a: any, refA: any, b: any, refB: any): (any
 	local why: string? = nil
 	for _, side in sides do
 		if side.ref ~= nil and not why then
-			local ok, what, no = xpcall(fns.leave, debug.traceback, side.player, side.ref)
+			local ok, what, no = xpcall(fns.leave, Trace, side.player, side.ref)
 			if not ok then
 				warn(string.format("[Handover] %s: leave failed: %s", kind, tostring(what)))
 				why = "away"

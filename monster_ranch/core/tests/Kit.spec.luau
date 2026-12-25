@@ -48,7 +48,14 @@ return function(t)
 		it("stay inside the limits: triangles, plain parts, no splinters, outside out", function()
 			local sums, most, wrong = {}, {}, {}
 			for _, entry in list do
-				local result = Recipes.compute(entry)
+				local fine, result = pcall(Recipes.compute, entry)
+				if not fine then
+					table.insert(
+						wrong,
+						entry.name .. " of " .. entry.system .. " cannot be built: " .. tostring(result)
+					)
+					continue
+				end
 				-- A limit for what one system makes for one world: packs, ranch, seesaw and pets share the toon craft.
 				local share = entry.world .. " of " .. entry.system
 				sums[share] = (sums[share] or 0) + result.triangles

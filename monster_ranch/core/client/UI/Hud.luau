@@ -21,6 +21,7 @@
 ]]
 
 local Live = require(game:GetService("ReplicatedStorage").Packages.Live)
+local Trace = require(game:GetService("ReplicatedStorage").Packages.Trace)
 
 local Blocks = require(script.Parent.Blocks)
 local Env = require(script.Parent.Env)
@@ -231,7 +232,7 @@ local function refresh()
 	for _, item in items do
 		local shown = visible(item, mode)
 		if shown and not item.root then
-			local ok, err = xpcall(build, debug.traceback, item)
+			local ok, err = xpcall(build, Trace, item)
 			if not ok then
 				warn(string.format("[UI] the HUD part %s cannot be built: %s", item.id, tostring(err)))
 				item.modes = {}

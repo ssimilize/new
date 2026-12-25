@@ -45,6 +45,7 @@ local Packages = game:GetService("ReplicatedStorage").Packages
 local Ease = require(Packages.Ease)
 local Live = require(Packages.Live)
 local Spring = require(Packages.Spring)
+local Trace = require(Packages.Trace)
 
 local Guard = require(script.Parent.Guard)
 local Where = require(script.Parent.Where)
@@ -486,7 +487,7 @@ function Camera:_step(real: number)
 
 	local cframe, fov, focus, size, who
 	for _, take in table.clone(self._takes) do
-		local ok, a, b, c, d, e = xpcall(take.step, debug.traceback, dt)
+		local ok, a, b, c, d, e = xpcall(take.step, Trace, dt)
 		if not ok then
 			error(string.format("camera %s: %s", take.name, tostring(a)), 0)
 		end

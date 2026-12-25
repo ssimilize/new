@@ -30,6 +30,7 @@
 	                                         those that come into sight meanwhile, so that `Coat` changes them in the same frame
 	Critters.Height(kg) -> studs
 
+	critter:Pop(form) -> boolean             another form in one frame; she keeps the old body until the new one is made. true: changed
 	critter:Place(cframe)                    where her feet stand, at once (also every frame, to carry her)
 	critter:WalkTo(position, { speed? = studs a second or "run", face? }) -> handle
 	critter:Drive(speed?, turn?)             somebody carries her with Place and says how fast she goes (studs, radians a second):
@@ -1082,6 +1083,7 @@ function Critters.Stats()
 	if world then
 		stats.mb, stats.bodies = world.meshes:Weight()
 		stats.coats, stats.painted = world.skins:Weight()
+		stats.made = world.meshes:Made()
 	end
 	return stats
 end

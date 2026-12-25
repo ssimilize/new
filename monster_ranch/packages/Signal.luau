@@ -22,6 +22,8 @@ export type Signal<T...> = {
 	Destroy: (self: Signal<T...>) -> (),
 }
 
+local Trace = require(script.Parent.Trace)
+
 local Signal = {}
 
 function Signal.new<T...>(): Signal<T...>
@@ -62,7 +64,7 @@ function Signal.new<T...>(): Signal<T...>
 		for _, conn in table.clone(order) do
 			local fn = handlers[conn]
 			if fn then
-				local ok, err = xpcall(fn :: any, debug.traceback, ...)
+				local ok, err = xpcall(fn :: any, Trace, ...)
 				if not ok then
 					warn("[Signal] handler error: " .. tostring(err))
 				end

@@ -5,6 +5,8 @@
 ]]
 
 -- Fifteen systems have a job of one second, and all began together: without this they would strike in one heartbeat for ever.
+local Trace = require(game:GetService("ReplicatedStorage").Packages.Trace)
+
 local SELDOM, SHARE = 0.5, 0.003 -- jobs of so many seconds and more take together so much of a heartbeat, the rest wait for the next
 
 local Scheduler = {}
@@ -54,7 +56,7 @@ function Scheduler:Step()
 			local dt = if job.interval then job.interval else 0
 			local meter = self.Meter
 			local began = if meter then meter:Now() else nil
-			local ok, err = xpcall(job.fn, debug.traceback, dt)
+			local ok, err = xpcall(job.fn, Trace, dt)
 			if began then
 				local cost = (meter:Now() or began) - began
 				meter:Worked(job.name, cost)

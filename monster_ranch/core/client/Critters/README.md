@@ -61,6 +61,9 @@ pet:Grow(newKg, 0.8)                    -- swells a little too far and settles; 
 pet:Evolve(3, { kg = 5200, seconds = 6, show = true, onBurst = function() counter:Set("Tigerbolt") end })
 ```
 
+`pet:Pop(2)` changes the form in one frame and without a show. Is the new body not made yet, she keeps the old one, at whatever height you
+tell her, until it is: never an egg in between. It says whether she has changed already.
+
 Curls up, closes into a ball of light, cracks and bursts open. `onBurst` runs on the frame where the new form is seen.
 
 ## Any size
@@ -229,7 +232,12 @@ over 260 pixels; nobody waits longer than a sixth of a second. `CrittersCrowd.sp
    (who is fought, held, looked at), for a woken `"hill"` within 200 studs and for the `"ridden"` ones of the three nearest players.
    A `"tail"` (runs behind somebody else) is not drawn, all others wear the light body, up to 100 of them, and move 15 times a
    second. Say it in `Critters.New{ role = ... }` or later with `critter:Role(...)`; without a role she is one of the many.
-7. Until her first body is there she sleeps curled up in her family's colour (`Wear.egg`), then uncurls with a small pop.
+7. **The order in which bodies are made** (`Meshes:_rank`): who has been told to change size and waits for it; her own in the size she
+   is; the one she is about to meet (`Critters.Foe`: its size small, then whole, then small copies of the other three, then those whole);
+   her other sizes; all others, the largest on the screen first. Who comes later pauses in the middle of the work. A monster that is not
+   in the stuff it was born in is sewn on this device and takes longest. `Critters.Stats().made` says of the last sixty when they were
+   asked for, how long they waited and how long they took.
+8. Until her first body is there she sleeps curled up in her family's colour (`Wear.egg`), then uncurls with a small pop.
 
 ## Budget
 

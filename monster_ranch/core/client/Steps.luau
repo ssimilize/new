@@ -15,6 +15,8 @@
 	beside them from then on.
 ]]
 
+local Trace = require(game:GetService("ReplicatedStorage").Packages.Trace)
+
 local RunService = game:GetService("RunService")
 
 local Cover = require(script.Parent.Cover)
@@ -113,7 +115,7 @@ function Steps:_step(dt: number, first: number)
 		debug.profilebegin(job.name)
 		local clock = Steps.Clock
 		local started = clock()
-		local ok, err = xpcall(job.fn, debug.traceback, elapsed)
+		local ok, err = xpcall(job.fn, Trace, elapsed)
 		local cost = clock() - started
 		debug.profileend()
 		if self._turn ~= turn then

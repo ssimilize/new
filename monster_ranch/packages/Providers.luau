@@ -24,6 +24,8 @@ export type Providers = {
 
 type Entry = { name: string, fn: (...any) -> any, reported: boolean }
 
+local Trace = require(script.Parent.Trace)
+
 local Providers = {}
 
 function Providers.new(label: string): Providers
@@ -40,7 +42,7 @@ function Providers.new(label: string): Providers
 	-- Calls each provider; `use` gets every answer of a provider that did not fail.
 	local function each(use: (Entry, any) -> (), ...: any)
 		for _, entry in table.clone(entries) do
-			local ok, value = xpcall(entry.fn, debug.traceback, ...)
+			local ok, value = xpcall(entry.fn, Trace, ...)
 			if ok then
 				use(entry, value)
 			else

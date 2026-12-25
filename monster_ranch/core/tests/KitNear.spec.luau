@@ -66,6 +66,86 @@ return function(t)
 			expect(Kit:_farOf(Kit:_entry(names[1])) > 0).toBe(true)
 		end)
 
+		-- Bus 6: the house right before her was a plain slab for a quarter of a minute, while the clover was made.
+		it(
+			"counts by how large it looks, and lets no more than sixteen stand before what she turns to next",
+			function()
+				local h = t.TestKernel.new({ systems = { "things" } })
+				local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
+				local server = serverKit(c, h)
+				c:Boot()
+				local Kit = c.kernel.Core.World.Kit
+				c.world.workspace.CurrentCamera.CFrame = C(0, 5, 0)
+				local names = Kit:Names("toon")
+				local small, large = Kit:_entry(names[#names - 50]), Kit:_entry(names[#names - 51])
+				for entry, row in { [small] = { 6, 1 }, [large] = { 40, 30 } } do
+					local instance = Kit:Put(entry.name, C(0, 5, -row[1]))
+					Kit._put[instance].form = { largest = row[2] }
+					entry.far = nil
+				end
+				expect(Kit:_farOf(large) < Kit:_farOf(small)).toBe(true)
+				local given = server.Given
+				for i = #names - 49, #names do
+					Kit:Put(names[i], C(0, 0, -30 - i))
+				end
+				local most = 0
+				for _ = 1, 40 do
+					c:Advance(1 / 30, 1 / 30)
+					most = math.max(most, Kit._nears)
+				end
+				expect(server.Given > given).toBe(true)
+				expect(most > 0 and most <= 16).toBe(true)
+				for _ = 1, 600 do
+					c:Advance(1 / 30, 1 / 30)
+				end
+				expect(Kit._nears).toBe(0)
+				expect(#Kit._urgent).toBe(0)
+			end
+		)
+
+		-- Bus 6: she stood before her own house for ten seconds, because its room had long been asked for, at the end of the line.
+		it("is asked for once more when it had only been asked for ahead", function()
+			local h = t.TestKernel.new({ systems = { "things" } })
+			local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
+			serverKit(c, h)
+			c:Boot()
+			local Kit = c.kernel.Core.World.Kit
+			Kit:Soon({ "toon" })
+			local entry
+			for _ = 1, 60 do
+				c:Advance(1 / 30, 1 / 30)
+				for _, name in Kit:Names("toon") do
+					local one = Kit:_entry(name)
+					if one.asked and not one.near and not one.form then
+						entry = one -- the last one that waits
+					end
+				end
+				if entry then
+					break
+				end
+			end
+			expect(entry ~= nil).toBe(true)
+			local dues = Kit._dues
+			Kit:Expect(entry.name)
+			expect(entry.urgent).toBe(true)
+			local steps = 0
+			while not entry.form and steps < 300 do
+				c:Advance(1 / 30, 1 / 30)
+				steps += 1
+				expect(Kit._dues <= dues + 128).toBe(true)
+			end
+			expect(entry.form ~= nil and steps < 60).toBe(true)
+			for _ = 1, 3 do -- and no third time
+				Kit:Expect(entry.name)
+			end
+			expect(entry.urgent).toBe(nil)
+			local count = 0
+			for _ in Kit._due do
+				count += 1
+			end
+			expect(Kit._dues).toBe(count)
+		end)
+
 		it(
 			"is no box for a large thing either, however far, and it grows in, never half to be seen through",
 			function()

@@ -84,7 +84,9 @@ local HOLD = 60 -- seconds an expected thing counts as used
 local CALM = 0.5 -- seconds nothing at home may be plain before Ready says so: it is built piece by piece
 local VEILED = 40 -- studs: nearer than that nobody sees a plain thing; nothing is there until the real one is
 local ORDER = 0.25 -- seconds until those that wait to change are put in order again, the nearest first
-local AT_A_TIME = 32 -- things asked for ahead with one question; a question for placed things takes twice as many
+local AT_A_TIME = 32 -- things asked for ahead with one question
+local AT_HAND, ASLEEP = 16, 64 -- so many that are seen or expected are on their way at a time; and while the cover lies over it
+local LOOKS = 0.5 -- seconds until it looks again how large a thing is in the picture
 local ON_THE_WAY = 20 -- no more is asked for ahead while so many have not arrived
 local JUST_LEFT = 1.5 -- the world just left makes room for the things of this world, not for those of the next ones
 local STILL_SEEN = 5 -- ... but only so many seconds after it was used: so long one sees it below and it may be placed again
@@ -127,6 +129,8 @@ function Kit.new(kernel: Any)
 		_left = nil, -- the world that was the nearest before this one
 		_back = {}, -- names the server may take away again
 		_held = {}, -- [entry] = until when somebody expects it
+		_hand = {}, -- [entry] = true: asked for because it is seen or expected, and not here yet
+		_nears = 0, -- how many
 		_due = {}, -- [entry] = asked for and not here
 		_dues = 0,
 		_megabytes = 0,
@@ -300,7 +304,8 @@ function Kit:_want(entry: Any, early: boolean?)
 		return
 	end
 	if not self:_alone(entry) then
-		if not entry.asked and not entry.urgent then
+		-- What was asked for ahead is asked for once more: the server takes it out of the long line and bakes it now.
+		if not entry.near and not entry.urgent then
 			entry.urgent = true
 			table.insert(self._urgent, entry)
 			self:_ask()
@@ -323,6 +328,10 @@ function Kit:_landed(entry: Any)
 		self._due[entry] = nil
 		self._dues -= 1
 	end
+	if self._hand[entry] then
+		self._hand[entry] = nil
+		self._nears -= 1
+	end
 end
 
 -- The server will not send it: whoever needs it now gets it made here.
@@ -334,16 +343,24 @@ function Kit:_never(entry: Any)
 	end
 end
 
--- How far the nearest of those that wait for this thing is from the eye.
+-- How small the largest of those that wait for this thing looks to the eye: studs away for each stud of its size. A house right before
+-- her comes before the clover at her feet.
 function Kit:_farOf(entry: Any): number
 	-- What somebody expects stands nowhere yet, or is parked at the end of the world: it came behind the whole meadow (the ring, bus 5).
-	if (self._held[entry] or 0) > os.clock() then
+	local now = os.clock()
+	if (self._held[entry] or 0) > now then
 		return 0
+	elseif entry.far and now - entry.farAt < LOOKS then
+		return entry.far
 	end
 	local eye, far = self:_eye(), math.huge
 	for instance in entry.open do
-		far = math.min(far, (instance:GetPivot().Position - eye).Magnitude)
+		local record = self._put[instance]
+		local size = if record and record.form then record.form.largest * record.scale else 1
+		local away = (instance:GetPivot().Position - eye).Magnitude
+		far = math.min(far, math.max(0.1, away - size / 2) / math.max(1, size))
 	end
+	entry.far, entry.farAt = far, now
 	return far
 end
 
@@ -382,14 +399,18 @@ function Kit:_batch(): ({ any }, boolean?)
 			return a.name < b.name
 		end)
 	end
-	while #self._urgent > 0 and #list < 2 * AT_A_TIME do
+	-- Only so many at a time: the server makes them in the order they were asked for, and what she turns to next must not stand behind
+	-- everything she has seen before.
+	local hand = if Cover.Closed() then ASLEEP else AT_HAND
+	while #self._urgent > 0 and #list < hand - self._nears do
 		local entry = table.remove(self._urgent, 1)
 		entry.urgent = nil
-		if not entry.form and not entry.asked and not entry.never then
+		if not entry.form and not entry.near and not entry.never then
+			entry.near = true
 			table.insert(list, entry)
 		end
 	end
-	if #list > 0 or self._dues > ON_THE_WAY then
+	if #list > 0 or #self._urgent > 0 or self._dues > ON_THE_WAY then
 		return list, #list > 0
 	end
 	local checked
@@ -445,8 +466,14 @@ function Kit:_ask()
 			for index, entry in list do
 				names[index] = entry.name
 				entry.asked = os.clock()
-				self._due[entry] = true
-				self._dues += 1
+				if not self._due[entry] then
+					self._due[entry] = true
+					self._dues += 1
+				end
+				if near and not self._hand[entry] then
+					self._hand[entry] = true
+					self._nears += 1
+				end
 			end
 			local ok, answer =
 				self._kernel.Net:Request("Things.Get", { names = names, back = back, near = near or nil })
@@ -462,7 +489,7 @@ function Kit:_ask()
 			for index = #list, 1, -1 do
 				local entry = list[index]
 				self:_landed(entry)
-				entry.asked = nil
+				entry.asked, entry.near = nil, nil
 				if not entry.form then
 					entry.urgent = true
 					table.insert(self._urgent, 1, entry)
@@ -531,7 +558,7 @@ end
 function Kit:_forget(entry: Any)
 	local template = entry.form.template
 	entry.form = nil
-	entry.wanted, entry.asked = nil, nil
+	entry.wanted, entry.asked, entry.near = nil, nil, nil
 	for _, instance in self._shelf[entry.name] or {} do
 		instance:Destroy()
 	end
@@ -610,7 +637,7 @@ function Kit:_tidy()
 		elseif entry.asked and not entry.never and now - entry.asked > AGAIN then
 			-- Still being baked there, or lost on the way.
 			entry.first = entry.first or entry.asked
-			entry.asked = nil
+			entry.asked, entry.near = nil, nil
 			self:_landed(entry)
 			if self._baked and now - entry.first > LOST then
 				self:_never(entry)

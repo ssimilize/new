@@ -10,7 +10,9 @@
 		meshes:Clone(template, k)      -> MeshPart, { Bone }   k = studs for one body height
 		meshes:Tidy(critters, limits)  lets go of workshop bodies that none of these wears and nobody asked for lately; at once
 		                               when all together weigh more than limits.mb
-		meshes:Mine({ { form, dress? } })   these are the player's own: they come before all others and are never let go of
+		meshes:Mine({ { form, dress? } }, whose?)   these are the player's own: they come before all others and are never let go of;
+		                               whose = "foe": those of the one she meets, right after the size she is in
+		meshes:Made() -> { text }      the last sixty: when asked for, how long they waited, how long they took
 		meshes:Weight() -> MB, count   what the workshop bodies here weigh, computed: triangles and pictures
 		meshes:Destroy()
 
@@ -34,6 +36,7 @@ Meshes.__index = Meshes
 
 local AT_ONCE = 4 -- fetching everything at the same time makes the first seconds of a game stutter
 local TRIES = 3
+local LOG = 60
 local TRIANGLE = 0.09 / 1024 -- MB, measured (design/engine-facts.md)
 local PIXEL = 4 * 4 / 3 / 1024 / 1024 -- MB with the smaller copies the engine makes of a picture
 local SLICE, COVERED = 0.003, 0.012 -- seconds a frame for all bodies that are built here (Shapes), and behind the cover
@@ -49,64 +52,24 @@ function Meshes.new()
 		dead = false,
 		mine = {},
 		foe = {},
+		running = {},
+		count = 0,
+		log = {},
 	}, Meshes)
 end
 
--- Lets a frame pass when this one has had its share.
+-- The share of this frame, for all bodies together.
 local more: (() -> boolean)? = nil
-local function rest()
-	while not (more and more()) do
-		task.wait()
-		more = Cover.Work(SLICE, COVERED)
-	end
-end
 
--- While the cover sleeps one body after the other, in the order they were asked for: the first one is what it waits for.
-local building = false
-local function build(kit: any, light: boolean, slices: number?, mine: boolean): any
-	while building and not mine and Cover.Share(0, 1) == 1 do
-		task.wait()
-	end
-	building = true
-	local ok, part = pcall(Shapes.make, kit.line, kit.stage, light, rest, slices)
-	building = false
-	return if ok then part else error(part, 0)
-end
-
--- Bodies of a stuff are made one after the other: they take a second or two of these slices each, and four at once would all be late.
-local sewing = false
-local function sew(kit: any, light: boolean, dress: any, slices: number?, wanted: () -> boolean): any
-	Shapes.fetch(kit.line, kit.stage, light) -- on its way while another one is made
-	while sewing do
-		task.wait()
-	end
-	if not wanted() then
-		error(Meshes.NOBODY, 0)
-	end
-	sewing = true
-	local ok, made = pcall(Stuffs.make, kit.line, kit.stage, dress, light, function()
-		rest()
-		if not wanted() then
-			error(Meshes.NOBODY, 0)
-		end
-	end, slices)
-	sewing = false
-	return if ok then made else error(made, 0)
-end
-
-local function make(
-	form: string,
-	light: boolean,
-	dress: any,
-	slices: number?,
-	wanted: () -> boolean,
-	mine: boolean
-): any
+local function make(form: string, light: boolean, dress: any, slices: number?, rest: () -> ()): any
 	local rig = Rig.get(form)
-	if rig.kit and dress then
-		return sew(rig.kit, light, dress, slices, wanted)
-	elseif rig.kit then
-		return build(rig.kit, light, slices, mine)
+	local kit = rig.kit
+	if kit then
+		Shapes.fetch(kit.line, kit.stage, light) -- on its way while another one is made
+		rest() -- when it is its turn
+		return if dress
+			then Stuffs.make(kit.line, kit.stage, dress, light, rest, slices)
+			else Shapes.make(kit.line, kit.stage, light, rest, slices)
 	end
 	local body = rig.body
 	local id = if light then body.light or body.mesh else body.mesh
@@ -145,30 +108,99 @@ local function wish(job: any): number?
 	return best
 end
 
--- The next one to make: her own, the one she is about to meet, plain bodies in the order they were asked for, then the others.
+-- Who comes first (24 Dec 2026, bus 6: whoever she met was a sleeping bun from the first second to the last, because its body was sewn
+-- behind those of a whole herd): 1 her own in the size she is, 2 the one she is about to meet or fights, small copies of all four first,
+-- 3 her other sizes, 4 all others. Who has been told to change size and waits for it comes before all of them.
+function Meshes:_rank(job: any): number
+	local rank = self.mine[job.key] or self.foe[job.key] or 4
+	for critter in job.who do
+		if critter.next == job.form then -- she has been told to change and stands there in her old size
+			return if critter.own then 0 else math.min(rank, 1.5)
+		elseif critter.own then
+			rank = math.min(rank, 3)
+		end
+	end
+	return rank
+end
+
+function Meshes:_wanted(job: any): boolean
+	return not self.dead and (self.mine[job.key] ~= nil or self.foe[job.key] ~= nil or wish(job) ~= nil)
+end
+
+-- Of all that is asked for: by rank, then the largest on the screen; plain bodies nobody stands in for keep their order.
 function Meshes:_pick(): any
-	local best, most = nil, -1
+	local best, first, most = nil, math.huge, -1
 	for i, job in self.queue do
-		local much = if self.mine[job.key]
-			then math.huge
-			elseif self.foe[job.key] then 1e12
-			elseif job.dress then wish(job)
-			else 1e9
-		if much and much > most then
-			best, most = i, much
+		local much = wish(job)
+		if much or not job.dress or self.mine[job.key] or self.foe[job.key] then
+			local rank = self:_rank(job)
+			much = if rank < 4 then 0 elseif job.dress then much else 1e9
+			if rank < first or rank == first and much > most then
+				best, first, most = i, rank, much
+			end
 		end
 	end
 	return best and table.remove(self.queue, best)
 end
 
--- Her own do not wait for a place in the line either.
+-- Hers and the other one's do not wait for a place in the line either.
 function Meshes:_hers(): boolean
 	for _, job in self.queue do
-		if self.mine[job.key] then
+		if self.mine[job.key] or self.foe[job.key] then
 			return true
 		end
 	end
 	return false
+end
+
+-- Is somebody at work who comes before this one? Who only waits for the engine (a bake) leaves the frame to the next.
+function Meshes:_behind(job: any): boolean
+	local rank = self:_rank(job)
+	for other in self.running do
+		if other ~= job and other.seen >= Cover.Count - 1 then
+			local its = self:_rank(other)
+			if its < rank or its == rank and other.started < job.started then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- What lets a frame pass when this one has had its share, or while somebody more important is at work.
+function Meshes:_rest(job: any): () -> ()
+	return function()
+		while true do
+			if (job.dress or self.dead) and not self:_wanted(job) then
+				error(Meshes.NOBODY, 0)
+			end
+			job.seen = Cover.Count
+			if self:_behind(job) then
+				task.wait()
+			elseif more and more() then
+				return
+			else
+				task.wait()
+				more = Cover.Work(SLICE, COVERED)
+			end
+		end
+	end
+end
+
+-- The last ones made: when they were asked for, how long they waited and how long they took (Critters.Stats, for QABridge).
+function Meshes:_note(job: any, ok: boolean)
+	local now = os.clock()
+	table.insert(self.log, {
+		key = job.key,
+		rank = self:_rank(job),
+		at = job.at,
+		waited = job.begun - job.at,
+		took = now - job.begun,
+		ok = ok,
+	})
+	if #self.log > LOG then
+		table.remove(self.log, 1)
+	end
 end
 
 function Meshes:_next()
@@ -182,18 +214,23 @@ function Meshes:_next()
 			return
 		end
 		self.busy += 1
+		self.count += 1
+		job.started, job.seen, job.begun = self.count, Cover.Count, os.clock()
+		self.running[job] = true
 		task.spawn(function()
 			local ok, part
+			local rest = self:_rest(job)
 			for try = 1, TRIES do
-				ok, part = pcall(make, job.form, job.light, job.dress, job.slices, function()
-					return not self.dead and (self.mine[job.key] or self.foe[job.key] or wish(job) ~= nil)
-				end, self.mine[job.key] == true)
+				ok, part = pcall(make, job.form, job.light, job.dress, job.slices, rest)
 				if ok or self.dead or part == Meshes.NOBODY then
 					break
 				end
+				job.seen = -math.huge -- nobody stands behind it while it waits
 				task.wait(2 * try)
 			end
+			self.running[job] = nil
 			self.busy -= 1
+			self:_note(job, ok)
 			local waiting = self.waiting[job.key]
 			self.waiting[job.key], self.jobs[job.key] = nil, nil
 			if self.dead then
@@ -282,6 +319,7 @@ function Meshes:Get(
 			who = {},
 			free = critter == nil,
 			slices = slices,
+			at = os.clock(),
 		}
 		self.jobs[key] = job
 		if critter then
@@ -306,26 +344,47 @@ function Meshes:Get(
 	return nil
 end
 
--- list = { { form, dress } }: the small copy of the first one is there soonest, then the four as they are. whose = "mine" | "foe": the
--- second ones wait for the first, and nobody else.
+-- list = { { form, dress } }: the small copy of the first one is there soonest, then the first as it is. whose = "foe": then small copies
+-- of the other three, for it may change with every beat. At last the other three as they are.
 function Meshes:Mine(list: { any }, whose: string?)
-	local set: { [string]: boolean } = {}
-	local before = self[whose or "mine"]
-	self[whose or "mine"] = set
-	for _, one in list do
-		for _, light in { true, false } do
+	whose = whose or "mine"
+	local set: { [string]: number } = {}
+	local before = self[whose]
+	local order = {}
+	self[whose] = set
+	for _, light in { true, false } do
+		for i, one in list do
 			local key = Meshes.key(one[1], light, one[2])
-			set[key] = true
+			set[key] = if whose == "foe" then 2 elseif i == 1 then 1 else 3
 			if before[key] == nil and not self.ready[key] and self.jobs[key] then
 				self.jobs[key].free = true
 			end
+			if light and (i == 1 or whose == "foe") and not self:Has(one[1], false, one[2]) then
+				table.insert(order, { one[1], true, one[2] })
+			end
+			if not light then
+				table.insert(
+					order,
+					if i == 1 then math.min(2, #order + 1) else #order + 1,
+					{ one[1], false, one[2] }
+				)
+			end
 		end
 	end
-	if list[1] then
-		self:Get(list[1][1], true, nil, list[1][2])
+	for key in before do -- the one she has turned away from: what is not begun of it is not made for nobody
+		local job = self.jobs[key]
+		if set[key] == nil and job and job.set then
+			job.free = false
+		end
 	end
-	for _, one in list do
-		self:Get(one[1], false, nil, one[2])
+	for _, one in order do
+		local key = Meshes.key(one[1], one[2], one[3])
+		local job = self.jobs[key]
+		local only = not job or job.set -- nobody else has sent for it by name (Preload)
+		self:Get(one[1], one[2], nil, one[3])
+		if self.jobs[key] then
+			self.jobs[key].set = only
+		end
 	end
 	self:_next()
 end
@@ -380,6 +439,23 @@ function Meshes:Weight(): (number, number)
 	return mb, count
 end
 
+-- "18.2 s mochibun/2/ink/light rank 2, waited 0.1, took 1.3", the first one first.
+function Meshes:Made(): { string }
+	local lines = {}
+	for i, one in self.log do
+		lines[i] = string.format(
+			"%.1f s %s rank %d, waited %.1f, took %.1f%s",
+			one.at,
+			one.key,
+			one.rank,
+			one.waited,
+			one.took,
+			if one.ok then "" else ", not made"
+		)
+	end
+	return lines
+end
+
 function Meshes:Tidy(critters: { any }, limits: any)
 	local worn = {}
 	for _, critter in critters do
@@ -387,15 +463,16 @@ function Meshes:Tidy(critters: { any }, limits: any)
 			worn[Meshes.key(critter.name, critter.light == true, critter.worn)] = true
 		end
 	end
+	local kept = {} -- hers and the other one's; a small copy only until the whole body is there
+	for _, set in { self.mine, self.foe } do
+		for key in set do
+			local whole = string.match(key, "^(.*)/light$")
+			kept[key] = not whole or self.ready[whole] == nil
+		end
+	end
 	local spare = {}
 	for key, template in self.ready do
-		if
-			typeof(template) == "table"
-			and template.parts
-			and not worn[key]
-			and not self.mine[key]
-			and not self.foe[key]
-		then
+		if typeof(template) == "table" and template.parts and not worn[key] and not kept[key] then
 			table.insert(spare, key)
 		end
 	end

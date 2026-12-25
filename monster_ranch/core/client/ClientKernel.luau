@@ -36,6 +36,7 @@ local Packages = game:GetService("ReplicatedStorage").Packages
 local Bin = require(Packages.Bin)
 local Live = require(Packages.Live)
 local Signal = require(Packages.Signal)
+local Trace = require(Packages.Trace)
 
 local Cover = require(script.Parent.Cover)
 local NetClient = require(script.Parent.NetClient)
@@ -252,7 +253,7 @@ function ClientKernel:_loadCore()
 				if type(module) == "table" and type(module.Attach) == "function" then
 					module.Attach(self)
 				end
-			end, debug.traceback)
+			end, Trace)
 			if not ok then
 				warn(string.format("[ClientKernel] Core.%s failed: %s", name, tostring(err)))
 			end
@@ -293,7 +294,7 @@ function ClientKernel:_init(name: string)
 	end
 	entry.ctx = self:_context(name)
 	if entry.module.Init then
-		local ok, err = xpcall(entry.module.Init, debug.traceback, entry.ctx)
+		local ok, err = xpcall(entry.module.Init, Trace, entry.ctx)
 		if not ok then
 			entry.state = "failed"
 			entry.ctx.Bin:Destroy()
@@ -320,7 +321,7 @@ function ClientKernel:Start()
 		if entry.state == "ready" and entry.module.Start then
 			local before = gcinfo()
 			task.spawn(function()
-				local ok, err = xpcall(entry.module.Start, debug.traceback)
+				local ok, err = xpcall(entry.module.Start, Trace)
 				if not ok then
 					warn(string.format("[ClientKernel] %s.Start failed: %s", name, tostring(err)))
 				end

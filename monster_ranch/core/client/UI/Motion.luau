@@ -18,6 +18,7 @@ local Packages = game:GetService("ReplicatedStorage").Packages
 
 local Live = require(Packages.Live)
 local Spring = require(Packages.Spring)
+local Trace = require(Packages.Trace)
 
 local Env = require(script.Parent.Env)
 
@@ -32,7 +33,7 @@ function Motion.step(dt: number)
 		local list = soon
 		soon = {}
 		for _, fn in list do
-			local ok, err = xpcall(fn, debug.traceback)
+			local ok, err = xpcall(fn, Trace)
 			if not ok then
 				warn("[UI] an update failed: " .. tostring(err))
 			end
@@ -51,7 +52,7 @@ function Motion.step(dt: number)
 	held = 0
 	for key, fn in table.clone(running) do
 		if running[key] == fn then
-			local ok, more = xpcall(fn, debug.traceback, elapsed)
+			local ok, more = xpcall(fn, Trace, elapsed)
 			if not ok then
 				warn("[UI] a movement failed: " .. tostring(more))
 			end

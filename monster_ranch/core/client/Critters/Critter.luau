@@ -181,7 +181,7 @@ end
 
 -- Everything that belongs to a form: the rig and room for its bones.
 function Critter:_wearForm(form: number)
-	self.form = form
+	self.form, self.next = form, nil
 	self.waiting = not Here.of(self.line) -- her own bones are on their way: until then she is a blob (_arrive)
 	self.name = Rig.formOf(self.line, form)
 	local rig = Rig.get(self.name)
@@ -245,8 +245,10 @@ end
 -- Whether she still waits for this body: Meshes makes none that nobody wants any more.
 function Critter:Wants(key: string): boolean
 	local Meshes = self.world.meshes
+	local next = self.next
 	return Meshes.key(self.name, false, self.dress) == key
 		or Meshes.key(self.name, true, self.dress) == key
+		or next ~= nil and (Meshes.key(next, false, self.dress) == key or Meshes.key(next, true, self.dress) == key)
 		or self.bath ~= nil and self.bath.wants[key] ~= nil
 end
 
@@ -305,6 +307,9 @@ function Critter:_level(level: string)
 	self.level = level
 	self.body.full = level == "full"
 	self.settle = true
+	if level == "off" and self.next then
+		self:_popNow(self.form) -- nobody sees it
+	end
 	if level == "off" or not self.puppet then
 		self:_drop() -- a body from the workshop stays until the other copy is there
 	end
@@ -929,6 +934,52 @@ function Critter:_growTo(seconds: number?)
 	self:_scale()
 	self.moved = true
 	return self
+end
+
+-- Another form in one frame, without a show. Where its body is not made yet she keeps the one she has, at whatever height she is
+-- told, and changes the moment the first copy of the other is here: never an egg in between. -> has she changed already?
+function Critter:Pop(form: number): boolean
+	local name = Rig.formOf(self.line, form)
+	if name == self.name then
+		self.form, self.next = form, nil
+		return true
+	end
+	local meshes, dress = self.world.meshes, self.dress
+	if
+		self.waiting
+		or not self.mesh
+		or self.level == "off"
+		or meshes:Has(name, true, dress)
+		or meshes:Has(name, false, dress)
+	then
+		self:_popNow(form)
+		return true
+	end
+	self.form, self.next = form, name
+	local function here()
+		if not self.gone and self.next == name then
+			self:_popNow(form)
+			self:Squash(-0.14)
+		end
+	end
+	for _, light in { true, false } do
+		if (light or self.level == "full") and meshes:Get(name, light, here, dress, self) then
+			here() -- it was made in this very moment
+			break
+		end
+	end
+	return self.next == nil
+end
+
+function Critter:_popNow(form: number)
+	self:_drop()
+	self:_wearForm(form)
+	self.hitK = nil
+	self:_scale()
+	self.wear:Dress()
+	if self.level ~= "off" then
+		self:_fetch()
+	end
 end
 
 function Critter:Evolve(form: number, options)

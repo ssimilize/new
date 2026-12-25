@@ -9,6 +9,7 @@
 ]]
 
 local Live = require(game:GetService("ReplicatedStorage").Packages.Live)
+local Trace = require(game:GetService("ReplicatedStorage").Packages.Trace)
 
 local Show = {}
 
@@ -23,7 +24,7 @@ function Show.run(steps: any, speed: () -> number, hud: (boolean) -> (), show: a
 	local after: { () -> () } = {}
 
 	local function call(fn: any, ...: any)
-		local ok, err = xpcall(fn, debug.traceback, ...)
+		local ok, err = xpcall(fn, Trace, ...)
 		if not ok then
 			warn("[Stage] a show step failed: " .. tostring(err))
 		end

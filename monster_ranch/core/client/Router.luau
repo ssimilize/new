@@ -25,6 +25,7 @@
 ]]
 
 local Signal = require(game:GetService("ReplicatedStorage").Packages.Signal)
+local Trace = require(game:GetService("ReplicatedStorage").Packages.Trace)
 
 local Router = {}
 Router.__index = Router
@@ -78,7 +79,7 @@ function Router:_get(name: string)
 	end
 	local ok, result = xpcall(function()
 		return entry.load().Build(entry.ctx)
-	end, debug.traceback)
+	end, Trace)
 	if not ok or type(result) ~= "table" or not result.Root then
 		warn(string.format("[Router] %s.Build failed: %s", name, tostring(result)))
 		return nil
@@ -96,7 +97,7 @@ function Router:_present(method: string, ...: any): boolean
 	if not fn then
 		return false
 	end
-	local ok, err = xpcall(fn, debug.traceback, ...)
+	local ok, err = xpcall(fn, Trace, ...)
 	if not ok then
 		warn(string.format("[Router] Presenter.%s failed: %s", method, tostring(err)))
 	end

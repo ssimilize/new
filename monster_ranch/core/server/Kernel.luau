@@ -19,6 +19,7 @@
 local Packages = game:GetService("ReplicatedStorage").Packages
 local Rng = require(Packages.Rng)
 local TableUtil = require(Packages.TableUtil)
+local Trace = require(Packages.Trace)
 
 local Bus = require(script.Parent.Bus)
 local Context = require(script.Parent.Context)
@@ -156,7 +157,7 @@ function Kernel:_resolveOrder(): { string }
 end
 
 local function runHook(scope: string, fn, ...: any): (boolean, string?)
-	local ok, err = xpcall(fn, debug.traceback, ...)
+	local ok, err = xpcall(fn, Trace, ...)
 	if not ok then
 		warn(string.format("[Kernel] %s failed: %s", scope, tostring(err)))
 	end
@@ -303,7 +304,7 @@ function Kernel:_prepareProfile(player, data)
 					)
 					return nil, "There is something new here! Please come in again."
 				elseif from < to and spec.Migrate then
-					local ok, result = xpcall(spec.Migrate, debug.traceback, section, from)
+					local ok, result = xpcall(spec.Migrate, Trace, section, from)
 					if not ok or type(result) ~= "table" then
 						warn(
 							string.format(

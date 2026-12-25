@@ -18,7 +18,7 @@
 
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
 
-local Cover = { Clock = os.clock } -- specs put a clock of their own here
+local Cover = { Clock = os.clock, Count = 0 } -- specs put a clock of their own here; Count: the number of this frame
 
 local FRAME = 0.025 -- seconds of work in one frame of the start: she still breathes, and little time is lost
 
@@ -41,6 +41,7 @@ end
 
 -- A new frame begins (Steps says it, before all jobs).
 function Cover.Frame(dt: number)
+	Cover.Count += 1
 	more = math.clamp(dt * 30, 1, MOST)
 	left = Cover.Share((if dt > LONG then POOR else PURSE) * more, CLOSED)
 end

@@ -28,6 +28,7 @@ Page: `design/wild/lanes/engine.md`. Numbers: `design/engine-facts.md` ("The ope
 - **`Kit:Expect(name)`** is served before the whole meadow. **Reduced motion:** the eye cuts instead of flying.
 - **What had only been asked for ahead is asked for once more when somebody needs it** (`Kit:_want`): the server then takes it out of its long line. Before, the room behind a door came after about ten seconds. **`packages/Trace`** is what `xpcall` gets, never `debug.traceback` alone.
 - **`yard check --fast` 25 Dec 01:50Z: not green, for want of time.** lint ran out of its 180 s, alone it takes 50 s: 0 errors. test ran out of 600 s with 15 lanes beside it. format: three files, all with their owners. To run on a quiet PC.
+- **`ContentId 203785492` and `122244407661982`** in the console of every play: in none of our files (`git grep`), so they come from Roblox itself; leave them.
 - **Open:** Lua memory of the client (98 to 155 MB, budget 40); the crowd on the weakest quality measured in Studio; frames over 100 ms while riding.
 
 ## The Studio bus (BUILD.md 7)

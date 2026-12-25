@@ -428,6 +428,12 @@ function Live.Batch<T>(fn: () -> T): T
 end
 
 function Live.Untrack<T>(fn: () -> T): T
+	if type(fn) ~= "function" then -- a Value or a Map: callable, but no coroutine takes it
+		local value: any = fn
+		return Live.Untrack(function()
+			return value()
+		end)
+	end
 	local ok, result = run("Untrack", fn, owner, nil, pure)
 	if not ok then
 		error(result, 0)
