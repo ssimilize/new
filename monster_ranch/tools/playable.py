@@ -4,6 +4,9 @@
     python tools/playable.py play2 core/client/UI a.luau   the same, with these files and folders as they are now
     python tools/playable.py play2 --now                   the whole folder as it is now
     python tools/playable.py play2 --shelves               and a player is not sent at joining what she needs later or never (packages/Shelf)
+    python tools/playable.py play2 --all                   and what no player can reach yet is in it as well: clothes, furniture and rows of closed lands (scripts/closed)
+    python tools/playable.py play2 --everything            and what opens later (content/Release, Later: the dreams) is in it
+    python tools/playable.py play2 --checked               and Studio reads the types of all scripts when it opens it (some GB)
     python tools/playable.py play2 --try                   and the whole game has to start from exactly these files, server and client, before it is built
 
 Never build over a place that is open in Studio: take a new name each time.
@@ -53,12 +56,15 @@ def main():
             shutil.copy2(source, target)
     out = os.path.join(ROOT, "build", "studio", name + ".rbxl")
     print(run(["lune", "run", "scripts/project"], TREE))
+    if "--all" not in sys.argv and os.path.isfile(os.path.join(TREE, "scripts", "closed.luau")):  # what no player can reach yet stays at home, before the two lists below are written
+        print(run(["lune", "run", "scripts/closed", "--", "--out", *(["--everything"] if "--everything" in sys.argv else [])], TREE))
+        run(["lune", "run", "scripts/project"], TREE)
     if os.path.isfile(os.path.join(TREE, "scripts", "kits.luau")):  # with it a phone reads a recipe only when its first thing is made
         run(["lune", "run", "scripts/kits", "--", "packages/Craft/Index.luau"], TREE)
     if "--shelves" in sys.argv:
         print(run(["lune", "run", "scripts/shelves", "--", "core/server/ShelfIndex.luau"], TREE))
     if os.path.isfile(os.path.join(TREE, "scripts", "strip.luau")):  # what only people read stays at home; the compiler proves that nothing else is gone
-        print(run(["lune", "run", "scripts/strip", "--", "boot", "content", "core", "packages", "systems"], TREE))
+        print(run(["lune", "run", "scripts/strip", "--", *([] if "--checked" in sys.argv else ["--unchecked"]), "boot", "content", "core", "packages", "systems"], TREE))
     if "--try" in sys.argv:
         told = run(["lune", "run", "scripts/runtime/worker", "--", "core/tests/WildBoot.spec.luau"], TREE)
         if '"failed":0' not in told[-400:]:

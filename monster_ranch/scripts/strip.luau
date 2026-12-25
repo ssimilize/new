@@ -2,6 +2,7 @@
 	Takes comments and indentation out of every script of a tree that is built (tools/playable.py). Never in the working tree:
 		lune run scripts/strip -- <folder> <folder> ...         writes, from the root of the copy
 		lune run scripts/strip -- --say <folder> ...            only says how much it would be
+		lune run scripts/strip -- --unchecked <folder> ...      and tells Studio not to read the types of 3,000 scripts when it opens the place
 	A file the compiler would read differently afterwards stays as it is and is named (lib/strip).
 ]]
 
@@ -10,10 +11,12 @@ local process = require("@lune/process")
 
 local strip = require("./lib/strip")
 
-local say, folders = false, {}
+local say, unchecked, folders = false, false, {}
 for _, word in process.args do
 	if word == "--say" then
 		say = true
+	elseif word == "--unchecked" then
+		unchecked = true
 	elseif word ~= "--" then
 		table.insert(folders, word)
 	end
@@ -30,6 +33,9 @@ local function visit(path: string)
 		elseif string.match(name, "%.luau$") then
 			local source = fs.readFile(at)
 			local short = strip.text(source)
+			if unchecked then
+				short = strip.unchecked(short)
+			end
 			files += 1
 			before += #source
 			if strip.same(source, short) then

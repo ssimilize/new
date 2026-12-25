@@ -4,6 +4,8 @@
 		local strip = require("./lib/strip")
 		local short = strip(source)           the text; whoever writes it to a file asks strip.same first
 		strip.same(source, short)             true when the compiler makes the same thing of both, line numbers included
+		strip.unchecked(short)                with `--!nocheck` in its head: Studio, which reads the types of every script when it
+		                                      opens a place, passes this one over
 ]]
 
 local luau = require("@lune/luau")
@@ -111,6 +113,22 @@ function Strip.text(source: string): string
 	table.insert(code, string.sub(source, from))
 	flush()
 	return (string.gsub(string.gsub(table.concat(out), "^[ \t]+", ""), "[ \t]+$", ""))
+end
+
+-- The first line before the code that is free or already says how to check becomes the mark: no line may move.
+function Strip.unchecked(source: string): string
+	local at = 1
+	while at <= #source do
+		local stop = string.find(source, "\n", at, true) or #source + 1
+		local line = string.gsub(string.sub(source, at, stop - 1), "\r$", "")
+		if line == "" or line == "--!strict" or line == "--!nonstrict" then
+			return string.sub(source, 1, at - 1) .. "--!nocheck" .. string.sub(source, stop)
+		elseif string.sub(line, 1, 3) ~= "--!" then
+			break
+		end
+		at = stop + 1
+	end
+	return source
 end
 
 local HOW = { optimizationLevel = 1, debugLevel = 1, coverageLevel = 0 }

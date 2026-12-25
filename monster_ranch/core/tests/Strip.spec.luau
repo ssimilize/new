@@ -32,6 +32,18 @@ return function(t)
 			expect(string.find(short, "in between", 1, true) == nil).toBe(true)
 			expect(string.find(short, "\n\t+return") == nil).toBe(true)
 		end)
+		it("takes the types from Studio without moving a line", function()
+			for _, first in { "--!strict", "--!nonstrict", "" } do
+				local source = first .. "\nlocal a: number = 1\nreturn a\n"
+				local short = strip.unchecked(source)
+				expect(string.sub(short, 1, 11)).toBe("--!nocheck\n")
+				expect(strip.same(source, short)).toBe(true)
+			end
+			for _, source in { "return 1", "--!native\nreturn 1", "local a = 1\n\nreturn a" } do
+				expect(strip.unchecked(source)).toBe(source)
+			end
+			expect(strip.unchecked("--!native\n\nreturn 1")).toBe("--!native\n--!nocheck\nreturn 1")
+		end)
 		it("says so when something else is gone", function()
 			expect(strip.same("return 1", "return 2")).toBe(false)
 			expect(strip.same("local a = 1\nreturn a", "local a = 1 return a")).toBe(false)
