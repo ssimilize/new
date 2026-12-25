@@ -46,7 +46,9 @@ return function(t: any): any
 		end)
 		local see = Dusk:Come("toon", nil, giant)
 		local folk = Bots.new(see, count, 12)
-		pass(Config.COMES)
+		for _ = 1, Config.COMES do
+			pass(1)
+		end
 		local seconds, left, step = 0, how and how.leaves or 0, -1
 		while Dusk:Now() and seconds < Config.LONG do
 			see = Dusk:Now()

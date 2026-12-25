@@ -41,8 +41,11 @@ end
 local function clear()
 	if figure then
 		figure:Destroy()
+		figure, made = nil, nil
+	end
+	if board then
 		board:Destroy()
-		figure, board, made = nil, nil, nil
+		board = nil
 	end
 	if mark then
 		mark()
@@ -105,7 +108,7 @@ local function step(dt: number)
 			return
 		end
 	end
-	if now < see.at - 20 then
+	if now < see.at - Config.TOLD then
 		return
 	end
 	local row = Config.ById[see.giant]
@@ -115,14 +118,12 @@ local function step(dt: number)
 		if (eyes - Vector3.new(see.x, 0, see.z)).Magnitude > 3200 then
 			return
 		end
-		local names = Figure.Names()
-		for _, name in Table.Names(row) do
-			table.insert(names, name)
-		end
-		if not ctx.World.Kit:Expect(names) then
+		local ready = ctx.World.Kit:Expect(Figure.Names())
+		ctx.World.Kit:Expect(Table.Names(row))
+		if not ready then
 			return
 		end
-		figure, board, made = Figure.new(ctx, row.scale), Table.new(ctx, floor, row), see.giant .. see.at
+		figure, made = Figure.new(ctx, row.scale), see.giant .. see.at
 		was = now
 		local Hud = ctx:Get("Hud")
 		mark = Hud
@@ -134,6 +135,10 @@ local function step(dt: number)
 				till = see.at + Config.LONG,
 				order = 4,
 			})
+	end
+	-- What stands round him may come later than he does: his first wish is 45 seconds away.
+	if not board and ctx.World.Kit:Expect(Table.Names(row)) then
+		board = Table.new(ctx, floor, row)
 	end
 	if now < see.at then
 		return
@@ -210,12 +215,17 @@ local function step(dt: number)
 			elseif see.wish == "tower" then see.share
 			else 0,
 	}
-	board:Pose(how, see, now)
+	if board then
+		board:Pose(how, see, now)
+	end
 	-- Seen over the hills he need not move in every frame.
 	local far = (workspace.CurrentCamera.CFrame.Position - base).Magnitude
 	turn += 1
 	if turn % (if far > 1800 then 3 elseif far > 900 then 2 else 1) == 0 then
 		figure:Pose(CFrame.lookAt(base, base - face), how)
+	end
+	if not board then
+		return
 	end
 	board:Step(
 		dt,

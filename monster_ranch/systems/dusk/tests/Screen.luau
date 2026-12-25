@@ -5,16 +5,18 @@ return function(t: any): any
 	local Evening = require("./Evening")(t)
 	local Screen = {}
 
+	-- What belongs to a giant: the first word of a recipe's name (shared/Kit).
+	local OWN = { dusk = true, angler = true, kraken = true, sheep = true }
+
 	function Screen.play(giant: string)
 		local c: any
 		local seen: { [string]: boolean } = {}
 		local most, before = 0, 0
 		local function count(): number
 			local n = 0
-			for _, one in c.world.workspace:GetDescendants() do
-				if one:IsA("MeshPart") then
-					n += 1
-				end
+			for _, one in c.world.workspace:GetChildren() do
+				local word = string.match(one.Name, "^(%l+)/")
+				n += if word and OWN[word] then 1 else 0
 			end
 			return n
 		end
@@ -27,6 +29,25 @@ return function(t: any): any
 					viewport = t.Roblox.Vector2.new(568, 320),
 				})
 				before = count()
+				-- Here a minute of the game passes in a few seconds, and the pieces are cooked in true ones: first they have to be there.
+				local row = t.Shared("Dusk", "Config").ById[giant]
+				local Client = c.systems:FindFirstChild("Dusk")
+				local names = c
+					:require(
+						Client.Figures[string.upper(string.sub(row.figure, 1, 1)) .. string.sub(row.figure, 2)]
+					)
+					.Names()
+				for _, name in c:require(Client.Table).Names(row) do
+					table.insert(names, name)
+				end
+				local Kit, waits = c.kernel:_context("Dusk").World.Kit, 0
+				while not Kit:Expect(names) do
+					c:Advance(1, 0.125)
+					waits += 1
+					if waits > 300 then
+						error("a piece of him never comes")
+					end
+				end
 				return function(seconds: number)
 					local see = c.kernel:Get("Dusk"):Now()
 					if see then
@@ -52,14 +73,14 @@ return function(t: any): any
 		c:Advance(3, 0.25)
 		print(
 			string.format(
-				"%s on the phone: %d pieces before, %d at most, %d after",
+				"%s on the phone: %d things before, %d at most, %d after",
 				giant,
 				before,
 				most,
 				count()
 			)
 		)
-		expect(count() <= before + 5).toBe(true) -- and leaves nothing behind
+		expect(count() == before).toBe(true) -- and leaves nothing behind
 		expect(c:Problems()).toEqual({})
 	end
 
