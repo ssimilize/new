@@ -15,9 +15,8 @@
 
 		Day.new(ctx, systems) -> day
 		day:Count(player, away?)       counts until now with who was at it; what is finished is put where it belongs
-		day:Again(player)              somebody came, left, moved or grew: counts, then looks again who works and how quickly
+		day:Again(player)              somebody came, left, moved, grew or stays here instead of walking along: counts, then looks again who works and how quickly
 		day:Show(player, place, id)    from now on it is she            day:Rest(player, place)
-		day:Team(player)               who walks with her has changed: whoever stays goes on at its place, as large as it was there
 		day:Tonight(player, place, size) -> ok, why     whoever works there, from the lantern, also when it walks with her now
 		day:Round(player, place) -> "done" | "hour" | false       a round was played with her
 		day:Take(player) -> { { id, uses } }          all small ones that find a free peg
@@ -195,21 +194,15 @@ function Day:_walks(player: any)
 	self.along[player] = along
 end
 
-function Day:Team(player: any)
+-- Whoever has been along until now and stays here from now on: as large as it was at its place, with the lights of the home.
+function Day:_home(player: any)
 	local was = self.along[player] or {}
 	self:_walks(player)
-	if not self.now[player] or self.busy then
-		return
-	end
-	self:Count(player)
-	self.busy = true
 	for place, row in self.ctx:Section(player).places do
-		if was[row.id] and not row.on then
+		if was[row.id] and not self.along[player][row.id] and not row.on then
 			self:_rise(player, place)
 		end
 	end
-	self.busy = false
-	self:Again(player)
 end
 
 function Day:_great(player: any): boolean
@@ -323,6 +316,7 @@ function Day:Again(player: any)
 	end
 	self.busy = true
 	self:Count(player)
+	self:_home(player)
 	self:_great(player)
 	self.now[player] = self:_speeds(player, false)
 	self:_tell(player)
@@ -516,7 +510,7 @@ function Day:Sized(player: any, place: string, size: number)
 	if self.busy or not row or row.on or table.find(self.Friends:Team(player), row.id) then
 		return
 	elseif (self.along[player] or {})[row.id] then
-		return -- it is just being sent home and gives her its lights back: Team lets it grow with those of the home
+		return -- it is just being sent home and gives her its lights back: Again lets it grow with those of the home
 	end
 	self:Count(player)
 	Tables.resize(self.ctx:Section(player), place, size)

@@ -123,7 +123,7 @@ return function(t)
 					if #w.team > 1 then
 						table.remove(w.team, table.find(w.team, id))
 						w.size[key(id)] = 0
-						day:Team(p)
+						day:Again(p)
 						return true
 					end
 					return false
@@ -253,13 +253,13 @@ return function(t)
 				w.show("mill", "m2", 2)
 				local function along(size: number)
 					w.team = { "m1", "m2" }
-					w.day:Team(w.p)
+					w.day:Again(w.p)
 					w.day.Big:SetSize(w.p, "m_7_2", size)
 				end
 				local function home()
 					w.team = { "m1" }
 					w.day.Big:SetSize(w.p, "m_7_2", 0) -- it gives her back the lights of her hand
-					w.day:Team(w.p)
+					w.day:Again(w.p)
 				end
 				along(0)
 				home()
