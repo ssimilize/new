@@ -99,6 +99,9 @@ function Body:_put(row: any, line: string?)
 			outfit = if row.hat then { hat = row.hat } else nil,
 		})
 		self.critter:Place(self.at)
+		if self.away then -- another monster under her meanwhile: that one is away as well
+			self:Away(true)
+		end
 		self:_near()
 	end
 end
@@ -474,10 +477,16 @@ function Body:Step(dt: number, now: any)
 	end
 end
 
+-- `home` is where the critter puts itself when it is drawn again: set also while it is not drawn at all (level "off", without a parent),
+-- or it would come back into nowhere and stay there.
 function Body:Away(on: boolean)
+	self.away = on or nil
 	local critter = self.critter
-	if critter and on ~= (critter.model.Parent == LIMBO) then
-		critter.home = if on then LIMBO else nil
+	if not critter then
+		return
+	end
+	critter.home = if on then LIMBO else nil
+	if critter.level ~= "off" then
 		critter.model.Parent = if on then LIMBO else critter.world.folder
 	end
 end
