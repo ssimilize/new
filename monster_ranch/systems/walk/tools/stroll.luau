@@ -12,7 +12,8 @@ Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
 local get = Loader.get
 local Vector3 = (require("@lune/roblox") :: any).Vector3
 local CFrame = require("../../../scripts/runtime/FixedCFrame") :: any
-local Walk, Ground, Recipes = get("Systems.Walk.Walk"), get("Systems.Land.Ground"), get("Packages.Craft.Recipes")
+local Walk, Ground, Recipes =
+	get("Systems.Walk.Walk"), get("Systems.Land.Ground"), get("Packages.Craft.Recipes")
 local mode, file = process.args[#process.args - 1], process.args[#process.args]
 
 local PATH, AT = "s3>b_jelly_1", tonumber(process.env.AT) or 36
@@ -33,7 +34,17 @@ if mode == "views" then
 		eye = Vector3.new(eye.X, math.max(eye.Y, ground(eye.X, eye.Z) + 7), eye.Z)
 		table.insert(
 			lines,
-			string.format("%s %.1f %.1f %.1f %.1f %.1f %.1f %d", one[1], eye.X, eye.Z, eye.Y, to.X, to.Z, to.Y, one[4])
+			string.format(
+				"%s %.1f %.1f %.1f %.1f %.1f %.1f %d",
+				one[1],
+				eye.X,
+				eye.Z,
+				eye.Y,
+				to.X,
+				to.Z,
+				to.Y,
+				one[4]
+			)
 		)
 	end
 	fs.writeFile(file, table.concat(lines, "\n") .. "\n")
@@ -51,7 +62,8 @@ local function nothing()
 end
 local kit = {
 	Put = function(_, name, at, options)
-		local thing = { name = name, at = at, scale = options and options.scale, colour = options and options.colour }
+		local thing =
+			{ name = name, at = at, scale = options and options.scale, colour = options and options.colour }
 		function thing:PivotTo(to)
 			self.at = to
 		end
@@ -78,7 +90,13 @@ local Giant = luau.load(luau.compile(source), {
 })()
 local giant = Giant.new({
 	World = { Kit = kit },
-	Stage = { Sound = nothing(), Fx = nothing(), Ground = nothing(), Camera = nothing(), Buzz = function() end },
+	Stage = {
+		Sound = nothing(),
+		Fx = nothing(),
+		Ground = nothing(),
+		Camera = nothing(),
+		Buzz = function() end,
+	},
 }, ground)
 for t = AT - 6, AT, 1 / 20 do
 	giant:Step(1 / 20, t, row, 200)
@@ -99,7 +117,11 @@ for _, one in
 		{ "toon/home_rim", 0, 0, 0, 1.12 },
 	}
 do
-	kit:Put(one[1], deck * CFrame.new(one[2], 0, one[3]) * CFrame.Angles(0, math.rad(one[4]), 0), { scale = one[5] })
+	kit:Put(
+		one[1],
+		deck * CFrame.new(one[2], 0, one[3]) * CFrame.Angles(0, math.rad(one[4]), 0),
+		{ scale = one[5] }
+	)
 end
 
 local data = serde.decode("json", fs.readFile(file))
@@ -108,9 +130,10 @@ for _, view in data.views do
 	for thing in up do
 		used[thing.name] = true
 		local c = thing.colour
-		local hex = if c == nil then -1 elseif type(c) == "number" then c else math.round(c.R * 255) * 65536 + math.round(
-			c.G * 255
-		) * 256 + math.round(c.B * 255)
+		local hex = if c == nil
+			then -1
+			elseif type(c) == "number" then c
+			else math.round(c.R * 255) * 65536 + math.round(c.G * 255) * 256 + math.round(c.B * 255)
 		table.insert(view.things, { thing.name, { thing.at:GetComponents() }, thing.scale or 1, hex })
 	end
 end

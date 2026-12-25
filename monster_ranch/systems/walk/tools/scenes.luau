@@ -232,23 +232,29 @@ return function(get, CFrame, Vector3)
 			},
 		}
 	end
-		function Scenes.three()
+	function Scenes.three()
 		local list = {}
 		for _, name in { "doze", "awake", "happy" } do
-			table.insert(list, { name = name, eye = V(26, 12, 158), to = V(0, 10, 20), fov = 33, things = head(name) })
+			table.insert(
+				list,
+				{ name = name, eye = V(26, 12, 158), to = V(0, 10, 20), fov = 33, things = head(name) }
+			)
 		end
 		return list
 	end
-		function Scenes.gaze() -- as far as his eyes go, and nothing white behind a shut lid
+	function Scenes.gaze() -- as far as his eyes go, and nothing white behind a shut lid
 		local list = {}
 		for _, name in { "awake", "awake", "asleep", "happy" } do
 			local f = get("Systems.Walk.Umble").face(name)
 			f.lookX, f.lookY = if #list == 1 then 1 else -1, 0.5
-			table.insert(list, { name = name, eye = V(150, 14, 70), to = V(0, 10, 20), fov = 30, things = head(f) })
+			table.insert(
+				list,
+				{ name = name, eye = V(150, 14, 70), to = V(0, 10, 20), fov = 30, things = head(f) }
+			)
 		end
 		return list
 	end
-		function Scenes.cheeks() -- both cheeks in every face that opens his mouth: no cut behind the corner
+	function Scenes.cheeks() -- both cheeks in every face that opens his mouth: no cut behind the corner
 		local list = {}
 		for _, name in { "glad", "hum", "wow", "yawn", "happy", "awake" } do
 			for _, side in { 1, -1 } do
@@ -266,11 +272,14 @@ return function(get, CFrame, Vector3)
 	function Scenes.below() -- as one sees him from the ground
 		local list = {}
 		for _, name in { "awake", "glad", "happy" } do
-			table.insert(list, { name = name, eye = V(-34, -30, 150), to = V(0, 6, 20), fov = 32, things = head(name) })
+			table.insert(
+				list,
+				{ name = name, eye = V(-34, -30, 150), to = V(0, 6, 20), fov = 32, things = head(name) }
+			)
 		end
 		return list
 	end
-		function Scenes.kitten() -- his chest and his thighs from the ground
+	function Scenes.kitten() -- his chest and his thighs from the ground
 		local things = all(1, "awake", true)
 		return {
 			{ name = "chest", eye = V(75, 7, 190), to = V(5, 40, 30), fov = 50, floor = 0, things = things },
